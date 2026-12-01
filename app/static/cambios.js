@@ -10,15 +10,14 @@ import { ofrecerAvisos } from './cuenta.js';
 export const CAMBIOS = [
   {
     // (67b, la pasada general de Fable) Los oseznos con ojos, el disfrazado fuera del pino, el oso de nieve que se empieza con dos bolas,
-    // los regalos más grandes y la semana de la cumbre (libro, naipes, termo, binoculares). Resume también la 67a (2026-12-zi).
+    // los regalos más grandes, la semana de la cumbre (libro, naipes, termo, binoculares) y la luz de la montaña con más relieve. Resume también la 67a (2026-12-zi).
     id: '2026-12-zj',
     items: [
-      'Todo diciembre, un osezno del pueblo anda disfrazado: capucha y capa verdes, y máscara plateada. Ya no se pierde delante del pino.',
+      'El osezno disfrazado de diciembre ya no se pierde delante del pino.',
       'Los oseznos del pueblo ya tienen ojitos.',
-      'El oso de nieve de la cumbre empieza con dos bolas; el día 8 ya tiene cabeza y cara.',
-      'Los regalos del 25 son más grandes y llevan su moña.',
-      'Los osos de la cumbre dejan algo en la nieve: lunes un libro, miércoles naipes, viernes un termo y domingo los binoculares.',
-      'El día que el libro cruza una etapa, se toman un chocolate: tres tazas a sus pies.',
+      'La montaña tiene más relieve, de día y de noche.',
+      'El oso de nieve empieza con dos bolas; los regalos del 25 llevan su moña.',
+      'Los osos de la cumbre dejan algo en la nieve: lunes un libro, miércoles naipes, viernes un termo y domingo binoculares.',
     ],
   },
   {

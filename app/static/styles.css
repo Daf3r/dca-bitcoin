@@ -156,12 +156,14 @@ html[data-ligero] .montana::after { content: none; background: none; }
 .lj-0 { stop-color: color-mix(in oklab, var(--lejos) 82%, var(--c4)); } .lj-1 { stop-color: color-mix(in oklab, var(--lejos) 42%, var(--c4)); }
 .md-0 { stop-color: var(--medio); } .md-1 { stop-color: color-mix(in oklab, var(--medio) 62%, var(--c4)); }
 /* La montaña: la cara que mira al astro recibe su luz; la del sendero queda en sombra y se funde con la bruma del valle. */
-.ld-0 { stop-color: color-mix(in oklab, var(--monte) 86%, var(--luz-roca, var(--astro))); } .ld-1 { stop-color: var(--monte); } .ld-2 { stop-color: color-mix(in oklab, var(--monte-sombra) 72%, var(--medio)); }
-.cr-0 { stop-color: color-mix(in oklab, var(--monte) 76%, var(--luz-roca, var(--astro))); } .cr-1 { stop-color: color-mix(in oklab, var(--monte) 92%, var(--luz-roca, var(--astro))); } .cr-2 { stop-color: var(--monte); }
+/* (67b, Fable) Luz con más carácter: la cara del astro, más clara arriba; la del sendero, más honda; el relieve, más marcado. Solo
+   cifras de estas mezclas (ningún nodo, ningún color nuevo: siguen a la hora por las mismas variables). */
+.ld-0 { stop-color: color-mix(in oklab, var(--monte) 86%, var(--luz-roca, var(--astro))); } .ld-1 { stop-color: color-mix(in oklab, var(--monte) 82%, var(--monte-sombra)); } .ld-2 { stop-color: color-mix(in oklab, var(--monte-sombra) 72%, var(--medio)); }
+.cr-0 { stop-color: color-mix(in oklab, var(--monte) 64%, var(--luz-roca, var(--astro))); } .cr-1 { stop-color: color-mix(in oklab, var(--monte) 83%, var(--luz-roca, var(--astro))); } .cr-2 { stop-color: var(--monte); }
 /* Relieve (rediseño Fable): espolones con su flanco en sombra, su flanco con luz y un filo en la cresta; al pie, el bosque de la falda. */
-.rel-sombra { fill: var(--monte-sombra); opacity: 0.2; } .rel-sombra.rs2 { opacity: 0.34; } .rel-sombra.rs3 { opacity: 0.5; }
-.rel-luz { fill: var(--luz-roca, var(--astro)); opacity: 0.045; } .rel-luz.rl2 { opacity: 0.085; }
-.rel-filo { fill: none; stroke: var(--luz-roca, var(--astro)); stroke-opacity: 0.16; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
+.rel-sombra { fill: var(--monte-sombra); opacity: 0.27; } .rel-sombra.rs2 { opacity: 0.42; } .rel-sombra.rs3 { opacity: 0.58; }
+.rel-luz { fill: var(--luz-roca, var(--astro)); opacity: 0.075; } .rel-luz.rl2 { opacity: 0.13; }
+.rel-filo { fill: none; stroke: var(--luz-roca, var(--astro)); stroke-opacity: 0.24; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
 .rel-bosque { fill: var(--pino1); opacity: 0.6; }
 .luna-mares { fill: var(--c2); opacity: 0.13; } .luna-limbo { fill: none; stroke: var(--c2); stroke-width: 2; opacity: 0.6; }
 /* Luz del cielo (rediseño Fable): la Vía Láctea de noche y los rayos del sol al amanecer y al atardecer. Quietos. */
@@ -171,7 +173,7 @@ html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) .rayos { display: inl
 .vl-0 { stop-color: #b8c6ff; stop-opacity: 0; } .vl-1 { stop-color: #b8c6ff; stop-opacity: 0.11; }
 .via-polvo { fill: none; stroke: var(--astro); stroke-width: 1.15; stroke-linecap: round; opacity: 0.6; }
 .ry-0 { stop-color: var(--astro); stop-opacity: 0; } .ry-1 { stop-color: var(--astro); stop-opacity: 0.2; } .ry-2 { stop-color: var(--astro); stop-opacity: 0; }
-.faceta { fill: var(--astro); opacity: 0.07; } .faceta.f1 { opacity: 0.05; } .faceta.f2 { opacity: 0.03; }
+.faceta { fill: var(--astro); opacity: 0.11; } .faceta.f1 { opacity: 0.08; } .faceta.f2 { opacity: 0.05; }
 .arista { fill: none; stroke: var(--astro); stroke-opacity: 0.32; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
 /* La nieve en sombra: fría y opaca; el mismo tono en la cara en sombra del cuerno. Sale de la nieve y de la roca en sombra (no del
    cielo: así nunca se confunde con él ni deja ver nada detrás). */
@@ -4859,7 +4861,7 @@ html[data-efectos="todos"][data-mueve="gallinas"] #m-v-pie .v-gallina, html[data
 .montana svg.v-capa-gallina { transform-origin: 50% 100%; animation: gallina-pica calc(var(--t-accion) * 0.6) steps(1) infinite; }
 .montana svg.v-capa-gallina.g2 { animation-delay: -1.35s; } .montana svg.v-capa-gallina.g3 { animation-delay: -2.55s; }
 @keyframes gallina-pica { 0%, 50%, 92%, 100% { transform: none; } 56%, 70% { transform: rotate(24deg); } 63% { transform: rotate(10deg); } 78% { transform: rotate(-6deg); } }
-.v-capa-perro path { fill: color-mix(in oklab, #b07a45 var(--v-luz), var(--monte-sombra)); }
+.v-capa-perro path { fill: color-mix(in oklab, #b07a45 calc(var(--v-luz) + var(--vo-noche, 0%)), var(--monte-sombra)); } /* (67b) de noche, con la luz de los vecinos: no se pierde contra la calle */
 .montana svg.v-capa-perro-anda { animation: perro-cruza 22s linear forwards; }
 .montana svg.v-capa-perro-echado { animation: perro-echa 22s linear forwards; }
 @keyframes perro-cruza { 0% { transform: translateX(var(--dx)); opacity: 0; } 4% { opacity: 1; } 92% { transform: none; opacity: 1; } 93%, 100% { transform: none; opacity: 0; } }
@@ -4911,7 +4913,7 @@ html[data-efectos="todos"][data-mueve="pelota"] .montana svg.v-actor-pelota { an
    El pueblo sigue su guion por turnos (cielo.js: turnoFiesta; arte-vecinos.js: reparto) y lo que se mueve, su franja de fiesta
    (cielo.js: mueveFiesta): la noche del 24 y del 31 brinda uno en la cena y a las doce chispea un volcancito (las luciérnagas descansan).
    Todo lo demás son estados, no animaciones: con «ninguno», el mismo dibujo quieto. */
-.v-vo-perro { fill: color-mix(in oklab, #b07a45 var(--v-luz), var(--monte-sombra)); }
+.v-vo-perro { fill: color-mix(in oklab, #b07a45 calc(var(--v-luz) + var(--vo-noche, 0%)), var(--monte-sombra)); } /* (67b) de noche, con la luz de los vecinos: no se pierde contra la calle */
 /* El que brinda: alza el vaso a saltos (como la que barre). El volcancito: chispea (su brillo sube y baja, a saltos). */
 html[data-efectos="todos"][data-mueve="brinda"] .montana svg.v-actor-brinda { animation: vo-brinda calc(var(--t-gesto) * 2) steps(1) infinite; }
 @keyframes vo-brinda { 0%, 60%, 100% { transform: none; } 25% { transform: rotate(-4deg) translateY(calc(var(--bote) * 0.3)); } }
