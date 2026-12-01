@@ -283,6 +283,12 @@
     globo: true, // 242 · dos veces al año, un globo rojo se escapa: domingo en la plaza, lunes en el árbol, martes en la cumbre
     mural: true, // 247 · la tercera semana de octubre los oseznos pintan un mural en la pared de la escuela
     obras: true, // 248 · lo que cada año deja (la casa repintada, el mural): con `false`, el pueblo de siempre
+    // (Campamento 54) La memoria del día: lo que pasó deja rastro (con `false`, ese rato es el de siempre).
+    rastro: true, // 249 · la mañana después de la piñata (2 de octubre), de 5:00 a 9:00, papelitos en la plaza; a las 7:00 alguien barre
+    secan: true, // 250 · los charcos se secan poco a poco hasta las 21:00 (con `false`, como en el 44: solo de 17:45 a 18:30)
+    mesaVacia: true, // 252 · la mesa de Nochebuena sigue puesta, vacía, de la 1:00 a las 7:00 del 25
+    pelotaOlvidada: true, // 254 · la pelota se queda en la plaza, donde cayó, hasta las 7:00 (si esa tarde se jugó)
+    chucho: true, // 255 · de 22:00 a 6:00 el perro duerme donde hubo comida o cariño (junto al puesto, en el corredor de la abuela, junto al aserrín)
   };
   /**
    * (Campamento 42) El domingo de Pascua de un año (AAAA-MM-DD), con el cálculo gregoriano de siempre (Meeus/Jones/Butcher). Es la misma
@@ -635,6 +641,77 @@
   }
   /** (53C, 248) El tope escrito de lo que pesa lo que cada año deja: como mucho 12 nodos en la escena (lo vigila el banco). */
   const PESO_OBRAS = { tope: 12, mural: 3, colores: 4 };
+  // ---------------------------------------------------------------------------------------------------- (Campamento 54) la memoria del día
+  /**
+   * (Campamento 54, idea 249) Lo que quedó de ayer: la mañana después de una fiesta, de 5:00 a 9:00, su rastro en la plaza (desde las 7:00
+   * alguien lo barre; a las 9:00 ya no queda nada). Una línea por rastro: la cosa que deja y la fiesta de ayer que lo deja. Solo los
+   * papelitos de la piñata tienen dibujo (la maqueta `s-confeti`); el arroz de una boda, los farolitos apagados del 15 de septiembre y los
+   * pétalos del lunes de Pascua esperan el suyo (65, Fable).
+   */
+  const RASTROS = [{ id: 'pinata', cosa: 'confeti', ayer: (f) => fiestaDelAnio(f) === 'nino' }];
+  function rastroDeAyer(f, h) {
+    if (!COSTUMBRES.rastro || h < 5 || h >= 9) return '';
+    const ay = diaAntes(f);
+    return RASTROS.find((x) => x.ayer(ay))?.cosa ?? '';
+  }
+  /**
+   * (Campamento 54, idea 250, sustituye a la 166) Los charcos que se secan: al escampar (17:45) tres, a las 18:30 dos, a las 19:30 uno y a
+   * las 21:00 ninguno; en junio y septiembre (llueve fuerte) duran una hora más. Con la plaza ocupada (53C), ninguno. Con `secan` en
+   * false, como en el 44: solo los tres del turno de los charcos (17:45–18:30), que dibuja el turno; aquí, 0.
+   */
+  function charcosAhora(f, h) {
+    if (!COSTUMBRES.secan || !charcos(f) || h < 17.75 || plazaOcupada(f, h)) return 0;
+    const x = ['06', '09'].includes(f.slice(5, 7)) ? 1 : 0;
+    return h < 18.5 + x ? 3 : h < 19.5 + x ? 2 : h < 21 + x ? 1 : 0;
+  }
+  /** (Campamento 54, idea 252) La mesa de Nochebuena, vacía, de la 1:00 (pasados los abrazos) a las 7:00 del 25 (cuando empieza la pólvora). */
+  const mesaVacia = (f, h) => COSTUMBRES.mesaVacia && f.slice(5) === '12-25' && h >= 1 && h < 7;
+  /** (Campamento 54, idea 254) Las tardes que terminan con la pelota en la plaza (a las 16:24 aún se juega o está quieta en su sitio). */
+  const PELOTA_TARDE = ['vuelta', 'tp-mejenga', 'tp-atolada', 'p17-hombros', 'm10-visita'];
+  /**
+   * (Campamento 54, idea 254) La pelota olvidada: si esa tarde se jugó, la pelota se queda donde cayó, de 17:45 (de 16:30 a 17:45 ya
+   * está, quieta, la de la vuelta) a las 7:00, cuando un osezno la recoge. Con lluvia no se jugó (no hay). Fuera de la Navidad entera
+   * (sus noches tienen su guion) y nunca con la plaza ocupada.
+   */
+  function pelotaOlvidada(f, h) {
+    if (!COSTUMBRES.pelotaOlvidada || !(h >= 17.75 || h < 7)) return false;
+    const tarde = h < 7 ? diaAntes(f) : f;
+    return !navidad(tarde) && !navidad(f) && PELOTA_TARDE.includes(turno(tarde, 16.4)) && !plazaOcupada(tarde, 16.4) && !plazaOcupada(f, h);
+  }
+  /**
+   * (Campamento 54, idea 255) El chucho se acuerda: de 22:00 a 6:00 el perro duerme donde hubo comida o cariño la noche de antes: junto
+   * al puesto de la pupusera (si hubo pupusas) o en el corredor de la abuela, donde tomó el fresco (si hubo fresca); si hubo las dos, lo
+   * decide el sorteo de esa noche. La madrugada después del circo, junto al redondel de aserrín. Fuera de la Navidad entera. '' si no.
+   */
+  function chucho(f, h) {
+    if (!COSTUMBRES.chucho || !(h >= 22 || h < 6) || !/^\d{4}-\d{2}-\d{2}$/.test(f ?? '')) return '';
+    const noche = h < 12 ? diaAntes(f) : f;
+    if (navidad(noche) || navidad(f)) return '';
+    if (historiaAhora(f, h)?.cap === 'aserrin') return 'aserrin';
+    const pupusas = ['pupusas', 'tp-charcos'].includes(turno(noche, 19)), fresca = turno(noche, 21) === 'fresca';
+    if (pupusas && fresca) return sorteo(noche, 2) ? 'abuela' : 'puesto';
+    return pupusas ? 'puesto' : fresca ? 'abuela' : '';
+  }
+  /**
+   * (Campamento 54, ideas 249–255) La memoria del día: lo que pasó deja rastro y el rastro sustituye a algo (no se suma). Todo sale de la
+   * fecha y la hora (igual en todos los aparatos, no guarda nada en el aparato, no lee nada de la familia) y todo es quieto: otro reparto
+   * de los mismos trazos, en el grupo de los vecinos (arte-vecinos.js: `reparto`, opción `memoria`). null sin fecha.
+   *   rastro   '' o la cosa que quedó de ayer en la plaza (249); `barre`: desde las 7:00 alguien la barre
+   *   charcos  0 a 3 (250)          mesa    la mesa de Nochebuena, vacía (252)
+   *   pelota   la pelota olvidada (254)   perro   '', 'puesto', 'abuela' o 'aserrin' (255)
+   * (Las huellas en la nieve, 251, las sillas que se quedan, 252, y el día que se acumula, 253, esperan su dibujo: 65, Fable.)
+   */
+  function memoriaDelDia(f, h) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f ?? '')) return null;
+    const rastro = rastroDeAyer(f, h);
+    return { rastro, barre: Boolean(rastro) && h >= 7, charcos: charcosAhora(f, h), mesa: mesaVacia(f, h), pelota: pelotaOlvidada(f, h), perro: chucho(f, h) };
+  }
+  /**
+   * (54) La memoria en una clave corta: cuando cambia con la página abierta, se rehacen los vecinos (`libro:turno`, como el animal de la
+   * hora del 46). Casi siempre cae en un cambio de turno; fuera de ellos, como mucho dos veces al día (los charcos de las 19:30 y las
+   * 21:00 —20:30 en junio y septiembre— y los papelitos barridos a las 9:00 del 2 de octubre).
+   */
+  const claveMemoria = (f, h) => { const m = memoriaDelDia(f, h); return m ? [m.rastro + (m.barre ? '+' : ''), m.charcos, m.mesa ? 1 : 0, m.pelota ? 1 : 0, m.perro].join('|') : ''; };
   /**
    * (Campamento 45, ideas 174 y 175) Lo del valle que cambia con la hora sin que nada se mueva: poses quietas que enseña el CSS
    * (`html[data-valle]`, separadas por espacios), como las de la cumbre (0 capas, 0 animaciones; ya están dibujadas):
@@ -1030,6 +1107,7 @@
   let diaAplicado = null; // (Campamento 30) para avisar del cambio de día
   let turnoAplicado = null; // (Campamento 35) para avisar del cambio de turno del pueblo
   let animalAplicado = ''; // (Campamento 46) y del animal de la hora
+  let memoriaAplicada = ''; // (Campamento 54) y de la memoria del día
   let cohetesAplicados = null; // (Campamento 39) para poner o quitar los cohetes en su hora
   function aplicar() {
     const h = hora();
@@ -1083,10 +1161,15 @@
     if (fe) raiz.dataset.festivo = fe; else delete raiz.dataset.festivo;
     // (Campamento 46, encargo del dueño del 26 nov 2026) También cuando cambia el animal de la hora (el gallo se va a las 6:00, el garrobo
     // llega a las 11:00, los zanates a las 17:30 y se van a las 18:30): un solo aviso aunque cambien los dos a la vez.
-    const an = animalDelPueblo(d, h);
-    if (turnoAplicado !== null && (tu !== turnoAplicado || an !== animalAplicado) && typeof window.dispatchEvent === 'function' && typeof Event === 'function') window.dispatchEvent(new Event('libro:turno'));
+    // (Campamento 54) Y cuando cambia la memoria del día (los charcos que se secan, los papelitos barridos): el mismo aviso.
+    const an = animalDelPueblo(d, h), me = claveMemoria(d, h);
+    if (turnoAplicado !== null && (tu !== turnoAplicado || an !== animalAplicado || me !== memoriaAplicada) && typeof window.dispatchEvent === 'function' && typeof Event === 'function') window.dispatchEvent(new Event('libro:turno'));
     turnoAplicado = tu;
     animalAplicado = an;
+    memoriaAplicada = me;
+    // (Campamento 54, 255) Donde duerme el perro de madrugada: va dibujado con los vecinos y el de siempre se esconde (CSS).
+    const ch = chucho(d, h);
+    if (ch) raiz.dataset.chucho = ch; else delete raiz.dataset.chucho;
     // (Campamento 46) El lucero a su hora (182) y la luna cobriza de un eclipse (183): el CSS los enseña, nada se redibuja.
     const lz = luceroAhora(d, h);
     if (lz) raiz.dataset.lucero = lz; else delete raiz.dataset.lucero;
@@ -1128,5 +1211,5 @@
   setInterval(() => { if (document.visibilityState === 'visible' && horaTemporal === null) aplicar(); }, 300_000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplicar(); });
   window.libroCielo = { dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, verdor, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
-    director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, animalDelPueblo, poseValle, valle: VALLE, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
+    director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, animalDelPueblo, poseValle, valle: VALLE, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
 })();

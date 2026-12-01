@@ -5024,6 +5024,9 @@ html:not([data-efectos="ninguno"]) #m-yo.anda.para .oso-tu { animation: none; }
    ven esos ratos; de tarde sigue en su sitio, que es adonde llega al cruzar la plaza). */
 html:is([data-turno="alba"], [data-turno="amanece"], [data-turno="manana"], [data-turno="tortillas"], [data-turno="salida"], [data-turno="siesta"], [data-turno="pupusas"], [data-turno="posada"], [data-turno="fresca"], [data-turno="tp-mejenga"], [data-turno="tp-charcos"]) #m-v-pie :is(.v-animal, .v-sombra-perro) { display: none; }
 html:is([data-turno="nb-doce"], [data-turno="f31-espera"], [data-turno="f31-doce"], [data-turno="n25-recalentado"]) #m-v-pie .v-sombra-perro { display: none; }
+/* (Campamento 54, 255) De madrugada (22:00–6:00) el perro duerme donde hubo comida o cariño (cielo.js: chucho, `data-chucho`): va dibujado
+   con los vecinos y el de siempre no se ve. */
+html[data-chucho] #m-v-pie :is(.v-animal, .v-sombra-perro) { display: none; }
 /* (146) Las sombras del pueblo siguen al sol, por turnos: largas al amanecer y al caer la tarde (se estiran y se tuercen lejos del
    astro desde su base), cortas a mediodía. La base es el suelo de la calle (y el de la terraza, la fila de atrás): montana.js deja su
    altura en --v-suelo y --v-suelo-atras, y de qué lado está el astro en --v-sol. No es una animación: cambia unas pocas veces al día. */

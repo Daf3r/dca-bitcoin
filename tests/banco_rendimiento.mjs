@@ -163,6 +163,10 @@ const CASOS = [
   { caso: 'historia: ramada, la atolada', dia: '2027-07-10', hora: 16.5, declara: 814 },
   { caso: 'historia: el globo en la cumbre', dia: '2027-06-08', hora: 12, declara: 844 },
   { caso: 'historia: lo que cada año deja (2040)', dia: '2040-11-28', hora: 12, declara: 839 },
+  // (Campamento 54) La memoria del día: otro reparto de los mismos trazos (los papelitos, los charcos que se secan, la pelota olvidada,
+  // el perro de madrugada, la mesa de Nochebuena), todo quieto. Se mide solo la mañana después de la piñata, con la que barre: los
+  // papelitos traen dos tonos que esa mañana no salían (el azul y la brasa). Lo demás sube como mucho un tono en las fechas de siempre.
+  { caso: 'memoria: los papelitos de la piñata', dia: '2026-10-02', hora: 7.5, declara: 855 },
   // (Campamento E) El ánimo del valle según la semana del precio (`animo`: lo fuerza `libro.animo`): otro reparto de los mismos vecinos
   // (sentados de dos en dos si baja; la ropa tendida y vecinos de paseo si sube). Un miércoles de escuela por la mañana (la que barre ya
   // acabó: 10:00) y en la tarde de la pelota; los cinco estados, cada uno con lo suyo declarado (un tono de más es un trazo más).

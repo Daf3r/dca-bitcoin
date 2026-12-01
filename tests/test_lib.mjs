@@ -3038,4 +3038,100 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   CO.obras = true;
 }
 
+// Campamento 54 · La memoria del día (249, 250, 252, 254 y 255): lo que pasó deja rastro y sustituye a algo (no se suma). Todo sale de
+// la fecha y la hora (sin tocar el aparato), cada rastro con su línea de COSTUMBRES, todo quieto y en los trazos de los vecinos.
+{
+  const almacen = {}, raiz = { dataset: {}, atributos: new Set(), toggleAttribute(k, on) { if (on) this.atributos.add(k); else this.atributos.delete(k); }, style: { setProperty() {} } };
+  const ctx = { document: { documentElement: raiz, addEventListener() {}, visibilityState: 'visible' }, localStorage: { getItem: (k) => almacen[k] ?? null, setItem: (k, v) => { almacen[k] = String(v); }, removeItem: (k) => { delete almacen[k]; } }, setInterval() {} };
+  ctx.window = ctx;
+  vm.runInNewContext(fs.readFileSync(new URL('../app/static/cielo.js', import.meta.url), 'utf8'), ctx);
+  const C = ctx.window.libroCielo, CO = C.costumbres, V = await import('../app/static/arte-vecinos.js'), P = await import('../app/static/arte-pueblo.js');
+  const M = (f, hs) => hs.map((h) => C.memoriaDelDia(f, h));
+  // 249 · lo que quedó de ayer: la mañana después de la piñata, de 5:00 a 9:00; desde las 7:00, alguien barre.
+  eq(M('2026-10-02', [4.9, 5, 6.9, 7, 8.9, 9]).map((m) => m.rastro + (m.barre ? '+' : '')), ['', 'confeti', 'confeti', 'confeti+', 'confeti+', ''], 'memoria 249: los papelitos de la piñata el 2 de octubre de 5:00 a 9:00 (desde las 7:00, alguien barre)');
+  ok(['2026-10-01', '2026-10-03', '2026-08-07', '2026-09-16', '2027-01-02'].every((f) => M(f, [5.5, 7.5]).every((m) => !m.rastro)) && C.rastros.length === 1, 'memoria 249: solo la piñata tiene rastro dibujado (los demás esperan su arte)');
+  CO.nino = false; const sinNino = C.memoriaDelDia('2026-10-02', 7.5).rastro; CO.nino = true;
+  CO.rastro = false; const sinRastro = C.memoriaDelDia('2026-10-02', 7.5).rastro; CO.rastro = true;
+  ok(sinNino === '' && sinRastro === '', 'memoria 249: sin la piñata no hay papelitos; con `rastro` en false, tampoco');
+  // 250 · los charcos que se secan (sustituye a la 166): tres al escampar, dos a las 18:30, uno a las 19:30, ninguno a las 21:00; junio y
+  // septiembre, una hora más. Sin lluvia, ninguno; con la plaza ocupada, ninguno.
+  eq([17.7, 17.8, 18.4, 18.5, 19.4, 19.5, 20.9, 21].map((h) => C.charcosAhora('2026-07-10', h)), [0, 3, 3, 2, 2, 1, 1, 0], 'memoria 250: los charcos se secan (3, 2, 1, ninguno a las 21:00)');
+  eq([18.5, 19.4, 19.5, 20.4, 20.5, 21.9, 22].map((h) => C.charcosAhora('2026-09-09', h)), [3, 3, 2, 2, 1, 1, 0], 'memoria 250: en septiembre (llueve fuerte), una hora más');
+  let charcoMal = 0;
+  for (let ms = Date.UTC(2027, 0, 1); ms < Date.UTC(2028, 0, 1); ms += 864e5) {
+    const f = new Date(ms).toISOString().slice(0, 10);
+    for (const h of [18, 19, 20, 21.5]) if (C.charcosAhora(f, h) && (!C.charcos(f) || C.plazaOcupada(f, h) || !C.llueveLaTarde(f))) charcoMal++;
+  }
+  ok(charcoMal === 0, 'memoria 250: charcos solo si llovió esa tarde (la regla del 44: lluviosa, sin canícula ni tarde de costumbre) y nunca con la plaza ocupada');
+  CO.secan = false;
+  ok([17.8, 18.6, 19.6, 20.6].every((h) => C.charcosAhora('2026-09-09', h) === 0) && C.turno('2026-09-09', 17.8) === 'tp-charcos' && C.turno('2026-09-09', 18.6) === 'pupusas', 'memoria 250: con `secan` en false, como en el 44 (solo los del turno de los charcos, de 17:45 a 18:30)');
+  CO.secan = true;
+  // 252 · la mesa de Nochebuena, vacía, de la 1:00 a las 7:00 del 25.
+  eq(M('2026-12-25', [0.9, 1, 6.9, 7]).map((m) => m.mesa).concat(C.memoriaDelDia('2026-12-26', 3).mesa, C.memoriaDelDia('2027-01-01', 3).mesa), [false, true, true, false, false, false], 'memoria 252: la mesa de Nochebuena se queda, vacía, de la 1:00 a las 7:00 del 25');
+  // 254 · la pelota olvidada: de 17:45 (antes, la de la vuelta ya está, quieta) a las 7:00, si esa tarde se jugó (no con lluvia, no en
+  // Navidad, no con la plaza ocupada).
+  const pel = (f, h) => C.memoriaDelDia(f, h).pelota;
+  eq([pel('2027-02-10', 16.6), pel('2027-02-10', 17.75), pel('2027-02-10', 23), pel('2027-02-11', 6.9), pel('2027-02-11', 7), pel('2026-09-10', 3), pel('2026-12-10', 21), pel('2027-01-10', 21), pel('2027-02-14', 21)],
+    [false, true, true, true, false, false, false, false, true], 'memoria 254: la pelota se queda de 17:45 a 7:00 si esa tarde se jugó (no tras la lluvia, ni en Navidad, ni con la carpa; sí tras la mejenga)');
+  // 255 · el chucho: de 22:00 a 6:00, junto al puesto o en el corredor de la abuela (por sorteo de la noche); tras el circo, junto al
+  // aserrín; en Navidad, en su sitio de siempre.
+  const ch = (f, h) => C.chucho(f, h);
+  eq([ch('2027-02-10', 21.9), ch('2027-01-12', 3), ch('2027-01-12', 6), ch('2026-12-20', 23), ch('2027-01-03', 2)], ['', 'aserrin', '', '', ''], 'memoria 255: tras el circo, junto al aserrín; a las 6:00 se levanta; en Navidad, nada');
+  const vistos = {};
+  for (let ms = Date.UTC(2027, 0, 1); ms < Date.UTC(2028, 0, 1); ms += 864e5) { const f = new Date(ms).toISOString().slice(0, 10); for (const h of [22.5, 3]) { const x = ch(f, h); vistos[x] = (vistos[x] ?? 0) + 1; } }
+  ok(vistos.puesto > 150 && vistos.abuela > 150 && Object.keys(vistos).every((k) => ['', 'puesto', 'abuela', 'aserrin'].includes(k)), `memoria 255: unas noches junto al puesto y otras con la abuela (${JSON.stringify(vistos)})`);
+  // Cada línea apagada: ese rato es el de siempre.
+  for (const [k, f, h, campo] of [['mesaVacia', '2026-12-25', 3, 'mesa'], ['pelotaOlvidada', '2027-02-10', 23, 'pelota'], ['chucho', '2027-02-10', 23, 'perro']]) {
+    ok(k in CO && C.memoriaDelDia(f, h)[campo], `memoria: COSTUMBRES.${k}`);
+    CO[k] = false; ok(!C.memoriaDelDia(f, h)[campo], `memoria: con \`${k}\` en false, ese rato es el de siempre`); CO[k] = true;
+  }
+  // El reparto con la memoria, un año entero, en cinco tamaños y con la luz de cada lado: sin NaN, ocho figuras como mucho, un perro
+  // como mucho (y uno de madrugada con la plaza libre), lo que se queda nunca debajo de nadie; y con todas las líneas apagadas, el
+  // reparto de siempre. Todo sin tocar el aparato.
+  const sitios = [{ W: 390, H: 760, forma: 'tel', by: 600, bx: 55, pts: [[55, 600], [232, 540], [120, 470], [242, 327]], lago: { cx: 320, cy: 680, rx: 62, ry: 12 }, techo: 270 },
+    { W: 768, H: 900, forma: 'tab', by: 760, bx: 150, pts: [[150, 760], [520, 650], [260, 520], [470, 330]], lago: { cx: 640, cy: 830, rx: 100, ry: 14 }, techo: 300 },
+    { W: 844, H: 390, forma: 'acostado', by: 360, bx: 430, pts: [[430, 360], [700, 300], [520, 230], [590, 140]], lago: null, techo: 120 },
+    { W: 1440, H: 774, forma: 'esc', by: 708, bx: 466, pts: [[466, 708], [860, 610], [500, 480], [890, 62]], lago: null, techo: 400 },
+    { W: 2560, H: 1440, forma: 'esc', by: 1318, bx: 900, pts: [[900, 1318], [1600, 1100], [980, 880], [1560, 230]], lago: null, techo: 600 }].flatMap((c) => [1, -1].map((sol) => P.lugaresPueblo(P.sitiosPueblo({ ...c, sol }))));
+  const op = (f, h) => ({ dia: f, escuela: C.escuela(f), hora: h, temporada: C.temporadaDelPueblo(f, h), animal: C.animalDelPueblo(f, h), historia: C.historiaAhora(f, h), obra: C.obrasDelPueblo(f).obra, memoria: C.memoriaDelDia(f, h) });
+  const antes = JSON.stringify(almacen), malos = [];
+  let conMemoria = 0, extraMax = 0, extraOct = 0;
+  const HORAS = [0.5, 3, 5.5, 6.5, 7.5, 8.5, 18, 19, 19.75, 20.25, 21, 21.5, 22.5];
+  for (let ms = Date.UTC(2027, 0, 1); ms < Date.UTC(2028, 0, 1); ms += 864e5) {
+    const f = new Date(ms).toISOString().slice(0, 10);
+    for (const h of HORAS) {
+      const t = C.turno(f, h), o = op(f, h);
+      for (const [i, lug] of sitios.entries()) {
+        const r = V.reparto(lug, t, o), perros = r.filter((v) => v.t === 'perroEchado').length;
+        if (r.some((v) => v.memoria)) conMemoria++;
+        if (/NaN|style=/.test(V.svgVecinos(r))) malos.push(`${f} ${h} ${i}: trazo roto`);
+        if (r.filter((v) => !V.COSAS.has(v.t)).length > 8) malos.push(`${f} ${h} ${i}: más de ocho`);
+        if (perros > 1 || (o.memoria.perro && t === 'duerme' && !C.plazaOcupada(f, h) && perros !== 1)) malos.push(`${f} ${h} ${i}: ${perros} perros`);
+        for (const v of r.filter((x) => x.memoria && ['pelota', 'perroEchado', 'charcos1', 'charcos2', 'charcos3'].includes(x.t))) {
+          const b = V.cajaVecino(v), mm = 0.35 * v.k;
+          if (r.some((w) => w !== v && !V.COSAS.has(w.t) && (() => { const c = V.cajaVecino(w); return b.x0 < c.x1 - mm && b.x1 > c.x0 + mm && b.y0 < c.y1 - mm && b.y1 > c.y0 + mm; })())) malos.push(`${f} ${h} ${i} ${t}: ${v.t} debajo de alguien`);
+        }
+      }
+    }
+    // Lo que se repinta de más con la página abierta (un cambio de memoria fuera de un cambio de turno o de animal), cada cinco minutos.
+    let extra = 0, prev = null;
+    for (let q = 0; q < 288; q++) { const h = q / 12, k = `${C.turno(f, h)}#${C.animalDelPueblo(f, h)}`, m = C.claveMemoria(f, h); if (prev && prev.k === k && prev.m !== m) extra++; prev = { k, m }; }
+    if (f.slice(5) === '10-02') extraOct = extra; else extraMax = Math.max(extraMax, extra);
+  }
+  eq(malos.slice(0, 5), [], `memoria: un año entero en diez escenas (${conMemoria} con memoria): sin NaN, ocho como mucho, un perro (y de madrugada siempre uno), y lo que se queda nunca debajo de nadie`);
+  const otraVez = JSON.stringify(C.memoriaDelDia('2027-02-10', 23));
+  ok(JSON.stringify(almacen) === antes && otraVez === '{"rastro":"","barre":false,"charcos":0,"mesa":false,"pelota":true,"perro":"' + C.chucho('2027-02-10', 23) + '"}', 'memoria: todo sale de la fecha y la hora, sin tocar el aparato');
+  ok(extraMax <= 2 && extraOct <= 3, `memoria: fuera de un cambio de turno o de animal, los vecinos se rehacen como mucho dos veces al día (${extraMax}; el 2 de octubre, ${extraOct})`);
+  // Con todas las líneas de la memoria apagadas, el reparto es el de siempre (como sin memoria).
+  const LINEAS = ['rastro', 'secan', 'mesaVacia', 'pelotaOlvidada', 'chucho'];
+  for (const k of LINEAS) CO[k] = false;
+  let distintos = 0;
+  for (const [f, hs] of [['2026-10-02', [5.5, 7.5]], ['2026-09-09', [18, 19, 21]], ['2026-12-25', [3]], ['2027-02-10', [21, 23]], ['2027-02-11', [3, 5.5]], ['2027-01-12', [3]]]) {
+    for (const h of hs) for (const lug of sitios) { const t = C.turno(f, h), o = op(f, h); if (JSON.stringify(V.reparto(lug, t, o)) !== JSON.stringify(V.reparto(lug, t, { ...o, memoria: null }))) distintos++; }
+  }
+  for (const k of LINEAS) CO[k] = true;
+  ok(distintos === 0, `memoria: con sus cinco líneas en false, el reparto es el de siempre (${distintos} distintos)`);
+  ok(['confeti', 'charcos2', 'charcos1'].every((x) => V.COSAS.has(x) && V.PERSONAJES.includes(x)), 'memoria: los papelitos y los charcos son cosas (no cuentan entre los ocho)');
+}
+
 console.log(`OK ${n} comprobaciones`);
