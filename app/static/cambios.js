@@ -9,6 +9,18 @@ import { ofrecerAvisos } from './cuenta.js';
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    // (67a, la primera tanda de Fable) El osezno de diciembre, redibujado (capucha en punta, capa y máscara plateada); la cara del oso de
+    // nieve y las tazas con asa al pie de los osos. Resume también el osezno y la cumbre a tu ritmo (2026-12-zh y 2026-12-zg).
+    id: '2026-12-zi',
+    items: [
+      'Todo diciembre, un osezno del pueblo anda disfrazado: capucha en punta y capa verdes, y máscara plateada.',
+      'Va donde van los demás oseznos: a la plaza, a las posadas y a la cena de Nochebuena.',
+      'El oso de nieve de la cumbre ya tiene cara: dos ojitos y su nariz de carbón.',
+      'El día que el libro cruza una etapa, los osos se toman un chocolate: tres tazas a sus pies hasta la medianoche.',
+      'Junto a los osos hay una sola cosa a la vez: el oso de nieve, los regalos, la banderita, el paraguas o el sombrero.',
+    ],
+  },
+  {
     // (Campamento 57) El osezno de capa verde y máscara de metal (todo diciembre de 2026); resume también la cumbre a tu ritmo (2026-12-zg).
     id: '2026-12-zh',
     items: [

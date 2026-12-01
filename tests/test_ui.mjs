@@ -8504,10 +8504,10 @@ try {
     const mira = (p, d, h) => p.evaluate(async ([dd, hh]) => {
       localStorage.setItem('libro.dia', dd); localStorage.setItem('libro.hora', String(hh)); window.libroCielo.aplicar();
       await new Promise((res) => setTimeout(res, 700));
-      const host = document.getElementById('montana'), met = [...host.querySelectorAll('.v-vo-metal')];
+      const host = document.getElementById('montana'), met = [...host.querySelectorAll('.v-vo-metal')], capa = host.querySelectorAll('.v-vo-capa').length;
       const r = met[0]?.getBoundingClientRect();
       return {
-        turno: document.documentElement.dataset.turno ?? '', metal: met.length, caja: r ? [r.x, r.y, r.width, r.height] : null,
+        turno: document.documentElement.dataset.turno ?? '', metal: met.length, capa, caja: r ? [r.x, r.y, r.width, r.height] : null,
         malos: [...host.querySelectorAll('[d], [transform]')].filter((e) => /NaN|undefined|Infinity/.test(`${e.getAttribute('d') ?? ''}${e.getAttribute('transform') ?? ''}`)).length,
         desc: document.getElementById('m-desc')?.textContent ?? '',
       };
@@ -8530,7 +8530,7 @@ try {
         }
         const R = (d, h) => r[`${d} ${h}`];
         const dic = MOM.filter(([d]) => d.startsWith('2026-12')).map(([d, h]) => R(d, h));
-        ok(dic.every((x) => x.metal === 1) && R('2026-11-28', 15.5).metal === 0 && R('2027-01-01', 15.5).metal === 0, `57 a ${w} px: el osezno de capa y máscara, un solo trazo de metal todo diciembre (también en la posada, el 24 a las 21:00 y el 31), ni en noviembre ni el 1 de enero (${MOM.map(([d, h]) => `${d} ${h} ${R(d, h).turno}:${R(d, h).metal}`).join(', ')})`);
+        ok(dic.every((x) => x.metal === 1 && x.capa === 1) && R('2026-11-28', 15.5).metal + R('2026-11-28', 15.5).capa === 0 && R('2027-01-01', 15.5).metal + R('2027-01-01', 15.5).capa === 0, `57 a ${w} px: el osezno de capucha, capa y máscara, un solo trazo de metal y uno de la capa honda todo diciembre (también en la posada, el 24 a las 21:00 y el 31), ni en noviembre ni el 1 de enero (${MOM.map(([d, h]) => `${d} ${h} ${R(d, h).turno}:${R(d, h).metal}`).join(', ')})`);
         ok(Object.values(r).every((x) => !x.malos && x.desc) && t.consola.length === 0, `57 a ${w} px: ningún NaN, la descripción sigue ahí, consola limpia (${t.consola.slice(0, 2)})`);
         await t.ctx.close();
         // Las capturas ampliadas para Fable (solo con `CAPTURAS57`): claro y oscuro, de día y al anochecer (la posada), a 4× de densidad.

@@ -298,7 +298,7 @@
     viajero: true, // 262 · una vez al mes, un martes, de 8:00 a 17:45, un viajero de paso: llega, come donde la tortillera, mira la iglesia y se va
     telescopio: true, // 263 · la noche de luna nueva, de 19:30 a 21:00, un vecino con su telescopio y los oseznos en fila en la plaza
     // (Campamento 57) El disfraz de diciembre (con `false`, el osezno va como siempre: nadie más cambia).
-    disfrazDiciembre: true, // del 1 al 31 de diciembre de 2026, un osezno del pueblo anda de caballerito: capa verde y máscara de metal
+    disfrazDiciembre: true, // del 1 al 31 de diciembre de 2026, un osezno del pueblo anda disfrazado: capucha y capa verdes y máscara de metal
     raros: true, // 264 ·los raros de la madrugada (el cusuco, el tacuazín) en el sitio del tecolote, cuando tengan dibujo (hoy, solo el tecolote)
     primerAguacero: true, // 265 · a mediados de mayo, de 15:00 a 16:00, el primer aguacero: medio pueblo en la calle mirando el cielo
     // (Campamento 56) La cumbre y «Tú», a tu ritmo (con `false`, como antes).

@@ -3,6 +3,8 @@
 Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md). Plan v5 de «La vida del valle»: [39-50-la-vida-del-valle-plan.md](39-50-la-vida-del-valle-plan.md); el reparto del trabajo: [66](66-plan-y-reparto-despues-del-53.md) (**Opus hace la base con los dibujos que ya existen; lo que falte, a Fable**). Antes: [51](51-el-director-del-valle.md) (el director: focos, escalera de rareza y choques), [53C](53c-historias-de-varios-dias.md) (el calendario de las historias, la semana de fiesta, lo levantado en la plaza), [54](54-la-memoria-del-dia.md) (la memoria del día: el rastro), [45](45-animales-de-aqui.md) (el tecolote y su sorteo), [44](44-lluvia-y-verano.md) (la lluvia de calendario), [49](49-el-pueblo-se-mueve-2.md) (el que camina al cambiar de turno). Las ideas: `docs/pulido-visual/vida-del-valle/ideas_v5.py`, ids 256–266; los dibujos, de `prototipo-vida5.patch` (`s-globo1`, `s-foto`, `s-boda`, `s-paletero`).
 
 ## Lo hecho (1 dic 2026, solo la base)
+*(67a, Fable: la sábana del cine, el telescopio de la maestra y el maletín del viajero (y su pose de espaldas) ya tienen dibujo, cada uno dentro de la caja de la pieza que sustituye: el reparto no cambia. Ver [67a](67a-pulido-de-fable.md).)*
+
 **Visitas de fuera y encuentros raros**, todo de la fecha y la hora: igual en todos los aparatos, no guarda nada en el aparato, no lee nada de la familia (los novios no tienen nombre ni fecha de nadie) y no depende de si se compró. **Todo quieto**: otro reparto de los mismos trazos (los personajes de la maqueta, tal cual, en los tonos de los vecinos), ningún actor ni animación nueva. **Desde 2027** (`VISITAS_DESDE`, como las historias del 53C): 2026, el banco y las pruebas de siempre no cambian.
 
 ### El calendario (`cielo.js`)
