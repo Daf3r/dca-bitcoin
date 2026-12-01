@@ -3385,4 +3385,53 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   ok(L.llevaTu(L.resumen(conCompra, 1e5, HOY), HOY).tecomate && !L.llevaTu(L.resumen(conCompra, 1e5, HOY), HOY, { libro: true }).tecomate, 'regla de oro 56 (270): control: una compra de hoy sí trae el tecomate (a quien anota): la prueba mira de verdad');
   ok(JSON.stringify(almacen) === '{}', 'cumbre 56: todo sale de la fecha y de lo alcanzado, sin tocar el aparato');
 }
+// ---------------------------------------------------------------- Campamento 57 · El osezno de capa verde y máscara de metal (diciembre de 2026)
+// Solo la fecha (del 1 al 31 de diciembre de 2026), una línea de COSTUMBRES encendida; el mismo osezno de su turno en el mismo sitio, con su
+// caja de siempre (el disfraz cabe dentro), +1 nodo (el metal); con la línea apagada o fuera de diciembre, el pueblo idéntico.
+{
+  const almacen = {}, raiz = { dataset: {}, atributos: new Set(), toggleAttribute(k, on) { if (on) this.atributos.add(k); else this.atributos.delete(k); }, style: { setProperty() {} } };
+  const ctx = { document: { documentElement: raiz, addEventListener() {}, visibilityState: 'visible' }, localStorage: { getItem: (k) => almacen[k] ?? null, setItem: (k, v) => { almacen[k] = String(v); }, removeItem: (k) => { delete almacen[k]; } }, setInterval() {}, Intl, Date, Math, Number, Object };
+  ctx.window = ctx;
+  vm.runInNewContext(fs.readFileSync(new URL('../app/static/cielo.js', import.meta.url), 'utf8'), ctx);
+  const C = ctx.window.libroCielo, CO = C.costumbres, V = await import('../app/static/arte-vecinos.js'), P = await import('../app/static/arte-pueblo.js');
+  ok(CO.disfrazDiciembre === true, 'disfraz 57: su línea de COSTUMBRES, encendida (nada queda apagado por defecto)');
+  eq(['2026-11-30', '2026-12-01', '2026-12-24', '2026-12-31', '2027-01-01', '2027-12-15', '2025-12-15', ''].map(C.disfrazDelDia), [false, true, true, true, false, false, false, false], 'disfraz 57: del 1 al 31 de diciembre de 2026 (por el estreno), ni antes ni después ni otros diciembres');
+  // El disfraz cae dentro de la caja de su osezno: nadie se aparta ni sale de más por él.
+  const malCaja = [...V.DISFRAZABLES].filter((t) => {
+    const c = V.cajaVecino({ t, x: 0, y: 0, k: 1 / V.E }), pts = V.piezasDisfraz(t).flatMap(([, q]) => (q[0] === 'p' ? q[1] : [[q[1] - q[3], q[2] - q[4]], [q[1] + q[3], q[2] + q[4]]]));
+    return !pts.length || pts.some(([x, y]) => x < c.x0 - 1e-9 || x > c.x1 + 1e-9 || y < c.y0 - 1e-9 || y > 1e-9);
+  });
+  eq(malCaja, [], 'disfraz 57: capa, casco, penacho y cinturón caben en la caja de siempre de cada osezno que lo lleva');
+  ok(V.piezasDisfraz('oseznoIndito').length === 0 && V.piezasDisfraz('estrellita').length === 0 && V.piezasDisfraz('vecino').length === 0, 'disfraz 57: ni los inditos del 12 (ya van de otra cosa), ni la estrellita de su capa, ni un adulto');
+  const CONF57 = [
+    { W: 390, H: 760, forma: 'tel', by: 600, bx: 55, pts: [[55, 600], [232, 540], [120, 470], [242, 327]], lago: { cx: 320, cy: 680, rx: 62, ry: 12 }, techo: 270 },
+    { W: 1440, H: 774, forma: 'esc', by: 708, bx: 466, pts: [[466, 708], [860, 610], [500, 480], [890, 62]], lago: null, techo: 400 },
+  ];
+  const opc = (f, h) => ({ dia: f, hora: h, escuela: C.escuela(f), temporada: C.temporadaDelPueblo(f, h), animal: C.animalDelPueblo(f, h), historia: C.historiaAhora(f, h), memoria: C.memoriaDelDia(f, h), visita: C.visitaAhora(f, h) });
+  const malos = [], dias = new Set();
+  for (const c of CONF57) {
+    const lug = P.lugaresPueblo(P.sitiosPueblo({ ...c, sol: 1 }));
+    for (const f of ['2026-11-28', '2026-12-01', '2026-12-08', '2026-12-12', '2026-12-18', '2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01']) {
+      for (let h = 5; h < 24; h += 0.5) {
+        const t = C.turno(f, h);
+        if (!t) continue;
+        const d = C.disfrazDelDia(f), con = V.reparto(lug, t, { ...opc(f, h), disfraz: d }), sin = V.reparto(lug, t, opc(f, h));
+        const firma = (l) => l.map((v) => `${v.t}@${v.x.toFixed(2)},${v.y.toFixed(2)}`).join(' ');
+        const n = con.filter((v) => v.disfraz).length, hay = sin.some((v) => V.DISFRAZABLES.has(v.t));
+        if (firma(con) !== firma(sin)) malos.push(`${c.W} ${f} ${h} ${t}: cambia el reparto`);
+        if (n !== (d && hay ? 1 : 0)) malos.push(`${c.W} ${f} ${h} ${t}: ${n} disfrazados`);
+        const a = V.svgVecinos(con), b = V.svgVecinos(sin), na = (a.match(/<path/g) || []).length, nb = (b.match(/<path/g) || []).length;
+        if (n && (na !== nb + 1 || !a.includes('v-vo-metal'))) malos.push(`${c.W} ${f} ${h} ${t}: ${na - nb} nodos de más`);
+        if (!n && a !== b) malos.push(`${c.W} ${f} ${h} ${t}: sin disfraz, otro dibujo`);
+        if (n) dias.add(f);
+      }
+    }
+  }
+  eq(malos, [], 'disfraz 57: el mismo reparto (quién y dónde), un solo osezno disfrazado en diciembre si hay alguno de pie, +1 nodo (el metal); fuera de diciembre, idéntico');
+  eq([...dias].sort(), ['2026-12-01', '2026-12-08', '2026-12-12', '2026-12-18', '2026-12-24', '2026-12-25', '2026-12-31'], 'disfraz 57: sale los días de diciembre con oseznos (el 12, fuera de los turnos de los inditos; el 28 de noviembre y el 1 de enero, no)');
+  CO.disfrazDiciembre = false;
+  ok(!C.disfrazDelDia('2026-12-15'), 'disfraz 57: con la línea en false, ningún día');
+  CO.disfrazDiciembre = true;
+  ok(JSON.stringify(almacen) === '{}', 'disfraz 57: solo la fecha, sin tocar el aparato');
+}
 console.log(`OK ${n} comprobaciones`);

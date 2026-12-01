@@ -261,6 +261,7 @@ const PESOS = [
   ['campamento 54: la memoria del día (los', 30], // 12 comprobaciones (medido el 1 dic 2026: 26 s; se deja en 30 para no mover el reparto de las partes)
   ['campamento 55: encuentros raros y vis', 80], // 14 comprobaciones (medido el 1 dic 2026: 79 s; seis tamaños, doce momentos cada uno)
   ['campamento 56: la cumbre y «Tú», a tu', 170], // 22 comprobaciones (medido el 1 dic 2026: 171 s; seis tamaños, once días cada uno, y siete cargas de la regla de oro)
+  ['campamento 57: el osezno de capa verde', 40], // 6 comprobaciones (estimado: tres tamaños, siete momentos)
   ['campamento 40: el día entero del pueblo', 202], // 37 comprobaciones (medido el 25 nov 2026)
   ['campamento 52: vecinos con oficio', 111], // 22 comprobaciones (medido el 25 nov 2026)
   ['campamento 49: el pueblo se mueve 2', 100], // 25 comprobaciones (medido el 25 nov 2026)
@@ -8490,6 +8491,65 @@ try {
       ok(dif(ch, ca).some((x) => /oso-tecomate/.test(x)), '56 (270): control: una compra de hoy sí cambia la escena (el tecomate de quien anota), así que la comparación mira de verdad');
       ok(t2.consola.length === 0, `56 (270): consola limpia (${t2.consola.slice(0, 2)})`);
       await t2.ctx.close();
+    } finally {
+      anio.parar();
+    }
+  });
+  // ---------------------------------------------------------------- campamento 57: el osezno de capa verde y máscara de metal (todo diciembre de 2026; quieto, +1 nodo)
+  await bloque(async () => {
+    const conLs = [() => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.madrugada', '0'); localStorage.setItem('libro.dia', '2026-12-08'); localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } }];
+    const cerrar = async (p) => { for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } };
+    // Cambia el día y la hora con la página abierta: ¿cuántos trazos de metal hay en los vecinos (el grupo y las capas de actor)? Y la caja
+    // del metal, para la captura ampliada (`CAPTURAS57`: una carpeta).
+    const mira = (p, d, h) => p.evaluate(async ([dd, hh]) => {
+      localStorage.setItem('libro.dia', dd); localStorage.setItem('libro.hora', String(hh)); window.libroCielo.aplicar();
+      await new Promise((res) => setTimeout(res, 700));
+      const host = document.getElementById('montana'), met = [...host.querySelectorAll('.v-vo-metal')];
+      const r = met[0]?.getBoundingClientRect();
+      return {
+        turno: document.documentElement.dataset.turno ?? '', metal: met.length, caja: r ? [r.x, r.y, r.width, r.height] : null,
+        malos: [...host.querySelectorAll('[d], [transform]')].filter((e) => /NaN|undefined|Infinity/.test(`${e.getAttribute('d') ?? ''}${e.getAttribute('transform') ?? ''}`)).length,
+        desc: document.getElementById('m-desc')?.textContent ?? '',
+      };
+    }, [d, h]);
+    const MOM = [['2026-11-28', 15.5], ['2026-12-08', 15.5], ['2026-12-18', 19], ['2026-12-24', 21], ['2026-12-31', 15.5], ['2026-12-31', 23], ['2027-01-01', 15.5]];
+    const dir = process.env.CAPTURAS57 || '';
+    const anio = await servidor('anio');
+    try {
+      for (const [w, alto] of [[390, 844], [1440, 900], [1920, 1080]]) {
+        const t = await entrar(navegador, anio, ADMIN, { hora: 15.5, viewport: { width: w, height: alto } }, conLs);
+        await cerrar(t.p);
+        const r = {};
+        for (const [d, h] of MOM) {
+          r[`${d} ${h}`] = await mira(t.p, d, h);
+          const c = r[`${d} ${h}`].caja;
+          if (dir && c) { // la captura ampliada alrededor del osezno (para Fable)
+            const m = 40;
+            await t.p.screenshot({ path: `${dir}/c57-${w}-${d}-${h}.png`, clip: { x: Math.max(0, c[0] - m), y: Math.max(0, c[1] - m), width: c[2] + 2 * m, height: c[3] + 2 * m * 1.5 }, scale: 'css' });
+          }
+        }
+        const R = (d, h) => r[`${d} ${h}`];
+        const dic = MOM.filter(([d]) => d.startsWith('2026-12')).map(([d, h]) => R(d, h));
+        ok(dic.every((x) => x.metal === 1) && R('2026-11-28', 15.5).metal === 0 && R('2027-01-01', 15.5).metal === 0, `57 a ${w} px: el osezno de capa y máscara, un solo trazo de metal todo diciembre (también en la posada, el 24 a las 21:00 y el 31), ni en noviembre ni el 1 de enero (${MOM.map(([d, h]) => `${d} ${h} ${R(d, h).turno}:${R(d, h).metal}`).join(', ')})`);
+        ok(Object.values(r).every((x) => !x.malos && x.desc) && t.consola.length === 0, `57 a ${w} px: ningún NaN, la descripción sigue ahí, consola limpia (${t.consola.slice(0, 2)})`);
+        await t.ctx.close();
+        // Las capturas ampliadas para Fable (solo con `CAPTURAS57`): claro y oscuro, de día y al anochecer (la posada), a 4× de densidad.
+        if (dir) for (const tema of ['light', 'dark']) {
+          const t2 = await entrar(navegador, anio, ADMIN, { hora: 15.5, viewport: { width: w, height: alto }, deviceScaleFactor: 4, colorScheme: tema }, conLs);
+          await cerrar(t2.p);
+          for (const [d, h] of [['2026-12-08', 15.5], ['2026-12-18', 19]]) {
+            await mira(t2.p, d, h);
+            const c = await t2.p.evaluate(async () => { // a la vista (en el teléfono, el pueblo queda bajo el dock)
+              const m = document.querySelector('#montana .v-vo-metal');
+              if (!m) return null;
+              m.scrollIntoView({ block: 'center' }); await new Promise((res) => setTimeout(res, 300));
+              const r = m.getBoundingClientRect(); return [r.x, r.y, r.width, r.height];
+            });
+            if (c) await t2.p.screenshot({ path: `${dir}/zoom-${w}-${tema}-${d}-${h}.png`, clip: { x: Math.max(0, c[0] - 30), y: Math.max(0, c[1] - 30), width: c[2] + 60, height: c[3] + 70 } });
+          }
+          await t2.ctx.close();
+        }
+      }
     } finally {
       anio.parar();
     }

@@ -7,7 +7,7 @@
 // Quién está dónde depende del turno (cielo.js: `turno`, por la hora y el día de El Salvador) y nunca de las cuentas ni de las compras.
 const f1 = (n) => n.toFixed(1);
 const RAD = Math.PI / 180;
-export const TONOS = ['perro', 'pelo', 'som', 'r0', 'r1', 'r2', 'azul', 'palma', 'pelo2', 'rasgo', 'brasa']; // ('azul', solo el 15 de septiembre; 'perro', el perro escondido de la Navidad: campamento 41)
+export const TONOS = ['perro', 'pelo', 'som', 'r0', 'r1', 'r2', 'azul', 'palma', 'metal', 'pelo2', 'rasgo', 'brasa']; // ('azul', solo el 15 de septiembre; 'perro', el perro escondido de la Navidad: campamento 41; 'metal', la máscara del disfraz de diciembre: campamento 57)
 /** Cuánto mide una unidad del dibujo frente a la unidad del pueblo (`u`): el adulto queda en unas 6.7 u (una persona de antes, 7). */
 export const E = 0.82;
 /** La talla de un osezno frente a un adulto. */
@@ -331,6 +331,36 @@ export const COSAS = new Set(['pinata', 'velita', 'pelota', 'mesa', 'mesaCorta',
 /** (Campamento 40) Sin sombra de pie, pero sí es un vecino (cuenta y aparta a los demás): la hamaca, con sus postes y el que duerme en ella. */
 const SIN_PIE = new Set(['hamaca', 'hamacaPostes', 'hamacaSola', 'tortilleraManos', 'estrellita']); // (49) las partes que van a su capa no repiten la sombra
 export const PERSONAJES = Object.keys(TIPOS);
+// ---- (Campamento 57) El disfraz de diciembre: un osezno del pueblo anda de caballerito, con capa verde y máscara de metal (un diseño
+// propio del pueblo, el de un juguete: casco redondo con sus orejas que asoman, mirilla de dos ranuras y penacho rojo; no copia a nadie).
+// No es otro personaje: es el mismo osezno de su turno, con su caja de siempre (todo cae dentro de `CAJAS[t]`: una prueba de test_lib lo
+// mira), así que nadie se mueve ni sale de más. Se dibuja encima del osezno: la capa solo asoma por los lados y el cuello (el pelo se
+// pinta antes que la ropa), y la máscara tapa el hocico y la nariz, que se quitan (no se tapan: la nariz se pintaría encima). +1 nodo
+// (`metal`); la capa va en el verde de la ropa (`r0`) y el penacho en el rojo (`r1`).
+const capaFrente = () => [
+  ['r0', p([-1.1, -4.6], [-2.35, -4.3], [-2.65, -0.45], [-1.65, -0.5], [-1.55, -3.4])],
+  ['r0', p([1.1, -4.6], [2.35, -4.3], [2.65, -0.45], [1.65, -0.5], [1.55, -3.4])],
+  ['r0', p([-1.35, -4.65], [1.35, -4.65], [1.05, -4.1], [-1.05, -4.1])],
+];
+const casco = (dx = 0) => [
+  ['metal', e(dx + 0.15, -6.3, 2.05, 1.85)],
+  ['r1', p([dx - 0.55, -7.9], [dx + 0.85, -7.9], [dx + 0.65, -8.45], [dx - 0.35, -8.45])],
+];
+const DISFRAZ_FRENTE = () => [...capaFrente(), ...casco(), ['metal', p([-1.9, -2.7], [1.9, -2.7], [1.9, -2.35], [-1.9, -2.35])],
+  ['rasgo', p([-1.0, -6.45], [-0.15, -6.45], [-0.15, -6.15], [-1.0, -6.15])], ['rasgo', p([0.55, -6.45], [1.45, -6.45], [1.45, -6.15], [0.55, -6.15])]];
+// De espaldas (la espera del 31): la capa entera por la espalda y el casco por detrás.
+const DISFRAZ_ESPALDAS = () => [['r0', p([-1.35, -4.6], [1.35, -4.6], [2.5, -0.5], [-2.5, -0.5])], ...casco(-0.15)];
+/** (57) Los oseznos que pueden llevar el disfraz (de pie, con la cabeza en su sitio). Los inditos del 12 ya van disfrazados de otra cosa;
+ * el sentado de los cuentos, el que salta en el charco, el de la llanta y el de los ojos vendados, no. */
+export const DISFRAZABLES = new Set(['osezno', 'oseznoArriba', 'oseznoLuz', 'oseznoLuzSin', 'oseznoJuguete', 'oseznoBolson', 'oseznoHuacal', 'oseznoFlores', 'oseznoPollito', 'oseznoDulce', 'oseznoElote', 'oseznoFarol', 'oseznoGlobo', 'oseznoVara', 'oseznoEspaldas']);
+/** (57) Las piezas del disfraz para un tipo (vacío si no lo lleva). */
+export function piezasDisfraz(t) {
+  if (!DISFRAZABLES.has(t)) return [];
+  return t === 'oseznoEspaldas' ? DISFRAZ_ESPALDAS() : DISFRAZ_FRENTE();
+}
+/** (57) Quita del osezno disfrazado el hocico y la nariz (los tapa la máscara). */
+const sinHocico = (piezas) => piezas.filter(([tono, q]) => !((tono === 'palma' || tono === 'rasgo') && q[0] === 'e' && Math.abs(q[1] - 0.37) < 0.05 && Math.abs(q[2] - (CAB.y + 0.54)) < 0.25));
+
 // La caja de cada personaje en sus unidades (de todas sus piezas): para que dos vecinos nunca se monten uno sobre otro.
 const CAJAS = Object.fromEntries(Object.entries(TIPOS).map(([t, fn]) => {
   const c = { x0: 0, x1: 0, y0: 0 };
@@ -367,8 +397,9 @@ function trazo(pieza, m, k) {
 export function vecinos(lista, { sol = 1 } = {}) {
   const tonos = Object.fromEntries(TONOS.map((t) => [t, '']));
   let pie = '';
-  for (const { t, x, y, k, r = 0, f = 1, s = 1 } of [...lista].sort((a, b) => a.y - b.y)) {
-    const kk = k * s * E, piezas = TIPOS[t]?.(typeof r === 'string' ? r : `r${r % 3}`) ?? []; // (52) `r: 'rasgo'`: el sacristán va de oscuro
+  for (const { t, x, y, k, r = 0, f = 1, s = 1, disfraz = false } of [...lista].sort((a, b) => a.y - b.y)) {
+    const kk = k * s * E, base = TIPOS[t]?.(typeof r === 'string' ? r : `r${r % 3}`) ?? []; // (52) `r: 'rasgo'`: el sacristán va de oscuro
+    const piezas = disfraz && DISFRAZABLES.has(t) ? [...sinHocico(base), ...piezasDisfraz(t)] : base; // (57) el disfraz de diciembre
     const m = (px, py) => [x + f * px * kk, y + py * kk];
     const mSom = (px, py) => [x + sol * px * kk, y + py * kk];
     for (const [tono, pieza] of piezas) tonos[tono] += trazo(pieza, tono === 'som' ? mSom : m, kk);
@@ -441,7 +472,7 @@ export const VECINOS = {
  * precio (lib.js: `ANIMOS`; 'calma', el de siempre). (Campamento 54) `memoria`: la memoria del día (cielo.js: `memoriaDelDia`), o null.
  * (Campamento 55) `visita`: lo de una visita que va con los turnos de siempre (cielo.js: `visitaAhora`: el viajero y la víspera), o null.
  */
-export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela = true, canton = null, hora = null, animo = 'calma', temporada = null, animal = '', historia = null, obra = null, conOsezno = false, entrada = false, memoria = null, visita = null } = {}) {
+export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela = true, canton = null, hora = null, animo = 'calma', temporada = null, animal = '', historia = null, obra = null, conOsezno = false, entrada = false, memoria = null, visita = null, disfraz = false } = {}) {
   const mem = memoria;
   const L = [];
   const en = (sitio, i, tipo, extra = {}) => { const q = lug[sitio]?.[i]; if (q) L.push({ t: tipo, x: q[0] + (extra.dx ?? 0) * q[2], y: q[1] + (extra.dy ?? 0) * q[2], k: q[2], ...extra }); };
@@ -1029,6 +1060,9 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
     const ab = fuera.find((v) => v.quien === 'abuela' && v.t === 'abuela');
     if (ab) ab.ronda = 'abuela';
   }
+  // (Campamento 57) En diciembre (cielo.js: `disfrazDelDia`, solo la fecha), el primer osezno de pie que salió lleva su disfraz de capa
+  // y máscara: el mismo osezno en el mismo sitio, con la misma caja (no cambia quién sale ni dónde). Si no hay ninguno, no sale.
+  if (disfraz) { const o = fuera.find((v) => DISFRAZABLES.has(v.t)); if (o) o.disfraz = true; }
   return fuera;
 }
 /** (49) Los tipos que pueden caminar de un sitio a otro (de pie, sin silla ni hamaca). */

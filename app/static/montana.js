@@ -558,7 +558,8 @@ function opcionesReparto(info, t) {
     conOsezno: Boolean(C?.conElOsezno && dia && C.conElOsezno(dia, hora)), entrada: Boolean(info.entrada),
     // (Campamento 55) Lo de una visita que va con los turnos de siempre: el viajero (su sitio sale de la hora al dibujar el turno, como los
     // vecinos con oficio: no repinta nada de más) y la víspera de la boda (en los turnos de la tarde).
-    visita: C?.visitaAhora && dia ? C.visitaAhora(dia, hora) : null };
+    visita: C?.visitaAhora && dia ? C.visitaAhora(dia, hora) : null,
+    disfraz: Boolean(C?.disfrazDelDia && dia && C.disfrazDelDia(dia)) }; // (57) el osezno de capa y máscara, solo por la fecha
 }
 // ------------------------------------------------------------------ (Campamento E) el precio, a su ritmo: el ánimo del valle
 // lib.js decide el estado con los cierres diarios (`animoDelValle`); datos.js lo trae con el histórico (`ponerAnimo`). Aquí se recuerda,

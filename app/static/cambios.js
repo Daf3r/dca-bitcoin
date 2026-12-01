@@ -9,6 +9,16 @@ import { ofrecerAvisos } from './cuenta.js';
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    // (Campamento 57) El osezno de capa verde y máscara de metal (todo diciembre de 2026); resume también la cumbre a tu ritmo (2026-12-zg).
+    id: '2026-12-zh',
+    items: [
+      'Todo diciembre, un osezno del pueblo anda disfrazado de caballerito, con capa verde y máscara de metal.',
+      'Va donde van los demás oseznos: a la plaza, a las posadas y a la cena de Nochebuena.',
+      'El día que el libro cruza una etapa, los osos de la cumbre se toman un chocolate: tres tacitas junto a ellos hasta la medianoche.',
+      'Y junto a los osos hay ahora una sola cosa a la vez: el oso de nieve, los regalos, la banderita, el paraguas o el sombrero.',
+    ],
+  },
+  {
     // (Campamento 56) La cumbre, a tu ritmo: las tazas del día de una etapa (268) y un solo objeto junto a los osos (267); resume también
     // los encuentros raros y visitas (2026-12-zf). La regla de oro (270) es una prueba: no lleva frase; el cordel, la semana y las
     // noches de «Tú» (269, 271, 272) aún no tienen dibujo: tampoco.
