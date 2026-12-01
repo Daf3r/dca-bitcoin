@@ -2360,6 +2360,14 @@ export const FRASE_TURNO = {
   // (Campamento 44) La tarde de lluvia y los charcos al escampar.
   'tp-lluvia': 'Llueve en el pueblo: unos vecinos van con paraguas y los oseznos se quedan bajo el corredor.',
   'tp-charcos': 'Acaba de escampar en el pueblo y dos oseznos saltan en los charcos de la plaza.',
+  // (Campamento 55) Las visitas de fuera y los encuentros raros (no llevan aviso: la descripción cuenta lo que se ve).
+  'vi-globos': 'Es domingo por la tarde y en la plaza del pueblo está el de los globos, con su racimo de colores.',
+  'vi-fotografo': 'Es domingo por la mañana y en la plaza del pueblo hay un fotógrafo con su caballito de madera.',
+  'vi-boda': 'En el pueblo hay boda: los novios salen de la iglesia y dos vecinas les echan arroz.',
+  'vi-paletero': 'Es domingo por la tarde y un paletero cruza la plaza del pueblo; los oseznos lo rodean.',
+  'vi-cine': 'Es noche de cine en el pueblo: los vecinos miran una sábana colgada en la plaza.',
+  'vi-telescopio': 'Es noche de luna nueva y en la plaza del pueblo los oseznos hacen fila para mirar el cielo.',
+  'vi-aguacero': 'Cae el primer aguacero del año y medio pueblo sale a la calle a mirar el cielo.',
 };
 /**
  * (Campamento 52, idea 238) La semana de cada oficio, por día de la semana (0 = domingo): el lunes el panadero descansa (de madrugada,

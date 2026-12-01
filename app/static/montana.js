@@ -555,7 +555,10 @@ function opcionesReparto(info, t) {
     // (53C) La historia de varios días a esta hora, la obra de la casa que se pinta, el osezno de las tardes y si es la entrada (el
     // osezno, 241, nunca sale en ella).
     historia: C?.historiaAhora && dia ? C.historiaAhora(dia, hora) : null, obra: C?.obrasDelPueblo && dia ? C.obrasDelPueblo(dia).obra : null,
-    conOsezno: Boolean(C?.conElOsezno && dia && C.conElOsezno(dia, hora)), entrada: Boolean(info.entrada) };
+    conOsezno: Boolean(C?.conElOsezno && dia && C.conElOsezno(dia, hora)), entrada: Boolean(info.entrada),
+    // (Campamento 55) Lo de una visita que va con los turnos de siempre: el viajero (su sitio sale de la hora al dibujar el turno, como los
+    // vecinos con oficio: no repinta nada de más) y la víspera de la boda (en los turnos de la tarde).
+    visita: C?.visitaAhora && dia ? C.visitaAhora(dia, hora) : null };
 }
 // ------------------------------------------------------------------ (Campamento E) el precio, a su ritmo: el ánimo del valle
 // lib.js decide el estado con los cierres diarios (`animoDelValle`); datos.js lo trae con el histórico (`ponerAnimo`). Aquí se recuerda,
