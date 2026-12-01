@@ -360,7 +360,7 @@ function contorno(pts) {
 // (Campamento 47, ideas 185, 26 y 190) Lo que se planta en la nieve junto a los osos, fuera de su grupo (no gasta su tope): el oso de
 // nieve de diciembre, que crece con los días; el paraguas celeste de las tardes de la lluviosa y la banderita azul y blanca del 13 al 15
 // de septiembre (las mismas formas y colores que las de la interfaz, campamento 28). En sus unidades, el pie en (0, 0); `e`: px por unidad.
-/** La etapa del oso de nieve ese día (AAAA-MM-DD): 1 una bola (1–7 dic), 2 dos (8–15), 3 con orejas (16–23), 4 con su bufanda (del 24 al 6 de enero); 0 si no toca. */
+/** La etapa del oso de nieve ese día (AAAA-MM-DD): 1 una bola (1–7 dic), 2 dos, ya con su cara (8–15), 3 con orejas (16–23), 4 con su bufanda (del 24 al 6 de enero); 0 si no toca. */
 export function etapaOsoNieve(dia) {
   const m = dia.slice(5, 7), n = Number(dia.slice(8, 10));
   if (m === '01') return n <= 6 ? 4 : 0;
@@ -379,7 +379,9 @@ export function plantado(tipo, x, y, e, etapa = 4) {
     const bolas = [elipse(0, -3.3, 4.3, 3.4, 14), ...(etapa >= 2 ? [elipse(0.2, -8.9, 3, 2.7, 12)] : []), ...(etapa >= 3 ? [elipse(-2.1, -11.2, 0.95, 0.9, 8), elipse(2.5, -11.2, 0.95, 0.9, 8)] : [])];
     const sombra = [canto(0, -3.3, 4.3, 3.4, 115, 245, 1.5, 8), ...(etapa >= 2 ? [canto(0.2, -8.9, 3, 2.7, 115, 245, 1.1, 8)] : []), [[-3.4, -0.6], [3.6, -0.6], [2.4, 0.9], [-9, 1.1]]];
     const bufanda = [[[-2.7, -6.5], [3.1, -6.5], [3.2, -5.4], [-2.8, -5.4]], [[1.6, -5.6], [2.7, -5.6], [3.1, -3.2], [2.1, -3]]];
-    return { svg: trazo('c-nieve-oso', bolas) + trazo('c-nieve-oso c-nieve-sombra', sombra) + (etapa >= 4 ? trazo('c-nieve-oso c-nieve-bufanda', bufanda) : ''), pts };
+    // (67a, Fable) Desde que tiene cabeza, su cara: dos ojitos y la nariz de carbón (sin ella era un bulto blanco sobre la nieve blanca). +1 nodo.
+    const cara = [elipse(-0.85, -9.5, 0.42, 0.42, 6), elipse(1.5, -9.5, 0.42, 0.42, 6), elipse(0.4, -8.35, 0.72, 0.5, 8)];
+    return { svg: trazo('c-nieve-oso', bolas) + trazo('c-nieve-oso c-nieve-sombra', sombra) + (etapa >= 2 ? trazo('c-nieve-oso c-nieve-cara', cara) : '') + (etapa >= 4 ? trazo('c-nieve-oso c-nieve-bufanda', bufanda) : ''), pts };
   }
   if (tipo === 'paraguas') {
     const tela = [...arco(0, -12, 6.2, 5.2, 180, 360, 10), [5.2, -11.2], [3.6, -12], [2, -11.2], [0, -12], [-2, -11.2], [-3.6, -12], [-5.2, -11.2]];

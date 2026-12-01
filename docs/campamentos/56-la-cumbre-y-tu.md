@@ -3,6 +3,8 @@
 Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md). Plan v5 de «La vida del valle»: [39-50-la-vida-del-valle-plan.md](39-50-la-vida-del-valle-plan.md); el reparto del trabajo: [66](66-plan-y-reparto-despues-del-53.md) (**Opus hace la base con los dibujos que ya existen; lo que falte, a Fable**). Antes: [47](47-los-osos-de-la-cumbre.md) (los osos de la cumbre, lo plantado a su lado, tope de osos 46), [48](48-tu-con-mas-gestos.md) (`cielo.js: TU`, `html[data-tu]`, `lib.llevaTu`), [31](31-tu-sube-como-oso.md), [25](25-osos.md), [41](41-la-navidad-entera.md) (los regalos de la cumbre), [53C](53c-historias-de-varios-dias.md) (el globo que llega a la cumbre), [59](59-la-fiesta-del-hito.md) (la marca del servidor y quién ve la fiesta), [54](54-la-memoria-del-dia.md) y [55](55-encuentros-raros.md). Las ideas: `docs/pulido-visual/vida-del-valle/ideas_v5.py`, ids 267–272; el único dibujo de maqueta que hay para este campamento, el de las tazas (`c-tazas`), está en `scratchpad/vida5/js/cumbre.mjs` (no en los `.patch`).
 
 ## Lo hecho (1 dic 2026, solo la base)
+*(67a, Fable: las tazas son ahora tazones con asa, más grandes y en racimo, y van primero **al pie de los osos** (delante, sobre la nieve limpia); el oso de nieve lleva su cara desde el 8 de diciembre (+1 nodo). Ver [67a](67a-pulido-de-fable.md).)*
+
 **Todo quieto, todo de la fecha y de lo ya alcanzado**: no guarda nada en el aparato (salvo lo que ya se guardaba: las fiestas vistas del 59), no lee nada de la familia y ninguna animación nueva.
 
 | Idea | Qué | Dónde | Dibujo |

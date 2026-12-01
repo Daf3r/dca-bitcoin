@@ -3,6 +3,8 @@
 *(Idea del dueño, 1 dic 2026. No confundir con «57 y 58 · Tu historia a miles», otro campamento con el mismo número.)*
 
 ## Qué es
+*(67a, 1 dic 2026: Fable lo redibujó, por encargo del dueño, para que se lea a su tamaño de verdad: **capucha en punta y capa verdes, máscara plateada con dos rendijas, broches dorados y cinturón**; el osezno disfrazado va sin orejas, sin hocico y sin pantaloncito, y cuesta **+2 nodos** (`metal` y `capa`). Cambia lo de abajo sobre el casco con orejas, el penacho, «ni capucha» y el «+1 nodo»; lo demás (cuándo sale, quién, el reparto idéntico, ningún nombre de fuera) sigue igual. Ver [67a](67a-pulido-de-fable.md).)*
+
 Todo diciembre de 2026, **uno de los oseznos que ya salen en el pueblo** va disfrazado: capa verde que asoma por los lados y el cuello,
 casco-máscara de metal gris (redondo, con sus orejitas de oso que asoman y una mirilla de dos ranuras), un penacho rojo y un cinturón de
 metal. Es un **caballerito de juguete, diseño propio del pueblo**: no copia a ningún personaje. En los textos de la app solo se dice «un

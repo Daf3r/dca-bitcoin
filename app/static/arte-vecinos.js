@@ -7,7 +7,7 @@
 // Quién está dónde depende del turno (cielo.js: `turno`, por la hora y el día de El Salvador) y nunca de las cuentas ni de las compras.
 const f1 = (n) => n.toFixed(1);
 const RAD = Math.PI / 180;
-export const TONOS = ['perro', 'pelo', 'som', 'r0', 'r1', 'r2', 'azul', 'palma', 'metal', 'pelo2', 'rasgo', 'brasa']; // ('azul', solo el 15 de septiembre; 'perro', el perro escondido de la Navidad: campamento 41; 'metal', la máscara del disfraz de diciembre: campamento 57)
+export const TONOS = ['perro', 'pelo', 'som', 'capa', 'r0', 'r1', 'r2', 'azul', 'palma', 'metal', 'pelo2', 'rasgo', 'brasa']; // ('azul', solo el 15 de septiembre; 'perro', el perro escondido de la Navidad: campamento 41; 'metal', la máscara del disfraz de diciembre: campamento 57; 'capa', el verde oscuro de su capa por detrás, antes que la ropa: 67a)
 /** Cuánto mide una unidad del dibujo frente a la unidad del pueblo (`u`): el adulto queda en unas 6.7 u (una persona de antes, 7). */
 export const E = 0.82;
 /** La talla de un osezno frente a un adulto. */
@@ -267,14 +267,18 @@ const TIPOS = {
   hojaHuerta: (r) => [...cuerpo(), ...brazos(1, 1), ...camisa(r).map(([t, [, pts]]) => [t, ['p', pts.filter(([x, y]) => !(Math.abs(x) > 2.2 && y > -3.5))]]), ...cabeza(0, 0.15),
     ['r0', p([-5.0, -7.5], [-4.6, -8.5], [-2, -9.5], [1.5, -9.7], [4.8, -8.8], [5.4, -7.9], [1.6, -8.7], [-2, -8.6])], ['pelo2', e(-2.3, -8.8, 0.55)], ['pelo2', e(2.3, -9.0, 0.55)]],
   oseznoSalta: (r) => [...mv([...cuerpo(), ...brazos(1, 1), ...pantaloncito(r), ...cabeza(0, 0, false)], 0, -1.3), ['som', e(0, 0.25, 3.4, 0.6)], ['pelo2', e(-2.6, -0.5, 0.35, 0.5)], ['pelo2', e(2.7, -0.7, 0.35, 0.5)]],
-  charcos3: () => [['som', e(-4, 0, 3.4, 0.75)], ['som', e(2.4, 0.9, 2.5, 0.55)], ['som', e(6.2, -0.4, 1.5, 0.38)], ['pelo2', e(-4.6, -0.15, 1.3, 0.16)]],
+  charcos3: () => [['som', e(-4, 0, 3.4, 0.75)], ['som', e(2.4, 0.9, 2.5, 0.55)], ['som', e(6.2, -0.4, 1.5, 0.38)], ['pelo2', e(-4.6, -0.15, 1.5, 0.2)], ['pelo2', e(2.0, 0.8, 1.0, 0.15)], ['pelo2', e(6.0, -0.45, 0.55, 0.1)]], // (67a) un brillo en cada charco: sin él, al anochecer se leían como sombras
   // (Campamento 54) La memoria del día, de la maqueta v5 (`prototipo-vida5.patch`, tal cual): los charcos que se secan (250) y los
   // papelitos de la piñata en la plaza la mañana del 2 de octubre (249, `s-confeti`).
-  charcos2: () => [['som', e(-4, 0, 2.3, 0.5)], ['som', e(2.4, 0.9, 1.4, 0.32)], ['pelo2', e(-4.4, -0.1, 0.8, 0.12)]],
-  charcos1: () => [['som', e(-4, 0, 1.2, 0.28)]],
-  confeti: () => [['r1', p([-6, -0.2], [-5.3, -0.4], [-5.1, 0.1], [-5.8, 0.2])], ['r2', p([-3.6, 0.4], [-2.9, 0.2], [-2.8, 0.7], [-3.5, 0.8])], ['r0', p([-1.2, -0.5], [-0.5, -0.4], [-0.6, 0.1], [-1.3, 0])],
-    ['azul', p([1.4, 0.3], [2.1, 0.1], [2.2, 0.6], [1.5, 0.7])], ['brasa', p([3.6, -0.4], [4.3, -0.3], [4.2, 0.2], [3.5, 0.1])], ['r1', p([5.4, 0.5], [6.1, 0.4], [6.1, 0.9], [5.4, 0.9])], ['r2', p([0.2, 0.9], [0.9, 0.8], [0.9, 1.3], [0.2, 1.3])],
-    ['r0', p([-4.6, 1.0], [-3.9, 0.9], [-3.9, 1.4], [-4.6, 1.4])], ['r2', p([-1.4, -1.9], [0.2, -2.3], [1.0, -0.9], [-0.6, -0.3])], ['r1', p([-0.9, -1.6], [-0.3, -1.8], [0.2, -0.9], [-0.4, -0.7])]],
+  charcos2: () => [['som', e(-4, 0, 2.3, 0.5)], ['som', e(2.4, 0.9, 1.4, 0.32)], ['pelo2', e(-4.4, -0.1, 1.0, 0.15)], ['pelo2', e(2.2, 0.85, 0.55, 0.1)]],
+  charcos1: () => [['som', e(-4, 0, 1.2, 0.28)], ['pelo2', e(-4.2, -0.06, 0.5, 0.09)]],
+  // (67a, Fable) Los papelitos eran motas de menos de 1 px en el teléfono: ahora son catorce, más grandes y repartidos por los mismos
+  // seis pasos de plaza, en los cuatro colores del papel de china (ninguno en el tono de la brasa, que de noche brilla), junto a lo que
+  // quedó de la piñata.
+  confeti: () => [...[['r1', -5.4, -0.1, 0.15], ['r2', -3.2, 0.5, -0.15], ['r0', -4.2, 1.0, 0.1], ['azul', -1.9, 0.9, 0.2], ['r1', -0.2, 1.0, -0.1], ['r2', 0.7, 0.3, 0.15], ['azul', 1.9, 0.5, -0.2],
+    ['r0', 2.6, -0.6, 0.15], ['r1', 3.9, -0.1, -0.15], ['r2', 4.6, 0.9, 0.1], ['azul', 5.4, 0.2, 0.2], ['r0', 3.2, 0.9, -0.1], ['r1', -2.6, -0.6, 0.2], ['r2', -5.3, 0.9, -0.1]]
+    .map(([t, x, y, g]) => [t, p([x - 0.6, y - 0.3 + g], [x + 0.6, y - 0.3 - g], [x + 0.55, y + 0.35 - g], [x - 0.55, y + 0.35 + g])]),
+    ['r2', p([-1.4, -1.9], [0.2, -2.3], [1.0, -0.9], [-0.6, -0.3])], ['r1', p([-0.9, -1.6], [-0.3, -1.8], [0.2, -0.9], [-0.4, -0.7])]],
   tecolote: () => [['rasgo', e(0, -1.6, 1.25, 1.6)], ['rasgo', p([-1.2, -2.6], [-1.0, -3.6], [-0.4, -3.0])], ['rasgo', p([1.2, -2.6], [1.0, -3.6], [0.4, -3.0])], ['brasa', e(-0.5, -2.2, 0.32)], ['brasa', e(0.5, -2.2, 0.32)]],
   // ---- (Campamento 53C) Las historias de varios días: los personajes y las cosas de las maquetas aprobadas (`prototipo-vida5.patch`:
   // s-ramada, s-bebe, s-globo, s-circo), tal cual, en la misma talla y los mismos tonos (0 nodos: van en los trazos de siempre).
@@ -320,6 +324,23 @@ const TIPOS = {
   // (260) El paletero a pie: la hielera al hombro y una paleta en la mano (sin carretón ni campana).
   paletero: (r) => [...cuerpo(), ...brazos(0, 1), ...camisa(r), ...cabeza(), ...sombrero(), ['pelo2', p([-4.4, -4.8], [-1.7, -4.8], [-1.7, -1.6], [-4.4, -1.6])], ['azul', p([-4.4, -3.7], [-1.7, -3.7], [-1.7, -3.0], [-4.4, -3.0])],
     ['rasgo', p([-1.7, -4.7], [-1.5, -4.9], [1.3, -4.5], [1.2, -4.25])], ['palma', p([2.15, -6.5], [2.35, -6.5], [2.35, -5.6], [2.15, -5.6])], ['r1', p([1.8, -8.2], [2.7, -8.2], [2.7, -6.5], [1.8, -6.5])]],
+  // ---- (67a, Fable) Lo que faltaba por dibujar de las visitas (55), cada cosa dentro de la caja de la pieza que sustituye (el reparto no cambia).
+  // (261) La sábana del cine: dos postes, la sábana blanca colgada (un poco vencida arriba) y, quieta sobre ella, la película: un sol
+  // bajo, una loma y un oso a caballo. La misma caja que el tendedero.
+  sabana: () => [['rasgo', p([-7.2, 0], [-6.85, 0], [-6.85, -6.7], [-7.2, -6.7])], ['rasgo', p([6.85, 0], [7.2, 0], [7.2, -6.7], [6.85, -6.7])],
+    ['pelo2', p([-6.85, -6.5], [-3.4, -6.25], [0, -6.15], [3.4, -6.25], [6.85, -6.5], [6.6, -1.5], [3.3, -1.3], [0, -1.4], [-3.3, -1.3], [-6.6, -1.5])],
+    ['brasa', e(3.0, -4.75, 1.15)], ['rasgo', p([-6.5, -1.6], [-6.4, -2.5], [-3.6, -3.3], [-0.8, -2.4], [1.6, -3.0], [4.2, -2.3], [6.5, -2.9], [6.55, -1.55], [3.3, -1.35], [0, -1.45], [-3.3, -1.35])],
+    ['rasgo', e(-3.5, -4.25, 0.5)], ['rasgo', p([-3.95, -3.9], [-3.05, -3.9], [-2.9, -3.2], [-4.1, -3.2])], ['rasgo', p([-4.9, -3.7], [-2.5, -3.9], [-2.0, -4.5], [-1.6, -4.3], [-1.9, -3.2], [-2.3, -3.0], [-4.6, -2.9])]],
+  // (263) La maestra con el telescopio de luna nueva, en su trípode y apuntando al cielo (nunca a la cumbre): va en el sitio de su libro,
+  // del lado de la fila, y cabe en la caja de la maestra (el primero de la fila queda junto al ocular).
+  maestraCielo: (r) => [...cuerpo(), ...brazos(), ...vestido(r), ...cabeza(),
+    ['palma', p([1.45, 0], [1.8, 0], [2.55, -3.3], [2.25, -3.3])], ['palma', p([2.95, 0], [3.25, 0], [2.6, -3.3], [2.3, -3.3])], ['palma', p([2.25, 0], [2.55, 0], [2.55, -3.3], [2.25, -3.3])],
+    ['pelo2', p([1.0, -2.75], [1.6, -1.95], [3.25, -4.45], [2.6, -5.35])], ['pelo2', e(1.35, -3.3, 0.55, 0.5)],
+    ['rasgo', p([0.75, -2.45], [1.1, -3.0], [1.85, -2.2], [1.45, -1.65])], ['rasgo', p([2.3, -4.95], [3.0, -4.15], [2.8, -3.9], [2.1, -4.7])]],
+  // (262) El viajero: el campesino de fuera con su maletín (de frente y de espaldas, mirando la iglesia), dentro de la caja del campesino.
+  viajero: (r) => [...TIPOS.campesino(r), ['rasgo', p([1.35, -2.75], [3.1, -2.75], [3.1, -0.95], [1.35, -0.95])], ['palma', p([1.35, -2.2], [3.1, -2.2], [3.1, -1.9], [1.35, -1.9])], ['rasgo', p([1.8, -3.25], [2.65, -3.25], [2.65, -2.75], [2.4, -2.75], [2.4, -3.0], [2.05, -3.0], [2.05, -2.75], [1.8, -2.75])], ['pelo2', e(2.2, -3.0, 0.5, 0.4)]],
+  viajeroEspaldas: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ['pelo', e(0, CAB.y, CAB.rx, CAB.ry)], ['som', luna(0, CAB.y, CAB.rx, CAB.ry)], ...sombrero(),
+    ['rasgo', p([1.35, -2.75], [3.1, -2.75], [3.1, -0.95], [1.35, -0.95])], ['palma', p([1.35, -2.2], [3.1, -2.2], [3.1, -1.9], [1.35, -1.9])], ['pelo2', e(2.2, -2.95, 0.5, 0.4)]],
 };
 /** (Campamento 53C) Los horcones de la ramada y su techo de palma (maqueta `s-ramada`). */
 const RAMADA_HORCONES = [['palma', p([-8, 0], [-7.6, 0], [-7.6, -8], [-8, -8])], ['palma', p([7.6, 0], [8, 0], [8, -8], [7.6, -8])], ['palma', p([-2.6, -1.2], [-2.2, -1.2], [-2.2, -8.6], [-2.6, -8.6])], ['palma', p([2.6, -1.2], [3.0, -1.2], [3.0, -8.6], [2.6, -8.6])]];
@@ -327,39 +348,57 @@ const RAMADA_TECHO = [['r0', p([-9, -7.6], [-4, -10.4], [5, -10.4], [9.2, -7.6],
 /** (Campamento 53C) Lo que levanta una historia en la plaza o en la calle: ocupa su sitio (nadie se le pone encima ni delante). */
 export const ESTRUCTURAS = new Set(['ramadaHorcones', 'ramada', 'ramadaFiesta', 'palmas', 'panales', 'lona', 'carpa', 'aserrin', 'caballito']); // (55) el caballito del fotógrafo
 /** (Campamento 41) Lo que no es un vecino sino una cosa en el suelo: sin sombra de pie, no cuenta entre los ocho y no aparta a nadie. */
-export const COSAS = new Set(['pinata', 'velita', 'pelota', 'mesa', 'mesaCorta', 'volcancito', 'volcancitoApagado', 'polvora', 'tendedero', 'tendederoJueves', 'tendederoCorto', 'tendederoJuevesCorto', 'perroEchado', 'bicicleta', 'comal', 'olla', 'atarraya', 'escobaSola', 'porteria', 'gallo', 'zanates', 'garrobo', 'tecolote', 'charcos3', 'charcos2', 'charcos1', 'confeti', 'globoSuelto', ...ESTRUCTURAS]); // (45) los animales de aquí; (44 y 54) los charcos; (53C) lo de las historias; (54) los papelitos
+export const COSAS = new Set(['pinata', 'velita', 'pelota', 'mesa', 'mesaCorta', 'volcancito', 'volcancitoApagado', 'polvora', 'tendedero', 'tendederoJueves', 'tendederoCorto', 'tendederoJuevesCorto', 'perroEchado', 'bicicleta', 'comal', 'olla', 'atarraya', 'escobaSola', 'porteria', 'gallo', 'zanates', 'garrobo', 'tecolote', 'charcos3', 'charcos2', 'charcos1', 'confeti', 'globoSuelto', 'sabana', ...ESTRUCTURAS]); // (45) los animales de aquí; (44 y 54) los charcos; (53C) lo de las historias; (54) los papelitos
 /** (Campamento 40) Sin sombra de pie, pero sí es un vecino (cuenta y aparta a los demás): la hamaca, con sus postes y el que duerme en ella. */
 const SIN_PIE = new Set(['hamaca', 'hamacaPostes', 'hamacaSola', 'tortilleraManos', 'estrellita']); // (49) las partes que van a su capa no repiten la sombra
 export const PERSONAJES = Object.keys(TIPOS);
-// ---- (Campamento 57) El disfraz de diciembre: un osezno del pueblo anda de caballerito, con capa verde y máscara de metal (un diseño
-// propio del pueblo, el de un juguete: casco redondo con sus orejas que asoman, mirilla de dos ranuras y penacho rojo; no copia a nadie).
-// No es otro personaje: es el mismo osezno de su turno, con su caja de siempre (todo cae dentro de `CAJAS[t]`: una prueba de test_lib lo
-// mira), así que nadie se mueve ni sale de más. Se dibuja encima del osezno: la capa solo asoma por los lados y el cuello (el pelo se
-// pinta antes que la ropa), y la máscara tapa el hocico y la nariz, que se quitan (no se tapan: la nariz se pintaría encima). +1 nodo
-// (`metal`); la capa va en el verde de la ropa (`r0`) y el penacho en el rojo (`r1`).
-const capaFrente = () => [
-  ['r0', p([-1.1, -4.6], [-2.35, -4.3], [-2.65, -0.45], [-1.65, -0.5], [-1.55, -3.4])],
-  ['r0', p([1.1, -4.6], [2.35, -4.3], [2.65, -0.45], [1.65, -0.5], [1.55, -3.4])],
-  ['r0', p([-1.35, -4.65], [1.35, -4.65], [1.05, -4.1], [-1.05, -4.1])],
+// ---- (Campamento 57; 67a: redibujado por Fable) El disfraz de diciembre: un osezno del pueblo anda de capucha y capa verdes y máscara
+// de metal. No es otro personaje: es el mismo osezno de su turno, con su caja de siempre (todo cae dentro de `CAJAS[t]`: una prueba de
+// test_lib lo mira), así que nadie se mueve ni sale de más. Para que la silueta se lea a su tamaño de verdad (unos 6 × 9 px en el
+// teléfono), al osezno disfrazado se le quitan la cabeza con sus orejas y el pantaloncito (no se tapan: un pantaloncito rojo o maíz se
+// pintaría encima del verde, y con orejas no hay capucha en punta) y encima va el disfraz:
+//   · la capucha en punta, que baja hasta los hombros, y la capa que cae hasta el suelo a los lados, en el verde de la ropa (`r0`); la
+//     túnica llega a la rodilla y por debajo asoman sus patas blancas de siempre (sigue siendo un osezno);
+//   · la máscara lisa, plateada (`metal`, +1 nodo), con sus dos rendijas y la rejilla de la boca (`rasgo`);
+//   · los dos broches de la capa, dorados (`r2`), y el cinturón (`rasgo`) con su hebilla (`r2`).
+// Lo que cada osezno carga (la estrellita, el huacal, el bolsón…) se pinta después, como siempre; el que alza el brazo lo saca de la capa
+// con su guante de metal.
+const CAPUCHA = [[0.1, -8.45], [0.75, -7.95], [1.5, -7.2], [2.15, -6.35], [2.42, -5.5], [2.2, -4.85], [1.75, -4.45], [-1.75, -4.45], [-2.2, -4.85], [-2.42, -5.5], [-2.15, -6.35], [-1.5, -7.2], [-0.6, -7.95]];
+const CAPA = [[-1.75, -4.6], [1.75, -4.6], [2.45, -3.5], [2.65, -0.45], [1.55, -0.45], [1.3, -1.4], [-1.3, -1.4], [-1.55, -0.45], [-2.65, -0.45], [-2.45, -3.5]];
+const TUNICA = [[-1.5, -4.6], [1.5, -4.6], [1.75, -3.4], [1.55, -1.4], [-1.55, -1.4], [-1.75, -3.4]];
+const DISFRAZ_FRENTE = () => [
+  ['r0', ['p', CAPUCHA]], ['capa', ['p', CAPA]], ['r0', ['p', TUNICA]],
+  ['metal', p([-1.15, -6.95], [1.5, -6.95], [1.78, -6.2], [1.55, -5.2], [0.75, -4.7], [-0.4, -4.7], [-1.15, -5.2], [-1.42, -6.2])],
+  ['rasgo', p([-1.0, -6.55], [-0.1, -6.35], [-0.1, -5.95], [-1.0, -6.1])], ['rasgo', p([0.5, -6.35], [1.4, -6.55], [1.4, -6.1], [0.5, -5.95])],
+  ['rasgo', p([-0.2, -5.48], [0.6, -5.48], [0.6, -5.22], [-0.2, -5.22])],
+  ['r2', e(-1.0, -4.3, 0.42)], ['r2', e(1.0, -4.3, 0.42)],
+  ['palma', p([-1.7, -2.75], [1.7, -2.75], [1.68, -2.35], [-1.68, -2.35])], ['r2', p([-0.4, -2.9], [0.4, -2.9], [0.4, -2.2], [-0.4, -2.2])],
 ];
-const casco = (dx = 0) => [
-  ['metal', e(dx + 0.15, -6.3, 2.05, 1.85)],
-  ['r1', p([dx - 0.55, -7.9], [dx + 0.85, -7.9], [dx + 0.65, -8.45], [dx - 0.35, -8.45])],
+// De espaldas (la espera del 31): la capucha y la capa entera por la espalda, con sus dos pliegues más hondos a los lados; asoman los
+// guantes de metal.
+const DISFRAZ_ESPALDAS = () => [
+  ['r0', ['p', CAPUCHA]], ['capa', p([-1.75, -4.6], [1.75, -4.6], [2.45, -3.5], [2.65, -0.45], [-2.65, -0.45], [-2.45, -3.5])],
+  ['r0', p([-1.6, -4.6], [1.6, -4.6], [1.95, -3.4], [1.8, -0.45], [-1.8, -0.45], [-1.95, -3.4])],
+  ['metal', e(-2.2, -2.5, 0.42, 0.8)], ['metal', e(2.2, -2.5, 0.42, 0.8)],
 ];
-const DISFRAZ_FRENTE = () => [...capaFrente(), ...casco(), ['metal', p([-1.9, -2.7], [1.9, -2.7], [1.9, -2.35], [-1.9, -2.35])],
-  ['rasgo', p([-1.0, -6.45], [-0.15, -6.45], [-0.15, -6.15], [-1.0, -6.15])], ['rasgo', p([0.55, -6.45], [1.45, -6.45], [1.45, -6.15], [0.55, -6.15])]];
-// De espaldas (la espera del 31): la capa entera por la espalda y el casco por detrás.
-const DISFRAZ_ESPALDAS = () => [['r0', p([-1.35, -4.6], [1.35, -4.6], [2.5, -0.5], [-2.5, -0.5])], ...casco(-0.15)];
 /** (57) Los oseznos que pueden llevar el disfraz (de pie, con la cabeza en su sitio). Los inditos del 12 ya van disfrazados de otra cosa;
  * el sentado de los cuentos, el que salta en el charco, el de la llanta y el de los ojos vendados, no. */
 export const DISFRAZABLES = new Set(['osezno', 'oseznoArriba', 'oseznoLuz', 'oseznoLuzSin', 'oseznoJuguete', 'oseznoBolson', 'oseznoHuacal', 'oseznoFlores', 'oseznoPollito', 'oseznoDulce', 'oseznoElote', 'oseznoFarol', 'oseznoGlobo', 'oseznoVara', 'oseznoEspaldas']);
+// Lo que el disfraz esconde del osezno (se quita): la cabeza con sus orejas y su sombra (la de `cabeza()` y la de espaldas, que es la
+// misma sin cara), el pantaloncito, sea del color que sea, y los brazos caídos (van bajo la capa: si no, asomarían por sus bordes).
+const firma = (q) => JSON.stringify(q);
+const BAJO_DISFRAZ = new Set([...cabeza(0, 0, false), ...pantaloncito('x'), ...brazos()].map(([, q]) => firma(q)));
+const BRAZO_ARRIBA = firma(brazos(0, 1)[2][1]);
 /** (57) Las piezas del disfraz para un tipo (vacío si no lo lleva). */
 export function piezasDisfraz(t) {
   if (!DISFRAZABLES.has(t)) return [];
-  return t === 'oseznoEspaldas' ? DISFRAZ_ESPALDAS() : DISFRAZ_FRENTE();
+  const piezas = t === 'oseznoEspaldas' ? DISFRAZ_ESPALDAS() : DISFRAZ_FRENTE();
+  // El que alza el brazo lo saca de la capa, con su guante de metal (si no, lo que sostiene flotaría junto a la capucha).
+  if (TIPOS[t]('r0').some(([tono, q]) => tono === 'pelo' && firma(q) === BRAZO_ARRIBA)) piezas.push(['metal', e(2.2, -4.75, 0.52, 0.95)]);
+  return piezas;
 }
-/** (57) Quita del osezno disfrazado el hocico y la nariz (los tapa la máscara). */
-const sinHocico = (piezas) => piezas.filter(([tono, q]) => !((tono === 'palma' || tono === 'rasgo') && q[0] === 'e' && Math.abs(q[1] - 0.37) < 0.05 && Math.abs(q[2] - (CAB.y + 0.54)) < 0.25));
+/** (57) El osezno sin lo que el disfraz esconde (la cabeza y el pantaloncito). */
+const bajoDisfraz = (piezas) => piezas.filter(([, q]) => !BAJO_DISFRAZ.has(firma(q)));
 
 // La caja de cada personaje en sus unidades (de todas sus piezas): para que dos vecinos nunca se monten uno sobre otro.
 const CAJAS = Object.fromEntries(Object.entries(TIPOS).map(([t, fn]) => {
@@ -399,7 +438,7 @@ export function vecinos(lista, { sol = 1 } = {}) {
   let pie = '';
   for (const { t, x, y, k, r = 0, f = 1, s = 1, disfraz = false } of [...lista].sort((a, b) => a.y - b.y)) {
     const kk = k * s * E, base = TIPOS[t]?.(typeof r === 'string' ? r : `r${r % 3}`) ?? []; // (52) `r: 'rasgo'`: el sacristán va de oscuro
-    const piezas = disfraz && DISFRAZABLES.has(t) ? [...sinHocico(base), ...piezasDisfraz(t)] : base; // (57) el disfraz de diciembre
+    const piezas = disfraz && DISFRAZABLES.has(t) ? [...bajoDisfraz(base), ...piezasDisfraz(t)] : base; // (57) el disfraz de diciembre
     const m = (px, py) => [x + f * px * kk, y + py * kk];
     const mSom = (px, py) => [x + sol * px * kk, y + py * kk];
     for (const [tono, pieza] of piezas) tonos[tono] += trazo(pieza, tono === 'som' ? mSom : m, kk);
@@ -601,11 +640,11 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
   const vj = visita?.viajero ?? '';
   if (vj) {
     const ruta = [...(lug.calle ?? [])].sort((p0, q0) => p0[0] - q0[0]), A = ruta[0], B = ruta.at(-1);
-    const pon = (q, extra) => { if (q) L.push({ t: 'campesino', x: q[0] + (extra.dx ?? 0) * q[2], y: q[1], k: q[2], r: 'azul', quien: 'viajero', viajero: vj, ...extra }); };
+    const pon = (q, extra) => { if (q) L.push({ t: 'viajero', x: q[0] + (extra.dx ?? 0) * q[2], y: q[1], k: q[2], r: 'azul', quien: 'viajero', viajero: vj, ...extra }); };
     const alt = (...xs) => xs.filter(([s0, i0]) => lug[s0]?.[i0]);
     if (vj === 'llega') pon(B, { dx: 3, f: -1, alt: alt(['calle', 1, 4], ['calle', 0, 8], ['calle', 1, -4], ['calle', 0, -6]) });
     else if (vj === 'come') pon(lug.calle?.[0], { dx: 6.4, f: -1, alt: alt(['calle', 0, 9.6], ['calle', 0, -9.6], ['calle', 1, -4], ['calle', 1, 4], ['corredor', 1, 4], ['corredor', 0, -4.6]) });
-    else if (vj === 'mira') pon(lug.atrio?.[2], { f: 1, alt: alt(['atrio', 0], ['atrio', 4], ['atrio', 1], ['calle', 0, -6], ['calle', 1, 4]) });
+    else if (vj === 'mira') pon(lug.atrio?.[2], { t: 'viajeroEspaldas', f: 1, alt: alt(['atrio', 0], ['atrio', 4], ['atrio', 1], ['calle', 0, -6], ['calle', 1, 4]) });
     else if (vj === 'seVa') pon(A, { dx: -3, f: -1, alt: alt(['calle', 0, -8], ['calle', 1, -4], ['calle', 1, 4], ['calle', 0, 6]) });
     else if (vj === 'resguarda') pon(lug.corredor?.at(-1), { dx: 3, f: -1, alt: alt(['corredor', 0, 4.6], ['corredor', 1, 4]) });
   }
@@ -897,7 +936,7 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
   // (261) El cine en una sábana, un sábado al mes de noviembre a abril (apagado: que lo diga la familia): la sábana es la del tendedero
   // (la de verdad, blanca y con su luz quieta, espera su dibujo: 65) y los vecinos la miran de espaldas.
   else if (t === 'vi-cine') {
-    en('plaza', 2, 'tendedero', { dy: -0.4, levanta: true, visita: 'cine', aparte: [['plaza', 2], ['plaza', 3], ['plaza', 1]] });
+    en('plaza', 2, 'sabana', { dy: -0.4, levanta: true, visita: 'cine', aparte: [['plaza', 2], ['plaza', 3], ['plaza', 1]] });
     quien('tienda', 'plaza', 0, { t: 'espaldas' }); quien('tortillera', 'plaza', 4, { t: 'espaldas', r: 2 }); en('plaza', 1, 'oseznoEspaldas', { s: OSEZNO, r: 0 }); en('plaza', 3, 'oseznoEspaldas', { s: OSEZNO, r: 2 });
     quien('abuela', 'corredor', 0); quien('sacristan', 'atrio', 3);
   }
@@ -905,7 +944,7 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
   // cielo (el telescopio, que apunta arriba y nunca a la cumbre, espera su dibujo: 65). Esa noche se ven todas las estrellas (como siempre:
   // sin luna, ninguna se apaga). La pupusera sigue en su sitio hasta las 20:00.
   else if (t === 'vi-telescopio') {
-    quien('maestra', 'plaza', 2, { f: -1, visita: 'telescopio', alt: [['plaza', 3], ['plaza', 1]] });
+    quien('maestra', 'plaza', 2, { t: 'maestraCielo', f: -1, visita: 'telescopio', alt: [['plaza', 3], ['plaza', 1]] });
     for (let i = 1; i <= 3; i++) en('plaza', 2, 'oseznoEspaldas', { s: OSEZNO, r: i - 1, dx: -0.4 - 3.4 * i, alt: [['plaza', Math.min(5, 2 + i)]] });
     if (hh === null || hh < 20) quien('tortillera', 'calle', 0, { t: 'pupusera' });
     quien('abuela', 'corredor', 0); quien('sacristan', 'atrio', 3);

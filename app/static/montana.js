@@ -1446,9 +1446,10 @@ function tazasCumbre(g, sitio, { e, sendero, textos, nieve, conAire, telefono })
   const frente = [...sitio.lista].sort((a, b) => b.y - a.y)[0];
   if (!frente) return [];
   const E = e * (frente.s ?? 1) * K_TAZA, u = e * (frente.s ?? 1);
-  // Cada taza, con su base en (x, y) (en la maqueta, a 2.6 pasos una de otra; la del medio, medio paso más arriba).
-  const tazas = (ax, ay) => [-2.6, 0, 2.6].map((dx, i) => [ax + dx * E, ay - (i % 2) * 0.5 * E]);
-  const cajaDe = (ax, ay) => [ax - 3.9 * E, ay - 6.1 * E, ax + 3.9 * E, ay + 0.6 * E]; // con su vapor
+  // (67a, Fable) Cada taza, con su base en (x, y): en la maqueta iban en fila y medían 2 a 3 px en el teléfono (tres motitas). Ahora, más
+  // grandes (`K_TAZA`), con su asa y en racimo: la roja detrás, en medio, y la azul y la amarilla delante, con el asa hacia fuera.
+  const tazas = (ax, ay) => [[0, -1.05], [-1.3, 0], [1.3, 0]].map(([dx, dy]) => [ax + dx * E, ay + dy * E]);
+  const cajaDe = (ax, ay) => [ax - 3.2 * E, ay - 5.6 * E, ax + 3.2 * E, ay + 0.6 * E]; // con sus asas y su vapor
   const toca = (b, c, aire = 0) => b[0] < c[2] + aire && b[2] > c[0] - aire && b[1] < c[3] + aire && b[3] > c[1] - aire;
   // El cuerpo de cada oso (su caja sin la sombra de delante: hasta sus pies).
   const cuerpos = sitio.cajas.map((c, i) => [c[0], c[1], c[2], Math.min(c[3], sitio.lista[i]?.y ?? c[3])]);
@@ -1461,7 +1462,10 @@ function tazasCumbre(g, sitio, { e, sendero, textos, nieve, conAire, telefono })
   for (let x = x0 - 8 * E; x <= x1 + 8 * E; x += E) for (const y of [...new Set([...sitio.lista.map((o) => o.y), ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((k) => pie + k * u)])]) pegadas.push([x, y, true]);
   const lejos = ([x, y]) => Math.abs(x - cx) + (telefono ? 2 : 1) * Math.abs(y - (pie + 1.5 * u)) + (!telefono && x < cx ? 3 * E : 0);
   pegadas.sort((p, q) => lejos(p) - lejos(q));
-  for (const [ax, ay, pegada] of telefono ? [...delante, ...lados, ...pegadas] : [...lados, ...delante, ...pegadas]) {
+  // (67a, Fable) Primero al pie de los osos: delante de ellos, sobre la nieve limpia, a un paso de sus sombras (a un lado quedaban lejos,
+  // sobre la cara en sombra, y no se leían como «sus» tazas). Si ahí no caben, los sitios de antes.
+  const alPie = [1.2, 3.2, 5.2].flatMap((dy) => [0, -5, 5, -9, 9].map((dx) => [cx + dx * u, Math.max(...sitio.cajas.map((c) => c[3])) + 2 + 5.6 * E + dy * u]));
+  for (const [ax, ay, pegada] of telefono ? [...alPie, ...delante, ...lados, ...pegadas] : [...alPie, ...lados, ...delante, ...pegadas]) {
     const b = cajaDe(ax, ay);
     if (![b[0], b[1], b[2], b[3]].every(Number.isFinite)) continue;
     if (pegada ? cuerpos.some((c) => toca(b, c, 1)) : sitio.cajas.some((c) => toca(b, c, 2))) continue;
@@ -1471,18 +1475,20 @@ function tazasCumbre(g, sitio, { e, sendero, textos, nieve, conAire, telefono })
     const ts = tazas(ax, ay);
     if (!ts.every(([x, y]) => dentroDe(nieve, x, y - 0.3 * E))) continue;
     const elip = (cx, cy, rx, ry) => `M${f1(cx - rx)} ${f1(cy)}a${f1(rx)} ${f1(ry)} 0 1 0 ${f1(2 * rx)} 0a${f1(rx)} ${f1(ry)} 0 1 0 ${f1(-2 * rx)} 0Z`;
-    const taza = ([x, y]) => `M${f1(x - 1 * E)} ${f1(y - 1.9 * E)}h${f1(2 * E)}l${f1(-0.25 * E)} ${f1(1.9 * E)}h${f1(-1.5 * E)}Z`;
-    const vapor = ([x, y]) => `M${f1(x)} ${f1(y - 2.4 * E)}q${f1(0.8 * E)} ${f1(-0.8 * E)} 0 ${f1(-1.6 * E)}q${f1(-0.8 * E)} ${f1(-0.8 * E)} 0 ${f1(-1.6 * E)}`;
-    g.insertAdjacentHTML('afterend', `<path class="c-plantado c-tazas c-tazas-sombra" aria-hidden="true" d="${ts.map(([x, y]) => elip(x, y + 0.2 * E, 1.3 * E, 0.4 * E)).join('')}"/>`
-      + ['roja', 'azul', 'amarilla'].map((t, i) => `<path class="c-plantado c-tazas c-tazas-${t}" aria-hidden="true" d="${taza(ts[i])}"/>`).join('')
-      + `<path class="c-plantado c-tazas c-tazas-vapor" aria-hidden="true" stroke-width="${f1(0.3 * E)}" d="${ts.map(vapor).join('')}"/>`);
+    // El tazón (boca ancha, base redondeada) y su asa (`lado`: −1 a la izquierda, 1 a la derecha, 0 sin asa: la de atrás).
+    const taza = ([x, y], lado) => `M${f1(x - 1 * E)} ${f1(y - 1.9 * E)}h${f1(2 * E)}l${f1(-0.12 * E)} ${f1(1.5 * E)}q${f1(-0.05 * E)} ${f1(0.4 * E)} ${f1(-0.45 * E)} ${f1(0.4 * E)}h${f1(-0.86 * E)}q${f1(-0.4 * E)} 0 ${f1(-0.45 * E)} ${f1(-0.4 * E)}Z`
+      + (lado ? `M${f1(x + lado * 0.9 * E)} ${f1(y - 1.55 * E)}q${f1(lado * 1.05 * E)} ${f1(-0.05 * E)} ${f1(lado * 1.05 * E)} ${f1(0.6 * E)}q0 ${f1(0.6 * E)} ${f1(lado * -1.1 * E)} ${f1(0.5 * E)}l${f1(lado * 0.03 * E)} ${f1(-0.34 * E)}q${f1(lado * 0.7 * E)} ${f1(0.05 * E)} ${f1(lado * 0.7 * E)} ${f1(-0.2 * E)}q0 ${f1(-0.28 * E)} ${f1(lado * -0.68 * E)} ${f1(-0.24 * E)}Z` : '');
+    const vapor = ([x, y], i) => `M${f1(x)} ${f1(y - 2.3 * E)}q${f1(0.7 * E)} ${f1(-0.6 * E)} 0 ${f1(-1.2 * E)}q${f1(-0.7 * E)} ${f1(-0.6 * E)} 0 ${f1((i ? -0.9 : -1.2) * E)}`;
+    g.insertAdjacentHTML('afterend', `<path class="c-plantado c-tazas c-tazas-sombra" aria-hidden="true" d="${elip(ax - 0.5 * E, ay + 0.15 * E, 3.3 * E, 0.55 * E)}"/>`
+      + ['roja', 'azul', 'amarilla'].map((t, i) => `<path class="c-plantado c-tazas c-tazas-${t}" aria-hidden="true" d="${taza(ts[i], [0, -1, 1][i])}"/>`).join('')
+      + `<path class="c-plantado c-tazas c-tazas-vapor" aria-hidden="true" stroke-width="${f1(0.36 * E)}" d="${ts.map(vapor).join('')}"/>`);
     g.dataset.tazas = pegada ? 'pegadas' : 'aparte'; // (lo leen las pruebas)
     return [b];
   }
   return [];
 }
 /** (56) La escala de las tazas respecto a la unidad de los osos (la de la maqueta: 1.5 veces la que medía en su cara). */
-const K_TAZA = 1.5;
+const K_TAZA = 2.1; // (67a) 1.5 en la maqueta: tres motitas en el teléfono
 
 /**
  * (Campamento 41, ideas 186 y 216) Los regalos de la cumbre: desde la medianoche del 24 y todo el 25, dos cajitas en la nieve delante de

@@ -4889,9 +4889,11 @@ html[data-cielo="noche"] .v-vo-som { fill: color-mix(in oklab, var(--oso-pelo) 4
 .v-vo-pie { fill: var(--monte-sombra); fill-opacity: 0.34; }
 .v-vo-brasa { fill: #e8742c; fill-opacity: 0.85; }
 html:is([data-cielo="noche"], [data-cielo="atardecer"]) .v-vo-brasa { fill: #ffb347; fill-opacity: 1; }
-/* (Campamento 57) La máscara y el cinturón del osezno de capa verde de diciembre: un gris de metal más oscuro que el pelo blanco (si
-   no, a la talla del pueblo se confundiría con la cara), que sigue a la hora como la ropa. */
-.v-vo-metal { fill: color-mix(in oklab, #8d98a5 calc(var(--v-luz) + 22% + var(--vo-noche, 0%)), var(--monte-sombra)); }
+/* (Campamento 57; 67a) El osezno de capucha y capa verdes de diciembre. La máscara, plateada: un gris de metal claro y frío, más oscuro
+   que el pelo blanco (si no, a la talla del pueblo se confundiría con una cara de oso), que sigue a la hora como la ropa. La capa por
+   detrás (lo que cae a los lados de la túnica), en el mismo verde de la ropa, más hondo. */
+.v-vo-metal { fill: color-mix(in oklab, #ccd4de calc(var(--v-luz) + 22% + var(--vo-noche, 0%)), var(--monte-sombra)); }
+.v-vo-capa { fill: color-mix(in oklab, color-mix(in oklab, var(--vo-verde) 58%, #0c2622) calc(var(--v-luz) + 22% + var(--vo-noche, 0%)), var(--monte-sombra)); }
 
 /* ---------------------------------------------------------------- Campamento 37 · El pueblo se mueve
    La capa del vecino (montana.js: capaVecino): el que se mueve vive en su <svg> pequeño, encima del dibujo grande y debajo del frente,
@@ -4983,6 +4985,7 @@ html:not([data-efectos="ninguno"]) .osos.festeja-arriba :is(.oso-rasgos, .oso-ra
 .c-nieve-oso { fill: color-mix(in oklab, #fffdf8 90%, var(--luz-roca, #fff)); }
 .c-nieve-sombra { fill: color-mix(in oklab, var(--nieve-sb) 55%, var(--monte-sombra)); }
 .c-nieve-bufanda { fill: var(--oso-cinta); }
+.c-nieve-cara { fill: color-mix(in oklab, #2b2a33 78%, var(--nieve-sb)); } /* (67a) los ojitos y la nariz de carbón */
 .c-paraguas { fill: color-mix(in oklab, var(--oso-celeste) 88%, var(--monte-sombra)); }
 .c-paraguas-palo { fill: color-mix(in oklab, #3a2c22 85%, var(--monte-sombra)); }
 .c-bandera { fill: #2f5fae; }

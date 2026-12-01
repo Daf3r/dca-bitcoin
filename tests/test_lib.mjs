@@ -2698,7 +2698,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   const O47 = await import('../app/static/arte-osos.js');
   eq(['2026-11-30', '2026-12-01', '2026-12-08', '2026-12-16', '2026-12-24', '2027-01-06', '2027-01-07'].map(O47.etapaOsoNieve), [0, 1, 2, 3, 4, 4, 0], 'cumbre 47 (185): el oso de nieve crece en diciembre y el 7 de enero ya no está');
   const pl = ['nieve', 'paraguas', 'bandera'].map((t) => O47.plantado(t, 100, 200, 1.2, 4));
-  ok(pl.every((p) => p.pts.length && p.pts.every(([x, y]) => Number.isFinite(x + y)) && !/NaN|style=/.test(p.svg)) && pl.map((p) => (p.svg.match(/<path/g) || []).length).join() === '3,2,2', 'cumbre 47: lo plantado son pocos trazos, sin NaN ni estilos en línea');
+  ok(pl.every((p) => p.pts.length && p.pts.every(([x, y]) => Number.isFinite(x + y)) && !/NaN|style=/.test(p.svg)) && pl.map((p) => (p.svg.match(/<path/g) || []).length).join() === '4,2,2', 'cumbre 47: lo plantado son pocos trazos (67a: el oso de nieve, uno más: su cara), sin NaN ni estilos en línea');
   const L47 = await import('../app/static/lib.js');
   eq([5e4, 2e5, 7.6e5, 9e5, 4.6e6, 9.2e6, 1.2e7].map(L47.ultimoTramo), [false, false, true, true, false, true, false], 'cumbre 47 (188): el último tramo es cuando ya no queda etapa antes de la cima');
 
@@ -3387,7 +3387,8 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
 }
 // ---------------------------------------------------------------- Campamento 57 · El osezno de capa verde y máscara de metal (diciembre de 2026)
 // Solo la fecha (del 1 al 31 de diciembre de 2026), una línea de COSTUMBRES encendida; el mismo osezno de su turno en el mismo sitio, con su
-// caja de siempre (el disfraz cabe dentro), +1 nodo (el metal); con la línea apagada o fuera de diciembre, el pueblo idéntico.
+// caja de siempre (el disfraz cabe dentro), +2 nodos (67a: el metal de la máscara y el verde hondo de la capa); con la línea apagada o
+// fuera de diciembre, el pueblo idéntico.
 {
   const almacen = {}, raiz = { dataset: {}, atributos: new Set(), toggleAttribute(k, on) { if (on) this.atributos.add(k); else this.atributos.delete(k); }, style: { setProperty() {} } };
   const ctx = { document: { documentElement: raiz, addEventListener() {}, visibilityState: 'visible' }, localStorage: { getItem: (k) => almacen[k] ?? null, setItem: (k, v) => { almacen[k] = String(v); }, removeItem: (k) => { delete almacen[k]; } }, setInterval() {}, Intl, Date, Math, Number, Object };
@@ -3401,7 +3402,15 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     const c = V.cajaVecino({ t, x: 0, y: 0, k: 1 / V.E }), pts = V.piezasDisfraz(t).flatMap(([, q]) => (q[0] === 'p' ? q[1] : [[q[1] - q[3], q[2] - q[4]], [q[1] + q[3], q[2] + q[4]]]));
     return !pts.length || pts.some(([x, y]) => x < c.x0 - 1e-9 || x > c.x1 + 1e-9 || y < c.y0 - 1e-9 || y > 1e-9);
   });
-  eq(malCaja, [], 'disfraz 57: capa, casco, penacho y cinturón caben en la caja de siempre de cada osezno que lo lleva');
+  eq(malCaja, [], 'disfraz 57: la capucha, la capa, la máscara, los broches y el cinturón caben en la caja de siempre de cada osezno que lo lleva');
+  // (67a) La silueta: la capucha acaba en punta (más alta que la coronilla de un osezno) y el disfrazado va sin orejas, sin hocico y sin pantaloncito a la vista.
+  {
+    const d = V.vecinos([{ t: 'osezno', x: 0, y: 0, k: 1 / V.E, r: 1, disfraz: true }]).tonos, n = V.vecinos([{ t: 'osezno', x: 0, y: 0, k: 1 / V.E, r: 1 }]).tonos;
+    const sub = (t) => (t.match(/M/g) || []).length, alto = (t) => Math.min(...[...t.matchAll(/(?:M|L)(-?[\d.]+) (-?[\d.]+)/g)].map((m) => Number(m[2])));
+    ok(alto(d.r0) < -8.3 && d.r1 === '' && n.r1 !== '' && d.palma !== '' && sub(d.pelo) === sub(n.pelo) - 5 && d.metal !== '' && d.capa !== '' && sub(d.rasgo) === 3 && sub(d.r2) === 3, `disfraz 57 (67a): capucha en punta (${alto(d.r0)}), sin cabeza, orejas ni brazos de oso (${sub(n.pelo)} → ${sub(d.pelo)} piezas de pelo), sin pantaloncito rojo, con máscara, capa honda, dos rendijas y la boca, y sus broches y hebilla`);
+    const e2 = V.vecinos([{ t: 'oseznoEspaldas', x: 0, y: 0, k: 1 / V.E, r: 2, disfraz: true }]).tonos;
+    ok(e2.r2 === '' && e2.rasgo === '' && e2.metal !== '' && e2.capa !== '' && alto(e2.r0) < -8.3, 'disfraz 57 (67a): de espaldas, la capucha y la capa entera, los guantes de metal a los lados y ninguna cara');
+  }
   ok(V.piezasDisfraz('oseznoIndito').length === 0 && V.piezasDisfraz('estrellita').length === 0 && V.piezasDisfraz('vecino').length === 0, 'disfraz 57: ni los inditos del 12 (ya van de otra cosa), ni la estrellita de su capa, ni un adulto');
   const CONF57 = [
     { W: 390, H: 760, forma: 'tel', by: 600, bx: 55, pts: [[55, 600], [232, 540], [120, 470], [242, 327]], lago: { cx: 320, cy: 680, rx: 62, ry: 12 }, techo: 270 },
@@ -3421,13 +3430,13 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
         if (firma(con) !== firma(sin)) malos.push(`${c.W} ${f} ${h} ${t}: cambia el reparto`);
         if (n !== (d && hay ? 1 : 0)) malos.push(`${c.W} ${f} ${h} ${t}: ${n} disfrazados`);
         const a = V.svgVecinos(con), b = V.svgVecinos(sin), na = (a.match(/<path/g) || []).length, nb = (b.match(/<path/g) || []).length;
-        if (n && (na !== nb + 1 || !a.includes('v-vo-metal'))) malos.push(`${c.W} ${f} ${h} ${t}: ${na - nb} nodos de más`);
+        if (n && (na !== nb + 2 || !a.includes('v-vo-metal') || !a.includes('v-vo-capa'))) malos.push(`${c.W} ${f} ${h} ${t}: ${na - nb} nodos de más`);
         if (!n && a !== b) malos.push(`${c.W} ${f} ${h} ${t}: sin disfraz, otro dibujo`);
         if (n) dias.add(f);
       }
     }
   }
-  eq(malos, [], 'disfraz 57: el mismo reparto (quién y dónde), un solo osezno disfrazado en diciembre si hay alguno de pie, +1 nodo (el metal); fuera de diciembre, idéntico');
+  eq(malos, [], 'disfraz 57: el mismo reparto (quién y dónde), un solo osezno disfrazado en diciembre si hay alguno de pie, +2 nodos (el metal y la capa honda); fuera de diciembre, idéntico');
   eq([...dias].sort(), ['2026-12-01', '2026-12-08', '2026-12-12', '2026-12-18', '2026-12-24', '2026-12-25', '2026-12-31'], 'disfraz 57: sale los días de diciembre con oseznos (el 12, fuera de los turnos de los inditos; el 28 de noviembre y el 1 de enero, no)');
   CO.disfrazDiciembre = false;
   ok(!C.disfrazDelDia('2026-12-15'), 'disfraz 57: con la línea en false, ningún día');

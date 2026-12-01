@@ -3,6 +3,8 @@
 Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md). Plan v5 de «La vida del valle»: [39-50-la-vida-del-valle-plan.md](39-50-la-vida-del-valle-plan.md); el reparto del trabajo: [66](66-plan-y-reparto-despues-del-53.md) (**Opus hace la base con los dibujos que ya existen; lo que falte, a Fable**). Antes: [44](44-lluvia-y-verano.md) (la lluvia de calendario y los charcos 166, que se funden aquí), [45](45-animales-de-aqui.md) (el perro y los animales de la hora), [46](46-luna-y-estrellas.md) (el animal de la hora también rehace a los vecinos), [53C](53c-historias-de-varios-dias.md) (las historias y lo levantado en la plaza), [38b](38b-pulido-integral.md) y [30](30-hacer-sitio.md). Las ideas: `docs/pulido-visual/vida-del-valle/ideas_v5.py`, ids 249–255; los dibujos, de `prototipo-vida5.patch` (`s-confeti`, `s-charco3/2/1`).
 
 ## Lo hecho (1 dic 2026, solo la base)
+*(67a, Fable: los papelitos, más grandes y sin el tono de la brasa (ese rato, un nodo menos), y un brillo en cada charco. Ver [67a](67a-pulido-de-fable.md).)*
+
 **Lo que pasó deja rastro, y el rastro sustituye a algo (no se suma).** Todo sale de la fecha y la hora: igual en todos los aparatos, no guarda nada en el aparato, no lee nada de la familia y no depende de si se compró. **Todo quieto**: otro reparto de los mismos trazos, en el grupo de los vecinos (`.v-vecinos`); ningún actor ni animación nueva.
 
 `cielo.js: memoriaDelDia(f, h)` devuelve `{ rastro, barre, charcos, mesa, pelota, perro }`; `montana.js` se la pasa al reparto (`arte-vecinos.js: reparto`, opción `memoria`). Sin memoria (`null`), el reparto es el de siempre: las pruebas viejas no cambian.
