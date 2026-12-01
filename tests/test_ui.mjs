@@ -260,6 +260,7 @@ const PESOS = [
   ['campamento 53C: historias de varios dí', 40], // 12 comprobaciones (estimado: como el 44)
   ['campamento 54: la memoria del día (los', 30], // 12 comprobaciones (medido el 1 dic 2026: 26 s; se deja en 30 para no mover el reparto de las partes)
   ['campamento 55: encuentros raros y vis', 80], // 14 comprobaciones (medido el 1 dic 2026: 79 s; seis tamaños, doce momentos cada uno)
+  ['campamento 56: la cumbre y «Tú», a tu', 170], // 22 comprobaciones (medido el 1 dic 2026: 171 s; seis tamaños, once días cada uno, y siete cargas de la regla de oro)
   ['campamento 40: el día entero del pueblo', 202], // 37 comprobaciones (medido el 25 nov 2026)
   ['campamento 52: vecinos con oficio', 111], // 22 comprobaciones (medido el 25 nov 2026)
   ['campamento 49: el pueblo se mueve 2', 100], // 25 comprobaciones (medido el 25 nov 2026)
@@ -8380,6 +8381,119 @@ try {
     }
   });
 
+  // ---------------------------------------------------------------- campamento 56: la cumbre y «Tú», a tu ritmo (un solo objeto junto a los osos, las tazas del día de una etapa, la regla de oro)
+  await bloque(async () => {
+    const conLs = (x = {}) => [(o) => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.madrugada', '0'); for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } }, x];
+    const cerrar = async (p) => { for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } };
+    // (267, 268) El baúl: cambia el día (y si hoy hubo etapa: `libro.chocolate`) con la página abierta y mira qué tocaba, qué se ve junto
+    // a los osos (una sola cosa), y que las tazas no tapen a ningún oso, ni a «Tú» ni a un rótulo, sin NaN ni estilos en línea.
+    const mira = (p, d, h, choc) => p.evaluate(async ([dd, hh, ch]) => {
+      localStorage.setItem('libro.chocolate', ch); localStorage.setItem('libro.dia', '2026-01-01'); window.libroCielo.aplicar(); await new Promise((r) => setTimeout(r, 500));
+      localStorage.setItem('libro.dia', dd); localStorage.setItem('libro.hora', String(hh)); window.libroCielo.aplicar(); await new Promise((r) => setTimeout(r, 900));
+      const host = document.getElementById('montana'), g = host.querySelector('#m-osos');
+      const vis = (e) => { for (let x = e; x && x !== host; x = x.parentElement) { const cs = getComputedStyle(x); if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false; } return true; };
+      const KINDS = { nieve: '.c-nieve-oso', regalos: '.c-regalo', bandera: '.c-patria', paraguas: '.c-lluvia', globo: '.c-globo', tazas: '.c-tazas', sombrero: '#m-osos .oso-sombrero' };
+      const vistos = Object.entries(KINDS).filter(([, s]) => [...host.querySelectorAll(s)].some(vis)).map(([k]) => k);
+      const caja = (els) => { const rs = els.map((e) => e.getBoundingClientRect()).filter((r) => r.width); return rs.length ? { x0: Math.min(...rs.map((r) => r.left)), y0: Math.min(...rs.map((r) => r.top)), x1: Math.max(...rs.map((r) => r.right)), y1: Math.max(...rs.map((r) => r.bottom)) } : null; };
+      const toca = (a, b) => a && b && Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.5 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.5;
+      const tazas = caja([...host.querySelectorAll('.c-tazas')].filter(vis)), copas = caja([...host.querySelectorAll('.c-tazas-roja, .c-tazas-azul, .c-tazas-amarilla')].filter(vis));
+      const cuerpos = [...host.querySelectorAll('#m-osos > .oso')].map((o) => caja([...o.querySelectorAll(':scope > :not(.oso-pie)')].filter(vis)));
+      const otros = [...host.querySelectorAll('#m-etiquetas > *, #m-yo .yo-anillo')].filter(vis).map((e) => caja([e]));
+      const pl = [...host.querySelectorAll('.c-plantado, .c-regalo')];
+      return { baul: g?.dataset.baul ?? '', vistos, tazas: Boolean(tazas), encima: Boolean(tazas) && (cuerpos.some((c) => toca(tazas, c)) || otros.some((c) => toca(tazas, c))), copasEnOso: Boolean(copas) && cuerpos.some((c) => toca(copas, c)),
+        dentro: Boolean(g?.querySelector('.c-plantado, .c-regalo')), malos: pl.some((e) => /NaN|undefined/.test(e.getAttribute('d') ?? '') || e.hasAttribute('style')), osos: g ? g.querySelectorAll('*').length + 1 : 0, nodos: host.querySelectorAll('*').length };
+    }, [d, h, choc]);
+    const anio = await servidor('anio');
+    try {
+      const MOM = [['2026-12-10', 12, '0', 'nieve'], ['2026-12-10', 12, '1', 'tazas'], ['2026-12-24', 12, '0', 'nieve'], ['2026-12-24', 23.8, '0', 'nieve', 'regalos'], ['2026-12-25', 12, '0', 'regalos'], ['2026-12-25', 12, '1', 'tazas'],
+        ['2026-09-14', 15, '0', 'bandera'], ['2026-09-14', 15, '1', 'tazas'], ['2027-04-14', 12, '0', 'sombrero'], ['2027-06-08', 12, '0', 'globo'], ['2026-11-23', 12, '0', 'libro', '']];
+      for (const [w, alto] of [[320, 640], [390, 844], [768, 1024], [1440, 900], [1920, 1080], [2560, 1440]]) {
+        const t = await entrar(navegador, anio, ADMIN, { hora: 12, viewport: { width: w, height: alto } }, conLs({ 'libro.dia': '2026-11-25', 'libro.efectos': 'todos' }));
+        await cerrar(t.p);
+        const malos = [];
+        let tazasVistas = 0;
+        for (const [d, h, ch, toca, ve = toca] of MOM) {
+          const r = await mira(t.p, d, h, ch);
+          if (r.baul !== toca) malos.push(`${d} ${h}${ch === '1' ? ' (etapa)' : ''}: tocaba ${toca}, dice ${r.baul}`);
+          if (r.vistos.length > 1 || (r.vistos.length && r.vistos[0] !== ve)) malos.push(`${d} ${h}: se ven ${r.vistos.join('+')}`);
+          if (r.encima || r.copasEnOso || r.dentro || r.malos) malos.push(`${d} ${h}: ${JSON.stringify(r)}`);
+          if (w <= 500 && r.nodos >= 1000) malos.push(`${d} ${h}: ${r.nodos} nodos`);
+          if (r.osos > 46) malos.push(`${d} ${h}: osos ${r.osos}`);
+          if (toca === 'tazas' && r.tazas) tazasVistas++;
+        }
+        eq(malos, [], `56 a ${w} px (267): cada día un solo objeto junto a los osos (el más raro: las tazas sobre todo; el 24, los regalos a las doce), fuera de su grupo, sin NaN ni estilos, sin tapar a ningún oso, a «Tú» ni un rótulo`);
+        if (w === 390 || w === 1440) ok(tazasVistas === 3, `56 a ${w} px (268): las tres tacitas salen el día de la etapa, también el 10 de diciembre, el 25 y el 14 de septiembre (${tazasVistas} de 3)`);
+        ok(t.consola.length === 0, `56 a ${w} px: consola limpia (${t.consola.slice(0, 2)})`);
+        await t.ctx.close();
+      }
+      // (272, 269) Las noches de «Tú» y su cordel quedan dichos (sin dibujo aún: nada visible cambia).
+      const t = await entrar(navegador, anio, ADMIN, { hora: 23, viewport: { width: 390, height: 844 } }, conLs({ 'libro.dia': '2027-02-08' }));
+      await cerrar(t.p);
+      const noche = await t.p.evaluate(() => ({ tu: document.documentElement.dataset.tu, noche: document.documentElement.dataset.nocheTu ?? '', ban: document.querySelector('#montana .tu-carpa')?.dataset.banderines ?? '' }));
+      ok(noche.tu === 'carpa' && noche.noche === 'leyendo' && Number(noche.ban) >= 1, `56 (272, 269): el lunes de noche «Tú» acampa leyendo y su carpa dice cuántos banderines lleva, sin dibujo aún (${JSON.stringify(noche)})`);
+      await t.ctx.close();
+
+      // (270) La regla de oro, con la página de verdad: las mismas compras servidas de varias maneras (`page.route`), el mismo día y la misma
+      // hora en punto; se compara la escena entera (`#montana`: cada elemento, sus clases y atributos, con las cifras en «#»: el alto de
+      // la escena varía unos píxeles de una carga a otra según llega el precio) y los atributos de <html>. Un gesto es una pieza, una clase
+      // o un atributo que aparece: eso sí se ve.
+      const hoy = hoySV(), dias = (n) => new Date(Date.parse(`${hoy}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+      let variante = 'A';
+      const mutar = (lista) => {
+        const orden = [...lista].sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.id - b.id)), ultima = orden.at(-1);
+        const otra = (tipo, fecha, id = 99_001) => ({ ...ultima, id, tipo, fecha, sats: 1000, monto: 1, nota: '', txid: null, etiquetas: [], extra: false });
+        let A = [...orden, otra('compra', dias(-1), 99_003)]; // el libro del año, y anotó ayer (la racha sigue: la aurora está)
+        if (variante === 'B') A = A.map((c) => (c.fecha > dias(-60) ? { ...c, fecha: dias(-60) } : c)); // las mismas, sin anotar desde hace sesenta días
+        if (variante === 'venta-hoy') A.push(otra('venta', hoy));
+        if (variante === 'venta-ayer') A.push(otra('venta', dias(-1)));
+        if (variante === 'compra-hoy') A.push(otra('compra', hoy));
+        if (variante === 'compra-ayer') A.push(otra('compra', dias(-1)));
+        return A;
+      };
+      // De noche, con la racha del año entero (52 semanas: enciende la aurora, la excepción conocida).
+      const t2 = await entrar(navegador, anio, ADMIN, { hora: 21, viewport: { width: 390, height: 844 } }, conLs({ 'libro.efectos': 'todos' }));
+      await cerrar(t2.p);
+      const sinEtag = (route) => { const hs = { ...route.request().headers() }; delete hs['if-none-match']; return hs; };
+      await t2.p.route('**/api/compras*', async (route) => { const r = await route.fetch({ headers: sinEtag(route) }); await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mutar(await r.json())) }); });
+      await t2.p.route('**/api/traslados*', async (route) => { const r = await route.fetch({ headers: sinEtag(route) }); const l = await r.json(); if (variante === 'traslado') l.push({ id: 99_002, fecha: hoy, sats: 100_000, sentido: 'a_wallet', txid: null, nota: null, creado: 1, wallet_id: null }); await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(l) }); });
+      // Lo único que puede cambiar con la ausencia: lo alcanzado (los parches de «Tú») y la aurora de la racha (la excepción conocida,
+      // campamento 5: con ella los osos llevan dibujada su cara alzada; la decide el dueño). Se quitan de la comparación por su nombre, en
+      // los dos lados (las posiciones se cuentan sin ellos); todo lo demás debe ser igual.
+      const AUSENCIA = '.oso-parches, .aurora, .oso-hocico-arriba, .oso-rasgos-arriba';
+      const escena = async (v, quitar = '') => {
+        variante = v;
+        await t2.p.reload({ waitUntil: 'networkidle' });
+        await t2.p.waitForTimeout(2800);
+        await t2.p.waitForFunction(() => !document.querySelector('#m-yo.anda') && document.querySelector('#montana #m-osos'), null, { timeout: 10_000 });
+        await cerrar(t2.p);
+        return t2.p.evaluate((q) => {
+          const lista = [], fuera = (h) => Boolean(q) && h.matches(q);
+          const valor = (a) => a.value.replace(/--fase:[^;]*;?/g, '').replace(/-?\d+(\.\d+)?(e-?\d+)?/g, '#').replace(q ? /\s*\bcon-aurora\b/ : /^\b$/, '');
+          const andar = (e, ruta) => { lista.push(`${ruta}|${e.tagName}|${[...e.attributes].map((a) => `${a.name}=${valor(a)}`).sort().join(' ')}`); [...e.children].filter((h) => !fuera(h)).forEach((h, i) => andar(h, `${ruta}/${i}`)); };
+          andar(document.getElementById('montana'), 'm');
+          const raiz = document.documentElement;
+          return { aurora: document.querySelectorAll('#montana .aurora').length, lista, html: Object.fromEntries(Object.entries(raiz.dataset).filter(([k]) => !['acento'].includes(k)).sort()) };
+        }, quitar);
+      };
+      const dif = (a, b) => { const sa = new Set(a.lista), sb = new Set(b.lista); return [...a.lista.filter((x) => !sb.has(x)), ...b.lista.filter((x) => !sa.has(x))]; };
+      const ayer = await escena('A'), ayer2 = await escena('A');
+      eq(dif(ayer, ayer2), [], '56 (270): la escena es la misma al volver a abrir (la comparación es estable)');
+      const ayerQ = await escena('A', AUSENCIA), sesenta = await escena('B', AUSENCIA), sesentaTodo = await escena('B');
+      const d60 = dif(ayerQ, sesenta);
+      eq([d60.slice(0, 4), JSON.stringify(ayer.html) === JSON.stringify(sesenta.html)], [[], true], `56 (270): sesenta días sin anotar y anotar ayer dan la misma escena, salvo lo alcanzado (${d60.length} diferencias)`);
+      ok(ayer.aurora === 1 && sesentaTodo.aurora === 0 && dif(ayer, sesentaTodo).length > 0, '56 (270): con la racha del año la aurora está, y sin anotar en sesenta días se apaga: la excepción conocida, quitada a propósito de la comparación');
+      const vh = await escena('venta-hoy'), va = await escena('venta-ayer');
+      eq(dif(vh, va).slice(0, 4), [], '56 (270): una venta de hoy no trae ningún gesto (la misma escena que si fuera de ayer)');
+      const tr = await escena('traslado');
+      eq(dif(tr, ayer).slice(0, 4), [], '56 (270): un traslado de hoy no cambia nada de la escena');
+      const ch = await escena('compra-hoy'), ca = await escena('compra-ayer');
+      ok(dif(ch, ca).some((x) => /oso-tecomate/.test(x)), '56 (270): control: una compra de hoy sí cambia la escena (el tecomate de quien anota), así que la comparación mira de verdad');
+      ok(t2.consola.length === 0, `56 (270): consola limpia (${t2.consola.slice(0, 2)})`);
+      await t2.ctx.close();
+    } finally {
+      anio.parar();
+    }
+  });
   // ---------------------------------------------------------------- campamento 39b: el tempo (tres tempos con nombre; lo ambiental, los personajes y las fiestas, más despacio; la interfaz y la subida al anotar, como siempre)
   await bloque(async () => {
     const conLs = (o) => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.madrugada', '0'); localStorage.setItem('libro.dia', '2026-11-25'); localStorage.setItem('libro.efectos', o.ef); } catch { /* sin almacenamiento */ } };

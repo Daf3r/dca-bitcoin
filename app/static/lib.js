@@ -1114,7 +1114,8 @@ export function aniversario(items, hoy = hoyISO()) {
  * @param {{ sats?: number, items?: Array<{ tipo?: string, fecha: string, satsAcum?: number }>, nCompras?: number } | null | undefined} R
  * @param {string} [hoy]
  * @param {{ libro?: boolean }} [opc]
- * @returns {{ equipo: number, parches: number, flor: boolean, tecomate: boolean }}
+ * (Campamento 56, 269) Y los banderines del cordel de su carpa (`banderinesTu`).
+ * @returns {{ equipo: number, parches: number, flor: boolean, tecomate: boolean, banderines: number }}
  */
 export function llevaTu(R, hoy = hoyISO(), { libro = false } = {}) {
   const items = R?.items ?? [];
@@ -1124,7 +1125,36 @@ export function llevaTu(R, hoy = hoyISO(), { libro = false } = {}) {
     parches: medallas(R, hoy).filter((m) => m.ganada).length,
     flor: Boolean(aniversario(items, hoy)),
     tecomate: !libro && items.some((c) => c.tipo !== 'venta' && c.fecha === hoy),
+    banderines: banderinesTu(R?.nCompras ?? items.filter((c) => c.tipo !== 'venta').length),
   };
+}
+
+/** (Campamento 56, 269) Cuántas compras pide cada banderín del cordel de «Tú», y cuántos caben como mucho. */
+export const COMPRAS_POR_BANDERIN = 25;
+export const MAX_BANDERINES = 12;
+/**
+ * (Campamento 56, 269) Los banderines del cordel de la carpa de «Tú»: uno por cada 25 compras anotadas, hasta doce. Cuenta compras
+ * hechas (no rachas ni semanas): una pausa de meses o una venta no quitan nada, y solo crece. Las anuladas no cuentan (anular corrige
+ * un error: esa compra no pasó), así que anular una puede quitar el último banderín, igual que su parche o su árbol de honor.
+ * @param {number} nCompras las compras del libro (sin ventas ni anuladas: `resumen().nCompras`)
+ * @returns {number} de 0 a 12
+ */
+export const banderinesTu = (nCompras) => Math.min(MAX_BANDERINES, Math.max(0, Math.floor((Number(nCompras) || 0) / COMPRAS_POR_BANDERIN)));
+
+/**
+ * (Campamento 56, 268) ¿Van hoy las tres tacitas de chocolate junto a los osos de la cumbre? El día que una compra cruza una etapa por
+ * primera vez, hasta la medianoche: lo dice el servidor (`/api/fiesta`, la misma marca de la fiesta del hito: anular la compra la
+ * quita, una venta o editar nunca la ponen) para toda la familia, sin cifras. Si esa etapa trae fiesta para todos (campamento o
+ * principal), las tazas esperan a que este aparato la haya visto (como el farol: no se adelantan a ella); la intermedia no trae fiesta
+ * para todos, y sus tazas salen enseguida. El halving no (no es una compra).
+ * @param {{ dia?: string, hito?: { meta: number, id?: number } | null } | null | undefined} f
+ * @param {string} vista las marcas de lo ya visto en este aparato (`libro.fiestas`)
+ * @param {string} hoy
+ * @returns {boolean}
+ */
+export function chocolateDelHito(f, vista, hoy) {
+  if (!f || f.dia !== hoy || !f.hito || !Number.isFinite(f.hito.meta)) return false;
+  return escalaFiesta(f.hito.meta) === 'intermedia' || (vista || '').split(' ').includes(`${f.dia}#${f.hito.id}`);
 }
 
 /** Cuántas pupusas (idea 28, huevo de pascua): a un precio fijo en dólares; sin precio no se calcula. */

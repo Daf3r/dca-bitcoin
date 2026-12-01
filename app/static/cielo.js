@@ -299,6 +299,12 @@
     telescopio: true, // 263 · la noche de luna nueva, de 19:30 a 21:00, un vecino con su telescopio y los oseznos en fila en la plaza
     raros: true, // 264 · los raros de la madrugada (el cusuco, el tacuazín) en el sitio del tecolote, cuando tengan dibujo (hoy, solo el tecolote)
     primerAguacero: true, // 265 · a mediados de mayo, de 15:00 a 16:00, el primer aguacero: medio pueblo en la calle mirando el cielo
+    // (Campamento 56) La cumbre y «Tú», a tu ritmo (con `false`, como antes).
+    baul: true, // 267 · junto a los osos de la cumbre, un solo objeto a la vez (con `false`, lo plantado de antes: todo lo del día a la vez)
+    chocolate: true, // 268 · el día que una compra cruza una etapa por primera vez, tres tacitas junto a los osos hasta la medianoche
+    banderines: true, // 269 · de noche, un banderín en el cordel de la carpa de «Tú» por cada 25 compras, hasta doce (sin dibujo aún)
+    semanaCumbre: true, // 271 · los días libres del baúl: lunes un libro, miércoles cartas, viernes un termo, domingo binoculares (sin dibujo aún)
+    nochesTu: true, // 272 · la carpa de «Tú» según la noche: luna llena, tras la lluvia, lunes leyendo, jueves calcetines (sin dibujo aún)
   };
   /**
    * (Campamento 42) El domingo de Pascua de un año (AAAA-MM-DD), con el cálculo gregoriano de siempre (Meeus/Jones/Butcher). Es la misma
@@ -1115,6 +1121,60 @@
   ];
   const poseTu = (f, h) => TU.filter((t) => t.cuando(f, h)).map((t) => t.id).join(' ');
   /**
+   * (Campamento 56, idea 267) El baúl de la cumbre: junto a los tres osos hay **un solo sitio**, y cada día lo ocupa una sola cosa. La
+   * tabla va de la más rara a la más común: si coinciden dos, manda la primera (test_lib cuenta cuántos días tiene cada una de 2026 a
+   * 2100 y comprueba el orden). Las tazas van primero aunque no son del calendario: cada etapa se cruza una sola vez en la vida del libro,
+   * y lo del calendario que ese día se aparta vuelve al año siguiente. La semana (271) no es por rareza: es lo de los días libres. Se
+   * decide **por día** (nunca por hora: lo de la hora lo enseña el CSS, como antes, y al cambiar de día la escena se vuelve a dibujar con
+   * `libro:dia`); si lo que toca no cabe, ese día no sale nada (no pasa al siguiente).
+   *   tazas      (268) el día que una compra cruza una etapa por primera vez, hasta la medianoche (lo dice montana.js: `o.tazas`)
+   *   regalos    (41, 186) el 25 de diciembre, uno al año (el 24 son el relevo de las 23:40: ver `relevoDelBaul`)
+   *   globo      (53C, 242) el martes que el globo del pueblo llega a la cumbre (dos al año, desde 2027)
+   *   bandera    (47, 190) del 13 al 15 de septiembre
+   *   nieve      (47, 185) el oso de nieve, del 1 de diciembre al 6 de enero
+   *   sombrero   (47, 189) marzo y abril (lo lleva el grande; el CSS lo enseña de 10:00 a 15:00)
+   *   paraguas   (47, 26) las tardes que llueve (la regla del 44; el CSS lo enseña de 13:00 a 18:00)
+   *   libro, cartas, termo, binoculares   (271) la semana de la cumbre, los días libres: lunes, miércoles, viernes y domingo. **Sin
+   *              dibujo todavía** (fila del 65): montana.js no pone nada; el día sigue libre a la vista.
+   * Con `COSTUMBRES.baul` en `false`, la cumbre de antes (lo plantado según el día, todo a la vez): montana.js lo mira.
+   */
+  const BAUL = [
+    { id: 'tazas', hoy: (_f, o) => COSTUMBRES.chocolate && Boolean(o?.tazas) },
+    { id: 'regalos', hoy: (f) => f.slice(5) === '12-25' },
+    { id: 'globo', hoy: (f) => historiaDelDia(f)?.cap === 'cumbre' },
+    { id: 'bandera', hoy: (f) => ['09-13', '09-14', '09-15'].includes(f.slice(5)) },
+    { id: 'nieve', hoy: (f) => f.slice(5, 7) === '12' || (f.slice(5, 7) === '01' && Number(f.slice(8, 10)) <= 6) },
+    { id: 'sombrero', hoy: (f) => ['03', '04'].includes(f.slice(5, 7)) },
+    { id: 'paraguas', hoy: (f) => llueveLaTarde(f) },
+    { id: 'libro', hoy: (f) => COSTUMBRES.semanaCumbre && semana(f) === 1 },
+    { id: 'cartas', hoy: (f) => COSTUMBRES.semanaCumbre && semana(f) === 3 },
+    { id: 'termo', hoy: (f) => COSTUMBRES.semanaCumbre && semana(f) === 5 },
+    { id: 'binoculares', hoy: (f) => COSTUMBRES.semanaCumbre && semana(f) === 0 },
+  ];
+  /** (267) Lo que ocupa hoy el baúl de la cumbre ('' si nada). `o.tazas`: hoy una compra cruzó una etapa (268). Pura: solo la fecha. */
+  const baulDeLaCumbre = (f, o = {}) => (/^\d{4}-\d{2}-\d{2}$/.test(f ?? '') ? (BAUL.find((b) => b.hoy(f, o))?.id ?? '') : '');
+  /**
+   * (267, con la 216 del 41) El relevo del 24: a las doce (desde las 23:40, el turno `nb-doce`) llegan los regalos y lo del día (el oso
+   * de nieve con su bufanda) se aparta: los dos van dibujados ese día y el CSS enseña uno a la vez. '' los demás días, y también el 24
+   * si ese día son las tazas (268: lo que no vuelve se queda hasta la medianoche; los regalos llegan a las doce, ya el 25).
+   */
+  const relevoDelBaul = (f, o = {}) => (f?.slice(5) === '12-24' && baulDeLaCumbre(f, o) !== 'tazas' ? 'regalos' : '');
+  /**
+   * (Campamento 56, idea 272) Las noches de «Tú»: la carpa (191) no es igual cada noche. De la más rara a la más común, una a la vez:
+   * `luna` (la noche de luna llena: «Tú» sentado fuera, mirándola), `lluvia` (la noche después de una tarde de lluvia: la carpa cerrada y
+   * el capote colgado del palito), `leyendo` (la noche del lunes: su silueta leyendo dentro) y `calcetines` (la del jueves: sus
+   * calcetines tendidos). '' si no acampa o si ninguna. La noche es la de su fecha (`nocheDe`: de 0:00 a 5:00, la del día antes). **Sin
+   * dibujo todavía** (las cuatro: fila del 65): cielo.js deja `html[data-noche-tu]` y el CSS no enseña nada aún. La luz de la carpa no
+   * cambia nunca (no dice si se anotó).
+   */
+  function nocheDeTu(f, h) {
+    if (!COSTUMBRES.nochesTu || !/^\d{4}-\d{2}-\d{2}$/.test(f ?? '') || !TU[0].cuando(f, h)) return '';
+    const n = nocheDe(f, h);
+    if (lunaDeLaNoche(n)) return 'luna';
+    if (llueveLaTarde(n)) return 'lluvia';
+    return semana(n) === 1 ? 'leyendo' : semana(n) === 4 ? 'calcetines' : '';
+  }
+  /**
    * (Campamento 47) Los gestos a saltos de los de la cumbre (como estirarse a las 7, campamento 33): de 8:05 a 17:25, cada diez minutos (a las
    * y cinco: las horas en punto quedan quietas), uno de los tres seis segundos (montana.js pone la clase; el CSS lo enseña solo con «todos»): `mira` (el que da al pueblo mira hacia
    * abajo), `acomoda` (los otros dos se recuestan en el grande) o `estira` (el grande se estira). Ninguna animación: un cambio al empezar
@@ -1355,6 +1415,9 @@
     // (Campamento 48) Las poses de «Tú» (acampa, de espaldas, con capote); la fiesta del hito también lo despierta.
     const pt = fiestaHitoViva ? '' : poseTu(d, h);
     if (pt) raiz.dataset.tu = pt; else delete raiz.dataset.tu;
+    // (Campamento 56, 272) La noche de «Tú» (solo mientras acampa); aparte de `data-tu`, que lee el director. Sin dibujo aún: nada se ve.
+    const nt = fiestaHitoViva ? '' : nocheDeTu(d, h);
+    if (nt) raiz.dataset.nocheTu = nt; else delete raiz.dataset.nocheTu;
     // (Campamento 45) Las vacas echadas a mediodía y la garza en la otra orilla por la tarde (poses quietas: nada se redibuja).
     const pv = poseValle(d, h);
     if (pv) raiz.dataset.valle = pv; else delete raiz.dataset.valle;
@@ -1375,5 +1438,5 @@
   setInterval(() => { if (document.visibilityState === 'visible' && horaTemporal === null) aplicar(); }, 300_000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplicar(); });
   window.libroCielo = { dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, verdor, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
-    director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, animalDelPueblo, poseValle, valle: VALLE, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
+    director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, baul: BAUL, baulDeLaCumbre, relevoDelBaul, nocheDeTu, animalDelPueblo, poseValle, valle: VALLE, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
 })();
