@@ -12,7 +12,7 @@ A su tamaño de verdad (unos 6 × 9 px en el teléfono, 1.1 px por unidad del di
 - **La capucha en punta** (`CAPUCHA`, hasta el techo de su caja) que baja a los hombros, y **la túnica** hasta la rodilla, en el verde de la ropa (`r0`).
 - **La capa** cae hasta el suelo a los lados de la túnica, en un verde más hondo: el tono nuevo **`capa`**, que se pinta antes que la ropa (va detrás de la túnica).
 - **La máscara plateada**, lisa (`metal`, ahora más claro: `#ccd4de`), con sus **dos rendijas** y la rejilla de la boca (`rasgo`).
-- **Los dos broches dorados** de la capa y la hebilla (`r2`) y el cinturón (`palma`).
+- **Los dos broches dorados** de la capa y la hebilla (`r2`) y el cinturón (`palma`, en dos tramos: se pinta después del dorado y taparía la hebilla).
 - El que alza el brazo (la estrellita, el farolito, las flores) lo saca de la capa **con su guante de metal**. De espaldas (la espera del 31): la capucha, la capa con sus dos pliegues hondos y los guantes a los lados.
 - Todo cabe en la caja de siempre de cada osezno (`CAJAS`): el reparto es idéntico. **+2 nodos** (`metal` y `capa`) en los 5,124 momentos de diciembre con un osezno de pie (cada cuarto de hora, dos tamaños, la luz de cada lado: siempre +2, nunca más). Quieto: 0 animaciones.
 - **Ningún texto ni identificador lleva nombres de fuera** (`disfraz`, `capucha`, `capa`, `metal`); en «Qué hay de nuevo»: «anda disfrazado: capucha en punta y capa verdes, y máscara plateada».
@@ -24,7 +24,7 @@ A su tamaño de verdad (unos 6 × 9 px en el teléfono, 1.1 px por unidad del di
 ### 3. Las visitas (55), cada dibujo dentro de la caja de la pieza que sustituye
 - **La sábana del cine** (261, `sabana`, en la caja del tendedero): dos postes, la sábana blanca un poco vencida y, quieta sobre ella, la película (un sol bajo, una loma y un oso a caballo). Ya no es la ropa del lunes.
 - **El telescopio de luna nueva** (263, `maestraCielo`, en la caja de la maestra): en su trípode, del lado de la fila, apuntando al cielo (hacia fuera de la montaña). Primera versión: es pequeño (ver «Para la 67b»).
-- **El viajero** (262): **su maletín** (`viajero`) y, por la tarde, **de espaldas con su sombrero** mirando la iglesia (`viajeroEspaldas`); los dos, en la caja del campesino.
+- **El viajero** (262): **su maletín** oscuro, con la manita sobre el asa (`viajero`) y, por la tarde, **de espaldas con su sombrero** mirando la iglesia (`viajeroEspaldas`); los dos, en la caja del campesino.
 
 ### 4. La memoria del día (54)
 - **Los papelitos** (249, `confeti`): catorce en vez de ocho, el doble de grandes, en los cuatro colores del papel de china; **ninguno en el tono de la brasa** (de noche brillaba). A 390 px ya se ven a los pies de la que barre. Ese rato, un nodo menos.
@@ -66,7 +66,11 @@ Banco `--rapido` (390×664, mil compras), entero, antes (`origin/claude/vida-57`
 - Un solo `declara` tocado: el del osezno de capa (864 → 866). Ningún momento nuevo (no probaría nada que estos no prueben).
 
 ## Verificado
-VERIFICADO
+- `test_lib`: 1371 comprobaciones, en verde. **Pruebas cambiadas a propósito**: el bloque «Campamento 57» (el disfraz suma **+2** nodos y trae `v-vo-capa`; dos comprobaciones nuevas de la silueta: capucha en punta, sin cabeza ni brazos de oso ni pantaloncito, con máscara, rendijas, broches y hebilla; de espaldas, sin cara) y la del 47 (lo plantado: el oso de nieve, 4 trazos en vez de 3).
+- `test_ui` entero por partes (`PARTE=k/6`, una a la vez): 532 + 413 + 515 + 487 + 472 + 472, en verde. La parte 3 se repitió entera: la primera vez falló «15B tele: la fiesta no tapa el sendero» mientras yo sacaba capturas a la vez; sola pasa aquí y en la base (es de carga, no del cambio). **Prueba cambiada**: el bloque «campamento 57» exige ahora un trazo de metal **y uno de la capa** en cada momento de diciembre (también el 31 a las 23:00, de espaldas: los guantes). Los bloques 54, 55, 56 y 57, además, sueltos después de cada cambio.
+- Banco `--rapido` antes y después (arriba), `tsc`, Biome (0 avisos) y `comprobar_recorte`: en verde. axe: 348 estados, sin violaciones.
+- A mano: los nodos de más del disfraz en los 5,124 momentos de diciembre con un osezno de pie (`nodos.mjs`: siempre +2); las tazas con `libro.chocolate` a 320, 390, 768, 1440, 1920 y 2560 px en cinco escenarios (`anio`, `ballena`, `milbtc`, `mil`, `hoy`): salen donde salían antes (con mil compras a 1920 px no salían ni salen); «Qué hay de nuevo» a 360×640, con letra normal y grande.
+- **No se corrieron**: `test_api` (no se tocó Python ni la API; en este sandbox falla en «Espacio en disco», como en el 54 al 57), los barridos, Lighthouse (en rojo en `main` por el corredor: ver 66) ni la regresión visual (sus capturas de diciembre cambian a propósito).
 
 ## Sin probar aquí
 - iPhone real y Safari (WebKit): el osezno a su tamaño con la luz real (la máscara plateada junto al pelo blanco, la capucha delante del árbol de Navidad), las tazas y la cara del oso de nieve en la cumbre. Todo son trazos quietos, sin animación.
