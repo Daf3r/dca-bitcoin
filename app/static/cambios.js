@@ -9,6 +9,16 @@ import { ofrecerAvisos } from './cuenta.js';
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    // (Campamento 55) Encuentros raros y visitas (257, 259, 260, 262, 263 y 265); resume también la memoria del día (2026-12-ze).
+    id: '2026-12-zf',
+    items: [
+      'Desde enero llegan visitas al pueblo: un domingo al mes, el de los globos; los domingos de marzo y abril, el paletero.',
+      'Una vez al mes pasa un viajero, y la noche de luna nueva los oseznos hacen fila en la plaza para mirar el cielo.',
+      'En febrero hay boda en la iglesia y, a mediados de mayo, el primer aguacero saca a medio pueblo a la calle.',
+      'Y desde la última vez: los papelitos, los charcos que se secan y la pelota y el perro que se quedan de noche.',
+    ],
+  },
+  {
     // (Campamento 54) La memoria del día (249, 250, 252, 254 y 255); resume también las historias de varios días (2026-12-zd).
     id: '2026-12-ze',
     items: [
