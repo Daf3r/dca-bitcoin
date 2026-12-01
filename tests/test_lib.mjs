@@ -3140,7 +3140,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
 }
 
 // Campamento 55 · Encuentros raros y visitas de fuera (256–265; la 266 no se hace): el calendario de las visitas (una al día como mucho,
-// nunca en semana de fiesta ni un día de historia, desde 2027), sus horas, sus líneas de COSTUMBRES (el fotógrafo y el cine, apagados),
+// nunca en semana de fiesta ni un día de historia, desde 2027), sus horas, sus líneas de COSTUMBRES (todas encendidas, también el fotógrafo y el cine),
 // los raros de la madrugada en el sitio del tecolote, la víspera y el rastro (256) y el reparto de cada visita en siete tamaños.
 {
   const almacen = {}, raiz = { dataset: {}, atributos: new Set(), toggleAttribute(k, on) { if (on) this.atributos.add(k); else this.atributos.delete(k); }, style: { setProperty() {} } };
@@ -3201,12 +3201,9 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     for (let q = 0; q < 96; q++) { const h = q / 4; if (C.plazaDeVisita(f, h) && (C.mueve(f, h) === 'pelota' || C.mueve(f, h) === 'hamaca')) pelotaVisita++; if (C.plazaDeVisita(f, h) && (C.charcosAhora(f, h) || C.pelotaOlvidada(f, h))) charcoVisita++; }
   }
   ok(globoLluvia === 0 && pelotaVisita === 0 && charcoVisita === 0, `visitas 55: el de los globos solo con la tarde seca y el aguacero solo con lluvia (${globoLluvia}); con una visita en la plaza no hay pelota ni hamaca que se mueva (${pelotaVisita}) ni charcos ni pelota olvidada (${charcoVisita})`);
-  // Las dudosas (el fotógrafo y el cine) vienen apagadas; con su línea, salen. Cada línea apagada: ese día es el de siempre, y el
-  // calendario de las demás no se mueve.
+  // Todas las visitas vienen encendidas (también el fotógrafo y el cine); cada una se apaga con su línea y ese día es el de siempre.
   const fo = Object.entries(C.calendarioVisitas(2027)).find(([, x]) => x === 'fotografo')[0], ci = Object.entries(C.calendarioVisitas(2027)).find(([, x]) => x === 'cine')[0];
-  ok(CO.fotografo === false && CO.cine === false && !C.visitaDelDia(fo) && !C.visitaDelDia(ci) && C.turno(fo, 10) !== 'vi-fotografo' && C.turno(ci, 20) !== 'vi-cine', `visitas 258 y 261: el fotógrafo (${fo}) y el cine (${ci}) vienen apagados (que lo diga la familia)`);
-  CO.fotografo = true; CO.cine = true;
-  ok(C.turno(fo, 10) === 'vi-fotografo' && C.turno(ci, 20) === 'vi-cine', 'visitas 258 y 261: con su línea en true, salen (la línea está lista)');
+  ok(CO.fotografo === true && CO.cine === true && C.turno(fo, 10) === 'vi-fotografo' && C.turno(ci, 20) === 'vi-cine', `visitas 258 y 261: el fotógrafo (${fo}) y el cine (${ci}) vienen encendidos`);
   const todas = () => Object.keys(C.calendarioVisitas(2027)).map((f) => [f, C.visitaDelDia(f)?.id ?? '']);
   const base = todas();
   for (const id of ID) {
@@ -3216,13 +3213,12 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     ok(!C.visitaDelDia(f) && C.director(f, vi.desde).turno !== `vi-${id}` && C.viajeroAhora(f, 9) === '' && igual, `visitas 55: con \`${vi.linea}\` en false, ${f} es un día de siempre y las demás visitas siguen en su día`);
     CO[vi.linea] = true;
   }
-  CO.fotografo = false; CO.cine = false;
   // Con todas las líneas de las visitas en false, ningún turno ni foco de visita en todo 2027 (el volcado de turno, movimiento y foco cada
   // cinco minutos de 2026 a 2028 es entonces idéntico al de antes: comprobado al hacerlo, docs/campamentos/55-encuentros-raros.md).
   for (const v of C.visitas) CO[v.linea] = false;
   let quedan = 0;
   for (const [f] of Object.entries(C.calendarioVisitas(2027))) for (let q = 0; q < 96; q++) { const d = C.director(f, q / 4); if (d.turno.startsWith('vi-') || ID.includes(d.foco) || C.visitaAhora(f, q / 4)) quedan++; }
-  for (const v of C.visitas) CO[v.linea] = !['fotografo', 'cine'].includes(v.id);
+  for (const v of C.visitas) CO[v.linea] = true;
   eq(quedan, 0, 'visitas 55: con todas sus líneas en false, ningún turno, foco ni viajero de visita');
   // 264 · los raros de la madrugada: hoy, solo el tecolote (el mismo de siempre, desde las 22:00); el cusuco y el tacuazín esperan su
   // dibujo. Con uno dibujado, una noche de cada cuatro sigue siendo una (nunca dos), y él sale desde las 23:00.
@@ -3261,7 +3257,6 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   ];
   const sitios = FORMAS.flatMap((c) => [1, -1].map((sol) => ({ nom: `${c.W}${c.forma === 'acostado' ? 'a' : ''} sol ${sol}`, lug: P.lugaresPueblo(P.sitiosPueblo({ ...c, sol })) })));
   const op = (f, h) => ({ dia: f, escuela: C.escuela(f), hora: h, temporada: C.temporadaDelPueblo(f, h), animal: C.animalDelPueblo(f, h), historia: C.historiaAhora(f, h), obra: C.obrasDelPueblo(f).obra, memoria: C.memoriaDelDia(f, h), visita: C.visitaAhora(f, h) });
-  CO.fotografo = true; CO.cine = true;
   const antesAlm = JSON.stringify(almacen), malos = [], vistas = {}, faltan = {};
   const DIAS = Object.entries({ ...C.calendarioVisitas(2027), ...C.calendarioVisitas(2028) }).filter(([f]) => C.visitaDelDia(f));
   for (const [f, id] of [...DIAS, [vis, 'vispera']]) {
@@ -3290,7 +3285,6 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
       }
     }
   }
-  CO.fotografo = false; CO.cine = false;
   eq(malos.slice(0, 6), [], `visitas 55: el reparto de cada visita (2027 y 2028, cada cuarto de hora de sus horas, siete tamaños y las dos luces: ${Object.values(vistas).reduce((s, x) => s + x, 0)} escenas): sin NaN, ocho como mucho, nadie encima de nadie ni dentro de lo levantado`);
   ok(Object.keys(vistas).length === ID.length + 1 && Object.entries(vistas).every(([k, x]) => (faltan[k] ?? 0) <= x * 0.1), `visitas 55: la figura de cada visita sale casi siempre (sin sitio, como mucho una de cada diez: ${JSON.stringify(faltan)} de ${JSON.stringify(vistas)})`);
   const otro = { ...ctx, document: { ...ctx.document, documentElement: { ...raiz, dataset: {}, atributos: new Set() } } };

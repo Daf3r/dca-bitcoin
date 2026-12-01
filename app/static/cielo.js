@@ -291,10 +291,10 @@
     chucho: true, // 255 · de 22:00 a 6:00 el perro duerme donde hubo comida o cariño (junto al puesto, en el corredor de la abuela, junto al aserrín)
     // (Campamento 55) Encuentros raros y visitas de fuera (con `false`, ese día es el de siempre; el calendario de las demás no se mueve).
     globos: true, // 257 · un domingo al mes, de 15:00 a 17:30, el de los globos en la plaza (y un osezno con el suyo)
-    fotografo: false, // 258 · un domingo cada dos meses, de 9:00 a 12:00, el fotógrafo y su caballito en la plaza (dudoso: que lo diga la familia)
+    fotografo: true, // 258 · un domingo cada dos meses, de 9:00 a 12:00, el fotógrafo y su caballito en la plaza
     boda: true, // 259 · el último sábado de febrero, de 16:30 a 17:45, los novios salen de la iglesia (la víspera, flores al atrio)
     paletero: true, // 260 · los domingos de marzo y abril, de 14:00 a 15:30, el paletero a pie en la plaza (sin carretón ni campana)
-    cine: false, // 261 · un sábado al mes de noviembre a abril, de 19:30 a 21:30, cine en una sábana en la plaza (dudoso: que lo diga la familia)
+    cine: true, // 261 · un sábado al mes de noviembre a abril, de 19:30 a 21:30, cine en una sábana en la plaza
     viajero: true, // 262 · una vez al mes, un martes, de 8:00 a 17:45, un viajero de paso: llega, come donde la tortillera, mira la iglesia y se va
     telescopio: true, // 263 · la noche de luna nueva, de 19:30 a 21:00, un vecino con su telescopio y los oseznos en fila en la plaza
     raros: true, // 264 · los raros de la madrugada (el cusuco, el tacuazín) en el sitio del tecolote, cuando tengan dibujo (hoy, solo el tecolote)

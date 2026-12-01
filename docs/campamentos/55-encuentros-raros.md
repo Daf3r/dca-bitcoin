@@ -17,7 +17,7 @@ Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md). Plan v5 de «La vida de
 | 258 · El fotógrafo | Su cámara de cajón en el trípode y el caballito donde posa un osezno | Un domingo de los meses impares (el cuarto, o el tercero, o el segundo), 9:00–12:00 | La plaza · `fotografo`, `caballito` (maqueta). **Apagado** |
 | 259 · La boda | Los novios salen de la iglesia, el padre a la puerta, dos vecinas echan arroz y uno toca la guitarra | El último sábado de febrero, 16:30–17:45 | El atrio · `novios`, `arroz` (maqueta) |
 | 260 · El paletero, a pie | Con su hielera al hombro y una paleta; los oseznos lo rodean (sin carretón ni campana) | Los domingos de marzo y abril que quedan libres, 14:00–15:30 | La plaza · `paletero` (maqueta) |
-| 261 · El cine en una sábana | La sábana (por ahora, la del tendedero) y los vecinos de espaldas | Un sábado al mes de noviembre a abril (el segundo libre), 19:30–21:30 | La plaza · provisional. **Apagado** |
+| 261 · El cine en una sábana | La sábana (por ahora, la del tendedero) y los vecinos de espaldas | Un sábado al mes de noviembre a abril (el segundo libre), 19:30–21:30 | La plaza · provisional (Fable la mejora). **Encendido** |
 | 262 · El viajero | Un oso de fuera con sombrero y camisa azul (nadie del pueblo la lleva): llega por una punta de la calle, come junto a la tortillera, mira la iglesia desde el atrio y se va por la otra punta | Una vez al mes, el último martes libre (o el anterior, o un jueves), 8:00–17:45; la tarde que llueve, bajo un corredor | El pueblo, con los turnos de siempre (sin turno propio) · `campesino` en azul (el maletín falta) |
 | 263 · El telescopio de luna nueva | La maestra en la plaza y tres oseznos en fila, de espaldas, esperando su turno | La noche de luna nueva (una por lunación), 19:30–21:00, si no cae en fiesta ni en historia | La plaza · provisional (el telescopio falta) |
 | 264 · Los raros de la madrugada | Una noche de cada cuatro, uno solo, en el sitio del tecolote | 22:00 (el tecolote) o 23:00 (los demás) a 4:30, nunca con luna llena ni en Navidad | Hoy solo el tecolote (el cusuco y el tacuazín faltan) |
@@ -45,10 +45,10 @@ Cada visita es un foco (`focoVisita`): la boda y el primer aguacero, de peldaño
 | Línea | Qué apaga (con `false`, ese día es el de siempre; el calendario de las demás no se mueve) |
 |---|---|
 | `globos: true` | el de los globos (257) |
-| `fotografo: false` | el fotógrafo (258): **apagado**, la línea está lista |
+| `fotografo: true` | el fotógrafo (258): encendido (1 dic 2026: el dueño pidió que no quede nada apagado) |
 | `boda: true` | la boda y su víspera (259) |
 | `paletero: true` | el paletero (260) |
-| `cine: false` | el cine en una sábana (261): **apagado**, la línea está lista |
+| `cine: true` | el cine en una sábana (261): encendido (1 dic 2026: el dueño pidió que no quede nada apagado) |
 | `viajero: true` | el viajero (262) |
 | `telescopio: true` | el telescopio de luna nueva (263) |
 | `raros: true` | el cusuco y el tacuazín (264), cuando tengan dibujo (el tecolote sigue con su línea, `tecolote`) |
@@ -68,16 +68,16 @@ Con todas en `false`, el turno, lo que se mueve, el foco, el animal, la memoria,
 - **El viajero, de 8:00 a 17:45** (la idea dice hasta las 18:00): se va con el cambio de turno de las 17:45 y así no repinta nada. De camisa **azul** (el tono del 15 de septiembre y de los globos: nadie del pueblo lo lleva) y con sombrero; **+1 nodo** esos días (medido). La tarde que llueve, bajo un corredor.
 - **Los repintados**: una visita con turno propio son dos cambios de turno más ese día como mucho (al empezar y al acabar; algunos caen en uno que ya había, como las 17:45 de las pupusas al acabar la boda o las 15:00 de la mejenga al empezar el de los globos), con el mismo aviso de siempre (`libro:turno`) y solo el grupo de los vecinos. El viajero y la víspera no añaden ninguno.
 - **La víspera solo en la boda** (es la única con dibujo: las flores al atrio).
-- **El primer aguacero** es el primer día desde el 15 de mayo que no es domingo ni de fiesta (el domingo de la mejenga no llueve) y solo si esa tarde llueve (la lluvia de calendario del 44: no el clima real) y el pueblo sale de 15:00 a 16:00. **Ojo:** la lluvia del 44 ya empieza el 1 de mayo, así que el «primero» llega tras dos semanas de tardes de lluvia. Si el dueño quiere que sea de verdad el primero, es una línea en `llueveLaTarde` (sin lluvia de calendario antes del aguacero): no se tocó, para no cambiar el 44 sin su visto bueno.
+- **El primer aguacero** es el primer día desde el 15 de mayo que no es domingo ni de fiesta (el domingo de la mejenga no llueve) y solo si esa tarde llueve (la lluvia de calendario del 44: no el clima real) y el pueblo sale de 15:00 a 16:00. Es el primer aguacero **grande** (la lluvia del 44 ya empieza el 1 de mayo con tardes más suaves: decidido el 1 dic 2026, se queda así).
 - **Las estrellas de la noche del telescopio**: todas las estrellas ya se ven cada noche (la luna no apaga ninguna); no se tocó nada.
 - **El tecolote, idéntico**: el mismo sorteo y desde las 22:00; las 23:00 de la idea valen solo para los raros nuevos.
 
-## Para el visto bueno del dueño (o de la familia)
-- **El fotógrafo (258) y el cine (261), apagados** (`COSTUMBRES.fotografo` y `cine` en `false`): la idea los marca «dudoso: que lo diga la familia». Encenderlos es cambiar esa línea a `true`.
-- **El paletero (260)** reabre una regla parecida a la de la carreta descartada (va a pie, sin carretón ni campana): está encendido con su línea; si le recuerda a la carreta, `paletero: false`.
-- **El telescopio (263)** sale sin su telescopio (la maestra y los oseznos en fila, de espaldas): se lee como «oseznos en fila de noche». Si no convence hasta que Fable lo dibuje, `telescopio: false`.
-- **El primer aguacero** (arriba) y la lluvia del 44.
-- **Los historiantes (266)**: no se hicieron; esperan a la familia.
+## Decidido (1 dic 2026: el dueño pidió que no quede nada apagado y que las decisiones las tomen Sonnet, Opus y Fable)
+- **Todo encendido**, también el fotógrafo (258) y el cine (261): ya no esperan a la familia. Cada visita sigue con su línea en `COSTUMBRES` por si algún día se quiere apagar.
+- **El paletero (260)** sigue encendido (va a pie, sin carretón ni campana: no es la carreta descartada).
+- **El telescopio (263)** sigue encendido sin su telescopio (la maestra y los oseznos en fila, de espaldas): Fable lo dibuja (fila en el 65).
+- **El primer aguacero** se queda donde está: es el primer aguacero **grande** del año (el pueblo sale a mirarlo), después de las primeras tardes de lluvia del 44. No se toca `llueveLaTarde`.
+- **Los historiantes (266)** no se hicieron: se dibujan con Fable (fila en el 65).
 
 ## Lo que queda para Fable o después (y por qué)
 Todo con su fila en [65](65-arte-para-fable.md) (filas «55»): el telescopio que apunta al cielo; la sábana blanca con su luz quieta; el maletín del viajero (y una pose de espaldas con sombrero); el cusuco y el tacuazín (el tacuazín en un tejado con loma detrás, nunca contra el cielo); el arroz en el atrio; la víspera y el rastro de cada visita que no tienen dibujo; el caballito con un color más vivo (lo pedía la idea); los historiantes.
@@ -96,3 +96,5 @@ Banco `--rapido` (390×664, mil compras, nodos con «esenciales»), entero, ante
 ## Sin probar aquí
 - iPhone real y Safari: los personajes de la maqueta a 390 px con la luz real (el globero alto bajo el sendero, el caballito), el viajero azul de noche no sale (se va a las 17:45).
 - La tele de la sala y la entrada (`/login`) en un día de visita (las visitas también salen en ella: no llevan nada de la familia).
+
+- Con el fotógrafo y el cine encendidos (1 dic 2026), medidos aparte en el banco: «el fotógrafo» (24 ene 2027, 10:30) **800** y «el cine en la sábana» (16 ene 2027, 20:30) **801**, por debajo de los otros dos; no se declaran (no prueban nada nuevo).
