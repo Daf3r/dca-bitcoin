@@ -572,10 +572,10 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
     const ruta = [...(lug.calle ?? [])].sort((p0, q0) => p0[0] - q0[0]), A = ruta[0], B = ruta.at(-1);
     const pon = (q, extra) => { if (q) L.push({ t: 'campesino', x: q[0] + (extra.dx ?? 0) * q[2], y: q[1], k: q[2], r: 'azul', quien: 'viajero', viajero: vj, ...extra }); };
     const alt = (...xs) => xs.filter(([s0, i0]) => lug[s0]?.[i0]);
-    if (vj === 'llega') pon(B, { dx: 3, f: -1, alt: alt(['calle', 1, 4], ['calle', 0, 8]) });
-    else if (vj === 'come') pon(lug.calle?.[0], { dx: 6.4, f: -1, alt: alt(['calle', 0, -9.6], ['calle', 1, -4], ['calle', 1, 4]) });
-    else if (vj === 'mira') pon(lug.atrio?.[2], { f: 1, alt: alt(['atrio', 0], ['atrio', 4], ['atrio', 1]) });
-    else if (vj === 'seVa') pon(A, { dx: -3, f: -1, alt: alt(['calle', 0, -8], ['calle', 1, -4]) });
+    if (vj === 'llega') pon(B, { dx: 3, f: -1, alt: alt(['calle', 1, 4], ['calle', 0, 8], ['calle', 1, -4], ['calle', 0, -6]) });
+    else if (vj === 'come') pon(lug.calle?.[0], { dx: 6.4, f: -1, alt: alt(['calle', 0, 9.6], ['calle', 0, -9.6], ['calle', 1, -4], ['calle', 1, 4], ['corredor', 1, 4], ['corredor', 0, -4.6]) });
+    else if (vj === 'mira') pon(lug.atrio?.[2], { f: 1, alt: alt(['atrio', 0], ['atrio', 4], ['atrio', 1], ['calle', 0, -6], ['calle', 1, 4]) });
+    else if (vj === 'seVa') pon(A, { dx: -3, f: -1, alt: alt(['calle', 0, -8], ['calle', 1, -4], ['calle', 1, 4], ['calle', 0, 6]) });
     else if (vj === 'resguarda') pon(lug.corredor?.at(-1), { dx: 3, f: -1, alt: alt(['corredor', 0, 4.6], ['corredor', 1, 4]) });
   }
   // (55, idea 256) La víspera de una visita, con objetos: la tarde antes de la boda, una vecina lleva flores al atrio.
