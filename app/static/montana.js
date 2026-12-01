@@ -861,7 +861,7 @@ function enCapas(host, W, H) {
 /**
  * Dibuja la escena en `host` con la escala de `sats` y deja a "Tú" en `inicio` (para animar luego con subir).
  */
-export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantar = false, tocable = false, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, lleva = {} }) {
+export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantar = false, tocable = false, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {} }) {
   const W = Math.round(host.clientWidth), H = Math.round(host.clientHeight);
   if (!W || !H) return;
   const textosCielo = cajasDeTexto(host); // (46) antes de escribir nada en la página
@@ -1121,7 +1121,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   // (Campamento 22C) Navidad en la subida: luminarias a los dos lados del camino que se encienden hasta donde llegaste (las de más
   // arriba esperan apagadas) y, en «Tú», una corona de foquitos. Solo del 1 de diciembre al 6 de enero (el CSS las enseña).
   s += '<g class="v-navidad nav-sendero" id="m-nav-sendero"><path class="ns-off"/><path class="ns-glow"/><path class="ns-on ns-0"/><path class="ns-on ns-1"/><path class="ns-on ns-2"/></g>';
-  s += `<g id="m-osos"></g><g id="m-etapas"></g><g id="m-campos"></g><g class="efecto-ambiente huellas" id="m-huellas"></g><g class="eco" id="m-eco"></g><g class="yo" id="m-yo"><circle class="efecto-ambiente linterna" r="38" fill="url(#m-luz)"/><ellipse class="yo-halo" rx="13" ry="4.6" cy="0.5"/><circle class="v-navidad yo-nav yo-nav-0" r="12.8"/><circle class="v-navidad yo-nav yo-nav-1" r="12.8"/><circle class="v-navidad yo-nav yo-nav-2" r="12.8"/>${yoTu(ec, cumples.length > 0, { poses: true, ...(tocable && !pelicula ? lleva : {}) })}</g><g id="m-etiquetas"></g><g class="fx" id="m-fx"></g>`;
+  s += `<g id="m-osos"></g><g id="m-etapas"></g><g id="m-campos"></g><g class="efecto-ambiente huellas" id="m-huellas"></g><g class="eco" id="m-eco"></g><g class="yo" id="m-yo"><circle class="efecto-ambiente linterna" r="38" fill="url(#m-luz)"/><ellipse class="yo-halo" rx="13" ry="4.6" cy="0.5"/><circle class="v-navidad yo-nav yo-nav-0" r="12.8"/><circle class="v-navidad yo-nav yo-nav-1" r="12.8"/><circle class="v-navidad yo-nav yo-nav-2" r="12.8"/>${yoTu(ec, cumples.length > 0, { poses: true, ...(tocable && !pelicula ? { ...lleva, banderines: globalThis.window?.libroCielo?.costumbres?.banderines === false ? 0 : lleva.banderines ?? 0 } : {}) })}</g><g id="m-etiquetas"></g><g class="fx" id="m-fx"></g>`;
   // Reloj de sol (16A): sobre los pinos de adorno, pero detrás de los árboles de honor (antes sus piedras quedaban encima de las copas).
   const suelo = W < 1100 ? by - 4 : H * 0.93;
   s += relojDeSol(c.sx, suelo, W, Math.abs(suelo - pb.yg) < 10 * pb.u ? [pb.caja[0] - 6 * pb.u, pb.caja[2] + 6 * pb.u] : null); // 16A (y, desde el pulido, sin pisar la calle del pueblo)
@@ -1238,7 +1238,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   host.dataset.colocando = '';
   try {
     colocar(sats, false);
-    estado.osos = colocarOsos({ host, W, H, c, ec, esc, inicio: pelicula || inicio <= 0 ? sats : Math.min(inicio, sats), campos, nieveMedidas, camino, L, silueta: [...cimaPts, [derX + W, H], [izqX - W, H]], cara: [[c.sx, c.sy], ...cuerno.slice(N_CARA), ...der.filter((p) => p[0] > c.sx + 48 * ecC), [derX + W, H], ...[...quiebre].reverse()], aurora, arriba: Boolean(hoyC && (Cc.geminidas?.(hoyC, 23) || Cc.geminidas?.(hoyC, 1))), cumple: cumples.length > 0, hola: tocable && !pelicula && ultimoTramo(sats) });
+    estado.osos = colocarOsos({ host, W, H, c, ec, esc, inicio: pelicula || inicio <= 0 ? sats : Math.min(inicio, sats), campos, nieveMedidas, camino, L, silueta: [...cimaPts, [derX + W, H], [izqX - W, H]], cara: [[c.sx, c.sy], ...cuerno.slice(N_CARA), ...der.filter((p) => p[0] > c.sx + 48 * ecC), [derX + W, H], ...[...quiebre].reverse()], aurora, arriba: Boolean(hoyC && (Cc.geminidas?.(hoyC, 23) || Cc.geminidas?.(hoyC, 1))), cumple: cumples.length > 0, hola: tocable && !pelicula && ultimoTramo(sats), tazas: tocable && !pelicula && tazas });
     if (inicio !== sats) colocar(inicio, false);
     host.getBoundingClientRect(); // (el estado de `inicio`, ya calculado sin transiciones)
   } finally { delete host.dataset.colocando; }
@@ -1260,7 +1260,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
  * (`arte-osos.js: sitioOsos`); aquí se le dan el sendero (cada 3 px), la meta (mojón y bandera, con 8 px de aire) y las cajas de lo que
  * se lee encima de la escena (el saldo, la cabecera, la tarjeta de la entrada, los textos de la película).
  */
-function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, camino, L, silueta, cara, aurora, arriba = false, cumple, hola = false }) {
+function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, camino, L, silueta, cara, aurora, arriba = false, cumple, hola = false, tazas = false }) {
   // (Campamento 46, idea 181) Las noches de las Gemínidas (`arriba`) llevan también la cara que mira al cielo, como con aurora; el CSS la
   // enseña con la pose `estrellas` (cielo.js: CUMBRE). Se colocan como con aurora (la cabeza alzada va dentro de la de siempre).
   const conAurora = aurora;
@@ -1308,7 +1308,10 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
   // los brazos; y quién mira hacia el pueblo (229): el que queda de su lado (`data-mira`: i o d, hacia dónde), si inclinado (4°) su
   // cabeza sigue dentro de la montaña (si no, solo baja la mirada: `data-sin-inclinar`).
   const dia = window.libroCielo?.dia?.() ?? '', grande = sitio.lista.find((o) => o.quien === 'grande');
-  const sombrero = ['03', '04'].includes(dia.slice(5, 7)) && !cumple && Boolean(grande) && puntas(grande, PUNTAS_SOMBRERO, SALTO_PX);
+  // (Campamento 56, 267) El baúl de la cumbre: lo que ocupa hoy el único sitio junto a los osos (`cielo.js: baulDeLaCumbre`, uno solo, el
+  // más raro). `null`: sin cielo.js o con `COSTUMBRES.baul` en false, la cumbre de antes (lo plantado del día, todo a la vez).
+  const Cb = window.libroCielo, baul = Cb?.baulDeLaCumbre && Cb.costumbres?.baul !== false ? Cb.baulDeLaCumbre(dia, { tazas }) : null;
+  const sombrero = (baul === null ? ['03', '04'].includes(dia.slice(5, 7)) : baul === 'sombrero') && !cumple && Boolean(grande) && puntas(grande, PUNTAS_SOMBRERO, SALTO_PX);
   const pr = host.querySelector('.v-pueblo')?.getBoundingClientRect(), px = pr?.width ? pr.left + pr.width / 2 - hr.left : -1e9;
   const mira = px < (grande?.x ?? 0) ? 'i' : 'd';
   const asoma = [...sitio.lista].sort((a, b) => (mira === 'i' ? a.x - b.x : b.x - a.x))[0];
@@ -1325,12 +1328,23 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
     if ([meta, ...textos].some((q) => zb[0] < q[2] && zb[2] > q[0] && zb[1] < q[3] && zb[3] > q[1])) continue;
     if ([[CAJA_ZETAS.x0, CAJA_ZETAS.y0], [CAJA_ZETAS.x1, CAJA_ZETAS.y0], [CAJA_ZETAS.x0, CAJA_ZETAS.y1], [CAJA_ZETAS.x1, CAJA_ZETAS.y1]].every(([u, v]) => conAire(X + u * ez, Y + v * ez))) { g.insertAdjacentHTML('beforeend', zetas(X, Y, ez)); break; }
   }
-  regalosCumbre(g, sitio.lista, ec * 1.1 * K_OSO, silueta);
+  // (56, 267) Con el baúl, los regalos solo si son lo de hoy (el 25) o el relevo de las doce del 24.
+  if (baul === null || baul === 'regalos' || Cb.relevoDelBaul?.(dia, { tazas }) === 'regalos') regalosCumbre(g, sitio.lista, ec * 1.1 * K_OSO, silueta);
+  else for (const x of g.parentNode?.querySelectorAll(':scope > .c-regalo') ?? []) x.remove();
   // (Campamento 53C, 242) El martes del globo, el globo que se escapó del pueblo está en la cumbre: ocupa el único sitio junto a los osos
   // (ese día no se planta nada más).
   const hc = window.libroCielo?.historiaDelDia?.(dia), globo = hc?.id === 'globo' && hc.cap === 'cumbre';
-  const opPl = { e: ec * 1.1 * K_OSO, dia, sendero, textos: [...(meta ? [meta] : []), ...textos], nieve: puntosNieve(nieveMedidas, altitud(inicio, esc)), conAire };
-  const cajas = [...sitio.cajas, ...(globo ? globoCumbre(g, sitio, opPl) : plantadosCumbre(g, sitio, opPl))];
+  const opPl = { e: ec * 1.1 * K_OSO, dia, sendero, textos: [...(meta ? [meta] : []), ...textos], nieve: puntosNieve(nieveMedidas, altitud(inicio, esc)), conAire, telefono: W < 600 };
+  // (56, 267) Con el baúl, solo lo de hoy, con el sitio de siempre de cada cosa (el globo delante; lo clavado a un lado, a la altura de
+  // sus pies; las tazas delante, como el globo). Si no cabe, ese día no sale nada (no pasa al siguiente de la tabla). Lo de la semana
+  // (271) aún no tiene dibujo: el sitio queda libre. `data-baul` en el grupo de los osos dice qué tocaba (lo leen el CSS y las pruebas).
+  let puestas;
+  if (baul === null) puestas = globo ? globoCumbre(g, sitio, opPl) : plantadosCumbre(g, sitio, opPl);
+  else {
+    g.dataset.baul = baul || 'libre';
+    puestas = baul === 'globo' ? globoCumbre(g, sitio, opPl) : baul === 'tazas' ? tazasCumbre(g, sitio, opPl) : plantadosCumbre(g, sitio, { ...opPl, solo: baul });
+  }
+  const cajas = [...sitio.cajas, ...puestas];
   // Si se sentaron en la nieve de hoy (no en la que hay siempre), ¿desde qué altitud los cubre? Más abajo (al empezar la película, o
   // al principio de una subida que les trae la nieve) quedarían sobre la roca: esperan escondidos hasta que la nieve llega (`colocar`).
   let nieve = 0;
@@ -1352,13 +1366,14 @@ const SALTO_PX = 4;
  * donde quepa: a un lado de los osos, dentro de la montaña con aire, lejos del sendero y de los rótulos, sin tocar a los osos ni a lo
  * ya plantado. Si no cabe, no sale. Devuelve sus cajas (se suman a las de los osos: si un rótulo las pisa, ceden con ellos).
  */
-function plantadosCumbre(g, sitio, { e, dia, sendero, textos, nieve, conAire }) {
+function plantadosCumbre(g, sitio, { e, dia, sendero, textos, nieve, conAire, solo = null }) {
   for (const x of g.parentNode?.querySelectorAll(':scope > .c-plantado') ?? []) x.remove();
   const piezas = [];
   const et = etapaOsoNieve(dia);
-  if (et) piezas.push(['nieve', et]);
-  if (['09-13', '09-14', '09-15'].includes(dia.slice(5))) piezas.push(['bandera', 0]); // (la de tres días antes que el de toda la lluviosa)
-  if (window.libroCielo?.epoca?.(dia) === 'lluviosa') piezas.push(['paraguas', 0]);
+  // (56, 267) `solo`: lo que el baúl pone hoy (una sola pieza; con otra cosa, ninguna). Sin `solo`, la regla de antes: todo lo del día.
+  if (et && (solo === null || solo === 'nieve')) piezas.push(['nieve', et]);
+  if (['09-13', '09-14', '09-15'].includes(dia.slice(5)) && (solo === null || solo === 'bandera')) piezas.push(['bandera', 0]); // (la de tres días antes que el de toda la lluviosa)
+  if (window.libroCielo?.epoca?.(dia) === 'lluviosa' && (solo === null || solo === 'paraguas')) piezas.push(['paraguas', 0]);
   if (!piezas.length) return [];
   const [x0, , x1] = sitio.caja, pie = Math.max(...sitio.lista.map((o) => o.y));
   const ocupadas = [...sitio.cajas], puestas = []; // (la caja de cada oso, no la de todos: cabe en un hueco a su lado)
@@ -1415,6 +1430,58 @@ function globoCumbre(g, sitio, { e, sendero, textos, conAire }) {
   }
   return [];
 }
+
+/**
+ * (Campamento 56, idea 268) Las tres tacitas de chocolate del día de una etapa, en la nieve junto a los osos: el dibujo de la maqueta de
+ * la v5 (`c-tazas`: `scratchpad/vida5/js/cumbre.mjs`, tal cual: su sombra, la taza roja, la azul y la amarilla, la del medio medio
+ * paso atrás, y su vapor quieto), en cinco trazos (las sombras en uno, una taza por color y el vapor en uno), fuera del grupo de los
+ * osos, justo después de él (se esconden con ellos). Juntas (como pedía la idea: en la maqueta a 390 px la tercera tocaba el borde): en
+ * el teléfono delante de los osos, y en pantallas anchas primero a su derecha (donde las puso la maqueta), después a su izquierda y
+ * delante. El primer sitio con todo dentro de la montaña con aire, las tres tazas sobre la nieve, lejos del sendero y de los rótulos y
+ * sin tapar a ningún oso; si no cabe, no sale. Devuelve su caja.
+ */
+function tazasCumbre(g, sitio, { e, sendero, textos, nieve, conAire, telefono }) {
+  for (const x of g.parentNode?.querySelectorAll(':scope > .c-plantado') ?? []) x.remove();
+  const frente = [...sitio.lista].sort((a, b) => b.y - a.y)[0];
+  if (!frente) return [];
+  const E = e * (frente.s ?? 1) * K_TAZA, u = e * (frente.s ?? 1);
+  // Cada taza, con su base en (x, y) (en la maqueta, a 2.6 pasos una de otra; la del medio, medio paso más arriba).
+  const tazas = (ax, ay) => [-2.6, 0, 2.6].map((dx, i) => [ax + dx * E, ay - (i % 2) * 0.5 * E]);
+  const cajaDe = (ax, ay) => [ax - 3.9 * E, ay - 6.1 * E, ax + 3.9 * E, ay + 0.6 * E]; // con su vapor
+  const toca = (b, c, aire = 0) => b[0] < c[2] + aire && b[2] > c[0] - aire && b[1] < c[3] + aire && b[3] > c[1] - aire;
+  // El cuerpo de cada oso (su caja sin la sombra de delante: hasta sus pies).
+  const cuerpos = sitio.cajas.map((c, i) => [c[0], c[1], c[2], Math.min(c[3], sitio.lista[i]?.y ?? c[3])]);
+  const pie = Math.max(...sitio.lista.map((o) => o.y)), [x0, , x1] = sitio.caja, cx = (x0 + x1) / 2;
+  const lados = [0, 3].flatMap((dy) => [[x1 + 4 + 3.9 * E, pie + dy * u], [x0 - 4 - 3.9 * E, pie + dy * u]]);
+  const delante = [0, -6, 6, -10, 10].flatMap((dx) => [3.4, 1.4, 5.4].map((dy) => [frente.x + dx * u, frente.y + dy * u]));
+  // Pegadas a ellos: a la altura de los pies de alguno (o un poco más abajo), lo más cerca posible del centro del grupo (en el teléfono,
+  // primero delante); pueden pisar su sombra, pero ni las tazas ni su vapor tocan el cuerpo de ningún oso.
+  const pegadas = [];
+  for (let x = x0 - 8 * E; x <= x1 + 8 * E; x += E) for (const y of [...new Set([...sitio.lista.map((o) => o.y), ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((k) => pie + k * u)])]) pegadas.push([x, y, true]);
+  const lejos = ([x, y]) => Math.abs(x - cx) + (telefono ? 2 : 1) * Math.abs(y - (pie + 1.5 * u)) + (!telefono && x < cx ? 3 * E : 0);
+  pegadas.sort((p, q) => lejos(p) - lejos(q));
+  for (const [ax, ay, pegada] of telefono ? [...delante, ...lados, ...pegadas] : [...lados, ...delante, ...pegadas]) {
+    const b = cajaDe(ax, ay);
+    if (![b[0], b[1], b[2], b[3]].every(Number.isFinite)) continue;
+    if (pegada ? cuerpos.some((c) => toca(b, c, 1)) : sitio.cajas.some((c) => toca(b, c, 2))) continue;
+    if (textos.some((c) => toca(b, c))) continue;
+    if (sendero.some(([sx, sy]) => Math.max(b[0] - sx, 0, sx - b[2]) ** 2 + Math.max(b[1] - sy, 0, sy - b[3]) ** 2 < 64)) continue;
+    if (![[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].every(([px, py]) => conAire(px, py))) continue;
+    const ts = tazas(ax, ay);
+    if (!ts.every(([x, y]) => dentroDe(nieve, x, y - 0.3 * E))) continue;
+    const elip = (cx, cy, rx, ry) => `M${f1(cx - rx)} ${f1(cy)}a${f1(rx)} ${f1(ry)} 0 1 0 ${f1(2 * rx)} 0a${f1(rx)} ${f1(ry)} 0 1 0 ${f1(-2 * rx)} 0Z`;
+    const taza = ([x, y]) => `M${f1(x - 1 * E)} ${f1(y - 1.9 * E)}h${f1(2 * E)}l${f1(-0.25 * E)} ${f1(1.9 * E)}h${f1(-1.5 * E)}Z`;
+    const vapor = ([x, y]) => `M${f1(x)} ${f1(y - 2.4 * E)}q${f1(0.8 * E)} ${f1(-0.8 * E)} 0 ${f1(-1.6 * E)}q${f1(-0.8 * E)} ${f1(-0.8 * E)} 0 ${f1(-1.6 * E)}`;
+    g.insertAdjacentHTML('afterend', `<path class="c-plantado c-tazas c-tazas-sombra" aria-hidden="true" d="${ts.map(([x, y]) => elip(x, y + 0.2 * E, 1.3 * E, 0.4 * E)).join('')}"/>`
+      + ['roja', 'azul', 'amarilla'].map((t, i) => `<path class="c-plantado c-tazas c-tazas-${t}" aria-hidden="true" d="${taza(ts[i])}"/>`).join('')
+      + `<path class="c-plantado c-tazas c-tazas-vapor" aria-hidden="true" stroke-width="${f1(0.3 * E)}" d="${ts.map(vapor).join('')}"/>`);
+    g.dataset.tazas = pegada ? 'pegadas' : 'aparte'; // (lo leen las pruebas)
+    return [b];
+  }
+  return [];
+}
+/** (56) La escala de las tazas respecto a la unidad de los osos (la de la maqueta: 1.5 veces la que medía en su cara). */
+const K_TAZA = 1.5;
 
 /**
  * (Campamento 41, ideas 186 y 216) Los regalos de la cumbre: desde la medianoche del 24 y todo el 25, dos cajitas en la nieve delante de

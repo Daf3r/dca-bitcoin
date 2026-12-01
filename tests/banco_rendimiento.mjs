@@ -173,6 +173,12 @@ const CASOS = [
   // repartos de turno como los de siempre: los mira test_lib (siete tamaños) y test_ui (seis).
   { caso: 'visita: el de los globos', dia: '2027-01-17', hora: 15.5, declara: 803 },
   { caso: 'visita: el viajero, a mediodía', dia: '2027-01-26', hora: 12, declara: 808 },
+  // (Campamento 56) El baúl de la cumbre: un solo objeto a la vez junto a los osos. Las tacitas de chocolate del día de una etapa (cinco
+  // trazos: las sombras, una taza por color y el vapor; `libro.chocolate` las fuerza) un día cualquiera y el 10 de diciembre, cuando
+  // ocupan el sitio del oso de nieve (lo más raro manda). Lo demás del baúl no suma: o es lo de antes o es menos (el 25 sin el oso de
+  // nieve, el 14 de septiembre sin el paraguas); la semana y las noches de «Tú» aún no tienen dibujo.
+  { caso: 'cumbre: las tazas del día de una etapa', dia: '2026-11-25', hora: 12, chocolate: true, declara: 822 },
+  { caso: 'cumbre: las tazas en lugar del oso de nieve', dia: '2026-12-10', hora: 12, chocolate: true, declara: 863 },
   // (Campamento E) El ánimo del valle según la semana del precio (`animo`: lo fuerza `libro.animo`): otro reparto de los mismos vecinos
   // (sentados de dos en dos si baja; la ropa tendida y vecinos de paseo si sube). Un miércoles de escuela por la mañana (la que barre ya
   // acabó: 10:00) y en la tarde de la pelota; los cinco estados, cada uno con lo suyo declarado (un tono de más es un trazo más).
@@ -257,10 +263,10 @@ async function servidor(escenario) {
   throw new Error(`no arrancó el escenario ${escenario}`);
 }
 
-async function abrir(navegador, srv, dia, hora, efectos, ancho = null, tv = false, animo = null) {
+async function abrir(navegador, srv, dia, hora, efectos, ancho = null, tv = false, animo = null, ls = {}) {
   const ctx = ancho ? await navegador.newContext({ viewport: { width: ancho[0], height: ancho[1] } }) : await navegador.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 664 } });
   const p = await ctx.newPage();
-  await p.addInitScript(([d, h, e, a]) => { try { localStorage.setItem('libro.dia', d); localStorage.setItem('libro.hora', String(h)); localStorage.setItem('libro.efectos', e); localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.pestanas', 'todo'); localStorage.setItem('libro.madrugada', '0'); if (a) localStorage.setItem('libro.animo', a); } catch { /* sin almacenamiento */ } }, [dia, hora, efectos, animo]);
+  await p.addInitScript(([d, h, e, a, x]) => { try { localStorage.setItem('libro.dia', d); localStorage.setItem('libro.hora', String(h)); localStorage.setItem('libro.efectos', e); localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.pestanas', 'todo'); localStorage.setItem('libro.madrugada', '0'); if (a) localStorage.setItem('libro.animo', a); for (const [k, v] of Object.entries(x)) localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } }, [dia, hora, efectos, animo, ls]);
   await p.goto(`${srv.url}/login`, { waitUntil: 'networkidle' });
   await p.fill('input[autocomplete="username"]', 'Daf3r');
   await p.fill('input[autocomplete="current-password"]', 'clave-de-prueba-12');
@@ -353,15 +359,16 @@ const srv = await servidor('mil');
 const filas = [], fallos = [...fallosMapa];
 try {
   // (59) `SOLO=texto`: solo los casos cuyo nombre lo lleva (para medir uno a mano; el CI los corre todos).
-  for (const { caso: nombre, dia, hora, declara, frente, fiesta, en, animo } of CASOS.filter((c) => !process.env.SOLO || c.caso.includes(process.env.SOLO))) {
+  for (const { caso: nombre, dia, hora, declara, frente, fiesta, en, animo, chocolate } of CASOS.filter((c) => !process.env.SOLO || c.caso.includes(process.env.SOLO))) {
     const pres = { ...PRESUPUESTO, ...(frente ? { frente } : {}) };
     // (59) La fiesta: se lanza con «Probar la celebración» y se mide en su clímax.
     const festejar = async (p) => { if (!fiesta) return; await p.evaluate((f) => document.querySelector(`[data-previa="${f}"]`).click(), fiesta); await p.waitForTimeout(en); };
-    let { ctx, p } = await abrir(navegador, srv, dia, hora, 'esenciales', null, false, animo);
+    const ls = chocolate ? { 'libro.chocolate': '1' } : {}; // (56) el día de una etapa: las tazas de la cumbre
+    let { ctx, p } = await abrir(navegador, srv, dia, hora, 'esenciales', null, false, animo, ls);
     await festejar(p);
     const n = await medir(p);
     await ctx.close();
-    ({ ctx, p } = await abrir(navegador, srv, dia, hora, 'todos', null, false, animo));
+    ({ ctx, p } = await abrir(navegador, srv, dia, hora, 'todos', null, false, animo, ls));
     await festejar(p);
     const t = await medir(p);
     if (fiesta) n.escena = Math.max(n.escena, t.escena); // con «todos» la fiesta lleva más piezas (los farolitos y todos los cohetes)

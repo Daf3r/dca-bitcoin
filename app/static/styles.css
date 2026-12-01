@@ -4985,6 +4985,15 @@ html:not([data-efectos="ninguno"]) .osos.festeja-arriba :is(.oso-rasgos, .oso-ra
 .c-bandera { fill: #2f5fae; }
 .c-bandera-b { fill: #fffaf3; }
 html:not([data-tarde]) .c-lluvia { display: none; }
+/* (Campamento 56, 267 y 268) El baúl de la cumbre: un solo objeto a la vez (`data-baul` en los osos dice cuál). El 24, a las doce
+   (`nb-doce`), llegan los regalos y lo del día se aparta: uno a la vez. Las tacitas de chocolate del día de una etapa (la maqueta de la
+   v5, tal cual), con la sombra de la montaña como el globo: siguen ahí hasta la medianoche. */
+html[data-turno="nb-doce"] .osos[data-baul] ~ .c-plantado { display: none; }
+.c-tazas-sombra { fill: #3a4a66; fill-opacity: 0.22; }
+.c-tazas-roja { fill: color-mix(in oklab, #c8452f 88%, var(--monte-sombra)); }
+.c-tazas-azul { fill: color-mix(in oklab, #2f5fa8 88%, var(--monte-sombra)); }
+.c-tazas-amarilla { fill: color-mix(in oklab, #e3a92a 88%, var(--monte-sombra)); }
+.c-tazas-vapor { fill: none; stroke: #8d97a8; stroke-opacity: 0.75; }
 .osos.sin-nieve ~ .c-plantado { opacity: 0; }
 .osos[visibility="hidden"] ~ .c-plantado { visibility: hidden; }
 

@@ -2711,7 +2711,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   const R48 = (lista, sats) => ({ sats, nCompras: lista.filter((c) => c.tipo !== 'venta').length, items: lista });
   const compras48 = Array.from({ length: 12 }, (_, i) => ({ tipo: 'compra', fecha: `2025-${String(i + 1).padStart(2, '0')}-10`, satsAcum: (i + 1) * 1e6 }));
   const con = L47.llevaTu(R48([...compras48, { tipo: 'venta', fecha: '2026-11-25', satsAcum: 2e6 }], 2e6), '2026-11-25'), sin = L47.llevaTu(R48(compras48.slice(0, 1), 1e6), '2026-11-25');
-  eq(con, { equipo: 2, parches: 3, flor: false, tecomate: false }, 'tú 48: el equipo sale del pico (una venta no lo quita), un parche por medalla ganada, y una venta de hoy no trae el tecomate');
+  eq(con, { equipo: 2, parches: 3, flor: false, tecomate: false, banderines: 0 }, 'tú 48: el equipo sale del pico (una venta no lo quita), un parche por medalla ganada, y una venta de hoy no trae el tecomate');
   eq(L47.llevaTu(R48(compras48.slice(0, 1), 1e6), '2026-01-10').flor, true, 'tú 48 (197): la flor el día que el libro cumple años');
   eq([L47.llevaTu(R48([...compras48, { tipo: 'compra', fecha: '2026-11-25', satsAcum: 13e6 }], 13e6), '2026-11-25').tecomate, L47.llevaTu(R48([...compras48, { tipo: 'compra', fecha: '2026-11-25', satsAcum: 13e6 }], 13e6), '2026-11-25', { libro: true }).tecomate], [true, false], 'tú 48 (196): el tecomate el día que se anota una compra, y solo a quien anota');
   // La regla de oro: sesenta días sin anotar y anotar ayer dan lo mismo, salvo lo alcanzado.
@@ -3300,4 +3300,95 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   ok(['caballito'].every((x) => V.ESTRUCTURAS.has(x) && V.COSAS.has(x)) && ['fotografo', 'novios', 'arroz', 'paletero'].every((x) => V.PERSONAJES.includes(x) && !V.COSAS.has(x)), 'visitas 55: los personajes de la maqueta (el fotógrafo, los novios, las del arroz, el paletero) y el caballito (ocupa su sitio)');
 }
 
+
+// ---------------------------------------------------------------- Campamento 56 · La cumbre y «Tú», a tu ritmo (267–272)
+{
+  const almacen = {};
+  const raiz = { dataset: {}, atributos: new Set(), toggleAttribute(k, on) { if (on) this.atributos.add(k); else this.atributos.delete(k); }, style: { setProperty() {} } };
+  const ctx = { document: { documentElement: raiz, addEventListener() {}, visibilityState: 'visible' }, localStorage: { getItem: (k) => almacen[k] ?? null, setItem: (k, v) => { almacen[k] = String(v); }, removeItem: (k) => { delete almacen[k]; } }, setInterval() {}, Intl, Date, Math, Number, Object };
+  ctx.window = ctx;
+  vm.runInNewContext(fs.readFileSync(new URL('../app/static/cielo.js', import.meta.url), 'utf8'), ctx);
+  const C = ctx.window.libroCielo, CO = C.costumbres, L = await import('../app/static/lib.js'), O = await import('../app/static/arte-osos.js');
+  const diasDe = (a) => { const r = []; for (let t = Date.UTC(a, 0, 1); t < Date.UTC(a + 1, 0, 1); t += 864e5) r.push(new Date(t).toISOString().slice(0, 10)); return r; };
+  const todos = [];
+  for (let a = 2026; a <= 2100; a++) todos.push(...diasDe(a));
+  // 267 · El baúl: la tabla va de la más rara a la más común. Las tazas, primero (lo que no vuelve); lo del calendario, por cuántos días
+  // tiene de 2026 a 2100; la semana (271), al final (es lo de los días libres, no va por rareza).
+  const ids = [...C.baul.map((b) => b.id)], SEMANA = ['libro', 'cartas', 'termo', 'binoculares'];
+  eq(ids, ['tazas', 'regalos', 'globo', 'bandera', 'nieve', 'sombrero', 'paraguas', ...SEMANA], 'cumbre 56 (267): el baúl, de lo más raro a lo más común, y la semana al final');
+  const cuenta = Object.fromEntries(ids.map((id) => [id, 0]));
+  for (const f of todos) for (const b of C.baul) if (b.hoy(f, {})) cuenta[b.id]++;
+  const cal = ['regalos', 'globo', 'bandera', 'nieve', 'sombrero', 'paraguas'];
+  ok(cuenta.tazas === 0 && cal.every((id, i) => cuenta[id] > 0 && (i === 0 || cuenta[cal[i - 1]] <= cuenta[id])), `cumbre 56 (267): lo del calendario va ordenado por rareza (${cal.map((id) => `${id} ${cuenta[id]}`).join(', ')} días de 2026 a 2100)`);
+  // Un solo objeto al día: el primero de la tabla que toca, con y sin tazas, cada día de 2026 a 2100.
+  let malBaul = 0;
+  for (const f of todos) for (const tazas of [false, true]) {
+    const g = C.baulDeLaCumbre(f, { tazas }), primero = C.baul.find((b) => b.hoy(f, { tazas }))?.id ?? '';
+    if (g !== primero || typeof g !== 'string' || (tazas && g !== 'tazas')) malBaul++;
+  }
+  eq(malBaul, 0, `cumbre 56 (267): cada día de 2026 a 2100 (${todos.length} días, con y sin etapa), un solo objeto, el más raro de los que tocan; con etapa, las tazas`);
+  // Las coincidencias de verdad (lo que antes salía a la vez) y el relevo del 24.
+  eq([['2026-12-24', false], ['2026-12-24', true], ['2026-12-25', false], ['2026-12-25', true], ['2026-09-14', false], ['2026-09-14', true], ['2026-12-10', false], ['2026-12-10', true], ['2027-04-14', false], ['2027-06-08', false], ['2027-06-08', true]].map(([f, t]) => [C.baulDeLaCumbre(f, { tazas: t }), C.relevoDelBaul(f, { tazas: t })]),
+    [['nieve', 'regalos'], ['tazas', ''], ['regalos', ''], ['tazas', ''], ['bandera', ''], ['tazas', ''], ['nieve', ''], ['tazas', ''], ['sombrero', ''], ['globo', ''], ['tazas', '']], 'cumbre 56 (267, 268): el 24 el oso de nieve y a las doce los regalos (con tazas, las tazas hasta la medianoche); el 25 los regalos; el 14 de septiembre la banderita; el día de una etapa, las tazas sobre todo lo demás');
+  const patriaLluvia = todos.filter((f) => ['09-13', '09-14', '09-15'].includes(f.slice(5)) && C.llueveLaTarde(f));
+  ok(patriaLluvia.length > 0 && patriaLluvia.every((f) => C.baulDeLaCumbre(f) === 'bandera'), `cumbre 56 (267): la banderita gana al paraguas (antes salían los dos; ${patriaLluvia.length} días con lluvia)`);
+  const lluvioso = todos.filter((f) => C.llueveLaTarde(f) && !C.historiaDelDia(f) && !['09-13', '09-14', '09-15'].includes(f.slice(5)));
+  ok(lluvioso.length > 0 && lluvioso.every((f) => C.baulDeLaCumbre(f) === 'paraguas'), `cumbre 56 (267): una tarde de lluvia sin nada más raro, el paraguas (${lluvioso.length} días)`);
+  eq(['2026-11-23', '2026-11-25', '2026-11-27', '2026-11-29', '2026-11-24', '2026-11-26', '2026-11-28'].map((f) => C.baulDeLaCumbre(f)), ['libro', 'cartas', 'termo', 'binoculares', '', '', ''], 'cumbre 56 (271): los días libres, lunes un libro, miércoles cartas, viernes un termo y domingo binoculares; martes, jueves y sábado, nada');
+  // Cada línea de COSTUMBRES apaga lo suyo (la del baúl y la de los banderines las mira montana.js).
+  eq(['baul', 'chocolate', 'banderines', 'semanaCumbre', 'nochesTu'].map((k) => CO[k]), [true, true, true, true, true], 'cumbre 56: sus cinco líneas en COSTUMBRES, encendidas');
+  CO.chocolate = false;
+  CO.semanaCumbre = false;
+  ok(todos.slice(0, 800).every((f) => C.baulDeLaCumbre(f, { tazas: true }) !== 'tazas' && !SEMANA.includes(C.baulDeLaCumbre(f))), 'cumbre 56: con `chocolate` y `semanaCumbre` en false, ni tazas ni lo de la semana');
+  CO.chocolate = true;
+  CO.semanaCumbre = true;
+  // 272 · Las noches de «Tú»: solo mientras acampa, una a la vez, de la más rara a la más común.
+  const noches = {};
+  for (const f of diasDe(2027)) for (const h of [22.5, 2]) { const x = C.nocheDeTu(f, h); noches[x] = (noches[x] ?? 0) + 1; if (x && !C.poseTu(f, h).includes('carpa')) noches.fuera = (noches.fuera ?? 0) + 1; }
+  ok(!noches.fuera && noches.luna > 0 && noches.lluvia > 0 && noches.leyendo > 0 && noches.calcetines > 0 && noches.luna < noches.lluvia, `cumbre 56 (272): las noches de «Tú», solo con la carpa (${JSON.stringify(noches)})`);
+  eq([C.nocheDeTu('2027-02-08', 12), C.nocheDeTu('2027-02-08', 22.5), C.nocheDeTu('2027-02-09', 3), C.nocheDeTu('2027-02-11', 23), C.nocheDeTu('2026-12-24', 23)], ['', 'leyendo', 'leyendo', 'calcetines', ''], 'cumbre 56 (272): el lunes leyendo (hasta las 5:00 del martes), el jueves los calcetines; de día nada; la noche del 24 no acampa');
+  const lunaN = diasDe(2027).find((f) => C.nocheDeTu(f, 22.5) === 'luna'), lluN = diasDe(2027).find((f) => C.nocheDeTu(f, 22.5) === 'lluvia');
+  ok(lunaN && lluN && C.llueveLaTarde(lluN) && C.nocheDeTu(L.sumarDias(lluN, 1), 2) === C.nocheDeTu(lluN, 22.5), `cumbre 56 (272): la luna llena (${lunaN}) y la noche después de una tarde de lluvia (${lluN}), hasta las 5:00`);
+  CO.nochesTu = false;
+  ok(diasDe(2027).every((f) => C.nocheDeTu(f, 23) === ''), 'cumbre 56 (272): con `nochesTu` en false, la carpa de siempre');
+  CO.nochesTu = true;
+  // 269 · Los banderines: uno por cada 25 compras, hasta doce; nunca bajan al crecer el libro.
+  eq([0, 24, 25, 49, 50, 299, 300, 301, 5000, -3, Number.NaN].map(L.banderinesTu), [0, 0, 1, 1, 2, 11, 12, 12, 12, 0, 0], 'tú 56 (269): un banderín por cada 25 compras, de 0 a 12');
+  ok(Array.from({ length: 1000 }, (_, i) => L.banderinesTu(i)).every((b, i, a) => i === 0 || b >= a[i - 1]), 'tú 56 (269): con cada compra, los banderines nunca bajan');
+  const o269 = O.osoTu({ k: 1, poses: true, banderines: 7 }), o0 = O.osoTu({ k: 1, poses: true });
+  ok(/class="tu-carpa" data-banderines="7"/.test(o269) && !/data-banderines/.test(o0) && (o269.match(/<path/g) || []).length === (o0.match(/<path/g) || []).length, 'tú 56 (269): sin dibujo todavía, el cordel solo queda dicho en la carpa (0 nodos)');
+  // 268 · Las tazas: el día de la etapa (la marca del servidor, `/api/fiesta`), hasta la medianoche; nunca otro día ni por el halving.
+  const hito = (meta, id = 7) => ({ dia: '2026-12-01', hito: { meta, rango: L.rangoEtapa(meta), id }, halving: false });
+  eq([
+    L.chocolateDelHito(hito(1e6), '', '2026-12-01'), L.chocolateDelHito(hito(1e6), '2026-12-01#7', '2026-12-01'), L.chocolateDelHito(hito(1.25e6), '', '2026-12-01'),
+    L.chocolateDelHito(hito(1e6), '2026-12-01#7', '2026-12-02'), L.chocolateDelHito({ dia: '2026-12-01', hito: null, halving: true }, '2026-12-01#halving', '2026-12-01'), L.chocolateDelHito(null, '', '2026-12-01'),
+  ], [false, true, true, false, false, false], 'tazas 56 (268): con la fiesta de un campamento, cuando este aparato ya la vio; la intermedia, enseguida; al día siguiente ya no; ni el halving ni sin fiesta');
+  // 270 · La regla de oro (lo puro): quien lleva sesenta días sin anotar y quien anotó ayer, con las mismas compras, ven lo mismo salvo
+  // lo alcanzado. Dos años de compras semanales que acaban ayer (A) y las mismas con las de los últimos 59 días anotadas hace 60 (B).
+  const HOY = '2026-12-01', semanas = 104;
+  const A = Array.from({ length: semanas }, (_, i) => ({ id: i + 1, tipo: 'compra', fecha: L.sumarDias(HOY, -1 - 7 * (semanas - 1 - i)), sats: 25_000 + (i % 5) * 1000, monto: 25, precio: 1e5 }));
+  const B = A.map((c) => (c.fecha > L.sumarDias(HOY, -60) ? { ...c, fecha: L.sumarDias(HOY, -60) } : c));
+  const ra = L.resumen(A, 1e5, HOY), rb = L.resumen(B, 1e5, HOY);
+  const escena = (lista, r, hoy) => { const lv = L.llevaTu(r, hoy); return { sats: r.sats, compras: r.nCompras, ventas: r.nVentas, arboles: L.arbolesDe(r.nCompras), eco: L.eco(lista, r.sats, hoy), aniv: Boolean(L.aniversario(lista, hoy)), equipo: lv.equipo, flor: lv.flor, tecomate: lv.tecomate, banderines: lv.banderines, baul: C.baulDeLaCumbre(hoy), noche: C.nocheDeTu(hoy, 23), memoria: r.sats <= 0 ? 1 : 0 }; };
+  eq(escena(B, rb, HOY), escena(A, ra, HOY), 'regla de oro 56 (270): sesenta días sin anotar y anotar ayer dan la misma escena (saldo, árboles, eco, equipo, flor, tecomate, banderines, baúl, noche)');
+  ok(L.llevaTu(rb, HOY).parches <= L.llevaTu(ra, HOY).parches, 'regla de oro 56 (270): los parches son de lo alcanzado (pueden ser otros; ninguno sale por la ausencia)');
+  // La única diferencia conocida: la aurora de la racha (campamento 5), que se apaga cuando la racha se acaba. Va aquí a propósito: si
+  // mañana algo más dependiera de la ausencia, la prueba de test_ui («campamento 56») lo diría.
+  eq([L.hayAurora(ra.racha), L.hayAurora(rb.racha)], [true, false], 'regla de oro 56 (270): la aurora de la racha es la excepción conocida (la decide el dueño)');
+  // Pasan los días sin anotar (1 a 90): no sale nada; solo se iría lo del día que se anotó (el tecomate) y los parches no bajan.
+  const base = escena(A, ra, HOY), pBase = L.llevaTu(ra, HOY).parches, malDias = [];
+  for (let k = 1; k <= 90; k++) {
+    const hoy = L.sumarDias(HOY, k), r = L.resumen(A, 1e5, hoy), e = escena(A, r, hoy);
+    for (const c of ['sats', 'compras', 'ventas', 'arboles', 'equipo', 'tecomate', 'banderines', 'memoria']) if (JSON.stringify(e[c]) !== JSON.stringify(base[c])) malDias.push(`${hoy} ${c}`);
+    if (e.flor !== Boolean(L.aniversario(A, hoy))) malDias.push(`${hoy} flor`); // (la flor es del calendario del libro: su aniversario)
+    if (L.llevaTu(r, hoy).parches < pBase) malDias.push(`${hoy} parches`);
+  }
+  eq(malDias, [], 'regla de oro 56 (270): noventa días sin anotar no cambian nada de lo que lleva «Tú» (ni quitan parches; la flor, solo el día del aniversario)');
+  // Una venta o un traslado no traen ningún gesto: hoy, ni tecomate, ni banderín, ni equipo nuevo, ni tazas.
+  const conVenta = [...A, { id: 999, tipo: 'venta', fecha: HOY, sats: 10_000, monto: 10, precio: 1e5 }], lv = L.llevaTu(L.resumen(conVenta, 1e5, HOY), HOY), la = L.llevaTu(ra, HOY);
+  ok(!lv.tecomate && lv.banderines === la.banderines && lv.equipo === la.equipo && lv.flor === la.flor && lv.parches <= la.parches && !L.chocolateDelHito({ dia: HOY, hito: null, halving: false }, '', HOY), 'regla de oro 56 (270): una venta de hoy no trae tecomate, ni banderín, ni equipo, ni tazas');
+  const conCompra = [...A, { id: 998, tipo: 'compra', fecha: HOY, sats: 10_000, monto: 10, precio: 1e5 }];
+  ok(L.llevaTu(L.resumen(conCompra, 1e5, HOY), HOY).tecomate && !L.llevaTu(L.resumen(conCompra, 1e5, HOY), HOY, { libro: true }).tecomate, 'regla de oro 56 (270): control: una compra de hoy sí trae el tecomate (a quien anota): la prueba mira de verdad');
+  ok(JSON.stringify(almacen) === '{}', 'cumbre 56: todo sale de la fecha y de lo alcanzado, sin tocar el aparato');
+}
 console.log(`OK ${n} comprobaciones`);

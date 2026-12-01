@@ -184,8 +184,10 @@ export const PIEZAS_TU48 = [CARPA, CARPA_PUERTA, CARPA_LUZ, MOCHILA_ESPALDA, ...
  * (`v-navidad`) y, con `cumple`, el gorrito, como los de la cumbre. `bajo`: lo que va entre su sombra y el osito (la pisada de «Tú»).
  * (Campamento 48) Con `poses`, también la carpa (`tu-carpa`, fuera del osito), la mochila de espaldas y el capote (`tu-lluvia`),
  * escondidos; `equipo` (0, 1: la cuerda, 2: y el piolet), `parches` (cuántos), `flor` y `tecomate`, solo si tocan. El eco no los lleva.
+ * (Campamento 56, 269) `banderines`: cuántos lleva el cordel de la carpa (0 a 12). **Sin dibujo todavía** (fila del 65): solo queda dicho
+ * en la carpa (`data-banderines`), sin ningún trazo; cuando Fable lo dibuje, irá ahí (un trazo para todos).
  */
-export function osoTu({ k = 1, cumple = false, bajo = '', poses = false, equipo = 0, parches = 0, flor = false, tecomate = false } = {}) {
+export function osoTu({ k = 1, cumple = false, bajo = '', poses = false, equipo = 0, parches = 0, flor = false, tecomate = false, banderines = 0 } = {}) {
   const T = (pts) => d(pts.map(([x, y]) => [x * k, y * k]));
   const pl = {};
   const add = (tono, pts) => { pl[tono] = (pl[tono] || '') + T(pts); };
@@ -206,7 +208,8 @@ export function osoTu({ k = 1, cumple = false, bajo = '', poses = false, equipo 
   const orden = ['piolet', 'mochila', 'cuerda', 'parches', 'flor', 'sombra', 'luz', 'medio', 'mochila-espalda', 'correa', 'capote', 'bufanda', 'hocico', 'rasgos', 'tecomate', 'tecomate-tapon', 'gorro', 'palo'];
   const clase = (t) => `oso-${t}${t === 'bufanda' ? ' v-navidad' : t === 'capote' ? ' tu-lluvia' : ''}`;
   const festeja = `<g class="tu-festeja">${['luz', 'medio'].map((t) => `<path class="oso-${t}" d="${T(BRAZOS_ARRIBA[t])}"/>`).join('')}<path class="oso-hocico" d="${BRAZOS_ARRIBA.hocico.map(T).join('')}"/></g>`;
-  const carpa = poses ? `<g class="tu-carpa"><path class="tu-carpa-tela" d="${T(CARPA)}"/><path class="tu-carpa-puerta" d="${T(CARPA_PUERTA)}"/><path class="tu-carpa-luz" d="${T(CARPA_LUZ)}"/></g>` : '';
+  const ban = Math.max(0, Math.min(12, Math.floor(Number(banderines) || 0)));
+  const carpa = poses ? `<g class="tu-carpa"${ban ? ` data-banderines="${ban}"` : ''}><path class="tu-carpa-tela" d="${T(CARPA)}"/><path class="tu-carpa-puerta" d="${T(CARPA_PUERTA)}"/><path class="tu-carpa-luz" d="${T(CARPA_LUZ)}"/></g>` : '';
   return `<path class="oso-pie" d="${T(PIE)}"/>${bajo}${carpa}<g class="oso oso-tu">${orden.filter((t) => pl[t]).map((t) => `<path class="${clase(t)}" d="${pl[t]}"/>`).join('')}${festeja}</g>`;
 }
 

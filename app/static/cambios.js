@@ -9,6 +9,18 @@ import { ofrecerAvisos } from './cuenta.js';
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    // (Campamento 56) La cumbre, a tu ritmo: las tazas del día de una etapa (268) y un solo objeto junto a los osos (267); resume también
+    // los encuentros raros y visitas (2026-12-zf). La regla de oro (270) es una prueba: no lleva frase; el cordel, la semana y las
+    // noches de «Tú» (269, 271, 272) aún no tienen dibujo: tampoco.
+    id: '2026-12-zg',
+    items: [
+      'El día que el libro cruza una etapa, los osos de la cumbre se toman un chocolate: tres tacitas junto a ellos hasta la medianoche.',
+      'Junto a los osos hay ahora una sola cosa a la vez: el oso de nieve, los regalos, la banderita, el paraguas o el sombrero, según el día.',
+      'Desde enero llegan visitas al pueblo: el de los globos, el paletero, un viajero de paso y, en febrero, una boda.',
+      'Y la noche de luna nueva los oseznos hacen fila para mirar el cielo; a mediados de mayo, el primer aguacero saca a medio pueblo a la calle.',
+    ],
+  },
+  {
     // (Campamento 55) Encuentros raros y visitas (257, 259, 260, 262, 263 y 265); resume también la memoria del día (2026-12-ze).
     id: '2026-12-zf',
     items: [

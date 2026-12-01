@@ -1,4 +1,4 @@
-import { cruzo1Btc, escalaFiesta, farolDelHito, etapaAnterior, etapaCelebrada, etapaSiguiente, fiestaPorVer, hoyISO, metaSiguiente, MS_FIESTA, nombreHito, nombreHitoMeses, rangoEtapa } from './lib.js';
+import { chocolateDelHito, cruzo1Btc, escalaFiesta, farolDelHito, etapaAnterior, etapaCelebrada, etapaSiguiente, fiestaPorVer, hoyISO, metaSiguiente, MS_FIESTA, nombreHito, nombreHitoMeses, rangoEtapa } from './lib.js';
 import { avisar } from './avisar.js';
 import { lacre, selloSemana } from './arte-sellos.js';
 import { dCuenta } from './cuenta.js';
@@ -71,6 +71,14 @@ export function fiestaVista(marca) {
 }
 /** (59) Si la escena lleva hoy el farol del hito: hubo fiesta hoy y este aparato ya la vio (si no, se enciende al acabar la suya). */
 export const farolEncendido = () => farolDelHito(S.fiesta, hoyISO()) && !fiestaPorVer(S.fiesta, vistas(), hoyISO());
+/**
+ * (Campamento 56, 268) Si hoy van las tazas de chocolate junto a los osos de la cumbre (`lib.chocolateDelHito`). Para probar sin anotar
+ * (como `libro.animo`): `localStorage` `libro.chocolate` = 1.
+ */
+export const chocolateHoy = () => {
+  try { if (localStorage.getItem('libro.chocolate') === '1') return true; } catch { /* sin almacenamiento */ }
+  return chocolateDelHito(S.fiesta, vistas(), hoyISO());
+};
 /** Si hay una fiesta de hoy que este aparato no ha visto (`S.fiesta`, de `/api/fiesta`), la enseña con su tarjeta. `retraso`: ms. */
 let porEmpezar = null; // la marca de la fiesta que espera su momento (la subida de «Tú», un diálogo abierto)
 export function revisarFiesta(retraso = 0) {
