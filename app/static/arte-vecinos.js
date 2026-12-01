@@ -936,7 +936,7 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
     // (40) Quien se aparta unos pasos no se sale de la calle (`lug.borde`: en escritorio acaba junto al sendero); la fila del fin de
     // semana (142) prueba primero su lado y, si no cabe, el otro, detrás de los que esperan (también los oseznos).
     // (52, 236) El osezno del recado también da unos pasos a un lado si su sitio está ocupado.
-    const pruebas = (adulto || v.recado ? [0, 3, -3, 6, -6] : [0]).map((dx) => ({ q: { ...v, x: v.x + dx * v.k }, borde: dx !== 0 || v.fila }));
+    const pruebas = (adulto || v.recado ? [0, 3, -3, 6, -6] : [0]).map((dx) => ({ q: { ...v, x: v.x + dx * v.k }, borde: dx !== 0 || v.fila || v.viajero })); // (55) el viajero, en las puntas de la calle: nunca fuera de ella
     if (v.fila) pruebas.push({ q: { ...v, x: v.x + v.otro * v.k, f: -1 }, borde: true });
     // (52) Un vecino con oficio puede traer otros sitios donde estar si el suyo está ocupado (`alt`: [[sitio, i, dx]…]).
     for (const [s2, i2, dx2 = 0] of v.alt ?? []) { const q = lug[s2]?.[i2]; if (q) pruebas.push({ q: { ...v, x: q[0] + dx2 * q[2], y: q[1], k: q[2] }, borde: true }); }

@@ -3283,6 +3283,8 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
             if (!(oa && ob) && a.x0 < b.x1 - m && a.x1 > b.x0 + m && a.y0 < b.y1 - m && a.y1 > b.y0 + m) malos.push(`${f} ${h} ${nom} ${t}: ${figs[i].t} y ${figs[j].t} uno encima del otro`);
           }
         }
+        const vj = r.find((v) => v.viajero), bj = vj && V.cajaVecino(vj);
+        if (bj && lug.borde && (bj.x0 < lug.borde[0] || bj.x1 > lug.borde[1])) malos.push(`${f} ${h} ${nom}: el viajero fuera de la calle`);
         const mo = r.find((v) => v.monta), cab = r.find((v) => v.t === 'caballito');
         if (mo && (!cab || Math.abs(mo.x - (cab.x - 0.4 * cab.k)) > 0.01)) malos.push(`${f} ${h} ${nom}: el osezno montado sin su caballito`);
       }
