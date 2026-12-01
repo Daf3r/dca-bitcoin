@@ -547,7 +547,10 @@ function opcionesReparto(info, t) {
   // (Campamento 43) `temporada`: la milpa con su gente y los mangos del sábado de plaza (cielo.js: `temporadaDelPueblo`).
   const animal = C?.animalDelPueblo && dia ? C.animalDelPueblo(dia, hora) : '';
   info.animal = animal; // (46) el animal pedido al dibujar: si cambia con la página abierta, se rehacen los vecinos (`vigilarTurno`)
-  return { hilos: info.cometas.length, dia, escuela: C?.escuela ? C.escuela(dia) : true, canton: sitioCanton(info.camino, t, hora), hora, animo: animoAhora(), temporada: C?.temporadaDelPueblo && dia ? C.temporadaDelPueblo(dia, hora) : null,
+  // (Campamento 54) La memoria del día (los charcos que se secan, la pelota olvidada, dónde duerme el perro…): su clave, como el animal.
+  const memoria = C?.memoriaDelDia && dia ? C.memoriaDelDia(dia, hora) : null;
+  info.memoria = C?.claveMemoria && dia ? C.claveMemoria(dia, hora) : '';
+  return { memoria, hilos: info.cometas.length, dia, escuela: C?.escuela ? C.escuela(dia) : true, canton: sitioCanton(info.camino, t, hora), hora, animo: animoAhora(), temporada: C?.temporadaDelPueblo && dia ? C.temporadaDelPueblo(dia, hora) : null,
     animal, // (45) el animal de la hora en la plaza (se mira al dibujar el turno)
     // (53C) La historia de varios días a esta hora, la obra de la casa que se pinta, el osezno de las tardes y si es la entrada (el
     // osezno, 241, nunca sale en ella).
@@ -719,18 +722,21 @@ function vigilarTurno(host, info) {
   oyeTurno = true;
   window.addEventListener('libro:turno', () => {
     const t = turnoDelPueblo(), C = window.libroCielo, d = C?.dia?.() ?? '', an = C?.animalDelPueblo && d ? C.animalDelPueblo(d, C.hora()) : '';
+    const me = C?.claveMemoria && d ? C.claveMemoria(d, C.hora()) : ''; // (54) la memoria del día
     for (const [h, v] of vecinosVivos) {
       const g = h.isConnected && h.querySelector('.v-vecinos');
       if (!g) { vecinosVivos.delete(h); continue; }
       if (fiestaViva && h === estado?.host) continue; // (59) con la fiesta en marcha, el turno espera: al acabar se pone el de ese momento
       if (v.turno !== t) {
         if (v.conCapa) caminar(h, v, t, v.lista); else { g.innerHTML = htmlVecinos(v, t); v.turno = t; } // (49, 204) uno camina a su sitio nuevo
-      } else if ((v.animal ?? '') !== an) {
+      } else if ((v.animal ?? '') !== an || (v.memoria ?? '') !== me) {
         // (Campamento 46, encargo del dueño) Solo cambió el animal de la hora: se rehacen los vecinos con él (o sin él), sin que nadie
         // camine; la capa del actor se vuelve a poner con el reparto nuevo (como al acabar la fiesta). Si el animal no cabe (el garrobo
-        // de 11:00 a 11:30 en la plaza de la mañana), lo dibujado no cambia: no se repinta.
-        const antes = v.lista?.find((x) => x.animal)?.t ?? '', todos = reparto(v.lug, t, opcionesReparto(v, t));
-        if ((todos.find((x) => x.animal)?.t ?? '') === antes) continue;
+        // de 11:00 a 11:30 en la plaza de la mañana), lo dibujado no cambia: no se repinta. (Campamento 54) Lo mismo cuando cambia la
+        // memoria del día (los charcos que se secan a las 19:30 y a las 21:00, los papelitos barridos a las 9:00).
+        const firma = (l) => (l ?? []).map((x) => `${x.t}@${x.x.toFixed(1)},${x.y.toFixed(1)}`).join(' ');
+        const antes = firma(v.lista), todos = reparto(v.lug, t, opcionesReparto(v, t));
+        if (firma(todos) === antes) continue;
         if (caminando?.host === h) pararCamino();
         g.innerHTML = htmlVecinos(v, t, { todos });
         if (v.conCapa) capaVecino(h, v, t);

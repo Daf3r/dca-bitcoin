@@ -9,6 +9,16 @@ import { ofrecerAvisos } from './cuenta.js';
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    // (Campamento 54) La memoria del día (249, 250, 252, 254 y 255); resume también las historias de varios días (2026-12-zd).
+    id: '2026-12-ze',
+    items: [
+      'En el pueblo queda rastro de lo que pasó: la mañana después de la piñata hay papelitos en la plaza, y alguien los barre.',
+      'Después de la lluvia, los charcos se secan poco a poco.',
+      'De noche, la pelota se queda en la plaza y el perro duerme junto al puesto de pupusas o en el corredor de la abuela.',
+      'Y desde la última vez: el circo, la ramada, el globo que llega a la cumbre, el osezno, la casa pintada y el mural.',
+    ],
+  },
+  {
     // (Campamento 53C) Historias de varios días (239–244, 247 y 248); resume también lluvia y verano (2026-12-zc).
     id: '2026-12-zd',
     items: [

@@ -268,6 +268,13 @@ const TIPOS = {
     ['r0', p([-5.0, -7.5], [-4.6, -8.5], [-2, -9.5], [1.5, -9.7], [4.8, -8.8], [5.4, -7.9], [1.6, -8.7], [-2, -8.6])], ['pelo2', e(-2.3, -8.8, 0.55)], ['pelo2', e(2.3, -9.0, 0.55)]],
   oseznoSalta: (r) => [...mv([...cuerpo(), ...brazos(1, 1), ...pantaloncito(r), ...cabeza(0, 0, false)], 0, -1.3), ['som', e(0, 0.25, 3.4, 0.6)], ['pelo2', e(-2.6, -0.5, 0.35, 0.5)], ['pelo2', e(2.7, -0.7, 0.35, 0.5)]],
   charcos3: () => [['som', e(-4, 0, 3.4, 0.75)], ['som', e(2.4, 0.9, 2.5, 0.55)], ['som', e(6.2, -0.4, 1.5, 0.38)], ['pelo2', e(-4.6, -0.15, 1.3, 0.16)]],
+  // (Campamento 54) La memoria del día, de la maqueta v5 (`prototipo-vida5.patch`, tal cual): los charcos que se secan (250) y los
+  // papelitos de la piñata en la plaza la mañana del 2 de octubre (249, `s-confeti`).
+  charcos2: () => [['som', e(-4, 0, 2.3, 0.5)], ['som', e(2.4, 0.9, 1.4, 0.32)], ['pelo2', e(-4.4, -0.1, 0.8, 0.12)]],
+  charcos1: () => [['som', e(-4, 0, 1.2, 0.28)]],
+  confeti: () => [['r1', p([-6, -0.2], [-5.3, -0.4], [-5.1, 0.1], [-5.8, 0.2])], ['r2', p([-3.6, 0.4], [-2.9, 0.2], [-2.8, 0.7], [-3.5, 0.8])], ['r0', p([-1.2, -0.5], [-0.5, -0.4], [-0.6, 0.1], [-1.3, 0])],
+    ['azul', p([1.4, 0.3], [2.1, 0.1], [2.2, 0.6], [1.5, 0.7])], ['brasa', p([3.6, -0.4], [4.3, -0.3], [4.2, 0.2], [3.5, 0.1])], ['r1', p([5.4, 0.5], [6.1, 0.4], [6.1, 0.9], [5.4, 0.9])], ['r2', p([0.2, 0.9], [0.9, 0.8], [0.9, 1.3], [0.2, 1.3])],
+    ['r0', p([-4.6, 1.0], [-3.9, 0.9], [-3.9, 1.4], [-4.6, 1.4])], ['r2', p([-1.4, -1.9], [0.2, -2.3], [1.0, -0.9], [-0.6, -0.3])], ['r1', p([-0.9, -1.6], [-0.3, -1.8], [0.2, -0.9], [-0.4, -0.7])]],
   tecolote: () => [['rasgo', e(0, -1.6, 1.25, 1.6)], ['rasgo', p([-1.2, -2.6], [-1.0, -3.6], [-0.4, -3.0])], ['rasgo', p([1.2, -2.6], [1.0, -3.6], [0.4, -3.0])], ['brasa', e(-0.5, -2.2, 0.32)], ['brasa', e(0.5, -2.2, 0.32)]],
   // ---- (Campamento 53C) Las historias de varios días: los personajes y las cosas de las maquetas aprobadas (`prototipo-vida5.patch`:
   // s-ramada, s-bebe, s-globo, s-circo), tal cual, en la misma talla y los mismos tonos (0 nodos: van en los trazos de siempre).
@@ -304,7 +311,7 @@ const RAMADA_TECHO = [['r0', p([-9, -7.6], [-4, -10.4], [5, -10.4], [9.2, -7.6],
 /** (Campamento 53C) Lo que levanta una historia en la plaza o en la calle: ocupa su sitio (nadie se le pone encima ni delante). */
 export const ESTRUCTURAS = new Set(['ramadaHorcones', 'ramada', 'ramadaFiesta', 'palmas', 'panales', 'lona', 'carpa', 'aserrin']);
 /** (Campamento 41) Lo que no es un vecino sino una cosa en el suelo: sin sombra de pie, no cuenta entre los ocho y no aparta a nadie. */
-export const COSAS = new Set(['pinata', 'velita', 'pelota', 'mesa', 'mesaCorta', 'volcancito', 'volcancitoApagado', 'polvora', 'tendedero', 'tendederoJueves', 'tendederoCorto', 'tendederoJuevesCorto', 'perroEchado', 'bicicleta', 'comal', 'olla', 'atarraya', 'escobaSola', 'porteria', 'gallo', 'zanates', 'garrobo', 'tecolote', 'charcos3', 'globoSuelto', ...ESTRUCTURAS]); // (45) los animales de aquí; (44) los charcos; (53C) lo de las historias
+export const COSAS = new Set(['pinata', 'velita', 'pelota', 'mesa', 'mesaCorta', 'volcancito', 'volcancitoApagado', 'polvora', 'tendedero', 'tendederoJueves', 'tendederoCorto', 'tendederoJuevesCorto', 'perroEchado', 'bicicleta', 'comal', 'olla', 'atarraya', 'escobaSola', 'porteria', 'gallo', 'zanates', 'garrobo', 'tecolote', 'charcos3', 'charcos2', 'charcos1', 'confeti', 'globoSuelto', ...ESTRUCTURAS]); // (45) los animales de aquí; (44 y 54) los charcos; (53C) lo de las historias; (54) los papelitos
 /** (Campamento 40) Sin sombra de pie, pero sí es un vecino (cuenta y aparta a los demás): la hamaca, con sus postes y el que duerme en ella. */
 const SIN_PIE = new Set(['hamaca', 'hamacaPostes', 'hamacaSola', 'tortilleraManos', 'estrellita']); // (49) las partes que van a su capa no repiten la sombra
 export const PERSONAJES = Object.keys(TIPOS);
@@ -390,6 +397,11 @@ const RELOJ = {
 /** (Campamento 52) Los turnos de un día cualquiera (los de los vecinos con oficio): en ellos salen las cosas de cada quien (237). */
 const DIARIOS = ['alba', 'amanece', 'manana', 'mananaLibre', 'tp-mangos', 'tortillas', 'salida', 'siesta', 'tarde', 'vuelta', 'tp-lluvia', 'pupusas', 'tp-charcos', 'fresca', 'mercado']; // (44) la tarde de lluvia y los charcos
 /** (Campamento 40, idea 145) Los turnos en que el perro se echa en otro sitio (dibujado con los vecinos; el de siempre se esconde). */
+/**
+ * (Campamento 54, idea 255) Donde duerme el perro de madrugada, por orden ([sitio, i, unidades de lado]): junto al puesto (donde esperó
+ * a la pupusera), en el corredor de la abuela (a los pies de su taburete, a un lado o al otro) o a un lado del redondel de aserrín.
+ */
+const CHUCHO = { puesto: [['calle', 0, -6], ['calle', 0, -9]], abuela: [['corredor', 0, -3.4], ['corredor', 0, 3.4], ['corredor', 0, 0]], aserrin: [] }; // (el aserrín: su sitio de siempre en la plaza ya queda junto al redondel)
 export const PERRO_TURNOS = ['alba', 'amanece', 'manana', 'tortillas', 'salida', 'siesta', 'pupusas', 'posada', 'fresca', 'tp-mejenga', 'tp-charcos']; // (43) en la mejenga se echa en la calle: la plaza es la cancha; (44) los charcos son la hora de las pupusas
 /**
  * (Campamento 52, idea 230) Los ocho vecinos de siempre: cada uno con su color de ropa (el mismo en todos los turnos: lo fija la persona,
@@ -410,9 +422,10 @@ export const VECINOS = {
  * (Campamento 40) `dia`: la fecha (la carta del día, 141; el tendedero de los lunes y jueves, 143; la fila del fin de semana, 142);
  * `escuela`: si ese día hay escuela (cielo.js: `escuela`); `canton`: [x, y, k, f], dónde va hoy por el camino real la que baja del
  * cantón (144; montana.js lo saca de la hora al dibujar el turno), o null. (Campamento E) `animo`: el del valle según la semana del
- * precio (lib.js: `ANIMOS`; 'calma', el de siempre).
+ * precio (lib.js: `ANIMOS`; 'calma', el de siempre). (Campamento 54) `memoria`: la memoria del día (cielo.js: `memoriaDelDia`), o null.
  */
-export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela = true, canton = null, hora = null, animo = 'calma', temporada = null, animal = '', historia = null, obra = null, conOsezno = false, entrada = false } = {}) {
+export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela = true, canton = null, hora = null, animo = 'calma', temporada = null, animal = '', historia = null, obra = null, conOsezno = false, entrada = false, memoria = null } = {}) {
+  const mem = memoria;
   const L = [];
   const en = (sitio, i, tipo, extra = {}) => { const q = lug[sitio]?.[i]; if (q) L.push({ t: tipo, x: q[0] + (extra.dx ?? 0) * q[2], y: q[1] + (extra.dy ?? 0) * q[2], k: q[2], ...extra }); };
   const oseznos = (cuantos, tipo = null) => {
@@ -534,6 +547,12 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
   }
   // (241) Desde que nace, algunas tardes la vecina sale a su corredor con el osezno en brazos (de fondo: cielo.js, `conElOsezno`).
   if (conOsezno && !entrada && ['tarde', 'vuelta', 'tp-lluvia'].includes(t)) en('corredor', 1, 'bebe', { r: 1 });
+  // (Campamento 54, 249) Lo que quedó de ayer: la mañana después de la piñata, los papelitos en la plaza (una cosa) y, desde las 7:00,
+  // alguien que los barre con su escoba, quieto (va antes que el turno: con ocho como mucho, no se queda fuera).
+  if (mem?.rastro) {
+    en('plaza', 2, mem.rastro, { dx: 1, memoria: true });
+    if (mem.barre) en('plaza', 4, 'escoba', { r: 1, f: -1, memoria: true, alt: [['plaza', 5], ['plaza', 0, -2], ['calle', 0, -5]] });
+  }
   // (Campamento 43, idea 152) Los mangos (marzo y abril): un osezno los baja con su vara bajo el árbol de la plaza (su canasto, al lado)
   // (la de la tienda, con su canasto de siempre en el atrio). Las mañanas sin escuela (`tp-mangos`) y el sábado de plaza (`temporada.mangos`).
   const mangos = () => { en('banca', 0, 'oseznoVara', { s: OSEZNO, r: 0, dx: -3 }); };
@@ -623,7 +642,9 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
   else if (t === 'pupusas' || t === 'posada' || t === 'tp-charcos') {
     // (Campamento 44, idea 166) Al escampar (17:45–18:30), la hora de las pupusas con los charcos en la plaza y dos oseznos saltando en
     // ellos (quietos: el salto es la pose). Van los primeros: con ocho como mucho, no se quedan fuera.
-    if (t === 'tp-charcos') { en('plaza', 2, 'charcos3', { dx: 1 }); en('plaza', 1, 'oseznoSalta', { s: OSEZNO, r: 0 }); en('plaza', 3, 'oseznoSalta', { s: OSEZNO, r: 2, f: -1 }); }
+    // (Campamento 54, 250) Después, los charcos se secan (cielo.js: `charcosAhora`): con dos, salta un osezno; con uno, ninguno.
+    const nCh = t === 'tp-charcos' ? 3 : t === 'pupusas' ? (mem?.charcos ?? 0) : 0;
+    if (nCh) { en('plaza', 2, `charcos${nCh}`, { dx: 1 }); if (nCh >= 2) en('plaza', 1, 'oseznoSalta', { s: OSEZNO, r: 0 }); if (nCh === 3) en('plaza', 3, 'oseznoSalta', { s: OSEZNO, r: 2, f: -1 }); }
     // (36, idea 112) En Navidad, al anochecer, además la de la tienda y su osezno miran el nacimiento (de espaldas; el nacimiento no cambia).
     if (t === 'posada') { quien('tienda', 'portal', 0, { t: 'espaldas' }); en('portal', 0, 'osezno', { r: 2, s: OSEZNO, dx: 3.2, dy: 0.5 }); }
     const k = c(2);
@@ -837,11 +858,37 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
     figuras++;
   }
   // (40, 145) El perro de hoy, el último: donde quepa sin que nadie le quede encima (o bajo la hamaca, a propósito); si no, en su sitio.
-  if (perroHoy && PERRO_TURNOS.includes(t)) {
+  // (Campamento 54, 255) De madrugada (22:00–6:00, cielo.js: `chucho`) duerme donde hubo comida o cariño: junto al puesto de la pupusera,
+  // en el corredor de la abuela o junto al redondel de aserrín (encima no: el aserrín se pinta después que el perro). Prueba sus sitios en
+  // orden, sin que nadie ni nada le quede encima; si no cabe en ninguno, en su sitio de siempre. Nunca sobre el sendero ni contra el
+  // cielo: son sitios del pueblo, dentro de la calle (`dentro`).
+  const sitiosPerro = mem?.perro ? CHUCHO[mem.perro] : null;
+  const duerme = sitiosPerro?.map(([s2, i2, dx2]) => { const q = lug[s2]?.[i2]; return q && { t: 'perroEchado', x: q[0] + dx2 * q[2], y: q[1], k: q[2], memoria: true }; })
+    .find((q) => q && !choca(cajaVecino(q), m * q.k) && dentro(q));
+  if (duerme) { fuera.push(duerme); puestos.push(cajaVecino(duerme)); }
+  else if (sitiosPerro && !(perroHoy && PERRO_TURNOS.includes(t))) { // (54) sin sitio de memoria ni del turno: su sitio de siempre (si nada levantado lo tapa)
+    const s0 = lug.perro?.[0], base = s0 && { t: 'perroEchado', x: s0[0], y: s0[1], k: s0[2], memoria: true };
+    if (base && !encima(cajaVecino(base))) fuera.push(base);
+  } else if (perroHoy && PERRO_TURNOS.includes(t)) {
     const v = { t: 'perroEchado', x: perroHoy.x, y: perroHoy.y, k: perroHoy.k }, cj = cajaVecino(v);
     const s0 = lug.perro?.[0];
     if ((perroHoy.bajo && fuera.some((w) => w.actor === 'hamaca')) || !choca(cj, m * v.k)) { fuera.push(v); puestos.push(cj); } else if (s0 && !encima(cajaVecino({ t: 'perroEchado', x: s0[0], y: s0[1], k: s0[2] }))) fuera.push({ t: 'perroEchado', x: s0[0], y: s0[1], k: s0[2] }); // (53C) bajo la carpa o la ramada, no
   }
+  // (Campamento 54) Lo que se queda (cielo.js: `memoriaDelDia`), después del perro y solo donde no tapa ni pisa a nadie (si no cabe, ese
+  // rato no sale: el rastro sustituye, no se suma): la pelota donde cayó (254), la mesa de Nochebuena vacía (252) y los charcos que aún
+  // no se secan fuera de la hora de las pupusas (250; en ella van con los oseznos que saltan, arriba).
+  const queda = (tipo, sitios) => {
+    for (const [s2, i2, dx2, dy2 = 0] of sitios) {
+      const q = lug[s2]?.[i2];
+      if (!q) continue;
+      const v = { t: tipo, x: q[0] + dx2 * q[2], y: q[1] + dy2 * q[2], k: q[2], memoria: true }, cj = cajaVecino(v);
+      if (!choca(cj, m * v.k) && !encima(cj) && dentro(v)) { fuera.push(v); puestos.push(cj); return; }
+    }
+  };
+  if (mem?.pelota && !fuera.some((v) => v.t === 'pelota')) queda('pelota', [['plaza', 2, 1.7, -0.2], ['plaza', 3, 1.2], ['plaza', 1, 1.2], ['plaza', 4, 1.2]]);
+  // La mesa, la misma de la cena y en el mismo sitio (como en la cena, sin mirar lo de alrededor: la calle está vacía).
+  if (mem?.mesa && lug.calle?.[0]) { const q = lug.calle[0]; fuera.push({ t: lug.forma === 'tel' || lug.forma === 'acostado' ? 'mesaCorta' : 'mesa', x: q[0] + 3 * q[2], y: q[1], k: q[2], memoria: true }); }
+  if (mem?.charcos && !fuera.some((v) => v.t.startsWith('charcos'))) queda(`charcos${mem.charcos}`, [['plaza', 2, 1]]);
   // (40, 143) Lunes y jueves, la ropa tendida (el lunes, sábanas; el jueves, los uniformes de la escuela) de la mañana a las 16:00; en la
   // lluviosa se recoge al empezar la siesta, antes del aguacero. Delante de una casa con corredor donde no tape a nadie; si no cabe, no sale.
   const lluviosa = Boolean(md) && md.slice(0, 2) >= '05' && md.slice(0, 2) <= '10';

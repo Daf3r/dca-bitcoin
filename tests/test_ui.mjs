@@ -258,6 +258,7 @@ const PESOS = [
   ['campamento 46: luna y estrellas', 40], // 12 comprobaciones (estimado: algo más que el 45)
   ['campamento 44: lluvia y verano', 36], // 12 comprobaciones (estimado: como el 46)
   ['campamento 53C: historias de varios dí', 40], // 12 comprobaciones (estimado: como el 44)
+  ['campamento 54: la memoria del día (los', 30], // 12 comprobaciones (medido el 1 dic 2026: 26 s; se deja en 30 para no mover el reparto de las partes)
   ['campamento 40: el día entero del pueblo', 202], // 37 comprobaciones (medido el 25 nov 2026)
   ['campamento 52: vecinos con oficio', 111], // 22 comprobaciones (medido el 25 nov 2026)
   ['campamento 49: el pueblo se mueve 2', 100], // 25 comprobaciones (medido el 25 nov 2026)
@@ -7649,8 +7650,9 @@ try {
         // Un miércoles de octubre (escuela): por la mañana sin oseznos; por la tarde, los cinco con su pelota (44: es tarde de lluvia: los
         // oseznos bajo el corredor y los paraguas); de noche, nadie.
         // (40) Al amanecer, en el teléfono, puede bajar además la del cantón por el camino real (144): hasta cuatro. (52) Y el sacristán
-        // en la puerta de la iglesia: hasta cinco.
-        for (const [hora, turno, min, max] of [[6, 'amanece', 2, 5], [9, 'manana', 3, 5], [12.5, 'siesta', 2, 3], [15, 'tp-lluvia', 5, 8], [19, 'pupusas', 3, 5], [23, 'duerme', 0, 0]]) {
+        // en la puerta de la iglesia: hasta cinco. (54, idea 250) A las 19:00 de esa tarde de lluvia aún quedan dos charcos y un osezno
+        // saltando en ellos: hasta seis.
+        for (const [hora, turno, min, max] of [[6, 'amanece', 2, 5], [9, 'manana', 3, 5], [12.5, 'siesta', 2, 3], [15, 'tp-lluvia', 5, 8], [19, 'pupusas', 3, 6], [23, 'duerme', 0, 0]]) {
           const t = await entrar(navegador, anio, ADMIN, { hora, viewport: { width: w, height: h } }, conLs('2026-10-14', { 'libro.efectos': 'esenciales' }));
           await cerrar(t.p);
           const r = await pueblo(t.p);
@@ -8264,6 +8266,55 @@ try {
         // Todo quieto, ningún NaN, la escena del teléfono bajo su tope y la consola limpia.
         const todos = [ca, pe, fu, ra, g2, g3, c2, c3, m0, m4, m9];
         ok(todos.every((r) => !r.malos && r.anima === 0) && (w > 500 || todos.every((r) => r.nodos < 1000)) && t.consola.length === 0, `53C a ${w} px: ninguna animación nueva, ningún NaN, la escena bajo 1000 nodos en el teléfono y la consola limpia (${Math.max(...todos.map((r) => r.nodos))} nodos; ${todos.map((r) => `${r.anima}/${r.malos}`).join(' ')}; ${t.consola.slice(0, 2).join(' | ')})`);
+        await t.ctx.close();
+      }
+    } finally {
+      anio.parar();
+    }
+  });
+
+  // ---------------------------------------------------------------- campamento 54: la memoria del día (los papelitos de la piñata, los charcos que se secan, la mesa de Nochebuena, la pelota olvidada y el perro de madrugada; todo quieto)
+  await bloque(async () => {
+    const conLs = [() => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.madrugada', '0'); localStorage.setItem('libro.dia', '2026-10-02'); localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } }];
+    const cerrar = async (p) => { for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } };
+    // Cambia el día y la hora con la página abierta (al cambiar de hora dentro de un turno, la memoria también rehace a los vecinos) y
+    // cuenta, en el grupo de los vecinos, los subtrazos de cada tono (un trazo por tono para todos).
+    const mira = (p, d, h) => p.evaluate(async ([dd, hh]) => {
+      localStorage.setItem('libro.dia', dd); localStorage.setItem('libro.hora', String(hh)); window.libroCielo.aplicar();
+      await new Promise((res) => setTimeout(res, 700));
+      const host = document.getElementById('montana'), raiz = document.documentElement, g = host.querySelector('.v-vecinos');
+      const tono = (t) => ((g?.querySelector(`.v-vo-${t}`)?.getAttribute('d') || '').match(/M/g) || []).length;
+      const malos = [...host.querySelectorAll('[d], [transform]')].filter((e) => /NaN|undefined|Infinity/.test(`${e.getAttribute('d') ?? ''}${e.getAttribute('transform') ?? ''}`)).length;
+      const vecinas = [...host.querySelectorAll('.v-vecinos')], perro = host.querySelector('#m-v-pie .v-animal');
+      return {
+        turno: raiz.dataset.turno ?? '', chucho: raiz.dataset.chucho ?? '', malos, grupos: vecinas.length,
+        azul: tono('azul'), perroV: tono('perro'), perroSiempre: perro ? getComputedStyle(perro).display !== 'none' : null, r1: tono('r1'), som: tono('som'), rasgo: tono('rasgo'),
+        anima: document.getAnimations().filter((a) => a.playState === 'running' && vecinas.some((v) => v.contains(a.effect?.target ?? null))).length,
+        nodos: host.querySelectorAll('*').length,
+      };
+    }, [d, h]);
+    const anio = await servidor('anio', { FECHA_PRUEBA: '2026-11-20' });
+    try {
+      for (const [w, alto] of [[390, 844], [1440, 900]]) {
+        const t = await entrar(navegador, anio, ADMIN, { hora: 5.5, viewport: { width: w, height: alto } }, conLs);
+        await cerrar(t.p);
+        // 249 · la mañana después de la piñata: los papelitos (el azul solo sale con ellos) de 5:00 a 9:00; a las 9:00 ya no queda nada.
+        const c5 = await mira(t.p, '2026-10-02', 5.5), c8 = await mira(t.p, '2026-10-02', 8.75), c9 = await mira(t.p, '2026-10-02', 9.1), c3 = await mira(t.p, '2026-10-03', 7.5);
+        ok(c5.azul > 0 && c8.azul > 0 && c9.azul === 0 && c3.azul === 0, `54 a ${w} px: los papelitos de la piñata de 5:00 a 9:00 del 2 de octubre (${c5.azul}, ${c8.azul} → ${c9.azul}; el 3, ${c3.azul})`);
+        // 250 · los charcos se secan con la página abierta: a las 21:00 se va el último (un subtrazo de sombra menos, en la misma fresca).
+        const s1 = await mira(t.p, '2026-07-10', 20.75), s0 = await mira(t.p, '2026-07-10', 21.25);
+        ok(s1.turno === 'fresca' && s0.turno === 'fresca' && s1.som - s0.som === 1, `54 a ${w} px: el último charco se seca a las 21:00 sin cambiar de turno (${s1.som} → ${s0.som})`);
+        // 254 y 255 · de madrugada, la pelota en la plaza (el único rojo a esa hora) y el perro con los vecinos (el de siempre, escondido);
+        // tras la tarde de lluvia, sin pelota; a las 7:00 la recoge un osezno.
+        const n1 = await mira(t.p, '2027-02-11', 3), n7 = await mira(t.p, '2027-02-11', 7.1), ll = await mira(t.p, '2026-07-11', 3);
+        ok(n1.turno === 'duerme' && n1.r1 === 1 && ll.r1 === 0, `54 a ${w} px: la pelota olvidada de madrugada (${n1.r1}) y no tras la lluvia (${ll.r1})`);
+        ok(n1.chucho !== '' && n1.perroV === 1 && n1.perroSiempre === false && n7.chucho === '', `54 a ${w} px: el perro duerme donde hubo comida o cariño (${n1.chucho}), dibujado con los vecinos; el de siempre no se ve`);
+        // 252 · la mesa de Nochebuena, vacía, de madrugada del 25 (en Navidad el perro sigue en su sitio).
+        const m3 = await mira(t.p, '2026-12-25', 3), m26 = await mira(t.p, '2026-12-26', 3);
+        ok(m3.rasgo > 0 && m26.rasgo === 0 && m3.chucho === '' && m3.perroSiempre === true, `54 a ${w} px: la mesa de Nochebuena se queda, vacía, hasta la mañana del 25 (${m3.rasgo}; el 26, ${m26.rasgo})`);
+        // Todo quieto, ningún NaN, un solo grupo de vecinos, la escena del teléfono bajo su tope y la consola limpia.
+        const todos = [c5, c8, c9, c3, s1, s0, n1, n7, ll, m3, m26];
+        ok(todos.every((r) => !r.malos && r.anima === 0 && r.grupos === 1) && (w > 500 || todos.every((r) => r.nodos < 1000)) && t.consola.length === 0, `54 a ${w} px: ninguna animación nueva, ningún NaN, la escena bajo 1000 nodos en el teléfono y la consola limpia (${Math.max(...todos.map((r) => r.nodos))} nodos; ${t.consola.join(' | ')})`);
         await t.ctx.close();
       }
     } finally {

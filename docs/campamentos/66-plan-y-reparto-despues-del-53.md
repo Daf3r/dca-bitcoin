@@ -16,7 +16,7 @@
 | Campamento | Qué falta | Quién | Notas |
 |---|---|---|---|
 | **53C** (cierre) | Los dibujos de las historias están como prototipo: circo, ramada, globo de la cumbre, osezno, casa a media pared, mural, aserrín | **Fable** mejora (la crítica por historia está en el 65) | 245 el cayuco nuevo (espera la decisión del cayuco del 51 y el presupuesto de pantallas anchas), 246 el nido del torogoz (necesita el torogoz posado, 177), la banca nueva de la 248 (sin dibujo) |
-| **54 · La memoria del día** (249–255) | Lo que quedó de ayer, charcos que se secan, el canasto que se va llenando, la pelota que se queda hasta el lunes… | **Opus** (base) · Fable (dibujos que falten) | Ver `ideas_v5.py`. Todo sale de la fecha, sin guardar nada en el aparato |
+| **54 · La memoria del día** (249–255) | **Base hecha** (1 dic 2026, [54](54-la-memoria-del-dia.md)): los papelitos del 2 de octubre (249), los charcos que se secan (250), la mesa de Nochebuena (252), la pelota olvidada (254) y el perro de madrugada (255). **Falta el arte**: las huellas en la nieve (251), las sillas que se quedan (252), el día que se acumula (253), el arroz, los farolitos apagados y los pétalos (249), y pulir lo provisional | **Fable** (filas «54» del 65) · luego Opus integra | Todo sale de la fecha, sin guardar nada en el aparato. El repintado de más (como mucho dos al día) espera el visto bueno del dueño |
 | **55 · Encuentros raros y visitas** (256–266) | Visitas de fuera y encuentros raros | **Opus** (base) · Fable | Algunas están marcadas «dudoso»: revisar con el dueño antes |
 | **56 · La cumbre y «Tú», a tu ritmo** (267–272) | La cumbre y «Tú» según el ritmo de compra | **Opus** (base) · Fable | 272: «Tú» sentado fuera de la carpa mirando el cielo (pose nueva, de Fable) |
 | **44 · Lluvia y verano** (la parte de Fable) | 168 el nubarrón, 169 el cielo de cada mes (colores), 170 más meses en flor (cortez, pascuas) | **Fable** | Los colores del cielo son lo más afinado de la app: cambios del 5 al 10 % con capturas de cada mes |
@@ -38,6 +38,7 @@ Mientras no haya límite de Fable, Opus puede seguir con **54, 55 y 56** (solo l
 - **45 · el cayuco (51):** desde las 9:00 el pescador (52) está en el pueblo pero el cayuco sigue con él dentro todo el día.
 - **44 · las tardes de costumbre sin lluvia** (domingo de la mejenga, sábado de atolada, tardes de fiesta): lo dejé como el agente lo hizo; con `COSTUMBRES.aguacero = false` vuelve a como era.
 - **El punto flojo del 64** (rango no pegado al gráfico con «Todo» y escala logarítmica a 390 px: 277 → 275 px).
+- **54 · la memoria del día** (1 dic 2026): el repintado de los vecinos cuando cambia la memoria (como mucho dos veces más al día, como el animal del 46); el perro que de 4:30 a 6:00 ya no acompaña al panadero (duerme donde hubo comida o cariño); la mesa de Nochebuena «vacía» con sus platos. Ver [54](54-la-memoria-del-dia.md), «Decidido».
 - **302**, **las poses de «Tú» para la lectora** y **el ancho del saldo de 1100 a 1599 px**.
 - **E · repetir la simulación del ánimo con el histórico real de producción.**
 - **Confirmar con la familia** lo religioso y de duelo (posadas, Semana Santa, Difuntos, inditos, tecolote), y los nombres «Siete Cabritas» y «Alacrán».
