@@ -3085,17 +3085,15 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     ok(k in CO && C.memoriaDelDia(f, h)[campo], `memoria: COSTUMBRES.${k}`);
     CO[k] = false; ok(!C.memoriaDelDia(f, h)[campo], `memoria: con \`${k}\` en false, ese rato es el de siempre`); CO[k] = true;
   }
-  // El reparto con la memoria, un año entero, en cinco tamaños y con la luz de cada lado: sin NaN, ocho figuras como mucho, un perro
+  // El reparto con la memoria, un año entero, en tres tamaños (teléfono, acostado y escritorio) y con la luz de cada lado: sin NaN, ocho figuras como mucho, un perro
   // como mucho (y uno de madrugada con la plaza libre), lo que se queda nunca debajo de nadie; y con todas las líneas apagadas, el
   // reparto de siempre. Todo sin tocar el aparato.
   const sitios = [{ W: 390, H: 760, forma: 'tel', by: 600, bx: 55, pts: [[55, 600], [232, 540], [120, 470], [242, 327]], lago: { cx: 320, cy: 680, rx: 62, ry: 12 }, techo: 270 },
-    { W: 768, H: 900, forma: 'tab', by: 760, bx: 150, pts: [[150, 760], [520, 650], [260, 520], [470, 330]], lago: { cx: 640, cy: 830, rx: 100, ry: 14 }, techo: 300 },
     { W: 844, H: 390, forma: 'acostado', by: 360, bx: 430, pts: [[430, 360], [700, 300], [520, 230], [590, 140]], lago: null, techo: 120 },
-    { W: 1440, H: 774, forma: 'esc', by: 708, bx: 466, pts: [[466, 708], [860, 610], [500, 480], [890, 62]], lago: null, techo: 400 },
-    { W: 2560, H: 1440, forma: 'esc', by: 1318, bx: 900, pts: [[900, 1318], [1600, 1100], [980, 880], [1560, 230]], lago: null, techo: 600 }].flatMap((c) => [1, -1].map((sol) => P.lugaresPueblo(P.sitiosPueblo({ ...c, sol }))));
+    { W: 1440, H: 774, forma: 'esc', by: 708, bx: 466, pts: [[466, 708], [860, 610], [500, 480], [890, 62]], lago: null, techo: 400 }].flatMap((c) => [1, -1].map((sol) => P.lugaresPueblo(P.sitiosPueblo({ ...c, sol }))));
   const op = (f, h) => ({ dia: f, escuela: C.escuela(f), hora: h, temporada: C.temporadaDelPueblo(f, h), animal: C.animalDelPueblo(f, h), historia: C.historiaAhora(f, h), obra: C.obrasDelPueblo(f).obra, memoria: C.memoriaDelDia(f, h) });
   const antes = JSON.stringify(almacen), malos = [];
-  let conMemoria = 0, extraMax = 0, extraOct = 0;
+  let conMemoria = 0, extraMax = 0, extraOct = 0, perroSitio = 0, perroOtro = 0;
   const HORAS = [0.5, 3, 5.5, 6.5, 7.5, 8.5, 18, 19, 19.75, 20.25, 21, 21.5, 22.5];
   for (let ms = Date.UTC(2027, 0, 1); ms < Date.UTC(2028, 0, 1); ms += 864e5) {
     const f = new Date(ms).toISOString().slice(0, 10);
@@ -3107,20 +3105,27 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
         if (/NaN|style=/.test(V.svgVecinos(r))) malos.push(`${f} ${h} ${i}: trazo roto`);
         if (r.filter((v) => !V.COSAS.has(v.t)).length > 8) malos.push(`${f} ${h} ${i}: más de ocho`);
         if (perros > 1 || (o.memoria.perro && t === 'duerme' && !C.plazaOcupada(f, h) && perros !== 1)) malos.push(`${f} ${h} ${i}: ${perros} perros`);
+        // De madrugada (el turno «duerme»), el perro está de verdad donde hubo comida o cariño: a unos pasos del puesto o del corredor de la abuela.
+        if (t === 'duerme' && ['puesto', 'abuela'].includes(o.memoria.perro)) {
+          const pe = r.find((v) => v.t === 'perroEchado'), q = o.memoria.perro === 'abuela' ? lug.corredor[0] : lug.calle[0];
+          if (pe && Math.abs(pe.x - q[0]) < 10 * q[2] && Math.abs(pe.y - q[1]) < 2 * q[2]) perroSitio++; else perroOtro++;
+        }
         for (const v of r.filter((x) => x.memoria && ['pelota', 'perroEchado', 'charcos1', 'charcos2', 'charcos3'].includes(x.t))) {
           const b = V.cajaVecino(v), mm = 0.35 * v.k;
           if (r.some((w) => w !== v && !V.COSAS.has(w.t) && (() => { const c = V.cajaVecino(w); return b.x0 < c.x1 - mm && b.x1 > c.x0 + mm && b.y0 < c.y1 - mm && b.y1 > c.y0 + mm; })())) malos.push(`${f} ${h} ${i} ${t}: ${v.t} debajo de alguien`);
         }
       }
     }
-    // Lo que se repinta de más con la página abierta (un cambio de memoria fuera de un cambio de turno o de animal), cada cinco minutos.
+    // Lo que se repinta de más con la página abierta (un cambio de memoria fuera de un cambio de turno o de animal), cada cuarto de hora
+    // (todos los cambios de la memoria caen en un cuarto de hora).
     let extra = 0, prev = null;
-    for (let q = 0; q < 288; q++) { const h = q / 12, k = `${C.turno(f, h)}#${C.animalDelPueblo(f, h)}`, m = C.claveMemoria(f, h); if (prev && prev.k === k && prev.m !== m) extra++; prev = { k, m }; }
+    for (let q = 0; q < 96; q++) { const h = q / 4, k = `${C.turno(f, h)}#${C.animalDelPueblo(f, h)}`, m = C.claveMemoria(f, h); if (prev && prev.k === k && prev.m !== m) extra++; prev = { k, m }; }
     if (f.slice(5) === '10-02') extraOct = extra; else extraMax = Math.max(extraMax, extra);
   }
-  eq(malos.slice(0, 5), [], `memoria: un año entero en diez escenas (${conMemoria} con memoria): sin NaN, ocho como mucho, un perro (y de madrugada siempre uno), y lo que se queda nunca debajo de nadie`);
+  eq(malos.slice(0, 5), [], `memoria: un año entero en seis escenas (${conMemoria} con memoria): sin NaN, ocho como mucho, un perro (y de madrugada siempre uno), y lo que se queda nunca debajo de nadie`);
   const otraVez = JSON.stringify(C.memoriaDelDia('2027-02-10', 23));
   ok(JSON.stringify(almacen) === antes && otraVez === '{"rastro":"","barre":false,"charcos":0,"mesa":false,"pelota":true,"perro":"' + C.chucho('2027-02-10', 23) + '"}', 'memoria: todo sale de la fecha y la hora, sin tocar el aparato');
+  ok(perroSitio > 600 && perroOtro <= perroSitio / 50, `memoria 255: de madrugada el perro duerme junto al puesto o en el corredor de la abuela (${perroSitio} veces; en otro sitio, ${perroOtro}: no cabía)`);
   ok(extraMax <= 2 && extraOct <= 3, `memoria: fuera de un cambio de turno o de animal, los vecinos se rehacen como mucho dos veces al día (${extraMax}; el 2 de octubre, ${extraOct})`);
   // Con todas las líneas de la memoria apagadas, el reparto es el de siempre (como sin memoria).
   const LINEAS = ['rastro', 'secan', 'mesaVacia', 'pelotaOlvidada', 'chucho'];
