@@ -258,7 +258,7 @@ const PESOS = [
   ['campamento 46: luna y estrellas', 40], // 12 comprobaciones (estimado: algo más que el 45)
   ['campamento 44: lluvia y verano', 36], // 12 comprobaciones (estimado: como el 46)
   ['campamento 53C: historias de varios dí', 40], // 12 comprobaciones (estimado: como el 44)
-  ['campamento 54: la memoria del día (los', 30], // 10 comprobaciones (estimado: algo menos que el 53C)
+  ['campamento 54: la memoria del día (los', 30], // 12 comprobaciones (medido el 1 dic 2026: 26 s; se deja en 30 para no mover el reparto de las partes)
   ['campamento 40: el día entero del pueblo', 202], // 37 comprobaciones (medido el 25 nov 2026)
   ['campamento 52: vecinos con oficio', 111], // 22 comprobaciones (medido el 25 nov 2026)
   ['campamento 49: el pueblo se mueve 2', 100], // 25 comprobaciones (medido el 25 nov 2026)
@@ -7650,8 +7650,9 @@ try {
         // Un miércoles de octubre (escuela): por la mañana sin oseznos; por la tarde, los cinco con su pelota (44: es tarde de lluvia: los
         // oseznos bajo el corredor y los paraguas); de noche, nadie.
         // (40) Al amanecer, en el teléfono, puede bajar además la del cantón por el camino real (144): hasta cuatro. (52) Y el sacristán
-        // en la puerta de la iglesia: hasta cinco.
-        for (const [hora, turno, min, max] of [[6, 'amanece', 2, 5], [9, 'manana', 3, 5], [12.5, 'siesta', 2, 3], [15, 'tp-lluvia', 5, 8], [19, 'pupusas', 3, 5], [23, 'duerme', 0, 0]]) {
+        // en la puerta de la iglesia: hasta cinco. (54, idea 250) A las 19:00 de esa tarde de lluvia aún quedan dos charcos y un osezno
+        // saltando en ellos: hasta seis.
+        for (const [hora, turno, min, max] of [[6, 'amanece', 2, 5], [9, 'manana', 3, 5], [12.5, 'siesta', 2, 3], [15, 'tp-lluvia', 5, 8], [19, 'pupusas', 3, 6], [23, 'duerme', 0, 0]]) {
           const t = await entrar(navegador, anio, ADMIN, { hora, viewport: { width: w, height: h } }, conLs('2026-10-14', { 'libro.efectos': 'esenciales' }));
           await cerrar(t.p);
           const r = await pueblo(t.p);
