@@ -4889,6 +4889,9 @@ html[data-cielo="noche"] .v-vo-som { fill: color-mix(in oklab, var(--oso-pelo) 4
 .v-vo-pie { fill: var(--monte-sombra); fill-opacity: 0.34; }
 .v-vo-brasa { fill: #e8742c; fill-opacity: 0.85; }
 html:is([data-cielo="noche"], [data-cielo="atardecer"]) .v-vo-brasa { fill: #ffb347; fill-opacity: 1; }
+/* (Campamento 57) La máscara y el cinturón del osezno de capa verde de diciembre: un gris de metal más oscuro que el pelo blanco (si
+   no, a la talla del pueblo se confundiría con la cara), que sigue a la hora como la ropa. */
+.v-vo-metal { fill: color-mix(in oklab, #8d98a5 calc(var(--v-luz) + 22% + var(--vo-noche, 0%)), var(--monte-sombra)); }
 
 /* ---------------------------------------------------------------- Campamento 37 · El pueblo se mueve
    La capa del vecino (montana.js: capaVecino): el que se mueve vive en su <svg> pequeño, encima del dibujo grande y debajo del frente,

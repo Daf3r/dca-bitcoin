@@ -297,7 +297,9 @@
     cine: true, // 261 · un sábado al mes de noviembre a abril, de 19:30 a 21:30, cine en una sábana en la plaza
     viajero: true, // 262 · una vez al mes, un martes, de 8:00 a 17:45, un viajero de paso: llega, come donde la tortillera, mira la iglesia y se va
     telescopio: true, // 263 · la noche de luna nueva, de 19:30 a 21:00, un vecino con su telescopio y los oseznos en fila en la plaza
-    raros: true, // 264 · los raros de la madrugada (el cusuco, el tacuazín) en el sitio del tecolote, cuando tengan dibujo (hoy, solo el tecolote)
+    // (Campamento 57) El disfraz de diciembre (con `false`, el osezno va como siempre: nadie más cambia).
+    disfrazDiciembre: true, // del 1 al 31 de diciembre de 2026, un osezno del pueblo anda de caballerito: capa verde y máscara de metal
+    raros: true, // 264 ·los raros de la madrugada (el cusuco, el tacuazín) en el sitio del tecolote, cuando tengan dibujo (hoy, solo el tecolote)
     primerAguacero: true, // 265 · a mediados de mayo, de 15:00 a 16:00, el primer aguacero: medio pueblo en la calle mirando el cielo
     // (Campamento 56) La cumbre y «Tú», a tu ritmo (con `false`, como antes).
     baul: true, // 267 · junto a los osos de la cumbre, un solo objeto a la vez (con `false`, lo plantado de antes: todo lo del día a la vez)
@@ -522,6 +524,8 @@
   // ---------------------------------------------------------------------------------------------------- (Campamento 44) lluvia y verano
   /** (167) La canícula: del 15 de julio al 15 de agosto (fechas fijas y aproximadas: la de verdad cambia cada año). */
   const canicula = (f) => COSTUMBRES.canicula && f.slice(5) >= '07-15' && f.slice(5) <= '08-15';
+  /** (Campamento 57) ¿Anda hoy un osezno disfrazado de capa y máscara? Solo la fecha (nunca las cuentas): diciembre de 2026, del 1 al 31. */
+  const disfrazDelDia = (f) => Boolean(COSTUMBRES.disfrazDiciembre && f && f >= '2026-12-01' && f <= '2026-12-31');
   /**
    * (165, 167) ¿Llueve esta tarde? La lluvia de calendario (la misma regla de la llovizna de siempre, nunca el clima real): en la época
    * lluviosa, salvo en la canícula y salvo las tardes que tienen su costumbre (la mejenga del domingo, la atolada del sábado, la tarde de
@@ -1438,5 +1442,5 @@
   setInterval(() => { if (document.visibilityState === 'visible' && horaTemporal === null) aplicar(); }, 300_000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplicar(); });
   window.libroCielo = { dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, verdor, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
-    director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, baul: BAUL, baulDeLaCumbre, relevoDelBaul, nocheDeTu, animalDelPueblo, poseValle, valle: VALLE, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
+    director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, disfrazDelDia,llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, baul: BAUL, baulDeLaCumbre, relevoDelBaul, nocheDeTu, animalDelPueblo, poseValle, valle: VALLE, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
 })();

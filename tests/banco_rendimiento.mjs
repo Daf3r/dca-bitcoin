@@ -104,6 +104,9 @@ const CASOS = [
   { caso: 'atardecer, de espaldas', dia: '2026-11-25', hora: 17.75, declara: 824 },
   { caso: 'abril, sombrero', dia: '2027-04-14', hora: 12, declara: 819 },
   { caso: 'diciembre, oso de nieve', dia: '2026-12-10', hora: 12, declara: 870 },
+  // (Campamento 57) Todo diciembre de 2026, un osezno de los de siempre va de capa verde y máscara de metal: +1 nodo (el trazo `metal`)
+  // cuando sale un osezno de pie; mismo reparto, quieto. La tarde de la pelota de un martes de diciembre (medido el 1 dic 2026: 864).
+  { caso: 'diciembre, el osezno de capa', dia: '2026-12-08', hora: 15.5, declara: 864 },
   // (Campamento 42) Las fiestas del resto del año: el momento grande de cada fecha (otro reparto de los mismos trazos; lo que sube es
   // algún tono que un día cualquiera no sale a esa hora: la brasa de los farolitos y las velitas, el rojo de la piñata).
   { caso: 'Ramos, misa con palmas', dia: '2026-03-29', hora: 8.5, declara: 814 },
