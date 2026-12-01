@@ -35,6 +35,9 @@
 5. **60 · el nodo**, cuando el dueño dé la URL.
 Mientras no haya límite de Fable, Opus puede seguir con **54, 55 y 56** (solo la base), tal como se hizo con el 53C.
 
+### Encargo del dueño para Fable (1 dic 2026): mirar todo, a fondo
+El dueño pidió que Fable **analice a profundidad todo el arte visual** y diga cómo mejorarlo: el paisaje (montaña, cielo, valle, pueblo, capas), el clima (lluvia, neblina, canícula, luna y estrellas), los eventos y las fiestas (la Navidad entera, las fiestas del año, las temporadas, las historias de varios días, las visitas, la memoria del día), los animales, los vecinos y «Tú», los osos de la cumbre y los de la interfaz. No es solo dibujar lo que quedó en el 65: es una pasada general sobre todo lo que Opus dejó, como siguen los campamentos después de Opus, empezando por la crítica de partida (65b). **El osezno de capa y máscara (57)** entra en esa pasada: el dueño quiere que se parezca de verdad al personaje de la película de diciembre; Opus no quiso copiarlo y dejó un disfraz propio (un caballerito), así que Fable decide cuánto acercarlo y cómo, siempre sin nombres ni logos en ningún texto de la app (la app es privada de la familia). Las decisiones de arte las toma Fable; el dueño aprueba sobre capturas.
+
 ## 5. Decisiones abiertas del dueño (no bloquean a Opus)
 - **45 · el cayuco (51):** desde las 9:00 el pescador (52) está en el pueblo pero el cayuco sigue con él dentro todo el día.
 - **44 · las tardes de costumbre sin lluvia** (domingo de la mejenga, sábado de atolada, tardes de fiesta): lo dejé como el agente lo hizo; con `COSTUMBRES.aguacero = false` vuelve a como era.
