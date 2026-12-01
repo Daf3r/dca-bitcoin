@@ -9,6 +9,19 @@ import { ofrecerAvisos } from './cuenta.js';
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    // (67b, la pasada general de Fable) Los oseznos con ojos, el disfrazado fuera del pino, el oso de nieve que se empieza con dos bolas,
+    // los regalos más grandes y la semana de la cumbre (libro, naipes, termo, binoculares). Resume también la 67a (2026-12-zi).
+    id: '2026-12-zj',
+    items: [
+      'Todo diciembre, un osezno del pueblo anda disfrazado: capucha y capa verdes, y máscara plateada. Ya no se pierde delante del pino.',
+      'Los oseznos del pueblo ya tienen ojitos.',
+      'El oso de nieve de la cumbre empieza con dos bolas; el día 8 ya tiene cabeza y cara.',
+      'Los regalos del 25 son más grandes y llevan su moña.',
+      'Los osos de la cumbre dejan algo en la nieve: lunes un libro, miércoles naipes, viernes un termo y domingo los binoculares.',
+      'El día que el libro cruza una etapa, se toman un chocolate: tres tazas a sus pies.',
+    ],
+  },
+  {
     // (67a, la primera tanda de Fable) El osezno de diciembre, redibujado (capucha en punta, capa y máscara plateada); la cara del oso de
     // nieve y las tazas con asa al pie de los osos. Resume también el osezno y la cumbre a tu ritmo (2026-12-zh y 2026-12-zg).
     id: '2026-12-zi',

@@ -5000,6 +5000,15 @@ html[data-turno="nb-doce"] .osos[data-baul] ~ .c-plantado { display: none; }
 .c-tazas-azul { fill: color-mix(in oklab, #2f5fa8 88%, var(--monte-sombra)); }
 .c-tazas-amarilla { fill: color-mix(in oklab, #e3a92a 88%, var(--monte-sombra)); }
 .c-tazas-vapor { fill: none; stroke: #8d97a8; stroke-opacity: 0.75; }
+/* (67b; 56 · 271) La semana de la cumbre: el libro, los naipes, el termo y los binoculares. De día (de 22:00 a 5:00 los osos duermen: se guardan). */
+.c-sem-rojo { fill: color-mix(in oklab, #c8452f 88%, var(--monte-sombra)); }
+.c-sem-azul { fill: color-mix(in oklab, #2f5fa8 88%, var(--monte-sombra)); }
+.c-sem-verde { fill: color-mix(in oklab, #2e7d5b 88%, var(--monte-sombra)); }
+.c-sem-crema { fill: color-mix(in oklab, #f3e6c4 90%, var(--monte-sombra)); }
+.c-sem-gris { fill: color-mix(in oklab, #97a3b4 88%, var(--monte-sombra)); }
+.c-sem-oscuro { fill: color-mix(in oklab, #2b2a33 82%, var(--nieve-sb)); }
+.c-sem-celeste { fill: color-mix(in oklab, #9fd0ea 88%, var(--monte-sombra)); }
+html[data-cumbre="duermen"] .c-semana { display: none; }
 .osos.sin-nieve ~ .c-plantado { opacity: 0; }
 .osos[visibility="hidden"] ~ .c-plantado { visibility: hidden; }
 

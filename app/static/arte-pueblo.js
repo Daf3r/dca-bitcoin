@@ -188,6 +188,8 @@ export function lugaresPueblo(sit) {
       const w = (sit.forma === 'tel' || sit.forma === 'acostado' ? 24 : 30) * k, cx = q.x + w * 0.42;
       lug.banca.push([cx + w * 0.2, yg + 0.5 * k, k]);
       lug.techoPlaza = yg - (q.alto ?? 99) * k; // (53C) hasta dónde puede subir lo que se levanta en la plaza (lo que deja el sendero)
+      // (67b) La falda del pino de Navidad (su piso de abajo, `pinoPlaza`): para que el osezno disfrazado de verde no se elija delante de él.
+      { const kp = k * 1.05 * Math.min(1, (q.alto ?? 36) / 36); lug.pino = { x0: cx - 9.4 * kp, x1: cx + 9.4 * kp, y1: yg - 0.6 * k - 1.6 * kp }; }
       // (Campamento 45, idea 173) La rama baja del árbol de la plaza, del lado del astro y dentro de su copa: donde se posa el tecolote.
       lug.rama.push([cx + sol * 2.2 * k, yg - 7.8 * k, k]);
       // (36) Frente al nacimiento de Navidad, del lado contrario al astro y con aire (no lo tapan).

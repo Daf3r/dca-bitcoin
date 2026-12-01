@@ -8393,7 +8393,7 @@ try {
       localStorage.setItem('libro.dia', dd); localStorage.setItem('libro.hora', String(hh)); window.libroCielo.aplicar(); await new Promise((r) => setTimeout(r, 900));
       const host = document.getElementById('montana'), g = host.querySelector('#m-osos');
       const vis = (e) => { for (let x = e; x && x !== host; x = x.parentElement) { const cs = getComputedStyle(x); if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false; } return true; };
-      const KINDS = { nieve: '.c-nieve-oso', regalos: '.c-regalo', bandera: '.c-patria', paraguas: '.c-lluvia', globo: '.c-globo', tazas: '.c-tazas', sombrero: '#m-osos .oso-sombrero' };
+      const KINDS = { nieve: '.c-nieve-oso', regalos: '.c-regalo', bandera: '.c-patria', paraguas: '.c-lluvia', globo: '.c-globo', tazas: '.c-tazas', semana: '.c-semana', sombrero: '#m-osos .oso-sombrero' };
       const vistos = Object.entries(KINDS).filter(([, s]) => [...host.querySelectorAll(s)].some(vis)).map(([k]) => k);
       const caja = (els) => { const rs = els.map((e) => e.getBoundingClientRect()).filter((r) => r.width); return rs.length ? { x0: Math.min(...rs.map((r) => r.left)), y0: Math.min(...rs.map((r) => r.top)), x1: Math.max(...rs.map((r) => r.right)), y1: Math.max(...rs.map((r) => r.bottom)) } : null; };
       const toca = (a, b) => a && b && Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.5 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.5;
@@ -8407,12 +8407,12 @@ try {
     const anio = await servidor('anio');
     try {
       const MOM = [['2026-12-10', 12, '0', 'nieve'], ['2026-12-10', 12, '1', 'tazas'], ['2026-12-24', 12, '0', 'nieve'], ['2026-12-24', 23.8, '0', 'nieve', 'regalos'], ['2026-12-25', 12, '0', 'regalos'], ['2026-12-25', 12, '1', 'tazas'],
-        ['2026-09-14', 15, '0', 'bandera'], ['2026-09-14', 15, '1', 'tazas'], ['2027-04-14', 12, '0', 'sombrero'], ['2027-06-08', 12, '0', 'globo'], ['2026-11-23', 12, '0', 'libro', '']];
+        ['2026-09-14', 15, '0', 'bandera'], ['2026-09-14', 15, '1', 'tazas'], ['2027-04-14', 12, '0', 'sombrero'], ['2027-06-08', 12, '0', 'globo'], ['2026-11-23', 12, '0', 'libro', 'semana'], ['2026-11-25', 12, '0', 'cartas', 'semana'], ['2026-11-27', 12, '0', 'termo', 'semana'], ['2026-11-22', 12, '0', 'binoculares', 'semana'], ['2026-11-23', 23, '0', 'libro', '']]; // (67b) lo de la semana ya tiene dibujo; de noche, mientras duermen, se guarda
       for (const [w, alto] of [[320, 640], [390, 844], [768, 1024], [1440, 900], [1920, 1080], [2560, 1440]]) {
         const t = await entrar(navegador, anio, ADMIN, { hora: 12, viewport: { width: w, height: alto } }, conLs({ 'libro.dia': '2026-11-25', 'libro.efectos': 'todos' }));
         await cerrar(t.p);
         const malos = [];
-        let tazasVistas = 0;
+        let tazasVistas = 0, semanaVista = 0;
         for (const [d, h, ch, toca, ve = toca] of MOM) {
           const r = await mira(t.p, d, h, ch);
           if (r.baul !== toca) malos.push(`${d} ${h}${ch === '1' ? ' (etapa)' : ''}: tocaba ${toca}, dice ${r.baul}`);
@@ -8421,9 +8421,11 @@ try {
           if (w <= 500 && r.nodos >= 1000) malos.push(`${d} ${h}: ${r.nodos} nodos`);
           if (r.osos > 46) malos.push(`${d} ${h}: osos ${r.osos}`);
           if (toca === 'tazas' && r.tazas) tazasVistas++;
+          if (ve === 'semana' && r.vistos[0] === 'semana') semanaVista++;
         }
         eq(malos, [], `56 a ${w} px (267): cada día un solo objeto junto a los osos (el más raro: las tazas sobre todo; el 24, los regalos a las doce), fuera de su grupo, sin NaN ni estilos, sin tapar a ningún oso, a «Tú» ni un rótulo`);
         if (w === 390 || w === 1440) ok(tazasVistas === 3, `56 a ${w} px (268): las tres tacitas salen el día de la etapa, también el 10 de diciembre, el 25 y el 14 de septiembre (${tazasVistas} de 3)`);
+        if (w === 390 || w === 1920) ok(semanaVista === 4, `56 a ${w} px (271, 67b): el libro, los naipes, el termo y los binoculares salen en su día (${semanaVista} de 4)`);
         ok(t.consola.length === 0, `56 a ${w} px: consola limpia (${t.consola.slice(0, 2)})`);
         await t.ctx.close();
       }
