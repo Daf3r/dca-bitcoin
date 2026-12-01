@@ -69,7 +69,12 @@ Banco `--rapido` (390×664, mil compras), entero, antes (el del 67a: el árbol d
 - La luz de la montaña y los ojos de los oseznos: 0 nodos (solo cifras de CSS y piezas en un trazo que ya existía).
 
 ## Verificado
-VERIFICADO
+- `test_lib`: 1373 comprobaciones, en verde. **Pruebas nuevas**: en el bloque del 57, el disfrazado es el primer osezno fuera del pino (en todos los momentos de diciembre de la prueba) y casi siempre hay uno fuera; los oseznos tienen tres piezas de rasgo (la nariz y dos ojitos) y el vendado, una.
+- `test_ui` entero por partes (`PARTE=k/6`, una a la vez, sin nada más corriendo): 532 + 413 + 516 + 487 + 472 + 474, en verde. **Pruebas cambiadas a propósito**: el bloque «campamento 56» (lo de la semana ya se ve: `semana: '.c-semana'`; el libro, los naipes, el termo y los binoculares salen en su día a 390 y 1920 px, y de noche, mientras duermen, nada) y el del 47 (el miércoles 25 de noviembre hay naipes, de 4 a 5 trazos; el día sin nada es ahora el martes 24). La parte 3 se repitió sola después de ese cambio (la primera vez falló justo ahí: esperaba la cumbre vacía un miércoles).
+- Banco `--rapido` antes y después (arriba), `tsc`, Biome (0 avisos) y `comprobar_recorte`: en verde. axe: 348 estados, sin violaciones.
+- `test_api`: corre en verde hasta «Espacio en disco» (línea 1649: «con 500 MB libres avisa»), donde se detiene en este sandbox igual que en la base (54 al 67a); lo que va después de esa línea no corre aquí. No se tocó Python ni la API, ni hay módulos o iconos nuevos.
+- A mano, con capturas (yo las miré): la escena tal como se abre, el pueblo de cerca y la cumbre de cerca en 33 momentos a 390, 1440 y 1920 px (de las 6:00 a las 23:55, el 1, 8, 13, 18, 24, 25 y 31 de diciembre, el 1 y 6 de enero, julio con lluvia y charcos, noviembre, septiembre y abril, y los cuatro días de la semana de la cumbre), más 768 px y el tema oscuro en los momentos de diciembre. **Nada montado**: ninguna pieza nueva toca a un oso, a «Tú», un rótulo ni el sendero; todo lo de la cumbre queda sobre la nieve y dentro de la silueta (nada contra el cielo); el disfrazado, fuera del pino. «Qué hay de nuevo» a 360×640, con letra normal y grande.
+- **No se corrieron**: los barridos, Lighthouse (en rojo en `main` por el corredor: ver 66) ni la regresión visual (sus capturas cambian a propósito: la luz de la montaña toca todas).
 
 ## Sin probar aquí
 - iPhone real y Safari (WebKit): los ojitos de los oseznos a su tamaño con la luz real, los regalos y las dos bolas en la cumbre. Todo son trazos quietos, sin animación nueva.

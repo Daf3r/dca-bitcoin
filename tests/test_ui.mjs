@@ -7435,10 +7435,10 @@ try {
       const so = await ver(t.p, '.oso-sombrero');
       ok(so <= 1 && (await t.p.evaluate(() => document.documentElement.dataset.cumbre)) === 'sol', `47 (189) al mediodía de abril, el grande con su sombrero si su copa cabe (${so})`);
       // Lo plantado, según el día: el oso de nieve de diciembre y la banderita de septiembre (si caben); fuera del grupo de los osos.
-      for (const [dia, hora, sel] of [['2026-12-10', 12, '.c-nieve-oso'], ['2026-09-14', 15, '.c-patria'], ['2026-11-25', 12, '.c-plantado']]) {
+      for (const [dia, hora, sel] of [['2026-12-10', 12, '.c-nieve-oso'], ['2026-09-14', 15, '.c-patria'], ['2026-11-25', 12, '.c-semana'], ['2026-11-24', 12, '.c-plantado']]) { // (67b) el miércoles 25, los naipes de la semana de la cumbre; el martes 24, nada
         await ir(t.p, dia, hora);
         const r = await t.p.evaluate((sel) => { const h = document.getElementById('montana'), pl = [...h.querySelectorAll('.c-plantado')]; return { n: h.querySelectorAll(sel).length, dentro: Boolean(h.querySelector('#m-osos .c-plantado')), nan: pl.some((e) => /NaN/.test(e.getAttribute('d'))), estilo: pl.some((e) => e.hasAttribute('style')) }; }, sel);
-        ok(!r.dentro && !r.nan && !r.estilo && (dia === '2026-11-25' ? r.n === 0 : r.n <= 3), `47 lo plantado el ${dia}: ${r.n} trazos, fuera del grupo de los osos, sin NaN ni estilos (${JSON.stringify(r)})`);
+        ok(!r.dentro && !r.nan && !r.estilo && (dia === '2026-11-24' ? r.n === 0 : r.n <= (sel === '.c-semana' ? 5 : 3)), `47 lo plantado el ${dia}: ${r.n} trazos, fuera del grupo de los osos, sin NaN ni estilos (${JSON.stringify(r)})`);
       }
       // (229) Cuando alguien camina en el pueblo, uno de la cumbre mira hacia allá (y solo uno); con «esenciales», nadie.
       await ir(t.p, '2026-11-25', 12);
