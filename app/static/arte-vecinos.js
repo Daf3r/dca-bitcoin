@@ -304,12 +304,28 @@ const TIPOS = {
     ...mv([...cuerpo(), ...brazos(1, 0), ...camisa(r), ...cabeza(), ['r1', p([-1.6, -8.0], [1.6, -8.0], [0, -11.2])], ['r2', e(0, -11.3, 0.5)]], 0, -4.6)],
   malabar: (r) => [...cuerpo(), ...brazos(1, 1), ...pantaloncito(r), ...cabeza(0, 0, false), ['r1', e(-2.6, -10.6, 0.6)], ['r2', e(0, -12.0, 0.6)], ['r0', e(2.6, -10.6, 0.6)]],
   aserrin: () => [['palma', e(0, -0.2, 7.6, 1.3)], ['pelo2', e(-2.4, -0.4, 1.6, 0.22)]],
+  // ---- (Campamento 55) Visitas de fuera: los personajes de las maquetas aprobadas (`prototipo-vida5.patch`: s-foto, s-boda, s-paletero),
+  // tal cual, en la misma talla y los mismos tonos (0 nodos: van en los trazos de siempre). Lo que falta (el telescopio, la sábana con su
+  // luz, el maletín del viajero, el cusuco, el tacuazín, el arroz en el atrio) espera su dibujo: 65, Fable.
+  // (258) El fotógrafo con su cámara de cajón en su trípode y el caballito de madera donde posa un osezno.
+  fotografo: (r) => [...mv([...cuerpo(), ...brazos(), ...camisa(r), ...cabeza(), ...sombrero()], -3.6),
+    ['rasgo', p([0.9, 0], [1.2, 0], [2.6, -5.0], [2.3, -5.0])], ['rasgo', p([4.1, 0], [4.4, 0], [3.0, -5.0], [2.7, -5.0])], ['rasgo', p([2.5, 0], [2.8, 0], [2.8, -5], [2.5, -5])],
+    ['rasgo', p([1.0, -7.8], [4.3, -7.8], [4.3, -5.0], [1.0, -5.0])], ['palma', e(4.5, -6.4, 0.5, 0.85)], ['r1', p([0.2, -8.1], [1.9, -8.1], [1.5, -4.4], [-0.1, -4.7])]],
+  caballito: () => [['palma', p([-2.6, -3.2], [1.4, -3.4], [2.0, -5.6], [3.2, -5.9], [3.6, -4.6], [2.7, -4.3], [2.2, -2.0], [1.8, 0], [1.3, 0], [1.2, -1.8], [-1.8, -1.8], [-2.0, 0], [-2.5, 0], [-2.6, -1.6], [-3.4, -0.9], [-3.3, -2.4])],
+    ['r1', p([-1.2, -3.5], [0.6, -3.6], [0.5, -2.6], [-1.1, -2.5])], ['rasgo', e(2.9, -5.2, 0.22)]],
+  // (259) La boda: los novios (ella de blanco con su velo, él de oscuro, con su ramito) y las vecinas que echan arroz.
+  novios: () => [...mv([...cuerpo(), ['pelo2', vestido('x')[0][1]], ...cabeza(0.35, 0), ['pelo2', p([-2.7, -7.6], [-1.5, -8.3], [-2.0, -3.0], [-3.7, -1.2])]], -1.9),
+    ...mv([...cuerpo(), ['rasgo', camisa('x')[0][1]], ...cabeza(-0.35, 0)], 1.9), ['r1', e(-0.3, -3.3, 0.7)], ['r0', e(0.3, -2.8, 0.45)]],
+  arroz: (r) => [...cuerpo(), ...brazos(1, 1), ...vestido(r), ...cabeza(), ['pelo2', e(-3.6, -10, 0.25)], ['pelo2', e(-2.2, -11.2, 0.25)], ['pelo2', e(3.2, -10.6, 0.25)], ['pelo2', e(1.6, -11.6, 0.25)], ['pelo2', e(0, -10.4, 0.25)], ['pelo2', e(4.4, -9.2, 0.25)]],
+  // (260) El paletero a pie: la hielera al hombro y una paleta en la mano (sin carretón ni campana).
+  paletero: (r) => [...cuerpo(), ...brazos(0, 1), ...camisa(r), ...cabeza(), ...sombrero(), ['pelo2', p([-4.4, -4.8], [-1.7, -4.8], [-1.7, -1.6], [-4.4, -1.6])], ['azul', p([-4.4, -3.7], [-1.7, -3.7], [-1.7, -3.0], [-4.4, -3.0])],
+    ['rasgo', p([-1.7, -4.7], [-1.5, -4.9], [1.3, -4.5], [1.2, -4.25])], ['palma', p([2.15, -6.5], [2.35, -6.5], [2.35, -5.6], [2.15, -5.6])], ['r1', p([1.8, -8.2], [2.7, -8.2], [2.7, -6.5], [1.8, -6.5])]],
 };
 /** (Campamento 53C) Los horcones de la ramada y su techo de palma (maqueta `s-ramada`). */
 const RAMADA_HORCONES = [['palma', p([-8, 0], [-7.6, 0], [-7.6, -8], [-8, -8])], ['palma', p([7.6, 0], [8, 0], [8, -8], [7.6, -8])], ['palma', p([-2.6, -1.2], [-2.2, -1.2], [-2.2, -8.6], [-2.6, -8.6])], ['palma', p([2.6, -1.2], [3.0, -1.2], [3.0, -8.6], [2.6, -8.6])]];
 const RAMADA_TECHO = [['r0', p([-9, -7.6], [-4, -10.4], [5, -10.4], [9.2, -7.6], [9.2, -8.6], [5, -11.4], [-4, -11.4], [-9, -8.6])], ['r0', p([-9, -7.6], [9.2, -7.6], [5, -10.4], [-4, -10.4])]];
 /** (Campamento 53C) Lo que levanta una historia en la plaza o en la calle: ocupa su sitio (nadie se le pone encima ni delante). */
-export const ESTRUCTURAS = new Set(['ramadaHorcones', 'ramada', 'ramadaFiesta', 'palmas', 'panales', 'lona', 'carpa', 'aserrin']);
+export const ESTRUCTURAS = new Set(['ramadaHorcones', 'ramada', 'ramadaFiesta', 'palmas', 'panales', 'lona', 'carpa', 'aserrin', 'caballito']); // (55) el caballito del fotógrafo
 /** (Campamento 41) Lo que no es un vecino sino una cosa en el suelo: sin sombra de pie, no cuenta entre los ocho y no aparta a nadie. */
 export const COSAS = new Set(['pinata', 'velita', 'pelota', 'mesa', 'mesaCorta', 'volcancito', 'volcancitoApagado', 'polvora', 'tendedero', 'tendederoJueves', 'tendederoCorto', 'tendederoJuevesCorto', 'perroEchado', 'bicicleta', 'comal', 'olla', 'atarraya', 'escobaSola', 'porteria', 'gallo', 'zanates', 'garrobo', 'tecolote', 'charcos3', 'charcos2', 'charcos1', 'confeti', 'globoSuelto', ...ESTRUCTURAS]); // (45) los animales de aquí; (44 y 54) los charcos; (53C) lo de las historias; (54) los papelitos
 /** (Campamento 40) Sin sombra de pie, pero sí es un vecino (cuenta y aparta a los demás): la hamaca, con sus postes y el que duerme en ella. */
@@ -423,8 +439,9 @@ export const VECINOS = {
  * `escuela`: si ese día hay escuela (cielo.js: `escuela`); `canton`: [x, y, k, f], dónde va hoy por el camino real la que baja del
  * cantón (144; montana.js lo saca de la hora al dibujar el turno), o null. (Campamento E) `animo`: el del valle según la semana del
  * precio (lib.js: `ANIMOS`; 'calma', el de siempre). (Campamento 54) `memoria`: la memoria del día (cielo.js: `memoriaDelDia`), o null.
+ * (Campamento 55) `visita`: lo de una visita que va con los turnos de siempre (cielo.js: `visitaAhora`: el viajero y la víspera), o null.
  */
-export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela = true, canton = null, hora = null, animo = 'calma', temporada = null, animal = '', historia = null, obra = null, conOsezno = false, entrada = false, memoria = null } = {}) {
+export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela = true, canton = null, hora = null, animo = 'calma', temporada = null, animal = '', historia = null, obra = null, conOsezno = false, entrada = false, memoria = null, visita = null } = {}) {
   const mem = memoria;
   const L = [];
   const en = (sitio, i, tipo, extra = {}) => { const q = lug[sitio]?.[i]; if (q) L.push({ t: tipo, x: q[0] + (extra.dx ?? 0) * q[2], y: q[1] + (extra.dy ?? 0) * q[2], k: q[2], ...extra }); };
@@ -545,6 +562,24 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
     for (let j = 0; j < (posan ? 3 : 2); j++) enCasa(c, posan ? 'osezno' : 'oseznoArriba', { s: OSEZNO, r: j, dx: (j - (posan ? 1 : 0.5)) * 3.4, f: posan || j ? 1 : -1 });
     if (posan) enCasa(c, 'maestra', { r: 2, dx: 6.4, f: -1 });
   }
+  // ---- (Campamento 55, idea 262) El viajero: un oso de fuera, con sombrero y la camisa de un color que nadie del pueblo lleva (el azul
+  // del 15 de septiembre; su maletín espera su dibujo: 65). No camina por su cuenta: su sitio sale de la hora al dibujar el turno (como
+  // los vecinos con oficio). Llega por una punta de la calle (8:00), come junto a la tortillera (11:30), mira la iglesia desde el atrio
+  // (14:00; si llueve, bajo un corredor) y se va por la otra punta (16:00–17:45). Va antes que el turno: con ocho como mucho, no se
+  // queda fuera. `quien: 'viajero'`: al cambiar de turno puede ser el que camina a su sitio nuevo (49, 204).
+  const vj = visita?.viajero ?? '';
+  if (vj) {
+    const ruta = [...(lug.calle ?? [])].sort((p0, q0) => p0[0] - q0[0]), A = ruta[0], B = ruta.at(-1);
+    const pon = (q, extra) => { if (q) L.push({ t: 'campesino', x: q[0] + (extra.dx ?? 0) * q[2], y: q[1], k: q[2], r: 'azul', quien: 'viajero', viajero: vj, ...extra }); };
+    const alt = (...xs) => xs.filter(([s0, i0]) => lug[s0]?.[i0]);
+    if (vj === 'llega') pon(B, { dx: 3, f: -1, alt: alt(['calle', 1, 4], ['calle', 0, 8], ['calle', 1, -4], ['calle', 0, -6]) });
+    else if (vj === 'come') pon(lug.calle?.[0], { dx: 6.4, f: -1, alt: alt(['calle', 0, 9.6], ['calle', 0, -9.6], ['calle', 1, -4], ['calle', 1, 4], ['corredor', 1, 4], ['corredor', 0, -4.6]) });
+    else if (vj === 'mira') pon(lug.atrio?.[2], { f: 1, alt: alt(['atrio', 0], ['atrio', 4], ['atrio', 1], ['calle', 0, -6], ['calle', 1, 4]) });
+    else if (vj === 'seVa') pon(A, { dx: -3, f: -1, alt: alt(['calle', 0, -8], ['calle', 1, -4], ['calle', 1, 4], ['calle', 0, 6]) });
+    else if (vj === 'resguarda') pon(lug.corredor?.at(-1), { dx: 3, f: -1, alt: alt(['corredor', 0, 4.6], ['corredor', 1, 4]) });
+  }
+  // (55, idea 256) La víspera de una visita, con objetos: la tarde antes de la boda, una vecina lleva flores al atrio.
+  if (visita?.vispera === 'flores') en('atrio', 0, 'flores', { r: 1, vispera: true, alt: [['atrio', 1], ['atrio', 4], ['calle', 1, 4]] });
   // (241) Desde que nace, algunas tardes la vecina sale a su corredor con el osezno en brazos (de fondo: cielo.js, `conElOsezno`).
   if (conOsezno && !entrada && ['tarde', 'vuelta', 'tp-lluvia'].includes(t)) en('corredor', 1, 'bebe', { r: 1 });
   // (Campamento 54, 249) Lo que quedó de ayer: la mañana después de la piñata, los papelitos en la plaza (una cosa) y, desde las 7:00,
@@ -799,6 +834,58 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
     for (const [i, dx, dy] of [[0, 0, 0], [1, 0, 0.6], [3, 0.5, 0.8], [4, 0, 0.4], [5, 0, 0]]) en('plaza', i, 'oseznoSuelo', { s: OSEZNO, r: i % 3, dx, dy, f: i < 2 ? 1 : -1 });
     quien('tortillera', 'calle', 0, { t: 'sentado' }); quien('panadero', 'calle', 1, { t: 'sentado', f: -1 });
   }
+  // ---- (Campamento 55) Las visitas de fuera y los encuentros raros (cielo.js: `turnoVisita`): su turno, otro reparto de los mismos osos
+  // (los de la maqueta, tal cual: `p5-globo1`, `p5-foto`, `p5-boda`, `p5-paletero`). La figura de la visita va la primera; lo que no
+  // tiene dibujo (el telescopio, la sábana con su luz) se queda en lo más cercano que ya existe (65, Fable). Todo quieto.
+  // (257) El de los globos, un domingo al mes por la tarde: bajo el sendero (se encoge si no cabe, como el de la historia del globo).
+  else if (t === 'vi-globos') {
+    en('plaza', 4, 'globero', { r: 0, dx: 1, alto: true, visita: 'globos', alt: [['plaza', 5], ['atrio', 0], ['calle', 0, -5]] }); en('plaza', 1, 'oseznoGlobo', { s: OSEZNO, r: 2, alt: [['plaza', 3], ['atrio', 1]] });
+    en('plaza', 2, 'oseznoArriba', { s: OSEZNO, r: 1, f: -1 }); en('plaza', 0, 'osezno', { s: OSEZNO, r: 0 });
+    quien('abuela', 'corredor', 0); quien('tienda', 'calle', 0, { t: 'vecina' }); quien(milpero ? 'milpero' : 'pescador', 'calle', 1, { t: 'campesino', f: -1 });
+  }
+  // (258) El fotógrafo, un domingo cada dos meses por la mañana: su cámara en el trípode y el caballito donde posa un osezno (montado a
+  // propósito: `libre`); otro espera su turno con su mamá.
+  else if (t === 'vi-fotografo') {
+    en('plaza', 1, 'fotografo', { r: 2, visita: 'fotografo', alt: [['plaza', 3], ['plaza', 0]] }); en('plaza', 4, 'caballito', { dy: 0.4, aparte: [['plaza', 4, 4], ['plaza', 5, 2], ['plaza', 3, 2], ['plaza', 0, -2]] });
+    en('plaza', 4, 'osezno', { s: OSEZNO, r: 1, libre: true, monta: true }); // (su sitio, el del caballito: abajo, al repartir)
+    quien('tienda', 'plaza', 5, { t: 'vecina', dx: 2 }); en('plaza', 5, 'osezno', { s: OSEZNO, r: 2, dx: 5.4 });
+    quien('abuela', 'corredor', 0); quien('panadero', 'calle', 0, { t: 'campesino' });
+  }
+  // (259) La boda, el último sábado de febrero a las 16:30: los novios salen de la iglesia (sin nombres ni fecha de nadie), el padre a la
+  // puerta, dos vecinas echan arroz y uno toca la guitarra.
+  else if (t === 'vi-boda') {
+    en('atrio', 0, 'novios', { dx: 2.5, dy: 0.6, visita: 'boda', alt: [['atrio', 1], ['atrio', 2]] }); en('atrio', 3, 'cura', {});
+    quien('tienda', 'atrio', 1, { t: 'arroz' }); quien('tortillera', 'atrio', 2, { t: 'arroz', r: 2, f: -1, alt: [['calle', 0, 4]] }); quien('pescador', 'atrio', 4, { t: 'guitarra', r: 1, alt: [['calle', 1, 4]] });
+    en('calle', 0, 'oseznoFlores', { s: OSEZNO, r: 1 }); quien('panadero', 'calle', 0, { t: 'vecino', dx: 3.6 }); quien('abuela', 'corredor', 0); en('plaza', 1, 'oseznoArriba', { s: OSEZNO, r: 0, f: -1 });
+  }
+  // (260) El paletero a pie, los domingos de marzo y abril a la hora del calor: los oseznos lo rodean.
+  else if (t === 'vi-paletero') {
+    en('plaza', 2, 'paletero', { r: 0, visita: 'paletero', alt: [['plaza', 3], ['plaza', 1]] }); en('plaza', 0, 'oseznoArriba', { s: OSEZNO, r: 1 }); en('plaza', 1, 'osezno', { s: OSEZNO, r: 2, dy: 0.8 }); en('plaza', 4, 'oseznoArriba', { s: OSEZNO, r: 0, f: -1 });
+    quien('abuela', 'corredor', 0); quien('tortillera', 'calle', 0, { t: 'sentado' });
+  }
+  // (261) El cine en una sábana, un sábado al mes de noviembre a abril (apagado: que lo diga la familia): la sábana es la del tendedero
+  // (la de verdad, blanca y con su luz quieta, espera su dibujo: 65) y los vecinos la miran de espaldas.
+  else if (t === 'vi-cine') {
+    en('plaza', 2, 'tendedero', { dy: -0.4, levanta: true, visita: 'cine', aparte: [['plaza', 2], ['plaza', 3], ['plaza', 1]] });
+    quien('tienda', 'plaza', 0, { t: 'espaldas' }); quien('tortillera', 'plaza', 4, { t: 'espaldas', r: 2 }); en('plaza', 1, 'oseznoEspaldas', { s: OSEZNO, r: 0 }); en('plaza', 3, 'oseznoEspaldas', { s: OSEZNO, r: 2 });
+    quien('abuela', 'corredor', 0); quien('sacristan', 'atrio', 3);
+  }
+  // (263) El telescopio de luna nueva, de 19:30 a 21:00: la maestra en la plaza y los oseznos en fila, esperando su turno de mirar el
+  // cielo (el telescopio, que apunta arriba y nunca a la cumbre, espera su dibujo: 65). Esa noche se ven todas las estrellas (como siempre:
+  // sin luna, ninguna se apaga). La pupusera sigue en su sitio hasta las 20:00.
+  else if (t === 'vi-telescopio') {
+    quien('maestra', 'plaza', 2, { f: -1, visita: 'telescopio', alt: [['plaza', 3], ['plaza', 1]] });
+    for (let i = 1; i <= 3; i++) en('plaza', 2, 'oseznoEspaldas', { s: OSEZNO, r: i - 1, dx: -0.4 - 3.4 * i, alt: [['plaza', Math.min(5, 2 + i)]] });
+    if (hh === null || hh < 20) quien('tortillera', 'calle', 0, { t: 'pupusera' });
+    quien('abuela', 'corredor', 0); quien('sacristan', 'atrio', 3);
+  }
+  // (265) El primer aguacero, a mediados de mayo de 15:00 a 16:00 (la lluvia de calendario del 44, no el clima real): medio pueblo sale a
+  // la calle a mirar el cielo, los oseznos con los brazos en alto, la abuela en su corredor y la ropa recogida a medias.
+  else if (t === 'vi-aguacero') {
+    en('plaza', 1, 'oseznoSalta', { s: OSEZNO, r: 0, visita: 'aguacero' }); en('plaza', 3, 'oseznoSalta', { s: OSEZNO, r: 2, f: -1 }); en('calle', 0, 'oseznoArriba', { s: OSEZNO, r: 1, dx: -4 });
+    en('corredor', 1, 'tendederoCorto', { dy: -0.4, levanta: true, aparte: [['corredor', 2], ['calle', 1], ['corredor', 1], ['calle', 0, 6]] });
+    quien('abuela', 'corredor', 0); quien('panadero', 'calle', 0, { t: 'estira' }); quien('tienda', 'calle', 1, { t: 'vecina', f: -1 });
+  }
   // 'duerme' (22:00–5:00): nadie en la calle (103).
   // ---- (Campamento E) El ánimo del valle según la semana del precio (lib.js: `animoDelValle`): vestuario y reparto del turno que toque,
   // nunca un actor. Solo en los turnos de un día cualquiera (no el sábado de plaza, la misa, el desfile ni la Navidad entera, que mandan)
@@ -836,10 +923,12 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
     if (v.alto) { v = [1, 0.85, 0.7].map((s2) => ({ ...v0, s: (v0.s ?? 1) * s2 })).find((q) => cajaVecino(q).y0 >= techo); if (!v) continue; }
     // (53C) Lo que levanta la historia ocupa su sitio. Lo que va aparte (las palmas apiladas, los pañales) prueba unos pasos a un lado si
     // pisa a alguien o algo ya puesto (las gallinas, el perro); si no cabe, no sale.
-    if (ESTRUCTURAS.has(v.t)) {
+    if (ESTRUCTURAS.has(v.t) || v.levanta) { // (55) `levanta`: la sábana del cine y la ropa a medio recoger también ocupan su sitio
       if (v.aparte) { v = v.aparte.map(([s2, i2, dx2 = 0]) => { const q = lug[s2]?.[i2]; return q && { ...v, x: q[0] + dx2 * q[2], y: q[1] + (v0.dy ?? 0) * q[2], k: q[2] }; }).find((q) => q && !choca(cajaVecino(q), 0) && dentro(q)); if (!v) continue; }
       const cj = cajaVecino(v), r0 = m * v.k; levantado.push(cj); puestos.push({ x0: cj.x0 - r0, x1: cj.x1 + r0, y0: cj.y0 - r0, y1: cj.y1 + r0 }); fuera.push(v); continue; // (sin roce: con su margen)
     }
+    // (55) El osezno que posa montado en el caballito del fotógrafo, donde quedó el caballito (si no salió, tampoco él).
+    if (v.monta) { const cab = fuera.find((w) => w.t === 'caballito'); if (!cab) continue; v = { ...v, x: cab.x - 0.4 * cab.k, y: cab.y - 3.2 * cab.k, k: cab.k }; }
     if (v.libre) { fuera.push(v); if (!COSAS.has(v.t)) { puestos.push(cajaVecino(v)); figuras++; } continue; }
     if (COSAS.has(v.t)) { if (!encima(cajaVecino(v))) fuera.push(v); continue; }
     if (figuras >= n) continue;
@@ -847,7 +936,7 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
     // (40) Quien se aparta unos pasos no se sale de la calle (`lug.borde`: en escritorio acaba junto al sendero); la fila del fin de
     // semana (142) prueba primero su lado y, si no cabe, el otro, detrás de los que esperan (también los oseznos).
     // (52, 236) El osezno del recado también da unos pasos a un lado si su sitio está ocupado.
-    const pruebas = (adulto || v.recado ? [0, 3, -3, 6, -6] : [0]).map((dx) => ({ q: { ...v, x: v.x + dx * v.k }, borde: dx !== 0 || v.fila }));
+    const pruebas = (adulto || v.recado ? [0, 3, -3, 6, -6] : [0]).map((dx) => ({ q: { ...v, x: v.x + dx * v.k }, borde: dx !== 0 || v.fila || v.viajero })); // (55) el viajero, en las puntas de la calle: nunca fuera de ella
     if (v.fila) pruebas.push({ q: { ...v, x: v.x + v.otro * v.k, f: -1 }, borde: true });
     // (52) Un vecino con oficio puede traer otros sitios donde estar si el suyo está ocupado (`alt`: [[sitio, i, dx]…]).
     for (const [s2, i2, dx2 = 0] of v.alt ?? []) { const q = lug[s2]?.[i2]; if (q) pruebas.push({ q: { ...v, x: q[0] + dx2 * q[2], y: q[1], k: q[2] }, borde: true }); }

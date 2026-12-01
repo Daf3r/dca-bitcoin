@@ -186,7 +186,7 @@
     if (a === 'cruza') return t === 'amanece' && semana(f) !== 1;
     if (a === 'palmea') return (t === 'tortillas' || t === 'salida') && semana(f) !== 6;
     if (a === 'hamaca') return t === 'siesta' && !navidad(f);
-    if (a === 'pelota') return t !== 'tp-lluvia'; // (44, 165) las tardes de lluvia los oseznos están bajo el corredor: no hay pelota
+    if (a === 'pelota') return t !== 'tp-lluvia' && !t.startsWith('vi-'); // (44, 165) las tardes de lluvia los oseznos están bajo el corredor: no hay pelota; (55) con una visita, tampoco
     return false;
   }
   /** (Campamento 49, idea 275) Los actores del pueblo: con uno de ellos de principal, en pantallas anchas cabe un segundo en otra zona. */
@@ -289,6 +289,16 @@
     mesaVacia: true, // 252 · la mesa de Nochebuena sigue puesta, vacía, de la 1:00 a las 7:00 del 25
     pelotaOlvidada: true, // 254 · la pelota se queda en la plaza, donde cayó, hasta las 7:00 (si esa tarde se jugó)
     chucho: true, // 255 · de 22:00 a 6:00 el perro duerme donde hubo comida o cariño (junto al puesto, en el corredor de la abuela, junto al aserrín)
+    // (Campamento 55) Encuentros raros y visitas de fuera (con `false`, ese día es el de siempre; el calendario de las demás no se mueve).
+    globos: true, // 257 · un domingo al mes, de 15:00 a 17:30, el de los globos en la plaza (y un osezno con el suyo)
+    fotografo: false, // 258 · un domingo cada dos meses, de 9:00 a 12:00, el fotógrafo y su caballito en la plaza (dudoso: que lo diga la familia)
+    boda: true, // 259 · el último sábado de febrero, de 16:30 a 17:45, los novios salen de la iglesia (la víspera, flores al atrio)
+    paletero: true, // 260 · los domingos de marzo y abril, de 14:00 a 15:30, el paletero a pie en la plaza (sin carretón ni campana)
+    cine: false, // 261 · un sábado al mes de noviembre a abril, de 19:30 a 21:30, cine en una sábana en la plaza (dudoso: que lo diga la familia)
+    viajero: true, // 262 · una vez al mes, un martes, de 8:00 a 17:45, un viajero de paso: llega, come donde la tortillera, mira la iglesia y se va
+    telescopio: true, // 263 · la noche de luna nueva, de 19:30 a 21:00, un vecino con su telescopio y los oseznos en fila en la plaza
+    raros: true, // 264 · los raros de la madrugada (el cusuco, el tacuazín) en el sitio del tecolote, cuando tengan dibujo (hoy, solo el tecolote)
+    primerAguacero: true, // 265 · a mediados de mayo, de 15:00 a 16:00, el primer aguacero: medio pueblo en la calle mirando el cielo
   };
   /**
    * (Campamento 42) El domingo de Pascua de un año (AAAA-MM-DD), con el cálculo gregoriano de siempre (Meeus/Jones/Butcher). Es la misma
@@ -438,10 +448,26 @@
     if (h >= 22 || h < 4.5) {
       const noche = h < 4.5 ? diaAntes(f) : f;
       // (53C) Con la carpa o la ramada en la plaza, el tecolote no baja a la rama del árbol.
-      return C.tecolote && turno(f, h) === 'duerme' && !navidad(f) && !navidad(noche) && !lunaDeLaNoche(noche) && sorteo(noche, 4) === 0 && !plazaOcupada(f, h) ? 'tecolote' : '';
+      // (Campamento 55, idea 264) Los raros de la madrugada: una noche de cada cuatro (el mismo sorteo), uno solo, nunca con luna llena ni
+      // en Navidad, en el sitio del tecolote. Cuál de ellos, un segundo sorteo entre los que tienen dibujo (`x % 4k % 4 = x % 4`: con uno
+      // solo, el tecolote, la noche es la de siempre). Cada uno sale desde su hora (el tecolote desde las 22:00, los demás desde las 23:00).
+      const hay = RAROS.filter((r) => r.cosa && C[r.linea]);
+      if (!hay.length || turno(f, h) !== 'duerme' || navidad(f) || navidad(noche) || lunaDeLaNoche(noche) || plazaOcupada(f, h)) return '';
+      const s = sorteo(noche, 4 * hay.length), r = s % 4 === 0 ? hay[Math.floor(Math.abs(s) / 4)] : null; // (el sorteo puede dar negativo: `^` es con signo)
+      return r && (h < 4.5 || h >= r.desde) ? r.cosa : '';
     }
     return '';
   }
+  /**
+   * (Campamento 55, idea 264) Los raros de la madrugada, en el sitio del tecolote (uno por noche, nunca dos). `cosa`: su dibujo (el del
+   * reparto); sin dibujo (''), no sale: el cusuco a media calle y el tacuazín en el borde de un tejado con loma detrás esperan el suyo
+   * (65, Fable). `linea`: su costumbre. `desde`: la hora a la que aparece (sale hasta las 4:30).
+   */
+  const RAROS = [
+    { id: 'tecolote', linea: 'tecolote', cosa: 'tecolote', desde: 22 },
+    { id: 'cusuco', linea: 'raros', cosa: '', desde: 23 },
+    { id: 'tacuazin', linea: 'raros', cosa: '', desde: 23 },
+  ];
   // ---------------------------------------------------------------------------------------------------- (Campamento 46) luna y estrellas
   /** La noche de una fecha y hora: la de la tarde (antes del mediodía, la del día antes). */
   const nocheDe = (f, h) => (h < 12 ? diaAntes(f) : f);
@@ -652,7 +678,8 @@
   function rastroDeAyer(f, h) {
     if (!COSTUMBRES.rastro || h < 5 || h >= 9) return '';
     const ay = diaAntes(f);
-    return RASTROS.find((x) => x.ayer(ay))?.cosa ?? '';
+    // (Campamento 55, idea 256) Y el rastro de una visita de ayer, si tiene dibujo (hoy ninguno: el arroz de la boda espera el suyo, 65).
+    return RASTROS.find((x) => x.ayer(ay))?.cosa || (visitaDelDia(ay)?.actos.rastro.cosa ?? '');
   }
   /**
    * (Campamento 54, idea 250, sustituye a la 166) Los charcos que se secan: al escampar (17:45) tres, a las 18:30 dos, a las 19:30 uno y a
@@ -660,7 +687,7 @@
    * false, como en el 44: solo los tres del turno de los charcos (17:45–18:30), que dibuja el turno; aquí, 0.
    */
   function charcosAhora(f, h) {
-    if (!COSTUMBRES.secan || !charcos(f) || h < 17.75 || plazaOcupada(f, h)) return 0;
+    if (!COSTUMBRES.secan || !charcos(f) || h < 17.75 || plazaOcupada(f, h) || plazaDeVisita(f, h)) return 0; // (55) ni con una visita en la plaza
     const x = ['06', '09'].includes(f.slice(5, 7)) ? 1 : 0;
     return h < 18.5 + x ? 3 : h < 19.5 + x ? 2 : h < 21 + x ? 1 : 0;
   }
@@ -676,7 +703,7 @@
   function pelotaOlvidada(f, h) {
     if (!COSTUMBRES.pelotaOlvidada || !(h >= 17.75 || h < 7)) return false;
     const tarde = h < 7 ? diaAntes(f) : f;
-    return !navidad(tarde) && !navidad(f) && PELOTA_TARDE.includes(turno(tarde, 16.4)) && !plazaOcupada(tarde, 16.4) && !plazaOcupada(f, h);
+    return !navidad(tarde) && !navidad(f) && PELOTA_TARDE.includes(turno(tarde, 16.4)) && !plazaOcupada(tarde, 16.4) && !plazaOcupada(f, h) && !plazaDeVisita(f, h); // (55) ni con una visita en la plaza
   }
   /**
    * (Campamento 54, idea 255) El chucho se acuerda: de 22:00 a 6:00 el perro duerme donde hubo comida o cariño la noche de antes: junto
@@ -712,6 +739,119 @@
    * 21:00 —20:30 en junio y septiembre— y los papelitos barridos a las 9:00 del 2 de octubre).
    */
   const claveMemoria = (f, h) => { const m = memoriaDelDia(f, h); return m ? [m.rastro + (m.barre ? '+' : ''), m.charcos, m.mesa ? 1 : 0, m.pelota ? 1 : 0, m.perro].join('|') : ''; };
+  // ---------------------------------------------------------------------------------------------------- (Campamento 55) visitas y encuentros raros
+  /** (55) El año desde el que vienen las visitas (como las historias, 53C): las fechas ya vividas, las del banco y las pruebas de 2026 no cambian. */
+  const VISITAS_DESDE = 2027;
+  /** El último día `sem` (0 = domingo) de un mes, AAAA-MM-DD. */
+  const ultimo = (a, mes, sem) => { const fin = new Date(Date.UTC(a, mes, 0)); return masDias(fin.toISOString().slice(0, 10), -((fin.getUTCDay() - sem + 7) % 7)); };
+  /** Todos los días `sem` de un mes, en orden. */
+  const losDe = (a, mes, sem) => [1, 2, 3, 4, 5].map((n) => enesimo(a, mes, sem, n)).filter((d) => Number(d.slice(8)) <= new Date(Date.UTC(a, mes, 0)).getUTCDate());
+  /**
+   * (Campamento 55, idea 263) La noche de luna nueva: una sola por lunación (la noche cuya luna de las 21:00, como `lunaDeLaNoche`, está a
+   * menos de medio día de la nueva: dos noches seguidas se separan un día de luna, el ancho de la ventana).
+   */
+  const MEDIO_DIA_LUNAR = 0.5 / 29.530588853;
+  const lunaNueva = (f) => { const fa = faseLunar(new Date(Date.parse(`${f}T00:00:00Z`) + 27 * 3600e3)); return fa < MEDIO_DIA_LUNAR || fa >= 1 - MEDIO_DIA_LUNAR; };
+  /**
+   * (Campamento 55, ideas 256–265) Las visitas de fuera y los encuentros raros, una línea cada uno. Todo sale de la fecha y la hora (igual en
+   * todos los aparatos, no guarda nada en el aparato, no lee nada de la familia, no depende de si se compró) y todo es quieto: otro reparto
+   * de los mismos osos y de los mismos trazos (arte-vecinos.js: `reparto`).
+   *   linea    su costumbre (`COSTUMBRES`)            rareza  su peldaño en la escalera del director (51)
+   *   donde    'plaza' (la ocupa ese rato), 'atrio', 'calle' o 'pueblo' (va de un sitio a otro)
+   *   desde, hasta   las horas del día de la visita (las de un turno propio, `vi-…`; el viajero no tiene turno: va con los de siempre)
+   *   pide(a)  los días que pide en un año: una lista de grupos, cada uno con sus días por orden de preferencia (el primero libre)
+   *   hoy(f)   lo que ese día además pide (el de los globos no viene si llueve esa tarde; el primer aguacero, solo si llueve)
+   *   actos    (idea 256) víspera, día y rastro, siempre con objetos y nunca con un cartel: { cosa, … } si tiene dibujo; { falta } si
+   *            espera el suyo (la fila de 65, para Fable). El rastro va por la memoria del día (54: `memoriaDelDia`).
+   * El orden de la tabla es el de reparto de días: la luna nueva es fija y va primero; el paletero toma los domingos que quedan.
+   */
+  const VISITAS = [
+    { id: 'telescopio', linea: 'telescopio', rareza: 'mes', donde: 'plaza', desde: 19.5, hasta: 21,
+      pide: (a) => Array.from({ length: 366 }, (_, i) => masDias(`${a}-01-01`, i)).filter((d) => d.startsWith(String(a)) && lunaNueva(d)).map((d) => [d]),
+      actos: { vispera: { falta: 'nada la anuncia (es la luna)' }, dia: { falta: 'el telescopio que apunta al cielo' }, rastro: { falta: 'ninguno' } } },
+    { id: 'aguacero', linea: 'primerAguacero', rareza: 'anio', donde: 'pueblo', desde: 15, hasta: 16,
+      pide: (a) => [Array.from({ length: 17 }, (_, i) => `${a}-05-${dos(15 + i)}`).filter((d) => semana(d) !== 0)], // el domingo de la mejenga no llueve
+      hoy: (f) => COSTUMBRES.aguacero && llueveLaTarde(f),
+      actos: { vispera: { falta: 'el nubarrón de la tarde (168)' }, dia: { cosa: 'tendederoCorto' }, rastro: { falta: 'los charcos del día siguiente, sin lluvia' } } },
+    { id: 'boda', linea: 'boda', rareza: 'anio', donde: 'atrio', desde: 16.5, hasta: 17.75,
+      pide: (a) => [[ultimo(a, 2, 6), masDias(ultimo(a, 2, 6), -7), masDias(ultimo(a, 2, 6), -14)]],
+      actos: { vispera: { cosa: 'flores', desde: 14, hasta: 17.75 }, dia: { cosa: 'novios' }, rastro: { falta: 'el arroz en el atrio, de 5:00 a 9:00' } } },
+    { id: 'globos', linea: 'globos', rareza: 'mes', donde: 'plaza', desde: 15, hasta: 17.5,
+      pide: (a) => Array.from({ length: 12 }, (_, m) => losDe(a, m + 1, 0).slice(0, 4)),
+      hoy: (f) => !llueveLaTarde(f),
+      actos: { vispera: { falta: 'nada la anuncia' }, dia: { cosa: 'globero' }, rastro: { falta: 'un globo atorado en un alambre' } } },
+    { id: 'fotografo', linea: 'fotografo', rareza: 'mes', donde: 'plaza', desde: 9, hasta: 12,
+      pide: (a) => [1, 3, 5, 7, 9, 11].map((m) => { const d = losDe(a, m, 0); return [d[3], d[2], d[1]].filter(Boolean); }),
+      actos: { vispera: { falta: 'nada la anuncia' }, dia: { cosa: 'fotografo' }, rastro: { falta: 'ninguno' } } },
+    { id: 'cine', linea: 'cine', rareza: 'mes', donde: 'plaza', desde: 19.5, hasta: 21.5,
+      pide: (a) => [1, 2, 3, 4, 11, 12].map((m) => losDe(a, m, 6).slice(1, 4)),
+      actos: { vispera: { falta: 'la sábana colgada en la plaza desde la tarde' }, dia: { cosa: 'tendedero', falta: 'la sábana blanca con su luz quieta' }, rastro: { falta: 'ninguno' } } },
+    { id: 'viajero', linea: 'viajero', rareza: 'mes', donde: 'pueblo', desde: 8, hasta: 17.75,
+      pide: (a) => Array.from({ length: 12 }, (_, m) => { const ma = ultimo(a, m + 1, 2), ju = ultimo(a, m + 1, 4); return [ma, masDias(ma, -7), ju, masDias(ju, -7)]; }),
+      actos: { vispera: { falta: 'nada la anuncia (es de paso)' }, dia: { cosa: 'campesino', falta: 'su maletín' }, rastro: { falta: 'ninguno' } } },
+    { id: 'paletero', linea: 'paletero', rareza: 'semana', donde: 'plaza', desde: 14, hasta: 15.5,
+      pide: (a) => [...losDe(a, 3, 0), ...losDe(a, 4, 0)].map((d) => [d]),
+      actos: { vispera: { falta: 'nada la anuncia (es cada domingo)' }, dia: { cosa: 'paletero' }, rastro: { falta: 'los palitos de paleta' } } },
+  ];
+  const calendariosVisitas = new Map();
+  /**
+   * (Campamento 55) El calendario de las visitas de un año: { día: id }. Una visita al día como mucho (nunca dos a la vez); ninguna en
+   * semana de fiesta (la del 53C: el día de fiesta y uno a cada lado, la Navidad y Semana Santa enteras) ni un día de historia (53C: la
+   * plaza o la calle son de ella). Si el día pedido no puede, el siguiente de su grupo; si ninguno, ese mes (o ese año) no viene. No mira
+   * `COSTUMBRES` ni la lluvia: con una línea apagada, las demás siguen en su día (lo de cada día se mira en `visitaDelDia`).
+   */
+  function calendarioVisitas(anio) {
+    if (calendariosVisitas.has(anio)) return calendariosVisitas.get(anio);
+    const dias = {};
+    if (anio >= VISITAS_DESDE) {
+      const historia = new Set(calendarioHistorias(anio).flatMap((x) => x.dias));
+      for (const vi of VISITAS) {
+        for (const grupo of vi.pide(anio)) {
+          const d = grupo.find((x) => x?.startsWith(String(anio)) && !dias[x] && !historia.has(x) && !semanaDeFiesta(x));
+          if (d) dias[d] = vi.id;
+        }
+      }
+    }
+    calendariosVisitas.set(anio, dias);
+    return dias;
+  }
+  /** (55) La visita de una fecha (la línea de `VISITAS`) o null: con su costumbre apagada o lo que pide ese día (`hoy`), null. */
+  function visitaDelDia(f) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f ?? '')) return null;
+    const vi = VISITAS.find((x) => x.id === calendarioVisitas(Number(f.slice(0, 4)))[f]);
+    return vi && COSTUMBRES[vi.linea] && (!vi.hoy || vi.hoy(f)) ? vi : null;
+  }
+  /** (55) El turno de una visita a esa hora (`vi-…`), o '': todas menos el viajero, que va con los turnos de siempre. */
+  function turnoVisita(f, h) {
+    const vi = visitaDelDia(f);
+    return vi && vi.id !== 'viajero' && h >= vi.desde && h < vi.hasta ? `vi-${vi.id}` : '';
+  }
+  /** (55) ¿Hay una visita en la plaza a esta hora? Ese rato la plaza es suya (sin mejenga, pelota, cuentos ni charcos). */
+  const plazaDeVisita = (f, h) => { const vi = visitaDelDia(f); return Boolean(vi && vi.donde === 'plaza' && h >= vi.desde && h < vi.hasta); };
+  /**
+   * (Campamento 55, idea 262) El viajero, a esta hora: 'llega' (8:00–11:30, por la punta de la calle), 'come' (11:30–14:00, junto a la
+   * tortillera), 'mira' (14:00–16:00, la iglesia, de espaldas), 'seVa' (16:00–17:45, por la otra punta); la tarde que llueve, 'resguarda'
+   * (14:00–17:45, bajo un corredor). '' si no. Cada tramo empieza con un cambio de turno (salvo la llegada): no repinta nada de más; su sitio
+   * se mira al dibujar el turno, como los vecinos con oficio (52).
+   */
+  function viajeroAhora(f, h) {
+    const vi = visitaDelDia(f);
+    if (vi?.id !== 'viajero' || h < vi.desde || h >= vi.hasta) return '';
+    if (h < 11.5) return 'llega';
+    if (h < 14) return 'come';
+    if (llueveLaTarde(f)) return 'resguarda';
+    return h < 16 ? 'mira' : 'seVa';
+  }
+  /**
+   * (Campamento 55, idea 256) La víspera de una visita a esta hora (la de mañana), si tiene dibujo: { id, cosa }, o null. Hoy solo la
+   * boda: la tarde antes (14:00–17:45, turnos de la tarde: no repinta nada de más) una vecina lleva flores al atrio.
+   */
+  function visperaAhora(f, h) {
+    const vi = visitaDelDia(masDias(f, 1)), v = vi?.actos.vispera;
+    return v?.cosa && h >= v.desde && h < v.hasta && !turnoVisita(f, h) ? { id: vi.id, cosa: v.cosa } : null;
+  }
+  /** (55) Lo que pide el reparto de una visita a esta hora (el viajero y la víspera), o null. */
+  const visitaAhora = (f, h) => { const vj = viajeroAhora(f, h), ve = visperaAhora(f, h); return vj || ve ? { viajero: vj, vispera: ve?.cosa ?? '' } : null; };
   /**
    * (Campamento 45, ideas 174 y 175) Lo del valle que cambia con la hora sin que nada se mueva: poses quietas que enseña el CSS
    * (`html[data-valle]`, separadas por espacios), como las de la cumbre (0 capas, 0 animaciones; ya están dibujadas):
@@ -746,6 +886,11 @@
     // diciembre): su guion pasa delante del de un día cualquiera (también de la misa del domingo y del sábado de plaza).
     const fa = turnoDelAnio(f, h);
     if (fa) return fa;
+    // (Campamento 55) Las visitas de fuera y los encuentros raros (el de los globos, la boda, el paletero, el telescopio, el primer
+    // aguacero…): su turno pasa delante del de un día cualquiera (también de la misa, la mejenga y la tarde de lluvia). Nunca en semana de
+    // fiesta ni un día de historia (`calendarioVisitas`).
+    const vi = turnoVisita(f, h);
+    if (vi) return vi;
     // (Campamento 40) El día entero del pueblo: antes del alba el panadero (4:30, idea 140), a mediodía la tortillera (11:30, 136) y,
     // los días de escuela, la salida (12:00–12:30, 137), la siesta en hamaca (12:30, 138), la vuelta del cantón (16:00, 144: también
     // es cuando se recoge la ropa tendida, 143) y la fresca (20:00–22:00, 139). Cada cambio de turno rehace solo `.v-vecinos`.
@@ -848,17 +993,24 @@
     // trazos). Con la plaza ocupada, la hamaca del árbol y la pelota no salen (`mueve`: nadie en su franja); la frase, el primer día.
     { id: 'historia', rareza: 'anio', delDia: (f) => Boolean(historiaDelDia(f)), cuando: (f, h) => h >= 6 && h < 20 && Boolean(historiaAhora(f, h)), mueve: (f, h) => (plazaOcupada(f, h) && ['hamaca', 'pelota'].includes(mueveRutina(f, h)) ? '' : null), pesa: { nodos: 0, anim: 0 },
       frase: (f) => { const x = historiaDelDia(f); return x?.i === 0 ? HISTORIAS.find((c) => c.id === x.id).frase : null; } },
+    // (Campamento 55) Las visitas y los encuentros raros del año (la boda, el primer aguacero): sin frase (idea 256: lo raro se encuentra
+    // sin avisos; la descripción de la montaña cuenta su turno: lib.js, `FRASE_TURNO`).
+    ...VISITAS.filter((vi) => vi.rareza === 'anio').map(focoVisita),
     { id: 'zompopos', rareza: 'anio', delDia: zompopos, cuando: (f, h) => zompopos(f) && h >= 7.5 && h < 10, mueve: () => 'zompopos', pesa: { nodos: 0, anim: 0 }, frase: (f) => (f.slice(5) === '05-15' ? 'Empieza la semana de los zompopos de mayo: por las mañanas salen en el valle.' : null) },
     { id: 'azacuanes', rareza: 'anio', delDia: azacuanes, cuando: (f, h) => azacuanes(f) && h >= 8 && h < 16, mueve: () => 'azacuanes', pesa: { nodos: 0, anim: 0 }, frase: (f) => (['10-10', '04-01'].includes(f.slice(5)) ? 'Llegan los azacuanes: estos días pasan sobre el valle a mediodía.' : null) },
     // (Campamento 43) Las temporadas del pueblo: los mangos, la atolada y la milpa con su gente (otros repartos; nada se mueve distinto).
     { id: 'temporada', rareza: 'anio', delDia: (f) => mangos(f) || atolada(f) || Boolean(faenaDelDia(f)) || (f.slice(5) === '07-15' && canicula(f)), cuando: (f, h) => temporadaAhora(f, h) !== '', pesa: { nodos: 0, anim: 0 }, frase: fraseTemporada },
     // (43, idea 161) Desde las 18:30 del 16 al 23 de diciembre, la posada es la de los farolitos (`tp-posada`): la frase, el primer día.
     { id: 'posada', rareza: 'anio', delDia: (f) => navidad(f) && !['12-24', '12-25', '12-31', '01-01'].includes(f.slice(5)), cuando: (f, h) => ['posada', 'tp-posada'].includes(turno(f, h)), pesa: { nodos: 0, anim: 0 }, frase: (f) => (posadaDe(f) === 0 ? 'Empiezan las posadas: cada noche, hasta el 23, un grupito con farolitos llega a una casa del pueblo.' : null) },
+    // (Campamento 55) Las visitas del mes (el de los globos, el fotógrafo, el cine, el viajero, el telescopio de luna nueva).
+    ...VISITAS.filter((vi) => vi.rareza === 'mes').map(focoVisita),
     { id: 'luna', rareza: 'mes', delDia: lunaDeLaNoche, cuando: (f, h) => (h >= 19 || h < 5) && lunaDeLaNoche(h < 5 ? diaAntes(f) : f), pesa: { nodos: 0, anim: 0 }, frase: (f) => (lunaDeLaNoche(diaAntes(f)) ? null : 'Esta noche hay luna llena sobre el valle.') },
     { id: 'misa', rareza: 'semana', delDia: (f) => semana(f) === 0, cuando: (f, h) => turno(f, h) === 'misa', pesa: { nodos: 0, anim: 0 } },
     { id: 'mercado', rareza: 'semana', delDia: (f) => semana(f) === 6, cuando: (f, h) => turno(f, h) === 'mercado', pesa: { nodos: 0, anim: 0 } },
     // (Campamento 43, idea 163) El domingo por la tarde, la mejenga: la pelota que bota es la de siempre (la franja `pelota`).
     { id: 'mejenga', rareza: 'semana', delDia: (f) => semana(f) === 0 && COSTUMBRES.mejenga && !navidad(f), cuando: (f, h) => turno(f, h) === 'tp-mejenga', pesa: { nodos: 0, anim: 0 } },
+    // (Campamento 55) El paletero, los domingos de marzo y abril (de cada semana: lo común es callado).
+    ...VISITAS.filter((vi) => vi.rareza === 'semana').map(focoVisita),
   ];
   /**
    * (Campamento 51) Choques declarados: los días en que dos focos raros (de mes o más) pueden estar a la vez, y quién manda (el primero
@@ -872,8 +1024,20 @@
   // el primero (los azacuanes vuelan igual; la cruz sigue en el pueblo y la milpa tiene su gente).
   // (Campamento 53C) Las historias caen a veces en luna llena (de 19:00 a 20:00), en los días de azacuanes (el mural de octubre), en
   // una temporada (la ramada del sábado de atolada, el osezno en los mangos de marzo): manda la historia (los azacuanes vuelan igual).
+  /**
+   * (Campamento 55) El foco de una visita: está a sus horas (el viajero, mientras anda por el pueblo); ninguna trae a nadie que se mueva
+   * (todo quieto: en la plaza, la pelota y la hamaca no salen, `hayActor`); 0 nodos y 0 animaciones (otro reparto de los mismos trazos;
+   * el viajero, un tono de más: `azul`).
+   */
+  function focoVisita(vi) {
+    return { id: vi.id, rareza: vi.rareza, visita: true, delDia: (f) => visitaDelDia(f)?.id === vi.id, cuando: vi.id === 'viajero' ? (f, h) => viajeroAhora(f, h) !== '' : (f, h) => turnoVisita(f, h) === `vi-${vi.id}`, pesa: { nodos: vi.id === 'viajero' ? 1 : 0, anim: 0 } };
+  }
   const CHOQUES = [['navidad', 'luna'], ['posada', 'luna'], ['cruz', 'luna'], ['fiestas', 'luna'], ['fiestas', 'azacuanes'], ['cruz', 'temporada'], ['azacuanes', 'temporada'],
-    ['historia', 'zompopos'], ['historia', 'azacuanes'], ['historia', 'temporada'], ['historia', 'luna']];
+    ['historia', 'zompopos'], ['historia', 'azacuanes'], ['historia', 'temporada'], ['historia', 'luna'],
+    // (Campamento 55) Las visitas caen a veces en los días de azacuanes (el de los globos el domingo de octubre o de abril, el viajero),
+    // en los de zompopos o en una mañana de la milpa (el viajero) y, con el cine encendido, en una noche de luna llena: manda el primero
+    // (los azacuanes y los zompopos vuelan igual; la milpa tiene su gente; el viajero y la sábana siguen en el pueblo).
+    ['azacuanes', 'globos'], ['azacuanes', 'viajero'], ['zompopos', 'viajero'], ['temporada', 'viajero'], ['cine', 'luna']];
   function diaAntes(f) { return new Date(Date.parse(`${f}T12:00:00Z`) - 864e5).toISOString().slice(0, 10); }
   /**
    * (Campamento 51, idea 227) La rutina del día, cuando no hay nada raro: a quién se fija uno hoy en el pueblo. Una baraja fija de seis
@@ -1211,5 +1375,5 @@
   setInterval(() => { if (document.visibilityState === 'visible' && horaTemporal === null) aplicar(); }, 300_000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplicar(); });
   window.libroCielo = { dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, verdor, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
-    director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, animalDelPueblo, poseValle, valle: VALLE, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
+    director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, animalDelPueblo, poseValle, valle: VALLE, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
 })();

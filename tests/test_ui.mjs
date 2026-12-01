@@ -259,6 +259,7 @@ const PESOS = [
   ['campamento 44: lluvia y verano', 36], // 12 comprobaciones (estimado: como el 46)
   ['campamento 53C: historias de varios dí', 40], // 12 comprobaciones (estimado: como el 44)
   ['campamento 54: la memoria del día (los', 30], // 12 comprobaciones (medido el 1 dic 2026: 26 s; se deja en 30 para no mover el reparto de las partes)
+  ['campamento 55: encuentros raros y vis', 80], // 14 comprobaciones (medido el 1 dic 2026: 79 s; seis tamaños, doce momentos cada uno)
   ['campamento 40: el día entero del pueblo', 202], // 37 comprobaciones (medido el 25 nov 2026)
   ['campamento 52: vecinos con oficio', 111], // 22 comprobaciones (medido el 25 nov 2026)
   ['campamento 49: el pueblo se mueve 2', 100], // 25 comprobaciones (medido el 25 nov 2026)
@@ -8315,6 +8316,63 @@ try {
         // Todo quieto, ningún NaN, un solo grupo de vecinos, la escena del teléfono bajo su tope y la consola limpia.
         const todos = [c5, c8, c9, c3, s1, s0, n1, n7, ll, m3, m26];
         ok(todos.every((r) => !r.malos && r.anima === 0 && r.grupos === 1) && (w > 500 || todos.every((r) => r.nodos < 1000)) && t.consola.length === 0, `54 a ${w} px: ninguna animación nueva, ningún NaN, la escena bajo 1000 nodos en el teléfono y la consola limpia (${Math.max(...todos.map((r) => r.nodos))} nodos; ${t.consola.join(' | ')})`);
+        await t.ctx.close();
+      }
+    } finally {
+      anio.parar();
+    }
+  });
+
+  // ---------------------------------------------------------------- campamento 55: encuentros raros y visitas (el de los globos, la boda, el paletero, el telescopio de luna nueva, el primer aguacero y el viajero; todo quieto)
+  await bloque(async () => {
+    const conLs = [() => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.madrugada', '0'); localStorage.setItem('libro.dia', '2027-01-17'); localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } }];
+    const cerrar = async (p) => { for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } };
+    // Cambia el día y la hora con la página abierta y mira: el turno, el foco y lo que se mueve; el azul (solo lo llevan el de los globos,
+    // el paletero y el viajero esos días); la descripción; ningún NaN ni animación en los vecinos; y (como en el 40) que nada pintado
+    // después de los vecinos les quede encima (el árbol del primer día, las torres del teleférico, el perro y las gallinas de siempre, «Tú»).
+    const mira = (p, d, h) => p.evaluate(async ([dd, hh]) => {
+      localStorage.setItem('libro.dia', dd); localStorage.setItem('libro.hora', String(hh)); window.libroCielo.aplicar();
+      await new Promise((res) => setTimeout(res, 700));
+      const host = document.getElementById('montana'), raiz = document.documentElement, g = host.querySelector('.v-vecinos'), pie = g?.querySelector('.v-vo-pie');
+      // (49, 204) Al cambiar de turno, el viajero puede ser el que camina a su sitio nuevo: entonces va en su capa, no en el grupo.
+      const tono = (t) => [g, host.querySelector(':scope > svg.v-capa-camina')].reduce((n0, x) => n0 + ((x?.querySelector(`.v-vo-${t}`)?.getAttribute('d') || '').match(/M/g) || []).length, 0);
+      const vis = (e) => { for (let x = e; x && x.tagName !== 'svg'; x = x.parentElement) if (getComputedStyle(x).display === 'none') return false; return true; };
+      const m = pie?.getScreenCTM(), sp = (x, y) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
+      const figs = (pie?.getAttribute('d') || '').split('M').filter(Boolean).map((t) => { const n = t.match(/-?[\d.]+/g).map(Number), kk = (n[2] - n[0]) / 4.4, x = (n[0] + n[2]) / 2, a = sp(x - 2.4 * kk, n[1] - 9.6 * kk), b = sp(x + 2.4 * kk, n[1]); return { x0: a[0], y0: a[1], x1: b[0], y1: b[1] }; });
+      const cajas = (e) => (e.getAttribute('d') || '').split(/(?=M)/).filter(Boolean).map((t) => { const q = e.cloneNode(); q.setAttribute('d', t); e.parentNode.append(q); const r = q.getBoundingClientRect(); q.remove(); return { c: e.getAttribute('class'), x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }; });
+      const cosas = [...host.querySelectorAll(':is(.v-arbol .v-ar-tronco, .v-arbol .v-ar-copa, .v-arbol .v-ar-tallo, .v-tele-torre, .v-tele-cable, svg.tele-cabina, .v-pueblo > .v-animal, .v-pueblo > .v-gallina, circle.salida, .yo-anillo, #m-etiquetas > *)')].filter(vis).flatMap((e) => (e.tagName === 'path' ? cajas(e) : [(() => { const r = e.getBoundingClientRect(); return { c: e.getAttribute('class'), x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }; })()]));
+      const encima = figs.flatMap((f) => cosas.filter((c) => Math.min(f.x1, c.x1) - Math.max(f.x0, c.x0) > 1 && Math.min(f.y1, c.y1) - Math.max(f.y0, c.y0) > 1).map((c) => c.c));
+      const vecinas = [...host.querySelectorAll('.v-vecinos')];
+      return {
+        turno: raiz.dataset.turno ?? '', foco: raiz.dataset.foco ?? '', mueve: raiz.dataset.mueve ?? '', lluvia: raiz.hasAttribute('data-lluvia'), azul: tono('azul'), vecinos: figs.length, encima,
+        malos: [...host.querySelectorAll('[d], [transform]')].filter((e) => /NaN|undefined|Infinity/.test(`${e.getAttribute('d') ?? ''}${e.getAttribute('transform') ?? ''}`)).length,
+        anima: document.getAnimations().filter((a) => a.playState === 'running' && vecinas.some((v) => v.contains(a.effect?.target ?? null))).length,
+        grupos: vecinas.length, nodos: host.querySelectorAll('*').length, desc: document.getElementById('m-desc')?.textContent ?? '',
+      };
+    }, [d, h]);
+    const anio = await servidor('anio');
+    try {
+      // Los días de 2027 del calendario (cielo.js: calendarioVisitas): el de los globos (17 ene), el viajero (26 ene), la luna nueva (5 feb),
+      // la víspera de la boda (26 feb) y la boda (27 feb), el paletero (11 abr) y el primer aguacero (15 may).
+      const MOM = [['2027-01-17', 15.5], ['2027-01-17', 17.6], ['2027-01-26', 9], ['2027-01-26', 12], ['2027-01-26', 15], ['2027-01-26', 16.5], ['2027-01-26', 17.9], ['2027-02-05', 20], ['2027-02-26', 15], ['2027-02-27', 16.6], ['2027-04-11', 14.5], ['2027-05-15', 15.5]];
+      for (const [w, alto] of [[320, 640], [390, 844], [768, 1024], [1440, 900], [1920, 1080], [2560, 1440]]) {
+        const t = await entrar(navegador, anio, ADMIN, { hora: 15.5, viewport: { width: w, height: alto } }, conLs);
+        await cerrar(t.p);
+        const r = {};
+        for (const [d, h] of MOM) r[`${d} ${h}`] = await mira(t.p, d, h);
+        const R = (d, h) => r[`${d} ${h}`], todos = Object.values(r);
+        // Nada encima de los vecinos de una visita en ningún tamaño; ningún NaN, ninguna animación en los vecinos (todo quieto), un solo grupo.
+        const encima = Object.entries(r).filter(([, x]) => x.encima.length).map(([k, x]) => `${k}: ${x.encima.join(',')}`);
+        ok(!encima.length && todos.every((x) => !x.malos && x.anima === 0 && x.grupos === 1) && (w > 500 || todos.every((x) => x.nodos < 1000)) && t.consola.length === 0, `55 a ${w} px: nada encima de los vecinos de una visita, ningún NaN ni animación, la escena del teléfono bajo 1000 nodos y la consola limpia (${encima.join(' | ')}; ${Math.max(...todos.map((x) => x.nodos))} nodos; ${t.consola.join(' | ')})`);
+        if (w === 390 || w === 1440) {
+          const gl = R('2027-01-17', 15.5), gl2 = R('2027-01-17', 17.6), pa = R('2027-04-11', 14.5);
+          ok(gl.turno === 'vi-globos' && gl.foco === 'globos' && gl.mueve !== 'pelota' && gl.azul > 0 && gl2.turno === 'vuelta' && gl2.azul === 0 && /globos/.test(gl.desc), `55 a ${w} px (257): el domingo del de los globos, de 15:00 a 17:30, sin pelota que se mueva (${gl.mueve}); a las 17:36 ya se fue`);
+          ok(pa.turno === 'vi-paletero' && pa.azul > 0 && /paletero/.test(pa.desc), `55 a ${w} px (260): el paletero a pie en la plaza un domingo de abril (${pa.turno})`);
+          const bo = R('2027-02-27', 16.6), vi = R('2027-02-26', 15), te = R('2027-02-05', 20), ag = R('2027-05-15', 15.5);
+          ok(bo.turno === 'vi-boda' && /boda/.test(bo.desc) && vi.turno === 'tarde' && te.turno === 'vi-telescopio' && /luna nueva/.test(te.desc) && ag.turno === 'vi-aguacero' && ag.lluvia && /aguacero/.test(ag.desc), `55 a ${w} px (259, 263, 265): la boda (${bo.turno}), el telescopio de luna nueva (${te.turno}) y el primer aguacero con su lluvia (${ag.turno})`);
+          const v9 = R('2027-01-26', 9), v12 = R('2027-01-26', 12), v15 = R('2027-01-26', 15), v16 = R('2027-01-26', 16.5), v18 = R('2027-01-26', 17.9);
+          ok([v9, v12, v15, v16].every((x) => x.azul > 0) && v18.azul === 0 && v9.foco === 'viajero' && v9.turno === 'manana', `55 a ${w} px (262): el viajero (azul) llega por la mañana, come a mediodía, mira la iglesia por la tarde y a las 17:45 ya se fue (${[v9, v12, v15, v16, v18].map((x) => x.azul).join(' ')})`);
+        }
         await t.ctx.close();
       }
     } finally {

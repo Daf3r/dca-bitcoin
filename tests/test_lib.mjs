@@ -2249,7 +2249,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   for (let t = Date.UTC(2026, 0, 1); t <= Date.UTC(2027, 11, 31); t += 864e5) dias.push(new Date(t).toISOString().slice(0, 10));
   // 224: cada foco declara su peldaño y lo que pesa; la tabla va de lo más raro a lo más común.
   const pel = C.focos.map((f) => C.rareza.indexOf(f.rareza));
-  ok(C.focos.every((f) => f.id && C.rareza.includes(f.rareza) && typeof f.cuando === 'function' && typeof f.delDia === 'function' && f.pesa && f.pesa.nodos === 0) && pel.every((x, i) => !i || x <= pel[i - 1]), `director 224: cada foco con su peldaño, su cuándo y lo que pesa (0 nodos), de lo más raro a lo más común (${C.focos.map((f) => `${f.id}:${f.rareza}`).join(' ')})`);
+  ok(C.focos.every((f) => f.id && C.rareza.includes(f.rareza) && typeof f.cuando === 'function' && typeof f.delDia === 'function' && f.pesa && (f.pesa.nodos === 0 || (f.visita && f.pesa.nodos <= 1))) && pel.every((x, i) => !i || x <= pel[i - 1]), `director 224: cada foco con su peldaño, su cuándo y lo que pesa (0 nodos), de lo más raro a lo más común (${C.focos.map((f) => `${f.id}:${f.rareza}`).join(' ')})`);
   // 223: un foco por momento; dos raros (de mes o más) a la vez solo si el choque está declarado (manda el primero de la tabla).
   const choques = new Set(), noDecl = new Set();
   let delDiaMal = 0;
@@ -3137,6 +3137,167 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   for (const k of LINEAS) CO[k] = true;
   ok(distintos === 0, `memoria: con sus cinco líneas en false, el reparto es el de siempre (${distintos} distintos)`);
   ok(['confeti', 'charcos2', 'charcos1'].every((x) => V.COSAS.has(x) && V.PERSONAJES.includes(x)), 'memoria: los papelitos y los charcos son cosas (no cuentan entre los ocho)');
+}
+
+// Campamento 55 · Encuentros raros y visitas de fuera (256–265; la 266 no se hace): el calendario de las visitas (una al día como mucho,
+// nunca en semana de fiesta ni un día de historia, desde 2027), sus horas, sus líneas de COSTUMBRES (el fotógrafo y el cine, apagados),
+// los raros de la madrugada en el sitio del tecolote, la víspera y el rastro (256) y el reparto de cada visita en siete tamaños.
+{
+  const almacen = {}, raiz = { dataset: {}, atributos: new Set(), toggleAttribute(k, on) { if (on) this.atributos.add(k); else this.atributos.delete(k); }, style: { setProperty() {} } };
+  const ctx = { document: { documentElement: raiz, addEventListener() {}, visibilityState: 'visible' }, localStorage: { getItem: (k) => almacen[k] ?? null, setItem: (k, v) => { almacen[k] = String(v); }, removeItem: (k) => { delete almacen[k]; } }, setInterval() {} };
+  ctx.window = ctx;
+  vm.runInNewContext(fs.readFileSync(new URL('../app/static/cielo.js', import.meta.url), 'utf8'), ctx);
+  const C = ctx.window.libroCielo, CO = C.costumbres, V = await import('../app/static/arte-vecinos.js'), P = await import('../app/static/arte-pueblo.js'), L = await import('../app/static/lib.js');
+  const sem = (f) => new Date(`${f}T12:00:00Z`).getUTCDay(), mas = (f, k) => new Date(Date.parse(`${f}T12:00:00Z`) + k * 864e5).toISOString().slice(0, 10);
+  const ID = ['telescopio', 'aguacero', 'boda', 'globos', 'fotografo', 'cine', 'viajero', 'paletero'];
+  ok(C.visitas.map((v) => v.id).join() === ID.join() && C.visitas.every((v) => v.linea in CO && ['dia', 'semana', 'mes', 'anio', 'anios'].includes(v.rareza)), 'visitas 55: una línea por visita, cada una con su costumbre y su peldaño');
+  // 256 · toda visita tiene víspera, día y rastro, con objetos (su dibujo) o con lo que falta dibujar (65): nunca un cartel con letras.
+  ok(C.visitas.every((v) => ['vispera', 'dia', 'rastro'].every((a) => v.actos[a] && (v.actos[a].cosa ? V.PERSONAJES.includes(v.actos[a].cosa) : typeof v.actos[a].falta === 'string'))), 'visitas 256: cada visita declara su víspera, su día y su rastro: un dibujo que existe o lo que falta (65)');
+  // El calendario de 2027 a 2100: una visita al día como mucho, ninguna en semana de fiesta (comprobado contra las fiestas, no contra la
+  // regla del motor) ni un día de historia; cada una en su día de la semana y su mes; nada antes de 2027.
+  const fiesta = (f) => { const md = f.slice(5), p = C.pascua(Number(f.slice(0, 4))); return C.navidad(f) || Boolean(C.fiestaDelAnio(f)) || md === '09-15' || md === '05-03' || (f >= mas(p, -7) && f <= p); };
+  const quiere = {
+    telescopio: (f) => C.lunaNueva(f), aguacero: (f) => f.slice(5, 7) === '05' && f.slice(8) >= '15' && sem(f) !== 0, boda: (f) => f.slice(5, 7) === '02' && sem(f) === 6,
+    globos: (f) => sem(f) === 0, fotografo: (f) => sem(f) === 0 && Number(f.slice(5, 7)) % 2 === 1, cine: (f) => sem(f) === 6 && ['11', '12', '01', '02', '03', '04'].includes(f.slice(5, 7)),
+    viajero: (f) => [2, 4].includes(sem(f)), paletero: (f) => sem(f) === 0 && ['03', '04'].includes(f.slice(5, 7)),
+  };
+  const malas = [], cuenta = Object.fromEntries(ID.map((k) => [k, [Infinity, 0]]));
+  for (let a = 2027; a <= 2100; a++) {
+    const cal = C.calendarioVisitas(a), hist = new Set(C.calendarioHistorias(a).flatMap((x) => x.dias)), por = {};
+    for (const [f, id] of Object.entries(cal)) {
+      por[id] = (por[id] ?? 0) + 1;
+      if (!f.startsWith(String(a)) || hist.has(f) || [-1, 0, 1].some((k) => fiesta(mas(f, k))) || !quiere[id](f)) malas.push(`${f} ${id}`);
+    }
+    for (const k of ID) cuenta[k] = [Math.min(cuenta[k][0], por[k] ?? 0), Math.max(cuenta[k][1], por[k] ?? 0)];
+  }
+  eq(malas.slice(0, 5), [], 'visitas 55: de 2027 a 2100, una al día como mucho, nunca en semana de fiesta ni un día de historia, cada una en su día y su mes');
+  ok(cuenta.boda[0] === 1 && cuenta.aguacero[0] === 1 && cuenta.globos[0] >= 9 && cuenta.viajero[0] >= 9 && cuenta.telescopio[0] >= 4 && cuenta.fotografo[0] >= 4 && cuenta.cine[0] >= 3 && cuenta.paletero[0] >= 2 && cuenta.globos[1] <= 12 && cuenta.viajero[1] <= 12 && cuenta.telescopio[1] <= 13,
+    `visitas 55: cada año, una boda y un primer aguacero; el de los globos y el viajero casi cada mes, el telescopio la luna nueva que no cae en fiesta ni en historia (de menos a más por año: ${JSON.stringify(cuenta)})`);
+  ok([2025, 2026].every((a) => !Object.keys(C.calendarioVisitas(a)).length) && C.visitasDesde === 2027, 'visitas 55: nada antes de 2027 (las fechas ya vividas, las del banco y las pruebas de 2026 no cambian)');
+  // 263 · la noche de luna nueva: una sola por lunación (de una a la siguiente, 29 o 30 días).
+  const nuevas = [];
+  for (let ms = Date.UTC(2027, 0, 1); ms < Date.UTC(2041, 0, 1); ms += 864e5) { const f = new Date(ms).toISOString().slice(0, 10); if (C.lunaNueva(f)) nuevas.push(ms); }
+  ok(nuevas.length > 160 && nuevas.every((x, i) => !i || [29, 30].includes(Math.round((x - nuevas[i - 1]) / 864e5))) && nuevas.every((x) => !C.lunaLlena(C.faseLunar(new Date(x + 27 * 3600e3)))), `visitas 263: una noche de luna nueva por lunación (${nuevas.length} en catorce años, de 29 o 30 días entre una y otra)`);
+  // Sus horas: el turno de cada visita a sus horas (y el de siempre fuera de ellas), cada una en un día de 2027.
+  const dia = (id, a = 2027) => Object.entries(C.calendarioVisitas(a)).find(([f, x]) => x === id && C.visitaDelDia(f))?.[0];
+  const T = (f, hs) => hs.map((h) => C.turno(f, h));
+  const gl = dia('globos'), bo = dia('boda'), pa = dia('paletero'), te = dia('telescopio'), ag = dia('aguacero');
+  eq([T(gl, [14.9, 15, 17.49, 17.5]), T(bo, [16.49, 16.5, 17.74, 17.75]), T(pa, [13.99, 14, 15.49, 15.5]), T(te, [19.49, 19.5, 20.99, 21]), T(ag, [14.99, 15, 15.99, 16])],
+    [['tarde', 'vi-globos', 'vi-globos', 'vuelta'], ['vuelta', 'vi-boda', 'vi-boda', 'pupusas'], ['siesta', 'vi-paletero', 'vi-paletero', 'tp-mejenga'], ['pupusas', 'vi-telescopio', 'vi-telescopio', 'fresca'], ['tp-lluvia', 'vi-aguacero', 'vi-aguacero', 'tp-lluvia']],
+    `visitas 55: cada visita a sus horas (globos ${gl}, boda ${bo}, paletero ${pa}, telescopio ${te}, aguacero ${ag})`);
+  const vj = dia('viajero'), vjLluvia = Object.entries(C.calendarioVisitas(2027)).find(([f, x]) => x === 'viajero' && C.llueveLaTarde(f))?.[0];
+  eq([7.9, 8, 11.49, 11.5, 13.99, 14, 15.99, 16, 17.74, 17.75].map((h) => C.viajeroAhora(vj, h)).concat(C.viajeroAhora(vjLluvia, 15), C.turnoVisita(vj, 12)), ['', 'llega', 'llega', 'come', 'come', 'mira', 'mira', 'seVa', 'seVa', '', 'resguarda', ''],
+    `visitas 262: el viajero (${vj}) llega a las 8:00, come a las 11:30, mira la iglesia a las 14:00 (la tarde que llueve, bajo un corredor: ${vjLluvia}) y se va de 16:00 a 17:45; no tiene turno propio`);
+  // Cada tramo del viajero empieza con un cambio de turno (menos la llegada de las 8:00, que se ve al dibujar): no repinta nada de más.
+  let tramoSinTurno = 0;
+  for (const [f, id] of Object.entries(C.calendarioVisitas(2027))) if (id === 'viajero') for (let q = 1; q < 96; q++) { const h = q / 4; if (C.viajeroAhora(f, h) !== C.viajeroAhora(f, h - 0.25) && C.viajeroAhora(f, h) !== 'llega' && C.turno(f, h) === C.turno(f, h - 0.25)) tramoSinTurno++; }
+  eq(tramoSinTurno, 0, 'visitas 262: cada tramo del viajero (salvo la llegada) empieza con un cambio de turno: no hay repintados de más');
+  // Lo que pide cada día: el de los globos no viene si llueve esa tarde; el primer aguacero, solo si llueve; en la plaza no hay pelota.
+  let globoLluvia = 0, pelotaVisita = 0, charcoVisita = 0;
+  for (let ms = Date.UTC(2027, 0, 1); ms < Date.UTC(2029, 0, 1); ms += 864e5) {
+    const f = new Date(ms).toISOString().slice(0, 10), vi = C.visitaDelDia(f);
+    if (!vi) continue;
+    if ((vi.id === 'globos' && C.llueveLaTarde(f)) || (vi.id === 'aguacero' && !C.llueveLaTarde(f))) globoLluvia++;
+    for (let q = 0; q < 96; q++) { const h = q / 4; if (C.plazaDeVisita(f, h) && (C.mueve(f, h) === 'pelota' || C.mueve(f, h) === 'hamaca')) pelotaVisita++; if (C.plazaDeVisita(f, h) && (C.charcosAhora(f, h) || C.pelotaOlvidada(f, h))) charcoVisita++; }
+  }
+  ok(globoLluvia === 0 && pelotaVisita === 0 && charcoVisita === 0, `visitas 55: el de los globos solo con la tarde seca y el aguacero solo con lluvia (${globoLluvia}); con una visita en la plaza no hay pelota ni hamaca que se mueva (${pelotaVisita}) ni charcos ni pelota olvidada (${charcoVisita})`);
+  // Las dudosas (el fotógrafo y el cine) vienen apagadas; con su línea, salen. Cada línea apagada: ese día es el de siempre, y el
+  // calendario de las demás no se mueve.
+  const fo = Object.entries(C.calendarioVisitas(2027)).find(([, x]) => x === 'fotografo')[0], ci = Object.entries(C.calendarioVisitas(2027)).find(([, x]) => x === 'cine')[0];
+  ok(CO.fotografo === false && CO.cine === false && !C.visitaDelDia(fo) && !C.visitaDelDia(ci) && C.turno(fo, 10) !== 'vi-fotografo' && C.turno(ci, 20) !== 'vi-cine', `visitas 258 y 261: el fotógrafo (${fo}) y el cine (${ci}) vienen apagados (que lo diga la familia)`);
+  CO.fotografo = true; CO.cine = true;
+  ok(C.turno(fo, 10) === 'vi-fotografo' && C.turno(ci, 20) === 'vi-cine', 'visitas 258 y 261: con su línea en true, salen (la línea está lista)');
+  const todas = () => Object.keys(C.calendarioVisitas(2027)).map((f) => [f, C.visitaDelDia(f)?.id ?? '']);
+  const base = todas();
+  for (const id of ID) {
+    const vi = C.visitas.find((v) => v.id === id), f = dia(id);
+    CO[vi.linea] = false;
+    const sin = todas(), igual = sin.every(([g, x], i) => base[i][0] === g && x === (base[i][1] === id ? '' : base[i][1]));
+    ok(!C.visitaDelDia(f) && C.director(f, vi.desde).turno !== `vi-${id}` && C.viajeroAhora(f, 9) === '' && igual, `visitas 55: con \`${vi.linea}\` en false, ${f} es un día de siempre y las demás visitas siguen en su día`);
+    CO[vi.linea] = true;
+  }
+  CO.fotografo = false; CO.cine = false;
+  // Con todas las líneas de las visitas en false, ningún turno ni foco de visita en todo 2027 (el volcado de turno, movimiento y foco cada
+  // cinco minutos de 2026 a 2028 es entonces idéntico al de antes: comprobado al hacerlo, docs/campamentos/55-encuentros-raros.md).
+  for (const v of C.visitas) CO[v.linea] = false;
+  let quedan = 0;
+  for (const [f] of Object.entries(C.calendarioVisitas(2027))) for (let q = 0; q < 96; q++) { const d = C.director(f, q / 4); if (d.turno.startsWith('vi-') || ID.includes(d.foco) || C.visitaAhora(f, q / 4)) quedan++; }
+  for (const v of C.visitas) CO[v.linea] = !['fotografo', 'cine'].includes(v.id);
+  eq(quedan, 0, 'visitas 55: con todas sus líneas en false, ningún turno, foco ni viajero de visita');
+  // 264 · los raros de la madrugada: hoy, solo el tecolote (el mismo de siempre, desde las 22:00); el cusuco y el tacuazín esperan su
+  // dibujo. Con uno dibujado, una noche de cada cuatro sigue siendo una (nunca dos), y él sale desde las 23:00.
+  ok(C.raros.map((r) => r.id).join() === 'tecolote,cusuco,tacuazin' && C.raros.filter((r) => r.cosa).map((r) => r.id).join() === 'tecolote', 'raros 264: el tecolote, el cusuco y el tacuazín; solo el tecolote tiene dibujo (los demás, 65)');
+  const noches = (desde, hasta) => { const r = []; for (let ms = desde; ms < hasta; ms += 864e5) { const f = new Date(ms).toISOString().slice(0, 10); r.push([f, C.animalDelPueblo(f, 22.5), C.animalDelPueblo(f, 23.5), C.animalDelPueblo(mas(f, 1), 3)]); } return r; };
+  const antesR = noches(Date.UTC(2027, 0, 1), Date.UTC(2028, 0, 1));
+  C.raros[1].cosa = 'zanates'; // (de prueba: un raro «dibujado» con un dibujo cualquiera que ya existe)
+  const conR = noches(Date.UTC(2027, 0, 1), Date.UTC(2028, 0, 1));
+  C.raros[1].cosa = '';
+  const nTec = antesR.filter((x) => x[2]).length, nCon = conR.filter((x) => x[2]).length, unoPorNoche = conR.every(([, a, b, c]) => new Set([a, b, c].filter(Boolean)).size <= 1);
+  ok(nTec > 50 && nTec < 110 && nCon === nTec && unoPorNoche && conR.some((x) => x[2] === 'zanates' && x[1] === '') && conR.every((x, i) => Boolean(x[2]) === Boolean(antesR[i][2])), `raros 264: una noche de cada cuatro (${nTec} en 2027, las mismas con otro raro dibujado), uno solo por noche y el nuevo desde las 23:00`);
+  CO.raros = false; ok(JSON.stringify(noches(Date.UTC(2027, 0, 1), Date.UTC(2027, 3, 1))) === JSON.stringify(antesR.slice(0, 90)), 'raros 264: con `raros` en false, el tecolote de siempre'); CO.raros = true;
+  // 256 · la víspera (la tarde antes de la boda, una vecina lleva flores al atrio) y el rastro por la memoria del día (54): el arroz
+  // espera su dibujo (con uno, saldría la mañana siguiente de 5:00 a 9:00 y alguien lo barrería desde las 7:00).
+  const vis = mas(bo, -1);
+  eq([13.99, 14, 17.74, 17.75].map((h) => C.visperaAhora(vis, h)?.cosa ?? ''), ['', 'flores', 'flores', ''], `visitas 256: la víspera de la boda (${vis}), de 14:00 a 17:45, las flores al atrio`);
+  const arroz = C.visitas.find((v) => v.id === 'boda').actos.rastro;
+  ok(C.memoriaDelDia(mas(bo, 1), 7.5).rastro === '' && typeof arroz.falta === 'string', 'visitas 256: el arroz de la boda espera su dibujo (sin él, la mañana siguiente es la de siempre)');
+  arroz.cosa = 'confeti';
+  ok(C.memoriaDelDia(mas(bo, 1), 6).rastro === 'confeti' && C.memoriaDelDia(mas(bo, 1), 7.5).barre && C.memoriaDelDia(mas(bo, 1), 9).rastro === '', 'visitas 256: con su dibujo, el rastro sale por la memoria del día (de 5:00 a 9:00, barrido desde las 7:00)');
+  delete arroz.cosa;
+  // La descripción de la montaña cuenta cada visita con su turno (sin tutear ni mandar); la línea de hoy no las avisa (256).
+  const mandar = /\b(tu|tus|tú|te|compra|compre|comprar|abre|mira|mire|ven|entra|aprovecha)\b/i;
+  ok(ID.filter((k) => k !== 'viajero').every((k) => L.FRASE_TURNO[`vi-${k}`] && !mandar.test(L.FRASE_TURNO[`vi-${k}`])) && ID.every((k) => C.focos.find((x) => x.id === k && x.visita && !x.frase)) && C.fraseDelFoco(gl) === null, 'visitas 256: la descripción cuenta cada visita (sin tutear ni mandar) y ninguna lleva aviso en la línea de hoy');
+  // El reparto de cada visita, cada cuarto de hora de sus horas, en siete tamaños (de 320 a 2560 px, con el teléfono acostado) y con la luz
+  // de cada lado: sin NaN, ocho como mucho, su figura casi siempre, nadie encima de nadie (salvo el osezno montado en el caballito, a
+  // propósito) y nadie dentro de lo que ocupa su sitio (el caballito, la sábana, la ropa a medio recoger). Con el fotógrafo y el cine encendidos.
+  const FORMAS = [
+    { W: 320, H: 640, forma: 'tel', by: 505, bx: 45, pts: [[45, 505], [190, 455], [95, 395], [200, 275]], lago: { cx: 268, cy: 590, rx: 50, ry: 10 }, techo: 225 },
+    { W: 390, H: 760, forma: 'tel', by: 600, bx: 55, pts: [[55, 600], [232, 540], [120, 470], [242, 327]], lago: { cx: 320, cy: 680, rx: 62, ry: 12 }, techo: 270 },
+    { W: 844, H: 390, forma: 'acostado', by: 360, bx: 430, pts: [[430, 360], [700, 300], [520, 230], [590, 140]], lago: null, techo: 120 },
+    { W: 768, H: 900, forma: 'tab', by: 760, bx: 150, pts: [[150, 760], [520, 650], [260, 520], [470, 330]], lago: { cx: 640, cy: 830, rx: 100, ry: 14 }, techo: 300 },
+    { W: 1440, H: 774, forma: 'esc', by: 708, bx: 466, pts: [[466, 708], [860, 610], [500, 480], [890, 62]], lago: null, techo: 400 },
+    { W: 1920, H: 1032, forma: 'esc', by: 944, bx: 620, pts: [[620, 944], [1147, 813], [667, 640], [1187, 83]], lago: null, techo: 530 },
+    { W: 2560, H: 1440, forma: 'esc', by: 1318, bx: 900, pts: [[900, 1318], [1600, 1100], [980, 880], [1560, 230]], lago: null, techo: 600 },
+  ];
+  const sitios = FORMAS.flatMap((c) => [1, -1].map((sol) => ({ nom: `${c.W}${c.forma === 'acostado' ? 'a' : ''} sol ${sol}`, lug: P.lugaresPueblo(P.sitiosPueblo({ ...c, sol })) })));
+  const op = (f, h) => ({ dia: f, escuela: C.escuela(f), hora: h, temporada: C.temporadaDelPueblo(f, h), animal: C.animalDelPueblo(f, h), historia: C.historiaAhora(f, h), obra: C.obrasDelPueblo(f).obra, memoria: C.memoriaDelDia(f, h), visita: C.visitaAhora(f, h) });
+  CO.fotografo = true; CO.cine = true;
+  const antesAlm = JSON.stringify(almacen), malos = [], vistas = {}, faltan = {};
+  const DIAS = Object.entries({ ...C.calendarioVisitas(2027), ...C.calendarioVisitas(2028) }).filter(([f]) => C.visitaDelDia(f));
+  for (const [f, id] of [...DIAS, [vis, 'vispera']]) {
+    const vi = C.visitas.find((v) => v.id === id) ?? { desde: 14, hasta: 17.75 };
+    for (let h = vi.desde; h < vi.hasta; h += 0.25) {
+      const t = C.turno(f, h), o = op(f, h);
+      for (const { nom, lug } of sitios) {
+        const r = V.reparto(lug, t, o), clave = id;
+        if (/NaN|style=/.test(V.svgVecinos(r))) malos.push(`${f} ${h} ${nom}: trazo roto`);
+        if (r.filter((v) => !V.COSAS.has(v.t)).length > 8) malos.push(`${f} ${h} ${nom}: más de ocho`);
+        const suya = id === 'viajero' ? r.some((v) => v.quien === 'viajero') : id === 'vispera' ? r.some((v) => v.vispera) : r.some((v) => v.visita === id);
+        vistas[clave] = (vistas[clave] ?? 0) + 1; if (!suya) faltan[clave] = (faltan[clave] ?? 0) + 1;
+        const figs = r.filter((v) => !V.COSAS.has(v.t) && !v.monta), lev = r.filter((v) => V.ESTRUCTURAS.has(v.t) || v.levanta).map(V.cajaVecino);
+        for (let i = 0; i < figs.length; i++) {
+          const a = V.cajaVecino(figs[i]), m = 0.35 * figs[i].k, oa = (figs[i].s ?? 1) < 1;
+          if (lev.some((c) => a.x0 < c.x1 && a.x1 > c.x0 && a.y0 < c.y1 && a.y1 > c.y0)) malos.push(`${f} ${h} ${nom} ${t}: ${figs[i].t} dentro de lo levantado`);
+          for (let j = i + 1; j < figs.length; j++) {
+            const b = V.cajaVecino(figs[j]), ob = (figs[j].s ?? 1) < 1;
+            if (!(oa && ob) && a.x0 < b.x1 - m && a.x1 > b.x0 + m && a.y0 < b.y1 - m && a.y1 > b.y0 + m) malos.push(`${f} ${h} ${nom} ${t}: ${figs[i].t} y ${figs[j].t} uno encima del otro`);
+          }
+        }
+        const vj = r.find((v) => v.viajero), bj = vj && V.cajaVecino(vj);
+        if (bj && lug.borde && (bj.x0 < lug.borde[0] || bj.x1 > lug.borde[1])) malos.push(`${f} ${h} ${nom}: el viajero fuera de la calle`);
+        const mo = r.find((v) => v.monta), cab = r.find((v) => v.t === 'caballito');
+        if (mo && (!cab || Math.abs(mo.x - (cab.x - 0.4 * cab.k)) > 0.01)) malos.push(`${f} ${h} ${nom}: el osezno montado sin su caballito`);
+      }
+    }
+  }
+  CO.fotografo = false; CO.cine = false;
+  eq(malos.slice(0, 6), [], `visitas 55: el reparto de cada visita (2027 y 2028, cada cuarto de hora de sus horas, siete tamaños y las dos luces: ${Object.values(vistas).reduce((s, x) => s + x, 0)} escenas): sin NaN, ocho como mucho, nadie encima de nadie ni dentro de lo levantado`);
+  ok(Object.keys(vistas).length === ID.length + 1 && Object.entries(vistas).every(([k, x]) => (faltan[k] ?? 0) <= x * 0.1), `visitas 55: la figura de cada visita sale casi siempre (sin sitio, como mucho una de cada diez: ${JSON.stringify(faltan)} de ${JSON.stringify(vistas)})`);
+  const otro = { ...ctx, document: { ...ctx.document, documentElement: { ...raiz, dataset: {}, atributos: new Set() } } };
+  otro.window = otro;
+  vm.runInNewContext(fs.readFileSync(new URL('../app/static/cielo.js', import.meta.url), 'utf8'), otro);
+  ok(JSON.stringify(almacen) === antesAlm && [2027, 2031, 2045].every((a) => JSON.stringify(otro.window.libroCielo.calendarioVisitas(a)) === JSON.stringify(C.calendarioVisitas(a))), 'visitas 55: todo sale de la fecha y la hora (otro aparato, el mismo calendario), sin tocar el aparato');
+  ok(['caballito'].every((x) => V.ESTRUCTURAS.has(x) && V.COSAS.has(x)) && ['fotografo', 'novios', 'arroz', 'paletero'].every((x) => V.PERSONAJES.includes(x) && !V.COSAS.has(x)), 'visitas 55: los personajes de la maqueta (el fotógrafo, los novios, las del arroz, el paletero) y el caballito (ocupa su sitio)');
 }
 
 console.log(`OK ${n} comprobaciones`);

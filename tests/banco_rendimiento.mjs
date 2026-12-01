@@ -167,6 +167,12 @@ const CASOS = [
   // el perro de madrugada, la mesa de Nochebuena), todo quieto. Se mide solo la mañana después de la piñata, con la que barre: los
   // papelitos traen dos tonos que esa mañana no salían (el azul y la brasa). Lo demás sube como mucho un tono en las fechas de siempre.
   { caso: 'memoria: los papelitos de la piñata', dia: '2026-10-02', hora: 7.5, declara: 855 },
+  // (Campamento 55) Las visitas de fuera: otro reparto de los mismos trazos (los personajes de la maqueta, en los tonos de los vecinos),
+  // todo quieto. Se miden dos: el de los globos (la plaza llena, sus globos de cinco colores traen el azul y la brasa) y el viajero a
+  // mediodía (su camisa azul, un tono que ese día no salía). Las demás (la boda, el paletero, el telescopio, el primer aguacero) son
+  // repartos de turno como los de siempre: los mira test_lib (siete tamaños) y test_ui (seis).
+  { caso: 'visita: el de los globos', dia: '2027-01-17', hora: 15.5, declara: 803 },
+  { caso: 'visita: el viajero, a mediodía', dia: '2027-01-26', hora: 12, declara: 808 },
   // (Campamento E) El ánimo del valle según la semana del precio (`animo`: lo fuerza `libro.animo`): otro reparto de los mismos vecinos
   // (sentados de dos en dos si baja; la ropa tendida y vecinos de paseo si sube). Un miércoles de escuela por la mañana (la que barre ya
   // acabó: 10:00) y en la tarde de la pelota; los cinco estados, cada uno con lo suyo declarado (un tono de más es un trazo más).
