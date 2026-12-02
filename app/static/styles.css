@@ -5250,10 +5250,10 @@ html[data-efectos="ninguno"] .red.llega :is(.em-mece, .rh-ultimo) { animation: n
 .red-fichas dd { font: 500 1.9rem/1 var(--serif); letter-spacing: -0.02em; }
 .red-fichas dt { order: 2; color: var(--txt2); font-size: 0.8125rem; line-height: 1.2; }
 /* Las fechas de la red: cada una con su tramo recorrido, como el medidor del sendero pero en bronce. */
-.red-lista { display: grid; gap: 14px; margin-top: 10px; }
-.red-lista > div { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; }
-.red-lista dt { color: var(--txt2); }
-.red-lista dd { text-align: right; font-weight: 600; }
+.red-lista { display: grid; gap: 14px; margin: 10px 0 0; padding: 0; list-style: none; }
+.red-lista > li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; }
+.red-lista .red-ft { font-weight: 400; color: var(--txt2); }
+.red-lista .red-fw { text-align: right; font-weight: 600; }
 .red-lista small { grid-column: 1 / -1; color: var(--txt3); font-size: 0.8125rem; }
 .red-tramo { grid-column: 1 / -1; position: relative; height: 8px; margin: 5px 0 3px; border-radius: 4px; background: var(--s2); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.18); overflow: hidden; }
 .red-tramo i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: linear-gradient(90deg, var(--bronce-sombra), var(--bronce) 55%, var(--bronce-luz)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25); }

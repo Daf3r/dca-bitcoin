@@ -146,9 +146,9 @@ function pintarTarjeta() {
   // Las fechas de la red: el ajuste, el bloque 1,000,000 (mientras no pase; el día que pasa, «hoy») y el halving, cada una con su tramo.
   const filas = [];
   const fila = (titulo, cuando, tramo, nota) => {
-    const d = document.createElement('div');
-    const dt = Object.assign(document.createElement('dt'), { textContent: titulo });
-    const dd = Object.assign(document.createElement('dd'), { textContent: cuando });
+    const d = document.createElement('li');
+    const dt = Object.assign(document.createElement('b'), { className: 'red-ft', textContent: titulo });
+    const dd = Object.assign(document.createElement('span'), { className: 'red-fw', textContent: cuando });
     const tr = Object.assign(document.createElement('p'), { className: 'red-tramo' });
     tr.setAttribute('aria-hidden', 'true');
     const i = document.createElement('i');

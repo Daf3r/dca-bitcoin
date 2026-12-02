@@ -2347,7 +2347,7 @@ try {
         await g.p.evaluate(() => document.querySelector('.guia-ctl .rangos button')?.click()); // repinta los colores con el estado actual
         await g.p.waitForTimeout(300);
         const c = await g.p.evaluate(() => ({ muestras: document.querySelectorAll('#guia-col li').length, malos: [...document.querySelectorAll('.guia-mal')].map((e) => e.closest('li').dataset.token), buenos: document.querySelectorAll('.guia-ok').length }));
-        ok(c.muestras >= 20 && c.buenos === 6 && c.malos.length === 0, `guía (${tema}, contraste ${contraste}): ${c.muestras} colores, los 6 de texto con 4.5:1 o más${c.malos.length ? ` (mal: ${c.malos})` : ''}`);
+        ok(c.muestras >= 20 && c.buenos === 7 && c.malos.length === 0, `guía (${tema}, contraste ${contraste}): ${c.muestras} colores, los 7 de texto con 4.5:1 o más${c.malos.length ? ` (mal: ${c.malos})` : ''}`);
       }
       const ic = await g.p.evaluate(() => ({ iconos: [...document.querySelectorAll('#guia-iconos .ico')].map((e) => { const r = e.getBoundingClientRect(); return r.width > 8 && r.height > 8; }), avatares: document.querySelectorAll('#guia-av .avatar').length, medallas: document.querySelectorAll('#guia-med .med').length, ilus: document.querySelectorAll('#guia-ilu .ilu').length }));
       ok(ic.iconos.length === 13 && ic.iconos.every(Boolean) && ic.avatares === 8 && ic.medallas === 4 && ic.ilus === 3, 'guía: muestra los 13 iconos (con el zopilote, la bocina, el libro, reproducir y pausa), los avatares, las medallas y las ilustraciones');
@@ -6023,7 +6023,7 @@ try {
       ok(f.d.startsWith('Última revisión: nunca.') && f.d.includes('«Revisado»') && f.d.includes('«Avisos en este dispositivo»'), `24c: dice que nunca y cómo pedir el recordatorio («${f.d}»)`);
       eq(f.borde, 'none|none', '24c: sin borde de alarma (ni rojo ni a trazos)');
       let s7 = await resumenSiete(a.p);
-      eq([s7[0], s7[2]], [s7[1], 7], '24c: las siete filas del estado no cambian y la revisión no cuenta como «cosa por revisar»');
+      eq([s7[0], s7[2]], [s7[1], 8], '24c: las ocho filas del estado (con el nodo) no cambian y la revisión no cuenta como «cosa por revisar»');
       const pos = await a.p.evaluate(() => { const y = (id) => document.getElementById(id).getBoundingClientRect().top; const b = document.getElementById('sis-revisado'); return { err: y('sis-err'), rev: y('sis-revisado'), previa: y('dc-previa-t'), alto: b.offsetHeight, ancho: b.offsetWidth }; });
       ok(pos.err < pos.rev && pos.rev < pos.previa, '24c: «Revisado» va tras los errores del navegador y encima de «Probar la celebración»');
       ok(pos.alto >= 48 && pos.ancho >= 48, `24c: «Revisado» mide 48 px (${pos.ancho} × ${pos.alto})`);
