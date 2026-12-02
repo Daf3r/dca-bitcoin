@@ -78,6 +78,8 @@ export function fiestaVista(marca) {
  * el de la red: el halving o el millón de hoy, ya vistos.
  */
 export const farolEncendido = () => (farolDelHito(S.fiesta, hoyISO()) && !fiestaPorVer(S.fiesta, vistas(), hoyISO())) || farolDeLaRed(S.red, vistas());
+/** (60) Solo el farol de la red (el halving o el millón de hoy, ya vistos): lo que red.js pone si el nodo llega con la escena ya dibujada. */
+export const farolDeLaRedEncendido = () => farolDeLaRed(S.red, vistas());
 /**
  * (60) La fiesta de la red que toca ver (el halving o el millón de `/api/red`, de hoy), como las del libro: { escala, meta, marca, altura }.
  * El múltiplo de 1,000 no es una fiesta (lo toca red.js).

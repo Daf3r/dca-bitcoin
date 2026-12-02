@@ -11,7 +11,7 @@ import { ponerFarolHito, sitiosFiesta } from './montana.js';
 import { enTV, teleDormida } from './tv.js';
 import { enFiesta } from './fiesta.js';
 import { reproduciendo } from './pelicula.js';
-import { farolEncendido, fiestaVista, marcasVistas, revisarFiesta } from './celebracion.js';
+import { farolDeLaRedEncendido, fiestaVista, marcasVistas, revisarFiesta } from './celebracion.js';
 import { graficosVisible } from './pestanas.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -53,7 +53,7 @@ export async function cargarRed() {
     // Al abrir: lo raro que aún no se vio hoy (el mil) o, si el último bloque acaba de llegar (menos de 90 s), el eco de la campana.
     if (!revisarRed() && ecoAlAbrir(r)) cuandoEscena(() => { if (puedeTocar() && !sonando) tocar('comun'); });
   } else revisarRed();
-  if (!enFiesta() && farolEncendido() && !document.querySelector('#montana .v-farol-hito')) ponerFarolHito(); // el halving o el millón ya vistos hoy
+  if (!enFiesta() && !raiz.dataset.fiestaHito && farolDeLaRedEncendido() && !document.querySelector('#montana .v-farol-hito')) ponerFarolHito(); // el halving o el millón ya vistos hoy
 }
 
 /** ¿Puede tocar la campana ahora? Solo con «todos», a la vista, con la escena en pantalla, a una hora y un día que lo dejan (cielo.js:
