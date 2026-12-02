@@ -3640,4 +3640,30 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     C.costumbres.orilla = true; C.costumbres.banistas = true;
   }
 }
+// ---------------------------------------------------------------- Pulido del nodo (dic 2026): la emisión, el latido y el minutero
+{
+  const L = await import('../app/static/lib.js');
+  // La emisión, con las reglas de la red: 50 BTC al principio, la mitad cada 210,000 bloques, en sats enteros.
+  const e0 = L.emisionRed(0), e1 = L.emisionRed(209_999), e2 = L.emisionRed(210_000), e5 = L.emisionRed(978_409), fin = L.emisionRed(6_930_000), mas = L.emisionRed(9_000_000);
+  eq([e0.era, e0.recompensa, e0.emitidas], [1, 5_000_000_000, 5_000_000_000], 'nodo pulido: el primer bloque, 50 BTC y la era 1');
+  eq([e1.era, e1.emitidas, e2.era, e2.recompensa, e2.emitidas, e2.enEra], [1, 210_000 * 5_000_000_000, 2, 2_500_000_000, 210_000 * 5_000_000_000 + 2_500_000_000, 1], 'nodo pulido: en el bloque 210,000 empieza la era 2, con 25 BTC');
+  eq([e5.era, e5.recompensa, e5.emitidas, e5.enEra], [5, 312_500_000, 2_012_003_125_000_000, 138_410], 'nodo pulido: en el bloque 978,409, la era 5, 3.125 BTC y 20,120,031.25 BTC emitidos');
+  ok(Math.abs(e5.fraccion - 0.95810) < 0.0001 && fin.emitidas === fin.tope && fin.recompensa === 0 && mas.emitidas === fin.tope && mas.fraccion === 1 && Number.isSafeInteger(fin.tope), `nodo pulido: el tope (${fin.tope} sats, algo menos de 21 millones de BTC) se alcanza y no se pasa`);
+  eq([L.emisionRed(-5).emitidas, L.emisionRed(NaN).era, L.emisionRed('x').emitidas], [5_000_000_000, 1, 5_000_000_000], 'nodo pulido: una altura rara no rompe la cuenta');
+  eq([312_500_000, 5_000_000_000, 1, 156_250_000, 0].map(L.textoRecompensa), ['3.125', '50', '0.00000001', '1.5625', '0'], 'nodo pulido: la recompensa se escribe sin ceros de más');
+  // El latido: plano sin bloques; un pico por bloque; dos pegados comparten pico; nunca retrocede ni sale de su caja.
+  const xs = (d) => [...d.matchAll(/[MLH](-?[\d.]+)/g)].map((m) => Number(m[1]));
+  const ys = (d) => [...d.matchAll(/[ML]-?[\d.]+ (-?[\d.]+)/g)].map((m) => Number(m[1]));
+  eq(L.latidoUltimaHora([]), 'M0 9H1000', 'nodo pulido: sin bloques, la línea es plana');
+  const d3 = L.latidoUltimaHora([{ x: 1 }, { x: 0.5 }, { x: 0.1 }, { x: 0.104 }]);
+  ok((d3.match(/L/g) || []).length === 3 * 4 && xs(d3).every((x, i, a) => x >= 0 && x <= 1000 && (i === 0 || x >= a[i - 1])) && ys(d3).every((y) => y >= 0 && y <= 18), 'nodo pulido: tres picos para cuatro bloques (dos pegados comparten el suyo), de izquierda a derecha y dentro de su caja');
+  ok(!/NaN|undefined/.test(L.latidoUltimaHora([{ x: -1 }, { x: 5 }], 300, 20)) && L.latidoUltimaHora(null) === 'M0 9H1000', 'nodo pulido: puntos fuera de 0–1 se recortan; sin lista, plana');
+  // Los textos nuevos de la tarjeta siguen la regla del nodo: informan, sin adjetivos ni «tú».
+  const html = fs.readFileSync(new URL('../app/static/index.html', import.meta.url), 'utf8'), js = fs.readFileSync(new URL('../app/static/red.js', import.meta.url), 'utf8');
+  const nuevos = ['la red apunta a un bloque cada 10 min', 'de 21 millones de BTC ya existen', 'La emisión'];
+  ok(nuevos.every((t) => html.includes(t)) && /BTC nuevos por bloque/.test(js) && /En cada era la recompensa es la mitad de la anterior\./.test(js), 'nodo pulido: el minutero y la emisión están en la tarjeta');
+  ok(!/\b(tu|tus|tú)\b/i.test(nuevos.join(' ')) && !/(barat|car[oa]\b|lent|rápid|atrasad|conviene|aprovecha)/i.test(nuevos.join(' ')), 'nodo pulido: sin «tú» y sin opinar');
+  const css = fs.readFileSync(new URL('../app/static/styles.css', import.meta.url), 'utf8');
+  ok(/html\[data-efectos="todos"\] \.rh-vivo \{ animation: red-late 2\.4s/.test(css) && /@keyframes red-late \{[^}]*transform[^}]*opacity/.test(css) && !/(width|height|left|top|stroke-dash)/.test(css.slice(css.indexOf('@keyframes red-late'), css.indexOf('\n', css.indexOf('@keyframes red-late')))), 'nodo pulido: el punto vivo late solo con «todos», y solo con transform y opacity');
+}
 console.log(`OK ${n} comprobaciones`);

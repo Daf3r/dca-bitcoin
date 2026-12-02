@@ -5261,7 +5261,32 @@ html[data-contraste="alto"][data-tema="claro"] { --bronce-txt: #5a3c08; }
 .red-t { margin-top: 6px; color: var(--txt2); }
 /* La última hora: un bloque de piedra por cada bloque de la red, en el minuto en que llegó (tres caras: arriba al sol, izquierda a media
    luz, derecha en sombra); el último, de bronce, con su sombra. Al llegar con la tarjeta a la vista, cae en su sitio. */
-.red-hora { display: block; width: 100%; height: 44px; margin-top: 14px; overflow: visible; }
+.red-hora { display: block; width: 100%; height: 66px; margin-top: 14px; overflow: visible; }
+/* (Pulido del nodo) El pulso de la tarjeta: la línea de latidos de bronce (un pico por bloque), el punto vivo del último, el minutero
+   (diez cuentas: una por minuto desde el último bloque) y la emisión (el tramo emitido de los 21 millones, con las eras marcadas). El
+   punto late despacio solo con «todos» (una animación de opacidad y escala, pequeña); con menos efectos, quieto. */
+.rh-latido { overflow: visible; }
+.rh-latido path { fill: none; stroke: var(--bronce); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0.85; }
+.rh-vivo { fill: var(--bronce-luz); stroke: var(--bronce-sombra); stroke-width: 1; transform-box: fill-box; transform-origin: center; }
+html[data-efectos="todos"] .rh-vivo { animation: red-late 2.4s var(--t-suave) infinite; }
+@keyframes red-late { 0%, 100% { transform: scale(1); opacity: 1; } 12% { transform: scale(1.7); opacity: 0.55; } 30% { transform: scale(1); opacity: 1; } }
+.red-min { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; color: var(--txt3); font-size: 0.8125rem; }
+.red-cuentas { display: inline-flex; gap: 4px; }
+.red-cuentas i { width: 9px; height: 9px; border-radius: 50%; background: var(--s2); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.2); }
+.red-cuentas i.va { background: radial-gradient(circle at 35% 30%, var(--bronce-luz), var(--bronce) 55%, var(--bronce-sombra)); box-shadow: 0 1px 1px rgb(0 0 0 / 0.18); }
+.red-emi-v { margin-top: 6px; color: var(--txt2); line-height: 1.25; }
+.red-emi-v b { display: block; font: 500 2rem/1.05 var(--serif); letter-spacing: -0.02em; color: var(--txt); }
+.red-eras { position: relative; height: 14px; margin-top: 12px; border-radius: 7px; background: var(--s2); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2); overflow: hidden; }
+.red-eras i { position: absolute; inset: 0 auto 0 0; border-radius: 7px 0 0 7px; background: linear-gradient(90deg, var(--bronce-sombra), var(--bronce) 60%, var(--bronce-luz)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28); }
+/* Las eras: cada halving, una muesca (a la mitad, a tres cuartos, a siete octavos… de la emisión). */
+.red-era-marcas { position: absolute; inset: 0; background:
+  linear-gradient(var(--s1), var(--s1)) 50% 0 / 2px 100% no-repeat, linear-gradient(var(--s1), var(--s1)) 75% 0 / 2px 100% no-repeat,
+  linear-gradient(var(--s1), var(--s1)) 87.5% 0 / 2px 100% no-repeat, linear-gradient(var(--s1), var(--s1)) 93.75% 0 / 1.5px 100% no-repeat; opacity: 0.85; }
+.red-emi-pie { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; font-size: 0.875rem; color: var(--txt2); }
+.red-emi-pie span:first-child { font-weight: 600; color: var(--txt); }
+.red-emi-nota { margin-top: 6px; color: var(--txt3); font-size: 0.8125rem; line-height: 1.35; }
+.red-lista small { display: flex; justify-content: space-between; gap: 10px; }
+.red-pct { color: var(--bronce-txt); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rh-suelo { stroke: var(--s3); stroke-width: 2; stroke-linecap: round; }
 .rh-marcas { stroke: var(--s3); stroke-width: 1.5; stroke-linecap: round; }
 .cb-t { fill: var(--cb-t, var(--piedra-luz)); } .cb-l { fill: var(--cb-l, var(--piedra)); } .cb-r { fill: var(--cb-r, var(--piedra-sombra)); }
@@ -5298,10 +5323,11 @@ html[data-efectos="ninguno"] .red.llega :is(.em-mece, .rh-ultimo) { animation: n
 @media (min-width: 700px) and (max-width: 1099px) { .red { grid-column: 1 / -1; } }
 @media (min-width: 720px) {
   .red-cuerpo { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; align-items: start; }
+  .red-emi { grid-column: 2; } .red-com { grid-column: 2; } .red-bloque { grid-row: span 2; } .red-fechas { grid-row: span 2; grid-column: 3; }
   .red-cab { margin-bottom: -6px; }
   .red.sin-com .red-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
 }
-@media (min-width: 1100px) and (max-width: 1599px) { .red-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .red-fechas { grid-column: 1 / -1; } }
+@media (min-width: 1100px) and (max-width: 1599px) { .red-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .red-fechas { grid-column: 1 / -1; grid-row: auto; } }
 
 /* ---- la tarjeta de la fiesta de la red (el halving, el millón): la del hito, con el filo de bronce en lugar del naranja */
 .hito-cel.red p { border-color: var(--bronce); }
@@ -5356,5 +5382,5 @@ html[data-cielo="noche"] .tc-regla { stroke: rgb(214 220 230 / 0.4); }
 html:not([data-efectos="ninguno"]) .montana svg.tv-camino.llega .rh-ultimo { animation: tc-aparece 0.5s var(--t-sale) both; }
 /* La guía (/guia): la tarjeta de ejemplo con sus tramos fijos y la tarjeta de la fiesta de la red, quieta en su sitio. */
 .guia .red { margin: 12px 0; }
-.guia-tramo-61 i { width: 61.6%; } .guia-tramo-98 i { width: 97.9%; } .guia-tramo-66 i { width: 66.2%; }
+.guia-tramo-61 i { width: 61.6%; } .guia-tramo-98 i { width: 97.9%; } .guia-tramo-66 i { width: 66.2%; } .guia-tramo-emi i { width: 95.8%; }
 .guia-hito.hito-cel { position: static; display: block; }

@@ -4,7 +4,7 @@
 // (`configurado: false`) no existe nada de esto. Lo ve toda la familia igual: solo cambia la voz («tu nodo» / «el nodo del libro»).
 // Informa y no opina: ningún adjetivo ni color sobre las comisiones o el ritmo; las fechas, siempre «aprox.».
 import { $, S, api, vozLibro } from './estado.js';
-import { ecoAlAbrir, entero, fechaAprox, haceRato, lineaHoyRed, puntosUltimaHora, redPorVer, redVigente, textoComision, textoUltimaHora, toqueDeBloque } from './lib.js';
+import { ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, latidoUltimaHora, lineaHoyRed, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
 import { nivelEfectos } from './movimiento.js';
 import { caminoDeBloques, farolitos, luzDelArco, toqueBloque } from './arte-fiesta.js';
 import { ponerFarolHito, sitiosFiesta } from './montana.js';
@@ -125,12 +125,22 @@ function pintarTarjeta() {
   const hace = b.ts ? haceRato(ahora - b.ts) : '';
   $('red-t').textContent = hace ? `llegó ${hace}` : '';
   $('red-t').hidden = !hace;
+  // (Pulido del nodo) El minutero: una cuenta de bronce por minuto desde el último bloque (diez como mucho).
+  const mins = b.ts ? Math.max(0, Math.floor((ahora - b.ts) / 60)) : -1;
+  $('red-min').hidden = mins < 0;
+  for (const [i, c] of [...$('red-min').querySelectorAll('i')].entries()) c.classList.toggle('va', i < Math.min(10, mins));
   // La última hora: una regla de 60 minutos y un bloque de piedra por cada bloque, en el minuto en que llegó; el último, de bronce.
   const pts = puntosUltimaHora(r.hora, ahora);
   $('red-ultima').hidden = !Array.isArray(r.hora);
   if (Array.isArray(r.hora)) {
     const svg = $('red-hora');
     const hijos = [svgEl('line', { class: 'rh-suelo', x1: '0', y1: 34, x2: '100%', y2: 34 })];
+    // (Pulido del nodo) El pulso: una línea de latidos bajo la regla, con un pico en el minuto de cada bloque (un <svg> anidado que se
+    // estira a lo ancho: el trazo no se deforma, `vector-effect`), y un punto vivo en el último latido.
+    const lat = svgEl('svg', { class: 'rh-latido', x: 0, y: 46, width: '100%', height: 18, viewBox: '0 0 1000 18', preserveAspectRatio: 'none' });
+    lat.append(svgEl('path', { d: latidoUltimaHora(pts) }));
+    hijos.push(lat);
+    if (pts[0]) hijos.push(svgEl('circle', { class: 'rh-vivo', cx: `${(pts[0].x * 100).toFixed(2)}%`, cy: 47, r: 3 }));
     const marcas = svgEl('g', { class: 'rh-marcas' });
     for (let i = 0; i <= 6; i++) marcas.append(svgEl('line', { x1: `${(i / 6) * 100}%`, y1: 34, x2: `${(i / 6) * 100}%`, y2: i % 6 ? 39 : 42 }));
     hijos.push(marcas);
@@ -149,6 +159,13 @@ function pintarTarjeta() {
   const c = r.comisiones;
   $('red-com').hidden = !c;
   if (c) for (const [i, k] of ['pronto', 'media', 'hora'].entries()) $(`red-c${i}`).textContent = textoComision(c[k]);
+  // (Pulido del nodo) La emisión, de la altura: las monedas que ya existen, el tramo emitido y la recompensa de cada bloque.
+  const em = emisionRed(b.altura);
+  $('red-e-n').textContent = entero(Math.floor(em.emitidas / 1e8));
+  $('red-e-i').style.width = `${(em.fraccion * 100).toFixed(2)}%`;
+  $('red-e-p').textContent = `${(Math.floor(em.fraccion * 1000) / 10).toFixed(1)} % emitido`;
+  $('red-e-r').textContent = `${textoRecompensa(em.recompensa)} BTC nuevos por bloque`;
+  $('red-e-era').textContent = `Era ${entero(em.era)}: bloque ${entero(em.enEra)} de 210,000. En cada era la recompensa es la mitad de la anterior.`;
   // Las fechas de la red: el ajuste, el bloque 1,000,000 (mientras no pase; el día que pasa, «hoy») y el halving, cada una con su tramo.
   const filas = [];
   const fila = (titulo, cuando, tramo, nota) => {
@@ -158,9 +175,13 @@ function pintarTarjeta() {
     const tr = Object.assign(document.createElement('p'), { className: 'red-tramo' });
     tr.setAttribute('aria-hidden', 'true');
     const i = document.createElement('i');
-    i.style.width = `${(Math.min(1, Math.max(0, tramo)) * 100).toFixed(1)}%`;
+    const fr = Math.min(1, Math.max(0, tramo));
+    i.style.width = `${(fr * 100).toFixed(1)}%`;
     tr.append(i);
-    d.append(dt, dd, tr, Object.assign(document.createElement('small'), { textContent: nota }));
+    // (Pulido del nodo) El tramo dice su cifra: el porcentaje recorrido, a la derecha de la nota.
+    const pie = Object.assign(document.createElement('small'), { textContent: nota });
+    pie.append(Object.assign(document.createElement('span'), { className: 'red-pct', textContent: `${Math.floor(fr * 100)} %` }));
+    d.append(dt, dd, tr, pie);
     filas.push(d);
   };
   const a = r.ajuste, m = r.millon, h = r.halving;

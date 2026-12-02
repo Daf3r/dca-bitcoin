@@ -2329,6 +2329,40 @@ export const ventanasEncendidas = (personas, caben) => Math.max(0, Math.min(Numb
 export const PISCUCHAS_MAX = 6;
 export const piscuchasDelValle = (personas) => Math.max(0, Math.min(PISCUCHAS_MAX, Math.floor(Number(personas) || 0)));
 /**
+ * (Pulido del nodo) La emisión de Bitcoin a una altura, con las reglas de la red (50 BTC por bloque al principio, la mitad cada 210,000
+ * bloques, en sats enteros): la era (1 la primera), la recompensa de cada bloque de esa era (sats), las monedas que ya existen contando
+ * el bloque de esa altura (sats), el tope (sats: algo menos de 21 millones de BTC) y la fracción emitida. Pura: sale solo de la altura.
+ * @param {number} altura
+ * @returns {{ era: number, recompensa: number, emitidas: number, tope: number, fraccion: number, enEra: number }}
+ */
+export function emisionRed(altura) {
+  const ERA = 210_000, TOPE = 2_099_999_997_690_000;
+  let quedan = Math.max(0, Math.floor(Number(altura) || 0)) + 1, recompensa = 5_000_000_000, emitidas = 0, era = 1;
+  while (quedan > ERA && recompensa > 0) { emitidas += ERA * recompensa; quedan -= ERA; recompensa = Math.floor(recompensa / 2); era++; }
+  emitidas += quedan * recompensa;
+  return { era, recompensa, emitidas, tope: TOPE, fraccion: emitidas / TOPE, enEra: quedan };
+}
+/** (Pulido del nodo) La recompensa de un bloque, en BTC y sin ceros de más («3.125», «50», «0.00000001»). @param {number} sats */
+export const textoRecompensa = (sats) => (sats / 1e8).toFixed(8).replace(/\.?0+$/, '');
+/**
+ * (Pulido del nodo) La línea de latidos de la última hora, en una caja de `ancho` × `alto`: plana a media altura y con un pico (arriba,
+ * abajo y vuelta) en el sitio de cada bloque (`pts`: [{ x: 0–1 }], como `puntosUltimaHora`). Devuelve el `d` de un trazo. Dos bloques
+ * muy juntos comparten pico (no se enciman). Pura.
+ * @param {{x: number}[]} pts @param {number} [ancho] @param {number} [alto] @returns {string}
+ */
+export function latidoUltimaHora(pts, ancho = 1000, alto = 18) {
+  const m = alto / 2, a = ancho * 0.011, xs = [...new Set((pts ?? []).map((p) => Math.round(Math.min(1, Math.max(0, p.x)) * ancho)))].sort((p, q) => p - q);
+  let d = `M0 ${m}`, hasta = 0;
+  for (const x of xs) {
+    if (hasta && x - a < hasta) continue; // pegado al anterior: comparten pico
+    const x0 = Math.max(hasta, x - a * 2);
+    if (x0 > hasta) d += `H${x0.toFixed(1)}`;
+    d += `L${Math.max(x0, x - a).toFixed(1)} ${(m + alto * 0.14).toFixed(1)}L${x.toFixed(1)} ${(alto * 0.06).toFixed(1)}L${Math.min(ancho, x + a).toFixed(1)} ${(alto * 0.94).toFixed(1)}L${Math.min(ancho, x + a * 2).toFixed(1)} ${m}`;
+    hasta = Math.min(ancho, x + a * 2);
+  }
+  return hasta < ancho ? `${d}H${ancho}` : d;
+}
+/**
  * La frase del valle para la descripción de la montaña (lectores de pantalla). Sin «tu»: el valle es el mismo para toda la familia.
  * `arbol` = { fecha, etapa } si el libro ya tiene su árbol; `milpa`: si en ese tamaño se dibuja (campamento 38).
  * `foco`: la frase del foco del día (campamento 51), si la hay. `turno`: el turno del pueblo de ahora (campamento 40, idea 148): qué
