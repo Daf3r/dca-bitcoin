@@ -8584,6 +8584,8 @@ try {
     });
     // La tabla del tempo (campamento 39b): [un trozo único del selector, la animación, su duración]. Si alguien la vuelve a acortar, esto falla.
     const TABLA = [
+      // (Campamento 60) El nodo: el toque de la campana, la caída del último bloque y los farolitos del millón (dos reglas llevan solo la curva)
+      ['.red.llega .em-mece', 'red-mece', '1.1s'], ['.red.llega .rh-ultimo', 'red-cae', '0.5s'], ['svg.v-capa-campana.suena', 'red-campana', '2.4s'], ['svg.red-ondas', 'red-onda', '2.4s'], ['svg.red-luz-capa', 'red-luz', '2.4s'], ['svg.red-faroles', 'fiesta-sube', '9s'], ['svg.tv-camino.llega .rh-ultimo', 'tc-aparece', '0.5s'],
       ['.nube.n1', 'nube', '110s'], ['.nube.n2', 'nube', '150s'], ['.nube.n3', 'nube', '130s'],
       ['.par-lejos', 'asienta', '2s'], ['.par-medio', 'asienta', '2s'], ['.escena-abre[data-efectos="todos"] .resplandor', 'enciende', '2.6s'], ['.escena-abre[data-efectos="todos"] #m-yo', 'aparece-yo', '1s'],
       ['.escena', 'escena-fundido', '0.9s'],
