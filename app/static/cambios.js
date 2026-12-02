@@ -9,6 +9,19 @@ import { ofrecerAvisos } from './cuenta.js';
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    // (Campamento 68) Diseño pro: el dock con su farol, el nodo rediseñado (el reloj del bloque, también en la tele), «Historia» en
+    // cifras y «Tu cuenta» por grupos. Resume también la entrada anterior (el paisaje del 50), que salió casi a la vez.
+    id: '2026-12-zm',
+    items: [
+      'El menú de abajo es nuevo: un farol sigue a la pestaña en la que estás.',
+      '«Pulso de la red» estrena el reloj del bloque: un tramo del aro por minuto.',
+      'En la tele, el último bloque se ve sobre el pueblo, con su reloj.',
+      '«Historia» abre con el libro en cifras y sus vistas se deslizan con el dedo.',
+      '«Tu cuenta» está más ordenada, en tres bloques.',
+      'La plaza ya tiene su kiosko y su ceiba; en pantallas anchas, el lago creció.',
+    ],
+  },
+  {
     // (Campamento 50) Cambios grandes al paisaje: la plaza con kiosko y ceiba, la orilla del lago y el muelle en pantallas anchas, y el
     // valle por encima del velo en los teléfonos bajos y acostado. Y, en la misma tanda, el pulso de «Pulso de la red» y los menús.
     id: '2026-12-zl',

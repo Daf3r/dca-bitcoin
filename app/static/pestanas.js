@@ -101,8 +101,12 @@ export function verPestanaUnRato(cual) {
 }
 
 DOCK.addEventListener('change', colocarAnotar);
-// El farol sigue a su pestaña si la barra cambia de ancho (girar el teléfono, la letra, la pista de «Anotar»).
-if ('ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(colocarIndicador)).observe($('pestanas'));
+// El farol sigue a su pestaña si la barra o sus casillas cambian de ancho (girar el teléfono, la letra, el hueco de «Anotar» que
+// llega con la cuenta, la fuente que termina de cargar): se miran la barra y cada pestaña.
+if ('ResizeObserver' in window) {
+  const ro = new ResizeObserver(() => requestAnimationFrame(colocarIndicador));
+  for (const e of [$('pestanas'), ...$('pestanas').children]) ro.observe(e);
+}
 
 /** La barra puede ser pegajosa (no sirve para saber hasta dónde se bajó): se compara con el inicio natural del cuerpo. */
 function subirAlInicio() {
