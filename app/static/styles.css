@@ -5546,3 +5546,53 @@ html[data-efectos="todos"] .cuerpo[data-entra] .dh-cifras > div:nth-child(4) { a
 .dh-sec { transition: box-shadow 0.2s ease-out; }
 .dh-sec[open] { box-shadow: inset 0 1px 0 var(--filo), inset 3px 0 0 var(--naranja), var(--sombra); }
 html[data-efectos="ninguno"] .dh-sec { transition: none; }
+
+/* ============================================================================================================================
+   Campamento 68 · «Tu cuenta», rediseñada (solo el menú; las vistas de dentro no cambian)
+   - Quién eres, en una portada: el avatar grande y el nombre en Fraunces sobre la luz de la hora dorada, con la montaña al fondo.
+   - Cada grupo es una lista unida (una pieza, sus filas separadas por un hilo; `cuenta.js: bordesCuenta` marca los extremos a la vista)
+     en vez de una pila de píldoras sueltas: se lee como tres bloques y no como veinte botones.
+   ============================================================================================================================ */
+.d-cuenta .dc-quien { position: relative; isolation: isolate; overflow: hidden; gap: 14px; margin: 6px 0 18px; padding: 18px 18px; border-radius: var(--tarjeta-radio); background-color: var(--s2);
+  background-image: radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--naranja) 26%, transparent), transparent 62%); box-shadow: inset 0 1px 0 var(--filo), inset 0 0 0 1px color-mix(in srgb, var(--s3) 60%, transparent);
+  font: 500 1.25rem/1.2 var(--serif); letter-spacing: -0.01em; color: var(--txt); }
+.d-cuenta .dc-quien::after { content: ""; position: absolute; z-index: -1; right: -4%; bottom: 0; width: 46%; height: 120%; pointer-events: none; opacity: 0.8;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--naranja) 26%, var(--s2)), color-mix(in srgb, var(--naranja) 6%, var(--s2)) 85%);
+  clip-path: polygon(0 100%, 20% 62%, 30% 70%, 54% 22%, 61% 32%, 70% 14%, 86% 54%, 92% 48%, 100% 72%, 100% 100%); }
+.d-cuenta .dc-quien .avatar { font-size: 1.35rem; box-shadow: 0 0 0 3px var(--s1), 0 0 0 4.5px color-mix(in srgb, var(--naranja) 60%, transparent); }
+.d-cuenta .dc-sec, .d-cuenta .dc-mas-lista { gap: 0; }
+.d-cuenta .dc-sec > .dc-grupo { margin-bottom: 8px; }
+.d-cuenta .dc-lista :is(.dc-sec, .dc-mas-lista) > button, .d-cuenta .dc-mas > summary { border-radius: 0; min-height: calc(var(--toque) + 6px); }
+.d-cuenta .dc-lista :is(.dc-sec, .dc-mas-lista) > button[data-borde]:not([data-borde="pri"], [data-borde="solo"]), .d-cuenta .dc-lista details[data-borde]:not([data-borde="pri"], [data-borde="solo"]) > summary { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--s3) 75%, transparent); }
+.d-cuenta .dc-lista :is(.dc-sec, .dc-mas-lista) > button[data-borde="pri"], .d-cuenta .dc-lista details[data-borde="pri"] > summary { border-radius: 18px 18px 0 0; }
+.d-cuenta .dc-lista :is(.dc-sec, .dc-mas-lista) > button[data-borde="ult"], .d-cuenta .dc-lista details[data-borde="ult"]:not([open]) > summary { border-radius: 0 0 18px 18px; }
+.d-cuenta .dc-lista :is(.dc-sec, .dc-mas-lista) > button[data-borde="solo"] { border-radius: 18px; }
+.d-cuenta .dc-mas > summary { background: var(--s2); color: var(--txt); }
+.d-cuenta .dc-mas-lista { margin-top: 0; }
+.d-cuenta .dc-mas-lista > button { background: color-mix(in srgb, var(--s2) 62%, var(--s1)); padding-left: 28px; }
+.d-cuenta .dc-lista .dc-mas .dc-mas-lista > button[data-borde] { border-radius: 0; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--s3) 75%, transparent); }
+.d-cuenta .dc-lista .dc-mas[data-borde="ult"] .dc-mas-lista > button:is([data-borde="ult"], [data-borde="solo"]) { border-radius: 0 0 18px 18px; }
+.d-cuenta .dc-sec-salir > button { background: none; box-shadow: inset 0 0 0 1.5px var(--s3); }
+.d-cuenta .dc-lista .dc-sec-salir > button[data-borde] { border-radius: 999px; background: none; box-shadow: inset 0 0 0 1.5px var(--s3); margin-top: 8px; }
+.d-cuenta .dc-lista button:focus-visible, .d-cuenta .dc-mas > summary:focus-visible { position: relative; z-index: 1; }
+@media (min-width: 1100px) { .d-cuenta .dc-mas[open] > summary { display: none; } .d-cuenta .dc-mas .dc-mas-lista > button { background: var(--s2); padding-left: 16px; } }
+
+/* ============================================================================================================================
+   Campamento 68 · El resto de la app: lo que estaba plano gana su pieza
+   - «Tu mejor y tu peor precio»: dos fichas con cuerpo; la del más bajo lleva un valle y la del más alto una cumbre (en tinta: no es
+     verde ni rojo, solo dice cuál es cuál).
+   - «Año por año», en su tarjeta (el material de «una sola tarjeta»).
+   - «Movimientos» en pantallas anchas: la bitácora va en su hoja (una tarjeta), no suelta sobre el fondo.
+   ============================================================================================================================ */
+.ext { position: relative; gap: 3px; padding: 14px 14px 14px 16px; border-left: 0; border-radius: 18px; background-color: var(--s1); background-image: var(--velo-tarjeta); box-shadow: inset 0 1px 0 var(--filo), var(--sombra); }
+.ext::before { content: ""; position: absolute; right: 12px; top: 14px; width: 30px; height: 16px; background: color-mix(in srgb, var(--txt3) 55%, transparent); clip-path: polygon(0 0, 14% 0, 50% 72%, 86% 0, 100% 0, 50% 100%); }
+.ext + .ext::before { clip-path: polygon(0 100%, 14% 100%, 50% 28%, 86% 100%, 100% 100%, 50% 0); }
+.ext small { padding-right: 38px; }
+.ext b { font: 500 1.75rem/1.1 var(--serif); letter-spacing: -0.02em; font-variant-numeric: lining-nums; }
+.rep-anios { padding: var(--tarjeta-relleno); border-radius: var(--tarjeta-radio); background-color: var(--s1); background-image: var(--velo-tarjeta); box-shadow: inset 0 1px 0 var(--filo), var(--sombra); }
+.rep-anios[hidden] { display: none; }
+.rep-anios .anio:last-child { padding-bottom: 2px; }
+@media (min-width: 1100px) {
+  html[data-pestanas] .compras .lista { padding: 10px 22px 14px; border-radius: var(--tarjeta-radio); background-color: var(--s1); background-image: var(--velo-tarjeta); box-shadow: inset 0 1px 0 var(--filo), var(--sombra); }
+  html[data-pestanas] .compras .lista:empty { display: none; }
+}

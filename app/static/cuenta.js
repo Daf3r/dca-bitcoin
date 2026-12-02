@@ -207,7 +207,18 @@ $('dc-mas').addEventListener('toggle', () => {
 });
 ANCHO_CUENTA.addEventListener('change', ajustarMas);
 ajustarMas();
-$('cuenta-btn').addEventListener('click', () => { ajustarMas(); vistaCuenta('menu'); etiquetaTema(); etiquetaEfectos(); etiquetaTitulo(); etiquetaSonido(); etiquetaValle(); etiquetaTeleDuerme(); etiquetaMadrugada(); $('dc-pestanas').textContent = etiquetaModo(); $('dc-cumple').textContent = etiquetaCumple(); etiquetaMontana(); etiquetasAccesibilidad(); dCuenta.showModal(); });
+/**
+ * (Campamento 68) Los grupos de «Tu cuenta» son listas unidas (una sola pieza por grupo, con sus filas separadas por un hilo): se marca
+ * la primera y la última fila a la vista de cada grupo (las escondidas no cuentan: cambian con la cuenta y el aparato) para redondear
+ * solo los extremos.
+ */
+function bordesCuenta() {
+  for (const g of document.querySelectorAll('#dc-menu .dc-sec, #dc-menu .dc-mas-lista')) {
+    const filas = [...g.children].filter((e) => !e.hidden && e.matches('button, details'));
+    for (const [i, f] of filas.entries()) f.dataset.borde = filas.length === 1 ? 'solo' : i === 0 ? 'pri' : i === filas.length - 1 ? 'ult' : 'med';
+  }
+}
+$('cuenta-btn').addEventListener('click', () => { bordesCuenta(); ajustarMas(); vistaCuenta('menu'); etiquetaTema(); etiquetaEfectos(); etiquetaTitulo(); etiquetaSonido(); etiquetaValle(); etiquetaTeleDuerme(); etiquetaMadrugada(); $('dc-pestanas').textContent = etiquetaModo(); $('dc-cumple').textContent = etiquetaCumple(); etiquetaMontana(); etiquetasAccesibilidad(); dCuenta.showModal(); });
 
 const txCorto = (t) => (t ? `${t.slice(0, 8)}…${t.slice(-6)}` : 'sin TXID');
 /** Describe un movimiento de la auditoría: «20,000 sats ($15.52) del 4 nov 2026 · TXID 01234567…abcdef · «nota»». */
