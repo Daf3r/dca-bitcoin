@@ -5268,7 +5268,7 @@ html[data-contraste="alto"][data-tema="claro"] { --bronce-txt: #5a3c08; }
 .rh-latido { overflow: visible; }
 .rh-latido path { fill: none; stroke: var(--bronce); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0.85; }
 .rh-vivo { fill: var(--bronce-luz); stroke: var(--bronce-sombra); stroke-width: 1; transform-box: fill-box; transform-origin: center; }
-html[data-efectos="todos"] .rh-vivo { animation: red-late 2.4s var(--t-suave) infinite; }
+html[data-efectos="todos"] .rh-vivo { animation: red-late 2.4s ease-in-out infinite; }
 @keyframes red-late { 0%, 100% { transform: scale(1); opacity: 1; } 12% { transform: scale(1.7); opacity: 0.55; } 30% { transform: scale(1); opacity: 1; } }
 .red-min { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; color: var(--txt3); font-size: 0.8125rem; }
 .red-cuentas { display: inline-flex; gap: 4px; }
