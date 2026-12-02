@@ -5333,27 +5333,30 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 .red-arco { position: relative; max-width: 236px; margin: 8px auto 0; }
 .red-arco svg { display: block; width: 100%; height: auto; overflow: visible; }
 .red-arco path { fill: none; stroke-width: 14; }
-.ra-pista { stroke: var(--s2); }
+.ra-pista { stroke: var(--s3); }
 .ra-va { stroke: var(--bronce); }
 .red-arco .ra-eras { stroke: var(--s1); stroke-width: 2; }
 .ra-va { stroke: color-mix(in srgb, var(--bronce) 62%, var(--bronce-sombra)); }
 .red-arco .ra-era { stroke: var(--bronce-luz); }
 .red-arco .ra-hoy { fill: var(--s1); stroke: var(--bronce-luz); stroke-width: 3; }
-.red-leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 8px; color: var(--txt2); font-size: 0.8125rem; }
-.red-leyenda span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.red-leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 11px; margin-top: 10px; color: var(--txt2); font-size: 0.75rem; }
+.red-desliza { color: var(--txt3); }
+@media (min-width: 720px) { .red-desliza { display: none; } }
+.red-leyenda span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .red-leyenda span::before { content: ""; width: 12px; height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--bronce) 62%, var(--bronce-sombra)); }
 .red-leyenda .rl-b::before { background: var(--bronce-luz); }
-.red-leyenda .rl-c::before { background: var(--s2); box-shadow: inset 0 0 0 1px var(--s3); }
+.red-leyenda .rl-c::before { background: var(--s3); }
 .red-leyenda .rl-h::before { width: 9px; height: 9px; border-radius: 50%; background: var(--s1); box-shadow: inset 0 0 0 2.5px var(--bronce-luz); }
-.red-emi-v { position: absolute; left: 14%; right: 14%; bottom: 0; text-align: center; color: var(--txt2); font-size: 0.8125rem; line-height: 1.2; }
+.red-emi-v { position: absolute; left: 16%; right: 16%; bottom: 2px; text-align: center; color: var(--txt2); font-size: 0.8125rem; line-height: 1.2; }
 .red-emi-v b { display: block; font: 500 clamp(1.3rem, 6vw, 1.6rem)/1.05 var(--serif); letter-spacing: -0.02em; color: var(--txt); }
 .red-emi-pie { justify-content: center; text-align: center; margin-top: 8px; }
 .red-emi-nota { text-align: center; }
 /* Las fechas de la red: cada una, su aro con la cifra dentro. */
-.red-lista { display: flex; gap: 10px; margin: 10px calc(-1 * var(--tarjeta-relleno)) 0; padding: 2px var(--tarjeta-relleno) 4px; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+.red .red-lista { display: flex; gap: 10px; margin: 10px calc(-1 * var(--tarjeta-relleno)) 0; padding: 2px var(--tarjeta-relleno) 4px; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
 .red-lista::-webkit-scrollbar { display: none; }
 .red-lista:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: -3px; border-radius: 16px; }
-.red-lista > li { flex: 0 0 min(15.5rem, 78%); scroll-snap-align: start; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 12px; align-items: center; align-content: start; padding: 10px 14px 10px 10px; border-radius: 16px; background: color-mix(in srgb, var(--s2) 70%, transparent);
+.red-lista { scroll-padding-inline: var(--tarjeta-relleno); }
+.red-lista > li { flex: 0 0 min(17rem, 78%); scroll-snap-align: start; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 12px; align-items: center; align-content: start; padding: 10px 14px 10px 10px; border-radius: 16px; background: color-mix(in srgb, var(--s2) 70%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s3) 55%, transparent); }
 .red-anillo { grid-row: 1 / span 4; align-self: start; position: relative; width: 54px; height: 54px; }
 .red-anillo svg { display: block; width: 100%; height: 100%; }
@@ -5367,17 +5370,17 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 .red-pct { position: absolute; inset: 0; display: grid; place-items: center; color: var(--txt); font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.02em; }
 .red-lista .red-ft { color: var(--txt2); font-weight: 400; font-size: 0.875rem; }
 .red-lista .red-fw { font: 500 1.25rem/1.15 var(--serif); letter-spacing: -0.01em; }
-.red-lista small { color: var(--txt3); font-size: 0.8125rem; line-height: 1.3; }
+.red-lista small { color: var(--txt3); font-size: 0.8125rem; line-height: 1.3; text-wrap: balance; }
 .red-lista .red-de { color: var(--txt2); }
 @media (min-width: 720px) {
   .red-cuerpo { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px 36px; align-items: start; }
   .red-bloque { grid-column: 1; grid-row: span 2; } .red-com { grid-column: 2; } .red-emi { grid-column: 2; }
   .red-fechas { grid-column: 1 / -1; }
-  .red-lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-inline: 0; padding: 0; overflow: visible; }
+  .red .red-lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-inline: 0; padding: 0; overflow: visible; }
   .red-reloj { width: 148px; height: 148px; }
   .red-cab { margin-bottom: -6px; }
 }
-@media (min-width: 1100px) and (max-width: 1599px) { .red-lista { grid-template-columns: minmax(0, 1fr); } .red-cuerpo { grid-template-columns: minmax(0, 1fr); } .red-bloque, .red-com, .red-emi { grid-column: 1; grid-row: auto; } }
+@media (min-width: 1100px) and (max-width: 1599px) { .red .red-lista { grid-template-columns: minmax(0, 1fr); } .red-cuerpo { grid-template-columns: minmax(0, 1fr); } .red-bloque, .red-com, .red-emi { grid-column: 1; grid-row: auto; } }
 @media (forced-colors: active) { .rr-va, .ra-va, .ran-va { stroke: Highlight; } .red-fichas i::before { background: Highlight; } }
 
 /* ---- la tarjeta de la fiesta de la red (el halving, el millón): la del hito, con el filo de bronce en lugar del naranja */
@@ -5544,8 +5547,10 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .secundario.sigue::
    - La película es un cartel: su montaña al fondo (un recorte, quieto) y la cabina encima.
    - Las secciones plegadas, con su cuenta en una ficha y un filo que se enciende al abrirlas.
    ============================================================================================================================ */
-.dh-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 16px; border-radius: var(--tarjeta-radio); overflow: hidden; background-color: var(--s1);
-  background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--naranja) 16%, transparent), transparent 60%), var(--velo-tarjeta); box-shadow: inset 0 1px 0 var(--filo), var(--sombra); }
+.dh-portada { margin: 0 0 16px; border-radius: var(--tarjeta-radio); overflow: hidden; background-color: var(--s1);
+  background-image: radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--naranja) 16%, transparent), transparent 60%), var(--velo-tarjeta); box-shadow: inset 0 1px 0 var(--filo), var(--sombra); }
+.dh-portada[hidden] { display: none; }
+.dh-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
 .dh-cifras[hidden] { display: none; }
 .dh-cifras > div { display: grid; grid-row: span 2; grid-template-rows: subgrid; gap: 4px; min-width: 0; padding: 14px 16px 15px; box-shadow: inset -1px -1px 0 color-mix(in srgb, var(--s3) 55%, transparent); }
 .dh-cifras dt { align-self: end; color: var(--txt3); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; }
@@ -5620,3 +5625,35 @@ html[data-efectos="ninguno"] .dh-sec { transition: none; }
 }
 /* (68) En el dock, «Historia» empieza más cerca de la mini-cabecera (su título no necesita el aire que piden los selectores de arriba de las otras pestañas). */
 @media (max-width: 1099px) { html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="historia"] { padding-top: 4px; } }
+/* (68) La cordillera de los años, al pie de la portada de «Historia»: un pico por año (un recorte, quieto), su cifra encima y el año al
+   pie; el de este año, en naranja. Al llegar a la pestaña los picos se levantan uno tras otro (solo `transform`; con «ninguno», quietos). */
+.dh-cord-k { margin: 12px 16px 0; color: var(--txt3); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; }
+.dh-cord-k[hidden], .dh-cordillera[hidden] { display: none; }
+.dh-cordillera { display: flex; align-items: flex-end; height: 132px; padding: 0 10px; }
+.dh-pico { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; margin-inline: -3%; }
+.dh-pico b { margin-bottom: 3px; color: var(--txt2); font: 600 0.75rem/1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dh-pico i { flex: none; width: 100%; max-height: calc(100% - 44px); transform-origin: 50% 100%; background: linear-gradient(180deg, color-mix(in srgb, var(--txt3) 62%, var(--s1)), color-mix(in srgb, var(--txt3) 24%, var(--s1)));
+  clip-path: polygon(0 100%, 30% 26%, 40% 40%, 56% 0, 70% 34%, 78% 26%, 100% 100%); }
+.dh-pico:nth-child(even) i { clip-path: polygon(0 100%, 24% 32%, 34% 44%, 48% 0, 62% 30%, 72% 20%, 100% 100%); }
+.dh-pico.hoy i { background: linear-gradient(180deg, var(--naranja), color-mix(in srgb, var(--naranja) 45%, var(--s1))); }
+.dh-pico.hoy b { color: var(--txt); }
+.dh-pico small { flex: none; height: 26px; display: grid; place-items: center; width: 100%; color: var(--txt2); font-size: 0.75rem; font-variant-numeric: tabular-nums; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--s3) 70%, transparent); }
+.dh-cordillera[data-n="8"] b, .dh-cordillera[data-n="9"] b, .dh-cordillera[data-n="10"] b, .dh-cordillera[data-n="11"] b, .dh-cordillera[data-n="12"] b { font-size: 0.625rem; letter-spacing: -0.03em; }
+@media (min-width: 700px) { .dh-cord-k { margin: 14px 22px 0; } .dh-cordillera { height: 150px; padding: 0 16px; } }
+@keyframes dh-sube { from { transform: scaleY(0.05); } }
+html[data-efectos="todos"] .cuerpo[data-entra] .dh-pico i { animation: dh-sube 0.6s var(--resorte, ease-out) backwards; }
+html[data-efectos="todos"] .cuerpo[data-entra] .dh-pico:nth-child(2) i { animation-delay: 0.05s; } html[data-efectos="todos"] .cuerpo[data-entra] .dh-pico:nth-child(3) i { animation-delay: 0.1s; }
+html[data-efectos="todos"] .cuerpo[data-entra] .dh-pico:nth-child(4) i { animation-delay: 0.15s; } html[data-efectos="todos"] .cuerpo[data-entra] .dh-pico:nth-child(5) i { animation-delay: 0.2s; }
+html[data-efectos="todos"] .cuerpo[data-entra] .dh-pico:nth-child(n+6) i { animation-delay: 0.25s; }
+@media (forced-colors: active) { .dh-pico i { background: CanvasText; } .dh-pico.hoy i { background: Highlight; } }
+/* (68) El segundero del reloj del bloque: una cuenta de bronce que da la vuelta al aro cada minuto (un giro del grupo dentro de su SVG
+   pequeño; solo con «todos» y solo con «Gráficos» a la vista: en otra pestaña la tarjeta no se pinta). Con menos efectos no sale. */
+.rr-orbita { display: none; transform-origin: 60px 60px; }
+.rr-orbita circle { fill: var(--bronce-luz); stroke: var(--bronce-sombra); stroke-width: 1.2; }
+html[data-efectos="todos"] .red-reloj:not(.sin-hora) .rr-orbita { display: block; animation: red-orbita 60s linear infinite; }
+@keyframes red-orbita { to { transform: rotate(360deg); } }
+@media (max-width: 359px) {
+  html[data-pestanas]:not([data-tv]) .pestanas::before { left: -24px; width: 48px; }
+  .dh-pico b { font-size: 0.6875rem; letter-spacing: -0.03em; }
+}
+.dh-vistas button { padding-inline: 10px; }

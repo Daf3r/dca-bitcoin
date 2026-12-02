@@ -1,4 +1,4 @@
-import { aniosTronco, datosCertificado, entero, nombreHito, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
+import { aniosTronco, compacto, datosCertificado, entero, nombreHito, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
 import { constelacion, estratos, manta, mantaPrimer, partitura as dibujarPartitura, torre, tronco } from './arte-historia.js';
 import { certificado, lacre, selloSemana } from './arte-sellos.js';
 import { tocarPasos } from './sonido.js';
@@ -340,11 +340,27 @@ function verEseDia(fecha, que) {
   return b;
 }
 
+// (Campamento 68) La cordillera de los años: un pico por año (los doce últimos como mucho), tan alto como los sats que se sumaron ese
+// año; el de este año, en naranja (lo de ahora). Decorativa para la vista y dicha entera en su `aria-label`. Las alturas van por CSSOM.
+function pintarCordillera() {
+  const host = $('dh-cordillera'), anios = aniosTronco(R.items, hoyISO()).slice(-12), tope = Math.max(1, ...anios.map((a) => a.comprados));
+  $('dh-cord-k').hidden = host.hidden = anios.length < 2;
+  if (anios.length < 2) { host.textContent = ''; return; }
+  host.dataset.n = String(anios.length);
+  host.replaceChildren(...anios.map((a) => {
+    const pico = nodo('span', `dh-pico${a.completo ? '' : ' hoy'}`), monte = nodo('i');
+    monte.style.height = `${Math.round(Math.max(0.08, a.comprados / tope) * 100)}%`;
+    pico.append(nodo('b', null, a.comprados > 0 ? compacto(a.comprados) : '—'), monte, nodo('small', null, anios.length > 7 ? `’${String(a.anio).slice(2)}` : String(a.anio)));
+    return pico;
+  }));
+  host.setAttribute('aria-label', `Sats sumados cada año: ${anios.map((a) => `${a.anio}, ${a.comprados > 0 ? `${compacto(a.comprados)} sats` : 'ninguno'}`).join('; ')}.`);
+}
 // (Campamento 68) El libro en cifras: la cinta de arriba de «Tu historia». Solo datos (sin «tú»: vale para quien anota y para quien mira).
 const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 function pintarCifras(primera, ganadas, nSellos) {
-  $('dh-cifras').hidden = !primera;
+  $('dh-portada').hidden = !primera;
   if (!primera) return;
+  pintarCordillera();
   const [a, m] = primera.split('-').map(Number), [ha, hm, hd] = hoyISO().split('-').map(Number);
   const meses = Math.max(0, (ha - a) * 12 + (hm - m) - (hd < Number(primera.slice(8)) ? 1 : 0)), an = Math.floor(meses / 12), me = meses % 12;
   const partes = [an ? `${an} ${an === 1 ? 'año' : 'años'}` : '', me ? `${me} ${me === 1 ? 'mes' : 'meses'}` : ''].filter(Boolean);

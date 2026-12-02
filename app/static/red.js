@@ -131,6 +131,8 @@ function pintarTarjeta() {
   // (Campamento 68) El reloj del bloque: los tramos del aro que ya pasaron (diez como mucho), de bronce.
   $('red-va').setAttribute('stroke-dasharray', `${'8.6 1.4 '.repeat(Math.min(10, Math.max(0, mins)))}0 100`);
   $('red-reloj').classList.toggle('sin-hora', mins < 0);
+  // El segundero: una cuenta que da la vuelta al aro cada minuto y pasa por arriba justo cuando se enciende otro tramo (solo con «todos»).
+  if (b.ts) $('red-orbita').style.animationDelay = `-${(Math.max(0, ahora - b.ts) % 60).toFixed(1)}s`;
   // El estado, tal cual lo dice el servidor (sin adjetivos).
   $('red-estado').textContent = r.estado === 'al-dia' ? 'al día' : r.estado === 'cargando' ? 'poniéndose al día' : 'último dato';
   $('red-estado').dataset.estado = r.estado;
@@ -199,13 +201,13 @@ function pintarTarjeta() {
     sv.append(svgEl('circle', { class: 'ran-pista', cx: 24, cy: 24, r: 20 }), svgEl('circle', { class: 'ran-va', cx: 24, cy: 24, r: 20, pathLength: 100, 'stroke-dasharray': `${(fr * 100).toFixed(1)} 100`, transform: 'rotate(-90 24 24)' }));
     an.append(sv, Object.assign(document.createElement('span'), { className: 'red-pct', textContent: `${Math.floor(fr * 100)} %` }));
     const pie = Object.assign(document.createElement('small'), { textContent: nota });
-    d.append(an, dt, dd, pie, Object.assign(document.createElement('small'), { className: 'red-de', textContent: `${Math.floor(fr * 100)} % ${de}` })); // de qué es el porcentaje del aro
+    d.append(an, dt, dd, pie, Object.assign(document.createElement('small'), { className: 'red-de', textContent: `El aro: ${de}.` })); // de qué es el porcentaje del aro
     filas.push(d);
   };
   const a = r.ajuste, m = r.millon, h = r.halving;
-  if (a) fila('Ajuste de dificultad', fechaAprox(a.ts, ahora, a.faltan), a.tramo, `bloque ${entero(a.altura)} · faltan ${entero(a.faltan)}`, 'del tramo entre dos ajustes');
-  if (m) fila('Bloque 1,000,000', fechaAprox(m.ts, ahora, m.faltan), m.tramo, m.faltan ? `faltan ${entero(m.faltan)} bloques` : 'llegó hoy', 'del camino al bloque 1,000,000');
-  if (h) fila('Halving', fechaAprox(h.ts, ahora, h.faltan), h.tramo, `bloque ${entero(h.altura)} · faltan ${entero(h.faltan)}`, 'de esta era, hasta el halving');
+  if (a) fila('Ajuste de dificultad', fechaAprox(a.ts, ahora, a.faltan), a.tramo, `bloque ${entero(a.altura)} · faltan ${entero(a.faltan)}`, 'el tramo entre dos ajustes');
+  if (m) fila('Bloque 1,000,000', fechaAprox(m.ts, ahora, m.faltan), m.tramo, m.faltan ? `faltan ${entero(m.faltan)} bloques` : 'llegó hoy', 'el camino al bloque 1,000,000');
+  if (h) fila('Halving', fechaAprox(h.ts, ahora, h.faltan), h.tramo, `bloque ${entero(h.altura)} · faltan ${entero(h.faltan)}`, 'esta era, hasta el halving');
   $('red-lista').replaceChildren(...filas);
   // En el teléfono las fechas van en una fila que se desliza: con el teclado tiene que poder recorrerse (solo entonces lleva tabulador).
   const lf = $('red-lista');
