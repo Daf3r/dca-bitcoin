@@ -1,0 +1,17 @@
+0 12h base {"reposo":50.2,"desliza":32.5,"nodos":814} 1083
+0 12h x {"reposo":47.8,"desliza":35.9,"nodos":779} 827
+0 21h base {"reposo":42.2,"desliza":33.6,"nodos":809} 836
+0 21h x {"reposo":54.1,"desliza":35.1,"nodos":774} 990
+1 12h base {"reposo":45.7,"desliza":33.1,"nodos":814} 1110
+1 12h x {"reposo":49.5,"desliza":35.9,"nodos":779} 946
+1 21h base {"reposo":44.1,"desliza":31.3,"nodos":809} 907
+1 21h x {"reposo":47.5,"desliza":35.6,"nodos":774} 819
+2 12h base {"reposo":50.3,"desliza":31.5,"nodos":814} 806
+2 12h x {"reposo":48.1,"desliza":33.9,"nodos":779} 868
+2 21h base {"reposo":49.3,"desliza":33.6,"nodos":809} 923
+2 21h x {"reposo":53.5,"desliza":37.3,"nodos":774} 937
+--- webkit cpu×1: medianas
+12h base reposo 50.2 desliza 32.5 escena ms 1083 | reposo: 50.2 45.7 50.3 | desliza: 32.5 33.1 31.5
+12h x reposo 48.1 desliza 35.9 escena ms 868 | reposo: 47.8 49.5 48.1 | desliza: 35.9 35.9 33.9
+21h base reposo 44.1 desliza 33.6 escena ms 907 | reposo: 42.2 44.1 49.3 | desliza: 33.6 31.3 33.6
+21h x reposo 53.5 desliza 35.6 escena ms 937 | reposo: 54.1 47.5 53.5 | desliza: 35.1 35.6 37.3

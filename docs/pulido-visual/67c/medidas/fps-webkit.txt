@@ -1,0 +1,25 @@
+0 12h base {"reposo":52.1,"desliza":33.2,"nodos":814} 3837
+0 12h a {"reposo":48.6,"desliza":31.6,"nodos":817} 918
+0 12h b {"reposo":51.1,"desliza":33.1,"nodos":817} 902
+0 21h base {"reposo":41.1,"desliza":32.7,"nodos":809} 887
+0 21h a {"reposo":48.3,"desliza":36.2,"nodos":812} 1126
+0 21h b {"reposo":46.5,"desliza":36.3,"nodos":812} 968
+1 12h base {"reposo":51.3,"desliza":36,"nodos":814} 786
+1 12h a {"reposo":49.4,"desliza":34.5,"nodos":817} 1006
+1 12h b {"reposo":49.3,"desliza":35.2,"nodos":817} 871
+1 21h base {"reposo":54.3,"desliza":39.8,"nodos":809} 734
+1 21h a {"reposo":52.8,"desliza":39.6,"nodos":812} 843
+1 21h b {"reposo":45,"desliza":34.9,"nodos":812} 739
+2 12h base {"reposo":49.1,"desliza":33.4,"nodos":814} 804
+2 12h a {"reposo":47.3,"desliza":36.9,"nodos":817} 878
+2 12h b {"reposo":46.4,"desliza":33.4,"nodos":817} 840
+2 21h base {"reposo":47.3,"desliza":34.2,"nodos":809} 825
+2 21h a {"reposo":48,"desliza":34.3,"nodos":812} 827
+2 21h b {"reposo":44.6,"desliza":34.3,"nodos":812} 877
+--- webkit cpu×1: medianas
+12h base reposo 51.3 desliza 33.4 escena ms 804 | reposo: 52.1 51.3 49.1 | desliza: 33.2 36 33.4
+12h a reposo 48.6 desliza 34.5 escena ms 918 | reposo: 48.6 49.4 47.3 | desliza: 31.6 34.5 36.9
+12h b reposo 49.3 desliza 33.4 escena ms 871 | reposo: 51.1 49.3 46.4 | desliza: 33.1 35.2 33.4
+21h base reposo 47.3 desliza 34.2 escena ms 825 | reposo: 41.1 54.3 47.3 | desliza: 32.7 39.8 34.2
+21h a reposo 48.3 desliza 36.2 escena ms 843 | reposo: 48.3 52.8 48 | desliza: 36.2 39.6 34.3
+21h b reposo 45 desliza 34.9 escena ms 877 | reposo: 46.5 45 44.6 | desliza: 36.3 34.9 34.3
