@@ -3737,10 +3737,7 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
   html[data-pestanas][data-boton]:not([data-tv]) .pestanas { grid-template-columns: 1fr 1fr var(--dock-hueco) 0.84fr 1.16fr; }
   html[data-pestanas]:not([data-tv]) .pestanas [data-pestana="historia"] { grid-column: 4; }
   html[data-pestanas]:not([data-tv]) .pestanas [data-pestana="movimientos"] { grid-column: 5; }
-  html[data-pestanas]:not([data-tv]) .pestanas::before { display: none; }
   html[data-pestanas]:not([data-tv]) .pestanas button { flex-direction: column; gap: 4px; min-height: calc(var(--dock-h) - 10px); padding: 6px 1px 9px; border-radius: 21px; font-size: 0.75rem; }
-  html[data-pestanas]:not([data-tv]) .pestanas button[aria-current="true"] { background: var(--pe-activa); box-shadow: inset 0 0 0 1px var(--pe-filo); }
-  html[data-pestanas]:not([data-tv]) .pestanas button::after { bottom: 3px; }
   /* «Anotar», el centro del dock. */
   html[data-pestanas][data-boton]:not([data-tv]) .anotar {
     position: fixed; z-index: 8; left: 50%; right: auto; top: auto; bottom: calc(var(--dock-abajo) + 7px); transform: translateX(-50%);
@@ -5400,24 +5397,70 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas button { 
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico { transition: transform 0.22s var(--resorte, ease-out); }
 .pestanas button:active { transform: scale(0.94); }
 .pestanas button[aria-current="true"] .pe-ico { transform: translateY(-1px) scale(1.06); }
+/* (Campamento 68) El dock, rediseñado: una isla con su muesca. La barra se abre en el centro para acunar «Anotar» (la muesca es parte
+   del fondo: un degradado radial, sin máscaras), y la pestaña activa ya no es una caja: es **el farol**, una píldora encendida detrás
+   del dibujo que se desliza de una pestaña a otra con resorte (solo `transform`; `pestanas.js: colocarIndicador` mide el centro del
+   dibujo activo y lo deja en `--ind-x`: vale con columnas desiguales, con el hueco, en compacto y para quien solo mira). La activa se
+   nota por cuatro cosas: el farol, el dibujo lleno en naranja, la palabra gruesa en tinta y el salto del dibujo al llegar. Acostado,
+   el dock sigue como era (una fila baja con la píldora entera). */
 @media (max-width: 1099px) {
   html[data-pestanas]:not([data-tv]) .pestanas {
-    background-image: var(--velo-tarjeta);
-    box-shadow: inset 0 1px 0 var(--filo), inset 0 -1px 0 rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.16), 0 -6px 26px -14px rgb(0 0 0 / 0.55), 0 18px 34px -18px rgb(0 0 0 / 0.85);
+    border: 0; --pe-cx: 34px;
+    background: linear-gradient(var(--filo), var(--filo)) 0 0 / 100% 1px no-repeat, var(--velo-tarjeta), var(--dock-fondo);
+    box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.08), 0 0 0 1px color-mix(in srgb, var(--s3) 70%, transparent), 0 2px 4px rgb(0 0 0 / 0.18), 0 -8px 28px -14px rgb(0 0 0 / 0.5), 0 22px 40px -18px rgb(0 0 0 / 0.9);
   }
-  html[data-pestanas]:not([data-tv]) .pestanas button[aria-current="true"] {
-    background-image: linear-gradient(180deg, color-mix(in srgb, var(--naranja) 9%, transparent), transparent 70%);
-    box-shadow: inset 0 0 0 1px var(--pe-filo), inset 0 1px 0 var(--filo), 0 5px 10px -7px color-mix(in srgb, var(--naranja-osc) 70%, transparent);
+  /* La muesca: el círculo de «Anotar» (56 px, con el centro 11 px bajo el canto) más 6 px de aire y su filo. */
+  html[data-pestanas][data-boton]:not([data-tv]) .pestanas {
+    background: radial-gradient(circle var(--pe-cx) at 50% 11px, transparent calc(var(--pe-cx) - 1.5px), color-mix(in srgb, var(--s3) 80%, transparent) calc(var(--pe-cx) - 1px) var(--pe-cx), transparent calc(var(--pe-cx) + 0.5px)),
+      radial-gradient(circle var(--pe-cx) at 50% 11px, transparent calc(var(--pe-cx) - 1px), var(--dock-fondo) var(--pe-cx));
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.18), 0 22px 40px -18px rgb(0 0 0 / 0.9);
   }
+  html[data-pestanas]:not([data-tv]) .pestanas button { gap: 7px; padding: 10px 1px 7px; }
+  html[data-pestanas]:not([data-tv]) .pestanas button[aria-current="true"] { background: none; box-shadow: none; }
+  html[data-pestanas]:not([data-tv]) .pestanas button::after { display: none; }
+  html[data-pestanas]:not([data-tv]) .pestanas .pe-ico { margin-block: 3px; }
+  /* El farol. */
+  html[data-pestanas]:not([data-tv]) .pestanas::before {
+    content: ""; display: block; position: absolute; z-index: 0; left: -29px; top: 9px; width: 58px; height: 32px; border-radius: 16px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--naranja) 30%, var(--s2)), color-mix(in srgb, var(--naranja) 16%, var(--s2)));
+    box-shadow: inset 0 0 0 1px var(--pe-filo), inset 0 1px 0 var(--filo), 0 8px 16px -8px color-mix(in srgb, var(--naranja) 75%, transparent);
+    opacity: 0; transform: translate3d(var(--ind-x, 0), 0, 0);
+  }
+  html[data-pestanas]:not([data-tv]) .pestanas[data-ind]::before { opacity: 1; }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"]::before { transition: transform 0.46s var(--resorte, ease-out); }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"] button[aria-current="true"] .pe-ico { animation: pe-salta 0.42s var(--resorte, ease-out); }
+  /* «Anotar»: el sol de la hora dorada en su cuna; al pulsarlo se hunde y su «+» gira un cuarto. */
   html[data-pestanas][data-boton]:not([data-tv]) .anotar::before {
-    background: linear-gradient(var(--naranja-osc), var(--naranja-osc)) 50% 50% / 21px 3.4px no-repeat, linear-gradient(var(--naranja-osc), var(--naranja-osc)) 50% 50% / 3.4px 21px no-repeat,
-      radial-gradient(120% 120% at 30% 18%, color-mix(in srgb, var(--naranja) 70%, #fff) 0%, var(--naranja) 46%, color-mix(in srgb, var(--naranja) 86%, var(--naranja-osc)) 100%);
-    box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.55), inset 0 -3px 5px -2px color-mix(in srgb, var(--naranja-osc) 55%, transparent), 0 0 0 5px var(--dock-fondo), 0 0 0 6px var(--s3),
-      0 2px 3px 5px rgb(0 0 0 / 0.07), 0 14px 22px -8px rgb(0 0 0 / 0.7);
+    background: linear-gradient(var(--naranja-osc), var(--naranja-osc)) 50% 50% / 22px 3.5px no-repeat, linear-gradient(var(--naranja-osc), var(--naranja-osc)) 50% 50% / 3.5px 22px no-repeat,
+      radial-gradient(120% 120% at 30% 16%, color-mix(in srgb, var(--naranja) 62%, #fff) 0%, var(--naranja) 48%, color-mix(in srgb, var(--naranja) 82%, var(--naranja-osc)) 100%);
+    box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.6), inset 0 -4px 6px -2px color-mix(in srgb, var(--naranja-osc) 55%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--naranja-osc) 30%, transparent), 0 10px 18px -6px color-mix(in srgb, var(--naranja) 55%, rgb(0 0 0 / 0.9)), 0 4px 6px -2px rgb(0 0 0 / 0.35);
   }
-  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .anotar { transition: transform 0.11s ease-out; }
-  html[data-pestanas][data-boton]:not([data-tv]) .anotar:active { transform: translateX(-50%) scale(0.93); }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .anotar::before { transition: transform 0.32s var(--resorte, ease-out); }
+  html[data-pestanas][data-boton]:not([data-tv]) .anotar:active { transform: translateX(-50%); }
+  html[data-pestanas][data-boton]:not([data-tv]) .anotar:active::before { transform: scale(0.9) rotate(90deg); }
 }
+@keyframes pe-salta { 0% { transform: translateY(3px) scale(0.82); } 100% { transform: translateY(-1px) scale(1.06); } }
+/* Acostado: el dock bajo de siempre (dibujo y palabra en una línea): sin farol ni muesca; la activa, con su píldora entera y su rayita. */
+@media (max-width: 1099px) and (max-height: 520px) and (min-aspect-ratio: 3/2) {
+  html[data-pestanas]:not([data-tv]) .pestanas, html[data-pestanas][data-boton]:not([data-tv]) .pestanas {
+    background: var(--velo-tarjeta), var(--dock-fondo);
+    box-shadow: inset 0 1px 0 var(--filo), 0 0 0 1px var(--s3), 0 1px 2px rgb(0 0 0 / 0.16), 0 18px 34px -18px rgb(0 0 0 / 0.85);
+  }
+  html[data-pestanas]:not([data-tv]) .pestanas::before { display: none; }
+  html[data-pestanas]:not([data-tv]) .pestanas .pe-ico { margin-block: 0; }
+  html[data-pestanas]:not([data-tv]) .pestanas button::after { display: block; }
+  html[data-pestanas]:not([data-tv]) .pestanas button[aria-current="true"] { background: var(--pe-activa); box-shadow: inset 0 0 0 1px var(--pe-filo), inset 0 1px 0 var(--filo); }
+  html[data-pestanas][data-boton]:not([data-tv]) .anotar:active { transform: translateX(-50%) scale(0.95); }
+  html[data-pestanas][data-boton]:not([data-tv]) .anotar:active::before { transform: none; }
+}
+@media (forced-colors: active) { html[data-pestanas]:not([data-tv]) .pestanas::before { display: none; } }
+/* Al cambiar de pestaña, lo que llega entra desde su lado (un paso corto y un fundido: solo `transform` y `opacity`, 0.3 s, sin relleno:
+   al acabar no queda ninguna transformación). `pestanas.js` pone `data-entra` en el cuerpo y lo quita al terminar. */
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-entra] [data-p] { animation: pe-entra 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+html[data-efectos="todos"] .cuerpo[data-entra="izq"] [data-p] { --pe-dx: -16px; }
+html[data-efectos="esenciales"] .cuerpo[data-entra] [data-p] { --pe-dx: 0px; }
+@keyframes pe-entra { from { opacity: 0; transform: translate3d(var(--pe-dx, 16px), 0, 0); } }
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas button:not([aria-current="true"]):hover .pe-ico { transform: translateY(-1px); }
 }

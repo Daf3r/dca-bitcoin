@@ -41,6 +41,28 @@ function colocarAnotar() {
   if (conFoco) a.focus({ preventScroll: true });
 }
 
+/**
+ * (Campamento 68) El farol del dock: la píldora encendida detrás del dibujo de la pestaña activa. Se mide el centro del dibujo (vale con
+ * columnas desiguales: el hueco de «Anotar», el modo compacto, quien solo mira) y se deja en `--ind-x`; el CSS lo mueve con `transform`.
+ * La primera vez se coloca sin transición (`data-ind` pasa a «vivo» en el cuadro siguiente).
+ */
+function colocarIndicador() {
+  const nav = $('pestanas'), ico = nav.querySelector('[aria-current="true"] .pe-ico');
+  if (!ico || !enDock()) return;
+  const n = nav.getBoundingClientRect(), r = ico.getBoundingClientRect();
+  if (!n.width || !r.width) return;
+  nav.style.setProperty('--ind-x', `${Math.round((r.left + r.width / 2 - n.left) * 2) / 2}px`);
+  if (!nav.dataset.ind) { nav.dataset.ind = '1'; requestAnimationFrame(() => { nav.dataset.ind = 'vivo'; }); }
+}
+let entraT = 0;
+/** (Campamento 68) Lo que llega al cambiar de pestaña entra desde su lado (el CSS lo anima según los efectos; aquí solo se dice de dónde). */
+function entrar(de, a) {
+  const cuerpo = $('principal');
+  cuerpo.dataset.entra = PESTANAS.indexOf(a) < PESTANAS.indexOf(de) ? 'izq' : 'der';
+  clearTimeout(entraT);
+  entraT = setTimeout(() => delete cuerpo.dataset.entra, 380);
+}
+
 function aplicar() {
   const cuerpo = $('principal');
   if (porPestanas) cuerpo.dataset.pestana = actual; else delete cuerpo.dataset.pestana;
@@ -51,12 +73,14 @@ function aplicar() {
     if (b.dataset.pestana === actual) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
   }
   colocarAnotar();
+  requestAnimationFrame(colocarIndicador);
   if (historiaVisible()) refrescarHistoria();
 }
 
 /** Cambia de pestaña. `desplazar`: sube hasta la barra si el contenido anterior era largo (no con el scroll arriba del todo). */
 export function irAPestana(cual, { desplazar = true } = {}) {
   if (!PESTANAS.includes(cual)) return;
+  if (porPestanas && cual !== actual) entrar(actual, cual);
   actual = cual;
   guardar(CLAVE_PESTANA, cual === 'resumen' ? null : cual);
   aplicar();
@@ -77,6 +101,8 @@ export function verPestanaUnRato(cual) {
 }
 
 DOCK.addEventListener('change', colocarAnotar);
+// El farol sigue a su pestaña si la barra cambia de ancho (girar el teléfono, la letra, la pista de «Anotar»).
+if ('ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(colocarIndicador)).observe($('pestanas'));
 
 /** La barra puede ser pegajosa (no sirve para saber hasta dónde se bajó): se compara con el inicio natural del cuerpo. */
 function subirAlInicio() {
