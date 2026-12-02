@@ -1,66 +1,13 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Campamento 60 · el nodo en la pantalla grande (maqueta)</title>
-<link rel="stylesheet" href="nodo.css">
-<style>
- /* La maqueta: un escenario de 1920×1080 (la captura real de `#tv`, con la campana escondida) que se encoge al ancho de la ventana. */
- body { overflow-x: hidden; }
- .marco { width: 100vw; height: 56.25vw; overflow: hidden; }
- .tele { position: relative; width: 1920px; height: 1080px; transform-origin: 0 0; background: url("fondos/tele-noche.jpg") 0 0 / 1920px 1080px no-repeat; }
- :root[data-tema="claro"] .tele { background-image: url("fondos/tele-dia.jpg"); }
- .tele > svg.vivo { position: absolute; inset: 0; --n-bronce: #1c2233; --n-cal: #d6dce6; }
- :root[data-tema="claro"] .tele > svg.vivo { --n-bronce: #8a6a2f; --n-cal: #2c241c; }
- .pie { padding: 14px 16px 40px; color: var(--txt2); max-width: 80ch; } .pie b { color: var(--txt); }
-
- /* ---------------------------------------------------------- NUEVO · la tarjeta del nodo en la pantalla grande (`#tv-red.tv-tarjeta`) */
- .tv-red { position: absolute; left: 60px; top: 470px; width: 452px; padding: 20px 24px 20px; border-radius: 22px; overflow: hidden; background-color: color-mix(in srgb, var(--s1) 90%, transparent); border: 1px solid var(--s3); box-shadow: inset 0 1px 0 var(--filo), var(--sombra);
-   background-image: radial-gradient(110% 80% at 100% 0%, color-mix(in srgb, var(--bronce) 22%, transparent), transparent 62%); }
- .tv-red > * { position: relative; }
- .tv-red > .red-relieve { position: absolute; right: -40px; top: -40px; width: 330px; height: 250px; fill: none; stroke: var(--bronce); stroke-width: 1.2; opacity: 0.22; }
- .tvn-cab { display: flex; justify-content: space-between; align-items: flex-start; }
- .tvn-k { color: var(--txt3); font: 600 16.4px/1.2 var(--sans); letter-spacing: 0.09em; text-transform: uppercase; }
- .tvn-v { margin-top: 4px; font: 500 76px/0.95 var(--serif); letter-spacing: -0.03em; }
- .tvn-t { margin-top: 8px; color: var(--txt2); font-size: 26px; line-height: 1.2; }
- .tv-red .red-emblema { width: 76px; height: 88px; margin: -4px -2px 0 0; }
- .tv-red .red-hora { height: 58px; margin-top: 12px; }
- .tvn-fecha { display: flex; justify-content: space-between; gap: 14px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--s3); font-size: 26px; line-height: 1.2; color: var(--txt2); }
- .tvn-fecha b { color: var(--txt); font-weight: 600; white-space: nowrap; }
-</style>
-<script>document.documentElement.dataset.tema = new URLSearchParams(location.search).get('tema') ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro');
- if (new URLSearchParams(location.search).has('quieto')) document.documentElement.classList.add('quieto');
- addEventListener('DOMContentLoaded', () => { const t = document.querySelector('.tele'), a = () => { t.style.transform = `scale(${document.documentElement.clientWidth / 1920})`; }; a(); addEventListener('resize', a); });</script>
+<title>Campamento 60 · el nodo en la pantalla grande (maqueta de la composición elegida)</title>
+<link rel="stylesheet" href="nodo.css"><link rel="stylesheet" href="tele.css">
+<style>body { overflow-x: hidden; } .pie { padding: 14px 16px 40px; color: var(--txt2); max-width: 90ch; } .pie b { color: var(--txt); }</style>
+<script>const q = new URLSearchParams(location.search); document.documentElement.dataset.tema = q.get('tema') ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro'); if (q.has('quieto')) document.documentElement.classList.add('quieto');</script>
 </head><body>
-<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
- <symbol id="cubo" viewBox="0 0 16 18" overflow="visible"><path class="cb-t" d="M0 4.5L8 0.5L16 4.5L8 8.5Z"/><path class="cb-l" d="M0 4.5L8 8.5V17.5L0 13.5Z"/><path class="cb-r" d="M8 8.5L16 4.5V13.5L8 17.5Z"/></symbol>
- <symbol id="emblema" viewBox="0 0 64 74" overflow="visible">
-  <path class="em-cruz" d="M32 1.5V11M28 5h8"/>
-  <path class="em-teja-l" d="M15 30Q15 11 32 11V30Z"/><path class="em-teja-s" d="M32 11Q49 11 49 30H32Z"/>
-  <path class="em-cornisa" d="M11 30h42v4H11Z"/>
-  <path class="em-cal-l" d="M14 34h18v40H14Z"/><path class="em-cal-s" d="M32 34h18v40H32Z"/>
-  <path class="em-arco" d="M22 68V49Q22 39 32 39Q42 39 42 49V68Z"/>
-  <g class="em-mece"><path class="em-yugo" d="M32 40.5V46"/><path class="em-campana" d="M24.5 62Q26.5 59.5 27 54Q27.8 45.5 32 45.5Q36.2 45.5 37 54Q37.5 59.5 39.5 62Z"/><path class="em-brillo" d="M28.8 59.5Q29.4 49.5 32 47.2V59.5Z"/><circle class="em-badajo" cx="32" cy="63.6" r="1.9"/></g>
- </symbol>
- <symbol id="relieve" viewBox="0 0 300 230"><path d="M214 22c34-6 66 12 70 44s-18 58-54 62-70-12-74-44 22-56 58-62Z"/><path d="M204-4c50-10 100 16 106 64s-30 86-84 92-104-18-110-66S150 6 204-4Z"/><path d="M190-34c68-14 136 22 144 88s-40 116-112 124-142-24-150-90S118-20 190-34Z"/><path d="M176-64c86-18 172 28 182 112s-50 146-142 156-180-30-190-114S84-46 176-64Z"/><path d="M226 50c18-3 34 6 36 22s-9 30-28 32-36-6-38-22 11-29 30-32Z"/></symbol>
-</defs></svg>
-<div class="marco"><div class="tele">
- <!-- El toque del bloque en el pueblo de la tele (×1.35): la campana y los arcos; sin la luz del arco (el tope de 24 animaciones). -->
- <svg class="vivo" viewBox="0 0 1920 1080" aria-hidden="true">
-  <g class="n-capa-onda"><path class="n-onda" stroke-width="2.7" d="M47.8 888.9A17.9 17.9 0 0 0 47.8 906.1M79.2 888.9A17.9 17.9 0 0 1 79.2 906.1"/></g>
-  <g class="n-capa-campana"><path class="n-campana" d="M59 904V895.5Q59 891 63.5 891Q68 891 68 895.5V904Z"/></g>
- </svg>
- <section class="tv-red red llega" aria-label="Pulso de la red">
-  <svg class="red-relieve" aria-hidden="true"><use href="#relieve"/></svg>
-  <div class="tvn-cab"><div><p class="tvn-k">Pulso de la red · último bloque</p><p class="tvn-v">978,409</p></div><svg class="red-emblema" aria-hidden="true"><use href="#emblema"/></svg></div>
-  <p class="tvn-t">llegó hace 4 min</p>
-  <svg class="red-hora" role="img" aria-label="En la última hora llegaron 8 bloques.">
-   <line class="rh-suelo" x1="0" y1="46" x2="100%" y2="46"/>
-   <g class="rh-marcas"><line x1="0" y1="46" x2="0" y2="56"/><line x1="16.67%" y1="46" x2="16.67%" y2="52"/><line x1="33.33%" y1="46" x2="33.33%" y2="52"/><line x1="50%" y1="46" x2="50%" y2="52"/><line x1="66.67%" y1="46" x2="66.67%" y2="52"/><line x1="83.33%" y1="46" x2="83.33%" y2="52"/><line x1="100%" y1="46" x2="100%" y2="56"/></g>
-   <g class="rh-bloques"><use href="#cubo" x="9.4%" y="20" width="22" height="24.75" transform="translate(-11 0)"/><use href="#cubo" x="11.4%" y="20" width="22" height="24.75" transform="translate(-11 0)"/><use href="#cubo" x="37%" y="20" width="22" height="24.75" transform="translate(-11 0)"/><use href="#cubo" x="49.9%" y="20" width="22" height="24.75" transform="translate(-11 0)"/><use href="#cubo" x="69.5%" y="20" width="22" height="24.75" transform="translate(-11 0)"/><use href="#cubo" x="83.1%" y="20" width="22" height="24.75" transform="translate(-11 0)"/><use href="#cubo" x="91.2%" y="20" width="22" height="24.75" transform="translate(-11 0)"/></g>
-   <ellipse class="rh-halo" cx="93.3%" cy="45" rx="20" ry="6"/>
-   <use class="rh-ultimo" href="#cubo" x="93.3%" y="13" width="28" height="31.5" transform="translate(-14 0)"/>
-  </svg>
-  <p class="tvn-fecha"><span>Halving</span><b>aprox. abril de 2028</b></p>
- </section>
-</div></div>
-<p class="pie"><b>La pantalla grande a 1920×1080</b> (captura real de <code>#tv</code>; aquí con la cuenta de quien anota: una tele conectada con su código lee «Saldo del libro»). Lo nuevo: la tarjeta «Pulso de la red» sobre el pueblo, en un sitio libre que elige <code>colocarTarjetas</code> (nunca en la columna del saldo ni sobre la montaña), y el toque de la campana en la torre. El renglón de abajo de la tarjeta va cambiando cada 20 s entre las tres fechas de la red. Con <code>?tema=claro</code>, de día; con <code>?tema=oscuro</code>, a las 20:30; <code>&amp;quieto</code> deja el toque a medias.</p>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><symbol id="cubo" viewBox="0 0 16 18" overflow="visible"><path class="cb-t" d="M0 4.5L8 0.5L16 4.5L8 8.5Z"/><path class="cb-l" d="M0 4.5L8 8.5V17.5L0 13.5Z"/><path class="cb-r" d="M8 8.5L16 4.5V13.5L8 17.5Z"/></symbol></defs></svg>
+<div class="tele entera" data-comp="A"></div>
+<script>document.querySelector('.tele').dataset.momento = document.documentElement.dataset.tema === 'claro' ? 'dia' : 'noche';</script>
+<script src="tele.js"></script>
+<p class="pie"><b>La pantalla grande a 1920×1080, composición A («la placa de la torre»).</b> El fondo es la captura real de <code>#tv</code> (aquí con la cuenta de quien anota: una tele conectada con su código lee «Saldo del libro»). Lo nuevo no lleva caja: la altura del último bloque escrita en el cielo sobre la torre, la fecha de la red que va cambiando debajo, el camino de bloques de la última hora por el suelo hasta el pueblo y el toque de la campana. Con <code>?tema=claro</code>, de día; con <code>?tema=oscuro</code>, a las 20:30; <code>&amp;quieto</code> deja el toque a medias. Las otras dos composiciones, en <a href="tele-composiciones.html">la lámina</a>.</p>
 </body></html>

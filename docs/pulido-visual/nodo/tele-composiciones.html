@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campamento 60 · el nodo en la pantalla grande: tres composiciones (lámina)</title>
+<link rel="stylesheet" href="nodo.css"><link rel="stylesheet" href="tele.css">
+<script>document.documentElement.dataset.tema = new URLSearchParams(location.search).get('tema') ?? 'oscuro'; document.documentElement.classList.add('quieto');</script>
+</head><body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><symbol id="cubo" viewBox="0 0 16 18" overflow="visible"><path class="cb-t" d="M0 4.5L8 0.5L16 4.5L8 8.5Z"/><path class="cb-l" d="M0 4.5L8 8.5V17.5L0 13.5Z"/><path class="cb-r" d="M8 8.5L16 4.5V13.5L8 17.5Z"/></symbol></defs></svg>
+<h1>El nodo en la pantalla grande: tres composiciones sin caja</h1>
+<p class="lead">La captura real de <code>#tv</code> a 1920×1080 (reducida), de día y a las 20:30, con el nodo dibujado encima de tres maneras. En las tres la columna izquierda se queda como está (el saldo y el último movimiento) y el toque de la campana es el mismo; lo que cambia es dónde vive el dato.</p>
+<div class="lamina">
+ <figure class="elegida"><div class="tele" data-comp="A" data-momento="dia"></div><figcaption><b>A · La placa de la torre</b> La altura, escrita en el cielo sobre la torre que toca; la última hora, un camino de bloques por el suelo que llega al pueblo.</figcaption></figure>
+ <figure><div class="tele" data-comp="B" data-momento="dia"></div><figcaption><b>B · El cielo de la derecha</b> Todo en el cielo vacío bajo el sol; el halving, una luz en la sierra del horizonte.</figcaption></figure>
+ <figure><div class="tele" data-comp="C" data-momento="dia"></div><figcaption><b>C · La cabecera</b> Una píldora más junto al precio, los bloques por el suelo y la fecha en una línea bajo el último movimiento.</figcaption></figure>
+ <figure class="elegida"><div class="tele" data-comp="A" data-momento="noche"></div><figcaption><b>A · de noche</b></figcaption></figure>
+ <figure><div class="tele" data-comp="B" data-momento="noche"></div><figcaption><b>B · de noche</b></figcaption></figure>
+ <figure><div class="tele" data-comp="C" data-momento="noche"></div><figcaption><b>C · de noche</b></figcaption></figure>
+</div>
+<script src="tele.js"></script>
+</body></html>
