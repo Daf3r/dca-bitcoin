@@ -5254,7 +5254,7 @@ html[data-contraste="alto"][data-tema="claro"] { --bronce-txt: #5a3c08; }
 .red-cuerpo { display: grid; gap: 22px; margin-top: 4px; }
 .red-k { color: var(--txt3); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; }
 .red-k span { letter-spacing: 0; text-transform: none; font-weight: 400; font-size: 0.8125rem; white-space: nowrap; }
-.red-v { margin-top: 2px; font: 500 clamp(2.7rem, 13vw, 3.5rem)/1 var(--serif); letter-spacing: -0.03em; }
+.red-v { margin-top: 2px; font: 500 clamp(2.3rem, 11.4vw, 3.5rem)/1 var(--serif); letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
 .red-t { margin-top: 6px; color: var(--txt2); }
 /* La última hora: un bloque de piedra por cada bloque de la red, en el minuto en que llegó (tres caras: arriba al sol, izquierda a media
    luz, derecha en sombra); el último, de bronce, con su sombra. Al llegar con la tarjeta a la vista, cae en su sitio. */
@@ -5267,23 +5267,9 @@ html[data-contraste="alto"][data-tema="claro"] { --bronce-txt: #5a3c08; }
 .rh-vivo { fill: var(--bronce-luz); stroke: var(--bronce-sombra); stroke-width: 1; transform-box: fill-box; transform-origin: center; }
 html[data-efectos="todos"] .rh-vivo { animation: red-late 2.4s ease-in-out infinite; }
 @keyframes red-late { 0%, 100% { transform: scale(1); opacity: 1; } 12% { transform: scale(1.7); opacity: 0.55; } 30% { transform: scale(1); opacity: 1; } }
-.red-min { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; color: var(--txt3); font-size: 0.8125rem; }
-.red-cuentas { display: inline-flex; gap: 4px; }
-.red-cuentas i { width: 9px; height: 9px; border-radius: 50%; background: var(--s2); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.2); }
-.red-cuentas i.va { background: radial-gradient(circle at 35% 30%, var(--bronce-luz), var(--bronce) 55%, var(--bronce-sombra)); box-shadow: 0 1px 1px rgb(0 0 0 / 0.18); }
-.red-emi-v { margin-top: 6px; color: var(--txt2); line-height: 1.25; }
-.red-emi-v b { display: block; font: 500 2rem/1.05 var(--serif); letter-spacing: -0.02em; color: var(--txt); }
-.red-eras { position: relative; height: 14px; margin-top: 12px; border-radius: 7px; background: var(--s2); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2); overflow: hidden; }
-.red-eras i { position: absolute; inset: 0 auto 0 0; border-radius: 7px 0 0 7px; background: linear-gradient(90deg, var(--bronce-sombra), var(--bronce) 60%, var(--bronce-luz)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28); }
-/* Las eras: cada halving, una muesca (a la mitad, a tres cuartos, a siete octavos… de la emisión). */
-.red-era-marcas { position: absolute; inset: 0; background:
-  linear-gradient(var(--s1), var(--s1)) 50% 0 / 2px 100% no-repeat, linear-gradient(var(--s1), var(--s1)) 75% 0 / 2px 100% no-repeat,
-  linear-gradient(var(--s1), var(--s1)) 87.5% 0 / 2px 100% no-repeat, linear-gradient(var(--s1), var(--s1)) 93.75% 0 / 1.5px 100% no-repeat; opacity: 0.85; }
 .red-emi-pie { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; font-size: 0.875rem; color: var(--txt2); }
 .red-emi-pie span:first-child { font-weight: 600; color: var(--txt); }
 .red-emi-nota { margin-top: 6px; color: var(--txt3); font-size: 0.8125rem; line-height: 1.35; }
-.red-lista small { display: flex; justify-content: space-between; gap: 10px; }
-.red-pct { color: var(--bronce-txt); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rh-suelo { stroke: var(--s3); stroke-width: 2; stroke-linecap: round; }
 .rh-marcas { stroke: var(--s3); stroke-width: 1.5; stroke-linecap: round; }
 .cb-t { fill: var(--cb-t, var(--piedra-luz)); } .cb-l { fill: var(--cb-l, var(--piedra)); } .cb-r { fill: var(--cb-r, var(--piedra-sombra)); }
@@ -5295,20 +5281,6 @@ html[data-efectos="todos"] .rh-vivo { animation: red-late 2.4s ease-in-out infin
 @keyframes red-cae { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
 .red.llega .rh-ultimo { animation: red-cae 0.5s var(--t-sale) both; }
 html[data-efectos="ninguno"] .red.llega :is(.em-mece, .rh-ultimo) { animation: none; }
-/* Las comisiones: tres fichas talladas, iguales (ninguna destaca: no hay «la buena»), sin color ni adjetivo. */
-.red-fichas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-.red-fichas > div { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 12px 4px 10px; border-radius: 14px; background: var(--s2);
-  background-image: linear-gradient(180deg, var(--filo), transparent 55%); box-shadow: inset 0 1px 0 var(--filo), inset 0 -2px 0 color-mix(in srgb, var(--s3) 70%, transparent); text-align: center; }
-.red-fichas dd { font: 500 1.9rem/1 var(--serif); letter-spacing: -0.02em; }
-.red-fichas dt { order: 2; color: var(--txt2); font-size: 0.8125rem; line-height: 1.2; }
-/* Las fechas de la red: cada una con su tramo recorrido, como el medidor del sendero pero en bronce. */
-.red-lista { display: grid; gap: 14px; margin: 10px 0 0; padding: 0; list-style: none; }
-.red-lista > li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; }
-.red-lista .red-ft { font-weight: 400; color: var(--txt2); }
-.red-lista .red-fw { text-align: right; font-weight: 600; }
-.red-lista small { grid-column: 1 / -1; color: var(--txt3); font-size: 0.8125rem; }
-.red-tramo { grid-column: 1 / -1; position: relative; height: 8px; margin: 5px 0 3px; border-radius: 4px; background: var(--s2); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.18); overflow: hidden; }
-.red-tramo i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: linear-gradient(90deg, var(--bronce-sombra), var(--bronce) 55%, var(--bronce-luz)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25); }
 /* La línea del día raro (solo ese día), con el campanario de bronce. */
 .red-hoy { display: flex; align-items: center; gap: 10px; margin-top: 18px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--bronce) 12%, var(--s1));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bronce) 34%, transparent); color: var(--txt2); }
@@ -5318,13 +5290,73 @@ html[data-efectos="ninguno"] .red.llega :is(.em-mece, .rh-ultimo) { animation: n
 .red.vacia { padding: 12px var(--tarjeta-relleno); border-radius: var(--tarjeta-radio); background: none; border: 0; box-shadow: inset 0 0 0 1.5px var(--s3); color: var(--txt2); }
 .red.vacia b { color: var(--txt); font-weight: 600; }
 @media (min-width: 700px) and (max-width: 1099px) { .red { grid-column: 1 / -1; } }
+/* ---- (Campamento 68) La tarjeta, rediseñada. Cuatro piezas, cada una con su dibujo (todo SVG quieto, con `stroke-dasharray` puesto
+   como atributo; ni un `style`): **el reloj del bloque** (un aro de diez tramos, uno por minuto desde el último bloque, con el bloque de
+   bronce en el centro, junto a la altura), **la última hora** en su pantalla hundida, **las comisiones** con su vara a escala y
+   **la emisión** en un arco con una muesca por halving; las fechas de la red, cada una con su aro. Sigue siendo bronce y solo informa:
+   ninguna pieza lleva otro color ni un adjetivo. */
+.red-estado { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; padding: 3px 10px 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--bronce) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bronce) 36%, transparent); color: var(--txt2); font-size: 0.8125rem; font-weight: 600; }
+.red-estado::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--bronce); }
+.red-estado:not([data-estado="al-dia"])::before { background: none; box-shadow: inset 0 0 0 1.5px var(--bronce); }
+.red-heroe { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; }
+.red-reloj { flex: none; width: 104px; height: 104px; overflow: visible; }
+.red-reloj circle { fill: none; stroke-width: 9; }
+.rr-pista { stroke: var(--s2); }
+.rr-va { stroke: var(--bronce); }
+.rr-onda { stroke: var(--bronce); stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.rr-sombra { fill: #000; opacity: 0.22; }
+.red-reloj.sin-hora .rr-pista { stroke-dasharray: none; }
+@keyframes red-suelta { from { opacity: 0.7; transform: scale(1); } to { opacity: 0; transform: scale(1.28); } }
+.red.llega .rr-onda { animation: red-suelta 1.1s ease-out 1 both; }
+.red.llega .red-v { animation: red-cae 0.5s ease-out both; }
+html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none; }
+.red-heroe-t { min-width: 0; }
+.red-min { margin-top: 10px; color: var(--txt3); font-size: 0.8125rem; line-height: 1.35; }
+.red-ultima { margin-top: 16px; padding: 4px 14px 10px; border-radius: 16px; background: color-mix(in srgb, var(--fondo) 55%, var(--s1)); box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.22), inset 0 0 0 1px color-mix(in srgb, var(--s3) 60%, transparent); }
+/* Las comisiones: tres columnas iguales en una sola pieza; la vara de cada una, a escala con las otras (transform, sin animar). */
+.red-fichas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; border-radius: 16px; background: var(--s2); background-image: linear-gradient(180deg, var(--filo), transparent 55%);
+  box-shadow: inset 0 1px 0 var(--filo), inset 0 -2px 0 color-mix(in srgb, var(--s3) 70%, transparent); }
+.red-fichas > div { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 14px 4px 54px; text-align: center; }
+.red-fichas > div + div { box-shadow: -1px 0 0 color-mix(in srgb, var(--s3) 70%, transparent); }
+.red-fichas dd { font: 500 2.1rem/1 var(--serif); letter-spacing: -0.02em; }
+.red-fichas dt { order: 2; color: var(--txt2); font-size: 0.8125rem; line-height: 1.2; }
+.red-fichas i { position: absolute; left: 50%; bottom: 12px; width: 10px; height: 34px; margin-left: -5px; border-radius: 5px; background: color-mix(in srgb, var(--s3) 70%, transparent); overflow: hidden; }
+.red-fichas i::before { content: ""; position: absolute; inset: 0; border-radius: 5px; transform-origin: 50% 100%; transform: scaleY(var(--f, 1)); background: linear-gradient(180deg, var(--bronce-luz), var(--bronce) 55%, var(--bronce-sombra)); }
+/* La emisión: el arco de los 21 millones. */
+.red-arco { position: relative; max-width: 300px; margin: 10px auto 0; }
+.red-arco svg { display: block; width: 100%; height: auto; overflow: visible; }
+.red-arco path { fill: none; stroke-width: 14; }
+.ra-pista { stroke: var(--s2); }
+.ra-va { stroke: var(--bronce); }
+.red-arco .ra-eras { stroke: var(--s1); stroke-width: 2; }
+.red-emi-v { position: absolute; left: 14%; right: 14%; bottom: 0; text-align: center; color: var(--txt2); font-size: 0.8125rem; line-height: 1.2; }
+.red-emi-v b { display: block; font: 500 clamp(1.5rem, 7vw, 1.9rem)/1.05 var(--serif); letter-spacing: -0.02em; color: var(--txt); }
+.red-emi-pie { justify-content: center; text-align: center; margin-top: 10px; }
+.red-emi-nota { text-align: center; }
+/* Las fechas de la red: cada una, su aro con la cifra dentro. */
+.red-lista { display: grid; gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; }
+.red-lista > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 14px; align-items: center; padding: 10px 14px 10px 10px; border-radius: 16px; background: color-mix(in srgb, var(--s2) 70%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s3) 55%, transparent); }
+.red-anillo { grid-row: 1 / span 3; position: relative; width: 58px; height: 58px; }
+.red-anillo svg { display: block; width: 100%; height: 100%; }
+.red-anillo circle { fill: none; stroke-width: 5; }
+.ran-pista { stroke: var(--s3); opacity: 0.6; }
+.ran-va { stroke: var(--bronce); stroke-linecap: round; }
+.red-pct { position: absolute; inset: 0; display: grid; place-items: center; color: var(--txt); font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.02em; }
+.red-lista .red-ft { color: var(--txt2); font-weight: 400; font-size: 0.875rem; }
+.red-lista .red-fw { font: 500 1.25rem/1.15 var(--serif); letter-spacing: -0.01em; }
+.red-lista small { color: var(--txt3); font-size: 0.8125rem; }
 @media (min-width: 720px) {
-  .red-cuerpo { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; align-items: start; }
-  .red-emi { grid-column: 2; } .red-com { grid-column: 2; } .red-bloque { grid-row: span 2; } .red-fechas { grid-row: span 2; grid-column: 3; }
+  .red-cuerpo { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px 36px; align-items: start; }
+  .red-bloque { grid-column: 1; grid-row: span 2; } .red-com { grid-column: 2; } .red-emi { grid-column: 2; }
+  .red-fechas { grid-column: 1 / -1; }
+  .red-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .red-reloj { width: 148px; height: 148px; }
   .red-cab { margin-bottom: -6px; }
-  .red.sin-com .red-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
 }
-@media (min-width: 1100px) and (max-width: 1599px) { .red-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .red-fechas { grid-column: 1 / -1; grid-row: auto; } }
+@media (min-width: 1100px) and (max-width: 1599px) { .red-lista { grid-template-columns: minmax(0, 1fr); } .red-cuerpo { grid-template-columns: minmax(0, 1fr); } .red-bloque, .red-com, .red-emi { grid-column: 1; grid-row: auto; } }
+@media (forced-colors: active) { .rr-va, .ra-va, .ran-va { stroke: Highlight; } .red-fichas i::before { background: Highlight; } }
 
 /* ---- la tarjeta de la fiesta de la red (el halving, el millón): la del hito, con el filo de bronce en lugar del naranja */
 .hito-cel.red p { border-color: var(--bronce); }
@@ -5364,22 +5396,26 @@ html[data-tv][data-toque] .montana svg.v-capa-amb { animation-play-state: paused
    saldo (texto sobre el cielo, su tinta y su halo) y a la mitad de su tamaño; la fecha de la red debajo, en cursiva, que cambia cada
    20 s (de golpe, sin animación). El camino de los bloques por el suelo, en su capa pequeña y quieta. */
 .tv-red { display: none; }
-html[data-tv] .tv-red:not([hidden]) { display: grid; gap: 0; color: var(--cielo-txt); text-shadow: 0 0 14px var(--cielo-sombra, transparent), 0 0 3px var(--cielo-sombra, transparent); pointer-events: none; }
+html[data-tv] .tv-red:not([hidden]) { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0.1em 0.9em; color: var(--cielo-txt); text-shadow: 0 0 14px var(--cielo-sombra, transparent), 0 0 3px var(--cielo-sombra, transparent); pointer-events: none; }
+/* (Campamento 68) El reloj del bloque en el cielo de la tele: el aro de diez tramos con el bloque de bronce dentro, junto a la altura. */
+.tvb-reloj { width: 5.4rem; height: 5.4rem; overflow: visible; }
+.tvb-reloj circle { fill: none; stroke-width: 8; }
+.tvb-reloj .rr-pista { stroke: var(--cielo-txt2); opacity: 0.28; }
 .tvb-k { font: 650 0.62rem/1.2 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--cielo-txt2); }
-.tvb-v { font: 500 3.2rem/0.98 var(--serif); letter-spacing: -0.03em; font-variant-numeric: tabular-nums lining-nums; }
+.tvb-v { font: 500 3rem/0.98 var(--serif); letter-spacing: -0.03em; font-variant-numeric: tabular-nums lining-nums; }
 .tvb-t { margin-top: 0.15em; font: 400 1.06rem/1.2 var(--sans); }
-.tvb-f { margin-top: 0.1em; font: italic 400 0.985rem/1.25 var(--serif); color: var(--cielo-txt2); white-space: nowrap; }
+.tvb-f { grid-column: 1 / -1; max-width: 19em; margin-top: 0.35em; font: italic 400 0.985rem/1.25 var(--serif); color: var(--cielo-txt2); text-wrap: balance; }
 .montana svg.tv-camino { position: absolute; pointer-events: none; overflow: visible; }
 .tc-regla { fill: none; stroke: var(--tc-regla, rgb(255 247 234 / 0.55)); stroke-width: 2.5; stroke-linecap: round; }
 html[data-cielo="noche"] .tc-regla { stroke: rgb(214 220 230 / 0.4); }
-.tc-rotulo { font: italic 500 26px var(--serif); fill: var(--nieve); paint-order: stroke; stroke: color-mix(in oklab, var(--monte-sombra) 80%, transparent); stroke-width: 5px; stroke-linejoin: round; }
+.tc-rotulo { font: italic 500 21px var(--serif); fill: var(--nieve); paint-order: stroke; stroke: color-mix(in oklab, var(--monte-sombra) 80%, transparent); stroke-width: 5px; stroke-linejoin: round; }
 /* En la escena los bloques son de la piedra del valle a esa hora (no del tema de la interfaz). */
 .montana svg.tv-camino { --piedra-luz: color-mix(in oklab, var(--nieve) 85%, var(--monte)); --piedra: color-mix(in oklab, var(--nieve) 55%, var(--monte)); --piedra-sombra: color-mix(in oklab, var(--nieve) 25%, var(--monte-sombra)); }
 @keyframes tc-aparece { from { opacity: 0; } to { opacity: 1; } }
 html:not([data-efectos="ninguno"]) .montana svg.tv-camino.llega .rh-ultimo { animation: tc-aparece 0.5s var(--t-sale) both; }
 /* La guía (/guia): la tarjeta de ejemplo con sus tramos fijos y la tarjeta de la fiesta de la red, quieta en su sitio. */
 .guia .red { margin: 12px 0; }
-.guia-tramo-61 i { width: 61.6%; } .guia-tramo-98 i { width: 97.9%; } .guia-tramo-66 i { width: 66.2%; } .guia-tramo-emi i { width: 95.8%; }
+.guia-vara-56 { --f: 0.56; } .guia-vara-33 { --f: 0.33; }
 .guia-hito.hito-cel { position: static; display: block; }
 
 /* ============================================================================================================================

@@ -112,7 +112,7 @@ export function luzDelArco(x, y, k) {
  * @param {number} y
  * @param {number} t
  * @param {Array<{ x: number, ultimo: boolean }>} puntos
- * @param {boolean} [rotulo] si cabe, el rótulo sobre el extremo de «hace 1 h»
+ * @param {boolean|string} [rotulo] si cabe, el rótulo: sobre el extremo de «hace 1 h» (`true` o `'fin'`) o sobre el de «ahora» (`'inicio'`)
  */
 export function caminoDeBloques(x0, x1, y, t, puntos, rotulo = true) {
   const X = (/** @type {number} */ p) => x1 + p * (x0 - x1);
@@ -124,7 +124,12 @@ export function caminoDeBloques(x0, x1, y, t, puntos, rotulo = true) {
   const u = puntos.find((q) => q.ultimo);
   if (u) s += `<ellipse class="rh-halo" cx="${f1(X(u.x))}" cy="${f1(y)}" rx="${f1(t * 0.75)}" ry="${f1(t * 0.2)}"/>${cubo(X(u.x), t * 1.25, 'rh-ultimo')}`;
   const izq = Math.min(x0, x1), der = Math.max(x0, x1);
-  if (rotulo) s += `<text class="tc-rotulo" x="${f1(x0 < x1 ? der : izq)}" y="${f1(y - t * 1.75)}" text-anchor="${x0 < x1 ? 'end' : 'start'}">la última hora</text>`;
+  // (Campamento 68) El rótulo dice cuántos bloques; va sobre el extremo de «hace 1 h» (`'fin'`) o, si ahí estorba, sobre el de «ahora».
+  const n = puntos.length;
+  if (rotulo) {
+    const alFin = rotulo !== 'inicio', x = alFin ? x1 : x0, ancla = (alFin ? x0 < x1 : x1 < x0) ? 'end' : 'start';
+    s += `<text class="tc-rotulo" x="${f1(x)}" y="${f1(y - t * 1.75)}" text-anchor="${ancla}">la última hora · ${n === 1 ? '1 bloque' : `${n} bloques`}</text>`;
+  }
   return { caja: [izq - t, y - t * 2.9, der - izq + 2 * t, t * 3.4], svg: s };
 }
 

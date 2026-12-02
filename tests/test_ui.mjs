@@ -9573,7 +9573,7 @@ try {
       const a = await ent(srv, ADMIN, { hora: 10, viewport: { width: 390, height: 844 } });
       await tarjeta(a.p);
       const t = await a.p.innerText('#red');
-      ok(/^Pulso de la red\s+desde tu nodo\s+Último bloque\s+978,409\s+llegó hace 4 min/i.test(t), `60: la tarjeta al día, con su altura y «hace» (${t.slice(0, 90)})`);
+      ok(/^Pulso de la red\s+desde tu nodo\s+al día\s+Último bloque\s+978,409\s+llegó hace 4 min/i.test(t), `60: la tarjeta al día, con su estado, su altura y «hace» (${t.slice(0, 90)})`);
       ok(/hace 1 h\s+8 bloques en la última hora\s+ahora/.test(t) && /Comisiones ahora \(sat\/vB\)\s+próximo bloque\s+2\s+en unos 30 min\s+1\s+en 1 h o más\s+1\s/i.test(t), '60: la última hora y las tres comisiones, iguales');
       ok(/Ajuste de dificultad\s+en unos \d+ días\s+bloque 979,776 · faltan 1,367/.test(t) && /Bloque 1,000,000\s+aprox\. \w+ de 20\d\d\s+faltan 21,591 bloques/.test(t) && /Halving\s+aprox\. \w+ de 20\d\d\s+bloque 1,050,000 · faltan 71,591/.test(t), `60: las fechas de la red, «aprox.» (${t.slice(-260)})`);
       eq(prohibidas(t), [], '60: ningún adjetivo ni «buen momento» en la tarjeta');

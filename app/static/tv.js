@@ -229,15 +229,24 @@ function sobreMontana(r, base) {
 }
 function colocarRed(g, base, duros, puestas) {
   const host = $('montana'), el = $('tv-red'), cajaEl = (s) => { const e = host.querySelector(s); return e ? cajaDe(e, base) : null; };
-  const pueblo = cajaEl('.v-pueblo'), lago = cajaEl('.lago'), otras = [...puestas.values()];
+  // (Campamento 68) El pueblo, sin sus piscuchas: la caja de `.v-pueblo` llega hasta la piscucha más alta (media pantalla) y, con ellas
+  // en el cielo, la altura no encontraba sitio nunca. El techo del pueblo es la cruz de la torre (tres campanas sobre la campana); las
+  // piscuchas se esquivan una a una.
+  const todo = cajaEl('.v-pueblo'), torre = cajaEl('.v-ig-campana'), lago = cajaEl('.lago'), otras = [...puestas.values()];
+  const techo = todo && torre ? Math.max(todo.y, torre.y - 3 * torre.h) : todo?.y;
+  const pueblo = todo ? { x: todo.x, y: techo, w: todo.w, h: todo.y + todo.h - techo } : null;
+  const piscuchas = [...host.querySelectorAll('.v-pis-a')].map((e) => cajaDe(e, base)).filter((c) => c.w > 0);
   const evitar = [...duros, ...otras, ...[pueblo, lago].filter(Boolean)];
   const libre = (r, m) => !evitar.some((o) => r.x < o.x + o.w + m && o.x < r.x + r.w + m && r.y < o.y + o.h + m && o.y < r.y + r.h + m) && r.x >= 4 && r.y >= 4 && r.x + r.w <= g.W - 4 && r.y + r.h <= g.H - 4;
   // La altura, en el cielo sobre el pueblo (desde el borde izquierdo), subiendo si no cabe; nunca sobre la montaña ni en la columna del saldo.
   if (el.hidden || !pueblo) { el.dataset.sitio = '0'; } else {
     const caja = { w: el.offsetWidth, h: el.offsetHeight };
     const lista = [];
-    for (let y = pueblo.y - Math.round(g.H * 0.075) - caja.h; y >= g.saldoB + g.gap; y -= 12) for (const x of [g.borde * 1.4, g.borde * 2.6, g.borde * 4]) lista.push({ x: Math.round(x), y });
-    const s = lista.find((c) => libre({ ...c, ...caja }, MARGEN_RED) && !sobreMontana({ ...c, ...caja }, base));
+    for (let y = pueblo.y - Math.round(g.H * 0.075) - caja.h; y >= g.saldoB + g.gap; y -= 12) for (const x of [g.borde * 1.4, g.borde * 2.6, g.borde * 4, g.borde * 6, g.borde * 8]) lista.push({ x: Math.round(x), y });
+    // Primero, sin tocar ninguna piscucha; si así no cabe, se le permite pasar junto a una (son pequeñas y se mueven).
+    const toca = (r) => piscuchas.some((o) => r.x < o.x + o.w + 8 && o.x < r.x + r.w + 8 && r.y < o.y + o.h + 8 && o.y < r.y + r.h + 8);
+    const vale = lista.filter((c) => libre({ ...c, ...caja }, MARGEN_RED) && !sobreMontana({ ...c, ...caja }, base));
+    const s = vale.find((c) => !toca({ ...c, ...caja })) ?? vale[0];
     if (!s) el.dataset.sitio = '0';
     else { el.style.translate = `${Math.round(s.x)}px ${Math.round(s.y)}px`; el.dataset.sitio = '1'; evitar.push({ x: s.x, y: s.y, ...caja }); }
   }
@@ -252,7 +261,13 @@ function colocarRed(g, base, duros, puestas) {
       if (libre({ x: x0 - t * 0.8, y: y - t * 1.5, w: largo + t * 1.6, h: t * 1.9 }, 6)) sitio = { x0, x1: x0 + largo, y, t };
     }
   }
-  if (sitio) sitio.rotulo = libre({ x: sitio.x1 - t * 7.5, y: sitio.y - t * 2.9, w: t * 7.5, h: t * 1.3 }, 6);
+  // (Campamento 68) El rótulo dice cuántos bloques y no se monta en los árboles de delante: se prueba sobre el extremo del lago y, si
+  // ahí hay un árbol, sobre el del pueblo; si tampoco, no sale.
+  if (sitio) {
+    const arboles = [...host.querySelectorAll(':scope > svg.frente :is(path, polygon)')].map((e) => cajaDe(e, base)).filter((c) => c.w > 0 && c.w < g.W * 0.4); // lo que se pinta por delante del camino
+    const cabe = (x) => { const r = { x, y: sitio.y - t * 2.9, w: t * 9.5, h: t * 1.3 }; return libre(r, 6) && !arboles.some((o) => r.x < o.x + o.w + 6 && o.x < r.x + r.w + 6 && r.y < o.y + o.h && o.y < r.y + r.h); };
+    sitio.rotulo = cabe(sitio.x1 - t * 9.5) ? 'fin' : cabe(sitio.x0) ? 'inicio' : false;
+  }
   caminoTV(host, sitio); // (solo lo rehace si cambió: si no, cada cambio en #montana volvería a colocar)
 }
 /** Junta los avisos de «algo cambió» de un mismo momento en una sola colocación. */

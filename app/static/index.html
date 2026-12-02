@@ -166,7 +166,15 @@
   <p class="tv-pie tv-tarjeta" id="tv-ultimo" aria-live="polite"><span class="tvu-k" id="tvu-k"></span><span class="tvu-v" id="tvu-v"></span></p>
   <!-- (Campamento 60) El nodo en la tele, sin caja: la altura escrita en el cielo sobre la torre que toca (con la voz del saldo, a la mitad de
        su tamaño) y la fecha de la red, que cambia cada 20 s. El camino de los bloques va por el suelo, en la escena (red.js, tv.js). -->
-  <div class="tv-red tv-tarjeta" id="tv-red" hidden><p class="tvb-k">Último bloque</p><p class="tvb-v" id="tvred-v"></p><p class="tvb-t" id="tvred-t"></p><p class="tvb-f" id="tvred-f"></p></div>
+  <div class="tv-red tv-tarjeta" id="tv-red" hidden>
+    <svg class="tvb-reloj" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <circle class="rr-pista" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="8.6 1.4" stroke-dashoffset="-0.7" transform="rotate(-90 60 60)"/>
+      <circle class="rr-va" id="tvred-va" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="-0.7" transform="rotate(-90 60 60)"/>
+      <use class="rh-ultimo" href="#red-cubo" x="38" y="35" width="44" height="49.5"/>
+    </svg>
+    <div><p class="tvb-k">Último bloque</p><p class="tvb-v" id="tvred-v"></p><p class="tvb-t" id="tvred-t"></p></div>
+    <p class="tvb-f" id="tvred-f"></p>
+  </div>
   <p class="tv-reloj tv-tarjeta" id="tv-reloj"><time class="tvr-t" id="tvr-t"><b id="tvr-h"></b> <small id="tvr-ap"></small></time><span class="tvr-f" id="tvr-f"></span></p>
   <!-- El marco de la historia (idea 32): cada 10 minutos, 40 segundos, uno de los dibujos de «Tu historia» a toda la pantalla. -->
   <section class="tv-marco" id="tv-marco" aria-labelledby="tvm-t" hidden>
@@ -365,7 +373,7 @@
   <section class="red" id="red" aria-labelledby="t-red" hidden data-p="graficos">
     <svg class="red-relieve" viewBox="0 0 300 230" aria-hidden="true" focusable="false"><path d="M214 22c34-6 66 12 70 44s-18 58-54 62-70-12-74-44 22-56 58-62Z"/><path d="M204-4c50-10 100 16 106 64s-30 86-84 92-104-18-110-66S150 6 204-4Z"/><path d="M190-34c68-14 136 22 144 88s-40 116-112 124-142-24-150-90S118-20 190-34Z"/><path d="M176-64c86-18 172 28 182 112s-50 146-142 156-180-30-190-114S84-46 176-64Z"/><path d="M226 50c18-3 34 6 36 22s-9 30-28 32-36-6-38-22 11-29 30-32Z"/></svg>
     <div class="red-cab">
-      <div><h2 id="t-red">Pulso de la red</h2><p class="red-fuente" data-libro="desde el nodo del libro">desde tu nodo</p></div>
+      <div><h2 id="t-red">Pulso de la red</h2><p class="red-fuente" data-libro="desde el nodo del libro">desde tu nodo</p><p class="red-estado" id="red-estado" hidden></p></div>
       <!-- El emblema: el campanario de la torre del pueblo (sus dos caras, la cúpula de teja, el arco y la campana de bronce). Cuando llega
            un bloque con la tarjeta a la vista, la campana se mece una vez. -->
       <svg class="red-emblema" viewBox="0 0 64 74" aria-hidden="true" focusable="false">
@@ -378,26 +386,45 @@
       </svg>
     </div>
     <div class="red-cuerpo">
+      <!-- (Campamento 68) El reloj del bloque: un aro de diez tramos, uno por minuto desde el último bloque (la red apunta a uno cada
+           diez), con el bloque de bronce en el centro; a su lado, la altura. Al llegar un bloque, el aro suelta una onda. -->
       <div class="red-bloque">
-        <p class="red-k">Último bloque</p>
-        <p class="red-v" id="red-v"></p>
-        <p class="red-t" id="red-t"></p>
-        <!-- (Pulido del nodo) El minutero: diez cuentas, una por minuto desde el último bloque (la red apunta a uno cada diez minutos). -->
-        <p class="red-min" id="red-min" aria-hidden="true"><span class="red-cuentas"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><small>la red apunta a un bloque cada 10 min</small></p>
+        <div class="red-heroe">
+          <svg class="red-reloj" id="red-reloj" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <circle class="rr-onda" cx="60" cy="60" r="50"/>
+            <circle class="rr-pista" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="8.6 1.4" stroke-dashoffset="-0.7" transform="rotate(-90 60 60)"/>
+            <circle class="rr-va" id="red-va" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="-0.7" transform="rotate(-90 60 60)"/>
+            <ellipse class="rr-sombra" cx="60" cy="84" rx="19" ry="4.5"/>
+            <use class="rh-ultimo rr-cubo" href="#red-cubo" x="38" y="33" width="44" height="49.5"/>
+          </svg>
+          <div class="red-heroe-t">
+            <p class="red-k">Último bloque</p>
+            <p class="red-v" id="red-v"></p>
+            <p class="red-t" id="red-t"></p>
+          </div>
+        </div>
+        <p class="red-min" id="red-min" aria-hidden="true"><small>cada tramo del aro, un minuto · la red apunta a un bloque cada 10 min</small></p>
         <div class="red-ultima" id="red-ultima">
           <svg class="red-hora" id="red-hora" role="img" aria-label=""></svg>
           <p class="red-pie" aria-hidden="true"><span>hace 1 h</span><b id="red-n"></b><span>ahora</span></p>
         </div>
       </div>
+      <!-- Las comisiones: tres columnas iguales; bajo cada cifra, su vara de bronce, a escala con las otras dos (solo la medida). -->
       <div class="red-com" id="red-com">
         <p class="red-k">Comisiones ahora <span>(sat/vB)</span></p>
-        <dl class="red-fichas"><div><dt>próximo bloque</dt><dd id="red-c0"></dd></div><div><dt>en unos 30 min</dt><dd id="red-c1"></dd></div><div><dt>en 1 h o más</dt><dd id="red-c2"></dd></div></dl>
+        <dl class="red-fichas"><div><dt>próximo bloque</dt><dd id="red-c0"></dd><i aria-hidden="true"></i></div><div><dt>en unos 30 min</dt><dd id="red-c1"></dd><i aria-hidden="true"></i></div><div><dt>en 1 h o más</dt><dd id="red-c2"></dd><i aria-hidden="true"></i></div></dl>
       </div>
-      <!-- (Pulido del nodo) La emisión: cuántas monedas existen ya y la recompensa de cada bloque; sale de la altura (lib.js: emisionRed). -->
+      <!-- La emisión: un arco de los 21 millones con una muesca por cada halving; sale de la altura (lib.js: emisionRed). -->
       <div class="red-emi" id="red-emi">
         <p class="red-k">La emisión</p>
-        <p class="red-emi-v"><b id="red-e-n"></b> <span>de 21 millones de BTC ya existen</span></p>
-        <p class="red-eras" aria-hidden="true"><i id="red-e-i"></i><span class="red-era-marcas"></span></p>
+        <div class="red-arco">
+          <svg viewBox="0 0 200 106" aria-hidden="true" focusable="false">
+            <path class="ra-pista" d="M16 100A84 84 0 0 1 184 100" pathLength="100"/>
+            <path class="ra-va" id="red-e-i" d="M16 100A84 84 0 0 1 184 100" pathLength="100" stroke-dasharray="0 100"/>
+            <path class="ra-eras" d="M100 24V8M153.7 46.3 165.1 34.9M170.2 70.9 185 64.8M174.5 85.2 190.2 82.1"/>
+          </svg>
+          <p class="red-emi-v"><b id="red-e-n"></b> <span>de 21 millones de BTC ya existen</span></p>
+        </div>
         <p class="red-emi-pie"><span id="red-e-p"></span><span id="red-e-r"></span></p>
         <p class="red-emi-nota" id="red-e-era"></p>
       </div>
