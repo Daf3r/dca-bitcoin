@@ -33,8 +33,17 @@ Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md). El diseño, entero y vi
 - **«No encontrada en la red»** en vez de «en mempool.space», y el enlace «Ver en mempool.space» se queda: es un enlace que abre la persona si quiere, no una consulta de la app.
 - **`libro:nodo-ya`** (un evento de `window`): pregunta al servidor sin esperar el minuto; lo usan las pruebas (volver a la pestaña, además, redibuja la escena con las compras y se llevaba el toque).
 
-## Medido
-*(Banco: 390×664, mil compras; antes = la rama del diseño, después = esta rama.)* Ver abajo, «Banco».
+## Medido (banco, 2 dic 2026; antes = la rama del diseño, después = esta rama; 390×664, mil compras)
+- **Los 177 casos de antes**: en el teléfono y en las pantallas anchas, **ni un nodo de diferencia** (nada del nodo se dibuja en reposo); las animaciones, iguales salvo una de ruido (35 → 34, «la fresca»). La fiesta del halving: **819 → 823 nodos** (la segunda capa de farolitos, la de los cuatro que se apagan) y 15 → 16 animaciones.
+- **La tele** (1920×1080), todos sus casos: **+12 nodos** (el camino de los bloques: su capa, la regla, ocho bloques, la sombra y el rótulo), de 893–978 a **905–990** (tope 1100); las animaciones, **iguales** (el camino es quieto).
+- Los casos nuevos (a mitad del toque, con «todos»):
+
+  | Caso | Nodos | Animaciones a la vista |
+  |---|---|---|
+  | Bloque, día (10:00) | 815 | 18: la campana 1 · la luz 1 · los arcos 1 · 2 ambientales · principal 5 · frente 5 · cielo 3 |
+  | Bloque 1,000, tarde (16:00) | 828 | 21: + la capa de los farolitos 1 (y la pelota y la ronda de esa hora) |
+  | La noche del millón (19:00, en el clímax) | 821 | 23: principal 8 · farolitos 1 · cohete 1 · frente 6 · cielo 7 |
+  | Tele noche, bloque 1,000 (20:30) | 911 | 18 de 24 (los ambientales esperan mientras suena) |
 
 ## Verificado
 Ver abajo, «Verificación».
