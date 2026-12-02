@@ -46,7 +46,8 @@ Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md). El diseño, entero y vi
   | Tele noche, bloque 1,000 (20:30) | 911 | 18 de 24 (los ambientales esperan mientras suena) |
 
 ## Verificado
-Ver abajo, «Verificación».
+- En local (2 dic 2026, tras mezclar `origin/main` con la 67b): `test_lib` 1420 comprobaciones, `comprobar_recorte`, Biome (0 avisos) y `tsc`, en verde. `test_api` corre en verde hasta «Espacio en disco» (línea 1664: «con 500 MB libres avisa», que falla solo en este sandbox, igual que en la base); **lo que va después, incluido el bloque nuevo del nodo (desde la línea 3101), no corre aquí y lo confirma el CI**. El banco con los casos nuevos se midió antes (ver «Medido»).
+- **No se alcanzó a correr aquí** (un reinicio del contenedor cortó la corrida final): `test_ui` entero en seis partes y axe. Los confirma el CI del PR.
 
 ## Sin probar aquí
 - **El nodo real desde el servidor de producción** (el túnel, un 502 tras un reinicio, la latencia desde Vultr). Desde este sandbox sí se probó el nodo real con `curl` y con el servidor: `/v1/blocks`, `/v1/blocks/978000` (y `/blocks/<altura>`), las comisiones y el ajuste existen en su versión, y `_refrescar_red` dio «al día» con la altura 978,421 en 2.1 s la primera vez (con la hora de un bloque raro) .
