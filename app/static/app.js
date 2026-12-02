@@ -26,10 +26,12 @@ import './cumple.js';
 import './anotar.js';
 import { midiendo } from './medir.js';
 import { reproduciendo } from './pelicula.js';
+import { cargarRed } from './red.js';
 
 instalarParallax();
 cargarYo();
-cargarCompras();
+// (Campamento 60) El nodo, después del primer pintado (va al final de «Gráficos» y en la escena: nunca retrasa el saldo).
+cargarCompras().finally(() => requestAnimationFrame(() => cargarRed()));
 consultarPrecio();
 // (Durante la prueba de «Medir este aparato», unos segundos, no se refresca nada: un repintado a mitad sería ruido en la medida. Tampoco
 // mientras corre la película del ascenso, 15 s como mucho: un repintado de toda la página a mitad se notaría.)

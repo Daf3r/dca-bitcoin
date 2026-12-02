@@ -123,6 +123,13 @@ export function filasDelEstado(e) {
   f.push(e.avisos.latido
     ? fila(e.avisos.vivo ? 'ok' : 'mal', 'Servicio de avisos', e.avisos.vivo ? `Vivo, su última marca fue ${hace(e.avisos.latido, ahora)}.` : `No responde desde ${hace(e.avisos.latido, ahora)}: mira «docker compose logs avisos».`)
     : fila('mal', 'Servicio de avisos', 'Nunca dejó su marca de «sigo vivo».'));
+  // (Campamento 60) El nodo de la casa: si responde, cuánto tarda, la altura y la edad del dato (del proceso `app`). Nunca la dirección.
+  const n = e.nodo ?? { configurado: false };
+  const seg = (ms) => `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)} s`;
+  f.push(!n.configurado ? fila('aviso', 'Nodo', 'Sin configurar: no hay «Pulso de la red» y los TXID no se comprueban (falta MEMPOOL_URL, ver el README).')
+    : n.responde === false ? fila('mal', 'Nodo', `Sin respuesta${n.edad != null ? `: el último dato bueno es de ${hace(ahora - n.edad, ahora)}` : ' desde que arrancó el servidor'}. Mira el túnel y el aparato del nodo.`)
+      : n.responde ? fila('ok', 'Nodo', `Responde · ${seg(n.ms ?? 0)} · bloque ${n.altura?.toLocaleString('en-US') ?? '—'} · último dato ${hace(ahora - (n.edad ?? 0), ahora)}.`)
+        : fila('aviso', 'Nodo', 'Configurado; aún sin preguntarle nada (se le pregunta cuando alguien abre la app).'));
   const i = e.integridad;
   f.push(i.estado === 'ok' ? fila('ok', 'Base de datos', `Pasó su revisión de integridad (${i.cuando}). Esquema versión ${e.esquema}.`)
     : i.estado === 'mal' ? fila('mal', 'Base de datos', `La revisión de integridad encontró un problema (${i.cuando}). Restaura desde un respaldo.`)

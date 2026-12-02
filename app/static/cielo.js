@@ -307,6 +307,8 @@
     banderines: true, // 269 · de noche, un banderín en el cordel de la carpa de «Tú» por cada 25 compras, hasta doce (sin dibujo aún)
     semanaCumbre: true, // 271 · los días libres del baúl: lunes un libro, miércoles cartas, viernes un termo, domingo binoculares (sin dibujo aún)
     nochesTu: true, // 272 · la carpa de «Tú» según la noche: luna llena, tras la lluvia, lunes leyendo, jueves calcetines (sin dibujo aún)
+    // (Campamento 60) El nodo de la casa (solo si hay nodo: `MEMPOOL_URL`). Con `false`, la campana no toca con los bloques (la tarjeta sigue).
+    bloque: true, // N1 · con cada bloque de la red, un toque de la campana de la torre (la luz del arco y un par de arcos); lo raro, con sus luces
   };
   /**
    * (Campamento 42) El domingo de Pascua de un año (AAAA-MM-DD), con el cálculo gregoriano de siempre (Meeus/Jones/Butcher). Es la misma
@@ -1231,6 +1233,26 @@
     'fiesta-hito': { capas: 7, capasAncho: 7, anim: 1 },
   };
   /**
+   * (Campamento 60) Lo que pesa el toque del bloque (red.js): un gesto breve por evento, no un actor ni un ambiental (no sale de la fecha
+   * ni de la hora: no está en `FOCOS`, `AMBIENTALES` ni en el mapa del día). Mientras dura, `capas` pequeñas de más con `anim` animación
+   * cada una: la campana (ya está, su capa del 49), la luz del arco y los arcos; el mil suma la capa de sus tres farolitos. En la tele, sin
+   * la luz y con los ambientales en pausa mientras suena (su tope de 24). Un toque nuevo se declara aquí.
+   */
+  const PESO_TOQUE = { comun: { capas: 3, anim: 1, ms: 4000 }, ajuste: { capas: 3, anim: 1, ms: 7000 }, mil: { capas: 4, anim: 1, ms: 12_000 } };
+  /**
+   * (Campamento 60) ¿Puede tocar la campana por un bloque a esta hora de este día? No de 22:00 a 5:00 (el pueblo duerme), ni de 12:00 a
+   * 12:05 (ya se está meciendo: la campana de las doce), ni Jueves y Viernes Santo (el pueblo en silencio, `COSTUMBRES.santos`), ni con su
+   * costumbre apagada. Lo demás (la fiesta viva, el que camina, si se ve, los efectos, los 10 minutos) lo mira red.js al momento.
+   */
+  function tocaElBloque(f, h) {
+    if (!COSTUMBRES.bloque || !Number.isFinite(h) || h >= 22 || h < 5 || (h >= 12 && h < 12 + 5 / 60)) return false;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(f ?? '') && COSTUMBRES.santos) {
+      const p = pascua(Number(f.slice(0, 4)));
+      if (f === masDias(p, -3) || f === masDias(p, -2)) return false;
+    }
+    return true;
+  }
+  /**
    * (Campamento 51, idea 225) El mapa del día: cada tramo en que cambia algo (el turno, el foco, lo que se mueve o los ambientales), de
    * cinco en cinco minutos, con lo que pesa en capas pequeñas: `capas` (las del actor y las de los ambientales) y `anim` (la capa más
    * cargada). Lo enseña la guía (junto al almanaque) y lo lee el banco de rendimiento, que falla si un tramo se pasa.
@@ -1442,5 +1464,5 @@
   setInterval(() => { if (document.visibilityState === 'visible' && horaTemporal === null) aplicar(); }, 300_000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplicar(); });
   window.libroCielo = { dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, verdor, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
-    director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, disfrazDelDia,llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, baul: BAUL, baulDeLaCumbre, relevoDelBaul, nocheDeTu, animalDelPueblo, poseValle, valle: VALLE, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
+    director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, disfrazDelDia,llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, baul: BAUL, baulDeLaCumbre, relevoDelBaul, nocheDeTu, animalDelPueblo, poseValle, valle: VALLE, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, pesoToque: PESO_TOQUE, tocaElBloque, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
 })();

@@ -1915,14 +1915,14 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
    lista del material, justo debajo. En los teléfonos más estrechos, el relleno baja a 16 px en todas a la vez. */
 :root { --tarjeta-radio: 20px; --tarjeta-relleno: 20px; }
 @media (max-width: 379px) { :root { --tarjeta-relleno: 16px; } }
-:is(.tramo, .ubicacion, .res-medallas, .capsulas, .rep-const, .rep-curiosas, .spd, .comienzo) { padding: var(--tarjeta-relleno); border-radius: var(--tarjeta-radio); }
-:is(.tramo > .tr-k, .ubicacion > h2, .res-medallas > h2, .capsulas > .sec-cab > h2, .rep-const > h3, .rep-curiosas > h3, .rep-ganancia > h3) {
+:is(.tramo, .ubicacion, .res-medallas, .capsulas, .rep-const, .rep-curiosas, .spd, .comienzo, .red) { padding: var(--tarjeta-relleno); border-radius: var(--tarjeta-radio); }
+:is(.tramo > .tr-k, .ubicacion > h2, .res-medallas > h2, .capsulas > .sec-cab > h2, .rep-const > h3, .rep-curiosas > h3, .rep-ganancia > h3, .red-cab h2) {
   font: 600 1.25rem/1.25 var(--serif); letter-spacing: -0.01em; color: var(--txt);
 }
 
 /* ------------------------------------------------------------- material de las tarjetas (pulido visual) */
 /* Todas las tarjetas comparten el mismo material: superficie con un velo de luz arriba, filo de luz y sombra en capas. */
-:is(.toca, .caida, .spd, .rep-const, .rep-curiosas, .ubicacion, .tramo, .comienzo, .res-medallas, .pestanas, .dh-hoy, .dh-sec) {
+:is(.toca, .caida, .spd, .rep-const, .rep-curiosas, .ubicacion, .tramo, .comienzo, .res-medallas, .pestanas, .dh-hoy, .dh-sec, .red) {
   background-image: var(--velo-tarjeta); box-shadow: inset 0 1px 0 var(--filo), var(--sombra);
 }
 dialog, .hoja-panel { box-shadow: inset 0 1px 0 var(--filo), var(--sombra-alta); }
@@ -5173,3 +5173,147 @@ html[data-mueve="fiesta-hito"] .montana svg:is(.v-amb-estrellitas, .v-capa-camin
 html[data-efectos="todos"] .montana svg.v-capa-camina { animation: vo-camina calc(var(--t-gesto) * var(--largo, 2)) steps(var(--pasos, 8), end) both; }
 @keyframes vo-camina { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } to { transform: none; } }
 .montana[data-camina] :is(svg.v-capa-vecino, svg.v-capa-animal, svg.v-capa-campana) { animation-play-state: paused !important; }
+
+/* ================================================================ Campamento 60 · El nodo
+   (red.js, arte-fiesta.js: toqueBloque, luzDelArco, caminoDeBloques) El nodo es la campana del pueblo, y su color es el bronce: el de
+   la campana de la torre (`.v-ig-campana`). No es el naranja (que sigue siendo de la acción y de lo tuyo) y no marca nada como bueno o
+   malo: es el color de un objeto. Solo para el nodo (la tarjeta, la tele y la fiesta de la red). Con el acento dorado, donde la acción
+   ya es de oro, el bronce pasa a cobre para que no se confundan. */
+:root {
+  --bronce: #c9993e; --bronce-luz: #f3d48a; --bronce-sombra: #7b5a20; --bronce-txt: #ecc572;
+  /* La torre del emblema (sus dos caras: la que da al sol y la de sombra), su teja y su arco, y la piedra de los bloques, según el tema. */
+  --torre-luz: #45526f; --torre-sombra: #2c3750; --teja-luz: #7a4a3c; --teja-sombra: #5a352c; --arco: #ffcf7a;
+  --piedra-luz: #52628a; --piedra: #36456b; --piedra-sombra: #232e4c;
+}
+:root[data-tema="claro"] {
+  --bronce: #c08e2f; --bronce-luz: #ecc876; --bronce-sombra: #8a6420; --bronce-txt: #7a5410;
+  --torre-luz: #f1eadb; --torre-sombra: #cfc6b3; --teja-luz: #c87a5c; --teja-sombra: #a35f47; --arco: #33271d;
+  --piedra-luz: #f6eedd; --piedra: #dccdb0; --piedra-sombra: #bba886;
+}
+:root[data-acento="oro"] { --bronce: #b9744a; --bronce-luz: #e9b48c; --bronce-sombra: #6e3f22; --bronce-txt: #e6a47a; }
+:root[data-tema="claro"][data-acento="oro"] { --bronce: #ad6a40; --bronce-luz: #e3a57b; --bronce-sombra: #7a4524; --bronce-txt: #8a4a22; }
+html[data-contraste="alto"] { --bronce-txt: #f8d78f; }
+html[data-contraste="alto"][data-tema="claro"] { --bronce-txt: #5a3c08; }
+
+/* ---- la tarjeta «Pulso de la red»: el material de siempre (una sola tarjeta) y, encima, lo suyo: una luz de bronce que entra por la
+   esquina del campanario (un degradado, sin desenfoques) y unas curvas de nivel talladas (decorativas). Va al final de «Gráficos». */
+.red { position: relative; overflow: hidden; background-color: var(--s1); border: 1px solid var(--s3);
+  background-image: radial-gradient(110% 80% at 100% 0%, color-mix(in srgb, var(--bronce) 20%, transparent), transparent 62%), var(--velo-tarjeta); }
+.red > * { position: relative; }
+.red > .red-relieve { position: absolute; right: -30px; top: -34px; width: 300px; height: 230px; fill: none; stroke: var(--bronce); stroke-width: 1.2; opacity: 0.2; pointer-events: none; }
+.red-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 64px; }
+.red-fuente { margin-top: 2px; color: var(--txt3); font-size: 0.875rem; }
+/* El emblema: el campanario de la torre del pueblo, con sus caras y su campana de bronce. Cuando llega un bloque, la campana se mece. */
+.red-emblema { flex: none; width: 58px; height: 68px; margin: -4px -2px 0 0; overflow: visible; }
+.em-cruz { fill: none; stroke: var(--txt3); stroke-width: 2; stroke-linecap: round; }
+.em-teja-l { fill: var(--teja-luz); } .em-teja-s { fill: var(--teja-sombra); }
+.em-cal-l { fill: var(--torre-luz); } .em-cal-s { fill: var(--torre-sombra); } .em-cornisa { fill: var(--torre-sombra); }
+.em-arco { fill: var(--arco); }
+.em-campana { fill: var(--bronce); } .em-brillo { fill: var(--bronce-luz); } .em-badajo { fill: var(--bronce-sombra); }
+.em-yugo { fill: none; stroke: var(--bronce-sombra); stroke-width: 2; stroke-linecap: round; }
+@keyframes red-mece { 0%, 100% { transform: rotate(0); } 22% { transform: rotate(17deg); } 55% { transform: rotate(-12deg); } 80% { transform: rotate(5deg); } }
+.red.llega .em-mece { transform-origin: 32px 42px; animation: red-mece 1.1s var(--t-suave) 1 both; }
+.red-cuerpo { display: grid; gap: 22px; margin-top: 4px; }
+.red-k { color: var(--txt3); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; }
+.red-k span { letter-spacing: 0; text-transform: none; font-weight: 400; font-size: 0.8125rem; white-space: nowrap; }
+.red-v { margin-top: 2px; font: 500 clamp(2.7rem, 13vw, 3.5rem)/1 var(--serif); letter-spacing: -0.03em; }
+.red-t { margin-top: 6px; color: var(--txt2); }
+/* La última hora: un bloque de piedra por cada bloque de la red, en el minuto en que llegó (tres caras: arriba al sol, izquierda a media
+   luz, derecha en sombra); el último, de bronce, con su sombra. Al llegar con la tarjeta a la vista, cae en su sitio. */
+.red-hora { display: block; width: 100%; height: 44px; margin-top: 14px; overflow: visible; }
+.rh-suelo { stroke: var(--s3); stroke-width: 2; stroke-linecap: round; }
+.rh-marcas { stroke: var(--s3); stroke-width: 1.5; stroke-linecap: round; }
+.cb-t { fill: var(--cb-t, var(--piedra-luz)); } .cb-l { fill: var(--cb-l, var(--piedra)); } .cb-r { fill: var(--cb-r, var(--piedra-sombra)); }
+.rh-ultimo { --cb-t: var(--bronce-luz); --cb-l: var(--bronce); --cb-r: var(--bronce-sombra); }
+.rh-halo { fill: var(--bronce); opacity: 0.22; }
+.red-pie { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; color: var(--txt3); font-size: 0.8125rem; }
+.red-pie span { white-space: nowrap; }
+.red-pie b { font-weight: 500; color: var(--txt2); text-align: center; text-wrap: balance; }
+@keyframes red-cae { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+.red.llega .rh-ultimo { animation: red-cae 0.5s var(--t-sale) both; }
+html[data-efectos="ninguno"] .red.llega :is(.em-mece, .rh-ultimo) { animation: none; }
+/* Las comisiones: tres fichas talladas, iguales (ninguna destaca: no hay «la buena»), sin color ni adjetivo. */
+.red-fichas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.red-fichas > div { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 12px 4px 10px; border-radius: 14px; background: var(--s2);
+  background-image: linear-gradient(180deg, var(--filo), transparent 55%); box-shadow: inset 0 1px 0 var(--filo), inset 0 -2px 0 color-mix(in srgb, var(--s3) 70%, transparent); text-align: center; }
+.red-fichas dd { font: 500 1.9rem/1 var(--serif); letter-spacing: -0.02em; }
+.red-fichas dt { order: 2; color: var(--txt2); font-size: 0.8125rem; line-height: 1.2; }
+/* Las fechas de la red: cada una con su tramo recorrido, como el medidor del sendero pero en bronce. */
+.red-lista { display: grid; gap: 14px; margin-top: 10px; }
+.red-lista > div { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; }
+.red-lista dt { color: var(--txt2); }
+.red-lista dd { text-align: right; font-weight: 600; }
+.red-lista small { grid-column: 1 / -1; color: var(--txt3); font-size: 0.8125rem; }
+.red-tramo { grid-column: 1 / -1; position: relative; height: 8px; margin: 5px 0 3px; border-radius: 4px; background: var(--s2); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.18); overflow: hidden; }
+.red-tramo i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: linear-gradient(90deg, var(--bronce-sombra), var(--bronce) 55%, var(--bronce-luz)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25); }
+/* La línea del día raro (solo ese día), con el campanario de bronce. */
+.red-hoy { display: flex; align-items: center; gap: 10px; margin-top: 18px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--bronce) 12%, var(--s1));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bronce) 34%, transparent); color: var(--txt2); }
+.red-hoy b { color: var(--txt); font-weight: 600; }
+.red-hoy .ico { width: 22px; height: 22px; color: var(--bronce); }
+/* Sin conexión: un renglón, no una tarjeta con título (campamento 64). En voz baja: sin bronce, sin luz, sin relieve, sin icono. */
+.red.vacia { padding: 12px var(--tarjeta-relleno); border-radius: var(--tarjeta-radio); background: none; border: 0; box-shadow: inset 0 0 0 1.5px var(--s3); color: var(--txt2); }
+.red.vacia b { color: var(--txt); font-weight: 600; }
+@media (min-width: 700px) and (max-width: 1099px) { .red { grid-column: 1 / -1; } }
+@media (min-width: 720px) {
+  .red-cuerpo { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; align-items: start; }
+  .red-cab { margin-bottom: -6px; }
+  .red.sin-com .red-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+}
+@media (min-width: 1100px) and (max-width: 1599px) { .red-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .red-fechas { grid-column: 1 / -1; } }
+
+/* ---- la tarjeta de la fiesta de la red (el halving, el millón): la del hito, con el filo de bronce en lugar del naranja */
+.hito-cel.red p { border-color: var(--bronce); }
+.hito-cel.red small { color: var(--bronce-txt); }
+.hc-sub { color: var(--txt2); font-size: 0.875rem; }
+
+/* ---- el toque del bloque, en el valle (red.js: `tocar`). La campana ya vive en su capa (campamento 49); con un bloque se mece una vez
+   (dos medias vueltas desde arriba, y vuelve a su sitio), el arco del campanario se enciende un instante (la luz cálida de las ventanas)
+   y un par de arcos se abren a los lados, como paréntesis. Cada uno en su capa pequeña: una animación de transform u opacidad cada una,
+   todas con el mismo ciclo (el tempo de un gesto, con su pausa dentro: tres toques pausados en el ajuste). Solo con «todos» (las capas
+   llevan `efecto-ambiente`) y se quitan al acabar. Los arcos no llevan el naranja de la fiesta: de día, el oscuro del hueco del
+   campanario sobre la torre encalada; de noche, la cal (`--nieve`, un blanco azulado) sobre la torre en sombra. */
+.montana svg.red-capa { position: absolute; pointer-events: none; overflow: visible; }
+.red-onda { fill: none; stroke: color-mix(in oklab, #2e2219 60%, var(--monte-sombra)); stroke-width: 0.6px; stroke-linecap: round; }
+html[data-cielo="noche"] .red-onda { stroke: var(--nieve); }
+html[data-tv] .red-onda { stroke-width: 0.75px; }
+.red-luz { fill: var(--v-calida, #ffcf7a); }
+@keyframes red-campana { 0%, 100% { transform: rotate(0); } 18% { transform: rotate(15deg); } 46% { transform: rotate(-11deg); } 66% { transform: rotate(4deg); } 80% { transform: rotate(0); } }
+@keyframes red-onda { 0% { opacity: 0; transform: scale(0.55); } 16% { opacity: 0.95; } 72% { opacity: 0; transform: scale(1.3); } 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes red-luz { 0%, 78%, 100% { opacity: 0; } 22%, 46% { opacity: 0.9; } }
+html[data-efectos="todos"] .montana svg.v-capa-campana.suena { animation: red-campana calc(var(--t-gesto) * 1.5) var(--t-suave) 1 both; }
+html[data-efectos="todos"] .montana svg.red-ondas { transform-origin: 50% 50%; animation: red-onda calc(var(--t-gesto) * 1.5) var(--t-sale) 1 both; }
+html[data-efectos="todos"] .montana svg.red-luz-capa { animation: red-luz calc(var(--t-gesto) * 1.5) var(--t-suave) 1 both; }
+/* El mil: tres farolitos que suben juntos de la plaza y se pierden sobre los tejados (los de la fiesta, en su capa). */
+html[data-efectos="todos"] .montana svg.red-faroles { will-change: transform; animation: fiesta-sube calc(var(--t-accion) * 1.5) var(--t-suave) 1s both; }
+/* En la tele, mientras suena (unos segundos), los ambientales esperan: así el toque no suma animaciones a la vista (su tope de 24). */
+html[data-tv][data-toque] .montana svg.v-capa-amb { animation-play-state: paused !important; }
+
+/* ---- lo raro grande: en el halving, de ocho farolitos, cuatro se apagan a media altura (la mitad, contada con luz); la noche del millón,
+   diez en hilera, el décimo de oro (los de la fiesta del hito, campamento 59). */
+@keyframes fiesta-sube-apaga { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 6% { opacity: 1; } 42% { opacity: 1; } 58% { opacity: 0.12; } 100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, -80px)) scale(0.7); } }
+.montana svg.fiesta-faroles.apaga { animation-name: fiesta-sube-apaga; }
+.fi-halo.fi-oro { fill: var(--bronce-luz); opacity: 0.4; }
+.fi-cuerpo.fi-oro { fill: var(--bronce-luz); stroke: var(--bronce-sombra); }
+
+/* ---- la pantalla grande: el nodo vive en la escena, sin caja. La altura, escrita en el cielo sobre la torre que toca, con la voz del
+   saldo (texto sobre el cielo, su tinta y su halo) y a la mitad de su tamaño; la fecha de la red debajo, en cursiva, que cambia cada
+   20 s (de golpe, sin animación). El camino de los bloques por el suelo, en su capa pequeña y quieta. */
+.tv-red { display: none; }
+html[data-tv] .tv-red:not([hidden]) { display: grid; gap: 0; color: var(--cielo-txt); text-shadow: 0 0 14px var(--cielo-sombra, transparent), 0 0 3px var(--cielo-sombra, transparent); pointer-events: none; }
+.tvb-k { font: 650 0.62rem/1.2 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--cielo-txt2); }
+.tvb-v { font: 500 3.2rem/0.98 var(--serif); letter-spacing: -0.03em; font-variant-numeric: tabular-nums lining-nums; }
+.tvb-t { margin-top: 0.15em; font: 400 1.06rem/1.2 var(--sans); }
+.tvb-f { margin-top: 0.1em; font: italic 400 0.985rem/1.25 var(--serif); color: var(--cielo-txt2); white-space: nowrap; }
+.montana svg.tv-camino { position: absolute; pointer-events: none; overflow: visible; }
+.tc-regla { fill: none; stroke: var(--tc-regla, rgb(255 247 234 / 0.55)); stroke-width: 2.5; stroke-linecap: round; }
+html[data-cielo="noche"] .tc-regla { stroke: rgb(214 220 230 / 0.4); }
+.tc-rotulo { font: italic 500 26px var(--serif); fill: var(--nieve); paint-order: stroke; stroke: color-mix(in oklab, var(--monte-sombra) 80%, transparent); stroke-width: 5px; stroke-linejoin: round; }
+/* En la escena los bloques son de la piedra del valle a esa hora (no del tema de la interfaz). */
+.montana svg.tv-camino { --piedra-luz: color-mix(in oklab, var(--nieve) 85%, var(--monte)); --piedra: color-mix(in oklab, var(--nieve) 55%, var(--monte)); --piedra-sombra: color-mix(in oklab, var(--nieve) 25%, var(--monte-sombra)); }
+@keyframes tc-aparece { from { opacity: 0; } to { opacity: 1; } }
+html:not([data-efectos="ninguno"]) .montana svg.tv-camino.llega .rh-ultimo { animation: tc-aparece 0.5s var(--t-sale) both; }
+/* La guía (/guia): la tarjeta de ejemplo con sus tramos fijos y la tarjeta de la fiesta de la red, quieta en su sitio. */
+.guia .red { margin: 12px 0; }
+.guia-tramo-61 i { width: 61.6%; } .guia-tramo-98 i { width: 97.9%; } .guia-tramo-66 i { width: 66.2%; }
+.guia-hito.hito-cel { position: static; display: block; }

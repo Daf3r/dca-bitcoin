@@ -9,6 +9,17 @@ import { ofrecerAvisos } from './cuenta.js';
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    // (Campamento 60) El nodo de la casa: «Pulso de la red», la campana del pueblo con cada bloque y lo raro de la red.
+    id: '2026-12-zk',
+    items: [
+      'El libro ya escucha a la red de Bitcoin desde el nodo de la casa.',
+      'En «Gráficos», al final, «Pulso de la red»: el último bloque, la última hora en bloques de piedra y las fechas de la red.',
+      'Con cada bloque nuevo, la campana de la iglesia del pueblo da un toque.',
+      'Cada mil bloques suben tres farolitos de la plaza; el halving y el bloque un millón traen fiesta.',
+      'En la pantalla grande, el último bloque se lee en el cielo y la última hora es un camino de bloques.',
+    ],
+  },
+  {
     // (67a, la primera tanda de Fable) El osezno de diciembre, redibujado (capucha en punta, capa y máscara plateada); la cara del oso de
     // nieve y las tazas con asa al pie de los osos. Resume también el osezno y la cumbre a tu ritmo (2026-12-zh y 2026-12-zg).
     id: '2026-12-zi',

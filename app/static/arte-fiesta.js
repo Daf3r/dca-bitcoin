@@ -25,26 +25,107 @@ export function ondasCampana(x, y, k) {
 }
 
 /**
- * Los farolitos de papel que suben de la plaza: `n` (1 a 7) en una nube alrededor de (cx, cy), cada uno su halo, su cuerpo y su llama,
+ * Los farolitos de papel que suben de la plaza: `n` (1 a 10) en una nube alrededor de (cx, cy), cada uno su halo, su cuerpo y su llama,
  * todos en tres trazos (uno por tono). La capa sube entera (transform). `semilla`: el mismo reparto en cada aparato.
+ * (Campamento 60) `parte`: de los `n` de la nube, solo los pares (0) o los nones (1): así el halving pone ocho en dos capas intercaladas,
+ * cuatro que suben y cuatro que se apagan a media altura. `hilera`: la noche del millón, diez en hilera, uno por cada cien mil, como una
+ * escalera de luz hacia la cumbre (`dir`: hacia dónde sube, 1 a la derecha); el último, de oro y más grande, en sus dos trazos (cinco en
+ * total).
  * @param {number} n
  * @param {number} cx
  * @param {number} cy
  * @param {number} k
  * @param {number} [semilla]
+ * @param {{ parte?: 0 | 1, hilera?: boolean, dir?: number }} [o]
  */
-export function farolitos(n, cx, cy, k, semilla = 59) {
+export function farolitos(n, cx, cy, k, semilla = 59, { parte, hilera = false, dir = 1 } = {}) {
   const r = azar(semilla);
-  let halos = '', cuerpos = '', llamas = '', x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  let halos = '', cuerpos = '', llamas = '', oroH = '', oroC = '', x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (let i = 0; i < n; i++) {
-    const a = (i / Math.max(1, n)) * Math.PI * 2 + r() * 0.8, dist = n > 1 ? (3 + r() * 6) * k : 0;
-    const x = cx + Math.cos(a) * dist * 1.6, y = cy + Math.sin(a) * dist - i * 1.2 * k, e = k * (0.55 + r() * 0.25);
-    halos += circulo(x, y, 4.2 * e);
-    cuerpos += `M${f1(x - 1.6 * e)} ${f1(y - 2.2 * e)}h${f1(3.2 * e)}l${f1(0.6 * e)} ${f1(3.9 * e)}h${f1(-4.4 * e)}Z`;
+    let x, y, e;
+    if (hilera) {
+      // La escalera: de la plaza hacia arriba y hacia la cumbre, con un leve vaivén (no una regla).
+      x = cx + dir * (i * 4.6 - 13) * k; y = cy - (i * 3.3 - 6) * k + (i % 2 ? 0.7 : -0.4) * k; e = k * (i === n - 1 ? 1.05 : 0.62 + r() * 0.08);
+    } else {
+      const a = (i / Math.max(1, n)) * Math.PI * 2 + r() * 0.8, dist = n > 1 ? (3 + r() * 6) * k : 0;
+      x = cx + Math.cos(a) * dist * 1.6; y = cy + Math.sin(a) * dist - i * 1.2 * k; e = k * (0.55 + r() * 0.25);
+    }
+    if (parte !== undefined && i % 2 !== parte) continue;
+    const oro = hilera && i === n - 1;
+    const h = circulo(x, y, (oro ? 5.4 : 4.2) * e), c = `M${f1(x - 1.6 * e)} ${f1(y - 2.2 * e)}h${f1(3.2 * e)}l${f1(0.6 * e)} ${f1(3.9 * e)}h${f1(-4.4 * e)}Z`;
+    if (oro) { oroH += h; oroC += c; } else { halos += h; cuerpos += c; }
     llamas += `M${f1(x - 0.8 * e)} ${f1(y + 2 * e)}h${f1(1.6 * e)}v${f1(0.8 * e)}h${f1(-1.6 * e)}Z`;
-    x0 = Math.min(x0, x - 4.4 * e); x1 = Math.max(x1, x + 4.4 * e); y0 = Math.min(y0, y - 4.4 * e); y1 = Math.max(y1, y + 4.4 * e);
+    const R = (oro ? 5.6 : 4.4) * e;
+    x0 = Math.min(x0, x - R); x1 = Math.max(x1, x + R); y0 = Math.min(y0, y - R); y1 = Math.max(y1, y + R);
   }
-  return { caja: [x0, y0, x1 - x0, y1 - y0], svg: `<path class="fi-halo" d="${halos}"/><path class="fi-cuerpo" d="${cuerpos}"/><path class="fi-llama" d="${llamas}"/>` };
+  const oro = oroH ? `<path class="fi-halo fi-oro" d="${oroH}"/><path class="fi-cuerpo fi-oro" d="${oroC}"/>` : '';
+  return { caja: [x0, y0, x1 - x0, y1 - y0], svg: `<path class="fi-halo" d="${halos}"/><path class="fi-cuerpo" d="${cuerpos}"/>${oro}<path class="fi-llama" d="${llamas}"/>` };
+}
+
+// ------------------------------------------------------------------ (Campamento 60) el toque del bloque
+// La campana de la torre ya vive en su capa pequeña (campamento 49). Con un bloque nuevo, dos capas más, cada una con un trazo: la luz que
+// se asoma al arco del campanario y un par de arcos a los lados (no arriba: no pisan la cúpula ni la cruz). Sin el naranja de la fiesta:
+// de día, el oscuro del hueco; de noche, la cal (el CSS: `.red-onda`). La geometría sale de la caja de la campana (arte-pueblo.js: la
+// campana mide 1.8 × 2.6 unidades del pueblo; el arco del campanario, 3.8 × 6, de 1 unidad bajo la campana a 2.4 sobre ella).
+
+/**
+ * Los arcos del toque, a los lados del campanario: `pares` pares de arcos (uno, o dos para los toques raros), como paréntesis «( )». (x, y):
+ * el centro de la campana; `k`: la unidad del pueblo (el ancho de la campana / 1.8). Un trazo.
+ * @param {number} x
+ * @param {number} y
+ * @param {number} k
+ * @param {number} [pares]
+ */
+export function toqueBloque(x, y, k, pares = 1) {
+  let d = '';
+  const a = 0.5;
+  let R = 0;
+  for (let i = 0; i < Math.max(1, Math.min(2, pares)); i++) {
+    const r = (3.6 + i * 2) * k, dx = r * Math.cos(a - i * 0.04), dy = r * Math.sin(a - i * 0.04);
+    d += `M${f1(x - dx)} ${f1(y - dy)}A${f1(r)} ${f1(r)} 0 0 0 ${f1(x - dx)} ${f1(y + dy)}M${f1(x + dx)} ${f1(y - dy)}A${f1(r)} ${f1(r)} 0 0 1 ${f1(x + dx)} ${f1(y + dy)}`;
+    R = r;
+  }
+  const m = R + 0.8 * k;
+  return { caja: [x - m, y - m * 0.7, 2 * m, m * 1.4], svg: `<path class="red-onda" d="${d}"/>` };
+}
+
+/**
+ * La luz que se asoma al arco del campanario (un trazo, del tamaño del hueco): la campana suelta luz un instante. (x, y): el centro de la
+ * campana; `k`: la unidad del pueblo.
+ * @param {number} x
+ * @param {number} y
+ * @param {number} k
+ */
+export function luzDelArco(x, y, k) {
+  const a = 1.9 * k, arriba = y - 1.3 * k - 2.4 * k, abajo = y + 1.3 * k + 1.0 * k;
+  const d = `M${f1(x - a)} ${f1(abajo)}L${f1(x - a)} ${f1(arriba + a)}Q${f1(x - a)} ${f1(arriba)} ${f1(x)} ${f1(arriba)}Q${f1(x + a)} ${f1(arriba)} ${f1(x + a)} ${f1(arriba + a)}L${f1(x + a)} ${f1(abajo)}Z`;
+  return { caja: [x - a - 0.5, arriba - 0.5, 2 * a + 1, abajo - arriba + 1], svg: `<path class="red-luz" d="${d}"/>` };
+}
+
+/**
+ * (Campamento 60) El camino de los bloques de la pantalla grande: una regla fina por el suelo con sus marcas de diez minutos, de `x0`
+ * («ahora», del lado del pueblo) a `x1` («hace 1 h»), a la altura `y`, y un bloque de piedra (`#red-cubo`, de `t` px) por cada bloque de la
+ * última hora (`puntos`: `x` de 0, hace 1 h, a 1, ahora); el más nuevo, de bronce y algo más grande, con su sombra. Su rótulo tallado, «la
+ * última hora». Quieto: hasta 19 nodos (la regla, la sombra, el rótulo y hasta 15 bloques) más su capa.
+ * @param {number} x0
+ * @param {number} x1
+ * @param {number} y
+ * @param {number} t
+ * @param {Array<{ x: number, ultimo: boolean }>} puntos
+ * @param {boolean} [rotulo] si cabe, el rótulo sobre el extremo de «hace 1 h»
+ */
+export function caminoDeBloques(x0, x1, y, t, puntos, rotulo = true) {
+  const X = (/** @type {number} */ p) => x1 + p * (x0 - x1);
+  let regla = `M${f1(x0)} ${f1(y)}L${f1(x1)} ${f1(y)}`;
+  for (let i = 0; i <= 6; i++) { const x = X(i / 6); regla += `M${f1(x)} ${f1(y)}v${f1(i % 6 ? t * 0.22 : t * 0.38)}`; }
+  const cubo = (/** @type {number} */ x, /** @type {number} */ e, cls = '') => `<use${cls ? ` class="${cls}"` : ''} href="#red-cubo" x="${f1(x - e / 2)}" y="${f1(y - 1 - e * 1.125)}" width="${f1(e)}" height="${f1(e * 1.125)}"/>`;
+  let s = `<path class="tc-regla" d="${regla}"/>`;
+  for (const p of puntos.filter((q) => !q.ultimo).slice(0, 14).reverse()) s += cubo(X(p.x), t);
+  const u = puntos.find((q) => q.ultimo);
+  if (u) s += `<ellipse class="rh-halo" cx="${f1(X(u.x))}" cy="${f1(y)}" rx="${f1(t * 0.75)}" ry="${f1(t * 0.2)}"/>${cubo(X(u.x), t * 1.25, 'rh-ultimo')}`;
+  const izq = Math.min(x0, x1), der = Math.max(x0, x1);
+  if (rotulo) s += `<text class="tc-rotulo" x="${f1(x0 < x1 ? der : izq)}" y="${f1(y - t * 1.75)}" text-anchor="${x0 < x1 ? 'end' : 'start'}">la última hora</text>`;
+  return { caja: [izq - t, y - t * 2.9, der - izq + 2 * t, t * 3.4], svg: s };
 }
 
 /**

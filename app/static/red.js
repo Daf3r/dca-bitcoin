@@ -1,0 +1,324 @@
+// (Campamento 60) El nodo de la casa: «Pulso de la red» (la tarjeta, la última de «Gráficos»), el toque de la campana del pueblo con cada
+// bloque, lo raro de la red (el múltiplo de 1,000 al abrir ese día) y lo de la pantalla grande (la altura escrita en el cielo y el camino
+// de los bloques por el suelo). Todo sale de `/api/red`: el navegador nunca le habla al nodo (cero llamadas a terceros). Sin nodo
+// (`configurado: false`) no existe nada de esto. Lo ve toda la familia igual: solo cambia la voz («tu nodo» / «el nodo del libro»).
+// Informa y no opina: ningún adjetivo ni color sobre las comisiones o el ritmo; las fechas, siempre «aprox.».
+import { $, S, api, vozLibro } from './estado.js';
+import { ecoAlAbrir, entero, fechaAprox, haceRato, lineaHoyRed, puntosUltimaHora, redPorVer, redVigente, textoComision, textoUltimaHora, toqueDeBloque } from './lib.js';
+import { nivelEfectos } from './movimiento.js';
+import { caminoDeBloques, farolitos, luzDelArco, toqueBloque } from './arte-fiesta.js';
+import { ponerFarolHito, sitiosFiesta } from './montana.js';
+import { enTV, teleDormida } from './tv.js';
+import { enFiesta } from './fiesta.js';
+import { reproduciendo } from './pelicula.js';
+import { farolEncendido, fiestaVista, marcasVistas, revisarFiesta } from './celebracion.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const raiz = document.documentElement;
+const CADA_MS = 60_000; // cada minuto con la página a la vista (como las compras)
+let previa = null; // la respuesta anterior de este aparato: { estado, altura, ms }
+let recibida = 0; // cuándo llegó la respuesta vigente (para «hace» con el reloj del servidor)
+let ultimoToque = 0;
+let sinNodo = false;
+let reintentos = 0; // tras un «cargando», se vuelve a preguntar a los 3 s, dos veces como mucho
+let primera = true;
+let alturaPintada = 0;
+let sonando = null; // { capas, timer, cam }
+const t0 = performance.now();
+
+/** El reloj del servidor ahora (segundos): el de la última respuesta más lo que pasó desde que llegó. */
+const ahoraRed = () => (S.red?.ahora ?? Math.round(Date.now() / 1000)) + Math.max(0, (Date.now() - recibida) / 1000);
+
+/** Pide `/api/red` y pinta. Lectura (`api` la reintenta sola). Nunca con la tele dormida: de 23:00 a 5:00 no se pregunta. */
+export async function cargarRed() {
+  if (sinNodo || (enTV() && teleDormida())) return;
+  let r;
+  try { r = await api('/api/red'); } catch { return; } // sin servidor: se intenta el minuto siguiente
+  const ms = Date.now();
+  if (!r?.configurado) { sinNodo = true; S.red = { configurado: false }; pintarRed(); return; }
+  // Dos procesos del servidor pueden traer alturas distintas: lo que se enseña nunca va hacia atrás (y esa respuesta no cuenta).
+  if (redVigente(S.red?.configurado ? S.red : null, r) !== r) return;
+  const actual = { estado: r.estado, altura: r.bloque?.altura ?? 0, ms };
+  const toque = toqueDeBloque({ previa, actual, ultimoToque, puede: puedeTocar() });
+  previa = actual;
+  S.red = r;
+  recibida = ms;
+  pintarRed();
+  if (r.estado === 'cargando' && reintentos < 2) { reintentos++; setTimeout(cargarRed, 3000); } else if (r.estado !== 'cargando') reintentos = 0;
+  if (toque === 'fiesta') revisarFiesta(); // el halving o el millón que llegan con la escena a la vista: la fiesta del pueblo
+  else if (toque) tocar(toque);
+  if (r.estado === 'al-dia' && primera) {
+    primera = false;
+    // Al abrir: lo raro que aún no se vio hoy (el mil) o, si el último bloque acaba de llegar (menos de 90 s), el eco de la campana.
+    if (!revisarRed() && ecoAlAbrir(r)) cuandoEscena(() => { if (puedeTocar() && !sonando) tocar('comun'); });
+  } else revisarRed();
+  if (farolEncendido() && !document.querySelector('#montana .v-farol-hito')) ponerFarolHito(); // el halving o el millón ya vistos hoy
+}
+
+/** ¿Puede tocar la campana ahora? Solo con «todos», a la vista, con la escena en pantalla, a una hora y un día que lo dejan (cielo.js:
+ * `tocaElBloque`), sin fiesta, sin nadie caminando, sin la película, sin medir y con la tele despierta. */
+function puedeTocar() {
+  const C = window.libroCielo;
+  return nivelEfectos() === 'todos' && document.visibilityState === 'visible' && !raiz.hasAttribute('data-escena-fuera') && !enFiesta() && !reproduciendo()
+    && !raiz.hasAttribute('data-midiendo') && !$('montana')?.hasAttribute('data-camina') && !(enTV() && teleDormida())
+    && Boolean(C?.tocaElBloque?.(C.dia(), C.hora())) && Boolean($('montana')?.querySelector(':scope > svg.v-capa-campana'));
+}
+/** Espera a que la escena esté pintada y «Tú» haya llegado (2.6 s desde que se abrió la página), sin diálogos abiertos. */
+function cuandoEscena(fn, intentos = 20) {
+  const falta = 2800 - (performance.now() - t0);
+  if (S.cargado && falta <= 0 && !document.querySelector('dialog[open]') && !enFiesta()) { fn(); return; }
+  if (intentos > 0) setTimeout(() => cuandoEscena(fn, intentos - 1), Math.max(400, falta));
+}
+/**
+ * Lo raro que este aparato aún no vio hoy y que va aparte de la fiesta: el múltiplo de 1,000 (dos toques y tres farolitos), para toda la
+ * familia la primera vez que abre ese día (de 5:00 a 22:00, solo con «todos»: con menos efectos, la línea de la tarjeta basta). El halving
+ * y el millón son la fiesta del pueblo (celebracion.js). Devuelve si hay uno por ver.
+ */
+function revisarRed() {
+  const C = window.libroCielo, r = redPorVer(S.red, marcasVistas(), C?.hora?.() ?? 12);
+  if (!r) return false;
+  if (r.tipo !== 'mil') { revisarFiesta(); return true; }
+  if (nivelEfectos() !== 'todos') return false;
+  cuandoEscena(() => { if (puedeTocar() && !sonando && tocar('mil')) fiestaVista(r.marca); });
+  return true;
+}
+
+// ------------------------------------------------------------------------------------------- la tarjeta
+const svgEl = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); return e; };
+
+/** Pinta la tarjeta, el renglón sin conexión y lo de la tele con lo que hay (`S.red`). */
+export function pintarRed() {
+  pintarTarjeta();
+  pintarTV();
+}
+function pintarTarjeta() {
+  const r = S.red, sec = $('red'), vac = $('red-vacia');
+  if (!sec || !vac) return;
+  const libro = vozLibro(), nodo = libro ? 'el nodo del libro' : 'tu nodo';
+  // Sin nodo, o cargando la primera vez: nada (la sección va al final de «Gráficos»: no empuja nada a la vista).
+  if (!r?.configurado || !r.bloque) {
+    sec.hidden = true;
+    vac.hidden = !(r?.configurado && r.estado === 'sin-conexion');
+    $('red-vacia-t').textContent = `Sin conexión con ${nodo}.`;
+    return;
+  }
+  // Sin conexión: un renglón en voz baja, con el último dato y su edad. Un fallo suelto con un dato de menos de 3 minutos no cambia la
+  // tarjeta (el servidor vuelve a intentar a los 20 s): así no parpadea.
+  if (r.estado === 'sin-conexion' && !(r.edad != null && r.edad <= 180)) {
+    sec.hidden = true;
+    vac.hidden = false;
+    $('red-vacia-t').textContent = `Sin conexión con ${nodo}. Último dato: bloque ${entero(r.bloque.altura)}${r.edad != null ? `, ${haceRato(r.edad)}` : ''}.`;
+    return;
+  }
+  vac.hidden = true;
+  sec.hidden = false;
+  const ahora = ahoraRed(), b = r.bloque;
+  const llega = alturaPintada && b.altura > alturaPintada;
+  alturaPintada = b.altura;
+  $('red-v').textContent = entero(b.altura);
+  const hace = b.ts ? haceRato(ahora - b.ts) : '';
+  $('red-t').textContent = hace ? `llegó ${hace}` : '';
+  $('red-t').hidden = !hace;
+  // La última hora: una regla de 60 minutos y un bloque de piedra por cada bloque, en el minuto en que llegó; el último, de bronce.
+  const pts = puntosUltimaHora(r.hora, ahora);
+  $('red-ultima').hidden = !Array.isArray(r.hora);
+  if (Array.isArray(r.hora)) {
+    const svg = $('red-hora');
+    const hijos = [svgEl('line', { class: 'rh-suelo', x1: '0', y1: 34, x2: '100%', y2: 34 })];
+    const marcas = svgEl('g', { class: 'rh-marcas' });
+    for (let i = 0; i <= 6; i++) marcas.append(svgEl('line', { x1: `${(i / 6) * 100}%`, y1: 34, x2: `${(i / 6) * 100}%`, y2: i % 6 ? 39 : 42 }));
+    hijos.push(marcas);
+    const cubos = svgEl('g', { class: 'rh-bloques' });
+    for (const p of pts.slice(1).reverse()) cubos.append(svgEl('use', { href: '#red-cubo', x: `${(p.x * 100).toFixed(2)}%`, y: 15, width: 16, height: 18, transform: 'translate(-8 0)' }));
+    hijos.push(cubos);
+    if (pts[0]) {
+      const x = `${(pts[0].x * 100).toFixed(2)}%`;
+      hijos.push(svgEl('ellipse', { class: 'rh-halo', cx: x, cy: 33, rx: 15, ry: 4.5 }), svgEl('use', { class: 'rh-ultimo', href: '#red-cubo', x, y: 10, width: 20, height: 22.5, transform: 'translate(-10 0)' }));
+    }
+    svg.replaceChildren(...hijos);
+    svg.setAttribute('aria-label', pts.length ? `En la última hora ${pts.length === 1 ? 'llegó 1 bloque' : `llegaron ${entero(pts.length)} bloques`}; el último, ${hace || 'hace un momento'}.` : 'En la última hora no llegó ningún bloque.');
+    $('red-n').textContent = textoUltimaHora(pts.length);
+  }
+  // Las comisiones: tres fichas iguales (ninguna destaca).
+  const c = r.comisiones;
+  $('red-com').hidden = !c;
+  if (c) for (const [i, k] of ['pronto', 'media', 'hora'].entries()) $(`red-c${i}`).textContent = textoComision(c[k]);
+  // Las fechas de la red: el ajuste, el bloque 1,000,000 (mientras no pase; el día que pasa, «hoy») y el halving, cada una con su tramo.
+  const filas = [];
+  const fila = (titulo, cuando, tramo, nota) => {
+    const d = document.createElement('div');
+    const dt = Object.assign(document.createElement('dt'), { textContent: titulo });
+    const dd = Object.assign(document.createElement('dd'), { textContent: cuando });
+    const tr = Object.assign(document.createElement('p'), { className: 'red-tramo' });
+    tr.setAttribute('aria-hidden', 'true');
+    const i = document.createElement('i');
+    i.style.width = `${(Math.min(1, Math.max(0, tramo)) * 100).toFixed(1)}%`;
+    tr.append(i);
+    d.append(dt, dd, tr, Object.assign(document.createElement('small'), { textContent: nota }));
+    filas.push(d);
+  };
+  const a = r.ajuste, m = r.millon, h = r.halving;
+  if (a) fila('Ajuste de dificultad', fechaAprox(a.ts, ahora, a.faltan), a.tramo, `bloque ${entero(a.altura)} · faltan ${entero(a.faltan)}`);
+  if (m) fila('Bloque 1,000,000', fechaAprox(m.ts, ahora, m.faltan), m.tramo, m.faltan ? `faltan ${entero(m.faltan)} bloques` : 'llegó hoy');
+  if (h) fila('Halving', fechaAprox(h.ts, ahora, h.faltan), h.tramo, `bloque ${entero(h.altura)} · faltan ${entero(h.faltan)}`);
+  $('red-lista').replaceChildren(...filas);
+  $('red-fechas').hidden = !filas.length;
+  // La línea del día raro (solo ese día): lo más raro de hoy.
+  const raro = [...(r.hoy ?? [])].sort((x, y) => ['mil', 'ajuste', 'halving', 'millon'].indexOf(y.tipo) - ['mil', 'ajuste', 'halving', 'millon'].indexOf(x.tipo))[0];
+  $('red-hoy').hidden = !raro;
+  if (raro) {
+    const [antes, negrita, despues] = lineaHoyRed(raro);
+    $('red-hoy-t').replaceChildren(antes, Object.assign(document.createElement('b'), { textContent: negrita }), despues);
+  }
+  sec.classList.toggle('sin-com', !c);
+  // Un bloque que llega con la tarjeta a la vista: la campana del emblema se mece y el bloque de bronce cae en su sitio (una vez).
+  if (llega && nivelEfectos() !== 'ninguno') {
+    const caja = sec.getBoundingClientRect();
+    if (caja.bottom > 0 && caja.top < innerHeight) { sec.classList.remove('llega'); void sec.offsetWidth; sec.classList.add('llega'); setTimeout(() => sec.classList.remove('llega'), 1200); }
+  }
+}
+
+// ------------------------------------------------------------------------------------------- la tele
+// Sin caja: la altura escrita en el cielo sobre la torre (#tv-red; la coloca tv.js como a las tarjetas) y la fecha de la red, que cambia
+// cada 20 s; sin comisiones ni «tu». El camino de los bloques (svg.tv-camino) lo pone tv.js en la escena, en su capa pequeña y quieta.
+let vueltaFecha = 0;
+/** Las fechas de la tele: la de hoy si es un día raro; si no, el ajuste, el bloque 1,000,000 y el halving, una cada 20 s. */
+function fechasTV(r, ahora) {
+  const raro = (r.hoy ?? [])[0];
+  if (raro) return [lineaHoyRed(raro).join('').replace(/\.$/, '')];
+  const f = [];
+  if (r.ajuste) f.push(`Ajuste de dificultad · ${fechaAprox(r.ajuste.ts, ahora, r.ajuste.faltan)}`);
+  if (r.millon?.faltan) f.push(`Bloque 1,000,000 · ${fechaAprox(r.millon.ts, ahora, r.millon.faltan)}`);
+  if (r.halving) f.push(`Halving · ${fechaAprox(r.halving.ts, ahora, r.halving.faltan)}`);
+  return f;
+}
+/** ¿Se ve el nodo en la tele? Con nodo, dato (al día o cargando: un dato viejo no es una caída) y sin el renglón de «sin conexión». */
+export const redEnTV = () => Boolean(S.red?.configurado && S.red.bloque && !(S.red.estado === 'sin-conexion' && !(S.red.edad != null && S.red.edad <= 180)));
+function pintarTV() {
+  if (!enTV()) return;
+  const caja = $('tv-red');
+  if (!caja) return;
+  const r = S.red, vale = redEnTV();
+  if (!vale) { if (!caja.hidden) { caja.hidden = true; document.dispatchEvent(new Event('libro:nodo')); } return; }
+  const ahora = ahoraRed();
+  $('tvred-v').textContent = entero(r.bloque.altura);
+  $('tvred-t').textContent = r.bloque.ts ? `llegó ${haceRato(ahora - r.bloque.ts)}` : '';
+  const f = fechasTV(r, ahora);
+  $('tvred-f').textContent = f.length ? f[vueltaFecha % f.length] : '';
+  caja.hidden = false;
+  document.dispatchEvent(new Event('libro:nodo')); // tv.js vuelve a colocar la altura y el camino (con lo nuevo)
+}
+/** El turno de la fecha de la tele (tv.js lo llama cada 20 s). */
+export function girarFechaTV() { vueltaFecha++; pintarTV(); }
+/** Los bloques del camino de la tele (de 0, hace 1 h, a 1, ahora). */
+export const puntosTV = () => (redEnTV() ? puntosUltimaHora(S.red.hora, ahoraRed()) : []);
+/**
+ * Dibuja (o quita) el camino de los bloques en la escena de la tele, en su caja (x0 «ahora», x1 «hace 1 h», y el suelo). Solo lo rehace
+ * si cambió algo (el sitio o los bloques): así no hay nada que se redibuje cada vez que tv.js vuelve a colocar las tarjetas. Cuando llega
+ * un bloque, el de bronce aparece en su sitio (opacidad, 0.5 s) y los demás se corren a saltos.
+ */
+let alturaCamino = 0;
+export function caminoTV(host, sitio) {
+  const viejo = host.querySelector(':scope > svg.tv-camino');
+  if (!sitio || !redEnTV() || !Array.isArray(S.red?.hora) || $('tv-red')?.hidden) { viejo?.remove(); return null; }
+  const pts = puntosTV(), clave = `${sitio.x0.toFixed(0)},${sitio.x1.toFixed(0)},${sitio.y.toFixed(0)},${sitio.t},${sitio.rotulo ? 1 : 0}|${pts.map((p) => p.x.toFixed(3)).join(' ')}`;
+  if (viejo?.dataset.clave === clave) return viejo;
+  viejo?.remove();
+  const d = caminoDeBloques(sitio.x0, sitio.x1, sitio.y, sitio.t, pts, sitio.rotulo !== false);
+  const s = document.createElementNS(NS, 'svg');
+  s.dataset.clave = clave;
+  if (alturaCamino && S.red.bloque.altura > alturaCamino) s.classList.add('llega');
+  alturaCamino = S.red.bloque.altura;
+  for (const [k, v] of [['viewBox', d.caja.map((n) => n.toFixed(1)).join(' ')], ['aria-hidden', 'true'], ['focusable', 'false']]) s.setAttribute(k, v);
+  s.classList.add('tv-camino');
+  Object.assign(s.style, { left: `${d.caja[0].toFixed(1)}px`, top: `${d.caja[1].toFixed(1)}px`, width: `${d.caja[2].toFixed(1)}px`, height: `${d.caja[3].toFixed(1)}px` });
+  s.innerHTML = d.svg;
+  const frente = host.querySelector(':scope > svg.frente');
+  if (frente) frente.before(s); else host.append(s);
+  return s;
+}
+
+// ------------------------------------------------------------------------------------------- el toque de la campana
+/** Lo que dura cada toque (ms): el de la capa más larga (cielo.js: `PESO_TOQUE`). El temporizador que retira las capas dura lo mismo. */
+const MS_TOQUE = { comun: 2600, ajuste: 7400, mil: 11_500 };
+const TOQUES = { comun: 1, ajuste: 3, mil: 2 };
+/** Una capa pequeña del toque: un <svg> con su caja en píxeles de la escena, entre el principal y el frente (como las de la fiesta). */
+function capa(host, clase, [x, y, w, h], html, debajoDe = null) {
+  const s = document.createElementNS(NS, 'svg');
+  for (const [a, v] of [['class', `red-capa efecto-ambiente ${clase}`], ['viewBox', `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`], ['aria-hidden', 'true'], ['focusable', 'false']]) s.setAttribute(a, v);
+  Object.assign(s.style, { left: `${x.toFixed(1)}px`, top: `${y.toFixed(1)}px`, width: `${w.toFixed(1)}px`, height: `${h.toFixed(1)}px` });
+  s.innerHTML = html;
+  // Debajo de la cabina del teleférico (con la cabina parada junto a la torre, el arco derecho pasa por detrás de ella).
+  const antes = (debajoDe && host.querySelector(`:scope > ${debajoDe}`)) || host.querySelector(':scope > svg.frente');
+  if (antes) antes.before(s); else host.append(s);
+  return s;
+}
+/**
+ * El toque: la campana de la torre se mece (su capa del 49), el arco del campanario se enciende un instante (sin la luz en la tele) y un
+ * par de arcos se abren a los lados; el ajuste, tres toques pausados; el mil, dos toques y tres farolitos que suben de la plaza. Solo
+ * `transform` y `opacity`, una animación por capa; las capas se quitan al acabar. `tipo`: 'comun', 'ajuste' o 'mil'. Devuelve si sonó.
+ * No mira si se puede (eso lo decide quien llama): «Probar el toque» lo usa tal cual.
+ */
+export function tocar(tipo = 'comun') {
+  const host = $('montana'), cam = host?.querySelector(':scope > svg.v-capa-campana');
+  if (!cam || !TOQUES[tipo]) return false;
+  callarCampana();
+  const vb = cam.viewBox.baseVal, bw = vb.width / 3; // la capa de la campana: su caja con un ancho de campana de aire a cada lado
+  const x = vb.x + vb.width / 2, y = vb.y + 0.5 + (vb.height - bw) / 2, k = bw / 1.8;
+  if (!(Number.isFinite(x + y + k) && k > 0)) return false;
+  const n = TOQUES[tipo], capas = [];
+  ultimoToque = Date.now();
+  if (!enTV()) capas.push(capa(host, 'red-luz-capa', ...Object.values(luzDelArco(x, y, k))));
+  const ondas = toqueBloque(x, y, k, tipo === 'comun' ? 1 : 2);
+  capas.push(capa(host, 'red-ondas', ondas.caja, ondas.svg, 'svg.tele-cabina'));
+  if (tipo === 'mil') {
+    // Tres farolitos que suben juntos de la plaza y se pierden sobre los tejados (sin farolitos con lluvia: los dos toques).
+    const lluvia = (raiz.dataset.cielo === 'noche' ? raiz.dataset.epoca === 'lluviosa' : raiz.hasAttribute('data-lluvia')) && raiz.dataset.cielo !== 'amanecer';
+    const sit = sitiosFiesta();
+    if (sit && !lluvia) {
+      const f = farolitos(3, sit.plaza.x, sit.plaza.alto - 3 * sit.k, sit.k, 60);
+      const s = capa(host, 'red-faroles', f.caja, f.svg);
+      const techo = sit.host.clientWidth >= 1100 ? 0 : (sit.techo || 0);
+      const destinoY = Math.max(techo + 24, sit.plaza.alto - 70 * sit.k);
+      s.style.setProperty('--dx', `${(14 * sit.k).toFixed(1)}px`);
+      s.style.setProperty('--dy', `${(destinoY - sit.plaza.alto).toFixed(1)}px`);
+      capas.push(s);
+    }
+  }
+  for (const s of capas) if (!s.classList.contains('red-faroles')) s.style.animationIterationCount = String(n);
+  cam.style.animationIterationCount = String(n);
+  cam.classList.add('suena');
+  raiz.dataset.toque = tipo; // en la tele, los ambientales esperan mientras suena (su tope de 24)
+  const fin = setTimeout(callarCampana, MS_TOQUE[tipo]);
+  sonando = { capas, fin, cam };
+  return true;
+}
+/** Acaba el toque en marcha (si lo hay): quita sus capas y la campana vuelve a su sitio. */
+export function callarCampana() {
+  const t = sonando;
+  if (!t) return;
+  sonando = null;
+  clearTimeout(t.fin);
+  for (const s of t.capas) s.remove();
+  t.cam.classList.remove('suena');
+  t.cam.style.removeProperty('animation-iteration-count');
+  delete raiz.dataset.toque;
+}
+/** Si suena la campana ahora (para las pruebas y la guía). */
+export const suena = () => Boolean(sonando);
+
+// «Probar el toque del bloque» (la guía, junto al almanaque): la guía deja `libro.toque` (común, mil o ajuste) y abre la app; aquí, con
+// la escena pintada, suena una vez (sin red y sin mirar la hora: es para verlo). El banco de rendimiento lo usa igual.
+function probarDesdeLaGuia() {
+  let t = '';
+  try { t = localStorage.getItem('libro.toque') ?? ''; localStorage.removeItem('libro.toque'); } catch { /* sin almacenamiento */ }
+  if (!TOQUES[t]) return;
+  cuandoEscena(() => tocar(t));
+}
+probarDesdeLaGuia();
+
+// Cada minuto con la página a la vista (y sin la película ni la medida: un repintado a mitad sería ruido); al volver a la pestaña, ya.
+setInterval(() => { if (document.visibilityState === 'visible' && !reproduciendo() && !raiz.hasAttribute('data-midiendo')) cargarRed(); }, CADA_MS);
+// «hace N min» avanza solo con el reloj del servidor, sin volver a preguntar (cada 30 s).
+setInterval(() => { if (document.visibilityState === 'visible' && S.red?.bloque) pintarRed(); }, 30_000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cargarRed(); });

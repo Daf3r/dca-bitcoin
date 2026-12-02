@@ -34,8 +34,8 @@ function pintarControles() {
 
 // --- Colores: cada token con su valor y el contraste del texto sobre la tarjeta (--s1)
 const FONDOS = ['--fondo', '--s1', '--s2', '--s3', '--c0', '--c1', '--c2', '--c3', '--c4', '--monte', '--nieve'];
-const TEXTOS = ['--txt', '--txt2', '--txt3', '--naranja-txt', '--sube', '--baja'];
-const OTROS = ['--naranja', '--naranja-osc', '--linea', '--w1', '--w2', '--w3', '--w4', '--w5']; // --w1…5: las wallets extra
+const TEXTOS = ['--txt', '--txt2', '--txt3', '--naranja-txt', '--sube', '--baja', '--bronce-txt'];
+const OTROS = ['--naranja', '--naranja-osc', '--linea', '--w1', '--w2', '--w3', '--w4', '--w5', '--bronce', '--bronce-luz', '--bronce-sombra']; // --w1…5: las wallets extra; (60) el bronce del nodo
 // Filos (campamento 63): el contorno de los campos donde se escribe, con 3:1 o más contra el panel (--s1) y contra su relleno (--s2).
 const FILOS = ['--campo-filo'];
 function lum(c) {
@@ -185,6 +185,14 @@ function pintarAlmanaque() {
     caja.append(det);
   }
 }
+
+// --- (Campamento 60) «Probar el toque del bloque»: deja `libro.toque` y abre la montaña; la app lo toca una vez con la escena pintada.
+$('guia-toque')?.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-toque]');
+  if (!b) return;
+  try { localStorage.setItem('libro.toque', b.dataset.toque); } catch { /* sin almacenamiento */ }
+  location.href = '/';
+});
 
 pintarControles();
 pintarAlmanaque();

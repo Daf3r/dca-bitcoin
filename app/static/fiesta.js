@@ -9,6 +9,7 @@ import { nivelEfectos } from './movimiento.js';
 import { farolitos, ondasCampana, palma } from './arte-fiesta.js';
 import { gestoCumbre, marcarFiesta, ponerFarolHito, sitiosFiesta, vecinosFiesta } from './montana.js';
 import { ocuparEscena } from './pintar.js';
+import { callarCampana } from './red.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 let viva = null; // { host, timers, capas, guion, fin, quitar, vecinos }
@@ -42,11 +43,13 @@ function techoDe(host, techo) {
  * Empieza la fiesta de `escala` ('campamento', 'principal', 'intermedia' o 'halving') en la escena de la página. `conTu`: solo quien
  * anota («Tú» levanta los brazos en el clímax); `tv`: los cohetes a la derecha de la cumbre. Devuelve una promesa que se cumple al acabar
  * (también si se salta). Con «ninguno», el estado final de golpe.
- * @param {{ escala: 'campamento' | 'principal' | 'intermedia' | 'halving', conTu?: boolean, tv?: boolean }} o
+ * (Campamento 60) Y las dos de la red: 'halving' y 'millon' (la noche del millón), sin «Tú» ni la cumbre.
+ * @param {{ escala: 'campamento' | 'principal' | 'intermedia' | 'halving' | 'millon', conTu?: boolean, tv?: boolean }} o
  * @returns {Promise<void>}
  */
 export function fiestaDelHito({ escala, conTu = false, tv = false }) {
   terminarFiesta();
+  callarCampana(); // (60) si sonaba la campana por un bloque, calla: la fiesta trae la suya
   const sit = sitiosFiesta();
   const C = window.libroCielo, h = C?.hora?.() ?? 12, raiz = document.documentElement;
   // Con lluvia: en la lluviosa, de día y al atardecer llueve en la escena (`.gotas`; campamento 44: si esa tarde llueve, `data-lluvia`) y de noche hay relámpagos (la noche más cargada):
@@ -70,12 +73,18 @@ export function fiestaDelHito({ escala, conTu = false, tv = false }) {
           const s = pon('fiesta-ondas', ondasCampana(sit.campana.x, sit.campana.y, sit.k), (p.toques ?? 1) * 1600 + 200);
           s.style.animationIterationCount = String(p.toques ?? 1);
         } else if (p.que === 'faroles') {
-          const s = pon('fiesta-faroles', farolitos(p.n ?? 1, sit.plaza.x, sit.plaza.alto - 3 * sit.k, sit.k), p.dura);
-          // Suben de la plaza hacia la cumbre, por encima de «Tú», y se pierden arriba (sin pasar por encima del saldo).
+          // Suben de la plaza hacia la cumbre, por encima de «Tú», y se pierden arriba (sin pasar por encima del saldo). (60) En el
+          // halving, ocho en dos capas intercaladas: cuatro suben y cuatro se apagan a media altura (la mitad); la noche del millón, diez
+          // en hilera hacia la cumbre, el décimo de oro.
           const techo = techoDe(sit.host, sit.techo), destinoY = Math.max(techo + 24, Math.min(sit.tu.y - 30 * sit.k, sit.cumbre.y + 40));
-          s.style.setProperty('--dx', `${((sit.tu.x + sit.cumbre.x) / 2 - sit.plaza.x).toFixed(1)}px`);
-          s.style.setProperty('--dy', `${(destinoY - sit.plaza.alto).toFixed(1)}px`);
-          s.style.animationDuration = `${p.dura}ms`;
+          const dir = sit.cumbre.x >= sit.plaza.x ? 1 : -1;
+          const tandas = p.apagan ? [[0, 'fiesta-faroles'], [1, 'fiesta-faroles apaga']] : [[undefined, 'fiesta-faroles']];
+          for (const [parte, clase] of tandas) {
+            const s = pon(clase, farolitos(p.n ?? 1, sit.plaza.x, sit.plaza.alto - 3 * sit.k, sit.k, 59, { parte, hilera: p.hilera, dir }), p.dura);
+            s.style.setProperty('--dx', `${((sit.tu.x + sit.cumbre.x) / 2 - sit.plaza.x).toFixed(1)}px`);
+            s.style.setProperty('--dy', `${(destinoY - sit.plaza.alto).toFixed(1)}px`);
+            s.style.animationDuration = `${p.dura}ms`;
+          }
         } else if (p.que === 'cohetes') {
           const lista = palmasFiesta({ W: sit.W, H: sit.H, n: p.n ?? 1, tu: sit.tu, cumbre: sit.cumbre, techo: techoDe(sit.host, sit.techo), k: sit.k * 0.35, tv }); // (la escala de los cohetes: la de la plaza, en su ancho)
           lista.forEach((q, i) => { const s = pon(`fiesta-palma fi-p${i}`, palma(q.x, q.y, q.r, q.c), 2600 + i * 500); s.style.animationDelay = `${i * 500}ms`; });
