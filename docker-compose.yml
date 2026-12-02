@@ -27,7 +27,11 @@ services:
       # 1 = modo solo lectura de emergencia: todo se ve, nada se puede escribir (ver README, «Modo solo lectura»).
       SOLO_LECTURA: ${SOLO_LECTURA:-0}
       LIMITE_ESCRITURAS: ${LIMITE_ESCRITURAS:-120}
-      # El día del halving (AAAA-MM-DD), para la fiesta del pueblo (ver README, «La fiesta del hito»). Vacío: sin fiesta del halving.
+      # El nodo de la casa (campamento 60, README «El nodo»): la base de su API, con /api. Vacío: sin «Pulso de la red» y sin comprobar TXID.
+      MEMPOOL_URL: ${MEMPOOL_URL:-}
+      # Cabeceras de más para el nodo (JSON; p. ej. las de Cloudflare Access). Son secretos: solo en .env.
+      MEMPOOL_CABECERAS: ${MEMPOOL_CABECERAS:-}
+      # Respaldo manual del día del halving (AAAA-MM-DD) si ese día el nodo estuviera caído (README, «La fiesta del hito»). Vacío normalmente.
       HALVING_FECHA: ${HALVING_FECHA:-}
     ports:
       - "127.0.0.1:18082:8000"
@@ -58,7 +62,7 @@ services:
       - ./data:/data
 
   # Avisos programados: recordatorio de compra, TXID confirmados y avisos que cayeron de noche.
-  # Misma imagen y misma carpeta de datos; sale a internet solo para hablar con mempool.space
+  # Misma imagen y misma carpeta de datos; sale a internet solo para hablar con el nodo de la casa (los TXID)
   # y con los servicios de push de Apple, Google y Mozilla.
   avisos:
     <<: *endurecido
@@ -76,5 +80,8 @@ services:
       DB_PATH: /data/libro.db
       BACKUP_DIR: /data/backups
       TZ: America/El_Salvador
+      # Las mismas del servicio app: sin ellas, los avisos de TXID confirmados no comprueban nada (no se le pregunta a nadie más).
+      MEMPOOL_URL: ${MEMPOOL_URL:-}
+      MEMPOOL_CABECERAS: ${MEMPOOL_CABECERAS:-}
     volumes:
       - ./data:/data

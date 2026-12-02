@@ -30,6 +30,19 @@ if docker compose exec -T app python -c "import sqlite3,os;c=sqlite3.connect(os.
 if docker compose exec -T backup python salud.py respaldo; then bien "hay un respaldo reciente"; else falla "no hay un respaldo reciente (corre: docker compose exec backup python backup.py)"; fi
 if docker compose exec -T avisos python salud.py avisos; then bien "el servicio de avisos está vivo"; else falla "el servicio de avisos no dejó su marca de «sigo vivo» (mira: docker compose logs avisos)"; fi
 
+echo "El nodo de la casa (campamento 60)"
+# Sin MEMPOOL_URL no hay «Pulso de la red» ni se comprueban los TXID: los dos servicios que hablan con el nodo deben tenerla (sin escribirla).
+for s in app avisos; do
+  if docker compose exec -T "$s" python -c "import os,sys;sys.exit(0 if os.environ.get('MEMPOOL_URL','').strip() else 1)" 2>/dev/null; then
+    bien "$s tiene MEMPOOL_URL"; else falla "$s no tiene MEMPOOL_URL: ponla en .env (README, «El nodo») y vuelve a desplegar"; fi
+done
+red=$(docker compose exec -T app python -c "import server,time,json;server._refrescar_red();e=server.estado_red();print(json.dumps({'c':e['configurado'],'e':e.get('estado'),'a':(e.get('bloque') or {}).get('altura')}))" 2>/dev/null | tail -n 1)
+case "$red" in
+  *'"c": true, "e": "al-dia"'*) bien "el nodo responde (bloque $(printf '%s' "$red" | sed -n 's/.*"a": \([0-9]*\).*/\1/p'))" ;;
+  *'"c": true'*) falla "el nodo está configurado pero no responde desde el servidor ($red): mira el túnel y el NUC" ;;
+  *) falla "/api/red no dice «configurado» (¿falta MEMPOOL_URL en el servicio app?)" ;;
+esac
+
 echo "Versión desplegada"
 docker compose exec -T app python -c "import server;print('  versión de los archivos:', server.VERSION, '· commit:', server.VERSION_GIT or 'sin commit (usa VERSION_GIT, ver el README)')" 2>/dev/null || falla "no se pudo leer la versión"
 
