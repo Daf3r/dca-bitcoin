@@ -33,6 +33,7 @@ A su tamaño de verdad (unos 6 × 9 px en el teléfono, 1.1 px por unidad del di
 «Qué hay de nuevo»: `2026-12-zi` (cinco frases; resume también `2026-12-zh` y `2026-12-zg`); cabe entera a 360×640 (602 px de alto, sin desplazar).
 
 ## Decidido (Fable, 1 dic 2026; no se vuelve a preguntar)
+*(Campamento 67b: el oso de nieve del 1 al 7 ya no es una bola sola, sino dos (la cabeza a medio rodar); los regalos del 25 crecieron y van al pie; el disfraz lo lleva el primer osezno que no queda delante del pino; y la medida «602 px, sin desplazar» de «Qué hay de nuevo» estaba mal tomada. Ver [67b](67b-pulido-general-de-fable.md).)*
 - **Cuánto se acerca el osezno**: todo lo que lo hace reconocible de lejos (capucha en punta, capa verde, máscara plateada con rendijas y rejilla, broches dorados, cinturón), dibujado como **un disfraz casero de osezno** en la talla y los tonos del pueblo: tallado, sin contornos, con sus patas blancas. Sin logos, sin letras y **sin nombres** en ningún texto, clase ni identificador.
 - **Sin orejas**: con ellas no hay capucha en punta, y la punta es lo que se lee a 9 px. Que es un osezno lo dicen su talla, sus patas y el sitio que ocupa entre los demás.
 - **Un tono más (`capa`)**: con un solo verde, capucha, túnica y capa eran una campana; el verde hondo a los lados le da cuerpo. Total +2 nodos (el encargo dejaba hasta +4).

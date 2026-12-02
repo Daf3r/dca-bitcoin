@@ -1329,9 +1329,6 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
     if ([meta, ...textos].some((q) => zb[0] < q[2] && zb[2] > q[0] && zb[1] < q[3] && zb[3] > q[1])) continue;
     if ([[CAJA_ZETAS.x0, CAJA_ZETAS.y0], [CAJA_ZETAS.x1, CAJA_ZETAS.y0], [CAJA_ZETAS.x0, CAJA_ZETAS.y1], [CAJA_ZETAS.x1, CAJA_ZETAS.y1]].every(([u, v]) => conAire(X + u * ez, Y + v * ez))) { g.insertAdjacentHTML('beforeend', zetas(X, Y, ez)); break; }
   }
-  // (56, 267) Con el baúl, los regalos solo si son lo de hoy (el 25) o el relevo de las doce del 24.
-  if (baul === null || baul === 'regalos' || Cb.relevoDelBaul?.(dia, { tazas }) === 'regalos') regalosCumbre(g, sitio.lista, ec * 1.1 * K_OSO, silueta);
-  else for (const x of g.parentNode?.querySelectorAll(':scope > .c-regalo') ?? []) x.remove();
   // (Campamento 53C, 242) El martes del globo, el globo que se escapó del pueblo está en la cumbre: ocupa el único sitio junto a los osos
   // (ese día no se planta nada más).
   const hc = window.libroCielo?.historiaDelDia?.(dia), globo = hc?.id === 'globo' && hc.cap === 'cumbre';
@@ -1339,13 +1336,17 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
   // (56, 267) Con el baúl, solo lo de hoy, con el sitio de siempre de cada cosa (el globo delante; lo clavado a un lado, a la altura de
   // sus pies; las tazas delante, como el globo). Si no cabe, ese día no sale nada (no pasa al siguiente de la tabla). Lo de la semana
   // (271; 67b: ya dibujado) va en el sitio de las tazas. `data-baul` en el grupo de los osos dice qué tocaba (lo leen el CSS y las pruebas).
+  // (56, 267) Con el baúl, los regalos solo si son lo de hoy (el 25) o el relevo de las doce del 24.
+  let cajaRegalos = null;
+  if (baul === null || baul === 'regalos' || Cb.relevoDelBaul?.(dia, { tazas }) === 'regalos') cajaRegalos = regalosCumbre(g, sitio.lista, ec * 1.1 * K_OSO, silueta, opPl);
+  else for (const x of g.parentNode?.querySelectorAll(':scope > .c-regalo') ?? []) x.remove();
   let puestas;
   if (baul === null) puestas = globo ? globoCumbre(g, sitio, opPl) : plantadosCumbre(g, sitio, opPl);
   else {
     g.dataset.baul = baul || 'libre';
     puestas = baul === 'globo' ? globoCumbre(g, sitio, opPl) : baul === 'tazas' ? tazasCumbre(g, sitio, opPl) : SEMANA_CUMBRE.includes(baul) ? tazasCumbre(g, sitio, opPl, baul) : plantadosCumbre(g, sitio, { ...opPl, solo: baul });
   }
-  const cajas = [...sitio.cajas, ...puestas];
+  const cajas = [...sitio.cajas, ...puestas, ...(cajaRegalos ? [cajaRegalos] : [])]; // (67b) los regalos al pie también cuentan: un rótulo que los pise hace ceder a los osos
   // Si se sentaron en la nieve de hoy (no en la que hay siempre), ¿desde qué altitud los cubre? Más abajo (al empezar la película, o
   // al principio de una subida que les trae la nieve) quedarían sobre la roca: esperan escondidos hasta que la nieve llega (`colocar`).
   let nieve = 0;
@@ -1536,10 +1537,10 @@ const K_TAZA = 2.1; // (67a) 1.5 en la maqueta: tres motitas en el teléfono
  * (no gastan su tope), justo después de él (se esconden con ellos si un rótulo los pisa o si la nieve todavía no llegó). Solo si caben
  * en la montaña con aire; si no, no salen. El CSS los enseña (`data-festivo="navidad"` o el turno `nb-doce`); el resto del año ni se dibujan.
  */
-function regalosCumbre(g, lista, e, silueta) {
+function regalosCumbre(g, lista, e, silueta, { sendero = [], textos = [], nieve = null, conAire = null } = {}) {
   for (const x of g.parentNode?.querySelectorAll(':scope > .c-regalo') ?? []) x.remove();
   const md = (window.libroCielo?.dia?.() ?? '').slice(5);
-  if ((md !== '12-24' && md !== '12-25') || !lista.length) return;
+  if ((md !== '12-24' && md !== '12-25') || !lista.length) return null;
   const frente = [...lista].sort((a, b) => b.y - a.y)[0], s = frente.s ?? 1, u = e * s, U = u * K_REGALO;
   // Cada caja con su cinta en cruz (dos huecos: donde se cruzan vuelve a llenarse, y queda el nudo) y, encima, su moña (67b).
   const caja = (x0, w, h, y) => {
@@ -1550,13 +1551,23 @@ function regalosCumbre(g, lista, e, silueta) {
   // (67b, Fable) Medían 3 px en el teléfono (dos motas): ahora vez y media más grandes, con su moña, primero al pie de los osos (delante,
   // sobre la nieve limpia, como las tazas) y, si ahí no caben, pisando los pies del oso de delante, como antes. Los mismos dos trazos.
   const bajo = Math.max(...lista.map((o) => o.y));
-  for (const [dx, y] of [...[0, -7, 7].map((d) => [d, bajo + 2 + 5.2 * U]), ...[0, -9, 9].map((d) => [d, frente.y + 4.2 * u])]) {
+  for (const [dx, y, alPie] of [...[0, -7, 7].map((d) => [d, bajo + 2 + 5.2 * U, true]), ...[0, -9, 9].map((d) => [d, frente.y + 4.2 * u, false])]) {
     const x = frente.x + dx * u, a = [x - 5.6 * U, 5.4 * U, 4.4 * U], b = [x + 0.4 * U, 4.4 * U, 3.4 * U];
     const esquinas = [[a[0] - 2, y + 2], [a[0] - 2, y - a[2] * 1.3 - 2], [b[0] + b[1] + 2, y + 2], [b[0] + b[1] + 2, y - b[2] * 1.3 - 2]];
     if (!esquinas.every(([px, py]) => Number.isFinite(px + py) && dentroDe(silueta, px, py))) continue;
+    // Al pie (el sitio nuevo, más abajo que los osos): como las tazas, sobre la nieve, con aire, lejos del sendero y sin pisar un rótulo
+    // ni a «Tú»; si no, el sitio de siempre (pegados a los pies del oso de delante, dentro de la caja de los osos).
+    if (alPie) {
+      const c = [a[0], y - a[2] * 1.3, b[0] + b[1], y];
+      if (textos.some((q) => c[0] < q[2] && c[2] > q[0] && c[1] < q[3] && c[3] > q[1])) continue;
+      if (sendero.some(([sx, sy]) => Math.max(c[0] - sx, 0, sx - c[2]) ** 2 + Math.max(c[1] - sy, 0, sy - c[3]) ** 2 < 64)) continue;
+      if (conAire && !esquinas.every(([px, py]) => conAire(px, py))) continue;
+      if (nieve && ![[a[0], y], [b[0] + b[1], y]].every(([px, py]) => dentroDe(nieve, px, py - 0.3 * U))) continue;
+    }
     g.insertAdjacentHTML('afterend', `<path class="c-regalo c-regalo-rojo" fill-rule="evenodd" aria-hidden="true" d="${caja(a[0], a[1], a[2], y)}"/><path class="c-regalo c-regalo-verde" fill-rule="evenodd" aria-hidden="true" d="${caja(b[0], b[1], b[2], y)}"/>`);
-    return;
+    return alPie ? [a[0], y - a[2] * 1.3, b[0] + b[1], y] : null; // (pegados a los pies ya caen en la caja de los osos)
   }
+  return null;
 }
 /** (67b) La escala de los regalos respecto a la unidad del oso de delante. */
 const K_REGALO = 1.5;

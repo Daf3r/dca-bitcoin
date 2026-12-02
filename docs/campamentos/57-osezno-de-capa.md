@@ -1,5 +1,7 @@
 # Campamento 57 · El osezno de capa verde y máscara de metal (diciembre de 2026)
 
+*(Campamento 67b: el disfraz ya no lo lleva «el primer osezno de pie», sino el primero que no queda delante del pino de Navidad (`lug.pino`); si todos quedan delante, el primero. El dibujo es el de la 67a. Ver [67b](67b-pulido-general-de-fable.md).)*
+
 *(Idea del dueño, 1 dic 2026. No confundir con «57 y 58 · Tu historia a miles», otro campamento con el mismo número.)*
 
 ## Qué es
