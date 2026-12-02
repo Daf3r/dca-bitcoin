@@ -65,7 +65,7 @@ Criterio de «hecho» de esta pasada: **cada área se distingue de su «antes» 
 - **`data-borde` se pone al abrir «Tu cuenta»** (después de `showModal`, que es cuando se sabe qué filas se ven: los atajos se esconden por CSS en un aparato táctil).
 
 ## Medido
-- **Peso** (gzip, archivo fuente con comentarios; al servir van sin ellos): `styles.css` 124,197 → 127,751 B (+2.9 %); `index.html` 21,846 → 22,494; JS tocado (`red`, `pestanas`, `historia`, `cuenta`, `tv`, `arte-fiesta`): +2.7 KB en total. Ningún archivo nuevo.
+- **Peso** (gzip, archivo fuente con comentarios; al servir van sin ellos): `styles.css` 123,293 → 128,499 B (+4.2 %, `gzip -9`, medido igual en la base y en la rama); `index.html` 21,846 → 22,494; JS tocado (`red`, `pestanas`, `historia`, `cuenta`, `tv`, `arte-fiesta`): +2.7 KB en total. Ningún archivo nuevo.
 - **Nodos de la interfaz** (no son de la escena): la tarjeta del nodo, de unas 10 cuentas y 6 barras HTML a 3 SVG pequeños (reloj 5, arco 3, tres aros de 2); la tele, +3 (el reloj). **La escena del teléfono no cambia** (0 nodos, 0 animaciones); en la tele el camino lleva, como mucho, el mismo `<text>` de antes.
 - **Animaciones**: una infinita nueva, de interfaz (el segundero del aro, solo con «todos» y «Gráficos» a la vista). Las demás son de un gesto y acaban solas: el farol (transición), `pe-salta`, `pe-entra`, `dh-sube`, `red-suelta`.
 - Banco de la escena, Lighthouse base contra rama y la corrida completa: ver «Verificado».
@@ -86,6 +86,7 @@ Criterio de «hecho» de esta pasada: **cada área se distingue de su «antes» 
 ## Defectos conocidos
 - **El camino de los bloques de la tele** sigue pasando por detrás de los árboles de la orilla (el bloque de bronce queda medio tapado por el árbol del primer día) y, donde los árboles lo tapan, **su rótulo no sale** (en el escenario de las capturas no sale a ninguna hora). Moverlo pide decidir otro sitio para el camino.
 - **A 320 px**, la pestaña activa vecina de «Anotar» («Gráficos», «Historia») queda ajustada contra el círculo.
+- **A 320 px**, en la tarjeta del nodo la leyenda de la emisión va en dos filas de dos y el título de la primera fecha («Ajuste de dificultad») parte en dos renglones; con letra grande a 390 px, «ahora» baja a su renglón bajo la última hora.
 - **En escritorio de 1100 a 1599 px** la tarjeta del nodo va en una columna (larga), como en el 60.
 - La cordillera en escritorio ancho es baja y muy tendida (los picos miden lo que su columna).
 

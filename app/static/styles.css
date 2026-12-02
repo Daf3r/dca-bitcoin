@@ -5340,7 +5340,7 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 .red-arco .ra-era { stroke: var(--bronce-luz); }
 .red-arco .ra-hoy { fill: var(--s1); stroke: var(--bronce-luz); stroke-width: 3; }
 .red-leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 11px; margin-top: 10px; color: var(--txt2); font-size: 0.75rem; }
-.red-desliza { color: var(--txt3); }
+.red-desliza { display: block; color: var(--txt3); }
 @media (min-width: 720px) { .red-desliza { display: none; } }
 .red-leyenda span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .red-leyenda span::before { content: ""; width: 12px; height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--bronce) 62%, var(--bronce-sombra)); }
@@ -5372,6 +5372,16 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 .red-lista .red-fw { font: 500 1.25rem/1.15 var(--serif); letter-spacing: -0.01em; }
 .red-lista small { color: var(--txt3); font-size: 0.8125rem; line-height: 1.3; text-wrap: balance; }
 .red-lista .red-de { color: var(--txt2); }
+/* A 320 px, la leyenda en dos por dos (no una palabra suelta abajo); en el teléfono, las notas de cada fecha a todo el ancho de su ficha, bajo el aro. */
+@media (max-width: 359px) {
+  .red-leyenda { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 4px 16px; }
+  .red-lista > li { flex-basis: 84%; }
+  .red-lista .red-fw, .red-lista > li + li .red-fw { font-size: 1.0625rem; }
+}
+@media (max-width: 719px) {
+  .red-anillo { grid-row: 1 / span 2; align-self: center; }
+  .red-lista > li small { grid-column: 1 / -1; margin-top: 2px; }
+}
 @media (min-width: 720px) {
   .red-cuerpo { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px 36px; align-items: start; }
   .red-bloque { grid-column: 1; grid-row: span 2; } .red-com { grid-column: 2; } .red-emi { grid-column: 2; }
