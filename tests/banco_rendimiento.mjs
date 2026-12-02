@@ -187,6 +187,14 @@ const CASOS = [
   // (Campamento E) El ánimo del valle según la semana del precio (`animo`: lo fuerza `libro.animo`): otro reparto de los mismos vecinos
   // (sentados de dos en dos si baja; la ropa tendida y vecinos de paseo si sube). Un miércoles de escuela por la mañana (la que barre ya
   // acabó: 10:00) y en la tarde de la pelota; los cinco estados, cada uno con lo suyo declarado (un tono de más es un trazo más).
+  // (Campamento 60) El nodo: el toque del bloque (la campana en su capa del 49, la luz del arco y los arcos, una animación por capa,
+  // unos segundos) y el de cada mil bloques (dos toques y la capa de los tres farolitos), medidos a mitad del toque; lanzados con la
+  // misma función de la guía («Probar el toque del bloque»: `libro.toque`), sin red. Lo ambiental sigue (el toque no es un actor). Y la
+  // noche del millón (`guionFiesta('millon')`, en su clímax con «Probar la celebración»). Las capas del toque declaradas en
+  // `cielo.js: PESO_TOQUE`. Fuera de esos segundos, la escena pesa lo mismo (nada del nodo dibujado en reposo).
+  { caso: 'bloque, día', dia: '2026-11-25', hora: 10, declara: 815, toque: 'comun', en: 1000 },
+  { caso: 'bloque 1,000, tarde', dia: '2026-11-25', hora: 16, declara: 828, toque: 'mil', en: 3000 },
+  { caso: 'la noche del millón', dia: '2026-11-25', hora: 19, declara: 821, fiesta: 'millon', en: 9400 },
   ...['calma', 'fresco', 'abrigo', 'aire', 'plaza'].flatMap((animo) => [
     { caso: `ánimo ${animo}, mañana`, dia: '2027-02-10', hora: 10, animo, declara: 851 },
     { caso: `ánimo ${animo}, pelota`, dia: '2027-02-10', hora: 15.5, animo, declara: 853 },
@@ -253,6 +261,10 @@ const TELE = [
   { caso: 'tele lucero de la tarde', dia: '2026-08-15', hora: 18 }, // (46)
   { caso: 'tele charcos', dia: '2026-09-09', hora: 18 }, // (44)
   { caso: 'tele cerco de la luna', dia: '2026-09-22', hora: 21 },
+  // (Campamento 60) Todos los casos de la tele llevan el camino de los bloques (el nodo simulado del servidor de pruebas: hasta 20
+  // nodos quietos en su capa) y la altura en el cielo (texto, fuera de la escena). La noche, con el toque de cada mil bloques (dos toques
+  // y los tres farolitos), es cuando la tele va más cargada: en la tele, mientras suena, los ambientales esperan.
+  { caso: 'tele noche, bloque 1,000', dia: '2026-11-25', hora: 20.5, toque: 'mil', en: 3000 },
 ];
 
 const puertoLibre = () => new Promise((res) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => res(port)); }); });
@@ -281,6 +293,18 @@ async function abrir(navegador, srv, dia, hora, efectos, ancho = null, tv = fals
   for (let k = 0; k < 4 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
   await p.evaluate(() => window.scrollTo(0, 0));
   return { ctx, p };
+}
+
+/**
+ * (Campamento 60) El toque del bloque con la misma función de la guía: deja `libro.toque` y vuelve a abrir la página; la app lo toca una
+ * vez con la escena pintada (2.8 s después de arrancar) y se mide `en` ms después de que empiece.
+ */
+async function tocar(p, tipo, en) {
+  await p.evaluate((t) => { try { localStorage.setItem('libro.toque', t); } catch { /* sin almacenamiento */ } }, tipo);
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForFunction(() => document.querySelector('#montana > svg.red-capa'), null, { timeout: 15_000 });
+  await p.waitForTimeout(en);
+  for (let k = 0; k < 4 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(200); }
 }
 
 /** Nodos (como los cuenta test_ui) y animaciones a la vista por capa. */
@@ -364,10 +388,10 @@ const srv = await servidor('mil');
 const filas = [], fallos = [...fallosMapa];
 try {
   // (59) `SOLO=texto`: solo los casos cuyo nombre lo lleva (para medir uno a mano; el CI los corre todos).
-  for (const { caso: nombre, dia, hora, declara, frente, fiesta, en, animo, chocolate } of CASOS.filter((c) => !process.env.SOLO || c.caso.includes(process.env.SOLO))) {
+  for (const { caso: nombre, dia, hora, declara, frente, fiesta, toque, en, animo, chocolate } of CASOS.filter((c) => !process.env.SOLO || c.caso.includes(process.env.SOLO))) {
     const pres = { ...PRESUPUESTO, ...(frente ? { frente } : {}) };
     // (59) La fiesta: se lanza con «Probar la celebración» y se mide en su clímax.
-    const festejar = async (p) => { if (!fiesta) return; await p.evaluate((f) => document.querySelector(`[data-previa="${f}"]`).click(), fiesta); await p.waitForTimeout(en); };
+    const festejar = async (p) => { if (toque) await tocar(p, toque, en); if (!fiesta) return; await p.evaluate((f) => document.querySelector(`[data-previa="${f}"]`).click(), fiesta); await p.waitForTimeout(en); };
     const ls = chocolate ? { 'libro.chocolate': '1' } : {}; // (56) el día de una etapa: las tazas de la cumbre
     let { ctx, p } = await abrir(navegador, srv, dia, hora, 'esenciales', null, false, animo, ls);
     await festejar(p);
@@ -376,8 +400,8 @@ try {
     ({ ctx, p } = await abrir(navegador, srv, dia, hora, 'todos', null, false, animo, ls));
     await festejar(p);
     const t = await medir(p);
-    if (fiesta) n.escena = Math.max(n.escena, t.escena); // con «todos» la fiesta lleva más piezas (los farolitos y todos los cohetes)
-    const b = RAPIDO || fiesta ? {} : await blando(ctx, p);
+    if (fiesta || toque) n.escena = Math.max(n.escena, t.escena); // con «todos» la fiesta lleva más piezas (los farolitos y todos los cohetes); (60) el toque, solo con «todos»
+    const b = RAPIDO || fiesta || toque ? {} : await blando(ctx, p);
     await ctx.close();
     const total = Object.values(t.anim).reduce((a, x) => a + x, 0);
     filas.push({ caso: nombre, escena: n.escena, valle: n.valle, osos: n.osos, escenaTodos: t.escena, animaciones: t.anim, ambientales: t.ambientales, total, ...b });
@@ -406,8 +430,9 @@ try {
     if (t.escena > (TOPES_ANCHO[w] ?? TOPES.escena)) fallos.push(`${nombre}: escena ${t.escena}`);
     for (const [capa, x] of Object.entries(t.anim)) if (x > (PRESUPUESTO[capa] ?? PRESUPUESTO.propia)) fallos.push(`${nombre}: ${x} animaciones a la vista en «${capa}»`);
   }
-  for (const { caso: nombre, dia, hora, animo } of TELE.filter((c) => !process.env.SOLO || c.caso.includes(process.env.SOLO))) {
+  for (const { caso: nombre, dia, hora, animo, toque, en } of TELE.filter((c) => !process.env.SOLO || c.caso.includes(process.env.SOLO))) {
     const { ctx, p } = await abrir(navegador, srv, dia, hora, 'todos', [1920, 1080], true, animo);
+    if (toque) await tocar(p, toque, en);
     const t = await medir(p);
     await ctx.close();
     const total = Object.values(t.anim).reduce((a, x) => a + x, 0);

@@ -26,10 +26,15 @@ import './cumple.js';
 import './anotar.js';
 import { midiendo } from './medir.js';
 import { reproduciendo } from './pelicula.js';
+import { cargarRed } from './red.js';
 
 instalarParallax();
 cargarYo();
-cargarCompras();
+// (Campamento 60) El nodo, cuando la escena ya está quieta: tras el primer pintado, la subida de «Tú» (2.6 s desde que se abre) y un
+// momento libre del hilo principal (va al final de «Gráficos» y en la escena: nunca retrasa ni compite con el saldo).
+const t0 = performance.now();
+const cuandoQuieta = (fn) => setTimeout(() => (window.requestIdleCallback ?? ((f) => setTimeout(f, 0)))(fn, { timeout: 2000 }), Math.max(0, 2800 - (performance.now() - t0)));
+cargarCompras().finally(() => cuandoQuieta(() => cargarRed()));
 consultarPrecio();
 // (Durante la prueba de «Medir este aparato», unos segundos, no se refresca nada: un repintado a mitad sería ruido en la medida. Tampoco
 // mientras corre la película del ascenso, 15 s como mucho: un repintado de toda la página a mitad se notaría.)

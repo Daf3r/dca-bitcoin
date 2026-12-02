@@ -812,8 +812,10 @@ def _simbolos(nombre):
 check(_simbolos("guia.html") == _simbolos("index.html") and len(_simbolos("index.html")) >= 8, "el sprite de la guía es idéntico al de index.html")
 check(not _re.search(r'/guia', open(os.path.join(server.ESTATICOS, "index.html"), encoding="utf-8").read()), "la guía no está enlazada desde la app")
 
-# --- Verificación de TXID contra mempool.space (con la red simulada)
+# --- Verificación de TXID (campamento 60: solo con el nodo de la casa, `MEMPOOL_URL`; con la red simulada)
 import urllib.error as _ue
+NODO = "http://nodo.prueba/api"
+server.MEMPOOL_URL = NODO
 TXV, TXP, TXN, TXE = "1" * 64, "2" * 64, "3" * 64, "4" * 64
 for tx_, d_ in ((TXV, "2024-10-01"), (TXP, "2024-10-02"), (TXN, "2024-10-03")):
     assert adm.post("/api/compras", json={"fecha": d_, "monto": 5, "sats": 5000, "txid": tx_}).status_code == 201
@@ -838,7 +840,7 @@ check(adm.get(f"/api/tx/{TXE}").status_code == 404 and not llamadas_tx, "un TXID
 check(anon.get(f"/api/tx/{TXV}").status_code == 401, "sin sesión no se consulta")
 r = adm.get(f"/api/tx/{TXV}"); j = r.get_json()
 check(r.status_code == 200 and j["estado"] == "confirmada" and j["confirmaciones"] == 11 and j["comision"] == 1234 and j["bloque"] == 850000, f"confirmada {j}")
-check(all(u.startswith("https://mempool.space/api/") for u in llamadas_tx), "solo habla con mempool.space")
+check(llamadas_tx and all(u.startswith(NODO + "/") for u in llamadas_tx), "solo habla con el nodo de la casa")
 n_antes = len(llamadas_tx)
 check(adm.get(f"/api/tx/{TXV}").get_json()["estado"] == "confirmada" and len(llamadas_tx) == n_antes, "una confirmada se guarda y no se vuelve a consultar")
 check(luz.get(f"/api/tx/{TXV}").status_code == 200, "un lector también puede verificar")
@@ -866,7 +868,20 @@ j = adm.get(f"/api/tx/{TXN}").get_json()
 check(j["estado"] == "no_encontrada" and j.get("desactualizado") is True, f"red caída con caché: {j}")
 sql("DELETE FROM tx_cache WHERE txid = ?", (TXN,))
 r = adm.get(f"/api/tx/{TXN}")
-check(r.status_code == 503 and "mempool.space" in r.get_json()["error"], f"red caída sin caché {r.data}")
+check(r.status_code == 503 and r.get_json() == {"error": "No se pudo comprobar ahora.", "sin_nodo": False}, f"nodo caído sin caché: 503 sin nombrar a nadie {r.data}")
+check(all(u.startswith(NODO + "/") for u in llamadas_tx), "también con el nodo caído, solo se le pregunta al nodo")
+# Sin `MEMPOOL_URL` no se le pregunta a nadie: lo guardado (marcado) o 503 con `sin_nodo`
+estado_red["caida"] = False
+server.MEMPOOL_URL = None
+n_antes = len(llamadas_tx)
+r = adm.get(f"/api/tx/{TXN}")
+check(r.status_code == 503 and r.get_json() == {"error": "No se pudo comprobar ahora.", "sin_nodo": True}, f"sin nodo y sin nada guardado: 503 {r.data}")
+sql("INSERT INTO tx_cache (txid, estado, ts) VALUES (?, 'pendiente', 1)", (TXN,))
+j = adm.get(f"/api/tx/{TXN}").get_json()
+check(j["estado"] == "pendiente" and j.get("desactualizado") is True, f"sin nodo, lo guardado sale marcado {j}")
+check(adm.get(f"/api/tx/{TXP}").get_json()["estado"] == "confirmada", "una confirmada guardada se sigue enseñando")
+check(len(llamadas_tx) == n_antes, "sin nodo, `_get_json` no se llama ni una vez al verificar un TXID")
+server.MEMPOOL_URL = NODO
 _tt.time = _real_t; server._get_json = _get_real
 try:
     sql("INSERT INTO tx_cache (txid, estado, ts) VALUES (?, 'rara', 1)", ("5" * 64,)); check(False, "CHECK de estado")
@@ -3079,8 +3094,236 @@ _ant_hv = server.HALVING_FECHA
 try:
     check(server.HALVING_FECHA is None and luz.get("/api/fiesta").get_json()["halving"] is False, "sin la variable no hay fiesta del halving (la app no inventa la fecha)")
     server.HALVING_FECHA = _hoy59
-    check(luz.get("/api/fiesta").get_json() == {"dia": _hoy59, "hito": None, "halving": True}, "con HALVING_FECHA = hoy, la familia ve la fiesta del pueblo")
+    check(luz.get("/api/fiesta").get_json() == {"dia": _hoy59, "hito": None, "halving": True, "halving_altura": 1050000}, "con HALVING_FECHA = hoy, la familia ve la fiesta del pueblo (y su bloque: la marca del aparato es la misma que la del nodo)")
 finally:
     server.HALVING_FECHA = _ant_hv
+
+# --- Campamento 60 · El nodo: `MEMPOOL_URL` (fuente única), `/api/red` (siempre 200, el refresco en segundo plano) y la fila «Nodo»
+import io as _io60, contextlib as _ctx60, urllib.error as _ue60
+from datetime import datetime as _dt60
+NODO60 = "http://nodo.prueba/api"
+# La variable: solo http(s) y sin barra final; otra cosa se ignora (y se avisa sin escribir el valor). Las cabeceras: un objeto JSON de texto.
+_out = _io60.StringIO()
+with _ctx60.redirect_stdout(_out):
+    check(server._leer_base("") is None and server._leer_base("  ") is None and server._leer_base(None) is None, "MEMPOOL_URL vacía = sin nodo")
+    check(server._leer_base(" https://nodo.ejemplo/api/ ") == "https://nodo.ejemplo/api" and server._leer_base("http://10.0.0.5:8999/api") == "http://10.0.0.5:8999/api", "MEMPOOL_URL: sin barra final")
+    check(all(server._leer_base(v) is None for v in ("ftp://nodo/api", "nodo.ejemplo/api", "javascript:alert(1)", "https://nodo ejemplo/api", "https://user:clave@nodo/api")), "MEMPOOL_URL mal escrita se ignora")
+    check(server._leer_cabeceras('{"CF-Access-Client-Id": "id-secreto", "CF-Access-Client-Secret": "otro-secreto"}') == {"CF-Access-Client-Id": "id-secreto", "CF-Access-Client-Secret": "otro-secreto"}, "MEMPOOL_CABECERAS: un objeto JSON")
+    check(all(server._leer_cabeceras(v) == {} for v in ("", "{", "[1]", '{"a": 1}', '{"a b": "x"}', '{"X": "a\\nb"}')), "MEMPOOL_CABECERAS mal escritas se ignoran enteras")
+check("nodo.ejemplo" not in _out.getvalue() and "user:clave" not in _out.getvalue() and "secreto" not in _out.getvalue() and "mempool_url_ignorada" in _out.getvalue(), "el aviso del registro no escribe el valor")
+
+def _medianoche60():
+    a = _dt60.now(ritmo.ZONA)
+    return int(a.replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
+
+class Nodo60:
+    """Un nodo simulado: lo que devuelve cada ruta. `caido`: no responde; `codigos`: los 5xx que da /v1/blocks antes de responder."""
+    def __init__(self, altura=978409, edades=(240, 318, 607, 1097, 1804, 2269, 3189, 3260), extra=None):
+        self.altura, self.edades, self.extra = altura, list(edades), dict(extra or {})
+        self.caido, self.codigos, self.llamadas, self.cabeceras = False, [], [], []
+        self.fees = {"fastestFee": 2, "halfHourFee": 1, "hourFee": 1, "economyFee": 1}
+        self.ajuste = None
+        self.bloques_404 = False
+    def __call__(self, url, timeout=8, cabeceras=None):
+        self.llamadas.append(url); self.cabeceras.append(cabeceras)
+        assert url.startswith(NODO60 + "/"), url
+        if self.caido:
+            raise _ue60.URLError("sin red")
+        ruta = url[len(NODO60):]
+        ahora = int(_tt.time())
+        if ruta == "/v1/blocks":
+            if self.codigos:
+                raise _ue60.HTTPError(url, self.codigos.pop(0), "malo", {}, None)
+            if self.bloques_404:
+                raise _ue60.HTTPError(url, 404, "no", {}, None)
+            out = [{"height": self.altura - i, "timestamp": ahora - e, "id": "x"} for i, e in enumerate(self.edades)]
+            out += [{"height": self.altura - len(out) - i, "timestamp": ahora - 4000 - i * 600} for i in range(15 - len(out))]
+            for b in out:
+                if b["height"] in self.extra:
+                    b["timestamp"] = self.extra[b["height"]]
+            return out[:15]
+        if ruta.startswith("/v1/blocks/"):
+            h = int(ruta.rsplit("/", 1)[1])
+            return [{"height": h - i, "timestamp": self.extra.get(h - i, ahora - 86400 * 9)} for i in range(15)]
+        if ruta == "/blocks/tip/height":
+            return self.altura
+        if ruta == "/v1/fees/recommended":
+            return self.fees
+        if ruta == "/v1/difficulty-adjustment":
+            sig = (self.altura // 2016 + 1) * 2016
+            return self.ajuste if self.ajuste is not None else {"nextRetargetHeight": sig, "remainingBlocks": sig - self.altura, "estimatedRetargetDate": (ahora + (sig - self.altura) * 600) * 1000, "progressPercent": 32.1}
+        raise AssertionError(url)
+
+def _reset60():
+    with server._red_lock:
+        server._red.update(dato=None, ts=0.0, intento=0.0, fallo=False, ms=None, refrescando=False)
+    server._raros_ts.clear()
+_lanzados = []
+_ant60 = (server._get_json, server.MEMPOOL_URL, server.MEMPOOL_CABECERAS, server._lanzar_red, server._dormir)
+server._lanzar_red = lambda: _lanzados.append(1)  # en las pruebas el refresco se llama a mano (`_refrescar_red`), sin hilos
+_dormido = []
+server._dormir = lambda s: _dormido.append(s)
+try:
+    # Sin configurar: es todo lo que trae, y no se le pregunta a nadie
+    server.MEMPOOL_URL = None
+    server._get_json = lambda *a, **k: (_ for _ in ()).throw(AssertionError("sin nodo no se pregunta"))
+    _reset60()
+    r = luz.get("/api/red")
+    check(r.status_code == 200 and r.get_json() == {"configurado": False} and not _lanzados, "sin MEMPOOL_URL: {configurado: false}")
+    check(adm.get("/api/sistema").get_json()["nodo"] == {"configurado": False}, "«Estado del sistema» sin nodo: sin configurar")
+    # avisos: sin la variable no le pregunta a nadie por un TXID
+    _cx = server.connect(); _cx.execute("INSERT OR REPLACE INTO tx_vigilados (txid, creado) VALUES (?, ?)", ("d4" * 32, int(_tt.time()))); _cx.commit()
+    _cx.execute("DELETE FROM tx_cache WHERE txid = ?", ("d4" * 32,)); _cx.commit()
+    check(avisos._txid(_cx) == 0, "avisos sin MEMPOOL_URL: ningún TXID sale a nadie (y no rompe)")
+    _cx.execute("DELETE FROM tx_vigilados WHERE txid = ?", ("d4" * 32,)); _cx.commit(); _cx.close()
+
+    # Con el nodo
+    server.MEMPOOL_URL = NODO60
+    nodo = Nodo60()
+    server._get_json = nodo
+    _reset60()
+    _aud0 = len(audit()); _cache0 = sql("SELECT COUNT(*) FROM tx_cache")[0][0]
+    r = luz.get("/api/red"); j = r.get_json()
+    check(r.status_code == 200 and j["configurado"] and j["estado"] == "cargando" and j["bloque"] is None and j["edad"] is None and j["hoy"] == [] and len(_lanzados) == 1 and not nodo.llamadas,
+          f"la primera vez: «cargando» y un refresco en segundo plano (nunca dentro del request) {j}")
+    check(r.headers["Cache-Control"] == "no-store" and "Cookie" in r.headers.get("Vary", ""), "no-store y Vary: Cookie")
+    for _ in range(20):
+        luz.get("/api/red")
+    check(len(_lanzados) == 1, "un solo refresco aunque lleguen veinte peticiones a la vez")
+    server._refrescar_red()
+    r = luz.get("/api/red"); j = r.get_json()
+    check(j["estado"] == "al-dia" and j["bloque"]["altura"] == 978409 and j["edad"] <= 1 and abs(j["ahora"] - int(_tt.time())) <= 1, f"después, «al-día» {j}")
+    check(len(j["hora"]) == 8 and j["hora"] == sorted(j["hora"], reverse=True) and all(j["ahora"] - 3600 <= x for x in j["hora"]), f"la última hora: las de los últimos 60 min, de la más nueva a la más vieja {j['hora']}")
+    check(j["comisiones"] == {"pronto": 2, "media": 1, "hora": 1}, f"comisiones {j['comisiones']}")
+    check(j["ajuste"]["altura"] == 979776 and j["ajuste"]["faltan"] == 1367 and abs(j["ajuste"]["tramo"] - (1 - 1367 / 2016)) < 1e-3, f"ajuste {j['ajuste']}")
+    check(j["millon"] == {"altura": 1000000, "faltan": 21591, "ts": j["ajuste"]["ts"] + (21591 - 1367) * 600, "tramo": 0.9784}, f"el millón, estimado desde el ajuste {j['millon']}")
+    check(j["halving"]["altura"] == 1050000 and j["halving"]["faltan"] == 71591 and abs(j["halving"]["tramo"] - 138409 / 210000) < 1e-3, f"halving {j['halving']}")
+    check(set(j) == {"configurado", "estado", "ahora", "edad", "bloque", "hora", "comisiones", "ajuste", "millon", "halving", "hoy"}, f"las partes del contrato {sorted(j)}")
+    check(adm.get("/api/red").get_json()["bloque"] == j["bloque"], "la lectora lo lee igual que el admin (es de la casa)")
+    check(nodo.llamadas and all(u.startswith(NODO60 + "/") for u in nodo.llamadas) and not any(c for c in nodo.cabeceras), "solo habla con el nodo; sin cabeceras de más si no las hay")
+    n = len(_lanzados)
+    for _ in range(5):
+        luz.get("/api/red")
+    check(len(_lanzados) == n, "no más de una tanda por TTL (45 s)")
+    check(anon.get("/api/red").status_code == 401 and anon.get("/api/estado").get_json() == {"abierto": True}, "sin sesión, 401; la entrada sigue sabiendo solo {abierto}")
+    check(adm.post("/api/red").status_code == 405 and adm.put("/api/red").status_code == 405 and luz.post("/api/red").status_code in (403, 405), "solo GET")
+    check(len(audit()) == _aud0 and sql("SELECT COUNT(*) FROM tx_cache")[0][0] == _cache0, "leer la red no escribe en la base ni en la auditoría")
+    check("nodo.prueba" not in r.get_data(as_text=True), "la respuesta no lleva la dirección del nodo")
+    # Un dato de hace 10 minutos sin fallo: «cargando» (nadie preguntaba), no «sin conexión»; tras el refresco, al día
+    with server._red_lock:
+        server._red["ts"] -= 600; server._red["intento"] -= 600
+    n = len(_lanzados)
+    j = luz.get("/api/red").get_json()
+    check(j["estado"] == "cargando" and j["bloque"]["altura"] == 978409 and j["edad"] >= 600 and len(_lanzados) == n + 1, f"un dato viejo no es una caída: «cargando», con lo que hay {j['estado']}")
+    server._refrescar_red()
+    check(luz.get("/api/red").get_json()["estado"] == "al-dia", "y tras el refresco, al día")
+    # Caído: «sin conexión» solo tras un intento fallido, con el último dato bueno y su edad; nunca 5xx
+    nodo.caido = True
+    with server._red_lock:
+        server._red["ts"] -= 100
+    server._refrescar_red()
+    r = luz.get("/api/red"); j = r.get_json()
+    check(r.status_code == 200 and j["estado"] == "sin-conexion" and j["bloque"]["altura"] == 978409 and j["edad"] >= 100, f"sin conexión, con el último dato y su edad {j}")
+    n = len(_lanzados)
+    luz.get("/api/red")
+    check(len(_lanzados) == n, "tras un fallo, nadie vuelve a intentar en 20 s (sin ráfagas)")
+    with server._red_lock:
+        server._red["intento"] -= 21
+    luz.get("/api/red")
+    check(len(_lanzados) == n + 1, "pasados los 20 s, otro intento")
+    _reset60()
+    server._refrescar_red()
+    j = luz.get("/api/red").get_json()
+    check(j["estado"] == "sin-conexion" and j["bloque"] is None and j["edad"] is None and j["hoy"] == [], f"sin conexión desde que arrancó: sin dato {j}")
+    nodo.caido = False
+    # El reintento único tras un 5xx (el nodo reiniciando), a los 2 s
+    _reset60(); nodo.llamadas.clear(); _dormido.clear(); nodo.codigos = [502]
+    server._refrescar_red()
+    check(luz.get("/api/red").get_json()["estado"] == "al-dia" and nodo.llamadas.count(NODO60 + "/v1/blocks") == 2 and _dormido == [2], "un 502: un reintento a los 2 s, y al día")
+    _reset60(); nodo.llamadas.clear(); _dormido.clear(); nodo.codigos = [503, 530, 200]
+    server._refrescar_red()
+    check(luz.get("/api/red").get_json()["estado"] == "sin-conexion" and nodo.llamadas == [NODO60 + "/v1/blocks"] * 2 and _dormido == [2], "dos 5xx: un solo reintento; si falla, no se hacen las demás")
+    nodo.codigos = []
+    # Cada parte se valida por separado: basura en una no rompe las demás
+    _reset60(); server._refrescar_red()
+    nodo.fees = "texto"; nodo.ajuste = {"nextRetargetHeight": True, "estimatedRetargetDate": "mañana"}
+    with server._red_lock:
+        server._red["ts"] = 0.0
+    server._refrescar_red(); j = luz.get("/api/red").get_json()
+    check(j["estado"] == "al-dia" and j["comisiones"] is None and j["ajuste"] is None and j["bloque"]["altura"] == 978409 and j["millon"]["ts"] > 0, f"basura en comisiones y ajuste: esas partes, null {j}")
+    for basura in ({"fastestFee": -1, "halfHourFee": 1, "hourFee": 1}, {"fastestFee": True, "halfHourFee": 1, "hourFee": 1}, {"fastestFee": 2e6, "halfHourFee": 1, "hourFee": 1}, [1, 2, 3]):
+        nodo.fees = basura; server._refrescar_red()
+        check(luz.get("/api/red").get_json()["comisiones"] is None, f"comisiones inválidas: null ({basura})")
+    nodo.fees = {"fastestFee": 2.5, "halfHourFee": 1.0, "hourFee": 1}; server._refrescar_red()
+    check(luz.get("/api/red").get_json()["comisiones"] == {"pronto": 2.5, "media": 1, "hora": 1}, "comisiones con decimales (el nodo puede darlas)")
+    nodo.fees = {"fastestFee": 2, "halfHourFee": 1, "hourFee": 1}; nodo.ajuste = None
+    # Alturas absurdas: sin altura válida la tanda falla (con el último dato bueno); 50 bloques por debajo de la última buena, también
+    for mala in (12, 10**9, 978409 - 50):
+        nodo.altura = mala; server._refrescar_red(); j = luz.get("/api/red").get_json()
+        check(j["estado"] == "sin-conexion" and j["bloque"]["altura"] == 978409, f"altura {mala}: no vale; queda la última buena")
+    nodo.altura = 978409; server._refrescar_red()
+    check(luz.get("/api/red").get_json()["estado"] == "al-dia", "y vuelve sola al responder bien")
+    # Las horas adelantadas (la pone quien mina; la punta suele venir unos minutos por delante) se dibujan en «ahora»; la que pasa de 2 h, no
+    _reset60(); nodo.edades = [-305, 120, 900]; server._refrescar_red(); j = luz.get("/api/red").get_json()
+    check(j["bloque"]["ts"] > j["ahora"] and len(j["hora"]) == 3, f"una punta 5 min adelantada sigue en la última hora {j['hora']}")
+    _reset60(); nodo.edades = [-8000, 120]; server._refrescar_red(); j = luz.get("/api/red").get_json()
+    check(len(j["hora"]) == 1 and j["bloque"]["altura"] == 978409, "una hora más de 2 h adelantada no se dibuja (la altura sí vale)")
+    nodo.edades = [240, 318, 607]
+    # La reserva: sin /v1/blocks (404), solo la altura (la tarjeta sale sin «hace» ni «la última hora»)
+    _reset60(); nodo.bloques_404 = True; server._refrescar_red(); j = luz.get("/api/red").get_json()
+    check(j["estado"] == "al-dia" and j["bloque"] == {"altura": 978409, "ts": None} and j["hora"] is None and j["hoy"] == [], f"reserva con /blocks/tip/height {j}")
+    nodo.bloques_404 = False
+    # `hoy`: los bloques raros del día de El Salvador (y el halving y el millón también al día siguiente si llegaron después de las 18:00)
+    m0 = _medianoche60()
+    def _hoy60(altura, extra):
+        _reset60(); nodo.altura, nodo.extra = altura, extra; server._refrescar_red(); return luz.get("/api/red").get_json()["hoy"]
+    check(_hoy60(979005, {979000: m0 + 1}) == [{"tipo": "mil", "altura": 979000, "ts": m0 + 1}], "el bloque 979,000 de hoy")
+    check(_hoy60(979005, {979000: m0 - 3600}) == [], "el 979,000 de ayer, no")
+    check(_hoy60(979290, {979000: m0 + 1}) == [{"tipo": "mil", "altura": 979000, "ts": m0 + 1}], "un raro que ya no está entre los 15 de la punta: su hora, del nodo (`/v1/blocks/<altura>`)")
+    n = len(nodo.llamadas); server._refrescar_red()
+    check(sum(1 for u in nodo.llamadas[n:] if "/v1/blocks/" in u) == 0, "la hora de un bloque raro se pide una vez (no cambia)")
+    check(_hoy60(1050003, {1050000: m0 - 5 * 3600}) == [{"tipo": "halving", "altura": 1050000, "ts": m0 - 5 * 3600}], "el halving de ayer a las 19:00, también hoy")
+    check(_hoy60(1050003, {1050000: m0 - 14 * 3600}) == [], "el de ayer a las 10:00, no")
+    j = luz.get("/api/red").get_json()
+    check(j["millon"] is None and j["halving"]["altura"] == 1260000 and j["halving"]["faltan"] == 209997, "pasado el millón, su fila se va; pasado el halving, la fecha es la del siguiente")
+    check(_hoy60(1008004, {1008000: m0 + 60}) == [{"tipo": "ajuste", "altura": 1008000, "ts": m0 + 60}], "1,008,000 sale como ajuste (y una sola vez)")
+    h = _hoy60(1000002, {1000000: m0 + 30})
+    j = luz.get("/api/red").get_json()
+    check(h == [{"tipo": "millon", "altura": 1000000, "ts": m0 + 30}] and j["millon"] == {"altura": 1000000, "faltan": 0, "ts": m0 + 30, "tramo": 1.0}, f"el día del millón: en `hoy` y su fila con «hoy» {h}")
+    check(server.tipo_bloque(1_000_000) == "millon" and server.tipo_bloque(1_050_000) == "halving" and server.tipo_bloque(1_008_000) == "ajuste" and server.tipo_bloque(2016) == "ajuste"
+          and server.tipo_bloque(979_000) == "mil" and server.tipo_bloque(978_409) == "" and server.tipo_bloque(0) == "", "tipo_bloque: la precedencia (lib.js: tipoBloque)")
+    nodo.extra = {}; nodo.altura = 978409; _reset60(); server._refrescar_red()
+    # Con el halving de HALVING_FECHA, el bloque que el nodo conoce (la misma marca: nunca dos fiestas)
+    _ant_hv = server.HALVING_FECHA
+    try:
+        server.HALVING_FECHA = ritmo.hoy_sv().isoformat()
+        check(luz.get("/api/fiesta").get_json()["halving_altura"] == 1050000, "HALVING_FECHA: el bloque del halving que conoce el nodo")
+    finally:
+        server.HALVING_FECHA = _ant_hv
+    # «Estado del sistema»: la fila «Nodo», solo el admin, sin la dirección ni las cabeceras
+    s = adm.get("/api/sistema"); jn = s.get_json()["nodo"]
+    check(jn["configurado"] and jn["responde"] is True and jn["altura"] == 978409 and isinstance(jn["ms"], int) and jn["edad"] is not None and "nodo.prueba" not in s.get_data(as_text=True), f"la fila «Nodo» {jn}")
+    check(luz.get("/api/sistema").status_code == 403, "la lectora no ve el estado del sistema")
+    # Las cabeceras de más llegan al nodo y no salen en ninguna respuesta ni en el registro
+    server.MEMPOOL_CABECERAS = {"CF-Access-Client-Id": "id-secreto-60", "CF-Access-Client-Secret": "secreto-60"}
+    _out = _io60.StringIO()
+    with _ctx60.redirect_stdout(_out):
+        _reset60(); nodo.cabeceras.clear(); server._refrescar_red()
+        txt = luz.get("/api/red").get_data(as_text=True) + adm.get("/api/sistema").get_data(as_text=True)
+    check(nodo.cabeceras and all(c == server.MEMPOOL_CABECERAS for c in nodo.cabeceras), "las cabeceras llegan a cada petición al nodo")
+    check("secreto-60" not in txt and "secreto-60" not in _out.getvalue() and "nodo.prueba" not in _out.getvalue(), "las cabeceras no salen en ninguna respuesta ni en el registro")
+    check(not any("secreto" in json.dumps(dict(a)) for a in audit()), "ni en la auditoría")
+    server.MEMPOOL_CABECERAS = {}
+    # `_altura_punta` reutiliza la altura fresca de /api/red (no pregunta otra vez)
+    server._punta.update(altura=0, ts=0.0); _reset60(); server._refrescar_red(); n = len(nodo.llamadas)
+    check(server._altura_punta() == 978409 and len(nodo.llamadas) == n, "las confirmaciones usan la altura de /api/red si es fresca")
+finally:
+    server._get_json, server.MEMPOOL_URL, server.MEMPOOL_CABECERAS, server._lanzar_red, server._dormir = _ant60
+    _reset60()
+# En todo el servidor no queda la dirección de un servidor público de la red (la fuente es solo el nodo de la casa). El enlace «Ver en
+# mempool.space» de la lista es un enlace que la persona abre si quiere (no una consulta de la app): sigue en el navegador.
+for _py in sorted(_glob0.glob(os.path.join(APP, "*.py"))):
+    _t60 = open(_py, encoding="utf-8").read()
+    check(not re.search(r"mempool\.space/api|blockstream\.info/api|mempool\.emzy|https://[\w.-]*mempool[\w.-]*\.\w+/api", _t60), f"{os.path.basename(_py)}: sin la dirección de un servidor público de la red")
 
 print("OK", ok, "comprobaciones")

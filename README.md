@@ -18,14 +18,14 @@ flowchart LR
   AV["avisos<br/>recordatorios, TXID,<br/>gran caída, vigilantes,<br/>limpieza"] <--> DB
   AV -->|Web Push| PUSH["Servicios de push<br/>(Apple, Google, Mozilla, Windows)"]
   APP -->|solo el servidor| EX["Coinbase / Kraken<br/>(precio e histórico)"]
-  APP -->|solo el servidor| MP["mempool.space<br/>(estado del TXID)"]
+  APP -->|solo el servidor,<br/>MEMPOOL_URL| NODO["Nodo de la casa<br/>(mempool propio + Bitcoin Core,<br/>por Cloudflare Tunnel)"]
   AV -->|precio, para la gran caída| EX
-  AV -->|TXID por confirmar| MP
+  AV -->|TXID por confirmar| NODO
   PUSH -.->|notificación| N
   RB -->|restic| B2[("Backblaze B2")]
 ```
 
-- **La app** sirve la página (módulos ES sin build, con `?v=<hash>`), la API y el login. El navegador nunca habla con terceros: precio, histórico y estado de TXID los pide el servidor y los guarda en la base.
+- **La app** sirve la página (módulos ES sin build, con `?v=<hash>`), la API y el login. El navegador nunca habla con terceros: precio, histórico, estado de TXID y el pulso de la red los pide el servidor. La red de Bitcoin sale **solo del nodo de la casa** (`MEMPOOL_URL`; ver «El nodo», abajo): ningún servidor público.
 - **`backup`** copia la base cada 24 h (verificada), conserva 30 y una vez por semana prueba restaurar el último. **`avisos`** manda lo programado por Web Push y deja su marca de «sigo vivo»; los dos tienen su `healthcheck`.
 - **Estado del sistema** (Tu cuenta, solo admin) junta lo que mira cada pieza: respaldo, avisos, integridad, disco, versión, errores, las medidas de los aparatos («Medir este aparato», abajo) y la fecha de tu última revisión del respaldo de la wallet («Revisado», ver «Avisos push»). El registro de la app sale en JSON (`docker compose logs app`).
 - Lo que no se puede probar fuera del servidor (Caddy, Cloudflare, los servicios en marcha) se valida con `scripts/verificar-despliegue.sh`; la fluidez en el iPhone, con «Medir este aparato» (abajo). El CI sí construye y arranca la imagen de Docker.
@@ -128,7 +128,24 @@ El código caduca a los 5 minutos, sirve una vez, crear otro anula el anterior y
 ## La fiesta del hito (y el halving)
 Al anotar una compra que cruza **por primera vez** un campamento o una etapa, el pueblo de la montaña hace fiesta (campana, osos en la plaza, farolitos y cohetes: 24 s un campamento, 12 s una etapa principal, 6 s una intermedia). La ve toda la familia ese día, una vez en cada aparato (también la tele y quien solo mira), y queda un farol encendido en la plaza hasta la medianoche. Un toque la salta. Que una etapa ya tuvo su fiesta lo guarda el servidor (tabla `hitos_celebrados`, migración 19: la etapa, el día y la compra; **nunca quién la vio ni cuándo se abrió la app**); anular la compra la suelta. Detalle: `docs/campamentos/59-la-fiesta-del-hito.md`.
 
-**El halving**: la app aún no sabe en qué bloque va la red (eso llegará con el nodo, campamento 60), así que no adivina la fecha. Cuando se sepa con certeza (unos días antes del bloque 1,050,000, hacia abril de 2028), pon `HALVING_FECHA=AAAA-MM-DD` en el `.env` y `docker compose up -d app`: ese día el pueblo hace su fiesta (sin «Tú»: es un hecho de la red, no un logro del libro). Sin la variable no pasa nada; una fecha mal escrita se ignora. En «Probar la celebración» está el botón «Halving» para verla antes.
+**El halving** (y, una sola vez, el bloque 1,000,000): con el nodo (abajo), la fiesta sale sola de la altura del bloque (el halving es el 1,050,000, hacia abril de 2028): ese día el pueblo hace su fiesta (sin «Tú»: es un hecho de la red, no un logro del libro). `HALVING_FECHA=AAAA-MM-DD` se queda vacía: es solo un respaldo manual por si ese día el nodo estuviera caído (comparte la marca de cada aparato: nunca hay dos fiestas). En «Probar la celebración» están «Halving» y «El bloque un millón» para verlas antes.
+
+## El nodo de la casa («Pulso de la red»)
+La app escucha la red de Bitcoin desde **tu propia instancia de mempool** (con Bitcoin Core y `txindex`), y de **ninguna otra parte**. Pon en `.env` la base de su API, con `/api` y sin barra final:
+
+```bash
+MEMPOOL_URL=https://mempool.tudominio.com/api
+# solo si lo pones detrás de Cloudflare Access (son secretos; nunca salen en el registro):
+# MEMPOOL_CABECERAS={"CF-Access-Client-Id": "...", "CF-Access-Client-Secret": "..."}
+```
+
+Va a los servicios `app` y `avisos` (`docker-compose.yml` ya las pasa) y se aplica con `docker compose up -d`. Con ella:
+- **«Pulso de la red»**, al final de «Gráficos»: el último bloque, la última hora en bloques de piedra, las comisiones (tres fichas iguales, sin adjetivos) y las fechas de la red (el ajuste, el bloque 1,000,000 y el halving, siempre «aprox.»). La ve toda la familia igual («desde tu nodo» / «desde el nodo del libro»). Sin conexión, un renglón con el último dato.
+- **La campana del pueblo** da un toque con cada bloque que llega con la escena a la vista (solo con todos los efectos, nunca de 22:00 a 5:00, como mucho uno cada 10 minutos); cada mil bloques, dos toques y tres farolitos (toda la familia lo ve al abrir ese día); el ajuste, tres toques; el halving y el millón, la fiesta del pueblo.
+- **En la pantalla grande**, la altura escrita en el cielo y la última hora como un camino de bloques por el suelo.
+- **Los TXID** se comprueban con tu nodo («comprobado con tu nodo»).
+
+**Sin `MEMPOOL_URL` no hay nada de eso y los TXID no se comprueban** (la lista los enseña sin estado): no se le pregunta a nadie más. Cómo consulta el servidor: `GET /api/red` responde siempre con lo que tiene en memoria y, si el dato tiene más de 45 s, lanza un refresco en segundo plano (espera de 5 s, un reintento a los 2 s tras un 5xx, nada durante 20 s tras un fallo): unas 8 peticiones por minuto con la app abierta, muy por debajo del límite del nodo. El nodo solo ve la IP del servidor. En «Estado del sistema», la fila «Nodo» dice si responde; `scripts/verificar-despliegue.sh` comprueba que `app` y `avisos` tienen la variable y que el nodo responde desde el servidor. Para probar el toque sin esperar un bloque: en `/guia`, «Probar el toque del bloque».
 
 ## Medir este aparato (¿va fluida en el iPhone?)
 En «Tu cuenta → Estado del sistema» (solo el admin), **«Medir este aparato»** abre la app en `/medir`: dice cuánto tardó en verse el saldo y, con «Empezar la prueba», tras una cuenta atrás la página baja y sube sola durante 7 segundos mientras cuenta los fotogramas por segundo. La medida se guarda (las últimas 50, sin la cuenta ni la IP: solo números, los ajustes de la pantalla y «Safari · iPhone») y sale en esa misma vista como **Fluido** (55 o más), **Revisar** (de 50 a 55) o **Lento** (menos de 50).
@@ -171,9 +188,9 @@ Los datos viven en `./data` y no se tocan. Sin `VERSION_GIT` todo funciona igual
 - La integración con Caddy y Cloudflare se valida en el servidor (`scripts/verificar-despliegue.sh`); la imagen de Docker ya la construye y arranca el CI.
 
 ## TXID y auditoría de las compras
-Cada compra puede llevar su **TXID** (64 caracteres hexadecimales, o pega el enlace de mempool.space y se extrae solo): en «Más detalles» de la hoja de anotar. Con TXID, la lista muestra «Ver en mempool.space» (abre `https://mempool.space/tx/<txid>` en otra pestaña) para que cualquiera de la familia compruebe la transacción. Es opcional: una compra dentro del exchange o por Lightning no tiene. Si un TXID ya está en otra compra, se guarda y se avisa. El CSV de exportación incluye la columna `txid` y el importador la lee. Los cambios de TXID quedan en la auditoría como cualquier edición.
+Cada compra puede llevar su **TXID** (64 caracteres hexadecimales, o pega el enlace de mempool.space y se extrae solo): en «Más detalles» de la hoja de anotar. Con TXID, la lista muestra «Ver en mempool.space» (un enlace que la persona abre si quiere: `https://mempool.space/tx/<txid>` en otra pestaña; la app no consulta nada ahí) para que cualquiera de la familia compruebe la transacción. Es opcional: una compra dentro del exchange o por Lightning no tiene. Si un TXID ya está en otra compra, se guarda y se avisa. El CSV de exportación incluye la columna `txid` y el importador la lee. Los cambios de TXID quedan en la auditoría como cualquier edición.
 
-**Verificación contra mempool.space.** Bajo cada TXID la lista muestra su estado («Confirmada · N confirmaciones · comisión X sats», «Pendiente de confirmar», «No encontrada»). Lo consulta **el servidor** (`GET /api/tx/<txid>`; el navegador nunca habla con mempool.space, así que la CSP no cambia) y solo para TXID que están en una compra vigente, para que no sirva de proxy abierto. Las confirmadas se guardan para siempre en la tabla `tx_cache` (se crea sola); pendientes y no encontradas se reconsultan pasados 60 s; si mempool.space no responde se sirve lo guardado marcado como «dato guardado». Es informativo: no bloquea guardar nada.
+**Verificación con el nodo de la casa.** Bajo cada TXID la lista muestra su estado («Confirmada · N confirmaciones · comisión X sats · comprobado con tu nodo», «Pendiente de confirmar», «No encontrada en la red»). Lo consulta **el servidor**, solo con tu nodo (`MEMPOOL_URL`; `GET /api/tx/<txid>`; el navegador nunca habla con el nodo, así que la CSP no cambia) y solo para TXID que están en una compra vigente, para que no sirva de proxy abierto. Las confirmadas se guardan para siempre en la tabla `tx_cache` (se crea sola); pendientes y no encontradas se reconsultan pasados 60 s; si el nodo no responde se sirve lo guardado marcado como «dato guardado», o 503 «No se pudo comprobar ahora.». Sin `MEMPOOL_URL` no se comprueba nada. Es informativo: no bloquea guardar nada.
 
 **Probar la celebración (solo admin).** En «Tu cuenta → Estado del sistema», al final, seis botones (Compra, Etapa, Etapa con sello, Hito grande, 1 BTC y Constancia) reproducen la animación con datos de prueba, sin guardar nada ni dejar rastro en el Historial. Sirve para ver la celebración después de un cambio.
 

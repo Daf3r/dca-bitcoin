@@ -7,6 +7,10 @@ mil (1,000 compras en casi seis años, con extras, ventas y traslados), miles o 
 huecos y más de la mitad extra amontonadas en las caídas, varias el mismo día; campamentos 57 y 58), vacio (sin compras), sinprecio,
 sinhist (sin histórico de precios).
 Cuentas: Daf3r / clave-de-prueba-12 (admin) y Ana / lectora-de-prueba (lector).
+(Campamento 60) El nodo de la casa, simulado en una base ficticia (`MEMPOOL_URL` = http://nodo.prueba/api): `RED` fija cómo está al
+arrancar: `al-dia` (por defecto: tranquilo, el último bloque de hace 4 min y nada raro hoy), `sin` (sin nodo: sin `MEMPOOL_URL`), `caido`
+(no responde), `502` (reiniciando), `mil` (hoy pasó el bloque 979,000), `ajuste`, `millon`, `halving` y `eco` (el último bloque, de hace
+30 s). Desde la página, `GET /prueba/red?altura=…&modo=…&edad=…` cambia el nodo y refresca en el momento (solo existe aquí).
 """
 import math
 import os
@@ -19,6 +23,12 @@ from datetime import date, datetime, timedelta, timezone
 from urllib.parse import parse_qs, urlparse
 
 APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app")
+NODO = "http://nodo.prueba/api"
+RED = os.environ.get("RED", "al-dia")
+if RED != "sin":
+    os.environ["MEMPOOL_URL"] = NODO
+else:
+    os.environ.pop("MEMPOOL_URL", None)
 os.environ["DB_PATH"] = os.path.join(tempfile.mkdtemp(), "libro.db")
 os.environ.setdefault("LIMITE_ESCRITURAS", "1000000")  # estas pruebas escriben a toda prisa; el límite (idea 151) se prueba aparte en test_api
 os.environ.setdefault("LOG_PETICIONES", "0")
@@ -58,16 +68,66 @@ def ts(d: date) -> int:
     return int(datetime(d.year, d.month, d.day, tzinfo=timezone.utc).timestamp())
 
 
+def _medianoche() -> int:
+    return int(datetime.now().replace(hour=0, minute=0, second=0, microsecond=0).timestamp())  # TZ = America/El_Salvador
+
+
+# (Campamento 60) El nodo simulado: la altura, cuánto hace de cada bloque de la última hora (en segundos, del más nuevo al más viejo), lo
+# raro de hoy (altura → hora) y si responde.
+NODO_SIM: dict = {"altura": 978409, "edades": [240, 318, 607, 1097, 1804, 2269, 3189, 3260], "raros": {}, "modo": "ok"}
+if RED == "mil":
+    NODO_SIM.update(altura=979003, raros={979000: "hace30m"})
+elif RED == "ajuste":
+    NODO_SIM.update(altura=979779, raros={979776: "hace30m"})
+elif RED == "millon":
+    NODO_SIM.update(altura=1000003, raros={1000000: "hace30m"})
+elif RED == "halving":
+    NODO_SIM.update(altura=1050002, raros={1050000: "hace30m"})
+elif RED == "eco":
+    NODO_SIM["edades"] = [30, 318, 607, 1097, 1804, 2269, 3189, 3260]
+elif RED in ("caido", "502"):
+    NODO_SIM["modo"] = RED
+
+
+def _ts_raro(v, ahora: int) -> int:
+    # «hace30m»: hoy, hace media hora (o, si aún no son las 0:30, en el primer segundo del día); un número: esa hora exacta.
+    return max(_medianoche() + 1, ahora - 1800) if v == "hace30m" else int(v)
+
+
+def nodo_falso(url: str):
+    if NODO_SIM["modo"] == "caido":
+        raise urllib.error.URLError("sin red")
+    if NODO_SIM["modo"] == "502":
+        raise urllib.error.HTTPError(url, 502, "Bad Gateway", {}, None)  # type: ignore[arg-type]
+    ruta, ahora, h0 = url[len(NODO):], int(time.time()), NODO_SIM["altura"]
+    raros = {h: _ts_raro(v, ahora) for h, v in NODO_SIM["raros"].items()}
+    def bloque(h: int) -> dict:
+        i = h0 - h
+        ts = raros.get(h) or (ahora - NODO_SIM["edades"][i] if i < len(NODO_SIM["edades"]) else ahora - 3700 - (i - len(NODO_SIM["edades"])) * 600)
+        return {"height": h, "timestamp": ts, "id": f"{h:064x}"}
+    if ruta == "/v1/blocks":
+        return [bloque(h0 - i) for i in range(15)]
+    if ruta.startswith("/v1/blocks/"):
+        h = int(ruta.rsplit("/", 1)[1])
+        return [bloque(h - i) for i in range(15)]
+    if ruta == "/blocks/tip/height":
+        return h0
+    if ruta == "/v1/fees/recommended":
+        return {"fastestFee": 2, "halfHourFee": 1, "hourFee": 1, "economyFee": 1, "minimumFee": 1}
+    if ruta == "/v1/difficulty-adjustment":
+        sig = (h0 // 2016 + 1) * 2016
+        return {"nextRetargetHeight": sig, "remainingBlocks": sig - h0, "estimatedRetargetDate": (ahora + (sig - h0) * 600) * 1000, "progressPercent": 32.2}
+    if ruta.endswith("0123456789abcdef" * 4):
+        return {"fee": 2150, "status": {"confirmed": True, "block_height": 850000, "block_time": 1700000000}}
+    if ruta.endswith("fedcba9876543210" * 4):
+        return {"fee": 800, "status": {"confirmed": False}}
+    raise urllib.error.HTTPError(url, 404, "no", {}, None)  # type: ignore[arg-type]
+
+
 def falso(url: str, timeout: int = 8):
-    """Sustituye a server._get_json: mempool.space y Coinbase simulados; Kraken no existe."""
-    if "mempool.space" in url:
-        if url.endswith("/blocks/tip/height"):
-            return 850010
-        if url.endswith("0123456789abcdef" * 4):
-            return {"fee": 2150, "status": {"confirmed": True, "block_height": 850000, "block_time": 1700000000}}
-        if url.endswith("fedcba9876543210" * 4):
-            return {"fee": 800, "status": {"confirmed": False}}
-        raise urllib.error.HTTPError(url, 404, "no", {}, None)
+    """Sustituye a server._get_json: el nodo de la casa y Coinbase simulados; Kraken no existe."""
+    if url.startswith(NODO):
+        return nodo_falso(url)
     if esc == "sinhist":
         raise OSError("histórico caído")
     q = parse_qs(urlparse(url).query)
@@ -235,6 +295,29 @@ if os.environ.get("PRUEBA_ID"):
     def _quien(r):  # type: ignore[no-untyped-def]
         r.headers["X-Prueba-Id"] = _id
         return r
+
+
+
+
+@server.app.get("/prueba/red")
+def _prueba_red():  # type: ignore[no-untyped-def]
+    """(Campamento 60) Solo en las pruebas: cambia el nodo simulado y refresca en el momento (sin esperar los 45 s del servidor)."""
+    q = server.request.args
+    if "altura" in q:
+        NODO_SIM["altura"] = int(q["altura"])
+    if "modo" in q:
+        NODO_SIM["modo"] = q["modo"]
+    if "edad" in q:
+        NODO_SIM["edades"] = [int(q["edad"]), *NODO_SIM["edades"][1:]]
+    if "raro" in q:  # altura:hora (segundos; «hace30m»: hoy, hace media hora)
+        h, _, v = q["raro"].partition(":")
+        NODO_SIM["raros"][int(h)] = v
+    if "viejo" in q:  # el dato del servidor, de hace N segundos (nadie preguntaba)
+        with server._red_lock:
+            server._red["ts"] -= int(q["viejo"]); server._red["intento"] -= int(q["viejo"])
+        return server.jsonify(ok=True)
+    server._refrescar_red()
+    return server.jsonify({k: v for k, v in server.estado_red().items() if not k.startswith("_")})
 
 
 server.app.run(port=puerto, threaded=True)

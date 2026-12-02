@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campamento 60 · el nodo en la pantalla grande (maqueta de la composición elegida)</title>
+<link rel="stylesheet" href="nodo.css"><link rel="stylesheet" href="tele.css">
+<style>body { overflow-x: hidden; } .pie { padding: 14px 16px 40px; color: var(--txt2); max-width: 90ch; } .pie b { color: var(--txt); }</style>
+<script>const q = new URLSearchParams(location.search); document.documentElement.dataset.tema = q.get('tema') ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro'); if (q.has('quieto')) document.documentElement.classList.add('quieto');</script>
+</head><body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><symbol id="cubo" viewBox="0 0 16 18" overflow="visible"><path class="cb-t" d="M0 4.5L8 0.5L16 4.5L8 8.5Z"/><path class="cb-l" d="M0 4.5L8 8.5V17.5L0 13.5Z"/><path class="cb-r" d="M8 8.5L16 4.5V13.5L8 17.5Z"/></symbol></defs></svg>
+<div class="tele entera" data-comp="A"></div>
+<script>document.querySelector('.tele').dataset.momento = document.documentElement.dataset.tema === 'claro' ? 'dia' : 'noche';</script>
+<script src="tele.js"></script>
+<p class="pie"><b>La pantalla grande a 1920×1080, composición A («la placa de la torre»).</b> El fondo es la captura real de <code>#tv</code> (aquí con la cuenta de quien anota: una tele conectada con su código lee «Saldo del libro»). Lo nuevo no lleva caja: la altura del último bloque escrita en el cielo sobre la torre, la fecha de la red que va cambiando debajo, el camino de bloques de la última hora por el suelo hasta el pueblo y el toque de la campana. Con <code>?tema=claro</code>, de día; con <code>?tema=oscuro</code>, a las 20:30; <code>&amp;quieto</code> deja el toque a medias. Las otras dos composiciones, en <a href="tele-composiciones.html">la lámina</a>.</p>
+</body></html>

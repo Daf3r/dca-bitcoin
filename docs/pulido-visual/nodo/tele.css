@@ -1,0 +1,30 @@
+/* Campamento 60 · maqueta de la pantalla grande. El nodo va EN la escena, sin caja: texto sobre el cielo (como el saldo y como el reloj
+   cuando cae en el cielo: `--cielo-txt`) y bloques de piedra sobre el suelo. Los colores van por momento del día, no por tema. */
+.tele { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: 0 0 / 1920px 1080px no-repeat; font-family: var(--sans); }
+.tele[data-momento="dia"] { background-image: url("fondos/tele-dia.jpg"); --cielo-txt: #2b1c16; --cielo-txt2: #5a4034; --cielo-halo: rgb(255 250 240 / 0.75); --suelo-txt: #fff7ea; --suelo-halo: rgb(30 40 30 / 0.7);
+  --piedra-luz: #f6eedd; --piedra: #dccdb0; --piedra-sombra: #a8946f; --bronce: #c08e2f; --bronce-luz: #f0cf80; --bronce-sombra: #7d5a1c; --regla: rgb(255 247 234 / 0.55); --n-bronce: #8a6a2f; --n-cal: #2c241c; }
+.tele[data-momento="noche"] { background-image: url("fondos/tele-noche.jpg"); --cielo-txt: #f3ead8; --cielo-txt2: #aab4c6; --cielo-halo: rgb(7 11 21 / 0.8); --suelo-txt: #e9e2d2; --suelo-halo: rgb(7 11 21 / 0.8);
+  --piedra-luz: #6f80a8; --piedra: #4a5a82; --piedra-sombra: #2c3858; --bronce: #c9993e; --bronce-luz: #f3d48a; --bronce-sombra: #7b5a20; --regla: rgb(214 220 230 / 0.4); --n-bronce: #1c2233; --n-cal: #d6dce6; }
+.tele > svg.vivo { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+.tele p, .tele div { position: absolute; margin: 0; }
+.tele .t-placa p { position: static; }
+/* La altura, escrita en el cielo: la misma voz del saldo (Fraunces, sin caja), a la mitad de su tamaño. */
+.t-placa { color: var(--cielo-txt); text-shadow: 0 0 14px var(--cielo-halo), 0 0 3px var(--cielo-halo); }
+.t-k { font: 600 16.4px/1.2 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--cielo-txt2); }
+.t-v { font: 500 84px/0.98 var(--serif); letter-spacing: -0.03em; }
+.t-t { margin-top: 4px !important; font: 400 28px/1.2 var(--sans); }
+.t-f { margin-top: 2px !important; font: italic 400 26px/1.25 var(--serif); color: var(--cielo-txt2); }
+.t-suelo { font: italic 500 26px/1.1 var(--serif); color: var(--suelo-txt); text-align: right; text-shadow: 0 0 8px var(--suelo-halo), 0 1px 2px var(--suelo-halo); }
+.t-hor { font: italic 500 26px/1.1 var(--serif); color: var(--cielo-txt); text-align: right; text-shadow: 0 0 12px var(--cielo-halo), 0 0 3px var(--cielo-halo); }
+.t-linea { font: 400 26px/1.2 var(--sans); color: var(--cielo-txt2); text-shadow: 0 0 12px var(--cielo-halo); }
+.t-pildora { display: grid; justify-items: end; padding: 9px 20px 10px; border-radius: 22px; background: color-mix(in srgb, var(--cielo-halo) 40%, transparent); color: var(--cielo-txt); }
+.t-pildora b { font: 700 29px/1.2 var(--sans); } .t-pildora span { font: 500 26px/1.2 var(--sans); color: var(--cielo-txt2); }
+.tc-suelo { stroke: var(--regla); stroke-width: 2.5; stroke-linecap: round; } .tc-marca { stroke: var(--regla); stroke-width: 2; stroke-linecap: round; }
+.tb-luz { fill: var(--bronce-luz); opacity: 0.35; } .tb-farol { fill: var(--bronce-luz); }
+/* La lámina y sus rótulos */
+.lamina { display: grid; grid-template-columns: repeat(3, 614px); gap: 14px 18px; padding: 0 16px; }
+.lamina figure { margin: 0; } .lamina .tele { zoom: 0.32; border-radius: 30px; }
+.lamina figcaption { padding: 6px 2px 0; color: var(--txt2); font-size: 0.875rem; line-height: 1.35; } .lamina figcaption b { color: var(--txt); font: 600 1rem var(--serif); }
+.lamina .elegida figcaption b::after { content: " · la elegida"; color: var(--bronce-txt); }
+h1 { padding: 14px 16px 4px; font: 600 1.375rem/1.2 var(--serif); }
+.lead { padding: 0 16px 12px; color: var(--txt2); max-width: 110ch; font-size: 0.9375rem; }

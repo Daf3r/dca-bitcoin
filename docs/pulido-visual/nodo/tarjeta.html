@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campamento 60 · «Pulso de la red» (maqueta)</title>
+<link rel="stylesheet" href="nodo.css">
+<style>
+ /* Solo de la maqueta: el marco de la página y los rótulos de cada estado. */
+ body { padding: 0 16px 48px; }
+ .pag { max-width: 1040px; margin: 0 auto; display: grid; gap: 10px; }
+ h1 { padding-top: 18px; font: 600 1.375rem/1.2 var(--serif); }
+ .lead { color: var(--txt2); max-width: 70ch; }
+ .rot { margin-top: 22px; color: var(--txt3); font-size: 0.8125rem; letter-spacing: 0.04em; text-transform: uppercase; }
+ .nota { color: var(--txt2); font-size: 0.9375rem; max-width: 70ch; }
+ .par { display: grid; gap: 10px; } @media (min-width: 900px) { .par { grid-template-columns: 1fr 1fr; gap: 20px; } }
+ .una { display: grid; gap: 10px; }
+ /* Otras superficies donde asoma el nodo (maqueta de su renglón, no de la pantalla entera). */
+ .tv-reloj { display: inline-grid; gap: 2px; padding: 18px 26px; border-radius: 22px; background: color-mix(in srgb, var(--s1) 86%, transparent); border: 1px solid var(--s3); }
+ .tv-reloj b { font: 400 3.4rem/1 var(--serif); letter-spacing: -0.02em; } .tv-reloj b small { font: 500 1.4rem var(--sans); color: var(--txt2); }
+ .tv-reloj span { font-size: 1.625rem; color: var(--txt2); } .tv-reloj .tvr-red { display: flex; align-items: center; gap: 10px; color: var(--txt3); } .tvr-red svg { width: 22px; height: 22px; fill: var(--bronce); }
+ .fila { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 12px 16px; border-radius: 14px; background: var(--s1); border: 1px solid var(--s3); }
+ .fila small { flex-basis: 100%; color: var(--txt3); font-size: 0.875rem; } .fila span { color: var(--txt2); }
+</style>
+<script>document.documentElement.dataset.tema = new URLSearchParams(location.search).get('tema') ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro');</script>
+</head><body>
+<svg width="0" height="0" aria-hidden="true" focusable="false"><defs>
+ <!-- Un bloque: tres caras (arriba al sol, izquierda a media luz, derecha en sombra). En la app, un <symbol> del sprite. -->
+ <symbol id="cubo" viewBox="0 0 16 18" overflow="visible"><path class="cb-t" d="M0 4.5L8 0.5L16 4.5L8 8.5Z"/><path class="cb-l" d="M0 4.5L8 8.5V17.5L0 13.5Z"/><path class="cb-r" d="M8 8.5L16 4.5V13.5L8 17.5Z"/></symbol>
+ <!-- La campana (ya está en el sprite de la app: icono «campana»). -->
+ <symbol id="campana" viewBox="0 0 24 24"><path d="M12 3a1.6 1.6 0 0 1 1.6 1.6v.5a6 6 0 0 1 4.4 5.8v3.6l1.7 2.6a.9.9 0 0 1-.8 1.4H5.100a.9.9 0 0 1-.8-1.4L6 14.5v-3.600a6 6 0 0 1 4.400-5.800v-.5A1.6 1.6 0 0 1 12 3Zm-2.200 16.500h4.400a2.200 2.200 0 0 1-4.400 0Z"/></symbol>
+ <!-- El emblema: el campanario de la torre del pueblo. -->
+ <symbol id="emblema" viewBox="0 0 64 74" overflow="visible">
+  <path class="em-cruz" d="M32 1.500V11M28 5h8"/>
+  <path class="em-teja-l" d="M15 30Q15 11 32 11V30Z"/><path class="em-teja-s" d="M32 11Q49 11 49 30H32Z"/>
+  <path class="em-cornisa" d="M11 30h42v4H11Z"/>
+  <path class="em-cal-l" d="M14 34h18v40H14Z"/><path class="em-cal-s" d="M32 34h18v40H32Z"/>
+  <path class="em-arco" d="M22 68V49Q22 39 32 39Q42 39 42 49V68Z"/>
+  <g class="em-mece"><path class="em-yugo" d="M32 40.500V46"/><path class="em-campana" d="M24.500 62Q26.500 59.500 27 54Q27.800 45.500 32 45.500Q36.200 45.500 37 54Q37.500 59.500 39.500 62Z"/><path class="em-brillo" d="M28.800 59.500Q29.400 49.500 32 47.200V59.500Z"/><circle class="em-badajo" cx="32" cy="63.600" r="1.900"/></g>
+ </symbol>
+ <!-- Curvas de nivel: el relieve tallado de la esquina. -->
+ <symbol id="relieve" viewBox="0 0 300 230"><path d="M214 22c34-6 66 12 70 44s-18 58-54 62-70-12-74-44 22-56 58-62Z"/><path d="M204-4c50-10 100 16 106 64s-30 86-84 92-104-18-110-66S150 6 204-4Z"/><path d="M190-34c68-14 136 22 144 88s-40 116-112 124-142-24-150-90S118-20 190-34Z"/><path d="M176-64c86-18 172 28 182 112s-50 146-142 156-180-30-190-114S84-46 176-64Z"/><path d="M226 50c18-3 34 6 36 22s-9 30-28 32-36-6-38-22 11-29 30-32Z"/></symbol>
+</defs></svg>
+<div class="pag">
+<h1>«Pulso de la red»</h1>
+<p class="lead">La tarjeta del nodo, al final de la pestaña «Gráficos». Los datos son los del nodo del dueño el 2 dic 2026 (altura, comisiones y ajuste, medidos); la hora de cada bloque es la de la red ese día. Con <code>?tema=claro</code> u <code>?tema=oscuro</code>. Al cargar, la campana del emblema se mece y el bloque de bronce cae en su sitio: es lo que pasa cuando llega un bloque con la tarjeta a la vista.</p>
+
+<p class="rot">1 · Al día (lo ve quien anota)</p>
+<section class="red llega" aria-labelledby="t-red">
+ <svg class="red-relieve" aria-hidden="true"><use href="#relieve"/></svg>
+ <div class="red-cab"><div><h2 id="t-red">Pulso de la red</h2><p class="red-fuente">desde tu nodo</p></div><svg class="red-emblema" aria-hidden="true"><use href="#emblema"/></svg></div>
+ <div class="red-cuerpo">
+  <div class="red-bloque">
+   <p class="red-k">Último bloque</p>
+   <p class="red-v">978,409</p>
+   <p class="red-t">llegó hace 4 min</p>
+   <svg class="red-hora" role="img" aria-label="En la última hora llegaron 8 bloques; el último, hace 4 minutos.">
+    <line class="rh-suelo" x1="0" y1="34" x2="100%" y2="34"/>
+    <g class="rh-marcas"><line x1="0" y1="34" x2="0" y2="42"/><line x1="16.67%" y1="34" x2="16.67%" y2="39"/><line x1="33.33%" y1="34" x2="33.33%" y2="39"/><line x1="50%" y1="34" x2="50%" y2="39"/><line x1="66.67%" y1="34" x2="66.67%" y2="39"/><line x1="83.33%" y1="34" x2="83.33%" y2="39"/><line x1="100%" y1="34" x2="100%" y2="42"/></g>
+    <g class="rh-bloques"><use href="#cubo" x="9.4%" y="15" width="16" height="18" transform="translate(-8 0)"/><use href="#cubo" x="11.4%" y="15" width="16" height="18" transform="translate(-8 0)"/><use href="#cubo" x="37%" y="15" width="16" height="18" transform="translate(-8 0)"/><use href="#cubo" x="49.9%" y="15" width="16" height="18" transform="translate(-8 0)"/><use href="#cubo" x="69.5%" y="15" width="16" height="18" transform="translate(-8 0)"/><use href="#cubo" x="83.1%" y="15" width="16" height="18" transform="translate(-8 0)"/><use href="#cubo" x="91.2%" y="15" width="16" height="18" transform="translate(-8 0)"/></g>
+    <ellipse class="rh-halo" cx="93.3%" cy="33" rx="15" ry="4.5"/>
+    <use class="rh-ultimo" href="#cubo" x="93.3%" y="10" width="20" height="22.5" transform="translate(-10 0)"/>
+   </svg>
+   <p class="red-pie"><span>hace 1 h</span><b>8 bloques en la última hora</b><span>ahora</span></p>
+  </div>
+  <div class="red-com">
+   <p class="red-k">Comisiones ahora <span>(sat/vB)</span></p>
+   <dl class="red-fichas"><div><dt>próximo bloque</dt><dd>2</dd></div><div><dt>en unos 30 min</dt><dd>1</dd></div><div><dt>en 1 h o más</dt><dd>1</dd></div></dl>
+  </div>
+  <div class="red-fechas">
+   <p class="red-k">Fechas de la red</p>
+   <dl class="red-lista">
+    <div><dt>Ajuste de dificultad</dt><dd>en unos 10 días</dd><p class="red-tramo" aria-hidden="true"><i class="t32"></i></p><small>bloque 979,776 · faltan 1,367</small></div>
+    <div><dt>Bloque 1,000,000</dt><dd>aprox. mayo de 2027</dd><p class="red-tramo" aria-hidden="true"><i class="t98"></i></p><small>faltan 21,591 bloques</small></div>
+    <div><dt>Halving</dt><dd>aprox. abril de 2028</dd><p class="red-tramo" aria-hidden="true"><i class="t66"></i></p><small>bloque 1,050,000 · faltan 71,591</small></div>
+   </dl>
+  </div>
+ </div>
+</section>
+
+<p class="rot">2 · Un día raro (hasta la medianoche) · con la voz del lector</p>
+<section class="red" aria-labelledby="t-red2">
+ <svg class="red-relieve" aria-hidden="true"><use href="#relieve"/></svg>
+ <div class="red-cab"><div><h2 id="t-red2">Pulso de la red</h2><p class="red-fuente">desde el nodo del libro</p></div><svg class="red-emblema" aria-hidden="true"><use href="#emblema"/></svg></div>
+ <div class="red-cuerpo">
+  <div class="red-bloque">
+   <p class="red-k">Último bloque</p>
+   <p class="red-v">979,003</p>
+   <p class="red-t">llegó hace 12 min</p>
+   <svg class="red-hora" role="img" aria-label="En la última hora llegaron 5 bloques; el último, hace 12 minutos.">
+    <line class="rh-suelo" x1="0" y1="34" x2="100%" y2="34"/>
+    <g class="rh-marcas"><line x1="0" y1="34" x2="0" y2="42"/><line x1="16.67%" y1="34" x2="16.67%" y2="39"/><line x1="33.33%" y1="34" x2="33.33%" y2="39"/><line x1="50%" y1="34" x2="50%" y2="39"/><line x1="66.67%" y1="34" x2="66.67%" y2="39"/><line x1="83.33%" y1="34" x2="83.33%" y2="39"/><line x1="100%" y1="34" x2="100%" y2="42"/></g>
+    <g class="rh-bloques"><use href="#cubo" x="14%" y="15" width="16" height="18" transform="translate(-8 0)"/><use href="#cubo" x="31%" y="15" width="16" height="18" transform="translate(-8 0)"/><use href="#cubo" x="46%" y="15" width="16" height="18" transform="translate(-8 0)"/><use href="#cubo" x="63%" y="15" width="16" height="18" transform="translate(-8 0)"/></g>
+    <ellipse class="rh-halo" cx="80%" cy="33" rx="15" ry="4.5"/>
+    <use class="rh-ultimo" href="#cubo" x="80%" y="10" width="20" height="22.5" transform="translate(-10 0)"/>
+   </svg>
+   <p class="red-pie"><span>hace 1 h</span><b>5 bloques en la última hora</b><span>ahora</span></p>
+  </div>
+  <div class="red-com">
+   <p class="red-k">Comisiones ahora <span>(sat/vB)</span></p>
+   <dl class="red-fichas"><div><dt>próximo bloque</dt><dd>9</dd></div><div><dt>en unos 30 min</dt><dd>5</dd></div><div><dt>en 1 h o más</dt><dd>3</dd></div></dl>
+  </div>
+  <div class="red-fechas">
+   <p class="red-k">Fechas de la red</p>
+   <dl class="red-lista">
+    <div><dt>Ajuste de dificultad</dt><dd>en unos 5 días</dd><p class="red-tramo" aria-hidden="true"><i class="t61"></i></p><small>bloque 979,776 · faltan 773</small></div>
+    <div><dt>Bloque 1,000,000</dt><dd>aprox. mayo de 2027</dd><p class="red-tramo" aria-hidden="true"><i class="t979"></i></p><small>faltan 20,997 bloques</small></div>
+    <div><dt>Halving</dt><dd>aprox. abril de 2028</dd><p class="red-tramo" aria-hidden="true"><i class="t662"></i></p><small>bloque 1,050,000 · faltan 70,997</small></div>
+   </dl>
+  </div>
+ </div>
+ <p class="red-hoy"><svg aria-hidden="true"><use href="#campana"/></svg><span>Hoy la red pasó el <b>bloque 979,000</b>.</span></p>
+</section>
+
+<p class="rot">3 · Sin conexión con el nodo (un renglón, en voz baja: sin bronce ni relieve)</p>
+<div class="par">
+ <p class="red vacia"><b>Pulso de la red.</b> Sin conexión con tu nodo. Último dato: bloque 978,409, hace 2 h.</p>
+ <p class="red vacia"><b>Pulso de la red.</b> Sin conexión con el nodo del libro. Último dato: bloque 978,409, hace 2 h.</p>
+</div>
+<p class="nota">Si el servidor no ha tenido ningún dato desde que arrancó: «Pulso de la red. Sin conexión con tu nodo.» Sin icono, sin color y sin botón de reintentar: la app vuelve a preguntar sola cada minuto.</p>
+
+<p class="rot">4 · Cargando · sin configurar</p>
+<p class="nota">No se dibuja nada: la sección sigue <code>hidden</code> hasta la primera respuesta de <code>/api/red</code>, y para siempre si no hay <code>MEMPOOL_URL</code> (ni tarjeta, ni campana, ni tarjeta en la tele).</p>
+
+<p class="rot">5 · Dónde más asoma el nodo</p>
+<div class="par">
+ <div class="una">
+  <p class="nota">En la pantalla grande el nodo no lleva tarjeta: vive en la escena. Ver <a href="tele.html">tele.html</a> y <a href="tele-composiciones.html">la lámina</a>.</p>
+ </div>
+ <div class="una">
+  <p class="nota">El TXID de una compra (en «Movimientos») y «Estado del sistema» (solo el admin).</p>
+  <p class="fila"><b>Confirmada</b><span>1,204 confirmaciones</span><small>bloque 977,206 · comprobado con tu nodo</small></p>
+  <p class="fila"><b>Nodo</b><span>responde · 0.6 s</span><small>bloque 978,409 · último dato hace 40 s</small></p>
+ </div>
+</div>
+
+<p class="rot">6 · La tarjeta de la fiesta de la red (la del hito, con filo de bronce en lugar de naranja)</p>
+<div class="par">
+ <p class="red-cel"><small>Hoy, en la red de Bitcoin</small><b>El bloque 1,000,000</b><span>una sola vez</span></p>
+ <p class="red-cel"><small>Hoy, en la red de Bitcoin</small><b>El halving</b><span>bloque 1,050,000</span></p>
+</div>
+</div></body></html>

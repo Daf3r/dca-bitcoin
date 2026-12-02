@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS precios (
   cierre REAL NOT NULL CHECK (cierre > 0)
 );
 CREATE TABLE IF NOT EXISTS meta (clave TEXT PRIMARY KEY, valor TEXT NOT NULL);
--- Caché de la verificación de TXID en mempool.space: una confirmada no cambia, una pendiente se revisa cada minuto.
+-- Caché de la verificación de TXID con el nodo (campamento 60; antes, en un servidor público): una confirmada no cambia, una pendiente se revisa cada minuto.
 CREATE TABLE IF NOT EXISTS tx_cache (
   txid   TEXT PRIMARY KEY CHECK (length(txid) = 64),
   estado TEXT NOT NULL CHECK (estado IN ('confirmada', 'pendiente', 'no_encontrada')),
@@ -1647,7 +1647,17 @@ def estado_sistema(conn: sqlite3.Connection) -> dict[str, Any]:
         "errores": [dict(r) for r in conn.execute("SELECT ultimo, pantalla, mensaje, agente, usuario, n FROM errores_js ORDER BY ultimo DESC LIMIT 20")],
         "medidas": [_medida_json(r) for r in conn.execute(f"SELECT {MEDIDA_COLS} FROM medidas_aparato ORDER BY id DESC LIMIT ?", (MEDIDAS_MAX,))],
         "resguardo": resguardo(conn),
+        "nodo": _nodo_sistema(),
     }
+
+
+def _nodo_sistema() -> dict[str, Any]:
+    """(Campamento 60) La fila «Nodo» de «Estado del sistema» (la del proceso `app`): si está configurado, si respondió el último intento,
+    cuánto tardó, la altura y la edad del dato. Nunca la dirección ni las cabeceras."""
+    e = estado_red()
+    if not e["configurado"]:
+        return {"configurado": False}
+    return {"configurado": True, "responde": e["_responde"], "ms": e["_ms"], "altura": (e.get("bloque") or {}).get("altura"), "edad": e["edad"]}
 
 
 @app.get("/api/sistema")
@@ -2327,9 +2337,22 @@ def _fecha_conf(v: str) -> str | None:
         return None
 
 
-# (Campamento 59) El día del próximo halving, si el dueño lo escribe (`HALVING_FECHA`, AAAA-MM-DD, hora de El Salvador). La app no sabe en
-# qué bloque va la red (eso llega con el nodo, campamento 60) y no inventa la fecha: sin la variable, no hay fiesta del halving.
+# (Campamento 59) El día del próximo halving, si el dueño lo escribe (`HALVING_FECHA`, AAAA-MM-DD, hora de El Salvador). (Campamento 60)
+# Desde el nodo, el halving sale de la altura (`/api/red`, `hoy`); la variable se queda vacía, de respaldo manual por si ese día el nodo
+# estuviera caído. Las dos fuentes comparten la marca del aparato (`red#<altura>`): nunca hay dos fiestas.
 HALVING_FECHA = _fecha_conf(os.environ.get("HALVING_FECHA", ""))
+
+
+def _altura_halving() -> int:
+    """El bloque del halving de `HALVING_FECHA`: el de hoy si el nodo ya lo vio, si no el siguiente que conoce, o el 1,050,000."""
+    with _red_lock:
+        d = _red["dato"]
+    if d:
+        if h := next((x["altura"] for x in d.get("hoy") or [] if x["tipo"] == "halving"), None):
+            return int(h)
+        if d.get("halving"):
+            return int(d["halving"]["altura"])
+    return 1_050_000
 
 
 @app.get("/api/fiesta")
@@ -2342,7 +2365,8 @@ def fiesta_de_hoy() -> Response:
                          (hoy,)).fetchall()
     m = ritmo.etapa_destacada([r["meta"] for r in filas])
     hito = next(({"meta": m, "rango": ritmo.rango_etapa(m), "id": r["compra_id"]} for r in filas if r["meta"] == m), None) if m else None
-    return jsonify(dia=hoy, hito=hito, halving=hoy == HALVING_FECHA)
+    halving = hoy == HALVING_FECHA
+    return jsonify(dia=hoy, hito=hito, halving=halving, **({"halving_altura": _altura_halving()} if halving else {}))
 
 
 @app.get("/api/montana")
@@ -2634,9 +2658,13 @@ _precio: dict[str, Any] = {"precio": None, "ts": 0.0, "fuente": None}
 _candado = threading.Lock()
 
 
-def _get_json(url: str, timeout: float = 8) -> Any:
-    req = urllib.request.Request(url, headers={"User-Agent": "libro-dca/1.0", "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+def _get_json(url: str, timeout: float = 8, cabeceras: dict[str, str] | None = None) -> Any:
+    """Lee JSON de un servicio de fuera (exchanges y el nodo). `cabeceras`: las de más que pide el nodo (`MEMPOOL_CABECERAS`); solo se
+    pasa si las hay, así los simulacros de las pruebas que no las conocen siguen valiendo."""
+    h = {"User-Agent": "libro-dca/1.0", "Accept": "application/json"}
+    if cabeceras:
+        h.update(cabeceras)
+    with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=timeout) as r:
         return json.load(r)
 
 
@@ -2651,16 +2679,271 @@ def consultar_precio() -> tuple[float | None, str | None]:
     return None, None
 
 
-# ------------------------------------------------- verificación de TXID (mempool.space)
-# Solo el servidor habla con mempool.space (el navegador nunca), con una dirección fija y un TXID ya validado
-# y registrado en una compra: no es un proxy abierto. mempool.space solo ve el TXID, no quién lo pregunta.
-MEMPOOL = "https://mempool.space/api"
+# ------------------------------------------------- el nodo de la casa (campamento 60)
+# Una sola fuente: el nodo del dueño (una instancia propia de mempool, con Bitcoin Core), en `MEMPOOL_URL`. De ahí salen la altura, la
+# última hora, las comisiones, el ajuste y la verificación de los TXID; nada se le pregunta a un servidor público. Sin la variable no hay
+# nodo: ni tarjeta, ni campana, ni comprobación de TXID (`/api/tx` da 503). Solo el servidor habla con el nodo (el navegador nunca) y el
+# nodo solo ve la IP del servidor: ni quién pregunta ni desde dónde. La dirección y las cabeceras no salen nunca: ni en el registro, ni en
+# la auditoría, ni en ninguna respuesta.
+def _leer_base(v: str | None) -> str | None:
+    """`MEMPOOL_URL`: la base de la API del nodo, con `/api` y sin barra final. Solo http(s); otra cosa se ignora (se avisa una vez en el
+    registro, sin escribir el valor)."""
+    v = (v or "").strip()
+    if not v:
+        return None
+    if not re.fullmatch(r"https?://[A-Za-z0-9.\-]+(?::\d{1,5})?(?:/[A-Za-z0-9._~\-/]*)?", v):
+        registrar("aviso", "mempool_url_ignorada", motivo="no es una dirección http(s) válida")
+        return None
+    return v.rstrip("/")
+
+
+def _leer_cabeceras(v: str | None) -> dict[str, str]:
+    """`MEMPOOL_CABECERAS`: un objeto JSON de cabeceras de más (p. ej. las de Cloudflare Access). Son secretos: nunca se escriben. JSON mal
+    escrito o con algo que no sea texto = se ignora entero."""
+    v = (v or "").strip()
+    if not v:
+        return {}
+    try:
+        j = json.loads(v)
+    except ValueError:
+        j = None
+    if not isinstance(j, dict) or not all(isinstance(k, str) and re.fullmatch(r"[A-Za-z0-9\-]{1,64}", k) and isinstance(x, str) and "\n" not in x and "\r" not in x
+                                          for k, x in j.items()):
+        registrar("aviso", "mempool_cabeceras_ignoradas", motivo="no es un objeto JSON de cabeceras de texto")
+        return {}
+    return dict(j)
+
+
+MEMPOOL_URL = _leer_base(os.environ.get("MEMPOOL_URL"))
+MEMPOOL_CABECERAS = _leer_cabeceras(os.environ.get("MEMPOOL_CABECERAS"))
+NODO_ESPERA_S = 5         # tiempo de espera de cada petición al nodo
+RED_TTL = 45              # cada cuánto se refresca el dato (si alguien pregunta)
+RED_FRESCO = 180          # un dato de hasta 3 min, con el último intento bueno, está «al día»
+RED_ESPERA_FALLO = 20     # tras un fallo, nadie vuelve a intentar en este tiempo (sin ráfagas)
+RED_REINTENTO_S = 2       # un solo reintento tras un 5xx (el nodo reiniciando), con esta espera
+ALTURA_MIN, ALTURA_MAX = 800_000, 10_000_000
+HALVING_CADA = 210_000
+BLOQUE_S = 600            # para estimar una fecha lejana: 10 minutos por bloque, siempre «aprox.»
+
+
+class SinNodo(ConnectionError):
+    """No hay `MEMPOOL_URL`: no se le pregunta a nadie."""
+
+
+def _nodo(ruta: str, timeout: float = NODO_ESPERA_S) -> Any:
+    """GET de `ruta` en el nodo. Las cabeceras de más solo se pasan si las hay."""
+    if not MEMPOOL_URL:
+        raise SinNodo("sin nodo")
+    url = f"{MEMPOOL_URL}{ruta}"
+    return _get_json(url, timeout=timeout, cabeceras=MEMPOOL_CABECERAS) if MEMPOOL_CABECERAS else _get_json(url, timeout=timeout)
+
+
+def _dormir(s: float) -> None:
+    time.sleep(s)  # (las pruebas lo cambian por nada)
+
+
+def _entero(v: Any) -> int | None:
+    return v if isinstance(v, int) and not isinstance(v, bool) else None
+
+
+def _numero(v: Any) -> float | None:
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) else None
+
+
+def tipo_bloque(h: int) -> str:
+    """Qué es un bloque (lib.js: `tipoBloque`, la misma precedencia): el millón › el halving › el ajuste › el múltiplo de 1,000 › nada.
+    1,008,000 es a la vez ajuste y múltiplo de 1,000: manda el ajuste."""
+    if h <= 0:
+        return ""
+    if h == 1_000_000:
+        return "millon"
+    if h % HALVING_CADA == 0:
+        return "halving"
+    if h % 2016 == 0:
+        return "ajuste"
+    return "mil" if h % 1000 == 0 else ""
+
+
+_red_lock = threading.Lock()
+# El último dato bueno de este proceso (en memoria: nada va a la base), cuándo llegó, cómo salió el último intento y si hay uno en marcha.
+_red: dict[str, Any] = {"dato": None, "ts": 0.0, "intento": 0.0, "fallo": False, "ms": None, "refrescando": False}
+_raros_ts: dict[int, int] = {}  # la hora de cada bloque raro ya consultado (no cambia)
+
+
+def _pedir_bloques() -> list[dict[str, int]] | None:
+    """Los últimos 15 bloques (`/v1/blocks`): [{height, timestamp}], de la punta hacia atrás. Un 5xx se reintenta una vez a los 2 s. Si la
+    ruta no existe (404) o trae otra cosa, None (se usa la reserva); si el nodo no responde, la excepción sigue."""
+    for intento in (0, 1):
+        try:
+            j = _nodo("/v1/blocks")
+            break
+        except urllib.error.HTTPError as e:
+            if e.code >= 500 and intento == 0:
+                _dormir(RED_REINTENTO_S)
+                continue
+            if e.code >= 500:
+                raise
+            return None
+    if not isinstance(j, list):
+        return None
+    out = [{"height": h, "timestamp": t} for b in j if isinstance(b, dict) and (h := _entero(b.get("height"))) is not None and (t := _entero(b.get("timestamp"))) is not None]
+    return out or None
+
+
+def _ts_de_bloque(h: int, bloques: list[dict[str, int]]) -> int | None:
+    """La hora de un bloque: de los 15 de la punta o, si ya no está, del nodo (`/v1/blocks/<h>`, una vez; se guarda)."""
+    for b in bloques:
+        if b["height"] == h:
+            return b["timestamp"]
+    if h in _raros_ts:
+        return _raros_ts[h]
+    try:
+        j = _nodo(f"/v1/blocks/{h}")
+    except Exception:  # noqa: BLE001 — sin esa hora, ese bloque raro no sale hoy (se vuelve a mirar en el siguiente refresco)
+        return None
+    for b in j if isinstance(j, list) else []:
+        if isinstance(b, dict) and _entero(b.get("height")) == h and (t := _entero(b.get("timestamp"))) is not None:
+            _raros_ts[h] = t
+            return t
+    return None
+
+
+def _raros_de_hoy(altura: int, bloques: list[dict[str, int]], ahora: float) -> list[dict[str, Any]]:
+    """Los bloques raros de hoy (día de El Salvador), del más alto al más bajo: los candidatos a menos de 300 bloques de la punta y su hora.
+    El halving y el millón valen también al día siguiente si llegaron después de las 18:00. No hace falta tabla: el nodo recuerda la hora."""
+    hoy = datetime.fromtimestamp(ahora, ritmo.ZONA).date()
+    candidatos = sorted({h for h in range(altura - altura % 1000, altura - 300, -1000) if h > altura - 300}
+                        | {h for h in range(altura - altura % 2016, altura - 300, -2016) if h > altura - 300}
+                        | {h for h in range(altura - altura % HALVING_CADA, altura - 300, -HALVING_CADA) if h > altura - 300}
+                        | ({1_000_000} if altura - 300 < 1_000_000 <= altura else set()), reverse=True)
+    out = []
+    for h in candidatos:
+        tipo = tipo_bloque(h)
+        if not tipo or (t := _ts_de_bloque(h, bloques)) is None:
+            continue
+        cuando = datetime.fromtimestamp(t, ritmo.ZONA)
+        if cuando.date() == hoy or (tipo in ("halving", "millon") and cuando.date() == hoy - timedelta(days=1) and cuando.hour >= 18):
+            out.append({"tipo": tipo, "altura": h, "ts": t})
+    return out
+
+
+def _estimar(faltan: int, ajuste: dict[str, Any] | None, ahora: float) -> int:
+    """La hora aproximada de un bloque lejano: desde el ajuste que estima el nodo (si lo hay), a 10 minutos por bloque."""
+    if ajuste and ajuste.get("ts"):
+        return int(ajuste["ts"] + (faltan - ajuste["faltan"]) * BLOQUE_S)
+    return int(ahora + faltan * BLOQUE_S)
+
+
+def _leer_red(ahora: float, ultima: int | None) -> dict[str, Any]:
+    """Una tanda de consultas al nodo (como mucho tres, más la hora de algún bloque raro). Cada parte se valida por separado: lo que no
+    valga queda None y no rompe lo demás. Sin una altura válida, la tanda falla entera (ValueError)."""
+    bloques = _pedir_bloques()
+    altura: int | None
+    if bloques:
+        altura = max(b["height"] for b in bloques)
+    else:  # la reserva: solo la altura (la tarjeta sale sin «hace» ni «la última hora»)
+        altura = _entero(_nodo("/blocks/tip/height"))
+        bloques = []
+    if altura is None or not ALTURA_MIN <= altura <= ALTURA_MAX or (ultima is not None and altura < ultima - 6):
+        raise ValueError("altura inválida")
+    ts_punta = next((b["timestamp"] for b in bloques if b["height"] == altura), None)
+    # La última hora: las horas de los bloques de los últimos 60 minutos (una hora adelantada hasta 2 h, lo que la red admite, se dibuja
+    # en «ahora»: la pone quien mina y la punta suele venir unos minutos por delante del reloj), del más alto al más bajo.
+    hora = [b["timestamp"] for b in sorted(bloques, key=lambda b: -b["height"]) if ahora - 3600 <= b["timestamp"] <= ahora + 7200] if bloques else None
+    comisiones = None
+    try:
+        c = _nodo("/v1/fees/recommended")
+        v = [_numero(c.get(k)) for k in ("fastestFee", "halfHourFee", "hourFee")] if isinstance(c, dict) else []
+        if len(v) == 3 and all(x is not None and 0 < x <= 100_000 for x in v):
+            comisiones = dict(zip(("pronto", "media", "hora"), (round(x, 1) if x % 1 else int(x) for x in v if x is not None), strict=True))
+    except Exception:  # noqa: BLE001 — sin comisiones, la tarjeta esconde esa columna
+        comisiones = None
+    ajuste = None
+    try:
+        a = _nodo("/v1/difficulty-adjustment")
+        sig, est = (_entero(a.get("nextRetargetHeight")), _numero(a.get("estimatedRetargetDate"))) if isinstance(a, dict) else (None, None)
+        if sig is not None and sig % 2016 == 0 and 0 <= sig - altura <= 2016:
+            faltan = sig - altura
+            ajuste = {"altura": sig, "faltan": faltan, "ts": int(est / 1000) if est and est > 1e12 else None, "tramo": round(1 - faltan / 2016, 4)}
+    except Exception:  # noqa: BLE001
+        ajuste = None
+    millon = None
+    hoy = _raros_de_hoy(altura, bloques, ahora) if bloques else []
+    if altura < 1_000_000:
+        millon = {"altura": 1_000_000, "faltan": 1_000_000 - altura, "ts": _estimar(1_000_000 - altura, ajuste, ahora), "tramo": round(altura / 1_000_000, 4)}
+    elif m := next((x for x in hoy if x["tipo"] == "millon"), None):  # el día que pasa, la fila se queda con «hoy»; al día siguiente se va
+        millon = {"altura": 1_000_000, "faltan": 0, "ts": m["ts"], "tramo": 1.0}
+    sig_h = (altura // HALVING_CADA + 1) * HALVING_CADA
+    halving = {"altura": sig_h, "faltan": sig_h - altura, "ts": _estimar(sig_h - altura, ajuste, ahora), "tramo": round((altura % HALVING_CADA) / HALVING_CADA, 4)}
+    return {"bloque": {"altura": altura, "ts": ts_punta}, "hora": hora, "comisiones": comisiones, "ajuste": ajuste, "millon": millon, "halving": halving, "hoy": hoy}
+
+
+def _refrescar_red() -> None:
+    """Pregunta al nodo y deja el resultado en memoria. Corre en un hilo aparte (nunca dentro de una petición); el candado no se retiene
+    mientras se habla con el nodo. Las pruebas lo llaman directamente."""
+    with _red_lock:
+        ultima = _red["dato"]["bloque"]["altura"] if _red["dato"] else None
+    t0 = time.time()
+    try:
+        dato = _leer_red(t0, ultima)
+    except Exception:  # noqa: BLE001 — espera agotada, 5xx, sin altura válida: «sin conexión» con el último dato bueno
+        dato = None
+    fin = time.time()
+    with _red_lock:
+        _red.update(intento=fin, refrescando=False, fallo=dato is None)
+        if dato is not None:
+            _red.update(dato=dato, ts=fin, ms=round((fin - t0) * 1000))
+            if (h := dato["bloque"]["altura"]) > _punta["altura"]:
+                _punta.update(altura=h, ts=fin)
+
+
+def _lanzar_red() -> None:
+    threading.Thread(target=_refrescar_red, name="red", daemon=True).start()
+
+
+def estado_red() -> dict[str, Any]:
+    """Lo que hay en memoria y, si está viejo, lanza **un** refresco en segundo plano (una bandera bajo el candado: nunca dos a la vez)."""
+    if not MEMPOOL_URL:
+        return {"configurado": False}
+    ahora = time.time()
+    with _red_lock:
+        r = dict(_red)
+        edad = ahora - r["ts"] if r["dato"] else None
+        viejo = edad is None or edad > RED_TTL
+        lanzar = viejo and not r["refrescando"] and (not r["fallo"] or ahora - r["intento"] >= RED_ESPERA_FALLO)
+        if lanzar:
+            _red["refrescando"] = True
+    if lanzar:
+        _lanzar_red()
+    if r["fallo"]:
+        estado = "sin-conexion"
+    elif r["dato"] is None or (edad is not None and edad > RED_FRESCO):
+        estado = "cargando"
+    else:
+        estado = "al-dia"
+    d = r["dato"] or {}
+    return {"configurado": True, "estado": estado, "ahora": int(ahora), "edad": int(edad) if edad is not None else None,
+            **{k: d.get(k) for k in ("bloque", "hora", "comisiones", "ajuste", "millon", "halving")}, "hoy": d.get("hoy") or [],
+            "_ms": r["ms"], "_responde": None if not r["intento"] else not r["fallo"]}
+
+
+@app.get("/api/red")
+def ver_red() -> Response:
+    """(Campamento 60) «Pulso de la red»: lectura para cualquier cuenta con sesión (también quien solo mira y la tele), siempre 200. No
+    escribe, no audita y no guarda quién preguntó. Nunca en la entrada (no está en PUBLICAS)."""
+    e = estado_red()
+    return jsonify({k: v for k, v in e.items() if not k.startswith("_")})
+
+
+# ------------------------------------------------- verificación de TXID (con el nodo)
+# Solo el servidor habla con el nodo (el navegador nunca), con un TXID ya validado y registrado en una compra: no es un proxy abierto.
 _punta = {"altura": 0, "ts": 0.0}
 
 
 def _altura_punta() -> int:
+    """La altura de la punta para contar confirmaciones: la de `/api/red` si es fresca; si no, se le pregunta al nodo."""
     if not _punta["altura"] or time.time() - _punta["ts"] > 120:
-        h = _get_json(f"{MEMPOOL}/blocks/tip/height", timeout=6)
+        h = _nodo("/blocks/tip/height")
         if isinstance(h, bool) or not isinstance(h, int) or h <= 0:
             raise ValueError("altura de bloque inválida")
         _punta.update(altura=h, ts=time.time())
@@ -2686,8 +2969,10 @@ def verificar_tx(conn: sqlite3.Connection, txid: str) -> dict[str, Any]:
     f = conn.execute("SELECT estado, bloque, fee, hora, ts FROM tx_cache WHERE txid = ?", (txid,)).fetchone()
     if f and (f["estado"] == "confirmada" or ahora - f["ts"] < 60):
         return _tx_dict(txid, f)
+    if not MEMPOOL_URL:  # sin nodo no se le pregunta a nadie: lo guardado (marcado) o nada
+        return _fallo_tx(txid, f)
     try:
-        j = _get_json(f"{MEMPOOL}/tx/{txid}", timeout=6)
+        j = _nodo(f"/tx/{txid}")
         if not isinstance(j, dict):
             raise ValueError("respuesta inesperada")
     except urllib.error.HTTPError as e:
@@ -2698,7 +2983,7 @@ def verificar_tx(conn: sqlite3.Connection, txid: str) -> dict[str, Any]:
         return _fallo_tx(txid, f)
     else:
         st: dict[str, Any] = j["status"] if isinstance(j.get("status"), dict) else {}
-        fee = j.get("fee") if isinstance(j.get("fee"), int) and not isinstance(j.get("fee"), bool) else None
+        fee = _entero(j.get("fee"))
         if st.get("confirmed") is True and isinstance(st.get("block_height"), int):
             estado, bloque = "confirmada", st["block_height"]
             hora = st.get("block_time") if isinstance(st.get("block_time"), int) else None
@@ -2711,10 +2996,10 @@ def verificar_tx(conn: sqlite3.Connection, txid: str) -> dict[str, Any]:
 
 
 def _fallo_tx(txid: str, f: sqlite3.Row | None) -> dict[str, Any]:
-    """mempool.space no respondió: se sirve lo guardado marcado como desactualizado, o se avisa."""
+    """El nodo no respondió (o no hay nodo): se sirve lo guardado marcado como desactualizado, o se avisa."""
     if f:
         return _tx_dict(txid, f, desactualizado=True)
-    raise ConnectionError("mempool.space no respondió")
+    raise SinNodo("sin nodo") if not MEMPOOL_URL else ConnectionError("el nodo no respondió")
 
 
 @app.get("/api/tx/<txid>")
@@ -2728,7 +3013,8 @@ def estado_tx(txid: str) -> Any:
     try:
         return jsonify(verificar_tx(conn, txid))
     except ConnectionError:
-        return jsonify(error="No se pudo consultar mempool.space ahora."), 503
+        # Nadie tiene la culpa (no se nombra a nadie). `sin_nodo`: esta casa no tiene nodo y la lista no enseña estado.
+        return jsonify(error="No se pudo comprobar ahora.", sin_nodo=not MEMPOOL_URL), 503
 
 
 @app.get("/api/precio")

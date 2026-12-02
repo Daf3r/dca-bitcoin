@@ -2554,7 +2554,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   const L = await import('../app/static/lib.js'), V = await import('../app/static/arte-vecinos.js'), P = await import('../app/static/arte-pueblo.js'), F = await import('../app/static/arte-fiesta.js');
   eq([1e6, 1e7, 1e8, 1e5, 2.5e6, 5e6, 250_000, 500_000, 1.25e6, 750_000, 3e6].map(L.escalaFiesta),
     ['campamento', 'campamento', 'campamento', 'principal', 'principal', 'principal', 'principal', 'principal', 'intermedia', 'intermedia', 'intermedia'], 'fiesta 59: la escala (10× desde 1M; 2.5 y 5 y 100k; las demás)');
-  eq(L.MS_FIESTA, { campamento: 24_000, principal: 12_000, halving: 12_000, intermedia: 6000 }, 'fiesta 59: 24 s, 12 s y 6 s (el halving, como una principal)');
+  eq(L.MS_FIESTA, { campamento: 24_000, principal: 12_000, halving: 12_000, intermedia: 6000, millon: 18_000 }, 'fiesta 59: 24 s, 12 s y 6 s (el halving, como una principal); (60) la noche del millón, 18 s');
   const g = L.guionFiesta('campamento', { conTu: true });
   const ques = (x) => x.pasos.map((p) => p.que);
   ok(g.ms === 24_000 && g.farol && g.pasos.every((p, i) => i === 0 || p.en >= g.pasos[i - 1].en) && g.pasos.every((p) => p.en < g.ms), 'fiesta 59: el campamento dura 24 s, en orden, todo dentro y deja el farol');
@@ -2567,9 +2567,9 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     'fiesta 59: la etapa principal, 12 s: dos toques, rueda de cinco, 3 farolitos, un cohete, sin chocolate, y su farol');
   ok(iv.ms === 6000 && !iv.farol && iv.pasos.length === 3 && iv.pasos.find((p) => p.que === 'campana').toques === 1 && iv.pasos.find((p) => p.que === 'vecinos').cuadro === 'tres' && iv.pasos.find((p) => p.que === 'faroles').n === 1 && !ques(iv).some((q) => ['cohetes', 'cumbre', 'tu'].includes(q)),
     'fiesta 59: la intermedia, sobria: 6 s, un toque, tres osos con los brazos arriba y un farolito; sin cohetes, sin cumbre y sin farol');
-  ok(hv.ms === 12_000 && hv.farol && !ques(hv).includes('tu') && !ques(hv).includes('cumbre') && hv.pasos.find((p) => p.que === 'faroles').n === 4 && hv.pasos.find((p) => p.que === 'cohetes').n === 1,
-    'fiesta 59: el halving es fiesta del pueblo: sin «Tú» ni la cumbre aunque lo pida quien anota; 4 farolitos y un cohete');
-  for (const e of ['campamento', 'principal', 'intermedia', 'halving']) {
+  ok(hv.ms === 12_000 && hv.farol && !ques(hv).includes('tu') && !ques(hv).includes('cumbre') && hv.pasos.find((p) => p.que === 'faroles').n === 8 && hv.pasos.find((p) => p.que === 'faroles').apagan === 4 && hv.pasos.find((p) => p.que === 'cohetes').n === 1,
+    'fiesta 59: el halving es fiesta del pueblo: sin «Tú» ni la cumbre aunque lo pida quien anota; (60) ocho farolitos, de los que cuatro se apagan, y un cohete');
+  for (const e of ['campamento', 'principal', 'intermedia', 'halving', 'millon']) {
     const noche = L.guionFiesta(e, { noche: true }), lluvia = L.guionFiesta(e, { lluvia: true }), es = L.guionFiesta(e, { efectos: 'esenciales', ancho: 1440 }), ni = L.guionFiesta(e, { efectos: 'ninguno', conTu: true });
     ok(!ques(noche).includes('vecinos') && ques(noche).includes('campana'), `fiesta 59 (${e}): de noche en el pueblo no hay nadie (la campana sí)`);
     ok(!ques(lluvia).includes('faroles'), `fiesta 59 (${e}): con lluvia, sin farolitos`);
@@ -2589,8 +2589,8 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   eq(L.fiestaPorVer(f, '', hoy), { escala: 'campamento', meta: 1e6, marca: '2026-11-25#41' }, 'fiesta 59: la familia ve la fiesta de hoy al abrir');
   ok(L.fiestaPorVer(f, '2026-11-25#41', hoy) === null && L.fiestaPorVer(f, '', '2026-11-26') === null && L.fiestaPorVer(null, '', hoy) === null, 'fiesta 59: una vez por aparato, solo hoy');
   ok(L.fiestaPorVer({ dia: hoy, hito: { meta: 1.25e6, id: 3 }, halving: false }, '', hoy) === null, 'fiesta 59: la intermedia no se repite al abrir (solo la ve quien anota)');
-  eq(L.fiestaPorVer({ dia: hoy, hito: { meta: 2.5e6, id: 7 }, halving: true }, '2026-11-25#7', hoy), { escala: 'halving', meta: null, marca: '2026-11-25#halving' }, 'fiesta 59: el halving, aparte');
-  ok(L.fiestaPorVer({ dia: hoy, hito: { meta: 2.5e6, id: 7 }, halving: true }, '2026-11-25#7 2026-11-25#halving', hoy) === null, 'fiesta 59: vistas las dos, nada');
+  eq(L.fiestaPorVer({ dia: hoy, hito: { meta: 2.5e6, id: 7 }, halving: true }, '2026-11-25#7', hoy), { escala: 'halving', meta: null, marca: 'red#1050000' }, 'fiesta 59: el halving, aparte (60: con la marca del nodo, `red#<altura>`)');
+  ok(L.fiestaPorVer({ dia: hoy, hito: { meta: 2.5e6, id: 7 }, halving: true }, '2026-11-25#7 red#1050000', hoy) === null && L.fiestaPorVer({ dia: hoy, hito: { meta: 2.5e6, id: 7 }, halving: true }, '2026-11-25#7 2026-11-25#halving', hoy) === null, 'fiesta 59: vistas las dos, nada (también con la marca de antes)');
   ok(!/\d{4,}#|sats/.test(L.fiestaPorVer(f, '', hoy).marca.split('#')[1]), 'fiesta 59: la marca del aparato no lleva cifras del saldo');
   ok(L.farolDelHito(f, hoy) && !L.farolDelHito(f, '2026-11-26') && !L.farolDelHito({ dia: hoy, hito: { meta: 1.5e6 } }, hoy) && L.farolDelHito({ dia: hoy, hito: null, halving: true }, hoy) && !L.farolDelHito(null, hoy),
     'fiesta 59: el farol del hito, hasta la medianoche (campamento, principal o halving; la intermedia no deja farol)');
@@ -3456,5 +3456,117 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   ok(!C.disfrazDelDia('2026-12-15'), 'disfraz 57: con la línea en false, ningún día');
   CO.disfrazDiciembre = true;
   ok(JSON.stringify(almacen) === '{}', 'disfraz 57: solo la fecha, sin tocar el aparato');
+}
+// Campamento 60 · El nodo: la precedencia de los bloques, «hace», las fechas aproximadas, la última hora, cuándo suena la campana, lo
+// raro por ver, las marcas del aparato, el guion del millón y del halving y el arte (SVG puro, sin estilo en línea ni NaN).
+{
+  const L = await import('../app/static/lib.js'), F = await import('../app/static/arte-fiesta.js');
+  // La precedencia y las coincidencias
+  eq([1_000_000, 1_050_000, 1_008_000, 2016, 979_000, 978_409, 0, -1000, 1.5].map(L.tipoBloque), ['millon', 'halving', 'ajuste', 'ajuste', 'mil', '', '', '', ''],
+    'nodo 60: el millón › el halving › el ajuste › el mil (1,000,000 y 1,050,000 son múltiplos de 1,000; 1,008,000 es ajuste)');
+  eq([L.tipoEntre(978_409, 978_410), L.tipoEntre(978_999, 979_001), L.tipoEntre(979_770, 979_776), L.tipoEntre(999_990, 1_000_002), L.tipoEntre(1_007_990, 1_008_001), L.tipoEntre(1_049_990, 1_050_003), L.tipoEntre(978_410, 978_410), L.tipoEntre(978_410, 978_400)],
+    ['', 'mil', 'ajuste', 'millon', 'ajuste', 'halving', '', ''], 'nodo 60: entre dos consultas, el gesto del más raro (y nada si no subió)');
+  // «hace»: nunca negativo; minutos, horas desde 90 min, días desde 48 h
+  eq([-300, 0, 59, 60, 240, 89 * 60, 90 * 60, 47 * 3600, 48 * 3600, 5 * 86400, Number.NaN].map(L.haceRato),
+    ['hace un momento', 'hace un momento', 'hace un momento', 'hace 1 min', 'hace 4 min', 'hace 89 min', 'hace 2 h', 'hace 47 h', 'hace 2 días', 'hace 5 días', 'hace un momento'], 'nodo 60: «hace», nunca negativo (una hora adelantada es «hace un momento»)');
+  // Las fechas, en cada tramo; nunca un día exacto a más de 60 días; el mes, el de El Salvador
+  const A = 1_796_181_241; // 2 dic 2026
+  eq([L.fechaAprox(A + 3000, A, 5), L.fechaAprox(A + 3000, A, 8), L.fechaAprox(A + 5 * 3600, A, 30), L.fechaAprox(A + 5 * 86400, A, 720), L.fechaAprox(A + 10 * 86400, A, 1440), L.fechaAprox(A + 30 * 86400, A, 4320),
+    L.fechaAprox(A + 160 * 86400, A, 21_591), L.fechaAprox(1_839_186_040, A, 71_579), L.fechaAprox(null, A, 21_591), L.fechaAprox(A, A, 0)],
+  ['en la próxima hora', 'en la próxima hora', 'en unas 5 horas', 'en unos 5 días', 'en unos 10 días', 'en unas 4 semanas', 'aprox. mayo de 2027', 'aprox. abril de 2028', 'aprox. abril de 2027', 'hoy'],
+  'nodo 60: las fechas de la red, siempre aproximadas (sin día exacto lejos; sin la estimación del nodo, a 10 minutos por bloque)');
+  const malos = [];
+  for (let d = 61; d < 2000; d += 7) { const t = L.fechaAprox(A + d * 86400, A, d * 144); if (!/^aprox\. [a-z]+ de \d{4}$/.test(t)) malos.push(`${d}: ${t}`); }
+  eq(malos, [], 'nodo 60: a más de 60 días, solo el mes y el año («aprox.»)');
+  ok(!/\d+ %|por ciento|adelant|atras/.test([5, 30, 720, 1440, 4320, 21_591].map((f) => L.fechaAprox(A + f * 600, A, f)).join(' ')), 'nodo 60: sin porcentaje ni «adelantado/atrasado» (se leería como pronóstico)');
+  // La última hora: del más alto al más bajo, de 0 a 100 %, sin lo de más de una hora atrás; la hora adelantada, en «ahora»
+  const pts = L.puntosUltimaHora([A + 305, A - 240, A - 1800, A - 3600, A - 3601, A + 8000, Number.NaN], A);
+  eq(pts, [{ x: 1, ultimo: true }, { x: 0.9333, ultimo: false }, { x: 0.5, ultimo: false }, { x: 0, ultimo: false }], 'nodo 60: la última hora (la punta adelantada en «ahora»; ni lo de más de una hora ni lo que pasa de 2 h por delante)');
+  ok(L.puntosUltimaHora(null, A).length === 0 && L.puntosUltimaHora([A], Number.NaN).length === 0 && L.puntosUltimaHora([], A).length === 0, 'nodo 60: sin datos, nada (nunca NaN)');
+  eq([L.textoUltimaHora(0), L.textoUltimaHora(1), L.textoUltimaHora(8), L.textoComision(2), L.textoComision(2.5), L.textoComision(1200)],
+    ['Ningún bloque en la última hora', '1 bloque en la última hora', '8 bloques en la última hora', '2', '2.5', '1,200'], 'nodo 60: los textos de la última hora y de las comisiones');
+  eq([['mil', 979_000], ['ajuste', 979_776], ['halving', 1_050_000], ['millon', 1_000_000]].map(([tipo, altura]) => L.lineaHoyRed({ tipo, altura }).join('')),
+    ['Hoy la red pasó el bloque 979,000.', 'Hoy la red ajustó su dificultad (bloque 979,776).', 'Hoy fue el halving (bloque 1,050,000).', 'Hoy la red llegó al bloque 1,000,000.'], 'nodo 60: la línea del día raro');
+  // Nunca hacia atrás (dos procesos del servidor)
+  const r1 = { bloque: { altura: 978_410 } }, r0 = { bloque: { altura: 978_409 } };
+  ok(L.redVigente(r1, r0) === r1 && L.redVigente(r0, r1) === r1 && L.redVigente(null, r0) === r0 && L.redVigente(r1, { bloque: null }).bloque === null, 'nodo 60: lo que se enseña nunca va hacia atrás');
+  // Cuándo suena la campana: dos respuestas al día seguidas, menos de 3 min, uno cada 10 min, si se puede
+  const t0 = 1_000_000_000;
+  const tq = (previa, actual, o = {}) => L.toqueDeBloque({ previa, actual, ...o });
+  const al = (altura, ms, estado = 'al-dia') => ({ estado, altura, ms });
+  eq([tq(al(978_409, t0), al(978_410, t0 + 60_000)), tq(al(978_999, t0), al(979_000, t0 + 60_000)), tq(al(979_775, t0), al(979_776, t0 + 60_000)), tq(al(978_409, t0), al(978_411, t0 + 60_000))],
+    ['comun', 'mil', 'ajuste', 'comun'], 'nodo 60: un toque (común, el mil, el ajuste) entre dos respuestas al día seguidas');
+  eq([tq(null, al(978_410, t0)), tq(al(978_409, t0, 'cargando'), al(978_410, t0 + 60_000)), tq(al(978_409, t0), al(978_410, t0 + 60_000, 'cargando')), tq(al(978_409, t0), al(978_410, t0 + 5 * 60_000)),
+    tq(al(978_409, t0), al(978_409, t0 + 60_000)), tq(al(978_410, t0), al(978_409, t0 + 60_000)), tq(al(978_409, t0), al(978_410, t0 + 60_000, 'sin-conexion'))],
+  ['', '', '', '', '', '', ''], 'nodo 60: no suena al abrir sin otra antes, tras «cargando», con 5 minutos sin preguntar, sin subir ni bajando');
+  eq([tq(al(978_409, t0), al(978_410, t0 + 60_000), { ultimoToque: t0 - 8 * 60_000 }), tq(al(978_409, t0), al(978_410, t0 + 60_000), { ultimoToque: t0 - 11 * 60_000 }), tq(al(978_409, t0), al(978_410, t0 + 60_000), { puede: false })],
+    ['', 'comun', ''], 'nodo 60: uno cada 10 minutos como mucho, y solo si se puede (efectos, a la vista, la hora)');
+  eq([tq(al(1_049_999, t0), al(1_050_000, t0 + 60_000), { puede: false }), tq(al(999_999, t0), al(1_000_001, t0 + 60_000))], ['fiesta', 'fiesta'], 'nodo 60: el halving y el millón no son un toque: la fiesta del pueblo');
+  // El eco al abrir: menos de 90 s, sin recortar
+  eq([{ s: 30 }, { s: 0 }, { s: 89 }, { s: 90 }, { s: 300 }, { s: -40 }].map(({ s }) => L.ecoAlAbrir({ estado: 'al-dia', ahora: A, bloque: { ts: A - s } })), [true, true, true, false, false, false],
+    'nodo 60: el eco al abrir (un bloque de hace 30 s sí; de 5 min no; con la hora 40 s adelantada, no)');
+  ok(!L.ecoAlAbrir({ estado: 'cargando', ahora: A, bloque: { ts: A - 10 } }) && !L.ecoAlAbrir(null) && !L.ecoAlAbrir({ estado: 'al-dia', ahora: A, bloque: { ts: null } }), 'nodo 60: sin dato al día, sin eco');
+  // Lo raro por ver al abrir (lo más raro primero; el ajuste no; el mil solo de 5 a 22; una vez por aparato)
+  const red = { hoy: [{ tipo: 'mil', altura: 979_000 }, { tipo: 'ajuste', altura: 979_776 }] };
+  eq(L.redPorVer(red, '', 10), { tipo: 'mil', altura: 979_000, marca: 'red#979000' }, 'nodo 60: el mil, al abrir ese día');
+  ok(L.redPorVer(red, 'red#979000', 10) === null && L.redPorVer(red, '', 23) === null && L.redPorVer(red, '', 4.9) === null && L.redPorVer({ hoy: [{ tipo: 'ajuste', altura: 979_776 }] }, '', 10) === null && L.redPorVer(null, '', 10) === null,
+    'nodo 60: una vez por aparato; de 22 a 5 no (el pueblo duerme); el ajuste no se ve al abrir');
+  eq(L.redPorVer({ hoy: [{ tipo: 'mil', altura: 1_000_000 }, { tipo: 'millon', altura: 1_000_000 }, { tipo: 'halving', altura: 1_050_000 }] }, '', 23).tipo, 'millon', 'nodo 60: lo más raro primero (y la fiesta también de noche)');
+  ok(!/\d{4,}/.test('red#979000'.replace(/^red#\d+$/, '')) && L.redPorVer(red, '', 10).marca.startsWith('red#'), 'nodo 60: la marca del aparato es opaca (la altura del bloque: nada del libro)');
+  // Las marcas: las de hoy y las de la red (ocho como mucho); otro día, las de la red siguen (el halving de anoche se ve hoy una vez)
+  let v = L.marcasFiesta('', 'red#979000', '2026-12-02');
+  v = L.marcasFiesta(v, '2026-12-02#41', '2026-12-02');
+  v = L.marcasFiesta(v, '2026-12-03#50', '2026-12-03');
+  eq(v.split(' '), ['red#979000', '2026-12-03#50'], 'nodo 60: la marca de la red sobrevive a otra fiesta y a otro día (la de ayer del libro no)');
+  let w = '';
+  for (let i = 0; i < 12; i++) w = L.marcasFiesta(w, `red#${979_000 + i * 1000}`, '2026-12-02');
+  ok(w.split(' ').length === 8 && w.endsWith('red#990000') && !w.includes('red#979000'), 'nodo 60: de la red, las ocho últimas');
+  ok(L.farolDeLaRed({ hoy: [{ tipo: 'halving', altura: 1_050_000 }] }, 'red#1050000') && !L.farolDeLaRed({ hoy: [{ tipo: 'halving', altura: 1_050_000 }] }, '') && !L.farolDeLaRed({ hoy: [{ tipo: 'mil', altura: 979_000 }] }, 'red#979000'),
+    'nodo 60: el farol de la red (el halving o el millón ya vistos; el mil no deja farol)');
+  // El guion del millón: 18 s, sin «Tú» ni la cumbre, diez farolitos en hilera; el halving en sus cuatro versiones
+  const mi = L.guionFiesta('millon', { conTu: true }), q = (g) => g.pasos.map((p) => p.que);
+  const fm = mi.pasos.find((p) => p.que === 'faroles');
+  ok(mi.ms === 18_000 && mi.farol && !q(mi).includes('tu') && !q(mi).includes('cumbre') && fm.n === 10 && fm.hilera && mi.pasos.find((p) => p.que === 'campana').toques === 3 && mi.pasos.every((p) => p.en < mi.ms),
+    'nodo 60: la noche del millón, 18 s: tres toques, diez farolitos en hilera, sin «Tú» ni la cumbre; deja el farol');
+  eq(mi.pasos.filter((p) => p.que === 'vecinos').map((p) => p.cuadro), ['salen', 'rueda', 'arriba', 'chocolate'], 'nodo 60: el millón en la plaza: salen, la rueda, brazos arriba y chocolate');
+  for (const e of ['halving', 'millon']) {
+    const noche = L.guionFiesta(e, { noche: true }), lluvia = L.guionFiesta(e, { lluvia: true }), es = L.guionFiesta(e, { efectos: 'esenciales' }), ni = L.guionFiesta(e, { efectos: 'ninguno' });
+    ok(!q(noche).includes('vecinos') && q(noche).includes('faroles') && !q(lluvia).includes('faroles') && !q(es).includes('faroles') && ni.pasos.length === 0 && ni.farol && !q(L.guionFiesta(e, { conTu: true })).includes('tu'),
+      `nodo 60 (${e}): de noche sin vecinos, con lluvia sin farolitos, «esenciales» sin farolitos volando, «ninguno» el estado final; nunca «Tú»`);
+  }
+  // El arte: el toque, la luz del arco, los farolitos de la red y el camino de la tele
+  const piezas = [F.toqueBloque(15, 738, 2.3), F.toqueBloque(15, 738, 2.3, 2), F.luzDelArco(15, 738, 2.3), F.farolitos(10, 97, 770, 2.3, 59, { hilera: true }), F.farolitos(8, 97, 770, 2.3, 59, { parte: 0 }), F.farolitos(8, 97, 770, 2.3, 59, { parte: 1 })];
+  ok(piezas.every((x) => x.caja.length === 4 && x.caja.every(Number.isFinite) && x.caja[2] > 0 && x.caja[3] > 0 && !/style=|NaN|Infinity/.test(x.svg)), 'nodo 60: el toque, la luz y los farolitos: SVG puro con su caja, sin estilo en línea ni NaN');
+  eq([F.toqueBloque(1, 1, 1).svg, F.luzDelArco(1, 1, 1).svg].map((x) => (x.match(/<path/g) || []).length), [1, 1], 'nodo 60: un trazo los arcos y uno la luz (cada uno en su capa)');
+  ok((F.farolitos(10, 0, 0, 1, 59, { hilera: true }).svg.match(/<path/g) || []).length === 5 && /fi-oro/.test(F.farolitos(10, 0, 0, 1, 59, { hilera: true }).svg) && !/fi-oro/.test(F.farolitos(7, 0, 0, 1).svg),
+    'nodo 60: la escalera del millón en cinco trazos (el décimo, de oro); los de siempre, sin oro');
+  const cuenta = (x) => (x.svg.match(/h[\d.-]+l/g) || []).length; // un cuerpo por farolito (el trapecio)
+  eq([cuenta(F.farolitos(8, 0, 0, 1, 59, { parte: 0 })), cuenta(F.farolitos(8, 0, 0, 1, 59, { parte: 1 }))], [4, 4], 'nodo 60: el halving en dos tandas de cuatro (las que suben y las que se apagan)');
+  eq(F.farolitos(7, 97, 770, 2.3), F.farolitos(7, 97, 770, 2.3, 59, {}), 'nodo 60: los farolitos de la fiesta del hito, como antes');
+  const cam = F.caminoDeBloques(700, 1440, 1038, 26, L.puntosUltimaHora([A - 240, A - 318, A - 607, A - 1097, A - 1804, A - 2269, A - 3189, A - 3260], A));
+  const nodos = (cam.svg.match(/<(path|use|ellipse|text)\b/g) || []).length;
+  ok(cam.caja.every(Number.isFinite) && !/style=|NaN/.test(cam.svg) && nodos === 11 && (cam.svg.match(/class="rh-ultimo"/g) || []).length === 1, `nodo 60: el camino de la tele, quieto y sin estilo en línea (${nodos} nodos)`);
+  const lleno = F.caminoDeBloques(700, 1440, 1038, 26, Array.from({ length: 20 }, (_, i) => ({ x: 1 - i / 20, ultimo: i === 0 })));
+  ok((lleno.svg.match(/<(path|use|ellipse|text)\b/g) || []).length <= 19, 'nodo 60: el camino, como mucho 19 nodos (15 bloques) más su capa');
+  ok(!/<text/.test(F.caminoDeBloques(700, 1440, 1038, 26, [], false).svg), 'nodo 60: sin sitio, el camino va sin rótulo');
+  // Lo que nunca dice: ni la tarjeta ni la tele (palabras enteras)
+  const red60 = fs.readFileSync(new URL('../app/static/red.js', import.meta.url), 'utf8');
+  const textos = [...red60.matchAll(/'([^'\n]*)'|`([^`\n]*)`/g)].map((m) => (m[1] ?? m[2]).replace(/\$\{[^}]*\}/g, ' ')).join(' ').toLowerCase(); // los textos, sin el código de dentro de `${…}`
+  const prohibidas = ['bajo', 'baja', 'bajos', 'bajas', 'alto', 'alta', 'altos', 'altas', 'barato', 'barata', 'caro', 'cara', 'buen', 'bueno', 'buena', 'mal', 'malo', 'mala', 'conviene', 'aprovecha', 'lento', 'lenta', 'rápido', 'rápida', 'atrasado', 'atrasada', 'saturada', 'congestionada'];
+  eq(prohibidas.filter((p) => new RegExp(`(^|[^a-záéíóúñü])${p}([^a-záéíóúñü]|$)`).test(textos)), [], 'nodo 60: ningún adjetivo sobre las comisiones ni el ritmo en los textos del nodo');
+  ok(!/buen momento/.test(textos), 'nodo 60: ni «buen momento»');
+  // cielo.js: cuándo puede tocar, lo que pesa el toque y su costumbre (en `true`)
+  const raiz = { dataset: {}, toggleAttribute() {}, style: { setProperty() {} } };
+  const ctx = { document: { documentElement: raiz, addEventListener() {}, visibilityState: 'visible' }, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, setInterval() {}, Intl, Date, Math, Number, Object };
+  ctx.window = ctx;
+  vm.runInNewContext(fs.readFileSync(new URL('../app/static/cielo.js', import.meta.url), 'utf8'), ctx);
+  const C = ctx.window.libroCielo;
+  eq([[10, '2026-11-25'], [12.02, '2026-11-25'], [22, '2026-11-25'], [4.9, '2026-11-25'], [5, '2026-11-25'], [10, '2027-03-25'], [10, '2027-03-26'], [10, '2027-03-24']].map(([h, f]) => C.tocaElBloque(f, h)),
+    [true, false, false, false, true, false, false, true], 'nodo 60: la campana no toca de 22 a 5, de 12:00 a 12:05 (ya se mece) ni Jueves y Viernes Santo');
+  ok(C.costumbres.bloque === true && Object.values(C.pesoToque).every((p) => p.anim === 1 && p.capas <= 4 && p.ms <= 12_000), 'nodo 60: la costumbre encendida y el toque declarado (hasta 4 capas de una animación, 12 s como mucho)');
+  C.costumbres.bloque = false;
+  ok(!C.tocaElBloque('2026-11-25', 10), 'nodo 60: con la línea en false, la campana no toca con los bloques');
+  C.costumbres.bloque = true;
+  ok(!C.focos.some((f) => f.id === 'bloque') && !C.ambientales.some((a) => a.id === 'bloque'), 'nodo 60: el toque no es un foco ni un ambiental (no está en el mapa del día)');
 }
 console.log(`OK ${n} comprobaciones`);

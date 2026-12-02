@@ -5,6 +5,7 @@ import { sismografo } from './arte.js';
 import { sinMovimiento } from './movimiento.js';
 import { pintarMontana } from './pintar.js';
 import { dibujoDe } from './historia.js';
+import { caminoTV, cargarRed, girarFechaTV, pintarRed } from './red.js';
 
 // Modo pantalla grande (idea 59): la montaña, el saldo y el último movimiento a pantalla completa, con letra grande y sin controles,
 // para dejar la app en un televisor de casa. Se entra desde «Tu cuenta» o abriendo la dirección con `#tv` (el televisor inicia sesión una
@@ -106,7 +107,7 @@ export function pintarTV() {
 // de preferencias, dejando un margen. Si sigue libre donde estaba, no se mueve (nada salta). Si no cabe en ninguno, no sale: nunca tapa un dato.
 const MARGEN = 16; // la separación mínima con lo que no se puede tapar
 const R_SENDERO = 14; // medio ancho del camino con su talud (el ancho llega a 12 px abajo en escritorio)
-const TARJETAS = ['tv-fiesta', 'tv-ultimo', 'tv-reloj', 'tv-sismo'];
+const TARJETAS = ['tv-fiesta', 'tv-ultimo', 'tv-reloj', 'tv-sismo', 'tv-red'];
 
 const cajaDe = (el, base) => { const b = el.getBoundingClientRect(); return { x: b.left - base.left, y: b.top - base.top, w: b.width, h: b.height }; };
 
@@ -206,6 +207,53 @@ export function colocarTarjetas() {
   for (const id of fiesta ? ['tv-fiesta', 'tv-reloj', 'tv-sismo'] : ['tv-ultimo', 'tv-reloj', 'tv-sismo']) {
     if (!colocar(id) && id === 'tv-fiesta' && !$(id).classList.contains('compacta')) { $(id).classList.add('compacta'); colocar(id); }
   }
+  colocarRed(g, base, duros, puestas);
+}
+
+// ------------------------------------------------------------------------- el nodo en la escena (campamento 60)
+// Sin caja: la altura escrita en el cielo sobre la torre que toca (#tv-red, con la voz del saldo) y el camino de los bloques por el suelo,
+// de la salida del pueblo hacia el lago (svg.tv-camino). Se mide lo dibujado, como con las tarjetas: si no cabe, no sale. Nunca en la
+// columna del saldo ni sobre la montaña (le deja al saldo sus 20 px: el margen de los rótulos), ni sobre el pueblo, el lago o el sendero.
+const MARGEN_RED = 20;
+/** ¿Toca la caja `r` (en píxeles de la escena) la silueta de la montaña? Se miran nueve puntos de la caja con la silueta de verdad. */
+function sobreMontana(r, base) {
+  const monte = $('montana').querySelector(':scope > svg .monte'), m = monte?.getScreenCTM?.();
+  if (!monte || !m) return false;
+  const inv = m.inverse(), svg = monte.ownerSVGElement;
+  for (const fx of [0, 0.5, 1]) for (const fy of [0, 0.5, 1]) {
+    const px = base.left + r.x + r.w * fx, py = base.top + r.y + r.h * fy;
+    const p = svg.createSVGPoint(); p.x = inv.a * px + inv.c * py + inv.e; p.y = inv.b * px + inv.d * py + inv.f;
+    try { if (monte.isPointInFill(p)) return true; } catch { return false; }
+  }
+  return false;
+}
+function colocarRed(g, base, duros, puestas) {
+  const host = $('montana'), el = $('tv-red'), cajaEl = (s) => { const e = host.querySelector(s); return e ? cajaDe(e, base) : null; };
+  const pueblo = cajaEl('.v-pueblo'), lago = cajaEl('.lago'), otras = [...puestas.values()];
+  const evitar = [...duros, ...otras, ...[pueblo, lago].filter(Boolean)];
+  const libre = (r, m) => !evitar.some((o) => r.x < o.x + o.w + m && o.x < r.x + r.w + m && r.y < o.y + o.h + m && o.y < r.y + r.h + m) && r.x >= 4 && r.y >= 4 && r.x + r.w <= g.W - 4 && r.y + r.h <= g.H - 4;
+  // La altura, en el cielo sobre el pueblo (desde el borde izquierdo), subiendo si no cabe; nunca sobre la montaña ni en la columna del saldo.
+  if (el.hidden || !pueblo) { el.dataset.sitio = '0'; } else {
+    const caja = { w: el.offsetWidth, h: el.offsetHeight };
+    const lista = [];
+    for (let y = pueblo.y - Math.round(g.H * 0.075) - caja.h; y >= g.saldoB + g.gap; y -= 12) for (const x of [g.borde * 1.4, g.borde * 2.6, g.borde * 4]) lista.push({ x: Math.round(x), y });
+    const s = lista.find((c) => libre({ ...c, ...caja }, MARGEN_RED) && !sobreMontana({ ...c, ...caja }, base));
+    if (!s) el.dataset.sitio = '0';
+    else { el.style.translate = `${Math.round(s.x)}px ${Math.round(s.y)}px`; el.dataset.sitio = '1'; evitar.push({ x: s.x, y: s.y, ...caja }); }
+  }
+  // El camino de los bloques: por la franja de suelo de abajo, de la salida del pueblo hacia el lago («ahora» es el extremo del pueblo);
+  // su rótulo, sobre el extremo del lago, solo si cabe.
+  const t = Math.round(26 * Math.min(1.25, Math.max(0.6, g.W / 1920)));
+  const largo = Math.round(Math.min(740, Math.max(300, g.W * 0.36)));
+  const inicio = pueblo ? pueblo.x + pueblo.w + t : g.W * 0.33;
+  let sitio = null;
+  for (let y = g.H - Math.round(t * 1.6); !sitio && y > g.H * 0.8; y -= Math.round(t * 0.5)) {
+    for (let x0 = inicio; x0 + largo < g.W - g.borde - t && !sitio; x0 += 16) {
+      if (libre({ x: x0 - t * 0.8, y: y - t * 1.5, w: largo + t * 1.6, h: t * 1.9 }, 6)) sitio = { x0, x1: x0 + largo, y, t };
+    }
+  }
+  if (sitio) sitio.rotulo = libre({ x: sitio.x1 - t * 7.5, y: sitio.y - t * 2.9, w: t * 7.5, h: t * 1.3 }, 6);
+  caminoTV(host, sitio); // (solo lo rehace si cambió: si no, cada cambio en #montana volvería a colocar)
 }
 /** Junta los avisos de «algo cambió» de un mismo momento en una sola colocación. */
 function programarColocar() {
@@ -226,6 +274,8 @@ function vigilar(si) {
   vigias = [mo, ro];
 }
 document.fonts?.ready.then(() => programarColocar());
+// (60) Cuando llega el dato de la red (la altura, la última hora, la fecha que gira), se vuelve a colocar lo del nodo.
+document.addEventListener('libro:nodo', () => programarColocar());
 
 // ------------------------------------------------------------------------- la tele duerme (campamento 21B, idea 42)
 // De 23:00 a 5:00 (hora de El Salvador) la tele se queda en reposo: casi negra, con la hora tenue y la luna de hoy, sin brillo fuerte
@@ -283,6 +333,7 @@ function dormir(si) {
     fundidoNoche = setTimeout(() => { if (!dormida) noche.hidden = true; }, sinMovimiento() ? 0 : 2600);
     if (S.cargado) pintarMontana(false);
     pintarTV();
+    cargarRed(); // (60) mientras dormía no se preguntó: al despertar, una consulta (el salto de la noche no toca la campana)
   }
 }
 
@@ -343,6 +394,7 @@ function derivar(ahoraMs) {
 
 // ------------------------------------------------------------------------- el pulso de la tele (cada 5 s, solo en la tele)
 let pulso = 0;
+let vueltaRed = 0;
 /** Mira la hora y decide qué enseña la tele (escena, marco o reposo). `ahoraMs` se puede pasar para probar. */
 export function latir(ahoraMs = Date.now()) {
   if (!enTV() || document.visibilityState !== 'visible') return;
@@ -350,6 +402,7 @@ export function latir(ahoraMs = Date.now()) {
   derivar(ahoraMs);
   const { h, m } = horaReloj(ahoraMs);
   if (despiertaHasta && ahoraMs >= despiertaHasta) despiertaHasta = 0; // el rato despierta ya pasó
+  if (Math.floor(ahoraMs / 20_000) !== vueltaRed) { vueltaRed = Math.floor(ahoraMs / 20_000); girarFechaTV(); programarColocar(); } // (60) la fecha de la red, cada 20 s
   const estado = modoTele({ hora: h + m / 60, ahoraMs, duerme: teleDuermeActiva(), despiertaHasta, fiesta: !$('tv-fiesta').hidden, ritual: ritualEnCurso, listos: listosTele() });
   dormir(estado.modo === 'duerme');
   if (dormida) pintarNoche(h, m);
@@ -381,6 +434,7 @@ function arrancar() {
 }
 export async function entrarTV({ pantallaCompleta = true } = {}) {
   raiz.dataset.tv = '1';
+  pintarRed(); // (60) la altura y el camino de la red, si hay nodo
   document.dispatchEvent(new CustomEvent('libro:tv')); // en la tele no hay Diario a la vista: si se estaba leyendo, se calla
   if (location.hash !== '#tv') history.replaceState(null, '', `${location.pathname}${location.search}#tv`);
   window.scrollTo(0, 0);
@@ -399,6 +453,7 @@ export function salirTV() {
   delete raiz.dataset.tvDuerme;
   deriva = ''; raiz.style.removeProperty('--tv-dx'); raiz.style.removeProperty('--tv-dy');
   $('tv-noche').classList.remove('vis'); $('tv-noche').hidden = true;
+  $('montana').querySelector(':scope > svg.tv-camino')?.remove(); // (60) el camino de los bloques es solo de la tele
   if (location.hash === '#tv') history.replaceState(null, '', `${location.pathname}${location.search}`);
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch { /* ya salió */ }
   try { bloqueo?.release(); } catch { /* ya liberado */ }

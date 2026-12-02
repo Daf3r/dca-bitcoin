@@ -249,16 +249,20 @@ export function pintarLista() {
   verificarTx();
 }
 
-// Verificación de los TXID: el servidor consulta mempool.space (y lo guarda); aquí solo se pinta el estado.
-const estadoTx = {}; // txid → respuesta del servidor, o 'error'; una vez por carga de la página
+// Verificación de los TXID: el servidor la consulta con el nodo de la casa (campamento 60; y la guarda); aquí solo se pinta el estado.
+// Sin nodo (`sin_nodo`), la lista enseña el TXID sin estado: no se le pregunta a nadie más.
+const estadoTx = {}; // txid → respuesta del servidor, 'error' o 'sin-nodo'; una vez por carga de la página
 const enColaTx = new Set();
+const pedirTx = (t) => api(`/api/tx/${t}`).catch((e) => (e.datos?.sin_nodo ? 'sin-nodo' : 'error'));
 function textoEstadoTx(t) {
-  if (t === 'error') return { txt: 'No se pudo verificar ahora', estado: 'error' };
+  if (t === 'sin-nodo') return { txt: '', estado: '' };
+  if (t === 'error') return { txt: 'No se pudo comprobar ahora', estado: 'error' };
   const fee = t.comision != null ? ` · comisión ${entero(t.comision)} sats` : '';
-  const viejo = t.desactualizado ? ' (dato guardado)' : '';
-  if (t.estado === 'confirmada') return { txt: `Confirmada${t.confirmaciones ? ` · ${entero(t.confirmaciones)} ${t.confirmaciones === 1 ? 'confirmación' : 'confirmaciones'}` : ''}${fee}${viejo}`, estado: 'confirmada' };
-  if (t.estado === 'pendiente') return { txt: `Pendiente de confirmar${fee}${viejo}`, estado: 'pendiente' };
-  return { txt: `No encontrada en mempool.space${viejo}`, estado: 'no_encontrada' };
+  // «comprobado con tu nodo» (a quien solo mira, «con el nodo del libro»); lo guardado de antes no lo dice.
+  const nodo = t.desactualizado ? ' (dato guardado)' : ` · comprobado con ${vozLibro() ? 'el nodo del libro' : 'tu nodo'}`;
+  if (t.estado === 'confirmada') return { txt: `Confirmada${t.confirmaciones ? ` · ${entero(t.confirmaciones)} ${t.confirmaciones === 1 ? 'confirmación' : 'confirmaciones'}` : ''}${fee}${nodo}`, estado: 'confirmada' };
+  if (t.estado === 'pendiente') return { txt: `Pendiente de confirmar${fee}${nodo}`, estado: 'pendiente' };
+  return { txt: `No encontrada en la red${nodo}`, estado: 'no_encontrada' };
 }
 function pintarEstadoTx() {
   document.querySelectorAll('.f-est[data-txid]').forEach((el) => {
@@ -274,7 +278,7 @@ export async function estadoDeTx(txid) {
   if (!(txid in estadoTx)) {
     if (enColaTx.has(txid)) return null; // ya está en camino por la lista: se pintará allí
     enColaTx.add(txid);
-    try { estadoTx[txid] = await api(`/api/tx/${txid}`); } catch { estadoTx[txid] = 'error'; }
+    estadoTx[txid] = await pedirTx(txid);
     enColaTx.delete(txid);
     pintarEstadoTx();
   }
@@ -288,12 +292,12 @@ async function verificarTx() {
   const trabajador = async () => {
     while (i < faltan.length) {
       const t = faltan[i++];
-      try { estadoTx[t] = await api(`/api/tx/${t}`); } catch { estadoTx[t] = 'error'; }
+      estadoTx[t] = await pedirTx(t);
       enColaTx.delete(t);
       pintarEstadoTx();
     }
   };
-  await Promise.all([trabajador(), trabajador()]); // de dos en dos, para ser amable con mempool.space
+  await Promise.all([trabajador(), trabajador()]); // de dos en dos, para ser amable con el nodo
 }
 $('lista').addEventListener('click', async (e) => {
   const cp = e.target.closest('.f-copiar');

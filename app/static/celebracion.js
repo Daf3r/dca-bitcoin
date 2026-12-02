@@ -1,4 +1,4 @@
-import { chocolateDelHito, cruzo1Btc, escalaFiesta, farolDelHito, etapaAnterior, etapaCelebrada, etapaSiguiente, fiestaPorVer, hoyISO, metaSiguiente, MS_FIESTA, nombreHito, nombreHitoMeses, rangoEtapa } from './lib.js';
+import { chocolateDelHito, cruzo1Btc, entero, escalaFiesta, farolDeLaRed, farolDelHito, etapaAnterior, etapaCelebrada, etapaSiguiente, fiestaPorVer, hoyISO, marcasFiesta, metaSiguiente, MS_FIESTA, nombreHito, nombreHitoMeses, rangoEtapa, redPorVer } from './lib.js';
 import { avisar } from './avisar.js';
 import { lacre, selloSemana } from './arte-sellos.js';
 import { dCuenta } from './cuenta.js';
@@ -41,6 +41,9 @@ function mostrarTarjetas(tarjetas, retraso) {
     $('hc-k').textContent = t.k;
     $('hc-txt').textContent = t.txt;
     $('hc-lacre').innerHTML = t.lacre ? lacre(t.lacre, { grande: true }) : t.sello ? selloSemana(t.sello, { grande: true, nuevo: true }) : ''; // el lacre de la etapa que cruzaste (13B) o el sello de la semana (13C)
+    $('hc-sub').textContent = t.sub ?? '';
+    $('hc-sub').hidden = !t.sub;
+    el.classList.toggle('red', Boolean(t.red)); // (60) la de la red: con el filo de bronce (no es un logro del libro)
     el.classList.toggle('sello-semana', Boolean(t.sello));
     el.classList.toggle('grande', t.grande);
     el.classList.toggle('ligera', Boolean(t.ligera));
@@ -64,13 +67,27 @@ function mostrarTarjetas(tarjetas, retraso) {
 // del día de hoy: ni cifras ni quién abrió (al servidor no se le dice nada: `/api/fiesta` solo se lee).
 const CLAVE_VISTAS = 'libro.fiestas';
 const vistas = () => { try { return localStorage.getItem(CLAVE_VISTAS) ?? ''; } catch { return ''; } };
-/** Recuerda en este aparato que la fiesta `marca` ya se vio (solo las de hoy). */
+/** (60) Las marcas de lo ya visto en este aparato (opacas: «día#id» y «red#altura»), para red.js. */
+export const marcasVistas = vistas;
+/** Recuerda en este aparato que la fiesta `marca` ya se vio (las de hoy y, aparte, las de la red: `lib.marcasFiesta`). */
 export function fiestaVista(marca) {
-  const hoy = hoyISO(), lista = vistas().split(' ').filter((x) => x.startsWith(`${hoy}#`) && x !== marca);
-  try { localStorage.setItem(CLAVE_VISTAS, [...lista, marca].join(' ')); } catch { /* sin almacenamiento: a lo sumo se vería otra vez */ }
+  try { localStorage.setItem(CLAVE_VISTAS, marcasFiesta(vistas(), marca, hoyISO())); } catch { /* sin almacenamiento: a lo sumo se vería otra vez */ }
 }
-/** (59) Si la escena lleva hoy el farol del hito: hubo fiesta hoy y este aparato ya la vio (si no, se enciende al acabar la suya). */
-export const farolEncendido = () => farolDelHito(S.fiesta, hoyISO()) && !fiestaPorVer(S.fiesta, vistas(), hoyISO());
+/**
+ * (59) Si la escena lleva hoy el farol del hito: hubo fiesta hoy y este aparato ya la vio (si no, se enciende al acabar la suya). (60) Y
+ * el de la red: el halving o el millón de hoy, ya vistos.
+ */
+export const farolEncendido = () => (farolDelHito(S.fiesta, hoyISO()) && !fiestaPorVer(S.fiesta, vistas(), hoyISO())) || farolDeLaRed(S.red, vistas());
+/** (60) Solo el farol de la red (el halving o el millón de hoy, ya vistos): lo que red.js pone si el nodo llega con la escena ya dibujada. */
+export const farolDeLaRedEncendido = () => farolDeLaRed(S.red, vistas());
+/**
+ * (60) La fiesta de la red que toca ver (el halving o el millón de `/api/red`, de hoy), como las del libro: { escala, meta, marca, altura }.
+ * El múltiplo de 1,000 no es una fiesta (lo toca red.js).
+ */
+function fiestaDeLaRed() {
+  const r = redPorVer(S.red, vistas(), window.libroCielo?.hora?.() ?? 12);
+  return r && r.tipo !== 'mil' ? { escala: r.tipo, meta: null, marca: r.marca, altura: r.altura } : null;
+}
 /**
  * (Campamento 56, 268) Si hoy van las tazas de chocolate junto a los osos de la cumbre (`lib.chocolateDelHito`). Para probar sin anotar
  * (como `libro.animo`): `localStorage` `libro.chocolate` = 1.
@@ -82,7 +99,8 @@ export const chocolateHoy = () => {
 /** Si hay una fiesta de hoy que este aparato no ha visto (`S.fiesta`, de `/api/fiesta`), la enseña con su tarjeta. `retraso`: ms. */
 let porEmpezar = null; // la marca de la fiesta que espera su momento (la subida de «Tú», un diálogo abierto)
 export function revisarFiesta(retraso = 0) {
-  const f = fiestaPorVer(S.fiesta, vistas(), hoyISO());
+  // Primero la del libro y, si coinciden el mismo día, después la de la red (cada una con su marca).
+  const f = fiestaPorVer(S.fiesta, vistas(), hoyISO()) ?? fiestaDeLaRed();
   if (!f || enFiesta() || porEmpezar === f.marca) return;
   porEmpezar = f.marca;
   const empezar = () => {
@@ -91,15 +109,20 @@ export function revisarFiesta(retraso = 0) {
     if (enFiesta() || document.querySelector('dialog[open]')) { setTimeout(empezar, 600); return; }
     porEmpezar = null;
     fiestaVista(f.marca); // vista desde que empieza (si no, un dibujo de antes ya encendería el farol)
-    fiestaDelHito({ escala: f.escala, conTu: false, tv: enTV() });
+    // Al acabar, por si queda otra de hoy (la de la red después de la del libro).
+    fiestaDelHito({ escala: f.escala, conTu: false, tv: enTV() }).then(() => revisarFiesta(1500));
     const libro = vozLibro(), m = f.meta;
-    const t = f.escala === 'halving'
-      ? { k: 'Hoy, en la red de Bitcoin', txt: 'El halving', grande: false }
+    const t = f.escala === 'halving' || f.escala === 'millon'
+      ? tarjetaRed(f.escala, f.altura)
       : { k: libro ? 'Hoy el libro llegó a' : f.escala === 'campamento' ? 'Nuevo hito' : 'Nueva etapa', txt: m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`, grande: f.escala === 'campamento', lacre: m };
     mostrarTarjetas([t], 0);
   };
   setTimeout(empezar, retraso);
 }
+/** (60) La tarjeta de una fiesta de la red (la del hito, con el filo de bronce): solo informa. */
+const tarjetaRed = (escala, altura = 1_050_000) => (escala === 'millon'
+  ? { k: 'Hoy, en la red de Bitcoin', txt: 'El bloque 1,000,000', sub: 'una sola vez', grande: true, red: true }
+  : { k: 'Hoy, en la red de Bitcoin', txt: 'El halving', sub: `bloque ${entero(altura)}`, grande: false, red: true });
 /** (39b · El tempo) Cuánto se queda cada tarjeta: lo que dura su animación en el CSS (`.hito-cel`: 2.6, 3.5 y 4.5 s; la de 1 BTC, un rato más). */
 export const MS_TARJETA = { ligera: 2600, normal: 3500, grande: 4500, larga: 6000 };
 /**
@@ -134,11 +157,11 @@ async function vistaPrevia(nivel) {
   let antes, despues;
   // «Etapa» es la siguiente intermedia (la celebración ligera) y «Etapa con sello», la siguiente principal (campamento 21).
   const siguienteDe = (rango) => { let m = etapaSiguiente(base); while (rangoEtapa(m) !== rango) m = etapaSiguiente(m); return m; };
-  if (nivel === 'halving') { // (59) la fiesta del pueblo, sin «Tú» ni la cumbre, sobre la montaña de ahora
+  if (nivel === 'halving' || nivel === 'millon') { // (59, 60) la fiesta del pueblo por la red, sin «Tú» ni la cumbre, sobre la montaña de ahora
     if (window.scrollY > 40) { window.scrollTo({ top: 0, behavior: reducido() ? 'auto' : 'smooth' }); await pausa(480); }
     avisar('Prueba de la celebración: no se guarda nada.', null, true);
-    mostrarTarjetas([{ k: 'Hoy, en la red de Bitcoin', txt: 'El halving', grande: false }], 0);
-    await fiestaDelHito({ escala: 'halving', tv: enTV() });
+    mostrarTarjetas([tarjetaRed(nivel)], 0);
+    await fiestaDelHito({ escala: nivel, tv: enTV() });
     pintar({ montana: true });
     previaActiva = false;
     return;

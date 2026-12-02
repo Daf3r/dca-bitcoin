@@ -96,7 +96,7 @@ def _txid(conn: sqlite3.Connection) -> int:
     for f in filas:
         try:
             estado = server.verificar_tx(conn, f["txid"])["estado"]
-        except Exception:  # noqa: BLE001 — mempool.space sin respuesta: se reintenta en la siguiente pasada
+        except Exception:  # noqa: BLE001 — el nodo sin respuesta (o sin `MEMPOOL_URL`: no se le pregunta a nadie): se reintenta en la siguiente pasada
             continue
         if estado == "pendiente":
             conn.execute("UPDATE tx_vigilados SET visto_pendiente = 1 WHERE txid = ?", (f["txid"],))

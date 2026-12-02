@@ -30,6 +30,8 @@
   <symbol id="i-libro" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.6 4 5v13c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5zM12 6.5v13"/></symbol>
   <symbol id="i-reproducir" viewBox="0 0 24 24"><path d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10-6.4a.8.8 0 0 0 0-1.4l-10-6.4a.8.8 0 0 0-1.2.7Z" fill="currentColor"/></symbol>
   <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z" fill="currentColor"/></symbol>
+  <symbol id="i-campanario" viewBox="0 0 24 24"><path d="M12 2v3M10.5 3.5h3M6.5 11Q6.5 5.5 12 5.5T17.5 11M5.5 11h13M6.5 11v10h11V11M9.5 21v-5.5a2.5 2.5 0 0 1 5 0V21M12 13v.5"/></symbol>
+  <symbol id="red-cubo" viewBox="0 0 16 18" overflow="visible"><path class="cb-t" d="M0 4.5 8 .5l8 4-8 4Z"/><path class="cb-l" d="M0 4.5l8 4v9l-8-4Z"/><path class="cb-r" d="m8 8.5 8-4v9l-8 4Z"/></symbol>
 </svg>
 <a class="saltar" href="#guia-principal">Saltar al contenido</a>
 <!-- Guía de estilo viva (idea 90): una página para el que mantiene la app. No está enlazada en ningún sitio; solo el admin la abre en /guia.
@@ -103,6 +105,55 @@
     <h2 id="g-osos">Los osos de la interfaz</h2>
     <p class="guia-nota">Los mismos de la cumbre en otras poses (<code>arte-osos-poses.js</code>), con los colores <code>--oso-*</code> y la luz del tema. Son decorativos: no hablan, no se tocan y no llevan texto.</p>
     <ul class="guia-osos" id="guia-osos"></ul>
+  </section>
+
+  <section aria-labelledby="g-nodo">
+    <h2 id="g-nodo">El nodo: «Pulso de la red»</h2>
+    <p class="guia-nota">(Campamento 60) La tarjeta del nodo de la casa, al final de «Gráficos», en sus dos estados: al día (con la línea de un día raro) y sin conexión (un renglón en voz baja, sin bronce). Su color es el bronce de la campana (<code>--bronce</code>, <code>--bronce-luz</code>, <code>--bronce-sombra</code> y, para texto, <code>--bronce-txt</code>): no es el naranja de la acción y no dice nada bueno ni malo. Con el acento dorado pasa a cobre. Los símbolos: <code>i-campanario</code> (icono) y <code>red-cubo</code> (un bloque de piedra de tres caras).</p>
+    <section class="red" aria-labelledby="g-red-t">
+      <svg class="red-relieve" viewBox="0 0 300 230" aria-hidden="true" focusable="false"><path d="M214 22c34-6 66 12 70 44s-18 58-54 62-70-12-74-44 22-56 58-62Z"/><path d="M204-4c50-10 100 16 106 64s-30 86-84 92-104-18-110-66S150 6 204-4Z"/><path d="M190-34c68-14 136 22 144 88s-40 116-112 124-142-24-150-90S118-20 190-34Z"/><path d="M176-64c86-18 172 28 182 112s-50 146-142 156-180-30-190-114S84-46 176-64Z"/><path d="M226 50c18-3 34 6 36 22s-9 30-28 32-36-6-38-22 11-29 30-32Z"/></svg>
+      <div class="red-cab">
+        <div><h3 id="g-red-t">Pulso de la red</h3><p class="red-fuente">desde tu nodo</p></div>
+        <svg class="red-emblema" viewBox="0 0 64 74" aria-hidden="true" focusable="false">
+          <path class="em-cruz" d="M32 1.5V11M28 5h8"/>
+          <path class="em-teja-l" d="M15 30Q15 11 32 11V30Z"/><path class="em-teja-s" d="M32 11Q49 11 49 30H32Z"/>
+          <path class="em-cornisa" d="M11 30h42v4H11Z"/>
+          <path class="em-cal-l" d="M14 34h18v40H14Z"/><path class="em-cal-s" d="M32 34h18v40H32Z"/>
+          <path class="em-arco" d="M22 68V49Q22 39 32 39T42 49V68Z"/>
+          <g class="em-mece"><path class="em-yugo" d="M32 40.5V46"/><path class="em-campana" d="M24.5 62Q26.5 59.5 27 54Q27.8 45.5 32 45.5T37 54Q37.5 59.5 39.5 62Z"/><path class="em-brillo" d="M28.8 59.5Q29.4 49.5 32 47.2V59.5Z"/><circle class="em-badajo" cx="32" cy="63.6" r="1.9"/></g>
+        </svg>
+      </div>
+      <div class="red-cuerpo">
+        <div class="red-bloque">
+          <p class="red-k">Último bloque</p>
+          <p class="red-v">979,003</p>
+          <p class="red-t">llegó hace 12 min</p>
+          <svg class="red-hora" role="img" aria-label="En la última hora llegaron 5 bloques; el último, hace 12 minutos."><line class="rh-suelo" x1="0" y1="34" x2="100%" y2="34"/><g class="rh-marcas"><line x1="0%" y1="34" x2="0%" y2="42"/><line x1="16.67%" y1="34" x2="16.67%" y2="39"/><line x1="33.33%" y1="34" x2="33.33%" y2="39"/><line x1="50%" y1="34" x2="50%" y2="39"/><line x1="66.67%" y1="34" x2="66.67%" y2="39"/><line x1="83.33%" y1="34" x2="83.33%" y2="39"/><line x1="100%" y1="34" x2="100%" y2="42"/></g><g class="rh-bloques"><use href="#red-cubo" x="14%" y="15" width="16" height="18" transform="translate(-8 0)"/><use href="#red-cubo" x="31%" y="15" width="16" height="18" transform="translate(-8 0)"/><use href="#red-cubo" x="46%" y="15" width="16" height="18" transform="translate(-8 0)"/><use href="#red-cubo" x="63%" y="15" width="16" height="18" transform="translate(-8 0)"/></g><ellipse class="rh-halo" cx="80%" cy="33" rx="15" ry="4.5"/><use class="rh-ultimo" href="#red-cubo" x="80%" y="10" width="20" height="22.5" transform="translate(-10 0)"/></svg>
+          <p class="red-pie" aria-hidden="true"><span>hace 1 h</span><b>5 bloques en la última hora</b><span>ahora</span></p>
+        </div>
+        <div class="red-com">
+          <p class="red-k">Comisiones ahora <span>(sat/vB)</span></p>
+          <dl class="red-fichas"><div><dt>próximo bloque</dt><dd>9</dd></div><div><dt>en unos 30 min</dt><dd>5</dd></div><div><dt>en 1 h o más</dt><dd>3</dd></div></dl>
+        </div>
+        <div class="red-fechas">
+          <p class="red-k">Fechas de la red</p>
+          <ul class="red-lista" role="list">
+            <li><b class="red-ft">Ajuste de dificultad</b><span class="red-fw">en unos 5 días</span><p class="red-tramo guia-tramo-61" aria-hidden="true"><i></i></p><small>bloque 979,776 · faltan 773</small></li>
+            <li><b class="red-ft">Bloque 1,000,000</b><span class="red-fw">aprox. mayo de 2027</span><p class="red-tramo guia-tramo-98" aria-hidden="true"><i></i></p><small>faltan 20,997 bloques</small></li>
+            <li><b class="red-ft">Halving</b><span class="red-fw">aprox. abril de 2028</span><p class="red-tramo guia-tramo-66" aria-hidden="true"><i></i></p><small>bloque 1,050,000 · faltan 70,997</small></li>
+          </ul>
+        </div>
+      </div>
+      <p class="red-hoy"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-campanario"/></svg><span>Hoy la red pasó el <b>bloque 979,000</b>.</span></p>
+    </section>
+    <p class="red vacia"><b>Pulso de la red.</b> Sin conexión con tu nodo. Último dato: bloque 978,409, hace 2 h.</p>
+    <div class="guia-fila"><div class="hito-cel red guia-hito"><p><small>Hoy, en la red de Bitcoin</small><b>El bloque 1,000,000</b><span class="hc-sub">una sola vez</span></p></div></div>
+    <p class="guia-nota">El toque de la campana con cada bloque, en la montaña de ahora (sin red, sin mirar la hora: es para verlo; solo con «todos»). El común es un toque; el ajuste, tres pausados; el de cada mil bloques, dos toques y tres farolitos.</p>
+    <div class="guia-fila" id="guia-toque" role="group" aria-label="Probar el toque del bloque">
+      <button type="button" class="secundario" data-toque="comun">Probar el toque del bloque</button>
+      <button type="button" class="enlace" data-toque="mil">El de cada mil bloques</button>
+      <button type="button" class="enlace" data-toque="ajuste">El del ajuste</button>
+    </div>
   </section>
 
   <section aria-labelledby="g-almanaque">

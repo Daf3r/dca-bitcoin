@@ -99,6 +99,7 @@
 <link rel="modulepreload" href="/arte-sellos.js">
 <link rel="modulepreload" href="/medir.js">
 <link rel="modulepreload" href="/pelicula.js">
+<link rel="modulepreload" href="/red.js">
 <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -126,6 +127,10 @@
   <symbol id="i-libro" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.6 4 5v13c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5zM12 6.5v13"/></symbol>
   <symbol id="i-reproducir" viewBox="0 0 24 24"><path d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10-6.4a.8.8 0 0 0 0-1.4l-10-6.4a.8.8 0 0 0-1.2.7Z" fill="currentColor"/></symbol>
   <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z" fill="currentColor"/></symbol>
+  <symbol id="i-campanario" viewBox="0 0 24 24"><path d="M12 2v3M10.5 3.5h3M6.5 11Q6.5 5.5 12 5.5T17.5 11M5.5 11h13M6.5 11v10h11V11M9.5 21v-5.5a2.5 2.5 0 0 1 5 0V21M12 13v.5"/></symbol>
+  <!-- (Campamento 60) Un bloque de la red: tres caras, como las de la montaña (arriba al sol, izquierda a media luz, derecha en sombra).
+       No es un icono de línea: sus caras toman el color de la piedra (o del bronce, el último) por variables. -->
+  <symbol id="red-cubo" viewBox="0 0 16 18" overflow="visible"><path class="cb-t" d="M0 4.5 8 .5l8 4-8 4Z"/><path class="cb-l" d="M0 4.5l8 4v9l-8-4Z"/><path class="cb-r" d="m8 8.5 8-4v9l-8 4Z"/></symbol>
 </svg>
 <section class="escena" aria-labelledby="t-saldo">
   <div class="montana" id="montana"></div>
@@ -159,6 +164,9 @@
   <div class="tv-fiesta tv-tarjeta" id="tv-fiesta" hidden aria-live="polite"><small id="tvf-k"></small><b id="tvf-txt"></b><span id="tvf-sub"></span><span class="tvf-brasas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
   <div class="tv-sismo tv-tarjeta" id="tv-sismo" role="img" aria-label="" hidden></div>
   <p class="tv-pie tv-tarjeta" id="tv-ultimo" aria-live="polite"><span class="tvu-k" id="tvu-k"></span><span class="tvu-v" id="tvu-v"></span></p>
+  <!-- (Campamento 60) El nodo en la tele, sin caja: la altura escrita en el cielo sobre la torre que toca (con la voz del saldo, a la mitad de
+       su tamaño) y la fecha de la red, que cambia cada 20 s. El camino de los bloques va por el suelo, en la escena (red.js, tv.js). -->
+  <div class="tv-red tv-tarjeta" id="tv-red" hidden><p class="tvb-k">Último bloque</p><p class="tvb-v" id="tvred-v"></p><p class="tvb-t" id="tvred-t"></p><p class="tvb-f" id="tvred-f"></p></div>
   <p class="tv-reloj tv-tarjeta" id="tv-reloj"><time class="tvr-t" id="tvr-t"><b id="tvr-h"></b> <small id="tvr-ap"></small></time><span class="tvr-f" id="tvr-f"></span></p>
   <!-- El marco de la historia (idea 32): cada 10 minutos, 40 segundos, uno de los dibujos de «Tu historia» a toda la pantalla. -->
   <section class="tv-marco" id="tv-marco" aria-labelledby="tvm-t" hidden>
@@ -350,6 +358,47 @@
       <div class="extremos" id="extremos"></div>
     </article>
   </section>
+
+  <!-- (Campamento 60) «Pulso de la red»: el nodo de la casa (red.js). Es la campana del pueblo y su color es el bronce. Solo existe si hay nodo
+       (`MEMPOOL_URL`): sin él la sección sigue escondida. Informa y no opina: ni adjetivos ni colores sobre las comisiones o el ritmo, las
+       fechas siempre «aprox.». Sin botones: se pone al día sola. Sin conexión, un renglón en voz baja (#red-vacia). -->
+  <section class="red" id="red" aria-labelledby="t-red" hidden data-p="graficos">
+    <svg class="red-relieve" viewBox="0 0 300 230" aria-hidden="true" focusable="false"><path d="M214 22c34-6 66 12 70 44s-18 58-54 62-70-12-74-44 22-56 58-62Z"/><path d="M204-4c50-10 100 16 106 64s-30 86-84 92-104-18-110-66S150 6 204-4Z"/><path d="M190-34c68-14 136 22 144 88s-40 116-112 124-142-24-150-90S118-20 190-34Z"/><path d="M176-64c86-18 172 28 182 112s-50 146-142 156-180-30-190-114S84-46 176-64Z"/><path d="M226 50c18-3 34 6 36 22s-9 30-28 32-36-6-38-22 11-29 30-32Z"/></svg>
+    <div class="red-cab">
+      <div><h2 id="t-red">Pulso de la red</h2><p class="red-fuente" data-libro="desde el nodo del libro">desde tu nodo</p></div>
+      <!-- El emblema: el campanario de la torre del pueblo (sus dos caras, la cúpula de teja, el arco y la campana de bronce). Cuando llega
+           un bloque con la tarjeta a la vista, la campana se mece una vez. -->
+      <svg class="red-emblema" viewBox="0 0 64 74" aria-hidden="true" focusable="false">
+        <path class="em-cruz" d="M32 1.5V11M28 5h8"/>
+        <path class="em-teja-l" d="M15 30Q15 11 32 11V30Z"/><path class="em-teja-s" d="M32 11Q49 11 49 30H32Z"/>
+        <path class="em-cornisa" d="M11 30h42v4H11Z"/>
+        <path class="em-cal-l" d="M14 34h18v40H14Z"/><path class="em-cal-s" d="M32 34h18v40H32Z"/>
+        <path class="em-arco" d="M22 68V49Q22 39 32 39T42 49V68Z"/>
+        <g class="em-mece"><path class="em-yugo" d="M32 40.5V46"/><path class="em-campana" d="M24.5 62Q26.5 59.5 27 54Q27.8 45.5 32 45.5T37 54Q37.5 59.5 39.5 62Z"/><path class="em-brillo" d="M28.8 59.5Q29.4 49.5 32 47.2V59.5Z"/><circle class="em-badajo" cx="32" cy="63.6" r="1.9"/></g>
+      </svg>
+    </div>
+    <div class="red-cuerpo">
+      <div class="red-bloque">
+        <p class="red-k">Último bloque</p>
+        <p class="red-v" id="red-v"></p>
+        <p class="red-t" id="red-t"></p>
+        <div class="red-ultima" id="red-ultima">
+          <svg class="red-hora" id="red-hora" role="img" aria-label=""></svg>
+          <p class="red-pie" aria-hidden="true"><span>hace 1 h</span><b id="red-n"></b><span>ahora</span></p>
+        </div>
+      </div>
+      <div class="red-com" id="red-com">
+        <p class="red-k">Comisiones ahora <span>(sat/vB)</span></p>
+        <dl class="red-fichas"><div><dt>próximo bloque</dt><dd id="red-c0"></dd></div><div><dt>en unos 30 min</dt><dd id="red-c1"></dd></div><div><dt>en 1 h o más</dt><dd id="red-c2"></dd></div></dl>
+      </div>
+      <div class="red-fechas" id="red-fechas">
+        <p class="red-k">Fechas de la red</p>
+        <ul class="red-lista" id="red-lista" role="list"></ul>
+      </div>
+    </div>
+    <p class="red-hoy" id="red-hoy" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-campanario"/></svg><span id="red-hoy-t"></span></p>
+  </section>
+  <p class="red vacia" id="red-vacia" hidden data-p="graficos"><b>Pulso de la red.</b> <span id="red-vacia-t"></span></p>
   </div>
 
   <div class="col-lateral">
@@ -789,7 +838,7 @@
     <p class="dc-nota sis-rg-res" id="sis-rg-res" role="status"></p>
     <!-- Probar la celebración (antes «vista previa temporal» en el menú; campamento 20): la animación con datos de prueba. No guarda nada ni queda en el Historial. -->
     <h3 id="dc-previa-t">Probar la celebración</h3>
-    <p class="dc-nota">La animación de una compra, una etapa o un hito (con la fiesta del pueblo) y la del halving, con datos de prueba. No guarda nada ni queda en el Historial.</p>
+    <p class="dc-nota">La animación de una compra, una etapa o un hito (con la fiesta del pueblo) y las de la red (el halving y el bloque un millón), con datos de prueba. No guarda nada ni queda en el Historial.</p>
     <div class="dc-previa" id="dc-previa" role="group" aria-labelledby="dc-previa-t">
       <button type="button" data-previa="compra">Compra</button>
       <button type="button" data-previa="paso">Etapa</button>
@@ -798,6 +847,7 @@
       <button type="button" data-previa="epico">1 BTC</button>
       <button type="button" data-previa="constancia">Constancia</button>
       <button type="button" data-previa="halving">Halving</button>
+      <button type="button" data-previa="millon">El bloque un millón</button>
     </div>
   </div>
   <div class="dc-historial" id="dc-hist" hidden>
@@ -1042,7 +1092,7 @@
 <div class="me-pildora" id="me-pildora" aria-hidden="true" hidden><b id="me-pi-t"></b><small id="me-pi-c"></small><i class="me-barra"><i id="me-barra"></i></i></div>
 <p class="sr" id="me-sr" role="status"></p>
 
-<div class="hito-cel" id="hito-cel" hidden aria-live="polite"><p><span class="hc-lacre" id="hc-lacre" aria-hidden="true"></span><small id="hc-k">Nueva etapa</small><b id="hc-txt"></b></p></div>
+<div class="hito-cel" id="hito-cel" hidden aria-live="polite"><p><span class="hc-lacre" id="hc-lacre" aria-hidden="true"></span><small id="hc-k">Nueva etapa</small><b id="hc-txt"></b><span class="hc-sub" id="hc-sub" hidden></span></p></div>
 <div class="aviso" id="aviso" role="status" hidden><span id="aviso-txt"></span><button type="button" class="enlace" id="aviso-btn" hidden></button></div>
 </body>
 </html>

@@ -2621,8 +2621,8 @@ export function escalaFiesta(m) {
   const r = rangoEtapa(m);
   return r === 'campamento' ? (m >= 1e6 ? 'campamento' : 'principal') : r;
 }
-/** Cuánto dura cada escala, en ms (24 s campamento · 12 s etapa principal y halving · 6 s intermedia, sobria). */
-export const MS_FIESTA = { campamento: 24_000, principal: 12_000, halving: 12_000, intermedia: 6000 };
+/** Cuánto dura cada escala, en ms (24 s campamento · 12 s etapa principal y halving · 6 s intermedia, sobria · 18 s la noche del millón, 60). */
+export const MS_FIESTA = { campamento: 24_000, principal: 12_000, halving: 12_000, intermedia: 6000, millon: 18_000 };
 /** (59) Hasta nueve vecinos en la fiesta de un hito (el tope de un día cualquiera sigue en ocho: `arte-vecinos.js: MAX_VECINOS`). */
 export const MAX_VECINOS_FIESTA = 9;
 /**
@@ -2630,25 +2630,29 @@ export const MAX_VECINOS_FIESTA = 9;
  * y los farolitos despegan), el clímax (cohetes, brazos arriba en la plaza y en la cumbre) y el cierre (chocolate en la plaza; queda el
  * farol del hito)— a la escala de `escala`. Devuelve `{ ms, pasos, farol }`: `pasos`, en orden de tiempo, cada uno `{ en, que, … }` con
  * `que` de entre `campana` ({ toques }), `vecinos` ({ cuadro }: 'salen', 'rueda', 'arriba', 'tres', 'chocolate'), `faroles`
- * ({ n, dura }), `cohetes` ({ n }), `cumbre` (los osos de arriba dan su saltito) y `tu` («Tú» levanta los brazos).
+ * ({ n, dura, apagan?, hilera? }), `cohetes` ({ n }), `cumbre` (los osos de arriba dan su saltito) y `tu` («Tú» levanta los brazos).
+ * (Campamento 60) Las dos de la red, sin «Tú» ni la cumbre: el **halving** sube ocho farolitos y, a media altura, cuatro se apagan
+ * (`apagan: 4`: la mitad, contada con luz); **la noche del millón** (`millon`, 18 s, una sola vez) es la escala de un campamento sin
+ * «Tú» ni cumbre: tres toques, la rueda, brazos arriba, un cohete, chocolate y diez farolitos en hilera, uno por cada cien mil, que
+ * suben como una escalera de luz (`hilera: true`; el décimo, de oro).
  * - `noche` (22:00 a 5:00): en el pueblo no hay nadie (regla del 35): sin vecinos; la campana, los farolitos y los cohetes sí.
  * - `lluvia` (las tardes de la lluviosa): sin farolitos.
  * - `efectos`: con «esenciales», cuadros quietos a saltos y un cohete que aparece y se apaga (sin farolitos volando); con «ninguno», nada
  *   (el estado final: la tarjeta y el farol).
  * - `ancho`: el de la escena; en el teléfono (< 700 px) el clímax es cielo y cumbre: tres cohetes como mucho.
  * - `conTu`: solo quien anota; para quien solo mira «Tú» no sale. El halving nunca lleva a «Tú» ni los brazos de la cumbre.
- * @param {'campamento' | 'principal' | 'intermedia' | 'halving'} escala
+ * @param {'campamento' | 'principal' | 'intermedia' | 'halving' | 'millon'} escala
  * @param {{ noche?: boolean, lluvia?: boolean, efectos?: string, ancho?: number, conTu?: boolean }} [o]
- * @returns {{ ms: number, farol: boolean, pasos: Array<{ en: number, que: string, toques?: number, cuadro?: string, n?: number, dura?: number }> }}
+ * @returns {{ ms: number, farol: boolean, pasos: Array<{ en: number, que: string, toques?: number, cuadro?: string, n?: number, dura?: number, apagan?: number, hilera?: boolean }> }}
  */
 export function guionFiesta(escala, { noche = false, lluvia = false, efectos = 'todos', ancho = 390, conTu = false } = {}) {
   const farol = escala !== 'intermedia';
   if (efectos === 'ninguno') return { ms: 0, farol, pasos: [] };
   const ms = MS_FIESTA[escala], tel = ancho < 700, quieto = efectos !== 'todos', red = escala === 'halving';
-  /** @type {Array<{ en: number, que: string, toques?: number, cuadro?: string, n?: number, dura?: number }>} */
+  /** @type {Array<{ en: number, que: string, toques?: number, cuadro?: string, n?: number, dura?: number, apagan?: number, hilera?: boolean }>} */
   const pasos = [];
   const vec = (/** @type {number} */ en, /** @type {string} */ cuadro) => { if (!noche) pasos.push({ en, que: 'vecinos', cuadro }); };
-  const far = (/** @type {number} */ en, /** @type {number} */ n, /** @type {number} */ dura) => { if (!lluvia && !quieto && n) pasos.push({ en, que: 'faroles', n, dura }); };
+  const far = (/** @type {number} */ en, /** @type {number} */ n, /** @type {number} */ dura, /** @type {{ apagan?: number, hilera?: boolean }} */ mas = {}) => { if (!lluvia && !quieto && n) pasos.push({ en, que: 'faroles', n, dura, ...mas }); };
   const coh = (/** @type {number} */ en, /** @type {number} */ n) => { pasos.push({ en, que: 'cohetes', n: quieto ? 1 : n }); };
   if (escala === 'campamento') {
     pasos.push({ en: 0, que: 'campana', toques: 3 }); vec(0, 'salen');
@@ -2656,9 +2660,17 @@ export function guionFiesta(escala, { noche = false, lluvia = false, efectos = '
     vec(10_000, 'arriba'); coh(10_000, tel ? 3 : 5); pasos.push({ en: 10_000, que: 'cumbre' });
     if (conTu) pasos.push({ en: 10_000, que: 'tu' });
     vec(16_000, 'chocolate');
+  } else if (escala === 'millon') {
+    // (60) La noche del millón: una sola vez. Tres toques, salen, la rueda y el bombo, la escalera de diez farolitos, brazos arriba en la
+    // plaza, un cohete y chocolate; sin «Tú» ni la cumbre (es de la red, no del libro).
+    pasos.push({ en: 0, que: 'campana', toques: 3 }); vec(0, 'salen');
+    vec(4000, 'rueda'); far(4000, 10, 13_000, { hilera: true });
+    vec(9000, 'arriba'); coh(9000, 1);
+    vec(13_000, 'chocolate');
   } else if (escala === 'principal' || red) {
     pasos.push({ en: 0, que: 'campana', toques: 2 }); vec(0, 'salen');
-    vec(2500, red ? 'rueda' : 'rueda5'); far(2500, red ? 4 : 3, 8500);
+    // (60) En el halving suben ocho y, a media altura, cuatro se apagan: la mitad.
+    vec(2500, red ? 'rueda' : 'rueda5'); if (red) far(2500, 8, 8500, { apagan: 4 }); else far(2500, 3, 8500);
     vec(5000, red ? 'arriba' : 'arriba5'); coh(5000, 1);
     if (!red) { pasos.push({ en: 5000, que: 'cumbre' }); if (conTu) pasos.push({ en: 5000, que: 'tu' }); }
   } else {
@@ -2691,7 +2703,7 @@ export function palmasFiesta({ W, H, n, tu, cumbre, techo = 0, k = 1, tv = false
  * (59) La fiesta que toca ver ahora con lo que dice el servidor (`/api/fiesta`: { dia, hito: { meta, rango, id } | null, halving }) y lo
  * que este aparato ya vio (`vista`: sus marcas opacas, «día#id» separadas por espacios, sin cifras). Al abrir, la familia ve la fiesta de un campamento o de una
  * etapa principal de hoy (la intermedia, sobria, solo la ve quien anota); el halving, una vez. null si no hay nada nuevo.
- * @param {{ dia?: string, hito?: { meta: number, rango?: string, id: number } | null, halving?: boolean } | null | undefined} f
+ * @param {{ dia?: string, hito?: { meta: number, rango?: string, id: number } | null, halving?: boolean, halving_altura?: number } | null | undefined} f
  * @param {string} vista
  * @param {string} hoy
  * @returns {{ escala: 'campamento' | 'principal' | 'halving', meta: number | null, marca: string } | null}
@@ -2703,7 +2715,10 @@ export function fiestaPorVer(f, vista, hoy) {
     const marca = `${f.dia}#${h.id}`;
     if (!visto.includes(marca)) return { escala: /** @type {'campamento' | 'principal'} */ (escalaFiesta(h.meta)), meta: h.meta, marca };
   }
-  if (f.halving && !visto.includes(`${f.dia}#halving`)) return { escala: 'halving', meta: null, marca: `${f.dia}#halving` };
+  // (60) El halving de `HALVING_FECHA` (el respaldo manual) usa la marca del nodo (`red#<altura>`): nunca hay dos fiestas. La de antes
+  // («día#halving») cuenta como vista.
+  const mh = `red#${f.halving_altura ?? 1_050_000}`;
+  if (f.halving && !visto.includes(mh) && !visto.includes(`${f.dia}#halving`)) return { escala: 'halving', meta: null, marca: mh };
   return null;
 }
 /**
@@ -2712,6 +2727,20 @@ export function fiestaPorVer(f, vista, hoy) {
  * @param {string} hoy
  */
 export const farolDelHito = (f, hoy) => Boolean(f && f.dia === hoy && ((f.hito && escalaFiesta(f.hito.meta) !== 'intermedia') || f.halving));
+/**
+ * (60) Lo que el aparato recuerda de las fiestas (`libro.fiestas`): las marcas de hoy («día#id») y, aparte, las de la red (`red#<altura>`,
+ * que valen más de un día: el halving y el millón se ven también al día siguiente si llegaron de noche). De estas, las ocho últimas.
+ * Devuelve la lista nueva con `marca` añadida. Pura.
+ * @param {string} vista
+ * @param {string} marca
+ * @param {string} hoy
+ * @returns {string}
+ */
+export function marcasFiesta(vista, marca, hoy) {
+  const lista = (vista || '').split(' ').filter((x) => x && x !== marca);
+  const red = lista.filter((x) => x.startsWith('red#')).slice(-7);
+  return [...lista.filter((x) => x.startsWith(`${hoy}#`)), ...red, marca].join(' ');
+}
 
 // ------------------------------------------------------------------ (Campamento E) el precio, a su ritmo: el ánimo del valle
 /**
@@ -2811,3 +2840,171 @@ export function animoDelValle(historico, hoy = hoyISO()) {
   const ult = dias.at(-1);
   return ult && ult.fecha >= diasAntes(hoy, 3) ? ult.animo : 'calma';
 }
+
+// ---------------------------------------------------------------------------------------------
+// Campamento 60 · El nodo: la red de Bitcoin desde el nodo de la casa. Todo informa y nada opina: ningún adjetivo sobre las comisiones ni
+// sobre el ritmo, las fechas siempre «aprox.» y nada se colecciona. Puras (la prueba las recorre).
+// ---------------------------------------------------------------------------------------------
+
+/** Cada cuántos bloques hay un halving. */
+export const HALVING_CADA = 210_000;
+/** De lo más común a lo más raro (la precedencia de `tipoBloque`). */
+export const RAREZA_BLOQUE = ['', 'mil', 'ajuste', 'halving', 'millon'];
+/**
+ * Qué es un bloque, con la precedencia escrita: el 1,000,000 › el halving (múltiplo de 210,000) › el ajuste de dificultad (múltiplo de
+ * 2,016) › el múltiplo de 1,000 › nada. 1,000,000 y 1,050,000 son múltiplos de 1,000 (manda lo más raro); 1,008,000 es a la vez ajuste y
+ * múltiplo de 1,000 (cada 126,000): manda el ajuste. El servidor tiene la misma (`server.tipo_bloque`).
+ * @param {number} h
+ * @returns {'' | 'mil' | 'ajuste' | 'halving' | 'millon'}
+ */
+export function tipoBloque(h) {
+  if (!Number.isInteger(h) || h <= 0) return '';
+  if (h === 1_000_000) return 'millon';
+  if (h % HALVING_CADA === 0) return 'halving';
+  if (h % 2016 === 0) return 'ajuste';
+  return h % 1000 === 0 ? 'mil' : '';
+}
+/**
+ * El más raro de los bloques que llegaron entre dos alturas (`desde`, `hasta`]: si entre dos consultas llegaron varios, se hace un solo
+ * gesto, el del más raro. Sin mirar uno por uno: solo los múltiplos que caen dentro.
+ * @param {number} desde
+ * @param {number} hasta
+ * @returns {'' | 'mil' | 'ajuste' | 'halving' | 'millon'}
+ */
+export function tipoEntre(desde, hasta) {
+  if (!(Number.isInteger(desde) && Number.isInteger(hasta)) || hasta <= desde) return '';
+  /** @type {'' | 'mil' | 'ajuste' | 'halving' | 'millon'} */
+  let mejor = '';
+  const sube = (/** @type {'' | 'mil' | 'ajuste' | 'halving' | 'millon'} */ t) => { if (RAREZA_BLOQUE.indexOf(t) > RAREZA_BLOQUE.indexOf(mejor)) mejor = t; };
+  for (const paso of [1000, 2016, HALVING_CADA]) {
+    // Los dos más altos de cada serie bastan (un múltiplo de 1,000 que además es ajuste cuenta como ajuste: se mira también el anterior).
+    for (let h = Math.floor(hasta / paso) * paso, k = 0; h > desde && k < 3; h -= paso, k++) sube(tipoBloque(h));
+  }
+  if (desde < 1_000_000 && hasta >= 1_000_000) sube('millon');
+  return mejor;
+}
+/**
+ * «hace un momento» (menos de un minuto, o una hora adelantada: la pone quien mina), «hace N min», «hace N h» (desde 90 minutos,
+ * redondeado), «hace N días» (desde 48 horas). `s`: los segundos desde entonces.
+ * @param {number} s
+ */
+export function haceRato(s) {
+  if (!Number.isFinite(s) || s < 60) return 'hace un momento';
+  const m = Math.round(s / 60);
+  if (m < 90) return `hace ${m} min`;
+  const h = Math.round(m / 60);
+  if (h < 48) return `hace ${h} h`;
+  return `hace ${Math.round(h / 24)} días`;
+}
+/**
+ * La fecha aproximada de un bloque de la red (el ajuste, el bloque 1,000,000, el halving): nunca un día exacto mientras esté lejos, y el
+ * porcentaje o el «adelantado/atrasado» no se dicen (se leerían como pronóstico). «en la próxima hora» (menos de 6 bloques), «en unas N
+ * horas» (menos de 48 h), «en unos N días» (2 a 13), «en unas N semanas» (14 a 60 días), «aprox. mayo de 2027» (más de 60 días); «hoy»
+ * el día que pasa (`faltan` 0). `ts` y `ahora`, en segundos.
+ * @param {number | null | undefined} ts
+ * @param {number} ahora
+ * @param {number} faltan
+ * @returns {string}
+ */
+export function fechaAprox(ts, ahora, faltan) {
+  if (faltan === 0) return 'hoy';
+  if (Number.isFinite(faltan) && faltan < 6) return 'en la próxima hora';
+  const t = Number.isFinite(ts) && /** @type {number} */ (ts) > ahora ? /** @type {number} */ (ts) : ahora + Math.max(0, faltan) * 600;
+  const h = (t - ahora) / 3600, d = h / 24;
+  if (h < 1.5) return 'en la próxima hora';
+  if (h < 47.5) return `en unas ${Math.round(h)} horas`;
+  if (d < 13.5) return `en unos ${Math.max(2, Math.round(d))} días`;
+  if (d <= 60) return `en unas ${Math.round(d / 7)} semanas`;
+  const f = new Date((t - 6 * 3600) * 1000); // el mes de El Salvador (UTC−6, sin horario de verano)
+  return `aprox. ${MESES_L[f.getUTCMonth()]} de ${f.getUTCFullYear()}`;
+}
+/**
+ * Dónde va cada bloque de «la última hora» en su regla: `x` de 0 (hace 1 h) a 1 (ahora), del más alto al más bajo; `ultimo` el primero (el
+ * de bronce). Una hora adelantada (hasta 2 h: lo que la red admite) va en «ahora»; lo de más de una hora atrás, fuera. Nunca NaN.
+ * @param {Array<number> | null | undefined} hora las horas, en segundos, del bloque más alto al más bajo
+ * @param {number} ahora
+ * @returns {Array<{ x: number, ultimo: boolean }>}
+ */
+export function puntosUltimaHora(hora, ahora) {
+  if (!Array.isArray(hora) || !Number.isFinite(ahora)) return [];
+  return hora.filter((t) => Number.isFinite(t) && t >= ahora - 3600 && t <= ahora + 7200)
+    .map((t, i) => ({ x: Math.round(Math.min(1, Math.max(0, 1 - (ahora - t) / 3600)) * 10_000) / 10_000, ultimo: i === 0 }));
+}
+/** «8 bloques en la última hora», «1 bloque…», «Ningún bloque en la última hora». */
+export const textoUltimaHora = (/** @type {number} */ n) => (n ? `${entero(n)} ${n === 1 ? 'bloque' : 'bloques'} en la última hora` : 'Ningún bloque en la última hora');
+/** Una comisión (sat/vB) como texto: entera, o con un decimal si la trae. */
+export const textoComision = (/** @type {number} */ x) => (Number.isInteger(x) ? entero(x) : x.toLocaleString('en-US', { maximumFractionDigits: 1 }));
+/**
+ * La línea del día raro de la tarjeta (solo ese día), en tres trozos: lo de antes, lo que va en negrita y lo de después.
+ * @param {{ tipo: string, altura: number }} r
+ * @returns {[string, string, string]}
+ */
+export function lineaHoyRed(r) {
+  const b = `bloque ${entero(r.altura)}`;
+  if (r.tipo === 'millon') return ['Hoy la red llegó al ', b, '.'];
+  if (r.tipo === 'halving') return ['Hoy fue el halving (', b, ').'];
+  if (r.tipo === 'ajuste') return ['Hoy la red ajustó su dificultad (', b, ').'];
+  return ['Hoy la red pasó el ', b, '.'];
+}
+/**
+ * Dos respuestas de `/api/red` en distintos procesos del servidor pueden traer alturas distintas: la que se enseña nunca va hacia atrás.
+ * Devuelve la que vale (la nueva, salvo que traiga una altura menor que la de antes).
+ * @template {{ bloque?: { altura: number } | null } | null | undefined} T
+ * @param {T} antes
+ * @param {T} nueva
+ * @returns {T}
+ */
+export function redVigente(antes, nueva) {
+  const a = antes?.bloque?.altura, n = nueva?.bloque?.altura;
+  return typeof a === 'number' && typeof n === 'number' && n < a ? antes : nueva;
+}
+/**
+ * ¿Suena la campana por un bloque que acaba de llegar? Solo si la altura subió entre **dos respuestas «al día» seguidas de este aparato,
+ * con menos de 3 minutos entre una y otra** (un salto al volver de un rato sin mirar no es un bloque nuevo), como mucho una vez cada 10
+ * minutos, y si se puede (`puede`: «todos», la página visible, la escena a la vista, la hora y el día lo dejan, sin fiesta, sin nadie
+ * caminando, sin la película). Si entre las dos llegaron varios, el gesto del más raro. El halving y el millón no son un toque: los trae
+ * `hoy` como fiesta (`'fiesta'`). '' si no. `ms`: cuándo llegó cada respuesta a este aparato.
+ * @param {{ previa: { estado: string, altura: number, ms: number } | null, actual: { estado: string, altura: number, ms: number }, ultimoToque?: number, puede?: boolean }} o
+ * @returns {'' | 'comun' | 'ajuste' | 'mil' | 'fiesta'}
+ */
+export function toqueDeBloque({ previa, actual, ultimoToque = 0, puede = true }) {
+  if (!previa || !actual || previa.estado !== 'al-dia' || actual.estado !== 'al-dia') return '';
+  if (!(actual.altura > previa.altura) || !(actual.ms - previa.ms >= 0 && actual.ms - previa.ms < 180_000)) return '';
+  const t = tipoEntre(previa.altura, actual.altura);
+  if (t === 'halving' || t === 'millon') return 'fiesta';
+  if (!puede || (ultimoToque && actual.ms - ultimoToque < 600_000)) return '';
+  return t || 'comun';
+}
+/**
+ * El eco al abrir: si el último bloque llegó hace menos de 90 s, la campana da su toque una vez al entrar. Sin recortar: una hora
+ * adelantada (la pone quien mina) no da eco; mejor callar que sonar en cada apertura.
+ * @param {{ estado?: string, ahora?: number, bloque?: { ts?: number | null } | null } | null | undefined} red
+ * @returns {boolean}
+ */
+export function ecoAlAbrir(red) {
+  const t = red?.bloque?.ts, a = red?.ahora;
+  return red?.estado === 'al-dia' && typeof t === 'number' && typeof a === 'number' && a - t >= 0 && a - t < 90;
+}
+/**
+ * Lo raro de la red que este aparato aún no vio hoy (de `/api/red`: `hoy`), lo más raro primero: el millón y el halving (la fiesta del
+ * pueblo) y el múltiplo de 1,000 (dos toques y tres farolitos; solo de 5:00 a 22:00, el pueblo duerme). El ajuste no se ve al abrir (es
+ * técnico: quien no estaba lo lee en la tarjeta). La marca, opaca: `red#<altura>`. null si no hay nada.
+ * @param {{ hoy?: Array<{ tipo: string, altura: number }> } | null | undefined} red
+ * @param {string} vista las marcas del aparato (`libro.fiestas`)
+ * @param {number} hora la hora del día (0–24)
+ * @returns {{ tipo: 'millon' | 'halving' | 'mil', altura: number, marca: string } | null}
+ */
+export function redPorVer(red, vista, hora) {
+  const visto = (vista || '').split(' ');
+  const lista = (red?.hoy ?? []).filter((r) => ['millon', 'halving', 'mil'].includes(r.tipo) && Number.isInteger(r.altura) && !visto.includes(`red#${r.altura}`))
+    .filter((r) => r.tipo !== 'mil' || (hora >= 5 && hora < 22))
+    .sort((a, b) => RAREZA_BLOQUE.indexOf(b.tipo) - RAREZA_BLOQUE.indexOf(a.tipo));
+  const r = lista[0];
+  return r ? { tipo: /** @type {'millon' | 'halving' | 'mil'} */ (r.tipo), altura: r.altura, marca: `red#${r.altura}` } : null;
+}
+/**
+ * Si queda encendido el farol del hito por la red: el halving o el millón de hoy, ya vistos en este aparato.
+ * @param {{ hoy?: Array<{ tipo: string, altura: number }> } | null | undefined} red
+ * @param {string} vista
+ */
+export const farolDeLaRed = (red, vista) => (red?.hoy ?? []).some((r) => (r.tipo === 'halving' || r.tipo === 'millon') && (vista || '').split(' ').includes(`red#${r.altura}`));
