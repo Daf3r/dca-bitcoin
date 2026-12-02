@@ -4,6 +4,8 @@ Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md). El diseño, entero y vi
 
 **El nodo es la campana del pueblo, y su color es el bronce.** Todo sale del nodo de la casa (`MEMPOOL_URL`) y de ninguna otra parte; lo ve toda la familia igual («tu nodo» / «el nodo del libro»); informa y no opina.
 
+*(2 dic 2026, pulido de Fable: la tarjeta ganó el pulso —la línea de latidos y su punto vivo—, el minutero, la emisión y el porcentaje de cada fecha. Ver [50 · «Además del paisaje»](50-cambios-grandes-al-paisaje.md).)*
+
 ## Lo hecho
 - **Servidor** (`app/server.py`, sección «el nodo de la casa»):
   - `MEMPOOL_URL` (solo `http(s)`, sin barra final; mal escrita se ignora y se avisa sin el valor) y `MEMPOOL_CABECERAS` (JSON de cabeceras de texto, para Cloudflare Access; mal escrito se ignora entero; nunca al registro ni a ninguna respuesta). `_get_json` gana `cabeceras`, que solo se pasa si las hay. **La dirección del servidor público salió del código** (la constante `MEMPOOL`): una prueba la busca en `app/*.py`.

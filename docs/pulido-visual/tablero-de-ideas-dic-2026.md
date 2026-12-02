@@ -13,14 +13,15 @@ Además, lo que ya se sabe de oficio (sin fuente concreta): los relojes y widget
 
 ## Ideas que se tomaron, traducidas
 1. **El pulso es un pulso.** La tarjeta se llama «Pulso de la red» y no tenía ninguno. → Una **línea de latidos** de bronce a lo largo de la última hora: plana cuando no pasa nada y con un pico en el minuto de cada bloque; los bloques de piedra siguen encima. Es la firma de la tarjeta.
-2. **Un anillo que dice cuánto falta.** De los widgets. → **Los anillos de las fechas de la red**: el ajuste, el bloque un millón y el halving, cada uno un anillo de bronce con su porcentaje dentro, en vez de tres barras iguales.
+2. **Un anillo que dice cuánto falta.** De los widgets. → **El minutero**: diez cuentas de bronce, una por minuto desde el último bloque (la red apunta a uno cada diez), y **el porcentaje recorrido** en cada fecha de la red. Los anillos como tales no entraron: tres anillos más tres barras decían lo mismo dos veces.
 3. **El bloque como pieza física.** De los exploradores. → Ya estaba (los cubos de piedra, el último de bronce). Se añade **la emisión**: cuántas monedas existen ya de los 21 millones y la recompensa de cada bloque, con las eras de los halvings como tramos de una barra tallada. Todo sale de la altura: no pide nada más al nodo.
 4. **Contención de color.** → El bronce sigue siendo el único color del nodo; nada dice «bueno» ni «malo», ni las comisiones ni el ritmo.
-5. **La pestaña activa, por más de una señal.** → En el dock la activa ya tenía fondo, peso y rayita; se le añade **su dibujo lleno** (los demás, en línea) y un **gesto al tocar** (la píldora se hunde un punto), y el botón «Anotar» gana relieve.
-6. **Una tarjeta, una pregunta; el vacío explica.** → En «Historia» y en las tarjetas: títulos con su subtítulo de una línea y estados vacíos que dicen qué aparecerá.
+5. **La pestaña activa, por más de una señal.** → En el dock la activa ya tenía fondo, peso, su dibujo lleno y la rayita; ahora además **se levanta un punto** (filo de luz y sombra corta) y todo **responde al tocar** (la pestaña y «Anotar» se hunden un punto). «Anotar» gana volumen.
+6. **Respuesta inmediata al tocar**, en toda la app. → El botón secundario, «Guardar» y el selector de «Tu historia» se hunden al pulsarlos; la fila de «Movimientos» bajo el puntero se marca.
 
 ## Lo que no se tomó (y por qué)
 - **Vidrio esmerilado y desenfoques** (muy de moda en barras flotantes): lo prohíbe el rendimiento medido en el iPhone (`backdrop-filter`).
 - **Bandas de comisiones de colores** (verde a rojo): dirían «barato» o «caro». La app informa y no recomienda.
 - **Bloques «proyectados»** (lo que viene en la mempool): pide más datos del nodo y es terreno de un explorador, no de un libro de familia.
 - **Gráficos en vivo que se mueven siempre**: una sola animación pequeña por tarjeta, y solo con la tarjeta a la vista.
+- **«Una tarjeta, una pregunta; el vacío explica»** aplicado a «Historia», «Tu cuenta» y las hojas: se miró y no se hizo en esta tanda (pide su campamento; ver el [50](../campamentos/50-cambios-grandes-al-paisaje.md), «Lo que no se hizo»).

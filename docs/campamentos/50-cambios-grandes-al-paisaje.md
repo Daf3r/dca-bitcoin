@@ -43,10 +43,38 @@ En la misma tanda, por encargo del dueño a media sesión, se pulieron **el nodo
 - **`data-orilla` aparte de `data-valle`**: las poses del 45 tienen pruebas con su texto exacto; no se tocan.
 - **207 sin mover la montaña**: velo fino y 8 px de calle. Vale también para 390×664 (la pantalla de referencia del banco): no cambia un nodo ni la geometría del sendero, de «Tú» o de los osos.
 - **Nada apagado**: las dos costumbres nuevas, en `true`.
-- **«Qué hay de nuevo»**: `2026-12-zl` (cinco frases).
+- **«Qué hay de nuevo»**: `2026-12-zl` (cinco frases; resume también el pulso del nodo y los menús). Cabe a 360×640 sin desplazar: el diálogo mide 472 px (con letra grande, 542; `scrollHeight` = `clientHeight`). Con seis frases medía 646 y desplazaba: por eso son cinco.
 
 ## Lo que pesa (medido)
-MEDIDAS_BANCO
+Banco `--rapido`, entero (390×664, mil compras; los 91 momentos del teléfono, los 51 de pantallas anchas y los 29 de la tele), en el mismo sandbox. **«Después» está medido; «antes» es lo medido menos lo que se añadió** (el banco entero de `origin/main` no se corrió aquí: tarda más de dos horas con la máquina cargada). La diferencia sí está medida en directo, contando los nodos de la escena en la base y en la rama (10 mar 2027, por pestañas, a mediodía): 320×568, 720 → 727; 390×664, 750 → 757; 844×390, 744 → 746; y el «día normal» del banco, 821 → 829. En pantallas anchas (la base a mediodía, la rama a las 16:00, con el osezno de la caña): 1440, 810 → 830; 1920, 821 → 845; 2560, 831 → 850.
+
+| | Antes | Después | Tope |
+|---|---|---|---|
+| Teléfono, día normal (25 nov, 12:00) | 821 | **829** | 1100 |
+| Teléfono, Nochebuena 21:00 | 889 | **897** | 1100 |
+| Teléfono, el momento más cargado (la fiesta del hito en Nochebuena a las 23:55) | 970 | **978** | 1100 |
+| Teléfono, valle (el más cargado) | 228 | **236** | 300 |
+| Osos de la cumbre | 38 | 38 | 46 |
+| 1440 px, el más cargado (31 dic) | 966 | **985** | 1100 |
+| 1920 px, el más cargado (31 dic) | 983 | **1002** | 1100 |
+| 2560 px, el más cargado (31 dic) | 978 | **997** | 1100 |
+| La tele (1920×1080), el más cargado (Nochebuena, la cena) | 997 | **1016** | 1100 |
+| La tele, animaciones a la vista (el peor caso) | 21 | 21 | 24 |
+
+- **El teléfono: hasta +8 nodos en cada momento** (el kiosko, 3; el maquilishuat en la terraza, 5; la ceiba ocupa los cinco del árbol de antes; en las pantallas más chicas, algo menos). Por eso cada `declara` del banco sube 8.
+- **Pantallas anchas: +11 a 1440 px y +19 desde 1920** sobre esos 8 (la orilla: madera, cascos, bordas, la red y su malla; el osezno de la caña con su vara, su hilo y su boya; el muelle con su tablado, el farolito, su halo y su reflejo). Los bañistas (+5) solo dos días al año.
+- **Animaciones: ninguna nueva en la escena** (los 171 momentos, iguales por capa). El valle sigue con un actor principal.
+- **0 nodos en el teléfono** de la orilla y del muelle (`test_lib` lo mira: `geoLago` solo da `ancho` desde 1440 px).
+- La montaña no se movió: su `rnd()` se gasta antes de calcular el lago, y el bosque usa su propio azar.
+
+**Lighthouse móvil** (el mismo guion del CI, en este sandbox; base y rama intercaladas): doce corridas de la app de cada lado (cuatro tandas de tres, base y rama una tras otra, sin nada más corriendo).
+
+| | Las doce corridas | Mediana | Media |
+|---|---|---|---|
+| `origin/main` | 61 · 58 · 58 · 65 · 59 · 61 · 64 · 57 · 63 · 64 · 63 · 61 | **61** | 61.2 |
+| esta rama (todo: paisaje, nodo, menús) | 60 · 58 · 62 · 56 · 54 · 63 · 63 · 60 · 59 · 66 · 63 · 60 | **60** | 60.3 |
+
+Un punto de diferencia, dentro del ruido (la base va de 57 a 65 y la rama de 54 a 66): **no se ve una caída que se pueda atribuir**, pero tampoco se puede afirmar que sea cero. Las dos quedan bajo el mínimo del CI (70) en este sandbox, como ya pasaba con `main` ([66](66-plan-y-reparto-despues-del-53.md), §7). La entrada: 87–90 en los dos lados; accesibilidad y buenas prácticas, 100. **Lo decide el CI.**
 
 ## Fuera de los bloques propios (para quien integre)
 - `arte-pueblo.js`: `sitiosPueblo` (`plaza.xr`, `altoK`, `maqui`, `xTope`, `alza`, el `x0` de escritorio y el paso de la primera casa), `lugaresPueblo` (todo lo del núcleo desde `xr`; `lug.kiosko`; `lug.rama` en la ceiba; el sitio de la calle acotado), `pueblo` (la función `plaza` recibe la pieza; el perro y la cruz de mayo desde `pz.x0`; el kiosko, la ceiba y el maquilishuat de la terraza). **El trazo `.v-ig-atrio` lleva también el zócalo del kiosko** (su primer subtrazo es el atrio).
@@ -80,4 +108,15 @@ El dueño pidió, ya empezado el 50, pulir el nodo, los menús y la app («veo m
 - **Lo que no se hizo** (con honestidad): el rediseño a fondo de «Historia», de las tarjetas, de «Tu cuenta» y de las hojas. Mirados en capturas (390 y 1440, claro y oscuro), ya tienen jerarquía y material (64, 62, 57–58); lo que les falta no es de una tarde y pide su campamento, con capturas por componente y sus pruebas (`test_ui` tiene bloques enteros que fijan su geometría).
 
 ## Verificado
-VERIFICADO
+En local, 2 dic 2026, con el estado final de la rama:
+- **`test_lib`**: 1515 comprobaciones, en verde (95 nuevas: el bloque «Campamento 50» y el del pulido del nodo).
+- **`test_ui`, por bloques** (`BLOQUE=…`, uno a uno), en verde: 22, 22B, 22C, pulido del pueblo, pulido de la iglesia, 16, 34, 35, 36, 37, 40, 41, 42, 43, 45, 49, 51, 52, 53C, 54, 55, 59, 60, D, 30, 39b (la tabla del tempo), teléfono acostado, mil compras, identidad, 13C, 57, 20, 62, 63 y 64. Tres fallaron a la primera y se arreglaron: «pulido de la iglesia» (la prueba medía el atrio con el zócalo del kiosko dentro y pedía el pie del maquilishuat en la calle), «40» (a 1440 px, la mesa del recalentado del 25 quedaba bajo la marca de la salida: el sitio de la calle se acotó) y «39b» (el punto vivo del nodo usaba una curva de los tempos de la escena).
+- **axe**: 174 estados en claro y 174 en oscuro, sin violaciones.
+- **El banco** (`--rapido`, entero): todos los topes en verde (ver «Lo que pesa»); nueve momentos pasaban de lo declarado y se repitieron en verde con el `declara` nuevo.
+- **Biome** (0 avisos), **`tsc`**, **`comprobar_recorte`**: en verde.
+- **`test_api`**: en verde hasta «Espacio en disco» (línea 1664), que falla solo en este sandbox, igual que en la base; lo de después no corre aquí (aquí no se tocó el servidor: solo `app/static`).
+- **Capturas** (en el scratchpad de la sesión, `c50/final…`): 390×844, 768×1024, 1440×900, 1920×1080 y 2560×1440, en claro y oscuro, un día de diciembre, una tarde y una noche de marzo; 320×568, 390×664, 360×640 y 844×390 por pestañas; efectos «todos», «esenciales» y «ninguno»; letra grande con alto contraste; como lectora (la misma escena, nodo por nodo); el Sábado de Gloria; la tarjeta del nodo y el dock en claro y oscuro.
+
+**No se corrió aquí**: `test_ui` entero en sus seis partes (los bloques que no están en la lista), los barridos (`rapido` y `PESTANAS=1`), la regresión visual, `test_aleatorio` y `test_push_real`. Los confirma el CI.
+
+**Sin probar aquí** (para el dueño): el iPhone de verdad («Medir este aparato» de día y de noche: la escena del teléfono pesa 8 nodos más y ninguna animación más), Safari/WebKit (el `<svg>` anidado de la línea de latidos con `vector-effect`, la propiedad `translate` de la flechita), y cómo se leen a tamaño real, en el monitor de 1920×1080, el osezno de la caña (unos 14 px) y el farolito del muelle.

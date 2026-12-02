@@ -1,5 +1,7 @@
 # Campamento 62 · Los menús
 
+*(2 dic 2026, pulido de Fable: el dock tiene más material y responde al tocar; solo CSS, sin cambiar tamaños ni columnas. Ver [50 · «Además del paisaje»](50-cambios-grandes-al-paisaje.md).)*
+
 Las propuestas **300, 301, 302, 303 y 304** del diseño de interfaz de Fable (`docs/pulido-visual/mejoras-interfaz/propuestas-interfaz.html`, 24 nov 2026), **aprobadas por el dueño**. Nada se añade a la pantalla: se acorta, se ordena y se arregla. **0 nodos y 0 animaciones nuevas en la escena** (el banco da lo mismo). Un commit por pieza en `claude/vida-62` (sobre `claude/vida-51`).
 
 ## Lo hecho
