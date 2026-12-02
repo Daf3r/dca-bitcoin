@@ -230,6 +230,10 @@ const ANCHOS = [[1440, 900], [1920, 1080], [2560, 1440]].flatMap(([w, h]) => [
   // (E) con el valle en «plaza» y en «abrigo» (los que más vecinos sacan), un día cualquiera por la mañana
   { caso: `ánimo plaza ${w}`, dia: '2027-02-10', hora: 10, w, h, animo: 'plaza' },
   { caso: `ánimo abrigo ${w}`, dia: '2027-02-10', hora: 10, w, h, animo: 'abrigo' },
+  // (50) la orilla del lago, solo en pantallas anchas: la tarde del osezno de la caña y los bañistas del Sábado de Gloria (lo que más pesa
+  // de la orilla: +5 sobre la atarraya, los cayucos y, desde 1920 px, el muelle con su farolito)
+  { caso: `orilla: la caña ${w}`, dia: '2027-03-10', hora: 16, w, h },
+  { caso: `orilla: bañistas ${w}`, dia: '2027-03-27', hora: 12, w, h },
 ]);
 /**
  * (Campamento 49, idea 275) Los principales a la vez en pantallas anchas, con «todos»: hasta dos (uno del pueblo y la cabina del
@@ -252,6 +256,8 @@ const TELE = [
   { caso: 'tele noche', dia: '2026-11-25', hora: 21 },
   { caso: 'tele tarde de lluvia', dia: '2026-07-10', hora: 15 },
   { caso: 'tele noche de lluvia', dia: '2026-07-10', hora: 21 },
+  // (50) la orilla del lago con sus bañistas (Sábado de Gloria) y el muelle: quietos, ninguna animación más
+  { caso: 'tele orilla: bañistas', dia: '2027-03-27', hora: 12 },
   { caso: 'tele Nochebuena, cena', dia: '2026-12-24', hora: 19 },
   { caso: 'tele Nochebuena', dia: '2026-12-24', hora: 21 },
   { caso: 'tele día, ánimo plaza', dia: '2027-02-10', hora: 10, animo: 'plaza' }, // (E)

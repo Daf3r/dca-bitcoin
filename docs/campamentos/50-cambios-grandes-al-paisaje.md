@@ -13,7 +13,7 @@ En la misma tanda, por encargo del dueño a media sesión, se pulieron **el nodo
 - **La ceiba es el árbol de la plaza** (en el sitio del maquilishuat): tronco claro y recto con sus gambas al pie y dos ramas tendidas, copa ancha y chata en dos pisos facetados. Mide lo que deja el sendero (de 15 a 26 unidades; la torre de la iglesia, 37). En Navidad **deja su sitio al pino**, como hacía el árbol de antes. La rama del tecolote (`lug.rama`) va ahora en su copa.
 - **El maquilishuat se muda a la terraza de atrás** (`sit.maqui`), al final de la fila de casas: sigue poniéndose rosado en febrero, y ya no desaparece en Navidad.
 - **El núcleo de la plaza no cambió de sitios**: el árbol (o el pino), los dos faroles, los oseznos, las gallinas, el asta y el nacimiento se miden desde `plaza.xr` (donde acaba el kiosko); el perro y la cruz de mayo siguen en la esquina del atrio (`plaza.x`). Así diciembre queda como estaba, con el kiosko a su izquierda.
-- En escritorio el pueblo **gana hacia la izquierda** el ancho del kiosko (empieza a 14 px del borde, antes a 30 o más) y la primera casa va un paso más cerca de la plaza: se conservan las mismas casas del frente (dos en el teléfono y a 1440; tres a 1920, la última algo más chica).
+- En escritorio el pueblo **gana hacia la izquierda** el ancho del kiosko (empieza a 14 px del borde, antes a 30 o más), la primera casa va un paso más cerca de la plaza y **el sitio del kiosko cede antes que una casa** (`sitiosPueblo` prueba 13, 11.5 y 10 unidades y se queda el más ancho que conserva todas las casas del frente): se conservan las mismas casas (dos en el teléfono, a 1440 y en la pantalla grande, donde el kiosko se queda en 10; tres a 1920, la última algo más chica).
 - La descripción de la montaña dice «su plaza con un kiosko y una ceiba».
 
 ### 2. La orilla del lago, con vida (206) y el muelle (209) · solo pantallas anchas
@@ -35,7 +35,9 @@ En la misma tanda, por encargo del dueño a media sesión, se pulieron **el nodo
 - **La ceiba toma el sitio del árbol de la plaza y cede al pino en Navidad** (reabre «el maquilishuat es el árbol de la plaza» del 22C: la idea 205, aprobada después, pide la ceiba). Se probó la ceiba detrás del kiosko, además del maquilishuat: tres copas juntas en 80 px eran un borrón. En diciembre se ve el kiosko; la ceiba, desde el 7 de enero.
 - **El maquilishuat no se pierde**: en la terraza de atrás, al final de la fila; donde no cabe después de la fila (el teléfono), se arrima a su última casa. Sin terraza (teléfonos bajos), no sale.
 - **El kiosko no «ocupa»** (no está en `lug.ocupado`): es fondo, como las casas. Nadie del reparto cambió de sitio por él, y los oseznos conservan su corro. **La banda del domingo en el kiosko** (la idea la sugería) pide un turno nuevo: queda anotado su sitio (`lug.kiosko`) y la fila en el [65](65-arte-para-fable.md).
-- **En escritorio, el sitio de la calle junto a la última casa no pasa de `xTope`**: con la fila más larga, un vecino quedaba bajo la marca de la salida del sendero.
+- **En escritorio, el sitio de la calle junto a la última casa no pasa de `xTope`** (menos lo que mide la mesa del recalentado del 25): con la fila más larga, quien se sentaba a su derecha quedaba bajo la marca de la salida del sendero.
+- **El kiosko cede antes que una casa**: en la pantalla grande (`#tv`, el pueblo a ×1.35) el de 13 unidades se llevaba la segunda casa del frente, y con ella dos ventanas (una por persona con cuenta). Con 10 caben las dos.
+- **La película del ascenso no cambia** (`veloFino` solo en la escena de la página): su anfitrión tiene su propio pie.
 - **El lago más grande solo desde 1440 px**, y con un claro en el bosque: a 1× (el monitor del dueño) una caña o un muelle no se leían con el lago de 240 px medio tapado por pinos. De 1100 a 1439 px el lago es el de siempre.
 - **El muelle, de perfil y a la izquierda**: el lago es un óvalo de 50 px de alto; un muelle «hacia dentro» medía 14 px. De perfil mide 100 px y se lee. A la izquierda no pisa a la garza de la tarde ni las vacas (a la derecha).
 - **En la orilla, de la gente del pueblo no hay nadie**: el pescador (233) está en su cayuco hasta las 9:00 y después en el pueblo; ponerlo en la orilla sería verlo dos veces. Por eso el de la caña es **un osezno** (no es uno de los ocho vecinos con oficio) y lo demás son **cosas**. **El oso que lanza la atarraya al amanecer** (parte de la 206) queda fuera: es el pescador, y su sitio a esa hora es el cayuco (decisión abierta del 51, §5 del 66). Fila en el 65.
@@ -63,7 +65,8 @@ Banco `--rapido`, entero (390×664, mil compras; los 91 momentos del teléfono, 
 
 - **El teléfono: hasta +8 nodos en cada momento** (el kiosko, 3; el maquilishuat en la terraza, 5; la ceiba ocupa los cinco del árbol de antes; en las pantallas más chicas, algo menos). Por eso cada `declara` del banco sube 8.
 - **Pantallas anchas: +11 a 1440 px y +19 desde 1920** sobre esos 8 (la orilla: madera, cascos, bordas, la red y su malla; el osezno de la caña con su vara, su hilo y su boya; el muelle con su tablado, el farolito, su halo y su reflejo). Los bañistas (+5) solo dos días al año.
-- **Animaciones: ninguna nueva en la escena** (los 171 momentos, iguales por capa). El valle sigue con un actor principal.
+- **Animaciones: ninguna nueva en la escena, por construcción** (nada de lo dibujado lleva animación ni capa propia; el banco entero queda dentro de su presupuesto por capa y de los 24 de la tele). No se comparó momento a momento con la base. El valle sigue con un actor principal.
+- **Los casos nuevos del banco** (la orilla, solo en pantallas anchas: la tarde del osezno de la caña y los bañistas del Sábado de Gloria): 891 y 893 nodos a 1440; 913 y 915 a 1920; 907 y 909 a 2560; la tele con bañistas, 925 nodos y 14 animaciones a la vista.
 - **0 nodos en el teléfono** de la orilla y del muelle (`test_lib` lo mira: `geoLago` solo da `ancho` desde 1440 px).
 - La montaña no se movió: su `rnd()` se gasta antes de calcular el lago, y el bosque usa su propio azar.
 
@@ -91,12 +94,18 @@ Un punto de diferencia, dentro del ruido (la base va de 57 a 65 y la rama de 54 
 ## Además del paisaje (misma tanda, commits aparte)
 El dueño pidió, ya empezado el 50, pulir el nodo, los menús y la app («veo mucha simpleza: buscamos que sea intuitiva y bien pro, moderna»), buscando antes inspiración: el tablero, con sus fuentes y lo que se tomó de cada una, en [docs/pulido-visual/tablero-de-ideas-dic-2026.md](../pulido-visual/tablero-de-ideas-dic-2026.md).
 
+**Lo que este encargo ampliado no llegó a tener** (por delante, para que no se lea de más):
+- **El nodo**: cambió **solo la tarjeta** «Pulso de la red». La campana, el eco al abrir, el mil y **la tele** (la altura en el cielo y el camino de bloques) están como los dejó el 60.
+- **Los menús**: es un pulido de material y de respuesta al tocar; en una captura quieta, el antes y el después del dock casi no se distinguen. No es un rediseño.
+- **«Historia» y el resto de la app**: solo la respuesta al tocar. No se rediseñó ningún componente.
+
 ### El nodo: «Pulso de la red» con pulso (commit propio)
 - **El pulso** (`lib.latidoUltimaHora`, `red.js`): bajo la regla de la última hora, una **línea de latidos de bronce** con un pico en el minuto de cada bloque, y **un punto vivo** en el último (late despacio, solo con «todos»: una animación de `transform` y `opacity`; con menos efectos, quieto).
 - **El minutero**: diez cuentas, una por minuto desde el último bloque, con su nota («la red apunta a un bloque cada 10 min»: un dato de la red, no una opinión).
 - **La emisión** (`lib.emisionRed`, pura, sale solo de la altura): cuántos BTC existen ya de los 21 millones, el tramo emitido con **una muesca por cada halving**, la recompensa de cada bloque y la era. No pide nada más al nodo.
 - **Las fechas de la red** dicen su porcentaje recorrido.
 - Sigue siendo bronce y solo informa (la prueba de adjetivos del 60 corre igual). La guía (`/guia`) enseña la tarjeta con lo nuevo.
+- **Para que lo mire el dueño**: el minutero compara con «un bloque cada 10 min». Es un dato de la red (su objetivo), sin adjetivo ni color, pero roza el «no opinar sobre el ritmo» del 60: si no convence, se quita con borrar el párrafo `#red-min` de `index.html` y sus dos líneas de `red.js`.
 - **Decidido**: no hay bandas de color en las comisiones ni «bloques que vienen» (dirían barato o caro, y piden más datos); las tres fichas se quedan iguales («ninguna destaca», 60). La tele no cambia.
 
 ### Los menús (commit propio)
@@ -106,6 +115,11 @@ El dueño pidió, ya empezado el 50, pulir el nodo, los menús y la app («veo m
 ### La app (commit propio)
 - **Lo que se toca responde**: el botón secundario, «Guardar» y el selector de «Cómo ver tu historia» se hunden al pulsarlos; la flechita de «sigue» da un paso con el puntero; en escritorio, la fila de «Movimientos» bajo el puntero se marca.
 - **Lo que no se hizo** (con honestidad): el rediseño a fondo de «Historia», de las tarjetas, de «Tu cuenta» y de las hojas. Mirados en capturas (390 y 1440, claro y oscuro), ya tienen jerarquía y material (64, 62, 57–58); lo que les falta no es de una tarde y pide su campamento, con capturas por componente y sus pruebas (`test_ui` tiene bloques enteros que fijan su geometría).
+
+## Los commits, por área
+En orden. **(a) Paisaje**: «Campamento 50 (1)», «(2)», «(3)», «(4)» y los dos últimos arreglos del paisaje. **(b) Nodo**: «Nodo: «Pulso de la red» con pulso…» y «Nodo: el punto vivo…». **(c) Menús**: «Menús: el dock…». **(d) App**: «App: lo que se toca responde…». Y uno de documentos.
+- **No son del todo separables**: la entrada de `CAMBIOS` (`2026-12-zl`) y la línea del índice de `CLAUDE.md` van en «Campamento 50 (3)» y nombran también el nodo y los menús. Si se deja fuera un área, se quita su frase: «“Pulso de la red” ya tiene pulso: un latido por bloque.» (nodo) o «Los menús y los botones responden al tocarlos.» (menús y app), y su mención en el índice.
+- (b), (c) y (d) tocan `styles.css` en bloques distintos (el del nodo, dentro de la sección `.red`; los otros dos, al final del archivo, cada uno con su cabecera).
 
 ## Verificado
 En local, 2 dic 2026, con el estado final de la rama:

@@ -41,7 +41,7 @@ export const ALTO_CEIBA = 26, ALTO_KIOSKO = 18.2;
  * baja (dentro de la copa: donde se posa el tecolote). Pura: la usan `pueblo`, `lugaresPueblo` y test_lib.
  */
 export function geoKiosko(sit, q) {
-  const k0 = sit.u * q.s, K = anchoKiosko(sit.forma), e = Math.max(0.7, Math.min(1, ((q.altoK ?? 99) - 1) / ALTO_KIOSKO)), k = k0 * e;
+  const k0 = sit.u * q.s, K = q.kU ?? anchoKiosko(sit.forma), e = Math.max(0.7, Math.min(1, ((q.altoK ?? 99) - 1) / ALTO_KIOSKO)), k = k0 * e;
   const a = K * 0.5 - 0.7, kx = q.x + (K * 0.5 + 0.2) * k0, ky = sit.yg - 1.2 * k0;
   const w = anchoNucleo(sit.forma) * k0, cx = (q.xr ?? q.x) + w * 0.42, h = Math.max(15, Math.min(ALTO_CEIBA, (q.alto ?? 99) - 1)), rx = (7.6 + h * 0.08) * k0, ry = (3 + h * 0.055) * k0;
   const cy = sit.yg - h * k0 + ry * 1.22;
@@ -104,7 +104,14 @@ export function cajaIglesia(x, s, u, yg, sol = 1) {
  * fila delante y, donde cabe, otra detrás, más chica). Lo que no cabe se encoge o no se pone; nunca se pone encima del camino.
  * (Campamento D) `escala`: en escritorio, el pueblo entero más grande (la pantalla grande a 1080p: ×1.5): las mismas piezas, menos casas.
  */
-export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo = 0, sol = 1, ancho = null, escala = 1, alza = false }) {
+export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo = 0, sol = 1, ancho = null, escala = 1, alza = false, kiosko = null }) {
+  // (Campamento 50) En escritorio el sitio del kiosko cede antes que una casa: se prueba con 13, 11.5 y 10 unidades y se queda el más
+  // ancho que conserva todas las casas del frente (en la pantalla grande, con el pueblo a ×1.35, el de 13 se llevaba la segunda).
+  if (kiosko == null && forma === 'esc') {
+    const ops = [13, 11.5, 10].map((kk) => sitiosPueblo({ W, H, forma, by, bx, pts, lago, techo, sol, ancho, escala, alza, kiosko: kk }));
+    const casas = (o) => o.piezas.filter((q) => q.tipo === 'casa').length, mas = Math.max(...ops.map(casas));
+    return ops.find((o) => casas(o) === mas);
+  }
   const tel = forma === 'tel', esc = forma === 'esc', acostado = forma === 'acostado';
   // La escala: un rancho del frente mide unos 28 px en el teléfono, 30 en la tablet y 40 en escritorio.
   const k = esc ? escala : 1, u = (tel ? Math.max(1.4, Math.min(2.4, W / 168)) : forma === 'tab' ? 2.5 : esc ? Math.max(2.4, Math.min(3.6, H / 225)) : 1.3) * k;
@@ -112,7 +119,7 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   // (Campamento 50, idea 207) `alza`: con el velo fino (por pestañas, sin franja de valle) la calle sube para quedar entera por encima de él.
   const yg = esc ? H * 0.925 : acostado ? H - (alza ? 21 : 12) : Math.min(H - (alza ? 22 : 14), by + (H - by) * 0.75);
   // (50) En escritorio el pueblo gana hacia la izquierda el ancho del kiosko (antes empezaba a 30 px o más del borde; ahora, a 14).
-  const x0 = esc ? Math.max(14, bx - (ancho ?? Math.min(560 * k + anchoKiosko(forma) * u, bx - 24))) : 4;
+  const x0 = esc ? Math.max(14, bx - (ancho ?? Math.min(560 * k + (kiosko ?? anchoKiosko(forma)) * u, bx - 14))) : 4;
   const xMax = esc ? bx - 26 : acostado ? Math.min(bx - 18, W * 0.5) : lago ? Math.min(W - 4, lago.cx - lago.rx * 0.95) : W - 4;
   // Los puntos del sendero, cada 4 px (para medir cuánto sitio deja encima).
   const muestras = [];
@@ -143,13 +150,14 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   if (iglesia) piezas.push(iglesia);
   // La plaza: un hueco de 26 unidades (el pino de Navidad y, en otras fechas, su árbol), con los faroles en sus esquinas.
   // (50) Antes del núcleo, el sitio del kiosko (con la ceiba detrás): la plaza mide el núcleo más ese sitio.
-  const nucleoU = anchoNucleo(forma), kioskoU = anchoKiosko(forma), plazaU = nucleoU + kioskoU;
+  const nucleoU = anchoNucleo(forma), kioskoU = kiosko ?? anchoKiosko(forma), plazaU = nucleoU + kioskoU;
   const plaza = colocar(plazaU, 24, { tipo: 'plaza' });
   // Lo alto de la plaza (el pino de Navidad, unas 36 unidades, y el asta de la bandera) se ajusta al sitio que deja el sendero encima.
   // (50) `alto` se mide sobre el núcleo (como siempre); `altoK`, sobre el kiosko y la copa de la ceiba.
   if (plaza) {
     const kp = u * plaza.s;
     plaza.xr = plaza.x + kioskoU * kp;
+    plaza.kU = kioskoU;
     plaza.alto = (yg - limite(plaza.xr, plaza.x + plazaU * kp)) / kp;
     plaza.altoK = (yg - limite(plaza.x + 1 * kp, plaza.xr - 1 * kp)) / kp;
     piezas.push(plaza);

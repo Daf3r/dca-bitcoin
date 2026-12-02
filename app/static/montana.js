@@ -1049,7 +1049,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   // (Campamento 50, idea 207) El valle por encima del velo: por pestañas (el dock va debajo de la escena, `pie` < 60) y sin franja de
   // valle (los teléfonos bajos y el teléfono acostado), el velo del pie es fino: solo el último borde funde con la página, y la calle
   // del pueblo sube unos píxeles (`sitiosPueblo`, `alza`). La montaña y el sendero no se mueven.
-  const veloFino = W < 1100 && !c.valle && pie < 60;
+  const veloFino = W < 1100 && !c.valle && pie < 60 && !pelicula; // (la película del ascenso tiene su propio pie: como estaba)
   if (!c.valle && !veloFino) s += `<rect class="suelo suelo-a" x="0" y="${f1(H * 0.95)}" width="${W}" height="${f1(H * 0.05 + 1)}" fill="url(#m-suelo)"/>`;
   // (Campamento 22) El valle vivo: dónde va cada cosa (su propia versión en el teléfono). El camino real y el árbol del primer día van
   // al pie, por delante de la falda y por detrás del sendero; el cantón, su milpa, las piscuchas y las luces, detrás de la montaña.

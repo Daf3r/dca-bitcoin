@@ -3586,7 +3586,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     const g = P.geoKiosko(sit, pz), k = sit.u * pz.s, svg = P.pueblo(sit, { ventanas: 2 });
     // 205 · el kiosko: en su sitio (entre el atrio y el núcleo de la plaza), con sus tres trazos, y la ceiba en el sitio del árbol.
     ok(['v-ki-techo', 'v-ki-techo-s', 'v-ki-madera', 'v-ceiba-tronco v-sin-navidad', 'copa v-ceiba v-sin-navidad'].every((cl) => svg.includes(`class="${cl}"`)), `plaza 50 (${nom}): el kiosko (tres trazos) y la ceiba (cinco, con su tronco)`);
-    ok(Math.abs(pz.xr - pz.x - P.anchoKiosko(c.forma) * k) < 0.01 && g.kx - g.a * g.k >= pz.x && g.kx + g.a * g.k <= pz.xr + 0.01, `plaza 50 (${nom}): el kiosko cabe entero en su sitio, antes del núcleo de la plaza`);
+    ok(Math.abs(pz.xr - pz.x - pz.kU * k) < 0.01 && pz.kU <= P.anchoKiosko(c.forma) && pz.kU >= 10 && g.kx - g.a * g.k >= pz.x && g.kx + g.a * g.k <= pz.xr + 0.01, `plaza 50 (${nom}): el kiosko cabe entero en su sitio, antes del núcleo de la plaza`);
     // Nada sobresale: el remate del kiosko y la copa de la ceiba quedan a 10 px o más por debajo del sendero que pasa encima.
     const muestras = [];
     for (let i = 1; i < c.pts.length; i++) for (let j = 0; j <= 60; j++) muestras.push([c.pts[i - 1][0] + ((c.pts[i][0] - c.pts[i - 1][0]) * j) / 60, c.pts[i - 1][1] + ((c.pts[i][1] - c.pts[i - 1][1]) * j) / 60]);
@@ -3601,6 +3601,12 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     // El maquilishuat, en la terraza de atrás (donde la hay y cabe): todo el año, sin esconderse en Navidad.
     if (sit.maqui) ok(svg.includes('class="copa v-maqui"') && sit.maqui.y < sit.yg - 8 * sit.u && sit.maqui.x > pz.xr, `plaza 50 (${nom}): el maquilishuat, en la terraza de atrás`);
     ok(!/style=|NaN/.test(svg), `plaza 50 (${nom}): sin estilos en línea ni NaN`);
+  }
+  // En la pantalla grande (el pueblo a ×1.35) el sitio del kiosko cede y se conservan las dos casas del frente; a 1920 en la app, las tres.
+  {
+    const tv = P.sitiosPueblo({ W: 1920, H: 1080, forma: 'esc', by: 988, bx: 576, pts: [[576, 988], [1030, 880], [760, 740], [1100, 110]], lago: null, techo: 420, sol: 1, escala: 1.35 });
+    const app = P.sitiosPueblo({ ...FORMAS50[3], sol: 1 }), nc = (o) => o.piezas.filter((q) => q.tipo === 'casa').length;
+    ok(nc(tv) === 2 && tv.plaza.kU < 13 && nc(app) === 3 && app.plaza.kU === 13 && tv.x0 >= 14 && app.x0 >= 14, `plaza 50: en la pantalla grande el kiosko cede (${tv.plaza.kU} unidades) y quedan ${nc(tv)} casas del frente; en la app a 1920, ${nc(app)} con el kiosko entero`);
   }
   // El pueblo del teléfono con el kiosko y la ceiba: lo que pesa (medido 114 con seis ventanas; el tope del valle, 300).
   {
