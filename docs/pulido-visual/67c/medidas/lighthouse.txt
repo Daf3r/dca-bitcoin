@@ -1,0 +1,18 @@
+0 base {"p":58,"fcp":2136,"lcp":6028,"tbt":714,"si":3384,"kb":599,"lcpEl":"","webp":""}
+0 va {"p":59,"fcp":1987,"lcp":5950,"tbt":670,"si":3181,"kb":611,"lcpEl":"","webp":"11639b@689ms"}
+0 vb {"p":58,"fcp":1933,"lcp":6100,"tbt":745,"si":3259,"kb":608,"lcpEl":"","webp":"8653b@839ms"}
+1 base {"p":60,"fcp":1968,"lcp":5760,"tbt":713,"si":2981,"kb":607,"lcpEl":"","webp":""}
+1 va {"p":58,"fcp":1952,"lcp":5862,"tbt":767,"si":3043,"kb":619,"lcpEl":"","webp":"11639b@682ms"}
+1 vb {"p":56,"fcp":1932,"lcp":5825,"tbt":876,"si":3025,"kb":616,"lcpEl":"","webp":"8653b@627ms"}
+2 base {"p":54,"fcp":2119,"lcp":5869,"tbt":967,"si":3129,"kb":607,"lcpEl":"","webp":""}
+2 va {"p":59,"fcp":2311,"lcp":5884,"tbt":652,"si":3197,"kb":619,"lcpEl":"","webp":"11639b@744ms"}
+2 vb {"p":59,"fcp":2070,"lcp":5770,"tbt":689,"si":2940,"kb":616,"lcpEl":"","webp":"8653b@610ms"}
+3 base {"p":63,"fcp":1963,"lcp":5804,"tbt":549,"si":2837,"kb":607,"lcpEl":"","webp":""}
+3 va {"p":53,"fcp":2280,"lcp":5819,"tbt":1099,"si":3127,"kb":619,"lcpEl":"","webp":"11639b@698ms"}
+3 vb {"p":63,"fcp":2500,"lcp":5816,"tbt":486,"si":2943,"kb":616,"lcpEl":"","webp":"8653b@618ms"}
+4 base {"p":61,"fcp":2896,"lcp":5844,"tbt":496,"si":3012,"kb":607,"lcpEl":"","webp":""}
+4 va {"p":58,"fcp":2060,"lcp":5816,"tbt":773,"si":3069,"kb":619,"lcpEl":"","webp":"11639b@661ms"}
+4 vb {"p":66,"fcp":2261,"lcp":5768,"tbt":421,"si":2980,"kb":616,"lcpEl":"","webp":"8653b@627ms"}
+MEDIANA base n 5 { p: 60, fcp: 2119, lcp: 5844, tbt: 713, si: 3012, kb: 607 } p: 58 60 54 63 61
+MEDIANA va n 5 { p: 58, fcp: 2060, lcp: 5862, tbt: 767, si: 3127, kb: 619 } p: 59 58 59 53 58
+MEDIANA vb n 5 { p: 59, fcp: 2070, lcp: 5816, tbt: 689, si: 2980, kb: 616 } p: 58 56 59 63 66
