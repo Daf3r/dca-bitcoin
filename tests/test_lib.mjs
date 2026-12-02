@@ -1430,7 +1430,7 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   const P = await import('../app/static/arte-pueblo.js');
   const sp = P.sitiosPueblo({ W: 390, H: 760, forma: 'tel', by: 600, bx: 55, pts: [[55, 600], [232, 540], [120, 470], [242, 327]], lago: { cx: 320, cy: 680, rx: 62, ry: 12 }, techo: 270, sol: 1 });
   const cant = P.pueblo(sp, { ventanas: 2 });
-  ok(['copa v-maqui v-sin-navidad', 'copa v-fuego', 'v-flores v-flores-maqui v-sin-navidad', 'v-flores v-flores-fuego'].every((c) => cant.includes(`class="${c}"`)), 'valle 22B: el maquilishuat (el árbol de la plaza) y el árbol de fuego con sus copas y sus flores caídas');
+  ok(['copa v-ceiba v-sin-navidad', 'v-ceiba-tronco v-sin-navidad', 'copa v-maqui', 'copa v-fuego', 'v-flores v-flores-maqui', 'v-flores v-flores-fuego'].every((c) => cant.includes(`class="${c}"`)) && !/v-maqui v-sin-navidad/.test(cant), 'valle 22B y 50: la ceiba (el árbol de la plaza, que en Navidad deja su sitio al pino), el maquilishuat (en la terraza de atrás, todo el año) y el árbol de fuego, con sus copas y sus flores caídas');
   // 57 · las bandadas: en el teléfono el remolino va sobre el valle, a la izquierda de la montaña y por debajo del saldo; los pericos entran por la derecha.
   ok(sv.aves.aza[0] < 200 && sv.aves.aza[1] > 270 && sv.aves.aza[1] < 548 && sv.aves.peri[0] > 390 && sv.aves.dist > 390, `valle 22B: el remolino de azacuanes sobre el valle y los pericos desde el borde derecho, de lado a lado (${sv.aves.aza.map(Math.round)}, ${Math.round(sv.aves.dist)})`);
   const avE = A.avesSitios({ W: 1440, H: 774, techo: 400, cresta, forma: 'esc', k: 1.45, cima: [890, 62], astro: [1310, 170], xIzq: () => 0 });
@@ -1937,7 +1937,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   // Frente al nacimiento, con aire: la osa de espaldas no toca el portal (su techo mide 8.6 unidades a cada lado de su centro).
   for (const sol of [1, -1]) {
     const sp = P.sitiosPueblo({ W: 1440, H: 774, forma: 'esc', by: 708, bx: 466, pts: [[466, 708], [860, 610], [500, 480], [890, 62]], lago: null, techo: 400, sol }), pz = sp.piezas.find((q) => q.tipo === 'plaza');
-    const k = sp.u * pz.s, w = 30 * k, xp = pz.x + w * 0.42 + w * 0.62, osa = V.reparto(P.lugaresPueblo(sp), 'posada').find((v) => v.t === 'espaldas');
+    const k = sp.u * pz.s, w = 30 * k, xp = pz.xr + w * 0.42 + w * 0.62, osa = V.reparto(P.lugaresPueblo(sp), 'posada').find((v) => v.t === 'espaldas');
     const c = V.cajaVecino(osa), aire = sol > 0 ? xp - 8.6 * 0.9 * k - c.x1 : c.x0 - (xp + 8.6 * 0.9 * k);
     ok(aire >= 2 * k, `pueblo 36: en Navidad la osa mira el nacimiento con aire (${(aire / k).toFixed(1)} unidades, luz ${sol})`);
   }
@@ -2222,7 +2222,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
         const pan = l.find((v) => v.actor === 'cruza');
         if (animal === 'gallo' && pan && !(a[0].y < pan.y - pan.k)) f45.push(`${c.W} ${t}: el gallo delante del panadero que cruza`);
         if (animal === 'tecolote') {
-          const k = sit.u * sit.plaza.s, cx = sit.plaza.x + (c.forma === 'tel' || c.forma === 'acostado' ? 24 : 30) * k * 0.42, cy = sit.yg - 12 * k, rx = 8.4 * k * 0.9, ry = 6.2 * k * 0.9;
+          const ce = P.geoKiosko(sit, sit.plaza).ceiba, cx = ce.x, cy = ce.cy, rx = ce.rx * 0.9, ry = ce.ry * 0.9; // (50) la copa de la ceiba
           const dentro = [[ca.x0, ca.y0], [ca.x1, ca.y0], [ca.x0, ca.y1], [ca.x1, ca.y1]].every(([x, y]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1);
           if (!dentro) f45.push(`${c.W} tecolote fuera de la copa`);
         }

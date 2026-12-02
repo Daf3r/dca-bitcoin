@@ -4428,6 +4428,14 @@ html:is([data-cielo="noche"], [data-cielo="atardecer"]) .v-farol-luz { display: 
 html[data-cielo="noche"] .v-farol-lampara { fill: color-mix(in oklab, var(--v-calida) 60%, #fff4d8); }
 /* El mango de la plaza (en Navidad deja su sitio al pino). */
 .v-pz-tronco { fill: var(--corteza, #4a3a2c); }
+/* (Campamento 50, idea 205) La plaza de verdad. La ceiba: el tronco claro (gris verdoso, como el de las ceibas) y la copa un punto más
+   honda que la de los otros árboles del pueblo. El kiosko: madera pintada de blanco y tejado verde botella (el único verde pintado del
+   pueblo: se despega de la teja de la iglesia que tiene detrás), con la luz de la hora como todo lo demás. */
+.v-ceiba-tronco { fill: color-mix(in oklab, color-mix(in oklab, #b7b093 calc(var(--v-luz) + 10%), var(--monte-sombra)) 82%, var(--corteza, #4a3a2c)); }
+.v-canton .v-ceiba { --copa: color-mix(in oklab, color-mix(in oklab, #3f8a52 calc(var(--v-verde, 1) * 100%), #7d8a4a) calc(var(--v-luz) + 2%), var(--pino0)); }
+.v-ki-techo { fill: color-mix(in oklab, #2f8f7c calc(var(--v-luz) + 8%), var(--monte)); }
+.v-ki-techo-s { fill: color-mix(in oklab, #1f6a5e calc(var(--v-som) + 8%), var(--monte-sombra)); }
+.v-ki-madera { fill: none; stroke: color-mix(in oklab, #f4efe2 calc(var(--v-blanco) - 6%), var(--monte)); stroke-linecap: round; stroke-linejoin: round; }
 html[data-navidad] .v-sin-navidad { display: none; }
 /* Los cordeles de la plaza: en Navidad llevan foquitos; en las fiestas, banderitas de sus colores. */
 .v-cordel { fill: none; stroke: color-mix(in oklab, #2a2018 60%, var(--monte-sombra)); stroke-opacity: 0.6; display: none; }
