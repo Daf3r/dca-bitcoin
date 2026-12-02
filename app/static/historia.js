@@ -137,7 +137,14 @@ $('dh-vistas').addEventListener('click', (e) => {
   seleccion = null;
   try { localStorage.setItem(CLAVE_VISTA, vista); } catch { /* sin almacenamiento: vale para esta visita */ }
   pintarObjeto();
+  centrarVista();
 });
+/** (Campamento 68) En el teléfono el selector es una fila que se desliza: la vista elegida queda a la vista, centrada (solo la fila se mueve). */
+function centrarVista() {
+  const c = $('dh-vistas'), b = c.querySelector('[aria-pressed="true"]');
+  if (!b || c.scrollWidth <= c.clientWidth + 1) return;
+  c.scrollTo({ left: b.offsetLeft - (c.clientWidth - b.offsetWidth) / 2, behavior: reducido() ? 'auto' : 'smooth' });
+}
 $('dh-anios').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-anio]');
   if (!b) return;
@@ -333,6 +340,24 @@ function verEseDia(fecha, que) {
   return b;
 }
 
+// (Campamento 68) El libro en cifras: la cinta de arriba de «Tu historia». Solo datos (sin «tú»: vale para quien anota y para quien mira).
+const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function pintarCifras(primera, ganadas, nSellos) {
+  $('dh-cifras').hidden = !primera;
+  if (!primera) return;
+  const [a, m] = primera.split('-').map(Number), [ha, hm, hd] = hoyISO().split('-').map(Number);
+  const meses = Math.max(0, (ha - a) * 12 + (hm - m) - (hd < Number(primera.slice(8)) ? 1 : 0)), an = Math.floor(meses / 12), me = meses % 12;
+  const partes = [an ? `${an} ${an === 1 ? 'año' : 'años'}` : '', me ? `${me} ${me === 1 ? 'mes' : 'meses'}` : ''].filter(Boolean);
+  $('dh-c-desde').textContent = `${MES_CORTO[m - 1]} ${a}`;
+  $('dh-c-tiempo').textContent = partes.length ? `hace ${partes.join(' y ')}` : 'este mes';
+  $('dh-c-compras').textContent = entero(R.nCompras);
+  $('dh-c-ritmo').textContent = meses >= 2 ? `unas ${entero(Math.max(1, Math.round(R.nCompras / meses)))} al mes` : '';
+  $('dh-c-semanas').textContent = entero(pasSellos.length);
+  $('dh-c-racha').textContent = R.racha > 1 ? `con compra · ${entero(R.racha)} seguidas ahora` : 'con compra';
+  $('dh-c-medallas').textContent = entero(ganadas);
+  $('dh-c-sellos').textContent = nSellos ? `y ${entero(nSellos)} ${nSellos === 1 ? 'sello' : 'sellos'} de lacre` : '';
+}
+
 export function pintarHistoria() {
   const lista = $('dh-linea'), med = $('dh-medallas');
   lista.textContent = '';
@@ -343,6 +368,7 @@ export function pintarHistoria() {
   if (!R.nCompras) return;
   seleccion = null;
   pintarObjeto();
+  requestAnimationFrame(centrarVista);
   pintarHoy();
   const peli = hayPelicula();
   $('dh-peli').hidden = !peli;
@@ -371,6 +397,7 @@ export function pintarHistoria() {
   }
   pintarPasaporte();
   const { eventos, extrasOcultas } = historia(R, undefined, { libro: vozLibro() });
+  pintarCifras(eventos.find((e) => e.clase === 'primera')?.fecha, ganadas, ss.length);
   cuenta('linea', `${eventos.length} ${eventos.length === 1 ? 'momento' : 'momentos'}`);
   for (const e of eventos) {
     const li = nodo('li', `h-ev h-${e.clase}`);
