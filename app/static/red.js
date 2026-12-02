@@ -322,3 +322,5 @@ setInterval(() => { if (document.visibilityState === 'visible' && !reproduciendo
 // «hace N min» avanza solo con el reloj del servidor, sin volver a preguntar (cada 30 s).
 setInterval(() => { if (document.visibilityState === 'visible' && S.red?.bloque) pintarRed(); }, 30_000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cargarRed(); });
+// Preguntar ya, sin esperar el minuto (las pruebas lo usan: un cambio de pestaña, además, redibuja la escena con las compras).
+window.addEventListener('libro:nodo-ya', () => cargarRed());
