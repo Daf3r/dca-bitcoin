@@ -2785,7 +2785,7 @@ try {
       await a.p.waitForFunction(() => !/Cargando/.test(document.getElementById('sis-res').textContent), null, { timeout: 5000 });
       ok(await a.p.locator('#dc-sistema').isVisible() && !(await a.p.locator('#dc-menu').isVisible()), 'se abre la vista');
       const filas = await a.p.$$eval('#sis-lista .sis-fila', (fs) => fs.map((f) => ({ t: f.querySelector('b').textContent, p: f.querySelector('.sis-palabra').textContent.trim(), e: f.dataset.estado })));
-      eq(filas.map((f) => f.t), ['Tus cuentas', 'Último respaldo', 'Prueba de restauración', 'Servicio de avisos', 'Base de datos', 'Espacio en disco', 'Versión'], 'las filas del estado');
+      eq(filas.map((f) => f.t), ['Tus cuentas', 'Último respaldo', 'Prueba de restauración', 'Servicio de avisos', 'Nodo', 'Base de datos', 'Espacio en disco', 'Versión'], 'las filas del estado');
       ok(filas.every((f) => /^· (Bien|Revisar|Falla)$/.test(f.p)), 'cada fila dice con palabras cómo está (no solo con color)');
       eq(filas[0].e, 'ok', 'con las cuentas bien, «Tus cuentas» está bien');
       ok(/^(Todo en orden\.|\d+ cosas? por revisar\.)$/.test((await a.p.textContent('#sis-res')).trim()), 'el resumen dice cuántas cosas revisar');
@@ -5890,7 +5890,7 @@ try {
       await a.p.click('#me-sistema');
       await a.p.waitForFunction(() => !/Cargando/.test(document.getElementById('sis-res').textContent), null, { timeout: 5000 });
       eq(await a.p.evaluate(() => [location.pathname, document.documentElement.hasAttribute('data-medir'), document.getElementById('dc-sistema').hidden]), ['/', false, false], '24: «Ver todas las medidas» abre «Estado del sistema» y deja /medir');
-      eq(await a.p.locator('#sis-lista .sis-fila').count(), 7, '24: las filas del estado siguen siendo 7 (las medidas van aparte)');
+      eq(await a.p.locator('#sis-lista .sis-fila').count(), 8, '24: las filas del estado son 8 (con el nodo; las medidas van aparte)');
       const fila = await a.p.$eval('#sis-med .sis-fila', (f) => ({ t: f.querySelector('b').textContent, p: f.querySelector('.sis-palabra').textContent.trim(), d: f.querySelector('small').textContent }));
       ok(/^\d+ fps · Safari · iPhone$/.test(fila.t) && /^· (Fluido|Revisar|Lento)$/.test(fila.p) && /hasta ver el saldo/.test(fila.d), `24: la medida en «Estado del sistema» (${fila.t} ${fila.p})`);
       // Varios veredictos (sembrados por la API): palabra, símbolo y forma; «Lento» dice qué se revisaría; las anteriores van plegadas
