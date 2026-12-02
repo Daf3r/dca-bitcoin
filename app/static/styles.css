@@ -4217,6 +4217,28 @@ html[data-epoca="seca"] .v-q-hilo.v-q-agua { opacity: 0.7; }
 .lago-playa { fill: color-mix(in oklab, #d4bf96 var(--v-luz), var(--monte)); opacity: 0.85; }
 html[data-epoca="lluviosa"] .lago-playa { display: none; }
 .lago-nivel { transform-box: fill-box; transform-origin: 50% 60%; }
+/* (Campamento 50, ideas 206 y 209) La orilla del lago en pantallas anchas: el muelle (tablado claro, madera en sombra), los cayucos
+   amarrados y el varado (los tonos del cayuco del pescador), la atarraya tendida (la red, translúcida, con su malla), el farolito de la
+   punta (de noche, halo y reflejo), el osezno de la caña (`data-orilla~="cana"`) y los bañistas (`~="banistas"`). Todo quieto. */
+.lo-tabla { fill: color-mix(in oklab, #c9a877 calc(var(--v-luz) + 6%), var(--monte)); }
+.lo-madera { fill: color-mix(in oklab, #6b4a2c var(--v-som), var(--monte-sombra)); stroke: color-mix(in oklab, #6b4a2c var(--v-som), var(--monte-sombra)); stroke-linecap: round; }
+.lo-casco { fill: color-mix(in oklab, #5a3a22 var(--v-som), var(--monte-sombra)); }
+.lo-borda { fill: color-mix(in oklab, #a0703f var(--v-luz), var(--monte)); }
+.lo-red { fill: color-mix(in oklab, #e9dfc4 var(--v-blanco), var(--monte)); fill-opacity: 0.42; }
+.lo-malla { fill: none; stroke: color-mix(in oklab, #7a6a4c var(--v-som), var(--monte-sombra)); stroke-opacity: 0.7; stroke-linecap: round; }
+.lo-lampara { fill: color-mix(in oklab, #ffd58a calc(var(--v-luz) + 20%), var(--monte-sombra)); }
+.lo-halo, .lo-reflejo { display: none; }
+.lo-reflejo { fill: none; stroke: #ffc874; stroke-opacity: 0.5; stroke-linecap: round; }
+html:is([data-cielo="noche"], [data-cielo="atardecer"]) :is(.lo-halo, .lo-reflejo) { display: inline; }
+html:is([data-cielo="noche"], [data-cielo="atardecer"]) .lo-lampara { fill: #ffe2a6; }
+html[data-luces="ninguna"] :is(.lo-halo, .lo-reflejo) { display: none; }
+.lo-cana, .lo-banistas { display: none; }
+html[data-orilla~="cana"] .lo-cana, html[data-orilla~="banistas"] .lo-banistas { display: inline; }
+.lo-vara { fill: none; stroke: color-mix(in oklab, #7a5a34 var(--v-som), var(--monte-sombra)); stroke-linecap: round; }
+.lo-hilo { fill: none; stroke: var(--nieve); stroke-opacity: 0.55; }
+.lo-boya { fill: color-mix(in oklab, #e2502b calc(var(--v-luz) + 20%), var(--monte)); }
+.lo-onda { fill: none; stroke: var(--nieve); stroke-opacity: 0.45; stroke-linecap: round; }
+.lo-llanta { fill: none; stroke: color-mix(in oklab, #2b2622 70%, var(--monte-sombra)); stroke-linecap: round; }
 html[data-epoca="seca"] .lago-nivel { transform: scale(0.84, 0.8); }
 
 /* El lago con vida: tule en la orilla, la garza quieta y el cayuco con su lámpara (de noche solo la lámpara y su reflejo). */

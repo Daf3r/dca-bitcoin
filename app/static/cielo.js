@@ -264,6 +264,9 @@
     tecolote: true, // 173 · una noche de cada cuatro (nunca con luna llena ni en Navidad), el tecolote en la rama del árbol de la plaza (en algunos lugares es de mal agüero)
     vacas: true, // 174 · de 11:30 a 14:00, las vacas del potrero echadas
     garza: true, // 175 · la garza pesca en una orilla del lago por la mañana y en la otra por la tarde
+    // (Campamento 50) La orilla del lago en pantallas anchas (con `false`, esa pieza no sale; el muelle y la atarraya son paisaje).
+    orilla: true, // 206 · el osezno de la caña: por la tarde (15:00–17:30, si no llueve) y, sin escuela, también de 8:00 a 11:30
+    banistas: true, // 206 · el Sábado de Gloria y el Domingo de Pascua, de 10:00 a 16:00, tres oseznos se bañan en el lago
     // (Campamento 46) La luna y las estrellas (con `false`, el cielo de siempre).
     conejo: true, // 179 · las noches de luna llena, los mares de la luna dibujan el conejo
     estrellas: true, // 180 · unas veinte de las 46 estrellas como en el cielo de aquí: Orión y las Cabritas (noviembre–marzo), el Alacrán (mayo–agosto)
@@ -876,6 +879,18 @@
   ];
   const poseValle = (f, h) => VALLE.filter((v) => v.cuando(f, h)).map((v) => v.id).join(' ');
   /**
+   * (Campamento 50, idea 206) La orilla del lago en pantallas anchas, por la hora (`html[data-orilla]`; poses quietas ya dibujadas, 0 capas
+   * y 0 animaciones; aparte de `data-valle`, que no cambia):
+   *   cana      el osezno de la caña: por la tarde (15:00–17:30; con lluvia no) y, los días sin escuela, también de 8:00 a 11:30
+   *   banistas  el Sábado de Gloria y el Domingo de Pascua, de 10:00 a 16:00 (los demás días ni se dibujan: `banistas(f)`)
+   */
+  const banistas = (f) => COSTUMBRES.banistas && ['gloria', 'pascua'].includes(fiestaDelAnio(f));
+  const ORILLA = [
+    { id: 'cana', cuando: (f, h) => COSTUMBRES.orilla && !banistas(f) && ((h >= 15 && h < 17.5 && !llueveLaTarde(f)) || (!escuela(f) && h >= 8 && h < 11.5)), pesa: { capas: 0, anim: 0 } },
+    { id: 'banistas', cuando: (f, h) => banistas(f) && h >= 10 && h < 16, pesa: { capas: 0, anim: 0 } },
+  ];
+  const orillaDelLago = (f, h) => ORILLA.filter((v) => v.cuando(f, h)).map((v) => v.id).join(' ');
+  /**
    * (Campamento 35, idea 102) El turno del Pueblo de los Osos: quién está en la calle según la hora y el día (El Salvador). Amanece
    * (5:00–7:00: el que se estira, el panadero, la que barre), mañana (hasta las 11:30; entre semana los oseznos están en la escuela,
    * salvo en vacaciones, del 15 de noviembre al 15 de enero), siesta (hasta las 14:00), tarde (hasta las 17:45: los oseznos en la
@@ -1447,6 +1462,9 @@
     // (Campamento 45) Las vacas echadas a mediodía y la garza en la otra orilla por la tarde (poses quietas: nada se redibuja).
     const pv = poseValle(d, h);
     if (pv) raiz.dataset.valle = pv; else delete raiz.dataset.valle;
+    // (Campamento 50) La orilla del lago en pantallas anchas: el osezno de la caña y los bañistas de Semana Santa (poses quietas).
+    const po = orillaDelLago(d, h);
+    if (po) raiz.dataset.orilla = po; else delete raiz.dataset.orilla;
     raiz.dataset.tinta = ti;
     raiz.style.setProperty('--cielo-txt', t.txt);
     raiz.style.setProperty('--cielo-txt2', t.txt2);
@@ -1464,5 +1482,5 @@
   setInterval(() => { if (document.visibilityState === 'visible' && horaTemporal === null) aplicar(); }, 300_000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplicar(); });
   window.libroCielo = { dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, verdor, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
-    director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, disfrazDelDia,llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, baul: BAUL, baulDeLaCumbre, relevoDelBaul, nocheDeTu, animalDelPueblo, poseValle, valle: VALLE, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, pesoToque: PESO_TOQUE, tocaElBloque, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
+    director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, disfrazDelDia,llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, baul: BAUL, baulDeLaCumbre, relevoDelBaul, nocheDeTu, animalDelPueblo, poseValle, valle: VALLE, orillaDelLago, orilla: ORILLA, banistas, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, pesoToque: PESO_TOQUE, tocaElBloque, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
 })();
