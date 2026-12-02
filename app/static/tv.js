@@ -242,9 +242,21 @@ function colocarRed(g, base, duros, puestas) {
   if (el.hidden || !pueblo) { el.dataset.sitio = '0'; } else {
     const caja = { w: el.offsetWidth, h: el.offsetHeight };
     const lista = [];
-    for (let y = pueblo.y - Math.round(g.H * 0.075) - caja.h; y >= g.saldoB + g.gap; y -= 12) for (const x of [g.borde * 1.4, g.borde * 2.6, g.borde * 4, g.borde * 6, g.borde * 8]) lista.push({ x: Math.round(x), y });
-    // Primero, sin tocar ninguna piscucha; si así no cabe, se le permite pasar junto a una (son pequeñas y se mueven).
-    const toca = (r) => piscuchas.some((o) => r.x < o.x + o.w + 8 && o.x < r.x + r.w + 8 && r.y < o.y + o.h + 8 && o.y < r.y + r.h + 8);
+    for (let y = pueblo.y - Math.round(g.H * 0.075) - caja.h; y >= g.saldoB + g.gap; y -= 12) for (const x of [g.borde * 1.4, g.borde * 2.6, g.borde * 4, g.borde * 6, g.borde * 8, g.borde * 10, g.borde * 12]) lista.push({ x: Math.round(x), y });
+    // (68) Y, por si el cielo del pueblo está tomado por las piscuchas y sus hilos, el cielo del otro lado de la montaña (sobre el lago,
+    // bajo el astro), desde el borde derecho: van después en la lista (solo si a la izquierda no hay sitio limpio).
+    for (let y = (lago ? lago.y : g.H * 0.85) - Math.round(g.H * 0.075) - caja.h; y >= g.saldoB + g.gap; y -= 12) for (const k of [1.4, 3, 5, 7]) lista.push({ x: Math.round(g.W - g.borde * k - caja.w), y });
+    // Primero, sin tocar ninguna piscucha ni su hilo; si no hay ningún sitio así, se le permite pasar junto a una (son pequeñas y se mueven).
+    // …ni sus hilos (un trazo largo en diagonal: su caja no sirve; se miran puntos a lo largo, cada 14 px, en píxeles de la escena).
+    const hilos = [];
+    for (const h of host.querySelectorAll('.v-pis-hilo')) {
+      const m = h.getScreenCTM?.(), largo = h.getTotalLength?.() ?? 0;
+      if (!m || !largo) continue;
+      const paso = Math.max(14 / Math.max(0.01, Math.hypot(m.a, m.b)), largo / 400);
+      for (let l = 0; l <= largo; l += paso) { const q = h.getPointAtLength(l); hilos.push({ x: m.a * q.x + m.c * q.y + m.e - base.left, y: m.b * q.x + m.d * q.y + m.f - base.top }); }
+    }
+    const toca = (r) => piscuchas.some((o) => r.x < o.x + o.w + 8 && o.x < r.x + r.w + 8 && r.y < o.y + o.h + 8 && o.y < r.y + r.h + 8)
+      || hilos.some((q) => q.x > r.x - 6 && q.x < r.x + r.w + 6 && q.y > r.y - 6 && q.y < r.y + r.h + 6);
     const vale = lista.filter((c) => libre({ ...c, ...caja }, MARGEN_RED) && !sobreMontana({ ...c, ...caja }, base));
     const s = vale.find((c) => !toca({ ...c, ...caja })) ?? vale[0];
     if (!s) el.dataset.sitio = '0';

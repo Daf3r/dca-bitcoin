@@ -170,17 +170,25 @@ function pintarTarjeta() {
       $(`red-c${i}`).textContent = textoComision(c[k]);
       $(`red-c${i}`).nextElementSibling.style.setProperty('--f', (Math.max(0.12, c[k] / tope)).toFixed(3)); // la vara, a escala con las otras
     }
+    // La escala, dicha: cuánto es la vara entera (sin ella, las varas serían adorno).
+    $('red-escala').textContent = `Las varas van a escala: la entera son ${textoComision(tope)} sat/vB.`;
   }
   // (Pulido del nodo) La emisión, de la altura: las monedas que ya existen, el tramo emitido y la recompensa de cada bloque.
   const em = emisionRed(b.altura);
   $('red-e-n').textContent = entero(Math.floor(em.emitidas / 1e8));
   $('red-e-i').setAttribute('stroke-dasharray', `${(em.fraccion * 100).toFixed(2)} 100`);
+  // El arco se lee de un vistazo: las eras pasadas, la de ahora (más clara) y el punto de hoy donde acaba lo emitido.
+  const era0 = 1 - 0.5 ** (em.era - 1), ang = Math.PI * em.fraccion;
+  $('red-e-a').setAttribute('stroke-dasharray', `${(Math.max(0, em.fraccion - era0) * 100).toFixed(2)} 100`);
+  $('red-e-a').setAttribute('stroke-dashoffset', (-era0 * 100).toFixed(2));
+  $('red-e-hoy').setAttribute('cx', (100 - 84 * Math.cos(ang)).toFixed(1));
+  $('red-e-hoy').setAttribute('cy', (100 - 84 * Math.sin(ang)).toFixed(1));
   $('red-e-p').textContent = `${(Math.floor(em.fraccion * 1000) / 10).toFixed(1)} % emitido`;
   $('red-e-r').textContent = `${textoRecompensa(em.recompensa)} BTC nuevos por bloque`;
   $('red-e-era').textContent = `Era ${entero(em.era)}: bloque ${entero(em.enEra)} de 210,000. En cada era la recompensa es la mitad de la anterior.`;
   // Las fechas de la red: el ajuste, el bloque 1,000,000 (mientras no pase; el día que pasa, «hoy») y el halving, cada una con su tramo.
   const filas = [];
-  const fila = (titulo, cuando, tramo, nota) => {
+  const fila = (titulo, cuando, tramo, nota, de) => {
     const d = document.createElement('li');
     const dt = Object.assign(document.createElement('b'), { className: 'red-ft', textContent: titulo });
     const dd = Object.assign(document.createElement('span'), { className: 'red-fw', textContent: cuando });
@@ -191,14 +199,17 @@ function pintarTarjeta() {
     sv.append(svgEl('circle', { class: 'ran-pista', cx: 24, cy: 24, r: 20 }), svgEl('circle', { class: 'ran-va', cx: 24, cy: 24, r: 20, pathLength: 100, 'stroke-dasharray': `${(fr * 100).toFixed(1)} 100`, transform: 'rotate(-90 24 24)' }));
     an.append(sv, Object.assign(document.createElement('span'), { className: 'red-pct', textContent: `${Math.floor(fr * 100)} %` }));
     const pie = Object.assign(document.createElement('small'), { textContent: nota });
-    d.append(an, dt, dd, pie);
+    d.append(an, dt, dd, pie, Object.assign(document.createElement('small'), { className: 'red-de', textContent: `${Math.floor(fr * 100)} % ${de}` })); // de qué es el porcentaje del aro
     filas.push(d);
   };
   const a = r.ajuste, m = r.millon, h = r.halving;
-  if (a) fila('Ajuste de dificultad', fechaAprox(a.ts, ahora, a.faltan), a.tramo, `bloque ${entero(a.altura)} · faltan ${entero(a.faltan)}`);
-  if (m) fila('Bloque 1,000,000', fechaAprox(m.ts, ahora, m.faltan), m.tramo, m.faltan ? `faltan ${entero(m.faltan)} bloques` : 'llegó hoy');
-  if (h) fila('Halving', fechaAprox(h.ts, ahora, h.faltan), h.tramo, `bloque ${entero(h.altura)} · faltan ${entero(h.faltan)}`);
+  if (a) fila('Ajuste de dificultad', fechaAprox(a.ts, ahora, a.faltan), a.tramo, `bloque ${entero(a.altura)} · faltan ${entero(a.faltan)}`, 'del tramo entre dos ajustes');
+  if (m) fila('Bloque 1,000,000', fechaAprox(m.ts, ahora, m.faltan), m.tramo, m.faltan ? `faltan ${entero(m.faltan)} bloques` : 'llegó hoy', 'del camino al bloque 1,000,000');
+  if (h) fila('Halving', fechaAprox(h.ts, ahora, h.faltan), h.tramo, `bloque ${entero(h.altura)} · faltan ${entero(h.faltan)}`, 'de esta era, hasta el halving');
   $('red-lista').replaceChildren(...filas);
+  // En el teléfono las fechas van en una fila que se desliza: con el teclado tiene que poder recorrerse (solo entonces lleva tabulador).
+  const lf = $('red-lista');
+  if (lf.scrollWidth > lf.clientWidth + 1) lf.tabIndex = 0; else lf.removeAttribute('tabindex');
   $('red-fechas').hidden = !filas.length;
   // La línea del día raro (solo ese día): lo más raro de hoy.
   const raro = [...(r.hoy ?? [])].sort((x, y) => ['mil', 'ajuste', 'halving', 'millon'].indexOf(y.tipo) - ['mil', 'ajuste', 'halving', 'millon'].indexOf(x.tipo))[0];
