@@ -251,8 +251,9 @@ export function lugaresPueblo(sit) {
       const m = (px, py) => [ox + sol * px * k, yg + py * k, k];
       // Con corredor: dos sitios en él y uno en la calle, delante (va al final de la calle); sin corredor, uno en la calle, a su lado.
       // (50) En escritorio la fila llega más cerca de la salida del sendero: el sitio de la calle junto a la última casa no pasa de `xTope`
-      // (con el medio ancho de un vecino de aire), para que nadie quede bajo la marca de la salida.
-      if (corredor) { lug.corredor.push(m(w * 0.7, 0.5), m(w * 0.22, 0.5)); delante.push(m(w * 0.3, 4.2)); } else { const c = m(w + 3.2, 3.4); c[0] = Math.min(c[0], (sit.xTope ?? Infinity) - 1.5 * k); lug.calle.push(c); }
+      // menos 14.5 unidades (lo que ocupa a su derecha lo más ancho que se pone ahí: la mesa del recalentado del 25, con el que se sienta a
+      // 12.5), para que nadie quede bajo la marca de la salida.
+      if (corredor) { lug.corredor.push(m(w * 0.7, 0.5), m(w * 0.22, 0.5)); delante.push(m(w * 0.3, 4.2)); } else { const c = m(w + 3.2, 3.4); c[0] = Math.min(c[0], (sit.xTope ?? Infinity) - 14.5 * k); lug.calle.push(c); }
       // (53C) Delante de su pared (la escalera de la que se pinta, 243) y, la de la escuela, delante de su pared lateral (el mural, 247).
       lug.casas.push({ i: q.i, pie: m(w * 0.5, corredor ? 0.7 : 1.2) });
       if (q === escuela) lug.escuela = { i: q.i, lado: m(w + d * 0.31, 2.2) };
