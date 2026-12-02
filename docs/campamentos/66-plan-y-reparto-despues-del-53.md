@@ -26,14 +26,14 @@
 | **42, 43, 45** (arte) | Pastel de cumpleaños (221–222, privacidad), paño morado, palmas, canasto de mangos, doblar la caña, farolito de las posadas, cresta y pollitos, torogoz posado, venado, corral | **Fable** | Todo en la tabla de `65-arte-para-fable.md` |
 | **50 · Cambios grandes al paisaje** (205, 206, 207, 209) | Plaza con kiosko y ceiba, orilla del lago con vida (pantallas anchas), el valle por encima del velo, el muelle desde 1920 px | **Fable** completo, aparte, **libertad creativa y esfuerzo alto**; luego Opus integra | **Descartadas:** 208 (el cantón mide 5 px) y 123 (la tele: el dueño no tiene). El monitor del dueño (1920×1080) sí ve la 206 y la 209 |
 | **65 · La revisión de Fable** | La crítica del arte ya hecho (`65b`) y su lista de cambios | **Fable** primero | Es el primer paso cuando vuelva el límite |
-| **60 · El nodo** | **Diseñado por Fable** (2 dic 2026, [60 · diseño](60-el-nodo-diseno-de-fable.md), con su «Decidido», maquetas en `docs/pulido-visual/nodo/` y el plan paso a paso). **Falta implementarlo**: `/api/red`, la tarjeta «Pulso de la red», la campana del bloque, la noche del millón, el halving por altura, el banco, las pruebas, `docs/operacion.md` y el diagrama del README | **Opus** (el «Plan para Opus» del diseño) · Sonnet revisa | El nodo del dueño ya responde: solo falta `MEMPOOL_URL` en el `.env` de `app` y `avisos` (la dirección no se escribe en el repo). Fuente única, sin respaldo público. `HALVING_FECHA` se queda vacía: el halving sale de la altura |
+| **60 · El nodo** | **Hecho** (2 dic 2026, [60 · el nodo](60-el-nodo.md), sobre [el diseño de Fable](60-el-nodo-diseno-de-fable.md)): `MEMPOOL_URL` como fuente única (también para los TXID), `/api/red` en segundo plano, la tarjeta «Pulso de la red», la campana con cada bloque (y el eco al abrir), el mil al abrir, el halving por altura (ocho farolitos, cuatro se apagan), la noche del millón, la tele (la altura en el cielo y el camino de bloques), la fila «Nodo», el banco y las pruebas | **Opus** (implementado) · Sonnet revisa | Al desplegar: `MEMPOOL_URL` en el `.env` (llega a `app` y `avisos`; la dirección no va en el repo) y la prueba de humo. Pendiente de ver en el iPhone y en la tele de la sala que el toque se ve lo justo |
 
 ## 4. El orden que propongo cuando vuelva el límite
 1. **Fable: la revisión (65 y 65b).** Entrega su crítica; el dueño decide qué se cambia.
 2. **Fable: el 50** (lo grande del paisaje) y lo que salga de la revisión; el dueño aprueba sobre capturas.
 3. **Opus integra** lo de Fable, un solo agente, midiendo con el banco.
 4. **Opus: 54, 55 y 56** (la base: **hecha** el 1 dic 2026), y de nuevo Fable para los dibujos que pidan.
-5. **60 · el nodo**: diseñado (2 dic 2026); Opus lo implementa al final con [su diseño](60-el-nodo-diseno-de-fable.md).
+5. **60 · el nodo**: diseñado (2 dic 2026) e implementado (2 dic 2026): [60 · el nodo](60-el-nodo.md).
 Mientras no haya límite de Fable, Opus puede seguir con **54, 55 y 56** (solo la base), tal como se hizo con el 53C.
 
 ### Encargo del dueño para Fable (1 dic 2026): mirar todo, a fondo
