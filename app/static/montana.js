@@ -6,7 +6,7 @@ import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, reco
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
 import { sitiosPueblo, lugaresPueblo, TERRAZA, ANCHO_PERRO, COLA_PERRO, pueblo, llano, bordeLlano, enBorde, primerPlano, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
 import { OSOS, osos, sitioOsos, piesOsos, dentroDe, osoTu, CAJA_TU, K_OSO, PUNTAS_ESTIRA, PUNTAS_SOMBRERO, zetas, CAJA_ZETAS, plantado, etapaOsoNieve } from './arte-osos.js';
-import { escalaValle, formaValle, sitiosValle, sitiosLadera, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, quebrada, tule, vidaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
+import { escalaValle, formaValle, sitiosValle, sitiosLadera, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, quebrada, tule, vidaLago, orillaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
 const f1 = (n) => n.toFixed(1);
 /** (Campamento 39) Un círculo como subtrazo, redondeado como el `<circle>` de antes (centro y radio a una décima): para juntar muchos en un trazo. */
 const circuloD = (cx, cy, r) => { const x = Number(f1(cx)), y = Number(f1(cy)), q = Number(f1(r)); return `M${f1(x - q)} ${f1(y)}a${f1(q)} ${f1(q)} 0 1 0 ${f1(2 * q)} 0a${f1(q)} ${f1(q)} 0 1 0 ${f1(-2 * q)} 0Z`; };
@@ -266,13 +266,18 @@ function auroraBoreal(W, H, techo) {
  */
 /** Dónde está el lago y cuánto mide (lo usan el lago y el valle: la quebrada llega a él). */
 function geoLago(c, W, H) {
+  // (Campamento 50, ideas 206 y 209) En pantallas anchas (desde 1440 px) el lago crece: es un lago de verdad bajo el astro, con sitio
+  // para su orilla (el muelle, la atarraya, el osezno de la caña). No toca el `rnd()` ni la montaña: solo su óvalo y lo que se aparta de él.
+  if (W >= 1440 && !c.lago && !(c.valle > 30)) return { cx: Math.min(Math.max(c.sol[0], W * 0.2), W * 0.8), cy: H * 0.9, rx: Math.min(W * 0.11, 240), ry: Math.max(8, H * 0.027), ancho: true };
   // (22C) Con la franja del valle delante (teléfono y tablet altos), el lago está en el valle, a la derecha del pueblo.
   if (c.valle > 30) return { cx: W * 0.82, cy: c.base[1] + (H - c.base[1]) * 0.5, rx: Math.min(W * 0.16, 120), ry: Math.max(9, H * 0.017) };
   const cx = c.lago ? c.lago[0] : Math.min(Math.max(c.sol[0], W * 0.2), W * 0.8), cy = W >= 1100 && !c.lago ? H * 0.9 : Math.min(H * 0.875, c.base[1] - 24); // en escritorio, al fondo del valle, tras los pinos
   return { cx, cy, rx: c.lago ? c.lago[1] : Math.min(W * 0.16, 120), ry: Math.max(8, H * 0.016) };
 }
 function lago(c, W, H, ventas = 0, kv = 1) {
-  const { cx, cy, rx, ry } = geoLago(c, W, H);
+  const { cx, cy, rx, ry, ancho } = geoLago(c, W, H);
+  // (50) La orilla con vida, solo en pantallas anchas; el muelle, desde 1920 px.
+  const orilla50 = ancho ? orillaLago({ cx, cy, rx, ry, k: kv }, { muelle: W >= 1920, osos: (l) => svgVecinos(l, { sol: c.sol[0] >= c.sx ? 1 : -1 }) }) : '';
   const reflejo = [0, 1, 2, 3].map((i) => `<ellipse class="lago-reflejo" cx="${f1(cx + (i % 2 ? 3 : -3))}" cy="${f1(cy - ry * 0.35 + i * ry * 0.42)}" rx="${f1(rx * (0.26 - i * 0.045))}" ry="${f1(Math.max(1.1, ry * 0.12))}"/>`).join('');
   const estrellas = [[-0.5, -0.2], [-0.2, 0.25], [0.45, -0.1], [0.62, 0.3], [-0.68, 0.2]].map(([x, y]) => `<circle class="lago-estrella" cx="${f1(cx + rx * x)}" cy="${f1(cy + ry * y)}" r="0.9"/>`).join('');
   // De día el sol deja una estela de luz en el agua (dos trazos finos); de noche, la luna con su fase.
@@ -286,7 +291,7 @@ function lago(c, W, H, ventas = 0, kv = 1) {
   }
   // (Campamento 22) El lago de época: en la seca el agua baja (`.lago-nivel` encoge en el CSS) y deja ver su playa; en la lluviosa la
   // cubre. Tule en la orilla, una garza quieta y el cayuco del pescador.
-  return `<g class="lago" data-gz="${f1(2 * cx)}" aria-hidden="true"><path class="lago-playa" d="${orilla.join('')}Z"/><g class="lago-nivel"><path class="lago-agua" d="${orilla.join('')}Z" fill="url(#m-lago)"/><g class="lago-luz">${sol}</g><g class="lago-luna">${reflejo}${estrellas}</g>${monedasDelLago(cx, cy, rx, ry, ventas)}<ellipse class="efecto-ambiente lago-onda" cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx * 0.6)}" ry="${f1(ry * 0.6)}"/><path class="lago-borde" d="M${f1(cx - rx * 0.85)} ${f1(cy - ry * 0.45)}Q${f1(cx)} ${f1(cy - ry * 1.25)} ${f1(cx + rx * 0.85)} ${f1(cy - ry * 0.45)}"/>${vidaLago({ cx, cy, rx, ry, k: kv })}</g>${tule({ cx, cy, rx, ry, k: kv })}<!--v-vacas--></g>`; // (22B) las vacas, en la orilla (se ponen con el valle)
+  return `<g class="lago" data-gz="${f1(2 * cx)}" aria-hidden="true"><path class="lago-playa" d="${orilla.join('')}Z"/><g class="lago-nivel"><path class="lago-agua" d="${orilla.join('')}Z" fill="url(#m-lago)"/><g class="lago-luz">${sol}</g><g class="lago-luna">${reflejo}${estrellas}</g>${monedasDelLago(cx, cy, rx, ry, ventas)}<ellipse class="efecto-ambiente lago-onda" cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx * 0.6)}" ry="${f1(ry * 0.6)}"/><path class="lago-borde" d="M${f1(cx - rx * 0.85)} ${f1(cy - ry * 0.45)}Q${f1(cx)} ${f1(cy - ry * 1.25)} ${f1(cx + rx * 0.85)} ${f1(cy - ry * 0.45)}"/>${vidaLago({ cx, cy, rx, ry, k: kv })}</g>${tule({ cx, cy, rx, ry, k: kv })}${orilla50}<!--v-vacas--></g>`; // (22B) las vacas, en la orilla (se ponen con el valle)
 }
 
 /**
@@ -333,6 +338,7 @@ export function fueraDeTemporada(d, C = globalThis.window?.libroCielo) {
     lluviosa ? '.v-q-hilo' : '.v-q-llena',
     fl !== 'maquilishuat' && '.v-flores-maqui', fl !== 'fuego' && '.v-flores-fuego',
     md !== '05-03' && '.v-cruz-mayo', // (34) el Día de la Cruz
+    !(C.banistas?.(d)) && '.lo-banistas', // (50, 206) los bañistas del lago: solo el Sábado de Gloria y el Domingo de Pascua
     md !== '12-24' && md !== '12-25' && '.c-regalo', // (41) los regalos de la cumbre
     !(C.historiaDelDia?.(d)?.cap === 'cumbre') && '.c-globo', // (53C, 242) el globo que llegó a la cumbre
     !llueve && '.tu-lluvia', // (48) el capote de «Tú»
@@ -1028,7 +1034,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   const geoLlano = { W, H, forma: formaValle(W, H), by, bx };
   const borde = bordeLlano(geoLlano);
   s += llano(geoLlano);
-  s += bosque(W, H, bx, compras, plantar, pts, borde, techo);
+  s += bosque(W, H, bx, compras, plantar, pts, borde, techo, geoLago(c, W, H));
   s += '<!--v-campos-->'; // los campos del llano y la milpa (se ponen con el pueblo, que dice hasta dónde llegan)
   s += lago(c, W, H, ventas, escalaValle(W, H));
   s += luciernagas({ W, H, yH: c.sy }); // ambiente: luciérnagas en el valle al anochecer (campamento 15B) // 15B
@@ -1040,7 +1046,11 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
     for (let x = -10; x < W + 20; x += alto * (0.55 + rnd() * 0.4)) { rnd(); sitiosPP.push(x); }
   }
   // El pie de la escena se funde con el fondo de la página (sin el corte seco de antes); con el pueblo delante, solo el último borde.
-  if (!c.valle) s += `<rect class="suelo suelo-a" x="0" y="${f1(H * 0.95)}" width="${W}" height="${f1(H * 0.05 + 1)}" fill="url(#m-suelo)"/>`;
+  // (Campamento 50, idea 207) El valle por encima del velo: por pestañas (el dock va debajo de la escena, `pie` < 60) y sin franja de
+  // valle (los teléfonos bajos y el teléfono acostado), el velo del pie es fino: solo el último borde funde con la página, y la calle
+  // del pueblo sube unos píxeles (`sitiosPueblo`, `alza`). La montaña y el sendero no se mueven.
+  const veloFino = W < 1100 && !c.valle && pie < 60 && !pelicula; // (la película del ascenso tiene su propio pie: como estaba)
+  if (!c.valle && !veloFino) s += `<rect class="suelo suelo-a" x="0" y="${f1(H * 0.95)}" width="${W}" height="${f1(H * 0.05 + 1)}" fill="url(#m-suelo)"/>`;
   // (Campamento 22) El valle vivo: dónde va cada cosa (su propia versión en el teléfono). El camino real y el árbol del primer día van
   // al pie, por delante de la falda y por detrás del sendero; el cantón, su milpa, las piscuchas y las luces, detrás de la montaña.
   const lg = geoLago(c, W, H);
@@ -1052,8 +1062,8 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   // la plaza a la salida.
   // (Campamento D) `--pueblo-k` (styles.css): en la pantalla grande a 1080p el pueblo va más grande; el llano, el primer plano y el
   // teleférico siguen a su escala de siempre (`pb.u0`).
-  const pb = sitiosPueblo({ W, H, forma: valle.forma, by, bx, pts, lago: lg, techo, sol: solV, escala: Number.parseFloat(getComputedStyle(host).getPropertyValue('--pueblo-k')) || 1 });
-  if (pb.plaza) { const pzx = pb.plaza.x + 12 * pb.u; valle.camino = { ...valle.camino, ini: [pzx, pb.yg + 1.5 * pb.u], ctrl: [(pzx + bx) / 2, Math.max(by, pb.yg - 4 * pb.u)], ancho: [5 * pb.u, 3 * pb.u] }; }
+  const pb = sitiosPueblo({ W, H, forma: valle.forma, by, bx, pts, lago: lg, techo, sol: solV, alza: veloFino, escala: Number.parseFloat(getComputedStyle(host).getPropertyValue('--pueblo-k')) || 1 });
+  if (pb.plaza) { const pzx = (pb.plaza.xr ?? pb.plaza.x) + 12 * pb.u; valle.camino = { ...valle.camino, ini: [pzx, pb.yg + 1.5 * pb.u], ctrl: [(pzx + bx) / 2, Math.max(by, pb.yg - 4 * pb.u)], ancho: [5 * pb.u, 3 * pb.u] }; }
   // (Pulido del paisaje bajo) En escritorio y acostado la calle del pueblo ya lleva a la salida: el camino real pasaba por debajo de ella
   // y su cerca asomaba entre las casas. Ahí no se pone (sus cajas siguen apartando los árboles de honor y el papel picado).
   const conCamino = !(pb.plaza && (valle.forma === 'esc' || valle.forma === 'acostado') && Math.abs(by - pb.yg) < 8 * pb.u);
@@ -1129,7 +1139,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   const bordeHonor = c.valle > 30 ? borde : null;
   const evitarHonor = bordeHonor ? cajasValle : [...cajasValle, pb.caja, [lg.cx - lg.rx, lg.cy - lg.ry * 4, lg.cx + lg.rx, lg.cy + lg.ry]];
   const honor = arbolesHonor(W, H, bx, compras, plantar, pts, c.sol[0], evitarHonor, bordeHonor);
-  s += `<rect class="suelo" x="0" y="${f1(H * 0.965)}" width="${W}" height="${f1(H * 0.035 + 1)}" fill="url(#m-suelo)"/>`;
+  { const alto = veloFino ? Math.max(9, H * 0.02) : H * 0.035; s += `<rect class="suelo" x="0" y="${f1(H - alto)}" width="${W}" height="${f1(alto + 1)}" fill="url(#m-suelo)"/>`; }
   s += honor.svg; // por delante del suelo que funde el pie de la escena: sus troncos se ven
   // De temporada (el CSS los muestra solo cuando toca): papel picado en las fiestas y cohetes la noche de fin de año.
   const anio = (window.libroCielo?.dia?.() ?? '').slice(0, 4) || String(new Date().getFullYear());
@@ -1730,7 +1740,7 @@ function icono(i) {
  * animación corta si la compra es de esta sesión (`plantar`).
  */
 const MAX_PINOS = 60;
-function bosque(W, H, bx, compras, plantar, pts = [], borde = [], techo = 0) {
+function bosque(W, H, bx, compras, plantar, pts = [], borde = [], techo = 0, lg = null) {
   if (!(compras > 0)) return '';
   const por = Math.ceil(compras / MAX_PINOS), n = Math.ceil(compras / por);
   const rnd = azar(7);
@@ -1742,12 +1752,14 @@ function bosque(W, H, bx, compras, plantar, pts = [], borde = [], techo = 0) {
     for (let j = 0; j <= m; j++) muestras.push([ax + ((qx - ax) * j) / m, ay + ((qy - ay) * j) / m]);
   }
   const hueco = Math.min(H * 0.07, 54);
+  const claro = lg?.ancho ? lg.rx * 2.1 : 0;
   const focos = ['', '', ''];
   let s = '<g class="bosque" id="m-bosque">';
   for (let i = 0; i < n; i++) {
     // Se reparten por todo el ancho salvo la marca de salida (un pino encima la taparía): el hueco se salta, no se pierde ningún pino.
-    const u = ((i + 0.5) / n) * (W - 36) + (rnd() - 0.5) * ((W - 36) / n) * 0.8;
-    const x = u < bx - 18 ? u : u + 36;
+    // (Campamento 50) En pantallas anchas el lago queda en un claro: su ancho también se salta (los pinos se reparten a sus lados).
+    const u = ((i + 0.5) / n) * (W - 36 - claro) + (rnd() - 0.5) * ((W - 36 - claro) / n) * 0.8;
+    const x1 = u < bx - 18 ? u : u + 36, x = claro && x1 > lg.cx - claro / 2 ? x1 + claro : x1;
     const yb = enBorde(borde, x) + 3 + rnd() * 5;
     let a = hueco * (0.62 + rnd() * 0.5);
     const an0 = a * 0.36;

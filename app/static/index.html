@@ -382,6 +382,8 @@
         <p class="red-k">Último bloque</p>
         <p class="red-v" id="red-v"></p>
         <p class="red-t" id="red-t"></p>
+        <!-- (Pulido del nodo) El minutero: diez cuentas, una por minuto desde el último bloque (la red apunta a uno cada diez minutos). -->
+        <p class="red-min" id="red-min" aria-hidden="true"><span class="red-cuentas"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><small>la red apunta a un bloque cada 10 min</small></p>
         <div class="red-ultima" id="red-ultima">
           <svg class="red-hora" id="red-hora" role="img" aria-label=""></svg>
           <p class="red-pie" aria-hidden="true"><span>hace 1 h</span><b id="red-n"></b><span>ahora</span></p>
@@ -390,6 +392,14 @@
       <div class="red-com" id="red-com">
         <p class="red-k">Comisiones ahora <span>(sat/vB)</span></p>
         <dl class="red-fichas"><div><dt>próximo bloque</dt><dd id="red-c0"></dd></div><div><dt>en unos 30 min</dt><dd id="red-c1"></dd></div><div><dt>en 1 h o más</dt><dd id="red-c2"></dd></div></dl>
+      </div>
+      <!-- (Pulido del nodo) La emisión: cuántas monedas existen ya y la recompensa de cada bloque; sale de la altura (lib.js: emisionRed). -->
+      <div class="red-emi" id="red-emi">
+        <p class="red-k">La emisión</p>
+        <p class="red-emi-v"><b id="red-e-n"></b> <span>de 21 millones de BTC ya existen</span></p>
+        <p class="red-eras" aria-hidden="true"><i id="red-e-i"></i><span class="red-era-marcas"></span></p>
+        <p class="red-emi-pie"><span id="red-e-p"></span><span id="red-e-r"></span></p>
+        <p class="red-emi-nota" id="red-e-era"></p>
       </div>
       <div class="red-fechas" id="red-fechas">
         <p class="red-k">Fechas de la red</p>

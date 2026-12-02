@@ -23,6 +23,30 @@ const ALTO_IGLESIA = 40; // del suelo a la punta de la cruz (unidades)
 // (Pulido del pueblo) La terraza de la fila de atrás, sobre la calle: lo más alto de una casa del frente (la cumbrera de la más alta,
 // 8.4 + 5.6 + 1.1) menos 1.3, así su tejado tapa a lo sumo el pie de la fachada de atrás.
 export const TERRAZA = 13.8;
+/**
+ * (Campamento 50, idea 205) La plaza de verdad. Su núcleo de siempre (`anchoNucleo`: el árbol —el pino en Navidad—, los faroles, los
+ * oseznos, las gallinas, el asta y, a su derecha, el nacimiento: 24 unidades en el teléfono y acostado, 30 en lo demás) no cambia de
+ * sitios; antes, entre el atrio de la iglesia y el árbol, va el kiosko en su propio sitio (`anchoKiosko`). Todo lo del núcleo se mide
+ * desde `plaza.xr` (donde empieza el núcleo); el perro y la cruz de mayo siguen en la esquina del atrio (`plaza.x`). El árbol de la
+ * plaza es ahora la ceiba (más alta y más ancha que el maquilishuat, que se muda a la terraza de atrás: `sit.maqui`).
+ */
+export const anchoNucleo = (forma) => (forma === 'tel' || forma === 'acostado' ? 24 : 30);
+export const anchoKiosko = (forma) => (forma === 'tel' || forma === 'acostado' ? 10 : 13);
+/** Lo alto de la ceiba (del suelo de la calle a lo más alto de su copa) y del kiosko (hasta la punta de su remate), en unidades de la plaza. */
+export const ALTO_CEIBA = 26, ALTO_KIOSKO = 18.2;
+/**
+ * (50) El kiosko y la ceiba de una plaza, en la escena. El kiosko: su centro y su suelo (al fondo de la plaza: la gente se para
+ * delante, como delante de una casa), su medio ancho y su escala (se encoge si el sendero deja poco sitio encima, `altoK`). La ceiba:
+ * su pie (el del árbol de la plaza de siempre), su alto (lo que deja el sendero, `alto`; entre 15 y 26 unidades), la copa y la rama
+ * baja (dentro de la copa: donde se posa el tecolote). Pura: la usan `pueblo`, `lugaresPueblo` y test_lib.
+ */
+export function geoKiosko(sit, q) {
+  const k0 = sit.u * q.s, K = q.kU ?? anchoKiosko(sit.forma), e = Math.max(0.7, Math.min(1, ((q.altoK ?? 99) - 1) / ALTO_KIOSKO)), k = k0 * e;
+  const a = K * 0.5 - 0.7, kx = q.x + (K * 0.5 + 0.2) * k0, ky = sit.yg - 1.2 * k0;
+  const w = anchoNucleo(sit.forma) * k0, cx = (q.xr ?? q.x) + w * 0.42, h = Math.max(15, Math.min(ALTO_CEIBA, (q.alto ?? 99) - 1)), rx = (7.6 + h * 0.08) * k0, ry = (3 + h * 0.055) * k0;
+  const cy = sit.yg - h * k0 + ry * 1.22;
+  return { k, a, kx, ky, techo: ky - (ALTO_KIOSKO - 1.2) * k, ceiba: { x: cx, y: sit.yg - 0.6 * k0, h: h * k0, rx, ry, cy, rama: [cx + sit.sol * rx * 0.3, cy + ry * 0.12, k0] } };
+}
 // (Campamento 35) El perro echado, de perfil y mirando a la derecha, con la cabeza alzada: su pie de atrás en (0, 0); `K_PERRO` es su
 // escala frente a la del pueblo. Mide `ANCHO_PERRO` unidades del pueblo (de la punta de la cola a las patas de delante).
 const PERRO = [[-1.0, -0.55], [-0.3, -0.75], [0.2, -1.55], [1.4, -1.95], [2.9, -1.85], [3.6, -1.5], [3.9, -2.45], [4.0, -3.05], [4.15, -3.55], [4.5, -3.05], [4.95, -2.95], [5.75, -2.6], [5.9, -2.35], [5.5, -2.1], [4.8, -1.95], [4.45, -1.2], [5.8, -0.45], [5.85, 0], [0.3, 0], [-0.25, -0.25]];
@@ -80,13 +104,22 @@ export function cajaIglesia(x, s, u, yg, sol = 1) {
  * fila delante y, donde cabe, otra detrás, más chica). Lo que no cabe se encoge o no se pone; nunca se pone encima del camino.
  * (Campamento D) `escala`: en escritorio, el pueblo entero más grande (la pantalla grande a 1080p: ×1.5): las mismas piezas, menos casas.
  */
-export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo = 0, sol = 1, ancho = null, escala = 1 }) {
+export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo = 0, sol = 1, ancho = null, escala = 1, alza = false, kiosko = null }) {
+  // (Campamento 50) En escritorio el sitio del kiosko cede antes que una casa: se prueba con 13, 11.5 y 10 unidades y se queda el más
+  // ancho que conserva todas las casas del frente (en la pantalla grande, con el pueblo a ×1.35, el de 13 se llevaba la segunda).
+  if (kiosko == null && forma === 'esc') {
+    const ops = [13, 11.5, 10].map((kk) => sitiosPueblo({ W, H, forma, by, bx, pts, lago, techo, sol, ancho, escala, alza, kiosko: kk }));
+    const casas = (o) => o.piezas.filter((q) => q.tipo === 'casa').length, mas = Math.max(...ops.map(casas));
+    return ops.find((o) => casas(o) === mas);
+  }
   const tel = forma === 'tel', esc = forma === 'esc', acostado = forma === 'acostado';
   // La escala: un rancho del frente mide unos 28 px en el teléfono, 30 en la tablet y 40 en escritorio.
   const k = esc ? escala : 1, u = (tel ? Math.max(1.4, Math.min(2.4, W / 168)) : forma === 'tab' ? 2.5 : esc ? Math.max(2.4, Math.min(3.6, H / 225)) : 1.3) * k;
   // La calle: en el teléfono y la tablet, a media franja del valle (delante va el primer plano); en escritorio, en el valle de la izquierda.
-  const yg = esc ? H * 0.925 : acostado ? H - 12 : Math.min(H - 14, by + (H - by) * 0.75);
-  const x0 = esc ? Math.max(30, bx - (ancho ?? Math.min(560 * k, bx - 40))) : 4;
+  // (Campamento 50, idea 207) `alza`: con el velo fino (por pestañas, sin franja de valle) la calle sube para quedar entera por encima de él.
+  const yg = esc ? H * 0.925 : acostado ? H - (alza ? 21 : 12) : Math.min(H - (alza ? 22 : 14), by + (H - by) * 0.75);
+  // (50) En escritorio el pueblo gana hacia la izquierda el ancho del kiosko (antes empezaba a 30 px o más del borde; ahora, a 14).
+  const x0 = esc ? Math.max(14, bx - (ancho ?? Math.min(560 * k + (kiosko ?? anchoKiosko(forma)) * u, bx - 14))) : 4;
   const xMax = esc ? bx - 26 : acostado ? Math.min(bx - 18, W * 0.5) : lago ? Math.min(W - 4, lago.cx - lago.rx * 0.95) : W - 4;
   // Los puntos del sendero, cada 4 px (para medir cuánto sitio deja encima).
   const muestras = [];
@@ -116,15 +149,24 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   const iglesia = colocar(30, ALTO_IGLESIA, { tipo: 'iglesia' });
   if (iglesia) piezas.push(iglesia);
   // La plaza: un hueco de 26 unidades (el pino de Navidad y, en otras fechas, su árbol), con los faroles en sus esquinas.
-  const plazaU = tel || acostado ? 24 : 30;
+  // (50) Antes del núcleo, el sitio del kiosko (con la ceiba detrás): la plaza mide el núcleo más ese sitio.
+  const nucleoU = anchoNucleo(forma), kioskoU = kiosko ?? anchoKiosko(forma), plazaU = nucleoU + kioskoU;
   const plaza = colocar(plazaU, 24, { tipo: 'plaza' });
   // Lo alto de la plaza (el pino de Navidad, unas 36 unidades, y el asta de la bandera) se ajusta al sitio que deja el sendero encima.
-  if (plaza) { plaza.alto = (yg - limite(plaza.x, plaza.x + plazaU * u * plaza.s)) / (u * plaza.s); piezas.push(plaza); }
+  // (50) `alto` se mide sobre el núcleo (como siempre); `altoK`, sobre el kiosko y la copa de la ceiba.
+  if (plaza) {
+    const kp = u * plaza.s;
+    plaza.xr = plaza.x + kioskoU * kp;
+    plaza.kU = kioskoU;
+    plaza.alto = (yg - limite(plaza.xr, plaza.x + plazaU * kp)) / kp;
+    plaza.altoK = (yg - limite(plaza.x + 1 * kp, plaza.xr - 1 * kp)) / kp;
+    piezas.push(plaza);
+  }
   // Las casas del frente, hasta donde quepan.
   const casasFrente = [];
   for (let i = 0; i < CASAS.length; i++) {
     const [w, h, d, rh] = CASAS[i];
-    cursor += 2 * u;
+    cursor += (i ? 2 : 1) * u; // (50) la primera, un paso más cerca de la plaza (el kiosko le quitó sitio a la fila)
     const c = colocar(w + d * 0.62 + 2, h + rh + d * 0.24 + 1, { tipo: 'casa', i });
     if (!c) break;
     casasFrente.push(c);
@@ -144,12 +186,19 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
     x = xb + (2 + (j % 3) * 3) * u;
   }
   const xFin = Math.max(cursor, x0 + 40);
+  // (50) El maquilishuat (el de febrero, rosado) se muda de la plaza a la terraza de atrás, al final de su fila de casas: solo donde hay
+  // terraza y el sendero deja sitio encima.
+  let maqui = null;
+  if (atras.length) {
+    const r = 5.2 * u, fin = Math.max(...atras.map((a) => a.x + (CASAS[a.i][0] + CASAS[a.i][2] * 0.62) * u * a.s)), xm = Math.min(fin + 5 * u, xMax - r * 0.6); // donde no cabe después de la fila, se arrima a su última casa
+    if (xm >= fin - r * 0.2 && yAtras - 2.2 * r >= limite(xm - r, xm + r)) maqui = { x: xm, y: yAtras + 0.9 * u, r };
+  }
   // Los niños de la plaza (de octubre a noviembre sostienen el hilo de las piscuchas).
   // (Campamento 35) Entre la esquina del perro y las gallinas (a 0.78 del ancho de la plaza): nadie encima de ellos.
-  const anchoPlaza = tel || acostado ? 24 : 30, paso = (anchoPlaza * 0.78 - 6.6) / 5;
-  const ninos = plaza ? [0, 1, 2, 3, 4, 5].map((j) => [plaza.x + (4 + j * paso) * u * plaza.s, yg + (2.6 + (j % 2) * 1.2) * u]) : [];
+  const paso = (nucleoU * 0.78 - 6.6) / 5;
+  const ninos = plaza ? [0, 1, 2, 3, 4, 5].map((j) => [plaza.xr + (4 + j * paso) * u * plaza.s, yg + (2.6 + (j % 2) * 1.2) * u]) : [];
   // Los vecinos (osos, campamento 35) y los animales: en la calle, delante de las casas y en la plaza (`lugaresPueblo`).
-  return { u, u0: u / k, yg, x0, xFin, xMaxArbol: xMax - 6 * u, piezas, atras, plaza, iglesia, sol, forma, ninos, caja: [x0 - 4, Math.min(yg - ALTO_IGLESIA * u, yAtras - 12 * u), xFin + 4, yg + 4 * u] };
+  return { u, u0: u / k, yg, x0, xFin, xMaxArbol: xMax - 6 * u, piezas, atras, plaza, iglesia, maqui, sol, forma, ninos, xTope: esc ? xMax : Infinity, caja: [x0 - 4, Math.min(yg - ALTO_IGLESIA * u, yAtras - 12 * u), xFin + 4, yg + 4 * u] };
 }
 
 // ------------------------------------------------------------------------------------------------ los sitios de los vecinos
@@ -185,29 +234,34 @@ export function lugaresPueblo(sit) {
       // A los lados de la puerta, delante de la nave, en la puerta (el padre, el domingo: campamento 36) y delante de la torre.
       lug.atrio.push(m(16.5, 1.6), m(3.5, 2.6), m(22.5, 3.4), m(10, 1.2), m(-4.5, 3.4));
     } else if (q.tipo === 'plaza') {
-      const w = (sit.forma === 'tel' || sit.forma === 'acostado' ? 24 : 30) * k, cx = q.x + w * 0.42;
+      const w = anchoNucleo(sit.forma) * k, xr = q.xr ?? q.x, cx = xr + w * 0.42; // (50) el núcleo de la plaza, después del kiosko
+      const geo = geoKiosko(sit, q);
+      lug.kiosko = [geo.kx, geo.ky, geo.k]; // (50) el suelo del kiosko: para la banda del domingo, cuando tenga reparto
       lug.banca.push([cx + w * 0.2, yg + 0.5 * k, k]);
       lug.techoPlaza = yg - (q.alto ?? 99) * k; // (53C) hasta dónde puede subir lo que se levanta en la plaza (lo que deja el sendero)
       // (67b) La falda del pino de Navidad (su piso de abajo, `pinoPlaza`): para que el osezno disfrazado de verde no se elija delante de él.
       { const kp = k * 1.05 * Math.min(1, (q.alto ?? 36) / 36); lug.pino = { x0: cx - 9.4 * kp, x1: cx + 9.4 * kp, y1: yg - 0.6 * k - 1.6 * kp }; }
       // (Campamento 45, idea 173) La rama baja del árbol de la plaza, del lado del astro y dentro de su copa: donde se posa el tecolote.
-      lug.rama.push([cx + sol * 2.2 * k, yg - 7.8 * k, k]);
+      lug.rama.push(geo.ceiba.rama); // (50) ahora, en la copa de la ceiba
       // (36) Frente al nacimiento de Navidad, del lado contrario al astro y con aire (no lo tapan).
       lug.portal.push([cx + w * 0.62 - sol * 14 * k, yg + 2.4 * k, k]);
-      lug.poste.push([q.x + 3.6 * k, yg - 5.1 * k, k], [q.x + w - 1 * k, yg - 5.1 * k, k]);
+      lug.poste.push([xr + 3.6 * k, yg - 5.1 * k, k], [xr + w - 1 * k, yg - 5.1 * k, k]);
       // (Pulido) Lo que ya ocupa la plaza y nadie pisa: el perro echado y las gallinas (ver `pueblo`). Delante de la cruz de mayo sí
       // se para la gente (así se diseñó en el campamento 34).
       const xp = q.x - 1.8 * k, kd = K_PERRO * k, xg = cx + w * 0.36;
       // (Campamento 40, idea 145) El sitio de siempre del perro (cuando el turno lo lleva a otro lado y ahí no cabe, vuelve a este) y,
       // para la fresca (139), junto al pie de cada farol de la plaza.
       lug.perro.push([xp, yg + 1.6 * k, k]);
-      lug.farol.push([q.x + 3.6 * k, yg + 1.2 * k, k], [q.x + w - 1 * k, yg + 1.2 * k, k]);
+      lug.farol.push([xr + 3.6 * k, yg + 1.2 * k, k], [xr + w - 1 * k, yg + 1.2 * k, k]);
       lug.ocupado.push({ x0: xp - 1.0 * kd, x1: xp + 5.9 * kd, y0: yg + 1.6 * k - 3.6 * kd, y1: yg + 1.6 * k + 0.3 * k }, { x0: xg - 0.6 * k, x1: xg + 5.2 * k, y0: yg - 1.6 * k, y1: yg + 1.6 * k });
     } else if (q.tipo === 'casa') {
       const [w, , d, , , corredor] = CASAS[q.i % CASAS.length], ox = sol > 0 ? q.x : q.x + (w + d * 0.62) * k;
       const m = (px, py) => [ox + sol * px * k, yg + py * k, k];
       // Con corredor: dos sitios en él y uno en la calle, delante (va al final de la calle); sin corredor, uno en la calle, a su lado.
-      if (corredor) { lug.corredor.push(m(w * 0.7, 0.5), m(w * 0.22, 0.5)); delante.push(m(w * 0.3, 4.2)); } else lug.calle.push(m(w + 3.2, 3.4));
+      // (50) En escritorio la fila llega más cerca de la salida del sendero: el sitio de la calle junto a la última casa no pasa de `xTope`
+      // menos 14.5 unidades (lo que ocupa a su derecha lo más ancho que se pone ahí: la mesa del recalentado del 25, con el que se sienta a
+      // 12.5), para que nadie quede bajo la marca de la salida.
+      if (corredor) { lug.corredor.push(m(w * 0.7, 0.5), m(w * 0.22, 0.5)); delante.push(m(w * 0.3, 4.2)); } else { const c = m(w + 3.2, 3.4); c[0] = Math.min(c[0], (sit.xTope ?? Infinity) - 14.5 * k); lug.calle.push(c); }
       // (53C) Delante de su pared (la escalera de la que se pinta, 243) y, la de la escuela, delante de su pared lateral (el mural, 247).
       lug.casas.push({ i: q.i, pie: m(w * 0.5, corredor ? 0.7 : 1.2) });
       if (q === escuela) lug.escuela = { i: q.i, lado: m(w + d * 0.31, 2.2) };
@@ -326,12 +380,14 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
     charcos.push([...m(w / 2, 0.8), 10 * k]);
   };
   // ---- la plaza: el empedrado, el árbol de la plaza (un mango, que en Navidad deja su sitio al pino), los faroles y el portal.
-  const plaza = (x, s, alto = 40) => {
-    const k = u * s, w = (sit.forma === 'tel' || sit.forma === 'acostado' ? 24 : 30) * k;
-    add('plaza', `M${f1(x - 4 * k)} ${f1(yg + 1.6 * k)}L${f1(x + w + 4 * k)} ${f1(yg + 1.6 * k)}L${f1(x + w - 1 * k)} ${f1(yg - 3.2 * k)}L${f1(x + 2 * k)} ${f1(yg - 3.2 * k)}Z`);
-    add('plaza-borde', `M${f1(x + 2 * k)} ${f1(yg - 3.2 * k)}L${f1(x + w - 1 * k)} ${f1(yg - 3.2 * k)}`);
-    for (const fx of [x + 3.6 * k, x + w - 1 * k]) faroles.push([fx, yg - 0.6 * k, k]); // (36) el de la esquina, tras el perro
-    return { cx: x + w * 0.42, w, k, alto: Math.min(1, alto / 36) };
+  // (Campamento 50, idea 205) El empedrado llega del atrio al final del núcleo; el núcleo (árbol, faroles, gallinas, asta y nacimiento)
+  // empieza después del sitio del kiosko (`xr`). `x0` es la esquina del atrio: ahí siguen el perro echado y la cruz de mayo.
+  const plaza = (q) => {
+    const k = u * q.s, w = anchoNucleo(sit.forma) * k, x0 = q.x, x = q.xr ?? q.x;
+    add('plaza', `M${f1(x0 - 4 * k)} ${f1(yg + 1.6 * k)}L${f1(x + w + 4 * k)} ${f1(yg + 1.6 * k)}L${f1(x + w - 1 * k)} ${f1(yg - 3.2 * k)}L${f1(x0 + 2 * k)} ${f1(yg - 3.2 * k)}Z`);
+    add('plaza-borde', `M${f1(x0 + 2 * k)} ${f1(yg - 3.2 * k)}L${f1(x + w - 1 * k)} ${f1(yg - 3.2 * k)}`);
+    for (const fx of [x + 3.6 * k, x + w - 1 * k]) faroles.push([fx, yg - 0.6 * k, k]);
+    return { x0, cx: x + w * 0.42, w, k, alto: Math.min(1, (q.alto ?? 40) / 36), geo: geoKiosko(sit, q) };
   };
   // ---- dibujar, de atrás adelante
   dest = B;
@@ -346,8 +402,33 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   const altos = [];
   for (const p of piezas) {
     if (p.tipo === 'iglesia') iglesia(p.x, p.s);
-    else if (p.tipo === 'plaza') pz = plaza(p.x, p.s, p.alto);
+    else if (p.tipo === 'plaza') pz = plaza(p);
     else { const r = casa(p.x, yg, p.s, p.i, 0, p); altos.push(r); if (altos.length % 2 === 0 && altos.length < 6) { const [a, b] = [altos[altos.length - 2], r]; cordeles.push([a.alero[1], b.alero[0]]); } }
+  }
+  // ---- (Campamento 50, idea 205) El kiosko: una plaza de aquí. Va al fondo de la plaza, entre el atrio y el árbol: su zócalo de
+  // piedra de ocho lados (tres a la vista) con su grada, cuatro pilares blancos con su baranda y sus arcos, y un tejado de ocho aguas
+  // pintado de verde (la del astro y la del frente en luz, la otra en sombra) con su linterna y su remate. El zócalo, la sombra y el
+  // alero van en los trazos del pueblo; lo suyo, en tres (la madera blanca, el tejado en luz y en sombra). De noche, su foco bajo el
+  // tejado (el trazo de los faroles) y su charco de luz.
+  let kioskoV = '';
+  if (pz) {
+    const { k, a, kx, ky } = pz.geo, m = (px, py) => [kx + sol * px * k, ky + py * k];
+    const zo = 1.9, al = 9.8, pico = 14.2, b = a * 0.46; // lo alto del zócalo, del alero y del tejado; `b`: medio ancho de la cara del frente
+    add('sombra', elipse(kx - sol * 1.8 * k, ky + 0.5 * k, (a + 2.4) * k, 1.05 * k));
+    add('ig-atrio', poli([m(-a, -0.5), m(-b, 0), m(b, 0), m(a, -0.5), m(a, -zo - 0.4), m(b, -zo), m(-b, -zo), m(-a, -zo - 0.4)]) + poli([m(-1.7, 0.8), m(1.7, 0.8), m(1.7, 0), m(-1.7, 0)]));
+    // La cara del zócalo del lado de la sombra, su piso (bajo el tejado) y el frente de la grada.
+    add('ig-atrio-s', poli([m(-a, -0.5), m(-b, 0), m(-b, -zo), m(-a, -zo - 0.4)]) + poli([m(-a, -zo - 0.4), m(-b, -zo), m(b, -zo), m(a, -zo - 0.4), m(b, -zo - 0.9), m(-b, -zo - 0.9)]) + poli([m(-1.7, 0.8), m(1.7, 0.8), m(1.7, 1.25), m(-1.7, 1.25)]));
+    let madera = '';
+    for (const [px, py] of [[-a + 0.35, -0.4], [-b, 0], [b, 0], [a - 0.35, -0.4]]) madera += `M${P(m(px, -zo + py))}L${P(m(px, -al + 0.2))}`;
+    // La baranda (la entrada, al centro, queda abierta) y los arcos bajo el alero.
+    madera += `M${P(m(-a + 0.35, -zo - 2.6))}L${P(m(-b, -zo - 2.2))}M${P(m(b, -zo - 2.2))}L${P(m(a - 0.35, -zo - 2.6))}`
+      + `M${P(m(-a + 0.35, -al + 1.6))}Q${P(m((-a - b) / 2, -al + 0.2))} ${P(m(-b, -al + 1.8))}Q${P(m(0, -al - 0.2))} ${P(m(b, -al + 1.8))}Q${P(m((a + b) / 2, -al + 0.2))} ${P(m(a - 0.35, -al + 1.6))}`;
+    add('alero', poli([m(-a - 0.3, -al), m(-b, -al + 0.5), m(b, -al + 0.5), m(a + 0.3, -al), m(a - 0.3, -al + 1.1), m(b, -al + 1.5), m(-b, -al + 1.5), m(-a + 0.3, -al + 1.1)]));
+    const luz = poli([m(-b - 0.4, -al + 0.45), m(b + 0.4, -al + 0.45), m(0.7, -pico), m(-0.7, -pico)]) + poli([m(b + 0.4, -al + 0.45), m(a + 1.3, -al - 0.1), m(0.7, -pico)]) + poli([m(-1.05, -pico - 1.3), m(1.05, -pico - 1.3), m(0, -pico - 2.8)]);
+    const som = poli([m(-a - 1.3, -al - 0.1), m(-b - 0.4, -al + 0.45), m(-0.7, -pico)]) + poli([m(-0.62, -pico), m(0.62, -pico), m(0.62, -pico - 1.3), m(-0.62, -pico - 1.3)]);
+    kioskoV = `<path class="v-ki-techo-s" d="${som}"/><path class="v-ki-techo" d="${luz}"/><path class="v-ki-madera" d="${madera}" stroke-width="${f1(0.62 * k)}"/>`;
+    add('farol-luz', punto(m(0, -al + 2.4)));
+    charcos.push([kx, ky + 1.2 * k, 8 * k]);
   }
   // Las ventanas: tantas encendidas como personas con cuenta, empezando por las del frente; las demás, oscuras.
   let vent = Math.max(0, ventanas);
@@ -386,7 +467,7 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   // donde estaba él, al otro lado de los oseznos (entre ellos parecían coletas; en diciembre, junto al portal). (36) El farol de esa
   // esquina va un poco más adentro, detrás del perro, para que su poste no le atraviese la cabeza y quepan los vecinos del atrio.
   if (pz) {
-    const k = pz.k, x = pz.cx - pz.w * 0.42 - 1.8 * k, y = yg + 1.6 * k, kd = K_PERRO * k;
+    const k = pz.k, x = pz.x0 - 1.8 * k, y = yg + 1.6 * k, kd = K_PERRO * k;
     add('animal', `M${PERRO.map(([px, py]) => P([x + px * kd, y + py * kd])).join('L')}Z`);
     add('perro-sombra', elipse(x + 2.4 * kd - sol * 0.6 * k, y + 0.2 * k, 3.4 * kd, 0.5 * kd)); // (40) aparte: se esconde con él cuando se va a otro sitio
     for (const [gx, gy] of [[0.4, 0.8], [2.2, 1.4], [4.0, 0.6]]) {
@@ -398,7 +479,7 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   // de papel de colores, como se hace aquí para recibir las lluvias. Su palo queda a la izquierda del perro echado (los brazos y las
   // frutas, por encima de él) y la gente de la plaza se para delante. Se dibuja siempre y montana.js la poda los demás días.
   if (pz) {
-    const k = pz.k, x = pz.cx - pz.w * 0.42 - 3.4 * k, y = yg + 1.6 * k, P2 = (dx, dy) => P([x + dx * k, y + dy * k]);
+    const k = pz.k, x = pz.x0 - 3.4 * k, y = yg + 1.6 * k, P2 = (dx, dy) => P([x + dx * k, y + dy * k]);
     const palo = `M${P2(-0.35, 0)}L${P2(0.35, 0)}L${P2(0.35, -9)}L${P2(-0.35, -9)}ZM${P2(-2.8, -6.6)}L${P2(2.8, -6.6)}L${P2(2.8, -5.9)}L${P2(-2.8, -5.9)}Z`;
     const fruta = (fx, fy, r) => `M${P2(fx - r, fy)}a${f1(r * k)} ${f1(r * k)} 0 1 0 ${f1(2 * r * k)} 0a${f1(r * k)} ${f1(r * k)} 0 1 0 ${f1(-2 * r * k)} 0`;
     const jocotes = [[-2.4, -5.3], [2.4, -5.3], [0, -9.4]].map(([fx, fy]) => fruta(fx, fy, 0.55)).join('');
@@ -418,8 +499,18 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   if (pz) navidad = pinoPlaza(pz.cx, yg - 0.6 * pz.k, pz.k * 1.05 * pz.alto) + portal(pz.cx + pz.w * 0.62, yg + 0.4 * pz.k, pz.k * 0.9, sol);
   // El árbol de la plaza, un maquilishuat (en febrero, todo rosado); en Navidad deja su sitio al pino.
   // (Pulido) La sombra del árbol de la plaza (o del pino) en el suelo, como la de las casas.
-  if (pz) add('sombra', elipse(pz.cx - sol * 1.5 * pz.k, yg - 0.2 * pz.k, 5.2 * pz.k, 0.9 * pz.k));
-  const mango = pz ? (() => { const k = pz.k, c = facetas(pz.cx, yg - 12 * k, 8.4 * k, 6.2 * k, [1, 0.93, 1.05, 0.96, 1.02, 0.91, 1.04], sol, 0.3, undefined, 0.55); return `<path class="v-flores v-flores-maqui v-sin-navidad" d="M${f1(pz.cx - 9 * k)} ${f1(yg + 0.4 * k)}Q${f1(pz.cx)} ${f1(yg - 1.4 * k)} ${f1(pz.cx + 9 * k)} ${f1(yg + 0.4 * k)}Q${f1(pz.cx)} ${f1(yg + 1.8 * k)} ${f1(pz.cx - 9 * k)} ${f1(yg + 0.4 * k)}Z"/><path class="v-pz-tronco v-sin-navidad" d="${poli([[pz.cx - 0.9 * k, yg - 0.6 * k], [pz.cx + 0.9 * k, yg - 0.6 * k], [pz.cx + 0.6 * k, yg - 8 * k], [pz.cx - 0.6 * k, yg - 8 * k]])}"/><path class="copa v-maqui v-sin-navidad" d="${c.base}"/><path class="copa-media v-maqui v-sin-navidad" d="${c.media}"/><path class="copa-luz v-maqui v-sin-navidad" d="${c.luz}"/><path class="copa-sombra v-maqui v-sin-navidad" d="${c.sombra}"/>`; })() : '';
+  if (pz) add('sombra', elipse(pz.cx - sol * 1.5 * pz.k, yg - 0.2 * pz.k, 6.4 * pz.k, 1.0 * pz.k));
+  // (Campamento 50, idea 205) El árbol de la plaza es la ceiba: el tronco claro y recto, con sus gambas al pie y dos ramas tendidas, y
+  // la copa ancha y chata, en dos pisos facetados (el de arriba, más corto y hacia el astro). Cinco trazos (el maquilishuat tenía
+  // seis: sus flores caídas ya no van aquí). En Navidad deja su sitio al pino, como siempre.
+  const mango = pz ? (() => {
+    const { x, y, rx, ry, cy } = pz.geo.ceiba, k = pz.k, c = (px, py) => [x + sol * px * k, y + py * k], yr = (cy - y) / k, R = rx / k;
+    const tronco = poli([c(-3, 0.5), c(-1.6, -1.7), c(-1.1, -5.2), c(-0.8, yr), c(0.8, yr), c(1.1, -5.2), c(1.6, -1.7), c(3, 0.5), c(1.2, -0.5), c(0, 0.7), c(-1.2, -0.5)])
+      + poli([c(-0.7, yr * 0.56), c(-R * 0.64, yr + 0.3), c(-R * 0.58, yr - 0.9), c(-0.6, yr * 0.72)]) + poli([c(0.7, yr * 0.48), c(R * 0.68, yr + 0.4), c(R * 0.62, yr - 0.8), c(0.6, yr * 0.66)]);
+    const acc = facetas(x, cy, rx, ry, [1, 0.94, 1.04, 0.97, 1.02, 0.92, 1.05, 0.96, 1.01], sol, 0.25, undefined, 0.42);
+    facetas(x + sol * rx * 0.14, cy - ry * 0.72, rx * 0.6, ry * 0.88, [1, 0.93, 1.05, 0.96, 1.03, 0.92, 1.04], sol, 0.4, acc, 0.5);
+    return `<path class="v-ceiba-tronco v-sin-navidad" d="${tronco}"/><path class="copa v-ceiba v-sin-navidad" d="${acc.base}"/><path class="copa-media v-ceiba v-sin-navidad" d="${acc.media}"/><path class="copa-luz v-ceiba v-sin-navidad" d="${acc.luz}"/><path class="copa-sombra v-ceiba v-sin-navidad" d="${acc.sombra}"/>`;
+  })() : '';
   // El humo del fogón (ambiente, a sus horas): tres bocanadas a destiempo de la primera cocina.
   const humo = humos.slice(0, sit.forma === 'esc' ? 2 : 1).map(([hx, hy], i) => [0, 1, 2].map((j) => `<circle class="efecto-ambiente v-humos v-hu v-hu-${j}${i ? ' v-hu-b' : ''}" cx="${f1(hx)}" cy="${f1(hy)}" r="${f1((1.4 + j * 0.45) * u)}"/>`).join('')).join('');
   const sw = (n) => ` stroke-width="${f1(n * u)}"`;
@@ -448,13 +539,14 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   };
   // (Pulido del pueblo) Si el árbol del primer día está en ese sitio, el de fuego no se pone: sus dos troncos juntos se leían como una persona.
   const xFuego = Math.min(sit.xFin + 7 * u, (sit.xMaxArbol ?? Infinity)), rFuego = 6.6 * u * 1.3 + 2 * u;
+  const maquiV = sit.maqui ? arbolito('maqui', sit.maqui.x, sit.maqui.y, sit.maqui.r) : ''; // (50) en la terraza de atrás
   const fuegoV = evitar && xFuego + rFuego > evitar[0] && xFuego - rFuego < evitar[1] ? '' : arbolito('fuego', xFuego, yg + 0.6 * u, 6.6 * u); // al final de la calle, a la vista
   if (fuegoV) add('sombra', elipse(xFuego - sol * 1.6 * u, yg + 0.9 * u, 6 * u, 1.1 * u));
   // Los charcos de luz: dos trazos (el halo ancho y el centro), sin degradados (más baratos de pintar que una elipse con degradado cada uno).
   const luzSuelo = `<path class="v-charco" d="${charcos.map(([x, y, r]) => elipse(x, y, r, r * 0.32)).join('')}"/><path class="v-charco v-charco-c" d="${charcos.map(([x, y, r]) => elipse(x, y, r * 0.5, r * 0.16)).join('')}"/>`;
-  return `<g class="v-canton v-pueblo" aria-hidden="true">${p('v-calle', 'calle')}${p('v-plaza', 'plaza')}${p('v-plaza-borde', 'plaza-borde', sw(0.5))}${luzSuelo}${p('v-sombra', 'sombra')}${p('v-sombra v-sombra-perro', 'perro-sombra')}${bruma}${filaAtras}`
+  return `<g class="v-canton v-pueblo" aria-hidden="true">${p('v-calle', 'calle')}${p('v-plaza', 'plaza')}${p('v-plaza-borde', 'plaza-borde', sw(0.5))}${luzSuelo}${p('v-sombra', 'sombra')}${p('v-sombra v-sombra-perro', 'perro-sombra')}${bruma}${filaAtras}${maquiV}`
     + `${p('v-ig-lado', 'ig-lado')}${p('v-ig-frente', 'ig-frente')}${p('v-ig-torre', 'ig-torre')}${p('v-ig-relieve', 'ig-relieve')}${p('v-ig-torre-s', 'ig-torre-s')}${p('v-ig-atrio', 'ig-atrio')}${p('v-ig-atrio-s', 'ig-atrio-s')}${p('v-ig-cupula', 'ig-cupula')}${p('v-ig-moldura', 'ig-moldura', sw(0.45))}${p('v-ig-cruz', 'ig-cruz', sw(0.55))}`
-    + `${frentes}${p('v-alero', 'alero')}${p('v-techo-l', 'techo-l')}${p('v-techo-s', 'techo-s')}${p('v-teja', 'teja', sw(0.6))}${p('v-chimenea', 'chimenea')}${p('v-poste', 'poste', sw(0.55))}`
+    + `${frentes}${p('v-alero', 'alero')}${p('v-techo-l', 'techo-l')}${p('v-techo-s', 'techo-s')}${p('v-teja', 'teja', sw(0.6))}${p('v-chimenea', 'chimenea')}${p('v-poste', 'poste', sw(0.55))}${kioskoV}`
     + `${p('v-puerta', 'puerta')}${p('v-ig-hueco', 'ig-hueco')}${p('v-ig-portal', 'ig-portal')}${p('v-ig-campana', 'ig-campana')}${p('v-ig-ventana', 'ig-ventana')}<path class="v-ventana" d="${A.ventana ?? ''}"/><path class="v-luz" d="${A.luz ?? ''}"/><path class="v-halo" d="${A.halo ?? ''}"${sw(4.2)}/>`
     + `${mango}${fuegoV}${navidad}`
     + `${p('v-farol-poste', 'farol-poste', sw(0.55))}${p('v-farol-lampara', 'farol-lampara')}${p('v-farol-luz', 'farol-luz', sw(3.4))}`

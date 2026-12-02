@@ -7546,11 +7546,15 @@ try {
       const bb = (e) => { const b = e.getBBox(); return { x0: b.x, x1: b.x + b.width, y0: b.y, y1: b.y + b.height }; };
       const una = (sel) => { const es = [...h.querySelectorAll(sel)].filter((e) => getComputedStyle(e).display !== 'none'); if (!es.length) return null; return es.map(bb).reduce((u, b) => ({ x0: Math.min(u.x0, b.x0), x1: Math.max(u.x1, b.x1), y0: Math.min(u.y0, b.y0), y1: Math.max(u.y1, b.y1) })); };
       const cruza = (a, b, m = 0.5) => a && b && a.x0 < b.x1 - m && a.x1 > b.x0 + m && a.y0 < b.y1 - m && a.y1 > b.y0 + m;
-      const suelo = una('.v-pueblo :is(.v-calle, .v-plaza)'), fachada = una('.v-pueblo :is(.v-ig-frente, .v-ig-torre)'), atrio = una('.v-pueblo .v-ig-atrio');
+      const suelo = una('.v-pueblo :is(.v-calle, .v-plaza)'), fachada = una('.v-pueblo :is(.v-ig-frente, .v-ig-torre)');
+      // (Campamento 50) El trazo de la piedra del atrio lleva también el zócalo del kiosko: el atrio es su primer subtrazo.
+      const atrio = (() => { const e = h.querySelector('.v-pueblo .v-ig-atrio'); if (!e) return null; const t = document.createElementNS('http://www.w3.org/2000/svg', 'path'); t.setAttribute('d', e.getAttribute('d').split(/(?=M)/)[0]); e.parentNode.append(t); const c = bb(t); t.remove(); return c; })();
+      const terraza = una('.v-pueblo .v-terraza'); // (50) el maquilishuat tiene el pie en la terraza de atrás
       const pueblo = una('.v-pueblo :is(.v-frente, .v-pared-l, .v-techo-l, .v-ig-frente, .v-ig-torre, .v-ig-lado)');
       // Las bases: cada árbol del pueblo, cada farol, el perro y las gallinas, con su pie dentro de la calle o la plaza.
-      const pies = [...g.querySelectorAll('.v-ar-tronco, .v-pz-tronco, .v-farol-poste, .v-animal, .v-gallina')].filter((e) => getComputedStyle(e).display !== 'none').map((e) => { const b = bb(e); return { c: e.getAttribute('class'), y: b.y1, x: (b.x0 + b.x1) / 2 }; });
-      const sueltos = pies.filter((q) => q.y < suelo.y0 - 1.5 || q.y > suelo.y1 + 1.5 || q.x < suelo.x0 - 2 || q.x > suelo.x1 + 40).map((q) => q.c);
+      const pies = [...g.querySelectorAll('.v-ar-tronco, .v-ceiba-tronco, .v-farol-poste, .v-animal, .v-gallina')].filter((e) => getComputedStyle(e).display !== 'none').map((e) => { const b = bb(e); return { c: e.getAttribute('class'), y: b.y1, x: (b.x0 + b.x1) / 2 }; });
+      const enTerraza = (q) => terraza && q.c === 'v-ar-tronco' && q.y >= terraza.y0 - 2 && q.y <= terraza.y1 + 3 && q.x >= terraza.x0 - 2 && q.x <= terraza.x1 + 40;
+      const sueltos = pies.filter((q) => !enTerraza(q) && (q.y < suelo.y0 - 1.5 || q.y > suelo.y1 + 1.5 || q.x < suelo.x0 - 2 || q.x > suelo.x1 + 40)).map((q) => q.c);
       // (Campamento 39) Las piedritas del reloj van en dos trazos: se mide cada una (cada subtrazo «M…Z») por separado.
       const subtrazos = [...h.querySelectorAll('.reloj-piedra')].flatMap((e) => e.getAttribute('d').split(/(?=M)/).map((d) => { const t = document.createElementNS('http://www.w3.org/2000/svg', 'path'); t.setAttribute('d', d); e.parentNode.append(t); const b = bb(t); t.remove(); return b; }));
       const piedras = subtrazos.filter((b) => cruza(b, una('.v-pueblo .v-calle'), 0)).length;
