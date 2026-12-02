@@ -53,7 +53,7 @@ export async function cargarRed() {
     // Al abrir: lo raro que aún no se vio hoy (el mil) o, si el último bloque acaba de llegar (menos de 90 s), el eco de la campana.
     if (!revisarRed() && ecoAlAbrir(r)) cuandoEscena(() => { if (puedeTocar() && !sonando) tocar('comun'); });
   } else revisarRed();
-  if (farolEncendido() && !document.querySelector('#montana .v-farol-hito')) ponerFarolHito(); // el halving o el millón ya vistos hoy
+  if (!enFiesta() && farolEncendido() && !document.querySelector('#montana .v-farol-hito')) ponerFarolHito(); // el halving o el millón ya vistos hoy
 }
 
 /** ¿Puede tocar la campana ahora? Solo con «todos», a la vista, con la escena en pantalla, a una hora y un día que lo dejan (cielo.js:
