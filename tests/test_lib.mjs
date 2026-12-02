@@ -3418,6 +3418,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   ];
   const opc = (f, h) => ({ dia: f, hora: h, escuela: C.escuela(f), temporada: C.temporadaDelPueblo(f, h), animal: C.animalDelPueblo(f, h), historia: C.historiaAhora(f, h), memoria: C.memoriaDelDia(f, h), visita: C.visitaAhora(f, h) });
   const malos = [], dias = new Set();
+  let libres = 0, delante = 0;
   for (const c of CONF57) {
     const lug = P.lugaresPueblo(P.sitiosPueblo({ ...c, sol: 1 }));
     for (const f of ['2026-11-28', '2026-12-01', '2026-12-08', '2026-12-12', '2026-12-18', '2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01']) {
@@ -3433,11 +3434,24 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
         if (n && (na !== nb + 2 || !a.includes('v-vo-metal') || !a.includes('v-vo-capa'))) malos.push(`${c.W} ${f} ${h} ${t}: ${na - nb} nodos de más`);
         if (!n && a !== b) malos.push(`${c.W} ${f} ${h} ${t}: sin disfraz, otro dibujo`);
         if (n) dias.add(f);
+        // (67b) El disfrazado, el primero que no queda delante del pino de Navidad; si todos quedan delante, el primero.
+        if (n) {
+          const pn = lug.pino, fuera = (v) => { const q = V.cajaVecino(v); return q.x1 < pn.x0 || q.x0 > pn.x1 || q.y0 > pn.y1; };
+          const os = con.filter((v) => V.DISFRAZABLES.has(v.t)), toca = os.find(fuera) ?? os[0];
+          if (!toca.disfraz) malos.push(`${c.W} ${f} ${h} ${t}: el disfrazado no es el primero fuera del pino`);
+          if (fuera(toca)) libres++; else delante++;
+        }
       }
     }
   }
   eq(malos, [], 'disfraz 57: el mismo reparto (quién y dónde), un solo osezno disfrazado en diciembre si hay alguno de pie, +2 nodos (el metal y la capa honda); fuera de diciembre, idéntico');
   eq([...dias].sort(), ['2026-12-01', '2026-12-08', '2026-12-12', '2026-12-18', '2026-12-24', '2026-12-25', '2026-12-31'], 'disfraz 57: sale los días de diciembre con oseznos (el 12, fuera de los turnos de los inditos; el 28 de noviembre y el 1 de enero, no)');
+  ok(libres > 0 && libres > delante * 4, `disfraz 57 (67b): casi siempre hay un osezno fuera del pino para llevarlo (${libres} momentos; ${delante} con todos delante)`);
+  // (67b) Los oseznos tienen ojos (dos piezas de rasgo más que antes: la nariz y los dos ojitos); el vendado, no (van bajo la venda).
+  {
+    const sub = (t) => (t.match(/M/g) || []).length, de = (t) => V.vecinos([{ t, x: 0, y: 0, k: 1 / V.E, s: V.OSEZNO, r: 1 }]).tonos.rasgo;
+    eq([sub(de('osezno')), sub(de('oseznoArriba')), sub(de('vendado'))], [3, 3, 1], 'oseznos 67b: la nariz y dos ojitos (el vendado, solo la nariz)');
+  }
   CO.disfrazDiciembre = false;
   ok(!C.disfrazDelDia('2026-12-15'), 'disfraz 57: con la línea en false, ningún día');
   CO.disfrazDiciembre = true;

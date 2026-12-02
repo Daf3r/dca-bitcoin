@@ -32,6 +32,9 @@ const cabeza = (dx = 0, dy = 0, ojos = true) => [
   ['rasgo', e(dx + 0.4, CAB.y + dy + 0.38, 0.6, 0.42)],
   ...(ojos ? [['rasgo', e(dx - 0.72, CAB.y + dy - 0.42, 0.27)], ['rasgo', e(dx + 1.42, CAB.y + dy - 0.42, 0.27)]] : []),
 ];
+// (67b, Fable) La cabeza del osezno: la de siempre y sus dos ojitos, más grandes que los de un adulto para que a su talla (0.62) midan lo
+// mismo en pantalla (sin ellos, junto al disfrazado de diciembre, que sí tiene cara, los demás se veían a medio dibujar). 0 nodos.
+const cabezaCh = () => [...cabeza(0, 0, false), ['rasgo', e(-0.8, CAB.y - 0.5, 0.33)], ['rasgo', e(1.5, CAB.y - 0.5, 0.33)]];
 const cuerpo = () => [
   ['pelo', e(-1.02, -0.3, 0.9, 0.52)], ['pelo', e(1.02, -0.3, 0.9, 0.52)],
   ['pelo', e(0, -2.5, 1.95, 2.4)], ['som', luna(0, -2.5, 1.95, 2.4, 0.36)],
@@ -78,9 +81,9 @@ const TIPOS = {
   escoba: (r) => [...cuerpo(), ...brazos(), ...vestido(r), ...delantal(), ...cabeza(),
     ['palma', p([2.3, -4.9], [2.7, -4.9], [4.0, -0.9], [3.6, -0.9])], ['palma', p([3.3, -1.0], [4.4, -1.0], [4.9, 0.1], [3.2, 0.1])], ['pelo2', e(2.75, -3.2, 0.6, 0.55)]],
   // el osezno (lo escala `OSEZNO`), con su pantaloncito
-  osezno: (r) => [...cuerpo(), ...brazos(), ...pantaloncito(r), ...cabeza(0, 0, false)],
+  osezno: (r) => [...cuerpo(), ...brazos(), ...pantaloncito(r), ...cabezaCh()],
   // el osezno con el brazo arriba: sostiene el hilo de su piscucha (o saluda)
-  oseznoArriba: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabeza(0, 0, false)],
+  oseznoArriba: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabezaCh()],
   // la pelota de los oseznos
   pelota: () => [['r1', e(0, -0.75, 0.75)]],
   // (Campamento 36) de espaldas, de camino a misa o mirando el nacimiento (sin cara: la nuca y las orejas)
@@ -93,7 +96,7 @@ const TIPOS = {
   // (36) el del bombo de la banda de paz
   bombo: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ...cabeza(), ['azul', e(0, -2.3, 1.95, 1.95)], ['pelo2', e(0, -2.3, 1.45, 1.45)], ['rasgo', p([-2.6, -3.3], [-0.9, -2.6], [-1.0, -2.3], [-2.7, -3.0])]],
   // (36, idea 113) en Nochebuena y el 31, el osezno con su estrellita encendida (quieta: no titila)
-  oseznoLuz: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabeza(0, 0, false), ['rasgo', p([2.15, -7.4], [2.35, -7.4], [2.35, -5.6], [2.15, -5.6])], ['brasa', e(2.25, -7.9, 0.7)]],
+  oseznoLuz: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabezaCh(), ['rasgo', p([2.15, -7.4], [2.35, -7.4], [2.35, -5.6], [2.15, -5.6])], ['brasa', e(2.25, -7.9, 0.7)]],
   // la pupusera detrás de su plancha (la plancha y su mesa, en negro; las pupusas, de masa; la brasa, encendida)
   pupusera: (r) => [...cuerpo(), ...brazos(), ...vestido(r), ...delantal(), ...cabeza(),
     ['rasgo', p([-3.6, -3.1], [3.6, -3.1], [3.6, -2.5], [3.0, -2.5], [3.0, 0], [2.6, 0], [2.6, -2.5], [-2.6, -2.5], [-2.6, 0], [-3.0, 0], [-3.0, -2.5], [-3.6, -2.5])],
@@ -132,9 +135,9 @@ const TIPOS = {
     ['r1', e(-5.2, -3.7, 0.9, 0.35)], ['r2', e(-2.2, -3.7, 0.9, 0.35)], ['r0', e(0.8, -3.7, 0.9, 0.35)], ['r2', e(3.6, -3.7, 0.9, 0.35)], ['palma', p([5.2, -5.2], [6.4, -5.2], [6.6, -3.5], [5.0, -3.5])], ['brasa', e(-0.7, -4.6, 0.3, 0.55)]],
   brindis: (r) => [...cuerpo(), ...brazos(0, 1), ...camisa(r), ...cabeza(), ['palma', p([1.9, -6.9], [2.7, -6.9], [2.55, -5.9], [2.05, -5.9])]],
   regalo: (r) => [...cuerpo(), ...brazos(), ...vestido(r), ...cabeza(), ['r1', p([0.2, -3.9], [2.6, -3.9], [2.6, -1.9], [0.2, -1.9])], ['r2', p([1.2, -3.9], [1.6, -3.9], [1.6, -1.9], [1.2, -1.9])], ['r2', p([0.6, -4.5], [1.4, -3.9], [2.2, -4.5], [1.4, -4.1])], ['pelo2', e(0.2, -2.6, 0.5, 0.45)]],
-  oseznoJuguete: (r) => [...cuerpo(), ...brazos(), ...pantaloncito(r), ...cabeza(0, 0, false), ['rasgo', p([2.2, -2.6], [2.35, -2.6], [4.0, -0.9], [3.85, -0.9])], ['r1', p([3.4, -1.9], [6.4, -1.9], [6.4, -0.7], [3.4, -0.7])], ['rasgo', e(4.1, -0.45, 0.5)], ['rasgo', e(5.8, -0.45, 0.5)]],
+  oseznoJuguete: (r) => [...cuerpo(), ...brazos(), ...pantaloncito(r), ...cabezaCh(), ['rasgo', p([2.2, -2.6], [2.35, -2.6], [4.0, -0.9], [3.85, -0.9])], ['r1', p([3.4, -1.9], [6.4, -1.9], [6.4, -0.7], [3.4, -0.7])], ['rasgo', e(4.1, -0.45, 0.5)], ['rasgo', e(5.8, -0.45, 0.5)]],
   volcancito: () => [['r1', p([-0.7, 0], [0.7, 0], [0.25, -1.5], [-0.25, -1.5])], ['brasa', p([-0.2, -1.5], [0.2, -1.5], [1.3, -4.2], [0.3, -2.8], [0, -4.9], [-0.3, -2.8], [-1.3, -4.2])]],
-  hombros: (r) => [...cuerpo(), ...brazos(1, 1), ...camisa(r), ...cabeza(), ...mv([['pelo', e(0, -2.5, 1.95, 2.4)], ...pantaloncito('r1'), ...cabeza(0, 0, false)].map(([t, q]) => [t, q[0] === 'p' ? ['p', q[1].map(([x, y]) => [x * 0.62, y * 0.62])] : [q[0], q[1] * 0.62, q[2] * 0.62, q[3] * 0.62, (q[4] ?? q[3]) * 0.62]]), 0, -7.6)],
+  hombros: (r) => [...cuerpo(), ...brazos(1, 1), ...camisa(r), ...cabeza(), ...mv([['pelo', e(0, -2.5, 1.95, 2.4)], ...pantaloncito('r1'), ...cabezaCh()].map(([t, q]) => [t, q[0] === 'p' ? ['p', q[1].map(([x, y]) => [x * 0.62, y * 0.62])] : [q[0], q[1] * 0.62, q[2] * 0.62, q[3] * 0.62, (q[4] ?? q[3]) * 0.62]]), 0, -7.6)],
   escalera: (r) => [['palma', p([-2.2, 0], [-1.8, 0], [-0.4, -11], [-0.8, -11])], ['palma', p([1.2, 0], [1.6, 0], [0.6, -11], [0.2, -11])], ['palma', p([-1.7, -2.6], [1.3, -2.6], [1.25, -2.2], [-1.65, -2.2])], ['palma', p([-1.3, -5.4], [1.0, -5.4], [0.95, -5.0], [-1.25, -5.0])], ['palma', p([-1.0, -8.2], [0.8, -8.2], [0.75, -7.8], [-0.95, -7.8])],
     ...mv([...cuerpo(), ...brazos(1, 1), ...camisa(r), ...cabeza()], 0, -5.2)],
   tamales: (r) => [...cuerpo(), ...brazos(), ...vestido(r), ...delantal(), ...cabeza(),
@@ -154,7 +157,7 @@ const TIPOS = {
     ['palma', p([-3.1, 0], [-2.7, -2.3], [2.7, -2.3], [3.1, 0])], ['rasgo', e(0, -2.45, 3.2, 0.45)],
     ['pelo2', e(-1.6, -2.8, 0.85, 0.3)], ['pelo2', e(0.3, -2.8, 0.85, 0.3)], ['brasa', e(0, -0.75, 1.3, 0.5)], ['pelo2', e(1.3, -4.0, 0.62, 0.5)], ['pelo2', e(2.1, -3.75, 0.62, 0.5)]],
   // (137) el osezno a la salida de la escuela, con su bolsón cruzado
-  oseznoBolson: (r) => [...cuerpo(), ...brazos(), ...pantaloncito(r), ...cabeza(0, 0, false),
+  oseznoBolson: (r) => [...cuerpo(), ...brazos(), ...pantaloncito(r), ...cabezaCh(),
     ['rasgo', p([-1.3, -4.3], [-0.9, -4.3], [1.9, -2.3], [1.5, -2.1])], ['palma', p([0.9, -2.7], [3.0, -2.7], [3.0, -0.8], [0.9, -0.8])]],
   // (138) la siesta en hamaca: sus dos postes, la hamaca y el de la siesta acostado con el sombrero en la cara (quieta: mecerse es la 199)
   hamaca: (r) => [['rasgo', p([-6.4, 0], [-6.0, 0], [-6.0, -5.6], [-6.4, -5.6])], ['rasgo', p([6.0, 0], [6.4, 0], [6.4, -5.6], [6.0, -5.6])],
@@ -194,10 +197,10 @@ const TIPOS = {
   milpero: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ...cabeza(), ...sombrero(), ['rasgo', p([2.45, -10.2], [2.7, -10.2], [2.75, 0], [2.5, 0])], ['pelo2', e(2.15, -2.9, 0.6, 0.55)]],
   milperoSaluda: (r) => [...cuerpo(), ...brazos(0, 1), ...camisa(r), ...cabeza(), ...sombrero(), ['rasgo', p([-2.7, -9.6], [-2.45, -9.6], [-2.5, 0], [-2.75, 0])], ['pelo2', e(-2.15, -2.9, 0.6, 0.55)]],
   // (236) El recado del día: un osezno con algo en las manos (un huacal tapado, unas flores, un pollito en su caja) o de vuelta con un dulce.
-  oseznoHuacal: (r) => [...cuerpo(), ...brazos(), ...pantaloncito(r), ...cabeza(0, 0, false), ['palma', p([0.6, -3.6], [3.0, -3.6], [2.7, -1.7], [0.9, -1.7])], ['pelo2', p([0.4, -3.9], [3.2, -3.9], [3.0, -3.3], [0.6, -3.3])]],
-  oseznoFlores: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabeza(0, 0, false), ['r0', p([2.12, -7.4], [2.32, -7.4], [2.32, -5.6], [2.12, -5.6])], ['r1', e(2.22, -7.8, 0.75)], ['r2', e(2.22, -7.8, 0.3)]],
-  oseznoPollito: (r) => [...cuerpo(), ...brazos(), ...pantaloncito(r), ...cabeza(0, 0, false), ['palma', p([0.7, -3.3], [3.1, -3.3], [3.0, -1.6], [0.8, -1.6])], ['r2', e(1.9, -3.75, 0.7, 0.6)], ['r2', e(2.35, -4.4, 0.42)], ['brasa', p([2.7, -4.45], [3.15, -4.35], [2.7, -4.25])]],
-  oseznoDulce: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabeza(0, 0, false), ['r1', e(2.25, -6.0, 0.45)]],
+  oseznoHuacal: (r) => [...cuerpo(), ...brazos(), ...pantaloncito(r), ...cabezaCh(), ['palma', p([0.6, -3.6], [3.0, -3.6], [2.7, -1.7], [0.9, -1.7])], ['pelo2', p([0.4, -3.9], [3.2, -3.9], [3.0, -3.3], [0.6, -3.3])]],
+  oseznoFlores: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabezaCh(), ['r0', p([2.12, -7.4], [2.32, -7.4], [2.32, -5.6], [2.12, -5.6])], ['r1', e(2.22, -7.8, 0.75)], ['r2', e(2.22, -7.8, 0.3)]],
+  oseznoPollito: (r) => [...cuerpo(), ...brazos(), ...pantaloncito(r), ...cabezaCh(), ['palma', p([0.7, -3.3], [3.1, -3.3], [3.0, -1.6], [0.8, -1.6])], ['r2', e(1.9, -3.75, 0.7, 0.6)], ['r2', e(2.35, -4.4, 0.42)], ['brasa', p([2.7, -4.45], [3.15, -4.35], [2.7, -4.25])]],
+  oseznoDulce: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabezaCh(), ['r1', e(2.25, -6.0, 0.45)]],
   // ---- (237) Las cosas de cada quien (sin pie: no son vecinos): la bicicleta del panadero recostada, el comal frío de la tortillera (el
   // sábado, la olla de los tamales), la atarraya del pescador tendida en su palo y la escoba de la de la tienda junto a su puerta.
   bicicleta: () => [['rasgo', aro(-2.6, -1.35, 1.35, 0.3)], ['rasgo', aro(2.9, -1.35, 1.35, 0.3)],
@@ -224,25 +227,25 @@ const TIPOS = {
   // piezas y los mismos tonos (0 nodos: van en los trazos de siempre).
   ramos: (r) => [...cuerpo(), ...brazos(0, 1), ...vestido(r), ...cabeza(), // (149) con su palma
     ['palma', p([2.0, -5.2], [2.4, -5.2], [3.9, -11.6], [3.0, -12.2], [2.5, -9.2], [1.4, -12.0], [0.7, -11.3], [1.9, -8.2])], ['r0', p([2.3, -9.0], [4.6, -10.4], [4.3, -9.6])]],
-  oseznoLlanta: () => [...cuerpo(), ...brazos(1, 1), ...cabeza(0, 0, false), ['rasgo', aro(0, -2.4, 3.1, 1.05)]], // (151) al lago con su llanta
+  oseznoLlanta: () => [...cuerpo(), ...brazos(1, 1), ...cabezaCh(), ['rasgo', aro(0, -2.4, 3.1, 1.05)]], // (151) al lago con su llanta
   guitarra: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ...cabeza(), ...sombrero(), ['palma', e(0.6, -2.4, 1.5, 1.2)], ['palma', e(-0.4, -3.1, 1.0, 0.85)], ['rasgo', e(0.5, -2.5, 0.42)], ['rasgo', p([-0.6, -3.5], [-0.3, -3.8], [-3.9, -5.6], [-4.1, -5.2])], ['pelo2', e(1.6, -2.4, 0.55, 0.45)]], // (153) las mañanitas
   flores: (r) => [...cuerpo(), ...brazos(), ...vestido(r), ...cabeza(), // (153, 159) con su ramo
     ['r0', p([0.5, -3.7], [1.2, -3.7], [1.5, -1.9], [1.1, -1.9])], ['r1', e(0.25, -4.15, 0.62)], ['r2', e(1.35, -4.3, 0.62)], ['r1', e(0.85, -4.85, 0.5)], ['pelo2', e(1.0, -3.2, 0.6, 0.45)]],
   corona: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ...cabeza(), ['r2', aro(0, -2.3, 1.9, 0.6)], ['r1', e(-1.6, -2.3, 0.45)], ['r1', e(1.6, -2.3, 0.45)], ['r1', e(0, -3.9, 0.45)], ['r1', e(0, -0.7, 0.45)]], // (159) la corona de papel
   velita: () => [['pelo2', p([-0.3, -1.7], [0.3, -1.7], [0.3, 0], [-0.3, 0])], ['brasa', e(0, -2.25, 0.5, 0.7)]], // (159) frente a cada casa, el anochecer del 2
-  oseznoElote: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabeza(0, 0, false), ['palma', p([2.1, -6.6], [2.35, -6.6], [2.35, -5.4], [2.1, -5.4])], ['r2', e(2.22, -7.6, 0.55, 1.05)]], // (156, 220) el elote loco
-  oseznoFarol: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabeza(0, 0, false), // (157) el farolito del 14 de septiembre
+  oseznoElote: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabezaCh(), ['palma', p([2.1, -6.6], [2.35, -6.6], [2.35, -5.4], [2.1, -5.4])], ['r2', e(2.22, -7.6, 0.55, 1.05)]], // (156, 220) el elote loco
+  oseznoFarol: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabezaCh(), // (157) el farolito del 14 de septiembre
     ['rasgo', p([2.15, -8.6], [2.35, -8.6], [2.35, -5.6], [2.15, -5.6])], ['brasa', p([1.35, -10.8], [3.15, -10.8], [3.4, -8.6], [1.1, -8.6])], ['r1', p([1.2, -11.3], [3.3, -11.3], [3.15, -10.8], [1.35, -10.8])]],
   antorcha: (r) => [...cuerpo(), ...brazos(0, 1), ...camisa(r), ...cabeza(), ['palma', p([2.0, -8.6], [2.5, -8.6], [2.4, -5.2], [2.1, -5.2])], ['brasa', p([1.5, -8.6], [3.0, -8.6], [2.7, -9.8], [2.25, -11.0], [1.8, -9.7])]], // (157) la antorcha
   pinata: () => [['rasgo', p([-0.1, -21], [0.1, -21], [0.1, -14.2], [-0.1, -14.2])], ['r2', p([0, -15.6], [0.8, -13.6], [-0.8, -13.6])], ['r2', p([0, -9.2], [0.8, -11.2], [-0.8, -11.2])], // (158) la piñata, colgada
     ['r0', p([-3.2, -12.4], [-1.2, -13.2], [-1.2, -11.6])], ['r0', p([3.2, -12.4], [1.2, -13.2], [1.2, -11.6])], ['r1', e(0, -12.4, 1.6)], ['pelo2', e(0, -12.4, 0.6)]],
-  vendado: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabeza(0, 0, false), // (158) el vendado, con su palo
+  vendado: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabeza(0, 0, false), // (158) el vendado, con su palo (sin ojos: van bajo la venda)
     ['r1', p([-2.3, -6.85], [2.3, -6.85], [2.3, -6.2], [-2.3, -6.2])], ['palma', p([1.9, -10.2], [2.3, -10.3], [2.6, -5.0], [2.2, -5.0])]],
-  oseznoIndito: () => [...cuerpo(), ...brazos(), ['palma', camisa('x')[0][1]], ['r1', p([-1.1, -4.5], [1.1, -4.5], [0, -3.3])], ...cabeza(0, 0, false), ...sombrero()], // (160) cotón de manta, pañuelo rojo y sombrerito
+  oseznoIndito: () => [...cuerpo(), ...brazos(), ['palma', camisa('x')[0][1]], ['r1', p([-1.1, -4.5], [1.1, -4.5], [0, -3.3])], ...cabezaCh(), ...sombrero()], // (160) cotón de manta, pañuelo rojo y sombrerito
   // ---- (Campamento 43) Las temporadas del pueblo: los personajes de las maquetas aprobadas (prototipo-vida4.patch; el osezno sentado en
   // el suelo, de prototipo-vida5.patch), con las mismas piezas y los mismos tonos (0 nodos).
   // (152) el osezno que baja mangos con su vara larga, y su canasto en el suelo con los que ya bajó
-  oseznoVara: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabeza(0, 0, false),
+  oseznoVara: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabezaCh(),
     ['palma', p([2.0, -15.5], [2.4, -15.5], [2.5, -4.6], [2.1, -4.6])], ['palma', p([-5.2, -1.7], [-2.9, -1.7], [-3.2, 0], [-4.9, 0])], ['r2', e(-4.05, -1.9, 1.05, 0.55)]],
   // (154) sembrando con el chuzo (el de la siembra, más corto que el del milpero)
   chuzo: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ...cabeza(), ...sombrero(), ['palma', p([2.35, -7.6], [2.7, -7.6], [2.85, 0.2], [2.5, 0.2])], ['pelo2', e(2.6, -3.3, 0.6, 0.55)]],
@@ -266,7 +269,7 @@ const TIPOS = {
     ['rasgo', p([2.1, -10.4], [2.35, -10.4], [2.35, -4.6], [2.1, -4.6])], ['rasgo', ['p', arco(1.0, -9.3, 4.6, 2.5, 180, 360, 10)]]], // la tela del paraguas: los mismos puntos de la maqueta
   hojaHuerta: (r) => [...cuerpo(), ...brazos(1, 1), ...camisa(r).map(([t, [, pts]]) => [t, ['p', pts.filter(([x, y]) => !(Math.abs(x) > 2.2 && y > -3.5))]]), ...cabeza(0, 0.15),
     ['r0', p([-5.0, -7.5], [-4.6, -8.5], [-2, -9.5], [1.5, -9.7], [4.8, -8.8], [5.4, -7.9], [1.6, -8.7], [-2, -8.6])], ['pelo2', e(-2.3, -8.8, 0.55)], ['pelo2', e(2.3, -9.0, 0.55)]],
-  oseznoSalta: (r) => [...mv([...cuerpo(), ...brazos(1, 1), ...pantaloncito(r), ...cabeza(0, 0, false)], 0, -1.3), ['som', e(0, 0.25, 3.4, 0.6)], ['pelo2', e(-2.6, -0.5, 0.35, 0.5)], ['pelo2', e(2.7, -0.7, 0.35, 0.5)]],
+  oseznoSalta: (r) => [...mv([...cuerpo(), ...brazos(1, 1), ...pantaloncito(r), ...cabezaCh()], 0, -1.3), ['som', e(0, 0.25, 3.4, 0.6)], ['pelo2', e(-2.6, -0.5, 0.35, 0.5)], ['pelo2', e(2.7, -0.7, 0.35, 0.5)]],
   charcos3: () => [['som', e(-4, 0, 3.4, 0.75)], ['som', e(2.4, 0.9, 2.5, 0.55)], ['som', e(6.2, -0.4, 1.5, 0.38)], ['pelo2', e(-4.6, -0.15, 1.5, 0.2)], ['pelo2', e(2.0, 0.8, 1.0, 0.15)], ['pelo2', e(6.0, -0.45, 0.55, 0.1)]], // (67a) un brillo en cada charco: sin él, al anochecer se leían como sombras
   // (Campamento 54) La memoria del día, de la maqueta v5 (`prototipo-vida5.patch`, tal cual): los charcos que se secan (250) y los
   // papelitos de la piñata en la plaza la mañana del 2 de octubre (249, `s-confeti`).
@@ -295,7 +298,7 @@ const TIPOS = {
   // (242) El globo que se escapa: el de los globos (cinco, cada uno de un color), el osezno con el suyo, rojo, y el globo suelto en el árbol.
   globero: (r) => [...cuerpo(), ...brazos(0, 1), ...camisa(r), ...cabeza(), ...sombrero(), ['rasgo', p([2.2, -5.6], [2.4, -5.6], [2.4, -11], [2.2, -11])],
     ['r1', e(1.0, -12.4, 1.5, 1.8)], ['r2', e(3.7, -12.7, 1.5, 1.8)], ['r0', e(2.3, -14.8, 1.5, 1.8)], ['azul', e(0.1, -15.1, 1.4, 1.7)], ['brasa', e(4.5, -15.3, 1.4, 1.7)]],
-  oseznoGlobo: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabeza(0, 0, false), ['rasgo', p([2.15, -10.9], [2.35, -10.9], [2.35, -5.6], [2.15, -5.6])], ['r1', e(2.25, -12.8, 1.9, 2.3)], ['pelo2', e(1.55, -13.7, 0.45, 0.6)]],
+  oseznoGlobo: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabezaCh(), ['rasgo', p([2.15, -10.9], [2.35, -10.9], [2.35, -5.6], [2.15, -5.6])], ['r1', e(2.25, -12.8, 1.9, 2.3)], ['pelo2', e(1.55, -13.7, 0.45, 0.6)]],
   globoSuelto: () => [['rasgo', p([-0.1, -3.0], [0.1, -3.0], [0.6, -0.4], [0.4, -0.4])], ['r1', e(0, -4.9, 1.9, 2.3)], ['pelo2', e(-0.7, -5.8, 0.45, 0.6)]],
   // (244) Llega el circo: la lona tendida con sus dos palos, la carpa a rayas con su banderita, el oso en zancos y el osezno malabarista.
   // Sin animales y sin rueda. El redondel de aserrín que queda al irse (una mancha del color de la palma: lo puede pulir Fable).
@@ -306,7 +309,7 @@ const TIPOS = {
     ['rasgo', p([-0.12, -13], [0.12, -13], [0.12, -15.6], [-0.12, -15.6])], ['r2', p([0.12, -15.6], [2.4, -15.0], [0.12, -14.3])]],
   zancos: (r) => [['palma', p([-1.4, 0], [-1.0, 0], [-1.0, -5], [-1.4, -5])], ['palma', p([1.0, 0], [1.4, 0], [1.4, -5], [1.0, -5])],
     ...mv([...cuerpo(), ...brazos(1, 0), ...camisa(r), ...cabeza(), ['r1', p([-1.6, -8.0], [1.6, -8.0], [0, -11.2])], ['r2', e(0, -11.3, 0.5)]], 0, -4.6)],
-  malabar: (r) => [...cuerpo(), ...brazos(1, 1), ...pantaloncito(r), ...cabeza(0, 0, false), ['r1', e(-2.6, -10.6, 0.6)], ['r2', e(0, -12.0, 0.6)], ['r0', e(2.6, -10.6, 0.6)]],
+  malabar: (r) => [...cuerpo(), ...brazos(1, 1), ...pantaloncito(r), ...cabezaCh(), ['r1', e(-2.6, -10.6, 0.6)], ['r2', e(0, -12.0, 0.6)], ['r0', e(2.6, -10.6, 0.6)]],
   aserrin: () => [['palma', e(0, -0.2, 7.6, 1.3)], ['pelo2', e(-2.4, -0.4, 1.6, 0.22)]],
   // ---- (Campamento 55) Visitas de fuera: los personajes de las maquetas aprobadas (`prototipo-vida5.patch`: s-foto, s-boda, s-paletero),
   // tal cual, en la misma talla y los mismos tonos (0 nodos: van en los trazos de siempre). Lo que falta (el telescopio, la sábana con su
@@ -387,7 +390,7 @@ export const DISFRAZABLES = new Set(['osezno', 'oseznoArriba', 'oseznoLuz', 'ose
 // Lo que el disfraz esconde del osezno (se quita): la cabeza con sus orejas y su sombra (la de `cabeza()` y la de espaldas, que es la
 // misma sin cara), el pantaloncito, sea del color que sea, y los brazos caídos (van bajo la capa: si no, asomarían por sus bordes).
 const firma = (q) => JSON.stringify(q);
-const BAJO_DISFRAZ = new Set([...cabeza(0, 0, false), ...pantaloncito('x'), ...brazos()].map(([, q]) => firma(q)));
+const BAJO_DISFRAZ = new Set([...cabezaCh(), ...pantaloncito('x'), ...brazos()].map(([, q]) => firma(q)));
 const BRAZO_ARRIBA = firma(brazos(0, 1)[2][1]);
 /** (57) Las piezas del disfraz para un tipo (vacío si no lo lleva). */
 export function piezasDisfraz(t) {
@@ -1099,9 +1102,15 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
     const ab = fuera.find((v) => v.quien === 'abuela' && v.t === 'abuela');
     if (ab) ab.ronda = 'abuela';
   }
-  // (Campamento 57) En diciembre (cielo.js: `disfrazDelDia`, solo la fecha), el primer osezno de pie que salió lleva su disfraz de capa
+  // (Campamento 57) En diciembre (cielo.js: `disfrazDelDia`, solo la fecha), un osezno de pie de los que salieron lleva su disfraz de capa
   // y máscara: el mismo osezno en el mismo sitio, con la misma caja (no cambia quién sale ni dónde). Si no hay ninguno, no sale.
-  if (disfraz) { const o = fuera.find((v) => DISFRAZABLES.has(v.t)); if (o) o.disfraz = true; }
+  // (67b, Fable) El primero que no quede delante del pino de Navidad (`lug.pino`: verde sobre verde, la capucha se perdía); si todos
+  // quedan delante, el primero, como antes.
+  if (disfraz) {
+    const os = fuera.filter((v) => DISFRAZABLES.has(v.t)), pn = lug.pino;
+    const o = os.find((v) => { if (!pn) return true; const c = cajaVecino(v); return c.x1 < pn.x0 || c.x0 > pn.x1 || c.y0 > pn.y1; }) ?? os[0];
+    if (o) o.disfraz = true;
+  }
   return fuera;
 }
 /** (49) Los tipos que pueden caminar de un sitio a otro (de pie, sin silla ni hamaca). */

@@ -1329,23 +1329,24 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
     if ([meta, ...textos].some((q) => zb[0] < q[2] && zb[2] > q[0] && zb[1] < q[3] && zb[3] > q[1])) continue;
     if ([[CAJA_ZETAS.x0, CAJA_ZETAS.y0], [CAJA_ZETAS.x1, CAJA_ZETAS.y0], [CAJA_ZETAS.x0, CAJA_ZETAS.y1], [CAJA_ZETAS.x1, CAJA_ZETAS.y1]].every(([u, v]) => conAire(X + u * ez, Y + v * ez))) { g.insertAdjacentHTML('beforeend', zetas(X, Y, ez)); break; }
   }
-  // (56, 267) Con el baúl, los regalos solo si son lo de hoy (el 25) o el relevo de las doce del 24.
-  if (baul === null || baul === 'regalos' || Cb.relevoDelBaul?.(dia, { tazas }) === 'regalos') regalosCumbre(g, sitio.lista, ec * 1.1 * K_OSO, silueta);
-  else for (const x of g.parentNode?.querySelectorAll(':scope > .c-regalo') ?? []) x.remove();
   // (Campamento 53C, 242) El martes del globo, el globo que se escapó del pueblo está en la cumbre: ocupa el único sitio junto a los osos
   // (ese día no se planta nada más).
   const hc = window.libroCielo?.historiaDelDia?.(dia), globo = hc?.id === 'globo' && hc.cap === 'cumbre';
   const opPl = { e: ec * 1.1 * K_OSO, dia, sendero, textos: [...(meta ? [meta] : []), ...textos], nieve: puntosNieve(nieveMedidas, altitud(inicio, esc)), conAire, telefono: W < 600 };
   // (56, 267) Con el baúl, solo lo de hoy, con el sitio de siempre de cada cosa (el globo delante; lo clavado a un lado, a la altura de
   // sus pies; las tazas delante, como el globo). Si no cabe, ese día no sale nada (no pasa al siguiente de la tabla). Lo de la semana
-  // (271) aún no tiene dibujo: el sitio queda libre. `data-baul` en el grupo de los osos dice qué tocaba (lo leen el CSS y las pruebas).
+  // (271; 67b: ya dibujado) va en el sitio de las tazas. `data-baul` en el grupo de los osos dice qué tocaba (lo leen el CSS y las pruebas).
+  // (56, 267) Con el baúl, los regalos solo si son lo de hoy (el 25) o el relevo de las doce del 24.
+  let cajaRegalos = null;
+  if (baul === null || baul === 'regalos' || Cb.relevoDelBaul?.(dia, { tazas }) === 'regalos') cajaRegalos = regalosCumbre(g, sitio.lista, ec * 1.1 * K_OSO, silueta, opPl);
+  else for (const x of g.parentNode?.querySelectorAll(':scope > .c-regalo') ?? []) x.remove();
   let puestas;
   if (baul === null) puestas = globo ? globoCumbre(g, sitio, opPl) : plantadosCumbre(g, sitio, opPl);
   else {
     g.dataset.baul = baul || 'libre';
-    puestas = baul === 'globo' ? globoCumbre(g, sitio, opPl) : baul === 'tazas' ? tazasCumbre(g, sitio, opPl) : plantadosCumbre(g, sitio, { ...opPl, solo: baul });
+    puestas = baul === 'globo' ? globoCumbre(g, sitio, opPl) : baul === 'tazas' ? tazasCumbre(g, sitio, opPl) : SEMANA_CUMBRE.includes(baul) ? tazasCumbre(g, sitio, opPl, baul) : plantadosCumbre(g, sitio, { ...opPl, solo: baul });
   }
-  const cajas = [...sitio.cajas, ...puestas];
+  const cajas = [...sitio.cajas, ...puestas, ...(cajaRegalos ? [cajaRegalos] : [])]; // (67b) los regalos al pie también cuentan: un rótulo que los pise hace ceder a los osos
   // Si se sentaron en la nieve de hoy (no en la que hay siempre), ¿desde qué altitud los cubre? Más abajo (al empezar la película, o
   // al principio de una subida que les trae la nieve) quedarían sobre la roca: esperan escondidos hasta que la nieve llega (`colocar`).
   let nieve = 0;
@@ -1358,6 +1359,8 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
   return { cajas, n: sitio.lista.length, zona: sitio.zona, nieve };
 }
 
+/** (67b; 56 · 271) Lo de la semana de la cumbre (`cielo.js: BAUL`). */
+const SEMANA_CUMBRE = ['libro', 'cartas', 'termo', 'binoculares'];
 /** El saltito cuenta 4 px (`arte-osos.js: SALTO`). */
 const SALTO_PX = 4;
 /**
@@ -1441,7 +1444,7 @@ function globoCumbre(g, sitio, { e, sendero, textos, conAire }) {
  * delante. El primer sitio con todo dentro de la montaña con aire, las tres tazas sobre la nieve, lejos del sendero y de los rótulos y
  * sin tapar a ningún oso; si no cabe, no sale. Devuelve su caja.
  */
-function tazasCumbre(g, sitio, { e, sendero, textos, nieve, conAire, telefono }) {
+function tazasCumbre(g, sitio, { e, sendero, textos, nieve, conAire, telefono }, semana = '') {
   for (const x of g.parentNode?.querySelectorAll(':scope > .c-plantado') ?? []) x.remove();
   const frente = [...sitio.lista].sort((a, b) => b.y - a.y)[0];
   if (!frente) return [];
@@ -1449,7 +1452,8 @@ function tazasCumbre(g, sitio, { e, sendero, textos, nieve, conAire, telefono })
   // (67a, Fable) Cada taza, con su base en (x, y): en la maqueta iban en fila y medían 2 a 3 px en el teléfono (tres motitas). Ahora, más
   // grandes (`K_TAZA`), con su asa y en racimo: la roja detrás, en medio, y la azul y la amarilla delante, con el asa hacia fuera.
   const tazas = (ax, ay) => [[0, -1.05], [-1.3, 0], [1.3, 0]].map(([dx, dy]) => [ax + dx * E, ay + dy * E]);
-  const cajaDe = (ax, ay) => [ax - 3.2 * E, ay - 5.6 * E, ax + 3.2 * E, ay + 0.6 * E]; // con sus asas y su vapor
+  const alto = { libro: 2.6, cartas: 3.7, binoculares: 3.6 }[semana] ?? 5.6; // (67b) lo de la semana es más bajo que las tazas con su vapor: se arrima más
+  const cajaDe = (ax, ay) => [ax - 3.2 * E, ay - alto * E, ax + 3.2 * E, ay + 0.6 * E]; // con sus asas y su vapor
   const toca = (b, c, aire = 0) => b[0] < c[2] + aire && b[2] > c[0] - aire && b[1] < c[3] + aire && b[3] > c[1] - aire;
   // El cuerpo de cada oso (su caja sin la sombra de delante: hasta sus pies).
   const cuerpos = sitio.cajas.map((c, i) => [c[0], c[1], c[2], Math.min(c[3], sitio.lista[i]?.y ?? c[3])]);
@@ -1464,7 +1468,7 @@ function tazasCumbre(g, sitio, { e, sendero, textos, nieve, conAire, telefono })
   pegadas.sort((p, q) => lejos(p) - lejos(q));
   // (67a, Fable) Primero al pie de los osos: delante de ellos, sobre la nieve limpia, a un paso de sus sombras (a un lado quedaban lejos,
   // sobre la cara en sombra, y no se leían como «sus» tazas). Si ahí no caben, los sitios de antes.
-  const alPie = [1.2, 3.2, 5.2].flatMap((dy) => [0, -5, 5, -9, 9].map((dx) => [cx + dx * u, Math.max(...sitio.cajas.map((c) => c[3])) + 2 + 5.6 * E + dy * u]));
+  const alPie = [1.2, 3.2, 5.2].flatMap((dy) => [0, -5, 5, -9, 9].map((dx) => [cx + dx * u, Math.max(...sitio.cajas.map((c) => c[3])) + 2 + alto * E + dy * u]));
   for (const [ax, ay, pegada] of telefono ? [...alPie, ...delante, ...lados, ...pegadas] : [...alPie, ...lados, ...delante, ...pegadas]) {
     const b = cajaDe(ax, ay);
     if (![b[0], b[1], b[2], b[3]].every(Number.isFinite)) continue;
@@ -1473,7 +1477,8 @@ function tazasCumbre(g, sitio, { e, sendero, textos, nieve, conAire, telefono })
     if (sendero.some(([sx, sy]) => Math.max(b[0] - sx, 0, sx - b[2]) ** 2 + Math.max(b[1] - sy, 0, sy - b[3]) ** 2 < 64)) continue;
     if (![[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].every(([px, py]) => conAire(px, py))) continue;
     const ts = tazas(ax, ay);
-    if (!ts.every(([x, y]) => dentroDe(nieve, x, y - 0.3 * E))) continue;
+    if (!(semana ? [[ax - 2 * E, ay], [ax + 2 * E, ay]] : ts).every(([x, y]) => dentroDe(nieve, x, y - 0.3 * E))) continue;
+    if (semana) { g.insertAdjacentHTML('afterend', objetoSemana(semana, ax, ay, E)); return [b]; }
     const elip = (cx, cy, rx, ry) => `M${f1(cx - rx)} ${f1(cy)}a${f1(rx)} ${f1(ry)} 0 1 0 ${f1(2 * rx)} 0a${f1(rx)} ${f1(ry)} 0 1 0 ${f1(-2 * rx)} 0Z`;
     // El tazón (boca ancha, base redondeada) y su asa (`lado`: −1 a la izquierda, 1 a la derecha, 0 sin asa: la de atrás).
     const taza = ([x, y], lado) => `M${f1(x - 1 * E)} ${f1(y - 1.9 * E)}h${f1(2 * E)}l${f1(-0.12 * E)} ${f1(1.5 * E)}q${f1(-0.05 * E)} ${f1(0.4 * E)} ${f1(-0.45 * E)} ${f1(0.4 * E)}h${f1(-0.86 * E)}q${f1(-0.4 * E)} 0 ${f1(-0.45 * E)} ${f1(-0.4 * E)}Z`
@@ -1487,6 +1492,42 @@ function tazasCumbre(g, sitio, { e, sendero, textos, nieve, conAire, telefono })
   }
   return [];
 }
+/**
+ * (67b, Fable; 56 · 271) La semana de la cumbre: lo que los osos dejan en la nieve los días libres del baúl (`cielo.js: BAUL`): el lunes
+ * un libro abierto, el miércoles unos naipes, el viernes el termo con su taza y el domingo los binoculares (de frente: miran hacia quien
+ * mira, nunca a «Tú» ni a la cumbre). Cada uno cabe en la caja de las tazas y va en su mismo sitio (al pie de los osos, sobre la nieve):
+ * su sombra y tres trazos de color (cuatro nodos; el termo, cinco con el vapor), fuera del grupo de los osos. `E`: la unidad de las tazas.
+ */
+function objetoSemana(cual, ax, ay, E) {
+  const P = ([x, y]) => `${f1(ax + x * E)} ${f1(ay + y * E)}`;
+  const pol = (...pts) => `M${pts.map(P).join('L')}Z`, esp = (pts) => pts.map(([x, y]) => [-x, y]);
+  const elip = (cx, cy, rx, ry) => `M${P([cx - rx, cy])}a${f1(rx * E)} ${f1(ry * E)} 0 1 0 ${f1(2 * rx * E)} 0a${f1(rx * E)} ${f1(ry * E)} 0 1 0 ${f1(-2 * rx * E)} 0Z`;
+  const gira = (pts, gr, [px, py] = [0, 0.2]) => { const r = (gr * Math.PI) / 180, c = Math.cos(r), n = Math.sin(r); return pts.map(([x, y]) => [px + (x - px) * c - (y - py) * n, py + (x - px) * n + (y - py) * c]); };
+  const tr = (color, d) => `<path class="c-plantado c-semana c-sem-${color}" aria-hidden="true" d="${d}"/>`;
+  const sombra = (rx) => `<path class="c-plantado c-semana c-tazas-sombra" aria-hidden="true" d="${elip(-0.5, 0.2, rx, 0.5)}"/>`;
+  if (cual === 'libro') {
+    const hoja = [[-2.55, -0.5], [-0.12, 0.05], [-0.12, -1.65], [-2.55, -2.2]];
+    const renglon = (t) => [[-2.2, -0.42 - t], [-0.45, -0.03 - t], [-0.45, -0.25 - t], [-2.2, -0.64 - t]];
+    return sombra(3.4) + tr('rojo', pol([-2.9, -0.15], [0, 0.5], [2.9, -0.15], [2.9, -2.3], [0, -1.65], [-2.9, -2.3])) + tr('crema', pol(...hoja) + pol(...esp(hoja)))
+      + tr('gris', [0.35, 0.85].map((t) => pol(...renglon(t)) + pol(...esp(renglon(t)))).join(''));
+  }
+  if (cual === 'cartas') {
+    const naipe = [[-0.85, -0.5], [0.85, -0.5], [0.85, -3.1], [-0.85, -3.1]], borde = [[-1.05, -0.3], [1.05, -0.3], [1.05, -3.3], [-1.05, -3.3]];
+    return sombra(2.6) + tr('azul', pol(...gira(naipe, -32)) + pol(...gira(naipe, 32)) + pol(...borde)) + tr('crema', pol(...naipe))
+      + tr('rojo', pol([0, -2.5], [0.5, -1.8], [0, -1.1], [-0.5, -1.8]));
+  }
+  if (cual === 'termo') {
+    const vapor = `M${P([1.25, -1.6])}q${f1(0.7 * E)} ${f1(-0.6 * E)} 0 ${f1(-1.2 * E)}q${f1(-0.7 * E)} ${f1(-0.6 * E)} 0 ${f1(-1.1 * E)}`;
+    return sombra(2.9) + tr('verde', pol([-1.9, 0], [-0.1, 0], [-0.1, -3.2], [-0.4, -3.75], [-1.6, -3.75], [-1.9, -3.2]))
+      + tr('gris', pol([-1.65, -3.75], [-0.35, -3.75], [-0.35, -4.6], [-1.65, -4.6]) + pol([0.5, -1.35], [2, -1.35], [1.85, 0], [0.65, 0]))
+      + tr('rojo', pol([-1.9, -2.1], [-0.1, -2.1], [-0.1, -1.5], [-1.9, -1.5]))
+      + `<path class="c-plantado c-semana c-tazas-vapor" aria-hidden="true" stroke-width="${f1(0.36 * E)}" d="${vapor}"/>`;
+  }
+  const tubo = [[-1.95, -2.7], [-0.55, -2.7], [-0.2, -0.1], [-2.3, -0.1]], ocular = [[-1.65, -3.25], [-0.85, -3.25], [-0.85, -2.7], [-1.65, -2.7]];
+  return sombra(3.3) + tr('oscuro', pol(...tubo) + pol(...esp(tubo)) + pol(...ocular) + pol(...esp(ocular)) + pol([-0.6, -2.2], [0.6, -2.2], [0.6, -1.4], [-0.6, -1.4]))
+    + tr('celeste', elip(-1.25, -0.2, 0.85, 0.4) + elip(1.25, -0.2, 0.85, 0.4))
+    + tr('rojo', pol([1.95, -2.4], [2.95, -1.3], [3.05, 0.15], [2.3, 0.45], [2.22, 0.18], [2.72, 0], [2.64, -1.2], [1.75, -2.1]));
+}
 /** (56) La escala de las tazas respecto a la unidad de los osos (la de la maqueta: 1.5 veces la que medía en su cara). */
 const K_TAZA = 2.1; // (67a) 1.5 en la maqueta: tres motitas en el teléfono
 
@@ -1496,21 +1537,40 @@ const K_TAZA = 2.1; // (67a) 1.5 en la maqueta: tres motitas en el teléfono
  * (no gastan su tope), justo después de él (se esconden con ellos si un rótulo los pisa o si la nieve todavía no llegó). Solo si caben
  * en la montaña con aire; si no, no salen. El CSS los enseña (`data-festivo="navidad"` o el turno `nb-doce`); el resto del año ni se dibujan.
  */
-function regalosCumbre(g, lista, e, silueta) {
+function regalosCumbre(g, lista, e, silueta, { sendero = [], textos = [], nieve = null, conAire = null } = {}) {
   for (const x of g.parentNode?.querySelectorAll(':scope > .c-regalo') ?? []) x.remove();
   const md = (window.libroCielo?.dia?.() ?? '').slice(5);
-  if ((md !== '12-24' && md !== '12-25') || !lista.length) return;
-  const frente = [...lista].sort((a, b) => b.y - a.y)[0], s = frente.s ?? 1, u = e * s;
-  // Cada caja con su cinta en cruz (dos huecos: donde se cruzan vuelve a llenarse, y queda el nudo).
-  const caja = (x0, w, h, y) => { const lz = Math.max(0.6, 0.16 * w), lh = Math.max(0.6, 0.16 * h); return `M${f1(x0)} ${f1(y)}h${f1(w)}v${f1(-h)}h${f1(-w)}Z` + `M${f1(x0 + w / 2 - lz / 2)} ${f1(y)}v${f1(-h)}h${f1(lz)}v${f1(h)}Z` + `M${f1(x0)} ${f1(y - h * 0.58)}h${f1(w)}v${f1(-lh)}h${f1(-w)}Z`; };
-  for (const dx of [0, -9, 9]) {
-    const x = frente.x + dx * u, y = frente.y + 3.4 * u, a = [x - 6.4 * u, 5.4 * u, 4.4 * u], b = [x - 0.4 * u, 4.4 * u, 3.4 * u];
-    const esquinas = [[a[0] - 2, y + 2], [a[0] - 2, y - a[2] - 2], [b[0] + b[1] + 2, y + 2], [b[0] + b[1] + 2, y - b[2] - 2]];
+  if ((md !== '12-24' && md !== '12-25') || !lista.length) return null;
+  const frente = [...lista].sort((a, b) => b.y - a.y)[0], s = frente.s ?? 1, u = e * s, U = u * K_REGALO;
+  // Cada caja con su cinta en cruz (dos huecos: donde se cruzan vuelve a llenarse, y queda el nudo) y, encima, su moña (67b).
+  const caja = (x0, w, h, y) => {
+    const lz = Math.max(0.6, 0.16 * w), lh = Math.max(0.6, 0.16 * h), cx = x0 + w / 2, t = y - h, m = 0.3 * h;
+    return `M${f1(x0)} ${f1(y)}h${f1(w)}v${f1(-h)}h${f1(-w)}Z` + `M${f1(cx - lz / 2)} ${f1(y)}v${f1(-h)}h${f1(lz)}v${f1(h)}Z` + `M${f1(x0)} ${f1(y - h * 0.58)}h${f1(w)}v${f1(-lh)}h${f1(-w)}Z`
+      + `M${f1(cx)} ${f1(t)}l${f1(-1.15 * m)} ${f1(-m)}v${f1(0.8 * m)}Z` + `M${f1(cx)} ${f1(t)}l${f1(1.15 * m)} ${f1(-m)}v${f1(0.8 * m)}Z`;
+  };
+  // (67b, Fable) Medían 3 px en el teléfono (dos motas): ahora vez y media más grandes, con su moña, primero al pie de los osos (delante,
+  // sobre la nieve limpia, como las tazas) y, si ahí no caben, pisando los pies del oso de delante, como antes. Los mismos dos trazos.
+  const bajo = Math.max(...lista.map((o) => o.y));
+  for (const [dx, y, alPie] of [...[0, -7, 7].map((d) => [d, bajo + 2 + 5.2 * U, true]), ...[0, -9, 9].map((d) => [d, frente.y + 4.2 * u, false])]) {
+    const x = frente.x + dx * u, a = [x - 5.6 * U, 5.4 * U, 4.4 * U], b = [x + 0.4 * U, 4.4 * U, 3.4 * U];
+    const esquinas = [[a[0] - 2, y + 2], [a[0] - 2, y - a[2] * 1.3 - 2], [b[0] + b[1] + 2, y + 2], [b[0] + b[1] + 2, y - b[2] * 1.3 - 2]];
     if (!esquinas.every(([px, py]) => Number.isFinite(px + py) && dentroDe(silueta, px, py))) continue;
+    // Al pie (el sitio nuevo, más abajo que los osos): como las tazas, sobre la nieve, con aire, lejos del sendero y sin pisar un rótulo
+    // ni a «Tú»; si no, el sitio de siempre (pegados a los pies del oso de delante, dentro de la caja de los osos).
+    if (alPie) {
+      const c = [a[0], y - a[2] * 1.3, b[0] + b[1], y];
+      if (textos.some((q) => c[0] < q[2] && c[2] > q[0] && c[1] < q[3] && c[3] > q[1])) continue;
+      if (sendero.some(([sx, sy]) => Math.max(c[0] - sx, 0, sx - c[2]) ** 2 + Math.max(c[1] - sy, 0, sy - c[3]) ** 2 < 64)) continue;
+      if (conAire && !esquinas.every(([px, py]) => conAire(px, py))) continue;
+      if (nieve && ![[a[0], y], [b[0] + b[1], y]].every(([px, py]) => dentroDe(nieve, px, py - 0.3 * U))) continue;
+    }
     g.insertAdjacentHTML('afterend', `<path class="c-regalo c-regalo-rojo" fill-rule="evenodd" aria-hidden="true" d="${caja(a[0], a[1], a[2], y)}"/><path class="c-regalo c-regalo-verde" fill-rule="evenodd" aria-hidden="true" d="${caja(b[0], b[1], b[2], y)}"/>`);
-    return;
+    return alPie ? [a[0], y - a[2] * 1.3, b[0] + b[1], y] : null; // (pegados a los pies ya caen en la caja de los osos)
   }
+  return null;
 }
+/** (67b) La escala de los regalos respecto a la unidad del oso de delante. */
+const K_REGALO = 1.5;
 
 /**
  * Un campamento es UN símbolo junto al sendero: un hito de piedra con su farol («estaciones de luz»). Está tallado en el mismo lenguaje

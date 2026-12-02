@@ -305,7 +305,7 @@
     baul: true, // 267 · junto a los osos de la cumbre, un solo objeto a la vez (con `false`, lo plantado de antes: todo lo del día a la vez)
     chocolate: true, // 268 · el día que una compra cruza una etapa por primera vez, tres tacitas junto a los osos hasta la medianoche
     banderines: true, // 269 · de noche, un banderín en el cordel de la carpa de «Tú» por cada 25 compras, hasta doce (sin dibujo aún)
-    semanaCumbre: true, // 271 · los días libres del baúl: lunes un libro, miércoles cartas, viernes un termo, domingo binoculares (sin dibujo aún)
+    semanaCumbre: true, // 271 · los días libres del baúl: lunes un libro, miércoles naipes, viernes un termo, domingo binoculares (67b: dibujados, `montana.js: objetoSemana`)
     nochesTu: true, // 272 · la carpa de «Tú» según la noche: luna llena, tras la lluvia, lunes leyendo, jueves calcetines (sin dibujo aún)
     // (Campamento 60) El nodo de la casa (solo si hay nodo: `MEMPOOL_URL`). Con `false`, la campana no toca con los bloques (la tarjeta sigue).
     bloque: true, // N1 · con cada bloque de la red, un toque de la campana de la torre (la luz del arco y un par de arcos); lo raro, con sus luces
@@ -1140,8 +1140,8 @@
    *   nieve      (47, 185) el oso de nieve, del 1 de diciembre al 6 de enero
    *   sombrero   (47, 189) marzo y abril (lo lleva el grande; el CSS lo enseña de 10:00 a 15:00)
    *   paraguas   (47, 26) las tardes que llueve (la regla del 44; el CSS lo enseña de 13:00 a 18:00)
-   *   libro, cartas, termo, binoculares   (271) la semana de la cumbre, los días libres: lunes, miércoles, viernes y domingo. **Sin
-   *              dibujo todavía** (fila del 65): montana.js no pone nada; el día sigue libre a la vista.
+   *   libro, cartas, termo, binoculares   (271) la semana de la cumbre, los días libres: lunes, miércoles, viernes y domingo (67b:
+   *              dibujados, en el sitio de las tazas: `montana.js: objetoSemana`).
    * Con `COSTUMBRES.baul` en `false`, la cumbre de antes (lo plantado según el día, todo a la vez): montana.js lo mira.
    */
   const BAUL = [
