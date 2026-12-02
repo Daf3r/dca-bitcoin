@@ -376,8 +376,10 @@ export function plantado(tipo, x, y, e, etapa = 4) {
   const pts = [];
   const trazo = (clase, lista) => { for (const p of lista) pts.push(...T(p)); return `<path class="c-plantado ${clase}" aria-hidden="true" d="${lista.map((p) => d(T(p))).join('')}"/>`; };
   if (tipo === 'nieve') {
-    const bolas = [elipse(0, -3.3, 4.3, 3.4, 14), ...(etapa >= 2 ? [elipse(0.2, -8.9, 3, 2.7, 12)] : []), ...(etapa >= 3 ? [elipse(-2.1, -11.2, 0.95, 0.9, 8), elipse(2.5, -11.2, 0.95, 0.9, 8)] : [])];
-    const sombra = [canto(0, -3.3, 4.3, 3.4, 115, 245, 1.5, 8), ...(etapa >= 2 ? [canto(0.2, -8.9, 3, 2.7, 115, 245, 1.1, 8)] : []), [[-3.4, -0.6], [3.6, -0.6], [2.4, 0.9], [-9, 1.1]]];
+    // (67b, Fable) Del 1 al 7, la bola del cuerpo y, a su lado en la nieve, la de la cabeza a medio rodar (una bola sola se leía como un
+    // montículo): el 8 ya está arriba. En los mismos trazos (0 nodos).
+    const bolas = [elipse(0, -3.3, 4.3, 3.4, 14), ...(etapa === 1 ? [elipse(6.6, -2.3, 2.7, 2.4, 12)] : []), ...(etapa >= 2 ? [elipse(0.2, -8.9, 3, 2.7, 12)] : []), ...(etapa >= 3 ? [elipse(-2.1, -11.2, 0.95, 0.9, 8), elipse(2.5, -11.2, 0.95, 0.9, 8)] : [])];
+    const sombra = [canto(0, -3.3, 4.3, 3.4, 115, 245, 1.5, 8), ...(etapa === 1 ? [canto(6.6, -2.3, 2.7, 2.4, 115, 245, 1.0, 8), [[4.6, -0.3], [8.8, -0.3], [8, 0.7], [1.5, 0.8]]] : []), ...(etapa >= 2 ? [canto(0.2, -8.9, 3, 2.7, 115, 245, 1.1, 8)] : []), [[-3.4, -0.6], [3.6, -0.6], [2.4, 0.9], [-9, 1.1]]];
     const bufanda = [[[-2.7, -6.5], [3.1, -6.5], [3.2, -5.4], [-2.8, -5.4]], [[1.6, -5.6], [2.7, -5.6], [3.1, -3.2], [2.1, -3]]];
     // (67a, Fable) Desde que tiene cabeza, su cara: dos ojitos y la nariz de carbón (sin ella era un bulto blanco sobre la nieve blanca). +1 nodo.
     const cara = [elipse(-0.85, -9.5, 0.42, 0.42, 6), elipse(1.5, -9.5, 0.42, 0.42, 6), elipse(0.4, -8.35, 0.72, 0.5, 8)];

@@ -1,5 +1,7 @@
 # Campamento 47 · Los osos de la cumbre (25 nov 2026)
 
+*(Campamento 67b: el oso de nieve del 1 al 7 son dos bolas (la cabeza a medio rodar); un día libre del baúl ya no deja la cumbre vacía (lunes, miércoles, viernes y domingo hay algo de la semana). Ver [67b](67b-pulido-general-de-fable.md).)*
+
 Ideas 184–190, 24, 26 y 45 del plan («La vida del valle», [39-50-la-vida-del-valle-plan.md](39-50-la-vida-del-valle-plan.md)), con la **129** (el tope de los osos sube de 40 a 46 nodos) y la **229** (los de la cumbre se asoman a mirar lo que pasa abajo), que **cambian una regla** y el dueño aprobó explícitamente el 25 nov 2026. Pedido del dueño: «veo poco movimiento de los osos». Apilado sobre el 49 (rama `claude/vida-47`).
 
 ## Lo hecho, por idea

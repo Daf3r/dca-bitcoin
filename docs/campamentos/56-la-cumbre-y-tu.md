@@ -1,5 +1,7 @@
 # Campamento 56 · La cumbre y «Tú», a tu ritmo
 
+*(Campamento 67b: la semana de la cumbre (271) ya tiene dibujo, `montana.js: objetoSemana`, en el sitio de las tazas; los regalos del 25, más grandes y al pie. Ver [67b](67b-pulido-general-de-fable.md).)*
+
 Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md). Plan v5 de «La vida del valle»: [39-50-la-vida-del-valle-plan.md](39-50-la-vida-del-valle-plan.md); el reparto del trabajo: [66](66-plan-y-reparto-despues-del-53.md) (**Opus hace la base con los dibujos que ya existen; lo que falte, a Fable**). Antes: [47](47-los-osos-de-la-cumbre.md) (los osos de la cumbre, lo plantado a su lado, tope de osos 46), [48](48-tu-con-mas-gestos.md) (`cielo.js: TU`, `html[data-tu]`, `lib.llevaTu`), [31](31-tu-sube-como-oso.md), [25](25-osos.md), [41](41-la-navidad-entera.md) (los regalos de la cumbre), [53C](53c-historias-de-varios-dias.md) (el globo que llega a la cumbre), [59](59-la-fiesta-del-hito.md) (la marca del servidor y quién ve la fiesta), [54](54-la-memoria-del-dia.md) y [55](55-encuentros-raros.md). Las ideas: `docs/pulido-visual/vida-del-valle/ideas_v5.py`, ids 267–272; el único dibujo de maqueta que hay para este campamento, el de las tazas (`c-tazas`), está en `scratchpad/vida5/js/cumbre.mjs` (no en los `.patch`).
 
 ## Lo hecho (1 dic 2026, solo la base)
