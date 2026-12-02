@@ -14,6 +14,8 @@ let actual = PESTANAS.includes(leer(CLAVE_PESTANA)) ? leer(CLAVE_PESTANA) : 'res
 let porPestanas = leer(CLAVE_MODO) !== 'todo';
 
 export const enPestanas = () => porPestanas;
+/** (Campamento 60) ¿Se ve ahora la pestaña «Gráficos»? (en «Todo junto», siempre). Lo que solo vive ahí se pinta cuando se ve. */
+export const graficosVisible = () => !porPestanas || actual === 'graficos';
 /** ¿Se ve ahora la pestaña de la historia? (en «Todo junto» siempre) */
 export const historiaVisible = () => (porPestanas ? actual === 'historia' : historiaPedida);
 // En «Todo junto» la historia no se pinta (son cientos de nodos que casi nadie mira ahí): sale, al final de la página, cuando se pide

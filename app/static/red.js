@@ -12,6 +12,7 @@ import { enTV, teleDormida } from './tv.js';
 import { enFiesta } from './fiesta.js';
 import { reproduciendo } from './pelicula.js';
 import { farolEncendido, fiestaVista, marcasVistas, revisarFiesta } from './celebracion.js';
+import { graficosVisible } from './pestanas.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const raiz = document.documentElement;
@@ -91,6 +92,7 @@ export function pintarRed() {
   pintarTarjeta();
   pintarTV();
 }
+let tarjetaPendiente = false;
 function pintarTarjeta() {
   const r = S.red, sec = $('red'), vac = $('red-vacia');
   if (!sec || !vac) return;
@@ -112,6 +114,10 @@ function pintarTarjeta() {
   }
   vac.hidden = true;
   sec.hidden = false;
+  // (Lighthouse) La tarjeta vive al final de «Gráficos»: con otra pestaña a la vista no se arma (nada de trabajo en el arranque); se
+  // arma al abrir «Gráficos» (`libro:pestana`) con lo último que llegó.
+  if (!graficosVisible()) { tarjetaPendiente = true; return; }
+  tarjetaPendiente = false;
   const ahora = ahoraRed(), b = r.bloque;
   const llega = alturaPintada && b.altura > alturaPintada;
   alturaPintada = b.altura;
@@ -322,5 +328,6 @@ setInterval(() => { if (document.visibilityState === 'visible' && !reproduciendo
 // «hace N min» avanza solo con el reloj del servidor, sin volver a preguntar (cada 30 s).
 setInterval(() => { if (document.visibilityState === 'visible' && S.red?.bloque) pintarRed(); }, 30_000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cargarRed(); });
+document.addEventListener('libro:pestana', () => { if (tarjetaPendiente && graficosVisible()) pintarTarjeta(); });
 // Preguntar ya, sin esperar el minuto (las pruebas lo usan: un cambio de pestaña, además, redibuja la escena con las compras).
 window.addEventListener('libro:nodo-ya', () => cargarRed());

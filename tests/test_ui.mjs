@@ -9615,6 +9615,14 @@ try {
       await l.p.waitForFunction(() => [...document.querySelectorAll('.f-est')].some((e) => /comprobado/.test(e.textContent)), null, { timeout: 10_000 });
       ok(await l.p.evaluate(() => [...document.querySelectorAll('.f-est')].some((e) => /^Confirmada · [\d,]+ confirmaciones · comisión 2,150 sats · comprobado con el nodo del libro$/.test(e.textContent))), '60: el TXID, «comprobado con el nodo del libro»');
       await l.ctx.close();
+      // ---- Por pestañas, con «Resumen» a la vista la tarjeta no se arma (nada de trabajo en el arranque); al abrir «Gráficos», sí
+      const pe = await ent(srv, ADMIN, { hora: 10, viewport: { width: 390, height: 844 }, pestanas: true });
+      await pe.p.waitForFunction(() => window.performance.getEntriesByType('resource').some((x) => x.name.includes('/api/red')), null, { timeout: 15_000 });
+      await pe.p.waitForTimeout(4000);
+      eq(await pe.p.textContent('#red-v'), '', '60: con «Resumen» a la vista, la tarjeta del nodo no se arma');
+      await pe.p.click('#pestanas button[data-pestana="graficos"]'); await pe.p.waitForTimeout(400);
+      ok(/^978,4\d\d$/.test(await pe.p.textContent('#red-v')), '60: al abrir «Gráficos», la tarjeta, con lo último que llegó');
+      await pe.ctx.close();
       // ---- Todos los tamaños, con letra grande y alto contraste: la tarjeta cabe sin desbordar
       for (const [w, hh, pares] of [[320, 640, [['libro.letra', 'grande']]], [390, 844, [['libro.contraste', 'alto']]], [768, 1024, []], [1440, 900, [['libro.tema', 'claro']]], [2560, 1300, []]]) {
         const r = await ent(srv, ADMIN, { hora: 10, viewport: { width: w, height: hh }, ...(w > 1000 ? { isMobile: false, hasTouch: false } : {}) }, pares);
@@ -9653,9 +9661,9 @@ try {
     // ---- El mil al abrir: toda la familia, una vez por aparato (dos toques y tres farolitos; con lluvia, sin farolitos); la línea del día
     const mil = await servidor('anio', { RED: 'mil' });
     try {
-      const vigiaMil = () => { window.__mil = { ondas: 0, faroles: 0 }; document.addEventListener('DOMContentLoaded', () => new MutationObserver((ms) => { for (const m of ms) for (const nd of m.addedNodes) if (nd.nodeType === 1) { if (nd.matches('svg.red-ondas')) window.__mil.ondas++; if (nd.matches('svg.red-faroles')) window.__mil.faroles++; } }).observe(document.getElementById('montana'), { childList: true })); };
+      const vigiaMil = () => { try { localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } window.__mil = { ondas: 0, faroles: 0 }; document.addEventListener('DOMContentLoaded', () => new MutationObserver((ms) => { for (const m of ms) for (const nd of m.addedNodes) if (nd.nodeType === 1) { if (nd.matches('svg.red-ondas')) window.__mil.ondas++; if (nd.matches('svg.red-faroles')) window.__mil.faroles++; } }).observe(document.getElementById('montana'), { childList: true })); };
       for (const [cuenta, quien] of [[ADMIN, 'quien anota'], [LECTOR, 'la lectora']]) {
-        const r = await entrar(navegador, mil, cuenta, { hora: 10, viewport: { width: 390, height: 844 } }, conLocal([['libro.efectos', 'todos']]));
+        const r = await entrar(navegador, mil, cuenta, { hora: 10, viewport: { width: 390, height: 844 } }, conLocal([['libro.efectos', 'esenciales']])); // (la primera carga no lo ve: lo que se mira es la de después)
         await r.p.addInitScript(vigiaMil);
         await r.p.reload(); await r.p.waitForTimeout(6500);
         for (let k = 0; k < 3 && await r.p.locator('dialog[open]').count(); k++) { await r.p.keyboard.press('Escape'); await r.p.waitForTimeout(400); }
@@ -9667,7 +9675,7 @@ try {
         eq(await r.p.evaluate(() => window.__mil), { ondas: 0, faroles: 0 }, `60: al recargar, ${quien} no lo vuelve a ver`);
         await r.ctx.close();
       }
-      const ll = await entrar(navegador, mil, LECTOR, { hora: 15.5, viewport: { width: 390, height: 844 } }, conLocal([['libro.efectos', 'todos'], ['libro.dia', '2026-09-09']]));
+      const ll = await entrar(navegador, mil, LECTOR, { hora: 15.5, viewport: { width: 390, height: 844 } }, conLocal([['libro.efectos', 'esenciales'], ['libro.dia', '2026-09-09']]));
       await ll.p.addInitScript(vigiaMil);
       await ll.p.reload(); await ll.p.waitForTimeout(6500);
       await ll.p.waitForFunction(() => window.__mil.ondas > 0, null, { timeout: 8000 }).catch(() => {});
