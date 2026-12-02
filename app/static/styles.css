@@ -5384,3 +5384,40 @@ html:not([data-efectos="ninguno"]) .montana svg.tv-camino.llega .rh-ultimo { ani
 .guia .red { margin: 12px 0; }
 .guia-tramo-61 i { width: 61.6%; } .guia-tramo-98 i { width: 97.9%; } .guia-tramo-66 i { width: 66.2%; } .guia-tramo-emi i { width: 95.8%; }
 .guia-hito.hito-cel { position: static; display: block; }
+
+/* ============================================================================================================================
+   Pulido de los menús (dic 2026, Fable): el dock y la barra de pestañas, con más material y con respuesta al tocar.
+   Solo CSS: ni un nodo ni un texto nuevo; los tamaños de toque, las columnas y los colores del texto no cambian (el contraste, igual).
+   - El dock: una pieza con cuerpo (el velo de luz de las tarjetas arriba, filo de luz, sombra en tres capas: la de contacto, la de
+     ambiente y la de vuelo). La pestaña activa se levanta un punto (su píldora con filo de luz y una sombra corta del tono del acento),
+     y su dibujo sube un píxel.
+   - Al tocar: la pestaña y «Anotar» se hunden un punto (transform, 110 ms; con «ninguno», sin transición): la mano sabe que tocó.
+   - «Anotar»: el círculo con volumen (luz arriba a la izquierda, sombra propia abajo, filo) y su anillo de asiento en el dock.
+   - Escritorio: la barra de la izquierda, con el mismo gesto al tocar y un paso al pasar el puntero.
+   ============================================================================================================================ */
+.pestanas button { -webkit-tap-highlight-color: transparent; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas button { transition: transform 0.11s ease-out, background-color 0.18s ease-out, color 0.18s ease-out; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico { transition: transform 0.22s var(--resorte, ease-out); }
+.pestanas button:active { transform: scale(0.94); }
+.pestanas button[aria-current="true"] .pe-ico { transform: translateY(-1px) scale(1.06); }
+@media (max-width: 1099px) {
+  html[data-pestanas]:not([data-tv]) .pestanas {
+    background-image: var(--velo-tarjeta);
+    box-shadow: inset 0 1px 0 var(--filo), inset 0 -1px 0 rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.16), 0 -6px 26px -14px rgb(0 0 0 / 0.55), 0 18px 34px -18px rgb(0 0 0 / 0.85);
+  }
+  html[data-pestanas]:not([data-tv]) .pestanas button[aria-current="true"] {
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--naranja) 9%, transparent), transparent 70%);
+    box-shadow: inset 0 0 0 1px var(--pe-filo), inset 0 1px 0 var(--filo), 0 5px 10px -7px color-mix(in srgb, var(--naranja-osc) 70%, transparent);
+  }
+  html[data-pestanas][data-boton]:not([data-tv]) .anotar::before {
+    background: linear-gradient(var(--naranja-osc), var(--naranja-osc)) 50% 50% / 21px 3.4px no-repeat, linear-gradient(var(--naranja-osc), var(--naranja-osc)) 50% 50% / 3.4px 21px no-repeat,
+      radial-gradient(120% 120% at 30% 18%, color-mix(in srgb, var(--naranja) 70%, #fff) 0%, var(--naranja) 46%, color-mix(in srgb, var(--naranja) 86%, var(--naranja-osc)) 100%);
+    box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.55), inset 0 -3px 5px -2px color-mix(in srgb, var(--naranja-osc) 55%, transparent), 0 0 0 5px var(--dock-fondo), 0 0 0 6px var(--s3),
+      0 2px 3px 5px rgb(0 0 0 / 0.07), 0 14px 22px -8px rgb(0 0 0 / 0.7);
+  }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .anotar { transition: transform 0.11s ease-out; }
+  html[data-pestanas][data-boton]:not([data-tv]) .anotar:active { transform: translateX(-50%) scale(0.93); }
+}
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas button:not([aria-current="true"]):hover .pe-ico { transform: translateY(-1px); }
+}
