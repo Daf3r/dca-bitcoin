@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campamento 60 · «Pulso de la red» (maqueta)</title>
+<link rel="stylesheet" href="nodo.css">
+<style>
+ /* Solo de la maqueta: el marco de la página y los rótulos de cada estado. */
+ body { padding: 0 16px 48px; }
+ .pag { max-width: 1040px; margin: 0 auto; display: grid; gap: 10px; }
+ h1 { padding-top: 18px; font: 600 1.375rem/1.2 var(--serif); }
+ .lead { color: var(--txt2); max-width: 70ch; }
+ .rot { margin-top: 22px; color: var(--txt3); font-size: 0.8125rem; letter-spacing: 0.04em; text-transform: uppercase; }
+ .nota { color: var(--txt2); font-size: 0.9375rem; max-width: 70ch; }
+ .par { display: grid; gap: 10px; } @media (min-width: 900px) { .par { grid-template-columns: 1fr 1fr; gap: 20px; } }
+ /* Otras superficies donde asoma el nodo (maqueta de su renglón, no de la pantalla entera). */
+ .tv-reloj { display: inline-grid; gap: 2px; padding: 18px 26px; border-radius: 22px; background: color-mix(in srgb, var(--s1) 86%, transparent); border: 1px solid var(--s3); }
+ .tv-reloj b { font: 400 3.4rem/1 var(--serif); letter-spacing: -0.02em; } .tv-reloj b small { font: 500 1.4rem var(--sans); color: var(--txt2); }
+ .tv-reloj span { font-size: 1.625rem; color: var(--txt2); } .tv-reloj .tvr-red { color: var(--txt3); }
+ .fila { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 12px 16px; border-radius: 14px; background: var(--s1); border: 1px solid var(--s3); }
+ .fila small { flex-basis: 100%; color: var(--txt3); font-size: 0.875rem; } .fila span { color: var(--txt2); }
+</style>
+<script>document.documentElement.dataset.tema = new URLSearchParams(location.search).get('tema') ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro');</script>
+</head><body><div class="pag">
+<h1>«Pulso de la red»</h1>
+<p class="lead">La tarjeta del nodo, al final de la pestaña «Gráficos». Los datos son los del nodo del dueño el 2 dic 2026 (altura, comisiones y ajuste, medidos); la hora de cada bloque es la de la red ese día. Con <code>?tema=claro</code> u <code>?tema=oscuro</code>.</p>
+
+<p class="rot">1 · Al día (lo ve quien anota)</p>
+<section class="red" aria-labelledby="t-red">
+ <div class="red-cab"><h2 id="t-red">Pulso de la red</h2><p class="red-fuente">desde tu nodo</p></div>
+ <div class="red-cuerpo">
+  <div class="red-bloque">
+   <p class="red-k">Último bloque</p>
+   <p class="red-v">978,409</p>
+   <p class="red-t">llegó hace 4 min</p>
+   <svg class="red-hora" role="img" aria-label="En la última hora llegaron 8 bloques; el último, hace 4 minutos.">
+    <line class="rh-regla" x1="0" y1="15" x2="100%" y2="15"/>
+    <g class="rh-marcas"><line x1="0" y1="10" x2="0" y2="20"/><line x1="16.67%" y1="12" x2="16.67%" y2="18"/><line x1="33.33%" y1="12" x2="33.33%" y2="18"/><line x1="50%" y1="12" x2="50%" y2="18"/><line x1="66.67%" y1="12" x2="66.67%" y2="18"/><line x1="83.33%" y1="12" x2="83.33%" y2="18"/><line x1="100%" y1="10" x2="100%" y2="20"/></g>
+    <g class="rh-bloques"><circle cx="9.4%" cy="15" r="4.5"/><circle cx="11.4%" cy="15" r="4.5"/><circle cx="37%" cy="15" r="4.5"/><circle cx="49.9%" cy="15" r="4.5"/><circle cx="69.5%" cy="15" r="4.5"/><circle cx="83.1%" cy="15" r="4.5"/><circle cx="91.2%" cy="15" r="4.5"/></g>
+    <circle class="rh-ultimo llega" cx="93.3%" cy="15" r="5.5"/>
+   </svg>
+   <p class="red-pie"><span>hace 1 h</span><b>8 bloques en la última hora</b><span>ahora</span></p>
+  </div>
+  <div class="red-com">
+   <p class="red-k">Comisiones ahora <span>(sat/vB)</span></p>
+   <dl class="red-lista"><div><dt>para el próximo bloque</dt><dd>2</dd></div><div><dt>en unos 30 min</dt><dd>1</dd></div><div><dt>en 1 hora o más</dt><dd>1</dd></div></dl>
+  </div>
+  <div class="red-fechas">
+   <p class="red-k">Fechas de la red</p>
+   <dl class="red-lista">
+    <div><dt>Ajuste de dificultad</dt><dd>en unos 10 días<small>bloque 979,776</small></dd></div>
+    <div><dt>Bloque 1,000,000</dt><dd>aprox. mayo de 2027<small>faltan 21,591 bloques</small></dd></div>
+    <div><dt>Halving</dt><dd>aprox. abril de 2028<small>bloque 1,050,000 · faltan 71,591</small></dd></div>
+   </dl>
+  </div>
+ </div>
+</section>
+
+<p class="rot">2 · Un día raro (hasta la medianoche) · con la voz del lector</p>
+<section class="red" aria-labelledby="t-red2">
+ <div class="red-cab"><h2 id="t-red2">Pulso de la red</h2><p class="red-fuente">desde el nodo del libro</p></div>
+ <div class="red-cuerpo">
+  <div class="red-bloque">
+   <p class="red-k">Último bloque</p>
+   <p class="red-v">979,003</p>
+   <p class="red-t">llegó hace 12 min</p>
+   <svg class="red-hora" role="img" aria-label="En la última hora llegaron 5 bloques; el último, hace 12 minutos.">
+    <line class="rh-regla" x1="0" y1="15" x2="100%" y2="15"/>
+    <g class="rh-marcas"><line x1="0" y1="10" x2="0" y2="20"/><line x1="16.67%" y1="12" x2="16.67%" y2="18"/><line x1="33.33%" y1="12" x2="33.33%" y2="18"/><line x1="50%" y1="12" x2="50%" y2="18"/><line x1="66.67%" y1="12" x2="66.67%" y2="18"/><line x1="83.33%" y1="12" x2="83.33%" y2="18"/><line x1="100%" y1="10" x2="100%" y2="20"/></g>
+    <g class="rh-bloques"><circle cx="14%" cy="15" r="4.5"/><circle cx="31%" cy="15" r="4.5"/><circle cx="46%" cy="15" r="4.5"/><circle cx="63%" cy="15" r="4.5"/></g>
+    <circle class="rh-ultimo" cx="80%" cy="15" r="5.5"/>
+   </svg>
+   <p class="red-pie"><span>hace 1 h</span><b>5 bloques en la última hora</b><span>ahora</span></p>
+  </div>
+  <div class="red-com">
+   <p class="red-k">Comisiones ahora <span>(sat/vB)</span></p>
+   <dl class="red-lista"><div><dt>para el próximo bloque</dt><dd>9</dd></div><div><dt>en unos 30 min</dt><dd>5</dd></div><div><dt>en 1 hora o más</dt><dd>3</dd></div></dl>
+  </div>
+  <div class="red-fechas">
+   <p class="red-k">Fechas de la red</p>
+   <dl class="red-lista">
+    <div><dt>Ajuste de dificultad</dt><dd>en unos 5 días<small>bloque 979,776</small></dd></div>
+    <div><dt>Bloque 1,000,000</dt><dd>aprox. mayo de 2027<small>faltan 20,997 bloques</small></dd></div>
+    <div><dt>Halving</dt><dd>aprox. abril de 2028<small>bloque 1,050,000 · faltan 70,997</small></dd></div>
+   </dl>
+  </div>
+ </div>
+ <p class="red-hoy">Hoy la red pasó el <b>bloque 979,000</b>.</p>
+</section>
+
+<p class="rot">3 · Sin conexión con el nodo (un renglón, en voz baja)</p>
+<div class="par">
+ <p class="red vacia"><b>Pulso de la red.</b> Sin conexión con tu nodo. Último dato: bloque 978,409, hace 2 h.</p>
+ <p class="red vacia"><b>Pulso de la red.</b> Sin conexión con el nodo del libro. Último dato: bloque 978,409, hace 2 h.</p>
+</div>
+<p class="nota">Si el servidor no ha tenido ningún dato desde que arrancó: «Pulso de la red. Sin conexión con tu nodo.» Sin icono, sin color y sin botón de reintentar: la app vuelve a preguntar sola cada minuto.</p>
+
+<p class="rot">4 · Cargando · sin configurar</p>
+<p class="nota">No se dibuja nada: la sección sigue <code>hidden</code> hasta la primera respuesta de <code>/api/red</code>, y para siempre si no hay <code>MEMPOOL_URL</code> (ni tarjeta, ni campana, ni renglón en la tele).</p>
+
+<p class="rot">5 · Dónde más asoma el nodo</p>
+<div class="par">
+ <div>
+  <p class="nota">La pantalla grande: un renglón más en la tarjeta del reloj (26 px a 1080p).</p>
+  <p class="tv-reloj"><b>10:42 <small>a. m.</small></b><span>miércoles 2 de diciembre</span><span class="tvr-red">bloque 978,409 · hace 4 min</span></p>
+ </div>
+ <div class="par" style="grid-template-columns:1fr">
+  <p class="nota">El TXID de una compra (en «Movimientos») y «Estado del sistema» (solo el admin).</p>
+  <p class="fila"><b>Confirmada</b><span>1,204 confirmaciones</span><small>bloque 977,206 · comprobado con tu nodo</small></p>
+  <p class="fila"><b>Nodo</b><span>responde · 0.6 s</span><small>bloque 978,409 · último dato hace 40 s · el TXID se comprueba con tu nodo</small></p>
+ </div>
+</div>
+</div></body></html>
