@@ -1,0 +1,83 @@
+# Campamento 50 · Cambios grandes al paisaje (2 dic 2026, Fable)
+
+Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md). Antes: [22C](22c-valle-de-verdad.md) (el pueblo delante y la regla de composición que aquí se toca), [34b](34b-pulido-del-pueblo.md) y [35b](35b-pulido-iglesia-paisaje-bajo.md) (las casas, la iglesia y el paisaje bajo), [65b](65b-revision-visual-de-partida.md) (la crítica de partida: «el pueblo es una esquina», «el lago, pequeño y vacío», «el pueblo bajo el velo»), [66](66-plan-y-reparto-despues-del-53.md) (la fila del 50) y [67b](67b-pulido-general-de-fable.md) («Para Opus»: lo que pedía composición).
+
+**Qué es.** Las cuatro ideas aprobadas del plan («La vida del valle», ids 205, 206, 207 y 209), hechas enteras. El dueño pidió un paisaje «cool y moderno», nada minimalista y **nada montado**, y dio libertad para decidir sin pedir visto bueno: todo lo decidido está abajo, con su motivo. La forma de la montaña (`rnd()`), la cumbre y la bandera no se tocan; todo se ve igual para quien anota y para quien solo mira; nada depende de las compras.
+
+En la misma tanda, por encargo del dueño a media sesión, se pulieron **el nodo**, **los menús** y la respuesta al tocar de la app: van al final («Además del paisaje»), en sus propios commits.
+
+## Lo hecho
+
+### 1. La plaza de verdad: kiosko y ceiba (205) · todos los tamaños
+- **El kiosko** (`arte-pueblo.js: geoKiosko`, y su dibujo en `pueblo`): en su propio sitio, **entre el atrio de la iglesia y el árbol** (`anchoKiosko`: 10 unidades en el teléfono y acostado, 13 en lo demás). Zócalo de piedra de ocho lados (tres a la vista) con su grada, cuatro pilares blancos con baranda y arcos, tejado de ocho aguas **verde botella** con linterna y remate; de noche, su foco bajo el tejado y su charco de luz. Va **al fondo de la plaza**: la gente se para delante, como delante de una casa (no entra en `lug.ocupado`). Si el sendero deja poco sitio encima, se encoge (hasta un 70 %).
+- **La ceiba es el árbol de la plaza** (en el sitio del maquilishuat): tronco claro y recto con sus gambas al pie y dos ramas tendidas, copa ancha y chata en dos pisos facetados. Mide lo que deja el sendero (de 15 a 26 unidades; la torre de la iglesia, 37). En Navidad **deja su sitio al pino**, como hacía el árbol de antes. La rama del tecolote (`lug.rama`) va ahora en su copa.
+- **El maquilishuat se muda a la terraza de atrás** (`sit.maqui`), al final de la fila de casas: sigue poniéndose rosado en febrero, y ya no desaparece en Navidad.
+- **El núcleo de la plaza no cambió de sitios**: el árbol (o el pino), los dos faroles, los oseznos, las gallinas, el asta y el nacimiento se miden desde `plaza.xr` (donde acaba el kiosko); el perro y la cruz de mayo siguen en la esquina del atrio (`plaza.x`). Así diciembre queda como estaba, con el kiosko a su izquierda.
+- En escritorio el pueblo **gana hacia la izquierda** el ancho del kiosko (empieza a 14 px del borde, antes a 30 o más) y la primera casa va un paso más cerca de la plaza: se conservan las mismas casas del frente (dos en el teléfono y a 1440; tres a 1920, la última algo más chica).
+- La descripción de la montaña dice «su plaza con un kiosko y una ceiba».
+
+### 2. La orilla del lago, con vida (206) y el muelle (209) · solo pantallas anchas
+- **El lago crece desde 1440 px** (`montana.js: geoLago`, `ancho`): de 120 px de medio ancho a un 11 % del ancho de la pantalla (158 px a 1440, 211 a 1920, 240 a 2560) y casi el doble de alto. **El bosque de las compras le abre un claro** (`bosque`: su ancho «se salta», como la marca de la salida; no se pierde ningún pino): antes los pinos tapaban la mitad de abajo.
+- **`arte-valle.js: orillaLago`** (un grupo `.lago-orilla`, fuera de `.lago-nivel`: el agua baja en la seca, lo de la orilla no):
+  - **El muelle** (desde 1920 px): de perfil, en la orilla izquierda, por delante del tule: tablado claro con su canto, pilotes y norays, **un farolito en la punta** (de noche, con halo y reflejo) y **dos cayucos amarrados**.
+  - **La atarraya tendida** a secar en dos palos y **un cayuco varado**, en la orilla de delante (siempre: son cosas).
+  - **El osezno de la caña** (`.lo-cana`): en la punta del muelle (a 1440, sin muelle, en la orilla), con su caña, el hilo y la boya roja. Sale por la tarde (15:00–17:30, si no llueve) y, los días sin escuela, también de 8:00 a 11:30.
+  - **Los bañistas** del **Sábado de Gloria y el Domingo de Pascua** (10:00–16:00): tres oseznos con el agua al pecho, uno en su llanta. Los demás días ni se dibujan (`fueraDeTemporada`).
+- El calendario, en `cielo.js: orillaDelLago` (`html[data-orilla]`, aparte de `data-valle`), con dos líneas en `COSTUMBRES` (`orilla`, `banistas`). **Todo quieto: 0 capas, 0 animaciones**; no pasa por el director.
+- El teléfono y la tablet **no cargan un solo nodo** de esto.
+
+### 3. El valle por encima del velo (207) · teléfonos bajos y acostado, por pestañas
+- Por pestañas (el dock va debajo de la escena) y **sin franja de valle** (320×568, 360×640, 390×664, 844×390), el velo del pie tapaba la calle y los pies de los vecinos. Ahora **el velo es fino** (`montana.js: veloFino`: sin el primer velo, y el último mide el 2 % del alto en vez del 3.5 %) y **la calle sube 8 px** en el teléfono y 9 acostado (`sitiosPueblo`, `alza`).
+- **La montaña y el sendero no se mueven** (la idea proponía subir el valle 70–90 px: a 320 px habría dejado la subida en 125 px). En «todo junto» nada cambia (decidido en el 22C: ahí flota «Anotar compra»).
+
+## Decidido (Fable, 2 dic 2026; no se vuelve a preguntar)
+- **El kiosko va a la izquierda del árbol, no a la derecha.** A la derecha, en diciembre, el nacimiento (17 unidades de ancho) lo tapaba o tapaba la primera casa con su corredor. A la izquierda, todo lo de Navidad queda igual que estaba y el kiosko se ve los doce meses. Se probó antes pegado a la nave con la teja de las casas (0 nodos): se confundía con la iglesia; por eso tiene **color propio** (+3 nodos).
+- **La ceiba toma el sitio del árbol de la plaza y cede al pino en Navidad** (reabre «el maquilishuat es el árbol de la plaza» del 22C: la idea 205, aprobada después, pide la ceiba). Se probó la ceiba detrás del kiosko, además del maquilishuat: tres copas juntas en 80 px eran un borrón. En diciembre se ve el kiosko; la ceiba, desde el 7 de enero.
+- **El maquilishuat no se pierde**: en la terraza de atrás, al final de la fila; donde no cabe después de la fila (el teléfono), se arrima a su última casa. Sin terraza (teléfonos bajos), no sale.
+- **El kiosko no «ocupa»** (no está en `lug.ocupado`): es fondo, como las casas. Nadie del reparto cambió de sitio por él, y los oseznos conservan su corro. **La banda del domingo en el kiosko** (la idea la sugería) pide un turno nuevo: queda anotado su sitio (`lug.kiosko`) y la fila en el [65](65-arte-para-fable.md).
+- **En escritorio, el sitio de la calle junto a la última casa no pasa de `xTope`**: con la fila más larga, un vecino quedaba bajo la marca de la salida del sendero.
+- **El lago más grande solo desde 1440 px**, y con un claro en el bosque: a 1× (el monitor del dueño) una caña o un muelle no se leían con el lago de 240 px medio tapado por pinos. De 1100 a 1439 px el lago es el de siempre.
+- **El muelle, de perfil y a la izquierda**: el lago es un óvalo de 50 px de alto; un muelle «hacia dentro» medía 14 px. De perfil mide 100 px y se lee. A la izquierda no pisa a la garza de la tarde ni las vacas (a la derecha).
+- **En la orilla, de la gente del pueblo no hay nadie**: el pescador (233) está en su cayuco hasta las 9:00 y después en el pueblo; ponerlo en la orilla sería verlo dos veces. Por eso el de la caña es **un osezno** (no es uno de los ocho vecinos con oficio) y lo demás son **cosas**. **El oso que lanza la atarraya al amanecer** (parte de la 206) queda fuera: es el pescador, y su sitio a esa hora es el cayuco (decisión abierta del 51, §5 del 66). Fila en el 65.
+- **Los bañistas, el Sábado de Gloria y el Domingo de Pascua**, no el Jueves ni el Viernes (son los días de recogimiento del 42). El de la caña no sale esos dos días.
+- **`data-orilla` aparte de `data-valle`**: las poses del 45 tienen pruebas con su texto exacto; no se tocan.
+- **207 sin mover la montaña**: velo fino y 8 px de calle. Vale también para 390×664 (la pantalla de referencia del banco): no cambia un nodo ni la geometría del sendero, de «Tú» o de los osos.
+- **Nada apagado**: las dos costumbres nuevas, en `true`.
+- **«Qué hay de nuevo»**: `2026-12-zl` (cinco frases).
+
+## Lo que pesa (medido)
+MEDIDAS_BANCO
+
+## Fuera de los bloques propios (para quien integre)
+- `arte-pueblo.js`: `sitiosPueblo` (`plaza.xr`, `altoK`, `maqui`, `xTope`, `alza`, el `x0` de escritorio y el paso de la primera casa), `lugaresPueblo` (todo lo del núcleo desde `xr`; `lug.kiosko`; `lug.rama` en la ceiba; el sitio de la calle acotado), `pueblo` (la función `plaza` recibe la pieza; el perro y la cruz de mayo desde `pz.x0`; el kiosko, la ceiba y el maquilishuat de la terraza). **El trazo `.v-ig-atrio` lleva también el zócalo del kiosko** (su primer subtrazo es el atrio).
+- `montana.js`: `geoLago` (`ancho`), `lago` (la orilla), `bosque` (el claro), `fueraDeTemporada` (`.lo-banistas`), el velo fino y `alza`, el arranque del camino real (`xr`).
+- `cielo.js`: `COSTUMBRES.orilla` y `.banistas`, `ORILLA`, `orillaDelLago`, `banistas`, `data-orilla`.
+- `lib.js`: `textoValle`. `styles.css`: `.v-ceiba…`, `.v-ki-…`, `.lo-…`.
+- Pruebas: `test_lib` (bloque «Campamento 50», 83 comprobaciones; y cuatro pruebas viejas al día: los árboles del 22B, el tecolote del 45 en la copa de la ceiba, el nacimiento del 36 desde `xr`), `test_ui` («pulido de la iglesia»: el atrio es el primer subtrazo y el maquilishuat tiene el pie en la terraza), el banco (`declara` + 8).
+
+## Lo que queda fuera
+- **La banda del domingo en el kiosko** y **el que lanza la atarraya al amanecer** (arriba): al 65.
+- **El pueblo «es una esquina» en pantallas anchas** (65b): mejora (la plaza con kiosko y ceiba le da un centro, gana 16–26 px a la izquierda y el lago hace de contrapeso a la derecha), pero la recomposición entera (más ancho, otra salida del sendero) no se hizo: movería a todos los vecinos de todos los turnos.
+- **208 y 123**: descartadas por el dueño; no se tocaron.
+
+## Además del paisaje (misma tanda, commits aparte)
+El dueño pidió, ya empezado el 50, pulir el nodo, los menús y la app («veo mucha simpleza: buscamos que sea intuitiva y bien pro, moderna»), buscando antes inspiración: el tablero, con sus fuentes y lo que se tomó de cada una, en [docs/pulido-visual/tablero-de-ideas-dic-2026.md](../pulido-visual/tablero-de-ideas-dic-2026.md).
+
+### El nodo: «Pulso de la red» con pulso (commit propio)
+- **El pulso** (`lib.latidoUltimaHora`, `red.js`): bajo la regla de la última hora, una **línea de latidos de bronce** con un pico en el minuto de cada bloque, y **un punto vivo** en el último (late despacio, solo con «todos»: una animación de `transform` y `opacity`; con menos efectos, quieto).
+- **El minutero**: diez cuentas, una por minuto desde el último bloque, con su nota («la red apunta a un bloque cada 10 min»: un dato de la red, no una opinión).
+- **La emisión** (`lib.emisionRed`, pura, sale solo de la altura): cuántos BTC existen ya de los 21 millones, el tramo emitido con **una muesca por cada halving**, la recompensa de cada bloque y la era. No pide nada más al nodo.
+- **Las fechas de la red** dicen su porcentaje recorrido.
+- Sigue siendo bronce y solo informa (la prueba de adjetivos del 60 corre igual). La guía (`/guia`) enseña la tarjeta con lo nuevo.
+- **Decidido**: no hay bandas de color en las comisiones ni «bloques que vienen» (dirían barato o caro, y piden más datos); las tres fichas se quedan iguales («ninguna destaca», 60). La tele no cambia.
+
+### Los menús (commit propio)
+- **El dock** con más cuerpo (velo de luz, filo, sombra en tres capas), la pestaña activa levantada un punto y **respuesta al tocar** (la pestaña y «Anotar» se hunden un punto, 110 ms). «Anotar», con volumen. Solo CSS: los tamaños de toque, las columnas del 62 y los colores del texto no cambian.
+- **Decidido**: sin vidrio esmerilado (`backdrop-filter` está prohibido por rendimiento); sin que «Anotar» lata o brille (nada que presione).
+
+### La app (commit propio)
+- **Lo que se toca responde**: el botón secundario, «Guardar» y el selector de «Cómo ver tu historia» se hunden al pulsarlos; la flechita de «sigue» da un paso con el puntero; en escritorio, la fila de «Movimientos» bajo el puntero se marca.
+- **Lo que no se hizo** (con honestidad): el rediseño a fondo de «Historia», de las tarjetas, de «Tu cuenta» y de las hojas. Mirados en capturas (390 y 1440, claro y oscuro), ya tienen jerarquía y material (64, 62, 57–58); lo que les falta no es de una tarde y pide su campamento, con capturas por componente y sus pruebas (`test_ui` tiene bloques enteros que fijan su geometría).
+
+## Verificado
+VERIFICADO

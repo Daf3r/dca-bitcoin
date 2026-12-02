@@ -9,6 +9,18 @@ import { ofrecerAvisos } from './cuenta.js';
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    // (Campamento 50) Cambios grandes al paisaje: la plaza con kiosko y ceiba, la orilla del lago y el muelle en pantallas anchas, y el
+    // valle por encima del velo en los teléfonos bajos y acostado. Y, en la misma tanda, el pulso de «Pulso de la red» y los menús.
+    id: '2026-12-zl',
+    items: [
+      'La plaza del pueblo ya tiene su kiosko y su ceiba.',
+      'En pantallas anchas el lago es más grande y hay vida en su orilla; en monitores grandes, un muelle.',
+      'En los teléfonos bajos, el pueblo se ve entero al abrir.',
+      '«Pulso de la red» ya tiene pulso: un latido por bloque.',
+      'Los menús y los botones responden al tocarlos.',
+    ],
+  },
+  {
     // (Campamento 60) El nodo de la casa: «Pulso de la red», la campana del pueblo con cada bloque y lo raro de la red.
     id: '2026-12-zk',
     items: [

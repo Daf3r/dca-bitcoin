@@ -3569,4 +3569,75 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   C.costumbres.bloque = true;
   ok(!C.focos.some((f) => f.id === 'bloque') && !C.ambientales.some((a) => a.id === 'bloque'), 'nodo 60: el toque no es un foco ni un ambiental (no está en el mapa del día)');
 }
+// ---------------------------------------------------------------- Campamento 50 · cambios grandes al paisaje (205, 206, 207 y 209)
+{
+  const P = await import('../app/static/arte-pueblo.js');
+  const A = await import('../app/static/arte-valle.js');
+  const V = await import('../app/static/arte-vecinos.js');
+  const nodos = (t) => (t.match(/<(?!\/)[a-zA-Z]/g) || []).length;
+  const FORMAS50 = [
+    { W: 390, H: 764, forma: 'tel', by: 600, bx: 55, pts: [[55, 600], [232, 540], [120, 470], [242, 327]], lago: { cx: 320, cy: 680, rx: 62, ry: 12 }, techo: 270 },
+    { W: 768, H: 944, forma: 'tab', by: 780, bx: 150, pts: [[150, 780], [460, 700], [330, 620], [520, 300]], lago: null, techo: 300 },
+    { W: 1440, H: 774, forma: 'esc', by: 708, bx: 466, pts: [[466, 708], [860, 610], [500, 480], [890, 62]], lago: null, techo: 400 },
+    { W: 1920, H: 880, forma: 'esc', by: 805, bx: 653, pts: [[653, 805], [1080, 700], [700, 560], [1160, 80]], lago: null, techo: 420, escala: 1.2 },
+  ];
+  for (const c of FORMAS50) for (const sol of [1, -1]) {
+    const sit = P.sitiosPueblo({ ...c, sol }), pz = sit.plaza, nom = `${c.W} ${c.forma} sol ${sol}`;
+    const g = P.geoKiosko(sit, pz), k = sit.u * pz.s, svg = P.pueblo(sit, { ventanas: 2 });
+    // 205 · el kiosko: en su sitio (entre el atrio y el núcleo de la plaza), con sus tres trazos, y la ceiba en el sitio del árbol.
+    ok(['v-ki-techo', 'v-ki-techo-s', 'v-ki-madera', 'v-ceiba-tronco v-sin-navidad', 'copa v-ceiba v-sin-navidad'].every((cl) => svg.includes(`class="${cl}"`)), `plaza 50 (${nom}): el kiosko (tres trazos) y la ceiba (cinco, con su tronco)`);
+    ok(Math.abs(pz.xr - pz.x - P.anchoKiosko(c.forma) * k) < 0.01 && g.kx - g.a * g.k >= pz.x && g.kx + g.a * g.k <= pz.xr + 0.01, `plaza 50 (${nom}): el kiosko cabe entero en su sitio, antes del núcleo de la plaza`);
+    // Nada sobresale: el remate del kiosko y la copa de la ceiba quedan a 10 px o más por debajo del sendero que pasa encima.
+    const muestras = [];
+    for (let i = 1; i < c.pts.length; i++) for (let j = 0; j <= 60; j++) muestras.push([c.pts[i - 1][0] + ((c.pts[i][0] - c.pts[i - 1][0]) * j) / 60, c.pts[i - 1][1] + ((c.pts[i][1] - c.pts[i - 1][1]) * j) / 60]);
+    const bajo = (x0, x1, yTop) => muestras.every(([x, y]) => !(x > x0 && x < x1) || y <= yTop - 10 || y > sit.yg);
+    ok(bajo(g.kx - g.a * g.k, g.kx + g.a * g.k, g.techo), `plaza 50 (${nom}): el kiosko no se acerca al sendero`);
+    ok(bajo(g.ceiba.x - g.ceiba.rx * 0.8, g.ceiba.x + g.ceiba.rx * 0.8, sit.yg - g.ceiba.h), `plaza 50 (${nom}): la copa de la ceiba no se acerca al sendero`);
+    ok(g.ceiba.h / k >= 15 && g.ceiba.h / k <= P.ALTO_CEIBA && g.ceiba.h / k < 37, `plaza 50 (${nom}): la ceiba mide entre 15 y ${P.ALTO_CEIBA} unidades (menos que la torre de la iglesia: ${(g.ceiba.h / k).toFixed(1)})`);
+    // El núcleo no cambió de sitios: el árbol, los faroles y los oseznos se miden desde `xr`.
+    const lug = P.lugaresPueblo(sit), w = P.anchoNucleo(c.forma) * k;
+    ok(Math.abs(lug.farol[0][0] - (pz.xr + 3.6 * k)) < 0.01 && Math.abs(g.ceiba.x - (pz.xr + w * 0.42)) < 0.01 && sit.ninos.every(([x]) => x >= pz.xr), `plaza 50 (${nom}): el núcleo de la plaza se mide desde donde acaba el kiosko`);
+    ok(lug.kiosko?.length === 3 && lug.rama[0][1] < sit.yg - 8 * k, `plaza 50 (${nom}): el suelo del kiosko queda anotado (la banda del domingo) y la rama del tecolote, en la copa de la ceiba`);
+    // El maquilishuat, en la terraza de atrás (donde la hay y cabe): todo el año, sin esconderse en Navidad.
+    if (sit.maqui) ok(svg.includes('class="copa v-maqui"') && sit.maqui.y < sit.yg - 8 * sit.u && sit.maqui.x > pz.xr, `plaza 50 (${nom}): el maquilishuat, en la terraza de atrás`);
+    ok(!/style=|NaN/.test(svg), `plaza 50 (${nom}): sin estilos en línea ni NaN`);
+  }
+  // El pueblo del teléfono con el kiosko y la ceiba: lo que pesa (medido 114 con seis ventanas; el tope del valle, 300).
+  {
+    const sit = P.sitiosPueblo({ ...FORMAS50[0], sol: 1 }), n50 = nodos(P.pueblo(sit, { ventanas: 6 }));
+    ok(n50 <= 120 && sit.piezas.filter((q) => q.tipo === 'casa').length >= 2, `plaza 50: el pueblo del teléfono pesa ${n50} nodos (120 como mucho) y conserva sus dos casas del frente`);
+    // 207 · con el velo fino la calle sube 8 px (el sendero no se mueve); sin él, como siempre.
+    const base = { W: 320, H: 490, forma: 'tel', by: 444, bx: 45, pts: [[45, 444], [200, 400], [110, 350], [200, 280]], lago: null, techo: 250, sol: 1 };
+    eq([P.sitiosPueblo(base).yg, P.sitiosPueblo({ ...base, alza: true }).yg], [476, 468], 'valle 50 (207): en el teléfono bajo, por pestañas, la calle sube 8 px sobre el velo fino');
+    const ac = { W: 844, H: 318, forma: 'acostado', by: 292, bx: 422, pts: [[422, 292], [560, 250]], lago: null, techo: 180, sol: 1 };
+    eq([P.sitiosPueblo(ac).yg, P.sitiosPueblo({ ...ac, alza: true }).yg], [306, 297], 'valle 50 (207): acostado, la calle sube 9 px');
+  }
+  // 206 y 209 · la orilla del lago (solo pantallas anchas): con muelle desde 1920; sin él, la atarraya, el varado y el osezno de la caña.
+  {
+    const geo = { cx: 1500, cy: 792, rx: 211, ry: 24, k: 1.42 }, osos = (l) => V.svgVecinos(l, { sol: 1 });
+    const con = A.orillaLago(geo, { muelle: true, osos }), sin = A.orillaLago(geo, { muelle: false, osos });
+    ok(['lo-tabla', 'lo-madera', 'lo-casco', 'lo-borda', 'lo-red', 'lo-malla', 'lo-halo', 'lo-lampara', 'lo-reflejo', 'lo-vara', 'lo-hilo', 'lo-boya', 'lo-llanta', 'lo-onda'].every((cl) => con.includes(`class="${cl}"`)) && con.includes('<g class="lo-cana">') && con.includes('<g class="lo-banistas">'), 'orilla 50: el muelle con su farolito y sus cayucos, la atarraya, el osezno de la caña y los bañistas');
+    ok(!/lo-tabla|lo-halo|lo-lampara|lo-reflejo/.test(sin) && sin.includes('lo-red') && sin.includes('lo-cana'), 'orilla 50: sin muelle (1440 px) no hay tablado ni farolito; la atarraya y el osezno, sí');
+    ok(nodos(con) <= 26 && nodos(sin) <= 22 && !/style=|NaN|efecto-ambiente/.test(con + sin), `orilla 50: ${nodos(con)} nodos con muelle y ${nodos(sin)} sin él, todo quieto, sin estilos en línea ni NaN`);
+    // El muelle queda dentro del óvalo del lago por la punta (también con el agua de la seca, al 84 %) y arranca en la orilla.
+    const tabla = con.match(/class="lo-tabla" d="M([\d.]+) ([\d.]+)L([\d.]+) /), x0 = Number(tabla[1]), x1 = Number(tabla[3]);
+    ok(x0 < geo.cx - geo.rx * 0.84 && x1 > geo.cx - geo.rx * 0.6 && x1 < geo.cx, `orilla 50: el muelle sale de la orilla izquierda y su punta queda sobre el agua también en la seca (${x0.toFixed(0)}–${x1.toFixed(0)})`);
+  }
+  // El calendario de la orilla (cielo.js): el osezno de la caña y los bañistas, cada uno con su línea.
+  {
+    const raiz = { dataset: {}, toggleAttribute() {}, style: { setProperty() {} } };
+    const ctx = { document: { documentElement: raiz, addEventListener() {}, visibilityState: 'visible' }, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, setInterval() {}, Intl, Date, Math, Number, Object };
+    ctx.window = ctx;
+    vm.runInNewContext(fs.readFileSync(new URL('../app/static/cielo.js', import.meta.url), 'utf8'), ctx);
+    const C = ctx.window.libroCielo;
+    // 10 mar 2027, miércoles con escuela; 13 mar, sábado; 10 jul, tarde de lluvia; 27 y 28 mar 2027, Sábado de Gloria y Pascua.
+    eq([['2027-03-10', 9], ['2027-03-10', 16], ['2027-03-10', 17.5], ['2027-03-13', 9], ['2027-03-13', 12], ['2027-07-09', 16], ['2027-03-10', 21], ['2027-03-27', 12], ['2027-03-28', 15.9], ['2027-03-27', 9], ['2027-03-27', 16.5], ['2027-03-26', 12]].map(([f, h]) => C.orillaDelLago(f, h)),
+      ['', 'cana', '', 'cana', '', C.llueveLaTarde('2027-07-09') ? '' : 'cana', '', 'banistas', 'banistas', '', '', ''], 'orilla 50: el osezno de la caña por la tarde (y sin escuela, por la mañana), nunca de noche; los bañistas, solo el Sábado de Gloria y el Domingo de Pascua de 10 a 16');
+    ok(C.orilla.every((o) => o.pesa.capas === 0 && o.pesa.anim === 0) && C.costumbres.orilla === true && C.costumbres.banistas === true, 'orilla 50: poses quietas (0 capas, 0 animaciones), las dos costumbres encendidas');
+    ok(C.banistas('2027-03-27') && C.banistas('2027-03-28') && !C.banistas('2027-03-25') && !C.banistas('2026-12-02'), 'orilla 50: los bañistas solo se dibujan esos dos días');
+    C.costumbres.orilla = false; C.costumbres.banistas = false;
+    eq([C.orillaDelLago('2027-03-10', 16), C.orillaDelLago('2027-03-27', 12), C.banistas('2027-03-27')], ['', '', false], 'orilla 50: con sus líneas en false, nadie en la orilla');
+    C.costumbres.orilla = true; C.costumbres.banistas = true;
+  }
+}
 console.log(`OK ${n} comprobaciones`);
