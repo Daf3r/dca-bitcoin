@@ -672,6 +672,19 @@
         <p class="hc-lineas" id="hc-lineas"></p>
       </details>
     </div>
+    <!-- (70) Solo en un traslado a tu wallet: las compras de Quantfury que aún estarían allí (`lib.comprasEnExchange`, una estimación con los
+         retiros en orden). Seleccionarlas pone su suma en los sats; es solo ayuda: nada se guarda de la selección (ni en el borrador ni en la API). -->
+    <details class="h-avanzado h-qf" id="h-qf" hidden>
+      <summary><span id="h-qf-t">Tus compras en Quantfury</span>&nbsp;<span id="h-qf-n"></span></summary>
+      <p class="h-qf-ay" id="h-qf-ay">Supone que los retiros salieron en orden: lo más antiguo primero.</p>
+      <div class="h-qf-cab">
+        <button type="button" class="enlace" id="h-qf-todo">Seleccionar todo</button>
+        <span class="h-qf-suma" id="h-qf-suma" aria-hidden="true"></span>
+      </div>
+      <div class="h-qf-lista" id="h-qf-lista" role="group" aria-labelledby="h-qf-t" aria-describedby="h-qf-ay"></div>
+      <button type="button" class="enlace" id="h-qf-ver" hidden>Ver más</button>
+      <p class="h-qf-ay" id="h-qf-mas" hidden></p>
+    </details>
     <p class="hoja-error" id="hoja-error" role="alert"></p>
     <!-- Fecha (campamento 18): casi siempre es hoy o ayer; «Otro día» enseña el calendario. Debajo, la fecha escrita como aquí. -->
     <div class="h-fecha" id="h-fecha-caja">

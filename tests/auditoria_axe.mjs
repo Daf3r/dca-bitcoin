@@ -203,6 +203,15 @@ try {
       await p.click('#h-destino button[data-destino="billetera"]'); await p.waitForTimeout(200);
       await auditar(p, `hoja con el método billetera ${esquema}`);
       await p.click('#h-destino button[data-destino="exchange"]'); await p.waitForTimeout(150);
+      // (70) Traslado a tu wallet con «Tus compras en Quantfury» abierta y tres seleccionadas
+      await p.click('#h-tipo button[data-tipo="traslado"]'); await p.waitForTimeout(200);
+      if (!(await p.locator('#h-qf').isVisible())) throw new Error('axe: la hoja de traslado no enseña tus compras en Quantfury');
+      await p.evaluate(() => { document.getElementById('h-qf').open = true; });
+      for (let k = 0; k < 3; k++) await p.locator('#h-qf-lista input').nth(k).check();
+      await p.waitForTimeout(200);
+      await auditar(p, `hoja de traslado con tus compras en Quantfury ${esquema}`);
+      await p.click('#h-qf-todo'); await p.click('#h-qf-todo'); // todo y nada: los sats quedan vacíos
+      await p.click('#h-tipo button[data-tipo="compra"]'); await p.waitForTimeout(200);
       await p.fill('#h-sats', '');
       for (let k = 0; k < 3 && await p.locator('#hoja.abierta').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(400); }
       await p.evaluate(() => document.querySelector('#lista .fila').click()); await p.waitForTimeout(600);
