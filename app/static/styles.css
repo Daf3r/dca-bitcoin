@@ -1713,7 +1713,7 @@ html:not([data-efectos="ninguno"]) .pino-nuevo { transform-box: fill-box; transf
 .m-banderas { position: absolute; inset: 0; pointer-events: none; }
 .m-bandera { position: absolute; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: inherit; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
 .m-bandera:focus-visible { outline: 3px solid var(--naranja); outline-offset: 0; }
-@media (hover: hover) and (pointer: fine) { .m-bandera:hover { background: rgb(255 255 255 / 0.1); } }
+/* Sin cuadro al pasar el ratón: la zona de toque es invisible (un cuadro claro que aparecía y desaparecía sobre la montaña se leía como un fallo). */
 .m-tarjeta {
   position: absolute; z-index: 2; pointer-events: auto;
   width: min(17rem, calc(100% - 16px)); left: clamp(8px, calc(var(--cx, 50%) - 8.5rem), calc(100% - min(17rem, 100% - 16px) - 8px));
