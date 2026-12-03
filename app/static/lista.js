@@ -275,6 +275,8 @@ function pintarEstadoTx() {
     el.dataset.estado = estado;
   });
 }
+/** (Campamento 69, idea 53) Lo que el nodo dijo de un TXID ya consultado en esta visita (bloque, hora del bloque…), o `null`. */
+export const datoDeTx = (txid) => (typeof estadoTx[txid] === 'object' ? estadoTx[txid] : null);
 /** El estado de un TXID para el comprobante: lo ya consultado en esta visita o, si falta, lo pide (una sola vez). `{ txt, estado }`. */
 export async function estadoDeTx(txid) {
   if (!(txid in estadoTx)) {

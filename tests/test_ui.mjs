@@ -4345,6 +4345,8 @@ try {
         ok(c.extra && c.nota === '«Con su TXID»' && c.etq.join() === 'bono', `18·comprobante: marca de extra, nota y etiquetas (${c.nota}, ${c.etq})`);
         ok(/^TXID\s*01234567…abcdef\s*Confirmada/.test(c.tx ?? '') && /Ver en mempool\.space/.test(c.tx) && /Copiar TXID/.test(c.tx), `18·comprobante: el TXID con su estado y sus botones («${c.tx}»)`);
         eq(await p.getAttribute('#cp-tx a', 'href'), `https://mempool.space/tx/${txid}`, '18·comprobante: el enlace va a mempool.space');
+        const blo = await p.evaluate(() => [...document.querySelectorAll('#cp-tx .cp-tx-dl .cp-fila')].map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
+        ok(blo.length === 2 && blo[0] === 'Bloque 850,000' && /^Minado 14 nov 2023 · 16:13$/.test(blo[1]), `69·53: el comprobante dice el bloque y cuándo se minó, en la hora de El Salvador (${JSON.stringify(blo)})`);
         eq(await p.getAttribute('#cp-tx a', 'rel'), 'noopener noreferrer', '18·comprobante: y se abre aparte, sin referente');
         // «Editar» cierra el comprobante y abre la hoja con esa compra.
         await p.click('#cp-editar'); await p.waitForTimeout(500);

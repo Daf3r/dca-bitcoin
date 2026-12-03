@@ -5,7 +5,7 @@ import { copiarTexto } from './copiar.js';
 import { ico } from './iconos.js';
 import { $, R, S, esAdmin, vozLibro } from './estado.js';
 import { abrirAnularTraslado, abrirHoja } from './hoja.js';
-import { estadoDeTx } from './lista.js';
+import { datoDeTx, estadoDeTx } from './lista.js';
 
 // Comprobante de cada movimiento (campamento 18, idea 17): tocar una fila de la lista abre su ficha en papel, para quien anota y para
 // quien solo mira. Reúne lo que ya se sabe de ese movimiento (número, sats, precio de ese día, altitud antes y después, sello de la
@@ -50,8 +50,19 @@ function pintarTx(txid) {
   bot.append(ver, copiar);
   caja.append(cab, bot);
   const clave = abierto?.clave;
-  estadoDeTx(txid).then((t) => { if (t && abierto?.clave === clave) est.textContent = t.txt; });
+  estadoDeTx(txid).then((t) => {
+    if (!t || abierto?.clave !== clave) return;
+    est.textContent = t.txt;
+    // (69 · 53) Con el nodo: en qué bloque quedó y cuándo se minó (la hora del bloque, en la de El Salvador). Solo lo que el nodo dijo.
+    const d = datoDeTx(txid);
+    if (d?.estado !== 'confirmada' || !d.bloque || caja.querySelector('.cp-tx-dl')) return;
+    const dl = nodo('dl', 'cp-tx-dl');
+    fila(dl, 'Bloque', entero(d.bloque));
+    if (d.hora) fila(dl, 'Minado', HORA_BLOQUE.format(new Date(d.hora * 1000)).replace(',', ' ·'));
+    cab.after(dl);
+  });
 }
+const HORA_BLOQUE = new Intl.DateTimeFormat('es-SV', { timeZone: 'America/El_Salvador', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: false });
 /** Un aviso corto dentro del comprobante (el aviso de la página queda detrás del diálogo). */
 function avisarEnPapel(texto) {
   const a = $('cp-aviso');

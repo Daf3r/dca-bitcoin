@@ -83,7 +83,7 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 ### F · El nodo (solo desde `MEMPOOL_URL`; la dirección real, nunca en el repo)
 | # | Idea | Estado | Nota |
 |---|---|---|---|
-| 53⭐ | Cada compra con su bloque, confirmaciones y fecha del bloque | pendiente | `server._tx_dict` ya trae bloque, confirmaciones y hora: falta enseñarlo bien. |
+| 53⭐ | Cada compra con su bloque, confirmaciones y fecha del bloque | **hecho** | El comprobante dice «Bloque» y «Minado» (la hora del bloque, en la de El Salvador) bajo el estado del TXID; solo con lo que respondió el nodo (`lista.js: datoDeTx`). Las confirmaciones ya iban en el estado. |
 | 54⭐ | Seguir una transacción en vivo al mover sats | pendiente | |
 | 55⭐ | Los próximos bloques del mempool como cubos con su comisión | pendiente | |
 | 56 | Osito vigía en la torre de la campana | pendiente | |

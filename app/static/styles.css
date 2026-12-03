@@ -3547,6 +3547,8 @@ html[data-contraste="alto"] .cp-papel { --cp-tinta: #17100a; --cp-tinta2: #3d322
 .cp-tx code { font: 600 0.875rem/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--cp-tinta); }
 .cp-tx-est { color: var(--cp-tinta2); }
 .cp-tx-bot { display: flex; flex-wrap: wrap; gap: 0 16px; }
+/* (69 · 53) El bloque y la hora en que se minó, como dos renglones más del papel. */
+.cp-tx-dl { display: grid; gap: 2px; margin: 4px 0 0; }
 .cp-enlace { display: inline-flex; align-items: center; gap: 6px; min-height: var(--toque); padding: 0; border: 0; background: none; color: var(--cp-acento); font: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .cp-enlace:focus-visible { outline: 2px solid var(--cp-tinta); outline-offset: 2px; border-radius: 4px; }
 .cp-enlace .ico { width: 1em; height: 1em; }
