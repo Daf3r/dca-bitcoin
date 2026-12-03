@@ -9902,6 +9902,8 @@ try {
       ok(Math.abs(o.farol - o.centro) < 2.5 && o.alto === 40 && o.alto - o.pies > 18 && o.alto - o.pies <= 24.5, `69·farolero: se asoma por detrás del dock (como mucho 24 px: la franja que ya es del dock), con el farol sobre el dibujo de la pestaña activa (${JSON.stringify(o)})`);
       ok(o.oculto === 'true' && o.toca === 'none' && o.estilo === 0 && o.botones === 4, '69·farolero: decorativo (no se toca, sin `style` en el dibujo) y la barra sigue con sus cuatro pestañas');
       await a.p.click('#pestanas [data-pestana="movimientos"]');
+      // El farolero empieza a andar en el cuadro siguiente al toque (`requestAnimationFrame(colocarIndicador)`): se espera a verlo, no se adivina (en el CI, más lento, leer enseguida llegaba antes).
+      await a.p.waitForFunction(() => 'anda' in document.getElementById('pestanas').dataset, null, { timeout: 3000 });
       const camino = await a.p.evaluate(() => { const n = document.getElementById('pestanas'); return [n.dataset.mira, 'anda' in n.dataset, getComputedStyle(n.querySelector('.pe-oso svg')).animationName]; });
       eq(camino, ['der', true, 'pe-anda'], '69·farolero: al tocar otra pestaña anda hacia ella, mirando hacia donde va');
       await a.p.waitForTimeout(1000);
