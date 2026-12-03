@@ -3751,4 +3751,30 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   eq(L69.txidCruzado(tx, { compras: [c(7, '2026-01-07', 1, { txid: tx })], traslados: [], tipo: 'traslado' }), { en: 'compra', n: 1 }, 'un traslado con el TXID de una compra: avisa');
   eq([L69.txidCruzado('', { compras: cs, traslados: trTx, tipo: 'compra' }), L69.txidCruzado('ef'.repeat(32), { compras: cs, traslados: trTx, tipo: 'compra' })], [null, null], 'sin TXID o con uno nuevo, nada');
 }
+
+// Las compras de Quantfury que aún estarían en el exchange (la lista de la hoja de traslado): retiros en orden, lo más antiguo primero.
+{
+  const c = (id, fecha, sats, extra = {}) => ({ id, fecha, monto: 25, precio: 1, sats, tipo: 'compra', ...extra });
+  const t = (id, fecha, sats, sentido = 'a_wallet', extra = {}) => ({ id, fecha, sats, sentido, wallet_id: null, ...extra });
+  const cs = [c(1, '2026-01-01', 32_000), c(2, '2026-01-02', 50_000, { destino: 'billetera' }), c(3, '2026-01-08', 30_000), c(4, '2026-01-08', 40_000), c(5, '2026-01-15', 26_000)];
+  const saldo = cs.reduce((a, x) => a + x.sats, 0); // 178,000
+  const sinRetiros = L69.comprasEnExchange(cs, [], saldo);
+  eq(sinRetiros.map((x) => [x.id, x.enExchange]), [[5, 26_000], [4, 40_000], [3, 30_000], [1, 32_000]], 'Quantfury: sin retiros salen todas las del exchange, de la más reciente a la más antigua (mismo día, id mayor primero), sin las de la billetera');
+  eq(sinRetiros[0], { id: 5, fecha: '2026-01-15', sats: 26_000, enExchange: 26_000, monto: 25 }, 'Quantfury: cada fila lleva fecha, sats, lo que queda y los dólares');
+  const tras = [t(10, '2026-01-10', 50_000)]; // salió lo más antiguo: la del 1 completa y 18,000 de la del 8 (id 3)
+  const r = L69.comprasEnExchange(cs, tras, saldo);
+  eq(r.map((x) => [x.id, x.enExchange, x.sats]), [[5, 26_000, 26_000], [4, 40_000, 40_000], [3, 12_000, 30_000]], 'Quantfury: un retiro agregado se lleva lo más antiguo; la última queda a medias');
+  eq(r.reduce((a, x) => a + x.enExchange, 0), L69.ubicacionSats(L69.trasladosEfectivos(tras, cs), saldo).exchange, 'Quantfury: la suma de lo listado es lo que hay en el exchange');
+  eq(L69.comprasEnExchange(cs, L69.trasladosEfectivos(tras, cs), saldo), r, 'Quantfury: si llegan los traslados virtuales, no se cuentan dos veces');
+  eq(L69.comprasEnExchange(cs, [t(10, '2026-01-10', 128_000)], saldo), [], 'Quantfury: todo retirado, lista vacía');
+  // Sats que volvieron al exchange: hay más en el exchange que en las compras de Quantfury; todas salen enteras.
+  const vuelta = L69.comprasEnExchange(cs, [t(10, '2026-01-10', 128_000), t(11, '2026-01-11', 170_000, 'a_exchange')], saldo);
+  eq([vuelta.length, vuelta.every((x) => x.enExchange === x.sats)], [4, true], 'Quantfury: con sats de vuelta en el exchange, todas enteras (lo que hay para retirar puede ser más)');
+  // Un gasto recorta el saldo y lo de la wallet llena lo demás: no queda nada en el exchange.
+  const gasto = [...cs, c(6, '2026-01-20', 128_000, { tipo: 'venta' })];
+  eq(L69.comprasEnExchange(gasto, [], 50_000), [], 'Quantfury: con el saldo todo en la billetera tras un gasto, lista vacía');
+  eq(L69.comprasEnExchange([c(1, '2026-01-01', 10, { anulada_ts: 5 })], [], 10), [], 'Quantfury: una compra anulada no sale');
+  eq([L69.comprasEnExchange(null, null, 0), L69.comprasEnExchange([], [], 100)], [[], []], 'Quantfury: sin compras, nada');
+  ok(!('monto' in L69.comprasEnExchange([c(1, '2026-01-01', 10, { monto: 0 })], [], 10)[0]), 'Quantfury: sin dólares, la fila no los lleva');
+}
 console.log(`OK ${n} comprobaciones`);

@@ -19,6 +19,7 @@
  * @property {boolean} [extra] compra extra por una caída
  * @property {string[]} [etiquetas]
  * @property {'exchange'|'billetera'} [destino] método de compra: Quantfury (exchange, por defecto) o billetera
+ * @property {number|string|null} [anulada_ts] la API solo da las vigentes; si viniera, está anulada
  */
 /**
  * Un traslado entre el exchange y tu wallet (`/api/traslados`).
@@ -777,6 +778,33 @@ export function ubicacionSats(traslados, saldo, wallets = []) {
   const wallet = partes.reduce((a, p) => a + p.sats, 0);
   const exchange = Math.max(0, saldo - wallet);
   return { wallet, exchange, pctWallet: saldo > 0 ? (wallet / saldo) * 100 : 0, hay: (traslados ?? []).length > 0, partes };
+}
+
+/**
+ * Las compras de Quantfury (destino exchange) que **aún estarían en el exchange**: solo ayuda visual para la hoja de un traslado a la
+ * wallet (no hay vínculo compra ↔ retiro: un retiro es un traslado agregado). Es una estimación: supone que los retiros salieron en orden,
+ * lo más antiguo primero, así que lo que hay hoy en el exchange (`ubicacionSats` con los traslados virtuales de las compras a la billetera)
+ * se reparte entre las compras de Quantfury **más recientes**; la más antigua de esas puede quedar a medias (`enExchange` < `sats`).
+ * Devuelve de la más reciente a la más antigua (mismo día: el id mayor primero). Sin nada en el exchange, lista vacía.
+ * @param {Movimiento[]|null|undefined} compras los movimientos vigentes (las ventas y las compras a la billetera no salen)
+ * @param {Traslado[]|null|undefined} traslados los anotados (los virtuales que vengan se ignoran: se vuelven a sacar de `compras`)
+ * @param {number} saldo sats que tienes en total
+ * @param {{ id: number, nombre: string }[]} [wallets]
+ * @returns {{ id: number, fecha: string, sats: number, enExchange: number, monto?: number }[]}
+ */
+export function comprasEnExchange(compras, traslados, saldo, wallets = []) {
+  const anotados = (traslados ?? []).filter((t) => !(/** @type {{ virtual?: boolean }} */ (t)).virtual && !(t.id < 0));
+  let resto = ubicacionSats(trasladosEfectivos(anotados, compras), saldo, wallets).exchange;
+  const qf = (compras ?? []).filter((c) => c.tipo !== 'venta' && c.destino !== 'billetera' && !c.anulada_ts && c.sats > 0)
+    .sort((a, b) => (a.fecha === b.fecha ? b.id - a.id : a.fecha < b.fecha ? 1 : -1));
+  const out = [];
+  for (const c of qf) {
+    if (resto <= 0) break;
+    const enExchange = Math.min(c.sats, resto);
+    resto -= enExchange;
+    out.push({ id: c.id, fecha: c.fecha, sats: c.sats, enExchange, ...(c.monto > 0 ? { monto: c.monto } : {}) });
+  }
+  return out;
 }
 
 /** Índice del punto de la serie para una fecha; si cae después de la última vela, la última. */

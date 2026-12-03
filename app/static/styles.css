@@ -898,6 +898,22 @@ html[data-efectos="todos"] .semanas.entra i { animation: sem-entra 0.45s ease-ou
 .h-wallet { display: grid; gap: 8px; margin-top: 8px; }
 .h-wallet[hidden], .h-wallet [hidden] { display: none; }
 .h-wallet-l { display: grid; gap: 4px; color: var(--txt2); font-size: 0.9375rem; font-weight: 600; }
+/* (70) Tus compras en Quantfury, en la hoja de un traslado a tu wallet: una fila por compra con su casilla (la de la app), la fecha y los
+   sats a la derecha. Plegable: cerrada en el teléfono (así «Guardar» y la fecha quedan cerca) y abierta en pantallas anchas, y se recuerda. */
+.h-qf[hidden], .h-qf [hidden] { display: none; }
+.h-qf-ay { margin: 0 0 2px; font-size: 0.8125rem; color: var(--txt2); }
+.h-qf-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
+.h-qf-suma { font-weight: 650; color: var(--txt); font-variant-numeric: tabular-nums; }
+.h-qf-lista { display: grid; }
+.h-qf-fila {
+  display: grid; grid-template-columns: 22px auto minmax(0, 1fr); align-items: center; gap: 12px; min-height: var(--toque); padding: 4px 0;
+  border-top: 1px solid color-mix(in srgb, var(--txt) 12%, transparent); color: var(--txt); font-size: 0.9375rem; cursor: pointer;
+}
+.h-qf-fila input { width: 22px; height: 22px; margin: 0; }
+.h-qf-f { white-space: nowrap; } /* la fecha no se parte; lo largo («quedan 12,000 de 32,000 sats») baja de renglón a la derecha */
+.h-qf-cif { display: grid; justify-items: end; min-width: 0; text-align: right; }
+.h-qf-s { font-weight: 600; font-variant-numeric: tabular-nums; }
+.h-qf-u { font-size: 0.8125rem; color: var(--txt2); font-variant-numeric: tabular-nums; }
 .h-wallet select, .h-wallet input { width: 100%; min-height: var(--toque); padding: 0 12px; border: 0; border-radius: 12px; background: var(--s2); color: var(--txt); font: 400 1rem var(--sans); }
 .h-wallet select:focus-visible, .h-wallet input:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
 .wal-fila .ses-cerrar:disabled { opacity: 0.55; }
@@ -1269,11 +1285,11 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
 .av-fila input { flex: none; width: 22px; height: 22px; margin-top: 2px; accent-color: var(--naranja); }
 .av-fila span { display: grid; gap: 2px; }
 /* Casillas con el mismo lenguaje que el resto: borde suave, naranja al marcar y una palomita (solo CSS). */
-:is(.h-extra, .l-comp, .av-fila) input[type="checkbox"] { appearance: none; -webkit-appearance: none; display: grid; place-content: center; border: 2px solid var(--txt3); border-radius: 7px; background: transparent; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; }
-:is(.h-extra, .l-comp, .av-fila) input[type="checkbox"]::before { content: ""; width: 11px; height: 6px; border-left: 2.5px solid var(--naranja-osc); border-bottom: 2.5px solid var(--naranja-osc); transform: rotate(-45deg) translate(1px, -1px); opacity: 0; transition: opacity 0.12s; }
-:is(.h-extra, .l-comp, .av-fila) input[type="checkbox"]:checked { background: var(--naranja); border-color: var(--naranja); }
-:is(.h-extra, .l-comp, .av-fila) input[type="checkbox"]:checked::before { opacity: 1; }
-@media (forced-colors: active) { :is(.h-extra, .l-comp, .av-fila) input[type="checkbox"] { appearance: auto; } }
+:is(.h-extra, .l-comp, .av-fila, .h-qf-fila) input[type="checkbox"] { appearance: none; -webkit-appearance: none; display: grid; place-content: center; border: 2px solid var(--txt3); border-radius: 7px; background: transparent; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; }
+:is(.h-extra, .l-comp, .av-fila, .h-qf-fila) input[type="checkbox"]::before { content: ""; width: 11px; height: 6px; border-left: 2.5px solid var(--naranja-osc); border-bottom: 2.5px solid var(--naranja-osc); transform: rotate(-45deg) translate(1px, -1px); opacity: 0; transition: opacity 0.12s; }
+:is(.h-extra, .l-comp, .av-fila, .h-qf-fila) input[type="checkbox"]:checked { background: var(--naranja); border-color: var(--naranja); }
+:is(.h-extra, .l-comp, .av-fila, .h-qf-fila) input[type="checkbox"]:checked::before { opacity: 1; }
+@media (forced-colors: active) { :is(.h-extra, .l-comp, .av-fila, .h-qf-fila) input[type="checkbox"] { appearance: auto; } }
 .av-fila b { font-size: 0.9375rem; }
 .av-fila small { color: var(--txt2); font-size: 0.8125rem; line-height: 1.35; }
 .d-bot .primario { border-color: var(--naranja); background: var(--naranja); color: var(--naranja-osc); }

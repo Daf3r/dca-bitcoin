@@ -1,5 +1,5 @@
 import { hundirMoneda } from './montana.js';
-import { etapaDestacada, diaDe, fechaEscrita, sumarDias, etapaAnterior, etapaSiguiente, nombreHito, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
+import { comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, etapaAnterior, etapaSiguiente, nombreHito, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
 import { avisar } from './avisar.js';
 import { celebrar, destello, fiestaVista } from './celebracion.js';
 import { cargarHistorico, desdeHistorico } from './datos.js';
@@ -106,6 +106,7 @@ export function abrirHoja(id = null, tipoInicial = 'compra') {
   $('h-borrar').hidden = !c;
   limpiarError();
   abrirCambia();
+  reiniciarQf();
   pintarHoja();
   hoja.hidden = false;
   requestAnimationFrame(() => hoja.classList.add('abierta'));
@@ -261,6 +262,7 @@ function camposSegunTipo(d) {
   const tras = H.tipo === 'traslado';
   $('h-sentido').hidden = !tras;
   pintarSelectorWallet(tras);
+  if (!tras) pintarQf([]);
   // La nota: en una compra es la pregunta de la semana (campamento 18); en una venta o un traslado, la nota de siempre.
   const compra = H.tipo === 'compra';
   $('h-nota-t').textContent = compra ? '¿Qué pasó esta semana en casa?' : 'Nota (opcional)';
@@ -327,6 +329,101 @@ function pintarSelectorWallet(tras) {
 $('h-wallet').addEventListener('change', (e) => { H.wallet = e.target.value; limpiarError(); pintarHoja(); if (H.wallet === 'nueva') $('h-wallet-nueva').focus(); });
 $('h-wallet-mas').addEventListener('click', () => { H.wallet = 'nueva'; pintarHoja(); $('h-wallet-nueva').focus(); });
 $('h-wallet-nueva').addEventListener('input', (e) => { H.walletNueva = e.target.value; pintarHoja(); });
+// (70) Tus compras en Quantfury, en la hoja de un traslado a tu wallet: las que aún estarían allí (`comprasEnExchange`, una estimación con los
+// retiros en orden). Seleccionarlas pone su suma en los sats; si después los escribes a mano, no se tocan hasta que cambie la selección.
+// Es solo ayuda: la selección no se guarda (ni en el borrador ni en la API: el retiro sigue siendo un traslado agregado, sin vínculo).
+const QF_PRIMERAS = 10; // a la vista al abrir; «Ver más» enseña hasta el tope
+const QF_TOPE = 30; // con mil compras en Quantfury, la hoja no pinta mil filas
+const CLAVE_QF = 'libro.hoja.quantfury';
+const qf = { marcadas: new Set(), puesto: '', ver: QF_PRIMERAS, clave: '', vistas: [] };
+function reiniciarQf() {
+  Object.assign(qf, { puesto: '', ver: QF_PRIMERAS, clave: '', vistas: [] });
+  qf.marcadas.clear();
+  let g = null;
+  try { g = localStorage.getItem(CLAVE_QF); } catch { /* sin almacenamiento: según el ancho */ }
+  $('h-qf').open = g === '1' || (g !== '0' && anchoHoja.matches);
+}
+/** Una fila: la casilla, la fecha y los sats (o lo que queda de ellos) con sus dólares. Su nombre: «Compra del 12 nov, 32,000 sats, $25.00». */
+function filaQf(x, anio) {
+  const sp = (clase, texto) => Object.assign(document.createElement('span'), { className: clase, textContent: texto });
+  const fecha = fechaCorta(x.fecha) + (x.fecha.slice(0, 4) === anio ? '' : ` ${x.fecha.slice(0, 4)}`);
+  const sats = x.enExchange < x.sats ? `quedan ${entero(x.enExchange)} de ${entero(x.sats)} sats` : `${entero(x.sats)} sats`;
+  const l = Object.assign(document.createElement('label'), { className: 'h-qf-fila' });
+  const inp = Object.assign(document.createElement('input'), { type: 'checkbox' });
+  inp.dataset.id = String(x.id);
+  // El nombre, entero y con sus comas (las piezas de la fila son celdas de rejilla: leídas sueltas, salen con espacios de más).
+  inp.setAttribute('aria-label', `Compra del ${fecha}, ${sats}${x.monto ? `, ${usd(x.monto)}` : ''}`);
+  const cif = sp('h-qf-cif', '');
+  cif.append(sp('h-qf-s', sats));
+  if (x.monto) cif.append(sp('h-qf-u', usd(x.monto)));
+  l.append(inp, sp('h-qf-f', fecha), cif);
+  return l;
+}
+/** Pinta la lista (solo si cambió) y devuelve lo seleccionado ({ n, sats }) o null. Con la lista vacía, la esconde y suelta la selección. */
+function pintarQf(lista) {
+  const caja = $('h-qf');
+  caja.hidden = !lista.length;
+  if (!lista.length) {
+    if (qf.marcadas.size) { qf.marcadas.clear(); qf.puesto = ''; }
+    return null;
+  }
+  const vistas = lista.slice(0, Math.min(qf.ver, QF_TOPE));
+  const clave = vistas.map((x) => `${x.id}:${x.enExchange}`).join(',');
+  if (clave !== qf.clave) {
+    const anio = hoyISO().slice(0, 4);
+    $('h-qf-lista').replaceChildren(...vistas.map((x) => filaQf(x, anio)));
+    qf.clave = clave;
+  }
+  qf.vistas = vistas;
+  const ids = new Set(vistas.map((x) => x.id));
+  for (const id of qf.marcadas) if (!ids.has(id)) qf.marcadas.delete(id); // lo que ya no está (se anuló, se retiró) deja de contar
+  for (const inp of $('h-qf-lista').querySelectorAll('input')) inp.checked = qf.marcadas.has(Number(inp.dataset.id));
+  const n = qf.marcadas.size;
+  const sats = vistas.reduce((a, x) => a + (qf.marcadas.has(x.id) ? x.enExchange : 0), 0);
+  $('h-qf-n').textContent = `(${entero(lista.length)})`;
+  $('h-qf-todo').textContent = n === vistas.length ? 'Quitar selección' : 'Seleccionar todo';
+  $('h-qf-suma').textContent = n ? `${n === 1 ? '1 compra' : `${entero(n)} compras`}: ${entero(sats)} sats` : '';
+  const hasta = Math.min(QF_TOPE, lista.length);
+  $('h-qf-ver').hidden = vistas.length >= hasta;
+  $('h-qf-ver').textContent = `Ver más (${entero(hasta - vistas.length)})`;
+  const fuera = lista.slice(QF_TOPE);
+  $('h-qf-mas').hidden = vistas.length < hasta || !fuera.length;
+  if (fuera.length) {
+    $('h-qf-mas').textContent = `Y ${fuera.length === 1 ? 'una compra más antigua' : `${entero(fuera.length)} compras más antiguas`} (${entero(fuera.reduce((a, x) => a + x.enExchange, 0))} sats): no salen en la lista ni en «Seleccionar todo».`;
+  }
+  return n ? { n, sats } : null;
+}
+/** La selección cambió: los sats pasan a ser su suma (sin selección, se vacían, salvo que los hayas escrito tú). */
+function aplicarQf() {
+  const suma = qf.vistas.reduce((a, x) => a + (qf.marcadas.has(x.id) ? x.enExchange : 0), 0);
+  if (qf.marcadas.size) H.sats = String(suma);
+  else if (H.sats === qf.puesto) H.sats = '';
+  qf.puesto = qf.marcadas.size ? H.sats : '';
+  $('h-sats').value = H.sats ? entero(Number(H.sats)) : '';
+  H.estimado = false;
+  limpiarError();
+  pintarHoja();
+}
+$('h-qf-lista').addEventListener('change', (e) => {
+  const inp = e.target.closest('input[data-id]');
+  if (!inp) return;
+  if (inp.checked) qf.marcadas.add(Number(inp.dataset.id)); else qf.marcadas.delete(Number(inp.dataset.id));
+  aplicarQf();
+});
+$('h-qf-todo').addEventListener('click', () => {
+  if (qf.marcadas.size === qf.vistas.length) qf.marcadas.clear();
+  else for (const x of qf.vistas) qf.marcadas.add(x.id);
+  aplicarQf();
+});
+$('h-qf-ver').addEventListener('click', () => {
+  const antes = qf.vistas.length;
+  qf.ver = QF_TOPE;
+  pintarHoja();
+  $('h-qf-lista').querySelectorAll('input')[antes]?.focus(); // el foco, a la primera que apareció
+});
+$('h-qf').querySelector('summary').addEventListener('click', () => {
+  try { localStorage.setItem(CLAVE_QF, $('h-qf').open ? '0' : '1'); } catch { /* vale para esta vez */ }
+});
 /** Traslado: el saldo total no cambia, solo cambia dónde están los sats. */
 function pintarHojaTraslado() {
   const d = datosHoja();
@@ -339,6 +436,7 @@ function pintarHojaTraslado() {
   const neto = id === null ? 0 : walletNetoDe(efectivos, id);
   const todas = walletNeto(efectivos);
   const enExchange = ubicacionSats(efectivos, R.sats, S.wallets).exchange;
+  const marcadas = pintarQf(aWallet ? comprasEnExchange(S.compras, S.traslados, R.sats, S.wallets) : []);
   const sinNombre = id === null && !H.walletNueva.trim();
   $('hoja-t').textContent = aWallet ? `Traslado a ${nombreW}` : `Traslado de ${nombreW} al exchange`;
   $('h-sats-l').textContent = aWallet ? `Sats que llegaron a ${nombreW}` : `Sats que salieron de ${nombreW}`;
@@ -349,10 +447,12 @@ function pintarHojaTraslado() {
   $('hc-uno').dataset.resp = '';
   $('hc-pie').hidden = true;
   $('h-cambia').hidden = true;
-  $('hc-uno').textContent = !d ? (aWallet ? `En el exchange hay ${entero(enExchange)} sats para retirar. Un retiro puede juntar varias compras.` : `Escribe los sats que sacaste de ${nombreW} hacia el exchange (hay ${entero(Math.max(0, neto))}).`)
+  // (70) Con compras seleccionadas, la ayuda empieza por su suma (y, si escribiste otra cifra, la que escribiste: la comisión de red resta).
+  const sel = !marcadas ? '' : `Seleccionaste ${marcadas.n === 1 ? '1 compra' : `${entero(marcadas.n)} compras`}: ${entero(marcadas.sats)} sats.${d && d.sats !== marcadas.sats ? ` En los sats escribiste ${entero(d.sats)}.` : ''} `;
+  $('hc-uno').textContent = sel + (!d ? (aWallet ? `En el exchange hay ${entero(enExchange)} sats para retirar. Un retiro puede juntar varias compras.` : `Escribe los sats que sacaste de ${nombreW} hacia el exchange (hay ${entero(Math.max(0, neto))}).`)
     : falla ? (aWallet ? `No tienes tantos sats en el exchange: hay ${entero(enExchange)} para retirar (tu saldo es ${entero(R.sats)} y ya tienes ${entero(todas)} en tus wallets).` : `No tienes tantos sats en ${nombreW}: tienes ${entero(neto)}.`)
       : id === 0 && !S.wallets.length ? `Quedarán ${entero(enWallet)} sats en tu wallet y ${entero(Math.max(0, R.sats - enWallet))} en el exchange.`
-        : `Quedarán ${entero(enTodas)} sats en tus wallets${parte} y ${entero(Math.max(0, R.sats - enTodas))} en el exchange.`;
+        : `Quedarán ${entero(enTodas)} sats en tus wallets${parte} y ${entero(Math.max(0, R.sats - enTodas))} en el exchange.`);
   // (Campamento 63) Apagado, «Guardar» dice qué falta (y va en contorno, no en naranja); «Guardando…» sigue en naranja.
   const falta = H.guardando ? '' : !d && nuevaAbierta && sinNombre ? 'Escribe los sats y la wallet' : !d ? 'Escribe los sats para guardar'
     : nuevaAbierta && sinNombre ? 'Escribe el nombre de la wallet' : falla ? 'Revisa los sats para guardar' : '';
@@ -560,7 +660,7 @@ $('h-dia').addEventListener('click', (e) => {
 });
 hoja.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') return cerrarHoja();
-  if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'date') { e.preventDefault(); $('guardar').click(); }
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'date' && e.target.type !== 'checkbox') { e.preventDefault(); $('guardar').click(); }
 });
 $('anotar').addEventListener('click', () => abrirHoja());
 $('h-borrador-no').addEventListener('click', () => { borrarBorrador(); abrirHoja(); $('h-sats').focus(); });
