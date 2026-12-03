@@ -3772,10 +3772,11 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
   /* El suelo: lo que pasa por detrás del dock se funde con el fondo (para todos). Los avisos salen encima del dock. */
   html[data-pestanas]:not([data-tv]) body::after {
-    content: ""; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: calc(var(--dock-total) + 22px); pointer-events: none;
-    background: linear-gradient(to top, var(--fondo) 35%, color-mix(in srgb, var(--fondo) 0%, transparent));
+    content: ""; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: calc(var(--dock-total) + 64px); pointer-events: none;
+    /* (69) El suelo sube lo que mide el farolero: lo que pasa por detrás ya se ha fundido con el fondo a su altura (no tapa ninguna cifra). */
+    background: linear-gradient(to top, var(--fondo) calc(var(--dock-total) + 4px), color-mix(in srgb, var(--fondo) 88%, transparent) calc(var(--dock-total) + 30px), color-mix(in srgb, var(--fondo) 0%, transparent));
   }
-  html[data-pestanas]:not([data-tv]) .aviso { bottom: calc(var(--dock-abajo) + var(--dock-h) + 40px); } /* (69) sobre la loma del farolero */
+  html[data-pestanas]:not([data-tv]) .aviso { bottom: calc(var(--dock-abajo) + var(--dock-h) + 50px); } /* (69) por encima del farolero */
 }
 /* Menos de 390 px: la letra de las pestañas baja un punto para que «Movimientos» quepa junto al hueco. */
 @media (min-width: 360px) and (max-width: 389px) { html[data-pestanas][data-boton]:not([data-tv]) .pestanas button { font-size: 0.6875rem; } }
@@ -4786,9 +4787,11 @@ html .oso-ilu .oso-hocico { fill: var(--oso-hocico); }
 .oso-ilu .oso-farol { fill: #4a3320; }
 .oso-ilu .oso-llama { fill: color-mix(in oklab, var(--naranja) 62%, #ffe08a); }
 .oso-ilu .oso-halo { fill: var(--naranja); opacity: 0.26; }
-.oso-ilu .oso-lacre { fill: var(--oso-cinta); }
-.oso-ilu .oso-lacre-b { fill: color-mix(in oklab, var(--oso-cinta) 62%, #fff); }
-.oso-ilu .oso-lacre-h { fill: color-mix(in oklab, var(--oso-cinta) 68%, #2a0606); }
+/* El lacre, hacia el granate de los sellos de «Tu historia» (13B: entre su cera y su sombra), no un rojo de aviso. */
+.oso-ilu { --lacre-69: #a12a1b; }
+.oso-ilu .oso-lacre { fill: var(--lacre-69); }
+.oso-ilu .oso-lacre-b { fill: color-mix(in oklab, var(--lacre-69) 66%, #f3d9b0); }
+.oso-ilu .oso-lacre-h { fill: color-mix(in oklab, var(--lacre-69) 62%, #1c0808); }
 /* Dónde van: en el sitio del dibujo de línea de los estados vacíos, arriba del título de la bienvenida y al lado de la invitación. */
 .vacio.con-ilu > .oso-ilu { margin: 0 auto 10px; }
 .nov-osos:not([hidden]) { display: flex; justify-content: center; margin: -4px 0 4px; }
@@ -5525,15 +5528,12 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico {
   /* (Campamento 69) El farolero: el osito del farol, de pie en el canto del dock. Llega andando a la pestaña que tocas (el mismo viaje
      que la luz, solo `transform`), mirando hacia donde va; al llegar se queda quieto. `--fx` es dónde cae su farol dentro del dibujo
      (lo pone pestanas.js): ese punto queda sobre el dibujo de la pestaña, mire a un lado o al otro. */
-  html[data-pestanas]:not([data-tv]) .pe-oso { display: block; position: absolute; z-index: 0; left: 0; bottom: calc(100% - 5px); width: 0; height: 0; pointer-events: none;
+  html[data-pestanas]:not([data-tv]) .pe-oso { display: block; position: absolute; z-index: 0; left: 0; bottom: calc(100% - 4px); width: 0; height: 0; pointer-events: none;
     opacity: 0; transform: translate3d(var(--ind-x, 0), 0, 0); }
   html[data-pestanas]:not([data-tv]) .pestanas[data-ind] .pe-oso { opacity: 1; }
   .pe-oso-g { display: block; position: absolute; bottom: 0; left: calc(-1 * var(--fx, 0px)); transform-origin: var(--fx, 0px) 100%; }
   .pestanas[data-mira="izq"] .pe-oso-g { transform: scaleX(-1); }
   .pe-oso .oso-suelo { display: none; }
-  /* Su loma: un montículo del mismo material del dock, para que el osito sea parte de la barra y no flote sobre lo que pasa detrás. */
-  .pe-oso-g::before { content: ""; position: absolute; z-index: -1; inset: -6px -7px 0 -7px; border-radius: 22px 22px 0 0;
-    background: var(--velo-tarjeta), var(--dock-fondo); box-shadow: inset 0 1px 0 var(--filo), 0 0 0 1px color-mix(in srgb, var(--s3) 70%, transparent); }
   html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"] .pe-oso { transition: transform 0.52s cubic-bezier(0.5, 0.05, 0.25, 1); }
   html[data-efectos="todos"] .pestanas[data-anda] .pe-oso svg { animation: pe-anda 0.28s ease-in-out 2; transform-origin: 50% 100%; }
   html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"] button[aria-current="true"] .pe-ico { animation: pe-salta 0.42s var(--resorte, ease-out); }
@@ -5570,6 +5570,10 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-entra]
 html[data-efectos="todos"] .cuerpo[data-entra="izq"] [data-p] { --pe-dx: -16px; }
 html[data-efectos="esenciales"] .cuerpo[data-entra] [data-p] { --pe-dx: 0px; }
 @keyframes pe-entra { from { opacity: 0; transform: translate3d(var(--pe-dx, 16px), 0, 0); } }
+/* (Campamento 69 · 29) Deslizar entre pestañas con el dedo: lo que hay a la vista acompaña al dedo con resistencia (`--arr`, que pone
+   pestanas.js mientras dura el gesto) y, si no llega a cambiar, vuelve a su sitio. Solo `transform`; al acabar no queda nada. */
+.cuerpo[data-arrastra] [data-p] { transform: translate3d(var(--arr, 0), 0, 0); }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-suelta] [data-p] { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas button:not([aria-current="true"]):hover .pe-ico { transform: translateY(-1px); }
 }

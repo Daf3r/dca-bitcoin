@@ -9877,7 +9877,7 @@ try {
           dentro: s.left >= 0 && s.right <= innerWidth, libreDeAnotar: s.right < an.left || s.left > an.right, estilo: o.querySelectorAll('svg [style], svg[style]').length, botones: n.querySelectorAll('button').length, espejo: new DOMMatrixReadOnly(getComputedStyle(g).transform).a };
       });
       let o = await oso();
-      ok(Math.abs(o.farol - o.centro) < 2.5 && o.pies > 0 && o.pies < 8 && o.alto === 30, `69·farolero: de pie en el canto del dock, con el farol sobre el dibujo de la pestaña activa (${JSON.stringify(o)})`);
+      ok(Math.abs(o.farol - o.centro) < 2.5 && o.pies > 0 && o.pies < 8 && o.alto === 38, `69·farolero: de pie en el canto del dock, con el farol sobre el dibujo de la pestaña activa (${JSON.stringify(o)})`);
       ok(o.oculto === 'true' && o.toca === 'none' && o.estilo === 0 && o.botones === 4, '69·farolero: decorativo (no se toca, sin `style` en el dibujo) y la barra sigue con sus cuatro pestañas');
       await a.p.click('#pestanas [data-pestana="movimientos"]');
       const camino = await a.p.evaluate(() => { const n = document.getElementById('pestanas'); return [n.dataset.mira, 'anda' in n.dataset, getComputedStyle(n.querySelector('.pe-oso svg')).animationName]; });
@@ -9893,6 +9893,52 @@ try {
       await a.p.locator('#pestanas [data-pestana="graficos"]').focus();
       await a.p.keyboard.press('ArrowLeft');
       eq(await a.p.evaluate(() => document.activeElement?.dataset?.pestana), 'resumen', '69·farolero: las flechas siguen yendo de pestaña en pestaña (el osito no cuenta)');
+      // ---- (29) Deslizar entre pestañas con el dedo: horizontal cambia, vertical no; no en los bordes ni sobre lo que ya se desliza
+      const dedo = (x0, y0, x1, y1, { sel = null, pasos = 6, soltar = true } = {}) => a.p.evaluate(async ([ax, ay, bx, by, s3, n, fin]) => {
+        const el = s3 ? document.querySelector(s3) : document.elementFromPoint(ax, ay);
+        const t = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+        const ev = (tipo, x, y, hay = true) => el.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: false, touches: hay ? [t(x, y)] : [], changedTouches: [t(x, y)] }));
+        ev('touchstart', ax, ay);
+        for (let k = 1; k <= n; k++) { ev('touchmove', ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n); await new Promise((r) => setTimeout(r, 16)); }
+        const medio = { arr: document.getElementById('principal').style.getPropertyValue('--arr'), marca: 'arrastra' in document.getElementById('principal').dataset };
+        if (fin) ev('touchend', bx, by, false);
+        return medio;
+      }, [x0, y0, x1, y1, sel, pasos, soltar]);
+      const pestana = () => a.p.evaluate(() => document.getElementById('principal').dataset.pestana);
+      await a.p.click('#pestanas [data-pestana="resumen"]');
+      await a.p.waitForTimeout(700);
+      let m = await dedo(300, 420, 150, 428);
+      await a.p.waitForTimeout(700);
+      ok(m.marca && parseFloat(m.arr) < -20 && await pestana() === 'graficos', `69·deslizar: hacia la izquierda, lo que hay a la vista acompaña al dedo y llega la pestaña siguiente (${JSON.stringify(m)})`);
+      ok(await a.p.evaluate(() => { const c = document.getElementById('principal'); return !('arrastra' in c.dataset) && !c.style.getPropertyValue('--arr') && [...c.querySelectorAll('[data-p]')].every((e) => getComputedStyle(e).transform === 'none' || e.getAnimations().length); }), '69·deslizar: al soltar no queda nada (ni marca ni transformación)');
+      m = await dedo(120, 420, 300, 414);
+      await a.p.waitForTimeout(400);
+      ok(!m.marca && await pestana() === 'graficos', '69·deslizar: sobre el gráfico (que tiene su propio gesto para leerlo) no cambia de pestaña');
+      await a.p.click('#pestanas [data-pestana="movimientos"]');
+      await a.p.waitForTimeout(900);
+      m = await dedo(120, 420, 300, 414);
+      await a.p.waitForTimeout(700);
+      eq(await pestana(), 'historia', '69·deslizar: hacia la derecha, la anterior');
+      await a.p.click('#pestanas [data-pestana="resumen"]');
+      await a.p.waitForTimeout(900);
+      m = await dedo(120, 420, 320, 420);
+      await a.p.waitForTimeout(400);
+      ok(await pestana() === 'resumen' && Math.abs(parseFloat(m.arr)) <= 24, `69·deslizar: en la primera no hay anterior (solo cede un poco: ${m.arr})`);
+      m = await dedo(300, 300, 290, 520);
+      ok(!m.marca && await pestana() === 'resumen', '69·deslizar: un gesto vertical es un desplazamiento (no se toca)');
+      m = await dedo(300, 420, 262, 424);
+      await a.p.waitForTimeout(400);
+      ok(m.marca && await pestana() === 'resumen', '69·deslizar: un arrastre corto vuelve a su sitio sin cambiar');
+      m = await dedo(12, 420, 200, 420);
+      ok(!m.marca && await pestana() === 'resumen', '69·deslizar: no empieza en el borde de la pantalla (el gesto de «atrás» del sistema)');
+      await a.p.click('#pestanas [data-pestana="historia"]');
+      await a.p.waitForSelector('#dh-vistas button', { timeout: 10_000 });
+      await a.p.waitForTimeout(700);
+      await a.p.evaluate(() => document.getElementById('dh-vistas').scrollIntoView({ block: 'center' }));
+      await a.p.waitForTimeout(500);
+      m = await dedo(300, 0, 120, 0, { sel: '#dh-vistas button' });
+      await a.p.waitForTimeout(300);
+      ok(!m.marca && await pestana() === 'historia', '69·deslizar: sobre una fila que ya se desliza de lado (las vistas de «Historia») no cambia de pestaña');
       // ---- (2) Al guardar, el oso sella el libro: el aviso de lo recién anotado llega con el oso y su sello de lacre con la huella
       await a.p.click('#pestanas [data-pestana="resumen"]');
       await a.p.click('#anotar');

@@ -75,7 +75,7 @@ const MS_ANDA = 560;
 let indX = null, andaT = 0, cambio = false; // `cambio`: solo anda cuando cambias de pestaña (no si la barra se reacomoda)
 function ponerFarolero(nav) {
   if (nav.querySelector('.pe-oso')) return;
-  const o = osito('farolero', { tam: 30 });
+  const o = osito('farolero', { tam: 38 });
   const caja = document.createElement('i'), g = document.createElement('i');
   caja.className = 'pe-oso'; caja.setAttribute('aria-hidden', 'true');
   g.className = 'pe-oso-g'; g.innerHTML = o.svg;
@@ -189,5 +189,61 @@ $('pestanas').addEventListener('keydown', (e) => {
   e.preventDefault();
   $('pestanas').querySelectorAll('button')[(i + d + PESTANAS.length) % PESTANAS.length].focus();
 });
+/**
+ * (Campamento 69 · 29) Deslizar entre pestañas con el dedo, en el dock. Escuchas pasivas (el desplazamiento vertical sigue siendo el
+ * del navegador): el gesto solo se toma cuando es claramente horizontal, y lo que hay a la vista acompaña al dedo con resistencia
+ * (solo `transform`, por `--arr`; nunca se pintan dos pestañas a la vez: se arrastra, se suelta y entonces se cambia). No empieza en
+ * los bordes de la pantalla (el gesto de «atrás» del sistema), ni sobre un campo, ni sobre algo que ya se desliza de lado o tiene su
+ * propio gesto (una fila deslizable, una tabla ancha, el gráfico). Las pestañas de abajo siguen siendo el camino de siempre.
+ */
+const cuerpoG = $('principal');
+let gesto = null, sueltaT = 0;
+const soltarArrastre = () => {
+  if (!('arrastra' in cuerpoG.dataset)) return;
+  delete cuerpoG.dataset.arrastra;
+  cuerpoG.dataset.suelta = '';
+  cuerpoG.style.removeProperty('--arr');
+  clearTimeout(sueltaT);
+  sueltaT = setTimeout(() => delete cuerpoG.dataset.suelta, 220);
+};
+cuerpoG.addEventListener('touchstart', (e) => {
+  gesto = null;
+  if (!enDock() || e.touches.length !== 1 || document.querySelector('dialog[open], .hoja.abierta')) return;
+  const t = e.touches[0];
+  if (t.clientX < 24 || t.clientX > window.innerWidth - 24) return;
+  for (let el = e.target; el && el !== cuerpoG; el = el.parentElement) {
+    if (el.matches?.('input, textarea, select, [contenteditable], [data-no-desliza]')) return;
+    const c = getComputedStyle(el);
+    if (c.touchAction !== 'auto' || (/auto|scroll/.test(c.overflowX) && el.scrollWidth > el.clientWidth + 4)) return;
+  }
+  gesto = { x: t.clientX, y: t.clientY, t: e.timeStamp, dx: 0, activo: false };
+}, { passive: true });
+cuerpoG.addEventListener('touchmove', (e) => {
+  if (!gesto) return;
+  if (e.touches.length !== 1) { gesto = null; soltarArrastre(); return; }
+  const t = e.touches[0], dx = t.clientX - gesto.x, dy = t.clientY - gesto.y;
+  if (!gesto.activo) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { gesto = null; return; } // es un desplazamiento: no se toca
+    if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+    gesto.activo = true;
+    clearTimeout(sueltaT); delete cuerpoG.dataset.suelta;
+    cuerpoG.dataset.arrastra = '';
+  }
+  gesto.dx = dx;
+  const i = PESTANAS.indexOf(actual), hay = dx < 0 ? i < PESTANAS.length - 1 : i > 0;
+  if (!reducido()) cuerpoG.style.setProperty('--arr', `${Math.round(Math.max(-96, Math.min(96, dx * (hay ? 0.36 : 0.1))))}px`);
+}, { passive: true });
+const finGesto = (e) => {
+  const g = gesto;
+  gesto = null;
+  if (!g?.activo) return;
+  soltarArrastre();
+  if (e.type === 'touchcancel') return;
+  const i = PESTANAS.indexOf(actual), a = i + (g.dx < 0 ? 1 : -1), rapido = Math.abs(g.dx) / Math.max(1, e.timeStamp - g.t) > 0.45;
+  if (a >= 0 && a < PESTANAS.length && (Math.abs(g.dx) > 64 || (rapido && Math.abs(g.dx) > 28))) irAPestana(PESTANAS[a]);
+};
+cuerpoG.addEventListener('touchend', finGesto, { passive: true });
+cuerpoG.addEventListener('touchcancel', finGesto, { passive: true });
+
 $('res-historia').addEventListener('click', () => { irAPestana('historia'); verMedallas(); }); // con sus medallas abiertas (campamento 20)
 aplicar();

@@ -11,17 +11,17 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 ### A · Osos en la interfaz
 | # | Idea | Estado | Nota |
 |---|---|---|---|
-| 1⭐ | El farol del dock es un osito con linterna que camina a la pestaña | **hecho** | El farolero (`arte-osos-poses.js: osito('farolero')`, `pestanas.js: ponerFarolero`): de pie en su loma, en el canto del dock, con el farol sobre el dibujo de la activa; anda hacia la que tocas mirando a donde va. La píldora del 68 queda como la luz del farol. Acostado, sin osito. |
-| 2⭐ | Al guardar, el oso sella el libro con su huella (lacre) | **hecho** | El aviso de lo recién anotado («Anotado: +N sats… Deshacer») llega con el oso del libro y su sello de lacre con la huella, que cae y se asienta (`avisar(…, { sello })`, `osito('sella')`). Solo lo nuevo (compra, venta, traslado); corregir o deshacer no lleva sello. En el teléfono va en la esquina, junto a «Deshacer». |
+| 1⭐ | El farol del dock es un osito con linterna que camina a la pestaña | **hecho** | El farolero (`arte-osos-poses.js: osito('farolero')`, `pestanas.js: ponerFarolero`): un osito de 38 px de pie en el canto del dock, con el farol sobre el dibujo de la activa; anda hacia la que tocas mirando a donde va. La píldora del 68 queda como la luz del farol. No tapa nada: el suelo del dock (lo que ya fundía el contenido con el fondo) sube lo que mide el osito. Acostado, sin osito. |
+| 2⭐ | Al guardar, el oso sella el libro con su huella (lacre) | **hecho** | El aviso de lo recién anotado llega con el oso del libro y su sello de lacre con la huella, que cae y se asienta (`avisar(…, { sello })`, `osito('sella')`). Solo lo nuevo; corregir o deshacer no lleva sello. Lacre granate (el de los sellos del 13B), no un rojo de aviso. En el teléfono, en la esquina junto a «Deshacer»; el aviso queda por encima del farolero. |
 | 3 | El oso señala «Anotar» la primera vez | pendiente | |
 | 4 | Cargas con un osito caminando | pendiente | |
-| 5 | Jalar para actualizar: el oso tira de la cuerda de la campana | pendiente | Riesgo para el desplazamiento nativo: se decide al verlo. |
+| 5 | Jalar para actualizar: el oso tira de la cuerda de la campana | **descartado** | Pelea con el desplazamiento nativo (y con el rebote de iOS); los datos ya se refrescan solos al volver a la app. |
 | 6 | Sin conexión: el oso con bufanda lo dice | pendiente | |
 | 7 | Mes sin compras: el oso se asoma, sin presión | pendiente | |
 | 8 | Estados vacíos de cada pestaña con su pose | pendiente | El 26 ya tiene la lista y «Tu historia» vacías: faltan las demás. |
 | 9 | El oso cuenta sats con piedritas al abrir Historia | pendiente | |
 | 10 | «Deshacer» tras guardar | ya existía | `hoja.js: conDeshacer` (8 s, anula con auditoría). |
-| 11 | Teclado numérico propio para el monto | pendiente | Riesgo alto (la lógica del dinero del 24): se decide al verlo. |
+| 11 | Teclado numérico propio para el monto | **descartado** | Mucho riesgo para la lógica del dinero del 24 y poca ganancia frente al teclado del sistema (que ya sale numérico). |
 | 12 | La hoja de anotar con agarre, arrastrable para cerrar | pendiente | |
 | 13 | Un oso por tipo de movimiento en la lista | pendiente | |
 | 14 | Tu osito con lo ganado, visible en «Tu cuenta» | pendiente | `lib.llevaTu` (48) ya dice qué lleva. |
@@ -47,10 +47,10 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 | # | Idea | Estado | Nota |
 |---|---|---|---|
 | 28⭐ | La tarjeta se expande a pantalla completa (transición compartida) | pendiente | `startViewTransition` si existe; si no, salida limpia. |
-| 29⭐ | Deslizar entre pestañas con el dedo | pendiente | Reabre lo que el 68 dejó sin reabrir. |
+| 29⭐ | Deslizar entre pestañas con el dedo | **hecho** | En el dock, con escuchas táctiles pasivas (el desplazamiento vertical sigue nativo): lo que hay a la vista acompaña al dedo con resistencia (`--arr`) y al soltar se cambia; nunca dos pestañas pintadas a la vez. No empieza en los bordes, sobre un campo, sobre una fila que ya se desliza ni sobre el gráfico (`pestanas.js`). |
 | 30 | Filas de «Movimientos» con gesto de editar o anular | pendiente | Solo para quien anota; con su botón equivalente. |
 | 31 | El saldo cuenta hacia arriba al guardar | pendiente | El odómetro (`odometro.js`) ya existe: se mira qué falta. |
-| 32 | Rebote suave al final de una lista | pendiente | iOS ya lo hace solo: se decide al verlo. |
+| 32 | Rebote suave al final de una lista | **descartado** | iOS ya rebota solo; imitarlo en JS cuesta fluidez al desplazar. |
 | 33 | Foco con luz al pasar el dedo por las pestañas | pendiente | |
 | 34 | Respuesta al toque con una sola lógica | pendiente | |
 | 35 | Entrada distinta para cada pestaña | pendiente | |
@@ -115,10 +115,37 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 | 74 | Estados de error con camino claro | pendiente | |
 
 ## Decidido (campamento 69: no se vuelve a preguntar)
-*(se llena con cada idea)*
+- **Un solo guía**: el osito del farol es el mismo personaje en toda la interfaz (el dock, la primera vez de «Anotar», las cargas, sin conexión). El oso grande, el del libro, es el que sella.
+- **El farolero no tapa cifras**: no lleva loma ni fondo propio; el suelo del dock sube lo que mide el osito y lo que pasa por detrás llega ya fundido con el fondo.
+- **El lacre es granate** (el de los sellos de «Tu historia»), no un rojo de aviso.
+- **Deslizar entre pestañas** no pinta dos pestañas a la vez, usa escuchas pasivas y cede ante cualquier gesto horizontal que ya exista (filas deslizables, el gráfico, los campos) y ante los bordes de la pantalla.
+- **La bandeja de avisos (66) guarda en el servidor** (visto bueno del coordinador): los últimos avisos enviados a cada cuenta, texto y fecha, sin secretos, cada cuenta solo los suyos; migración 20.
+- **Descartados** (visto bueno del coordinador): 11, 5, 32, 42 y 71, con su motivo en la tabla.
 
 ## Reabierto
-*(se llena con cada regla que se reabra, con su motivo y su medida)*
+- **Deslizar entre pestañas con el dedo** (el 68 lo dejó sin reabrir): aprobado por el dueño. Cuesta cero nodos y cero animaciones; solo `transform` en los bloques a la vista mientras dura el gesto.
+- **El farol del dock (68)** pasa a ser la luz del farolero; el viaje dura 0.52 s (antes 0.46 s con resorte) para que se lea como un paso y no como un salto.
+
+## Pase de rareza (encargo del dueño: «que no se vean cosas raras»)
+Se hace tras las fases A–C y otra vez al final. Lista del coordinador sobre la app tal como quedó en el 68:
+
+| # | Cosa rara | Estado |
+|---|---|---|
+| R1 | Gráficos 390: puntos amontonados sobre la línea del costo, la etiqueta «Tu costo» pisa puntos, rombos sin rótulo, barras grises a la izquierda, «Escala logarítmica» suelta | pendiente |
+| R2 | Movimientos 390: el texto de ejemplo del buscador se corta; «DESDE ENTONCES» sin ancla; hueco de ~100 px bajo la mini-cabecera (todas las pestañas) | pendiente |
+| R3 | «Tu cuenta» 1440: «Salir en todos los dispositivos» cortado por su columna; columnas desequilibradas | pendiente |
+| R4 | Gráficos 1100–1599: la tarjeta del nodo en una columna estrecha, el resto vacío | pendiente |
+| R5 | Resumen 390: mucho texto antes de la escena; la montaña baja | pendiente |
+| R6 | Rótulos en mayúsculas muy pequeños (nodo en escritorio): contraste y ≥ 12 px | pendiente |
+
+Protocolo por cada pieza nueva: **nada se tapa** (con cifras reales detrás; prueba de «nada encima»), **nada cortado** (320 y letra muy
+grande), **nada a medias** (capturas con animaciones acabadas y también con efectos «ninguno»), **un solo personaje coherente** (dos osos
+no se tapan), cada color con su contraste y sin colores de alarma (rojo, solo el granate del sello), y siempre 320, 390, 844×390, 1440 y
+2560, claro y oscuro, día y noche, letra grande, alto contraste y lectora.
+
+Ideas de más del coordinador (si encajan): cifras tabulares en todas partes; la compra aparece ya en la lista al guardar; la hoja se
+ajusta al teclado sin saltos; hover y foco consistentes en escritorio y atajos con «?»; transición suave de tema; tocar un punto del
+gráfico abre la compra y rombos con rótulo directo.
 
 ## Medido
 *(línea base: `main` en `c8a77d8`)*
