@@ -1,3 +1,4 @@
+import { osito } from './arte-osos-poses.js';
 import { $ } from './estado.js';
 
 // --------------------------------------------------------------- avisos
@@ -7,8 +8,9 @@ let reconectando = false;
 /**
  * La barra de aviso de abajo. `accion` + `etiqueta` dan un botón propio (p. ej. «Deshacer»); sin `etiqueta`, la acción es «Reintentar».
  * `temporal` la retira sola a los `ms` (con su barra de tiempo); un aviso temporal sin botón propio no lleva botón.
+ * (Campamento 69) `sello`: lo recién anotado llega con el oso y su sello de lacre con la huella (decorativo; el texto ya lo dice).
  */
-export function avisar(texto, accion = null, temporal = false, { etiqueta = null, ms = TIEMPO_AVISO } = {}) {
+export function avisar(texto, accion = null, temporal = false, { etiqueta = null, ms = TIEMPO_AVISO, sello = false } = {}) {
   clearTimeout(avisoTimer);
   reconectando = false;
   const caja = $('aviso');
@@ -20,10 +22,15 @@ export function avisar(texto, accion = null, temporal = false, { etiqueta = null
   b.onclick = accion ?? (() => avisar(''));
   // La barra fina (CSS) dura lo mismo que el aviso; se reinicia si llega otro temporal seguido.
   delete caja.dataset.temporal;
+  const se = $('aviso-sello');
+  se.hidden = !(sello && texto);
+  delete caja.dataset.sello;
+  if (!se.hidden && !se.firstChild) se.innerHTML = osito('sella', { tam: 50 }).svg;
   caja.style.setProperty('--aviso-ms', `${ms}ms`);
   if (temporal && texto) {
     void caja.offsetWidth;
     caja.dataset.temporal = '1';
+    if (!se.hidden) caja.dataset.sello = '1';
     avisoTimer = setTimeout(() => avisar(''), ms);
   }
 }

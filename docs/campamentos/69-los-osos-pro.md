@@ -12,7 +12,7 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 | # | Idea | Estado | Nota |
 |---|---|---|---|
 | 1⭐ | El farol del dock es un osito con linterna que camina a la pestaña | **hecho** | El farolero (`arte-osos-poses.js: osito('farolero')`, `pestanas.js: ponerFarolero`): de pie en su loma, en el canto del dock, con el farol sobre el dibujo de la activa; anda hacia la que tocas mirando a donde va. La píldora del 68 queda como la luz del farol. Acostado, sin osito. |
-| 2⭐ | Al guardar, el oso sella el libro con su huella (lacre) | pendiente | `huella()` y `arte-sellos.js` ya existen: se usan. |
+| 2⭐ | Al guardar, el oso sella el libro con su huella (lacre) | **hecho** | El aviso de lo recién anotado («Anotado: +N sats… Deshacer») llega con el oso del libro y su sello de lacre con la huella, que cae y se asienta (`avisar(…, { sello })`, `osito('sella')`). Solo lo nuevo (compra, venta, traslado); corregir o deshacer no lleva sello. En el teléfono va en la esquina, junto a «Deshacer». |
 | 3 | El oso señala «Anotar» la primera vez | pendiente | |
 | 4 | Cargas con un osito caminando | pendiente | |
 | 5 | Jalar para actualizar: el oso tira de la cuerda de la campana | pendiente | Riesgo para el desplazamiento nativo: se decide al verlo. |

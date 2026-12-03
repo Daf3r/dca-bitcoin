@@ -274,6 +274,20 @@ const OSITOS = {
     return { partes: [grupo('chico', pl, 0, 0, 1)], ancla: [mano[0] + 0.3, mano[1] + 0.4 + 3.8 * 1.3] };
   },
 };
+/** Los planos de la huella (almohadilla y cuatro deditos) centrada en (x, y), a escala `s`. */
+const HUELLA = [[0, 2.4, 3.4, 2.7, 14], [-3.6, -1.8, 1.25, 1.5, 9], [-1.25, -3.6, 1.25, 1.55, 9], [1.35, -3.6, 1.25, 1.55, 9], [3.7, -1.8, 1.25, 1.5, 9]];
+const huellaEn = (x, y, s) => HUELLA.map(([u, v, rx, ry, n]) => elipse(x + u * s, y + v * s, rx * s, ry * s, n));
+/** Un sello de lacre con la huella: la gota de cera (de borde irregular), su brillo y la huella hundida. Va en su grupo (se estampa solo). */
+function lacre(x, y, r) {
+  const cera = Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * 2 * Math.PI, k = r * (1 + 0.07 * Math.sin(5 * a + 0.6) + 0.035 * Math.sin(9 * a)); return [x + k * Math.cos(a), y + k * Math.sin(a)]; });
+  const brillo = canto(x, y, r * 0.8, r * 0.8, 190, 290, r * 0.13, 8);
+  return { svg: `<g class="osito-lacre"><path class="oso-lacre" d="${d([cera])}"/><path class="oso-lacre-b" d="${d([brillo])}"/><path class="oso-lacre-h" d="${d(huellaEn(x, y + r * 0.04, r * 0.115))}"/></g>`, pts: cera };
+}
+OSITOS.sella = () => {
+  // El grande (el que lleva el libro) acaba de poner su sello: la mano junto al lacre, mirándolo, contento.
+  const pl = oso('grande', { sueno: false, ojos: 'feliz', cabeza: 7, brazos: [{ de: HOMBRO.luz, a: [8.4, -5.2] }] });
+  return { partes: [grupo('grande', pl, 0, 0, 1), lacre(15.2, -5.6, 5.4)], ancla: [15.2, -5.6] };
+};
 /** Los nombres de los ositos de la interfaz, en el orden de la guía. */
 export const NOMBRES_OSITOS = Object.keys(OSITOS);
 /**

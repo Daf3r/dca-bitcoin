@@ -55,12 +55,13 @@ function colocarIndicador() {
   const x = Math.round((r.left + r.width / 2 - n.left) * 2) / 2;
   ponerFarolero(nav);
   // El farolero mira hacia donde va y anda mientras llega (el CSS le da el paso; aquí solo se dice hacia dónde y cuánto dura).
-  if (indX != null && Math.abs(x - indX) > 4 && nav.dataset.ind === 'vivo') {
+  if (cambio && indX != null && Math.abs(x - indX) > 4 && nav.dataset.ind === 'vivo') {
     nav.dataset.mira = x < indX ? 'izq' : 'der';
     nav.dataset.anda = '';
     clearTimeout(andaT);
     andaT = setTimeout(() => delete nav.dataset.anda, MS_ANDA);
   }
+  cambio = false;
   indX = x;
   nav.style.setProperty('--ind-x', `${x}px`);
   if (!nav.dataset.ind) { nav.dataset.ind = '1'; requestAnimationFrame(() => { nav.dataset.ind = 'vivo'; }); }
@@ -71,7 +72,7 @@ function colocarIndicador() {
  * fuera del flujo, y no se toca. Se dibuja una sola vez; el ancla del dibujo (su farol) queda sobre el centro del dibujo de la pestaña.
  */
 const MS_ANDA = 560;
-let indX = null, andaT = 0;
+let indX = null, andaT = 0, cambio = false; // `cambio`: solo anda cuando cambias de pestaña (no si la barra se reacomoda)
 function ponerFarolero(nav) {
   if (nav.querySelector('.pe-oso')) return;
   const o = osito('farolero', { tam: 30 });
@@ -108,7 +109,7 @@ function aplicar() {
 /** Cambia de pestaña. `desplazar`: sube hasta la barra si el contenido anterior era largo (no con el scroll arriba del todo). */
 export function irAPestana(cual, { desplazar = true } = {}) {
   if (!PESTANAS.includes(cual)) return;
-  if (porPestanas && cual !== actual) entrar(actual, cual);
+  if (porPestanas && cual !== actual) { entrar(actual, cual); cambio = true; }
   actual = cual;
   guardar(CLAVE_PESTANA, cual === 'resumen' ? null : cual);
   aplicar();

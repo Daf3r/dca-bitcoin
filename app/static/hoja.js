@@ -20,11 +20,11 @@ export const hoja = $('hoja');
 // datos y deshacer una corrección devuelve los valores de antes. Todo pasa por las rutas de siempre, así que queda en el Historial
 // (la app sigue sin «desanular» de verdad: se vuelve a anotar).
 const ESPERA_DESHACER = 8000;
-function conDeshacer(texto, deshacer, retraso = 0) {
+function conDeshacer(texto, deshacer, retraso = 0, sello = false) {
   const mostrar = () => avisar(texto, async () => {
     avisar('');
     try { await deshacer(); } catch (err) { avisar(err.message || 'No se pudo deshacer.', null, true); }
-  }, true, { etiqueta: 'Deshacer', ms: ESPERA_DESHACER });
+  }, true, { etiqueta: 'Deshacer', ms: ESPERA_DESHACER, sello });
   if (retraso) setTimeout(mostrar, retraso); else mostrar();
 }
 const cuerpoDe = (c) => ({ fecha: c.fecha, monto: c.monto, sats: c.sats, txid: c.txid ?? '', tipo: c.tipo, nota: c.nota ?? '', extra: c.tipo === 'compra' && !!c.extra, etiquetas: c.etiquetas ?? [] });
@@ -569,12 +569,12 @@ async function guardarTraslado(d, fecha) {
     pintar({ montana: true, desde: antes.sats });
     const adonde = !t.wallet_id && !S.wallets.length ? 'tu wallet' : `«${nombreWallet(S.wallets, t.wallet_id)}»`;
     const textoT = `Traslado anotado: ${entero(d.sats)} sats ${H.sentido === 'a_wallet' ? `a ${adonde}` : `de ${adonde} al exchange`}.${nota}`;
-    if (nota) avisar(textoT, null, true); // con comisión anotada aparte, deshacer solo el traslado dejaría el gasto: no se ofrece
+    if (nota) avisar(textoT, null, true, { sello: true }); // con comisión anotada aparte, deshacer solo el traslado dejaría el gasto: no se ofrece
     else conDeshacer(textoT, async () => {
       await api(`/api/traslados/${t.id}`, { metodo: 'DELETE' });
       S.traslados = S.traslados.filter((x) => x.id !== t.id);
       repintarTrasDeshacer('Deshecho: el traslado quedó anulado. Queda en el historial.');
-    });
+    }, 0, true);
   } catch (err) {
     H.guardando = false;
     $('hoja-error').classList.remove('hoja-aviso');
@@ -659,7 +659,7 @@ $('guardar').addEventListener('click', async () => {
         soltarFiesta(g.id);
         repintarTrasDeshacer('Deshecho: lo que anotaste quedó anulado. Queda en el historial.');
       };
-    conDeshacer(texto, deshacer, festejo && !reducido() ? MS_SUBIDA + 1300 : 0);
+    conDeshacer(texto, deshacer, festejo && !reducido() ? MS_SUBIDA + 1300 : 0, !editando); // (69) lo nuevo llega sellado
     // Si es la primera compra de su semana, nace el sello de esa semana (campamento 13C).
     celebrar(antes, constancia, festejo ? selloNuevo(R.items, g.fecha) : null, fiesta);
   } catch (err) {

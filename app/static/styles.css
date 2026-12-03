@@ -917,6 +917,21 @@ dialog p { margin: 8px 0 18px; color: var(--txt2); font-variant-numeric: tabular
   background: var(--txt); color: var(--fondo); font-weight: 600;
 }
 .aviso .enlace { color: inherit; min-height: var(--toque); }
+/* (Campamento 69) Lo recién anotado llega sellado: el oso del libro, a la izquierda del aviso, con su sello de lacre y la huella. El
+   lacre cae y se asienta (una vez, solo `transform` y `opacity`); con «ninguno», ya puesto. Decorativo. */
+.aviso-sello:not([hidden]) { display: block; flex: none; align-self: flex-end; margin: -18px 0 -4px -8px; pointer-events: none; }
+.aviso-sello .oso-suelo { display: none; }
+/* En el teléfono el aviso suele ir en dos renglones: el oso va en su esquina de abajo, junto a «Deshacer», con su sitio reservado. */
+@media (max-width: 599px) {
+  .aviso:has(.aviso-sello:not([hidden])) { padding-right: 84px; }
+  .aviso-sello:not([hidden]) { position: absolute; right: 12px; bottom: 12px; margin: 0; }
+}
+
+.osito-lacre { transform-box: fill-box; transform-origin: 50% 50%; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] .osito-lacre { animation: sello-cae 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) 0.2s backwards; }
+html[data-efectos="todos"] .aviso[data-sello] .osito-sella > .oso { animation: sello-aprieta 0.4s ease-out 0.36s; }
+@keyframes sello-cae { 0% { opacity: 0; transform: scale(2) rotate(-22deg); } 55% { opacity: 1; transform: scale(0.9) rotate(3deg); } 100% { transform: none; } }
+@keyframes sello-aprieta { 40% { transform: translate(1px, 1.5px); } }
 
 /* Celebración: breve, arriba y sin bloquear nada. */
 .hito-cel { position: fixed; z-index: 11; top: 14px; left: 0; right: 0; display: grid; justify-items: center; pointer-events: none; }
@@ -3760,7 +3775,7 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
     content: ""; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: calc(var(--dock-total) + 22px); pointer-events: none;
     background: linear-gradient(to top, var(--fondo) 35%, color-mix(in srgb, var(--fondo) 0%, transparent));
   }
-  html[data-pestanas]:not([data-tv]) .aviso { bottom: calc(var(--dock-abajo) + var(--dock-h) + 30px); }
+  html[data-pestanas]:not([data-tv]) .aviso { bottom: calc(var(--dock-abajo) + var(--dock-h) + 40px); } /* (69) sobre la loma del farolero */
 }
 /* Menos de 390 px: la letra de las pestañas baja un punto para que «Movimientos» quepa junto al hueco. */
 @media (min-width: 360px) and (max-width: 389px) { html[data-pestanas][data-boton]:not([data-tv]) .pestanas button { font-size: 0.6875rem; } }
@@ -4772,6 +4787,8 @@ html .oso-ilu .oso-hocico { fill: var(--oso-hocico); }
 .oso-ilu .oso-llama { fill: color-mix(in oklab, var(--naranja) 62%, #ffe08a); }
 .oso-ilu .oso-halo { fill: var(--naranja); opacity: 0.26; }
 .oso-ilu .oso-lacre { fill: var(--oso-cinta); }
+.oso-ilu .oso-lacre-b { fill: color-mix(in oklab, var(--oso-cinta) 62%, #fff); }
+.oso-ilu .oso-lacre-h { fill: color-mix(in oklab, var(--oso-cinta) 68%, #2a0606); }
 /* Dónde van: en el sitio del dibujo de línea de los estados vacíos, arriba del título de la bienvenida y al lado de la invitación. */
 .vacio.con-ilu > .oso-ilu { margin: 0 auto 10px; }
 .nov-osos:not([hidden]) { display: flex; justify-content: center; margin: -4px 0 4px; }
