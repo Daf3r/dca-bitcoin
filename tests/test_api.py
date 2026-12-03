@@ -3498,9 +3498,33 @@ try:
     # Un traslado no es compra ni venta: no entra en el saldo ni en el CSV de compras
     _sal = sum(-m["sats"] if m["tipo"] == "venta" else m["sats"] for m in mc.get("/api/compras").get_json())
     _cmc = server.connect()
-    check(sum(-s if t == "venta" else s for _f, _i, t, s in server.movimientos(_cmc)) == _sal and _tx not in mc.get("/api/traslados.csv").get_data(as_text=True).split("\n")[0],
-          "los traslados no cambian el saldo")
+    check(sum(-s if t == "venta" else s for _f, _i, t, s in server.movimientos(_cmc)) == _sal, "los traslados no cambian el saldo")
     _cmc.close()
+    # Los traslados virtuales (compras a billetera) no salen en el CSV de traslados ni en el ZIP: solo lo anotado como traslado
+    check(any(m["destino"] == "billetera" for m in mc.get("/api/compras").get_json()), "(hay compras a billetera vigentes)")
+    _ct = mc.get("/api/traslados.csv").get_data(as_text=True).strip().splitlines()[1:]
+    check(len(_ct) == len(mc.get("/api/traslados").get_json()) == 2 and all(l.split(",")[2] == "a_wallet" and l.split(",")[3] == _tx for l in _ct),
+          f"traslados.csv lista solo los dos traslados anotados, no las compras a billetera {_ct}")
+    _zt = zipfile.ZipFile(_io.BytesIO(mc.get("/api/todo.zip").data)).read("traslados.csv").decode().strip().splitlines()[1:]
+    check(_zt == _ct, "el ZIP tampoco los lista")
+    # Un traslado no avisa a nadie (ni movimiento, ni hito, ni bandeja); una compra sí (control)
+    _avisos_mc, _notificar_orig = [], push.notificar
+    push.notificar = lambda *a, **k: _avisos_mc.append(a[1])
+    try:
+        check(mc.post("/api/traslados", json={"fecha": "2026-02-07", "sats": 1_000}).status_code == 201 and _avisos_mc == [], "un traslado no genera ningún aviso")
+        check(mc.post("/api/traslados", json={"fecha": "2026-02-07", "sats": 1_000, "sentido": "a_exchange"}).status_code == 201 and _avisos_mc == [], "ni el de vuelta al exchange")
+        check(_compra("2026-02-07", 2_000, destino="billetera").status_code == 201 and "movimiento" in _avisos_mc, "una compra a billetera sí avisa como compra (control)")
+    finally:
+        push.notificar = _notificar_orig
+    # Gasto pagado desde la billetera (decisión abierta del dueño): las ventas no se validan contra los traslados, así que
+    # tras «billetera 100 → gasto 80» la wallet queda recortada al saldo y el exchange en 0. Una compra de 30 en Quantfury
+    # no se puede retirar hasta anotar antes el traslado «De mi wallet al exchange» por lo gastado (la regla de siempre).
+    _cmc = server.connect(); _cmc.execute("UPDATE traslados SET anulada_ts = 1"); _cmc.execute("UPDATE compras SET anulada_ts = 1"); _cmc.commit(); _cmc.close()
+    _compra("2026-03-01", 100, destino="billetera"); _compra("2026-03-02", 80, tipo="venta"); _compra("2026-03-03", 30)
+    check(_ub()[0] == 0, f"billetera 100, gasto 80, compra Quantfury 30: el exchange queda en 0 ({_ub()[0]})")
+    check(mc.post("/api/traslados", json={"fecha": "2026-03-04", "sats": 30}).status_code == 400, "y retirar esos 30 da 400 (el gasto se contó en el exchange)")
+    check(mc.post("/api/traslados", json={"fecha": "2026-03-02", "sats": 80, "sentido": "a_exchange"}).status_code == 201, "anotando antes del gasto el traslado de la wallet al exchange…")
+    check(mc.post("/api/traslados", json={"fecha": "2026-03-04", "sats": 30}).status_code == 201 and _ub()[:2] == (0, 50), "…el retiro de 30 ya entra")
     check(cliente("Ana", "clave-de-ana-2026").post("/api/compras", json={"fecha": "2026-02-06", "monto": 1, "sats": 1_000, "destino": "billetera"}).status_code == 403,
           "una lectora no anota (403)")
 finally:

@@ -10,13 +10,14 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
-    // Método de compra: Quantfury o billetera (`compras.destino`); el TXID de un retiro es de un traslado, no de una compra.
+    // Método de compra: Quantfury o billetera (`compras.destino`). Resume también la entrada anterior (campamento 69), que salió casi a la vez.
     id: '2026-12-zo',
     items: [
       'Cada compra dice dónde quedaron los sats: en Quantfury o directo en la billetera.',
-      'Lo comprado directo a la billetera ya cuenta en la wallet, sin anotar un traslado.',
-      'Al pasar sats de Quantfury a la billetera, el traslado dice cuánto hay para retirar.',
-      'El comprobante de cada compra dice dónde quedó.',
+      'Lo comprado directo a la billetera ya cuenta en la wallet, y su comprobante dice dónde quedó.',
+      'Un osito con su farol se asoma en el menú de abajo, y al guardar el oso sella el libro con lacre.',
+      'Ya se puede pasar de una pestaña a otra deslizando el dedo.',
+      'En «Tu cuenta», los últimos avisos y las novedades de antes.',
     ],
   },
   {

@@ -809,7 +809,6 @@ def importar_csv(conn: sqlite3.Connection, texto: str, usuario: str = "cli", ip:
     nuevas = repetidas = 0
     omitidas: list[str] = []
     ids: list[int] = []
-    falla_antes = falla_traslados(conn, traslados_vigentes(conn))
     for n, row in enumerate(lector, start=2):
         row = {(k or "").strip(): v for k, v in row.items()}
         try:
@@ -846,9 +845,6 @@ def importar_csv(conn: sqlite3.Connection, texto: str, usuario: str = "cli", ip:
     if nuevas and (falla := saldo_negativo(movimientos(conn))):
         conn.rollback()  # el archivo entero se rechaza: no se importa nada a medias
         raise ValueError(_error_saldo(falla))
-    if nuevas and falla_antes is None and (falla_t := falla_traslados(conn, traslados_vigentes(conn))):
-        conn.rollback()
-        raise ValueError(f"{falla_t} No se importó nada.")
     if nuevas:
         auth.auditar(conn, usuario, "importacion", "compra", None, None, resumen, ip)
     conn.commit()
