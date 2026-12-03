@@ -43,6 +43,26 @@ function colocarAnotar() {
 }
 
 /**
+ * (Campamento 69, pase de rareza R4) En escritorio estrecho (1100–1599 px) y por pestañas, «Pulso de la red» baja a la columna de la
+ * derecha, bajo «Año por año»: antes era una tarjeta larga en la columna ancha junto a media página vacía. Se muda el nodo (como
+ * «Anotar»): su sitio de siempre lo guarda una marca. Desde 1600 px y en «todo junto», donde siempre.
+ */
+const MEDIA_RED = window.matchMedia('(min-width: 1100px) and (max-width: 1599px)');
+let marcaRed = null;
+function colocarRed() {
+  const red = $('red'), vacia = $('red-vacia'), lateral = document.querySelector('.col-lateral');
+  if (!red || !vacia || !lateral) return;
+  const alLado = porPestanas && MEDIA_RED.matches;
+  if (alLado === (red.parentElement === lateral)) return;
+  if (alLado) {
+    marcaRed ??= document.createComment('red');
+    red.before(marcaRed);
+    lateral.append(red, vacia);
+  } else if (marcaRed?.parentNode) marcaRed.after(red, vacia);
+  document.documentElement.toggleAttribute('data-red-lado', alLado);
+}
+
+/**
  * (Campamento 68) El farol del dock: la píldora encendida detrás del dibujo de la pestaña activa. Se mide el centro del dibujo (vale con
  * columnas desiguales: el hueco de «Anotar», el modo compacto, quien solo mira) y se deja en `--ind-x`; el CSS lo mueve con `transform`.
  * La primera vez se coloca sin transición (`data-ind` pasa a «vivo» en el cuadro siguiente).
@@ -126,6 +146,7 @@ function aplicar() {
     if (b.dataset.pestana === actual) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
   }
   colocarAnotar();
+  colocarRed();
   requestAnimationFrame(colocarIndicador);
   if (historiaVisible()) refrescarHistoria();
 }
@@ -154,6 +175,7 @@ export function verPestanaUnRato(cual) {
 }
 
 DOCK.addEventListener('change', colocarAnotar);
+MEDIA_RED.addEventListener('change', colocarRed);
 // El farol sigue a su pestaña si la barra o sus casillas cambian de ancho (girar el teléfono, la letra, el hueco de «Anotar» que
 // llega con la cuenta, la fuente que termina de cargar): se miran la barra y cada pestaña.
 if ('ResizeObserver' in window) {

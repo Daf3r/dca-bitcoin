@@ -660,6 +660,11 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 .g-opciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; margin: 2px 0 -4px; }
 .g-op { min-height: var(--toque); padding: 0 12px; border: 0; border-radius: 99px; background: none; color: var(--txt2); font: 600 0.8125rem var(--sans); cursor: pointer; touch-action: manipulation; }
 .g-op[aria-pressed="true"] { background: var(--s2); color: var(--txt); box-shadow: inset 0 0 0 1.5px var(--naranja); }
+/* (69 · R1) Se lee como lo que es, un interruptor: píldora con filo y su casilla (llena al encenderla). */
+#g-log { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px 0 10px; box-shadow: inset 0 0 0 1.5px var(--s3); position: relative; }
+#g-log::after { content: ""; position: absolute; inset: -6px 0; } /* la zona de toque sigue siendo de 48 px */
+#g-log::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px currentColor; }
+#g-log[aria-pressed="true"]::before { background: var(--naranja); box-shadow: none; }
 .g-escala { fill: var(--txt3); font: italic 12px var(--sans); }
 /* Tarjeta flotante del gráfico (fuera del contenedor, que es role=img): por encima del dedo; fija, con Editar y Cerrar. */
 .g-caja { position: relative; }
@@ -719,7 +724,10 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 .f-var .ico { width: 0.6em; height: 0.6em; margin-right: 0.4em; vertical-align: 0.08em; color: var(--txt3); }
 html[data-ganancia="color"] .f-var .ico { color: inherit; }
 /* Qué mide el porcentaje de cada fila: se dice una vez, arriba de la lista (cada fila lo repite para lectores de pantalla). */
-.l-col { margin: 2px 0 -2px; text-align: right; font: 650 0.6875rem/1.4 var(--sans); letter-spacing: 0.09em; text-transform: uppercase; color: var(--txt2); }
+/* (69 · R2 y R6) La cabecera de la columna: a 12 px, con su raya debajo y «movimiento» a la izquierda (antes flotaba sola a la derecha). */
+.l-col { display: flex; justify-content: space-between; margin: 0; padding: 0 2px 3px; border-bottom: 1px solid var(--s3); font: 650 0.75rem/1.4 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--txt2); }
+.l-col::before { content: "Movimiento"; }
+@media (min-width: 1100px) { .l-col { margin: 0 0 -4px; padding-bottom: 0; border-bottom: 0; line-height: 1.3; } } /* en escritorio, más ceñida: la primera fila no baja */
 .l-col[hidden] { display: none; }
 /* «Ver 25 más · quedan 44»: un secundario en bloque (no flex: el « · » entre sus piezas guarda sus espacios y puede partirse). */
 .ver-todas { display: inline-block; margin-top: 8px; padding: 12px 20px; line-height: 1.4; }
@@ -1455,7 +1463,7 @@ html.tema-fundido:not([data-efectos="ninguno"]), html.tema-fundido:not([data-efe
   .l-filtrar .l-chips button { padding: 0 12px; }
   .l-mas-c { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); column-gap: 20px; }
 }
-.l-busca input { width: 100%; min-height: var(--toque); padding: 0 14px; border: 0; border-radius: 14px; background: var(--s2); color: var(--txt); font-size: 1rem; }
+.l-busca input { text-overflow: ellipsis; width: 100%; min-height: var(--toque); padding: 0 14px; border: 0; border-radius: 14px; background: var(--s2); color: var(--txt); font-size: 1rem; }
 .l-busca input:focus-visible, .l-mas-c :is(input, select):focus-visible, .f-notaed input:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
 .l-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .l-chips button { min-height: var(--toque); padding: 0 14px; border: 1.5px solid var(--s3); border-radius: 999px; background: none; color: var(--txt2); font-weight: 650; font-size: 0.9375rem; cursor: pointer; touch-action: manipulation; }
@@ -5435,6 +5443,10 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
   .red-reloj { width: 148px; height: 148px; }
   .red-cab { margin-bottom: -6px; }
 }
+/* (69 · R4) De 1100 a 1599 px la tarjeta vive en la columna de la derecha (pestanas.js: colocarRed): estrecha, como en el teléfono. */
+html[data-red-lado] .col-lateral > .red { margin-top: 24px; }
+html[data-red-lado] .red-reloj { width: 112px; height: 112px; }
+html[data-red-lado] .red-v { font-size: 2.6rem; }
 @media (min-width: 1100px) and (max-width: 1599px) { .red .red-lista { grid-template-columns: minmax(0, 1fr); } .red-cuerpo { grid-template-columns: minmax(0, 1fr); } .red-bloque, .red-com, .red-emi { grid-column: 1; grid-row: auto; } }
 @media (forced-colors: active) { .rr-va, .ra-va, .ran-va { stroke: Highlight; } .red-fichas i::before { background: Highlight; } }
 
@@ -5680,6 +5692,8 @@ html[data-efectos="ninguno"] .dh-sec { transition: none; }
 .d-cuenta .dc-lista .dc-mas[data-borde="ult"] .dc-mas-lista > button:is([data-borde="ult"], [data-borde="solo"]) { border-radius: 0 0 18px 18px; }
 .d-cuenta .dc-sec-salir > button { background: none; box-shadow: inset 0 0 0 1.5px var(--s3); }
 .d-cuenta .dc-lista .dc-sec-salir > button[data-borde] { border-radius: 999px; background: none; box-shadow: inset 0 0 0 1.5px var(--s3); margin-top: 8px; }
+/* (69 · R3) «Salir en todos los dispositivos» salía con solo la raya de arriba (ganaba la regla de las filas agrupadas): las dos, píldoras enteras. */
+.d-cuenta .dc-lista #dc-sec-salir > button[data-borde] { border-radius: 999px; background: none; box-shadow: inset 0 0 0 1.5px var(--s3); }
 .d-cuenta .dc-lista button:focus-visible, .d-cuenta .dc-mas > summary:focus-visible { position: relative; z-index: 1; }
 @media (min-width: 1100px) { .d-cuenta .dc-lista :is(.dc-sec, .dc-mas-lista) > button { min-height: var(--toque); } .d-cuenta .dc-quien { margin-bottom: 12px; padding-block: 14px; } .d-cuenta .dc-mas[open] > summary { display: none; } .d-cuenta .dc-mas .dc-mas-lista > button { background: var(--s2); padding-left: 16px; } }
 

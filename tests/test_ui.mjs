@@ -9993,6 +9993,22 @@ try {
       await al.p.waitForTimeout(4500);
       ok(await al.p.evaluate(() => document.getElementById('hoja').hidden && location.search === ''), '69·atajos: a quien solo mira, «Anotar» le abre la app de siempre (sin hoja)');
       await al.ctx.close();
+      // ---- Pase de rareza: (R4) a 1440 px «Pulso de la red» vive en la columna derecha y vuelve a su sitio desde 1600; (R3) «Salir en todos» es una píldora entera
+      const de = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 1440, height: 900 } });
+      await cerrar(de.p);
+      await de.p.click('#pestanas [data-pestana="graficos"]');
+      await de.p.waitForSelector('#red:not([hidden])', { timeout: 20_000 });
+      const r4 = await de.p.evaluate(() => { const r = document.getElementById('red'), b = r.getBoundingClientRect(), an = document.getElementById('rep-anios').getBoundingClientRect(); return { lado: r.parentElement.classList.contains('col-lateral'), bajo: b.top >= an.bottom, ancho: Math.round(b.width), sinDesborde: document.documentElement.scrollWidth <= innerWidth && [...r.querySelectorAll(".red-v, .red-k, .red-lista li, .red-pie")].every((e) => e.getBoundingClientRect().right <= b.right + 1) }; });
+      ok(r4.lado && r4.bajo && r4.ancho >= 360 && r4.sinDesborde, `69·rareza R4: a 1440 px el nodo va en la columna derecha, bajo «Año por año», sin desbordes (${JSON.stringify(r4)})`);
+      await de.p.setViewportSize({ width: 1700, height: 900 });
+      await de.p.waitForTimeout(500);
+      ok(await de.p.evaluate(() => document.getElementById('red').parentElement.classList.contains('col-principal') && document.getElementById('red').nextElementSibling.id === 'red-vacia'), '69·rareza R4: desde 1600 px vuelve a su sitio de siempre, con su renglón detrás');
+      await de.p.setViewportSize({ width: 1440, height: 900 });
+      await de.p.click('#cuenta-btn');
+      await de.p.waitForTimeout(600);
+      const r3 = await de.p.evaluate(() => [...document.querySelectorAll('#dc-sec-salir > button')].map((b) => { const c = getComputedStyle(b); return [c.boxShadow.includes('1.5px') && /0px 0px 0px 1\.5px inset|inset$/.test(c.boxShadow), parseFloat(c.borderTopLeftRadius) > 20 && parseFloat(c.borderBottomRightRadius) > 20, Math.round(b.getBoundingClientRect().height) >= 48]; }));
+      ok(r3.length === 2 && r3.every((x) => x.every(Boolean)), `69·rareza R3: «Salir» y «Salir en todos los dispositivos» son dos píldoras enteras con su filo (${JSON.stringify(r3)})`);
+      await de.ctx.close();
       // A 320 px como lectora (sin «Anotar») y acostado (sin farolero, como el farol)
       const b = await entrar(navegador, srv, LECTOR, { hora: 21, pestanas: true, viewport: { width: 320, height: 568 } }, () => { try { localStorage.setItem('libro.efectos', 'ninguno'); } catch { /* sin almacenamiento */ } });
       await cerrar(b.p);

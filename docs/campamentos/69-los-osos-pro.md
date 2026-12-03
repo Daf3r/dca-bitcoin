@@ -132,12 +132,12 @@ Se hace tras las fases A–C y otra vez al final. Lista del coordinador sobre la
 
 | # | Cosa rara | Estado |
 |---|---|---|
-| R1 | Gráficos 390: puntos amontonados sobre la línea del costo, la etiqueta «Tu costo» pisa puntos, rombos sin rótulo, barras grises a la izquierda, «Escala logarítmica» suelta | pendiente |
-| R2 | Movimientos 390: el texto de ejemplo del buscador se corta; «DESDE ENTONCES» sin ancla; hueco de ~100 px bajo la mini-cabecera (todas las pestañas) | pendiente |
-| R3 | «Tu cuenta» 1440: «Salir en todos los dispositivos» cortado por su columna; columnas desequilibradas | pendiente |
-| R4 | Gráficos 1100–1599: la tarjeta del nodo en una columna estrecha, el resto vacío | pendiente |
-| R5 | Resumen 390: mucho texto antes de la escena; la montaña baja | pendiente |
-| R6 | Rótulos en mayúsculas muy pequeños (nodo en escritorio): contraste y ≥ 12 px | pendiente |
+| R1 | Gráficos 390: puntos amontonados sobre la línea del costo, la etiqueta «Tu costo» pisa puntos, rombos sin rótulo, barras grises a la izquierda, «Escala logarítmica» suelta | **hecho en parte**: «Escala logarítmica» ya se lee como un interruptor (píldora con filo y casilla). Los puntos por mes, los rombos de las etapas y las franjas de caída son del gráfico del 20 y su leyenda los explica: no se tocan aquí. |
+| R2 | Movimientos 390: el texto de ejemplo del buscador se corta; «DESDE ENTONCES» sin ancla; hueco de ~100 px bajo la mini-cabecera (todas las pestañas) | **hecho**: el buscador dice «Buscar nota, mes, monto…» (y si no cabe, puntos suspensivos); «desde entonces» es la cabecera de su columna, con «movimiento» a la izquierda y su raya. El «hueco» bajo la mini-cabecera era la escena a medio pasar en la captura: no hay hueco. |
+| R3 | «Tu cuenta» 1440: «Salir en todos los dispositivos» cortado por su columna; columnas desequilibradas | **hecho**: «Salir en todos los dispositivos» salía con solo la raya de arriba (ganaba la regla de las filas agrupadas); ahora las dos son píldoras enteras. Prueba. |
+| R4 | Gráficos 1100–1599: la tarjeta del nodo en una columna estrecha, el resto vacío | **hecho**: de 1100 a 1599 px «Pulso de la red» baja a la columna derecha, bajo «Año por año» (`pestanas.js: colocarRed`, `html[data-red-lado]`); la página pasa de 3,464 a 3,117 px a 1440. Desde 1600, donde siempre. Prueba. |
+| R5 | Resumen 390: mucho texto antes de la escena; la montaña baja | **revisado**: con la cabecera del 68 la montaña ya asoma entera a 390×844; no se toca. |
+| R6 | Rótulos en mayúsculas muy pequeños (nodo en escritorio): contraste y ≥ 12 px | **hecho en parte**: la cabecera de la lista sube a 12 px; los rótulos del nodo ya están a 12 px (`.red-k`) con `--txt3`, que pasa axe. |
 
 Protocolo por cada pieza nueva: **nada se tapa** (con cifras reales detrás; prueba de «nada encima»), **nada cortado** (320 y letra muy
 grande), **nada a medias** (capturas con animaciones acabadas y también con efectos «ninguno»), **un solo personaje coherente** (dos osos
