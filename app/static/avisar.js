@@ -8,7 +8,8 @@ let reconectando = false;
 /**
  * La barra de aviso de abajo. `accion` + `etiqueta` dan un botón propio (p. ej. «Deshacer»); sin `etiqueta`, la acción es «Reintentar».
  * `temporal` la retira sola a los `ms` (con su barra de tiempo); un aviso temporal sin botón propio no lleva botón.
- * (Campamento 69) `sello`: lo recién anotado llega con el oso y su sello de lacre con la huella (decorativo; el texto ya lo dice).
+ * (Campamento 69) `sello`: lo recién anotado llega con el oso y su sello de lacre con la huella (decorativo; el texto ya lo dice);
+ * con el nombre de otro osito de la interfaz (`'cobija'`), ese acompaña al aviso.
  */
 export function avisar(texto, accion = null, temporal = false, { etiqueta = null, ms = TIEMPO_AVISO, sello = false } = {}) {
   clearTimeout(avisoTimer);
@@ -25,12 +26,15 @@ export function avisar(texto, accion = null, temporal = false, { etiqueta = null
   const se = $('aviso-sello');
   se.hidden = !(sello && texto);
   delete caja.dataset.sello;
-  if (!se.hidden && !se.firstChild) se.innerHTML = osito('sella', { tam: 50 }).svg;
+  const cual = sello === true ? 'sella' : sello || '';
+  if (!se.hidden && se.dataset.osito !== cual) { se.innerHTML = osito(cual, { tam: cual === 'sella' ? 50 : 46 }).svg; se.dataset.osito = cual; }
+  // Un solo guía a la vez: mientras espera arropado en el aviso, el del dock no está (es el mismo osito).
+  document.documentElement.toggleAttribute('data-guia-fuera', !se.hidden && cual === 'cobija');
   caja.style.setProperty('--aviso-ms', `${ms}ms`);
   if (temporal && texto) {
     void caja.offsetWidth;
     caja.dataset.temporal = '1';
-    if (!se.hidden) caja.dataset.sello = '1';
+    if (cual === 'sella') caja.dataset.sello = '1';
     avisoTimer = setTimeout(() => avisar(''), ms);
   }
 }
@@ -39,7 +43,8 @@ export function avisar(texto, accion = null, temporal = false, { etiqueta = null
 window.addEventListener('libro:red', (e) => {
   const estado = e.detail?.estado;
   if (estado === 'reintentando') {
-    if ($('aviso').hidden) { avisar('Reconectando…'); reconectando = true; }
+    // (69 · 6) Sin señal: el farolero espera arropado, con el farol apagado; el texto tranquiliza y no pide nada.
+    if ($('aviso').hidden) { avisar('Reconectando… el libro sigue aquí.', null, false, { sello: 'cobija' }); reconectando = true; }
   } else if (reconectando) avisar('');
 });
 

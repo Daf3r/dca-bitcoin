@@ -21,7 +21,7 @@ import { pintarNovedades } from './novedades.js';
 import { pintarMedallasResumen, refrescarHistoria } from './historia.js';
 import { pintarDiario } from './diario.js';
 import { pintarCapsulas } from './capsulas.js';
-import { historiaVisible } from './pestanas.js';
+import { historiaVisible, invitarAnotar } from './pestanas.js';
 import { pintarCaida, pintarComienzo, pintarEquilibrio, pintarReportes, pintarToca, pintarUbicacion } from './reportes.js';
 
 // ---------------------------------------------------------------- pintar
@@ -275,6 +275,7 @@ function pintarBonito() {
 export function pintarLinea() {
   const linea = $('s-valor');
   const libro = vozLibro(); // a quien solo mira se le habla del libro, no de «ti» (campamento 17)
+  invitarAnotar(S.cargado && !S.errorCarga && !R.n && esAdmin()); // (69) la primera vez, el farolero espera junto a «Anotar»
   if (!R.n) { linea.textContent = libro ? 'La montaña espera: el libro aún no tiene compras.' : 'Tu montaña te espera. Anota tu primera compra para empezar a subir.'; return; }
   // Saldo en cero tras vender todo (idea 50): estás en el campamento base y el bosque sigue en pie.
   if (R.sats === 0 && R.nCompras) { linea.textContent = libro ? 'El libro volvió al campamento base. Sus pinos siguen aquí.' : 'Volviste al campamento base. Tus pinos siguen aquí.'; return; }

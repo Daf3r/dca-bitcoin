@@ -4787,6 +4787,9 @@ html .oso-ilu .oso-hocico { fill: var(--oso-hocico); }
 .oso-ilu .oso-farol { fill: #4a3320; }
 .oso-ilu .oso-llama { fill: color-mix(in oklab, var(--naranja) 62%, #ffe08a); }
 .oso-ilu .oso-halo { fill: var(--naranja); opacity: 0.26; }
+.oso-ilu .oso-vidrio { fill: color-mix(in oklab, #4a3320 45%, #cfd6dc); }
+.oso-ilu .oso-cobija { fill: #5b7fa6; }
+.oso-ilu .oso-cobija-b { fill: #e9dcc0; }
 /* El lacre, hacia el granate de los sellos de «Tu historia» (13B: entre su cera y su sombra), no un rojo de aviso. */
 .oso-ilu { --lacre-69: #a12a1b; }
 .oso-ilu .oso-lacre { fill: var(--lacre-69); }
@@ -4794,6 +4797,12 @@ html .oso-ilu .oso-hocico { fill: var(--oso-hocico); }
 .oso-ilu .oso-lacre-h { fill: color-mix(in oklab, var(--lacre-69) 62%, #1c0808); }
 /* Dónde van: en el sitio del dibujo de línea de los estados vacíos, arriba del título de la bienvenida y al lado de la invitación. */
 .vacio.con-ilu > .oso-ilu { margin: 0 auto 10px; }
+/* (69 · 4) La carga: el farolero viene andando. Aparece a los 0.45 s (una carga corta no parpadea) y da pasitos solo con «todos». */
+.carga-oso { display: block; width: max-content; margin: 0 auto 8px; }
+.carga-oso .oso-suelo { display: none; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .carga-oso { animation: carga-llega 0.3s ease-out 0.45s backwards; }
+html[data-efectos="todos"] .carga-oso svg { transform-origin: 50% 100%; animation: pe-anda 0.56s ease-in-out 0.45s infinite; }
+@keyframes carga-llega { from { opacity: 0; transform: translateX(-10px); } }
 .nov-osos:not([hidden]) { display: flex; justify-content: center; margin: -4px 0 4px; }
 .cap-pista:not([hidden]) { display: flex; gap: 14px; align-items: center; }
 @media (max-width: 359px) { .cap-pista:not([hidden]) { flex-direction: column; align-items: flex-start; gap: 6px; } }
@@ -5533,6 +5542,14 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico {
   html[data-pestanas]:not([data-tv]) .pestanas[data-ind] .pe-oso { opacity: 1; }
   .pe-oso-g { display: block; position: absolute; bottom: 0; left: calc(-1 * var(--fx, 0px)); transform-origin: var(--fx, 0px) 100%; }
   .pestanas[data-mira="izq"] .pe-oso-g { transform: scaleX(-1); }
+  /* (69 · 3) La primera vez: el mismo osito espera junto a «Anotar» con el farol en alto (otro dibujo; mira siempre al botón). */
+  .pe-oso-invita, .pestanas[data-invita] .pe-oso-farolero { display: none; }
+  .pestanas[data-invita] .pe-oso-invita { display: block; transform: none; }
+  html[data-pestanas]:not([data-tv]) .pestanas[data-invita] .pe-oso { transform: translate3d(var(--inv-x, 0), 0, 0); }
+  /* (69 · 4 y 6) Un solo guía: mientras carga, el del dock da pasitos en su sitio (y el de la lista no sale); sin señal, está en el aviso. */
+  html[data-efectos="todos"][data-carga] .pe-oso svg { animation: pe-anda 0.56s ease-in-out 0.45s infinite; transform-origin: 50% 100%; }
+  html[data-pestanas]:not([data-tv]) .carga-oso { display: none; }
+  html[data-pestanas][data-guia-fuera]:not([data-tv]) .pestanas .pe-oso { opacity: 0; }
   .pe-oso .oso-suelo { display: none; }
   html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"] .pe-oso { transition: transform 0.52s cubic-bezier(0.5, 0.05, 0.25, 1); }
   html[data-efectos="todos"] .pestanas[data-anda] .pe-oso svg { animation: pe-anda 0.28s ease-in-out 2; transform-origin: 50% 100%; }

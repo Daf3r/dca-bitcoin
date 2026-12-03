@@ -65,6 +65,7 @@ function colocarIndicador() {
   indX = x;
   nav.style.setProperty('--ind-x', `${x}px`);
   if (!nav.dataset.ind) { nav.dataset.ind = '1'; requestAnimationFrame(() => { nav.dataset.ind = 'vivo'; }); }
+  colocarInvita();
 }
 /**
  * (Campamento 69) El farolero: un osito con su farol, de pie en el canto del dock, que camina hasta la pestaña que tocas; la luz del
@@ -75,13 +76,36 @@ const MS_ANDA = 560;
 let indX = null, andaT = 0, cambio = false; // `cambio`: solo anda cuando cambias de pestaña (no si la barra se reacomoda)
 function ponerFarolero(nav) {
   if (nav.querySelector('.pe-oso')) return;
-  const o = osito('farolero', { tam: 38 });
-  const caja = document.createElement('i'), g = document.createElement('i');
+  const caja = document.createElement('i');
   caja.className = 'pe-oso'; caja.setAttribute('aria-hidden', 'true');
-  g.className = 'pe-oso-g'; g.innerHTML = o.svg;
-  g.style.setProperty('--fx', `${o.ancla[0].toFixed(1)}px`);
-  caja.append(g);
+  // Dos dibujos del mismo osito: el de siempre y el que alza el farol hacia «Anotar» (el CSS enseña uno según `data-invita`).
+  for (const nombre of ['farolero', 'invita']) {
+    const o = osito(nombre, { tam: nombre === 'invita' ? 40 : 38 }), g = document.createElement('i');
+    g.className = `pe-oso-g pe-oso-${nombre}`; g.innerHTML = o.svg;
+    g.style.setProperty('--fx', `${o.ancla[0].toFixed(1)}px`);
+    if (nombre === 'invita') anchoInvita = o.ancho - o.ancla[0];
+    caja.append(g);
+  }
   nav.append(caja);
+}
+/**
+ * (Campamento 69, idea 3) La primera vez: con el libro sin compras, a quien anota el farolero lo espera junto a «Anotar», alzando su
+ * farol hacia el botón (la luz de la pestaña activa se queda en su sitio). Se va a su pestaña en cuanto hay una compra. `--inv-x` es
+ * dónde cae su farol: pegado al borde izquierdo del botón, sin taparlo.
+ */
+let anchoInvita = 0, invita = false;
+export function invitarAnotar(si) {
+  invita = Boolean(si);
+  colocarInvita();
+}
+function colocarInvita() {
+  const nav = $('pestanas'), a = $('anotar');
+  const cabe = invita && enDock() && !a.hidden;
+  const n = nav.getBoundingClientRect(), r = a.getBoundingClientRect();
+  if (!cabe || !r.width || !n.width) { if ('invita' in nav.dataset) { delete nav.dataset.invita; cambio = true; } return; }
+  ponerFarolero(nav);
+  nav.style.setProperty('--inv-x', `${Math.round(r.left - n.left + 3 - anchoInvita)}px`);
+  nav.dataset.invita = '';
 }
 let entraT = 0;
 /** (Campamento 68) Lo que llega al cambiar de pestaña entra desde su lado (el CSS lo anima según los efectos; aquí solo se dice de dónde). */

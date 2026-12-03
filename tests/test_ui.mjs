@@ -1566,7 +1566,7 @@ try {
       // Se vigila el aviso con un observador (un sondeo podría perderse el instante en que sale).
       await p.evaluate(() => {
         window.__reconectando = false;
-        new MutationObserver(() => { if (document.getElementById('aviso-txt').textContent === 'Reconectando…') window.__reconectando = true; })
+        new MutationObserver(() => { if (document.getElementById('aviso-txt').textContent.startsWith('Reconectando…')) window.__reconectando = true; })
           .observe(document.getElementById('aviso-txt'), { childList: true, characterData: true, subtree: true });
         document.dispatchEvent(new Event('visibilitychange'));
       });
@@ -9998,11 +9998,42 @@ try {
       await b.p.waitForTimeout(500);
       const ob = await b.p.evaluate(() => { const n = document.getElementById('pestanas'), s = n.querySelector('.pe-oso svg').getBoundingClientRect(), i = n.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), fa = n.querySelector('.oso-llama').getBoundingClientRect(); return { d: Math.abs(fa.left + fa.width / 2 - i.left - i.width / 2), dentro: s.left >= 0 && s.right <= innerWidth, anim: getComputedStyle(n.querySelector('.pe-oso svg')).animationName, trans: getComputedStyle(n.querySelector('.pe-oso')).transitionDuration }; });
       ok(ob.d < 2.5 && ob.dentro && ob.anim === 'none' && ob.trans === '0s', `69·farolero: a 320 px, para quien solo mira y sin efectos, está en su pestaña sin andar (${JSON.stringify(ob)})`);
+      // ---- (6) Sin señal: el aviso tranquiliza y el mismo osito espera arropado en él (el del dock no está: un solo guía a la vez)
+      await b.p.evaluate(() => window.dispatchEvent(new CustomEvent('libro:red', { detail: { estado: 'reintentando' } })));
+      await b.p.waitForTimeout(500);
+      const sin = await b.p.evaluate(() => { const av = document.getElementById('aviso'), o = av.querySelector('.osito-cobija'), t = document.getElementById('aviso-txt').getBoundingClientRect(), r = o?.getBoundingClientRect(), bt = document.getElementById('aviso-btn').getBoundingClientRect(); return { texto: document.getElementById('aviso-txt').innerText, oso: Boolean(o), oculto: o?.closest('[aria-hidden="true"]') != null, dock: getComputedStyle(document.querySelector('.pe-oso')).opacity, pisaTexto: r ? r.left < t.right - 1 && r.right > t.left + 1 && r.top < t.bottom - 1 && r.bottom > t.top + 1 : null, pisaBoton: r ? r.left < bt.right - 1 && r.right > bt.left + 1 && r.top < bt.bottom - 1 && r.bottom > bt.top + 1 : null }; });
+      ok(sin.texto === 'Reconectando… el libro sigue aquí.' && sin.oso && sin.oculto && sin.dock === '0' && sin.pisaTexto === false && sin.pisaBoton === false, `69·sin señal: el aviso tranquiliza, el osito de la cobija lo acompaña sin pisar el texto ni «Cerrar», y el del dock no está (${JSON.stringify(sin)})`);
+      await b.p.evaluate(() => window.dispatchEvent(new CustomEvent('libro:red', { detail: { estado: 'bien' } })));
+      await b.p.waitForTimeout(400);
+      ok(await b.p.evaluate(() => document.getElementById('aviso').hidden && !document.documentElement.hasAttribute('data-guia-fuera') && getComputedStyle(document.querySelector('.pe-oso')).opacity === '1'), '69·sin señal: al volver, el aviso se va y el farolero está otra vez en el dock');
       await b.p.setViewportSize({ width: 844, height: 390 });
       await b.p.waitForTimeout(400);
       eq(await b.p.evaluate(() => getComputedStyle(document.querySelector('.pe-oso')).display), 'none', '69·farolero: acostado, el dock bajo de siempre (sin osito)');
       await b.ctx.close();
     } finally { srv.parar(); }
+    // ---- (3) La primera vez: con el libro sin compras, a quien anota el farolero lo espera junto a «Anotar» con el farol en alto
+    const vac = await servidor('vacio');
+    try {
+      const v = await entrar(navegador, vac, ADMIN, { hora: 10, pestanas: true, viewport: { width: 320, height: 568 } });
+      for (let k = 0; k < 3 && await v.p.locator('dialog[open]').count(); k++) { await v.p.keyboard.press('Escape'); await v.p.waitForTimeout(400); }
+      await v.p.waitForFunction(() => 'invita' in document.getElementById('pestanas').dataset, null, { timeout: 10_000 });
+      await v.p.waitForTimeout(900);
+      const inv = await v.p.evaluate(() => {
+        const n = document.getElementById('pestanas'), o = n.querySelector('.pe-oso-invita svg').getBoundingClientRect(), a = document.getElementById('anotar').getBoundingClientRect(), nr = n.getBoundingClientRect();
+        const pisa = (r) => o.left < r.right - 1 && o.right > r.left + 1 && o.top < r.bottom - 1 && o.bottom > r.top + 1;
+        return { otro: getComputedStyle(n.querySelector('.pe-oso-farolero')).display, alto: Math.round(o.height), junto: Math.round(a.left - o.right), sobreDock: Math.round(o.bottom - nr.top), dentro: o.left >= 0,
+          pisaBotones: [...n.querySelectorAll('button .pe-ico, button .pe-txt')].some((e) => pisa(e.getBoundingClientRect())), pisaCifras: ['saldo', 's-valor', 'precio'].some((id) => { const e = document.getElementById(id); return e && pisa(e.getBoundingClientRect()); }) };
+      });
+      ok(inv.otro === 'none' && inv.alto >= 38 && inv.junto >= -6 && inv.junto <= 8 && inv.sobreDock <= 6 && inv.dentro && !inv.pisaBotones && !inv.pisaCifras, `69·primera vez: a 320 px, el farolero alza el farol junto a «Anotar», sobre el dock, sin pisar botones ni cifras (${JSON.stringify(inv)})`);
+      await v.p.click('#pestanas [data-pestana="historia"]');
+      await v.p.waitForTimeout(700);
+      ok(await v.p.evaluate(() => 'invita' in document.getElementById('pestanas').dataset && document.querySelector('#pestanas [aria-current="true"]').dataset.pestana === 'historia'), '69·primera vez: al cambiar de pestaña sigue junto a «Anotar» (la luz marca la pestaña)');
+      await v.ctx.close();
+      const vl = await entrar(navegador, vac, LECTOR, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } });
+      await vl.p.waitForTimeout(2500);
+      ok(await vl.p.evaluate(() => !('invita' in document.getElementById('pestanas').dataset) && getComputedStyle(document.querySelector('.pe-oso-farolero')).display !== 'none'), '69·primera vez: a quien solo mira no se le invita a anotar (el farolero, en su pestaña)');
+      await vl.ctx.close();
+    } finally { vac.parar(); }
   });
 
   // ---------------------------------------------------------------- campamento E: el precio, a su ritmo (el valle según la semana del precio, sin cambiar ningún texto ni el cielo; el interruptor)

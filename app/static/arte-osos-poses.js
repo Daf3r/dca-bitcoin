@@ -87,7 +87,7 @@ function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true
   return pl;
 }
 
-const TONOS = ['halo', 'mochila', 'sombra', 'luz', 'medio', 'marino', 'celeste', 'parche', 'cinta', 'bufanda', 'tapa', 'papel', 'pliegue', 'palo', 'farol', 'llama', 'lacre', 'hocico', 'rasgos', 'ojos', 'ojos-cerrados', 'ojos-zz', 'gorro', 'gorro-nav', 'pompon', 'chispa', 'signo', 'zz'];
+const TONOS = ['halo', 'mochila', 'sombra', 'luz', 'medio', 'marino', 'celeste', 'parche', 'cinta', 'bufanda', 'tapa', 'papel', 'pliegue', 'palo', 'farol', 'llama', 'vidrio', 'lacre', 'cobija', 'cobija-b', 'hocico', 'rasgos', 'ojos', 'ojos-cerrados', 'ojos-zz', 'gorro', 'gorro-nav', 'pompon', 'chispa', 'signo', 'zz'];
 /** Los tonos que solo se ven en su momento (el CSS los enseña; ver arriba). Los ojos abiertos se esconden de madrugada. */
 const CLASE_TONO = { bufanda: ' v-navidad', 'gorro-nav': ' v-navidad', pompon: ' v-navidad', 'ojos-zz': ' v-sueno', zz: ' v-sueno', ojos: ' se-duerme' };
 const d = (lista) => lista.map((pts) => `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}Z`).join('');
@@ -287,6 +287,22 @@ OSITOS.sella = () => {
   // El grande (el que lleva el libro) acaba de poner su sello: la mano junto al lacre, mirándolo, contento.
   const pl = oso('grande', { sueno: false, ojos: 'feliz', cabeza: 7, brazos: [{ de: HOMBRO.luz, a: [8.4, -5.2] }] });
   return { partes: [grupo('grande', pl, 0, 0, 1), lacre(15.2, -5.6, 5.4)], ancla: [15.2, -5.6] };
+};
+/** El mismo farolero, alzando el farol hacia lo que alumbra (la primera vez, hacia «Anotar»). El ancla es el farol. */
+OSITOS.invita = () => {
+  const mano = [9.4, -14.6], pl = oso('chico', { sueno: false, cabeza: 6, brazos: [{ de: HOMBRO.luz, a: mano }] });
+  const f = farol(mano[0] + 0.2, mano[1] + 0.6, 1.3);
+  sumar(pl, 'halo', ...f.halo); sumar(pl, 'farol', ...f.farol); sumar(pl, 'llama', ...f.llama);
+  return { partes: [grupo('chico', pl, 0, 0, 1)], ancla: [mano[0] + 0.2, mano[1] + 0.6 + 3.8 * 1.3] };
+};
+/** El farolero espera a que vuelva la señal: arropado en su cobija, con el farol apagado a los pies. Tranquilo, sin alarma. */
+OSITOS.cobija = () => {
+  const pl = oso('chico', { sueno: false, manitas: false });
+  sumar(pl, 'cobija', [[-5.6, -8.6], [-1.6, -7.2], [1.8, -7.2], [5.6, -8.6], [8, -4.4], [8.6, -0.4], [-8.6, -0.4], [-8, -4.4]]);
+  sumar(pl, 'cobija-b', [[-8.3, -2.6], [8.3, -2.6], [8.5, -1.4], [-8.5, -1.4]], [[-1.6, -7.2], [1.8, -7.2], [0.9, -5.2], [-0.7, -5.2]]);
+  const f = farol(12.4, -6.5, 1.05);
+  sumar(pl, 'farol', ...f.farol); sumar(pl, 'vidrio', ...f.llama);
+  return { partes: [grupo('chico', pl, 0, 0, 1)], ancla: [0, 0] };
 };
 /** Los nombres de los ositos de la interfaz, en el orden de la guía. */
 export const NOMBRES_OSITOS = Object.keys(OSITOS);

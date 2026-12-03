@@ -4,7 +4,7 @@ import { pegado, pegarHtml } from './cifras.js';
 import { apacheta, piedrita } from './arte.js';
 import { copiarTexto } from './copiar.js';
 import { ico } from './iconos.js';
-import { pose } from './arte-osos-poses.js';
+import { osito, pose } from './arte-osos-poses.js';
 import { $, R, S, api, esAdmin, normalizar, reducido, vozLibro } from './estado.js';
 import { abrirComprobante } from './comprobante.js';
 import { abrirHoja, esc } from './hoja.js';
@@ -188,11 +188,13 @@ export function pintarLista() {
   const host = $('lista');
   $('csv-out').hidden = !R.n;
   $('l-tabla').hidden = !R.n;
+  document.documentElement.toggleAttribute('data-carga', !S.cargado); // (69 · 4) mientras carga, el farolero del dock da pasitos
   if (host.querySelector('.f-notaed')) return; // se está editando una nota: no se la quitamos de debajo del dedo
   if (!R.n) {
     // Sin compras, el grande lee; si no se pudieron cargar, se rasca la cabeza (campamentos 26 y 27). Mientras carga, solo el texto.
-    const ilu = !S.cargado ? '' : pose(S.errorCarga ? 'confundido' : 'lee', { tam: S.errorCarga ? 92 : 96, cumple: cumpleDeHoy() });
-    host.innerHTML = `<li class="vacio${ilu ? ' con-ilu' : ''}">${ilu}${!S.cargado ? 'Cargando compras…' : S.errorCarga ? (vozLibro() ? 'No se pudieron cargar las compras.' : 'No se pudieron cargar tus compras.') : vozLibro() ? 'Aún no hay compras en el libro.' : 'Aún no hay compras. Anota la primera o importa un CSV.'}</li>`;
+    // (69 · 4) Mientras carga, el farolero viene andando con su luz (aparece solo si la carga se alarga: sin parpadeos).
+    const ilu = !S.cargado ? `<i class="carga-oso" aria-hidden="true">${osito('farolero', { tam: 56 }).svg}</i>` : pose(S.errorCarga ? 'confundido' : 'lee', { tam: S.errorCarga ? 92 : 96, cumple: cumpleDeHoy() });
+    host.innerHTML = `<li class="vacio${ilu ? ' con-ilu' : ''}${!S.cargado ? ' cargando' : ''}">${ilu}${!S.cargado ? 'Cargando compras…' : S.errorCarga ? (vozLibro() ? 'No se pudieron cargar las compras.' : 'No se pudieron cargar tus compras.') : vozLibro() ? 'Aún no hay compras en el libro.' : 'Aún no hay compras. Anota la primera o importa un CSV.'}</li>`;
     $('ver-todas').hidden = true;
     $('l-ctl').hidden = true;
     $('l-col').hidden = true;

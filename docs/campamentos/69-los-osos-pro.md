@@ -13,12 +13,12 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 |---|---|---|---|
 | 1⭐ | El farol del dock es un osito con linterna que camina a la pestaña | **hecho** | El farolero (`arte-osos-poses.js: osito('farolero')`, `pestanas.js: ponerFarolero`): un osito de 38 px de pie en el canto del dock, con el farol sobre el dibujo de la activa; anda hacia la que tocas mirando a donde va. La píldora del 68 queda como la luz del farol. No tapa nada: el suelo del dock (lo que ya fundía el contenido con el fondo) sube lo que mide el osito. Acostado, sin osito. |
 | 2⭐ | Al guardar, el oso sella el libro con su huella (lacre) | **hecho** | El aviso de lo recién anotado llega con el oso del libro y su sello de lacre con la huella, que cae y se asienta (`avisar(…, { sello })`, `osito('sella')`). Solo lo nuevo; corregir o deshacer no lleva sello. Lacre granate (el de los sellos del 13B), no un rojo de aviso. En el teléfono, en la esquina junto a «Deshacer»; el aviso queda por encima del farolero. |
-| 3 | El oso señala «Anotar» la primera vez | pendiente | |
-| 4 | Cargas con un osito caminando | pendiente | |
+| 3 | El oso señala «Anotar» la primera vez | **hecho** | Con el libro sin compras, a quien anota el farolero lo espera junto a «Anotar» alzando el farol (`osito('invita')`, `pestanas.js: invitarAnotar`); a quien solo mira, no. Prueba a 320 px con «nada encima». |
+| 4 | Cargas con un osito caminando | **hecho** | Mientras carga, el farolero del dock da pasitos en su sitio (`html[data-carga]`, solo «todos»); en escritorio, el mismo osito sobre «Cargando compras…», que aparece a los 0.45 s para no parpadear. |
 | 5 | Jalar para actualizar: el oso tira de la cuerda de la campana | **descartado** | Pelea con el desplazamiento nativo (y con el rebote de iOS); los datos ya se refrescan solos al volver a la app. |
-| 6 | Sin conexión: el oso con bufanda lo dice | pendiente | |
+| 6 | Sin conexión: el oso con bufanda lo dice | **hecho** | «Reconectando… el libro sigue aquí.» con el osito arropado en su cobija y el farol apagado (`osito('cobija')`); el del dock se quita mientras tanto (`data-guia-fuera`): un solo guía a la vez. |
 | 7 | Mes sin compras: el oso se asoma, sin presión | pendiente | |
-| 8 | Estados vacíos de cada pestaña con su pose | pendiente | El 26 ya tiene la lista y «Tu historia» vacías: faltan las demás. |
+| 8 | Estados vacíos de cada pestaña con su pose | **ya existía** | La lista y «Tu historia» sin compras ya tienen su oso (campamento 26) y su texto amable; «Gráficos» enseña el precio. Repasado a 390 con admin y lectora: nada que añadir sin duplicar al guía. |
 | 9 | El oso cuenta sats con piedritas al abrir Historia | pendiente | |
 | 10 | «Deshacer» tras guardar | ya existía | `hoja.js: conDeshacer` (8 s, anula con auditoría). |
 | 11 | Teclado numérico propio para el monto | **descartado** | Mucho riesgo para la lógica del dinero del 24 y poca ganancia frente al teclado del sistema (que ya sale numérico). |
@@ -49,7 +49,7 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 | 28⭐ | La tarjeta se expande a pantalla completa (transición compartida) | pendiente | `startViewTransition` si existe; si no, salida limpia. |
 | 29⭐ | Deslizar entre pestañas con el dedo | **hecho** | En el dock, con escuchas táctiles pasivas (el desplazamiento vertical sigue nativo): lo que hay a la vista acompaña al dedo con resistencia (`--arr`) y al soltar se cambia; nunca dos pestañas pintadas a la vez. No empieza en los bordes, sobre un campo, sobre una fila que ya se desliza ni sobre el gráfico (`pestanas.js`). |
 | 30 | Filas de «Movimientos» con gesto de editar o anular | pendiente | Solo para quien anota; con su botón equivalente. |
-| 31 | El saldo cuenta hacia arriba al guardar | pendiente | El odómetro (`odometro.js`) ya existe: se mira qué falta. |
+| 31 | El saldo cuenta hacia arriba al guardar | **ya existía** | El saldo ya rueda del valor de antes al nuevo al guardar (`odometro.js`). |
 | 32 | Rebote suave al final de una lista | **descartado** | iOS ya rebota solo; imitarlo en JS cuesta fluidez al desplazar. |
 | 33 | Foco con luz al pasar el dedo por las pestañas | pendiente | |
 | 34 | Respuesta al toque con una sola lógica | pendiente | |
@@ -64,7 +64,7 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 | 39 | Sugerir etiquetas ya usadas | ya existía | `#h-etq-lista` (idea 56 del roadmap viejo). |
 | 40 | Comprobante con tu osito leyendo el recibo | pendiente | |
 | 41 | «Intro» guarda | ya existía | `hoja.js` (Enter en un campo pulsa «Guardar»). |
-| 42 | Dictado del monto | pendiente | Solo si no sale nada del aparato; si no, descartado. |
+| 42 | Dictado del monto | **descartado** | El dictado del navegador manda el audio a servidores de fuera: rompe «cero llamadas a terceros». El teclado del teléfono ya trae su micrófono. |
 
 ### E · Historia y datos
 | # | Idea | Estado | Nota |
@@ -109,7 +109,7 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 | 68 | Modo demostración con datos de ejemplo | pendiente | Solo si se garantiza que nunca enseña datos reales. |
 | 69 | Invitación única a instalar la app en iPhone | pendiente | |
 | 70 | Sello de «Revisado» en cada compra verificada | pendiente | La lista ya dice «comprobado con tu nodo». |
-| 71 | Descarga de la montaña como imagen | pendiente | Solo si no es «compartir resumen»; si no encaja, descartado. |
+| 71 | Descarga de la montaña como imagen | **descartado** | Una imagen del resumen para pasar es «compartir resumen», ya descartado por el dueño. |
 | 72 | «Escuchar» en más pantallas | pendiente | |
 | 73 | Paleta de comandos en escritorio (Ctrl+K) | pendiente | |
 | 74 | Estados de error con camino claro | pendiente | |
