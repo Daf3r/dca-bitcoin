@@ -35,7 +35,7 @@ function pintarControles() {
 // --- Colores: cada token con su valor y el contraste del texto sobre la tarjeta (--s1)
 const FONDOS = ['--fondo', '--s1', '--s2', '--s3', '--c0', '--c1', '--c2', '--c3', '--c4', '--monte', '--nieve'];
 const TEXTOS = ['--txt', '--txt2', '--txt3', '--naranja-txt', '--sube', '--baja', '--bronce-txt'];
-const OTROS = ['--naranja', '--naranja-osc', '--linea', '--w1', '--w2', '--w3', '--w4', '--w5', '--bronce', '--bronce-luz', '--bronce-sombra']; // --w1…5: las wallets extra; (60) el bronce del nodo
+const OTROS = ['--naranja', '--naranja-osc', '--linea', '--w1', '--w2', '--w3', '--w4', '--w5', '--bronce', '--bronce-luz', '--bronce-sombra', '--p-marte', '--p-jupiter', '--p-saturno']; // --w1…5: las wallets extra; (60) el bronce del nodo; (69) los tintes de los planetas, solo de noche
 // Filos (campamento 63): el contorno de los campos donde se escribe, con 3:1 o más contra el panel (--s1) y contra su relleno (--s2).
 const FILOS = ['--campo-filo'];
 function lum(c) {

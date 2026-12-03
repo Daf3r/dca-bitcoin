@@ -210,9 +210,10 @@ html[data-efectos="todos"][data-cielo="noche"] .fugaz { animation: fugaz 34s lin
 html[data-lucero] .lucero { display: inline; }
 /* (69 · 16) Los planetas de esa noche: un punto quieto cada uno, con su tinte (Marte rojizo, Júpiter crema, Saturno dorado pálido). */
 .planeta { display: none; opacity: 0.92; }
-.p-marte { fill: #eba284; }
-.p-jupiter { fill: #f6ead0; }
-.p-saturno { fill: #e9d8a2; }
+:root { --p-marte: #eba284; --p-jupiter: #f6ead0; --p-saturno: #e9d8a2; }
+.p-marte { fill: var(--p-marte); }
+.p-jupiter { fill: var(--p-jupiter); }
+.p-saturno { fill: var(--p-saturno); }
 html[data-planetas~="marte"] .p-marte, html[data-planetas~="jupiter"] .p-jupiter, html[data-planetas~="saturno"] .p-saturno { display: inline; }
 html[data-eclipse] .luna .astro { fill: #b5582f; }
 html[data-eclipse] .luna .halo { opacity: 0.35; }
