@@ -30,7 +30,7 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 ### B · Escena y ambiente
 | # | Idea | Estado | Nota |
 |---|---|---|---|
-| 16⭐ | Planetas de verdad (Júpiter, Saturno, Marte), quietos | sin hacer | Calculados, no de memoria; fechas fijadas en `test_lib`. |
+| 16⭐ | Planetas de verdad (Júpiter, Saturno, Marte), quietos | **hecho** | Marte, Júpiter y Saturno **calculados** (`cielo.js: elongaciones`, con los elementos medios de las órbitas; oposiciones y conjunciones publicadas de 2025 a 2028 fijadas en `test_lib`, a menos de 1°): un punto quieto cada uno (no titilan), solo los que se ven esa noche y a su hora (`html[data-planetas]`); +1 nodo cada uno, tres como mucho; `COSTUMBRES.planetas`. |
 | 17⭐ | El cielo gira despacio alrededor de la polar | **descartado** | Las figuras del cielo del 46 están colocadas sobre la silueta; al girar se esconderían tras la montaña y dejarían esquinas vacías. Visto bueno del coordinador. |
 | 18 | Solsticios y equinoccios | sin hacer | |
 | 19 | Luna de cosecha y luna azul en la línea de hoy | sin hacer | |
@@ -46,7 +46,7 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 ### C · Gestos y movimiento
 | # | Idea | Estado | Nota |
 |---|---|---|---|
-| 28⭐ | La tarjeta se expande a pantalla completa (transición compartida) | sin hacer | `startViewTransition` si existe; si no, salida limpia. |
+| 28⭐ | La tarjeta se expande a pantalla completa (transición compartida) | **hecho** | «Ampliar» abre la tarjeta del gráfico a pantalla completa como una sola pieza (la transición del navegador: `html[data-amplia]` pasa el nombre de la tarjeta al diálogo) y vuelve igual, también con Escape; sin la API o con «ninguno», directo. |
 | 29⭐ | Deslizar entre pestañas con el dedo | **hecho** | En el dock, con escuchas táctiles pasivas (el desplazamiento vertical sigue nativo): lo que hay a la vista acompaña al dedo con resistencia (`--arr`) y al soltar se cambia; nunca dos pestañas pintadas a la vez. No empieza en los bordes, sobre un campo, sobre una fila que ya se desliza ni sobre el gráfico (`pestanas.js`). |
 | 30 | Filas de «Movimientos» con gesto de editar o anular | sin hacer | Solo para quien anota; con su botón equivalente. |
 | 31 | El saldo cuenta hacia arriba al guardar | **ya existía** | El saldo ya rueda del valor de antes al nuevo al guardar (`odometro.js`). |
@@ -84,7 +84,7 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 | # | Idea | Estado | Nota |
 |---|---|---|---|
 | 53⭐ | Cada compra con su bloque, confirmaciones y fecha del bloque | **hecho** | El comprobante dice «Bloque» y «Minado» (la hora del bloque, en la de El Salvador) bajo el estado del TXID; solo con lo que respondió el nodo (`lista.js: datoDeTx`). Las confirmaciones ya iban en el estado. |
-| 54⭐ | Seguir una transacción en vivo al mover sats | sin hacer | |
+| 54⭐ | Seguir una transacción en vivo al mover sats | **hecho** | Un movimiento con TXID que aún no entra en un bloque se **sigue en vivo** en su comprobante: tres pasos (Enviada · En la cola · En un bloque) y una frase; se le pregunta al nodo cada medio minuto y con cada novedad suya, solo lecturas y solo con el comprobante abierto; al confirmarse salen el bloque y su hora, y la fila de la lista queda al día (`lista.js: seguirTx`). |
 | 55⭐ | Los próximos bloques del mempool como cubos con su comisión | **hecho** | «Lo que espera» en «Pulso de la red»: hasta cuatro cubos de bronce (los próximos bloques que el nodo ya tiene armados), llenos hasta donde van, con su comisión mediana. `/api/red` trae `cola` (del nodo, `/v1/fees/mempool-blocks`, validada pieza a pieza; basura o fallo = null y lo demás sigue). Solo informa. |
 | 56 | Osito vigía en la torre de la campana | sin hacer | |
 | 57 | Campana distinta en el millón y el halving | sin hacer | |

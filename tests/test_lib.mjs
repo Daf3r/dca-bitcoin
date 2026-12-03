@@ -2825,6 +2825,21 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   ok(llenas.length >= 24 && llenas.length <= 48 && llenas.every((f) => C.conejo(f, 21) === C.conejo(new Date(Date.parse(f) + 864e5).toISOString().slice(0, 10), 3)), `luna 46 (179): el conejo en ${llenas.length} noches de 2026, la misma noche antes y después de la medianoche`);
   // Cada cosa se apaga con su línea.
   const CO = C.costumbres;
+  // (Campamento 69, idea 16) Los planetas, calculados y fijados contra fechas publicadas: oposiciones (elongación de 180°: Júpiter el 10 ene
+  // 2026, el 11 feb 2027 y el 12 mar 2028; Saturno el 21 sep 2025 y el 4 oct 2026; Marte el 16 ene 2025 y el 19 feb 2027) y conjunciones
+  // con el Sol (0°: Saturno el 25 mar 2026, Júpiter el 29 jul 2026). Un grado de margen.
+  {
+    const cerca = (x, y) => Math.min(Math.abs(x - y), 360 - Math.abs(x - y)) < 1.2;
+    const opos = [['jupiter', '2026-01-10'], ['jupiter', '2027-02-11'], ['jupiter', '2028-03-12'], ['saturno', '2025-09-21'], ['saturno', '2026-10-04'], ['marte', '2025-01-16'], ['marte', '2027-02-19']];
+    ok(opos.every(([p, d]) => cerca(C.elongaciones(d)[p], 180)), `69 (16): las oposiciones publicadas salen a 180° (${opos.map(([p, d]) => C.elongaciones(d)[p].toFixed(1)).join(', ')})`);
+    ok(cerca(C.elongaciones('2026-03-25').saturno, 0) && cerca(C.elongaciones('2026-07-29').jupiter, 0), '69 (16): las conjunciones con el Sol salen a 0°');
+    eq(JSON.stringify([C.planetas('2027-02-19'), C.planetas('2026-07-29'), C.planetas('2026-03-25')]), JSON.stringify([{ marte: 'noche', jupiter: 'noche', saturno: 'tarde' }, { marte: 'madrugada', saturno: 'madrugada' }, { jupiter: 'tarde' }]), '69 (16): quién se ve y cuándo; el que tapa el Sol, no');
+    eq([C.planetasAhora('2027-02-19', 21), C.planetasAhora('2027-02-19', 23.5), C.planetasAhora('2027-02-19', 12), C.planetasAhora('2026-07-29', 21), C.planetasAhora('2026-07-29', 4)], ['marte jupiter saturno', 'marte jupiter', '', '', 'marte saturno'], '69 (16): cada uno a su hora (al anochecer hasta las 23:00, en oposición toda la noche, de madrugada desde las 3:00); de día, ninguno');
+    ok('planetas' in CO, '69 (16): COSTUMBRES.planetas');
+    CO.planetas = false;
+    eq([JSON.stringify(C.planetas('2027-02-19')), C.planetasAhora('2027-02-19', 21)], ['{}', ''], '69 (16): se apagan con una línea');
+    CO.planetas = true;
+  }
   for (const k of ['conejo', 'estrellas', 'geminidas', 'lucero', 'eclipse']) ok(k in CO, `luna 46: COSTUMBRES.${k}`);
   Object.assign(CO, { conejo: false, estrellas: false, geminidas: false, lucero: false, eclipse: false });
   ok(!C.conejo(llenas[0], 21) && C.figuraDelCielo('2027-01-15') === '' && C.poseCumbre('2026-12-14', 23) === 'duermen' && C.lucero('2026-11-26') === '' && !C.eclipse('2029-06-25', 21), 'luna 46: con su línea en false, nada de esto sale');

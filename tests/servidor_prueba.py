@@ -123,6 +123,9 @@ def nodo_falso(url: str):
         return {"nextRetargetHeight": sig, "remainingBlocks": sig - h0, "estimatedRetargetDate": (ahora + (sig - h0) * 600) * 1000, "progressPercent": 32.2}
     if ruta.endswith("0123456789abcdef" * 4):
         return {"fee": 2150, "status": {"confirmed": True, "block_height": 850000, "block_time": 1700000000}}
+    if ruta.endswith("abcdef0123456789" * 4):  # (campamento 69, idea 54) una que se sigue en vivo: dos veces en la cola y después, en un bloque
+        _VIVA[0] += 1
+        return {"fee": 640, "status": {"confirmed": False}} if _VIVA[0] <= 2 else {"fee": 640, "status": {"confirmed": True, "block_height": h0, "block_time": 1796278380}}
     if ruta.endswith("fedcba9876543210" * 4):
         return {"fee": 800, "status": {"confirmed": False}}
     raise urllib.error.HTTPError(url, 404, "no", {}, None)  # type: ignore[arg-type]
@@ -150,6 +153,8 @@ def falso(url: str, timeout: int = 8):
 
 
 server._get_json = falso
+server.TX_FRESCO_S = 0  # (69 · 54) para seguir una transacción en la prueba sin esperar el minuto
+_VIVA = [0]
 server.consultar_precio = (lambda: (None, None)) if esc == "sinprecio" else (lambda: (PRECIO, "Coinbase"))
 
 conn = server.connect()

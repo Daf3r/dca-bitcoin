@@ -208,6 +208,12 @@ html[data-efectos="todos"][data-cielo="noche"] .fugaz { animation: fugaz 34s lin
    eclipse total (183): cobriza los minutos de la totalidad (`data-eclipse`), con el halo apagado. Nada se redibuja. */
 .lucero { fill: var(--astro); opacity: 0.95; display: none; }
 html[data-lucero] .lucero { display: inline; }
+/* (69 · 16) Los planetas de esa noche: un punto quieto cada uno, con su tinte (Marte rojizo, Júpiter crema, Saturno dorado pálido). */
+.planeta { display: none; opacity: 0.92; }
+.p-marte { fill: #eba284; }
+.p-jupiter { fill: #f6ead0; }
+.p-saturno { fill: #e9d8a2; }
+html[data-planetas~="marte"] .p-marte, html[data-planetas~="jupiter"] .p-jupiter, html[data-planetas~="saturno"] .p-saturno { display: inline; }
 html[data-eclipse] .luna .astro { fill: #b5582f; }
 html[data-eclipse] .luna .halo { opacity: 0.35; }
 html[data-eclipse] .luna-mares { opacity: 0.6; }
@@ -662,8 +668,9 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 .g-op { min-height: var(--toque); padding: 0 12px; border: 0; border-radius: 99px; background: none; color: var(--txt2); font: 600 0.8125rem var(--sans); cursor: pointer; touch-action: manipulation; }
 .g-op[aria-pressed="true"] { background: var(--s2); color: var(--txt); box-shadow: inset 0 0 0 1.5px var(--naranja); }
 /* (69 · R1) Se lee como lo que es, un interruptor: píldora con filo y su casilla (llena al encenderla). */
-#g-log { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px 0 10px; box-shadow: inset 0 0 0 1.5px var(--s3); position: relative; }
-#g-log::after { content: ""; position: absolute; inset: -6px 0; } /* la zona de toque sigue siendo de 48 px */
+#g-log { display: inline-flex; align-items: center; gap: 8px; padding: 0 12px 0 10px; position: relative; background: none; box-shadow: none; }
+#g-log::after { content: ""; position: absolute; inset: 6px 0; border-radius: 99px; box-shadow: inset 0 0 0 1.5px var(--s3); pointer-events: none; } /* el botón mide 48 px; la píldora dibujada, 36 */
+#g-log[aria-pressed="true"]::after { background: color-mix(in srgb, var(--txt) 6%, transparent); box-shadow: inset 0 0 0 1.5px var(--naranja); }
 #g-log::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px currentColor; }
 #g-log[aria-pressed="true"]::before { background: var(--naranja); box-shadow: none; }
 .g-escala { fill: var(--txt3); font: italic 12px var(--sans); }
@@ -1412,6 +1419,9 @@ html[data-efectos="todos"] dialog[open]::backdrop, html[data-efectos="esenciales
 
 /* Transiciones nativas (View Transitions): el gráfico que cambia de vista y el cuerpo de «Tu cuenta» se funden y se acomodan. */
 #mercado, #valor, #costo-prom, #sats-acum { view-transition-name: grafico; }
+/* (69 · 28) Al ampliar, el nombre pasa de la tarjeta al diálogo: la misma pieza crece hasta la pantalla completa y vuelve. */
+html[data-amplia] :is(#mercado, #valor, #costo-prom, #sats-acum) { view-transition-name: none; }
+html[data-amplia] .d-grafico { view-transition-name: grafico; }
 .d-cuenta > * { view-transition-name: dc-cuerpo; }
 .d-cuenta > .dc-cab { view-transition-name: none; } /* (62) la cabecera no se funde: es la misma en todas las vistas */
 ::view-transition-group(grafico), ::view-transition-group(dc-cuerpo) { animation-duration: 0.28s; animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1); }
@@ -5772,9 +5782,19 @@ html[data-efectos="todos"] .red-reloj:not(.sin-hora) .rr-orbita { display: block
 /* (69 · 67) El historial de «Qué hay de nuevo»: plegado, con su resumen como un enlace de 48 px; cada entrada de antes, tras una raya. */
 .cam-antes { margin-top: 4px; }
 .cam-antes[hidden] { display: none; }
-.cam-antes > summary { display: flex; align-items: center; gap: 8px; min-height: var(--toque); width: max-content; max-width: 100%; color: var(--txt); font-weight: 600; font-size: 0.9375rem; cursor: pointer; list-style: none; text-decoration: underline; text-decoration-color: var(--naranja); text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.cam-antes > summary { display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: calc(var(--toque) + 1px); width: max-content; max-width: 100%; color: var(--txt); font-weight: 600; font-size: 0.9375rem; cursor: pointer; list-style: none; text-decoration: underline; text-decoration-color: var(--naranja); text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
 .cam-antes > summary::-webkit-details-marker { display: none; }
 .cam-antes > summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); }
 .cam-antes[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
 .cam-antes > summary:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; border-radius: 6px; }
 .cam-antes .nov-lista { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--s3); color: var(--txt2); }
+
+/* (69 · 54) Seguir una transacción en vivo, en el comprobante: tres pasos unidos por una raya; los ya dados, en tinta; el que falta, hueco. */
+.cp-via { display: grid; grid-template-columns: repeat(3, 1fr); margin: 10px 0 2px; padding: 0; list-style: none; font-size: 0.8125rem; color: var(--cp-tinta2); }
+.cp-via li { position: relative; display: grid; justify-items: center; gap: 5px; padding-top: 0; text-align: center; }
+.cp-via li::before { content: ""; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--cp-tinta2); background: var(--cp-papel, transparent); position: relative; z-index: 1; }
+.cp-via li + li::after { content: ""; position: absolute; top: 5px; right: 50%; width: 100%; height: 1.5px; background: var(--cp-linea); }
+.cp-via li:first-child::before, .cp-via li:nth-child(2)::before, .cp-via[data-paso="3"] li::before { background: var(--cp-tinta); border-color: var(--cp-tinta); }
+.cp-via li:first-child, .cp-via li:nth-child(2), .cp-via[data-paso="3"] li { color: var(--cp-tinta); font-weight: 600; }
+.cp-via li:nth-child(2)::after, .cp-via[data-paso="3"] li::after { background: var(--cp-tinta); }
+.cp-via-t { margin: 4px 0 0; color: var(--cp-tinta2); font-size: 0.8125rem; line-height: 1.4; }

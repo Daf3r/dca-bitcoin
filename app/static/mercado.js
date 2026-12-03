@@ -70,10 +70,18 @@ function pintarCompleto() {
   h.dataset.ocultas = ocultas.join(' ');
   dibujarGrafico(h, $('dg-lectura'), { ...datosGrafico(), alto: h.clientHeight, tarjeta: $('dg-tarjeta'), sr: $('dg-sr') });
 }
-$('g-ampliar').addEventListener('click', () => { $('d-grafico').showModal(); pintarCompleto(); $('dg-lienzo').focus({ preventScroll: true }); });
-$('dg-cerrar').addEventListener('click', () => $('d-grafico').close());
+// (Campamento 69, idea 28) La tarjeta se abre a pantalla completa como una sola pieza: con la transición del navegador (donde existe y hay
+// movimiento), la tarjeta del gráfico crece hasta ocupar la pantalla y vuelve a su sitio al cerrar. `html[data-amplia]` le pasa el nombre
+// de la transición de la tarjeta al diálogo (nunca los dos a la vez). Donde no hay transición, se abre y se cierra como siempre.
+const amplia = (si) => document.documentElement.toggleAttribute('data-amplia', si);
+$('g-ampliar').addEventListener('click', () => {
+  conTransicion(() => { amplia(true); $('d-grafico').showModal(); pintarCompleto(); $('dg-lienzo').focus({ preventScroll: true }); });
+});
+const cerrarCompleto = () => conTransicion(() => { amplia(false); $('d-grafico').close(); });
+$('dg-cerrar').addEventListener('click', cerrarCompleto);
+$('d-grafico').addEventListener('cancel', (e) => { e.preventDefault(); cerrarCompleto(); }); // Escape: la misma salida
 new ResizeObserver(() => { if ($('d-grafico').open) pintarCompleto(); }).observe($('dg-lienzo'));
-$('d-grafico').addEventListener('close', () => $('g-ampliar').focus({ preventScroll: true }));
+$('d-grafico').addEventListener('close', () => { amplia(false); $('g-ampliar').focus({ preventScroll: true }); });
 
 // Escala logarítmica y series ocultables (leyenda interactiva).
 $('g-log').addEventListener('click', () => { escalaLog = !escalaLog; guardar(CLAVE_LOG, escalaLog ? '1' : ''); pintarMercado(); });

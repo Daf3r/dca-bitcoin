@@ -9878,7 +9878,7 @@ try {
       const cam = await a.p.evaluate(() => { const d = document.getElementById('d-cambios'), x = document.getElementById('cam-antes'), s = x.querySelector('summary').getBoundingClientRect(); return { cuenta: document.getElementById('d-cuenta').open, cerrado: !x.open, toque: s.height, cabe: d.scrollHeight <= d.clientHeight + 1, n: x.querySelectorAll('ul').length }; });
       await a.p.click('#cam-antes summary');
       const abierto69 = await a.p.evaluate(() => { const x = document.getElementById('cam-antes'); return x.open && [...x.querySelectorAll('ul')].every((u) => u.children.length >= 3 && u.getBoundingClientRect().height > 0); });
-      ok(!cam.cuenta && cam.cerrado && cam.toque >= 47.5 && cam.cabe && cam.n === 5 && abierto69, `69·novedades: desde «Tu cuenta», con el historial plegado (48 px, la tarjeta cabe sin desplazarse) y, al abrirlo, las cinco entradas anteriores (${JSON.stringify(cam)})`);
+      ok(!cam.cuenta && cam.cerrado && cam.toque >= 48 && cam.cabe && cam.n === 5 && abierto69, `69·novedades: desde «Tu cuenta», con el historial plegado (48 px, la tarjeta cabe sin desplazarse) y, al abrirlo, las cinco entradas anteriores (${JSON.stringify(cam)})`);
       await cerrar(a.p);
       await a.p.waitForFunction(() => document.getElementById('pestanas').dataset.ind === 'vivo' && document.querySelector('.pe-oso svg'), null, { timeout: 5000 });
       const oso = () => a.p.evaluate(() => {
@@ -10022,6 +10022,74 @@ try {
       ok(r3.length === 2 && r3.every((x) => x.every(Boolean)), `69·rareza R3: «Salir» y «Salir en todos los dispositivos» son dos píldoras enteras con su filo (${JSON.stringify(r3)})`);
       await de.ctx.close();
       // A 320 px como lectora (sin «Anotar») y acostado (sin farolero, como el farol)
+      // ---- (16) Los planetas de esa noche: quietos, cada uno con su punto, lejos de la luna y entre sí; de día, ninguno; el que tapa el Sol no se dibuja
+      for (const [w, h] of [[390, 844], [1440, 900]]) {
+        const pl = await entrar(navegador, srv, ADMIN, { hora: 21, pestanas: true, viewport: { width: w, height: h }, ...(w > 1000 ? { isMobile: false, hasTouch: false } : {}) }, () => { try { localStorage.setItem('libro.dia', '2027-02-19'); localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
+        await cerrar(pl.p);
+        const mira16 = () => pl.p.evaluate(() => {
+          const host = document.getElementById('montana'), c = host.getBoundingClientRect(), luna = host.querySelector('.luna .astro')?.getBoundingClientRect();
+          const ps = [...host.querySelectorAll('.planeta')].map((e) => { const r = e.getBoundingClientRect(); return { n: e.getAttribute('class').split('p-')[1], ve: getComputedStyle(e).display !== 'none', x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2, dentro: r.left >= c.left && r.right <= c.right && r.top >= c.top && r.bottom <= c.bottom, luna: luna ? Math.hypot(r.left + r.width / 2 - (luna.left + luna.width / 2), r.top + r.height / 2 - (luna.top + luna.height / 2)) > luna.width / 2 + 6 : true }; });
+          return { data: document.documentElement.dataset.planetas ?? '', ps, anima: document.getAnimations().filter((a) => a.effect?.target?.closest?.('.planeta')).length };
+        });
+        const n16 = await mira16();
+        const lejos16 = n16.ps.every((a, i) => n16.ps.every((b, j) => i === j || Math.hypot(a.x - b.x, a.y - b.y) > 20));
+        ok(n16.data === 'marte jupiter saturno' && n16.ps.length === 3 && n16.ps.every((q) => q.ve && q.dentro && q.luna && q.r >= 1.4 && q.r < 5) && lejos16 && n16.anima === 0, `69·planetas ${w}: el 19 feb 2027 a las 21:00, Marte, Júpiter y Saturno a la vista, quietos, dentro del cielo, lejos de la luna y entre sí (${JSON.stringify(n16)})`);
+        await pl.p.evaluate(() => { localStorage.setItem('libro.hora', '12'); window.libroCielo.aplicar(); });
+        await pl.p.waitForTimeout(400);
+        const d16 = await mira16();
+        ok(d16.data === '' && d16.ps.every((q) => !q.ve), `69·planetas ${w}: de día no se ve ninguno (${d16.data})`);
+        await pl.ctx.close();
+      }
+      // ---- (54) Seguir una transacción en vivo: mientras espera su bloque, el comprobante la sigue con el nodo (tres pasos y una frase);
+      // al entrar en un bloque, el tercer paso, el bloque y la hora, sin recargar. Solo lecturas.
+      {
+        const tx = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } });
+        await cerrar(tx.p);
+        const id54 = await tx.p.evaluate(async () => {
+          const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' }).format(new Date());
+          const r = await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: hoy, monto: 12, sats: 11000, txid: 'abcdef0123456789'.repeat(4) }) });
+          return (await r.json()).id;
+        });
+        await tx.p.reload({ waitUntil: 'domcontentloaded' });
+        await tx.p.waitForSelector(`#lista .fila[data-id="${id54}"]`, { state: 'attached', timeout: 15_000 });
+        await cerrar(tx.p);
+        await tx.p.click('#pestanas [data-pestana="movimientos"]');
+        await tx.p.click(`#lista .fila[data-id="${id54}"]`);
+        await tx.p.waitForSelector('#d-comp[open] .cp-via', { timeout: 10_000 });
+        const antes54 = await tx.p.evaluate(() => { const v = document.querySelector('#d-comp .cp-via'), r = v.getBoundingClientRect(), d = document.getElementById('d-comp').getBoundingClientRect(); return { paso: v.dataset.paso, pasos: [...v.children].map((x) => x.innerText.trim()), frase: document.querySelector('#d-comp .cp-via-t').innerText, oculto: v.getAttribute('aria-hidden'), rol: document.querySelector('#d-comp .cp-via-t').getAttribute('role'), dentro: r.left >= d.left && r.right <= d.right, dl: document.querySelectorAll('#d-comp .cp-tx-dl').length }; });
+        ok(antes54.paso === '2' && antes54.pasos.join('|') === 'Enviada|En la cola|En un bloque' && /^Espera su bloque\. Se sigue con tu nodo/.test(antes54.frase) && antes54.oculto === 'true' && antes54.rol === 'status' && antes54.dentro && antes54.dl === 0, `69·seguir: sin confirmar, el comprobante la sigue: va por «En la cola» y lo dice (${JSON.stringify(antes54)})`);
+        for (let k = 0; k < 5 && await tx.p.evaluate(() => document.querySelector('#d-comp .cp-via')?.dataset.paso !== '3'); k++) {
+          await tx.p.evaluate(() => document.dispatchEvent(new Event('libro:nodo')));
+          await tx.p.waitForTimeout(700);
+        }
+        const des54 = await tx.p.evaluate(() => ({ paso: document.querySelector('#d-comp .cp-via').dataset.paso, frase: document.querySelector('#d-comp .cp-via-t').innerText, est: document.querySelector('#d-comp .cp-tx-est').innerText, dl: [...document.querySelectorAll('#d-comp .cp-tx-dl .cp-fila')].map((x) => x.innerText.replace(/\s+/g, ' ').trim()), vias: document.querySelectorAll('#d-comp .cp-via').length }));
+        ok(des54.paso === '3' && /^Ya entró en el bloque [\d,]+\.$/.test(des54.frase) && /^Confirmada/.test(des54.est) && des54.dl.length === 2 && /^Bloque [\d,]+$/.test(des54.dl[0]) && des54.dl[1] === 'Minado 3 dic 2026 · 00:13' && des54.vias === 1, `69·seguir: al entrar en un bloque, el tercer paso, el bloque y su hora, sin recargar (${JSON.stringify(des54)})`);
+        await tx.p.keyboard.press('Escape');
+        await tx.p.waitForTimeout(300);
+        const fila54 = await tx.p.evaluate((id) => document.querySelector(`#lista .fila[data-id="${id}"]`)?.closest('li')?.querySelector('.f-est')?.innerText ?? '', id54);
+        ok(/^Confirmada/.test(fila54), `69·seguir: la fila de la lista también queda al día («${fila54}»)`);
+        await tx.ctx.close();
+      }
+      // ---- (28) «Ampliar» abre la tarjeta del gráfico a pantalla completa como una sola pieza (transición del navegador) y vuelve igual;
+      // con Escape también, el foco regresa a «Ampliar» y sin efectos se abre directo
+      for (const efectos of ['todos', 'ninguno']) {
+        const am = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } }, efectos === 'todos' ? () => { try { localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } } : () => { try { localStorage.setItem('libro.efectos', 'ninguno'); } catch { /* sin almacenamiento */ } });
+        await cerrar(am.p);
+        await am.p.click('#pestanas [data-pestana="graficos"]');
+        await am.p.waitForTimeout(500);
+        await am.p.evaluate(() => { window.__vt = 0; const o = document.startViewTransition?.bind(document); if (o) document.startViewTransition = (f) => { window.__vt++; return o(f); }; });
+        await am.p.click('#g-ampliar');
+        await am.p.waitForSelector('#d-grafico[open]', { timeout: 5000 });
+        await am.p.waitForTimeout(700);
+        const ab = await am.p.evaluate(() => ({ vt: window.__vt, amplia: document.documentElement.hasAttribute('data-amplia'), nombre: getComputedStyle(document.getElementById('d-grafico')).viewTransitionName, tarjeta: getComputedStyle(document.getElementById('mercado')).viewTransitionName, trazo: document.querySelectorAll('#dg-lienzo svg path').length > 0, foco: document.activeElement?.id }));
+        await am.p.keyboard.press('Escape');
+        await am.p.waitForFunction(() => !document.getElementById('d-grafico').open, null, { timeout: 5000 });
+        await am.p.waitForTimeout(600);
+        const ce = await am.p.evaluate(() => ({ vt: window.__vt, amplia: document.documentElement.hasAttribute('data-amplia'), tarjeta: getComputedStyle(document.getElementById('mercado')).viewTransitionName, foco: document.activeElement?.id }));
+        ok(ab.amplia && ab.nombre === 'grafico' && ab.tarjeta === 'none' && ab.trazo && ab.foco === 'dg-lienzo' && !ce.amplia && ce.tarjeta === 'grafico' && ce.foco === 'g-ampliar' && (efectos === 'todos' ? ab.vt === 1 && ce.vt === 2 : ce.vt === 0),
+          `69·ampliar (${efectos}): la tarjeta crece a pantalla completa y vuelve (${efectos === 'todos' ? 'con la transición, al abrir y al cerrar con Escape' : 'directo, sin transición'}); el foco regresa a «Ampliar» (${JSON.stringify([ab, ce])})`);
+        await am.ctx.close();
+      }
       // ---- (rareza) En escritorio el aviso nunca tapa la barra de pestañas ni «Anotar compra» (con la página arriba, la barra anda por abajo)
       {
         const d2 = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });

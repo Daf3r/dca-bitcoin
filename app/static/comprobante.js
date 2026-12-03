@@ -5,7 +5,7 @@ import { copiarTexto } from './copiar.js';
 import { ico } from './iconos.js';
 import { $, R, S, esAdmin, vozLibro } from './estado.js';
 import { abrirAnularTraslado, abrirHoja } from './hoja.js';
-import { datoDeTx, estadoDeTx } from './lista.js';
+import { datoDeTx, estadoDeTx, seguirTx } from './lista.js';
 
 // Comprobante de cada movimiento (campamento 18, idea 17): tocar una fila de la lista abre su ficha en papel, para quien anota y para
 // quien solo mira. Reúne lo que ya se sabe de ese movimiento (número, sats, precio de ese día, altitud antes y después, sello de la
@@ -50,18 +50,39 @@ function pintarTx(txid) {
   bot.append(ver, copiar);
   caja.append(cab, bot);
   const clave = abierto?.clave;
-  estadoDeTx(txid).then((t) => {
+  const pintarTx = (t) => {
     if (!t || abierto?.clave !== clave) return;
     est.textContent = t.txt;
-    // (69 · 53) Con el nodo: en qué bloque quedó y cuándo se minó (la hora del bloque, en la de El Salvador). Solo lo que el nodo dijo.
     const d = datoDeTx(txid);
+    // (69 · 54) Mientras espera su bloque se la sigue en vivo: tres pasos (el que va, marcado) y una frase; al entrar, el tercero.
+    let via = caja.querySelector('.cp-via');
+    if (d?.estado === 'pendiente' && !via) {
+      via = nodo('ol', 'cp-via');
+      for (const paso of ['Enviada', 'En la cola', 'En un bloque']) via.append(nodo('li', '', paso));
+      via.setAttribute('aria-hidden', 'true');
+      const frase = nodo('p', 'cp-via-t');
+      frase.setAttribute('role', 'status');
+      cab.after(via, frase);
+      soltarTx?.();
+      soltarTx = seguirTx(txid, pintarTx);
+    }
+    if (via) {
+      const hecha = d?.estado === 'confirmada';
+      via.dataset.paso = hecha ? '3' : '2';
+      caja.querySelector('.cp-via-t').textContent = hecha
+        ? `Ya entró en el bloque ${entero(d.bloque)}.`
+        : `Espera su bloque. Se sigue con ${vozLibro() ? 'el nodo del libro' : 'tu nodo'} y se actualiza sola mientras este comprobante esté abierto.`;
+    }
+    // (69 · 53) Con el nodo: en qué bloque quedó y cuándo se minó (la hora del bloque, en la de El Salvador). Solo lo que el nodo dijo.
     if (d?.estado !== 'confirmada' || !d.bloque || caja.querySelector('.cp-tx-dl')) return;
     const dl = nodo('dl', 'cp-tx-dl');
     fila(dl, 'Bloque', entero(d.bloque));
     if (d.hora) fila(dl, 'Minado', textoMinado(d.hora));
-    cab.after(dl);
-  });
+    (caja.querySelector('.cp-via-t') ?? cab).after(dl);
+  };
+  estadoDeTx(txid).then(pintarTx);
 }
+let soltarTx = null; // (69 · 54) lo que suelta el seguimiento en vivo al cerrar o al abrir otro comprobante
 /** Un aviso corto dentro del comprobante (el aviso de la página queda detrás del diálogo). */
 function avisarEnPapel(texto) {
   const a = $('cp-aviso');
@@ -178,6 +199,7 @@ function filaDe(clave) {
   return document.querySelector(clave[0] === 't' ? `#lista .fila[data-tras="${clave.slice(1)}"]` : `#lista .fila[data-id="${clave.slice(1)}"]`);
 }
 dlg.addEventListener('close', () => {
+  soltarTx?.(); soltarTx = null;
   const clave = abierto?.clave;
   abierto = null;
   if (clave && !document.querySelector('dialog[open]') && $('hoja').hidden) filaDe(clave)?.focus({ preventScroll: true });

@@ -3008,10 +3008,13 @@ def _tx_dict(txid: str, f: sqlite3.Row, desactualizado: bool = False) -> dict[st
     return out
 
 
+TX_FRESCO_S = 60  # lo que vale la respuesta de una transacción sin confirmar antes de volver a preguntarle al nodo
+
+
 def verificar_tx(conn: sqlite3.Connection, txid: str) -> dict[str, Any]:
     ahora = int(time.time())
     f = conn.execute("SELECT estado, bloque, fee, hora, ts FROM tx_cache WHERE txid = ?", (txid,)).fetchone()
-    if f and (f["estado"] == "confirmada" or ahora - f["ts"] < 60):
+    if f and (f["estado"] == "confirmada" or ahora - f["ts"] < TX_FRESCO_S):
         return _tx_dict(txid, f)
     if not MEMPOOL_URL:  # sin nodo no se le pregunta a nadie: lo guardado (marcado) o nada
         return _fallo_tx(txid, f)

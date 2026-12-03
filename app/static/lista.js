@@ -277,6 +277,35 @@ function pintarEstadoTx() {
 }
 /** (Campamento 69, idea 53) Lo que el nodo dijo de un TXID ya consultado en esta visita (bloque, hora del bloque…), o `null`. */
 export const datoDeTx = (txid) => (typeof estadoTx[txid] === 'object' ? estadoTx[txid] : null);
+/**
+ * (Campamento 69, idea 54) Seguir una transacción que aún no entra en un bloque: se le vuelve a preguntar al nodo cada medio minuto y
+ * cada vez que el nodo trae algo nuevo (`libro:nodo`), solo con la página a la vista y solo lecturas. Se detiene sola al confirmarse.
+ * Devuelve la función que la suelta (al cerrar el comprobante).
+ */
+export function seguirTx(txid, alCambiar, cada = 30_000) {
+  let vivo = true, reloj = 0, pidiendo = false;
+  const soltar = () => { vivo = false; clearTimeout(reloj); document.removeEventListener('libro:nodo', paso); };
+  async function paso() {
+    clearTimeout(reloj);
+    if (!vivo || pidiendo) return;
+    if (!document.hidden) {
+      pidiendo = true;
+      const r = await pedirTx(txid);
+      pidiendo = false;
+      if (!vivo) return;
+      if (typeof r === 'object') {
+        estadoTx[txid] = r;
+        pintarEstadoTx();
+        alCambiar(textoEstadoTx(r), r);
+        if (r.estado === 'confirmada') { soltar(); return; }
+      }
+    }
+    reloj = setTimeout(paso, cada);
+  }
+  reloj = setTimeout(paso, cada);
+  document.addEventListener('libro:nodo', paso);
+  return soltar;
+}
 /** El estado de un TXID para el comprobante: lo ya consultado en esta visita o, si falta, lo pide (una sola vez). `{ txt, estado }`. */
 export async function estadoDeTx(txid) {
   if (!(txid in estadoTx)) {
