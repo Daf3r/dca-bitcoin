@@ -76,7 +76,7 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   const primera = pts[0].fecha, ultima = pts.at(-1).fecha;
   const bandasVis = bandas.map((b) => [b.desde > primera ? b.desde : primera, b.hasta < ultima ? b.hasta : ultima]).filter(([d, h]) => d <= h);
   // (69 · rareza) Una caída que en este rango mide menos de 4 px era una raya gris suelta (parecía un fallo del dibujo): no se pinta.
-  for (const [d, h] of bandasVis) if (bandasVis.length <= 3 || x(h) - x(d) >= 4) s += `<rect class="g-banda" x="${f1(x(d))}" y="${m.t}" width="${f1(Math.max(2, x(h) - x(d)))}" height="${H - m.t - m.b}" rx="3"/>`;
+  for (const [d, h] of bandasVis) if (bandasVis.length <= 3 || x(h) - x(d) >= 4 || h >= ultima) s += `<rect class="g-banda" x="${f1(x(d))}" y="${m.t}" width="${f1(Math.max(2, x(h) - x(d)))}" height="${H - m.t - m.b}" rx="3"/>`;
   const etiqueta = [log && 'Escala logarítmica', porMes && (log ? 'un punto por mes' : 'Un punto por mes')].filter(Boolean).join(' · ');
   if (etiqueta) s += `<text class="g-escala" x="${m.l}" y="${m.t - 8}">${etiqueta}</text>`;
   const n = W < 560 ? 3 : 5;

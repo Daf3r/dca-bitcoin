@@ -1565,10 +1565,12 @@ def _avisar_movimiento(conn: sqlite3.Connection, antes: list[Mov], cid: int, nue
         sats, quien_ = nueva["sats"], quien()
         if nueva["tipo"] == "venta":
             if nueva.get("nota") != "Comisión de retiro":  # la comisión de un traslado no es una novedad para la familia
-                push.notificar(conn, "movimiento", "Libro DCA", f"{quien_} anotó una venta o gasto de {sats:,} sats", f"mov-{cid}")
+                push.notificar(conn, "movimiento", "Libro DCA", f"{quien_} anotó una venta o gasto de {sats:,} sats", f"mov-{cid}",
+                               bandeja=f"Se anotó una venta o gasto de {sats:,} sats.")
             return
         extra = "extra " if nueva.get("extra") else ""
-        push.notificar(conn, "movimiento", "Libro DCA", f"{quien_} anotó una compra {extra}de {sats:,} sats. {frase_paisaje(cid)}", f"mov-{cid}")
+        push.notificar(conn, "movimiento", "Libro DCA", f"{quien_} anotó una compra {extra}de {sats:,} sats. {frase_paisaje(cid)}", f"mov-{cid}",
+                       bandeja=f"Se anotó una compra {extra}de {sats:,} sats. {frase_paisaje(cid)}")  # (69) la bandeja no dice quién
         saldo = sum(-s if tipo == "venta" else s for _f, _i, tipo, s in antes)
         if (m := ritmo.etapa_celebrada(saldo, saldo + sats)) is not None:
             # La destacada si fueron varias (un campamento o una principal antes que una intermedia; campamento 21), como la celebración.
@@ -2891,7 +2893,13 @@ def _leer_red(ahora: float, ultima: int | None) -> dict[str, Any]:
                 if med is None or vs is None or ntx is None or not 0 < med <= 100_000 or not 0 <= vs <= 4_000_000 or not 0 <= ntx <= 1_000_000:
                     raise ValueError("bloque pendiente inválido")
                 pr.append({"mediana": round(med, 1) if med % 1 else int(med), "lleno": round(min(1.0, vs / 1_000_000), 2), "tx": ntx})
-            cola = {"bloques": pr, "total": len(mb)}
+            # El nodo arma como mucho ocho; el último junta todo lo que sobra: su tamaño dice cuántos bloques más son.
+            total = len(mb)
+            if total >= 8 and isinstance(mb[-1], dict):
+                resto = _numero(mb[-1].get("blockVSize"))
+                if resto is not None and 1_000_000 < resto <= 10_000_000_000:
+                    total += math.ceil(resto / 1_000_000) - 1
+            cola = {"bloques": pr, "total": total}
     except Exception:  # noqa: BLE001 — sin la cola, la tarjeta no enseña esa parte
         cola = None
     ajuste = None

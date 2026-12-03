@@ -489,8 +489,9 @@ def _db_path(conn: sqlite3.Connection) -> str:
 
 
 def enviar_ahora(conn: sqlite3.Connection, categoria: str, titulo: str, cuerpo: str, etiqueta: str,
-                 destinos: list[dict[str, Any]] | None = None) -> int:
-    """Manda el aviso ya. Sin `destinos`, a todos los que tengan esa categoría; con ellos, solo a esos dispositivos."""
+                 destinos: list[dict[str, Any]] | None = None, anota: bool = True) -> int:
+    """Manda el aviso ya. Sin `destinos`, a todos los que tengan esa categoría; con ellos, solo a esos dispositivos. `anota=False`
+    cuando la bandeja ya lo tiene (lo que pasa por `notificar`, y lo guardado que sale al despertar: si no, saldría dos veces)."""
     conn.commit()  # el envío abre su propia conexión: sin una escritura a medias aquí, la base no se bloquea
     if destinos is None:
         destinos = destinatarios(conn, categoria)
@@ -500,7 +501,8 @@ def enviar_ahora(conn: sqlite3.Connection, categoria: str, titulo: str, cuerpo: 
     if categoria == "recordatorio":
         datos["acciones"] = ["anotar"]  # el botón «Anotar compra» de la notificación (Android y computadora; iPhone no los muestra)
     payload = json.dumps(datos, ensure_ascii=False)
-    anotar_en_bandeja(conn, categoria, cuerpo, destinos)
+    if anota:
+        anotar_en_bandeja(conn, categoria, cuerpo, destinos)
     ruta = _db_path(conn)
     if SINCRONO:
         return _despachar(ruta, destinos, payload)
@@ -509,10 +511,11 @@ def enviar_ahora(conn: sqlite3.Connection, categoria: str, titulo: str, cuerpo: 
     return len(destinos)
 
 
-def notificar(conn: sqlite3.Connection, categoria: str, titulo: str, cuerpo: str, etiqueta: str) -> int:
+def notificar(conn: sqlite3.Connection, categoria: str, titulo: str, cuerpo: str, etiqueta: str, bandeja: str | None = None) -> int:
     """
     Avisa a quien tenga esa categoría encendida y esté dentro de su horario; a quien duerme se lo deja guardado para cuando despierte
-    (cada dispositivo tiene su horario, por defecto de 8:00 a 21:00). Nunca lanza: avisar es secundario.
+    (cada dispositivo tiene su horario, por defecto de 8:00 a 21:00). Nunca lanza: avisar es secundario. En la bandeja queda una sola
+    vez por cuenta, en el momento del aviso (también para quien duerme), con `bandeja` si se da: el texto sin el nombre de nadie.
     """
     try:
         conn.row_factory = sqlite3.Row
@@ -524,7 +527,8 @@ def notificar(conn: sqlite3.Connection, categoria: str, titulo: str, cuerpo: str
                 conn.execute("INSERT INTO avisos_pendientes (categoria, titulo, cuerpo, etiqueta, creado, sus_id) VALUES (?, ?, ?, ?, ?, ?)",
                              (categoria, titulo, cuerpo, etiqueta, int(time.time()), d["id"]))
         conn.commit()
-        return enviar_ahora(conn, categoria, titulo, cuerpo, etiqueta, destinos=despiertos) if despiertos else 0
+        anotar_en_bandeja(conn, categoria, bandeja or cuerpo, todos)
+        return enviar_ahora(conn, categoria, titulo, cuerpo, etiqueta, destinos=despiertos, anota=False) if despiertos else 0
     except Exception as e:  # noqa: BLE001
         print(f"push: no se pudo avisar ({type(e).__name__}: {e})", flush=True)
         return 0
@@ -557,10 +561,10 @@ def vaciar_pendientes(conn: sqlite3.Connection) -> int:
             destinos = [d] if d is not None else []  # si el dispositivo ya no existe o apagó la categoría, el aviso se descarta
         if destinos:
             if len(lista) == 1:
-                enviados += enviar_ahora(conn, cat, lista[0]["titulo"], lista[0]["cuerpo"], lista[0]["etiqueta"], destinos=destinos)
+                enviados += enviar_ahora(conn, cat, lista[0]["titulo"], lista[0]["cuerpo"], lista[0]["etiqueta"], destinos=destinos, anota=False)
             else:
                 cuerpo = f"Tienes {len(lista)} avisos nuevos del libro."
-                enviados += enviar_ahora(conn, cat, lista[0]["titulo"], cuerpo, f"resumen-{cat}", destinos=destinos)
+                enviados += enviar_ahora(conn, cat, lista[0]["titulo"], cuerpo, f"resumen-{cat}", destinos=destinos, anota=False)
         borrar.extend(f["id"] for f in lista)
     if borrar:
         conn.executemany("DELETE FROM avisos_pendientes WHERE id = ?", [(i,) for i in borrar])

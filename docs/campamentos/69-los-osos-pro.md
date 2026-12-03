@@ -134,6 +134,9 @@ agarre), **69** (invitación a instalar en iPhone), **61–65** (la tele) y lo d
 - **La 68 (modo demostración), descartada**; la **17**, descartada (visto bueno del coordinador); la **44**, fundida en la 43.
 - **El lacre es granate** (el de los sellos de «Tu historia»), no un rojo de aviso.
 - **Deslizar entre pestañas** no pinta dos pestañas a la vez, usa escuchas pasivas y cede ante cualquier gesto horizontal que ya exista (filas deslizables, el gráfico, los campos) y ante los bordes de la pantalla.
+- **La bandeja no dice quién anotó**: el push de un movimiento sigue diciendo lo de siempre («… anotó una compra…», no se tocó), pero en la bandeja queda «Se anotó una compra…» (`push.notificar(…, bandeja=)`). Las piedritas y las firmas del libro de cumbre sí llevan su nombre: son gestos firmados que la app ya enseña con nombre. La fila se escribe **una vez por cuenta, al avisar** (también para el aparato que duerme: lo guardado no la repite al salir).
+- **«Lo que espera» cuenta la cola entera**: el nodo arma ocho bloques y en el último junta lo que sobra; el total sale del tamaño de ese último.
+- **En el gráfico, la caída que llega hasta hoy se dibuja siempre**, por fina que sea (las demás de menos de 4 px se omiten cuando hay más de tres).
 - **La bandeja de avisos (66) guarda en el servidor** (visto bueno del coordinador): los últimos avisos enviados a cada cuenta, texto y fecha, sin secretos, cada cuenta solo los suyos; migración 20.
 - **Descartados** (visto bueno del coordinador): 11, 5, 32, 42 y 71, con su motivo en la tabla.
 

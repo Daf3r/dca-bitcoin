@@ -4998,7 +4998,7 @@ try {
         });
         const m = await menu();
         eq(m.map((g) => g.grupo), ['El libro', 'Este dispositivo', 'Administrar'], '20·cuenta: tres grupos, en orden');
-        eq(m[0].items, ['historia', 'montana', 'cumple'], '20·cuenta: «El libro» (historia y medallas, nombre de la montaña, cumpleaños)');
+        eq(m[0].items, ['historia', 'montana', 'cumple', 'novedades'], '20·cuenta: «El libro» (historia y medallas, nombre de la montaña, cumpleaños y, desde el 69, qué hay de nuevo)');
         ok(m[1].items[0] === 'avisos' && ['tema', 'letra', 'contraste', 'ganancia', 'efectos', 'madrugada', 'pestanas', 'tv', 'titulo', 'sonido'].every((x) => m[1].items.includes(x)), `20·cuenta: «Este dispositivo» (${m[1].items.join(', ')})`);
         eq(m[2].items, ['clave', 'sesiones', 'historial', 'datos', 'enlaces', 'sistema', 'salir', 'salir-todas'], '20·cuenta: «Administrar» y, al final, salir («Cerrar» va arriba desde el campamento 62)');
         ok(await a.p.locator('#dc-menu [data-previa]').count() === 0, '20·cuenta: la vista previa ya no está en el menú');
@@ -10022,6 +10022,45 @@ try {
       ok(r3.length === 2 && r3.every((x) => x.every(Boolean)), `69·rareza R3: «Salir» y «Salir en todos los dispositivos» son dos píldoras enteras con su filo (${JSON.stringify(r3)})`);
       await de.ctx.close();
       // A 320 px como lectora (sin «Anotar») y acostado (sin farolero, como el farol)
+      // ---- (rareza) En escritorio el aviso nunca tapa la barra de pestañas ni «Anotar compra» (con la página arriba, la barra anda por abajo)
+      {
+        const d2 = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+        await cerrar(d2.p);
+        await d2.p.evaluate(() => { scrollTo(0, 0); window.dispatchEvent(new CustomEvent('libro:red', { detail: { estado: 'reintentando' } })); });
+        await d2.p.waitForSelector('#aviso:not([hidden])', { timeout: 5000 });
+        await d2.p.waitForTimeout(500);
+        const av = await d2.p.evaluate(() => {
+          const c = (el) => el.getBoundingClientRect(), a = c(document.getElementById('aviso')), toca = (r) => r.width > 0 && r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top;
+          const barra = c(document.getElementById('barra')), anotar = c(document.getElementById('anotar'));
+          return { aviso: [Math.round(a.top), Math.round(a.bottom)], barra: [Math.round(barra.top), Math.round(barra.bottom)], alto: innerHeight, pisaBarra: toca(barra), pisaAnotar: toca(anotar), dentro: a.top >= 0 && a.bottom <= innerHeight };
+        });
+        ok(!av.pisaBarra && !av.pisaAnotar && av.dentro, `69·rareza: a 1440 px el aviso no tapa la barra de pestañas ni «Anotar compra» y cabe en la ventana (${JSON.stringify(av)})`);
+        await d2.p.evaluate(() => window.dispatchEvent(new CustomEvent('libro:red', { detail: { estado: 'bien' } })));
+        await d2.ctx.close();
+      }
+      // ---- (4) Mientras cargan las compras, `html[data-carga]` (el farolero da pasitos); al llegar, se quita
+      {
+        const c4 = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } });
+        await c4.p.route('**/api/compras', async (r) => { await new Promise((z) => setTimeout(z, 1500)); await r.continue(); });
+        await c4.p.reload({ waitUntil: 'domcontentloaded' });
+        await c4.p.waitForFunction(() => document.documentElement.hasAttribute('data-carga'), null, { timeout: 5000 });
+        const pasos = await c4.p.evaluate(() => { const o = document.querySelector('.pe-oso'); return o ? getComputedStyle(o).display !== 'none' : false; });
+        await c4.p.waitForFunction(() => !document.documentElement.hasAttribute('data-carga'), null, { timeout: 15_000 });
+        ok(pasos && await c4.p.evaluate(() => !document.querySelector('.carga-oso') || document.querySelector('.carga-oso').getClientRects().length === 0 || !document.body.contains(document.querySelector('.carga-oso'))), '69·carga: mientras cargan las compras hay `data-carga` con el osito del dock a la vista; al llegar, se quita y no queda osito de carga en la lista');
+        await c4.ctx.close();
+      }
+      // ---- (67) La tarjeta de «Qué hay de nuevo» cabe entera en 360×640 con su historial plegado (la regla de `CAMBIOS`)
+      {
+        const n3 = await entrar(navegador, srv, LECTOR, { hora: 10, pestanas: true, viewport: { width: 360, height: 640 } });
+        await cerrar(n3.p);
+        await n3.p.click('#cuenta-btn');
+        await n3.p.click('#d-cuenta [data-cuenta="novedades"]');
+        await n3.p.waitForSelector('#d-cambios[open]', { timeout: 5000 });
+        await n3.p.waitForTimeout(400);
+        const cabe = await n3.p.evaluate(() => { const d = document.getElementById('d-cambios'), r = d.getBoundingClientRect(), b = document.getElementById('cam-ok').getBoundingClientRect(); return { sinBarra: d.scrollHeight <= d.clientHeight + 1, dentro: r.top >= 0 && r.bottom <= innerHeight, boton: b.bottom <= innerHeight, n: document.querySelectorAll('#cam-lista li').length, alto: Math.round(r.height) }; });
+        ok(cabe.sinBarra && cabe.dentro && cabe.boton && cabe.n >= 3 && cabe.n <= 6, `69·novedades: a 360×640 la tarjeta cabe entera, sin desplazarse, con su historial plegado (${JSON.stringify(cabe)})`);
+        await n3.ctx.close();
+      }
       const b = await entrar(navegador, srv, LECTOR, { hora: 21, pestanas: true, viewport: { width: 320, height: 568 } }, () => { try { localStorage.setItem('libro.efectos', 'ninguno'); } catch { /* sin almacenamiento */ } });
       await cerrar(b.p);
       await b.p.click('#pestanas [data-pestana="movimientos"]');

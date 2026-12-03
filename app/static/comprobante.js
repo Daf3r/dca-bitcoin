@@ -1,4 +1,4 @@
-import { comprobante, entero, fechaEscrita, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoPiedritas, usd, usd0, usdSigno } from './lib.js';
+import { comprobante, entero, fechaEscrita, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoMinado, textoPiedritas, usd, usd0, usdSigno } from './lib.js';
 import { apacheta } from './arte.js';
 import { selloSemana } from './arte-sellos.js';
 import { copiarTexto } from './copiar.js';
@@ -58,11 +58,10 @@ function pintarTx(txid) {
     if (d?.estado !== 'confirmada' || !d.bloque || caja.querySelector('.cp-tx-dl')) return;
     const dl = nodo('dl', 'cp-tx-dl');
     fila(dl, 'Bloque', entero(d.bloque));
-    if (d.hora) fila(dl, 'Minado', HORA_BLOQUE.format(new Date(d.hora * 1000)).replace(',', ' ·'));
+    if (d.hora) fila(dl, 'Minado', textoMinado(d.hora));
     cab.after(dl);
   });
 }
-const HORA_BLOQUE = new Intl.DateTimeFormat('es-SV', { timeZone: 'America/El_Salvador', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: false });
 /** Un aviso corto dentro del comprobante (el aviso de la página queda detrás del diálogo). */
 function avisarEnPapel(texto) {
   const a = $('cp-aviso');

@@ -1459,6 +1459,12 @@ export function textoSubida(s, primero = false) {
   const d = `${entero(s.dias)} ${s.dias === 1 ? 'día' : 'días'}`;
   return primero ? `a ${d} de empezar` : `${d} de subida`;
 }
+const HORA_BLOQUE = new Intl.DateTimeFormat('es-SV', { timeZone: 'America/El_Salvador', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' });
+/**
+ * «3 dic 2026 · 0:13»: cuándo se minó un bloque, en la hora de El Salvador y con reloj de 0 a 23 (nunca «24:13»).
+ * @param {number} ts segundos
+ */
+export const textoMinado = (ts) => HORA_BLOQUE.format(new Date(ts * 1000)).replace(',', ' ·').replace(/(^|\D)24:/, '$10:');
 export const textoSello = (s) => `Sello de ${s.m >= 1e8 ? s.nombre : `${s.nombre} sats`}, cruzado el ${fechaLarga(s.fecha)}${s.compra ? ` con una compra de ${entero(s.compra.sats)} sats` : ''}`;
 
 // ---------------------------------------------------------------------------------------------
