@@ -58,7 +58,7 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 ### D · Anotar
 | # | Idea | Estado | Nota |
 |---|---|---|---|
-| 36⭐ | «Repetir la última compra» | pendiente | Hay «Compra de siempre» (`hoja.js`): se mira si se suma o la sustituye. |
+| 36⭐ | «Repetir la última compra» | **hecho** | `#h-repetir` en la hoja: «Repetir la última: $N ≈ M sats · etiquetas»: los dólares de tu última compra a sats de hoy, con sus etiquetas y su marca de extra. Solo rellena (queda como estimación, pide confirmar o escribir lo real); no sugiere comprar. Si es la misma cifra que la «Compra de siempre» y no trae nada más, sale solo una. |
 | 37⭐ | Atajos al mantener pulsado el icono (`shortcuts`) | pendiente | |
 | 38 | Recordar la última wallet y etiquetas | pendiente | |
 | 39 | Sugerir etiquetas ya usadas | ya existía | `#h-etq-lista` (idea 56 del roadmap viejo). |
@@ -115,6 +115,7 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 | 74 | Estados de error con camino claro | pendiente | |
 
 ## Decidido (campamento 69: no se vuelve a preguntar)
+- **Criterio de todo el campamento (pedido del dueño): «oso polar friendly»**. La app es cálida, amable y de la familia, con los osos como compañía. Microtextos breves y con cariño en errores, vacíos, cargas y confirmaciones, siempre informando, nunca recomendando ni presionando, sin colores de alarma; gestos suaves (guiño, saludo, bufanda, cobija), sin burlarse ni celebrar de más; nada frío ni técnico para quien solo mira (la voz del lector sigue); cada pieza nueva, de la misma familia (mismos osos, misma paleta cálida, mismas esquinas suaves). Lo «pro» viene de la limpieza y el cuidado, no de la frialdad.
 - **Un solo guía**: el osito del farol es el mismo personaje en toda la interfaz (el dock, la primera vez de «Anotar», las cargas, sin conexión). El oso grande, el del libro, es el que sella.
 - **El farolero no tapa cifras**: no lleva loma ni fondo propio; el suelo del dock sube lo que mide el osito y lo que pasa por detrás llega ya fundido con el fondo.
 - **El lacre es granate** (el de los sellos de «Tu historia»), no un rojo de aviso.

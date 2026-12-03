@@ -9955,7 +9955,42 @@ try {
       await a.p.click('#aviso-btn');
       await a.p.waitForFunction(() => /Deshecho/.test(document.getElementById('aviso').innerText), null, { timeout: 10_000 });
       eq(await a.p.evaluate(() => document.getElementById('aviso-sello').hidden), true, '69·sello: lo deshecho ya no lleva sello (solo lo recién anotado)');
+      // ---- (36) «Repetir la última»: los dólares de la última compra, con sus etiquetas, a sats de hoy; solo rellena (queda como estimación)
+      const hoy69 = await a.p.evaluate(() => document.getElementById('h-fecha').max || new Date().toISOString().slice(0, 10));
+      eq(await a.p.evaluate(async (fecha) => (await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha, monto: 33, sats: 41000, tipo: 'compra', etiquetas: ['regalo'] }) })).status, hoy69), 201, '69·repetir: (se anota una compra de $33 con la etiqueta «regalo»)');
+      await a.p.reload();
+      await a.p.waitForTimeout(2500);
+      await cerrar(a.p);
+      await a.p.click('#anotar');
+      await a.p.waitForSelector('#hoja.abierta');
+      const rep = await a.p.evaluate(() => { const b = document.getElementById('h-repetir'), h = document.getElementById('h-habitual'); return { visto: !b.hidden, texto: b.innerText, alto: b.getBoundingClientRect().height, clase: b.className, siempre: !h.hidden }; });
+      ok(rep.visto && /^Repetir la última: \$33 ≈ [\d,]+ sats · regalo$/.test(rep.texto) && rep.alto >= 47.5 && /enlace/.test(rep.clase), `69·repetir: la hoja ofrece repetir la última, con su cifra y su etiqueta, como un enlace de 48 px (${JSON.stringify(rep)})`);
+      await a.p.click('#h-repetir');
+      const tras = await a.p.evaluate(() => ({ sats: document.getElementById('h-sats').value, est: document.getElementById('h-sats').dataset.estimado, etq: document.getElementById('h-etq').value, abierto: document.getElementById('h-avanzado').open, hoja: document.getElementById('hoja').classList.contains('abierta') }));
+      ok(/^[\d,]+$/.test(tras.sats) && tras.est === '1' && tras.etq === 'regalo' && tras.abierto && tras.hoja, `69·repetir: solo rellena la hoja (sats estimados, la etiqueta, lo plegado abierto) y no guarda nada (${JSON.stringify(tras)})`);
+      await a.p.keyboard.press('Escape');
+      await a.p.waitForTimeout(500);
       await a.ctx.close();
+      // ---- (37) Los atajos del icono: `?ir=` abre donde toca y limpia la dirección
+      const man = await (await fetch(`${srv.url}/manifest.webmanifest`)).json();
+      eq(man.shortcuts.map((x) => [x.short_name, x.url]), [['Anotar', '/?ir=anotar'], ['Historia', '/?ir=historia'], ['La red', '/?ir=red']], '69·atajos: el manifiesto trae los tres atajos del icono');
+      const at = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } });
+      await cerrar(at.p);
+      await at.p.goto(`${srv.url}/?ir=anotar`);
+      await at.p.waitForSelector('#hoja.abierta', { timeout: 15_000 });
+      ok(await at.p.evaluate(() => location.search === ''), '69·atajos: «Anotar» abre la hoja a quien anota y la dirección queda limpia');
+      await at.p.goto(`${srv.url}/?ir=historia`);
+      await at.p.waitForFunction(() => document.getElementById('principal').dataset.pestana === 'historia', null, { timeout: 10_000 });
+      ok(await at.p.evaluate(() => location.search === '' && document.querySelector('#pestanas [aria-current="true"]').dataset.pestana === 'historia'), '69·atajos: «Historia» abre su pestaña');
+      await at.p.goto(`${srv.url}/?ir=red`);
+      await at.p.waitForFunction(() => { const r = document.getElementById('red'); return document.getElementById('principal').dataset.pestana === 'graficos' && !r.hidden && r.getBoundingClientRect().top < innerHeight * 0.5; }, null, { timeout: 20_000 });
+      ok(true, '69·atajos: «La red» abre «Gráficos» y baja hasta «Pulso de la red»');
+      await at.ctx.close();
+      const al = await entrar(navegador, srv, LECTOR, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } });
+      await al.p.goto(`${srv.url}/?ir=anotar`);
+      await al.p.waitForTimeout(4500);
+      ok(await al.p.evaluate(() => document.getElementById('hoja').hidden && location.search === ''), '69·atajos: a quien solo mira, «Anotar» le abre la app de siempre (sin hoja)');
+      await al.ctx.close();
       // A 320 px como lectora (sin «Anotar») y acostado (sin farolero, como el farol)
       const b = await entrar(navegador, srv, LECTOR, { hora: 21, pestanas: true, viewport: { width: 320, height: 568 } }, () => { try { localStorage.setItem('libro.efectos', 'ninguno'); } catch { /* sin almacenamiento */ } });
       await cerrar(b.p);

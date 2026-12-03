@@ -77,7 +77,7 @@ export function abrirHoja(id = null, tipoInicial = 'compra') {
   H.etq = (c?.etiquetas ?? []).join(', ');
   H.extra = !!c?.extra;
   H.sentido = 'a_wallet';
-  H.wallet = '';
+  H.wallet = walletDeSiempre();
   H.walletNueva = '';
   H.comision = '';
   const b = !c && tipoInicial === 'compra' ? leerBorrador() : null;
@@ -179,6 +179,37 @@ function pintarDinero(d) {
 function compraDeSiempre() {
   const usdHabitual = S.precio ? montoHabitual(R.items) : null;
   return usdHabitual ? { usd: usdHabitual, sats: Math.round((usdHabitual / S.precio) * 1e8) } : null;
+}
+/**
+ * (Campamento 69 · 36) «Repetir la última»: los dólares de tu última compra convertidos a sats con el precio de hoy, con sus etiquetas
+ * y su marca de «extra». Solo rellena la hoja (una estimación hasta que escribas lo real, como la «compra de siempre»): no sugiere
+ * comprar ni cuándo. Sale de las compras del libro, no del aparato.
+ */
+function ultimaCompra() {
+  let u = null;
+  for (const c of S.compras) if (c.tipo === 'compra' && !c.anulada_ts && c.monto > 0 && (!u || c.fecha > u.fecha || (c.fecha === u.fecha && c.id > u.id))) u = c;
+  return u && S.precio ? { usd: u.monto, sats: Math.round((u.monto / S.precio) * 1e8), etq: u.etiquetas ?? [], extra: !!u.extra } : null;
+}
+$('h-repetir').addEventListener('click', () => {
+  const u = ultimaCompra();
+  if (!u) return;
+  Object.assign(H, { sats: String(u.sats), usd: '', precio: '', manda: '', estimado: true, etq: u.etq.join(', '), extra: u.extra });
+  $('h-sats').value = entero(u.sats);
+  $('h-etq').value = H.etq;
+  $('h-extra').checked = H.extra;
+  if (H.etq || H.extra) $('h-avanzado').open = true;
+  fijarFecha(hoyISO());
+  limpiarError();
+  pintarHoja();
+  guardarBorrador();
+  $('h-sats').focus();
+  $('h-sats').select();
+});
+/** (69 · 38) La wallet del último traslado, si sigue activa: es la que se propone en el siguiente (se puede cambiar). */
+function walletDeSiempre() {
+  let u = null;
+  for (const t of S.traslados ?? []) if (!t.anulada_ts && (!u || t.fecha > u.fecha || (t.fecha === u.fecha && t.id > u.id))) u = t;
+  return u?.wallet_id && walletsActivas().some((w) => w.id === u.wallet_id) ? String(u.wallet_id) : '';
 }
 $('h-habitual').addEventListener('click', () => {
   const h = compraDeSiempre();
@@ -291,8 +322,11 @@ function pintarHoja() {
   const d = datosHoja();
   camposSegunTipo(d);
   const h = H.tipo === 'compra' && !H.editando ? compraDeSiempre() : null;
+  const u = H.tipo === 'compra' && !H.editando ? ultimaCompra() : null;
   $('h-habitual').hidden = !h;
   if (h) $('h-habitual').textContent = `Compra de siempre: ${usd0(h.usd)} ≈ ${entero(h.sats)} sats`;
+  $('h-repetir').hidden = !u || (!!h && usd0(u.usd) === usd0(h.usd) && !u.etq.length && !u.extra); // la misma cifra y nada más: basta «Compra de siempre»
+  if (u) $('h-repetir').textContent = `Repetir la última: ${usd0(u.usd)} ≈ ${entero(u.sats)} sats${u.etq.length ? ` · ${u.etq.join(', ')}` : ''}${u.extra ? ' · extra' : ''}`;
   $('h-sats').dataset.estimado = H.estimado ? '1' : '';
   if (H.tipo === 'traslado') return pintarHojaTraslado();
   pintarDinero(d);
