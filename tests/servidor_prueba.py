@@ -284,6 +284,14 @@ auth.crear_usuario(conn, "Ana", "lectora-de-prueba", "lector", "prueba")
 if esc in ("anio", "largo"):  # una carta que ya se abrió (campamento 15A), para probar cómo se lee
     conn.execute("INSERT INTO capsulas (texto, abre_fecha, creado, autor) VALUES (?, ?, ?, ?)",
                  ("Querida familia:\n\nSi leen esto, ya llegamos lejos.\nCon cariño, papá", (HOY - timedelta(days=20)).isoformat(), 1_700_000_000, "Daf3r"))
+if esc == "mil":  # (campamento 69) la bandeja: avisos que ya le llegaron a cada cuenta (los de la lectora no los ve el admin)
+    import time as _t
+    _ids = {r[1]: r[0] for r in conn.execute("SELECT id, nombre FROM usuarios")}
+    for quien, cat, texto, hace in (("Ana", "movimiento", "Se anotó una compra de 25,000 sats. El valle amaneció despejado.", 3 * 86400),
+                                    ("Ana", "hito", "El libro cruzó la etapa de 3.5M sats.", 26 * 3600),
+                                    ("Ana", "diario", "Ya está el Diario del domingo.", 2 * 3600),
+                                    ("Daf3r", "recordatorio", "Esta semana aún no hay compra anotada.", 5 * 3600)):
+        conn.execute("INSERT INTO avisos_enviados (usuario_id, categoria, texto, ts) VALUES (?, ?, ?, ?)", (_ids[quien], cat, texto, int(_t.time()) - hace))
 conn.commit()
 conn.close()
 # (Campamento 61) Con varias pruebas a la vez, dos servidores podrían pedir el mismo puerto: el segundo no arranca y su prueba hablaría

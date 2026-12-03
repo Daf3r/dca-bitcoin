@@ -1227,6 +1227,15 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
 .av-horario input { width: 100%; min-height: var(--toque); padding: 0 12px; border: 1.5px solid var(--campo-filo); border-radius: 12px; background: var(--fondo); color: var(--txt); font: inherit; }
 .av-horario input:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
 .av-horario > label[for] { display: block; }
+/* (69 · 66) La bandeja: lo último que llegó a esta cuenta, en renglones de papel (el tipo y hace cuánto, en pequeño; el texto, debajo). */
+.av-bandeja { display: grid; gap: 8px; margin: 14px 0 0; }
+.av-bandeja[hidden], .av-b-lista[hidden] { display: none; }
+.av-bandeja h3 { margin: 0; font: 650 1rem var(--sans); }
+.av-b-lista { list-style: none; margin: 0; padding: 0; display: grid; }
+.av-b-lista li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--s3); }
+.av-b-lista li:first-child { border-top: 0; padding-top: 2px; }
+.av-b-lista small { font: 600 0.8125rem/1.3 var(--sans); color: var(--txt2); }
+.av-b-lista span { font-size: 0.9375rem; line-height: 1.4; overflow-wrap: anywhere; }
 .av-prueba { display: grid; gap: 6px; margin: 10px 0 0; }
 .av-prueba[hidden] { display: none; }
 .av-prueba button { min-height: var(--toque); padding: 0 16px; border: 1.5px solid var(--s3); border-radius: 12px; background: var(--s2); color: var(--txt); font: inherit; font-weight: 600; }

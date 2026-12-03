@@ -1,4 +1,4 @@
-import { cumpleHoy, entero, fechaLarga, nombreHito, primeraCompra, saludoTalDia, talDiaComoHoy, textoCumple, usd, usd0 } from './lib.js';
+import { cumpleHoy, entero, fechaLarga, haceRato, nombreHito, primeraCompra, saludoTalDia, talDiaComoHoy, textoCumple, usd, usd0 } from './lib.js';
 import { montarAvisos } from './avisos.js';
 import { cambiosPendientes, mostrarCambios } from './cambios.js';
 import { fijarSonido, sonar, sonidoActivo } from './sonido.js';
@@ -309,6 +309,28 @@ async function cargarHistorial(mas = false) {
 }
 $('hist-mas').addEventListener('click', () => cargarHistorial(true));
 const avisosUI = montarAvisos(api);
+/**
+ * (Campamento 69, idea 66) La bandeja de avisos: lo último que el servidor le mandó a esta cuenta (`GET /api/avisos`: categoría, texto y
+ * cuándo), del más nuevo al más viejo. Solo lo suyo; el aparato no guarda nada. El texto entra con `textContent`.
+ */
+const TIPO_AVISO = { movimiento: 'Movimiento', hito: 'Etapa', recordatorio: 'Recordatorio', txid: 'TXID', respaldo: 'Respaldo', resguardo: 'Revisión', diario: 'Diario', wallet: 'Wallet' };
+async function pintarBandeja() {
+  const caja = $('av-bandeja'), ul = $('av-b-lista');
+  let lista = null;
+  try { lista = (await api('/api/avisos')).avisos; } catch { /* sin conexión: la bandeja no sale; lo demás de la vista sigue */ }
+  caja.hidden = !Array.isArray(lista);
+  if (caja.hidden) return;
+  const ahora = Date.now() / 1000;
+  ul.replaceChildren(...lista.slice(0, 12).map((a) => {
+    const li = document.createElement('li'), t = document.createElement('span'), m = document.createElement('small');
+    t.textContent = a.texto;
+    m.textContent = `${TIPO_AVISO[a.categoria] ?? 'Aviso'} · ${haceRato(ahora - a.ts)}`;
+    li.append(m, t);
+    return li;
+  }));
+  ul.hidden = !lista.length;
+  $('av-b-vacia').hidden = Boolean(lista.length);
+}
 // Tras entrar: una sola vez por dispositivo se ofrece activar los avisos. Los lectores primero ven su bienvenida.
 export async function ofrecerAvisos() {
   if (avisosOfrecidos || !S.rol || !S.cargado || document.querySelector('dialog[open]') || enTV() || enMedir()) return;
@@ -347,7 +369,7 @@ dCuenta.addEventListener('click', async (e) => {
   else if (accion === 'sistema') irA('sistema', pintarSistema);
   else if (accion === 'sesiones') irA('sesiones', pintarSesiones);
   else if (accion === 'enlaces') irA('enlaces', () => { $('en-nuevo').hidden = true; pintarEnlaces(); });
-  else if (accion === 'avisos') irA('avisos', () => avisosUI.refrescar());
+  else if (accion === 'avisos') irA('avisos', () => { avisosUI.refrescar(); pintarBandeja(); });
   else if (accion === 'salir' || accion === 'salir-todas') {
     try { await api('/api/logout', { metodo: 'POST', cuerpo: { todas: accion === 'salir-todas' } }); } catch { /* da igual: se sale */ }
     location.replace('/login');

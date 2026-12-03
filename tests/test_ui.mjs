@@ -10000,6 +10000,14 @@ try {
       await b.p.waitForTimeout(500);
       const ob = await b.p.evaluate(() => { const n = document.getElementById('pestanas'), s = n.querySelector('.pe-oso svg').getBoundingClientRect(), i = n.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), fa = n.querySelector('.oso-llama').getBoundingClientRect(); return { d: Math.abs(fa.left + fa.width / 2 - i.left - i.width / 2), dentro: s.left >= 0 && s.right <= innerWidth, anim: getComputedStyle(n.querySelector('.pe-oso svg')).animationName, trans: getComputedStyle(n.querySelector('.pe-oso')).transitionDuration }; });
       ok(ob.d < 2.5 && ob.dentro && ob.anim === 'none' && ob.trans === '0s', `69·farolero: a 320 px, para quien solo mira y sin efectos, está en su pestaña sin andar (${JSON.stringify(ob)})`);
+      // ---- (66) La bandeja de avisos: en «Tu cuenta → Avisos», lo último que le llegó a esta cuenta (solo lo suyo), del más nuevo al más viejo
+      await b.p.click('#cuenta-btn');
+      await b.p.click('#d-cuenta [data-cuenta="avisos"]');
+      await b.p.waitForSelector('#av-bandeja:not([hidden]) li', { timeout: 10_000 });
+      const ban = await b.p.evaluate(() => ({ t: document.getElementById('av-b-t').innerText, filas: [...document.querySelectorAll('#av-b-lista li')].map((li) => li.innerText.replace(/\s+/g, ' ').trim()), vacia: document.getElementById('av-b-vacia').hidden, ancho: document.getElementById('av-bandeja').scrollWidth <= document.getElementById('av-bandeja').clientWidth + 1 }));
+      ok(ban.t === 'Lo último que te llegó' && ban.filas.length === 3 && /^Diario · hace 2 h Ya está el Diario del domingo\.$/.test(ban.filas[0]) && /^Etapa · hace 26 h /.test(ban.filas[1]) && /^Movimiento · hace 3 días Se anotó una compra/.test(ban.filas[2]) && ban.vacia && ban.ancho && !ban.filas.some((x) => /Esta semana/.test(x)), `69·bandeja: la lectora lee sus tres avisos, el más nuevo arriba, con su tipo y hace cuánto, sin los de otra cuenta y sin desbordar a 320 px (${JSON.stringify(ban)})`);
+      await b.p.keyboard.press('Escape');
+      await b.p.waitForTimeout(400);
       // ---- (6) Sin señal: el aviso tranquiliza y el mismo osito espera arropado en él (el del dock no está: un solo guía a la vez)
       await b.p.evaluate(() => window.dispatchEvent(new CustomEvent('libro:red', { detail: { estado: 'reintentando' } })));
       await b.p.waitForTimeout(500);

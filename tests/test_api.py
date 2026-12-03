@@ -1660,6 +1660,7 @@ _disco_ori = avisos.shutil.disk_usage
 enviados.clear()
 avisos.shutil.disk_usage = lambda ruta: _du(100 * 1024**3, 50 * 1024**3, 50 * 1024**3)
 check(avisos._disco(cx) is False and not enviados, "con espacio de sobra no avisa")
+server._meta_poner(cx, "aviso_disco_dia", ""); cx.commit()  # (69) si el disco de la máquina de pruebas anda justo, un ciclo anterior ya dejó la marca de hoy
 avisos.shutil.disk_usage = lambda ruta: _du(100 * 1024**3, 100 * 1024**3 - 500 * 1024**2, 500 * 1024**2)
 check(avisos._disco(cx) is True and enviados[0][1]["etiqueta"] == "disco" and "500 MB" in enviados[0][1]["cuerpo"], f"con 500 MB libres avisa {enviados}")
 check(avisos._disco(cx) is False and len(enviados) == 1, "el aviso de disco sale una vez al día")
@@ -3019,7 +3020,7 @@ check(_cols59 == {"meta", "dia", "compra_id"}, f"la migración 19 crea hitos_cel
 check(not _cols59 & {"usuario", "usuario_id", "quien", "ip", "visto", "visto_ts", "abierto"}, "la marca no guarda quién la vio, quién abrió ni cuándo")
 server._m_hitos_celebrados(_c59); server._m_hitos_celebrados(_c59); _c59.commit()
 check({r[1] for r in _c59.execute("PRAGMA table_info(hitos_celebrados)")} == _cols59, "la migración 19 es idempotente (dos veces, la misma tabla)")
-check(server.MIGRACIONES_ESQUEMA[-1][0] == 19 and server.MIGRACIONES_ESQUEMA[-1][2] is server._m_hitos_celebrados, "la 19 va al final")
+check(server.MIGRACIONES_ESQUEMA[18][0] == 19 and server.MIGRACIONES_ESQUEMA[18][2] is server._m_hitos_celebrados and server.MIGRACIONES_ESQUEMA[-1][0] == 20 and server.MIGRACIONES_ESQUEMA[-1][2] is server._m_avisos_enviados, "la 19 sigue en su sitio y la 20 (campamento 69) va al final")
 _c59.close()
 # Una base vieja (en la 18, sin la tabla ni su fila de `esquema`): al arrancar se aplica solo la 19
 _ruta59 = os.path.join(tmp, "sin19.db")
@@ -3029,7 +3030,7 @@ _ant_db = server.DB_PATH
 try:
     server.DB_PATH = _ruta59
     _cm = server.connect()
-    check(server.migrar(_cm) == [19] and server.version_esquema(_cm) == 19 and _cm.execute("SELECT COUNT(*) FROM hitos_celebrados").fetchone()[0] == 0,
+    check(server.migrar(_cm) == [19] and server.version_esquema(_cm) == server.VERSION_ESQUEMA and _cm.execute("SELECT COUNT(*) FROM hitos_celebrados").fetchone()[0] == 0,
           "una base en la versión 18 aplica solo la 19 (y la tabla nace vacía: lo de antes lo cubre el saldo más alto)")
     check(server.migrar(_cm) == [], "y otra vez no aplica nada")
     _cm.close()
@@ -3325,5 +3326,46 @@ finally:
 for _py in sorted(_glob0.glob(os.path.join(APP, "*.py"))):
     _t60 = open(_py, encoding="utf-8").read()
     check(not re.search(r"mempool\.space/api|blockstream\.info/api|mempool\.emzy|https://[\w.-]*mempool[\w.-]*\.\w+/api", _t60), f"{os.path.basename(_py)}: sin la dirección de un servidor público de la red")
+
+# ------------------------------------------------------------------ (Campamento 69, idea 66) la bandeja de avisos
+# Migración 20: idempotente; una base en la 19 aplica solo la 20 y la tabla nace vacía.
+import tempfile as _tmp69
+_ruta69 = os.path.join(_tmp69.mkdtemp(), "v19.db")
+_src = server.connect(); _cm = sqlite3.connect(_ruta69); _src.backup(_cm); _src.close()
+_cm.execute("DROP TABLE avisos_enviados"); _cm.execute("DELETE FROM esquema WHERE version = 20"); _cm.commit(); _cm.close()
+_ant_db = server.DB_PATH
+try:
+    server.DB_PATH = _ruta69
+    _cm = server.connect()
+    check(server.migrar(_cm) == [20] and server.version_esquema(_cm) == 20 and _cm.execute("SELECT COUNT(*) FROM avisos_enviados").fetchone()[0] == 0,
+          "una base en la versión 19 aplica solo la 20 (la bandeja nace vacía)")
+    check(server.migrar(_cm) == [], "y otra vez no aplica nada")
+    server._m_avisos_enviados(_cm); _cm.commit()
+    check(_cm.execute("SELECT COUNT(*) FROM avisos_enviados").fetchone()[0] == 0, "la migración 20 es idempotente")
+    _cm.close()
+finally:
+    server.DB_PATH = _ant_db
+# Lo que se manda queda en la bandeja de su cuenta (una fila por cuenta, no por aparato), y cada quien ve solo lo suyo.
+_c69 = server.connect()
+_c69.execute("DELETE FROM avisos_enviados"); _c69.commit()
+auth.crear_usuario(_c69, "Luz69", "clave-de-luz-2069", "lector", "prueba"); auth.crear_usuario(_c69, "Sol69", "clave-de-sol-2069", "lector", "prueba")
+_u69 = {r["nombre"]: r["id"] for r in _c69.execute("SELECT id, nombre FROM usuarios")}
+_dest69 = [{"id": 900001, "usuario_id": _u69["Luz69"], "endpoint": "https://fcm.googleapis.com/x1", "p256dh": "k", "auth": "a"},
+           {"id": 900002, "usuario_id": _u69["Luz69"], "endpoint": "https://fcm.googleapis.com/x2", "p256dh": "k", "auth": "a"}]
+push.enviar_ahora(_c69, "movimiento", "Libro DCA", "Se anotó una compra de 25,000 sats.", "mov-69", destinos=_dest69)
+check(_c69.execute("SELECT COUNT(*) FROM avisos_enviados").fetchone()[0] == 1, "dos aparatos de la misma cuenta: una sola fila en la bandeja")
+for _i in range(push.MAX_BANDEJA + 5):
+    push.anotar_en_bandeja(_c69, "hito", f"aviso {_i}", _dest69[:1])
+_b69 = push.bandeja(_c69, _u69["Luz69"])
+check(len(_b69) == push.MAX_BANDEJA and _b69[0]["texto"] == f"aviso {push.MAX_BANDEJA + 4}" and set(_b69[0]) == {"categoria", "texto", "ts"},
+      "la bandeja guarda los últimos 30, del más nuevo al más viejo, y solo categoría, texto y cuándo")
+check(push.bandeja(_c69, _u69["Sol69"]) == [], "la bandeja de otra cuenta sigue vacía")
+push.anotar_en_bandeja(_c69, "hito", "sin cuenta", [{"id": 1}])
+check(len(push.bandeja(_c69, _u69["Luz69"])) == push.MAX_BANDEJA, "un destino sin cuenta no anota nada")
+_c69.close()
+_r69 = cliente("Luz69", "clave-de-luz-2069").get("/api/avisos")
+check(_r69.status_code == 200 and len(_r69.get_json()["avisos"]) == push.MAX_BANDEJA and "no-store" in _r69.headers.get("Cache-Control", ""), "GET /api/avisos: la lectora ve los suyos, sin caché")
+check(cliente("Sol69", "clave-de-sol-2069").get("/api/avisos").get_json() == {"avisos": []}, "GET /api/avisos: otra cuenta no ve los de la primera")
+check(server.app.test_client().get("/api/avisos").status_code == 401, "GET /api/avisos: sin sesión, 401")
 
 print("OK", ok, "comprobaciones")

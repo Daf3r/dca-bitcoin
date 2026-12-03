@@ -446,10 +446,10 @@ def destinatarios(conn: sqlite3.Connection, categoria: str) -> list[dict[str, An
     roles = ("admin", "lector") if rol == "todos" else (rol,)
     out = []
     for r in conn.execute(
-            "SELECT s.id, s.endpoint, s.p256dh, s.auth, s.prefs, u.rol FROM suscripciones s "
+            "SELECT s.id, s.usuario_id, s.endpoint, s.p256dh, s.auth, s.prefs, u.rol FROM suscripciones s "
             f"JOIN usuarios u ON u.id = s.usuario_id WHERE u.activo = 1 AND u.rol IN ({','.join('?' * len(roles))})", roles):
         if prefs_efectivas(r["prefs"], r["rol"]).get(categoria):
-            out.append({"id": r["id"], "endpoint": r["endpoint"], "p256dh": r["p256dh"], "auth": r["auth"], "horario": horario_de(r["prefs"]),
+            out.append({"id": r["id"], "usuario_id": r["usuario_id"], "endpoint": r["endpoint"], "p256dh": r["p256dh"], "auth": r["auth"], "horario": horario_de(r["prefs"]),
                         "umbral": umbral_de(r["prefs"])})
     return out
 
@@ -457,6 +457,31 @@ def destinatarios(conn: sqlite3.Connection, categoria: str) -> list[dict[str, An
 def destinatario(conn: sqlite3.Connection, sus_id: int, categoria: str) -> dict[str, Any] | None:
     """Un dispositivo concreto si sigue suscrito, su cuenta está activa y tiene esa categoría encendida."""
     return next((d for d in destinatarios(conn, categoria) if d["id"] == sus_id), None)
+
+
+MAX_BANDEJA = 30  # avisos que se guardan por cuenta (la bandeja de la app, campamento 69)
+
+
+def anotar_en_bandeja(conn: sqlite3.Connection, categoria: str, cuerpo: str, destinos: list[dict[str, Any]]) -> None:
+    """Deja el aviso en la bandeja de cada cuenta a la que se manda (una fila por cuenta, no por aparato). Nunca rompe el envío."""
+    cuentas = sorted({d["usuario_id"] for d in destinos if d.get("usuario_id")})
+    if not cuentas:
+        return
+    try:
+        ts = int(time.time())
+        for uid in cuentas:
+            conn.execute("INSERT INTO avisos_enviados (usuario_id, categoria, texto, ts) VALUES (?, ?, ?, ?)", (uid, categoria, cuerpo[:400], ts))
+            conn.execute("DELETE FROM avisos_enviados WHERE usuario_id = ? AND id NOT IN "
+                         "(SELECT id FROM avisos_enviados WHERE usuario_id = ? ORDER BY id DESC LIMIT ?)", (uid, uid, MAX_BANDEJA))
+        conn.commit()
+    except sqlite3.Error as e:  # p. ej. una base sin migrar: el aviso sale igual
+        print(f"push: no se pudo anotar en la bandeja ({type(e).__name__})", flush=True)
+
+
+def bandeja(conn: sqlite3.Connection, usuario_id: int) -> list[dict[str, Any]]:
+    """Los últimos avisos de una cuenta, del más nuevo al más viejo: categoría, texto y cuándo (segundos)."""
+    return [{"categoria": r[0], "texto": r[1], "ts": r[2]} for r in conn.execute(
+        "SELECT categoria, texto, ts FROM avisos_enviados WHERE usuario_id = ? ORDER BY id DESC LIMIT ?", (usuario_id, MAX_BANDEJA))]
 
 
 def _db_path(conn: sqlite3.Connection) -> str:
@@ -475,6 +500,7 @@ def enviar_ahora(conn: sqlite3.Connection, categoria: str, titulo: str, cuerpo: 
     if categoria == "recordatorio":
         datos["acciones"] = ["anotar"]  # el botón «Anotar compra» de la notificación (Android y computadora; iPhone no los muestra)
     payload = json.dumps(datos, ensure_ascii=False)
+    anotar_en_bandeja(conn, categoria, cuerpo, destinos)
     ruta = _db_path(conn)
     if SINCRONO:
         return _despachar(ruta, destinos, payload)

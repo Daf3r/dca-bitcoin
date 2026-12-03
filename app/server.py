@@ -343,6 +343,20 @@ def _m_hitos_celebrados(conn: sqlite3.Connection) -> None:
     )""")
 
 
+def _m_avisos_enviados(conn: sqlite3.Connection) -> None:
+    # La bandeja de avisos (campamento 69, idea 66): lo último que se le mandó a cada cuenta por push (la categoría, el mismo texto que
+    # sonó en su teléfono y cuándo), para leerlo dentro de la app. Cada cuenta ve solo lo suyo; no guarda si se abrió ni en qué aparato,
+    # ni secretos (el texto es el del aviso, que nunca los lleva). Se queda con los últimos `push.MAX_BANDEJA` por cuenta.
+    conn.execute("""CREATE TABLE IF NOT EXISTS avisos_enviados (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        usuario_id INTEGER NOT NULL REFERENCES usuarios(id),
+        categoria  TEXT    NOT NULL,
+        texto      TEXT    NOT NULL,
+        ts         INTEGER NOT NULL
+    )""")
+    conn.execute("CREATE INDEX IF NOT EXISTS avisos_enviados_usuario ON avisos_enviados (usuario_id, id)")
+
+
 MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]], ...] = (
     (1, "tablas base (compras, precios, traslados, cuentas, avisos)", _m_tablas_base),
     (2, "columnas de compras (sats, anulación, txid, tipo, nota, extra) e índice de TXID", _m_columnas_compras),
@@ -363,6 +377,7 @@ MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]]
     (17, "codigos_tv (entrar en la tele con un código de un solo uso)", _m_codigos_tv),
     (18, "medidas_aparato (medir este aparato: tiempo hasta el saldo y fotogramas al deslizar)", _m_medidas_aparato),
     (19, "hitos_celebrados (la fiesta del hito: una vez por etapa)", _m_hitos_celebrados),
+    (20, "avisos_enviados (la bandeja: los últimos avisos de cada cuenta)", _m_avisos_enviados),
 )
 VERSION_ESQUEMA = MIGRACIONES_ESQUEMA[-1][0]
 
@@ -1268,6 +1283,12 @@ def familia_valle() -> dict[str, Any]:
     nombres = [r["nombre"] for r in db().execute("SELECT nombre FROM usuarios WHERE activo = 1").fetchall()]
     iniciales = sorted((n.strip()[:1] or "?").upper() for n in nombres)
     return {"personas": len(nombres), "iniciales": "".join(iniciales)}
+
+
+@app.get("/api/avisos")
+def bandeja_avisos() -> Response:
+    """(Campamento 69) Los últimos avisos enviados a quien pregunta (también un lector): solo los suyos, del más nuevo al más viejo."""
+    return jsonify({"avisos": push.bandeja(db(), g.usuario["id"])})
 
 
 @app.get("/api/sesiones")

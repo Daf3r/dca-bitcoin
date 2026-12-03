@@ -104,7 +104,7 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 ### H · Confianza y detalles pro
 | # | Idea | Estado | Nota |
 |---|---|---|---|
-| 66⭐ | Bandeja de avisos dentro de la app | pendiente | El aparato solo guarda preferencias: la lista sale del servidor. |
+| 66⭐ | Bandeja de avisos dentro de la app | **hecho** | En «Tu cuenta → Avisos», «Lo último que te llegó»: los últimos avisos enviados a la cuenta (tipo, hace cuánto y el mismo texto), del servidor (`GET /api/avisos`, **migración 20** `avisos_enviados`, 30 por cuenta, una fila por cuenta y no por aparato; cada quien solo lo suyo; nada de quién abrió). El aparato no guarda nada. |
 | 67 | Historial de «Qué hay de nuevo» | pendiente | |
 | 68 | Modo demostración con datos de ejemplo | pendiente | Solo si se garantiza que nunca enseña datos reales. |
 | 69 | Invitación única a instalar la app en iPhone | pendiente | |
