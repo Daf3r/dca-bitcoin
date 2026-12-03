@@ -249,6 +249,7 @@ const soltarArrastre = () => {
   delete cuerpoG.dataset.arrastra;
   cuerpoG.dataset.suelta = '';
   cuerpoG.style.removeProperty('--arr');
+  delete $('pestanas').dataset.arrastra; $('pestanas').style.removeProperty('--ind-arr'); // (78) la luz y el osito vuelven a su pestaña (o siguen a la nueva)
   clearTimeout(sueltaT);
   sueltaT = setTimeout(() => delete cuerpoG.dataset.suelta, 220);
 };
@@ -278,6 +279,8 @@ cuerpoG.addEventListener('touchmove', (e) => {
   gesto.dx = dx;
   const i = PESTANAS.indexOf(actual), hay = dx < 0 ? i < PESTANAS.length - 1 : i > 0;
   if (!reducido()) cuerpoG.style.setProperty('--arr', `${Math.round(Math.max(-96, Math.min(96, dx * (hay ? 0.36 : 0.1))))}px`);
+  // (Campamento 69, idea 78) La luz del dock y el osito siguen al dedo hacia la pestaña a la que vas (solo `transform`, sin medir nada).
+  if (!reducido()) { const nav = $('pestanas'); nav.dataset.arrastra = ''; nav.style.setProperty('--ind-arr', `${hay ? Math.round(Math.max(-40, Math.min(40, -dx * 0.24))) : 0}px`); }
 }, { passive: true });
 const finGesto = (e) => {
   const g = gesto;

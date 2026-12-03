@@ -7124,9 +7124,16 @@ try {
         await p.waitForFunction(() => /No se pudieron/.test(document.querySelector('#lista .vacio')?.textContent ?? ''), null, { timeout: 30000 });
         const r = await p.evaluate(() => {
           const li = document.querySelector('#lista .vacio'), s = li.querySelector(':scope > svg.oso-ilu');
-          return { confundido: Boolean(s?.classList.contains('oso-pose-confundido')), aria: s?.getAttribute('aria-hidden'), alto: Math.round(s?.getBoundingClientRect().height ?? 0), txt: li.innerText.trim(), con: li.classList.contains('con-ilu') };
+          return { confundido: Boolean(s?.classList.contains('oso-pose-confundido')), aria: s?.getAttribute('aria-hidden'), alto: Math.round(s?.getBoundingClientRect().height ?? 0), txt: li.querySelector('.vacio-t')?.innerText.trim() ?? li.innerText.trim(), que: li.querySelector('.vacio-que')?.innerText.trim(), boton: (() => { const b = li.querySelector('#l-reintentar'), q = b?.getBoundingClientRect(); return b ? [b.innerText.trim(), Math.round(q.height), q.left >= 0 && q.right <= innerWidth] : null; })(), con: li.classList.contains('con-ilu') };
         });
         ok(r.confundido && r.aria === 'true' && r.alto === 92 && r.con && r.txt === texto, `27 sin poder cargar (${quien}): el grande confundido y «${r.txt}»`);
+        // (Campamento 69, idea 74) El camino claro: qué pasó, que lo anotado sigue ahí y un botón que vuelve a intentar (y entonces carga)
+        ok(r.que === 'Lo anotado sigue guardado en el libro; casi siempre es la conexión.' && r.boton?.[0] === 'Volver a intentar' && r.boton[1] >= 48 && r.boton[2], `69·error (${quien}): dice que lo anotado sigue guardado y ofrece «Volver a intentar» (${JSON.stringify([r.que, r.boton])})`);
+        await p.unroute('**/api/compras*');
+        await p.evaluate(() => document.getElementById('l-reintentar').scrollIntoView({ block: 'center' })); // el aviso flotante de abajo no lo tapa a media pantalla
+        await p.click('#l-reintentar');
+        await p.waitForFunction(() => document.querySelectorAll('#lista .fila').length > 0 && !document.getElementById('l-reintentar'), null, { timeout: 15_000 });
+        ok(true, `69·error (${quien}): «Volver a intentar» carga las compras y el aviso se va`);
         await ctx.close();
       }
     } finally {
@@ -10129,6 +10136,26 @@ try {
         const p5 = await pb.p.evaluate(() => [...document.querySelectorAll('#pl-lista li')].map((x) => x.innerText.trim()));
         ok(p5.length >= 6 && !p5.some((x) => /Anotar|Repetir/.test(x)), `69·paleta: a quien solo mira no le ofrece anotar ni repetir (${JSON.stringify(p5)})`);
         await pb.ctx.close();
+      }
+      // ---- (78) Al deslizar, la luz del dock y el osito siguen al dedo hacia la otra pestaña (solo transform) y al soltar vuelven a lo suyo;
+      // (F) con la fiesta de un hito, el guía salta tres veces con el farol en alto (sin efectos, quieto)
+      {
+        const sw = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 }, hasTouch: true }, () => { try { localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
+        await cerrar(sw.p);
+        await sw.p.waitForFunction(() => document.getElementById('pestanas').dataset.ind === 'vivo', null, { timeout: 5000 });
+        const toque = (tipo, x) => sw.p.evaluate(([t, xx]) => { const el = document.querySelector('.cuerpo'), p = new Touch({ identifier: 1, target: el, clientX: xx, clientY: 420 }); el.dispatchEvent(new TouchEvent(t, { touches: t === 'touchend' ? [] : [p], changedTouches: [p], bubbles: true })); }, [tipo, x]);
+        const xDe = () => sw.p.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.pe-oso')).transform).m41);
+        const x0 = await xDe();
+        await toque('touchstart', 300); await toque('touchmove', 270); await toque('touchmove', 260);
+        const m78 = await sw.p.evaluate(() => { const n = document.getElementById('pestanas'); return { arr: n.style.getPropertyValue('--ind-arr'), marca: 'arrastra' in n.dataset, trans: getComputedStyle(document.querySelector('.pe-oso')).transitionDuration }; });
+        const x1 = await xDe();
+        await toque('touchend', 262);
+        await sw.p.waitForTimeout(700);
+        const x2 = await xDe();
+        ok(m78.arr === '10px' && m78.marca && m78.trans === '0s' && Math.abs(x1 - x0 - 10) < 1 && x2 > x1 + 20 && await sw.p.evaluate(() => { const n = document.getElementById('pestanas'); return !('arrastra' in n.dataset) && n.style.getPropertyValue('--ind-arr') === '' && document.querySelector('.cuerpo').dataset.pestana === 'graficos'; }), `69·deslizar: la luz y el osito siguen al dedo (${JSON.stringify(m78)}, ${x0} → ${x1} → ${x2}) y, al soltar, siguen hasta la pestaña nueva sin el desvío`);
+        const f69 = await sw.p.evaluate(() => { document.documentElement.dataset.fiestaHito = 'principal'; const a = getComputedStyle(document.querySelector('.pe-oso svg')); const r = [a.animationName, a.animationIterationCount]; document.documentElement.dataset.efectos = 'ninguno'; const q = getComputedStyle(document.querySelector('.pe-oso svg')).animationName; delete document.documentElement.dataset.fiestaHito; return [...r, q]; });
+        eq(f69, ['pe-festeja', '3', 'none'], '69·guía en la fiesta: con un hito, el osito del dock salta tres veces; sin efectos, quieto');
+        await sw.ctx.close();
       }
       // ---- (rareza) En escritorio el aviso nunca tapa la barra de pestañas ni «Anotar compra» (con la página arriba, la barra anda por abajo)
       {

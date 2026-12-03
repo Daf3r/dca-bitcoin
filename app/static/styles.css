@@ -5577,7 +5577,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico {
     content: ""; display: block; position: absolute; z-index: 0; left: -29px; top: 9px; width: 58px; height: 32px; border-radius: 16px;
     background: linear-gradient(180deg, color-mix(in srgb, var(--naranja) 30%, var(--s2)), color-mix(in srgb, var(--naranja) 16%, var(--s2)));
     box-shadow: inset 0 0 0 1px var(--pe-filo), inset 0 1px 0 var(--filo), 0 8px 16px -8px color-mix(in srgb, var(--naranja) 75%, transparent);
-    opacity: 0; transform: translate3d(var(--ind-x, 0), 0, 0);
+    opacity: 0; transform: translate3d(calc(var(--ind-x, 0px) + var(--ind-arr, 0px)), 0, 0);
   }
   html[data-pestanas]:not([data-tv]) .pestanas[data-ind]::before { opacity: 1; }
   html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"]::before { transition: transform 0.52s cubic-bezier(0.5, 0.05, 0.25, 1); }
@@ -5585,7 +5585,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico {
      que la luz, solo `transform`), mirando hacia donde va; al llegar se queda quieto. `--fx` es dónde cae su farol dentro del dibujo
      (lo pone pestanas.js): ese punto queda sobre el dibujo de la pestaña, mire a un lado o al otro. */
   html[data-pestanas]:not([data-tv]) .pe-oso { display: block; position: absolute; z-index: 0; left: 0; bottom: 100%; width: 0; height: 0; pointer-events: none;
-    opacity: 0; transform: translate3d(var(--ind-x, 0), 0, 0); }
+    opacity: 0; transform: translate3d(calc(var(--ind-x, 0px) + var(--ind-arr, 0px)), 0, 0); }
   html[data-pestanas]:not([data-tv]) .pestanas[data-ind] .pe-oso { opacity: 1; }
   /* (69, tras la crítica) El osito se ASOMA por detrás de la barra: solo la cabeza y el farol en alto (`--asoma`), recortado en el canto.
      Lo que pisa es la franja del suelo del dock, que a esa altura ya es fondo liso (ver `body::after`): nunca una cifra. */
@@ -5811,3 +5811,16 @@ html[data-efectos="todos"] .red-reloj:not(.sin-hora) .rr-orbita { display: block
 .d-paleta .pl-vacia { margin: 14px 14px 6px; }
 .pl-pie { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 2px 0 14px; color: var(--txt2); font-size: 0.8125rem; }
 .pl-pie .enlace { min-height: var(--toque); }
+
+/* (69 · 74) Cuando no cargan las compras: qué pasó, que lo anotado sigue ahí y un botón para volver a intentar (sin colores de alarma). */
+.lista .vacio .vacio-t, .lista .vacio .vacio-que { display: block; }
+.lista .vacio .vacio-que { margin-top: 6px; color: var(--txt2); font: 400 0.9375rem/1.45 var(--sans); }
+.lista .vacio #l-reintentar { margin: 14px auto 0; font-style: normal; }
+/* El aviso flotante del mismo error vive abajo: el renglón deja sitio para que su botón nunca quede debajo de él. */
+.lista .vacio.con-ilu:has(#l-reintentar) { padding-bottom: 120px; }
+
+/* (69 · 78) Al deslizar entre pestañas, la luz del dock y el osito siguen al dedo (`--ind-arr`): sin transición mientras se arrastra. */
+html[data-pestanas] .pestanas[data-arrastra]::before, html[data-pestanas] .pestanas[data-arrastra] .pe-oso { transition: none !important; }
+/* (69 · F) Con la fiesta de un hito, el guía da tres saltitos con el farol en alto (acompaña a la acción: también con «esenciales»). */
+html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-fiesta-hito] .pe-oso svg { animation: pe-festeja 1.2s ease-in-out 3; transform-origin: 50% 100%; }
+@keyframes pe-festeja { 0%, 55%, 100% { transform: none; } 22% { transform: translateY(-5px); } 40% { transform: translateY(0); } 48% { transform: translateY(-2px); } }
