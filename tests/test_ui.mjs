@@ -9063,7 +9063,7 @@ try {
         // 301 · siete ajustes plegados (no «Atajos de teclado»); recuerda si se dejó abierto
         await r.p.click('#cuenta-btn'); await r.p.waitForTimeout(500);
         const m = await r.p.evaluate((siete) => ({ abierto: document.getElementById('dc-mas').open, dentro: siete.every((id) => document.getElementById(id).closest('#dc-mas')), atajos: !document.getElementById('dc-atajos').closest('#dc-mas'), alto: document.getElementById('d-cuenta').scrollHeight, resumen: Math.round(document.querySelector('#dc-mas > summary').getBoundingClientRect().height) }), SIETE);
-        ok(!m.abierto && m.dentro && m.atajos && m.alto < 1300 && m.resumen >= 47.5, `62·301 en el teléfono, siete ajustes plegados y «Atajos» fuera; el menú mide ${m.alto} px (antes 1611)`);
+        ok(!m.abierto && m.dentro && m.atajos && m.alto < 1330 && m.resumen >= 47.5, `62·301 en el teléfono, siete ajustes plegados y «Atajos» fuera; el menú mide ${m.alto} px (antes 1611; desde el 69, una fila más: «Qué hay de nuevo»)`);
         await r.p.click('#dc-mas > summary'); await r.p.waitForTimeout(200);
         await r.p.click('#dc-sonido'); await r.p.waitForTimeout(200);
         ok(/encendido/.test(await r.p.textContent('#dc-sonido')), '62·301 un ajuste plegado se toca como siempre');
@@ -9870,6 +9870,15 @@ try {
       const cerrar = async (p) => { for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(400); } };
       // ---- (1) El farolero: el osito del farol, de pie en el canto del dock, con su farol sobre el dibujo de la pestaña activa
       const a = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } }, () => { try { localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
+      // ---- (67) «Qué hay de nuevo» se abre desde «Tu cuenta» y trae su historial plegado: las cinco entradas anteriores
+      await cerrar(a.p);
+      await a.p.click('#cuenta-btn');
+      await a.p.click('#d-cuenta [data-cuenta="novedades"]');
+      await a.p.waitForSelector('#d-cambios[open]', { timeout: 5000 });
+      const cam = await a.p.evaluate(() => { const d = document.getElementById('d-cambios'), x = document.getElementById('cam-antes'), s = x.querySelector('summary').getBoundingClientRect(); return { cuenta: document.getElementById('d-cuenta').open, cerrado: !x.open, toque: s.height, cabe: d.scrollHeight <= d.clientHeight + 1, n: x.querySelectorAll('ul').length }; });
+      await a.p.click('#cam-antes summary');
+      const abierto69 = await a.p.evaluate(() => { const x = document.getElementById('cam-antes'); return x.open && [...x.querySelectorAll('ul')].every((u) => u.children.length >= 3 && u.getBoundingClientRect().height > 0); });
+      ok(!cam.cuenta && cam.cerrado && cam.toque >= 47.5 && cam.cabe && cam.n === 5 && abierto69, `69·novedades: desde «Tu cuenta», con el historial plegado (48 px, la tarjeta cabe sin desplazarse) y, al abrirlo, las cinco entradas anteriores (${JSON.stringify(cam)})`);
       await cerrar(a.p);
       await a.p.waitForFunction(() => document.getElementById('pestanas').dataset.ind === 'vivo' && document.querySelector('.pe-oso svg'), null, { timeout: 5000 });
       const oso = () => a.p.evaluate(() => {

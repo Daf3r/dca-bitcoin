@@ -421,6 +421,16 @@ export function mostrarCambios() {
   const lista = $('cam-lista');
   lista.textContent = '';
   for (const t of ULTIMO.items) { const li = document.createElement('li'); li.textContent = t; lista.append(li); }
+  // (Campamento 69, idea 67) Las cinco entradas anteriores, plegadas: cada una, su lista, separadas por una raya.
+  const antes = $('cam-antes'), caja = $('cam-antes-c');
+  antes.open = false;
+  antes.hidden = CAMBIOS.length < 2;
+  caja.replaceChildren(...CAMBIOS.slice(1, 6).map((c) => {
+    const ul = document.createElement('ul');
+    ul.className = 'nov-lista';
+    for (const t of c.items) { const li = document.createElement('li'); li.textContent = t; ul.append(li); }
+    return ul;
+  }));
   dCam.showModal();
 }
 $('cam-ok').addEventListener('click', () => dCam.close());

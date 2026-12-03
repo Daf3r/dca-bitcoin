@@ -3400,7 +3400,7 @@ html[data-cielo="dia"] .reloj, html[data-cielo="amanecer"] .reloj, html[data-cie
 .dc-k { flex: 1 1 auto; min-width: 0; }
 .dc-dp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dc-v { flex: 0 0 auto; max-width: 50%; margin-left: auto; color: var(--txt2); font-weight: 600; font-size: 0.875rem; text-align: right; overflow-wrap: anywhere; }
-.d-cuenta .dc-lista button:is([data-cuenta="clave"], [data-cuenta="historia"], [data-cuenta="historial"], [data-cuenta="datos"], [data-cuenta="enlaces"], [data-cuenta="sistema"], [data-cuenta="sesiones"], [data-cuenta="avisos"], [data-cuenta="cumple"], [data-cuenta="montana"], [data-cuenta="tv"])::after {
+.d-cuenta .dc-lista button:is([data-cuenta="clave"], [data-cuenta="historia"], [data-cuenta="historial"], [data-cuenta="datos"], [data-cuenta="enlaces"], [data-cuenta="sistema"], [data-cuenta="sesiones"], [data-cuenta="avisos"], [data-cuenta="cumple"], [data-cuenta="montana"], [data-cuenta="tv"], [data-cuenta="novedades"])::after {
   content: ""; flex: none; width: 8px; height: 8px; margin-left: auto; margin-right: 4px; border: solid var(--txt3); border-width: 2px 2px 0 0; transform: rotate(45deg);
 }
 /* Una fila que abre otra cosa Y enseña un valor (el cumpleaños, el nombre de la montaña): la flechita va fija a la derecha, centrada; si el
@@ -5768,3 +5768,13 @@ html[data-efectos="todos"] .red-reloj:not(.sin-hora) .rr-orbita { display: block
   .dh-pico b { font-size: 0.6875rem; letter-spacing: -0.03em; }
 }
 .dh-vistas button { padding-inline: 10px; }
+
+/* (69 · 67) El historial de «Qué hay de nuevo»: plegado, con su resumen como un enlace de 48 px; cada entrada de antes, tras una raya. */
+.cam-antes { margin-top: 4px; }
+.cam-antes[hidden] { display: none; }
+.cam-antes > summary { display: flex; align-items: center; gap: 8px; min-height: var(--toque); width: max-content; max-width: 100%; color: var(--txt); font-weight: 600; font-size: 0.9375rem; cursor: pointer; list-style: none; text-decoration: underline; text-decoration-color: var(--naranja); text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.cam-antes > summary::-webkit-details-marker { display: none; }
+.cam-antes > summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); }
+.cam-antes[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+.cam-antes > summary:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; border-radius: 6px; }
+.cam-antes .nov-lista { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--s3); color: var(--txt2); }
