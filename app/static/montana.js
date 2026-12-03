@@ -129,6 +129,21 @@ function estrellasDelCielo(host, { W, H, c, ec, estrellas, pts, dia, textos }) {
   const sf = figura ? sitioFigura(figura, { libre: libreF, alto: [70, Math.min(190, H * 0.28)], paso: Math.max(6, Math.round(W / 140)), W, H: bajo, cerca }) : null;
   if (sf) figura.forEach(([x, y, r], i) => { lista[i] = [sf.x + x * sf.s, sf.y + y * sf.s, r]; });
   host.dataset.figura = sf ? fig : ''; // (lo leen las pruebas)
+  // (Campamento 69, idea 16) Los planetas de esa noche: un punto quieto cada uno (no titilan), en fila de poniente a oriente según su
+  // distancia al Sol, donde haya cielo libre y lejos del lucero y de las estrellas de la figura. Solo los que se ven ese día: +1 nodo
+  // cada uno, tres como mucho. Ningún `rnd()`.
+  const pls = dia && C?.planetas ? C.planetas(dia) : {};
+  const elo = Object.keys(pls).length ? C.elongaciones(dia) : {};
+  const puestos = [];
+  for (const p of Object.keys(pls)) {
+    const fr = Math.min(1, Math.max(0, (elo[p] - 30) / 300)), meta = [W * (0.14 + 0.72 * fr), bajo * 0.34];
+    const lejos = (x, y) => libreF(x, y) && [[7, 0], [-7, 0], [0, 7], [0, -7]].every(([dx, dy]) => libre(x + dx, y + dy))
+      && puestos.every(([a, b]) => Math.hypot(x - a, y - b) > 26) && lista.every(([a, b]) => Math.hypot(x - a, y - b) > 9);
+    const sp = sitioFigura([[0, 0, 1]], { libre: lejos, alto: [1, 1], paso: 6, W, H: bajo, cerca: meta });
+    if (!sp) continue;
+    puestos.push([sp.x, sp.y]);
+    s += `<path class="planeta p-${p}" d="${circuloD(sp.x, sp.y, Math.max(1.5, c.rs * (p === 'jupiter' ? 0.06 : 0.048)))}"/>`;
+  }
   const ritmos = ['', '', '', '', ''];
   lista.forEach(([x, y, r], i) => { ritmos[i % 5] += circuloD(x, y, r); });
   // Las estrellas, antes que el lucero (como siempre: primero en el cielo).

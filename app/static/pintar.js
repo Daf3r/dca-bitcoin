@@ -21,7 +21,7 @@ import { pintarNovedades } from './novedades.js';
 import { pintarMedallasResumen, refrescarHistoria } from './historia.js';
 import { pintarDiario } from './diario.js';
 import { pintarCapsulas } from './capsulas.js';
-import { historiaVisible } from './pestanas.js';
+import { historiaVisible, invitarAnotar } from './pestanas.js';
 import { pintarCaida, pintarComienzo, pintarEquilibrio, pintarReportes, pintarToca, pintarUbicacion } from './reportes.js';
 
 // ---------------------------------------------------------------- pintar
@@ -257,6 +257,8 @@ function pintarDelDia() {
   // `fraseDelFoco`: una fiesta, el primer día de los zompopos o de los azacuanes, la luna llena). Los días de rutina, nada: lo común es
   // callado. Tampoco si se entró desde el almanaque de la guía (ya lo dice su aviso). Nunca en la entrada ni en un aviso push.
   if (!txt && !almanaqueActivo()) txt = window.libroCielo?.fraseDelFoco?.(hoy) ?? null;
+  // (Campamento 69, idea 18) Y si el valle calla, el cielo: el día del solsticio o del equinoccio (calculado: cielo.js, `estacionDelDia`).
+  if (!txt && !almanaqueActivo()) txt = window.libroCielo?.fraseDelCielo?.(hoy) ?? null;
   if (!txt) return;
   try { if (localStorage.getItem('libro.delDia') === hoy) return; localStorage.setItem('libro.delDia', hoy); } catch { /* sin almacenamiento: sale en cada visita */ }
   avisar(txt, null, true, { ms: 6000 });
@@ -275,6 +277,7 @@ function pintarBonito() {
 export function pintarLinea() {
   const linea = $('s-valor');
   const libro = vozLibro(); // a quien solo mira se le habla del libro, no de «ti» (campamento 17)
+  invitarAnotar(S.cargado && !S.errorCarga && !R.n && esAdmin()); // (69) la primera vez, el farolero espera junto a «Anotar»
   if (!R.n) { linea.textContent = libro ? 'La montaña espera: el libro aún no tiene compras.' : 'Tu montaña te espera. Anota tu primera compra para empezar a subir.'; return; }
   // Saldo en cero tras vender todo (idea 50): estás en el campamento base y el bosque sigue en pie.
   if (R.sats === 0 && R.nCompras) { linea.textContent = libro ? 'El libro volvió al campamento base. Sus pinos siguen aquí.' : 'Volviste al campamento base. Tus pinos siguen aquí.'; return; }

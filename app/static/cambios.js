@@ -1,5 +1,6 @@
 import { $, S, api } from './estado.js';
 import { ofrecerAvisos } from './cuenta.js';
+import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js';
 
 // «Qué hay de nuevo» (idea 158): tras una actualización, una tarjeta breve (una sola vez por persona) cuenta qué cambió. No es una ayuda:
 // es un aviso corto. **Para cada versión con cambios que se vean, añade una entrada ARRIBA** con un `id` nuevo (se compara como texto
@@ -8,6 +9,19 @@ import { ofrecerAvisos } from './cuenta.js';
 // por persona es el `id` de la última que vio (`usuarios.cambios_visto`); una cuenta nueva no ve nada «que haya cambiado» y se marca sin
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
+  {
+    // (Campamento 69) Los osos hacen de guía: el osito del farol en el dock, el sello de lacre al guardar, deslizar entre pestañas,
+    // «Repetir la última», la bandeja de avisos y lo que espera en la red.
+    id: '2026-12-zn',
+    items: [
+      'Un osito con su farol se asoma en el menú de abajo y va a la pestaña que tocas.',
+      'Al guardar una compra, el oso sella el libro con lacre.',
+      'Ya se puede pasar de una pestaña a otra deslizando el dedo.',
+      'De noche se ven Marte, Júpiter y Saturno cuando de verdad están.',
+      'Un envío que espera su bloque se sigue en vivo en su comprobante.',
+      'En «Tu cuenta», los últimos avisos y las novedades de antes.',
+    ],
+  },
   {
     // (Campamento 68) Diseño pro: el dock con su farol, el nodo rediseñado (el reloj del bloque, también en la tele), «Historia» en
     // cifras y «Tu cuenta» por grupos. Resume también la entrada anterior (el paisaje del 50), que salió casi a la vez.
@@ -421,9 +435,31 @@ export function mostrarCambios() {
   const lista = $('cam-lista');
   lista.textContent = '';
   for (const t of ULTIMO.items) { const li = document.createElement('li'); li.textContent = t; lista.append(li); }
+  // (Campamento 69, idea 67) Las cinco entradas anteriores, plegadas: cada una, su lista, separadas por una raya.
+  const antes = $('cam-antes'), caja = $('cam-antes-c');
+  antes.open = false;
+  antes.hidden = CAMBIOS.length < 2;
+  caja.replaceChildren(...CAMBIOS.slice(1, 6).map((c) => {
+    const ul = document.createElement('ul');
+    ul.className = 'nov-lista';
+    for (const t of c.items) { const li = document.createElement('li'); li.textContent = t; ul.append(li); }
+    return ul;
+  }));
+  pintarOirCam();
   dCam.showModal();
 }
 $('cam-ok').addEventListener('click', () => dCam.close());
+// (Campamento 69, idea 72) «Escuchar» también aquí: las novedades leídas por la voz del propio aparato (escuchar.js; sin una voz en
+// español del aparato, el botón no sale). Es un interruptor; se calla al cerrar la tarjeta.
+const bOirCam = $('cam-oir');
+const pintarOirCam = () => { bOirCam.hidden = !vozEspanol(); };
+bOirCam.addEventListener('click', () => {
+  if (leyendo()) { callar(); bOirCam.setAttribute('aria-pressed', 'false'); return; }
+  if (leer(['Qué hay de nuevo.', ...ULTIMO.items], { alTerminar: () => bOirCam.setAttribute('aria-pressed', 'false') })) bOirCam.setAttribute('aria-pressed', 'true');
+  else pintarOirCam();
+});
+alCambiarVoces(pintarOirCam);
+dCam.addEventListener('close', () => { if (bOirCam.getAttribute('aria-pressed') === 'true') { callar(); bOirCam.setAttribute('aria-pressed', 'false'); } });
 dCam.addEventListener('close', async () => {
   await marcarVisto();
   ofrecerAvisos(); // lo que sigue: la oferta de avisos

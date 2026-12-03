@@ -56,6 +56,7 @@
 <link rel="modulepreload" href="/copiar.js">
 <link rel="modulepreload" href="/minicab.js">
 <link rel="modulepreload" href="/atajos.js">
+<link rel="modulepreload" href="/paleta.js">
 <link rel="modulepreload" href="/indice.js">
 <link rel="modulepreload" href="/anotar.js">
 <link rel="modulepreload" href="/lib.js">
@@ -415,6 +416,12 @@
         <p class="red-k">Comisiones ahora <span>(sat/vB)</span></p>
         <dl class="red-fichas"><div><dt>próximo bloque</dt><dd id="red-c0"></dd><i aria-hidden="true"></i></div><div><dt>en unos 30 min</dt><dd id="red-c1"></dd><i aria-hidden="true"></i></div><div><dt>en 1 h o más</dt><dd id="red-c2"></dd><i aria-hidden="true"></i></div></dl>
         <p class="red-escala" id="red-escala"></p>
+        <!-- (Campamento 69) Lo que espera: los próximos bloques que tu nodo ya tiene armados, como cubos que se van llenando. -->
+        <div class="red-cola" id="red-cola" hidden>
+          <p class="red-k">Lo que espera</p>
+          <ol class="red-cubos" id="red-cubos" aria-hidden="true"></ol>
+          <p class="red-escala" id="red-cola-t"></p>
+        </div>
       </div>
       <!-- La emisión: un arco de los 21 millones con una muesca por cada halving; sale de la altura (lib.js: emisionRed). -->
       <div class="red-emi" id="red-emi">
@@ -460,7 +467,7 @@
          «Filtros: compras»); donde caben (la lista de escritorio), todo en la misma fila y sin «Filtros». «Fechas y orden» abre su panel debajo. -->
     <div class="l-ctl" id="l-ctl" hidden>
       <div class="l-fila">
-        <label class="l-busca"><span class="sr" data-libro="Buscar en los movimientos">Buscar en tus movimientos</span><input type="search" id="l-buscar" placeholder="Buscar: nota, mes, monto, TXID…" autocomplete="off" autocapitalize="none" enterkeyhint="search"></label>
+        <label class="l-busca"><span class="sr" data-libro="Buscar en los movimientos">Buscar en tus movimientos</span><input type="search" id="l-buscar" placeholder="Buscar nota, mes, monto…" autocomplete="off" autocapitalize="none" enterkeyhint="search"></label>
         <button type="button" class="l-filtros" id="l-filtros" aria-expanded="false" aria-controls="l-filtrar">Filtros</button>
         <div class="l-filtrar" id="l-filtrar">
           <div class="l-chips" id="l-chips" role="group" aria-label="Filtrar por tipo">
@@ -645,6 +652,7 @@
       <input id="h-sats" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="hc-uno hc-pie">
     </label>
     <button type="button" class="enlace h-habitual" id="h-habitual" hidden></button>
+    <button type="button" class="enlace h-habitual" id="h-repetir" hidden></button>
     <!-- Una respuesta (campamento 18): los dólares y cómo queda el saldo, en un renglón. El resto (la regla de la etapa con el «Tú» fantasma,
          el costo promedio y el precio usado) va bajo «Qué cambia con esta compra»: cerrado en el teléfono, abierto en pantallas anchas, y se recuerda. -->
     <div class="hoja-calc" id="hoja-calc"><p class="hc-uno" id="hc-uno" aria-live="polite"></p><p class="hc-pie" id="hc-pie" hidden></p>
@@ -729,6 +737,7 @@
         <button type="button" data-cuenta="historia" id="dc-historia-btn" data-libro="Historia y medallas del libro">Tu historia y medallas</button>
         <button type="button" data-cuenta="montana" id="dc-montana" hidden>Nombre de la montaña: sin nombre</button>
         <button type="button" data-cuenta="cumple" id="dc-cumple">Mi cumpleaños</button>
+        <button type="button" data-cuenta="novedades" id="dc-novedades">Qué hay de nuevo</button>
       </div>
       <div class="dc-sec" id="dc-sec-disp">
         <h3 class="dc-grupo" id="dc-g-disp">Este dispositivo</h3>
@@ -766,7 +775,7 @@
         <button type="button" data-cuenta="salir-todas">Salir en todos los dispositivos</button>
       </div>
     </div>
-    <p class="dc-atajos" id="dc-atajos-lista">Atajos con el teclado: <kbd>A</kbd> anotar · <kbd>T</kbd> tema · <kbd>U</kbd> unidad del saldo · <kbd>/</kbd> buscar en la lista.</p>
+    <p class="dc-atajos" id="dc-atajos-lista">Atajos con el teclado: <kbd>A</kbd> anotar · <kbd>T</kbd> tema · <kbd>U</kbd> unidad del saldo · <kbd>/</kbd> buscar en la lista · <kbd>?</kbd> o <kbd>Ctrl</kbd> <kbd>K</kbd> todos los comandos.</p>
   </div>
   <form class="dc-clave" id="f-clave" novalidate hidden>
     <h2>Cambiar contraseña</h2>
@@ -806,6 +815,12 @@
       <p class="dc-nota" id="av-prueba-res" role="status"></p>
     </div>
     <p class="hoja-error" id="av-error" role="alert"></p>
+    <!-- (Campamento 69) La bandeja: lo último que se le mandó a esta cuenta, para leerlo aquí aunque se haya ido del teléfono. -->
+    <div class="av-bandeja" id="av-bandeja" role="group" aria-labelledby="av-b-t" hidden>
+      <h3 id="av-b-t">Lo último que te llegó</h3>
+      <ul class="av-b-lista" id="av-b-lista"></ul>
+      <p class="dc-nota av-b-vacia" id="av-b-vacia" hidden>Todavía no hay avisos por aquí. Cuando llegue alguno, se queda guardado en esta lista.</p>
+    </div>
   </div>
   <div class="dc-datos" id="dc-datos" hidden>
     <h2>Tus datos</h2>
@@ -925,11 +940,22 @@
   <div class="d-bot"><button type="button" id="nov-ok" autofocus>Entendido</button></div>
 </dialog>
 
+<!-- (Campamento 69) La paleta de comandos de la computadora: Ctrl+K o «?». Es también la ayuda de los atajos. -->
+<dialog id="d-paleta" class="d-paleta" aria-labelledby="pl-t">
+  <h2 id="pl-t" class="sr">Comandos</h2>
+  <input type="text" id="pl-campo" role="combobox" aria-expanded="true" aria-controls="pl-lista" aria-autocomplete="list" aria-labelledby="pl-t" placeholder="¿Qué quieres hacer?" autocomplete="off" spellcheck="false" enterkeyhint="go">
+  <ul id="pl-lista" role="listbox" aria-labelledby="pl-t"></ul>
+  <p id="pl-vacia" class="pl-vacia" hidden>No hay un comando con ese nombre.</p>
+  <div class="pl-pie"><span aria-hidden="true"><kbd>↑</kbd> <kbd>↓</kbd> elegir · <kbd>Enter</kbd> hacerlo</span><button type="button" class="enlace" id="pl-cerrar">Cerrar</button></div>
+</dialog>
+
 <dialog id="d-cambios" aria-labelledby="cam-t">
   <h2 id="cam-t">Qué hay de nuevo</h2>
   <p>Cambios recientes en el libro:</p>
   <ul class="nov-lista" id="cam-lista"></ul>
-  <div class="d-bot"><button type="button" id="cam-ok" autofocus>Entendido</button></div>
+  <!-- (Campamento 69) El historial: las novedades de antes, plegadas (las cinco anteriores). -->
+  <details class="cam-antes" id="cam-antes"><summary>Novedades anteriores</summary><div id="cam-antes-c"></div></details>
+  <div class="d-bot cam-bot"><button type="button" class="enlace" id="cam-oir" aria-pressed="false" hidden>Escuchar</button><button type="button" id="cam-ok" autofocus>Entendido</button></div>
 </dialog>
 
 <dialog id="d-cert" class="d-cert" aria-labelledby="cert-t">
@@ -1145,6 +1171,6 @@
 <p class="sr" id="me-sr" role="status"></p>
 
 <div class="hito-cel" id="hito-cel" hidden aria-live="polite"><p><span class="hc-lacre" id="hc-lacre" aria-hidden="true"></span><small id="hc-k">Nueva etapa</small><b id="hc-txt"></b><span class="hc-sub" id="hc-sub" hidden></span></p></div>
-<div class="aviso" id="aviso" role="status" hidden><span id="aviso-txt"></span><button type="button" class="enlace" id="aviso-btn" hidden></button></div>
+<div class="aviso" id="aviso" role="status" hidden><i class="aviso-sello" id="aviso-sello" aria-hidden="true" hidden></i><span id="aviso-txt"></span><button type="button" class="enlace" id="aviso-btn" hidden></button></div>
 </body>
 </html>

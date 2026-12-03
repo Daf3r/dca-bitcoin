@@ -1,11 +1,12 @@
 // Pruebas de los cálculos puros del frontend. Uso: node tests/test_lib.mjs
+import * as L69 from '../app/static/lib.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {
   descripcionMontana, movimientosLista, ordenarMovimientos, filtrarMovimientos, agruparPorMes, serieCostoPromedio, masMovieron, serieSatsAcum, semanasDetalle, tramosCaida, variacionAyer, satsPorDolar, serieSatsPorDolar, usdSignoCorto, numCorto, etiquetasUsadas, partirEtiquetas,
   escalaMontana, altitud, metaSiguiente, nombreHito, textoCampamento, historia, medallas, hayAurora, acentoDe, cruzo1Btc, iluminacionLunar, textoMeses, resumen, serieGrafico, ubicar, muestrear, hoyISO, ZONA, precioDelDia, estimarMonto, mempoolUrl, extraerTxid, etapaSiguiente, etapaAnterior, etapasHasta, etapasCruzadas, novedades, avisosAlAnotar, constanciaCruzada, proximosHitosConstancia, tocaComprar, costoTrasCompra, caidaGrande, reposicion, montoHabitual, equilibrio, haceCuanto, serieValor, ticksDolares, ticksPrecio, costoVsPromedio, ubicacionSats, walletNeto, walletNetoDe, nombreWallet,
-  satsEn, haceUnAnio, eco, fraccionAnio, aniosTronco, estrellasConstelacion, piedrasTorre, textoTronco, textoConstelacion, textoTorre, textoAnio, semanasManta, textoManta, textoSemanaManta, enLetras, datosCertificado, textoCertificado, sellos, textoSello, estratosMes, textoEstratos, textoEstrato, nombreSemana, sellosSemana, selloNuevo, textoSelloSemana, textoPasaporte, partitura, PASOS_HZ, textoPartitura, textoAnioPartitura, textoNota, etapasFuturas, mananaISO, diario, textoDiario, piedritasPorCompra, textoPiedritas, ultimaPiedrita, cumpleHoy, textoCumple, textoCumpleFecha, muestrasSismo, medianocheSV, tarjetaFiesta, numeroBonito, efemeride, lluviaEstrellas, aniversario, enPupusas, arbolesDe,
+  satsEn, haceUnAnio, eco, fraccionAnio, aniosTronco, estrellasConstelacion, piedrasTorre, textoTronco, textoConstelacion, textoTorre, textoAnio, semanasManta, textoManta, textoSemanaManta, enLetras, datosCertificado, textoCertificado, sellos, textoSello, textoSubida, estratosMes, textoEstratos, textoEstrato, nombreSemana, sellosSemana, selloNuevo, textoSelloSemana, textoPasaporte, partitura, PASOS_HZ, textoPartitura, textoAnioPartitura, textoNota, etapasFuturas, mananaISO, diario, textoDiario, piedritasPorCompra, textoPiedritas, ultimaPiedrita, cumpleHoy, textoCumple, textoCumpleFecha, muestrasSismo, medianocheSV, tarjetaFiesta, numeroBonito, efemeride, lluviaEstrellas, aniversario, enPupusas, arbolesDe,
 } from '../app/static/lib.js';
 import { comprobante, diaDe, fechaEscrita, notaDeHaceUnAnio, sumarDias } from '../app/static/lib.js';
 import { caminoParaLeer, etapaCelebrada, etapaConSelloAnterior, etapaDestacada, marcasDeEtapa, rangoEtapa, tramoEtapas } from '../app/static/lib.js';
@@ -810,6 +811,19 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ok(hs.eventos.every((e, i) => i === 0 || hs.eventos[i - 1].fecha <= e.fecha), 'historia: con grupos sigue de más viejo a más nuevo');
   ok(historia(Rs, '2026-04-30', { libro: true }).eventos.filter((e) => e.clase === 'paso').every((e) => /^El libro llegó a /.test(e.titulo)), 'historia: las intermedias hablan del libro para quien solo mira');
   eq(sellos(Rs).map((x) => x.m), [1e5, 2.5e5, 5e5, 1e6, 2.5e6], 'sellos: solo campamentos y principales (las intermedias no llevan lacre)');
+  // (Campamento 69, idea 43) cada sello con sus días de subida y la compra que lo cruzó
+  {
+    const ss69 = sellos(Rs);
+    ok(ss69.every((x, k) => Number.isInteger(x.dias) && x.dias >= 0 && x.compra && x.compra.sats > 0 && (k === 0 || x.fecha >= ss69[k - 1].fecha)), `sellos 69: cada uno con sus días y su compra (${JSON.stringify(ss69.map((x) => x.dias))})`);
+    eq(ss69.reduce((a, x) => a + x.dias, 0), Math.round((new Date(`${ss69.at(-1).fecha}T12:00:00Z`) - new Date(`${Rs.items[0].fecha}T12:00:00Z`)) / 864e5), 'sellos 69: los días de subida suman del primer movimiento al último sello');
+    // el tramo del comprobante nunca dice «De 62 % a 62 %»: con un decimal si hace falta y, si ni así, dónde quedó
+    eq([L69.textoTramo(0.61, 0.624, '60M sats'), L69.textoTramo(0.6231, 0.6243, '60M sats'), L69.textoTramo(0.62301, 0.62304, '60M sats')], ['De 61 % a 62 % del camino a 60M sats.', 'De 62.3 % a 62.4 % del camino a 60M sats.', 'Un paso más: al 62.3 % del camino a 60M sats.'], '69: el tramo del comprobante');
+    // la hora del bloque del comprobante: en El Salvador, con reloj de 0 a 23 (a medianoche «00:13», nunca «24:13»)
+    eq([L69.textoMinado(1796278380), L69.textoMinado(1796278380 + 12 * 3600), L69.textoMinado(1796278380 + 86400 - 14 * 60)], ['3 dic 2026 · 00:13', '3 dic 2026 · 12:13', '3 dic 2026 · 23:59'], '69: «Minado» en la hora de aquí, de 0 a 23');
+    eq([textoSubida({ dias: 142 }), textoSubida({ dias: 1 }), textoSubida({ dias: 30 }, true), textoSubida({ dias: 0 }), textoSubida({ dias: 0 }, true), textoSubida({ dias: null })],
+      ['142 días de subida', '1 día de subida', 'a 30 días de empezar', 'el mismo día', 'el primer día', ''], 'sellos 69: el texto de la subida');
+    ok(/con una compra de [\d,]+ sats$/.test(textoSello(ss69[0])), `sellos 69: el texto del sello dice la compra que lo cruzó (${textoSello(ss69[0])})`);
+  }
 }
 
 // Color y avatar por persona (campamento 6, idea 157)
@@ -2813,6 +2827,29 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   ok(llenas.length >= 24 && llenas.length <= 48 && llenas.every((f) => C.conejo(f, 21) === C.conejo(new Date(Date.parse(f) + 864e5).toISOString().slice(0, 10), 3)), `luna 46 (179): el conejo en ${llenas.length} noches de 2026, la misma noche antes y después de la medianoche`);
   // Cada cosa se apaga con su línea.
   const CO = C.costumbres;
+  // (Campamento 69, idea 16) Los planetas, calculados y fijados contra fechas publicadas: oposiciones (elongación de 180°: Júpiter el 10 ene
+  // 2026, el 11 feb 2027 y el 12 mar 2028; Saturno el 21 sep 2025 y el 4 oct 2026; Marte el 16 ene 2025 y el 19 feb 2027) y conjunciones
+  // con el Sol (0°: Saturno el 25 mar 2026, Júpiter el 29 jul 2026). Un grado de margen.
+  {
+    const cerca = (x, y) => Math.min(Math.abs(x - y), 360 - Math.abs(x - y)) < 1.2;
+    const opos = [['jupiter', '2026-01-10'], ['jupiter', '2027-02-11'], ['jupiter', '2028-03-12'], ['saturno', '2025-09-21'], ['saturno', '2026-10-04'], ['marte', '2025-01-16'], ['marte', '2027-02-19']];
+    ok(opos.every(([p, d]) => cerca(C.elongaciones(d)[p], 180)), `69 (16): las oposiciones publicadas salen a 180° (${opos.map(([p, d]) => C.elongaciones(d)[p].toFixed(1)).join(', ')})`);
+    ok(cerca(C.elongaciones('2026-03-25').saturno, 0) && cerca(C.elongaciones('2026-07-29').jupiter, 0), '69 (16): las conjunciones con el Sol salen a 0°');
+    eq(JSON.stringify([C.planetas('2027-02-19'), C.planetas('2026-07-29'), C.planetas('2026-03-25')]), JSON.stringify([{ marte: 'noche', jupiter: 'noche', saturno: 'tarde' }, { marte: 'madrugada', saturno: 'madrugada' }, { jupiter: 'tarde' }]), '69 (16): quién se ve y cuándo; el que tapa el Sol, no');
+    eq([C.planetasAhora('2027-02-19', 21), C.planetasAhora('2027-02-19', 23.5), C.planetasAhora('2027-02-19', 12), C.planetasAhora('2026-07-29', 21), C.planetasAhora('2026-07-29', 4)], ['marte jupiter saturno', 'marte jupiter', '', '', 'marte saturno'], '69 (16): cada uno a su hora (al anochecer hasta las 23:00, en oposición toda la noche, de madrugada desde las 3:00); de día, ninguno');
+    // (18) Solsticios y equinoccios, calculados y fijados contra los publicados (en la fecha de El Salvador, UTC−6): 2025 (20 mar, 20 jun
+    // —las 2:42 UTC del 21—, 22 sep, 21 dic) y 2026 (20 mar, 21 jun, 22 sep —las 0:05 UTC del 23—, 21 dic); ningún otro día del año lo es.
+    const est = [['2025-03-20', 'marzo'], ['2025-06-20', 'junio'], ['2025-09-22', 'septiembre'], ['2025-12-21', 'diciembre'], ['2026-03-20', 'marzo'], ['2026-06-21', 'junio'], ['2026-09-22', 'septiembre'], ['2026-12-21', 'diciembre']];
+    eq(est.map(([d]) => C.estacionDelDia(d)), est.map(([, n]) => n), '69 (18): solsticios y equinoccios de 2025 y 2026, en su día de aquí');
+    let n18 = 0;
+    for (let t = Date.UTC(2026, 0, 1); t < Date.UTC(2027, 0, 1); t += 864e5) if (C.estacionDelDia(new Date(t).toISOString().slice(0, 10))) n18++;
+    eq(n18, 4, '69 (18): cuatro días al año, ni uno más');
+    ok(/solsticio de junio/.test(C.fraseDelCielo('2026-06-21')) && C.fraseDelCielo('2026-06-22') === null && !/\b(tu|tus|compra)\b/i.test(Object.values({ a: C.fraseDelCielo('2026-03-20'), b: C.fraseDelCielo('2026-12-21') }).join(' ')), '69 (18): la frase del día, sin «tú» y sin mandar nada; los demás días, nada');
+    ok('planetas' in CO, '69 (16): COSTUMBRES.planetas');
+    CO.planetas = false;
+    eq([JSON.stringify(C.planetas('2027-02-19')), C.planetasAhora('2027-02-19', 21)], ['{}', ''], '69 (16): se apagan con una línea');
+    CO.planetas = true;
+  }
   for (const k of ['conejo', 'estrellas', 'geminidas', 'lucero', 'eclipse']) ok(k in CO, `luna 46: COSTUMBRES.${k}`);
   Object.assign(CO, { conejo: false, estrellas: false, geminidas: false, lucero: false, eclipse: false });
   ok(!C.conejo(llenas[0], 21) && C.figuraDelCielo('2027-01-15') === '' && C.poseCumbre('2026-12-14', 23) === 'duermen' && C.lucero('2026-11-26') === '' && !C.eclipse('2029-06-25', 21), 'luna 46: con su línea en false, nada de esto sale');

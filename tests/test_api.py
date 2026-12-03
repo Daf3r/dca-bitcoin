@@ -1081,6 +1081,11 @@ CN = r.get_json()["id"]
 check(_a_quien() == [EP_LUZ] and enviados[0][1]["cuerpo"] == f"Daf3r anotó una compra de 25,000 sats. {server.frase_paisaje(CN)}" and enviados[0][1]["etiqueta"] == f"mov-{CN}",
       f"una compra avisa al lector {enviados}")
 check(enviados[0][1]["url"] == "/" and enviados[0][1]["titulo"] == "Libro DCA", "el aviso lleva título y a dónde abrir")
+# (Campamento 69) En la bandeja queda el mismo aviso, sin el nombre de quien anotó, y solo para quien lo recibe
+_b69a = luz.get("/api/avisos").get_json()["avisos"]
+check(_b69a and _b69a[0]["categoria"] == "movimiento" and _b69a[0]["texto"] == f"Se anotó una compra de 25,000 sats. {server.frase_paisaje(CN)}" and not any("Daf3r" in a["texto"] for a in _b69a),
+      f"la bandeja del lector guarda el aviso sin decir quién anotó {_b69a[:1]}")
+check(not any(a["categoria"] == "movimiento" and "25,000" in a["texto"] for a in adm.get("/api/avisos").get_json()["avisos"]), "y la del admin (a quien no se le avisa de lo suyo) no lo tiene")
 check({server.frase_paisaje(i) for i in range(10)} == set(server.FRASES_PAISAJE) and server.frase_paisaje(7) == server.frase_paisaje(7 + len(server.FRASES_PAISAJE))
       and not any(w in f.lower() for f in server.FRASES_PAISAJE for w in ("compra ", "compre", "ahora")), "la voz del libro rota por id, es la misma por compra y no recomienda")
 check("Los osos de la cumbre dan un saltito." in server.FRASES_PAISAJE and {server.frase_paisaje(i) for i in range(len(server.FRASES_PAISAJE))} == set(server.FRASES_PAISAJE),
@@ -1481,10 +1486,15 @@ push.ahora = _de_dia
 EP_ANA2 = "https://web.push.apple.com/ana-horario"
 luz.put("/api/push/prefs", json={"endpoint": EP_LUZ, "horario": {"desde": 10, "hasta": 20, "recordatorio": 10}})
 check(ana.post("/api/push/suscribir", json=_sus(EP_ANA2)).status_code == 200, "Ana suma un dispositivo con el horario de siempre")
-cxh.execute("DELETE FROM avisos_pendientes"); cxh.commit()
+cxh.execute("DELETE FROM avisos_pendientes"); cxh.execute("DELETE FROM avisos_enviados"); cxh.commit()
 enviados.clear()
 push.ahora = lambda: _dtm(2026, 11, 10, 20, 30, tzinfo=ritmo.ZONA)
-push.notificar(cxh, "movimiento", "Libro DCA", "Daf3r anotó una compra de 25,000 sats", "mov-horario")
+push.notificar(cxh, "movimiento", "Libro DCA", "Daf3r anotó una compra de 25,000 sats", "mov-horario", bandeja="Se anotó una compra de 25,000 sats.")
+# (Campamento 69) la bandeja: una fila por cuenta en el momento del aviso, también para quien duerme, y con el texto sin nombre
+_n69 = lambda: cxh.execute("SELECT usuario_id, texto FROM avisos_enviados ORDER BY usuario_id").fetchall()  # noqa: E731
+_antes69 = [tuple(r) for r in _n69()]
+check(len(_antes69) == len({u for u, _t in _antes69}) >= 2 and all(t == "Se anotó una compra de 25,000 sats." for _u, t in _antes69),
+      f"la bandeja: una fila por cuenta (despierta o dormida), sin el nombre {_antes69}")
 check(EP_ANA2 in _a_quien() and EP_LUZ not in _a_quien(), f"20:30: le llega a quien está despierto y no al que duerme desde las 20:00 {_a_quien()}")
 _luz_id = cxh.execute("SELECT id FROM suscripciones WHERE endpoint = ?", (EP_LUZ,)).fetchone()[0]
 check(cxh.execute("SELECT COUNT(*) FROM avisos_pendientes WHERE sus_id = ?", (_luz_id,)).fetchone()[0] == 1, "para el que duerme queda uno guardado, a su nombre")
@@ -1493,6 +1503,7 @@ push.ahora = lambda: _dtm(2026, 11, 11, 9, 30, tzinfo=ritmo.ZONA)
 check(push.vaciar_pendientes(cxh) == 0 and not enviados and cxh.execute("SELECT COUNT(*) FROM avisos_pendientes").fetchone()[0] == 1, "9:30: todavía duerme, sigue guardado")
 push.ahora = lambda: _dtm(2026, 11, 11, 10, 30, tzinfo=ritmo.ZONA)
 check(push.vaciar_pendientes(cxh) == 1 and _a_quien() == [EP_LUZ] and cxh.execute("SELECT COUNT(*) FROM avisos_pendientes").fetchone()[0] == 0, f"10:30: sale solo a su dueño {_a_quien()}")
+check([tuple(r) for r in _n69()] == _antes69, "al salir lo guardado, la bandeja no lo repite")
 # Varios para el mismo dispositivo salen juntos; un dispositivo dado de baja pierde los suyos sin errores
 push.ahora = lambda: _dtm(2026, 11, 11, 20, 30, tzinfo=ritmo.ZONA)
 enviados.clear()
@@ -1660,6 +1671,7 @@ _disco_ori = avisos.shutil.disk_usage
 enviados.clear()
 avisos.shutil.disk_usage = lambda ruta: _du(100 * 1024**3, 50 * 1024**3, 50 * 1024**3)
 check(avisos._disco(cx) is False and not enviados, "con espacio de sobra no avisa")
+server._meta_poner(cx, "aviso_disco_dia", ""); cx.commit()  # (69) si el disco de la máquina de pruebas anda justo, un ciclo anterior ya dejó la marca de hoy
 avisos.shutil.disk_usage = lambda ruta: _du(100 * 1024**3, 100 * 1024**3 - 500 * 1024**2, 500 * 1024**2)
 check(avisos._disco(cx) is True and enviados[0][1]["etiqueta"] == "disco" and "500 MB" in enviados[0][1]["cuerpo"], f"con 500 MB libres avisa {enviados}")
 check(avisos._disco(cx) is False and len(enviados) == 1, "el aviso de disco sale una vez al día")
@@ -3019,7 +3031,7 @@ check(_cols59 == {"meta", "dia", "compra_id"}, f"la migración 19 crea hitos_cel
 check(not _cols59 & {"usuario", "usuario_id", "quien", "ip", "visto", "visto_ts", "abierto"}, "la marca no guarda quién la vio, quién abrió ni cuándo")
 server._m_hitos_celebrados(_c59); server._m_hitos_celebrados(_c59); _c59.commit()
 check({r[1] for r in _c59.execute("PRAGMA table_info(hitos_celebrados)")} == _cols59, "la migración 19 es idempotente (dos veces, la misma tabla)")
-check(server.MIGRACIONES_ESQUEMA[-1][0] == 19 and server.MIGRACIONES_ESQUEMA[-1][2] is server._m_hitos_celebrados, "la 19 va al final")
+check(server.MIGRACIONES_ESQUEMA[18][0] == 19 and server.MIGRACIONES_ESQUEMA[18][2] is server._m_hitos_celebrados and server.MIGRACIONES_ESQUEMA[-1][0] == 20 and server.MIGRACIONES_ESQUEMA[-1][2] is server._m_avisos_enviados, "la 19 sigue en su sitio y la 20 (campamento 69) va al final")
 _c59.close()
 # Una base vieja (en la 18, sin la tabla ni su fila de `esquema`): al arrancar se aplica solo la 19
 _ruta59 = os.path.join(tmp, "sin19.db")
@@ -3029,7 +3041,7 @@ _ant_db = server.DB_PATH
 try:
     server.DB_PATH = _ruta59
     _cm = server.connect()
-    check(server.migrar(_cm) == [19] and server.version_esquema(_cm) == 19 and _cm.execute("SELECT COUNT(*) FROM hitos_celebrados").fetchone()[0] == 0,
+    check(server.migrar(_cm) == [19] and server.version_esquema(_cm) == server.VERSION_ESQUEMA and _cm.execute("SELECT COUNT(*) FROM hitos_celebrados").fetchone()[0] == 0,
           "una base en la versión 18 aplica solo la 19 (y la tabla nace vacía: lo de antes lo cubre el saldo más alto)")
     check(server.migrar(_cm) == [], "y otra vez no aplica nada")
     _cm.close()
@@ -3149,6 +3161,8 @@ class Nodo60:
             return self.altura
         if ruta == "/v1/fees/recommended":
             return self.fees
+        if ruta == "/v1/fees/mempool-blocks":  # (campamento 69)
+            return getattr(self, "cola", [{"blockVSize": 997_000, "nTx": 3120, "medianFee": 2.4}, {"blockVSize": 410_000, "nTx": 980, "medianFee": 1}])
         if ruta == "/v1/difficulty-adjustment":
             sig = (self.altura // 2016 + 1) * 2016
             return self.ajuste if self.ajuste is not None else {"nextRetargetHeight": sig, "remainingBlocks": sig - self.altura, "estimatedRetargetDate": (ahora + (sig - self.altura) * 600) * 1000, "progressPercent": 32.1}
@@ -3198,7 +3212,7 @@ try:
     check(j["ajuste"]["altura"] == 979776 and j["ajuste"]["faltan"] == 1367 and abs(j["ajuste"]["tramo"] - (1 - 1367 / 2016)) < 1e-3, f"ajuste {j['ajuste']}")
     check(j["millon"] == {"altura": 1000000, "faltan": 21591, "ts": j["ajuste"]["ts"] + (21591 - 1367) * 600, "tramo": 0.9784}, f"el millón, estimado desde el ajuste {j['millon']}")
     check(j["halving"]["altura"] == 1050000 and j["halving"]["faltan"] == 71591 and abs(j["halving"]["tramo"] - 138409 / 210000) < 1e-3, f"halving {j['halving']}")
-    check(set(j) == {"configurado", "estado", "ahora", "edad", "bloque", "hora", "comisiones", "ajuste", "millon", "halving", "hoy"}, f"las partes del contrato {sorted(j)}")
+    check(set(j) == {"configurado", "estado", "ahora", "edad", "bloque", "hora", "comisiones", "cola", "ajuste", "millon", "halving", "hoy"}, f"las partes del contrato {sorted(j)}")
     check(adm.get("/api/red").get_json()["bloque"] == j["bloque"], "la lectora lo lee igual que el admin (es de la casa)")
     check(nodo.llamadas and all(u.startswith(NODO60 + "/") for u in nodo.llamadas) and not any(c for c in nodo.cabeceras), "solo habla con el nodo; sin cabeceras de más si no las hay")
     n = len(_lanzados)
@@ -3256,6 +3270,20 @@ try:
         check(luz.get("/api/red").get_json()["comisiones"] is None, f"comisiones inválidas: null ({basura})")
     nodo.fees = {"fastestFee": 2.5, "halfHourFee": 1.0, "hourFee": 1}; server._refrescar_red()
     check(luz.get("/api/red").get_json()["comisiones"] == {"pronto": 2.5, "media": 1, "hora": 1}, "comisiones con decimales (el nodo puede darlas)")
+    # (Campamento 69) la cola: los próximos bloques, validados; basura o un fallo del nodo en esa parte = null y lo demás sigue
+    check(luz.get("/api/red").get_json()["cola"] == {"bloques": [{"mediana": 2.4, "lleno": 1.0, "tx": 3120}, {"mediana": 1, "lleno": 0.41, "tx": 980}], "total": 2}, f"la cola de bloques {luz.get('/api/red').get_json()['cola']}")
+    for _basura69 in ({"x": 1}, [{"medianFee": -1, "blockVSize": 1, "nTx": 1}], [{"medianFee": 2, "blockVSize": 9e9, "nTx": 1}], [{"medianFee": "x", "blockVSize": 1, "nTx": 1}], ["x"], [{}] * 65):
+        nodo.cola = _basura69; _reset60(); server._refrescar_red()
+        _j69 = luz.get("/api/red").get_json()
+        check(_j69["cola"] is None and _j69["estado"] == "al-dia" and _j69["bloque"]["altura"] > 0, f"cola inválida: null y lo demás sigue ({str(_basura69)[:40]})")
+    nodo.cola = [{"medianFee": 3, "blockVSize": 500_000, "nTx": 10}] * 8; _reset60(); server._refrescar_red()
+    check(luz.get("/api/red").get_json()["cola"] == {"bloques": [{"mediana": 3, "lleno": 0.5, "tx": 10}] * 4, "total": 8}, "de ocho en la cola, los cuatro primeros y el total")
+    # el nodo arma como mucho ocho y en el último junta lo que sobra: con 37.4 MvB ahí, son 7 + 38 bloques
+    nodo.cola = [{"medianFee": 3, "blockVSize": 998_000, "nTx": 10}] * 7 + [{"medianFee": 1, "blockVSize": 37_400_000, "nTx": 90_000}]; _reset60(); server._refrescar_red()
+    check(luz.get("/api/red").get_json()["cola"]["total"] == 45, f"una cola honda cuenta lo que junta el último bloque {luz.get('/api/red').get_json()['cola']['total']}")
+    nodo.cola = []; _reset60(); server._refrescar_red()
+    check(luz.get("/api/red").get_json()["cola"] == {"bloques": [], "total": 0}, "la cola vacía es un dato (no un fallo)")
+    del nodo.cola; _reset60(); server._refrescar_red()
     nodo.fees = {"fastestFee": 2, "halfHourFee": 1, "hourFee": 1}; nodo.ajuste = None
     # Alturas absurdas: sin altura válida la tanda falla (con el último dato bueno); 50 bloques por debajo de la última buena, también
     for mala in (12, 10**9, 978409 - 50):
@@ -3325,5 +3353,46 @@ finally:
 for _py in sorted(_glob0.glob(os.path.join(APP, "*.py"))):
     _t60 = open(_py, encoding="utf-8").read()
     check(not re.search(r"mempool\.space/api|blockstream\.info/api|mempool\.emzy|https://[\w.-]*mempool[\w.-]*\.\w+/api", _t60), f"{os.path.basename(_py)}: sin la dirección de un servidor público de la red")
+
+# ------------------------------------------------------------------ (Campamento 69, idea 66) la bandeja de avisos
+# Migración 20: idempotente; una base en la 19 aplica solo la 20 y la tabla nace vacía.
+import tempfile as _tmp69
+_ruta69 = os.path.join(_tmp69.mkdtemp(), "v19.db")
+_src = server.connect(); _cm = sqlite3.connect(_ruta69); _src.backup(_cm); _src.close()
+_cm.execute("DROP TABLE avisos_enviados"); _cm.execute("DELETE FROM esquema WHERE version = 20"); _cm.commit(); _cm.close()
+_ant_db = server.DB_PATH
+try:
+    server.DB_PATH = _ruta69
+    _cm = server.connect()
+    check(server.migrar(_cm) == [20] and server.version_esquema(_cm) == 20 and _cm.execute("SELECT COUNT(*) FROM avisos_enviados").fetchone()[0] == 0,
+          "una base en la versión 19 aplica solo la 20 (la bandeja nace vacía)")
+    check(server.migrar(_cm) == [], "y otra vez no aplica nada")
+    server._m_avisos_enviados(_cm); _cm.commit()
+    check(_cm.execute("SELECT COUNT(*) FROM avisos_enviados").fetchone()[0] == 0, "la migración 20 es idempotente")
+    _cm.close()
+finally:
+    server.DB_PATH = _ant_db
+# Lo que se manda queda en la bandeja de su cuenta (una fila por cuenta, no por aparato), y cada quien ve solo lo suyo.
+_c69 = server.connect()
+_c69.execute("DELETE FROM avisos_enviados"); _c69.commit()
+auth.crear_usuario(_c69, "Luz69", "clave-de-luz-2069", "lector", "prueba"); auth.crear_usuario(_c69, "Sol69", "clave-de-sol-2069", "lector", "prueba")
+_u69 = {r["nombre"]: r["id"] for r in _c69.execute("SELECT id, nombre FROM usuarios")}
+_dest69 = [{"id": 900001, "usuario_id": _u69["Luz69"], "endpoint": "https://fcm.googleapis.com/x1", "p256dh": "k", "auth": "a"},
+           {"id": 900002, "usuario_id": _u69["Luz69"], "endpoint": "https://fcm.googleapis.com/x2", "p256dh": "k", "auth": "a"}]
+push.enviar_ahora(_c69, "movimiento", "Libro DCA", "Se anotó una compra de 25,000 sats.", "mov-69", destinos=_dest69)
+check(_c69.execute("SELECT COUNT(*) FROM avisos_enviados").fetchone()[0] == 1, "dos aparatos de la misma cuenta: una sola fila en la bandeja")
+for _i in range(push.MAX_BANDEJA + 5):
+    push.anotar_en_bandeja(_c69, "hito", f"aviso {_i}", _dest69[:1])
+_b69 = push.bandeja(_c69, _u69["Luz69"])
+check(len(_b69) == push.MAX_BANDEJA and _b69[0]["texto"] == f"aviso {push.MAX_BANDEJA + 4}" and set(_b69[0]) == {"categoria", "texto", "ts"},
+      "la bandeja guarda los últimos 30, del más nuevo al más viejo, y solo categoría, texto y cuándo")
+check(push.bandeja(_c69, _u69["Sol69"]) == [], "la bandeja de otra cuenta sigue vacía")
+push.anotar_en_bandeja(_c69, "hito", "sin cuenta", [{"id": 1}])
+check(len(push.bandeja(_c69, _u69["Luz69"])) == push.MAX_BANDEJA, "un destino sin cuenta no anota nada")
+_c69.close()
+_r69 = cliente("Luz69", "clave-de-luz-2069").get("/api/avisos")
+check(_r69.status_code == 200 and len(_r69.get_json()["avisos"]) == push.MAX_BANDEJA and "no-store" in _r69.headers.get("Cache-Control", ""), "GET /api/avisos: la lectora ve los suyos, sin caché")
+check(cliente("Sol69", "clave-de-sol-2069").get("/api/avisos").get_json() == {"avisos": []}, "GET /api/avisos: otra cuenta no ve los de la primera")
+check(server.app.test_client().get("/api/avisos").status_code == 401, "GET /api/avisos: sin sesión, 401")
 
 print("OK", ok, "comprobaciones")

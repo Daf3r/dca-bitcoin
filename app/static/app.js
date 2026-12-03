@@ -1,12 +1,12 @@
 // Entrada de la app: carga los módulos (cada uno engancha sus propios eventos) y arranca. Ver CLAUDE.md, «Módulos».
-import { S } from './estado.js';
+import { $, S, esAdmin } from './estado.js';
 import { actualizarSuave, cargarCompras, cargarHistorico, consultarPrecio } from './datos.js';
 import { hoyISO } from './lib.js';
 import './avisar.js';
 import { pintarMontana, pintarPrecio } from './pintar.js';
 import './mercado.js';
 import './lista.js';
-import { hoja } from './hoja.js';
+import { abrirHoja, hoja } from './hoja.js';
 import './reportes.js';
 import './celebracion.js';
 import './novedades.js';
@@ -17,8 +17,9 @@ import './refrescar.js';
 import './copiar.js';
 import './minicab.js';
 import './atajos.js';
+import './paleta.js';
 import './indice.js';
-import './pestanas.js';
+import { irAPestana } from './pestanas.js';
 import './mensajes.js';
 import './firmas.js';
 import './bautizo.js';
@@ -34,7 +35,30 @@ cargarYo();
 // momento libre del hilo principal (va al final de «Gráficos» y en la escena: nunca retrasa ni compite con el saldo).
 const t0 = performance.now();
 const cuandoQuieta = (fn) => setTimeout(() => (window.requestIdleCallback ?? ((f) => setTimeout(f, 0)))(fn, { timeout: 2000 }), Math.max(0, 2800 - (performance.now() - t0)));
-cargarCompras().finally(() => cuandoQuieta(() => cargarRed()));
+// (Campamento 69 · 37) Los atajos del icono (`shortcuts` del manifiesto: mantener pulsado el icono de la app instalada) abren con
+// `?ir=`: «anotar» abre la hoja (solo a quien anota: a quien solo mira, la app de siempre), «historia» su pestaña y «red» baja hasta
+// «Pulso de la red» (sin nodo, se queda en «Gráficos»). La dirección se limpia enseguida: recargar no repite el atajo.
+const atajo = new URLSearchParams(location.search).get('ir');
+if (atajo) {
+  try { history.replaceState(null, '', location.pathname); } catch { /* sin historial: da igual */ }
+  if (atajo === 'historia') irAPestana('historia', { desplazar: false });
+  if (atajo === 'red') {
+    irAPestana('graficos', { desplazar: false });
+    let n = 0;
+    const baja = setInterval(() => {
+      if (!$('red').hidden) { clearInterval(baja); $('red').scrollIntoView({ block: 'start' }); } else if (++n > 40) clearInterval(baja);
+    }, 250);
+  }
+}
+cargarCompras().finally(() => {
+  if (atajo === 'anotar') { // cuando ya se sabe quién eres y están las compras (lo que llegue antes espera a lo otro)
+    let n = 0;
+    const abre = setInterval(() => {
+      if (S.cargado && S.rol) { clearInterval(abre); if (esAdmin() && hoja.hidden && !document.querySelector('dialog[open]')) abrirHoja(); } else if (++n > 30) clearInterval(abre);
+    }, 200);
+  }
+  cuandoQuieta(() => cargarRed());
+});
 consultarPrecio();
 // (Durante la prueba de «Medir este aparato», unos segundos, no se refresca nada: un repintado a mitad sería ruido en la medida. Tampoco
 // mientras corre la película del ascenso, 15 s como mucho: un repintado de toda la página a mitad se notaría.)

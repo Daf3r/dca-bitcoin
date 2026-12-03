@@ -87,7 +87,7 @@ function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true
   return pl;
 }
 
-const TONOS = ['mochila', 'sombra', 'luz', 'medio', 'marino', 'celeste', 'parche', 'cinta', 'bufanda', 'tapa', 'papel', 'pliegue', 'palo', 'hocico', 'rasgos', 'ojos', 'ojos-cerrados', 'ojos-zz', 'gorro', 'gorro-nav', 'pompon', 'chispa', 'signo', 'zz'];
+const TONOS = ['halo', 'mochila', 'sombra', 'luz', 'medio', 'marino', 'celeste', 'parche', 'cinta', 'bufanda', 'tapa', 'papel', 'pliegue', 'palo', 'farol', 'llama', 'vidrio', 'lacre', 'cobija', 'cobija-b', 'hocico', 'rasgos', 'ojos', 'ojos-cerrados', 'ojos-zz', 'gorro', 'gorro-nav', 'pompon', 'chispa', 'signo', 'zz'];
 /** Los tonos que solo se ven en su momento (el CSS los enseña; ver arriba). Los ojos abiertos se esconden de madrugada. */
 const CLASE_TONO = { bufanda: ' v-navidad', 'gorro-nav': ' v-navidad', pompon: ' v-navidad', 'ojos-zz': ' v-sueno', zz: ' v-sueno', ojos: ' se-duerme' };
 const d = (lista) => lista.map((pts) => `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}Z`).join('');
@@ -250,4 +250,70 @@ export function teleferico({ tam = 78 } = {}) {
 export function huella({ tam = 28 } = {}) {
   const pts = [elipse(0, 2.4, 3.4, 2.7, 14), elipse(-3.6, -1.8, 1.25, 1.5, 9), elipse(-1.25, -3.6, 1.25, 1.55, 9), elipse(1.35, -3.6, 1.25, 1.55, 9), elipse(3.7, -1.8, 1.25, 1.5, 9)];
   return `<svg class="oso-ilu oso-huella" viewBox="-5.6 -6 11.2 11.6" width="${tam}" height="${Math.round(tam * 1.04)}" aria-hidden="true" focusable="false"><path class="oso-huella-p" d="${d(pts)}"/></svg>`;
+}
+
+// ------------------------------------------------------------------------------------------- (Campamento 69) los ositos de la interfaz
+// Los osos hacen de la interfaz: el farolero del dock, el que sella el libro al guardar… Mismas piezas y misma cara; van despiertos y sin
+// lo de temporada (`sueno: false`, sin plantar): son parte de un control, no una ilustración del momento. Cada uno devuelve su <svg> y,
+// si hace falta colocarlo con precisión, un punto de anclaje en píxeles (`ancla`: desde la esquina de arriba a la izquierda del dibujo).
+/** Un farol de mano colgando de (x, y): el asa, la tapa, el vidrio encendido y la base. Planos por tono. */
+const farol = (x, y, s = 1) => {
+  const T = (pts) => pts.map(([u, v]) => [x + u * s, y + v * s]);
+  return {
+    halo: [T(elipse(0, 3.8, 4.6, 4.6, 14))],
+    farol: [T([[-0.3, 0], [0.3, 0], [0.3, 1.3], [-0.3, 1.3]]), T([[-1.2, 1.2], [1.2, 1.2], [2, 2.1], [-2, 2.1]]), T([[-1.9, 5.4], [1.9, 5.4], [1.4, 6.3], [-1.4, 6.3]]), T([[-1.9, 2.1], [-1.4, 2.1], [-1.5, 5.4], [-1.9, 5.4]]), T([[1.4, 2.1], [1.9, 2.1], [1.9, 5.4], [1.5, 5.4]])],
+    llama: [T([[-1.4, 2.1], [1.4, 2.1], [1.5, 5.4], [-1.5, 5.4]])],
+  };
+};
+const OSITOS = {
+  /** El farolero del dock: de pie, con el farol colgando de la mano del lado de la luz. El ancla es el farol. */
+  farolero: () => {
+    const mano = [8.9, -9.4], pl = oso('chico', { sueno: false, brazos: [{ de: HOMBRO.luz, a: mano }] });
+    const f = farol(mano[0] + 0.3, mano[1] + 0.4, 1.3);
+    sumar(pl, 'halo', ...f.halo); sumar(pl, 'farol', ...f.farol); sumar(pl, 'llama', ...f.llama);
+    return { partes: [grupo('chico', pl, 0, 0, 1)], ancla: [mano[0] + 0.3, mano[1] + 0.4 + 3.8 * 1.3] };
+  },
+};
+/** Los planos de la huella (almohadilla y cuatro deditos) centrada en (x, y), a escala `s`. */
+const HUELLA = [[0, 2.4, 3.4, 2.7, 14], [-3.6, -1.8, 1.25, 1.5, 9], [-1.25, -3.6, 1.25, 1.55, 9], [1.35, -3.6, 1.25, 1.55, 9], [3.7, -1.8, 1.25, 1.5, 9]];
+const huellaEn = (x, y, s) => HUELLA.map(([u, v, rx, ry, n]) => elipse(x + u * s, y + v * s, rx * s, ry * s, n));
+/** Un sello de lacre con la huella: la gota de cera (de borde irregular), su brillo y la huella hundida. Va en su grupo (se estampa solo). */
+function lacre(x, y, r) {
+  const cera = Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * 2 * Math.PI, k = r * (1 + 0.07 * Math.sin(5 * a + 0.6) + 0.035 * Math.sin(9 * a)); return [x + k * Math.cos(a), y + k * Math.sin(a)]; });
+  const brillo = canto(x, y, r * 0.8, r * 0.8, 190, 290, r * 0.13, 8);
+  return { svg: `<g class="osito-lacre"><path class="oso-lacre" d="${d([cera])}"/><path class="oso-lacre-b" d="${d([brillo])}"/><path class="oso-lacre-h" d="${d(huellaEn(x, y + r * 0.04, r * 0.115))}"/></g>`, pts: cera };
+}
+OSITOS.sella = () => {
+  // El grande (el que lleva el libro) acaba de poner su sello: la mano junto al lacre, mirándolo, contento.
+  const pl = oso('grande', { sueno: false, ojos: 'feliz', cabeza: 7, brazos: [{ de: HOMBRO.luz, a: [8.4, -5.2] }] });
+  return { partes: [grupo('grande', pl, 0, 0, 1), lacre(15.2, -5.6, 5.4)], ancla: [15.2, -5.6] };
+};
+/** El mismo farolero, alzando el farol hacia lo que alumbra (la primera vez, hacia «Anotar»). El ancla es el farol. */
+OSITOS.invita = () => {
+  const mano = [9.4, -14.6], pl = oso('chico', { sueno: false, cabeza: 6, brazos: [{ de: HOMBRO.luz, a: mano }] });
+  const f = farol(mano[0] + 0.2, mano[1] + 0.6, 1.3);
+  sumar(pl, 'halo', ...f.halo); sumar(pl, 'farol', ...f.farol); sumar(pl, 'llama', ...f.llama);
+  return { partes: [grupo('chico', pl, 0, 0, 1)], ancla: [mano[0] + 0.2, mano[1] + 0.6 + 3.8 * 1.3] };
+};
+/** El farolero espera a que vuelva la señal: arropado en su cobija, con el farol apagado a los pies. Tranquilo, sin alarma. */
+OSITOS.cobija = () => {
+  const pl = oso('chico', { sueno: false, manitas: false });
+  sumar(pl, 'cobija', [[-5.6, -8.6], [-1.6, -7.2], [1.8, -7.2], [5.6, -8.6], [8, -4.4], [8.6, -0.4], [-8.6, -0.4], [-8, -4.4]]);
+  sumar(pl, 'cobija-b', [[-8.3, -2.6], [8.3, -2.6], [8.5, -1.4], [-8.5, -1.4]], [[-1.6, -7.2], [1.8, -7.2], [0.9, -5.2], [-0.7, -5.2]]);
+  const f = farol(12.4, -6.5, 1.05);
+  sumar(pl, 'farol', ...f.farol); sumar(pl, 'vidrio', ...f.llama);
+  return { partes: [grupo('chico', pl, 0, 0, 1)], ancla: [0, 0] };
+};
+/** Los nombres de los ositos de la interfaz, en el orden de la guía. */
+export const NOMBRES_OSITOS = Object.keys(OSITOS);
+/**
+ * Un osito de la interfaz. Devuelve `{ svg, ancho, alto, ancla: [x, y] }` (en px, para `tam` de alto) o `null` si no existe.
+ * Decorativo siempre (`aria-hidden`): lo que hace el control lo dice el control.
+ */
+export function osito(nombre, { tam = 28 } = {}) {
+  if (!OSITOS[nombre]) return null;
+  const { partes, ancla = [0, 0] } = OSITOS[nombre]();
+  const svg = svgDe(nombre, partes, tam, null);
+  const vb = /viewBox="([^"]+)"/.exec(svg)[1].split(' ').map(Number), k = tam / vb[3];
+  return { svg: svg.replace('class="oso-ilu oso-pose-', 'class="oso-ilu osito osito-'), ancho: Math.round(vb[2] * k), alto: tam, ancla: [(ancla[0] - vb[0]) * k, (ancla[1] - vb[1]) * k] };
 }

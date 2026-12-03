@@ -55,6 +55,13 @@ const medir = () => {
   for (const el of document.querySelectorAll('.cuerpo *')) {
     if (el.closest('svg') || el.closest('.lienzo') || !visible(el)) continue;
     const r = el.getBoundingClientRect();
+    // (Campamento 69) Lo que va dentro de una tira que se desliza de lado a propósito (las vistas de «Tu historia», las fechas del nodo) no
+    // está «fuera»: la tira sí debe caber entera en la pantalla. Fallaba así en `main` a 320 px.
+    if (r.right > vw + 1 || r.left < -1) {
+      let tira = el.parentElement;
+      while (tira && !(/auto|scroll/.test(getComputedStyle(tira).overflowX) && tira.scrollWidth > tira.clientWidth + 1)) tira = tira.parentElement;
+      if (tira) { const t = tira.getBoundingClientRect(); if (t.right <= vw + 1 && t.left >= -1) continue; }
+    }
     if (r.right > vw + 1 || r.left < -1) out.fuera.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''}`);
   }
   // Zonas de toque: botones, resúmenes y enlaces propios de la interfaz (no los enlaces dentro de un texto corrido).

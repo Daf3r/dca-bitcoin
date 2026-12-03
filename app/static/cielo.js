@@ -272,6 +272,8 @@
     estrellas: true, // 180 · unas veinte de las 46 estrellas como en el cielo de aquí: Orión y las Cabritas (noviembre–marzo), el Alacrán (mayo–agosto)
     geminidas: true, // 181 · las noches del 13 y del 14 de diciembre los osos de la cumbre miran las estrellas fugaces en vez de dormir
     lucero: true, // 182 · Venus, el lucero de la tarde o de la mañana, cuando toca de verdad
+    estaciones: true, // 69 · 18 · el día del solsticio o del equinoccio, en la línea de hoy
+    planetas: true, // 69 · 16 · Marte, Júpiter y Saturno, quietos, las noches en que de verdad se ven
     eclipse: true, // 183 · la luna cobriza en los eclipses totales que se ven desde aquí (tabla de la NASA)
     // (Campamento 44) Lluvia y verano: la lluvia de calendario (la misma regla de la llovizna de siempre, nunca el clima real).
     aguacero: true, // 165 · las tardes de lluvia (mayo–octubre, 14:00–17:45): paraguas, la hoja de huerta y los oseznos bajo el corredor
@@ -516,6 +518,68 @@
     if (t - antes[0] < margen(antes) || despues[0] - t < margen(despues)) return '';
     return antes[1] === 'i' ? 'manana' : 'tarde';
   }
+  /**
+   * (Campamento 69, idea 16) Marte, Júpiter y Saturno, calculados: la longitud de cada uno y la del Sol vistas desde la Tierra, con los
+   * elementos medios de las órbitas (los del JPL para 1800–2050: precisión de minutos de arco, de sobra para saber de qué lado del Sol
+   * anda cada uno). Devuelve la **elongación** de cada planeta en grados al este del Sol (0 a 360): cerca de 0 o de 360 lo tapa el Sol,
+   * 180 es la oposición (toda la noche), menos de 180 se ve al anochecer y más de 180, de madrugada.
+   */
+  const ORBITAS = { // a (ua), e, L y ϖ en grados (en J2000) y su cambio por siglo
+    tierra: [1.00000261, 0.01671123, -0.00004392, 100.46457166, 35999.37244981, 102.93768193, 0.32327364],
+    marte: [1.52371034, 0.0933941, 0.00007882, -4.55343205, 19140.30268499, -23.94362959, 0.44441088],
+    jupiter: [5.202887, 0.04838624, -0.00013253, 34.39644051, 3034.74612775, 14.72847983, 0.21252668],
+    saturno: [9.53667594, 0.05386179, -0.00050991, 49.95424423, 1222.49362201, 92.59887831, -0.41897216],
+  };
+  function enOrbita(nombre, T) {
+    const [a, e0, de, L0, dL, w0, dw] = ORBITAS[nombre], g = Math.PI / 180;
+    const e = e0 + de * T, w = (w0 + dw * T) * g, M = ((L0 + dL * T) * g - w) % (2 * Math.PI);
+    let E = M;
+    for (let i = 0; i < 8; i++) E = M + e * Math.sin(E); // Kepler, por aproximaciones
+    const x = a * (Math.cos(E) - e), y = a * Math.sqrt(1 - e * e) * Math.sin(E);
+    return [x * Math.cos(w) - y * Math.sin(w), x * Math.sin(w) + y * Math.cos(w)];
+  }
+  function elongaciones(f) {
+    const T = (Date.parse(`${f}T06:00:00Z`) / 864e5 - 10957.5) / 36525; // siglos desde J2000, a la medianoche de El Salvador
+    const t = enOrbita('tierra', T), sol = Math.atan2(-t[1], -t[0]), out = {};
+    for (const p of ['marte', 'jupiter', 'saturno']) {
+      const q = enOrbita(p, T), lon = Math.atan2(q[1] - t[1], q[0] - t[0]);
+      out[p] = ((((lon - sol) * 180) / Math.PI) % 360 + 360) % 360;
+    }
+    return out;
+  }
+  /**
+   * (Campamento 69, idea 18) Solsticios y equinoccios, calculados: el día (de El Salvador) en que la longitud del Sol, ya con la precesión,
+   * cruza 0°, 90°, 180° o 270°. 'marzo', 'junio', 'septiembre', 'diciembre' o ''.
+   */
+  function estacionDelDia(f) {
+    if (!COSTUMBRES.estaciones) return '';
+    const lonSol = (ms) => { const T = (ms / 864e5 - 10957.5) / 36525, t = enOrbita('tierra', T); return ((Math.atan2(-t[1], -t[0]) * 180) / Math.PI + 1.396971 * T + 720) % 360; };
+    const a = Date.parse(`${f}T06:00:00Z`), l0 = lonSol(a), l1 = lonSol(a + 864e5);
+    for (const [g, n] of [[0, 'marzo'], [90, 'junio'], [180, 'septiembre'], [270, 'diciembre']]) {
+      if (((l0 - g + 540) % 360) - 180 < 0 && ((l1 - g + 540) % 360) - 180 >= 0) return n;
+    }
+    return '';
+  }
+  const FRASE_ESTACION = {
+    marzo: 'Hoy es el equinoccio de marzo: el día y la noche duran casi lo mismo.',
+    junio: 'Hoy es el solsticio de junio: el día más largo del año aquí.',
+    septiembre: 'Hoy es el equinoccio de septiembre: el día y la noche duran casi lo mismo.',
+    diciembre: 'Hoy es el solsticio de diciembre: la noche más larga del año aquí.',
+  };
+  /** Lo que el cielo tiene que decir ese día para la línea de hoy (si lo del valle calla): el solsticio o el equinoccio, o null. */
+  const fraseDelCielo = (f) => FRASE_ESTACION[estacionDelDia(f)] ?? null;
+  /** Los que se ven esa fecha y cuándo: `{ jupiter: 'tarde' | 'noche' | 'madrugada' }` (a menos de 30° del Sol, ninguno). */
+  function planetas(f) {
+    const out = {};
+    if (!COSTUMBRES.planetas) return out;
+    for (const [p, e] of Object.entries(elongaciones(f))) {
+      if (e >= 30 && e < 150) out[p] = 'tarde'; else if (e >= 150 && e <= 210) out[p] = 'noche'; else if (e > 210 && e <= 330) out[p] = 'madrugada';
+    }
+    return out;
+  }
+  /** Los que están a la vista a esta hora: al anochecer de 19:00 a 23:00, los de toda la noche de 19:00 a 5:00, de madrugada de 3:00 a 5:15. */
+  const planetasAhora = (f, h) => Object.entries(planetas(f)).filter(([, k]) => (k === 'tarde' && h >= 19 && h < 23)
+    || (k === 'noche' && (h >= 19 || h < 5)) || (k === 'madrugada' && h >= 3 && h < 5.25)).map(([p]) => p).join(' ');
   /** (182) El lucero a esta hora: el de la tarde de 17:30 a 20:30 y el de la mañana de 4:00 a 6:30 (`html[data-lucero]`). */
   const luceroAhora = (f, h) => { const l = lucero(f); return (l === 'tarde' && h >= 17.5 && h < 20.5) || (l === 'manana' && h >= 4 && h < 6.5) ? l : ''; };
   /**
@@ -1438,6 +1502,9 @@
     // (Campamento 46) El lucero a su hora (182) y la luna cobriza de un eclipse (183): el CSS los enseña, nada se redibuja.
     const lz = luceroAhora(d, h);
     if (lz) raiz.dataset.lucero = lz; else delete raiz.dataset.lucero;
+    // (Campamento 69, idea 16) Los planetas que se ven a esta hora: el CSS los enseña (ya están dibujados, quietos).
+    const pl = planetasAhora(d, h);
+    if (pl) raiz.dataset.planetas = pl; else delete raiz.dataset.planetas;
     raiz.toggleAttribute('data-eclipse', eclipse(d, h));
     // (Campamento 44) La tarde de lluvia de hoy (165–167: el día entero, lo lee el CSS de la llovizna y de los paraguas), la canícula (el
     // aire seco de la tarde) y el cerco de la luna (171): nada se redibuja.
@@ -1482,5 +1549,6 @@
   setInterval(() => { if (document.visibilityState === 'visible' && horaTemporal === null) aplicar(); }, 300_000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplicar(); });
   window.libroCielo = { dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, verdor, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
+    planetas, planetasAhora, elongaciones, estacionDelDia, fraseDelCielo,
     director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, disfrazDelDia,llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, baul: BAUL, baulDeLaCumbre, relevoDelBaul, nocheDeTu, animalDelPueblo, poseValle, valle: VALLE, orillaDelLago, orilla: ORILLA, banistas, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, pesoToque: PESO_TOQUE, tocaElBloque, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
 })();

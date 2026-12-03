@@ -114,11 +114,18 @@ def nodo_falso(url: str):
         return h0
     if ruta == "/v1/fees/recommended":
         return {"fastestFee": 2, "halfHourFee": 1, "hourFee": 1, "economyFee": 1, "minimumFee": 1}
+    if ruta == "/v1/fees/mempool-blocks":  # (campamento 69) tres bloques esperando: el primero casi lleno, el último a medias
+        return [{"blockSize": 1_500_000, "blockVSize": 997_000, "nTx": 3120, "totalFees": 9_000_000, "medianFee": 2.4, "feeRange": [1, 2, 3]},
+                {"blockSize": 1_400_000, "blockVSize": 996_000, "nTx": 2840, "totalFees": 4_000_000, "medianFee": 1.2, "feeRange": [1, 1, 2]},
+                {"blockSize": 600_000, "blockVSize": 410_000, "nTx": 980, "totalFees": 900_000, "medianFee": 1, "feeRange": [1, 1, 1]}]
     if ruta == "/v1/difficulty-adjustment":
         sig = (h0 // 2016 + 1) * 2016
         return {"nextRetargetHeight": sig, "remainingBlocks": sig - h0, "estimatedRetargetDate": (ahora + (sig - h0) * 600) * 1000, "progressPercent": 32.2}
     if ruta.endswith("0123456789abcdef" * 4):
         return {"fee": 2150, "status": {"confirmed": True, "block_height": 850000, "block_time": 1700000000}}
+    if ruta.endswith("abcdef0123456789" * 4):  # (campamento 69, idea 54) una que se sigue en vivo: dos veces en la cola y después, en un bloque
+        _VIVA[0] += 1
+        return {"fee": 640, "status": {"confirmed": False}} if _VIVA[0] <= 2 else {"fee": 640, "status": {"confirmed": True, "block_height": h0, "block_time": 1796278380}}
     if ruta.endswith("fedcba9876543210" * 4):
         return {"fee": 800, "status": {"confirmed": False}}
     raise urllib.error.HTTPError(url, 404, "no", {}, None)  # type: ignore[arg-type]
@@ -146,6 +153,8 @@ def falso(url: str, timeout: int = 8):
 
 
 server._get_json = falso
+server.TX_FRESCO_S = 0  # (69 · 54) para seguir una transacción en la prueba sin esperar el minuto
+_VIVA = [0]
 server.consultar_precio = (lambda: (None, None)) if esc == "sinprecio" else (lambda: (PRECIO, "Coinbase"))
 
 conn = server.connect()
@@ -284,6 +293,14 @@ auth.crear_usuario(conn, "Ana", "lectora-de-prueba", "lector", "prueba")
 if esc in ("anio", "largo"):  # una carta que ya se abrió (campamento 15A), para probar cómo se lee
     conn.execute("INSERT INTO capsulas (texto, abre_fecha, creado, autor) VALUES (?, ?, ?, ?)",
                  ("Querida familia:\n\nSi leen esto, ya llegamos lejos.\nCon cariño, papá", (HOY - timedelta(days=20)).isoformat(), 1_700_000_000, "Daf3r"))
+if esc == "mil":  # (campamento 69) la bandeja: avisos que ya le llegaron a cada cuenta (los de la lectora no los ve el admin)
+    import time as _t
+    _ids = {r[1]: r[0] for r in conn.execute("SELECT id, nombre FROM usuarios")}
+    for quien, cat, texto, hace in (("Ana", "movimiento", "Se anotó una compra de 25,000 sats. El valle amaneció despejado.", 3 * 86400),
+                                    ("Ana", "hito", "El libro cruzó la etapa de 3.5M sats.", 26 * 3600),
+                                    ("Ana", "diario", "Ya está el Diario del domingo.", 2 * 3600),
+                                    ("Daf3r", "recordatorio", "Esta semana aún no hay compra anotada.", 5 * 3600)):
+        conn.execute("INSERT INTO avisos_enviados (usuario_id, categoria, texto, ts) VALUES (?, ?, ?, ?)", (_ids[quien], cat, texto, int(_t.time()) - hace))
 conn.commit()
 conn.close()
 # (Campamento 61) Con varias pruebas a la vez, dos servidores podrían pedir el mismo puerto: el segundo no arranca y su prueba hablaría

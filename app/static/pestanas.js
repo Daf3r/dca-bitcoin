@@ -1,3 +1,4 @@
+import { osito } from './arte-osos-poses.js';
 import { $, reducido } from './estado.js';
 import { refrescarHistoria, verMedallas } from './historia.js';
 
@@ -42,6 +43,26 @@ function colocarAnotar() {
 }
 
 /**
+ * (Campamento 69, pase de rareza R4) En escritorio estrecho (1100–1599 px) y por pestañas, «Pulso de la red» baja a la columna de la
+ * derecha, bajo «Año por año»: antes era una tarjeta larga en la columna ancha junto a media página vacía. Se muda el nodo (como
+ * «Anotar»): su sitio de siempre lo guarda una marca. Desde 1600 px y en «todo junto», donde siempre.
+ */
+const MEDIA_RED = window.matchMedia('(min-width: 1100px) and (max-width: 1599px)');
+let marcaRed = null;
+function colocarRed() {
+  const red = $('red'), vacia = $('red-vacia'), lateral = document.querySelector('.col-lateral');
+  if (!red || !vacia || !lateral) return;
+  const alLado = porPestanas && MEDIA_RED.matches;
+  if (alLado === (red.parentElement === lateral)) return;
+  if (alLado) {
+    marcaRed ??= document.createComment('red');
+    red.before(marcaRed);
+    lateral.append(red, vacia);
+  } else if (marcaRed?.parentNode) marcaRed.after(red, vacia);
+  document.documentElement.toggleAttribute('data-red-lado', alLado);
+}
+
+/**
  * (Campamento 68) El farol del dock: la píldora encendida detrás del dibujo de la pestaña activa. Se mide el centro del dibujo (vale con
  * columnas desiguales: el hueco de «Anotar», el modo compacto, quien solo mira) y se deja en `--ind-x`; el CSS lo mueve con `transform`.
  * La primera vez se coloca sin transición (`data-ind` pasa a «vivo» en el cuadro siguiente).
@@ -51,8 +72,60 @@ function colocarIndicador() {
   if (!ico || !enDock()) return;
   const n = nav.getBoundingClientRect(), r = ico.getBoundingClientRect();
   if (!n.width || !r.width) return;
-  nav.style.setProperty('--ind-x', `${Math.round((r.left + r.width / 2 - n.left) * 2) / 2}px`);
+  const x = Math.round((r.left + r.width / 2 - n.left) * 2) / 2;
+  ponerFarolero(nav);
+  // El farolero mira hacia donde va y anda mientras llega (el CSS le da el paso; aquí solo se dice hacia dónde y cuánto dura).
+  if (cambio && indX != null && Math.abs(x - indX) > 4 && nav.dataset.ind === 'vivo') {
+    nav.dataset.mira = x < indX ? 'izq' : 'der';
+    nav.dataset.anda = '';
+    clearTimeout(andaT);
+    andaT = setTimeout(() => delete nav.dataset.anda, MS_ANDA);
+  }
+  cambio = false;
+  indX = x;
+  nav.style.setProperty('--ind-x', `${x}px`);
   if (!nav.dataset.ind) { nav.dataset.ind = '1'; requestAnimationFrame(() => { nav.dataset.ind = 'vivo'; }); }
+  colocarInvita();
+}
+/**
+ * (Campamento 69) El farolero: un osito con su farol, de pie en el canto del dock, que camina hasta la pestaña que tocas; la luz del
+ * farol es la píldora del 68, que ahora llega con él. Decorativo (la pestaña activa la dice `aria-current`): va al final de la barra,
+ * fuera del flujo, y no se toca. Se dibuja una sola vez; el ancla del dibujo (su farol) queda sobre el centro del dibujo de la pestaña.
+ */
+const MS_ANDA = 560;
+let indX = null, andaT = 0, cambio = false; // `cambio`: solo anda cuando cambias de pestaña (no si la barra se reacomoda)
+function ponerFarolero(nav) {
+  if (nav.querySelector('.pe-oso')) return;
+  const caja = document.createElement('i');
+  caja.className = 'pe-oso'; caja.setAttribute('aria-hidden', 'true');
+  // Dos dibujos del mismo osito: el de siempre y el que alza el farol hacia «Anotar» (el CSS enseña uno según `data-invita`).
+  for (const nombre of ['farolero', 'invita']) {
+    const o = osito('invita', { tam: 40 }), g = document.createElement('i'); // el mismo dibujo (el farol en alto: es lo que asoma)
+    g.className = `pe-oso-g pe-oso-${nombre}`; g.innerHTML = o.svg;
+    g.style.setProperty('--fx', `${o.ancla[0].toFixed(1)}px`);
+    if (nombre === 'invita') anchoInvita = o.ancho - o.ancla[0];
+    caja.append(g);
+  }
+  nav.append(caja);
+}
+/**
+ * (Campamento 69, idea 3) La primera vez: con el libro sin compras, a quien anota el farolero lo espera junto a «Anotar», alzando su
+ * farol hacia el botón (la luz de la pestaña activa se queda en su sitio). Se va a su pestaña en cuanto hay una compra. `--inv-x` es
+ * dónde cae su farol: pegado al borde izquierdo del botón, sin taparlo.
+ */
+let anchoInvita = 0, invita = false;
+export function invitarAnotar(si) {
+  invita = Boolean(si);
+  colocarInvita();
+}
+function colocarInvita() {
+  const nav = $('pestanas'), a = $('anotar');
+  const cabe = invita && enDock() && !a.hidden;
+  const n = nav.getBoundingClientRect(), r = a.getBoundingClientRect();
+  if (!cabe || !r.width || !n.width) { if ('invita' in nav.dataset) { delete nav.dataset.invita; cambio = true; } return; }
+  ponerFarolero(nav);
+  nav.style.setProperty('--inv-x', `${Math.round(r.left - n.left + 3 - anchoInvita)}px`);
+  nav.dataset.invita = '';
 }
 let entraT = 0;
 /** (Campamento 68) Lo que llega al cambiar de pestaña entra desde su lado (el CSS lo anima según los efectos; aquí solo se dice de dónde). */
@@ -69,10 +142,11 @@ function aplicar() {
   document.documentElement.toggleAttribute('data-pestanas', porPestanas);
   $('pestanas').hidden = !porPestanas;
   $('historia').hidden = !porPestanas && !historiaPedida; // con pestañas, el CSS la esconde cuando no es su turno
-  for (const b of $('pestanas').children) {
+  for (const b of $('pestanas').querySelectorAll('button')) {
     if (b.dataset.pestana === actual) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
   }
   colocarAnotar();
+  colocarRed();
   requestAnimationFrame(colocarIndicador);
   if (historiaVisible()) refrescarHistoria();
 }
@@ -80,7 +154,7 @@ function aplicar() {
 /** Cambia de pestaña. `desplazar`: sube hasta la barra si el contenido anterior era largo (no con el scroll arriba del todo). */
 export function irAPestana(cual, { desplazar = true } = {}) {
   if (!PESTANAS.includes(cual)) return;
-  if (porPestanas && cual !== actual) entrar(actual, cual);
+  if (porPestanas && cual !== actual) { entrar(actual, cual); cambio = true; }
   actual = cual;
   guardar(CLAVE_PESTANA, cual === 'resumen' ? null : cual);
   aplicar();
@@ -101,6 +175,7 @@ export function verPestanaUnRato(cual) {
 }
 
 DOCK.addEventListener('change', colocarAnotar);
+MEDIA_RED.addEventListener('change', colocarRed);
 // El farol sigue a su pestaña si la barra o sus casillas cambian de ancho (girar el teléfono, la letra, el hueco de «Anotar» que
 // llega con la cuenta, la fuente que termina de cargar): se miran la barra y cada pestaña.
 if ('ResizeObserver' in window) {
@@ -158,7 +233,66 @@ $('pestanas').addEventListener('keydown', (e) => {
   const i = PESTANAS.indexOf(document.activeElement?.dataset?.pestana);
   if (i < 0) return;
   e.preventDefault();
-  $('pestanas').children[(i + d + PESTANAS.length) % PESTANAS.length].focus();
+  $('pestanas').querySelectorAll('button')[(i + d + PESTANAS.length) % PESTANAS.length].focus();
 });
+/**
+ * (Campamento 69 · 29) Deslizar entre pestañas con el dedo, en el dock. Escuchas pasivas (el desplazamiento vertical sigue siendo el
+ * del navegador): el gesto solo se toma cuando es claramente horizontal, y lo que hay a la vista acompaña al dedo con resistencia
+ * (solo `transform`, por `--arr`; nunca se pintan dos pestañas a la vez: se arrastra, se suelta y entonces se cambia). No empieza en
+ * los bordes de la pantalla (el gesto de «atrás» del sistema), ni sobre un campo, ni sobre algo que ya se desliza de lado o tiene su
+ * propio gesto (una fila deslizable, una tabla ancha, el gráfico). Las pestañas de abajo siguen siendo el camino de siempre.
+ */
+const cuerpoG = $('principal');
+let gesto = null, sueltaT = 0;
+const soltarArrastre = () => {
+  if (!('arrastra' in cuerpoG.dataset)) return;
+  delete cuerpoG.dataset.arrastra;
+  cuerpoG.dataset.suelta = '';
+  cuerpoG.style.removeProperty('--arr');
+  delete $('pestanas').dataset.arrastra; $('pestanas').style.removeProperty('--ind-arr'); // (78) la luz y el osito vuelven a su pestaña (o siguen a la nueva)
+  clearTimeout(sueltaT);
+  sueltaT = setTimeout(() => delete cuerpoG.dataset.suelta, 220);
+};
+cuerpoG.addEventListener('touchstart', (e) => {
+  gesto = null;
+  if (!enDock() || e.touches.length !== 1 || document.querySelector('dialog[open], .hoja.abierta')) return;
+  const t = e.touches[0];
+  if (t.clientX < 24 || t.clientX > window.innerWidth - 24) return;
+  for (let el = e.target; el && el !== cuerpoG; el = el.parentElement) {
+    if (el.matches?.('input, textarea, select, [contenteditable], [data-no-desliza]')) return;
+    const c = getComputedStyle(el);
+    if (c.touchAction !== 'auto' || (/auto|scroll/.test(c.overflowX) && el.scrollWidth > el.clientWidth + 4)) return;
+  }
+  gesto = { x: t.clientX, y: t.clientY, t: e.timeStamp, dx: 0, activo: false };
+}, { passive: true });
+cuerpoG.addEventListener('touchmove', (e) => {
+  if (!gesto) return;
+  if (e.touches.length !== 1) { gesto = null; soltarArrastre(); return; }
+  const t = e.touches[0], dx = t.clientX - gesto.x, dy = t.clientY - gesto.y;
+  if (!gesto.activo) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { gesto = null; return; } // es un desplazamiento: no se toca
+    if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+    gesto.activo = true;
+    clearTimeout(sueltaT); delete cuerpoG.dataset.suelta;
+    cuerpoG.dataset.arrastra = '';
+  }
+  gesto.dx = dx;
+  const i = PESTANAS.indexOf(actual), hay = dx < 0 ? i < PESTANAS.length - 1 : i > 0;
+  if (!reducido()) cuerpoG.style.setProperty('--arr', `${Math.round(Math.max(-96, Math.min(96, dx * (hay ? 0.36 : 0.1))))}px`);
+  // (Campamento 69, idea 78) La luz del dock y el osito siguen al dedo hacia la pestaña a la que vas (solo `transform`, sin medir nada).
+  if (!reducido()) { const nav = $('pestanas'); nav.dataset.arrastra = ''; nav.style.setProperty('--ind-arr', `${hay ? Math.round(Math.max(-40, Math.min(40, -dx * 0.24))) : 0}px`); }
+}, { passive: true });
+const finGesto = (e) => {
+  const g = gesto;
+  gesto = null;
+  if (!g?.activo) return;
+  soltarArrastre();
+  if (e.type === 'touchcancel') return;
+  const i = PESTANAS.indexOf(actual), a = i + (g.dx < 0 ? 1 : -1), rapido = Math.abs(g.dx) / Math.max(1, e.timeStamp - g.t) > 0.45;
+  if (a >= 0 && a < PESTANAS.length && (Math.abs(g.dx) > 64 || (rapido && Math.abs(g.dx) > 28))) irAPestana(PESTANAS[a]);
+};
+cuerpoG.addEventListener('touchend', finGesto, { passive: true });
+cuerpoG.addEventListener('touchcancel', finGesto, { passive: true });
+
 $('res-historia').addEventListener('click', () => { irAPestana('historia'); verMedallas(); }); // con sus medallas abiertas (campamento 20)
 aplicar();

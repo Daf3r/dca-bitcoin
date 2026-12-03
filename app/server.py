@@ -343,6 +343,20 @@ def _m_hitos_celebrados(conn: sqlite3.Connection) -> None:
     )""")
 
 
+def _m_avisos_enviados(conn: sqlite3.Connection) -> None:
+    # La bandeja de avisos (campamento 69, idea 66): lo último que se le mandó a cada cuenta por push (la categoría, el mismo texto que
+    # sonó en su teléfono y cuándo), para leerlo dentro de la app. Cada cuenta ve solo lo suyo; no guarda si se abrió ni en qué aparato,
+    # ni secretos (el texto es el del aviso, que nunca los lleva). Se queda con los últimos `push.MAX_BANDEJA` por cuenta.
+    conn.execute("""CREATE TABLE IF NOT EXISTS avisos_enviados (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        usuario_id INTEGER NOT NULL REFERENCES usuarios(id),
+        categoria  TEXT    NOT NULL,
+        texto      TEXT    NOT NULL,
+        ts         INTEGER NOT NULL
+    )""")
+    conn.execute("CREATE INDEX IF NOT EXISTS avisos_enviados_usuario ON avisos_enviados (usuario_id, id)")
+
+
 MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]], ...] = (
     (1, "tablas base (compras, precios, traslados, cuentas, avisos)", _m_tablas_base),
     (2, "columnas de compras (sats, anulación, txid, tipo, nota, extra) e índice de TXID", _m_columnas_compras),
@@ -363,6 +377,7 @@ MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]]
     (17, "codigos_tv (entrar en la tele con un código de un solo uso)", _m_codigos_tv),
     (18, "medidas_aparato (medir este aparato: tiempo hasta el saldo y fotogramas al deslizar)", _m_medidas_aparato),
     (19, "hitos_celebrados (la fiesta del hito: una vez por etapa)", _m_hitos_celebrados),
+    (20, "avisos_enviados (la bandeja: los últimos avisos de cada cuenta)", _m_avisos_enviados),
 )
 VERSION_ESQUEMA = MIGRACIONES_ESQUEMA[-1][0]
 
@@ -1270,6 +1285,12 @@ def familia_valle() -> dict[str, Any]:
     return {"personas": len(nombres), "iniciales": "".join(iniciales)}
 
 
+@app.get("/api/avisos")
+def bandeja_avisos() -> Response:
+    """(Campamento 69) Los últimos avisos enviados a quien pregunta (también un lector): solo los suyos, del más nuevo al más viejo."""
+    return jsonify({"avisos": push.bandeja(db(), g.usuario["id"])})
+
+
 @app.get("/api/sesiones")
 def listar_sesiones() -> Response:
     """Las sesiones abiertas de quien pregunta (idea 152), también un lector: solo las suyas, sin tokens."""
@@ -1544,10 +1565,12 @@ def _avisar_movimiento(conn: sqlite3.Connection, antes: list[Mov], cid: int, nue
         sats, quien_ = nueva["sats"], quien()
         if nueva["tipo"] == "venta":
             if nueva.get("nota") != "Comisión de retiro":  # la comisión de un traslado no es una novedad para la familia
-                push.notificar(conn, "movimiento", "Libro DCA", f"{quien_} anotó una venta o gasto de {sats:,} sats", f"mov-{cid}")
+                push.notificar(conn, "movimiento", "Libro DCA", f"{quien_} anotó una venta o gasto de {sats:,} sats", f"mov-{cid}",
+                               bandeja=f"Se anotó una venta o gasto de {sats:,} sats.")
             return
         extra = "extra " if nueva.get("extra") else ""
-        push.notificar(conn, "movimiento", "Libro DCA", f"{quien_} anotó una compra {extra}de {sats:,} sats. {frase_paisaje(cid)}", f"mov-{cid}")
+        push.notificar(conn, "movimiento", "Libro DCA", f"{quien_} anotó una compra {extra}de {sats:,} sats. {frase_paisaje(cid)}", f"mov-{cid}",
+                       bandeja=f"Se anotó una compra {extra}de {sats:,} sats. {frase_paisaje(cid)}")  # (69) la bandeja no dice quién
         saldo = sum(-s if tipo == "venta" else s for _f, _i, tipo, s in antes)
         if (m := ritmo.etapa_celebrada(saldo, saldo + sats)) is not None:
             # La destacada si fueron varias (un campamento o una principal antes que una intermedia; campamento 21), como la celebración.
@@ -2858,6 +2881,27 @@ def _leer_red(ahora: float, ultima: int | None) -> dict[str, Any]:
             comisiones = dict(zip(("pronto", "media", "hora"), (round(x, 1) if x % 1 else int(x) for x in v if x is not None), strict=True))
     except Exception:  # noqa: BLE001 — sin comisiones, la tarjeta esconde esa columna
         comisiones = None
+    # (Campamento 69, ideas 55 y 59) Lo que espera: los próximos bloques que el nodo ya tiene armados con lo pendiente (hasta cuatro, con
+    # la comisión mediana de cada uno y cuánto llevan lleno) y cuántos bloques hay en la cola. Si el nodo no lo da o da basura, null.
+    cola = None
+    try:
+        mb = _nodo("/v1/fees/mempool-blocks")
+        if isinstance(mb, list) and len(mb) <= 64:
+            pr = []
+            for b in mb[:4]:
+                med, vs, ntx = (_numero(b.get("medianFee")), _numero(b.get("blockVSize")), _entero(b.get("nTx"))) if isinstance(b, dict) else (None, None, None)
+                if med is None or vs is None or ntx is None or not 0 < med <= 100_000 or not 0 <= vs <= 4_000_000 or not 0 <= ntx <= 1_000_000:
+                    raise ValueError("bloque pendiente inválido")
+                pr.append({"mediana": round(med, 1) if med % 1 else int(med), "lleno": round(min(1.0, vs / 1_000_000), 2), "tx": ntx})
+            # El nodo arma como mucho ocho; el último junta todo lo que sobra: su tamaño dice cuántos bloques más son.
+            total = len(mb)
+            if total >= 8 and isinstance(mb[-1], dict):
+                resto = _numero(mb[-1].get("blockVSize"))
+                if resto is not None and 1_000_000 < resto <= 10_000_000_000:
+                    total += math.ceil(resto / 1_000_000) - 1
+            cola = {"bloques": pr, "total": total}
+    except Exception:  # noqa: BLE001 — sin la cola, la tarjeta no enseña esa parte
+        cola = None
     ajuste = None
     try:
         a = _nodo("/v1/difficulty-adjustment")
@@ -2875,7 +2919,7 @@ def _leer_red(ahora: float, ultima: int | None) -> dict[str, Any]:
         millon = {"altura": 1_000_000, "faltan": 0, "ts": m["ts"], "tramo": 1.0}
     sig_h = (altura // HALVING_CADA + 1) * HALVING_CADA
     halving = {"altura": sig_h, "faltan": sig_h - altura, "ts": _estimar(sig_h - altura, ajuste, ahora), "tramo": round((altura % HALVING_CADA) / HALVING_CADA, 4)}
-    return {"bloque": {"altura": altura, "ts": ts_punta}, "hora": hora, "comisiones": comisiones, "ajuste": ajuste, "millon": millon, "halving": halving, "hoy": hoy}
+    return {"bloque": {"altura": altura, "ts": ts_punta}, "hora": hora, "comisiones": comisiones, "cola": cola, "ajuste": ajuste, "millon": millon, "halving": halving, "hoy": hoy}
 
 
 def _refrescar_red() -> None:
@@ -2923,7 +2967,7 @@ def estado_red() -> dict[str, Any]:
         estado = "al-dia"
     d = r["dato"] or {}
     return {"configurado": True, "estado": estado, "ahora": int(ahora), "edad": int(edad) if edad is not None else None,
-            **{k: d.get(k) for k in ("bloque", "hora", "comisiones", "ajuste", "millon", "halving")}, "hoy": d.get("hoy") or [],
+            **{k: d.get(k) for k in ("bloque", "hora", "comisiones", "cola", "ajuste", "millon", "halving")}, "hoy": d.get("hoy") or [],
             "_ms": r["ms"], "_responde": None if not r["intento"] else not r["fallo"]}
 
 
@@ -2964,10 +3008,13 @@ def _tx_dict(txid: str, f: sqlite3.Row, desactualizado: bool = False) -> dict[st
     return out
 
 
+TX_FRESCO_S = 60  # lo que vale la respuesta de una transacción sin confirmar antes de volver a preguntarle al nodo
+
+
 def verificar_tx(conn: sqlite3.Connection, txid: str) -> dict[str, Any]:
     ahora = int(time.time())
     f = conn.execute("SELECT estado, bloque, fee, hora, ts FROM tx_cache WHERE txid = ?", (txid,)).fetchone()
-    if f and (f["estado"] == "confirmada" or ahora - f["ts"] < 60):
+    if f and (f["estado"] == "confirmada" or ahora - f["ts"] < TX_FRESCO_S):
         return _tx_dict(txid, f)
     if not MEMPOOL_URL:  # sin nodo no se le pregunta a nadie: lo guardado (marcado) o nada
         return _fallo_tx(txid, f)

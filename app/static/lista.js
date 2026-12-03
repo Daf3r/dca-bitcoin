@@ -1,10 +1,11 @@
 import { agruparPorMes, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, entero, etiquetasUsadas, fechaCorta, fechaLarga, filtrarMovimientos, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, usd, usd0, usdSigno } from './lib.js';
 import { avisar } from './avisar.js';
+import { cargarCompras } from './datos.js';
 import { pegado, pegarHtml } from './cifras.js';
 import { apacheta, piedrita } from './arte.js';
 import { copiarTexto } from './copiar.js';
 import { ico } from './iconos.js';
-import { pose } from './arte-osos-poses.js';
+import { osito, pose } from './arte-osos-poses.js';
 import { $, R, S, api, esAdmin, normalizar, reducido, vozLibro } from './estado.js';
 import { abrirComprobante } from './comprobante.js';
 import { abrirHoja, esc } from './hoja.js';
@@ -188,11 +189,13 @@ export function pintarLista() {
   const host = $('lista');
   $('csv-out').hidden = !R.n;
   $('l-tabla').hidden = !R.n;
+  document.documentElement.toggleAttribute('data-carga', !S.cargado); // (69 · 4) mientras carga, el farolero del dock da pasitos
   if (host.querySelector('.f-notaed')) return; // se está editando una nota: no se la quitamos de debajo del dedo
   if (!R.n) {
     // Sin compras, el grande lee; si no se pudieron cargar, se rasca la cabeza (campamentos 26 y 27). Mientras carga, solo el texto.
-    const ilu = !S.cargado ? '' : pose(S.errorCarga ? 'confundido' : 'lee', { tam: S.errorCarga ? 92 : 96, cumple: cumpleDeHoy() });
-    host.innerHTML = `<li class="vacio${ilu ? ' con-ilu' : ''}">${ilu}${!S.cargado ? 'Cargando compras…' : S.errorCarga ? (vozLibro() ? 'No se pudieron cargar las compras.' : 'No se pudieron cargar tus compras.') : vozLibro() ? 'Aún no hay compras en el libro.' : 'Aún no hay compras. Anota la primera o importa un CSV.'}</li>`;
+    // (69 · 4) Mientras carga, el farolero viene andando con su luz (aparece solo si la carga se alarga: sin parpadeos).
+    const ilu = !S.cargado ? `<i class="carga-oso" aria-hidden="true">${osito('farolero', { tam: 56 }).svg}</i>` : pose(S.errorCarga ? 'confundido' : 'lee', { tam: S.errorCarga ? 92 : 96, cumple: cumpleDeHoy() });
+    host.innerHTML = `<li class="vacio${ilu ? ' con-ilu' : ''}${!S.cargado ? ' cargando' : ''}">${ilu}${!S.cargado ? 'Cargando compras…' : S.errorCarga ? `<span class="vacio-t">${vozLibro() ? 'No se pudieron cargar las compras.' : 'No se pudieron cargar tus compras.'}</span><span class="vacio-que">Lo anotado sigue guardado en el libro; casi siempre es la conexión.</span><button type="button" class="secundario" id="l-reintentar">Volver a intentar</button>` : vozLibro() ? 'Aún no hay compras en el libro.' : 'Aún no hay compras. Anota la primera o importa un CSV.'}</li>`;
     $('ver-todas').hidden = true;
     $('l-ctl').hidden = true;
     $('l-col').hidden = true;
@@ -273,6 +276,37 @@ function pintarEstadoTx() {
     el.dataset.estado = estado;
   });
 }
+/** (Campamento 69, idea 53) Lo que el nodo dijo de un TXID ya consultado en esta visita (bloque, hora del bloque…), o `null`. */
+export const datoDeTx = (txid) => (typeof estadoTx[txid] === 'object' ? estadoTx[txid] : null);
+/**
+ * (Campamento 69, idea 54) Seguir una transacción que aún no entra en un bloque: se le vuelve a preguntar al nodo cada medio minuto y
+ * cada vez que el nodo trae algo nuevo (`libro:nodo`), solo con la página a la vista y solo lecturas. Se detiene sola al confirmarse.
+ * Devuelve la función que la suelta (al cerrar el comprobante).
+ */
+export function seguirTx(txid, alCambiar, cada = 30_000) {
+  let vivo = true, reloj = 0, pidiendo = false;
+  const soltar = () => { vivo = false; clearTimeout(reloj); document.removeEventListener('libro:nodo', paso); };
+  async function paso() {
+    clearTimeout(reloj);
+    if (!vivo || pidiendo) return;
+    if (!document.hidden) {
+      pidiendo = true;
+      const r = await pedirTx(txid);
+      pidiendo = false;
+      if (!vivo) return;
+      if (typeof r === 'object') {
+        estadoTx[txid] = r;
+        pintarEstadoTx();
+        alCambiar(textoEstadoTx(r), r);
+        if (r.estado === 'confirmada') { soltar(); return; }
+      }
+    }
+    reloj = setTimeout(paso, cada);
+  }
+  reloj = setTimeout(paso, cada);
+  document.addEventListener('libro:nodo', paso);
+  return soltar;
+}
 /** El estado de un TXID para el comprobante: lo ya consultado en esta visita o, si falta, lo pide (una sola vez). `{ txt, estado }`. */
 export async function estadoDeTx(txid) {
   if (!(txid in estadoTx)) {
@@ -300,6 +334,7 @@ async function verificarTx() {
   await Promise.all([trabajador(), trabajador()]); // de dos en dos, para ser amable con el nodo
 }
 $('lista').addEventListener('click', async (e) => {
+  if (e.target.closest('#l-reintentar')) { e.target.closest('#l-reintentar').disabled = true; cargarCompras(); return; } // (69 · 74) el camino claro: qué pasó y un botón
   const cp = e.target.closest('.f-copiar');
   if (cp) { avisar((await copiarTexto(cp.dataset.txid)) ? 'TXID copiado' : 'No se pudo copiar el TXID', null, true); return; }
   const nb = e.target.closest('.f-nota-b');
@@ -444,3 +479,4 @@ export function pintarUltimaPiedrita() {
   $('pie-ico').innerHTML = piedrita();
   $('pie-txt').textContent = `${p.quien} dejó una piedrita en tu compra del ${fechaLarga(p.fecha)}.`;
 }
+if (window.innerWidth < 360) $('l-buscar').placeholder = 'Buscar…'; // (69) a 320 px el texto de ejemplo no cabe entero

@@ -1,5 +1,5 @@
 import { ICONOS, avatar, ico, ilustracion, medalla } from './iconos.js';
-import { NOMBRES_POSES, huella, pose } from './arte-osos-poses.js';
+import { NOMBRES_OSITOS, NOMBRES_POSES, huella, osito, pose } from './arte-osos-poses.js';
 
 // Guía de estilo viva (idea 90; ver guia.html). Arma los ejemplos con los mismos módulos y estilos de la app.
 const $ = (id) => document.getElementById(id);
@@ -35,7 +35,7 @@ function pintarControles() {
 // --- Colores: cada token con su valor y el contraste del texto sobre la tarjeta (--s1)
 const FONDOS = ['--fondo', '--s1', '--s2', '--s3', '--c0', '--c1', '--c2', '--c3', '--c4', '--monte', '--nieve'];
 const TEXTOS = ['--txt', '--txt2', '--txt3', '--naranja-txt', '--sube', '--baja', '--bronce-txt'];
-const OTROS = ['--naranja', '--naranja-osc', '--linea', '--w1', '--w2', '--w3', '--w4', '--w5', '--bronce', '--bronce-luz', '--bronce-sombra']; // --w1…5: las wallets extra; (60) el bronce del nodo
+const OTROS = ['--naranja', '--naranja-osc', '--linea', '--w1', '--w2', '--w3', '--w4', '--w5', '--bronce', '--bronce-luz', '--bronce-sombra', '--p-marte', '--p-jupiter', '--p-saturno']; // --w1…5: las wallets extra; (60) el bronce del nodo; (69) los tintes de los planetas, solo de noche
 // Filos (campamento 63): el contorno de los campos donde se escribe, con 3:1 o más contra el panel (--s1) y contra su relleno (--s2).
 const FILOS = ['--campo-filo'];
 function lum(c) {
@@ -110,9 +110,12 @@ function pintarIconos() {
 
 // --- Los osos de la interfaz (campamento 26): cada pose en su tarjeta, con su nombre, y la huella
 const NOMBRE_POSE = { lee: 'Lee', mochila: 'Con su mochila', saludan: 'Los tres saludan', sobre: 'Con un sobre', confundido: 'Confundido', duerme: 'Duerme', duermen: 'Los tres duermen', celebra: 'Celebra' };
+const NOMBRE_OSITO = { farolero: 'El farolero (el guía)', sella: 'El que sella el libro', invita: 'El farolero, con el farol en alto', cobija: 'El farolero, sin señal' };
 function pintarOsos() {
   const ul = $('guia-osos');
-  for (const [svg, nombre] of [...NOMBRES_POSES.map((n) => [pose(n, { tam: 88 }), NOMBRE_POSE[n] ?? n]), [huella({ tam: 40 }), 'La huella']]) {
+  for (const [svg, nombre] of [...NOMBRES_POSES.map((n) => [pose(n, { tam: 88 }), NOMBRE_POSE[n] ?? n]), [huella({ tam: 40 }), 'La huella'],
+    // (Campamento 69) Los ositos de la interfaz: el guía (el farolero y sus dos gestos) y el que sella el libro.
+    ...NOMBRES_OSITOS.map((n) => [osito(n, { tam: 72 }).svg, NOMBRE_OSITO[n] ?? n])]) {
     const li = document.createElement('li');
     li.innerHTML = svg;
     const t = document.createElement('small');

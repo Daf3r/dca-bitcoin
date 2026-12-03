@@ -75,7 +75,8 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   // (las fechas son texto AAAA-MM-DD: se comparan como texto, no con Math.max)
   const primera = pts[0].fecha, ultima = pts.at(-1).fecha;
   const bandasVis = bandas.map((b) => [b.desde > primera ? b.desde : primera, b.hasta < ultima ? b.hasta : ultima]).filter(([d, h]) => d <= h);
-  for (const [d, h] of bandasVis) s += `<rect class="g-banda" x="${f1(x(d))}" y="${m.t}" width="${f1(Math.max(2, x(h) - x(d)))}" height="${H - m.t - m.b}"/>`;
+  // (69 · rareza) Una caída que en este rango mide menos de 4 px era una raya gris suelta (parecía un fallo del dibujo): no se pinta.
+  for (const [d, h] of bandasVis) if (bandasVis.length <= 3 || x(h) - x(d) >= 4 || h >= ultima) s += `<rect class="g-banda" x="${f1(x(d))}" y="${m.t}" width="${f1(Math.max(2, x(h) - x(d)))}" height="${H - m.t - m.b}" rx="3"/>`;
   const etiqueta = [log && 'Escala logarítmica', porMes && (log ? 'un punto por mes' : 'Un punto por mes')].filter(Boolean).join(' · ');
   if (etiqueta) s += `<text class="g-escala" x="${m.l}" y="${m.t - 8}">${etiqueta}</text>`;
   const n = W < 560 ? 3 : 5;
@@ -96,7 +97,9 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
     s += `<path class="g-zona-g" clip-path="url(#g-clip-g)" d="${cerrada}"/><path class="g-zona-p" clip-path="url(#g-clip-p)" d="${cerrada}"/>`;
   }
   s += `<path class="g-linea" d="${linea}"/>`;
-  for (const { v, yy } of ticksP) s += `<text class="g-t v-eje g-eje" x="${W - m.r}" y="${f1(yy - 5)}" text-anchor="end">${usd0(v)}</text>`;
+  // (69 · rareza) Las cifras del eje van encima de los puntos (se pintan después, con su halo): un punto ya no tapa «$100,000».
+  let etiquetasEje = '';
+  for (const { v, yy } of ticksP) etiquetasEje += `<text class="g-t v-eje g-eje" x="${W - m.r}" y="${f1(yy - 5)}" text-anchor="end">${usd0(v)}</text>`;
   // Máximo de 30 días (solo con la tarjeta de gran caída): una línea punteada suave; su etiqueta va encima de los puntos (abajo).
   let etiquetaMax = '';
   if (maximo30) {
@@ -113,7 +116,8 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
     etiquetaCosto = `<g class="g-prom-tag"><rect x="${m.l}" y="${f1(ty)}" width="${f1(txt.length * 7 + 16)}" height="20" rx="10"/><text x="${m.l + 8}" y="${f1(ty + 14)}">${txt}</text></g>`;
   }
   // Las compras van a su propio precio: un único path de círculos, ligero aunque sean cientos.
-  const r = dibujadas.length > 120 ? 2.6 : dibujadas.length > 30 ? 3.6 : 5.5;
+  // (69 · rareza) En un lienzo estrecho con muchos puntos, algo más pequeños: no se amontonan sobre la línea del costo.
+  const r = (dibujadas.length > 120 ? 2.6 : dibujadas.length > 30 ? 3.6 : 5.5) * (W < 480 && dibujadas.length > 30 ? 0.78 : 1);
   const cxy = dibujadas.map((c) => [x(visible[ubicar(c.fecha, visible)].fecha), y(c.precio)]);
   // El tamaño de cada punto sigue a los sats de esa compra (raíz cuadrada: el área, no el radio, es proporcional), entre 0.75 y 1.45 veces el normal.
   const mediana = (() => { const v = dibujadas.map((c) => c.sats).filter((q) => q > 0).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : 1; })();
@@ -128,6 +132,7 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   const puntos = [...dibujadas.map((c, i) => ({ c, x: cxy[i][0], y: cxy[i][1] })), ...ventasRango.map((c, i) => ({ c, x: vxy[i][0], y: vxy[i][1] }))];
   if (vxy.length) s += `<path class="g-ventas" d="${vxy.map(([cx, cy]) => `M${f1(cx)} ${f1(cy - rv)}L${f1(cx + rv)} ${f1(cy)}L${f1(cx)} ${f1(cy + rv)}L${f1(cx - rv)} ${f1(cy)}Z`).join('')}"/>`;
   // Las etiquetas del costo y del máximo van encima de los puntos para que siempre se lean (con su halo del color del fondo).
+  s += etiquetasEje;
   if (promedio) s += etiquetaCosto;
   s += etiquetaMax;
   if (enRango.length && enRango.length <= 2) {
