@@ -31,6 +31,12 @@ export function avisar(texto, accion = null, temporal = false, { etiqueta = null
   // Un solo guía a la vez: mientras espera arropado en el aviso, el del dock no está (es el mismo osito).
   document.documentElement.toggleAttribute('data-guia-fuera', !se.hidden && cual === 'cobija');
   caja.style.setProperty('--aviso-ms', `${ms}ms`);
+  // (69) En escritorio el aviso nunca tapa la barra de pestañas ni «Anotar compra»: si la barra anda por abajo, el aviso sube encima.
+  if (texto) {
+    const b = $('barra')?.getBoundingClientRect();
+    const abajo = b?.height && b.top < innerHeight && b.bottom > innerHeight - 120 ? innerHeight - b.top + 14 : 32;
+    caja.style.setProperty('--aviso-abajo', `${Math.round(abajo)}px`);
+  }
   if (temporal && texto) {
     void caja.offsetWidth;
     caja.dataset.temporal = '1';

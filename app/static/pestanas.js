@@ -100,7 +100,7 @@ function ponerFarolero(nav) {
   caja.className = 'pe-oso'; caja.setAttribute('aria-hidden', 'true');
   // Dos dibujos del mismo osito: el de siempre y el que alza el farol hacia «Anotar» (el CSS enseña uno según `data-invita`).
   for (const nombre of ['farolero', 'invita']) {
-    const o = osito(nombre, { tam: nombre === 'invita' ? 40 : 38 }), g = document.createElement('i');
+    const o = osito('invita', { tam: 40 }), g = document.createElement('i'); // el mismo dibujo (el farol en alto: es lo que asoma)
     g.className = `pe-oso-g pe-oso-${nombre}`; g.innerHTML = o.svg;
     g.style.setProperty('--fx', `${o.ancla[0].toFixed(1)}px`);
     if (nombre === 'invita') anchoInvita = o.ancho - o.ancla[0];

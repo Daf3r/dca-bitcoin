@@ -448,3 +448,4 @@ export function pintarUltimaPiedrita() {
   $('pie-ico').innerHTML = piedrita();
   $('pie-txt').textContent = `${p.quien} dejó una piedrita en tu compra del ${fechaLarga(p.fecha)}.`;
 }
+if (window.innerWidth < 360) $('l-buscar').placeholder = 'Buscar…'; // (69) a 320 px el texto de ejemplo no cabe entero

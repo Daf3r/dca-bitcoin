@@ -9879,7 +9879,7 @@ try {
           dentro: s.left >= 0 && s.right <= innerWidth, libreDeAnotar: s.right < an.left || s.left > an.right, estilo: o.querySelectorAll('svg [style], svg[style]').length, botones: n.querySelectorAll('button').length, espejo: new DOMMatrixReadOnly(getComputedStyle(g).transform).a };
       });
       let o = await oso();
-      ok(Math.abs(o.farol - o.centro) < 2.5 && o.pies > 0 && o.pies < 8 && o.alto === 38, `69·farolero: de pie en el canto del dock, con el farol sobre el dibujo de la pestaña activa (${JSON.stringify(o)})`);
+      ok(Math.abs(o.farol - o.centro) < 2.5 && o.alto === 40 && o.alto - o.pies > 18 && o.alto - o.pies <= 24.5, `69·farolero: se asoma por detrás del dock (como mucho 24 px: la franja que ya es del dock), con el farol sobre el dibujo de la pestaña activa (${JSON.stringify(o)})`);
       ok(o.oculto === 'true' && o.toca === 'none' && o.estilo === 0 && o.botones === 4, '69·farolero: decorativo (no se toca, sin `style` en el dibujo) y la barra sigue con sus cuatro pestañas');
       await a.p.click('#pestanas [data-pestana="movimientos"]');
       const camino = await a.p.evaluate(() => { const n = document.getElementById('pestanas'); return [n.dataset.mira, 'anda' in n.dataset, getComputedStyle(n.querySelector('.pe-oso svg')).animationName]; });
@@ -10050,7 +10050,7 @@ try {
         return { otro: getComputedStyle(n.querySelector('.pe-oso-farolero')).display, alto: Math.round(o.height), junto: Math.round(a.left - o.right), sobreDock: Math.round(o.bottom - nr.top), dentro: o.left >= 0,
           pisaBotones: [...n.querySelectorAll('button .pe-ico, button .pe-txt')].some((e) => pisa(e.getBoundingClientRect())), pisaCifras: ['saldo', 's-valor', 'precio'].some((id) => { const e = document.getElementById(id); return e && pisa(e.getBoundingClientRect()); }) };
       });
-      ok(inv.otro === 'none' && inv.alto >= 38 && inv.junto >= -6 && inv.junto <= 8 && inv.sobreDock <= 6 && inv.dentro && !inv.pisaBotones && !inv.pisaCifras, `69·primera vez: a 320 px, el farolero alza el farol junto a «Anotar», sobre el dock, sin pisar botones ni cifras (${JSON.stringify(inv)})`);
+      ok(inv.otro === 'none' && inv.alto >= 38 && inv.junto >= -6 && inv.junto <= 8 && inv.sobreDock <= 20 && inv.alto - inv.sobreDock <= 24.5 && inv.dentro && !inv.pisaBotones && !inv.pisaCifras, `69·primera vez: a 320 px, el farolero alza el farol junto a «Anotar», sobre el dock, sin pisar botones ni cifras (${JSON.stringify(inv)})`);
       await v.p.click('#pestanas [data-pestana="historia"]');
       await v.p.waitForTimeout(700);
       ok(await v.p.evaluate(() => 'invita' in document.getElementById('pestanas').dataset && document.querySelector('#pestanas [aria-current="true"]').dataset.pestana === 'historia'), '69·primera vez: al cambiar de pestaña sigue junto a «Anotar» (la luz marca la pestaña)');
