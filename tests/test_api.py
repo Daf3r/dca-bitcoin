@@ -3150,6 +3150,8 @@ class Nodo60:
             return self.altura
         if ruta == "/v1/fees/recommended":
             return self.fees
+        if ruta == "/v1/fees/mempool-blocks":  # (campamento 69)
+            return getattr(self, "cola", [{"blockVSize": 997_000, "nTx": 3120, "medianFee": 2.4}, {"blockVSize": 410_000, "nTx": 980, "medianFee": 1}])
         if ruta == "/v1/difficulty-adjustment":
             sig = (self.altura // 2016 + 1) * 2016
             return self.ajuste if self.ajuste is not None else {"nextRetargetHeight": sig, "remainingBlocks": sig - self.altura, "estimatedRetargetDate": (ahora + (sig - self.altura) * 600) * 1000, "progressPercent": 32.1}
@@ -3199,7 +3201,7 @@ try:
     check(j["ajuste"]["altura"] == 979776 and j["ajuste"]["faltan"] == 1367 and abs(j["ajuste"]["tramo"] - (1 - 1367 / 2016)) < 1e-3, f"ajuste {j['ajuste']}")
     check(j["millon"] == {"altura": 1000000, "faltan": 21591, "ts": j["ajuste"]["ts"] + (21591 - 1367) * 600, "tramo": 0.9784}, f"el millón, estimado desde el ajuste {j['millon']}")
     check(j["halving"]["altura"] == 1050000 and j["halving"]["faltan"] == 71591 and abs(j["halving"]["tramo"] - 138409 / 210000) < 1e-3, f"halving {j['halving']}")
-    check(set(j) == {"configurado", "estado", "ahora", "edad", "bloque", "hora", "comisiones", "ajuste", "millon", "halving", "hoy"}, f"las partes del contrato {sorted(j)}")
+    check(set(j) == {"configurado", "estado", "ahora", "edad", "bloque", "hora", "comisiones", "cola", "ajuste", "millon", "halving", "hoy"}, f"las partes del contrato {sorted(j)}")
     check(adm.get("/api/red").get_json()["bloque"] == j["bloque"], "la lectora lo lee igual que el admin (es de la casa)")
     check(nodo.llamadas and all(u.startswith(NODO60 + "/") for u in nodo.llamadas) and not any(c for c in nodo.cabeceras), "solo habla con el nodo; sin cabeceras de más si no las hay")
     n = len(_lanzados)
@@ -3257,6 +3259,17 @@ try:
         check(luz.get("/api/red").get_json()["comisiones"] is None, f"comisiones inválidas: null ({basura})")
     nodo.fees = {"fastestFee": 2.5, "halfHourFee": 1.0, "hourFee": 1}; server._refrescar_red()
     check(luz.get("/api/red").get_json()["comisiones"] == {"pronto": 2.5, "media": 1, "hora": 1}, "comisiones con decimales (el nodo puede darlas)")
+    # (Campamento 69) la cola: los próximos bloques, validados; basura o un fallo del nodo en esa parte = null y lo demás sigue
+    check(luz.get("/api/red").get_json()["cola"] == {"bloques": [{"mediana": 2.4, "lleno": 1.0, "tx": 3120}, {"mediana": 1, "lleno": 0.41, "tx": 980}], "total": 2}, f"la cola de bloques {luz.get('/api/red').get_json()['cola']}")
+    for _basura69 in ({"x": 1}, [{"medianFee": -1, "blockVSize": 1, "nTx": 1}], [{"medianFee": 2, "blockVSize": 9e9, "nTx": 1}], [{"medianFee": "x", "blockVSize": 1, "nTx": 1}], ["x"], [{}] * 65):
+        nodo.cola = _basura69; _reset60(); server._refrescar_red()
+        _j69 = luz.get("/api/red").get_json()
+        check(_j69["cola"] is None and _j69["estado"] == "al-dia" and _j69["bloque"]["altura"] > 0, f"cola inválida: null y lo demás sigue ({str(_basura69)[:40]})")
+    nodo.cola = [{"medianFee": 3, "blockVSize": 500_000, "nTx": 10}] * 8; _reset60(); server._refrescar_red()
+    check(luz.get("/api/red").get_json()["cola"] == {"bloques": [{"mediana": 3, "lleno": 0.5, "tx": 10}] * 4, "total": 8}, "de ocho en la cola, los cuatro primeros y el total")
+    nodo.cola = []; _reset60(); server._refrescar_red()
+    check(luz.get("/api/red").get_json()["cola"] == {"bloques": [], "total": 0}, "la cola vacía es un dato (no un fallo)")
+    del nodo.cola; _reset60(); server._refrescar_red()
     nodo.fees = {"fastestFee": 2, "halfHourFee": 1, "hourFee": 1}; nodo.ajuste = None
     # Alturas absurdas: sin altura válida la tanda falla (con el último dato bueno); 50 bloques por debajo de la última buena, también
     for mala in (12, 10**9, 978409 - 50):

@@ -2,6 +2,13 @@
 // bloque, lo raro de la red (el múltiplo de 1,000 al abrir ese día) y lo de la pantalla grande (la altura escrita en el cielo y el camino
 // de los bloques por el suelo). Todo sale de `/api/red`: el navegador nunca le habla al nodo (cero llamadas a terceros). Sin nodo
 // (`configurado: false`) no existe nada de esto. Lo ve toda la familia igual: solo cambia la voz («tu nodo» / «el nodo del libro»).
+/** «En la cola hay para unos 3 bloques; el próximo va lleno, con 3,120 transacciones.» Sin cola: «No hay nada esperando ahora.» */
+export function textoCola(q) {
+  if (!q.total || !q.bloques.length) return 'No hay nada esperando ahora: el próximo bloque saldrá casi vacío.';
+  const b = q.bloques[0], cuantos = q.total === 1 ? 'un bloque' : `unos ${entero(q.total)} bloques`;
+  const va = b.lleno >= 0.97 ? 'va lleno' : `va al ${Math.round(b.lleno * 100)} %`;
+  return `En la cola hay para ${cuantos}. El próximo ${va}, con ${entero(b.tx)} ${b.tx === 1 ? 'transacción' : 'transacciones'}; debajo de cada cubo, su comisión mediana.`;
+}
 // Informa y no opina: ningún adjetivo ni color sobre las comisiones o el ritmo; las fechas, siempre «aprox.».
 import { $, S, api, vozLibro } from './estado.js';
 import { ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, latidoUltimaHora, lineaHoyRed, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
@@ -174,6 +181,23 @@ function pintarTarjeta() {
     }
     // La escala, dicha: cuánto es la vara entera (sin ella, las varas serían adorno).
     $('red-escala').textContent = `Las varas van a escala: la entera son ${textoComision(tope)} sat/vB.`;
+  }
+  // (Campamento 69, ideas 55 y 59) Lo que espera: un cubo por cada bloque que el nodo ya tiene armado (hasta cuatro), lleno hasta donde
+  // va, con su comisión mediana debajo; y, dicho en una frase, cuántos bloques hay en la cola. Solo informa: ni «caro» ni «barato».
+  const q = r.cola;
+  $('red-cola').hidden = !q;
+  if (q) {
+    const ol = $('red-cubos');
+    ol.replaceChildren(...q.bloques.map((b, i) => {
+      const li = document.createElement('li'), cubo = document.createElement('i'), t = document.createElement('small');
+      cubo.className = 'red-cubo-p';
+      cubo.style.setProperty('--lleno', String(b.lleno));
+      t.textContent = i === 0 ? `${textoComision(b.mediana)} sat/vB` : textoComision(b.mediana);
+      li.append(cubo, t);
+      return li;
+    }));
+    ol.hidden = !q.bloques.length;
+    $('red-cola-t').textContent = textoCola(q);
   }
   // (Pulido del nodo) La emisión, de la altura: las monedas que ya existen, el tramo emitido y la recompensa de cada bloque.
   const em = emisionRed(b.altura);

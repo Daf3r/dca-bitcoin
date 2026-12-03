@@ -5375,6 +5375,17 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 .red-min { margin-top: 8px; color: var(--txt3); font-size: 0.8125rem; line-height: 1.35; }
 .red-ultima { margin-top: 12px; padding: 2px 14px 8px; border-radius: 16px; background: color-mix(in srgb, var(--fondo) 55%, var(--s1)); box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.22), inset 0 0 0 1px color-mix(in srgb, var(--s3) 60%, transparent); }
 /* Las comisiones: tres columnas iguales en una sola pieza; la vara de cada una, a escala con las otras (transform, sin animar). */
+/* (69 · 55 y 59) Lo que espera: cubos de bronce que se llenan desde abajo (`--lleno`, de 0 a 1), el próximo a la izquierda. Quietos. */
+.red-cola { margin-top: 16px; }
+.red-cola[hidden], .red-cubos[hidden] { display: none; }
+.red-cubos { display: flex; gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; }
+.red-cubos li { display: grid; justify-items: center; gap: 5px; }
+.red-cubo-p { position: relative; display: block; width: 44px; height: 44px; border-radius: 9px; overflow: hidden; background: color-mix(in srgb, var(--bronce) 10%, var(--s2)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bronce) 55%, transparent); }
+.red-cubo-p::before { content: ""; position: absolute; inset: 0; transform-origin: 50% 100%; transform: scaleY(var(--lleno, 0)); background: linear-gradient(180deg, var(--bronce-luz), var(--bronce) 60%, var(--bronce-sombra)); }
+.red-cubos li:first-child .red-cubo-p { width: 52px; height: 52px; }
+.red-cubos li:not(:first-child) .red-cubo-p { margin-top: 8px; opacity: 0.8; }
+.red-cubos small { color: var(--txt2); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+@media (forced-colors: active) { .red-cubo-p::before { background: Highlight; } }
 .red-fichas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; border-radius: 16px; background: var(--s2); background-image: linear-gradient(180deg, var(--filo), transparent 55%);
   box-shadow: inset 0 1px 0 var(--filo), inset 0 -2px 0 color-mix(in srgb, var(--s3) 70%, transparent); }
 .red-fichas > div { display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0; padding: 12px 8px 12px; text-align: center; }

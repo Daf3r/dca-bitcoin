@@ -85,11 +85,11 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 |---|---|---|---|
 | 53⭐ | Cada compra con su bloque, confirmaciones y fecha del bloque | **hecho** | El comprobante dice «Bloque» y «Minado» (la hora del bloque, en la de El Salvador) bajo el estado del TXID; solo con lo que respondió el nodo (`lista.js: datoDeTx`). Las confirmaciones ya iban en el estado. |
 | 54⭐ | Seguir una transacción en vivo al mover sats | pendiente | |
-| 55⭐ | Los próximos bloques del mempool como cubos con su comisión | pendiente | |
+| 55⭐ | Los próximos bloques del mempool como cubos con su comisión | **hecho** | «Lo que espera» en «Pulso de la red»: hasta cuatro cubos de bronce (los próximos bloques que el nodo ya tiene armados), llenos hasta donde van, con su comisión mediana. `/api/red` trae `cola` (del nodo, `/v1/fees/mempool-blocks`, validada pieza a pieza; basura o fallo = null y lo demás sigue). Solo informa. |
 | 56 | Osito vigía en la torre de la campana | pendiente | |
 | 57 | Campana distinta en el millón y el halving | pendiente | |
 | 58 | Cuenta regresiva del ajuste con el aro | pendiente | |
-| 59 | Tamaño del mempool en bloques por llenar | pendiente | |
+| 59 | Tamaño del mempool en bloques por llenar | **hecho** | Con la 55: «En la cola hay para unos 3 bloques. El próximo va lleno, con 3,120 transacciones» (`red.js: textoCola`). |
 | 60 | Historial de los últimos bloques con hora y tamaño | pendiente | |
 
 ### G · La tele

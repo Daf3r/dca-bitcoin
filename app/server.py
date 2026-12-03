@@ -2879,6 +2879,21 @@ def _leer_red(ahora: float, ultima: int | None) -> dict[str, Any]:
             comisiones = dict(zip(("pronto", "media", "hora"), (round(x, 1) if x % 1 else int(x) for x in v if x is not None), strict=True))
     except Exception:  # noqa: BLE001 — sin comisiones, la tarjeta esconde esa columna
         comisiones = None
+    # (Campamento 69, ideas 55 y 59) Lo que espera: los próximos bloques que el nodo ya tiene armados con lo pendiente (hasta cuatro, con
+    # la comisión mediana de cada uno y cuánto llevan lleno) y cuántos bloques hay en la cola. Si el nodo no lo da o da basura, null.
+    cola = None
+    try:
+        mb = _nodo("/v1/fees/mempool-blocks")
+        if isinstance(mb, list) and len(mb) <= 64:
+            pr = []
+            for b in mb[:4]:
+                med, vs, ntx = (_numero(b.get("medianFee")), _numero(b.get("blockVSize")), _entero(b.get("nTx"))) if isinstance(b, dict) else (None, None, None)
+                if med is None or vs is None or ntx is None or not 0 < med <= 100_000 or not 0 <= vs <= 4_000_000 or not 0 <= ntx <= 1_000_000:
+                    raise ValueError("bloque pendiente inválido")
+                pr.append({"mediana": round(med, 1) if med % 1 else int(med), "lleno": round(min(1.0, vs / 1_000_000), 2), "tx": ntx})
+            cola = {"bloques": pr, "total": len(mb)}
+    except Exception:  # noqa: BLE001 — sin la cola, la tarjeta no enseña esa parte
+        cola = None
     ajuste = None
     try:
         a = _nodo("/v1/difficulty-adjustment")
@@ -2896,7 +2911,7 @@ def _leer_red(ahora: float, ultima: int | None) -> dict[str, Any]:
         millon = {"altura": 1_000_000, "faltan": 0, "ts": m["ts"], "tramo": 1.0}
     sig_h = (altura // HALVING_CADA + 1) * HALVING_CADA
     halving = {"altura": sig_h, "faltan": sig_h - altura, "ts": _estimar(sig_h - altura, ajuste, ahora), "tramo": round((altura % HALVING_CADA) / HALVING_CADA, 4)}
-    return {"bloque": {"altura": altura, "ts": ts_punta}, "hora": hora, "comisiones": comisiones, "ajuste": ajuste, "millon": millon, "halving": halving, "hoy": hoy}
+    return {"bloque": {"altura": altura, "ts": ts_punta}, "hora": hora, "comisiones": comisiones, "cola": cola, "ajuste": ajuste, "millon": millon, "halving": halving, "hoy": hoy}
 
 
 def _refrescar_red() -> None:
@@ -2944,7 +2959,7 @@ def estado_red() -> dict[str, Any]:
         estado = "al-dia"
     d = r["dato"] or {}
     return {"configurado": True, "estado": estado, "ahora": int(ahora), "edad": int(edad) if edad is not None else None,
-            **{k: d.get(k) for k in ("bloque", "hora", "comisiones", "ajuste", "millon", "halving")}, "hoy": d.get("hoy") or [],
+            **{k: d.get(k) for k in ("bloque", "hora", "comisiones", "cola", "ajuste", "millon", "halving")}, "hoy": d.get("hoy") or [],
             "_ms": r["ms"], "_responde": None if not r["intento"] else not r["fallo"]}
 
 

@@ -114,6 +114,10 @@ def nodo_falso(url: str):
         return h0
     if ruta == "/v1/fees/recommended":
         return {"fastestFee": 2, "halfHourFee": 1, "hourFee": 1, "economyFee": 1, "minimumFee": 1}
+    if ruta == "/v1/fees/mempool-blocks":  # (campamento 69) tres bloques esperando: el primero casi lleno, el último a medias
+        return [{"blockSize": 1_500_000, "blockVSize": 997_000, "nTx": 3120, "totalFees": 9_000_000, "medianFee": 2.4, "feeRange": [1, 2, 3]},
+                {"blockSize": 1_400_000, "blockVSize": 996_000, "nTx": 2840, "totalFees": 4_000_000, "medianFee": 1.2, "feeRange": [1, 1, 2]},
+                {"blockSize": 600_000, "blockVSize": 410_000, "nTx": 980, "totalFees": 900_000, "medianFee": 1, "feeRange": [1, 1, 1]}]
     if ruta == "/v1/difficulty-adjustment":
         sig = (h0 // 2016 + 1) * 2016
         return {"nextRetargetHeight": sig, "remainingBlocks": sig - h0, "estimatedRetargetDate": (ahora + (sig - h0) * 600) * 1000, "progressPercent": 32.2}
