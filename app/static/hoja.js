@@ -285,7 +285,8 @@ function pintarDestino() {
   document.querySelectorAll('#h-destino button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.destino === H.destino)));
   const f = $('h-fecha').value;
   const desde = !f || f === hoyISO() ? 'desde hoy' : 'desde ese día';
-  const ay = `Quantfury: queda en el exchange hasta que lo trasladas. Billetera: cuenta en tu wallet ${desde}.`;
+  // Una ayuda corta, la de lo elegido (campamento 63: ayudas de un renglón).
+  const ay = H.destino === 'billetera' ? `Billetera: cuenta en tu wallet ${desde}.` : 'Quantfury: queda en el exchange hasta que lo trasladas.';
   if ($('h-destino-ay').textContent !== ay) $('h-destino-ay').textContent = ay;
 }
 $('h-destino').addEventListener('click', (e) => {
@@ -348,8 +349,8 @@ function pintarHojaTraslado() {
   $('hc-uno').dataset.resp = '';
   $('hc-pie').hidden = true;
   $('h-cambia').hidden = true;
-  $('hc-uno').textContent = !d ? (aWallet ? `En el exchange hay ${entero(enExchange)} sats para retirar. Escribe los que te llegaron a la wallet: un retiro puede juntar varias compras. El saldo total no cambia.` : `Escribe los sats que sacaste de ${nombreW} hacia el exchange (hay ${entero(Math.max(0, neto))}).`)
-    : falla ? (aWallet ? `No hay tantos sats en el exchange: hay ${entero(enExchange)} para retirar (tu saldo es ${entero(R.sats)} y ya tienes ${entero(todas)} en tus wallets).` : `No tienes tantos sats en ${nombreW}: tienes ${entero(neto)}.`)
+  $('hc-uno').textContent = !d ? (aWallet ? `En el exchange hay ${entero(enExchange)} sats para retirar. Un retiro puede juntar varias compras.` : `Escribe los sats que sacaste de ${nombreW} hacia el exchange (hay ${entero(Math.max(0, neto))}).`)
+    : falla ? (aWallet ? `No tienes tantos sats en el exchange: hay ${entero(enExchange)} para retirar (tu saldo es ${entero(R.sats)} y ya tienes ${entero(todas)} en tus wallets).` : `No tienes tantos sats en ${nombreW}: tienes ${entero(neto)}.`)
       : id === 0 && !S.wallets.length ? `Quedarán ${entero(enWallet)} sats en tu wallet y ${entero(Math.max(0, R.sats - enWallet))} en el exchange.`
         : `Quedarán ${entero(enTodas)} sats en tus wallets${parte} y ${entero(Math.max(0, R.sats - enTodas))} en el exchange.`;
   // (Campamento 63) Apagado, «Guardar» dice qué falta (y va en contorno, no en naranja); «Guardando…» sigue en naranja.
