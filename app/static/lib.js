@@ -1465,6 +1465,17 @@ const HORA_BLOQUE = new Intl.DateTimeFormat('es-SV', { timeZone: 'America/El_Sal
  * @param {number} ts segundos
  */
 export const textoMinado = (ts) => HORA_BLOQUE.format(new Date(ts * 1000)).replace(',', ' ·').replace(/(^|\D)24:/, '$10:');
+/**
+ * (69) «De 61 % a 62 % del camino a 60M sats.»; si el redondeo no deja ver el paso, con un decimal; y si ni así, se dice dónde quedó
+ * («Un paso más: al 62.3 % del camino…»): nunca «De 62 % a 62 %». Sin persona: vale igual para quien anota y para quien solo mira.
+ * @param {number} p @param {number} q @param {string} meta
+ */
+export function textoTramo(p, q, meta) {
+  const e = (/** @type {number} */ x) => Math.round(x * 100), d = (/** @type {number} */ x) => (Math.round(x * 1000) / 10).toFixed(1);
+  if (e(p) !== e(q)) return `De ${e(p)} % a ${e(q)} % del camino a ${meta}.`;
+  if (d(p) !== d(q)) return `De ${d(p)} % a ${d(q)} % del camino a ${meta}.`;
+  return `Un paso más: al ${d(q)} % del camino a ${meta}.`;
+}
 export const textoSello = (s) => `Sello de ${s.m >= 1e8 ? s.nombre : `${s.nombre} sats`}, cruzado el ${fechaLarga(s.fecha)}${s.compra ? ` con una compra de ${entero(s.compra.sats)} sats` : ''}`;
 
 // ---------------------------------------------------------------------------------------------

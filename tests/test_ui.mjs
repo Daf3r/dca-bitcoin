@@ -4328,7 +4328,7 @@ try {
         const num = (t) => Number(String(t).replace(/[^\d.]/g, ''));
         eq([num(c.datos['Altitud después']), num(c.datos['Altitud después']) - num(c.datos['Altitud antes'])], [saldoHoy, ultima.sats], '18·comprobante: la altitud de antes y de después cuadran con el saldo');
         ok(/^\$[\d,]+\.\d\d$/.test(c.datos.Pagaste) && /^\$[\d,]+$/.test(c.datos['Precio de BTC en la compra']) && /^\$[\d,]+\.\d\d ((sube|baja) )?[+−]?\d+\.\d%$/.test(c.datos['Hoy valen']), `18·comprobante: lo que pagaste, el precio de la compra y lo que valen hoy (${c.datos.Pagaste} · ${c.datos['Hoy valen']})`);
-        ok(/^(De \d+ % a \d+ % del camino a |Con esta compra llegaste a )/.test(c.alt ?? ''), `18·comprobante: dónde quedó en la etapa («${c.alt}»)`);
+        ok(/^(De [\d.]+ % a [\d.]+ % del camino a |Un paso más: al [\d.]+ % del camino a |Con esta compra llegaste a )/.test(c.alt ?? '') && !/De (\S+) % a \1 %/.test(c.alt ?? ''), `18·comprobante: dónde quedó en la etapa («${c.alt}»)`);
         ok(/^Sello de la semana n\.º \d+ · \d/.test(c.sello ?? '') && await p.locator('#cp-sello-ico svg').count() === 1, `18·comprobante: el sello de su semana («${c.sello}»)`);
         eq([c.editar, c.foco], ['Editar', 'cp-cerrar'], '18·comprobante: quien anota ve «Editar» y el foco empieza en «Cerrar»');
         const tinta = await p.evaluate(() => getComputedStyle(document.querySelector('#cp-datos dd .cp-var')).color === getComputedStyle(document.querySelector('#cp-datos dt')).color);
@@ -10089,6 +10089,46 @@ try {
         ok(ab.amplia && ab.nombre === 'grafico' && ab.tarjeta === 'none' && ab.trazo && ab.foco === 'dg-lienzo' && !ce.amplia && ce.tarjeta === 'grafico' && ce.foco === 'g-ampliar' && (efectos === 'todos' ? ab.vt === 1 && ce.vt === 2 : ce.vt === 0),
           `69·ampliar (${efectos}): la tarjeta crece a pantalla completa y vuelve (${efectos === 'todos' ? 'con la transición, al abrir y al cerrar con Escape' : 'directo, sin transición'}); el foco regresa a «Ampliar» (${JSON.stringify([ab, ce])})`);
         await am.ctx.close();
+      }
+      // ---- (73 y 77) La paleta de comandos: Ctrl+K o «?» la abren; se filtra escribiendo (sin acentos), flechas y Enter; lleva a la pestaña;
+      // a quien solo mira no le ofrece anotar; con los atajos apagados no se abre; con un diálogo abierto, tampoco
+      {
+        const pa = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+        await cerrar(pa.p);
+        await pa.p.keyboard.press('Control+k');
+        await pa.p.waitForSelector('#d-paleta[open]', { timeout: 5000 });
+        await pa.p.waitForTimeout(500); // la entrada del diálogo (escala) ya acabó
+        const p1 = await pa.p.evaluate(() => ({ foco: document.activeElement?.id, ops: [...document.querySelectorAll('#pl-lista li')].map((x) => x.innerText.replace(/\s+/g, ' ').trim()), sel: document.querySelector('#pl-lista li[aria-selected="true"]')?.id, act: document.getElementById('pl-campo').getAttribute('aria-activedescendant'), alto: Math.min(...[...document.querySelectorAll('#pl-lista li')].map((x) => x.getBoundingClientRect().height)) }));
+        ok(p1.foco === 'pl-campo' && p1.ops[0] === 'Anotar compra A' && p1.ops.includes('Ir a Historia') && p1.ops.includes('Cambiar el tema T') && p1.ops.includes('Qué hay de nuevo') && p1.sel === 'pl-o0' && p1.act === 'pl-o0' && p1.alto >= 48, `69·paleta: Ctrl+K la abre con el foco en el campo y los comandos con su atajo (${JSON.stringify(p1)})`);
+        await pa.p.keyboard.type('graf');
+        const p2 = await pa.p.evaluate(() => [...document.querySelectorAll('#pl-lista li')].map((x) => x.innerText.trim()));
+        await pa.p.keyboard.press('Enter');
+        await pa.p.waitForTimeout(500);
+        ok(p2.length === 1 && p2[0] === 'Ir a Gráficos' && await pa.p.evaluate(() => !document.getElementById('d-paleta').open && document.querySelector('.cuerpo').dataset.pestana === 'graficos'), `69·paleta: «graf» deja «Ir a Gráficos» y Enter lleva allí (${JSON.stringify(p2)})`);
+        await pa.p.keyboard.press('?');
+        await pa.p.waitForSelector('#d-paleta[open]', { timeout: 5000 });
+        await pa.p.keyboard.type('zzzz');
+        const p3 = await pa.p.evaluate(() => ({ n: document.querySelectorAll('#pl-lista li').length, vacia: !document.getElementById('pl-vacia').hidden }));
+        await pa.p.keyboard.press('Escape');
+        await pa.p.waitForTimeout(300);
+        ok(p3.n === 0 && p3.vacia && await pa.p.evaluate(() => !document.getElementById('d-paleta').open), '69·paleta: «?» también la abre; sin coincidencias lo dice; Escape la cierra');
+        await pa.p.click('#cuenta-btn');
+        await pa.p.keyboard.press('Control+k');
+        await pa.p.waitForTimeout(300);
+        const p4 = await pa.p.evaluate(() => document.getElementById('d-paleta').open);
+        await cerrar(pa.p);
+        await pa.p.evaluate(() => localStorage.setItem('libro.atajos', '0'));
+        await pa.p.keyboard.press('Control+k');
+        await pa.p.waitForTimeout(300);
+        ok(!p4 && await pa.p.evaluate(() => !document.getElementById('d-paleta').open), '69·paleta: con un diálogo abierto o con los atajos apagados no se abre');
+        await pa.ctx.close();
+        const pb = await entrar(navegador, srv, LECTOR, { hora: 10, pestanas: true, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+        await cerrar(pb.p);
+        await pb.p.keyboard.press('Control+k');
+        await pb.p.waitForSelector('#d-paleta[open]', { timeout: 5000 });
+        const p5 = await pb.p.evaluate(() => [...document.querySelectorAll('#pl-lista li')].map((x) => x.innerText.trim()));
+        ok(p5.length >= 6 && !p5.some((x) => /Anotar|Repetir/.test(x)), `69·paleta: a quien solo mira no le ofrece anotar ni repetir (${JSON.stringify(p5)})`);
+        await pb.ctx.close();
       }
       // ---- (rareza) En escritorio el aviso nunca tapa la barra de pestañas ni «Anotar compra» (con la página arriba, la barra anda por abajo)
       {

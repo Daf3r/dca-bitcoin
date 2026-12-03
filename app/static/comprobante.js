@@ -1,4 +1,4 @@
-import { comprobante, entero, fechaEscrita, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoMinado, textoPiedritas, usd, usd0, usdSigno } from './lib.js';
+import { comprobante, entero, fechaEscrita, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoMinado, textoPiedritas, textoTramo, usd, usd0, usdSigno } from './lib.js';
 import { apacheta } from './arte.js';
 import { selloSemana } from './arte-sellos.js';
 import { copiarTexto } from './copiar.js';
@@ -98,7 +98,7 @@ function pintarAltitud(c) {
   caja.style.setProperty('--q', c.q.toFixed(3));
   const meta = (m) => (m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`);
   $('cp-alt-t').textContent = c.etapa ? `Con esta compra ${vozLibro() ? 'el libro llegó' : 'llegaste'} a ${meta(c.etapa)}.`
-    : `De ${Math.round(c.p * 100)} % a ${Math.round(c.q * 100)} % del camino a ${meta(c.meta)}.`;
+    : textoTramo(c.p, c.q, meta(c.meta));
 }
 
 function pintarCompra(c) {

@@ -17,6 +17,7 @@ import './refrescar.js';
 import './copiar.js';
 import './minicab.js';
 import './atajos.js';
+import './paleta.js';
 import './indice.js';
 import { irAPestana } from './pestanas.js';
 import './mensajes.js';

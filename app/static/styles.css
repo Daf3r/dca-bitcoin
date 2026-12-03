@@ -5798,3 +5798,16 @@ html[data-efectos="todos"] .red-reloj:not(.sin-hora) .rr-orbita { display: block
 .cp-via li:first-child, .cp-via li:nth-child(2), .cp-via[data-paso="3"] li { color: var(--cp-tinta); font-weight: 600; }
 .cp-via li:nth-child(2)::after, .cp-via[data-paso="3"] li::after { background: var(--cp-tinta); }
 .cp-via-t { margin: 4px 0 0; color: var(--cp-tinta2); font-size: 0.8125rem; line-height: 1.4; }
+
+/* (69 · 73 y 77) La paleta de comandos: un campo y su lista, arriba de la pantalla; lo elegido, con la píldora de tinta de los selectores. */
+.d-paleta { width: min(30rem, calc(100vw - 32px)); margin-top: min(18vh, 140px); padding: 12px; }
+#pl-campo { width: 100%; min-height: var(--toque); padding: 0 14px; border: 0; border-radius: 14px; background: var(--s2); color: var(--txt); font: 500 1.0625rem var(--sans); box-shadow: inset 0 0 0 1.5px var(--campo-filo); }
+#pl-campo:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
+#pl-lista { display: grid; gap: 2px; max-height: min(52vh, 22rem); margin: 10px 0 0; padding: 0; overflow-y: auto; list-style: none; }
+#pl-lista li { display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; min-height: 48px; padding: 0 14px; border-radius: 12px; color: var(--txt); font-weight: 550; cursor: pointer; }
+#pl-lista li[aria-selected="true"] { background: var(--txt); color: var(--fondo); }
+.d-paleta kbd { display: inline-block; min-width: 1.6em; padding: 0 6px; border: 1.5px solid var(--s3); border-radius: 6px; background: var(--s2); color: var(--txt); font: 650 0.8125rem var(--sans); text-align: center; }
+#pl-lista li[aria-selected="true"] kbd { border-color: transparent; }
+.d-paleta .pl-vacia { margin: 14px 14px 6px; }
+.pl-pie { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 2px 0 14px; color: var(--txt2); font-size: 0.8125rem; }
+.pl-pie .enlace { min-height: var(--toque); }

@@ -56,6 +56,7 @@
 <link rel="modulepreload" href="/copiar.js">
 <link rel="modulepreload" href="/minicab.js">
 <link rel="modulepreload" href="/atajos.js">
+<link rel="modulepreload" href="/paleta.js">
 <link rel="modulepreload" href="/indice.js">
 <link rel="modulepreload" href="/anotar.js">
 <link rel="modulepreload" href="/lib.js">
@@ -774,7 +775,7 @@
         <button type="button" data-cuenta="salir-todas">Salir en todos los dispositivos</button>
       </div>
     </div>
-    <p class="dc-atajos" id="dc-atajos-lista">Atajos con el teclado: <kbd>A</kbd> anotar · <kbd>T</kbd> tema · <kbd>U</kbd> unidad del saldo · <kbd>/</kbd> buscar en la lista.</p>
+    <p class="dc-atajos" id="dc-atajos-lista">Atajos con el teclado: <kbd>A</kbd> anotar · <kbd>T</kbd> tema · <kbd>U</kbd> unidad del saldo · <kbd>/</kbd> buscar en la lista · <kbd>?</kbd> o <kbd>Ctrl</kbd> <kbd>K</kbd> todos los comandos.</p>
   </div>
   <form class="dc-clave" id="f-clave" novalidate hidden>
     <h2>Cambiar contraseña</h2>
@@ -937,6 +938,15 @@
   <ul class="nov-lista" id="nov-lista"></ul>
   <dl class="nov-resumen" id="nov-resumen"></dl>
   <div class="d-bot"><button type="button" id="nov-ok" autofocus>Entendido</button></div>
+</dialog>
+
+<!-- (Campamento 69) La paleta de comandos de la computadora: Ctrl+K o «?». Es también la ayuda de los atajos. -->
+<dialog id="d-paleta" class="d-paleta" aria-labelledby="pl-t">
+  <h2 id="pl-t" class="sr">Comandos</h2>
+  <input type="text" id="pl-campo" role="combobox" aria-expanded="true" aria-controls="pl-lista" aria-autocomplete="list" aria-labelledby="pl-t" placeholder="¿Qué quieres hacer?" autocomplete="off" spellcheck="false" enterkeyhint="go">
+  <ul id="pl-lista" role="listbox" aria-labelledby="pl-t"></ul>
+  <p id="pl-vacia" class="pl-vacia" hidden>No hay un comando con ese nombre.</p>
+  <div class="pl-pie"><span aria-hidden="true"><kbd>↑</kbd> <kbd>↓</kbd> elegir · <kbd>Enter</kbd> hacerlo</span><button type="button" class="enlace" id="pl-cerrar">Cerrar</button></div>
 </dialog>
 
 <dialog id="d-cambios" aria-labelledby="cam-t">
