@@ -59,8 +59,8 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 | # | Idea | Estado | Nota |
 |---|---|---|---|
 | 36⭐ | «Repetir la última compra» | **hecho** | `#h-repetir` en la hoja: «Repetir la última: $N ≈ M sats · etiquetas»: los dólares de tu última compra a sats de hoy, con sus etiquetas y su marca de extra. Solo rellena (queda como estimación, pide confirmar o escribir lo real); no sugiere comprar. Si es la misma cifra que la «Compra de siempre» y no trae nada más, sale solo una. |
-| 37⭐ | Atajos al mantener pulsado el icono (`shortcuts`) | pendiente | |
-| 38 | Recordar la última wallet y etiquetas | pendiente | |
+| 37⭐ | Atajos al mantener pulsado el icono (`shortcuts`) | **hecho** | `shortcuts` en el manifiesto (Anotar, Historia, La red) y `?ir=` en `app.js`: abre donde toca y limpia la dirección. A quien solo mira, «Anotar» le abre la app de siempre; sin nodo, «La red» se queda en «Gráficos». **El iPhone hoy no enseña los atajos del manifiesto** (sí Android y el escritorio). |
+| 38 | Recordar la última wallet y etiquetas | **hecho** | La wallet del último traslado, si sigue activa, es la que se propone en el siguiente (`hoja.js: walletDeSiempre`). Las etiquetas llegan con «Repetir la última» (ponerlas solas en cada compra nueva etiquetaría mal). Todo sale del libro, nada del aparato. |
 | 39 | Sugerir etiquetas ya usadas | ya existía | `#h-etq-lista` (idea 56 del roadmap viejo). |
 | 40 | Comprobante con tu osito leyendo el recibo | pendiente | |
 | 41 | «Intro» guarda | ya existía | `hoja.js` (Enter en un campo pulsa «Guardar»). |
