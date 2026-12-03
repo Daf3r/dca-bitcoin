@@ -185,7 +185,26 @@ gráfico abre la compra y rombos con rótulo directo.
 ## Medido
 *(línea base: `main` en `c8a77d8`)*
 
-MEDIDO_AQUI
+Verificación entera del 3 dic 2026 (`node tests/verificar_todo.mjs`; lo que falló en la primera pasada se arregló y se repitió hasta quedar verde):
+
+| Prueba | Resultado |
+| --- | --- |
+| `test_lib` | 1,530 comprobaciones |
+| `test_api` | 1,453 (con la migración 20) |
+| `test_ui` 1/6 … 6/6 | 462 · 551 · 632 · 465 · 504 · 443 = 3,057; el bloque del 69, 60 |
+| axe, claro y oscuro | sin violaciones |
+| barrido `rapido` (3 grupos) y por pestañas (3 grupos) | todo en orden |
+| Biome, `tsc`, ruff, mypy, recorte (74 archivos) | limpios |
+| `test_aleatorio`, `test_push_real` | 8,862 y 19 |
+| banco de la escena | dentro de los topes |
+| Lighthouse móvil | ver abajo |
+
+- **Banco** (mil compras, 390×664): un día normal 832 nodos y la noche 827; el pico del año con la fiesta del hito (Nochebuena, 23:55) **981** de 1100; pantallas anchas hasta 1017 (la tele en la cena de Nochebuena); valle 239 de 300 como mucho; osos 33 de 46; la tele, 21 animaciones a la vista como mucho de 24. Cada planeta a la vista es +1 nodo (tres como mucho); cuatro fechas (`visita: el de los globos`, `bloque, día`, `bloque 1,000, tarde`, `la noche del millón`) declaran ahora 7 más: lo que el 69 añadió a la escena en reposo más Saturno, que se ve esas noches.
+- **Lighthouse**: la máquina del sandbox estaba lenta ese día y **también `main` queda por debajo del mínimo** aquí: la app, mediana **59** en la rama (59 · 55 · 59) y **54** en `main` (55 · 51 · 54), medidas a solas una detrás de otra; la entrada, 89 y 86; accesibilidad y buenas prácticas, 100. La rama no baja respecto a la línea base; el mínimo de 70 lo decide el CI.
+- **«Pulso de la red» en el teléfono** mide unos 1,224 px (menos de 1,150 antes del 69; 1,316 antes del 68): lo que añade «Lo que espera» (idea 53). La prueba del 68 lo admite hasta 1,250.
+- **Pruebas viejas puestas al día** por lo nuevo: la lista de «Tu cuenta» (admin y lectora) lleva «novedades»; la guía enseña 13 poses (el farolero y el que sella); el traslado propone la wallet del último traslado (38) y la prueba elige «Mi wallet» a mano.
+- **Solo fallaron en paralelo** (pasan a solas y en la repetición con dos a la vez): 21B·15 (el reloj de la tele a 3840 px, lectora) y el gesto de deslizar del 69, cuya prueba ahora acepta los dos finales válidos (cambia de pestaña si el gesto fue rápido; si no, vuelve).
+- **Planetas**: comprobado en 320, 390, 844×390 y 1440 px con cinco fechas (20 combinaciones) que ninguno toca la luna, el lucero, otra estrella ni un texto.
 
 ## Defectos conocidos
 - A 1600 px o más, «Pulso de la red» sigue en la columna ancha con su composición de dos columnas (la del 60): no se tocó.

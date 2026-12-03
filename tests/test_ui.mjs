@@ -765,9 +765,12 @@ try {
           await p.waitForTimeout(400);
           await p.click('#h-tipo button[data-tipo="traslado"]');
           eq(await p.$$eval('#h-wallet option', (os) => os.map((o) => o.textContent)), ['Mi wallet', 'Ledger', 'Otra wallet nueva…'], 'el selector ofrece la principal, Ledger y «Otra wallet nueva…»');
+          // (Campamento 69, idea 38) La hoja propone la wallet del último traslado (se puede cambiar): aquí, Ledger.
+          eq(await p.$eval('#h-wallet', (el) => el.selectedOptions[0].textContent), 'Ledger', '69·38: el traslado propone la wallet del último traslado');
+          await p.selectOption('#h-wallet', { label: 'Mi wallet' });
           await p.click('#h-sentido button[data-sentido="a_exchange"]');
           await p.fill('#h-sats', '1');
-          ok(/No tienes tantos sats en tu wallet/.test(await p.textContent('#hoja-calc')) && await p.locator('#guardar').isDisabled(), 'de «Mi wallet» no se puede sacar lo que no tiene, aunque Ledger sí tenga');
+          ok(/No tienes tantos sats en tu wallet/.test(await p.textContent('#hoja-calc')) && await p.locator('#guardar').isDisabled(), `de «Mi wallet» no se puede sacar lo que no tiene, aunque Ledger sí tenga («${await p.textContent('#hoja-calc')}», ${await p.locator('#guardar').isDisabled()})`);
           await p.selectOption('#h-wallet', { label: 'Ledger' });
           await p.fill('#h-sats', String(parte + 1));
           ok(/No tienes tantos sats en «Ledger»/.test(await p.textContent('#hoja-calc')) && await p.locator('#guardar').isDisabled(), 'ni de Ledger más de lo que tiene, con su nombre');
@@ -781,6 +784,7 @@ try {
           await p.waitForTimeout(400);
           await p.click('#h-tipo button[data-tipo="traslado"]');
           await p.click('#h-sentido button[data-sentido="a_wallet"]'); // el borrador de la hoja puede traer el sentido de antes
+          await p.selectOption('#h-wallet', { label: 'Mi wallet' }); // (69·38) propone la del último traslado
           await p.fill('#h-sats', String(parte));
           await p.click('#guardar');
           await p.waitForTimeout(1800);
@@ -5016,7 +5020,7 @@ try {
           const out = []; for (const e of document.querySelectorAll('#d-cuenta #dc-menu .dc-lista :is(h3.dc-grupo, button[data-cuenta])')) { if (e.matches('h3.dc-grupo')) out.push({ g: e.textContent.trim(), i: [] }); else if (!e.hidden) out.at(-1).i.push(e.dataset.cuenta); }
           return out;
         });
-        eq([ml[0].i, ml[2].i], [['historia', 'cumple'], ['clave', 'sesiones', 'salir', 'salir-todas']], '20·cuenta: una lectora, sin lo de administrar el libro');
+        eq([ml[0].i, ml[2].i], [['historia', 'cumple', 'novedades'], ['clave', 'sesiones', 'salir', 'salir-todas']], '20·cuenta: una lectora, sin lo de administrar el libro');
         eq((await l.p.textContent('#dc-historia-btn')).trim(), 'Historia y medallas del libro', '20·cuenta: a quien solo mira, la historia se le nombra del libro');
         await l.ctx.close();
       }
@@ -7098,7 +7102,7 @@ try {
       const t = await entrar(navegador, g, ADMIN, { hora: 12 }, conLs());
       await t.p.goto(`${g.url}/guia`, { waitUntil: 'networkidle' });
       const r = await t.p.evaluate(() => [...document.querySelectorAll('#guia-osos li')].map((li) => [li.querySelector('svg.oso-ilu')?.getAttribute('aria-hidden'), li.innerText.trim()]));
-      ok(r.length === 9 && r.every(([a, n]) => a === 'true' && n.length > 2) && r.at(-1)[1] === 'La huella', `26 guía: las poses y la huella con su nombre (${r.map((x) => x[1]).join(', ')})`);
+      ok(r.length === 13 && r.every(([a, n]) => a === 'true' && n.length > 2) && r[8][1] === 'La huella' && r.slice(9).every(([, n]) => /farolero|sella/i.test(n)), `26 guía: las poses y la huella con su nombre, y (69) el farolero y el que sella (${r.map((x) => x[1]).join(', ')})`);
       ok(t.consola.length === 0, `26 guía: consola limpia (${t.consola.slice(0, 2)})`);
       await t.ctx.close();
     } finally {
@@ -9810,7 +9814,7 @@ try {
       const n2 = await a.p.evaluate(() => ({ de: [...document.querySelectorAll('#red-lista .red-de')].map((x) => x.textContent), escala: document.getElementById('red-escala').textContent, era: document.getElementById('red-e-a').getAttribute('stroke-dasharray'), hoy: [document.getElementById('red-e-hoy').getAttribute('cx'), document.getElementById('red-e-hoy').getAttribute('cy')].map(Number), min: document.getElementById('red-min').textContent, alto: Math.round(document.getElementById('red').getBoundingClientRect().height), fila: (() => { const l = document.getElementById('red-lista'); return l.scrollWidth > l.clientWidth + 20; })() }));
       ok(n2.de.join('|') === 'El aro: el tramo entre dos ajustes.|El aro: el camino al bloque 1,000,000.|El aro: esta era, hasta el halving.' && /^Las varas van a escala: la entera son [\d.]+ sat\/vB\.$/.test(n2.escala), `68·nodo: cada aro dice de qué es su porcentaje y las varas, su escala (${JSON.stringify(n2.de)} · ${n2.escala})`);
       ok(parseFloat(n2.era) > 0 && parseFloat(n2.era) < 7 && n2.hoy[0] > 150 && n2.hoy[1] < 100 && /de media, en la red llega un bloque cada 10 min$/.test(n2.min), `68·nodo: el arco marca la era de ahora y el punto de hoy; el aro se explica con un dato de la red (${n2.era}, ${n2.hoy})`);
-      ok(n2.alto < 1150 && n2.fila, `68·nodo: en el teléfono la tarjeta mide ${n2.alto} px (antes 1,316) y las fechas van en una fila que se desliza`);
+      ok(n2.alto < 1250 && n2.fila, `68·nodo: en el teléfono la tarjeta mide ${n2.alto} px (antes 1,316; con «Lo que espera» del 69, unos 1,224) y las fechas van en una fila que se desliza`);
       // ---- (c) «Historia»: el libro en cifras y el selector que se desliza
       await a.p.click('#pestanas [data-pestana="historia"]'); await a.p.waitForTimeout(700);
       const c = await a.p.evaluate(() => [...document.querySelectorAll('#dh-cifras > div')].map((d) => [d.querySelector('dt').innerText.toLowerCase(), d.querySelector('b').textContent, d.querySelector('small').textContent]));
@@ -10152,7 +10156,7 @@ try {
         await toque('touchend', 262);
         await sw.p.waitForTimeout(700);
         const x2 = await xDe();
-        ok(m78.arr === '10px' && m78.marca && m78.trans === '0s' && Math.abs(x1 - x0 - 10) < 1 && x2 > x1 + 20 && await sw.p.evaluate(() => { const n = document.getElementById('pestanas'); return !('arrastra' in n.dataset) && n.style.getPropertyValue('--ind-arr') === '' && document.querySelector('.cuerpo').dataset.pestana === 'graficos'; }), `69·deslizar: la luz y el osito siguen al dedo (${JSON.stringify(m78)}, ${x0} → ${x1} → ${x2}) y, al soltar, siguen hasta la pestaña nueva sin el desvío`);
+        ok(m78.arr === '10px' && m78.marca && m78.trans === '0s' && Math.abs(x1 - x0 - 10) < 1 && await sw.p.evaluate(([a0, a1, a2]) => { const n = document.getElementById('pestanas'), v = document.querySelector('.cuerpo').dataset.pestana; return !('arrastra' in n.dataset) && n.style.getPropertyValue('--ind-arr') === '' && (v === 'graficos' ? a2 > a1 + 20 : Math.abs(a2 - a0) < 1); }, [x0, x1, x2]), `69·deslizar: la luz y el osito siguen al dedo (${JSON.stringify(m78)}, ${x0} → ${x1} → ${x2}) y, al soltar, sin el desvío: hasta la pestaña nueva si el gesto la cambia (depende de su rapidez) o de vuelta a la suya`);
         const f69 = await sw.p.evaluate(() => { document.documentElement.dataset.fiestaHito = 'principal'; const a = getComputedStyle(document.querySelector('.pe-oso svg')); const r = [a.animationName, a.animationIterationCount]; document.documentElement.dataset.efectos = 'ninguno'; const q = getComputedStyle(document.querySelector('.pe-oso svg')).animationName; delete document.documentElement.dataset.fiestaHito; return [...r, q]; });
         eq(f69, ['pe-festeja', '3', 'none'], '69·guía en la fiesta: con un hito, el osito del dock salta tres veces; sin efectos, quieto');
         await sw.ctx.close();

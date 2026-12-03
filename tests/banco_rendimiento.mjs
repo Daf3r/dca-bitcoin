@@ -180,7 +180,7 @@ const CASOS = [
   // todo quieto. Se miden dos: el de los globos (la plaza llena, sus globos de cinco colores traen el azul y la brasa) y el viajero a
   // mediodía (su camisa azul, un tono que ese día no salía). Las demás (la boda, el paletero, el telescopio, el primer aguacero) son
   // repartos de turno como los de siempre: los mira test_lib (siete tamaños) y test_ui (seis).
-  { caso: 'visita: el de los globos', dia: '2027-01-17', hora: 15.5, declara: 811 },
+  { caso: 'visita: el de los globos', dia: '2027-01-17', hora: 15.5, declara: 818 },
   { caso: 'visita: el viajero, a mediodía', dia: '2027-01-26', hora: 12, declara: 816 },
   // (Campamento 56) El baúl de la cumbre: un solo objeto a la vez junto a los osos. Las tacitas de chocolate del día de una etapa (cinco
   // trazos: las sombras, una taza por color y el vapor; `libro.chocolate` las fuerza) un día cualquiera y el 10 de diciembre, cuando
@@ -196,9 +196,9 @@ const CASOS = [
   // misma función de la guía («Probar el toque del bloque»: `libro.toque`), sin red. Lo ambiental sigue (el toque no es un actor). Y la
   // noche del millón (`guionFiesta('millon')`, en su clímax con «Probar la celebración»). Las capas del toque declaradas en
   // `cielo.js: PESO_TOQUE`. Fuera de esos segundos, la escena pesa lo mismo (nada del nodo dibujado en reposo).
-  { caso: 'bloque, día', dia: '2026-11-25', hora: 10, declara: 823, toque: 'comun', en: 1000 },
-  { caso: 'bloque 1,000, tarde', dia: '2026-11-25', hora: 16, declara: 836, toque: 'mil', en: 3000 },
-  { caso: 'la noche del millón', dia: '2026-11-25', hora: 19, declara: 829, fiesta: 'millon', en: 9400 },
+  { caso: 'bloque, día', dia: '2026-11-25', hora: 10, declara: 830, toque: 'comun', en: 1000 },
+  { caso: 'bloque 1,000, tarde', dia: '2026-11-25', hora: 16, declara: 843, toque: 'mil', en: 3000 },
+  { caso: 'la noche del millón', dia: '2026-11-25', hora: 19, declara: 836, fiesta: 'millon', en: 9400 },
   ...['calma', 'fresco', 'abrigo', 'aire', 'plaza'].flatMap((animo) => [
     { caso: `ánimo ${animo}, mañana`, dia: '2027-02-10', hora: 10, animo, declara: 859 },
     { caso: `ánimo ${animo}, pelota`, dia: '2027-02-10', hora: 15.5, animo, declara: 861 },
