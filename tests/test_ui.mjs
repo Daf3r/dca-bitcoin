@@ -273,6 +273,7 @@ const PESOS = [
   ['campamento 48: «Tú» con más gestos', 30], // 9 comprobaciones (estimado)
   ['campamento 59: la fiesta del hito', 110], // 24 comprobaciones (estimado: dos fiestas enteras de 24 s)
   ['campamento 60: el nodo («Pulso de la r', 195], // 66 comprobaciones (medido el 2 dic 2026: 192 s)
+  ['campamento 68: diseño pro', 40], // 29 comprobaciones (medido el 2 dic 2026: 31 s)
   ['campamento E: el precio, a su ritmo', 20], // 50 comprobaciones (medido el 25 nov 2026: 15 s)
   ['sin histórico de precios', 5], // 3 comprobaciones
 ];
@@ -9573,7 +9574,7 @@ try {
       const a = await ent(srv, ADMIN, { hora: 10, viewport: { width: 390, height: 844 } });
       await tarjeta(a.p);
       const t = await a.p.innerText('#red');
-      ok(/^Pulso de la red\s+desde tu nodo\s+Último bloque\s+978,409\s+llegó hace 4 min/i.test(t), `60: la tarjeta al día, con su altura y «hace» (${t.slice(0, 90)})`);
+      ok(/^Pulso de la red\s+desde tu nodo\s+al día\s+Último bloque\s+978,409\s+llegó hace 4 min/i.test(t), `60: la tarjeta al día, con su estado, su altura y «hace» (${t.slice(0, 90)})`);
       ok(/hace 1 h\s+8 bloques en la última hora\s+ahora/.test(t) && /Comisiones ahora \(sat\/vB\)\s+próximo bloque\s+2\s+en unos 30 min\s+1\s+en 1 h o más\s+1\s/i.test(t), '60: la última hora y las tres comisiones, iguales');
       ok(/Ajuste de dificultad\s+en unos \d+ días\s+bloque 979,776 · faltan 1,367/.test(t) && /Bloque 1,000,000\s+aprox\. \w+ de 20\d\d\s+faltan 21,591 bloques/.test(t) && /Halving\s+aprox\. \w+ de 20\d\d\s+bloque 1,050,000 · faltan 71,591/.test(t), `60: las fechas de la red, «aprox.» (${t.slice(-260)})`);
       eq(prohibidas(t), [], '60: ningún adjetivo ni «buen momento» en la tarjeta');
@@ -9631,7 +9632,7 @@ try {
       for (const [w, hh, pares] of [[320, 640, [['libro.letra', 'grande']]], [390, 844, [['libro.contraste', 'alto']]], [768, 1024, []], [1440, 900, [['libro.tema', 'claro']]], [2560, 1300, []]]) {
         const r = await ent(srv, ADMIN, { hora: 10, viewport: { width: w, height: hh }, ...(w > 1000 ? { isMobile: false, hasTouch: false } : {}) }, pares);
         await tarjeta(r.p);
-        const m = await r.p.evaluate(() => { const s = document.getElementById('red'), b = s.getBoundingClientRect(); const dentro = /* el relieve de la esquina, decorativo, lo recorta la tarjeta */ [...s.querySelectorAll('*:not(.red-relieve, .red-relieve *)')].every((e) => { const q = e.getBoundingClientRect(); return !q.width || (q.left >= b.left - 1 && q.right <= b.right + 1); }); return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, dentro, ancho: b.width }; });
+        const m = await r.p.evaluate(() => { const s = document.getElementById('red'), b = s.getBoundingClientRect(); const dentro = /* el relieve de la esquina, decorativo, lo recorta la tarjeta */ [...s.querySelectorAll('*:not(.red-relieve, .red-relieve *, .red-lista *)')] /* (68) las fechas, en el teléfono, van en una fila que se desliza dentro de la tarjeta */.every((e) => { const q = e.getBoundingClientRect(); return !q.width || (q.left >= b.left - 1 && q.right <= b.right + 1); }); return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, dentro, ancho: b.width }; });
         ok(m.sw <= m.cw && m.dentro && m.ancho > 200, `60: a ${w} px la tarjeta cabe, sin desbordar (${JSON.stringify(m)})`);
         await r.ctx.close();
       }
@@ -9760,6 +9761,103 @@ try {
       ok(await p.evaluate(() => document.documentElement.dataset.tvDuerme === '1' || !document.getElementById('tv-noche').hidden) && pedidas === 0, `60: la tele dormida no pregunta por la red (${pedidas})`);
       await ctx.close();
     } finally { d.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 68: diseño pro (el farol del dock, el reloj del bloque, la tele, «Historia» en cifras, «Tu cuenta» por grupos)
+  await bloque(async () => {
+    const srv = await servidor('mil');
+    try {
+      const cerrar = async (p) => { for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(400); } };
+      // ---- (b) El dock: el farol va detrás del dibujo de la pestaña activa y la sigue; la muesca de «Anotar»; lo que llega entra de su lado
+      const a = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } }, () => { try { localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
+      await cerrar(a.p);
+      const farol = () => a.p.evaluate(() => { const n = document.getElementById('pestanas'), i = n.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), c = getComputedStyle(n, '::before'), m = new DOMMatrixReadOnly(c.transform); return { x: m.m41, centro: i.left + i.width / 2 - n.getBoundingClientRect().left, opacidad: c.opacity, ind: n.dataset.ind, fondo: c.backgroundImage !== 'none', muesca: /radial-gradient/.test(getComputedStyle(n).backgroundImage), activa: getComputedStyle(n.querySelector('[aria-current="true"]')).backgroundImage }; });
+      await a.p.waitForFunction(() => document.getElementById('pestanas').dataset.ind === 'vivo', null, { timeout: 5000 });
+      let f = await farol();
+      ok(Math.abs(f.x - f.centro) < 1.5 && f.opacidad === '1' && f.fondo, `68·dock: el farol, detrás del dibujo de la pestaña activa (${JSON.stringify(f)})`);
+      ok(f.muesca && f.activa === 'none', '68·dock: la barra tiene su muesca para «Anotar» y la activa ya no es una caja');
+      await a.p.click('#pestanas [data-pestana="movimientos"]');
+      const entra = await a.p.evaluate(() => document.getElementById('principal').dataset.entra);
+      await a.p.waitForTimeout(900);
+      f = await farol();
+      ok(Math.abs(f.x - f.centro) < 1.5, `68·dock: al cambiar de pestaña el farol llega a su dibujo (${f.x} / ${f.centro})`);
+      ok(entra === 'der' && await a.p.evaluate(() => !document.getElementById('principal').dataset.entra && document.getAnimations().every((an) => an.animationName !== 'pe-entra')), '68·dock: lo que llega entra de su lado y al acabar no queda nada (ni marca ni transformación)');
+      await a.p.click('#pestanas [data-pestana="resumen"]');
+      eq(await a.p.evaluate(() => document.getElementById('principal').dataset.entra), 'izq', '68·dock: hacia atrás, entra por la izquierda');
+      // ---- (a) El nodo: el reloj del bloque (un tramo por minuto), el estado, las varas a escala, el arco de la emisión y los aros
+      await a.p.click('#pestanas [data-pestana="graficos"]');
+      await a.p.waitForFunction(() => !document.getElementById('red').hidden && document.getElementById('red-v').textContent, null, { timeout: 15_000 });
+      const n = await a.p.evaluate(() => ({ tramos: (document.getElementById('red-va').getAttribute('stroke-dasharray').match(/8\.6/g) ?? []).length, t: document.getElementById('red-t').textContent, estado: document.getElementById('red-estado').innerText, varas: ['red-c0', 'red-c1', 'red-c2'].map((id) => Number(document.getElementById(id).nextElementSibling.style.getPropertyValue('--f'))), cifras: ['red-c0', 'red-c1', 'red-c2'].map((id) => Number(document.getElementById(id).textContent)), arco: parseFloat(document.getElementById('red-e-i').getAttribute('stroke-dasharray')), pct: document.getElementById('red-e-p').textContent, aros: [...document.querySelectorAll('#red-lista .red-anillo')].map((x) => [x.querySelector('.red-pct').textContent, parseFloat(x.querySelector('.ran-va').getAttribute('stroke-dasharray'))]), estilo: document.getElementById('red').querySelectorAll('svg [style]:not(#red-orbita), svg[style]').length /* (el segundero lleva su retraso por CSSOM) */, bronce: getComputedStyle(document.getElementById('red-va')).stroke === getComputedStyle(document.querySelector('#red-lista .ran-va')).stroke }));
+      const mins = Number(/hace (\d+) min/.exec(n.t)?.[1] ?? -1);
+      const orb = await a.p.evaluate(() => { const g = document.getElementById('red-orbita'), c = getComputedStyle(g); return [c.display, c.animationName, c.animationDuration, parseFloat(g.style.animationDelay) <= 0 && parseFloat(g.style.animationDelay) > -60]; });
+      eq(orb, ['block', 'red-orbita', '60s', true], '68·nodo: el segundero da la vuelta al aro cada minuto, puesto en el segundo que toca (solo con «todos»)');
+      ok(n.tramos === Math.min(10, mins) && mins >= 0, `68·nodo: el reloj del bloque enciende un tramo por minuto (${n.tramos} tramos, «${n.t}»)`);
+      eq(n.estado, 'al día', '68·nodo: el estado, tal cual lo dice el servidor');
+      ok(n.varas.every((v, i) => Math.abs(v - Math.max(0.12, n.cifras[i] / Math.max(...n.cifras))) < 0.002), `68·nodo: cada vara, a escala con las otras (${JSON.stringify(n.varas)} de ${JSON.stringify(n.cifras)})`);
+      ok(Math.abs(n.arco - parseFloat(n.pct)) < 0.11 && n.arco > 90 && n.arco < 100, `68·nodo: el arco de la emisión dice lo mismo que su cifra (${n.arco} / ${n.pct})`);
+      ok(n.aros.length === 3 && n.aros.every(([t, v]) => /^\d+ %$/.test(t) && Math.abs(parseInt(t, 10) - v) <= 1), `68·nodo: cada fecha de la red, su aro con la cifra dentro (${JSON.stringify(n.aros)})`);
+      ok(n.estilo === 0 && n.bronce, '68·nodo: sin `style` en los dibujos y todo en el mismo bronce');
+      const n2 = await a.p.evaluate(() => ({ de: [...document.querySelectorAll('#red-lista .red-de')].map((x) => x.textContent), escala: document.getElementById('red-escala').textContent, era: document.getElementById('red-e-a').getAttribute('stroke-dasharray'), hoy: [document.getElementById('red-e-hoy').getAttribute('cx'), document.getElementById('red-e-hoy').getAttribute('cy')].map(Number), min: document.getElementById('red-min').textContent, alto: Math.round(document.getElementById('red').getBoundingClientRect().height), fila: (() => { const l = document.getElementById('red-lista'); return l.scrollWidth > l.clientWidth + 20; })() }));
+      ok(n2.de.join('|') === 'El aro: el tramo entre dos ajustes.|El aro: el camino al bloque 1,000,000.|El aro: esta era, hasta el halving.' && /^Las varas van a escala: la entera son [\d.]+ sat\/vB\.$/.test(n2.escala), `68·nodo: cada aro dice de qué es su porcentaje y las varas, su escala (${JSON.stringify(n2.de)} · ${n2.escala})`);
+      ok(parseFloat(n2.era) > 0 && parseFloat(n2.era) < 7 && n2.hoy[0] > 150 && n2.hoy[1] < 100 && /de media, en la red llega un bloque cada 10 min$/.test(n2.min), `68·nodo: el arco marca la era de ahora y el punto de hoy; el aro se explica con un dato de la red (${n2.era}, ${n2.hoy})`);
+      ok(n2.alto < 1150 && n2.fila, `68·nodo: en el teléfono la tarjeta mide ${n2.alto} px (antes 1,316) y las fechas van en una fila que se desliza`);
+      // ---- (c) «Historia»: el libro en cifras y el selector que se desliza
+      await a.p.click('#pestanas [data-pestana="historia"]'); await a.p.waitForTimeout(700);
+      const c = await a.p.evaluate(() => [...document.querySelectorAll('#dh-cifras > div')].map((d) => [d.querySelector('dt').innerText.toLowerCase(), d.querySelector('b').textContent, d.querySelector('small').textContent]));
+      ok(c.length === 4 && /^[a-z]{3} 20\d\d$/.test(c[0][1]) && /^hace \d+ años?( y \d+ mes(es)?)?$/.test(c[0][2]) && c[1][1] === '1,000' && Number(c[2][1]) > 250 && Number(c[3][1]) >= 10, `68·historia: el libro en cifras (${JSON.stringify(c)})`);
+      const co = await a.p.evaluate(() => { const h = document.getElementById('dh-cordillera'), ps = [...h.querySelectorAll('.dh-pico')]; return { n: ps.length, hoy: ps.filter((x) => x.classList.contains('hoy')).length, ultimoHoy: ps.at(-1)?.classList.contains('hoy'), altos: ps.map((x) => Math.round(x.querySelector('i').getBoundingClientRect().height)), cifras: ps.map((x) => x.querySelector('b').textContent), anios: ps.map((x) => x.querySelector('small').textContent), aria: h.getAttribute('aria-label'), rol: h.getAttribute('role'), dentro: ps.every((x) => { const r = x.querySelector('b').getBoundingClientRect(), c = h.getBoundingClientRect(); return r.top >= c.top - 1 && r.left >= c.left - 1 && r.right <= c.right + 1; }) }; });
+      ok(co.n === 6 && co.hoy === 1 && co.ultimoHoy && co.rol === 'img' && /^Sats sumados cada año: 2021, [\d.]+M sats; .*2026, [\d.]+M sats\.$/.test(co.aria) && co.anios.join() === '2021,2022,2023,2024,2025,2026' && co.dentro, `68·historia: la cordillera de los años, un pico por año y el de este año en naranja; dicha entera para quien no ve (${co.aria})`);
+      ok(Math.max(...co.altos) > 60 && co.altos.indexOf(Math.max(...co.altos)) === co.cifras.map((x) => parseFloat(x)).indexOf(Math.max(...co.cifras.map((x) => parseFloat(x)))), `68·historia: el pico más alto es el del año que más sumó (${JSON.stringify(co.altos)} · ${JSON.stringify(co.cifras)})`);
+      const sel = async () => a.p.evaluate(() => { const v = document.getElementById('dh-vistas'), b = v.querySelector('[aria-pressed="true"]').getBoundingClientRect(), r = v.getBoundingClientRect(); return { desliza: v.scrollWidth > v.clientWidth + 20, alto: Math.round(r.height), dentro: b.left >= r.left - 1 && b.right <= r.right + 1, toque: Math.min(...[...v.querySelectorAll('button')].map((x) => x.getBoundingClientRect().height)), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }; });
+      let v = await sel();
+      ok(v.desliza && v.alto < 90 && v.toque >= 48 && v.sw <= v.cw, `68·historia: en el teléfono el selector es una fila que se desliza, sin desbordar la página (${JSON.stringify(v)})`);
+      await a.p.evaluate(() => document.querySelector('#dh-vistas [data-vh="partitura"]').click()); await a.p.waitForTimeout(900);
+      v = await sel();
+      ok(v.dentro && await a.p.locator('#dh-objeto').isVisible(), '68·historia: la vista elegida queda a la vista en la fila');
+      await a.p.click('#dh-vistas [data-vh="linea"]'); await a.p.waitForTimeout(300);
+      // ---- (d) «Tu cuenta»: la portada y los grupos como listas unidas (los extremos a la vista, redondeados)
+      await a.p.click('#cuenta-btn'); await a.p.waitForTimeout(500);
+      const cu = await a.p.evaluate(() => { const fila = (g) => [...document.querySelectorAll(`${g} > button, ${g} > details`)].filter((e) => !e.hidden && e.getClientRects().length).map((e) => [e.dataset.borde, getComputedStyle(e.matches('details') ? e.querySelector('summary') : e).borderTopLeftRadius, getComputedStyle(e.matches('details') ? e.querySelector('summary') : e).borderBottomLeftRadius, Math.round(e.getBoundingClientRect().height)]); return { libro: fila('#dc-sec-libro'), disp: fila('#dc-sec-disp'), admin: fila('#dc-sec-admin'), quien: getComputedStyle(document.getElementById('dc-quien')).backgroundImage !== 'none', escondidas: document.querySelectorAll('#dc-menu .dc-sec > button[hidden][data-borde]').length }; });
+      const lista = (g) => g.length >= 2 && g[0][0] === 'pri' && g[0][1] === '18px' && g[0][2] === '0px' && g.at(-1)[0] === 'ult' && g.slice(1, -1).every((x) => x[0] === 'med' && x[1] === '0px') && g.every((x) => x[3] >= 48);
+      ok(lista(cu.libro) && lista(cu.disp) && lista(cu.admin) && cu.libro.at(-1)[2] === '18px' && cu.quien && cu.escondidas === 0, `68·cuenta: cada grupo es una lista unida, con los extremos redondeados y 48 px por fila (${JSON.stringify(cu.libro)} ${JSON.stringify(cu.disp)})`);
+      await a.p.keyboard.press('Escape');
+      eq(a.consola, [], `68: consola limpia (${a.consola.join(' | ')})`);
+      await a.ctx.close();
+      // ---- La lectora: cuatro pestañas sin muesca, el farol igual; «Historia» en cifras sin tutear
+      const l = await entrar(navegador, srv, LECTOR, { hora: 10, pestanas: true, viewport: { width: 320, height: 640 } });
+      await cerrar(l.p);
+      await l.p.click('#pestanas [data-pestana="historia"]'); await l.p.waitForTimeout(900);
+      const fl = await l.p.evaluate(() => { const nv = document.getElementById('pestanas'), i = nv.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), cs = getComputedStyle(nv, '::before'); return { x: new DOMMatrixReadOnly(cs.transform).m41, centro: i.left + i.width / 2 - nv.getBoundingClientRect().left, muesca: /radial-gradient/.test(getComputedStyle(nv).backgroundImage), cifras: document.getElementById('dh-cifras').innerText }; });
+      ok(Math.abs(fl.x - fl.centro) < 1.5 && !fl.muesca, `68·dock: quien solo mira, a 320 px: el farol en su sitio y sin muesca (${fl.x} / ${fl.centro})`);
+      ok(!/(^|\s)(tu|tus|tú)\s/i.test(fl.cifras) && /COMPRAS\s+1,000/i.test(fl.cifras), '68·historia: la lectora ve las mismas cifras, sin tutear');
+      await l.ctx.close();
+      // ---- Acostado: el dock bajo de siempre, sin farol ni muesca (la activa, con su píldora)
+      const ac = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 844, height: 390 } });
+      await cerrar(ac.p);
+      eq(await ac.p.evaluate(() => { const nv = document.getElementById('pestanas'); return [getComputedStyle(nv, '::before').display, /radial-gradient/.test(getComputedStyle(nv).backgroundImage), getComputedStyle(nv.querySelector('[aria-current="true"]')).backgroundColor !== 'rgba(0, 0, 0, 0)']; }), ['none', false, true], '68·dock: acostado, sin farol ni muesca y la activa con su píldora');
+      await ac.ctx.close();
+      // ---- Escritorio: el selector de «Historia» en una fila de siete (sin deslizar), las fichas de precio y la bitácora en su hoja
+      const e = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+      await cerrar(e.p);
+      await e.p.click('#pestanas [data-pestana="historia"]'); await e.p.waitForTimeout(600);
+      ok(await e.p.evaluate(() => { const vv = document.getElementById('dh-vistas'); return vv.scrollWidth <= vv.clientWidth + 1 && new Set([...vv.querySelectorAll('button')].map((b) => Math.round(b.getBoundingClientRect().top))).size === 1; }), '68·historia: en escritorio, las siete vistas en una fila, sin deslizar');
+      await e.p.click('#pestanas [data-pestana="movimientos"]'); await e.p.waitForTimeout(600);
+      ok(await e.p.evaluate(() => { const s2 = getComputedStyle(document.querySelector('#compras .lista')); return s2.backgroundColor !== 'rgba(0, 0, 0, 0)' && parseFloat(s2.borderTopLeftRadius) >= 16; }), '68·movimientos: en pantallas anchas la bitácora va en su hoja');
+      await e.p.click('#pestanas [data-pestana="graficos"]'); await e.p.waitForTimeout(900);
+      ok(await e.p.evaluate(() => { const x = [...document.querySelectorAll('#extremos .ext')]; return x.length === 2 && x.every((el) => getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)' && getComputedStyle(el, '::before').clipPath !== 'none') && getComputedStyle(x[0], '::before').clipPath !== getComputedStyle(x[1], '::before').clipPath && getComputedStyle(x[0], '::before').backgroundColor === getComputedStyle(x[1], '::before').backgroundColor; }), '68·gráficos: el precio más bajo lleva un valle y el más alto una cumbre, en la misma tinta (ni verde ni rojo)');
+      await e.ctx.close();
+      // ---- La tele a 1920×1080, con las piscuchas en el cielo: la altura encuentra sitio (antes no salía nunca: la caja del pueblo llegaba
+      // hasta la piscucha más alta), con su reloj, sin tocar la torre, el saldo ni una piscucha (si el cielo del pueblo está tomado por
+      // ellas, va al otro lado de la montaña)
+      const t = await entrar(navegador, srv, ADMIN, { hora: 10, espera: false, viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 }, () => { try { localStorage.setItem('libro.dia', '2026-11-20'); localStorage.setItem('libro.tv.duerme', '0'); } catch { /* sin almacenamiento */ } });
+      await t.p.goto(`${srv.url}/#tv`); await t.p.reload();
+      await t.p.waitForFunction(() => document.getElementById('tvred-v')?.textContent && document.getElementById('tv-red').dataset.sitio, null, { timeout: 20_000 });
+      await t.p.waitForTimeout(1500);
+      const tv = await t.p.evaluate(() => { const el = document.getElementById('tv-red'), r = el.getBoundingClientRect(), caja = (s3) => document.querySelector(s3)?.getBoundingClientRect(), torre = caja('#montana .v-ig-campana'), saldo = caja('#s-sats'), toca = (o) => o && r.left < o.right && o.left < r.right && r.top < o.bottom && o.top < r.bottom; return { marco: !document.getElementById('tv-marco').hidden, sitio: el.dataset.sitio, visible: getComputedStyle(el).visibility, reloj: Boolean(el.querySelector('svg.tvb-reloj #tvred-va')), piscuchas: document.querySelectorAll('#montana .v-pis-a').length, sobrePueblo: !toca(torre) && r.bottom < innerHeight * 0.8 && ![...document.querySelectorAll('#montana .v-pis-a')].some((k) => toca(k.getBoundingClientRect())), saldo: toca(saldo), dentro: r.left >= 0 && r.right <= innerWidth && r.top >= 0 }; });
+      if (tv.marco) console.log('  (68·tele: el marco de la historia estaba a la vista; no se mira la altura)');
+      else ok(tv.sitio === '1' && tv.visible === 'visible' && tv.reloj && tv.sobrePueblo && !tv.saldo && tv.dentro, `68·tele: la altura, con su reloj, encuentra sitio en el cielo a 1920×1080, sin tocar la torre, el saldo ni ninguna piscucha (${JSON.stringify(tv)})`);
+      await t.ctx.close();
+    } finally { srv.parar(); }
   });
 
   // ---------------------------------------------------------------- campamento E: el precio, a su ritmo (el valle según la semana del precio, sin cambiar ningún texto ni el cielo; el interruptor)

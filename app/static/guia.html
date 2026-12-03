@@ -113,7 +113,7 @@
     <section class="red" aria-labelledby="g-red-t">
       <svg class="red-relieve" viewBox="0 0 300 230" aria-hidden="true" focusable="false"><path d="M214 22c34-6 66 12 70 44s-18 58-54 62-70-12-74-44 22-56 58-62Z"/><path d="M204-4c50-10 100 16 106 64s-30 86-84 92-104-18-110-66S150 6 204-4Z"/><path d="M190-34c68-14 136 22 144 88s-40 116-112 124-142-24-150-90S118-20 190-34Z"/><path d="M176-64c86-18 172 28 182 112s-50 146-142 156-180-30-190-114S84-46 176-64Z"/><path d="M226 50c18-3 34 6 36 22s-9 30-28 32-36-6-38-22 11-29 30-32Z"/></svg>
       <div class="red-cab">
-        <div><h3 id="g-red-t">Pulso de la red</h3><p class="red-fuente">desde tu nodo</p></div>
+        <div><h3 id="g-red-t">Pulso de la red</h3><p class="red-fuente">desde tu nodo</p><p class="red-estado" data-estado="al-dia">al día</p></div>
         <svg class="red-emblema" viewBox="0 0 64 74" aria-hidden="true" focusable="false">
           <path class="em-cruz" d="M32 1.5V11M28 5h8"/>
           <path class="em-teja-l" d="M15 30Q15 11 32 11V30Z"/><path class="em-teja-s" d="M32 11Q49 11 49 30H32Z"/>
@@ -125,30 +125,43 @@
       </div>
       <div class="red-cuerpo">
         <div class="red-bloque">
-          <p class="red-k">Último bloque</p>
-          <p class="red-v">979,003</p>
-          <p class="red-t">llegó hace 12 min</p>
-          <p class="red-min" aria-hidden="true"><span class="red-cuentas"><i class="va"></i><i class="va"></i><i class="va"></i><i class="va"></i><i class="va"></i><i class="va"></i><i class="va"></i><i class="va"></i><i class="va"></i><i class="va"></i></span><small>la red apunta a un bloque cada 10 min</small></p>
+          <div class="red-heroe">
+            <svg class="red-reloj" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+              <circle class="rr-pista" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="8.6 1.4" stroke-dashoffset="-0.7" transform="rotate(-90 60 60)"/>
+              <circle class="rr-va" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="8.6 1.4" stroke-dashoffset="-0.7" transform="rotate(-90 60 60)"/>
+              <g class="rr-orbita"><circle cx="60" cy="10" r="3.4"/></g>
+              <ellipse class="rr-sombra" cx="60" cy="84" rx="19" ry="4.5"/>
+              <use class="rh-ultimo rr-cubo" href="#red-cubo" x="38" y="33" width="44" height="49.5"/>
+            </svg>
+            <div class="red-heroe-t"><p class="red-k">Último bloque</p><p class="red-v">979,003</p><p class="red-t">llegó hace 12 min</p></div>
+          </div>
+          <p class="red-min" aria-hidden="true"><small>cada tramo del aro, un minuto · de media, en la red llega un bloque cada 10 min</small></p>
+          <div class="red-ultima">
           <svg class="red-hora" role="img" aria-label="En la última hora llegaron 5 bloques; el último, hace 12 minutos."><line class="rh-suelo" x1="0" y1="34" x2="100%" y2="34"/><g class="rh-marcas"><line x1="0%" y1="34" x2="0%" y2="42"/><line x1="16.67%" y1="34" x2="16.67%" y2="39"/><line x1="33.33%" y1="34" x2="33.33%" y2="39"/><line x1="50%" y1="34" x2="50%" y2="39"/><line x1="66.67%" y1="34" x2="66.67%" y2="39"/><line x1="83.33%" y1="34" x2="83.33%" y2="39"/><line x1="100%" y1="34" x2="100%" y2="42"/></g><g class="rh-bloques"><use href="#red-cubo" x="14%" y="15" width="16" height="18" transform="translate(-8 0)"/><use href="#red-cubo" x="31%" y="15" width="16" height="18" transform="translate(-8 0)"/><use href="#red-cubo" x="46%" y="15" width="16" height="18" transform="translate(-8 0)"/><use href="#red-cubo" x="63%" y="15" width="16" height="18" transform="translate(-8 0)"/></g><ellipse class="rh-halo" cx="80%" cy="33" rx="15" ry="4.5"/><use class="rh-ultimo" href="#red-cubo" x="80%" y="10" width="20" height="22.5" transform="translate(-10 0)"/></svg>
           <p class="red-pie" aria-hidden="true"><span>hace 1 h</span><b>5 bloques en la última hora</b><span>ahora</span></p>
+          </div>
         </div>
         <div class="red-com">
           <p class="red-k">Comisiones ahora <span>(sat/vB)</span></p>
-          <dl class="red-fichas"><div><dt>próximo bloque</dt><dd>9</dd></div><div><dt>en unos 30 min</dt><dd>5</dd></div><div><dt>en 1 h o más</dt><dd>3</dd></div></dl>
+          <dl class="red-fichas"><div><dt>próximo bloque</dt><dd>9</dd><i aria-hidden="true"></i></div><div><dt>en unos 30 min</dt><dd>5</dd><i class="guia-vara-56" aria-hidden="true"></i></div><div><dt>en 1 h o más</dt><dd>3</dd><i class="guia-vara-33" aria-hidden="true"></i></div></dl>
+          <p class="red-escala">Las varas van a escala: la entera son 9 sat/vB.</p>
         </div>
         <div class="red-emi">
           <p class="red-k">La emisión</p>
-          <p class="red-emi-v"><b>20,121,887</b> <span>de 21 millones de BTC ya existen</span></p>
-          <p class="red-eras guia-tramo-emi" aria-hidden="true"><i></i><span class="red-era-marcas"></span></p>
+          <div class="red-arco">
+            <svg viewBox="0 0 200 106" aria-hidden="true" focusable="false"><path class="ra-pista" d="M16 100A84 84 0 0 1 184 100" pathLength="100"/><path class="ra-va" d="M16 100A84 84 0 0 1 184 100" pathLength="100" stroke-dasharray="95.8 100"/><path class="ra-era" d="M16 100A84 84 0 0 1 184 100" pathLength="100" stroke-dasharray="2.05 100" stroke-dashoffset="-93.75"/><path class="ra-eras" d="M100 24V8M153.7 46.3 165.1 34.9M170.2 70.9 185 64.8M174.5 85.2 190.2 82.1"/><circle class="ra-hoy" cx="183.3" cy="89" r="5.5"/></svg>
+            <p class="red-emi-v"><b>20,121,887</b> <span>de 21 millones de BTC</span></p>
+          </div>
+          <p class="red-leyenda" aria-hidden="true"><span class="rl-a">pasadas</span><span class="rl-b">esta era</span><span class="rl-c">por emitir</span><span class="rl-h">hoy</span></p>
           <p class="red-emi-pie"><span>95.8 % emitido</span><span>3.125 BTC nuevos por bloque</span></p>
           <p class="red-emi-nota">Era 5: bloque 139,004 de 210,000. En cada era la recompensa es la mitad de la anterior.</p>
         </div>
         <div class="red-fechas">
           <p class="red-k">Fechas de la red</p>
-          <ul class="red-lista" role="list">
-            <li><b class="red-ft">Ajuste de dificultad</b><span class="red-fw">en unos 5 días</span><p class="red-tramo guia-tramo-61" aria-hidden="true"><i></i></p><small>bloque 979,776 · faltan 773</small></li>
-            <li><b class="red-ft">Bloque 1,000,000</b><span class="red-fw">aprox. mayo de 2027</span><p class="red-tramo guia-tramo-98" aria-hidden="true"><i></i></p><small>faltan 20,997 bloques</small></li>
-            <li><b class="red-ft">Halving</b><span class="red-fw">aprox. abril de 2028</span><p class="red-tramo guia-tramo-66" aria-hidden="true"><i></i></p><small>bloque 1,050,000 · faltan 70,997</small></li>
+          <ul class="red-lista" role="list" aria-label="Fechas de la red" tabindex="0">
+            <li><span class="red-anillo"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle class="ran-pista" cx="24" cy="24" r="20"/><circle class="ran-va" cx="24" cy="24" r="20" pathLength="100" stroke-dasharray="61 100" transform="rotate(-90 24 24)"/></svg><span class="red-pct">61 %</span></span><b class="red-ft">Ajuste de dificultad</b><span class="red-fw">en unos 5 días</span><small>bloque 979,776 · faltan 773</small><small class="red-de">El aro: el tramo entre dos ajustes.</small></li>
+            <li><span class="red-anillo"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle class="ran-pista" cx="24" cy="24" r="20"/><circle class="ran-va" cx="24" cy="24" r="20" pathLength="100" stroke-dasharray="98 100" transform="rotate(-90 24 24)"/></svg><span class="red-pct">98 %</span></span><b class="red-ft">Bloque 1,000,000</b><span class="red-fw">aprox. mayo de 2027</span><small>faltan 20,997 bloques</small><small class="red-de">El aro: el camino al bloque 1,000,000.</small></li>
+            <li><span class="red-anillo"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle class="ran-pista" cx="24" cy="24" r="20"/><circle class="ran-va" cx="24" cy="24" r="20" pathLength="100" stroke-dasharray="66 100" transform="rotate(-90 24 24)"/></svg><span class="red-pct">66 %</span></span><b class="red-ft">Halving</b><span class="red-fw">aprox. abril de 2028</span><small>bloque 1,050,000 · faltan 70,997</small><small class="red-de">El aro: esta era, hasta el halving.</small></li>
           </ul>
         </div>
       </div>
