@@ -9221,7 +9221,8 @@ try {
             };
           });
           ok(h.resumen === 'Más detalles (todo opcional): dólares o precio, TXID y compra extra' && h.opc === 0, `63·305 «(opcional)» se dice una vez, en el plegado (${h.resumen})`);
-          ok(h.renglones.length === 5 && h.renglones.every((x) => x <= 2) && h.renglones.reduce((x, y) => x + y) <= 7 && h.palabras <= 60, `63·305 a 390 px, las ayudas son ${h.palabras} palabras (antes 88) en ${h.renglones.reduce((x, y) => x + y)} renglones (antes 9): ${h.renglones}`);
+          // (Método de compra) Una ayuda más, la del método elegido: un renglón y como mucho 8 palabras.
+          ok(h.renglones.length === 6 && h.renglones.every((x) => x <= 2) && h.renglones.reduce((x, y) => x + y) <= 8 && h.palabras <= 68, `63·305 a 390 px, las ayudas son ${h.palabras} palabras (antes 88) en ${h.renglones.reduce((x, y) => x + y)} renglones (antes 9): ${h.renglones}`);
           eq(await r.p.evaluate(() => [...document.querySelectorAll('#h-avanzado .h-nota')].filter((e) => e.checkVisibility()).map((e) => e.innerText)),
             ['Escribe uno y el otro se calcula. Vacíos: el precio de ese día.', 'Para comprobarla en la cadena. Lightning o dentro del exchange: no hay.', 'Va aparte: no cuenta para el ritmo ni cubre la semana.', 'Hasta 5, con comas. Filtran la lista.'], '63·305 las ayudas de «Más detalles», con las frases decididas');
           // 306 · traslado a una wallet nueva: lo que falta, por partes
@@ -10349,6 +10350,125 @@ try {
       await r.ctx.close();
     } finally {
       anio.parar();
+    }
+  });
+
+  // ---------------------------------------------------------------- método de compra: Quantfury o billetera (la hoja, la lista, el comprobante, dónde están tus sats y el TXID de un traslado)
+  await bloque(async () => {
+    const srv = await servidor('anio');
+    try {
+      const cerrar = async (p) => {
+        if (await p.locator('#d-novedades[open]').count()) { await p.click('#nov-ok'); await p.waitForTimeout(300); }
+        if (await p.locator('#d-cambios[open]').count()) { await p.click('#cam-ok'); await p.waitForTimeout(300); }
+      };
+      const sinAvisos = () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } };
+      // Guardar: si sale un aviso (cifra rara, misma fecha, TXID de un traslado), el segundo toque guarda.
+      const guardar = async (p) => {
+        for (let i = 0; i < 3 && !(await p.locator('#hoja').isHidden()); i++) { await p.click('#guardar'); await p.waitForTimeout(700); }
+        await p.waitForTimeout(500);
+      };
+      const ultima = (p) => p.evaluate(() => fetch('/api/compras').then((r) => r.json()).then((cs) => cs.sort((a, b) => b.id - a.id)[0]));
+      const a = await entrar(navegador, srv, ADMIN, { viewport: { width: 390, height: 844 } }, sinAvisos);
+      const { p } = a;
+      await cerrar(p);
+      await p.click('#anotar'); await p.waitForTimeout(400);
+      const sel = () => p.evaluate(() => ({
+        ver: document.getElementById('h-destino-caja').checkVisibility(),
+        on: [...document.querySelectorAll('#h-destino button')].map((b) => [b.textContent, b.getAttribute('aria-pressed')]),
+        alto: Math.min(...[...document.querySelectorAll('#h-destino button')].map((b) => b.getBoundingClientRect().height)),
+        nombre: document.getElementById(document.getElementById('h-destino').getAttribute('aria-labelledby')).textContent,
+        ayuda: document.getElementById('h-destino-ay').textContent,
+      }));
+      let s = await sel();
+      eq([s.ver, s.on, s.nombre], [true, [['Quantfury', 'true'], ['Billetera', 'false']], 'Dónde quedan los sats'], 'método: en una compra, el selector «Quantfury · Billetera» con Quantfury por defecto y su nombre');
+      ok(s.alto >= 47.5, `método: cada opción mide 48 px (${s.alto})`);
+      eq(s.ayuda, 'Quantfury: queda en el exchange hasta que lo trasladas.', 'método: la ayuda de Quantfury');
+      const color = await p.$eval('#h-destino button[aria-pressed="true"]', (b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b).color]);
+      const tinta = await p.evaluate(() => [getComputedStyle(document.body).color]);
+      ok(color[0] === tinta[0], 'método: lo elegido lleva la píldora de tinta de los selectores');
+      await p.click('#h-tipo button[data-tipo="venta"]'); await p.waitForTimeout(150);
+      ok(!(await sel()).ver, 'método: en una venta no sale');
+      await p.click('#h-tipo button[data-tipo="traslado"]'); await p.waitForTimeout(150);
+      ok(!(await sel()).ver, 'método: en un traslado no sale');
+      ok(/^En el exchange hay [\d,]+ sats para retirar\./.test(await p.innerText('#hc-uno')), `método: el traslado dice cuánto hay en el exchange para retirar («${await p.innerText('#hc-uno')}»)`);
+      await p.click('#h-tipo button[data-tipo="compra"]'); await p.waitForTimeout(150);
+      await p.click('#h-destino button[data-destino="billetera"]'); await p.waitForTimeout(150);
+      s = await sel();
+      eq([s.on, s.ayuda, await p.evaluate(() => localStorage.getItem('libro.metodo'))], [[['Quantfury', 'false'], ['Billetera', 'true']], 'Billetera: cuenta en tu wallet desde hoy.', 'billetera'],
+        'método: al elegir Billetera, su ayuda y el aparato lo recuerda');
+      await p.fill('#h-sats', '50000'); await p.waitForTimeout(200);
+      ok((await p.evaluate(() => JSON.parse(localStorage.getItem('libro.borrador') ?? '{}').destino)) === 'billetera', 'método: entra en el borrador');
+      await guardar(p);
+      const c1 = await ultima(p);
+      eq([c1.sats, c1.destino], [50000, 'billetera'], 'método: la compra se guarda con destino billetera');
+      await p.waitForTimeout(6000); // la celebración y su aviso
+      const ub = await p.evaluate(() => ({ ver: document.getElementById('ub-datos').checkVisibility(), w: document.getElementById('ub-w').innerText, aria: document.getElementById('ub-dona').getAttribute('aria-label') }));
+      ok(ub.ver && /^50,000 sats/.test(ub.w), `método: «Dónde están tus sats» cuenta la compra en la wallet sin traslado (${ub.w})`);
+      ok(/contando las compras que anotaste en la billetera$/.test(ub.aria), `método: su texto accesible lo dice («${ub.aria}»)`);
+      eq((await p.evaluate(() => fetch('/api/traslados').then((r) => r.json()))).length, 0, 'método: no se creó ningún traslado');
+      const fila = p.locator(`#lista .fila[data-id="${c1.id}"]`);
+      ok((await fila.innerText()).includes('En la billetera'), 'método: la fila de la lista dice «En la billetera»');
+      await fila.click(); await p.waitForTimeout(400);
+      ok(/Dónde quedó\s*En la billetera \(Mi wallet\)/.test(await p.innerText('#cp-datos')), 'método: el comprobante dice dónde quedó');
+      await p.click('#cp-editar'); await p.waitForTimeout(400);
+      eq((await sel()).on, [['Quantfury', 'false'], ['Billetera', 'true']], 'método: al editar, el de esa compra');
+      await p.click('#h-destino button[data-destino="exchange"]'); await p.waitForTimeout(150);
+      await guardar(p);
+      eq((await ultima(p)).destino, 'exchange', 'método: al editar se puede pasar a Quantfury');
+      ok(await p.evaluate(() => localStorage.getItem('libro.metodo')) === 'billetera', 'método: editar no cambia lo que el aparato recuerda');
+      await p.waitForTimeout(1500);
+      await p.click('#anotar'); await p.waitForTimeout(400);
+      eq((await sel()).on, [['Quantfury', 'false'], ['Billetera', 'true']], 'método: la compra siguiente propone Billetera (lo último elegido)');
+      await p.click('#h-destino button[data-destino="exchange"]'); await p.waitForTimeout(100);
+      await p.click('.hoja-cab .cerrar'); await p.waitForTimeout(400);
+      // El TXID de un traslado (el retiro de Quantfury a la billetera) no se acepta en silencio en una compra
+      const tx = 'ab'.repeat(32);
+      const tr = await p.evaluate((t) => fetch('/api/traslados', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), sats: 10_000, txid: t }) }).then((r) => r.status), tx);
+      eq(tr, 201, 'método: un retiro anotado como traslado con su TXID');
+      await p.reload(); await p.waitForTimeout(3000); await cerrar(p);
+      await p.click('#anotar'); await p.waitForTimeout(400);
+      if (await p.locator('#h-borrador-no').isVisible()) { await p.click('#h-borrador-no'); await p.waitForTimeout(200); }
+      await p.fill('#h-sats', '30000');
+      await p.evaluate(() => { document.getElementById('h-avanzado').open = true; });
+      await p.fill('#h-txid', tx); await p.waitForTimeout(100);
+      await p.click('#guardar'); await p.waitForTimeout(400);
+      ok((await p.innerText('#hoja-error')).startsWith('Este TXID ya está anotado como traslado entre tu exchange y tu wallet, no como compra.'), `método: avisa que el TXID es de un traslado («${await p.innerText('#hoja-error')}»)`);
+      eq([await p.innerText('#guardar'), await p.locator('#hoja').isVisible()], ['Sí, guardar así', true], 'método: pide el segundo toque y no guarda todavía');
+      await guardar(p);
+      eq((await ultima(p)).txid, tx, 'método: con el segundo toque, se guarda');
+      ok((await p.locator('#lista .fila[data-tras]').count()) >= 1, 'método: el retiro sigue en la lista como traslado');
+      // Y al revés: un traslado con el TXID de una compra
+      await p.waitForTimeout(6000);
+      await p.click('#anotar'); await p.waitForTimeout(400);
+      await p.click('#h-tipo button[data-tipo="traslado"]');
+      await p.fill('#h-sats', '1000');
+      await p.evaluate(() => { document.getElementById('h-avanzado').open = true; });
+      await p.fill('#h-txid', tx); await p.waitForTimeout(100);
+      await p.click('#guardar'); await p.waitForTimeout(400);
+      ok((await p.innerText('#hoja-error')).startsWith('Este TXID ya está anotado en una compra o venta, no como traslado.'), 'método: un traslado con el TXID de una compra también avisa');
+      eq(await p.innerText('#guardar'), 'Sí, guardar así', 'método: y pide el segundo toque');
+      await p.click('.hoja-cab .cerrar'); await p.waitForTimeout(400);
+      eq(a.consola, [], 'método: sin errores en la consola');
+      await a.ctx.close();
+      // Quien solo mira: la fila y el comprobante, sin tutear
+      const l = await entrar(navegador, srv, LECTOR, { viewport: { width: 390, height: 844 } }, sinAvisos);
+      await cerrar(l.p);
+      const fl = l.p.locator(`#lista .fila[data-id="${c1.id}"]`);
+      await fl.click(); await l.p.waitForTimeout(400);
+      ok(/Dónde quedó\s*En Quantfury \(el exchange\)/.test(await l.p.innerText('#cp-datos')), 'método: la lectora ve dónde quedó (tras la edición, Quantfury)');
+      await l.ctx.close();
+      // 320 px con letra muy grande: el selector cabe sin desbordar
+      const q = await entrar(navegador, srv, ADMIN, { viewport: { width: 320, height: 568 } }, () => { try { localStorage.setItem('libro.letra', 'muy-grande'); localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* */ } });
+      await cerrar(q.p);
+      await q.p.click('#anotar'); await q.p.waitForTimeout(400);
+      const d320 = await q.p.evaluate(() => {
+        const caja = document.querySelector('.hoja-panel').getBoundingClientRect();
+        return { ancho: document.documentElement.scrollWidth <= window.innerWidth, dentro: [...document.querySelectorAll('#h-destino button')].every((b) => { const r = b.getBoundingClientRect(); return r.left >= caja.left - 0.5 && r.right <= caja.right + 0.5 && r.height >= 47.5; }) };
+      });
+      eq(d320, { ancho: true, dentro: true }, 'método: a 320 px con letra muy grande, el selector cabe y sus opciones miden 48 px');
+      await q.ctx.close();
+    } finally {
+      srv.parar();
     }
   });
 

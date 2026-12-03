@@ -18,6 +18,7 @@
  * @property {string|null} [nota]
  * @property {boolean} [extra] compra extra por una caída
  * @property {string[]} [etiquetas]
+ * @property {'exchange'|'billetera'} [destino] método de compra: Quantfury (exchange, por defecto) o billetera
  */
 /**
  * Un traslado entre el exchange y tu wallet (`/api/traslados`).
@@ -743,6 +744,19 @@ export function costoVsPromedio(R, historico, vivo, hoy = hoyISO()) {
 export const walletNeto = (traslados) => (traslados ?? []).reduce((a, t) => a + (t.sentido === 'a_exchange' ? -t.sats : t.sats), 0);
 /** Lo que hay en una wallet concreta (`id` 0 o null = «Mi wallet», la principal), neto de lo que volvió al exchange. */
 export const walletNetoDe = (traslados, id = 0) => walletNeto((traslados ?? []).filter((t) => (t.wallet_id ?? 0) === (id ?? 0)));
+/**
+ * Los traslados que cuentan para saber dónde están los sats: los anotados y, además, uno «a_wallet» **virtual** por cada compra
+ * con destino billetera (método de compra), con la fecha y los sats de la compra, a «Mi wallet» e id negativo (−id de la compra),
+ * igual que `server.traslados_vigentes`. No se pintan en la lista: solo sirven para las cuentas de ubicación.
+ * @param {Traslado[]|null|undefined} traslados
+ * @param {Movimiento[]|null|undefined} compras
+ * @returns {(Traslado & { virtual?: boolean, compra_id?: number })[]}
+ */
+export function trasladosEfectivos(traslados, compras) {
+  const virtuales = (compras ?? []).filter((c) => c.tipo !== 'venta' && c.destino === 'billetera')
+    .map((c) => ({ id: -c.id, fecha: c.fecha, sats: c.sats, sentido: /** @type {'a_wallet'} */ ('a_wallet'), wallet_id: null, virtual: true, compra_id: c.id }));
+  return virtuales.length ? [...(traslados ?? []), ...virtuales] : (traslados ?? []);
+}
 /** El nombre de una wallet: la principal es «Mi wallet»; una que ya no está en la lista, «otra wallet». */
 export const nombreWallet = (wallets, id) => ((id ?? 0) === 0 ? 'Mi wallet' : ((wallets ?? []).find((w) => w.id === id)?.nombre ?? 'otra wallet'));
 /**
@@ -933,7 +947,7 @@ const PALABRA_TIPO = { compra: 'compra', venta: 'venta gasto', traslado: 'trasla
 /** @param {Movimiento[]} items @param {Traslado[]} [traslados] */
 export function movimientosLista(items, traslados = []) {
   const m = [
-    ...items.map((c) => ({ clave: `c${c.id}`, tipo: c.tipo === 'venta' ? 'venta' : 'compra', fecha: c.fecha, creado: c.creado ?? 0, id: c.id, sats: c.sats, monto: c.monto, nota: c.nota ?? '', txid: c.txid ?? '', extra: !!c.extra, etiquetas: c.etiquetas ?? [], ref: c })),
+    ...items.map((c) => ({ clave: `c${c.id}`, tipo: c.tipo === 'venta' ? 'venta' : 'compra', fecha: c.fecha, creado: c.creado ?? 0, id: c.id, sats: c.sats, monto: c.monto, nota: c.nota ?? '', txid: c.txid ?? '', extra: !!c.extra, etiquetas: c.etiquetas ?? [], billetera: c.tipo !== 'venta' && c.destino === 'billetera', ref: c })),
     ...traslados.map((t) => ({ clave: `t${t.id}`, tipo: 'traslado', fecha: t.fecha, creado: t.creado ?? 0, id: t.id, sats: t.sats, monto: null, nota: t.nota ?? '', txid: t.txid ?? '', extra: false, etiquetas: [], ref: t })),
   ];
   return ordenarMovimientos(m, 'recientes');
@@ -969,7 +983,7 @@ export function partirEtiquetas(texto) {
 /** Lo que se puede buscar de un movimiento: nota, fecha, nombre del mes, tipo, sats, dólares y TXID (sin acentos ni mayúsculas). */
 function pajar(m) {
   const mes = MESES[Number(m.fecha.slice(5, 7)) - 1] ?? '';
-  return sinAcentos([m.nota, m.fecha, mes, mes.slice(0, 3), PALABRA_TIPO[m.tipo], m.extra ? 'extra' : '', (m.etiquetas ?? []).join(' '), m.sats, m.monto != null ? montoCampo(m.monto) : '', m.txid].join(' '));
+  return sinAcentos([m.nota, m.fecha, mes, mes.slice(0, 3), PALABRA_TIPO[m.tipo], m.extra ? 'extra' : '', m.billetera ? 'billetera wallet' : m.tipo === 'compra' ? 'quantfury exchange' : '', (m.etiquetas ?? []).join(' '), m.sats, m.monto != null ? montoCampo(m.monto) : '', m.txid].join(' '));
 }
 /**
  * Filtra: `texto` (todas las palabras deben aparecer), `filtro` (todos | compra | venta | traslado | extra | txid) y un rango de
@@ -1956,7 +1970,26 @@ export function comprobante(items, id, { precio = null, hoy = hoyISO() } = {}) {
     sello, primeraDeSemana: Boolean(primera && primera.id === c.id),
     hoy: !venta && precio && c.precio ? { valor: (c.sats * precio) / 1e8, variacion: (precio / c.precio - 1) * 100 } : null,
     realizada: venta ? c.realizada ?? null : null, extra: !venta && Boolean(c.extra), nota: c.nota ?? '', etiquetas: c.etiquetas ?? [], txid: c.txid ?? '',
+    destino: venta ? null : c.destino === 'billetera' ? 'billetera' : 'exchange',
   };
+}
+
+/**
+ * Método de compra: si un TXID ya está anotado en el otro lado (un traslado, al anotar una compra o venta; una compra o venta, al anotar
+ * un traslado), cuántas veces. La transacción de un retiro de Quantfury a tu billetera es un **traslado**: no es compra ni venta, así
+ * que la hoja avisa y pide un segundo toque (no bloquea).
+ * @param {string} txid
+ * @param {{ compras?: Movimiento[]|null, traslados?: Traslado[]|null, tipo: string }} datos
+ * @returns {{ en: 'traslado'|'compra', n: number }|null}
+ */
+export function txidCruzado(txid, { compras = [], traslados = [], tipo }) {
+  if (!txid) return null;
+  if (tipo === 'traslado') {
+    const n = (compras ?? []).filter((c) => c.txid === txid).length;
+    return n ? { en: 'compra', n } : null;
+  }
+  const n = (traslados ?? []).filter((t) => t.txid === txid).length;
+  return n ? { en: 'traslado', n } : null;
 }
 
 // ---------------------------------------------------------------------------------------------

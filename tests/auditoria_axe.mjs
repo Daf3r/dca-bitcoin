@@ -199,6 +199,10 @@ try {
       await p.click('#h-tipo button[data-tipo="compra"]');
       await p.fill('#h-sats', '30000'); await p.evaluate(() => { document.getElementById('h-cambia').open = true; }); await p.click('#h-dia-otro'); await p.waitForTimeout(300);
       await auditar(p, `hoja con lo que cambia y otro día ${esquema}`);
+      // Método de compra: «Billetera» elegida, con su ayuda (y de vuelta a Quantfury, que el aparato recuerda lo último)
+      await p.click('#h-destino button[data-destino="billetera"]'); await p.waitForTimeout(200);
+      await auditar(p, `hoja con el método billetera ${esquema}`);
+      await p.click('#h-destino button[data-destino="exchange"]'); await p.waitForTimeout(150);
       await p.fill('#h-sats', '');
       for (let k = 0; k < 3 && await p.locator('#hoja.abierta').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(400); }
       await p.evaluate(() => document.querySelector('#lista .fila').click()); await p.waitForTimeout(600);

@@ -92,7 +92,8 @@ def operacion(compras, traslados):
     if azar < 0.42 or not compras:
         sats = rng.randrange(1_000, 2_000_000)
         monto = round(sats / 1e8 * rng.uniform(20_000, 110_000), 2) or 0.01
-        return "compra", cl.post("/api/compras", json={"fecha": fecha_al_azar(), "monto": monto, "sats": sats, "extra": rng.random() < 0.15})
+        return "compra", cl.post("/api/compras", json={"fecha": fecha_al_azar(), "monto": monto, "sats": sats, "extra": rng.random() < 0.15,
+                                                "destino": "billetera" if rng.random() < 0.35 else rng.choice([None, "exchange"])})
     if azar < 0.57:
         # Venta o gasto: a veces cabe, a veces pide más de lo que hay (debe rechazarse).
         sats = rng.randrange(1, max(2, int(saldo * rng.uniform(0.05, 1.4)) + 2))
@@ -109,7 +110,8 @@ def operacion(compras, traslados):
         return "anular traslado", cl.delete(f"/api/traslados/{t['id']}")
     c = rng.choice(compras)
     sats = rng.randrange(1_000, 2_000_000)
-    return "editar", cl.put(f"/api/compras/{c['id']}", json={"fecha": fecha_al_azar(), "monto": round(sats / 1e8 * 60_000, 2) or 0.01, "sats": sats})
+    return "editar", cl.put(f"/api/compras/{c['id']}", json={"fecha": fecha_al_azar(), "monto": round(sats / 1e8 * 60_000, 2) or 0.01, "sats": sats,
+                                                         **({"destino": rng.choice(["exchange", "billetera"])} if rng.random() < 0.4 else {})})
 
 
 casos = []
@@ -135,7 +137,9 @@ for s in range(SECUENCIAS):
         conteo["sin_cuadrar"] += server.falla_traslados(conn, server.traslados_vigentes(conn)) is not None
         conn.close()
     compras, traslados = estado()
-    casos.append({"compras": compras, "traslados": traslados})
+    conn = server.connect()
+    casos.append({"compras": compras, "traslados": traslados, "exchange_servidor": server.sats_en_exchange(conn)})
+    conn.close()
 
 check(conteo["aceptadas"] > SECUENCIAS * OPERACIONES * 0.3 and conteo["rechazadas"] > SECUENCIAS, f"el azar prueba aceptadas y rechazadas {conteo}")
 
@@ -149,10 +153,13 @@ if shutil.which("node"):
         inv, sats = ritmo.invertido_y_sats(movs)
         check(sats == esperado["sats"] and abs(inv - esperado["inv"]) < 1e-6, f"saldo e invertido igual que lib.js (secuencia {i}): {sats}/{inv} contra {esperado}")
         netos: dict[int, int] = {}
-        for t in caso["traslados"]:
+        for t in caso["traslados"] + [{"wallet_id": None, "sats": c["sats"], "sentido": "a_wallet"} for c in caso["compras"]
+                                      if c["tipo"] == "compra" and c["destino"] == "billetera"]:
             netos[t["wallet_id"] or 0] = netos.get(t["wallet_id"] or 0, 0) + (t["sats"] if t["sentido"] == "a_wallet" else -t["sats"])
         wallet = max(0, min(sum(max(0, v) for v in netos.values()), sats))
         check(esperado["wallet"] == wallet and esperado["exchange"] == sats - wallet, f"wallet y exchange igual que lib.js (secuencia {i}): {wallet} contra {esperado}")
+        check(caso["exchange_servidor"] == esperado["exchange"], f"server.sats_en_exchange igual que lib.js (secuencia {i})")
+    check(sum(c["destino"] == "billetera" for caso in casos for c in caso["compras"]) > SECUENCIAS, "el azar mezcla compras a la billetera")
 else:
     print("(sin node: se omite la paridad con lib.js)")
 print("OK", ok, f"comprobaciones con datos aleatorios (semilla {SEMILLA}; {conteo['aceptadas']} operaciones aceptadas y {conteo['rechazadas']} rechazadas; "
