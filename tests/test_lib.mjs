@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import {
   descripcionMontana, movimientosLista, ordenarMovimientos, filtrarMovimientos, agruparPorMes, serieCostoPromedio, masMovieron, serieSatsAcum, semanasDetalle, tramosCaida, variacionAyer, satsPorDolar, serieSatsPorDolar, usdSignoCorto, numCorto, etiquetasUsadas, partirEtiquetas,
   escalaMontana, altitud, metaSiguiente, nombreHito, textoCampamento, historia, medallas, hayAurora, acentoDe, cruzo1Btc, iluminacionLunar, textoMeses, resumen, serieGrafico, ubicar, muestrear, hoyISO, ZONA, precioDelDia, estimarMonto, mempoolUrl, extraerTxid, etapaSiguiente, etapaAnterior, etapasHasta, etapasCruzadas, novedades, avisosAlAnotar, constanciaCruzada, proximosHitosConstancia, tocaComprar, costoTrasCompra, caidaGrande, reposicion, montoHabitual, equilibrio, haceCuanto, serieValor, ticksDolares, ticksPrecio, costoVsPromedio, ubicacionSats, walletNeto, walletNetoDe, nombreWallet,
-  satsEn, haceUnAnio, eco, fraccionAnio, aniosTronco, estrellasConstelacion, piedrasTorre, textoTronco, textoConstelacion, textoTorre, textoAnio, semanasManta, textoManta, textoSemanaManta, enLetras, datosCertificado, textoCertificado, sellos, textoSello, estratosMes, textoEstratos, textoEstrato, nombreSemana, sellosSemana, selloNuevo, textoSelloSemana, textoPasaporte, partitura, PASOS_HZ, textoPartitura, textoAnioPartitura, textoNota, etapasFuturas, mananaISO, diario, textoDiario, piedritasPorCompra, textoPiedritas, ultimaPiedrita, cumpleHoy, textoCumple, textoCumpleFecha, muestrasSismo, medianocheSV, tarjetaFiesta, numeroBonito, efemeride, lluviaEstrellas, aniversario, enPupusas, arbolesDe,
+  satsEn, haceUnAnio, eco, fraccionAnio, aniosTronco, estrellasConstelacion, piedrasTorre, textoTronco, textoConstelacion, textoTorre, textoAnio, semanasManta, textoManta, textoSemanaManta, enLetras, datosCertificado, textoCertificado, sellos, textoSello, textoSubida, estratosMes, textoEstratos, textoEstrato, nombreSemana, sellosSemana, selloNuevo, textoSelloSemana, textoPasaporte, partitura, PASOS_HZ, textoPartitura, textoAnioPartitura, textoNota, etapasFuturas, mananaISO, diario, textoDiario, piedritasPorCompra, textoPiedritas, ultimaPiedrita, cumpleHoy, textoCumple, textoCumpleFecha, muestrasSismo, medianocheSV, tarjetaFiesta, numeroBonito, efemeride, lluviaEstrellas, aniversario, enPupusas, arbolesDe,
 } from '../app/static/lib.js';
 import { comprobante, diaDe, fechaEscrita, notaDeHaceUnAnio, sumarDias } from '../app/static/lib.js';
 import { caminoParaLeer, etapaCelebrada, etapaConSelloAnterior, etapaDestacada, marcasDeEtapa, rangoEtapa, tramoEtapas } from '../app/static/lib.js';
@@ -810,6 +810,15 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ok(hs.eventos.every((e, i) => i === 0 || hs.eventos[i - 1].fecha <= e.fecha), 'historia: con grupos sigue de más viejo a más nuevo');
   ok(historia(Rs, '2026-04-30', { libro: true }).eventos.filter((e) => e.clase === 'paso').every((e) => /^El libro llegó a /.test(e.titulo)), 'historia: las intermedias hablan del libro para quien solo mira');
   eq(sellos(Rs).map((x) => x.m), [1e5, 2.5e5, 5e5, 1e6, 2.5e6], 'sellos: solo campamentos y principales (las intermedias no llevan lacre)');
+  // (Campamento 69, idea 43) cada sello con sus días de subida y la compra que lo cruzó
+  {
+    const ss69 = sellos(Rs);
+    ok(ss69.every((x, k) => Number.isInteger(x.dias) && x.dias >= 0 && x.compra && x.compra.sats > 0 && (k === 0 || x.fecha >= ss69[k - 1].fecha)), `sellos 69: cada uno con sus días y su compra (${JSON.stringify(ss69.map((x) => x.dias))})`);
+    eq(ss69.reduce((a, x) => a + x.dias, 0), Math.round((new Date(`${ss69.at(-1).fecha}T12:00:00Z`) - new Date(`${Rs.items[0].fecha}T12:00:00Z`)) / 864e5), 'sellos 69: los días de subida suman del primer movimiento al último sello');
+    eq([textoSubida({ dias: 142 }), textoSubida({ dias: 1 }), textoSubida({ dias: 30 }, true), textoSubida({ dias: 0 }), textoSubida({ dias: 0 }, true), textoSubida({ dias: null })],
+      ['142 días de subida', '1 día de subida', 'a 30 días de empezar', 'el mismo día', 'el primer día', ''], 'sellos 69: el texto de la subida');
+    ok(/con una compra de [\d,]+ sats$/.test(textoSello(ss69[0])), `sellos 69: el texto del sello dice la compra que lo cruzó (${textoSello(ss69[0])})`);
+  }
 }
 
 // Color y avatar por persona (campamento 6, idea 157)

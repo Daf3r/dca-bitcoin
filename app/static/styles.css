@@ -2266,6 +2266,7 @@ html[data-efectos="todos"] .hc-titila.tw3 { animation-duration: 8.8s; animation-
 .sello .lacre { width: 56px; height: 56px; }
 .sello b { font-size: 0.8125rem; line-height: 1.2; }
 .sello small { font-size: 0.75rem; line-height: 1.25; color: var(--txt2); }
+.sello .sello-d { color: var(--txt); font-weight: 600; } /* (69 · 43) los días de subida, en tinta */
 /* El sello de lacre: cera bermellón (dorada desde 1 BTC), con su huella y la cifra en relieve. Colores propios en los dos temas. */
 .lacre, .certificado { --lc-0: #f0774a; --lc-1: #c8361f; --lc-2: #7d1a10; --lc-luz: #ffc3a0; --lc-osc: #4a0d06; --lc-sombra: rgb(30 6 2 / 0.4); }
 html[data-acento="oro"] :is(.lacre, .certificado) { --lc-0: #f7d36a; --lc-1: #cf9a22; --lc-2: #7a5208; --lc-luz: #fff2c4; --lc-osc: #3f2a02; }

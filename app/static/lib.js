@@ -1442,9 +1442,24 @@ export const textoCertificado = (d) => `Certificado de altitud${d.nombre ? ` de 
  * intermedias (campamento 21) no llevan sello: así cada sello sigue valiendo lo que costó. `nombre` es la cifra del sello.
  */
 export function sellos(R) {
-  return (R.camino ?? []).filter((h) => h.fecha && rangoEtapa(h.m) !== 'intermedia').map((h) => ({ m: h.m, nombre: nombreHito(h.m), grande: Boolean(h.mayor), fecha: h.fecha }));
+  // (Campamento 69, idea 43) Cada sello con su historia: los días de subida desde el sello anterior (el primero, desde el primer
+  // movimiento del libro) y los sats de la compra con la que se cruzó. Solo cuenta lo que pasó; no compara ni apura.
+  let antes = R.items?.[0]?.fecha ?? null;
+  return (R.camino ?? []).filter((h) => h.fecha && rangoEtapa(h.m) !== 'intermedia').map((h) => {
+    const dias = antes ? Math.round((aFecha(h.fecha).getTime() - aFecha(antes).getTime()) / 864e5) : null;
+    antes = h.fecha;
+    const c = R.items?.find((x) => x.satsAcum >= h.m);
+    return { m: h.m, nombre: nombreHito(h.m), grande: Boolean(h.mayor), fecha: h.fecha, dias, compra: c ? { id: c.id, sats: c.sats } : null };
+  });
 }
-export const textoSello = (s) => `Sello de ${s.m >= 1e8 ? s.nombre : `${s.nombre} sats`}, cruzado el ${fechaLarga(s.fecha)}`;
+/** «142 días de subida» (el primero: «a 30 días de empezar»; el mismo día: «el mismo día»); sin el dato, ''. */
+export function textoSubida(s, primero = false) {
+  if (s.dias == null) return '';
+  if (s.dias <= 0) return primero ? 'el primer día' : 'el mismo día';
+  const d = `${entero(s.dias)} ${s.dias === 1 ? 'día' : 'días'}`;
+  return primero ? `a ${d} de empezar` : `${d} de subida`;
+}
+export const textoSello = (s) => `Sello de ${s.m >= 1e8 ? s.nombre : `${s.nombre} sats`}, cruzado el ${fechaLarga(s.fecha)}${s.compra ? ` con una compra de ${entero(s.compra.sats)} sats` : ''}`;
 
 // ---------------------------------------------------------------------------------------------
 // Campamento 13C · estratos, sellos de la semana y partitura: solo datos (los dibujos viven en `arte-historia.js`, `arte-sellos.js` y

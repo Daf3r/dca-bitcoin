@@ -31,7 +31,7 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 | # | Idea | Estado | Nota |
 |---|---|---|---|
 | 16⭐ | Planetas de verdad (Júpiter, Saturno, Marte), quietos | pendiente | Calculados, no de memoria; fechas fijadas en `test_lib`. |
-| 17⭐ | El cielo gira despacio alrededor de la polar | pendiente | Ángulo por la hora (variable de `cielo.js`), no una animación. |
+| 17⭐ | El cielo gira despacio alrededor de la polar | **descartado** | Las figuras del cielo del 46 están colocadas sobre la silueta; al girar se esconderían tras la montaña y dejarían esquinas vacías. Visto bueno del coordinador. |
 | 18 | Solsticios y equinoccios | pendiente | |
 | 19 | Luna de cosecha y luna azul en la línea de hoy | pendiente | |
 | 20 | Un trineo baja por la ladera al cruzar una etapa | pendiente | |
@@ -69,8 +69,8 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 ### E · Historia y datos
 | # | Idea | Estado | Nota |
 |---|---|---|---|
-| 43⭐ | Cada etapa con su historia (la compra que la cruzó, los días que tardó) | pendiente | |
-| 44 | «El tiempo entre etapas» como escalera | pendiente | |
+| 43⭐ | Cada etapa con su historia (la compra que la cruzó, los días que tardó) | **hecho** | Cada sello de etapa dice cuánto costó llegar («142 días de subida»; el primero, «a 30 días de empezar») y su texto nombra la compra que lo cruzó (`lib.sellos`: `dias`, `compra`; `lib.textoSubida`). Solo cuenta lo que pasó. |
+| 44 | «El tiempo entre etapas» como escalera | **descartado** | Fundida en la 43: los días entre etapas van en cada sello; otra escalera al lado repetiría el dato. |
 | 45 | Los picos de la cordillera se tocan y abren ese año | pendiente | |
 | 46 | «Tal día como hoy» con tu compra de hace un año | pendiente | `lib.talDiaComoHoy` (23) ya existe: se mira qué falta. |
 | 47 | Tus compras como banderines sobre la línea del precio | pendiente | |
