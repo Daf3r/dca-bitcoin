@@ -274,6 +274,7 @@ const PESOS = [
   ['campamento 59: la fiesta del hito', 110], // 24 comprobaciones (estimado: dos fiestas enteras de 24 s)
   ['campamento 60: el nodo («Pulso de la r', 195], // 66 comprobaciones (medido el 2 dic 2026: 192 s)
   ['campamento 68: diseño pro', 40], // 29 comprobaciones (medido el 2 dic 2026: 31 s)
+  ['campamento 69: los osos pro', 30],
   ['campamento E: el precio, a su ritmo', 20], // 50 comprobaciones (medido el 25 nov 2026: 15 s)
   ['sin histórico de precios', 5], // 3 comprobaciones
 ];
@@ -9857,6 +9858,53 @@ try {
       if (tv.marco) console.log('  (68·tele: el marco de la historia estaba a la vista; no se mira la altura)');
       else ok(tv.sitio === '1' && tv.visible === 'visible' && tv.reloj && tv.sobrePueblo && !tv.saldo && tv.dentro, `68·tele: la altura, con su reloj, encuentra sitio en el cielo a 1920×1080, sin tocar la torre, el saldo ni ninguna piscucha (${JSON.stringify(tv)})`);
       await t.ctx.close();
+    } finally { srv.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 69: los osos pro (el farolero del dock…)
+  await bloque(async () => {
+    const srv = await servidor('mil');
+    try {
+      const cerrar = async (p) => { for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(400); } };
+      // ---- (1) El farolero: el osito del farol, de pie en el canto del dock, con su farol sobre el dibujo de la pestaña activa
+      const a = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } }, () => { try { localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
+      await cerrar(a.p);
+      await a.p.waitForFunction(() => document.getElementById('pestanas').dataset.ind === 'vivo' && document.querySelector('.pe-oso svg'), null, { timeout: 5000 });
+      const oso = () => a.p.evaluate(() => {
+        const n = document.getElementById('pestanas'), nr = n.getBoundingClientRect(), o = n.querySelector('.pe-oso'), g = o.querySelector('.pe-oso-g'), s = o.querySelector('svg').getBoundingClientRect();
+        const i = n.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), fa = o.querySelector('.oso-llama').getBoundingClientRect(), an = document.getElementById('anotar').getBoundingClientRect();
+        return { farol: fa.left + fa.width / 2, centro: i.left + i.width / 2, pies: s.bottom - nr.top, alto: s.height, oculto: o.getAttribute('aria-hidden'), toca: getComputedStyle(o).pointerEvents, mira: n.dataset.mira ?? '', anda: 'anda' in n.dataset,
+          dentro: s.left >= 0 && s.right <= innerWidth, libreDeAnotar: s.right < an.left || s.left > an.right, estilo: o.querySelectorAll('svg [style], svg[style]').length, botones: n.querySelectorAll('button').length, espejo: new DOMMatrixReadOnly(getComputedStyle(g).transform).a };
+      });
+      let o = await oso();
+      ok(Math.abs(o.farol - o.centro) < 2.5 && o.pies > 0 && o.pies < 8 && o.alto === 30, `69·farolero: de pie en el canto del dock, con el farol sobre el dibujo de la pestaña activa (${JSON.stringify(o)})`);
+      ok(o.oculto === 'true' && o.toca === 'none' && o.estilo === 0 && o.botones === 4, '69·farolero: decorativo (no se toca, sin `style` en el dibujo) y la barra sigue con sus cuatro pestañas');
+      await a.p.click('#pestanas [data-pestana="movimientos"]');
+      const camino = await a.p.evaluate(() => { const n = document.getElementById('pestanas'); return [n.dataset.mira, 'anda' in n.dataset, getComputedStyle(n.querySelector('.pe-oso svg')).animationName]; });
+      eq(camino, ['der', true, 'pe-anda'], '69·farolero: al tocar otra pestaña anda hacia ella, mirando hacia donde va');
+      await a.p.waitForTimeout(1000);
+      o = await oso();
+      ok(Math.abs(o.farol - o.centro) < 2.5 && !o.anda && o.dentro && o.espejo === 1, `69·farolero: llega, deja de andar y cabe en la pantalla (${JSON.stringify(o)})`);
+      await a.p.click('#pestanas [data-pestana="graficos"]');
+      await a.p.waitForTimeout(1000);
+      o = await oso();
+      ok(o.mira === 'izq' && o.espejo === -1 && Math.abs(o.farol - o.centro) < 2.5 && o.libreDeAnotar, `69·farolero: hacia atrás se da la vuelta, el farol sigue sobre el dibujo y no pisa «Anotar» (${JSON.stringify(o)})`);
+      await a.p.keyboard.press('Tab');
+      await a.p.locator('#pestanas [data-pestana="graficos"]').focus();
+      await a.p.keyboard.press('ArrowLeft');
+      eq(await a.p.evaluate(() => document.activeElement?.dataset?.pestana), 'resumen', '69·farolero: las flechas siguen yendo de pestaña en pestaña (el osito no cuenta)');
+      await a.ctx.close();
+      // A 320 px como lectora (sin «Anotar») y acostado (sin farolero, como el farol)
+      const b = await entrar(navegador, srv, LECTOR, { hora: 21, pestanas: true, viewport: { width: 320, height: 568 } }, () => { try { localStorage.setItem('libro.efectos', 'ninguno'); } catch { /* sin almacenamiento */ } });
+      await cerrar(b.p);
+      await b.p.click('#pestanas [data-pestana="movimientos"]');
+      await b.p.waitForTimeout(500);
+      const ob = await b.p.evaluate(() => { const n = document.getElementById('pestanas'), s = n.querySelector('.pe-oso svg').getBoundingClientRect(), i = n.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), fa = n.querySelector('.oso-llama').getBoundingClientRect(); return { d: Math.abs(fa.left + fa.width / 2 - i.left - i.width / 2), dentro: s.left >= 0 && s.right <= innerWidth, anim: getComputedStyle(n.querySelector('.pe-oso svg')).animationName, trans: getComputedStyle(n.querySelector('.pe-oso')).transitionDuration }; });
+      ok(ob.d < 2.5 && ob.dentro && ob.anim === 'none' && ob.trans === '0s', `69·farolero: a 320 px, para quien solo mira y sin efectos, está en su pestaña sin andar (${JSON.stringify(ob)})`);
+      await b.p.setViewportSize({ width: 844, height: 390 });
+      await b.p.waitForTimeout(400);
+      eq(await b.p.evaluate(() => getComputedStyle(document.querySelector('.pe-oso')).display), 'none', '69·farolero: acostado, el dock bajo de siempre (sin osito)');
+      await b.ctx.close();
     } finally { srv.parar(); }
   });
 

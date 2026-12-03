@@ -1,3 +1,4 @@
+import { osito } from './arte-osos-poses.js';
 import { $, reducido } from './estado.js';
 import { refrescarHistoria, verMedallas } from './historia.js';
 
@@ -51,8 +52,35 @@ function colocarIndicador() {
   if (!ico || !enDock()) return;
   const n = nav.getBoundingClientRect(), r = ico.getBoundingClientRect();
   if (!n.width || !r.width) return;
-  nav.style.setProperty('--ind-x', `${Math.round((r.left + r.width / 2 - n.left) * 2) / 2}px`);
+  const x = Math.round((r.left + r.width / 2 - n.left) * 2) / 2;
+  ponerFarolero(nav);
+  // El farolero mira hacia donde va y anda mientras llega (el CSS le da el paso; aquí solo se dice hacia dónde y cuánto dura).
+  if (indX != null && Math.abs(x - indX) > 4 && nav.dataset.ind === 'vivo') {
+    nav.dataset.mira = x < indX ? 'izq' : 'der';
+    nav.dataset.anda = '';
+    clearTimeout(andaT);
+    andaT = setTimeout(() => delete nav.dataset.anda, MS_ANDA);
+  }
+  indX = x;
+  nav.style.setProperty('--ind-x', `${x}px`);
   if (!nav.dataset.ind) { nav.dataset.ind = '1'; requestAnimationFrame(() => { nav.dataset.ind = 'vivo'; }); }
+}
+/**
+ * (Campamento 69) El farolero: un osito con su farol, de pie en el canto del dock, que camina hasta la pestaña que tocas; la luz del
+ * farol es la píldora del 68, que ahora llega con él. Decorativo (la pestaña activa la dice `aria-current`): va al final de la barra,
+ * fuera del flujo, y no se toca. Se dibuja una sola vez; el ancla del dibujo (su farol) queda sobre el centro del dibujo de la pestaña.
+ */
+const MS_ANDA = 560;
+let indX = null, andaT = 0;
+function ponerFarolero(nav) {
+  if (nav.querySelector('.pe-oso')) return;
+  const o = osito('farolero', { tam: 30 });
+  const caja = document.createElement('i'), g = document.createElement('i');
+  caja.className = 'pe-oso'; caja.setAttribute('aria-hidden', 'true');
+  g.className = 'pe-oso-g'; g.innerHTML = o.svg;
+  g.style.setProperty('--fx', `${o.ancla[0].toFixed(1)}px`);
+  caja.append(g);
+  nav.append(caja);
 }
 let entraT = 0;
 /** (Campamento 68) Lo que llega al cambiar de pestaña entra desde su lado (el CSS lo anima según los efectos; aquí solo se dice de dónde). */
@@ -69,7 +97,7 @@ function aplicar() {
   document.documentElement.toggleAttribute('data-pestanas', porPestanas);
   $('pestanas').hidden = !porPestanas;
   $('historia').hidden = !porPestanas && !historiaPedida; // con pestañas, el CSS la esconde cuando no es su turno
-  for (const b of $('pestanas').children) {
+  for (const b of $('pestanas').querySelectorAll('button')) {
     if (b.dataset.pestana === actual) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
   }
   colocarAnotar();
@@ -158,7 +186,7 @@ $('pestanas').addEventListener('keydown', (e) => {
   const i = PESTANAS.indexOf(document.activeElement?.dataset?.pestana);
   if (i < 0) return;
   e.preventDefault();
-  $('pestanas').children[(i + d + PESTANAS.length) % PESTANAS.length].focus();
+  $('pestanas').querySelectorAll('button')[(i + d + PESTANAS.length) % PESTANAS.length].focus();
 });
 $('res-historia').addEventListener('click', () => { irAPestana('historia'); verMedallas(); }); // con sus medallas abiertas (campamento 20)
 aplicar();

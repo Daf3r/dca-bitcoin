@@ -11,7 +11,7 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 ### A · Osos en la interfaz
 | # | Idea | Estado | Nota |
 |---|---|---|---|
-| 1⭐ | El farol del dock es un osito con linterna que camina a la pestaña | pendiente | Reemplaza el farol del 68; mismo mecanismo `--ind-x`. |
+| 1⭐ | El farol del dock es un osito con linterna que camina a la pestaña | **hecho** | El farolero (`arte-osos-poses.js: osito('farolero')`, `pestanas.js: ponerFarolero`): de pie en su loma, en el canto del dock, con el farol sobre el dibujo de la activa; anda hacia la que tocas mirando a donde va. La píldora del 68 queda como la luz del farol. Acostado, sin osito. |
 | 2⭐ | Al guardar, el oso sella el libro con su huella (lacre) | pendiente | `huella()` y `arte-sellos.js` ya existen: se usan. |
 | 3 | El oso señala «Anotar» la primera vez | pendiente | |
 | 4 | Cargas con un osito caminando | pendiente | |

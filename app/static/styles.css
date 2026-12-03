@@ -4767,6 +4767,11 @@ html .oso-ilu .oso-hocico { fill: var(--oso-hocico); }
 .oso-ilu :is(.oso-signo, .oso-zz) { fill: var(--txt3); }
 .oso-ilu .oso-suelo { fill: color-mix(in oklab, var(--s3) 80%, transparent); }
 .oso-ilu .oso-huella-p { fill: var(--txt3); }
+/* (Campamento 69) Lo que llevan los ositos de la interfaz: el farol (su armazón, el vidrio encendido y el halo de su luz) y el lacre. */
+.oso-ilu .oso-farol { fill: #4a3320; }
+.oso-ilu .oso-llama { fill: color-mix(in oklab, var(--naranja) 62%, #ffe08a); }
+.oso-ilu .oso-halo { fill: var(--naranja); opacity: 0.26; }
+.oso-ilu .oso-lacre { fill: var(--oso-cinta); }
 /* Dónde van: en el sitio del dibujo de línea de los estados vacíos, arriba del título de la bienvenida y al lado de la invitación. */
 .vacio.con-ilu > .oso-ilu { margin: 0 auto 10px; }
 .nov-osos:not([hidden]) { display: flex; justify-content: center; margin: -4px 0 4px; }
@@ -5466,6 +5471,7 @@ html:not([data-efectos="ninguno"]) .montana svg.tv-camino.llega .rh-ultimo { ani
 .pestanas button { -webkit-tap-highlight-color: transparent; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas button { transition: transform 0.11s ease-out, background-color 0.18s ease-out, color 0.18s ease-out; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico { transition: transform 0.22s var(--resorte, ease-out); }
+.pe-oso { display: none; }
 .pestanas button:active { transform: scale(0.94); }
 .pestanas button[aria-current="true"] .pe-ico { transform: translateY(-1px) scale(1.06); }
 /* (Campamento 68) El dock, rediseñado: una isla con su muesca. La barra se abre en el centro para acunar «Anotar» (la muesca es parte
@@ -5498,7 +5504,21 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico {
     opacity: 0; transform: translate3d(var(--ind-x, 0), 0, 0);
   }
   html[data-pestanas]:not([data-tv]) .pestanas[data-ind]::before { opacity: 1; }
-  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"]::before { transition: transform 0.46s var(--resorte, ease-out); }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"]::before { transition: transform 0.52s cubic-bezier(0.5, 0.05, 0.25, 1); }
+  /* (Campamento 69) El farolero: el osito del farol, de pie en el canto del dock. Llega andando a la pestaña que tocas (el mismo viaje
+     que la luz, solo `transform`), mirando hacia donde va; al llegar se queda quieto. `--fx` es dónde cae su farol dentro del dibujo
+     (lo pone pestanas.js): ese punto queda sobre el dibujo de la pestaña, mire a un lado o al otro. */
+  html[data-pestanas]:not([data-tv]) .pe-oso { display: block; position: absolute; z-index: 0; left: 0; bottom: calc(100% - 5px); width: 0; height: 0; pointer-events: none;
+    opacity: 0; transform: translate3d(var(--ind-x, 0), 0, 0); }
+  html[data-pestanas]:not([data-tv]) .pestanas[data-ind] .pe-oso { opacity: 1; }
+  .pe-oso-g { display: block; position: absolute; bottom: 0; left: calc(-1 * var(--fx, 0px)); transform-origin: var(--fx, 0px) 100%; }
+  .pestanas[data-mira="izq"] .pe-oso-g { transform: scaleX(-1); }
+  .pe-oso .oso-suelo { display: none; }
+  /* Su loma: un montículo del mismo material del dock, para que el osito sea parte de la barra y no flote sobre lo que pasa detrás. */
+  .pe-oso-g::before { content: ""; position: absolute; z-index: -1; inset: -6px -7px 0 -7px; border-radius: 22px 22px 0 0;
+    background: var(--velo-tarjeta), var(--dock-fondo); box-shadow: inset 0 1px 0 var(--filo), 0 0 0 1px color-mix(in srgb, var(--s3) 70%, transparent); }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"] .pe-oso { transition: transform 0.52s cubic-bezier(0.5, 0.05, 0.25, 1); }
+  html[data-efectos="todos"] .pestanas[data-anda] .pe-oso svg { animation: pe-anda 0.28s ease-in-out 2; transform-origin: 50% 100%; }
   html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"] button[aria-current="true"] .pe-ico { animation: pe-salta 0.42s var(--resorte, ease-out); }
   /* «Anotar»: el sol de la hora dorada en su cuna; al pulsarlo se hunde y su «+» gira un cuarto. */
   html[data-pestanas][data-boton]:not([data-tv]) .anotar::before {
@@ -5511,6 +5531,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico {
   html[data-pestanas][data-boton]:not([data-tv]) .anotar:active { transform: translateX(-50%); }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar:active::before { transform: scale(0.9) rotate(90deg); }
 }
+@keyframes pe-anda { 0%, 100% { transform: none; } 25% { transform: translateY(-2px) rotate(-5deg); } 75% { transform: translateY(-2px) rotate(5deg); } }
 @keyframes pe-salta { 0% { transform: translateY(3px) scale(0.82); } 100% { transform: translateY(-1px) scale(1.06); } }
 /* Acostado: el dock bajo de siempre (dibujo y palabra en una línea): sin farol ni muesca; la activa, con su píldora entera y su rayita. */
 @media (max-width: 1099px) and (max-height: 520px) and (min-aspect-ratio: 3/2) {
@@ -5518,7 +5539,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico {
     background: var(--velo-tarjeta), var(--dock-fondo);
     box-shadow: inset 0 1px 0 var(--filo), 0 0 0 1px var(--s3), 0 1px 2px rgb(0 0 0 / 0.16), 0 18px 34px -18px rgb(0 0 0 / 0.85);
   }
-  html[data-pestanas]:not([data-tv]) .pestanas::before { display: none; }
+  html[data-pestanas]:not([data-tv]) .pestanas::before, html[data-pestanas]:not([data-tv]) .pe-oso { display: none; }
   html[data-pestanas]:not([data-tv]) .pestanas .pe-ico { margin-block: 0; }
   html[data-pestanas]:not([data-tv]) .pestanas button::after { display: block; }
   html[data-pestanas]:not([data-tv]) .pestanas button[aria-current="true"] { background: var(--pe-activa); box-shadow: inset 0 0 0 1px var(--pe-filo), inset 0 1px 0 var(--filo); }
