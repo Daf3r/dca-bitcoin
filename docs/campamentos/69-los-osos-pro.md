@@ -1,0 +1,130 @@
+# Campamento 69 · Los osos hacen que la app se sienta pro
+
+Encargo del dueño (3 dic 2026): aprobó toda la lista de 74 ideas y pidió que la app se vea pro, moderna y creativa, con los osos polares
+como hilo. Libertad para ordenar, rehacer, descartar lo que no funcione al verlo y reabrir reglas con su motivo. Rama `claude/diseno-69`
+(desde `main` con el 68 ya mezclado). **Este documento es el registro vivo**: la tabla se pone al día en el mismo commit que cada idea.
+
+## Registro de las 74 ideas
+Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se pulió, qué) · **descartado** (con su motivo).
+⭐ = las que más se notan (van primero).
+
+### A · Osos en la interfaz
+| # | Idea | Estado | Nota |
+|---|---|---|---|
+| 1⭐ | El farol del dock es un osito con linterna que camina a la pestaña | pendiente | Reemplaza el farol del 68; mismo mecanismo `--ind-x`. |
+| 2⭐ | Al guardar, el oso sella el libro con su huella (lacre) | pendiente | `huella()` y `arte-sellos.js` ya existen: se usan. |
+| 3 | El oso señala «Anotar» la primera vez | pendiente | |
+| 4 | Cargas con un osito caminando | pendiente | |
+| 5 | Jalar para actualizar: el oso tira de la cuerda de la campana | pendiente | Riesgo para el desplazamiento nativo: se decide al verlo. |
+| 6 | Sin conexión: el oso con bufanda lo dice | pendiente | |
+| 7 | Mes sin compras: el oso se asoma, sin presión | pendiente | |
+| 8 | Estados vacíos de cada pestaña con su pose | pendiente | El 26 ya tiene la lista y «Tu historia» vacías: faltan las demás. |
+| 9 | El oso cuenta sats con piedritas al abrir Historia | pendiente | |
+| 10 | «Deshacer» tras guardar | ya existía | `hoja.js: conDeshacer` (8 s, anula con auditoría). |
+| 11 | Teclado numérico propio para el monto | pendiente | Riesgo alto (la lógica del dinero del 24): se decide al verlo. |
+| 12 | La hoja de anotar con agarre, arrastrable para cerrar | pendiente | |
+| 13 | Un oso por tipo de movimiento en la lista | pendiente | |
+| 14 | Tu osito con lo ganado, visible en «Tu cuenta» | pendiente | `lib.llevaTu` (48) ya dice qué lleva. |
+| 15 | Los osos de la familia con nombre | pendiente | Solo nombres que la familia ya ve en otra parte. |
+
+### B · Escena y ambiente
+| # | Idea | Estado | Nota |
+|---|---|---|---|
+| 16⭐ | Planetas de verdad (Júpiter, Saturno, Marte), quietos | pendiente | Calculados, no de memoria; fechas fijadas en `test_lib`. |
+| 17⭐ | El cielo gira despacio alrededor de la polar | pendiente | Ángulo por la hora (variable de `cielo.js`), no una animación. |
+| 18 | Solsticios y equinoccios | pendiente | |
+| 19 | Luna de cosecha y luna azul en la línea de hoy | pendiente | |
+| 20 | Un trineo baja por la ladera al cruzar una etapa | pendiente | |
+| 21 | Témpanos pequeños en el lago de noche | pendiente | |
+| 22 | La cabaña del rellano enciende su luz con una compra nueva | pendiente | Sin decir de quién (precedente: el farol del hito). |
+| 23 | Fugaces con estela de color por temporada | pendiente | |
+| 24 | Reflejo de la montaña en el lago | pendiente | |
+| 25 | Humo de fogata más largo con frío | pendiente | |
+| 26 | El oso de nieve cambia de sombrero según la fecha | pendiente | |
+| 27 | Cuarto de luna con su sombra real | pendiente | |
+
+### C · Gestos y movimiento
+| # | Idea | Estado | Nota |
+|---|---|---|---|
+| 28⭐ | La tarjeta se expande a pantalla completa (transición compartida) | pendiente | `startViewTransition` si existe; si no, salida limpia. |
+| 29⭐ | Deslizar entre pestañas con el dedo | pendiente | Reabre lo que el 68 dejó sin reabrir. |
+| 30 | Filas de «Movimientos» con gesto de editar o anular | pendiente | Solo para quien anota; con su botón equivalente. |
+| 31 | El saldo cuenta hacia arriba al guardar | pendiente | El odómetro (`odometro.js`) ya existe: se mira qué falta. |
+| 32 | Rebote suave al final de una lista | pendiente | iOS ya lo hace solo: se decide al verlo. |
+| 33 | Foco con luz al pasar el dedo por las pestañas | pendiente | |
+| 34 | Respuesta al toque con una sola lógica | pendiente | |
+| 35 | Entrada distinta para cada pestaña | pendiente | |
+
+### D · Anotar
+| # | Idea | Estado | Nota |
+|---|---|---|---|
+| 36⭐ | «Repetir la última compra» | pendiente | Hay «Compra de siempre» (`hoja.js`): se mira si se suma o la sustituye. |
+| 37⭐ | Atajos al mantener pulsado el icono (`shortcuts`) | pendiente | |
+| 38 | Recordar la última wallet y etiquetas | pendiente | |
+| 39 | Sugerir etiquetas ya usadas | ya existía | `#h-etq-lista` (idea 56 del roadmap viejo). |
+| 40 | Comprobante con tu osito leyendo el recibo | pendiente | |
+| 41 | «Intro» guarda | ya existía | `hoja.js` (Enter en un campo pulsa «Guardar»). |
+| 42 | Dictado del monto | pendiente | Solo si no sale nada del aparato; si no, descartado. |
+
+### E · Historia y datos
+| # | Idea | Estado | Nota |
+|---|---|---|---|
+| 43⭐ | Cada etapa con su historia (la compra que la cruzó, los días que tardó) | pendiente | |
+| 44 | «El tiempo entre etapas» como escalera | pendiente | |
+| 45 | Los picos de la cordillera se tocan y abren ese año | pendiente | |
+| 46 | «Tal día como hoy» con tu compra de hace un año | pendiente | `lib.talDiaComoHoy` (23) ya existe: se mira qué falta. |
+| 47 | Tus compras como banderines sobre la línea del precio | pendiente | |
+| 48 | Comparar dos rangos lado a lado | pendiente | |
+| 49 | Línea del tiempo de la familia junto a las compras | pendiente | Sin textos sellados ni nada que no se vea ya. |
+| 50 | Medallas nuevas con dibujo y fecha | pendiente | |
+| 51 | Un álbum de tu montaña de cada fin de año | pendiente | |
+| 52 | Pellizcar para ampliar el gráfico en el teléfono | pendiente | |
+
+### F · El nodo (solo desde `MEMPOOL_URL`; la dirección real, nunca en el repo)
+| # | Idea | Estado | Nota |
+|---|---|---|---|
+| 53⭐ | Cada compra con su bloque, confirmaciones y fecha del bloque | pendiente | `server._tx_dict` ya trae bloque, confirmaciones y hora: falta enseñarlo bien. |
+| 54⭐ | Seguir una transacción en vivo al mover sats | pendiente | |
+| 55⭐ | Los próximos bloques del mempool como cubos con su comisión | pendiente | |
+| 56 | Osito vigía en la torre de la campana | pendiente | |
+| 57 | Campana distinta en el millón y el halving | pendiente | |
+| 58 | Cuenta regresiva del ajuste con el aro | pendiente | |
+| 59 | Tamaño del mempool en bloques por llenar | pendiente | |
+| 60 | Historial de los últimos bloques con hora y tamaño | pendiente | |
+
+### G · La tele
+| # | Idea | Estado | Nota |
+|---|---|---|---|
+| 61 | «Tal día como hoy» como lámina | pendiente | |
+| 62 | Cuenta regresiva hasta la siguiente etapa, sin presión | pendiente | |
+| 63 | Modo fogata mientras duerme (solo brasas) | pendiente | |
+| 64 | Los osos saludan al entrar alguien | pendiente | «Al encenderse la tele», nunca «quién entró». |
+| 65 | Reloj grande con la fase de luna | pendiente | |
+
+### H · Confianza y detalles pro
+| # | Idea | Estado | Nota |
+|---|---|---|---|
+| 66⭐ | Bandeja de avisos dentro de la app | pendiente | El aparato solo guarda preferencias: la lista sale del servidor. |
+| 67 | Historial de «Qué hay de nuevo» | pendiente | |
+| 68 | Modo demostración con datos de ejemplo | pendiente | Solo si se garantiza que nunca enseña datos reales. |
+| 69 | Invitación única a instalar la app en iPhone | pendiente | |
+| 70 | Sello de «Revisado» en cada compra verificada | pendiente | La lista ya dice «comprobado con tu nodo». |
+| 71 | Descarga de la montaña como imagen | pendiente | Solo si no es «compartir resumen»; si no encaja, descartado. |
+| 72 | «Escuchar» en más pantallas | pendiente | |
+| 73 | Paleta de comandos en escritorio (Ctrl+K) | pendiente | |
+| 74 | Estados de error con camino claro | pendiente | |
+
+## Decidido (campamento 69: no se vuelve a preguntar)
+*(se llena con cada idea)*
+
+## Reabierto
+*(se llena con cada regla que se reabra, con su motivo y su medida)*
+
+## Medido
+*(línea base: `main` en `c8a77d8`)*
+
+## Defectos conocidos
+*(se llena al revisar las capturas)*
+
+## Sin probar aquí
+- iPhone real, Safari, la tele de verdad y el nodo del dueño (las pruebas simulan sus respuestas).
