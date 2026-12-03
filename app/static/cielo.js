@@ -272,6 +272,7 @@
     estrellas: true, // 180 · unas veinte de las 46 estrellas como en el cielo de aquí: Orión y las Cabritas (noviembre–marzo), el Alacrán (mayo–agosto)
     geminidas: true, // 181 · las noches del 13 y del 14 de diciembre los osos de la cumbre miran las estrellas fugaces en vez de dormir
     lucero: true, // 182 · Venus, el lucero de la tarde o de la mañana, cuando toca de verdad
+    estaciones: true, // 69 · 18 · el día del solsticio o del equinoccio, en la línea de hoy
     planetas: true, // 69 · 16 · Marte, Júpiter y Saturno, quietos, las noches en que de verdad se ven
     eclipse: true, // 183 · la luna cobriza en los eclipses totales que se ven desde aquí (tabla de la NASA)
     // (Campamento 44) Lluvia y verano: la lluvia de calendario (la misma regla de la llovizna de siempre, nunca el clima real).
@@ -546,6 +547,27 @@
     }
     return out;
   }
+  /**
+   * (Campamento 69, idea 18) Solsticios y equinoccios, calculados: el día (de El Salvador) en que la longitud del Sol, ya con la precesión,
+   * cruza 0°, 90°, 180° o 270°. 'marzo', 'junio', 'septiembre', 'diciembre' o ''.
+   */
+  function estacionDelDia(f) {
+    if (!COSTUMBRES.estaciones) return '';
+    const lonSol = (ms) => { const T = (ms / 864e5 - 10957.5) / 36525, t = enOrbita('tierra', T); return ((Math.atan2(-t[1], -t[0]) * 180) / Math.PI + 1.396971 * T + 720) % 360; };
+    const a = Date.parse(`${f}T06:00:00Z`), l0 = lonSol(a), l1 = lonSol(a + 864e5);
+    for (const [g, n] of [[0, 'marzo'], [90, 'junio'], [180, 'septiembre'], [270, 'diciembre']]) {
+      if (((l0 - g + 540) % 360) - 180 < 0 && ((l1 - g + 540) % 360) - 180 >= 0) return n;
+    }
+    return '';
+  }
+  const FRASE_ESTACION = {
+    marzo: 'Hoy es el equinoccio de marzo: el día y la noche duran casi lo mismo.',
+    junio: 'Hoy es el solsticio de junio: el día más largo del año aquí.',
+    septiembre: 'Hoy es el equinoccio de septiembre: el día y la noche duran casi lo mismo.',
+    diciembre: 'Hoy es el solsticio de diciembre: la noche más larga del año aquí.',
+  };
+  /** Lo que el cielo tiene que decir ese día para la línea de hoy (si lo del valle calla): el solsticio o el equinoccio, o null. */
+  const fraseDelCielo = (f) => FRASE_ESTACION[estacionDelDia(f)] ?? null;
   /** Los que se ven esa fecha y cuándo: `{ jupiter: 'tarde' | 'noche' | 'madrugada' }` (a menos de 30° del Sol, ninguno). */
   function planetas(f) {
     const out = {};
@@ -1527,6 +1549,6 @@
   setInterval(() => { if (document.visibilityState === 'visible' && horaTemporal === null) aplicar(); }, 300_000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplicar(); });
   window.libroCielo = { dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, verdor, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
-    planetas, planetasAhora, elongaciones,
+    planetas, planetasAhora, elongaciones, estacionDelDia, fraseDelCielo,
     director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, disfrazDelDia,llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, baul: BAUL, baulDeLaCumbre, relevoDelBaul, nocheDeTu, animalDelPueblo, poseValle, valle: VALLE, orillaDelLago, orilla: ORILLA, banistas, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, pesoToque: PESO_TOQUE, tocaElBloque, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
 })();

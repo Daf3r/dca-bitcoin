@@ -2837,6 +2837,14 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     ok(cerca(C.elongaciones('2026-03-25').saturno, 0) && cerca(C.elongaciones('2026-07-29').jupiter, 0), '69 (16): las conjunciones con el Sol salen a 0°');
     eq(JSON.stringify([C.planetas('2027-02-19'), C.planetas('2026-07-29'), C.planetas('2026-03-25')]), JSON.stringify([{ marte: 'noche', jupiter: 'noche', saturno: 'tarde' }, { marte: 'madrugada', saturno: 'madrugada' }, { jupiter: 'tarde' }]), '69 (16): quién se ve y cuándo; el que tapa el Sol, no');
     eq([C.planetasAhora('2027-02-19', 21), C.planetasAhora('2027-02-19', 23.5), C.planetasAhora('2027-02-19', 12), C.planetasAhora('2026-07-29', 21), C.planetasAhora('2026-07-29', 4)], ['marte jupiter saturno', 'marte jupiter', '', '', 'marte saturno'], '69 (16): cada uno a su hora (al anochecer hasta las 23:00, en oposición toda la noche, de madrugada desde las 3:00); de día, ninguno');
+    // (18) Solsticios y equinoccios, calculados y fijados contra los publicados (en la fecha de El Salvador, UTC−6): 2025 (20 mar, 20 jun
+    // —las 2:42 UTC del 21—, 22 sep, 21 dic) y 2026 (20 mar, 21 jun, 22 sep —las 0:05 UTC del 23—, 21 dic); ningún otro día del año lo es.
+    const est = [['2025-03-20', 'marzo'], ['2025-06-20', 'junio'], ['2025-09-22', 'septiembre'], ['2025-12-21', 'diciembre'], ['2026-03-20', 'marzo'], ['2026-06-21', 'junio'], ['2026-09-22', 'septiembre'], ['2026-12-21', 'diciembre']];
+    eq(est.map(([d]) => C.estacionDelDia(d)), est.map(([, n]) => n), '69 (18): solsticios y equinoccios de 2025 y 2026, en su día de aquí');
+    let n18 = 0;
+    for (let t = Date.UTC(2026, 0, 1); t < Date.UTC(2027, 0, 1); t += 864e5) if (C.estacionDelDia(new Date(t).toISOString().slice(0, 10))) n18++;
+    eq(n18, 4, '69 (18): cuatro días al año, ni uno más');
+    ok(/solsticio de junio/.test(C.fraseDelCielo('2026-06-21')) && C.fraseDelCielo('2026-06-22') === null && !/\b(tu|tus|compra)\b/i.test(Object.values({ a: C.fraseDelCielo('2026-03-20'), b: C.fraseDelCielo('2026-12-21') }).join(' ')), '69 (18): la frase del día, sin «tú» y sin mandar nada; los demás días, nada');
     ok('planetas' in CO, '69 (16): COSTUMBRES.planetas');
     CO.planetas = false;
     eq([JSON.stringify(C.planetas('2027-02-19')), C.planetasAhora('2027-02-19', 21)], ['{}', ''], '69 (16): se apagan con una línea');

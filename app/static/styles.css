@@ -5824,3 +5824,13 @@ html[data-pestanas] .pestanas[data-arrastra]::before, html[data-pestanas] .pesta
 /* (69 · F) Con la fiesta de un hito, el guía da tres saltitos con el farol en alto (acompaña a la acción: también con «esenciales»). */
 html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-fiesta-hito] .pe-oso svg { animation: pe-festeja 1.2s ease-in-out 3; transform-origin: 50% 100%; }
 @keyframes pe-festeja { 0%, 55%, 100% { transform: none; } 22% { transform: translateY(-5px); } 40% { transform: translateY(0); } 48% { transform: translateY(-2px); } }
+
+/* (69 · 72) «Escuchar» en «Qué hay de nuevo»: en la misma fila que «Entendido» (no añade alto); encendido, con la píldora de tinta. */
+.cam-bot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cam-bot #cam-ok { margin-left: auto; }
+#cam-oir { min-height: var(--toque); padding: 0 10px; border-radius: 99px; }
+#cam-oir[hidden] { display: none; }
+#cam-oir[aria-pressed="true"] { background: var(--txt); color: var(--fondo); text-decoration: none; }
+
+/* (69 · 82) En escritorio la cordillera de los años respira: más alta, para que los picos no queden chatos junto a la portada. */
+@media (min-width: 1100px) { .dh-cordillera { height: 196px; } }

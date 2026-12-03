@@ -10157,6 +10157,34 @@ try {
         eq(f69, ['pe-festeja', '3', 'none'], '69·guía en la fiesta: con un hito, el osito del dock salta tres veces; sin efectos, quieto');
         await sw.ctx.close();
       }
+      // ---- (72) «Escuchar» en «Qué hay de nuevo»: sin voz en español del aparato no sale; con una, lee las novedades, es un interruptor y se calla al cerrar
+      {
+        const vo = await entrar(navegador, srv, LECTOR, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } }, () => {
+          const dichas = []; window.__dichas = dichas;
+          class U { constructor(t) { this.text = t; } }
+          window.SpeechSynthesisUtterance = U;
+          const voz = { lang: 'es-MX', localService: true, name: 'Prueba', default: true };
+          Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => (window.__sinVoz ? [] : [voz]), speak: (u) => { dichas.push(u.text); }, cancel: () => { dichas.push('«calla»'); }, addEventListener() {}, removeEventListener() {}, speaking: false, pending: false } });
+        });
+        await cerrar(vo.p);
+        await vo.p.click('#cuenta-btn');
+        await vo.p.click('#d-cuenta [data-cuenta="novedades"]');
+        await vo.p.waitForSelector('#d-cambios[open]', { timeout: 5000 });
+        await vo.p.waitForTimeout(500);
+        const o1 = await vo.p.evaluate(() => { const b = document.getElementById('cam-oir'), r = b.getBoundingClientRect(), k = document.getElementById('cam-ok').getBoundingClientRect(); return { ve: !b.hidden, alto: Math.round(r.height), fila: Math.abs(r.top + r.height / 2 - (k.top + k.height / 2)) < 3, cabe: document.getElementById('d-cambios').scrollHeight <= document.getElementById('d-cambios').clientHeight + 1 }; });
+        await vo.p.click('#cam-oir');
+        const o2 = await vo.p.evaluate(() => ({ pulsado: document.getElementById('cam-oir').getAttribute('aria-pressed'), dichas: window.__dichas.filter((x) => x !== '«calla»').length, primera: window.__dichas.find((x) => x !== '«calla»') }));
+        await vo.p.keyboard.press('Escape');
+        await vo.p.waitForTimeout(300);
+        const o3 = await vo.p.evaluate(() => ({ pulsado: document.getElementById('cam-oir').getAttribute('aria-pressed'), calla: window.__dichas.at(-1) }));
+        ok(o1.ve && o1.alto >= 47 && o1.fila && o1.cabe && o2.pulsado === 'true' && o2.dichas >= 1 && /nuevo/i.test(o2.primera ?? '') && o3.pulsado === 'false' && o3.calla === '«calla»', `69·escuchar: en «Qué hay de nuevo», con voz del aparato, lee las novedades (interruptor en la fila de «Entendido») y se calla al cerrar (${JSON.stringify([o1, o2, o3])})`);
+        await vo.p.evaluate(() => { window.__sinVoz = true; });
+        await vo.p.click('#cuenta-btn');
+        await vo.p.click('#d-cuenta [data-cuenta="novedades"]');
+        await vo.p.waitForSelector('#d-cambios[open]', { timeout: 5000 });
+        ok(await vo.p.evaluate(() => document.getElementById('cam-oir').hidden), '69·escuchar: sin una voz en español del aparato, el botón no sale');
+        await vo.ctx.close();
+      }
       // ---- (rareza) En escritorio el aviso nunca tapa la barra de pestañas ni «Anotar compra» (con la página arriba, la barra anda por abajo)
       {
         const d2 = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });

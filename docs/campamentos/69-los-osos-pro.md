@@ -17,43 +17,43 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 | 4 | Cargas con un osito caminando | **hecho** | Mientras carga, el farolero del dock da pasitos en su sitio (`html[data-carga]`, solo «todos»); en escritorio, el mismo osito sobre «Cargando compras…», que aparece a los 0.45 s para no parpadear. |
 | 5 | Jalar para actualizar: el oso tira de la cuerda de la campana | **descartado** | Pelea con el desplazamiento nativo (y con el rebote de iOS); los datos ya se refrescan solos al volver a la app. |
 | 6 | Sin conexión: el oso con bufanda lo dice | **hecho** | «Reconectando… el libro sigue aquí.» con el osito arropado en su cobija y el farol apagado (`osito('cobija')`); el del dock se quita mientras tanto (`data-guia-fuera`): un solo guía a la vez. |
-| 7 | Mes sin compras: el oso se asoma, sin presión | sin hacer | |
+| 7 | Mes sin compras: el oso se asoma, sin presión | **descartada** | Regla de oro (56): sesenta días sin anotar se ven igual que anotar ayer. Un oso que aparece porque no compraste es presión, por amable que sea. |
 | 8 | Estados vacíos de cada pestaña con su pose | **ya existía** | La lista y «Tu historia» sin compras ya tienen su oso (campamento 26) y su texto amable; «Gráficos» enseña el precio. Repasado a 390 con admin y lectora: nada que añadir sin duplicar al guía. |
-| 9 | El oso cuenta sats con piedritas al abrir Historia | sin hacer | |
+| 9 | El oso cuenta sats con piedritas al abrir Historia | **descartada** | «Un solo guía a la vez» (Decidido del 69) y la torre de piedras de «Tu historia» (13) ya cuenta los sats en piedras. |
 | 10 | «Deshacer» tras guardar | ya existía | `hoja.js: conDeshacer` (8 s, anula con auditoría). |
 | 11 | Teclado numérico propio para el monto | **descartado** | Mucho riesgo para la lógica del dinero del 24 y poca ganancia frente al teclado del sistema (que ya sale numérico). |
-| 12 | La hoja de anotar con agarre, arrastrable para cerrar | sin hacer | |
-| 13 | Un oso por tipo de movimiento en la lista | sin hacer | |
-| 14 | Tu osito con lo ganado, visible en «Tu cuenta» | sin hacer | `lib.llevaTu` (48) ya dice qué lleva. |
-| 15 | Los osos de la familia con nombre | sin hacer | Solo nombres que la familia ya ve en otra parte. |
+| 12 | La hoja de anotar con agarre, arrastrable para cerrar | **ya existía** | La hoja ya tiene su asa y se arrastra hacia abajo para cerrarla (`.hoja-asa`, zona de agarre de 40 px; `hoja.js`). |
+| 13 | Un oso por tipo de movimiento en la lista | **descartada** | La lista es una bitácora de texto (16-pulido-2) y puede tener miles de filas: un dibujo por fila son miles de nodos al desplazar; el tipo ya lo dice su rótulo y su signo. |
+| 14 | Tu osito con lo ganado, visible en «Tu cuenta» | **descartada** | El osito de «Tú» es una pieza de la escena (sus colores salen de las variables de la hora y sus poses, del CSS de la montaña); los osos de la interfaz van en `arte-osos-poses.js` (26). Lo que lleva ya se ve en la montaña (48). |
+| 15 | Los osos de la familia con nombre | **descartada** | Privacidad y no inventar: hace falta que el dueño diga qué oso es de quién; sin eso, cualquier nombre sería inventado. Queda como pregunta suya, no como pendiente. |
 
 ### B · Escena y ambiente
 | # | Idea | Estado | Nota |
 |---|---|---|---|
 | 16⭐ | Planetas de verdad (Júpiter, Saturno, Marte), quietos | **hecho** | Marte, Júpiter y Saturno **calculados** (`cielo.js: elongaciones`, con los elementos medios de las órbitas; oposiciones y conjunciones publicadas de 2025 a 2028 fijadas en `test_lib`, a menos de 1°): un punto quieto cada uno (no titilan), solo los que se ven esa noche y a su hora (`html[data-planetas]`); +1 nodo cada uno, tres como mucho; `COSTUMBRES.planetas`. |
 | 17⭐ | El cielo gira despacio alrededor de la polar | **descartado** | Las figuras del cielo del 46 están colocadas sobre la silueta; al girar se esconderían tras la montaña y dejarían esquinas vacías. Visto bueno del coordinador. |
-| 18 | Solsticios y equinoccios | sin hacer | |
-| 19 | Luna de cosecha y luna azul en la línea de hoy | sin hacer | |
-| 20 | Un trineo baja por la ladera al cruzar una etapa | sin hacer | |
-| 21 | Témpanos pequeños en el lago de noche | sin hacer | |
-| 22 | La cabaña del rellano enciende su luz con una compra nueva | sin hacer | Sin decir de quién (precedente: el farol del hito). |
-| 23 | Fugaces con estela de color por temporada | sin hacer | |
-| 24 | Reflejo de la montaña en el lago | sin hacer | |
-| 25 | Humo de fogata más largo con frío | sin hacer | |
-| 26 | El oso de nieve cambia de sombrero según la fecha | sin hacer | |
-| 27 | Cuarto de luna con su sombra real | sin hacer | |
+| 18 | Solsticios y equinoccios | **hecho** | El día del solsticio o del equinoccio lo dice la línea de hoy, si el valle calla (`cielo.js: estacionDelDia`, calculado con la longitud del Sol; los ocho de 2025 y 2026 fijados en `test_lib`, en su fecha de El Salvador). `COSTUMBRES.estaciones`. |
+| 19 | Luna de cosecha y luna azul en la línea de hoy | **descartada** | «La escena sigue lo real»: la fase de la luna del libro es la media (hasta medio día de error), buena para dibujarla pero no para afirmar por escrito «hoy es luna azul»: decirlo un día equivocado es peor que no decirlo. |
+| 20 | Un trineo baja por la ladera al cruzar una etapa | **descartada** | La fiesta del hito (59) ya tiene sus cuatro tiempos y su presupuesto; un trineo que baja cruzaría el sendero y a «Tú» («nada sobre el sendero», 21B). |
+| 21 | Témpanos pequeños en el lago de noche | **descartada** | «La escena sigue lo real»: el lago del valle es de El Salvador; no tiene témpanos. |
+| 22 | La cabaña del rellano enciende su luz con una compra nueva | **descartada** | «Nada del valle depende de si se compró» (22) y la regla de oro (56); la única luz por una compra es el farol del hito, acotado al día de una etapa (59). |
+| 23 | Fugaces con estela de color por temporada | **descartada** | «La escena sigue lo real»: el color de una fugaz no depende de la temporada. |
+| 24 | Reflejo de la montaña en el lago | **descartada** | El lago queda en el valle, no al pie de la silueta: un reflejo de la montaña ahí sería falso, y dibujarla dos veces dobla sus nodos (tope 1100). |
+| 25 | Humo de fogata más largo con frío | **descartada** | «Todo tallado: nada sobresale contra el cielo» (21): un humo más largo se sale del rellano; además el frío de aquí es de madrugada y el humo ya tiene su horario. |
+| 26 | El oso de nieve cambia de sombrero según la fecha | **ya existía** | El oso de nieve ya cambia con la fecha (una bola, la cara, las orejas, la bufanda: 47 y 67a) y el sombrero de palma de marzo y abril ya está en el baúl (56). |
+| 27 | Cuarto de luna con su sombra real | **ya existía** | La luna se dibuja desde siempre con su fase real (`arte.js: luna(cx, cy, r, fase)`: el disco apagado y la parte iluminada), también en el lago y en la tele dormida. |
 
 ### C · Gestos y movimiento
 | # | Idea | Estado | Nota |
 |---|---|---|---|
 | 28⭐ | La tarjeta se expande a pantalla completa (transición compartida) | **hecho** | «Ampliar» abre la tarjeta del gráfico a pantalla completa como una sola pieza (la transición del navegador: `html[data-amplia]` pasa el nombre de la tarjeta al diálogo) y vuelve igual, también con Escape; sin la API o con «ninguno», directo. |
 | 29⭐ | Deslizar entre pestañas con el dedo | **hecho** | En el dock, con escuchas táctiles pasivas (el desplazamiento vertical sigue nativo): lo que hay a la vista acompaña al dedo con resistencia (`--arr`) y al soltar se cambia; nunca dos pestañas pintadas a la vez. No empieza en los bordes, sobre un campo, sobre una fila que ya se desliza ni sobre el gráfico (`pestanas.js`). |
-| 30 | Filas de «Movimientos» con gesto de editar o anular | sin hacer | Solo para quien anota; con su botón equivalente. |
+| 30 | Filas de «Movimientos» con gesto de editar o anular | **descartada** | Choca con deslizar entre pestañas (2): el mismo gesto horizontal en la misma zona. Editar y anular siguen a un toque, en el comprobante. |
 | 31 | El saldo cuenta hacia arriba al guardar | **ya existía** | El saldo ya rueda del valor de antes al nuevo al guardar (`odometro.js`). |
 | 32 | Rebote suave al final de una lista | **descartado** | iOS ya rebota solo; imitarlo en JS cuesta fluidez al desplazar. |
-| 33 | Foco con luz al pasar el dedo por las pestañas | sin hacer | |
-| 34 | Respuesta al toque con una sola lógica | sin hacer | |
-| 35 | Entrada distinta para cada pestaña | sin hacer | |
+| 33 | Foco con luz al pasar el dedo por las pestañas | **descartada** | Fundida en la 78: al pasar el dedo, la luz del dock ya lo sigue; un segundo brillo sería otro lenguaje para lo mismo. |
+| 34 | Respuesta al toque con una sola lógica | **ya existía** | El pulsado ya tiene una sola lógica desde el 16-pulido-2 («un solo lenguaje para los controles») y el 64 (tres niveles de botón). |
+| 35 | Entrada distinta para cada pestaña | **descartada** | «El tempo» (39b): la interfaz es rápida y pareja; una entrada distinta por pestaña son cuatro lenguajes. Lo que cambia al llegar es el guía (1) y la luz. |
 
 ### D · Anotar
 | # | Idea | Estado | Nota |
@@ -62,7 +62,7 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 | 37⭐ | Atajos al mantener pulsado el icono (`shortcuts`) | **hecho** | `shortcuts` en el manifiesto (Anotar, Historia, La red) y `?ir=` en `app.js`: abre donde toca y limpia la dirección. A quien solo mira, «Anotar» le abre la app de siempre; sin nodo, «La red» se queda en «Gráficos». **El iPhone hoy no enseña los atajos del manifiesto** (sí Android y el escritorio). |
 | 38 | Recordar la última wallet y etiquetas | **hecho** | La wallet del último traslado, si sigue activa, es la que se propone en el siguiente (`hoja.js: walletDeSiempre`). Las etiquetas llegan con «Repetir la última» (ponerlas solas en cada compra nueva etiquetaría mal). Todo sale del libro, nada del aparato. |
 | 39 | Sugerir etiquetas ya usadas | ya existía | `#h-etq-lista` (idea 56 del roadmap viejo). |
-| 40 | Comprobante con tu osito leyendo el recibo | sin hacer | |
+| 40 | Comprobante con tu osito leyendo el recibo | **descartada** | «Un solo guía a la vez»: con el comprobante abierto el farolero sigue en el dock, detrás; un segundo osito leyendo sería otro guía. El comprobante es papel. |
 | 41 | «Intro» guarda | ya existía | `hoja.js` (Enter en un campo pulsa «Guardar»). |
 | 42 | Dictado del monto | **descartado** | El dictado del navegador manda el audio a servidores de fuera: rompe «cero llamadas a terceros». El teclado del teléfono ya trae su micrófono. |
 
@@ -71,14 +71,14 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 |---|---|---|---|
 | 43⭐ | Cada etapa con su historia (la compra que la cruzó, los días que tardó) | **hecho** | Cada sello de etapa dice cuánto costó llegar («142 días de subida»; el primero, «a 30 días de empezar») y su texto nombra la compra que lo cruzó (`lib.sellos`: `dias`, `compra`; `lib.textoSubida`). Solo cuenta lo que pasó. |
 | 44 | «El tiempo entre etapas» como escalera | **descartado** | Fundida en la 43: los días entre etapas van en cada sello; otra escalera al lado repetiría el dato. |
-| 45 | Los picos de la cordillera se tocan y abren ese año | sin hacer | |
+| 45 | Los picos de la cordillera se tocan y abren ese año | **descartada** | Accesibilidad: con doce años en un teléfono cada pico mide 25 px; no hay zona de toque de 48 px, y dentro de un `role="img"` no va nada interactivo. «Movimientos» ya filtra por fechas y la partitura «Todos» abre los años (57-58). Sí se hizo la 82: la cordillera es más alta en escritorio. |
 | 46 | «Tal día como hoy» con tu compra de hace un año | **ya existía** | «Tal día como hoy» (campamento 23, `lib.talDiaComoHoy`) ya trae la compra de hace un año con su nota. |
-| 47 | Tus compras como banderines sobre la línea del precio | sin hacer | |
-| 48 | Comparar dos rangos lado a lado | sin hacer | |
-| 49 | Línea del tiempo de la familia junto a las compras | sin hacer | Sin textos sellados ni nada que no se vea ya. |
-| 50 | Medallas nuevas con dibujo y fecha | sin hacer | |
-| 51 | Un álbum de tu montaña de cada fin de año | sin hacer | |
-| 52 | Pellizcar para ampliar el gráfico en el teléfono | sin hacer | |
+| 47 | Tus compras como banderines sobre la línea del precio | **ya existía** | Las compras ya van sobre la línea del precio como puntos (uno por mes cuando son muchas: 20); mil banderines no caben ni se leen. |
+| 48 | Comparar dos rangos lado a lado | **descartada** | Comparar el rendimiento de dos rangos se lee como «este fue mejor»: roza los «escenarios de precio» y «precios clave» que el dueño descartó. La app informa. |
+| 49 | Línea del tiempo de la familia junto a las compras | **descartada** | Privacidad de la familia: nada de «quién hizo qué y cuándo» en una línea del tiempo. El Diario del domingo ya cuenta la semana sin nombres. |
+| 50 | Medallas nuevas con dibujo y fecha | **ya existía** | Las medallas ya llevan su dibujo y su fecha (campamento 6); el 69 añadió los días de subida a los sellos (43). |
+| 51 | Un álbum de tu montaña de cada fin de año | **descartada** | Es la «postal de campamento» que el dueño descartó, con otro nombre; y guardar imágenes pide almacenamiento que el aparato no debe tener. La película del ascenso (23) ya recorre los años. |
+| 52 | Pellizcar para ampliar el gráfico en el teléfono | **descartada** | Accesibilidad: el pellizco es del zoom del navegador (WCAG 1.4.4) y no se secuestra. El gráfico tiene sus rangos y «Ampliar» (28). |
 
 ### F · El nodo (solo desde `MEMPOOL_URL`; la dirección real, nunca en el repo)
 | # | Idea | Estado | Nota |
@@ -86,20 +86,20 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 | 53⭐ | Cada compra con su bloque, confirmaciones y fecha del bloque | **hecho** | El comprobante dice «Bloque» y «Minado» (la hora del bloque, en la de El Salvador) bajo el estado del TXID; solo con lo que respondió el nodo (`lista.js: datoDeTx`). Las confirmaciones ya iban en el estado. |
 | 54⭐ | Seguir una transacción en vivo al mover sats | **hecho** | Un movimiento con TXID que aún no entra en un bloque se **sigue en vivo** en su comprobante: tres pasos (Enviada · En la cola · En un bloque) y una frase; se le pregunta al nodo cada medio minuto y con cada novedad suya, solo lecturas y solo con el comprobante abierto; al confirmarse salen el bloque y su hora, y la fila de la lista queda al día (`lista.js: seguirTx`). |
 | 55⭐ | Los próximos bloques del mempool como cubos con su comisión | **hecho** | «Lo que espera» en «Pulso de la red»: hasta cuatro cubos de bronce (los próximos bloques que el nodo ya tiene armados), llenos hasta donde van, con su comisión mediana. `/api/red` trae `cola` (del nodo, `/v1/fees/mempool-blocks`, validada pieza a pieza; basura o fallo = null y lo demás sigue). Solo informa. |
-| 56 | Osito vigía en la torre de la campana | sin hacer | |
-| 57 | Campana distinta en el millón y el halving | sin hacer | |
-| 58 | Cuenta regresiva del ajuste con el aro | sin hacer | |
+| 56 | Osito vigía en la torre de la campana | **descartada** | La iglesia se rehízo con el dueño (35b) y la campana «no es actor» (60): un osito en la torre sobresale contra el cielo. |
+| 57 | Campana distinta en el millón y el halving | **ya existía** | La noche del millón y el halving ya tienen su fiesta y su toque propios (`guionFiesta` con «millon», halving por altura: 60). |
+| 58 | Cuenta regresiva del ajuste con el aro | **ya existía** | El ajuste ya va con su aro en «Pulso de la red» (`red-anillo`, campamento 60). |
 | 59 | Tamaño del mempool en bloques por llenar | **hecho** | Con la 55: «En la cola hay para unos 3 bloques. El próximo va lleno, con 3,120 transacciones» (`red.js: textoCola`). |
-| 60 | Historial de los últimos bloques con hora y tamaño | sin hacer | |
+| 60 | Historial de los últimos bloques con hora y tamaño | **ya existía** | «La última hora» ya es ese historial: una regla de 60 minutos con un bloque en el minuto en que llegó cada uno (60). El tamaño de cada bloque no le dice nada al libro y la tarjeta ya es la más larga. |
 
 ### G · La tele
 | # | Idea | Estado | Nota |
 |---|---|---|---|
-| 61 | «Tal día como hoy» como lámina | sin hacer | |
-| 62 | Cuenta regresiva hasta la siguiente etapa, sin presión | sin hacer | |
-| 63 | Modo fogata mientras duerme (solo brasas) | sin hacer | |
-| 64 | Los osos saludan al entrar alguien | sin hacer | «Al encenderse la tele», nunca «quién entró». |
-| 65 | Reloj grande con la fase de luna | sin hacer | |
+| 61 | «Tal día como hoy» como lámina | **descartada** | En la tele cada tarjeta nueva compite con el sendero y con el saldo («nada sobre el sendero», 21B; «el saldo nunca toca la montaña»), y la sala no es sitio para una efeméride con cifras. El marco de «Tu historia» ya rota. Sin una tele delante no se juzga (T3, decisión del dueño). |
+| 62 | Cuenta regresiva hasta la siguiente etapa, sin presión | **descartada** | El dueño quitó datos de la tele a 1080 («dos datos menos», D-pantalla-grande); una cuenta hacia la etapa en la sala es la presión que la app evita. |
+| 63 | Modo fogata mientras duerme (solo brasas) | **descartada** | Mientras duerme, la tele está en pausa y casi negra a propósito (quemado de pantalla; D-pantalla-grande) y ya duermen los tres osos (29). Unas brasas animadas toda la noche lo deshacen. |
+| 64 | Los osos saludan al entrar alguien | **descartada** | Privacidad: la tele no sabe ni dice cuándo «entra alguien». Los gestos de los de la cumbre van por la hora (47) y con su tope de 46 nodos. |
+| 65 | Reloj grande con la fase de luna | **ya existía** | La tele ya tiene su reloj (21B) y, dormida, la hora con la luna de hoy (`tv.js: lunaReposo`); de día la luna va en el cielo con su fase. |
 
 ### H · Confianza y detalles pro
 | # | Idea | Estado | Nota |
@@ -107,21 +107,33 @@ Estados: **pendiente** · **hecho** · **ya existía** (se dice dónde y, si se 
 | 66⭐ | Bandeja de avisos dentro de la app | **hecho** | En «Tu cuenta → Avisos», «Lo último que te llegó»: los últimos avisos enviados a la cuenta (tipo, hace cuánto y el mismo texto), del servidor (`GET /api/avisos`, **migración 20** `avisos_enviados`, 30 por cuenta, una fila por cuenta y no por aparato; cada quien solo lo suyo; nada de quién abrió). El aparato no guarda nada. |
 | 67 | Historial de «Qué hay de nuevo» | **hecho** | «Qué hay de nuevo» se abre desde «Tu cuenta» (fila nueva en «El libro») y trae plegadas las cinco entradas anteriores (`#cam-antes`). |
 | 68 | Modo demostración con datos de ejemplo | **descartado** | Un modo demostración no puede garantizar que nunca enseñe datos reales sin una segunda base aparte; eso no cabe aquí. |
-| 69 | Invitación única a instalar la app en iPhone | sin hacer | |
-| 70 | Sello de «Revisado» en cada compra verificada | sin hacer | La lista ya dice «comprobado con tu nodo». |
+| 69 | Invitación única a instalar la app en iPhone | **descartada** | Ya se explica donde hace falta (al encender los avisos en iPhone: «Añadir a pantalla de inicio», `avisos.js`). Una invitación aparte añade una fila a «Tu cuenta», recién ordenada (62), y aquí no se puede verificar en Safari de iOS. |
+| 70 | Sello de «Revisado» en cada compra verificada | **ya existía** | La lista y el comprobante ya dicen «comprobado con tu nodo» en cada TXID verificado (60), y ahora el bloque y su hora (53). |
 | 71 | Descarga de la montaña como imagen | **descartado** | Una imagen del resumen para pasar es «compartir resumen», ya descartado por el dueño. |
-| 72 | «Escuchar» en más pantallas | sin hacer | |
-| 73 | Paleta de comandos en escritorio (Ctrl+K) | sin hacer | |
-| 74 | Estados de error con camino claro | **hecho en parte** | Sin señal ya no es un «Reconectando…» seco: tranquiliza y lleva al guía (6). Los demás errores (no cargan las compras, el nodo sin conexión) ya tenían su camino desde el 27 y el 60. |
+| 72 | «Escuchar» en más pantallas | **hecho** | «Escuchar» también en «Qué hay de nuevo» (la voz del propio aparato; sin voz en español, el botón no sale; en la fila de «Entendido», no añade alto). |
+| 73 | Paleta de comandos en escritorio (Ctrl+K) | **hecho** | La paleta de comandos: Ctrl+K (⌘K) o «?»; anotar, repetir la última, ir a una pestaña, buscar, tema, unidad, «Tu cuenta» y novedades, con su atajo al lado (`paleta.js`). Se apaga con los atajos; a quien solo mira no le ofrece anotar. |
+| 74 | Estados de error con camino claro | **hecho** | Sin señal, el aviso tranquiliza y lleva al guía (6). Si no cargan las compras, el renglón dice qué pasó, que lo anotado sigue guardado y trae «Volver a intentar» (además del aviso flotante de siempre). El nodo sin conexión ya tenía su camino (60). |
+| 75 | «Hoy en el valle»: una tarjeta al inicio de Resumen (idea A) | **descartada** | Reabre «cada cosa en su sitio» (20, D): el saludo, «valen», «ya realizaste» y «última compra» tienen su orden decidido con el dueño y su voz del lector. Y la línea del director es «solo en lo raro» (51, D): una tarjeta fija la haría diaria. Queda como propuesta para el dueño. |
+| 76 | Estado vacío y errores con el osito y el camino claro (idea H) | **hecho** | Es la 74: el grande confundido (27), qué pasó, que lo anotado sigue ahí y «Volver a intentar». |
+| 77 | Ayuda «?» y paleta Ctrl+K (idea I) | **hecho** | Es la 73. |
+| 78 | Al deslizar, la rayita sigue al dedo | **hecho** | La luz del dock y el osito siguen al dedo hacia la pestaña a la que vas (`--ind-arr`, solo `transform`, sin medir nada) y sin transición mientras se arrastra. |
+| 79 | Skeletons con la forma de las tarjetas (idea E) | **ya existía** | Los gráficos ya tienen su esqueleto (`.lienzo.esqueleto`) y la lista, al guía (4). Las tarjetas de Resumen reservan su alto y se pintan con el saldo; «Medir este aparato» (24) vigila ese tiempo. |
+| 80 | Vista previa viva en la hoja (idea B) | **ya existía** | La hoja ya dice «≈ N sats» mientras escribes los dólares (24) y dónde quedarías: «Quedarías al 62 % del camino a 60M sats» con el «Tú» fantasma en su regla (16). |
+| 81 | Pulido de tele y escena; el rótulo del camino de bloques | **ya existía** | El rótulo del camino ya se prueba contra los árboles de delante y, si no cabe, no sale (68: `tv.js`, `cabe`). Lo demás de tele y escena, en sus filas (18–27, 61–65). |
+| 82 | 320 px: el dock; la cordillera en escritorio | **hecho** | La cordillera de los años mide 196 px desde 1100 px. El dock a 320 px, revisado en capturas. |
+| C | Primera vez de un lector: tres pasos con el guía | **ya existía** | La bienvenida de quien solo mira (26: los tres saludan, «si no cabe, no va») y «Qué hay de nuevo»; un recorrido de tres pasos sería un segundo sistema de ayuda (la «mini ayuda» que el dueño descartó). |
+| D | Subtotales por mes en «Movimientos» y gesto en las filas | **descartada** | El gesto, por la 30. Los subtotales por mes ya están en «Reportes» (mes a mes) y en `#l-res` al filtrar; pegarlos en la lista dobla la cabecera de columnas recién puesta (R2). |
+| F | El guía en la fiesta del hito | **hecho** | Con la fiesta de un hito, el osito del dock da tres saltitos con el farol en alto (también con «esenciales»; sin efectos, quieto). |
+| G | Tele: lámina, cuenta regresiva, fogata | **descartada** | Son la 61, la 62 y la 63. |
+| J | Transición suave del tema | **ya existía** | El cambio de tema ya se funde (`cuenta.js: fundirTema`); el de efectos es inmediato a propósito (es quitar movimiento). |
 
 ## Lo que entró y lo que no (dicho claro)
-De las 74: **16 hechas** (1, 2, 3, 4, 6, 29, 36, 37, 38, 43, 53, 55, 59, 66, 67 y, en parte, la 74; más el pase de rareza), **6 que ya existían**
-(8, 10, 31, 39, 41 y la 46, que es el «tal día como hoy» del 23), **8 descartadas con motivo** (5, 11, 17, 32, 42, 44, 71 y la 68: un modo
-demostración no puede garantizar que nunca enseñe datos reales sin una segunda base, y eso no cabe aquí) y **44 sin hacer**: no
-dio el tiempo y se prefirió acabar bien lo empezado. Quedan anotadas en la tabla como «sin hacer», en este orden de valor para una
-segunda pasada: **16** (planetas, calculados), **28** (la tarjeta a pantalla completa), **54** (seguir una transacción en vivo), **45**
-(los picos de la cordillera se tocan), **13** y **40** (un oso por tipo de movimiento; el osito leyendo el recibo), **12** (la hoja con
-agarre), **69** (invitación a instalar en iPhone), **61–65** (la tele) y lo de la escena (18–27).
+Las 74 ideas y las que llegaron después (75–82 y A–J del coordinador) están **todas resueltas** en la tabla: **hecha**, **ya existía**
+(con dónde) o **descartada** con su regla o su riesgo. Ninguna queda «sin hacer».
+- **Hechas**: 1, 2, 3, 4, 6, 16, 18, 28, 29, 36, 37, 38, 43, 53, 54, 55, 59, 66, 67, 72, 73, 74; 76, 77, 78, 82 y F; más el pase de rareza.
+- **Ya existían**: 8, 10, 12, 26, 27, 31, 34, 39, 41, 46, 47, 50, 57, 58, 60, 65, 70; 79, 80, 81, C y J.
+- **Descartadas con motivo**: 5, 7, 9, 11, 13, 14, 15, 17, 19, 20, 21, 22, 23, 24, 25, 30, 32, 33, 35, 40, 42, 44, 45, 48, 49, 51, 52, 56, 61, 62,
+  63, 64, 68, 69, 71; 75, D y G.
 
 ## Decidido (campamento 69: no se vuelve a preguntar)
 - **Criterio de todo el campamento (pedido del dueño): «oso polar friendly»**. La app es cálida, amable y de la familia, con los osos como compañía. Microtextos breves y con cariño en errores, vacíos, cargas y confirmaciones, siempre informando, nunca recomendando ni presionando, sin colores de alarma; gestos suaves (guiño, saludo, bufanda, cobija), sin burlarse ni celebrar de más; nada frío ni técnico para quien solo mira (la voz del lector sigue); cada pieza nueva, de la misma familia (mismos osos, misma paleta cálida, mismas esquinas suaves). Lo «pro» viene de la limpieza y el cuidado, no de la frialdad.
@@ -134,6 +146,11 @@ agarre), **69** (invitación a instalar en iPhone), **61–65** (la tele) y lo d
 - **La 68 (modo demostración), descartada**; la **17**, descartada (visto bueno del coordinador); la **44**, fundida en la 43.
 - **El lacre es granate** (el de los sellos de «Tu historia»), no un rojo de aviso.
 - **Deslizar entre pestañas** no pinta dos pestañas a la vez, usa escuchas pasivas y cede ante cualquier gesto horizontal que ya exista (filas deslizables, el gráfico, los campos) y ante los bordes de la pantalla.
+- **Todo lo del cielo que se afirma, se calcula**: los planetas (16) y los solsticios y equinoccios (18) salen de las órbitas (`cielo.js: enOrbita`) y sus fechas publicadas quedan fijadas en `test_lib`; lo que no se puede afirmar con esa precisión (luna azul, luna de cosecha) no se dice.
+- **La paleta de comandos solo ofrece lo que ya está en la interfaz** (nada nuevo se hace solo desde ahí), se apaga con los atajos y no se abre con una hoja o un diálogo abierto. Un comando nuevo es una línea en `paleta.js: comandos`.
+- **Seguir una transacción son solo lecturas** y solo con su comprobante abierto y la página a la vista; se suelta al cerrar o al confirmarse.
+- **El barrido no cuenta como «fuera de la pantalla» lo que va dentro de una tira que se desliza de lado a propósito** (las vistas de «Tu historia», las fechas del nodo), siempre que la tira quepa entera: así fallaba ya en `main` a 320 px (comprobado con la línea base).
+- **El tramo del comprobante nunca dice «De 62 % a 62 %»**: con un decimal si hace falta y, si ni así, dónde quedó (`lib.textoTramo`).
 - **La bandeja no dice quién anotó**: el push de un movimiento sigue diciendo lo de siempre («… anotó una compra…», no se tocó), pero en la bandeja queda «Se anotó una compra…» (`push.notificar(…, bandeja=)`). Las piedritas y las firmas del libro de cumbre sí llevan su nombre: son gestos firmados que la app ya enseña con nombre. La fila se escribe **una vez por cuenta, al avisar** (también para el aparato que duerme: lo guardado no la repite al salir).
 - **«Lo que espera» cuenta la cola entera**: el nodo arma ocho bloques y en el último junta lo que sobra; el total sale del tamaño de ese último.
 - **En el gráfico, la caída que llega hasta hoy se dibuja siempre**, por fina que sea (las demás de menos de 4 px se omiten cuando hay más de tres).
