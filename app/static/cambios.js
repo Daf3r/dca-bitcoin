@@ -9,6 +9,19 @@ import { ofrecerAvisos } from './cuenta.js';
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    // (Campamento 69) Los osos hacen de guía: el osito del farol en el dock, el sello de lacre al guardar, deslizar entre pestañas,
+    // «Repetir la última», la bandeja de avisos y lo que espera en la red.
+    id: '2026-12-zn',
+    items: [
+      'Un osito con su farol se asoma en el menú de abajo y va a la pestaña que tocas.',
+      'Al guardar una compra, el oso sella el libro con lacre.',
+      'Ya se puede pasar de una pestaña a otra deslizando el dedo.',
+      'La hoja de anotar ofrece repetir la última compra.',
+      'En «Tu cuenta», los últimos avisos y las novedades de antes.',
+      '«Pulso de la red» enseña los bloques que esperan su turno.',
+    ],
+  },
+  {
     // (Campamento 68) Diseño pro: el dock con su farol, el nodo rediseñado (el reloj del bloque, también en la tele), «Historia» en
     // cifras y «Tu cuenta» por grupos. Resume también la entrada anterior (el paisaje del 50), que salió casi a la vez.
     id: '2026-12-zm',
