@@ -10390,7 +10390,7 @@ try {
       ok(!(await sel()).ver, 'método: en una venta no sale');
       await p.click('#h-tipo button[data-tipo="traslado"]'); await p.waitForTimeout(150);
       ok(!(await sel()).ver, 'método: en un traslado no sale');
-      ok(/^En el exchange hay [\d,]+ sats para retirar\./.test(await p.innerText('#hc-uno')), `método: el traslado dice cuánto hay en el exchange para retirar («${await p.innerText('#hc-uno')}»)`);
+      ok(/^En Quantfury hay [\d,]+ sats para retirar\./.test(await p.innerText('#hc-uno')), `método: el traslado dice cuánto hay en el exchange para retirar («${await p.innerText('#hc-uno')}»)`);
       await p.click('#h-tipo button[data-tipo="compra"]'); await p.waitForTimeout(150);
       await p.click('#h-destino button[data-destino="billetera"]'); await p.waitForTimeout(150);
       s = await sel();
@@ -10484,10 +10484,10 @@ try {
       const a = await entrar(navegador, srv, ADMIN, { viewport: { width: 390, height: 844 } }, prep);
       const { p } = a;
       await cerrar(p);
-      // Un retiro agregado (80 % de lo comprado y un poco más): se lleva lo más antiguo y deja una compra a medias.
+      // Un retiro agregado (60 % de lo comprado y un poco más: quedan unas veinte, más de diez y menos de treinta): se lleva lo más antiguo y deja una a medias.
       await p.evaluate(async () => {
         const cs = (await (await fetch('/api/compras')).json()).filter((c) => c.tipo === 'compra').sort((x, y) => (x.fecha < y.fecha ? -1 : 1));
-        const sats = Math.round(cs.reduce((s, c) => s + c.sats, 0) * 0.8) + 1234;
+        const sats = Math.round(cs.reduce((s, c) => s + c.sats, 0) * 0.6) + 1234;
         await fetch('/api/traslados', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: cs.at(-1).fecha, sats, sentido: 'a_wallet' }) });
       });
       await p.reload(); await p.waitForTimeout(2500); await cerrar(p);
@@ -10513,8 +10513,14 @@ try {
       ok(altos >= 47.5, `Quantfury: cada fila y «Seleccionar todo» miden 48 px (${altos})`);
       ok(await p.evaluate(() => document.getElementById('h-qf-todo').classList.contains('enlace')), 'Quantfury: «Seleccionar todo» es un enlace (el naranja relleno es solo para «Guardar»)');
       // Lo listado suma lo que hay en el exchange (con «Ver más», todas: son menos de 30); la última queda a medias.
-      const total = Number((s.uno.match(/^En el exchange hay ([\d,]+) sats/) ?? [])[1]?.replace(/,/g, ''));
+      const total = Number((s.uno.match(/^En Quantfury hay ([\d,]+) sats/) ?? [])[1]?.replace(/,/g, ''));
       if (await p.locator('#h-qf-ver').isVisible()) { await p.click('#h-qf-ver'); await p.waitForTimeout(150); }
+      // Con el teclado (Tab) hasta la última fila: la casilla con el foco no queda bajo la barra de «Guardar».
+      await p.locator('#h-qf-lista input').first().focus();
+      const nFilas = await p.locator('#h-qf-lista input').count();
+      for (let k = 1; k < nFilas; k++) await p.keyboard.press('Tab');
+      const bajo = await p.evaluate(() => { const f = document.activeElement.getBoundingClientRect(), b = document.querySelector('.hoja-bot').getBoundingClientRect(); return [document.activeElement === [...document.querySelectorAll('#h-qf-lista input')].at(-1), f.bottom <= b.top + 1]; });
+      eq(bajo, [true, true], 'Quantfury: con Tab hasta la última, la casilla con el foco no queda bajo «Guardar»');
       const filas = await p.evaluate(() => [...document.querySelectorAll('#h-qf-lista .h-qf-s')].map((x) => x.textContent));
       const suma = filas.reduce((acc, t) => acc + Number((t.match(/^(?:quedan )?([\d,]+)/) ?? [])[1].replace(/,/g, '')), 0);
       eq(suma, total, 'Quantfury: lo que queda de cada compra suma lo que hay en el exchange');
@@ -10591,15 +10597,36 @@ try {
     } finally {
       srv.parar();
     }
+    // Una sola compra (`hoy`): una fila, «Seleccionaste 1 compra»; retirada entera, la lista ya no sale.
+    const srvH = await servidor('hoy');
+    try {
+      const u = await entrar(navegador, srvH, ADMIN, { viewport: { width: 390, height: 844 } }, () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.hoja.quantfury', '1'); } catch { /* */ } });
+      for (const id of ['#d-novedades', '#d-cambios']) if (await u.p.locator(`${id}[open]`).count()) { await u.p.click(id === '#d-novedades' ? '#nov-ok' : '#cam-ok'); await u.p.waitForTimeout(300); }
+      await u.p.click('#anotar'); await u.p.waitForTimeout(400);
+      await u.p.click('#h-tipo button[data-tipo="traslado"]'); await u.p.waitForTimeout(200);
+      eq(await u.p.evaluate(() => [document.getElementById('h-qf').checkVisibility(), document.getElementById('h-qf-n').textContent, document.querySelectorAll('.h-qf-fila').length, document.getElementById('h-qf-ver').checkVisibility()]), [true, '(1)', 1, false], 'Quantfury con una compra: una fila y sin «Ver más»');
+      await u.p.locator('#h-qf-lista input').check(); await u.p.waitForTimeout(150);
+      const uno = await u.p.innerText('#hc-uno');
+      ok(/^Seleccionaste 1 compra: [\d,]+ sats\. Quedarán [\d,]+ sats en tu wallet y 0 en Quantfury\.$/.test(uno), `Quantfury con una compra: en singular y, retirada, nada queda en Quantfury («${uno}»)`);
+      eq(await u.p.innerText('#h-qf-todo'), 'Quitar selección', 'Quantfury con una compra: seleccionada, el botón dice «Quitar selección»');
+      await u.p.click('#guardar'); await u.p.waitForTimeout(1500);
+      await u.p.waitForTimeout(6000);
+      await u.p.click('#anotar'); await u.p.waitForTimeout(400);
+      await u.p.click('#h-tipo button[data-tipo="traslado"]'); await u.p.waitForTimeout(200);
+      eq(await u.p.evaluate(() => [document.getElementById('h-qf').checkVisibility(), document.getElementById('hc-uno').innerText]), [false, 'En Quantfury hay 0 sats para retirar. Un retiro puede juntar varias compras.'], 'Quantfury: con todo en la billetera, la lista no sale');
+      ok(!u.consola.length, `Quantfury con una compra: consola limpia (${u.consola.join(' | ')})`);
+      await u.ctx.close();
+    } finally {
+      srvH.parar();
+    }
     // Mil compras: diez a la vista, «Ver más» hasta treinta y el resto se dice en una frase.
     const srvM = await servidor('mil');
     try {
       const m = await entrar(navegador, srvM, ADMIN, { viewport: { width: 390, height: 844 } }, () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.hoja.quantfury', '1'); } catch { /* */ } });
       if (await m.p.locator('#d-cambios[open]').count()) { await m.p.click('#cam-ok'); await m.p.waitForTimeout(300); }
       await m.p.click('#anotar'); await m.p.waitForTimeout(400);
-      const t0 = Date.now();
-      await m.p.click('#h-tipo button[data-tipo="traslado"]');
-      const ms = Date.now() - t0;
+      // Lo que tarda en pintar la hoja de traslado con mil compras, medido dentro de la página (sin el ir y venir de Playwright).
+      const ms = await m.p.evaluate(() => { const t0 = performance.now(); document.querySelector('#h-tipo button[data-tipo="traslado"]').click(); return performance.now() - t0; });
       const m1 = await m.p.evaluate(() => [document.querySelectorAll('.h-qf-fila').length, document.getElementById('h-qf-ver').innerText, document.getElementById('h-qf-mas').checkVisibility()]);
       eq(m1, [10, 'Ver más (20)', false], 'Quantfury con mil compras: diez a la vista y «Ver más (20)»');
       await m.p.click('#h-qf-ver'); await m.p.waitForTimeout(150);
@@ -10608,7 +10635,7 @@ try {
       ok(/^Y [\d,]+ compras más antiguas \([\d,]+ sats\): no salen en la lista ni en «Seleccionar todo»\.$/.test(m2[2]), `Quantfury con mil compras: el resto se dice (${m2[2]})`);
       await m.p.click('#h-qf-todo'); await m.p.waitForTimeout(150);
       eq(await m.p.evaluate(() => document.querySelectorAll('#h-qf-lista input:checked').length), 30, 'Quantfury con mil compras: «Seleccionar todo» marca las treinta listadas');
-      ok(ms < 1500, `Quantfury con mil compras: la hoja de traslado se abre sin demora (${ms} ms)`);
+      ok(ms < 250, `Quantfury con mil compras: la hoja de traslado se pinta sin demora (${Math.round(ms)} ms)`);
       await m.ctx.close();
     } finally {
       srvM.parar();
