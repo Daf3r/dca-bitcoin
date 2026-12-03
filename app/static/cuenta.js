@@ -226,7 +226,7 @@ const txCorto = (t) => (t ? `${t.slice(0, 8)}…${t.slice(-6)}` : 'sin TXID');
 function textoMov(x) {
   if (!x?.sats) return '';
   return `${entero(x.sats)} sats (${usd(x.monto)}) del ${fechaLarga(x.fecha)}` +
-    (x.extra ? ' · compra extra' : '') + (x.txid ? ` · TXID ${txCorto(x.txid)}` : '') + (x.nota ? ` · «${x.nota}»` : '') +
+    (x.extra ? ' · compra extra' : '') + (x.destino === 'billetera' ? ' · a la billetera' : '') + (x.txid ? ` · TXID ${txCorto(x.txid)}` : '') + (x.nota ? ` · «${x.nota}»` : '') +
     (x.etiquetas?.length ? ` · etiquetas: ${x.etiquetas.join(', ')}` : '');
 }
 /** Qué cambió en una edición: solo los campos que difieren. */
@@ -241,6 +241,9 @@ function cambiosEdicion(antes, despues) {
   if ((antes.txid ?? null) !== (despues.txid ?? null)) c.push(`TXID ${txCorto(antes.txid)} → ${txCorto(despues.txid)}`);
   if (!!antes.extra !== !!despues.extra) c.push(despues.extra ? 'marcada como extra' : 'ya no es extra');
   if ((antes.nota ?? null) !== (despues.nota ?? null)) c.push(`nota ${antes.nota ? `«${antes.nota}»` : 'vacía'} → ${despues.nota ? `«${despues.nota}»` : 'vacía'}`);
+  // Método de compra: un registro viejo no lleva el campo (era Quantfury, el exchange).
+  const dA = antes.destino ?? 'exchange', dD = despues.destino ?? 'exchange';
+  if (('destino' in antes || 'destino' in despues) && dA !== dD) c.push(`destino ${dA === 'billetera' ? 'billetera' : 'Quantfury'} → ${dD === 'billetera' ? 'billetera' : 'Quantfury'}`);
   const eA = (antes.etiquetas ?? []).join(', '), eD = (despues.etiquetas ?? []).join(', ');
   if (eA !== eD) c.push(`etiquetas ${eA || 'ninguna'} → ${eD || 'ninguna'}`);
   return c.join(' · ') || 'sin cambios visibles';

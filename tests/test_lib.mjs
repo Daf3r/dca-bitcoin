@@ -3709,4 +3709,46 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   const css = fs.readFileSync(new URL('../app/static/styles.css', import.meta.url), 'utf8');
   ok(/html\[data-efectos="todos"\] \.rh-vivo \{ animation: red-late 2\.4s/.test(css) && /@keyframes red-late \{[^}]*transform[^}]*opacity/.test(css) && !/(width|height|left|top|stroke-dash)/.test(css.slice(css.indexOf('@keyframes red-late'), css.indexOf('\n', css.indexOf('@keyframes red-late')))), 'nodo pulido: el punto vivo late solo con «todos», y solo con transform y opacity');
 }
+
+// Método de compra: Quantfury (exchange) o billetera. Una compra a la billetera cuenta en «Mi wallet» como un traslado virtual.
+{
+  const c = (id, fecha, sats, extra = {}) => ({ id, fecha, monto: sats / 1500, precio: 150_000_000, sats, tipo: 'compra', ...extra });
+  const t = (id, fecha, sats, sentido = 'a_wallet', extra = {}) => ({ id, fecha, sats, sentido, wallet_id: null, ...extra });
+  const cs = [c(1, '2026-01-01', 100_000), c(2, '2026-01-02', 40_000, { destino: 'billetera' }), c(3, '2026-01-03', 5_000, { tipo: 'venta' }),
+    c(4, '2026-01-04', 20_000, { destino: 'exchange' }), c(5, '2026-01-05', 20_000), c(6, '2026-01-06', 20_000)];
+  const ef = L69.trasladosEfectivos([], cs);
+  eq(ef.map((x) => [x.id, x.fecha, x.sats, x.sentido, x.virtual]), [[-2, '2026-01-02', 40_000, 'a_wallet', true]], 'trasladosEfectivos: un traslado virtual por compra a la billetera (id negativo)');
+  eq(L69.trasladosEfectivos(null, [c(9, '2026-01-01', 7, { tipo: 'venta', destino: 'billetera' })]), [], 'una venta nunca cuenta como billetera; sin nada, lista vacía');
+  const tr0 = [t(1, '2026-01-01', 5)];
+  ok(L69.trasladosEfectivos(tr0, [c(1, '2026-01-01', 9)]) === tr0, 'sin compras a la billetera devuelve los mismos traslados');
+  const saldo = L69.resumen(cs, null, '2026-02-01').sats;
+  eq(L69.ubicacionSats(ef, saldo), { wallet: 40_000, exchange: 155_000, pctWallet: (40_000 / 195_000) * 100, hay: true, partes: [{ id: 0, nombre: 'Mi wallet', sats: 40_000 }] },
+    'la compra a la billetera cuenta en la wallet sin traslado');
+  // Tres compras en Quantfury y un solo retiro por la suma; y un retiro parcial
+  const retiro = L69.trasladosEfectivos([t(10, '2026-01-06', 60_000)], cs);
+  eq([L69.ubicacionSats(retiro, saldo).wallet, L69.ubicacionSats(retiro, saldo).exchange], [100_000, 95_000], 'un retiro junta tres compras de Quantfury');
+  const parcial = L69.trasladosEfectivos([t(10, '2026-01-06', 25_000)], cs);
+  eq([L69.ubicacionSats(parcial, saldo).wallet, L69.ubicacionSats(parcial, saldo).exchange], [65_000, 130_000], 'un retiro parcial deja el resto en el exchange');
+  eq(L69.walletNetoDe(parcial, 0), 65_000, 'walletNetoDe cuenta la compra a la billetera en la principal');
+  // El destino y los traslados no cambian nada de lo que cuenta compras: saldo, costo, racha, ritmo, «te toca», totales ni suma por etiqueta.
+  const sinDestino = cs.map(({ destino, ...x }) => x);
+  const rA = L69.resumen(cs, 90_000, '2026-02-01'), rB = L69.resumen(sinDestino, 90_000, '2026-02-01');
+  eq(['sats', 'inv', 'promedio', 'racha', 'nCompras', 'nVentas', 'valor', 'gan'].map((k) => rA[k]), ['sats', 'inv', 'promedio', 'racha', 'nCompras', 'nVentas', 'valor', 'gan'].map((k) => rB[k]),
+    'el destino no cambia el saldo, el costo promedio, la racha ni los totales');
+  const lista = L69.movimientosLista(rA.items, [t(10, '2026-01-06', 60_000, 'a_wallet', { txid: 'ab'.repeat(32) })]);
+  const tras = lista.filter((m) => m.tipo === 'traslado');
+  eq([tras.length, tras[0].monto, lista.filter((m) => m.tipo === 'compra').length, lista.filter((m) => m.tipo === 'venta').length], [1, null, 5, 1],
+    'el traslado (el retiro con su TXID) sale en la lista como traslado: sin dólares y ni compra ni venta');
+  eq(L69.sumaEtiqueta(lista), L69.sumaEtiqueta(lista.filter((m) => m.tipo !== 'traslado')), 'un traslado no entra en lo comprado ni lo vendido (suma por etiqueta)');
+  eq(L69.filtrarMovimientos(lista, { texto: 'billetera' }).map((m) => m.clave), ['c2'], 'buscar «billetera» encuentra la compra a la billetera');
+  eq(L69.filtrarMovimientos(lista, { texto: 'quantfury' }).length, 4, 'buscar «quantfury» encuentra las compras en el exchange (no las ventas ni los traslados)');
+  eq([L69.comprobante(rA.items, 2).destino, L69.comprobante(rA.items, 1).destino, L69.comprobante(rA.items, 3).destino], ['billetera', 'exchange', null], 'el comprobante dice dónde quedó (las ventas no)');
+  // El TXID de un traslado no es de una compra, y al revés
+  const tx = 'cd'.repeat(32);
+  const trTx = [t(10, '2026-01-06', 60_000, 'a_wallet', { txid: tx })];
+  eq(L69.txidCruzado(tx, { compras: cs, traslados: trTx, tipo: 'compra' }), { en: 'traslado', n: 1 }, 'una compra con el TXID de un traslado: avisa');
+  eq(L69.txidCruzado(tx, { compras: cs, traslados: trTx, tipo: 'venta' }), { en: 'traslado', n: 1 }, 'una venta también');
+  eq(L69.txidCruzado(tx, { compras: [c(7, '2026-01-07', 1, { txid: tx })], traslados: [], tipo: 'traslado' }), { en: 'compra', n: 1 }, 'un traslado con el TXID de una compra: avisa');
+  eq([L69.txidCruzado('', { compras: cs, traslados: trTx, tipo: 'compra' }), L69.txidCruzado('ef'.repeat(32), { compras: cs, traslados: trTx, tipo: 'compra' })], [null, null], 'sin TXID o con uno nuevo, nada');
+}
 console.log(`OK ${n} comprobaciones`);

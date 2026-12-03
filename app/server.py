@@ -108,7 +108,7 @@ CSP = (
     "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )
 
-COLS = "id, fecha, monto, precio, sats, creado, txid, tipo, nota, extra, etiquetas"
+COLS = "id, fecha, monto, precio, sats, creado, txid, tipo, nota, extra, etiquetas, destino"
 GENESIS = date(2009, 1, 3)
 Compra = tuple[str, float, float, int]  # fecha, monto, precio, sats
 
@@ -357,6 +357,14 @@ def _m_avisos_enviados(conn: sqlite3.Connection) -> None:
     conn.execute("CREATE INDEX IF NOT EXISTS avisos_enviados_usuario ON avisos_enviados (usuario_id, id)")
 
 
+def _m_compras_destino(conn: sqlite3.Connection) -> None:
+    # Método de compra (Quantfury o billetera): dónde quedan los sats de una compra. 'exchange' (Quantfury, como siempre: hasta que se
+    # traslada) o 'billetera' (cuentan en «Mi wallet» desde el día de la compra, sin traslado aparte). Las filas de antes quedan en
+    # 'exchange'. Que solo una compra pueda ir a la billetera lo dice el código (`parse_destino`), como `extra`.
+    if "destino" not in _columnas(conn, "compras"):
+        conn.execute("ALTER TABLE compras ADD COLUMN destino TEXT NOT NULL DEFAULT 'exchange' CHECK (destino IN ('exchange', 'billetera'))")
+
+
 MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]], ...] = (
     (1, "tablas base (compras, precios, traslados, cuentas, avisos)", _m_tablas_base),
     (2, "columnas de compras (sats, anulación, txid, tipo, nota, extra) e índice de TXID", _m_columnas_compras),
@@ -378,6 +386,7 @@ MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]]
     (18, "medidas_aparato (medir este aparato: tiempo hasta el saldo y fotogramas al deslizar)", _m_medidas_aparato),
     (19, "hitos_celebrados (la fiesta del hito: una vez por etapa)", _m_hitos_celebrados),
     (20, "avisos_enviados (la bandeja: los últimos avisos de cada cuenta)", _m_avisos_enviados),
+    (21, "compras.destino (método de compra: Quantfury o billetera)", _m_compras_destino),
 )
 VERSION_ESQUEMA = MIGRACIONES_ESQUEMA[-1][0]
 
@@ -437,15 +446,15 @@ def _close_db(_exc: BaseException | None) -> None:
 
 def fila(row: sqlite3.Row) -> dict[str, Any]:
     return {**{k: row[k] for k in ("id", "fecha", "monto", "precio", "sats", "creado", "txid", "tipo", "nota")}, "extra": bool(row["extra"]),
-            "etiquetas": [e for e in (row["etiquetas"] or "").split(",") if e]}
+            "etiquetas": [e for e in (row["etiquetas"] or "").split(",") if e], "destino": row["destino"] or "exchange"}
 
 
 def insertar(conn: sqlite3.Connection, c: Compra, txid: str | None = None, tipo: str = "compra", nota: str | None = None,
-             extra: int = 0, etiquetas: str | None = None) -> int:
+             extra: int = 0, etiquetas: str | None = None, destino: str = "exchange") -> int:
     fecha, monto, precio, sats = c
     cur = conn.execute(
-        "INSERT INTO compras (fecha, monto, precio, sats, creado, txid, tipo, nota, extra, etiquetas) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (fecha, monto, precio, sats, int(time.time() * 1000), txid, tipo, nota, extra, etiquetas),
+        "INSERT INTO compras (fecha, monto, precio, sats, creado, txid, tipo, nota, extra, etiquetas, destino) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (fecha, monto, precio, sats, int(time.time() * 1000), txid, tipo, nota, extra, etiquetas, destino),
     )
     return int(cur.lastrowid or 0)
 
@@ -516,8 +525,18 @@ def fila_traslado(row: sqlite3.Row) -> dict[str, Any]:
 
 
 def traslados_vigentes(conn: sqlite3.Connection) -> list[Tras]:
-    return [(r["fecha"], r["id"], r["sentido"], r["sats"], r["wallet_id"] or 0) for r in
-            conn.execute("SELECT fecha, id, sentido, sats, wallet_id FROM traslados WHERE anulada_ts IS NULL")]
+    """Los traslados vigentes y, además, uno «a_wallet» **virtual** por cada compra vigente con destino billetera (método de compra):
+    misma fecha, «Mi wallet» y los sats de la compra, con id negativo (−id de la compra: nunca choca con un traslado y, el mismo día,
+    va antes que los reales). Así todas las cuentas de ubicación los ven igual que `lib.trasladosEfectivos`."""
+    reales = [(r["fecha"], r["id"], r["sentido"], r["sats"], r["wallet_id"] or 0) for r in
+              conn.execute("SELECT fecha, id, sentido, sats, wallet_id FROM traslados WHERE anulada_ts IS NULL")]
+    return reales + compras_a_billetera(conn)
+
+
+def compras_a_billetera(conn: sqlite3.Connection) -> list[Tras]:
+    """El traslado virtual de cada compra que quedó en la billetera (ver `traslados_vigentes`)."""
+    return [(r["fecha"], -r["id"], "a_wallet", r["sats"], 0) for r in
+            conn.execute(f"SELECT id, fecha, sats FROM compras WHERE {VIGENTES} AND tipo = 'compra' AND destino = 'billetera'")]
 
 
 def saldos_wallets(tras: list[Tras]) -> dict[int, int]:
@@ -575,18 +594,51 @@ def falla_traslados(conn: sqlite3.Connection, tras: list[Tras]) -> str | None:
     movs = movimientos(conn)
     nombres = nombres_wallets(conn)
     saldos: dict[int, int] = {}
-    for fecha, _id, sentido, sats, w in sorted(tras, key=lambda t: (t[0], t[1])):
+    for fecha, tid, sentido, sats, w in sorted(tras, key=lambda t: (t[0], t[1])):
         saldos[w] = saldos.get(w, 0) + (sats if sentido == "a_wallet" else -sats)
         if saldos[w] < 0:
             return f"No tienes tantos sats en tu wallet (el {fecha})." if w == 0 else f"No tienes tantos sats en «{nombres.get(w, 'la wallet')}» (el {fecha})."
         total = sum(-s if tipo == "venta" else s for f, _i, tipo, s in movs if f <= fecha)
-        if sentido == "a_wallet" and sum(saldos.values()) > total:
+        # Una compra a la billetera (id negativo) suma lo mismo al total y a la wallet: no se compara con el total (una venta anterior
+        # que dejó la wallet «por encima» no debe impedir la siguiente compra). Un retiro real no puede sacar del exchange lo que no hay.
+        if sentido == "a_wallet" and tid >= 0 and sum(saldos.values()) > total:
             return f"No tienes tantos sats en total (el {fecha})."
     return None
 
 
 def _error_saldo(fecha: str) -> str:
     return f"No alcanzan los sats: el {fecha} el saldo quedaría negativo."
+
+
+def txid_en_traslado(conn: sqlite3.Connection, txid: str | None) -> list[int]:
+    """Ids de traslados vigentes con ese TXID (se avisa, no se rechaza): la transacción de un retiro es un traslado, no una compra."""
+    if not txid:
+        return []
+    return [r["id"] for r in conn.execute("SELECT id FROM traslados WHERE txid = ? AND anulada_ts IS NULL ORDER BY id", (txid,))]
+
+
+def txid_en_compra(conn: sqlite3.Connection, txid: str | None) -> list[int]:
+    """Ids de compras o ventas vigentes con ese TXID (al anotar un traslado se avisa, no se rechaza)."""
+    if not txid:
+        return []
+    return [r["id"] for r in conn.execute(f"SELECT id FROM compras WHERE txid = ? AND {VIGENTES} ORDER BY id", (txid,))]
+
+
+def _falla_con_edicion(conn: sqlite3.Connection, cid: int, fecha: str | None, sats: int, tipo: str, destino: str) -> str | None:
+    """¿Dejarían de cuadrar los traslados si la compra `cid` cambiara así (o se anulara: destino «anulada»)? Solo cuenta si hoy cuadran
+    (una base que ya no cuadraba, idea 46, no bloquea otras ediciones). Se mide con el cambio puesto dentro de un SAVEPOINT y se deshace."""
+    if falla_traslados(conn, traslados_vigentes(conn)) is not None:
+        return None
+    conn.execute("SAVEPOINT prueba_edicion")
+    try:
+        if destino == "anulada":
+            conn.execute("UPDATE compras SET anulada_ts = 0 WHERE id = ?", (cid,))
+        else:
+            conn.execute("UPDATE compras SET fecha = ?, sats = ?, tipo = ?, destino = ? WHERE id = ?", (fecha, sats, tipo, destino, cid))
+        return falla_traslados(conn, traslados_vigentes(conn))
+    finally:
+        conn.execute("ROLLBACK TO prueba_edicion")
+        conn.execute("RELEASE prueba_edicion")
 
 
 def txid_repetido(conn: sqlite3.Connection, txid: str | None, excepto: int = 0) -> list[int]:
@@ -661,6 +713,25 @@ def parse_tipo(v: Any) -> str:
     if v not in ("compra", "venta"):
         raise ValueError("Tipo inválido: compra o venta.")
     return str(v)
+
+
+DESTINOS = ("exchange", "billetera")
+
+
+def parse_destino(v: Any, tipo: str = "compra") -> str:
+    """Método de compra: 'exchange' (Quantfury, por defecto) o 'billetera'. Solo una compra puede ir a la billetera.
+    En el CSV también valen «quantfury» y «wallet»."""
+    if isinstance(v, str):
+        v = v.strip().lower() or None
+        if v:
+            v = {"quantfury": "exchange", "wallet": "billetera"}.get(v, v)
+    if v is None or v == "exchange":
+        return "exchange"
+    if v == "billetera":
+        if tipo != "compra":
+            raise ValueError("Solo una compra puede quedar en la billetera.")
+        return "billetera"
+    raise ValueError("Destino inválido: exchange (Quantfury) o billetera.")
 
 
 def parse_extra(v: Any, tipo: str = "compra") -> int:
@@ -738,6 +809,7 @@ def importar_csv(conn: sqlite3.Connection, texto: str, usuario: str = "cli", ip:
     nuevas = repetidas = 0
     omitidas: list[str] = []
     ids: list[int] = []
+    falla_antes = falla_traslados(conn, traslados_vigentes(conn))
     for n, row in enumerate(lector, start=2):
         row = {(k or "").strip(): v for k, v in row.items()}
         try:
@@ -755,6 +827,7 @@ def importar_csv(conn: sqlite3.Connection, texto: str, usuario: str = "cli", ip:
             nota = parse_nota(row.get("nota"))
             extra = parse_extra(row.get("extra"), tipo)
             etiquetas = parse_etiquetas(row.get("etiquetas"))
+            destino = parse_destino(row.get("destino"), tipo)
         except ValueError as e:
             omitidas.append(f"Línea {n}: {e}")
             continue
@@ -767,12 +840,15 @@ def importar_csv(conn: sqlite3.Connection, texto: str, usuario: str = "cli", ip:
         if existe:
             repetidas += 1
             continue
-        ids.append(insertar(conn, c, txid, tipo, nota, extra, etiquetas))
+        ids.append(insertar(conn, c, txid, tipo, nota, extra, etiquetas, destino))
         nuevas += 1
     resumen = {"nuevas": nuevas, "repetidas": repetidas, "omitidas": len(omitidas), "ids": ids[:500]}
     if nuevas and (falla := saldo_negativo(movimientos(conn))):
         conn.rollback()  # el archivo entero se rechaza: no se importa nada a medias
         raise ValueError(_error_saldo(falla))
+    if nuevas and falla_antes is None and (falla_t := falla_traslados(conn, traslados_vigentes(conn))):
+        conn.rollback()
+        raise ValueError(f"{falla_t} No se importó nada.")
     if nuevas:
         auth.auditar(conn, usuario, "importacion", "compra", None, None, resumen, ip)
     conn.commit()
@@ -1886,13 +1962,14 @@ def crear() -> Any:
         nota = parse_nota(body.get("nota"))
         extra = parse_extra(body.get("extra"), tipo)
         etiquetas = parse_etiquetas(body.get("etiquetas"))
+        destino = parse_destino(body.get("destino"), tipo)
     except ValueError as e:
         return jsonify(error=str(e)), 400
     conn = db()
     if tipo == "venta" and (falla := saldo_negativo(movimientos(conn) + [(c[0], 10**12, "venta", c[3])])):
         return jsonify(error=_error_saldo(falla)), 400
     antes = movimientos(conn)
-    cid = insertar(conn, c, txid, tipo, nota, extra, etiquetas)
+    cid = insertar(conn, c, txid, tipo, nota, extra, etiquetas, destino)
     nueva = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
     auth.auditar(conn, quien(), "alta", "compra", cid, None, nueva, auth.ip_resumida(ip_real()))
     fiesta = marcar_hito(conn, antes, cid, c[3]) if tipo == "compra" else None  # (59) la marca, en la misma transacción que la compra
@@ -1900,7 +1977,9 @@ def crear() -> Any:
     push.vigilar_tx(conn, txid)
     _avisar_movimiento(conn, antes, cid, nueva)
     rep = txid_repetido(conn, txid, cid)
-    return jsonify({**nueva, **({"txid_repetido": rep} if rep else {}), **({"fiesta": fiesta} if fiesta else {})}), 201
+    tras = txid_en_traslado(conn, txid)
+    return jsonify({**nueva, **({"txid_repetido": rep} if rep else {}), **({"txid_en_traslado": tras} if tras else {}),
+                    **({"fiesta": fiesta} if fiesta else {})}), 201
 
 
 @app.put("/api/compras/<int:cid>")
@@ -1913,6 +1992,7 @@ def editar(cid: int) -> Any:
         nota = parse_nota(body.get("nota")) if "nota" in body else None
         extra = parse_extra(body.get("extra"), tipo or "compra") if "extra" in body else None
         etiquetas = parse_etiquetas(body.get("etiquetas")) if "etiquetas" in body else None
+        destino = parse_destino(body.get("destino"), tipo or "compra") if "destino" in body else None
     except ValueError as e:
         return jsonify(error=str(e)), 400
     conn = db()
@@ -1929,21 +2009,29 @@ def editar(cid: int) -> Any:
         extra = previa["extra"]
     if "etiquetas" not in body:  # un cliente que no manda el campo no borra las etiquetas guardadas
         etiquetas = previa["etiquetas"]
+    if destino is None:  # un cliente que no manda el campo conserva dónde quedó la compra
+        destino = previa["destino"] or "exchange"
     if tipo == "venta":
         if extra and "extra" in body:
             return jsonify(error="Solo una compra puede ser extra."), 400
+        if destino == "billetera" and "destino" in body:
+            return jsonify(error="Solo una compra puede quedar en la billetera."), 400
         extra = 0  # una venta nunca es extra
+        destino = "exchange"  # ni queda en la billetera
     otros = [m for m in movimientos(conn) if m[1] != cid]
     if falla := saldo_negativo(otros + [(fecha, cid, tipo, sats)]):
         return jsonify(error=_error_saldo(falla)), 400
-    conn.execute("UPDATE compras SET fecha = ?, monto = ?, precio = ?, sats = ?, txid = ?, tipo = ?, nota = ?, extra = ?, etiquetas = ? WHERE id = ?",
-                 (fecha, monto, precio, sats, txid, tipo, nota, extra, etiquetas, cid))
+    if (previa["destino"] == "billetera" or destino == "billetera") and (falla_t := _falla_con_edicion(conn, cid, fecha, sats, tipo, destino)):
+        return jsonify(error=f"No se puede cambiar así: los traslados posteriores se quedarían sin sats. {falla_t}"), 400
+    conn.execute("UPDATE compras SET fecha = ?, monto = ?, precio = ?, sats = ?, txid = ?, tipo = ?, nota = ?, extra = ?, etiquetas = ?, destino = ? WHERE id = ?",
+                 (fecha, monto, precio, sats, txid, tipo, nota, extra, etiquetas, destino, cid))
     nueva = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
     auth.auditar(conn, quien(), "edicion", "compra", cid, fila(previa), nueva, auth.ip_resumida(ip_real()))
     conn.commit()
     push.vigilar_tx(conn, txid)
     rep = txid_repetido(conn, txid, cid)
-    return jsonify({**nueva, **({"txid_repetido": rep} if rep else {})})
+    tras = txid_en_traslado(conn, txid)
+    return jsonify({**nueva, **({"txid_repetido": rep} if rep else {}), **({"txid_en_traslado": tras} if tras else {})})
 
 
 @app.get("/api/traslados")
@@ -2445,7 +2533,8 @@ def crear_traslado() -> Any:
     auth.auditar(conn, quien(), "alta", "traslado", tid, None, nuevo, auth.ip_resumida(ip_real()))
     conn.commit()
     push.vigilar_tx(conn, txid)
-    return jsonify(nuevo), 201
+    en_compra = txid_en_compra(conn, txid)
+    return jsonify({**nuevo, **({"txid_en_compra": en_compra} if en_compra else {})}), 201
 
 
 @app.delete("/api/traslados/<int:tid>")
@@ -2472,6 +2561,8 @@ def borrar(cid: int) -> Any:
         return jsonify(error="La compra no existe."), 404
     if falla := saldo_negativo([m for m in movimientos(conn) if m[1] != cid]):
         return jsonify(error=_error_saldo(falla).replace("No alcanzan los sats:", "No se puede anular, las ventas posteriores se quedarían sin sats:")), 409
+    if previa["destino"] == "billetera" and (falla_t := _falla_con_edicion(conn, cid, None, 0, "compra", "anulada")):
+        return jsonify(error=f"No se puede anular: los traslados posteriores se quedarían sin sats. {falla_t}"), 409
     conn.execute("UPDATE compras SET anulada_ts = ?, anulada_por = ? WHERE id = ?", (int(time.time()), quien(), cid))
     conn.execute("DELETE FROM hitos_celebrados WHERE compra_id = ?", (cid,))  # (59) anulada (p. ej. «Deshacer»), su etapa se celebra al volver a cruzarla
     auth.auditar(conn, quien(), "anulacion", "compra", cid, fila(previa), None, auth.ip_resumida(ip_real()))
@@ -2486,13 +2577,13 @@ def _fmt(x: float) -> str:
 
 
 def csv_compras(conn: sqlite3.Connection) -> str:
-    rows = conn.execute(f"SELECT fecha, monto, precio, sats, txid, tipo, nota, extra, etiquetas FROM compras WHERE {VIGENTES} ORDER BY fecha, id").fetchall()
+    rows = conn.execute(f"SELECT fecha, monto, precio, sats, txid, tipo, nota, extra, etiquetas, destino FROM compras WHERE {VIGENTES} ORDER BY fecha, id").fetchall()
     out = io.StringIO()
     w = csv.writer(out, lineterminator="\n")
-    w.writerow(["fecha", "monto_usd", "precio_btc_usd", "sats", "btc", "txid", "tipo", "nota", "extra", "etiquetas"])
+    w.writerow(["fecha", "monto_usd", "precio_btc_usd", "sats", "btc", "txid", "tipo", "nota", "extra", "etiquetas", "destino"])
     for r in rows:
         w.writerow([r["fecha"], _fmt(r["monto"]), _fmt(r["precio"]), r["sats"], f'{r["sats"] / 1e8:.8f}', r["txid"] or "", r["tipo"], r["nota"] or "", "1" if r["extra"] else "",
-                    (r["etiquetas"] or "").replace(",", ", ")])
+                    (r["etiquetas"] or "").replace(",", ", "), r["destino"] or "exchange"])
     return out.getvalue()
 
 

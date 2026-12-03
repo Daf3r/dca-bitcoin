@@ -10,6 +10,16 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    // Método de compra: Quantfury o billetera (`compras.destino`); el TXID de un retiro es de un traslado, no de una compra.
+    id: '2026-12-zo',
+    items: [
+      'Cada compra dice dónde quedaron los sats: en Quantfury o directo en la billetera.',
+      'Lo comprado directo a la billetera ya cuenta en la wallet, sin anotar un traslado.',
+      'Al pasar sats de Quantfury a la billetera, el traslado dice cuánto hay para retirar.',
+      'El comprobante de cada compra dice dónde quedó.',
+    ],
+  },
+  {
     // (Campamento 69) Los osos hacen de guía: el osito del farol en el dock, el sello de lacre al guardar, deslizar entre pestañas,
     // «Repetir la última», la bandeja de avisos y lo que espera en la red.
     id: '2026-12-zn',

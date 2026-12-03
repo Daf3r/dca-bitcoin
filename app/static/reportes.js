@@ -1,4 +1,4 @@
-import { aFecha, caminoParaLeer, semanasDetalle, caidaGrande, entero, satsCorto, equilibrio, fechaLarga, hoyISO, nombreHito, nombreHitoMeses, pct, reposicion, textoMeses, tocaComprar, ubicacionSats, usd, usd0, usdSigno } from './lib.js';
+import { aFecha, caminoParaLeer, semanasDetalle, caidaGrande, entero, satsCorto, equilibrio, fechaLarga, hoyISO, nombreHito, nombreHitoMeses, pct, reposicion, textoMeses, tocaComprar, trasladosEfectivos, ubicacionSats, usd, usd0, usdSigno } from './lib.js';
 import { pintarAnillo } from './anillo.js';
 import { dual, pegado, pegarHtml } from './cifras.js';
 import { $, R, S, esAdmin, vozLibro } from './estado.js';
@@ -155,7 +155,9 @@ export function pintarToca() {
  * (Campamento 64) Sin traslados, la tarjeta es un renglón (`.vacia`): la pregunta y «Anotar un traslado»; el título se queda para el
  * índice de títulos, escondido a la vista. Con el primer traslado vuelve la tarjeta con su rueda. */
 export function pintarUbicacion() {
-  const u = ubicacionSats(S.traslados, R.sats, S.wallets);
+  // (Método de compra) Las compras anotadas en la billetera cuentan en «Mi wallet» desde su fecha, como un traslado que no se anota.
+  const u = ubicacionSats(trasladosEfectivos(S.traslados, S.compras), R.sats, S.wallets);
+  const enBilletera = S.compras.some((c) => c.tipo === 'compra' && c.destino === 'billetera');
   const ver = S.cargado && R.n > 0 && (u.hay || esAdmin());
   $('ubicacion').hidden = !ver;
   if (!ver) return;
@@ -178,9 +180,10 @@ export function pintarUbicacion() {
   $('ub-pct').textContent = `${Math.round(u.pctWallet)}%`;
   const detalle = varias ? u.partes.filter((p) => p.sats > 0).map((p) => `${Math.round(porc(p.sats))}% en ${p.nombre}`).join(', ') : '';
   const lb = vozLibro();
-  $('ub-dona').setAttribute('aria-label', varias
+  $('ub-dona').setAttribute('aria-label', (varias
     ? `${Math.round(u.pctWallet)}% de ${lb ? 'los sats en las wallets' : 'tus sats en tus wallets'}${detalle ? ` (${detalle})` : ''} y ${Math.round(100 - u.pctWallet)}% en el exchange`
-    : `${Math.round(u.pctWallet)}% de ${lb ? 'los sats en la wallet' : 'tus sats en tu wallet'} y ${Math.round(100 - u.pctWallet)}% en el exchange`);
+    : `${Math.round(u.pctWallet)}% de ${lb ? 'los sats en la wallet' : 'tus sats en tu wallet'} y ${Math.round(100 - u.pctWallet)}% en el exchange`)
+    + (enBilletera ? `, contando las compras ${lb ? 'anotadas' : 'que anotaste'} en la billetera` : ''));
   const lleno = (el, sats, parte) => { el.textContent = ''; dual(el, `${entero(sats)} sats`, satsCorto(sats)); el.append(` · ${Math.round(parte)}%`); };
   const principal = u.partes.find((p) => p.id === 0);
   $('ub-w-t').textContent = varias ? 'Mi wallet' : lb ? 'En la wallet' : 'En tu wallet';

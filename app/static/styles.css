@@ -873,6 +873,12 @@ html[data-efectos="todos"] .semanas.entra i { animation: sem-entra 0.45s ease-ou
 .h-extra[hidden] { display: none; }
 .f-extra { color: var(--naranja-txt); font-weight: 650; }
 .h-sentido { margin-top: 8px; }
+/* Método de compra: Quantfury o billetera (selector con la píldora de tinta de siempre, `.h-tipo`). */
+.h-destino-caja { margin-top: 10px; }
+.h-destino-caja[hidden] { display: none; }
+.h-destino-cab { margin: 0 0 6px; font-weight: 600; }
+.h-destino-caja .h-nota { margin-top: 4px; color: var(--txt2); }
+.f-bill { color: var(--txt); font-weight: 650; }
 /* Dónde están tus sats: barra partida entre la wallet (naranja) y el exchange (gris). */
 .ubicacion { background: var(--s1); }
 .ubicacion[hidden], #ub-datos[hidden] { display: none; }
