@@ -65,6 +65,7 @@ Encargo del dueño (5 dic 2026): anotar **un traslado de una wallet a otra** sin
 
 ### Decidido (con su motivo)
 - **La comisión la guarda el servidor, no una segunda llamada del navegador** (como sí hace todavía «A mi wallet»): si la segunda fallara, el origen quedaría con sats de más y el exchange se movería. Ir juntos en una transacción lo hace imposible.
+- **Pocos nodos fijos en la hoja**: la página con mil compras tiene un tope de 3350 nodos (`test_ui`, «mil compras») y ya iba casi en él; las fichas se dibujan solo al abrir un traslado, «De» y «A» van sin caja propia, y la frase de una sola wallet y la de la comisión las dice la ayuda de los sats (`#hc-uno`) en vez de párrafos aparte. Quedan unos tres nodos de margen: lo siguiente que se añada a la página fija tendrá que hacer sitio o subir el tope con motivo.
 - **`sats` es lo que llegó**, como en los demás traslados; lo que salió del origen es `sats + comision`.
 - **Sin filtro por wallet en la lista** ni búsqueda por nombre de wallet: no se pidió y la lista ya dice de dónde a dónde. Queda como idea.
 
