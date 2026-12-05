@@ -79,3 +79,9 @@ Encargo del dueño (5 dic 2026): anotar **un traslado de una wallet a otra** sin
 
 ### Sin probar aquí
 iPhone real y Safari (las fichas con el dedo y el teclado numérico abierto); los barridos, Lighthouse, el banco, la regresión visual y `test_ui` entero de una vez; capturas a 768, 2560, acostado y con los tres niveles de efectos.
+
+## Renombrar wallets
+Encargo del dueño (5 dic 2026): poder cambiar el nombre de una wallet.
+- **Servidor**: `PATCH /api/wallets/<id>` `{nombre}` (solo admin; mismas reglas de `parse_nombre_wallet`; no repite el nombre de otra wallet ni «Mi wallet», sin importar mayúsculas, pero sí se puede cambiar solo las mayúsculas del propio; solo wallets activas, 404 si está archivada o no existe). Auditoría `wallet_renombrada` (antes y después, sin secretos). Nada más cambia: los traslados, la lista y el CSV siguen a la wallet por su id y leen el nombre vigente.
+- **Cliente**: en «Tus wallets» (`wallets.js`), «Renombrar» junto a «Archivar»; edita en su sitio (Enter guarda, Esc o «Cancelar» salen). **«Mi wallet» no se renombra** (no tiene fila; es el nombre fijo de la principal). Sin entrada en `CAMBIOS`: solo lo ve el admin.
+- **Pruebas**: `test_api` (lector 403, nombres inválidos y repetidos, mayúsculas, 404, auditoría) y el bloque de avisos push/wallets de `test_ui`.
