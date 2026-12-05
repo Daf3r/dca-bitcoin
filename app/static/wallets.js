@@ -17,7 +17,7 @@ export function pintarWallets() {
     const nombre = document.createElement('b');
     nombre.textContent = w.nombre; // siempre como texto
     const det = document.createElement('small');
-    det.textContent = sats ? `Tiene ${entero(sats)} sats. Para archivarla, anota un traslado de vuelta al exchange.` : 'Vacía: se puede archivar.';
+    det.textContent = sats ? `Tiene ${entero(sats)} sats. Para archivarla, anota un traslado al exchange o a otra wallet.` : 'Vacía: se puede archivar.';
     cuerpo.append(nombre, document.createElement('br'), det);
     const b = Object.assign(document.createElement('button'), { type: 'button', className: 'ses-cerrar', textContent: 'Archivar', disabled: sats > 0 });
     b.setAttribute('aria-label', `Archivar la wallet ${w.nombre}`);

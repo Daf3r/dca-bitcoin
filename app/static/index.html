@@ -645,15 +645,25 @@
       </div>
       <p class="h-nota" id="h-destino-ay">Quantfury: queda en el exchange hasta que lo trasladas.</p>
     </div>
-    <!-- Solo en un traslado: hacia dónde van los sats. -->
+    <!-- Solo en un traslado: hacia dónde van los sats. (70) «Entre mis wallets»: de una wallet a otra, sin pasar por el exchange. -->
     <div class="h-tipo h-sentido" id="h-sentido" role="group" aria-label="Sentido del traslado" hidden>
       <button type="button" data-sentido="a_wallet" aria-pressed="true">A mi wallet</button>
       <button type="button" data-sentido="a_exchange" aria-pressed="false">De mi wallet al exchange</button>
+      <button type="button" data-sentido="entre_wallets" aria-pressed="false">Entre mis wallets</button>
     </div>
-    <!-- Solo en un traslado, y solo con más de una wallet (o al pedir «Usar otra wallet»): cuál es la wallet. -->
+    <!-- (70) Las wallets, como fichas que se escogen (una por wallet activa, con lo que tiene; la elegida en píldora de tinta). En un traslado
+         con el exchange, una fila («Wallet»); entre wallets, dos («De» y «A»: la elegida en una queda apagada en la otra). «+ Nueva wallet»
+         abre el campo del nombre: la wallet se crea al guardar. Los nombres entran siempre como texto (hoja.js: fichasWallet). -->
     <div class="h-wallet" id="h-wallet-caja" hidden>
-      <label class="h-wallet-l" id="h-wallet-sel-l" for="h-wallet">Wallet <select id="h-wallet"></select></label>
-      <button type="button" class="enlace" id="h-wallet-mas" hidden>Usar otra wallet…</button>
+      <div class="h-wal-fila" id="h-de-caja" hidden>
+        <p class="h-wal-cab" id="h-de-l">De</p>
+        <div class="h-fichas" id="h-de" role="radiogroup" aria-labelledby="h-de-l"></div>
+      </div>
+      <div class="h-wal-fila" id="h-a-caja">
+        <p class="h-wal-cab" id="h-a-l">Wallet</p>
+        <div class="h-fichas" id="h-a" role="radiogroup" aria-labelledby="h-a-l"></div>
+      </div>
+      <p class="h-nota" id="h-wal-sola" hidden>Solo tienes «Mi wallet». Para mover sats a otra, toca «+ Nueva wallet» y ponle nombre.</p>
       <label class="h-wallet-l" id="h-wallet-nueva-l" for="h-wallet-nueva" hidden>Nombre de la wallet nueva
         <input id="h-wallet-nueva" type="text" maxlength="24" autocomplete="off" placeholder="Por ejemplo: Ledger">
       </label>
@@ -661,6 +671,13 @@
     <label class="h-sats"><span id="h-sats-l">Sats que recibiste</span>
       <input id="h-sats" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="hc-uno hc-pie">
     </label>
+    <!-- (70) Entre wallets, la comisión de red va a la vista: sale de la wallet de origen y baja el saldo (el servidor la anota como gasto). -->
+    <div class="h-com-e" id="h-com-e" hidden>
+      <label class="h-usd">Comisión de red pagada (sats)
+        <input id="h-com-e-in" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="h-com-e-ay">
+      </label>
+      <p class="h-nota" id="h-com-e-ay">Si la pagaste, sale de la wallet de origen y baja tu saldo (queda como gasto).</p>
+    </div>
     <button type="button" class="enlace h-habitual" id="h-habitual" hidden></button>
     <button type="button" class="enlace h-habitual" id="h-repetir" hidden></button>
     <!-- Una respuesta (campamento 18): los dólares y cómo queda el saldo, en un renglón. El resto (la regla de la etapa con el «Tú» fantasma,

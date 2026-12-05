@@ -87,6 +87,11 @@ function cotaDe(cotas, mes) {
 }
 /** «Traslado a tu wallet»; con más de una wallet, a cuál («a «Ledger»»; la principal, «Mi wallet»). */
 function textoTraslado(t, aW) {
+  if (t.sentido === 'entre_wallets') {
+    // (70) Entre wallets: «Mi wallet → Ledger», cada una en su etiqueta (la flecha se lee «a»), y su comisión de red si la hubo.
+    const et = (id) => `<span class="f-wal">${esc(nombreWallet(S.wallets, id ?? 0))}</span>`;
+    return `Entre wallets · ${et(t.wallet_id)}<span aria-hidden="true"> → </span><span class="sr"> a </span>${et(t.wallet_destino_id)}${t.comision ? ` · ${entero(t.comision)} sats de comisión` : ''}`;
+  }
   const w = !S.wallets.length && !t.wallet_id ? 'tu wallet' : (t.wallet_id ? `«${esc(nombreWallet(S.wallets, t.wallet_id))}»` : 'Mi wallet');
   return aW ? `Traslado a ${w}` : `Traslado de ${w} al exchange`;
 }
@@ -437,7 +442,7 @@ function pintarTabla() {
     const venta = m.tipo === 'venta';
     const v = trasl ? null : venta ? c.realizada : S.precio ? (S.precio / c.precio - 1) * 100 : null;
     const fecha = esAdmin() && !trasl ? `<button type="button" class="enlace dt-edit" data-id="${c.id}">${fechaLarga(m.fecha)}<span class="sr"> (editar)</span></button>` : fechaLarga(m.fecha);
-    const tipo = trasl ? (c.sentido === 'a_wallet' ? 'Traslado a wallet' : 'Traslado al exchange') : venta ? 'Venta o gasto' : `${c.extra ? 'Compra extra' : 'Compra'}${c.destino === 'billetera' ? ' a billetera' : ''}`;
+    const tipo = trasl ? (c.sentido === 'a_wallet' ? 'Traslado a wallet' : c.sentido === 'entre_wallets' ? `Entre wallets: ${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))} → ${esc(nombreWallet(S.wallets, c.wallet_destino_id ?? 0))}` : 'Traslado al exchange') : venta ? 'Venta o gasto' : `${c.extra ? 'Compra extra' : 'Compra'}${c.destino === 'billetera' ? ' a billetera' : ''}`;
     return `<tr><th scope="row">${fecha}</th><td>${tipo}</td><td class="num">${venta ? '−' : trasl ? `${ico('traslado')} ` : '+'}${entero(m.sats)}</td>` +
       `<td class="num">${trasl ? '' : usd(m.monto)}</td><td class="num">${trasl ? '' : usd0(c.precio)}</td>` +
       `<td class="num"${v == null ? '' : ` data-tono="${v >= 0 ? 'sube' : 'baja'}"`}>${v == null ? '' : venta ? usdSigno(v) : pct(v)}</td>` +

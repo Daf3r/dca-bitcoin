@@ -10,6 +10,18 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    // (70) Traslados entre wallets (migración 22), con su comisión de red. Resume la primera frase de la anterior (método de compra), por
+    // si salen casi a la vez.
+    id: '2026-12-zp',
+    items: [
+      'Un traslado ya puede ir de una wallet a otra, como de «Mi wallet» a «Ledger», sin pasar por Quantfury.',
+      'La comisión de red de ese envío sale de la wallet de origen y baja el saldo.',
+      'La lista y el comprobante dicen de dónde a dónde: «Mi wallet → Ledger».',
+      'Al anotar un traslado, las wallets se escogen con un toque.',
+      'Cada compra dice dónde quedaron los sats: en Quantfury o directo en la billetera.',
+    ],
+  },
+  {
     // Método de compra: Quantfury o billetera (`compras.destino`). Resume también la entrada anterior (campamento 69), que salió casi a la vez.
     id: '2026-12-zo',
     items: [
