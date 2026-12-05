@@ -901,9 +901,8 @@ html[data-efectos="todos"] .semanas.entra i { animation: sem-entra 0.45s ease-ou
 /* (70) Las wallets como fichas que se escogen (en un traslado: «Wallet», o «De» y «A» entre wallets). Un solo estilo para todas: chip suave,
    la elegida en la píldora de tinta de los selectores; 48 px de toque; se envuelven en varias líneas. El punto es el color de esa wallet en
    «Dónde están tus sats» (el nombre manda). La apagada (la elegida en la otra fila) se ve tenue y lo dice a los lectores de pantalla. */
-.h-wal-fila { display: grid; gap: 6px; }
-.h-wal-fila[hidden] { display: none; }
 .h-wal-cab { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--txt2); }
+.h-fichas + .h-wal-cab { margin-top: 4px; }
 .h-fichas { display: flex; flex-wrap: wrap; gap: 8px; }
 .h-ficha {
   display: inline-flex; align-items: center; gap: 6px; min-height: var(--toque); max-width: 100%; padding: 4px 14px; border: 0; border-radius: 999px;
@@ -924,7 +923,6 @@ html[data-efectos="todos"] .semanas.entra i { animation: sem-entra 0.45s ease-ou
 @media (hover: hover) { .h-ficha:not([aria-checked="true"]):not([aria-disabled="true"]):hover { background-color: color-mix(in srgb, var(--naranja) 12%, var(--s2)); } }
 .h-com-e { margin-top: 8px; }
 .h-com-e[hidden] { display: none; }
-.h-com-e .h-nota { margin-top: 4px; color: var(--txt2); }
 /* (70) Tus compras en Quantfury, en la hoja de un traslado a tu wallet: una fila por compra con su casilla (la de la app), la fecha y los
    sats a la derecha. Plegable: cerrada en el teléfono (así «Guardar» y la fecha quedan cerca) y abierta en pantallas anchas, y se recuerda. */
 .h-qf[hidden], .h-qf [hidden] { display: none; }

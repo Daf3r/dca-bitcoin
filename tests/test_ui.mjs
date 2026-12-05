@@ -10665,7 +10665,7 @@ try {
       // Solo con «Mi wallet»: una frase lo explica y «+ Nueva wallet» destaca
       await abrirEntre();
       ok((await p.innerText('#h-sentido button[data-sentido="entre_wallets"]')).includes('Entre mis wallets'), 'el traslado tiene una tercera opción «Entre mis wallets»');
-      ok(await p.locator('#h-wal-sola').isVisible() && /Solo tienes «Mi wallet»/.test(await p.innerText('#h-wal-sola')), 'con una sola wallet, una frase lo explica');
+      ok(/^Solo tienes «Mi wallet»\. Para mover sats a otra, toca «\+ Nueva wallet» y ponle nombre\.$/.test(await p.innerText('#hc-uno')), 'con una sola wallet, una frase lo explica');
       ok(await p.locator('#h-a [data-v="nueva"]').evaluate((b) => b.classList.contains('destaca')), 'y «+ Nueva wallet» destaca');
       ok(await p.locator('#guardar').isDisabled(), 'sin otra wallet no se puede guardar');
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
@@ -10688,7 +10688,7 @@ try {
       ok(/es la de «De»/.test(await p.locator('#h-a [data-v=""]').textContent()), 'la ficha apagada dice por qué (texto accesible)');
       ok(new RegExp(`${parte.toLocaleString('en-US')} sats`).test(await p.innerText('#h-de [data-v=""]')), 'cada ficha enseña sus sats');
       ok(await p.$$eval('#h-de [role="radio"], #h-a [role="radio"]', (bs) => bs.every((b) => b.getBoundingClientRect().height >= 47.5)), 'las fichas miden 48 px');
-      ok(!(await p.locator('#h-wal-sola').isVisible()), 'con dos wallets no sale la frase de una sola');
+      ok(!/Solo tienes/.test(await p.innerText('#hc-uno')) && /si pagaste comisión de red, sale de «Mi wallet» y baja tu saldo/.test(await p.innerText('#hc-uno')), 'con dos wallets no sale la frase de una sola, y la ayuda dice de dónde sale la comisión');
       // Teclado: las flechas pasan a la siguiente que se puede escoger (saltan la apagada)
       await p.focus('#h-a [aria-checked="true"]');
       await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150);

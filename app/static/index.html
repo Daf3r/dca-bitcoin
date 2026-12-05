@@ -655,15 +655,10 @@
          con el exchange, una fila («Wallet»); entre wallets, dos («De» y «A»: la elegida en una queda apagada en la otra). «+ Nueva wallet»
          abre el campo del nombre: la wallet se crea al guardar. Los nombres entran siempre como texto (hoja.js: fichasWallet). -->
     <div class="h-wallet" id="h-wallet-caja" hidden>
-      <div class="h-wal-fila" id="h-de-caja" hidden>
-        <p class="h-wal-cab" id="h-de-l">De</p>
-        <div class="h-fichas" id="h-de" role="radiogroup" aria-labelledby="h-de-l"></div>
-      </div>
-      <div class="h-wal-fila" id="h-a-caja">
-        <p class="h-wal-cab" id="h-a-l">Wallet</p>
-        <div class="h-fichas" id="h-a" role="radiogroup" aria-labelledby="h-a-l"></div>
-      </div>
-      <p class="h-nota" id="h-wal-sola" hidden>Solo tienes «Mi wallet». Para mover sats a otra, toca «+ Nueva wallet» y ponle nombre.</p>
+      <p class="h-wal-cab" id="h-de-l" hidden>De</p>
+      <div class="h-fichas" id="h-de" role="radiogroup" aria-labelledby="h-de-l" hidden></div>
+      <p class="h-wal-cab" id="h-a-l">Wallet</p>
+      <div class="h-fichas" id="h-a" role="radiogroup" aria-labelledby="h-a-l"></div>
       <label class="h-wallet-l" id="h-wallet-nueva-l" for="h-wallet-nueva" hidden>Nombre de la wallet nueva
         <input id="h-wallet-nueva" type="text" maxlength="24" autocomplete="off" placeholder="Por ejemplo: Ledger">
       </label>
@@ -671,13 +666,11 @@
     <label class="h-sats"><span id="h-sats-l">Sats que recibiste</span>
       <input id="h-sats" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="hc-uno hc-pie">
     </label>
-    <!-- (70) Entre wallets, la comisión de red va a la vista: sale de la wallet de origen y baja el saldo (el servidor la anota como gasto). -->
-    <div class="h-com-e" id="h-com-e" hidden>
-      <label class="h-usd">Comisión de red pagada (sats)
-        <input id="h-com-e-in" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="h-com-e-ay">
-      </label>
-      <p class="h-nota" id="h-com-e-ay">Si la pagaste, sale de la wallet de origen y baja tu saldo (queda como gasto).</p>
-    </div>
+    <!-- (70) Entre wallets, la comisión de red va a la vista: sale de la wallet de origen y baja el saldo (el servidor la anota como gasto).
+         Lo explica la ayuda de los sats (#hc-uno), sin un párrafo más: la página va justa de nodos (prueba de mil compras). -->
+    <label class="h-usd h-com-e" id="h-com-e" hidden>Comisión de red pagada (sats)
+      <input id="h-com-e-in" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="hc-uno">
+    </label>
     <button type="button" class="enlace h-habitual" id="h-habitual" hidden></button>
     <button type="button" class="enlace h-habitual" id="h-repetir" hidden></button>
     <!-- Una respuesta (campamento 18): los dólares y cómo queda el saldo, en un renglón. El resto (la regla de la etapa con el «Tú» fantasma,

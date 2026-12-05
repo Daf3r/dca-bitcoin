@@ -367,13 +367,12 @@ function pintarSelectorWallet(tras) {
   if (H.walletDe !== '' && !activas.some((w) => String(w.id) === H.walletDe)) H.walletDe = '';
   const efectivos = trasladosEfectivos(S.traslados, S.compras);
   const partes = ubicacionSats(efectivos, R.sats, S.wallets).partes;
-  $('h-de-caja').hidden = !entre;
+  $('h-de-l').hidden = $('h-de').hidden = !entre;
   if (entre) fichasWallet($('h-de'), { elegida: H.walletDe, apagada: H.wallet, razon: 'es la de «A»', efectivos, partes });
   // Con el exchange y sin otras wallets, sacar al exchange solo puede ser de «Mi wallet»: no hace falta escoger.
-  $('h-a-caja').hidden = sale && !activas.length;
+  $('h-a-l').hidden = $('h-a').hidden = sale && !activas.length;
   $('h-a-l').textContent = entre ? 'A' : 'Wallet';
   fichasWallet($('h-a'), { elegida: H.wallet, apagada: entre ? H.walletDe : null, razon: 'es la de «De»', nueva: !sale, destaca: entre && !activas.length, efectivos, partes });
-  $('h-wal-sola').hidden = !(entre && !activas.length && H.wallet !== 'nueva');
   $('h-wallet-nueva-l').hidden = H.wallet !== 'nueva';
 }
 /** (70) Escoger una ficha: con el dedo, el ratón, Espacio o Enter; las flechas pasan a la siguiente que se pueda escoger (y la escogen). */
@@ -525,8 +524,9 @@ function pintarHojaEntre(d) {
   $('hc-uno').dataset.resp = '';
   $('hc-pie').hidden = true;
   $('h-cambia').hidden = true;
-  $('hc-uno').textContent = misma ? `Elige a qué wallet van (en ${nombreDe} hay ${entero(enDe)} sats).`
-    : !d ? (enDe ? `En ${nombreDe} hay ${entero(enDe)} sats. Escribe los que llegaron a ${nombreA}.` : `En ${nombreDe} no hay sats para mover.`)
+  // (70) Con una sola wallet, la ayuda lo explica; sin cifra, dice también de dónde sale la comisión de red (el campo va sin párrafo propio).
+  $('hc-uno').textContent = misma ? (walletsActivas().length ? `Elige a qué wallet van (en ${nombreDe} hay ${entero(enDe)} sats).` : 'Solo tienes «Mi wallet». Para mover sats a otra, toca «+ Nueva wallet» y ponle nombre.')
+    : !d ? (enDe ? `En ${nombreDe} hay ${entero(enDe)} sats. Escribe los que llegaron a ${nombreA}; si pagaste comisión de red, sale de ${nombreDe} y baja tu saldo.` : `En ${nombreDe} no hay sats para mover.`)
       : falla ? `No tienes tantos sats en ${nombreDe}: tienes ${entero(enDe)}${com.sats ? ` y saldrían ${entero(sale)} con la comisión` : ''}.`
         : com.sinPrecio ? 'Sin precio ahora no se puede anotar la comisión: vuelve a intentarlo cuando cargue el precio.'
           : (com.sats ? `Saldrán ${entero(sale)} sats de ${nombreDe}: llegan ${entero(d.sats)} a ${nombreA} y ${entero(com.sats)} de comisión.`
