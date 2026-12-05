@@ -3802,4 +3802,42 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   const R1 = L69.resumen(compras, null, '2026-01-10');
   ok(R1.sats === 10_000 && R1.inv === 5, 'el resumen no mira los traslados (saldo e invertido iguales)');
 }
+// (70) Detalle de cada wallet: todo lo que entró y salió, con el saldo corrido
+{
+  const c = (id, fecha, sats, extra = {}) => ({ id, fecha, monto: sats / 1000, precio: 100_000_000, sats, tipo: 'compra', destino: 'billetera', ...extra });
+  const entre = (id, fecha, sats, comision, de = null, a = 1) => ({ id, fecha, sats, sentido: 'entre_wallets', wallet_id: de, wallet_destino_id: a, comision });
+  // El caso del dueño: compras a la billetera que suman 1,658,518 y cuatro traslados a otra wallet con su comisión de red
+  const cs = [c(1, '2026-11-01', 500_000), c(2, '2026-11-08', 600_000), c(3, '2026-11-15', 558_518), c(4, '2026-11-20', 9_999, { tipo: 'venta', destino: 'exchange' })];
+  const tr = [entre(11, '2026-11-02', 250_000, 752), entre(12, '2026-11-09', 250_000, 270), entre(13, '2026-11-16', 250_000, 372), entre(14, '2026-11-30', 906_704, 420)];
+  const mi = L69.movimientosDeWallet(tr, cs, 0), otra = L69.movimientosDeWallet(tr, cs, 1);
+  eq([mi.total, otra.total], [0, 1_656_704], 'detalle: Mi wallet termina en 0 y la otra en 1,656,704 (el caso del dueño)');
+  eq(mi.lineas.map((l) => [l.fecha, l.que, l.sats, l.saldo, l.clave]), [
+    ['2026-11-01', 'compra', 500_000, 500_000, 'c1'], ['2026-11-02', 'sale', -250_752, 249_248, 't11'],
+    ['2026-11-08', 'compra', 600_000, 849_248, 'c2'], ['2026-11-09', 'sale', -250_270, 598_978, 't12'],
+    ['2026-11-15', 'compra', 558_518, 1_157_496, 'c3'], ['2026-11-16', 'sale', -250_372, 907_124, 't13'],
+    ['2026-11-30', 'sale', -907_124, 0, 't14']], 'detalle: cada compra a la billetera suma, cada salida resta lo que llegó más la comisión, con el saldo corrido');
+  eq([mi.lineas[1].llegan, mi.lineas[1].comision, mi.lineas[1].otra], [250_000, 752, 1], 'detalle: la salida dice cuánto llegó, la comisión y a qué wallet');
+  eq(otra.lineas.map((l) => [l.que, l.sats, l.saldo, l.otra, 'comision' in l]), [['llega', 250_000, 250_000, 0, false], ['llega', 250_000, 500_000, 0, false], ['llega', 250_000, 750_000, 0, false], ['llega', 906_704, 1_656_704, 0, false]], 'detalle: en la otra wallet, cada llegada suma lo que llegó (sin la comisión) y dice de dónde');
+  eq([mi.primeraBajoCero, otra.primeraBajoCero], [-1, -1], 'detalle: nada queda bajo cero');
+  ok(!mi.lineas.some((l) => l.clave === 'c4'), 'detalle: una venta no es una línea de la wallet');
+  // Un retiro de Quantfury y uno a la wallet nueva (los traslados con el exchange y entre wallets juntos)
+  const qf = [c(1, '2026-01-01', 100_000, { destino: 'exchange' }), c(2, '2026-01-02', 50_000, { destino: 'exchange' }), c(3, '2026-01-03', 20_000)];
+  const tq = [{ id: 1, fecha: '2026-01-05', sats: 150_000, sentido: 'a_wallet', wallet_id: null }, entre(2, '2026-01-06', 60_000, 200, null, 7),
+    { id: 3, fecha: '2026-01-07', sats: 10_000, sentido: 'a_exchange', wallet_id: 7 }, { id: 4, fecha: '2026-01-03', sats: 5_000, sentido: 'a_wallet', wallet_id: 7 }];
+  const m0 = L69.movimientosDeWallet(tq, qf, null), m7 = L69.movimientosDeWallet(tq, qf, 7);
+  eq(m0.lineas.map((l) => [l.que, l.sats, l.saldo, l.clave]), [['compra', 20_000, 20_000, 'c3'], ['a_wallet', 150_000, 170_000, 't1'], ['sale', -60_200, 109_800, 't2']], 'detalle: con un retiro de Quantfury (+) y la salida a la wallet nueva (−), en orden de fecha');
+  eq(m7.lineas.map((l) => [l.fecha, l.que, l.sats, l.saldo]), [['2026-01-03', 'a_wallet', 5_000, 5_000], ['2026-01-06', 'llega', 60_000, 65_000], ['2026-01-07', 'a_exchange', -10_000, 55_000]], 'detalle: la wallet nueva, con su traslado al exchange (−)');
+  // El total es siempre lo que la tarjeta cuenta antes de recortar, para cada wallet
+  for (const [t, cc, ids] of [[tr, cs, [0, 1]], [tq, qf, [0, 7]]]) {
+    for (const i of ids) eq(L69.movimientosDeWallet(t, cc, i).total, L69.walletNetoDe(L69.trasladosEfectivos(t, cc), i), `detalle: el total de la wallet ${i} es walletNetoDe con los traslados efectivos`);
+  }
+  // Si ya vienen los virtuales, no cuentan dos veces; mismo día, la compra a la billetera va antes que el traslado
+  eq(L69.movimientosDeWallet(L69.trasladosEfectivos(tr, cs), cs, 0).total, 0, 'detalle: con los virtuales ya puestos no cuenta dos veces');
+  const dia = L69.movimientosDeWallet([entre(1, '2026-02-01', 900, 100)], [c(5, '2026-02-01', 1_000)], 0);
+  eq(dia.lineas.map((l) => [l.que, l.saldo]), [['compra', 1_000], ['sale', 0]], 'detalle: el mismo día, primero la compra a la billetera');
+  // Lo que no cuadra: una salida de más deja la wallet bajo cero y se dice en qué línea; la tarjeta, en cambio, recorta a cero
+  const mal = L69.movimientosDeWallet([entre(1, '2026-02-02', 2_000, 72)], [c(5, '2026-02-01', 1_000)], 0);
+  eq([mal.total, mal.primeraBajoCero, L69.ubicacionSats(L69.trasladosEfectivos([entre(1, '2026-02-02', 2_000, 72)], [c(5, '2026-02-01', 1_000)]), 1_000).partes[0].sats], [-1_072, 1, 0], 'detalle: una salida de más queda bajo cero y se marca la línea; la tarjeta enseña 0');
+  eq([L69.movimientosDeWallet(null, null).lineas, L69.movimientosDeWallet([], [], 3).total], [[], 0], 'detalle: sin nada, ninguna línea y total 0');
+}
 console.log(`OK ${n} comprobaciones`);

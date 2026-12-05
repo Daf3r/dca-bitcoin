@@ -956,6 +956,35 @@ html[data-efectos="todos"] .semanas.entra i { animation: sem-entra 0.45s ease-ou
 .ubicacion.vacia > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ubicacion.vacia .ub-pista { flex: 1 1 0; min-width: min(9rem, 100%); padding: 8px 0; text-wrap: balance; }
 .ubicacion.vacia #ub-anotar { padding: 0 12px 0 0; white-space: nowrap; } /* si baja de renglón, alineado con la pregunta */
+/* (70) Cada wallet de la tarjeta es un `.enlace` que abre su detalle: tinta con subrayado naranja y 48 px de toque. Las filas se juntan
+   (sin hueco entre ellas) para que la tarjeta no crezca: el toque de 48 px ya les da el aire. */
+.ub-lista:has(.ub-ver) { gap: 0; }
+.ub-lista:has(.ub-ver) > div { align-items: center; }
+.ub-lista:has(.ub-ver) > div:last-child { min-height: 40px; }
+.ub-ver { gap: 8px; text-align: left; overflow-wrap: anywhere; }
+.ub-ver span { min-width: 0; }
+
+/* (70) El detalle de una wallet (`reportes.js: abrirDetalleWallet`): un diálogo con la lista que se desplaza y «Cerrar» siempre a mano. */
+.d-wallet { width: min(calc(100vw - 24px), 28rem); max-height: calc(100dvh - 32px); padding: 18px 16px 14px; flex-direction: column; }
+.d-wallet[open] { display: flex; } /* solo abierto: un `display` en la regla base taparía el `display: none` de un diálogo cerrado */
+.d-wallet h2 { overflow-wrap: anywhere; }
+.d-wallet .dw-res { margin: 6px 0 10px; font-size: 0.9375rem; }
+.dw-lista { flex: 1 1 auto; min-height: 6rem; overflow-y: auto; margin: 0 -8px; padding: 0; list-style: none; border-top: 1px solid var(--linea); overscroll-behavior: contain; }
+.dw-lista li { border-bottom: 1px solid var(--linea); }
+.dw-linea { display: grid; gap: 2px; width: 100%; min-height: var(--toque); padding: 8px; border: 0; border-radius: 10px; background: none; color: var(--txt); font: inherit; text-align: left; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .dw-linea:hover { background: color-mix(in srgb, var(--naranja) 10%, transparent); } }
+.dw-linea:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: -3px; }
+.dw-arriba, .dw-abajo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; }
+.dw-que { flex: 1 1 9rem; font-weight: 600; overflow-wrap: anywhere; min-width: 0; } /* baja la cifra a su renglón antes que partir el texto en columnitas */
+.dw-sats { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dw-abajo { font-size: 0.875rem; color: var(--txt2); }
+.dw-det { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
+.dw-queda { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dw-linea[data-bajo] .dw-queda { color: var(--txt); font-weight: 650; }
+.dw-nota { margin-top: 4px; padding-left: 10px; border-left: 3px solid var(--txt3); font-size: 0.875rem; color: var(--txt); }
+.d-wallet .dw-total { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin: 10px 0 12px; color: var(--txt); font-weight: 600; font-variant-numeric: tabular-nums; }
+.dw-total[hidden] { display: none; }
+.dw-recorte { flex-basis: 100%; margin-top: 4px; font-size: 0.875rem; font-weight: 400; color: var(--txt2); }
 .hoja-calc .costo[data-tono="sube"] { font-weight: 600; }
 html[data-ganancia="color"] .hoja-calc .costo[data-tono="sube"] { color: var(--sube); }
 .hoja-error { color: var(--baja); font-weight: 600; font-size: 0.875rem; }

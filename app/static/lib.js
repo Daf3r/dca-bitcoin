@@ -826,6 +826,64 @@ export function comprasEnExchange(compras, traslados, saldo, wallets = []) {
   return out;
 }
 
+/**
+ * Una línea del detalle de una wallet (`movimientosDeWallet`).
+ * @typedef {object} LineaWallet
+ * @property {string} fecha AAAA-MM-DD
+ * @property {'compra'|'a_wallet'|'a_exchange'|'sale'|'llega'} que `compra`: una compra anotada en la billetera (el traslado virtual);
+ *   `a_wallet`/`a_exchange`: un traslado con el exchange; `sale`/`llega`: las dos piernas de uno entre wallets
+ * @property {number} sats con signo: lo que suma o resta a esta wallet
+ * @property {number} saldo lo que queda en esta wallet tras esta línea (puede ser negativo: así se ve dónde dejó de cuadrar)
+ * @property {string} clave el movimiento que la origina, como en la lista: `c<id>` (una compra) o `t<id>` (un traslado anotado)
+ * @property {number} [llegan] entre wallets: los sats que llegaron a destino
+ * @property {number} [comision] entre wallets, en la que sale: la comisión de red, que salió también de aquí
+ * @property {number} [otra] entre wallets: el id de la otra wallet (0 = «Mi wallet»)
+ */
+/**
+ * (70) Todo lo que entró y salió de una wallet, de lo más antiguo a lo más reciente, con el saldo corrido: para encontrar la línea que no
+ * cuadra. Usa las mismas piezas que la tarjeta «Dónde están tus sats» (`trasladosEfectivos` y `piernas`), así que el último saldo es
+ * `walletNetoDe(trasladosEfectivos(traslados, compras), id)`. Ojo: la tarjeta recorta (ninguna wallet bajo cero y, entre todas, no más
+ * que el saldo: `ubicacionSats`); este total no, para que se vea lo que de verdad suman las líneas. Mismo día: primero las compras a la
+ * billetera (como en el servidor, sus ids negativos van antes) y después los traslados por id.
+ * @param {Traslado[]|null|undefined} traslados los anotados (si vinieran ya los virtuales, no se cuentan dos veces)
+ * @param {Movimiento[]|null|undefined} compras los movimientos vigentes
+ * @param {number|null} [id] la wallet (0 o null = «Mi wallet»)
+ * @returns {{ lineas: LineaWallet[], total: number, primeraBajoCero: number }} `primeraBajoCero`: el índice de la primera línea que deja
+ *   el saldo por debajo de cero, o −1
+ */
+export function movimientosDeWallet(traslados, compras, id = 0) {
+  const w = id ?? 0;
+  const anotados = (traslados ?? []).filter((t) => !(/** @type {{ virtual?: boolean }} */ (t)).virtual && !(t.id < 0));
+  const orden = (/** @type {Traslado} */ a, /** @type {Traslado} */ b) => {
+    if (a.fecha !== b.fecha) return a.fecha < b.fecha ? -1 : 1;
+    if ((a.id < 0) !== (b.id < 0)) return a.id < 0 ? -1 : 1;
+    return Math.abs(a.id) - Math.abs(b.id);
+  };
+  const todos = [...trasladosEfectivos(anotados, compras)].sort(orden);
+  /** @type {LineaWallet[]} */
+  const lineas = [];
+  let saldo = 0, primeraBajoCero = -1;
+  for (const t of todos) {
+    const ps = piernas([t]);
+    ps.forEach((p, i) => {
+      if (p.wallet !== w) return;
+      saldo += p.sats;
+      const entre = t.sentido === 'entre_wallets';
+      const que = t.id < 0 ? 'compra' : entre ? (i === 0 ? 'sale' : 'llega') : t.sentido;
+      /** @type {LineaWallet} */
+      const l = { fecha: t.fecha, que: /** @type {LineaWallet['que']} */ (que), sats: p.sats, saldo, clave: t.id < 0 ? `c${-t.id}` : `t${t.id}` };
+      if (entre) {
+        l.llegan = t.sats;
+        l.otra = ps[1 - i].wallet;
+        if (i === 0 && t.comision) l.comision = t.comision;
+      }
+      if (saldo < 0 && primeraBajoCero < 0) primeraBajoCero = lineas.length;
+      lineas.push(l);
+    });
+  }
+  return { lineas, total: saldo, primeraBajoCero };
+}
+
 /** Índice del punto de la serie para una fecha; si cae después de la última vela, la última. */
 export function ubicar(fecha, serie) {
   if (!serie.length || fecha < serie[0].fecha) return -1;

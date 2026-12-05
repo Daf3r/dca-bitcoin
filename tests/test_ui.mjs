@@ -10808,6 +10808,105 @@ try {
     }
   });
 
+  // ---------------------------------------------------------------- (70) detalle de cada wallet: lo que entró y salió, con el saldo corrido
+  await bloque(async () => {
+    const srv = await servidor('vacio');
+    try {
+      const prep = () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } };
+      const cerrar = async (p) => {
+        if (await p.locator('#d-novedades[open]').count()) { await p.click('#nov-ok'); await p.waitForTimeout(300); }
+        if (await p.locator('#d-cambios[open]').count()) { await p.click('#cam-ok'); await p.waitForTimeout(300); }
+        if (await p.locator('#d-avisos').isVisible()) { await p.click('#da-no'); await p.waitForTimeout(300); }
+      };
+      const { ctx, p, consola } = await entrar(navegador, srv, ADMIN, { viewport: { width: 390, height: 844 } }, prep);
+      await cerrar(p);
+      // El caso del dueño: tres compras a la billetera (1,658,518 sats) y cuatro traslados a otra wallet con su comisión de red
+      const ledger = await p.evaluate(async () => {
+        const h = { 'Content-Type': 'application/json', 'X-Libro': '1' };
+        const dia = (n) => { const d = new Date(Date.now() - n * 864e5); return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' }).format(d); };
+        const w = await (await fetch('/api/wallets', { method: 'POST', headers: h, body: JSON.stringify({ nombre: 'Ledger' }) })).json();
+        for (const [n, sats] of [[20, 500_000], [13, 600_000], [6, 558_518]]) {
+          await fetch('/api/compras', { method: 'POST', headers: h, body: JSON.stringify({ fecha: dia(n), monto: sats / 1000, sats, tipo: 'compra', destino: 'billetera' }) });
+        }
+        for (const [n, sats, comision] of [[19, 250_000, 752], [12, 250_000, 270], [5, 250_000, 372], [1, 906_704, 420]]) {
+          await fetch('/api/traslados', { method: 'POST', headers: h, body: JSON.stringify({ fecha: dia(n), sats, sentido: 'entre_wallets', wallet_id: null, wallet_destino_id: w.id, comision, comision_monto: comision / 1000 }) });
+        }
+        return w.id;
+      });
+      await p.reload(); await p.waitForTimeout(2500); await cerrar(p);
+      const vers = await p.$$eval('#ubicacion .ub-ver', (bs) => bs.map((b) => [b.tagName, b.dataset.wallet, b.closest('dt').textContent.trim(), b.getAttribute('aria-label'), b.getBoundingClientRect().height >= 47.5, b.classList.contains('enlace')]));
+      eq(vers, [['BUTTON', '0', 'Mi wallet', 'Mi wallet: ver lo que entró y salió', true, true], ['BUTTON', String(ledger), 'Ledger', 'Ledger: ver lo que entró y salió', true, true]], 'detalle: cada wallet de la tarjeta es un botón (.enlace) de 48 px con su nombre');
+      const cifra = (sel) => p.$eval(sel, (d) => d.innerText.split(' sats')[0].trim());
+      const enTarjeta = [await cifra('#ub-w'), await cifra(`#ubicacion .ub-extra dd`)];
+      eq(enTarjeta, ['0', '1,656,704'], 'la tarjeta: Mi wallet en 0 y Ledger con 1,656,704');
+      // Mi wallet: siete líneas, del más antiguo al más reciente, con el saldo corrido
+      await p.click('#ubicacion .ub-ver[data-wallet="0"]'); await p.waitForTimeout(300);
+      ok(await p.locator('#d-wallet[open]').count() === 1, 'detalle: tocar «Mi wallet» abre su detalle');
+      eq(await p.evaluate(() => { const d = document.getElementById('d-wallet'); return [d.getAttribute('aria-labelledby'), document.getElementById(d.getAttribute('aria-labelledby')).textContent]; }), ['dw-t', 'Mi wallet'], 'detalle: el diálogo se llama como la wallet');
+      const lineas = await p.$$eval('#dw-lista .dw-linea', (bs) => bs.map((b) => [b.querySelector('.dw-que').textContent, b.querySelector('.dw-sats').textContent, b.querySelector('.dw-queda').textContent]));
+      eq(lineas, [['Compra en la billetera', '+500,000 sats', 'quedan 500,000'], ['Entre wallets, a Ledger', '−250,752 sats', 'quedan 249,248'],
+        ['Compra en la billetera', '+600,000 sats', 'quedan 849,248'], ['Entre wallets, a Ledger', '−250,270 sats', 'quedan 598,978'],
+        ['Compra en la billetera', '+558,518 sats', 'quedan 1,157,496'], ['Entre wallets, a Ledger', '−250,372 sats', 'quedan 907,124'],
+        ['Entre wallets, a Ledger', '−907,124 sats', 'quedan 0']], 'detalle: cada compra suma y cada salida resta lo que llegó más la comisión, con lo que queda');
+      ok(/llegaron 250,000 y 752 de comisión de red/.test(await p.innerText('#dw-lista li:nth-child(2)')), 'detalle: la salida dice cuánto llegó y cuánto fue comisión');
+      eq((await p.innerText('#dw-total')).replace(/\s+/g, ' ').trim(), 'Total 0 sats', 'detalle: el total coincide con la tarjeta (0)');
+      ok(await p.$$eval('#dw-lista .dw-linea, #dw-cerrar', (bs) => bs.every((b) => b.getBoundingClientRect().height >= 47.5)), 'detalle: cada línea y «Cerrar» miden 48 px o más');
+      ok(await p.$$eval('#dw-lista .dw-sats', (bs) => bs.every((b) => getComputedStyle(b).color === getComputedStyle(document.querySelector('#dw-t')).color)), 'detalle: las salidas en tinta, sin color de alarma');
+      // Una línea abre su comprobante encima; al cerrarlo se vuelve a esa línea
+      await p.click('#dw-lista li:nth-child(2) .dw-linea'); await p.waitForTimeout(500);
+      ok(/Comisión de red 752 sats/.test((await p.innerText('#d-comp')).replace(/\s+/g, ' ')) && await p.locator('#d-wallet[open]').count() === 1, 'detalle: la línea abre el comprobante de ese traslado encima del detalle');
+      await p.click('#cp-cerrar'); await p.waitForTimeout(300);
+      eq(await p.evaluate(() => [document.getElementById('d-wallet').open, document.activeElement?.querySelector('.dw-que')?.textContent, document.activeElement?.closest('li') === document.querySelector('#dw-lista li:nth-child(2)')]), [true, 'Entre wallets, a Ledger', true], 'detalle: al cerrar el comprobante, el foco vuelve a la línea');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      eq(await p.evaluate(() => [document.getElementById('d-wallet').open, document.activeElement?.dataset.wallet]), [false, '0'], 'detalle: Escape lo cierra y el foco vuelve a «Mi wallet» en la tarjeta');
+      // Ledger: cuatro llegadas y el total de la tarjeta
+      await p.click(`#ubicacion .ub-ver[data-wallet="${ledger}"]`); await p.waitForTimeout(300);
+      eq(await p.$$eval('#dw-lista .dw-linea', (bs) => bs.map((b) => [b.querySelector('.dw-que').textContent, b.querySelector('.dw-sats').textContent])), [['Entre wallets, de Mi wallet', '+250,000 sats'], ['Entre wallets, de Mi wallet', '+250,000 sats'], ['Entre wallets, de Mi wallet', '+250,000 sats'], ['Entre wallets, de Mi wallet', '+906,704 sats']], 'detalle: en Ledger, cada llegada suma lo que llegó y dice de dónde');
+      eq((await p.innerText('#dw-total')).replace(/\s+/g, ' ').trim(), `Total ${enTarjeta[1]} sats`, 'detalle: el total de Ledger coincide con la tarjeta');
+      await p.click('#dw-cerrar'); await p.waitForTimeout(300);
+      // Desde una compra: «Editar» cierra el detalle y abre la hoja de esa compra (no queda inerte detrás de un diálogo)
+      await p.click('#ubicacion .ub-ver[data-wallet="0"]'); await p.waitForTimeout(300);
+      ok(/editarlo o anularlo/.test(await p.innerText('#dw-res')), 'detalle: dice que desde el comprobante se edita o se anula');
+      await p.click('#dw-lista li:first-child .dw-linea'); await p.waitForTimeout(500);
+      ok(/En la billetera/.test(await p.innerText('#d-comp')) && await p.isVisible('#cp-editar'), 'detalle: la compra abre su comprobante con «Editar»');
+      await p.click('#cp-editar'); await p.waitForTimeout(600);
+      eq(await p.evaluate(() => [document.querySelectorAll('dialog[open]').length, !document.getElementById('hoja').hidden, document.getElementById('h-sats')?.value]), [0, true, '500,000'], 'detalle: «Editar» cierra los diálogos y abre la hoja de esa compra');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(500);
+      eq(consola.filter((c) => !/400|409/.test(c)), [], `detalle: consola limpia: ${consola.join(' | ')}`);
+      await ctx.close();
+      // Quien solo mira: lo ve, sin «tu» y sin editar
+      const l = await entrar(navegador, srv, LECTOR, { viewport: { width: 390, height: 844 } }, prep);
+      await cerrar(l.p);
+      await l.p.click('#ubicacion .ub-ver[data-wallet="0"]'); await l.p.waitForTimeout(300);
+      const txtL = await l.p.innerText('#d-wallet');
+      ok(/Compra en la billetera/.test(txtL) && !/\btus?\b/i.test(txtL) && !/editarlo/.test(txtL), 'lector: el detalle sin «tu» y sin la frase de editar');
+      await l.p.click('#dw-lista li:first-child .dw-linea'); await l.p.waitForTimeout(400);
+      ok(await l.p.locator('#cp-editar').isHidden(), 'lector: el comprobante, sin «Editar»');
+      eq(l.consola, [], `lector: consola limpia: ${l.consola.join(' | ')}`);
+      await l.ctx.close();
+      // 320 px con letra normal y muy grande, y un nombre de 24 letras: ni la tarjeta ni el detalle desbordan
+      await (async () => {
+        const c = await entrar(navegador, srv, ADMIN, { viewport: { width: 320, height: 640 } }, prep);
+        await c.p.evaluate(async (id) => { await fetch(`/api/wallets/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ nombre: 'Hardware wallet del 2026' }) }); }, ledger);
+        await c.ctx.close();
+      })();
+      for (const letra of ['', 'muy-grande']) {
+        const c = await entrar(navegador, srv, ADMIN, { viewport: { width: 320, height: 640 } }, prep);
+        if (letra) { await c.p.evaluate((x) => localStorage.setItem('libro.letra', x), letra); await c.p.reload(); await c.p.waitForTimeout(2500); }
+        await cerrar(c.p);
+        const quien = letra ? '320 px con letra muy grande' : '320 px';
+        ok(await c.p.evaluate(() => { const u = document.getElementById('ubicacion'), r = u.getBoundingClientRect(); return document.documentElement.scrollWidth <= innerWidth && [...u.querySelectorAll('.ub-ver, dd')].every((b) => b.getBoundingClientRect().right <= r.right + 0.5); }), `${quien}: la tarjeta con sus botones no desborda`);
+        await c.p.click(`#ubicacion .ub-ver[data-wallet="${ledger}"]`); await c.p.waitForTimeout(300);
+        ok(await c.p.evaluate(() => { const d = document.getElementById('d-wallet'), r = d.getBoundingClientRect(); return r.bottom <= innerHeight + 0.5 && d.scrollWidth <= d.clientWidth && [...d.querySelectorAll('.dw-linea, h2, #dw-cerrar')].every((b) => b.getBoundingClientRect().right <= r.right + 0.5) && document.getElementById('dw-cerrar').getBoundingClientRect().bottom <= innerHeight; }), `${quien}: el detalle con un nombre largo cabe, sin desborde y con «Cerrar» a la vista`);
+        await c.p.keyboard.press('Escape'); await c.p.waitForTimeout(300);
+        eq(c.consola, [], `${quien}: consola limpia`);
+        await c.ctx.close();
+      }
+    } finally {
+      srv.parar();
+    }
+  });
+
   // ---------------------------------------------------------------- sin histórico de precios
   await bloque(async () => {
     const sinhist = await servidor('sinhist');

@@ -1,7 +1,8 @@
-import { aFecha, caminoParaLeer, semanasDetalle, caidaGrande, entero, satsCorto, equilibrio, fechaLarga, hoyISO, nombreHito, nombreHitoMeses, pct, reposicion, textoMeses, tocaComprar, trasladosEfectivos, ubicacionSats, usd, usd0, usdSigno } from './lib.js';
+import { aFecha, caminoParaLeer, semanasDetalle, caidaGrande, entero, satsCorto, equilibrio, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, nombreHitoMeses, nombreWallet, pct, reposicion, textoMeses, tocaComprar, trasladosEfectivos, ubicacionSats, usd, usd0, usdSigno } from './lib.js';
 import { pintarAnillo } from './anillo.js';
 import { dual, pegado, pegarHtml } from './cifras.js';
 import { $, R, S, esAdmin, vozLibro } from './estado.js';
+import { abrirComprobante } from './comprobante.js';
 import { abrirHoja } from './hoja.js';
 import { plazo } from './pintar.js';
 
@@ -188,6 +189,8 @@ export function pintarUbicacion() {
   const principal = u.partes.find((p) => p.id === 0);
   $('ub-w-t').textContent = varias ? 'Mi wallet' : lb ? 'En la wallet' : 'En tu wallet';
   lleno($('ub-w'), varias ? (principal?.sats ?? 0) : u.wallet, varias ? porc(principal?.sats ?? 0) : u.pctWallet);
+  // (70) Cada wallet es un botón que abre su detalle: todo lo que entró y salió, con el saldo corrido.
+  $('ub-w-b').setAttribute('aria-label', `${$('ub-w-t').textContent}: ver lo que entró y salió`);
   const filaE = $('ub-e').closest('div');
   filaE.parentNode.querySelectorAll('.ub-extra').forEach((f) => f.remove());
   if (varias) {
@@ -196,12 +199,16 @@ export function pintarUbicacion() {
       const fila = document.createElement('div');
       fila.className = 'ub-extra';
       const dt = document.createElement('dt');
+      const ver = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace ub-ver' });
+      ver.dataset.wallet = String(p.id);
+      ver.setAttribute('aria-label', `${p.nombre}: ver lo que entró y salió`);
       const marca = document.createElement('i');
       marca.className = `ub-c${Math.min(i, 5)}`;
       marca.setAttribute('aria-hidden', 'true');
       const nombre = document.createElement('span');
       nombre.textContent = p.nombre; // el nombre entra siempre como texto
-      dt.append(marca, nombre);
+      ver.append(marca, nombre);
+      dt.append(ver);
       const dd = document.createElement('dd');
       lleno(dd, p.sats, porc(p.sats));
       fila.append(dt, dd);
@@ -211,6 +218,82 @@ export function pintarUbicacion() {
   lleno($('ub-e'), u.exchange, 100 - u.pctWallet);
 }
 $('ub-anotar').addEventListener('click', () => abrirHoja(null, 'traslado'));
+
+// ------------------------------------------------------- (70) detalle de cada wallet
+// Todo lo que entró y salió de una wallet, de lo más antiguo a lo más reciente, con lo que quedaba tras cada línea: para encontrar la que
+// no cuadra. Cada línea abre su comprobante encima (al cerrarlo se vuelve aquí) y, desde él, quien anota la edita (una compra) o la anula
+// (un traslado). Los nombres de las wallets entran como texto. Las salidas van en tinta con su «−»: la app informa, no alarma.
+const dlgW = $('d-wallet');
+let walletAbierta = null; // el id de la wallet a la vista
+const QUE = {
+  compra: () => 'Compra en la billetera',
+  a_wallet: () => 'Traslado desde el exchange',
+  a_exchange: () => 'Traslado al exchange',
+  sale: (l) => `Entre wallets, a ${nombreWallet(S.wallets, l.otra)}`,
+  llega: (l) => `Entre wallets, de ${nombreWallet(S.wallets, l.otra)}`,
+};
+const conSigno = (n) => `${n < 0 ? '−' : '+'}${entero(Math.abs(n))}`;
+const nodoW = (etiqueta, clase, texto) => Object.assign(document.createElement(etiqueta), clase ? { className: clase } : {}, texto != null ? { textContent: texto } : {});
+function pintarDetalleWallet(id) {
+  const { lineas, total, primeraBajoCero } = movimientosDeWallet(S.traslados, S.compras, id);
+  const enTarjeta = ubicacionSats(trasladosEfectivos(S.traslados, S.compras), R.sats, S.wallets).partes.find((p) => p.id === id)?.sats ?? 0;
+  $('dw-t').textContent = nombreWallet(S.wallets, id);
+  const n = lineas.length;
+  $('dw-res').textContent = !n ? 'Todavía no hay movimientos en esta wallet.'
+    : `${n === 1 ? 'Un movimiento' : `${entero(n)} movimientos`}, del más antiguo al más reciente. Toca uno para ver su comprobante${esAdmin() ? ' y editarlo o anularlo' : ''}.`;
+  $('dw-lista').replaceChildren(...lineas.map((l, i) => {
+    const li = document.createElement('li');
+    const b = nodoW('button', 'dw-linea');
+    b.type = 'button';
+    b.dataset.clave = l.clave;
+    if (l.saldo < 0) b.dataset.bajo = '';
+    const arriba = nodoW('span', 'dw-arriba');
+    arriba.append(nodoW('span', 'dw-que', QUE[l.que](l)), nodoW('b', 'dw-sats', `${conSigno(l.sats)} sats`));
+    const detalle = [fechaLarga(l.fecha)];
+    if (l.que === 'sale') detalle.push(l.comision ? `llegaron ${entero(l.llegan)} y ${entero(l.comision)} de comisión de red` : `llegaron ${entero(l.llegan)}, sin comisión`);
+    const abajo = nodoW('span', 'dw-abajo');
+    abajo.append(nodoW('span', 'dw-det', detalle.join(' · ')), nodoW('span', 'dw-queda', `quedan ${l.saldo < 0 ? '−' : ''}${entero(Math.abs(l.saldo))}`));
+    b.append(arriba, abajo);
+    if (i === primeraBajoCero) b.append(nodoW('span', 'dw-nota', 'Aquí lo que queda en esta wallet baja de cero: esta línea, o alguna anterior, no cuadra.'));
+    li.append(b);
+    return li;
+  }));
+  const tot = $('dw-total');
+  tot.replaceChildren(nodoW('span', '', 'Total'), nodoW('b', '', `${total < 0 ? '−' : ''}${entero(Math.abs(total))} sats`));
+  tot.hidden = !n;
+  // La tarjeta recorta (ninguna wallet bajo cero y, entre todas, no más que el saldo): si su cifra es otra, se dice por qué.
+  if (n && enTarjeta !== total) {
+    tot.append(nodoW('small', 'dw-recorte', `La tarjeta enseña ${entero(enTarjeta)} sats: ahí ninguna wallet baja de cero y, entre todas, no pasan del saldo del libro.`));
+  }
+}
+/** Abre el detalle de una wallet (0 = «Mi wallet»). */
+export function abrirDetalleWallet(id) {
+  walletAbierta = id;
+  pintarDetalleWallet(id);
+  if (!dlgW.open) dlgW.showModal();
+  $('dw-lista').scrollTop = 0;
+}
+$('ubicacion').addEventListener('click', (e) => {
+  const b = e.target.closest('.ub-ver');
+  if (b) abrirDetalleWallet(Number(b.dataset.wallet));
+});
+$('dw-lista').addEventListener('click', (e) => {
+  const b = e.target.closest('.dw-linea');
+  if (b) abrirComprobante(b.dataset.clave); // encima: al cerrarlo, el foco vuelve a esta línea
+});
+$('dw-cerrar').addEventListener('click', () => dlgW.close());
+dlgW.addEventListener('click', (e) => {
+  if (e.target !== dlgW) return;
+  const r = dlgW.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlgW.close();
+});
+// Al cerrar, el foco vuelve a la wallet de la tarjeta (se busca otra vez: la tarjeta se repinta con cada precio); no si al cerrar se abre la
+// hoja o otro diálogo (el «Editar» del comprobante).
+dlgW.addEventListener('close', () => {
+  const id = walletAbierta;
+  walletAbierta = null;
+  if (id != null && !document.querySelector('dialog[open]') && $('hoja').hidden) document.querySelector(`#ubicacion .ub-ver[data-wallet="${id}"]`)?.focus({ preventScroll: true });
+});
 
 // ------------------------------------------------------- precio de equilibrio
 /** Con qué precio de BTC tu ganancia total sería cero (sin ventas, tu costo promedio) y cuánto falta desde hoy. */

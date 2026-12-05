@@ -497,7 +497,7 @@
     <div id="ub-datos" hidden>
       <div class="rueda ub-dona" id="ub-dona" role="img" aria-label=""><svg id="ub-dona-svg"></svg><span class="an-centro"><b id="ub-pct"></b><small>wallet</small></span></div>
       <dl class="ub-lista">
-        <div><dt><i class="ub-w" aria-hidden="true"></i> <span id="ub-w-t">En tu wallet</span></dt><dd id="ub-w"></dd></div>
+        <div><dt><button type="button" class="enlace ub-ver" id="ub-w-b" data-wallet="0"><i class="ub-w" aria-hidden="true"></i> <span id="ub-w-t">En tu wallet</span></button></dt><dd id="ub-w"></dd></div>
         <div><dt><i class="ub-e" aria-hidden="true"></i> En el exchange</dt><dd id="ub-e"></dd></div>
       </dl>
     </div>
@@ -1018,6 +1018,16 @@
     <p class="cp-aviso" id="cp-aviso" role="status"></p>
   </article>
   <div class="d-bot"><button type="button" id="cp-editar" hidden>Editar</button><button type="button" id="cp-cerrar" autofocus>Cerrar</button></div>
+</dialog>
+
+<!-- (70) Detalle de cada wallet: tocar una wallet en «Dónde están tus sats» abre todo lo que entró y salió de ella, de lo más antiguo a lo
+     más reciente, con lo que quedaba tras cada línea (`lib.movimientosDeWallet`). Cada línea abre su comprobante (y, desde ahí, «Editar»). -->
+<dialog id="d-wallet" class="d-wallet" aria-labelledby="dw-t">
+  <h2 id="dw-t"></h2>
+  <p class="dw-res" id="dw-res"></p>
+  <ol class="dw-lista" id="dw-lista"></ol>
+  <p class="dw-total" id="dw-total"></p>
+  <div class="d-bot"><button type="button" id="dw-cerrar" autofocus>Cerrar</button></div>
 </dialog>
 
 <dialog id="d-carta" class="d-carta" aria-labelledby="carta-t">
