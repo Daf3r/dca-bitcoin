@@ -743,8 +743,10 @@ try {
           await p.click('#anotar');
           await p.waitForTimeout(400);
           await p.click('#h-tipo button[data-tipo="traslado"]');
-          ok(await p.locator('#h-wallet-mas').isVisible() && !(await p.locator('#h-wallet').isVisible()), 'sin más wallets, la hoja ofrece «Usar otra wallet…» y no un selector');
-          await p.click('#h-wallet-mas');
+          // (70) Las wallets son fichas que se escogen: sin más wallets, «Mi wallet» (escogida) y «+ Nueva wallet»
+          eq(await p.$$eval('#h-a [role="radio"]', (bs) => bs.map((b) => [b.querySelector('.h-ficha-n').textContent, b.getAttribute('aria-checked')])), [['Mi wallet', 'true'], ['+ Nueva wallet', 'false']],
+            'sin más wallets, la hoja ofrece las fichas «Mi wallet» (escogida) y «+ Nueva wallet»');
+          await p.click('#h-a [data-v="nueva"]');
           ok(await p.locator('#h-wallet-nueva').isVisible(), 'al pedirla sale el campo del nombre');
           await p.fill('#h-sats', String(parte));
           ok(await p.locator('#guardar').isDisabled(), 'sin nombre no se puede guardar el traslado a la wallet nueva');
@@ -764,14 +766,14 @@ try {
           await p.click('#anotar');
           await p.waitForTimeout(400);
           await p.click('#h-tipo button[data-tipo="traslado"]');
-          eq(await p.$$eval('#h-wallet option', (os) => os.map((o) => o.textContent)), ['Mi wallet', 'Ledger', 'Otra wallet nueva…'], 'el selector ofrece la principal, Ledger y «Otra wallet nueva…»');
+          eq(await p.$$eval('#h-a [role="radio"] .h-ficha-n', (os) => os.map((o) => o.textContent)), ['Mi wallet', 'Ledger', '+ Nueva wallet'], 'las fichas: la principal, Ledger y «+ Nueva wallet»');
           // (Campamento 69, idea 38) La hoja propone la wallet del último traslado (se puede cambiar): aquí, Ledger.
-          eq(await p.$eval('#h-wallet', (el) => el.selectedOptions[0].textContent), 'Ledger', '69·38: el traslado propone la wallet del último traslado');
-          await p.selectOption('#h-wallet', { label: 'Mi wallet' });
+          eq(await p.$eval('#h-a [aria-checked="true"] .h-ficha-n', (el) => el.textContent), 'Ledger', '69·38: el traslado propone la wallet del último traslado');
+          await p.click('#h-a [data-v=""]');
           await p.click('#h-sentido button[data-sentido="a_exchange"]');
           await p.fill('#h-sats', '1');
           ok(/No tienes tantos sats en tu wallet/.test(await p.textContent('#hoja-calc')) && await p.locator('#guardar').isDisabled(), `de «Mi wallet» no se puede sacar lo que no tiene, aunque Ledger sí tenga («${await p.textContent('#hoja-calc')}», ${await p.locator('#guardar').isDisabled()})`);
-          await p.selectOption('#h-wallet', { label: 'Ledger' });
+          await p.locator('#h-a [role="radio"]', { hasText: 'Ledger' }).click();
           await p.fill('#h-sats', String(parte + 1));
           ok(/No tienes tantos sats en «Ledger»/.test(await p.textContent('#hoja-calc')) && await p.locator('#guardar').isDisabled(), 'ni de Ledger más de lo que tiene, con su nombre');
           await p.fill('#h-sats', String(Math.floor(parte / 2)));
@@ -784,7 +786,7 @@ try {
           await p.waitForTimeout(400);
           await p.click('#h-tipo button[data-tipo="traslado"]');
           await p.click('#h-sentido button[data-sentido="a_wallet"]'); // el borrador de la hoja puede traer el sentido de antes
-          await p.selectOption('#h-wallet', { label: 'Mi wallet' }); // (69·38) propone la del último traslado
+          await p.click('#h-a [data-v=""]'); // (69·38) propone la del último traslado
           await p.fill('#h-sats', String(parte));
           await p.click('#guardar');
           await p.waitForTimeout(1800);
@@ -9227,8 +9229,7 @@ try {
             ['Escribe uno y el otro se calcula. Vacíos: el precio de ese día.', 'Para comprobarla en la cadena. Lightning o dentro del exchange: no hay.', 'Va aparte: no cuenta para el ritmo ni cubre la semana.', 'Hasta 5, con comas. Filtran la lista.'], '63·305 las ayudas de «Más detalles», con las frases decididas');
           // 306 · traslado a una wallet nueva: lo que falta, por partes
           await r.p.click('#h-tipo button[data-tipo="traslado"]'); await r.p.fill('#h-sats', ''); await r.p.waitForTimeout(200);
-          if (await r.p.locator('#h-wallet-mas').isVisible()) await r.p.click('#h-wallet-mas');
-          else await r.p.selectOption('#h-wallet', 'nueva');
+          await r.p.click('#h-a [data-v="nueva"]'); // (70) «+ Nueva wallet», una ficha más
           await r.p.waitForTimeout(200);
           const t1 = await r.p.innerText('#guardar');
           await r.p.fill('#h-sats', '1000'); await r.p.waitForTimeout(200);
@@ -10639,6 +10640,130 @@ try {
       await m.ctx.close();
     } finally {
       srvM.parar();
+    }
+  });
+
+  // ---------------------------------------------------------------- (70) traslados entre wallets: fichas, comisión de red, lista, comprobante y anular
+  await bloque(async () => {
+    const srv = await servidor('hoy');
+    try {
+      const prep = () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } };
+      const cerrar = async (p) => {
+        if (await p.locator('#d-novedades[open]').count()) { await p.click('#nov-ok'); await p.waitForTimeout(300); }
+        if (await p.locator('#d-cambios[open]').count()) { await p.click('#cam-ok'); await p.waitForTimeout(300); }
+        if (await p.locator('#d-avisos').isVisible()) { await p.click('#da-no'); await p.waitForTimeout(300); }
+      };
+      const { ctx, p, consola } = await entrar(navegador, srv, ADMIN, { viewport: { width: 390, height: 844 } }, prep);
+      await cerrar(p);
+      const abrirEntre = async () => {
+        await p.click('#anotar'); await p.waitForTimeout(400);
+        await p.click('#h-tipo button[data-tipo="traslado"]');
+        await p.click('#h-sentido button[data-sentido="entre_wallets"]');
+        await p.waitForTimeout(200);
+      };
+      const fichas = (caja) => p.$$eval(`${caja} [role="radio"]`, (bs) => bs.map((b) => [b.querySelector('.h-ficha-n').textContent, b.getAttribute('aria-checked'), b.getAttribute('aria-disabled') === 'true']));
+      // Solo con «Mi wallet»: una frase lo explica y «+ Nueva wallet» destaca
+      await abrirEntre();
+      ok((await p.innerText('#h-sentido button[data-sentido="entre_wallets"]')).includes('Entre mis wallets'), 'el traslado tiene una tercera opción «Entre mis wallets»');
+      ok(await p.locator('#h-wal-sola').isVisible() && /Solo tienes «Mi wallet»/.test(await p.innerText('#h-wal-sola')), 'con una sola wallet, una frase lo explica');
+      ok(await p.locator('#h-a [data-v="nueva"]').evaluate((b) => b.classList.contains('destaca')), 'y «+ Nueva wallet» destaca');
+      ok(await p.locator('#guardar').isDisabled(), 'sin otra wallet no se puede guardar');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      // Una wallet Ledger y sats en «Mi wallet»
+      const saldoT = (await datos(p, '/api/compras')).reduce((a, c) => a + (c.tipo === 'venta' ? -c.sats : c.sats), 0);
+      const parte = Math.floor(saldoT / 3);
+      const ledger = await p.evaluate(async (sats) => {
+        const h = { 'Content-Type': 'application/json', 'X-Libro': '1' };
+        const w = await (await fetch('/api/wallets', { method: 'POST', headers: h, body: JSON.stringify({ nombre: 'Ledger' }) })).json();
+        const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' }).format(new Date());
+        await fetch('/api/traslados', { method: 'POST', headers: h, body: JSON.stringify({ fecha: hoy, sats, sentido: 'a_wallet' }) });
+        return w.id;
+      }, parte);
+      await p.reload(); await p.waitForTimeout(2500); await cerrar(p);
+      await abrirEntre();
+      eq(await p.$$eval('#h-de, #h-a', (cs) => cs.map((c) => c.getAttribute('role'))), ['radiogroup', 'radiogroup'], '«De» y «A» son grupos de fichas (radiogroup)');
+      ok(await p.$$eval('#h-de, #h-a', (cs) => cs.every((c) => c.getAttribute('aria-labelledby') || c.getAttribute('aria-label'))), 'y cada grupo tiene nombre');
+      eq(await fichas('#h-de'), [['Mi wallet', 'true', false], ['Ledger', 'false', true]], '«De»: «Mi wallet» escogida y Ledger apagada (es la de «A»)');
+      eq(await fichas('#h-a'), [['Mi wallet', 'false', true], ['Ledger', 'true', false], ['+ Nueva wallet', 'false', false]], '«A»: Ledger escogida, «Mi wallet» apagada y «+ Nueva wallet» al final');
+      ok(/es la de «De»/.test(await p.locator('#h-a [data-v=""]').textContent()), 'la ficha apagada dice por qué (texto accesible)');
+      ok(new RegExp(`${parte.toLocaleString('en-US')} sats`).test(await p.innerText('#h-de [data-v=""]')), 'cada ficha enseña sus sats');
+      ok(await p.$$eval('#h-de [role="radio"], #h-a [role="radio"]', (bs) => bs.every((b) => b.getBoundingClientRect().height >= 47.5)), 'las fichas miden 48 px');
+      ok(!(await p.locator('#h-wal-sola').isVisible()), 'con dos wallets no sale la frase de una sola');
+      // Teclado: las flechas pasan a la siguiente que se puede escoger (saltan la apagada)
+      await p.focus('#h-a [aria-checked="true"]');
+      await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150);
+      eq(await p.evaluate(() => [document.activeElement.dataset.v, document.activeElement.getAttribute('aria-checked')]), ['nueva', 'true'], 'flecha derecha: escoge «+ Nueva wallet» y le pasa el foco');
+      ok(await p.locator('#h-wallet-nueva').isVisible(), 'y sale el campo del nombre');
+      await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(150);
+      eq(await p.evaluate(() => document.activeElement.dataset.v), String(ledger), 'flecha izquierda: vuelve a Ledger');
+      await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(150);
+      eq(await p.evaluate(() => document.activeElement.dataset.v), 'nueva', 'y salta «Mi wallet» (apagada) dando la vuelta');
+      await p.click(`#h-a [data-v="${ledger}"]`);
+      ok(!(await p.locator('#h-wallet-nueva').isVisible()), 'al volver a Ledger se esconde el nombre');
+      // La ayuda y la comisión de red
+      ok(await p.locator('#h-com-e-in').isVisible(), 'el campo de la comisión de red está a la vista');
+      await p.fill('#h-sats', String(parte + 1));
+      ok(/No tienes tantos sats en «Mi wallet»/.test(await p.innerText('#hc-uno')) && await p.locator('#guardar').isDisabled(), 'no se mueve más de lo que hay en el origen, con su nombre');
+      await p.fill('#h-sats', '5000');
+      await p.fill('#h-com-e-in', '300');
+      await p.waitForTimeout(200);
+      const ayuda = await p.innerText('#hc-uno');
+      ok(/Saldrán 5,300 sats de «Mi wallet»: llegan 5,000 a «Ledger» y 300 de comisión\./.test(ayuda), `la ayuda dice lo que sale, lo que llega y la comisión («${ayuda}»)`);
+      ok(new RegExp(`Quedarán ${(parte - 5300).toLocaleString('en-US')} en «Mi wallet» y 5,000 en «Ledger»`).test(ayuda), 'y lo que queda en cada wallet');
+      await p.fill('#h-com-e-in', String(parte - 4999));
+      ok(/saldrían/.test(await p.innerText('#hc-uno')) && await p.locator('#guardar').isDisabled(), 'con la comisión, el origen se queda corto: no se guarda');
+      await p.fill('#h-com-e-in', '300');
+      await p.click('#guardar');
+      await p.waitForTimeout(1800);
+      const tl = (await datos(p, '/api/traslados')).find((t) => t.sentido === 'entre_wallets');
+      const gasto = (await datos(p, '/api/compras')).find((c) => c.id === tl?.comision_id);
+      eq([tl?.sats, tl?.wallet_id ?? 0, tl?.wallet_destino_id, tl?.comision, gasto?.tipo, gasto?.sats], [5000, 0, ledger, 300, 'venta', 300], 'se guarda el traslado entre wallets con su comisión (un gasto de 300 sats)');
+      // La lista, el comprobante y dónde están tus sats
+      const fila = p.locator('#lista .fila[data-tras]').first();
+      const txtFila = await fila.innerText();
+      ok(/Entre wallets/.test(txtFila) && /Mi wallet[\s\S]*Ledger/.test(txtFila) && /300 sats de comisión/.test(txtFila), `la lista: «Entre wallets · Mi wallet → Ledger · 300 sats de comisión» («${txtFila.replace(/\s+/g, ' ')}»)`);
+      eq(await fila.locator('.f-wal').count(), 2, 'las dos wallets van como etiqueta');
+      await fila.click(); await p.waitForTimeout(500);
+      const comp = (await p.innerText('#d-comp')).replace(/\s+/g, ' ');
+      ok(/Salieron de Mi wallet/.test(comp) && /Ledger: 5,000 sats/.test(comp) && /Comisión de red 300 sats/.test(comp) && /5,300 sats/.test(comp) && /no cambia/.test(comp), `el comprobante: de dónde, a dónde, la comisión y el total («${comp.slice(0, 220)}»)`);
+      await p.click('#cp-cerrar'); await p.waitForTimeout(200);
+      ok(/Ledger/.test(await p.getAttribute('#ub-dona', 'aria-label')), '«Dónde están tus sats» nombra a Ledger');
+      // Anular: se va también la comisión
+      await p.waitForTimeout(6000);
+      await editarFila(p, p.locator('#lista .fila[data-tras]').first());
+      await p.waitForTimeout(400);
+      ok(/se anula también su comisión de 300 sats/.test(await p.innerText('#d-texto')), 'al anular avisa que se va también la comisión');
+      await p.click('#d-borrar button[value="si"]');
+      await p.waitForTimeout(1500);
+      ok(!(await datos(p, '/api/traslados')).some((t) => t.sentido === 'entre_wallets') && !(await datos(p, '/api/compras')).some((c) => c.id === gasto.id), 'anulado: ni el traslado ni su comisión siguen vigentes');
+      ok((await p.textContent('#aviso-btn')).trim() === 'Deshacer', 'y el aviso trae «Deshacer»');
+      await p.click('#aviso-btn'); await p.waitForTimeout(1500);
+      const vuelto = (await datos(p, '/api/traslados')).find((t) => t.sentido === 'entre_wallets');
+      ok(vuelto && vuelto.comision === 300 && (await datos(p, '/api/compras')).some((c) => c.id === vuelto.comision_id), '«Deshacer» lo vuelve a anotar con su comisión');
+      eq(consola.filter((c) => !/400|409/.test(c)), [], `consola limpia entre wallets: ${consola.join(' | ')}`);
+      await ctx.close();
+      // Quien solo mira: la lista y el comprobante sin «tu»
+      const l = await entrar(navegador, srv, LECTOR, { viewport: { width: 390, height: 844 } }, prep);
+      await cerrar(l.p);
+      const filaL = l.p.locator('#lista .fila[data-tras]').first();
+      const txtL = await filaL.innerText();
+      ok(/Entre wallets/.test(txtL) && !/\btus?\b/i.test(txtL), `lector: la fila del traslado sin «tu» («${txtL.replace(/\s+/g, ' ')}»)`);
+      await filaL.click(); await l.p.waitForTimeout(500);
+      const compL = await l.p.innerText('#d-comp');
+      ok(/Comisión de red/.test(compL) && !/\btus?\b/i.test(compL) && await l.p.locator('#cp-editar').isHidden(), 'lector: el comprobante sin «tu» y sin «Anular»');
+      eq(l.consola, [], `lector: consola limpia: ${l.consola.join(' | ')}`);
+      await l.ctx.close();
+      // 320 px: las fichas caben sin desbordar
+      const c = await entrar(navegador, srv, ADMIN, { viewport: { width: 320, height: 640 } }, prep);
+      await cerrar(c.p);
+      await c.p.click('#anotar'); await c.p.waitForTimeout(400);
+      await c.p.click('#h-tipo button[data-tipo="traslado"]');
+      await c.p.click('#h-sentido button[data-sentido="entre_wallets"]');
+      await c.p.waitForTimeout(200);
+      ok(await c.p.evaluate(() => { const h = document.querySelector('.hoja-panel'); return h.scrollWidth <= h.clientWidth; }), '320 px: la hoja entre wallets no desborda');
+      await c.ctx.close();
+    } finally {
+      srv.parar();
     }
   });
 
