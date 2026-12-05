@@ -942,6 +942,11 @@ html[data-efectos="todos"] .semanas.entra i { animation: sem-entra 0.45s ease-ou
 .h-wallet select, .h-wallet input { width: 100%; min-height: var(--toque); padding: 0 12px; border: 0; border-radius: 12px; background: var(--s2); color: var(--txt); font: 400 1rem var(--sans); }
 .h-wallet select:focus-visible, .h-wallet input:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
 .wal-fila .ses-cerrar:disabled { opacity: 0.55; }
+/* Renombrar una wallet: dos botones a la derecha (se envuelven si no caben) y, al editar, el campo ocupa lo que sobra. */
+.wal-fila { flex-wrap: wrap; gap: 8px; }
+.wal-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.wal-nombre { flex: 1 1 10rem; min-width: 0; min-height: var(--toque); padding: 0 12px; border: 0; border-radius: 12px; background: var(--s2); color: var(--txt); font: 400 1rem var(--sans); }
+.wal-nombre:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
 .ub-e { background: var(--s3); box-shadow: inset 0 0 0 1.5px var(--txt3); }
 .ub-pista { margin: 0; color: var(--txt2); font-size: 0.9375rem; }
 /* (Campamento 64) Sin traslados, un renglón y no una tarjeta: la pregunta y el enlace (solo lo ve quien anota). El h2 sigue ahí para el
@@ -1654,7 +1659,7 @@ html[data-contraste="alto"] :is(.fila, .lista li + li) { border-color: var(--s3)
 /* (Campamento 63) Los campos rellenos y sin borde (la hoja, el buscador y las fechas de la lista, la nota en la lista, el enlace de la hoja
    de cálculo) llevan su filo por dentro: una sombra, que no cambia medidas. `:where` lo deja sin peso, para que el foco o un aviso que pongan
    su propia sombra ganen siempre. Los campos con borde (diálogos, entrada) usan el mismo tono en el borde. «Sats», que es una raya, no. */
-:where(.h-fecha input, .h-usd input, .h-wallet :is(input, select), .h-nota-campo input, .l-busca input, .l-mas-c :is(input, select), .f-notaed input, .en-form input, .en-url) {
+:where(.h-fecha input, .h-usd input, .h-wallet :is(input, select), .h-nota-campo input, .l-busca input, .l-mas-c :is(input, select), .f-notaed input, .en-form input, .en-url, .wal-nombre) {
   box-shadow: inset 0 0 0 1.5px var(--campo-filo);
 }
 /* (Campamento 62) Con alto contraste, --s3 es un color de borde: la fila de «Tu cuenta» al pasar el ratón se marca con su filo, no con ese

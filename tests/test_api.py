@@ -2292,6 +2292,16 @@ check(r.status_code == 400 and "Ledger frío" in r.get_json()["error"], f"y la o
 r = adm.post("/api/traslados", json={"fecha": today, "sats": _E0, "sentido": "a_wallet", "wallet_id": wl["id"]})
 check(r.status_code == 400 and "en total" in r.get_json()["error"], f"entre todas las wallets no hay más sats que el saldo {r.data}")
 check(lec_t.post("/api/traslados", json={"fecha": today, "sats": 1, "wallet_id": wl["id"]}).status_code == 403, "un lector no anota traslados")
+# renombrar: solo el admin; no se repite el nombre (ni el de la principal); los traslados la siguen por su id
+check(luz.patch(f"/api/wallets/{wl['id']}", json={"nombre": "Otro"}).status_code == 403, "un lector no renombra wallets")
+check(adm.patch(f"/api/wallets/{wl['id']}", json={"nombre": ""}).status_code == 400 and adm.patch(f"/api/wallets/{wl['id']}", json={"nombre": "<b>"}).status_code == 400, "un nombre inválido no se acepta al renombrar")
+check(adm.patch(f"/api/wallets/{wl['id']}", json={"nombre": "mi WALLET"}).status_code == 400, "no se puede llamar como la principal")
+check(adm.patch("/api/wallets/9999", json={"nombre": "Nada"}).status_code == 404, "renombrar una wallet que no existe")
+r = adm.patch(f"/api/wallets/{wl['id']}", json={"nombre": "  Ledger   Frío 2 "})
+check(r.status_code == 200 and r.get_json()["nombre"] == "Ledger Frío 2" and [w["nombre"] for w in adm.get("/api/wallets").get_json()][0] == "Ledger Frío 2", f"se renombra {r.data}")
+check(adm.patch(f"/api/wallets/{wl['id']}", json={"nombre": "LEDGER FRÍO 2"}).status_code == 200, "cambiar solo mayúsculas de su propio nombre sí se puede")
+check(adm.patch(f"/api/wallets/{wl['id']}", json={"nombre": "Ledger frío"}).status_code == 200, "vuelve a su nombre")
+check("wallet_renombrada" in {a["accion"] for a in adm.get("/api/auditoria").get_json()}, "renombrar queda en el historial")
 # archivar: solo sin sats; luego ya no recibe traslados, pero su historia se queda
 r = adm.delete(f"/api/wallets/{wl['id']}")
 check(r.status_code == 409 and "1,000" in r.get_json()["error"], f"con sats no se archiva {r.data}")

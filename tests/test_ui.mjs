@@ -798,7 +798,18 @@ try {
           await p.click('#dc-datos-btn');
           await p.waitForTimeout(500);
           ok(await p.locator('#dd-wallets').isVisible() && (await p.textContent('#dd-wallets-lista')).includes('Ledger'), 'en «Tus datos» salen las wallets');
-          ok(await p.locator('#dd-wallets-lista .ses-cerrar').isDisabled(), 'con sats no se puede archivar');
+          ok(await p.locator('#dd-wallets-lista [aria-label^="Archivar"]').isDisabled(), 'con sats no se puede archivar');
+          // Renombrar: se edita en su sitio (Enter guarda, Esc cancela), el servidor lo confirma y los traslados la siguen por su id
+          await p.click('#dd-wallets-lista [aria-label^="Cambiar el nombre"]');
+          ok(await p.locator('#dd-wallets-lista .wal-nombre').isVisible(), 'al renombrar sale el campo con su nombre');
+          eq(await p.inputValue('#dd-wallets-lista .wal-nombre'), 'Ledger', 'el campo trae el nombre actual');
+          await p.keyboard.press('Escape');
+          ok(!(await p.locator('#dd-wallets-lista .wal-nombre').count()) && (await p.textContent('#dd-wallets-lista')).includes('Ledger'), 'Esc cancela sin cambiar nada');
+          await p.click('#dd-wallets-lista [aria-label^="Cambiar el nombre"]');
+          await p.fill('#dd-wallets-lista .wal-nombre', 'Ledger frío');
+          await p.keyboard.press('Enter');
+          await p.waitForTimeout(700);
+          ok((await p.textContent('#dd-wallets-lista')).includes('Ledger frío') && (await datos(p, '/api/wallets'))[0].nombre === 'Ledger frío', 'renombrada: la lista y el servidor lo dicen');
           await p.evaluate(async ({ sats, id }) => {
             await fetch('/api/traslados', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), sats, sentido: 'a_exchange', wallet_id: id }) });
           }, { sats: parte, id: ws[0].id });
@@ -810,8 +821,8 @@ try {
           await p.waitForTimeout(250);
           await p.click('#dc-datos-btn');
           await p.waitForTimeout(500);
-          ok(!(await p.locator('#dd-wallets-lista .ses-cerrar').isDisabled()), 'vacía, sí se puede archivar');
-          await p.click('#dd-wallets-lista .ses-cerrar');
+          ok(!(await p.locator('#dd-wallets-lista [aria-label^="Archivar"]').isDisabled()), 'vacía, sí se puede archivar');
+          await p.click('#dd-wallets-lista [aria-label^="Archivar"]');
           await p.waitForTimeout(700);
           ok((await p.textContent('#dd-wallets-lista')).includes('archivadas') && (await datos(p, '/api/wallets'))[0].archivada === true, 'se archiva y el servidor lo confirma');
           eq(consola.filter((c) => !/400|409/.test(c)), [], `consola limpia con varias wallets: ${consola.join(' | ')}`);

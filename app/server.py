@@ -2182,6 +2182,30 @@ def crear_wallet() -> Any:
     return jsonify(id=wid, nombre=nombre, archivada=False, sats=0), 201
 
 
+@app.patch("/api/wallets/<int:wid>")
+def renombrar_wallet(wid: int) -> Any:
+    """Cambiar el nombre de una wallet (no la principal, que no tiene fila). Los traslados la siguen por su id: nada más cambia."""
+    if (e := _solo_admin()) is not None:
+        return e
+    body = request.get_json(silent=True)
+    try:
+        nombre = parse_nombre_wallet(body.get("nombre") if isinstance(body, dict) else None)
+    except ValueError as err:
+        return jsonify(error=str(err)), 400
+    conn = db()
+    f = conn.execute("SELECT id, nombre FROM wallets WHERE id = ? AND archivada IS NULL", (wid,)).fetchone()
+    if not f:
+        return jsonify(error="Esa wallet no existe o ya está archivada."), 404
+    otra = wallet_por_nombre(conn, nombre)
+    if nombre.casefold() == PRINCIPAL.casefold() or (otra and otra["id"] != wid):
+        return jsonify(error="Ya tienes una wallet con ese nombre."), 400
+    if nombre != f["nombre"]:
+        conn.execute("UPDATE wallets SET nombre = ? WHERE id = ?", (nombre, wid))
+        auth.auditar(conn, quien(), "wallet_renombrada", "wallet", wid, {"nombre": f["nombre"]}, {"nombre": nombre}, auth.ip_resumida(ip_real()))
+        conn.commit()
+    return jsonify(id=wid, nombre=nombre)
+
+
 @app.delete("/api/wallets/<int:wid>")
 def archivar_wallet(wid: int) -> Any:
     """Archivar: deja de recibir traslados, pero su historia se conserva. Solo si ya no tiene sats."""
