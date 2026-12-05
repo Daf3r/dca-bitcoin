@@ -2383,8 +2383,20 @@ try {
       eq(sm.txt, entero(satsMil), 'con mil compras el saldo es el real');
       ok(sm.w > 0 && sm.h > 0, 'con mil compras el saldo se ve');
       const nodos = await p.evaluate(() => document.getElementsByTagName('*').length);
-      // Tope 3350: el HTML fijo suma ~50 nodos del diálogo «Medir este aparato» (campamento 24) y ~220 del valle (campamentos 22 y 22C); lo que importa es que no crezca con las compras.
-      ok(nodos < 3350, `el DOM no crece con las compras (${nodos} nodos)`);
+      // El DOM no crece con las compras: se compara con la misma app y la misma fecha con pocas compras (escenario `hoy`), en este mismo
+      // aparato. Un tope fijo en nodos fallaba a ratos en el CI, que cuenta unas 80 piezas más que otras máquinas con el mismo código (el
+      // HTML fijo, la escena y la hora del día pesan lo mismo con 1 compra que con mil); lo que importa es la diferencia: hoy son unos 890
+      // nodos de más con mil compras (la lista por tramos, el bosque, la historia) y mil filas sueltas serían miles; el tope deja margen.
+      const pocas = await servidor('hoy');
+      let nodosBase = 0;
+      try {
+        const base = await entrar(navegador, pocas, ADMIN);
+        nodosBase = await base.p.evaluate(() => document.getElementsByTagName('*').length);
+        await base.ctx.close();
+      } finally {
+        pocas.parar();
+      }
+      ok(nodos - nodosBase < 1100, `el DOM no crece con las compras (${nodos} nodos con mil compras, ${nodosBase} con pocas)`);
       await p.waitForSelector('.g-linea', { timeout: 15000 });
       await verVista(p, 'valor');
       ok(await p.locator('#valor').isVisible(), 'con mil compras sale el gráfico de valor');
