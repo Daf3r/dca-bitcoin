@@ -9,7 +9,6 @@ import { pintar } from './pintar.js';
 let editando = null; // el id de la wallet cuyo nombre se está editando
 export function pintarWallets() {
   const activas = S.wallets.filter((w) => !w.archivada);
-  $('dd-wallets').hidden = !S.wallets.length;
   const ul = $('dd-wallets-lista');
   ul.replaceChildren(...activas.map((w) => {
     const li = document.createElement('li');
@@ -68,5 +67,23 @@ export function pintarWallets() {
     li.append(cuerpo, acciones);
     return li;
   }));
-  if (!activas.length && S.wallets.length) ul.append(Object.assign(document.createElement('li'), { className: 'vacio', textContent: 'Todas tus wallets extra están archivadas.' }));
+  if (!activas.length) ul.append(Object.assign(document.createElement('li'), { className: 'vacio', textContent: S.wallets.length ? 'Todas tus wallets extra están archivadas.' : 'Todavía no tienes otras wallets.' }));
 }
+
+// Crear una wallet desde aquí (también se puede al anotar un traslado). Mismo servidor, mismas reglas de nombre.
+$('dd-wallet-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const campo = $('dd-wallet-nueva'), boton = $('dd-wallet-crear');
+  const nombre = campo.value.trim();
+  if (!nombre) { avisar('Escribe el nombre de la wallet.'); campo.focus(); return; }
+  boton.disabled = true;
+  try {
+    const w = await api('/api/wallets', { metodo: 'POST', cuerpo: { nombre } });
+    S.wallets = [...S.wallets, w];
+    campo.value = '';
+    avisar(`Wallet «${w.nombre}» creada.`, null, true);
+    pintar();
+  } catch (err) { avisar(`No se pudo crear. ${err.message}`); }
+  boton.disabled = false;
+  pintarWallets();
+});

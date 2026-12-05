@@ -731,6 +731,32 @@ try {
         }
         await ctx.close();
       }
+      // «Tus wallets» siempre está en «Tus datos» (sin wallets extra dice que no hay) y ahí se crea una, sin pasar por la hoja de traslado
+      {
+        const w2 = await servidor('hoy');
+        try {
+          const { ctx, p, consola } = await entrar(navegador, w2, ADMIN);
+          if (await p.locator('#d-avisos').isVisible()) { await p.click('#da-no'); await p.waitForTimeout(300); }
+          await p.waitForTimeout(3200);
+          await p.click('#cuenta-btn');
+          await p.waitForTimeout(250);
+          await p.click('#dc-datos-btn');
+          await p.waitForTimeout(500);
+          ok(await p.locator('#dd-wallets').isVisible() && (await p.innerText('#dd-wallets-lista')).includes('Todavía no tienes otras wallets'), 'sin wallets extra, «Tus wallets» sale y lo dice');
+          ok(await p.locator('#dd-wallet-nueva').evaluate((el) => el.getBoundingClientRect().height >= 47.5) && await p.locator('#dd-wallet-crear').evaluate((el) => el.getBoundingClientRect().height >= 47.5), 'el campo y «Crear wallet» miden 48 px');
+          await p.click('#dd-wallet-crear');
+          ok((await datos(p, '/api/wallets')).length === 0, 'sin nombre no se crea nada');
+          await p.fill('#dd-wallet-nueva', 'Trezor');
+          await p.click('#dd-wallet-crear');
+          await p.waitForTimeout(700);
+          eq((await datos(p, '/api/wallets')).map((w) => w.nombre), ['Trezor'], 'el servidor tiene la wallet nueva');
+          ok((await p.innerText('#dd-wallets-lista')).includes('Trezor') && await p.locator('#dd-wallets-lista [aria-label^="Cambiar el nombre"]').isVisible() && await p.inputValue('#dd-wallet-nueva') === '', 'aparece en la lista con «Renombrar» y el campo queda vacío');
+          eq(consola.filter((c) => !/400|409/.test(c)), [], `consola limpia al crear una wallet: ${consola.join(' | ')}`);
+          await ctx.close();
+        } finally {
+          w2.parar();
+        }
+      }
       // Varias wallets (idea 156): crear una al anotar un traslado, elegir entre ellas, validar por wallet, ver el reparto y archivarla
       {
         const wal = await servidor('hoy');
