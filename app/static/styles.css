@@ -946,6 +946,8 @@ html[data-efectos="todos"] .semanas.entra i { animation: sem-entra 0.45s ease-ou
 .wal-fila { flex-wrap: wrap; gap: 8px; }
 .wal-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
 .wal-nombre { flex: 1 1 10rem; min-width: 0; min-height: var(--toque); padding: 0 12px; border: 0; border-radius: 12px; background: var(--s2); color: var(--txt); font: 400 1rem var(--sans); }
+.wal-nueva { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.wal-nueva .secundario { flex: none; }
 .wal-nombre:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
 .ub-e { background: var(--s3); box-shadow: inset 0 0 0 1.5px var(--txt3); }
 .ub-pista { margin: 0; color: var(--txt2); font-size: 0.9375rem; }

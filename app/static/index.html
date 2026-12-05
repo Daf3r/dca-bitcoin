@@ -868,10 +868,14 @@
       <input class="sr" type="file" id="tras-in" accept=".csv,text/csv">
     </div>
     <p class="dc-nota">Importar salta lo repetido, así que puedes cargar el mismo archivo dos veces sin duplicar. Importa primero las compras: la wallet no puede tener más sats de los que posees ese día.</p>
-    <div class="dd-wallets" id="dd-wallets" hidden>
+    <div class="dd-wallets" id="dd-wallets">
       <h3>Tus wallets</h3>
-      <p class="dc-nota">Además de «Mi wallet». Una wallet nueva se crea al anotar un traslado. Archivarla la saca de las opciones, pero sus traslados se conservan.</p>
+      <p class="dc-nota">Además de «Mi wallet». Crea una aquí o al anotar un traslado; luego puedes cambiarle el nombre. Archivarla la saca de las opciones, pero sus traslados se conservan.</p>
       <ul class="sis-lista" id="dd-wallets-lista"></ul>
+      <form class="wal-nueva" id="dd-wallet-form" autocomplete="off">
+        <input type="text" id="dd-wallet-nueva" class="wal-nombre" maxlength="24" placeholder="Nombre de la nueva wallet" aria-label="Nombre de la nueva wallet">
+        <button type="submit" class="secundario" id="dd-wallet-crear">Crear wallet</button>
+      </form>
     </div>
   </div>
   <div class="dc-enlaces" id="dc-enlaces" hidden>
