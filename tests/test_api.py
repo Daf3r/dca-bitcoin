@@ -1770,8 +1770,8 @@ t3 = _adm.post("/api/traslados", json={"fecha": "2026-03-20", "sats": 1000, "sen
 r = _adm.get("/api/traslados.csv")
 check(r.status_code == 200 and r.mimetype == "text/csv" and "traslados-btc-" in r.headers["Content-Disposition"], "traslados.csv se descarga como CSV")
 _lineas = r.get_data(as_text=True).splitlines()
-check(_lineas[0] == "fecha,sats,sentido,txid,nota,wallet" and len(_lineas) == 3, f"cabecera y solo los traslados vigentes {_lineas}")
-check(_lineas[1] == f'2026-03-05,150000,a_wallet,{"ab" * 32},"primer, retiro",' and _lineas[2] == "2026-03-12,40000,a_exchange,,,", f"las filas salen en orden y con la nota entre comillas {_lineas[1:]}")
+check(_lineas[0] == "fecha,sats,sentido,txid,nota,wallet,wallet_destino,comision" and len(_lineas) == 3, f"cabecera y solo los traslados vigentes {_lineas}")
+check(_lineas[1] == f'2026-03-05,150000,a_wallet,{"ab" * 32},"primer, retiro",,,' and _lineas[2] == "2026-03-12,40000,a_exchange,,,,,", f"las filas salen en orden y con la nota entre comillas {_lineas[1:]}")
 check(nuevo().get("/api/traslados.csv").status_code == 401, "sin sesión no se exporta")
 _csv = r.get_data(as_text=True)
 # importar el mismo archivo: nada nuevo, todo repetido
@@ -2286,7 +2286,7 @@ for malo in (99999, "x", 1.5, True, [1]):
     check(adm.post("/api/traslados", json={"fecha": today, "sats": 1, "wallet_id": malo}).status_code == 400, f"wallet_id inválido: {malo!r}")
 # cada wallet se valida sola: no se saca de una lo que hay en otra
 r = adm.post("/api/traslados", json={"fecha": today, "sats": _p0 + 1, "sentido": "a_exchange"})
-check(r.status_code == 400 and "tu wallet" in r.get_json()["error"], f"la principal no puede sacar más de lo que tiene aunque la otra tenga {r.data}")
+check(r.status_code == 400 and "«Mi wallet»" in r.get_json()["error"], f"la principal no puede sacar más de lo que tiene aunque la otra tenga {r.data}")
 r = adm.post("/api/traslados", json={"fecha": today, "sats": 1001, "sentido": "a_exchange", "wallet_id": wl["id"]})
 check(r.status_code == 400 and "Ledger frío" in r.get_json()["error"], f"y la otra tampoco, con su nombre en el mensaje {r.data}")
 r = adm.post("/api/traslados", json={"fecha": today, "sats": _E0, "sentido": "a_wallet", "wallet_id": wl["id"]})
@@ -2304,7 +2304,7 @@ check(server.chequeo_contable(cxv) == [], "el chequeo contable no ve problemas c
 check({a["accion"] for a in adm.get("/api/auditoria").get_json()} >= {"wallet_creada", "wallet_archivada"}, "crear y archivar wallets quedan en el historial")
 # CSV: la columna wallet sale y entra; una wallet nueva en el archivo se crea; repetir no duplica
 _csvw = adm.get("/api/traslados.csv").get_data(as_text=True)
-check(_csvw.splitlines()[0].endswith(",wallet") and "Ledger frío" in _csvw, "el CSV de traslados lleva la wallet")
+check(_csvw.splitlines()[0].endswith(",wallet,wallet_destino,comision") and "Ledger frío" in _csvw, "el CSV de traslados lleva la wallet")
 _h2 = {"Content-Type": "text/csv"}
 _mas = "fecha,sats,sentido,txid,nota,wallet\n" + f"{today},700,a_wallet,,del archivo,Trezor\n{today},300,a_wallet,,otro,mi wallet\n{today},50,a_wallet,,,Ledger frío\n"
 r = adm.post("/api/traslados/import", data=_mas, headers=_h2)
@@ -3527,6 +3527,192 @@ try:
     check(mc.post("/api/traslados", json={"fecha": "2026-03-04", "sats": 30}).status_code == 201 and _ub()[:2] == (0, 50), "…el retiro de 30 ya entra")
     check(cliente("Ana", "clave-de-ana-2026").post("/api/compras", json={"fecha": "2026-02-06", "monto": 1, "sats": 1_000, "destino": "billetera"}).status_code == 403,
           "una lectora no anota (403)")
+finally:
+    server.DB_PATH = _ant_db
+
+# --- (70) Traslados entre wallets (migración 22): de una wallet a otra, sin pasar por el exchange, con su comisión de red.
+_d_ew = tempfile.mkdtemp()
+_ruta_ew = os.path.join(_d_ew, "entre.db")
+_ant_db = server.DB_PATH
+try:
+    server.DB_PATH = _ruta_ew
+    server.init_db()
+    # Migración 22 desde una base en la 21: la tabla se rehace con los mismos ids, las anuladas y el contador de AUTOINCREMENT
+    _v = server.connect()
+    _v.execute("DROP TABLE traslados")
+    _v.execute("""CREATE TABLE traslados (id INTEGER PRIMARY KEY AUTOINCREMENT,
+        fecha TEXT NOT NULL CHECK (fecha GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'), sats INTEGER NOT NULL CHECK (sats > 0),
+        sentido TEXT NOT NULL DEFAULT 'a_wallet' CHECK (sentido IN ('a_wallet', 'a_exchange')), txid TEXT CHECK (txid IS NULL OR length(txid) = 64),
+        nota TEXT CHECK (nota IS NULL OR length(nota) <= 120), creado INTEGER NOT NULL, anulada_ts INTEGER, anulada_por TEXT,
+        wallet_id INTEGER REFERENCES wallets(id))""")
+    _v.execute("INSERT INTO wallets (nombre, creado) VALUES ('Ledger', 1)")
+    _v.execute(f"INSERT INTO compras (fecha, monto, precio, sats, creado) VALUES ('2026-01-02', 100, {100 * 1e8 / 1_000_000}, 1000000, 1)")
+    _v.execute("INSERT INTO traslados (id, fecha, sats, sentido, creado, nota) VALUES (3, '2026-01-03', 600000, 'a_wallet', 1, 'vieja')")
+    _v.execute("INSERT INTO traslados (id, fecha, sats, sentido, creado, wallet_id) VALUES (5, '2026-01-04', 100000, 'a_wallet', 1, 1)")
+    _v.execute("INSERT INTO traslados (id, fecha, sats, sentido, creado, anulada_ts, anulada_por) VALUES (8, '2026-01-04', 7, 'a_exchange', 1, 9, 'Daf3r')")
+    _v.execute("UPDATE sqlite_sequence SET seq = 12 WHERE name = 'traslados'")  # (un id que se gastó en una escritura deshecha)
+    _v.execute("DELETE FROM esquema WHERE version = 22")
+    _v.commit()
+    _antes22 = [tuple(r) for r in _v.execute("SELECT id, fecha, sats, sentido, txid, nota, creado, anulada_ts, anulada_por, wallet_id FROM traslados ORDER BY id")]
+    _v.execute("CREATE TABLE traslados_22 (x INTEGER)"); _v.commit()  # lo que dejaría un intento a medias
+    check(server.migrar(_v) == [22], "una base en la versión 21 aplica solo la 22 (aunque quedara una tabla temporal de un intento a medias)")
+    _sql22 = _v.execute("SELECT sql FROM sqlite_master WHERE name = 'traslados'").fetchone()[0]
+    check("entre_wallets" in _sql22 and not _v.execute("SELECT 1 FROM sqlite_master WHERE name = 'traslados_22'").fetchone(), "la tabla nueva admite entre_wallets y no queda la temporal")
+    check([tuple(r) for r in _v.execute("SELECT id, fecha, sats, sentido, txid, nota, creado, anulada_ts, anulada_por, wallet_id FROM traslados ORDER BY id")] == _antes22,
+          "lo ya anotado no cambia (mismos ids, también la anulada)")
+    check(_v.execute("SELECT seq FROM sqlite_sequence WHERE name = 'traslados'").fetchone()[0] == 12, "el contador de ids se conserva")
+    server._m_traslados_entre_wallets(_v); _v.commit()
+    check(server.migrar(_v) == [] and _v.execute("SELECT sql FROM sqlite_master WHERE name = 'traslados'").fetchone()[0] == _sql22, "la migración 22 es idempotente")
+    for _malo in ("INSERT INTO traslados (fecha, sats, sentido, creado) VALUES ('2026-01-05', 1, 'raro', 1)",
+                  "INSERT INTO traslados (fecha, sats, sentido, creado, wallet_id, wallet_destino_id) VALUES ('2026-01-05', 1, 'entre_wallets', 1, 1, 1)",
+                  "INSERT INTO traslados (fecha, sats, sentido, creado) VALUES ('2026-01-05', 1, 'entre_wallets', 1)",
+                  "INSERT INTO traslados (fecha, sats, sentido, creado, wallet_destino_id) VALUES ('2026-01-05', 1, 'a_wallet', 1, 1)",
+                  "INSERT INTO traslados (fecha, sats, sentido, creado, wallet_destino_id, comision) VALUES ('2026-01-05', 1, 'entre_wallets', 1, 1, 5)"):
+        try:
+            _v.execute(_malo); _v.rollback(); check(False, f"el CHECK debió rechazar: {_malo}")
+        except sqlite3.IntegrityError:
+            _v.rollback(); check(True, "")
+    check(True, "los CHECK rechazan un sentido raro, origen = destino, destino fuera de entre_wallets y una comisión sin su gasto")
+    _v.close()
+    _cx = server.connect(); auth.crear_usuario(_cx, "Daf3r", CLAVE_ADMIN, "admin", "prueba"); auth.crear_usuario(_cx, "Ana", "clave-de-ana-2026", "lector", "prueba"); _cx.close()
+    ew = cliente()
+    def _ew_ub():
+        c = server.connect()
+        try:
+            w = server.saldos_wallets(server.traslados_vigentes(c))
+            saldo = sum(-s if t == "venta" else s for _f, _i, t, s in server.movimientos(c))
+            return {"ex": server.sats_en_exchange(c), "mi": w.get(0, 0), "ledger": w.get(1, 0), "saldo": saldo, "chequeo": server.chequeo_contable(c)}
+        finally:
+            c.close()
+    _u0 = _ew_ub()
+    check(_u0 == {"ex": 300_000, "mi": 600_000, "ledger": 100_000, "saldo": 1_000_000, "chequeo": []}, f"punto de partida {_u0}")
+    _mov = lambda **k: ew.post("/api/traslados", json={"fecha": "2026-01-10", "sentido": "entre_wallets", **k})  # noqa: E731
+    # Validaciones
+    check(_mov(sats=1000, wallet_id=None, wallet_destino_id=None).status_code == 400, "origen = destino (las dos «Mi wallet»): 400")
+    check(_mov(sats=1000, wallet_id=1, wallet_destino_id=1).status_code == 400, "origen = destino (Ledger): 400")
+    check(_mov(sats=0, wallet_destino_id=1).status_code == 400 and _mov(sats=-5, wallet_destino_id=1).status_code == 400, "sats no positivos: 400")
+    check(_mov(sats=1000, wallet_destino_id=99).status_code == 400, "una wallet que no existe: 400")
+    check(_mov(sats=1000, wallet_destino_id=1, comision=300).status_code == 400 and "dólares" in _mov(sats=1000, wallet_destino_id=1, comision=300).get_json()["error"],
+          "una comisión sin sus dólares: 400 (no se guarda a medias)")
+    check(_mov(sats=1000, wallet_destino_id=1, comision="x", comision_monto=1).status_code == 400, "una comisión que no es un entero: 400")
+    check(ew.post("/api/traslados", json={"fecha": "2026-01-10", "sats": 10, "wallet_destino_id": 1}).status_code == 400
+          and ew.post("/api/traslados", json={"fecha": "2026-01-10", "sats": 10, "comision": 5}).status_code == 400, "un traslado con el exchange no lleva destino ni comisión: 400")
+    r = _mov(sats=100_001, wallet_id=1)
+    check(r.status_code == 400 and "«Ledger»" in r.get_json()["error"], f"el origen no alcanza: 400 con el nombre de la wallet ({r.get_json()})")
+    r = _mov(sats=599_900, wallet_destino_id=1, comision=101, comision_monto=0.1)
+    check(r.status_code == 400 and "«Mi wallet»" in r.get_json()["error"], f"contando la comisión, Mi wallet no alcanza: 400 con su nombre ({r.get_json()})")
+    check(_ew_ub() == _u0 and len(ew.get("/api/compras").get_json()) == 1, "lo rechazado no deja nada (ni el gasto de la comisión)")
+    check(cliente("Ana", "clave-de-ana-2026").post("/api/traslados", json={"fecha": "2026-01-10", "sats": 10, "sentido": "entre_wallets", "wallet_destino_id": 1}).status_code == 403,
+          "una lectora no anota (403)")
+    check(server.app.test_client().post("/api/traslados", json={"fecha": "2026-01-10", "sats": 10, "sentido": "entre_wallets", "wallet_destino_id": 1},
+                                        headers={"X-Libro": "1"}).status_code in (401, 403), "sin sesión no se anota")
+    check(ew.post("/api/traslados", json={"fecha": "2026-01-10", "sats": 10, "sentido": "entre_wallets", "wallet_destino_id": 1},
+                  headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403, "desde otro sitio: 403")
+    # Sin comisión: el origen baja, el destino sube, el exchange y el saldo no cambian. Un traslado no avisa a nadie.
+    _avisos_ew, _notificar_orig = [], push.notificar
+    push.notificar = lambda *a, **k: _avisos_ew.append(a[1])
+    try:
+        r = _mov(sats=200_000, wallet_destino_id=1, nota="a la fría")
+        _t1 = r.get_json()
+        check(r.status_code == 201 and _t1["sentido"] == "entre_wallets" and _t1["wallet_id"] is None and _t1["wallet_destino_id"] == 1 and _t1["comision"] is None
+              and "gasto" not in _t1, f"POST entre wallets sin comisión {_t1}")
+        check(_ew_ub() == {**_u0, "mi": 400_000, "ledger": 300_000}, f"Mi wallet −200,000, Ledger +200,000; exchange y saldo iguales {_ew_ub()}")
+        # Con comisión: sale del origen (llegaron + comisión), el destino recibe lo que llegó y el saldo baja en la comisión (un gasto)
+        r = ew.post("/api/traslados", json={"fecha": "2026-01-11", "sats": 50_000, "sentido": "entre_wallets", "wallet_id": 1, "wallet_destino_id": None,
+                                            "comision": 1_500, "comision_monto": 1.5, "txid": "c" * 64})
+        _t2 = r.get_json()
+        check(r.status_code == 201 and _t2["comision"] == 1_500 and _t2["gasto"]["tipo"] == "venta" and _t2["gasto"]["sats"] == 1_500
+              and _t2["gasto"]["nota"] == "Comisión de red" and _t2["comision_id"] == _t2["gasto"]["id"], f"POST con comisión crea su gasto {_t2}")
+        check(_ew_ub() == {**_u0, "mi": 450_000, "ledger": 248_500, "saldo": 998_500}, f"Ledger −51,500, Mi wallet +50,000, saldo −1,500 y el exchange igual {_ew_ub()}")
+        check(_avisos_ew == [], f"un traslado entre wallets (con su comisión) no genera ningún aviso {_avisos_ew}")
+    finally:
+        push.notificar = _notificar_orig
+    _ts = ew.get("/api/traslados").get_json()
+    check(next(t for t in _ts if t["id"] == _t2["id"])["wallet_destino_id"] is None and {t["sentido"] for t in _ts} == {"a_wallet", "entre_wallets"},
+          "GET devuelve el sentido, el destino y la comisión")
+    # La auditoría (el Historial) lleva origen, destino y comisión; el gasto, su alta
+    _aud = ew.get("/api/auditoria").get_json()
+    check(any(a["accion"] == "alta" and a["entidad"] == "traslado" and (a.get("despues") or {}).get("comision") == 1_500 for a in _aud)
+          and any(a["accion"] == "alta" and a["entidad"] == "compra" and (a.get("despues") or {}).get("nota") == "Comisión de red" for a in _aud),
+          "el alta del traslado y la de su gasto quedan en la auditoría")
+    # El gasto de la comisión no se anula ni se mueve solo (el exchange se descuadraría): se anula con el traslado
+    r = ew.delete(f"/api/compras/{_t2['comision_id']}")
+    check(r.status_code == 409 and "anula el traslado" in r.get_json()["error"], "anular el gasto de la comisión solo: 409")
+    _g = _t2["gasto"]
+    check(ew.put(f"/api/compras/{_g['id']}", json={"fecha": _g["fecha"], "monto": 1.5, "sats": 1_400}).status_code == 400, "cambiarle los sats: 400")
+    check(ew.put(f"/api/compras/{_g['id']}", json={"fecha": _g["fecha"], "monto": 1.6, "sats": 1_500, "nota": "red"}).status_code == 200, "los dólares o la nota sí se cambian")
+    # Archivar: Ledger tiene sats (409)
+    check(ew.delete("/api/wallets/1").status_code == 409, "una wallet con sats no se archiva (409)")
+    # Un retiro posterior que depende del movimiento: anular el movimiento da 409
+    check(ew.post("/api/traslados", json={"fecha": "2026-01-12", "sats": 290_000, "sentido": "a_exchange", "wallet_id": 1}).status_code == 400,
+          "de Ledger no sale más de lo que tiene")
+    _t3 = ew.post("/api/traslados", json={"fecha": "2026-01-12", "sats": 240_000, "sentido": "a_exchange", "wallet_id": 1}).get_json()
+    check(ew.delete(f"/api/traslados/{_t1['id']}").status_code == 409, "anular un movimiento del que dependen traslados posteriores: 409")
+    check(ew.delete(f"/api/traslados/{_t3['id']}").status_code == 204, "(anulado el retiro de Ledger)")
+    # Anular el movimiento con comisión: se anula también su gasto (el saldo vuelve) y la fila se conserva
+    _ub_antes = _ew_ub()
+    check(ew.delete(f"/api/traslados/{_t2['id']}").status_code == 204, "anular el movimiento con comisión: 204")
+    check(_ew_ub() == {**_ub_antes, "mi": 400_000, "ledger": 300_000, "saldo": 1_000_000}, f"origen, destino y saldo vuelven; el exchange igual {_ew_ub()}")
+    _cx = server.connect()
+    check(_cx.execute("SELECT anulada_ts IS NOT NULL FROM compras WHERE id = ?", (_g["id"],)).fetchone()[0] == 1
+          and _cx.execute("SELECT anulada_ts IS NOT NULL FROM traslados WHERE id = ?", (_t2["id"],)).fetchone()[0] == 1, "las dos filas se quedan, anuladas")
+    _cx.close()
+    _aud = ew.get("/api/auditoria").get_json()
+    check(sum(1 for a in _aud if a["accion"] == "anulacion" and a["entidad_id"] in (_g["id"], _t2["id"])) >= 2, "las dos anulaciones quedan en la auditoría")
+    # «Deshacer» vuelve a anotarlo igual (con su comisión)
+    r = ew.post("/api/traslados", json={"fecha": "2026-01-11", "sats": 50_000, "sentido": "entre_wallets", "wallet_id": 1, "comision": 1_500, "comision_monto": 1.6})
+    check(r.status_code == 201 and _ew_ub()["saldo"] == 998_500, "volver a anotarlo (Deshacer) recrea su gasto")
+    # El chequeo contable: limpio; si el gasto desapareciera por fuera, lo dice
+    check(_ew_ub()["chequeo"] == [], "el chequeo contable no ve problemas con movimientos entre wallets")
+    _cx = server.connect(); _cx.execute("UPDATE compras SET anulada_ts = 1 WHERE id = ?", (r.get_json()["comision_id"],)); _cx.commit()
+    check(any("su gasto ya no está" in p for p in server.chequeo_contable(_cx)), "el chequeo contable ve una comisión sin su gasto")
+    _cx.execute("UPDATE compras SET anulada_ts = NULL WHERE id = ?", (r.get_json()["comision_id"],)); _cx.commit(); _cx.close()
+    # Una wallet de destino archivada no recibe
+    _w2 = ew.post("/api/wallets", json={"nombre": "Vieja"}).get_json()
+    check(ew.delete(f"/api/wallets/{_w2['id']}").status_code == 204 and _mov(sats=10, wallet_destino_id=_w2["id"]).status_code == 400, "una wallet archivada no recibe (400)")
+    # CSV: columnas al final, nombres de las dos wallets y la comisión
+    _csv_t = ew.get("/api/traslados.csv").get_data(as_text=True)
+    _lin = _csv_t.strip().splitlines()
+    check(_lin[0] == "fecha,sats,sentido,txid,nota,wallet,wallet_destino,comision", "la cabecera lleva wallet_destino y comision al final")
+    check("2026-01-10,200000,entre_wallets,,a la fría,Mi wallet,Ledger," in _lin and "2026-01-11,50000,entre_wallets,,,Ledger,Mi wallet,1500" in _lin,
+          f"cada movimiento con su origen, su destino y su comisión {_lin}")
+    _zip = zipfile.ZipFile(_io.BytesIO(ew.get("/api/todo.zip").data))
+    check(_zip.read("traslados.csv").decode() == _csv_t and "wallet_destino" in _zip.read("LEEME.txt").decode(), "el ZIP lleva el mismo CSV y el LEEME lo explica")
+    _csv_c = _zip.read("compras.csv").decode()
+    _fin = _ew_ub()
+    # Ida y vuelta: compras.csv y traslados.csv en una base vacía dan las mismas wallets, el mismo exchange y el mismo saldo
+    server.DB_PATH = os.path.join(_d_ew, "vacia.db")
+    server.init_db()
+    _cx = server.connect(); auth.crear_usuario(_cx, "Daf3r", CLAVE_ADMIN, "admin", "prueba"); _cx.close()
+    ew2 = cliente()
+    _hc = {"Content-Type": "text/csv"}
+    r = ew2.post("/api/traslados/import", data=_csv_t, headers=_hc)
+    check(r.status_code == 400 and "No se importó nada" in r.get_json()["error"], f"sin las compras, el archivo no cuadra y se rechaza entero {r.get_json()}")
+    check(ew2.get("/api/wallets").get_json() == [], "y no deja wallets a medias")
+    check(ew2.post("/api/import", data=_csv_c, headers=_hc).status_code == 200, "(importadas las compras)")
+    r = ew2.post("/api/traslados/import", data=_csv_t, headers=_hc)
+    _j = r.get_json()
+    check(r.status_code == 200 and _j["omitidos"] == [] and _j["wallets_creadas"] == ["Ledger"], f"después de las compras, entra todo y crea Ledger {_j}")
+    _ida = _ew_ub()
+    check({k: _ida[k] for k in ("ex", "mi", "ledger", "saldo")} == {k: _fin[k] for k in ("ex", "mi", "ledger", "saldo")} and _ida["chequeo"] == [],
+          f"mismas wallets, exchange y saldo que el original {_ida} {_fin}")
+    check(len(ew2.get("/api/compras").get_json()) == len(_csv_c.strip().splitlines()) - 1, "el gasto de la comisión no se crea dos veces")
+    r = ew2.post("/api/traslados/import", data=_csv_t, headers=_hc)
+    check(r.get_json()["nuevos"] == 0 and _ew_ub() == _ida, "importar otra vez no cambia nada")
+    check(ew2.post("/api/import", data=_csv_c, headers=_hc).get_json().get("nuevas", 0) == 0 and _ew_ub() == _ida, "ni las compras otra vez")
+    # Una comisión sin su gasto en las compras: esa línea se omite
+    r = ew2.post("/api/traslados/import", data="fecha,sats,sentido,txid,nota,wallet,wallet_destino,comision\n2026-01-13,100,entre_wallets,,,Mi wallet,Ledger,77\n", headers=_hc)
+    check(r.get_json()["nuevos"] == 0 and "importa primero las compras" in r.get_json()["omitidos"][0], "una comisión sin su gasto: la línea se omite")
+    # Un CSV de antes (sin las columnas nuevas) entra igual; un movimiento a una wallet nueva la crea; uno que deja una wallet en negativo, nada
+    r = ew2.post("/api/traslados/import", data="fecha,sats,sentido,txid,nota,wallet\n2026-01-13,1000,a_exchange,,vieja,\n", headers=_hc)
+    check(r.status_code == 200 and r.get_json()["nuevos"] == 1, "un CSV de antes entra igual")
+    r = ew2.post("/api/traslados/import", data="fecha,sats,sentido,txid,nota,wallet,wallet_destino,comision\n2026-01-13,1000,entre_wallets,,,Ledger,Trezor,\n", headers=_hc)
+    check(r.get_json()["nuevos"] == 1 and r.get_json()["wallets_creadas"] == ["Trezor"], "un movimiento a una wallet nueva la crea")
+    r = ew2.post("/api/traslados/import", data="fecha,sats,sentido,txid,nota,wallet,wallet_destino,comision\n2026-01-14,5000,entre_wallets,,,Trezor,Otra,\n", headers=_hc)
+    check(r.status_code == 400 and "«Trezor»" in r.get_json()["error"] and "Otra" not in [w["nombre"] for w in ew2.get("/api/wallets").get_json()],
+          "un archivo que deja una wallet en negativo se rechaza entero (y no crea la wallet)")
+    r = ew2.post("/api/traslados/import", data="fecha,sats,sentido,txid,nota,wallet,wallet_destino,comision\n2026-01-14,5,entre_wallets,,,Ledger,ledger,\n", headers=_hc)
+    check(r.get_json()["nuevos"] == 0 and "misma wallet" in r.get_json()["omitidos"][0], "origen = destino en el CSV: se omite")
 finally:
     server.DB_PATH = _ant_db
 

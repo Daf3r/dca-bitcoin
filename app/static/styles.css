@@ -898,6 +898,31 @@ html[data-efectos="todos"] .semanas.entra i { animation: sem-entra 0.45s ease-ou
 .h-wallet { display: grid; gap: 8px; margin-top: 8px; }
 .h-wallet[hidden], .h-wallet [hidden] { display: none; }
 .h-wallet-l { display: grid; gap: 4px; color: var(--txt2); font-size: 0.9375rem; font-weight: 600; }
+/* (70) Las wallets como fichas que se escogen (en un traslado: «Wallet», o «De» y «A» entre wallets). Un solo estilo para todas: chip suave,
+   la elegida en la píldora de tinta de los selectores; 48 px de toque; se envuelven en varias líneas. El punto es el color de esa wallet en
+   «Dónde están tus sats» (el nombre manda). La apagada (la elegida en la otra fila) se ve tenue y lo dice a los lectores de pantalla. */
+.h-wal-cab { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--txt2); }
+.h-fichas + .h-wal-cab { margin-top: 4px; }
+.h-fichas { display: flex; flex-wrap: wrap; gap: 8px; }
+.h-ficha {
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--toque); max-width: 100%; padding: 4px 14px; border: 0; border-radius: 999px;
+  background: var(--s2); color: var(--txt); font: 650 0.9375rem/1.2 var(--sans); text-align: left; cursor: pointer; touch-action: manipulation;
+  transition: background-color 0.2s, color 0.2s;
+}
+.h-ficha-n { overflow-wrap: anywhere; }
+.h-ficha-s { font-size: 0.75rem; font-weight: 500; color: var(--txt2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.h-ficha-s::before { content: "· "; }
+.h-ficha-c { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.h-ficha[aria-checked="true"] { background: var(--txt); color: var(--fondo); box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.5); }
+.h-ficha[aria-checked="true"] .h-ficha-s { color: inherit; opacity: 0.8; }
+.h-ficha[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.h-ficha:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
+.h-ficha-nueva { background: none; box-shadow: inset 0 0 0 1.5px var(--s3); }
+.h-ficha-nueva.destaca { box-shadow: inset 0 0 0 1.5px var(--naranja); }
+.h-ficha-nueva[aria-checked="true"] { box-shadow: none; }
+@media (hover: hover) { .h-ficha:not([aria-checked="true"]):not([aria-disabled="true"]):hover { background-color: color-mix(in srgb, var(--naranja) 12%, var(--s2)); } }
+.h-com-e { margin-top: 8px; }
+.h-com-e[hidden] { display: none; }
 /* (70) Tus compras en Quantfury, en la hoja de un traslado a tu wallet: una fila por compra con su casilla (la de la app), la fecha y los
    sats a la derecha. Plegable: cerrada en el teléfono (así «Guardar» y la fecha quedan cerca) y abierta en pantallas anchas, y se recuerda. */
 .h-qf[hidden], .h-qf [hidden] { display: none; }
@@ -1196,6 +1221,7 @@ div.fila:hover { background: none; }
 .dc-lista label.enlace-boton:has(+ input:focus-visible) { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
 .f-et { display: inline-block; padding: 0 7px; border-radius: 999px; background: var(--s3); color: var(--txt2); font-size: 0.75rem; line-height: 1.5; }
 .f-et::before { content: '#'; opacity: 0.7; }
+.f-wal { display: inline-block; padding: 0 7px; border-radius: 999px; background: var(--s3); color: var(--txt); font-size: 0.75rem; font-weight: 600; line-height: 1.5; } /* (70) una wallet en un traslado entre wallets: «Mi wallet → Ledger» */
 .dc-sistema h3 { margin: 18px 0 8px; font: 650 0.9375rem var(--sans); color: var(--txt2); letter-spacing: 0.02em; }
 .sis-res { margin: 4px 0 10px; font-weight: 650; }
 .sis-lista { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
@@ -3569,10 +3595,12 @@ html[data-contraste="alto"] .cp-papel { --cp-tinta: #17100a; --cp-tinta2: #3d322
 .cp-sats .cp-extra { align-self: center; padding: 2px 9px; border: 1.5px solid var(--cp-acento); border-radius: 999px; color: var(--cp-acento); font: 700 0.75rem/1.4 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; }
 .cp-extra[hidden] { display: none; }
 .cp-datos { display: grid; gap: 7px; margin: 0; padding: 12px 0; border-top: 1.5px dashed var(--cp-linea); font-size: 0.9375rem; }
-.cp-fila { display: flex; align-items: baseline; gap: 8px; }
+.cp-fila { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
 .cp-fila dt { flex: 1 1 auto; display: flex; align-items: baseline; gap: 8px; min-width: 0; color: var(--cp-tinta2); }
 .cp-fila dt::after { content: ""; flex: 1 1 12px; min-width: 12px; border-bottom: 1.5px dotted var(--cp-linea); translate: 0 -3px; }
-.cp-fila dd { flex: none; margin: 0; font-weight: 600; text-align: right; }
+/* (70) Si la cifra no cabe junto a su nombre (un nombre de wallet largo, letra muy grande), baja a su propia línea, a la derecha; si cabe,
+   se ve igual que antes. */
+.cp-fila dd { flex: 0 1 auto; max-width: 100%; margin: 0 0 0 auto; overflow-wrap: break-word; font-weight: 600; text-align: right; }
 .cp-var { white-space: nowrap; color: var(--cp-tinta2); }
 .cp-var .ico { width: 0.6em; height: 0.6em; margin-right: 2px; }
 /* La regla de la etapa: dónde estaba el saldo (aro) y dónde quedó (punto), con el tramo que subió entre los dos. */

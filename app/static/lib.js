@@ -22,16 +22,19 @@
  * @property {number|string|null} [anulada_ts] la API solo da las vigentes; si viniera, está anulada
  */
 /**
- * Un traslado entre el exchange y tu wallet (`/api/traslados`).
+ * Un traslado entre el exchange y tu wallet, o de una wallet a otra (`/api/traslados`).
  * @typedef {object} Traslado
  * @property {number} id
  * @property {string} fecha
  * @property {number} sats lo que llegó a destino
- * @property {'a_wallet'|'a_exchange'} sentido
+ * @property {'a_wallet'|'a_exchange'|'entre_wallets'} sentido
  * @property {string|null} [txid]
  * @property {string|null} [nota]
  * @property {number} [creado]
- * @property {number|null} [wallet_id] la wallet que recibe o entrega (null = «Mi wallet», la principal)
+ * @property {number|null} [wallet_id] la wallet que recibe o entrega (null = «Mi wallet», la principal); entre wallets, el origen
+ * @property {number|null} [wallet_destino_id] (70) entre wallets, la que recibe (null = «Mi wallet»)
+ * @property {number|null} [comision] (70) entre wallets, los sats de red que salieron del origen además de `sats`
+ * @property {number|null} [comision_id] (70) el gasto (una venta) que descuenta esa comisión del saldo
  */
 /**
  * Un movimiento dentro de `resumen`: lo mismo más lo que va acumulando.
@@ -742,9 +745,25 @@ export function costoVsPromedio(R, historico, vivo, hoy = hoyISO()) {
  * wallet (neto de lo que volvió al exchange) es lo que hay en la wallet; el resto sigue en el exchange. La wallet nunca
  * supera el saldo (si vendiste o gastaste más de lo que quedaba en el exchange, se recorta).
  */
-export const walletNeto = (traslados) => (traslados ?? []).reduce((a, t) => a + (t.sentido === 'a_exchange' ? -t.sats : t.sats), 0);
+export const walletNeto = (traslados) => piernas(traslados).reduce((a, p) => a + p.sats, 0);
 /** Lo que hay en una wallet concreta (`id` 0 o null = «Mi wallet», la principal), neto de lo que volvió al exchange. */
-export const walletNetoDe = (traslados, id = 0) => walletNeto((traslados ?? []).filter((t) => (t.wallet_id ?? 0) === (id ?? 0)));
+export const walletNetoDe = (traslados, id = 0) => piernas(traslados).reduce((a, p) => a + (p.wallet === (id ?? 0) ? p.sats : 0), 0);
+/**
+ * (70) Cómo cuenta cada traslado en las wallets, igual que `server.piernas`: uno con el exchange suma o resta en su wallet; uno entre
+ * wallets resta del origen lo que llegó más la comisión y suma al destino lo que llegó (entre todas, baja la comisión: el gasto que la
+ * descuenta del saldo la quita también del total, así que el exchange no cambia).
+ * @param {Traslado[]|null|undefined} traslados
+ * @returns {{ wallet: number, sats: number }[]} `sats` con signo
+ */
+export function piernas(traslados) {
+  const out = [];
+  for (const t of traslados ?? []) {
+    if (t.sentido === 'entre_wallets') {
+      out.push({ wallet: t.wallet_id ?? 0, sats: -(t.sats + (t.comision ?? 0)) }, { wallet: t.wallet_destino_id ?? 0, sats: t.sats });
+    } else out.push({ wallet: t.wallet_id ?? 0, sats: t.sentido === 'a_exchange' ? -t.sats : t.sats });
+  }
+  return out;
+}
 /**
  * Los traslados que cuentan para saber dónde están los sats: los anotados y, además, uno «a_wallet» **virtual** por cada compra
  * con destino billetera (método de compra), con la fecha y los sats de la compra, a «Mi wallet» e id negativo (−id de la compra),
@@ -768,7 +787,7 @@ export const nombreWallet = (wallets, id) => ((id ?? 0) === 0 ? 'Mi wallet' : ((
  */
 export function ubicacionSats(traslados, saldo, wallets = []) {
   // Cada wallet cuenta lo suyo (nunca negativo) y, entre todas, nunca más que el saldo; si sobra, se recorta en orden (la principal primero).
-  const ids = [...new Set((traslados ?? []).map((t) => t.wallet_id ?? 0))].sort((a, b) => a - b);
+  const ids = [...new Set(piernas(traslados).map((p) => p.wallet))].sort((a, b) => a - b);
   let resto = Math.max(0, saldo);
   const partes = ids.map((id) => {
     const sats = Math.min(resto, Math.max(0, walletNetoDe(traslados, id)));

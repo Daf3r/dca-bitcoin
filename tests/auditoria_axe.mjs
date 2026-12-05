@@ -289,6 +289,52 @@ try {
       await auditar(e, `62 escritorio: «Tu cuenta» en dos columnas ${esquema}`);
       await ctx2.close();
     }
+    { // (70) Traslado entre wallets: las fichas «De» y «A» con una sola wallet y con dos (sats y comisión escritos), a 320 y a 1440 px,
+      // y el comprobante del traslado guardado. Servidor propio: crea una wallet y mueve sats.
+      const srv = await servidor('hoy');
+      try {
+        for (const [ancho, alto] of [[320, 640], [1440, 900]]) {
+          const ctx = await navegador.newContext({ ...(ancho < 700 ? devices['iPhone 13'] : {}), viewport: { width: ancho, height: alto }, colorScheme: esquema, bypassCSP: true });
+          const p = await ctx.newPage();
+          await p.addInitScript((h) => { try { localStorage.setItem('libro.hora', String(h)); localStorage.setItem('libro.pestanas', 'todo'); localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } }, esquema === 'light' ? 12 : 22);
+          await entrar(p, srv.url, ADMIN);
+          for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+          const abrirEntre = async () => {
+            await p.click('#anotar'); await p.waitForTimeout(400);
+            await p.click('#h-tipo button[data-tipo="traslado"]');
+            await p.click('#h-sentido button[data-sentido="entre_wallets"]'); await p.waitForTimeout(250);
+          };
+          const ws = await p.evaluate(async () => (await (await fetch('/api/wallets')).json()).length);
+          if (!ws) {
+            await abrirEntre();
+            await auditar(p, `70 hoja entre wallets con una sola wallet ${ancho} ${esquema}`);
+            await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+            await p.evaluate(async () => {
+              const h = { 'Content-Type': 'application/json', 'X-Libro': '1' };
+              const cs = await (await fetch('/api/compras')).json();
+              const saldo = cs.reduce((a, c) => a + (c.tipo === 'venta' ? -c.sats : c.sats), 0);
+              await fetch('/api/wallets', { method: 'POST', headers: h, body: JSON.stringify({ nombre: 'Ledger' }) });
+              const hoyES = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' }).format(new Date());
+              await fetch('/api/traslados', { method: 'POST', headers: h, body: JSON.stringify({ fecha: hoyES, sats: Math.floor(saldo / 3), sentido: 'a_wallet' }) });
+            });
+            await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(2500);
+            for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+          }
+          await abrirEntre();
+          await p.fill('#h-sats', '5000'); await p.fill('#h-com-e-in', '300'); await p.waitForTimeout(250);
+          await p.focus('#h-a [aria-checked="true"]');
+          await auditar(p, `70 hoja entre wallets con dos wallets, sats y comisión ${ancho} ${esquema}`);
+          if (ancho === 320) {
+            await p.click('#guardar'); await p.waitForTimeout(1800);
+            await p.evaluate(() => document.querySelector('#lista .fila[data-tras]').click()); await p.waitForTimeout(600);
+            await auditar(p, `70 comprobante de un traslado entre wallets ${esquema}`);
+          }
+          await ctx.close();
+        }
+      } finally {
+        srv.parar();
+      }
+    }
     { // «Tus datos» (descargas e importar traslados) y la lista con una etiqueta elegida (escenario con etiquetas)
       const { ctx, p } = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(p);

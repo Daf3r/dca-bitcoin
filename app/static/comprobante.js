@@ -162,9 +162,22 @@ function pintarTraslado(t) {
   $('cp-extra').hidden = true;
   const dl = $('cp-datos');
   dl.textContent = '';
-  fila(dl, 'Salieron de', aW ? 'el exchange' : w);
-  fila(dl, 'Llegaron a', aW ? w : 'el exchange');
-  fila(dl, 'El saldo', 'no cambia');
+  if (t.sentido === 'entre_wallets') {
+    // (70) De una wallet a otra: de dónde a dónde, la comisión de red (salió también del origen y bajó el saldo) y el total que salió.
+    const de = nombreWallet(S.wallets, t.wallet_id ?? 0), a = nombreWallet(S.wallets, t.wallet_destino_id ?? 0);
+    fila(dl, 'Salieron de', de);
+    fila(dl, 'Llegaron a', `${a}: ${entero(t.sats)} sats`);
+    if (t.comision) {
+      fila(dl, 'Comisión de red', `${entero(t.comision)} sats`);
+      fila(dl, `En total salieron de ${de}`, `${entero(t.sats + t.comision)} sats`);
+      fila(dl, 'El saldo', `baja ${entero(t.comision)} sats (la comisión)`);
+    } else fila(dl, 'El saldo', 'no cambia');
+    fila(dl, 'El exchange', 'no cambia');
+  } else {
+    fila(dl, 'Salieron de', aW ? 'el exchange' : w);
+    fila(dl, 'Llegaron a', aW ? w : 'el exchange');
+    fila(dl, 'El saldo', 'no cambia');
+  }
   $('cp-alt').hidden = true;
   const nota = $('cp-nota');
   nota.hidden = !t.nota;

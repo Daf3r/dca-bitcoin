@@ -1,4 +1,4 @@
-import { cumpleHoy, entero, fechaLarga, haceRato, nombreHito, primeraCompra, saludoTalDia, talDiaComoHoy, textoCumple, usd, usd0 } from './lib.js';
+import { cumpleHoy, entero, fechaLarga, haceRato, nombreHito, nombreWallet, primeraCompra, saludoTalDia, talDiaComoHoy, textoCumple, usd, usd0 } from './lib.js';
 import { montarAvisos } from './avisos.js';
 import { cambiosPendientes, mostrarCambios } from './cambios.js';
 import { fijarSonido, sonar, sonidoActivo } from './sonido.js';
@@ -260,7 +260,9 @@ function textoAuditoria(a) {
   if (a.accion === 'resguardo_revisado') return 'anotó que revisó el respaldo de su wallet y la nota para su familia'; // campamento 24: solo la fecha
   if (a.accion === 'firma_borrada') return a.antes?.de && a.antes.de !== a.usuario ? `quitó la firma de ${a.antes.de} del campamento ${nombreHito(a.entidad_id)}` : `quitó su firma del campamento ${nombreHito(a.entidad_id)}`;
   if (a.entidad === 'traslado') {
-    const dir = d.sentido === 'a_exchange' ? 'de su wallet al exchange' : 'a su wallet';
+    // (70) Entre wallets: «anotó un traslado de 50,000 sats de Mi wallet a Ledger y pagó 1,500 sats de comisión».
+    const dir = d.sentido === 'entre_wallets' ? `de ${nombreWallet(S.wallets, d.wallet_id ?? 0)} a ${nombreWallet(S.wallets, d.wallet_destino_id ?? 0)}${d.comision ? ` y ${a.accion === 'alta' ? 'pagó' : 'su comisión de'} ${entero(d.comision)} sats${a.accion === 'alta' ? ' de comisión' : ''}` : ''}`
+      : d.sentido === 'a_exchange' ? 'de su wallet al exchange' : 'a su wallet';
     return a.accion === 'alta' ? `anotó un traslado de ${entero(d.sats)} sats ${dir}` : `anuló el traslado de ${entero(d.sats)} sats ${dir}`;
   }
   const venta = d.tipo === 'venta';

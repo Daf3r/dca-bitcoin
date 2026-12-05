@@ -3777,4 +3777,29 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   eq([L69.comprasEnExchange(null, null, 0), L69.comprasEnExchange([], [], 100)], [[], []], 'Quantfury: sin compras, nada');
   ok(!('monto' in L69.comprasEnExchange([c(1, '2026-01-01', 10, { monto: 0 })], [], 10)[0]), 'Quantfury: sin dólares, la fila no los lleva');
 }
+// (70) Traslados entre wallets: el origen baja lo que llegó más la comisión, el destino sube lo que llegó, el exchange no cambia
+{
+  const W = [{ id: 1, nombre: 'Ledger' }, { id: 2, nombre: 'Trezor' }];
+  const base = [{ id: 1, fecha: '2026-01-02', sats: 600_000, sentido: 'a_wallet', wallet_id: null }, { id: 2, fecha: '2026-01-03', sats: 100_000, sentido: 'a_wallet', wallet_id: 1 }];
+  const mov = { id: 3, fecha: '2026-01-04', sats: 200_000, sentido: 'entre_wallets', wallet_id: null, wallet_destino_id: 1, comision: null };
+  const conCom = { id: 4, fecha: '2026-01-05', sats: 50_000, sentido: 'entre_wallets', wallet_id: 1, wallet_destino_id: 2, comision: 1_500 };
+  eq(L69.piernas([mov, conCom]), [{ wallet: 0, sats: -200_000 }, { wallet: 1, sats: 200_000 }, { wallet: 1, sats: -51_500 }, { wallet: 2, sats: 50_000 }], 'entre wallets: dos piernas, la comisión sale del origen');
+  eq([L69.walletNetoDe([...base, mov], 0), L69.walletNetoDe([...base, mov], 1)], [400_000, 300_000], 'entre wallets: Mi wallet −200,000 y Ledger +200,000');
+  eq(L69.walletNeto([...base, mov]), L69.walletNeto(base), 'entre wallets sin comisión: el total en wallets no cambia');
+  const u0 = L69.ubicacionSats(base, 1_000_000, W), u1 = L69.ubicacionSats([...base, mov], 1_000_000, W);
+  eq([u0.exchange, u1.exchange, u1.wallet], [300_000, 300_000, 700_000], 'entre wallets sin comisión: el exchange y el total en wallets no cambian');
+  // Con comisión: el saldo baja la comisión (el gasto) y las wallets también: el exchange sigue igual
+  const u2 = L69.ubicacionSats([...base, mov, conCom], 1_000_000 - 1_500, W);
+  eq(u2.exchange, 300_000, 'entre wallets con comisión: el exchange no cambia (el gasto y la comisión bajan a la vez)');
+  eq(u2.partes.map((p) => [p.nombre, p.sats]), [['Mi wallet', 400_000], ['Ledger', 248_500], ['Trezor', 50_000]], 'las partes: Trezor (solo destino) también sale, con su nombre');
+  eq(L69.walletNetoDe([conCom], 2), 50_000, 'una wallet que solo recibió de otra tiene lo que llegó');
+  // Con las compras a la billetera (virtuales) y un movimiento desde «Mi wallet»
+  const compras = [{ id: 9, fecha: '2026-01-01', tipo: 'compra', sats: 10_000, monto: 5, precio: 50_000, destino: 'billetera' }];
+  const ef = L69.trasladosEfectivos([{ id: 5, fecha: '2026-01-02', sats: 4_000, sentido: 'entre_wallets', wallet_id: null, wallet_destino_id: 1 }], compras);
+  eq([L69.walletNetoDe(ef, 0), L69.walletNetoDe(ef, 1), L69.ubicacionSats(ef, 10_000, W).exchange], [6_000, 4_000, 0], 'lo comprado a la billetera se puede mover a otra wallet');
+  eq(L69.comprasEnExchange(compras, ef, 10_000, W), [], 'un movimiento entre wallets no toca «Tus compras en Quantfury»');
+  // El saldo y el costo salen solo de las compras y ventas: un movimiento entre wallets no los cambia (su comisión es un gasto aparte)
+  const R1 = L69.resumen(compras, null, '2026-01-10');
+  ok(R1.sats === 10_000 && R1.inv === 5, 'el resumen no mira los traslados (saldo e invertido iguales)');
+}
 console.log(`OK ${n} comprobaciones`);

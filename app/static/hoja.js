@@ -13,7 +13,9 @@ import { sonarGuardado } from './sonido.js';
 export const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // `usd` y `precio` son lo que se ve en sus campos y `manda` dice cuál escribió la persona: '' (ninguno: se estima con el precio del día),
 // 'usd', 'precio' o 'guardado' (al editar, lo de esa compra tal cual mientras no se toque). El otro campo se calcula.
-const H = { tipo: 'compra', nota: '', etq: '', sats: '', usd: '', precio: '', manda: '', txid: '', extra: false, destino: 'exchange', sentido: 'a_wallet', comision: '', wallet: '', walletNueva: '', editando: null, guardando: false, origen: null, confirmadoPara: '', estimado: false, otroDia: false };
+// (70) `wallet` es la wallet del traslado ('' = «Mi wallet», un id o 'nueva'): la que recibe o entrega en uno con el exchange y la de destino
+// («A») en uno entre wallets; `walletDe` es el origen («De») de uno entre wallets.
+const H = { tipo: 'compra', nota: '', etq: '', sats: '', usd: '', precio: '', manda: '', txid: '', extra: false, destino: 'exchange', sentido: 'a_wallet', comision: '', wallet: '', walletDe: '', walletNueva: '', editando: null, guardando: false, origen: null, confirmadoPara: '', estimado: false, otroDia: false };
 export const hoja = $('hoja');
 
 // «Deshacer» tras guardar, corregir o anular (8 s): deshacer una compra nueva la anula, deshacer una anulación la vuelve a anotar con los mismos
@@ -84,12 +86,14 @@ export function abrirHoja(id = null, tipoInicial = 'compra') {
   H.destino = c ? (c.destino === 'billetera' ? 'billetera' : 'exchange') : metodoDeSiempre();
   H.sentido = 'a_wallet';
   H.wallet = walletDeSiempre();
+  H.walletDe = '';
   H.walletNueva = '';
   H.comision = '';
   const b = !c && tipoInicial === 'compra' ? leerBorrador() : null;
   if (b) Object.assign(H, { tipo: b.tipo, sats: b.sats ?? '', usd: b.usd ?? '', precio: b.precio ?? '', manda: b.precio ? 'precio' : b.usd ? 'usd' : '', nota: b.nota ?? '', etq: b.etq ?? '', txid: b.txid ?? '', extra: !!b.extra, destino: b.destino === 'billetera' ? 'billetera' : b.destino === 'exchange' ? 'exchange' : H.destino, sentido: b.sentido ?? 'a_wallet', comision: b.comision ?? '' });
   $('h-borrador').hidden = !b;
-  $('h-comision').value = H.comision ? entero(Number(H.comision)) : '';
+  $('h-comision').value = $('h-com-e-in').value = H.comision ? entero(Number(H.comision)) : '';
+  $('h-wallet-nueva').value = '';
   $('h-nota').value = H.nota;
   $('h-extra').checked = H.extra;
   $('h-etq').value = H.etq;
@@ -269,7 +273,9 @@ function camposSegunTipo(d) {
   $('h-nota-ay').hidden = !compra;
   // (Campamento 63) «(opcional)» se dice una vez, aquí, y no en cada rótulo. Sin precio del día, los dólares o el precio sí hacen falta.
   const av = d?.sinPrecio ? 'Más detalles' : 'Más detalles (todo opcional)';
-  $('h-av-t').textContent = tras ? `${av}: TXID y comisión` : H.tipo === 'venta' ? `${av}: dólares o precio y TXID` : `${av}: dólares o precio, TXID y compra extra`;
+  const entre = tras && H.sentido === 'entre_wallets';
+  $('h-av-t').textContent = entre ? `${av}: TXID` : tras ? `${av}: TXID y comisión` : H.tipo === 'venta' ? `${av}: dólares o precio y TXID` : `${av}: dólares o precio, TXID y compra extra`;
+  $('h-com-e').hidden = !entre; // (70) entre wallets, la comisión va a la vista (en uno a tu wallet sigue en «Más detalles»)
   $('h-usd-t').textContent = H.tipo === 'venta' ? 'Recibiste (USD)' : 'Pagaste (USD)';
   $('h-nota').placeholder = tras ? 'Por ejemplo: a mi Ledger' : compra ? (H.extra ? 'Por ejemplo: cayó 20 %' : 'Por ejemplo: Sofi perdió su primer diente') : 'Por ejemplo: gasté en renta';
   document.querySelectorAll('#h-avanzado [data-solo-compra]').forEach((el) => { el.hidden = H.tipo !== 'compra'; });
@@ -306,28 +312,91 @@ function walletElegida() {
   if (H.wallet === 'nueva') return null;
   return H.wallet === '' ? 0 : Number(H.wallet);
 }
-/** Selector de wallet: solo en un traslado y solo si hay más de una; si no, un enlace para usar otra. */
+/** (70) El origen de un traslado entre wallets (0 = «Mi wallet»). */
+const walletDeElegida = () => (H.walletDe === '' ? 0 : Number(H.walletDe));
+/** (70) Una wallet por su nombre, entre comillas latinas como en el resto de la hoja: «Mi wallet», «Ledger». */
+const comillas = (id) => `«${nombreWallet(S.wallets, id)}»`;
+/**
+ * (70) Una fila de fichas de wallet (`role="radiogroup"`, cada ficha un `role="radio"` con `aria-checked`, foco que recorre la fila con las
+ * flechas): una por wallet activa, con lo que tiene y el punto de su color en «Dónde están tus sats» (el nombre manda: el color no es lo
+ * único que la distingue) y, si `nueva`, «+ Nueva wallet». La de `apagada` (la elegida en la otra fila) no se puede elegir y lo dice.
+ * Se rehace solo si cambió algo (así el foco se queda en su ficha).
+ */
+function fichasWallet(caja, { elegida, apagada = null, razon = '', nueva = false, destaca = false, efectivos, partes }) {
+  const opciones = [{ v: '', id: 0 }, ...walletsActivas().map((w) => ({ v: String(w.id), id: w.id }))].map((o) => {
+    const i = partes.findIndex((p) => p.id === o.id);
+    return { ...o, nombre: nombreWallet(S.wallets, o.id), sats: Math.max(0, walletNetoDe(efectivos, o.id)), color: i < 0 ? '' : i === 0 ? 'ub-w' : `ub-c${Math.min(i, 5)}`, off: o.v === apagada };
+  });
+  if (nueva) opciones.push({ v: 'nueva', nombre: '+ Nueva wallet', off: false, destaca });
+  const marcada = opciones.find((o) => o.v === elegida && !o.off);
+  const clave = JSON.stringify([opciones, marcada?.v ?? null, razon]);
+  if (caja.dataset.clave === clave) return;
+  caja.dataset.clave = clave;
+  const conFoco = caja.contains(document.activeElement) ? document.activeElement.dataset.v : null;
+  const foco = marcada ?? opciones.find((o) => !o.off);
+  caja.replaceChildren(...opciones.map((o) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: o.v === 'nueva' ? `h-ficha h-ficha-nueva${o.destaca ? ' destaca' : ''}` : 'h-ficha' });
+    b.dataset.v = o.v;
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(o === marcada));
+    b.tabIndex = o === foco ? 0 : -1;
+    if (o.color) {
+      const punto = Object.assign(document.createElement('i'), { className: `h-ficha-c ${o.color}` });
+      punto.setAttribute('aria-hidden', 'true');
+      b.append(punto);
+    }
+    b.append(Object.assign(document.createElement('span'), { className: 'h-ficha-n', textContent: o.nombre })); // el nombre, siempre como texto
+    if (o.v !== 'nueva') b.append(Object.assign(document.createElement('small'), { className: 'h-ficha-s', textContent: `${entero(o.sats)} sats` }));
+    if (o.off) {
+      b.setAttribute('aria-disabled', 'true');
+      b.append(Object.assign(document.createElement('span'), { className: 'sr', textContent: ` (${razon})` }));
+    }
+    return b;
+  }));
+  if (conFoco != null) caja.querySelector(`[data-v="${conFoco}"]`)?.focus();
+}
+/** Las fichas de wallet: solo en un traslado. Con el exchange, una fila; entre wallets, «De» y «A». */
 function pintarSelectorWallet(tras) {
-  const activas = walletsActivas();
   const caja = $('h-wallet-caja');
   caja.hidden = !tras;
   if (!tras) return;
-  const conSelector = activas.length > 0;
-  const nuevaAbierta = H.wallet === 'nueva' || (!conSelector && H.walletNueva !== '');
-  $('h-wallet-sel-l').hidden = !conSelector;
-  $('h-wallet-mas').hidden = conSelector || nuevaAbierta;
-  $('h-wallet-nueva-l').hidden = !nuevaAbierta;
-  if (conSelector) {
-    const sel = $('h-wallet');
-    const opciones = [['', 'Mi wallet'], ...activas.map((w) => [String(w.id), w.nombre]), ['nueva', 'Otra wallet nueva…']];
-    if (sel.options.length !== opciones.length || opciones.some(([v, t], i) => sel.options[i].value !== v || sel.options[i].textContent !== t)) {
-      sel.replaceChildren(...opciones.map(([v, t]) => Object.assign(document.createElement('option'), { value: v, textContent: t })));
-    }
-    sel.value = H.wallet;
-  }
+  const activas = walletsActivas();
+  const entre = H.sentido === 'entre_wallets';
+  const sale = H.sentido === 'a_exchange';
+  if (sale && H.wallet === 'nueva') H.wallet = ''; // una wallet nueva no tiene sats que sacar
+  if (H.walletDe !== '' && !activas.some((w) => String(w.id) === H.walletDe)) H.walletDe = '';
+  const efectivos = trasladosEfectivos(S.traslados, S.compras);
+  const partes = ubicacionSats(efectivos, R.sats, S.wallets).partes;
+  $('h-de-l').hidden = $('h-de').hidden = !entre;
+  if (entre) fichasWallet($('h-de'), { elegida: H.walletDe, apagada: H.wallet, razon: 'es la de «A»', efectivos, partes });
+  // Con el exchange y sin otras wallets, sacar al exchange solo puede ser de «Mi wallet»: no hace falta escoger.
+  $('h-a-l').hidden = $('h-a').hidden = sale && !activas.length;
+  $('h-a-l').textContent = entre ? 'A' : 'Wallet';
+  fichasWallet($('h-a'), { elegida: H.wallet, apagada: entre ? H.walletDe : null, razon: 'es la de «De»', nueva: !sale, destaca: entre && !activas.length, efectivos, partes });
+  $('h-wallet-nueva-l').hidden = H.wallet !== 'nueva';
 }
-$('h-wallet').addEventListener('change', (e) => { H.wallet = e.target.value; limpiarError(); pintarHoja(); if (H.wallet === 'nueva') $('h-wallet-nueva').focus(); });
-$('h-wallet-mas').addEventListener('click', () => { H.wallet = 'nueva'; pintarHoja(); $('h-wallet-nueva').focus(); });
+/** (70) Escoger una ficha: con el dedo, el ratón, Espacio o Enter; las flechas pasan a la siguiente que se pueda escoger (y la escogen). */
+for (const [id, campo] of [['h-de', 'walletDe'], ['h-a', 'wallet']]) {
+  const caja = $(id);
+  const escoger = (b, alNombre) => {
+    if (!b || b.getAttribute('aria-disabled') === 'true') return;
+    H[campo] = b.dataset.v;
+    limpiarError();
+    pintarHoja();
+    guardarBorrador();
+    if (alNombre && H[campo] === 'nueva') $('h-wallet-nueva').focus();
+    else caja.querySelector(`[data-v="${H[campo]}"]`)?.focus();
+  };
+  caja.addEventListener('click', (e) => escoger(e.target.closest('[role="radio"]'), true));
+  caja.addEventListener('keydown', (e) => {
+    const paso = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!paso) return;
+    e.preventDefault();
+    const todas = [...caja.querySelectorAll('[role="radio"]')].filter((b) => b.getAttribute('aria-disabled') !== 'true');
+    const i = todas.indexOf(document.activeElement);
+    escoger(todas[(i + paso + todas.length) % todas.length], false);
+  });
+}
 $('h-wallet-nueva').addEventListener('input', (e) => { H.walletNueva = e.target.value; pintarHoja(); });
 // (70) Tus compras en Quantfury, en la hoja de un traslado a tu wallet: las que aún estarían allí (`comprasEnExchange`, una estimación con los
 // retiros en orden). Seleccionarlas pone su suma en los sats; si después los escribes a mano, no se tocan hasta que cambie la selección.
@@ -424,12 +493,56 @@ $('h-qf-ver').addEventListener('click', () => {
 $('h-qf').querySelector('summary').addEventListener('click', () => {
   try { localStorage.setItem(CLAVE_QF, $('h-qf').open ? '0' : '1'); } catch { /* vale para esta vez */ }
 });
+/** (70) La comisión de red de un traslado entre wallets y sus dólares (con el precio de ese día), o `sinPrecio` si no hay con qué. */
+function comisionEntre(fecha) {
+  const sats = Math.round(Number(H.comision)) || 0;
+  if (!sats) return { sats: 0 };
+  const p = precioDelDia(fecha, S.historico, S.precio);
+  return p ? { sats, monto: estimarMonto(sats, p.precio) } : { sats, sinPrecio: true };
+}
+/**
+ * (70) Un traslado entre wallets: de «De» a «A», sin pasar por el exchange. Salen del origen los sats que llegaron más la comisión de red
+ * (si la hubo); el destino recibe los que llegaron; el exchange no cambia y el saldo baja solo en la comisión.
+ */
+function pintarHojaEntre(d) {
+  const de = walletDeElegida();
+  const a = walletElegida();
+  const nueva = a === null;
+  const sinNombre = nueva && !H.walletNueva.trim();
+  const misma = !nueva && a === de;
+  const nombreDe = comillas(de);
+  const nombreA = nueva ? (H.walletNueva.trim() ? `«${H.walletNueva.trim()}»` : 'la wallet nueva') : comillas(a);
+  const efectivos = trasladosEfectivos(S.traslados, S.compras);
+  const enDe = Math.max(0, walletNetoDe(efectivos, de));
+  const enA = nueva ? 0 : Math.max(0, walletNetoDe(efectivos, a));
+  const com = comisionEntre($('h-fecha').value);
+  const sale = d ? d.sats + com.sats : 0;
+  const falla = !!d && sale > enDe;
+  pintarQf([]);
+  $('hoja-t').textContent = misma ? 'Traslado entre tus wallets' : `Traslado de ${nombreDe} a ${nombreA}`;
+  $('h-sats-l').textContent = misma ? 'Sats que llegaron' : `Sats que llegaron a ${nombreA}`;
+  $('hc-uno').dataset.resp = '';
+  $('hc-pie').hidden = true;
+  $('h-cambia').hidden = true;
+  // (70) Con una sola wallet, la ayuda lo explica; sin cifra, dice también de dónde sale la comisión de red (el campo va sin párrafo propio).
+  $('hc-uno').textContent = misma ? (walletsActivas().length ? `Elige a qué wallet van (en ${nombreDe} hay ${entero(enDe)} sats).` : 'Solo tienes «Mi wallet». Para mover sats a otra, toca «+ Nueva wallet» y ponle nombre.')
+    : !d ? (enDe ? `En ${nombreDe} hay ${entero(enDe)} sats. Escribe los que llegaron a ${nombreA}; si pagaste comisión de red, sale de ${nombreDe} y baja tu saldo.` : `En ${nombreDe} no hay sats para mover.`)
+      : falla ? `No tienes tantos sats en ${nombreDe}: tienes ${entero(enDe)}${com.sats ? ` y saldrían ${entero(sale)} con la comisión` : ''}.`
+        : com.sinPrecio ? 'Sin precio ahora no se puede anotar la comisión: vuelve a intentarlo cuando cargue el precio.'
+          : (com.sats ? `Saldrán ${entero(sale)} sats de ${nombreDe}: llegan ${entero(d.sats)} a ${nombreA} y ${entero(com.sats)} de comisión.`
+            : `Pasan ${entero(d.sats)} sats de ${nombreDe} a ${nombreA}.`)
+            + ` Quedarán ${entero(enDe - sale)} en ${nombreDe} y ${entero(enA + d.sats)} en ${nombreA}. ${com.sats ? `Tu saldo baja ${entero(com.sats)} (la comisión); el exchange no cambia.` : 'El saldo y el exchange no cambian.'}`;
+  const falta = H.guardando ? '' : misma ? 'Elige a qué wallet van' : !d && sinNombre ? 'Escribe los sats y la wallet' : !d ? 'Escribe los sats para guardar'
+    : sinNombre ? 'Escribe el nombre de la wallet' : falla ? 'Revisa los sats para guardar' : com.sinPrecio ? 'Sin precio para la comisión' : '';
+  pintarGuardar(!!falta || H.guardando, falta || (H.guardando ? 'Guardando…' : confirmando() ? 'Sí, guardar así' : 'Guardar traslado'), falta);
+}
 /** Traslado: el saldo total no cambia, solo cambia dónde están los sats. */
 function pintarHojaTraslado() {
   const d = datosHoja();
+  if (H.sentido === 'entre_wallets') return pintarHojaEntre(d);
   const aWallet = H.sentido === 'a_wallet';
   const id = walletElegida();
-  const nuevaAbierta = id === null || (!walletsActivas().length && H.walletNueva !== '');
+  const nuevaAbierta = id === null;
   const nombreW = id === null ? (H.walletNueva.trim() || 'la wallet nueva') : id === 0 ? 'tu wallet' : `«${nombreWallet(S.wallets, id)}»`;
   // Las compras anotadas en la billetera ya están en tu wallet (traslados virtuales): no se pueden retirar otra vez del exchange.
   const efectivos = trasladosEfectivos(S.traslados, S.compras);
@@ -562,13 +675,23 @@ $('h-etq').addEventListener('input', (e) => { H.etq = e.target.value; });
 $('h-extra').addEventListener('change', (e) => { H.extra = e.target.checked; limpiarError(); pintarHoja(); });
 $('h-sentido').addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if (b) { H.sentido = b.dataset.sentido; limpiarError(); pintarHoja(); }
+  if (!b) return;
+  H.sentido = b.dataset.sentido;
+  // (70) Entre wallets se propone de «Mi wallet» a la primera de las otras (como «Mi wallet → Ledger»); se cambia con un toque.
+  const otra = walletsActivas()[0];
+  if (H.sentido === 'entre_wallets' && H.wallet === H.walletDe && otra) H.wallet = H.walletDe === String(otra.id) ? '' : String(otra.id);
+  limpiarError();
+  pintarHoja();
 });
-$('h-comision').addEventListener('input', (e) => {
-  const d = e.target.value.replace(/\D/g, '').slice(0, 9);
-  H.comision = d;
-  e.target.value = d ? entero(Number(d)) : '';
-});
+// La comisión de red: en un traslado a tu wallet, en «Más detalles»; entre wallets, a la vista (70). Los dos campos son el mismo dato.
+for (const id of ['h-comision', 'h-com-e-in']) {
+  $(id).addEventListener('input', (e) => {
+    const d = e.target.value.replace(/\D/g, '').slice(0, 9);
+    H.comision = d;
+    $('h-comision').value = $('h-com-e-in').value = d ? entero(Number(d)) : '';
+    if (H.sentido === 'entre_wallets') { limpiarError(); pintarHoja(); }
+  });
+}
 /** Pone separadores de miles al escribir sin mover el cursor de su sitio. */
 function formatearSats(inp) {
   const antes = inp.value.slice(0, inp.selectionStart ?? inp.value.length).replace(/\D/g, '').length;
@@ -713,7 +836,9 @@ async function guardarTraslado(d, fecha) {
   const antes = R;
   let nota = '';
   try {
-    if (H.wallet === 'nueva' || (!walletsActivas().length && H.walletNueva.trim())) {
+    const entre = H.sentido === 'entre_wallets';
+    const comE = entre ? comisionEntre(fecha) : { sats: 0 };
+    if (H.wallet === 'nueva') {
       // La wallet nueva se crea antes del traslado; si el traslado falla, queda creada y el reintento ya no la crea otra vez.
       const w = await api('/api/wallets', { metodo: 'POST', cuerpo: { nombre: H.walletNueva.trim() } });
       S.wallets = [...S.wallets, w];
@@ -721,8 +846,15 @@ async function guardarTraslado(d, fecha) {
       H.walletNueva = '';
     }
     const wid = walletElegida();
-    const t = await api('/api/traslados', { metodo: 'POST', cuerpo: { fecha, sats: d.sats, sentido: H.sentido, wallet_id: wid || null, txid: extraerTxid(H.txid), nota: H.nota.trim() } });
+    // (70) Entre wallets: el origen va en `wallet_id` y el destino en `wallet_destino_id`; la comisión (con sus dólares) la anota el
+    // servidor como gasto en la misma escritura, así que nunca queda el traslado sin su gasto ni al revés.
+    const cuerpo = entre
+      ? { fecha, sats: d.sats, sentido: H.sentido, wallet_id: walletDeElegida() || null, wallet_destino_id: wid || null, txid: extraerTxid(H.txid), nota: H.nota.trim(),
+        ...(comE.sats ? { comision: comE.sats, comision_monto: comE.monto } : {}) }
+      : { fecha, sats: d.sats, sentido: H.sentido, wallet_id: wid || null, txid: extraerTxid(H.txid), nota: H.nota.trim() };
+    const { gasto = null, ...t } = await api('/api/traslados', { metodo: 'POST', cuerpo });
     S.traslados = [...S.traslados, t];
+    if (gasto) S.compras = [...S.compras, normalizar(gasto)];
     borrarBorrador();
     resaltar(`t${t.id}`);
     const com = Number(H.comision) || 0;
@@ -743,11 +875,15 @@ async function guardarTraslado(d, fecha) {
     cerrarHoja();
     pintar({ montana: true, desde: antes.sats });
     const adonde = !t.wallet_id && !S.wallets.length ? 'tu wallet' : `«${nombreWallet(S.wallets, t.wallet_id)}»`;
-    const textoT = `Traslado anotado: ${entero(d.sats)} sats ${H.sentido === 'a_wallet' ? `a ${adonde}` : `de ${adonde} al exchange`}.${nota}`;
+    const textoT = entre
+      ? `Traslado anotado: ${entero(d.sats)} sats de ${comillas(t.wallet_id ?? 0)} a ${comillas(t.wallet_destino_id ?? 0)}${t.comision ? `, y ${entero(t.comision)} de comisión anotados como gasto` : ''}.`
+      : `Traslado anotado: ${entero(d.sats)} sats ${H.sentido === 'a_wallet' ? `a ${adonde}` : `de ${adonde} al exchange`}.${nota}`;
     if (nota) avisar(textoT, null, true, { sello: true }); // con comisión anotada aparte, deshacer solo el traslado dejaría el gasto: no se ofrece
     else conDeshacer(textoT, async () => {
+      // Entre wallets, anular el traslado anula también su comisión (lo hace el servidor): se quitan los dos.
       await api(`/api/traslados/${t.id}`, { metodo: 'DELETE' });
       S.traslados = S.traslados.filter((x) => x.id !== t.id);
+      if (t.comision_id) S.compras = S.compras.filter((x) => x.id !== t.comision_id);
       repintarTrasDeshacer('Deshecho: el traslado quedó anulado. Queda en el historial.');
     }, 0, true);
   } catch (err) {
@@ -877,7 +1013,9 @@ export function abrirAnularTraslado(id) {
   if (!t) return;
   $('d-titulo').textContent = '¿Anular este traslado?';
   const w = !t.wallet_id && !S.wallets.length ? 'tu wallet' : `«${nombreWallet(S.wallets, t.wallet_id)}»`;
-  $('d-texto').textContent = `${fechaLarga(t.fecha)} · ${entero(t.sats)} sats ${t.sentido === 'a_exchange' ? `de ${w} al exchange` : `a ${w}`}`;
+  $('d-texto').textContent = t.sentido === 'entre_wallets'
+    ? `${fechaLarga(t.fecha)} · ${entero(t.sats)} sats de ${comillas(t.wallet_id ?? 0)} a ${comillas(t.wallet_destino_id ?? 0)}${t.comision ? ` (se anula también su comisión de ${entero(t.comision)} sats)` : ''}`
+    : `${fechaLarga(t.fecha)} · ${entero(t.sats)} sats ${t.sentido === 'a_exchange' ? `de ${w} al exchange` : `a ${w}`}`;
   dialogo.dataset.tras = String(id);
   dialogo.returnValue = '';
   dialogo.showModal();
@@ -893,12 +1031,20 @@ dialogo.addEventListener('close', async () => {
       if (err.status !== 404) { avisar(err.message, null, true); return; }
     }
     const anulado = S.traslados.find((x) => x.id === tid);
+    // (70) Entre wallets con comisión: el servidor anuló también su gasto (el saldo vuelve a subir).
+    const gastoAnulado = anulado?.comision_id ? S.compras.find((x) => x.id === anulado.comision_id) : null;
+    const antesT = R;
     S.traslados = S.traslados.filter((x) => x.id !== tid);
-    pintar();
+    if (gastoAnulado) { S.compras = S.compras.filter((x) => x.id !== gastoAnulado.id); pintar({ montana: true, desde: antesT.sats }); } else pintar();
     if (!anulado) { avisar('Traslado anulado. Queda en el historial.', null, true); return; }
-    conDeshacer('Traslado anulado. Queda en el historial.', async () => {
-      const t = await api('/api/traslados', { metodo: 'POST', cuerpo: { fecha: anulado.fecha, sats: anulado.sats, sentido: anulado.sentido, wallet_id: anulado.wallet_id ?? null, txid: anulado.txid ?? '', nota: anulado.nota ?? '' } });
+    conDeshacer(gastoAnulado ? 'Traslado y su comisión anulados. Quedan en el historial.' : 'Traslado anulado. Queda en el historial.', async () => {
+      const entre = anulado.sentido === 'entre_wallets';
+      const cuerpo = { fecha: anulado.fecha, sats: anulado.sats, sentido: anulado.sentido, wallet_id: anulado.wallet_id ?? null, txid: anulado.txid ?? '', nota: anulado.nota ?? '',
+        ...(entre ? { wallet_destino_id: anulado.wallet_destino_id ?? null } : {}),
+        ...(entre && anulado.comision ? { comision: anulado.comision, comision_monto: gastoAnulado?.monto ?? 0.01 } : {}) };
+      const { gasto = null, ...t } = await api('/api/traslados', { metodo: 'POST', cuerpo });
       S.traslados = [...S.traslados, t];
+      if (gasto) S.compras = [...S.compras, normalizar(gasto)];
       resaltar(`t${t.id}`);
       repintarTrasDeshacer('Vuelve a estar anotado el traslado.');
     });

@@ -100,6 +100,19 @@ def operacion(compras, traslados):
         return "venta", cl.post("/api/compras", json={"fecha": fecha_al_azar(), "monto": round(sats / 1e8 * 70_000, 2) or 0.01, "sats": sats, "tipo": "venta"})
     if azar < 0.74:
         sats = rng.randrange(1, max(2, int(max(saldo, 1) * rng.uniform(0.05, 1.3)) + 2))
+        if rng.random() < 0.4:  # (70) de una wallet a otra, a veces con comisión de red (sale del origen y baja el saldo)
+            conn = server.connect()
+            saldos = server.saldos_wallets(server.traslados_vigentes(conn))
+            conn.close()
+            con_sats = [w for w in [None, *WALLETS] if saldos.get(w or 0, 0) > 0]
+            origen = rng.choice(con_sats) if con_sats and rng.random() < 0.85 else rng.choice([None, *WALLETS])
+            destino = rng.choice([w for w in [None, *WALLETS] if w != origen])
+            hay = saldos.get(origen or 0, 0)
+            # casi siempre lo que hay en el origen (a veces se pasa, y debe rechazarse)
+            sats = rng.randrange(1, max(2, int(max(hay, 1) * rng.uniform(0.05, 1.15)) + 2)) if hay > 0 and rng.random() < 0.85 else sats
+            com = rng.randrange(1, 5_000) if rng.random() < 0.5 else None
+            return "entre wallets", cl.post("/api/traslados", json={"fecha": HOY.isoformat() if rng.random() < 0.5 else fecha_al_azar(), "sats": sats, "sentido": "entre_wallets", "wallet_id": origen,
+                                                                    "wallet_destino_id": destino, "comision": com, "comision_monto": round((com or 0) / 1e8 * 70_000, 2) or 0.01})
         return "traslado", cl.post("/api/traslados", json={"fecha": fecha_al_azar(), "sats": sats, "sentido": rng.choice(["a_wallet", "a_wallet", "a_exchange"]),
                                                                  "wallet_id": rng.choice([None, None, *WALLETS])})
     if azar < 0.84:
@@ -114,13 +127,22 @@ def operacion(compras, traslados):
                                                          **({"destino": rng.choice(["exchange", "billetera"])} if rng.random() < 0.4 else {})})
 
 
+def exchange_servidor():
+    conn = server.connect()
+    try:
+        return server.sats_en_exchange(conn)
+    finally:
+        conn.close()
+
+
 casos = []
-conteo = {"aceptadas": 0, "rechazadas": 0, "sin_cuadrar": 0}
+conteo = {"aceptadas": 0, "rechazadas": 0, "sin_cuadrar": 0, "entre": 0, "entre_comision": 0}
 for s in range(SECUENCIAS):
     vaciar()
     toco_el_total = False
     for k in range(OPERACIONES):
         compras, traslados = estado()
+        ex_antes = exchange_servidor()
         nombre, r = operacion(compras, traslados)
         ctx = f"secuencia {s}, operación {k}: {nombre}, respuesta {r.status_code} {r.get_data(as_text=True)[:120]}"
         check(r.status_code < 500, f"error del servidor ({ctx})")
@@ -131,6 +153,11 @@ for s in range(SECUENCIAS):
         else:
             conteo["aceptadas"] += 1
             toco_el_total = toco_el_total or nombre in ("venta", "anular compra", "editar")
+            if nombre == "entre wallets":  # (70) un movimiento entre wallets (con o sin comisión) no cambia el exchange
+                conteo["entre"] += 1
+                conteo["entre_comision"] += bool(r.get_json().get("comision"))
+                if not toco_el_total:
+                    check(exchange_servidor() == ex_antes, f"un movimiento entre wallets cambió el exchange ({ctx})")
         invariantes(ctx, traslados_cuadran=not toco_el_total)
     if toco_el_total:
         conn = server.connect()
@@ -138,7 +165,8 @@ for s in range(SECUENCIAS):
         conn.close()
     compras, traslados = estado()
     conn = server.connect()
-    casos.append({"compras": compras, "traslados": traslados, "exchange_servidor": server.sats_en_exchange(conn)})
+    casos.append({"compras": compras, "traslados": traslados, "exchange_servidor": server.sats_en_exchange(conn), "wallets": WALLETS,
+                  "netos_servidor": server.saldos_wallets(server.traslados_vigentes(conn))})
     conn.close()
 
 check(conteo["aceptadas"] > SECUENCIAS * OPERACIONES * 0.3 and conteo["rechazadas"] > SECUENCIAS, f"el azar prueba aceptadas y rechazadas {conteo}")
@@ -155,12 +183,20 @@ if shutil.which("node"):
         netos: dict[int, int] = {}
         for t in caso["traslados"] + [{"wallet_id": None, "sats": c["sats"], "sentido": "a_wallet"} for c in caso["compras"]
                                       if c["tipo"] == "compra" and c["destino"] == "billetera"]:
+            if t["sentido"] == "entre_wallets":  # (70) sale del origen lo que llegó más la comisión; llega al destino lo que llegó
+                netos[t["wallet_id"] or 0] = netos.get(t["wallet_id"] or 0, 0) - t["sats"] - (t.get("comision") or 0)
+                netos[t["wallet_destino_id"] or 0] = netos.get(t["wallet_destino_id"] or 0, 0) + t["sats"]
+                continue
             netos[t["wallet_id"] or 0] = netos.get(t["wallet_id"] or 0, 0) + (t["sats"] if t["sentido"] == "a_wallet" else -t["sats"])
+        check(all(esperado["netos"][str(w)] == netos.get(w, 0) == caso["netos_servidor"].get(w, 0) for w in [0, *WALLETS]),
+              f"cada wallet igual en el servidor, aquí y en lib.js (secuencia {i}): {caso['netos_servidor']} {netos} {esperado['netos']}")
         wallet = max(0, min(sum(max(0, v) for v in netos.values()), sats))
         check(esperado["wallet"] == wallet and esperado["exchange"] == sats - wallet, f"wallet y exchange igual que lib.js (secuencia {i}): {wallet} contra {esperado}")
         check(caso["exchange_servidor"] == esperado["exchange"], f"server.sats_en_exchange igual que lib.js (secuencia {i})")
     check(sum(c["destino"] == "billetera" for caso in casos for c in caso["compras"]) > SECUENCIAS, "el azar mezcla compras a la billetera")
+    check(conteo["entre"] > SECUENCIAS and conteo["entre_comision"] > SECUENCIAS // 3, f"el azar mezcla movimientos entre wallets, con y sin comisión {conteo}")
 else:
     print("(sin node: se omite la paridad con lib.js)")
 print("OK", ok, f"comprobaciones con datos aleatorios (semilla {SEMILLA}; {conteo['aceptadas']} operaciones aceptadas y {conteo['rechazadas']} rechazadas; "
-      f"{conteo['sin_cuadrar']} de {SECUENCIAS} secuencias terminaron con traslados que ya no cuadran tras tocar el total)")
+      f"{conteo['sin_cuadrar']} de {SECUENCIAS} secuencias terminaron con traslados que ya no cuadran tras tocar el total; "
+      f"{conteo['entre']} movimientos entre wallets, {conteo['entre_comision']} con comisión)")
