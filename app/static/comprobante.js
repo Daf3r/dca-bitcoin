@@ -230,6 +230,8 @@ $('cp-editar').addEventListener('click', () => {
   const clave = abierto?.clave;
   if (!clave || !esAdmin()) return;
   dlg.close();
+  // (70) Abierto desde el detalle de una wallet, ese diálogo también se cierra: la hoja no es un diálogo y quedaría inerte detrás.
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
   filaDe(clave)?.focus({ preventScroll: true }); // la hoja devuelve el foco a quien lo tenía al abrirse: la fila
   if (clave[0] === 't') abrirAnularTraslado(Number(clave.slice(1)));
   else abrirHoja(Number(clave.slice(1)));

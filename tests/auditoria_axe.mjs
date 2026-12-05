@@ -328,6 +328,10 @@ try {
             await p.click('#guardar'); await p.waitForTimeout(1800);
             await p.evaluate(() => document.querySelector('#lista .fila[data-tras]').click()); await p.waitForTimeout(600);
             await auditar(p, `70 comprobante de un traslado entre wallets ${esquema}`);
+            // (70) Detalle de cada wallet: la tarjeta con sus botones y el diálogo con lo que entró y salió de «Mi wallet»
+            await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+            await p.click('#ubicacion .ub-ver[data-wallet="0"]'); await p.waitForTimeout(400);
+            await auditar(p, `70 detalle de Mi wallet ${esquema}`);
           }
           await ctx.close();
         }
