@@ -3597,10 +3597,12 @@ html[data-contraste="alto"] .cp-papel { --cp-tinta: #17100a; --cp-tinta2: #3d322
 .cp-sats .cp-extra { align-self: center; padding: 2px 9px; border: 1.5px solid var(--cp-acento); border-radius: 999px; color: var(--cp-acento); font: 700 0.75rem/1.4 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; }
 .cp-extra[hidden] { display: none; }
 .cp-datos { display: grid; gap: 7px; margin: 0; padding: 12px 0; border-top: 1.5px dashed var(--cp-linea); font-size: 0.9375rem; }
-.cp-fila { display: flex; align-items: baseline; gap: 8px; }
+.cp-fila { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
 .cp-fila dt { flex: 1 1 auto; display: flex; align-items: baseline; gap: 8px; min-width: 0; color: var(--cp-tinta2); }
 .cp-fila dt::after { content: ""; flex: 1 1 12px; min-width: 12px; border-bottom: 1.5px dotted var(--cp-linea); translate: 0 -3px; }
-.cp-fila dd { flex: none; margin: 0; font-weight: 600; text-align: right; }
+/* (70) Si la cifra no cabe junto a su nombre (un nombre de wallet largo, letra muy grande), baja a su propia línea, a la derecha; si cabe,
+   se ve igual que antes. */
+.cp-fila dd { flex: 0 1 auto; max-width: 100%; margin: 0 0 0 auto; overflow-wrap: break-word; font-weight: 600; text-align: right; }
 .cp-var { white-space: nowrap; color: var(--cp-tinta2); }
 .cp-var .ico { width: 0.6em; height: 0.6em; margin-right: 2px; }
 /* La regla de la etapa: dónde estaba el saldo (aro) y dónde quedó (punto), con el tramo que subió entre los dos. */

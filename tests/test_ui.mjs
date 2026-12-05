@@ -10753,15 +10753,33 @@ try {
       ok(/Comisión de red/.test(compL) && !/\btus?\b/i.test(compL) && await l.p.locator('#cp-editar').isHidden(), 'lector: el comprobante sin «tu» y sin «Anular»');
       eq(l.consola, [], `lector: consola limpia: ${l.consola.join(' | ')}`);
       await l.ctx.close();
-      // 320 px: las fichas caben sin desbordar
-      const c = await entrar(navegador, srv, ADMIN, { viewport: { width: 320, height: 640 } }, prep);
-      await cerrar(c.p);
-      await c.p.click('#anotar'); await c.p.waitForTimeout(400);
-      await c.p.click('#h-tipo button[data-tipo="traslado"]');
-      await c.p.click('#h-sentido button[data-sentido="entre_wallets"]');
-      await c.p.waitForTimeout(200);
-      ok(await c.p.evaluate(() => { const h = document.querySelector('.hoja-panel'); return h.scrollWidth <= h.clientWidth; }), '320 px: la hoja entre wallets no desborda');
-      await c.ctx.close();
+      // 320 px, con letra normal y muy grande y un nombre de 24 letras: ni las fichas ni el comprobante desbordan
+      await (async () => {
+        const c = await entrar(navegador, srv, ADMIN, { viewport: { width: 320, height: 640 } }, prep);
+        await cerrar(c.p);
+        await c.p.evaluate(async (de) => {
+          const h = { 'Content-Type': 'application/json', 'X-Libro': '1' };
+          const w = await (await fetch('/api/wallets', { method: 'POST', headers: h, body: JSON.stringify({ nombre: 'Hardware wallet del 2026' }) })).json();
+          const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' }).format(new Date());
+          await fetch('/api/traslados', { method: 'POST', headers: h, body: JSON.stringify({ fecha: hoy, sats: 1000, sentido: 'entre_wallets', wallet_id: de, wallet_destino_id: w.id, comision: 100, comision_monto: 0.1 }) });
+        }, ledger);
+        await c.ctx.close();
+      })();
+      for (const letra of ['', 'muy-grande']) {
+        const c = await entrar(navegador, srv, ADMIN, { viewport: { width: 320, height: 640 } }, () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } });
+        if (letra) { await c.p.evaluate((l) => localStorage.setItem('libro.letra', l), letra); await c.p.reload(); await c.p.waitForTimeout(2500); }
+        await cerrar(c.p);
+        const quien = letra ? '320 px con letra muy grande' : '320 px';
+        await c.p.click('#anotar'); await c.p.waitForTimeout(400);
+        await c.p.click('#h-tipo button[data-tipo="traslado"]');
+        await c.p.click('#h-sentido button[data-sentido="entre_wallets"]');
+        await c.p.waitForTimeout(200);
+        ok(await c.p.evaluate(() => { const h = document.querySelector('.hoja-panel'), d = h.getBoundingClientRect().right; return h.scrollWidth <= h.clientWidth && [...h.querySelectorAll('.h-ficha')].every((b) => !b.checkVisibility() || b.getBoundingClientRect().right <= d + 0.5); }), `${quien}: las fichas entre wallets no desbordan`);
+        await c.p.keyboard.press('Escape'); await c.p.waitForTimeout(400);
+        await c.p.locator('#lista .fila[data-tras]').first().click(); await c.p.waitForTimeout(500);
+        ok(/Hardware wallet del 2026/.test(await c.p.innerText('#d-comp')) && await c.p.evaluate(() => { const d = document.getElementById('d-comp'); return d.scrollWidth <= d.clientWidth && [...d.querySelectorAll('.cp-fila')].every((f) => { const dt = f.querySelector('dt').getBoundingClientRect(), dd = f.querySelector('dd').getBoundingClientRect(); return dd.top >= dt.bottom - 1 || dd.left >= dt.right - 1; }); }), `${quien}: el comprobante con un nombre largo no desborda ni monta la cifra sobre su nombre`);
+        await c.ctx.close();
+      }
     } finally {
       srv.parar();
     }
