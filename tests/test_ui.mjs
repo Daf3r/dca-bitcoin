@@ -10884,6 +10884,26 @@ try {
       ok(await l.p.locator('#cp-editar').isHidden(), 'lector: el comprobante, sin «Editar»');
       eq(l.consola, [], `lector: consola limpia: ${l.consola.join(' | ')}`);
       await l.ctx.close();
+      // Un gasto sin traslado de vuelta: la tarjeta recorta y el detalle dice por qué; y un traslado se anula desde su línea
+      await (async () => {
+        const c = await entrar(navegador, srv, ADMIN, { viewport: { width: 390, height: 844 } }, prep);
+        await c.p.evaluate(async () => {
+          const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' }).format(new Date());
+          await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: hoy, monto: 100, sats: 100_000, tipo: 'venta' }) });
+        });
+        await c.p.reload(); await c.p.waitForTimeout(2500); await cerrar(c.p);
+        eq(await c.p.$eval('#ubicacion .ub-extra dd', (d) => d.innerText.split(' sats')[0].trim()), '1,556,704', 'recorte: tras un gasto, la tarjeta enseña a Ledger recortada al saldo');
+        await c.p.click(`#ubicacion .ub-ver[data-wallet="${ledger}"]`); await c.p.waitForTimeout(300);
+        const tot = (await c.p.innerText('#dw-total')).replace(/\s+/g, ' ');
+        ok(/^Total 1,656,704 sats/.test(tot) && /La tarjeta enseña 1,556,704 sats/.test(tot), `recorte: el total suma las líneas y dice por qué la tarjeta enseña otra cifra («${tot}»)`);
+        await c.p.click('#dw-lista li:first-child .dw-linea'); await c.p.waitForTimeout(500);
+        eq(await c.p.textContent('#cp-editar'), 'Anular', 'una línea de traslado abre su comprobante con «Anular»');
+        await c.p.click('#cp-editar'); await c.p.waitForTimeout(500);
+        eq(await c.p.evaluate(() => [...document.querySelectorAll('dialog[open]')].map((d) => d.id)), ['d-borrar'], '«Anular» cierra el detalle y el comprobante y deja solo la pregunta');
+        await c.p.keyboard.press('Escape'); await c.p.waitForTimeout(300);
+        eq(c.consola, [], `recorte: consola limpia: ${c.consola.join(' | ')}`);
+        await c.ctx.close();
+      })();
       // 320 px con letra normal y muy grande, y un nombre de 24 letras: ni la tarjeta ni el detalle desbordan
       await (async () => {
         const c = await entrar(navegador, srv, ADMIN, { viewport: { width: 320, height: 640 } }, prep);
