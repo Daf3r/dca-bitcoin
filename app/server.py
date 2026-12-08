@@ -108,7 +108,7 @@ CSP = (
     "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )
 
-COLS = "id, fecha, monto, precio, sats, creado, txid, tipo, nota, extra, etiquetas, destino"
+COLS = "id, fecha, monto, precio, sats, creado, txid, tipo, nota, extra, etiquetas, destino, wallet_id"
 GENESIS = date(2009, 1, 3)
 Compra = tuple[str, float, float, int]  # fecha, monto, precio, sats
 
@@ -365,6 +365,15 @@ def _m_compras_destino(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE compras ADD COLUMN destino TEXT NOT NULL DEFAULT 'exchange' CHECK (destino IN ('exchange', 'billetera'))")
 
 
+def _m_compras_wallet(conn: sqlite3.Connection) -> None:
+    # Compras y ventas con su wallet (encargo del dueño, 8 dic 2026): `destino` dice dónde están los sats de un movimiento, en una compra
+    # dónde quedaron y en una venta o gasto de dónde salieron: 'exchange' (Quantfury) o 'billetera' con `wallet_id` (NULL = «Mi wallet»,
+    # la principal; un id, una de `wallets`). Lo de antes no cambia de significado: una compra 'billetera' sigue en «Mi wallet» (NULL) y
+    # una venta sigue saliendo de Quantfury ('exchange'). Una fila en el exchange no lleva wallet (CHECK). Idempotente.
+    if "wallet_id" not in _columnas(conn, "compras"):
+        conn.execute("ALTER TABLE compras ADD COLUMN wallet_id INTEGER REFERENCES wallets(id) CHECK (wallet_id IS NULL OR destino = 'billetera')")
+
+
 TRASLADOS_22 = """CREATE TABLE {nombre} (
   id                INTEGER PRIMARY KEY AUTOINCREMENT,
   fecha             TEXT    NOT NULL CHECK (fecha GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
@@ -440,6 +449,7 @@ MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]]
     (20, "avisos_enviados (la bandeja: los últimos avisos de cada cuenta)", _m_avisos_enviados),
     (21, "compras.destino (método de compra: Quantfury o billetera)", _m_compras_destino),
     (22, "traslados entre wallets (sentido entre_wallets, wallet_destino_id y su comisión)", _m_traslados_entre_wallets),
+    (23, "compras.wallet_id (compras y ventas con su wallet)", _m_compras_wallet),
 )
 VERSION_ESQUEMA = MIGRACIONES_ESQUEMA[-1][0]
 
@@ -499,15 +509,17 @@ def _close_db(_exc: BaseException | None) -> None:
 
 def fila(row: sqlite3.Row) -> dict[str, Any]:
     return {**{k: row[k] for k in ("id", "fecha", "monto", "precio", "sats", "creado", "txid", "tipo", "nota")}, "extra": bool(row["extra"]),
-            "etiquetas": [e for e in (row["etiquetas"] or "").split(",") if e], "destino": row["destino"] or "exchange"}
+            "etiquetas": [e for e in (row["etiquetas"] or "").split(",") if e], "destino": row["destino"] or "exchange",
+            "wallet_id": row["wallet_id"] if row["destino"] == "billetera" else None}
 
 
 def insertar(conn: sqlite3.Connection, c: Compra, txid: str | None = None, tipo: str = "compra", nota: str | None = None,
-             extra: int = 0, etiquetas: str | None = None, destino: str = "exchange") -> int:
+             extra: int = 0, etiquetas: str | None = None, destino: str = "exchange", wallet_id: int | None = None) -> int:
     fecha, monto, precio, sats = c
     cur = conn.execute(
-        "INSERT INTO compras (fecha, monto, precio, sats, creado, txid, tipo, nota, extra, etiquetas, destino) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (fecha, monto, precio, sats, int(time.time() * 1000), txid, tipo, nota, extra, etiquetas, destino),
+        "INSERT INTO compras (fecha, monto, precio, sats, creado, txid, tipo, nota, extra, etiquetas, destino, wallet_id) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (fecha, monto, precio, sats, int(time.time() * 1000), txid, tipo, nota, extra, etiquetas, destino, wallet_id if destino == "billetera" else None),
     )
     return int(cur.lastrowid or 0)
 
@@ -602,18 +614,27 @@ def piernas(fecha: str, tid: int, sentido: str, sats: int, wid: int | None, dest
 
 
 def traslados_vigentes(conn: sqlite3.Connection) -> list[Tras]:
-    """Los traslados vigentes y, además, uno «a_wallet» **virtual** por cada compra vigente con destino billetera (método de compra):
-    misma fecha, «Mi wallet» y los sats de la compra, con id negativo (−id de la compra: nunca choca con un traslado y, el mismo día,
-    va antes que los reales). Así todas las cuentas de ubicación los ven igual que `lib.trasladosEfectivos`."""
+    """Los traslados vigentes y, además, una pierna **virtual** por cada compra o venta vigente con destino billetera (método de compra):
+    una compra suma a su wallet («a_wallet») y una venta o gasto resta de la suya («venta»), en su fecha y con sus sats, con id negativo
+    (−id del movimiento: nunca choca con un traslado). Así todas las cuentas de ubicación los ven igual que `lib.trasladosEfectivos`.
+    El orden dentro de un día lo da `orden_tras`."""
     reales = [p for r in conn.execute("SELECT fecha, id, sentido, sats, wallet_id, wallet_destino_id, comision FROM traslados WHERE anulada_ts IS NULL")
               for p in piernas(r["fecha"], r["id"], r["sentido"], r["sats"], r["wallet_id"], r["wallet_destino_id"], r["comision"])]
     return reales + compras_a_billetera(conn)
 
 
 def compras_a_billetera(conn: sqlite3.Connection) -> list[Tras]:
-    """El traslado virtual de cada compra que quedó en la billetera (ver `traslados_vigentes`)."""
-    return [(r["fecha"], -r["id"], "a_wallet", r["sats"], 0) for r in
-            conn.execute(f"SELECT id, fecha, sats FROM compras WHERE {VIGENTES} AND tipo = 'compra' AND destino = 'billetera'")]
+    """La pierna virtual de cada compra que quedó en una wallet («a_wallet») y de cada venta o gasto que salió de una («venta»): ver
+    `traslados_vigentes`. Una venta desde una wallet baja esa wallet y el saldo a la vez, así que el exchange no cambia."""
+    return [(r["fecha"], -r["id"], "venta" if r["tipo"] == "venta" else "a_wallet", r["sats"], r["wallet_id"] or 0) for r in
+            conn.execute(f"SELECT id, fecha, sats, tipo, wallet_id FROM compras WHERE {VIGENTES} AND destino = 'billetera'")]
+
+
+def orden_tras(t: Tras) -> tuple[str, int, int]:
+    """El orden de las piernas dentro de un día (igual en `lib.movimientosDeWallet`): primero las compras a una wallet, después los
+    traslados anotados por id y al final las ventas desde una wallet (lo que entra ese día, antes de lo que sale)."""
+    fecha, tid, sentido, _s, _w = t
+    return fecha, 2 if sentido == "venta" else 0 if tid < 0 else 1, abs(tid)
 
 
 def saldos_wallets(tras: list[Tras]) -> dict[int, int]:
@@ -668,21 +689,41 @@ def sats_en_exchange(conn: sqlite3.Connection) -> int:
 def falla_traslados(conn: sqlite3.Connection, tras: list[Tras]) -> str | None:
     """Mensaje de error si los traslados no cuadran: ninguna wallet puede quedar en negativo y entre todas no pueden tener más sats
     de los que posees en total ese día. None si todo cuadra."""
+    fallas = fallas_traslados(conn, tras, todas=False)
+    return fallas[0] if fallas else None
+
+
+def fallas_traslados(conn: sqlite3.Connection, tras: list[Tras], todas: bool = True) -> list[str]:
+    """Lo que no cuadra, por orden de fecha: la primera vez que cada wallet baja de cero y la primera vez que entre todas pasan del total
+    (con `todas=False`, solo la primera de todas). Así un cambio se puede medir aparte de lo que ya no cuadraba (`_falla_con_cambio`)."""
     movs = movimientos(conn)
     nombres = nombres_wallets(conn)
     saldos: dict[int, int] = {}
-    for fecha, tid, sentido, sats, w in sorted(tras, key=lambda t: (t[0], t[1])):
-        saldos[w] = saldos.get(w, 0) + (sats if sentido in SUMAN else -sats)
-        if saldos[w] < 0:
+    fallas: dict[int | str, str] = {}
+    # Una venta desde una wallet resta lo mismo del total y de esa wallet: al comparar las wallets con el total, las dos cuentas van sin
+    # ellas (así no importa en qué orden caen dentro del día).
+    desde_wallet = {-tid for _f, tid, sentido, _s, _w in tras if sentido == "venta"}
+    fuera = 0
+    for fecha, tid, sentido, sats, w in sorted(tras, key=orden_tras):
+        habia = saldos.get(w, 0)
+        saldos[w] = habia + (sats if sentido in SUMAN else -sats)
+        fuera += sats if sentido == "venta" else 0
+        if saldos[w] < 0 and w not in fallas:
+            cuanto = f": había {habia:,}" if habia > 0 else ": no había nada"
             if w == 0:  # «tu wallet» si es la única; con otras, por su nombre (también al salir de ella hacia otra wallet)
-                return f"No tienes tantos sats en tu wallet (el {fecha})." if len(nombres) == 1 else f"No tienes tantos sats en «{PRINCIPAL}» (el {fecha})."
-            return f"No tienes tantos sats en «{nombres.get(w, 'la wallet')}» (el {fecha})."
-        total = sum(-s if tipo == "venta" else s for f, _i, tipo, s in movs if f <= fecha)
-        # Una compra a la billetera (id negativo) suma lo mismo al total y a la wallet: no se compara con el total (una venta anterior
-        # que dejó la wallet «por encima» no debe impedir la siguiente compra). Un retiro real no puede sacar del exchange lo que no hay.
-        if sentido == "a_wallet" and tid >= 0 and sum(saldos.values()) > total:
-            return f"No tienes tantos sats en total (el {fecha})."
-    return None
+                fallas[w] = (f"No tienes tantos sats en tu wallet (el {fecha}{cuanto})." if len(nombres) == 1
+                             else f"No tienes tantos sats en «{PRINCIPAL}» (el {fecha}{cuanto}).")
+            else:
+                fallas[w] = f"No tienes tantos sats en «{nombres.get(w, 'la wallet')}» (el {fecha}{cuanto})."
+        elif "total" not in fallas and sentido == "a_wallet" and tid >= 0:
+            total = sum(-s if tipo == "venta" else s for f, i, tipo, s in movs if f <= fecha and i not in desde_wallet)
+            # Una compra a la billetera (id negativo) suma lo mismo al total y a la wallet: no se compara con el total (una venta anterior
+            # que dejó la wallet «por encima» no debe impedir la siguiente compra). Un retiro real no puede sacar del exchange lo que no hay.
+            if sum(saldos.values()) + fuera > total:
+                fallas["total"] = f"No tienes tantos sats en total (el {fecha})."
+        if fallas and not todas:
+            break
+    return list(fallas.values())
 
 
 def _error_saldo(fecha: str) -> str:
@@ -706,21 +747,27 @@ def txid_en_compra(conn: sqlite3.Connection, txid: str | None) -> list[int]:
     return [r["id"] for r in conn.execute(f"SELECT id FROM compras WHERE txid = ? AND {VIGENTES} ORDER BY id", (txid,))]
 
 
-def _falla_con_edicion(conn: sqlite3.Connection, cid: int, fecha: str | None, sats: int, tipo: str, destino: str) -> str | None:
-    """¿Dejarían de cuadrar los traslados si la compra `cid` cambiara así (o se anulara: destino «anulada»)? Solo cuenta si hoy cuadran
-    (una base que ya no cuadraba, idea 46, no bloquea otras ediciones). Se mide con el cambio puesto dentro de un SAVEPOINT y se deshace."""
-    if falla_traslados(conn, traslados_vigentes(conn)) is not None:
-        return None
+def _falla_con_cambio(conn: sqlite3.Connection, aplicar: Callable[[], Any]) -> str | None:
+    """¿Dejarían de cuadrar los traslados y las wallets con este cambio? Se mide con el cambio puesto dentro de un SAVEPOINT y se
+    deshace. Solo cuenta un fallo que trae el cambio: una base que ya no cuadraba (idea 46) no bloquea lo que no la cambia."""
+    antes = fallas_traslados(conn, traslados_vigentes(conn))
     conn.execute("SAVEPOINT prueba_edicion")
     try:
-        if destino == "anulada":
-            conn.execute("UPDATE compras SET anulada_ts = 0 WHERE id = ?", (cid,))
-        else:
-            conn.execute("UPDATE compras SET fecha = ?, sats = ?, tipo = ?, destino = ? WHERE id = ?", (fecha, sats, tipo, destino, cid))
-        return falla_traslados(conn, traslados_vigentes(conn))
+        aplicar()
+        despues = fallas_traslados(conn, traslados_vigentes(conn))
     finally:
         conn.execute("ROLLBACK TO prueba_edicion")
         conn.execute("RELEASE prueba_edicion")
+    return next((f for f in despues if f not in antes), None)
+
+
+def _falla_con_edicion(conn: sqlite3.Connection, cid: int, fecha: str | None, sats: int, tipo: str, destino: str,
+                       wallet_id: int | None = None) -> str | None:
+    """¿Dejarían de cuadrar los traslados y las wallets si el movimiento `cid` cambiara así (o se anulara: destino «anulada»)?"""
+    if destino == "anulada":
+        return _falla_con_cambio(conn, lambda: conn.execute("UPDATE compras SET anulada_ts = 0 WHERE id = ?", (cid,)))
+    return _falla_con_cambio(conn, lambda: conn.execute("UPDATE compras SET fecha = ?, sats = ?, tipo = ?, destino = ?, wallet_id = ? WHERE id = ?",
+                                                        (fecha, sats, tipo, destino, wallet_id if destino == "billetera" else None, cid)))
 
 
 def txid_repetido(conn: sqlite3.Connection, txid: str | None, excepto: int = 0) -> list[int]:
@@ -800,9 +847,9 @@ def parse_tipo(v: Any) -> str:
 DESTINOS = ("exchange", "billetera")
 
 
-def parse_destino(v: Any, tipo: str = "compra") -> str:
-    """Método de compra: 'exchange' (Quantfury, por defecto) o 'billetera'. Solo una compra puede ir a la billetera.
-    En el CSV también valen «quantfury» y «wallet»."""
+def parse_destino(v: Any) -> str:
+    """Dónde están los sats de un movimiento: 'exchange' (Quantfury, por defecto) o 'billetera' (una wallet, con `wallet_id`). En una
+    compra, dónde quedaron; en una venta o gasto, de dónde salieron. En el CSV también valen «quantfury» y «wallet»."""
     if isinstance(v, str):
         v = v.strip().lower() or None
         if v:
@@ -810,10 +857,21 @@ def parse_destino(v: Any, tipo: str = "compra") -> str:
     if v is None or v == "exchange":
         return "exchange"
     if v == "billetera":
-        if tipo != "compra":
-            raise ValueError("Solo una compra puede quedar en la billetera.")
         return "billetera"
     raise ValueError("Destino inválido: exchange (Quantfury) o billetera.")
+
+
+def parse_wallet_mov(conn: sqlite3.Connection, v: Any, destino: str, conservar: int | None = None) -> int | None:
+    """La wallet de una compra o venta en la billetera (None = «Mi wallet»; en el exchange, siempre None). Como `parse_wallet_id`, pero
+    al editar se conserva una wallet archivada si ya era la de ese movimiento (`conservar`)."""
+    if destino != "billetera":
+        return None
+    if conservar and v == conservar:
+        return conservar
+    try:
+        return parse_wallet_id(conn, v)
+    except ValueError as e:
+        raise ValueError(str(e).replace("ya no recibe traslados", "elige otra")) from None
 
 
 def parse_extra(v: Any, tipo: str = "compra") -> int:
@@ -880,10 +938,33 @@ def _decimal(v: str | None, nombre: str) -> float:
         raise ValueError(f"{nombre} inválido.") from None
 
 
+def _wallet_del_csv(conn: sqlite3.Connection, nombre_w: str, creadas: list[str]) -> int | None:
+    """La wallet de una línea de un CSV por su nombre: en blanco o «Mi wallet», la principal (None); una que no existe se crea (con el
+    tope de siempre) y su nombre se añade a `creadas`; una archivada no vale (ValueError, como en la hoja)."""
+    nombre_w = " ".join(nombre_w.split())
+    if not nombre_w or nombre_w.casefold() == PRINCIPAL.casefold():
+        return None
+    nombre_w = parse_nombre_wallet(nombre_w)
+    existente = wallet_por_nombre(conn, nombre_w)
+    if existente and existente["archivada"]:
+        raise ValueError(f"la wallet «{nombre_w}» está archivada")
+    if existente:
+        return int(existente["id"])
+    # una wallet nueva en el archivo: se crea (con el mismo tope de siempre)
+    if conn.execute("SELECT COUNT(*) FROM wallets WHERE archivada IS NULL").fetchone()[0] >= MAX_WALLETS:
+        raise ValueError(f"ya hay {MAX_WALLETS} wallets además de la principal; no se crea «{nombre_w}»")
+    creadas.append(nombre_w)
+    return int(conn.execute("INSERT INTO wallets (nombre, creado) VALUES (?, ?)", (nombre_w, int(time.time()))).lastrowid or 0)
+
+
 def importar_csv(conn: sqlite3.Connection, texto: str, usuario: str = "cli", ip: str | None = None) -> dict[str, Any]:
     """Importa un CSV como el de /api/export.csv. Salta filas inválidas y repetidas,
     así que se puede importar el mismo archivo varias veces sin duplicar. Las compras anuladas
-    no cuentan como repetidas: si se anuló una por error, se puede volver a importar."""
+    no cuentan como repetidas: si se anuló una por error, se puede volver a importar.
+    `destino` y `wallet` dicen dónde están los sats (compra: dónde quedaron; venta o gasto: de dónde salieron): `exchange` (Quantfury,
+    también en blanco) o `billetera` con el nombre de la wallet en `wallet` (en blanco o «Mi wallet», la principal; una que no existe se
+    crea, como al importar traslados). Las wallets no se comprueban aquí: una venta desde una wallet que llenan los traslados quedaría
+    en negativo hasta importarlos; lo comprueba la importación de traslados y, mientras tanto, el chequeo contable lo dice."""
     lector = csv.DictReader(io.StringIO(texto.lstrip("﻿")))
     campos = {c.strip() for c in lector.fieldnames or []}
     if "fecha" not in campos or not campos & {"monto_usd", "monto"}:
@@ -891,6 +972,7 @@ def importar_csv(conn: sqlite3.Connection, texto: str, usuario: str = "cli", ip:
     nuevas = repetidas = 0
     omitidas: list[str] = []
     ids: list[int] = []
+    creadas: list[str] = []
     for n, row in enumerate(lector, start=2):
         row = {(k or "").strip(): v for k, v in row.items()}
         try:
@@ -908,7 +990,7 @@ def importar_csv(conn: sqlite3.Connection, texto: str, usuario: str = "cli", ip:
             nota = parse_nota(row.get("nota"))
             extra = parse_extra(row.get("extra"), tipo)
             etiquetas = parse_etiquetas(row.get("etiquetas"))
-            destino = parse_destino(row.get("destino"), tipo)
+            destino = parse_destino(row.get("destino"))
         except ValueError as e:
             omitidas.append(f"Línea {n}: {e}")
             continue
@@ -921,16 +1003,21 @@ def importar_csv(conn: sqlite3.Connection, texto: str, usuario: str = "cli", ip:
         if existe:
             repetidas += 1
             continue
-        ids.append(insertar(conn, c, txid, tipo, nota, extra, etiquetas, destino))
+        try:  # la wallet, después de saber que la línea es nueva: una repetida no crea wallets
+            wid = _wallet_del_csv(conn, row.get("wallet") or "", creadas) if destino == "billetera" else None
+        except ValueError as e:
+            omitidas.append(f"Línea {n}: {e}")
+            continue
+        ids.append(insertar(conn, c, txid, tipo, nota, extra, etiquetas, destino, wid))
         nuevas += 1
-    resumen = {"nuevas": nuevas, "repetidas": repetidas, "omitidas": len(omitidas), "ids": ids[:500]}
+    resumen = {"nuevas": nuevas, "repetidas": repetidas, "omitidas": len(omitidas), "ids": ids[:500], **({"wallets_creadas": creadas} if creadas else {})}
     if nuevas and (falla := saldo_negativo(movimientos(conn))):
         conn.rollback()  # el archivo entero se rechaza: no se importa nada a medias
         raise ValueError(_error_saldo(falla))
     if nuevas:
         auth.auditar(conn, usuario, "importacion", "compra", None, None, resumen, ip)
     conn.commit()
-    return {"nuevas": nuevas, "repetidas": repetidas, "omitidas": omitidas}
+    return {"nuevas": nuevas, "repetidas": repetidas, "omitidas": omitidas, **({"wallets_creadas": creadas} if creadas else {})}
 
 
 def importar_traslados_csv(conn: sqlite3.Connection, texto: str, usuario: str = "cli", ip: str | None = None) -> dict[str, Any]:
@@ -952,20 +1039,7 @@ def importar_traslados_csv(conn: sqlite3.Connection, texto: str, usuario: str = 
     creadas: list[str] = []
 
     def wallet_del_csv(nombre_w: str) -> int | None:
-        nombre_w = " ".join(nombre_w.split())
-        if not nombre_w or nombre_w.casefold() == PRINCIPAL.casefold():
-            return None
-        nombre_w = parse_nombre_wallet(nombre_w)
-        existente = wallet_por_nombre(conn, nombre_w)
-        if existente and existente["archivada"]:
-            raise ValueError(f"la wallet «{nombre_w}» está archivada")
-        if existente:
-            return int(existente["id"])
-        # una wallet nueva en el archivo: se crea (con el mismo tope de siempre)
-        if conn.execute("SELECT COUNT(*) FROM wallets WHERE archivada IS NULL").fetchone()[0] >= MAX_WALLETS:
-            raise ValueError(f"ya hay {MAX_WALLETS} wallets además de la principal; no se crea «{nombre_w}»")
-        creadas.append(nombre_w)
-        return int(conn.execute("INSERT INTO wallets (nombre, creado) VALUES (?, ?)", (nombre_w, int(time.time()))).lastrowid or 0)
+        return _wallet_del_csv(conn, nombre_w, creadas)
 
     for n, row in enumerate(lector, start=2):
         row = {(k or "").strip(): v for k, v in row.items()}
@@ -995,7 +1069,7 @@ def importar_traslados_csv(conn: sqlite3.Connection, texto: str, usuario: str = 
             repetidos += 1
             continue
         if comision:
-            g = conn.execute(f"SELECT id FROM compras WHERE {VIGENTES} AND tipo = 'venta' AND fecha = ? AND sats = ? AND id NOT IN "
+            g = conn.execute(f"SELECT id FROM compras WHERE {VIGENTES} AND tipo = 'venta' AND destino = 'exchange' AND fecha = ? AND sats = ? AND id NOT IN "
                              "(SELECT comision_id FROM traslados WHERE comision_id IS NOT NULL AND anulada_ts IS NULL) ORDER BY id LIMIT 1",
                              (fecha, comision)).fetchone()
             if not g:
@@ -2071,14 +2145,18 @@ def crear() -> Any:
         nota = parse_nota(body.get("nota"))
         extra = parse_extra(body.get("extra"), tipo)
         etiquetas = parse_etiquetas(body.get("etiquetas"))
-        destino = parse_destino(body.get("destino"), tipo)
+        destino = parse_destino(body.get("destino"))
+        conn = db()
+        wid = parse_wallet_mov(conn, body.get("wallet_id"), destino)
     except ValueError as e:
         return jsonify(error=str(e)), 400
-    conn = db()
     if tipo == "venta" and (falla := saldo_negativo(movimientos(conn) + [(c[0], 10**12, "venta", c[3])])):
         return jsonify(error=_error_saldo(falla)), 400
+    # Una venta o gasto desde una wallet no puede dejarla en negativo, ni ese día ni después (los traslados que salen de ella siguen).
+    if tipo == "venta" and destino == "billetera" and (falla_w := _falla_con_cambio(conn, lambda: insertar(conn, c, None, "venta", None, 0, None, destino, wid))):
+        return jsonify(error=falla_w), 400
     antes = movimientos(conn)
-    cid = insertar(conn, c, txid, tipo, nota, extra, etiquetas, destino)
+    cid = insertar(conn, c, txid, tipo, nota, extra, etiquetas, destino, wid)
     nueva = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
     auth.auditar(conn, quien(), "alta", "compra", cid, None, nueva, auth.ip_resumida(ip_real()))
     fiesta = marcar_hito(conn, antes, cid, c[3]) if tipo == "compra" else None  # (59) la marca, en la misma transacción que la compra
@@ -2101,13 +2179,23 @@ def editar(cid: int) -> Any:
         nota = parse_nota(body.get("nota")) if "nota" in body else None
         extra = parse_extra(body.get("extra"), tipo or "compra") if "extra" in body else None
         etiquetas = parse_etiquetas(body.get("etiquetas")) if "etiquetas" in body else None
-        destino = parse_destino(body.get("destino"), tipo or "compra") if "destino" in body else None
+        destino = parse_destino(body.get("destino")) if "destino" in body else None
     except ValueError as e:
         return jsonify(error=str(e)), 400
     conn = db()
     previa = conn.execute(f"SELECT {COLS} FROM compras WHERE id = ? AND {VIGENTES}", (cid,)).fetchone()
     if not previa:
         return jsonify(error="La compra no existe."), 404
+    if destino is None:  # un cliente que no manda el campo conserva dónde están los sats
+        destino = previa["destino"] or "exchange"
+    # La wallet: la que venga; si no viene, la de antes mientras siga en la billetera (cambiar a la billetera sin decir cuál es «Mi wallet»).
+    # Al editar, una wallet archivada que ya era la de este movimiento se conserva.
+    previa_w = previa["wallet_id"] if previa["destino"] == "billetera" else None
+    try:
+        wid = (parse_wallet_mov(conn, body.get("wallet_id"), destino, previa_w) if "wallet_id" in body
+               else previa_w if destino == "billetera" and previa["destino"] == "billetera" else None)
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
     if "txid" not in body:  # un cliente que no manda el campo no borra el TXID guardado
         txid = previa["txid"]
     if tipo is None:
@@ -2118,25 +2206,22 @@ def editar(cid: int) -> Any:
         extra = previa["extra"]
     if "etiquetas" not in body:  # un cliente que no manda el campo no borra las etiquetas guardadas
         etiquetas = previa["etiquetas"]
-    if destino is None:  # un cliente que no manda el campo conserva dónde quedó la compra
-        destino = previa["destino"] or "exchange"
-    if (fecha, sats, tipo) != (previa["fecha"], previa["sats"], previa["tipo"]) and traslado_de_comision(conn, cid):
-        return jsonify(error="Este gasto es la comisión de red de un traslado entre wallets: su fecha y sus sats son los del traslado "
-                             "(anula el traslado y anótalo otra vez)."), 400
+    # (70) La comisión de red de un traslado entre wallets ya sale de su wallet por la pierna del traslado: su gasto sigue en el exchange
+    # (si saliera también de una wallet, contaría dos veces) y su fecha y sus sats son los del traslado.
+    if (fecha, sats, tipo, destino, wid) != (previa["fecha"], previa["sats"], previa["tipo"], previa["destino"] or "exchange", previa_w) and traslado_de_comision(conn, cid):
+        return jsonify(error="Este gasto es la comisión de red de un traslado entre wallets: su fecha, sus sats y de dónde salen son los del "
+                             "traslado (anula el traslado y anótalo otra vez)."), 400
     if tipo == "venta":
         if extra and "extra" in body:
             return jsonify(error="Solo una compra puede ser extra."), 400
-        if destino == "billetera" and "destino" in body:
-            return jsonify(error="Solo una compra puede quedar en la billetera."), 400
         extra = 0  # una venta nunca es extra
-        destino = "exchange"  # ni queda en la billetera
     otros = [m for m in movimientos(conn) if m[1] != cid]
     if falla := saldo_negativo(otros + [(fecha, cid, tipo, sats)]):
         return jsonify(error=_error_saldo(falla)), 400
-    if (previa["destino"] == "billetera" or destino == "billetera") and (falla_t := _falla_con_edicion(conn, cid, fecha, sats, tipo, destino)):
-        return jsonify(error=f"No se puede cambiar así: los traslados posteriores se quedarían sin sats. {falla_t}"), 400
-    conn.execute("UPDATE compras SET fecha = ?, monto = ?, precio = ?, sats = ?, txid = ?, tipo = ?, nota = ?, extra = ?, etiquetas = ?, destino = ? WHERE id = ?",
-                 (fecha, monto, precio, sats, txid, tipo, nota, extra, etiquetas, destino, cid))
+    if (previa["destino"] == "billetera" or destino == "billetera") and (falla_t := _falla_con_edicion(conn, cid, fecha, sats, tipo, destino, wid)):
+        return jsonify(error=f"No se puede cambiar así: una wallet se quedaría sin sats. {falla_t}"), 400
+    conn.execute("UPDATE compras SET fecha = ?, monto = ?, precio = ?, sats = ?, txid = ?, tipo = ?, nota = ?, extra = ?, etiquetas = ?, destino = ?, "
+                 "wallet_id = ? WHERE id = ?", (fecha, monto, precio, sats, txid, tipo, nota, extra, etiquetas, destino, wid, cid))
     nueva = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
     auth.auditar(conn, quien(), "edicion", "compra", cid, fila(previa), nueva, auth.ip_resumida(ip_real()))
     conn.commit()
@@ -2679,7 +2764,7 @@ def crear_traslado() -> Any:
     if gasto_c:  # (70) la comisión de red baja el saldo: un gasto, en la misma transacción que el traslado (nunca uno sin el otro)
         if falla_s := saldo_negativo(movimientos(conn) + [(fecha, 10**12, "venta", gasto_c[3])]):
             return jsonify(error=_error_saldo(falla_s)), 400
-        cid = insertar(conn, gasto_c, None, "venta", NOTA_COMISION_RED)
+        cid = insertar(conn, gasto_c, None, "venta", NOTA_COMISION_RED, destino="exchange")  # su pierna ya sale de la wallet: el gasto, del exchange
         gasto = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
     if falla := falla_traslados(conn, traslados_vigentes(conn) + piernas(fecha, 10**12, sentido, sats, wid, did, comision)):
         conn.rollback()
@@ -2757,13 +2842,17 @@ def _fmt(x: float) -> str:
 
 
 def csv_compras(conn: sqlite3.Connection) -> str:
-    rows = conn.execute(f"SELECT fecha, monto, precio, sats, txid, tipo, nota, extra, etiquetas, destino FROM compras WHERE {VIGENTES} ORDER BY fecha, id").fetchall()
+    rows = conn.execute(f"SELECT fecha, monto, precio, sats, txid, tipo, nota, extra, etiquetas, destino, wallet_id FROM compras WHERE {VIGENTES} "
+                        "ORDER BY fecha, id").fetchall()
+    nombres = nombres_wallets(conn)
     out = io.StringIO()
     w = csv.writer(out, lineterminator="\n")
-    w.writerow(["fecha", "monto_usd", "precio_btc_usd", "sats", "btc", "txid", "tipo", "nota", "extra", "etiquetas", "destino"])
+    # `wallet` (al final: un CSV de antes, sin ella, entra igual): con destino billetera, el nombre de la wallet; en blanco, «Mi wallet».
+    w.writerow(["fecha", "monto_usd", "precio_btc_usd", "sats", "btc", "txid", "tipo", "nota", "extra", "etiquetas", "destino", "wallet"])
     for r in rows:
+        bill = r["destino"] == "billetera"
         w.writerow([r["fecha"], _fmt(r["monto"]), _fmt(r["precio"]), r["sats"], f'{r["sats"] / 1e8:.8f}', r["txid"] or "", r["tipo"], r["nota"] or "", "1" if r["extra"] else "",
-                    (r["etiquetas"] or "").replace(",", ", "), r["destino"] or "exchange"])
+                    (r["etiquetas"] or "").replace(",", ", "), r["destino"] or "exchange", nombres.get(r["wallet_id"], "") if bill and r["wallet_id"] else ""])
     return out.getvalue()
 
 
@@ -2805,7 +2894,9 @@ def exportar_traslados() -> Response:
 
 LEEME_ZIP = """Libro DCA: copia de tus datos
 ==============================
-compras.csv     compras, ventas y gastos (fecha, monto_usd, precio_btc_usd, sats, btc, txid, tipo, nota, extra, etiquetas)
+compras.csv     compras, ventas y gastos (fecha, monto_usd, precio_btc_usd, sats, btc, txid, tipo, nota, extra, etiquetas,
+                destino, wallet; destino «exchange» es Quantfury y «billetera» una wallet: la de «wallet», en blanco «Mi wallet»;
+                en una compra, dónde quedaron los sats; en una venta o gasto, de dónde salieron)
 traslados.csv   traslados entre el exchange y tus wallets y de una wallet a otra (fecha, sats, sentido, txid, nota, wallet,
                 wallet_destino, comision; la wallet en blanco es «Mi wallet»; entre wallets, «wallet» es de dónde salen y su
                 comisión de red también está en compras.csv, como un gasto «Comisión de red»)
