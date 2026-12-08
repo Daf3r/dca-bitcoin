@@ -200,9 +200,15 @@ try {
       await p.fill('#h-sats', '30000'); await p.evaluate(() => { document.getElementById('h-cambia').open = true; }); await p.click('#h-dia-otro'); await p.waitForTimeout(300);
       await auditar(p, `hoja con lo que cambia y otro día ${esquema}`);
       // Método de compra: «Billetera» elegida, con su ayuda (y de vuelta a Quantfury, que el aparato recuerda lo último)
-      await p.click('#h-destino button[data-destino="billetera"]'); await p.waitForTimeout(200);
+      await p.click('#h-destino [data-v=""]'); await p.waitForTimeout(200);
       await auditar(p, `hoja con el método billetera ${esquema}`);
-      await p.click('#h-destino button[data-destino="exchange"]'); await p.waitForTimeout(150);
+      await p.click('#h-destino [data-v="q"]'); await p.waitForTimeout(150);
+      // (23) Una venta: «¿De dónde salen?» con «Mi wallet» elegida (y de vuelta a Quantfury)
+      await p.click('#h-tipo button[data-tipo="venta"]'); await p.waitForTimeout(200);
+      await p.click('#h-destino [data-v=""]'); await p.waitForTimeout(200);
+      await auditar(p, `hoja de venta desde una wallet ${esquema}`);
+      await p.click('#h-destino [data-v="q"]'); await p.waitForTimeout(150);
+      await p.click('#h-tipo button[data-tipo="compra"]'); await p.waitForTimeout(150);
       // (70) Traslado a tu wallet con «Tus compras en Quantfury» abierta y tres seleccionadas
       await p.click('#h-tipo button[data-tipo="traslado"]'); await p.waitForTimeout(200);
       if (!(await p.locator('#h-qf').isVisible())) throw new Error('axe: la hoja de traslado no enseña tus compras en Quantfury');

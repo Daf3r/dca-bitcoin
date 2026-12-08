@@ -10424,30 +10424,31 @@ try {
       await p.click('#anotar'); await p.waitForTimeout(400);
       const sel = () => p.evaluate(() => ({
         ver: document.getElementById('h-destino-caja').checkVisibility(),
-        on: [...document.querySelectorAll('#h-destino button')].map((b) => [b.textContent, b.getAttribute('aria-pressed')]),
-        alto: Math.min(...[...document.querySelectorAll('#h-destino button')].map((b) => b.getBoundingClientRect().height)),
+        on: [...document.querySelectorAll('#h-destino [role="radio"]')].map((b) => [b.querySelector('.h-ficha-n').textContent, b.getAttribute('aria-checked')]),
+        alto: Math.min(...[...document.querySelectorAll('#h-destino [role="radio"]')].map((b) => b.getBoundingClientRect().height)),
         nombre: document.getElementById(document.getElementById('h-destino').getAttribute('aria-labelledby')).textContent,
         ayuda: document.getElementById('h-destino-ay').textContent,
       }));
       let s = await sel();
-      eq([s.ver, s.on, s.nombre], [true, [['Quantfury', 'true'], ['Billetera', 'false']], 'Dónde quedan los sats'], 'método: en una compra, el selector «Quantfury · Billetera» con Quantfury por defecto y su nombre');
+      eq([s.ver, s.on, s.nombre], [true, [['Quantfury', 'true'], ['Mi wallet', 'false']], '¿Dónde quedaron los sats?'], 'método: en una compra, las fichas «Quantfury · Mi wallet» con Quantfury por defecto y su pregunta');
       ok(s.alto >= 47.5, `método: cada opción mide 48 px (${s.alto})`);
       eq(s.ayuda, 'Quantfury: queda en el exchange hasta que lo trasladas.', 'método: la ayuda de Quantfury');
-      const color = await p.$eval('#h-destino button[aria-pressed="true"]', (b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b).color]);
+      const color = await p.$eval('#h-destino [aria-checked="true"]', (b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b).color]);
       const tinta = await p.evaluate(() => [getComputedStyle(document.body).color]);
       ok(color[0] === tinta[0], 'método: lo elegido lleva la píldora de tinta de los selectores');
       await p.click('#h-tipo button[data-tipo="venta"]'); await p.waitForTimeout(150);
-      ok(!(await sel()).ver, 'método: en una venta no sale');
+      s = await sel();
+      eq([s.ver, s.nombre, s.on[0]], [true, '¿De dónde salen?', ['Quantfury', 'true']], 'método (23): en una venta sale con su pregunta y Quantfury por defecto');
       await p.click('#h-tipo button[data-tipo="traslado"]'); await p.waitForTimeout(150);
       ok(!(await sel()).ver, 'método: en un traslado no sale');
       ok(/^En Quantfury hay [\d,]+ sats para retirar\./.test(await p.innerText('#hc-uno')), `método: el traslado dice cuánto hay en el exchange para retirar («${await p.innerText('#hc-uno')}»)`);
       await p.click('#h-tipo button[data-tipo="compra"]'); await p.waitForTimeout(150);
-      await p.click('#h-destino button[data-destino="billetera"]'); await p.waitForTimeout(150);
+      await p.click('#h-destino [data-v=""]'); await p.waitForTimeout(150);
       s = await sel();
-      eq([s.on, s.ayuda, await p.evaluate(() => localStorage.getItem('libro.metodo'))], [[['Quantfury', 'false'], ['Billetera', 'true']], 'Billetera: cuenta en tu wallet desde hoy.', 'billetera'],
-        'método: al elegir Billetera, su ayuda y el aparato lo recuerda');
+      eq([s.on, s.ayuda, await p.evaluate(() => localStorage.getItem('libro.metodo'))], [[['Quantfury', 'false'], ['Mi wallet', 'true']], 'Billetera: cuenta en tu wallet desde hoy.', 'billetera'],
+        'método: al elegir «Mi wallet», su ayuda y el aparato lo recuerda');
       await p.fill('#h-sats', '50000'); await p.waitForTimeout(200);
-      ok((await p.evaluate(() => JSON.parse(localStorage.getItem('libro.borrador') ?? '{}').destino)) === 'billetera', 'método: entra en el borrador');
+      ok((await p.evaluate(() => JSON.parse(localStorage.getItem('libro.borrador') ?? '{}').lugar)) === '', 'método: entra en el borrador');
       await guardar(p);
       const c1 = await ultima(p);
       eq([c1.sats, c1.destino], [50000, 'billetera'], 'método: la compra se guarda con destino billetera');
@@ -10457,19 +10458,19 @@ try {
       ok(/contando las compras que anotaste en la billetera$/.test(ub.aria), `método: su texto accesible lo dice («${ub.aria}»)`);
       eq((await p.evaluate(() => fetch('/api/traslados').then((r) => r.json()))).length, 0, 'método: no se creó ningún traslado');
       const fila = p.locator(`#lista .fila[data-id="${c1.id}"]`);
-      ok((await fila.innerText()).includes('En la billetera'), 'método: la fila de la lista dice «En la billetera»');
+      ok((await fila.innerText()).includes('En «Mi wallet»'), 'método: la fila de la lista dice «En «Mi wallet»»');
       await fila.click(); await p.waitForTimeout(400);
-      ok(/Dónde quedó\s*En la billetera \(Mi wallet\)/.test(await p.innerText('#cp-datos')), 'método: el comprobante dice dónde quedó');
+      ok(/Dónde quedó\s*En «Mi wallet»/.test(await p.innerText('#cp-datos')), 'método: el comprobante dice dónde quedó');
       await p.click('#cp-editar'); await p.waitForTimeout(400);
-      eq((await sel()).on, [['Quantfury', 'false'], ['Billetera', 'true']], 'método: al editar, el de esa compra');
-      await p.click('#h-destino button[data-destino="exchange"]'); await p.waitForTimeout(150);
+      eq((await sel()).on, [['Quantfury', 'false'], ['Mi wallet', 'true']], 'método: al editar, el de esa compra');
+      await p.click('#h-destino [data-v="q"]'); await p.waitForTimeout(150);
       await guardar(p);
       eq((await ultima(p)).destino, 'exchange', 'método: al editar se puede pasar a Quantfury');
       ok(await p.evaluate(() => localStorage.getItem('libro.metodo')) === 'billetera', 'método: editar no cambia lo que el aparato recuerda');
       await p.waitForTimeout(1500);
       await p.click('#anotar'); await p.waitForTimeout(400);
-      eq((await sel()).on, [['Quantfury', 'false'], ['Billetera', 'true']], 'método: la compra siguiente propone Billetera (lo último elegido)');
-      await p.click('#h-destino button[data-destino="exchange"]'); await p.waitForTimeout(100);
+      eq((await sel()).on, [['Quantfury', 'false'], ['Mi wallet', 'true']], 'método: la compra siguiente propone «Mi wallet» (lo último elegido)');
+      await p.click('#h-destino [data-v="q"]'); await p.waitForTimeout(100);
       await p.click('.hoja-cab .cerrar'); await p.waitForTimeout(400);
       // El TXID de un traslado (el retiro de Quantfury a la billetera) no se acepta en silencio en una compra
       const tx = 'ab'.repeat(32);
@@ -10513,7 +10514,7 @@ try {
       await q.p.click('#anotar'); await q.p.waitForTimeout(400);
       const d320 = await q.p.evaluate(() => {
         const caja = document.querySelector('.hoja-panel').getBoundingClientRect();
-        return { ancho: document.documentElement.scrollWidth <= window.innerWidth, dentro: [...document.querySelectorAll('#h-destino button')].every((b) => { const r = b.getBoundingClientRect(); return r.left >= caja.left - 0.5 && r.right <= caja.right + 0.5 && r.height >= 47.5; }) };
+        return { ancho: document.documentElement.scrollWidth <= window.innerWidth, dentro: [...document.querySelectorAll('#h-destino [role="radio"]')].every((b) => { const r = b.getBoundingClientRect(); return r.left >= caja.left - 0.5 && r.right <= caja.right + 0.5 && r.height >= 47.5; }) };
       });
       eq(d320, { ancho: true, dentro: true }, 'método: a 320 px con letra muy grande, el selector cabe y sus opciones miden 48 px');
       await q.ctx.close();
@@ -10948,6 +10949,136 @@ try {
         eq(c.consola, [], `${quien}: consola limpia`);
         await c.ctx.close();
       }
+    } finally {
+      srv.parar();
+    }
+  });
+
+  // ---------------------------------------------------------------- (23) compras y ventas con su wallet: fichas en la hoja, lista, comprobante y detalle
+  await bloque(async () => {
+    const srv = await servidor('vacio');
+    try {
+      const prep = () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } };
+      const cerrar = async (p) => {
+        if (await p.locator('#d-novedades[open]').count()) { await p.click('#nov-ok'); await p.waitForTimeout(300); }
+        if (await p.locator('#d-cambios[open]').count()) { await p.click('#cam-ok'); await p.waitForTimeout(300); }
+        if (await p.locator('#d-avisos').isVisible()) { await p.click('#da-no'); await p.waitForTimeout(300); }
+      };
+      // Guardar: si sale un aviso, el segundo toque guarda; un error del servidor deja la hoja abierta.
+      const guardar = async (p) => {
+        for (let i = 0; i < 3 && !(await p.locator('#hoja').isHidden()) && !(await p.innerText('#hoja-error')).startsWith('No tienes'); i++) { await p.click('#guardar'); await p.waitForTimeout(700); }
+        await p.waitForTimeout(500);
+      };
+      const ultima = (p) => p.evaluate(() => fetch('/api/compras').then((r) => r.json()).then((cs) => cs.sort((a, b) => b.id - a.id)[0]));
+      const { ctx, p, consola } = await entrar(navegador, srv, ADMIN, { viewport: { width: 390, height: 844 } }, prep);
+      await cerrar(p);
+      const ledger = await p.evaluate(async () => {
+        const h = { 'Content-Type': 'application/json', 'X-Libro': '1' };
+        const dia = (n) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' }).format(new Date(Date.now() - n * 864e5));
+        const w = await (await fetch('/api/wallets', { method: 'POST', headers: h, body: JSON.stringify({ nombre: 'Ledger' }) })).json();
+        await fetch('/api/compras', { method: 'POST', headers: h, body: JSON.stringify({ fecha: dia(10), monto: 1000, sats: 1_000_000, tipo: 'compra' }) });
+        return w.id;
+      });
+      await p.reload(); await p.waitForTimeout(2500); await cerrar(p);
+      const fichas = () => p.evaluate(() => ({
+        pregunta: document.getElementById('h-destino-l').textContent,
+        on: [...document.querySelectorAll('#h-destino [role="radio"]')].map((b) => [b.querySelector('.h-ficha-n').textContent, b.querySelector('.h-ficha-s').textContent, b.getAttribute('aria-checked')]),
+        alto: Math.min(...[...document.querySelectorAll('#h-destino [role="radio"]')].map((b) => b.getBoundingClientRect().height)),
+        ayuda: document.getElementById('h-destino-ay').textContent,
+      }));
+      // Una compra: Quantfury, «Mi wallet» y Ledger, cada una con lo que tiene
+      await p.click('#anotar'); await p.waitForTimeout(400);
+      let f = await fichas();
+      eq([f.pregunta, f.on], ['¿Dónde quedaron los sats?', [['Quantfury', '1,000,000 sats', 'true'], ['Mi wallet', '0 sats', 'false'], ['Ledger', '0 sats', 'false']]], '23: la compra con sus tres fichas y lo que tiene cada una');
+      ok(f.alto >= 47.5, `23: cada ficha mide 48 px (${f.alto})`);
+      eq(await p.$eval('#h-destino', (d) => [d.getAttribute('role'), d.getAttribute('aria-labelledby')]), ['radiogroup', 'h-destino-l'], '23: un radiogroup con su pregunta como nombre');
+      // Con el teclado: las flechas escogen la siguiente
+      await p.focus('#h-destino [aria-checked="true"]');
+      await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150);
+      f = await fichas();
+      eq([f.on.map((x) => x[2]), f.ayuda, await p.evaluate(() => document.activeElement.dataset.v)], [['false', 'false', 'true'], '«Ledger»: cuenta en esa wallet desde hoy.', String(ledger)], '23: con las flechas se escoge Ledger, con su ayuda, y el foco la sigue');
+      eq(await p.evaluate(() => localStorage.getItem('libro.metodo')), `billetera:${ledger}`, '23: el aparato recuerda la wallet');
+      await p.fill('#h-sats', '200000'); await p.waitForTimeout(150);
+      await guardar(p);
+      const c1 = await ultima(p);
+      eq([c1.tipo, c1.destino, c1.wallet_id], ['compra', 'billetera', ledger], '23: la compra se guarda en Ledger');
+      await p.waitForTimeout(6000); // la celebración
+      ok((await p.locator(`#lista .fila[data-id="${c1.id}"]`).innerText()).includes('En «Ledger»'), '23: la fila dice «En «Ledger»»');
+      // Una venta: «¿De dónde salen?», con Quantfury por defecto (la venta recuerda lo suyo aparte)
+      await p.click('#anotar'); await p.waitForTimeout(400);
+      if (await p.locator('#h-borrador-no').isVisible()) { await p.click('#h-borrador-no'); await p.waitForTimeout(200); }
+      eq((await fichas()).on.map((x) => x[2]), ['false', 'false', 'true'], '23: la compra siguiente propone Ledger');
+      await p.click('#h-tipo button[data-tipo="venta"]'); await p.waitForTimeout(200);
+      f = await fichas();
+      eq([f.pregunta, f.on.map((x) => x[2]), f.ayuda], ['¿De dónde salen?', ['true', 'false', 'false'], 'Quantfury: salen del exchange.'], '23: en la venta, su pregunta y Quantfury');
+      await p.click(`#h-destino [data-v="${ledger}"]`); await p.waitForTimeout(150);
+      eq([(await fichas()).ayuda, await p.evaluate(() => localStorage.getItem('libro.metodo.venta'))], ['Salen de «Ledger»: el exchange no cambia.', `billetera:${ledger}`], '23: desde Ledger, su ayuda y el aparato la recuerda para la venta');
+      // Más de lo que hay en Ledger: lo dice el servidor, con el nombre y lo que había
+      await p.fill('#h-sats', '500000'); await p.waitForTimeout(150);
+      await guardar(p);
+      const err = await p.innerText('#hoja-error');
+      ok(/^No tienes tantos sats en «Ledger» \(el .*: había 200,000\)\./.test(err), `23: sin sats suficientes, el error nombra la wallet y lo que había («${err}»)`);
+      ok(await p.locator('#hoja').isVisible(), '23: y la hoja sigue abierta');
+      await p.fill('#h-sats', '50000'); await p.waitForTimeout(150);
+      await guardar(p);
+      const v1 = await ultima(p);
+      eq([v1.tipo, v1.sats, v1.destino, v1.wallet_id], ['venta', 50000, 'billetera', ledger], '23: la venta sale de Ledger');
+      await p.waitForTimeout(1500);
+      const fv = p.locator(`#lista .fila[data-id="${v1.id}"]`);
+      ok((await fv.innerText()).includes('Desde «Ledger»'), '23: la fila de la venta dice «Desde «Ledger»»');
+      await fv.click(); await p.waitForTimeout(400);
+      ok(/De dónde salió\s*De «Ledger»/.test(await p.innerText('#cp-datos')), '23: el comprobante dice de dónde salió');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      // «Dónde están tus sats»: Ledger con 150,000 y su detalle con la venta
+      eq(await p.$eval('#ubicacion .ub-extra dd', (d) => d.innerText.split(' sats')[0].trim()), '150,000', '23: la tarjeta cuenta la venta en Ledger');
+      await p.click(`#ubicacion .ub-ver[data-wallet="${ledger}"]`); await p.waitForTimeout(300);
+      const lineas = await p.$$eval('#dw-lista .dw-linea', (ls) => ls.map((l) => [l.querySelector('.dw-que').textContent, l.querySelector('.dw-sats').textContent, l.querySelector('.dw-queda').textContent]));
+      eq(lineas, [['Compra en la billetera', '+200,000 sats', 'quedan 200,000'], ['Venta o gasto desde la billetera', '−50,000 sats', 'quedan 150,000']], '23: el detalle de Ledger con la compra y la venta');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      // Ledger archivada: al editar la venta sigue en su fila; una venta nueva vuelve a «Mi wallet»
+      // (Para archivarla, antes sale lo que le queda: 150,000 sats en otra venta desde Ledger.)
+      const archivo = await p.evaluate(async (id) => {
+        const h = { 'Content-Type': 'application/json', 'X-Libro': '1' };
+        const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' }).format(new Date());
+        const v = (await fetch('/api/compras', { method: 'POST', headers: h, body: JSON.stringify({ fecha: hoy, monto: 150, sats: 150_000, tipo: 'venta', destino: 'billetera', wallet_id: id }) })).status;
+        return [v, (await fetch(`/api/wallets/${id}`, { method: 'DELETE', headers: h })).status];
+      }, ledger);
+      eq(archivo, [201, 204], '23: vaciada con otra venta desde ella, Ledger se archiva');
+      await p.reload(); await p.waitForTimeout(2500); await cerrar(p);
+      await p.locator(`#lista .fila[data-id="${v1.id}"]`).click(); await p.waitForTimeout(400);
+      await p.click('#cp-editar'); await p.waitForTimeout(400);
+      eq((await fichas()).on.map((x) => [x[0], x[2]]), [['Quantfury', 'false'], ['Mi wallet', 'false'], ['Ledger', 'true']], '23: al editar, la wallet archivada de esa venta sigue elegida');
+      await p.fill('#h-nota', 'renta'); await guardar(p);
+      const v2 = await p.evaluate((id) => fetch('/api/compras').then((r) => r.json()).then((cs) => cs.find((c) => c.id === id)), v1.id);
+      eq([v2.nota, v2.wallet_id], ['renta', ledger], '23: editar otra cosa la conserva');
+      await p.waitForTimeout(1500);
+      await p.click('#anotar'); await p.waitForTimeout(400);
+      await p.click('#h-tipo button[data-tipo="venta"]'); await p.waitForTimeout(200);
+      eq((await fichas()).on.map((x) => [x[0], x[2]]), [['Quantfury', 'false'], ['Mi wallet', 'true']], '23: sin Ledger activa, la venta nueva propone «Mi wallet»');
+      await p.click('.hoja-cab .cerrar'); await p.waitForTimeout(400);
+      // El único: el 400 del servidor al vender de Ledger más de lo que tenía (el navegador lo anota en la consola).
+      eq(consola.filter((m) => !/status of 400/.test(m)), [], '23: sin errores en la consola (salvo el 400 a propósito)');
+      eq(consola.length, 1, '23: un solo 400');
+      await ctx.close();
+      // Quien solo mira: la fila y el comprobante
+      const l = await entrar(navegador, srv, LECTOR, { viewport: { width: 390, height: 844 } }, prep);
+      await cerrar(l.p);
+      const fl = l.p.locator(`#lista .fila[data-id="${v1.id}"]`);
+      ok((await fl.innerText()).includes('Desde «Ledger»'), '23: la lectora ve de dónde salió la venta');
+      await fl.click(); await l.p.waitForTimeout(400);
+      ok(/De dónde salió\s*De «Ledger»/.test(await l.p.innerText('#cp-datos')), '23: y su comprobante');
+      await l.ctx.close();
+      // 320 px con letra muy grande: las tres fichas caben
+      const q = await entrar(navegador, srv, ADMIN, { viewport: { width: 320, height: 568 } }, () => { try { localStorage.setItem('libro.letra', 'muy-grande'); localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* */ } });
+      await cerrar(q.p);
+      await q.p.locator(`#lista .fila[data-id="${v1.id}"]`).click(); await q.p.waitForTimeout(400);
+      await q.p.click('#cp-editar'); await q.p.waitForTimeout(400);
+      const d320 = await q.p.evaluate(() => {
+        const caja = document.querySelector('.hoja-panel').getBoundingClientRect();
+        return { ancho: document.documentElement.scrollWidth <= window.innerWidth, dentro: [...document.querySelectorAll('#h-destino [role="radio"]')].every((b) => { const r = b.getBoundingClientRect(); return r.left >= caja.left - 0.5 && r.right <= caja.right + 0.5 && r.height >= 47.5; }) };
+      });
+      eq(d320, { ancho: true, dentro: true }, '23: a 320 px con letra muy grande, las fichas caben y miden 48 px');
+      await q.ctx.close();
     } finally {
       srv.parar();
     }

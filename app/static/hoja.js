@@ -15,7 +15,9 @@ export const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 // 'usd', 'precio' o 'guardado' (al editar, lo de esa compra tal cual mientras no se toque). El otro campo se calcula.
 // (70) `wallet` es la wallet del traslado ('' = «Mi wallet», un id o 'nueva'): la que recibe o entrega en uno con el exchange y la de destino
 // («A») en uno entre wallets; `walletDe` es el origen («De») de uno entre wallets.
-const H = { tipo: 'compra', nota: '', etq: '', sats: '', usd: '', precio: '', manda: '', txid: '', extra: false, destino: 'exchange', sentido: 'a_wallet', comision: '', wallet: '', walletDe: '', walletNueva: '', editando: null, guardando: false, origen: null, confirmadoPara: '', estimado: false, otroDia: false };
+// (23) `lugar` es dónde quedaron los sats de una compra o de dónde salen los de una venta o gasto: 'q' (Quantfury, el exchange), '' («Mi
+// wallet») o el id de otra wallet.
+const H = { tipo: 'compra', nota: '', etq: '', sats: '', usd: '', precio: '', manda: '', txid: '', extra: false, lugar: 'q', sentido: 'a_wallet', comision: '', wallet: '', walletDe: '', walletNueva: '', editando: null, guardando: false, origen: null, confirmadoPara: '', estimado: false, otroDia: false };
 export const hoja = $('hoja');
 
 // «Deshacer» tras guardar, corregir o anular (8 s): deshacer una compra nueva la anula, deshacer una anulación la vuelve a anotar con los mismos
@@ -29,7 +31,9 @@ function conDeshacer(texto, deshacer, retraso = 0, sello = false) {
   }, true, { etiqueta: 'Deshacer', ms: ESPERA_DESHACER, sello });
   if (retraso) setTimeout(mostrar, retraso); else mostrar();
 }
-const cuerpoDe = (c) => ({ fecha: c.fecha, monto: c.monto, sats: c.sats, txid: c.txid ?? '', tipo: c.tipo, nota: c.nota ?? '', extra: c.tipo === 'compra' && !!c.extra, etiquetas: c.etiquetas ?? [], destino: c.tipo === 'compra' && c.destino === 'billetera' ? 'billetera' : 'exchange' });
+const cuerpoDe = (c) => ({ fecha: c.fecha, monto: c.monto, sats: c.sats, txid: c.txid ?? '', tipo: c.tipo, nota: c.nota ?? '', extra: c.tipo === 'compra' && !!c.extra, etiquetas: c.etiquetas ?? [], destino: c.destino === 'billetera' ? 'billetera' : 'exchange', wallet_id: c.destino === 'billetera' ? (c.wallet_id ?? null) : null });
+/** (23) El `lugar` de un movimiento guardado: 'q' si es del exchange, '' si es de «Mi wallet» o el id de su wallet. */
+const lugarDe = (c) => (c.destino === 'billetera' ? (c.wallet_id ? String(c.wallet_id) : '') : 'q');
 /** Pinta tras deshacer: la montaña baja o sube desde donde estaba, sin celebración. */
 /** (59) Anulada la compra de la fiesta de hoy, el servidor suelta su marca: tampoco queda el farol (lo dice el siguiente dibujo). */
 function soltarFiesta(id) {
@@ -50,20 +54,36 @@ function leerBorrador() {
     return b && Date.now() - b.t < SEMANA_MS ? b : null;
   } catch { return null; }
 }
-// Método de compra (Quantfury o billetera): el aparato recuerda el último que elegiste para proponerlo en la compra siguiente.
+// Método de compra: el aparato recuerda dónde quedaron los sats de tu última compra (y, aparte, de dónde salieron los de tu última venta)
+// para proponerlo en la siguiente. Se guarda 'exchange', 'billetera' («Mi wallet», también lo que guardaba el campamento 70) o
+// 'billetera:<id>'; una wallet que ya no está activa vuelve a «Mi wallet».
 const CLAVE_METODO = 'libro.metodo';
-function metodoDeSiempre() {
-  try { return localStorage.getItem(CLAVE_METODO) === 'billetera' ? 'billetera' : 'exchange'; } catch { return 'exchange'; }
+const claveMetodo = (tipo) => (tipo === 'venta' ? `${CLAVE_METODO}.venta` : CLAVE_METODO);
+function lugarDeSiempre(tipo) {
+  let v = null;
+  try { v = localStorage.getItem(claveMetodo(tipo)); } catch { /* sin almacenamiento: Quantfury */ }
+  if (!v?.startsWith('billetera')) return 'q';
+  const id = v.slice('billetera:'.length);
+  return id && walletsActivas().some((w) => String(w.id) === id) ? id : '';
+}
+function recordarLugar() {
+  if (H.editando || !['compra', 'venta'].includes(H.tipo)) return;
+  try { localStorage.setItem(claveMetodo(H.tipo), H.lugar === 'q' ? 'exchange' : H.lugar === '' ? 'billetera' : `billetera:${H.lugar}`); } catch { /* vale para esta vez */ }
+}
+/** (23) El lugar de un borrador: el que tenía si sigue valiendo; uno del campamento 70 traía `destino`; si no, el de siempre. */
+function lugarDelBorrador(b) {
+  if (typeof b.lugar === 'string') return b.lugar === 'q' || b.lugar === '' || walletsActivas().some((w) => String(w.id) === b.lugar) ? b.lugar : '';
+  return b.destino === 'billetera' ? '' : b.destino === 'exchange' ? 'q' : lugarDeSiempre(b.tipo);
 }
 function borrarBorrador() { try { localStorage.removeItem(CLAVE_BORRADOR); } catch { /* sin almacenamiento */ } }
 function guardarBorrador() {
   if (H.editando || hoja.hidden) return;
-  const { tipo, sats, nota, etq, txid, extra, destino, sentido, comision, manda } = H;
+  const { tipo, sats, nota, etq, txid, extra, lugar, sentido, comision, manda } = H;
   // Del dinero solo se guarda lo que escribió la persona (el otro campo se vuelve a calcular al abrir).
   const usd = manda === 'usd' ? H.usd : '', precio = manda === 'precio' ? H.precio : '';
   try {
     if (!sats && !usd && !precio && !nota && !etq && !txid && !comision) localStorage.removeItem(CLAVE_BORRADOR);
-    else localStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ t: Date.now(), tipo, sats, usd, precio, nota, etq, txid, extra, destino, sentido, comision }));
+    else localStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ t: Date.now(), tipo, sats, usd, precio, nota, etq, txid, extra, lugar, sentido, comision }));
   } catch { /* sin almacenamiento: no hay borrador */ }
 }
 hoja.addEventListener('input', guardarBorrador);
@@ -83,15 +103,16 @@ export function abrirHoja(id = null, tipoInicial = 'compra') {
   H.nota = c?.nota ?? '';
   H.etq = (c?.etiquetas ?? []).join(', ');
   H.extra = !!c?.extra;
-  H.destino = c ? (c.destino === 'billetera' ? 'billetera' : 'exchange') : metodoDeSiempre();
+  H.lugar = c ? lugarDe(c) : lugarDeSiempre(H.tipo);
   H.sentido = 'a_wallet';
   H.wallet = walletDeSiempre();
   H.walletDe = '';
   H.walletNueva = '';
   H.comision = '';
   const b = !c && tipoInicial === 'compra' ? leerBorrador() : null;
-  if (b) Object.assign(H, { tipo: b.tipo, sats: b.sats ?? '', usd: b.usd ?? '', precio: b.precio ?? '', manda: b.precio ? 'precio' : b.usd ? 'usd' : '', nota: b.nota ?? '', etq: b.etq ?? '', txid: b.txid ?? '', extra: !!b.extra, destino: b.destino === 'billetera' ? 'billetera' : b.destino === 'exchange' ? 'exchange' : H.destino, sentido: b.sentido ?? 'a_wallet', comision: b.comision ?? '' });
+  if (b) Object.assign(H, { tipo: b.tipo, sats: b.sats ?? '', usd: b.usd ?? '', precio: b.precio ?? '', manda: b.precio ? 'precio' : b.usd ? 'usd' : '', nota: b.nota ?? '', etq: b.etq ?? '', txid: b.txid ?? '', extra: !!b.extra, lugar: lugarDelBorrador(b), sentido: b.sentido ?? 'a_wallet', comision: b.comision ?? '' });
   $('h-borrador').hidden = !b;
+  $('h-destino').dataset.clave = ''; // las fichas se rehacen al abrir (y el foco no se queda en una de la vez anterior)
   $('h-comision').value = $('h-com-e-in').value = H.comision ? entero(Number(H.comision)) : '';
   $('h-wallet-nueva').value = '';
   $('h-nota').value = H.nota;
@@ -237,7 +258,7 @@ $('h-habitual').addEventListener('click', () => {
 
 /** Lo que se va a guardar, para saber si el aviso ya confirmado sigue valiendo (si cambias algo, vuelve a avisar). */
 // El precio va leído (no como texto): al salir del campo se ordena («62500» → «62,500») y eso no es otra compra.
-const claveHoja = () => `${H.tipo}|${H.sats}|${$('h-fecha').value}|${H.extra}|${H.destino}|${extraerTxid(H.txid)}|${H.manda}|${H.manda === 'precio' ? leerPrecio(H.precio) : H.manda === 'usd' ? H.usd : ''}`;
+const claveHoja = () => `${H.tipo}|${H.sats}|${$('h-fecha').value}|${H.extra}|${H.lugar}|${extraerTxid(H.txid)}|${H.manda}|${H.manda === 'precio' ? leerPrecio(H.precio) : H.manda === 'usd' ? H.usd : ''}`;
 const confirmando = () => H.confirmadoPara !== '' && H.confirmadoPara === claveHoja();
 function limpiarError() {
   const e = $('hoja-error');
@@ -285,26 +306,40 @@ function camposSegunTipo(d) {
   document.querySelectorAll('#h-sentido button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sentido === H.sentido)));
   pintarDestino();
 }
-/** Método de compra (solo en una compra, también al editar): Quantfury (queda en el exchange) o billetera (cuenta en tu wallet desde ese día). */
+/** (23) El gasto que descuenta la comisión de un traslado entre wallets: sus sats salen de la wallet de origen por el traslado, no se eligen aquí. */
+const esComisionDeTraslado = (id) => !!id && (S.traslados ?? []).some((t) => t.comision_id === id && !t.anulada_ts);
+/**
+ * (23) Dónde quedaron los sats de una compra, o de dónde salen los de una venta o gasto: Quantfury, «Mi wallet» o cualquiera de tus wallets
+ * activas, en fichas como las del traslado, cada una con lo que tiene. Al editar, la wallet archivada de ese movimiento sigue en la fila.
+ * No bloquea nada: si una wallet no tiene tantos sats, lo dice el servidor al guardar.
+ */
 function pintarDestino() {
   const caja = $('h-destino-caja');
-  caja.hidden = H.tipo !== 'compra';
+  caja.hidden = H.tipo === 'traslado' || esComisionDeTraslado(H.editando);
   if (caja.hidden) return;
-  document.querySelectorAll('#h-destino button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.destino === H.destino)));
+  const venta = H.tipo === 'venta';
+  const enFila = (v) => v === 'q' || v === '' || S.wallets.some((w) => String(w.id) === v && (!w.archivada || String(previaWallet()) === v));
+  if (!enFila(H.lugar)) H.lugar = '';
+  const cab = venta ? '¿De dónde salen?' : '¿Dónde quedaron los sats?';
+  if ($('h-destino-l').textContent !== cab) $('h-destino-l').textContent = cab;
+  const efectivos = trasladosEfectivos(S.traslados, S.compras);
+  const ub = ubicacionSats(efectivos, R.sats, S.wallets);
+  fichasWallet($('h-destino'), { elegida: H.lugar, quantfury: ub.exchange, incluir: previaWallet(), efectivos, partes: ub.partes });
   const f = $('h-fecha').value;
   const desde = !f || f === hoyISO() ? 'desde hoy' : 'desde ese día';
   // Una ayuda corta, la de lo elegido (campamento 63: ayudas de un renglón).
-  const ay = H.destino === 'billetera' ? `Billetera: cuenta en tu wallet ${desde}.` : 'Quantfury: queda en el exchange hasta que lo trasladas.';
+  const nombre = H.lugar === 'q' ? '' : comillas(H.lugar === '' ? 0 : Number(H.lugar));
+  const ay = venta
+    ? (H.lugar === 'q' ? 'Quantfury: salen del exchange.' : `Salen de ${nombre}: el exchange no cambia.`)
+    : H.lugar === 'q' ? 'Quantfury: queda en el exchange hasta que lo trasladas.'
+      : H.lugar === '' && !walletsActivas().length ? `Billetera: cuenta en tu wallet ${desde}.` : `${nombre}: cuenta en esa wallet ${desde}.`;
   if ($('h-destino-ay').textContent !== ay) $('h-destino-ay').textContent = ay;
 }
-$('h-destino').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-destino]');
-  if (!b) return;
-  H.destino = b.dataset.destino === 'billetera' ? 'billetera' : 'exchange';
-  if (!H.editando) { try { localStorage.setItem(CLAVE_METODO, H.destino); } catch { /* vale para esta vez */ } }
-  limpiarError();
-  pintarHoja();
-});
+/** (23) La wallet (no la principal) del movimiento que se edita, para que siga en la fila aunque esté archivada. */
+function previaWallet() {
+  const c = H.editando ? S.compras.find((x) => x.id === H.editando) : null;
+  return c?.destino === 'billetera' && c.wallet_id ? c.wallet_id : null;
+}
 /** Las wallets que pueden recibir traslados (las archivadas ya no). */
 const walletsActivas = () => S.wallets.filter((w) => !w.archivada);
 /** El id de la wallet elegida: 0 es la principal, un número es otra y null es una nueva que aún no existe. */
@@ -322,11 +357,15 @@ const comillas = (id) => `«${nombreWallet(S.wallets, id)}»`;
  * único que la distingue) y, si `nueva`, «+ Nueva wallet». La de `apagada` (la elegida en la otra fila) no se puede elegir y lo dice.
  * Se rehace solo si cambió algo (así el foco se queda en su ficha).
  */
-function fichasWallet(caja, { elegida, apagada = null, razon = '', nueva = false, destaca = false, efectivos, partes }) {
-  const opciones = [{ v: '', id: 0 }, ...walletsActivas().map((w) => ({ v: String(w.id), id: w.id }))].map((o) => {
+function fichasWallet(caja, { elegida, apagada = null, razon = '', nueva = false, destaca = false, quantfury = null, incluir = null, efectivos, partes }) {
+  const activas = walletsActivas();
+  const archivada = incluir && !activas.some((w) => w.id === incluir) ? [{ v: String(incluir), id: incluir }] : [];
+  const opciones = [{ v: '', id: 0 }, ...activas.map((w) => ({ v: String(w.id), id: w.id })), ...archivada].map((o) => {
     const i = partes.findIndex((p) => p.id === o.id);
     return { ...o, nombre: nombreWallet(S.wallets, o.id), sats: Math.max(0, walletNetoDe(efectivos, o.id)), color: i < 0 ? '' : i === 0 ? 'ub-w' : `ub-c${Math.min(i, 5)}`, off: o.v === apagada };
   });
+  // (23) Quantfury primero, con el punto del exchange de «Dónde están tus sats».
+  if (quantfury != null) opciones.unshift({ v: 'q', id: -1, nombre: 'Quantfury', sats: quantfury, color: 'ub-e', off: false });
   if (nueva) opciones.push({ v: 'nueva', nombre: '+ Nueva wallet', off: false, destaca });
   const marcada = opciones.find((o) => o.v === elegida && !o.off);
   const clave = JSON.stringify([opciones, marcada?.v ?? null, razon]);
@@ -376,11 +415,12 @@ function pintarSelectorWallet(tras) {
   $('h-wallet-nueva-l').hidden = H.wallet !== 'nueva';
 }
 /** (70) Escoger una ficha: con el dedo, el ratón, Espacio o Enter; las flechas pasan a la siguiente que se pueda escoger (y la escogen). */
-for (const [id, campo] of [['h-de', 'walletDe'], ['h-a', 'wallet']]) {
+for (const [id, campo] of [['h-de', 'walletDe'], ['h-a', 'wallet'], ['h-destino', 'lugar']]) {
   const caja = $(id);
   const escoger = (b, alNombre) => {
     if (!b || b.getAttribute('aria-disabled') === 'true') return;
     H[campo] = b.dataset.v;
+    if (campo === 'lugar') recordarLugar();
     limpiarError();
     pintarHoja();
     guardarBorrador();
@@ -667,7 +707,11 @@ $('h-cambia').querySelector('summary').addEventListener('click', () => {
 });
 $('h-tipo').addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if (b) { H.tipo = b.dataset.tipo; limpiarError(); pintarHoja(); }
+  if (!b) return;
+  H.tipo = b.dataset.tipo;
+  if (!H.editando) H.lugar = lugarDeSiempre(H.tipo); // la compra y la venta recuerdan cada una lo suyo
+  limpiarError();
+  pintarHoja();
 });
 $('h-nota').addEventListener('input', (e) => { H.nota = e.target.value; });
 $('h-etq').addEventListener('input', (e) => { H.etq = e.target.value; });
@@ -940,7 +984,7 @@ $('guardar').addEventListener('click', async () => {
   const antes = R;
   try {
     const cuerpo = { fecha, monto: d.monto, sats: d.sats, txid: extraerTxid(H.txid), tipo: H.tipo, nota: H.nota.trim(), extra: H.tipo === 'compra' && H.extra, etiquetas: partirEtiquetas(H.etq),
-      ...(H.tipo === 'compra' ? { destino: H.destino } : {}) };
+      ...(esComisionDeTraslado(H.editando) ? {} : { destino: H.lugar === 'q' ? 'exchange' : 'billetera', wallet_id: H.lugar === 'q' || H.lugar === '' ? null : Number(H.lugar) }) };
     // (59) `fiesta`: la etapa que esta compra cruzó por primera vez (lo decide el servidor, que guarda la marca); no se queda en la compra.
     const { fiesta = null, ...resp } = H.editando ? await api(`/api/compras/${H.editando}`, { metodo: 'PUT', cuerpo }) : await api('/api/compras', { metodo: 'POST', cuerpo });
     const g = normalizar(resp);
@@ -970,7 +1014,7 @@ $('guardar').addEventListener('click', async () => {
     if (festejo) sonarGuardado(antes.sats, R.sats); // solo si lo activaste en «Tu cuenta»
     if (festejo && !reducido()) setTimeout(() => destello(), MS_SUBIDA);
     if (S.histDesde && desdeHistorico() < S.histDesde) cargarHistorico();
-    const texto = (editando ? 'Movimiento corregido.' : g.tipo === 'venta' ? `Venta anotada: −${entero(g.sats)} sats` : `Anotado: +${entero(g.sats)} sats · ${Math.floor(Math.max(0, Math.min(1, progresoEtapa())) * 100)}% del camino a ${nombreMeta(R.etapa)}`) + (!editando && g.tipo === 'compra' && g.destino === 'billetera' ? ' En tu billetera.' : '')
+    const texto = (editando ? 'Movimiento corregido.' : g.tipo === 'venta' ? `Venta anotada: −${entero(g.sats)} sats` : `Anotado: +${entero(g.sats)} sats · ${Math.floor(Math.max(0, Math.min(1, progresoEtapa())) * 100)}% del camino a ${nombreMeta(R.etapa)}`) + (editando || g.destino !== 'billetera' ? '' : g.tipo === 'venta' ? ` Desde ${comillas(g.wallet_id ?? 0)}.` : walletsActivas().length || g.wallet_id ? ` En ${comillas(g.wallet_id ?? 0)}.` : ' En tu billetera.')
       + (g.txid_repetido?.length ? ' Ojo: ese TXID ya está en otra compra.' : '') + (g.txid_en_traslado?.length ? ' Ojo: ese TXID es de un traslado.' : '');
     // Con celebración, el aviso de abajo espera a que acabe para no tapar el sendero.
     const previa = editando ? comprasAntes.find((x) => x.id === editando) : null;

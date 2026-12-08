@@ -226,7 +226,7 @@ const txCorto = (t) => (t ? `${t.slice(0, 8)}…${t.slice(-6)}` : 'sin TXID');
 function textoMov(x) {
   if (!x?.sats) return '';
   return `${entero(x.sats)} sats (${usd(x.monto)}) del ${fechaLarga(x.fecha)}` +
-    (x.extra ? ' · compra extra' : '') + (x.destino === 'billetera' ? ' · a la billetera' : '') + (x.txid ? ` · TXID ${txCorto(x.txid)}` : '') + (x.nota ? ` · «${x.nota}»` : '') +
+    (x.extra ? ' · compra extra' : '') + (x.destino === 'billetera' ? ` · ${x.tipo === 'venta' ? 'desde' : 'en'} «${nombreWallet(S.wallets, x.wallet_id ?? 0)}»` : '') + (x.txid ? ` · TXID ${txCorto(x.txid)}` : '') + (x.nota ? ` · «${x.nota}»` : '') +
     (x.etiquetas?.length ? ` · etiquetas: ${x.etiquetas.join(', ')}` : '');
 }
 /** Qué cambió en una edición: solo los campos que difieren. */
@@ -242,8 +242,9 @@ function cambiosEdicion(antes, despues) {
   if (!!antes.extra !== !!despues.extra) c.push(despues.extra ? 'marcada como extra' : 'ya no es extra');
   if ((antes.nota ?? null) !== (despues.nota ?? null)) c.push(`nota ${antes.nota ? `«${antes.nota}»` : 'vacía'} → ${despues.nota ? `«${despues.nota}»` : 'vacía'}`);
   // Método de compra: un registro viejo no lleva el campo (era Quantfury, el exchange).
-  const dA = antes.destino ?? 'exchange', dD = despues.destino ?? 'exchange';
-  if (('destino' in antes || 'destino' in despues) && dA !== dD) c.push(`destino ${dA === 'billetera' ? 'billetera' : 'Quantfury'} → ${dD === 'billetera' ? 'billetera' : 'Quantfury'}`);
+  // (23) Con la wallet: «Mi wallet» si no lleva ninguna (un registro del campamento 70 no lleva `wallet_id`).
+  const lugar = (x) => ((x.destino ?? 'exchange') === 'billetera' ? `«${nombreWallet(S.wallets, x.wallet_id ?? 0)}»` : 'Quantfury');
+  if (('destino' in antes || 'destino' in despues) && lugar(antes) !== lugar(despues)) c.push(`${despues.tipo === 'venta' ? 'de dónde salen' : 'dónde quedan'} ${lugar(antes)} → ${lugar(despues)}`);
   const eA = (antes.etiquetas ?? []).join(', '), eD = (despues.etiquetas ?? []).join(', ');
   if (eA !== eD) c.push(`etiquetas ${eA || 'ninguna'} → ${eD || 'ninguna'}`);
   return c.join(' · ') || 'sin cambios visibles';

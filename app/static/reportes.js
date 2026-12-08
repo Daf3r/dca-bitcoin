@@ -156,9 +156,11 @@ export function pintarToca() {
  * (Campamento 64) Sin traslados, la tarjeta es un renglón (`.vacia`): la pregunta y «Anotar un traslado»; el título se queda para el
  * índice de títulos, escondido a la vista. Con el primer traslado vuelve la tarjeta con su rueda. */
 export function pintarUbicacion() {
-  // (Método de compra) Las compras anotadas en la billetera cuentan en «Mi wallet» desde su fecha, como un traslado que no se anota.
+  // (Método de compra) Las compras anotadas en una wallet cuentan en ella desde su fecha, como un traslado que no se anota; las ventas
+  // que salieron de una wallet (23), igual pero restando.
   const u = ubicacionSats(trasladosEfectivos(S.traslados, S.compras), R.sats, S.wallets);
-  const enBilletera = S.compras.some((c) => c.tipo === 'compra' && c.destino === 'billetera');
+  const enBilletera = S.compras.some((c) => !c.anulada_ts && c.destino === 'billetera');
+  const ventasW = S.compras.some((c) => !c.anulada_ts && c.tipo === 'venta' && c.destino === 'billetera');
   const ver = S.cargado && R.n > 0 && (u.hay || esAdmin());
   $('ubicacion').hidden = !ver;
   if (!ver) return;
@@ -184,7 +186,7 @@ export function pintarUbicacion() {
   $('ub-dona').setAttribute('aria-label', (varias
     ? `${Math.round(u.pctWallet)}% de ${lb ? 'los sats en las wallets' : 'tus sats en tus wallets'}${detalle ? ` (${detalle})` : ''} y ${Math.round(100 - u.pctWallet)}% en el exchange`
     : `${Math.round(u.pctWallet)}% de ${lb ? 'los sats en la wallet' : 'tus sats en tu wallet'} y ${Math.round(100 - u.pctWallet)}% en el exchange`)
-    + (enBilletera ? `, contando las compras ${lb ? 'anotadas' : 'que anotaste'} en la billetera` : ''));
+    + (enBilletera ? `, contando las ${ventasW ? 'compras y ventas' : 'compras'} ${lb ? 'anotadas' : 'que anotaste'} en la billetera` : ''));
   const lleno = (el, sats, parte) => { el.textContent = ''; dual(el, `${entero(sats)} sats`, satsCorto(sats)); el.append(` · ${Math.round(parte)}%`); };
   const principal = u.partes.find((p) => p.id === 0);
   $('ub-w-t').textContent = varias ? 'Mi wallet' : lb ? 'En la wallet' : 'En tu wallet';
@@ -227,6 +229,7 @@ const dlgW = $('d-wallet');
 let walletAbierta = null; // el id de la wallet a la vista
 const QUE = {
   compra: () => 'Compra en la billetera',
+  venta: () => 'Venta o gasto desde la billetera',
   a_wallet: () => 'Traslado desde el exchange',
   a_exchange: () => 'Traslado al exchange',
   sale: (l) => `Entre wallets, a ${nombreWallet(S.wallets, l.otra)}`,
