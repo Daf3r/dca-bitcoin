@@ -10895,7 +10895,7 @@ try {
       await p.click('#ubicacion .ub-ver[data-wallet="0"]'); await p.waitForTimeout(300);
       ok(/editarlo o anularlo/.test(await p.innerText('#dw-res')), 'detalle: dice que desde el comprobante se edita o se anula');
       await p.click('#dw-lista li:first-child .dw-linea'); await p.waitForTimeout(500);
-      ok(/En la billetera/.test(await p.innerText('#d-comp')) && await p.isVisible('#cp-editar'), 'detalle: la compra abre su comprobante con «Editar»');
+      ok(/En «Mi wallet»/.test(await p.innerText('#d-comp')) && await p.isVisible('#cp-editar'), 'detalle: la compra abre su comprobante con «Editar»');
       await p.click('#cp-editar'); await p.waitForTimeout(600);
       eq(await p.evaluate(() => [document.querySelectorAll('dialog[open]').length, !document.getElementById('hoja').hidden, document.getElementById('h-sats')?.value]), [0, true, '500,000'], 'detalle: «Editar» cierra los diálogos y abre la hoja de esa compra');
       await p.keyboard.press('Escape'); await p.waitForTimeout(500);
