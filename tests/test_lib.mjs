@@ -3718,7 +3718,9 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     c(4, '2026-01-04', 20_000, { destino: 'exchange' }), c(5, '2026-01-05', 20_000), c(6, '2026-01-06', 20_000)];
   const ef = L69.trasladosEfectivos([], cs);
   eq(ef.map((x) => [x.id, x.fecha, x.sats, x.sentido, x.virtual]), [[-2, '2026-01-02', 40_000, 'a_wallet', true]], 'trasladosEfectivos: un traslado virtual por compra a la billetera (id negativo)');
-  eq(L69.trasladosEfectivos(null, [c(9, '2026-01-01', 7, { tipo: 'venta', destino: 'billetera' })]), [], 'una venta nunca cuenta como billetera; sin nada, lista vacía');
+  eq(L69.trasladosEfectivos(null, [c(9, '2026-01-01', 7, { tipo: 'venta', destino: 'billetera', wallet_id: 3 })]).map((x) => [x.id, x.sentido, x.sats, x.wallet_id, x.virtual, x.venta]),
+    [[-9, 'a_exchange', 7, 3, true, true]], '(23) una venta desde una wallet cuenta como un «a_exchange» virtual de esa wallet (marcado venta)');
+  eq(L69.trasladosEfectivos(null, []), [], 'sin nada, lista vacía');
   const tr0 = [t(1, '2026-01-01', 5)];
   ok(L69.trasladosEfectivos(tr0, [c(1, '2026-01-01', 9)]) === tr0, 'sin compras a la billetera devuelve los mismos traslados');
   const saldo = L69.resumen(cs, null, '2026-02-01').sats;
@@ -3742,7 +3744,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   eq(L69.sumaEtiqueta(lista), L69.sumaEtiqueta(lista.filter((m) => m.tipo !== 'traslado')), 'un traslado no entra en lo comprado ni lo vendido (suma por etiqueta)');
   eq(L69.filtrarMovimientos(lista, { texto: 'billetera' }).map((m) => m.clave), ['c2'], 'buscar «billetera» encuentra la compra a la billetera');
   eq(L69.filtrarMovimientos(lista, { texto: 'quantfury' }).length, 4, 'buscar «quantfury» encuentra las compras en el exchange (no las ventas ni los traslados)');
-  eq([L69.comprobante(rA.items, 2).destino, L69.comprobante(rA.items, 1).destino, L69.comprobante(rA.items, 3).destino], ['billetera', 'exchange', null], 'el comprobante dice dónde quedó (las ventas no)');
+  eq([L69.comprobante(rA.items, 2).destino, L69.comprobante(rA.items, 1).destino, L69.comprobante(rA.items, 3).destino], ['billetera', 'exchange', 'exchange'], '(23) el comprobante dice dónde quedó (y una venta, de dónde salió: Quantfury)');
   // El TXID de un traslado no es de una compra, y al revés
   const tx = 'cd'.repeat(32);
   const trTx = [t(10, '2026-01-06', 60_000, 'a_wallet', { txid: tx })];
@@ -3839,5 +3841,37 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   const mal = L69.movimientosDeWallet([entre(1, '2026-02-02', 2_000, 72)], [c(5, '2026-02-01', 1_000)], 0);
   eq([mal.total, mal.primeraBajoCero, L69.ubicacionSats(L69.trasladosEfectivos([entre(1, '2026-02-02', 2_000, 72)], [c(5, '2026-02-01', 1_000)]), 1_000).partes[0].sats], [-1_072, 1, 0], 'detalle: una salida de más queda bajo cero y se marca la línea; la tarjeta enseña 0');
   eq([L69.movimientosDeWallet(null, null).lineas, L69.movimientosDeWallet([], [], 3).total], [[], 0], 'detalle: sin nada, ninguna línea y total 0');
+}
+// (23) Compras y ventas con su wallet: una compra suma a la wallet elegida; una venta o gasto desde una wallet resta de ella (pierna virtual)
+{
+  const m = (id, fecha, sats, extra = {}) => ({ id, fecha, monto: sats / 1000, precio: 100_000_000, sats, tipo: 'compra', ...extra });
+  const W = [{ id: 7, nombre: 'Ledger' }];
+  // El mismo día: la venta (id mayor) va después de la compra y del traslado anotado, como en el servidor (`orden_tras`)
+  const cs = [m(1, '2026-03-01', 50_000), m(2, '2026-03-02', 10_000, { destino: 'billetera', wallet_id: 7 }),
+    m(3, '2026-03-02', 18_000, { tipo: 'venta', destino: 'billetera', wallet_id: 7, nota: 'regalo' }), m(4, '2026-03-03', 2_000, { tipo: 'venta', destino: 'billetera' })];
+  const tr = [{ id: 1, fecha: '2026-03-02', sats: 8_000, sentido: 'a_wallet', wallet_id: 7 }, { id: 2, fecha: '2026-03-01', sats: 5_000, sentido: 'a_wallet', wallet_id: null }];
+  const ef = L69.trasladosEfectivos(tr, cs);
+  eq(ef.filter((x) => x.virtual).map((x) => [x.id, x.sentido, x.wallet_id, !!x.venta]), [[-2, 'a_wallet', 7, false], [-3, 'a_exchange', 7, true], [-4, 'a_exchange', null, true]],
+    '(23) trasladosEfectivos: la compra a Ledger suma a Ledger; las ventas desde Ledger y desde «Mi wallet» restan de la suya');
+  const d7 = L69.movimientosDeWallet(tr, cs, 7);
+  eq(d7.lineas.map((l) => [l.que, l.sats, l.saldo, l.clave]), [['compra', 10_000, 10_000, 'c2'], ['a_wallet', 8_000, 18_000, 't1'], ['venta', -18_000, 0, 'c3']],
+    '(23) detalle: el mismo día, la compra, el retiro y al final la venta desde la wallet (−, con su clave de compra)');
+  eq(d7.primeraBajoCero, -1, '(23) detalle: así nada baja de cero');
+  eq(L69.movimientosDeWallet(tr, cs, 0).lineas.map((l) => [l.que, l.sats, l.saldo]), [['a_wallet', 5_000, 5_000], ['venta', -2_000, 3_000]], '(23) detalle: «Mi wallet» con su gasto');
+  const R = L69.resumen(cs, null, '2026-04-01');
+  const u = L69.ubicacionSats(ef, R.sats, W);
+  eq([R.sats, u.exchange, u.partes.map((p) => [p.nombre, p.sats])], [40_000, 37_000, [['Mi wallet', 3_000], ['Ledger', 0]]], '(23) ubicación: el exchange no cambia por una venta desde una wallet');
+  const sinVentas = L69.ubicacionSats(L69.trasladosEfectivos(tr, cs.slice(0, 2)), L69.resumen(cs.slice(0, 2), null, '2026-04-01').sats, W);
+  eq(sinVentas.exchange, u.exchange, '(23) …lo mismo que sin las ventas desde las wallets');
+  for (const id of [0, 7]) eq(L69.movimientosDeWallet(tr, cs, id).total, L69.walletNetoDe(ef, id), `(23) detalle: el total de la wallet ${id} sigue siendo walletNetoDe`);
+  eq(L69.comprasEnExchange(cs, tr, R.sats, W).map((x) => [x.id, x.enExchange]), [[1, 37_000]], '(23) «Tus compras en Quantfury»: solo la de Quantfury, con lo que queda allí');
+  // La lista: una venta desde una wallet se busca como «billetera»; el comprobante dice de dónde salió
+  const lista = L69.movimientosLista(cs, []);
+  eq(L69.filtrarMovimientos(lista, { texto: 'billetera' }).map((x) => x.clave).sort(), ['c2', 'c3', 'c4'], '(23) buscar «billetera» encuentra la compra a Ledger y las ventas desde una wallet');
+  const cp = L69.comprobante(R.items, 3);
+  eq([cp.tipo, cp.destino, cp.wallet_id], ['venta', 'billetera', 7], '(23) el comprobante de una venta desde Ledger lo dice');
+  eq([L69.comprobante(R.items, 1).destino, L69.comprobante(R.items, 1).wallet_id], ['exchange', null], '(23) y el de una compra en Quantfury, también');
+  ok(L69.ordenTraslados({ id: -3, fecha: '2026-03-02', venta: true }, { id: 1, fecha: '2026-03-02' }) > 0 && L69.ordenTraslados({ id: -2, fecha: '2026-03-02' }, { id: 1, fecha: '2026-03-02' }) < 0,
+    '(23) ordenTraslados: compras virtuales, anotados, ventas virtuales');
 }
 console.log(`OK ${n} comprobaciones`);
