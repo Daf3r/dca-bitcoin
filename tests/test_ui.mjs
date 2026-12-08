@@ -10998,6 +10998,16 @@ try {
       f = await fichas();
       eq([f.on.map((x) => x[2]), f.ayuda, await p.evaluate(() => document.activeElement.dataset.v)], [['false', 'false', 'true'], '«Ledger»: cuenta en esa wallet desde hoy.', String(ledger)], '23: con las flechas se escoge Ledger, con su ayuda, y el foco la sigue');
       eq(await p.evaluate(() => localStorage.getItem('libro.metodo')), `billetera:${ledger}`, '23: el aparato recuerda la wallet');
+      // Espacio y Enter en una ficha la escogen (y Enter no guarda)
+      const cuantas = async () => (await p.evaluate(() => fetch('/api/compras').then((r) => r.json()))).length;
+      const antes = await cuantas();
+      await p.focus('#h-destino [data-v="q"]'); await p.keyboard.press('Space'); await p.waitForTimeout(150);
+      eq((await fichas()).on.map((x) => x[2]), ['true', 'false', 'false'], '23: Espacio escoge la ficha con el foco');
+      await p.focus(`#h-destino [data-v="${ledger}"]`); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+      eq([(await fichas()).on.map((x) => x[2]), await p.locator('#hoja').isVisible(), await cuantas()], [['false', 'false', 'true'], true, antes], '23: Enter también, sin guardar');
+      // «Repetir la última» rellena los sats y deja la ficha elegida
+      await p.click('#h-repetir'); await p.waitForTimeout(200);
+      eq((await fichas()).on.map((x) => x[2]), ['false', 'false', 'true'], '23: «Repetir la última» no cambia la ficha');
       await p.fill('#h-sats', '200000'); await p.waitForTimeout(150);
       await guardar(p);
       const c1 = await ultima(p);
@@ -11035,12 +11045,28 @@ try {
       const lineas = await p.$$eval('#dw-lista .dw-linea', (ls) => ls.map((l) => [l.querySelector('.dw-que').textContent, l.querySelector('.dw-sats').textContent, l.querySelector('.dw-queda').textContent]));
       eq(lineas, [['Compra en la billetera', '+200,000 sats', 'quedan 200,000'], ['Venta o gasto desde la billetera', '−50,000 sats', 'quedan 150,000']], '23: el detalle de Ledger con la compra y la venta');
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      // La comisión de red de un traslado entre wallets: sin fichas (sale de su wallet por el traslado); editar su nota la deja en el exchange
+      const gasto = await p.evaluate(async (id) => {
+        const h = { 'Content-Type': 'application/json', 'X-Libro': '1' };
+        const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' }).format(new Date());
+        const r = await (await fetch('/api/traslados', { method: 'POST', headers: h, body: JSON.stringify({ fecha: hoy, sats: 10_000, sentido: 'entre_wallets', wallet_id: id, wallet_destino_id: null, comision: 500, comision_monto: 0.4 }) })).json();
+        return r.gasto.id;
+      }, ledger);
+      await p.reload(); await p.waitForTimeout(2500); await cerrar(p);
+      await p.locator(`#lista .fila[data-id="${gasto}"]`).click(); await p.waitForTimeout(400);
+      ok(!/De dónde salió/.test(await p.innerText('#cp-datos')), '23: el comprobante de la comisión no dice de dónde salió');
+      await p.click('#cp-editar'); await p.waitForTimeout(400);
+      ok(!(await p.locator('#h-destino-caja').isVisible()), '23: la comisión de red no enseña las fichas');
+      await p.fill('#h-nota', 'Comisión de red a Mi wallet'); await guardar(p);
+      const g1 = await p.evaluate((id) => fetch('/api/compras').then((r) => r.json()).then((cs) => cs.find((c) => c.id === id)), gasto);
+      eq([g1.nota, g1.destino, g1.wallet_id, await p.locator('#hoja').isHidden()], ['Comisión de red a Mi wallet', 'exchange', null, true], '23: editar su nota guarda y la deja en el exchange');
+      await p.waitForTimeout(1500);
       // Ledger archivada: al editar la venta sigue en su fila; una venta nueva vuelve a «Mi wallet»
-      // (Para archivarla, antes sale lo que le queda: 150,000 sats en otra venta desde Ledger.)
+      // (Para archivarla, antes sale lo que le queda: 139,500 sats en otra venta desde Ledger.)
       const archivo = await p.evaluate(async (id) => {
         const h = { 'Content-Type': 'application/json', 'X-Libro': '1' };
         const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' }).format(new Date());
-        const v = (await fetch('/api/compras', { method: 'POST', headers: h, body: JSON.stringify({ fecha: hoy, monto: 150, sats: 150_000, tipo: 'venta', destino: 'billetera', wallet_id: id }) })).status;
+        const v = (await fetch('/api/compras', { method: 'POST', headers: h, body: JSON.stringify({ fecha: hoy, monto: 140, sats: 139_500, tipo: 'venta', destino: 'billetera', wallet_id: id }) })).status;
         return [v, (await fetch(`/api/wallets/${id}`, { method: 'DELETE', headers: h })).status];
       }, ledger);
       eq(archivo, [201, 204], '23: vaciada con otra venta desde ella, Ledger se archiva');

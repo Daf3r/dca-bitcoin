@@ -1,5 +1,6 @@
 // Calcula con lib.js lo que el servidor debe cuadrar: saldo, invertido neto y dónde están los sats (wallet y exchange).
-// Las compras con destino billetera cuentan en la wallet como un traslado virtual (`trasladosEfectivos`), igual que en el servidor.
+// Las compras con destino billetera cuentan en la wallet como un traslado virtual (`trasladosEfectivos`), igual que en el servidor;
+// desde la migración 23, también las ventas desde una wallet (restan de ella) y cada una en su `wallet_id`.
 // Entrada (stdin): [{ compras: [...], traslados: [...] }]   Salida: [{ sats, inv, wallet, exchange }]
 // (70) También los movimientos entre wallets (con su comisión): `netos` es lo de cada wallet (`walletNetoDe`), para compararlo con
 // `server.saldos_wallets` wallet por wallet.
