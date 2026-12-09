@@ -119,7 +119,7 @@ function htmlFila(m) {
   return `<li data-clave="${m.clave}"><button type="button" class="fila" data-id="${c.id}" data-tipo="${venta ? 'venta' : 'compra'}"${c.extra ? ' data-extra="1"' : ''}>` +
     `<span class="sr">Ver la ${venta ? 'venta' : 'compra'} del </span>` + htmlFecha(c.fecha) +
     `<span class="f-sats">${venta ? '−' : '+'}${entero(c.sats)} <small>sats</small></span>` +
-    `<span class="f-det">${venta ? 'Venta · ' : ''}${c.extra ? `<b class="f-extra">${ico('rayo')} Extra</b> · ` : ''}${!venta && c.destino === 'billetera' ? '<b class="f-bill">En la billetera</b> · ' : ''}${usd(c.monto)} a ${usd0(c.precio)}${c.nota ? ` · ${esc(c.nota)}` : ''}${c.etiquetas?.length ? ` · ${c.etiquetas.map((e) => `<span class="f-et">${esc(e)}</span>`).join(' ')}` : ''}</span>` +
+    `<span class="f-det">${venta ? 'Venta · ' : ''}${c.extra ? `<b class="f-extra">${ico('rayo')} Extra</b> · ` : ''}${c.destino === 'billetera' ? `<b class="f-bill">${venta ? 'Desde' : 'En'} «${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))}»</b> · ` : ''}${usd(c.monto)} a ${usd0(c.precio)}${c.nota ? ` · ${esc(c.nota)}` : ''}${c.etiquetas?.length ? ` · ${c.etiquetas.map((e) => `<span class="f-et">${esc(e)}</span>`).join(' ')}` : ''}</span>` +
     `<span class="f-var"${v == null ? '' : ` data-tono="${v >= 0 ? 'sube' : 'baja'}"`}>${textoV}</span></button>${htmlExtras(m)}</li>`;
 }
 
@@ -442,7 +442,7 @@ function pintarTabla() {
     const venta = m.tipo === 'venta';
     const v = trasl ? null : venta ? c.realizada : S.precio ? (S.precio / c.precio - 1) * 100 : null;
     const fecha = esAdmin() && !trasl ? `<button type="button" class="enlace dt-edit" data-id="${c.id}">${fechaLarga(m.fecha)}<span class="sr"> (editar)</span></button>` : fechaLarga(m.fecha);
-    const tipo = trasl ? (c.sentido === 'a_wallet' ? 'Traslado a wallet' : c.sentido === 'entre_wallets' ? `Entre wallets: ${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))} → ${esc(nombreWallet(S.wallets, c.wallet_destino_id ?? 0))}` : 'Traslado al exchange') : venta ? 'Venta o gasto' : `${c.extra ? 'Compra extra' : 'Compra'}${c.destino === 'billetera' ? ' a billetera' : ''}`;
+    const tipo = trasl ? (c.sentido === 'a_wallet' ? 'Traslado a wallet' : c.sentido === 'entre_wallets' ? `Entre wallets: ${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))} → ${esc(nombreWallet(S.wallets, c.wallet_destino_id ?? 0))}` : 'Traslado al exchange') : `${venta ? 'Venta o gasto' : c.extra ? 'Compra extra' : 'Compra'}${c.destino === 'billetera' ? ` ${venta ? 'desde' : 'en'} «${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))}»` : ''}`;
     return `<tr><th scope="row">${fecha}</th><td>${tipo}</td><td class="num">${venta ? '−' : trasl ? `${ico('traslado')} ` : '+'}${entero(m.sats)}</td>` +
       `<td class="num">${trasl ? '' : usd(m.monto)}</td><td class="num">${trasl ? '' : usd0(c.precio)}</td>` +
       `<td class="num"${v == null ? '' : ` data-tono="${v >= 0 ? 'sube' : 'baja'}"`}>${v == null ? '' : venta ? usdSigno(v) : pct(v)}</td>` +

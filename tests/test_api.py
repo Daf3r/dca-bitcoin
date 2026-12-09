@@ -95,7 +95,7 @@ check(r.status_code == 201, "same-origin"); cl.delete(f"/api/compras/{r.get_json
 
 # export
 r = cl.get("/api/export.csv"); txt = r.get_data(as_text=True)
-check(r.status_code == 200 and txt.startswith("fecha,monto_usd,precio_btc_usd,sats,btc,txid,tipo,nota,extra,etiquetas,destino\n"), txt[:80])
+check(r.status_code == 200 and txt.startswith("fecha,monto_usd,precio_btc_usd,sats,btc,txid,tipo,nota,extra,etiquetas,destino,wallet\n"), txt[:80])
 check("attachment" in r.headers["Content-Disposition"], "disposition")
 n_antes = len(cl.get("/api/compras").get_json())
 # reimportar el export: todo repetido
@@ -937,8 +937,8 @@ ed = next(a for a in au if a["accion"] == "edicion" and a["entidad_id"] == EX0)
 check(ed["antes"]["extra"] is True and ed["despues"]["extra"] is False, "la edición audita el cambio de extra")
 # CSV: la columna extra sale y vuelve a entrar; un CSV sin esa columna sigue entrando
 txt = adm.get("/api/export.csv").get_data(as_text=True)
-check(any(l.startswith("2018-05-02,") and l.endswith(",1,,exchange") for l in txt.splitlines()), "el export marca la compra extra con 1")
-check(any(l.startswith("2018-05-01,") and l.endswith(",,exchange") for l in txt.splitlines()), "el export deja vacío extra en las normales")
+check(any(l.startswith("2018-05-02,") and l.endswith(",1,,exchange,") for l in txt.splitlines()), "el export marca la compra extra con 1")
+check(any(l.startswith("2018-05-01,") and l.endswith(",,exchange,") for l in txt.splitlines()), "el export deja vacío extra en las normales")
 r = adm.post("/api/import", data="fecha,monto_usd,sats,tipo,nota,extra\n2018-06-01,100,160000,compra,por caída,1\n2018-06-02,25,40000,compra,,\n", content_type="text/csv")
 check(r.get_json()["nuevas"] == 2, f"importar con columna extra {r.data}")
 imp = {c["fecha"]: c for c in adm.get("/api/compras").get_json()}
@@ -1834,7 +1834,7 @@ check(r.get_json()["etiquetas"] == [], "mandar una lista vacía las quita")
 _ad.put(f"/api/compras/{_ide}", json={"fecha": "2026-04-01", "monto": 25, "sats": 30000, "etiquetas": ["bono", "dca mensual"]})
 v = _ad.post("/api/compras", json={"fecha": "2026-04-05", "tipo": "venta", "monto": 5, "sats": 1000, "etiquetas": ["gasto"]}); check(v.status_code == 201 and v.get_json()["etiquetas"] == ["gasto"], "una venta o gasto también se etiqueta")
 _csvt = _ad.get("/api/export.csv").get_data(as_text=True)
-check('"bono, dca mensual"' in _csvt and _csvt.splitlines()[0].endswith(",etiquetas,destino"), "el CSV trae la columna etiquetas")
+check('"bono, dca mensual"' in _csvt and _csvt.splitlines()[0].endswith(",etiquetas,destino,wallet"), "el CSV trae la columna etiquetas")
 # ida y vuelta por el importador: se anula y se vuelve a importar
 _ad.delete(f"/api/compras/{_ide}")
 r = _ad.post("/api/import", data=_csvt, headers={"Content-Type": "text/csv"}).get_json()
@@ -3423,9 +3423,11 @@ try:
     def _compra(fecha, sats, **k):
         return mc.post("/api/compras", json={"fecha": fecha, "monto": round(sats / 1500, 2), "sats": sats, **k})
     # Migración idempotente desde una base sin la columna (y sin su fila en `esquema`)
-    _v = sqlite3.connect(_ruta_mc); _v.execute("ALTER TABLE compras DROP COLUMN destino"); _v.execute("DELETE FROM esquema WHERE version = 21"); _v.commit(); _v.close()
+    # (La 23, `wallet_id`, lleva un CHECK que nombra `destino`: se quita antes, y vuelve con su migración.)
+    _v = sqlite3.connect(_ruta_mc); _v.execute("ALTER TABLE compras DROP COLUMN wallet_id"); _v.execute("ALTER TABLE compras DROP COLUMN destino")
+    _v.execute("DELETE FROM esquema WHERE version IN (21, 23)"); _v.commit(); _v.close()
     _cv = server.connect()
-    check(server.migrar(_cv) == [21] and "destino" in server._columnas(_cv, "compras"), "una base en la versión 20 aplica solo la 21 (compras.destino)")
+    check(server.migrar(_cv) == [21, 23] and "destino" in server._columnas(_cv, "compras"), "una base sin la 21 (ni la 23) aplica solo esas (compras.destino)")
     server._m_compras_destino(_cv); _cv.commit()
     check(server.migrar(_cv) == [], "la migración 21 es idempotente")
     _cv.close()
@@ -3440,13 +3442,13 @@ try:
     check(mc.get("/api/traslados").get_json() == [], "la compra a la billetera no crea ningún traslado (es virtual)")
     for _malo in ("cripto", 3, True, "Billeteras"):
         check(_compra("2026-01-06", 1_000, destino=_malo).status_code == 400, f"destino inválido ({_malo!r}): 400")
-    check(_compra("2026-01-07", 1_000, tipo="venta", destino="billetera").status_code == 400, "una venta con destino billetera: 400")
+    check(_compra("2026-01-07", 40_001, tipo="venta", destino="billetera").status_code == 400, "(23) una venta desde la billetera de más de lo que hay en ella: 400")
     check(_compra("2026-01-07", 1_000, destino="Quantfury").get_json()["destino"] == "exchange", "«Quantfury» vale como exchange")
     # PUT conserva el destino si no viene; lo cambia si viene
     _put = {"fecha": "2026-01-06", "monto": 30, "sats": 40_000}
     r = mc.put(f"/api/compras/{_cb['id']}", json={**_put, "nota": "a la fría"})
     check(r.status_code == 200 and r.get_json()["destino"] == "billetera", "PUT sin destino lo conserva")
-    check(mc.put(f"/api/compras/{_cb['id']}", json={**_put, "tipo": "venta", "destino": "billetera"}).status_code == 400, "PUT a venta con destino billetera: 400")
+    check(mc.put(f"/api/compras/{_cb['id']}", json={**_put, "tipo": "venta", "destino": "billetera"}).status_code == 400, "(23) pasarla a venta desde la billetera dejaría la wallet en negativo: 400")
     # Un retiro de Quantfury puede juntar varias compras, hasta lo que hay en el exchange ese día (las de billetera no se retiran otra vez)
     for _f in ("2026-01-08", "2026-01-09", "2026-01-10"):
         _compra(_f, 20_000)
@@ -3479,7 +3481,7 @@ try:
     check(_ex == 0 and _ch == [], f"la ubicación se recorta al saldo y el chequeo contable no ve un problema: {(_ex, _w, _ch)}")
     # CSV: columna final destino; un CSV sin ella entra como exchange
     _csv = mc.get("/api/export.csv").get_data(as_text=True)
-    check(_csv.splitlines()[0].endswith(",destino") and any(l.endswith(",billetera") for l in _csv.splitlines()), "el CSV lleva la columna destino")
+    check(_csv.splitlines()[0].endswith(",destino,wallet") and any(l.endswith(",billetera,") for l in _csv.splitlines()), "el CSV lleva la columna destino")
     _cmc = server.connect(); _cmc.execute("UPDATE compras SET anulada_ts = 1"); _cmc.commit(); _cmc.close()
     r = mc.post("/api/import", data=_csv, content_type="text/csv")
     check(r.status_code == 200 and r.get_json()["nuevas"] == 3 and sorted(m["destino"] for m in mc.get("/api/compras").get_json()) == ["billetera", "billetera", "exchange"],
@@ -3487,8 +3489,10 @@ try:
     r = mc.post("/api/import", data="fecha,monto_usd,sats\n2026-02-04,5,7000\n", content_type="text/csv")
     check(r.status_code == 200 and [m["destino"] for m in mc.get("/api/compras").get_json() if m["fecha"] == "2026-02-04"] == ["exchange"],
           "un CSV sin columna destino entra como exchange")
-    r = mc.post("/api/import", data="fecha,monto_usd,sats,tipo,destino\n2026-02-05,5,7001,venta,billetera\n2026-02-05,5,7002,compra,wallet\n", content_type="text/csv")
-    check(r.status_code == 200 and r.get_json()["nuevas"] == 1 and len(r.get_json()["omitidas"]) == 1, "en el CSV, una venta a billetera se omite y «wallet» vale")
+    r = mc.post("/api/import", data="fecha,monto_usd,sats,tipo,destino\n2026-02-05,5,100,venta,billetera\n2026-02-05,5,7002,compra,wallet\n", content_type="text/csv")
+    check(r.status_code == 200 and r.get_json()["nuevas"] == 2 and not r.get_json()["omitidas"]
+          and [m["destino"] for m in mc.get("/api/compras").get_json() if m["fecha"] == "2026-02-05" and m["tipo"] == "venta"] == ["billetera"],
+          "(23) en el CSV, una venta desde la billetera entra (sale de «Mi wallet») y «wallet» vale")
     # Auditoría: el destino en antes/después
     _al = [json.loads(a["despues"]) for a in audit("alta") if a["despues"]]
     check(any(d.get("destino") == "billetera" for d in _al), "la auditoría de un alta guarda el destino")
@@ -3723,6 +3727,185 @@ try:
           "un archivo que deja una wallet en negativo se rechaza entero (y no crea la wallet)")
     r = ew2.post("/api/traslados/import", data="fecha,sats,sentido,txid,nota,wallet,wallet_destino,comision\n2026-01-14,5,entre_wallets,,,Ledger,ledger,\n", headers=_hc)
     check(r.get_json()["nuevos"] == 0 and "misma wallet" in r.get_json()["omitidos"][0], "origen = destino en el CSV: se omite")
+finally:
+    server.DB_PATH = _ant_db
+
+# --- (70) Compras y ventas con su wallet (migración 23, `compras.wallet_id`): `destino` dice dónde están los sats de un movimiento, en
+# una compra dónde quedaron y en una venta o gasto de dónde salieron: Quantfury (`exchange`) o una wallet (`billetera` + `wallet_id`,
+# NULL = «Mi wallet»). Una venta desde una wallet es una pierna virtual que resta de esa wallet (el exchange no cambia). Base aparte.
+_ruta_cw = os.path.join(tempfile.mkdtemp(), "conwallet.db")
+_ant_db = server.DB_PATH
+try:
+    server.DB_PATH = _ruta_cw
+    server.init_db()
+    # Migración 23 desde una base en la 22: lo de antes no cambia de significado
+    _v = server.connect()
+    _v.execute(f"INSERT INTO compras (fecha, monto, precio, sats, creado, destino) VALUES ('2026-01-01', 10, {10 * 1e8 / 30_000}, 30000, 1, 'billetera')")
+    _v.execute(f"INSERT INTO compras (fecha, monto, precio, sats, creado, tipo) VALUES ('2026-01-02', 1, {1e8 / 5_000}, 5000, 1, 'venta')")
+    _v.commit(); _v.close()
+    _v = sqlite3.connect(_ruta_cw); _v.execute("ALTER TABLE compras DROP COLUMN wallet_id"); _v.execute("DELETE FROM esquema WHERE version = 23"); _v.commit(); _v.close()
+    _v = server.connect()
+    check(server.migrar(_v) == [23] and "wallet_id" in server._columnas(_v, "compras"), "(23) una base en la 22 aplica solo la 23 (compras.wallet_id)")
+    server._m_compras_wallet(_v); _v.commit()
+    check(server.migrar(_v) == [], "(23) la migración 23 es idempotente")
+    check(server.traslados_vigentes(_v) == [("2026-01-01", -1, "a_wallet", 30000, 0)] and server.sats_en_exchange(_v) == 0,
+          f"(23) lo de antes no cambia: la compra a la billetera sigue en «Mi wallet» y la venta sale de Quantfury {server.traslados_vigentes(_v)}")
+    try:
+        _v.execute("INSERT INTO compras (fecha, monto, precio, sats, creado, destino, wallet_id) VALUES ('2026-01-03', 1, 1, 1, 1, 'exchange', 1)"); _v.rollback()
+        check(False, "(23) el CHECK debió rechazar una wallet en el exchange")
+    except sqlite3.IntegrityError:
+        _v.rollback(); check(True, "(23) el CHECK no deja una wallet en una fila del exchange")
+    _v.execute("UPDATE compras SET anulada_ts = 1"); _v.commit(); _v.close()
+    _cx = server.connect(); auth.crear_usuario(_cx, "Daf3r", CLAVE_ADMIN, "admin", "prueba"); auth.crear_usuario(_cx, "Ana", "clave-de-ana-2026", "lector", "prueba"); _cx.close()
+    cw = cliente()
+    _led = cw.post("/api/wallets", json={"nombre": "Ledger"}).get_json()["id"]
+    def _cw_ub():
+        c = server.connect()
+        try:
+            w = server.saldos_wallets(server.traslados_vigentes(c))
+            saldo = sum(-s if t == "venta" else s for _f, _i, t, s in server.movimientos(c))
+            return {"ex": server.sats_en_exchange(c), "mi": w.get(0, 0), "ledger": w.get(_led, 0), "saldo": saldo, "chequeo": server.chequeo_contable(c)}
+        finally:
+            c.close()
+    def _mov(fecha, sats, **k):
+        return cw.post("/api/compras", json={"fecha": fecha, "monto": round(sats / 1500, 2), "sats": sats, **k})
+    # Una compra a una wallet extra y una a «Mi wallet»; una en Quantfury
+    r = _mov("2026-02-01", 100_000, destino="billetera", wallet_id=_led); _cled = r.get_json()
+    check(r.status_code == 201 and _cled["destino"] == "billetera" and _cled["wallet_id"] == _led, "(23) una compra queda en «Ledger» (POST con wallet_id)")
+    check(_mov("2026-02-01", 50_000, destino="billetera").get_json()["wallet_id"] is None, "(23) sin wallet_id, a la billetera es «Mi wallet»")
+    _mov("2026-02-01", 20_000)
+    check({k: _cw_ub()[k] for k in ("ex", "mi", "ledger", "saldo")} == {"ex": 20_000, "mi": 50_000, "ledger": 100_000, "saldo": 170_000}, f"(23) cada compra en su sitio {_cw_ub()}")
+    check(_mov("2026-02-01", 1_500, wallet_id=_led).get_json()["wallet_id"] is None, "(23) en Quantfury no hay wallet aunque venga wallet_id")
+    check(_mov("2026-02-01", 1_500, destino="billetera", wallet_id=999).status_code == 400, "(23) una wallet que no existe: 400")
+    check(_mov("2026-02-01", 1_500, destino="billetera", wallet_id="1").status_code == 400, "(23) un wallet_id que no es número: 400")
+    # Ventas desde una wallet: bajan esa wallet y el saldo; el exchange no cambia
+    r = _mov("2026-02-02", 30_000, tipo="venta", destino="billetera", wallet_id=_led); _vled = r.get_json()
+    _u = _cw_ub()
+    check(r.status_code == 201 and _vled["wallet_id"] == _led and (_u["ex"], _u["mi"], _u["ledger"], _u["saldo"]) == (21_500, 50_000, 70_000, 141_500),
+          f"(23) una venta desde «Ledger» baja Ledger y el saldo, no Quantfury {_u}")
+    r = _mov("2026-02-02", 10_000, tipo="venta", destino="billetera", nota="gasto")
+    _u = _cw_ub()
+    check(r.status_code == 201 and (_u["ex"], _u["mi"], _u["ledger"]) == (21_500, 40_000, 70_000) and _u["chequeo"] == [], f"(23) un gasto desde «Mi wallet» {_u}")
+    check(cw.get("/api/traslados").get_json() == [], "(23) ninguna crea un traslado (son piernas virtuales)")
+    # Ninguna wallet en negativo por una venta (el error nombra la wallet y cuánto había)
+    r = _mov("2026-02-03", 70_001, tipo="venta", destino="billetera", wallet_id=_led)
+    check(r.status_code == 400 and "«Ledger»" in r.get_json()["error"] and "había 70,000" in r.get_json()["error"], f"(23) no sale de Ledger más de lo que tiene {r.get_json()}")
+    r = _mov("2026-02-03", 1_500, tipo="venta", destino="billetera", wallet_id=cw.post("/api/wallets", json={"nombre": "Fria"}).get_json()["id"])
+    check(r.status_code == 400 and "no había nada" in r.get_json()["error"], f"(23) ni de una wallet vacía {r.get_json()}")
+    r = _mov("2026-02-03", 40_001, tipo="venta", destino="billetera")
+    check(r.status_code == 400 and "«Mi wallet»" in r.get_json()["error"], f"(23) ni de «Mi wallet» (con su nombre, hay otras) {r.get_json()}")
+    check(_cw_ub()["saldo"] == 131_500, "(23) lo rechazado no cambia nada")
+    # Una venta desde Quantfury sigue como siempre (sin validar lo que hay en el exchange: no se inventa una regla)
+    check(_mov("2026-02-03", 25_000, tipo="venta").status_code == 201 and _cw_ub()["ex"] == 0, "(23) una venta de Quantfury de más de lo que hay ahí entra como antes (se recorta)")
+    _cx = server.connect(); _cx.execute("UPDATE compras SET anulada_ts = 1 WHERE fecha = '2026-02-03'"); _cx.commit(); _cx.close()
+    # Anular o editar la compra que alimenta una venta posterior desde su wallet: 409 / 400, con el nombre
+    r = cw.delete(f"/api/compras/{_cled['id']}")
+    check(r.status_code == 409 and "«Ledger»" in r.get_json()["error"], f"(23) anular la compra que llenó Ledger antes de una venta desde ahí: 409 {r.get_json()}")
+    _pc = {"fecha": "2026-02-01", "monto": 66.67, "sats": 100_000}
+    check(cw.put(f"/api/compras/{_cled['id']}", json={**_pc, "sats": 29_999}).status_code == 400, "(23) bajarle los sats por debajo de lo vendido: 400")
+    check(cw.put(f"/api/compras/{_cled['id']}", json={**_pc, "fecha": "2026-02-04"}).status_code == 400, "(23) moverla después de la venta: 400")
+    check(cw.put(f"/api/compras/{_cled['id']}", json={**_pc, "destino": "billetera", "wallet_id": None}).status_code == 400, "(23) pasarla a «Mi wallet»: 400")
+    check(cw.put(f"/api/compras/{_cled['id']}", json={**_pc, "destino": "exchange"}).status_code == 400, "(23) pasarla a Quantfury: 400")
+    r = cw.put(f"/api/compras/{_cled['id']}", json={**_pc, "nota": "fría"})
+    check(r.status_code == 200 and r.get_json()["wallet_id"] == _led, "(23) PUT sin wallet_id conserva la wallet")
+    r = cw.put(f"/api/compras/{_vled['id']}", json={"fecha": "2026-02-02", "monto": 20, "sats": 30_000, "destino": "exchange"})
+    check(r.status_code == 200 and r.get_json()["wallet_id"] is None and _cw_ub()["ledger"] == 100_000, "(23) la venta pasa a salir de Quantfury: Ledger vuelve a 100,000")
+    r = cw.put(f"/api/compras/{_vled['id']}", json={"fecha": "2026-02-02", "monto": 20, "sats": 30_000, "destino": "billetera", "wallet_id": _led})
+    check(r.status_code == 200 and _cw_ub()["ledger"] == 70_000, "(23) y vuelve a salir de Ledger")
+    r = cw.put(f"/api/compras/{_vled['id']}", json={"fecha": "2026-02-02", "monto": 20, "sats": 100_001})
+    check(r.status_code == 400 and "«Ledger»" in r.get_json()["error"], "(23) subirle los sats a la venta más allá de lo que hay: 400")
+    # La auditoría guarda la wallet antes y después
+    check(any(json.loads(a["despues"] or "{}").get("wallet_id") == _led and json.loads(a["antes"] or "{}").get("wallet_id") is None for a in audit("edicion")),
+          "(23) la auditoría de una edición guarda wallet_id antes y después")
+    # El mismo día: compra a Ledger y venta desde ella; retiro a Ledger y gasto desde ella; venta desde una wallet y retiro de todo Quantfury
+    _cx = server.connect(); _cx.execute("UPDATE compras SET anulada_ts = 1"); _cx.commit(); _cx.close()
+    check(_mov("2026-03-01", 10_000, destino="billetera", wallet_id=_led).status_code == 201
+          and _mov("2026-03-01", 10_000, tipo="venta", destino="billetera", wallet_id=_led).status_code == 201,
+          "(23) el mismo día: compra a Ledger y venta de todo desde ahí (lo que entra va antes que lo que sale)")
+    _mov("2026-03-02", 8_000)
+    check(cw.post("/api/traslados", json={"fecha": "2026-03-03", "sats": 8_000, "wallet_id": _led}).status_code == 201
+          and _mov("2026-03-03", 8_000, tipo="venta", destino="billetera", wallet_id=_led).status_code == 201, "(23) el mismo día: retiro de Quantfury a Ledger y gasto de todo desde Ledger")
+    _mov("2026-03-04", 5_000, destino="billetera"); _mov("2026-03-04", 6_000)
+    check(_mov("2026-03-05", 5_000, tipo="venta", destino="billetera").status_code == 201, "(23) (una venta desde «Mi wallet»…)")
+    r = cw.post("/api/traslados", json={"fecha": "2026-03-05", "sats": 6_000})
+    check(r.status_code == 201 and _cw_ub()["chequeo"] == [], f"(23) …y el mismo día el retiro de todo Quantfury: sin «no tienes tantos sats en total» {r.get_json()}")
+    check(cw.post("/api/traslados", json={"fecha": "2026-03-05", "sats": 1}).status_code == 400, "(23) y ni un sat más")
+    # La gemela de «la regla de siempre»: con el gasto pagado desde la billetera, el retiro de Quantfury entra sin traslado de vuelta
+    _cx = server.connect(); _cx.execute("UPDATE traslados SET anulada_ts = 1"); _cx.execute("UPDATE compras SET anulada_ts = 1"); _cx.commit(); _cx.close()
+    _mov("2026-04-01", 100, destino="billetera"); _mov("2026-04-02", 80, tipo="venta", destino="billetera"); _mov("2026-04-03", 30)
+    check((_cw_ub()["ex"], _cw_ub()["mi"]) == (30, 20), f"(23) billetera 100, gasto 80 desde la billetera, compra Quantfury 30: 30 en el exchange y 20 en la wallet {_cw_ub()}")
+    check(cw.post("/api/traslados", json={"fecha": "2026-04-04", "sats": 30}).status_code == 201 and (_cw_ub()["ex"], _cw_ub()["mi"]) == (0, 50), "(23) y el retiro de esos 30 entra")
+    # La comisión de red de un traslado entre wallets: su gasto sale del exchange (la pierna del traslado ya la quita del origen): no cuenta dos veces
+    _cx = server.connect(); _cx.execute("UPDATE traslados SET anulada_ts = 1"); _cx.execute("UPDATE compras SET anulada_ts = 1"); _cx.commit(); _cx.close()
+    _mov("2026-05-01", 100_000, destino="billetera"); _mov("2026-05-01", 7_000)
+    r = cw.post("/api/traslados", json={"fecha": "2026-05-02", "sats": 60_000, "sentido": "entre_wallets", "wallet_destino_id": _led, "comision": 500, "comision_monto": 0.4})
+    _g = r.get_json()["gasto"]; _u = _cw_ub()
+    check(r.status_code == 201 and _g["destino"] == "exchange" and _g["wallet_id"] is None, f"(23) el gasto de la comisión queda en el exchange {_g}")
+    check((_u["mi"], _u["ledger"], _u["ex"], _u["saldo"]) == (39_500, 60_000, 7_000, 106_500) and _u["chequeo"] == [],
+          f"(23) Mi wallet baja 60,500 (una sola vez), Ledger sube 60,000, Quantfury igual y el saldo baja la comisión {_u}")
+    _pg = {"fecha": "2026-05-02", "monto": 0.4, "sats": 500}
+    check(cw.put(f"/api/compras/{_g['id']}", json={**_pg, "destino": "billetera"}).status_code == 400, "(23) el gasto de la comisión no pasa a salir de una wallet (contaría dos veces): 400")
+    check(cw.put(f"/api/compras/{_g['id']}", json={**_pg, "destino": "billetera", "wallet_id": _led}).status_code == 400, "(23) ni de Ledger: 400")
+    check(cw.put(f"/api/compras/{_g['id']}", json={**_pg, "nota": "red"}).status_code == 200, "(23) su nota sí")
+    check(cw.delete(f"/api/traslados/{r.get_json()['id']}").status_code == 204 and _cw_ub()["mi"] == 100_000 and _cw_ub()["saldo"] == 107_000, "(23) anular el traslado anula su gasto")
+    # Una wallet archivada: no recibe compras nuevas; al editar, la de esa fila se conserva
+    _vie = cw.post("/api/wallets", json={"nombre": "Vieja"}).get_json()["id"]
+    _cvie = _mov("2026-05-03", 1_000, destino="billetera", wallet_id=_vie).get_json()
+    _mov("2026-05-04", 1_000, tipo="venta", destino="billetera", wallet_id=_vie)
+    check(cw.delete(f"/api/wallets/{_vie}").status_code in (200, 204), "(23) (Vieja, en cero, se archiva)")
+    check(_mov("2026-05-05", 1_000, destino="billetera", wallet_id=_vie).status_code == 400, "(23) una compra nueva a una wallet archivada: 400")
+    r = cw.put(f"/api/compras/{_cvie['id']}", json={"fecha": "2026-05-03", "monto": 1, "sats": 1_000, "destino": "billetera", "wallet_id": _vie, "nota": "vieja"})
+    check(r.status_code == 200 and r.get_json()["wallet_id"] == _vie, "(23) al editar, la wallet archivada de esa fila se conserva")
+    # Una base que ya no cuadraba: una venta que no la cambia entra; una que deja otra wallet en negativo, no
+    _cx = server.connect(); _cx.execute("INSERT INTO traslados (fecha, sats, sentido, creado) VALUES ('2026-05-06', 999999999, 'a_exchange', 1)"); _cx.commit(); _cx.close()
+    check(_cw_ub()["chequeo"] != [], "(23) (una base descuadrada a propósito: Mi wallet en negativo)")
+    _mov("2026-05-06", 2_000, destino="billetera", wallet_id=_led)
+    check(_mov("2026-05-07", 1_000, tipo="venta", destino="billetera", wallet_id=_led).status_code == 201, "(23) una venta desde Ledger que no la cambia: entra")
+    check(_mov("2026-05-07", 60_000, tipo="venta", destino="billetera", wallet_id=_led).status_code == 400, "(23) una que deja Ledger en negativo, no")
+    # CSV: la columna `wallet` (nombre; en blanco «Mi wallet»), ida y vuelta a una base vacía (compras y después traslados), el ZIP
+    _cx = server.connect(); _cx.execute("UPDATE traslados SET anulada_ts = 1"); _cx.execute("UPDATE compras SET anulada_ts = 1"); _cx.commit(); _cx.close()
+    _mov("2026-06-01", 50_000); _mov("2026-06-01", 20_000, destino="billetera")
+    cw.post("/api/traslados", json={"fecha": "2026-06-02", "sats": 40_000, "wallet_id": _led})
+    _mov("2026-06-03", 15_000, tipo="venta", destino="billetera", wallet_id=_led, nota="regalo")
+    _mov("2026-06-03", 5_000, destino="billetera", wallet_id=_led)
+    _fin = _cw_ub()
+    _csv_c = cw.get("/api/export.csv").get_data(as_text=True); _csv_t = cw.get("/api/traslados.csv").get_data(as_text=True)
+    check(any(l.endswith(",venta,regalo,,,billetera,Ledger") for l in _csv_c.splitlines()) and any(l.endswith(",billetera,") for l in _csv_c.splitlines())
+          and any(l.endswith(",exchange,") for l in _csv_c.splitlines()), f"(23) el CSV dice la wallet por su nombre (y en blanco «Mi wallet» y Quantfury) {_csv_c}")
+    check(zipfile.ZipFile(_io.BytesIO(cw.get("/api/todo.zip").data)).read("compras.csv").decode() == _csv_c, "(23) el ZIP lleva el mismo compras.csv")
+    _d2 = os.path.join(tempfile.mkdtemp(), "vacia.db")
+    server.DB_PATH = _d2
+    server.init_db()
+    _cx = server.connect(); auth.crear_usuario(_cx, "Daf3r", CLAVE_ADMIN, "admin", "prueba"); _cx.close()
+    cw2 = cliente()
+    r = cw2.post("/api/import", data=_csv_c, content_type="text/csv")
+    check(r.status_code == 200 and r.get_json()["nuevas"] == 4 and r.get_json().get("wallets_creadas") == ["Ledger"], f"(23) las compras entran y crean Ledger {r.get_json()}")
+    _cx = server.connect(); _ch = server.chequeo_contable(_cx); _cx.close()
+    check(any("«Ledger»" in x for x in _ch), f"(23) sin los traslados, Ledger queda en negativo y el chequeo contable lo dice (no se rechaza) {_ch}")
+    r = cw2.post("/api/traslados/import", data=_csv_t, content_type="text/csv")
+    check(r.status_code == 200 and r.get_json()["nuevos"] == 1, f"(23) los traslados después {r.get_json()}")
+    _cx = server.connect()
+    _w2 = server.saldos_wallets(server.traslados_vigentes(_cx)); _l2 = server.wallet_por_nombre(_cx, "Ledger")["id"]
+    _ida = {"ex": server.sats_en_exchange(_cx), "mi": _w2.get(0, 0), "ledger": _w2.get(_l2, 0), "chequeo": server.chequeo_contable(_cx)}
+    _cx.close()
+    check(_ida == {k: _fin[k] for k in ("ex", "mi", "ledger", "chequeo")}, f"(23) ida y vuelta sin pérdida {_ida} {_fin}")
+    check(cw2.get("/api/export.csv").get_data(as_text=True) == _csv_c, "(23) y el CSV que sale es el mismo")
+    check(cw2.post("/api/import", data=_csv_c, content_type="text/csv").get_json()["nuevas"] == 0, "(23) importar otra vez no duplica")
+    r = cw2.post("/api/import", data="fecha,monto_usd,sats,tipo,destino\n2026-06-04,1,1000,compra,billetera\n", content_type="text/csv")
+    _cx = server.connect(); _ul = _cx.execute("SELECT destino, wallet_id FROM compras WHERE fecha = '2026-06-04'").fetchone(); _cx.close()
+    check(r.get_json()["nuevas"] == 1 and tuple(_ul) == ("billetera", None), "(23) un CSV sin la columna wallet: billetera es «Mi wallet»")
+    r = cw2.post("/api/import", data="fecha,monto_usd,sats,tipo,destino,wallet\n2026-06-05,1,1001,compra,billetera,Trezor\n2026-06-05,1,1002,compra,exchange,Trezor\n", content_type="text/csv")
+    _cx = server.connect(); _tr = [tuple(x) for x in _cx.execute("SELECT destino, wallet_id FROM compras WHERE fecha = '2026-06-05' ORDER BY sats")]; _cx.close()
+    check(r.get_json().get("wallets_creadas") == ["Trezor"] and _tr[0][0] == "billetera" and _tr[0][1] and _tr[1] == ("exchange", None),
+          f"(23) una wallet del CSV que no existe se crea; en una fila de Quantfury la columna wallet no cuenta {r.get_json()} {_tr}")
+    for _k in range(server.MAX_WALLETS):
+        cw2.post("/api/wallets", json={"nombre": f"Mas {_k}"})
+    r = cw2.post("/api/import", data="fecha,monto_usd,sats,tipo,destino,wallet\n2026-06-06,1,1003,compra,billetera,Sobra\n", content_type="text/csv")
+    check(r.get_json()["nuevas"] == 0 and "no se crea «Sobra»" in r.get_json()["omitidas"][0], f"(23) con el tope de wallets, la línea se omite y se dice {r.get_json()}")
+    server.DB_PATH = _ruta_cw
+    # Permisos: una lectora no anota ventas desde una wallet
+    check(cliente("Ana", "clave-de-ana-2026").post("/api/compras", json={"fecha": "2026-06-07", "monto": 1, "sats": 1, "tipo": "venta", "destino": "billetera", "wallet_id": _led}).status_code == 403,
+          "(23) una lectora no anota (403)")
 finally:
     server.DB_PATH = _ant_db
 

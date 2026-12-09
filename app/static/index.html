@@ -635,15 +635,13 @@
       <button type="button" data-tipo="venta" aria-pressed="false">Venta o gasto</button>
       <button type="button" data-tipo="traslado" aria-pressed="false">Traslado</button>
     </div>
-    <!-- Método de compra (solo en una compra, también al editar): dónde quedan los sats. Quantfury = el exchange (por defecto, como siempre);
-         billetera = cuentan en «Mi wallet» desde el día de la compra, sin anotar un traslado aparte. El aparato recuerda el último. -->
+    <!-- Dónde están los sats (en una compra, dónde quedaron; en una venta o gasto, de dónde salen; también al editar): fichas como las del
+         traslado (hoja.js: fichasWallet), «Quantfury» y cada wallet activa con lo que tiene. Se dibujan al abrir la hoja. El aparato recuerda
+         el último de cada tipo. -->
     <div class="h-destino-caja" id="h-destino-caja">
-      <p class="h-destino-cab" id="h-destino-l">Dónde quedan los sats</p>
-      <div class="h-tipo h-destino" id="h-destino" role="group" aria-labelledby="h-destino-l" aria-describedby="h-destino-ay">
-        <button type="button" data-destino="exchange" aria-pressed="true">Quantfury</button>
-        <button type="button" data-destino="billetera" aria-pressed="false">Billetera</button>
-      </div>
-      <p class="h-nota" id="h-destino-ay">Quantfury: queda en el exchange hasta que lo trasladas.</p>
+      <p class="h-destino-cab" id="h-destino-l">¿Dónde quedaron los sats?</p>
+      <div class="h-fichas" id="h-destino" role="radiogroup" aria-labelledby="h-destino-l" aria-describedby="h-destino-ay"></div>
+      <p class="h-nota" id="h-destino-ay"></p>
     </div>
     <!-- Solo en un traslado: hacia dónde van los sats. (70) «Entre mis wallets»: de una wallet a otra, sin pasar por el exchange. -->
     <div class="h-tipo h-sentido" id="h-sentido" role="group" aria-label="Sentido del traslado" hidden>

@@ -18,7 +18,9 @@
  * @property {string|null} [nota]
  * @property {boolean} [extra] compra extra por una caída
  * @property {string[]} [etiquetas]
- * @property {'exchange'|'billetera'} [destino] método de compra: Quantfury (exchange, por defecto) o billetera
+ * @property {'exchange'|'billetera'} [destino] dónde están los sats (en una compra, dónde quedaron; en una venta o gasto, de dónde
+ *   salieron): Quantfury (exchange, por defecto) o una wallet (billetera, con `wallet_id`)
+ * @property {number|null} [wallet_id] con destino billetera, la wallet (null = «Mi wallet», la principal)
  * @property {number|string|null} [anulada_ts] la API solo da las vigentes; si viniera, está anulada
  */
 /**
@@ -765,17 +767,32 @@ export function piernas(traslados) {
   return out;
 }
 /**
- * Los traslados que cuentan para saber dónde están los sats: los anotados y, además, uno «a_wallet» **virtual** por cada compra
- * con destino billetera (método de compra), con la fecha y los sats de la compra, a «Mi wallet» e id negativo (−id de la compra),
- * igual que `server.traslados_vigentes`. No se pintan en la lista: solo sirven para las cuentas de ubicación.
+ * Los traslados que cuentan para saber dónde están los sats: los anotados y, además, uno **virtual** por cada compra o venta con destino
+ * billetera, en su fecha, con sus sats, en su wallet (`wallet_id`; null = «Mi wallet») e id negativo (−id del movimiento), igual que
+ * `server.traslados_vigentes`: una compra es un «a_wallet» (suma a su wallet) y una venta o gasto, un «a_exchange» marcado `venta` (resta
+ * de su wallet; como también baja el saldo, el exchange no cambia). No se pintan en la lista: solo sirven para las cuentas de ubicación.
  * @param {Traslado[]|null|undefined} traslados
  * @param {Movimiento[]|null|undefined} compras
- * @returns {(Traslado & { virtual?: boolean, compra_id?: number })[]}
+ * @returns {(Traslado & { virtual?: boolean, venta?: boolean, compra_id?: number })[]}
  */
 export function trasladosEfectivos(traslados, compras) {
-  const virtuales = (compras ?? []).filter((c) => c.tipo !== 'venta' && c.destino === 'billetera')
-    .map((c) => ({ id: -c.id, fecha: c.fecha, sats: c.sats, sentido: /** @type {'a_wallet'} */ ('a_wallet'), wallet_id: null, virtual: true, compra_id: c.id }));
+  const virtuales = (compras ?? []).filter((c) => c.destino === 'billetera').map((c) => {
+    const venta = c.tipo === 'venta';
+    return { id: -c.id, fecha: c.fecha, sats: c.sats, sentido: /** @type {'a_wallet'|'a_exchange'} */ (venta ? 'a_exchange' : 'a_wallet'), wallet_id: c.wallet_id ?? null,
+      virtual: true, ...(venta ? { venta: true } : {}), compra_id: c.id };
+  });
   return virtuales.length ? [...(traslados ?? []), ...virtuales] : (traslados ?? []);
+}
+/**
+ * (70) El orden de los traslados (anotados y virtuales) dentro de un día, igual que `server.orden_tras`: primero las compras a una wallet,
+ * después los traslados anotados por id y al final las ventas desde una wallet (lo que entra ese día, antes de lo que sale).
+ * @param {Traslado & { venta?: boolean }} a
+ * @param {Traslado & { venta?: boolean }} b
+ */
+export function ordenTraslados(a, b) {
+  if (a.fecha !== b.fecha) return a.fecha < b.fecha ? -1 : 1;
+  const g = (/** @type {Traslado & { venta?: boolean }} */ t) => (t.id < 0 ? (t.venta ? 2 : 0) : 1);
+  return g(a) - g(b) || Math.abs(a.id) - Math.abs(b.id);
 }
 /** El nombre de una wallet: la principal es «Mi wallet»; una que ya no está en la lista, «otra wallet». */
 export const nombreWallet = (wallets, id) => ((id ?? 0) === 0 ? 'Mi wallet' : ((wallets ?? []).find((w) => w.id === id)?.nombre ?? 'otra wallet'));
@@ -830,7 +847,8 @@ export function comprasEnExchange(compras, traslados, saldo, wallets = []) {
  * Una línea del detalle de una wallet (`movimientosDeWallet`).
  * @typedef {object} LineaWallet
  * @property {string} fecha AAAA-MM-DD
- * @property {'compra'|'a_wallet'|'a_exchange'|'sale'|'llega'} que `compra`: una compra anotada en la billetera (el traslado virtual);
+ * @property {'compra'|'venta'|'a_wallet'|'a_exchange'|'sale'|'llega'} que `compra`: una compra anotada en esta wallet (el traslado virtual);
+ *   `venta`: una venta o gasto que salió de esta wallet (también virtual);
  *   `a_wallet`/`a_exchange`: un traslado con el exchange; `sale`/`llega`: las dos piernas de uno entre wallets
  * @property {number} sats con signo: lo que suma o resta a esta wallet
  * @property {number} saldo lo que queda en esta wallet tras esta línea (puede ser negativo: así se ve dónde dejó de cuadrar)
@@ -843,8 +861,8 @@ export function comprasEnExchange(compras, traslados, saldo, wallets = []) {
  * (70) Todo lo que entró y salió de una wallet, de lo más antiguo a lo más reciente, con el saldo corrido: para encontrar la línea que no
  * cuadra. Usa las mismas piezas que la tarjeta «Dónde están tus sats» (`trasladosEfectivos` y `piernas`), así que el último saldo es
  * `walletNetoDe(trasladosEfectivos(traslados, compras), id)`. Ojo: la tarjeta recorta (ninguna wallet bajo cero y, entre todas, no más
- * que el saldo: `ubicacionSats`); este total no, para que se vea lo que de verdad suman las líneas. Mismo día: primero las compras a la
- * billetera (como en el servidor, sus ids negativos van antes) y después los traslados por id.
+ * que el saldo: `ubicacionSats`); este total no, para que se vea lo que de verdad suman las líneas. Mismo día, como en el servidor
+ * (`ordenTraslados`): primero las compras a la wallet, después los traslados por id y al final las ventas desde la wallet.
  * @param {Traslado[]|null|undefined} traslados los anotados (si vinieran ya los virtuales, no se cuentan dos veces)
  * @param {Movimiento[]|null|undefined} compras los movimientos vigentes
  * @param {number|null} [id] la wallet (0 o null = «Mi wallet»)
@@ -854,12 +872,7 @@ export function comprasEnExchange(compras, traslados, saldo, wallets = []) {
 export function movimientosDeWallet(traslados, compras, id = 0) {
   const w = id ?? 0;
   const anotados = (traslados ?? []).filter((t) => !(/** @type {{ virtual?: boolean }} */ (t)).virtual && !(t.id < 0));
-  const orden = (/** @type {Traslado} */ a, /** @type {Traslado} */ b) => {
-    if (a.fecha !== b.fecha) return a.fecha < b.fecha ? -1 : 1;
-    if ((a.id < 0) !== (b.id < 0)) return a.id < 0 ? -1 : 1;
-    return Math.abs(a.id) - Math.abs(b.id);
-  };
-  const todos = [...trasladosEfectivos(anotados, compras)].sort(orden);
+  const todos = [...trasladosEfectivos(anotados, compras)].sort(ordenTraslados);
   /** @type {LineaWallet[]} */
   const lineas = [];
   let saldo = 0, primeraBajoCero = -1;
@@ -869,7 +882,7 @@ export function movimientosDeWallet(traslados, compras, id = 0) {
       if (p.wallet !== w) return;
       saldo += p.sats;
       const entre = t.sentido === 'entre_wallets';
-      const que = t.id < 0 ? 'compra' : entre ? (i === 0 ? 'sale' : 'llega') : t.sentido;
+      const que = t.id < 0 ? (/** @type {{ venta?: boolean }} */ (t).venta ? 'venta' : 'compra') : entre ? (i === 0 ? 'sale' : 'llega') : t.sentido;
       /** @type {LineaWallet} */
       const l = { fecha: t.fecha, que: /** @type {LineaWallet['que']} */ (que), sats: p.sats, saldo, clave: t.id < 0 ? `c${-t.id}` : `t${t.id}` };
       if (entre) {
@@ -1052,7 +1065,7 @@ const PALABRA_TIPO = { compra: 'compra', venta: 'venta gasto', traslado: 'trasla
 /** @param {Movimiento[]} items @param {Traslado[]} [traslados] */
 export function movimientosLista(items, traslados = []) {
   const m = [
-    ...items.map((c) => ({ clave: `c${c.id}`, tipo: c.tipo === 'venta' ? 'venta' : 'compra', fecha: c.fecha, creado: c.creado ?? 0, id: c.id, sats: c.sats, monto: c.monto, nota: c.nota ?? '', txid: c.txid ?? '', extra: !!c.extra, etiquetas: c.etiquetas ?? [], billetera: c.tipo !== 'venta' && c.destino === 'billetera', ref: c })),
+    ...items.map((c) => ({ clave: `c${c.id}`, tipo: c.tipo === 'venta' ? 'venta' : 'compra', fecha: c.fecha, creado: c.creado ?? 0, id: c.id, sats: c.sats, monto: c.monto, nota: c.nota ?? '', txid: c.txid ?? '', extra: !!c.extra, etiquetas: c.etiquetas ?? [], billetera: c.destino === 'billetera', ref: c })),
     ...traslados.map((t) => ({ clave: `t${t.id}`, tipo: 'traslado', fecha: t.fecha, creado: t.creado ?? 0, id: t.id, sats: t.sats, monto: null, nota: t.nota ?? '', txid: t.txid ?? '', extra: false, etiquetas: [], ref: t })),
   ];
   return ordenarMovimientos(m, 'recientes');
@@ -2075,7 +2088,7 @@ export function comprobante(items, id, { precio = null, hoy = hoyISO() } = {}) {
     sello, primeraDeSemana: Boolean(primera && primera.id === c.id),
     hoy: !venta && precio && c.precio ? { valor: (c.sats * precio) / 1e8, variacion: (precio / c.precio - 1) * 100 } : null,
     realizada: venta ? c.realizada ?? null : null, extra: !venta && Boolean(c.extra), nota: c.nota ?? '', etiquetas: c.etiquetas ?? [], txid: c.txid ?? '',
-    destino: venta ? null : c.destino === 'billetera' ? 'billetera' : 'exchange',
+    destino: c.destino === 'billetera' ? 'billetera' : 'exchange', wallet_id: c.destino === 'billetera' ? (c.wallet_id ?? null) : null,
   };
 }
 
