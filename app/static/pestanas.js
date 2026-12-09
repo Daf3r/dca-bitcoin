@@ -69,7 +69,9 @@ function colocarRed() {
  * - «Constancia», en escritorio, sube a la columna derecha del Resumen, bajo «Dónde están tus sats»: la izquierda era 900 px más larga
  *   que la derecha, y así las medallas ocupan su ancho entero (`html[data-const-lado]`).
  * - «Año por año», por debajo de 1600 px, va al final de la columna de los gráficos: en el teléfono quedaba detrás de «Pulso de la red»
- *   (lo tuyo, después de lo de la red) y de 1100 a 1599 px la columna derecha (años y nodo) doblaba a la izquierda.
+ *   (lo tuyo, después de lo de la red) y de 1100 a 1599 px la columna derecha (años y nodo) doblaba a la izquierda. En escritorio solo
+ *   se muda **si la tarjeta del nodo se ve**: sin nodo (o sin conexión con él) se queda a la derecha, que si no quedaría vacía; por eso
+ *   se vuelve a mirar cada vez que la tarjeta aparece o se esconde.
  * En «todo junto», cada una en su sitio.
  */
 const MEDIA_ESCRITORIO = window.matchMedia('(min-width: 1100px)'), MEDIA_ANCHA = window.matchMedia('(min-width: 1600px)');
@@ -88,8 +90,10 @@ function colocarTarjetas() {
   const constLado = porPestanas && MEDIA_ESCRITORIO.matches;
   mudar(document.querySelector('.rep-const'), constLado, (el) => $('ubicacion').after(el));
   document.documentElement.toggleAttribute('data-const-lado', constLado);
-  mudar($('rep-anios'), porPestanas && !MEDIA_ANCHA.matches, (el) => $('reportes').after(el));
+  const red = $('red'), conNodo = Boolean(red && !red.hidden);
+  mudar($('rep-anios'), porPestanas && !MEDIA_ANCHA.matches && (conNodo || !MEDIA_ESCRITORIO.matches), (el) => $('reportes').after(el));
 }
+if ($('red')) new MutationObserver(colocarTarjetas).observe($('red'), { attributes: true, attributeFilter: ['hidden'] });
 
 /**
  * (Campamento 68) El farol del dock: la píldora encendida detrás del dibujo de la pestaña activa. Se mide el centro del dibujo (vale con

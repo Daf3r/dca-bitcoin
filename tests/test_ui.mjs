@@ -11212,6 +11212,20 @@ try {
       });
       ok(res.lado && res.tras === 'ubicacion' && res.visto && res.medallas && res.enFila, `71·resumen 1440: «Constancia» sube a la columna derecha, bajo «Dónde están tus sats», y las medallas ocupan su ancho en una fila (${JSON.stringify(res)})`);
       ok(Math.abs(cr.izq - cr.der) < Math.max(cr.izq, cr.der) * 0.35, `71·resumen 1440: las dos columnas acaban parejas (antes, la izquierda sacaba 900 px) (${JSON.stringify(cr)})`);
+      // «Constancia» sigue viva en su sitio nuevo: una semana se deja tocar y una compra nueva la vuelve a pintar
+      await de.p.click('#semanas'); await de.p.waitForTimeout(200);
+      ok(/^Semana del /.test(await de.p.innerText('#sem-det')), `71·constancia 1440: tocar una semana sigue diciendo sus compras (${await de.p.innerText('#sem-det')})`);
+      const antesN = (await datos(de.p, '/api/compras')).filter((c) => c.tipo !== 'venta').length;
+      const usadas = new Set((await datos(de.p, '/api/compras')).map((c) => c.fecha));
+      const libre = (() => { for (let d = new Date(`${hoySV()}T12:00:00Z`); ; d.setDate(d.getDate() - 1)) { const f = d.toISOString().slice(0, 10); if (!usadas.has(f)) return f; } })();
+      await de.p.click('#anotar'); await de.p.waitForTimeout(400);
+      await de.p.fill('#h-sats', '32000');
+      await ponerFecha(de.p, libre);
+      await de.p.click('#guardar');
+      await de.p.waitForFunction((n) => new RegExp(`Llevas\\s+${n} compras`).test(document.querySelector('.rep-const').innerText.replace(/,/g, '')), antesN + 1, { timeout: 15_000 });
+      ok(await de.p.evaluate(() => document.querySelector('.rep-const').parentElement.classList.contains('col-lateral')), `71·constancia 1440: al guardar una compra se vuelve a pintar (${antesN + 1} compras) sin dejar su columna`);
+      await de.p.waitForTimeout(1500);
+      await cerrarTodo(de.p);
       await ir(de.p, 'graficos');
       await de.p.waitForSelector('#red:not([hidden])', { timeout: 20_000 });
       const cg = await columnas(de.p);
@@ -11253,6 +11267,20 @@ try {
       });
       eq(tb, { lado: true, cartasDebajo: true, aLoAncho: true, cartaDespues: true, constancia: 'reportes', sinDesborde: true }, '71·tablet: «Dónde están tus sats» y «Ganancia» lado a lado, las cartas debajo a lo ancho y «Constancia» con los reportes');
       await ta.ctx.close();
+
+      // ---- Sin nodo no hay tarjeta de la red: «Año por año» se queda en la columna derecha (si no, quedaría vacía)
+      const sin = await servidor('anio', { RED: 'sin' });
+      try {
+        const sn = await entrar(navegador, sin, ADMIN, { pestanas: true, hora: 10, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, conLs);
+        await cerrarTodo(sn.p);
+        await ir(sn.p, 'graficos');
+        await sn.p.waitForSelector('#rep-anios:not([hidden])', { timeout: 20_000 });
+        const sr = await sn.p.evaluate(() => { const a = document.getElementById('rep-anios'), r = document.getElementById('red'); return { anios: a.parentElement.className, visto: a.checkVisibility(), red: r.checkVisibility(), arriba: Math.abs(a.getBoundingClientRect().top - document.getElementById('vistas').getBoundingClientRect().top) <= 2 }; });
+        eq(sr, { anios: 'col-lateral', visto: true, red: false, arriba: true }, '71·gráficos 1440 sin nodo: «Año por año» sigue en la columna derecha, a la altura de las vistas');
+        await sn.ctx.close();
+      } finally {
+        sin.parar();
+      }
 
       // ---- «Todo junto» no cambia: nada se muda y la lista trae 8
       const tj = await entrar(navegador, mil, ADMIN, { hora: 10, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, conLs);
