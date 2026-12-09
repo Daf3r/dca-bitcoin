@@ -46,7 +46,7 @@ Un bloque nuevo al final de `styles.css` (**«Campamento 71 · pulido de las pes
 - **Con filtros**, la cuenta («6 de 1,008 movimientos») y «Quitar filtros» van en un mismo renglón (`.l-ctl`: la columna de la cuenta es `fit-content(100% − 7.5rem)`, así una cuenta larga —la suma de una etiqueta— se parte ella y el enlace nunca se sale). Por debajo de 380 px, o con letra grande por debajo de 480, van uno debajo del otro, como antes.
 
 ### Historia
-Se miró entera, dos veces (la segunda, a pedido del coordinador, antes de cerrar), y **no se tocó**: tras el 68 (el libro en cifras, el selector en una fila, los acordeones con su dato) es la pestaña mejor resuelta. Lo mirado: mil compras a 320, 390, 768, 1440 y 2560 px, en claro y oscuro, con letra muy grande, alto contraste y acostado; el libro vacío (el oso y «Tu historia empieza con tu primera compra»), una sola compra, un año, y quien solo mira. No hay desbordes, nada pisa a nada y los títulos ya son los de «una sola tarjeta». Lo único que se pensó cambiar, en «Lo que no entró».
+Se miró entera, dos veces (la segunda, a pedido del coordinador, antes de cerrar), y **no se tocó**: tras el 68 (el libro en cifras, el selector en una fila, los acordeones con su dato) es la pestaña mejor resuelta. Lo abierto en la segunda mirada, tira por tira: mil compras a 320 (oscuro), 390 (claro, con letra muy grande y con alto contraste), 768, 1440 y 2560 px (oscuro) y acostado; el libro vacío (el oso y «Tu historia empieza con tu primera compra») y una sola compra a 390; y la lectora a 390 en oscuro («La historia del libro», «Cómo llegó el libro hasta aquí»). No hay desbordes, nada pisa a nada y los títulos ya son los de «una sola tarjeta». Lo que se vio y se dejó, en «Lo que no entró».
 
 ### Cómo se mudan las tarjetas (`pestanas.js: colocarTarjetas`)
 Igual que `colocarRed` y `colocarAnotar`: el nodo se mueve de verdad (así el tabulador y el lector de pantalla siguen lo que se ve) y deja un comentario como marca para volver a su sitio (`mudar`). Se decide con `matchMedia` (1100 y 1600 px) y solo por pestañas: en «todo junto» **nada se muda**. Al estrechar la ventana, cada tarjeta vuelve.
@@ -60,6 +60,8 @@ Igual que `colocarRed` y `colocarAnotar`: el nodo se mueve de verdad (así el ta
 
 ## Lo que no entró y por qué
 - **Los títulos de los acordeones de «Historia» en dos renglones en el teléfono**: es a propósito (título y dato), y apretarlos los corta con letra grande.
+- **Los acordeones de «Historia» en escritorio, tres a la izquierda y uno a la derecha**: se vio (justo lo contrario de emparejar columnas) y se deja. Cerrados son cuatro renglones; abiertos, «Cómo llegaste hasta aquí» es con mucho el más largo y por eso tiene su columna: repartirlos dos y dos desequilibra en cuanto se abre uno.
+- **«mar 2021» en dos renglones en la primera cifra de «Historia»** a 320 y a 768 px: la celda es estrecha y un mes largo («sept 2021») no cabe en uno ni bajando la letra sin romper la fila de cifras; con letra grande ya se parte a propósito.
 - **«El dibujo de hoy» y «La película» lado a lado en escritorio**: toca la composición de los campamentos 23 y 29 y sus pruebas, por poca ganancia.
 - **Un gráfico más alto en escritorio**: cambia el alto que miden varias pruebas y el observador que lo redibuja; el dibujo ya llena su columna.
 - **Cabeceras de mes pegadas al desplazar la lista**: otra pieza pegada bajo la mini-cabecera, y el foco no debe quedar nunca debajo.
@@ -81,10 +83,10 @@ Con `mil` (mil compras, ventas y traslados), por pestañas, en Chromium, la base
 - Ningún desborde horizontal en ninguna medida ni captura.
 
 **Rendimiento** (la escena no se tocó)
-Todo medido el 9 dic 2026 en la misma máquina del sandbox (4 núcleos, ese día lenta), la base (`baa06bf`) y este campamento, a solas.
+Todo medido el 9 dic 2026 en la misma máquina del sandbox (4 núcleos, ese día lenta), la base (`baa06bf`, que es `origin/main`) y este campamento, a solas.
 - **Banco de la escena** (`tests/banco_rendimiento.mjs`): **en verde**, dentro de los topes. Las 189 filas de lo duro (nodos de la escena, del valle y de los osos, y animaciones a la vista por capa) salen **iguales a la base**: día normal 832 / 207 / 30, Nochebuena 900, el pico del año (Nochebuena con cohetes) 941, la tele en la cena de Nochebuena 1017. Una sola fila baila, y baila igual en la base: «la noche del millón» cuenta 22 o 23 animaciones según el instante de la fiesta (repetida tres veces en cada árbol: 23, 23, 23 en la base y 22, 23, 23 aquí).
 - **Lo blando** (crear la escena y fps con la CPU 4× más lenta; base → aquí, alternando): día normal 35.1 → 34.5 ms y 60 → 60 fps; noche normal 81.2 → 42.1 ms y 56.5 → 57.5; Nochebuena con cohetes 101.1 → 79 ms y 60 → 58.5; tarde de lluvia 44.9 → 35.1 ms y 51.1 → 60. Es ruido de la máquina: la escena no cambió.
-- **Lighthouse móvil** (`tests/rendimiento_lighthouse.mjs`, tres veces cada árbol, alternando): la entrada 85, 89 y 87 en la base y 88, 92 y 87 aquí; **la app, mediana 67, 62 y 65 en la base y 65, 67 y 64 aquí** (las nueve corridas: 57–71 y 64–70). Accesibilidad y buenas prácticas, 100 en los dos. **Los dos árboles quedan ese día por debajo del mínimo de 70** del CI (la comprobación sale en rojo aquí y en la base): es la máquina, no el cambio; no hay diferencia entre uno y otro. Queda para el CI, o para otra máquina, confirmar el 70.
+- **Lighthouse móvil** (`tests/rendimiento_lighthouse.mjs`, tres veces cada árbol, alternando): la entrada 85, 89 y 87 en la base y 88, 92 y 87 aquí; **la app, mediana 67, 62 y 65 en la base y 65, 67 y 64 aquí** (las nueve corridas del A/B: 57–71 y 64–70; la corrida entera de las pruebas, hecha justo después del banco, dio aquí 65 · 55 · 63, mediana 63). Accesibilidad y buenas prácticas, 100 en los dos. **Los dos árboles quedan ese día por debajo del mínimo de 70** del CI (la comprobación sale en rojo aquí y en la base): es la máquina, no el cambio; no hay diferencia entre uno y otro. Queda para el CI, o para otra máquina, confirmar el 70.
 - 0 nodos y 0 animaciones nuevas en la escena; 0 módulos, 0 iconos y 0 imágenes nuevas. `styles.css` crece con el bloque del campamento.
 
 ## Pruebas
