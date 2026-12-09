@@ -275,6 +275,7 @@ const PESOS = [
   ['campamento 60: el nodo («Pulso de la r', 195], // 66 comprobaciones (medido el 2 dic 2026: 192 s)
   ['campamento 68: diseño pro', 40], // 29 comprobaciones (medido el 2 dic 2026: 31 s)
   ['campamento 69: los osos pro', 30],
+  ['campamento 71: pulido de las pestañas', 90],
   ['campamento E: el precio, a su ritmo', 20], // 50 comprobaciones (medido el 25 nov 2026: 15 s)
   ['sin histórico de precios', 5], // 3 comprobaciones
 ];
@@ -10071,8 +10072,9 @@ try {
       await cerrar(de.p);
       await de.p.click('#pestanas [data-pestana="graficos"]');
       await de.p.waitForSelector('#red:not([hidden])', { timeout: 20_000 });
-      const r4 = await de.p.evaluate(() => { const r = document.getElementById('red'), b = r.getBoundingClientRect(), an = document.getElementById('rep-anios').getBoundingClientRect(); return { lado: r.parentElement.classList.contains('col-lateral'), bajo: b.top >= an.bottom, ancho: Math.round(b.width), sinDesborde: document.documentElement.scrollWidth <= innerWidth && [...r.querySelectorAll(".red-v, .red-k, .red-lista li, .red-pie")].every((e) => e.getBoundingClientRect().right <= b.right + 1) }; });
-      ok(r4.lado && r4.bajo && r4.ancho >= 360 && r4.sinDesborde, `69·rareza R4: a 1440 px el nodo va en la columna derecha, bajo «Año por año», sin desbordes (${JSON.stringify(r4)})`);
+      // (Campamento 71) Ahí va solo: «Año por año», que iba encima, pasa al final de la columna de los gráficos.
+      const r4 = await de.p.evaluate(() => { const r = document.getElementById('red'), b = r.getBoundingClientRect(), an = document.getElementById('rep-anios'); return { lado: r.parentElement.classList.contains('col-lateral'), solo: an.parentElement.classList.contains('col-principal') && b.left >= an.getBoundingClientRect().right, ancho: Math.round(b.width), sinDesborde: document.documentElement.scrollWidth <= innerWidth && [...r.querySelectorAll(".red-v, .red-k, .red-lista li, .red-pie")].every((e) => e.getBoundingClientRect().right <= b.right + 1) }; });
+      ok(r4.lado && r4.solo && r4.ancho >= 360 && r4.sinDesborde, `69·rareza R4: a 1440 px el nodo va en la columna derecha (desde el 71, solo: «Año por año» a su izquierda), sin desbordes (${JSON.stringify(r4)})`);
       // ---- (55 y 59) Lo que espera: los próximos bloques del nodo como cubos que se llenan, con su comisión mediana, y la cola dicha en una frase
       const cola = await de.p.evaluate(() => ({ visto: !document.getElementById('red-cola').hidden, cubos: [...document.querySelectorAll('#red-cubos li')].map((li) => [li.querySelector('i').style.getPropertyValue('--lleno'), li.innerText.trim()]), t: document.getElementById('red-cola-t').innerText, oculto: document.getElementById('red-cubos').getAttribute('aria-hidden'), cabe: document.getElementById('red-cubos').getBoundingClientRect().right <= document.getElementById('red').getBoundingClientRect().right }));
       ok(cola.visto && JSON.stringify(cola.cubos) === JSON.stringify([['1', '2.4 sat/vB'], ['1', '1.2'], ['0.41', '1']]) && /^En la cola hay para unos 3 bloques\. El próximo va lleno, con 3,120 transacciones;/.test(cola.t) && cola.oculto === 'true' && cola.cabe, `69·cola: tres cubos (el próximo lleno, el último al 41 %) con su comisión mediana y la frase que lo dice todo (${JSON.stringify(cola)})`);
@@ -11107,6 +11109,136 @@ try {
       await q.ctx.close();
     } finally {
       srv.parar();
+    }
+  });
+
+  // ---------------------------------------------------------------- campamento 71: pulido de las pestañas (el anillo junto a su cifra, «Ganancia» en tarjeta, la escala al pie del dibujo, columnas parejas en escritorio y la lista en un renglón)
+  await bloque(async () => {
+    const mil = await servidor('mil');
+    const conLs = () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.madrugada', '0'); } catch { /* sin almacenamiento */ } };
+    const cerrarTodo = async (p) => { for (let k = 0; k < 4 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } };
+    const ir = async (p, cual) => { await p.click(`#pestanas [data-pestana="${cual}"]`); await p.waitForTimeout(500); };
+    // Las columnas del escritorio: dónde acaba lo último que se ve en cada una.
+    const columnas = (p) => p.evaluate(() => {
+      const fin = (sel) => Math.max(0, ...[...document.querySelector(sel).children].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().bottom + scrollY));
+      return { izq: Math.round(fin('.col-principal')), der: Math.round(fin('.col-lateral')) };
+    });
+    try {
+      // ---- El teléfono (390 px y, para lo estrecho, 320 px)
+      for (const w of [390, 320]) {
+        const r = await entrar(navegador, mil, ADMIN, { pestanas: true, hora: 10, viewport: { width: w, height: 844 } }, conLs);
+        await cerrarTodo(r.p);
+        await r.p.waitForSelector('#rep-ganancia:not([hidden])', { timeout: 20_000 });
+        const res = await r.p.evaluate(() => {
+          const c = (s) => document.querySelector(s).getBoundingClientRect(), est = (s) => getComputedStyle(document.querySelector(s));
+          const tramo = c('#tramo'), anillo = c('#t-anillo'), cifra = c('#tramo .tr-v b'), ritmo = c('#t-ritmo'), relleno = parseFloat(est('#tramo').paddingLeft);
+          const cAn = c('.const-anillo'), cCi = c('.const-cifra b');
+          const gan = est('#rep-ganancia'), tr = est('#tramo'), total = c('.gan-total'), real = c('#gan-real'), dds = [...document.querySelectorAll('.gan-lista dd')];
+          const pista = c('#cap-pista'), nueva = c('#cap-nueva');
+          return {
+            anilloJunto: anillo.top < cifra.bottom && anillo.bottom > cifra.top && anillo.left >= cifra.right - 1, anilloSobreRitmo: anillo.bottom <= ritmo.top + 1,
+            ritmoAncho: Math.round(ritmo.width), dentro: Math.round(tramo.width - 2 * relleno),
+            constJunto: cAn.top < cCi.bottom && cAn.bottom > cCi.top && cAn.left >= cCi.right - 1,
+            ganTarjeta: `${gan.borderTopLeftRadius} ${gan.paddingTop}` === `${tr.borderTopLeftRadius} ${tr.paddingTop}` && gan.backgroundColor === tr.backgroundColor && gan.boxShadow !== 'none',
+            totalPrimero: total.bottom <= real.top + 1, totalLetra: parseFloat(getComputedStyle(document.getElementById('gan-total')).fontSize),
+            cifrasEnUnRenglon: dds.every((d) => d.getClientRects().length === 1), tonos: dds.filter((d) => d.dataset.tono).map((d) => getComputedStyle(d).color !== getComputedStyle(document.body).color),
+            cartaDespues: nueva.top >= pista.bottom - 1 && nueva.height >= 47.5, sinDesborde: document.documentElement.scrollWidth <= innerWidth,
+          };
+        });
+        ok(res.anilloJunto && res.anilloSobreRitmo && res.ritmoAncho >= res.dentro - 2, `71·etapa ${w}: el anillo va junto a la cifra y el ritmo ocupa todo el ancho de la tarjeta (${JSON.stringify(res)})`);
+        ok(res.constJunto, `71·constancia ${w}: el anillo del año se queda al lado de la racha, no debajo`);
+        ok(res.ganTarjeta && res.totalPrimero && res.totalLetra >= 28 && res.cifrasEnUnRenglon && res.tonos.length >= 1 && res.tonos.every(Boolean), `71·ganancia ${w}: es una tarjeta como las demás, con el total primero y en grande, cada cifra en un renglón y los tonos de siempre (${JSON.stringify(res)})`);
+        ok(res.cartaDespues && res.sinDesborde, `71·cartas ${w}: sin cartas, «Escribir una carta» va después de la explicación, con sus 48 px`);
+        // Gráficos: nada entre el rango y el dibujo; la escala, al pie, en el renglón de la leyenda; lo tuyo antes que la red
+        await ir(r.p, 'graficos');
+        await r.p.waitForSelector('#g-log:not([hidden])', { timeout: 20_000 });
+        await r.p.waitForSelector('#red:not([hidden])', { timeout: 20_000 });
+        const g = await r.p.evaluate(() => {
+          const c = (s) => document.querySelector(s).getBoundingClientRect();
+          const rangos = c('#rangos'), lienzo = c('#lienzo'), log = c('#g-log'), sum = c('#ley-det > summary'), anios = c('#rep-anios'), red = c('#red');
+          return { pegado: Math.round(lienzo.top - rangos.bottom), alPie: log.top >= lienzo.bottom - 1, mismoRenglon: Math.abs((log.top + log.bottom) / 2 - (sum.top + sum.bottom) / 2) < 8, aLaDerecha: log.left >= sum.left + 120, alto: log.height,
+            aniosAntes: anios.bottom <= red.top + 1 && document.getElementById('rep-anios').compareDocumentPosition(document.getElementById('red')) === Node.DOCUMENT_POSITION_FOLLOWING, sinDesborde: document.documentElement.scrollWidth <= innerWidth };
+        });
+        ok(g.pegado >= 0 && g.pegado <= 40 && g.alPie && g.mismoRenglon && g.aLaDerecha && g.alto >= 47.5 && g.sinDesborde, `71·escala ${w}: entre el rango y el dibujo no hay nada; la escala logarítmica va al pie, en el renglón de «Leyenda y series» (${JSON.stringify(g)})`);
+        ok(g.aniosAntes, `71·años ${w}: «Año por año» va antes de «Pulso de la red», en la página y en el documento`);
+        // El teclado sigue lo que se ve: dibujo → leyenda → escala
+        await r.p.focus('#lienzo');
+        const orden = [];
+        for (let k = 0; k < 2; k++) { await r.p.keyboard.press('Tab'); orden.push(await r.p.evaluate(() => document.activeElement.id || document.activeElement.tagName)); }
+        eq(orden, ['SUMMARY', 'g-log'], `71·escala ${w}: con el tabulador, del dibujo a la leyenda y de ahí a la escala`);
+        await r.p.click('#g-log'); await r.p.waitForTimeout(400);
+        eq(await r.p.getAttribute('#g-log', 'aria-pressed'), 'true', `71·escala ${w}: se enciende donde está ahora`);
+        await r.p.click('#g-log');
+        await r.ctx.close();
+      }
+      // Letra muy grande a 320 px: la escala baja a su renglón y nada se sale
+      const lg = await entrar(navegador, mil, ADMIN, { pestanas: true, hora: 10, viewport: { width: 320, height: 568 } }, () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.letra', 'muy-grande'); } catch { /* sin almacenamiento */ } });
+      await cerrarTodo(lg.p);
+      await ir(lg.p, 'graficos');
+      await lg.p.waitForSelector('#g-log:not([hidden])', { timeout: 20_000 });
+      const gl = await lg.p.evaluate(() => { const log = document.getElementById('g-log').getBoundingClientRect(), sum = document.querySelector('#ley-det > summary').getBoundingClientRect(); return { debajo: log.top >= sum.bottom - 1, dentro: log.right <= innerWidth && log.left >= 0, sinDesborde: document.documentElement.scrollWidth <= innerWidth }; });
+      eq(gl, { debajo: true, dentro: true, sinDesborde: true }, '71·escala: con letra muy grande a 320 px baja a su renglón, sin desbordes');
+      await ir(lg.p, 'resumen');
+      ok(await lg.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.gan-lista dd, .const-anillo, #t-anillo')].every((e) => e.getBoundingClientRect().right <= innerWidth)), '71: con letra muy grande a 320 px, el Resumen sigue sin desbordes');
+      await lg.ctx.close();
+
+      // ---- Escritorio (1440 px): columnas parejas y la lista en un renglón
+      const de = await entrar(navegador, mil, ADMIN, { pestanas: true, hora: 10, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, conLs);
+      await cerrarTodo(de.p);
+      await de.p.waitForSelector('#rep-ganancia:not([hidden])', { timeout: 20_000 });
+      const cr = await columnas(de.p);
+      const res = await de.p.evaluate(() => {
+        const k = document.querySelector('.rep-const'), m = document.getElementById('res-medallas').getBoundingClientRect(), col = document.querySelector('.col-principal').getBoundingClientRect();
+        return { lado: k.parentElement.classList.contains('col-lateral') && document.documentElement.hasAttribute('data-const-lado'), tras: k.previousElementSibling?.id, visto: k.checkVisibility(), medallas: Math.round(m.width) === Math.round(col.width), enFila: new Set([...document.querySelectorAll('#res-medallas .medalla')].map((e) => Math.round(e.getBoundingClientRect().top))).size === 1 };
+      });
+      ok(res.lado && res.tras === 'ubicacion' && res.visto && res.medallas && res.enFila, `71·resumen 1440: «Constancia» sube a la columna derecha, bajo «Dónde están tus sats», y las medallas ocupan su ancho en una fila (${JSON.stringify(res)})`);
+      ok(Math.abs(cr.izq - cr.der) < Math.max(cr.izq, cr.der) * 0.35, `71·resumen 1440: las dos columnas acaban parejas (antes, la izquierda sacaba 900 px) (${JSON.stringify(cr)})`);
+      await ir(de.p, 'graficos');
+      await de.p.waitForSelector('#red:not([hidden])', { timeout: 20_000 });
+      const cg = await columnas(de.p);
+      const gr = await de.p.evaluate(() => {
+        const a = document.getElementById('rep-anios'), r = document.getElementById('red');
+        return { aniosIzq: a.parentElement.classList.contains('col-principal') && a.previousElementSibling?.id === 'reportes', redDer: r.parentElement.classList.contains('col-lateral'), arriba: Math.abs(r.getBoundingClientRect().top - document.getElementById('vistas').getBoundingClientRect().top) <= 2, redAlFinal: a.compareDocumentPosition(r) === Node.DOCUMENT_POSITION_FOLLOWING };
+      });
+      ok(gr.aniosIzq && gr.redDer && gr.arriba && gr.redAlFinal, `71·gráficos 1440: «Año por año» baja a la columna de los gráficos y el nodo, solo en la suya, empieza a la altura de las vistas (${JSON.stringify(gr)})`);
+      ok(Math.abs(cg.izq - cg.der) < Math.max(cg.izq, cg.der) * 0.35, `71·gráficos 1440: las dos columnas acaban parejas (antes, la derecha doblaba a la izquierda) (${JSON.stringify(cg)})`);
+      await ir(de.p, 'movimientos');
+      const mv = await de.p.evaluate(() => {
+        const filas = [...document.querySelectorAll('#lista .fila')];
+        const una = (f) => { const t = ['.f-fecha b', '.f-sats', '.f-det', '.f-var'].map((s) => f.querySelector(s).getBoundingClientRect()); return Math.max(...t.map((x) => x.bottom)) - Math.min(...t.map((x) => x.bottom)) <= 4 && t[1].left < t[2].left && t[2].right <= t[3].left + 1; };
+        return { n: filas.length, renglon: filas.every(una), altos: [...new Set(filas.map((f) => Math.round(f.getBoundingClientRect().height)))], ver: document.getElementById('ver-todas').innerText.trim() };
+      });
+      const total = (await datos(de.p, '/api/compras')).length + (await datos(de.p, '/api/traslados')).length;
+      ok(mv.n === 20 && mv.renglon && mv.altos.every((h) => h >= 48 && h <= 52), `71·lista 1440: el primer tramo trae 20 y cada movimiento va en un renglón de 48 px (fecha, sats, a qué precio, cómo va) (${JSON.stringify(mv)})`);
+      eq(mv.ver, `Ver 25 más · quedan ${(total - 20).toLocaleString('en-US')}`, '71·lista 1440: «Ver más» cuenta desde los 20 que ya se ven');
+      await de.p.click('#ver-todas'); await de.p.waitForTimeout(300);
+      eq(await de.p.locator('#lista .fila').count(), 45, '71·lista 1440: y trae 25 más');
+      // Al estrechar la ventana cada tarjeta vuelve a su sitio; desde 1600 px, «Año por año» y el nodo, donde siempre
+      await de.p.setViewportSize({ width: 900, height: 900 }); await de.p.waitForTimeout(400);
+      const est = await de.p.evaluate(() => ({ constancia: document.querySelector('.rep-const').parentElement.id, lado: document.documentElement.hasAttribute('data-const-lado'), anios: document.getElementById('rep-anios').parentElement.className, filas: document.querySelectorAll('#lista .fila').length }));
+      eq(est, { constancia: 'reportes', lado: false, anios: 'col-principal', filas: 45 }, '71: a 900 px «Constancia» vuelve con los reportes y «Año por año» sigue antes del nodo');
+      await de.p.setViewportSize({ width: 1700, height: 900 }); await de.p.waitForTimeout(400);
+      const anc = await de.p.evaluate(() => ({ constancia: document.querySelector('.rep-const').parentElement.className, anios: document.getElementById('rep-anios').parentElement.className, red: document.getElementById('red').parentElement.className }));
+      eq(anc, { constancia: 'col-lateral', anios: 'col-lateral', red: 'col-principal' }, '71: desde 1600 px, «Año por año» a la derecha y el nodo en la columna ancha, como siempre');
+      eq(de.consola, [], '71: sin errores en la consola');
+      await de.ctx.close();
+
+      // ---- «Todo junto» no cambia: nada se muda y la lista trae 8
+      const tj = await entrar(navegador, mil, ADMIN, { hora: 10, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, conLs);
+      await cerrarTodo(tj.p);
+      const todo = await tj.p.evaluate(() => ({ constancia: document.querySelector('.rep-const').parentElement.id, anios: document.getElementById('rep-anios').parentElement.className, filas: document.querySelectorAll('#lista .fila').length, dosPisos: (() => { const f = document.querySelector('#lista .fila'); return f.querySelector('.f-det').getBoundingClientRect().top >= f.querySelector('.f-sats').getBoundingClientRect().bottom - 2; })() }));
+      eq(todo, { constancia: 'reportes', anios: 'col-lateral', filas: 8, dosPisos: true }, '71: en «todo junto» cada tarjeta sigue en su sitio y la lista es la bitácora de siempre, con 8');
+      await tj.ctx.close();
+
+      // ---- Quien solo mira: la misma composición, con la voz del libro
+      const ana = await entrar(navegador, mil, ['Ana', 'lectora-de-prueba'], { pestanas: true, hora: 10, viewport: { width: 390, height: 844 } }, conLs);
+      await cerrarTodo(ana.p);
+      await ana.p.waitForSelector('#rep-ganancia:not([hidden])', { timeout: 20_000 });
+      const voz = await ana.p.evaluate(() => document.getElementById('rep-ganancia').innerText);
+      ok(/lo que ya se vendió/.test(voz) && /lo que el libro aún tiene/.test(voz) && !/vendiste|tienes/.test(voz), `71·ganancia: a quien solo mira, la tarjeta le habla del libro (${voz.replace(/\s+/g, ' ')})`);
+      await ana.ctx.close();
+    } finally {
+      mil.parar();
     }
   });
 

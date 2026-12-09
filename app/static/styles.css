@@ -548,9 +548,9 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 /* --------------------------------------------------------------- gráfico */
 .mercado { min-width: 0; }
 /* (Campamento 64) Solo teléfono: qué gráfico, el título, la lectura y, pegada al dibujo, una fila con el rango a la izquierda y «Ampliar»
-   a la derecha (la escala logarítmica, cuando sale con «Todo», debajo y a la derecha). Sin mover nodos: `.sec-cab` y `.g-opciones` se
+   a la derecha (la escala logarítmica, desde el campamento 71, al pie del dibujo). Sin mover nodos: `.sec-cab` y `.g-opciones` se
    abren (`display: contents`) y el título y la lectura suben con `order`; como ninguno de los dos se enfoca, el tabulador sigue lo que se
-   ve (rango → Ampliar → escala → gráfico). */
+   ve (rango → Ampliar → gráfico). */
 @media (max-width: 699px) {
   .mercado { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 8px; }
   .mercado > * { grid-column: 1 / -1; min-width: 0; }
@@ -559,7 +559,6 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
   .mercado > .lectura { order: -1; margin-bottom: 6px; }
   .mercado > .sec-cab > .rangos { grid-column: 1; margin-bottom: 4px; }
   .mercado > .g-opciones > #g-ampliar { grid-column: 2; justify-self: end; margin-bottom: 4px; }
-  .mercado > .g-opciones > #g-log { grid-column: 1 / -1; justify-self: end; }
 }
 /* En los teléfonos más estrechos el rango se aprieta un poco para que «Ampliar» quepa a su lado (cada botón sigue con sus 48 px). */
 @media (max-width: 379px) {
@@ -2046,14 +2045,14 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
    lista del material, justo debajo. En los teléfonos más estrechos, el relleno baja a 16 px en todas a la vez. */
 :root { --tarjeta-radio: 20px; --tarjeta-relleno: 20px; }
 @media (max-width: 379px) { :root { --tarjeta-relleno: 16px; } }
-:is(.tramo, .ubicacion, .res-medallas, .capsulas, .rep-const, .rep-curiosas, .spd, .comienzo, .red) { padding: var(--tarjeta-relleno); border-radius: var(--tarjeta-radio); }
+:is(.tramo, .ubicacion, .res-medallas, .capsulas, .rep-const, .rep-curiosas, .rep-ganancia, .spd, .comienzo, .red) { padding: var(--tarjeta-relleno); border-radius: var(--tarjeta-radio); }
 :is(.tramo > .tr-k, .ubicacion > h2, .res-medallas > h2, .capsulas > .sec-cab > h2, .rep-const > h3, .rep-curiosas > h3, .rep-ganancia > h3, .red-cab h2) {
   font: 600 1.25rem/1.25 var(--serif); letter-spacing: -0.01em; color: var(--txt);
 }
 
 /* ------------------------------------------------------------- material de las tarjetas (pulido visual) */
 /* Todas las tarjetas comparten el mismo material: superficie con un velo de luz arriba, filo de luz y sombra en capas. */
-:is(.toca, .caida, .spd, .rep-const, .rep-curiosas, .ubicacion, .tramo, .comienzo, .res-medallas, .pestanas, .dh-hoy, .dh-sec, .red) {
+:is(.toca, .caida, .spd, .rep-const, .rep-curiosas, .rep-ganancia, .ubicacion, .tramo, .comienzo, .res-medallas, .pestanas, .dh-hoy, .dh-sec, .red) {
   background-image: var(--velo-tarjeta); box-shadow: inset 0 1px 0 var(--filo), var(--sombra);
 }
 dialog, .hoja-panel { box-shadow: inset 0 1px 0 var(--filo), var(--sombra-alta); }
@@ -5921,3 +5920,90 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-fiesta-hito] .
 
 /* (69 · 82) En escritorio la cordillera de los años respira: más alta, para que los picos no queden chatos junto a la portada. */
 @media (min-width: 1100px) { .dh-cordillera { height: 196px; } }
+
+/* ================================================================ Campamento 71 · pulido de las pestañas */
+/* Una pasada sobre Resumen, Gráficos, Historia y Movimientos, a partir de capturas reales en todos los tamaños. Nada cambia de sitio
+   en la escena; aquí solo hay composición: quién va junto a quién y qué se lee primero. El detalle, en docs/campamentos/71. */
+
+/* --- Resumen · «Próxima etapa»: el anillo va junto a la cifra y el ritmo ocupa todo el ancho. Antes el anillo cogía tres filas y, en el
+   teléfono, dejaba la frase del ritmo en una columna de 170 px (cinco a siete renglones). */
+.tramo > .tr-anillo { grid-row: 1 / span 2; }
+.tramo > .tr-ritmo { grid-column: 1 / -1; }
+
+/* --- Resumen · «Constancia»: el anillo del año se queda al lado de la racha en cualquier ancho (antes caía debajo en el teléfono y en la
+   media columna del escritorio); si «semanas seguidas» no cabe junto a la cifra, baja un renglón. */
+.const-cab { flex-wrap: nowrap; }
+.const-cifra { flex: 1 1 0; min-width: 0; flex-wrap: wrap; row-gap: 2px; }
+
+/* --- Resumen · «Ganancia» es una tarjeta como las demás (iba suelta sobre el fondo entre dos tarjetas) y se lee de arriba abajo: el
+   total primero, en grande; debajo, de qué se compone. Los tonos siguen siendo los de siempre: aquí, y solo aquí, con color. */
+.rep-ganancia { background-color: var(--s1); min-width: 0; }
+.rep-ganancia[hidden] { display: none; }
+.rep-ganancia .gan-lista { gap: 0; margin: 4px 0 10px; }
+.rep-ganancia .gan-lista > div { padding: 9px 0; border-top: 1px solid var(--s3); }
+.rep-ganancia .gan-lista dt small { display: block; }
+.rep-ganancia .gan-lista dd { white-space: nowrap; }
+.rep-ganancia .gan-lista > .gan-total { order: -1; flex-direction: column; align-items: flex-start; gap: 0; padding: 0 0 12px; border-top: 0; font-size: 1rem; }
+.rep-ganancia .gan-total dt { font-size: 0.9375rem; }
+.rep-ganancia .gan-total dd { font: 400 clamp(1.9rem, 9vw, 2.3rem)/1.1 var(--serif); letter-spacing: -0.02em; }
+.rep-ganancia .h-nota { margin: 0; }
+
+/* --- Resumen · cartas, sin ninguna todavía: primero qué es y después «Escribir una carta» (en el teléfono y la tablet el enlace quedaba
+   entre el título y la explicación). Solo hay un control: el orden de teclado no cambia. En escritorio cabe junto al título. */
+@media (max-width: 1099px) {
+  .capsulas:has(> .cap-pista:not([hidden])) { display: flex; flex-direction: column; }
+  .capsulas:has(> .cap-pista:not([hidden])) > .sec-cab { display: contents; }
+  .capsulas:has(> .cap-pista:not([hidden])) > .cap-pista { order: 1; margin-top: 8px; }
+  .capsulas:has(> .cap-pista:not([hidden])) #cap-nueva { order: 2; align-self: flex-start; }
+  .capsulas:has(> .cap-pista:not([hidden])) > .cap-lista { order: 3; }
+}
+
+/* --- Resumen en escritorio: «Constancia» sube a la columna derecha (pestanas.js: colocarTarjetas) y las medallas ocupan su ancho. La
+   sección de los reportes, que en el Resumen ya no enseña nada, no ocupa celda. Con menos de tres compras, «Constancia» sigue sin salir. */
+html[data-const-lado] .cuerpo[data-pestana="resumen"] .col-principal > .reportes { display: none; }
+html[data-const-lado] .cuerpo[data-pestana="resumen"] .col-principal > .res-medallas { grid-column: 1 / -1; }
+html[data-const-lado] .cuerpo[data-pestana="resumen"] .med-rejilla { grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); }
+html[data-const-lado] .col-lateral > .rep-const { align-self: auto; }
+.cuerpo:has(#reportes[hidden]) .col-lateral > .rep-const { display: none; }
+/* «Año por año» en la columna de los gráficos (por debajo de 1600 px): su tarjeta de siempre, con el aire de sus vecinas. */
+.col-principal > .rep-anios { min-width: 0; }
+
+/* --- Gráficos · la escala logarítmica baja al pie del dibujo, al renglón de «Leyenda y series» (index.html: `.g-pie`). En el teléfono
+   ocupaba un renglón propio entre el rango y el dibujo, que es justo donde menos se quiere aire. La leyenda coge toda la rejilla y el
+   interruptor se posa en su esquina; con letra grande en un teléfono estrecho no caben los dos y la escala baja a su renglón. */
+.g-pie { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.g-pie > .ley-det { grid-area: 1 / 1 / 2 / -1; min-width: 0; }
+.g-pie > #g-log { grid-area: 1 / 2; margin-top: 4px; }
+.g-pie > #g-log[hidden] { display: none; }
+@media (max-width: 479px) { html[data-letra] .g-pie > #g-log { grid-area: 2 / 1 / 3 / -1; justify-self: start; margin-top: 0; } }
+/* El nodo, de 1100 a 1599 px, es ahora lo primero de su columna: sin el aire que lo separaba de «Año por año». */
+html[data-red-lado] .col-lateral > .red { margin-top: 0; }
+
+/* --- Gráficos · «Tu mejor y tu peor precio» lleva el título de las demás secciones (iba más pequeño y en gris, como una nota). */
+.rep-ext h3 { font: 600 1.25rem/1.25 var(--serif); letter-spacing: -0.01em; color: var(--txt); }
+
+/* --- Movimientos en escritorio: cada movimiento, en un renglón. La lista tiene 56rem para ella y las filas de dos pisos dejaban un
+   hueco de 600 px entre el detalle y «desde entonces»; así se lee como una tabla sin serlo (fecha, sats, a qué precio, cómo va) y
+   caben el doble a la vista. Cada fila sigue midiendo 48 px. En el teléfono y la tablet, la bitácora de siempre. */
+@media (min-width: 1100px) {
+  html[data-pestanas] .compras .lista { --f-fecha: 4.25rem; }
+  html[data-pestanas] .compras .lista .fila { grid-template-columns: var(--f-fecha) 10.5rem minmax(0, 1fr) auto; grid-template-areas: "f s d v"; align-items: baseline; column-gap: 16px; min-height: var(--toque); padding-block: 10px; }
+  html[data-pestanas] .compras .lista .f-fecha { display: flex; align-items: baseline; align-self: baseline; gap: 6px; padding-top: 0; }
+  html[data-pestanas] .compras .lista .f-fecha b { font-size: 1rem; }
+  html[data-pestanas] .compras .lista .f-det { font-size: 0.875rem; color: var(--txt2); }
+  html[data-pestanas] .compras .lista .fila::before { top: 0.95rem; }
+}
+
+/* --- Resumen en tablet: «Dónde están tus sats» y «Ganancia» van lado a lado (campamento 14) y las cartas, debajo y a lo ancho. Con
+   las cartas en medio, «Ganancia» se quedaba sola en media fila. «Ganancia» no tiene nada que se enfoque: el teclado sigue lo que se ve. */
+@media (min-width: 700px) and (max-width: 1099px) {
+  .cuerpo[data-pestana="resumen"]:has(.col-lateral > .rep-ganancia:not([hidden])) :is(.capsulas, .comienzo) { order: 1; grid-column: 1 / -1; }
+  .cuerpo[data-pestana="resumen"]:has(.col-lateral > .rep-ganancia:not([hidden])) > .pie { order: 2; }
+}
+
+/* --- Movimientos · con un filtro puesto, cuántos se ven y «Quitar filtros» van en el mismo renglón (eran dos, con 48 px cada uno, entre
+   los filtros y la lista). Si la cuenta es larga (la suma de una etiqueta), se parte ella; el enlace no. */
+.l-ctl { grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; }
+.l-ctl > * { grid-column: 1 / -1; }
+.l-ctl > .l-res { grid-column: 1; align-self: center; }
+.l-ctl > .l-res:not(:empty) + #l-limpiar { grid-column: 2; white-space: nowrap; }

@@ -44,8 +44,9 @@ function colocarAnotar() {
 
 /**
  * (Campamento 69, pase de rareza R4) En escritorio estrecho (1100–1599 px) y por pestañas, «Pulso de la red» baja a la columna de la
- * derecha, bajo «Año por año»: antes era una tarjeta larga en la columna ancha junto a media página vacía. Se muda el nodo (como
- * «Anotar»): su sitio de siempre lo guarda una marca. Desde 1600 px y en «todo junto», donde siempre.
+ * derecha: antes era una tarjeta larga en la columna ancha junto a media página vacía. Se muda el nodo (como «Anotar»): su sitio de
+ * siempre lo guarda una marca. Desde 1600 px y en «todo junto», donde siempre. (Campamento 71: ahí va solo; «Año por año», que
+ * iba encima, pasa a la columna de los gráficos: ver `colocarTarjetas`.)
  */
 const MEDIA_RED = window.matchMedia('(min-width: 1100px) and (max-width: 1599px)');
 let marcaRed = null;
@@ -60,6 +61,34 @@ function colocarRed() {
     lateral.append(red, vacia);
   } else if (marcaRed?.parentNode) marcaRed.after(red, vacia);
   document.documentElement.toggleAttribute('data-red-lado', alLado);
+}
+
+/**
+ * (Campamento 71) Dos tarjetas cambian de columna para que ninguna pestaña quede junto a media página vacía; como «Anotar» y el nodo,
+ * se mudan (el orden del documento sigue siendo el que se ve y el del teclado) y una marca les guarda su sitio de siempre:
+ * - «Constancia», en escritorio, sube a la columna derecha del Resumen, bajo «Dónde están tus sats»: la izquierda era 900 px más larga
+ *   que la derecha, y así las medallas ocupan su ancho entero (`html[data-const-lado]`).
+ * - «Año por año», por debajo de 1600 px, va al final de la columna de los gráficos: en el teléfono quedaba detrás de «Pulso de la red»
+ *   (lo tuyo, después de lo de la red) y de 1100 a 1599 px la columna derecha (años y nodo) doblaba a la izquierda.
+ * En «todo junto», cada una en su sitio.
+ */
+const MEDIA_ESCRITORIO = window.matchMedia('(min-width: 1100px)'), MEDIA_ANCHA = window.matchMedia('(min-width: 1600px)');
+const marcas = new Map();
+function mudar(el, si, poner) {
+  if (!el) return;
+  const mudado = marcas.get(el)?.parentNode != null;
+  if (si === mudado) return;
+  if (si) {
+    if (!marcas.has(el)) marcas.set(el, document.createComment('71'));
+    el.before(marcas.get(el));
+    poner(el);
+  } else { const m = marcas.get(el); m.after(el); m.remove(); }
+}
+function colocarTarjetas() {
+  const constLado = porPestanas && MEDIA_ESCRITORIO.matches;
+  mudar(document.querySelector('.rep-const'), constLado, (el) => $('ubicacion').after(el));
+  document.documentElement.toggleAttribute('data-const-lado', constLado);
+  mudar($('rep-anios'), porPestanas && !MEDIA_ANCHA.matches, (el) => $('reportes').after(el));
 }
 
 /**
@@ -147,6 +176,7 @@ function aplicar() {
   }
   colocarAnotar();
   colocarRed();
+  colocarTarjetas();
   requestAnimationFrame(colocarIndicador);
   if (historiaVisible()) refrescarHistoria();
 }
@@ -176,6 +206,8 @@ export function verPestanaUnRato(cual) {
 
 DOCK.addEventListener('change', colocarAnotar);
 MEDIA_RED.addEventListener('change', colocarRed);
+MEDIA_ESCRITORIO.addEventListener('change', colocarTarjetas);
+MEDIA_ANCHA.addEventListener('change', colocarTarjetas);
 // El farol sigue a su pestaña si la barra o sus casillas cambian de ancho (girar el teléfono, la letra, el hueco de «Anotar» que
 // llega con la cuenta, la fuente que termina de cargar): se miran la barra y cada pestaña.
 if ('ResizeObserver' in window) {

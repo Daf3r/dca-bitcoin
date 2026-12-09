@@ -10,6 +10,18 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    // (Campamento 71) Pulido de las pestañas: el Resumen, los gráficos y la lista se leen mejor en el teléfono y en la computadora. La
+    // última frase resume la entrada anterior (traslados entre wallets), por si salen casi a la vez.
+    id: '2026-12-zq',
+    items: [
+      'El Resumen se lee mejor: el anillo de la próxima etapa va junto a su cifra y «Ganancia» es una tarjeta con el total primero.',
+      'En Gráficos, el dibujo queda pegado al rango y la escala logarítmica bajó junto a la leyenda.',
+      '«Año por año» va antes del pulso de la red.',
+      'En la computadora, las columnas quedan parejas y cada movimiento cabe en un renglón.',
+      'Un traslado ya puede ir de una wallet a otra, con su comisión de red.',
+    ],
+  },
+  {
     // (70) Traslados entre wallets (migración 22), con su comisión de red. Resume la primera frase de la anterior (método de compra), por
     // si salen casi a la vez.
     id: '2026-12-zp',

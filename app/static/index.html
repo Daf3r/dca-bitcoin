@@ -278,10 +278,10 @@
     <p class="lectura" id="g-lectura"></p>
     <p class="sr" id="g-sr" aria-live="polite"></p>
     <!-- (Campamento 64) En el teléfono el rango baja aquí, pegado al dibujo, con «Ampliar» a su derecha (styles.css: solo CSS; el orden
-         de tabulación ya es el que se ve: rango, «Ampliar» y, debajo, la escala logarítmica). En escritorio el rango sigue junto al título. -->
+         de tabulación ya es el que se ve: rango, «Ampliar», el dibujo). En escritorio el rango sigue junto al título.
+         (Campamento 71) La escala logarítmica ya no va aquí: baja al pie del dibujo, en el renglón de «Leyenda y series». -->
     <div class="g-opciones">
       <button type="button" class="enlace" id="g-ampliar">Ampliar</button>
-      <button type="button" class="g-op" id="g-log" aria-pressed="false" hidden>Escala logarítmica</button>
     </div>
     <div class="g-caja">
       <div class="lienzo" id="lienzo" tabindex="0" role="img" aria-label="Precio de bitcoin con tus compras marcadas. Usa las flechas para recorrerlo y Intro para ver la compra de ese día." data-libro-aria="Precio de bitcoin con las compras del libro marcadas. Usa las flechas para recorrerlo y Intro para ver la compra de ese día."></div>
@@ -290,9 +290,14 @@
         <div class="gt-acciones"><button type="button" class="gt-editar" hidden>Editar</button><button type="button" class="gt-cerrar">Cerrar</button></div>
       </div>
     </div>
-    <details class="ley-det" id="ley-det"><summary>Leyenda y series</summary>
-      <p class="leyenda" role="group" aria-label="Qué mostrar en el gráfico (toca para ocultar o mostrar)"><button type="button" class="k-p" data-serie="precio" aria-pressed="true">Precio de BTC</button><button type="button" class="k-c" data-serie="compras" aria-pressed="true" data-libro="Las compras, a su precio">Tus compras, a su precio</button><span class="k-x" hidden>Compra extra</span><button type="button" class="k-a" data-serie="costo" aria-pressed="true" data-libro="Costo promedio">Tu costo promedio</button><span class="k-g" hidden data-libro="Por encima del costo">Por encima de tu costo</span><span class="k-l" hidden data-libro="Por debajo del costo">Por debajo de tu costo</span><button type="button" class="k-m" data-serie="max" aria-pressed="true" hidden>Máximo de 30 días</button><button type="button" class="k-b" data-serie="bandas" aria-pressed="true" hidden>Caída fuerte (15 %+)</button></p>
-    </details>
+    <!-- (Campamento 71) El pie del dibujo: la leyenda plegable y, en su mismo renglón y a la derecha, la escala logarítmica (solo con
+         «Todo»). Antes la escala ocupaba un renglón propio entre el rango y el dibujo. -->
+    <div class="g-pie">
+      <details class="ley-det" id="ley-det"><summary>Leyenda y series</summary>
+        <p class="leyenda" role="group" aria-label="Qué mostrar en el gráfico (toca para ocultar o mostrar)"><button type="button" class="k-p" data-serie="precio" aria-pressed="true">Precio de BTC</button><button type="button" class="k-c" data-serie="compras" aria-pressed="true" data-libro="Las compras, a su precio">Tus compras, a su precio</button><span class="k-x" hidden>Compra extra</span><button type="button" class="k-a" data-serie="costo" aria-pressed="true" data-libro="Costo promedio">Tu costo promedio</button><span class="k-g" hidden data-libro="Por encima del costo">Por encima de tu costo</span><span class="k-l" hidden data-libro="Por debajo del costo">Por debajo de tu costo</span><button type="button" class="k-m" data-serie="max" aria-pressed="true" hidden>Máximo de 30 días</button><button type="button" class="k-b" data-serie="bandas" aria-pressed="true" hidden>Caída fuerte (15 %+)</button></p>
+      </details>
+      <button type="button" class="g-op" id="g-log" aria-pressed="false" hidden>Escala logarítmica</button>
+    </div>
     <!-- Las frases del gráfico van bajo el dibujo (campamento 20): primero se ve el gráfico. El equilibrio y dónde está el precio de hoy
          frente a tu costo promedio (una barra serena, sin colores de alarma). -->
     <p class="equilibrio" id="g-equilibrio" hidden></p>
