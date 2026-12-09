@@ -3,7 +3,7 @@
 Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md). Antes de tocar estas piezas, lee también [«Pestañas»](14-pestanas.md), [«Un solo material»](64-un-solo-material.md), [«Diseño pro»](68-diseno-pro.md) y [«Los osos hacen de guía»](69-los-osos-pro.md) (su pase de rareza).
 
 ## El encargo (9 dic 2026)
-Una pasada de diseño y experiencia de Fable, con libertad, sobre las cuatro pestañas: **Resumen, Gráficos, Historia y Movimientos**, en teléfono y en escritorio. Solo presentación: **sin servidor, sin base, sin reglas de dinero, sin módulos ni iconos nuevos, y sin tocar la escena** (montaña, valle, tele: 0 nodos y 0 animaciones nuevas).
+Una pasada de diseño y experiencia de Fable, con libertad, sobre las cuatro pestañas: **Resumen, Gráficos, Historia y Movimientos**, en teléfono y en escritorio. Solo presentación: **sin servidor, sin base, sin reglas de dinero, sin módulos ni iconos nuevos, y sin tocar la escena** (montaña, valle, tele: 0 nodos y 0 animaciones nuevas). La entrada de «Qué hay de nuevo» es la `2026-12-zq`, en cuatro frases (con cinco no cabía entera en 360×640).
 
 ## Lo que se miró primero
 Capturas reales de las cuatro pestañas **antes de cambiar nada**, con `mil` (mil compras, ventas y traslados), `anio`, `hoy`, `vacio`, la lectora, sin nodo, «todo junto» y efectos «ninguno» y «esenciales»; a 320, 390, 768, 1440 y 2560 px, claro y oscuro, de día y de noche, letra muy grande, alto contraste y acostado (844×390). De ahí salió esta lista, por orden de cuánto estorbaba:
@@ -46,7 +46,7 @@ Un bloque nuevo al final de `styles.css` (**«Campamento 71 · pulido de las pes
 - **Con filtros**, la cuenta («6 de 1,008 movimientos») y «Quitar filtros» van en un mismo renglón (`.l-ctl`: la columna de la cuenta es `fit-content(100% − 7.5rem)`, así una cuenta larga —la suma de una etiqueta— se parte ella y el enlace nunca se sale). Por debajo de 380 px, o con letra grande por debajo de 480, van uno debajo del otro, como antes.
 
 ### Historia
-Se miró entera y no se tocó: tras el 68 (el libro en cifras, el selector en una fila) es la pestaña mejor resuelta.
+Se miró entera, dos veces (la segunda, a pedido del coordinador, antes de cerrar), y **no se tocó**: tras el 68 (el libro en cifras, el selector en una fila, los acordeones con su dato) es la pestaña mejor resuelta. Lo mirado: mil compras a 320, 390, 768, 1440 y 2560 px, en claro y oscuro, con letra muy grande, alto contraste y acostado; el libro vacío (el oso y «Tu historia empieza con tu primera compra»), una sola compra, un año, y quien solo mira. No hay desbordes, nada pisa a nada y los títulos ya son los de «una sola tarjeta». Lo único que se pensó cambiar, en «Lo que no entró».
 
 ### Cómo se mudan las tarjetas (`pestanas.js: colocarTarjetas`)
 Igual que `colocarRed` y `colocarAnotar`: el nodo se mueve de verdad (así el tabulador y el lector de pantalla siguen lo que se ve) y deja un comentario como marca para volver a su sitio (`mudar`). Se decide con `matchMedia` (1100 y 1600 px) y solo por pestañas: en «todo junto» **nada se muda**. Al estrechar la ventana, cada tarjeta vuelve.
@@ -81,10 +81,21 @@ Con `mil` (mil compras, ventas y traslados), por pestañas, en Chromium, la base
 - Ningún desborde horizontal en ninguna medida ni captura.
 
 **Rendimiento** (la escena no se tocó)
-[[RENDIMIENTO]]
+Todo medido el 9 dic 2026 en la misma máquina del sandbox (4 núcleos, ese día lenta), la base (`baa06bf`) y este campamento, a solas.
+- **Banco de la escena** (`tests/banco_rendimiento.mjs`): **en verde**, dentro de los topes. Las 189 filas de lo duro (nodos de la escena, del valle y de los osos, y animaciones a la vista por capa) salen **iguales a la base**: día normal 832 / 207 / 30, Nochebuena 900, el pico del año (Nochebuena con cohetes) 941, la tele en la cena de Nochebuena 1017. Una sola fila baila, y baila igual en la base: «la noche del millón» cuenta 22 o 23 animaciones según el instante de la fiesta (repetida tres veces en cada árbol: 23, 23, 23 en la base y 22, 23, 23 aquí).
+- **Lo blando** (crear la escena y fps con la CPU 4× más lenta; base → aquí, alternando): día normal 35.1 → 34.5 ms y 60 → 60 fps; noche normal 81.2 → 42.1 ms y 56.5 → 57.5; Nochebuena con cohetes 101.1 → 79 ms y 60 → 58.5; tarde de lluvia 44.9 → 35.1 ms y 51.1 → 60. Es ruido de la máquina: la escena no cambió.
+- **Lighthouse móvil** (`tests/rendimiento_lighthouse.mjs`, tres veces cada árbol, alternando): la entrada 85, 89 y 87 en la base y 88, 92 y 87 aquí; **la app, mediana 67, 62 y 65 en la base y 65, 67 y 64 aquí** (las nueve corridas: 57–71 y 64–70). Accesibilidad y buenas prácticas, 100 en los dos. **Los dos árboles quedan ese día por debajo del mínimo de 70** del CI (la comprobación sale en rojo aquí y en la base): es la máquina, no el cambio; no hay diferencia entre uno y otro. Queda para el CI, o para otra máquina, confirmar el 70.
+- 0 nodos y 0 animaciones nuevas en la escena; 0 módulos, 0 iconos y 0 imágenes nuevas. `styles.css` crece con el bloque del campamento.
 
 ## Pruebas
-[[PRUEBAS]]
+`node tests/verificar_todo.mjs -j 3` entero sobre el código final (9 dic 2026), y repetido lo que tocó el último arreglo:
+- `test_api`: **OK 1638**. `test_lib`: **OK 1598**. `test_aleatorio`: OK 9036. `test_push_real`: OK 19. ruff y mypy, limpios.
+- `test_ui` completo, en seis partes: **OK 3277** (558 + 497 + 692 + 492 + 483 + 555). El bloque nuevo, «campamento 71: pulido de las pestañas», 42 comprobaciones. La parte 1 falló en la primera corrida entera, con razón: la entrada de `CAMBIOS` tenía cinco frases y no cabía en 360×640 («69·novedades»); se dejó en cuatro y la parte 1 se repitió entera, en verde.
+- axe, claro y oscuro: **sin violaciones** en los 182 estados de cada tema (repetido después de acortar la entrada de novedades).
+- Barrido normal (`rapido`, tres grupos) y por pestañas (`PESTANAS=1`, tres grupos): **todo en orden**.
+- Banco: en verde. Lighthouse: **en rojo por el mínimo de 70 de la app, igual que la base ese día** (ver «Medidas»).
+- Biome: 85 archivos, **0 avisos**. `tsc`: sin errores. `comprobar_recorte`: OK, 74 archivos.
+- Lo que cazaron las pruebas por el camino: el desborde del renglón de los filtros (axe y «identidad»), el título de la leyenda bajo la escala a 320 px, la columna derecha vacía sin nodo y la tarjeta de novedades que no cabía. Las tres primeras tienen ya su comprobación en el bloque del 71; la cuarta la vigila el bloque del 69.
 
 ## Sin probar aquí
 - **iPhone real y Safari**: todo se vio en Chromium. En especial: la escala logarítmica al pie del dibujo (una rejilla con dos piezas en la misma celda), «Escribir una carta» tras la explicación (`:has()` y `display: contents`; Safari los trae desde iOS 15.4), el total de «Ganancia» en Fraunces grande con cifras largas, el toque de la escala junto a «Leyenda y series» con el pulgar, y el renglón de la cuenta con «Quitar filtros» (una columna `fit-content()` con `calc()`).
