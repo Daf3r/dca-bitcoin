@@ -5973,6 +5973,8 @@ html[data-const-lado] .col-lateral > .rep-const { align-self: auto; }
    interruptor se posa en su esquina; con letra grande en un teléfono estrecho no caben los dos y la escala baja a su renglón. */
 .g-pie { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
 .g-pie > .ley-det { grid-area: 1 / 1 / 2 / -1; min-width: 0; }
+/* El título de la leyenda mide lo que su texto: a todo el ancho, quedaba debajo del interruptor y un toque en su centro caía en la escala. */
+.g-pie > .ley-det > summary { width: fit-content; }
 .g-pie > #g-log { grid-area: 1 / 2; margin-top: 4px; }
 .g-pie > #g-log[hidden] { display: none; }
 @media (max-width: 479px) { html[data-letra] .g-pie > #g-log { grid-area: 2 / 1 / 3 / -1; justify-self: start; margin-top: 0; } }
@@ -6002,8 +6004,20 @@ html[data-red-lado] .col-lateral > .red { margin-top: 0; }
 }
 
 /* --- Movimientos · con un filtro puesto, cuántos se ven y «Quitar filtros» van en el mismo renglón (eran dos, con 48 px cada uno, entre
-   los filtros y la lista). Si la cuenta es larga (la suma de una etiqueta), se parte ella; el enlace no. */
-.l-ctl { grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; }
+   los filtros y la lista). Si la cuenta es larga (la suma de una etiqueta), se parte ella; el enlace no: la columna de la cuenta deja
+   siempre libre el ancho del enlace (con «auto», una cuenta larga se quedaba con todo y el enlace se salía de la página; y una columna
+   medida por su contenido en la segunda se ensancha con las piezas que cruzan las dos, como la fila de los tipos). */
+.l-ctl { grid-template-columns: fit-content(calc(100% - 7.5rem)) minmax(0, 1fr); column-gap: 16px; }
 .l-ctl > * { grid-column: 1 / -1; }
 .l-ctl > .l-res { grid-column: 1; align-self: center; }
-.l-ctl > .l-res:not(:empty) + #l-limpiar { grid-column: 2; white-space: nowrap; }
+.l-ctl > .l-res:not(:empty) + #l-limpiar { grid-column: 2; align-self: center; justify-self: start; white-space: nowrap; }
+/* En un teléfono muy estrecho, o con letra grande en uno normal, la cuenta se quedaba en cuatro renglones: ahí, como antes, uno debajo
+   del otro. */
+@media (max-width: 379px) {
+  .l-ctl > .l-res,
+  .l-ctl > .l-res:not(:empty) + #l-limpiar { grid-column: 1 / -1; }
+}
+@media (max-width: 479px) {
+  html[data-letra] .l-ctl > .l-res,
+  html[data-letra] .l-ctl > .l-res:not(:empty) + #l-limpiar { grid-column: 1 / -1; }
+}

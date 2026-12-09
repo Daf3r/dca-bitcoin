@@ -11169,6 +11169,25 @@ try {
         await r.p.click('#g-log'); await r.p.waitForTimeout(400);
         eq(await r.p.getAttribute('#g-log', 'aria-pressed'), 'true', `71·escala ${w}: se enciende donde está ahora`);
         await r.p.click('#g-log');
+        // La leyenda y la escala no se pisan: un toque en «Leyenda y series» abre la leyenda (y no enciende la escala)
+        const pisa = await r.p.evaluate(() => { const s = document.querySelector('#ley-det > summary').getBoundingClientRect(), l = document.getElementById('g-log').getBoundingClientRect(); return { libre: s.right <= l.left + 0.5, toque: s.height >= 47.5 }; });
+        await r.p.click('#ley-det > summary'); await r.p.waitForTimeout(300);
+        eq({ ...pisa, abierta: await r.p.evaluate(() => document.getElementById('ley-det').open), escala: await r.p.getAttribute('#g-log', 'aria-pressed'), sinDesborde: await r.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth) }, { libre: true, toque: true, abierta: true, escala: 'false', sinDesborde: true }, `71·escala ${w}: «Leyenda y series» y la escala no se pisan; tocar la leyenda la abre`);
+        await r.p.click('#ley-det > summary');
+        // Movimientos con un filtro: la cuenta y «Quitar filtros», en un renglón
+        await ir(r.p, 'movimientos');
+        await abrirFiltros(r.p);
+        await r.p.click('#l-chips button[data-f="venta"]'); await r.p.waitForTimeout(300);
+        const fl = await r.p.evaluate(() => { const c = document.getElementById('l-res').getBoundingClientRect(), q = document.getElementById('l-limpiar').getBoundingClientRect(); return { texto: document.getElementById('l-res').innerText.trim().length > 0, renglon: q.top < c.bottom && q.bottom > c.top && q.left >= c.right - 1, debajo: q.top >= c.bottom - 1, toque: q.height >= 47.5 && q.height <= 60, dentro: q.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth }; });
+        // (a 320 px la cuenta se quedaría en cuatro renglones: ahí van uno debajo del otro, como antes)
+        eq(fl, { texto: true, renglon: w >= 380, debajo: w < 380, toque: true, dentro: true }, `71·filtros ${w}: la cuenta y «Quitar filtros» comparten renglón (a 320 px, uno debajo del otro), sin desbordes`);
+        await r.p.click('#l-limpiar'); await r.p.waitForTimeout(300);
+        ok(!(await r.p.locator('#l-limpiar').isVisible()), `71·filtros ${w}: «Quitar filtros» sigue quitándolos`);
+        // La cuenta más larga es la de una etiqueta, que trae su suma: se parte ella y el enlace no se sale de la página
+        await abrirFechas(r.p); await r.p.selectOption('#l-etq', 'bono'); await r.p.waitForTimeout(300);
+        const fe = await r.p.evaluate(() => { const q = document.getElementById('l-limpiar').getBoundingClientRect(); return { suma: /sats/.test(document.getElementById('l-res').innerText), dentro: q.right <= innerWidth && q.left >= 0 && document.documentElement.scrollWidth <= innerWidth, unRenglon: document.getElementById('l-limpiar').getClientRects().length === 1 && q.height <= 60 }; });
+        eq(fe, { suma: true, dentro: true, unRenglon: true }, `71·filtros ${w}: con la suma de una etiqueta, «Quitar filtros» sigue dentro de la página y en un renglón`);
+        await r.p.click('#l-limpiar'); await r.p.waitForTimeout(300);
         await r.ctx.close();
       }
       // Letra muy grande a 320 px: la escala baja a su renglón y nada se sale
@@ -11222,6 +11241,18 @@ try {
       eq(anc, { constancia: 'col-lateral', anios: 'col-lateral', red: 'col-principal' }, '71: desde 1600 px, «Año por año» a la derecha y el nodo en la columna ancha, como siempre');
       eq(de.consola, [], '71: sin errores en la consola');
       await de.ctx.close();
+
+      // ---- Tablet (768 px): «Dónde están tus sats» y «Ganancia» lado a lado y las cartas debajo, a lo ancho
+      const ta = await entrar(navegador, mil, ADMIN, { pestanas: true, hora: 10, viewport: { width: 768, height: 1024 } }, conLs);
+      await cerrarTodo(ta.p);
+      await ta.p.waitForSelector('#rep-ganancia:not([hidden])', { timeout: 20_000 });
+      const tb = await ta.p.evaluate(() => {
+        const c = (s) => document.querySelector(s).getBoundingClientRect();
+        const ub = c('#ubicacion'), gan = c('#rep-ganancia'), cap = c('#capsulas'), pista = c('#cap-pista'), nueva = c('#cap-nueva');
+        return { lado: Math.abs(ub.top - gan.top) <= 2 && gan.left >= ub.right, cartasDebajo: cap.top >= Math.max(ub.bottom, gan.bottom) - 1, aLoAncho: Math.abs(cap.left - ub.left) <= 1 && Math.abs(cap.right - gan.right) <= 1, cartaDespues: nueva.top >= pista.bottom - 1, constancia: document.querySelector('.rep-const').parentElement.id, sinDesborde: document.documentElement.scrollWidth <= innerWidth };
+      });
+      eq(tb, { lado: true, cartasDebajo: true, aLoAncho: true, cartaDespues: true, constancia: 'reportes', sinDesborde: true }, '71·tablet: «Dónde están tus sats» y «Ganancia» lado a lado, las cartas debajo a lo ancho y «Constancia» con los reportes');
+      await ta.ctx.close();
 
       // ---- «Todo junto» no cambia: nada se muda y la lista trae 8
       const tj = await entrar(navegador, mil, ADMIN, { hora: 10, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, conLs);
