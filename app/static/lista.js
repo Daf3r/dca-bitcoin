@@ -16,6 +16,10 @@ import { cumpleDeHoy, pintar } from './pintar.js';
 // los totales de la pantalla son siempre los de todo) y «Ver más» para no pintar cientos de filas de una vez.
 const INICIAL = 8;
 const PASO = 25;
+// (Campamento 71) En escritorio y por pestañas la lista tiene la página entera para ella: el primer tramo trae 20 (con 8, y las filas de
+// un renglón, la página se quedaba a medias). En el teléfono, la tablet y «todo junto», los 8 de siempre.
+const ANCHA = window.matchMedia('(min-width: 1100px)');
+const primerTramo = () => (ANCHA.matches && document.documentElement.hasAttribute('data-pestanas') ? 20 : INICIAL);
 const CLAVE_ORDEN = 'libro.lista.orden';
 const ORDENES = ['recientes', 'antiguas', 'monto', 'sats'];
 function ordenGuardado() {
@@ -221,6 +225,7 @@ export function pintarLista() {
   const enFoco = document.activeElement?.closest?.('#lista .fila');
   const foco = enFoco && (enFoco.dataset.id ? `[data-id="${enFoco.dataset.id}"]` : `[data-tras="${enFoco.dataset.tras}"]`);
   const viejos = new Map([...host.querySelectorAll('li[data-clave]')].map((li) => [li.dataset.clave, { node: li, idx: [...host.children].indexOf(li) }]));
+  if (F.limite < primerTramo()) F.limite = primerTramo();
   const filas = vistos.slice(0, F.limite);
   $('l-col').hidden = !(S.precio && filas.some((m) => m.tipo === 'compra')); // «desde entonces»: solo si alguna fila lleva su porcentaje
   const html = [];
