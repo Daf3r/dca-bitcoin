@@ -66,7 +66,21 @@ export function volcanes(W, H, suelo, lado = 1) {
     const tramo = pts.filter(([x], i) => quien[i] === k && (x - sitios[k]) * lado > -0.05 * A && (x - sitios[k]) * lado < 1.6 * A);
     if (tramo.length > 2) filos += lin(tramo);
   }
+  // Barrancos en ambas caras del volcán. Los extremos arrancan en el
+  // perfil real y convergen en el pie con la luz del cielo de esa hora.
+  let barrancos = '', aristas = '';
+  for (let i = 2; i < pts.length - 4; i += 4 + i % 5) {
+    const n = quien[i];
+    if (!n || quien[i + 3] !== n) continue;
+    const [x, y] = pts[i], h = suelo - y, dx = (x - sitios[n]) * 0.38;
+    if (h < A * 0.18) continue;
+    const pie = [x + dx * (1 + 0.6 * Math.sin(i)), y + h * (0.65 + 0.3 * Math.sin(i * 1.3))];
+    const pliegue = [x + dx * 0.4 + paso * (1.7 + 1.5 * Math.sin(i)), y + h * 0.46];
+    barrancos += lin([pts[i], pliegue, pie, [x + dx * 0.3, y + h * 0.4]]) + 'Z';
+    aristas += lin([pts[i + 2], pts[i + 3], pie, pliegue]) + 'Z';
+  }
   return `<path class="lejos" d="${silueta}" fill="url(#m-lejos)" data-volcanes="${nombres.join(' ')}"/>`
+    + `<path class="barrancos" d="${barrancos}"/><path class="filos-sol" d="${aristas}"/>`
     + `<path class="volcan-ceniza" d="${cono}"/><path class="volcan-filo" d="${filos}"/>`;
 }
 

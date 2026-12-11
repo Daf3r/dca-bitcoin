@@ -28,13 +28,15 @@ const CAB = { y: -6.15, rx: 2.3, ry: 1.95 };
 const cabeza = (dx = 0, dy = 0, ojos = true) => [
   ['pelo', e(dx, CAB.y + dy, CAB.rx, CAB.ry)], ['pelo', e(dx - 1.85, CAB.y + dy - 1.6, 0.74)], ['pelo', e(dx + 1.85, CAB.y + dy - 1.6, 0.74)],
   ['som', luna(dx, CAB.y + dy, CAB.rx, CAB.ry)], ['som', e(dx - 1.85, CAB.y + dy - 1.6, 0.74)],
-  ['palma', e(dx + 0.35, CAB.y + dy + 0.7, 1.12, 0.82)],
+  ['palma', e(dx - 1.85, CAB.y + dy - 1.6, 0.43)], ['palma', e(dx + 1.85, CAB.y + dy - 1.6, 0.43)],
+  ['palma', e(dx + 0.35, CAB.y + dy + 0.7, 1.23, 0.93)],
+  ['rasgo', p([dx, CAB.y + dy + 0.91], [dx + 0.36, CAB.y + dy + 1.06], [dx + 0.83, CAB.y + dy + 0.89], [dx + 0.37, CAB.y + dy + 1.36])],
   ['rasgo', e(dx + 0.4, CAB.y + dy + 0.38, 0.6, 0.42)],
-  ...(ojos ? [['rasgo', e(dx - 0.72, CAB.y + dy - 0.42, 0.27)], ['rasgo', e(dx + 1.42, CAB.y + dy - 0.42, 0.27)]] : []),
+  ...(ojos ? [['rasgo', e(dx - 0.72, CAB.y + dy - 0.5, 0.36, 0.41)], ['rasgo', e(dx + 1.42, CAB.y + dy - 0.5, 0.36, 0.41)]] : []),
 ];
 // (67b, Fable) La cabeza del osezno: la de siempre y sus dos ojitos, más grandes que los de un adulto para que a su talla (0.62) midan lo
 // mismo en pantalla (sin ellos, junto al disfrazado de diciembre, que sí tiene cara, los demás se veían a medio dibujar). 0 nodos.
-const cabezaCh = () => [...cabeza(0, 0, false), ['rasgo', e(-0.8, CAB.y - 0.5, 0.33)], ['rasgo', e(1.5, CAB.y - 0.5, 0.33)]];
+const cabezaCh = () => [...cabeza(0, 0, false), ['rasgo', e(-0.8, CAB.y - 0.5, 0.42)], ['rasgo', e(1.5, CAB.y - 0.5, 0.42)]];
 const cuerpo = () => [
   ['pelo', e(-1.02, -0.3, 0.9, 0.52)], ['pelo', e(1.02, -0.3, 0.9, 0.52)],
   ['pelo', e(0, -2.5, 1.95, 2.4)], ['som', luna(0, -2.5, 1.95, 2.4, 0.36)],
@@ -45,7 +47,9 @@ const brazos = (izq = 0, der = 0) => [ // 0 = caído; 1 = arriba
 ];
 // La ropa (un color por oso: `r`): nunca le pasa por encima a la barbilla. No repite la de la familia (ni el azul marino con su parche
 // ni el mameluco celeste): verde, rojo teja y maíz.
-const camisa = (r) => [[r, p([-1.1, -4.4], [1.1, -4.4], [2.6, -3.75], [2.62, -2.75], [1.95, -2.85], [1.98, -1.75], [-1.98, -1.75], [-1.95, -2.85], [-2.62, -2.75], [-2.6, -3.75])]];
+const camisa = (r) => [[r, p([-1.1, -4.4], [1.1, -4.4], [2.6, -3.75], [2.62, -2.75], [1.95, -2.85], [1.98, -1.75], [-1.98, -1.75], [-1.95, -2.85], [-2.62, -2.75], [-2.6, -3.75])],
+  ['pelo2', p([-1.22, -4.03], [0, -3.68], [1.22, -4.03], [0.85, -3.21], [0, -3.55], [-0.85, -3.21])],
+  ['palma', p([0, -2.95], [0.26, -2.68], [0, -2.43], [-0.26, -2.68])]];
 const vestido = (r) => [[r, p([-1.1, -4.4], [1.1, -4.4], [2.05, -3.4], [2.55, -0.75], [-2.55, -0.75], [-2.05, -3.4])]];
 const delantal = () => [['palma', p([-0.95, -3.5], [0.95, -3.5], [1.25, -1.05], [-1.25, -1.05])]];
 const pantaloncito = (r) => [[r, p([-1.9, -2.6], [1.9, -2.6], [1.95, -0.9], [0.2, -0.9], [0, -1.5], [-0.2, -0.9], [-1.95, -0.9])]];

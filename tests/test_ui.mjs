@@ -2151,19 +2151,17 @@ try {
       await p.evaluate(() => document.activeElement.blur());
       await p.waitForFunction(() => !document.documentElement.dataset.entrada, null, { timeout: 4000 });
       ok(true, 'entrada: al salir del formulario todo vuelve a su sitio');
-      // Expedición: el paseo cambia el dibujo sin escribir la hora del aparato.
-      await p.evaluate(() => localStorage.setItem('libro.dia', '2026-12-24'));
-      await p.reload({ waitUntil: 'networkidle' });
-      for (const h of [6, 9, 14.5, 17.5, 20, 23.95]) {
-        await p.click('.mirador-ver');
-        eq(await p.evaluate(() => [window.libroCielo.hora(), window.libroCielo.horaLocal()]), [h, 22], `mirador: parada de las ${h}`);
+      // Las ráfagas usan el calendario y no se acumulan con los toques.
+      for (const [dia, motivo] of [['2026-02-15', 'maquilishuat'], ['2026-04-02', 'fuego'], ['2026-09-15', 'papel']]) {
+        await p.evaluate((d) => {
+          localStorage.setItem('libro.dia', d);
+          window.libroCielo.fijarHora(12);
+          for (let i = 0; i < 3; i++) document.getElementById('montana').click();
+        }, dia);
+        eq(await p.locator('.brisa').count(), 1, 'una sola ráfaga tras tres toques');
+        eq(await p.locator('.brisa').getAttribute('data-motivo'), motivo, 'la ráfaga sigue la temporada');
       }
-      ok(await p.locator('html[data-cohetes]').count(), 'mirador: cohetes de Nochebuena');
-      await p.click('.mirador-fin');
-      eq(await p.evaluate(() => [window.libroCielo.hora(), localStorage.getItem('libro.hora')]), [22, '22'], 'mirador: vuelve sin cambiar la hora guardada');
-      await p.click('.mirador-ver');
-      await p.keyboard.press('Escape');
-      ok(await p.locator('.mirador-fin').isHidden(), 'mirador: Escape termina la visita');
+      await p.waitForSelector('.brisa', { state: 'detached', timeout: 5000 });
       eq(consola, [], `consola limpia (entrada viva): ${consola.join(' | ')}`);
       await ctx.close();
     } finally {

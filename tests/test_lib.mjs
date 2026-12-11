@@ -3487,7 +3487,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   // (67b) Los oseznos tienen ojos (dos piezas de rasgo más que antes: la nariz y los dos ojitos); el vendado, no (van bajo la venda).
   {
     const sub = (t) => (t.match(/M/g) || []).length, de = (t) => V.vecinos([{ t, x: 0, y: 0, k: 1 / V.E, s: V.OSEZNO, r: 1 }]).tonos.rasgo;
-    eq([sub(de('osezno')), sub(de('oseznoArriba')), sub(de('vendado'))], [3, 3, 1], 'oseznos 67b: la nariz y dos ojitos (el vendado, solo la nariz)');
+    eq([sub(de('osezno')), sub(de('oseznoArriba')), sub(de('vendado'))], [4, 4, 2], 'oseznos 67b: sonrisa y nariz en todos, dos ojos salvo bajo la venda');
   }
   CO.disfrazDiciembre = false;
   ok(!C.disfrazDelDia('2026-12-15'), 'disfraz 57: con la línea en false, ningún día');

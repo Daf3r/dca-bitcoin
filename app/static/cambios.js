@@ -12,10 +12,11 @@ export const CAMBIOS = [
   {
     id: '2026-12-expedicion',
     items: [
-      'Toca «Ver el valle» para recorrer el día con los tres osos.',
-      'Cada toque cambia la luz y el turno del pueblo. La cruz vuelve a la hora actual.',
+      'Los ositos estrenan sonrisas en la cumbre y ropa nueva en el pueblo.',
+      'Las espigas se mecen y el sol se refleja en el lago.',
       'Toca el paisaje para levantar hojas, flores o papel de fiesta.',
       'La montaña tiene nuevos bosques y neveros. El sendero sigue marcando el saldo.',
+      'El Resumen, los gráficos y tu historia tienen nuevos colores y se adaptan a tu pantalla.',
     ],
   },
   {

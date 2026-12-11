@@ -68,14 +68,22 @@ const PIEZAS = [
 // La cara: un hocico crema y grande con la nariz negra ovalada encima, y los ojos, dos puntitos separados; y las manitas sobre la panza
 // (del mismo crema: van encima de la ropa). Mirando al cielo (con aurora), la cara sube: así se ve que levantan la cabeza.
 // Dos arcos de sonrisa, también en las poses del resto del libro.
-const sonrisa = [-1, 1].map((lado) => canto(0.7 + lado * 0.83, -10.42, 0.92, 0.94, 8, 172, 0.34));
-const CARA = { hocico: [elipse(0.6, -10.4, 3.8, 2.6, 14), elipse(-2.5, -4.8, 1.9, 1.6, 10), elipse(2.8, -4.8, 1.9, 1.6, 10)], rasgos: [elipse(0.7, -11.6, 1.7, 1.12, 12), elipse(-3.1, -13.2, 0.71, 0.8, 10), elipse(4.3, -13.3, 0.71, 0.8, 10), ...sonrisa] };
-const CARA_ARRIBA = { hocico: [elipse(0.6, -12.2, 3.6, 2.3, 14), elipse(-2.5, -4.8, 1.9, 1.6, 10), elipse(2.8, -4.8, 1.9, 1.6, 10)], rasgos: [elipse(0.7, -13.3, 1.6, 1.02, 12), elipse(-3, -14.8, 0.55, 0.5, 6), elipse(4.2, -14.9, 0.55, 0.5, 6), ...sonrisa.map((arco) => arco.map(([x, y]) => [x, y - 1.75]))] };
+// Las puntadas de las orejas y las almohadillas comparten el tono del hocico.
+const detalles = [-1, 1].flatMap((lado) => [
+  elipse(lado * 5.6, -15.9, 0.87, 0.78, 10),
+  elipse(lado * 3.4, -0.26, 1.18, 0.83),
+  ...[-1, 0, 1].map((i) => elipse(lado * 3.4 + i * 0.96, -1.57 + Math.abs(i) * 0.26, 0.34, 0.34, 7)),
+]);
+const sonrisa = [-1, 1].map((lado) => canto(0.7 + lado * 0.83, -10.42, 0.92, 1.05, 1, 179, 0.43));
+// Un reflejo diminuto, recortado invirtiendo el sentido del contorno.
+const brillo = (x, y) => elipse(x - 0.23, y - 0.32, 0.3, 0.3, 8).reverse();
+const CARA = { hocico: [elipse(0.6, -10.4, 3.8, 2.6, 14), elipse(-2.5, -4.8, 1.9, 1.6, 10), elipse(2.8, -4.8, 1.9, 1.6, 10), ...detalles], rasgos: [elipse(0.7, -11.6, 1.7, 1.18, 16), elipse(-3.1, -13.2, 0.9, 1.04, 14), elipse(4.3, -13.3, 0.9, 1.04, 14), brillo(-3.1, -13.2), brillo(4.3, -13.3), ...sonrisa] };
+const CARA_ARRIBA = { hocico: [elipse(0.6, -12.2, 3.6, 2.3, 14), elipse(-2.5, -4.8, 1.9, 1.6, 10), elipse(2.8, -4.8, 1.9, 1.6, 10), ...detalles], rasgos: [elipse(0.7, -13.3, 1.6, 1.02, 12), elipse(-3, -14.8, 0.83, 0.9, 12), elipse(4.2, -14.9, 0.83, 0.9, 12), ...sonrisa.map((arco) => arco.map(([x, y]) => [x, y - 1.75]))] };
 // La ropa: la camiseta azul marino del grande (con su parche) y la cinta roja que le cruza el pecho; el mameluco celeste del tercero, con
 // sus mangas; en Navidad (1 dic – 6 ene; el CSS la enseña) el chico y el del mameluco se ponen una bufanda roja.
 const ROPA = {
   grande: [['marino', prenda(-2.1)], ['parche', elipse(1.2, -4.4, 1.65, 0.8, 10)], ['cinta', [[-4.7, -8], [-3.7, -8.6], [5.3, -3.2], [4.6, -2.4]]]],
-  mameluco: [['celeste', prenda(-0.9)]],
+  mameluco: [['celeste', prenda(-0.9)], ['celeste', elipse(0, -2.1, 0.45, 0.45).reverse()]],
   chico: [],
 };
 const BUFANDA = [[...BARBILLA.filter(([x]) => Math.abs(x) < 5.6), ...arco(CAB.x, CAB.y, CAB.rx + 1.1, CAB.ry + 1.1, 40, 140, 8)], [[-3.2, -7.6], [-2, -7.6], [-1.7, -4.6], [-2.9, -4.4]]];
@@ -86,7 +94,7 @@ const PIE = [[-6.8, -0.4], [6.6, -0.4], [5.4, 1.6], [-2.2, 2.4], [-11, 1.6]];
 // (Campamento 47, idea 24) Dormidos (de 22:00 a 5:00; el CSS los enseña): la nariz de siempre y los ojos cerrados, dos medias lunas hacia
 // abajo. Un trazo por oso, en lugar de sus rasgos (que se esconden). Y (189) el sombrero de palma del grande en marzo y abril, al sol de
 // mediodía: el ala no pasa del ancho de la cabeza; la copa sube algo más (montana.js mira sus puntas contra el cielo, `PUNTAS_SOMBRERO`).
-const DORMIDO = [elipse(0.7, -11.6, 1.7, 1.12, 12), canto(-3.1, -13.4, 1.05, 0.72, 15, 165, 0.42, 6), canto(4.3, -13.5, 1.05, 0.72, 15, 165, 0.42, 6)];
+const DORMIDO = [elipse(0.7, -11.6, 1.7, 1.18, 16), canto(-3.1, -13.4, 1.05, 0.72, 15, 165, 0.42, 6), canto(4.3, -13.5, 1.05, 0.72, 15, 165, 0.42, 6)];
 const SOMBRERO = [elipse(0.5, -16.4, 6.3, 1.25, 14), arco(0.5, -16.7, 3.3, 2.6, 180, 360, 10)];
 export const PUNTAS_SOMBRERO = [[0.5, -19.3], [-5.8, -16.4], [6.8, -16.4], [-2.8, -18.4], [3.8, -18.4]];
 /** (47, idea 24) Las zetas del sueño, en (x, y) de la escena (abajo a la izquierda de la primera), con `e` px por unidad: dos Z llenas. */

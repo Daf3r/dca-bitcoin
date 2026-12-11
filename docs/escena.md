@@ -27,12 +27,10 @@ La escena es la cabecera ilustrada: la montaña (el saldo es la altitud), el cie
 - **Medir en el aparato** (`/medir` y sus interruptores `/medir?sin=…`): [campamentos/24-medir-este-aparato.md](campamentos/24-medir-este-aparato.md) y [rendimiento.md](rendimiento.md).
 - **La entrada** (la escena sin datos de nadie): [interfaz.md](interfaz.md), «Entrada», y la entrada que reacciona en [campamentos/06-identidad-historia-pantalla-grande.md](campamentos/06-identidad-historia-pantalla-grande.md).
 
-## Expedición y mirador
-
-En la entrada y el libro, **Ver el valle** recorre el día de El Salvador a las 6, 9, 14:30, 17:30 y 20 horas. Los días de cohetes también se visita su franja junto a medianoche. El recorrido comparte la escena SVG con el libro. Cada parada llama a `libroCielo.fijarHora`, de modo que el director mantiene sus turnos, animales, clima y fiestas. La fecha, el saldo y el almacenamiento permanecen intactos. Para la hora del saludo y los avisos de la red se usa `horaLocal`, que ignora la visita.
-
-La cruz, Escape, abandonar la escena o 30 segundos sin avanzar devuelven el reloj a su hora. La tele tiene su propio reloj y oculta el mirador. Los tres osos de primer plano son recortes independientes de una sola ilustración local (`familia.webp`). Los de la cumbre, el camino y la interfaz siguen usando las piezas de `arte-osos.js`.
+## Expedición
 
 Con efectos completos, un toque libre levanta una ráfaga. El papel tiene prioridad en fiestas, le siguen las luces nocturnas, las flores de febrero y abril, las gotas de tarde, las hojas de invierno y el dorado del verano. Solo se mantiene una ráfaga, que se retira al cabo de 2,2 segundos. La escena conserva sus capas y su parallax. Las vetas de roca y la floración de los campos usan semillas independientes de las del camino.
 
-Para comprobarlo con el servidor de pruebas, los bloques de navegador `entrada viva` y `campamento 25:` cubren el recorrido de Nochebuena, el regreso al reloj local, la posición de los osos y sus poses. En la guía, el almanaque permite visitar otros días.
+En la ladera, los pinos y el pasto siguen la dirección de la luz. Los árboles de los campos usan el mismo calendario de floración que los del pueblo. En escritorio, cuando el lago tiene sitio al pie de la montaña, el agua sale hacia la orilla exterior. La pradera y el arroyo se dibujan detrás del lago, fuera del grupo que mide el agua y mueve la garza. El vapor y la espuma se animan con efectos completos y se detienen al desplazar la escena o reproducir el ascenso.
+
+Los rasgos de los peluches se comparten entre la cumbre, el caminante y las ilustraciones del libro. Los vecinos conservan su propio dibujo a escala del pueblo. Los detalles de las orejas quedan dentro de la silueta que se comprueba contra la nieve. En Resumen, la bandera del perfil usa la misma fracción de la etapa que la barra de progreso.

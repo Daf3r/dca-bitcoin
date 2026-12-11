@@ -111,7 +111,7 @@ export function pintarSaludo(nombre = nombreSaludo, { forzar = true } = {}) {
   const dia = cielo.dia();
   const cumple = S.cumple && cumpleHoy([{ nombre, cumple: S.cumple }], dia).length;
   const tal = !cumple && S.cargado && R?.camino ? talDiaComoHoy(R.camino, dia, primeraCompra(S.compras)) : null;
-  const formas = cumple ? [textoCumple(nombre)] : [...(tal ? saludoTalDia(tal, nombre, vozLibro()) : []), `${cielo.saludo(cielo.horaLocal())}, ${nombre}`];
+  const formas = cumple ? [textoCumple(nombre)] : [...(tal ? saludoTalDia(tal, nombre, vozLibro()) : []), `${cielo.saludo(cielo.hora())}, ${nombre}`];
   const clave = formas.join('|');
   if (!forzar && clave === claveSaludo) return;
   claveSaludo = clave;

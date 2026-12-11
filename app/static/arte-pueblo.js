@@ -322,6 +322,10 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
     add('techo-l', poli(c.techo));
     add('techo-s', poli(c.techoS));
     add('teja', `M${P(c.teja[0])}L${P(c.teja[1])}`); // el borde de las tejas
+    // Hileras de barro que siguen la perspectiva de cada techo sin nodos extra.
+    const entre = (a, b, t) => P(a.map((v, j) => v + (b[j] - v) * t));
+    const [izq, der, alta, baja] = c.techo;
+    for (const t of [0.2, 0.4, 0.6, 0.8]) add('teja', `M${entre(izq, der, t)}L${entre(baja, alta, t)}`);
     // El alero echa su sombra en la pared; con corredor, la sombra es honda y hay postes.
     add('alero', poli(c.alero));
     for (const [a, b] of c.postes) add('poste', `M${P(a)}L${P(b)}`);
@@ -702,8 +706,12 @@ export function campos({ borde, yAbajo, x0 = -6, x1, k = 1, vx, evitar = null, a
         if (rnd() < 0.3) continue;
         const cx = inclina(x, j), cy = yF(j, x) - 1 * k, r = (3 + rnd() * 1.8) * k * (0.8 + fr[j] * 0.35);
         tronco += `M${P([cx, cy])}l0 ${f1(r * 1.1)}`;
-        copa += `M${P([cx - r, cy])}a${f1(r)} ${f1(r)} 0 1 0 ${f1(2 * r)} 0a${f1(r)} ${f1(r)} 0 1 0 ${f1(-2 * r)} 0Z`;
-        copaL += `M${P([cx - r * 0.1, cy - r * 0.95])}a${f1(r)} ${f1(r)} 0 0 1 ${f1(r * 1.05)} ${f1(r * 0.98)}a${f1(r * 0.7)} ${f1(r * 0.7)} 0 0 0 ${f1(-r * 1.05)} ${f1(-r * 0.98)}Z`;
+        // Grupos de hojas, con una segunda copa algo más alta hacia la luz.
+        for (const [u, v, tam] of [[-0.67, -0.1, 0.78], [0.74, -0.12, 0.86], [0, -0.51, 1.04]]) {
+          const px = cx + u * r, py = cy + v * r;
+          copa += elipse(px, py, tam * r, tam * r);
+          copaL += elipse(px + r * 0.21, py - r * 0.3, tam * r * 0.69, tam * r * 0.51);
+        }
       }
     }
   }
@@ -735,7 +743,10 @@ export function laderaBaja({ W, sy, by, L, R, pts = [], cajas = [], k = 1, sol =
   // Claros de pasto: manchas suaves (detrás de todo).
   for (let i = 0; i < 7; i++) {
     const v = 0.5 + rnd() * 0.5, y = sy + alto * v, x = xL(y) + (xR(y) - xL(y)) * (0.08 + rnd() * 0.84), a = (16 + rnd() * 22) * k * (0.6 + v * 0.6), b = a * 0.32;
-    claro += `M${f1(x - a)} ${f1(y)}Q${f1(x - a * 0.6)} ${f1(y - b * 1.3)} ${f1(x + a * 0.1)} ${f1(y - b)}Q${f1(x + a * 0.8)} ${f1(y - b * 0.9)} ${f1(x + a)} ${f1(y + b * 0.2)}Q${f1(x)} ${f1(y + b * 1.2)} ${f1(x - a)} ${f1(y)}Z`;
+    // Estratos diagonales que siguen la caída de la ladera.
+    const pasto = (u, v) => [x + u * a, y + (v - u * sol * 1.07) * b];
+    claro += poli([pasto(-1, 0.2), pasto(-0.3, -0.56), pasto(-0.53, -0.22), pasto(1, -0.38), pasto(0.12, 0.12), pasto(0.42, 0.17), pasto(-0.67, 0.43)]);
+    claro += poli([pasto(-0.3, 0.71), pasto(0.79, 0.28), pasto(0.1, 0.67)]);
   }
   // Bosquecillos: centros al azar en la mitad de abajo; cada uno, unos pinos alrededor.
   const pinos = [];
@@ -752,8 +763,9 @@ export function laderaBaja({ W, sy, by, L, R, pts = [], cajas = [], k = 1, sol =
   pinos.sort((a, b) => a[1] - b[1]);
   for (const [x, y, h] of pinos) {
     const w = h * 0.34;
-    pinoS += poli([[x, y - h], [x - w, y], [x, y + 0.6]]);
-    pinoL += poli([[x, y - h], [x + w, y], [x, y + 0.6]].map(([px, py]) => [x + (px - x) * sol, py]));
+    const rama = (lado) => [[0, 1], [0.51, 0.54], [0.25, 0.6], [0.79, 0.28], [0.38, 0.35], [1, 0], [0, 0.04]].map(([u, v]) => [x + lado * w * u, y - v * h]);
+    pinoS += poli(rama(-sol));
+    pinoL += poli(rama(sol));
     if (h > 11 * k) pinoF += poli([[x, y - h * 1.02], [x - w * 0.7, y - h * 0.32], [x + w * 0.7, y - h * 0.32]]);
   }
   // Peñas facetadas: la cara al astro, la de sombra y su techo.

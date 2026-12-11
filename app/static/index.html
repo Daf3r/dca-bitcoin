@@ -235,7 +235,13 @@
     <p class="tr-ritmo" id="t-ritmo"></p>
     <div class="rueda tr-anillo" id="t-anillo" role="img" aria-label=""><svg id="t-anillo-svg"></svg><span class="an-centro" id="t-pct"></span></div>
     <!-- El tramo en curso (campamento 21): las etapas entre la última con sello y la siguiente, como una escalerita. pintar.js la pinta. -->
-    <div class="tr-pasos" id="t-pasos" hidden><span class="tr-esc" id="t-esc" aria-hidden="true"></span><p class="tr-pasos-t" id="t-pasos-t"></p></div>
+    <div class="tr-pasos" id="t-pasos" hidden>
+      <svg class="tr-perfil" viewBox="0 0 480 42" preserveAspectRatio="none" aria-hidden="true">
+        <path class="tr-cerros" d="M0 33L30 24 52 31 90 14 97 17 121 8 171 34 221 21 275 32 310 18 326 23 366 10 395 22 433 3 455 17 461 15 480 28V42H0Z"/>
+        <path class="tr-picos" d="M0 39L38 32 60 38 115 24 129 25 177 16 224 34 248 28 263 29 287 20 321 31 350 25 365 26 409 8 418 15 429 14 480 37V42H0Z"/>
+        <path class="tr-ladera" d="M0 42L84 35 132 37 177 16 156 34 191 31 245 40 290 32 355 35 409 8 392 25 400 23 376 37 456 33 480 39V42Z"/>
+      </svg>
+      <span class="tr-esc" id="t-esc" aria-hidden="true"></span><p class="tr-pasos-t" id="t-pasos-t"></p></div>
   </section>
 
   <!-- El Diario del Libro (campamento 15A): la portada de lo que pasó, para todos. diario.js la pinta. Va después de «Próxima etapa» (campamento 17). -->
