@@ -640,6 +640,8 @@ export function llano(geo) {
  */
 export function campos({ borde, yAbajo, x0 = -6, x1, k = 1, vx, evitar = null, ancho = Infinity, techoPueblo = -Infinity, lago = null }) {
   const rnd = azar(83);
+  const semillas = azar(301);
+  let flores = '', espigas = '';
   const tono = ['', '', '', ''];
   let surco = '', copa = '', copaL = '', tronco = '', loma = '';
   // Franjas que siguen el terreno (lomas suaves): cada franja ondula a su ritmo; entre una y otra, una hilera de árboles.
@@ -655,6 +657,17 @@ export function campos({ borde, yAbajo, x0 = -6, x1, k = 1, vx, evitar = null, a
       const arriba = curva(j, a, b).map(([x, y]) => [inclina(x, j), y]), abajo = curva(j + 1, a, b).map(([x, y]) => [inclina(x, j + 1), y]);
       const t = Math.floor(rnd() * 4);
       tono[t] += poli([...arriba, ...abajo.reverse()]);
+      // Bandas de sembrado en perspectiva. La luz cambia con el viento,
+      // pero las raíces se quedan entre las dos curvas de su parcela.
+      for (let x = a + 3 * k; x < b - 3 * k; x += (3 + 7 * semillas()) * k) {
+        const u = 0.12 + semillas() * 0.76;
+        const alto = yF(j + 1, x) - yF(j, x);
+        if (alto < 5 * k) continue;
+        const cx = inclina(x, j) * (1 - u) + inclina(x, j + 1) * u;
+        const cy = yF(j, x) + u * alto;
+        if (t === 0 || t === 1) flores += elipse(cx, cy, k * 1.25, k * 0.8);
+        else espigas += poli([[cx - 2 * k, cy], [cx + k, cy - 2 * k], [cx, cy]]);
+      }
       // Surcos: en las parcelas aradas y en las de la época, rayas que siguen la loma.
       if (t >= 2) for (const s of [0.35, 0.7]) surco += `M${curva(j, a + 3 * k, b - 3 * k).map(([x, y]) => P([x + (x - vx) * 0.22 * (fr[j] + (fr[j + 1] - fr[j]) * s), y + (yF(j + 1, x) - y) * s])).join('L')}`;
       // La milpa: la parcela de delante más ancha. (Pulido del paisaje bajo) Con `evitar` (el pueblo, [x0, x1]), primero las de delante
@@ -697,6 +710,7 @@ export function campos({ borde, yAbajo, x0 = -6, x1, k = 1, vx, evitar = null, a
   // (Campamento 53A) Aquí no hay neblina: los velos del 22B (y el montículo que se probó en su lugar) quedaban montados sobre el pueblo.
   // La del valle va detrás de la montaña (arte-valle.js: marDeNiebla) y el pueblo se ve limpio delante de ella.
   const svg = tono.map((d, i) => `<path class="v-parc v-parc-${i}" d="${d}"/>`).join('') + `<path class="v-surco" d="${surco}" stroke-width="${f1(0.8 * k)}"/><path class="v-loma-campo" d="${loma}" stroke-width="${f1(1.1 * k)}"/>`
+    + `<path class="v-espigas" d="${espigas}"/><path class="v-floracion" d="${flores}"/>`
     + `<path class="v-arbolito-tronco" d="${tronco}" stroke-width="${f1(0.9 * k)}"/><path class="v-arbolito" d="${copa}"/><path class="v-arbolito-l" d="${copaL}"/>`;
   return { svg, milpa: evitar && mejor < 0 ? null : milpa };
 }

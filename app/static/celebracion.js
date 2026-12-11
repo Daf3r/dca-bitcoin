@@ -85,7 +85,7 @@ export const farolDeLaRedEncendido = () => farolDeLaRed(S.red, vistas());
  * El múltiplo de 1,000 no es una fiesta (lo toca red.js).
  */
 function fiestaDeLaRed() {
-  const r = redPorVer(S.red, vistas(), window.libroCielo?.hora?.() ?? 12);
+  const r = redPorVer(S.red, vistas(), window.libroCielo?.horaLocal?.() ?? 12);
   return r && r.tipo !== 'mil' ? { escala: r.tipo, meta: null, marca: r.marca, altura: r.altura } : null;
 }
 /**

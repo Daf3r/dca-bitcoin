@@ -67,8 +67,10 @@ const PIEZAS = [
 ];
 // La cara: un hocico crema y grande con la nariz negra ovalada encima, y los ojos, dos puntitos separados; y las manitas sobre la panza
 // (del mismo crema: van encima de la ropa). Mirando al cielo (con aurora), la cara sube: así se ve que levantan la cabeza.
-const CARA = { hocico: [elipse(0.6, -10.4, 3.8, 2.6, 14), elipse(-2.5, -4.8, 1.9, 1.6, 10), elipse(2.8, -4.8, 1.9, 1.6, 10)], rasgos: [elipse(0.7, -11.6, 1.7, 1.12, 12), elipse(-3.1, -13.2, 0.55, 0.6, 6), elipse(4.3, -13.3, 0.55, 0.6, 6)] };
-const CARA_ARRIBA = { hocico: [elipse(0.6, -12.2, 3.6, 2.3, 14), elipse(-2.5, -4.8, 1.9, 1.6, 10), elipse(2.8, -4.8, 1.9, 1.6, 10)], rasgos: [elipse(0.7, -13.3, 1.6, 1.02, 12), elipse(-3, -14.8, 0.55, 0.5, 6), elipse(4.2, -14.9, 0.55, 0.5, 6)] };
+// Dos arcos de sonrisa, también en las poses del resto del libro.
+const sonrisa = [-1, 1].map((lado) => canto(0.7 + lado * 0.83, -10.42, 0.92, 0.94, 8, 172, 0.34));
+const CARA = { hocico: [elipse(0.6, -10.4, 3.8, 2.6, 14), elipse(-2.5, -4.8, 1.9, 1.6, 10), elipse(2.8, -4.8, 1.9, 1.6, 10)], rasgos: [elipse(0.7, -11.6, 1.7, 1.12, 12), elipse(-3.1, -13.2, 0.71, 0.8, 10), elipse(4.3, -13.3, 0.71, 0.8, 10), ...sonrisa] };
+const CARA_ARRIBA = { hocico: [elipse(0.6, -12.2, 3.6, 2.3, 14), elipse(-2.5, -4.8, 1.9, 1.6, 10), elipse(2.8, -4.8, 1.9, 1.6, 10)], rasgos: [elipse(0.7, -13.3, 1.6, 1.02, 12), elipse(-3, -14.8, 0.55, 0.5, 6), elipse(4.2, -14.9, 0.55, 0.5, 6), ...sonrisa.map((arco) => arco.map(([x, y]) => [x, y - 1.75]))] };
 // La ropa: la camiseta azul marino del grande (con su parche) y la cinta roja que le cruza el pecho; el mameluco celeste del tercero, con
 // sus mangas; en Navidad (1 dic – 6 ene; el CSS la enseña) el chico y el del mameluco se ponen una bufanda roja.
 const ROPA = {

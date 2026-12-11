@@ -2151,6 +2151,19 @@ try {
       await p.evaluate(() => document.activeElement.blur());
       await p.waitForFunction(() => !document.documentElement.dataset.entrada, null, { timeout: 4000 });
       ok(true, 'entrada: al salir del formulario todo vuelve a su sitio');
+      // Expedición: el paseo cambia el dibujo sin escribir la hora del aparato.
+      await p.evaluate(() => localStorage.setItem('libro.dia', '2026-12-24'));
+      await p.reload({ waitUntil: 'networkidle' });
+      for (const h of [6, 9, 14.5, 17.5, 20, 23.95]) {
+        await p.click('.mirador-ver');
+        eq(await p.evaluate(() => [window.libroCielo.hora(), window.libroCielo.horaLocal()]), [h, 22], `mirador: parada de las ${h}`);
+      }
+      ok(await p.locator('html[data-cohetes]').count(), 'mirador: cohetes de Nochebuena');
+      await p.click('.mirador-fin');
+      eq(await p.evaluate(() => [window.libroCielo.hora(), localStorage.getItem('libro.hora')]), [22, '22'], 'mirador: vuelve sin cambiar la hora guardada');
+      await p.click('.mirador-ver');
+      await p.keyboard.press('Escape');
+      ok(await p.locator('.mirador-fin').isHidden(), 'mirador: Escape termina la visita');
       eq(consola, [], `consola limpia (entrada viva): ${consola.join(' | ')}`);
       await ctx.close();
     } finally {

@@ -208,14 +208,32 @@ function relieve({ sx, sy, alto, izq, der, quiebre, W, H }) {
   }, [
     ['A0', 'N1', 'A1', 'l2'], ['A1', 'N1', 'N2', 's2'], ['N1', 'R1', 'R2', 'l1'], ['A2', 'N2', 'N3', 's1'], ['N2', 'R2', 'N3', 'l1'], ['A3', 'N3', 'A4', 's1'], ['R2', 'R3', 'N3', 's1'],
   ], ['A0 N1 N2 N3']);
-  // Bosque ralo de la falda: triangulitos que se van espaciando con la altura (un solo trazo).
+  // Canales quebrados de roca y neveros. El mismo relieve en las cuatro franjas,
+  // recortado por la silueta y sin consumir el azar del sendero.
+  const veta = azar(73);
+  let luz = '', sombra = '', hielo = '';
+  for (const lado of [-1, 1]) {
+    for (let i = 0; i < 36; i++) {
+      const u = veta(), v = 0.06 + veta() * 0.56;
+      const largo = 0.05 + veta() * 0.23, ancho = 0.02 + veta() * 0.12;
+      const a = pt(lado, u, v), b = pt(lado, u + ancho, v + largo * 0.46);
+      const c = pt(lado, u + ancho * 0.6, v + largo * 0.45);
+      const pie = pt(lado, u + ancho * 1.7, v + largo);
+      luz += d([a, b, c, pie, pt(lado, u, v + largo * 0.4)]) + 'Z';
+      sombra += d([a, pt(lado, u - ancho, v + largo * 0.7), pie, c]) + 'Z';
+      if (v < 0.25) hielo += d([a, b, c, pt(lado, u + ancho, v + largo * 0.72)]) + 'Z';
+    }
+  }
+  s += `<path class="roca-honda" d="${sombra}"/><path class="roca-sol" d="${luz}"/><path class="nevero" d="${hielo}"/>`;
+  // Abetos escalonados en un solo trazo.
   const rnd = azar(11), k = Math.max(0.8, Math.min(1.9, Math.min(W, H) / 520));
   let bosque = '';
-  for (let i = 0; i < Math.round(W / 2.6); i++) {
+  for (let i = 0; i < Math.round(W / 1.75); i++) {
     const v = 0.6 + 0.42 * rnd() ** 0.5, r1 = rnd(), r2 = rnd(), r3 = rnd(), y = sy + alto * v, t = Math.max(0, (v - 0.6) / 0.4);
     if (r2 > t ** 1.7 * 1.25) continue; // menos árboles (y más chicos) cuanto más arriba
     const x0 = enY(L, y), x1 = enY(R, y), x = x0 + (x1 - x0) * (0.03 + 0.94 * r1), a = k * (3.5 + 8 * t) * (0.75 + 0.5 * r3);
-    bosque += `M${f1(x)} ${f1(y - a)}l${f1(a * 0.36)} ${f1(a)}h${f1(-a * 0.72)}Z`;
+    bosque += d([[0, -1.3], [0.28, -0.55], [0.16, -0.6], [0.42, 0], [-0.42, 0], [-0.16, -0.6], [-0.28, -0.55]]
+      .map(([dx, dy]) => [x + dx * a, y + dy * a])) + 'Z';
   }
   return `${s}<path class="rel-bosque" d="${bosque}"/></g>`;
 }
@@ -230,9 +248,10 @@ function cumulo(x, y, k) {
     + `C${p(-6, -36)} ${p(22, -38)} ${p(26, -20)}C${p(36, -26)} ${p(50, -20)} ${p(46, -10)}C${p(60, -10)} ${p(62, 0)} ${p(52, 0)}Z`;
 }
 /** Tres nubes que cruzan despacio (solo con todos los efectos): van detrás de la montaña y por debajo del texto del saldo. */
-function nubes(H) {
-  const una = (y, k, clase) => `<g class="efecto-ambiente nube ${clase}"><path d="${cumulo(0, y, k)}"/></g>`;
-  return una(H * 0.5, 0.8, 'n1') + una(H * 0.57, 1.1, 'n2') + una(H * 0.63, 0.6, 'n3'); // por debajo de la cumbre: asoman a los lados de la montaña y nunca tapan la meta
+function nubes(H, horizonte) {
+  const una = (y, k, clase) => `<g class="efecto-ambiente nube ${clase}"><path d="${cumulo(0, y, k)}${cumulo(64 * k, y - k, k * 0.52)}${cumulo(-56 * k, y - k, k * 0.45)}"/></g>`;
+  const y = Math.min(H * 0.55, horizonte * H);
+  return una(y * 0.8, 0.9, 'n1') + una(y, 1.4, 'n2') + una(y * 0.92, 0.65, 'n3'); // por debajo de la cumbre: asoman a los lados de la montaña y nunca tapan la meta
 }
 /** Dos bandas de niebla entre la sierra y la montaña (solo con todos los efectos): degradados que se desvanecen arriba y abajo. */
 function niebla(W, H, y) {
@@ -898,7 +917,10 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   const derX0 = c.sx + (c.sx - (c.base[0] - W * 0.2)) * 0.95;
   const grad = (id, attrs, paradas) => `<linearGradient id="${id}" ${attrs}>${paradas.map(([o, k]) => `<stop offset="${o}" class="${k}"/>`).join('')}</linearGradient>`;
   const jirones = formaValle(W, H) === 'esc'; // (53B) los jirones de la neblina y la bruma del pueblo (arte-pueblo.js: misma condición): solo en escritorio
-  const defs = grad('m-cielo', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'g-c0'], [0.17, 'g-c1'], [0.31, 'g-c2'], [0.46, 'g-c3'], [Math.min(0.9, yH * 0.92).toFixed(3), 'g-c4'], [1, 'g-c4']])
+  // En formato ancho el horizonte puede quedar por encima del 31 %.
+  // Repartir las paradas evita que dos colores coincidan en una línea dura.
+  const horizonte = Math.min(0.9, yH * 1.18);
+  const defs = grad('m-cielo', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'g-c0'], [horizonte * 0.27, 'g-c1'], [horizonte * 0.56, 'g-c2'], [horizonte * 0.82, 'g-c3'], [horizonte, 'g-c4'], [1, 'g-c4']])
     + '<radialGradient id="m-sol"><stop offset="0" class="so-0"/><stop offset="0.72" class="so-1"/><stop offset="1" class="so-2"/></radialGradient>'
     + `<radialGradient id="m-halo"><stop offset="0" class="h-0"/><stop offset="0.3" class="h-1"/><stop offset="0.55" class="h-2"/><stop offset="1" class="h-3"/></radialGradient>`
     + `<radialGradient id="m-resplandor" gradientUnits="userSpaceOnUse" cx="${f1(c.sol[0])}" cy="${f1(yH * H)}" r="${f1(Math.max(W, H) * 0.75)}" gradientTransform="translate(${f1(c.sol[0])} ${f1(yH * H)}) scale(1 0.55) translate(${f1(-c.sol[0])} ${f1(-yH * H)})"><stop offset="0" class="r-0"/><stop offset="0.45" class="r-1"/><stop offset="1" class="r-2"/></radialGradient>`
@@ -948,7 +970,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   const Cc = window.libroCielo, hoyC = Cc?.dia?.() ?? '', horaC = Cc?.hora?.() ?? 12;
   s += `<g class="luna">${halo}${luna(c.sol[0], c.sol[1], c.rs, Cc?.faseLunar() ?? 0.5, { conejo: Boolean(hoyC && Cc.conejo?.(hoyC, horaC)) })}${monedaB(c.sol[0], c.sol[1], c.rs)}</g>`;
   // El torogoz cruza al amanecer por el cielo libre entre el saldo y la cumbre.
-  s += (aurora ? auroraBoreal(W, H, techo) : '') + nubes(H) + torogoz(Math.min(Math.max(techo + 44, H * 0.2), c.sy - 20), W >= 1100 ? 1.45 : W >= 700 ? 1.3 : 1.2) + '<!--v-cielo--></g>';
+  s += (aurora ? auroraBoreal(W, H, techo) : '') + nubes(H, yH) + torogoz(Math.min(Math.max(techo + 44, H * 0.2), c.sy - 20), W >= 1100 ? 1.45 : W >= 700 ? 1.3 : 1.2) + '<!--v-cielo--></g>';
   // Velo cálido del cielo para las celebraciones: va antes de las montañas, así solo tiñe el cielo.
   s += `<rect class="alba" id="m-alba" x="0" y="0" width="${W}" height="${H}"/>`;
   const sierra = (base, amp, paso, clase) => {

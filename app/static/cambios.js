@@ -10,6 +10,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-expedicion',
+    items: [
+      'Toca «Ver el valle» para recorrer el día con los tres osos.',
+      'Cada toque cambia la luz y el turno del pueblo. La cruz vuelve a la hora actual.',
+      'Toca el paisaje para levantar hojas, flores o papel de fiesta.',
+      'La montaña tiene nuevos bosques y neveros. El sendero sigue marcando el saldo.',
+    ],
+  },
+  {
     // (Campamento 71) Pulido de las pestañas: el Resumen, los gráficos y la lista se leen mejor en el teléfono y en la computadora. La
     // última frase resume la entrada anterior (traslados entre wallets), por si salen casi a la vez. Cuatro frases cortas: con cinco y la
     // primera larga, la tarjeta no cabía entera en 360×640.

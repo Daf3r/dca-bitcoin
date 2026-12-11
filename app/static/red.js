@@ -83,7 +83,7 @@ function cuandoEscena(fn, intentos = 20) {
  * y el millón son la fiesta del pueblo (celebracion.js). Devuelve si hay uno por ver.
  */
 function revisarRed() {
-  const C = window.libroCielo, r = redPorVer(S.red, marcasVistas(), C?.hora?.() ?? 12);
+  const C = window.libroCielo, r = redPorVer(S.red, marcasVistas(), C?.horaLocal?.() ?? 12);
   if (!r) return false;
   if (r.tipo !== 'mil') { revisarFiesta(); return true; }
   if (nivelEfectos() !== 'todos') return false;

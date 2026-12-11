@@ -35,7 +35,7 @@ const cantoBrazo = ([ax, ay], [bx, by], r, lado = 1) => {
   const ang = Math.atan2(by - ay, bx - ax) / RAD, nx = -Math.sin(ang * RAD) * lado, ny = Math.cos(ang * RAD) * lado, h = r * 0.55;
   return [[ax + nx * r, ay + ny * r], [bx + nx * r, by + ny * r], ...arco(bx, by, r, r, ang + 90 * lado, ang, 3).slice(1), [bx + nx * (r - h), by + ny * (r - h)], [ax + nx * (r - h), ay + ny * (r - h)]];
 };
-const OJOS = CARA.rasgos.slice(1), NARIZ = CARA.rasgos[0], HOCICO = CARA.hocico[0], MANITAS = CARA.hocico.slice(1);
+const OJOS = CARA.rasgos.slice(1, 3), NARIZ = CARA.rasgos[0], HOCICO = CARA.hocico[0], MANITAS = CARA.hocico.slice(1);
 /** Ojos cerrados: dos medias lunas finas, curvas hacia abajo (dormido) o hacia arriba (contento). */
 const ojosCerrados = (feliz = false) => OJOS.map((o) => {
   const cx = o.reduce((a, p) => a + p[0], 0) / o.length, cy = o.reduce((a, p) => a + p[1], 0) / o.length + 0.2;
@@ -73,6 +73,7 @@ function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true
   add('hocico', cab(HOCICO));
   if (manitas && !brazos.length) for (const m of MANITAS) add('hocico', m);
   add('rasgos', cab(NARIZ));
+  for (const curva of CARA.rasgos.slice(3)) add('rasgos', cab(curva));
   if (ojos === 'abiertos' || ojos === 'abajo') for (const o of OJOS) add('ojos', cab(ojos === 'abajo' ? mover(o, 0, 0.7) : o));
   else for (const o of ojosCerrados(ojos === 'feliz')) add('ojos-cerrados', cab(o));
   // De madrugada, los que están despiertos cierran los ojos (el CSS cambia unos por otros) y les salen dos zetas.
@@ -226,7 +227,7 @@ export function teleferico({ tam = 78 } = {}) {
   const cabeza = (quien, x, y, s) => {
     const pl = {};
     PIEZAS.forEach(([tono, pts], i) => { if (DE_CABEZA.has(i)) sumar(pl, tono, pts); });
-    sumar(pl, 'hocico', HOCICO); sumar(pl, 'rasgos', NARIZ); sumar(pl, 'ojos', ...OJOS); sumar(pl, 'ojos-zz', ...ojosCerrados(false));
+    sumar(pl, 'hocico', HOCICO); sumar(pl, 'rasgos', NARIZ, ...CARA.rasgos.slice(3)); sumar(pl, 'ojos', ...OJOS); sumar(pl, 'ojos-zz', ...ojosCerrados(false));
     return grupo(quien, pl, x, y, s);
   };
   const ventana = [[-12.4, -10.6], [12.4, -10.6], [12.4, -1.6], [-12.4, -1.6]];

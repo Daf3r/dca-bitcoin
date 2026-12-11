@@ -26,3 +26,13 @@ La escena es la cabecera ilustrada: la montaña (el saldo es la altitud), el cie
 - **Los osos polares de peluche de la cumbre** (su regla de sitio, «el oso cede», esperan la nieve, bufanda, saltito, aurora, gorrito y el sello de 1 BTC; **el margen de nodos que queda**): [campamentos/25-osos.md](campamentos/25-osos.md). Algo nuevo cerca de la cumbre o de la meta: mira que no les quite el sitio (la matriz de `test_ui`, bloque «campamento 25»).
 - **Medir en el aparato** (`/medir` y sus interruptores `/medir?sin=…`): [campamentos/24-medir-este-aparato.md](campamentos/24-medir-este-aparato.md) y [rendimiento.md](rendimiento.md).
 - **La entrada** (la escena sin datos de nadie): [interfaz.md](interfaz.md), «Entrada», y la entrada que reacciona en [campamentos/06-identidad-historia-pantalla-grande.md](campamentos/06-identidad-historia-pantalla-grande.md).
+
+## Expedición y mirador
+
+En la entrada y el libro, **Ver el valle** recorre el día de El Salvador a las 6, 9, 14:30, 17:30 y 20 horas. Los días de cohetes también se visita su franja junto a medianoche. El recorrido comparte la escena SVG con el libro. Cada parada llama a `libroCielo.fijarHora`, de modo que el director mantiene sus turnos, animales, clima y fiestas. La fecha, el saldo y el almacenamiento permanecen intactos. Para la hora del saludo y los avisos de la red se usa `horaLocal`, que ignora la visita.
+
+La cruz, Escape, abandonar la escena o 30 segundos sin avanzar devuelven el reloj a su hora. La tele tiene su propio reloj y oculta el mirador. Los tres osos de primer plano son recortes independientes de una sola ilustración local (`familia.webp`). Los de la cumbre, el camino y la interfaz siguen usando las piezas de `arte-osos.js`.
+
+Con efectos completos, un toque libre levanta una ráfaga. El papel tiene prioridad en fiestas, le siguen las luces nocturnas, las flores de febrero y abril, las gotas de tarde, las hojas de invierno y el dorado del verano. Solo se mantiene una ráfaga, que se retira al cabo de 2,2 segundos. La escena conserva sus capas y su parallax. Las vetas de roca y la floración de los campos usan semillas independientes de las del camino.
+
+Para comprobarlo con el servidor de pruebas, los bloques de navegador `entrada viva` y `campamento 25:` cubren el recorrido de Nochebuena, el regreso al reloj local, la posición de los osos y sus poses. En la guía, el almanaque permite visitar otros días.

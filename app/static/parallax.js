@@ -16,6 +16,12 @@ export function instalarParallax() {
   const escena = document.querySelector('.escena');
   const host = document.getElementById('montana');
   if (!escena || !host) return;
+  instalarMirador(escena);
+  escena.addEventListener('click', (e) => {
+    if (e.target !== host && e.target !== escena) return;
+    const r = escena.getBoundingClientRect();
+    brisa(escena, e.clientX - r.left, e.clientY - r.top);
+  });
   const velo = document.createElement('div');
   velo.className = 'escena-velo'; // el cielo se funde con la página al bajar: un velo del color del fondo
   velo.setAttribute('aria-hidden', 'true');
@@ -58,4 +64,86 @@ export function instalarParallax() {
   });
   escena.addEventListener('pointerleave', () => { px = 0; pedir(); });
   pedir();
+}
+
+// El mirador solo adelanta el reloj del dibujo. La agenda, las compras y el
+// almacenamiento siguen intactos. Cada parada usa el reparto real de ese día.
+function instalarMirador(escena) {
+  const cielo = window.libroCielo;
+  const caja = document.createElement('div');
+  caja.className = 'mirador';
+  caja.innerHTML = `<button type="button" class="mirador-ver">
+    <span class="familia" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="mirador-hora" aria-live="polite"></span></button>
+    <button type="button" class="mirador-fin" aria-label="Volver a la hora actual" hidden>×</button>`;
+  const ver = caja.querySelector('.mirador-ver'), fin = caja.querySelector('.mirador-fin');
+  const rotulo = caja.querySelector('.mirador-hora');
+  escena.append(caja);
+  let paradas = [], indice = -1, reloj;
+  function volver() {
+    clearTimeout(reloj);
+    if (indice >= 0 && !document.documentElement.hasAttribute('data-tv')) cielo.fijarHora(null);
+    indice = -1;
+    fin.hidden = true;
+    rotulo.textContent = 'Ver el valle';
+    ver.title = 'Recorrer el día con los osos';
+    caja.removeAttribute('data-paso');
+  }
+  volver();
+  ver.addEventListener('click', () => {
+    if (indice < 0) {
+      const dia = cielo.dia();
+      // En fiestas y días de lluvia se visitan también la plaza, la tarde
+      // lluviosa y, en las dos noches señaladas, los cohetes de medianoche.
+      paradas = [['Amanecer', 6], ['Mañana', 9], ['Tarde', 14.5], ['Ocaso', 17.5], ['Noche', 20]];
+      if (cielo.cohetes(dia, 23.95)) paradas.push(['Cohetes', 23.95]);
+      if (cielo.cohetes(dia, 0.1)) paradas.unshift(['Cohetes', 0.1]);
+    }
+    indice++;
+    if (indice === paradas.length) { volver(); return; }
+    const [nombre, hora] = paradas[indice];
+    cielo.fijarHora(hora);
+    rotulo.textContent = nombre;
+    ver.title = paradas[indice + 1]?.[0] ?? 'Volver a la hora actual';
+    fin.hidden = false;
+    caja.dataset.paso = String(indice % 3);
+    brisa(escena, caja.offsetLeft + ver.offsetWidth / 2, caja.offsetTop + 12);
+    clearTimeout(reloj);
+    reloj = setTimeout(volver, 30000);
+  });
+  fin.addEventListener('click', () => { volver(); ver.focus({ preventScroll: true }); });
+  document.addEventListener('keydown', (e) => { if (indice >= 0 && e.key === 'Escape') volver(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) volver(); });
+  document.addEventListener('focusin', (e) => { if (indice >= 0 && !caja.contains(e.target)) volver(); });
+  document.addEventListener('pointerdown', (e) => { if (indice >= 0 && !escena.contains(e.target)) volver(); });
+  new IntersectionObserver(([vista]) => { if (!vista.isIntersecting && indice >= 0) volver(); }).observe(caja);
+}
+
+// Una sola ráfaga por escena, incluso si se toca muy rápido. Los pétalos,
+// destellos y gotas viven fuera del SVG grande y se retiran al terminar.
+function brisa(escena, x, y) {
+  const raiz = document.documentElement;
+  if (!conAmbiente() || raiz.hasAttribute('data-tv') || raiz.dataset.mueve === 'fiesta-hito') return;
+  const { cielo, flor, fiesta, epoca } = raiz.dataset;
+  const motivo = fiesta || raiz.hasAttribute('data-navidad') ? 'papel'
+    : cielo === 'noche' ? 'luceros' : flor || (raiz.hasAttribute('data-lluvia') && raiz.hasAttribute('data-tarde') ? 'agua'
+      : epoca === 'lluviosa' ? 'hojas' : 'oro');
+  const rafaga = document.createElement('span');
+  rafaga.className = 'brisa efecto-ambiente';
+  rafaga.dataset.motivo = motivo;
+  rafaga.setAttribute('aria-hidden', 'true');
+  rafaga.style.left = `${x}px`;
+  rafaga.style.top = `${y}px`;
+  for (let i = 0; i < 9; i++) {
+    const hoja = document.createElement('i');
+    const angulo = (i + 1) * Math.PI / 10;
+    const radio = 40 + (i * 19) % 55;
+    hoja.style.setProperty('--vuelo-x', `${Math.round(Math.cos(angulo) * radio)}px`);
+    hoja.style.setProperty('--vuelo-y', `${-Math.round(Math.sin(angulo) * radio)}px`);
+    hoja.style.animationDelay = `${(i % 4) * 65}ms`;
+    rafaga.append(hoja);
+  }
+  escena.querySelector('.brisa')?.remove();
+  escena.append(rafaga);
+  setTimeout(() => rafaga.remove(), 2200);
 }
