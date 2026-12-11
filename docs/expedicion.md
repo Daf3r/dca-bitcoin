@@ -1,0 +1,368 @@
+# Expedición · Roadmap del valle vivo
+
+Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/71-pulido-de-las-pestanas.md). La referencia de partida es `edc06d2`. El encargo de esta rama autoriza PixiJS local como excepción a la regla histórica de cero librerías. La app y la imagen de producción deben seguir funcionando sin instalar Node.
+
+**Para retomar tras un corte**, empezar por la [bitácora](#bitácora), revisar `git status -sb` y `git log -4 --oneline`. Conservar cambios sin confirmar. Trabajar y publicar únicamente en la rama de la expedición. Registrar en cada entrega qué se ve, qué se probó, qué falta y el siguiente paso. Un campamento puede tener varias entregas. Los números 1–250 identifican la propuesta original, incluso si ya hay una primera versión en SVG. Cada entrega empieza comprobando lo existente.
+
+## Plan de marcha
+
+Los campamentos se cierran cuando cumplen su prueba de salida y las comprobaciones comunes. Los extras E1–E8 están repartidos en las fases que necesitan sus recursos. Las propuestas nuevas N1–N5 se pueden posponer sin bloquear el resto.
+
+| Campamento | Trabajo y tecnología | Prueba de salida |
+|---|---|---|
+| 72 · Base gráfica | PixiJS 8 local, WebGL, carga diferida, SVG de respaldo, pausa y limpieza | Ver la misma cuenta con y sin aceleración. Perder el contexto y cambiar los efectos sin romper la escena. |
+| 73 · La sierra | Capas 2.5D, texturas procedurales, paralaje y tren E2 | La vía conecta dos laderas. El tren entra y sale del encuadre sin cruzar cifras. Probar teléfono y escritorio. |
+| 74 · El macizo | Geometría de la ladera, materiales de roca, nieve y hielo | Comparar capturas de todas las metas. El saldo conserva su altura y ninguna etiqueta queda bajo la nieve. |
+| 75 · Bosques | Atlas de especies, viento compartido y crecimiento | Cada árbol de compra conserva su identidad al rotar el teléfono y cambiar la estación. |
+| 76 · Cuenca | Lago, río y cascadas, shader de reflejo y ondas | Las corrientes conectan, el reflejo sigue la hora y un toque no interfiere con el scroll. |
+| 77 · La familia | Modelo de personaje por piezas, expresiones y versiones pequeñas | Aprobar una hoja de poses a tamaño real y ampliada. Repetir la matriz de la cumbre. |
+| 78 · Rutinas | Animación articulada, horarios y comportamiento por personaje | En un día simulado caminan, descansan y se encuentran sin atravesar casas ni teletransportarse. |
+| 79 · El pueblo | Arquitectura modular y hogar personalizable E6 | Ningún edificio tapa el camino. Mantener las puertas y ventanas alineadas con sus habitantes. |
+| 80 · Fauna | Trayectorias, avistamientos y secretos E8 | Los animales respetan su hábitat, la hora y el presupuesto de movimiento del director. |
+| 81 · El cielo | Luz, partículas, estaciones y clima | Simular el año salvadoreño completo. Respetar canícula, noche y preferencias de movimiento. |
+| 82 · Calendario | Actos culturales y familiares, eventos de Bitcoin | Recorrer las 15 fechas y sus coincidencias. Verificar transiciones de medianoche en El Salvador. |
+| 83 · Expedición | Metas y cámara E5, sendero vectorial y refugios | Cruzar dos hitos con una compra, editarla y anularla. Poder saltar la celebración. |
+| 84 · Memoria | Valle persistente E1, álbum y recuerdos | Reconstruir una fecha desde datos de prueba y restaurar una copia con los mismos recuerdos. |
+| 85 · Observatorio | Red E3, gráficos SVG, análisis DCA y simulación | Comparar resultados con cuentas manuales. Mostrar origen y antigüedad de datos y falta de conexión. |
+| 86 · Todo el libro | HTML, CSS, iconografía, navegación, formularios y privacidad | Recorrer todos los flujos por teclado a 320 px, con zoom y temas claro y oscuro. |
+| 87 · Tocarlo y escucharlo | Interacciones E4, audio E7 y modo ambiental | Audio apagado al inicio. Acciones equivalentes por teclado. Salir del modo ambiental en un paso. |
+| 88 · Ajuste final | Perfiles, accesibilidad, pruebas visuales, rendimiento y recuperación | Comparar con la referencia en el mismo dispositivo. Registrar medidas reales y pruebas pendientes. |
+
+## Inventario por campamento
+
+### Campamento 73
+
+- [ ] 26 · Ocho a doce planos según capacidad
+- [ ] 27 · Montañas atmosféricas
+- [ ] 28 · Cordilleras intermedias
+- [ ] 29 · Volcanes salvadoreños
+- [ ] 30 · Fumarola ocasional
+- [ ] 31 · Colinas
+- [ ] 32 · Perspectiva de cultivos
+- [ ] 33 · Caminos entre árboles
+- [ ] 34 · Barrancos
+- [ ] 35 · Rocas cercanas
+- [ ] 36 · Vegetación de primer plano
+- [ ] 37 · Paralaje independiente
+- [ ] 38 · Perspectiva por humedad
+- [ ] 39 · Rayos solares
+- [ ] 40 · Sombras de nubes
+- [ ] 41 · Claros
+- [ ] 42 · Montículos
+- [ ] 43 · Senderos secundarios
+- [ ] 44 · Composición ultrapanorámica
+- [ ] 45 · Composición vertical
+
+### Campamento 74
+
+- [ ] 1 · Silueta principal
+- [ ] 2 · Picos secundarios
+- [ ] 3 · Formaciones rocosas
+- [ ] 4 · Paredes erosionadas
+- [ ] 5 · Grietas con sombra
+- [ ] 6 · Terrazas
+- [ ] 7 · Nieve acumulada
+- [ ] 8 · Desprendimientos pequeños
+- [ ] 9 · Ventisqueros
+- [ ] 10 · Hielo azul
+- [ ] 11 · Nieve dorada al amanecer
+- [ ] 12 · Sombras entre picos
+- [ ] 13 · Iluminación diaria
+- [ ] 14 · Musgo y líquenes
+- [ ] 15 · Cuevas
+- [ ] 16 · Cascadas de altura
+- [ ] 17 · Arroyos de pendiente
+- [ ] 18 · Vegetación por altitud
+- [ ] 19 · Riscos de aves
+- [ ] 20 · Plataformas para osos
+- [ ] 21 · Nubes entre laderas
+- [ ] 22 · Niebla parcial
+- [ ] 23 · Transición de bosque a nieve
+- [ ] 24 · Sombras de contacto
+- [ ] 25 · Cima emblemática
+
+### Campamento 75
+
+- [ ] 46 · Pinos ramificados
+- [ ] 47 · Especies de pinos
+- [ ] 48 · Edades distintas
+- [ ] 49 · Inclinación al viento
+- [ ] 50 · Copas irregulares
+- [ ] 51 · Troncos y raíces
+- [ ] 52 · Troncos caídos
+- [ ] 53 · Helechos
+- [ ] 54 · Hongos tras la lluvia
+- [ ] 55 · Flores silvestres
+- [ ] 56 · Piedras en la hierba
+- [ ] 57 · Hierba animada
+- [ ] 58 · Viento que cruza el valle
+- [ ] 59 · Mangos
+- [ ] 60 · Cafetales
+- [ ] 61 · Ceibas
+- [ ] 62 · Maquilishuat
+- [ ] 63 · Árbol de fuego
+- [ ] 64 · Hojas al viento
+- [ ] 65 · Bosque familiar por compras
+
+### Campamento 76
+
+- [ ] 66 · Forma del lago
+- [ ] 67 · Penínsulas
+- [ ] 68 · Profundidad por color
+- [ ] 69 · Reflejo de montaña
+- [ ] 70 · Reflejo de nubes
+- [ ] 71 · Luces del pueblo
+- [ ] 72 · Ondas de peces
+- [ ] 73 · Peces bajo el agua
+- [ ] 74 · Saltos
+- [ ] 75 · Cascada conectada
+- [ ] 76 · Espuma
+- [ ] 77 · Río
+- [ ] 78 · Piedras en la corriente
+- [ ] 79 · Puente de tablones
+- [ ] 80 · Muelle
+- [ ] 81 · Embarcadero
+- [ ] 82 · Familia de patos
+- [ ] 83 · Vegetación acuática
+- [ ] 84 · Reflejos de lluvia
+- [ ] 85 · Caudal estacional
+
+### Campamento 77
+
+- [ ] 86 · Guía de personajes
+- [ ] 87 · Cabezas redondeadas
+- [ ] 88 · Orejas con volumen
+- [ ] 89 · Hocicos iluminados
+- [ ] 90 · Mejillas
+- [ ] 91 · Ojos y reflejos
+- [ ] 92 · Parpadeos
+- [ ] 93 · Cejas
+- [ ] 94 · Brazos
+- [ ] 95 · Almohadillas
+- [ ] 96 · Pelaje
+- [ ] 97 · Sombras
+- [ ] 98 · Ilustración grande
+- [ ] 99 · Detalle a escala diminuta
+- [ ] 100 · Siluetas propias
+- [ ] 101 · Accesorios
+- [ ] 102 · Mochilas y parches
+- [ ] 103 · Bufandas
+- [ ] 104 · Gorros
+- [ ] 105 · Impermeables
+- [ ] 106 · Botas
+- [ ] 107 · Ropa de fiesta
+- [ ] 108 · Nieve sobre pelo
+- [ ] 109 · Expresiones
+- [ ] 110 · Coherencia entre cumbre, pueblo y libro
+
+### Campamento 78
+
+- [ ] 111 · Respiración
+- [ ] 112 · Orejas
+- [ ] 113 · Miradas
+- [ ] 114 · Seguir un pájaro
+- [ ] 115 · Juegos
+- [ ] 116 · Tropiezo
+- [ ] 117 · Abrazo
+- [ ] 118 · Compartir comida
+- [ ] 119 · Leer
+- [ ] 120 · Café
+- [ ] 121 · Estirarse
+- [ ] 122 · Bostezar
+- [ ] 123 · Fogata
+- [ ] 124 · Perseguir mariposas
+- [ ] 125 · Muñeco de nieve
+- [ ] 126 · Bolas de nieve
+- [ ] 127 · Pescar
+- [ ] 128 · Entrar y salir
+- [ ] 129 · Refugiarse de lluvia
+- [ ] 130 · Paraguas
+- [ ] 131 · Saludos
+- [ ] 132 · Reacción a compras
+- [ ] 133 · Binoculares
+- [ ] 134 · Huellas
+- [ ] 135 · Historias de varios días
+
+### Campamento 79
+
+- [ ] 136 · Casas
+- [ ] 137 · Fachadas locales
+- [ ] 138 · Tejas
+- [ ] 139 · Patios
+- [ ] 140 · Balcones
+- [ ] 141 · Puertas
+- [ ] 142 · Cortinas
+- [ ] 143 · Ventanas
+- [ ] 144 · Chimeneas
+- [ ] 145 · Iglesia y campanario
+- [ ] 146 · Fuente
+- [ ] 147 · Bancas
+- [ ] 148 · Pupusería
+- [ ] 149 · Cafetería
+- [ ] 150 · Tienda
+- [ ] 151 · Escuela
+- [ ] 152 · Molino
+- [ ] 153 · Biblioteca
+- [ ] 154 · Faroles
+- [ ] 155 · Crecimiento del pueblo
+
+### Campamento 80
+
+- [ ] 156 · Mariposas
+- [ ] 157 · Colibríes
+- [ ] 158 · Torogoces
+- [ ] 159 · Bandadas
+- [ ] 160 · Ardillas
+- [ ] 161 · Conejos
+- [ ] 162 · Venados
+- [ ] 163 · Búhos
+- [ ] 164 · Ranas
+- [ ] 165 · Luciérnagas
+- [ ] 166 · Abejas
+- [ ] 167 · Perros
+- [ ] 168 · Gatos
+- [ ] 169 · Gallinas
+- [ ] 170 · Registro de avistamientos
+
+### Campamento 81
+
+- [ ] 171 · Amanecer gradual
+- [ ] 172 · Atardeceres variados
+- [ ] 173 · Cielo parcial
+- [ ] 174 · Volumen de nubes
+- [ ] 175 · Frentes de tormenta
+- [ ] 176 · Tres intensidades de lluvia
+- [ ] 177 · Salpicaduras
+- [ ] 178 · Charcos
+- [ ] 179 · Arcoíris
+- [ ] 180 · Arcoíris doble
+- [ ] 181 · Viento compartido
+- [ ] 182 · Niebla matinal
+- [ ] 183 · Rocío
+- [ ] 184 · Polvo
+- [ ] 185 · Relámpagos suaves
+- [ ] 186 · Constelaciones
+- [ ] 187 · Luna
+- [ ] 188 · Lluvias de estrellas
+- [ ] 189 · Auroras
+- [ ] 190 · Clima local solo por elección manual
+
+### Campamento 82
+
+- [ ] 191 · Año Nuevo y reflejos
+- [ ] 192 · Amistad y cartas
+- [ ] 193 · Alfombra de maquilishuat
+- [ ] 194 · Semana Santa y alfombras
+- [ ] 195 · Día de la Madre
+- [ ] 196 · Día del Padre
+- [ ] 197 · Feria agostina
+- [ ] 198 · Desfile de Independencia
+- [ ] 199 · Día del Niño
+- [ ] 200 · Difuntos y recuerdos
+- [ ] 201 · Mercado navideño
+- [ ] 202 · Cumpleaños
+- [ ] 203 · Aniversario del libro
+- [ ] 204 · Bitcoin Pizza Day
+- [ ] 205 · Halving por bloque real
+
+### Campamento 83
+
+- [ ] 206 · Metas personales y familiares
+- [ ] 207 · Montañas secundarias
+- [ ] 208 · Campamentos únicos
+- [ ] 209 · Refugios diferentes
+- [ ] 210 · Ceremonias
+- [ ] 211 · Bandera familiar
+- [ ] 212 · Construcción permanente
+- [ ] 213 · Monumentos
+- [ ] 214 · Carta al futuro
+- [ ] 215 · Postal de llegada
+- [ ] 216 · Distancia en sats, BTC y dólares
+- [ ] 217 · Ritmos de ahorro
+- [ ] 218 · Proyecciones con supuestos
+- [ ] 219 · Continuar después de 1 BTC
+- [ ] 220 · Mapa histórico
+
+### Campamento 84
+
+- [ ] 231 · Línea temporal
+- [ ] 232 · Álbum
+- [ ] 233 · Postales anuales
+- [ ] 234 · Recuerdos de compra
+- [ ] 235 · Cápsulas
+- [ ] 236 · Resumen anual animado
+- [ ] 237 · Medallas
+- [ ] 238 · Osos personalizados
+- [ ] 239 · Árbol familiar
+- [ ] 240 · Libro anual PDF
+
+### Campamento 85
+
+- [ ] 221 · Gráficos
+- [ ] 222 · Montaña de acumulación
+- [ ] 223 · Calendario de actividad
+- [ ] 224 · Inversión y valor
+- [ ] 225 · Costo promedio histórico
+- [ ] 226 · Periodos
+- [ ] 227 · Simulación DCA
+- [ ] 228 · Informes
+- [ ] 229 · Comisiones acumuladas
+- [ ] 230 · Distribución por custodia
+
+### Campamento 86
+
+- [ ] 241 · Marca e iconos
+- [ ] 242 · Familia de pictogramas
+- [ ] 243 · Ventanas y formularios
+- [ ] 244 · Transiciones
+- [ ] 245 · Estados vacíos
+- [ ] 246 · Bienvenida
+- [ ] 247 · Modo oscuro
+- [ ] 248 · Personalización
+- [ ] 249 · Privacidad de importes
+
+### Campamento 87
+
+- [ ] 250 · Modo ambiental desde ajustes
+
+## Extras y nuevas propuestas
+
+- E1 · Conservar puentes, refugios y árboles de años anteriores con una reconstrucción determinista.
+- E2 · Tren de vapor con pasajeros, viaducto, túnel y luces de Navidad. Evaluar salidas por bloque real sin pedir datos adicionales.
+- E3 · Observatorio de altura de bloque, mempool, comisiones, halving y estado de conexión.
+- E4 · Tocar árboles, agua, personajes, campana, casas, fogata, nubes y metas. Mantener despejada la portada sin botón «Ver valle».
+- E5 · Cámara de ascenso con final familiar, opción de saltar y versión quieta.
+- E6 · Hogar con fachada, tejado, jardín, mascotas, buzón y decoración por antigüedad y participación.
+- E7 · Sonido opcional de aves, agua, viento, lluvia, campanas, grillos, fogata y fiestas.
+- E8 · Viajeros, globo, venados, estrellas fugaces, arcoíris, expedición nocturna y cabaña oculta.
+- N1 · 72. Comparador técnico para encuadrar el mismo paisaje con SVG y WebGL, usando la misma hora y tamaño.
+- N2 · 75. Semillero anual donde también puedan brotar plantas por aniversarios, sin exigir más compras.
+- N3 · 82. Calendario de ensayo con fechas simuladas únicamente en pruebas.
+- N4 · 84. Postales exportables sin saldos, nombres ni fechas privadas por defecto.
+- N5 · 88. Prueba de resistencia que repita cambios de cuenta, tamaño y hora para detectar acumulación de texturas.
+
+## Construcciones propuestas
+
+| Sats | Construcción | Sats | Construcción |
+|---:|---|---:|---|
+| 10,000 | Fogata | 1,000,000 | Gran refugio |
+| 25,000 | Tienda | 2,100,000 | Observatorio |
+| 50,000 | Primer refugio | 5,000,000 | Teleférico |
+| 100,000 | Cabaña | 10,000,000 | Pueblo de montaña |
+| 250,000 | Puente | 21,000,000 | Monumento |
+| 500,000 | Mirador | 50,000,000 | Castillo |
+| 750,000 | Estación | 100,000,000 | Cumbre dorada |
+
+Son propuestas decorativas. Mantener intactos los hitos contables y las reglas de progreso hasta probar compatibilidad con todas las cuentas.
+
+## Comprobaciones comunes
+
+- HTML y SVG conservan el saldo, textos, formularios, gráficas, etiquetas del sendero y alternativas accesibles. La capa gráfica recibe solo geometría y ambiente. La entrada pública queda libre de datos personales.
+- Comparar 320×568, 390×844, 844×390, 768×1024, 1440×900 y 2560×1440. Incluir amanecer, mediodía, tarde, noche, lluvias y Navidad. Comprobar poca memoria, pestaña oculta y movimiento reducido.
+- Medir carga, memoria y fotogramas en el mismo dispositivo con y sin motor. Objetivos orientativos de 24, 30 y 60 FPS para económica, equilibrada y alta. Cinematográfica solo bajo demanda. Respetar siempre los ajustes de movimiento.
+- Empezar con PixiJS, texturas de Canvas 2D y SVG. Valorar Rive o GSAP únicamente si las poses o secuencias justifican su coste. Sin CDN, permisos nuevos ni cambios en las políticas de seguridad.
+- Comprobar las suites afectadas, guardar evidencia con datos ficticios y actualizar la bitácora. [Escena](escena.md) · [Rendimiento](rendimiento.md) · [Interfaz](interfaz.md).
+
+## Bitácora
+
+- 11 dic 2026 · Plan inicial. El prototipo anterior vive en `edc06d2`. Siguiente entrega, campamentos 72 y 73.
