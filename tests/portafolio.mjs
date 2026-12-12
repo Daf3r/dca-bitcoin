@@ -1,6 +1,7 @@
 // 114 · PNG originales del navegador, sin marcos ni cambios al DOM.
 // CAPTURAS=/tmp/portafolio node tests/portafolio.mjs
 import { chromium } from 'playwright';
+import { PNG } from 'pngjs';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -32,10 +33,39 @@ function validarPNG(png, width, height) {
     assert.ok(!['eXIf', 'tEXt', 'iTXt', 'zTXt'].includes(tipo), 'Metadatos inesperados ' + tipo);
   }
 }
+// En una toma de escritorio a mediodía Chromium llegó a entregar un
+// fotograma sin el macizo, aunque el sendero y sus osos ya estaban en el
+// DOM. Muestreamos la roca central, lejos de la nieve, el lago y el cielo.
+// Esta referencia solo sirve para la vista diurna a 1440 × 940 de arriba.
+function laderaVisible(png) {
+  const { data, width, height } = PNG.sync.read(png);
+  let roca = 0, total = 0;
+  for (let y = Math.floor(height * .405); y < height * .632; y += 7) {
+    for (let x = Math.floor(width * .465); x < width * .613; x += 7) {
+      const i = 4 * (y * width + x);
+      if ((data[i] + 2 * data[i+1] + data[i+2]) / 4 < 110) roca++;
+      total++;
+    }
+  }
+  return roca / total > .55;
+}
+
+async function capturar(p, numero) {
+  for (let i = 0; i < 3; i++) {
+    const png = await p.screenshot({ type:'png', scale:'device', timeout:60000 });
+    if (numero !== 1 || laderaVisible(png)) return png;
+    console.warn('La sierra aún no se ve completa. Se descarta el fotograma.');
+    await p.waitForTimeout(1200);
+  }
+  throw new Error('No se pudo comprobar la ladera en la portada. Inspeccionar la composición antes de publicarla.');
+}
+
+const seleccion = process.env.VISTA ? vistas.filter(([nombre])=>nombre.startsWith(process.env.VISTA+'-')) : vistas;
+assert.ok(seleccion.length, 'Indica el número de la vista con dos dígitos');
 await mkdir(destino, {recursive:true});
 const browser = await chromium.launch(), srv = await servidor('portafolio');
 try {
-  for (const [nombre, width, height, escala, hora, tema, modal, espera] of vistas) {
+  for (const [nombre, width, height, escala, hora, tema, modal, espera] of seleccion) {
     const {p, abrir, cerrar} = await pagina(browser, srv.url, {width, height, escala, hora:String(hora), dia:'2026-12-12', tema, muestra:true});
     try {
       // Contexto virgen y orígenes restringidos antes de abrir la primera pantalla.
@@ -86,7 +116,7 @@ try {
         };
       });
       assert.deepEqual(control, {modal, ancho:width, dialogo:true, datos:false, sesion:true, carga:false}, nombre + ' ' + JSON.stringify(control));
-      const png = await p.screenshot({type:'png', scale:'device', timeout:60000});
+      const png = await capturar(p, numero);
       validarPNG(png, width * escala, height * escala);
       await writeFile(join(destino, nombre + '.png'), png);
       console.log(nombre, width * escala, height * escala);
