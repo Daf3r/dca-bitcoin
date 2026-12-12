@@ -187,11 +187,14 @@ export function clima(W, H, yH) {
   const p = (dx, dy) => `${f1(cx + dx * k)} ${f1(cy + dy * k)}`;
   const nube = `M${p(-70, 0)}C${p(-80, 0)} ${p(-78, -12)} ${p(-62, -13)}C${p(-60, -28)} ${p(-34, -32)} ${p(-24, -20)}C${p(-16, -38)} ${p(16, -40)} ${p(22, -22)}`
     + `C${p(34, -30)} ${p(56, -24)} ${p(54, -11)}C${p(72, -12)} ${p(78, 0)} ${p(64, 0)}Z`;
-  let gotas = '';
+  // Las veinte gotas tienen cinco ritmos. Se mueve un grupo por ritmo,
+  // con las seis primeras separadas para conservar la lluvia de la tele.
+  const fases = Array.from({ length: 5 }, () => ({ tele: '', fina: '' }));
   for (let i = 0; i < 20; i++) {
     const x = cx + (-62 + ((i * 37) % 120)) * k, y = cy + (2 + ((i * 13) % 9)) * k;
-    gotas += `<path class="gota" d="M${f1(x)} ${f1(y)}l-1.6 7"/>`;
+    fases[i % fases.length][i < 6 ? 'tele' : 'fina'] += `M${f1(x)} ${f1(y)}l-1.6 7`;
   }
+  const gotas = fases.map(({ tele, fina }) => `<g class="gota"><path d="${tele}"/><path class="lluvia-fina" d="${fina}"/></g>`).join('');
   return `<g class="efecto-ambiente clima-lluvia" aria-hidden="true"><path class="nube-cargada" d="${nube}"/><g class="gotas">${gotas}</g></g>`
     + `<rect class="efecto-ambiente aire-seco" x="0" y="${f1((yH - 0.2) * H)}" width="${W}" height="${f1(H * 0.32)}" fill="url(#m-aire)"/>`;
 }

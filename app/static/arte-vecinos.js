@@ -18,6 +18,9 @@ export const MAX_VECINOS = 8;
 const arco = (cx, cy, rx, ry, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + ((a1 - a0) * i) / n) * RAD; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
 // Una pieza: ['e', cx, cy, rx, ry] (elipse) o ['p', [[x, y]…]] (polígono) o ['a', cx, cy, r, grosor] (aro: una rueda).
 const e = (cx, cy, rx, ry = rx) => ['e', cx, cy, rx, ry];
+// La pupila se cala en su propio trazo. A talla de pueblo omitimos el
+// destello si va a ocupar menos de medio píxel.
+const ojo = (x, y, rx, ry = rx) => ['o', x, y, rx, ry];
 const p = (...pts) => ['p', pts];
 const aro = (cx, cy, r, g) => ['a', cx, cy, r, g];
 /** La media luna de sombra de una elipse, del lado contrario al astro (−x). */
@@ -34,12 +37,12 @@ const cabeza = (dx = 0, dy = 0, ojos = true) => [
   ['palma', e(dx + 0.25, CAB.y + dy + 0.63, 1.04, 0.82)],
   ['palma', e(dx - 1.23, CAB.y + dy + 0.27, 0.35, 0.16)], ['palma', e(dx + 1.71, CAB.y + dy + 0.27, 0.35, 0.16)],
   ['rasgo', p([dx - 0.32, dy - 5.41], [dx + 0.02, dy - 5.15], [dx + 0.28, dy - 5.35], [dx + 0.54, dy - 5.15], [dx + 0.92, dy - 5.41], [dx + 0.63, dy - 4.99], [dx + 0.28, dy - 5.08], [dx - 0.02, dy - 4.99])],
-  ['rasgo', e(dx + 0.28, CAB.y + dy + 0.36, 0.54, 0.43)],
-  ...(ojos ? [['rasgo', e(dx - 0.83, CAB.y + dy - 0.36, 0.37, 0.43)], ['rasgo', e(dx + 1.32, CAB.y + dy - 0.36, 0.37, 0.43)]] : []),
+  ['rasgo', ojo(dx + 0.28, CAB.y + dy + 0.36, 0.53, 0.4)],
+  ...(ojos ? [['rasgo', ojo(dx - 0.83, CAB.y + dy - 0.41, 0.37, 0.44)], ['rasgo', ojo(dx + 1.32, CAB.y + dy - 0.41, 0.37, 0.44)]] : []),
 ];
 // (67b, Fable) La cabeza del osezno: la de siempre y sus dos ojitos, más grandes que los de un adulto para que a su talla (0.62) midan lo
 // mismo en pantalla (sin ellos, junto al disfrazado de diciembre, que sí tiene cara, los demás se veían a medio dibujar). 0 nodos.
-const cabezaCh = () => [...cabeza(0, 0, false), ['rasgo', e(-0.8, CAB.y - 0.5, 0.42)], ['rasgo', e(1.5, CAB.y - 0.5, 0.42)]];
+const cabezaCh = () => [...cabeza(0, 0, false), ['rasgo', ojo(-0.81, CAB.y - 0.45, 0.48, 0.56)], ['rasgo', ojo(1.32, CAB.y - 0.45, 0.48, 0.56)]];
 // El caminante separa las patas del pelaje solo mientras cruza la calle.
 // Los demás siguen en un trazo por tono, incluidas las fotos del ascenso.
 const PATA_I = e(-1.02, -0.3, 0.9, 0.52), PATA_D = e(1.02, -0.3, 0.9, 0.52);
@@ -51,6 +54,8 @@ const cuerpo = () => [
 const brazos = (izq = 0, der = 0) => [ // 0 = caído; 1 = arriba
   ['pelo', izq ? e(-2.2, -4.7, 0.62, 1.3) : e(-2.05, -2.9, 0.62, 1.25)], ['som', izq ? e(-2.2, -4.7, 0.62, 1.3) : e(-2.05, -2.9, 0.62, 1.25)],
   ['pelo', der ? e(2.2, -4.7, 0.62, 1.3) : e(2.05, -2.9, 0.62, 1.25)],
+  ['palma', e(izq ? -2.2 : -2.23, izq ? -5.41 : -1.96, 0.37, 0.33)],
+  ['palma', e(der ? 2.2 : 2.23, der ? -5.41 : -1.96, 0.37, 0.33)],
 ];
 // La ropa (un color por oso: `r`): nunca le pasa por encima a la barbilla. No repite la de la familia (ni el azul marino con su parche
 // ni el mameluco celeste): verde, rojo teja y maíz.
@@ -60,13 +65,19 @@ const camisa = (r) => [[r, p([-1.1, -4.4], [1.1, -4.4], [2.6, -3.75], [2.62, -2.
 const vestido = (r) => [
   [r, p([-1.1, -4.4], [1.1, -4.4], [2.12, -3.64], [2, -2.71], [2.55, -0.98], [1.04, -0.72], [-0.44, -0.68], [-1.78, -0.76], [-2.55, -0.98], [-2, -2.71], [-2.12, -3.64])],
   ['pelo2', p([-1.16, -4.14], [0, -3.82], [1.16, -4.14], [0.61, -3.52], [0, -3.59], [-0.61, -3.52])],
-  ...[-2, -1, 0, 1, 2].map((i) => ['palma', e(i * 0.91, -1.14 - Math.abs(i) * 0.08, 0.16)]),
+  ...[-2, -1, 0, 1, 2].map((i) => {
+    const x = i * 0.88, y = -1.14 - Math.abs(i) * 0.08;
+    return ['palma', p([x, y - 0.31], [x + 0.22, y], [x, y + 0.23], [x - 0.22, y])];
+  }),
+  ['pelo2', p([-2.1, -2.67], [0, -2.46], [2.1, -2.67], [2.14, -2.42], [0, -2.18], [-2.14, -2.42])],
 ];
 const delantal = () => [
   ['palma', p([-0.95, -3.5], [0.95, -3.5], [1.24, -1.4], [0.84, -1.05], [-0.84, -1.05], [-1.24, -1.4])],
   ['pelo2', p([-0.72, -2.47], [0.69, -2.47], [0.56, -1.92], [0, -1.75], [-0.53, -1.91])],
 ];
-const pantaloncito = (r) => [[r, p([-1.9, -2.6], [1.9, -2.6], [1.95, -0.9], [0.2, -0.9], [0, -1.5], [-0.2, -0.9], [-1.95, -0.9])]];
+const pantaloncito = (r) => [[r, p([-1.9, -2.6], [1.9, -2.6], [1.95, -0.9], [0.2, -0.9], [0, -1.5], [-0.2, -0.9], [-1.95, -0.9])],
+  [r, p([-1.41, -4.14], [-0.99, -4.07], [-0.66, -3.21], [0.66, -3.21], [0.99, -4.07], [1.41, -4.14], [1.23, -2.53], [-1.23, -2.53])],
+  ['palma', p([-0.58, -2.36], [0.58, -2.36], [0.41, -1.99], [0, -1.83], [-0.41, -1.99])]];
 const sombrero = (dy = 0) => [ // de palma: ala ancha y copa baja; las orejas asoman a los lados de la copa
   ['palma', e(0, -7.95 + dy, 3.15, 0.6)], ['palma', p([-1.2, -7.9 + dy], [1.2, -7.9 + dy], [0.92, -9.15 + dy], [-0.92, -9.15 + dy])],
   ['pelo2', e(-1.9, -8.25 + dy, 0.6, 0.5)], ['pelo2', e(1.9, -8.25 + dy, 0.6, 0.5)],
@@ -89,12 +100,16 @@ const TIPOS = {
   vecino: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ...cabeza()],
   // el que se estira al amanecer: los dos brazos arriba
   estira: (r) => [...cuerpo(), ...brazos(1, 1), ...camisa(r).map(([t, [, pts]]) => [t, ['p', pts.filter(([x, y]) => !(Math.abs(x) > 2.2 && y > -3.5))]]), ...cabeza(0, 0.15)],
-  // la abuela en su taburete del corredor, con su rebozo (sentada: más baja)
+  // La abuela lleva anteojos de aro y un rebozo tejido.
   abuela: (r) => [
     ['rasgo', p([-1.9, 0], [-1.5, 0], [-1.6, -1.2], [1.6, -1.2], [1.5, 0], [1.9, 0], [2.0, -1.6], [-2.0, -1.6])],
     ['pelo', e(0, -3.1, 2.05, 1.85)], ['pelo', e(-1.15, -1.15, 0.9, 0.55)], ['pelo', e(1.15, -1.15, 0.9, 0.55)],
     [r, p([-1.15, -4.55], [1.15, -4.55], [2.45, -3.3], [2.2, -1.9], [0, -2.5], [-2.2, -1.9], [-2.45, -3.3])],
     ...cabeza(0, 0.55),
+    ['rasgo', aro(-0.83, -5.98, 0.83, 0.16)], ['rasgo', aro(1.32, -5.98, 0.83, 0.16)],
+    ['rasgo', p([-0.09, -6], [0.61, -6.04], [0.61, -5.84], [-0.09, -5.82])],
+    ['palma', p([-2.31, -2.77], [-1.47, -3.32], [0, -2.97], [1.48, -3.32], [2.3, -2.78], [1.49, -3.03], [0, -2.63], [-1.47, -3.03])],
+    ['pelo2', e(0, -3.29, 0.28)],
   ],
   // con la escoba: el palo en diagonal y las cerdas; la manita encima
   escoba: (r) => [...cuerpo(), ...brazos(), ...vestido(r), ...delantal(), ...cabeza(),
@@ -127,11 +142,16 @@ const TIPOS = {
     ['pelo', e(-0.3, -4.9, 1.6, 1.9)], ['som', luna(-0.3, -4.9, 1.6, 1.9, 0.36)], ['pelo', PEDAL],
     [r, p([-1.5, -6.3], [0.9, -6.3], [1.6, -5.4], [1.4, -3.9], [-1.7, -3.9])], ['pelo', e(1.6, -4.6, 1.2, 0.5)],
     ['pelo', e(0.5, -8.0, 2.0, 1.75)], ['pelo', e(-0.5, -9.55, 0.7)], ['som', luna(0.5, -8.0, 2.0, 1.75)], ['pelo', e(2.3, -7.6, 0.95, 0.75)],
-    ['rasgo', e(3.05, -7.75, 0.42, 0.36)], ['rasgo', e(1.35, -8.45, 0.32, 0.38)],
+    ['rasgo', e(3.05, -7.75, 0.42, 0.36)], ['rasgo', ojo(1.35, -8.45, 0.34, 0.39)],
     ['palma', e(-0.54, -9.56, 0.4)], ['palma', e(1.17, -7.85, 0.33, 0.17)],
     ['pelo2', p([-1.54, -4.47], [1.47, -4.47], [1.46, -4.18], [-1.61, -4.18])],
     ['rasgo', p([1.93, -7.41], [2.32, -7.29], [2.82, -7.38], [2.49, -7.06], [2.13, -7.11])],
     ['palma', p([-4.6, -4.4], [-1.9, -4.4], [-2.2, -2.9], [-4.3, -2.9])], ['palma', e(-3.25, -4.5, 1.25, 0.6)],
+    ['pelo2', p([-3.94, -4.77], [-3.69, -5.05], [-3.32, -4.48])],
+    ['pelo2', p([-3.28, -4.95], [-2.99, -5.05], [-2.6, -4.51])],
+    [r, p([-2.5, -6.28], [-1.37, -6.64], [1.04, -6.35], [1.08, -6.03], [-1.28, -6.2], [-2.23, -5.87], [-2.02, -6.25])],
+    ['rasgo', p([-1.97, -3.95], [-2.1, -3.7], [-4.28, -3.7], [-4.42, -3.95])],
+    ...[-2.6, 2.9].map((x) => ['rasgo', e(x, -1.35, 0.26)]),
   ],
   // la siesta del mediodía: sentado en el suelo, la cabeza caída y el sombrero sobre los ojos
   siesta: (r) => [
@@ -288,7 +308,9 @@ const TIPOS = {
   // tapa con una hoja de huerta (camisa sin mangas: los brazos arriba la sujetan) y el osezno que salta en un charco; los charcos, de la
   // maqueta v5 (`charcos3`, en el tono de la sombra con un brillo de pelo).
   paraguas: (r) => [...cuerpo(), ...brazos(0, 1), ...vestido(r), ...cabeza(),
-    ['rasgo', p([2.1, -10.4], [2.35, -10.4], [2.35, -4.6], [2.1, -4.6])], ['rasgo', ['p', arco(1.0, -9.3, 4.6, 2.5, 180, 360, 10)]]], // la tela del paraguas: los mismos puntos de la maqueta
+    ['rasgo', p([2.1, -10.4], [2.35, -10.4], [2.35, -4.6], [2.1, -4.6])], [r, ['p', [...arco(1.0, -9.3, 4.6, 2.5, 180, 360, 14), [4.45,-9], [3.2,-9.3], [2.2,-8.93], [1,-9.3], [0,-8.93], [-1.2,-9.3], [-2.25,-9]]]],
+    ['palma', p([0.84,-11.78], [-0.52,-11.04], [-1.38,-9.4], [0,-9.07], [0.14,-10.43])],
+    ['palma', p([1.1,-11.78], [2.11,-10.39], [2.3,-9.08], [3.19,-9.36], [2.54,-10.76])]],
   hojaHuerta: (r) => [...cuerpo(), ...brazos(1, 1), ...camisa(r).map(([t, [, pts]]) => [t, ['p', pts.filter(([x, y]) => !(Math.abs(x) > 2.2 && y > -3.5))]]), ...cabeza(0, 0.15),
     ['r0', p([-5.0, -7.5], [-4.6, -8.5], [-2, -9.5], [1.5, -9.7], [4.8, -8.8], [5.4, -7.9], [1.6, -8.7], [-2, -8.6])], ['pelo2', e(-2.3, -8.8, 0.55)], ['pelo2', e(2.3, -9.0, 0.55)]],
   oseznoSalta: (r) => [...mv([...cuerpo(), ...brazos(1, 1), ...pantaloncito(r), ...cabezaCh()], 0, -1.3), ['som', e(0, 0.25, 3.4, 0.6)], ['pelo2', e(-2.6, -0.5, 0.35, 0.5)], ['pelo2', e(2.7, -0.7, 0.35, 0.5)]],
@@ -429,7 +451,7 @@ const bajoDisfraz = (piezas) => piezas.filter(([, q]) => !BAJO_DISFRAZ.has(firma
 const CAJAS = Object.fromEntries(Object.entries(TIPOS).map(([t, fn]) => {
   const c = { x0: 0, x1: 0, y0: 0 };
   for (const [, q] of fn('r0')) {
-    const pts = q[0] === 'p' ? q[1] : q[0] === 'e' ? [[q[1] - q[3], q[2] - q[4]], [q[1] + q[3], q[2] + q[4]]] : [[q[1] - q[3], q[2] - q[3]], [q[1] + q[3], q[2] + q[3]]];
+    const pts = q[0] === 'p' ? q[1] : (q[0] === 'e' || q[0] === 'o') ? [[q[1] - q[3], q[2] - q[4]], [q[1] + q[3], q[2] + q[4]]] : [[q[1] - q[3], q[2] - q[3]], [q[1] + q[3], q[2] + q[3]]];
     for (const [x, y] of pts) { c.x0 = Math.min(c.x0, x); c.x1 = Math.max(c.x1, x); c.y0 = Math.min(c.y0, y); }
   }
   return [t, c];
@@ -442,9 +464,12 @@ export function cajaVecino({ t, x, y, k, f = 1, s = 1 }) {
 
 /** El trazo de una pieza ya puesta en la escena. `m`: (x, y) de unidades a píxeles; `k`: escala. */
 function trazo(pieza, m, k) {
-  if (pieza[0] === 'e') {
+  if (pieza[0] === 'e' || pieza[0] === 'o') {
     const [, cx, cy, rx, ry] = pieza, [x, y] = m(cx, cy), a = Math.max(0.1, rx * k), b = Math.max(0.1, ry * k);
-    return `M${f1(x - a)} ${f1(y)}a${f1(a)} ${f1(b)} 0 1 0 ${f1(2 * a)} 0a${f1(a)} ${f1(b)} 0 1 0 ${f1(-2 * a)} 0Z`;
+    const base = `M${f1(x - a)} ${f1(y)}a${f1(a)} ${f1(b)} 0 1 0 ${f1(2 * a)} 0a${f1(a)} ${f1(b)} 0 1 0 ${f1(-2 * a)} 0Z`;
+    if (pieza[0] !== 'o' || a < 0.78) return base;
+    const r = a * 0.35;
+    return base + `M${f1(x - a * 0.23 - r)} ${f1(y - b * 0.33)}a${f1(r)} ${f1(r)} 0 1 1 ${f1(2 * r)} 0a${f1(r)} ${f1(r)} 0 1 1 ${f1(-2 * r)} 0Z`;
   }
   if (pieza[0] === 'a') { // un aro: la elipse de fuera y la de dentro en sentido contrario (el hueco, con la regla de siempre)
     const [, cx, cy, r, g] = pieza, [x, y] = m(cx, cy), a = r * k, b = Math.max(0.1, (r - g) * k);

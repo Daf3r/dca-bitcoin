@@ -10,6 +10,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-refugio',
+    items: [
+      'Cada oso tiene su propia cara, desde la cumbre hasta la plaza.',
+      'En «Próxima etapa», la familia toma café al amanecer y se reúne junto al fuego por la noche.',
+      'El osito con mochila marca el avance. Su carpa gana un banderín cada 25 compras, hasta doce.',
+      'Entre los cultivos y las cascadas, busca al panadero en bicicleta.',
+    ],
+  },
+  {
     id: '2026-12-familia',
     items: [
       'Los osos de la cumbre y del pueblo estrenan caras, sonrisas y ropa.',
@@ -469,14 +478,6 @@ export const CAMBIOS = [
       'De noche se encienden luces en el valle, una por cada mes del libro, y en Navidad toda la montaña se viste de fiesta.',
       'En «Tu historia» está la película del ascenso: el camino del libro, de la primera compra a hoy, en quince segundos.',
       'En «Movimientos», al elegir una etiqueta en «Fechas y orden», se ve cuántos sats suman.',
-    ],
-  },
-  {
-    id: '2026-12-d',
-    items: [
-      'En «Movimientos», al elegir una etiqueta en «Fechas y orden», el renglón de arriba de la lista dice además cuántos sats suman esos movimientos: «12 de 140 movimientos · 310,000 sats comprados».',
-      'Si con esa etiqueta también hay ventas o gastos, los cuenta aparte y da el neto: «neto +290,000 sats (310,000 comprados, 20,000 vendidos)».',
-      'Solo suma lo que se ve con los filtros de ese momento; el saldo de arriba sigue siendo el de todo el libro.',
     ],
   },
 ];

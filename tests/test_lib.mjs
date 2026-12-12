@@ -1794,6 +1794,25 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ok(!/\b(document|window|localStorage)\b/.test(fuente.replace(/\/\/.*$/gm, '')), 'poses: el módulo es puro (sin DOM)');
 }
 
+// Campamentos 77, 78 y 83 · La familia en el mapa de «Próxima etapa».
+{
+  const { PARTES, OSOS, osos } = await import('../app/static/arte-osos.js');
+  const { paradaTramo, pintarRefugio } = await import('../app/static/arte-refugio.js');
+  ok(new Set(OSOS.map((q) => JSON.stringify(PARTES.familia[q].cumbre))).size === 3, '77 · cada uno tiene su propia silueta');
+  for (const quien of OSOS) {
+    const svg = osos([{ quien, x: 0, y: 0 }], { aurora: true });
+    const piezas = (clase) => svg.match(new RegExp(`class="oso-${clase}" d="([^"]+)"`))[1].split('M').length - 1;
+    eq([piezas('hocico'), piezas('hocico-arriba')], [3, 3], `77 · ${quien} mueve solo el hocico y las dos mejillas`);
+  }
+  const momentos = [['amanecer', true, 0], ['dia', false, 0], ['dia', false, 1], ['atardecer', false, 0], ['atardecer', true, 0], ['noche', true, 0]];
+  for (const [desde, casa] of [[5e5, 'cabana'], [1e6, 'mirador'], [1e7, 'observatorio']]) {
+    const escenas = momentos.map(([cielo, lluvia, hechas]) => paradaTramo(desde, hechas, cielo, lluvia));
+    eq(escenas.map((p) => p.actividad), ['cafe', 'lectura', 'mariposa', 'merienda', 'lluvia', 'fogata'], `78 · día y clima en ${casa}`);
+    const svgs = escenas.map(pintarRefugio);
+    ok(escenas.every((p) => p.refugio === casa) && new Set(svgs).size === 6 && svgs.every((s) => s.includes('aria-hidden="true"') && s.includes('class="oso oso-') && !/NaN|undefined|style=/.test(s) && s.split('<path').length < 48), `83 · ${casa} tiene seis escenas decorativas en una capa pequeña`);
+  }
+}
+
 // Campamento 31 · «Tú» sube como oso: el osito de «Tú» (un cuarto osito, sin la ropa de los tres, con su mochila y correas naranjas).
 {
   const O = await import('../app/static/arte-osos.js');
@@ -3413,7 +3432,11 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   eq([0, 24, 25, 49, 50, 299, 300, 301, 5000, -3, Number.NaN].map(L.banderinesTu), [0, 0, 1, 1, 2, 11, 12, 12, 12, 0, 0], 'tú 56 (269): un banderín por cada 25 compras, de 0 a 12');
   ok(Array.from({ length: 1000 }, (_, i) => L.banderinesTu(i)).every((b, i, a) => i === 0 || b >= a[i - 1]), 'tú 56 (269): con cada compra, los banderines nunca bajan');
   const o269 = O.osoTu({ k: 1, poses: true, banderines: 7 }), o0 = O.osoTu({ k: 1, poses: true });
-  ok(/class="tu-carpa" data-banderines="7"/.test(o269) && !/data-banderines/.test(o0) && (o269.match(/<path/g) || []).length === (o0.match(/<path/g) || []).length, 'tú 56 (269): sin dibujo todavía, el cordel solo queda dicho en la carpa (0 nodos)');
+  ok(/class="tu-carpa" data-banderines="7"/.test(o269) && !/data-banderines/.test(o0) && (o269.match(/<path/g) || []).length === (o0.match(/<path/g) || []).length, 'tú 56 (269): los banderines comparten los tres trazos de la carpa');
+  const luzCarpa = (svg) => svg.match(/class="tu-carpa-luz" d="([^"]+)"/)[1].split('M').length;
+  eq([0, 1, 7, 12, 100].map((banderines) => luzCarpa(O.osoTu({ poses: true, banderines })) - luzCarpa(o0)), [0, 1, 7, 12, 12], '269 · una pieza de tela por banderín hasta la docena');
+  const nochesCarpa = ['', 'leyendo', 'calcetines', 'lluvia', 'luna'].map((n) => O.planosCarpa(1.25, 9, n));
+  ok(new Set(nochesCarpa).size === 5 && nochesCarpa.every((svg) => svg.split('<path').length === 4 && !/NaN|undefined|style=/.test(svg)), '272 · cinco siluetas sin coste extra de nodos');
   // 268 · Las tazas: el día de la etapa (la marca del servidor, `/api/fiesta`), hasta la medianoche; nunca otro día ni por el halving.
   const hito = (meta, id = 7) => ({ dia: '2026-12-01', hito: { meta, rango: L.rangoEtapa(meta), id }, halving: false });
   eq([

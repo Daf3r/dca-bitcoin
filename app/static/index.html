@@ -79,6 +79,7 @@
 <link rel="modulepreload" href="/fiesta.js">
 <link rel="modulepreload" href="/arte-osos.js">
 <link rel="modulepreload" href="/arte-osos-poses.js">
+<link rel="modulepreload" href="/arte-refugio.js">
 <link rel="modulepreload" href="/odometro.js">
 <link rel="modulepreload" href="/grafico.js">
 <link rel="modulepreload" href="/valor.js">
@@ -241,23 +242,28 @@
     <div class="tr-pasos" id="t-pasos" hidden>
       <div class="tr-valle" aria-hidden="true">
         <svg class="tr-perfil" viewBox="0 0 480 96" preserveAspectRatio="none">
+          <path class="tr-estrellas" d="M17 12h2v2h-2Zm29-4h2v2h-2Zm45 5h3v3h-3Zm37-5h2v2h-2Zm44 9h2v2h-2Zm19-10h2v2h-2Zm38 11h3v3h-3Zm49-9h2v2h-2Zm17 13h2v2h-2Zm54-12h2v2h-2Zm18 8h3v3h-3Zm34-9h2v2h-2Zm47 5h2v2h-2Zm18-9h2v2h-2Z"/>
           <path class="tr-nubes" d="M8 24q4-4 15-4 16-12 26 0 13-1 19 4ZM110 34q8-6 16-4 9-11 18 0 18 0 22 4ZM287 18q6-5 15-4 11-8 23 1 14-2 17 3Z"/>
           <path class="tr-lejos" d="M0 48L35 29 48 30 94 49 147 34 164 40 207 21 228 34 249 33 270 47 310 32 350 43 405 22 416 27 431 26 480 45V60H0Z"/>
           <path class="tr-roca" d="M0 42L18 41 50 55 80 36 94 31 102 24 114 27 150 48 187 55 239 45 258 47 279 32 295 30 316 14 338 31 361 27 396 44 413 42 480 56V62H0Z"/>
           <path class="tr-filo" d="M53 56L102 24 89 43 99 40 78 53ZM247 56L279 32 295 30 316 14 302 45 315 38 296 55ZM327 47L361 27 355 43 374 53Z"/>
           <path class="tr-hielo" d="M75 39L102 24 114 27 132 38 109 32 114 39 100 32 94 38 93 33ZM265 43L279 32 295 30 316 14 337 30 318 22 325 33 311 25 305 35 305 27 287 38 290 34Z"/>
           <path class="tr-agua" d="M0 57H480V86H0Z"/>
+          <path class="tr-reflejo" d="M225 57h46l-15 4 5 2-10 1 3 3-17 3 11 1-9 4-10-4 6-3-10-1 14-4-6-3Z"/>
+          <g class="tr-bote">
+            <path class="tr-muro" d="M191 68l10 2h18l6-2-4 5h-24Zm17-19h1v21h-1Z"/>
+            <path class="tr-vela" d="M207 50v18h-14Zm4 5 9 12h-9Z"/>
+          </g>
           <path class="tr-ondas" d="M85 62h46m20 0h10m30 1h37m-51 5h24m-13 6h56m3-14h42m-61 9h7m19 2h31m-18-6h44m-12 6h32"/>
+          <path class="tr-llovizna" d="M14 -20l-3 9M44 -8l-4 12M74 -19l-5 9M104 -7l-3 12M123 -18l-4 9M153 -6l-5 12M183 -17l-3 9M213 -5l-4 12M232 -16l-5 9M262 -4l-3 12M292 -15l-4 9M311 -3l-5 12M341 -14l-3 9M371 -2l-4 12M401 -13l-5 9M420 -1l-3 12M450 -12l-4 9M480 0l-5 12M18 19l-4 9M48 31l-5 13M78 20l-3 11M97 32l-4 9M127 21l-5 13M157 33l-3 11M176 22l-4 9M206 34l-5 13M236 23l-3 11M266 12l-4 9M285 24l-5 13M315 13l-3 11M345 25l-4 9M375 14l-5 13M394 26l-3 11M424 15l-4 9M454 27l-5 13M473 16l-3 11M22 58l-5 9M41 47l-3 14M71 59l-4 13M101 48l-5 12M131 60l-3 11M150 49l-4 10M180 61l-5 9M210 50l-3 14M240 62l-4 13M259 51l-5 12M289 63l-3 11M319 52l-4 10M338 64l-5 9M368 53l-3 14M398 65l-4 13M428 54l-5 12M447 66l-3 11M477 55l-4 10"/>
           <path class="tr-isla" d="M0 49L79 54 124 66 181 79 0 87ZM256 77L296 70 311 63 325 62 334 58 351 58 378 49 433 44 480 46V88Z"/>
-          <path class="tr-humo" d="M391 57q0-5-6-7t-4-7q-10-4-5-8 3-3 9 0-4 6 2 9t7 13Z"/>
-          <path class="tr-muro" d="M369 78V61L384 51 400 61V78Z"/>
-          <path class="tr-teja" d="M366 63L384 48 390 53V49H394V56L403 63 398 64 384 54 371 64Z"/>
-          <path class="tr-luz" d="M373 66h5v6h-5Zm17 0h5v6h-5Zm-9-3h6v13h-6Z"/>
           <path class="tr-cerca" d="M0 61L38 62 72 71Q138 84 202 82T338 72Q395 74 480 57V96H0Z"/>
           <path class="tr-pinar" d="M15 70l11-18h-5l8-15-3 1 8-17 8 17-4-1 9 15h-5l13 21ZM47 71l8-16h-3l7-14 8 14h-4l11 19ZM86 76l8-11h-4l7-13 6 13h-3l8 13ZM320 78l8-13h-4l9-19 9 19h-4l10 13ZM346 78l9-12h-4l7-12 7 12h-4l8 12ZM408 74l12-17h-5l10-16h-4l9-17 10 17h-4l11 16h-6l10 14ZM437 67l10-11h-4l9-16 8 16h-4l9 12Z"/>
           <path class="tr-vereda" d="M0 84Q55 77 140 87T333 83Q437 75 480 79V97H0Z"/>
+          <path class="tr-hierba" d="M3 77l6-9v6l6-3-3 7Zm26 0 2-6 5 5 4-4 1 7Zm47 2 9-5-3 5 6-2 2 4Zm55 5 7-8-2 6 7-2-4 5Zm46 3 6-5 6 5Zm125-3 4-6v6l5-3-1 4Zm61-5 6-6-1 5 8-2-4 5Zm43 1 3-9 4 6 7-6-3 9Zm46-3 2-9 4 7 6-3-2 6Z"/>
           <path class="tr-flores" d="M17 83l2-7 2 7Zm62 1 1-6 2 6Zm36 2 2-4 1 4Zm43 2 1-7 2 7Zm192-6 2-5 2 4Zm70-2 3-6 1 6Zm48-1 2-8 2 8Z"/>
         </svg>
+        <span class="tr-refugio" id="t-refugio"></span>
         <span class="tr-viajero" id="t-viajero"></span>
       </div>
       <span class="tr-esc" id="t-esc" aria-hidden="true"></span><p class="tr-pasos-t" id="t-pasos-t"></p></div>

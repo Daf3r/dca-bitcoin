@@ -92,7 +92,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 - [ ] 52 · Troncos caídos
 - [ ] 53 · Helechos
 - [ ] 54 · Hongos tras la lluvia
-- [ ] 55 · Flores silvestres
+- [x] 55 · Flores silvestres
 - [ ] 56 · Piedras en la hierba
 - [ ] 57 · Hierba animada
 - [ ] 58 · Viento que cruza el valle
@@ -143,13 +143,13 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 - [x] 97 · Sombras
 - [x] 98 · Ilustración grande
 - [x] 99 · Detalle a escala diminuta
-- [ ] 100 · Siluetas propias
+- [x] 100 · Siluetas propias
 - [x] 101 · Accesorios
 - [x] 102 · Mochilas y parches
-- [ ] 103 · Bufandas
-- [ ] 104 · Gorros
-- [ ] 105 · Impermeables
-- [ ] 106 · Botas
+- [x] 103 · Bufandas
+- [x] 104 · Gorros
+- [x] 105 · Impermeables
+- [x] 106 · Botas
 - [ ] 107 · Ropa de fiesta
 - [ ] 108 · Nieve sobre pelo
 - [x] 109 · Expresiones
@@ -157,28 +157,30 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 
 ### Campamento 78
 
+[Refugios y rutinas](campamentos/78-refugios-y-rutinas.md) reúne las escenas de día, lluvia y noche. La merienda, la lectura y la fogata viven en el mapa de etapas. El pequeño sigue una mariposa con la mirada y la mano. Queda pendiente que la persiga por el campo.
+
 - [x] Marcha articulada y pedaleo del panadero en la calle
 
-- [ ] 111 · Respiración
+- [x] 111 · Respiración
 - [ ] 112 · Orejas
-- [ ] 113 · Miradas
+- [x] 113 · Miradas
 - [ ] 114 · Seguir un pájaro
 - [ ] 115 · Juegos
 - [ ] 116 · Tropiezo
 - [ ] 117 · Abrazo
-- [ ] 118 · Compartir comida
-- [ ] 119 · Leer
-- [ ] 120 · Café
+- [x] 118 · Compartir comida
+- [x] 119 · Leer
+- [x] 120 · Café
 - [ ] 121 · Estirarse
 - [ ] 122 · Bostezar
-- [ ] 123 · Fogata
+- [x] 123 · Fogata
 - [ ] 124 · Perseguir mariposas
 - [ ] 125 · Muñeco de nieve
 - [ ] 126 · Bolas de nieve
 - [ ] 127 · Pescar
 - [ ] 128 · Entrar y salir
-- [ ] 129 · Refugiarse de lluvia
-- [ ] 130 · Paraguas
+- [x] 129 · Refugiarse de lluvia
+- [x] 130 · Paraguas
 - [ ] 131 · Saludos
 - [ ] 132 · Reacción a compras
 - [ ] 133 · Binoculares
@@ -276,7 +278,7 @@ Primeras visitas a las copas del bosque en la versión acelerada. Falta ampliar 
 - [ ] 206 · Metas personales y familiares
 - [ ] 207 · Montañas secundarias
 - [ ] 208 · Campamentos únicos
-- [ ] 209 · Refugios diferentes
+- [x] 209 · Refugios diferentes
 - [ ] 210 · Ceremonias
 - [ ] 211 · Bandera familiar
 - [ ] 212 · Construcción permanente
@@ -346,6 +348,9 @@ Primeras visitas a las copas del bosque en la versión acelerada. Falta ampliar 
 - [x] N3 · 82. [Calendario de ensayo](campamentos/77-familia-y-mapa.md#ensayo-del-calendario-n3) con fechas simuladas únicamente en pruebas.
 - N4 · 84. Postales exportables sin saldos, nombres ni fechas privadas por defecto.
 - N5 · 88. Prueba de resistencia que repita cambios de cuenta, tamaño y hora para detectar acumulación de texturas.
+- [x] N6 · 78 y 83. Seis escenas en la orilla con una cabaña, un mirador o un observatorio según el tramo.
+- N7 · 79. Un alero en el corredor de la plaza para que abuela y nietos se reúnan cuando llueve. Revisar la convivencia con los turnos de fiesta.
+- N8 · 78. El pequeño sigue la mariposa desde la orilla hasta la primera hilera de flores y regresa al refugio antes de la merienda.
 
 ## Construcciones propuestas
 
@@ -377,4 +382,6 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - Campamentos 73–76 · La primera versión del macizo, los pinares, la fumarola, el río y los reflejos ya se puede comparar en [la misma cuenta](campamentos/72-motor-y-sierra.md#macizo-árboles-y-agua--74-a-76). Se verificaron siete encuadres entre 320 y 1440 px, lluvias y Navidad, 19 comprobaciones del motor y 42 de la vida del valle. Por revisar los distintos hitos, el encuadre ultrapanorámico, la evolución de cada árbol de compra, la fauna, las ondas al tocar y el rendimiento en dispositivos físicos. Los números marcados tienen una primera versión visible. Ningún bloque se da por cerrado hasta superar su prueba de salida.
 - Campamentos 77–80 y avance del 83 · [Familia, calle, fauna y mapa del tramo](campamentos/77-familia-y-mapa.md). Se redibujaron los tres peluches, el viajero y los vecinos. Dos patas alternan el paso. El panadero pedalea y las fachadas tienen contraventanas y jardineras. El torogoz vuela entre copas reales del macizo. La posición en el mapa usa la misma escala del tramo que la barra.
 - Campamento 88 · Primera medición del [trabajo de la capa gráfica](campamentos/88-rendimiento-del-valle.md). Se comparte la textura del embalse, se acotan las lomas y se conservan los materiales durante los cambios de lluvia. N5 sigue abierto.
-- Próximo recorrido · Completar los gestos de la familia y las rutinas de lluvia. Probar el refugio de la plaza y la ampliación de las fachadas sin perder la lectura en 320 px. Continúan pendientes la revisión en teléfonos físicos, el ciclo de fechas y la batería completa del 88.
+- 11 dic 2026 · Campamentos 77, 78 y 83. [Refugios y rutinas](campamentos/78-refugios-y-rutinas.md). Hay tres siluetas, seis escenas en la orilla, cuatro noches especiales en la carpa y banderines. La abuela estrena lentes y los campos tienen nuevas hileras. La comprobación local de los contornos conserva las posiciones de los ocho casos de prueba.
+- 11 dic 2026 · Campamento 88. [Lluvia por grupos](campamentos/88-rendimiento-del-valle.md#lluvia-por-grupos). Las veinte gotas comparten cinco animaciones de caída. Se mantienen los modos de teléfono y tele.
+- Próximo recorrido · Refugio en el corredor de la plaza, balcones, gestos de los oseznos y cruce de la mariposa. Sigue pendiente la batería completa del 88, incluida la revisión en teléfonos físicos.

@@ -31,3 +31,13 @@ La resolución, el límite de 30 fotogramas por segundo y el número de figuras 
 Se hicieron cuatro vueltas consecutivas en una misma cuenta de prueba. En cada parada se esperó a que el lienzo recuperara el ancho de la ventana y a que pasaran dos fotogramas. El recorrido pasa por Navidad de noche en 390 × 844, un atardecer de junio en 844 × 390, Viernes Santo por la mañana en 768 × 1024 y el mediodía de febrero en 1360 × 860.
 
 Se registraron los objetos WebGL únicos creados y liberados en el contexto de la sierra. En las 16 paradas quedaron un lienzo, cinco búferes, dos programas, dos objetos de matriz de vértices y entre ocho y trece texturas según la escena. No se observó crecimiento acumulativo. Sigue pendiente repetir la prueba alternando también la cuenta y medir el consumo real en el dispositivo.
+
+## Lluvia por grupos
+
+En el SVG de la nube, las veinte gotas de `arte.js` conservan las coordenadas de `clima`. Se reparten en cinco grupos de cuatro. Cada grupo se desplaza durante 1,1 s, con 220 ms de diferencia respecto del anterior. Las seis gotas de la tele están en trazos independientes de las otras catorce. Esto permite mantener la selección de la tele con CSS. En pantallas de hasta 899 px el desplazamiento usa nueve pasos.
+
+El bloque de lluvia completo pasa de 23 a 18 nodos y de veinte animaciones de caída a cinco. El fundido de 42 s de la nube de gotas sigue siendo común. El selector de la animación antes sobrescribía los retardos de las gotas. Ahora recibe el retardo y la curva de tiempo mediante variables.
+
+Con `SOLO='tarde de lluvia, paraguas' node tests/banco_rendimiento.mjs --rapido` en Chromium, la capa `par-lejos` registró 23 animaciones visibles antes del cambio y 7 después. Su tope sigue en 22. El conteo visible es una muestra y puede variar con la fase del fundido. Con todos los efectos la escena pasó de 842 a 837 nodos. El banco rápido comprueba límites, sin medir fotogramas por segundo.
+
+Los bloques 12 y 44 de `tests/test_ui.mjs` cuentan los trazos de las gotas. Se comprueban las veinte posiciones distintas, los cinco desfases y las seis posiciones que siguen visibles en modo tele.

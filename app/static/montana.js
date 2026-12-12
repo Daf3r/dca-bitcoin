@@ -6,7 +6,7 @@ import { volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, arbolHo
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
 import { sitiosPueblo, lugaresPueblo, TERRAZA, ANCHO_PERRO, COLA_PERRO, pueblo, llano, bordeLlano, enBorde, primerPlano, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
-import { OSOS, osos, sitioOsos, piesOsos, dentroDe, osoTu, CAJA_TU, K_OSO, PUNTAS_ESTIRA, PUNTAS_SOMBRERO, zetas, CAJA_ZETAS, plantado, etapaOsoNieve } from './arte-osos.js';
+import { OSOS, osos, sitioOsos, piesOsos, dentroDe, osoTu, planosCarpa, CAJA_TU, K_OSO, PUNTAS_ESTIRA, PUNTAS_SOMBRERO, zetas, CAJA_ZETAS, plantado, etapaOsoNieve } from './arte-osos.js';
 import { escalaValle, formaValle, sitiosValle, sitiosLadera, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, quebrada, pasoDelAgua, tule, vidaLago, orillaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
 const f1 = (n) => n.toFixed(1);
 /** (Campamento 39) Un círculo como subtrazo, redondeado como el `<circle>` de antes (centro y radio a una décima): para juntar muchos en un trazo. */
@@ -817,10 +817,16 @@ function caminar(h, v, t, antes) {
   caminando = { host: h, capa, fin: setTimeout(llega, 1000 * (n * 0.4 + 4)) }; // por si la animación no corre (pestaña oculta)
 }
 /** (Campamento 39, idea 125) A las 23:40 y a las 0:40 (`libro:cohetes`, cielo.js) se ponen o se quitan los cohetes de cada escena viva. */
-let oyeCohetes = false;
-function vigilarCohetes() {
-  if (oyeCohetes) return;
-  oyeCohetes = true;
+let oyeEscena = false;
+function vigilarNoches() {
+  if (oyeEscena) return;
+  oyeEscena = true;
+  window.addEventListener('libro:carpa', () => {
+    const noche = document.documentElement.dataset.nocheTu;
+    for (const g of document.querySelectorAll('g.tu-carpa')) {
+      g.innerHTML = planosCarpa(Number(g.dataset.escala), Number(g.dataset.banderines ?? 0), noche);
+    }
+  });
   window.addEventListener('libro:cohetes', () => {
     const C = window.libroCielo, puestos = Boolean(C?.cohetesPuestos?.(C.dia(), C.hora()));
     for (const g of document.querySelectorAll('g.cohetes')) if (puestos !== Boolean(g.firstElementChild)) rehacerCohetes(g, puestos);
@@ -1241,7 +1247,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   // (Campamento 22C) Navidad en la subida: luminarias a los dos lados del camino que se encienden hasta donde llegaste (las de más
   // arriba esperan apagadas) y, en «Tú», una corona de foquitos. Solo del 1 de diciembre al 6 de enero (el CSS las enseña).
   s += '<g class="v-navidad nav-sendero" id="m-nav-sendero"><path class="ns-off"/><path class="ns-glow"/><path class="ns-on ns-0"/><path class="ns-on ns-1"/><path class="ns-on ns-2"/></g>';
-  s += `<g id="m-osos"></g><g id="m-etapas"></g><g id="m-campos"></g><g class="efecto-ambiente huellas" id="m-huellas"></g><g class="eco" id="m-eco"></g><g class="yo" id="m-yo"><circle class="efecto-ambiente linterna" r="38" fill="url(#m-luz)"/><ellipse class="yo-halo" rx="13" ry="4.6" cy="0.5"/><circle class="v-navidad yo-nav yo-nav-0" r="12.8"/><circle class="v-navidad yo-nav yo-nav-1" r="12.8"/><circle class="v-navidad yo-nav yo-nav-2" r="12.8"/>${yoTu(ec, cumples.length > 0, { poses: true, ...(tocable && !pelicula ? { ...lleva, banderines: globalThis.window?.libroCielo?.costumbres?.banderines === false ? 0 : lleva.banderines ?? 0 } : {}) })}</g><g id="m-etiquetas"></g><g class="fx" id="m-fx"></g>`;
+  s += `<g id="m-osos"></g><g id="m-etapas"></g><g id="m-campos"></g><g class="efecto-ambiente huellas" id="m-huellas"></g><g class="eco" id="m-eco"></g><g class="yo" id="m-yo"><circle class="efecto-ambiente linterna" r="38" fill="url(#m-luz)"/><ellipse class="yo-halo" rx="13" ry="4.6" cy="0.5"/><circle class="v-navidad yo-nav yo-nav-0" r="12.8"/><circle class="v-navidad yo-nav yo-nav-1" r="12.8"/><circle class="v-navidad yo-nav yo-nav-2" r="12.8"/>${yoTu(ec, cumples.length > 0, { poses: true, noche: document.documentElement.dataset.nocheTu, ...(tocable && !pelicula ? { ...lleva, banderines: globalThis.window?.libroCielo?.costumbres?.banderines === false ? 0 : lleva.banderines ?? 0 } : {}) })}</g><g id="m-etiquetas"></g><g class="fx" id="m-fx"></g>`;
   // Reloj de sol (16A): sobre los pinos de adorno, pero detrás de los árboles de honor (antes sus piedras quedaban encima de las copas).
   const suelo = W < 1100 ? by - 4 : H * 0.93;
   s += relojDeSol(c.sx, suelo, W, Math.abs(suelo - pb.yg) < 10 * pb.u ? [pb.caja[0] - 6 * pb.u, pb.caja[2] + 6 * pb.u] : null); // 16A (y, desde el pulido, sin pisar la calle del pueblo)
@@ -1260,7 +1266,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   // (Campamento 39, idea 125) Los cohetes, solo en su hora (23:40–0:40): el resto de sus cuatro días, el grupo va vacío y se llena al llegar.
   // (`Cc`: el cielo, ya leído arriba con la luna)
   s += cohetes(W, suelo, W >= 1100 ? 1.6 : 1.25, altoCohete, Cc?.cohetesPuestos ? Cc.cohetesPuestos(Cc.dia(), Cc.hora()) : true);
-  vigilarCohetes();
+  vigilarNoches();
   // (30, idea 19) Se arma en una plantilla (inerte: sin estilos ni medidas), se le quita lo de otra temporada y entra ya podada.
   const plantilla = document.createElement('template');
   plantilla.innerHTML = s + '</g></svg>';
@@ -2362,7 +2368,15 @@ function colocar(sats, animado) {
   const go = estado.osos && host.querySelector('#m-osos');
   if (go) {
     const sin = altN < estado.osos.nieve - 1e-9;
-    if (sin !== go.classList.contains('sin-nieve')) { go.toggleAttribute('data-fundido', Boolean(animado)); go.classList.toggle('sin-nieve', sin); }
+    if (sin !== go.classList.contains('sin-nieve')) {
+      go.classList.toggle('sin-nieve', sin);
+      // El fundido dura solo esta aparición. Al rebobinar se corta de golpe y, al llegar,
+      // la escena queda igual aunque el precio haya hecho redibujar la montaña.
+      estado.fundidoOsos?.cancel();
+      estado.fundidoOsos = !sin && animado && !sinMovimiento()
+        ? go.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' })
+        : null;
+    }
   }
   luminarias(l);
   if (!animado) { etiquetar(p, sats); huellas(l); }

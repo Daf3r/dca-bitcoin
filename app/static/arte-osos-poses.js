@@ -11,7 +11,7 @@
 // (`cumple`: es un dato de la familia, no el calendario).
 import { PARTES } from './arte-osos.js';
 
-const { arco, elipse, canto, CAB, PIEZAS, CARA, interior, ROPA, BUFANDA, GORRO } = PARTES;
+const { arco, elipse, canto, CAB, familia, detalles, manos, ROPA, BUFANDA, GORRO, MOCHILA, CORREAS, PALO, EMPUÑADURA, HEBILLAS, BOTAS, SUELAS, LAZOS } = PARTES;
 const f1 = (n) => n.toFixed(1);
 const RAD = Math.PI / 180;
 const ESCALA = { grande: 1, chico: 0.7, mameluco: 0.84 };
@@ -33,12 +33,9 @@ const cantoBrazo = ([ax, ay], [bx, by], r, lado = 1) => {
   const ang = Math.atan2(by - ay, bx - ax) / RAD, nx = -Math.sin(ang * RAD) * lado, ny = Math.cos(ang * RAD) * lado, h = r * 0.55;
   return [[ax + nx * r, ay + ny * r], [bx + nx * r, by + ny * r], ...arco(bx, by, r, r, ang + 90 * lado, ang, 3).slice(1), [bx + nx * (r - h), by + ny * (r - h)], [ax + nx * (r - h), ay + ny * (r - h)]];
 };
-const OJOS = CARA.rasgos.slice(1, 5), NARIZ = CARA.rasgos[0], HOCICO = CARA.hocico[0], MANITAS = CARA.hocico.slice(1, 3);
-/** Ojos cerrados: dos medias lunas finas, curvas hacia abajo (dormido) o hacia arriba (contento). */
-const ojosCerrados = (feliz = false) => OJOS.slice(0, 2).map((o) => {
-  const cx = o.reduce((a, p) => a + p[0], 0) / o.length, cy = o.reduce((a, p) => a + p[1], 0) / o.length + 0.2;
-  return feliz ? canto(cx, cy + 0.6, 1.05, 0.9, 200, 340, 0.36, 5) : canto(cx, cy - 0.5, 1.05, 0.9, 20, 160, 0.36, 5);
-});
+const ojosCerrados = (cara, feliz = false) => feliz
+  ? cara.centros.map(([x, y]) => canto(x, y + 0.8, 1.05, 0.9, 200, 340, 0.36, 9))
+  : cara.dormido;
 /** Una zeta llena (de dormir), con su esquina abajo a la izquierda en (x, y) y alto `h`. */
 const zeta = (x, y, h) => { const w = h * 0.9, t = h * 0.22; return [[x, y - h], [x + w, y - h], [x + w, y - h + t], [x + t * 1.4, y - t], [x + w, y - t], [x + w, y], [x, y], [x, y - t], [x + w - t * 1.4, y - h + t], [x, y - h + t]]; };
 /** Un signo de pregunta lleno (estar confundido), centrado arriba en (x, y), alto `h`: el gancho, el palito y el punto. */
@@ -52,14 +49,20 @@ const chispa = (x, y, r) => [[x, y - r], [x + r * 0.26, y - r * 0.26], [x + r, y
  * del cuerpo: va en `pl.aparte` (el brazo que saluda, que se mueve solo). `sueno`: de madrugada cierra los ojos y le salen sus zetas
  * (el que está despierto); `cumple`: el gorrito del grande en vez del gorro de Navidad. Devuelve { tono: [puntos…] }.
  */
-function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true, sueno = true, cumple = false } = {}) {
+function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true, sueno = true, cumple = false, botas = false } = {}) {
   const pl = { aparte: {} };
   const add = (tono, pts, a = pl) => sumar(a, tono, pts);
   const cab = (pts) => (cabeza ? girar(pts, cabeza) : pts);
   // Orejas, mejillas y almohadillas cambian con la postura. Las orejas
   // acompañan el giro de cabeza y los pies se quedan en el suelo.
-  CARA.hocico.slice(3).forEach((pts) => add('hocico', pts[0][1] < -10 ? cab(pts) : pts));
-  for (const [tono, pts, gira] of PIEZAS) add(tono, gira ? cab(pts) : pts);
+  const { piezas, cara, interior } = familia[quien];
+  for (const pts of [...interior, ...cara.mejillas]) add('hocico', cab(pts));
+  if (botas) {
+    for (const pts of BOTAS) add('palo', pts);
+    for (const pts of SUELAS) add('rasgos', pts);
+    for (const pts of LAZOS) add('hocico', pts);
+  } else for (const pts of detalles) add('hocico', pts);
+  for (const [tono, pts, gira] of piezas) add(tono, gira ? cab(pts) : pts);
   for (const [tono, pts] of ROPA[quien] || []) add(tono, pts);
   if (quien !== 'grande') for (const pts of BUFANDA) add('bufanda', pts); // el grande no: ya lleva su cinta
   // Brazos: el iluminado en luz con su canto; el de la sombra, en el tono medio (en el de sombra se fundía con la media luna de la cabeza
@@ -74,18 +77,17 @@ function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true
       for (const i of [-1, 0, 1]) add('hocico', elipse(a[0] + i * r * 0.52, a[1] - r * (i ? 0.35 : 0.57), r * 0.2, r * 0.23, 8), dest);
     } else add('hocico', elipse(a[0], a[1], r * 1.08, r, 12), dest);
   }
-  add('hocico', cab(HOCICO));
-  if (manitas && !brazos.length) for (const m of MANITAS) add('hocico', m);
-  add('rasgos', cab(NARIZ));
-  for (const curva of CARA.rasgos.slice(5)) add('rasgos', cab(curva));
-  if (ojos === 'abiertos' || ojos === 'abajo') for (const o of OJOS) add('ojos', cab(ojos === 'abajo' ? mover(o, 0, 0.7) : o));
-  else for (const o of ojosCerrados(ojos === 'feliz')) add('ojos-cerrados', cab(o));
+  add('hocico', cab(cara.hocico));
+  if (manitas && !brazos.length) for (const m of manos) add('hocico', m);
+  for (const curva of cara.boca) add('rasgos', cab(curva));
+  if (ojos === 'abiertos' || ojos === 'abajo') for (const o of cara.pupilas) add('ojos', cab(ojos === 'abajo' ? mover(o, 0, 0.7) : o));
+  else for (const o of ojosCerrados(cara, ojos === 'feliz')) add('ojos-cerrados', cab(o));
   if (quien === 'grande' && ojos === 'abiertos') {
     const cejas = [canto(-3.08, -14.62, 1.14, 0.73, 195, 302, 0.35, 7), canto(3.93, -14.74, 1, 0.64, 232, 338, 0.31, 7)];
     for (const c of cejas) add('ojos', cab(c));
   }
   // De madrugada, los que están despiertos cierran los ojos (el CSS cambia unos por otros) y les salen dos zetas.
-  if (sueno && (ojos === 'abiertos' || ojos === 'abajo')) { for (const o of ojosCerrados(false)) add('ojos-zz', cab(o)); add('zz', zeta(7.2, -17.2, 2.2)); add('zz', zeta(9.9, -20.8, 2.8)); }
+  if (sueno && (ojos === 'abiertos' || ojos === 'abajo')) { for (const o of ojosCerrados(cara)) add('ojos-zz', cab(o)); add('zz', zeta(7.2, -17.2, 2.2)); add('zz', zeta(9.9, -20.8, 2.8)); }
   if (cumple && quien === 'grande') add('gorro', cab(GORRO));
   else if (quien === 'grande') {
     // El gorro de Navidad del grande (el chico y el del mameluco llevan su bufanda): rojo, con su borde y su pompón blancos.
@@ -157,16 +159,22 @@ const POSES = {
     sumar(pl, 'tapa', [[-6.6, -6.9], [0, -5.7], [6.6, -6.9], [6.8, -1.5], [0, -0.4], [-6.8, -1.5]]);
     sumar(pl, 'papel', [[-6, -6.4], [-0.35, -5.3], [-0.35, -1.0], [-6.1, -2.0]], [[0.35, -5.3], [6, -6.4], [6.1, -2.0], [0.35, -1.0]]);
     sumar(pl, 'pliegue', [[-5.1, -5.2], [-1.2, -4.5], [-1.2, -4.1], [-5.1, -4.8]], [[-5.1, -3.8], [-1.2, -3.1], [-1.2, -2.7], [-5.1, -3.4]], [[1.2, -4.5], [5.1, -5.2], [5.1, -4.8], [1.2, -4.1]]);
+    sumar(pl, 'cinta', [[2.47, -5.78], [3.24, -5.91], [3.4, -3.31], [3, -3.49], [2.6, -3.07]]);
+    sumar(pl, 'chispa', [[1.18, -2.18], [2.51, -3.47], [3.17, -3.01], [3.97, -4.04], [5.09, -2.83]]);
     sumar(pl, 'hocico', elipse(-6.6, -4.2, 1.6, 1.5, 9), elipse(6.7, -4.4, 1.6, 1.5, 9));
     return [grupo('grande', pl, 0, 0, 1)];
   },
   /** Con su mochila y un palito, al pie del camino («Tu historia» sin compras: la historia es un ascenso). */
   mochila: (o) => {
-    const pl = oso('grande', { ...o, brazos: [{ de: HOMBRO.luz, a: [7.4, -6.2] }] });
+    const pl = oso('grande', { ...o, botas: true, brazos: [{ de: HOMBRO.luz, a: [7.4, -6.2] }] });
     // La mochila asoma detrás del hombro en sombra: un bulto redondeado con su solapa, y las correas naranjas por delante.
-    sumar(pl, 'mochila', [...arco(-7.4, -10.6, 2.6, 2.2, 180, 300, 5), [-4.2, -12.2], [-3.8, -4.4], ...arco(-6.6, -4.6, 2.8, 2, 0, 160, 5)]);
-    sumar(pl, 'parche', [[-4.2, -10.4], [-2.6, -10.6], [-1.4, -3.2], [-2.8, -3]], [[2.6, -10.6], [4.2, -10.4], [2.8, -3], [1.4, -3.2]]);
-    sumar(pl, 'palo', [[7.6, -15.6], [8.4, -15.6], [7.6, 0.4], [6.8, 0.4]]);
+    sumar(pl, 'mochila', MOCHILA);
+    sumar(pl, 'parche', ...CORREAS);
+    sumar(pl, 'palo', PALO, ...EMPUÑADURA, ...HEBILLAS);
+    // La manta enrollada, el broche y el bolsillo lateral de la mochila.
+    sumar(pl, 'marino', [[-10, -8.52], [-7.94, -8.13], [-7.93, -6.77], [-9.96, -7.27]]);
+    sumar(pl, 'cinta', [...arco(-8.91, -12.74, 1.67, 1.56, 90, 270, 9), [-5.95, -14.3], [-6.29, -11.18]]);
+    sumar(pl, 'papel', canto(-8.96, -12.7, 1.15, 1.05, 18, 341, 0.44, 14), elipse(-8.95, -7.55, 0.33, 0.33));
     return [grupo('grande', pl, 0, 0, 1)];
   },
   /** Los tres saludando (la bienvenida de quien solo mira, «Así va el libro»). El brazo del grande va aparte: es el que se mueve. */
@@ -182,7 +190,8 @@ const POSES = {
     const pl = oso('grande', { ...o, manitas: false });
     sumar(pl, 'papel', girar([[-4.6, -7.6], [4.6, -7.6], [4.6, -2.2], [-4.6, -2.2]], -6, [0, -5]));
     sumar(pl, 'pliegue', girar([[-4.6, -7.6], [0, -4.6], [4.6, -7.6], [4.6, -7.0], [0, -4.0], [-4.6, -7.0]], -6, [0, -5]));
-    sumar(pl, 'chispa', girar(elipse(0, -4.4, 1.05, 1.05, 9), -6, [0, -5]));
+    sumar(pl, 'cinta', elipse(0, -4.4, 1.22, 1.22, 16));
+    sumar(pl, 'chispa', elipse(0, -4.4, 0.89, 0.89, 14), chispa(0, -4.4, 0.71).reverse());
     sumar(pl, 'hocico', elipse(-4.8, -4.2, 1.5, 1.4, 9), elipse(4.9, -5.2, 1.5, 1.4, 9));
     return [grupo('grande', pl, 0, 0, 1)];
   },
@@ -234,8 +243,12 @@ export function pose(nombre, { tam = 96, cumple = false, plantar = true } = {}) 
 export function teleferico({ tam = 78 } = {}) {
   const cabeza = (quien, x, y, s) => {
     const pl = {};
-    for (const [tono, pts, gira] of PIEZAS) if (gira) sumar(pl, tono, pts);
-    sumar(pl, 'hocico', HOCICO, ...interior); sumar(pl, 'rasgos', NARIZ, ...CARA.rasgos.slice(5)); sumar(pl, 'ojos', ...OJOS); sumar(pl, 'ojos-zz', ...ojosCerrados(false));
+    const { piezas, cara, interior } = familia[quien];
+    for (const [tono, pts, gira] of piezas) if (gira) sumar(pl, tono, pts);
+    sumar(pl, 'hocico', cara.hocico, ...interior, ...cara.mejillas);
+    sumar(pl, 'rasgos', ...cara.boca);
+    sumar(pl, 'ojos', ...cara.pupilas);
+    sumar(pl, 'ojos-zz', ...ojosCerrados(cara));
     return grupo(quien, pl, x, y, s);
   };
   const ventana = [[-12.4, -10.6], [12.4, -10.6], [12.4, -1.6], [-12.4, -1.6]];
@@ -325,4 +338,29 @@ export function osito(nombre, { tam = 28 } = {}) {
   const svg = svgDe(nombre, partes, tam, null);
   const vb = /viewBox="([^"]+)"/.exec(svg)[1].split(' ').map(Number), k = tam / vb[3];
   return { svg: svg.replace('class="oso-ilu oso-pose-', 'class="oso-ilu osito osito-'), ancho: Math.round(vb[2] * k), alto: tam, ancla: [(ancla[0] - vb[0]) * k, (ancla[1] - vb[1]) * k] };
+}
+
+// La orilla del mapa. Una sola pose por franja horaria. Las patas descansan
+// sobre la misma línea aunque el plano se refleje al cruzar el lago.
+export function campistas(actividad) {
+  const enSitio = (quien, x, y, tam, opciones) =>
+    grupo(quien, oso(quien, { sueno: false, ...opciones }), x, y, tam).svg;
+  switch (actividad) {
+    case 'cafe':
+      return enSitio('mameluco', 45, 67, 1.95, { cabeza: -6, ojos: 'feliz', manitas: false });
+    case 'lectura':
+      return `<g transform="translate(45 67) scale(1.93)">${POSES.lee({ sueno: false })[0].svg}</g>`;
+    case 'lluvia':
+      return enSitio('chico', 47, 68, 1.65, { cabeza: -9, brazos: [{ de: HOMBRO.sombra, a: [-6.2, -4.8], lado: 'sombra' }] });
+    case 'fogata':
+      return enSitio('mameluco', 44, 65, 1.84, { cabeza: 13, ojos: 'dormido' })
+        + enSitio('chico', 62, 68, 1.41, { cabeza: -16, ojos: 'dormido' });
+    case 'merienda':
+      return enSitio('grande', 40, 64, 1.93, { cabeza: 10, ojos: 'feliz' })
+        + enSitio('chico', 62, 67, 1.44, { cabeza: -12, brazos: [{ de: HOMBRO.sombra, a: [-6.6, -5], lado: 'sombra' }] });
+    case 'mariposa':
+      return enSitio('chico', 42, 67, 1.75, { cabeza: -13, brazos: [{ ...SALUDO, aparte: true }] });
+    default:
+      return '';
+  }
 }

@@ -309,9 +309,9 @@
     // (Campamento 56) La cumbre y «Tú», a tu ritmo (con `false`, como antes).
     baul: true, // 267 · junto a los osos de la cumbre, un solo objeto a la vez (con `false`, lo plantado de antes: todo lo del día a la vez)
     chocolate: true, // 268 · el día que una compra cruza una etapa por primera vez, tres tacitas junto a los osos hasta la medianoche
-    banderines: true, // 269 · de noche, un banderín en el cordel de la carpa de «Tú» por cada 25 compras, hasta doce (sin dibujo aún)
+    banderines: true, // 269 · de noche, un banderín en el cordel de la carpa de «Tú» por cada 25 compras, hasta doce
     semanaCumbre: true, // 271 · los días libres del baúl: lunes un libro, miércoles naipes, viernes un termo, domingo binoculares (67b: dibujados, `montana.js: objetoSemana`)
-    nochesTu: true, // 272 · la carpa de «Tú» según la noche: luna llena, tras la lluvia, lunes leyendo, jueves calcetines (sin dibujo aún)
+    nochesTu: true, // 272 · la carpa de «Tú» según la noche: luna llena, tras la lluvia, lunes leyendo, jueves calcetines
     // (Campamento 60) El nodo de la casa (solo si hay nodo: `MEMPOOL_URL`). Con `false`, la campana no toca con los bloques (la tarjeta sigue).
     bloque: true, // N1 · con cada bloque de la red, un toque de la campana de la torre (la luz del arco y un par de arcos); lo raro, con sus luces
   };
@@ -1248,9 +1248,8 @@
    * (Campamento 56, idea 272) Las noches de «Tú»: la carpa (191) no es igual cada noche. De la más rara a la más común, una a la vez:
    * `luna` (la noche de luna llena: «Tú» sentado fuera, mirándola), `lluvia` (la noche después de una tarde de lluvia: la carpa cerrada y
    * el capote colgado del palito), `leyendo` (la noche del lunes: su silueta leyendo dentro) y `calcetines` (la del jueves: sus
-   * calcetines tendidos). '' si no acampa o si ninguna. La noche es la de su fecha (`nocheDe`: de 0:00 a 5:00, la del día antes). **Sin
-   * dibujo todavía** (las cuatro: fila del 65): cielo.js deja `html[data-noche-tu]` y el CSS no enseña nada aún. La luz de la carpa no
-   * cambia nunca (no dice si se anotó).
+   * calcetines tendidos). '' si no acampa o si ninguna. La noche es la de su fecha (`nocheDe`: de 0:00 a 5:00, la del día antes).
+   * La luz es decorativa y no indica si se anotó.
    */
   function nocheDeTu(f, h) {
     if (!COSTUMBRES.nochesTu || !/^\d{4}-\d{2}-\d{2}$/.test(f ?? '') || !TU[0].cuando(f, h)) return '';
@@ -1523,9 +1522,12 @@
     // (Campamento 48) Las poses de «Tú» (acampa, de espaldas, con capote); la fiesta del hito también lo despierta.
     const pt = fiestaHitoViva ? '' : poseTu(d, h);
     if (pt) raiz.dataset.tu = pt; else delete raiz.dataset.tu;
-    // (Campamento 56, 272) La noche de «Tú» (solo mientras acampa); aparte de `data-tu`, que lee el director. Sin dibujo aún: nada se ve.
+    // (Campamento 56, 272) La noche de «Tú» (solo mientras acampa); aparte de `data-tu`, que lee el director.
     const nt = fiestaHitoViva ? '' : nocheDeTu(d, h);
-    if (nt) raiz.dataset.nocheTu = nt; else delete raiz.dataset.nocheTu;
+    if (nt !== (raiz.dataset.nocheTu ?? '')) {
+      if (nt) raiz.dataset.nocheTu = nt; else delete raiz.dataset.nocheTu;
+      if (typeof window.dispatchEvent === 'function' && typeof Event === 'function') window.dispatchEvent(new Event('libro:carpa'));
+    }
     // (Campamento 45) Las vacas echadas a mediodía y la garza en la otra orilla por la tarde (poses quietas: nada se redibuja).
     const pv = poseValle(d, h);
     if (pv) raiz.dataset.valle = pv; else delete raiz.dataset.valle;

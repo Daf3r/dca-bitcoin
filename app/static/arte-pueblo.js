@@ -294,6 +294,13 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   const charcos = []; // charcos de luz en el suelo (de noche): [x, y, radio]
   // La calle: tierra apisonada delante de las casas, de la iglesia al final del pueblo.
   add('calle', poli([[sit.x0 - 2 * u, yg + 0.4 * u], [sit.xFin + 2 * u, yg + 0.4 * u], [sit.xFin + 6 * u, yg + 5.6 * u], [sit.x0 - 6 * u, yg + 5.6 * u]]));
+  // Adoquines sueltos en el borde de tierra, entre las puertas y
+  // los peatones. No cambian las posiciones de los vecinos ni las casas.
+  const piedras = azar(609);
+  for (let x = sit.x0; x < sit.xFin - 3 * u; x += (4 + piedras() * 7) * u) {
+    const y = yg + (0.91 + piedras() * 4.4) * u;
+    add('plaza', poli([[x, y], [x + 0.48 * u, y - 0.37 * u], [x + 2.5 * u, y - 0.4 * u], [x + 2.92 * u, y], [x + 1.3 * u, y + 0.14 * u]]));
+  }
   // ---- una casa: frente (la pared larga, de cara), su hastial (al lado del astro), el tejado de teja, el alero y la puerta.
   // (Campamento 53C) Lo que cada año deja (243, 247 y 248: cielo.js, `obrasDelPueblo`): el color de las casas del frente que se pintaron,
   // la media pared del segundo día de obra (un trazo más, del color nuevo, entre las fachadas y los hastiales) y el mural de la escuela
@@ -689,7 +696,7 @@ export function llano(geo) {
  */
 export function campos({ borde, yAbajo, x0 = -6, x1, k = 1, vx, evitar = null, ancho = Infinity, techoPueblo = -Infinity, lago = null }) {
   const rnd = azar(83);
-  const semillas = azar(301);
+  const semillas = azar(301), ramas = azar(532), hojas = azar(110);
   let flores = '', espigas = '';
   const tono = ['', '', '', ''];
   let surco = '', copa = '', copaL = '', tronco = '', loma = '';
@@ -714,11 +721,28 @@ export function campos({ borde, yAbajo, x0 = -6, x1, k = 1, vx, evitar = null, a
         if (alto < 5 * k) continue;
         const cx = inclina(x, j) * (1 - u) + inclina(x, j + 1) * u;
         const cy = yF(j, x) + u * alto;
-        if (t === 0 || t === 1) flores += elipse(cx, cy, k * 1.25, k * 0.8);
-        else espigas += poli([[cx - 2 * k, cy], [cx + k, cy - 2 * k], [cx, cy]]);
+        const h = (0.68 + 0.16 * j + 0.62 * hojas()) * k;
+        if (t === 0 || t === 1) {
+          // Dos hojas en el mismo plano que el seto y la flor a contraluz.
+          const tallo = cy + h;
+          copa += poli([[cx, tallo], [cx - 2 * h, cy - h], [cx - 0.5 * h, cy - 0.6 * h], [cx, cy], [cx + 2 * h, cy - 0.7 * h], [cx + h, cy + 0.7 * h]]);
+          flores += elipse(cx, cy - 0.82 * h, 0.93 * h, 0.84 * h);
+        } else {
+          // Al mover el sol, el brillo se desplaza por encima del surco.
+          espigas += poli([[cx - 1.8 * h, cy], [cx + 0.5 * h, cy - 2 * h], [cx, cy - 0.46 * h], [cx + 2.6 * h, cy - 1.32 * h], [cx + h, cy]]);
+        }
       }
       // Surcos: en las parcelas aradas y en las de la época, rayas que siguen la loma.
       if (t >= 2) for (const s of [0.35, 0.7]) surco += `M${curva(j, a + 3 * k, b - 3 * k).map(([x, y]) => P([x + (x - vx) * 0.22 * (fr[j] + (fr[j + 1] - fr[j]) * s), y + (yF(j + 1, x) - y) * s])).join('L')}`;
+      // Hileras cortas de siembra que se abren hacia la cámara.
+      if (t < 2) {
+        for (let x = a + 6 * k; x < b - 3 * k; x += (8 + 3 * j) * k) {
+          const y = yF(j, x), alto = yF(j + 1, x) - y;
+          if (alto < 8 * k) continue;
+          const px = inclina(x, j), salida = inclina(x, j + 1) - px;
+          surco += `M${P([px + salida * 0.11, y + alto * 0.11])}q${P([salida * 0.6 - k, alto * 0.46])} ${P([salida * 0.8, alto * 0.77])}`;
+        }
+      }
       // La milpa: la parcela de delante más ancha. (Pulido del paisaje bajo) Con `evitar` (el pueblo, [x0, x1]), primero las de delante
       // que quedan fuera de él y dentro de la pantalla; si no hay, una de la franja de atrás que quede entera por encima de sus tejados
       // (`techoPueblo`, al pie del bosque); si tampoco, no hay milpa en ese tamaño. Detrás de las casas, sus matas salían entre los
@@ -750,12 +774,18 @@ export function campos({ borde, yAbajo, x0 = -6, x1, k = 1, vx, evitar = null, a
       for (let x = x0 + rnd() * 20 * k; x < x1; x += (11 + rnd() * 16) * k) {
         if (rnd() < 0.3) continue;
         const cx = inclina(x, j), cy = yF(j, x) - 1 * k, r = (3 + rnd() * 1.8) * k * (0.8 + fr[j] * 0.35);
-        tronco += `M${P([cx, cy])}l0 ${f1(r * 1.1)}`;
-        // Grupos de hojas, con una segunda copa algo más alta hacia la luz.
-        for (const [u, v, tam] of [[-0.67, -0.1, 0.78], [0.74, -0.12, 0.86], [0, -0.51, 1.04]]) {
-          const px = cx + u * r, py = cy + v * r;
-          copa += elipse(px, py, tam * r, tam * r);
-          copaL += elipse(px + r * 0.21, py - r * 0.3, tam * r * 0.69, tam * r * 0.51);
+        const alto = ramas() > 0.68, lado = ramas() > 0.5 ? 1 : -1;
+        const h = alto ? 2.15 : 1.18, pico = cy - (h - 1.2) * r;
+        tronco += `M${P([cx, cy + 1.1 * r])}L${P([cx, pico])}l${P([lado * r * 0.73, -0.77 * r])}`;
+        surco += `M${P([cx, cy + r])}l${P([-1.35 * r, 0.21 * r])}`;
+        // Unas copas se abren en abanico y otras suben en punta. El
+        // generador de ramas es independiente de las parcelas y la milpa.
+        const grupo = alto ? [[-0.43, -0.4, 0.68], [0.55, -0.15, 0.71], [0.04, -1.17, 0.79]]
+          : [[-0.78, -0.27, 0.73], [0.75, -0.1, 0.83], [-0.09, -0.79, 1.05]];
+        for (const [u, v, tam] of grupo) {
+          const px = cx + lado * u * r, py = pico + v * r, rx = r * tam, ry = rx * (alto ? 1.48 : 0.93);
+          copa += elipse(px, py, rx, ry);
+          copaL += elipse(px + r * 0.18, py - ry * 0.26, rx * 0.76, ry * 0.63);
         }
       }
     }

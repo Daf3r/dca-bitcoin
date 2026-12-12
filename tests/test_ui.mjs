@@ -206,7 +206,7 @@ const PESOS = [
   ['pulido final (cliente): Gráficos sin el', 26], // 10 comprobaciones
   ['sesiones y operación (campamento 8, 3/4)', 20], // 16 comprobaciones
   ['tu eco y tus números (campamento 11)', 70], // 26 comprobaciones
-  ['campamento 12: El Salvador en la escena', 49], // 24 comprobaciones
+  ['campamento 12: El Salvador en la escena', 49], // 25 comprobaciones
   ['Tu historia en objetos: tronco, constela', 35], // 25 comprobaciones
   ['campamento 13C: estratos, partitura, pas', 50], // 42 comprobaciones
   ['campamento 14: pestañas (Resumen · Gráfi', 39], // 79 comprobaciones
@@ -221,7 +221,7 @@ const PESOS = [
   ['campamentos (arte) y campamento 21: hito', 13], // 29 comprobaciones
   ['campamento 19: la familia (escuchar el D', 94], // 63 comprobaciones
   ['campamento 20: cada cosa en su sitio', 297], // 157 comprobaciones
-  ['campamento 21: etapas más cercanas', 151], // 129 comprobaciones
+  ['campamento 21: etapas más cercanas', 151], // 135 comprobaciones
   ['campamento 21B: la tele de la sala (tarj', 306], // 113 comprobaciones
   ['tele: el saldo contra la montaña (pulido', 275], // 103 comprobaciones (campamento D: con la app a 1920)
   ['campamento D: la pantalla grande a 1920', 45], // 10 comprobaciones (estimado)
@@ -260,7 +260,7 @@ const PESOS = [
   ['campamento 53C: historias de varios dí', 40], // 12 comprobaciones (estimado: como el 44)
   ['campamento 54: la memoria del día (los', 30], // 12 comprobaciones (medido el 1 dic 2026: 26 s; se deja en 30 para no mover el reparto de las partes)
   ['campamento 55: encuentros raros y vis', 80], // 14 comprobaciones (medido el 1 dic 2026: 79 s; seis tamaños, doce momentos cada uno)
-  ['campamento 56: la cumbre y «Tú», a tu', 170], // 22 comprobaciones (medido el 1 dic 2026: 171 s; seis tamaños, once días cada uno, y siete cargas de la regla de oro)
+  ['campamento 56: la cumbre y «Tú», a tu', 170], // 25 comprobaciones (medido el 1 dic 2026: 171 s; seis tamaños, once días cada uno, y siete cargas de la regla de oro)
   ['campamento 57: el osezno de capa verde', 40], // 6 comprobaciones (estimado: tres tamaños, siete momentos)
   ['campamento 40: el día entero del pueblo', 202], // 37 comprobaciones (medido el 25 nov 2026)
   ['campamento 52: vecinos con oficio', 111], // 22 comprobaciones (medido el 25 nov 2026)
@@ -3183,7 +3183,18 @@ try {
 
       // Época lluviosa por la tarde: llovizna (20 gotas) y nubes más bajas; de noche no llueve.
       r = await ent(navegador, sAnio, ADMIN, { hora: 15 }, con('2026-07-10'));
-      eq([await cs(r.p, '.clima-lluvia', 'display'), await r.p.locator('.gota').count(), await cs(r.p, '.aire-seco', 'display'), (await cs(r.p, '.nube.n1', 'translate')) !== 'none'], ['inline', 20, 'none', true], 'época lluviosa por la tarde: llovizna y nubes más bajas');
+      const lluvia = await r.p.locator('.gotas .gota').evaluateAll((fases) => {
+        // Una M por gota. Contarlas por posición impide que dos gotas superpuestas cuenten dos veces.
+        const trazos = fases.flatMap((g) => [...g.querySelectorAll('path')]);
+        const contar = () => new Set(trazos.filter((e) => getComputedStyle(e).display !== 'none').flatMap((e) => e.getAttribute('d').match(/M[^M]+/g))).size;
+        const retrasos = fases.flatMap((g) => g.getAnimations().filter((a) => a.animationName === 'gota').map((a) => a.effect.getTiming().delay));
+        const gotas = contar(), raiz = document.documentElement;
+        raiz.setAttribute('data-tv', '');
+        try { return { gotas, tele: contar(), retrasos }; }
+        finally { raiz.removeAttribute('data-tv'); }
+      });
+      eq([await cs(r.p, '.clima-lluvia', 'display'), lluvia.gotas, await cs(r.p, '.aire-seco', 'display'), (await cs(r.p, '.nube.n1', 'translate')) !== 'none'], ['inline', 20, 'none', true], 'época lluviosa por la tarde: llovizna y nubes más bajas');
+      eq([lluvia.tele, lluvia.retrasos], [6, [0, -220, -440, -660, -880]], 'la lluvia conserva las seis gotas de la tele y las cinco fases de caída');
       await r.ctx.close();
       r = await ent(navegador, sAnio, ADMIN, { hora: 23 }, con('2026-07-10'));
       eq(await cs(r.p, '.clima-lluvia', 'display'), 'none', 'época lluviosa: de noche no llueve');
@@ -5371,6 +5382,20 @@ try {
       });
       ok(await viajero(), '83·mapa: la mochila señala el avance del primer escalón');
       ok(/del camino a 1\.25M sats$/.test(t.aria), `21·próxima: el anillo habla de la etapa cercana («${t.aria}»)`);
+      await a.p.locator('#tramo').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await a.p.waitForSelector('#t-refugio[data-casa="mirador"] .tr-fuego');
+      const separar = () => a.p.evaluate(() => {
+        const mapa = document.querySelector('.tr-valle');
+        const r = mapa.querySelector('.tr-escena').getBoundingClientRect(), p = mapa.querySelector('.oso-pose-mochila').getBoundingClientRect();
+        return (r.right < p.left || p.right < r.left) && mapa.querySelectorAll('.tr-escena').length === 1 && mapa.hasAttribute('data-visible');
+      });
+      ok(await separar(), '83 · el viajero y los dos oseznos de la fogata tienen su propio espacio');
+      await a.p.evaluate(() => window.libroCielo.fijarHora(6));
+      await a.p.waitForSelector('#t-refugio[data-actividad="cafe"] .tr-taza');
+      ok(await separar() && await viajero(), '83 · cambia la pose al amanecer y la mochila se mantiene en su posición');
+      await a.p.evaluate(() => { window.libroCielo.fijarHora(22); window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); });
+      await a.p.waitForFunction(() => !document.querySelector('.tr-valle').hasAttribute('data-visible'));
+      ok(await a.p.evaluate(() => [...document.querySelectorAll('.tr-valle *')].every((el) => !el.getAnimations().some((anim) => anim instanceof CSSAnimation && anim.playState === 'running'))), '83 · al salir de pantalla el mapa deja de animarse');
       // ---- Cruzar una etapa intermedia: celebración ligera (sin lacre, sin cometa ni bandera plantada) y la marca se enciende
       await a.p.evaluate(() => window.scrollTo(0, 0));
       await a.p.click('#anotar'); await a.p.waitForTimeout(400);
@@ -5417,6 +5442,15 @@ try {
       await cr.ctx.close();
       // ---- La escalerita para quien solo mira, sin tuteo; y en 320 px con letra muy grande, sin desbordes
       const l = await ent(sAnio, LECTOR, { hora: 15, viewport: { width: 320, height: 640 } }, conLocal([['libro.letra', 'muy-grande']]));
+      await l.p.locator('.tr-valle').scrollIntoViewIfNeeded();
+      await l.p.waitForSelector('.tr-valle[data-visible] .tr-escena');
+      const margen = await l.p.evaluate(() => {
+        const mapa = document.querySelector('.tr-valle').getBoundingClientRect();
+        const refugio = document.querySelector('.tr-escena').getBoundingClientRect();
+        const mochila = document.querySelector('.tr-viajero svg').getBoundingClientRect();
+        return refugio.left - (mapa.left + mapa.width / 2 + mochila.width / 2);
+      });
+      ok(margen >= 5, '83 · con 320 px queda espacio para la mochila y el hueco entre etapas al pasar por el centro');
       const lt = await l.p.evaluate(() => ({ txt: document.getElementById('t-pasos-t').textContent, ritmo: document.getElementById('t-ritmo').textContent, esc: document.getElementById('t-esc').getBoundingClientRect().width, caja: document.getElementById('tramo').getBoundingClientRect().width, sw: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
       ok(/^Etapa \d de 6 del tramo de 1M a 2\.5M sats$/.test(lt.txt) && !tuteo.test(lt.txt) && lt.esc > 0 && lt.esc <= lt.caja && lt.sw <= 0, `21·próxima: lectora, 320 px y letra muy grande (${JSON.stringify(lt)})`);
       await l.ctx.close();
@@ -8289,7 +8323,8 @@ try {
       return {
         turno: raiz.dataset.turno ?? '', mueve: raiz.dataset.mueve ?? '', lluvia: raiz.hasAttribute('data-lluvia'), canicula: raiz.hasAttribute('data-canicula'), cerco: raiz.hasAttribute('data-cerco'),
         desc: host.querySelector('#m-desc')?.textContent ?? '', malos, grupos: host.querySelectorAll('.v-vecinos').length, pelota: host.querySelectorAll(':scope > svg.v-actor-pelota').length,
-        gotas: host.querySelectorAll('.clima-lluvia .gota').length, capote: host.querySelectorAll('.tu-lluvia').length, paraguasCumbre: host.querySelectorAll('.c-lluvia').length,
+        gotas: [...host.querySelectorAll('.clima-lluvia .gota path')].reduce((n, e) => n + (e.getAttribute('d').match(/M/g) || []).length, 0),
+        capote: host.querySelectorAll('.tu-lluvia').length, paraguasCumbre: host.querySelectorAll('.c-lluvia').length,
         seco: seco ? getComputedStyle(seco).display : null, halo: halo ? `${getComputedStyle(halo).transform} ${getComputedStyle(halo).strokeOpacity}` : '',
         anima: document.getAnimations().filter((a) => a.playState === 'running' && vecinas.some((v) => v.contains(a.effect?.target ?? null)) || a.effect?.target?.closest?.('.halo')).length,
         nodos: host.querySelectorAll('*').length,
@@ -8523,11 +8558,19 @@ try {
         ok(t.consola.length === 0, `56 a ${w} px: consola limpia (${t.consola.slice(0, 2)})`);
         await t.ctx.close();
       }
-      // (272, 269) Las noches de «Tú» y su cordel quedan dichos (sin dibujo aún: nada visible cambia).
+      // (272, 269) Las noches de «Tú» y el cordel de la carpa.
       const t = await entrar(navegador, anio, ADMIN, { hora: 23, viewport: { width: 390, height: 844 } }, conLs({ 'libro.dia': '2027-02-08' }));
       await cerrar(t.p);
       const noche = await t.p.evaluate(() => ({ tu: document.documentElement.dataset.tu, noche: document.documentElement.dataset.nocheTu ?? '', ban: document.querySelector('#montana .tu-carpa')?.dataset.banderines ?? '' }));
-      ok(noche.tu === 'carpa' && noche.noche === 'leyendo' && Number(noche.ban) >= 1, `56 (272, 269): el lunes de noche «Tú» acampa leyendo y su carpa dice cuántos banderines lleva, sin dibujo aún (${JSON.stringify(noche)})`);
+      ok(noche.tu === 'carpa' && noche.noche === 'leyendo' && Number(noche.ban) >= 1, `56 (272, 269): el lunes de noche «Tú» acampa leyendo y su carpa indica cuántos banderines lleva (${JSON.stringify(noche)})`);
+      const carpa = await t.p.evaluate(() => {
+        const g = document.querySelector('#montana .tu-carpa'), lunes = g.innerHTML;
+        window.libroCielo.fijarHora(12);
+        const dia = g.innerHTML;
+        window.libroCielo.fijarHora(23);
+        return g.isConnected && lunes !== dia && g.innerHTML === lunes && g.children.length === 3;
+      });
+      ok(carpa, '56 · el libro de la carpa cambia al mover la hora y conserva sus tres planos');
       await t.ctx.close();
 
       // (270) La regla de oro, con la página de verdad: las mismas compras servidas de varias maneras (`page.route`), el mismo día y la misma

@@ -10,6 +10,7 @@ import { pintarTV } from './tv.js';
 import { dual, miniLinea, pegado } from './cifras.js';
 import { dibujarMontana, subir } from './montana.js';
 import { pose } from './arte-osos-poses.js';
+import { paradaTramo, pintarRefugio } from './arte-refugio.js';
 import { enFiesta, terminarFiesta } from './fiesta.js';
 import { chocolateHoy, farolEncendido } from './celebracion.js';
 import { pintarOdometro } from './odometro.js';
@@ -480,11 +481,29 @@ new ResizeObserver(() => {
 /** Avance de 0 a 1 entre la etapa anterior y la siguiente. */
 export const progresoEtapa = () => (R.sats - R.etapaPrev) / (R.etapa - R.etapaPrev);
 
-// El resumen suele quedar debajo del primer pliegue o en otra pestaña.
-// Solo se anima la miniatura mientras está a la vista.
+// La miniatura suele quedar fuera del primer pliegue. Reutiliza los
+// cambios de luz del cielo del libro sin instalar otro reloj.
+const valle = document.querySelector('.tr-valle');
+const refugio = $('t-refugio');
+let tramoVisible;
+function actualizarParada() {
+  if (!tramoVisible || !valle.hasAttribute('data-visible')) return;
+  const { desde, hechas } = tramoVisible;
+  const raiz = document.documentElement;
+  const escena = paradaTramo(desde, hechas, raiz.dataset.cielo, raiz.hasAttribute('data-lluvia'));
+  if (refugio.dataset.actividad === escena.actividad && refugio.dataset.casa === escena.refugio) return;
+  refugio.dataset.actividad = escena.actividad;
+  refugio.dataset.casa = escena.refugio;
+  refugio.innerHTML = pintarRefugio(escena);
+}
+const tiempoValle = new MutationObserver(actualizarParada);
 new IntersectionObserver(([entrada]) => {
-  entrada.target.toggleAttribute('data-visible', entrada.isIntersecting);
-}).observe(document.querySelector('.tr-valle'));
+  valle.toggleAttribute('data-visible', entrada.isIntersecting);
+  if (entrada.isIntersecting) {
+    tiempoValle.observe(document.documentElement, { attributeFilter: ['data-cielo', 'data-lluvia'] });
+    actualizarParada();
+  } else tiempoValle.disconnect();
+}).observe(valle);
 
 function pintarTramo() {
   $('tramo').hidden = !S.cargado || (S.errorCarga && !R.n);
@@ -502,14 +521,18 @@ function pintarTramo() {
   // La escalerita del tramo (campamento 21): las etapas entre la última con sello y la siguiente; la que sigue se llena con el avance.
   const tr = tramoEtapas(R.sats), esc = $('t-esc');
   $('t-pasos').hidden = !R.n || tr.pasos.length < 2;
-  if (!$('t-pasos').hidden) {
+  tramoVisible = $('t-pasos').hidden ? null : tr;
+  if (tramoVisible) {
     if (esc.children.length !== tr.pasos.length) esc.replaceChildren(...tr.pasos.map(() => document.createElement('i')));
     esc.style.setProperty('--n', String(tr.pasos.length));
     const viajero = $('t-viajero');
     if (!viajero.firstChild) viajero.innerHTML = pose('mochila', { tam: 46, plantar: false });
     // La escala reparte el espacio entre etapas por igual. El hueco de
     // separación cuenta solo al terminar una etapa, nunca dentro de ella.
-    viajero.style.setProperty('--pos', String((tr.hechas + p) / tr.pasos.length));
+    const posicion = (tr.hechas + p) / tr.pasos.length;
+    viajero.style.setProperty('--pos', String(posicion));
+    valle.toggleAttribute('data-izquierda', posicion > 0.5);
+    actualizarParada();
     viajero.style.setProperty('--fraccion', String(p));
     [...esc.children].forEach((el, i) => { el.className = i < tr.hechas ? 'hecha' : i === tr.hechas ? 'sig' : ''; el.style.setProperty('--p', i === tr.hechas ? p.toFixed(3) : '0'); });
     pegado($('t-pasos-t'), `Etapa ${tr.hechas + 1} de ${tr.pasos.length} del tramo de ${nombreHito(tr.desde)} a ${nombreHito(tr.hasta)}${tr.hasta >= 1e8 ? '' : ' sats'}`);

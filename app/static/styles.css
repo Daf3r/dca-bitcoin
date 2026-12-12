@@ -2155,10 +2155,10 @@ html[data-lluvia][data-efectos="todos"]:is([data-cielo="dia"], [data-cielo="atar
 @keyframes gota { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 0.75; } 100% { transform: translate(-7px, 46px); opacity: 0; } }
 @keyframes llovizna { 0%, 30% { opacity: 0; } 38%, 72% { opacity: 1; } 80%, 100% { opacity: 0; } }
 html[data-efectos="todos"][data-lluvia]:is([data-cielo="dia"], [data-cielo="atardecer"]) .gotas { animation: llovizna 42s linear infinite; }
-html[data-efectos="todos"][data-lluvia]:is([data-cielo="dia"], [data-cielo="atardecer"]) .gota { animation: gota 1.1s linear infinite; }
-.gota:nth-child(5n + 2) { animation-delay: -0.22s; } .gota:nth-child(5n + 3) { animation-delay: -0.44s; }
-.gota:nth-child(5n + 4) { animation-delay: -0.66s; } .gota:nth-child(5n) { animation-delay: -0.88s; }
-@media (max-width: 899px) { .gota { animation-timing-function: steps(9); } }
+html[data-efectos="todos"][data-lluvia]:is([data-cielo="dia"], [data-cielo="atardecer"]) .gota { animation: gota 1.1s var(--caida, linear) var(--inicio-gota, 0s) infinite; }
+.gota:nth-child(2) { --inicio-gota: -0.22s; } .gota:nth-child(3) { --inicio-gota: -0.44s; }
+.gota:nth-child(4) { --inicio-gota: -0.66s; } .gota:nth-child(5) { --inicio-gota: -0.88s; }
+@media (max-width: 899px) { .gota { --caida: steps(9); } }
 .ai-0 { stop-color: #f2c46d; stop-opacity: 0; } .ai-1 { stop-color: #f2c46d; stop-opacity: 0.13; }
 
 /* Árboles de honor (compra 100, 500 y 1,000): copa con su luz del lado del astro y su sombra debajo. */
@@ -4659,7 +4659,7 @@ html[data-navidad]:not([data-cielo="noche"]):not([data-cielo="atardecer"]) .v-be
 .v-parc-0 { fill: color-mix(in oklab, color-mix(in oklab, var(--v-pasto) 70%, #9fd46a) calc(var(--v-luz) - 4%), var(--monte)); }
 .v-parc-1 { fill: color-mix(in oklab, color-mix(in oklab, var(--v-pasto) 82%, #1f5a2c) calc(var(--v-luz) - 10%), var(--monte)); }
 .v-parc-2 { fill: color-mix(in oklab, color-mix(in oklab, var(--v-pasto) 45%, #c9a45c) calc(var(--v-luz) - 6%), var(--monte)); }
-.v-surco { fill: none; stroke: color-mix(in oklab, #3e2c1c var(--v-som), var(--monte-sombra)); stroke-opacity: 0.35; }
+.v-surco { fill: none; stroke: color-mix(in oklab, #3e2c1c var(--v-som), var(--monte-sombra)); stroke-opacity: 0.24; stroke-linecap: round; }
 .v-parc-3 { fill: color-mix(in oklab, color-mix(in oklab, #8a6440 70%, var(--v-pasto)) calc(var(--v-luz) - 12%), var(--monte)); }
 .v-loma-campo { fill: none; stroke: var(--luz-roca); stroke-opacity: calc(0.12 + var(--halo-a, 0.2) * 0.35); stroke-linecap: round; }
 .v-arbolito { fill: color-mix(in oklab, color-mix(in oklab, var(--v-pasto) 40%, #1d5a32) calc(var(--v-luz) - 8%), var(--pino0)); }
@@ -4855,7 +4855,7 @@ html:not([data-efectos="ninguno"]) .pe-montana :is(#m-bosque path, .arbol-honor)
 .oso-luz { fill: color-mix(in oklab, var(--pelo) 93%, var(--luz-roca, #fff)); }
 .oso-medio { fill: color-mix(in oklab, var(--pelo) 68%, #8f8274); }
 .oso-sombra { fill: color-mix(in oklab, var(--pelo) 70%, color-mix(in oklab, var(--nieve-sb) 60%, var(--monte-sombra))); }
-.oso-hocico, .oso-hocico-arriba { fill: color-mix(in oklab, var(--oso-hocico) 92%, var(--luz-roca, #fff)); }
+.oso-patas, .oso-hocico, .oso-hocico-arriba { fill: color-mix(in oklab, var(--oso-hocico) 92%, var(--luz-roca, #fff)); }
 .oso-rasgos, .oso-rasgos-arriba { fill: var(--oso-rasgo); }
 .oso-marino { fill: var(--oso-marino); }
 .oso-parche { fill: var(--oso-parche); }
@@ -4868,7 +4868,8 @@ html[data-cielo="noche"] .oso-luz { fill: color-mix(in oklab, var(--pelo) 80%, v
 html[data-cielo="noche"] .oso-medio { fill: color-mix(in oklab, var(--pelo) 50%, #6f6152); }
 html[data-cielo="noche"] .oso-sombra { fill: color-mix(in oklab, var(--pelo) 46%, color-mix(in oklab, var(--nieve-sb) 45%, var(--monte-sombra))); }
 /* La nieve lleva vetas de hielo, incluso detrás de la familia. */
-.montana .osos .oso-medio { fill: color-mix(in oklab, var(--pelo) 33%, #73605d); }
+.montana .osos .oso-medio { fill: color-mix(in oklab, var(--pelo) 39%, #725961); }
+.montana .osos .oso-luz { stroke: none; }
 /* Con aurora (racha de 12 o más), de noche y con todos los efectos —las mismas condiciones que la aurora—, la cara sube: miran al cielo. */
 .oso-hocico-arriba, .oso-rasgos-arriba { display: none; }
 html[data-cielo="noche"][data-efectos="todos"] .osos.con-aurora :is(.oso-hocico-arriba, .oso-rasgos-arriba) { display: inline; }
@@ -4878,7 +4879,6 @@ html[data-cielo="noche"][data-efectos="todos"] .osos.con-aurora :is(.oso-hocico,
 /* Sentados en la nieve de hoy, esperan escondidos mientras la nieve no los cubre (al empezar la película, o en una subida que se la trae):
    montana.js pone `sin-nieve`. Si llegan mientras «Tú» sube, con un fundido corto (no con «ninguno»); se esconden de golpe. */
 .osos.sin-nieve { opacity: 0; }
-html:not([data-efectos="ninguno"]) .osos[data-fundido]:not(.sin-nieve) { transition: opacity 0.5s ease-out; }
 /* El saltito al guardar una compra nueva: acompaña a una acción (sale con «esenciales», nunca con «ninguno»); solo transform. */
 .osos .oso, .oso-pie { transform-box: fill-box; transform-origin: 50% 100%; }
 html:not([data-efectos="ninguno"]) .osos.salta .oso { animation: oso-salta calc(var(--t-gesto) * 1.125) cubic-bezier(0.3, 0, 0.3, 1) both; }
@@ -5163,15 +5163,15 @@ html[data-cumbre="estrellas"] .osos.mira-cielo :is(.oso-hocico-arriba, .oso-rasg
 html[data-cumbre="estrellas"] .osos.mira-cielo :is(.oso-hocico, .oso-rasgos, .oso-hola) { display: none; }
 html[data-cumbre="espaldas"] .osos :is(.oso-hocico, .oso-rasgos, .oso-parche) { display: none; }
 html[data-cumbre="sol"] .osos .oso-sombrero { display: inline; }
-/* Mirar hacia el pueblo: la cara (con las manitas) se corre hacia allá y hacia abajo, en proporción a su caja (vale a cualquier tamaño). */
+/* Al mirar al pueblo se desplazan el hocico, las mejillas y los ojos. Las patas se quedan en la nieve. */
 .osos .oso-asoma :is(.oso-hocico, .oso-rasgos), .osos.festeja-arriba :is(.oso-hocico, .oso-rasgos, .oso-hocico-arriba, .oso-rasgos-arriba) { transform-box: fill-box; }
 html[data-efectos="todos"]:not([data-cumbre="duermen"], [data-cumbre="espaldas"], [data-cumbre="estrellas"]):is([data-mueve="cruza"], [data-mueve="fiesta-hito"], [data-foco="desfile"]) .osos > .oso-asoma,
 html[data-efectos="todos"]:not([data-cumbre="duermen"], [data-cumbre="espaldas"], [data-cumbre="estrellas"]) .montana[data-camina] .osos > .oso-asoma,
 html[data-efectos="todos"]:not([data-cumbre="duermen"], [data-cumbre="espaldas"], [data-cumbre="estrellas"]) .osos.mira > .oso-asoma { --asoma: 1; }
 .osos > .oso-asoma { --asoma: 0; }
-.osos[data-mira="i"] > .oso-asoma .oso-hocico { transform: translate(calc(var(--asoma) * -12%), calc(var(--asoma) * 8%)); }
+.osos[data-mira="i"] > .oso-asoma .oso-hocico { transform: translate(calc(var(--asoma) * -12%), calc(var(--asoma) * 24%)); }
 .osos[data-mira="i"] > .oso-asoma .oso-rasgos { transform: translate(calc(var(--asoma) * -13%), calc(var(--asoma) * 24%)); }
-.osos[data-mira="d"] > .oso-asoma .oso-hocico { transform: translate(calc(var(--asoma) * 12%), calc(var(--asoma) * 8%)); }
+.osos[data-mira="d"] > .oso-asoma .oso-hocico { transform: translate(calc(var(--asoma) * 12%), calc(var(--asoma) * 24%)); }
 .osos[data-mira="d"] > .oso-asoma .oso-rasgos { transform: translate(calc(var(--asoma) * 13%), calc(var(--asoma) * 24%)); }
 .osos[data-mira="i"]:not([data-sin-inclinar]) > .oso-asoma { transform: rotate(calc(var(--asoma) * -4deg)); }
 .osos[data-mira="d"]:not([data-sin-inclinar]) > .oso-asoma { transform: rotate(calc(var(--asoma) * 4deg)); }
@@ -5180,7 +5180,7 @@ html[data-efectos="todos"] .osos.acomoda:not([data-sin-acomodar]) > .oso-hacia-i
 html[data-efectos="todos"] .osos.acomoda:not([data-sin-acomodar]) > .oso-hacia-d { transform: rotate(5deg); }
 /* (187) Los festejos al guardar: con el saltito, los brazos arriba o la mirada al cielo (lo mismo que dura el saltito). */
 html:not([data-efectos="ninguno"]) .osos.festeja-brazos:not([data-sin-estirar]) .oso-brazos { display: inline; }
-html:not([data-efectos="ninguno"]) .osos.festeja-arriba :is(.oso-hocico, .oso-hocico-arriba) { transform: translateY(-14%); }
+html:not([data-efectos="ninguno"]) .osos.festeja-arriba :is(.oso-hocico, .oso-hocico-arriba) { transform: translateY(-43%); }
 html:not([data-efectos="ninguno"]) .osos.festeja-arriba :is(.oso-rasgos, .oso-rasgos-arriba) { transform: translateY(-42%); }
 /* (185, 26 y 190) Lo plantado junto a los osos: el oso de nieve (crece con los días de diciembre), el paraguas de las tardes de la
    lluviosa y la banderita del 13 al 15 de septiembre. Se esconden con los osos. */
@@ -5344,7 +5344,7 @@ html[data-cielo="noche"] .v-farol-hito .fi-halo, html[data-cielo="atardecer"] .v
      noche (Nochebuena, lluvia, el anochecer), de 37 a 19 en una tarde de lluvia y 15 de día. Mientras la tele duerme (23:00–5:00) la escena, tapada, se pausa.
      La fiesta de un hito (unos segundos) va aparte, como en el teléfono. */
 html[data-tv] :is(.estrella, .lago-reflejo, .pp-bandera) { animation: none !important; }
-html[data-tv] :is(.lu:not(.lu-1, .lu-2), .farol .humo, .gota:nth-child(n+7)) { display: none !important; }
+html[data-tv] :is(.lu:not(.lu-1, .lu-2), .farol .humo, .gota .lluvia-fina) { display: none !important; }
 html[data-tv-duerme] .montana * { animation-play-state: paused !important; }
 /* - La deriva contra el quemado (tv.js: `derivar`, lib.js: `derivaTele`): el saldo y la cabecera se corren hasta 12 px cada 10 minutos,
      a mitad del marco de la historia. Sin transición: el salto no se ve. Los rótulos de la montaña dejan 20 px al saldo (8 + 12). */
@@ -6379,7 +6379,7 @@ html[data-flor="fuego"] .v-arbolito-l { fill: color-mix(in oklab, #f5552c var(--
 
 /* Campamento 83. El mismo cielo del libro sobre el camino hacia la meta. */
 .tr-valle {
-  position: relative; height: clamp(66px, 19vw, 100px); margin-bottom: -7px;
+  position: relative; height: clamp(76px, 22.5vw, 110px); margin-bottom: -7px;
   overflow: hidden; border-radius: 14px 14px 3px 3px;
   --tr-cielo: #7ccfd9; --tr-alba: #ffebbb; --tr-azul: #41768a;
   --tr-tinta: #133d47; --tr-verde: #337b64; --tr-agua: #67c6c0;
@@ -6397,14 +6397,14 @@ html[data-cielo="atardecer"] .tr-valle {
 html[data-cielo="noche"] .tr-valle {
   --tr-cielo: #102545; --tr-alba: #736b99; --tr-azul: #273d65;
   --tr-tinta: #0b1934; --tr-verde: #263755; --tr-agua: #476496;
-  --tr-camino: #785d65; --tr-luz: #f9eccf;
+  --tr-camino: #785d65; --tr-luz: #ffdf8a;
 }
 .tr-valle::before {
   content: ""; position: absolute; top: 18%; left: 49%; height: 36%; aspect-ratio: 1;
   background: var(--tr-luz); border-radius: 50%; box-shadow: 0 0 16px var(--tr-luz);
 }
 html[data-cielo="noche"] .tr-valle::before {
-  top: 12%; left: 52%; height: 28%; box-shadow: 0 0 0 6px #fffcf112;
+  top: 12%; left: 52%; height: 28%; background: #fff8cc; box-shadow: 0 0 0 6px #fffcf112;
 }
 .tr-perfil { width: 100%; height: 100%; position: relative; display: block; }
 .tr-nubes, .tr-humo { fill: #fff6e3; opacity: 0.7; }
@@ -6424,7 +6424,7 @@ html[data-cielo="noche"] .tr-nubes { opacity: 0.15; }
 .tr-viajero {
   position: absolute; inset: auto 0 0;
   --centro: calc((100% + var(--tr-gap)) * var(--pos) - var(--tr-gap) * var(--fraccion));
-  transform: translateX(clamp(0px, var(--centro) - 19px, 100% - 38px));
+  transform: translateX(clamp(0px, var(--centro) - 19px, 100% - 40px));
 }
 .tr-esc i.sig { overflow: visible; }
 .tr-esc i.sig::after {
@@ -6434,15 +6434,115 @@ html[data-cielo="noche"] .tr-nubes { opacity: 0.15; }
 }
 html:not([data-efectos="ninguno"]) .tr-viajero { transition: transform 0.7s var(--t-suave); }
 .tr-valle:not([data-visible]) * { animation-play-state: paused !important; }
-html[data-efectos="todos"] .tr-valle .tr-humo { animation: tr-chimenea 5s ease-out infinite; }
-html[data-efectos="todos"] .tr-valle .tr-nubes { animation: tr-brisa 22s ease-in-out alternate infinite; }
-html[data-efectos="todos"] .tr-valle .tr-ondas { animation: tr-brisa 4.6s ease-in-out alternate infinite; }
+html[data-efectos="todos"] .tr-valle .tr-humo { animation: tr-chimenea calc(var(--t-accion) * 0.83) ease-out infinite; }
+html[data-efectos="todos"] .tr-valle .tr-nubes { animation: tr-brisa calc(var(--t-ambiente) * 1.375) ease-in-out alternate infinite; }
+html[data-efectos="todos"] .tr-valle .tr-ondas { animation: tr-brisa calc(var(--t-accion) * 0.77) ease-in-out alternate infinite; }
 @keyframes tr-chimenea {
   0% { opacity: 0; transform: translate(3px, 6px); }
   22% { opacity: 0.7; }
   100% { opacity: 0; transform: translate(-8px, -12px); }
 }
 @keyframes tr-brisa { to { transform: translateX(16px); } }
+/* Campamentos 78 y 83. La orilla queda al otro lado del viajero,
+   siempre dentro de la tarjeta, sin estirar a los personajes. */
+.tr-refugio {
+  position: absolute; bottom: 4%; right: 2%;
+  /* Una mitad menos el margen del 2%, la mitad de la mochila y el hueco entre pasos. */
+  width: min(48% - 26px, 184px); pointer-events: none;
+}
+.tr-escena { width: 100%; height: auto; }
+.tr-valle[data-izquierda] .tr-refugio { right: auto; left: 2%; transform: scaleX(-1); }
+.tr-tabla, .tr-baranda, .tr-paraguas-palo, .tr-bordado, .tr-guirnalda {
+  stroke: var(--tr-tinta); fill: none; stroke-width: 2; stroke-linecap: round;
+}
+.tr-tabla { opacity: 0.39; }
+.tr-madera { fill: color-mix(in oklab, var(--tr-tinta) 36%, #c27846); }
+.tr-solana { fill: #ffc05d; }
+.tr-vela { fill: var(--tr-luz); }
+.tr-paraguas-palo { stroke-width: 2.8; }
+.tr-camino { fill: var(--tr-camino); }
+.tr-suelo { fill: var(--tr-tinta); opacity: 0.6; }
+.tr-cobija, .tr-metal { fill: #4888ae; }
+.tr-bordado { stroke: #ceeef6; stroke-width: 2.5; }
+.tr-guirnalda { stroke: #ffdb65; stroke-dasharray: 1 6; stroke-width: 3.6; }
+.tr-reflejo { fill: var(--tr-luz); opacity: 0.45; }
+.tr-hierba { fill: color-mix(in oklab, var(--tr-verde), var(--tr-luz)); }
+.tr-estrellas { display: none; fill: var(--tr-luz); }
+html[data-cielo="noche"] .tr-estrellas { display: inline; }
+html[data-cielo="noche"] .tr-solana { fill: #db8657; }
+html[data-cielo="noche"] .tr-teja { fill: #b6463f; }
+html[data-cielo="noche"] .tr-fuego .tr-teja { fill: #ff8727; }
+html[data-cielo="noche"] .tr-fuego .tr-luz { fill: #ffeb73; }
+html[data-flor="maquilishuat"] .tr-flores { fill: #ffbcd8; }
+html[data-flor="fuego"] .tr-flores { fill: #ff7841; }
+html[data-lluvia]:is([data-cielo="dia"], [data-cielo="atardecer"]) .tr-valle {
+  --tr-cielo: #52738a; --tr-alba: #beddd8; --tr-agua: #57969f;
+  --tr-verde: #1a6559; --tr-camino: #ad987a;
+}
+html[data-lluvia]:is([data-cielo="dia"], [data-cielo="atardecer"]) .tr-valle::before { opacity: 0.45; }
+.tr-charco { fill: #a9ebf7; }
+.tr-llovizna { display: none; fill: none; stroke: #bef4ff; stroke-width: 1.4; opacity: 0.73; }
+html[data-lluvia]:is([data-cielo="dia"], [data-cielo="atardecer"]) .tr-llovizna { display: inline; }
+html[data-efectos="todos"][data-lluvia]:is([data-cielo="dia"], [data-cielo="atardecer"]) .tr-llovizna { animation: tr-gotas var(--t-gesto) linear infinite; }
+@keyframes tr-gotas {
+  0% { opacity: 0; transform: translate(8px, -22px); }
+  18%, 78% { opacity: 0.74; }
+  100% { opacity: 0; transform: translate(-14px, 36px); }
+}
+.tr-pagina { opacity: 0; fill: #fff6cd; transform-origin: 45px 59px; }
+.tr-fuego, .tr-taza, .tr-charco, .tr-paraguas, .tr-mariposa, .tr-escena .oso,
+.oso-pose-duerme .oso, .oso-pose-duermen .oso, .oso-pose-lee .oso, .oso-pose-confundido .oso {
+  transform-origin: 50% 96%; transform-box: fill-box;
+}
+.tr-mariposa { transform-origin: 50% 58%; }
+html[data-efectos="todos"] .tr-bote { animation: tr-navega calc(var(--t-ambiente) * 1.7) ease-in-out infinite alternate; }
+html[data-efectos="todos"] .tr-taza { animation: tr-sorbo var(--t-accion) ease-in-out infinite; }
+html[data-efectos="todos"] .tr-pagina { animation: tr-hoja var(--t-accion) ease-in-out infinite; }
+html[data-efectos="todos"] .tr-fuego { animation: tr-llama calc(var(--t-gesto) * 0.63) ease-in-out alternate infinite; }
+html[data-efectos="todos"] .tr-chispas { animation: tr-chimenea calc(var(--t-gesto) * 1.15) ease-out infinite; }
+html[data-efectos="todos"] .tr-paraguas { animation: tr-cubrir calc(var(--t-accion) * 0.7) ease-in-out alternate infinite; }
+html[data-efectos="todos"] .tr-charco { animation: tr-charco var(--t-gesto) ease-out infinite; }
+html[data-efectos="todos"] .tr-mariposa { animation: tr-vuelo var(--t-accion) ease-in-out infinite; }
+html[data-efectos="todos"] .tr-refugio[data-actividad="mariposa"] .oso-saluda { animation: tr-sigue var(--t-accion) ease-in-out infinite; }
+html[data-efectos="todos"] :is(.tr-refugio[data-actividad="fogata"], .oso-pose-duerme, .oso-pose-duermen) .oso {
+  animation: tr-respira calc(var(--t-accion) * 0.85) ease-in-out infinite;
+}
+html[data-efectos="todos"] :is(.tr-refugio[data-actividad="fogata"], .oso-pose-duermen) .oso-chico { animation-delay: -2s; }
+html[data-efectos="todos"] :is(.tr-refugio[data-actividad="fogata"], .oso-pose-duermen) .oso-mameluco { animation-delay: -3.7s; }
+html[data-efectos="todos"] :is(.tr-refugio[data-actividad="lectura"], .oso-pose-lee) .oso {
+  animation: tr-leer var(--t-accion) ease-in-out infinite;
+}
+html[data-efectos="todos"] .tr-refugio[data-actividad="merienda"] .oso-chico,
+html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var(--t-accion) ease-in-out infinite; }
+@keyframes tr-navega {
+  0% { transform: translate(-22px, 0); }
+  25% { transform: translate(0, 1px); }
+  50% { transform: translate(17px, -1px); }
+  75% { transform: translate(32px, 1px); }
+  100% { transform: translate(50px, 0); }
+}
+@keyframes tr-sorbo { 0%, 40%, 85%, 100% { transform: none; } 55%, 67% { transform: translate(-2px, -5px) rotate(-9deg); } }
+@keyframes tr-hoja { 0%, 63%, 85%, 100% { opacity: 0; transform: none; } 65% { opacity: 0.9; } 79%, 84% { transform: scale(-1, 1.07) skewY(9deg); opacity: 0.96; } }
+@keyframes tr-llama {
+  0% { transform: scale(0.85, 0.73) skewX(6deg); }
+  40% { transform: scale(1.07, 0.97) skewX(-6deg); }
+  68% { transform: scale(0.97, 0.79); }
+  100% { transform: scale(0.91, 1.1) skewX(6deg); }
+}
+@keyframes tr-cubrir { from { transform: rotate(-3deg); } to { transform: rotate(6deg); } }
+@keyframes tr-charco { from { transform: scale(0.53, 0.55); opacity: 1; } to { transform: scale(1.2); opacity: 0; } }
+@keyframes tr-vuelo {
+  0%, 100% { transform: translate(-19px, -9px) rotate(-22deg); }
+  26% { transform: translate(8px, -3px) rotate(19deg); }
+  40% { transform: translate(12px, 8px) rotate(-23deg); }
+  52%, 66% { transform: translate(1px, 16px); }
+  60% { transform: translate(1px, 16px) scaleX(0.6); }
+  81% { transform: translate(5px, -4px) rotate(28deg); }
+}
+@keyframes tr-sigue { 0%, 100% { transform: rotate(-11deg); } 24%, 39% { transform: rotate(20deg); } 50%, 68% { transform: rotate(-3deg); } }
+@keyframes tr-respira { 0%, 100% { transform: none; } 44% { transform: scale(1.017, 0.957) rotate(-2deg); } }
+@keyframes tr-leer { 0%, 72%, 100% { transform: none; } 38% { transform: rotate(3deg); } 80% { transform: scaleY(0.98); } }
+@keyframes tr-curioso { 0%, 18%, 72%, 100% { transform: none; } 27%, 56% { transform: rotate(-5deg); } }
 @media (max-width: 540px) {
   .aviso[data-temporal]:has(#aviso-btn[hidden]):has(#aviso-sello[hidden]):not([data-sello]) {
     max-width: calc(100vw - 20px); padding: 8px 12px 11px;

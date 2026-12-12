@@ -13,10 +13,10 @@ Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md). Plan v5 de «La vida de
 |---|---|---|---|
 | 267 · el baúl de la cumbre | Junto a los osos, **una sola cosa al día**: la más rara de las que tocan | `cielo.js: BAUL`, `baulDeLaCumbre(f, { tazas })`, `relevoDelBaul`; `montana.js: colocarOsos` dibuja solo esa (con su sitio de siempre) | Los de siempre (47, 41, 53C) |
 | 268 · chocolate el día de una etapa | Tres tacitas junto a los osos hasta la medianoche | `lib.chocolateDelHito`, `celebracion.js: chocolateHoy`, `montana.js: tazasCumbre` | `c-tazas` de la maqueta v5, tal cual |
-| 269 · el cordel de banderines | Un banderín por cada 25 compras, hasta doce | `lib.banderinesTu`, `llevaTu().banderines`, `.tu-carpa[data-banderines]` | **Sin dibujo**: solo la lógica (fila del 65) |
+| 269 · el cordel de banderines | Un banderín por cada 25 compras, hasta doce | `lib.banderinesTu`, `llevaTu().banderines`, `.tu-carpa[data-banderines]` | [Dibujo del 78](78-refugios-y-rutinas.md) |
 | 270 · la regla de oro | La escena de quien lleva 60 días sin anotar es la de quien anotó ayer, salvo lo alcanzado | `test_lib` y `test_ui` («campamento 56») | — |
-| 271 · la semana de la cumbre | Lunes un libro, miércoles cartas, viernes un termo, domingo binoculares, los días libres | `cielo.js: BAUL` (las cuatro últimas filas) | **Sin dibujo**: el sitio queda libre (fila del 65) |
-| 272 · las noches de «Tú» | Luna llena, tras la lluvia, lunes leyendo, jueves calcetines | `cielo.js: nocheDeTu`, `html[data-noche-tu]` | **Sin dibujo** (fila del 65) |
+| 271 · la semana de la cumbre | Lunes un libro, miércoles cartas, viernes un termo, domingo binoculares, los días libres | `cielo.js: BAUL` (las cuatro últimas filas) | [Dibujo del 67b](67b-pulido-general-de-fable.md) al pie de los osos |
+| 272 · las noches de «Tú» | Luna llena, tras la lluvia, lunes leyendo, jueves calcetines | `cielo.js: nocheDeTu`, `html[data-noche-tu]` | [Dibujo del 78](78-refugios-y-rutinas.md) |
 
 ### 267 · El baúl: el orden de rareza
 | Orden | Qué | Cuándo | Días de 2026 a 2100 |
@@ -47,22 +47,22 @@ Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md). Plan v5 de «La vida de
 Compras hechas (`resumen().nCompras`): una pausa de meses o una venta no quitan nada, y solo crece. **Las anuladas no cuentan** (anular corrige un error: esa compra no pasó), así que anular una puede quitar el último banderín, igual que su parche o su árbol de honor. Hasta doce (300 compras). Lo ven todos (como los parches: es lo alcanzado del libro); no va en la entrada ni en la película.
 
 ### 272 · Las noches de «Tú»
-`nocheDeTu(f, h)`, solo mientras acampa (22:00–5:00, la pose `carpa` del 48), una a la vez: `luna` (la noche de luna llena) > `lluvia` (la noche después de una tarde de lluvia) > `leyendo` (la noche del lunes) > `calcetines` (la del jueves). La noche es la de su fecha (de 0:00 a 5:00, la del día antes). Va en su propio atributo (`html[data-noche-tu]`), **no en `data-tu`**: el director, el mapa del día y el banco leen `data-tu` y no cambian. Sin dibujo, el CSS no enseña nada todavía; la luz de la carpa no cambia nunca.
+`nocheDeTu(f, h)`, solo mientras acampa (22:00–5:00, la pose `carpa` del 48), una a la vez: `luna` (la noche de luna llena) > `lluvia` (la noche después de una tarde de lluvia) > `leyendo` (la noche del lunes) > `calcetines` (la del jueves). La noche es la de su fecha (de 0:00 a 5:00, la del día antes). Va en su propio atributo (`html[data-noche-tu]`), **no en `data-tu`**: el director, el mapa del día y el banco leen `data-tu` y no cambian. El campamento 78 cambia los tres trazos en `libro:carpa`. La luz es independiente de las compras.
 
 ### Las líneas de `COSTUMBRES`
 | Línea | Qué apaga (con `false`, como antes) |
 |---|---|
 | `baul: true` | el baúl: con `false`, todo lo plantado del día a la vez (la cumbre del 47) |
 | `chocolate: true` | las tazas del día de una etapa |
-| `banderines: true` | los banderines del cordel (aún sin dibujo) |
-| `semanaCumbre: true` | la semana de la cumbre (aún sin dibujo) |
-| `nochesTu: true` | las noches de «Tú» (aún sin dibujo) |
+| `banderines: true` | los banderines del cordel |
+| `semanaCumbre: true` | la semana de la cumbre |
+| `nochesTu: true` | las noches de «Tú» |
 
 «Qué hay de nuevo»: `2026-12-zg` (cuatro frases: las tazas y el baúl; resume también `2026-12-zf`). La regla de oro, el cordel, la semana y las noches no llevan frase (no se ven).
 
 ## Decidido (este campamento; no se vuelve a preguntar)
 Regla del dueño (1 dic 2026): **nada queda apagado** (las cinco líneas nuevas de `COSTUMBRES` van en `true`; lo dudoso, encendido y anotado en el 65) y **las decisiones las toman los agentes** (Sonnet, Opus y Fable), no el dueño: todo lo de abajo está decidido.
-- **Solo con dibujos que ya existen** (regla del reparto). El cordel (269), la semana (271) y las cuatro noches (272) no tienen dibujo en ninguna maqueta: **la lógica, sin provisional visible**, y su fila en [65](65-arte-para-fable.md).
+- **Solo con dibujos que ya existen** (regla del reparto). El cordel y las cuatro noches ya tienen arte en el campamento 78. El seguimiento de la semana está en el [65](65-arte-para-fable.md).
 - **Las tazas, primero en la rareza**: cada etapa se cruza una sola vez en la vida del libro; lo del calendario que ese día se aparta vuelve al año siguiente. Lo del calendario, ordenado por los días que tiene de 2026 a 2100 (lo comprueba `test_lib`). Por eso el 25 con etapa salen las tazas, no los regalos (los regalos vuelven el año siguiente).
 - **El 24, el relevo a las doce** (los regalos llegan con los cohetes y el oso de nieve se aparta): así la prueba del 41 («los regalos desde las doce del 24») sigue y ese día pesa lo mismo que antes.
 - **Las tazas, con la marca del servidor** (la de la fiesta del hito), no con la fecha de la compra: el mismo «por primera vez» y el mismo «anular la quita».
