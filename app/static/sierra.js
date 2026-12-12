@@ -449,9 +449,16 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     tren.visible = !silencio && recorrido < distancia;
     reflejos.x = Math.sin(t * 0.84) * 7;
     reflejos.alpha = 0.32 + Math.sin(t * 1.5) * 0.25;
+    // El vapor queda en el plano de la sierra cuando el tren está en el
+    // túnel. Basta ocultarlo una vez y retomarlo al salir por el otro lado.
+    const seVeHumo = tren.visible && tren.x + 148 * k < tunel + 5 * k;
+    if (!seVeHumo) {
+      if (humo[0]?.visible) for (const nube of humo) nube.visible = false;
+      return;
+    }
     humo.forEach((nube, i) => {
       const edad = (t * 0.46 + i / humo.length) % 1;
-      nube.visible = tren.visible && tren.x + 148 * k < tunel + 5 * k;
+      nube.visible = true;
       nube.x = tren.x + (148 - 68 * edad + Math.sin(edad * 10) * 2) * k;
       nube.y = tren.y - k * (4 + 24 * Math.sqrt(edad));
       nube.scale.set(k * (0.44 + edad * 1.3));

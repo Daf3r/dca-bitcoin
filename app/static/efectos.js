@@ -81,6 +81,15 @@
   }
   sistema.addEventListener('change', aplicar);
   ahorro.addEventListener('change', aplicar);
+  // La red también emite cambios de latencia. Solo el ahorro de datos
+  // altera los permisos de descarga y la preferencia automática.
+  const conexion = navigator.connection;
+  let ahorraDatos = Boolean(conexion?.saveData);
+  conexion?.addEventListener?.('change', () => {
+    if (Boolean(conexion.saveData) === ahorraDatos) return;
+    ahorraDatos = !ahorraDatos;
+    aplicar();
+  });
   aplicar();
   window.libroEfectos = { preferencia, efectivo, ligero, fijar };
 

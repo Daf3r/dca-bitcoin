@@ -79,6 +79,12 @@ async function iniciar() {
   url.search = new URL(import.meta.url).search;
   try {
     const pixi = await import(url.href);
+    // La descarga diferida puede terminar tras un cambio de preferencias.
+    // No construir el renderer si ya no va a usarse.
+    if (!permitido() || !visible()) {
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return;
+    }
     const renderer = new pixi.WebGLRenderer();
     await renderer.init({ canvas, context: gl, width: 1, height: 1, backgroundAlpha: 0, autoDensity: false, manageImports: false });
     motor = { canvas, renderer, pixi };
@@ -108,7 +114,11 @@ function sincronizar() {
     // rellano para que nunca se abra una junta al redondear a píxeles.
     const techo = Math.max(0, Math.floor(sy) - 5);
     const alto = H - techo;
-    const escala = Math.min(devicePixelRatio, 1.5, 4096 / Math.max(W, H), Math.sqrt(1500000 / (W * alto)));
+    // Si se eligieron todos los efectos en un equipo modesto se conserva
+    // la misma coreografía con texturas más pequeñas. El texto sigue en SVG.
+    const ligero = raiz.hasAttribute('data-ligero');
+    const pixeles = ligero ? 900000 : 1500000;
+    const escala = Math.min(devicePixelRatio, ligero ? 1.25 : 1.5, 4096 / Math.max(W, H), Math.sqrt(pixeles / (W * alto)));
     const clave = [W, H, techo, escala, cielo, epoca, flor, navidad != null, geo.silueta, geo.quebrada?.pts].join('/');
     // Un aviso de turno o visibilidad puede coincidir con un fotograma ya
     // programado. La animación toma las preferencias en ese mismo cuadro.
@@ -136,7 +146,7 @@ export function montarSierra(host, geo) {
   if (host.id !== 'montana') return;
   if (!vista) {
     const observador = new MutationObserver(sincronizar);
-    observador.observe(raiz, { attributeFilter: ['data-efectos', 'data-cielo', 'data-flor', 'data-lluvia', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-tv'] });
+    observador.observe(raiz, { attributeFilter: ['data-efectos', 'data-ligero', 'data-cielo', 'data-flor', 'data-lluvia', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-tv'] });
     const escena = host.closest('.escena');
     if (escena) observador.observe(escena, { attributeFilter: ['data-desliza'] });
     document.addEventListener('visibilitychange', sincronizar);

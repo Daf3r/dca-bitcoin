@@ -6,13 +6,13 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**3 de 17 campamentos cerrados** · El 77, el 78 y el 84 completaron su prueba de salida en Chromium. Quedan 14 originales, con 9 en curso (72–76, 79–80, 83 y 88) y 5 por iniciar (81, 82 y 85–87). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
+**4 de 17 campamentos cerrados** · El 72, el 77, el 78 y el 84 completaron su prueba de salida en Chromium. Quedan 13 originales, con 8 en curso (73–76, 79–80, 83 y 88) y 5 por iniciar (81, 82 y 85–87). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
 **118 de 250 ideas tienen una primera versión visible (47,2 %)**. Faltan 132. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [El jardín y la prueba de salida](campamentos/78-refugios-y-rutinas.md#el-jardín-y-la-prueba-de-salida). Diez escenas en la orilla. Dos floraciones diferentes en ocho días.
+**Última entrega de la app** · [Motor gráfico](campamentos/72-motor-y-sierra.md#prueba-de-salida-del-72). Texturas ajustadas al equipo y cambio en vivo del ahorro de datos.
 
-**Siguiente recorrido** · Prueba de salida del 72, metas compartidas del 83 y menús del 86.
+**Siguiente recorrido** · Metas personales y familiares del 83, menús del 86 y relieve de los campamentos 73 a 76.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -22,7 +22,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 
 | Campamento | Ideas visibles | Faltan | Trabajo y tecnología | Prueba de salida |
 |---|---:|---:|---|---|
-| 72 · Base gráfica | En pruebas | — | PixiJS 8 local, WebGL, carga diferida, SVG de respaldo, pausa y limpieza | Ver la misma cuenta con y sin aceleración. Perder el contexto y cambiar los efectos sin romper la escena. |
+| 72 · Base gráfica | Cerrado | — | PixiJS 8 local, WebGL, carga diferida, SVG de respaldo, pausa y limpieza | Ver la misma cuenta con y sin aceleración. Perder el contexto y cambiar los efectos sin romper la escena. |
 | 73 · La sierra | 7/20 | 13 | Capas 2.5D, texturas procedurales, paralaje y tren E2 | La vía conecta dos laderas. El tren entra y sale del encuadre sin cruzar cifras. Probar teléfono y escritorio. |
 | 74 · El macizo | 18/25 | 7 | Geometría de la ladera, materiales de roca, nieve y hielo | Comparar capturas de todas las metas. El saldo conserva su altura y ninguna etiqueta queda bajo la nieve. |
 | 75 · Bosques | 7/20 | 13 | Atlas de especies, viento compartido y crecimiento | Cada árbol de compra conserva su identidad al rotar el teléfono y cambiar la estación. |
@@ -445,3 +445,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 11 dic 2026 · [Campamentos 78 y 83](campamentos/83-mapa-de-metas.md). 101/250 (+6). El 78 suma los binoculares y el 83 cinco ideas para explorar metas y simular ritmos sin escribir en el libro. Se probaron 19 casos de lógica nuevos y 22 comprobaciones del mapa en Chromium. Quedan 15 campamentos originales, 10 en curso y 5 por iniciar.
 - 11 dic 2026 · [Campamentos 83 y 91](campamentos/83-mapa-de-metas.md#llegadas-y-postal). 103/250 (+2) y atajo R2. 1.674 comprobaciones de lógica y 35 del mapa. Se mantienen 2 originales cerrados y 15 pendientes, 10 en curso y 5 por iniciar. Siguen rutinas, metas compartidas y menús.
 - 11 dic 2026 · [Cierre del 78](campamentos/78-refugios-y-rutinas.md#el-jardín-y-la-prueba-de-salida). 118/250 (+15) más N8. 1.689 comprobaciones puras, 21 del recorrido y 120 combinaciones de tamaño, escena y movimiento con memoria limitada simulada. Quedan 14 campamentos originales.
+- 11 dic 2026 · [Cierre del 72](campamentos/72-motor-y-sierra.md#prueba-de-salida-del-72). 118/250 (+0). La salida del motor es técnica. Pasaron las 28 comprobaciones de Pixi y SVG. Quedan 13 campamentos originales, con 8 en curso y 5 por iniciar. Sigue pendiente medir la GPU física en el 88.

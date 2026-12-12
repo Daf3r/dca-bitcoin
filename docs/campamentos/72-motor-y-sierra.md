@@ -26,4 +26,22 @@ Desde la raíz, con Node 22 o posterior, ejecutar `npm ci --prefix motor` y `npm
 
 ## Verificar
 
-Con las dependencias habituales de pruebas instaladas, ejecutar `BLOQUE='campamento 72:' node tests/test_ui.mjs`, `BLOQUE='entrada viva' node tests/test_ui.mjs`, `node tests/comprobar_recorte.mjs` y `python tests/test_api.py`. El primer bloque necesita Chromium con WebGL 2, que puede ser por software. No sustituye a la medición de tiempo, batería y memoria en teléfonos reales.
+Con las dependencias habituales de pruebas instaladas, ejecutar `BLOQUE='campamento 72:' node tests/test_ui.mjs`, `BLOQUE='identidad: iconos' node tests/test_ui.mjs`, `node tests/comprobar_recorte.mjs` y `python tests/test_api.py`. El primer bloque necesita Chromium con WebGL 2, que puede ser por software. No sustituye a la medición de tiempo, batería y memoria en teléfonos reales.
+
+## Prueba de salida del 72
+
+Se usó Chromium en Linux con el mismo libro temporal en SVG y Pixi. El bloque 72 pasó 28 comprobaciones. Se compararon saldo, sendero, silueta, arroyo, lago y bosque. Hubo cambios de orientación, pérdida de contexto, regreso a SVG y reactivación de efectos, sin duplicar el lienzo ni perder la posibilidad de iniciar sesión. Se verificó la pausa fuera de pantalla y la recuperación con el ahorro de datos. Las 21 comprobaciones de la entrada, las 135 de etapas, las 1.658 de servidor, tipos, Biome y el recorte también pasaron. Se completó la lista de precargas del mapa y la postal.
+
+En modo automático se conservan los efectos esenciales en equipos modestos. Al elegir «Todos» en esos equipos, la superficie de Pixi queda limitada a 1,25× y unos 900.000 píxeles. La geometría, los textos y los personajes mantienen la escala de la pantalla. Si se activa el ahorro de datos con la página abierta se libera el motor. Si aún se estaba descargando la biblioteca, se revisa la preferencia antes de construir el renderer. El tren deja de actualizar la posición de sus siete bocanadas una vez oculto el humo.
+
+### Muestra de control
+
+Escenario `largo`, 390×844, densidad 3×, 18 de febrero al mediodía, efectos completos. Se usaron páginas nuevas en el mismo proceso con SwiftShader forzado mediante `?motor=pixi`. Se registraron 50 llamadas a `requestAnimationFrame` después de la entrada, los borrados del lienzo WebGL y el montón JS mediante DevTools. Una muestra por modo con caché y carga de CPU variables. El primer ensayo compartió el equipo con pruebas de servidor. Los tiempos de carga no son comparables entre filas.
+
+| Modo | Lienzo | Carga de la página | Llamadas de animación/s | Dibujos GL/s | Memoria JS |
+|---|---:|---:|---:|---:|---:|
+| SVG | — | 1.572 ms | 60,6 | — | 11,3 MiB |
+| Pixi estándar | 585×654 | 775 ms | 11,4 | 11,4 | 12,5 MiB |
+| Pixi con 1 GB declarado | 488×545 | 535 ms | 16,3 | 16,3 | 13,5 MiB |
+
+En las tres capturas la geometría coincidió y hubo cero dibujos GL durante 600 ms de pestaña oculta simulada. El lienzo ligero usa un 30,5 % menos de píxeles en este encuadre. La memoria JS excluye texturas y no se midió una reducción de memoria total. SwiftShader por CPU sigue por debajo del objetivo. El modo automático lo descarta y usa el SVG. Las medidas en GPU física, batería y Safari corresponden al 88.

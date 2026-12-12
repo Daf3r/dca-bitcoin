@@ -11285,6 +11285,34 @@ try {
       await usarGL();
       await esperarEscena();
       eq(await geometria(), original, 'la sierra y el agua conservan saldo, ruta, silueta, cauce, lago y árboles de compra');
+      await p.evaluate(() => {
+        const pantalla = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
+        window.restaurarPantalla = () => Object.defineProperty(window, 'devicePixelRatio', pantalla);
+        Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 3 });
+        Object.defineProperty(navigator, 'deviceMemory', { configurable: true, value: 1 });
+        window.libroEfectos.fijar('todos');
+      });
+      await p.waitForFunction(() => {
+        const c = document.querySelector('canvas.sierra-gl');
+        return c && Math.abs(c.width - c.clientWidth * 1.25) < 2;
+      });
+      eq(await geometria(), original, '72 · con poca memoria y densidad triple solo cambia la resolución de las texturas');
+      const ahorro = (ahorrar) => p.evaluate((on) => {
+        if (on) Object.defineProperty(navigator.connection, 'saveData', { configurable: true, value: true });
+        else {
+          delete navigator.connection.saveData;
+          delete navigator.deviceMemory;
+          window.restaurarPantalla();
+          delete window.restaurarPantalla;
+        }
+        navigator.connection.dispatchEvent(new Event('change'));
+      }, ahorrar);
+      await ahorro(true);
+      await usarSVG();
+      eq(await geometria(), original, '72 · al activar ahorro de datos durante la sesión se libera el motor');
+      await ahorro(false);
+      await usarGL();
+      eq(await p.locator(gl).count(), 1, '72 · al desactivar ahorro solo vuelve un lienzo');
       eq(await p.locator('#montana .monte').isVisible(), false, 'el macizo sustituye solo la pintura base');
       eq(await p.locator('#montana .paso-tablas').count(), 1, 'en vertical el puente cruza el arroyo entre las parcelas');
       // Contar operaciones de este lienzo durante un cambio de tiempo.
