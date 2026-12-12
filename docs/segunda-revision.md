@@ -38,3 +38,7 @@ Con el libro de prueba del martes se siguió el horno a las 5, la bicicleta a la
 ## 97 · Los vecinos del bosque
 
 En la orilla, si hay margen de movimiento, la sombra de los pericos sustituye al anillo del agua y separa las dos siluetas del banco. En el cuaderno queda una ilustración quieta equivalente. El colibrí, la abeja y la mariposa levantan polen. Con la hora fija en 13:00 del 10 de marzo, se anotó la bandada y se volvió a abrir la ficha. Quedó una sola entrada en el dispositivo. Se comprobó la pausa del agua con el cuaderno abierto y el relevo por el tecolote a las 21:00.
+
+## 98 · De la niebla al sol
+
+Al simular el aguacero de las 16 se midió un ciclo de 5.6 s en los brotes, el impermeable y el reflejo. Empiezan a 0, 0.48 y 0.94 s. La primera medición descubrió que dos reglas CSS anulaban la diferencia entre el reflejo y el cafetal. Se corrigieron y se midieron de nuevo. La plaza muestra el refugio, gotas sobre las tejas y charcos. Se comprobó la luz húmeda a las 18 y que desaparezca a las 21:30. Los signos del clima se mantienen sin movimiento.

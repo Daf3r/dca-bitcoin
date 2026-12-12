@@ -8355,7 +8355,7 @@ html[data-cielo="atardecer"][data-ocaso="lila"] .g-c4 { stop-color: color-mix(in
 html[data-cielo="amanecer"] .niebla { opacity: 1; }
 html[data-cielo="amanecer"] .collado-vapor { opacity: .46; }
 html[data-viento="calma"] .montana { --brisa: 17s; }
-html[data-viento="fuerte"] .montana { --brisa: 5.6s; }
+html[data-viento="fuerte"] #montana { --brisa: 5.6s; }
 .nube .nube-luz { fill: var(--astro); opacity: .25; }
 html[data-cielo="noche"] .nube-luz { opacity: .055; }
 html[data-tiempo="nubes"] .nube { scale: 1.19 1; transform-origin: 50% 50%; }
@@ -9101,3 +9101,31 @@ html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87c
 @keyframes fa-polen { from { translate:0; opacity:0; } 30% { opacity:1; } to { translate:14px -22px; opacity:0; } }
 html:is([data-escena-fuera],[data-reposo]) #m-laguna *,
 body:has(#d-fauna[open]) #m-laguna * { animation-play-state:paused !important; }
+
+/* 98 · El viento llega primero al café, luego a la ropa y al final
+   al espejo del agua. El aguacero deja un brillo hasta secar el tejado. */
+html:is([data-suelo="saltos"],[data-suelo="charcos"]) #montana .v-teja {
+  opacity:.92; stroke:color-mix(in oklab, var(--nieve) 46%,var(--v-teja-s));
+}
+html:is([data-suelo="saltos"],[data-suelo="charcos"]) #montana .v-techo-l {
+  fill:color-mix(in oklab, var(--v-teja) 58%,var(--monte-sombra));
+}
+html:is([data-suelo="saltos"],[data-suelo="charcos"]) #pu-paisaje .pu-rocio { opacity:.7; }
+.pu-rocio { opacity:0; }
+html[data-suelo="charcos"] #montana .niebla { opacity:.63; translate:0 7%; }
+html[data-suelo="charcos"] #montana[data-motor="pixi"] .niebla { opacity:.41; }
+html[data-suelo="charcos"] #montana .v-ribazo-sol { fill:var(--nieve); opacity:.52; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero],[data-tv],[data-viento="calma"]) #montana :is(.v-brote,.tu-lluvia,.oso-tu .oso-bufanda,.ribera-reflejo) {
+    transform-box:fill-box; transform-origin:center bottom;
+    animation: brisa-comun var(--brisa) ease-in-out infinite;
+  }
+  html[data-efectos="todos"]:not([data-ligero],[data-tv],[data-viento="calma"]) #montana :is(.tu-lluvia,.oso-tu .oso-bufanda) {
+    transform-origin:center top; animation-delay:.48s;
+  }
+  html[data-efectos="todos"]:not([data-ligero],[data-tv],[data-viento="calma"]) #montana .ribera-espejo .ribera-reflejo {
+    transform-origin:center top; animation-delay:.94s; animation-name:brisa-espejo;
+  }
+}
+@keyframes brisa-espejo { 0%,31%,74%,100% { transform:none; } 39%,55% { transform:skewX(-12deg) scaleY(.91); } 47%,67% { transform:skewX(7deg); } }
+:is(html[data-escena-fuera],.escena[data-desliza],.pe-montana[data-corre]) #montana :is(.v-brote,.tu-lluvia,.oso-tu .oso-bufanda,.ribera-reflejo) { animation-play-state:paused !important; }

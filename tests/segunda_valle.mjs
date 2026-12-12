@@ -87,6 +87,31 @@ try {
   await p.waitForSelector('#m-fauna[data-visita="buho"]');
   assert.equal(await p.locator('#m-laguna[data-bandada]').count(),0);
   console.log('97 · Avistamiento único, pausa y relevo de noche');
+  await p.evaluate(()=>{
+    window.libroCielo.fijarHora(16);
+    window.libroCielo.elegirClima('aguacero');
+  });
+  await p.waitForSelector('html[data-suelo="saltos"]');
+  await p.click('#m-pueblo');
+  await p.waitForSelector('.pu-estacion');
+  await p.waitForTimeout(2850);
+  await foto('98-alero');
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(600);
+  const ritmo=await p.evaluate(()=>['.v-brote','.tu-lluvia','.ribera-reflejo'].map(s=>{
+    const e=document.querySelector('#montana '+s);
+    return e?[getComputedStyle(e).animationDuration,getComputedStyle(e).animationDelay]:null;
+  }));
+  assert.equal(ritmo[0][0],'5.6s');
+  assert.equal(ritmo[0][0],ritmo[2][0]);
+  assert.notEqual(ritmo[0][1],ritmo[2][1]);
+  await foto('98-lluvia');
+  await p.evaluate(()=>window.libroCielo.fijarHora(18));
+  await p.waitForSelector('html[data-suelo="charcos"]');
+  await foto('98-escampa');
+  await p.evaluate(()=>window.libroCielo.fijarHora(21.5));
+  assert.equal(await p.locator('html[data-suelo="charcos"]').count(),0);
+  console.log('98 · Ráfaga, refugio de lluvia, bruma y secado',ritmo);
   await cerrar();
 }finally{
   srv.parar();

@@ -46,6 +46,8 @@ function casa(pared, teja, clase = '') {
     <path fill="#f3d5b5" d="${[9,61].map(x=>`M${x}-35h6l-4 12 3 8h-5Zm16 0h-6l4 12-3 8h5Z`).join('')}"/>
     <path fill="#6e3833" d="M-5-50V-57H86L108-69L105-61L86-49ZM8-14H26V-11H8ZM60-14H78V-11H60Z"/>
     <path fill="${teja}" d="M-7-54L13-80H108L86-54Z"/>
+    <path class="pu-rocio" fill="#ffefc5" d="M-5-55L-2-59H36L27-56ZM31-56L52-60H75L63-57ZM81-55L90-59L87-55Z"/>
+    <path class="pu-rocio" fill="#b8edef" d="M10-53q-3 5 0 5t0-5ZM22-50q-2 4 0 4t0-4ZM60-53q-2 5 0 5t0-5Z"/>
     <path fill="none" stroke="#512f3c" stroke-width="1.8" opacity=".42" d="${repetir(10, i=>`M${i*9.3-2}-54l20-26`)}"/>
     <path fill="#fff1ba" opacity=".5" d="M12-82H109L106-78H10Z"/>
     <path fill="#693c33" d="M75-72V-93H84V-72ZM72-91V-96H87V-91Z"/>`;
@@ -216,6 +218,11 @@ export function calle(pagina, o, crece, familia, acto, turno) {
     ${cielo(crece)}
     ${pagina<2 ? escena(turno) : escena(o, crece, familia)}
     ${acto ? `<g class="pu-fiesta" transform="translate(177 193) scale(.63)">${motivo(acto)}</g>` : ''}
+    ${document.documentElement.dataset.suelo==='saltos' ? `<g class="pu-chubasco">
+      <path fill="#22395d" opacity=".24" d="M0 0H400V230H0Z"/>
+      <path stroke="#daf6ff" stroke-linecap="round" stroke-width="1.5" opacity=".76" d="${repetir(66,i=>`M${(13+i*103)%400} ${(i*i*3+i*43)%222}l-3 7`)}"/>
+      <path fill="#fce1bd" opacity=".7" d="M39 210q29-6 65 0-37 4-65 0ZM266 205q41-5 66 0-36 4-66 0ZM135 193q13-4 31 0-15 5-31 0Z"/>
+    </g>`:''}
     <path class="pu-sombra" fill="#202348" opacity=".26" d="M0 0H400V230H0Z"/>
     <g transform="translate(372 190)">
       <path fill="#183538" d="M-2 0V-80H2V0ZM-6 0L-4-13H4L6 0ZM-8-81V-102H8V-81ZM-13-102L0-116L13-102Z"/>
