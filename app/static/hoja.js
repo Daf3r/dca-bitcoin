@@ -91,7 +91,31 @@ hoja.addEventListener('input', guardarBorrador);
 hoja.addEventListener('change', guardarBorrador);
 hoja.addEventListener('click', (e) => { if (e.target.closest('#h-tipo, #h-sentido, #h-destino')) guardarBorrador(); });
 
+// 116 · Solo al volver a pulsar Guardar en esta hoja, sin volver a
+// escribir automáticamente. Una nueva hoja es otra intención, aunque
+// los importes coincidan. Las claves viven únicamente en memoria.
+const pendientes = new Map();
+async function anotarUnaVez(ruta, cuerpo) {
+  const datos = JSON.stringify([ruta,cuerpo]);
+  let envio = pendientes.get(datos);
+  if (!envio) {
+    envio = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
+    pendientes.set(datos, envio);
+  }
+  try {
+    const resultado = await api(ruta, { metodo: 'POST', cuerpo, envio });
+    pendientes.delete(datos);
+    return resultado;
+  } catch (err) {
+    if (err.status >= 400 && err.status < 500 && err.status !== 409) pendientes.delete(datos);
+    if (!err.status || err.status >= 500) {
+      throw new Error('No llegó la confirmación. Vuelve a guardar sin cambiar los datos para recuperar el mismo envío.');
+    }
+    throw err;
+  }
+}
 export function abrirHoja(id = null, tipoInicial = 'compra') {
+  pendientes.clear();
   if (H.guardando) { avisar('Se está guardando el movimiento.'); return; }
   $('h-fecha').removeAttribute('aria-invalid');
   const c = id ? S.compras.find((x) => x.id === id) : null;
@@ -929,9 +953,9 @@ async function guardarTraslado(d, fecha) {
       ? { fecha, sats: d.sats, sentido: H.sentido, wallet_id: walletDeElegida() || null, wallet_destino_id: wid || null, txid: extraerTxid(H.txid), nota: H.nota.trim(),
         ...(comE.sats ? { comision: comE.sats, comision_monto: comE.monto } : {}) }
       : { fecha, sats: d.sats, sentido: H.sentido, wallet_id: wid || null, txid: extraerTxid(H.txid), nota: H.nota.trim() };
-    const { gasto = null, ...t } = await api('/api/traslados', { metodo: 'POST', cuerpo });
-    S.traslados = [...S.traslados, t];
-    if (gasto) S.compras = [...S.compras, normalizar(gasto)];
+    const { gasto = null, ...t } = await anotarUnaVez('/api/traslados', cuerpo);
+    S.traslados = [...S.traslados.filter(x => x.id !== t.id), t];
+    if (gasto) S.compras = [...S.compras.filter(x => x.id !== gasto.id), normalizar(gasto)];
     borrarBorrador();
     resaltar(`t${t.id}`);
     const com = Number(H.comision) || 0;
@@ -1031,10 +1055,10 @@ $('guardar').addEventListener('click', async () => {
     const cuerpo = { fecha, monto: d.monto, sats: d.sats, txid: extraerTxid(H.txid), tipo: H.tipo, nota: H.nota.trim(), extra: H.tipo === 'compra' && H.extra, etiquetas: partirEtiquetas(H.etq),
       ...(esComisionDeTraslado(H.editando) ? {} : { destino: H.lugar === 'q' ? 'exchange' : 'billetera', wallet_id: H.lugar === 'q' || H.lugar === '' ? null : Number(H.lugar) }) };
     // (59) `fiesta`: la etapa que esta compra cruzó por primera vez (lo decide el servidor, que guarda la marca); no se queda en la compra.
-    const { fiesta = null, ...resp } = H.editando ? await api(`/api/compras/${H.editando}`, { metodo: 'PUT', cuerpo }) : await api('/api/compras', { metodo: 'POST', cuerpo });
+    const { fiesta = null, ...resp } = H.editando ? await api(`/api/compras/${H.editando}`, { metodo: 'PUT', cuerpo }) : await anotarUnaVez('/api/compras', cuerpo);
     const g = normalizar(resp);
     const comprasAntes = S.compras;
-    S.compras = H.editando ? S.compras.map((x) => (x.id === g.id ? g : x)) : [...S.compras, g];
+    S.compras = H.editando || S.compras.some(x => x.id === g.id) ? S.compras.map((x) => (x.id === g.id ? g : x)) : [...S.compras, g];
     const editando = H.editando;
     borrarBorrador();
     resaltar(`c${g.id}`, { desplazar: !!editando });

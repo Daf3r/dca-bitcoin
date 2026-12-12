@@ -426,6 +426,13 @@ def _m_traslados_entre_wallets(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE traslados_22 RENAME TO traslados")
 
 
+def _m_envios(conn: sqlite3.Connection) -> None:
+    # Un recibo por alta con clave. No contiene importes, notas ni una copia de la respuesta.
+    conn.execute("""CREATE TABLE IF NOT EXISTS envios (
+        usuario_id INTEGER NOT NULL, clave TEXT NOT NULL, huella TEXT NOT NULL, fila_id INTEGER NOT NULL,
+        PRIMARY KEY(usuario_id, clave))""")
+
+
 MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]], ...] = (
     (1, "tablas base (compras, precios, traslados, cuentas, avisos)", _m_tablas_base),
     (2, "columnas de compras (sats, anulación, txid, tipo, nota, extra) e índice de TXID", _m_columnas_compras),
@@ -450,6 +457,7 @@ MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]]
     (21, "compras.destino (método de compra: Quantfury o billetera)", _m_compras_destino),
     (22, "traslados entre wallets (sentido entre_wallets, wallet_destino_id y su comisión)", _m_traslados_entre_wallets),
     (23, "compras.wallet_id (compras y ventas con su wallet)", _m_compras_wallet),
+    (24, "envios (recuperar una anotación tras una desconexión)", _m_envios),
 )
 VERSION_ESQUEMA = MIGRACIONES_ESQUEMA[-1][0]
 
@@ -2163,9 +2171,49 @@ def listar() -> Response:
     return jsonify([fila(r) for r in rows])
 
 
+def _recuperar_envio(conn: sqlite3.Connection, cuerpo: Any, traslado: bool = False) -> Any:
+    """Una misma intención de la misma cuenta. La reserva y el alta comparten transacción.
+    Los clientes sin clave mantienen la API anterior. Una respuesta repetida no
+    dispara otra vez avisos ni celebraciones. Se lee la fila vigente del libro."""
+    clave = request.headers.get("Idempotency-Key")
+    if clave is None:
+        return None
+    if not re.fullmatch(r"[a-f0-9]{32}", clave):
+        return jsonify(error="Clave de envío inválida."), 400
+    datos = json.dumps([request.path, cuerpo], sort_keys=True, separators=(",", ":"))
+    huella = hashlib.sha256(datos.encode()).hexdigest()
+    usuario = g.usuario["id"]
+    conn.execute("BEGIN IMMEDIATE")
+    recibo = conn.execute("SELECT huella, fila_id FROM envios WHERE usuario_id = ? AND clave = ?", (usuario, clave)).fetchone()
+    if not recibo:
+        g.envio = (usuario, clave, huella)
+        return None
+    if recibo["huella"] != huella:
+        return jsonify(error="Este envío ya se usó con otros datos. Revisa Movimientos."), 409
+    if traslado:
+        row = conn.execute(f"SELECT {TRAS_COLS} FROM traslados WHERE id = ? AND {VIGENTES}", (recibo["fila_id"],)).fetchone()
+    else:
+        row = conn.execute(f"SELECT {COLS} FROM compras WHERE id = ? AND {VIGENTES}", (recibo["fila_id"],)).fetchone()
+    if not row:
+        return jsonify(error="Se guardó y luego se anuló. Revisa Movimientos."), 409
+    resultado = fila_traslado(row) if traslado else fila(row)
+    if traslado and row["comision_id"]:
+        gasto = conn.execute(f"SELECT {COLS} FROM compras WHERE id = ? AND {VIGENTES}", (row["comision_id"],)).fetchone()
+        if gasto:
+            resultado["gasto"] = fila(gasto)
+    return jsonify(resultado), 200
+
+
+def _guardar_envio(conn: sqlite3.Connection, identificador: int) -> None:
+    if g.get("envio"):
+        conn.execute("INSERT INTO envios(usuario_id, clave, huella, fila_id) VALUES (?,?,?,?)", (*g.envio, identificador))
+
+
 @app.post("/api/compras")
 def crear() -> Any:
     body: Any = request.get_json(silent=True)
+    if (respuesta := _recuperar_envio(db(), body)) is not None:
+        return respuesta
     try:
         c = parse_compra(body)
         txid = parse_txid(body.get("txid"))
@@ -2186,6 +2234,7 @@ def crear() -> Any:
     antes = movimientos(conn)
     cid = insertar(conn, c, txid, tipo, nota, extra, etiquetas, destino, wid)
     nueva = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
+    _guardar_envio(conn, cid)
     auth.auditar(conn, quien(), "alta", "compra", cid, None, nueva, auth.ip_resumida(ip_real()))
     fiesta = marcar_hito(conn, antes, cid, c[3]) if tipo == "compra" else None  # (59) la marca, en la misma transacción que la compra
     conn.commit()
@@ -2824,6 +2873,8 @@ def bautizar_montana() -> Any:
 @app.post("/api/traslados")
 def crear_traslado() -> Any:
     body: Any = request.get_json(silent=True)
+    if (respuesta := _recuperar_envio(db(), body, traslado=True)) is not None:
+        return respuesta
     if not isinstance(body, dict):
         return jsonify(error="Datos inválidos."), 400
     did: int | None = None
@@ -2864,6 +2915,7 @@ def crear_traslado() -> Any:
                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (fecha, sats, sentido, txid, nota, int(time.time() * 1000), wid, did, comision, cid))
     tid = int(cur.lastrowid or 0)
     nuevo = fila_traslado(conn.execute(f"SELECT {TRAS_COLS} FROM traslados WHERE id = ?", (tid,)).fetchone())
+    _guardar_envio(conn, tid)
     if gasto:
         auth.auditar(conn, quien(), "alta", "compra", cid, None, gasto, auth.ip_resumida(ip_real()))
     auth.auditar(conn, quien(), "alta", "traslado", tid, None, nuevo, auth.ip_resumida(ip_real()))

@@ -40,6 +40,8 @@ jobs:
           node-version: "22"
       - name: API (Flask con base temporal y exchanges simulados; compara las reglas de los avisos con lib.js)
         run: coverage run --source=app tests/test_api.py
+      - name: Reintentos tras una escritura sin respuesta
+        run: python tests/test_envios.py
       - name: Cobertura de las pruebas de API
         run: |
           {
