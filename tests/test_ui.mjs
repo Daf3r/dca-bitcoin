@@ -221,7 +221,7 @@ const PESOS = [
   ['campamento 15B: piedritas, cumpleaños y', 134], // 29 comprobaciones
   ['una sola compra', 6], // 4 comprobaciones
   ['campamento 16: lago, reloj de sol, «Tú»', 24], // 13 comprobaciones
-  ['campamento 17: primera impresión', 187], // 137 comprobaciones
+  ['campamento 17: primera impresión', 187], // 139 comprobaciones
   ['campamento 18: el ritual de anotar', 77], // 75 comprobaciones
   ['campamento 18: el comprobante de una ven', 9], // 4 comprobaciones
   ['el precio de la compra (escribir el prec', 34], // 38 comprobaciones
@@ -2434,7 +2434,12 @@ try {
         ok(c.muestras >= 20 && c.buenos === 7 && c.malos.length === 0, `guía (${tema}, contraste ${contraste}): ${c.muestras} colores, los 7 de texto con 4.5:1 o más${c.malos.length ? ` (mal: ${c.malos})` : ''}`);
       }
       const ic = await g.p.evaluate(() => ({ iconos: [...document.querySelectorAll('#guia-iconos .ico')].map((e) => { const r = e.getBoundingClientRect(); return r.width > 8 && r.height > 8; }), avatares: document.querySelectorAll('#guia-av .avatar').length, medallas: document.querySelectorAll('#guia-med .med').length, ilus: document.querySelectorAll('#guia-ilu .ilu').length }));
-      ok(ic.iconos.length === 14 && ic.iconos.every(Boolean) && ic.avatares === 8 && ic.medallas === 4 && ic.ilus === 3, 'guía: muestra los 14 iconos (con el zopilote, la bocina, el libro, reproducir, pausa y el campanario), los avatares, las medallas y las ilustraciones');
+      const trazos = await g.p.locator('#guia-iconos .ico use').evaluateAll((us) => us.map((u) => {
+        const r = u.getBBox();
+        return r.width > 0 && r.height > 0 ? u.getAttribute('href') : null;
+      }));
+      eq(trazos, ['cordillera', 'columnas', 'bitacora', 'flujos', 'sumar', 'traslado', 'externo', 'rayo', 'copiar', 'campana', 'lapiz', 'sube', 'baja', 'zopilote', 'bocina', 'libro', 'reproducir', 'pausa', 'campanario'].map((n) => `#i-${n}`), 'guía: los 19 símbolos tienen trazos visibles, incluidos los cinco de navegación');
+      ok(ic.iconos.length === 19 && ic.iconos.every(Boolean) && ic.avatares === 8 && ic.medallas === 4 && ic.ilus === 3, 'guía: muestra los 19 iconos, los avatares, las medallas y las ilustraciones');
       for (const w of [320, 768, 1280]) {
         await g.p.setViewportSize({ width: w, height: 800 });
         await g.p.waitForTimeout(200);
@@ -3933,6 +3938,21 @@ try {
         const m = await g.p.evaluate(() => [...document.querySelectorAll('#pestanas button')].map((b) => { const t = b.querySelector('.pe-txt').getBoundingClientRect(), r = b.getBoundingClientRect(); return { activa: b.getAttribute('aria-current') === 'true', txt: Math.round(t.width), cabe: t.left >= r.left - 1 && t.right <= r.right + 1, alto: Math.round(r.height) }; }));
         ok(m.filter((x) => x.activa).every((x) => x.txt > 20 && x.cabe) && m.filter((x) => !x.activa).every((x) => x.txt <= 1), `17·1 letra muy grande: solo la activa con su nombre a la vista (${JSON.stringify(m.map((x) => x.txt))})`);
         ok(m.every((x) => x.alto >= 47.5), '17·1 letra muy grande: cada pestaña mide 48 px o más');
+        await g.p.setViewportSize({ width: 320, height: 568 });
+        await g.p.click('#pestanas [data-pestana="movimientos"]');
+        const estrecho = await g.p.evaluate(async () => {
+          await document.fonts.ready;
+          const botones = [...document.querySelectorAll('#pestanas button')];
+          const cajas = botones.map((b) => b.getBoundingClientRect());
+          const a = document.getElementById('anotar').getBoundingClientRect();
+          const activa = document.querySelector('#pestanas [aria-current="true"]');
+          return {
+            toque: cajas.every((r) => r.width >= 47.5 && r.height >= 47.5),
+            centro: cajas[1].right <= a.left + .5 && cajas[2].left >= a.right - .5,
+            cabe: activa.dataset.pestana === 'movimientos' && activa.querySelector('.pe-txt').scrollWidth <= activa.clientWidth,
+          };
+        });
+        eq(estrecho, { toque: true, centro: true, cabe: true }, '17·1 a 320 px con letra muy grande caben Movimientos y las cinco zonas de toque');
         await g.ctx.close();
       }
       {
@@ -3986,9 +4006,23 @@ try {
         eq((await l.p.locator('#s-lienzo .pf-tu').textContent()).trim(), 'Vamos aquí', '17·2 lectora: también en el perfil de altitud');
         // La pista queda en el dispositivo: al recargar, el rótulo sale bien desde el primer pintado.
         eq(await l.p.evaluate(() => localStorage.getItem('libro.rol')), 'lector', '17·2 lectora: el dispositivo recuerda la voz');
-        await l.p.reload({ waitUntil: 'domcontentloaded' });
-        const pronto = await l.p.evaluate(() => { const h = document.getElementById('t-saldo'); return { pista: document.documentElement.hasAttribute('data-lector'), seVeTu: h.textContent === 'Tu saldo' && getComputedStyle(h).visibility !== 'hidden' }; });
-        ok(pronto.pista && !pronto.seVeTu, '17·2 lectora: al recargar nunca se ve «Tu saldo»');
+        let liberar;
+        const pausa = new Promise((fin) => { liberar = fin; });
+        await l.p.route('**/styles.css*', async (r) => { await pausa; await r.continue(); });
+        try {
+          await l.p.reload({ waitUntil: 'domcontentloaded' });
+          const pronto = await l.p.evaluate(() => {
+            const h = document.getElementById('t-saldo');
+            return {
+              pista: document.documentElement.hasAttribute('data-lector'),
+              seVeTu: h.textContent === 'Tu saldo' && getComputedStyle(h).visibility !== 'hidden',
+            };
+          });
+          ok(pronto.pista && !pronto.seVeTu, '17·2 lectora: al recargar nunca se ve «Tu saldo»');
+          await l.p.waitForSelector('#t-saldo:visible');
+          eq(await l.p.textContent('#t-saldo'), 'Saldo del libro', '17·2 lectora: el rótulo correcto se ve antes de descargar la hoja completa');
+        } finally { liberar(); }
+        await l.p.waitForSelector('#montana svg');
         await l.p.waitForTimeout(2500); await cerrar(l.p);
         eq((await voz(l.p)).saldo, 'Saldo del libro', '17·2 lectora: tras recargar, igual');
         eq(l.consola.filter((x) => !/503/.test(x)), [], '17·2 lectora: consola limpia');
@@ -4303,7 +4337,7 @@ try {
           mas: !document.getElementById('h-cambia').hidden, abierto: document.getElementById('h-cambia').open, lineas: [...document.querySelectorAll('#hc-lineas > span')].map((x) => `${x.className}:${x.textContent}`),
           guardado: localStorage.getItem('libro.hoja.cambia') }));
         let h = await hoja();
-        ok(h.resp === '' && /^Escribe los sats que recibiste/.test(h.uno) && !h.mas && h.pie === null, '18·respuesta: sin sats, la ayuda de siempre y nada plegado');
+        ok(h.resp === '' && /^Dólares al precio del día\./.test(h.uno) && !h.mas && h.pie === null, '18·respuesta: sin sats, la ayuda conserva el precio de referencia y nada plegado');
         ok(!/son ≈/.test(h.uno) && /Hoy \$1 = [\d,]+ sats\.$/.test(h.uno) && await p.locator('#h-habitual').isVisible(), '18·respuesta: con «Compra de siempre» a la vista, la ayuda no repite su cifra');
         await p.fill('#h-sats', '30000'); await p.waitForTimeout(300);
         h = await hoja();
@@ -9534,7 +9568,7 @@ try {
           const titulos = ['#t-tramo', '#t-res-med', '#t-capsulas', '.rep-const h3'].map((s) => document.querySelector(s)).filter(v).map((e) => { const c = getComputedStyle(e); return `${c.fontSize} ${c.fontFamily.split(',')[0]}`; });
           return { tarjetas: [...new Set(tarjetas)], titulos: [...new Set(titulos)], tramo: document.getElementById('t-tramo').tagName + ':' + document.getElementById('t-tramo').innerText };
         });
-        eq(t.tarjetas, [`20px ${w < 380 ? '16px 16px' : '20px 20px'}`], `64·310 ${w}: todas las tarjetas del Resumen con el mismo radio y relleno`);
+        eq(t.tarjetas, [`24px ${w < 380 ? '16px 16px' : '20px 20px'}`], `64·310 ${w}: todas las tarjetas del Resumen con el mismo radio y relleno`);
         ok(t.titulos.length === 1 && /^20px /.test(t.titulos[0]) && /Fraunces/i.test(t.titulos[0]), `64·310 ${w}: y el mismo título, Fraunces de 20 px (${JSON.stringify(t.titulos)})`);
         eq(t.tramo, 'H2:Próxima etapa', `64·310 ${w}: «Próxima etapa» es el título a la vista de su tarjeta`);
         // 312 · sin traslados, «Dónde están tus sats» es un renglón con su h2 para el índice
@@ -10400,14 +10434,47 @@ try {
         await d2.p.evaluate(() => window.dispatchEvent(new CustomEvent('libro:red', { detail: { estado: 'bien' } })));
         await d2.ctx.close();
       }
+      // En «Todo junto» la barra se oculta y el botón se mueve con la página.
+      {
+        const { p, ctx } = await entrar(navegador, srv, ADMIN, { hora: 10, viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
+        await cerrar(p);
+        await p.evaluate(async () => {
+          scrollTo(0, 0);
+          const { avisar } = await import(document.querySelector('link[href^="/avisar.js"]').href);
+          avisar('');
+          avisar(window.libroCielo.fraseDelFoco('2026-12-12'), null, true, { ms: 6000, efemeride: true });
+        });
+        await p.waitForSelector('#aviso[data-efemeride]:visible', { timeout: 5000 });
+        const pos = await p.evaluate(() => {
+          const b = document.getElementById('anotar'), r = b.getBoundingClientRect(), a = document.getElementById('aviso').getBoundingClientRect();
+          return { alto: innerHeight, boton: r.top, aviso: a.bottom, libre: b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) };
+        });
+        ok(pos.libre && pos.boton < pos.alto && pos.aviso + 8 <= pos.boton, `69·todo junto: el aviso deja libre «Anotar compra» a 1280 px (${JSON.stringify(pos)})`);
+        await p.evaluate(() => scrollTo(0, 250));
+        await p.waitForFunction(() => Math.abs(innerHeight - document.getElementById('aviso').getBoundingClientRect().bottom - 32) < 1, null, { timeout: 3000 });
+        ok(await p.isVisible('#aviso'), '69·todo junto: al bajar, el aviso recupera su margen');
+        await ctx.close();
+      }
       // ---- (4) Mientras cargan las compras, `html[data-carga]` (el farolero da pasitos); al llegar, se quita
       {
         const c4 = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } });
         await c4.p.route('**/api/compras', async (r) => { await new Promise((z) => setTimeout(z, 1500)); await r.continue(); });
+        await c4.p.addInitScript(() => {
+          document.addEventListener('DOMContentLoaded', () => {
+            const saldo = document.getElementById('s-sats');
+            const verSaldo = new MutationObserver(() => {
+              if (!/\d/.test(saldo.textContent)) return;
+              verSaldo.disconnect();
+              window.__saldoPrimero = !document.querySelector('#montana svg') && !document.getElementById('sk-cards').hidden;
+            });
+            verSaldo.observe(saldo, { childList: true, subtree: true, characterData: true });
+          }, { once: true });
+        });
         await c4.p.reload({ waitUntil: 'domcontentloaded' });
         await c4.p.waitForFunction(() => document.documentElement.hasAttribute('data-carga'), null, { timeout: 5000 });
         const pasos = await c4.p.evaluate(() => { const o = document.querySelector('.pe-oso'); return o ? getComputedStyle(o).display !== 'none' : false; });
         await c4.p.waitForFunction(() => !document.documentElement.hasAttribute('data-carga'), null, { timeout: 15_000 });
+        ok(await c4.p.evaluate(() => window.__saldoPrimero && !!document.querySelector('#montana svg') && document.getElementById('sk-cards').hidden), '69·carga: el saldo aparece antes que la montaña y las tarjetas terminan de cargar');
         ok(pasos && await c4.p.evaluate(() => !document.querySelector('.carga-oso') || document.querySelector('.carga-oso').getClientRects().length === 0 || !document.body.contains(document.querySelector('.carga-oso'))), '69·carga: mientras cargan las compras hay `data-carga` con el osito del dock a la vista; al llegar, se quita y no queda osito de carga en la lista');
         await c4.ctx.close();
       }
@@ -10462,9 +10529,17 @@ try {
       for (let k = 0; k < 3 && await v.p.locator('dialog[open]').count(); k++) { await v.p.keyboard.press('Escape'); await v.p.waitForTimeout(400); }
       await v.p.waitForFunction(() => 'invita' in document.getElementById('pestanas').dataset, null, { timeout: 10_000 });
       await v.p.waitForTimeout(900);
-      const inv = await v.p.evaluate(() => {
-        const n = document.getElementById('pestanas'), o = n.querySelector('.pe-oso-invita svg').getBoundingClientRect(), a = document.getElementById('anotar').getBoundingClientRect(), nr = n.getBoundingClientRect();
-        const pisa = (r) => o.left < r.right - 1 && o.right > r.left + 1 && o.top < r.bottom - 1 && o.bottom > r.top + 1;
+      const inv = await v.p.evaluate(async () => {
+        const n = document.getElementById('pestanas'), svg = n.querySelector('.pe-oso-invita svg');
+        // El SVG sigue detrás de la barra. La intersección incluye el recorte
+        // del padre, así comprobamos la parte que puede tapar un control.
+        const vista = await new Promise((fin) => new IntersectionObserver(([entrada], obs) => {
+          obs.disconnect();
+          fin(entrada.intersectionRect);
+        }).observe(svg));
+        const o = svg.getBoundingClientRect(), a = document.getElementById('anotar').getBoundingClientRect(), nr = n.getBoundingClientRect();
+        const pisa = (r) => vista.left < r.right - 1 && vista.right > r.left + 1 && vista.top < r.bottom - 1 && vista.bottom > r.top + 1;
+        if (vista.width < 38 || vista.height < 20 || vista.bottom > nr.top + 1) throw new Error(`Recorte del farolero fuera de la barra: ${JSON.stringify(vista)}`);
         return { otro: getComputedStyle(n.querySelector('.pe-oso-farolero')).display, alto: Math.round(o.height), junto: Math.round(a.left - o.right), sobreDock: Math.round(o.bottom - nr.top), dentro: o.left >= 0,
           pisaBotones: [...n.querySelectorAll('button .pe-ico, button .pe-txt')].some((e) => pisa(e.getBoundingClientRect())), pisaCifras: ['saldo', 's-valor', 'precio'].some((id) => { const e = document.getElementById(id); return e && pisa(e.getBoundingClientRect()); }) };
       });
@@ -10579,7 +10654,7 @@ try {
       let s = await sel();
       eq([s.ver, s.on, s.nombre], [true, [['Quantfury', 'true'], ['Mi wallet', 'false']], '¿Dónde quedaron los sats?'], 'método: en una compra, las fichas «Quantfury · Mi wallet» con Quantfury por defecto y su pregunta');
       ok(s.alto >= 47.5, `método: cada opción mide 48 px (${s.alto})`);
-      eq(s.ayuda, 'Quantfury: queda en el exchange hasta que lo trasladas.', 'método: la ayuda de Quantfury');
+      eq(s.ayuda, 'En Quantfury hasta el traslado.', 'método: la ayuda de Quantfury');
       const color = await p.$eval('#h-destino [aria-checked="true"]', (b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b).color]);
       const tinta = await p.evaluate(() => [getComputedStyle(document.body).color]);
       ok(color[0] === tinta[0], 'método: lo elegido lleva la píldora de tinta de los selectores');
@@ -11640,6 +11715,8 @@ try {
         await cerrarTodo(sn.p);
         await ir(sn.p, 'graficos');
         await sn.p.waitForSelector('#rep-anios:not([hidden])', { timeout: 20_000 });
+        await sn.p.waitForSelector('#vistas:not([hidden])', { timeout: 20_000 });
+        await sinTransiciones(sn.p);
         const sr = await sn.p.evaluate(() => { const a = document.getElementById('rep-anios'), r = document.getElementById('red'); return { anios: a.parentElement.className, visto: a.checkVisibility(), red: r.checkVisibility(), arriba: Math.abs(a.getBoundingClientRect().top - document.getElementById('vistas').getBoundingClientRect().top) <= 2 }; });
         eq(sr, { anios: 'col-lateral', visto: true, red: false, arriba: true }, '71·gráficos 1440 sin nodo: «Año por año» sigue en la columna derecha, a la altura de las vistas');
         await sn.ctx.close();
@@ -12768,9 +12845,11 @@ try {
       await cerrar();
       await p.evaluate(() => localStorage.removeItem('libro.dia'));
       await p.clock.install({ time: new Date('2027-01-01T05:58:00Z') });
-      await p.clock.pauseAt(new Date('2027-01-01T05:59:55Z'));
       await p.reload();
       await p.waitForSelector('#m-yo', { state: 'attached' });
+      // La apertura reparte el saldo y la escena entre fotogramas. Dejamos
+      // correr ese arranque antes de congelar los últimos segundos del año.
+      await p.clock.pauseAt(new Date('2027-01-01T05:59:55Z'));
       await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); });
       eq(await p.evaluate(() => window.libroCielo.dia()), '2026-12-31', '82 · últimos segundos del año en El Salvador');
       await p.evaluate(() => {
@@ -12955,6 +13034,47 @@ try {
         await ctx.close();
       }
     } finally { srv.parar(); }
+    const conCompras = await servidor('anio');
+    try {
+      const { p, ctx } = await entrar(navegador, conCompras, LECTOR, contexto, ajustes);
+      await p.waitForSelector('#d-novedades[open]');
+      // La lectora recarga sin haber confirmado la bienvenida.
+      await p.evaluate(() => history.replaceState(null, '', '#discreto'));
+      await p.reload();
+      await p.waitForFunction(() => document.body.dataset.rol === 'lector' && !document.documentElement.hasAttribute('data-carga') && document.getElementById('sk-cards').hidden);
+      eq(await p.locator('dialog[open]').evaluateAll((ds) => ds.map((d) => d.id)), ['d-privado'], '86 · la bienvenida espera detrás de la cubierta');
+      await p.click('#pr-abrir');
+      await p.waitForSelector('#d-novedades[open]');
+      await p.click('#nov-ok');
+      ok(await p.isVisible('#s-sats') && !p.url().includes('#discreto'), '86 · la lectora puede abrir, leer y confirmar sus novedades');
+      await ctx.close();
+      const a = await entrar(navegador, conCompras, ADMIN, { ...contexto, serviceWorkers: 'block' }, ajustes);
+      await cerrar(a.p);
+      const consultas = [];
+      a.p.on('request', (r) => {
+        const ruta = new URL(r.url()).pathname;
+        if (['/api/yo', '/api/precio', '/api/compras'].includes(ruta)) consultas.push(ruta);
+      });
+      let seguir;
+      const pausa = new Promise((fin) => { seguir = fin; });
+      await a.p.route('**/montana.js*', async (r) => { await pausa; await r.continue(); });
+      await a.p.route('**/styles.css*', async (r) => { await pausa; await r.continue(); });
+      try {
+        await a.p.reload({ waitUntil: 'domcontentloaded' });
+        await a.p.waitForFunction(() => /\d/.test(document.getElementById('s-sats').textContent), null, { timeout: 6000 });
+        ok(await a.p.isVisible('#s-sats') && !await a.p.locator('#montana svg').count(), '86 · con la descarga del paisaje detenida ya se ve el saldo');
+        ok(await a.p.isHidden('#tv-salir') && await a.p.isHidden('#tv-album') && await a.p.isHidden('#anotar'), '86 · la primera cifra queda libre de controles sin estilo');
+        await a.p.click('#s-ocultar');
+        ok(await a.p.isVisible('#pr-abrir') && await a.p.isHidden('#s-sats'), '86 · la cubierta funciona desde la primera cifra');
+      } finally { seguir(); }
+      await a.p.waitForFunction(() => document.querySelector('#montana svg') && document.getElementById('sk-cards').hidden);
+      eq(await a.p.locator('link[rel="stylesheet"][href^="/inicio.css"]').count(), 0, '86 · la hoja completa sustituye a la de apertura');
+      ok(await a.p.isHidden('#s-sats'), '86 · completar el paisaje mantiene la cubierta');
+      await a.p.click('#pr-abrir');
+      eq(consultas.sort(), ['/api/compras', '/api/precio', '/api/yo'], '86 · la cabecera y la página usan una sola lectura de cada dato');
+      eq(a.consola, [], '86 · sin errores durante la descarga por etapas');
+      await a.ctx.close();
+    } finally { conCompras.parar(); }
   });
 
   // ---------------------------------------------------------------- campamento 89: el álbum de la sala

@@ -1,3 +1,4 @@
+import { leerCuenta } from './apertura.js';
 import { cumpleHoy, entero, fechaLarga, haceRato, nombreHito, nombreWallet, primeraCompra, saludoTalDia, talDiaComoHoy, textoCumple, usd, usd0 } from './lib.js';
 import { montarAvisos } from './avisos.js';
 import { cambiosPendientes, mostrarCambios } from './cambios.js';
@@ -83,7 +84,7 @@ function conAvatar(el, nombre, texto, opciones) {
 const aclararCuenta = () => $('cuenta-btn').insertAdjacentHTML('beforeend', '<span class="sr"> (tu cuenta)</span>');
 export async function cargarYo() {
   try {
-    const yo = await api('/api/yo');
+    const yo = await leerCuenta();
     Object.assign(S, { usuario: yo.usuario, rol: yo.rol, visto: yo.visto ?? null, cambios: yo.cambios ?? null });
     S.familia = yo.familia ?? null; // el valle (campamento 22): cuántas cuentas hay y sus iniciales, sin nombres
     document.body.dataset.rol = yo.rol;

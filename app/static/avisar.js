@@ -5,6 +5,22 @@ import { $ } from './estado.js';
 let avisoTimer = 0;
 export const TIEMPO_AVISO = 3500;
 let reconectando = false;
+
+// En «Todo junto» el botón vive en su propia columna y la barra está
+// oculta. Al desplazar la página puede pasar por debajo de un aviso.
+function situarAviso() {
+  const caja = $('aviso');
+  if (!caja || caja.hidden || innerWidth < 1100) return;
+  const { left, right, height } = caja.getBoundingClientRect();
+  let abajo = 32;
+  for (const id of ['barra', 'anotar']) {
+    const r = $(id)?.getBoundingClientRect();
+    if (!r?.height || r.right <= left || r.left >= right || r.top >= innerHeight) continue;
+    if (r.bottom > innerHeight - abajo - height - 14) abajo = Math.max(abajo, innerHeight - r.top + 14);
+  }
+  const margen = Math.max(0, Math.min(abajo, innerHeight - height - 12));
+  caja.style.setProperty('--aviso-abajo', `${Math.ceil(margen)}px`);
+}
 /**
  * La barra de aviso de abajo. `accion` + `etiqueta` dan un botón propio (p. ej. «Deshacer»); sin `etiqueta`, la acción es «Reintentar».
  * `temporal` la retira sola a los `ms` (con su barra de tiempo); un aviso temporal sin botón propio no lleva botón.
@@ -34,11 +50,13 @@ export function avisar(texto, accion = null, temporal = false, { etiqueta = null
   // Un solo guía a la vez: mientras espera arropado en el aviso, el del dock no está (es el mismo osito).
   document.documentElement.toggleAttribute('data-guia-fuera', !se.hidden && cual === 'cobija');
   caja.style.setProperty('--aviso-ms', `${ms}ms`);
-  // (69) En escritorio el aviso nunca tapa la barra de pestañas ni «Anotar compra»: si la barra anda por abajo, el aviso sube encima.
   if (texto) {
-    const b = $('barra')?.getBoundingClientRect();
-    const abajo = b?.height && b.top < innerHeight && b.bottom > innerHeight - 120 ? innerHeight - b.top + 14 : 32;
-    caja.style.setProperty('--aviso-abajo', `${Math.round(abajo)}px`);
+    situarAviso();
+    window.addEventListener('resize', situarAviso);
+    window.addEventListener('scroll', situarAviso, { passive: true });
+  } else {
+    window.removeEventListener('resize', situarAviso);
+    window.removeEventListener('scroll', situarAviso);
   }
   if (temporal && texto) {
     void caja.offsetWidth;

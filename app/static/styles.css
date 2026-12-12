@@ -1,5 +1,6 @@
 /* Libro DCA. Tu saldo en sats es la altitud en una montaña de noche (de amanecer en
    modo claro); los hitos son campamentos. El naranja marca lo tuyo: tu camino y tus compras. */
+/* @apertura */
 @font-face {
   font-family: "Fraunces";
   src: url("/fonts/fraunces.woff2") format("woff2");
@@ -118,6 +119,23 @@ button, input { font: inherit; color: inherit; }
   height: 100vh; height: 100svh; min-height: 560px; max-height: 1100px;
 }
 .montana { position: absolute; inset: 0; isolation: isolate; }
+/* Antes del primer dibujo, la luz y la cordillera ya siguen la hora local.
+   Al insertar el SVG se retiran ambos planos sin temporizadores ni descargas. */
+#montana:empty {
+  background: radial-gradient(ellipse 33% 32% at 82% 53%, var(--halo), transparent),
+    linear-gradient(var(--c0), var(--c1) 32%, var(--c2) 50%, var(--c3) 65%, var(--c4));
+}
+#montana:empty::before, #montana:empty::after {
+  content: ""; position: absolute; inset: 56% 0 0; pointer-events: none; opacity: .68;
+  background: linear-gradient(var(--lejos), var(--c3) 76%);
+  clip-path: polygon(0 28%, 8% 20%, 14% 23%, 21% 14%, 28% 26%, 34% 30%, 47% 11%, 51% 13%,
+    60% 0, 67% 18%, 72% 21%, 78% 30%, 88% 13%, 92% 22%, 95% 20%, 100% 24%, 100% 100%, 0 100%);
+}
+#montana:empty::after {
+  top: 70%; opacity: .84; background: linear-gradient(var(--medio), var(--pino0));
+  clip-path: polygon(0 12%, 8% 22%, 20% 39%, 28% 30%, 44% 47%, 50% 45%, 59% 51%,
+    70% 34%, 75% 36%, 89% 16%, 100% 8%, 100% 100%, 0 100%);
+}
 .montana svg { display: block; width: 100%; height: 100%; }
 /* (Rendimiento iPhone) La escena en capas (montana.js: `enCapas`): el cielo, la sierra lejana y la media van cada una en su propio
    <svg class="capa par par-…">, detrás del <svg> principal (que sigue siendo el primero del DOM). Con efectos «todos» (hay parallax)
@@ -152,6 +170,7 @@ html[data-ligero] .montana::after { content: none; background: none; }
 .r-0 { stop-color: var(--astro); stop-opacity: calc(var(--halo-a, 0.2) * 0.55); }
 .r-1 { stop-color: var(--astro); stop-opacity: calc(var(--halo-a, 0.2) * 0.16); }
 .r-2 { stop-color: var(--astro); stop-opacity: 0; }
+/* @fin-apertura */
 /* Perspectiva atmosférica: cada sierra se funde hacia el color del horizonte; la lejana, más. */
 .lj-0 { stop-color: color-mix(in oklab, var(--lejos) 82%, var(--c4)); } .lj-1 { stop-color: color-mix(in oklab, var(--lejos) 42%, var(--c4)); }
 .md-0 { stop-color: var(--medio); } .md-1 { stop-color: color-mix(in oklab, var(--medio) 62%, var(--c4)); }
@@ -335,6 +354,7 @@ html[data-efectos="todos"] .eco-fantasma { animation: eco-respira calc(var(--t-a
 .yo-halo { fill: var(--naranja); opacity: 0.32; }
 @keyframes respira { 50% { transform: scale(1.6); opacity: 0.1; } }
 
+/* @apertura */
 .cima {
   position: absolute; top: 0; left: 0; right: 0; z-index: 1;
   display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
@@ -497,6 +517,7 @@ h2 { font: 600 clamp(1.5rem, 6vw, 1.9rem)/1.15 var(--serif); letter-spacing: -0.
   text-align: center; text-decoration: none; cursor: pointer; touch-action: manipulation;
 }
 @media (hover: hover) and (pointer: fine) { .secundario:hover { background: color-mix(in srgb, var(--naranja) 14%, transparent); } }
+/* @fin-apertura */
 .secundario:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 3px; }
 html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /* con alto contraste, el filo también a 3:1 */
 /* «Sigue» (ver todas mis medallas, verlo de cerca): una flechita que dice que lleva a otra parte. */
@@ -525,6 +546,9 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 .an-pista { fill: none; stroke: var(--s3); stroke-width: 11; }
 .an-arco { fill: none; stroke-width: 11; stroke-linecap: round; transform-box: view-box; transform-origin: 50% 50%; transform: rotate(-90deg);
   transition: stroke-dasharray 1.4s cubic-bezier(0.5, 0, 0.1, 1), stroke-dashoffset 1.4s cubic-bezier(0.5, 0, 0.1, 1); }
+@starting-style {
+  .an-arco { stroke-dasharray: 0 var(--an-largo) !important; }
+}
 .an-naranja { stroke: var(--naranja); }
 .an-centro { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font: 600 1.0625rem/1.1 var(--sans); color: var(--txt); }
 .an-centro b { font: 600 1.125rem/1.05 var(--sans); }
@@ -845,6 +869,7 @@ html[data-efectos="todos"] .semanas.entra i { animation: sem-entra 0.45s ease-ou
 .pie { font-size: 0.8125rem; color: var(--txt3); }
 
 /* ---------------------------------------------------------- acción y hoja */
+/* @apertura */
 .anotar {
   position: fixed; z-index: 6; left: 50%; transform: translateX(-50%);
   bottom: max(16px, env(safe-area-inset-bottom));
@@ -854,6 +879,7 @@ html[data-efectos="todos"] .semanas.entra i { animation: sem-entra 0.45s ease-ou
   transition: transform 0.15s;
 }
 .anotar:active { transform: translateX(-50%) scale(0.96); }
+/* @fin-apertura */
 /* Suelo bajo el botón flotante: un degradado del color del fondo para que el texto que pasa por detrás no se enrede con él
    (solo donde el botón flota: teléfono y tablet, y solo para quien puede anotar). */
 @media (max-width: 1099px) {
@@ -1015,6 +1041,7 @@ html[data-ganancia="color"] .hoja-calc .costo[data-tono="sube"] { color: var(--s
 .hoja-error:empty { display: none; }
 .hoja-error.hoja-aviso { color: var(--naranja-txt); }
 .hoja-bot { display: flex; gap: 10px; }
+/* @apertura */
 .guardar { flex: 1; min-height: 56px; border: 0; border-radius: 999px; background: var(--naranja); color: var(--naranja-osc); font-weight: 750; font-size: 1.0625rem; cursor: pointer; }
 .guardar:disabled { opacity: 0.4; cursor: not-allowed; }
 /* (Campamento 63) Apagado porque falta algo, «Guardar» no es un naranja a medias (2.26:1, parecía roto): es un contorno en tinta que dice
@@ -1039,6 +1066,7 @@ dialog p { margin: 8px 0 18px; color: var(--txt2); font-variant-numeric: tabular
   background: var(--txt); color: var(--fondo); font-weight: 600;
 }
 .aviso .enlace { color: inherit; min-height: var(--toque); }
+.aviso[data-efemeride] { pointer-events: none; }
 /* (Campamento 69) Lo recién anotado llega sellado: el oso del libro, a la izquierda del aviso, con su sello de lacre y la huella. El
    lacre cae y se asienta (una vez, solo `transform` y `opacity`); con «ninguno», ya puesto. Decorativo. */
 .aviso-sello:not([hidden]) { display: block; flex: none; align-self: flex-end; margin: -18px 0 -4px -8px; pointer-events: none; }
@@ -1133,6 +1161,7 @@ html[data-efectos="todos"] .aviso[data-sello] .osito-sella > .oso { animation: s
 /* ------------------------------------------------------------ celebración en la montaña */
 /* Solo transform y opacity; sin nodos permanentes; nunca bloquea un toque. */
 :root { --brasa: #ffb25e; --alba: #f39a5b; --luz: #ffd9a0; }
+/* @fin-apertura */
 :root[data-tema="claro"] { --brasa: #e8790d; --alba: #fff1cf; --luz: #fff6dc; }
 .fx, .alba, .estela { pointer-events: none; }
 .estela { fill: none; stroke: var(--brasa); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
@@ -1416,7 +1445,6 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
   }
   .login-pie { text-align: left; }
 }
-}
 @media (max-height: 680px) and (max-width: 1099px) {
   .pag-login .montana { top: -30%; height: 130%; }
 }
@@ -1478,6 +1506,7 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
 
 /* ======================================================= Campamento 4 (1/4): se siente como app */
 /* Arrastra para actualizar (refrescar.js): un sol naranja baja desde arriba según el tirón. */
+/* @apertura */
 .recarga { position: fixed; z-index: 12; top: 0; left: 50%; width: 44px; height: 44px; margin-left: -22px; pointer-events: none; opacity: 0;
   transform: translateY(calc(var(--tira, 0px) - 52px + env(safe-area-inset-top))); transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.2s; }
 .recarga i { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, #ffd98a 0 38%, var(--naranja) 40% 62%, transparent 64%); box-shadow: 0 0 0 3px color-mix(in srgb, var(--naranja) 35%, transparent), 0 6px 18px -4px rgb(0 0 0 / 0.5); }
@@ -1513,6 +1542,7 @@ html[data-efectos="ninguno"] .aviso::after { display: none; }
   .hoja-asa { position: relative; }
   .hoja-asa::before { content: ""; position: absolute; inset: -18px -40px; } /* zona de agarre de 40 px de alto */
 }
+/* @fin-apertura */
 @supports (backdrop-filter: blur(1px)) {
   html:not([data-ligero]) .hoja-fondo, html:not([data-ligero]) dialog::backdrop { backdrop-filter: blur(5px); }
   html:not([data-ligero]) .hoja-panel { background: color-mix(in srgb, var(--s1) 94%, transparent); backdrop-filter: blur(18px) saturate(1.15); }
@@ -1648,6 +1678,7 @@ html[data-ganancia="color"] .dt [data-tono="baja"] { color: var(--baja); }
 
 /* ======================================================= Campamento 4 (3/4): anotar y datos vivos */
 /* Mini-cabecera fija con el saldo y el precio; aparece cuando el saldo grande sale por arriba. Cristal con respaldo sólido. */
+/* @apertura */
 .minicab { position: fixed; z-index: 8; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   min-height: calc(44px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
   border: 0; border-bottom: 1px solid var(--s3); background: var(--fondo); color: var(--txt); font: inherit; text-align: left; cursor: pointer;
@@ -1747,6 +1778,7 @@ html:has(:focus-visible) { scroll-behavior: auto; }
    teclea fuera de un campo (un teclado físico: `data-teclado`, lo pone atajos.js). Así no estorban en el teléfono y los atajos se
    pueden apagar siempre que puedan dispararse (WCAG 2.1.4). */
 .dc-atajos { display: none; margin-top: 12px; color: var(--txt2); font-size: 0.8125rem; }
+/* @fin-apertura */
 @media (hover: hover) and (pointer: fine) { .dc-atajos { display: block; } }
 html[data-teclado] .dc-atajos { display: block; }
 @media not all and (hover: hover) and (pointer: fine) { html:not([data-teclado]) #dc-atajos { display: none; } }
@@ -1891,6 +1923,7 @@ html[data-acento="oro"][data-tinta="oscura"] .marca-ico { stroke: #7a5600; }
 
 /* ---------------------------------------------------------------- Campamento 6 (1/3): identidad */
 /* Sprite de iconos (no ocupa sitio) y su trazo único. */
+/* @apertura */
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .ico { width: 1.05em; height: 1.05em; flex: none; vertical-align: -0.17em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .f-sats .ico { width: 0.9em; height: 0.9em; margin-right: 2px; opacity: 0.75; }
@@ -1943,6 +1976,7 @@ html[data-acento="oro"][data-tinta="oscura"] .marca-ico { stroke: #7a5600; }
 .cuenta-btn .avatar { font-size: 0.7rem; }
 @media (max-width: 359px) { .cuenta-btn .avatar { display: none; } } /* en 320 px el saludo y «Tu saldo» no tienen sitio de sobra */
 .dc-quien { display: flex; align-items: center; gap: 10px; }
+/* @fin-apertura */
 .hist li:has(> .avatar) { grid-template-columns: 1.7rem 1fr; column-gap: 10px; }
 .hist li > .avatar { grid-row: 1 / span 2; align-self: start; margin-top: 2px; font-size: 0.8rem; }
 
@@ -2023,6 +2057,7 @@ html[data-entrada="clave"] .pag-login .campo .banderin { fill: var(--naranja); o
 
 /* ---------------------------------------------------------------- Campamento 6 (3/3): modo pantalla grande */
 /* Modo pantalla grande (tv.js): solo la escena con el saldo, el precio y el último movimiento; letra grande y sin controles. */
+/* @apertura */
 .tv-pie, .tv-salir { display: none; }
 html[data-tv] { overflow: hidden; font-size: 130%; }
 @media (min-width: 1600px) { html[data-tv] { font-size: 165%; } }
@@ -2035,6 +2070,7 @@ html[data-tv] .tv-pie { position: absolute; z-index: 2; left: 50%; bottom: 3.5vh
 html[data-tv] .tv-salir { position: fixed; z-index: 14; bottom: 16px; right: 16px; display: block; min-height: var(--toque); padding: 0 20px; border: 1.5px solid var(--s3); border-radius: 999px; background: var(--s1); color: var(--txt); font: 600 0.875rem var(--sans); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
 html[data-tv][data-tv-activo] .tv-salir, html[data-tv] .tv-salir:focus-visible { opacity: 1; pointer-events: auto; }
 html[data-tv]:not([data-tv-activo]) { cursor: none; }
+/* @fin-apertura */
 
 /* Guía de estilo (guia.html, idea 90): solo para quien mantiene la app. */
 .pag-guia { background: var(--fondo); color: var(--txt); }
@@ -2091,6 +2127,7 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
    radios de 24, 18 y 8 px, tres rellenos y títulos a 20, 22 y 24 px. El Diario es la excepción a propósito (un periódico, esquinas
    casi rectas); «Te toca», la gran caída y la piedrita son avisos de un renglón, no tarjetas. Una tarjeta nueva se añade aquí y a la
    lista del material, justo debajo. En los teléfonos más estrechos, el relleno baja a 16 px en todas a la vez. */
+/* @apertura */
 :root { --tarjeta-radio: 20px; --tarjeta-relleno: 20px; }
 @media (max-width: 379px) { :root { --tarjeta-relleno: 16px; } }
 :is(.tramo, .ubicacion, .res-medallas, .capsulas, .rep-const, .rep-curiosas, .rep-ganancia, .spd, .comienzo, .red) { padding: var(--tarjeta-relleno); border-radius: var(--tarjeta-radio); }
@@ -2103,6 +2140,7 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
 :is(.toca, .caida, .spd, .rep-const, .rep-curiosas, .rep-ganancia, .ubicacion, .tramo, .comienzo, .res-medallas, .pestanas, .dh-hoy, .dh-sec, .red) {
   background-image: var(--velo-tarjeta); box-shadow: inset 0 1px 0 var(--filo), var(--sombra);
 }
+/* @fin-apertura */
 dialog, .hoja-panel { box-shadow: inset 0 1px 0 var(--filo), var(--sombra-alta); }
 
 
@@ -2676,6 +2714,7 @@ html:not([data-efectos="ninguno"]) .sello-sem-ico.nuevo .ss-golpe { animation: s
 .pt-laja {
   --pt-piedra: #6c645c; --pt-canto: #3b3530; --pt-luz: #b4a998; --pt-sombra: #25201c; --pt-surco: #2a2420; --pt-cara: #b3a894; --pt-liquen: #8f9a6a;
 }
+/* @apertura */
 :root[data-tema="claro"] .pt-laja { --pt-piedra: #847b70; --pt-canto: #4d453e; --pt-luz: #d8cfbf; --pt-cara: #c2b7a3; }
 .pt-suelo { fill: rgb(0 0 0 / 0.3); }
 .pt-canto { fill: var(--pt-canto); }
@@ -2830,6 +2869,7 @@ html[data-pestanas] .indice { display: none; }
 .cuerpo[data-pestana="historia"] [data-p]:not([data-p="historia"]),
 .cuerpo[data-pestana="movimientos"] [data-p]:not([data-p="movimientos"]) { display: none; }
 @media (min-width: 700px) { .pestanas, .historia-pg { grid-column: 1 / -1; } }
+/* @fin-apertura */
 
 /* Resumen: lo primero y más grande, «te toca» y la próxima etapa; la gran caída, discreta. Constancia ocupa su ancho (sola). */
 .cuerpo[data-pestana="resumen"] .toca { padding: 16px 18px; font-size: 1.0625rem; border-radius: 20px; }
@@ -2902,6 +2942,10 @@ html[data-pestanas] .indice { display: none; }
    colocarAnotar), siempre en el mismo sitio y pegado con ella al bajar. Antes cambiaba de sitio según la pestaña (x = 862, 1082 y 272
    a 1440 px) y, al bajar por la lista, tapaba una fila. La caja es pegajosa (no la barra) y, mientras se ve la mini-cabecera, lleva el
    color del fondo detrás: lo que pasa por debajo no asoma entre la barra y el botón. Historia ya no necesita su columna para «Anotar». */
+/* @apertura */
+/* La cabecera ya funciona mientras llegan los módulos. Las demás acciones
+   aparecen juntas con sus estilos, permisos y zonas de toque definitivos. */
+#principal[inert] { visibility: hidden; }
 .barra { display: contents; }
 @media (min-width: 1100px) {
   html[data-pestanas] .barra { display: flex; align-items: center; gap: 16px; grid-column: 1 / -1; position: sticky; top: var(--pe-top); z-index: 7; border-radius: 22px; }
@@ -2916,6 +2960,7 @@ html[data-pestanas] .indice { display: none; }
 }
 /* En una ventana baja la barra no se pega (como antes, campamento 14): ocuparía demasiado. «Anotar» va con ella. */
 @media (min-width: 1100px) and (max-height: 559px) { html[data-pestanas] .barra { position: relative; top: auto; } }
+/* @fin-apertura */
 @media (max-width: 479px) { .cuerpo[data-pestana="resumen"] .caida { flex-wrap: wrap; row-gap: 0; } .cuerpo[data-pestana="resumen"] .caida .enlace { margin-bottom: -8px; } } /* «Ocultar hoy» pegado al texto (su zona de toque de 48 px sigue entera) */
 
 .historia-pg[hidden] { display: none; }
@@ -3543,8 +3588,10 @@ html[data-cielo="dia"] .reloj, html[data-cielo="amanecer"] .reloj, html[data-cie
 
 /* ---------------------------------------------------------------- Rediseño (Fable) · el botón principal
    «Anotar compra» es LA acción de la app: un «+» en su círculo, un degradado leve y un filo de luz arriba (sin filtros ni mezclas). */
+/* @apertura */
 .anotar { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding-left: 20px; background-image: linear-gradient(180deg, color-mix(in srgb, var(--naranja) 84%, #fff), var(--naranja) 62%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 14px 30px -12px rgb(0 0 0 / 0.6); }
 .anotar .an-mas { width: 26px; height: 26px; color: #142f34; }
+/* @fin-apertura */
 /* Las vistas de «Tu historia» caben en una fila desde la tablet (antes, desde el escritorio). */
 @media (min-width: 700px) {
   .historia-pg .dh-vistas { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); overflow: visible; }
@@ -3565,10 +3612,12 @@ html[data-cielo="dia"] .reloj, html[data-cielo="amanecer"] .reloj, html[data-cie
    pintar) para que la escena no cambie de alto al saber quién eres. */
 /* (Campamento 20) La franja ya no hace falta: en el teléfono y la tablet la barra y «Anotar» son el dock de abajo, siempre a la vista
    (ver «Campamento 20 · el dock», al final). La escena termina donde empieza el dock. */
-/* --- 2. «Saldo del libro» para quien solo mira. Los textos fijos llevan su otra forma en `data-libro` y pintar.js elige cuál se ve
+/* --- 2. «Saldo del libro» para quien solo mira. Los textos fijos llevan su otra forma en `data-libro` y saldo.js elige cuál se ve
    (`html[data-voz]`). Si este dispositivo es de alguien que solo mira (`data-lector`, efectos.js), el texto de «tu…» no se
    enseña mientras se cambia: nunca se ve un «Tu saldo» que luego salta a «Saldo del libro». */
+/* @apertura */
 html[data-lector]:not([data-voz]) [data-libro] { visibility: hidden; }
+/* @fin-apertura */
 
 /* --- 4. El Diario plegado en el teléfono: portada (titular y una línea) y un botón que lo abre entero (diario.js). En tablet y
    escritorio no hay botón y va siempre abierto. Solo se anima el giro de la flechita (transform). */
@@ -3877,6 +3926,7 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
    mueve al desplazar (como el «Anotar que se encoge», descartado). Quien solo mira tiene las cuatro pestañas, sin hueco. Arriba solo
    queda la mini-cabecera. En escritorio (≥ 1100 px), en «todo junto» y en pantalla grande, como antes. Los ids no cambian.
    ============================================================================================================================ */
+/* @apertura */
 @media (max-width: 1099px) {
   html[data-pestanas]:not([data-tv]) {
     --dock-h: 64px; --dock-m: 8px; --dock-hueco: 0px; --dock-fondo: color-mix(in srgb, var(--s1) 96%, var(--txt));
@@ -3932,6 +3982,26 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
 }
 /* El hueco de la acción central divide la barra en dos mitades fijas.
    Al girar o cambiar de pestaña, las otras cuatro zonas conservan su posición. */
+@media (max-width: 599px) {
+  /* En letra ampliada, una sola leyenda. Cada icono conserva su nombre
+     accesible y las dos mitades siguen centradas en el botón de compra. */
+  html[data-pestanas][data-letra="muy-grande"]:not([data-tv]) .pestanas button:not([aria-current="true"]) .pe-txt {
+    position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+  }
+  html[data-pestanas][data-letra="muy-grande"]:not([data-tv]) .pestanas {
+    grid-template-columns: 1fr 1fr var(--dock-hueco) minmax(48px, .74fr) 1.26fr;
+  }
+  html[data-pestanas][data-letra="muy-grande"]:not([data-tv]) .pestanas button[aria-current="true"] {
+    font-size: clamp(11px, calc(4vw - 1.5px), .8rem);
+  }
+}
+@media (max-width: 359px) {
+  /* A 320 px quedan dos mitades de 120 px alrededor del botón central.
+     Historia conserva 48 px y Movimientos dispone de los otros 72. */
+  html[data-pestanas][data-boton][data-letra="muy-grande"]:not([data-tv]) .pestanas {
+    padding-inline: 3px; gap: 0; grid-template-columns: 1fr 1fr var(--dock-hueco) 0.8fr 1.2fr;
+  }
+}
 @media (max-width: 389px) {
   html[data-pestanas][data-boton]:not([data-tv]) { --dock-hueco: 62px; --dock-m: 6px; }
 }
@@ -3952,6 +4022,7 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
   html[data-pestanas][data-boton]:not([data-tv]) .an-mas { width: 24px; height: 24px; padding: 0; background: none; box-shadow: none; }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar .an-c { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
+/* @fin-apertura */
 
 /* ================================================================ Campamento 21 · Montaña asentada
    Lo que hay en la montaña está tallado en ella. Cada campamento se asienta en un rellano (montana.js: terrazas): el suelo, el corte
@@ -4006,6 +4077,7 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
 .h-pasos::before { left: -19px; top: 13px; width: 8px; height: 8px; border-color: var(--txt3); background: var(--s2); }
 .h-pasos details { min-width: 0; }
 .h-pasos summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: var(--toque); margin-top: -12px; cursor: pointer; list-style: none; font-size: 0.875rem; font-weight: 600; color: var(--txt); }
+/* @apertura */
 .h-pasos summary::-webkit-details-marker { display: none; }
 .h-pasos summary::after { content: ""; flex: none; width: 7px; height: 7px; margin-left: 2px; border-right: 2px solid var(--txt3); border-bottom: 2px solid var(--txt3); transform: translateY(-2px) rotate(45deg); transition: transform 0.2s; }
 .h-pasos details[open] summary::after { transform: translateY(1px) rotate(-135deg); }
@@ -4085,6 +4157,7 @@ html[data-tv] .tv-noche.vis { opacity: 1; }
 .tvn-nota { margin: 0.2em 0 0; font: italic 400 0.875rem var(--serif); color: #777c91; }
 html[data-tv-duerme] .montana { content-visibility: hidden; }
 html[data-tv-duerme] .escena > :not(.tv-noche, .tv-salir, .montana) { visibility: hidden; }
+/* @fin-apertura */
 
 /* (32) El marco de la historia: el dibujo grande a la izquierda (o arriba, en una tele vertical) y su nombre y su texto a la derecha, sobre el
    fondo de la página (opaco: una escena traslúcida detrás del texto distraía). Una rayita lleva el tiempo que le queda (`--tvm-ms`, solo `transform`).
@@ -5333,6 +5406,7 @@ html[data-cielo="noche"] .v-farol-hito .fi-halo, html[data-cielo="atardecer"] .v
    - El pueblo más grande (`--pueblo-k`, montana.js → arte-pueblo.js: sitiosPueblo): las mismas piezas y menos casas, en el mismo hueco
      entre el borde y la salida del sendero. ×1.35 en la pantalla grande (a ×1.5 solo cabían la iglesia, la plaza y una casa delante)
      y ×1.2 en la app desde 1800 px de ancho. El llano, el primer plano y el teleférico siguen a su escala. */
+/* @apertura */
 @media (min-width: 1800px) { html:not([data-tv]) .montana { --pueblo-k: 1.2; } }
 /* La app de 1600 a 2399 px (el monitor de 1920 y su escala de Windows) toma la columna del saldo de la tele: con 8 cifras «sats» rozaba
    la ladera a 1920 (24-pulido-final-a, «Hallazgo»). De 1100 a 1599 sigue como estaba: lo decide el dueño. */
@@ -5375,6 +5449,7 @@ html[data-tv-duerme] .montana * { animation-play-state: paused !important; }
 /* - La deriva contra el quemado (tv.js: `derivar`, lib.js: `derivaTele`): el saldo y la cabecera se corren hasta 12 px cada 10 minutos,
      a mitad del marco de la historia. Sin transición: el salto no se ve. Los rótulos de la montaña dejan 20 px al saldo (8 + 12). */
 html[data-tv] :is(.cima, .saldo) { translate: var(--tv-dx, 0px) var(--tv-dy, 0px); }
+/* @fin-apertura */
 
 /* ---------------------------------------------------------------- Campamento 49 · El pueblo se mueve 2
    Cada gesto, en su capa pequeña (montana.js: capaVecino, campanaDelPueblo, caminar), solo transform u opacidad, con «todos» y en su
@@ -5707,6 +5782,7 @@ html:not([data-efectos="ninguno"]) .montana svg.tv-camino.llega .rh-ultimo { ani
    - «Anotar»: el círculo con volumen (luz arriba a la izquierda, sombra propia abajo, filo) y su anillo de asiento en el dock.
    - Escritorio: la barra de la izquierda, con el mismo gesto al tocar y un paso al pasar el puntero.
    ============================================================================================================================ */
+/* @apertura */
 .pestanas button { -webkit-tap-highlight-color: transparent; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas button { transition: transform 0.11s ease-out, background-color 0.18s ease-out, color 0.18s ease-out; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico { transition: transform 0.22s var(--resorte, ease-out); }
@@ -5803,6 +5879,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-suelta
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas button:not([aria-current="true"]):hover .pe-ico { transform: translateY(-1px); }
 }
+/* @fin-apertura */
 
 /* ============================================================================================================================
    Pulido de la app (dic 2026, Fable): respuesta al tocar y profundidad, en toda la app. Solo CSS, solo `transform` y sombras ya
@@ -6097,6 +6174,7 @@ html[data-red-lado] .col-lateral > .red { margin-top: 0; }
 }
 
 /* Expedición · tinta de abeto, papel marfil y naranja de las señales. */
+/* @apertura */
 :root {
   --fondo: #06171f; --s1: #0e2832; --s2: #173843; --s3: #254955;
   --txt: #fff7e8; --txt2: #c0d4d6; --txt3: #9dbbc0;
@@ -6141,6 +6219,7 @@ html[data-pestanas] .pestanas button:focus-visible { outline-color: #ffb969; }
 @media (hover: hover) {
   html[data-pestanas] .pestanas button:not([aria-current="true"]):hover { background: #ffffff18; color: white; }
 }
+/* @fin-apertura */
 :is(.rep, .mercado, .compras, .capsulas, .historia-pg, .diario, dialog) h2 { letter-spacing: -0.035em; font-weight: 680; }
 :is(.login-caja, dialog) input:not([type="checkbox"], [type="radio"], [type="range"]) { border-radius: 14px; background-color: var(--s1); }
 :is(.login-caja, dialog) .guardar { border-radius: 16px; font-weight: 750; }
@@ -6177,6 +6256,7 @@ html[data-cielo="dia"] .rayos { display: inline; opacity: 0.72; }
 }
 
 /* En móvil la muesca de Anotar se pinta con el propio fondo del dock. */
+/* @apertura */
 @media (max-width: 1099px) {
   html[data-pestanas]:not([data-tv]) :is(.anotar, .pestanas) { --dock-fondo: #0c3540; }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar { color: #ffbc73; }
@@ -6185,6 +6265,7 @@ html[data-cielo="dia"] .rayos { display: inline; opacity: 0.72; }
     box-shadow: inset 0 0 0 1px #ffe4a437, inset 0 1px 0 #fff4da26;
   }
 }
+/* @fin-apertura */
 html[data-cielo="dia"] .lj-0 { stop-color: #689fa9; }
 html[data-cielo="dia"] .lj-1 { stop-color: #c0d4c6; }
 html[data-cielo="dia"] .md-1 { stop-color: #528d90; }
@@ -6246,6 +6327,7 @@ html[data-efectos="todos"]:not([data-cielo="noche"], [data-fiesta-hito]) .v-espi
   .pag-login .login-caja h1 { font-size: 1.375rem; }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar { color: var(--naranja-osc); }
 }
+/* @apertura */
 @media (min-width: 700px) and (max-width: 1099px) and (min-height: 521px) {
   html:not([data-tv]) .cifra-grande { max-width: 100%; font-size: min(12vw, var(--cg-cabe)); }
 }
@@ -6265,6 +6347,7 @@ html[data-efectos="todos"]:not([data-cielo="noche"], [data-fiesta-hito]) .v-espi
   }
 }
 
+/* @fin-apertura */
 /* Interior del libro. Las cifras de historia abren el capítulo como la portada;
    el gráfico y la bitácora tienen papel limpio bajo los trazos. */
 .dh-cifras { background: linear-gradient(125deg, #144d55, #092939); }
@@ -8635,6 +8718,7 @@ html[data-entrada="usuario"] #l-oso .op-cabeza { transform: rotate(-6deg) transl
 }
 
 /* 86 · Privacidad visual, incluida la pestaña y la impresión. */
+/* @apertura */
 #s-ocultar {
   align-self: center; display: grid; place-items: center; position: relative; width: 48px; height: 48px;
   margin: -15px -12px; padding: 0; border: 0; background: transparent; border-radius: 14px; color: var(--cielo-txt);
@@ -8682,6 +8766,7 @@ html[data-discreto] body > :not(#d-privado), html[data-discreto] body > :not(#d-
   flex: none; width: 40px; height: 40px; padding: 8px; border-radius: 14px;
   background: color-mix(in srgb,var(--naranja) 18%, var(--s1)); color: var(--naranja-txt);
 }
+/* @fin-apertura */
 #dc-datos .dd-archivos { display: grid; gap: 14px; margin-block: 16px; }
 .dd-par { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
 .dd-par h3 { flex-basis: 100%; color: var(--txt2); font: 650 .93rem/1.4 var(--sans); }

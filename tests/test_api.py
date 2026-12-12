@@ -386,7 +386,7 @@ check("prefers-color-scheme" not in cl.get("/styles.css").get_data(as_text=True)
 check(anon.get("/icon-evil.js").status_code == 404 and anon.get("/api/compras").status_code == 401, "lo público no abre nada más")
 check(cl.get("/app.js", headers={"If-None-Match": f'"{V}-app.js"'}).status_code == 304, "304 con ETag")
 import gzip as _gz
-for _ruta in ("/app.js", "/styles.css"):  # los estáticos salen comprimidos si el navegador lo acepta, con la misma versión y su propio ETag
+for _ruta in ("/app.js", "/inicio.css", "/styles.css"):  # los estáticos salen comprimidos si el navegador lo acepta, con la misma versión y su propio ETag
     _plano = cl.get(_ruta).get_data(as_text=True)
     _zz = cl.get(_ruta, headers={"Accept-Encoding": "gzip, br"})
     check(_zz.headers.get("Content-Encoding") == "gzip" and "Accept-Encoding" in _zz.headers["Vary"] and _gz.decompress(_zz.get_data()).decode() == _plano and len(_zz.get_data()) < len(_plano) / 2, f"{_ruta}: gzip íntegro y más chico")
@@ -413,6 +413,12 @@ for _f in sorted(_glob0.glob(os.path.join(server.ESTATICOS, "*.js"))):
     _n = os.path.basename(_f)
     check(cl.get("/" + _n).get_data(as_text=True) == server._REF_JS.sub(rf"\1?v={V}\2", recorte.sin_comentarios(_fuente(_n), _n)), f"{_n}: se sirve el recorte con su versión")
 check(_css == server._REF_CSS.sub(rf"\1?v={V}\2", recorte.sin_comentarios(_fuente("styles.css"), "styles.css")), "styles.css: se sirve el recorte con su versión")
+_inicio = anon.get("/inicio.css").get_data(as_text=True)
+_bloques = re.findall(r"/\* @apertura \*/(.*?)/\* @fin-apertura \*/", _fuente("styles.css"), re.S)
+check(len(_bloques) == _fuente("styles.css").count("/* @apertura */") == _fuente("styles.css").count("/* @fin-apertura */") > 0, "inicio.css: todos los bloques se cierran")
+check(all(b.count("{") == b.count("}") for b in _bloques), "inicio.css: los bloques son reglas completas")
+check(_inicio == server._REF_CSS.sub(rf"\1?v={V}\2", recorte.sin_comentarios("\n".join(_bloques), "inicio.css")), "inicio.css: mismas reglas, orden y versión que en el libro")
+check(len(_inicio) < len(_css) / 5 and all(x in _inicio for x in ("#s-ocultar", "#d-privado", ".pestanas", ".saldo", f"bricolage.woff2?v={V}")), "inicio.css: la cabecera y la cubierta llegan con menos de una quinta parte del CSS")
 # La página: el mismo árbol de HTML sin sus comentarios (etiquetas, atributos y texto; los espacios seguidos cuentan como uno)
 class _Arbol(HTMLParser):
     def __init__(self):

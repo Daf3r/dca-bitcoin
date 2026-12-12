@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0a1322" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fbe8cc" media="(prefers-color-scheme: light)">
+<link rel="preload" href="/inicio.css" as="style">
 <script src="/tema.js"></script>
 <script src="/accesibilidad.js"></script>
 <script src="/efectos.js"></script>
@@ -35,13 +36,28 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css">
-<!-- Los módulos se piden todos a la vez (en vez de descubrirlos uno tras otro al ejecutar el anterior): la app abre antes, sobre todo en el teléfono. -->
+<link rel="stylesheet" href="/inicio.css" id="estilos-inicio">
+<!-- Primero el saldo. El resto de las precargas comienza al mostrarlo o al vencer la espera de red (saldo.js). -->
 <link rel="modulepreload" href="/estado.js">
-<link rel="modulepreload" href="/comprobante.js">
-<link rel="modulepreload" href="/favicon.js">
-<link rel="modulepreload" href="/datos.js">
+<link rel="modulepreload" href="/movimiento.js">
+<link rel="modulepreload" href="/lib.js">
+<link rel="modulepreload" href="/odometro.js">
 <link rel="modulepreload" href="/avisar.js">
+<link rel="modulepreload" href="/iconos.js">
+<link rel="modulepreload" href="/cifras.js">
+<link rel="modulepreload" href="/privacidad.js">
+<link rel="modulepreload" href="/arte-portada.js">
+<link rel="modulepreload" href="/favicon.js">
+<link rel="modulepreload" href="/arte-osos.js">
+<link rel="modulepreload" href="/arte-osos-poses.js">
+<link rel="modulepreload" href="/saldo.js">
+<link rel="modulepreload" href="/apertura.js">
+<script type="module" async src="/apertura.js"></script>
+<script type="module" src="/saldo.js"></script>
+<template id="modulos">
+<link rel="stylesheet" href="/styles.css">
+<link rel="modulepreload" href="/comprobante.js">
+<link rel="modulepreload" href="/datos.js">
 <link rel="modulepreload" href="/pintar.js">
 <link rel="modulepreload" href="/mercado.js">
 <link rel="modulepreload" href="/lista.js">
@@ -61,19 +77,13 @@
 <link rel="modulepreload" href="/paleta.js">
 <link rel="modulepreload" href="/indice.js">
 <link rel="modulepreload" href="/anotar.js">
-<link rel="modulepreload" href="/lib.js">
-<link rel="modulepreload" href="/movimiento.js">
 <link rel="modulepreload" href="/entrada.js">
 <link rel="modulepreload" href="/anillo.js">
-<link rel="modulepreload" href="/iconos.js">
 <link rel="modulepreload" href="/insignia.js">
 <link rel="modulepreload" href="/reloj-tv.js">
 <link rel="modulepreload" href="/tv.js">
 <link rel="modulepreload" href="/sala.js">
-<link rel="modulepreload" href="/cifras.js">
-<link rel="modulepreload" href="/arte-portada.js">
 <link rel="modulepreload" href="/arte-archivo.js">
-<link rel="modulepreload" href="/privacidad.js">
 <link rel="modulepreload" href="/montana.js">
 <link rel="modulepreload" href="/laguna.js">
 <link rel="modulepreload" href="/motor.js">
@@ -85,10 +95,7 @@
 <link rel="modulepreload" href="/arte-vecinos.js">
 <link rel="modulepreload" href="/arte-fiesta.js">
 <link rel="modulepreload" href="/fiesta.js">
-<link rel="modulepreload" href="/arte-osos.js">
-<link rel="modulepreload" href="/arte-osos-poses.js">
 <link rel="modulepreload" href="/arte-refugio.js">
-<link rel="modulepreload" href="/odometro.js">
 <link rel="modulepreload" href="/grafico.js">
 <link rel="modulepreload" href="/valor.js">
 <link rel="modulepreload" href="/escalera.js">
@@ -132,6 +139,7 @@
 <link rel="modulepreload" href="/pelicula.js">
 <link rel="modulepreload" href="/red.js">
 <script type="module" src="/app.js"></script>
+</template>
 </head>
 <body>
 <a class="saltar" href="#principal">Saltar al contenido</a>
@@ -251,7 +259,7 @@
   <button type="button" class="tv-salir" id="tv-salir">Salir de pantalla grande</button>
 </section>
 
-<main class="cuerpo" id="principal" tabindex="-1" data-pestana="resumen">
+<main class="cuerpo" id="principal" tabindex="-1" data-pestana="resumen" inert>
   <p class="mant" id="mant" role="status" hidden><span>Mantenimiento: por ahora solo se puede mirar, no anotar. Vuelve en un rato.</span></p>
   <!-- Pestañas (campamento 14): una sola vista a la vez. En «Todo junto» (Tu cuenta) se esconden y todo va en una página larga. -->
   <!-- (Campamento 62 · 304) La barra: en escritorio, por pestañas, «Anotar compra» se muda aquí, al final de las pestañas (pestanas.js:
@@ -876,7 +884,7 @@
     <label class="h-nota-campo" id="h-nota-l"><span id="h-nota-t">¿Qué pasó esta semana en casa?</span>
       <input id="h-nota" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" placeholder="Por ejemplo: Sofi perdió su primer diente" aria-describedby="h-nota-ay">
     </label>
-    <p class="h-nota h-nota-ay" id="h-nota-ay">La ve la familia; en un año el Diario la recuerda.</p>
+    <p class="h-nota h-nota-ay" id="h-nota-ay">La ve la familia. Vuelve al Diario en un año.</p>
     <details class="h-avanzado" id="h-avanzado">
       <summary id="h-av-t">Más detalles (todo opcional): dólares o precio, TXID y compra extra</summary>
       <!-- Los dólares y el precio de BTC van ligados: el que escribes manda y el otro se calcula («calculado»). Vacíos, se estiman con el

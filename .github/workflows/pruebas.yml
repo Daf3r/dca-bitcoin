@@ -174,10 +174,13 @@ jobs:
           cache-dependency-path: tests/package-lock.json
       - run: npm ci --prefix tests
       - run: npx --prefix tests playwright install --with-deps chromium
-      - name: Banco de la escena (topes de nodos y animaciones a la vista por capa; los fps solo informan)
-        run: node tests/banco_rendimiento.mjs
+      # Medir primero la apertura. El banco tarda unos 40 minutos y sigue
+      # siendo obligatorio aunque Lighthouse esté por debajo del mínimo.
       - name: Lighthouse en la entrada y en la app (umbrales holgados)
         run: node tests/rendimiento_lighthouse.mjs
+      - name: Banco de la escena (topes de nodos y animaciones a la vista por capa; los fps solo informan)
+        if: ${{ !cancelled() }}
+        run: node tests/banco_rendimiento.mjs
 
   imagen:
     name: Imagen de Docker

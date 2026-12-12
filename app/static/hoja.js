@@ -332,7 +332,7 @@ function pintarDestino() {
   const nombre = H.lugar === 'q' ? '' : comillas(H.lugar === '' ? 0 : Number(H.lugar));
   const ay = venta
     ? (H.lugar === 'q' ? 'Quantfury: salen del exchange.' : `Salen de ${nombre}: el exchange no cambia.`)
-    : H.lugar === 'q' ? 'Quantfury: queda en el exchange hasta que lo trasladas.'
+    : H.lugar === 'q' ? 'En Quantfury hasta el traslado.'
       : H.lugar === '' && !walletsActivas().length ? `Billetera: cuenta en tu wallet ${desde}.` : `${nombre}: cuenta en esa wallet ${desde}.`;
   if ($('h-destino-ay').textContent !== ay) $('h-destino-ay').textContent = ay;
 }
@@ -643,7 +643,7 @@ function pintarHoja() {
   const nueva = resp && !venta && !H.editando;
   const uno = $('hc-uno');
   uno.dataset.resp = resp ? '1' : '';
-  uno.textContent = !d ? (venta ? 'Escribe los sats que salieron; los dólares se calculan solos con el precio del día.' : `Escribe los sats que recibiste; los dólares se calculan solos con el precio del día.${referencia}`)
+  uno.textContent = !d ? `Dólares al precio del día.${referencia}`
     : d.sinPrecio ? 'Sin precio disponible ahora: abre «Más detalles» y escribe los dólares o el precio.'
       : d.precioMal ? PRECIO_MAL[d.precioMal]
       : sinSaldo ? `No tienes tantos sats: tu saldo es ${entero(saldo)}.`

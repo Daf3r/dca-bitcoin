@@ -326,6 +326,17 @@
     return `${String(anio).padStart(4, '0')}-${String(mes).padStart(2, '0')}-${String(diaM).padStart(2, '0')}`;
   }
   const masDias = (f, n) => new Date(Date.parse(`${f}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  // Los turnos, las visitas y las historias consultan las mismas fechas.
+  // Las preferencias sí se vuelven a leer cada vez que se elige la fiesta.
+  const semanasSantas = new Map();
+  function semanaSanta(f) {
+    const anio = Number(f.slice(0, 4));
+    if (!semanasSantas.has(anio)) {
+      const p = pascua(anio);
+      semanasSantas.set(anio, { ramos: masDias(p, -7), jueves: masDias(p, -3), viernes: masDias(p, -2), gloria: masDias(p, -1), pascua: p });
+    }
+    return semanasSantas.get(anio);
+  }
   /**
    * (Campamento 42) La fiesta del resto del año de una fecha ('' si no hay o si su costumbre está apagada): Semana Santa (Ramos, Jueves y
    * Viernes Santo, Sábado de Gloria, Pascua: la fecha sale de `pascua`), el 10 de mayo, el 17 de junio, el 5 y el 6 de agosto, el 14 y el
@@ -333,10 +344,10 @@
    */
   function fiestaDelAnio(f) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f ?? '')) return '';
-    const md = f.slice(5), p = pascua(Number(f.slice(0, 4))), C = COSTUMBRES;
-    if (f === masDias(p, -7)) return C.ramos ? 'ramos' : '';
-    if (f === masDias(p, -3) || f === masDias(p, -2)) return C.santos ? (f === masDias(p, -3) ? 'jueves' : 'viernes') : '';
-    if (f === masDias(p, -1) || f === p) return C.gloria ? (f === p ? 'pascua' : 'gloria') : '';
+    const md = f.slice(5), s = semanaSanta(f), C = COSTUMBRES;
+    if (f === s.ramos) return C.ramos ? 'ramos' : '';
+    if (f === s.jueves || f === s.viernes) return C.santos ? (f === s.jueves ? 'jueves' : 'viernes') : '';
+    if (f === s.gloria || f === s.pascua) return C.gloria ? (f === s.pascua ? 'pascua' : 'gloria') : '';
     const fijas = { '05-10': ['madre', C.madre], '06-17': ['padre', C.padre], '08-05': ['agosto5', C.agostinas], '08-06': ['agosto6', C.agostinas], '09-14': ['antorcha', C.patrias], '09-15': ['patria', C.patrias], '10-01': ['nino', C.nino], '11-01': ['difuntos1', C.difuntos], '11-02': ['difuntos2', C.difuntos], '12-12': ['inditos', C.inditos] };
     const x = fijas[md];
     return x?.[1] ? x[0] : '';
@@ -394,7 +405,7 @@
     nino: 'Es Día del Niño: por la tarde hay piñata en la plaza.',
     difuntos1: 'Es 1 de noviembre: los vecinos llevan flores y coronas de papel.',
     difuntos2: 'Es Día de los Difuntos: flores por la mañana y velitas al anochecer.',
-    inditos: 'Es 12 de diciembre: los oseznos van a la iglesia vestidos de inditos.',
+    inditos: '12 de diciembre · Los oseznos van de inditos a la iglesia.',
   };
   // ---------------------------------------------------------------------------------------------------- (Campamento 43) las temporadas
   /** (43, idea 152) La temporada de mangos: marzo y abril. */
@@ -696,8 +707,8 @@
    */
   const FIJAS = ['05-03', '05-10', '06-17', '08-05', '08-06', '09-14', '09-15', '10-01', '11-01', '11-02', '12-12'];
   function diaDeFiesta(f) {
-    const p = pascua(Number(f.slice(0, 4)));
-    return navidad(f) || (f >= masDias(p, -7) && f <= p) || FIJAS.includes(f.slice(5));
+    const s = semanaSanta(f);
+    return navidad(f) || (f >= s.ramos && f <= s.pascua) || FIJAS.includes(f.slice(5));
   }
   /** (53C) «La semana de fiesta»: el día de fiesta y uno a cada lado (la víspera y el día después también son suyos). */
   const semanaDeFiesta = (f) => diaDeFiesta(masDias(f, -1)) || diaDeFiesta(f) || diaDeFiesta(masDias(f, 1));
@@ -944,7 +955,9 @@
   /** (55) La visita de una fecha (la línea de `VISITAS`) o null: con su costumbre apagada o lo que pide ese día (`hoy`), null. */
   function visitaDelDia(f) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f ?? '')) return null;
-    const vi = VISITAS.find((x) => x.id === calendarioVisitas(Number(f.slice(0, 4)))[f]);
+    const id = calendarioVisitas(Number(f.slice(0, 4)))[f];
+    if (!id) return null;
+    const vi = VISITAS.find((x) => x.id === id);
     return vi && COSTUMBRES[vi.linea] && (!vi.hoy || vi.hoy(f)) ? vi : null;
   }
   /** (55) El turno de una visita a esa hora (`vi-…`), o '': todas menos el viajero, que va con los turnos de siempre. */
@@ -1372,8 +1385,8 @@
   function tocaElBloque(f, h) {
     if (!COSTUMBRES.bloque || !Number.isFinite(h) || h >= 22 || h < 5 || (h >= 12 && h < 12 + 5 / 60)) return false;
     if (/^\d{4}-\d{2}-\d{2}$/.test(f ?? '') && COSTUMBRES.santos) {
-      const p = pascua(Number(f.slice(0, 4)));
-      if (f === masDias(p, -3) || f === masDias(p, -2)) return false;
+      const s = semanaSanta(f);
+      if (f === s.jueves || f === s.viernes) return false;
     }
     return true;
   }

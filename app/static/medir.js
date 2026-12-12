@@ -1,5 +1,5 @@
 // «Medir este aparato» (campamento 24, idea 44): solo el admin, en /medir (la app de siempre, con todo lo que tiene puesto ese aparato).
-// Al abrirse mide cuánto tardó en verse el saldo: la marca `libro:saldo` de pintar.js (el saldo ya pintado con su cifra) frente al inicio
+// Al abrirse mide cuánto tardó en verse el saldo: la marca `libro:saldo` de saldo.js (el saldo ya pintado con su cifra) frente al inicio
 // de la navegación. Al pedirlo, la prueba de desplazamiento: tres segundos de cuenta atrás (en el último segundo y medio se mide la pantalla
 // en reposo) y siete en los que la página baja hasta tres pantallas y vuelve arriba sola, siempre igual, contando cada fotograma con
 // requestAnimationFrame. En cada fotograma solo se guarda su instante y la altura en dos arreglos preasignados: nada pesado que distorsione
@@ -225,9 +225,13 @@ function esperar() {
     const marca = performance.getEntriesByName?.('libro:saldo')?.[0];
     const tarde = Date.now() - t0 > ESPERA_MAX;
     if (!S.rol && tarde) return; // sin cuenta (sin red) no hay nada que medir
-    if (!S.rol || (!marca && !tarde) || document.querySelector('dialog[open]')) { setTimeout(mirar, 120); return; }
+    // El saldo aparece antes que el valle. Para medir el desplazamiento
+    // esperamos también las tarjetas sin cambiar el tiempo de la cifra.
+    const lista = marca && $('sk-cards').hidden;
+    if (!S.rol || (!lista && !tarde) || document.querySelector('dialog[open]')) { setTimeout(mirar, 120); return; }
     document.removeEventListener('visibilitychange', marcarOculta);
     if (!marca) carga = { error: 'El saldo no llegó a verse en 30 segundos: revisa la conexión y mide otra vez.' };
+    else if (!lista) carga = { error: 'El valle no se completó en 30 segundos. Vuelve a medir.' };
     else if (oculta) carga = { error: 'La página no estuvo a la vista mientras cargaba, así que ese tiempo no vale.' };
     else carga = { saldo_ms: Math.round(marca.startTime), ...estadoNavegacion() };
     try { if (location.search) history.replaceState(null, '', '/medir'); } catch { /* da igual */ }

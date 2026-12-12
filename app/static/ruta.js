@@ -99,8 +99,9 @@ export function actualizarRuta() {
   $('ru-cantidad').textContent = d.falta === 1 ? 'Falta 1 sat' : `Faltan ${entero(d.falta)} sats`;
   $('ru-btc').textContent = `${d.btc} BTC`;
   $('ru-usd').textContent = d.dolares == null ? 'Sin precio en USD' : d.dolares > 0 && d.dolares < .01 ? '< $0.01' : `≈ ${usd(d.dolares)}`;
-  const aviso = S.viejo || S.errorPrecio ? 'Última cotización, sin actualizar' : 'Precio de referencia';
-  $('ru-precio').textContent = d.dolares == null ? 'La ruta en sats sigue disponible sin cotización.' : `${aviso} · ${usd(S.precio)} por BTC · ${S.fuente} · ${haceCuanto(S.precioTs)}`;
+  const aviso = S.viejo || S.errorPrecio ? 'Cotización sin actualizar · ' : '';
+  const edad = haceCuanto(S.precioTs).replace(/(\d) (\S+)$/, '$1\u00a0$2');
+  $('ru-precio').textContent = d.dolares == null ? 'La ruta en sats sigue disponible sin cotización.' : `${aviso}1 BTC ≈ ${usd(S.precio)} · ${S.fuente} · ${edad}`;
   $('ru-carta').hidden = !esAdmin() || m === personalizada?.sats;
   dibujar(m, d.avance);
   ritmo(d.falta);

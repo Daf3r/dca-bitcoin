@@ -381,7 +381,11 @@ function geoLago(c, W, H) {
   // (22C) Con la franja del valle delante (teléfono y tablet altos), el lago está en el valle, a la derecha del pueblo.
   if (c.valle > 30) return { cx: W * 0.82, cy: c.base[1] + (H - c.base[1]) * 0.5, rx: Math.min(W * 0.16, 120), ry: Math.max(11, H * 0.022) };
   const cx = c.lago ? c.lago[0] : Math.min(Math.max(c.sol[0], W * 0.2), W * 0.8), cy = W >= 1100 && !c.lago ? H * 0.9 : Math.min(H * 0.875, c.base[1] - 24); // en escritorio, al fondo del valle, tras los pinos
-  return { cx, cy, rx: c.lago ? c.lago[1] : Math.min(W * 0.16, 120), ry: Math.max(9, H * (W >= 1100 ? 0.021 : 0.018)) };
+  // En la portada de poca altura el sendero llega hasta la orilla interior.
+  // Dejamos un prado en la otra orilla para la vaca y la garcita de atrás.
+  const prado = W < 700 && H <= 520 ? 32 * escalaValle(W, H) : 0;
+  const rx = c.lago ? c.lago[1] : Math.min(W * 0.16, 120, W - cx - prado);
+  return { cx, cy, rx, ry: Math.max(9, H * (W >= 1100 ? 0.021 : 0.018)) };
 }
 // La laguna descansa en un repliegue del terreno. El desagüe cambia de
 // orilla con el encuadre y serpentea hacia fuera del sendero.
@@ -1515,7 +1519,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
     dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1);
     visitaFauna(host, sitio);
   }
-  if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb.u0, host.querySelector('#m-sendero'), host.querySelector('#m-sendero')?.getTotalLength() ?? 0); // (32)
+  if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb.u0, camino, L); // (32)
   if ((tocable || ambiente) && !pelicula) { animalesDelPueblo(host); ambientalesDelValle(host); campanaDelPueblo(host); } // (34), (51, F3) y (49, 25)
   if (tocable || pelicula || ambiente) vigilarTurno(host, infoV); // (35) los vecinos cambian de turno con la página abierta
   if (host === estado?.host || caminando?.host === host) pararCamino(); // (49) una escena nueva no hereda un vecino a medio camino
