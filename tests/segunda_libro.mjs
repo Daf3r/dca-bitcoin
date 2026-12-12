@@ -68,5 +68,25 @@ try{
   await p.click('#an-cerrar');
   await p.waitForSelector('#an-museo figure',{state:'detached'});
   console.log('100 · Semillero, paginación, privacidad e impresión');
+  await p.click('#dh-sec-medallas summary');
+  const med = p.locator('#dh-medallas [data-medalla="c10"]');
+  await med.click();
+  await p.click('#med-omitir');
+  await p.waitForSelector('#med-omitir',{state:'hidden'});
+  assert.match(await p.innerText('#med-recuerdo'),/número 10 sumó/);
+  await p.click('#med-girar');
+  assert.equal(await p.textContent('#med-girar span'),'Ver anverso');
+  assert.match(await p.innerText('#med-dia'),new RegExp(await p.textContent('#med-cielo .med-sello text')));
+  await foto('101-cuno');
+  await p.click('#med-ver');
+  await p.click('#pe-cerrar');
+  await p.waitForFunction(()=>document.activeElement?.dataset.medalla==='c10');
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await p.click('#dh-medallas [data-medalla="t6"]');
+  assert.equal(await p.textContent('#med-girar span'),'Ver reverso');
+  assert.ok(await p.isHidden('#med-omitir'));
+  await foto('101-tiempo');
+  await p.keyboard.press('Escape');
+  console.log('101 · Dos familias, reverso, omisión y vuelta desde el recuerdo');
   await cerrar();
 }finally{srv.parar();await browser.close();}

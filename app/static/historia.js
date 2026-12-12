@@ -291,7 +291,8 @@ function abrirInsignia(m, boton) {
   const motivo = m.tipo === 'compras'
     ? `La compra número ${m.valor} sumó ${entero(compras[m.valor - 1].sats)} sats.`
     : `Desde la primera compra, el ${fechaLarga(compras[0].fecha)}, el libro reunió ${entero(compras.length)} ${compras.length === 1 ? 'compra' : 'compras'}.`;
-  $('med-cielo').innerHTML = claroDelBosque() + medalla(m) + pose(m.tipo === 'compras' ? 'celebra' : 'saludan', { tam: 96, plantar: false });
+  const escena = $('med-cielo'), girar = $('med-girar'), saltar = $('med-omitir');
+  escena.innerHTML = claroDelBosque() + '<div class="med-moneda">' + medalla(m) + medalla(m, true) + '</div>' + pose(m.tipo === 'compras' ? 'celebra' : 'saludan', { tam: 96, plantar: false });
   $('med-t').textContent = m.titulo;
   $('med-dia').textContent = fechaHablada(dia);
   $('med-recuerdo').textContent = `${motivo} ${dia === hoyISO() ? 'El saldo de hoy es de' : 'Ese día cerró con'} ${saldo} sats.`;
@@ -301,11 +302,26 @@ function abrirInsignia(m, boton) {
     dialogoMedalla.close();
     abrirPelicula({ fecha: dia, desde: boton });
   };
+  girar.lastElementChild.textContent = 'Ver reverso';
+  girar.onclick = () => {
+    const vuelta = escena.classList.toggle('med-vuelta');
+    girar.lastElementChild.textContent = vuelta ? 'Ver anverso' : 'Ver reverso';
+  };
   dialogoMedalla.showModal();
+  const entrada = escena.getAnimations({subtree:true}).filter(a => ['med-subir', 'med-saludo'].includes(a.animationName));
+  saltar.hidden = !entrada.length;
+  saltar.onclick = () => { for (const a of entrada) a.finish(); };
+  Promise.allSettled(entrada.map(a => a.finished)).then(() => {
+    if (!escena.contains(entrada[0]?.effect?.target ?? null)) return;
+    if (document.activeElement === saltar) girar.focus({preventScroll:true});
+    saltar.hidden = true;
+  });
 }
 $('med-ok').addEventListener('click', () => dialogoMedalla.close());
 dialogoMedalla.addEventListener('close', () => {
+  $('med-cielo').classList.remove('med-vuelta');
   $('med-cielo').replaceChildren();
+  $('med-omitir').onclick = $('med-girar').onclick = null;
   $('med-ver').onclick = null;
 });
 

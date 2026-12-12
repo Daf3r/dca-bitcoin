@@ -1636,7 +1636,14 @@
 </dialog>
 
 <dialog id="d-medalla" aria-labelledby="med-t" aria-describedby="med-dia med-recuerdo">
-  <div class="med-cielo" id="med-cielo" aria-hidden="true"></div>
+  <div class="med-escena">
+    <div class="med-cielo" id="med-cielo" aria-hidden="true"></div>
+    <button class="enlace" id="med-omitir" type="button" hidden>Omitir</button>
+    <button class="secundario" id="med-girar" type="button">
+      <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6M21 14a9 9 0 0 1-16 4l-2-3m0 6v-6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Ver reverso</span>
+    </button>
+  </div>
   <div class="med-detalle">
     <p id="med-dia"></p>
     <h2 id="med-t"></h2>

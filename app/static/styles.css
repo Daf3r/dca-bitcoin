@@ -7112,7 +7112,14 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
   background: linear-gradient(#62b5ca, #ffdda0 62%);
 }
 .med-sierra { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.med-cielo .med { height: auto; width: min(35%, 123px); filter: drop-shadow(0 4px 3px #35250755); }
+.med-escena { position: relative; text-align: center; }
+.med-moneda { width: min(35%, 123px); display: grid; transform-style: preserve-3d; }
+.med-cielo .med { grid-area: 1 / 1; backface-visibility: hidden; width: 100%; height: auto; filter: drop-shadow(0 4px 3px #35250755); }
+.med-moneda .med + .med, .med-vuelta .med-moneda { transform: rotateY(180deg); }
+#med-omitir { position: absolute; inset: 4px 4px auto auto; background: var(--s1); color: var(--txt); padding: 6px 10px; border-radius: 16px; font-size: .8125rem; }
+#med-girar { position: relative; margin-top: -11px; border-radius: 24px; padding: 5px 15px; font-size: .875rem; background: var(--s1); }
+.med-vuelta ~ #med-girar { color: var(--naranja-txt); }
+#med-girar .ico { width: 17px; height: 17px; }
 .med-cielo .oso-ilu { max-width: 48%; height: auto; position: relative; top: 8px; }
 .med-detalle { padding: 20px 24px; text-align: center; }
 #med-dia { margin: 0 0 4px; color: var(--naranja-txt); font: 670 0.8rem var(--sans); letter-spacing: 0.07em; text-transform: uppercase; }
@@ -7121,7 +7128,7 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
 .med-bot { display: flex; justify-content: center; gap: 8px 20px; flex-wrap: wrap; }
 #med-ver .ico { flex: none; width: 18px; height: 18px; }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"] #d-medalla[open] .med { animation: med-subir 0.72s ease-out backwards; }
+  html[data-efectos="todos"] #d-medalla[open] .med-moneda { transition: transform .42s ease; animation: med-subir 0.72s ease-out backwards; }
   html[data-efectos="todos"] #d-medalla[open] .oso-ilu { animation: med-saludo 0.64s 0.22s ease-out backwards; }
 }
 @keyframes med-subir {

@@ -50,3 +50,7 @@ Se abrió un libro de mil movimientos, se celebró una cumbre familiar, se omiti
 ## 100 · Museo familiar
 
 En el anuario móvil se abrió la colección de 2026, con quince firmas de prueba, y se pasó de doce a quince recuerdos. Al seleccionar otro año cambió el árbol y desaparecieron las firmas del año anterior. Una carta cerrada permaneció fuera del texto y el museo interactivo quedó fuera de impresión. Al salir del anuario se vació la vitrina. Se comprobó el aniversario del 29 de febrero en los años sin día 29.
+
+## 101 · Medallas ilustradas
+
+Se abrió un libro con varias medallas desbloqueadas. En «10 compras» se saltó la entrada, se contrastó el año grabado con la fecha y se volvió desde la película al control original. «6 meses» se abrió por el anverso con movimiento reducido. La descripción accesible del diálogo conserva el motivo y el saldo de la fecha. La comprobación cubre el árbol de accesibilidad del navegador, sin afirmar una prueba con lector físico.

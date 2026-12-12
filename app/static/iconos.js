@@ -32,7 +32,17 @@ export const ilustracion = (nombre) => `<svg class="ilu" viewBox="0 0 64 64" ari
 
 // Dos insignias de esmalte. El pico identifica las compras y los dos
 // abetos el tiempo. Los relieves comparten el SVG con la cifra legible.
-export function medalla({ tipo, valor, ganada }) {
+// El cuño de la familia distingue el camino recorrido del tiempo en el bosque.
+function reversoMedalla(compras, anio) {
+  const sello = compras
+    ? '<path d="M16 28L25 18 29 22 36 13 49 28H39L35 23 32 28Z"/><path fill="var(--med-luz)" d="M30 22L36 13 42 21 36 19 34 22Z"/><circle cx="25" cy="14" r="3"/>'
+    : '<path d="M32 10L24 19H27L20 26H29V29H35V26H44L37 19H40Z"/><circle cx="20" cy="18" r="2"/><circle cx="44" cy="18" r="2"/>';
+  return `<g class="med-sello" fill="var(--med-oscuro)">${sello}
+    <path d="M24 44L29 45 32 43 35 45 40 44 32 49Z"/>
+    <text class="med-n m4" x="32" y="40" text-anchor="middle">${Number(anio)}</text>
+  </g>`;
+}
+export function medalla({ tipo, valor, ganada, fecha }, reverso = false) {
   const txt = tipo === 'compras' ? String(valor) : valor < 12 ? `${valor}m` : `${valor / 12}a`;
   const grabado = tipo === 'compras'
     ? 'M17 24L26 14 29 18 35 10 47 24 36 19 35 16 31 22 26 19Z'
@@ -43,7 +53,7 @@ export function medalla({ tipo, valor, ganada }) {
     <path class="med-disco" d="M32 2L45 5 55 13 60 25 59 39 51 51 39 58 25 58 13 51 5 39 4 25 9 13 19 5Z"/>
     <path class="med-brillo" d="M6 26L11 14 20 7 32 4 44 7 51 13 56 21 45 15 31 13 17 20Z"/>
     <circle class="med-aro" cx="32" cy="30" r="23"/>
-    <path class="med-grabado" d="${grabado}M25 45H29L32 43 35 45H39L32 49Z"/>
-    <text class="med-n${txt.length >= 4 ? ' m4' : ''}" x="32" y="40" text-anchor="middle">${txt}</text>
+    ${reverso ? reversoMedalla(tipo === 'compras', fecha.slice(0, 4)) : `<path class="med-grabado" d="${grabado}M25 45H29L32 43 35 45H39L32 49Z"/>
+    <text class="med-n${txt.length >= 4 ? ' m4' : ''}" x="32" y="40" text-anchor="middle">${txt}</text>`}
   </svg>`;
 }
