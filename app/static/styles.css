@@ -4945,8 +4945,9 @@ html[data-cielo="atardecer"] .montana .osos .oso-medio { fill: #865648; }
 .oso-hocico-arriba, .oso-rasgos-arriba { display: none; }
 html[data-cielo="noche"][data-efectos="todos"] .osos.con-aurora :is(.oso-hocico-arriba, .oso-rasgos-arriba) { display: inline; }
 html[data-cielo="noche"][data-efectos="todos"] .osos.con-aurora :is(.oso-hocico, .oso-rasgos) { display: none; }
-/* Mientras montana.js pone la escena un momento en su estado final para sentarlos (y la devuelve al de inicio), nada se funde. */
-.montana[data-colocando] * { transition: none !important; }
+/* Al sentar a los osos solo se suspende el fundido de las marcas que
+   cambian con el saldo. El resto de la montaña conserva sus estilos. */
+.montana[data-colocando] .etapa-tick { transition: none !important; }
 /* Sentados en la nieve de hoy, esperan escondidos mientras la nieve no los cubre (al empezar la película, o en una subida que se la trae):
    montana.js pone `sin-nieve`. Si llegan mientras «Tú» sube, con un fundido corto (no con «ninguno»); se esconden de golpe. */
 .osos.sin-nieve { opacity: 0; }

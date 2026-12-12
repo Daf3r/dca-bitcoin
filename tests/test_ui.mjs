@@ -7529,10 +7529,13 @@ try {
         await p.goto(`${anio.url}/login`, { waitUntil: 'networkidle' });
         await p.fill('input[autocomplete="username"]', ADMIN[0]); await p.fill('input[autocomplete="current-password"]', ADMIN[1]);
         await Promise.all([p.waitForURL('**/'), p.click('button[type=submit], .guardar')]);
-        await p.waitForTimeout(3000);
+        // La cabecera ya se puede usar mientras se descarga el paisaje.
+        // Los 2.4 s de subida cuentan desde que aparece el oso.
+        await p.locator('#montana #m-yo').waitFor({ state: 'attached', timeout: 8000 });
+        await p.locator('#montana #m-yo:not(.anda)').waitFor({ state: 'attached', timeout: 3000 });
         const r = await p.evaluate(() => { const yo = document.getElementById('m-yo'); yo.classList.add('festeja'); const f = getComputedStyle(yo.querySelector('.tu-festeja')).display; yo.classList.remove('festeja'); return { anduvo: window.__anda, ahora: yo.classList.contains('anda'), festeja: f, respira: getComputedStyle(yo.querySelector('.oso-tu')).animationName }; });
         if (ef === 'todos') ok(r.anduvo && !r.ahora && r.festeja === 'inline' && r.respira === 'tu-respira', `31 con «todos»: anduvo al subir, quieto al llegar, respira y levanta los brazos (${JSON.stringify(r)})`);
-        else ok(!r.ahora && r.festeja === 'none' && r.respira === 'none', `31 con «ninguno»: quieto, sin brazos alzados ni respiración (${JSON.stringify(r)})`);
+        else ok(!r.anduvo && !r.ahora && r.festeja === 'none' && r.respira === 'none', `31 con «ninguno»: quieto, sin brazos alzados ni respiración (${JSON.stringify(r)})`);
         await ctx.close();
       }
     } finally {

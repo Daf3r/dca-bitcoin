@@ -27,6 +27,14 @@ La primera fila se mide con un observador del DOM. La disponibilidad de las tarj
 
 Para comprobar una conexión lenta, el bloque 86 de `tests/test_ui.mjs` retiene el CSS completo y la montaña. Verifica que el saldo se pueda cubrir, que siga cubierto cuando se complete el dibujo y que solo haya una petición de cada dato.
 
+### El recorrido del oso · 12 de diciembre
+
+La longitud del sendero se mide antes de montar la escena cuando el navegador lo permite. Los animales de la plaza se miden en grupo. Los elementos de la ruta se localizan al dibujar cada montaña. El reloj de la subida avanza durante las paradas del oso sin volver a escribir la misma posición en cada fotograma.
+
+Se comparó el paisaje con `65fcef3` en Chromium con el motor SVG y el libro ficticio de un año. En reposo coincidieron todos los píxeles de la escena a 320, 390, 768, 844, 1440 y 1920 px de ancho. En movimiento, a 390 × 844 y al mediodía del 12 de diciembre, la caminata conservó sus dos paradas. Las llamadas a `querySelectorAll` para buscar `.campo` y `.etapa` en la montaña pasaron de 372 en esa ejecución a dos por dibujo. El recuento anterior dependía del número de fotogramas. Esta comparación mide trabajo repetido, no la autonomía de un teléfono.
+
+El CI mide Lighthouse por separado. El banco se reparte por índices alternos dentro de cada familia con `PARTE_BANCO=1/2` y `PARTE_BANCO=2/2`. En esta versión son 95 y 93 casos respectivamente. Para repetir los 188 en un equipo, ejecutar `node tests/banco_rendimiento.mjs` sin filtros. Ambas partes conservan el mapa anual y los topes de nodos y animaciones.
+
 ## Primera medición
 
 Cuenta ficticia del escenario `medio`, 18 de febrero a las 12, 1360 × 860 a escala 1. Chromium con SwiftShader forzado por `?motor=pixi`. Comparación con el motor de `2b37813`, en la misma máquina, con todos los efectos. Se contaron las llamadas de WebGL del lienzo de la sierra y los lienzos 2D auxiliares creados en la página. Los resultados dependen del encuadre y de qué figuras coincidan en pantalla.
