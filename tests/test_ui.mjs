@@ -9980,6 +9980,9 @@ try {
       try {
         const { ctx, p } = await entrar(navegador, s, ADMIN, { hora, viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, espera: false }, conLocal([['libro.efectos', 'todos']]));
         await p.goto(`${s.url}/#tv`); await p.reload(); await p.waitForTimeout(6500);
+        // Con varios navegadores en paralelo aún puede estar llegando el nodo.
+        // Comprobar el camino ya colocado, con los mismos límites de geometría.
+        if (red === 'al-dia') await p.waitForSelector('#montana > svg.tv-camino', { state:'attached', timeout:15000 });
         const v = await sinTapar(p);
         eq(v.fallos, [], `60: la tele ${nombre}: nada tapa nada (${v.txt})`);
         const tv = await p.evaluate(() => {
@@ -12085,6 +12088,19 @@ try {
       await p.check('#cr-colores [value="oro"]');
       await p.keyboard.press('Escape');
       eq(await p.getAttribute('#dh-postal', 'data-panuelo'), 'verde', '84 · Escape conserva el pañuelo anterior');
+      // 124 · Las cartas y las compras de esta parte se simulan solo en esta
+      // pestaña. Su servidor de lectura debe mostrar el mismo libro también
+      // cuando se cumple el minuto de actualización, lentas o rápidas las pruebas.
+      const muestra = async (ruta) => {
+        const campo = new URL(ruta.request().url()).pathname.split('/').at(-1);
+        const json = await p.evaluate(async clave => {
+          const { S } = await import(document.querySelector('link[rel=modulepreload][href^="/estado.js"]').href);
+          return S[clave];
+        }, campo);
+        await ruta.fulfill({ json });
+      };
+      await p.route('**/api/capsulas', muestra);
+      await p.route('**/api/compras', muestra);
       await p.evaluate(async () => {
         const modulo = (nombre) => import(document.querySelector(`link[rel=modulepreload][href^="/${nombre}.js"]`).href);
         const estado = await modulo('estado'), h = await modulo('historia');
@@ -12141,6 +12157,11 @@ try {
         h.refrescarHistoria();
       }, compras);
       await datos(variantes);
+      await p.evaluate(async () => {
+        const { actualizarSuave } = await import(document.querySelector('link[rel=modulepreload][href^="/datos.js"]').href);
+        await actualizarSuave();
+      });
+      eq(await p.evaluate(async () => (await import(document.querySelector('link[rel=modulepreload][href^="/estado.js"]').href)).S.compras.length), variantes.length, '124 · la actualización conserva las compras del álbum de prueba');
       await p.evaluate(() => window.libroEfectos.fijar('todos'));
       const previo = p.locator('#dh-previo');
       await previo.click();
@@ -12191,6 +12212,14 @@ try {
       ok(!/privado/.test(await p.innerHTML('#dh-album')), '84 · las notas no entran en la postal');
       await datos([]);
       eq([await p.locator('#dh-album').isVisible(), await p.locator('#dh-postal svg, #dh-fecha option').count()], [false, 0], '84 · al vaciar el libro se eliminan la lámina y sus días');
+      await p.unroute('**/api/compras', muestra);
+      await p.unroute('**/api/capsulas', muestra);
+      const restauradas = await p.evaluate(async () => {
+        const modulo = (nombre) => import(document.querySelector(`link[rel=modulepreload][href^="/${nombre}.js"]`).href);
+        await (await modulo('datos')).actualizarSuave();
+        return (await modulo('estado')).S.compras.length;
+      });
+      ok(restauradas > variantes.length, '124 · al terminar se recupera el escenario largo mediante la actualización real');
       eq(consola, [], '84 · sin errores al hojear, abrir la película y editar');
       await ctx.close();
       const l = await abrir(LECTOR, true);

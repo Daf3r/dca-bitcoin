@@ -9339,7 +9339,7 @@ html[data-contraste="alto"] :is(#t-anuario,#t-ruta,#t-recibo) { border-color: cu
 /* A 320 con letra grande el telescopio ocupa las dos filas, al final
    de la secuencia de lectura, sin dejar una segunda fila casi vacía. */
 @media (max-width: 379px) {
-  html[data-letra] #vistas:not([hidden]) {
+  html[data-letra] :where(#vistas:not([hidden])) {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) var(--toque);
   }
   html[data-letra] #vistas #ob-atajo { grid-column: 3; grid-row: 1/3; height: 100%; }

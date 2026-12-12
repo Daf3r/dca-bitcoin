@@ -31,6 +31,7 @@ import './anotar.js';
 import { midiendo } from './medir.js';
 import { reproduciendo } from './pelicula.js';
 import { cargarRed } from './red.js';
+import { enTV } from './tv.js';
 
 instalarParallax();
 pintarLista(); // Una sola vez en carga, para que el farolero acompañe incluso si la cuenta tarda.
@@ -63,7 +64,10 @@ cargarCompras().finally(() => {
       if (S.cargado && S.rol) { clearInterval(abre); if (esAdmin() && hoja.hidden && !document.querySelector('dialog[open]')) abrirHoja(); } else if (++n > 30) clearInterval(abre);
     }, 200);
   }
-  cuandoQuieta(() => cargarRed());
+  // En la tele el camino de bloques forma parte de la primera escena. El
+  // libro ya se ha pintado y cargarRed sigue respetando la noche de la sala.
+  if (enTV()) cargarRed();
+  else cuandoQuieta(() => cargarRed());
 });
 // (Durante la prueba de «Medir este aparato», unos segundos, no se refresca nada: un repintado a mitad sería ruido en la medida. Tampoco
 // mientras corre la película del ascenso, 15 s como mucho: un repintado de toda la página a mitad se notaría.)

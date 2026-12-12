@@ -9,6 +9,12 @@ try {
     try {
       const { p, abrir, cerrar } = await pagina(browser, srv.url, { width, lector, tema: lector ? 'claro' : 'oscuro', config: grande ? {letra:'muy-grande', contraste:'alto'} : {} });
       await abrir();
+      if (grande) {
+        for (const nombre of ['resumen','historia','movimientos']) {
+          await p.click('#pestanas [data-pestana="' + nombre + '"]');
+          assert.ok(await p.isHidden('#vistas'), 'Los tipos de gráfico no deben aparecer en ' + nombre);
+        }
+      }
       await p.click('#pestanas [data-pestana="graficos"]');
       if (width === 320) {
         await p.waitForSelector('#minicab', {state:'visible'});

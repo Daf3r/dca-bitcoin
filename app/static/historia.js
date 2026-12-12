@@ -423,7 +423,11 @@ function pintarCordillera(anios) {
 // 84 · Un álbum por libro. Se conserva la fecha que se está leyendo durante
 // una edición. Un año sin compras también tiene su página, sin días inventados.
 let album = [], dias = new Map(), pagina = -1, mesesAlbum = [];
-let postalAbierta = '';
+let postalAbierta = '', transicionPostal;
+function cancelarTransicionPostal() {
+  transicionPostal?.cancel();
+  transicionPostal = undefined;
+}
 const fechasLeidas = new Map();
 const fechaAlbum = $('dh-fecha'), postalAlbum = $('dh-postal');
 // 91 · Marcapáginas en memoria. Abrir la pestaña por defecto no implica
@@ -465,6 +469,7 @@ function abrirAlbum(anios) {
     pagina = -1;
     fechaAlbum.replaceChildren();
     $('dh-anio').textContent = $('dh-balance').textContent = '';
+    cancelarTransicionPostal();
     postalAlbum.replaceChildren();
     $('dh-cara').replaceChildren();
     delete $('dh-cara').dataset.quien;
@@ -523,9 +528,10 @@ function pintarPostal() {
   cara.dataset.panuelo = color;
   postalAlbum.dataset.panuelo = color;
   if (postalAbierta !== clave) {
+    cancelarTransicionPostal();
     postalAlbum.innerHTML = postal(anio, mes, quien);
     if (postalAbierta && !reducido() && postalAlbum.hasAttribute('data-visible')) {
-      postalAlbum.firstElementChild.animate([{ opacity: .7, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
+      transicionPostal = postalAlbum.firstElementChild.animate([{ opacity: .7, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
     }
     postalAbierta = clave;
   }
@@ -692,8 +698,12 @@ $('dh-hojear').addEventListener('keydown', (e) => {
 $('dh-revivir').addEventListener('click', (e) => {
   if (fechaAlbum.value) abrirPelicula({ fecha: fechaAlbum.value, desde: e.currentTarget });
 });
-new IntersectionObserver(([entrada]) => {
-  postalAlbum.toggleAttribute('data-visible', entrada.isIntersecting);
+new IntersectionObserver(entradas => {
+  const visible = entradas.at(-1).isIntersecting;
+  postalAlbum.toggleAttribute('data-visible', visible);
+  // Quitar data-visible detiene el CSS. El paso de página usa Web Animations
+  // y puede seguir activo 260 ms si se sale inmediatamente después de hojear.
+  if (!visible) cancelarTransicionPostal();
 }).observe(postalAlbum);
 
 // (Campamento 68) El libro en cifras: la cinta después del álbum. Solo datos (sin «tú»: vale para quien anota y para quien mira).
