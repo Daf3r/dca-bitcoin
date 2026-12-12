@@ -585,7 +585,13 @@ export function quebrada({ pts, k, saltos = [] }) {
 export function pasoDelAgua({ pts, k }, y0, lago) {
   const x0 = enY(pts, y0), [x1] = pts.at(-1);
   const h = lago.cy - y0;
-  if (h < 18 * k) return '';
+  if (h < 18 * k && !lago.ry) return '';
+  // En escritorio la pradera y el talud se pintan sobre el último tramo.
+  // Volver a trazar solo la curva que llega a la orilla sin un segundo meandro.
+  if (lago.ry && h <= lago.ry * 2.1) {
+    const rio = `M${P([x0, y0])}Q${P([x1, y0 + h * .5])} ${P([x1, lago.cy - lago.ry * .48])}`;
+    return `<path class="paso-ribera" d="${rio}"/><path class="paso-rio" d="${rio}"/>`;
+  }
   const p = (x, f) => [x0 + (x1 - x0) * f + k * x, y0 + h * f];
   const rio = `M${P(p(0, 0))}C${P(p(14, 0.18))} ${P(p(-14, 0.32))} ${P(p(0, 0.5))}S${P(p(-5, 0.87))} ${P(p(0, 1))}`;
   let puente = '';

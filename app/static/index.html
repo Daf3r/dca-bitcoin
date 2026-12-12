@@ -71,6 +71,7 @@
 <link rel="modulepreload" href="/tv.js">
 <link rel="modulepreload" href="/cifras.js">
 <link rel="modulepreload" href="/montana.js">
+<link rel="modulepreload" href="/laguna.js">
 <link rel="modulepreload" href="/motor.js">
 <link rel="modulepreload" href="/sierra.js">
 <link rel="modulepreload" href="/macizo.js">
@@ -149,6 +150,7 @@
 </svg>
 <section class="escena" aria-labelledby="t-saldo">
   <div class="montana" id="montana"></div>
+  <svg id="m-laguna" aria-hidden="true" focusable="false"></svg>
   <header class="cima">
     <div class="cima-izq">
       <p class="marca"><svg class="marca-ico" viewBox="0 0 24 18" aria-hidden="true"><path pathLength="1" d="M1.5 16.5 9 3.5l4 6.5 3-4 6.5 10.5Z"/></svg>Libro <b>DCA</b></p>
@@ -174,6 +176,8 @@
   </div>
   <!-- Banderas tocables de la montaña y su tarjeta (montana.js): van aquí, después del saldo, para que el orden de tabulación siga el visual. -->
   <div class="m-banderas" id="m-banderas"></div>
+  <button id="m-agua" type="button" aria-label="Hacer saltar un pez en el lago" title="Tocar el agua" hidden></button>
+  <span class="sr" id="m-salto" role="status"></span>
   <!-- Modo pantalla grande (tv.js): solo se ve con html[data-tv]. Cada tarjeta se coloca donde no tapa el sendero, «Tú», los rótulos ni el
        saldo (campamento 21B: se mide lo dibujado y se elige el primer sitio libre; si no cabe en ninguno, no sale). -->
   <div class="tv-fiesta tv-tarjeta" id="tv-fiesta" hidden aria-live="polite"><small id="tvf-k"></small><b id="tvf-txt"></b><span id="tvf-sub"></span><span class="tvf-brasas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>

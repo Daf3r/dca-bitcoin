@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="/styles.css">
 <!-- Los módulos se piden todos a la vez (en vez de descubrirlos uno tras otro al ejecutar el anterior): la app abre antes, sobre todo en el teléfono. -->
 <link rel="modulepreload" href="/montana.js">
+<link rel="modulepreload" href="/laguna.js">
 <link rel="modulepreload" href="/motor.js">
 <link rel="modulepreload" href="/sierra.js">
 <link rel="modulepreload" href="/macizo.js">
@@ -38,6 +39,7 @@
 <body class="pag-ambiente">
 <main class="escena" aria-label="El valle">
   <div class="montana" id="montana" aria-hidden="true"></div>
+  <svg id="m-laguna" aria-hidden="true" focusable="false"></svg>
   <h1 class="sr">El valle en modo ambiental</h1>
   <div id="am-reloj">
     <time><b id="am-hora"></b> <small id="am-ap"></small></time>

@@ -285,6 +285,7 @@ const PESOS = [
   ['campamento 73: la vía de la sierra', 17],
   ['campamento 74: el macizo', 22],
   ['campamento 75: identidad del bosque', 16],
+  ['campamento 76: la cuenca', 18],
   ['campamento 78: días en la orilla', 18],
   ['campamento 83: mapa de metas', 18],
   ['campamento 83: cumbres compartidas', 23],
@@ -12352,6 +12353,94 @@ try {
       await p.waitForFunction(() => !document.querySelector('#montana .pinar-brisa').getAnimations().length);
       eq(await p.locator('#montana .brisa-hojas').isVisible(), false, '75 · sin hojas volando con movimiento reducido');
       eq(consola, [], '75 · la rotación y el cambio de estación no causan errores');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+
+  // ---------------------------------------------------------------- campamento 76: la cuenca, el toque y el arrastre
+  await bloque(async () => {
+    const srv = await servidor('anio', { FECHA_PRUEBA: '2026-11-18' });
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, ADMIN, { hora: 12, deviceScaleFactor: 1, hasTouch: true },
+        () => {
+          localStorage.setItem('libro.dia', '2026-02-18');
+          localStorage.setItem('libro.efectos', 'todos');
+          localStorage.setItem('libro.avisos.preguntado', '1');
+          localStorage.setItem('libro.madrugada', '0');
+        });
+      for (let i = 0; i < 3 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+      await p.evaluate(() => window.scrollTo(0, 0));
+      const agua = p.locator('#m-agua'), dibujo = p.locator('#m-laguna');
+      const r = await agua.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      ok(r.height >= 44 && r.width >= 44, '76 · se puede tocar con el pulgar');
+      if (navegador.browserType().name() === 'chromium') {
+        const c = await ctx.newCDPSession(p);
+        const tocar = (type, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+        await tocar('touchStart', y);
+        for (let i = 1; i < 6; i++) await tocar('touchMove', y - i * 28);
+        await tocar('touchEnd');
+        await p.waitForFunction(() => scrollY > 30);
+        eq(await dibujo.getAttribute('data-salto'), null, '76 · deslizar desde el lago desplaza la página y no hace saltar al pez');
+        await c.detach();
+        // Esperar al fin de la inercia nativa del gesto antes de volver arriba.
+        await p.evaluate(async () => {
+          let previo = scrollY, estables = 0;
+          for (let i = 0; estables < 4 && i < 180; i++) {
+            await new Promise(requestAnimationFrame);
+            estables = scrollY === previo ? estables + 1 : 0;
+            previo = scrollY;
+          }
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        });
+        await p.waitForFunction(() => scrollY === 0);
+      }
+      await agua.tap();
+      await p.waitForSelector('#m-laguna[data-salto]');
+      eq(await p.textContent('#m-salto'), 'Un pez salta sobre el lago.', '76 · el toque tiene una respuesta accesible');
+      eq(await dibujo.locator('.lago-pez').evaluate((e) => getComputedStyle(e).animationName), 'lago-arco', '76 · el salto dibuja un arco');
+      await p.waitForFunction(() => !document.querySelector('#m-laguna[data-salto]'));
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await agua.focus();
+      await p.keyboard.press('Enter');
+      ok(await dibujo.locator('.lago-pez').isVisible(), '76 · el teclado también muestra el pez');
+      eq(await dibujo.evaluate((g) => g.getAnimations({ subtree: true }).length), 0, '76 · la respuesta con movimiento reducido es una ilustración');
+      const tinte = await p.locator('#m-lago').elementHandle();
+      const curso = (fecha, hora) => p.evaluate(async ([f, t]) => {
+        localStorage.setItem('libro.dia', f);
+        window.libroCielo.fijarHora(t);
+        const pintar = await import(document.querySelector('link[href^="/pintar.js"]').href);
+        pintar.pintarMontana(false);
+        const q = (s) => document.querySelector(s);
+        const ver = (s) => getComputedStyle(q(s)).display !== 'none';
+        const fin = (s, inicio) => {
+          const e = q(s), t = e.getPointAtLength(inicio ? 0 : e.getTotalLength());
+          const punto = new DOMPoint(t.x, t.y).matrixTransform(e.getScreenCTM());
+          const agua = q('.lago-agua');
+          return agua.isPointInFill(punto.matrixTransform(agua.getScreenCTM().inverse()));
+        };
+        const b = q('#m-agua').getBoundingClientRect();
+        return {
+          agua: fin('.paso-rio:not(.desague)', false), salida: !q('.desague') || fin('.desague', true),
+          caudal: parseFloat(getComputedStyle(q('.paso-rio')).strokeWidth),
+          sol: ver('.lago-luz'), luna: ver('.lago-luna'), faroles: ver('.lago-luces'), patos: ver('.lago-patos'),
+          lluvia: ver('.lago-lluvia'), toque: document.elementFromPoint(b.left + b.width / 2, b.top + 22)?.id,
+          paletas: document.querySelectorAll('#m-lago').length,
+        };
+      }, [fecha, hora]);
+      const seca = await curso('2026-02-18', 12), lluvia = await curso('2026-09-09', 15), noche = await curso('2026-09-09', 20);
+      ok(seca.sol && !seca.luna && !seca.faroles && seca.patos && !seca.lluvia, '76 · luz de mediodía');
+      ok(lluvia.lluvia && lluvia.caudal > seca.caudal, '76 · crece el río y se refleja la llovizna');
+      ok(!noche.sol && noche.luna && noche.faroles && !noche.patos && !noche.lluvia, '76 · de noche quedan la luna y las luces');
+      for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1280, 815], [1440, 900], [1920, 1080]]) {
+        await p.setViewportSize({ width, height });
+        for (const f of ['2026-02-18', '2026-09-09']) {
+          const a = await curso(f, 15);
+          ok(a.agua && a.salida && a.paletas === 1 && a.toque === 'm-agua', `76 · ${width} px ${f} · los cauces entran en el agua y la zona de toque está libre (${JSON.stringify(a)})`);
+        }
+      }
+      ok(await tinte.evaluate((e) => e.isConnected), '76 · los cambios conservan la misma paleta de pintura');
+      eq(consola, [], '76 · la cuenca sin errores de consola');
       await ctx.close();
     } finally { srv.parar(); }
   });

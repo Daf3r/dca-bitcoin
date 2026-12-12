@@ -6,13 +6,13 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**9 de 17 campamentos cerrados** · 72, 73, 74, 75, 77, 78, 83, 84, 87. Quedan 8 originales, con 5 en curso (76, 79, 80, 86, 88) y 3 por iniciar (81, 82, 85). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
+**10 de 17 campamentos cerrados** · 72, 73, 74, 75, 76, 77, 78, 83, 84, 87. Quedan 7 originales, con 4 en curso (79, 80, 86, 88) y 3 por iniciar (81, 82, 85). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
-**161 de 250 ideas tienen una primera versión visible (64,4 %)**. Faltan 89. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
+**173 de 250 ideas tienen una primera versión visible (69,2 %)**. Faltan 77. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [El bosque de la familia](campamentos/75-bosque-familiar.md). Cada compra tiene su árbol, con una silueta estable y tres edades.
+**Última entrega de la app** · [La cuenca del valle](campamentos/76-la-cuenca.md). Reflejos, patos, pesca y agua que reacciona al tacto sin capturar el arrastre.
 
-**Siguiente recorrido** · Cuenca del 76 y vida del pueblo.
+**Siguiente recorrido** · El pueblo del 79, su plaza y la casa familiar.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -26,7 +26,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | 73 · La sierra | 20/20 | 0 | Capas 2.5D, texturas procedurales, paralaje y tren E2 | La vía conecta dos laderas. El tren entra y sale del encuadre sin cruzar cifras. Probar teléfono y escritorio. |
 | 74 · El macizo | 25/25 | 0 | Geometría de la ladera, materiales de roca, nieve y hielo | Comparar capturas de todas las metas. El saldo conserva su altura y ninguna etiqueta queda bajo la nieve. |
 | 75 · Bosques | 20/20 | 0 | Atlas de especies, viento compartido y crecimiento | Cada árbol de compra conserva su identidad al rotar el teléfono y cambiar la estación. |
-| 76 · Cuenca | 8/20 | 12 | Lago, río y cascadas, shader de reflejo y ondas | Las corrientes conectan, el reflejo sigue la hora y un toque no interfiere con el scroll. |
+| 76 · Cuenca | 20/20 | 0 | Lago, río y cascadas, shader de reflejo y ondas | Las corrientes conectan, el reflejo sigue la hora y un toque no interfiere con el scroll. |
 | 77 · La familia | 25/25 | 0 | Modelo de personaje por piezas, expresiones y versiones pequeñas | Aprobar una hoja de poses a tamaño real y ampliada. Repetir la matriz de la cumbre. |
 | 78 · Rutinas | 25/25 | 0 | Animación articulada, horarios y comportamiento por personaje | En un día simulado caminan, descansan y se encuentran sin atravesar casas ni teletransportarse. |
 | 79 · El pueblo | 7/20 | 13 | Arquitectura modular y hogar personalizable E6 | Ningún edificio tapa el camino. Mantener las puertas y ventanas alineadas con sus habitantes. |
@@ -121,23 +121,23 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 - [x] 66 · Forma del lago
 - [x] 67 · Penínsulas
 - [x] 68 · Profundidad por color
-- [ ] 69 · Reflejo de montaña
-- [ ] 70 · Reflejo de nubes
-- [ ] 71 · Luces del pueblo
-- [ ] 72 · Ondas de peces
-- [ ] 73 · Peces bajo el agua
-- [ ] 74 · Saltos
+- [x] 69 · Reflejo de montaña
+- [x] 70 · Reflejo de nubes
+- [x] 71 · Luces del pueblo
+- [x] 72 · Ondas de peces
+- [x] 73 · Peces bajo el agua
+- [x] 74 · Saltos
 - [x] 75 · Cascada conectada
 - [x] 76 · Espuma
 - [x] 77 · Río
 - [x] 78 · Piedras en la corriente
 - [x] 79 · Puente de tablones
-- [ ] 80 · Muelle
-- [ ] 81 · Embarcadero
-- [ ] 82 · Familia de patos
-- [ ] 83 · Vegetación acuática
-- [ ] 84 · Reflejos de lluvia
-- [ ] 85 · Caudal estacional
+- [x] 80 · Muelle
+- [x] 81 · Embarcadero
+- [x] 82 · Familia de patos
+- [x] 83 · Vegetación acuática
+- [x] 84 · Reflejos de lluvia
+- [x] 85 · Caudal estacional
 
 ### Campamento 77
 
@@ -452,3 +452,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 12 dic 2026 · [Cierre del 73 y avance del 75](campamentos/73-la-sierra.md). 15 verificaciones de la vía y 27 del valle. Se completaron las 113 de TV del 21B tras los ajustes del 87. 149/250 (+21). Van 7 originales cerrados, 7 en curso y 3 por iniciar.
 - 12 dic 2026 · [Cierre del 74](campamentos/74-el-macizo.md). 108 comparaciones de escala, 13 comprobaciones específicas del macizo, 29 de los hitos y 114 de los osos. 156/250 (+7). Van 8 originales cerrados, 6 en curso y 3 por iniciar.
 - 12 dic 2026 · [Cierre del 75](campamentos/75-bosque-familiar.md). Ceibas, viento y bosque familiar verificado tras rotación y cambio de estación. 161/250 (+5). Van 9 originales cerrados, 5 en curso y 3 por iniciar.
+- 12 dic 2026 · [Cierre del 76](campamentos/76-la-cuenca.md). Unión de los cauces a seis tamaños, salto del pez y paleta de degradados compartida. 173/250 (+12). Van 10 originales cerrados, 4 en curso y 3 por iniciar.

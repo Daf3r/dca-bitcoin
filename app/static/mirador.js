@@ -1,6 +1,7 @@
 // El primer plano de visitas. La misma familia de la tarjeta de metas llega al claro del bosque.
 import { escenaCampistas, paradaTramo } from './arte-refugio.js';
 import { gestoCumbre } from './montana.js';
+import { saltarPez } from './laguna.js';
 import { sinMovimiento } from './movimiento.js';
 
 const $ = (id) => document.getElementById(id);
@@ -25,7 +26,6 @@ function claro(a) {
 
 // Una reacción breve por toque. La frase permanece aunque se haya reducido el movimiento.
 const reaccion = {
-  lago: '<g fill="none" stroke="#b5fff3" stroke-width="2"><ellipse cx="50" cy="48" rx="35" ry="9"/><ellipse cx="50" cy="48" rx="21" ry="4"/></g><path fill="#ffca68" d="M39 36Q43 19 58 26Q67 20 68 19L66 35L58 31Q54 40 39 36Z"/><circle cx="46" cy="31" r="2"/>',
   campana: '<path fill="#ffe799" d="M38 38V12L68 6V32C52 43 49 24 63 26V15L43 19V43C29 53 23 35 38 38Z"/>',
   aves: '<path fill="var(--cielo-txt)" d="M17 28Q27 22 36 31Q42 20 56 22Q42 27 37 39Q30 28 17 28ZM54 17Q63 11 70 18Q73 12 86 9Q76 14 70 24Q64 16 54 17Z"/>',
   hogar: '<path fill="#ff8b76" stroke="#fff4dc" stroke-width="2" d="M50 40C21 23 38 9 50 21C62 9 79 23 50 40Z"/>',
@@ -36,14 +36,14 @@ const reaccion = {
 function responder(b, pieza, dibujo, audio, mensaje, ambiente, avisar) {
   avisar(mensaje);
   ambiente.sonido(audio);
+  if (pieza === 'agua') { saltarPez(); return; }
   if (sinMovimiento() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (pieza === 'osos') gestoCumbre(false);
   b.innerHTML = `<svg viewBox="0 0 100 60" aria-hidden="true">${reaccion[dibujo]}</svg>`;
   const animado = b.firstElementChild;
-  const subir = pieza === 'agua' ? -9 : -30;
   const a = animado.animate([
     { opacity: 0, transform: 'scale(.45)' }, { opacity: 1, transform: 'translateY(-5px)' },
-    { opacity: 0, transform: `translateY(${subir}px) scale(1.15)` },
+    { opacity: 0, transform: 'translateY(-30px) scale(1.15)' },
   ], { duration: 1600, easing: 'ease-out' });
   a.onfinish = () => animado.remove();
 }

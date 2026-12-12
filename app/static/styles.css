@@ -4492,9 +4492,9 @@ text.v-grabado { font-family: var(--serif); font-weight: 600; letter-spacing: 0.
 /* 54 · Verde de invierno y dorado de verano: `--v-verde` (cielo.js) va de 1 (lluviosa) a 0 (seca), con la mezcla del 1 al 14 de mayo y
    de noviembre. Solo el valle y la falda baja: la última parada de cada cara de la montaña, la loma del cantón y las copas del valle.
    Cuánto se nota lo decide la hora (`--v-tin`): de noche manda la noche. */
-.montana { --v-tin: 27%; --v-pasto: color-mix(in oklab, #4f8d39 calc(var(--v-verde, 1) * 100%), #b4954c); }
-html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) .montana { --v-tin: 15%; }
-html[data-cielo="noche"] .montana { --v-tin: 7%; }
+:is(.montana, #m-tintas) { --v-tin: 27%; --v-pasto: color-mix(in oklab, #4f8d39 calc(var(--v-verde, 1) * 100%), #b4954c); }
+html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) :is(.montana, #m-tintas) { --v-tin: 15%; }
+html[data-cielo="noche"] :is(.montana, #m-tintas) { --v-tin: 7%; }
 .ld-2 { stop-color: color-mix(in oklab, color-mix(in oklab, var(--monte-sombra) 72%, var(--medio)) calc(100% - var(--v-tin)), var(--v-pasto)); }
 .cr-3 { stop-color: color-mix(in oklab, var(--monte) calc(100% - var(--v-tin)), var(--v-pasto)); }
 .vlo-0 { stop-color: color-mix(in oklab, color-mix(in oklab, color-mix(in oklab, var(--medio) 22%, var(--monte)) 92%, var(--luz-roca)) calc(100% - var(--v-tin) * 1.2), var(--v-pasto)); }
@@ -4508,7 +4508,7 @@ html[data-cielo="noche"] .montana { --v-tin: 7%; }
    teñida por el cielo de la hora (`--c2`, `--c3`). Lo de más cerca tarda más en irse. Nada sobre el suelo, la plaza ni el sendero. */
 .v-mar { display: none; fill: url(#m-v-mar); opacity: var(--v-mar, 0); transition: opacity 4s linear; }
 html[data-mar-niebla] .v-mar { display: inline; }
-.montana { --v-niebla: color-mix(in oklab, var(--c3) 9%, #f4f1ee); --v-niebla-luz: color-mix(in oklab, var(--c2) 12%, #fffdf9); }
+:is(.montana, #m-tintas) { --v-niebla: color-mix(in oklab, var(--c3) 9%, #f4f1ee); --v-niebla-luz: color-mix(in oklab, var(--c2) 12%, #fffdf9); }
 .vm-0 { stop-color: var(--v-niebla); stop-opacity: 0.95; } .vm-1 { stop-color: var(--v-niebla-luz); stop-opacity: 0.84; } .vm-2 { stop-color: var(--v-niebla-luz); stop-opacity: 0; }
 .v-mar-frente { opacity: min(1, calc(var(--v-mar, 0) * 1.5)); }
 .vj-0 { stop-color: var(--v-niebla-luz); stop-opacity: 0.9; }
@@ -6213,7 +6213,7 @@ html[data-efectos="todos"]:not([data-cielo="noche"]) .lago-luz {
 }
 .escena[data-desliza] .lago-luz, .pe-montana[data-corre] .lago-luz { animation-play-state: paused !important; }
 /* Campo y estación. Las dos franjas de cultivo comparten la hora del pueblo. */
-.montana { --v-pasto: color-mix(in oklab, #279654 calc(var(--v-verde, 1) * 100%), #d8a04e); }
+:is(.montana, #m-tintas) { --v-pasto: color-mix(in oklab, #279654 calc(var(--v-verde, 1) * 100%), #d8a04e); }
 .v-espigas { fill: var(--luz-roca); opacity: 0.42; }
 .v-floracion { fill: #fff5b5; opacity: 0.7; }
 html[data-flor="maquilishuat"] .v-floracion { fill: #ffb0da; }
@@ -6370,7 +6370,7 @@ html[data-cielo="dia"] .pinar-2 { fill: #195e55; }
 html[data-cielo="dia"] .lb-pino-l { fill: #72ae70; }
 html[data-cielo="dia"] .lb-claro { fill: #c2dd7e; fill-opacity: 0.28; }
 .pradera { fill: color-mix(in oklab, var(--v-pasto) var(--v-som), var(--pino0)); }
-.desague { fill: url(#m-lago); stroke: var(--v-pasto); stroke-width: 2px; }
+.paso-rio.desague { stroke-width: 11; }
 .juncos { fill: var(--pino0); }
 .juncos-flor { stroke: var(--luz-roca); stroke-linecap: round; stroke-width: 1.8px; }
 .oso-luz, .oso-sombra, .oso-medio, .v-vo-pelo {
@@ -6432,7 +6432,7 @@ html[data-efectos="todos"] .espuma { animation: corre-agua 3.6s ease-in-out infi
   100% { transform: translate(11px, 3px); opacity: 0; }
 }
 :is(.escena[data-desliza], .pe-montana[data-corre]) :is(.vapor, .espuma) { animation-play-state: paused !important; }
-html[data-epoca="lluviosa"] .desague { stroke: var(--medio); stroke-width: 4; }
+html[data-epoca="seca"] .paso-rio.desague { stroke-width: 5; }
 html[data-cielo="dia"] .v-parc-0 { fill: color-mix(in oklab, #afca5d 54%, var(--v-pasto)); }
 html[data-cielo="dia"] .v-parc-2 { fill: color-mix(in oklab, #ffbf56 48%, var(--v-pasto)); }
 html[data-flor="maquilishuat"] .v-arbolito-l { fill: color-mix(in oklab, #fba4d0 var(--v-luz), var(--monte)); }
@@ -7987,3 +7987,81 @@ html[data-lluvia][data-tarde] .montana { --brisa: 7s; }
 }
 html[data-escena-fuera] #montana :is(.pinar-brisa,.brisa-hojas path,.v-pp-zacate,.v-pp-zacate-l,.v-fronda-sol),
 .escena[data-desliza] #montana :is(.pinar-brisa,.brisa-hojas path,.v-pp-zacate,.v-pp-zacate-l,.v-fronda-sol) { animation-play-state: paused !important; }
+
+#m-tintas { position: absolute; top: 0; left: 0; pointer-events: none; }
+
+/* 76 · La laguna comparte la hora y la estación del cielo y la sierra. */
+.lago-pico { fill: var(--monte-sombra); opacity: .38; }
+.lago-celaje { fill: var(--astro); opacity: .55; }
+.lago-luces { fill: none; stroke: #ffc468; stroke-width: 1.45; stroke-linecap: round; display: none; }
+html:is([data-cielo="noche"], [data-cielo="atardecer"]) .lago-luces { display: inline; }
+html[data-cielo="noche"] .lago-celaje { opacity: .12; }
+#m-laguna { position: absolute; pointer-events: none; }
+#m-agua {
+  position: absolute; height: 44px; border: 0; background: transparent; cursor: pointer; padding: 0;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+#m-agua:focus-visible { outline: 3px solid var(--naranja); box-shadow: 0 0 0 5px #132433; border-radius: 45%; }
+html[data-tv] #m-agua, html:is([data-tv-duerme],[data-reposo]) #m-laguna { display: none; }
+.lago-farol { fill: #593f33; }
+html:is([data-cielo="noche"],[data-cielo="atardecer"]) .lago-farol { fill: #ffdd75; }
+.lago-lluvia { display: none; stroke: #c2ffff; stroke-width: .8; fill: none; opacity: .7; }
+html[data-lluvia]:is([data-cielo="dia"],[data-cielo="atardecer"]) .lago-lluvia { display: inline; }
+html[data-cielo="noche"] :is(.lago-patos,.lago-banco,.lago-anillo) { display: none; }
+html[data-cielo="noche"] .lago-muelle { opacity: .75; }
+.lago-banco { fill: #13405a; opacity: .6; }
+.lago-anillo, .lago-estela, .lago-gotas { fill: none; stroke: #d6ffff; stroke-opacity: .8; stroke-linecap: round; }
+.lago-anillo { stroke-width: .8; opacity: 0; }
+.lago-salto { display: none; }
+#m-laguna[data-salto] .lago-salto { display: inline; }
+#m-laguna[data-salto] :is(.lago-banco,.lago-anillo) { visibility: hidden; }
+.lago-pez { transform: translateY(-17px) rotate(-12deg); }
+.lago-gotas { stroke-width: 1.7; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"]:not([data-ligero],[data-tv]) .lago-patos { animation: lago-familia 13s ease-in-out infinite alternate; }
+  html[data-efectos="todos"]:not([data-ligero],[data-tv]) .lago-banco { animation: lago-nado 8s ease-in-out infinite; }
+  html[data-efectos="todos"]:not([data-ligero],[data-tv]) .lago-anillo { animation: lago-circulo 8s linear infinite; }
+  html[data-efectos="todos"]:not([data-ligero],[data-tv]) .lago-lluvia { animation: lago-goteo 1.8s ease-in-out infinite alternate; }
+  html:not([data-efectos="ninguno"]) .lago-pez { animation: lago-arco .92s linear both; }
+  html:not([data-efectos="ninguno"]) .lago-gotas { animation: lago-salpicadura .48s ease-out .77s both; }
+  html:not([data-efectos="ninguno"]) .lago-estela { animation: lago-caida 1s ease-out .8s both; }
+}
+@keyframes lago-familia {
+  from { transform: translate(-2px, 0); }
+  40% { transform: translate(3px, .9px); }
+  to { transform: translate(10px, -.5px); }
+}
+@keyframes lago-nado {
+  0%, 100% { transform: translateX(13px); opacity: 0; }
+  25% { opacity: .75; }
+  65% { transform: translateX(-7px); opacity: .3; }
+  82% { transform: translateX(-12px); opacity: 0; }
+}
+@keyframes lago-circulo {
+  0%, 36%, 66%, 100% { opacity: 0; }
+  36% { transform: scale(.2); }
+  45% { opacity: 1; }
+  66% { transform: scale(1.6); }
+}
+@keyframes lago-goteo { to { opacity: .24; transform: translateY(1px); } }
+@keyframes lago-arco {
+  0% { transform: translate(-16px, 1px) rotate(-65deg); opacity: 0; }
+  9% { opacity: 1; }
+  25% { transform: translate(-8px, -21px) rotate(-50deg); }
+  38% { transform: translate(-4px, -26px) rotate(-25deg); }
+  50% { transform: translateY(-28px); }
+  62% { transform: translate(4px, -26px) rotate(25deg); }
+  75% { transform: translate(8px, -21px) rotate(50deg); }
+  93% { opacity: 1; }
+  100% { transform: translate(16px, 2px) rotate(72deg); opacity: 0; }
+}
+@keyframes lago-salpicadura {
+  0% { opacity: 0; transform: translateX(15px) scale(.1); }
+  28% { opacity: 1; transform: translate(15px,-6px); }
+  100% { opacity: 0; transform: translateX(15px) scale(1.5,.4); }
+}
+@keyframes lago-caida {
+  from { opacity: 1; transform: translateX(15px) scale(.2); }
+  to { opacity: 0; transform: translateX(15px) scale(1.4); }
+}
+.escena[data-desliza] #m-laguna * { animation-play-state: paused !important; }
