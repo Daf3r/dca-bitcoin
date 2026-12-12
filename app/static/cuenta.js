@@ -392,7 +392,7 @@ dCuenta.addEventListener('click', async (e) => {
   else if (accion === 'tema') { fundirTema(); window.libroTema?.fijar(SIGUIENTE_TEMA[window.libroTema.preferencia()]); etiquetaTema(); }
   else if (accion === 'efectos') { window.libroEfectos?.fijar(SIGUIENTE_EFECTOS[window.libroEfectos.preferencia()]); etiquetaEfectos(); }
   else if (accion === 'volver') { const f = filaQueAbrio; filaQueAbrio = null; irA('menu', () => f?.focus()); }
-  else if (accion === 'clave') irA('clave', () => { $('fc-error').textContent = ''; $('fc-actual').focus(); });
+  else if (accion === 'clave') irA('clave', () => { limpiarClave(); $('fc-actual').focus(); });
   else if (accion === 'historial') irA('historial', cargarHistorial);
   else if (accion === 'historia') { dCuenta.close(); setTimeout(verHistoria, 120); } // «Tu historia» ahora es una pestaña de la página
   else if (accion === 'retomar' && actualizarMarca()) {
@@ -413,18 +413,48 @@ dCuenta.addEventListener('click', async (e) => {
     location.replace('/login');
   }
 });
-$('f-clave').addEventListener('submit', async (e) => {
+const formularioClave = $('f-clave');
+function limpiarClave() {
+  $('fc-error').textContent = '';
+  for (const campo of formularioClave.querySelectorAll('[aria-invalid]')) campo.removeAttribute('aria-invalid');
+}
+function revisarClave(id, mensaje) {
+  $('fc-error').textContent = mensaje;
+  const campo = $(id);
+  campo.setAttribute('aria-invalid','true');
+  if (dCuenta.open && !formularioClave.hidden) {
+    campo.focus({preventScroll:true});
+    campo.scrollIntoView({block:'center',behavior:'instant'});
+  }
+}
+formularioClave.addEventListener('input',limpiarClave);
+formularioClave.addEventListener('submit', async (e) => {
   e.preventDefault();
+  const guardar = formularioClave.querySelector('[type="submit"]');
+  if (guardar.disabled) return;
+  limpiarClave();
   const actual = $('fc-actual').value, nueva = $('fc-nueva').value;
-  if (nueva.length < 12) { $('fc-error').textContent = 'La nueva necesita al menos 12 caracteres.'; $('fc-nueva').focus(); return; }
-  if (nueva !== $('fc-nueva2').value) { $('fc-error').textContent = 'Las dos nuevas no coinciden.'; $('fc-nueva2').focus(); return; }
+  if (!actual) return revisarClave('fc-actual','Escribe la contraseña actual.');
+  if (nueva.length < 12) return revisarClave('fc-nueva','La nueva necesita al menos 12 caracteres.');
+  if (nueva !== $('fc-nueva2').value) return revisarClave('fc-nueva2','Las dos nuevas no coinciden.');
+  guardar.disabled = true;
+  guardar.setAttribute('aria-busy','true');
+  guardar.textContent = 'Guardando…';
+  const campos = formularioClave.querySelectorAll('input[type="password"]');
+  for (const c of campos) c.readOnly = true;
   try {
     await api('/api/clave', { metodo: 'POST', cuerpo: { actual, nueva } });
     e.target.reset();
-    dCuenta.close();
+    if (!formularioClave.hidden) dCuenta.close();
     avisar('Contraseña cambiada. Tus otras sesiones se cerraron.', null, true);
   } catch (err) {
-    $('fc-error').textContent = err.message;
+    if (err.status === 400 && /contraseña actual/i.test(err.message)) revisarClave('fc-actual',err.message);
+    else $('fc-error').textContent = err.message;
+  } finally {
+    for (const c of campos) c.readOnly = false;
+    guardar.disabled = false;
+    guardar.removeAttribute('aria-busy');
+    guardar.textContent = 'Guardar';
   }
 });
 

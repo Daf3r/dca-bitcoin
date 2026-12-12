@@ -9206,3 +9206,20 @@ html[data-sala] #tvm-lienzo :is(.sl-fiesta,.sl-lago) { width:100%; height:auto; 
 @keyframes sl-llegada { 0% { transform:translateX(-35px); } 60% { transform:translate(-7px,-4px); } }
 @keyframes sl-nubes { from { transform:translateX(-25px); } to { transform:translateX(21px); } }
 @keyframes sl-navegar { from { transform:translate(-92px,10px); } 55% {transform:translate(-22px,1px);} to {transform:translate(76px,-10px);} }
+
+/* Tacto y corrección. El estado de espera también se ve con movimiento reducido. */
+:is(.login-caja,#f-clave,.hoja-panel) input[aria-invalid="true"] {
+  border-color:var(--baja); box-shadow:0 0 0 2px var(--baja); scroll-margin-block:5rem;
+}
+:is(.login-caja,#f-clave,.hoja-panel) button[aria-busy="true"] {
+  cursor:progress; opacity:1; display:flex; align-items:center; justify-content:center; gap:.55em;
+}
+:is(.login-caja,#f-clave,.hoja-panel) button[aria-busy="true"]::before {
+  content:''; width:.86em; height:.86em; flex:none; border-radius:50%;
+  border:2px solid currentColor; border-right-color:transparent;
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-efectos="ninguno"]) button[aria-busy="true"]::before { animation:form-espera .86s linear infinite; }
+  :is(.login-caja,#d-cuenta,.hoja-panel) button:not(:disabled):active { scale:.98; }
+}
+@keyframes form-espera { to { transform:rotate(1turn); } }

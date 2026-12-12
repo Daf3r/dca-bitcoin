@@ -79,6 +79,28 @@ fetch('/api/estado', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
 // llega una tele cuya sesión caducó). Al entrar, la tele vuelve a su modo de pantalla grande (/#tv).
 const fCodigo = $('f-codigo'), codigo = $('l-codigo');
 const quiereTele = ['#tv', '#codigo'].includes(location.hash);
+function esperando(f, si) {
+  const entrar = f.querySelector('[type="submit"]');
+  entrar.disabled = si;
+  entrar.setAttribute('aria-busy', String(si));
+  entrar.textContent = si ? 'Entrando…' : 'Entrar';
+  f.querySelector('.l-otro').disabled = si;
+  for (const campo of f.querySelectorAll('input')) {
+    if (campo.type === 'checkbox') campo.disabled = si;
+    else campo.readOnly = si;
+  }
+}
+function marcarError(campo) {
+  campo.setAttribute('aria-invalid', 'true');
+  campo.focus();
+  encajar();
+}
+for (const f of [form,fCodigo]) {
+  f.addEventListener('input', () => {
+    for (const c of f.querySelectorAll('[aria-invalid]')) c.removeAttribute('aria-invalid');
+    f.querySelector('[role="alert"]').textContent = '';
+  });
+}
 function modoCodigo(si, foco = true) {
   form.hidden = si;
   fCodigo.hidden = !si;
@@ -99,9 +121,9 @@ fCodigo.addEventListener('focusout', () => setTimeout(() => { if (!fCodigo.conta
 fCodigo.addEventListener('submit', async (e) => {
   e.preventDefault();
   const c = cifras(), boton = $('l-c-entrar'), err = $('l-c-error');
-  if (c.length !== 8) { err.textContent = 'Escribe las 8 cifras del código.'; codigo.focus(); return; }
-  boton.disabled = true;
-  boton.textContent = 'Entrando…';
+  if (boton.disabled) return;
+  if (c.length !== 8) { err.textContent = 'Escribe las 8 cifras del código.'; marcarError(codigo); return; }
+  esperando(fCodigo,true);
   err.textContent = '';
   try {
     const r = await fetch('/api/login/codigo', {
@@ -112,23 +134,22 @@ fCodigo.addEventListener('submit', async (e) => {
     if (r.ok) { location.replace('/#tv'); return; }
     const j = await r.json().catch(() => null);
     err.textContent = j?.error || `Error ${r.status}.`;
-    if (r.status === 401) { codigo.value = ''; codigo.focus(); }
+    if (r.status === 401) { codigo.value = ''; marcarError(codigo); }
   } catch {
     err.textContent = 'Sin conexión con el servidor. Revisa tu conexión y vuelve a intentarlo.';
   }
-  boton.disabled = false;
-  boton.textContent = 'Entrar';
+  esperando(fCodigo,false);
 });
 if (quiereTele) modoCodigo(true); // quien llega aquí viene a teclear el código: el campo ya está listo
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (boton.disabled) return;
   const usuario = $('l-usuario').value.trim();
   const clave = $('l-clave').value;
-  if (!usuario || !clave) { error('Escribe usuario y contraseña.'); (usuario ? $('l-clave') : $('l-usuario')).focus(); return; }
+  if (!usuario || !clave) { error('Escribe usuario y contraseña.'); marcarError(usuario ? $('l-clave') : $('l-usuario')); return; }
   mostrarClave(false);
-  boton.disabled = true;
-  boton.textContent = 'Entrando…';
+  esperando(form,true);
   error('');
   try {
     const r = await fetch('/api/login', {
@@ -139,10 +160,9 @@ form.addEventListener('submit', async (e) => {
     if (r.ok) { location.replace(quiereTele ? '/#tv' : '/'); return; } // una tele con la sesión caducada vuelve a su pantalla grande
     const j = await r.json().catch(() => null);
     error(j?.error || `Error ${r.status}.`);
-    if (r.status === 401) { huboFallo = true; pintarMayus(); $('l-clave').value = ''; $('l-clave').focus(); }
+    if (r.status === 401) { huboFallo = true; pintarMayus(); $('l-clave').value = ''; marcarError($('l-clave')); }
   } catch {
     error('Sin conexión con el servidor. Revisa tu conexión y vuelve a intentarlo.');
   }
-  boton.disabled = false;
-  boton.textContent = 'Entrar';
+  esperando(form,false);
 });

@@ -62,3 +62,7 @@ En Chromium a 320 × 710, texto al 120 %, se navegó por teclado desde una firma
 ## 103 · El mirador en la sala
 
 Con cuenta lectora a 1280 × 720 se probaron las cuatro franjas, los márgenes, la pausa de la barca y el cambio de Nochebuena a Año Nuevo mientras se mantenía una página en pausa. El cambio se refleja al reanudar. Se recorrió el álbum con flechas, Intro y Escape. Pasaron además los bloques 89 (22) y 87 (35), incluidos reposo, vuelta, silencio inicial y ninguna petición de la API del libro en visitas. Se revisaron las vistas de la tarde, la noche y el mercado navideño. La comprobación corresponde a Chromium con teclado, sin un televisor físico.
+
+## 104 · Menús y formularios
+
+Se simularon dos envíos casi simultáneos con 450 ms de espera en acceso por código, contraseña y cambio de clave. En cada caso salió una sola petición. Con una fecha futura se recibió el foco en la fecha. Se interrumpió la primera petición de compra, se mantuvo el borrador y se comprobó el mismo recuento de compras en el servidor de prueba. Tras reintentar hubo un único registro adicional. La cuenta de lectura no pudo anotar. Las pantallas se revisaron a 375 × 740. El fallo se simuló antes de llegar al servidor. Esta prueba no afirma idempotencia si se pierde la respuesta después de escribir.
