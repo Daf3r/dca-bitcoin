@@ -8,9 +8,10 @@ let reconectando = false;
 
 // En «Todo junto» el botón vive en su propia columna y la barra está
 // oculta. Al desplazar la página puede pasar por debajo de un aviso.
+const avisoAncho = matchMedia('(min-width: 1100px)');
 function situarAviso() {
   const caja = $('aviso');
-  if (!caja || caja.hidden || innerWidth < 1100) return;
+  if (!caja || caja.hidden || !avisoAncho.matches) return;
   const { left, right, height } = caja.getBoundingClientRect();
   let abajo = 32;
   for (const id of ['barra', 'anotar']) {
@@ -41,6 +42,7 @@ export function avisar(texto, accion = null, temporal = false, { etiqueta = null
   b.textContent = etiqueta ?? (accion ? 'Reintentar' : 'Cerrar');
   b.onclick = accion ?? (() => avisar(''));
   // La barra fina (CSS) dura lo mismo que el aviso; se reinicia si llega otro temporal seguido.
+  const reiniciarBarra = caja.hasAttribute('data-temporal');
   delete caja.dataset.temporal;
   const se = $('aviso-sello');
   se.hidden = !(sello && texto);
@@ -59,7 +61,7 @@ export function avisar(texto, accion = null, temporal = false, { etiqueta = null
     window.removeEventListener('scroll', situarAviso);
   }
   if (temporal && texto) {
-    void caja.offsetWidth;
+    if (reiniciarBarra) void caja.offsetWidth;
     caja.dataset.temporal = '1';
     if (cual === 'sella') caja.dataset.sello = '1';
     avisoTimer = setTimeout(() => avisar(''), ms);

@@ -53,6 +53,24 @@ Chromium a 1100 × 720. Cada sesión comienza en un contexto nuevo, abre y cierr
 
 No reapareció el pico de 2247 ms de la serie corta. Esta muestra no descarta que vuelva a ocurrir. Las filas se conservan en un fragmento reutilizable mientras sigan siendo válidas. El recuento de filas en el documento no mide la memoria del proceso ni de la GPU.
 
+## Arranque del resumen
+
+La [primera medición de Lighthouse en la quinta](https://github.com/Daf3r/dca-bitcoin/actions/runs/49032487909/job/150819625887) registró una mediana de 85. La [siguiente](https://github.com/Daf3r/dca-bitcoin/actions/runs/49034802847/job/150826993444) dio 69 con los mismos recursos de la aplicación. En [la primera pasada tras integrar la cuarta](https://github.com/Daf3r/dca-bitcoin/actions/runs/49034927609/job/150827390250) dio 68. Se mantiene el mínimo de 70. La variación entre ejecuciones afecta especialmente al bloqueo total del navegador.
+
+En móvil, la primera barra de tiempo del aviso se crea sin medir su ancho y solo se fuerza su reinicio si ya había otra barra en curso. El índice lateral omite la medición de los gráficos si está oculto y se actualiza al pasar a «Todo junto» o cruzar los 1500 px. `tests/sexta_inicio.mjs` comprueba avisos consecutivos, el cambio de tamaño de pantalla, el índice y la navegación a Movimientos.
+
+Para aislar estas dos modificaciones se compararon dos copias de `7a39e5a`, una sin cambios y otra con los ajustes de `avisar.js` e `indice.js`. Se alternaron seis contextos nuevos de Chromium por variante, 412 × 823 px, densidad 1,75 y el escenario `anio` de pruebas. Cuatro rondas por variante fueron el 12 de diciembre, con aviso de calendario, y dos el 3 de febrero, sin él. Las marcas se añadieron solo a las copias de medición.
+
+| Mediana en ms | Referencia | Con los dos ajustes |
+| --- | ---: | ---: |
+| Trabajo síncrono de `pintarTarjetas` | 97,16 | 23,86 |
+| Desde el final de `pintarTarjetas` hasta terminar `entradaTarjetas` | 27,05 | 54,14 |
+| Desde que empiezan las tarjetas hasta dos ciclos de animación después de `entradaTarjetas` | 202,31 | 131,37 |
+| Mismo intervalo con aviso de calendario | 263,48 | 134,49 |
+| Mismo intervalo sin aviso de calendario | 126,74 | 122,65 |
+
+Parte del trabajo pasó a la entrada animada de las tarjetas. En las seis pasadas modificadas, las marcas antes y después de `pintarDelDia` y `actualizarIndice` dejaron de encerrar recálculos de estilo y disposición en el teléfono simulado. Se conservaron las animaciones y los tiempos de la barra de aviso. Este ensayo abarca solo el montaje de las tarjetas. El tiempo hasta el saldo y la puntuación de Lighthouse se miden aparte.
+
 ## Repetir desde la raíz del repositorio
 
 Con el entorno de pruebas y Chromium instalados, ejecutar las mediciones de forma secuencial.
@@ -62,6 +80,7 @@ node tests/quinta_pauta.mjs
 node tests/sexta_portada.mjs
 node tests/sexta_fechas.mjs
 node tests/sexta_lector.mjs
+node tests/sexta_inicio.mjs
 base=$(mktemp -d)
 git archive 4408213 app tests/servidor_prueba.py | tar -x -C "$base"
 REFERENCIA="$base" node tests/sexta_historia.mjs > historia.csv

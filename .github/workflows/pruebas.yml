@@ -159,6 +159,7 @@ jobs:
           node tests/sexta_portada.mjs
           node tests/sexta_fechas.mjs
           node tests/sexta_lector.mjs
+          node tests/sexta_inicio.mjs
       - name: Subir los registros de cada sexta parte
         if: always()
         uses: actions/upload-artifact@v4
