@@ -57,8 +57,10 @@ export function luna(cx, cy, r, fase, { conejo = false } = {}) {
   const k = Math.cos(2 * Math.PI * fase); // 1 nueva, -1 llena
   const rx = Math.abs(k) * r;
   const barrido = k > 0 ? 0 : 1;
-  const espejo = fase > 0.5 ? ` transform="translate(${f1(2 * cx)} 0) scale(-1 1)"` : '';
-  const luz = `M${f1(cx)} ${f1(cy - r)}A${f1(r)} ${f1(r)} 0 0 1 ${f1(cx)} ${f1(cy + r)}A${f1(rx)} ${f1(r)} 0 0 ${barrido} ${f1(cx)} ${f1(cy - r)}Z`;
+  // Al menguar, invertir el barrido de ambos arcos. El mismo contorno
+  // delimita los mares y la luz, sin otro clipPath ni un id compartido.
+  const mengua = fase > 0.5;
+  const luz = `M${f1(cx)} ${f1(cy - r)}A${f1(r)} ${f1(r)} 0 0 ${mengua ? 0 : 1} ${f1(cx)} ${f1(cy + r)}A${f1(rx)} ${f1(r)} 0 0 ${mengua ? 1 - barrido : barrido} ${f1(cx)} ${f1(cy - r)}Z`;
   // Los mares (rediseño Fable): unas manchas tenues, fijas, que solo se ven en la parte iluminada (se recortan con ella) y un
   // borde algo más apagado (el limbo): la luna deja de ser un disco plano.
   // (Campamento 39, idea 128) Los siete mares, del mismo tono, en un solo trazo.
@@ -70,8 +72,8 @@ export function luna(cx, cy, r, fase, { conejo = false } = {}) {
     ? mar(-0.56, -0.06, 0.22, 0.4) + mar(-0.3, -0.42, 0.24, 0.19) + mar(0.16, -0.38, 0.16, 0.15) + mar(0.37, -0.08, 0.19, 0.15) + mar(0.72, -0.3, 0.1, 0.12)
       + mar(0.6, 0.18, 0.08, 0.2) + mar(0.66, 0.4, 0.05, 0.08) + mar(0.4, 0.3, 0.07, 0.14) + mar(0.36, 0.48, 0.04, 0.07) + mar(-0.12, 0.36, 0.17, 0.13) + mar(-0.46, 0.42, 0.09, 0.09) + mar(-0.05, -0.74, 0.3, 0.06)
     : mar(-0.4, -0.16, 0.3, 0.42) + mar(-0.06, -0.5, 0.32, 0.18) + mar(0.3, -0.3, 0.21, 0.17) + mar(0.44, 0.0, 0.16, 0.21) + mar(0.2, 0.22, 0.13, 0.1) + mar(-0.3, 0.5, 0.17, 0.1) + mar(0.62, -0.38, 0.07, 0.09);
-  return `<circle class="luna-sombra" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}"/><clipPath id="m-luna-luz"><path d="${luz}"${espejo}/></clipPath><path class="astro" d="${luz}"${espejo}/>`
-    + `<g class="luna-mares" clip-path="url(#m-luna-luz)"><path d="${mares}"/><circle class="luna-limbo" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r * 0.97)}"/></g>`;
+  return `<circle class="luna-sombra" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}"/><path class="astro" d="${luz}"/>`
+    + `<g class="luna-mares" clip-path="path('${luz}')"><path d="${mares}"/><circle class="luna-limbo" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r * 0.97)}"/></g>`;
 }
 
 /**
@@ -1154,7 +1156,7 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
   // Los clipPath, mask y degradados específicos de cada figura son elementos
   // SVG sin dibujo propio. Se declaran junto a la figura y solo la paleta
   // común necesita un contenedor de definiciones.
-  const defs = grad('m-cielo', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'g-c0'], [horizonte * 0.27, 'g-c1'], [horizonte * 0.56, 'g-c2'], [horizonte * 0.82, 'g-c3'], [horizonte, 'g-c4'], [1, 'g-c4']])
+  const defs = grad('m-cielo', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'g-c0'], [horizonte * 0.27, 'g-c1'], [horizonte * 0.56, 'g-c2'], [horizonte * 0.82, 'g-c3'], [horizonte, 'g-c4']])
     + `<radialGradient id="m-resplandor" gradientUnits="userSpaceOnUse" cx="${f1(c.sol[0])}" cy="${f1(yH * H)}" r="${f1(Math.max(W, H) * 0.75)}" gradientTransform="translate(${f1(c.sol[0])} ${f1(yH * H)}) scale(1 0.55) translate(${f1(-c.sol[0])} ${f1(-yH * H)})"><stop offset="0" class="r-0"/><stop offset="0.45" class="r-1"/><stop offset="1" class="r-2"/></radialGradient>`
     + grad('m-lejos', `gradientUnits="userSpaceOnUse" x1="0" y1="${f1((yH - 0.12) * H)}" x2="0" y2="${f1((yH + 0.12) * H)}"`, [[0, 'lj-0'], [1, 'lj-1']])
     + grad('m-medio', `gradientUnits="userSpaceOnUse" x1="0" y1="${f1((yH + 0.02) * H)}" x2="0" y2="${f1((yH + 0.26) * H)}"`, [[0, 'md-0'], [1, 'md-1']])

@@ -2489,9 +2489,15 @@ try {
         defecto: document.getElementById('c-lectura').textContent, mov: document.getElementById('c-mov').textContent, vista: document.querySelector('.cuerpo').dataset.vista, guardada: localStorage.getItem('libro.grafico.vista') }));
       ok(cp.visible && cp.mercado === 'none' && cp.svg && cp.vista === 'costo' && cp.guardada === 'costo', 'la vista «Costo» enseña el costo promedio y esconde el precio; se recuerda');
       ok(/^Tu costo promedio empezó en \$[\d,]+ y hoy es \$[\d,]+ \([+−]?\d+\.\d%\)\.$/.test(cp.defecto) && /^Las compras que más lo movieron: .+\(/.test(cp.mov), `costo promedio: «${cp.defecto}» · «${cp.mov.slice(0, 60)}…»`);
-      const cc = await p.locator('#c-lienzo').boundingBox();
-      await p.evaluate(() => document.getElementById('c-lienzo').scrollIntoView({ block: 'center' }));
-      const cc2 = await p.locator('#c-lienzo').boundingBox();
+      // El puntero debe aterrizar dentro del gráfico, también con el
+      // desplazamiento suave activo. La misma espera para ambas curvas.
+      const centrarLienzo = async (id) => {
+        const lienzo = p.locator(id);
+        await lienzo.evaluate((n) => n.scrollIntoView({ block: 'center' }));
+        await p.evaluate(() => new Promise((listo) => { let ultimo = -1, quietos = 0; const t = () => { if (scrollY === ultimo) { if (++quietos >= 5) return listo(); } else { quietos = 0; ultimo = scrollY; } requestAnimationFrame(t); }; t(); }));
+        return lienzo.boundingBox();
+      };
+      const cc2 = await centrarLienzo('#c-lienzo');
       await p.mouse.move(cc2.x + cc2.width * 0.5, cc2.y + cc2.height * 0.5);
       // La lectura llega en el cuadro siguiente al movimiento: se espera a que llegue (con la escena ocupada, 200 ms fijos a veces no bastaban).
       const leeCompra = await p.waitForFunction(() => /costo promedio \$[\d,]+/.test(document.getElementById('c-lectura').textContent), null, { timeout: 3000 }).then(() => true, () => false);
@@ -2499,15 +2505,11 @@ try {
       await p.mouse.move(5, 5);
       await p.focus('#c-lienzo'); await p.keyboard.press('Home');
       ok(/primera compra/.test(await p.textContent('#c-sr')) && /primera compra/.test(await p.textContent('#c-lectura')), 'con el teclado (Inicio) se lee la primera compra y se anuncia');
-      void cc;
       await verVista(p, 'sats');
       const sa = await p.evaluate(() => ({ visible: !document.getElementById('sats-acum').hidden, svg: !!document.querySelector('#s-lienzo .s-linea'), area: !!document.querySelector('#s-lienzo .s-area'), defecto: document.getElementById('s-lectura').textContent }));
       ok(sa.visible && sa.svg && sa.area, 'la vista «Sats» enseña la escalera de tus sats');
       eq(sa.defecto, `Hoy tienes ${entero(satsMil)} sats.`, 'la escalera dice los mismos sats que el saldo');
-      await p.evaluate(() => document.getElementById('s-lienzo').scrollIntoView({ block: 'center' }));
-      // Con el desplazamiento suave la caja se mueve un rato: se espera a que la página quede quieta antes de apuntar con el ratón
-      await p.evaluate(() => new Promise((listo) => { let ultimo = -1, quietos = 0; const t = () => { if (scrollY === ultimo) { if (++quietos >= 5) return listo(); } else { quietos = 0; ultimo = scrollY; } requestAnimationFrame(t); }; t(); }));
-      const sb = await p.locator('#s-lienzo').boundingBox();
+      const sb = await centrarLienzo('#s-lienzo');
       await p.mouse.move(sb.x + sb.width * 0.4, sb.y + sb.height * 0.5);
       await p.mouse.move(sb.x + sb.width * 0.42, sb.y + sb.height * 0.5);
       await p.waitForFunction(() => /sats · .* en total/.test(document.getElementById('s-lectura').textContent), null, { timeout: 4000 }).catch(() => {}); // sin espera fija: bajo carga tarda más

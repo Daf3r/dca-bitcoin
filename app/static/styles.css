@@ -2945,7 +2945,9 @@ html[data-pestanas] .indice { display: none; }
 /* @apertura */
 /* La cabecera ya funciona mientras llegan los módulos. Las demás acciones
    aparecen juntas con sus estilos, permisos y zonas de toque definitivos. */
-#principal[inert] { visibility: hidden; }
+/* La portada ya tiene su medida. Mientras el menú está inerte, reservar
+   sitio sin calcular dos veces la distribución de todas las tarjetas. */
+#principal[inert] { visibility: hidden; content-visibility: hidden; contain-intrinsic-block-size: 100vh; }
 .barra { display: contents; }
 @media (min-width: 1100px) {
   html[data-pestanas] .barra { display: flex; align-items: center; gap: 16px; grid-column: 1 / -1; position: sticky; top: var(--pe-top); z-index: 7; border-radius: 22px; }

@@ -7,11 +7,19 @@
 <meta name="theme-color" content="#0a1322" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fbe8cc" media="(prefers-color-scheme: light)">
 <link rel="preload" href="/inicio.css" as="style">
+<link rel="preload" href="/cielo.js" as="script">
 <script src="/tema.js"></script>
 <script src="/accesibilidad.js"></script>
 <script src="/efectos.js"></script>
-<script src="/cielo.js"></script>
+<!-- El cielo se prepara a la vez que el HTML, antes del saldo. -->
+<script src="/cielo.js" defer blocking="render"></script>
 <script src="/errores.js"></script>
+<!-- La primera consulta solo depende del estado, el movimiento y los cálculos. -->
+<link rel="modulepreload" href="/estado.js">
+<link rel="modulepreload" href="/movimiento.js">
+<link rel="modulepreload" href="/lib.js">
+<link rel="modulepreload" href="/apertura.js">
+<script type="module" async src="/apertura.js"></script>
 <title>Libro DCA</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -38,9 +46,6 @@
 <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/inicio.css" id="estilos-inicio">
 <!-- Primero el saldo. El resto de las precargas comienza al mostrarlo o al vencer la espera de red (saldo.js). -->
-<link rel="modulepreload" href="/estado.js">
-<link rel="modulepreload" href="/movimiento.js">
-<link rel="modulepreload" href="/lib.js">
 <link rel="modulepreload" href="/odometro.js">
 <link rel="modulepreload" href="/avisar.js">
 <link rel="modulepreload" href="/iconos.js">
@@ -51,8 +56,6 @@
 <link rel="modulepreload" href="/arte-osos.js">
 <link rel="modulepreload" href="/arte-osos-poses.js">
 <link rel="modulepreload" href="/saldo.js">
-<link rel="modulepreload" href="/apertura.js">
-<script type="module" async src="/apertura.js"></script>
 <script type="module" src="/saldo.js"></script>
 <template id="modulos">
 <link rel="stylesheet" href="/styles.css">
@@ -431,7 +434,7 @@
     <div class="sec-cab"><h2 id="t-costo" data-libro="Cómo cambia el costo promedio">Cómo cambia tu costo promedio</h2></div>
     <p class="lectura fija" id="c-lectura"></p>
     <p class="sr" id="c-sr" aria-live="polite"></p>
-    <div class="lienzo" id="c-lienzo" tabindex="0" role="img" aria-label="Tu costo promedio con cada compra. Usa las flechas para recorrerlo."></div>
+    <div class="lienzo" id="c-lienzo" tabindex="0" role="img" aria-label="Tu costo promedio con cada compra. Usa las flechas para recorrerlo." data-libro-aria="El costo promedio del libro con cada compra. Usa las flechas para recorrerlo."></div>
     <p class="rep-txt" id="c-mov"></p>
   </section>
 
@@ -440,7 +443,7 @@
     <div class="sec-cab"><h2 id="t-sats" data-libro="Los sats, compra a compra">Tus sats, compra a compra</h2></div>
     <p class="lectura fija" id="s-lectura"></p>
     <p class="sr" id="s-sr" aria-live="polite"></p>
-    <div class="lienzo" id="s-lienzo" tabindex="0" role="img" aria-label="Tus sats acumulados con cada compra. Usa las flechas para recorrerlo."></div>
+    <div class="lienzo" id="s-lienzo" tabindex="0" role="img" aria-label="Tus sats acumulados con cada compra. Usa las flechas para recorrerlo." data-libro-aria="Los sats del libro, acumulados con cada compra. Usa las flechas para recorrerlo."></div>
   </section>
 
   <button id="ob-abrir" class="ob-abrir" type="button" data-p="graficos" aria-haspopup="dialog">

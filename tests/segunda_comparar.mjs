@@ -27,6 +27,11 @@ try{
   const {p,abrir,foto,cerrar}=await pagina(browser,srv.url,{width:390,height:850,tema:'oscuro',lector:true});
   await p.clock.install({time:new Date('2026-12-12T18:00:00Z')});
   await abrir();
+  // Las etiquetas deben usar la voz del libro antes de dibujar las curvas.
+  for(const id of ['c-lienzo','s-lienzo']){
+    assert.match(await p.getAttribute('#'+id,'aria-label'),/del libro/);
+    assert.equal(await p.locator('#'+id+' svg').count(),0);
+  }
   await p.click('#pestanas [data-pestana="graficos"]');
   await p.click('#ob-atajo');
   await p.click('#ob-rangos [data-plazo="30"]');
