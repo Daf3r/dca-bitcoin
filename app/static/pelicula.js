@@ -6,7 +6,7 @@
 // Una sola escena en el documento: la escena dibuja sus recortes y degradados con `url(#m-…)`, que el navegador busca en todo el
 // documento (la primera que encuentra). Mientras la película está abierta, la escena de la página se vacía (`pintar.js` no la redibuja:
 // `peliculaAbierta`) y al cerrar se vuelve a dibujar. Así tampoco hay nodos de más: la película no añade nada permanente a la escena.
-import { bosqueFamiliar, PELICULA_MS, altitud, diaDeFecha, diaPelicula, entero, fechaLarga, hayAurora, hoyISO, mesesDelLibro, aniosDelLibro, peliculaAscenso, primeraCompra, textosPelicula } from './lib.js';
+import { bosqueFamiliar, PELICULA_MS, altitud, satsEnAltitud, diaDeFecha, diaPelicula, entero, fechaLarga, hayAurora, hoyISO, mesesDelLibro, aniosDelLibro, peliculaAscenso, primeraCompra, textosPelicula } from './lib.js';
 import { dibujarMontana, escalaDe, fotograma } from './montana.js';
 import { $, R, S, reducido, vozLibro } from './estado.js';
 import { diaVista, pintarMontana } from './pintar.js';
@@ -51,7 +51,7 @@ function pintarDia(d, dt = null) {
   // El punto sigue al saldo con un poco de retraso (un resorte sin rebote): las compras son escalones y así no salta de uno a otro.
   altVis = dt == null ? objetivo : altVis + (objetivo - altVis) * (1 - Math.exp(-dt / 120));
   if (dt == null || Math.abs(objetivo - altVis) < 1e-4) altVis = objetivo;
-  const satsVis = altVis <= 0 ? 0 : altVis === objetivo ? x.sats : 10 ** (Math.log10(esc.base) + altVis * (Math.log10(esc.cima) - Math.log10(esc.base)));
+  const satsVis = altVis <= 0 ? 0 : altVis === objetivo ? x.sats : satsEnAltitud(altVis, esc);
   fotograma(host, satsVis, { compras: x.compras, quieto: dt == null, rotulo: rotuloDe(x) });
   return x;
 }

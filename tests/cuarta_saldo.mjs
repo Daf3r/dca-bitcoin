@@ -35,7 +35,7 @@ try {
   await abrir();
   const cambios = [];
   p.on('request',r=>{if (/api\/(compras|traslados)/.test(r.url()) && r.method()!=='GET') cambios.push(r.method());});
-  await p.evaluate(async id => (await import('/hoja.js')).abrirHoja(id),c.id);
+  await p.evaluate(async id => (await import(document.querySelector('link[href*="/hoja.js"]').href)).abrirHoja(id),c.id);
   await p.fill('#h-sats','70000');
   await p.waitForSelector('#hc-revision:visible');
   assert.match(await p.innerText('#hc-revision'),/14.*nov.*Viaje.*10,000/);

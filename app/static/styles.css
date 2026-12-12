@@ -328,6 +328,13 @@ html[data-efectos="todos"] .eco-fantasma { animation: eco-respira calc(var(--t-a
 .sendero-luz { fill: none; stroke: var(--naranja); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.42; }
 .sendero-hecho { fill: none; stroke: color-mix(in oklab, var(--naranja) 80%, #ffe6b8); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .yo-anillo { fill: none; } /* (31) la caja del osito de «Tú»: no se ve; con ella se apartan los rótulos, los osos y la tele */
+/* Los primeros pasos y la bandera al abrir una cima nueva. */
+#m-refugio-bajo .ventanas-refugio { fill: #543a36; }
+#m-refugio-bajo .lumbre-refugio, #m-refugio-bajo .humo-refugio, .campo .insignia { opacity: 0; }
+#m-refugio-bajo.abierto .ventanas-refugio { fill: #fff2a4; }
+#m-refugio-bajo.abierto .lumbre-refugio, .campo.alcanzado .insignia { opacity: 1; }
+#m-refugio-bajo.abierto .humo-refugio { animation: humo-refugio calc(var(--t-ambiente) * .26) var(--t-suave) infinite; }
+@keyframes humo-refugio { 12% { opacity: .6; } 65%, 100% { opacity: 0; transform: translate(6px,-9px); } }
 .campo line { stroke: var(--nieve); stroke-width: 2.2; stroke-linecap: round; }
 .banderin { fill: var(--nieve); opacity: 0.7; transform-box: fill-box; transform-origin: left center; }
 /* El campamento es parte de la escena: un claro sobre el sendero, los troncos del fogón (solo en los alcanzados) y su tienda o cabaña. */

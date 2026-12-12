@@ -49,6 +49,7 @@ function respaldo(e) {
 function avanzar(ahora) {
   siguiente = 0;
   if (!motor?.canvas.isConnected || !visible()) { previo = 0; return; }
+  if (motor.renderer.gl.isContextLost()) { perdido(); return; }
   try {
     if (ahora - previo >= 1000 / 30 - 1) {
       if (previo) reloj += Math.min(100, ahora - previo) / 1000;
@@ -138,6 +139,9 @@ function sincronizar() {
     if (!motor.canvas.isConnected) media.before(motor.canvas);
     motor.escena.mover(reloj, deriva, motor);
     motor.renderer.render(motor.escena.raiz);
+    // El evento de pérdida puede llegar después del primer render.
+    // Conserva las capas SVG hasta tener un fotograma válido de esta vista.
+    if (motor.renderer.gl.isContextLost()) { perdido(); return; }
     host.dataset.motor = 'pixi';
     if (!siguiente) siguiente = requestAnimationFrame(avanzar);
   } catch (e) { respaldo(e); }
@@ -158,6 +162,12 @@ export function montarSierra(host, geo) {
   // compone el SVG. Al redibujar, un motor listo sigue el mismo fotograma.
   if (!motor && !iniciando && !error && modo !== 'pixi') setTimeout(sincronizar,0);
   else queueMicrotask(sincronizar);
+}
+
+export function puntoDelTren() {
+  if (!vista?.geo.hayVia || ['ss-silencio','d-velitas'].includes(raiz.dataset.turno)) return null;
+  const { tunel, via, k } = vista.geo.trazado;
+  return { x: tunel * .5, y: via - 7 * k };
 }
 
 // 96 · Si el tren está a mitad del puente se deja terminar el cruce.

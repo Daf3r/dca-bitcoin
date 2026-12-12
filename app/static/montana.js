@@ -3,7 +3,7 @@ import { dibujarLaguna, luzSobreAgua } from './laguna.js';
 import { sitioFauna, visitaFauna } from './arte-fauna.js';
 import { montarSierra } from './motor.js';
 import { trazado, trenDeLaSierra } from './sierra.js';
-import { MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, descripcionMontana, nombreHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
+import { MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, satsEnAltitud, descripcionMontana, nombreHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
 import { sinMovimiento, conAmbiente } from './movimiento.js';
 import { volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, nubeDeLluvia, arcoiris, huellaClima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
@@ -1478,6 +1478,13 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
     return lo;
   };
   detalleSendero(plano.querySelector('#m-piedras'), camino, L, by, c.sy, anchoAbajo, anchoArriba);
+  if (esc.cima === 1e5 && (tocable || pelicula)) {
+    const l = enAltura(altitud(10000, esc)), p = camino.getPointAtLength(l);
+    // Abre el porche hacia el tramo llano de la primera curva.
+    const q = camino.getPointAtLength(Math.min(L, l + 14));
+    const lado = q.x > p.x ? -1 : 1;
+    plano.querySelector('#m-campos').insertAdjacentElement('beforebegin', refugioBajo(p, lado, ec));
+  }
   // Las luminarias de Navidad: una cada 15 px, alternando de lado, fuera del camino (no se confunden con las marcas de etapa ni con lo
   // que falta), lejos de la salida y de la cumbre. Se guardan con su largo para encender las que ya subiste (`colocar`).
   const navFocos = [];
@@ -1961,6 +1968,26 @@ function regalosCumbre(g, lista, e, silueta, { sendero = [], textos = [], nieve 
 /** (67b) La escala de los regalos respecto a la unidad del oso de delante. */
 const K_REGALO = 1.5;
 
+// 111 · Sobre la primera repisa, un refugio de madera con tres ventanas.
+// El pórtico se enciende al alcanzar el tramo, también al rebobinar.
+function refugioBajo(p, lado, ec) {
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.id = 'm-refugio-bajo';
+  g.setAttribute('transform', `translate(${f1(p.x)} ${f1(p.y)}) scale(${lado * ec} ${ec})`);
+  g.innerHTML = '<path fill="#172e3d" d="M2 1L11 -2H40L36 5L29 9L18 5Z"/>'
+    + '<path fill="#8a8e74" d="M2 0L14 -3L36 -4L42 0L34 3H11Z"/>'
+    + '<path fill="#5b3840" d="M14 -10L21 -16L29 -10H37V0H14Z"/>'
+    + '<path fill="#b97049" d="M14 -9L21 -16L28 -9V0H14Z"/>'
+    + '<path fill="#483443" d="M19 0V-7H23V0M32 -16V-20H35V-14Z"/>'
+    + '<path fill="#cf5635" d="M21 -18H32L40 -9H29Z"/>'
+    + '<path fill="#ffbd6d" d="M11 -9L21 -19L32 -18L21 -16L14 -8Z"/>'
+    + '<path fill="#ec8641" d="M21 -19L31 -9H28L21 -16Z"/>'
+    + '<path class="ventanas-refugio" d="M15 -7h3v4h-3ZM29 -7h3v4h-3ZM33 -7h3v4h-3Z"/>'
+    + '<circle class="lumbre-refugio" cx="22" cy="-4" r="17" fill="url(#m-farol)"/>'
+    + '<path class="efecto-ambiente humo-refugio" stroke="#fff6d7" stroke-width="2.4" stroke-linecap="round" opacity=".68" fill="none" d="M33 -22q3 -3 -1 -5t0 -5"/>';
+  return g;
+}
+
 /**
  * Un campamento es UN símbolo junto al sendero: un hito de piedra con su farol («estaciones de luz»). Está tallado en el mismo lenguaje
  * que la montaña: cada piedra enseña dos caras (la que mira al astro y la que queda en sombra) y el plano de arriba, sin contornos de
@@ -1992,6 +2019,10 @@ function campamento(m, p, cima, i, lado, ec = 1, sol = 1) {
     dentro = `<g transform="translate(${DH} 0)"><ellipse class="luz-suelo" cx="-1" cy="0.6" rx="19" ry="4.6" fill="url(#m-farol)"/><g transform="scale(${K_HITO})">`
       + `<g${luz}>${ico.d}<path class="hito-bano" d="M${ico.xe} ${ico.farol}H${ico.b}L${f1(ico.b + 0.8)} ${f1(ico.farol + 8)}H${ico.xe}Z" fill="url(#m-bano)"/></g>${farol(ico.farol, ico.b - 0.5, ico.xe, 3.4, 18)}${corona(0.4, ico.farol + 3.6, 2.3)}</g></g>`;
   }
+  // 112 · El bordado del pico se conserva en el farol de la cima anterior.
+  if (!cima) dentro += '<g class="insignia"><path stroke="#ffe6b1" stroke-width="1.5" stroke-linecap="round" d="M15 -14V-31"/>'
+    + '<path fill="#ff852d" d="M15 -31C20 -34 24 -29 30 -31L27 -27L30 -23C24 -21 21 -26 15 -23Z"/>'
+    + '<path fill="#fff4cb" d="M16 -25L20 -30L23 -27L25 -28L27 -25L24 -26L22 -25L20 -28Z"/></g>';
   const brillo = cima ? `<ellipse class="brillo-cima" cx="2" cy="${f1(RELLANO_CIMA - 6 / ec - 12)}" rx="24" ry="15" fill="url(#m-luz)"/>` : '';
   return `<g class="campo${cima ? ' es-cima' : ''}" data-m="${m}" transform="translate(${f1(p.x)} ${f1(p.y)})${ec !== 1 ? ` scale(${ec})` : ''}">${brillo}${lado < 0 ? `<g transform="scale(-1 1)">${dentro}</g>` : dentro}</g>`;
 }
@@ -2639,7 +2670,7 @@ function elementosSendero(host, largo) {
   hecho.style.strokeDasharray = trazo;
   if (luz) luz.style.strokeDasharray = trazo;
   const marcas = (sel) => Array.from(host.querySelectorAll(sel), (g) => ({ g, m: Number(g.dataset.m) }));
-  return { hecho, luz, yo: host.querySelector('#m-yo'), campos: marcas('.campo'), etapas: marcas('.etapa') };
+  return { hecho, luz, refugio: host.querySelector('#m-refugio-bajo'), yo: host.querySelector('#m-yo'), campos: marcas('.campo'), etapas: marcas('.etapa') };
 }
 
 function colocar(sats, animado, { conHuellas = true, rotulos = true } = {}) {
@@ -2647,6 +2678,7 @@ function colocar(sats, animado, { conHuellas = true, rotulos = true } = {}) {
   const altN = altitud(sats, esc);
   const l = enAltura(altN);
   const { hecho, luz, yo, campos, etapas } = estado.sendero;
+  estado.sendero.refugio?.classList.toggle('abierto', sats >= 10000);
   const recorrido = f1(L - l);
   hecho.style.strokeDashoffset = recorrido;
   if (luz) luz.style.strokeDashoffset = recorrido;
@@ -2722,6 +2754,7 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
   const { esc, enAltura, L, host } = estado;
   host.querySelector('#m-huellas').innerHTML = ''; // se vuelven a poner al llegar
   const a0 = altitud(desde, esc), a1 = altitud(hasta, esc);
+  if (festejo && desde < esc.cima / 10 && hasta >= esc.cima / 10) relevoDeCima(ms);
   const estela = festejo && host.querySelector('#m-estela');
   const l0 = estela ? enAltura(a0) : 0;
   if (estela) estela.classList.add('viva');
@@ -2753,13 +2786,30 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
     if (quieto && k === ultimoPaso) { requestAnimationFrame(paso); return; }
     ultimoPaso = k;
     const alt = a0 + (a1 - a0) * e;
-    const satsAhora = 10 ** (Math.log10(esc.base) + alt * (Math.log10(esc.cima) - Math.log10(esc.base)));
+    const satsAhora = satsEnAltitud(alt, esc);
     const p = colocar(k < 1 ? satsAhora : hasta, k < 1);
     if (estela) estela.style.strokeDasharray = `0 ${f1(l0)} ${f1(Math.max(0, enAltura(alt) - l0))} ${f1(L)}`;
     if (k < 1) requestAnimationFrame(paso);
     else { yo.classList.remove('anda', 'sola', 'para'); if (festejo) llegar(festejo, p, hasta); }
   };
   requestAnimationFrame(paso);
+}
+
+// La bandera naranja viaja hasta su repisa en la nueva escala. La nueva
+// cima va apareciendo detrás. No se desplazan el mapa ni sus zonas de toque.
+function relevoDeCima(ms) {
+  const { host, campos, ec, esc } = estado;
+  const vieja = campos.find(c => c.m === esc.cima / 10), nueva = campos.find(c => c.cima);
+  if (!vieja || !nueva) return;
+  const insignia = host.querySelector(`.campo[data-m="${vieja.m}"] .insignia`);
+  const cima = host.querySelector('.campo.es-cima');
+  if (!insignia || !cima) return;
+  const dx = (nueva.p.x - vieja.p.x) * vieja.lado / ec - DH;
+  const dy = (nueva.p.y - vieja.p.y) / ec + 6;
+  const opciones = { duration: ms * 0.82, easing: 'cubic-bezier(.35,0,.24,1)' };
+  insignia.animate([{ transform: `translate(${dx}px,${dy}px)`, opacity: 1 },
+    { transform: 'translate(0px,0px)', opacity: 1 }], opciones);
+  cima.animate([{ opacity: 0 }, { opacity: 0, offset: .26 }, { opacity: 1 }], opciones);
 }
 
 /** (Campamento 23) La escala de la escena dibujada en `host` (base y cumbre: la película mide la altitud con ella), o null si ya no es la suya. */

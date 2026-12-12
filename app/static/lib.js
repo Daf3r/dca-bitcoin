@@ -359,11 +359,27 @@ export function escalaMontana(sats, maxCampos = 4) {
   return { cima, campos, base: campos[0] / 10 };
 }
 
-/** Altitud de 0 a 1 en escala logarítmica entre la base y la cumbre. */
+// 111 · Los primeros 10 mil sats ocupan un quinto del primer tramo.
+// Cada bandera conserva su altura logarítmica exacta, incluso en la película.
+const PIE = 0.2;
 export const altitud = (s, esc) => {
+  if (esc.base === 1e4 && s < 1e5) {
+    const decadas = Math.log10(esc.cima / esc.base);
+    return (s <= esc.base ? PIE * (Math.max(0, s) / esc.base) ** 0.28
+      : PIE + (1 - PIE) * Math.log10(s / esc.base)) / decadas;
+  }
   const v = (Math.log10(Math.max(s, 1)) - Math.log10(esc.base)) / (Math.log10(esc.cima) - Math.log10(esc.base));
   return Math.min(1, Math.max(0, v));
 };
+
+export function satsEnAltitud(alt, esc) {
+  if (alt <= 0) return 0;
+  const tramo = Math.min(1, alt) * Math.log10(esc.cima / esc.base);
+  if (esc.base === 1e4 && tramo < 1) return tramo <= PIE
+    ? esc.base * (tramo / PIE) ** (1 / 0.28)
+    : esc.base * 10 ** ((tramo - PIE) / (1 - PIE));
+  return esc.base * 10 ** tramo;
+}
 
 export const textoMeses = (n) => (n <= 0 ? 'en el primer mes' : n === 1 ? 'al mes de empezar' : `a los ${n} meses`);
 
@@ -1385,8 +1401,11 @@ export function descripcionMontana(sats, meta, campos, cima, libro = false) {
   const pasados = hechos.length
     ? `Ya ${libro ? 'pasó' : 'pasaste'} ${hechos.length} de ${campos.length} campamentos (el último, ${nombreHito(hechos.at(-1))}).`
     : `Aún no ${libro ? 'llega' : 'llegas'} al primer campamento (${nombreHito(campos[0])}).`;
+  const refugio = cima !== 1e5 || sats <= 0 ? '' : sats < 1e4
+    ? ` El oso camina hacia el refugio de los 10,000 sats. Faltan ${entero(10000 - sats)}.`
+    : ' El refugio del primer tramo está encendido.';
   const falta = meta > sats ? ` ${libro ? 'faltan' : 'te faltan'} ${entero(meta - sats)} sats` : '';
-  return `${libro ? 'El libro está' : 'Estás'} a ${entero(sats)} sats de altitud, subiendo por un sendero con campamentos en la montaña. ${pasados} `
+  return `${libro ? 'El libro está' : 'Estás'} a ${entero(sats)} sats de altitud, subiendo por un sendero con campamentos en la montaña. ${pasados}${refugio} `
     + `Siguiente meta: ${nombreHito(meta)}, al ${pct < 10 ? pct.toFixed(1) : Math.floor(pct)} %;${falta}. La cumbre es ${nombreHito(cima)}.`;
 }
 
