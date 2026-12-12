@@ -156,3 +156,16 @@ export function montarSierra(host, geo) {
   vista = { host, geo };
   queueMicrotask(sincronizar);
 }
+
+// 96 · Si el tren está a mitad del puente se deja terminar el cruce.
+// Adelantamos sólo la espera entre convoyes. Se conserva el reloj del
+// agua, el bosque y el viento. Sin nodo se mantiene el horario de siempre.
+document.addEventListener('libro:salida-tren', () => {
+  if (!vista || !visible() || !conAmbiente()) return;
+  if (motor?.escena) { motor.escena.salida(); return; }
+  const tren = vista.host.querySelector('.via-convoy');
+  const viaje = tren?.getAnimations().find(a => a.animationName === 'via-tren');
+  if (viaje?.playState !== 'running') return;
+  const { progress, duration } = viaje.effect.getComputedTiming();
+  if (progress >= .6) viaje.currentTime += (1-progress)*duration;
+});

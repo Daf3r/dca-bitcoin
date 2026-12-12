@@ -1,6 +1,6 @@
 import { $, S } from './estado.js';
 import { mesesDelLibro } from './lib.js';
-import { calle } from './arte-paseo.js';
+import { calle, repartoDelDia } from './arte-paseo.js';
 import { resumenTiempo } from './tiempo.js';
 import { fiestaDePlaza } from './almanaque.js';
 
@@ -43,12 +43,13 @@ try {
   }
 } catch { /* el paseo también funciona sin almacenamiento */ }
 
+const turno = () => repartoDelDia(window.libroCielo.dia(),window.libroCielo.hora(),html.matches('[data-lluvia][data-tarde]'));
 function ilustrar() {
   mostrar(opciones, paisaje);
   const acto = indice === 0 ? fiestaDePlaza() : null;
   $('pu-fiestas').hidden = indice !== 0;
   $('pu-fiestas').textContent = acto ? `Hoy · ${acto.titulo}` : 'Almanaque del valle';
-  paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id);
+  paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id, turno());
 }
 
 function visitar(i) {
@@ -63,6 +64,9 @@ function visitar(i) {
   const llueve = html.hasAttribute('data-lluvia') && html.hasAttribute('data-tarde');
   $('pu-texto').textContent = indice === 0 && llueve ? 'La lluvia salpica la fuente. La abuela y los pequeños se reúnen bajo el alero rojo, junto a la plaza.' :
     indice === 0 && html.dataset.cielo === 'noche' ? 'La plaza se ilumina al caer la noche. Junto a la fuente, los tres osos te dan las buenas noches.' : paradas[indice][1];
+  if (indice === 1 && turno() === 'horno') $('pu-texto').textContent = 'El panadero enciende el horno y carga la bicicleta.';
+  if (indice === 1 && turno() === 'reparto') $('pu-texto').textContent = 'El pan de la mañana sale rumbo a la plaza.';
+  if (indice === 0 && turno() === 'entrega') $('pu-texto').textContent = 'La familia recibe el pan junto a la fuente.';
   const previo = lugares.at(indice - 1), siguiente = lugares[(indice + 1) % lugares.length];
   $('pu-antes').setAttribute('aria-label', `Ir a ${previo.textContent}`);
   $('pu-despues').firstElementChild.textContent = siguiente.textContent;
@@ -93,6 +97,11 @@ export function abrirPueblo() {
 }
 
 $('m-pueblo').addEventListener('click', abrirPueblo);
+function retomar() {
+  if (!document.hidden && ventana.open && indice < 2) visitar(indice);
+}
+document.addEventListener('visibilitychange',retomar);
+window.addEventListener('libro:turno',retomar);
 window.addEventListener('libro:clima', () => { if (ventana.open) visitar(indice); });
 window.addEventListener('libro:dia', () => {
   if (ventana.open) queueMicrotask(() => visitar(indice));

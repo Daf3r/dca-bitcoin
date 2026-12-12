@@ -9056,3 +9056,21 @@ html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87c
    queda delante de ambos, así que se deja ver la falda bajo la capa. */
 #montana[data-motor="pixi"] .v-mar:not(.v-mar-pueblo) { opacity: calc(var(--v-mar, 0) * .3); }
 #montana[data-motor="pixi"] .niebla { opacity:.28; }
+
+/* 96 · El horno y la parada del tren. Los finales son también las
+   escenas estáticas, con el pan entregado y el grupo bajo techo. */
+#pu-paisaje :is(.pu-pan,.pu-entrega) { --oso-pelo:#fff5df; --monte:#6f6070; --monte-sombra:#422f40; --v-blanco:88%; --v-luz:68%; --vo-rojo:#cf4736; --vo-palma:#df9653; }
+.pu-pan:not([data-reparto="horno"]) .pu-llama { opacity:.22; }
+.pu-pan[data-reparto="reparto"] .pu-bici { translate:196px 0; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] #d-pueblo[open] .pu-pan[data-reparto="reparto"] .pu-bici { animation: pu-camino 6s ease-in-out both; }
+  html[data-efectos="todos"] #d-pueblo[open] .pu-entrega { animation: pu-reparto 2.2s ease-out both; }
+  html[data-efectos="todos"] #d-pueblo[open] .pu-canasta { animation: pu-dejar 2.9s ease-out both; }
+  html[data-efectos="todos"] #d-pueblo[open] .pu-vagon { animation: pu-estacion 1.3s ease-out both; }
+  html[data-efectos="todos"] #d-pueblo[open] .pu-alero { animation: pu-escampa 2.2s .8s ease-in-out both; }
+}
+@keyframes pu-camino { 0%,13% { translate:0 0; } 55% { translate:95px 9px; } 100% { translate:196px 0; } }
+@keyframes pu-dejar { 0%,70% { translate:-14px -10px; opacity:0; } 100% { translate:0 0; opacity:1; } }
+@keyframes pu-reparto { from { translate:-108px 12px; } to { translate:0 0; } }
+@keyframes pu-estacion { from { translate:-155px 0; } to { translate:0 0; } }
+@keyframes pu-escampa { 0% { translate:-46px 0; } 50% { translate:-23px 7px; } 100% { translate:0 0; } }

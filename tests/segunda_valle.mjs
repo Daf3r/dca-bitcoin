@@ -41,6 +41,36 @@ try {
   assert.equal(await p.locator('.caminata').evaluate(e=>e.getAnimations({subtree:true}).filter(a=>a.playState==='running').length),0);
   console.log('94 · Tres andares, sombra y reposo');
   await p.keyboard.press('Escape');
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  await p.evaluate(()=>window.libroCielo.fijarHora(5));
+  await p.click('#m-pueblo');
+  await p.click('#pu-despues');
+  await p.waitForSelector('[data-reparto="horno"]');
+  await foto('96-horno');
+  await p.evaluate(()=>window.libroCielo.fijarHora(6.5));
+  await p.waitForSelector('[data-reparto="reparto"]');
+  await p.waitForTimeout(2250);
+  await foto('96-pan');
+  await p.evaluate(()=>window.libroCielo.fijarHora(8));
+  await p.click('#pu-antes');
+  await p.waitForSelector('.pu-entrega');
+  await p.waitForTimeout(2560);
+  await foto('96-entrega');
+  assert.notEqual(await p.locator('.pu-entrega .v-vo-pelo').evaluate(e=>getComputedStyle(e).fill),'rgb(0, 0, 0)');
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(250);
+  const salida=await p.evaluate(()=>{
+    const a=document.querySelector('.via-convoy').getAnimations().find(a=>a.animationName==='via-tren');
+    const t=a.effect.getComputedTiming();
+    a.currentTime=t.delay+t.duration*.82;
+    document.dispatchEvent(new Event('libro:salida-tren'));
+    const fuera=a.effect.getComputedTiming().progress;
+    a.currentTime=t.delay+t.duration*.23;
+    document.dispatchEvent(new Event('libro:salida-tren'));
+    return [fuera,a.effect.getComputedTiming().progress];
+  });
+  assert.ok((salida[0]<.01||salida[0]>.99)&&Math.abs(salida[1]-.23)<.01,JSON.stringify(salida));
+  console.log('96 · Horno, reparto, entrega y tren sin saltos');
   await cerrar();
 }finally{
   srv.parar();

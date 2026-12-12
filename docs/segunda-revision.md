@@ -30,3 +30,7 @@ Revisión de las tres siluetas en la plaza y de la familia sobre la nieve a 390 
 ## 95 · La ladera y el agua
 
 `node tests/segunda_paisaje.mjs` recorre amanecer, mediodía, tarde y noche en SVG y Pixi. El marcador del mismo libro quedó en (224.7, 426.1) a 390 × 844, (579.8, 172.9) en horizontal a 844 × 390 y (853.6, 319.8) a 1440 × 940. Coincidieron también las 5, 4 y 11 marcas, respectivamente. Se comprobaron el recorte contra la orilla y los cantos del cauce. La primera revisión señaló una niebla demasiado blanca en Pixi al amanecer. Se ajustó el velo en ese motor y se repitieron las diez vistas. La escala se toma como 1 si falta en los ejemplos de geometría.
+
+## 96 · Un día en el pueblo
+
+Con el libro de prueba del martes se siguió el horno a las 5, la bicicleta a las 6:30 y la entrega en la plaza a las 8. La primera revisión detectó el pelaje sin color fuera de la montaña y dos siluetas superpuestas. Se ajustaron la paleta y el trayecto hacia el primer plano. Al volver a la pestaña se consulta el turno de la plaza o del mercado, sin tocar el formulario de casa. El lunes el panadero descansa. El tren usa el aviso de un nuevo bloque verificado por la misma lógica que la campana, sin consultas adicionales. Si ya está cruzando conserva su marcha. La prueba de navegador simuló el aviso durante la espera y durante el cruce SVG.

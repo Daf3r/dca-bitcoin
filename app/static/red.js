@@ -53,7 +53,12 @@ export async function cargarRed() {
   pintarRed();
   if (r.estado === 'cargando' && reintentos < 2) { reintentos++; setTimeout(cargarRed, 3000); } else if (r.estado !== 'cargando') reintentos = 0;
   if (toque === 'fiesta') revisarFiesta(); // el halving o el millón que llegan con la escena a la vista: la fiesta del pueblo
-  else if (toque) tocar(toque);
+  else if (toque) {
+    tocar(toque);
+    // La misma llegada comprobada que abre la campana, nunca el eco
+    // de una primera lectura. El tren no necesita conocer la altura.
+    document.dispatchEvent(new Event('libro:salida-tren'));
+  }
   if (r.estado === 'al-dia' && primera) {
     primera = false;
     // Al abrir: lo raro que aún no se vio hoy (el mil) o, si el último bloque acaba de llegar (menos de 90 s), el eco de la campana.

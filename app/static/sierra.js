@@ -438,6 +438,7 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
   const fauna = raiz.addChild(new pixi.Container());
   const animarBosque = habitantes({ pixi, ramas, pieza, raiz: fauna, k, noche, flor });
 
+  let salidaPendiente = false, anticipo = 0;
   function mover(t, deriva, { lluvia, silencio, viento: aire }) {
     // Cambiar el turno o la lluvia solo afecta a estas visitas. El fondo,
     // el macizo y su atlas se conservan hasta que cambie la luz o el encuadre.
@@ -450,7 +451,13 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     pinares[0].skew.x = viento;
     pinares[1].skew.x = viento * 1.6;
     const distancia = ancho + 170 * k;
-    const recorrido = (t * k * 30 + ancho * 0.29 + 46 * k) % (distancia + k * 530);
+    const lapso = distancia + k * 530;
+    let recorrido = (t * k * 30 + ancho * 0.29 + 46 * k + anticipo) % lapso;
+    if (salidaPendiente && !silencio && recorrido > distancia + 4*k) {
+      anticipo = (anticipo + lapso - recorrido) % lapso;
+      recorrido = 0;
+    }
+    salidaPendiente = false;
     tren.x = recorrido - 160 * k;
     // Recortar en la propia textura. Así el tren no necesita una pared opaca
     // de su longitud que asomaría detrás del macizo en teléfonos pequeños.
@@ -485,7 +492,7 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     raiz.destroy({ children: true, texture: true, textureSource: true });
     geometry.destroy(true);
   }
-  return { raiz, mover, destruir };
+  return { raiz, mover, destruir, salida() { salidaPendiente = true; } };
 }
 
 // La misma vía en el respaldo SVG. El recorte se queda en la pared del

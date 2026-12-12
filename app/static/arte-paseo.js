@@ -1,6 +1,7 @@
 // 79 · Cuatro vistas a pie de calle. Los colores de la casa son los
 // mismos del primer tejado y fachada del pueblo en la portada.
 import { pose, paseoFamiliar } from './arte-osos-poses.js';
+import { svgVecinos } from './arte-vecinos.js';
 import { motivo } from './arte-almanaque.js';
 
 const repetir = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
@@ -39,6 +40,9 @@ function casa(pared, teja, clase = '') {
     <path fill="#86503c" d="M36-2V-27A7 7 0 0 1 50-27V-2Z"/>
     <path fill="#edbe72" d="M38-21V-23H48V-21ZM38-17H41V-14H38Z"/>
     <path fill="var(--pu-ventana)" stroke="#653d36" stroke-width="3" d="M9-35H25V-15H9ZM61-35H77V-15H61Z"/>
+    <path fill="#2a253b" opacity=".37" d="M9-35h16v4H12v16H9ZM61-35h16v4H64v16h-3Z"/>
+    <path fill="#ffedbc" opacity=".65" d="M13-31h5l-4 7h-3ZM65-31h5l-4 7h-3Z"/>
+    <path fill="#824535" d="M16-34h2v19h-2ZM9-27h16v1H9ZM68-34h2v19h-2ZM61-27h16v1H61Z"/>
     <path fill="#f3d5b5" d="${[9,61].map(x=>`M${x}-35h6l-4 12 3 8h-5Zm16 0h-6l4 12-3 8h5Z`).join('')}"/>
     <path fill="#6e3833" d="M-5-50V-57H86L108-69L105-61L86-49ZM8-14H26V-11H8ZM60-14H78V-11H60Z"/>
     <path fill="${teja}" d="M-7-54L13-80H108L86-54Z"/>
@@ -59,7 +63,26 @@ function arbol(x, y, k, flor = false) {
     </g></g>`;
 }
 
-function plaza() {
+// El lunes el panadero descansa, igual que en la calle de la portada.
+export function repartoDelDia(dia,hora,lluvia) {
+  if (lluvia || hora<4.5 || hora>=11 || new Date(dia+'T12:00:00Z').getUTCDay()===1) return '';
+  return hora<6 ? 'horno' : hora<7.5 ? 'reparto' : 'entrega';
+}
+
+function panaderia(turno) {
+  if (!turno) return '';
+  const ciclista = svgVecinos([{t:'panadero',r:1,k:5.3,x:0,y:0}]);
+  return `<g class="pu-pan" data-reparto="${turno}">
+    <path fill="#b0563e" d="M98 177V151a22 22 0 0 1 44 0v26Z"/>
+    <path fill="#733c35" d="M96 177h48v5H96ZM103 167v-10a17 17 0 0 1 34 0v10Z"/>
+    <path fill="#392333" d="M107 164v-8a13 13 0 0 1 26 0v8Z"/>
+    <path fill="#ff9539" class="pu-llama" d="M108 163q3-12 6-9l2 4 5-13q7 5 5 13l4-5 2 10Z"/>
+    <path fill="#ffd687" d="M98 164h45v4H98Zm9-4q6-9 13 0zm14 0q6-9 12 0Z"/>
+    ${turno!=='entrega' ? `<g transform="translate(110 212)"><g class="pu-bici">${ciclista}<path fill="#fff5df" d="M-5-37q3-8 7-4 3-5 8 1l-2 3H-4Z"/><path fill="#cf5336" d="M-5-37H9v2H-5Z"/></g></g>` : ''}
+  </g>`;
+}
+
+function plaza(turno) {
   const lluvia = document.documentElement.matches('[data-lluvia][data-tarde]');
   return `<g class="pu-edificios">
     <g transform="translate(-13 150) scale(.96)">${casa('#ffcc80','#cf5835')}</g>
@@ -88,10 +111,18 @@ function plaza() {
       <path d="M106 116C82 84 65 107 67 151M106 116C129 86 144 105 145 153M106 115V96"/>
       <path class="pu-chorro" d="M50 159l-3-4m14 4l2-5m81 7l-3-7m12 4l4-6"/>
     </g>
-    ${lluvia ? '<g transform="translate(325 157) scale(1.65)">' : '<g transform="translate(275 197) scale(2.85)">'}${paseoFamiliar()}</g>`;
+    ${lluvia ? `<g class="pu-estacion">
+      <path fill="#813b32" d="M279 156H369V161H279ZM287 157V101H291V157ZM356 157V101H360V157Z"/>
+      <path fill="#c54d34" d="M275 109L292 89H360L374 109Z"/><path fill="#ffd38b" d="M275 109H374V113H275Z"/>
+      <g class="pu-vagon"><path fill="#117472" d="M178 154V130H264V154Z"/><path fill="#343049" d="M174 131V126H266V131ZM179 154H265V159H179Z"/>
+      <path fill="#ffda83" d="M184 135h11v9h-11Zm16 0h11v9h-11Zm16 0h11v9h-11Zm17-2h19v21h-19Z"/></g>
+    </g>` : ''}
+    ${turno==='entrega' ? `<g transform="translate(185 198)"><g class="pu-entrega">${svgVecinos([{t:'panadero',r:1,k:5,x:0,y:0}])}</g>
+      <g class="pu-canasta"><path fill="#9a552a" d="M14-12h18l-3 10H17Z"/><path fill="#ffdb8e" d="M15-12q3-11 7 0l5-9q5 0 2 9Z"/></g></g>` : ''}
+    ${lluvia ? '<g transform="translate(325 157) scale(1.65)"><g class="pu-alero">' : '<g transform="translate(275 197) scale(2.85)"><g>'}${paseoFamiliar()}</g></g>`;
 }
 
-function mercado() {
+function mercado(turno) {
   return `<g class="pu-edificios">
     ${['#ef9461','#6bc2ab','#ffcf7d'].map((c,i)=>`<g transform="translate(${i*134-3} 159) scale(1.32 1.15)">${casa(c,'#ae4933')}</g>`).join('')}
     ${[0,134,268].map((x,i)=>`<g transform="translate(${x} 85)">
@@ -106,7 +137,8 @@ function mercado() {
       ${repetir(3,i=>`<ellipse fill="#ffd798" cx="${i*23+14}" cy="7" rx="10" ry="4"/><path fill="#b16532" d="M${i*23+7} 6l4-1 2 2-3 1Zm9 1h3l-1 2h-3Z"/>`)}
       <path class="pu-vapor" fill="none" stroke="#ffffdb" stroke-width="3" stroke-linecap="round" d="M16 0q8-7 0-12t2-10M41-2q8-7 0-13M60-4q8-5 0-11"/>
     </g>
-    ${oso(148,111,90,'mochila')}
+    ${panaderia(turno)}
+    ${turno && turno!=='entrega' ? oso(159,103,74,'mochila') : oso(148,111,90,'mochila')}
     <path fill="#74362a" d="M253 151H385V183H253Z"/>
     <path fill="#ef9a52" d="M249 149H389V159H249ZM254 164H384V171H254Z"/>
     ${repetir(13,i=>`<circle fill="${['#f5513d','#ffbf44','#78bd52'][i%3]}" r="7" cx="${261+(i%9)*14}" cy="${i<9?147:134}"/>`)}
@@ -178,11 +210,11 @@ function hogar(o, crece, familia) {
     ${mascota(o.amigo)}${oso(259,119,87,'sobre')}`;
 }
 
-export function calle(pagina, o, crece, familia, acto) {
+export function calle(pagina, o, crece, familia, acto, turno) {
   const escena = [plaza, mercado, escuela, hogar][pagina];
   return `<svg viewBox="0 0 400 230" aria-hidden="true" focusable="false">
     ${cielo(crece)}
-    ${escena(o, crece, familia)}
+    ${pagina<2 ? escena(turno) : escena(o, crece, familia)}
     ${acto ? `<g class="pu-fiesta" transform="translate(177 193) scale(.63)">${motivo(acto)}</g>` : ''}
     <path class="pu-sombra" fill="#202348" opacity=".26" d="M0 0H400V230H0Z"/>
     <g transform="translate(372 190)">
