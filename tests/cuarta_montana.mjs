@@ -41,6 +41,7 @@ try {
       assert.equal(await flag.evaluate(e=>e.getAnimations().length),efectos==='todos'?1:0);
       await p.waitForFunction(()=>!document.querySelector('#m-yo.anda'));
       assert.equal(await flag.evaluate(e=>getComputedStyle(e).opacity),'1');
+      assert.ok(await flag.evaluate(e=>e.getBBox().width>13 && e.getBBox().height>16));
       assert.equal(await p.locator('.campo.es-cima').getAttribute('data-m'),String(n*10));
       if (n===1e5) await foto('112-cima');
     }

@@ -8823,6 +8823,7 @@ try {
       ['.v-capa-camina .v-zancada', 'vo-apoya', '0.4s'], ['.v-capa-camina :is(.v-paso-i', 'vo-paso', '0.8s'], ['.v-capa-camina .v-paso-pedal', 'vo-paso', '0.8s'],
       ['.lago-luz', 'sol-en-agua', '6s'], ['.v-espigas', 'viento-milpa', '9s'], ['.brisa i', 'vuelo-breve', '1.6s'],
       ['.rayos', 'luz-de-paso', '16s'], ['[data-aparece]', 'pagina-llega', '0.42s'], ['.oso-ilu:not(.osito) .oso-ojos', 'oso-parpadea', '8.32s'],
+      ['#m-refugio-bajo.abierto .humo-refugio', 'humo-refugio', '4.16s'],
       ['.tr-humo', 'tr-chimenea', '4.98s'], ['.tr-nubes', 'tr-brisa', '22s'], ['.tr-ondas', 'tr-brisa', '4.62s'],
       ['.tr-llovizna', 'tr-gotas', '1.6s'], ['.tr-bote', 'tr-navega', '27.2s'], ['.tr-pagina', 'tr-hoja', '6s'],
       ['.tr-fuego', 'tr-llama', '1.008s'], ['.tr-chispas', 'tr-chimenea', '1.84s'], ['.tr-paraguas', 'tr-cubrir', '4.2s'],

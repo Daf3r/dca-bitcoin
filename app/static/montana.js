@@ -2009,7 +2009,7 @@ function campamento(m, p, cima, i, lado, ec = 1, sol = 1) {
   // El farol es un hueco en la propia piedra: la cámara de luz (una cara más viva que la otra) entre el fuste y la losa que lo
   // cubre. El halo y su respiración son degradados radiales (sin aros ni filtros); la llama solo vive en el siguiente campamento.
   const farol = (y, a = 2.9, xe = -0.7, h = 3.4, r = 21) => `<g class="farol" transform="translate(0 ${y})"><circle class="farol-halo" cy="${f1(-h / 2)}" r="${r}" fill="url(#m-farol)"/><circle class="efecto-ambiente humo" cy="${f1(-h / 2)}" r="${f1(r * 0.62)}" fill="url(#m-farol)"/>`
-    + `<g${luz}><path class="farol-lado" d="M${-a} 0H${xe}V${-h}H${-a}Z"/><path class="farol-cuerpo" d="M${xe} 0H${a}V${-h}H${xe}Z"/></g>`
+    + `<path${luz} class="farol-lado" d="M${-a} 0H${xe}V${-h}H${-a}Z"/><path${luz} class="farol-cuerpo" d="M${xe} 0H${a}V${-h}H${xe}Z"/>`
     + `<path class="efecto-ambiente fogata llama" d="M0.6 -0.3C-0.6 -1.2 -0.2 -2.2 0.6 ${f1(-h + 0.2)}C1.4 -2.2 1.8 -1.2 0.6 -0.3Z"/></g>`;
   let dentro;
   if (cima) {
@@ -2027,11 +2027,9 @@ function campamento(m, p, cima, i, lado, ec = 1, sol = 1) {
       + `<g${luz}>${ico.d}<path class="hito-bano" d="M${ico.xe} ${ico.farol}H${ico.b}L${f1(ico.b + 0.8)} ${f1(ico.farol + 8)}H${ico.xe}Z" fill="url(#m-bano)"/></g>${farol(ico.farol, ico.b - 0.5, ico.xe, 3.4, 18)}${corona(0.4, ico.farol + 3.6, 2.3)}</g></g>`;
   }
   // 112 · El bordado del pico se conserva en el farol de la cima anterior.
-  if (!cima) dentro += '<g class="insignia"><path stroke="#ffe6b1" stroke-width="1.5" stroke-linecap="round" d="M15 -14V-31"/>'
-    + '<path fill="#ff852d" d="M15 -31C20 -34 24 -29 30 -31L27 -27L30 -23C24 -21 21 -26 15 -23Z"/>'
-    + '<path fill="#fff4cb" d="M16 -25L20 -30L23 -27L25 -28L27 -25L24 -26L22 -25L20 -28Z"/></g>';
+  if (!cima) dentro += '<use class="insignia" href="#i-cima-alcanzada" x="13" y="-34" width="19" height="22"/>';
   const brillo = cima ? `<ellipse class="brillo-cima" cx="2" cy="${f1(RELLANO_CIMA - 6 / ec - 12)}" rx="24" ry="15" fill="url(#m-luz)"/>` : '';
-  return `<g class="campo${cima ? ' es-cima' : ''}" data-m="${m}" transform="translate(${f1(p.x)} ${f1(p.y)})${ec !== 1 ? ` scale(${ec})` : ''}">${brillo}${lado < 0 ? `<g transform="scale(-1 1)">${dentro}</g>` : dentro}</g>`;
+  return `<g class="campo${cima ? ' es-cima' : ''}" data-m="${m}" transform="translate(${f1(p.x)} ${f1(p.y)})${ec !== 1 || lado < 0 ? ` scale(${lado*ec} ${ec})` : ''}">${brillo}${dentro}</g>`;
 }
 
 /**
