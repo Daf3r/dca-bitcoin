@@ -4891,6 +4891,7 @@ html[data-cielo="noche"] .oso-medio { fill: color-mix(in oklab, var(--pelo) 50%,
 html[data-cielo="noche"] .oso-sombra { fill: color-mix(in oklab, var(--pelo) 46%, color-mix(in oklab, var(--nieve-sb) 45%, var(--monte-sombra))); }
 /* La nieve lleva vetas de hielo, incluso detrás de la familia. */
 .montana .osos .oso-medio { fill: color-mix(in oklab, var(--pelo) 39%, #725961); }
+html[data-cielo="atardecer"] .montana .osos .oso-medio { fill: #865648; }
 .montana .osos .oso-luz { stroke: none; }
 /* Con aurora (racha de 12 o más), de noche y con todos los efectos —las mismas condiciones que la aurora—, la cara sube: miran al cielo. */
 .oso-hocico-arriba, .oso-rasgos-arriba { display: none; }
@@ -6413,10 +6414,10 @@ html[data-navidad] .oso-mameluco { --oso-celeste: #187969; }
 html[data-navidad] .oso-chico .oso-gala { fill: #125c54; }
 html[data-navidad] :is(.v-vo-r0, .v-vo-r1, .v-vo-r2) { --vo-verde: #047657; --vo-rojo: #cf3937; --vo-maiz: #f0a62e; }
 .oso-escarcha {
-  fill: #f7ffff; stroke: #83b9db; stroke-width: 0.58px;
+  fill: #9cd4ff; stroke: #f7ffff; stroke-width: 0.58px;
   stroke-linejoin: round; paint-order: stroke fill;
 }
-html[data-cielo="noche"] .oso-escarcha { fill: #daefff; stroke: #699ac6; }
+html[data-cielo="noche"] .oso-escarcha { fill: #78b8e4; stroke: #daefff; }
 .espuma { stroke: var(--nieve); stroke-width: 1.2; stroke-linecap: round; opacity: 0.6; }
 .vapor { fill: url(#m-nube); opacity: 0.68; }
 .vapor path + path { fill: var(--c4); opacity: 0.52; }
@@ -7914,3 +7915,47 @@ html[data-cielo="noche"] :is(.abanico-sol,.sombra-viajera), html[data-lluvia][da
 }
 @keyframes filtrar-sol { from { opacity: .32; } to { opacity: .94; } }
 .escena[data-desliza] :is(.sombra-viajera, .abanico-sol), .pe-montana[data-corre] :is(.sombra-viajera, .abanico-sol) { animation-play-state: paused !important; }
+
+/* 74 · Roca viva y collado. Los colores siguen la misma luz que la pared. */
+.pe-sombra { fill: color-mix(in oklab, var(--monte-sombra) 84%, var(--medio)); }
+.pe-cara { fill: color-mix(in oklab, var(--monte) 65%, var(--luz-roca)); }
+.pe-honda { fill: color-mix(in oklab, var(--monte-sombra) 70%, #0d1720); }
+.pe-filo,.pe-piedras { fill: color-mix(in oklab, var(--luz-roca) 64%, var(--monte)); }
+.pe-boca { fill: #091821; }
+.pe-verde { fill: var(--pino0); }
+.pe-liquen { fill: color-mix(in oklab, #acc468 var(--v-luz), var(--monte-sombra)); }
+html[data-epoca="seca"] .pe-liquen { opacity: .57; }
+.pe-pico { fill: color-mix(in oklab, #e7c188 var(--v-luz), var(--monte)); }
+.pe-ala { fill: color-mix(in oklab, #853f21 var(--v-luz), var(--pino1)); }
+html[data-cielo="noche"] :is(.pe-pico,.pe-ala) { display: none; }
+.alero-pared { fill: color-mix(in oklab, var(--monte) 46%, var(--monte-sombra)); }
+.alero-canto { fill: color-mix(in oklab, var(--luz-roca) 60%, var(--monte)); }
+.alero-nieve { fill: var(--nieve); }
+.alero-grieta { fill: var(--monte-sombra); opacity: .62; }
+.bordado-cima { fill: #823e1d; stroke: none; }
+.cuerno-hielo { fill: var(--nieve); opacity: .77; }
+.cuerno-canto { fill: color-mix(in oklab, var(--medio) 58%, var(--monte-sombra)); opacity: .53; }
+.cuerno-destello { fill: #fff9bc; opacity: .8; }
+.collado-vapor { opacity: .23; }
+html[data-epoca="lluviosa"] .collado-vapor { opacity: .32; }
+html[data-cielo="noche"] .collado-vapor { opacity: .11; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero]) .collado-vapor { animation: cruza-collado 45s ease-in-out -24s infinite alternate; }
+  html[data-efectos="todos"] .pe-piedras { animation: cae-grava 26s linear -7s infinite; }
+  html[data-efectos="todos"] .cuerno-destello { transform-box: fill-box; transform-origin: center; animation: luz-cumbre 14s ease-in-out -2s infinite; }
+}
+@keyframes cruza-collado { 0% { transform: translateX(-6%); } 100% { transform: translateX(8%); } }
+@keyframes cae-grava {
+  0%, 91%, 100% { opacity: 0; transform: none; }
+  92% { opacity: .9; transform: translate(0, 0); }
+  93.1% { transform: translate(-2px, 6px); }
+  94% { transform: translate(-4px, 4px); }
+  95% { transform: translate(-5px, 9px); opacity: .88; }
+  96% { transform: translate(-6px, 11px); opacity: 0; }
+}
+@keyframes luz-cumbre {
+  0%, 70%, 80%, 100% { transform: scale(.45); opacity: .36; }
+  74% { transform: scale(1.12); opacity: 1; }
+}
+html[data-escena-fuera] :is(.cuerno-destello,.pe-piedras,.collado-vapor),
+.escena[data-desliza] :is(.cuerno-destello,.pe-piedras,.collado-vapor) { animation-play-state: paused !important; }

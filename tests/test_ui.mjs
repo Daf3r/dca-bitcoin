@@ -283,6 +283,7 @@ const PESOS = [
   ['campamento 71: pulido de las pestañas', 90],
   ['campamento 72: la sierra acelerada', 15],
   ['campamento 73: la vía de la sierra', 17],
+  ['campamento 74: el macizo', 22],
   ['campamento 78: días en la orilla', 18],
   ['campamento 83: mapa de metas', 18],
   ['campamento 83: cumbres compartidas', 23],
@@ -6970,39 +6971,43 @@ try {
       const c = await entrar(navegador, srv, ADMIN, { hora: 12, viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, bypassCSP: true, pestanas: true }, conLs({ 'libro.efectos': 'ninguno' }));
       await cerrar(c.p);
       const hr = await c.p.locator('#montana').boundingBox();
-      for (const hora of [6, 12, 17.5, 20]) {
-        await c.p.evaluate((h) => { window.libroCielo.fijarHora(h); document.querySelector('#montana #m-osos').setAttribute('visibility', 'hidden'); }, hora);
-        await c.p.waitForTimeout(300);
-        const sin = (await c.p.screenshot({ clip: { x: hr.x, y: hr.y, width: hr.width, height: hr.height } })).toString('base64');
-        const r = await c.p.evaluate(async (b64) => {
-          document.querySelector('#montana #m-osos').removeAttribute('visibility');
-          const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
-          const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
-          const host = document.getElementById('montana'), hr = host.getBoundingClientRect(), g = host.querySelector('#m-osos.osos');
-          const fondo = (x, y) => [...cx.getImageData(Math.round(x - hr.left), Math.round(y - hr.top), 1, 1).data].slice(0, 3).map((v) => v / 255);
-          const c1 = document.createElement('canvas').getContext('2d');
-          const rgb = (col) => { c1.fillStyle = col; c1.fillRect(0, 0, 1, 1); return [...c1.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255); };
-          const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-          const okl = (c) => { const [r, v, b] = c.map(lin); const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * v + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * v + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * v + 0.6299787005 * b); return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s]; };
-          const lum = (c) => { const [r, v, b] = c.map(lin); return 0.2126 * r + 0.7152 * v + 0.0722 * b; };
-          const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-          const dE = (a, b) => { const A = okl(a), B = okl(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
-          const paths = [...g.querySelectorAll('path')].filter((q) => !q.classList.contains('oso-pie') && q.checkVisibility({ checkVisibilityCSS: true }));
-          const color = new Map(paths.map((q) => [q, rgb(getComputedStyle(q).fill)]));
-          const rg = g.getBoundingClientRect(), mapa = new Map();
-          for (let y = Math.floor(rg.top); y <= rg.bottom; y++) for (let x = Math.floor(rg.left); x <= rg.right; x++) {
-            let arriba = null;
-            for (const q of paths) if (q.isPointInFill(new DOMPoint(x + 0.5, y + 0.5).matrixTransform(q.getScreenCTM().inverse()))) arriba = q;
-            if (arriba) mapa.set(`${x},${y}`, arriba);
-          }
-          let total = 0, legible = 0;
-          for (const [k, q] of mapa) {
-            const [x, y] = k.split(',').map(Number);
-            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!mapa.has(`${x + dx},${y + dy}`)) { const f = fondo(x + dx, y + dy); total++; if (ratio(color.get(q), f) >= 1.3 || dE(color.get(q), f) >= 0.06) legible++; }
-          }
-          return { total, legible: legible / total, cielo: document.documentElement.dataset.cielo };
-        }, sin);
-        ok(r.total > 40 && r.legible >= 0.95, `25·contraste ${hora} h (${r.cielo}): ${Math.round(r.legible * 100)} % del contorno se lee sobre la nieve (${r.total} píxeles de borde)`);
+      for (const fecha of ['2026-11-25', '2026-12-12']) {
+        await c.p.evaluate((d) => { localStorage.setItem('libro.dia', d); window.libroCielo.aplicar(); }, fecha);
+        eq(await c.p.locator('#montana #m-osos .oso-escarcha').count() > 0, fecha === '2026-12-12', `74 · escarcha del ${fecha}`);
+        for (const hora of [6, 12, 17.5, 20]) {
+          await c.p.evaluate((h) => { window.libroCielo.fijarHora(h); document.querySelector('#montana #m-osos').setAttribute('visibility', 'hidden'); }, hora);
+          await c.p.waitForTimeout(300);
+          const sin = (await c.p.screenshot({ clip: { x: hr.x, y: hr.y, width: hr.width, height: hr.height } })).toString('base64');
+          const r = await c.p.evaluate(async (b64) => {
+            document.querySelector('#montana #m-osos').removeAttribute('visibility');
+            const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+            const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
+            const host = document.getElementById('montana'), hr = host.getBoundingClientRect(), g = host.querySelector('#m-osos.osos');
+            const fondo = (x, y) => [...cx.getImageData(Math.round(x - hr.left), Math.round(y - hr.top), 1, 1).data].slice(0, 3).map((v) => v / 255);
+            const c1 = document.createElement('canvas').getContext('2d');
+            const rgb = (col) => { c1.fillStyle = col; c1.fillRect(0, 0, 1, 1); return [...c1.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255); };
+            const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+            const okl = (c) => { const [r, v, b] = c.map(lin); const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * v + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * v + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * v + 0.6299787005 * b); return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s]; };
+            const lum = (c) => { const [r, v, b] = c.map(lin); return 0.2126 * r + 0.7152 * v + 0.0722 * b; };
+            const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+            const dE = (a, b) => { const A = okl(a), B = okl(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
+            const paths = [...g.querySelectorAll('path')].filter((q) => !q.classList.contains('oso-pie') && q.checkVisibility({ checkVisibilityCSS: true }));
+            const color = new Map(paths.map((q) => [q, rgb(getComputedStyle(q).fill)]));
+            const rg = g.getBoundingClientRect(), mapa = new Map();
+            for (let y = Math.floor(rg.top); y <= rg.bottom; y++) for (let x = Math.floor(rg.left); x <= rg.right; x++) {
+              let arriba = null;
+              for (const q of paths) if (q.isPointInFill(new DOMPoint(x + 0.5, y + 0.5).matrixTransform(q.getScreenCTM().inverse()))) arriba = q;
+              if (arriba) mapa.set(`${x},${y}`, arriba);
+            }
+            let total = 0, legible = 0;
+            for (const [k, q] of mapa) {
+              const [x, y] = k.split(',').map(Number);
+              for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!mapa.has(`${x + dx},${y + dy}`)) { const f = fondo(x + dx, y + dy); total++; if (ratio(color.get(q), f) >= 1.3 || dE(color.get(q), f) >= 0.06) legible++; }
+            }
+            return { total, legible: legible / total, cielo: document.documentElement.dataset.cielo };
+          }, sin);
+          ok(r.total > 40 && r.legible >= 0.95, `25·contraste ${fecha} ${hora} h (${r.cielo}): ${Math.round(r.legible * 100)} % del contorno se lee sobre la nieve (${r.total} píxeles de borde)`);
+        }
       }
       await c.ctx.close();
 
@@ -12249,6 +12254,54 @@ try {
       await p.waitForSelector('#montana .via-adornos');
       eq(await p.locator('#montana .via-convoy').count(), 1, '73 · un único ferrocarril adornado en Nochebuena');
       eq(consola, [], '73 · sin errores en el cruce y la rotación');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+
+  // ---------------------------------------------------------------- campamento 74: el macizo y cada cambio de escala
+  await bloque(async () => {
+    const srv = await servidor('medio');
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, ADMIN,
+        { hora: 12, reducedMotion: 'reduce', pestanas: true, deviceScaleFactor: 1, isMobile: false },
+        () => { localStorage.setItem('libro.dia', '2026-02-18'); });
+      for (const [width, height] of [[390, 844], [1280, 815], [320, 568], [844, 390]]) {
+        await p.setViewportSize({ width, height });
+        await p.waitForFunction(() => {
+          const h = document.getElementById('montana');
+          return h.querySelector('svg')?.viewBox.baseVal.width === h.clientWidth;
+        });
+        const datos = await p.evaluate(async () => {
+          const modulo = (nombre) => import(document.querySelector(`link[href^="/${nombre}.js"]`).href);
+          const { dibujarMontana } = await modulo('montana');
+          const { escalaMontana, altitud, metaSiguiente, etapaSiguiente } = await modulo('lib');
+          const host = document.querySelector('#montana'), q = (s) => host.querySelector(s);
+          const techo = document.querySelector('.saldo').getBoundingClientRect().bottom - host.getBoundingClientRect().top;
+          const muestras = [0, 1, 532702, 16953782];
+          for (let n = 5; n <= 15; n++) muestras.push(10 ** n - 1, 10 ** n);
+          return muestras.map((sats) => {
+            const meta = metaSiguiente(sats);
+            dibujarMontana(host, { sats, meta, etapa: etapaSiguiente(sats), techo, compras: 20, pie: 16, tocable: true });
+            const camino = q('#m-sendero'), a = camino.getPointAtLength(0).y, b = camino.getPointAtLength(camino.getTotalLength()).y;
+            const alto = altitud(sats, escalaMontana(sats, innerWidth >= 1100 ? 4 : 3));
+            const error = Math.abs(q('#m-yo').transform.baseVal.getItem(0).matrix.f - (a + (b - a) * alto));
+            const etiquetas = [...host.querySelectorAll('#m-etiquetas text')];
+            return {
+              error, cima: Number(q('.es-cima').dataset.m) === meta,
+              libre: etiquetas.length > 0 && etiquetas.every((e) => q('.frente').contains(e))
+                && Boolean(q('.nieve').ownerSVGElement.compareDocumentPosition(q('.frente')) & Node.DOCUMENT_POSITION_FOLLOWING),
+              hielo: q('.nieve').getAttribute('d') === q('.nieve-clip').getAttribute('d'),
+              apoyos: !!q('.alero-pared') && !!q('.cuerno-hielo') && !!q('.bordado-cima'),
+              gruta: !!q('.pe-gruta'), risco: !!q('.pe-risco'),
+            };
+          });
+        });
+        ok(datos.every((r) => r.error < .2 && r.cima), `74 · ${width} px · la escala coincide antes y después de cada hito`);
+        ok(datos.every((r) => r.libre && r.hielo && r.apoyos), `74 · ${width} px · la nieve comparte recorte y queda detrás de los rótulos`);
+        ok(datos.every((r) => r.gruta && (width === 320 || r.risco)), `74 · ${width} px · gruta y, con sitio, risco de aves`);
+      }
+      eq(consola, [], '74 · sin errores al cambiar de escala');
       await ctx.close();
     } finally { srv.parar(); }
   });

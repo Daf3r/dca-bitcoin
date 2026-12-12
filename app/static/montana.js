@@ -8,7 +8,7 @@ import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, reco
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
 import { sitiosPueblo, lugaresPueblo, TERRAZA, ANCHO_PERRO, COLA_PERRO, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
 import { OSOS, osos, sitioOsos, piesOsos, dentroDe, osoTu, planosCarpa, CAJA_TU, K_OSO, PUNTAS_ESTIRA, PUNTAS_SOMBRERO, zetas, CAJA_ZETAS, plantado, etapaOsoNieve } from './arte-osos.js';
-import { escalaValle, formaValle, sitiosValle, sitiosLadera, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, quebrada, pasoDelAgua, tule, vidaLago, orillaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
+import { escalaValle, formaValle, sitiosValle, sitiosLadera, sitiosDeRoca, roquedo, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, quebrada, pasoDelAgua, tule, vidaLago, orillaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
 const f1 = (n) => n.toFixed(1);
 /** (Campamento 39) Un círculo como subtrazo, redondeado como el `<circle>` de antes (centro y radio a una décima): para juntar muchos en un trazo. */
 const circuloD = (cx, cy, r) => { const x = Number(f1(cx)), y = Number(f1(cy)), q = Number(f1(r)); return `M${f1(x - q)} ${f1(y)}a${f1(q)} ${f1(q)} 0 1 0 ${f1(2 * q)} 0a${f1(q)} ${f1(q)} 0 1 0 ${f1(-2 * q)} 0Z`; };
@@ -1043,6 +1043,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
     // quedan en el mismo sitio: 0.45 × 0.55 y 1 × 0.55) y una parada más, la falda baja, que toma el verde o el dorado de la época.
     + grad('m-cara', `gradientUnits="userSpaceOnUse" x1="${f1(c.sx)}" y1="${f1(c.sy)}" x2="${f1(c.sx + ((derX0 - c.sx) * 0.35) / 0.55)}" y2="${f1(H)}"`, [[0, 'cr-0'], [0.2475, 'cr-1'], [0.55, 'cr-2'], [1, 'cr-3']])
     + grad('m-nube', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'nb-0'], [1, 'nb-1']])
+    + grad('m-brisa', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'nl-0'], [.29, 'nb-1'], [.67, 'nb-0'], [1, 'nl-0']])
     + grad('m-niebla', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'nl-0'], [0.5, 'nl-1'], [1, 'nl-0']])
     + grad('m-lago', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'lg-0'], [1, 'lg-1']])
     + grad('m-suelo', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'sl-0'], [1, 'sl-1']])
@@ -1159,6 +1160,8 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   }).join('')}</g>`;
   s += relieve({ sx: c.sx, sy: c.sy, alto, izq, der, quiebre, W, H });
   s += sombraViajera(W, H, c.sy, alto);
+  const vaho = Math.min(1.55, W / 860);
+  s += `<g clip-path="url(#m-silueta)"><path class="collado-vapor" fill="url(#m-brisa)" d="${cumulo(c.sx * .68, c.sy + alto * .54, vaho)}${cumulo(c.sx * .68 - 66 * vaho, c.sy + alto * .54, vaho * .64)}${cumulo(c.sx + W * .17, c.sy + alto * .39, vaho * .85)}"/></g>`;
   s += `<path class="arista" d="M${f1(cuerno[6][0])} ${f1(cuerno[6][1])}${[...cuerno.slice(7), ...der.filter((p) => p[0] > c.sx + 48 * ecC).slice(0, 4)].map((p) => `L${f1(p[0])} ${f1(p[1])}`).join('')}"/>`;
   // (Campamento 22) Sobre la ladera, detrás de la nieve, del sendero y de los campamentos: la quebrada y el grabado de luna llena
   // (se ponen con los campamentos ya colocados, para esquivarlos).
@@ -1287,7 +1290,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   // la luz). Después, borde, tierra y peldaños/piedras (se ponen al medir el trazo); encima, lo que falta (a trazos) y lo
   // recorrido (cálido, con su luz). Es paisaje: se ve con cualquier nivel de efectos.
   // Sobre la nieve el camino no es de tierra: la máscara la quita ahí y queda una huella hundida en la nieve (`.sendero-nieve`).
-  s += '<g id="m-terrazas" clip-path="url(#m-silueta)"></g>';
+  s += '<g id="m-terrazas" clip-path="url(#m-silueta)"></g><g id="m-aleros" clip-path="url(#m-silueta)"></g>';
   s += `<defs><mask id="m-tierra" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/><path class="nieve-mascara" d="${dNieve}" fill="#000"/></mask>`
     + `<clipPath id="m-nieve-c"><path class="nieve-clip" d="${dNieve}"/></clipPath></defs>`
     + `<g mask="url(#m-tierra)">${capa('sendero-talud', 5, 0, 3.6)}${capa('sendero-corte', 4, 0, -3.2)}${capa('sendero-borde', 2.6)}${capa('sendero-tierra', 0)}<g class="sendero-detalle" id="m-piedras"></g></g>`
@@ -1368,6 +1371,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
     return { m, p, cima: m === esc.cima, lado: lejania(-1) > lejania(1) + 0.5 ? -1 : 1 };
   });
   host.querySelector('#m-terrazas').innerHTML = cumbre({ e: ec, sx: c.sx, sy: c.sy, izq, quiebre, pico: picoC, nieve: nieveMedidas }) + terrazas(campos, ec, c.sol[0] >= c.sx ? 1 : -1, [c.sx, c.sy]);
+  host.querySelector('#m-aleros').innerHTML = aristaHelada(c.sx, c.sy, ecC);
   // (Campamento 22) La quebrada y el grabado de luna llena esquivan el sendero y cada campamento con su rótulo (a su lado del sendero).
   const cajasCampos0 = [];
   if (sitioPapelV) cajasCampos0.push(sitioPapelV);
@@ -1379,8 +1383,11 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
     const y = enBorde(borde, lg.cx - lg.rx * 0.18);
     host.querySelector('.lago').insertAdjacentHTML('afterbegin', pasoDelAgua(ladera.quebrada, y - 2, lg));
   }
+  const sitiosRoca = sitiosDeRoca({ W, sx: c.sx, sy: c.sy, by, izq, der, pts,
+    cajas: ladera.roca ? [...cajasCampos, [ladera.roca.x - 34 * ec, ladera.roca.y - 15 * ec, ladera.roca.x + 34 * ec, ladera.roca.y + 15 * ec]] : cajasCampos,
+    quebrada: ladera.quebrada, k: ec });
   const baja = laderaBaja({ W, sy: c.sy, by, L: [...izq].sort((a, b) => a[1] - b[1]), R: [[c.sx, c.sy], ...der].sort((a, b) => a[1] - b[1]), pts, cajas: cajasCampos, k: ec, sol: solV });
-  host.querySelector('#m-v-ladera').innerHTML = baja + (ladera.quebrada ? quebrada(ladera.quebrada) : '') + (ladera.roca ? grabadoLuna({ ...ladera.roca, iniciales: inicialesGrabadas(iniciales), fecha: fechaGrabada(primera) }) : '');
+  host.querySelector('#m-v-ladera').innerHTML = baja + roquedo(sitiosRoca) + (ladera.quebrada ? quebrada(ladera.quebrada) : '') + (ladera.roca ? grabadoLuna({ ...ladera.roca, iniciales: inicialesGrabadas(iniciales), fecha: fechaGrabada(primera) }) : '');
   host.querySelector('#m-campos').innerHTML = campos.map(({ m, p, cima, lado }) => campamento(m, p, cima, cima ? 3 : esc.campos.indexOf(m), cima ? 1 : lado, ec, c.sol[0] >= c.sx ? 1 : -1)).join('');
   // Las etapas intermedias (250k, 500k…) que no son campamento van como una marca atravesada en el sendero: así se ve el avance entre
   // un campamento y el siguiente. Solo en la app (la entrada no enseña tus datos).
@@ -1442,6 +1449,33 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   } else describir(sats, etapa);
 }
 
+// Tres estratos de roca bajo el asiento de la familia. La capa superior
+// se cubre con la misma nieve variable de la cumbre. El conjunto queda
+// detrás del camino y siempre dentro de la silueta, aunque el oso salte.
+function aleros(lista, k) {
+  let muro = '', plano = '', grieta = '';
+  for (const { x, y, s } of lista) {
+    const e = s * k * K_OSO;
+    const d = (pts) => `M${pts.map(([u,v]) => `${f1(x + u*e)} ${f1(y + v*e)}`).join('L')}Z`;
+    muro += d([[-7,0],[7,-.3],[5.8,2.6],[2.2,3.1],[1.4,4.6],[-2.8,4],[-5,2.1]]);
+    plano += d([[-7,0],[-3,-1.5],[4,-1.1],[7,-.3],[4,1.5],[-3.5,1.2]]);
+    grieta += d([[-7,0],[-3.5,1.2],[.7,1.4],[-.7,2.2],[1.4,4.6],[-2.8,4]])
+      + d([[3.5,1.1],[3,2.2],[2.2,3.1],[2.6,1.4]]);
+  }
+  return `<path class="alero-pared" d="${muro}"/><path class="alero-canto" d="${plano}"/><path class="alero-grieta" d="${grieta}"/><path class="alero-nieve" d="${plano}" clip-path="url(#m-nieve-c)"/>`;
+}
+
+function aristaHelada(sx, sy, e) {
+  return `<g class="cuerno" clip-path="url(#m-nieve-c)">
+    <g transform="translate(${f1(sx)} ${f1(sy)}) scale(${e})">
+      <path class="cuerno-canto" d="M17-39L16-27L10-22L15-23L16-12L19-6L17-20L20-25ZM24-22L31-12L30-8L35 3L28-8L29-12Z"/>
+      <path class="cuerno-hielo" d="M17-39L19-18L22-21L27-2L26-13L23-23L21-22ZM15-33L11-28L10-24L14-29ZM20-12L30 10L27 13L34 24L30 9Z"/>
+      <path class="cuerno-destello" d="M18-37L19-33L23-32L19-31L18-26L17-31L13-32L17-33Z"/>
+    </g>
+  </g>`;
+}
+
+
 /**
  * (Campamento 25) Pone los osos de peluche en `#m-osos` (en el frente) si caben y devuelve { cajas, n, zona, nieve } (`nieve`: la
  * altitud desde la que la nieve dibujada los cubre; 0 si se sentaron en la de siempre o en la roca), o null. La regla es pura
@@ -1484,6 +1518,7 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
     if (sin && sin.lista.length > (sitio?.lista.length ?? 0)) { sitio = sin; cumple = false; }
   }
   if (!sitio) return null;
+  host.querySelector('#m-aleros').insertAdjacentHTML('beforeend', aleros(sitio.lista, ec * 1.1));
   g.setAttribute('class', `osos${conAurora ? ' con-aurora' : ''}${arriba ? ' mira-cielo' : ''}`);
   g.setAttribute('aria-hidden', 'true');
   g.dataset.zona = sitio.zona; // dónde se sentaron: «nieve» (la de siempre), «nieveHoy» o «cumbre» (lo leen las pruebas)
@@ -1789,7 +1824,7 @@ function campamento(m, p, cima, i, lado, ec = 1, sol = 1) {
       + `<g${luz}>${piedra(bloque(0, -2.8, 5, 4.3, -0.9), bloque(-5.6, -7.4, 3.9, 2.7, -0.7))}</g>${farol(-2.8, 2.7, -0.7, 2.8, 14)}${corona(-0.2, -1.2, 1.7)}`
       + `<line class="cima-mastil" x1="0.2" x2="0.2" y1="${y(-7.6)}" y2="${y(-17.5)}"/><g transform="translate(0 1.5)">`
       + `<g class="banderin cima-banderin"><path d="M0.2 ${y(-19)}C4 ${y(-20.2)} 7.2 ${y(-17.2)} 11.6 ${y(-17.9)}L9.7 ${y(-15)}L11.4 ${y(-12.3)}C7.2 ${y(-11.6)} 4 ${y(-14)} 0.2 ${y(-13.2)}Z"/>`
-      + `<path class="banderin-pliegue" d="M0.2 ${y(-15.7)}C4 ${y(-16.7)} 7 ${y(-14.2)} 9.7 ${y(-15)}L11.4 ${y(-12.3)}C7.2 ${y(-11.6)} 4 ${y(-14)} 0.2 ${y(-13.2)}Z"/></g></g></g>`;
+      + `<path class="banderin-pliegue" d="M0.2 ${y(-15.7)}C4 ${y(-16.7)} 7 ${y(-14.2)} 9.7 ${y(-15)}L11.4 ${y(-12.3)}C7.2 ${y(-11.6)} 4 ${y(-14)} 0.2 ${y(-13.2)}Z"/><path class="bordado-cima" d="M1.4-14.6L4.4-18L6.4-15.5L7.6-16.6L9-14L7.9-14.2L7.3-15.1L6.3-14.3L4.3-16.5L2.5-14.5Z"/></g></g></g>`;
   } else {
     const ico = icono(i);
     dentro = `<g transform="translate(${DH} 0)"><ellipse class="luz-suelo" cx="-1" cy="0.6" rx="19" ry="4.6" fill="url(#m-farol)"/><g transform="scale(${K_HITO})">`

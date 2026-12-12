@@ -279,6 +279,56 @@ export function sitiosLadera({ W, H = 1e4, sx, sy, izq = [], der, nv, pts = [], 
   return { quebrada, roca };
 }
 
+// Buscar repisas en la piedra expuesta a la derecha del camino. Se prueba
+// la cabida antes de dibujar y se reserva tanto la caída como el posadero.
+export function sitiosDeRoca({ W, sx, sy, by, izq, der, pts, cajas, quebrada, k }) {
+  const L = [...izq].sort((a,b) => a[1]-b[1]);
+  const R = [[sx, sy], ...der].sort((a,b) => a[1]-b[1]);
+  const sitios = [];
+  function buscar(tipo, niveles) {
+    for (const fr of niveles) {
+      const y = sy + (by - sy) * fr;
+      for (const f of [.69, .48, .84, .28, -.26, -.81]) {
+        const extremo = f > 0 ? Math.min(W, enY(R, y)) : Math.max(0, enY(L, y));
+        const x = sx + Math.abs(f) * (extremo - sx);
+        const r = Math.max(.55, Math.min(1.65, k * .92, (by - sy) / 260, W / 480));
+        const caja = [x - 17 * r, y - 14 * r, x + 17 * r, y + 12 * r];
+        if (x - 16 * r < Math.max(2, enY(L, caja[1])) || x + 16 * r > Math.min(W - 2, enY(R, caja[1]))) continue;
+        if (sitios.some((s) => cruza(caja, s.caja)) || cajas.some((c) => cruza(caja, c))) continue;
+        if (distLinea(x, y, pts) < 20 * r + 9 || (quebrada && distLinea(x, y, quebrada.pts) < 17 * r + 6)) continue;
+        sitios.push({ x, y, r, tipo, caja });
+        return;
+      }
+    }
+  }
+  buscar('gruta', [.78,.74,.69,.82,.64,.86,.57]);
+  buscar('risco', [.46,.54,.62,.5,.68,.72,.79]);
+  return sitios;
+}
+
+export function roquedo(sitios) {
+  return sitios.map(({ tipo, x, y, r }) => {
+    const gruta = tipo === 'gruta';
+    const detalle = gruta
+      ? `<path class="pe-honda" d="M-11 2L-10-4L-6-9L1-10L7-5L8 1L3 .2Z"/>
+        <path class="pe-boca" d="M-9 1L-6-5L-3-7L1-6L4-3L5 0Z"/>
+        <path class="pe-filo" d="M-11 2L-10-5L-6-10L1-11L6-7L-1-9L-6-8Z"/>
+        <path class="pe-verde" d="M-15 3l-1-6 4 2 2 4 3-2 5 1-2 2ZM6 0l3-4 2 3 3-1-2 4Z"/>`
+      : `<path class="pe-filo" d="M-16-5L-2-7L16-5L6-1L-11-2Z"/>
+        <path class="pe-honda" d="M-11-2L6-1L15-5L3 8Z"/>
+        <path class="pe-pico" d="M-12-11L-6-10L-1-12L4-11Q3-17 8-16L10-14L14-13L9-12Q8-5 1-6L-6-9L-11-8Z"/>
+        <path class="pe-ala" d="M-7-10Q1-15 4-10L1-8ZM7-14h1v1H7Z"/>
+        <path class="pe-piedras" d="M-13-2l3 2-1 2-4-1ZM-10-3l2 1-2 2ZM-12 4l1-2 2 1-1 2Z"/>`;
+    return `<g class="pe-${tipo}" transform="translate(${f1(x)} ${f1(y)}) scale(${r.toFixed(3)})">
+      <path class="pe-sombra" d="M-26 17L-17 3L-12-7L-1-13L9-9L15 1L6 7L3 14L-3 10L-12 20L-9 8Z"/>
+      <path class="pe-cara" d="M-1-13L11-10L14-4L23 16L16 12L10 4L3 14L6 5L11 1L6 2L4-7Z"/>
+      ${detalle}
+      <path class="pe-liquen" d="M7 1l3-3 1 2 3-1-1 3-5 2ZM-6 6l4-2 4 1-4 2Z"/>
+    </g>`;
+  }).join('');
+}
+
+
 // Claros escalonados con pinos en el borde de cada montículo. En la
 // sierra acelerada los planos equivalentes son los pinares de sierra.js.
 function soto(cima, k) {

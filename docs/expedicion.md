@@ -6,13 +6,13 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**7 de 17 campamentos cerrados** · 72, 73, 77, 78, 83, 84, 87. Quedan 10 originales, con 7 en curso (74, 75, 76, 79, 80, 86, 88) y 3 por iniciar (81, 82, 85). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
+**8 de 17 campamentos cerrados** · 72, 73, 74, 77, 78, 83, 84, 87. Quedan 9 originales, con 6 en curso (75, 76, 79, 80, 86, 88) y 3 por iniciar (81, 82, 85). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
-**149 de 250 ideas tienen una primera versión visible (59,6 %)**. Faltan 101. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
+**156 de 250 ideas tienen una primera versión visible (62,4 %)**. Faltan 94. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [La vía entre cafetales](campamentos/73-la-sierra.md). Pasajeros en SVG y Pixi, cordilleras, sombras, huertas y orillas del prado.
+**Última entrega de la app** · [La cumbre y las repisas](campamentos/74-el-macizo.md). Asientos de piedra y nieve, cuevas, aves y una nueva arista de hielo.
 
-**Siguiente recorrido** · El relieve y la nieve del 74. Después, el bosque familiar y el agua.
+**Siguiente recorrido** · Bosque familiar del 75, cuenca del 76 y vida del pueblo.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -24,7 +24,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 |---|---:|---:|---|---|
 | 72 · Base gráfica | Cerrado | — | PixiJS 8 local, WebGL, carga diferida, SVG de respaldo, pausa y limpieza | Ver la misma cuenta con y sin aceleración. Perder el contexto y cambiar los efectos sin romper la escena. |
 | 73 · La sierra | 20/20 | 0 | Capas 2.5D, texturas procedurales, paralaje y tren E2 | La vía conecta dos laderas. El tren entra y sale del encuadre sin cruzar cifras. Probar teléfono y escritorio. |
-| 74 · El macizo | 18/25 | 7 | Geometría de la ladera, materiales de roca, nieve y hielo | Comparar capturas de todas las metas. El saldo conserva su altura y ninguna etiqueta queda bajo la nieve. |
+| 74 · El macizo | 25/25 | 0 | Geometría de la ladera, materiales de roca, nieve y hielo | Comparar capturas de todas las metas. El saldo conserva su altura y ninguna etiqueta queda bajo la nieve. |
 | 75 · Bosques | 15/20 | 5 | Atlas de especies, viento compartido y crecimiento | Cada árbol de compra conserva su identidad al rotar el teléfono y cambiar la estación. |
 | 76 · Cuenca | 8/20 | 12 | Lago, río y cascadas, shader de reflejo y ondas | Las corrientes conectan, el reflejo sigue la hora y un toque no interfiere con el scroll. |
 | 77 · La familia | 25/25 | 0 | Modelo de personaje por piezas, expresiones y versiones pequeñas | Aprobar una hoja de poses a tamaño real y ampliada. Repetir la matriz de la cumbre. |
@@ -74,24 +74,24 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 - [x] 5 · Grietas con sombra
 - [x] 6 · Terrazas
 - [x] 7 · Nieve acumulada
-- [ ] 8 · Desprendimientos pequeños
+- [x] 8 · Desprendimientos pequeños
 - [x] 9 · Ventisqueros
 - [x] 10 · Hielo azul
 - [x] 11 · Nieve dorada al amanecer
 - [x] 12 · Sombras entre picos
 - [x] 13 · Iluminación diaria
-- [ ] 14 · Musgo y líquenes
-- [ ] 15 · Cuevas
+- [x] 14 · Musgo y líquenes
+- [x] 15 · Cuevas
 - [x] 16 · Cascadas de altura
 - [x] 17 · Arroyos de pendiente
 - [x] 18 · Vegetación por altitud
-- [ ] 19 · Riscos de aves
-- [ ] 20 · Plataformas para osos
-- [ ] 21 · Nubes entre laderas
+- [x] 19 · Riscos de aves
+- [x] 20 · Plataformas para osos
+- [x] 21 · Nubes entre laderas
 - [x] 22 · Niebla parcial
 - [x] 23 · Transición de bosque a nieve
 - [x] 24 · Sombras de contacto
-- [ ] 25 · Cima emblemática
+- [x] 25 · Cima emblemática
 
 ### Campamento 75
 
@@ -450,3 +450,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 11 dic 2026 · [Campamentos 86 y 91](campamentos/86-todo-el-libro.md). 127/250 (+2) y acceso R3. 1.689 comprobaciones de servidor, 14 de accesos, 22 de menús y 24 combinaciones de pantalla y tema. Quedan 12 originales, 8 en curso y 4 por iniciar. Siguen ambiente y relieve.
 - 11 dic 2026 · [Cierre del 87 y TV1 del 89](campamentos/87-ambiente.md). 128/250 (+1) y extras E4 y E7. 1.700 comprobaciones de lógica, 1.701 de servidor y 33 específicas del paisaje. Se probaron 58 combinaciones adicionales de tamaño, luz, estación y memoria. Van 6 campamentos originales cerrados. Quedan 11, con 8 en curso y 3 por iniciar. Continúa la revisión de la tele junto con el trabajo de la sierra.
 - 12 dic 2026 · [Cierre del 73 y avance del 75](campamentos/73-la-sierra.md). 15 verificaciones de la vía y 27 del valle. Se completaron las 113 de TV del 21B tras los ajustes del 87. 149/250 (+21). Van 7 originales cerrados, 7 en curso y 3 por iniciar.
+- 12 dic 2026 · [Cierre del 74](campamentos/74-el-macizo.md). 108 comparaciones de escala, 13 comprobaciones específicas del macizo, 29 de los hitos y 114 de los osos. 156/250 (+7). Van 8 originales cerrados, 6 en curso y 3 por iniciar.
