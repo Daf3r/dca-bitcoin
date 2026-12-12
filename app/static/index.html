@@ -342,9 +342,28 @@
         <span class="tr-viajero" id="t-viajero"></span>
       </div>
       <span class="tr-esc" id="t-esc" aria-hidden="true"></span><p class="tr-pasos-t" id="t-pasos-t"></p></div>
-    <button id="t-ruta" type="button" aria-haspopup="dialog">
+    <div class="tr-atajos">
+      <button id="t-ruta" type="button" aria-haspopup="dialog" aria-label="Explorar metas">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="3"/><path d="M9 18h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h2m4 2V2l7 3-7 3Z"/></svg>
-      Explorar metas
+        Metas
+      </button>
+      <button id="t-anuario" type="button" aria-haspopup="dialog" hidden>
+        <svg class="ico" aria-hidden="true"><use href="#i-libro"/></svg>
+        Anuario
+      </button>
+    </div>
+    <button id="t-recibo" type="button" aria-haspopup="dialog" hidden>
+      <svg aria-hidden="true" viewBox="0 0 42 46">
+        <path d="M3 1h36v44H3z" fill="#ffdf9c" stroke="var(--s1)" stroke-width="4" stroke-dasharray="2 3"/>
+        <path d="M7 6h28v34H7z" fill="#22626a"/>
+        <circle cx="25" cy="17" r="7" fill="#ffba54"/>
+        <path d="M7 32l11-16 8 11 4-5 5 8v10H7z" fill="#77b6ab"/>
+        <path d="M12 25l6-9 6 8-5-2-2 3-1-3Z" fill="#fff5dc"/>
+        <path d="M7 30q15 6 28-1v11H7Z" fill="#0f4149"/>
+        <path d="M11 36h20" stroke="#ffdf9c" stroke-width="2" stroke-dasharray="5 2"/>
+      </svg>
+      <span><b id="t-tipo"></b><small id="t-fecha"></small></span>
+      <strong id="t-cantidad"></strong>
     </button>
   </section>
 
@@ -582,16 +601,20 @@
     <div class="sec-cab">
       <!-- El mismo nombre que la pestaña. Exportar e importar CSV ya no van aquí arriba: están en «Tu cuenta → Tus datos» (campamento 17). -->
       <h2 id="t-compras" tabindex="-1">Movimientos</h2>
-      <p class="csv">
+      <div class="csv">
+        <label id="l-periodo" hidden>
+          <span id="l-periodo-t" aria-hidden="true">Mes</span>
+          <select aria-label="Filtrar movimientos por mes" id="l-mes"></select>
+        </label>
         <button type="button" class="enlace" id="l-tabla" hidden>Ver como tabla</button>
-      </p>
+      </div>
     </div>
     <!-- Buscar, filtrar y ordenar (sale cuando hay más movimientos de los que caben en la primera pantalla). Solo cambia lo que se ve en la lista: los totales son siempre los de todo.
          (Campamento 63) En una fila: en el teléfono, el buscador y «Filtros», que abre los tipos y «Fechas y orden» (y dice qué filtro hay:
          «Filtros: compras»); donde caben (la lista de escritorio), todo en la misma fila y sin «Filtros». «Fechas y orden» abre su panel debajo. -->
     <div class="l-ctl" id="l-ctl" hidden>
       <div class="l-fila">
-        <label class="l-busca"><span class="sr" data-libro="Buscar en los movimientos">Buscar en tus movimientos</span><input type="search" id="l-buscar" placeholder="Buscar nota, mes, monto…" autocomplete="off" autocapitalize="none" enterkeyhint="search"></label>
+        <label class="l-busca"><span class="sr" data-libro="Buscar en los movimientos">Buscar en tus movimientos</span><input type="search" id="l-buscar" placeholder="Nota, mes o monto…" autocomplete="off" autocapitalize="none" enterkeyhint="search"></label>
         <button type="button" class="l-filtros" id="l-filtros" aria-expanded="false" aria-controls="l-filtrar">Filtros</button>
         <div class="l-filtrar" id="l-filtrar">
           <div class="l-chips" id="l-chips" role="group" aria-label="Filtrar por tipo">
@@ -684,12 +707,6 @@
     <div id="dh-cuerpo">
       <!-- (Campamento 68) El libro en cifras: cuatro datos del camino (desde cuándo, compras, semanas con compra y medallas), en una cinta. -->
       <div class="dh-portada" id="dh-portada">
-      <dl class="dh-cifras" id="dh-cifras">
-        <div><dt>En camino desde</dt><dd><b id="dh-c-desde"></b><small id="dh-c-tiempo"></small></dd></div>
-        <div><dt>Compras</dt><dd><b id="dh-c-compras"></b><small id="dh-c-ritmo"></small></dd></div>
-        <div><dt>Semanas</dt><dd><b id="dh-c-semanas"></b><small id="dh-c-racha"></small></dd></div>
-        <div><dt>Medallas</dt><dd><b id="dh-c-medallas"></b><small id="dh-c-sellos"></small></dd></div>
-      </dl>
       <section id="dh-album" class="dh-album" aria-labelledby="dh-album-t" hidden>
         <div id="dh-postal" class="dh-postal" aria-hidden="true"></div>
         <div class="dh-hoja">
@@ -705,14 +722,14 @@
           </header>
           <p id="dh-balance" role="status" aria-atomic="true"></p>
           <div id="dh-recuerdos" class="dh-recuerdos">
-            <label for="dh-fecha">Días de compra</label>
+            <label class="sr" for="dh-fecha">Días de compra</label>
             <select id="dh-fecha"></select>
-            <button type="button" id="dh-revivir" class="secundario"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reproducir"/></svg>Ver ese día</button>
+            <button type="button" id="dh-revivir" class="secundario" aria-label="Ver ese día"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reproducir"/></svg><span>Ver ese día</span></button>
           </div>
           <div class="dh-acciones">
-            <button class="enlace" type="button" id="dh-cambiar-oso" aria-haspopup="dialog">Elegir oso</button>
-            <button class="enlace" type="button" id="dh-fiestas" aria-haspopup="dialog">Almanaque</button>
-            <button class="enlace" type="button" id="dh-anuario" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-libro"/></svg>Ver anuario</button>
+            <button class="enlace" type="button" id="dh-cambiar-oso" aria-haspopup="dialog"><span id="dh-cara" aria-hidden="true"></span>Elegir oso</button>
+            <button class="enlace" type="button" id="dh-fiestas" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-campanario"/></svg>Almanaque</button>
+            <button class="enlace" type="button" id="dh-anuario" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-libro"/></svg>Anuario</button>
           </div>
         </div>
         <details class="dh-bosque" id="dh-bosque">
@@ -720,11 +737,20 @@
             <svg viewBox="0 0 36 28" width="36" height="28" aria-hidden="true"><path d="M1 24l5-8H3L9 6l6 10h-3l5 8ZM19 24l6-10h-3l6-10 6 10h-3l5 10Z" fill="#4a9b86"/><path d="M7 26l7-11h-4l8-14 8 14h-4l7 11Z" fill="currentColor"/><path d="M17 15h2v13h-2Z" fill="#efa54d"/></svg>
             <span id="dh-bosque-t">El bosque del año</span>
           </summary>
-          <p id="dh-bosque-d">Cada pino crece con los sats comprados ese mes. Elige uno para volver a su última compra.</p>
+          <div class="dh-mirador">
+            <p id="dh-bosque-d">Cada pino crece con los sats del mes. Tócalo para ver la última compra.</p>
+            <button type="button" id="dh-comparar" class="secundario" aria-haspopup="dialog" hidden>Comparar años</button>
+          </div>
           <div id="dh-pinos" role="group" aria-labelledby="dh-bosque-t" aria-describedby="dh-bosque-d"></div>
           <p id="dh-mes" role="status" aria-atomic="true"></p>
         </details>
       </section>
+      <dl class="dh-cifras" id="dh-cifras">
+        <div><dt>Desde</dt><dd><b id="dh-c-desde"></b><small id="dh-c-tiempo"></small></dd></div>
+        <div><dt>Compras</dt><dd><b id="dh-c-compras"></b><small id="dh-c-ritmo"></small></dd></div>
+        <div><dt>Semanas con compra</dt><dd><b id="dh-c-semanas"></b><small id="dh-c-racha"></small></dd></div>
+        <div><dt>Medallas</dt><dd><b id="dh-c-medallas"></b><small id="dh-c-sellos"></small></dd></div>
+      </dl>
       <!-- La cordillera de los años: un pico por año, tan alto como los sats que se sumaron ese año; el de este año, en naranja. -->
       <p class="dh-cord-k" id="dh-cord-k" aria-hidden="true">Sats sumados cada año</p>
       <div class="dh-cordillera" id="dh-cordillera" role="img" aria-label=""></div>
@@ -1551,6 +1577,44 @@
   </div>
 </dialog>
 
+<dialog id="d-bosques" aria-labelledby="db-t">
+  <header>
+    <h2 id="db-t">Dos años en el valle</h2>
+    <button class="enlace" type="button" id="db-cerrar" autofocus>Cerrar</button>
+  </header>
+  <div class="db-dentro">
+    <div id="db-opciones">
+      <label>Antes <select id="db-antes"></select></label>
+      <label>Después <select id="db-despues"></select></label>
+    </div>
+    <div id="db-paisaje">
+      <div id="db-dibujos" aria-hidden="true"></div>
+      <span id="db-oso" aria-hidden="true"></span>
+      <div id="db-corte" aria-hidden="true"><i></i></div>
+      <input id="db-regla" type="range" min="0" max="100" value="50" aria-label="Separador entre los dos años" aria-describedby="db-leyenda">
+    </div>
+    <div id="db-calendario" aria-hidden="true"></div>
+    <div id="db-mandos">
+      <button type="button" data-pos="100">Antes</button>
+      <button type="button" data-pos="50">Ambos</button>
+      <button type="button" data-pos="0">Después</button>
+    </div>
+    <p id="db-leyenda">Desliza el separador. Cada pino representa un mes con compras.</p>
+    <div id="db-detalle">
+      <button class="enlace" id="db-lista" type="button" aria-controls="db-datos" aria-expanded="false">Por mes</button>
+      <button id="db-sin" type="button" aria-pressed="false">Sin cifras</button>
+    </div>
+    <div id="db-datos" hidden>
+      <p id="db-fases"></p>
+      <table>
+        <caption class="sr">Compras mensuales y estado del refugio</caption>
+        <thead><tr><th scope="col">Mes</th><th scope="col" id="db-izq"></th><th scope="col" id="db-der"></th></tr></thead>
+        <tbody id="db-filas"></tbody>
+      </table>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="d-cronista" aria-labelledby="cr-t" aria-describedby="cr-d">
   <form method="dialog">
     <h2 id="cr-t">Quién escribe el álbum</h2>
@@ -1879,7 +1943,7 @@
      diálogo: durante la prueba la página tiene que verse y moverse). -->
 <dialog id="d-medir" class="d-medir" aria-labelledby="me-t">
   <h2 id="me-t" tabindex="-1">Medir este aparato</h2>
-  <p class="me-intro">Cuánto tarda en verse el saldo y qué tan fluido va al deslizar, aquí y con lo que este aparato tiene puesto ahora.</p>
+  <p class="me-intro" id="me-intro">Tiempo hasta ver el saldo y fluidez al deslizar.</p>
   <div class="me-tarjetas">
     <section class="me-tar" aria-labelledby="me-carga-t">
       <h3 id="me-carga-t">Al abrir</h3>
@@ -1892,11 +1956,16 @@
       <p class="me-pie me-ver" id="me-ver"><span class="me-ver-ico" id="me-ver-ico" aria-hidden="true" hidden></span><b id="me-ver-t">por medir</b></p>
     </section>
   </div>
+  <dl id="me-ritmo" hidden></dl>
   <p class="me-nota" id="me-carga-n"></p>
   <p class="me-nota" id="me-fps-n"></p>
   <p class="me-regla" id="me-regla" hidden></p>
   <p class="me-nota" id="me-ef" hidden></p>
-  <p class="me-nota me-aparato" id="me-aparato"></p>
+  <details id="me-info">
+    <summary id="me-info-t">Sobre este aparato</summary>
+    <p class="me-nota me-aparato" id="me-aparato"></p>
+    <p class="me-nota" id="me-explica" hidden>La cifra principal es la menor entre el recorrido y el tramo con la montaña visible. Los fps miden el desplazamiento de la página. Cada animación sigue su propio ritmo.</p>
+  </details>
   <div class="me-guardada"><p class="me-res" id="me-res" role="status"></p><button type="button" class="enlace" id="me-sistema" hidden>Ver todas las medidas</button></div>
   <div class="d-bot me-bot">
     <button type="button" id="me-cerrar">Cerrar</button>

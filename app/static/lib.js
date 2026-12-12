@@ -546,10 +546,13 @@ export function tramosCaida(serie, { dias = 30, umbral = 15 } = {}) {
   const tramos = [];
   let abierto = null;
   let ini = 0;
+  // ISO AAAA-MM-DD se interpreta en UTC. Convertir cada cierre una vez,
+  // sin crear otra fecha y una cadena para cada ventana de treinta días.
+  const tiempos = serie.map(p => Date.parse(p.fecha));
+  const intervalo = dias * 864e5;
   for (let i = 0; i < serie.length; i++) {
-    const [y, m, d] = serie[i].fecha.split('-').map(Number);
-    const limite = new Date(Date.UTC(y, m - 1, d - dias)).toISOString().slice(0, 10);
-    while (serie[ini].fecha < limite) ini++;
+    const limite = tiempos[i] - intervalo;
+    while (tiempos[ini] < limite) ini++;
     let max = 0;
     for (let j = ini; j <= i; j++) if (serie[j].p > max) max = serie[j].p;
     const caida = max > 0 ? Math.round((1 - serie[i].p / max) * 1000) / 10 : 0;
@@ -1229,11 +1232,30 @@ export function movimientosLista(items, traslados = []) {
   ];
   return ordenarMovimientos(m, 'recientes');
 }
+const recientePrimero = (a, b) => a.fecha === b.fecha
+  ? (b.creado ?? 0) - (a.creado ?? 0)
+  : a.fecha > b.fecha ? -1 : 1;
+
+// Para el acceso del Resumen basta una pasada sin construir ni ordenar la lista.
+// Se conserva el primer registro en empates, igual que en el orden estable de la lista.
+export function ultimoMovimiento(items, traslados = []) {
+  let ultimo = null, traslado = false;
+  for (const m of items) if (!ultimo || recientePrimero(m, ultimo) < 0) ultimo = m;
+  for (const m of traslados) {
+    if (ultimo && recientePrimero(m, ultimo) >= 0) continue;
+    ultimo = m;
+    traslado = true;
+  }
+  if (!ultimo) return null;
+  const { id, fecha, sats, tipo } = ultimo;
+  return { clave: (traslado ? 't' : 'c') + id, fecha, sats, tipo: traslado ? 'traslado' : tipo === 'venta' ? 'venta' : 'compra' };
+}
+
 /** `orden`: recientes | antiguas | monto (dólares, de mayor a menor; los traslados al final) | sats. Las fechas se comparan como texto. */
 export function ordenarMovimientos(movs, orden = 'recientes') {
   const porFecha = (a, b) => (a.fecha === b.fecha ? 0 : a.fecha < b.fecha ? -1 : 1);
   const cmp = {
-    recientes: (a, b) => -porFecha(a, b) || b.creado - a.creado || 0,
+    recientes: recientePrimero,
     antiguas: (a, b) => porFecha(a, b) || a.creado - b.creado || 0,
     monto: (a, b) => (b.monto ?? -1) - (a.monto ?? -1) || b.sats - a.sats,
     sats: (a, b) => b.sats - a.sats,
@@ -1278,13 +1300,21 @@ export function filtrarMovimientos(movs, { texto = '', filtro = 'todos', desde =
     return palabras.every((p) => h.includes(p));
   });
 }
+export const tituloMes = (mes) => `${MESES[Number(mes.slice(5)) - 1].replace(/^./, (c) => c.toUpperCase())} ${mes.slice(0, 4)}`;
+/** Mes civil completo, ambos extremos incluidos. En UTC para que el día no dependa del dispositivo. */
+export function fechasDeMes(mes) {
+  const [anio, numero] = mes.split('-').map(Number);
+  return { desde: mes + '-01', hasta: new Date(Date.UTC(anio, numero, 0)).toISOString().slice(0, 10) };
+}
 /** Encabezados por mes, en el orden que ya traen los movimientos: [{ mes: '2026-11', etiqueta: 'Noviembre 2026', resumen: '4 compras · 1 venta', movs }]. */
-export function agruparPorMes(movs) {
+export function agruparPorMes(movs, limite = movs.length) {
   const grupos = [];
-  for (const m of movs) {
-    const mes = m.fecha.slice(0, 7);
+  for (let i = 0; i < movs.length; i++) {
+    const m = movs[i], mes = m.fecha.slice(0, 7);
     let g = grupos.at(-1);
-    if (!g || g.mes !== mes) { g = { mes, etiqueta: `${MESES[Number(mes.slice(5)) - 1].replace(/^./, (c) => c.toUpperCase())} ${mes.slice(0, 4)}`, movs: [] }; grupos.push(g); }
+    // El último mes de la página se cuenta entero aun si solo aparece una fila.
+    if (i >= limite && g?.mes !== mes) break;
+    if (!g || g.mes !== mes) { g = { mes, etiqueta: tituloMes(mes), movs: [] }; grupos.push(g); }
     g.movs.push(m);
   }
   for (const g of grupos) {

@@ -1354,6 +1354,7 @@ try {
       await ligero.ctx.close();
       const normal = await entrar(navegador, srv, ADMIN, { hora: 12 }, () => { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }); });
       ok((await normal.p.evaluate(() => getComputedStyle(document.querySelector('.hoja-fondo')).backdropFilter)).includes('blur'), 'cristal: la hoja desenfoca lo de atrás');
+      eq(await normal.p.evaluate(() => getComputedStyle(document.querySelector('.hoja-panel')).backdropFilter), 'none', '132 · el panel usa el fondo ya desenfocado');
       await normal.ctx.close();
     } finally {
       srv.parar();
@@ -2627,6 +2628,10 @@ try {
       await p.click('#g-ampliar'); await p.waitForTimeout(700);
       const pant = await p.evaluate(() => { const d = document.getElementById('d-grafico'), l = document.getElementById('dg-lienzo'), s = l.querySelector('svg'); return { abierto: d.open, w: d.getBoundingClientRect().width, vw: innerWidth, hs: s ? s.getBoundingClientRect().height : 0, hl: l.clientHeight, linea: !!l.querySelector('.g-linea') }; });
       ok(pant.abierto && Math.abs(pant.w - pant.vw) < 2 && pant.linea && pant.hs > 300 && Math.abs(pant.hs - pant.hl) < 4, `el gráfico a pantalla completa ocupa el alto disponible (${Math.round(pant.hs)} px de ${pant.hl})`);
+      ok(await p.evaluate(() => {
+        const d = document.getElementById('d-grafico'), dibujo = document.getElementById('dg-lienzo').getBoundingClientRect();
+        return d.scrollWidth <= d.clientWidth + 1 && dibujo.left >= 0 && dibujo.right <= innerWidth && getComputedStyle(d, '::backdrop').backdropFilter === 'none';
+      }), '133 · el gráfico ampliado conserva los extremos y cubre el fondo sin desenfocarlo');
       const cerrar = await caja('#dg-cerrar');
       ok(cerrar.w >= 44 && cerrar.h >= 44, `el botón de cerrar es grande (${Math.round(cerrar.w)}×${Math.round(cerrar.h)})`);
       const pcg = await primeraCompra('#dg-lienzo');
@@ -3013,10 +3018,16 @@ try {
       ok(filas.filter((f) => /Este dispositivo/.test(f.t)).length === 1 && filas.filter((f) => f.cerrar).length === 1, 'la de este dispositivo no tiene botón de cerrar; la otra sí');
       ok(filas.some((f) => /compartido: se cierra solo a las/.test(f.t)), 'la compartida dice a qué hora se cierra sola');
       ok(!JSON.stringify(filas).match(/[A-Za-z0-9_-]{30,}/), 'no se ve nada parecido a un token');
-      eq(await p2.evaluate(() => fetch('/api/yo').then((r) => r.status)), 200, 'la otra sesión funciona antes de cerrarla');
+      // Un 401 de fondo puede enviar la app a /login mientras leemos el
+      // resultado. Consultar desde una pestaña del mismo navegador y origen,
+      // con sus mismas cookies pero sin los temporizadores de la app.
+      const comprobacion = await ctx2.newPage();
+      await comprobacion.goto(srv.url + '/healthz');
+      const estadoSegunda = () => comprobacion.evaluate(() => fetch('/api/yo', { cache: 'no-store', redirect: 'error' }).then(r => r.status));
+      eq(await estadoSegunda(), 200, 'la otra sesión funciona antes de cerrarla');
       await a.p.click('#ses-lista .ses-cerrar');
       await a.p.waitForFunction(() => document.querySelectorAll('#ses-lista .sis-fila').length === 1);
-      eq(await p2.evaluate(() => fetch('/api/yo').then((r) => r.status)), 401, 'cerrarla desde aquí la deja sin acceso');
+      eq(await estadoSegunda(), 401, 'cerrarla desde aquí la deja sin acceso');
       ok(/Sesión cerrada/.test(await a.p.textContent('#aviso')), 'y lo dice');
       eq(a.consola, [], `consola limpia (sesiones): ${a.consola.join(' | ')}`);
       await ctx2.close();
@@ -9980,6 +9991,9 @@ try {
       try {
         const { ctx, p } = await entrar(navegador, s, ADMIN, { hora, viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, espera: false }, conLocal([['libro.efectos', 'todos']]));
         await p.goto(`${s.url}/#tv`); await p.reload(); await p.waitForTimeout(6500);
+        // Con varios navegadores en paralelo aún puede estar llegando el nodo.
+        // Comprobar el camino ya colocado, con los mismos límites de geometría.
+        if (red === 'al-dia') await p.waitForSelector('#montana > svg.tv-camino', { state:'attached', timeout:15000 });
         const v = await sinTapar(p);
         eq(v.fallos, [], `60: la tele ${nombre}: nada tapa nada (${v.txt})`);
         const tv = await p.evaluate(() => {
@@ -12085,6 +12099,19 @@ try {
       await p.check('#cr-colores [value="oro"]');
       await p.keyboard.press('Escape');
       eq(await p.getAttribute('#dh-postal', 'data-panuelo'), 'verde', '84 · Escape conserva el pañuelo anterior');
+      // 124 · Las cartas y las compras de esta parte se simulan solo en esta
+      // pestaña. Su servidor de lectura debe mostrar el mismo libro también
+      // cuando se cumple el minuto de actualización, lentas o rápidas las pruebas.
+      const muestra = async (ruta) => {
+        const campo = new URL(ruta.request().url()).pathname.split('/').at(-1);
+        const json = await p.evaluate(async clave => {
+          const { S } = await import(document.querySelector('link[rel=modulepreload][href^="/estado.js"]').href);
+          return S[clave];
+        }, campo);
+        await ruta.fulfill({ json });
+      };
+      await p.route('**/api/capsulas', muestra);
+      await p.route('**/api/compras', muestra);
       await p.evaluate(async () => {
         const modulo = (nombre) => import(document.querySelector(`link[rel=modulepreload][href^="/${nombre}.js"]`).href);
         const estado = await modulo('estado'), h = await modulo('historia');
@@ -12141,6 +12168,11 @@ try {
         h.refrescarHistoria();
       }, compras);
       await datos(variantes);
+      await p.evaluate(async () => {
+        const { actualizarSuave } = await import(document.querySelector('link[rel=modulepreload][href^="/datos.js"]').href);
+        await actualizarSuave();
+      });
+      eq(await p.evaluate(async () => (await import(document.querySelector('link[rel=modulepreload][href^="/estado.js"]').href)).S.compras.length), variantes.length, '124 · la actualización conserva las compras del álbum de prueba');
       await p.evaluate(() => window.libroEfectos.fijar('todos'));
       const previo = p.locator('#dh-previo');
       await previo.click();
@@ -12191,6 +12223,14 @@ try {
       ok(!/privado/.test(await p.innerHTML('#dh-album')), '84 · las notas no entran en la postal');
       await datos([]);
       eq([await p.locator('#dh-album').isVisible(), await p.locator('#dh-postal svg, #dh-fecha option').count()], [false, 0], '84 · al vaciar el libro se eliminan la lámina y sus días');
+      await p.unroute('**/api/compras', muestra);
+      await p.unroute('**/api/capsulas', muestra);
+      const restauradas = await p.evaluate(async () => {
+        const modulo = (nombre) => import(document.querySelector(`link[rel=modulepreload][href^="/${nombre}.js"]`).href);
+        await (await modulo('datos')).actualizarSuave();
+        return (await modulo('estado')).S.compras.length;
+      });
+      ok(restauradas > variantes.length, '124 · al terminar se recupera el escenario largo mediante la actualización real');
       eq(consola, [], '84 · sin errores al hojear, abrir la película y editar');
       await ctx.close();
       const l = await abrir(LECTOR, true);
@@ -12346,7 +12386,12 @@ try {
       await p.waitForURL('**/');
       ok(await p.isVisible('#s-sats'), '87 · una tecla devuelve al libro');
       await p.goto(`${srv.url}/#tv`);
+      // El salto a #tv puede volver antes de que hashchange active el mando.
+      // Primero debe estar lista la tele. La tecla muestra los controles 4 s.
+      await p.waitForSelector('html[data-tv] #principal:not([inert])', { state: 'attached' });
+      await p.waitForSelector('#sk-cards[hidden]', { state: 'attached' });
       await p.keyboard.press('ArrowRight');
+      await p.waitForSelector('html[data-tv-activo] #tv-visitas');
       await p.click('#tv-visitas');
       await p.waitForURL('**/ambiente');
       eq(await privado(), { datos: false, api: [], cuenta: false }, '89 · acceso desde el modo TV');

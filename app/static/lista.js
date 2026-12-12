@@ -1,5 +1,5 @@
-import { archivo } from './arte-archivo.js';
-import { agruparPorMes, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, entero, etiquetasUsadas, fechaCorta, fechaLarga, filtrarMovimientos, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, usd, usd0, usdSigno } from './lib.js';
+import { archivo, sierraDelMes } from './arte-archivo.js';
+import { agruparPorMes, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, ultimoMovimiento, entero, etiquetasUsadas, tituloMes, fechasDeMes, fechaCorta, fechaLarga, filtrarMovimientos, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, usd, usd0, usdSigno } from './lib.js';
 import { avisar } from './avisar.js';
 import { cargarCompras } from './datos.js';
 import { pegado, pegarHtml } from './cifras.js';
@@ -193,7 +193,9 @@ function pintarEtiquetas() {
 /** Lo que se ve ahora: todos los movimientos, filtrados y en el orden elegido. */
 function movimientosVisibles() {
   const todos = movimientosLista(R.items, S.traslados);
-  return { todos, vistos: ordenarMovimientos(filtrarMovimientos(todos, F), F.orden) };
+  const filtrados = hayFiltros() ? filtrarMovimientos(todos, F) : todos;
+  // movimientosLista ya entrega el orden reciente y filtrar conserva ese orden.
+  return { todos, vistos: F.orden === 'recientes' ? filtrados : ordenarMovimientos(filtrados, F.orden) };
 }
 // El resumen anticipa el saldo, pero no incluye traslados ni billeteras.
 // Esperar al libro completo para crear filas. Si Movimientos está cerrado,
@@ -204,11 +206,54 @@ document.addEventListener('libro:mostrar-movimientos', () => {
   if (pendientes) pintarLista();
 });
 
+// La lista de meses procede del libro entero. Al escribir una búsqueda o
+// elegir un tipo se conserva el mes, incluso si la combinación queda vacía.
+const selectorMes = $('l-mes');
+let claveMeses = '';
+function prepararMeses(todos) {
+  const meses = [];
+  for (const m of todos) {
+    const mes = m.fecha.slice(0, 7);
+    if (mes !== meses.at(-1)) meses.push(mes);
+  }
+  const clave = meses.join(',');
+  if (clave !== claveMeses) {
+    selectorMes.replaceChildren(new Option('Todos los meses', ''), ...meses.map(mes => new Option(tituloMes(mes), mes)));
+    claveMeses = clave;
+  }
+  const mes = F.desde.slice(0, 7);
+  const mesCompleto = mes && F.desde === mes + '-01' && F.hasta === fechasDeMes(mes).hasta && meses.includes(mes);
+  selectorMes.value = mesCompleto ? mes : '';
+  $('l-periodo-t').textContent = mesCompleto ? tituloMes(mes).slice(0, 3) + ' ' + mes.slice(0, 4) : 'Mes';
+  $('l-periodo').hidden = meses.length < 2;
+}
+
+const recibo = $('t-recibo');
+export function pintarRecibo() {
+  const ultimo = S.cargado && R.n ? ultimoMovimiento(R.items, S.traslados) : null;
+  recibo.hidden = !ultimo;
+  if (!ultimo) {
+    delete recibo.dataset.clave;
+    for (const id of ['t-tipo', 't-fecha', 't-cantidad']) $(id).textContent = '';
+    return;
+  }
+  const { clave, fecha, sats, tipo } = ultimo;
+  recibo.dataset.clave = clave;
+  $('t-tipo').textContent = { compra: 'Última compra', venta: 'Última venta', traslado: 'Último traslado' }[tipo];
+  $('t-fecha').textContent = fechaLarga(fecha);
+  const signo = tipo === 'venta' ? '−' : tipo === 'compra' ? '+' : '';
+  $('t-cantidad').textContent = signo + entero(sats) + ' sats';
+}
+recibo.addEventListener('click', () => {
+  if (recibo.dataset.clave) abrirComprobante(recibo.dataset.clave);
+});
+
 export function pintarLista() {
   const host = $('lista');
   const hay = S.cargado && R.n > 0;
   $('csv-out').hidden = !hay;
   $('l-tabla').hidden = !hay;
+  if (!hay || R.items.length + S.traslados.length <= INICIAL) $('l-periodo').hidden = true;
   document.documentElement.toggleAttribute('data-carga', !S.cargado); // (69 · 4) mientras carga, el farolero del dock da pasitos
   if (host.querySelector('.f-notaed')) return; // se está editando una nota: no se la quitamos de debajo del dedo
   const tab = $('principal').dataset.pestana;
@@ -251,9 +296,17 @@ export function pintarLista() {
     const i = vistos.findIndex((m) => m.clave === resalte.clave);
     if (i >= F.limite) F.limite = i + 1;
   }
+  if (controles) prepararMeses(todos);
   const enFoco = document.activeElement?.closest?.('#lista .fila');
   const foco = enFoco && (enFoco.dataset.id ? `[data-id="${enFoco.dataset.id}"]` : `[data-tras="${enFoco.dataset.tras}"]`);
-  const viejos = new Map([...host.querySelectorAll('li[data-clave]')].map((li) => [li.dataset.clave, { node: li, idx: [...host.children].indexOf(li) }]));
+  const viejos = new Map();
+  if (previas && !reducido()) {
+    let idx = 0;
+    for (const li of host.children) {
+      if (li.dataset.clave) viejos.set(li.dataset.clave, { node: li, idx });
+      idx++;
+    }
+  }
   if (F.limite < primerTramo()) F.limite = primerTramo();
   const filas = vistos.slice(0, F.limite);
   $('l-col').hidden = !(S.precio && filas.some((m) => m.tipo === 'compra')); // «desde entonces»: solo si alguna fila lleva su porcentaje
@@ -265,10 +318,10 @@ export function pintarLista() {
     // Bitácora (rediseño Fable): cada mes lleva su cota, la altitud (el saldo) con que cerró.
     let pintadas = 0;
     const cotas = cotasPorMes();
-    for (const g of agruparPorMes(vistos)) {
+    for (const g of agruparPorMes(vistos, filas.length)) {
       if (pintadas >= filas.length) break;
       const cota = cotaDe(cotas, g.mes);
-      html.push(`<li class="mes-cab"><h3>${g.etiqueta} <small>· ${pegarHtml(g.resumen)}</small></h3>${cota == null ? '' : `<p class="mes-cota"><span class="sr">Altitud al terminar el mes: </span><span aria-hidden="true">altitud </span><b>${entero(cota)}</b> sats</p>`}</li>`);
+      html.push(`<li class="mes-cab">${sierraDelMes(g.mes)}<h3>${g.etiqueta} <small>· ${pegarHtml(g.resumen)}</small></h3>${cota == null ? '' : `<p class="mes-cota"><span class="sr">Altitud al terminar el mes: </span><span aria-hidden="true">altitud </span><b>${entero(cota)}</b> sats</p>`}</li>`);
       for (const m of g.movs) { if (pintadas >= filas.length) break; html.push(htmlFila(m, porCompra)); pintadas++; }
     }
   } else for (const m of filas) html.push(htmlFila(m, porCompra));
@@ -443,6 +496,13 @@ export function verComprasEntre(desde, hasta) {
   pintarControles();
   reiniciar();
 }
+selectorMes.addEventListener('change', () => {
+  const mes = selectorMes.value;
+  Object.assign(F, mes ? fechasDeMes(mes) : { desde: '', hasta: '' });
+  $('l-desde').value = F.desde;
+  $('l-hasta').value = F.hasta;
+  reiniciar();
+});
 $('l-buscar').addEventListener('input', (e) => { F.texto = e.target.value; reiniciar(); });
 $('l-chips').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-f]');

@@ -20,7 +20,7 @@ import { chocolateHoy, farolEncendido } from './celebracion.js';
 import { ofrecerAvisos, pintarSaludo } from './cuenta.js';
 import { $, R, S, esAdmin, fijarR, reducido, vozLibro } from './estado.js';
 import { actualizarIndice } from './indice.js';
-import { pintarLista, pintarUltimaPiedrita } from './lista.js';
+import { pintarLista, pintarRecibo, pintarUltimaPiedrita } from './lista.js';
 import { actualizarGraficos } from './mercado.js';
 import { pintarNovedades } from './novedades.js';
 import { pintarMedallasResumen, refrescarHistoria } from './historia.js';
@@ -91,6 +91,7 @@ function pintarTarjetas() {
   actualizarGraficos();
   pintarEquilibrio();
   pintarLista();
+  pintarRecibo();
   pintarUltimaPiedrita();
   pintarUbicacion();
   pintarReportes();
@@ -276,6 +277,7 @@ new IntersectionObserver(([entrada]) => {
 
 function pintarTramo() {
   actualizarRuta();
+  $('t-anuario').hidden = !R.nCompras;
   $('tramo').hidden = !S.cargado || (S.errorCarga && !R.n);
   const prog = progresoEtapa();
   const meta = R.etapa >= 1e8 ? nombreHito(R.etapa) : `${nombreHito(R.etapa)} sats`;

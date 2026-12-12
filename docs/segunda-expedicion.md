@@ -63,6 +63,8 @@ Conservar el respaldo SVG, las preferencias de movimiento, la pausa al perder vi
 
 ## Ideas para después del 107
 
+La [tercera expedición](tercera-expedicion.md) recoge los cierres 108, 113, 114, 118, 120 a 124, 129, 130, 132 y 133. Incluye el [recorrido de fluidez](tercera-revision.md) y los campamentos pendientes.
+
 Estas propuestas quedan fuera del recuento de 15. Antes de incorporarlas, comparar su utilidad y su coste con lo que ya esté implementado.
 
 - **108 · El mismo rincón en dos años.** Alinear dos reconstrucciones del bosque para mover un separador y ver qué árboles y refugios se añadieron. Ofrecer la lista equivalente y una vista sin cifras.

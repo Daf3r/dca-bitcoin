@@ -11,7 +11,7 @@ Movido tal cual de `CLAUDE.md` el 18 nov 2026 (solo se añadieron enlaces y algu
 - **Aviso temporal con barra** (`avisar.js`: `#aviso[data-temporal]`, `TIEMPO_AVISO` 3.5 s, `::after` con `aviso-barra`); se reinicia si llega otro seguido.
 - **Entrada escalonada** (`entrada.js`, solo «todos», una vez al cargar la primera vez): marca con `--entra` las tarjetas visibles (no `.anotar` ni su contenedor, para no crear un contenedor de `position: fixed`), la clase `.cuerpo.entra` dura 1.4 s y la animación va de «un poco apagado» a «tal cual»: nunca deja nada oculto. **No usar `--i` para esto**: la tira de semanas ya lo usa.
 - **Fundido de tema** (`cuenta.js: fundirTema`): `html.tema-fundido` (450 ms) solo al cambiarlo a mano, nunca en la carga; con «ninguno» no se aplica.
-- **Cristal** (parte de la 120): desenfoque en el fondo de la hoja y de los diálogos y vidrio esmerilado en el panel de la hoja (94 % opaco, para contraste), apagado en modo ligero. La mini-cabecera fija (idea 65) lo usa también (ver «Anotar y datos vivos»).
+- **Cristal** (parte de la 120): el fondo de Anotar se difumina una sola vez detrás del panel translúcido (94 % opaco). El campamento 132 evita repetir el filtro en el panel. En modo ligero se apaga. El gráfico ampliado cubre toda la ventana y prescinde del filtro del fondo (133). La mini-cabecera fija (idea 65) lo usa también (ver «Anotar y datos vivos»).
 - `test_ui` («se siente como app») comprueba cada uno.
 
 ## La lista (campamento 4, ideas 43, 57, 102, 135–142)

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {
-  descripcionMontana, movimientosLista, ordenarMovimientos, filtrarMovimientos, agruparPorMes, serieCostoPromedio, masMovieron, serieSatsAcum, semanasDetalle, tramosCaida, variacionAyer, satsPorDolar, serieSatsPorDolar, usdSignoCorto, numCorto, etiquetasUsadas, partirEtiquetas,
+  descripcionMontana, fechasDeMes, ultimoMovimiento, movimientosLista, ordenarMovimientos, filtrarMovimientos, agruparPorMes, serieCostoPromedio, masMovieron, serieSatsAcum, semanasDetalle, tramosCaida, variacionAyer, satsPorDolar, serieSatsPorDolar, usdSignoCorto, numCorto, etiquetasUsadas, partirEtiquetas,
   escalaMontana, altitud, metaSiguiente, nombreHito, textoCampamento, historia, medallas, hayAurora, acentoDe, cruzo1Btc, iluminacionLunar, textoMeses, resumen, serieGrafico, ubicar, muestrear, hoyISO, ZONA, precioDelDia, estimarMonto, mempoolUrl, extraerTxid, etapaSiguiente, etapaAnterior, etapasHasta, etapasCruzadas, novedades, avisosAlAnotar, constanciaCruzada, proximosHitosConstancia, tocaComprar, costoTrasCompra, caidaGrande, reposicion, montoHabitual, equilibrio, haceCuanto, serieValor, ticksDolares, ticksPrecio, costoVsPromedio, ubicacionSats, walletNeto, walletNetoDe, nombreWallet,
   satsEn, haceUnAnio, eco, fraccionAnio, aniosTronco, estrellasConstelacion, piedrasTorre, textoTronco, textoConstelacion, textoTorre, textoAnio, semanasManta, textoManta, textoSemanaManta, enLetras, datosCertificado, textoCertificado, sellos, textoSello, textoSubida, estratosMes, textoEstratos, textoEstrato, nombreSemana, sellosSemana, selloNuevo, textoSelloSemana, textoPasaporte, partitura, PASOS_HZ, textoPartitura, textoAnioPartitura, textoNota, etapasFuturas, mananaISO, diario, textoDiario, piedritasPorCompra, textoPiedritas, ultimaPiedrita, cumpleHoy, textoCumple, textoCumpleFecha, muestrasSismo, medianocheSV, tarjetaFiesta, numeroBonito, efemeride, lluviaEstrellas, aniversario, enPupusas, arbolesDe,
 } from '../app/static/lib.js';
@@ -774,6 +774,20 @@ const aFechaTest = (f) => Date.parse(`${f}T00:00:00Z`);
   ];
   const tras = [{ id: 1, fecha: '2026-10-21', creado: 7, sats: 80000, sentido: 'a_wallet', nota: 'a mi Ledger', txid: '' }];
   const m = movimientosLista(items, tras);
+  const agrupados = agruparPorMes(m);
+  for (let n = 1; n <= m.length; n++) {
+    const mes = m[n-1].fecha.slice(0, 7);
+    eq(agruparPorMes(m, n), agrupados.slice(0, agrupados.findIndex(g => g.mes === mes) + 1), 'paginación sin truncar el último mes');
+  }
+  eq(fechasDeMes('2024-02'), { desde:'2024-02-01', hasta:'2024-02-29' }, 'mes de año bisiesto');
+  eq(fechasDeMes('2026-02'), { desde:'2026-02-01', hasta:'2026-02-28' }, 'mes de febrero');
+  eq(fechasDeMes('2026-12'), { desde:'2026-12-01', hasta:'2026-12-31' }, 'cierre de diciembre');
+  eq(ultimoMovimiento([]), null, 'sin datos no aparece el acceso al comprobante');
+  for (const [cs, ts] of [[items, tras], [items.slice(0, 1), tras], [[], tras], [items, []],
+    [[{ ...items[0], tipo: 'venta', fecha: tras[0].fecha, creado: tras[0].creado }], tras]]) {
+    const { clave, tipo, fecha, sats } = movimientosLista(cs, ts)[0];
+    eq(ultimoMovimiento(cs, ts), { clave, tipo, fecha, sats }, 'el comprobante coincide con el orden reciente, incluso con empates');
+  }
   eq(m.map((x) => x.clave), ['c5', 't1', 'c4', 'c3', 'c2', 'c1'], 'lista: lo más reciente primero; a igual fecha, lo último que anotaste');
   eq(ordenarMovimientos(m, 'antiguas').map((x) => x.clave), ['c1', 'c2', 'c3', 'c4', 't1', 'c5'], 'orden: más antiguas primero (a igual fecha, lo primero que anotaste)');
   eq(ordenarMovimientos(m, 'monto').map((x) => x.clave), ['c3', 'c2', 'c1', 'c5', 'c4', 't1'], 'orden: por monto en dólares, el traslado (sin monto) al final');
@@ -1405,6 +1419,8 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   // El resumen de los fotogramas
   const fluido = L.resumenFotogramas(Array(420).fill(1000 / 60));
   eq([fluido.fps, fluido.peor, fluido.p5, fluido.tirones, fluido.fotogramas, fluido.duracion], [60, 60, 60, 0, 421, 7000], 'resumen: 60 fps parejos, sin tirones');
+  const rapido = L.resumenFotogramas(Array(232 * 7).fill(1000 / 232), { intervalo: 1000 / 240 });
+  eq([rapido.fps, rapido.peor, rapido.tirones], [232, 232, 0], 'un recorrido rápido conserva los fps por encima de 120');
   const con = Array(420).fill(1000 / 60);
   for (const i of [50, 51, 52, 53, 54, 55]) con[i] = 100; // un tropiezo: seis fotogramas de 100 ms seguidos
   const r = L.resumenFotogramas(con);
@@ -1417,6 +1433,7 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   eq(L.resumenFotogramas([10, 10, 10]).peor, L.resumenFotogramas([10, 10, 10]).fps, 'resumen: una prueba más corta que la ventana: el peor momento es la media');
   // El veredicto (la regla del dueño, con la cifra redondeada que se enseña)
   const ver = (fps, fps_escena = null, hz = 60) => L.veredictoFps({ fps, fps_escena, hz });
+  eq([ver(60, 59, 59).fps, ver(232, 234, 240).fps], [59, 232], 'el valor principal es el menor de recorrido y montaña');
   eq([ver(60).estado, ver(55).estado, ver(54.6).estado, ver(54.4).estado, ver(50).estado, ver(49.6).estado, ver(49.4).estado],
     ['fluido', 'fluido', 'fluido', 'revisar', 'revisar', 'revisar', 'lento'], 'veredicto: desde 55 fluido, de 50 a 55 revisar, bajo 50 lento (redondeado)');
   eq([ver(59, 37).estado, ver(59, 37).fps, ver(52, 58).fps], ['lento', 37, 52], 'veredicto: cuenta lo peor de toda la prueba y del rato con la montaña a la vista');

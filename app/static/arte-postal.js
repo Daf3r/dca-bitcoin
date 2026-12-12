@@ -273,3 +273,59 @@ export function brote(edad) {
     <g class="an-brota">${mata}</g><path fill="#98bf54" d="M17 66l13 2-6-9 12 9 8-2 10 2 13-9-3 8 8-2-11 7H27Z"/>
   </svg>`;
 }
+
+// 108 · Dos vistas del mismo mirador. Los árboles del primer plano ocupan
+// los doce meses, no los huecos aleatorios del pinar de fondo.
+function casaDelBosque(fase) {
+  let casa = fase < 2
+    ? '<path d="M-32 0-5-38 23 0Z" fill="#ffc66e"/><path fill="#ad4f37" d="M-5-38 14-35 37 0H20Z"/><path fill="#513844" d="M-16 0-5-23 2 0Z"/>'
+    : `<path fill="#a95036" d="M-35-35h74V0h-74Z"/><path fill="#dc834a" d="M-36-33-13-57 10-33V0h-46Z"/>
+       <path fill="#683742" d="M16-58h9v26h-9zM-45-29l32-34h39l25 34H5l-18-23-23 23Z"/>
+       <path d="M-46-31l32-34h42l5 6h-46l-26 28Z" fill="#fff1ca"/>
+       <path d="M-23 0v-25h17V0Z" fill="#483545"/><path fill="#ffd479" d="M-17-42h7v7h-7ZM15-23h15v15H15Z"/>
+       <path stroke="#773d37" stroke-width="2" d="M22-23V-8m-7-8h15"/> `;
+  if (fase >= 1) casa += '<path d="M-65-17V2m20-19V2m-26-11h33m94-8V2m19-19V2M50-9h31" stroke-width="5" stroke="#89523b"/>';
+  if (fase >= 3) casa += '<path d="M-65-34v27m140-27v27" stroke="#65394a" stroke-width="4"/><path fill="#fff4a6" stroke="#eb983d" stroke-width="3" d="M-70-35h10v13h-10ZM70-35h10v13H70Z"/>';
+  if (fase >= 4) casa += '<path d="M-91 0v-56" stroke="#523042" stroke-width="5"/><path fill="#ffb63b" d="M-89-56l29 9-29 10Z"/>';
+  return `<g transform="translate(517 154)">${casa}</g>`;
+}
+
+export function panoramaBosque(meses, tope, fase, tarde) {
+  const id = tarde ? 'db-ocaso' : 'db-alba';
+  const [alto, bajo, sol, lejos, sombra, agua, tierra] = tarde
+    ? ['#354681','#ffac82','#ffe8a0','#8c748d','#413f69','#7287a8','#567e72']
+    : ['#53b7cf','#fff0b5','#fffbd7','#7ba8ac','#366785','#65b8bf','#92b064'];
+  const pinos = meses.map((m, i) => {
+    const x = 30 + i * 60;
+    if (!m.ultima) return `<ellipse cx="${x}" cy="278" rx="5" ry="2.6" fill="#e7d399"/>`;
+    const h = Math.round(37 + 86 * m.sats / tope);
+    const [luz, fondo] = i % 3 === 1 ? ['#72c997','#205a50'] : ['#55ac98','#164750'];
+    return `<ellipse cx="${x + 3}" cy="278" rx="24" ry="5" fill="#122c3d" opacity=".31"/>
+      <g transform="translate(${x} 278) scale(${(.75 + h / 500).toFixed(2)} ${(h / 100).toFixed(2)})">
+        <path fill="#603744" d="M-4 0v-47h8V0Z"/>
+        <path fill="${fondo}" d="M0-100l18 36-6-2 12 27-9-2 15 26-30 3-30-3 15-26-9 2 12-27-6 2Z"/>
+        <path fill="${luz}" d="M0-100v30l-18 6Zm0 36v19l-24 6 12-27Zm0 25v20l-30 4 15-26Z"/>
+        <path fill="#bde295" opacity=".65" d="M0-100-9-73l-9 9Zm-12 34-1 8-11 19Z"/>
+      </g>`;
+  }).join('');
+  return `<svg class="db-lamina" viewBox="0 0 720 330" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${alto}"/><stop offset="1" stop-color="${bajo}"/></linearGradient></defs>
+    <path fill="url(#${id})" d="M0 0H720V171H0Z"/>
+    <circle cx="147" cy="76" r="54" fill="${sol}" opacity=".24"/><circle cx="147" cy="76" r="39" fill="${sol}"/>
+    <path fill="#fff3d2" opacity=".85" d="M-4 54h130l-19-6Q83 24 63 39Q44 14 17 42H-4ZM383 49h136l-18-6q-16-19-36-8-29-23-52 6Z"/>
+    <path fill="${lejos}" d="M0 63 106 131 172 93 215 117 294 54 378 113 438 75 542 119 656 51 720 95V186H0Z"/>
+    <path fill="${sombra}" d="M0 94 93 151 168 117 221 135 332 38 423 118 459 108 507 135 623 66 677 111 720 87V192H0Z"/>
+    <path fill="${lejos}" d="M332 38 296 107 326 93 270 143 221 135ZM623 66 571 132 533 122Z"/>
+    <path fill="#fff9df" d="M267 96 332 38 391 90 359 76 351 84 325 63 302 91 302 79ZM582 91 623 66 652 90 630 81 619 90 616 78Z"/>
+    <path fill="${agua}" d="M0 168H720V260H0Z"/>
+    <path fill="${bajo}" opacity=".75" d="M105 172h107l-49 6h24l-53 6 18 3-44 3 35-11H92ZM264 197h98l-37 3h-58Z"/>
+    <path fill="#22485a" d="${arboleda(0,184,x=>168+x*.07,43,9,9)} ${arboleda(578,725,x=>173-x*.035,57,10,3)}"/>
+    <path fill="${tierra}" d="M318 190Q486 132 566 150L720 100V214Z"/>
+    ${casaDelBosque(fase)}
+    <path fill="#215458" d="M0 136Q111 213 325 225Q581 215 720 161V330H0Z"/>
+    <path fill="${tierra}" d="M0 207Q166 253 346 240T720 197V330H0Z"/>
+    <path fill="#efd394" d="M0 308Q215 255 465 295T720 281V309Q597 346 411 306T0 329Z"/>
+    ${pinos}
+    <path fill="#20483f" d="M0 287l22 26 10-9 15 16 43 10H0ZM720 305l-19 9-9-15-4 19-37 12h69Z"/>
+  </svg>`;
+}

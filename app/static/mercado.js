@@ -25,6 +25,7 @@ function rangoPorDefecto() {
   return RANGOS.find((r) => r >= 182 && dias <= r) ?? 0;
 }
 let anchoGrafico = 0;
+let anchoCompleto = 0, altoCompleto = 0;
 // Lo que se ve en el gráfico y la escala se recuerdan por dispositivo (con try/catch: sin almacenamiento valen para esta visita).
 const CLAVE_OCULTAS = 'libro.grafico.ocultas';
 const CLAVE_LOG = 'libro.grafico.log';
@@ -68,7 +69,9 @@ instalarLectura($('dg-lienzo'));
 function pintarCompleto() {
   const h = $('dg-lienzo');
   h.dataset.ocultas = ocultas.join(' ');
-  dibujarGrafico(h, $('dg-lectura'), { ...datosGrafico(), alto: h.clientHeight, tarjeta: $('dg-tarjeta'), sr: $('dg-sr') });
+  anchoCompleto = h.clientWidth;
+  altoCompleto = h.clientHeight;
+  dibujarGrafico(h, $('dg-lectura'), { ...datosGrafico(), alto: altoCompleto, tarjeta: $('dg-tarjeta'), sr: $('dg-sr') });
 }
 // (Campamento 69, idea 28) La tarjeta se abre a pantalla completa como una sola pieza: con la transición del navegador (donde existe y hay
 // movimiento), la tarjeta del gráfico crece hasta ocupar la pantalla y vuelve a su sitio al cerrar. `html[data-amplia]` le pasa el nombre
@@ -80,7 +83,14 @@ $('g-ampliar').addEventListener('click', () => {
 const cerrarCompleto = () => conTransicion(() => { amplia(false); $('d-grafico').close(); });
 $('dg-cerrar').addEventListener('click', cerrarCompleto);
 $('d-grafico').addEventListener('cancel', (e) => { e.preventDefault(); cerrarCompleto(); }); // Escape: la misma salida
-new ResizeObserver(() => { if ($('d-grafico').open) pintarCompleto(); }).observe($('dg-lienzo'));
+// Al abrir llega una notificación por el mismo tamaño que acabamos de
+// dibujar. Un giro o un salto de línea sí necesitan un trazado nuevo.
+// Los cambios de datos y rango siguen pintando aunque la caja mida igual.
+new ResizeObserver(alCuadro(() => {
+  if (!$('d-grafico').open) return;
+  const h = $('dg-lienzo');
+  if (h.clientWidth !== anchoCompleto || h.clientHeight !== altoCompleto) pintarCompleto();
+})).observe($('dg-lienzo'));
 $('d-grafico').addEventListener('close', () => {
   if ($('d-grafico').open) return;
   amplia(false);
