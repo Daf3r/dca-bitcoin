@@ -183,6 +183,7 @@ function aplicar() {
   colocarTarjetas();
   requestAnimationFrame(colocarIndicador);
   if (graficosVisible()) document.dispatchEvent(new Event('libro:mostrar-graficos'));
+  if (!porPestanas || actual === 'movimientos') document.dispatchEvent(new Event('libro:mostrar-movimientos'));
   if (historiaVisible()) refrescarHistoria();
 }
 

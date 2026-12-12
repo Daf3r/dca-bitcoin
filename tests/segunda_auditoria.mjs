@@ -34,8 +34,19 @@ try{
   await inicio.p.waitForSelector('#m-yo',{state:'attached'});
   await inicio.p.waitForFunction(()=>document.querySelector('#sk-cards').hidden);
   assert.deepEqual(pedidas.sort(),rutas.sort());
-  await inicio.cerrar();
   console.log('107 · Las tres lecturas avanzan sin lib.js y se consumen una sola vez');
+  assert.equal(await inicio.p.locator('#lista .fila').count(),0);
+  assert.equal(await inicio.p.locator('#l-ctl').getAttribute('hidden'),null);
+  for(let i=0;i<5 && await inicio.p.locator('dialog[open]').count();i++) await inicio.p.keyboard.press('Escape');
+  await inicio.p.keyboard.press('/');
+  await inicio.p.waitForSelector('#l-buscar:focus');
+  assert.ok(await inicio.p.locator('#lista .fila').count()>0);
+  await inicio.p.fill('#l-buscar','sin-coincidencias-107');
+  await inicio.p.waitForSelector('#l-sin-filtros');
+  await inicio.p.click('#l-sin-filtros');
+  await inicio.p.waitForSelector('#lista .fila');
+  await inicio.cerrar();
+  console.log('107 · Movimientos a pedido, búsqueda y regreso a la lista');
 
   // Mantener la primera composición en espera para poder girar el teléfono.
   const giro=await pagina(browser,srv.url);
