@@ -82,6 +82,14 @@ function informe() {
     fila.append(el('span',w.nombre),el('strong',sats(w.sats)),barra);
     reparto.append(fila);
   }
+  if (r.diferencias.length) {
+    const nota = el('aside', null, 'ub-revision');
+    nota.append(el('strong','Revisar el reparto al cierre'));
+    for (const w of r.diferencias) {
+      nota.append(el('p',`${w.nombre} · ${sats(w.neto)} anotados y ${sats(w.mostrado)} en el reparto al ${fechaHablada(r.hasta)}.`));
+    }
+    reparto.append(nota);
+  }
   dibujar(r.dias.length - 1);
 }
 function dibujar(i) {

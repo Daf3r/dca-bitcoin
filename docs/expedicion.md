@@ -10,9 +10,9 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 **250 de 250 ideas tienen una primera versión visible (100 %)**. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [Primeras huellas y marcapáginas](campamentos/91-recuerdos-y-atajos.md).
+**Última entrega de la app** · [Revisión del reparto](campamentos/92-revision-del-reparto.md). La tarjeta explica las diferencias de billeteras antes de abrir los movimientos.
 
-**Siguiente recorrido** · Revisar las diferencias de billeteras y cerrar las mediciones del 88.
+**Siguiente recorrido** · Rendimiento, recuperación y verificación final de la rama en el 88.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -404,6 +404,12 @@ El 83 conserva la definición de metas, el 86 los menús generales y el 89 el ma
 
 **Salida** · Probar el recorrido de ida y vuelta a una medalla y a una meta, el foco tras cerrar y las acciones disponibles al lector. Comprobar que una edición o anulación se refleje en el detalle y que ningún atajo aparezca en una sesión ajena.
 
+### 92 · Revisión del reparto
+
+Mejora independiente de las tres ampliaciones. Surge del recorrido de 60 secuencias de operaciones aleatorias. Al modificar el total, una secuencia conservó traslados que ya no cabían en el saldo.
+
+- [x] [Diferencias de billeteras](campamentos/92-revision-del-reparto.md) en Resumen y al cierre del período en el Observatorio. Acceso al detalle y regreso con el teclado. Verificación de cifras y permisos de lectura y administración.
+
 ## Construcciones propuestas
 
 | Sats | Construcción | Sats | Construcción |
@@ -461,3 +467,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 12 dic 2026 · [Cierre del 86 y del 90](campamentos/86-todo-el-libro.md). La cubierta oculta el libro al instante. La primera compra y la importación tienen acciones distintas. La entrada y los menús se adaptan al teclado, tema y tamaño de letra. Se suman los osos O2 a O5. 250/250 (+7). Van 16 originales cerrados, 1 en curso y 0 por iniciar.
 - 12 dic 2026 · [Ampliación 89](campamentos/89-el-valle-en-la-sala.md). TV2–TV5. Álbum de postales y dibujos con mando, kiosco al anochecer, pruebas a 720p, 1080p y 4K y noche simulada. Los 89 y 90 tienen sus cinco apartados. En el 91 faltan R4 y R5. Se mantienen 16 de 17 originales y 250 de 250 ideas.
 - 12 dic 2026 · Cerrado el [91](campamentos/91-recuerdos-y-atajos.md). R4 y R5 añaden huellas en Familia y la vuelta al álbum mientras esté abierto el libro. 22 comprobaciones del 91, 112 de los recorridos relacionados y tres revisiones con axe. Siguen cerrados 16 de 17 originales, con 250 de 250 ideas visibles. Las tres ampliaciones tienen 15 de 15 apartados.
+- 12 dic 2026 · Cerrado el [92](campamentos/92-revision-del-reparto.md). Se ven ambas cantidades cuando el reparto limita un saldo y se conserva el cálculo financiero. 1.784 comprobaciones de lógica, 9.036 aleatorias y 72 de interfaz. Tres revisiones con axe. Queda el 88 de los 17 originales. Las 250 ideas tienen su primera versión y están completos los 15 apartados de las tres ampliaciones.

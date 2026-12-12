@@ -296,6 +296,7 @@ const PESOS = [
   ['campamento 86: entrada y privacidad', 32],
   ['campamento 89: el álbum de la sala', 25],
   ['campamento 91: primeras huellas y marcapáginas', 25],
+  ['campamento 92: la revisión del reparto', 22],
   ['campamento 78: días en la orilla', 18],
   ['campamento 83: mapa de metas', 18],
   ['campamento 83: cumbres compartidas', 23],
@@ -10983,6 +10984,7 @@ try {
       const cifra = (sel) => p.$eval(sel, (d) => d.innerText.split(' sats')[0].trim());
       const enTarjeta = [await cifra('#ub-w'), await cifra(`#ubicacion .ub-extra dd`)];
       eq(enTarjeta, ['0', '1,656,704'], 'la tarjeta: Mi wallet en 0 y Ledger con 1,656,704');
+      ok(await p.isHidden('#ub-revision'), 'sin diferencias no se pide revisar el reparto');
       // Mi wallet: siete líneas, del más antiguo al más reciente, con el saldo corrido
       await p.click('#ubicacion .ub-ver[data-wallet="0"]'); await p.waitForTimeout(300);
       ok(await p.locator('#d-wallet[open]').count() === 1, 'detalle: tocar «Mi wallet» abre su detalle');
@@ -11037,6 +11039,13 @@ try {
         });
         await c.p.reload(); await c.p.waitForTimeout(2500); await cerrar(c.p);
         eq(await c.p.$eval('#ubicacion .ub-extra dd', (d) => d.innerText.split(' sats')[0].trim()), '1,556,704', 'recorte: tras un gasto, la tarjeta enseña a Ledger recortada al saldo');
+        const revision = c.p.locator('#ub-diferencias button');
+        ok(await revision.isVisible() && (await revision.textContent()).includes('Ledger') && (await revision.textContent()).includes('1,656,704 sats anotados · 1,556,704 en la rueda'), 'recorte: se explica la diferencia antes de abrir el detalle');
+        await revision.click();
+        await c.p.waitForSelector('#d-wallet[open]');
+        await c.p.keyboard.press('Escape');
+        await c.p.waitForFunction(() => document.activeElement?.classList.contains('ub-revisar'));
+        ok(await revision.evaluate(b => b === document.activeElement), 'recorte: al salir del detalle se vuelve al aviso');
         await c.p.click(`#ubicacion .ub-ver[data-wallet="${ledger}"]`); await c.p.waitForTimeout(300);
         const tot = (await c.p.innerText('#dw-total')).replace(/\s+/g, ' ');
         ok(/^Total 1,656,704 sats/.test(tot) && /La tarjeta enseña 1,556,704 sats/.test(tot), `recorte: el total suma las líneas y dice por qué la tarjeta enseña otra cifra («${tot}»)`);
@@ -13031,6 +13040,52 @@ try {
         await p.evaluate(()=>window.actualizarAlbum([]));
         ok(await p.isHidden('#dc-retomar') && !await p.textContent('#dc-retomar span'),'91·5 vaciar el libro borra el marcapáginas');
         eq(consola,[],'91 consola limpia');
+        await ctx.close();
+      }
+    } finally { srv.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 92: la revisión del reparto
+  await bloque(async () => {
+    const srv = await servidor('anio');
+    try {
+      for (const cuenta of [ADMIN, LECTOR]) {
+        const { p, ctx, consola } = await entrar(navegador, srv, cuenta, {
+          hora: 12, pestanas: true, viewport: { width: 320, height: 568 }, reducedMotion: 'reduce',
+        }, () => {
+          localStorage.setItem('libro.avisos.preguntado', '1');
+          localStorage.setItem('libro.madrugada', '0');
+        });
+        for (let i = 0; i < 4 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+        const saldo = await p.textContent('#s-sats');
+        const simular = activo => p.evaluate(async activar => {
+          const mod = k => import(document.querySelector('link[href^="/' + k + '.js"]').href);
+          const { S, R } = await mod('estado'), { pintarUbicacion } = await mod('reportes'), { hoyISO } = await mod('lib');
+          S.traslados = activar ? [{ id: 33, fecha: hoyISO(), sentido: 'a_wallet', wallet_id: null, sats: R.sats + 8000 }] : [];
+          pintarUbicacion();
+        }, activo);
+        await simular(true);
+        const boton = p.locator('#ub-diferencias button');
+        ok(await boton.isVisible() && (await boton.innerText()).includes('Mi wallet'), '92 · la cuenta principal también puede requerir revisión');
+        await boton.focus();
+        await simular(true);
+        ok(await boton.evaluate(b => b === document.activeElement && b.scrollWidth <= b.clientWidth + 1), '92 · redibujar conserva el foco y la explicación cabe a 320 px');
+        await boton.press('Enter');
+        await p.waitForSelector('#d-wallet[open]');
+        ok((await p.innerText('#dw-total')).includes('La tarjeta enseña'), '92 · el detalle identifica el recorte');
+        await p.keyboard.press('Escape');
+        await p.waitForFunction(() => document.activeElement?.classList.contains('ub-revisar'));
+        await p.click('#pestanas [data-pestana="graficos"]');
+        await p.click('#ob-atajo');
+        const nota = p.locator('#ob-reparto .ub-revision');
+        ok(await nota.isVisible() && (await nota.innerText()).includes('en el reparto al'), '92 · el informe indica el día de corte');
+        ok(await nota.evaluate(e => e.scrollWidth <= e.clientWidth + 1), '92 · la explicación del cierre cabe en el informe');
+        await p.click('#ob-cerrar');
+        await p.click('#pestanas [data-pestana="resumen"]');
+        await simular(false);
+        ok(await p.isHidden('#ub-revision') && await boton.count() === 0, '92 · al cuadrar desaparecen los avisos y las cifras anteriores');
+        eq(await p.textContent('#s-sats'), saldo, '92 · el saldo del libro nunca cambió');
+        eq(consola, [], '92 · consola limpia');
         await ctx.close();
       }
     } finally { srv.parar(); }

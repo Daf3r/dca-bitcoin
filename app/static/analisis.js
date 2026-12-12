@@ -1,7 +1,7 @@
 // 85 · Un único corte para las curvas, el calendario, el informe y el CSV.
 // El saldo y el costo llegan de resumen(). Nunca se vuelve a restar la
 // comisión de un traslado, ya contabilizada como gasto por el servidor.
-import { sumarDias, sumarMeses, trasladosEfectivos, ubicacionSats } from './lib.js';
+import { sumarDias, sumarMeses, trasladosEfectivos, revisarUbicacion } from './lib.js';
 
 const valida = (f) => /^\d{4}-\d\d-\d\d$/.test(f) && Number.isFinite(Date.parse(f)) && new Date(f).toISOString().slice(0,10) === f;
 const intervalo = (a,b) => valida(a) && valida(b) && a >= '2009-01-03' && a <= b && b <= '9998-12-31' && Date.parse(b)-Date.parse(a) <= 36600*864e5;
@@ -52,8 +52,8 @@ export function informePeriodo({ items, traslados, wallets, historico, precio, d
     corte.ventas += ventas;
     corte.comisiones += comisiones;
   }
-  const ubicacion = ubicacionSats(trasladosEfectivos(movimientos, vistos), saldo, wallets);
-  return { ...corte, desde, hasta, inicial, saldo, dias, ubicacion };
+  const { ubicacion, diferencias } = revisarUbicacion(trasladosEfectivos(movimientos, vistos), saldo, wallets);
+  return { ...corte, desde, hasta, inicial, saldo, dias, ubicacion, diferencias };
 }
 
 /** Compra bruta en centavos, comisión en puntos básicos y cierre en USD

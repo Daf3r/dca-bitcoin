@@ -34,6 +34,13 @@ const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
   const datos = { items: resumen(compras, 100000, '2026-03-01').items, traslados, wallets: [{ id: 7, nombre: 'privada' }],
     historico: [['2026-02-04', 100000]], precio: null, desde: '2026-02-01', hasta: '2026-02-04', hoy: '2026-03-01' };
   const r = informePeriodo(datos);
+  eq(r.diferencias, [], '92 · la comisión entre wallets cuadra con su gasto');
+  const desajuste = {...datos,traslados:[...traslados,{id:7,sentido:'a_wallet',wallet_id:7,fecha:'2026-02-03',sats:20000}]};
+  const presentar = informePeriodo(desajuste);
+  eq(presentar.diferencias,[{id:7,nombre:'privada',neto:70000,mostrado:60000}],'92 · la revisión incluye el traslado aunque la rueda alcance el límite');
+  eq(informePeriodo({...desajuste,hasta:'2026-02-02'}).diferencias,[],'92 · sin diferencias antes del traslado');
+  eq(informePeriodo({...desajuste,hasta:'2026-03-01'}).diferencias,[],'92 · el saldo del día de cierre determina la revisión');
+  eq(csvInforme(presentar.dias),csvInforme(r.dias),'92 · el aviso no altera el saldo ni el archivo');
   eq([r.inicial,r.entradas,r.salidas,r.saldo], [200000,100000,90300,209700], '85 · el mes empieza con los sats de enero');
   eq([r.comisiones,r.compras,r.ventas,r.aportado,r.diasActivos], [300,1,2,100,3], '85 · la comisión ya estaba en las salidas');
   eq([r.ubicacion.wallet,r.ubicacion.exchange,...r.ubicacion.partes.map((w) => w.sats)], [199700,10000,149700,50000], '85 · custodia al corte, no al día de hoy');
@@ -568,6 +575,14 @@ eq([walletNeto([tr(5), tr(2, 'a_exchange')]), walletNeto(null)], [3, 0], 'wallet
 // Varias wallets (idea 156): cada una cuenta lo suyo, nunca negativo, y entre todas nunca más que el saldo
 const trw = (sats, wallet_id = null, sentido = 'a_wallet') => ({ sats, sentido, wallet_id });
 const lw = [{ id: 7, nombre: 'Ledger' }, { id: 9, nombre: 'Trezor' }];
+{
+  const traslados = [trw(500,9),trw(100,null,'a_exchange'),trw(300,7)];
+  const {ubicacion,diferencias} = L69.revisarUbicacion(traslados,700,lw);
+  eq(ubicacion.partes.map(w=>w.sats),[0,300,400],'92 · se conserva el orden de la rueda');
+  eq(diferencias.map(d=>[d.id,d.neto,d.mostrado]),[[0,-100,0],[9,500,400]],'92 · dos errores opuestos no se cancelan');
+  eq(L69.revisarUbicacion([],0).diferencias,[],'92 · sin avisos en una cuenta vacía');
+  eq(L69.revisarUbicacion([trw(54)],0).diferencias[0].neto,54,'92 · el saldo cero también puede necesitar revisión');
+}
 const uw = ubicacionSats([trw(500), trw(300, 7), trw(100, 9), trw(50, 7, 'a_exchange')], 2000, lw);
 eq([uw.wallet, uw.exchange, uw.pctWallet, uw.partes.map((p) => [p.id, p.nombre, p.sats])], [850, 1150, 42.5, [[0, 'Mi wallet', 500], [7, 'Ledger', 250], [9, 'Trezor', 100]]], 'cada wallet con su nombre y sus sats; la principal primero');
 eq(ubicacionSats([trw(600), trw(400, 7)], 700, lw).partes.map((p) => p.sats), [600, 100], 'si el total pasa del saldo, se recorta en orden (la principal primero)');

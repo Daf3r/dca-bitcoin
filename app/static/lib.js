@@ -888,17 +888,36 @@ export const nombreWallet = (wallets, id) => ((id ?? 0) === 0 ? 'Mi wallet' : ((
  * @returns {{ wallet: number, exchange: number, pctWallet: number, hay: boolean, partes: { id: number, nombre: string, sats: number }[] }}
  */
 export function ubicacionSats(traslados, saldo, wallets = []) {
+  return revisarUbicacion(traslados, saldo, wallets).ubicacion;
+}
+/**
+ * La rueda conserva sus límites. La revisión permite explicar cada cifra
+ * recortada, incluso cuando dos diferencias de signo opuesto se compensan.
+ * @param {Traslado[]|null|undefined} traslados
+ * @param {number} saldo
+ * @param {{id:number,nombre:string}[]} [wallets]
+ */
+export function revisarUbicacion(traslados, saldo, wallets = []) {
   // Cada wallet cuenta lo suyo (nunca negativo) y, entre todas, nunca más que el saldo; si sobra, se recorta en orden (la principal primero).
-  const ids = [...new Set(piernas(traslados).map((p) => p.wallet))].sort((a, b) => a - b);
+  /** @type {Map<number, number>} */
+  const netos = new Map();
+  for (const p of piernas(traslados)) netos.set(p.wallet,(netos.get(p.wallet) ?? 0) + p.sats);
+  const ids = [...netos.keys()].sort((a, b) => a - b);
+  /** @type {{id:number,nombre:string,neto:number,mostrado:number}[]} */
+  const diferencias = [];
   let resto = Math.max(0, saldo);
   const partes = ids.map((id) => {
-    const sats = Math.min(resto, Math.max(0, walletNetoDe(traslados, id)));
+    const neto = netos.get(id) ?? 0;
+    const sats = Math.min(resto, Math.max(0, neto));
+    const nombre = nombreWallet(wallets, id);
+    if (sats !== neto) diferencias.push({ id, nombre, neto, mostrado:sats });
     resto -= sats;
-    return { id, nombre: nombreWallet(wallets, id), sats };
+    return { id, nombre, sats };
   });
   const wallet = partes.reduce((a, p) => a + p.sats, 0);
   const exchange = Math.max(0, saldo - wallet);
-  return { wallet, exchange, pctWallet: saldo > 0 ? (wallet / saldo) * 100 : 0, hay: (traslados ?? []).length > 0, partes };
+  const ubicacion = { wallet, exchange, pctWallet: saldo > 0 ? (wallet / saldo) * 100 : 0, hay: (traslados ?? []).length > 0, partes };
+  return { ubicacion, diferencias };
 }
 
 /**
