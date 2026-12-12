@@ -29,6 +29,10 @@ try{
         await tecla('Enter');
         await p.waitForSelector('[data-sala-pieza]');
         const ultimo=await p.innerText('#tvm-cuenta');
+        if(tipo==='partitura'){
+          assert.match(await p.innerText('#tv-marco .tvm-k'),/pauta 4 de 4/i);
+          assert.equal(await p.locator('.tvm-oso svg').count(),1);
+        }
         assert.notEqual(await p.innerText('#tvm-desc'),rotulo);
         await tecla('ArrowRight');
         assert.match(await p.innerText('#tvm-cuenta'),/^1 \/ /);
@@ -43,6 +47,7 @@ try{
           assert.deepEqual(r,[]);
         }
         await tecla('Escape');
+        assert.equal(await p.locator('#tv-marco .dh-horizonte,.tvm-oso').count(),0);
         assert.equal(await p.innerText('#tvm-desc'),rotulo);
         assert.equal(await p.innerText('#tvm-cuenta'),pagina);
         assert.ok(await p.locator('html[data-sala-pausa]:not([data-sala-pieza])').count());

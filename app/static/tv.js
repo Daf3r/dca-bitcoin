@@ -1,4 +1,5 @@
 import { $, R, S } from './estado.js';
+import { fondoGaleria, osoGaleria, recortePauta } from './arte-historia.js';
 import { pose } from './arte-osos-poses.js';
 import { chocan, corrimientoReloj, derivaTele, dibujosListos, entero, fechaCorta, fechaEscrita, hoyISO, medianocheSV, modoTele, muestrasSismo, rejilla, riel, sitioLibre, tarjetaFiesta, textoReloj, usd } from './lib.js';
 import { sismografo } from './arte.js';
@@ -536,11 +537,27 @@ function recorrerObra(paso) {
   sala.pieza = (sala.pieza + paso + n) % n;
   const i = sala.pieza;
   $('tvm-lienzo').innerHTML = obra.dibujar(obra.tipo === 'tronco' ? obra.lista[i].anio : i);
+  if (obra.tipo==='partitura') {
+    const p = recortePauta(obra.fig,i);
+    $('tvm-lienzo').firstElementChild.setAttribute('viewBox',`0 ${p.y} 320 ${p.alto}`);
+    $('tv-marco').querySelector('.tvm-k').textContent = `Pauta ${p.j+1} de ${p.n}`;
+  }
   $('tvm-desc').textContent = detalleDe(obra,i,true);
   $('tvm-cuenta').textContent = `${i+1} / ${n}`;
 }
 
 function controlesObra(dentro) {
+  const marco = $('tv-marco');
+  if (dentro) {
+    marco.insertAdjacentHTML('afterbegin', fondoGaleria());
+    if (sala.obra.tipo === 'partitura') {
+      marco.insertAdjacentHTML('beforeend','<div class="tvm-oso" aria-hidden="true">'+osoGaleria('partitura')+'</div>');
+    }
+  } else {
+    if (marco.querySelector('.tvm-oso')) marco.querySelector('.tvm-k').textContent = 'Historia del libro';
+    marco.querySelector('.tvm-oso')?.remove();
+    marco.querySelector('.dh-horizonte')?.remove();
+  }
   raiz.toggleAttribute('data-sala-pieza',dentro);
   $('tvm-explorar').hidden = dentro || !sala?.obra?.lista.length;
   $('tvm-pausa').hidden = dentro;
