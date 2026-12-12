@@ -1,14 +1,22 @@
 import { osoPortada } from './arte-portada.js';
-import { dibujarMontana } from './montana.js';
+import { abrirMontana, dibujarMontana } from './montana.js';
 import { instalarParallax } from './parallax.js';
 
 const $ = (id) => document.getElementById(id);
 const host = $('montana');
-const pintar = () => dibujarMontana(host, { sats: 0, meta: 1e5, inicio: 0, techo: 40 });
-pintar();
-instalarParallax();
-let ancho = host.clientWidth, alto = host.clientHeight;
-new ResizeObserver(() => { if (host.clientWidth !== ancho || Math.abs(host.clientHeight - alto) > 2) { ancho = host.clientWidth; alto = host.clientHeight; pintar(); } }).observe(host);
+const opciones = { sats: 0, meta: 1e5, inicio: 0, techo: 40 };
+// El formulario funciona desde el primer cuadro. La portada recibe las
+// medidas del observador sin provocar otro cálculo del diseño al arrancar.
+let ancho = 0, alto = 0;
+new ResizeObserver(([entrada]) => {
+  const w = Math.round(entrada.contentRect.width), h = Math.round(entrada.contentRect.height);
+  if (!w || !h || (ancho === w && Math.abs(alto - h) <= 2)) return;
+  const primera = !ancho;
+  ancho = w;
+  alto = h;
+  if (!primera) dibujarMontana(host,opciones);
+  else abrirMontana(host,opciones).then(instalarParallax);
+}).observe(host);
 
 const form = $('f-login');
 $('l-oso').innerHTML = osoPortada();

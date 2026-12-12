@@ -225,8 +225,14 @@ export function actualizarGraficos() {
   if (pendiente) return;
   pintarSatsDolar();
   pintarVistas();
-  pintarMercado();
-  pintarValor();
+  pintarCurvasVisibles();
+}
+function pintarCurvasVisibles() {
+  // En la navegación por pestañas, preparar solo la curva que se va a
+  // leer. En vista continua siguen disponibles ambas lecturas de apoyo.
+  const todas = !$('principal').dataset.pestana;
+  if (todas || vista === 'precio' || $('d-grafico').open) pintarMercado();
+  if (todas || vista === 'valor') pintarValor();
 }
 document.addEventListener('libro:mostrar-graficos', () => {
   if (pendiente) actualizarGraficos();
@@ -250,7 +256,7 @@ $('vistas').addEventListener('click', (e) => {
   if (!b) return;
   vista = b.dataset.vista;
   guardar(CLAVE_VISTA, vista === 'precio' ? '' : vista);
-  conTransicion(() => { pintarVistas(); pintarValor(); pintarMercado(); });
+  conTransicion(() => { pintarVistas(); pintarCurvasVisibles(); });
 });
 instalarEscalera($('c-lienzo'));
 instalarEscalera($('s-lienzo'));

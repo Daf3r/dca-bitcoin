@@ -1,6 +1,6 @@
 # Segunda expedición · Del 93 al 107
 
-**14 de 15 cerrados · 1 pendientes.** La [primera expedición](expedicion.md) terminó los campamentos 72–92 y se entrega en el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154). Esta etapa incluye las correcciones hasta `2a3a6b1` en `rediseno/segunda-expedicion`. Los cambios de esta rama quedan fuera del PR.
+**14 de 15 cerrados · 1 pendientes.** La [primera expedición](expedicion.md) terminó los campamentos 72–92. Daf3r fusionó el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154) el 12 de diciembre de 2026. El contenido de `main` en `0291241` coincide con `2a3a6b1`. La segunda etapa se mantiene en `rediseno/segunda-expedicion`.
 
 La prueba de cada idea empieza en el tamaño en que la verá la familia. Un oso debe poder reconocerse en el sendero con el teléfono en la mano. En la tele, interesa seguir una historia desde el sofá. En el libro, tiene prioridad encontrar una cifra, entenderla y volver al mismo punto.
 
@@ -72,6 +72,9 @@ Estas propuestas quedan fuera del recuento de 15. Antes de incorporarlas, compar
 - **114 · Libro de muestra para capturas.** Automatizar las cinco vistas de portafolio con el servidor temporal de pruebas, dos cuentas ficticias y servicios de precio y red simulados. Capturar el panel diurno, el resumen nocturno, las metas, el Observatorio y el anuario. Esperar fuentes, gráficos y cierre de avisos. Comprobar recortes, nombres, metadatos y dimensiones antes de entregar los PNG. Mantener esta herramienta fuera de la imagen de producción.
 - **115 · Animaciones que responden al segundo toque.** Extender el control de la laguna a las interacciones con el tren, las campanas y los animales. Abrir el libro, dejar terminar la entrada, activar el gesto dos veces y comprobar la posición y la opacidad de la figura en plena acción. Repetir después de ocultar la pestaña y volver. Con movimiento reducido, verificar que cada acción tenga una respuesta visible y comprensible.
 
+- **116 · Guardado tras una desconexión.** Simular que el servidor escribe y la respuesta se pierde. Estudiar una clave de idempotencia por envío y comprobar compras, ventas y traslados por separado. Debe seguir siendo posible anotar dos compras legítimas de igual monto el mismo día.
+- **117 · El valle en aparatos reales.** Repetir el recorrido en un iPhone con Safari, un Android de poca memoria y un televisor. Medir la primera interacción, la pausa y el regreso desde segundo plano, la lectura a distancia y la respuesta del mando. Separar en los resultados el hardware real de la emulación.
+
 ### Referencia de captura para el 114
 
 El ensayo del 12 de diciembre usó el escenario `anio` con 52 compras ficticias, una base temporal y las cuentas Luna y Ana. Conservar el mismo libro en todas las tomas. El saldo del panel y del anuario debe coincidir. El Observatorio incluye los doce meses previos y el anuario empieza el 1 de enero.
@@ -87,6 +90,8 @@ El ensayo del 12 de diciembre usó el escenario `anio` con 52 compras ficticias,
 Esperar a que terminen el desplazamiento y la subida. Comprobar que el diálogo y su fondo se hayan dibujado completos. Guardar los PNG sin marco y revisar los datos de los archivos antes de compartirlos. Para la variante animada, usar el resumen móvil a escala 2 durante seis segundos a 30 fotogramas por segundo. Dejar que el oso llegue al destino antes de tocar el agua. El WebP debe poder leerse desde el primer fotograma y mostrar el salto completo.
 
 ## Bitácora
+
+- **12 dic 2026 · La primera expedición en main.** Pasaron las [pruebas tras la fusión](https://github.com/Daf3r/dca-bitcoin/actions/runs/48997304818) y el [flujo de versión](https://github.com/Daf3r/dca-bitcoin/actions/runs/48997304967) creó la etiqueta `v2026.12.12-1`. El repositorio documenta un despliegue manual con Docker Compose. No se verificó la versión servida por Vultr.
 
 - **106 · Paseo nocturno.** El cuaderno revela un sendero de luciérnagas, una cabaña y un tecolote. Se puede retomar durante la sesión y funciona con toque, teclado o movimiento reducido. Las anotaciones del cuaderno siguen siendo voluntarias.
 

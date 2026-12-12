@@ -154,7 +154,10 @@ export function montarSierra(host, geo) {
   }
   host.removeAttribute('data-motor');
   vista = { host, geo };
-  queueMicrotask(sincronizar);
+  // Evitar que crear el contexto WebGL prolongue la misma tarea que
+  // compone el SVG. Al redibujar, un motor listo sigue el mismo fotograma.
+  if (!motor && !iniciando && !error && modo !== 'pixi') setTimeout(sincronizar,0);
+  else queueMicrotask(sincronizar);
 }
 
 // 96 · Si el tren está a mitad del puente se deja terminar el cruce.

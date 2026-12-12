@@ -194,12 +194,9 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   if (punto) fijar(est, punto, false); else if (tarjeta) { tarjeta.hidden = true; tarjeta.dataset.modo = ''; }
   if (primeraVez && !sinMovimiento()) {
     const p = host.querySelector('.g-linea');
-    const L = p.getTotalLength();
-    p.style.strokeDasharray = `${L} ${L}`;
-    p.style.strokeDashoffset = L;
-    p.getBoundingClientRect();
-    p.style.transition = 'stroke-dashoffset 1.3s cubic-bezier(0.6, 0, 0.2, 1)';
-    p.style.strokeDashoffset = 0;
+    // Longitud normalizada en el SVG. La animación no necesita forzar dos cálculos de estilo.
+    p.setAttribute('pathLength','1');
+    p.classList.add('curva-entrada');
   }
   primeraVez = false;
 }

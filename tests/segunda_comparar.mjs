@@ -25,6 +25,7 @@ assert.ok(csv.includes('A,2026-02-02,0.00,0,500,500,299500,,\r\n'));
 const browser=await chromium.launch(), srv=await servidor('mil');
 try{
   const {p,abrir,foto,cerrar}=await pagina(browser,srv.url,{width:390,height:850,tema:'oscuro',lector:true});
+  await p.clock.install({time:new Date('2026-12-12T18:00:00Z')});
   await abrir();
   await p.click('#pestanas [data-pestana="graficos"]');
   await p.click('#ob-atajo');

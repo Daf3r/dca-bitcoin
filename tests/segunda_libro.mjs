@@ -17,6 +17,7 @@ const browser=await chromium.launch();
 const srv=await servidor('mil');
 try{
   const {p,abrir,foto,cerrar}=await pagina(browser,srv.url,{width:390,tema:'oscuro'});
+  await p.clock.install({time:new Date('2026-12-12T18:00:00Z')});
   await abrir();
   await p.click('#t-ruta');
   await p.click('#ru-cumbres');

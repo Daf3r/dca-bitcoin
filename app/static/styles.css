@@ -9266,3 +9266,13 @@ button#m-fauna[data-noche]::after {
 @keyframes fa-rumbo { to { transform:translate(12px,-8px); opacity:.68; } }
 @keyframes fa-encender { from { opacity:.12; } }
 @keyframes fa-rama { from { transform:translate(10px,-27px); opacity:0; } 70% { transform:translateY(4px); } }
+
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-efectos="ninguno"]) .curva-entrada {
+    animation:curva-entrada 1.3s cubic-bezier(.6,0,.2,1);
+  }
+}
+@keyframes curva-entrada {
+  from { stroke-dasharray:1 1; stroke-dashoffset:1; }
+  to { stroke-dasharray:1 1; stroke-dashoffset:0; }
+}
