@@ -6,13 +6,13 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**1 de 17 campamentos cerrado** · El 77 completó su prueba de salida en Chromium. Quedan 16 originales, con 10 en curso (72–76, 78–80, 83 y 88) y 6 por iniciar (81, 82 y 84–87). Las [dos ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
+**1 de 17 campamentos cerrado** · El 77 completó su prueba de salida en Chromium. Quedan 16 originales, con 11 en curso (72–76, 78–80, 83, 84 y 88) y 5 por iniciar (81, 82 y 85–87). Las [dos ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
-**84 de 250 ideas tienen una primera versión visible (33,6 %)**. Faltan 166. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
+**89 de 250 ideas tienen una primera versión visible (35,6 %)**. Faltan 161. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · El [77](campamentos/77-familia-y-mapa.md#cierre-del-77) pasa de 23 a 25 con la ropa de fiesta (107) y la nieve sobre el pelaje (108). Se revisaron las poses y los encuadres de la cumbre. El 88 conserva la comprobación en hardware físico.
+**Última entrega de la app** · El [álbum del valle](campamentos/84-album-del-valle.md) añade cuatro ideas al 84. El 78 suma el movimiento de las orejas. Se completa O1 del 90 y se recupera el brillo del indicador de la barra móvil.
 
-**Siguiente recorrido** · Historia (84) con el oso cronista (90), seguida de nuevas rutinas del 78.
+**Siguiente recorrido** · Línea de tiempo, cartas y medallas del 84. Sigue el 78 con los juegos de los osos.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -28,13 +28,13 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | 75 · Bosques | 7/20 | 13 | Atlas de especies, viento compartido y crecimiento | Cada árbol de compra conserva su identidad al rotar el teléfono y cambiar la estación. |
 | 76 · Cuenca | 8/20 | 12 | Lago, río y cascadas, shader de reflejo y ondas | Las corrientes conectan, el reflejo sigue la hora y un toque no interfiere con el scroll. |
 | 77 · La familia | 25/25 | 0 | Modelo de personaje por piezas, expresiones y versiones pequeñas | Aprobar una hoja de poses a tamaño real y ampliada. Repetir la matriz de la cumbre. |
-| 78 · Rutinas | 8/25 | 17 | Animación articulada, horarios y comportamiento por personaje | En un día simulado caminan, descansan y se encuentran sin atravesar casas ni teletransportarse. |
+| 78 · Rutinas | 9/25 | 16 | Animación articulada, horarios y comportamiento por personaje | En un día simulado caminan, descansan y se encuentran sin atravesar casas ni teletransportarse. |
 | 79 · El pueblo | 7/20 | 13 | Arquitectura modular y hogar personalizable E6 | Ningún edificio tapa el camino. Mantener las puertas y ventanas alineadas con sus habitantes. |
 | 80 · Fauna | 3/15 | 12 | Trayectorias, avistamientos y secretos E8 | Los animales respetan su hábitat, la hora y el presupuesto de movimiento del director. |
 | 81 · El cielo | 0/20 | 20 | Luz, partículas, estaciones y clima | Simular el año salvadoreño completo. Respetar canícula, noche y preferencias de movimiento. |
 | 82 · Calendario | 0/15 | 15 | Actos culturales y familiares, eventos de Bitcoin | Recorrer las 15 fechas y sus coincidencias. Verificar transiciones de medianoche en El Salvador. |
 | 83 · Expedición | 1/15 | 14 | Metas y cámara E5, sendero vectorial y refugios | Cruzar dos hitos con una compra, editarla y anularla. Poder saltar la celebración. |
-| 84 · Memoria | 0/10 | 10 | Valle persistente E1, álbum y recuerdos | Reconstruir una fecha desde datos de prueba y restaurar una copia con los mismos recuerdos. |
+| 84 · Memoria | 4/10 | 6 | Valle persistente E1, álbum y recuerdos | Reconstruir una fecha desde datos de prueba y restaurar una copia con los mismos recuerdos. |
 | 85 · Observatorio | 0/10 | 10 | Red E3, gráficos SVG, análisis DCA y simulación | Comparar resultados con cuentas manuales. Mostrar origen y antigüedad de datos y falta de conexión. |
 | 86 · Todo el libro | 0/9 | 9 | HTML, CSS, iconografía, navegación, formularios y privacidad | Recorrer todos los flujos por teclado a 320 px, con zoom y temas claro y oscuro. |
 | 87 · Tocarlo y escucharlo | 0/1 | 1 | Interacciones E4, audio E7 y modo ambiental | Audio apagado al inicio. Acciones equivalentes por teclado. Salir del modo ambiental en un paso. |
@@ -174,7 +174,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 - [x] Marcha articulada y pedaleo del panadero en la calle
 
 - [x] 111 · Respiración
-- [ ] 112 · Orejas
+- [x] 112 · Orejas
 - [x] 113 · Miradas
 - [ ] 114 · Seguir un pájaro
 - [ ] 115 · Juegos
@@ -306,11 +306,11 @@ Primeras visitas a las copas del bosque en la versión acelerada. Falta ampliar 
 ### Campamento 84
 
 - [ ] 231 · Línea temporal
-- [ ] 232 · Álbum
-- [ ] 233 · Postales anuales
-- [ ] 234 · Recuerdos de compra
+- [x] 232 · Álbum
+- [x] 233 · Postales anuales
+- [x] 234 · Recuerdos de compra
 - [ ] 235 · Cápsulas
-- [ ] 236 · Resumen anual animado
+- [x] 236 · Resumen anual animado
 - [ ] 237 · Medallas
 - [ ] 238 · Osos personalizados
 - [ ] 239 · Árbol familiar
@@ -384,7 +384,7 @@ Partir del [modo TV](campamentos/21b-tele-de-la-sala.md) y [sus encuadres](campa
 
 Un gesto junto a una acción real. Aprovechar el modelo del 77, los iconos que ya existen y las pausas del 78. Evitar repetir la familia junto a cada cifra o añadir otra entrada a «Ver valle».
 
-- [ ] O1 · Historia. El cronista pasa las páginas de las postales anuales del 84. En un libro vacío se conserva el oso de la mochila.
+- [x] O1 · Historia. El cronista pasa las páginas de las postales anuales del 84. En un libro vacío se conserva el oso de la mochila.
 - [ ] O2 · Gráficos. Un observador con su telescopio acompaña la selección de un periodo y deja libre el área de datos.
 - [ ] O3 · Movimientos. Un archivista señala cómo volver a la lista cuando ningún movimiento coincide con los filtros.
 - [ ] O4 · Billeteras. El cuidador acompaña la primera asignación y el estado vacío. Sin direcciones ni saldos en la ilustración.
@@ -426,3 +426,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 11 dic 2026 · Campamento 88. [Lluvia por grupos](campamentos/88-rendimiento-del-valle.md#lluvia-por-grupos). Las veinte gotas comparten cinco animaciones de caída. Se mantienen los modos de teléfono y tele.
 - Próximo recorrido · Refugio en el corredor de la plaza, balcones, gestos de los oseznos y cruce de la mariposa. Sigue pendiente la batería completa del 88, incluida la revisión en teléfonos físicos.
 - 11 dic 2026 · [Cierre del 77](campamentos/77-familia-y-mapa.md#cierre-del-77). El trío lleva bordados, los vecinos cambian de ropa y la nieve se posa en la cumbre. 84/250 (+2), 16 campamentos originales pendientes. Se abrieron las fichas del 89 (tele) y del 90 (osos en el libro). Continúa el álbum del 84.
+- 11 dic 2026 · Campamentos 78, 84, 86 y 90. [El álbum del valle](campamentos/84-album-del-valle.md) reúne las postales, el bosque por meses y el acceso al día de la película. El cronista es el primer papel nuevo del 90. Se recuperó la luz del farol de la navegación. 89/250 (+5), 16 campamentos originales pendientes.

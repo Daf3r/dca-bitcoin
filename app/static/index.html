@@ -101,6 +101,7 @@
 <link rel="modulepreload" href="/bautizo.js">
 <link rel="modulepreload" href="/cumple.js">
 <link rel="modulepreload" href="/arte-historia.js">
+<link rel="modulepreload" href="/arte-postal.js">
 <link rel="modulepreload" href="/arte-sellos.js">
 <link rel="modulepreload" href="/medir.js">
 <link rel="modulepreload" href="/pelicula.js">
@@ -589,6 +590,36 @@
         <div><dt>Semanas</dt><dd><b id="dh-c-semanas"></b><small id="dh-c-racha"></small></dd></div>
         <div><dt>Medallas</dt><dd><b id="dh-c-medallas"></b><small id="dh-c-sellos"></small></dd></div>
       </dl>
+      <section id="dh-album" class="dh-album" aria-labelledby="dh-album-t" hidden>
+        <div id="dh-postal" class="dh-postal" aria-hidden="true"></div>
+        <div class="dh-hoja">
+          <header>
+            <div>
+              <h3 id="dh-album-t">Álbum del valle</h3>
+              <p id="dh-anio"></p>
+            </div>
+            <div class="dh-pasos" id="dh-hojear" role="group" aria-label="Cambiar de año">
+              <button type="button" class="dh-paso ant" id="dh-previo" aria-label="Año anterior"></button>
+              <button type="button" class="dh-paso sig" id="dh-proximo" aria-label="Año siguiente"></button>
+            </div>
+          </header>
+          <p id="dh-balance" role="status" aria-atomic="true"></p>
+          <div id="dh-recuerdos" class="dh-recuerdos">
+            <label for="dh-fecha">Días de compra</label>
+            <select id="dh-fecha"></select>
+            <button type="button" id="dh-revivir" class="secundario"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reproducir"/></svg>Ver ese día</button>
+          </div>
+        </div>
+        <details class="dh-bosque" id="dh-bosque">
+          <summary>
+            <svg viewBox="0 0 36 28" width="36" height="28" aria-hidden="true"><path d="M1 24l5-8H3L9 6l6 10h-3l5 8ZM19 24l6-10h-3l6-10 6 10h-3l5 10Z" fill="#4a9b86"/><path d="M7 26l7-11h-4l8-14 8 14h-4l7 11Z" fill="currentColor"/><path d="M17 15h2v13h-2Z" fill="#efa54d"/></svg>
+            <span id="dh-bosque-t">El bosque del año</span>
+          </summary>
+          <p id="dh-bosque-d">Cada pino crece con los sats comprados ese mes. Elige uno para volver a su última compra.</p>
+          <div id="dh-pinos" role="group" aria-labelledby="dh-bosque-t" aria-describedby="dh-bosque-d"></div>
+          <p id="dh-mes" role="status" aria-atomic="true"></p>
+        </details>
+      </section>
       <!-- La cordillera de los años: un pico por año, tan alto como los sats que se sumaron ese año; el de este año, en naranja. -->
       <p class="dh-cord-k" id="dh-cord-k" aria-hidden="true">Sats sumados cada año</p>
       <div class="dh-cordillera" id="dh-cordillera" role="img" aria-label=""></div>

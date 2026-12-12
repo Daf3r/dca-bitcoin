@@ -49,20 +49,25 @@ const chispa = (x, y, r) => [[x, y - r], [x + r * 0.26, y - r * 0.26], [x + r, y
  * del cuerpo: va en `pl.aparte` (el brazo que saluda, que se mueve solo). `sueno`: de madrugada cierra los ojos y le salen sus zetas
  * (el que está despierto); `cumple`: el gorrito del grande en vez del gorro de Navidad. Devuelve { tono: [puntos…] }.
  */
-function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true, sueno = true, cumple = false, botas = false } = {}) {
+function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true, sueno = true, cumple = false, botas = false, orejas = false } = {}) {
   const pl = { aparte: {} };
   const add = (tono, pts, a = pl) => sumar(a, tono, pts);
   const cab = (pts) => (cabeza ? girar(pts, cabeza) : pts);
   // Orejas, mejillas y almohadillas cambian con la postura. Las orejas
   // acompañan el giro de cabeza y los pies se quedan en el suelo.
   const { piezas, cara, interior } = familia[quien];
-  for (const pts of [...interior, ...cara.mejillas]) add('hocico', cab(pts));
+  // En los primeros planos, el cuarto dato de la pieza identifica la oreja.
+  // Su forro y su contorno giran juntos, desde la base junto a la sien.
+  if (orejas) pl.orejas = [{}, {}];
+  const plano = (lado) => orejas && lado ? pl.orejas[lado < 0 ? 0 : 1] : pl;
+  interior.forEach((pts, i) => add('hocico', cab(pts), plano(i ? 1 : -1)));
+  for (const pts of cara.mejillas) add('hocico', cab(pts));
   if (botas) {
     for (const pts of BOTAS) add('palo', pts);
     for (const pts of SUELAS) add('rasgos', pts);
     for (const pts of LAZOS) add('hocico', pts);
   } else for (const pts of detalles) add('hocico', pts);
-  for (const [tono, pts, gira] of piezas) add(tono, gira ? cab(pts) : pts);
+  for (const [tono, pts, gira, lado] of piezas) add(tono, gira ? cab(pts) : pts, plano(lado));
   for (const [tono, pts] of ROPA[quien] || []) add(tono, pts);
   // En la lámina, los rombos se calan en el propio peto. El cuello y
   // el pañuelo de los otros dos se enseñan con el calendario.
@@ -116,9 +121,16 @@ const d = (lista) => lista.map((pts) => `M${pts.map(([x, y]) => `${f1(x)} ${f1(y
 function grupo(quien, pl, x = 0, y = 0, s = ESCALA[quien]) {
   const T = (lista) => lista.map((pts) => pts.map(([px, py]) => [x + px * s, y + py * s]));
   const todos = [];
-  const trazos = (planos) => TONOS.filter((t) => planos[t]).map((t) => { const pts = T(planos[t]); todos.push(...pts.flat()); return `<path class="oso-${t}${CLASE_TONO[t] ?? ''}" d="${d(pts)}"/>`; }).join('');
+  const trazos = (planos) => TONOS.filter((t) => planos[t]).map((t) => {
+    const pts = T(planos[t]);
+    todos.push(...pts.flat());
+    // Solo ocultar los ojos despiertos cuando hay una segunda expresión.
+    const extra = t === 'ojos' && !planos['ojos-zz'] ? '' : (CLASE_TONO[t] ?? '');
+    return `<path class="oso-${t}${extra}" d="${d(pts)}"/>`;
+  }).join('');
+  const orejas = (pl.orejas ?? []).map((o, i) => `<g class="oso-oreja oso-oreja-${i ? 'd' : 'i'}">${trazos(o)}</g>`).join('');
   const aparte = pl.aparte ? trazos(pl.aparte) : '';
-  return { svg: `<g class="oso oso-${quien}">${trazos(pl)}${aparte ? `<g class="oso-saluda">${aparte}</g>` : ''}</g>`, pts: todos };
+  return { svg: `<g class="oso oso-${quien}">${orejas}${trazos(pl)}${aparte ? `<g class="oso-saluda">${aparte}</g>` : ''}</g>`, pts: todos };
 }
 
 // (Campamento 28) Lo que se planta al lado, del lado de la sombra, y se enseña según el día: el paraguas de las tardes de lluvia y la
@@ -233,6 +245,18 @@ const POSES = {
 };
 /** Los nombres de las poses, en el orden de la guía. */
 export const NOMBRES_POSES = Object.keys(POSES);
+
+// El cronista se sienta detrás del escritorio de la postal. Los antebrazos y
+// el lápiz se dibujan sobre el papel, por delante de este cuerpo.
+export function cronista(navidad) {
+  const pl = oso('grande', { ojos: 'abajo', sueno: false, manitas: false, orejas: true });
+  if (!navidad) {
+    delete pl['gorro-nav'];
+    delete pl.pompon;
+    delete pl.gala;
+  }
+  return grupo('grande', pl, 148, 216, 8.45).svg;
+}
 
 /**
  * Una pose como <svg> decorativo. `tam`: el alto en px; `cumple`: el gorrito de cumpleaños del grande (en vez del gorro de Navidad);

@@ -1334,6 +1334,42 @@ export function aniosTronco(items, hoy = hoyISO()) {
   return [...por.values()];
 }
 
+/**
+ * Un recuerdo por día de compra, aunque se haya comprado varias veces.
+ * Se parte de los movimientos vigentes, ya ordenados por resumen(). Las
+ * ventas no reducen los sats comprados que representa la cordillera.
+ */
+export function diasDeCompra(items) {
+  const porAnio = new Map();
+  for (const c of items) {
+    if (c.tipo === 'venta' || c.anulada_ts) continue;
+    const anio = Number(c.fecha.slice(0, 4));
+    if (!porAnio.has(anio)) porAnio.set(anio, []);
+    const dias = porAnio.get(anio);
+    if (dias.at(-1)?.fecha !== c.fecha) dias.push({ fecha: c.fecha, sats: 0, compras: 0 });
+    const dia = dias.at(-1);
+    dia.sats += c.sats;
+    dia.compras++;
+  }
+  return porAnio;
+}
+
+/** Meses transcurridos del año abierto. La escala visual se calcula aparte. */
+export function bosqueDelAnio(anio, dias, hoy = hoyISO()) {
+  const n = anio === Number(hoy.slice(0, 4)) ? Number(hoy.slice(5, 7)) : 12;
+  const meses = Array.from({ length: n }, (_, i) => ({
+    nombre: MESES_L[i], sats: 0, compras: 0, ultima: '',
+  }));
+  for (const d of dias) {
+    const mes = meses[Number(d.fecha.slice(5, 7)) - 1];
+    if (!mes || Number(d.fecha.slice(0, 4)) !== anio || d.fecha > hoy) continue;
+    mes.sats += d.sats;
+    mes.compras += d.compras;
+    mes.ultima = d.fecha;
+  }
+  return meses;
+}
+
 const ANGULO_AUREO = Math.PI * (3 - Math.sqrt(5));
 /**
  * (Campamento 57) Más de la mitad: la marca de «compra extra» de una pieza que junta varias compras. Con muchas extras, marcar «alguna

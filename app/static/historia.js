@@ -1,5 +1,6 @@
-import { aniosTronco, compacto, datosCertificado, entero, nombreHito, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
+import { aniosTronco, bosqueDelAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
 import { constelacion, estratos, manta, mantaPrimer, partitura as dibujarPartitura, torre, tronco } from './arte-historia.js';
+import { postal } from './arte-postal.js';
 import { certificado, lacre, selloSemana } from './arte-sellos.js';
 import { tocarPasos } from './sonido.js';
 import { ico, medalla } from './iconos.js';
@@ -246,16 +247,19 @@ function dibujarPasaporte(foco = false) {
 $('dh-pas-mas').addEventListener('click', () => { pasVisibles += PAS_PASO; dibujarPasaporte(true); });
 
 /** Un nombre para lo que se pintó, para no rehacer la historia (y perder lo que se está leyendo) en cada refresco del precio. */
-let firmaHistoria = null;
+let firmaHistoria = null, comprasPintadas = null;
 const firmaDe = () => `${R.items.length}:${R.sats}:${R.items.at(-1)?.id ?? 0}:${R.nCompras}:${R.racha}:${S.mensajes.map((m) => `${m.hito}${m.sellado ? 's' : (m.texto ?? '').length}`).join(',')}`
   + `:${(S.firmas ?? []).map((f) => `${f.id}.${f.editado ?? f.creado}`).join(',')}`
   + `:${vozLibro() ? 'libro' : 'yo'}`; // si la cuenta llega después, se repinta con la voz que toca (campamento 20)
 /** Pinta «Tu historia» solo si cambió algo desde la última vez (o si no se había pintado). La llaman `pintar()` y las pestañas. */
 export function refrescarHistoria({ forzar = false } = {}) {
   if (!R?.items || !S.cargado) return;
-  const f = firmaDe();
-  if (!forzar && f === firmaHistoria) return;
+  // Mover una compra de fecha conserva los sats y el número de compras.
+  // Los editores sustituyen S.compras y el refresco del precio la conserva.
+  const f = firmaDe() + hoyISO();
+  if (!forzar && f === firmaHistoria && comprasPintadas === S.compras) return;
   firmaHistoria = f;
+  comprasPintadas = S.compras;
   pintarHistoria();
 }
 
@@ -342,25 +346,162 @@ function verEseDia(fecha, que) {
 
 // (Campamento 68) La cordillera de los años: un pico por año (los doce últimos como mucho), tan alto como los sats que se sumaron ese
 // año; el de este año, en naranja (lo de ahora). Decorativa para la vista y dicha entera en su `aria-label`. Las alturas van por CSSOM.
-function pintarCordillera() {
-  const host = $('dh-cordillera'), anios = aniosTronco(R.items, hoyISO()).slice(-12), tope = Math.max(1, ...anios.map((a) => a.comprados));
+function pintarCordillera(anios) {
+  const host = $('dh-cordillera'), tope = Math.max(1, ...anios.map((a) => a.comprados));
   $('dh-cord-k').hidden = host.hidden = anios.length < 2;
-  if (anios.length < 2) { host.textContent = ''; return; }
+  if (anios.length < 2) { host.textContent = ''; host.removeAttribute('aria-label'); return; }
   host.dataset.n = String(anios.length);
   host.replaceChildren(...anios.map((a) => {
     const pico = nodo('span', `dh-pico${a.completo ? '' : ' hoy'}`), monte = nodo('i');
+    pico.dataset.anio = String(a.anio);
     monte.style.height = `${Math.round(Math.max(0.08, a.comprados / tope) * 100)}%`;
     pico.append(nodo('b', null, a.comprados > 0 ? compacto(a.comprados) : '—'), monte, nodo('small', null, anios.length > 7 ? `’${String(a.anio).slice(2)}` : String(a.anio)));
     return pico;
   }));
   host.setAttribute('aria-label', `Sats sumados cada año: ${anios.map((a) => `${a.anio}, ${a.comprados > 0 ? `${compacto(a.comprados)} sats` : 'ninguno'}`).join('; ')}.`);
 }
+// 84 · Un álbum por libro. Se conserva la fecha que se está leyendo durante
+// una edición. Un año sin compras también tiene su página, sin días inventados.
+let album = [], dias = new Map(), pagina = -1, mesesAlbum = [];
+let postalAbierta = '';
+const fechasLeidas = new Map();
+const fechaAlbum = $('dh-fecha'), postalAlbum = $('dh-postal');
+function abrirAlbum(anios) {
+  const anterior = album[pagina]?.anio;
+  album = anios;
+  dias = diasDeCompra(R.items);
+  $('dh-album').hidden = !album.length;
+  if (!album.length) {
+    pagina = -1;
+    fechaAlbum.replaceChildren();
+    $('dh-anio').textContent = $('dh-balance').textContent = '';
+    postalAlbum.replaceChildren();
+    fechasLeidas.clear();
+    postalAbierta = '';
+    vaciarBosque();
+    return;
+  }
+  const indice = album.findIndex((a) => a.anio === anterior);
+  $('dh-hojear').hidden = album.length === 1;
+  $('dh-revivir').hidden = $('dh-peli').hidden;
+  hojear(indice < 0 ? album.length - 1 : indice);
+}
+
+function hojear(indice) {
+  const a = album[indice];
+  if (!a) return;
+  pagina = indice;
+  // aria-disabled conserva el foco al llegar a la primera o última página.
+  $('dh-previo').setAttribute('aria-disabled', String(indice === 0));
+  $('dh-proximo').setAttribute('aria-disabled', String(indice === album.length - 1));
+  $('dh-anio').textContent = String(a.anio);
+  const balance = $('dh-balance');
+  balance.replaceChildren(nodo('span', 'sr', `${a.anio}. `));
+  if (!a.nCompras) balance.append('Un año sin compras.');
+  else balance.append(nodo('strong', null, `${entero(a.comprados)} sats`), ` en ${entero(a.nCompras)} ${a.nCompras === 1 ? 'compra' : 'compras'}.`);
+  if (a.nVentas) balance.append(` Salieron ${entero(a.vendidos)} sats.`);
+  for (const pico of $('dh-cordillera').children) pico.toggleAttribute('data-leido', Number(pico.dataset.anio) === a.anio);
+  const recuerdos = dias.get(a.anio) ?? [];
+  $('dh-recuerdos').hidden = !recuerdos.length;
+  fechaAlbum.replaceChildren(...recuerdos.map((d) => {
+    const cantidad = d.compras > 1 ? ` · ${d.compras} compras` : '';
+    return new Option(`${fechaCorta(d.fecha)} · +${entero(d.sats)} sats${cantidad}`, d.fecha);
+  }));
+  if (recuerdos.length) {
+    const conservar = fechasLeidas.get(a.anio);
+    fechaAlbum.value = recuerdos.find((d) => d.fecha === conservar)?.fecha ?? recuerdos.at(-1).fecha;
+  }
+  $('dh-bosque-t').textContent = `El bosque de ${a.anio}`;
+  $('dh-bosque').hidden = !recuerdos.length;
+  if ($('dh-bosque').open && recuerdos.length) plantarBosque();
+  else vaciarBosque();
+  pintarPostal();
+}
+
+function pintarPostal() {
+  const anio = album[pagina].anio, mes = Number(fechaAlbum.value.slice(5, 7));
+  fechasLeidas.set(anio, fechaAlbum.value);
+  const clave = `${anio}-${mes}`;
+  if (postalAbierta !== clave) {
+    postalAlbum.innerHTML = postal(anio, mes);
+    postalAbierta = clave;
+  }
+  marcarMes();
+}
+
+// El bosque se construye solo al desplegarlo. La altura describe las
+// compras del mes, nunca el saldo. El mes aún en curso también cuenta.
+const pinos = $('dh-pinos');
+function vaciarBosque() {
+  mesesAlbum = [];
+  $('dh-mes').textContent = '';
+  pinos.replaceChildren();
+}
+
+function plantarBosque() {
+  const anio = album[pagina].anio;
+  mesesAlbum = bosqueDelAnio(anio, dias.get(anio) ?? []);
+  const tope = Math.max(1, ...mesesAlbum.map((m) => m.sats));
+  pinos.replaceChildren(...mesesAlbum.map((m, i) => {
+    const b = nodo('button');
+    b.type = 'button';
+    b.disabled = !m.ultima;
+    const cantidad = m.ultima ? `${entero(m.sats)} sats` : 'sin compras';
+    b.title = `${m.nombre}, ${cantidad}`;
+    b.setAttribute('aria-label', `${MES_CORTO[i]}, ${cantidad}`);
+    const pino = nodo('i');
+    pino.setAttribute('aria-hidden', 'true');
+    if (m.ultima) {
+      pino.style.height = `${Math.round(14 + m.sats / tope * 46)}px`;
+      pino.style.animationDelay = `${i * 65}ms`;
+      b.addEventListener('click', () => {
+        fechaAlbum.value = m.ultima;
+        pintarPostal();
+      });
+    }
+    b.append(pino, nodo('span', null, MES_CORTO[i]));
+    return b;
+  }));
+}
+
+function marcarMes() {
+  const indice = Number(fechaAlbum.value.slice(5, 7)) - 1;
+  const mes = mesesAlbum[indice];
+  if (!mes) return;
+  [...pinos.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === indice)));
+  $('dh-mes').textContent = `${mes.nombre[0].toUpperCase()}${mes.nombre.slice(1)} · ${entero(mes.sats)} sats en ${mes.compras} ${mes.compras === 1 ? 'compra' : 'compras'}`;
+}
+
+$('dh-bosque').addEventListener('toggle', () => {
+  if (!$('dh-bosque').open || !album.length || $('dh-bosque').hidden) return vaciarBosque();
+  plantarBosque();
+  marcarMes();
+});
+fechaAlbum.addEventListener('change', pintarPostal);
+$('dh-previo').addEventListener('click', () => hojear(pagina - 1));
+$('dh-proximo').addEventListener('click', () => hojear(pagina + 1));
+$('dh-hojear').addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const destino = { ArrowLeft: pagina - 1, ArrowRight: pagina + 1, Home: 0, End: album.length - 1 }[e.key];
+  if (destino == null) return;
+  e.preventDefault();
+  hojear(destino);
+});
+$('dh-revivir').addEventListener('click', (e) => {
+  if (fechaAlbum.value) abrirPelicula({ fecha: fechaAlbum.value, desde: e.currentTarget });
+});
+new IntersectionObserver(([entrada]) => {
+  postalAlbum.toggleAttribute('data-visible', entrada.isIntersecting);
+}).observe(postalAlbum);
+
 // (Campamento 68) El libro en cifras: la cinta de arriba de «Tu historia». Solo datos (sin «tú»: vale para quien anota y para quien mira).
 const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 function pintarCifras(primera, ganadas, nSellos) {
   $('dh-portada').hidden = !primera;
   if (!primera) return;
-  pintarCordillera();
+  const anios = aniosTronco(R.items, hoyISO());
+  pintarCordillera(anios.slice(-12));
+  abrirAlbum(anios);
   const [a, m] = primera.split('-').map(Number), [ha, hm, hd] = hoyISO().split('-').map(Number);
   const meses = Math.max(0, (ha - a) * 12 + (hm - m) - (hd < Number(primera.slice(8)) ? 1 : 0)), an = Math.floor(meses / 12), me = meses % 12;
   const partes = [an ? `${an} ${an === 1 ? 'año' : 'años'}` : '', me ? `${me} ${me === 1 ? 'mes' : 'meses'}` : ''].filter(Boolean);
@@ -381,7 +522,7 @@ export function pintarHistoria() {
   $('dh-vacio').hidden = R.nCompras > 0;
   if (!R.nCompras) $('dh-vacio').innerHTML = `${pose('mochila', { cumple: cumpleDeHoy() })}${vozLibro() ? 'La historia del libro empieza con su primera compra.' : 'Tu historia empieza con tu primera compra.'}`;
   $('dh-cuerpo').hidden = !R.nCompras;
-  if (!R.nCompras) return;
+  if (!R.nCompras) { abrirAlbum([]); pintarCordillera([]); return; }
   seleccion = null;
   pintarObjeto();
   requestAnimationFrame(centrarVista);

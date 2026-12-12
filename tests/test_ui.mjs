@@ -277,6 +277,7 @@ const PESOS = [
   ['campamento 69: los osos pro', 30],
   ['campamento 71: pulido de las pestañas', 90],
   ['campamento 72: la sierra acelerada', 15],
+  ['campamento 84: álbum del valle', 40],
   ['campamento E: el precio, a su ritmo', 20], // 50 comprobaciones (medido el 25 nov 2026: 15 s)
   ['sin histórico de precios', 5], // 3 comprobaciones
 ];
@@ -11562,6 +11563,98 @@ try {
       await ana.ctx.close();
     } finally {
       mil.parar();
+    }
+  });
+
+  // ---------------------------------------------------------------- campamento 84: álbum del valle, cronista y día de la película
+  await bloque(async () => {
+    const srv = await servidor('largo');
+    const abrir = async (usuario, reducido) => {
+      const a = await entrar(navegador, srv, usuario, { hora: 12, pestanas: true, reducedMotion: reducido ? 'reduce' : 'no-preference' }, () => {
+        localStorage.setItem('libro.avisos.preguntado', '1');
+        localStorage.setItem('libro.efectos', 'auto');
+      });
+      for (let k = 0; k < 3 && await a.p.locator('dialog[open]').count(); k++) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(350); }
+      await a.p.click('#pestanas [data-pestana="historia"]');
+      await a.p.waitForSelector('#dh-postal[data-visible] .po-lamina');
+      return a;
+    };
+    try {
+      const { p, ctx, consola } = await abrir(ADMIN, false);
+      const variantes = [['2024-03-12', 1111], ['2024-03-12', 2222], ['2024-06-03', 6666], ['2024-12-21', 8888], ['2026-01-02', 12345]];
+      // Solo en la memoria de esta pestaña, incluidos un día con dos compras
+      // y un año sin ellas. Reutiliza el cálculo real del libro y su película.
+      const datos = async (compras) => p.evaluate(async (lista) => {
+        const modulo = (nombre) => import(document.querySelector(`link[rel=modulepreload][href^="/${nombre}.js"]`).href);
+        const estado = await modulo('estado'), lib = await modulo('lib'), h = await modulo('historia');
+        estado.S.compras = lista.map(([fecha, sats], i) => ({ ...estado.S.compras[0], id: i + 1, fecha, sats, tipo: 'compra', monto: 10, nota: '<b>privado</b>' }));
+        estado.fijarR(lib.resumen(estado.S.compras, 100000));
+        h.refrescarHistoria();
+      }, compras);
+      await datos(variantes);
+      await p.evaluate(() => window.libroEfectos.fijar('todos'));
+      const previo = p.locator('#dh-previo');
+      await previo.click();
+      eq([await p.textContent('#dh-anio'), await p.locator('#dh-recuerdos').isVisible()], ['2025', false], '84 · se puede leer una página sin compras');
+      await previo.press('Home');
+      eq(await p.textContent('#dh-anio'), '2024', '84 · Inicio lleva al primer año');
+      eq(await p.locator('#dh-fecha option').count(), 3, '84 · dos compras el mismo día comparten recuerdo');
+      ok((await p.textContent('#dh-balance')).includes('18,887 sats en 4 compras'), '84 · total anual de compras');
+      eq(await p.locator('.dh-pico[data-leido] small').textContent(), '2024', '84 · la cordillera indica la página sin alterar la altura');
+      eq(await p.locator('#dh-pinos button').count(), 0, '84 · el bosque cerrado no consume nodos');
+      await p.click('#dh-bosque summary');
+      await p.waitForSelector('#dh-pinos button');
+      eq([await p.locator('#dh-pinos button').count(), await p.locator('#dh-pinos button:enabled').count()], [12, 3], '84 · doce meses, tres con compras');
+      await p.locator('#dh-pinos button').nth(2).click();
+      eq([await p.inputValue('#dh-fecha'), await p.textContent('#dh-mes')], ['2024-03-12', 'Marzo · 3,333 sats en 2 compras'], '84 · al elegir un pino se abre el recuerdo y se lee la cifra exacta');
+      await p.evaluate(() => window.libroCielo.fijarHora(23));
+      ok(await p.locator('#dh-postal .oso-ojos').isVisible(), '84 · el cronista conserva los ojos de noche');
+      await p.click('#dh-bosque summary');
+      await p.waitForSelector('#dh-pinos button', { state: 'detached' });
+      await p.locator('#dh-postal').scrollIntoViewIfNeeded();
+      await p.selectOption('#dh-fecha', '2024-06-03');
+      eq(await p.locator('.po-lamina').getAttribute('data-epoca'), 'lluvia', '84 · postal de junio');
+      ok(await p.evaluate(() => document.getElementById('dh-postal').getAnimations({ subtree: true }).some((a) => a.animationName === 'po-escribe')), '84 · el cronista escribe en pantalla');
+      await p.click('#dh-revivir');
+      await p.waitForSelector('#pe-cerrar');
+      eq(await p.inputValue('#pe-rango'), '83', '84 · la película abre el día seleccionado');
+      await p.click('#pe-cerrar');
+      await p.waitForFunction(() => document.activeElement?.id === 'dh-revivir');
+      const editado = variantes.map(([fecha, sats]) => [sats === 6666 ? '2024-10-03' : fecha, sats]);
+      await datos(editado);
+      eq(await p.locator('#dh-fecha option').evaluateAll((op) => op.map((o) => o.value)), ['2024-03-12', '2024-10-03', '2024-12-21'], '84 · editar la fecha manteniendo el saldo recalcula los recuerdos');
+      await p.selectOption('#dh-fecha', '2024-10-03');
+      await datos(editado.slice(1));
+      eq(await p.inputValue('#dh-fecha'), '2024-10-03', '84 · conserva la fecha al quitar otra compra');
+      await previo.press('ArrowRight');
+      eq(await p.textContent('#dh-anio'), '2025', '84 · avanza por teclado');
+      await previo.press('ArrowLeft');
+      eq(await p.inputValue('#dh-fecha'), '2024-10-03', '84 · volver al año recuerda la página elegida');
+      await previo.press('End');
+      eq(await p.textContent('#dh-anio'), '2026', '84 · Fin vuelve al presente');
+      await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await p.waitForSelector('#dh-postal:not([data-visible])', { state: 'attached' });
+      eq(await p.evaluate(() => document.getElementById('dh-postal').getAnimations({ subtree: true }).length), 0, '84 · fuera de vista descansa toda la postal');
+      await datos([variantes.at(-1)]);
+      eq(await p.locator('#dh-hojear').isVisible(), false, '84 · con un solo año no hay flechas sobrantes');
+      ok(!/privado/.test(await p.innerHTML('#dh-album')), '84 · las notas no entran en la postal');
+      await datos([]);
+      eq([await p.locator('#dh-album').isVisible(), await p.locator('#dh-postal svg, #dh-fecha option').count()], [false, 0], '84 · al vaciar el libro se eliminan la lámina y sus días');
+      eq(consola, [], '84 · sin errores al hojear, abrir la película y editar');
+      await ctx.close();
+      const l = await abrir(LECTOR, true);
+      await l.p.setViewportSize({ width: 320, height: 568 });
+      await l.p.evaluate(() => { window.libroAcc.fijarLetra('muy-grande'); window.libroAcc.fijarContraste('alto'); });
+      await l.p.locator('#dh-postal').scrollIntoViewIfNeeded();
+      const [texto, anim, desborde] = await l.p.evaluate(() => {
+        const caja = document.getElementById('dh-album');
+        return [caja.innerText, caja.getAnimations({ subtree: true }).length, caja.scrollWidth - caja.clientWidth];
+      });
+      ok(!/tu |tus |tienes|compraste/i.test(texto) && /sats/.test(texto), '84 · el álbum habla con la voz del libro al lector');
+      eq([anim, desborde], [0, 0], '84 · 320 px, letra máxima y movimiento reducido');
+      await l.ctx.close();
+    } finally {
+      srv.parar();
     }
   });
 

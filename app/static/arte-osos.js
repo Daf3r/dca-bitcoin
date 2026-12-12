@@ -84,15 +84,15 @@ function peluche(quien) {
   const piezas = [
     ['sombra', elipse(0, -8, 4.6, 1.5, 10)],
     ['sombra', CUE_SOMBRA],
-    ['sombra', elipse(-ex, ey, rx, rx, 24), true],
+    ['sombra', elipse(-ex, ey, rx, rx, 24), true, -1],
     ['sombra', sombra, true],
     ['luz', CUE_LUZ],
-    ['luz', elipse(ex, ey, rx, rx, 24), true],
+    ['luz', elipse(ex, ey, rx, rx, 24), true, 1],
     ['luz', luz, true],
     ['medio', [[6.4, -12.2], ...lados.slice(3), [-2, -7.16], [-4.4, -8.05], [-2.1, -7.72], [0.7, -7.63], [2.9, -7.95], [4.56, -8.6], [5.8, -9.63], [6.27, -10.88]], true],
     ['medio', [...huevo(-88, 96, 14, -0.15), ...huevo(96, -88, 14, 1.35)]],
     ...[-1, 1].flatMap((lado) => [
-      ['medio', canto(lado * ex, ey, rx, rx, lado < 0 ? 84 : -104, lado < 0 ? 255 : 69, 0.48, 12), true],
+      ['medio', canto(lado * ex, ey, rx, rx, lado < 0 ? 84 : -104, lado < 0 ? 255 : 69, 0.48, 12), true, lado],
       ['medio', elipse(lado * 3.48, -0.6, 2.45, 2.02, 22)],
     ]),
   ];
