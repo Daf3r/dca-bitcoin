@@ -1510,7 +1510,6 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
   const cajasCampos = cajasCampos0.concat(campos.map(({ p, lado, cima }) => { const l = cima ? 1 : lado, x1 = p.x + l * (DH + 72) * ec; return [Math.min(p.x, x1) - 6, p.y - 38 * ec, Math.max(p.x, x1) + 6, p.y + 10]; }));
   const ladera = sitiosLadera({ W, H, sx: c.sx, sy: c.sy, izq, der, nv: nieveMedidas.nv, pts, lago: lg, cajas: cajasCampos, grabado: tocable && Boolean(iniciales) && Boolean(primera), k: valle.k });
   // (22C) La ladera baja: claros, bosquecillos y peñas, lejos del sendero y de los campamentos (detrás de la quebrada).
-  montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, quebrada: ladera.quebrada });
   if (ladera.quebrada) {
     const y = enBorde(borde, lg.cx - lg.rx * 0.18);
     const entrada = c.valle > 30 ? y - 2 : lg.cy - lg.ry * 2;
@@ -1558,6 +1557,9 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
     yield;
     montar();
   }
+  // El motor necesita la capa .par-medio conectada. Si se inicializa antes
+  // del último yield puede intentar encenderse en la generación anterior.
+  montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, quebrada: ladera.quebrada });
   instalarMoneda(host);
   estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
   estado.sendero = elementosSendero(host, L);
