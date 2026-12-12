@@ -1,6 +1,6 @@
 # Segunda expedición · Del 93 al 107
 
-**0 de 15 cerrados · 15 pendientes.** El primero es el 93. La [primera expedición](expedicion.md) terminó los campamentos 72–92 y se entrega en el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154). Esta etapa parte de `39b97d7` en `rediseno/segunda-expedicion`. Los cambios de esta rama quedan fuera del PR.
+**0 de 15 cerrados · 15 pendientes.** El primero es el 93. La [primera expedición](expedicion.md) terminó los campamentos 72–92 y se entrega en el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154). Esta etapa incluye las correcciones de `b6f967f` en `rediseno/segunda-expedicion`. Los cambios de esta rama quedan fuera del PR.
 
 La prueba de cada idea empieza en el tamaño en que la verá la familia. Un oso debe poder reconocerse en el sendero con el teléfono en la mano. En la tele, interesa seguir una historia desde el sofá. En el libro, tiene prioridad encontrar una cifra, entenderla y volver al mismo punto.
 
@@ -46,7 +46,7 @@ Con las dependencias de pruebas instaladas, desde la raíz y sin otras pruebas d
 
 ```bash
 referencia=$(mktemp -d)
-git archive 39b97d7 app tests/servidor_prueba.py | tar -x -C "$referencia"
+git archive b6f967f app tests/servidor_prueba.py | tar -x -C "$referencia"
 REFERENCIA="$referencia" node tests/resistencia_expedicion.mjs
 ```
 
@@ -60,8 +60,11 @@ Estas propuestas quedan fuera del recuento de 15. Antes de incorporarlas, compar
 - **109 · Una guía para escuchar.** Describir con frases cortas quién está en el valle y qué está ocurriendo. La familia decide cuándo leer la descripción. Evitar avisos continuos de cada movimiento.
 - **110 · Postales de estación.** Componer una tira de cuatro escenas con la misma familia en distintos momentos del año. Revisar la imagen final y los metadatos para que únicamente salgan los datos elegidos.
 
+- **111–113 · Primeros pasos, cambio de cumbre y lectura rápida.** La [revisión del valle](revision-del-valle.md) recoge las pruebas de borde, las observaciones por pantalla y el motivo de cada propuesta.
+
 ## Bitácora
 
+- **12 dic 2026 · Navegación, accesibilidad y progreso.** Incorporados `b2ab009` y `b6f967f` desde la primera rama. Las 112 combinaciones de `node tests/barrido_ui.mjs rapido` pasaron. La prueba de las tazas del 10 de diciembre dio 877 elementos, 39 animaciones y dos efectos ambientales. La tabla de tiempos ya incluye las 109 reglas. Queda revisar el arranque por fases en el 93. Ver la [revisión](revision-del-valle.md).
 - **12 dic 2026 · Preparación.** Se abrió el PR #154 para la primera expedición. Se separó este plan en una rama nueva. Siguen pendientes los 15 campamentos. Empezar por el perfil de carga del 93.
 
 Al retomar, revisar `git status -sb`, `git log -4 --oneline`, la última entrada y el estado del PR. Conservar los cambios locales. Si la primera expedición recibió correcciones, incorporarlas a esta rama antes de comparar. En cada cierre, anotar versión, cambio visible, pruebas, límites, pendientes y siguiente paso.
