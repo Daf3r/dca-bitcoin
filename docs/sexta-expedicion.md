@@ -71,6 +71,13 @@ Para aislar estas dos modificaciones se compararon dos copias de `7a39e5a`, una 
 
 Parte del trabajo pasó a la entrada animada de las tarjetas. En las seis pasadas modificadas, las marcas antes y después de `pintarDelDia` y `actualizarIndice` dejaron de encerrar recálculos de estilo y disposición en el teléfono simulado. Se conservaron las animaciones y los tiempos de la barra de aviso. Este ensayo abarca solo el montaje de las tarjetas. El tiempo hasta el saldo y la puntuación de Lighthouse se miden aparte.
 
+## Qué falló durante la comprobación
+
+- **Lighthouse.** Sin cambiar el código integrado, la [repetición en main](https://github.com/Daf3r/dca-bitcoin/actions/runs/49034927609/job/150834523046) dio una mediana de 83. En [la quinta](https://github.com/Daf3r/dca-bitcoin/actions/runs/49037047495/job/150834286224) dio 80. En [la sexta con la mejora de arranque](https://github.com/Daf3r/dca-bitcoin/actions/runs/49036061290/job/150831087082) dio 87, 91 y 81, con mediana de 87. Los tres trabajos dieron 100 en accesibilidad y buenas prácticas. La comparación local de las tarjetas permite aislar el cambio mejor que restar dos puntuaciones de máquinas distintas.
+- **Estratos.** La prueba del 13C forzaba un clic sobre una capa estrecha y comprobaba que hubiera una seleccionada. Ahora espera a que la pieza reciba el puntero y confirma el mes exacto. En la repetición local pasaron las 42 comprobaciones del bloque.
+- **Lago.** Al desconectar la red, el servidor podía estar rellenando todavía los precios del arranque. El segundo GET se lanzaba por temporizador tres segundos después. La prueba espera a que se reciba la respuesta completa antes de cortar la red. Se conservó la comprobación de cero consultas de precios durante la visita. Pasó con demora añadida de 1600 ms en la consulta de arranque a 320, 430 y 1280 px.
+- **Contraste.** En la entrada de Historia, axe llegó a medir el título y el certificado mientras se fundían con el fondo. La prueba espera a que termine la transición, exige opacidad completa y aplica las mismas reglas de contraste. Conserva los efectos completos en móvil de 430 px y escritorio, y cubre 320 px en lectura con letra muy grande y contraste alto.
+
 ## Repetir desde la raíz del repositorio
 
 Con el entorno de pruebas y Chromium instalados, ejecutar las mediciones de forma secuencial.
