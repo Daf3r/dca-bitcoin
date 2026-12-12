@@ -3416,8 +3416,11 @@ try {
       ok(/^Tus estratos tienen \d+ capas, una por mes/.test(await p.textContent('#dh-desc')), 'estratos: el dibujo tiene su descripción');
       await p.focus('#dh-lienzo'); await p.keyboard.press('Home'); await p.waitForTimeout(150);
       ok(/^[a-záéíóú]+ \d{4}: /.test(await p.textContent('#dh-detalle')) && await p.locator('#dh-lienzo .pieza.sel').count() === 1, `estratos: las flechas leen un mes y lo marcan (${(await p.textContent('#dh-detalle')).slice(0, 50)})`);
-      await p.locator('#dh-lienzo .pieza').nth(Math.min(5, meses.length - 1)).click({ force: true }); await p.waitForTimeout(150);
-      ok(await p.locator('#dh-lienzo .pieza.sel').count() === 1, 'estratos: tocar una capa la elige');
+      // Home deja elegida la primera. Una capa puede tener pocos píxeles de alto.
+      // Esperar a que reciba el puntero y comprobar el mes, no solo que haya una selección.
+      const capa = Math.min(5, meses.length - 1);
+      await p.locator('#dh-lienzo .he-capa').nth(capa).click();
+      eq(await p.locator('#dh-lienzo .pieza.sel').evaluateAll(ps => ps.map(el => Number(el.dataset.i))), [capa], 'estratos: tocar una capa elige exactamente ese mes');
       // ---- Partitura
       await p.click('#dh-vistas [data-vh="partitura"]'); await p.waitForTimeout(300);
       const pautas = L.partitura(todos);
