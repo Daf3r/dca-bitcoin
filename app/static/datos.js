@@ -16,8 +16,10 @@ import { MS_SUBIDA } from './pintar.js';
  * Cada minuto, con la app abierta y a la vista, mira si hay movimientos nuevos (los de otra persona, o los tuyos desde otro dispositivo)
  * y solo repinta si algo cambió. No toca los avisos ni muestra errores: si falla, lo reintenta el minuto siguiente.
  */
-export async function actualizarSuave() {
-  if (!S.cargado || S.errorCarga || enFiesta()) return; // (59) con la fiesta en marcha, se mira el minuto siguiente
+export async function actualizarSuave({ regreso = false } = {}) {
+  // La consulta periódica espera a que termine la fiesta. Al volver a la
+  // app se revalida ya, sin repintar la escena si nada ha cambiado.
+  if (!S.cargado || S.errorCarga || (!regreso && enFiesta())) return;
   try {
     // (Las lecturas salen a la vez: ver `cargarCompras`.)
     const [crudas, traslados, wallets, mensajes, capsulas, piedritas, cumples, firmas, montana, fiesta] = await Promise.all([

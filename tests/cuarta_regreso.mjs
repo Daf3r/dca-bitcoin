@@ -80,6 +80,24 @@ try {
       await p.click('#pr-abrir');
       await p.waitForSelector('#s-ocultar:focus');
       console.log(JSON.stringify({instaladaEmulada:instalada,frio:Math.round(inicial),caliente:Math.round(caliente),regresos:tiempos}));
+      // El precio puede estar reconectando cuando se vuelve por segunda vez.
+      // No debe bloquear la validación del libro ni disparar otra cotización.
+      if (!instalada) {
+        let liberar, precios=0;
+        const espera = new Promise(resolve=>{ liberar=resolve; });
+        await p.route('**/api/precio', async ruta=>{ precios++; await espera; await ruta.continue(); });
+        const volver = () => p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+        try {
+          await Promise.all([p.waitForRequest('**/api/precio'), p.waitForResponse('**/api/compras'),volver()]);
+          await p.waitForTimeout(500);
+          const [respuesta] = await Promise.all([p.waitForResponse('**/api/compras',{timeout:4500}),volver()]);
+          assert.equal(respuesta.status(),304);
+          assert.equal(precios,1);
+        } finally {
+          liberar();
+          await p.unrouteAll({behavior:'wait'});
+        }
+      }
       await cerrar();
     } finally {srv.parar();}
   }

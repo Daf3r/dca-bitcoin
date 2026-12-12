@@ -88,10 +88,20 @@ window.addEventListener('libro:dia', () => {
 });
 // 136 · Al desbloquear pueden llegar juntos pageshow y visibilitychange.
 // Se comprueba la cuenta antes de pintar, sin reabrir la app ni sus relojes.
-let regreso = null;
+let regreso = null, precioAlVolver = null, leyendoLibro = false, otroRegreso = false;
 function alVolver() {
-  if (!aLaVista() || regreso) return;
-  regreso = refrescarAlVolver().finally(() => { regreso = null; });
+  if (!aLaVista()) return;
+  if (regreso) {
+    // Las señales simultáneas comparten /yo. Si las lecturas ya salieron,
+    // conservar una vuelta posterior sin solapar dos copias del libro.
+    if (leyendoLibro) otroRegreso = true;
+    return;
+  }
+  regreso = refrescarAlVolver().finally(() => {
+    regreso = null;
+    leyendoLibro = false;
+    if (otroRegreso) { otroRegreso = false; alVolver(); }
+  });
 }
 async function refrescarAlVolver() {
   if (S.usuario) {
@@ -103,9 +113,13 @@ async function refrescarAlVolver() {
       return;
     }
   }
-  const tareas = [consultarPrecio()];
-  if (hoja.hidden && S.cargado) tareas.push(S.errorCarga ? cargarCompras() : actualizarSuave());
-  await Promise.all(tareas);
+  // Una cotización en reintento no debe retener la siguiente validación
+  // del libro. La misma respuesta sirve a los regresos que coincidan.
+  if (!precioAlVolver) precioAlVolver = consultarPrecio().finally(() => { precioAlVolver = null; });
+  if (hoja.hidden && S.cargado) {
+    leyendoLibro = true;
+    await (S.errorCarga ? cargarCompras() : actualizarSuave({ regreso:true }));
+  }
 }
 document.addEventListener('visibilitychange', alVolver);
 window.addEventListener('pageshow', e => { if (e.persisted) alVolver(); });
