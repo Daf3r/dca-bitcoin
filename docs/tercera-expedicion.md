@@ -1,6 +1,8 @@
 # Tercera expedición · Del sendero al libro
 
-Rama `rediseno/tercera-expedicion` a partir de la segunda expedición. El [PR 155](https://github.com/Daf3r/dca-bitcoin/pull/155) continúa separado de los cambios de las pestañas. Las ideas nuevas quedan al final con su propio criterio de prueba.
+Rama `rediseno/tercera-expedicion` a partir de la segunda expedición. El [PR 155](https://github.com/Daf3r/dca-bitcoin/pull/155) se fusionó el 12 de diciembre de 2026. El árbol de `10fb8f9` coincide con el de partida, `2e741b2`. Los cambios posteriores de las pestañas siguen en esta rama.
+
+Se cerraron los **ocho campamentos del lote y cinco adicionales** (124, 129, 130, 132 y 133). Quedan **16 propuestas** con sus pruebas de cierre. El [informe del recorrido](tercera-revision.md) contiene las mediciones y el orden recomendado.
 
 ## Lote de ocho campamentos
 
@@ -49,7 +51,9 @@ VUELTAS=10 node tests/tercera_ritmo.mjs
 
 **114**. Desde la raíz, con las dependencias de prueba, Chromium de Playwright y el entorno de Python activo, ejecutar `CAPTURAS=/tmp/libro-dca node tests/portafolio.mjs`. Añadir `--pestanas` para incluir la tarjeta de Resumen, Gráficos, Historia, Movimientos y el comparador. El escenario `portafolio` fija la fecha del libro en el 12 de diciembre de 2026, crea 52 compras y dos perfiles ficticios, simula los precios y restringe el navegador al servidor temporal. La herramienta está fuera de la imagen de producción.
 
-Las cinco vistas iniciales son el panel diurno de escritorio, el resumen móvil de noche, el mapa, el Observatorio y el anuario. El Observatorio se captura en un formato apaisado de 1400 × 960 para ver la gráfica y la tabla a la vez. El resto sigue [las dimensiones previstas](segunda-expedicion.md#referencia-de-captura-para-el-114). Se valida el saldo entre portada y anuario, la ausencia de avisos, identificadores y metadatos de texto o EXIF, el desbordamiento horizontal y las dimensiones en píxeles. Son capturas del navegador con efectos activos. La posición de los animales y las partículas puede cambiar entre sesiones. En un ensayo bajo carga, el escritorio mostró el camino sin la roca. La prueba ahora comprueba también la zona central del macizo antes de guardar el PNG diurno. Si la ladera no aparece, descarta el fotograma y repite hasta dos veces. Se puede repetir una sola vista indicando, por ejemplo, `VISTA=01`.
+Las cinco vistas iniciales son el panel diurno de escritorio, el resumen móvil de noche, el mapa, el Observatorio y el anuario. El Observatorio se captura en un formato apaisado de 1400 × 960 para ver la gráfica y la tabla a la vez. El resto sigue [las dimensiones previstas](segunda-expedicion.md#referencia-de-captura-para-el-114). Se valida el saldo entre portada y anuario, la ausencia de avisos, identificadores y metadatos de texto o EXIF, el desbordamiento horizontal y las dimensiones en píxeles. Son capturas del navegador con efectos activos. La posición de los animales y las partículas puede cambiar entre sesiones. En un ensayo bajo carga, el escritorio mostró el camino sin la roca. La portada usa SVG con los efectos activos. Antes de guardar el PNG diurno se comprueban la zona central del macizo y el contraste del río y los pinos en la ladera derecha. Si la ladera no aparece, descarta el fotograma y repite hasta dos veces. Se puede repetir una sola vista indicando, por ejemplo, `VISTA=01`.
+
+**124 · El álbum al refrescar.** El escenario de los tres pinos de `tests/test_ui.mjs` devuelve las mismas compras y cápsulas sintéticas en memoria y en las lecturas del servidor. La prueba fuerza `actualizarSuave()`, cambia el año, comprueba el bosque, retira ambas respuestas de prueba y vuelve a cargar el libro largo. Las 56 comprobaciones del bloque «campamento 84» pasaron incluso al cruzar el minuto del refresco. En la app se cancela la transición anterior al salir de la postal y se procesa la última notificación de visibilidad. Al hojear con la postal a la vista se conserva la animación.
 
 **129 · Medición en el aparato.** Ampliación del lote a partir de la revisión en teléfono y PC. En «Estado del sistema» abrir «Medir este aparato». La pantalla final compara los fps con la montaña visible, los del recorrido y el peor medio segundo. Las tres barras parten de cero y se dibujan tras terminar. El límite superior es el mayor valor entre los fps que se muestran y la frecuencia de referencia. Si no hay suficientes intervalos de la montaña se omite esa fila. Se indica el motor al comenzar el desplazamiento y se explica el veredicto al abrir el detalle. El servidor conserva el mismo formato de registro. No se envía el motor.
 
@@ -57,18 +61,27 @@ Para comparar con otra versión conviene usar el mismo aparato, modo de energía
 
 `node tests/tercera_medidas.mjs` realiza el recorrido en una base temporal, coteja los valores con la petición existente, verifica que el motor se quede en la pantalla y revisa el panel con axe. `node tests/test_lib.mjs` incluye una serie regular de 232 fps. No es una medición de hardware.
 
+**130 · Recorrido por el libro y modo TV.** Se revisaron las cuatro pestañas, los diálogos más usados, los controles de la lista y dos escenas de TV. La prueba de letra ampliada comprueba que los tipos de gráfico se oculten al cambiar de pestaña a 320 px. La primera lectura de la red en TV se pide al terminar de cargar el libro, manteniendo el descanso nocturno. Antes, bajo carga simultánea, el camino apareció a los 8.38 y 14.78 s. La comprobación del camino conserva la espera inicial y comprueba que llegaron los nodos del trazado. Véanse el [recorrido y sus límites](tercera-revision.md) para repetirlo.
+
+**132 · Una sola capa de desenfoque en Anotar.** El fondo conserva su desenfoque de 5 px y la hoja su opacidad del 94 %. Antes, otra regla calculaba un segundo desenfoque de 18 px bajo la hoja. Se mantiene el fondo difuminado en el modo normal y se respeta el modo ligero. La mediana de tres muestras de 1.5 s pasó de 20.6 a 30.3 fps con 430 × 873 y la hoja abierta en el mismo contexto de Chromium. Se conservan los gestos, la animación de entrada y los personajes. El comprobante conserva su filtro hasta comprobar su efecto en dispositivos reales.
+
+**133 · La curva ampliada.** El margen negativo de la tarjeta se heredaba en el diálogo y ocultaba 6 px por lado. En 430 px, el lienzo pasa de 442 a 402 px y respeta los márgenes de 14 px. El fondo opaco ya cubre la pantalla. Se omite el desenfoque que quedaba debajo y se comprueban las dos dimensiones antes de repetir el dibujo al redimensionar. Se repinta siempre si cambian los datos o el rango. En 320 con letra grande se mantiene el segundo cálculo cuando el texto cambia de altura. Se probaron también 390, 430, 844 horizontal y 1440 px.
+
 ## Pendientes fuera del lote
 
 Se mantienen [las propuestas originales](segunda-expedicion.md) de narración del valle (109), postales de estación (110), primeros pasos del sendero (111), transición entre cumbres (112), segundo toque (115), escrituras interrumpidas (116), dispositivos físicos (117) y mantenimiento de la imagen (119).
 
 ## Siguientes ideas
 
-Estos cinco campamentos se suman a los ocho pendientes de la lista original. No están incluidos en la entrega de las cuatro pestañas.
+Estas ocho propuestas se suman a las ocho de la lista original. Conviene revisar primero la imagen del contenedor (119) y el aviso de coherencia de las billeteras (135).
 
 | N.º | Trabajo | Prueba de cierre |
 | --- | --- | --- |
-| 124 | Dar al ensayo de los tres pinos una respuesta de servidor coherente con la escena simulada | Pasar el minuto de refresco con la prueba activa, luego cambiar de año y recuperar los datos reales del escenario. |
 | 125 | Verificar la composición de la sierra con un arranque lento | Alternar SVG, WebGL y pérdida de contexto durante la subida. Comprobar que la familia y el sendero coinciden al girar. |
 | 126 | Abrir el detalle de un mes desde la comparación de bosques | Saltar a Movimientos con las fechas aplicadas y recuperar año, separación y posición al volver. |
 | 127 | Ofrecer una postal de los dos bosques para compartir | Previsualizar localmente sin nombres, fechas, cartas ni importes. Comprobar el archivo y su descripción accesible sin publicar nada. |
-| 128 | Desglosar la variación del arranque en Lighthouse | Contrastar en el mismo equipo las tareas largas, pintura del saldo, carga de fuentes y primera interacción sin cambiar los mínimos del CI. |
+| 128 | Desglosar la variación del arranque en Lighthouse | Contrastar en el mismo equipo las tareas largas, pintura del saldo, carga de fuentes y primera interacción sin cambiar los mínimos del CI. Con el 117, separar en una traza de escritorio con GPU la captura, la composición de la transición y la aparición del gráfico ampliado. |
+| 131 | Separar la cadencia estimada en reposo de los tirones reales | Repetir a 60, 120 y 240 Hz y con ahorro de energía. Mostrar cuándo hay poca confianza y contrastar los intervalos de más de 50 ms con la referencia relativa. |
+| 134 | Medir la actividad con libros de varios años | Empezar por Historia, seguida de la tabla. Usar el filtro de mes como referencia con 52, 1,000 y 5,000 compras. Distinguir primera visita y regreso, tiempo de cálculo y pintura. Probar edición, borrado y cambio de perfil antes de reutilizar resultados. |
+| 135 | Anticipar traslados incoherentes al editar el total | Reproducir con la semilla 20261107 el caso de `tests/test_aleatorio.py`. Conectar el chequeo del campamento 8 a la vista previa, nombrar fecha y billetera afectadas y verificar que cancelar no escriba nada. Acordar la regla de guardado antes de cambiarla. |
+| 136 | Revisar el regreso al libro instalado | Medir arranque en frío, reapertura y vuelta después de bloquear el teléfono. Comparar modo instalado y pestaña del mismo navegador. Verificar el foco, la hora local, el saldo actualizado, la privacidad y que no se dupliquen relojes ni animaciones. |

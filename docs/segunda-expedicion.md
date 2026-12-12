@@ -63,7 +63,7 @@ Conservar el respaldo SVG, las preferencias de movimiento, la pausa al perder vi
 
 ## Ideas para después del 107
 
-La [tercera expedición](tercera-expedicion.md) recoge los cierres 108, 113, 114, 118 y 120. Añade las mejoras de las cuatro pestañas y la lista de pruebas pendientes.
+La [tercera expedición](tercera-expedicion.md) recoge los cierres 108, 113, 114, 118, 120 a 124, 129, 130, 132 y 133. Incluye el [recorrido de fluidez](tercera-revision.md) y los campamentos pendientes.
 
 Estas propuestas quedan fuera del recuento de 15. Antes de incorporarlas, comparar su utilidad y su coste con lo que ya esté implementado.
 
