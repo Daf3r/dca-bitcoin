@@ -3018,10 +3018,16 @@ try {
       ok(filas.filter((f) => /Este dispositivo/.test(f.t)).length === 1 && filas.filter((f) => f.cerrar).length === 1, 'la de este dispositivo no tiene botón de cerrar; la otra sí');
       ok(filas.some((f) => /compartido: se cierra solo a las/.test(f.t)), 'la compartida dice a qué hora se cierra sola');
       ok(!JSON.stringify(filas).match(/[A-Za-z0-9_-]{30,}/), 'no se ve nada parecido a un token');
-      eq(await p2.evaluate(() => fetch('/api/yo').then((r) => r.status)), 200, 'la otra sesión funciona antes de cerrarla');
+      // Un 401 de fondo puede enviar la app a /login mientras leemos el
+      // resultado. Consultar desde una pestaña del mismo navegador y origen,
+      // con sus mismas cookies pero sin los temporizadores de la app.
+      const comprobacion = await ctx2.newPage();
+      await comprobacion.goto(srv.url + '/healthz');
+      const estadoSegunda = () => comprobacion.evaluate(() => fetch('/api/yo', { cache: 'no-store', redirect: 'error' }).then(r => r.status));
+      eq(await estadoSegunda(), 200, 'la otra sesión funciona antes de cerrarla');
       await a.p.click('#ses-lista .ses-cerrar');
       await a.p.waitForFunction(() => document.querySelectorAll('#ses-lista .sis-fila').length === 1);
-      eq(await p2.evaluate(() => fetch('/api/yo').then((r) => r.status)), 401, 'cerrarla desde aquí la deja sin acceso');
+      eq(await estadoSegunda(), 401, 'cerrarla desde aquí la deja sin acceso');
       ok(/Sesión cerrada/.test(await a.p.textContent('#aviso')), 'y lo dice');
       eq(a.consola, [], `consola limpia (sesiones): ${a.consola.join(' | ')}`);
       await ctx2.close();
@@ -12380,7 +12386,12 @@ try {
       await p.waitForURL('**/');
       ok(await p.isVisible('#s-sats'), '87 · una tecla devuelve al libro');
       await p.goto(`${srv.url}/#tv`);
+      // El salto a #tv puede volver antes de que hashchange active el mando.
+      // Primero debe estar lista la tele. La tecla muestra los controles 4 s.
+      await p.waitForSelector('html[data-tv] #principal:not([inert])', { state: 'attached' });
+      await p.waitForSelector('#sk-cards[hidden]', { state: 'attached' });
       await p.keyboard.press('ArrowRight');
+      await p.waitForSelector('html[data-tv-activo] #tv-visitas');
       await p.click('#tv-visitas');
       await p.waitForURL('**/ambiente');
       eq(await privado(), { datos: false, api: [], cuenta: false }, '89 · acceso desde el modo TV');
