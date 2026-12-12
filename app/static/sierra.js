@@ -2,38 +2,68 @@
 // los reflejos y los planos del bosque se mueven sin repintar los lienzos.
 import { pintarMacizo } from './macizo.js';
 
-// Solo se filtra una franja de agua. Dos trenes de ondas desfasados rompen
-// el reflejo de los árboles y sus luces. uInputClamp acota la lectura a la
-// parte usada de la textura, incluso cuando Pixi recicla una más grande.
-function oleaje(pixi, alto) {
+// El embalse y el reflejo comparten textura y pasada. Solo en la franja
+// de agua se lee un segundo punto de la ribera, invertido y desplazado.
+// El muestreo se mantiene dentro de su medio píxel, también con DPR alto.
+function embalse(pixi, textura, ancho, alto, orilla) {
   const glProgram = pixi.GlProgram.from({
     name: 'agua-del-valle',
-    vertex: pixi.defaultFilterVert,
     preferredFragmentPrecision: 'highp',
-    fragment: `
-      in vec2 vTextureCoord;
-      out vec4 finalColor;
-      uniform sampler2D uTexture;
-      uniform vec4 uInputSize;
-      uniform vec4 uInputClamp;
-      uniform float uTiempo;
-      uniform float uAlto;
+    vertex: `
+      in vec2 aPosition;
+      in vec2 aUV;
+      out vec2 vUV;
+      uniform mat3 uProjectionMatrix;
+      uniform mat3 uWorldTransformMatrix;
+      uniform mat3 uTransformMatrix;
       void main() {
-        vec2 p = vTextureCoord * uInputSize.xy;
-        float t = uTiempo;
-        float lejos = clamp(p.y / uAlto, 0.0, 1.0);
-        float a = sin(p.y * 1.24 + p.x * 0.043 + t * 2.1);
-        float b = sin(p.y * 0.58 - p.x * 0.024 - t * 1.3);
+        mat3 m = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
+        gl_Position = vec4((m * vec3(aPosition, 1.0)).xy, 0.0, 1.0);
+        vUV = aUV;
+      }`,
+    fragment: `
+      in vec2 vUV;
+      out vec4 finalColor;
+      uniform sampler2D uRibera;
+      uniform vec2 uTam;
+      uniform float uTiempo;
+      uniform float uOrilla;
+      uniform vec2 uMargen;
+      void main() {
+        vec4 base = texture(uRibera, vUV);
+        vec2 p = vUV * uTam - vec2(0.0, uOrilla);
+        float alto = uOrilla * 0.65;
+        if (p.y < 0.0 || p.y > alto) {
+          finalColor = base;
+          return;
+        }
+        float lejos = p.y / alto;
+        float a = sin(p.y * 1.24 + p.x * 0.043 + uTiempo * 2.1);
+        float b = sin(p.y * 0.58 - p.x * 0.024 - uTiempo * 1.3);
         vec2 deriva = vec2(3.6 * a + 2.2 * b, 1.7 * b + a);
-        vec2 uv = vTextureCoord + deriva * uInputSize.zw * smoothstep(0.0, 0.26, lejos);
-        vec4 reflejo = texture(uTexture, clamp(uv, uInputClamp.xy, uInputClamp.zw));
-        finalColor = reflejo * (1.0 - smoothstep(0.04, 0.98, lejos)) * (0.7 + 0.12 * a);
+        vec2 q = p + deriva * smoothstep(0.0, 0.26, lejos);
+        vec2 uv = vec2(q.x, uOrilla - q.y / 0.65) / uTam;
+        vec2 limite = vec2(1.0, uOrilla / uTam.y);
+        vec4 reflejo = texture(uRibera, clamp(uv, uMargen, limite - uMargen))
+                     * (1.0 - smoothstep(0.04, 0.98, lejos)) * (0.7 + 0.12 * a);
+        finalColor = reflejo + base * (1.0 - reflejo.a);
       }`,
   });
-  return new pixi.Filter({
+  const shader = new pixi.Shader({
     glProgram,
-    resources: { agua: { uTiempo: { value: 0, type: 'f32' }, uAlto: { value: alto, type: 'f32' } } },
+    resources: {
+      uRibera: textura.source,
+      agua: {
+        uTiempo: { value: 0, type: 'f32' },
+        uOrilla: { value: orilla, type: 'f32' },
+        uTam: { value: new Float32Array([ancho, alto]), type: 'vec2<f32>' },
+        uMargen: { value: new Float32Array([0.5 / textura.width, 0.5 / textura.height]), type: 'vec2<f32>' },
+      },
+    },
   });
+  const malla = new pixi.Mesh({ geometry: new pixi.MeshGeometry(), shader, texture: textura });
+  malla.scale.set(ancho, alto);
+  return malla;
 }
 
 const pinturas = {
@@ -220,31 +250,32 @@ function torogoz(ctx) {
   circulo(ctx, '#fff9cd', 28.3, 4.65, 0.87);
 }
 
-function habitantes({ ramas, pieza, raiz, k, noche, lluvia, flor }) {
-  if (!ramas.length || lluvia) return () => {};
+function habitantes({ pixi, ramas, pieza, raiz, k, noche, flor }) {
+  if (!ramas.length) return () => {};
   const sitios = [...ramas].sort((a, b) => a.x - b.x);
   const n = sitios.length, a = sitios[Math.floor(n * 0.12)], b = sitios[Math.floor(n * 0.88)];
   const luz = noche ? '#ffea83' : flor ? '#ffbc46' : '#a8ebf3';
-  const puntos = Array.from({ length: Math.min(n, noche ? 5 : 2) }, (_, j) => {
-    const figura = pieza(16, 16, (ctx) => {
-      if (noche) {
-        const halo = ctx.createRadialGradient(8, 8, 0.5, 8, 8, 8);
-        halo.addColorStop(0, '#ffe967f2');
-        halo.addColorStop(1, '#ffb50000');
-        circulo(ctx, halo, 8, 8, 8);
-        circulo(ctx, '#fffbb7', 8, 8, 1.25);
-      } else {
-        for (const signo of [-1, 1]) {
-          ctx.save();
-          ctx.translate(8, 8);
-          ctx.scale(signo, 1);
-          curva(ctx, '#152537', [[0, 0], [2, -5], [7, -6], [6, 0], [4, 1], [5, 3], [2, 5], [0, 3]]);
-          curva(ctx, luz, [[0, 1], [3, -4], [6, -5], [5, -0.5]]);
-          circulo(ctx, '#ffdf78', 2.5, 2, 1.55);
-          ctx.restore();
-        }
+  const muestra = pieza(16, 16, (ctx) => {
+    if (noche) {
+      const halo = ctx.createRadialGradient(8, 8, 0.5, 8, 8, 8);
+      halo.addColorStop(0, '#ffe967f2');
+      halo.addColorStop(1, '#ffb50000');
+      circulo(ctx, halo, 8, 8, 8);
+      circulo(ctx, '#fffbb7', 8, 8, 1.25);
+    } else {
+      for (const signo of [-1, 1]) {
+        ctx.save();
+        ctx.translate(8, 8);
+        ctx.scale(signo, 1);
+        curva(ctx, '#152537', [[0, 0], [2, -5], [7, -6], [6, 0], [4, 1], [5, 3], [2, 5], [0, 3]]);
+        curva(ctx, luz, [[0, 1], [3, -4], [6, -5], [5, -0.5]]);
+        circulo(ctx, '#ffdf78', 2.5, 2, 1.55);
+        ctx.restore();
       }
-    }, 2, raiz);
+    }
+  }, 2, raiz);
+  const puntos = Array.from({ length: Math.min(n, noche ? 5 : 2) }, (_, j) => {
+    const figura = j ? raiz.addChild(new pixi.Sprite(muestra.texture)) : muestra;
     figura.anchor.set(0.5);
     return { figura, rama: sitios[Math.floor(n * ((j * 0.37 + 0.28) % 1))] };
   });
@@ -282,7 +313,7 @@ function habitantes({ ramas, pieza, raiz, k, noche, lluvia, flor }) {
   };
 }
 
-export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, navidad, lluvia, silencio }) {
+export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, navidad }) {
   const { W, H, horizonte, izq } = geo;
   const raiz = new pixi.Container();
   raiz.y = -techo;
@@ -292,18 +323,23 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
   sierra.position.set(W / 2, H / 2);
   const p = pinturas[cielo] || pinturas.dia;
   const noche = cielo === 'noche' || cielo === 'atardecer';
-  const alto = H - horizonte;
   const { via, k, tunel, orilla } = trazado(W, H, horizonte, izq);
+  // La primera loma cubre por completo el agua desde vía + (35 + 20) k.
+  // El margen deja sitio al viento y al redondeo de las coordenadas.
+  const alto = Math.min(H - horizonte, Math.ceil(via - horizonte + 64 * k));
   const ancho = tunel + 13 * k;
   const rnd = semilla(732);
-  function pieza(w, h, crear, res = escala, capa = sierra) {
+  function textura(w, h, crear, res = escala) {
     const lienzo = document.createElement('canvas');
     lienzo.width = Math.max(1, Math.ceil(w * res));
     lienzo.height = Math.max(1, Math.ceil(h * res));
     const ctx = lienzo.getContext('2d', { willReadFrequently: true });
     ctx.scale(lienzo.width / w, lienzo.height / h);
     crear(ctx);
-    const sprite = new pixi.Sprite(pixi.Texture.from(lienzo));
+    return pixi.Texture.from(lienzo);
+  }
+  function pieza(w, h, crear, res = escala, capa = sierra) {
+    const sprite = new pixi.Sprite(textura(w, h, crear, res));
     sprite.width = w;
     sprite.height = h;
     capa.addChild(sprite);
@@ -312,7 +348,7 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
 
   // La lámina del embalse separa las montañas azules del primer pinar.
   const profundidad = orilla / 0.31;
-  const fondo = pieza(W, alto, (ctx) => {
+  const ribera = textura(W, alto, (ctx) => {
     for (let j = 0; j < 3; j++) {
       const borde = [];
       for (let x = 0; x <= W + 6; x += 6) {
@@ -335,20 +371,8 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
       rect(ctx, i % 3 ? p[3] : p[0], rnd() * W, orilla + rnd() * profundidad * 0.21, 1 + rnd() * 18 * k, k * 0.8);
     }
   });
+  const fondo = sierra.addChild(embalse(pixi, ribera, W, alto, orilla));
   fondo.y = horizonte;
-
-  // Al invertir el borde que ya se ha pintado, las luces de cada casa y
-  // la silueta del bosque caen en su sitio al cambiar de hora o encuadre.
-  const altoEspejo = orilla * 0.65;
-  const espejo = pieza(W, altoEspejo, (ctx) => {
-    const ribera = fondo.texture.source.resource;
-    ctx.translate(0, altoEspejo);
-    ctx.scale(1, -1);
-    ctx.drawImage(ribera, 0, 0, ribera.width, ribera.height * orilla / alto, 0, 0, W, altoEspejo);
-  });
-  espejo.y = horizonte + orilla;
-  const ondas = oleaje(pixi, altoEspejo);
-  espejo.filters = [ondas];
   const reflejos = pieza(W, profundidad * 0.22, (ctx) => {
     for (let i = 0; i < W / 6; i++) rect(ctx, p[3], rnd() * W, rnd() * profundidad * 0.21, rnd() * 11 * k, k);
   });
@@ -359,12 +383,13 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
   tren.scale.set(k / 2);
   tren.y = via - 24.8 * k;
 
-  const humo = Array.from({ length: 7 }, () => pieza(20, 20, (ctx) => {
+  const vapor = textura(20, 20, (ctx) => {
     const g = ctx.createRadialGradient(10, 10, 0, 10, 10, 10);
     g.addColorStop(0, '#fff5dd');
     g.addColorStop(1, '#fff5dd00');
     rect(ctx, g, 0, 0, 20, 20);
-  }, 1));
+  }, 1);
+  const humo = Array.from({ length: 7 }, () => sierra.addChild(new pixi.Sprite(vapor)));
   for (const nube of humo) nube.anchor.set(0.5);
 
   const entrada = pieza(270 * k, 164 * k, (ctx) => portal(ctx, p, noche, k));
@@ -373,14 +398,16 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
   // Dos lomas delante del puente. Las ramas y las flores son deterministas.
   const pinares = [];
   for (let j = 0; j < 2; j++) {
-    const y0 = via - 84 * k;
+    // Reservar hasta la punta del abeto más alto de cada plano.
+    const ancla = via + k * (j ? 77 : 35);
+    const y0 = Math.floor(ancla - (20 + (j ? 54 : 29) + 2) * k);
     const loma = pieza(W, H - y0, (ctx) => {
       const bosque = j ? p[6] : p[5];
       const cara = j ? p[4] : p[7];
-      const altura = (x) => 84 * k + (j ? 77 : 35) * k + Math.sin(x * 15 / W + j * 3.1) * k * 20;
+      const altura = (x) => ancla - y0 + Math.sin(x * 15 / W + j * 3.1) * k * 20;
       const perfil = [];
       for (let x = 0; x < W + 8; x += 8) perfil.push([x, altura(x)]);
-      curva(ctx, degradado(ctx, 90 * k, 170 * k, bosque, p[6]), [...perfil, [W, H], [0, H]]);
+      curva(ctx, degradado(ctx, via - y0 + 6 * k, via - y0 + 86 * k, bosque, p[6]), [...perfil, [W, H], [0, H]]);
       for (let x = 0; x < W; x += k * (2 + rnd() * 7)) {
         const y = altura(x) + rnd() * 9 * k;
         const h = k * (8 + rnd() * (j ? 46 : 21));
@@ -393,8 +420,8 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
         }
       }
     });
-    loma.pivot.set(0, via + k * (j ? 77 : 35) - y0);
-    loma.y = y0 + loma.pivot.y;
+    loma.pivot.set(0, (ancla - y0) / loma.scale.y);
+    loma.y = ancla;
     pinares.push(loma);
   }
   let ramas;
@@ -403,13 +430,16 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     ramas = pintarMacizo(ctx, geo, cielo, epoca, flor);
   }, escala, raiz);
   monte.y = techo;
-  // El Jueves y Viernes Santo y las velitas de Difuntos tienen su propio ritmo.
-  const animarBosque = silencio ? null : habitantes({ ramas, pieza, raiz, k, noche, lluvia: lluvia && cielo !== 'noche', flor });
+  const fauna = raiz.addChild(new pixi.Container());
+  const animarBosque = habitantes({ pixi, ramas, pieza, raiz: fauna, k, noche, flor });
 
-  function mover(t, deriva) {
-    animarBosque?.(t);
+  function mover(t, deriva, { lluvia, silencio }) {
+    // Cambiar el turno o la lluvia solo afecta a estas visitas. El fondo,
+    // el macizo y su atlas se conservan hasta que cambie la luz o el encuadre.
+    fauna.visible = !silencio && (!lluvia || cielo === 'noche');
+    if (fauna.visible) animarBosque(t);
     sierra.x = W / 2 + Math.min(1, W / 600) * deriva;
-    ondas.resources.agua.uniforms.uTiempo = t;
+    fondo.shader.resources.agua.uniforms.uTiempo = t;
     const viento = Math.sin(t * 0.72) * 0.012 + Math.sin(t * 1.57) * 0.006;
     pinares[0].skew.x = viento;
     pinares[1].skew.x = viento * 1.6;
@@ -429,9 +459,11 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     });
   }
   function destruir() {
-    espejo.filters = null;
-    ondas.destroy();
+    const { geometry, shader } = fondo;
+    // Soltar uRibera antes de liberar la textura usada por el programa.
+    shader.destroy();
     raiz.destroy({ children: true, texture: true, textureSource: true });
+    geometry.destroy(true);
   }
   return { raiz, mover, destruir };
 }

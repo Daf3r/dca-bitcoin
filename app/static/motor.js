@@ -53,7 +53,7 @@ function avanzar(ahora) {
     if (ahora - previo >= 1000 / 30 - 1) {
       if (previo) reloj += Math.min(100, ahora - previo) / 1000;
       previo = ahora;
-      motor.escena.mover(reloj, deriva);
+      motor.escena.mover(reloj, deriva, motor);
       motor.renderer.render(motor.escena.raiz);
     }
     siguiente = requestAnimationFrame(avanzar);
@@ -102,23 +102,30 @@ function sincronizar() {
   }
   try {
     const { cielo, epoca, flor, navidad, lluvia, turno } = raiz.dataset;
-    const silencio = turno === 'ss-silencio' || turno === 'd-velitas';
+    motor.silencio = turno === 'ss-silencio' || turno === 'd-velitas';
+    motor.lluvia = lluvia != null;
     // La coronación nevada es SVG. El lienzo empieza justo por encima del
     // rellano para que nunca se abra una junta al redondear a píxeles.
     const techo = Math.max(0, Math.floor(sy) - 5);
     const alto = H - techo;
     const escala = Math.min(devicePixelRatio, 1.5, 4096 / Math.max(W, H), Math.sqrt(1500000 / (W * alto)));
-    const clave = [W, H, techo, escala, cielo, epoca, flor, navidad != null, lluvia != null, silencio, geo.silueta, geo.quebrada?.pts].join('/');
+    const clave = [W, H, techo, escala, cielo, epoca, flor, navidad != null, geo.silueta, geo.quebrada?.pts].join('/');
+    // Un aviso de turno o visibilidad puede coincidir con un fotograma ya
+    // programado. La animación toma las preferencias en ese mismo cuadro.
+    if (clave === motor.firma && siguiente && motor.canvas.isConnected && host.dataset.motor === 'pixi') return;
     if (clave !== motor.firma) {
-      motor.canvas.style.height = `${alto}px`;
-      motor.renderer.resize(W, alto, escala);
+      if (W !== motor.ancho || alto !== motor.alto || escala !== motor.escala) {
+        motor.canvas.style.height = `${alto}px`;
+        motor.renderer.resize(W, alto, escala);
+        Object.assign(motor, { ancho: W, alto, escala });
+      }
       motor.escena?.destruir();
       motor.escena = null;
-      motor.escena = pintarSierra(motor.pixi, { geo, techo, escala, cielo, epoca, flor, navidad: navidad != null, lluvia: lluvia != null, silencio });
+      motor.escena = pintarSierra(motor.pixi, { geo, techo, escala, cielo, epoca, flor, navidad: navidad != null });
       motor.firma = clave;
     }
     if (!motor.canvas.isConnected) media.before(motor.canvas);
-    motor.escena.mover(reloj, deriva);
+    motor.escena.mover(reloj, deriva, motor);
     motor.renderer.render(motor.escena.raiz);
     host.dataset.motor = 'pixi';
     if (!siguiente) siguiente = requestAnimationFrame(avanzar);

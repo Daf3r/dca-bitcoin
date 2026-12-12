@@ -11230,6 +11230,49 @@ try {
       eq(await geometria(), original, 'la sierra y el agua conservan saldo, ruta, silueta, cauce, lago y árboles de compra');
       eq(await p.locator('#montana .monte').isVisible(), false, 'el macizo sustituye solo la pintura base');
       eq(await p.locator('#montana .paso-tablas').count(), 1, 'en vertical el puente cruza el arroyo entre las parcelas');
+      // Contar operaciones de este lienzo durante un cambio de tiempo.
+      // Se usan las llamadas WebGL reales y se restaura el contexto al salir.
+      const carga = await p.evaluate(async () => {
+        const c = document.querySelector('#montana canvas.sierra-gl');
+        const gl = c.getContext('webgl2'), html = document.documentElement;
+        const previos = new Map(), llovia = html.hasAttribute('data-lluvia');
+        let dibujos = 0, texturas = 0, auxiliares = 0;
+        const cuadros = async () => {
+          for (let i = 0; i < 6; i++) await new Promise((fin) => requestAnimationFrame(fin));
+        };
+        try {
+          for (const nombre of ['drawElements', 'drawArrays', 'texImage2D', 'texSubImage2D', 'bindFramebuffer']) {
+            const fn = gl[nombre];
+            previos.set(nombre, fn);
+            gl[nombre] = (...args) => {
+              if (nombre.startsWith('draw')) dibujos++;
+              else if (nombre.startsWith('tex')) texturas++;
+              else if (args[1]) auxiliares++;
+              return fn.apply(gl, args);
+            };
+          }
+          html.toggleAttribute('data-lluvia', !llovia);
+          await cuadros();
+          const lluvia = dibujos;
+          html.toggleAttribute('data-lluvia', llovia);
+          await cuadros();
+          const claro = dibujos - lluvia;
+          html.toggleAttribute('data-escena-fuera', true);
+          const antes = dibujos;
+          await cuadros();
+          const pausa = dibujos - antes;
+          html.removeAttribute('data-escena-fuera');
+          await cuadros();
+          return { lluvia, claro, pausa, vuelta: dibujos - antes - pausa, texturas, auxiliares };
+        } finally {
+          html.toggleAttribute('data-lluvia', llovia);
+          html.removeAttribute('data-escena-fuera');
+          for (const [nombre, fn] of previos) gl[nombre] = fn;
+        }
+      });
+      ok(carga.lluvia && carga.claro && carga.vuelta && !carga.pausa, `88: el agua sigue activa con lluvia, se detiene fuera de vista y vuelve (${JSON.stringify(carga)})`);
+      eq(carga.auxiliares, 0, '88: el reflejo usa la propia ribera sin cambiar a un lienzo intermedio');
+      eq(carga.texturas, 0, '88: al llover y despejarse no se vuelve a cargar ninguna textura');
       await p.evaluate(() => window.libroEfectos.fijar('esenciales'));
       await usarSVG();
       eq(await p.locator('#montana .monte').isVisible(), true, 'el SVG recupera la montaña al reducir los efectos');

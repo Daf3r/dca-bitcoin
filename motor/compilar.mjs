@@ -7,8 +7,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 const resultado = await build({
   stdin: {
     contents: `import 'pixi.js/unsafe-eval';
-      import 'pixi.js/filters';
-      export { Container, WebGLRenderer, Texture, Sprite, Filter, GlProgram, defaultFilterVert } from 'pixi.js';`,
+      import 'pixi.js/mesh';
+      export { Container, WebGLRenderer, Texture, Sprite, Mesh, MeshGeometry, Shader, GlProgram } from 'pixi.js';`,
     resolveDir: process.cwd(),
   },
   write: false, bundle: true, format: 'esm', target: 'es2022', minify: true, metafile: true,
