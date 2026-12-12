@@ -10430,10 +10430,22 @@ try {
       {
         const c4 = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } });
         await c4.p.route('**/api/compras', async (r) => { await new Promise((z) => setTimeout(z, 1500)); await r.continue(); });
+        await c4.p.addInitScript(() => {
+          document.addEventListener('DOMContentLoaded', () => {
+            const saldo = document.getElementById('s-sats');
+            const verSaldo = new MutationObserver(() => {
+              if (!/\d/.test(saldo.textContent)) return;
+              verSaldo.disconnect();
+              window.__saldoPrimero = !document.querySelector('#montana svg') && !document.getElementById('sk-cards').hidden;
+            });
+            verSaldo.observe(saldo, { childList: true, subtree: true, characterData: true });
+          }, { once: true });
+        });
         await c4.p.reload({ waitUntil: 'domcontentloaded' });
         await c4.p.waitForFunction(() => document.documentElement.hasAttribute('data-carga'), null, { timeout: 5000 });
         const pasos = await c4.p.evaluate(() => { const o = document.querySelector('.pe-oso'); return o ? getComputedStyle(o).display !== 'none' : false; });
         await c4.p.waitForFunction(() => !document.documentElement.hasAttribute('data-carga'), null, { timeout: 15_000 });
+        ok(await c4.p.evaluate(() => window.__saldoPrimero && !!document.querySelector('#montana svg') && document.getElementById('sk-cards').hidden), '69·carga: el saldo aparece antes que la montaña y las tarjetas terminan de cargar');
         ok(pasos && await c4.p.evaluate(() => !document.querySelector('.carga-oso') || document.querySelector('.carga-oso').getClientRects().length === 0 || !document.body.contains(document.querySelector('.carga-oso'))), '69·carga: mientras cargan las compras hay `data-carga` con el osito del dock a la vista; al llegar, se quita y no queda osito de carga en la lista');
         await c4.ctx.close();
       }
@@ -12989,6 +13001,21 @@ try {
         await ctx.close();
       }
     } finally { srv.parar(); }
+    const conCompras = await servidor('anio');
+    try {
+      const { p, ctx } = await entrar(navegador, conCompras, LECTOR, contexto, ajustes);
+      await p.waitForSelector('#d-novedades[open]');
+      // La lectora recarga sin haber confirmado la bienvenida.
+      await p.evaluate(() => history.replaceState(null, '', '#discreto'));
+      await p.reload();
+      await p.waitForFunction(() => document.body.dataset.rol === 'lector' && !document.documentElement.hasAttribute('data-carga') && document.getElementById('sk-cards').hidden);
+      eq(await p.locator('dialog[open]').evaluateAll((ds) => ds.map((d) => d.id)), ['d-privado'], '86 · la bienvenida espera detrás de la cubierta');
+      await p.click('#pr-abrir');
+      await p.waitForSelector('#d-novedades[open]');
+      await p.click('#nov-ok');
+      ok(await p.isVisible('#s-sats') && !p.url().includes('#discreto'), '86 · la lectora puede abrir, leer y confirmar sus novedades');
+      await ctx.close();
+    } finally { conCompras.parar(); }
   });
 
   // ---------------------------------------------------------------- campamento 89: el álbum de la sala

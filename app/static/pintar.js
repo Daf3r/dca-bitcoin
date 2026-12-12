@@ -28,7 +28,35 @@ import { historiaVisible, invitarAnotar } from './pestanas.js';
 import { pintarCaida, pintarComienzo, pintarEquilibrio, pintarReportes, pintarToca, pintarUbicacion } from './reportes.js';
 
 // ---------------------------------------------------------------- pintar
-export function pintar({ montana = false, animar = false, desde = null, festejo = null } = {}) {
+// En la primera carga, dejar que el navegador presente el saldo antes
+// de dibujar el paisaje y las tarjetas. El límite también cubre una
+// pestaña que se oculta antes de llegar al próximo fotograma.
+function dejarPintar() {
+  return new Promise((fin) => {
+    const cuadro = requestAnimationFrame(() => {
+      clearTimeout(limite);
+      setTimeout(fin, 0);
+    });
+    const limite = setTimeout(() => { cancelAnimationFrame(cuadro); fin(); }, 100);
+  });
+}
+
+let abriendo = false;
+export async function pintarEntrada() {
+  abriendo = true;
+  try {
+    pintar();
+    await dejarPintar();
+    if (!abriendo) return;
+    pintarMontana(true);
+    await dejarPintar();
+    if (abriendo) pintarTarjetas();
+  } finally {
+    abriendo = false;
+  }
+}
+
+export function pintar({ montana = false, desde = null, festejo = null } = {}) {
   // La cuenta y el precio pueden llegar antes que los movimientos. En ese
   // intervalo solo cambia la cabecera. Las tarjetas siguen en carga y se
   // construyen una sola vez con el saldo real, también si el libro está vacío.
@@ -38,13 +66,21 @@ export function pintar({ montana = false, animar = false, desde = null, festejo 
     return;
   }
   fijarR(resumen(S.compras, S.precio));
-  $('sk-cards').hidden = S.cargado; // las formas grises de carga se van cuando llegan los datos
   pintarVoz();
   revisarValle();
   pintarPrecio();
   pintarSaldo(desde);
-  if (montana) pintarMontana(animar, desde, festejo);
+  if (montana) {
+    // Una compra o una corrección tiene prioridad sobre la animación de entrada.
+    abriendo = false;
+    pintarMontana(false, desde, festejo);
+  }
   if (!acentoRetenido) pintarAcento();
+  if (!abriendo) pintarTarjetas();
+}
+
+function pintarTarjetas() {
+  $('sk-cards').hidden = true;
   pintarFavicon(R?.sats ?? 0);
   pintarToca();
   pintarCaida();
@@ -492,7 +528,7 @@ new ResizeObserver(() => {
   // Se redibuja si cambia el ancho **o el alto** (una barra del navegador que aparece, las herramientas de desarrollo, un cambio de
   // ventana): el SVG se dibuja a la medida de la caja y, si solo cambiara el alto, se vería cortado y con una franja de cielo.
   const m = $('montana');
-  if (S.cargado && (m.clientWidth !== anchoMontana || Math.abs(m.clientHeight - altoMontana) > 2)) pintarMontana(false);
+  if (S.cargado && (!abriendo || anchoMontana) && (m.clientWidth !== anchoMontana || Math.abs(m.clientHeight - altoMontana) > 2)) pintarMontana(false);
 }).observe($('montana'));
 
 /** Avance de 0 a 1 entre la etapa anterior y la siguiente. */

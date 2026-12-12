@@ -35,6 +35,7 @@ import { cargarRed } from './red.js';
 instalarParallax();
 pintarLista(); // Una sola vez en carga, para que el farolero acompañe incluso si la cuenta tarda.
 cargarYo();
+consultarPrecio();
 // (Campamento 60) El nodo, cuando la escena ya está quieta: tras el primer pintado, la subida de «Tú» (2.6 s desde que se abre) y un
 // momento libre del hilo principal (va al final de «Gráficos» y en la escena: nunca retrasa ni compite con el saldo).
 const t0 = performance.now();
@@ -63,7 +64,6 @@ cargarCompras().finally(() => {
   }
   cuandoQuieta(() => cargarRed());
 });
-consultarPrecio();
 // (Durante la prueba de «Medir este aparato», unos segundos, no se refresca nada: un repintado a mitad sería ruido en la medida. Tampoco
 // mientras corre la película del ascenso, 15 s como mucho: un repintado de toda la página a mitad se notaría.)
 const aLaVista = () => document.visibilityState === 'visible' && !midiendo() && !reproduciendo();

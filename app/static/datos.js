@@ -1,7 +1,7 @@
 import { avisar } from './avisar.js';
 import { R, S, api, normalizar, vozLibro } from './estado.js';
 import { pintarMercado, pintarSatsDolar, pintarValor, pintarVistas } from './mercado.js';
-import { pintar, pintarLinea, pintarPrecio } from './pintar.js';
+import { pintar, pintarEntrada, pintarLinea, pintarPrecio } from './pintar.js';
 import { entradaTarjetas } from './entrada.js';
 import { pintarCaida } from './reportes.js';
 import { enTV, fiestaTV, teleDormida } from './tv.js';
@@ -99,7 +99,8 @@ export async function cargarCompras() {
   }
   const primeraVez = !S.cargado;
   S.cargado = true;
-  pintar({ montana: true, animar: primeraVez });
+  if (primeraVez && !document.hidden && !S.errorCarga) await pintarEntrada();
+  else pintar({ montana: true });
   if (primeraVez) { entradaTarjetas(); cargarHistorico(); }
   // (59) La fiesta de hoy que este aparato no vio (la familia al abrir): cuando «Tú» termina de subir (2.4 s al abrir).
   if (!S.errorCarga && !(enTV() && teleDormida())) revisarFiesta(primeraVez ? 2600 : 0);
