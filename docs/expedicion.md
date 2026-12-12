@@ -10,9 +10,9 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 **250 de 250 ideas tienen una primera versión visible (100 %)**. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [El valle en la sala](campamentos/89-el-valle-en-la-sala.md). Mando del álbum, la hora azul y pruebas de lectura y reanudación.
+**Última entrega de la app** · [Primeras huellas y marcapáginas](campamentos/91-recuerdos-y-atajos.md).
 
-**Siguiente recorrido** · Los recuerdos del 91 y la verificación de la rama del 88.
+**Siguiente recorrido** · Revisar las diferencias de billeteras y cerrar las mediciones del 88.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -399,8 +399,8 @@ El 83 conserva la definición de metas, el 86 los menús generales y el 89 el ma
 - [x] R1 · Abrir las medallas de tiempo o de compras desde Resumen e Historia. Mostrar el día, el motivo, la cifra al cierre y la película cuando exista.
 - [x] R2 · Exponer la distancia hasta la siguiente meta desde las vistas de detalle y volver al mismo lugar de la lista. Evitar repetir datos cuando ya están a la vista.
 - [x] R3 · Permitir fijar accesos de uso frecuente en «Tu cuenta» por dispositivo. Las funciones de administrador conservan sus permisos. Probar teclado y móvil a una mano.
-- [ ] R4 · Distinguir las primeras visitas al valle, la primera carta abierta y la primera firma en la cumbre con ilustraciones de recuerdo. Conservar separado el recuento de medallas de constancia.
-- [ ] R5 · Un atajo para volver al último año del álbum consultado en la sesión. Borrarlo al cerrarla o vaciar el libro.
+- [x] R4 · Distinguir las primeras visitas al valle, la primera carta abierta y la primera firma en la cumbre con ilustraciones de recuerdo. Conservar separado el recuento de medallas de constancia.
+- [x] R5 · Un atajo para volver al último año del álbum consultado en la sesión. Borrarlo al cerrarla o vaciar el libro.
 
 **Salida** · Probar el recorrido de ida y vuelta a una medalla y a una meta, el foco tras cerrar y las acciones disponibles al lector. Comprobar que una edición o anulación se refleje en el detalle y que ningún atajo aparezca en una sesión ajena.
 
@@ -460,3 +460,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 12 dic 2026 · [Cierre del 85](campamentos/85-observatorio.md). Diez ideas y E3. Se conciliaron los 365 saldos de un CSV de prueba y se contrastaron el simulador y la custodia con cuentas manuales. 243/250 (+10). Van 15 originales cerrados, 2 en curso y 0 por iniciar.
 - 12 dic 2026 · [Cierre del 86 y del 90](campamentos/86-todo-el-libro.md). La cubierta oculta el libro al instante. La primera compra y la importación tienen acciones distintas. La entrada y los menús se adaptan al teclado, tema y tamaño de letra. Se suman los osos O2 a O5. 250/250 (+7). Van 16 originales cerrados, 1 en curso y 0 por iniciar.
 - 12 dic 2026 · [Ampliación 89](campamentos/89-el-valle-en-la-sala.md). TV2–TV5. Álbum de postales y dibujos con mando, kiosco al anochecer, pruebas a 720p, 1080p y 4K y noche simulada. Los 89 y 90 tienen sus cinco apartados. En el 91 faltan R4 y R5. Se mantienen 16 de 17 originales y 250 de 250 ideas.
+- 12 dic 2026 · Cerrado el [91](campamentos/91-recuerdos-y-atajos.md). R4 y R5 añaden huellas en Familia y la vuelta al álbum mientras esté abierto el libro. 22 comprobaciones del 91, 112 de los recorridos relacionados y tres revisiones con axe. Siguen cerrados 16 de 17 originales, con 250 de 250 ideas visibles. Las tres ampliaciones tienen 15 de 15 apartados.

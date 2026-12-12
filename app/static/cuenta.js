@@ -9,6 +9,7 @@ import { pintarWallets } from './wallets.js';
 import { pintarSistema } from './sistema.js';
 import { enMedir } from './medir.js';
 import { etiquetaModo, fijarModoPestanas, enPestanas, verHistoria } from './pestanas.js';
+import { actualizarMarca, retomarAlbum } from './historia.js';
 import { abrirCumple, etiquetaCumple } from './cumple.js';
 import { abrirMontana, etiquetaMontana } from './bautizo.js';
 import { avatar } from './iconos.js';
@@ -393,6 +394,11 @@ dCuenta.addEventListener('click', async (e) => {
   else if (accion === 'clave') irA('clave', () => { $('fc-error').textContent = ''; $('fc-actual').focus(); });
   else if (accion === 'historial') irA('historial', cargarHistorial);
   else if (accion === 'historia') { dCuenta.close(); setTimeout(verHistoria, 120); } // «Tu historia» ahora es una pestaña de la página
+  else if (accion === 'retomar' && actualizarMarca()) {
+    dCuenta.close();
+    verHistoria();
+    requestAnimationFrame(retomarAlbum);
+  }
   else if (accion === 'cumple') { dCuenta.close(); setTimeout(abrirCumple, 120); }
   else if (accion === 'montana') { dCuenta.close(); setTimeout(abrirMontana, 120); }
   else if (accion === 'pestanas') { fijarModoPestanas(!enPestanas()); $('dc-pestanas').textContent = etiquetaModo(); }
@@ -443,6 +449,7 @@ function vestirAjuste(b) {
     new IntersectionObserver(([entrada]) => $('dc-quien').toggleAttribute('data-visible', entrada.isIntersecting),
       { root: dCuenta }).observe($('dc-quien'));
     $('cuenta-btn').addEventListener('click', () => {
+      actualizarMarca();
       if (!$('dc-quien').querySelector('.dc-risco')) $('dc-quien').insertAdjacentHTML('beforeend', portadaCuenta());
       vestir();
     });

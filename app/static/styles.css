@@ -7156,8 +7156,10 @@ html[data-tema="oscuro"] #an-menu button[aria-selected="true"] svg, html:not([da
 }
 .an-flor { display: flex; align-items: center; gap: 15px; padding: 4px 0; }
 .an-flor svg { width: clamp(46px, 7vw, 66px); flex: none; transform: rotate(-7deg); }
-#an-participacion { display: flex; flex-wrap: wrap; gap: 12px; }
-#an-participacion > span { border-left: 3px solid var(--naranja); padding-left: 8px; color: var(--txt); font-size: .94rem; margin-top: 14px; }
+#an-participacion { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+#an-participacion:not(:empty) { margin-top: 12px; }
+#an-participacion > span { color: var(--txt); font-size: .94rem; font-weight: 560; }
+#an-participacion > span + span::before { content:""; display: inline-block; vertical-align: middle; width: 4px; height: 4px; margin-right: 12px; border-radius: 50%; background: var(--naranja-txt); }
 #an-cartas h4 { font-size: 1.05rem; margin: 18px 0 8px; }
 #an-cartas button {
   display: flex; align-items: center; width: 100%; background: var(--s2); text-align: left;
@@ -8900,3 +8902,34 @@ html[data-sala-pausa] .tvm-tiempo { background: var(--s3); }
   html[data-tv][data-sala] .tvm-k, #tv-mando small { display: none; }
   #tv-mando { margin-top: .65em; }
 }
+
+/* 91 · Marcapáginas y recuerdos del año. El anuario impreso omite Familia. */
+#an-huellas { margin-top: 22px; }
+#an-huellas h4 { margin: 0 0 12px; display: flex; gap: 12px; align-items: center; font-size: 1.05rem; }
+#an-huellas h4::after { content:""; flex: 1; height: 1px; background: var(--s3); }
+#an-huellas ol { padding: 0; margin: 0; list-style: none; display: grid; gap: 12px; }
+#an-huellas li { display: grid; grid-template-columns: 54px minmax(0,1fr); gap: 14px; align-items: center; }
+#an-huellas button { margin: 0; grid-column: 1/-1; padding: 9px; gap: 10px; }
+#an-huellas button [data-huella] { flex: none; width: 48px; }
+#an-huellas button strong { color: var(--naranja-txt); }
+#an-huellas button .carta-ico { width: 100%; }
+#an-huellas strong, #an-huellas time { display: block; font-size: .9375rem; line-height: 1.3; }
+#an-huellas time { margin-top: .24em; color: var(--txt2); font-size: .875rem; }
+#an-huellas [data-huella] {
+  display: grid; place-items: center; aspect-ratio: 1; padding: 5px;
+  border-radius: 36% 43% 38% 44%; background: #fcd49a;
+  box-shadow: inset 0 0 0 2px #fff4, inset 0 0 0 4px #73401c32;
+}
+#an-huellas [data-huella="visita"] { background: #c8e8a8; transform: rotate(-5deg); }
+#an-huellas [data-huella="cumbre"] { background: #99dfef; transform: rotate(4deg); }
+#an-huellas [data-huella="piedra"] { background: #fbc4ac; }
+#an-huellas [data-huella] > svg { width: 100%; height: auto; display: block; }
+#dc-retomar span { font-variant-numeric: tabular-nums; font-weight: 670; color: var(--naranja-txt); }
+#dh-album { scroll-margin-top: 65px; }
+#dh-album:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] #an-familia:not([hidden]) .ah-bandera {
+    transform-origin: 48px 10px; animation: ah-bandera .85s ease-in-out 3 alternate;
+  }
+}
+@keyframes ah-bandera { to { transform: scaleX(.87) skewY(10deg); } }

@@ -22,6 +22,17 @@ function leer() {
   } catch { /* disponible sin almacenamiento */ }
 }
 
+/** Primera fecha anotada en este cuaderno. Si hubo varias aves o
+ * animales ese día no sabemos cuál llegó antes. */
+export function primeraVisita() {
+  leer();
+  const fecha = Object.values(vistas).sort()[0];
+  if (!fecha) return null;
+  const igual = ids.filter(id=>vistas[id]===fecha);
+  const nombre = igual.length === 1 ? especies[igual[0]][0] : `${igual.length} especies`;
+  return { fecha, nombre, svg:paraje(igual[0]) };
+}
+
 function dibujar() {
   const [nombre, sitio, pista] = especies[seleccion], presente = actual();
   const donde = vistas[seleccion] ? `Visto el ${fechaLarga(vistas[seleccion])}` : sitio;

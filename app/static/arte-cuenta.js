@@ -2,6 +2,7 @@
 import { cronista } from './arte-osos-poses.js';
 
 const lineas = {
+  retomar: 'M6 3H18V21L12 16L6 21ZM9 7H15M9 11H13',
   pueblo: 'M2 10L12 2L22 10M4 9V21H20V9M10 21V14H14V21M15 4V2H19V7',
   historia: 'M12 6Q7 2 2 5V19Q7 16 12 20Q17 16 22 19V5Q17 2 12 6V20',
   montana: 'M2 20L11 5L20 20ZM8 10L11 12L14 10M11 5V2L18 3L14 5',

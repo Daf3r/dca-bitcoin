@@ -410,9 +410,37 @@ let album = [], dias = new Map(), pagina = -1, mesesAlbum = [];
 let postalAbierta = '';
 const fechasLeidas = new Map();
 const fechaAlbum = $('dh-fecha'), postalAlbum = $('dh-postal');
+// 91 · Marcapáginas en memoria. Abrir la pestaña por defecto no implica
+// elegir un año. Al salir del libro no se conserva información de lectura.
+let marcaLeida;
+function recordarPagina() {
+  const anio = album[pagina]?.anio;
+  if (!anio || !S.usuario) return;
+  marcaLeida = { anio, usuario:S.usuario };
+  actualizarMarca();
+}
+export function actualizarMarca() {
+  const boton = $('dc-retomar');
+  if (marcaLeida && (marcaLeida.usuario !== S.usuario || !R.nCompras ||
+      !album.some(a=>a.anio===marcaLeida.anio))) marcaLeida = undefined;
+  boton.hidden = !marcaLeida;
+  const anio = boton.querySelector('span'), texto = String(marcaLeida?.anio ?? '');
+  if (anio.textContent !== texto) anio.textContent = texto;
+  return marcaLeida?.anio;
+}
+export function retomarAlbum() {
+  const anio = actualizarMarca();
+  if (!anio) return;
+  hojear(album.findIndex(a=>a.anio===anio));
+  const destino = $('dh-album');
+  destino.tabIndex = -1;
+  destino.focus({preventScroll:true});
+  destino.scrollIntoView({ block:'center', behavior:reducido() ? 'instant' : 'smooth' });
+}
 function abrirAlbum(anios) {
   const anterior = album[pagina]?.anio;
   album = anios;
+  actualizarMarca();
   dias = diasDeCompra(R.items);
   $('dh-album').hidden = !album.length;
   if (!album.length) {
@@ -503,6 +531,7 @@ function plantarBosque() {
       b.addEventListener('click', () => {
         fechaAlbum.value = m.ultima;
         pintarPostal();
+        recordarPagina();
       });
     }
     b.append(pino, nodo('span', null, MES_CORTO[i]));
@@ -523,17 +552,18 @@ $('dh-bosque').addEventListener('toggle', () => {
   plantarBosque();
   marcarMes();
 });
-fechaAlbum.addEventListener('change', pintarPostal);
+fechaAlbum.addEventListener('change', () => { pintarPostal(); recordarPagina(); });
 $('dh-cambiar-oso').addEventListener('click', () => elegirCronista(pintarPostal));
-$('dh-anuario').addEventListener('click', () => abrirAnuario(album[pagina].anio));
-$('dh-previo').addEventListener('click', () => hojear(pagina - 1));
-$('dh-proximo').addEventListener('click', () => hojear(pagina + 1));
+$('dh-anuario').addEventListener('click', () => { recordarPagina(); abrirAnuario(album[pagina].anio); });
+$('dh-previo').addEventListener('click', () => { hojear(pagina - 1); recordarPagina(); });
+$('dh-proximo').addEventListener('click', () => { hojear(pagina + 1); recordarPagina(); });
 $('dh-hojear').addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   const destino = { ArrowLeft: pagina - 1, ArrowRight: pagina + 1, Home: 0, End: album.length - 1 }[e.key];
   if (destino == null) return;
   e.preventDefault();
   hojear(destino);
+  recordarPagina();
 });
 $('dh-revivir').addEventListener('click', (e) => {
   if (fechaAlbum.value) abrirPelicula({ fecha: fechaAlbum.value, desde: e.currentTarget });

@@ -5,7 +5,8 @@ import { entero, fechaHablada, libroAnual, medallas, ZONA } from './lib.js';
 import { retratoCronista } from './arte-osos-poses.js';
 import { arbolFamiliar, relieveAnual } from './arte-postal.js';
 import { abrirCarta } from './capsulas.js';
-import { cartaAbierta } from './arte-sellos.js';
+import { cartaAbierta, insigniaPiedra, insigniaCumbre } from './arte-sellos.js';
+import { primeraVisita } from './cuaderno.js';
 import { miniLinea } from './cifras.js';
 import { pintarTitulo } from './pintar.js';
 
@@ -71,6 +72,48 @@ export function elegirCronista(alGuardar) {
 // El árbol representa a las cuentas activas ahora. Las iniciales se
 // añaden como texto local al final. La lámina de papel omite ese grupo.
 const fechaSV = new Intl.DateTimeFormat('en-CA', { timeZone: ZONA, year: 'numeric', month: '2-digit', day: '2-digit' });
+// Huellas del libro, sin incluirlas en la cuenta de medallas. Las visitas
+// proceden del cuaderno local. Nunca se reconstruyen accesos de personas.
+function primerasHuellas(anio,carta) {
+  const lista = [];
+  const primera = (tipo, marcas, leyenda, dibujo) => {
+    const fecha = marcas.filter(Boolean).sort()[0];
+    if (fecha?.startsWith(`${anio}-`)) lista.push({tipo,fecha,leyenda,dibujo});
+  };
+  const fechas = (filas, campo) => filas.filter(f => f[campo]).map(f => fechaSV.format(new Date(f[campo] * 1000)));
+  primera('cumbre',fechas(S.firmas,'creado'),'Primera firma en la cumbre',insigniaCumbre());
+  primera('piedra',fechas(S.piedritas,'creado'),'Primera piedrita',insigniaPiedra());
+  if (carta) primera('correo',fechas([carta],'abierta_ts'),'Leer la primera carta',cartaAbierta());
+  const visita = primeraVisita();
+  if (visita) primera('visita',[visita.fecha],`Primera visita anotada aquí · ${visita.nombre}`,visita.svg);
+
+  const caja = $('an-huellas');
+  caja.replaceChildren();
+  caja.hidden = !lista.length;
+  if (!lista.length) return;
+  const titulo = nodo('h4','Primeras huellas');
+  const rastro = nodo('ol');
+  for (const {tipo,fecha,leyenda,dibujo} of lista.sort((a,b) => a.fecha.localeCompare(b.fecha))) {
+    const marca = nodo('li'), icono = nodo('span');
+    icono.dataset.huella = tipo;
+    icono.setAttribute('aria-hidden','true');
+    icono.innerHTML = dibujo;
+    const cuando = nodo('time',fechaHablada(fecha));
+    cuando.dateTime = fecha;
+    const texto = nodo('span');
+    texto.append(nodo('strong',leyenda),cuando);
+    if (tipo === 'correo') {
+      const leer = nodo('button');
+      leer.type = 'button';
+      leer.append(icono,texto);
+      leer.addEventListener('click', () => abrirCarta(carta.id));
+      marca.append(leer);
+    } else marca.append(icono,texto);
+    rastro.append(marca);
+  }
+  caja.append(titulo,rastro);
+}
+
 function pintarFamilia(anio) {
   const personas = S.familia?.personas ?? 0;
   const iniciales = [...(S.familia?.iniciales ?? '')].slice(0, personas);
@@ -85,21 +128,25 @@ function pintarFamilia(anio) {
   $('an-personas').textContent = n + leyenda;
   const deEsteAnio = (ts) => ts && fechaSV.format(new Date(ts * 1000)).startsWith(`${anio}-`);
   const firmas = S.firmas.filter((f) => deEsteAnio(f.creado)).length;
-  const cartas = S.capsulas.filter((c) => c.abierta && c.texto && deEsteAnio(c.abierta_ts))
-    .sort((a, b) => b.abierta_ts - a.abierta_ts);
+  const abiertas = S.capsulas.filter((c) => c.abierta && c.texto && c.abierta_ts)
+    .sort((a, b) => a.abierta_ts - b.abierta_ts || a.id - b.id);
+  const cartas = abiertas.filter(c=>deEsteAnio(c.abierta_ts));
+  primerasHuellas(anio,abiertas[0]);
   const piedras = S.piedritas.filter((p) => deEsteAnio(p.creado)).length;
   const huellas = $('an-participacion');
   huellas.replaceChildren();
-  if (firmas) huellas.append(nodo('span', `${cuenta(firmas, 'firma')} en la cumbre`));
-  if (piedras) huellas.append(nodo('span', `${cuenta(piedras, 'piedrita')} en las compras`));
-  if (!firmas && !piedras && !cartas.length) {
+  for (const [total,tipo] of [[firmas,'firma'],[piedras,'piedrita'],[cartas.length,'carta']]) {
+    if (total) huellas.append(nodo('span',cuenta(total,tipo)));
+  }
+  if (!firmas && !piedras && !cartas.length && $('an-huellas').hidden) {
     huellas.append(nodo('p', `En ${anio} aún no hay recuerdos. Aquí aparecerán las cartas abiertas, las firmas de cumbre y las piedritas de la familia.`));
   }
-  const lista = $('an-cartas');
+  const lista = $('an-otras');
   lista.replaceChildren();
-  if (!cartas.length) return;
-  lista.append(nodo('h4', `Cartas de ${anio}`));
-  for (const c of cartas) {
+  const otras = cartas.filter(c => c !== abiertas[0]);
+  if (!otras.length) return;
+  lista.append(nodo('h4', `${otras.length === cartas.length ? 'Cartas' : 'Más cartas'} de ${anio}`));
+  for (const c of otras.reverse()) {
     const leer = nodo('button'), texto = nodo('span');
     leer.type = 'button';
     leer.innerHTML = cartaAbierta();
@@ -251,5 +298,5 @@ anuario.addEventListener('close', () => {
   enPapel.disconnect();
   for (const el of [$('an-arbol'), $('an-relieve')]) el.removeAttribute('data-visible');
   antes.onclick = despues.onclick = null;
-  for (const id of ['an-arbol', 'an-meses', 'an-cartas', 'an-anio', 'an-cifras', 'an-personas', 'an-participacion', 'an-hasta', 'an-bajada', 'an-lectura', 'an-inicio', 'an-relieve', 'an-cumbres']) $(id).replaceChildren();
+  for (const id of ['an-arbol', 'an-meses', 'an-otras', 'an-anio', 'an-cifras', 'an-personas', 'an-participacion', 'an-huellas', 'an-hasta', 'an-bajada', 'an-lectura', 'an-inicio', 'an-relieve', 'an-cumbres']) $(id).replaceChildren();
 });

@@ -295,6 +295,7 @@ const PESOS = [
   ['campamento 85: el observatorio', 23],
   ['campamento 86: entrada y privacidad', 32],
   ['campamento 89: el álbum de la sala', 25],
+  ['campamento 91: primeras huellas y marcapáginas', 25],
   ['campamento 78: días en la orilla', 18],
   ['campamento 83: mapa de metas', 18],
   ['campamento 83: cumbres compartidas', 23],
@@ -12964,6 +12965,74 @@ try {
       ok(!(await tecla('Escape')).tv,'89·5 salir de la pantalla grande');
       eq(consola.filter(x => !/503/.test(x)), [],'89 consola limpia');
       await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 91: primeras huellas y marcapáginas
+  await bloque(async () => {
+    const srv = await servidor('anio');
+    try {
+      for (const cuenta of [ADMIN,LECTOR]) {
+        const { p, ctx, consola } = await entrar(navegador,srv,cuenta,{ pestanas:true, reducedMotion:'reduce' },()=>{
+          localStorage.setItem('libro.avisos.preguntado','1');
+        });
+        for (let k=0;k<4 && await p.locator('dialog[open]').count();k++) await p.keyboard.press('Escape');
+        await p.click('#pestanas [data-pestana="historia"]');
+        await p.waitForSelector('#dh-anio');
+        ok(await p.isHidden('#dc-retomar') && !await p.textContent('#dc-retomar span'), '91·5 sin marcapáginas antes de elegir año');
+        await p.evaluate(async()=>{
+          const modulo = k=>import(document.querySelector(`link[href^="/${k}.js"]`).href);
+          const estado = await modulo('estado'), historia=await modulo('historia'), lib=await modulo('lib');
+          const ts = iso => Date.parse(iso)/1000;
+          const { S } = estado;
+          S.firmas = [
+            { id:1, hito:100000, creado:ts('2026-01-01T02:30Z'),quien:'Prueba' },
+            { id:2, hito:100000, creado:ts('2026-02-01T02:30Z'),quien:'Prueba' },
+          ];
+          S.capsulas = [
+            {id:12,abierta:false,creado:ts('2025-06-08T17:00Z'),texto:'No divulgar',abre_fecha:'2029-12-31'},
+            {id:13,abierta:true,creado:ts('2025-06-08T17:00Z'),abierta_ts:ts('2026-03-01T12:00Z'),texto:'Hola'},
+          ];
+          S.piedritas = [{creado:ts('2026-05-09T10:00Z'),compra_id:S.compras[0].id,quien:'Prueba'}];
+          localStorage.setItem('libro.fauna.vistas',JSON.stringify({colibri:'2026-02-12',falso:'2025-01-01',rana:'2025-02-31'}));
+          const anteriores = [{...S.compras[0],fecha:'2025-11-13',id:10001},{...S.compras[0],fecha:'2025-12-07',id:10002}];
+          window.actualizarAlbum = compras => {
+            S.compras=compras;
+            estado.fijarR(lib.resumen(compras,100000));
+            historia.refrescarHistoria({forzar:true});
+          };
+          window.actualizarAlbum([...anteriores,...S.compras]);
+        });
+        const medallas = await p.textContent('#dh-c-medallas');
+        const huellas = () => p.locator('#an-huellas [data-huella]').evaluateAll(nodos=>nodos.map(n=>n.dataset.huella));
+        await p.click('#dh-anuario');
+        await p.click('#an-tab-familia');
+        eq(await huellas(),['visita','correo','piedra'],'91·4 el año solo muestra sus primeras huellas en orden');
+        ok(!(await p.innerText('#an-familia')).includes('No divulgar') && await p.locator('#an-cartas button').count()===1, '91·4 solo la carta ya abierta');
+        await p.emulateMedia({media:'print'});
+        ok(await p.isHidden('#an-huellas'),'91·4 sin recuerdos impresos');
+        await p.emulateMedia({media:'screen'});
+        await p.click('#an-cerrar');
+        await p.waitForFunction(()=>!document.getElementById('an-huellas').childElementCount);
+        await p.locator('#dh-previo').press('Enter');
+        await p.selectOption('#dh-fecha','2025-11-13');
+        await p.click('#dh-anuario');
+        await p.click('#an-tab-familia');
+        eq(await huellas(),['cumbre'],'91·4 firma del 1 de enero UTC en su día de El Salvador');
+        eq(await p.getAttribute('#an-huellas time','datetime'),'2025-12-31','91·4 la medianoche del valle');
+        await p.keyboard.press('Escape');
+        eq(await p.textContent('#dh-c-medallas'),medallas,'91·4 los recuerdos no suman medallas');
+        await p.click('#pestanas [data-pestana="resumen"]');
+        await p.click('#cuenta-btn');
+        eq(await p.textContent('#dc-retomar span'),'2025','91·5 el menú señala el año elegido');
+        await p.locator('#dc-retomar').press('Enter');
+        await p.waitForFunction(()=>document.activeElement.id==='dh-album');
+        eq([await p.textContent('#dh-anio'),await p.inputValue('#dh-fecha')],['2025','2025-11-13'],'91·5 vuelta a la misma página con el foco en su lugar');
+        await p.evaluate(()=>window.actualizarAlbum([]));
+        ok(await p.isHidden('#dc-retomar') && !await p.textContent('#dc-retomar span'),'91·5 vaciar el libro borra el marcapáginas');
+        eq(consola,[],'91 consola limpia');
+        await ctx.close();
+      }
     } finally { srv.parar(); }
   });
 

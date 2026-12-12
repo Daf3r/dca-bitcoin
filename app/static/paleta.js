@@ -8,6 +8,7 @@ import { mostrarCambios } from './cambios.js';
 import { siguienteTema } from './cuenta.js';
 import { abrirHoja, hoja } from './hoja.js';
 import { enPestanas, irAPestana } from './pestanas.js';
+import { actualizarMarca } from './historia.js';
 
 const dlg = $('d-paleta'), campo = $('pl-campo'), lista = $('pl-lista'), vacia = $('pl-vacia');
 const plano = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -24,6 +25,8 @@ function comandos() {
   c.push(['Cambiar el tema', 'T', () => siguienteTema(), 'claro oscuro noche dia color']);
   c.push(['Cambiar la unidad del saldo', 'U', () => $('s-saldo-v').click(), 'sats btc bitcoin']);
   c.push(['Ocultar importes', 'P', () => $('s-ocultar').click(), 'privacidad tapar saldo discreto']);
+  const anio = actualizarMarca();
+  if (anio) c.push([`Volver al álbum de ${anio}`, '', () => $('dc-retomar').click(), 'historia retomar año marcapáginas']);
   c.push(['Abrir «Tu cuenta»', '', () => $('cuenta-btn').click(), 'ajustes avisos salir preferencias']);
   c.push(['Qué hay de nuevo', '', () => mostrarCambios(), 'novedades cambios version']);
   return c;

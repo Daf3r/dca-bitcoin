@@ -383,3 +383,28 @@ export function cartaAbierta({ abriendo = false } = {}) {
     + (abriendo ? '<circle class="ca-destello" cx="48" cy="59" r="12"/><path class="ca-migas" d="M41 50h0.01M57 52h0.01M45 70h0.01M55 68h0.01"/>' : '')
     + '</svg>';
 }
+
+// 91 · Dos miniaturas para el margen de las páginas de familia.
+export function insigniaCumbre() {
+  return `<svg viewBox="0 0 80 68" aria-hidden="true" focusable="false">
+    <path fill="#75bfb9" d="M4 60 25 31 51 60Z"/>
+    <path fill="#325775" d="M14 61 47 18 77 61Z"/>
+    <path fill="#5299a7" d="M14 61 47 18 38 49 45 61Z"/>
+    <path fill="#fffaf0" d="M27 44 47 18 66 45 53 36 49 43 42 35 35 46 36 39Z"/>
+    <path fill="#a54439" d="M46 6h3v17h-3z"/>
+    <path fill="#ef692c" class="ah-bandera" d="M48 5Q55 2 59 6T74 5L69 12 73 18Q64 22 58 17T48 17Z"/>
+    <path fill="#ffa53d" d="M3 61Q37 56 76 62L71 66H8Z"/>
+  </svg>`;
+}
+export function insigniaPiedra() {
+  return `<svg viewBox="0 0 80 68" aria-hidden="true" focusable="false">
+    <ellipse cx="41" cy="57" rx="36" ry="6" fill="#273849" opacity=".3"/>
+    <path fill="#455579" d="M9 48Q11 34 56 38L68 47Q75 58 43 59T9 48"/>
+    <path fill="#8698b0" d="M9 48Q11 34 56 38L62 42Q16 55 9 48Z"/>
+    <path fill="#aa6740" d="M17 34Q22 22 50 23T63 35Q39 47 17 34Z"/>
+    <path fill="#fbba7b" d="M17 34Q22 22 50 23L59 29Q44 35 17 34Z"/>
+    <path fill="#196858" d="M27 18Q23 8 41 6T55 18Q30 28 27 18Z"/>
+    <path fill="#57afa1" d="M27 18Q23 8 41 6Q51 6 53 10L37 17Z"/>
+    <path fill="#fe9b39" d="M65 5 68 13 76 16 68 19 65 27 62 19 54 16 62 13Z"/>
+  </svg>`;
+}
