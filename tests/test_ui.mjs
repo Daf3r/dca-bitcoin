@@ -11686,6 +11686,8 @@ try {
         await cerrarTodo(sn.p);
         await ir(sn.p, 'graficos');
         await sn.p.waitForSelector('#rep-anios:not([hidden])', { timeout: 20_000 });
+        await sn.p.waitForSelector('#vistas:not([hidden])', { timeout: 20_000 });
+        await sinTransiciones(sn.p);
         const sr = await sn.p.evaluate(() => { const a = document.getElementById('rep-anios'), r = document.getElementById('red'); return { anios: a.parentElement.className, visto: a.checkVisibility(), red: r.checkVisibility(), arriba: Math.abs(a.getBoundingClientRect().top - document.getElementById('vistas').getBoundingClientRect().top) <= 2 }; });
         eq(sr, { anios: 'col-lateral', visto: true, red: false, arriba: true }, '71·gráficos 1440 sin nodo: «Año por año» sigue en la columna derecha, a la altura de las vistas');
         await sn.ctx.close();
@@ -12814,9 +12816,11 @@ try {
       await cerrar();
       await p.evaluate(() => localStorage.removeItem('libro.dia'));
       await p.clock.install({ time: new Date('2027-01-01T05:58:00Z') });
-      await p.clock.pauseAt(new Date('2027-01-01T05:59:55Z'));
       await p.reload();
       await p.waitForSelector('#m-yo', { state: 'attached' });
+      // La apertura reparte el saldo y la escena entre fotogramas. Dejamos
+      // correr ese arranque antes de congelar los últimos segundos del año.
+      await p.clock.pauseAt(new Date('2027-01-01T05:59:55Z'));
       await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); });
       eq(await p.evaluate(() => window.libroCielo.dia()), '2026-12-31', '82 · últimos segundos del año en El Salvador');
       await p.evaluate(() => {
@@ -13025,10 +13029,12 @@ try {
       let seguir;
       const pausa = new Promise((fin) => { seguir = fin; });
       await a.p.route('**/montana.js*', async (r) => { await pausa; await r.continue(); });
+      await a.p.route('**/styles.css*', async (r) => { await pausa; await r.continue(); });
       try {
         await a.p.reload({ waitUntil: 'domcontentloaded' });
         await a.p.waitForFunction(() => /\d/.test(document.getElementById('s-sats').textContent), null, { timeout: 6000 });
         ok(await a.p.isVisible('#s-sats') && !await a.p.locator('#montana svg').count(), '86 · con la descarga del paisaje detenida ya se ve el saldo');
+        ok(await a.p.isHidden('#tv-salir') && await a.p.isHidden('#tv-album') && await a.p.isHidden('#anotar'), '86 · la primera cifra queda libre de controles sin estilo');
         await a.p.click('#s-ocultar');
         ok(await a.p.isVisible('#pr-abrir') && await a.p.isHidden('#s-sats'), '86 · la cubierta funciona desde la primera cifra');
       } finally { seguir(); }

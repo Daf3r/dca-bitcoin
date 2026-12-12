@@ -34,6 +34,7 @@ import { cargarRed } from './red.js';
 
 instalarParallax();
 pintarLista(); // Una sola vez en carga, para que el farolero acompañe incluso si la cuenta tarda.
+$('principal').inert = false; // Los controles del libro ya tienen sus manejadores.
 cargarYo();
 consultarPrecio();
 // (Campamento 60) El nodo, cuando la escena ya está quieta: tras el primer pintado, la subida de «Tú» (2.6 s desde que se abre) y un

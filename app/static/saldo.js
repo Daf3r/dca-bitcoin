@@ -277,7 +277,16 @@ function abrirLibro(plantilla) {
   function continuar() {
     if (!plantilla.isConnected) return;
     clearTimeout(limite);
-    document.head.append(plantilla.content.cloneNode(true));
+    // Las precargas avanzan mientras llega el resto del CSS. El primer
+    // dibujo necesita las medidas definitivas del sendero y del pueblo.
+    const contenido = plantilla.content.cloneNode(true);
+    const app = contenido.querySelector('script');
+    const estilos = contenido.querySelector('link[rel="stylesheet"]');
+    app.remove();
+    const activar = () => document.head.append(app);
+    estilos.addEventListener('load', activar, { once: true });
+    estilos.addEventListener('error', activar, { once: true });
+    document.head.append(contenido);
     plantilla.remove();
   }
   const limite = setTimeout(continuar, 350);

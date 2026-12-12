@@ -1519,7 +1519,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
     dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1);
     visitaFauna(host, sitio);
   }
-  if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb.u0, host.querySelector('#m-sendero'), host.querySelector('#m-sendero')?.getTotalLength() ?? 0); // (32)
+  if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb.u0, camino, L); // (32)
   if ((tocable || ambiente) && !pelicula) { animalesDelPueblo(host); ambientalesDelValle(host); campanaDelPueblo(host); } // (34), (51, F3) y (49, 25)
   if (tocable || pelicula || ambiente) vigilarTurno(host, infoV); // (35) los vecinos cambian de turno con la página abierta
   if (host === estado?.host || caminando?.host === host) pararCamino(); // (49) una escena nueva no hereda un vecino a medio camino

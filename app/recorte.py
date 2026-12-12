@@ -29,6 +29,16 @@ _HTML_LINEAS = re.compile(r"^[ \t]*<!--" + _MARCADOR_HTML + r"(?:(?!-->)[\s\S])*
 _HTML = re.compile(r"<!--" + _MARCADOR_HTML + r"[\s\S]*?-->")
 
 
+def estilos_apertura(texto: str) -> str:
+    """La cabecera, la navegación y la cubierta usan las mismas reglas que el libro.
+
+    Los marcadores delimitan bloques completos de styles.css. Se conserva el
+    orden de la cascada y la versión de los recursos de la hoja completa.
+    """
+    bloques = texto.split("/* @apertura */")[1:]
+    return "\n".join(bloque.partition("/* @fin-apertura */")[0] for bloque in bloques)
+
+
 def sin_comentarios(texto: str, nombre: str) -> str:
     """Lo que se sirve de `nombre` (sin el `?v=`, que pone el servidor después): el mismo código sin sus comentarios."""
     ext = os.path.splitext(nombre)[1]

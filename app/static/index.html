@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0a1322" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fbe8cc" media="(prefers-color-scheme: light)">
+<link rel="preload" href="/inicio.css" as="style">
 <script src="/tema.js"></script>
 <script src="/accesibilidad.js"></script>
 <script src="/efectos.js"></script>
@@ -35,7 +36,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/inicio.css">
 <!-- Primero el saldo. El resto de las precargas comienza al mostrarlo o al vencer la espera de red (saldo.js). -->
 <link rel="modulepreload" href="/estado.js">
 <link rel="modulepreload" href="/movimiento.js">
@@ -47,11 +48,14 @@
 <link rel="modulepreload" href="/privacidad.js">
 <link rel="modulepreload" href="/arte-portada.js">
 <link rel="modulepreload" href="/favicon.js">
+<link rel="modulepreload" href="/arte-osos.js">
+<link rel="modulepreload" href="/arte-osos-poses.js">
 <link rel="modulepreload" href="/saldo.js">
 <link rel="modulepreload" href="/apertura.js">
 <script type="module" async src="/apertura.js"></script>
 <script type="module" src="/saldo.js"></script>
 <template id="modulos">
+<link rel="stylesheet" href="/styles.css">
 <link rel="modulepreload" href="/comprobante.js">
 <link rel="modulepreload" href="/datos.js">
 <link rel="modulepreload" href="/pintar.js">
@@ -91,8 +95,6 @@
 <link rel="modulepreload" href="/arte-vecinos.js">
 <link rel="modulepreload" href="/arte-fiesta.js">
 <link rel="modulepreload" href="/fiesta.js">
-<link rel="modulepreload" href="/arte-osos.js">
-<link rel="modulepreload" href="/arte-osos-poses.js">
 <link rel="modulepreload" href="/arte-refugio.js">
 <link rel="modulepreload" href="/grafico.js">
 <link rel="modulepreload" href="/valor.js">
@@ -257,7 +259,7 @@
   <button type="button" class="tv-salir" id="tv-salir">Salir de pantalla grande</button>
 </section>
 
-<main class="cuerpo" id="principal" tabindex="-1" data-pestana="resumen">
+<main class="cuerpo" id="principal" tabindex="-1" data-pestana="resumen" inert>
   <p class="mant" id="mant" role="status" hidden><span>Mantenimiento: por ahora solo se puede mirar, no anotar. Vuelve en un rato.</span></p>
   <!-- Pestañas (campamento 14): una sola vista a la vez. En «Todo junto» (Tu cuenta) se esconden y todo va en una página larga. -->
   <!-- (Campamento 62 · 304) La barra: en escritorio, por pestañas, «Anotar compra» se muda aquí, al final de las pestañas (pestanas.js:

@@ -1094,7 +1094,7 @@ def importar_traslados_csv(conn: sqlite3.Connection, texto: str, usuario: str = 
 ESCRITURA = ("POST", "PUT", "DELETE", "PATCH")
 PUBLICAS = {"/healthz", "/login", "/api/login", "/api/login/codigo", "/api/estado"}  # entrar con un código es entrar (campamento 21B)
 # El código de la página no es secreto: módulos, estilos, fuentes e icono se sirven sin sesión.
-RECURSO_PUBLICO = re.compile(r"/(?:[\w-]+\.js|styles\.css|icon\.svg|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|arranque-\d+x\d+|grano)\.png|icon-(?:luna|oro)-\d\.svg|curvas\.svg|fonts/[\w.-]+)")
+RECURSO_PUBLICO = re.compile(r"/(?:[\w-]+\.js|(?:inicio|styles)\.css|icon\.svg|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|arranque-\d+x\d+|grano)\.png|icon-(?:luna|oro)-\d\.svg|curvas\.svg|fonts/[\w.-]+)")
 
 
 # ------------------------------------------- registros estructurados, métricas y errores del navegador (ideas 95, 96, 74)
@@ -1372,8 +1372,12 @@ _GZ_CACHE: dict[tuple[str, str], bytes] = {}
 def _texto_servido(nombre: str, patron: re.Pattern[str]) -> str:
     clave = (VERSION, nombre)
     if clave not in _TEXTO_CACHE:
-        with open(os.path.join(ESTATICOS, nombre), encoding="utf-8") as f:
-            _TEXTO_CACHE[clave] = patron.sub(rf"\1?v={VERSION}\2", recorte.sin_comentarios(f.read(), nombre))
+        fuente = "styles.css" if nombre == "inicio.css" else nombre
+        with open(os.path.join(ESTATICOS, fuente), encoding="utf-8") as f:
+            texto = f.read()
+        if nombre == "inicio.css":
+            texto = recorte.estilos_apertura(texto)
+        _TEXTO_CACHE[clave] = patron.sub(rf"\1?v={VERSION}\2", recorte.sin_comentarios(texto, nombre))
     return _TEXTO_CACHE[clave]
 
 
@@ -1410,6 +1414,11 @@ def modulo(nombre: str) -> Any:
     if not re.fullmatch(r"[\w-]+", nombre) or not os.path.isfile(os.path.join(ESTATICOS, f"{nombre}.js")):
         return jsonify(error="No existe."), 404
     return _servir_versionado(f"{nombre}.js", "text/javascript", _REF_JS, _cache_recurso())
+
+
+@app.get("/inicio.css")
+def estilos_apertura() -> Response:
+    return _servir_versionado("inicio.css", "text/css", _REF_CSS, _cache_recurso())
 
 
 @app.get("/styles.css")
