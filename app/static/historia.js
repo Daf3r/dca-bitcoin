@@ -212,28 +212,38 @@ function pintarObjeto(recorrer = false) {
     }
   }
   const d = datos;
-  const s = seleccion != null ? d.lista[seleccion] : null;
-  if (d.tipo === 'tronco') {
-    $('dh-detalle').textContent = seleccion != null ? textoAnio(d.lista.find((y) => y.anio === seleccion), lb) : 'Toca un anillo o un año para ver cómo fue.';
-  } else if (d.tipo === 'tronco-mes') {
-    $('dh-detalle').textContent = s ? textoMesTronco(s, lb) : 'Toca una banda (o usa las flechas) para ver ese mes.';
-  } else if (d.tipo === 'constelacion') {
-    $('dh-detalle').textContent = s ? textoEstrella(s) : `Toca una estrella (o usa las flechas) para ver esa ${d.lista[0]?.semanal ? 'semana' : 'compra'}.`;
-  } else if (d.tipo === 'estratos') {
-    $('dh-detalle').textContent = s ? textoEstrato(s, lb) : 'Toca una capa (o usa las flechas) para ver ese mes.';
+  const i = indiceEn(d), s = d.lista[i];
+  if (s) {
+    $('dh-detalle').textContent = detalleDe(d,i,lb);
+    if (d.tipo === 'partitura') $('dh-ver').textContent = s.n === 1 ? 'Ver esta compra' : 'Ver estas compras';
   } else if (d.tipo === 'partitura') {
-    const modo = d.fig.modo;
-    const pista = { dia: 'Toca una nota para ver esa compra.', semana: 'Toca una semana para verla de cerca.', todos: 'Toca un mes para ver cómo fue.' }[modo];
-    $('dh-detalle').textContent = !d.lista.length ? '' : s ? textoFigura(s) : `${d.todos ? textoTodos(d.anios, lb) : textoAnioPartitura(d.anio, lb, d.fig)}. ${pista}`;
-    // (Campamento 57) «Ver estas compras»: lleva a «Movimientos» con solo las compras de esa figura (su día, su semana o su mes).
-    $('dh-ver').hidden = !s;
-    if (s) $('dh-ver').textContent = s.n === 1 ? 'Ver esta compra' : 'Ver estas compras';
-  } else if (d.tipo === 'manta') {
-    $('dh-detalle').textContent = s ? textoSemanaManta(s) : 'Toca una semana (o usa las flechas) para ver qué pasó.';
+    const pista = { dia: 'Toca una nota para ver esa compra.', semana: 'Toca una semana para verla de cerca.', todos: 'Toca un mes para ver cómo fue.' }[d.fig.modo];
+    $('dh-detalle').textContent = !d.lista.length ? '' : `${d.todos ? textoTodos(d.anios, lb) : textoAnioPartitura(d.anio, lb, d.fig)}. ${pista}`;
   } else {
-    $('dh-detalle').textContent = s ? textoPiedra(s) : 'Toca una piedra (o usa las flechas) para ver esa compra.';
+    $('dh-detalle').textContent = {
+      tronco:'Toca un anillo o un año para ver cómo fue.',
+      'tronco-mes':'Toca una banda (o usa las flechas) para ver ese mes.',
+      constelacion:`Toca una estrella (o usa las flechas) para ver esa ${d.lista[0]?.semanal ? 'semana' : 'compra'}.`,
+      estratos:'Toca una capa (o usa las flechas) para ver ese mes.',
+      manta:'Toca una semana (o usa las flechas) para ver qué pasó.',
+      torre:'Toca una piedra (o usa las flechas) para ver esa compra.',
+    }[d.tipo];
   }
   controlesGaleria(d);
+}
+// 140 · La sala de TV y la galería describen exactamente la misma figura.
+export function detalleDe(obra, i, libro) {
+  const s = obra.lista[i];
+  if (!s) return '';
+  switch (obra.tipo) {
+    case 'tronco': return textoAnio(s,libro);
+    case 'tronco-mes': return textoMesTronco(s,libro);
+    case 'constelacion': return textoEstrella(s);
+    case 'estratos': return textoEstrato(s,libro);
+    case 'manta': return textoSemanaManta(s);
+    case 'partitura': return textoFigura(s);
+    default: return textoPiedra(s);
+  }
 }
 function elegir(valor) {
   seleccion = valor;

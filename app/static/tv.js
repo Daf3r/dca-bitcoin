@@ -5,7 +5,7 @@ import { sismografo } from './arte.js';
 import { sinMovimiento } from './movimiento.js';
 import { pintarMontana } from './pintar.js';
 import { franjaDelTren } from './montana.js';
-import { dibujoDe } from './historia.js';
+import { dibujoDe, detalleDe } from './historia.js';
 import { preferenciaCronista } from './anuario.js';
 import { paginasSala, laminaSala, escenaDeSala } from './sala.js';
 import { caminoTV, cargarRed, girarFechaTV, pintarRed } from './red.js';
@@ -423,6 +423,7 @@ let sala = null, silencioHasta = 0, cierreVisto = '';
 function dejarSala() {
   if (!sala) return;
   sala = null;
+  controlesObra(false);
   delete raiz.dataset.sala;
   delete raiz.dataset.salaPausa;
   delete raiz.dataset.salaArte;
@@ -458,6 +459,8 @@ function pintarLamina() {
   lienzo.classList.toggle('dh-postal',ilustrada);
   lienzo.toggleAttribute('data-visible',ilustrada);
   lienzo.dataset.vh = pagina.vh || 'postal';
+  sala.obra = null;
+  sala.pieza = null;
   if (ilustrada) {
     const { quien,color } = preferenciaCronista();
     lienzo.dataset.panuelo = color;
@@ -465,9 +468,11 @@ function pintarLamina() {
     $('tvm-desc').textContent = pagina.texto;
   } else {
     const d = dibujoDe(pagina.vh,null,{ libro:true,anio:null });
+    sala.obra = d;
     lienzo.innerHTML = d.svg;
     $('tvm-desc').textContent = d.desc;
   }
+  controlesObra(false);
   caja.querySelector('.tvm-k').textContent = pagina.rotulo || (pagina.kiosco ? 'La plaza del valle' : pagina.vh ? 'Historia del libro' : 'Álbum del valle');
   $('tvm-t').textContent = pagina.nombre;
   $('tv-mando').hidden = sala.automatica;
@@ -522,28 +527,85 @@ function pausarSala() {
   estadoMando();
   programarPaso();
 }
+// 140 · En las obras del álbum, ↑ da el foco a Explorar. Intro en
+// Pausa sigue funcionando igual. Al salir se conserva la pausa anterior.
+function recorrerObra(paso) {
+  const obra = sala?.obra;
+  if (!obra || sala.pieza == null) return;
+  const n = obra.lista.length;
+  sala.pieza = (sala.pieza + paso + n) % n;
+  const i = sala.pieza;
+  $('tvm-lienzo').innerHTML = obra.dibujar(obra.tipo === 'tronco' ? obra.lista[i].anio : i);
+  $('tvm-desc').textContent = detalleDe(obra,i,true);
+  $('tvm-cuenta').textContent = `${i+1} / ${n}`;
+}
+
+function controlesObra(dentro) {
+  raiz.toggleAttribute('data-sala-pieza',dentro);
+  $('tvm-explorar').hidden = dentro || !sala?.obra?.lista.length;
+  $('tvm-pausa').hidden = dentro;
+  $('tvm-volver').textContent = dentro ? 'Álbum' : 'Volver';
+  $('tvm-prev').setAttribute('aria-label', dentro ? 'Elemento anterior' : 'Página anterior');
+  $('tvm-next').setAttribute('aria-label', dentro ? 'Elemento siguiente' : 'Página siguiente');
+  $('tvm-ayuda').hidden = dentro;
+  $('tvm-ayuda-obra').hidden = !dentro;
+  $('tvm-elegir').hidden = $('tvm-explorar').hidden;
+}
+function explorarSala() {
+  if (!sala?.obra?.lista.length || sala.pieza != null || raiz.hasAttribute('data-discreto')) return;
+  sala.continuar = !sala.pausa;
+  if (!sala.pausa) pausarSala();
+  sala.pieza = sala.obra.lista.length-1;
+  controlesObra(true);
+  recorrerObra(0);
+  $('tvm-volver').focus({preventScroll:true});
+}
+function retrocederSala() {
+  if (sala?.pieza == null) { salirDelAlbum(); return; }
+  sala.pieza = null;
+  controlesObra(false);
+  $('tvm-lienzo').innerHTML = sala.obra.svg;
+  $('tvm-desc').textContent = sala.obra.desc;
+  if (sala.continuar) pausarSala(); else estadoMando();
+  $('tvm-explorar').focus({preventScroll:true});
+}
+function moverMando(paso) {
+  if (sala?.pieza != null) recorrerObra(paso);
+  else avanzar(paso);
+}
 function mando(e) {
-  if (!enTV() || dormida || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === 'Escape' && sala) {
+  if (!enTV() || dormida || raiz.hasAttribute('data-discreto') || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (['Escape','BrowserBack','GoBack'].includes(e.key) && sala) {
     e.preventDefault();
-    salirDelAlbum();
+    if (!e.repeat) retrocederSala();
+    return;
+  }
+  if (sala && !sala.automatica && sala.pieza == null && !$('tvm-explorar').hidden && ['ArrowUp','ArrowDown'].includes(e.key)) {
+    e.preventDefault();
+    $(e.key==='ArrowUp'?'tvm-explorar':'tvm-pausa').focus({preventScroll:true});
     return;
   }
   if (e.key==='Enter' && e.target.closest?.('button,a,input,select,textarea')) return;
   if (!['ArrowRight','ArrowLeft','Enter'].includes(e.key)) return;
   e.preventDefault();
   if (e.repeat) return;
-  if (e.key==='Enter') pausarSala();
-  else {
-    avanzar(e.key==='ArrowRight' ? 1 : -1);
-    if (sala) $('tvm-pausa').focus({ preventScroll:true });
+  if (e.key==='Enter') {
+    if (sala?.pieza != null) retrocederSala();
+    else pausarSala();
+  } else {
+    moverMando(e.key==='ArrowRight' ? 1 : -1);
+    if (sala && sala.pieza == null) $('tvm-pausa').focus({ preventScroll:true });
   }
 }
 document.addEventListener('keydown',mando);
-$('tvm-prev').addEventListener('click',()=>avanzar(-1));
-$('tvm-next').addEventListener('click',()=>avanzar(1));
+$('tvm-prev').addEventListener('click',()=>moverMando(-1));
+$('tvm-next').addEventListener('click',()=>moverMando(1));
 $('tvm-pausa').addEventListener('click',pausarSala);
-$('tvm-volver').addEventListener('click',salirDelAlbum);
+$('tvm-explorar').addEventListener('click',explorarSala);
+$('tvm-volver').addEventListener('click',retrocederSala);
+new MutationObserver(()=>{
+  if (sala && raiz.hasAttribute('data-discreto')) dejarSala();
+}).observe(raiz,{attributes:true,attributeFilter:['data-discreto']});
 $('tv-album').addEventListener('click',()=>abrirSala(0));
 document.addEventListener('visibilitychange',()=>{
   if (!sala || sala.pausa) return;

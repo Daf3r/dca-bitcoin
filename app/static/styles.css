@@ -9749,3 +9749,9 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
   #dh-ampliar svg { display:none; }
   .dh-indice { flex-wrap:wrap; }
 }
+
+/* 140 · Al recorrer una pieza no pasa la página del álbum. */
+#tv-mando [hidden] { display:none; }
+#tv-mando #tvm-explorar, html[data-sala-pieza] #tv-mando #tvm-volver { background:var(--naranja); color:#2f1d09; }
+html[data-sala-pieza] #tvm-desc { padding-left:.7em; border-left:3px solid var(--naranja-txt); }
+html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
