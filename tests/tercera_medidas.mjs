@@ -22,6 +22,8 @@ try {
       const medida = (await envio).postDataJSON();
       await p.waitForSelector('#me-otra');
       assert.ok(!Object.hasOwn(medida,'motor'));
+      assert.ok(!Object.hasOwn(medida,'pausas'));
+      assert.match(await p.innerText('#me-fps-n'),/pausas? de más de 50 ms/);
       assert.match(await p.innerText('#me-info-t'), /^SVG al empezar/);
       const esperado = [medida.fps_escena,medida.fps,medida.fps_peor].filter(n=>n!=null).map(n=>Math.round(n)+' fps');
       assert.deepEqual(await p.locator('#me-ritmo dd').allTextContents(), esperado);

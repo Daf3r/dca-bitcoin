@@ -1413,6 +1413,13 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   eq(L.intervalosDe(t, 6, (i) => i >= 4), [50, 16], 'intervalos: `incluir` elige por el índice del fotograma que cierra');
   // La pantalla en reposo: la mediana, que un tirón suelto no mueve
   eq(L.hzReposo([16.7, 16.6, 16.7, 16.7, 120, 16.6, 16.7]), 60, 'hz en reposo: 60 aunque haya un tirón');
+  for (const hz of [30,60,120,240]) {
+    const ref = L.referenciaDeRitmo(Array(48).fill(1000/hz), [1000/hz,50,51,82]);
+    eq([ref.hz,ref.probable,ref.pausas],[hz,true,2], '131 · cadencia y pausas absolutas a ' + hz + ' Hz');
+  }
+  const irregular = L.referenciaDeRitmo(Array.from({length:40},(_,i)=>i%2 ? 16 : 49),[51,55,19]);
+  eq([irregular.probable,irregular.pausas],[false,2],'131 · una referencia irregular no oculta las pausas');
+  eq(L.referenciaDeRitmo([15,15],[5]).hz,null,'131 · no inferir el panel con dos muestras');
   eq(L.hzReposo(Array(30).fill(8.33)), 120, 'hz en reposo: 120 (ProMotion o un monitor rápido)');
   eq(L.hzReposo(Array(30).fill(33.3)), 30, 'hz en reposo: 30 (ahorro de batería del iPhone)');
   eq(L.hzReposo([16.7, 16.7]), null, 'hz en reposo: null con muy pocos fotogramas');

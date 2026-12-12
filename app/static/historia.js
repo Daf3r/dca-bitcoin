@@ -1,6 +1,7 @@
-import { aniosTronco, bosqueDelAnio, refugiosPorAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
+import { fechasDeMes, tituloMes, aniosTronco, bosqueDelAnio, refugiosPorAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
 import { constelacion, estratos, manta, mantaPrimer, partitura as dibujarPartitura, torre, tronco } from './arte-historia.js';
 import { claroDelBosque, panoramaBosque, postal } from './arte-postal.js';
+import { cuatroEstaciones, dosBosques } from './postal-llegada.js';
 import { abrirCarta } from './capsulas.js';
 import { abrirAnuario, elegirCronista, preferenciaCronista } from './anuario.js';
 import { certificado, lacre, selloSemana } from './arte-sellos.js';
@@ -548,7 +549,7 @@ const obras = ['Tienda base', 'Cerca', 'Cabaña', 'Faroles', 'Monumento'];
 
 // Los años sin movimiento conservan la construcción del último año activo.
 // Misma cumbre y misma escala en las dos láminas. Nunca se usa la meta privada.
-function pintarBosques() {
+function fichasDelBosque() {
   const refugios = refugiosPorAnio(R.items, R.meta);
   const fichas = [antes, despues].map(selector => {
     const anio = Number(selector.value);
@@ -556,6 +557,11 @@ function pintarBosques() {
     return { anio, fase, meses: bosqueDelAnio(anio, dias.get(anio) ?? []) };
   });
   const tope = Math.max(1, ...fichas.flatMap(a => a.meses.map(m => m.sats)));
+  return { fichas, tope };
+}
+
+function pintarBosques() {
+  const { fichas, tope } = fichasDelBosque();
   $('db-dibujos').innerHTML = fichas.map((a, i) => panoramaBosque(a.meses, tope, a.fase, i === 1)).join('');
   const sin = sinValores();
   $('db-opciones').hidden = sin;
@@ -571,12 +577,70 @@ function pintarBosques() {
     for (const a of fichas) {
       const m = a.meses[i - 1];
       const texto = !i ? obras[a.fase] : !m ? 'Por venir' : !m.ultima ? 'Sin compras' : sin ? 'Con compras' : entero(m.sats) + ' sats';
-      fila.append(nodo('td', null, texto));
+      const celda = nodo('td');
+      if (sin || !m?.ultima) celda.textContent = texto;
+      else {
+        const mes = m.ultima.slice(0, 7);
+        const ir = nodo('button', 'db-mes', texto);
+        ir.type = 'button';
+        ir.dataset.mes = mes;
+        ir.setAttribute('aria-label', texto + ' · Ver compras de ' + tituloMes(mes));
+        celda.append(ir);
+      }
+      fila.append(celda);
     }
   }
   $('db-filas').replaceChildren(...filas);
   situarCorte();
 }
+
+// Previsualización local. No se ponen años, importes ni textos del libro
+// en el archivo, el nombre de descarga o la descripción.
+const grabado = $('d-grabado'), papel = $('gb-vista'), guardarGrabado = $('gb-guardar');
+function abrirGrabado(serie) {
+  const c = nodo('canvas');
+  c.setAttribute('role','img');
+  $('gb-t').textContent = serie ? 'Cuatro estaciones' : 'Dos bosques';
+  $('gb-nota').textContent = serie ? 'Recuerdo del valle sin datos del libro.' : 'Se verá la actividad en los árboles, sin nombres, fechas ni cifras.';
+  guardarGrabado.disabled = false;
+  if (serie) {
+    cuatroEstaciones(c);
+    c.setAttribute('aria-label','Los tres osos bajo las flores, el aguacero, el viento de la tarde y los faroles de diciembre.');
+  } else {
+    const { fichas, tope } = fichasDelBosque();
+    dosBosques(c, fichas, tope);
+    c.setAttribute('aria-label','La misma ladera al alba y al atardecer. Los pinos representan meses con compras. Los tres osos recorren el bosque.');
+  }
+  papel.replaceChildren(c);
+  grabado.showModal();
+  papel.scrollTop = 0;
+}
+$('dh-estaciones').addEventListener('click', () => abrirGrabado(true));
+$('db-postal').addEventListener('click', () => abrirGrabado(false));
+$('gb-cerrar').addEventListener('click', () => grabado.close());
+grabado.addEventListener('close', () => {
+  if (grabado.open) return;
+  const c = papel.firstElementChild;
+  if (c) c.width = c.height = 0;
+  papel.replaceChildren();
+});
+guardarGrabado.addEventListener('click', async () => {
+  const dibujo = papel.firstElementChild;
+  if (!dibujo || !grabado.open) return;
+  guardarGrabado.disabled = true;
+  try {
+    const png = await new Promise(resolve => dibujo.toBlob(resolve,'image/png'));
+    if (!grabado.open || papel.firstElementChild !== dibujo) return;
+    if (!png) throw new Error();
+    const enlace = nodo('a');
+    enlace.download = dibujo.height > dibujo.width ? 'estaciones-del-valle.png' : 'dos-bosques.png';
+    enlace.href = URL.createObjectURL(png);
+    enlace.click();
+    setTimeout(() => URL.revokeObjectURL(enlace.href),30000);
+  } catch {
+    if (dibujo.isConnected) $('gb-nota').textContent = 'No se pudo guardar. Intenta de nuevo.';
+  } finally { if (dibujo.isConnected) guardarGrabado.disabled = false; }
+});
 
 // En un arrastre solo cambian el recorte y la posición de la guía.
 function situarCorte() {
@@ -625,6 +689,54 @@ $('db-lista').addEventListener('click', () => {
   lista.hidden = !lista.hidden;
   $('db-lista').setAttribute('aria-expanded', String(!lista.hidden));
   if (!lista.hidden) lista.scrollIntoView({ block: 'nearest', behavior: reducido() ? 'instant' : 'smooth' });
+});
+// 126 · El regreso pertenece a esta comparación y a esta cuenta. El
+// separador y el foco se recuperan aun si la lista actualiza el libro.
+const volverBosques = $('db-volver');
+let origenMes;
+function olvidarOrigen() {
+  volverBosques.hidden = true;
+  origenMes = null;
+}
+$('db-filas').addEventListener('click', e => {
+  const mes = e.target.closest('.db-mes')?.dataset.mes;
+  if (!mes || sinValores()) return;
+  origenMes = { mes, usuario:S.usuario, izq:Number(antes.value), der:Number(despues.value),
+    posicion:regla.value, desplazamiento:bosques.scrollTop, pagina:album[pagina]?.anio, y:scrollY };
+  bosques.close();
+  const {desde,hasta} = fechasDeMes(mes);
+  verComprasEntre(desde, hasta);
+  volverBosques.hidden = false;
+  irAPestana('movimientos', {desplazar:false});
+  requestAnimationFrame(() => {
+    volverBosques.scrollIntoView({block:'center',behavior:'instant'});
+    volverBosques.focus({preventScroll:true});
+  });
+});
+volverBosques.addEventListener('click', () => {
+  const o = origenMes;
+  olvidarOrigen();
+  if (!o || o.usuario !== S.usuario) return;
+  irAPestana('historia', {desplazar:false});
+  if (![o.izq,o.der].every(anio => album.some(a => a.anio === anio))) return;
+  const indice = album.findIndex(a => a.anio === o.pagina);
+  if (indice !== -1 && indice !== pagina) hojear(indice);
+  $('dh-bosque').open = true;
+  scrollTo({top:o.y,behavior:'instant'});
+  $('dh-comparar').focus({preventScroll:true});
+  $('dh-comparar').click();
+  elegirBosques(o.izq,o.der);
+  regla.value = o.posicion;
+  situarCorte();
+  $('db-datos').hidden = false;
+  $('db-lista').setAttribute('aria-expanded','true');
+  const destino = bosques.querySelector(`[data-mes="${o.mes}"]`) ?? $('db-lista');
+  destino.focus({preventScroll:true});
+  bosques.scrollTop = o.desplazamiento;
+  destino.scrollIntoView({block:'nearest',behavior:'instant'});
+});
+document.addEventListener('libro:pestana', e => {
+  if (e.detail.pestana !== 'movimientos') olvidarOrigen();
 });
 $('db-cerrar').addEventListener('click', () => bosques.close());
 bosques.addEventListener('close', () => {

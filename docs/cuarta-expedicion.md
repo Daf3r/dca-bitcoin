@@ -17,3 +17,15 @@ La rama `rediseno/cuarta-expedicion` parte de `f802ccb`, publicado en el [PR 156
 **125 · Dos motores.** La montaña conserva el SVG hasta que el primer render de Pixi termina con un contexto válido. La misma prueba retiene la descarga, gira la pantalla, la libera, gira otra vez y provoca la pérdida de contexto con WEBGL_lose_context. Se comparan las coordenadas de osos, campamentos y camino. Chromium usa renderizado por software en esta verificación.
 
 **115 · El segundo toque.** En el mirador de visitas se puede llamar al tren desde el puente, tocar la campana, saludar al perro y llamar a las gallinas cuando están a la vista. Se reinicia el gesto de cada lugar sin cortar un cruce en curso. Al ocultar la página se limpia el efecto. Con movimiento reducido queda el mensaje y el audio sigue sujeto al altavoz. Prueba en `tests/cuarta_gestos.mjs`.
+
+## Visitas e Historia
+
+**109 · Escuchar el pueblo.** En cada parada se ofrece la descripción si el dispositivo declara una voz local en español. La guía nombra el lugar, los personajes y lo que ocurre en ese momento. Cambiar de escena, cerrar, ocultar la pestaña o pulsar Detener interrumpe la voz. No se envía texto.
+
+**110 y 127 · Estampas locales.** Desde el bosque del álbum se puede guardar una tira de cuatro escenas de 1600 × 3292 px. En la comparación, Postal ofrece un díptico de 1504 × 1416 px. El díptico conserva la actividad relativa de los meses, algo que conviene tener presente al compartirlo. Ambas vistas ofrecen una descripción accesible. La descarga explícita genera un PNG local sin fechas, importes, nombres, notas o metadatos del libro.
+
+**126 · El detalle de un mes.** En la tabla de los dos bosques, cada importe abre las compras de ese mes. Volver recupera ambos años, la posición del separador, el desplazamiento y el foco. Sin cifras se eliminan los enlaces. En `tests/cuarta_historia.mjs` se prueban la guía con voz simulada, los archivos y el regreso como lector y como administrador. Verificado a 320, 390 y 1440 px.
+
+## Medición
+
+**131 · Fluidez.** Se distinguen los intervalos relativos de los superiores a 50 ms, que pueden coincidir. Menos de 20 muestras en reposo o menos del 80 % agrupado alrededor de la mediana producen una estimación incierta. Los fps y el umbral de fluidez se conservan. La información adicional es local. Se probaron señales sintéticas a 30, 60, 120 y 240 Hz, cadencia irregular y ausencia de referencia, además de las tres vistas de `tests/tercera_medidas.mjs`.

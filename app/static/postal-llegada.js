@@ -1,6 +1,7 @@
 // Un grabado local, con borde de papel y el trío del valle. Las únicas
 // cadenas que acepta son la etapa y la fecha opcionales. Sin leer la página,
 // descargar fuentes ni cargar imágenes en el lienzo.
+import { panoramaBosque } from './arte-postal.js';
 import { planosDelSaludo } from './arte-osos-poses.js';
 
 const paletas = [
@@ -15,13 +16,19 @@ const pelaje = {
 };
 
 export function dibujarPostal(lienzo, edicion, meta = '', fecha = '') {
+  pintarGrabado(lienzo, edicion, meta, fecha);
+}
+
+function pintarGrabado(lienzo, edicion, meta, fecha, estacion = -1) {
   // La misma resolución en móvil y escritorio. El PNG es exactamente
   // el lienzo que se ve antes de pulsar Guardar.
   lienzo.width = 1600;
   lienzo.height = 1000;
   const c = lienzo.getContext('2d');
   c.scale(2, 2);
-  const [alto, bajo, bruma, base, filo, noche, bosque, prado, tela] = paletas[edicion % 3];
+  const [alto, bajo, bruma, base, filo, noche, bosque, prado, tela] = estacion === 1
+    ? ['#34577e','#9fdcbf','#637fa5','#345968','#add6be','#14344a','#306461','#60a45c','#eb7658']
+    : paletas[edicion % 3];
   const forma = (color, d) => { c.fillStyle = color; c.fill(new Path2D(d)); };
   const punto = (color, x, y, r) => {
     c.fillStyle = color;
@@ -101,18 +108,69 @@ export function dibujarPostal(lienzo, edicion, meta = '', fecha = '') {
       punto('#f7ce70', x, y, 2);
     }
   }
+  if (estacion >= 0) {
+    // De la floración al cielo de diciembre. Los mismos tres viajeros.
+    if (estacion === 0) {
+      forma('#643e38','M151 361L162 291L120 247L171 272L203 198L191 287L244 254L191 313L193 362Z');
+      for (let i = 0; i < 116; i++) {
+        const radio = Math.sqrt(i / 116);
+        punto(['#ee827a','#ffaba2','#ffcfaa'][i % 3], 167 + 106 * radio * Math.cos(i * 2.4), 228 + 53 * radio * Math.sin(i * 2.4), 8 + i % 11);
+      }
+    } else if (estacion === 1) {
+      for (let i=0;i<154;i++) {
+        const x = i * 137 % 800, y = i * i * 3 % 333;
+        forma('#d8fafd96', `M${x} ${y}l-4 12h2l4-12Z`);
+      }
+      forma('#f2ca7b','M522 192v-39h4v39Z');
+      forma('#ff9155','M387 167C425 55 626 55 668 167Q631 146 596 167Q521 145 452 167Q421 148 387 167Z');
+      forma('#fff1af','M452 167Q460 93 524 83Q577 104 596 167Q521 145 452 167Z');
+    } else if (estacion === 2) {
+      for (let i=0;i<38;i++) {
+        const x=85+i*87%650, y=185+i*53%190;
+        forma(i%2?'#f5cf5d':'#ff9578', `M${x} ${y}q-5-12 13-10q1 7-13 10Z`);
+      }
+    } else {
+      c.strokeStyle='#422b3e';
+      c.lineWidth=3;
+      c.beginPath(); c.moveTo(0,42); c.quadraticCurveTo(200,166,405,16); c.stroke();
+      for (let i=1; i<15; i++) {
+        const t=i/15, x=400*t, y=42+248*t-274*t*t;
+        punto('#ffb5493d',x,y+9,17);
+        punto(i%2?'#ffef96':'#ffa450',x,y+7,6);
+      }
+    }
+  }
+  trio(c, estacion === 2 ? 280 : estacion === 1 ? 525 : 557, 335, 9);
+  if (estacion >= 0) { c.restore(); return; }
+  sello(c, papel);
+  c.restore();
+
+  texto('EXPEDICIÓN    /    VALLE BITCOIN', 28, 440, '680 17px Bricolage, sans-serif', '#79543c', 362);
+  texto('Un paso más', 26, 479, '620 39px Fraunces, serif', '#153e40', 350);
+  c.textAlign = 'right';
+  texto(meta || 'Recuerdo de la sierra', 772, 450, '680 28px Bricolage, sans-serif', '#153e40', 356);
+  texto(fecha || 'El Salvador', 772, 479, '530 20px Bricolage, sans-serif', '#79543c', 356);
+}
+
+function trio(c, x, y, tam) {
   for (const oso of planosDelSaludo()) {
     c.save();
-    c.translate(557 + oso.x * 9, 335 + oso.y * 9);
+    c.translate(x + oso.x * tam, y + oso.y * tam);
+    c.scale(tam / 9, tam / 9);
     c.fillStyle = '#0a2e36a0';
     c.beginPath();
     c.ellipse(0, 4, 61, 10, 0, 0, 2 * Math.PI);
     c.fill();
     c.scale(9 * oso.escala, 9 * oso.escala);
-    for (const [tono, d] of oso.planos) forma(pelaje[tono], d);
+    for (const [tono, d] of oso.planos) { c.fillStyle = pelaje[tono]; c.fill(new Path2D(d)); }
     c.restore();
   }
-  // Matasellos con una huella. No codifica la fecha ni el saldo.
+}
+
+// Matasellos con una huella. No codifica la fecha ni el saldo.
+function sello(c, papel) {
+  const forma = (color, d) => { c.fillStyle = color; c.fill(new Path2D(d)); };
+  const punto = (color,x,y,r) => { c.fillStyle = color; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill(); };
   c.translate(716, 78);
   c.rotate(.2);
   c.strokeStyle = papel;
@@ -124,11 +182,77 @@ export function dibujarPostal(lienzo, edicion, meta = '', fecha = '') {
   }
   forma(papel, 'M-17 15Q-20 8-10 3Q0-13 10 3Q25 13 14 20L0 17Q-14 24-17 15Z');
   for (const [x, y] of [[-21,-4],[-8,-17],[8,-17],[21,-4]]) punto(papel, x, y, 6);
-  c.restore();
+}
 
-  texto('EXPEDICIÓN    /    VALLE BITCOIN', 28, 440, '680 17px Bricolage, sans-serif', '#79543c', 362);
-  texto('Un paso más', 26, 479, '620 39px Fraunces, serif', '#153e40', 350);
-  c.textAlign = 'right';
-  texto(meta || 'Recuerdo de la sierra', 772, 450, '680 28px Bricolage, sans-serif', '#153e40', 356);
-  texto(fecha || 'El Salvador', 772, 479, '530 20px Bricolage, sans-serif', '#79543c', 356);
+// 110 · Una sola tira de cuatro escenas. No necesita datos del libro.
+export function cuatroEstaciones(lienzo) {
+  lienzo.width = 1600;
+  lienzo.height = 2 * (14 + 408 * 4);
+  const c = lienzo.getContext('2d');
+  c.fillStyle = '#fff0cf';
+  c.fillRect(0,0,lienzo.width,lienzo.height);
+  const panel = document.createElement('canvas');
+  [0,0,1,2].forEach((tinta,i) => {
+    pintarGrabado(panel, tinta, '', '', i);
+    c.drawImage(panel,28,28,1544,788,28,28+816*i,1544,788);
+  });
+  panel.width = panel.height = 0;
+}
+
+// 127 · Solo la geometría generada por panoramaBosque. Ni capturas del
+// documento ni imágenes remotas. Los dos bosques usan la misma escala.
+function estampar(c, dibujo) {
+  const molde = document.createElement('template');
+  molde.innerHTML = dibujo;
+  const svg = molde.content.firstElementChild;
+  const cielo = c.createLinearGradient(0,0,0,171);
+  for (const stop of svg.querySelectorAll('stop')) cielo.addColorStop(Number(stop.getAttribute('offset')),stop.getAttribute('stop-color'));
+  function trazar(padre) {
+    for (const n of padre.children) {
+      if (n.tagName === 'defs') continue;
+      c.save();
+      if (n.hasAttribute('transform')) {
+        const m = n.transform.baseVal.consolidate().matrix;
+        c.transform(m.a,m.b,m.c,m.d,m.e,m.f);
+      }
+      if (n.hasAttribute('opacity')) c.globalAlpha *= Number(n.getAttribute('opacity'));
+      if (n.tagName === 'g') trazar(n);
+      else {
+        const valor = k => Number(n.getAttribute(k));
+        const d = new Path2D(n.getAttribute('d') ?? '');
+        if (n.tagName === 'circle' || n.tagName === 'ellipse') {
+          d.ellipse(valor('cx'),valor('cy'),valor('r')||valor('rx'),valor('r')||valor('ry'),0,0,Math.PI*2);
+        }
+        const tinta = n.getAttribute('fill');
+        if (tinta && tinta !== 'none') {
+          c.fillStyle = tinta.startsWith('url(') ? cielo : tinta;
+          c.fill(d);
+        }
+        if (n.hasAttribute('stroke')) {
+          c.strokeStyle = n.getAttribute('stroke');
+          c.lineWidth = valor('stroke-width') || 1;
+          c.stroke(d);
+        }
+      }
+      c.restore();
+    }
+  }
+  trazar(svg);
+}
+
+export function dosBosques(lienzo, fichas, tope) {
+  lienzo.width = 1504;
+  lienzo.height = 1416;
+  const c = lienzo.getContext('2d');
+  c.scale(2,2);
+  c.fillStyle = '#fff0cf';
+  c.fillRect(0,0,752,708);
+  for (const [i,f] of fichas.entries()) {
+    c.save();
+    c.translate(16,16 + i * 346);
+    c.beginPath(); c.rect(0,0,720,330); c.clip();
+    estampar(c, panoramaBosque(f.meses, tope, f.fase, i === 1));
+    trio(c,i?620:111,302,3.9);
+    c.restore();
+  }
 }

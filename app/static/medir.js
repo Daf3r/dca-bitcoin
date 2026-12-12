@@ -7,7 +7,7 @@
 // sistema» lista las últimas 50.
 import { abrirSistema } from './cuenta.js';
 import { $, api, S } from './estado.js';
-import { ESTADO_FPS, PALABRA_FPS, PRUEBA_MS, PRUEBA_PANTALLAS, REGLA_LENTO, desplazamientoPrueba, hzReposo, intervalosDe, resumenFotogramas, veredictoFps } from './lib.js';
+import { ESTADO_FPS, PALABRA_FPS, PRUEBA_MS, PRUEBA_PANTALLAS, REGLA_LENTO, desplazamientoPrueba, referenciaDeRitmo, intervalosDe, resumenFotogramas, veredictoFps } from './lib.js';
 import { nivelEfectos } from './movimiento.js';
 import { verPestanaUnRato } from './pestanas.js';
 
@@ -56,7 +56,7 @@ function textoAparato(a) {
 }
 
 // ---------------------------------------------------------------- el diálogo
-function pintarDialogo(fase, medida = null, guardada = null, motor = '', referencia = false) {
+function pintarDialogo(fase, medida = null, guardada = null, motor = '', referencia = null) {
   const a = datosAparato();
   $('me-aparato').textContent = textoAparato(a);
   const nota = NOMBRE_EFECTOS[a.efectos];
@@ -124,8 +124,10 @@ function pintarRitmo(m) {
   }
 }
 function detalleFps(m, v, referencia) {
-  const reposo = referencia ? 'referencia de 60 Hz por falta de muestras' : `pantalla a ${m.hz} Hz estimados en reposo`;
-  let t = `${m.tirones} ${m.tirones === 1 ? 'tirón' : 'tirones'} · ${reposo}.`;
+  const reposo = referencia.hz == null ? 'Referencia de 60 Hz por falta de muestras'
+    : `Ritmo de pantalla a ${m.hz} Hz en reposo${referencia.probable ? '' : ' (estimación incierta)'}`;
+  const pausas = referencia.pausas;
+  let t = `${reposo}. ${m.tirones} ${m.tirones === 1 ? 'tirón' : 'tirones'} · ${pausas} ${pausas === 1 ? 'pausa' : 'pausas'} de más de 50 ms.`;
   if (m.recorrido < m.alto) t += ` La página era corta: solo bajó ${m.recorrido} px.`;
   if (v.limitada) t += ' El reposo ya era lento. Repite la prueba sin ahorro de batería.';
   return t;
@@ -221,9 +223,10 @@ async function empezar() {
   pildora.hidden = true;
   volver();
   if (!r) { anunciar(''); pintarDialogo(parar); abrir(); return; }
-  const frecuencia = hzReposo(intervalosDe(reposo, r.nR));
-  const hz = frecuencia ?? 60;
-  const todo = resumenFotogramas(intervalosDe(tiempos, r.n), { intervalo: 1000 / hz });
+  const recorrido = intervalosDe(tiempos, r.n);
+  const referencia = referenciaDeRitmo(intervalosDe(reposo, r.nR), recorrido);
+  const hz = referencia.hz ?? 60;
+  const todo = resumenFotogramas(recorrido, { intervalo: referencia.intervalo });
   const escena = resumenFotogramas(intervalosDe(tiempos, r.n, (i) => alturas[i - 1] < r.alto), { intervalo: 1000 / hz });
   if (!todo) { anunciar(''); pintarDialogo('oculta'); abrir(); return; }
   const medida = {
@@ -234,7 +237,7 @@ async function empezar() {
   let guardada = true;
   try { await api('/api/medidas', { metodo: 'POST', cuerpo: medida }); } catch (e) { guardada = e.message; }
   anunciar('');
-  pintarDialogo('hecha', medida, guardada, r.motor, frecuencia == null);
+  pintarDialogo('hecha', medida, guardada, r.motor, referencia);
   abrir();
 }
 

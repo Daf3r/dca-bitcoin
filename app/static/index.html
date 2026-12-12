@@ -598,6 +598,7 @@
   <button class="anotar" type="button" id="anotar"><svg class="an-mas" aria-hidden="true" focusable="false"><use href="#i-sumar"/></svg><span class="an-txt"><span class="an-t">Anotar</span><span class="an-c"> compra</span></span></button>
 
   <section class="compras" id="compras" aria-labelledby="t-compras" data-p="movimientos">
+    <button class="enlace" id="db-volver" type="button" aria-haspopup="dialog" hidden>← Volver a los bosques</button>
     <div class="sec-cab">
       <!-- El mismo nombre que la pestaña. Exportar e importar CSV ya no van aquí arriba: están en «Tu cuenta → Tus datos» (campamento 17). -->
       <h2 id="t-compras" tabindex="-1">Movimientos</h2>
@@ -739,6 +740,7 @@
           </summary>
           <div class="dh-mirador">
             <p id="dh-bosque-d">Cada pino crece con los sats del mes. Tócalo para ver la última compra.</p>
+            <button type="button" id="dh-estaciones" class="enlace" aria-haspopup="dialog">Cuatro estaciones</button>
             <button type="button" id="dh-comparar" class="secundario" aria-haspopup="dialog" hidden>Comparar años</button>
           </div>
           <div id="dh-pinos" role="group" aria-labelledby="dh-bosque-t" aria-describedby="dh-bosque-d"></div>
@@ -1453,6 +1455,7 @@
     <div id="pu-ficha" aria-live="polite" aria-atomic="true">
       <h3 id="pu-titulo"></h3>
       <p id="pu-texto"></p>
+      <button id="pu-escuchar" class="enlace" type="button" aria-pressed="false" hidden>Escuchar</button>
       <button id="pu-fiestas" class="enlace" type="button" aria-haspopup="dialog">Almanaque del valle</button>
     </div>
     <div id="pu-recorrido">
@@ -1578,6 +1581,14 @@
   </div>
 </dialog>
 
+<dialog id="d-grabado" aria-labelledby="gb-t">
+  <header><h2 id="gb-t"></h2><button type="button" id="gb-cerrar" class="enlace" autofocus>Cerrar</button></header>
+  <div id="gb-vista" role="region" aria-label="Vista previa" tabindex="0"></div>
+  <footer>
+    <p id="gb-nota" role="status"></p>
+    <button type="button" id="gb-guardar" class="guardar">Guardar PNG</button>
+  </footer>
+</dialog>
 <dialog id="d-bosques" aria-labelledby="db-t">
   <header>
     <h2 id="db-t">Dos años en el valle</h2>
@@ -1603,6 +1614,7 @@
     <p id="db-leyenda">Desliza el separador. Cada pino representa un mes con compras.</p>
     <div id="db-detalle">
       <button class="enlace" id="db-lista" type="button" aria-controls="db-datos" aria-expanded="false">Por mes</button>
+      <button class="enlace" type="button" id="db-postal" aria-haspopup="dialog">Postal</button>
       <button id="db-sin" type="button" aria-pressed="false">Sin cifras</button>
     </div>
     <div id="db-datos" hidden>
@@ -1965,7 +1977,7 @@
   <details id="me-info">
     <summary id="me-info-t">Sobre este aparato</summary>
     <p class="me-nota me-aparato" id="me-aparato"></p>
-    <p class="me-nota" id="me-explica" hidden>La cifra principal es la menor entre el recorrido y el tramo con la montaña visible. Los fps miden el desplazamiento de la página. Cada animación sigue su propio ritmo.</p>
+    <p class="me-nota" id="me-explica" hidden>La cifra principal es la menor entre el recorrido y el tramo con la montaña visible. Un tirón supera una vez y media el intervalo de referencia. Las pausas de más de 50 ms se cuentan aparte y pueden coincidir. Los Hz estiman el ritmo del navegador.</p>
   </details>
   <div class="me-guardada"><p class="me-res" id="me-res" role="status"></p><button type="button" class="enlace" id="me-sistema" hidden>Ver todas las medidas</button></div>
   <div class="d-bot me-bot">

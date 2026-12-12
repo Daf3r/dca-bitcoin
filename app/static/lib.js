@@ -2745,6 +2745,22 @@ export function hzReposo(d) {
 }
 
 /**
+ * 131 · Los Hz de requestAnimationFrame describen la cadencia observada
+ * en reposo. Un navegador puede dibujar por debajo del límite del panel.
+ * @param {number[]} reposo @param {number[]} recorrido
+ */
+export function referenciaDeRitmo(reposo, recorrido) {
+  const muestras = reposo.filter(x => x > 0 && Number.isFinite(x));
+  const hz = hzReposo(muestras);
+  const intervalo = 1000 / (hz || 60);
+  // Se toleran los redondeos de los relojes de baja resolución.
+  const estables = muestras.filter(x => Math.abs(x - intervalo) <= Math.max(1, .15 * intervalo)).length;
+  const probable = hz != null && muestras.length >= 20 && estables >= .8 * muestras.length;
+  const pausas = recorrido.filter(x => x > 50 && Number.isFinite(x)).length;
+  return { hz, probable, pausas, intervalo };
+}
+
+/**
  * Lo que se vio al deslizar, a partir de los intervalos entre fotogramas: los fotogramas por segundo de media, el medio segundo más lento
  * (`peor`, la peor ventana de `ventana` ms), el 5 % más lento (`p5`: los fotogramas por segundo del intervalo del percentil 95) y los
  * `tirones` (intervalos de más de 1.5 veces el de la pantalla en reposo: ahí se perdió al menos un fotograma). null con menos de 2.
