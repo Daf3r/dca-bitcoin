@@ -16,6 +16,9 @@ import { pose } from './arte-osos-poses.js';
 import { fijarValleSiguePrecio, valleSiguePrecio } from './montana.js';
 import { avisar } from './avisar.js';
 import { $, R, S, api, vozLibro } from './estado.js';
+import { portadaCuenta, trazoCuenta } from './arte-cuenta.js';
+import { accionAcceso, prepararAccesos, sincronizarAccesos } from './accesos-cuenta.js';
+import { abrirRuta } from './ruta.js';
 import { conTransicion, sinMovimiento } from './movimiento.js';
 import { novedadesMostradas } from './novedades.js';
 import { atajosActivos, fijarAtajos } from './atajos.js';
@@ -86,7 +89,12 @@ export async function cargarYo() {
     $('cuenta-btn').hidden = false;
     S.cumple = yo.cumple ?? null;
     pintarSaludo(yo.usuario);
-    conAvatar($('dc-quien'), yo.usuario, `${yo.usuario} · ${yo.rol === 'admin' ? 'administrador' : 'solo lectura'}`, { grande: true });
+    conAvatar($('dc-quien'), yo.usuario, yo.usuario, { grande: true });
+    const rol = document.createElement('small');
+    rol.textContent = yo.rol === 'admin' ? 'administrador' : 'solo lectura';
+    $('dc-quien').lastElementChild.insertAdjacentHTML('beforeend', '<span class="dc-separa"> · </span>');
+    $('dc-quien').lastElementChild.append(rol);
+
     $('dc-historial').hidden = yo.rol !== 'admin';
     $('dc-datos-btn').hidden = yo.rol !== 'admin';
     $('dc-sistema-btn').hidden = yo.rol !== 'admin';
@@ -219,7 +227,7 @@ function bordesCuenta() {
     for (const [i, f] of filas.entries()) f.dataset.borde = filas.length === 1 ? 'solo' : i === 0 ? 'pri' : i === filas.length - 1 ? 'ult' : 'med';
   }
 }
-$('cuenta-btn').addEventListener('click', () => { ajustarMas(); vistaCuenta('menu'); etiquetaTema(); etiquetaEfectos(); etiquetaTitulo(); etiquetaSonido(); etiquetaValle(); etiquetaTeleDuerme(); etiquetaMadrugada(); $('dc-pestanas').textContent = etiquetaModo(); $('dc-cumple').textContent = etiquetaCumple(); etiquetaMontana(); etiquetasAccesibilidad(); dCuenta.showModal(); bordesCuenta(); });
+$('cuenta-btn').addEventListener('click', () => { ajustarMas(); vistaCuenta('menu'); etiquetaTema(); etiquetaEfectos(); etiquetaTitulo(); etiquetaSonido(); etiquetaValle(); etiquetaTeleDuerme(); etiquetaMadrugada(); $('dc-pestanas').textContent = etiquetaModo(); $('dc-cumple').textContent = etiquetaCumple(); etiquetaMontana(); etiquetasAccesibilidad(); prepararAccesos(); dCuenta.showModal(); bordesCuenta(); });
 
 const txCorto = (t) => (t ? `${t.slice(0, 8)}…${t.slice(-6)}` : 'sin TXID');
 /** Describe un movimiento de la auditoría: «20,000 sats ($15.52) del 4 nov 2026 · TXID 01234567…abcdef · «nota»». */
@@ -348,11 +356,13 @@ export async function ofrecerAvisos() {
 }
 
 dCuenta.addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-cuenta]');
+  const b = e.target.closest('[data-cuenta], [data-acceso]');
   if (!b) return;
-  const accion = b.dataset.cuenta;
+  const accion = b.dataset.cuenta ?? accionAcceso(b);
+  if (!accion) return;
   if (b.closest('#dc-menu')) filaQueAbrio = b;
   if (accion === 'cerrar') dCuenta.close();
+  else if (accion === 'metas') { dCuenta.close(); abrirRuta(); }
   else if (accion === 'novedades') { dCuenta.close(); mostrarCambios(); } // (69 · 67) la última y, plegadas, las de antes
   else if (accion === 'letra') { window.libroAcc?.fijarLetra(SIGUIENTE_LETRA[window.libroAcc.letra()]); etiquetasAccesibilidad(); }
   else if (accion === 'contraste') { window.libroAcc?.fijarContraste(SIGUIENTE_CONTRASTE[window.libroAcc.contraste()]); etiquetasAccesibilidad(); }
@@ -410,7 +420,19 @@ function vestirAjuste(b) {
 {
   const lista = document.querySelector('#d-cuenta .dc-lista');
   if (lista) {
-    const vestir = () => lista.querySelectorAll('button[data-cuenta]').forEach(vestirAjuste);
+    const vestir = () => {
+      for (const b of lista.querySelectorAll('button[data-cuenta]')) {
+        vestirAjuste(b);
+        if (dCuenta.open && !b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', trazoCuenta(b.dataset.cuenta));
+      }
+      sincronizarAccesos();
+    };
+    new IntersectionObserver(([entrada]) => $('dc-quien').toggleAttribute('data-visible', entrada.isIntersecting),
+      { root: dCuenta }).observe($('dc-quien'));
+    $('cuenta-btn').addEventListener('click', () => {
+      if (!$('dc-quien').querySelector('.dc-risco')) $('dc-quien').insertAdjacentHTML('beforeend', portadaCuenta());
+      vestir();
+    });
     new MutationObserver(vestir).observe(lista, { childList: true, subtree: true, characterData: true });
     vestir();
   }

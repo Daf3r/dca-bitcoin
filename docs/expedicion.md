@@ -6,13 +6,13 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**5 de 17 campamentos cerrados** · El 72, el 77, el 78, el 83 y el 84 completaron su prueba de salida en Chromium. Quedan 12 originales, con 7 en curso (73–76, 79–80 y 88) y 5 por iniciar (81, 82 y 85–87). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
+**5 de 17 campamentos cerrados** · El 72, el 77, el 78, el 83 y el 84 completaron su prueba de salida en Chromium. Quedan 12 originales, con 8 en curso (73–76, 79–80, 86 y 88) y 4 por iniciar (81, 82, 85 y 87). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
-**125 de 250 ideas tienen una primera versión visible (50 %)**. Faltan 125. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
+**127 de 250 ideas tienen una primera versión visible (50,8 %)**. Faltan 123. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [Cumbres personales y familiares](campamentos/83-mapa-de-metas.md#cumbres-personales-y-familiares). Mapa de metas, banderas, obra de los refugios y celebración.
+**Última entrega de la app** · [El mirador de la cuenta](campamentos/86-todo-el-libro.md#el-mirador-de-la-cuenta). Saludo del oso, pictogramas y tres accesos a elección.
 
-**Siguiente recorrido** · Cuenta del 86 y accesos del 91, modo ambiental del 87 y relieve del 73 al 76.
+**Siguiente recorrido** · Modo ambiental del 87, visitas del 89 y relieve del 73 al 76.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -36,7 +36,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | 83 · Expedición | 15/15 | 0 | Metas y cámara E5, sendero vectorial y refugios | Cruzar dos hitos con una compra, editarla y anularla. Poder saltar la celebración. |
 | 84 · Memoria | 10/10 | 0 | Valle persistente E1, álbum y recuerdos | Reconstruir una fecha desde datos de prueba y restaurar una copia con los mismos recuerdos. |
 | 85 · Observatorio | 0/10 | 10 | Red E3, gráficos SVG, análisis DCA y simulación | Comparar resultados con cuentas manuales. Mostrar origen y antigüedad de datos y falta de conexión. |
-| 86 · Todo el libro | 0/9 | 9 | HTML, CSS, iconografía, navegación, formularios y privacidad | Recorrer todos los flujos por teclado a 320 px, con zoom y temas claro y oscuro. |
+| 86 · Todo el libro | 2/9 | 7 | HTML, CSS, iconografía, navegación, formularios y privacidad | Recorrer todos los flujos por teclado a 320 px, con zoom y temas claro y oscuro. |
 | 87 · Tocarlo y escucharlo | 0/1 | 1 | Interacciones E4, audio E7 y modo ambiental | Audio apagado al inicio. Acciones equivalentes por teclado. Salir del modo ambiental en un paso. |
 | 88 · Ajuste final | En pruebas | — | Perfiles, accesibilidad, pruebas visuales, rendimiento y recuperación | Comparar con la referencia en el mismo dispositivo. Registrar medidas reales y pruebas pendientes. |
 
@@ -332,13 +332,13 @@ Primeras visitas a las copas del bosque en la versión acelerada. Falta ampliar 
 ### Campamento 86
 
 - [ ] 241 · Marca e iconos
-- [ ] 242 · Familia de pictogramas
+- [x] 242 · Familia de pictogramas
 - [ ] 243 · Ventanas y formularios
 - [ ] 244 · Transiciones
 - [ ] 245 · Estados vacíos
 - [ ] 246 · Bienvenida
 - [ ] 247 · Modo oscuro
-- [ ] 248 · Personalización
+- [x] 248 · Personalización
 - [ ] 249 · Privacidad de importes
 
 ### Campamento 87
@@ -398,7 +398,7 @@ El 83 conserva la definición de metas, el 86 los menús generales y el 89 el ma
 
 - [x] R1 · Abrir las medallas de tiempo o de compras desde Resumen e Historia. Mostrar el día, el motivo, la cifra al cierre y la película cuando exista.
 - [x] R2 · Exponer la distancia hasta la siguiente meta desde las vistas de detalle y volver al mismo lugar de la lista. Evitar repetir datos cuando ya están a la vista.
-- [ ] R3 · Permitir fijar accesos de uso frecuente en «Tu cuenta» por dispositivo. Las funciones de administrador conservan sus permisos. Probar teclado y móvil a una mano.
+- [x] R3 · Permitir fijar accesos de uso frecuente en «Tu cuenta» por dispositivo. Las funciones de administrador conservan sus permisos. Probar teclado y móvil a una mano.
 - [ ] R4 · Distinguir las primeras visitas al valle, la primera carta abierta y la primera firma en la cumbre con ilustraciones de recuerdo. Conservar separado el recuento de medallas de constancia.
 - [ ] R5 · Un atajo para volver al último año del álbum consultado en la sesión. Borrarlo al cerrarla o vaciar el libro.
 
@@ -447,3 +447,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 11 dic 2026 · [Cierre del 78](campamentos/78-refugios-y-rutinas.md#el-jardín-y-la-prueba-de-salida). 118/250 (+15) más N8. 1.689 comprobaciones puras, 21 del recorrido y 120 combinaciones de tamaño, escena y movimiento con memoria limitada simulada. Quedan 14 campamentos originales.
 - 11 dic 2026 · [Cierre del 72](campamentos/72-motor-y-sierra.md#prueba-de-salida-del-72). 118/250 (+0). La salida del motor es técnica. Pasaron las 28 comprobaciones de Pixi y SVG. Quedan 13 campamentos originales, con 8 en curso y 5 por iniciar. Sigue pendiente medir la GPU física en el 88.
 - 11 dic 2026 · [Cierre del 83](campamentos/83-mapa-de-metas.md#prueba-de-salida). 125/250 (+7). Las dos metas se guardan en la base del libro. Se comprobaron primera llegada, venta, corrección y anulación. 1.697 comprobaciones de lógica, 1.685 de servidor y 54 del mapa en Chromium. Quedan 12 campamentos originales.
+- 11 dic 2026 · [Campamentos 86 y 91](campamentos/86-todo-el-libro.md). 127/250 (+2) y acceso R3. 1.689 comprobaciones de servidor, 14 de accesos, 22 de menús y 24 combinaciones de pantalla y tema. Quedan 12 originales, 8 en curso y 4 por iniciar. Siguen ambiente y relieve.

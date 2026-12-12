@@ -51,6 +51,8 @@
 <link rel="modulepreload" href="/novedades.js">
 <link rel="modulepreload" href="/csv.js">
 <link rel="modulepreload" href="/cuenta.js">
+<link rel="modulepreload" href="/arte-cuenta.js">
+<link rel="modulepreload" href="/accesos-cuenta.js">
 <link rel="modulepreload" href="/parallax.js">
 <link rel="modulepreload" href="/refrescar.js">
 <link rel="modulepreload" href="/copiar.js">
@@ -843,6 +845,23 @@
   </div>
   <div class="dc-menu" id="dc-menu">
     <p class="dc-quien" id="dc-quien"></p>
+    <section id="dc-accesos" aria-labelledby="dc-accesos-t">
+      <div class="dc-acc-cab">
+        <h3 id="dc-accesos-t">Accesos rápidos</h3>
+        <button type="button" id="dc-editar" aria-label="Elegir accesos rápidos" aria-controls="dc-personalizar" aria-expanded="false"><span>Elegir</span></button>
+      </div>
+      <div id="dc-favoritos"></div>
+      <div id="dc-accesos-aviso" role="status"></div>
+      <div id="dc-personalizar" hidden>
+        <p id="dc-accesos-ayuda" role="status" aria-atomic="true"></p>
+        <div id="dc-opciones" role="group" aria-label="Elegir accesos rápidos" aria-describedby="dc-accesos-ayuda"></div>
+        <div class="dc-acc-bot">
+          <button type="button" id="dc-fijar">Guardar</button>
+          <button type="button" id="dc-descartar" class="secundario">Cancelar</button>
+          <button type="button" id="dc-restablecer" class="enlace">Restablecer</button>
+        </div>
+      </div>
+    </section>
     <!-- «Tu cuenta» por para qué sirve (campamento 20): lo que es del libro (y de la familia), lo que vale solo en este dispositivo y lo
          que se administra (la cuenta de cada quien y, para quien anota, el libro y el servidor). Al final, salir. Los ids no cambian. -->
     <div class="dc-lista">

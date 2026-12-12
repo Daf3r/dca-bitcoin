@@ -281,6 +281,7 @@ const PESOS = [
   ['campamento 83: mapa de metas', 18],
   ['campamento 83: cumbres compartidas', 23],
   ['campamento 84: álbum del valle', 40],
+  ['campamento 86: accesos del mirador', 22],
   ['campamento E: el precio, a su ritmo', 20], // 50 comprobaciones (medido el 25 nov 2026: 15 s)
   ['sin histórico de precios', 5], // 3 comprobaciones
 ];
@@ -12052,6 +12053,64 @@ try {
     } finally {
       srv.parar();
     }
+  });
+
+  // ---------------------------------------------------------------- campamento 86: accesos del mirador
+  await bloque(async () => {
+    const srv = await servidor('medio');
+    try {
+      const abrir = async (quien) => {
+        const a = await entrar(navegador, srv, quien, { pestanas: true, reducedMotion: 'reduce', viewport: { width: 320, height: 568 } }, () => {
+          localStorage.setItem('libro.avisos.preguntado', '1');
+          localStorage.setItem('libro.cuenta.accesos', '["datos","datos","salir","metas","historia"]');
+        });
+        for (let i = 0; i < 3 && await a.p.locator('dialog[open]').count(); i++) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(350); }
+        await a.p.click('#cuenta-btn');
+        await a.p.waitForSelector('#dc-favoritos button');
+        return a;
+      };
+      const elegidos = (p) => p.locator('[data-acceso]').evaluateAll((botones) => botones.map((b) => b.dataset.acceso));
+      const { p, consola, ctx } = await abrir(ADMIN);
+      eq(await elegidos(p), ['datos', 'metas', 'historia'], '86 · se filtran duplicados y acciones sin acceso rápido');
+      ok(await p.isVisible('#dc-quien .dc-saludo') && await p.locator('.dc-lista button:not([hidden]) > svg').count() >= 20, '86 · oso e iconos en la lista');
+      await p.click('#dc-editar');
+      ok(await p.isDisabled('[data-opcion="sesiones"]'), '91 · máximo de tres accesos');
+      await p.keyboard.press('Escape');
+      eq(await p.evaluate(() => document.activeElement?.id), 'dc-editar', '91 · Escape cancela sin cerrar la cuenta');
+      for (let i = 0; i < 4; i++) {
+        await p.keyboard.press('Enter');
+        await p.keyboard.press('Escape');
+      }
+      ok(await p.isVisible('#dc-favoritos') && !await p.isVisible('#dc-personalizar'), '91 · se puede volver a editar y cancelar con teclado');
+      await p.keyboard.press('Enter');
+      await p.click('[data-opcion="datos"]');
+      await p.click('[data-opcion="sesiones"]');
+      await p.click('#dc-fijar');
+      eq(await elegidos(p), ['metas', 'historia', 'sesiones'], '91 · se conserva el orden de selección');
+      await p.click('[data-acceso="sesiones"]');
+      await p.waitForSelector('#dc-sesiones');
+      await p.click('#dc-volver');
+      await p.waitForFunction(() => document.activeElement?.dataset.acceso === 'sesiones');
+      ok(await p.isVisible('#dc-favoritos'), '91 · la vuelta enfoca el acceso que abrió las sesiones');
+      await p.click('#dc-cerrar');
+      await p.click('#cuenta-btn');
+      eq(await elegidos(p), ['metas', 'historia', 'sesiones'], '91 · reaparecen los accesos al abrir la cuenta');
+      await p.click('[data-acceso="metas"]');
+      ok(await p.isVisible('#d-ruta') && !await p.isVisible('#d-cuenta'), '91 · Metas abre el mapa directamente');
+      await p.keyboard.press('Escape');
+      const l = await abrir(LECTOR);
+      eq(await elegidos(l.p), ['metas', 'historia'], '91 · un acceso guardado por otra cuenta no da permiso');
+      await l.p.evaluate(() => { window.libroAcc.fijarLetra('muy-grande'); window.libroAcc.fijarContraste('alto'); });
+      await l.p.click('#dc-editar');
+      eq(await l.p.locator('[data-opcion="datos"],[data-opcion="sistema"]').count(), 0, '91 · las acciones de administración tampoco aparecen en el selector');
+      eq(await l.p.locator('#d-cuenta').evaluate((d) => d.scrollWidth - d.clientWidth), 0, '86 · el selector cabe a 320 px y letra máxima');
+      await l.p.click('#dc-restablecer');
+      await l.p.click('#dc-fijar');
+      eq(await elegidos(l.p), ['metas', 'historia', 'tv'], '91 · se pueden recuperar los originales');
+      eq([...consola, ...l.consola], [], '86 · sin errores en el menú de las dos cuentas');
+      await l.ctx.close();
+      await ctx.close();
+    } finally { srv.parar(); }
   });
 
   // ---------------------------------------------------------------- sin histórico de precios
