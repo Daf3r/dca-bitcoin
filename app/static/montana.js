@@ -295,7 +295,13 @@ function relieve({ sx, sy, alto, izq, der, quiebre, W, H }) {
       const pie = pt(lado, u + ancho * 1.7, v + largo);
       luz += d([a, b, c, pie, pt(lado, u, v + largo * 0.4)]) + 'Z';
       sombra += d([a, pt(lado, u - ancho, v + largo * 0.7), pie, c]) + 'Z';
-      if (v < 0.25) hielo += d([a, b, c, pt(lado, u + ancho, v + largo * 0.72)]) + 'Z';
+      if (v < .25) {
+        // Hielo colgante. Cada canal comparte su arista con la roca,
+        // con una grieta en la cara fría y una cornisa en la soleada.
+        const cola = pt(lado, u+ancho*.92, v+largo*(lado < 0 ? .58 : .84));
+        hielo += d([a,b,c,cola,pt(lado,u+ancho*.28,v+largo*.32)]) + 'Z';
+        sombra += d([c,cola,pt(lado,u+ancho*.59,v+largo*.77)]) + 'Z';
+      }
     }
   }
   s += `<path class="roca-honda" d="${sombra}"/><path class="roca-sol" d="${luz}"/><path class="nevero" d="${hielo}"/>`;
@@ -436,7 +442,7 @@ function lago(c, W, H, ventas = 0, kv = 1) {
   // (Campamento 22) El lago de época: en la seca el agua baja (`.lago-nivel` encoge en el CSS) y deja ver su playa; en la lluviosa la
   // cubre. Tule en la orilla, una garza quieta y el cayuco del pescador.
   const pozo = W >= 1100 && !c.lago ? pradera(cx, cy, rx, ry, H, W) : { fondo: '', salida: '' };
-  return pozo.fondo + `<g class="lago" data-gz="${f1(2 * cx)}" aria-hidden="true">${cauce}<path class="lago-playa" d="${orilla}"/>${pozo.salida}<g class="lago-nivel"><path class="lago-agua" d="${orilla}" fill="url(#m-lago)"/>${reflejos}${luzSobreAgua(p, c.sx < cx)}<g class="lago-luz">${sol}</g><g class="lago-luna">${reflejo}${estrellas}</g>${monedasDelLago(cx, cy, rx, ry, ventas)}<ellipse class="efecto-ambiente lago-onda" cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx * 0.6)}" ry="${f1(ry * 0.6)}"/><path class="lago-borde" d="${fondo}"/>${vidaLago({ cx, cy, rx, ry, k: kv })}</g>${tule({ cx, cy, rx, ry, k: kv })}${orilla50}<!--v-vacas--></g>`; // (22B) las vacas, en la orilla (se ponen con el valle)
+  return pozo.fondo + `<g class="lago" data-gz="${f1(2 * cx)}" aria-hidden="true">${cauce}<path class="lago-playa" d="${orilla}"/>${pozo.salida}<g class="lago-nivel"><path class="lago-agua" d="${orilla}" fill="url(#m-lago)"/><g class="ribera-espejo" clip-path="path('${orilla}')">${reflejos}${luzSobreAgua(p, c.sx < cx)}<g class="lago-luz">${sol}</g><g class="lago-luna">${reflejo}${estrellas}</g></g>${monedasDelLago(cx, cy, rx, ry, ventas)}<ellipse class="efecto-ambiente lago-onda" cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx * 0.6)}" ry="${f1(ry * 0.6)}"/><path class="lago-borde" d="${fondo}"/>${vidaLago({ cx, cy, rx, ry, k: kv })}</g>${tule({ cx, cy, rx, ry, k: kv })}${orilla50}<!--v-vacas--></g>`; // (22B) las vacas, en la orilla (se ponen con el valle)
 }
 
 /**

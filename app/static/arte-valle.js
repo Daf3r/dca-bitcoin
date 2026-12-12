@@ -569,14 +569,28 @@ export function quebrada({ pts, k, saltos = [] }) {
       + d([[0.16, 0.13], [0.46, 0.21], [0.33, 0.67], [0.06, 0.54]])
       + d([[-2.2, 0.99], [-1.18, 0.86], [-0.74, 0.95], [0.05, 0.71], [0.42, 0.93], [1.17, 0.81], [1.5, 0.97], [2.3, 1], [-1.05, 1.045]]);
   }
-  const brillos = pts.slice(1, -1).map(([x, y], i) => { const [nx, ny] = pts[i + 2]; return `M${P([x, y])}L${P([x + (nx - x) * 0.32, y + (ny - y) * 0.32])}`; }).join('');
+  // La corriente rodea cada canto y se reúne aguas abajo. El eje
+  // local sigue la tangente del cauce, incluso en un codo del río.
+  let islotes = '', rizos = '';
+  for (let i = 3; i < N; i += 3) {
+    const [x,y] = pts[i], [a,b] = pts[i-1], [u,v] = pts[i+1];
+    const r = k * (.7 + .94 * i/N) / (Math.hypot(u-a,v-b) || 1);
+    const punto = (l,t) => [x+r*((v-b)*l+(u-a)*t), y+r*((b-v)*l+(v-b)*t)];
+    islotes += poli([punto(-1,.22),punto(-.6,-.74),punto(.45,-.9),punto(1,.17),punto(.38,.65),punto(-.48,.7)]);
+    for (const s of [-1,1]) {
+      rizos += `M${P(punto(.25*s,-1.85))}Q${P(punto(2.15*s,-.1))} ${P(punto(.35*s,2.25))}`;
+    }
+    espuma += poli([punto(-.8,0),punto(-.56,-.7),punto(.39,-.86),punto(-.2,-.4)]);
+  }
+  const brillos = pts.slice(1, -1).map(([x, y], i) => { if ((i+1)%3 === 0) return ''; const [nx, ny] = pts[i + 2]; return `M${P([x, y])}L${P([x + (nx - x) * 0.32, y + (ny - y) * 0.32])}`; }).join('');
   const piedras = pts.slice(1, -1).flatMap(([x, y], i) => [[x + (i % 2 ? 2.6 : -2.8) * k, y + 1.4 * k, 1.1], [x + (i % 2 ? -2.2 : 2.4) * k, y + 3.8 * k, 0.8]]).map(([x, y, r]) => `M${f1(x - r * k)} ${f1(y)}a${f1(r * k)} ${f1(r * k * 0.7)} 0 1 0 ${f1(2 * r * k)} 0a${f1(r * k)} ${f1(r * k * 0.7)} 0 1 0 ${f1(-2 * r * k)} 0Z`).join('');
   const charcos = pts.filter((_, i) => i % 3 === 2).map(([x, y]) => `M${f1(x - 2 * k)} ${f1(y)}a${f1(2 * k)} ${f1(1 * k)} 0 1 0 ${f1(4 * k)} 0a${f1(2 * k)} ${f1(1 * k)} 0 1 0 ${f1(-4 * k)} 0Z`).join('');
   // Arriba es un hilo que nace bajo la nieve y casi no se ve; se hace agua al bajar (un degradado a lo largo de la quebrada).
   const y0 = pts[0][1], y1 = pts[N][1];
   return `<linearGradient id="m-v-q" gradientUnits="userSpaceOnUse" x1="0" y1="${f1(y0)}" x2="0" y2="${f1(y1)}"><stop offset="0" class="vq-0"/><stop offset="0.7" class="vq-1"/></linearGradient><path class="v-q-cauce" d="${cauce}${pared}"/>`
-    + `<path class="v-q-llena v-q-agua" d="${llena}${chorros}${pozas}" fill="url(#m-v-q)"/><path class="v-q-llena v-q-brillo" d="${brillos}" stroke-width="${f1(0.7 * k)}"/>`
+    + `<path class="v-q-llena v-q-agua" d="${llena}${chorros}${pozas}" fill="url(#m-v-q)"/><path class="v-q-llena v-q-brillo" d="${brillos}${rizos}" stroke-width="${f1(0.7 * k)}"/>`
     + `<path class="v-q-hilo v-q-piedra" d="${piedras}"/><path class="v-q-hilo v-q-agua" d="${hilo}${charcos}${pozas}" fill="url(#m-v-q)"/>`
+    + (islotes ? `<path class="v-q-islote" d="${islotes}"/>` : '')
     + (espuma ? `<path class="v-q-espuma" d="${espuma}"/>` : '');
 }
 
@@ -608,7 +622,7 @@ export function pasoDelAgua({ pts, k }, y0, lago) {
 
 // ------------------------------------------------------------------------------------------------ el lago con vida (idea 49)
 /** Tule en las orillas (fuera del agua que crece y baja con la época). */
-export function tule({ cx, cy, rx, ry, k }) {
+export function tule({ cx, cy, rx, ry, k = 1 }) {
   let luz = '', som = '', cab = '';
   for (const [u, n] of [[-0.86, 6], [0.78, 5]]) {
     for (let i = 0; i < n; i++) {
@@ -618,13 +632,23 @@ export function tule({ cx, cy, rx, ry, k }) {
       if (i % 3 === 1) cab += `M${f1(x + inc * 0.9)} ${f1(y - h * 0.9)}l${f1(inc * 0.1)} ${f1(-2.2 * k)}`;
     }
   }
+  // Hojas anchas, espigas inclinadas y sus reflejos en los entrantes.
+  for (const [u,v] of [[-.71,.85],[-.46,.81],[.52,.77],[.86,.55]]) {
+    const x = cx + rx*u, y = cy + ry*v;
+    for (const lado of [-1,1]) {
+      const n = lado*k;
+      som += `M${P([x,y])}q${P([.54*n,-3*k])} ${P([4.8*n,-4*k])}M${P([x,y])}l${P([n*2,1.3*k])}`;
+      luz += `M${P([x+n,y])}q${P([n*1.8,-1.7*k])} ${P([n*2,-5*k])}`;
+    }
+    cab += `M${P([x+3*k,y-5*k])}l${P([k,-1.1*k])}`;
+  }
   return `<path class="v-tule v-tu-s" d="${som}" stroke-width="${f1(0.9 * k)}"/><path class="v-tule v-tu-l" d="${luz}" stroke-width="${f1(0.9 * k)}"/><path class="v-tule v-tu-cab" d="${cab}" stroke-width="${f1(1.5 * k)}"/>`;
 }
 /**
  * La garza quieta en la orilla y el cayuco del pescador. De noche no hay garza y del cayuco solo se ven su lámpara y su reflejo; al
  * amanecer el pescador rema (ambiente, solo con «todos»).
  */
-export function vidaLago({ cx, cy, rx, ry, k }) {
+export function vidaLago({ cx, cy, rx, ry, k = 1 }) {
   const gx = cx - rx * 0.62, gy = cy - ry * 0.05, s = k;
   const cuerpo = `M${f1(gx - 3.6 * s)} ${f1(gy - 6.4 * s)}Q${f1(gx - 0.4 * s)} ${f1(gy - 8.6 * s)} ${f1(gx + 2.6 * s)} ${f1(gy - 6.6 * s)}Q${f1(gx + 1.4 * s)} ${f1(gy - 4.2 * s)} ${f1(gx - 1.2 * s)} ${f1(gy - 4.4 * s)}Z`;
   const sombraG = `M${f1(gx - 3.6 * s)} ${f1(gy - 6.4 * s)}Q${f1(gx - 0.6 * s)} ${f1(gy - 5.2 * s)} ${f1(gx + 2.6 * s)} ${f1(gy - 6.6 * s)}Q${f1(gx + 1.4 * s)} ${f1(gy - 4.2 * s)} ${f1(gx - 1.2 * s)} ${f1(gy - 4.4 * s)}Z`;

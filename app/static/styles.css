@@ -9044,3 +9044,15 @@ html[data-sala-pausa] .tvm-tiempo { background: var(--s3); }
   html[data-efectos="todos"] .tr-refugio[data-actividad="merienda"] .tr-pie-d { animation: tr-pide-paso var(--ronda) .36s; }
 }
 @keyframes tr-pide-paso { 15%,24%,56%,66% { translate:0 0; } 20%,61% { translate:0 -1.7px; } }
+
+/* 95 · El hielo recoge el color del cielo a primera y última hora. */
+.v-q-islote { fill:color-mix(in oklab,var(--monte-sombra) 74%,var(--nieve)); }
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) .roca-sol { fill: #ffd08a; opacity:.29; }
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#ffc39d); }
+html[data-cielo="noche"] .roca-sol { fill:#a3cdee; opacity:.18; }
+html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87ccee); }
+
+/* En WebGL el macizo comparte lienzo con la sierra. La bruma de fondo
+   queda delante de ambos, así que se deja ver la falda bajo la capa. */
+#montana[data-motor="pixi"] .v-mar:not(.v-mar-pueblo) { opacity: calc(var(--v-mar, 0) * .3); }
+#montana[data-motor="pixi"] .niebla { opacity:.28; }

@@ -131,6 +131,14 @@ function barranco(c, { pts, k, saltos }, p, seco, foresta) {
       plano(c, lado === 1 ? p[4] : p[2], [[x, y], [x + a, y - r * 0.6], [u + a * 0.5, v], [u, v]]);
       c.globalAlpha = 0.48;
       plano(c, p[8], [[x, y], [x + a * 0.53, y + r * 0.5], [u + a * 0.5, v], [u, v]]);
+      if (t > .43) {
+        const x0 = x + lado*r*.48;
+        c.globalAlpha = .76;
+        for (let brote=0; brote<5; brote++) {
+          const dx = (brote-2)*r*.23, alto = r*(.25+.13*((brote+j)%4));
+          plano(c, brote%2 ? p[6] : p[7], [[x0,y],[x0+dx,y-alto],[x0+dx*.36+r*.13,y-alto*.44],[x0+r*.12,y]]);
+        }
+      }
       if (t > 0.51 && rnd() > 0.54) {
         c.globalAlpha = 0.92;
         foresta(c, rnd() > 0.42 ? 0 : 3, x + a, y, r * (0.63 + rnd()));
@@ -195,6 +203,14 @@ function laderas(c, geo, p, seco, flor, noche) {
         const b = h * (0.03 + rnd() * 0.1);
         c.globalAlpha = 0.16 + rnd() * (lado > 0 ? 0.48 : 0.29);
         plano(c, luz, [...filo.slice(j, j + 6), [x + a * 0.7, y + b], [x + a * 0.46, y + b * 0.58], [x + a, y + b * 0.78]]);
+        // Un filo roto separa luz rasante, hielo y la cara opuesta.
+        if (f < .59 && j%8 === 0) {
+          const [u,v] = filo[j+3];
+          c.globalAlpha = lado>0 ? .68 : .36;
+          plano(c,p[f<.28?0:1],[[x,y],[u,v],[u+a*.21,v+b*.23],[u+a*.08,v]]);
+          c.globalAlpha = .5;
+          plano(c,p[4],[[x,y],[u,v],[u-a*.27,v+b*.17],[u-a*.14,v]]);
+        }
         if (f < 0.4 && rnd() < 0.68) {
           c.globalAlpha = 0.52 + rnd() * 0.46;
           plano(c, nieve, [...filo.slice(j, j + 4), [x + a * 0.6, y + b * 1.6], [x + a * 0.23, y + b * 0.35], [x + a, y + b]]);

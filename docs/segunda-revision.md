@@ -26,3 +26,7 @@ La prueba rápida de ampliar, cerrar y cambiar de curva descubrió el rechazo de
 La familia de la plaza usa la misma geometría que las ilustraciones del libro. El grande lleva el compás más largo, el pequeño da pasos cortos y el del mameluco tarda tres ciclos en llegar. Con la mano levantada se ven las almohadillas. Los pies alternan el apoyo y la sombra se traslada sin saltar. Bajo el alero se usa una escala menor. En la cumbre el saludo usa el mismo espacio reservado para estirarse. Los ojos se orientan hacia el mayor cuando están juntos. El bastón y los accesorios quedan fuera del giro de la mano.
 
 Revisión de las tres siluetas en la plaza y de la familia sobre la nieve a 390 × 844. El ensayo de navegador busca dos pies por oso, tres cadencias, sombra y brazo articulado, y comprueba que la versión quieta conserva a los tres sin animación.
+
+## 95 · La ladera y el agua
+
+`node tests/segunda_paisaje.mjs` recorre amanecer, mediodía, tarde y noche en SVG y Pixi. El marcador del mismo libro quedó en (224.7, 426.1) a 390 × 844, (579.8, 172.9) en horizontal a 844 × 390 y (853.6, 319.8) a 1440 × 940. Coincidieron también las 5, 4 y 11 marcas, respectivamente. Se comprobaron el recorte contra la orilla y los cantos del cauce. La primera revisión señaló una niebla demasiado blanca en Pixi al amanecer. Se ajustó el velo en ese motor y se repitieron las diez vistas. La escala se toma como 1 si falta en los ejemplos de geometría.

@@ -1,6 +1,6 @@
 # Segunda expedición · Del 93 al 107
 
-**2 de 15 cerrados · 13 pendientes.** La [primera expedición](expedicion.md) terminó los campamentos 72–92 y se entrega en el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154). Esta etapa incluye las correcciones hasta `2a3a6b1` en `rediseno/segunda-expedicion`. Los cambios de esta rama quedan fuera del PR.
+**3 de 15 cerrados · 12 pendientes.** La [primera expedición](expedicion.md) terminó los campamentos 72–92 y se entrega en el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154). Esta etapa incluye las correcciones hasta `2a3a6b1` en `rediseno/segunda-expedicion`. Los cambios de esta rama quedan fuera del PR.
 
 La prueba de cada idea empieza en el tamaño en que la verá la familia. Un oso debe poder reconocerse en el sendero con el teléfono en la mano. En la tele, interesa seguir una historia desde el sofá. En el libro, tiene prioridad encontrar una cifra, entenderla y volver al mismo punto.
 
@@ -87,6 +87,8 @@ El ensayo del 12 de diciembre usó el escenario `anio` con 52 compras ficticias,
 Esperar a que terminen el desplazamiento y la subida. Comprobar que el diálogo y su fondo se hayan dibujado completos. Guardar los PNG sin marco y revisar los datos de los archivos antes de compartirlos. Para la variante animada, usar el resumen móvil a escala 2 durante seis segundos a 30 fotogramas por segundo. Dejar que el oso llegue al destino antes de tocar el agua. El WebP debe poder leerse desde el primer fotograma y mostrar el salto completo.
 
 ## Bitácora
+
+- **95 · Luz, hielo y corriente entre piedras.** Diez vistas con los dos motores. Mismas alturas y rótulos tras girar, río y orillas continuos, 1,792 comprobaciones de funciones puras.
 
 - **94 · Tres formas de caminar y saludar.** Las siluetas de la cumbre, el prado y la plaza comparten facciones. Se verificaron los apoyos, las miradas, la sombra y la versión quieta. Pasaron 1,792 comprobaciones de funciones puras.
 
