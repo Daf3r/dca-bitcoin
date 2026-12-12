@@ -1,6 +1,6 @@
 # Segunda expedición · Del 93 al 107
 
-**10 de 15 cerrados · 5 pendientes.** La [primera expedición](expedicion.md) terminó los campamentos 72–92 y se entrega en el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154). Esta etapa incluye las correcciones hasta `2a3a6b1` en `rediseno/segunda-expedicion`. Los cambios de esta rama quedan fuera del PR.
+**11 de 15 cerrados · 4 pendientes.** La [primera expedición](expedicion.md) terminó los campamentos 72–92 y se entrega en el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154). Esta etapa incluye las correcciones hasta `2a3a6b1` en `rediseno/segunda-expedicion`. Los cambios de esta rama quedan fuera del PR.
 
 La prueba de cada idea empieza en el tamaño en que la verá la familia. Un oso debe poder reconocerse en el sendero con el teléfono en la mano. En la tele, interesa seguir una historia desde el sofá. En el libro, tiene prioridad encontrar una cifra, entenderla y volver al mismo punto.
 
@@ -87,6 +87,8 @@ El ensayo del 12 de diciembre usó el escenario `anio` con 52 compras ficticias,
 Esperar a que terminen el desplazamiento y la subida. Comprobar que el diálogo y su fondo se hayan dibujado completos. Guardar los PNG sin marco y revisar los datos de los archivos antes de compartirlos. Para la variante animada, usar el resumen móvil a escala 2 durante seis segundos a 30 fotogramas por segundo. Dejar que el oso llegue al destino antes de tocar el agua. El WebP debe poder leerse desde el primer fotograma y mostrar el salto completo.
 
 ## Bitácora
+
+- **103 · El mirador en la sala.** El álbum del modo TV suma el muelle iluminado por la hora local y la fiesta en curso o la siguiente del calendario. Se conserva la pausa y las visitas siguen en su documento independiente. Verificados mando, reposo y cambio de fecha.
 
 - **102 · Del recuerdo al comprobante.** El anuario conecta el árbol, la tabla y el perfil con los movimientos del mes. Detalle bajo demanda, ocho filas por tanda. Probados teclado y retorno, saldo sin compras, ampliación, 320 px y PDF A4.
 

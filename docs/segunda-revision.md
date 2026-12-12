@@ -58,3 +58,7 @@ Se abrió un libro con varias medallas desbloqueadas. En «10 compras» se salt�
 ## 102 · Del recuerdo al comprobante
 
 En Chromium a 320 × 710, texto al 120 %, se navegó por teclado desde una firma a febrero y desde la tabla de enero a la primera compra. Se volvió con el mismo foco, mismo mes y menos de 2 px de diferencia en el desplazamiento. Se generó el PDF A4 de una página al tamaño de letra normal. El detalle de movimientos y el museo no se imprimen. En un caso aislado el saldo anterior de 73 sats pasó a 61 por una única salida de 12 y en febrero vacío siguió en 61. También se ejecutó el bloque 91 de las primeras huellas (22 comprobaciones). El museo omite nombres de personas incluso al desplegar los recuerdos.
+
+## 103 · El mirador en la sala
+
+Con cuenta lectora a 1280 × 720 se probaron las cuatro franjas, los márgenes, la pausa de la barca y el cambio de Nochebuena a Año Nuevo mientras se mantenía una página en pausa. El cambio se refleja al reanudar. Se recorrió el álbum con flechas, Intro y Escape. Pasaron además los bloques 89 (22) y 87 (35), incluidos reposo, vuelta, silencio inicial y ninguna petición de la API del libro en visitas. Se revisaron las vistas de la tarde, la noche y el mercado navideño. La comprobación corresponde a Chromium con teclado, sin un televisor físico.

@@ -8502,15 +8502,15 @@ html[data-cohetes] .agua-cohetes { display: inline; }
   #ca-meses { margin-top: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte, .pu-fiesta) .ca-rueda { animation: ca-vuelta 30s linear infinite; }
-  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte, .pu-fiesta) .ca-cabina { animation: ca-vuelta 30s linear infinite reverse; }
-  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte, .pu-fiesta) :is(.ca-tela,.ca-pinata) {
+  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte, .pu-fiesta, .sl-fiesta) .ca-rueda { animation: ca-vuelta 30s linear infinite; }
+  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte, .pu-fiesta, .sl-fiesta) .ca-cabina { animation: ca-vuelta 30s linear infinite reverse; }
+  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte, .pu-fiesta, .sl-fiesta) :is(.ca-tela,.ca-pinata) {
     transform-box: fill-box; transform-origin: 50% top; animation: ca-mecer 4s ease-in-out infinite alternate;
   }
-  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte,.pu-fiesta) .ca-llama {
+  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte,.pu-fiesta,.sl-fiesta) .ca-llama {
     transform-box: fill-box; transform-origin: 50% bottom; animation: ca-vela 2.6s ease-in-out infinite alternate;
   }
-  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte,.pu-fiesta) .ca-fuego { animation: ca-flor 4.8s ease-out infinite; }
+  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte,.pu-fiesta,.sl-fiesta) .ca-fuego { animation: ca-flor 4.8s ease-out infinite; }
   html[data-efectos="todos"][data-cohetes]:not([data-ligero],[data-tv]) .agua-cohetes path { animation: ca-onda 2.3s ease-in-out infinite alternate; }
   html[data-efectos="todos"][data-cohetes] .agua-cohetes path:nth-child(2) { animation-delay: -1.8s; }
 }
@@ -9196,3 +9196,13 @@ html[data-suelo="charcos"] #montana .v-ribazo-sol { fill:var(--nieve); opacity:.
   .an-tabla tbody th i { margin-top:1.2em; }
 }
 @media print { #an-diario { display:none; } }
+
+html[data-sala] #tvm-lienzo :is(.sl-fiesta,.sl-lago) { width:100%; height:auto; display:block; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] .sl-bruma { animation:sl-nubes 18s linear both; }
+  html[data-efectos="todos"] .sl-barca { animation:sl-navegar 18s ease-in-out both; }
+  html[data-efectos="todos"] .sl-fiesta .ca-familia { animation:sl-llegada 1.6s ease-out backwards; }
+}
+@keyframes sl-llegada { 0% { transform:translateX(-35px); } 60% { transform:translate(-7px,-4px); } }
+@keyframes sl-nubes { from { transform:translateX(-25px); } to { transform:translateX(21px); } }
+@keyframes sl-navegar { from { transform:translate(-92px,10px); } 55% {transform:translate(-22px,1px);} to {transform:translate(76px,-10px);} }
