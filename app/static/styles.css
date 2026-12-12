@@ -650,8 +650,9 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 @keyframes g-sale { to { opacity: 0; } }
 .g-t { fill: var(--txt3); font: 12px var(--sans); }
 .g-prom { stroke: var(--naranja); stroke-width: 1.5; stroke-dasharray: 5 5; }
-.g-prom-tag rect { fill: var(--naranja); }
-.g-prom-tag text { fill: var(--naranja-osc); font: 700 12px var(--sans); }
+.g-prom-tag path { stroke: var(--naranja-txt); stroke-width: 2; stroke-dasharray: 5 4; }
+.g-prom-tag text { fill: var(--naranja-txt); font: 700 12px var(--sans); }
+.g-muestra { stroke: var(--txt2); stroke-width: 2; stroke-dasharray: 1 5; stroke-linecap: round; }
 .g-compras { fill: var(--naranja); stroke: var(--compra-borde); stroke-width: 1.4; }
 .g-nota line { stroke: var(--txt2); stroke-width: 1; }
 .g-nota text { fill: var(--txt); font: 600 13px var(--sans); paint-order: stroke; stroke: var(--fondo); stroke-width: 5px; stroke-linejoin: round; }
@@ -708,7 +709,7 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 [data-ocultas~="precio"] :is(.g-linea, .g-area, .g-hoy, .g-pulso, .g-zona-g, .g-zona-p),
 [data-ocultas~="compras"] :is(.g-compras, .g-extras, .g-ventas, .g-nota),
 [data-ocultas~="costo"] :is(.g-prom, .g-prom-tag, .g-zona-g, .g-zona-p),
-[data-ocultas~="max"] :is(.g-max, .g-max-t),
+[data-ocultas~="max"] :is(.g-max, .g-max-t, .g-muestra),
 [data-ocultas~="bandas"] .g-banda { display: none; }
 /* Opciones del gráfico: escala logarítmica (solo con «Todo») y pantalla completa. */
 .g-opciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; margin: 2px 0 -4px; }
@@ -9312,3 +9313,38 @@ html[data-efectos="todos"] #t-recibo svg { transition: transform .24s ease; }
   #t-recibo:hover svg { transform: rotate(4deg) translateY(-2px); }
 }
 html[data-contraste="alto"] :is(#t-anuario,#t-ruta,#t-recibo) { border-color: currentColor; }
+
+/* 121 · Lectura de precio, variación y compras en el mismo intervalo. */
+.g-resumen {
+  display: flex; align-items: stretch; gap: 8px 0; flex-wrap: wrap;
+  font-size: .81rem; font-weight: 570; line-height: 1.28; margin: 6px 0;
+}
+.g-resumen > span {
+  padding-inline: clamp(8px, 3.2vw, 24px); flex: 1 0 min-content;
+  display: flex; flex-direction: column; justify-content: end; gap: 4px;
+}
+.g-resumen > span:first-child { padding-left: 0; }
+.g-resumen > span:last-child { padding-right: 0; }
+.g-resumen > span + span { border-left: 1px solid var(--s3); }
+.g-resumen b { font: 580 clamp(1.14rem, 5.5vw, 1.6rem)/1.1 var(--serif); font-variant-numeric: lining-nums; }
+.g-resumen > span:last-child b { color: var(--naranja-txt); }
+#mercado .g-max-t { stroke: none; fill: var(--txt2); font-weight: 550; }
+#mercado .g-eje { stroke: var(--s1); }
+#mercado .g-linea { stroke-width: 2.1; }
+#mercado .g-area { opacity: .82; }
+#mercado #lienzo { border-radius: 18px; }
+#vistas { border-radius: 20px; padding: 5px; box-shadow: inset 0 0 0 1px var(--s3); }
+#vistas button[data-vista] { border-radius: 15px; }
+#vistas #ob-atajo { border-radius: 15px; }
+#rangos { background: transparent; border-bottom: 1px solid var(--s3); border-radius: 0; padding-inline: 0; }
+#rangos button { position: relative; border-radius: 12px; }
+#rangos button[aria-pressed="true"] { background: var(--s2); color: var(--naranja-txt); }
+#rangos button[aria-pressed="true"]::after {
+  content: ""; position: absolute; left: 30%; right: 30%; bottom: -4px;
+  height: 3px; background: var(--naranja-txt); border-radius: 2px;
+}
+@media (min-width:700px) {
+  #mercado .g-opciones { margin-block: -42px 4px; }
+  #g-lectura { margin-right: 6rem; }
+  html[data-letra] #mercado .g-opciones { margin-block: 0; }
+}

@@ -1,0 +1,38 @@
+// 121 · Cambios de escala y referencias fuera de los puntos del precio.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { pagina, servidor } from './segunda_base.mjs';
+const browser = await chromium.launch();
+try {
+  for (const [escenario, width, lector] of [['anio', 320, false], ['mil', 390, true], ['anio', 1440, false]]) {
+    const srv = await servidor(escenario);
+    try {
+      const { p, abrir, cerrar } = await pagina(browser, srv.url, { width, lector, tema: lector ? 'claro' : 'oscuro' });
+      await abrir();
+      await p.click('#pestanas [data-pestana="graficos"]');
+      for (const rango of [30, 182, 365, 0, 'log']) {
+        if (rango === 'log') await p.click('#g-log');
+        else await p.click('#rangos [data-r="' + rango + '"]');
+        await p.waitForSelector('#lienzo svg:not(.g-sale) .g-linea');
+        await p.waitForTimeout(410);
+        const estado = await p.locator('#lienzo svg:not(.g-sale)').first().evaluate(svg => {
+          const etiquetas = [...svg.querySelectorAll('.g-max-t, .g-prom-tag, .g-escala')].map(n => n.getBoundingClientRect());
+          const linea = svg.querySelector('.g-linea').getBoundingClientRect();
+          const rango = svg.getBoundingClientRect();
+          return {
+            ancho: document.documentElement.scrollWidth <= innerWidth,
+            fuera: etiquetas.every(a => a.left >= rango.left && a.right <= rango.right && a.bottom < linea.top),
+            separadas: etiquetas.every((a, i) => etiquetas.every((b, j) => i === j || a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom)),
+          };
+        });
+        assert.deepEqual(estado, { ancho: true, fuera: true, separadas: true }, width + ' · ' + rango + ' ' + JSON.stringify(estado));
+        assert.equal(await p.locator('#g-lectura .g-resumen b').count(), 3);
+      }
+      await p.focus('#lienzo');
+      await p.keyboard.press('ArrowLeft');
+      await p.waitForSelector('#g-tarjeta:not([hidden])');
+      await cerrar();
+      console.log(width, '· referencias y teclado correctos en los cuatro plazos y la escala logarítmica');
+    } finally { srv.parar(); }
+  }
+} finally { await browser.close(); }

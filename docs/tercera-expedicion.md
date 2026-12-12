@@ -21,6 +21,8 @@ Rama `rediseno/tercera-expedicion` a partir de la segunda expedición. El [PR 15
 
 **113**. Desde la tarjeta de próxima etapa, tanto la persona que anota como quien solo lee pasa de dos activaciones a una para abrir el comprobante más reciente o el anuario. Metas conserva el acceso directo. Se cuenta desde Resumen en modo pestañas, sin contar desplazamiento ni el cierre. La última compra, venta o traslado se elige con el mismo criterio que en Movimientos, independientemente del filtro de la lista. Un traslado no lleva signo. La fecha del anuario respeta la marca de lectura en memoria. `node tests/tercera_pasos.mjs` comprueba los tres recorridos con teclado, la vuelta del foco y la ausencia de edición para el lector. `node tests/test_lib.mjs` incluye empates y libros vacíos.
 
+**121**. El gráfico separa en tres columnas el último precio, la variación del periodo y la cantidad de compras. Las líneas de costo y máximo se identifican encima del trazado con sus tramas. Si no caben, tienen renglones distintos. La voz completa se conserva en el texto accesible. `node tests/tercera_precio.mjs` prueba los cuatro rangos, escala logarítmica, selección de un punto con flechas y separación real de las etiquetas en 320, 390 y 1440 px. Incluye el libro de mil compras. También pasaron las 27 comprobaciones del campamento 64.
+
 ## Pendientes fuera del lote
 
 Se mantienen [las propuestas originales](segunda-expedicion.md) de narración del valle (109), postales de estación (110), primeros pasos del sendero (111), transición entre cumbres (112), segundo toque (115), escrituras interrumpidas (116), dispositivos físicos (117) y mantenimiento de la imagen (119).
