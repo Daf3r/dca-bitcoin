@@ -67,6 +67,7 @@
 <link rel="modulepreload" href="/anillo.js">
 <link rel="modulepreload" href="/iconos.js">
 <link rel="modulepreload" href="/insignia.js">
+<link rel="modulepreload" href="/reloj-tv.js">
 <link rel="modulepreload" href="/tv.js">
 <link rel="modulepreload" href="/cifras.js">
 <link rel="modulepreload" href="/montana.js">
@@ -208,6 +209,7 @@
       <p class="tvn-nota">La tele duerme hasta las 5:00</p>
     </div>
   </div>
+  <a class="tv-salir" id="tv-visitas" href="/ambiente">Modo visitas</a>
   <button type="button" class="tv-salir" id="tv-salir">Salir de pantalla grande</button>
 </section>
 
@@ -884,12 +886,13 @@
         <button type="button" data-cuenta="pestanas" id="dc-pestanas">Pantalla: por pestañas</button>
         <button type="button" data-cuenta="atajos" id="dc-atajos">Atajos de teclado: activados</button>
         <details class="dc-mas" id="dc-mas">
-          <summary id="dc-mas-t">Más ajustes de este aparato <small aria-hidden="true">8</small></summary>
+          <summary id="dc-mas-t">Más ajustes de este aparato <small aria-hidden="true">9</small></summary>
           <div class="dc-mas-lista">
             <button type="button" data-cuenta="contraste" id="dc-contraste">Contraste: automático</button>
             <button type="button" data-cuenta="ganancia" id="dc-ganancia">Colores de ganancia: neutros</button>
             <button type="button" data-cuenta="madrugada" id="dc-madrugada">Modo madrugada: de 22:00 a 5:00</button>
             <button type="button" data-cuenta="tv" id="dc-tv">Modo pantalla grande</button>
+            <button type="button" data-cuenta="ambiente" id="dc-ambiente">Modo ambiental</button>
             <button type="button" data-cuenta="tv-duerme" id="dc-tv-duerme">La tele duerme de noche: sí</button>
             <button type="button" data-cuenta="titulo" id="dc-titulo">Título de la pestaña: saldo y precio</button>
             <button type="button" data-cuenta="sonido" id="dc-sonido">Sonido al guardar: apagado</button>

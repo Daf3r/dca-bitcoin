@@ -2348,8 +2348,13 @@ def _grafo_js(raiz):
         visto.append(f)
         cola += _re2.findall(r"""(?:from|import)\s*['"]\./([\w-]+\.js)['"]""", open(os.path.join(server.ESTATICOS, f)).read())
     return visto
-for _pag, _raiz in (("/", "app.js"), ("/login", "login.js")):
-    _cl = adm if _pag == "/" else anon
+check(anon.get("/ambiente").status_code == 302, "la pantalla de visitas respeta la sesión")
+_amb = adm.get("/ambiente")
+check(_amb.status_code == 200 and "no-store" in _amb.headers["Cache-Control"], "el paisaje se sirve con sesión y sin caché")
+check(not set(_grafo_js("ambiente.js")).intersection({"app.js", "estado.js", "cuenta.js", "tv.js", "datos.js"}),
+      "la pantalla de visitas no importa el libro")
+for _pag, _raiz in (("/", "app.js"), ("/login", "login.js"), ("/ambiente", "ambiente.js")):
+    _cl = anon if _pag == "/login" else adm
     _html = _cl.get(_pag).get_data(as_text=True)
     _pre = _re2.findall(r'<link rel="modulepreload" href="/([\w-]+\.js)\?v=[0-9a-f]+">', _html)
     check(sorted(_pre) == sorted(m for m in _grafo_js(_raiz) if m != _raiz), f"{_pag}: modulepreload de todos los módulos con su versión ({len(_pre)})")

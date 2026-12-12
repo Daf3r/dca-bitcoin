@@ -106,6 +106,10 @@ const momentos = {
     <path class="tr-chispas tr-luz" d="M10 40h2v3h-2Zm14-7h2v2h-2Zm-9-6h2v3h-2Z"/>`,
 };
 
+export function escenaCampistas(actividad) {
+  return campistas(actividad) + momentos[actividad];
+}
+
 export function pintarRefugio({ refugio, actividad }) {
   const centro = { cabana: 102, mirador: 110, observatorio: 109 }[refugio];
   const puerta = actividad === 'siembra' ? `<g transform="translate(${centro - 102} 0)"><path class="tr-puerta" fill="#402a28" d="M96 64V47a6 6 0 0 1 12 0V64Z"/>
@@ -121,6 +125,6 @@ export function pintarRefugio({ refugio, actividad }) {
     ${puerta}
     <path class="v-navidad tr-guirnalda" d="M80 35q22 9 31 8t29-7"/>
     <path class="tr-baranda" d="M73 67V55m7 12V54m-10 6 14-1m50 6V54m8 11V53m-11 6 16-2"/>
-    ${suelo}${campistas(actividad)}${momentos[actividad]}
+    ${suelo}${escenaCampistas(actividad)}
   </svg>`;
 }

@@ -14,7 +14,7 @@ export function desplazarSierra(x) {
 }
 const permitido = () => modo !== 'svg' && conAmbiente() && !error && !navigator.connection?.saveData
   && !raiz.hasAttribute('data-sin') && !raiz.hasAttribute('data-tv');
-const visible = () => !document.hidden && !raiz.hasAttribute('data-escena-fuera')
+const visible = () => !document.hidden && !raiz.hasAttribute('data-escena-fuera') && !raiz.hasAttribute('data-reposo')
   && !vista.host.closest('[data-desliza]');
 
 function parar() {
@@ -146,7 +146,7 @@ export function montarSierra(host, geo) {
   if (host.id !== 'montana') return;
   if (!vista) {
     const observador = new MutationObserver(sincronizar);
-    observador.observe(raiz, { attributeFilter: ['data-efectos', 'data-ligero', 'data-cielo', 'data-flor', 'data-lluvia', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-tv'] });
+    observador.observe(raiz, { attributeFilter: ['data-efectos', 'data-ligero', 'data-cielo', 'data-flor', 'data-lluvia', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-reposo', 'data-tv'] });
     const escena = host.closest('.escena');
     if (escena) observador.observe(escena, { attributeFilter: ['data-desliza'] });
     document.addEventListener('visibilitychange', sincronizar);

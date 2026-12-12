@@ -6,13 +6,13 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**5 de 17 campamentos cerrados** · El 72, el 77, el 78, el 83 y el 84 completaron su prueba de salida en Chromium. Quedan 12 originales, con 8 en curso (73–76, 79–80, 86 y 88) y 4 por iniciar (81, 82, 85 y 87). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
+**6 de 17 campamentos cerrados** · El 72, el 77, el 78, el 83, el 84 y el 87 completaron su prueba de salida en Chromium. Quedan 11 originales, con 8 en curso (73–76, 79–80, 86 y 88) y 3 por iniciar (81, 82 y 85). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
-**127 de 250 ideas tienen una primera versión visible (50,8 %)**. Faltan 123. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
+**128 de 250 ideas tienen una primera versión visible (51,2 %)**. Faltan 122. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [El mirador de la cuenta](campamentos/86-todo-el-libro.md#el-mirador-de-la-cuenta). Saludo del oso, pictogramas y tres accesos a elección.
+**Última entrega de la app** · [Sonidos y visitas al valle](campamentos/87-ambiente.md). Paisaje sin datos del libro, sonidos locales, luz horaria, primer plano y descanso nocturno.
 
-**Siguiente recorrido** · Modo ambiental del 87, visitas del 89 y relieve del 73 al 76.
+**Siguiente recorrido** · Relieve, primer plano y vegetación del 73 al 76. Continuar con el resto del libro y la tele.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -37,7 +37,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | 84 · Memoria | 10/10 | 0 | Valle persistente E1, álbum y recuerdos | Reconstruir una fecha desde datos de prueba y restaurar una copia con los mismos recuerdos. |
 | 85 · Observatorio | 0/10 | 10 | Red E3, gráficos SVG, análisis DCA y simulación | Comparar resultados con cuentas manuales. Mostrar origen y antigüedad de datos y falta de conexión. |
 | 86 · Todo el libro | 2/9 | 7 | HTML, CSS, iconografía, navegación, formularios y privacidad | Recorrer todos los flujos por teclado a 320 px, con zoom y temas claro y oscuro. |
-| 87 · Tocarlo y escucharlo | 0/1 | 1 | Interacciones E4, audio E7 y modo ambiental | Audio apagado al inicio. Acciones equivalentes por teclado. Salir del modo ambiental en un paso. |
+| 87 · Tocarlo y escucharlo | 1/1 | 0 | Interacciones E4, audio E7 y modo ambiental | Audio apagado al inicio. Acciones equivalentes por teclado. Salir del modo ambiental en un paso. |
 | 88 · Ajuste final | En pruebas | — | Perfiles, accesibilidad, pruebas visuales, rendimiento y recuperación | Comparar con la referencia en el mismo dispositivo. Registrar medidas reales y pruebas pendientes. |
 
 ## Inventario por campamento
@@ -343,17 +343,17 @@ Primeras visitas a las copas del bosque en la versión acelerada. Falta ampliar 
 
 ### Campamento 87
 
-- [ ] 250 · Modo ambiental desde ajustes
+- [x] 250 · Modo ambiental desde ajustes
 
 ## Extras y nuevas propuestas
 
 - E1 · Conservar puentes, refugios y árboles de años anteriores con una reconstrucción determinista.
 - E2 · Tren de vapor con pasajeros, viaducto, túnel y luces de Navidad. Evaluar salidas por bloque real sin pedir datos adicionales.
 - E3 · Observatorio de altura de bloque, mempool, comisiones, halving y estado de conexión.
-- E4 · Tocar árboles, agua, personajes, campana, casas, fogata, nubes y metas. Mantener despejada la portada sin botón «Ver valle».
+- [x] E4 · Tocar árboles, agua, personajes, campana, casas, fogata, nubes y metas. Mantener despejada la portada sin botón «Ver valle».
 - E5 · Cámara de ascenso con final familiar, opción de saltar y versión quieta.
 - E6 · Hogar con fachada, tejado, jardín, mascotas, buzón y decoración por antigüedad y participación.
-- E7 · Sonido opcional de aves, agua, viento, lluvia, campanas, grillos, fogata y fiestas.
+- [x] E7 · Sonido opcional de aves, agua, viento, lluvia, campanas, grillos, fogata y fiestas.
 - E8 · Viajeros, globo, venados, estrellas fugaces, arcoíris, expedición nocturna y cabaña oculta.
 - N1 · 72. Comparador técnico para encuadrar el mismo paisaje con SVG y WebGL, usando la misma hora y tamaño.
 - N2 · 75. Semillero anual donde también puedan brotar plantas por aniversarios, sin exigir más compras.
@@ -372,7 +372,7 @@ Estas tres rutas surgieron en el recorrido de los campamentos 77 y 84. Tienen su
 
 Partir del [modo TV](campamentos/21b-tele-de-la-sala.md) y [sus encuadres](campamentos/24-pulido-final-a-tele.md). Ya hay reloj, descanso, dibujos, camino de bloques, atardecer y desplazamiento para proteger el panel. Reutilizar el ciclo de `tv.js` y el ajuste de movimiento.
 
-- [ ] TV1 · Visitas. Una opción sin nombres, saldos, alturas personales ni avisos de compra. Mantenerla al recargar y durante el descanso.
+- [x] TV1 · Visitas. Una opción sin nombres, saldos, alturas personales ni avisos de compra. Mantenerla al recargar y durante el descanso.
 - [ ] TV2 · Mando. Recorrer los dibujos y las postales de Historia con flechas, pausar con Intro y volver con Escape. Mostrar la ayuda solo al tocar el mando.
 - [ ] TV3 · Hora azul. Los osos cierran el kiosco y encienden faroles al terminar el atardecer. Con la animación desactivada mostrar la escena final.
 - [ ] TV4 · Lectura desde el sofá. Medir márgenes, contraste, distancia y movimiento de las cifras en 720p, 1080p y 4K. Verificar que nada invada la cumbre.
@@ -448,3 +448,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 11 dic 2026 · [Cierre del 72](campamentos/72-motor-y-sierra.md#prueba-de-salida-del-72). 118/250 (+0). La salida del motor es técnica. Pasaron las 28 comprobaciones de Pixi y SVG. Quedan 13 campamentos originales, con 8 en curso y 5 por iniciar. Sigue pendiente medir la GPU física en el 88.
 - 11 dic 2026 · [Cierre del 83](campamentos/83-mapa-de-metas.md#prueba-de-salida). 125/250 (+7). Las dos metas se guardan en la base del libro. Se comprobaron primera llegada, venta, corrección y anulación. 1.697 comprobaciones de lógica, 1.685 de servidor y 54 del mapa en Chromium. Quedan 12 campamentos originales.
 - 11 dic 2026 · [Campamentos 86 y 91](campamentos/86-todo-el-libro.md). 127/250 (+2) y acceso R3. 1.689 comprobaciones de servidor, 14 de accesos, 22 de menús y 24 combinaciones de pantalla y tema. Quedan 12 originales, 8 en curso y 4 por iniciar. Siguen ambiente y relieve.
+- 11 dic 2026 · [Cierre del 87 y TV1 del 89](campamentos/87-ambiente.md). 128/250 (+1) y extras E4 y E7. 1.700 comprobaciones de lógica, 1.701 de servidor y 33 específicas del paisaje. Se probaron 58 combinaciones adicionales de tamaño, luz, estación y memoria. Van 6 campamentos originales cerrados. Quedan 11, con 8 en curso y 3 por iniciar. Continúa la revisión de la tele junto con el trabajo de la sierra.

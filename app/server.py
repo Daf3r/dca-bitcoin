@@ -1425,6 +1425,12 @@ def pantalla_login() -> Any:
     return _servir_versionado("login.html", "text/html", _REF_HTML, "no-store")
 
 
+@app.get("/ambiente")
+def pantalla_ambiente() -> Response:
+    """Paisaje para visitas. No carga el libro, incluso al recargar o durante el descanso."""
+    return _servir_versionado("ambiente.html", "text/html", _REF_HTML, "no-store")
+
+
 @app.get("/guia")
 def pantalla_guia() -> Any:
     """La guía de estilo viva (idea 90): una página para quien mantiene la app. No está enlazada; solo el admin la abre."""

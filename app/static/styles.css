@@ -7726,3 +7726,99 @@ html:not([data-tema="claro"]) #dc-favoritos button:first-child, html:not([data-t
   #dc-quien .dc-risco { max-width: 250px; }
   #dc-favoritos button { flex-direction: column; gap: 4px; padding: 5px 2px; }
 }
+
+/* 87 · El valle para visitas */
+@media (min-width: 1100px) {
+  #dc-mas .dc-mas-lista { grid-template-columns: 1fr 1fr; }
+  #dc-mas .dc-mas-lista > button:not(#dc-ambiente, #dc-tv) { grid-column: 1 / -1; }
+  #dc-mas .dc-mas-lista #dc-ambiente { border-left: 1px solid var(--s3); }
+  #dc-mas .dc-mas-lista :is(#dc-tv,#dc-ambiente) { gap: 7px; padding-inline: 10px; }
+  #dc-mas .dc-mas-lista #dc-tv::after { display: none; }
+}
+html[data-tv] #tv-visitas { left: 16px; right: auto; display: flex; align-items: center; text-decoration: none; }
+@media (max-width: 540px) { html[data-tv] #tv-visitas { bottom: calc(28px + var(--toque)); } }
+.pag-ambiente, .pag-ambiente .escena {
+  margin: 0; padding: 0; overflow: hidden; background: #071c27; width: 100%; max-width: none;
+  min-height: 0; max-height: none; height: 100vh; height: 100dvh; isolation: isolate;
+}
+.pag-ambiente :is(#m-etiquetas,#m-yo,#m-huellas,#m-hecho,#m-luzhecha,.salida,.escena-velo,.suelo,.suelo-a,#m-sendero,.yo-txt) { display: none; }
+.pag-ambiente .escena::after { display: none; }
+#am-reloj {
+  position: absolute; left: max(5%, 24px); top: max(6%, 26px, env(safe-area-inset-top)); z-index: 3;
+  color: var(--cielo-txt); font: 560 clamp(14px,1.48vw,40px)/1.35 var(--sans);
+  text-shadow: none; pointer-events: none;
+}
+#am-reloj time { display: block; line-height: 1; margin-bottom: 5px; }
+#am-hora { font: 570 clamp(38px,5.8vw,160px)/1 var(--serif); letter-spacing: -.035em; }
+#am-ap { font-size: 1em; }
+#am-fecha { display: block; }
+#am-fecha::first-letter { text-transform: uppercase; }
+.pag-ambiente .sendero-corte, .pag-ambiente .sendero-talud { opacity: .56; }
+.pag-ambiente .sendero-borde, .pag-ambiente .sendero-tierra { opacity: .7; }
+#am-mando, #am-aviso {
+  position: absolute; bottom: max(4%, 18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 6;
+  display: flex; align-items: center; gap: 3px; background: #092934ed; color: #fff9ea; border: 1px solid #d6faec78;
+  padding: 6px; border-radius: 34px; box-shadow: 0 6px 30px #01192944;
+}
+#am-mando button, #am-mando a {
+  display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 10px; border: 0; border-radius: 32px; min-width: 46px;
+  min-height: 46px; background: transparent; color: inherit; text-decoration: none; font: 660 clamp(14px,1.05vw,24px)/1.1 var(--sans);
+}
+#am-mando svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#am-mando :is(button,a):focus-visible { outline: 3px solid #ffd580; outline-offset: 0; }
+#am-mando button:hover { background: #ffffff23; }
+#am-mando button[aria-pressed="true"] { color: #acf1d0; background: #1f5257; }
+#am-mando [aria-pressed="true"] .am-no, #am-mando [aria-pressed="false"] .am-si { display: none; }
+#am-mando #am-salir { padding-inline: 18px; background: #ffda95; color: #192d32; }
+#am-mando #am-luz { padding-inline: 15px; min-width: 97px; }
+#am-luz svg { color: #ffcf7d; }
+#am-aviso { padding: 10px 16px; width: max-content; max-width: 90%; bottom: calc(max(4%, 18px, env(safe-area-inset-bottom)) + 68px); }
+#am-aviso:empty { display: none; }
+html[data-sin-mando] #am-mando:not(:has(:focus-visible)):not(:hover) { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] #am-mando { transition: opacity .24s ease; }
+}
+@media (max-width: 390px) {
+  #am-mando { gap: 1px; padding: 4px; }
+  #am-mando #am-luz { min-width: 80px; padding: 0 4px; }
+  #am-mando #am-salir { padding-inline: 11px; }
+}
+@media (min-width: 1800px) {
+  #am-mando { gap: 9px; border-radius: 56px; padding: 12px; }
+  #am-mando button, #am-mando a { min-height: 68px; min-width: 68px; padding-inline: 16px; }
+  #am-mando svg { width: 34px; height: 34px; }
+  #am-aviso { margin-bottom: 40px; }
+}
+html[data-reposo] .pag-ambiente .escena { background: #030509; }
+html[data-reposo] .pag-ambiente .montana { content-visibility: hidden; visibility: hidden; }
+html[data-reposo] .pag-ambiente .montana * { animation-play-state: paused !important; }
+html[data-reposo] #am-reloj { color: #849999; text-shadow: none; }
+
+#am-prado {
+  --tr-tinta: #173e3c; --tr-verde: #307758; --am-hierba: #84ae55; --tr-luz: #ffe8a6;
+  z-index: 4; width: min(55vw, 39vh, 690px); bottom: -1px; right: auto; left: 51%; transform: translateX(-50%);
+}
+#am-prado svg { display: block; overflow: visible; }
+html[data-cielo="atardecer"] #am-prado { --tr-tinta: #211f3c; --tr-verde: #244454; --am-hierba: #68765b; }
+html[data-cielo="noche"] #am-prado { --tr-tinta: #0c1729; --tr-verde: #173251; --am-hierba: #295673; }
+#am-juegos { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+#am-juegos button {
+  pointer-events: auto; width: 48px; height: 48px; position: absolute; transform: translate(-50%, -50%);
+  border: none; background: none; border-radius: 50%; padding: 0;
+}
+#am-juegos button svg { width: 96px; position: absolute; left: -24px; bottom: 4px; fill: #152736; pointer-events: none; }
+#am-juegos button:is(:focus-visible,:hover) {
+  outline: 2px solid #fff6bc; outline-offset: 1px; box-shadow: 0 0 0 5px #122d40c7; background: #fffad220;
+}
+html[data-reposo] :is(#am-juegos,#am-prado) { display: none; }
+#am-mando { bottom: auto; left: auto; right: max(4%,22px); top: max(5%,20px,env(safe-area-inset-top)); transform: none; }
+#am-aviso { top: max(17%,112px); bottom: auto; pointer-events: none; }
+@media (max-width: 720px) and (orientation:portrait) {
+  #am-mando { top: max(16%,108px); left: 50%; right: auto; transform: translateX(-50%); }
+  #am-aviso { top: max(25%,176px); }
+}
+@media (max-height: 460px) {
+  #am-mando { top: 8px; right: 10px; }
+  #am-aviso { top: 78px; }
+  #am-prado { width: min(40vw, 46vh); }
+}

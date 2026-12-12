@@ -139,13 +139,18 @@ const sinTapar = (p) => p.evaluate(() => {
   const textos = ['#t-saldo', '#s-saldo-v', '#s-valor', '#cotizacion', '.escena .marca', '#tv-nombre'].map((s) => document.querySelector(s)).filter(vis).map((e) => e.getBoundingClientRect());
   // «Salir de pantalla grande» solo se ve tras mover el ratón (opacidad 0 en reposo), pero su sitio es fijo: no cuenta `vis`.
   const salir = document.getElementById('tv-salir').getBoundingClientRect();
+  const visitas = document.getElementById('tv-visitas').getBoundingClientRect();
   const cruza = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
   const fallos = [];
   for (const [i, t] of tarjetas.entries()) {
+    if (cruza(t.r, visitas)) fallos.push(`${t.id} sobre «Modo visitas»`);
     if (cruza(t.r, salir)) fallos.push(`${t.id} sobre «Salir de pantalla grande»`);
     if (pts.some(([x, y]) => x > t.r.left - 6 && x < t.r.right + 6 && y > t.r.top - 6 && y < t.r.bottom + 6)) fallos.push(`${t.id} sobre el sendero`);
     if (marcas.some((r) => cruza(t.r, r))) fallos.push(`${t.id} sobre «Tú», un rótulo o un hito`);
-    if (textos.some((r) => cruza(t.r, r))) fallos.push(`${t.id} sobre el saldo, el precio o la marca`);
+    for (const r of textos) if (cruza(t.r, r)) {
+      const caja = (c) => [c.left, c.top, c.right, c.bottom].map(Math.round).join(', ');
+      fallos.push(`${t.id} (${caja(t.r)}) sobre el saldo, el precio o la marca (${caja(r)})`);
+    }
     if (t.r.left < 0 || t.r.top < 0 || t.r.right > innerWidth + 0.5 || t.r.bottom > innerHeight + 0.5) fallos.push(`${t.id} fuera de la pantalla`);
     for (const o of tarjetas.slice(i + 1)) if (cruza(t.r, o.r)) fallos.push(`${t.id} sobre ${o.id}`);
   }
@@ -282,6 +287,7 @@ const PESOS = [
   ['campamento 83: cumbres compartidas', 23],
   ['campamento 84: álbum del valle', 40],
   ['campamento 86: accesos del mirador', 22],
+  ['campamento 87: visitas al valle', 36],
   ['campamento E: el precio, a su ritmo', 20], // 50 comprobaciones (medido el 25 nov 2026: 15 s)
   ['sin histórico de precios', 5], // 3 comprobaciones
 ];
@@ -12109,6 +12115,78 @@ try {
       eq(await elegidos(l.p), ['metas', 'historia', 'tv'], '91 · se pueden recuperar los originales');
       eq([...consola, ...l.consola], [], '86 · sin errores en el menú de las dos cuentas');
       await l.ctx.close();
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 87: visitas al valle
+  await bloque(async () => {
+    const srv = await servidor('medio');
+    try {
+      const { ctx, p, consola } = await entrar(navegador, srv, ADMIN, {
+        viewport: { width: 320, height: 568 }, pestanas: true, hora: 15, reducedMotion: 'reduce',
+      }, () => { localStorage.setItem('libro.avisos.preguntado', '1'); });
+      for (let i = 0; i < 3 && await p.locator('dialog[open]').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(350); }
+      await p.click('#cuenta-btn');
+      await p.click('#dc-ambiente');
+      await p.waitForURL('**/ambiente');
+      await p.waitForSelector('#am-juegos button');
+      const privado = () => p.evaluate(() => ({
+        datos: Boolean(document.querySelector('#s-sats,#tv-ultimo,#cuenta-btn,#m-etiquetas > *,[data-cuenta]')),
+        api: performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname).filter((u) => u.startsWith('/api/')),
+        cuenta: /Daf3r|Ana |sats|[0-9] BTC/.test(document.title + document.body.innerText),
+      }));
+      eq(await privado(), { datos: false, api: [], cuenta: false }, '89 · el paisaje carga sin API, cuenta ni cifras del libro');
+      eq(await p.getAttribute('#am-sonido', 'aria-pressed'), 'false', '87 · empieza sin sonido');
+      await p.click('#am-sonido');
+      await p.waitForFunction(() => document.querySelector('#am-sonido').getAttribute('aria-pressed') === 'true');
+      ok(await p.isVisible('#am-aviso'), '87 · el altavoz se activa por petición expresa');
+      await p.keyboard.press('ArrowLeft');
+      eq(await p.textContent('#am-franja'), 'Noche', '87 · el mando recorre las luces');
+      eq(await p.textContent('#am-hora'), '3:00', '87 · cambiar el cielo conserva la hora local');
+      eq(await p.evaluate(() => localStorage.getItem('libro.hora')), '15', '87 · no se sobrescribe la hora del aparato');
+      await p.waitForSelector('[data-sitio="fuego"]');
+      const sitios = await p.locator('#am-juegos button').evaluateAll((bs) => bs.map((b) => b.dataset.sitio));
+      ok(['meta', 'torre', 'casas', 'agua', 'pino', 'familia', 'fuego'].every((k) => sitios.includes(k)), '87 · lugares interactivos a 320 px');
+      for (const sitio of sitios) {
+        const b = p.locator(`[data-sitio="${sitio}"]`);
+        ok(await b.evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          return r.width >= 44 && r.height >= 44 && e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+        }), `87 · se puede tocar ${sitio}`);
+        await b.focus();
+        await p.keyboard.press('Enter');
+        const texto = await p.textContent('#am-aviso');
+        await b.tap();
+        ok(texto && texto === await p.textContent('#am-aviso'), `87 · toque y teclado para ${sitio}`);
+      }
+      eq(await p.locator('#am-juegos button svg').count(), 0, '87 · sin animaciones al reducir movimiento');
+      await p.keyboard.press('ArrowRight');
+      await p.click('#am-hora-btn');
+      ok(!await p.isVisible('#am-reloj'), '87 · el paisaje también se puede dejar sin reloj');
+      await p.reload();
+      await p.waitForSelector('#am-juegos button');
+      eq(await p.getAttribute('#am-sonido', 'aria-pressed'), 'false', '87 · una recarga vuelve al silencio');
+      eq(await privado(), { datos: false, api: [], cuenta: false }, '89 · las visitas sobreviven a la recarga');
+      await p.click('#am-sonido');
+      await p.evaluate(() => { localStorage.setItem('libro.hora', '23.5'); });
+      await p.waitForSelector('html[data-reposo]', { state: 'attached' });
+      eq(await p.getAttribute('#am-sonido', 'aria-pressed'), 'false', '87 · descanso nocturno en silencio');
+      eq(await privado(), { datos: false, api: [], cuenta: false }, '89 · descanso sin información de la familia');
+      await p.keyboard.press('ArrowLeft');
+      ok(await p.isVisible('#am-prado') && !await p.locator('html[data-reposo]').count(), '87 · el mando despierta la escena');
+      await p.keyboard.press('Escape');
+      await p.waitForURL('**/');
+      ok(await p.isVisible('#s-sats'), '87 · una tecla devuelve al libro');
+      await p.goto(`${srv.url}/#tv`);
+      await p.keyboard.press('ArrowRight');
+      await p.click('#tv-visitas');
+      await p.waitForURL('**/ambiente');
+      eq(await privado(), { datos: false, api: [], cuenta: false }, '89 · acceso desde el modo TV');
+      await p.click('#am-salir');
+      await p.waitForURL('**/');
+      await p.waitForSelector('#s-sats');
+      eq(consola, [], '87 · sin errores al entrar, cambiar de luz, dormir, despertar y salir');
       await ctx.close();
     } finally { srv.parar(); }
   });

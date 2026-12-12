@@ -1,11 +1,15 @@
 import { $, R, S } from './estado.js';
 import { pose } from './arte-osos-poses.js';
-import { corrimientoReloj, derivaTele, dibujosListos, entero, fechaCorta, fechaEscrita, horaSV, hoyISO, medianocheSV, modoTele, muestrasSismo, rejilla, riel, sitioLibre, tarjetaFiesta, textoReloj, usd } from './lib.js';
+import { chocan, corrimientoReloj, derivaTele, dibujosListos, entero, fechaCorta, fechaEscrita, hoyISO, medianocheSV, modoTele, muestrasSismo, rejilla, riel, sitioLibre, tarjetaFiesta, textoReloj, usd } from './lib.js';
 import { sismografo } from './arte.js';
 import { sinMovimiento } from './movimiento.js';
 import { pintarMontana } from './pintar.js';
 import { dibujoDe } from './historia.js';
 import { caminoTV, cargarRed, girarFechaTV, pintarRed } from './red.js';
+
+import { CLAVE_DUERME, horaReloj, teleDuermeActiva } from './reloj-tv.js';
+
+export { horaReloj, teleDuermeActiva };
 
 // Modo pantalla grande (idea 59): la montaña, el saldo y el último movimiento a pantalla completa, con letra grande y sin controles,
 // para dejar la app en un televisor de casa. Se entra desde «Tu cuenta» o abriendo la dirección con `#tv` (el televisor inicia sesión una
@@ -58,17 +62,6 @@ export function fiestaTV(antes, despues, sats) {
 }
 
 // ------------------------------------------------------------------------- el reloj (campamento 21B, idea 15)
-/**
- * La hora que dice el reloj de la tele: la de `libro.hora` si se fijó (para probar otra hora, como el cielo), si no, la real de El
- * Salvador. Nunca la del atardecer acelerado de las 18:00 (ese solo mueve el cielo: `libroCielo.hora()` la devolvería).
- */
-export function horaReloj(ms = Date.now()) {
-  let f = Number.NaN;
-  try { f = Number.parseFloat(localStorage.getItem('libro.hora')); } catch { /* sin almacenamiento: la real */ }
-  if (f >= 0 && f < 24) { const min = Math.round(f * 60); return { h: Math.floor(min / 60) % 24, m: min % 60 }; }
-  const { h, m } = horaSV(ms);
-  return { h, m };
-}
 let relojPintado = '';
 function pintarReloj(ms = Date.now()) {
   const { h, m } = horaReloj(ms);
@@ -134,7 +127,7 @@ export function obstaculosTV(base = document.querySelector('.escena').getBoundin
   }
   // Lo que se lee arriba: la marca, el nombre de la montaña, el precio y el saldo.
   // «Salir de pantalla grande» solo se ve unos segundos tras mover el ratón, pero su sitio es siempre el mismo: ninguna tarjeta se pone debajo.
-  for (const el of document.querySelectorAll('.escena .marca, #tv-nombre:not([hidden]), #cotizacion, #t-saldo, #s-saldo-v, #s-valor, #tv-salir')) duros.push(cajaDe(el, base));
+  for (const el of document.querySelectorAll('.escena .marca, #tv-nombre:not([hidden]), #cotizacion, #t-saldo, #s-saldo-v, #s-valor, #tv-salir, #tv-visitas')) duros.push(cajaDe(el, base));
   const vale = (o) => o.w > 0 && o.h > 0;
   return { duros: duros.filter(vale), suaves: suaves.filter(vale) };
 }
@@ -194,12 +187,22 @@ export function colocarTarjetas() {
     const lista = [...actual, ...candidatos(id, caja, g)];
     const s = sitioLibre(caja, lista, [...duros, ...suaves, ...otras], opts) ?? sitioLibre(caja, lista, [...duros, ...otras], opts);
     if (!s) { el.dataset.sitio = '0'; delete el.dataset.x; delete el.dataset.y; puestas.delete(id); return false; }
-    const nuevo = el.dataset.sitio !== '1';
+    // Un cambio de tamaño o precio puede poner la posición anterior bajo la nueva
+    // cotización. Solo deslizar si todo el recorrido queda libre, incluso en la entrada.
+    const anterior = cajaDe(el, base);
+    const recorrido = { x: Math.min(anterior.x, s.x), y: Math.min(anterior.y, s.y),
+      w: caja.w + Math.abs(anterior.x - s.x), h: caja.h + Math.abs(anterior.y - s.y) };
+    const directo = el.dataset.sitio !== '1' || duros.some((o) => chocan(recorrido, o, 2)) || otras.some((o) => chocan(recorrido, o, 2));
+    if (directo) delete el.dataset.asentada;
     el.style.translate = `${Math.round(s.x)}px ${Math.round(s.y)}px`;
     el.dataset.x = String(s.x); el.dataset.y = String(s.y); el.dataset.sitio = '1';
     if (s.donde) el.dataset.donde = s.donde; else delete el.dataset.donde;
-    // Moverse de un sitio a otro se anima (con efectos); la primera vez aparece ya en su sitio.
-    if (nuevo) { delete el.dataset.asentada; requestAnimationFrame(() => { el.dataset.asentada = '1'; }); }
+    if (directo) {
+      // Aplicar el destino antes de devolver la transición. Los fotogramas de
+      // animación pueden llegar tarde en una tele con poca potencia.
+      void el.offsetWidth;
+      el.dataset.asentada = '1';
+    }
     puestas.set(id, { x: s.x, y: s.y, ...caja });
     return true;
   };
@@ -298,7 +301,21 @@ function vigilar(si) {
   const ro = new ResizeObserver(() => programarColocar());
   ro.observe(document.querySelector('.escena'));
   for (const id of TARJETAS) ro.observe($(id));
-  vigias = [mo, ro];
+  // Si el precio o la fuente llegan tarde, los 60 ms de agrupación pueden dejar
+  // al reloj encima de la nueva cifra. Resolver ese cruce antes de pintar.
+  const cabecera = new ResizeObserver(() => {
+    const reloj = $('tv-reloj');
+    if (reloj.dataset.sitio === '1') {
+      const base = document.querySelector('.escena').getBoundingClientRect();
+      if (chocan(cajaDe(reloj, base), cajaDe($('cotizacion'), base), MARGEN)) {
+        colocarTarjetas();
+        return;
+      }
+    }
+    programarColocar();
+  });
+  for (const id of ['cotizacion', 's-saldo-v', 's-valor', 'tv-nombre']) cabecera.observe($(id));
+  vigias = [mo, ro, cabecera];
 }
 document.fonts?.ready.then(() => programarColocar());
 // (60) Cuando llega el dato de la red (la altura, la última hora, la fecha que gira), se vuelve a colocar lo del nodo.
@@ -310,9 +327,6 @@ document.addEventListener('libro:nodo', () => programarColocar());
 // la despiertan un minuto. «La tele duerme de noche: no» (en «Tu cuenta», por dispositivo) la deja despierta toda la noche.
 // Mientras duerme la pantalla sigue encendida (`wakeLock`): si se soltara, el aparato apagaría la pantalla y a las 5:00 no podría
 // encenderla solo. Casi negro gasta poco. Una compra de noche no la despierta (la montaña se pone al día sin fiesta).
-const CLAVE_DUERME = 'libro.tv.duerme';
-/** ¿Duerme la tele de noche en este dispositivo? Sí, salvo que se apagara (`libro.tv.duerme` = `0`). */
-export const teleDuermeActiva = () => { try { return localStorage.getItem(CLAVE_DUERME) !== '0'; } catch { return true; } };
 export function fijarTeleDuerme(si) {
   try { if (si) localStorage.removeItem(CLAVE_DUERME); else localStorage.setItem(CLAVE_DUERME, '0'); } catch { /* vale para esta visita */ }
   latir();

@@ -4013,4 +4013,28 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   eq(simularAportes(100, 1, 'btc', 75000, 'mes'), null, 'metas: unidad desconocida');
   eq(simularAportes(100, 10000, 'sats', 75000, 'día'), null, 'metas: periodo desconocido');
 }
+// 89 · Una visita prevalece sobre el aviso incluso con otra pestaña del libro abierta.
+{
+  let aviso, espera, frente, nAvisos = 0;
+  const eventos = {}, ventanas = [{ url: 'https://libro.test/', focus: () => { frente = 'libro'; } }];
+  const self = {
+    clients: { matchAll: async () => ventanas },
+    registration: { showNotification: (titulo, datos) => { aviso = { titulo, ...datos }; nAvisos++; } },
+    addEventListener: (e, f) => { eventos[e] = f; },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../app/static/sw.js', import.meta.url), 'utf8'), { self, URL });
+  const enviar = () => {
+    eventos.push({ data: { json: () => ({ titulo: 'Compra', cuerpo: '200 sats', acciones: ['anotar'] }) }, waitUntil: (p) => { espera = p; } });
+    return espera;
+  };
+  await enviar();
+  eq([aviso.titulo, aviso.body, aviso.actions[0].action], ['Compra', '200 sats', 'anotar'], '89 · aviso normal sin visitas');
+  ventanas.push({ url: 'https://libro.test/ambiente?motor=svg', focus: () => { frente = 'visitas'; } });
+  await enviar();
+  eq([aviso.titulo, aviso.body, aviso.silent, aviso.actions, nAvisos], ['Libro DCA', undefined, true, undefined, 2], '89 · con visitas no se exponen ni la compra ni su acción');
+  eventos.notificationclick({ notification: { data: aviso.data, close() {} }, waitUntil: (p) => { espera = p; } });
+  await espera;
+  eq(frente, 'visitas', '89 · pulsar el aviso no devuelve al libro privado');
+}
+
 console.log(`OK ${n} comprobaciones`);
