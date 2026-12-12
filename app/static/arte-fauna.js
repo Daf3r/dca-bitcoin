@@ -148,7 +148,7 @@ export function visitaFauna(host, { lado, alto, x, y }) {
   b.dataset.instalado = '1';
   // El anfitrión es persistente. No se crea otro observador al redibujar.
   new MutationObserver(() => actualizarVisita(b)).observe(document.documentElement, {
-    attributeFilter: ['data-hora-valle','data-lluvia','data-turno','data-mueve','data-ambiente'],
+    attributeFilter: ['data-cielo','data-hora-valle','data-lluvia','data-turno','data-mueve','data-ambiente'],
   });
 }
 
@@ -162,11 +162,13 @@ function actualizarVisita(b) {
   b.parentElement?.querySelector('#m-laguna')?.toggleAttribute('data-bandada',
     id==='bandada' && d.lluvia==null && libres>0);
   b.hidden = !id;
-  if ((b.dataset.visita ?? '') === (id ?? '')) return;
+  const noche = d.cielo === 'noche';
+  if ((b.dataset.visita ?? '') === (id ?? '') && b.hasAttribute('data-noche') === noche) return;
+  b.toggleAttribute('data-noche',noche);
   b.dataset.visita = id ?? '';
   b.innerHTML = id ? paraje(id) : '';
   if (id && b.tagName === 'BUTTON') {
-    b.setAttribute('aria-label', `${especies[id][0]}. Abrir el cuaderno de campo`);
+    b.setAttribute('aria-label', `${especies[id][0]}. Abrir el cuaderno de campo${noche ? ' y el paseo nocturno' : ''}`);
     b.title = especies[id][0];
   }
   b.dispatchEvent(new Event('visita'));

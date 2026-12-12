@@ -70,3 +70,7 @@ Se simularon dos envíos casi simultáneos con 450 ms de espera en acceso por c�
 ## 105 · Comparar dos periodos
 
 Se compararon 30 días con el periodo previo y después con dos días elegidos. A 320 px con texto al 120 % la tabla se mantuvo dentro del diálogo. Inicio, flechas y Fin recorrieron totales y días. Donde se acaba una serie se lee «Fuera del periodo». El CSV descargado contuvo 60 filas de datos y se cotejaron sus entradas, salidas y comisiones con la tabla. Caso conocido de 200,000 + 100,000 − 500 = 299,500 sats con una sola comisión de 500. El precio pasó de 82,000 a 85,900 USD entre extremos y el día sin cierre quedó en blanco, igual que la variación del día siguiente. La variación corresponde a 1 BTC. Se verificó un intervalo sin operaciones, la separación del simulador y las 21 comprobaciones del bloque 85.
+
+## 106 · Paseo nocturno
+
+Se llegó al tecolote desde el animal del valle con toque y desde el cuaderno de la plaza con teclado, con una cuenta administradora y otra de lectura. El recorrido volvió al mismo paso tras cerrar y reabrir. Se revisaron el arroyo, la cabaña, el farol y la rama. A 320 px y movimiento reducido la ilustración no tuvo animaciones activas y las pistas se pudieron leer. El encuentro no modificó las fechas de avistamientos y no utiliza audio. El bloque 80 conservó sus 16 comprobaciones.

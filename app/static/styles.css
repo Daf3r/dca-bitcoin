@@ -9245,3 +9245,24 @@ html[data-sala] #tvm-lienzo :is(.sl-fiesta,.sl-lago) { width:100%; height:auto; 
 @container (width < 28rem) {
   #ob-pares :is(td,th) { padding:8px 2px; font-size:clamp(.77rem, 4cqi, .9rem); }
 }
+
+/* La luz queda encendida aunque las animaciones estén en pausa. */
+button#m-fauna[data-noche]::after {
+  content:''; position:absolute; top:7%; left:2%; width:7px; height:7px;
+  background:#fffeb1; border-radius:50%; box-shadow:0 0 8px 3px #fbda67, 8px -5px 0 -2px #fffeb1;
+}
+#fa-paseo { border-radius:16px; background:#14253c; color:#fff9eb; margin-top:12px; overflow:hidden; }
+#fa-paseo summary { cursor:pointer; padding:14px; color:#ffe29c; font-weight:650; }
+#fa-paseo summary::after { content:'✦'; float:right; }
+#fa-senda > svg { display:block; width:100%; }
+#fa-pista { padding:0 14px; line-height:1.4; margin:12px 0; color:#fff9eb; }
+#fa-seguir { display:block; color:#2f230e; background:#ffda89; border:0; border-radius:14px; min-height:48px; margin:0 14px 14px; width:calc(100% - 28px); padding:9px; font:650 .97rem/1.3 var(--sans); cursor:pointer; }
+#fa-seguir:focus-visible { outline:3px solid white; outline-offset:3px; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] #fa-paseo[open] .fa-destellos { animation:fa-rumbo 2.6s ease-in-out infinite alternate; }
+  html[data-efectos="todos"] #fa-paseo[open] .fa-farol { animation:fa-encender .95s ease-out backwards; }
+  html[data-efectos="todos"] #fa-paseo[open] .fa-hallazgo { animation:fa-rama .72s ease-out backwards; }
+}
+@keyframes fa-rumbo { to { transform:translate(12px,-8px); opacity:.68; } }
+@keyframes fa-encender { from { opacity:.12; } }
+@keyframes fa-rama { from { transform:translate(10px,-27px); opacity:0; } 70% { transform:translateY(4px); } }
