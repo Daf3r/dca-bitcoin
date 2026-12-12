@@ -62,6 +62,7 @@ La [corrida de la quinta](https://github.com/Daf3r/dca-bitcoin/actions/runs/4903
 
 ## Ruta siguiente
 
+[Resultados de la sexta y mediciones](sexta-expedicion.md).
 | N.º | Siguiente mejora | Criterio de cierre |
 | --- | --- | --- |
 | 146 | Aprovechar la altura del atril en un teléfono horizontal | Mantener la nota y las acciones a la vista a 873 × 430. Revisar 667 × 375, el giro y la letra grande sin reducir los blancos táctiles. |
