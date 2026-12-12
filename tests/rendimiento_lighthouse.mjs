@@ -79,7 +79,11 @@ try {
         const lh = informes[puntos.indexOf(puntos.reduce((a, x) => (Math.abs(x - med) < Math.abs(a - med) ? x : a)))];
         const peores = Object.values(lh.audits).filter((a) => a.score !== null && a.score < 0.9 && a.scoreDisplayMode !== 'informative' && a.scoreDisplayMode !== 'notApplicable'
           && lh.categories[cat].auditRefs.some((x) => x.id === a.id)).slice(0, 4);
-        for (const a of peores) console.log(`      · ${a.title}`);
+        const info = peores.map((a) => a.displayValue ? `${a.title} (${a.displayValue})` : a.title);
+        for (const texto of info) console.log(`      · ${texto}`);
+        if (process.env.GITHUB_ACTIONS) {
+          console.log(`::error::Lighthouse · ${nombre} · ${cat} · ${detalle} · ${info.join(' · ')}`);
+        }
       }
     }
   }

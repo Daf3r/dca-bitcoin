@@ -25,7 +25,6 @@ const NS = 'http://www.w3.org/2000/svg';
 const raiz = document.documentElement;
 const CADA_MS = 60_000; // cada minuto con la página a la vista (como las compras)
 let previa = null; // la respuesta anterior de este aparato: { estado, altura, ms }
-let recibida = 0; // cuándo llegó la respuesta vigente (para «hace» con el reloj del servidor)
 let ultimoToque = 0;
 let sinNodo = false;
 let reintentos = 0; // tras un «cargando», se vuelve a preguntar a los 3 s, dos veces como mucho
@@ -35,7 +34,7 @@ let sonando = null; // { capas, timer, cam }
 const t0 = performance.now();
 
 /** El reloj del servidor ahora (segundos): el de la última respuesta más lo que pasó desde que llegó. */
-const ahoraRed = () => (S.red?.ahora ?? Math.round(Date.now() / 1000)) + Math.max(0, (Date.now() - recibida) / 1000);
+const ahoraRed = () => (S.red?.ahora ?? Math.round(Date.now() / 1000)) + Math.max(0, (Date.now() - S.redRecibida) / 1000);
 
 /** Pide `/api/red` y pinta. Lectura (`api` la reintenta sola). Nunca con la tele dormida: de 23:00 a 5:00 no se pregunta. */
 export async function cargarRed() {
@@ -50,7 +49,7 @@ export async function cargarRed() {
   const toque = toqueDeBloque({ previa, actual, ultimoToque, puede: puedeTocar() });
   previa = actual;
   S.red = r;
-  recibida = ms;
+  S.redRecibida = ms;
   pintarRed();
   if (r.estado === 'cargando' && reintentos < 2) { reintentos++; setTimeout(cargarRed, 3000); } else if (r.estado !== 'cargando') reintentos = 0;
   if (toque === 'fiesta') revisarFiesta(); // el halving o el millón que llegan con la escena a la vista: la fiesta del pueblo

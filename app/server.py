@@ -1094,7 +1094,7 @@ def importar_traslados_csv(conn: sqlite3.Connection, texto: str, usuario: str = 
 ESCRITURA = ("POST", "PUT", "DELETE", "PATCH")
 PUBLICAS = {"/healthz", "/login", "/api/login", "/api/login/codigo", "/api/estado"}  # entrar con un código es entrar (campamento 21B)
 # El código de la página no es secreto: módulos, estilos, fuentes e icono se sirven sin sesión.
-RECURSO_PUBLICO = re.compile(r"/(?:[\w-]+\.js|styles\.css|icon\.svg|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|arranque-\d+x\d+|grano)\.png|icon-(?:luna|oro)-\d\.svg|curvas\.svg|fonts/[\w.-]+)")
+RECURSO_PUBLICO = re.compile(r"/(?:[\w-]+\.js|(?:inicio|styles)\.css|icon\.svg|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|arranque-\d+x\d+|grano)\.png|icon-(?:luna|oro)-\d\.svg|curvas\.svg|fonts/[\w.-]+)")
 
 
 # ------------------------------------------- registros estructurados, métricas y errores del navegador (ideas 95, 96, 74)
@@ -1372,8 +1372,12 @@ _GZ_CACHE: dict[tuple[str, str], bytes] = {}
 def _texto_servido(nombre: str, patron: re.Pattern[str]) -> str:
     clave = (VERSION, nombre)
     if clave not in _TEXTO_CACHE:
-        with open(os.path.join(ESTATICOS, nombre), encoding="utf-8") as f:
-            _TEXTO_CACHE[clave] = patron.sub(rf"\1?v={VERSION}\2", recorte.sin_comentarios(f.read(), nombre))
+        fuente = "styles.css" if nombre == "inicio.css" else nombre
+        with open(os.path.join(ESTATICOS, fuente), encoding="utf-8") as f:
+            texto = f.read()
+        if nombre == "inicio.css":
+            texto = recorte.estilos_apertura(texto)
+        _TEXTO_CACHE[clave] = patron.sub(rf"\1?v={VERSION}\2", recorte.sin_comentarios(texto, nombre))
     return _TEXTO_CACHE[clave]
 
 
@@ -1412,6 +1416,11 @@ def modulo(nombre: str) -> Any:
     return _servir_versionado(f"{nombre}.js", "text/javascript", _REF_JS, _cache_recurso())
 
 
+@app.get("/inicio.css")
+def estilos_apertura() -> Response:
+    return _servir_versionado("inicio.css", "text/css", _REF_CSS, _cache_recurso())
+
+
 @app.get("/styles.css")
 def estilos() -> Response:
     return _servir_versionado("styles.css", "text/css", _REF_CSS, _cache_recurso())
@@ -1423,6 +1432,12 @@ def pantalla_login() -> Any:
     if auth.sesion(db(), request.cookies.get(COOKIE)):
         return redirect("/")
     return _servir_versionado("login.html", "text/html", _REF_HTML, "no-store")
+
+
+@app.get("/ambiente")
+def pantalla_ambiente() -> Response:
+    """Paisaje para visitas. No carga el libro, incluso al recargar o durante el descanso."""
+    return _servir_versionado("ambiente.html", "text/html", _REF_HTML, "no-store")
 
 
 @app.get("/guia")
@@ -2699,6 +2714,69 @@ def fiesta_de_hoy() -> Response:
     hito = next(({"meta": m, "rango": ritmo.rango_etapa(m), "id": r["compra_id"]} for r in filas if r["meta"] == m), None) if m else None
     halving = hoy == HALVING_FECHA
     return jsonify(dia=hoy, hito=hito, halving=halving, **({"halving_altura": _altura_halving()} if halving else {}))
+
+
+# Dos cumbres del mapa, independientes de la escala financiera y de la cotización.
+# Los identificadores de usuario son AUTOINCREMENT y la clave se deriva de la sesión.
+def _clave_cumbre(familia: bool) -> str:
+    return "cumbre_familia" if familia else f"cumbre_personal:{g.usuario['id']}"
+
+
+def _leer_cumbre(conn: sqlite3.Connection, clave: str) -> dict[str, Any]:
+    guardada = _meta(conn, clave)
+    return json.loads(guardada) if guardada else {"revision": "", "meta": None}
+
+
+@app.get("/api/yo/metas")
+def cumbres_del_mapa() -> Response:
+    conn = db()
+    return jsonify(personal=_leer_cumbre(conn, _clave_cumbre(False)), familia=_leer_cumbre(conn, _clave_cumbre(True)))
+
+
+def _guardar_cumbre(familia: bool) -> Any:
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or set(body) != {"revision", "meta"} or not isinstance(body["revision"], str):
+        return jsonify(error="Revisa la versión y la meta."), 400
+    meta = body["meta"]
+    if meta is not None:
+        if not isinstance(meta, dict) or set(meta) != {"nombre", "sats", "bandera"}:
+            return jsonify(error="Faltan el nombre, los sats o la bandera."), 400
+        try:
+            nombre = parse_nombre_montana(meta["nombre"])
+        except ValueError as err:
+            return jsonify(error=str(err)), 400
+        if not nombre or meta["bandera"] not in ("sol", "luna", "pino", "flor"):
+            return jsonify(error="Escribe un nombre y elige una bandera."), 400
+        if type(meta["sats"]) is not int or not 1 <= meta["sats"] <= 21_000_000 * 100_000_000:
+            return jsonify(error="Escribe una cantidad entera de sats entre 1 y 2,100,000,000,000,000."), 400
+        meta["nombre"] = nombre
+    conn = db()
+    clave = _clave_cumbre(familia)
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+        actual = _leer_cumbre(conn, clave)
+        if actual["revision"] != body["revision"]:
+            return jsonify(error="La meta cambió en otra sesión. Vuelve a abrirla para ver la versión actual."), 409
+        if actual["meta"] == meta:
+            return jsonify(actual)
+        # Al quitarla también se renueva la revisión para evitar sobrescribir otra sesión.
+        nueva = {"revision": secrets.token_hex(12), "meta": meta}
+        _meta_poner(conn, clave, json.dumps(nueva, ensure_ascii=False))
+        if familia:
+            auth.auditar(conn, quien(), "cumbre_familia", "libro", None, actual["meta"], meta, auth.ip_resumida(ip_real()))
+    return jsonify(nueva)
+
+
+@app.put("/api/yo/meta")
+def guardar_cumbre_personal() -> Any:
+    return _guardar_cumbre(False)
+
+
+@app.put("/api/meta-familiar")
+def guardar_cumbre_familiar() -> Any:
+    if (e := _solo_admin()) is not None:
+        return e
+    return _guardar_cumbre(True)
 
 
 @app.get("/api/montana")

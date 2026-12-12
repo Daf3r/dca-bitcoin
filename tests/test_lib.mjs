@@ -1,4 +1,7 @@
 // Pruebas de los cálculos puros del frontend. Uso: node tests/test_lib.mjs
+import { informePeriodo, simularDca, csvInforme } from '../app/static/analisis.js';
+import { diasDelValle, celebracionesDe } from '../app/static/dias-del-valle.js';
+import { especies, figuraFauna, paraje, faunaAhora } from '../app/static/arte-fauna.js';
 import * as L69 from '../app/static/lib.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,10 +15,91 @@ import { comprobante, diaDe, fechaEscrita, notaDeHaceUnAnio, sumarDias } from '.
 import { caminoParaLeer, etapaCelebrada, etapaConSelloAnterior, etapaDestacada, marcasDeEtapa, rangoEtapa, tramoEtapas } from '../app/static/lib.js';
 import { AVISO_DIARIO, accionFirmas, diarioParaOir, fechaHablada, firmasDe, paraOir, textoFirmantes } from '../app/static/lib.js';
 import { certificado, lacre } from '../app/static/arte-sellos.js';
+import { vuelo, trazado, trenDeLaSierra } from '../app/static/sierra.js';
 
 let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
 const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
+// El mismo saldo puede estar a media etapa y mucho más cerca de la meta total.
+{
+  const avance = L69.avanceEnTexto;
+  eq([avance(532702, 750000, 500000), avance(532702, 750000)], ['13%', '71%'], 'etapa y total');
+  eq([avance(0, 10000), avance(1, 10000), avance(9999, 10000), avance(10000, 10000), avance(10000, 25000, 10000)],
+    ['0%', '<1%', '99%', '100%', '0%'], 'la última unidad completa la etapa y reinicia el anillo');
+  eq([avance(29, 100), avance(.29, 1), avance(2099999999999999, 2100000000000000)],
+    ['29%', '29%', '99%'], 'fracciones decimales y saldo elevado');
+  eq(L69.textoTramo(.9981, .99999, '1M sats'), 'Etapa de 1M sats · de 99.8% a 99.9%.', 'el comprobante no adelanta la llegada');
+}
+// 85 · Comprobación independiente. Una venta y el gasto de la comisión
+// dejan el mismo precio medio. El traslado no es otra salida.
+{
+  const compras = [
+    { id: 1, fecha: '2026-01-31', sats: 200000, monto: 100, precio: 50000, destino: 'billetera', nota: 'privada' },
+    { id: 2, fecha: '2026-02-01', sats: 100000, monto: 100, precio: 100000 },
+    { id: 3, fecha: '2026-02-02', sats: 90000, monto: 90, precio: 100000, tipo: 'venta' },
+    { id: 4, fecha: '2026-02-04', sats: 300, monto: 0, precio: 100000, tipo: 'venta' },
+    { id: 5, fecha: '2026-03-01', sats: 50000, monto: 50, precio: 100000 },
+  ];
+  const traslados = [{ id: 6, sentido: 'entre_wallets', fecha: '2026-02-04', sats: 50000, comision: 300, comision_id: 4, wallet_destino_id: 7 }];
+  const datos = { items: resumen(compras, 100000, '2026-03-01').items, traslados, wallets: [{ id: 7, nombre: 'privada' }],
+    historico: [['2026-02-04', 100000]], precio: null, desde: '2026-02-01', hasta: '2026-02-04', hoy: '2026-03-01' };
+  const r = informePeriodo(datos);
+  eq(r.diferencias, [], '92 · la comisión entre wallets cuadra con su gasto');
+  const desajuste = {...datos,traslados:[...traslados,{id:7,sentido:'a_wallet',wallet_id:7,fecha:'2026-02-03',sats:20000}]};
+  const presentar = informePeriodo(desajuste);
+  eq(presentar.diferencias,[{id:7,nombre:'privada',neto:70000,mostrado:60000}],'92 · la revisión incluye el traslado aunque la rueda alcance el límite');
+  eq(informePeriodo({...desajuste,hasta:'2026-02-02'}).diferencias,[],'92 · sin diferencias antes del traslado');
+  eq(informePeriodo({...desajuste,hasta:'2026-03-01'}).diferencias,[],'92 · el saldo del día de cierre determina la revisión');
+  eq(csvInforme(presentar.dias),csvInforme(r.dias),'92 · el aviso no altera el saldo ni el archivo');
+  eq([r.inicial,r.entradas,r.salidas,r.saldo], [200000,100000,90300,209700], '85 · el mes empieza con los sats de enero');
+  eq([r.comisiones,r.compras,r.ventas,r.aportado,r.diasActivos], [300,1,2,100,3], '85 · la comisión ya estaba en las salidas');
+  eq([r.ubicacion.wallet,r.ubicacion.exchange,...r.ubicacion.partes.map((w) => w.sats)], [199700,10000,149700,50000], '85 · custodia al corte, no al día de hoy');
+  eq(r.dias.at(-1).promedio.toFixed(2), '66666.67', '85 · venta proporcional 200 USD × 209700 / 300000');
+  eq(r.dias.at(-1).base.toFixed(2), '139.80', '85 · costo de los sats que quedan');
+  eq(r.dias.at(-1).valor.toFixed(2), '209.70', '85 · precio del día de corte');
+  eq(r.dias[2].valor, null, '85 · no interpolar un cierre ausente');
+  ok(!csvInforme(r.dias).includes('privada') && csvInforme(r.dias).includes('209700,139.80,66666.67'), '85 · CSV de resumen sin nombres ni notas');
+  eq(informePeriodo({ ...datos, desde: '2026-02-05' }), null, '85 · no hay intervalos invertidos');
+  eq(informePeriodo({ ...datos, desde: '2026-03-01', hasta: '2026-03-01', precio: 90000 }).dias[0].valor.toFixed(2), '233.73', '85 · hoy usa la cotización del libro');
+  const sim = { desde: '2026-01-31', hasta: '2026-03-31', hoyUTC: '2026-04-01', cada: 'mes', monto: 100, comision: 1,
+    historico: [['2026-01-31', 50000], ['2026-02-28', 100000], ['2026-03-31', 125000]] };
+  const prueba = simularDca(sim);
+  eq(prueba.puntos.map((p) => p.compra), [198000,99000,79200], '85 · el último día de febrero no desplaza marzo');
+  eq([prueba.sats, prueba.pagado, prueba.inicial, prueba.comisiones, prueba.valor], [376200,300,594000,3,470.25], '85 · tres aportes frente a compra única con la misma comisión');
+  const faltan = simularDca({ ...sim, hoyUTC: '2026-03-31', historico: sim.historico.slice(1) });
+  eq([faltan.pagado,faltan.valor,faltan.inicial,faltan.faltantes], [100,null,null,['2026-01-31','2026-03-31']], '85 · sin precio inicial o final no se inventa la comparación');
+  eq(simularDca({ ...sim, comision: 100 }), null, '85 · comisión fuera de rango');
+  eq(simularDca({ ...sim, monto: .001 }), null, '85 · rechaza fracciones de centavo');
+  eq(simularDca({ ...sim, hasta: '2026-02-28', cada: 'quincena' }).faltantes, ['2026-02-14'], '85 · cada catorce días');
+  eq(simularDca({ ...sim, hasta: '2026-02-28', cada: 'semana' }).faltantes.length, 3, '85 · cada siete días');
+}
+
+
+// Campamento 75. El bosque usa las compras del libro en su orden histórico.
+{
+  const compras = Array.from({ length: 21 }, (_, i) => ({ tipo: 'compra', id: i + 10, monto: i * 3 }));
+  const bosque = (items) => L69.bosqueFamiliar(items, items.filter((m) => m.tipo !== 'venta').length);
+  const base = bosque(compras);
+  eq(bosque([]), [], '75 · no hay árboles sin compras');
+  eq(bosque([{ tipo: 'venta', id: 5 }, ...compras, { tipo: 'venta', id: 50 }]), base, '75 · una venta conserva el bosque');
+  eq(bosque(compras.map((c) => ({ ...c, monto: 10 }))), base, '75 · las cantidades no determinan la forma de las ramas');
+  eq(bosque(compras.slice(1)), base.slice(1), '75 · una compra anulada deja intactas las ramas posteriores');
+  eq(base.map(({ semilla }) => semilla), bosque([...compras, { id: 55 }]).slice(0, -1).map(({ semilla }) => semilla), '75 · se conserva cada ejemplar aunque crezca');
+  eq(['brote', 'joven', 'adulto'].map((x) => base.filter(({ porte }) => porte === x).length), [3, 9, 9], '75 · tres generaciones en la orilla');
+  const mil = bosque(Array.from({ length: 1000 }, (_, i) => ({ id: i + 1 })));
+  ok(mil.length === 59 && mil.length <= L69.MAX_PINOS && mil.every((t) => !('id' in t)), '75 · hasta 60 copas sin datos de los movimientos');
+}
+
+// Campamento 80. El ave recorre el mismo arco en los dos sentidos.
+{
+  const a = { x: 35, y: 320 }, b = { x: 205, y: 286 };
+  const posicion = (t) => vuelo(t, a, b, 38);
+  eq(posicion(10), { ...a, sentido: 1, aire: 0 }, '80: espera sobre la primera rama');
+  eq(posicion(14), { ...b, sentido: -1, aire: 0 }, '80: se posa justo en la segunda rama');
+  eq(posicion(12), { x: 120, y: 265, sentido: 1, aire: 1 }, '80: la altura del vuelo depende de la distancia entre copas');
+  eq(posicion(26), { ...posicion(12), sentido: -1 }, '80: vuelve por el mismo arco');
+  eq(posicion(28), posicion(0), '80: el comienzo de otra vuelta conserva la posición');
+}
 
 // Escala de hitos de la montaña
 eq(metaSiguiente(36578), 1e5, 'meta con una compra');
@@ -501,6 +585,14 @@ eq([walletNeto([tr(5), tr(2, 'a_exchange')]), walletNeto(null)], [3, 0], 'wallet
 // Varias wallets (idea 156): cada una cuenta lo suyo, nunca negativo, y entre todas nunca más que el saldo
 const trw = (sats, wallet_id = null, sentido = 'a_wallet') => ({ sats, sentido, wallet_id });
 const lw = [{ id: 7, nombre: 'Ledger' }, { id: 9, nombre: 'Trezor' }];
+{
+  const traslados = [trw(500,9),trw(100,null,'a_exchange'),trw(300,7)];
+  const {ubicacion,diferencias} = L69.revisarUbicacion(traslados,700,lw);
+  eq(ubicacion.partes.map(w=>w.sats),[0,300,400],'92 · se conserva el orden de la rueda');
+  eq(diferencias.map(d=>[d.id,d.neto,d.mostrado]),[[0,-100,0],[9,500,400]],'92 · dos errores opuestos no se cancelan');
+  eq(L69.revisarUbicacion([],0).diferencias,[],'92 · sin avisos en una cuenta vacía');
+  eq(L69.revisarUbicacion([trw(54)],0).diferencias[0].neto,54,'92 · el saldo cero también puede necesitar revisión');
+}
 const uw = ubicacionSats([trw(500), trw(300, 7), trw(100, 9), trw(50, 7, 'a_exchange')], 2000, lw);
 eq([uw.wallet, uw.exchange, uw.pctWallet, uw.partes.map((p) => [p.id, p.nombre, p.sats])], [850, 1150, 42.5, [[0, 'Mi wallet', 500], [7, 'Ledger', 250], [9, 'Trezor', 100]]], 'cada wallet con su nombre y sus sats; la principal primero');
 eq(ubicacionSats([trw(600), trw(400, 7)], 700, lw).partes.map((p) => p.sats), [600, 100], 'si el total pasa del saldo, se recorta en orden (la principal primero)');
@@ -563,7 +655,7 @@ eq(ubicacionSats([tr(600)], 1000).partes, [{ id: 0, nombre: 'Mi wallet', sats: 6
   const hexRgb = (h) => `rgb(${[1, 3, 5].map((i) => Number.parseInt(h.slice(i, i + 2), 16)).join(' ')})`;
   eq(C.colores(2)['--c0'], hexRgb('#0a1322'), 'noche: arriba del cielo');
   eq(C.colores(6)['--c0'], hexRgb('#fbe8cc'), 'amanecer: arriba del cielo');
-  eq(C.colores(12)['--c0'], hexRgb('#7fb8ea'), 'día: arriba del cielo');
+  eq(C.colores(12)['--c0'], hexRgb('#80ced5'), 'día: arriba del cielo');
   eq(C.colores(17.5)['--c0'], hexRgb('#241b4a'), 'atardecer: arriba del cielo');
   const medio = C.colores(5)['--c0'];
   ok(medio !== hexRgb('#0a1322') && medio !== hexRgb('#fbe8cc'), 'a las 5:00 el cielo es una mezcla entre noche y amanecer');
@@ -776,6 +868,14 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ok(Rh.mejorRacha >= 4 && Rh.mejorRachaDesde && Rh.mejorRachaHasta && Rh.mejorRachaDesde <= Rh.mejorRachaHasta, `mejor racha con fechas (${Rh.mejorRacha}: ${Rh.mejorRachaDesde} → ${Rh.mejorRachaHasta})`);
   eq(Rh.mejorRacha, 17, 'mejor racha: 17 semanas seguidas tras el salto');
   const { eventos, extrasOcultas } = historia(Rh, hoyH);
+  const cartas = [
+    { id: 7, abierta: true, abierta_ts: Date.parse('2025-06-01T05:55:00Z') / 1000, texto: 'privado' },
+    { id: 8, abierta: false, texto: 'sellada' },
+    { id: 9, abierta: true, abierta_ts: Date.parse('2025-09-01T12:00:00Z') / 1000, texto: 'futura' },
+  ];
+  const leibles = historia(Rh, hoyH, { cartas }).eventos.filter((e) => e.clase === 'carta');
+  eq(leibles.map((e) => [e.carta, e.fecha]), [[7, '2025-05-31']], '84 · apertura en El Salvador, sin cartas aún selladas o posteriores al día de la historia');
+  ok(!JSON.stringify(leibles).includes('privado'), '84 · la línea nunca incluye el texto de las cartas');
   eq(eventos[0].clase, 'primera', 'la historia empieza con la primera compra');
   eq(eventos.at(-1).clase, 'hoy', 'y acaba con hoy');
   ok(eventos.every((e, i) => i === 0 || eventos[i - 1].fecha <= e.fecha), 'los eventos van de más viejo a más nuevo');
@@ -817,7 +917,7 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
     ok(ss69.every((x, k) => Number.isInteger(x.dias) && x.dias >= 0 && x.compra && x.compra.sats > 0 && (k === 0 || x.fecha >= ss69[k - 1].fecha)), `sellos 69: cada uno con sus días y su compra (${JSON.stringify(ss69.map((x) => x.dias))})`);
     eq(ss69.reduce((a, x) => a + x.dias, 0), Math.round((new Date(`${ss69.at(-1).fecha}T12:00:00Z`) - new Date(`${Rs.items[0].fecha}T12:00:00Z`)) / 864e5), 'sellos 69: los días de subida suman del primer movimiento al último sello');
     // el tramo del comprobante nunca dice «De 62 % a 62 %»: con un decimal si hace falta y, si ni así, dónde quedó
-    eq([L69.textoTramo(0.61, 0.624, '60M sats'), L69.textoTramo(0.6231, 0.6243, '60M sats'), L69.textoTramo(0.62301, 0.62304, '60M sats')], ['De 61 % a 62 % del camino a 60M sats.', 'De 62.3 % a 62.4 % del camino a 60M sats.', 'Un paso más: al 62.3 % del camino a 60M sats.'], '69: el tramo del comprobante');
+    eq([L69.textoTramo(0.61, 0.624, '60M sats'), L69.textoTramo(0.6231, 0.6243, '60M sats'), L69.textoTramo(0.62301, 0.62304, '60M sats')], ['Etapa de 60M sats · de 61% a 62%.', 'Etapa de 60M sats · de 62.3% a 62.4%.', 'Etapa de 60M sats · 62.3%.'], '69: el tramo del comprobante');
     // la hora del bloque del comprobante: en El Salvador, con reloj de 0 a 23 (a medianoche «00:13», nunca «24:13»)
     eq([L69.textoMinado(1796278380), L69.textoMinado(1796278380 + 12 * 3600), L69.textoMinado(1796278380 + 86400 - 14 * 60)], ['3 dic 2026 · 00:13', '3 dic 2026 · 12:13', '3 dic 2026 · 23:59'], '69: «Minado» en la hora de aquí, de 0 a 23');
     eq([textoSubida({ dias: 142 }), textoSubida({ dias: 1 }), textoSubida({ dias: 30 }, true), textoSubida({ dias: 0 }), textoSubida({ dias: 0 }, true), textoSubida({ dias: null })],
@@ -876,6 +976,36 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ];
   eq([fraccionAnio('2026-01-01'), fraccionAnio('2026-12-31') > 0.99, fraccionAnio('2024-07-02') > 0.49 && fraccionAnio('2024-07-02') < 0.51], [0, true, true], 'fraccionAnio: día del año entre 0 y 1');
   const t = aniosTronco(mov, '2026-11-15');
+  const { diasDeCompra, bosqueDelAnio, libroAnual } = await import('../app/static/lib.js');
+  const { postal, arbolFamiliar, relieveAnual } = await import('../app/static/arte-postal.js');
+  const dias = diasDeCompra([...mov, { ...mov[4], sats: 7000 }, { ...mov[4], anulada_ts: 1 }]);
+  eq(dias.get(2026), [{ fecha: '2026-02-01', compras: 1, sats: 20000 }, { fecha: '2026-09-01', compras: 2, sats: 47000 }], 'álbum: reúne compras por fecha y omite ventas y anuladas');
+  eq([...dias.keys()], [2024, 2026], 'álbum: el año de pausa no tiene recuerdos de compra');
+  const pinos = bosqueDelAnio(2026, dias.get(2026), '2026-10-02');
+  eq([pinos.length, pinos[0].compras, pinos[8].sats, pinos[8].compras, pinos[8].ultima], [10, 0, 47000, 2, '2026-09-01'], 'álbum: un árbol por mes transcurrido y altura por sats comprados');
+  eq(bosqueDelAnio(2024, dias.get(2024), '2026-10-02').length, 12, 'álbum: doce meses para años pasados');
+  eq(t.map((a) => (diasDeCompra(mov).get(a.anio) ?? []).reduce((n, d) => n + d.sats, 0)), [40000, 0, 60000], 'álbum: los días suman lo mismo que la cordillera');
+  const escenas = [3, 6, 11, 12].map((mes) => postal(2026, mes));
+  const informe = libroAnual([...mov, { ...mov[4], anulada_ts: 5 }, { ...mov[3], fecha: '2026-11-16' }], 2026, '2026-11-15');
+  eq([informe.inicial, informe.compras, informe.entradas, informe.salidas, informe.saldo], [40000, 2, 60000, 5000, 95000], 'anuario: cuenta una vez cada movimiento vigente hasta hoy');
+  eq([informe.meses.length, informe.meses[5].salida, informe.meses[5].saldo, informe.hasta], [11, 5000, 55000, '2026-11-15'], 'anuario: salidas, saldo del mes e inicio del año');
+  eq(t.map((y) => libroAnual(mov, y.anio, '2026-11-15').saldo), t.map((y) => y.saldoFin), 'anuario: el saldo concuerda con los anillos incluso el año sin compras');
+  const dos = libroAnual([...mov, { ...mov[4], sats: 42 }], 2026, '2026-11-15');
+  eq(t.map((y) => libroAnual(mov, y.anio, '2026-11-15').anteriores), [0, 1, 1], 'anuario: cada año previo con compras deja huella una sola vez');
+  const alturas = informe.meses.map((m) => m.sats / 40000);
+  eq(new Set([0, 1, 2, 3].map((a) => relieveAnual(alturas, a))).size, 4, 'anuario: el pueblo crece en la misma orilla');
+  eq(relieveAnual(alturas, 150), relieveAnual(alturas, 5), 'anuario: el bosque tiene límite incluso con un historial largo');
+  ok([[0], [1], [1, 0, .1], alturas, Array(12).fill(0)].every((alt) => !/undefined|Infinity|NaN|<text/.test(relieveAnual(alt, 2))), 'anuario: sin valores inválidos ni datos privados en el dibujo');
+  eq([dos.meses[8].compras, dos.meses[8].sats, dos.saldo], [2, 40042, 95042], 'anuario: dos compras del mismo día');
+  const venta = libroAnual([mov[0], mov[3]], 2026, '2026-06-15');
+  eq([venta.compras, venta.entradas, venta.saldo], [0, 0, mov[0].sats - 5000], 'anuario: año con una sola salida');
+  eq(libroAnual([], 2025, '2026-01-01').meses.length, 12, 'anuario: doce meses aunque no haya movimientos');
+  eq((arbolFamiliar('mameluco', 120).match(/<text /g) ?? []).length, 8, 'anuario: se limita el número de iniciales dibujadas');
+  ok(postal(2026, 12, 'chico').includes('oso-chico') && arbolFamiliar('mameluco', 0).includes('oso-mameluco'), 'anuario: cambia el cronista de las dos escenas');
+  eq(new Set(escenas).size, 4, 'álbum: cambia la escena con la época');
+  ok(escenas.every((s) => !/style=|undefined|NaN|<text/.test(s) && s.includes('aria-hidden="true"') && s.match(/<[a-z]/g).length < 100), 'álbum: postales decorativas de menos de cien elementos, sin datos escritos en la lámina');
+  eq(postal(2026, 12), escenas[3], 'álbum: se reconstruye la misma postal sin azar ni reloj');
+  ok(escenas.every((s) => !s.includes('se-duerme') && s.includes('oso-oreja-i') && s.includes('oso-oreja-d')), 'álbum: orejas articuladas y siempre hay ojos para el cronista');
   eq(t.map((y) => y.anio), [2024, 2025, 2026], 'tronco: un anillo por año, también el año sin compras');
   eq(t.map((y) => [y.comprados, y.nCompras, y.nExtras, y.nVentas, y.vendidos, y.completo]), [[40000, 2, 1, 0, 0, true], [0, 0, 0, 0, 0, true], [60000, 2, 0, 1, 5000, false]], 'tronco: sats, compras, nudos, grietas y si el año cerró');
   eq(t.map((y) => y.saldoFin), [40000, 40000, 95000], 'tronco: lo que tenías al cerrar cada año (y hoy)');
@@ -1357,7 +1487,26 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   eq(A.piscuchas([]).includes('v-pis-a'), false, 'valle: sin personas no hay piscuchas');
   const lad = A.sitiosLadera({ W: 390, sx: 242, sy: 327, der: [[300, 420], [360, 560], [420, 700]], nv: 57, pts: [[55, 714], [232, 638], [120, 560], [242, 327]], lago: { cx: 335, cy: 665, rx: 62, ry: 12 }, cajas: [], grabado: true, k: 1 });
   ok(lad.quebrada && lad.quebrada.pts.at(-1)[1] < 665 && Math.abs(lad.quebrada.pts.at(-1)[0] - 335) < 62, 'valle: la quebrada acaba en el lago');
+  const agua = lad.quebrada;
+  eq(agua.saltos.length, 2, 'cuenca: dos caídas donde hay altura y roca a ambos lados');
+  ok(agua.pts.every(([, y], i, pts) => !i || pts[i - 1][1] < y), 'cuenca: el curso siempre desciende');
+  ok(agua.saltos.every(({ x, y, h }) => agua.pts.some(([u, v]) => u === x && v === y + h)), 'cuenca: cada cascada termina en el propio arroyo');
+  const paso = A.pasoDelAgua(agua, 600, { cy: 665 });
+  ok(paso.includes('paso-tablas') && !/NaN|undefined|style=/.test(paso), 'cuenca: hay un puente cuando el agua cruza los cultivos');
+  eq(A.pasoDelAgua(agua, 660, { cy: 665 }), '', 'cuenca: en un llano estrecho no se duplica el río');
   ok(!A.sitiosLadera({ W: 390, sx: 242, sy: 327, der: [[300, 420]], nv: 57, pts: [], lago: { cx: 335, cy: 665, rx: 62, ry: 12 }, grabado: false }).roca, 'valle: sin pedirlo (la entrada), no hay grabado');
+}
+// 80 · El cuaderno emplea la misma figura de la visita al pie del valle.
+{
+  const dia = Array.from({ length: 24 }, (_, h) => faunaAhora(h + .75, false, ''));
+  eq([...new Set(dia)].sort(), Object.keys(especies).sort(), '80 · las quince especies pasan por el claro en un día sin lluvia');
+  eq([5, 11, 12, 16, 21].map((h) => dia[h]), ['gallina', 'perro', 'gato', 'conejo', 'buho'], '80 · horarios de granja, patio y bosque');
+  eq([14,15,16,17].map((h) => faunaAhora(h,true,'')), ['rana','rana','rana','rana'], '80 · con la lluvia aparecen ranas');
+  ok(['ss-silencio','d-velitas','nb-doce','f31-doce'].every((turno) => !faunaAhora(15, false, turno)), '80 · se respetan el silencio y las fiestas de medianoche');
+  for (const id of Object.keys(especies)) {
+    ok(figuraFauna(id) && !/NaN|undefined|style=|<script|on[a-z]+=/i.test(paraje(id)), `80 · figura de ${id} completa y sin código`);
+  }
+  eq(figuraFauna('__proto__'), '', '80 · el catálogo solo acepta especies propias');
 }
 // ---------------------------------------------------------------- Campamento 22B · el valle vivo, parte 2
 {
@@ -1367,6 +1516,52 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ctx.window = ctx;
   vm.runInNewContext(fs.readFileSync(new URL('../app/static/cielo.js', import.meta.url), 'utf8'), ctx);
   const C = ctx.window.libroCielo;
+  // 82 · Un dato del nodo se fecha en El Salvador, nunca por la proyección.
+  const ts = Date.parse('2026-05-22T06:00:00Z') / 1000;
+  const red = { configurado: true, estado: 'al-dia', ahora: ts + 15, bloque: { altura: 1050001 },
+    halving: { altura: 1260000, ts }, hoy: [{ tipo: 'halving', altura: 1050000, ts }] };
+  const calendario = (r, y = 2026) => diasDelValle(y, C.pascua(y),
+    [{ fecha: '2023-01-01', tipo: 'venta' }, { fecha: '2024-05-22' }], [{ cumple: '05-22' }, { cumple: '05-22' }], r);
+  const dias82 = calendario(red);
+  eq(dias82.length, 15, '82 · doce fiestas, cumpleaños compartido, aniversario y halving');
+  eq(new Set(dias82.map((e) => e.id)).size, 15, '82 · quince ilustraciones');
+  const elDia = (h, ds = dias82) => celebracionesDe(ds, h).map((e) => e.id);
+  eq(elDia('2026-05-22'), ['pizza', 'cumple', 'libro', 'halving'], '82 · se ven las cuatro coincidencias');
+  eq(elDia('2026-02-14'), ['amistad', 'flor'], '82 · la amistad en plena floración');
+  eq(elDia('2026-04-03'), ['santa'], '82 · la Semana Santa llega al Viernes Santo');
+  eq(elDia('2027-03-21', calendario(null, 2027)), ['santa'], '82 · Domingo de Ramos en otra fecha');
+  eq(elDia('2026-05-21', calendario({ ...red, hoy: [{ ...red.hoy[0], ts: ts - 1 }] })), ['halving'], '82 · un segundo antes de la medianoche salvadoreña');
+  for (const r of [{ ...red, hoy: [] }, { ...red, estado: 'sin-conexion' }, { ...red, bloque: { altura: 1049999 } },
+    { ...red, hoy: [{ ...red.hoy[0], altura: 1049999 }] }, { ...red, hoy: [{ ...red.hoy[0], ts: ts + 60 }] }]) {
+    ok(!calendario(r).some((e) => e.id === 'halving'), '82 · sin bloque confirmado, no se celebra una predicción');
+  }
+  const leap = diasDelValle(2026, C.pascua(2026), [{ fecha: '2024-02-29' }], [{ cumple: '02-29' }]);
+  eq(elDia('2026-02-28', leap), ['cumple', 'libro', 'flor'], '82 · cumpleaños y primera compra del 29 de febrero');
+  eq(diasDelValle(2026, C.pascua(2026)).length, 12, '82 · sin libro ni datos personales, las fechas de todos');
+  // 81 · Cada cuarto de hora de un año salvadoreño sin red ni ubicación.
+  const climas = new Set(), suelos = new Set(), arcos = new Set(), ocasos = new Set();
+  let desajustes = 0;
+  for (let i = 0; i < 365; i++) {
+    const f = new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10);
+    for (let q = 0; q < 96; q++) {
+      const h = q / 4, t = C.tiempo(f, h);
+      climas.add(t.estado);
+      suelos.add(t.suelo);
+      arcos.add(t.arcos);
+      ocasos.add(t.ocaso);
+      if (['llovizna', 'lluvia', 'aguacero'].includes(t.estado) !== (h >= 14 && h < 17.75 && C.llueveLaTarde(f))
+        || (C.canicula(f) && (t.arcos || t.suelo === 'saltos'))
+        || (t.arcos && (h < 17.75 || h >= 18.5 || !C.llueveLaTarde(f)))
+        || ((h < 5 || h >= 19) && t.estado !== 'despejado')) desajustes++;
+    }
+  }
+  eq(desajustes, 0, '81 · 35.040 instantes respetan las tardes, la canícula y la noche');
+  eq([...climas].sort(), ['aguacero', 'despejado', 'escampa', 'frente', 'llovizna', 'lluvia', 'nubes'], '81 · los siete estados del cielo');
+  eq([...suelos].sort(), ['', 'charcos', 'polvo', 'rocio', 'saltos'], '81 · cambios al pie de la montaña');
+  eq([...arcos].sort(), [0,1,2], '81 · arco simple y doble');
+  eq(ocasos.size, 3, '81 · tres ocasos sin azar por cuadro');
+  eq(C.tiempo('2026-07-31', 15, 'aguacero').estado, 'aguacero', '81 · la elección explícita prevalece sobre la estación');
+  eq(C.tiempo('2026-07-31', 15).estado, 'despejado', '81 · explorar deja el calendario intacto');
   // 54 · verde de invierno y dorado de verano: la misma partición que la época, con la mezcla del 1 al 14 de mayo y de noviembre.
   const v = (f) => Math.round(C.verdor(f) * 1000) / 1000;
   eq(['2026-04-30', '2026-05-01', '2026-05-07', '2026-05-14', '2026-05-15', '2026-10-31', '2026-11-01', '2026-11-14', '2026-11-15', '2027-02-10'].map(v),
@@ -1481,6 +1676,14 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ok(sp.caja[1] > 270 && sp.caja[2] <= lago.cx - lago.rx + 8 && sp.yg < 764, `pueblo: por debajo del saldo y a la izquierda del lago (${sp.caja.map(Math.round)})`);
   const svg = P.pueblo(sp, { ventanas: 3 });
   const subtrazos = (t, clase) => ((t.match(new RegExp(`<path class="${clase}" d="([^"]*)"`)) || ['', ''])[1].match(/M/g) || []).length;
+  ok(subtrazos(svg, 'v-persiana') >= casas.length * 3 && subtrazos(svg, 'v-calado') >= casas.length * 7,
+    '79: cada fachada tiene contraventanas, jardinera y carpintería en dos trazos compartidos');
+  eq([subtrazos(svg, 'v-hogar'), subtrazos(svg, 'v-hogar-cubierta')], [1, 1], '79 · una sola casa personalizable con su propio tejado');
+  const idCasa = casas[0], hogar = P.piezasCasa(idCasa.x, sp.yg, idCasa.s, idCasa.i, sp.u, sp.sol);
+  for (const [clase, plano] of [['v-hogar', hogar.frente], ['v-hogar-cubierta', hogar.techo]]) {
+    const d = svg.split(`class="${clase}" d="`)[1].split('"')[0];
+    ok(plano.every(([x, y]) => d.includes(`${x.toFixed(1)} ${y.toFixed(1)}`)), `79 · ${clase} sigue el mismo plano de la puerta y el alero`);
+  }
   eq(subtrazos(svg, 'v-luz'), 3, 'pueblo: tres personas, tres ventanas encendidas (una por persona, nunca más)');
   ok(subtrazos(P.pueblo(sp, { ventanas: 99 }), 'v-luz') === casas.length * 2 && subtrazos(P.pueblo(sp, { ventanas: 0 }), 'v-luz') === 0, 'pueblo: cada casa del frente tiene dos ventanas; sin personas, ninguna encendida (la entrada)');
   ok(!/style=|<script|on[a-z]+=|NaN/i.test(svg) && (svg.match(/class="([^"]+)"/g) || []).every((x) => /class="(efecto-ambiente |copa|v-)/.test(x)), 'pueblo: SVG sin estilos ni scripts en línea, sin NaN, con clases propias');
@@ -1519,6 +1722,15 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   const V35 = await import('../app/static/arte-vecinos.js'), conV = Math.max(...['amanece', 'manana', 'mananaLibre', 'siesta', 'tarde', 'pupusas'].map((t) => (V35.svgVecinos(V35.reparto(P.lugaresPueblo(sp), t, { hilos: 6 })).match(/<path/g) || []).length)) + 2;
   const nodos = ((todo.replace(lb, '') + P.pueblo(sp, { ventanas: 6 }) + restoValle).match(/<(?!\/)[a-zA-Z]/g) || []).length - (svg.match(/<(?!\/)[a-zA-Z]/g) || []).length + conV;
   ok(nodos <= 300, `valle 22C: el valle del teléfono con seis personas cabe en 300 nodos (${nodos})`);
+  const ppCerca = P.lindero({ W: 390, H: 764, huecos: [[0, 260]], k: 1.3, forma: 'tel' });
+  ok(['v-liquen', 'v-fronda', 'v-corteza', 'v-seta', 'v-pena'].every((clase) => ppCerca.includes(clase))
+    && (ppCerca.match(/<path/g) || []).length <= 15 && !/NaN|undefined/.test(ppCerca), '73 · primer plano agrupado por material');
+  ok(['v-mango', 'v-cafetal', 'v-vereda', 'v-ribazo'].every((clase) => cm.svg.includes(clase)), '73 · cultivos y senderos');
+  const via = trazado(390, 764, 445, [[-23, 752], [95, 550], [200, 400], [242, 327]], 280, 530);
+  const tren = trenDeLaSierra(via, 764);
+  ok(via.via > 445 && via.via < 510 && via.tunel > 90 && via.tunel < 180, '73 · el puente queda entre el horizonte y el cantón');
+  ok(tren.includes('via-pasajeros') && tren.includes('via-adornos') && !/style=|NaN|undefined/.test(tren), '73 · ferrocarril con pasajeros y luces');
+  eq(tren, trenDeLaSierra(via, 764), '73 · composición estable al regresar');
   ok((lb.match(/<path/g) || []).length === 7, 'valle 22C: la ladera baja son siete trazos (claros, peñas en tres tonos y pinos en tres)');
 }
 
@@ -1702,6 +1914,13 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   const tres = O.sitioOsos(g0).lista, k0 = g0.ec * 1.1;
   const nodos = (svg) => (svg.match(/<(g|path)\b/g) || []).length;
   const svgs = { trio: O.osos(tres, { k: k0 }), aurora: O.osos(tres, { k: k0, aurora: true }), todo: O.osos(tres, { k: k0, aurora: true, cumple: true }), uno: O.osos(tres.slice(0, 1), { k: k0 }) };
+  const invierno = { k: k0, aurora: true, gala: true, escarcha: true, hola: true };
+  const gala = O.osos(tres, invierno), cumpleNevado = O.osos(tres, { ...invierno, cumple: true });
+  const atuendo = (svg) => ['gala', 'escarcha', 'gorro', 'cinta'].map((tono) => svg.split('class="oso-' + tono + '"').length - 1);
+  eq(atuendo(svgs.trio), [0, 0, 0, 1], 'osos: el traje cotidiano no carga adornos ni nieve');
+  eq(atuendo(gala), [3, 3, 0, 0], 'osos: tres bordados y tres copetes nevados, la pajarita sustituye a la cinta');
+  eq(atuendo(cumpleNevado), [3, 2, 1, 0], 'osos: la nieve respeta el gorro de cumpleaños');
+  ok([gala, cumpleNevado].every((svg) => nodos(svg) + 2 <= 46), 'osos: incluso de fiesta y con nieve caben el grupo y el sueño');
   for (const [k, svg] of Object.entries(svgs)) {
     ok(!/style=|NaN|undefined/.test(svg) && svg.startsWith('<path class="oso-pie"'), `osos (${k}): sin estilos en línea ni NaN; primero la sombra de contacto de todos`);
     ok([...svg.matchAll(/class="([^"]+)"/g)].every((m) => /^(oso oso-(grande|chico|mameluco)( oso-asoma)?( oso-hacia-[id])?|oso-[a-z-]+( v-navidad)?)$/.test(m[1])), `osos (${k}): solo clases oso- (y v-navidad en las bufandas)`);
@@ -1771,6 +1990,45 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ok(['arco', 'elipse', 'canto', 'CAB', 'PIEZAS', 'CARA', 'ROPA'].every((k) => k in PARTES) && PARTES.PIEZAS.length > 8, 'poses: salen de las mismas piezas que los osos de la cumbre (PARTES)');
   const fuente = fs.readFileSync(new URL('../app/static/arte-osos-poses.js', import.meta.url), 'utf8');
   ok(!/\b(document|window|localStorage)\b/.test(fuente.replace(/\/\/.*$/gm, '')), 'poses: el módulo es puro (sin DOM)');
+}
+
+// Campamentos 77, 78 y 83 · La familia en el mapa de «Próxima etapa».
+{
+  const { campamentoMeta } = await import('../app/static/lib.js');
+  const pasos = [25, 74, 101, 50].map((satsAcum, i) => ({ fecha: `2026-05-0${i + 1}`, satsAcum }));
+  eq(pasos.map((_, i) => campamentoMeta(pasos.slice(0, i + 1), 100).fase), [1, 2, 4, 4], '83 · el campamento recuerda su construcción aunque se venda');
+  eq(campamentoMeta(pasos, 100), { pico: 101, llegada: '2026-05-03', fase: 4 }, '83 · primera llegada independiente de los siguientes movimientos');
+  eq(campamentoMeta(pasos.slice(0, 2), 100), { pico: 74, llegada: '', fase: 2 }, '83 · al corregir el libro se reconstruye la obra');
+  eq(campamentoMeta([], 100), { pico: 0, llegada: '', fase: 0 }, '83 · la nueva cumbre empieza en la base');
+  const { cumbreIlustrada, BANDERAS } = await import('../app/static/arte-cumbres.js');
+  for (const tipo of ['personal', 'familia']) {
+    const vistas = Object.keys(BANDERAS).flatMap((b) => Array.from({ length: 5 }, (_, fase) => cumbreIlustrada(tipo, b, fase)));
+    ok(new Set(vistas).size === 20 && vistas.every((s) => !/undefined|NaN|style=/.test(s) && s.includes('aria-hidden="true"')), `83 · cuatro banderas y cinco fases de construcción para ${tipo}`);
+    eq(vistas.filter((s) => s.includes('cm-hito')).length, 4, `83 · el monumento ${tipo} solo aparece en la última fase`);
+  }
+  const { PARTES, OSOS, osos } = await import('../app/static/arte-osos.js');
+  const { paradaTramo, pintarRefugio } = await import('../app/static/arte-refugio.js');
+  ok(new Set(OSOS.map((q) => JSON.stringify(PARTES.familia[q].cumbre))).size === 3, '77 · cada uno tiene su propia silueta');
+  for (const quien of OSOS) {
+    const svg = osos([{ quien, x: 0, y: 0 }], { aurora: true });
+    const piezas = (clase) => svg.match(new RegExp(`class="oso-${clase}" d="([^"]+)"`))[1].split('M').length - 1;
+    eq([piezas('hocico'), piezas('hocico-arriba')], [3, 3], `77 · ${quien} mueve solo el hocico y las dos mejillas`);
+  }
+  const momentos = [['amanecer', true, 0], ['dia', false, 0], ['dia', false, 1], ['atardecer', false, 0], ['atardecer', true, 0], ['noche', true, 0]];
+  for (const [desde, casa] of [[5e5, 'cabana'], [1e6, 'mirador'], [1e7, 'observatorio']]) {
+    const escenas = momentos.map(([cielo, lluvia, hechas]) => paradaTramo(desde, hechas, cielo, lluvia));
+    eq(escenas.map((p) => p.actividad), ['cafe', 'lectura', 'mariposa', 'merienda', 'lluvia', 'fogata'], `78 · día y clima en ${casa}`);
+    const nevada = paradaTramo(desde, 1, 'dia', false, 'navidad');
+    const nieve = pintarRefugio(nevada);
+    ok(nevada.actividad === 'nieve' && ['tr-bola', 'tr-muneco', 'tr-polvo'].every((c) => nieve.includes(c)) && nieve.split('<path').length < 48 && !/undefined|NaN|style=/.test(nieve), `78 · juego de nieve en ${casa}`);
+    eq(momentos.map(([c, l, h]) => paradaTramo(desde, h, c, l, 'navidad').actividad), ['cafe', 'nieve', 'nieve', 'merienda', 'lluvia', 'fogata'], `78 · la nieve respeta el horario y la lluvia en ${casa}`);
+    const historia = Array.from({ length: 8 }, (_, i) => paradaTramo(desde, 1, 'dia', false, '', `2026-02-${16 + i}`));
+    eq(historia.map((e) => e.actividad), ['siembra', 'riego', 'mariposa', 'pesca', 'siembra', 'riego', 'lectura', 'pesca'], `78 · dos floraciones distintas en ${casa} sin cambiar el saldo`);
+    ok(historia.map(pintarRefugio).every((s) => s.split('<path').length < 48 && !/NaN|undefined|style=/.test(s)), `78 · presupuesto del jardín en ${casa}`);
+    const svgs = escenas.map(pintarRefugio);
+    ok(['tr-carrera', 'tr-huella', 'tr-pie-i', 'tr-pie-d', 'tr-aleteo'].every((c) => svgs[2].includes(c)) && !svgs[1].includes('tr-pie'), `78 · persigue la mariposa en ${casa}, con dos patas, huellas y alas solo en su escena`);
+    ok(escenas.every((p) => p.refugio === casa) && new Set(svgs).size === 6 && svgs.every((s) => s.includes('aria-hidden="true"') && s.includes('class="oso oso-') && !/NaN|undefined|style=/.test(s) && s.split('<path').length < 48), `83 · ${casa} tiene seis escenas decorativas en una capa pequeña`);
+  }
 }
 
 // Campamento 31 · «Tú» sube como oso: el osito de «Tú» (un cuarto osito, sin la ropa de los tres, con su mochila y correas naranjas).
@@ -1878,6 +2136,11 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     { W: 2560, H: 1440, forma: 'esc', by: 1318, bx: 900, pts: [[900, 1318], [1600, 1100], [980, 880], [1560, 230]], lago: null, techo: 600 },
   ];
   // (41) Con los turnos de la Navidad entera (y sin la estampa de antes, `nochebuena`).
+  const aPie = { t: 'vecino', x: 37, y: 50, k: 2 }, enBici = { ...aPie, t: 'panadero' };
+  const marcha = V.svgVecinos([aPie], { marcha: true }), bici = V.svgVecinos([enBici], { marcha: true });
+  ok(['v-paso-i', 'v-paso-d', 'v-zancada'].every((c) => marcha.includes(c)) && bici.includes('v-paso-pedal') && !bici.includes('v-zancada'),
+    '78: la marcha separa ambas patas del tronco y el ciclista mueve el pedal');
+  eq(V.svgVecinos([aPie, enBici], { marcha: true }), V.svgVecinos([aPie, enBici]), '78: el reparto quieto mantiene el coste de un trazo por tono');
   const TURNOS = ['duerme', 'alba', 'amanece', 'manana', 'mananaLibre', 'tortillas', 'salida', 'siesta', 'tarde', 'vuelta', 'pupusas', 'fresca', 'misa', 'mercado', 'desfile', 'posada', ...NAVIDAD41], fallos = [];
   for (const c of CONF) for (const sol of [1, -1]) {
     const lug = P.lugaresPueblo(P.sitiosPueblo({ ...c, sol }));
@@ -1992,7 +2255,14 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   const co = A.cohetes(390, 500, 1.25, 120), vacio = A.cohetes(390, 500, 1.25, 120, false);
   ok((co.match(/<(path|circle)/g) ?? []).length > 20 && !/<(path|circle)/.test(vacio) && /data-cw="390" data-cs="500" data-ck="1.25" data-ca="120"/.test(vacio), 'sitio 39: fuera de su hora el grupo de los cohetes va vacío, con sus medidas para ponerlos');
   const lu = A.luciernagas({ W: 390, H: 664 });
-  ok((lu.match(/<(g|circle|path)/g) ?? []).length === 25 && (lu.match(/fill="url\(#m-lu\)"/g) ?? []).length === 12 && !/NaN|style=/.test(lu), 'sitio 39: doce luciérnagas, dos nodos cada una (el grupo que brilla y el círculo que vuela)');
+  ok((lu.match(/<(g|circle|path)/g) ?? []).length === 13 && (lu.match(/fill="url\(#m-lu\)"/g) ?? []).length === 12 && !/NaN|style=/.test(lu), 'sitio 39: doce luciérnagas, un solo círculo por vuelo y brillo');
+  const frente = A.nubeDeLluvia(390, 664, 'frente');
+  ok(frente.includes('clima-frente') && !frente.includes('class="gotas"'), '88 · el frente llega sin gotas');
+  const lluvia = A.nubeDeLluvia(390, 664, 'lluvia');
+  eq([lluvia.startsWith(frente), lluvia.match(/l-1.6 7/g)?.length, lluvia.match(/class="gota"/g)?.length], [true,20,5], '88 · se conservan las veinte posiciones y cinco fases');
+  eq(['','arco','doble'].map(fase => A.nubeDeLluvia(390, 664, fase)), ['','',''], '88 · el cielo seco y los dos arcoíris no preparan lluvia');
+  const grande = A.luciernagas({ W: 1920, H: 1080 });
+  ok(grande.includes('scale(1.5)') && grande.includes('cx="89.6" cy="604.8"'), '88 · en la tele, el punto de partida se mantiene tras aplicar la escala común');
   const rel = A.relojDeSol(200, 500, 390);
   ok((rel.match(/class="reloj-piedra"/g) ?? []).length === 1 && (rel.match(/class="reloj-piedra reloj-medio"/g) ?? []).length === 1 && (rel.match(/M/g) ?? []).length === 11 + 1, 'sitio 39: el reloj de sol, sus once piedritas en dos trazos');
 }
@@ -3387,7 +3657,11 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   eq([0, 24, 25, 49, 50, 299, 300, 301, 5000, -3, Number.NaN].map(L.banderinesTu), [0, 0, 1, 1, 2, 11, 12, 12, 12, 0, 0], 'tú 56 (269): un banderín por cada 25 compras, de 0 a 12');
   ok(Array.from({ length: 1000 }, (_, i) => L.banderinesTu(i)).every((b, i, a) => i === 0 || b >= a[i - 1]), 'tú 56 (269): con cada compra, los banderines nunca bajan');
   const o269 = O.osoTu({ k: 1, poses: true, banderines: 7 }), o0 = O.osoTu({ k: 1, poses: true });
-  ok(/class="tu-carpa" data-banderines="7"/.test(o269) && !/data-banderines/.test(o0) && (o269.match(/<path/g) || []).length === (o0.match(/<path/g) || []).length, 'tú 56 (269): sin dibujo todavía, el cordel solo queda dicho en la carpa (0 nodos)');
+  ok(/class="tu-carpa" data-banderines="7"/.test(o269) && !/data-banderines/.test(o0) && (o269.match(/<path/g) || []).length === (o0.match(/<path/g) || []).length, 'tú 56 (269): los banderines comparten los tres trazos de la carpa');
+  const luzCarpa = (svg) => svg.match(/class="tu-carpa-luz" d="([^"]+)"/)[1].split('M').length;
+  eq([0, 1, 7, 12, 100].map((banderines) => luzCarpa(O.osoTu({ poses: true, banderines })) - luzCarpa(o0)), [0, 1, 7, 12, 12], '269 · una pieza de tela por banderín hasta la docena');
+  const nochesCarpa = ['', 'leyendo', 'calcetines', 'lluvia', 'luna'].map((n) => O.planosCarpa(1.25, 9, n));
+  ok(new Set(nochesCarpa).size === 5 && nochesCarpa.every((svg) => svg.split('<path').length === 4 && !/NaN|undefined|style=/.test(svg)), '272 · cinco siluetas sin coste extra de nodos');
   // 268 · Las tazas: el día de la etapa (la marca del servidor, `/api/fiesta`), hasta la medianoche; nunca otro día ni por el halving.
   const hito = (meta, id = 7) => ({ dia: '2026-12-01', hito: { meta, rango: L.rangoEtapa(meta), id }, halving: false });
   eq([
@@ -3487,7 +3761,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   // (67b) Los oseznos tienen ojos (dos piezas de rasgo más que antes: la nariz y los dos ojitos); el vendado, no (van bajo la venda).
   {
     const sub = (t) => (t.match(/M/g) || []).length, de = (t) => V.vecinos([{ t, x: 0, y: 0, k: 1 / V.E, s: V.OSEZNO, r: 1 }]).tonos.rasgo;
-    eq([sub(de('osezno')), sub(de('oseznoArriba')), sub(de('vendado'))], [3, 3, 1], 'oseznos 67b: la nariz y dos ojitos (el vendado, solo la nariz)');
+    eq([sub(de('osezno')), sub(de('oseznoArriba')), sub(de('vendado'))], [4, 4, 2], 'oseznos 67b: sonrisa y nariz en todos, dos ojos salvo bajo la venda');
   }
   CO.disfrazDiciembre = false;
   ok(!C.disfrazDelDia('2026-12-15'), 'disfraz 57: con la línea en false, ningún día');
@@ -3874,4 +4148,60 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   ok(L69.ordenTraslados({ id: -3, fecha: '2026-03-02', venta: true }, { id: 1, fecha: '2026-03-02' }) > 0 && L69.ordenTraslados({ id: -2, fecha: '2026-03-02' }, { id: 1, fecha: '2026-03-02' }) < 0,
     '(23) ordenTraslados: compras virtuales, anotados, ventas virtuales');
 }
+// La simulación es independiente del libro, del perfil y de la fase de la luna.
+{
+  const { distanciaMeta, primerasLlegadas, simularAportes } = await import('../app/static/lib.js');
+  const pasos = [70000, 260000, 510000, 95000, 260000, 755000].map((satsAcum, i) => ({ satsAcum, fecha: `2025-08-0${[1, 2, 2, 2, 3, 4][i]}` }));
+  eq(primerasLlegadas(pasos), [{ fecha: '2025-08-02', etapas: [100000, 250000, 500000], cierre: 95000 }, { fecha: '2025-08-04', etapas: [750000], cierre: 755000 }], 'mapa histórico: tres primeras llegadas en un día, una venta y un segundo cruce sin duplicar');
+  eq(primerasLlegadas(pasos.slice(0, 1)), [], 'mapa histórico: al anular las subidas ya no hay postales');
+  eq(primerasLlegadas([{ fecha: '2026-01-02', satsAcum: 260000 }])[0].etapas, [100000, 250000], 'mapa histórico: una compra puede cruzar dos etapas');
+  eq(primerasLlegadas(pasos.slice(4)).map((dia) => dia.etapas), [[100000, 250000], [500000, 750000]], 'mapa histórico: al corregir cambia la fecha del primer cruce');
+  eq(primerasLlegadas([]), [], 'mapa histórico: sin movimientos');
+  const d = distanciaMeta(750000, 1e6, 80000);
+  eq([d.falta, d.btc, d.dolares, d.avance], [250000, '0.00250000', 200, .75], 'metas: equivalencias exactas de la distancia');
+  eq(distanciaMeta(1e8, 1.25e8, null), { falta: 25000000, btc: '0.25000000', dolares: null, avance: .8 }, 'metas: la ruta sigue después de un bitcoin sin precio');
+  eq(distanciaMeta(1e6, 1e5, 89000).falta, 0, 'metas: nunca se informa una distancia negativa');
+  eq(simularAportes(250000, 50, 'usd', 80000, 'semana', '2026-02-01'), { aporte: 62500, n: 4, fecha: '2026-03-01' }, 'metas: cuatro semanas con precio fijo');
+  eq(simularAportes(20001, 10000, 'sats', null, 'dos-semanas', '2026-01-01'), { aporte: 10000, n: 3, fecha: '2026-02-12' }, 'metas: tres aportes quincenales de catorce días');
+  eq(simularAportes(5, 6, 'sats', null, 'mes', '2024-01-31').fecha, '2024-02-29', 'metas: un mes desde el 31 en año bisiesto');
+  eq(simularAportes(60, 1, 'sats', null, 'mes', '2026-02-01').fecha, '2031-02-01', 'metas: incluye cinco años');
+  eq(simularAportes(61, 1, 'sats', null, 'mes', '2026-02-01').fecha, null, 'metas: sin promesas a más de cinco años');
+  eq(simularAportes(10000, 1, 'usd', 78000, 'mes', '2026-02-01').aporte, 1282, 'metas: se trunca el aporte en sats completos, sin subirlo');
+  eq(simularAportes(10000, 25, 'usd', null, 'mes'), null, 'metas: los dólares necesitan un precio');
+  for (const x of [-100, 0, .1, NaN, Infinity, 1e24]) eq(simularAportes(35, x, 'sats', null, 'mes'), null, 'metas: se rechazan sats que no sean enteros positivos seguros');
+  eq(simularAportes(100, 1.234, 'usd', 75000, 'mes'), null, 'metas: dólares en centavos');
+  eq(simularAportes(100, 1, 'btc', 75000, 'mes'), null, 'metas: unidad desconocida');
+  eq(simularAportes(100, 10000, 'sats', 75000, 'día'), null, 'metas: periodo desconocido');
+}
+// 89 · Una visita prevalece sobre el aviso incluso con otra pestaña del libro abierta.
+{
+  let aviso, espera, frente, nAvisos = 0;
+  const eventos = {}, ventanas = [{ url: 'https://libro.test/', focus: () => { frente = 'libro'; } }];
+  const self = {
+    clients: { matchAll: async () => ventanas },
+    registration: { showNotification: (titulo, datos) => { aviso = { titulo, ...datos }; nAvisos++; } },
+    addEventListener: (e, f) => { eventos[e] = f; },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../app/static/sw.js', import.meta.url), 'utf8'), { self, URL });
+  const enviar = () => {
+    eventos.push({ data: { json: () => ({ titulo: 'Compra', cuerpo: '200 sats', acciones: ['anotar'] }) }, waitUntil: (p) => { espera = p; } });
+    return espera;
+  };
+  await enviar();
+  eq([aviso.titulo, aviso.body, aviso.actions[0].action], ['Compra', '200 sats', 'anotar'], '89 · aviso normal sin visitas');
+  ventanas.push({ url: 'https://libro.test/ambiente?motor=svg', focus: () => { frente = 'visitas'; } });
+  await enviar();
+  eq([aviso.titulo, aviso.body, aviso.silent, aviso.actions, nAvisos], ['Libro DCA', undefined, true, undefined, 2], '89 · con visitas no se exponen ni la compra ni su acción');
+  eventos.notificationclick({ notification: { data: aviso.data, close() {} }, waitUntil: (p) => { espera = p; } });
+  await espera;
+  eq(frente, 'visitas', '89 · pulsar el aviso no devuelve al libro privado');
+  ventanas.pop();
+  ventanas.push({ url: 'https://libro.test/?motor=svg#discreto', focus: () => { frente = 'cubierta'; } });
+  await enviar();
+  eq([aviso.titulo, aviso.body, aviso.silent, aviso.actions, aviso.data.url], ['Libro DCA', undefined, true, undefined, '/#discreto'], '86 · respeta la cubierta en una pestaña');
+  eventos.notificationclick({ notification: { data: aviso.data, close() {} }, waitUntil: (p) => { espera = p; } });
+  await espera;
+  eq(frente, 'cubierta', '86 · el aviso vuelve al libro cubierto');
+}
+
 console.log(`OK ${n} comprobaciones`);

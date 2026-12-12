@@ -1,10 +1,11 @@
-import { aFecha, caminoParaLeer, semanasDetalle, caidaGrande, entero, satsCorto, equilibrio, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, nombreHitoMeses, nombreWallet, pct, reposicion, textoMeses, tocaComprar, trasladosEfectivos, ubicacionSats, usd, usd0, usdSigno } from './lib.js';
+import { aFecha, caminoParaLeer, semanasDetalle, caidaGrande, entero, satsCorto, equilibrio, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, nombreHitoMeses, nombreWallet, pct, reposicion, textoMeses, tocaComprar, trasladosEfectivos, revisarUbicacion, ubicacionSats, usd, usd0, usdSigno } from './lib.js';
 import { pintarAnillo } from './anillo.js';
 import { dual, pegado, pegarHtml } from './cifras.js';
 import { $, R, S, esAdmin, vozLibro } from './estado.js';
 import { abrirComprobante } from './comprobante.js';
 import { abrirHoja } from './hoja.js';
 import { plazo } from './pintar.js';
+import { abrirRuta } from './ruta.js';
 
 // --------------------------------------------------------------- reportes
 const MESES = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
@@ -22,6 +23,10 @@ function pintarGanancia() {
   $('gan-inv').textContent = usd(R.inv);
 }
 
+$('hitos').addEventListener('click', (e) => {
+  const boton = e.target.closest('[data-explorar]');
+  if (boton) abrirRuta(Number(boton.dataset.explorar));
+});
 export function pintarReportes() {
   // Con menos de tres compras los reportes serían casi vacíos: su lugar lo ocupa «Siguiente paso».
   $('reportes').hidden = R.nCompras < 3;
@@ -34,7 +39,8 @@ export function pintarReportes() {
     const detalle = h.fecha ? `${fechaLarga(h.fecha)} · ${textoMeses(h.meses)}`
       : estado === 'siguiente' ? (R.proyeccion ? `faltan ${entero(h.m - R.sats)} sats · ${lb ? 'al ritmo del libro' : 'a tu ritmo'}, en ${plazo(R.proyeccion)}` : `faltan ${entero(h.m - R.sats)} sats`)
         : 'más arriba';
-    return `<li data-estado="${estado}"><b>${nombreMeta(h.m)}</b><span>${pegarHtml(detalle)}</span></li>`;
+    const ruta = !h.fecha && h.m <= 21_000_000 * 1e8 ? `<button type="button" class="enlace" aria-haspopup="dialog" data-explorar="${h.m}" aria-label="Explorar ${nombreMeta(h.m)}">Explorar</button>` : '';
+    return `<li data-estado="${estado}"><b>${nombreMeta(h.m)}</b><span>${pegarHtml(detalle)}</span>${ruta}</li>`;
   }).join('');
 
   // Con un solo mes de compras no hay nada que comparar todavía.
@@ -158,11 +164,12 @@ export function pintarToca() {
 export function pintarUbicacion() {
   // (Método de compra) Las compras anotadas en una wallet cuentan en ella desde su fecha, como un traslado que no se anota; las ventas
   // que salieron de una wallet (23), igual pero restando.
-  const u = ubicacionSats(trasladosEfectivos(S.traslados, S.compras), R.sats, S.wallets);
+  const { ubicacion:u, diferencias } = revisarUbicacion(trasladosEfectivos(S.traslados, S.compras), R.sats, S.wallets);
   const enBilletera = S.compras.some((c) => !c.anulada_ts && c.destino === 'billetera');
   const ventasW = S.compras.some((c) => !c.anulada_ts && c.tipo === 'venta' && c.destino === 'billetera');
   const ver = S.cargado && R.n > 0 && (u.hay || esAdmin());
   $('ubicacion').hidden = !ver;
+  mostrarDiferencias(ver ? diferencias : []);
   if (!ver) return;
   $('ub-datos').hidden = !u.hay;
   $('ubicacion').classList.toggle('vacia', !u.hay);
@@ -221,6 +228,26 @@ export function pintarUbicacion() {
 }
 $('ub-anotar').addEventListener('click', () => abrirHoja(null, 'traslado'));
 
+// El precio se actualiza aunque las billeteras no cambien. Conservar los
+// botones y su foco mientras las cantidades sigan siendo las mismas.
+let revisionAnterior = '', desdeRevision = false;
+function mostrarDiferencias(diferencias) {
+  const firma = diferencias.length ? JSON.stringify(diferencias) : '';
+  if (firma === revisionAnterior) return;
+  revisionAnterior = firma;
+  $('ub-revision').hidden = !diferencias.length;
+  const filas = $('ub-diferencias');
+  filas.replaceChildren(...diferencias.map(({id, nombre, neto, mostrado}) => {
+    const boton = nodoW('button','ub-revisar');
+    boton.type = 'button';
+    boton.dataset.wallet = String(id);
+    boton.setAttribute('aria-haspopup','dialog');
+    boton.append(nodoW('strong','',`Ver movimientos · ${nombre}`),
+      nodoW('span','',`${entero(neto)} sats anotados · ${entero(mostrado)} en la rueda`));
+    return boton;
+  }));
+}
+
 // ------------------------------------------------------- (70) detalle de cada wallet
 // Todo lo que entró y salió de una wallet, de lo más antiguo a lo más reciente, con lo que quedaba tras cada línea: para encontrar la que
 // no cuadra. Cada línea abre su comprobante encima (al cerrarlo se vuelve aquí) y, desde él, quien anota la edita (una compra) o la anula
@@ -277,8 +304,11 @@ export function abrirDetalleWallet(id) {
   $('dw-lista').scrollTop = 0;
 }
 $('ubicacion').addEventListener('click', (e) => {
-  const b = e.target.closest('.ub-ver');
-  if (b) abrirDetalleWallet(Number(b.dataset.wallet));
+  const b = e.target.closest('.ub-ver, .ub-revisar');
+  if (b) {
+    desdeRevision = b.classList.contains('ub-revisar');
+    abrirDetalleWallet(Number(b.dataset.wallet));
+  }
 });
 $('dw-lista').addEventListener('click', (e) => {
   const b = e.target.closest('.dw-linea');
@@ -295,7 +325,11 @@ dlgW.addEventListener('click', (e) => {
 dlgW.addEventListener('close', () => {
   const id = walletAbierta;
   walletAbierta = null;
-  if (id != null && !document.querySelector('dialog[open]') && $('hoja').hidden) document.querySelector(`#ubicacion .ub-ver[data-wallet="${id}"]`)?.focus({ preventScroll: true });
+  const fila = desdeRevision && document.querySelector(`.ub-revisar[data-wallet="${id}"]`);
+  desdeRevision = false;
+  if (id != null && !document.querySelector('dialog[open]') && $('hoja').hidden) {
+    (fila || document.querySelector(`#ubicacion .ub-ver[data-wallet="${id}"]`))?.focus({ preventScroll: true });
+  }
 });
 
 // ------------------------------------------------------- precio de equilibrio

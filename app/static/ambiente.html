@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0a1322" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbe8cc" media="(prefers-color-scheme: light)">
+<script src="/tema.js"></script>
+<script src="/accesibilidad.js"></script>
+<script src="/efectos.js"></script>
+<script src="/cielo.js"></script>
+<title>El valle · Modo ambiental</title>
+<link rel="icon" href="/icon.svg">
+<link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<!-- Los módulos se piden todos a la vez (en vez de descubrirlos uno tras otro al ejecutar el anterior): la app abre antes, sobre todo en el teléfono. -->
+<link rel="modulepreload" href="/montana.js">
+<link rel="modulepreload" href="/arte-fauna.js">
+<link rel="modulepreload" href="/laguna.js">
+<link rel="modulepreload" href="/motor.js">
+<link rel="modulepreload" href="/sierra.js">
+<link rel="modulepreload" href="/macizo.js">
+<link rel="modulepreload" href="/arte.js">
+<link rel="modulepreload" href="/arte-valle.js">
+<link rel="modulepreload" href="/arte-pueblo.js">
+<link rel="modulepreload" href="/arte-vecinos.js">
+<link rel="modulepreload" href="/arte-fiesta.js">
+<link rel="modulepreload" href="/arte-osos.js">
+<link rel="modulepreload" href="/parallax.js">
+<link rel="modulepreload" href="/lib.js">
+<link rel="modulepreload" href="/movimiento.js">
+<link rel="modulepreload" href="/arte-osos-poses.js">
+<link rel="modulepreload" href="/arte-refugio.js">
+<link rel="modulepreload" href="/mirador.js">
+<link rel="modulepreload" href="/reloj-tv.js">
+<link rel="modulepreload" href="/sonidos-valle.js">
+<script type="module" src="/ambiente.js"></script>
+</head>
+<body class="pag-ambiente">
+<main class="escena" aria-label="El valle">
+  <div class="montana" id="montana" aria-hidden="true"></div>
+  <svg id="m-laguna" aria-hidden="true" focusable="false"></svg>
+  <span id="m-fauna" aria-hidden="true" hidden></span>
+  <h1 class="sr">El valle en modo ambiental</h1>
+  <div id="am-reloj">
+    <time><b id="am-hora"></b> <small id="am-ap"></small></time>
+    <span id="am-fecha"></span>
+  </div>
+  <nav id="am-mando" aria-label="Controles del paisaje">
+    <button id="am-luz" type="button" title="Cambiar la luz del paisaje">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2"/></svg>
+      <span class="sr">Cambiar la luz del paisaje. </span><span id="am-franja" aria-live="polite">Ahora</span>
+    </button>
+    <button id="am-sonido" type="button" aria-label="Sonidos del valle" aria-pressed="false" title="Sonidos del valle">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="am-no" d="M16 10l5 5M21 10l-5 5"/><path class="am-si" d="M16 9Q19 12 16 15M19 6Q24 12 19 18"/></svg>
+    </button>
+    <button id="am-hora-btn" type="button" aria-label="Mostrar el reloj" title="Reloj" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
+    </button>
+    <button id="am-pantalla" type="button" aria-label="Pantalla completa" title="Pantalla completa" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg>
+    </button>
+    <a id="am-salir" href="/" aria-label="Salir al libro">Salir</a>
+  </nav>
+  <div id="am-prado" class="tr-refugio" aria-hidden="true"></div>
+  <div id="am-juegos" role="group" aria-label="Explorar el valle"></div>
+  <p id="am-aviso" role="status"></p>
+</main>
+</body>
+</html>

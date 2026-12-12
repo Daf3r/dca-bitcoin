@@ -1,3 +1,4 @@
+import { osoPortada } from './arte-portada.js';
 import { dibujarMontana } from './montana.js';
 import { instalarParallax } from './parallax.js';
 
@@ -10,6 +11,7 @@ let ancho = host.clientWidth, alto = host.clientHeight;
 new ResizeObserver(() => { if (host.clientWidth !== ancho || Math.abs(host.clientHeight - alto) > 2) { ancho = host.clientWidth; alto = host.clientHeight; pintar(); } }).observe(host);
 
 const form = $('f-login');
+$('l-oso').innerHTML = osoPortada();
 
 // Con el teclado del teléfono abierto, el formulario entero (hasta Entrar y el error) debe verse:
 // se añade el alto del teclado como relleno y se sube lo justo para que quepa.

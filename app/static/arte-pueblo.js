@@ -294,11 +294,21 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   const charcos = []; // charcos de luz en el suelo (de noche): [x, y, radio]
   // La calle: tierra apisonada delante de las casas, de la iglesia al final del pueblo.
   add('calle', poli([[sit.x0 - 2 * u, yg + 0.4 * u], [sit.xFin + 2 * u, yg + 0.4 * u], [sit.xFin + 6 * u, yg + 5.6 * u], [sit.x0 - 6 * u, yg + 5.6 * u]]));
+  // Adoquines sueltos en el borde de tierra, entre las puertas y
+  // los peatones. No cambian las posiciones de los vecinos ni las casas.
+  const piedras = azar(609);
+  for (let x = sit.x0; x < sit.xFin - 3 * u; x += (4 + piedras() * 7) * u) {
+    const y = yg + (0.91 + piedras() * 4.4) * u;
+    add('plaza', poli([[x, y], [x + 0.48 * u, y - 0.37 * u], [x + 2.5 * u, y - 0.4 * u], [x + 2.92 * u, y], [x + 1.3 * u, y + 0.14 * u]]));
+  }
   // ---- una casa: frente (la pared larga, de cara), su hastial (al lado del astro), el tejado de teja, el alero y la puerta.
   // (Campamento 53C) Lo que cada año deja (243, 247 y 248: cielo.js, `obrasDelPueblo`): el color de las casas del frente que se pintaron,
   // la media pared del segundo día de obra (un trazo más, del color nuevo, entre las fachadas y los hastiales) y el mural de la escuela
   // en su pared lateral (de una a tres manchas planas: el sol, el volcán y el torogoz; un trazo cada una, después de los hastiales).
   const escuela = obras?.mural ? casaEscuela(sit) : null;
+  // La primera fachada a pie de calle es la del hogar. El color elegido
+  // solo se aplica a sus planos. Puerta, ventanas y paso quedan intactos.
+  const hogar = piezas.find((p) => p.tipo === 'casa');
   let colorObra = '';
   const mural = { sol: '', volcan: '', ave: '' };
   const casa = (x, y0, s, i, fila, q = null) => {
@@ -319,9 +329,67 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
       if (obras.mural >= 2) mural.volcan = poli([en(0.4, 0.14), en(0.94, 0.14), en(0.76, 0.5), en(0.64, 0.5)]);
       if (obras.mural >= 3) mural.ave = ovalo(0.24, 0.36, 0.1, 0.055) + poli([en(0.17, 0.33), en(0.1, 0.18), en(0.14, 0.17), en(0.22, 0.3)]);
     }
+    if (q && q === hogar) {
+      add('hogar', poli(c.frente));
+      add('cubierta', poli(c.techo));
+    }
     add('techo-l', poli(c.techo));
     add('techo-s', poli(c.techoS));
     add('teja', `M${P(c.teja[0])}L${P(c.teja[1])}`); // el borde de las tejas
+    // Hileras de barro que siguen la perspectiva de cada techo sin nodos extra.
+    const entre = (a, b, t) => P(a.map((v, j) => v + (b[j] - v) * t));
+    const [izq, der, alta, baja] = c.techo;
+    const canales = fila === 0 ? 7 : 5;
+    for (let j = 0; j < canales; j++) {
+      const a = j / canales;
+      if (j) add('teja', `M${entre(izq, der, a)}L${entre(baja, alta, a)}`);
+      if (!fila) add('techo-s', `M${entre(izq, der, a)}q${f1((der[0] - izq[0]) / (2 * canales))} ${f1(c.k * 1.12)} ${f1((der[0] - izq[0]) / canales)} 0Z`);
+    }
+    if (!fila) {
+      // Carpintería y macetas de barro. Trabajan en el plano del frente,
+      // así las celosías siguen a las ventanas cuando cambia el sol.
+      const [X, Y] = c.frente[0], k = c.k;
+      const puntoCasa = (a, b) => [X + sol * a * k, Y - b * k];
+      const tabla = (a, b, w, h) => poli([puntoCasa(a, b), puntoCasa(a + w, b), puntoCasa(a + w, b + h), puntoCasa(a, b + h)]);
+      const ancho = Math.abs(c.frente[1][0] - X) / k, puerta = ancho * 0.42;
+      add('alero', tabla(0, 0, ancho, 1.06));
+      add('techo-s', tabla(puerta - 0.38, 0, 3.36, 6.34));
+      add('calado', tabla(puerta + 1.19, 0.1, 0.22, 5.8) + tabla(puerta + 1.83, 2.48, 0.49, 0.49));
+      if (c.corredor) {
+        for (const [a] of c.postes) {
+          const xPoste = Math.abs(a[0] - X) / k;
+          add('techo-s', tabla(xPoste - 0.45, 0, 0.9, 1.6));
+          add('calado', tabla(xPoste - 0.49, 1.32, 0.98, 0.35));
+        }
+      }
+      for (const [j, q] of c.ventanas.entries()) {
+        const a = Math.abs(q[0][0] - X) / k;
+        add('puerta', tabla(a - 0.23, 2.7, 2.46, 3.17));
+        add('calado', tabla(a - 0.42, 2.66, 2.84, 0.4) + tabla(a + 0.91, 3, 0.18, 2.6));
+        // Visillos recogidos y balcón de madera en las fachadas sin portal.
+        for (const lado of [0, 2]) {
+          const d = lado === 2 ? -1 : 1;
+          add('calado', poli([[a + lado, 5.64], [a + lado + d * .73, 5.64], [a + lado + d * .22, 4.2], [a + lado + d * .47, 3], [a + lado, 3]].map(([x, y]) => puntoCasa(x, y))));
+        }
+        if (!c.corredor) {
+          add('techo-s', tabla(a - .72, 2.04, 3.44, .6));
+          add('calado', tabla(a - .68, 3.8, 3.36, .28));
+          for (let b = 0; b < 5; b++) add('puerta', tabla(a - .52 + b * .71, 2.61, .22, 1.29));
+        }
+        if ((j + i) % 2) {
+          add('persiana', tabla(a - 0.87, 2.92, 0.65, 2.8) + tabla(a + 2.22, 2.92, 0.65, 2.8));
+        } else {
+          add('techo-l', tabla(a - 0.26, 1.78, 2.52, 0.86));
+          add('persiana', poli([[a - 0.4, 2.3], [a - 0.75, 3.46], [a + 0.16, 3.22], [a + 0.57, 3.89], [a + 1.32, 3.28], [a + 2.48, 3.58], [a + 2.2, 2.55]].map(([xx, yy]) => puntoCasa(xx, yy))));
+          for (const [dx, dy] of [[0, 3.17], [0.78, 3.55], [1.91, 3.15]]) add('calado', elipse(...puntoCasa(a + dx, dy), 0.36 * k, 0.34 * k));
+        }
+      }
+      if (c.fogon) {
+        const xFogon = Math.abs(c.humo[0] - X) / k, alto = (Y - c.humo[1]) / k;
+        add('puerta', tabla(xFogon - 1.04, alto - 0.85, 2.08, 0.55));
+        add('calado', tabla(xFogon - 0.55, alto - 2.32, 0.31, 1.39));
+      }
+    }
     // El alero echa su sombra en la pared; con corredor, la sombra es honda y hay postes.
     add('alero', poli(c.alero));
     for (const [a, b] of c.postes) add('poste', `M${P(a)}L${P(b)}`);
@@ -368,6 +436,10 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
     // Los huecos oscuros (o encendidos de noche): el arco del campanario, la puerta en arco, el óculo y dos ventanas altas.
     const arco = (cx, y0, a, alto) => `M${P(m(cx - a, y0))}L${P(m(cx - a, y0 - alto + a))}Q${P(m(cx - a, y0 - alto))} ${P(m(cx, y0 - alto))}Q${P(m(cx + a, y0 - alto))} ${P(m(cx + a, y0 - alto + a))}L${P(m(cx + a, y0))}Z`;
     add('ig-hueco', arco(-4.25, -h - 1.6, 1.9, 6));
+    // Arquivolta de piedra, rosetón y tejas de la nave.
+    add('ig-relieve', arco(w / 2, 0, 3.5, 9.36));
+    add('ig-moldura', arco(w / 2, 0, 3.06, 8.88) + elipse(...m(w / 2, -h + 3), 1.92 * k, 1.92 * k));
+    for (const t of [0.12, 0.31, 0.5, 0.69, 0.88]) add('teja', `M${P(m(w + dx * t, dy * t - h + 3))}L${P(m(w + dx * t - 3, dy * t - h - 1.9))}`);
     add('ig-portal', arco(w / 2, 0, 2.6, 8.4)); // (Campamento 52, idea 234) el portal, aparte: el sacristán lo abre y lo cierra
     add('ig-hueco', `M${P(m(w / 2 - 1.3, -h + 3))}a${f1(1.3 * k)} ${f1(1.3 * k)} 0 1 0 ${f1(2.6 * k * sol)} 0a${f1(1.3 * k)} ${f1(1.3 * k)} 0 1 0 ${f1(-2.6 * k * sol)} 0Z`);
     add('ig-campana', arco(-4.25, -h - 2.6, 0.9, 2.6));
@@ -515,11 +587,11 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   const humo = humos.slice(0, sit.forma === 'esc' ? 2 : 1).map(([hx, hy], i) => [0, 1, 2].map((j) => `<circle class="efecto-ambiente v-humos v-hu v-hu-${j}${i ? ' v-hu-b' : ''}" cx="${f1(hx)}" cy="${f1(hy)}" r="${f1((1.4 + j * 0.45) * u)}"/>`).join('')).join('');
   const sw = (n) => ` stroke-width="${f1(n * u)}"`;
   const p = (clase, k, extra = '', X = A) => (X[k] ? `<path class="${clase}" d="${X[k]}"${extra}/>` : '');
-  const frentes = COLORES.map((c) => p(`v-frente v-c-${c}`, `frente-${c}`)).join('') + (colorObra ? p(`v-frente v-c-${colorObra} v-obra`, 'obra') : '') + COLORES.map((c) => p(`v-pared-l v-c-${c}`, `lado-${c}`)).join('')
+  const frentes = COLORES.map((c) => p(`v-frente v-c-${c}`, `frente-${c}`)).join('') + p('v-hogar', 'hogar') + (colorObra ? p(`v-frente v-c-${colorObra} v-obra`, 'obra') : '') + COLORES.map((c) => p(`v-pared-l v-c-${c}`, `lado-${c}`)).join('')
     + Object.entries(mural).map(([k, d]) => (d ? `<path class="v-mural v-mural-${k}" d="${d}"/>` : '')).join('');
   // La fila de atrás, entera y en su orden (sombra, muro de la terraza, paredes, tejados, puertas y ventanas), antes que la iglesia.
   const filaAtras = p('v-sombra v-sombra-atras', 'sombra', '', B) + p('v-terraza', 'terraza', '', B) + COLORES.map((c) => p(`v-frente v-c-${c}`, `frente-${c}`, '', B)).join('') + COLORES.map((c) => p(`v-pared-l v-c-${c}`, `lado-${c}`, '', B)).join('')
-    + p('v-alero', 'alero', '', B) + p('v-techo-l', 'techo-l', '', B) + p('v-techo-s', 'techo-s', '', B) + p('v-teja', 'teja', sw(0.6), B) + p('v-poste', 'poste', sw(0.55), B) + p('v-puerta', 'puerta', '', B) + p('v-ventana v-ventana-atras', 'ventana', '', B);
+    + p('v-alero', 'alero', '', B) + p('v-techo-l', 'techo-l', '', B) + p('v-techo-s', 'techo-s', '', B) + p('v-teja', 'teja', sw(0.33), B) + p('v-poste', 'poste', sw(0.55), B) + p('v-puerta', 'puerta', '', B) + p('v-ventana v-ventana-atras', 'ventana', '', B);
   // (Campamento 53B) La bruma baja del pueblo: un jirón quieto DETRÁS de la fila de atrás (se pinta antes que ella), a la altura de
   // sus tejados: flota sobre la loma, no toca la terraza, la calle ni la plaza, y se deshace antes de los extremos del pueblo. Solo en
   // escritorio, donde el pueblo queda a la izquierda de la salida del sendero (en el teléfono y la tablet detrás de las casas están el
@@ -546,8 +618,9 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   const luzSuelo = `<path class="v-charco" d="${charcos.map(([x, y, r]) => elipse(x, y, r, r * 0.32)).join('')}"/><path class="v-charco v-charco-c" d="${charcos.map(([x, y, r]) => elipse(x, y, r * 0.5, r * 0.16)).join('')}"/>`;
   return `<g class="v-canton v-pueblo" aria-hidden="true">${p('v-calle', 'calle')}${p('v-plaza', 'plaza')}${p('v-plaza-borde', 'plaza-borde', sw(0.5))}${luzSuelo}${p('v-sombra', 'sombra')}${p('v-sombra v-sombra-perro', 'perro-sombra')}${bruma}${filaAtras}${maquiV}`
     + `${p('v-ig-lado', 'ig-lado')}${p('v-ig-frente', 'ig-frente')}${p('v-ig-torre', 'ig-torre')}${p('v-ig-relieve', 'ig-relieve')}${p('v-ig-torre-s', 'ig-torre-s')}${p('v-ig-atrio', 'ig-atrio')}${p('v-ig-atrio-s', 'ig-atrio-s')}${p('v-ig-cupula', 'ig-cupula')}${p('v-ig-moldura', 'ig-moldura', sw(0.45))}${p('v-ig-cruz', 'ig-cruz', sw(0.55))}`
-    + `${frentes}${p('v-alero', 'alero')}${p('v-techo-l', 'techo-l')}${p('v-techo-s', 'techo-s')}${p('v-teja', 'teja', sw(0.6))}${p('v-chimenea', 'chimenea')}${p('v-poste', 'poste', sw(0.55))}${kioskoV}`
+    + `${frentes}${p('v-alero', 'alero')}${p('v-techo-l', 'techo-l')}${p('v-hogar-cubierta', 'cubierta')}${p('v-techo-s', 'techo-s')}${p('v-teja', 'teja', sw(0.33))}${p('v-chimenea', 'chimenea')}${p('v-poste', 'poste', sw(0.55))}${kioskoV}`
     + `${p('v-puerta', 'puerta')}${p('v-ig-hueco', 'ig-hueco')}${p('v-ig-portal', 'ig-portal')}${p('v-ig-campana', 'ig-campana')}${p('v-ig-ventana', 'ig-ventana')}<path class="v-ventana" d="${A.ventana ?? ''}"/><path class="v-luz" d="${A.luz ?? ''}"/><path class="v-halo" d="${A.halo ?? ''}"${sw(4.2)}/>`
+    + p('v-persiana', 'persiana') + p('v-calado', 'calado')
     + `${mango}${fuegoV}${navidad}`
     + `${p('v-farol-poste', 'farol-poste', sw(0.55))}${p('v-farol-lampara', 'farol-lampara')}${p('v-farol-luz', 'farol-luz', sw(3.4))}`
     + `<path class="v-cordel" d="${cuerda}"${sw(0.3)}/>${foco.map((d, j) => `<path class="v-navidad v-foco v-foco-${j}" d="${d}"${sw(1.15)}/>`).join('')}${bandera.map((d, j) => `<path class="v-fiesta v-band v-band-${j}" d="${d}"/>`).join('')}`
@@ -640,6 +713,10 @@ export function llano(geo) {
  */
 export function campos({ borde, yAbajo, x0 = -6, x1, k = 1, vx, evitar = null, ancho = Infinity, techoPueblo = -Infinity, lago = null }) {
   const rnd = azar(83);
+  const semillas = azar(301), ramas = azar(532), hojas = azar(110);
+  let flores = '', espigas = '';
+  let ribazos = '', reflejos = '', cafeto = '', brotes = '', cerezas = '', mangos = '', mangoSol = '', fruta = '';
+  const plantas = azar(733);
   const tono = ['', '', '', ''];
   let surco = '', copa = '', copaL = '', tronco = '', loma = '';
   // Franjas que siguen el terreno (lomas suaves): cada franja ondula a su ritmo; entre una y otra, una hilera de árboles.
@@ -655,8 +732,62 @@ export function campos({ borde, yAbajo, x0 = -6, x1, k = 1, vx, evitar = null, a
       const arriba = curva(j, a, b).map(([x, y]) => [inclina(x, j), y]), abajo = curva(j + 1, a, b).map(([x, y]) => [inclina(x, j + 1), y]);
       const t = Math.floor(rnd() * 4);
       tono[t] += poli([...arriba, ...abajo.reverse()]);
+      // Bandas de sembrado en perspectiva. La luz cambia con el viento,
+      // pero las raíces se quedan entre las dos curvas de su parcela.
+      for (let x = a + 3 * k; x < b - 3 * k; x += (3 + 7 * semillas()) * k) {
+        const u = 0.12 + semillas() * 0.76;
+        const alto = yF(j + 1, x) - yF(j, x);
+        if (alto < 5 * k) continue;
+        const cx = inclina(x, j) * (1 - u) + inclina(x, j + 1) * u;
+        const cy = yF(j, x) + u * alto;
+        const h = (0.68 + 0.16 * j + 0.62 * hojas()) * k;
+        if (t === 0 || t === 1) {
+          // Dos hojas en el mismo plano que el seto y la flor a contraluz.
+          const tallo = cy + h;
+          copa += poli([[cx, tallo], [cx - 2 * h, cy - h], [cx - 0.5 * h, cy - 0.6 * h], [cx, cy], [cx + 2 * h, cy - 0.7 * h], [cx + h, cy + 0.7 * h]]);
+          flores += elipse(cx, cy - 0.82 * h, 0.93 * h, 0.84 * h);
+        } else {
+          // Al mover el sol, el brillo se desplaza por encima del surco.
+          espigas += poli([[cx - 1.8 * h, cy], [cx + 0.5 * h, cy - 2 * h], [cx, cy - 0.46 * h], [cx + 2.6 * h, cy - 1.32 * h], [cx + h, cy]]);
+        }
+      }
       // Surcos: en las parcelas aradas y en las de la época, rayas que siguen la loma.
       if (t >= 2) for (const s of [0.35, 0.7]) surco += `M${curva(j, a + 3 * k, b - 3 * k).map(([x, y]) => P([x + (x - vx) * 0.22 * (fr[j] + (fr[j + 1] - fr[j]) * s), y + (yF(j + 1, x) - y) * s])).join('L')}`;
+      // Hileras cortas de siembra que se abren hacia la cámara.
+      if (t < 2) {
+        for (let x = a + 6 * k; x < b - 3 * k; x += (8 + 3 * j) * k) {
+          const y = yF(j, x), alto = yF(j + 1, x) - y;
+          if (alto < 8 * k) continue;
+          const px = inclina(x, j), salida = inclina(x, j + 1) - px;
+          surco += `M${P([px + salida * 0.11, y + alto * 0.11])}q${P([salida * 0.6 - k, alto * 0.46])} ${P([salida * 0.8, alto * 0.77])}`;
+        }
+      }
+      // Las curvas de nivel se desplazan con el punto de fuga. Los dos tonos
+      // hacen legible la separación entre hileras, incluso en la estación seca.
+      const atajo = (x, q) => [inclina(x, j) + (inclina(x, j + 1) - inclina(x, j)) * q,
+        yF(j, x) + (yF(j + 1, x) - yF(j, x)) * q];
+      const altura = yF(j + 1, (a + b) / 2) - yF(j, (a + b) / 2);
+      if (altura > 9 * k) {
+        const n = Math.min(7, Math.max(2, Math.floor(altura / (4.7 * k))));
+        const cafe = j === 0 && (a < x0 + k || t === 1) || j === 1 && t === 3;
+        for (let i = 0; i < n; i++) {
+          const q = (i + .42) / n, h = (1.2 + (j + q) * .64) * k;
+          const trazo = curva(j, a + 2 * k, b - 2 * k).map(([x]) => atajo(x, q));
+          if (trazo.length < 2) continue;
+          const arriba = trazo.map(([x, y]) => [x + .3 * h, y - .55 * h]);
+          const abajo = trazo.map(([x, y]) => [x - .23 * h, y + .48 * h]);
+          ribazos += poli([...trazo, ...abajo.reverse()]);
+          reflejos += poli([...arriba, ...trazo.reverse()]);
+          if (!cafe || i % 2) continue;
+          for (let x = a + 4 * k; x < b - 2 * k; x += (6 + plantas() * 3) * k) {
+            const [u, fila] = atajo(x, q);
+            const v = fila + (plantas() - .5) * 1.6 * k, r = (1.26 + plantas() * 1.25 + j * .25) * k;
+            cafeto += elipse(u, v, 2.05 * r, r) + elipse(u - .65 * r, v - r * .54, r * .89, r);
+            brotes += elipse(u + r * .85, v - .55 * r, .94 * r, .62 * r);
+            if (plantas() < .65) cerezas += elipse(u + r * .36, v - .5 * r, .52 * k, .67 * k);
+          }
+        }
+      }
       // La milpa: la parcela de delante más ancha. (Pulido del paisaje bajo) Con `evitar` (el pueblo, [x0, x1]), primero las de delante
       // que quedan fuera de él y dentro de la pantalla; si no hay, una de la franja de atrás que quede entera por encima de sus tejados
       // (`techoPueblo`, al pie del bosque); si tampoco, no hay milpa en ese tamaño. Detrás de las casas, sus matas salían entre los
@@ -688,16 +819,43 @@ export function campos({ borde, yAbajo, x0 = -6, x1, k = 1, vx, evitar = null, a
       for (let x = x0 + rnd() * 20 * k; x < x1; x += (11 + rnd() * 16) * k) {
         if (rnd() < 0.3) continue;
         const cx = inclina(x, j), cy = yF(j, x) - 1 * k, r = (3 + rnd() * 1.8) * k * (0.8 + fr[j] * 0.35);
-        tronco += `M${P([cx, cy])}l0 ${f1(r * 1.1)}`;
-        copa += `M${P([cx - r, cy])}a${f1(r)} ${f1(r)} 0 1 0 ${f1(2 * r)} 0a${f1(r)} ${f1(r)} 0 1 0 ${f1(-2 * r)} 0Z`;
-        copaL += `M${P([cx - r * 0.1, cy - r * 0.95])}a${f1(r)} ${f1(r)} 0 0 1 ${f1(r * 1.05)} ${f1(r * 0.98)}a${f1(r * 0.7)} ${f1(r * 0.7)} 0 0 0 ${f1(-r * 1.05)} ${f1(-r * 0.98)}Z`;
+        const alto = ramas() > 0.68, lado = ramas() > 0.5 ? 1 : -1;
+        if (!alto && plantas() < .44) {
+          const copaY = cy - r * 1.45;
+          for (const [dx, dy, radio] of [[-.88, -.1, 1], [.75, -.28, 1.13], [0, -.99, .89]]) {
+            const u = cx + r * dx, v = copaY + r * dy, radioX = r * radio;
+            mangos += elipse(u, v, radioX, .98 * radioX);
+            mangoSol += elipse(u + .24 * r, v - r * .34, radioX * .72, radioX * .58);
+            fruta += elipse(u + .54 * r, v + r * .22, .2 * r, .32 * r);
+          }
+          tronco += poli([[cx - .72 * r, cy + r], [cx - .31 * r, cy - .32 * r], [cx - r, cy - r * 1.83],
+            [cx, cy - 1.26 * r], [cx + .78 * r, cy - 1.83 * r], [cx + .22 * r, cy - .29 * r], [cx + r, cy + r], [cx, cy + .5 * r]]);
+          continue;
+        }
+        const h = alto ? 2.15 : 1.18, pico = cy - (h - 1.2) * r;
+        tronco += `M${P([cx, cy + 1.1 * r])}L${P([cx, pico])}l${P([lado * r * 0.73, -0.77 * r])}`;
+        surco += `M${P([cx, cy + r])}l${P([-1.35 * r, 0.21 * r])}`;
+        // Unas copas se abren en abanico y otras suben en punta. El
+        // generador de ramas es independiente de las parcelas y la milpa.
+        const grupo = alto ? [[-0.43, -0.4, 0.68], [0.55, -0.15, 0.71], [0.04, -1.17, 0.79]]
+          : [[-0.78, -0.27, 0.73], [0.75, -0.1, 0.83], [-0.09, -0.79, 1.05]];
+        for (const [u, v, tam] of grupo) {
+          const px = cx + lado * u * r, py = pico + v * r, rx = r * tam, ry = rx * (alto ? 1.48 : 0.93);
+          copa += elipse(px, py, rx, ry);
+          copaL += elipse(px + r * 0.18, py - ry * 0.26, rx * 0.76, ry * 0.63);
+        }
       }
     }
   }
   // (Campamento 53A) Aquí no hay neblina: los velos del 22B (y el montículo que se probó en su lugar) quedaban montados sobre el pueblo.
   // La del valle va detrás de la montaña (arte-valle.js: marDeNiebla) y el pueblo se ve limpio delante de ella.
   const svg = tono.map((d, i) => `<path class="v-parc v-parc-${i}" d="${d}"/>`).join('') + `<path class="v-surco" d="${surco}" stroke-width="${f1(0.8 * k)}"/><path class="v-loma-campo" d="${loma}" stroke-width="${f1(1.1 * k)}"/>`
-    + `<path class="v-arbolito-tronco" d="${tronco}" stroke-width="${f1(0.9 * k)}"/><path class="v-arbolito" d="${copa}"/><path class="v-arbolito-l" d="${copaL}"/>`;
+    + `<path class="v-ribazo" d="${ribazos}"/><path class="v-ribazo-sol" d="${reflejos}"/>`
+    + `<path class="v-cafetal" d="${cafeto}"/><path class="v-brote" d="${brotes}"/><path class="v-cerezas" d="${cerezas}"/>`
+    + `<path class="v-vereda" d="${loma}" stroke-width="${f1(k * 3.1)}"/><path class="v-vereda-sol" d="${loma}" stroke-width="${f1(k * 1.3)}"/>`
+    + `<path class="v-espigas" d="${espigas}"/><path class="v-floracion" d="${flores}"/>`
+    + `<path class="v-arbolito-tronco" d="${tronco}" stroke-width="${f1(0.9 * k)}"/><path class="v-arbolito" d="${copa}"/><path class="v-arbolito-l" d="${copaL}"/>`
+    + `<path class="v-mango" d="${mangos}"/><path class="v-mango-sol" d="${mangoSol}"/><path class="v-mango-fruta" d="${fruta}"/>`;
   return { svg, milpa: evitar && mejor < 0 ? null : milpa };
 }
 
@@ -721,7 +879,10 @@ export function laderaBaja({ W, sy, by, L, R, pts = [], cajas = [], k = 1, sol =
   // Claros de pasto: manchas suaves (detrás de todo).
   for (let i = 0; i < 7; i++) {
     const v = 0.5 + rnd() * 0.5, y = sy + alto * v, x = xL(y) + (xR(y) - xL(y)) * (0.08 + rnd() * 0.84), a = (16 + rnd() * 22) * k * (0.6 + v * 0.6), b = a * 0.32;
-    claro += `M${f1(x - a)} ${f1(y)}Q${f1(x - a * 0.6)} ${f1(y - b * 1.3)} ${f1(x + a * 0.1)} ${f1(y - b)}Q${f1(x + a * 0.8)} ${f1(y - b * 0.9)} ${f1(x + a)} ${f1(y + b * 0.2)}Q${f1(x)} ${f1(y + b * 1.2)} ${f1(x - a)} ${f1(y)}Z`;
+    // Estratos diagonales que siguen la caída de la ladera.
+    const pasto = (u, v) => [x + u * a, y + (v - u * sol * 1.07) * b];
+    claro += poli([pasto(-1, 0.2), pasto(-0.3, -0.56), pasto(-0.53, -0.22), pasto(1, -0.38), pasto(0.12, 0.12), pasto(0.42, 0.17), pasto(-0.67, 0.43)]);
+    claro += poli([pasto(-0.3, 0.71), pasto(0.79, 0.28), pasto(0.1, 0.67)]);
   }
   // Bosquecillos: centros al azar en la mitad de abajo; cada uno, unos pinos alrededor.
   const pinos = [];
@@ -738,8 +899,9 @@ export function laderaBaja({ W, sy, by, L, R, pts = [], cajas = [], k = 1, sol =
   pinos.sort((a, b) => a[1] - b[1]);
   for (const [x, y, h] of pinos) {
     const w = h * 0.34;
-    pinoS += poli([[x, y - h], [x - w, y], [x, y + 0.6]]);
-    pinoL += poli([[x, y - h], [x + w, y], [x, y + 0.6]].map(([px, py]) => [x + (px - x) * sol, py]));
+    const rama = (lado) => [[0, 1], [0.51, 0.54], [0.25, 0.6], [0.79, 0.28], [0.38, 0.35], [1, 0], [0, 0.04]].map(([u, v]) => [x + lado * w * u, y - v * h]);
+    pinoS += poli(rama(-sol));
+    pinoL += poli(rama(sol));
     if (h > 11 * k) pinoF += poli([[x, y - h * 1.02], [x - w * 0.7, y - h * 0.32], [x + w * 0.7, y - h * 0.32]]);
   }
   // Peñas facetadas: la cara al astro, la de sombra y su techo.
@@ -812,4 +974,50 @@ export function primerPlano({ W, H, sitios = [], huecos = [], k = 1, forma = 'te
   return `<g class="v-primer" aria-hidden="true"><path class="v-pp-arbol" d="${arbol}"/><path class="v-pp-arbol-l" d="${arbolL}"/><path class="v-pp-mata" d="${mata}"/><path class="v-pp-mata-l" d="${mataL}"/>`
     + `<path class="v-pp-maguey" d="${maguey}"/><path class="v-pp-zacate" d="${zacate}"/><path class="v-pp-zacate-l" d="${zacateL}"/><path class="v-pp-flor v-sin-navidad" d="${flor}" stroke-width="${f1(2 * k)}"/>`
     + `<path class="v-navidad v-pascua" d="${pascua}"/><path class="v-navidad v-pascua-c" d="${pascuaC}" stroke-width="${f1(1.3 * k)}"/></g>`;
+}
+
+// 73 y 75 · Agrupar las dos orillas por material. Un solo trazo por tono,
+// aunque haya helechos en ambas esquinas. Troncos y hojas ceden ante la plaza.
+export function lindero({ W, H, huecos, k, forma }) {
+  const s = Math.min(2.7, k * (forma === 'esc' ? 1.22 : 1.06), W / 287, H / 404);
+  const d = new Map();
+  for (const l of [1, -1]) {
+    const x = (u) => (l === 1 ? 0 : W) + l * u * s;
+    const bajo = (u) => huecos.some(([a, b]) => a <= x(u) && x(u) <= b) ? .56 : 1;
+    const a = bajo(40), b = bajo(82);
+    const pinta = (c, p, dx = 0, dy = 0, kx = 1, ky = kx) => {
+      const puntos = p.map(([u, v]) => [x(dx + u * kx), H - (dy + v * ky) * s]);
+      d.set(c, (d.get(c) ?? '') + poli(puntos));
+    };
+    pinta('borde-oscuro', [[-5,20],[31,12],[58,8],[75,11],[98,5],[138,-1],[-5,-1]]);
+    pinta('loma-prado', [[-4,18],[12,21],[34,11],[21,10],[32,6],[3,12]]);
+    pinta('loma-prado', [[52,8],[70,12],[95,8],[123,0],[97,1],[101,3],[74,4]]);
+    pinta('pena', [[-11,19],[20,25],[31,19],[42,21],[56,9],[61,-4],[-6,-8]], 0, 8, 1, a);
+    pinta('pena-cara', [[9,21],[20,25],[31,19],[42,21],[56,9],[52,2],[34,12],[21,14],[19,6],[1,13]], 0, 8, 1, a);
+    pinta('pena-sol', [[-4,23],[17,27],[29,24],[31,19],[17,19],[9,15]], 0, 8, 1, a);
+    pinta('pena-sol', [[31,19],[42,21],[53,11],[44,15]], 0, 8, 1, a);
+    pinta('liquen', [[5,24],[19,28],[26,25],[17,24],[14,20]], 0, 8, 1, a);
+    pinta('liquen', [[30,17],[40,20],[45,17],[37,16],[37,12]], 0, 8, 1, a);
+    if (l === -1) {
+      pinta('corteza', [[-13,5],[10,12],[13,16],[16,16],[15,13],[24,14],[28,5],[0,-3]], 64, 7, b);
+      pinta('albura', [[-12,4],[13,12],[24,13],[12,10]], 64, 7, b);
+      d.set('albura', d.get('albura') + elipse(x(64 + 26 * b), H - s * (7 + 9.4 * b), 4.3 * b * s, 5.5 * b * s));
+      pinta('anillo-tronco', [[24,13],[28,9],[25,6],[26,9]], 64, 7, b);
+    }
+    for (const [u, v, r] of [[95,4,1],[116,1,.7],[71,6,.89]]) {
+      pinta('pena-sol', [[0,0],[3,4],[9,4],[13,0]], u, v, r);
+      pinta('pena', [[0,0],[13,0],[10,-2],[3,-2]], u, v, r);
+    }
+    for (const [u, v, r] of [[7,11,.95],[54,7,.72*a],[88,3,.54*b]]) {
+      pinta('fronda', [[0,-1],[-5,14],[-15,19],[-10,14],[-13,14],[-6,10],[-9,10],[-3,6]], u, v, r);
+      pinta('fronda', [[0,-1],[4,10],[15,14],[9,11],[13,10],[6,8],[10,7],[4,5]], u, v, r);
+      pinta('fronda-sol', [[0,-1],[-1,13],[5,26],[4,20],[7,22],[3,16],[6,17],[2,12],[5,13],[1,8]], u, v, r);
+    }
+    for (const [u, r] of [[l === 1 ? 63 : 39,b],[l === 1 ? 73 : 49,b*.7]]) {
+      pinta('seta-pie', [[-2,0],[-1,11],[1,11],[2,0]], u, 6, r);
+      pinta('seta', [[-7,10],[-3,16],[0,17],[4,16],[7,10],[0,9]], u, 6, r);
+    }
+    pinta('pasto', [[-8,9],[7,6],[9,12],[10,5],[28,9],[38,2],[55,5],[58,11],[59,4],[76,4],[75,9],[82,3],[97,4],[113,-1],[-5,-1]]);
+  }
+  return `<g class="v-lindero" aria-hidden="true">${Array.from(d, ([c, p]) => `<path class="v-${c}" d="${p}"/>`).join('')}</g>`;
 }

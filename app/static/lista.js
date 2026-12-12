@@ -1,3 +1,4 @@
+import { archivo } from './arte-archivo.js';
 import { agruparPorMes, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, entero, etiquetasUsadas, fechaCorta, fechaLarga, filtrarMovimientos, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, usd, usd0, usdSigno } from './lib.js';
 import { avisar } from './avisar.js';
 import { cargarCompras } from './datos.js';
@@ -204,7 +205,16 @@ export function pintarLista() {
     // Sin compras, el grande lee; si no se pudieron cargar, se rasca la cabeza (campamentos 26 y 27). Mientras carga, solo el texto.
     // (69 · 4) Mientras carga, el farolero viene andando con su luz (aparece solo si la carga se alarga: sin parpadeos).
     const ilu = !S.cargado ? `<i class="carga-oso" aria-hidden="true">${osito('farolero', { tam: 56 }).svg}</i>` : pose(S.errorCarga ? 'confundido' : 'lee', { tam: S.errorCarga ? 92 : 96, cumple: cumpleDeHoy() });
-    host.innerHTML = `<li class="vacio${ilu ? ' con-ilu' : ''}${!S.cargado ? ' cargando' : ''}">${ilu}${!S.cargado ? 'Cargando compras…' : S.errorCarga ? `<span class="vacio-t">${vozLibro() ? 'No se pudieron cargar las compras.' : 'No se pudieron cargar tus compras.'}</span><span class="vacio-que">Lo anotado sigue guardado en el libro; casi siempre es la conexión.</span><button type="button" class="secundario" id="l-reintentar">Volver a intentar</button>` : vozLibro() ? 'Aún no hay compras en el libro.' : 'Aún no hay compras. Anota la primera o importa un CSV.'}</li>`;
+    host.innerHTML = `<li class="vacio${ilu ? ' con-ilu' : ''}${!S.cargado ? ' cargando' : ''}">${ilu}${!S.cargado ? 'Cargando compras…' : S.errorCarga ? `<span class="vacio-t">${vozLibro() ? 'No se pudieron cargar las compras.' : 'No se pudieron cargar tus compras.'}</span><span class="vacio-que">Lo anotado sigue guardado en el libro; casi siempre es la conexión.</span><button type="button" class="secundario" id="l-reintentar">Volver a intentar</button>` : ''}</li>`;
+    if (S.cargado && !S.errorCarga) {
+      const inicio = host.firstElementChild;
+      inicio.classList.add('primera-pagina');
+      inicio.insertAdjacentHTML('beforeend', esAdmin() ? `<strong>Aún no hay compras</strong>
+        <span>Con tu primera compra crecerá un pino en el valle.</span>
+        <button class="secundario" type="button" id="l-iniciar">Anotar primera compra</button>
+        <button class="enlace" type="button" id="l-importar">Importar desde CSV</button>` :
+        '<strong>Aún no hay compras en el libro.</strong>');
+    }
     $('ver-todas').hidden = true;
     $('l-ctl').hidden = true;
     $('l-col').hidden = true;
@@ -229,7 +239,7 @@ export function pintarLista() {
   const filas = vistos.slice(0, F.limite);
   $('l-col').hidden = !(S.precio && filas.some((m) => m.tipo === 'compra')); // «desde entonces»: solo si alguna fila lleva su porcentaje
   const html = [];
-  if (!filas.length) html.push('<li class="vacio">Nada coincide con esos filtros.</li>');
+  if (!filas.length) html.push(`<li class="vacio con-ilu primera-pagina">${archivo('buscar')}<strong>Nada coincide con esos filtros.</strong><button class="secundario" id="l-sin-filtros" type="button">Ver todos los movimientos</button></li>`);
   else if (F.orden === 'recientes' || F.orden === 'antiguas') {
     // Encabezado de cada mes con el resumen del mes entero (no solo de lo que cabe en este tramo).
     // Bitácora (rediseño Fable): cada mes lleva su cota, la altitud (el saldo) con que cerró.
@@ -344,6 +354,13 @@ async function verificarTx() {
   await Promise.all([trabajador(), trabajador()]); // de dos en dos, para ser amable con el nodo
 }
 $('lista').addEventListener('click', async (e) => {
+  if (e.target.closest('#l-iniciar') && esAdmin()) { abrirHoja(); return; }
+  if (e.target.closest('#l-importar') && esAdmin()) {
+    $('cuenta-btn').click();
+    $('dc-datos-btn').click();
+    return;
+  }
+  if (e.target.closest('#l-sin-filtros')) { $('l-limpiar').click(); return; }
   if (e.target.closest('#l-reintentar')) { e.target.closest('#l-reintentar').disabled = true; cargarCompras(); return; } // (69 · 74) el camino claro: qué pasó y un botón
   const cp = e.target.closest('.f-copiar');
   if (cp) { avisar((await copiarTexto(cp.dataset.txid)) ? 'TXID copiado' : 'No se pudo copiar el TXID', null, true); return; }

@@ -1,9 +1,9 @@
-import { btc, entero, fechaCorta, novedades, pct, usd, usdSigno } from './lib.js';
+import { avanceEnTexto, btc, entero, fechaCorta, novedades, pct, usd, usdSigno } from './lib.js';
 import { ofrecerAvisos } from './cuenta.js';
 import { enTV } from './tv.js';
 import { pose } from './arte-osos-poses.js';
 import { $, R, S, api } from './estado.js';
-import { cumpleDeHoy, progresoEtapa } from './pintar.js';
+import { cumpleDeHoy } from './pintar.js';
 import { nombreMeta, rachaTxt } from './reportes.js';
 
 // ------------------------------------------------------------- novedades
@@ -13,7 +13,7 @@ const dNov = $('d-novedades');
 export let novedadesMostradas = false;
 export function pintarNovedades() {
   // Espera al precio (o a su error) para poder decir cuánto vale; pintar() vuelve a llamar cuando llega.
-  if (novedadesMostradas || S.rol !== 'lector' || !S.cargado || S.visto === undefined || !(S.precio || S.errorPrecio) || dNov.open || enTV()) return;
+  if (novedadesMostradas || S.rol !== 'lector' || !S.cargado || S.visto === undefined || !(S.precio || S.errorPrecio) || dNov.open || enTV() || $('d-privado').open) return;
   novedadesMostradas = true;
   const n = novedades(R.items, S.visto);
   if (!n) return;
@@ -34,7 +34,7 @@ export function pintarNovedades() {
     filas.push(['Ganancia', `${usdSigno(R.gan)}${R.pct == null ? '' : ` (${pct(R.pct)})`}`]);
     if (R.nVentas) filas.push(['Ya realizada', usdSigno(R.realizada)]);
   }
-  filas.push(['Avance', `${Math.floor(Math.max(0, Math.min(1, progresoEtapa())) * 100)}% del camino a ${nombreMeta(R.etapa)}`]);
+  filas.push(['Avance', `Etapa de ${nombreMeta(R.etapa)} · ${avanceEnTexto(R.sats, R.etapa, R.etapaPrev)}`]);
   if (R.racha) filas.push(['Racha', `${rachaTxt(R.racha)} ${R.racha === 1 ? 'seguida' : 'seguidas'}`]);
   const dl = $('nov-resumen');
   dl.textContent = '';
@@ -51,6 +51,12 @@ export function pintarNovedades() {
   dNov.showModal();
   if (!osos.hidden && dNov.scrollHeight > dNov.clientHeight + 1) { osos.hidden = true; osos.textContent = ''; }
 }
+// Al recargar con la cubierta, una bienvenida invisible en la capa modal
+// bloquearía «Volver al libro». Guardamos las novedades hasta abrirlo.
+$('d-privado').addEventListener('close', () => {
+  pintarNovedades();
+  ofrecerAvisos();
+});
 $('nov-ok').addEventListener('click', () => dNov.close());
 dNov.addEventListener('close', async () => {
   try { S.visto = (await api('/api/visto', { metodo: 'POST', cuerpo: {} })).visto; } catch { /* sin red: saldrá otra vez */ }

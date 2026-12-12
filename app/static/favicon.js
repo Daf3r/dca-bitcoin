@@ -5,6 +5,6 @@ export function pintarFavicon(sats) {
   const enlace = document.querySelector('link[rel="icon"]');
   const fase = window.libroCielo?.faseLunar?.();
   if (!enlace || typeof fase !== 'number') return;
-  const nombre = `/icon-${sats >= 1e8 ? 'oro' : 'luna'}-${Math.round(fase * 8) % 8}.svg`;
+  const nombre = `/icon-${sats >= 1e8 && !document.documentElement.hasAttribute('data-discreto') ? 'oro' : 'luna'}-${Math.round(fase * 8) % 8}.svg`;
   if (enlace.getAttribute('href') !== nombre) enlace.setAttribute('href', nombre);
 }

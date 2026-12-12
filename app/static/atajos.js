@@ -22,6 +22,11 @@ document.addEventListener('keydown', (e) => {
   if (!hoja.hidden || document.querySelector('dialog[open]')) return;
   if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
   const tecla = e.key.length === 1 ? e.key.toLowerCase() : '';
+  if (tecla === 'p' && !document.documentElement.hasAttribute('data-tv')) {
+    e.preventDefault();
+    $('s-ocultar').click();
+    return;
+  }
   if (tecla === 'a' && esAdmin()) { e.preventDefault(); abrirHoja(); } else if (tecla === 't') { e.preventDefault(); siguienteTema(); } else if (tecla === 'u') { e.preventDefault(); $('s-saldo-v').click(); } else if (tecla === '/' && !$('l-ctl').hidden) {
     e.preventDefault();
     $('l-buscar').focus();

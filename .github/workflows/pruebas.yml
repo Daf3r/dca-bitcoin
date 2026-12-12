@@ -156,9 +156,21 @@ jobs:
           if-no-files-found: ignore
 
   rendimiento:
-    name: Rendimiento (Lighthouse y banco de la escena)
+    # Cada prueba publica su registro en cuanto termina. La apertura se mide
+    # en una máquina sin el banco y ambas mitades del banco son obligatorias.
+    name: Rendimiento (${{ matrix.prueba }})
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - prueba: Lighthouse
+            parte: ""
+          - prueba: Escena 1/2
+            parte: "1/2"
+          - prueba: Escena 2/2
+            parte: "2/2"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -174,10 +186,14 @@ jobs:
           cache-dependency-path: tests/package-lock.json
       - run: npm ci --prefix tests
       - run: npx --prefix tests playwright install --with-deps chromium
-      - name: Banco de la escena (topes de nodos y animaciones a la vista por capa; los fps solo informan)
-        run: node tests/banco_rendimiento.mjs
       - name: Lighthouse en la entrada y en la app (umbrales holgados)
+        if: matrix.parte == ''
         run: node tests/rendimiento_lighthouse.mjs
+      - name: Banco de la escena (topes de nodos y animaciones a la vista por capa; los fps solo informan)
+        if: matrix.parte != ''
+        env:
+          PARTE_BANCO: ${{ matrix.parte }}
+        run: node tests/banco_rendimiento.mjs
 
   imagen:
     name: Imagen de Docker

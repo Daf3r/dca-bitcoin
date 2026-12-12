@@ -1,5 +1,7 @@
 # Campamento 44 · Lluvia y verano
 
+El [campamento 88](88-rendimiento-del-valle.md#lluvia-por-grupos) agrupa la lluvia en cinco ritmos. Las mediciones de esta página corresponden al campamento 44.
+
 Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md). Antes: [43](43-temporadas-del-pueblo.md) (los turnos de temporada `tp-…`: el mismo patrón), [46](46-luna-y-estrellas.md) (`COSTUMBRES` y el halo de la luna), [01](01-efectos-cielo-atmosfera.md) y [12](12-el-salvador-en-la-escena.md) (la llovizna de la tarde, la época seca y la lluviosa), [28](28-segun-el-momento.md) (el paraguas de los osos de la interfaz), [47](47-los-osos-de-la-cumbre.md) y [48](48-tu-con-mas-gestos.md) (el paraguas de la cumbre y el capote de «Tú»), [30](30-hacer-sitio.md) y [38b](38b-pulido-integral.md). El plan: [39-50-la-vida-del-valle-plan.md](39-50-la-vida-del-valle-plan.md). Las ideas: `docs/pulido-visual/vida-del-valle/ideas_v4.py` (ids 165, 166, 167 y 171); las poses `paraguas`, `hojaHuerta` y `oseznoSalta`, de `prototipo-vida4.patch`, y los charcos (`charcos3`), de `prototipo-vida5.patch`, tal cual.
 
 **Alcance (decidido por el dueño el 26 nov 2026)**: solo la parte de Opus, las ideas 165, 166, 167 y 171. **168 (el nubarrón), 169 (el cielo de cada mes) y 170 (los meses en flor) son de Fable** (colores y arte nuevo): no se tocaron; están en [65-arte-para-fable.md](65-arte-para-fable.md).

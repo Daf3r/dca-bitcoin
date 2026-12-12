@@ -1,5 +1,7 @@
 # Libro DCA (autoalojado)
 
+[Roadmap de Expedición · campamentos 72 a 88](docs/expedicion.md)
+
 Registro de compras DCA de Bitcoin con precio en vivo. Flask + SQLite en tu servidor, detrás de Caddy y Cloudflare, con login propio por persona.
 
 Tu saldo en sats es una montaña que subes compra a compra: la cabecera es un paisaje que sigue la hora de El Salvador, con un campamento en cada potencia de 10 (100k, 1M, 10M…; la cima es siempre la siguiente, y al llegar la montaña se rehace con otra) y una celebración cuando cruzas una etapa. Debajo, el precio de BTC con tus compras marcadas y tu costo promedio, y reportes: constancia semanal, año por año, tu mejor y peor precio y «Tu historia», con cada etapa y su fecha. Anotas escribiendo solo los sats que recibiste, con el teclado numérico del teléfono (los dólares se calculan con el precio de ese día; si quieres, los escribes exactos); al tocar un movimiento de la lista se abre su comprobante, y desde ahí quien anota lo edita o lo anula. Importar y exportar CSV está en «Tu cuenta → Tus datos». Funciona igual de bien en el teléfono y en el PC.

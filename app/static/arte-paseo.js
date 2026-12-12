@@ -1,0 +1,196 @@
+// 79 · Cuatro vistas a pie de calle. Los colores de la casa son los
+// mismos del primer tejado y fachada del pueblo en la portada.
+import { pose } from './arte-osos-poses.js';
+import { motivo } from './arte-almanaque.js';
+
+const repetir = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
+const oso = (x, y, h, nombre) => `<g transform="translate(${x} ${y})">${pose(nombre, { tam: h, plantar: false })}</g>`;
+
+function cielo(crece) {
+  return `<defs>
+    <linearGradient id="pu-luz" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="var(--pu-cielo)"/><stop offset=".62" stop-color="var(--pu-fondo)"/>
+    </linearGradient>
+    <radialGradient id="pu-oro"><stop stop-color="#fff9a4"/><stop offset="1" stop-color="#ffb666" stop-opacity="0"/></radialGradient>
+    </defs>
+    <path fill="url(#pu-luz)" d="M0 0H400V230H0Z"/>
+    <circle fill="url(#pu-oro)" cx="314" cy="48" r="66"/>
+    <circle fill="#fff5b7" cx="314" cy="48" r="22"/>
+    <path class="pu-estrella" fill="#fffef6" d="${repetir(36,i => `M${(i*93)%402} ${6+(i*i*53)%58}l1-2 1 2-1 2Z`)}"/>
+    <path class="pu-nubes" fill="#fffae4" d="M-22 41q10-14 25-9q16-24 36-9q15-2 21 9q22-1 30 9ZM228 56q7-9 20-10q14-22 38-4q14-4 18 7q16-2 22 7Z"/>
+    <path fill="var(--pu-lejos)" d="M-10 95L39 52L53 61L94 48L102 53L130 41L166 58L185 52L221 73L261 64L301 86L364 49L410 82V133H-10Z"/>
+    <path fill="var(--pu-monte)" d="M-10 107L65 75L116 86L148 68L183 30L191 28L196 20L240 66L268 75L298 97L380 64L420 103V152H-10Z"/>
+    <path fill="var(--pu-roca)" d="M196 20L187 62L198 50L180 88L219 67L215 55L240 66ZM65 75L44 98L105 83Z"/>
+    <path fill="#ffeecf" d="M159 56L183 30L191 28L196 20L230 56L207 41L199 50L195 36L177 51L181 40Z"/>
+    <path fill="#173c45" d="${repetir(42,i=>`M${i*10} ${88 - Math.round(10*Math.sin(i*.6))}l6 16h-3l7 17h-20l7-17h-3Z`)}"/>
+    <path fill="var(--pu-verde)" d="M0 93Q53 82 125 105T250 100T400 84V230H0Z"/>
+    <g class="pu-lomas">${repetir(crece, i=>`<g transform="translate(${108+i*34} ${117-i%3*7}) scale(.37)">${casa(i%2?'#f1bf6d':'#f1dfbf', '#c35640')}</g>`)}</g>
+    <path fill="var(--pu-plaza)" d="M0 156Q84 109 229 127Q306 126 400 158V230H0Z"/>
+    <path fill="var(--pu-tierra)" d="M0 188Q55 169 147 176T344 174L400 168V230H0Z"/>
+    <path fill="#714338" opacity=".29" d="${repetir(24,i=>`M${(i*83)%390} ${180+(i*i*17)%50}l8-1 7 2-13 2Z`)}"/>`;
+}
+
+function casa(pared, teja, clase = '') {
+  // Base de 106 unidades, a la altura de la acera.
+  return `<path fill="#473942" d="M-4-62L78-78L103-65V-4L82 0H0Z"/>
+    <path class="${clase}" fill="${pared}" d="M0 0V-61H83V0Z"/>
+    <path fill="#44273d" opacity=".24" d="M0-59H83V-37L60-48H0ZM0-7H83V0H0Z"/>
+    <path fill="#292b36" d="M33 0V-27A10 10 0 0 1 53-27V0Z"/>
+    <path fill="#86503c" d="M36-2V-27A7 7 0 0 1 50-27V-2Z"/>
+    <path fill="#edbe72" d="M38-21V-23H48V-21ZM38-17H41V-14H38Z"/>
+    <path fill="var(--pu-ventana)" stroke="#653d36" stroke-width="3" d="M9-35H25V-15H9ZM61-35H77V-15H61Z"/>
+    <path fill="#f3d5b5" d="${[9,61].map(x=>`M${x}-35h6l-4 12 3 8h-5Zm16 0h-6l4 12-3 8h5Z`).join('')}"/>
+    <path fill="#6e3833" d="M-5-50V-57H86L108-69L105-61L86-49ZM8-14H26V-11H8ZM60-14H78V-11H60Z"/>
+    <path fill="${teja}" d="M-7-54L13-80H108L86-54Z"/>
+    <path fill="none" stroke="#512f3c" stroke-width="1.8" opacity=".42" d="${repetir(10, i=>`M${i*9.3-2}-54l20-26`)}"/>
+    <path fill="#fff1ba" opacity=".5" d="M12-82H109L106-78H10Z"/>
+    <path fill="#693c33" d="M75-72V-93H84V-72ZM72-91V-96H87V-91Z"/>`;
+}
+
+function arbol(x, y, k, flor = false) {
+  const rosa = flor && document.documentElement.dataset.flor === 'maquilishuat';
+  return `<g transform="translate(${x} ${y}) scale(${k})">
+    <path fill="#623f31" d="M-16 1L-6-5L-4-41L-24-66L0-50L18-76L7-42L4-8L18 0Z"/>
+    <path fill="#af6943" d="M-3 0L0-45L18-65L4-43L2-9Z"/>
+    <g class="pu-copa">
+      <path fill="${rosa?'#ad494e':'#165144'}" d="M-46-61Q-66-87-35-94Q-29-122-8-112Q14-135 33-103Q57-104 51-81Q67-52 33-53Q20-39 5-57Q-8-46-21-57Q-38-48-46-61Z"/>
+      <path fill="${rosa?'#ff9085':'#3e8a50'}" d="M-51-76Q-57-90-35-94Q-29-122-8-112Q14-135 33-103Q57-104 51-81Q42-72 26-78Q9-60-9-74Q-24-65-36-79Z"/>
+      <path fill="${rosa?'#ffd599':'#afd55b'}" d="${repetir(19,i=>`M${-37+(i*23)%75} ${-105+i*i*7%37}l4-5 2 5-3 3Z`)}"/>
+    </g></g>`;
+}
+
+function plaza() {
+  const lluvia = document.documentElement.matches('[data-lluvia][data-tarde]');
+  return `<g class="pu-edificios">
+    <g transform="translate(-13 150) scale(.96)">${casa('#ffcc80','#cf5835')}</g>
+    <g transform="translate(299 154) scale(.85)">${casa('#74bcac','#e77c48')}</g>
+    <path fill="#e9cf9e" d="M123 144V50H159V144Z"/>
+    <path fill="#956849" d="M145 144V52H159V144Z"/>
+    <path fill="#f5e9cb" d="M130 144V84H151Q165 80 170 66L181 58L193 66Q200 80 211 84H223V144Z"/>
+    <path fill="#266479" d="M119 53L128 39L134 35L140 40L147 53Z"/>
+    <path fill="#f5e9cb" d="M119 50H151V55H119ZM114 80H155V85H114Z"/>
+    <path fill="#15303c" d="M125 75V66A9 9 0 0 1 143 66V75ZM166 144V123A16 16 0 0 1 198 123V144Z"/>
+    <circle fill="var(--pu-ventana)" cx="181" cy="89" r="7"/>
+    <path fill="#ffc34d" class="pu-campana" d="M126 73L129 64Q134 56 139 64L142 73H136L134 76L132 73Z"/>
+    <path fill="none" stroke="#492e32" stroke-width="2" d="M134 38V25M128 30H140M181 62V46M175 52H187"/>
+    ${arbol(263,149,.85,true)}
+    <path fill="#4b302a" d="M219 153H310V157H219ZM220 135H308V147H220ZM226 143H231V166H226ZM295 144H301V166H295Z"/>
+    <path fill="#d19555" d="M216 151H309L312 154H218ZM219 134H309V138H219Z"/>
+    <path fill="#674030" d="M289 160V90H295V160ZM378 159V90H384V159Z"/>
+    <path fill="#cb5431" d="M273 100L303 79H381L405 100Z"/>
+    <path fill="#ffb265" d="M275 99H400V103H275Z"/>
+    </g>
+    <path fill="#695554" d="M34 161Q20 187 110 187Q188 187 179 161Z"/>
+    <ellipse cx="107" cy="162" rx="74" ry="16" fill="#ffe1a0"/><ellipse cx="107" cy="162" rx="66" ry="12" fill="#318f97"/>
+    <path fill="#98583c" d="M89 163L101 146V127L83 119H130L112 128V147L124 163Z"/>
+    <path fill="#f6c176" d="M96 159L103 146V128H110V146L116 159ZM80 117H132V122H80Z"/>
+    <g class="pu-fuente" fill="none" stroke="#bcfffa" stroke-width="3" stroke-linecap="round">
+      <path d="M106 116C82 84 65 107 67 151M106 116C129 86 144 105 145 153M106 115V96"/>
+      <path class="pu-chorro" d="M50 159l-3-4m14 4l2-5m81 7l-3-7m12 4l4-6"/>
+    </g>
+    ${lluvia ? oso(297,109,51,'saludan') : oso(215,130,73,'saludan')}`;
+}
+
+function mercado() {
+  return `<g class="pu-edificios">
+    ${['#ef9461','#6bc2ab','#ffcf7d'].map((c,i)=>`<g transform="translate(${i*134-3} 159) scale(1.32 1.15)">${casa(c,'#ae4933')}</g>`).join('')}
+    ${[0,134,268].map((x,i)=>`<g transform="translate(${x} 85)">
+      <path fill="#513834" d="M7 0V-23H105V0Z"/>
+      <text text-anchor="middle" fill="#ffe8aa" font-size="13" font-weight="700" x="56" y="-7">${['PUPUSAS','CAFÉ','TIENDA'][i]}</text>
+      <path fill="${['#df503e','#157473','#da8035'][i]}" d="M2 0H111L119 20H-5Z"/>
+      <path fill="#ffedba" d="${repetir(5,j=>`M${5+j*22} 0h11l${j*3-5} 20h-12Z`)}"/>
+    </g>`).join('')}</g>
+    <g transform="translate(22 132)">
+      <path fill="#854635" d="M0 14H74V50H0Z"/>
+      <path fill="#322a31" d="M-6 8H80V19H-6Z"/>
+      ${repetir(3,i=>`<ellipse fill="#ffd798" cx="${i*23+14}" cy="7" rx="10" ry="4"/><path fill="#b16532" d="M${i*23+7} 6l4-1 2 2-3 1Zm9 1h3l-1 2h-3Z"/>`)}
+      <path class="pu-vapor" fill="none" stroke="#ffffdb" stroke-width="3" stroke-linecap="round" d="M16 0q8-7 0-12t2-10M41-2q8-7 0-13M60-4q8-5 0-11"/>
+    </g>
+    ${oso(148,111,90,'mochila')}
+    <path fill="#74362a" d="M253 151H385V183H253Z"/>
+    <path fill="#ef9a52" d="M249 149H389V159H249ZM254 164H384V171H254Z"/>
+    ${repetir(13,i=>`<circle fill="${['#f5513d','#ffbf44','#78bd52'][i%3]}" r="7" cx="${261+(i%9)*14}" cy="${i<9?147:134}"/>`)}
+    <path fill="#863c27" d="M86 170H146V176H86ZM94 175H99V190H94ZM135 175H140V190H135Z"/>
+    <g transform="translate(103 154) scale(.78)">
+      <path fill="#f6deb7" d="M0 0H28V9Q28 22 14 22T0 11ZM26 0Q44 8 26 15V11Q36 8 26 4Z"/>
+      <ellipse cx="14" rx="14" ry="4" fill="#57291f" stroke="#ffe0ad" stroke-width="2"/>
+      <path class="pu-vapor" d="M14-5Q25-12 14-19T16-35" stroke="#fff7e5" stroke-width="3" fill="none"/>
+    </g>`;
+}
+
+function escuela() {
+  return `<g class="pu-edificios">
+    <g transform="translate(5 155) scale(1.6 1.32)">${casa('#ffe59d','#ba4636')}</g>
+    <path fill="#f7d8a8" d="M79 47L104 33L126 47V73H79Z"/>
+    <path fill="#8d322b" d="M71 49L104 27L136 49L129 52L104 36L76 52Z"/>
+    <path fill="#23535a" d="M91 72V58A12 12 0 0 1 115 58V72ZM14 74H129V94H14Z"/>
+    <text x="71" y="88" fill="#fff2c8" text-anchor="middle" font-size="14" font-weight="700">ESCUELA</text>
+    <path class="pu-campana" fill="#ffb74d" d="M93 68L96 59Q102 49 110 59L113 68Z"/>
+    <path fill="#f1d6ab" d="M273 144L288 65H331L346 144Z"/>
+    <path fill="#9c5133" d="M309 36L278 72H340ZM300 144V125A9 9 0 0 1 318 125V144Z"/>
+    <g transform="translate(309 83)"><g class="pu-aspas">
+      ${repetir(4,i=>`<g transform="rotate(${i*90})">
+        <path fill="#ffedbe" stroke="#a96143" stroke-width="1.5" d="M1-18L15-22V-58H1Z"/>
+        <path fill="none" stroke="#723f2f" stroke-width="3" d="M0 0V-61M1-32H14M1-46H14"/>
+      </g>`)}
+      <circle fill="#e79846" stroke="#673931" stroke-width="3" r="7"/></g></g>
+    ${arbol(184,166,.96)}
+    <path fill="#653629" d="M218 113H267V182H218Z"/>
+    <path fill="#aa6b3e" d="M211 116L242 91L274 116ZM219 144H267V148H219ZM225 166H230V189H225ZM255 166H260V189H255Z"/>
+    ${repetir(2,j=>repetir(7,i=>`<path fill="${['#ffd071','#71cdbb','#f39984','#d0dec2'][(i+j)%4]}" d="M${223+i*5.7} ${142+j*24}v-${14+(i*i+j)%6}h4v${14+(i*i+j)%6}Z"/>`))}
+    </g>
+    ${oso(125,124,84,'lee')}`;
+}
+
+function mascota(cual) {
+  const gato = cual === 'gato', color = gato ? '#faab5a' : '#bf6c38';
+  return `<g transform="translate(222 184)">
+    <ellipse fill="#3c2639" opacity=".32" rx="24" ry="4"/>
+    <path class="pu-cola" stroke="${color}" stroke-width="7" stroke-linecap="round" fill="none" d="M7-4Q29-5 24-22"/>
+    <path fill="${color}" d="M-14 0Q-7-5-9-24L6-26Q24 3 8 0Z"/>
+    <path fill="#ffe2b2" d="M-7-17L0-2H-6Z"/>
+    <path fill="${color}" d="${gato?'M-20-29V-44L-9-37H1L12-44V-27':'M-18-31Q-10-41 0-35L10-29'}Q12-18-4-17Q-20-16-20-29Z"/>
+    ${gato?'':'<path fill="#7e4030" d="M-15-36Q-31-36-25-17Q-16-13-15-36ZM0-35Q12-43 14-20Q5-16 0-35Z"/>'}
+    <path fill="#361f2b" d="M-8-25H-3L-5-22Z"/>
+    <path stroke="#2f2a32" stroke-linecap="round" stroke-width="3" d="M-12-28v1M0-28v1"/>
+    <path stroke="#138785" stroke-width="4" d="M-12-16L7-17"/>
+  </g>`;
+}
+
+function hogar(o, crece, familia) {
+  return `<g class="pu-edificios">
+    ${arbol(28,135,1)}${arbol(352,162,1.11,true)}
+    <g transform="translate(86 161) scale(2.12 1.4)">${casa('var(--pu-pared)','var(--pu-teja)')}</g>
+    <path fill="#c8ab80" d="M156 157H198L248 230H120Z"/>
+    <path fill="none" stroke="#f5e2bd" stroke-width="6" d="M149 177H207M160 193H196M144 213H214"/>
+    <path fill="#654335" d="M67 138H74V184H67Z"/>
+    <path fill="#a8392b" d="M50 147V134Q50 124 57 124H82Q90 124 90 134V147Z"/>
+    <path fill="#ff7451" d="M50 147V134Q59 115 68 134V147Z"/>
+    <path stroke="#582934" stroke-width="3" d="M54 135H65"/>
+    <path fill="#ffdd75" d="M75 138V114H88V121H78V138Z"/>
+    ${o.jardin === 'huerto' ? '<path fill="#784b30" d="M-10 212L5 173H110L146 212Z"/>' : ''}
+    ${repetir(5+crece,i=>`<g transform="translate(${i*16+6} ${186+13*(i%2)})">
+      <path fill="#347151" d="M0 6Q-14-4-14-17Q-4-16 0-3Q0-12 10-17Q13-5 0 6Z"/>
+      <path fill="${o.jardin === 'huerto' ? '#fc5e3c' : i%2?'#ffc850':'#ff89a1'}" d="${o.jardin === 'huerto'?'M-7-9a7 7 0 1 0 14 0a7 7 0 1 0-14 0':'M-6-19L-2-18L0-24L3-19H8Q3-6-6-19Z'}"/>
+    </g>`)}
+    ${familia?'<path fill="#8d302d" d="M162 137Q149 129 162 125Q174 128 162 137Z"/><path fill="#ffcb4e" d="M197 137Q182 129 197 125Q211 128 197 137Z"/>':''}
+    </g>
+    ${mascota(o.amigo)}${oso(259,119,87,'sobre')}`;
+}
+
+export function calle(pagina, o, crece, familia, acto) {
+  const escena = [plaza, mercado, escuela, hogar][pagina];
+  return `<svg viewBox="0 0 400 230" aria-hidden="true" focusable="false">
+    ${cielo(crece)}
+    ${escena(o, crece, familia)}
+    ${acto ? `<g class="pu-fiesta" transform="translate(177 193) scale(.63)">${motivo(acto)}</g>` : ''}
+    <path class="pu-sombra" fill="#202348" opacity=".26" d="M0 0H400V230H0Z"/>
+    <g transform="translate(372 190)">
+      <path fill="#183538" d="M-2 0V-80H2V0ZM-6 0L-4-13H4L6 0ZM-8-81V-102H8V-81ZM-13-102L0-116L13-102Z"/>
+      <path fill="var(--pu-ventana)" d="M-6-84V-99H6V-84Z"/>
+      <circle class="pu-farol" cy="-91" r="35" fill="url(#pu-oro)"/>
+    </g>
+    <path fill="#15453e" d="M0 230V201L20 218L15 200L33 221L51 219L84 230ZM297 230L337 222L350 210L349 219L364 211L382 215L394 193L393 210L400 202V230Z"/>
+    <path fill="#fa9e4e" d="M39 219l-4-7 5 2 3-4 2 5ZM362 219l-4-7 5 2 3-4 2 5ZM381 221l-4-7 5 2 3-4 2 5Z"/>
+  </svg>`;
+}

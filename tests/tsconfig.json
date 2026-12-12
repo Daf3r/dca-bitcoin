@@ -13,5 +13,5 @@
     "lib": ["ES2023", "DOM"],
     "skipLibCheck": true
   },
-  "include": ["../app/static/lib.js"]
+  "include": ["../app/static/lib.js", "../app/static/analisis.js"]
 }

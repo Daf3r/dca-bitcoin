@@ -1,11 +1,17 @@
 import { $, R, S } from './estado.js';
 import { pose } from './arte-osos-poses.js';
-import { corrimientoReloj, derivaTele, dibujosListos, entero, fechaCorta, fechaEscrita, horaSV, hoyISO, medianocheSV, modoTele, muestrasSismo, rejilla, riel, sitioLibre, tarjetaFiesta, textoReloj, usd } from './lib.js';
+import { chocan, corrimientoReloj, derivaTele, dibujosListos, entero, fechaCorta, fechaEscrita, hoyISO, medianocheSV, modoTele, muestrasSismo, rejilla, riel, sitioLibre, tarjetaFiesta, textoReloj, usd } from './lib.js';
 import { sismografo } from './arte.js';
 import { sinMovimiento } from './movimiento.js';
 import { pintarMontana } from './pintar.js';
 import { dibujoDe } from './historia.js';
+import { preferenciaCronista } from './anuario.js';
+import { paginasSala, laminaSala } from './sala.js';
 import { caminoTV, cargarRed, girarFechaTV, pintarRed } from './red.js';
+
+import { CLAVE_DUERME, horaReloj, teleDuermeActiva } from './reloj-tv.js';
+
+export { horaReloj, teleDuermeActiva };
 
 // Modo pantalla grande (idea 59): la montaña, el saldo y el último movimiento a pantalla completa, con letra grande y sin controles,
 // para dejar la app en un televisor de casa. Se entra desde «Tu cuenta» o abriendo la dirección con `#tv` (el televisor inicia sesión una
@@ -42,6 +48,7 @@ function pintarSismo() {
 let fiestaTimer = 0;
 export function fiestaTV(antes, despues, sats) {
   const t = tarjetaFiesta(antes, despues, sats);
+  dejarSala();
   ocultarMarco(true); // una compra nueva siempre gana al marco de la historia
   const caja = $('tv-fiesta');
   $('tvf-k').textContent = t.titulo;
@@ -58,17 +65,6 @@ export function fiestaTV(antes, despues, sats) {
 }
 
 // ------------------------------------------------------------------------- el reloj (campamento 21B, idea 15)
-/**
- * La hora que dice el reloj de la tele: la de `libro.hora` si se fijó (para probar otra hora, como el cielo), si no, la real de El
- * Salvador. Nunca la del atardecer acelerado de las 18:00 (ese solo mueve el cielo: `libroCielo.hora()` la devolvería).
- */
-export function horaReloj(ms = Date.now()) {
-  let f = Number.NaN;
-  try { f = Number.parseFloat(localStorage.getItem('libro.hora')); } catch { /* sin almacenamiento: la real */ }
-  if (f >= 0 && f < 24) { const min = Math.round(f * 60); return { h: Math.floor(min / 60) % 24, m: min % 60 }; }
-  const { h, m } = horaSV(ms);
-  return { h, m };
-}
 let relojPintado = '';
 function pintarReloj(ms = Date.now()) {
   const { h, m } = horaReloj(ms);
@@ -85,6 +81,11 @@ function pintarReloj(ms = Date.now()) {
 
 export function pintarTV() {
   if (!enTV()) return;
+  if (sala && sala.compras !== S.compras) {
+    // También una edición, una venta o una anulación puede cambiar el año
+    // expuesto. Retirar las cifras antiguas incluso con el mando en pausa.
+    dejarSala();
+  }
   pintarSismo();
   pintarReloj();
   // El nombre de la montaña (campamento 19), bajo la marca: lo que la familia ve en la sala.
@@ -134,7 +135,7 @@ export function obstaculosTV(base = document.querySelector('.escena').getBoundin
   }
   // Lo que se lee arriba: la marca, el nombre de la montaña, el precio y el saldo.
   // «Salir de pantalla grande» solo se ve unos segundos tras mover el ratón, pero su sitio es siempre el mismo: ninguna tarjeta se pone debajo.
-  for (const el of document.querySelectorAll('.escena .marca, #tv-nombre:not([hidden]), #cotizacion, #t-saldo, #s-saldo-v, #s-valor, #tv-salir')) duros.push(cajaDe(el, base));
+  for (const el of document.querySelectorAll('.escena .marca, #tv-nombre:not([hidden]), #cotizacion, #t-saldo, #s-saldo-v, #s-valor, .tv-salir')) duros.push(cajaDe(el, base));
   const vale = (o) => o.w > 0 && o.h > 0;
   return { duros: duros.filter(vale), suaves: suaves.filter(vale) };
 }
@@ -194,12 +195,22 @@ export function colocarTarjetas() {
     const lista = [...actual, ...candidatos(id, caja, g)];
     const s = sitioLibre(caja, lista, [...duros, ...suaves, ...otras], opts) ?? sitioLibre(caja, lista, [...duros, ...otras], opts);
     if (!s) { el.dataset.sitio = '0'; delete el.dataset.x; delete el.dataset.y; puestas.delete(id); return false; }
-    const nuevo = el.dataset.sitio !== '1';
+    // Un cambio de tamaño o precio puede poner la posición anterior bajo la nueva
+    // cotización. Solo deslizar si todo el recorrido queda libre, incluso en la entrada.
+    const anterior = cajaDe(el, base);
+    const recorrido = { x: Math.min(anterior.x, s.x), y: Math.min(anterior.y, s.y),
+      w: caja.w + Math.abs(anterior.x - s.x), h: caja.h + Math.abs(anterior.y - s.y) };
+    const directo = el.dataset.sitio !== '1' || duros.some((o) => chocan(recorrido, o, 2)) || otras.some((o) => chocan(recorrido, o, 2));
+    if (directo) delete el.dataset.asentada;
     el.style.translate = `${Math.round(s.x)}px ${Math.round(s.y)}px`;
     el.dataset.x = String(s.x); el.dataset.y = String(s.y); el.dataset.sitio = '1';
     if (s.donde) el.dataset.donde = s.donde; else delete el.dataset.donde;
-    // Moverse de un sitio a otro se anima (con efectos); la primera vez aparece ya en su sitio.
-    if (nuevo) { delete el.dataset.asentada; requestAnimationFrame(() => { el.dataset.asentada = '1'; }); }
+    if (directo) {
+      // Aplicar el destino antes de devolver la transición. Los fotogramas de
+      // animación pueden llegar tarde en una tele con poca potencia.
+      void el.offsetWidth;
+      el.dataset.asentada = '1';
+    }
     puestas.set(id, { x: s.x, y: s.y, ...caja });
     return true;
   };
@@ -298,7 +309,21 @@ function vigilar(si) {
   const ro = new ResizeObserver(() => programarColocar());
   ro.observe(document.querySelector('.escena'));
   for (const id of TARJETAS) ro.observe($(id));
-  vigias = [mo, ro];
+  // Si el precio o la fuente llegan tarde, los 60 ms de agrupación pueden dejar
+  // al reloj encima de la nueva cifra. Resolver ese cruce antes de pintar.
+  const cabecera = new ResizeObserver(() => {
+    const reloj = $('tv-reloj');
+    if (reloj.dataset.sitio === '1') {
+      const base = document.querySelector('.escena').getBoundingClientRect();
+      if (chocan(cajaDe(reloj, base), cajaDe($('cotizacion'), base), MARGEN)) {
+        colocarTarjetas();
+        return;
+      }
+    }
+    programarColocar();
+  });
+  for (const id of ['cotizacion', 's-saldo-v', 's-valor', 'tv-nombre']) cabecera.observe($(id));
+  vigias = [mo, ro, cabecera];
 }
 document.fonts?.ready.then(() => programarColocar());
 // (60) Cuando llega el dato de la red (la altura, la última hora, la fecha que gira), se vuelve a colocar lo del nodo.
@@ -310,9 +335,6 @@ document.addEventListener('libro:nodo', () => programarColocar());
 // la despiertan un minuto. «La tele duerme de noche: no» (en «Tu cuenta», por dispositivo) la deja despierta toda la noche.
 // Mientras duerme la pantalla sigue encendida (`wakeLock`): si se soltara, el aparato apagaría la pantalla y a las 5:00 no podría
 // encenderla solo. Casi negro gasta poco. Una compra de noche no la despierta (la montaña se pone al día sin fiesta).
-const CLAVE_DUERME = 'libro.tv.duerme';
-/** ¿Duerme la tele de noche en este dispositivo? Sí, salvo que se apagara (`libro.tv.duerme` = `0`). */
-export const teleDuermeActiva = () => { try { return localStorage.getItem(CLAVE_DUERME) !== '0'; } catch { return true; } };
 export function fijarTeleDuerme(si) {
   try { if (si) localStorage.removeItem(CLAVE_DUERME); else localStorage.setItem(CLAVE_DUERME, '0'); } catch { /* vale para esta visita */ }
   latir();
@@ -370,13 +392,156 @@ function dormir(si) {
 // sala). Cuál, por el número de la vuelta: siempre el mismo a la misma hora. Entra y sale con un fundido (sin él con efectos «ninguno»).
 // La fiesta de una compra nueva siempre le gana. Los dibujos usan ids `h-…` que la hoja de estilos nombra (`url(#h-…)`): el marco va en la
 // escena, antes que «Tu historia» en la página, así que sus definiciones son las que valen mientras se ve; al irse se vacía.
-let marcoVuelta = null, fundidoMarco = 0, finMarco = 0, listosFirma = '', listosCache = [];
+let marcoVuelta = null, fundidoMarco = 0, finMarco = 0, listosFirma = '', listosCache = [], comprasTele;
 function listosTele() {
   if (!S.cargado || !R.nCompras) return [];
   const hoy = hoyISO(), firma = `${hoy}:${R.items.length}:${R.items.at(-1)?.id ?? 0}`;
-  if (firma !== listosFirma) { listosFirma = firma; listosCache = dibujosListos(R.items, hoy); }
+  if (firma !== listosFirma || comprasTele !== S.compras) {
+    comprasTele = S.compras;
+    listosFirma = firma;
+    listosCache = dibujosListos(R.items, hoy);
+    marcoVuelta = null;
+  }
   return listosCache;
 }
+// Mando del álbum. Solo se dibuja la página a la vista.
+// El reposo y la llegada de una compra conservan la prioridad.
+const PASO = 18000;
+let sala = null, silencioHasta = 0, cierreVisto = '';
+function dejarSala() {
+  if (!sala) return;
+  sala = null;
+  delete raiz.dataset.sala;
+  delete raiz.dataset.salaPausa;
+  delete raiz.dataset.salaArte;
+  $('tv-mando').hidden = true;
+  for (const id of ['tvm-t','tvm-desc','tvm-cuenta']) $(id).textContent = '';
+  $('tvm-lienzo').classList.remove('dh-postal');
+  delete $('tvm-lienzo').dataset.visible;
+  delete $('tvm-lienzo').dataset.panuelo;
+  $('tv-marco').querySelector('.tvm-k').textContent = 'De la historia del libro';
+  ocultarMarco(true);
+}
+function salirDelAlbum() {
+  dejarSala();
+  silencioHasta = Date.now() + 40000;
+  mostrarControles();
+  $('tv-album').focus({ preventScroll:true });
+  programarColocar();
+}
+function estadoMando() {
+  const pausa = sala.pausa;
+  raiz.toggleAttribute('data-sala-pausa',pausa);
+  $('tvm-pausa').textContent = pausa ? 'Continuar' : 'Pausa';
+  $('tvm-cuenta').textContent = `${sala.indice+1} / ${sala.paginas.length}`;
+}
+function pintarLamina() {
+  const { indice, paginas } = sala;
+  const pagina = paginas[indice], lienzo = $('tvm-lienzo');
+  const caja = $('tv-marco');
+  const ilustrada = !pagina.vh;
+  raiz.toggleAttribute('data-sala-arte',ilustrada);
+  lienzo.classList.toggle('dh-postal',ilustrada);
+  lienzo.toggleAttribute('data-visible',ilustrada);
+  lienzo.dataset.vh = pagina.vh || 'postal';
+  if (ilustrada) {
+    const { quien,color } = preferenciaCronista();
+    lienzo.dataset.panuelo = color;
+    lienzo.innerHTML = laminaSala(pagina,quien);
+    $('tvm-desc').textContent = pagina.texto;
+  } else {
+    const d = dibujoDe(pagina.vh,null,{ libro:true,anio:null });
+    lienzo.innerHTML = d.svg;
+    $('tvm-desc').textContent = d.desc;
+  }
+  caja.querySelector('.tvm-k').textContent = pagina.kiosco ? 'La plaza del valle' : pagina.vh ? 'Historia del libro' : 'Álbum del valle';
+  $('tvm-t').textContent = pagina.nombre;
+  $('tv-mando').hidden = sala.automatica;
+  caja.style.setProperty('--tvm-ms',`${PASO}ms`);
+  caja.hidden = false;
+  caja.classList.add('vis');
+  estadoMando();
+  const indicador = caja.querySelector('.tvm-tiempo');
+  indicador.getAnimations().forEach(a=>{ a.currentTime=0; });
+}
+function abrirSala(sentido,automatica=false) {
+  if (dormida || !$('tv-fiesta').hidden || !enTV() || ritualEnCurso) return;
+  if (sala || !S.cargado) return;
+  const paginas = paginasSala(R.items,listosTele());
+  const activa = $('tv-marco').hidden ? -1 : paginas.findIndex(a=>a.vh===$('tvm-lienzo').dataset.vh);
+  ocultarMarco(true);
+  const indice = automatica ? paginas.length-1 : activa<0 ? (sentido<0 ? paginas.length-1 : 0) :
+    (activa + sentido + paginas.length) % paginas.length;
+  sala = { paginas, indice, automatica, compras:S.compras, pausa:false, resta:PASO, fin:Date.now()+PASO };
+  raiz.dataset.sala = automatica ? 'plaza' : 'album';
+  pintarLamina();
+  if (!automatica) $('tvm-pausa').focus({ preventScroll:true });
+  programarPaso();
+}
+function programarPaso() {
+  clearTimeout(finMarco);
+  if (!sala || sala.pausa || document.hidden) return;
+  finMarco = setTimeout(()=>{
+    if (sala?.automatica) dejarSala();
+    else if (sala) avanzar(1);
+  },Math.max(0,sala.fin-Date.now()));
+}
+function avanzar(sentido) {
+  if (!sala) { abrirSala(sentido); return; }
+  sala.automatica = false;
+  raiz.dataset.sala = 'album';
+  sala.indice = (sala.indice+sentido+sala.paginas.length)%sala.paginas.length;
+  sala.resta = PASO;
+  sala.fin = Date.now()+PASO;
+  pintarLamina();
+  programarPaso();
+}
+function pausarSala() {
+  if (!sala) abrirSala(0);
+  if (!sala) return;
+  sala.automatica = false;
+  raiz.dataset.sala = 'album';
+  $('tv-mando').hidden = false;
+  sala.pausa = !sala.pausa;
+  if (sala.pausa) sala.resta = Math.max(0,sala.fin-Date.now());
+  else sala.fin = Date.now()+sala.resta;
+  estadoMando();
+  programarPaso();
+}
+function mando(e) {
+  if (!enTV() || dormida || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape' && sala) {
+    e.preventDefault();
+    salirDelAlbum();
+    return;
+  }
+  if (e.key==='Enter' && e.target.closest?.('button,a,input,select,textarea')) return;
+  if (!['ArrowRight','ArrowLeft','Enter'].includes(e.key)) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (e.key==='Enter') pausarSala();
+  else {
+    avanzar(e.key==='ArrowRight' ? 1 : -1);
+    if (sala) $('tvm-pausa').focus({ preventScroll:true });
+  }
+}
+document.addEventListener('keydown',mando);
+$('tvm-prev').addEventListener('click',()=>avanzar(-1));
+$('tvm-next').addEventListener('click',()=>avanzar(1));
+$('tvm-pausa').addEventListener('click',pausarSala);
+$('tvm-volver').addEventListener('click',salirDelAlbum);
+$('tv-album').addEventListener('click',()=>abrirSala(0));
+document.addEventListener('visibilitychange',()=>{
+  if (!sala || sala.pausa) return;
+  if (document.hidden) {
+    sala.resta=Math.max(0,sala.fin-Date.now());
+    clearTimeout(finMarco);
+  } else {
+    sala.fin=Date.now()+sala.resta;
+    programarPaso();
+  }
+});
+
 function mostrarMarco(m) {
   const caja = $('tv-marco');
   clearTimeout(finMarco);
@@ -432,8 +597,15 @@ export function latir(ahoraMs = Date.now()) {
   if (Math.floor(ahoraMs / 20_000) !== vueltaRed) { vueltaRed = Math.floor(ahoraMs / 20_000); girarFechaTV(); programarColocar(); } // (60) la fecha de la red, cada 20 s
   const estado = modoTele({ hora: h + m / 60, ahoraMs, duerme: teleDuermeActiva(), despiertaHasta, fiesta: !$('tv-fiesta').hidden, ritual: ritualEnCurso, listos: listosTele() });
   dormir(estado.modo === 'duerme');
+  if (dormida || !$('tv-fiesta').hidden || ritualEnCurso) dejarSala();
   if (dormida) pintarNoche(h, m);
-  if (estado.modo === 'marco') mostrarMarco(estado.marco); else ocultarMarco();
+  if (sala) return;
+  if (estado.modo === 'marco' && ahoraMs >= silencioHasta) mostrarMarco(estado.marco);
+  else if (S.cargado && h === 18 && m === 1 && !ritualEnCurso && $('tv-fiesta').hidden &&
+           cierreVisto !== hoyISO() && ahoraMs >= silencioHasta) {
+    cierreVisto = hoyISO();
+    abrirSala(0, true);
+  } else ocultarMarco();
 }
 /** Un toque o una tecla con la tele dormida la despiertan un minuto (mover el ratón no: un gato o un ratón que tiembla la encenderían). */
 function despertarUnRato() {
@@ -471,6 +643,10 @@ export async function entrarTV({ pantallaCompleta = true } = {}) {
   arrancar();
 }
 export function salirTV() {
+  dejarSala();
+  comprasTele = undefined;
+  listosCache = [];
+  silencioHasta = 0;
   ocultarMarco(true);
   delete raiz.dataset.tv;
   delete raiz.dataset.tvActivo;
@@ -530,7 +706,7 @@ setInterval(vigilarAtardecer, 20_000);
 $('tv-salir').addEventListener('click', salirTV);
 for (const ev of ['pointermove', 'pointerdown', 'keydown', 'touchstart']) document.addEventListener(ev, () => enTV() && mostrarControles(), { passive: true });
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) document.addEventListener(ev, despertarUnRato, { passive: true });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && enTV() && !document.fullscreenElement) salirTV(); });
+document.addEventListener('keydown', (e) => { if (!e.defaultPrevented && e.key === 'Escape' && enTV() && !document.fullscreenElement) salirTV(); });
 document.addEventListener('visibilitychange', () => { if (enTV() && document.visibilityState === 'visible') { mantenerDespierta(); latir(); programarColocar(); } });
 window.addEventListener('hashchange', () => { if (location.hash === '#tv' && !enTV()) entrarTV({ pantallaCompleta: false }); else if (location.hash !== '#tv' && enTV()) salirTV(); });
 // Abrir la dirección con #tv entra directo (sin pantalla completa: el navegador la pide siempre tras un toque). efectos.js ya dejó

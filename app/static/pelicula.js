@@ -6,7 +6,7 @@
 // Una sola escena en el documento: la escena dibuja sus recortes y degradados con `url(#m-…)`, que el navegador busca en todo el
 // documento (la primera que encuentra). Mientras la película está abierta, la escena de la página se vacía (`pintar.js` no la redibuja:
 // `peliculaAbierta`) y al cerrar se vuelve a dibujar. Así tampoco hay nodos de más: la película no añade nada permanente a la escena.
-import { PELICULA_MS, altitud, diaDeFecha, diaPelicula, entero, fechaLarga, hayAurora, hoyISO, mesesDelLibro, aniosDelLibro, peliculaAscenso, primeraCompra, textosPelicula } from './lib.js';
+import { bosqueFamiliar, PELICULA_MS, altitud, diaDeFecha, diaPelicula, entero, fechaLarga, hayAurora, hoyISO, mesesDelLibro, aniosDelLibro, peliculaAscenso, primeraCompra, textosPelicula } from './lib.js';
 import { dibujarMontana, escalaDe, fotograma } from './montana.js';
 import { $, R, S, reducido, vozLibro } from './estado.js';
 import { diaVista, pintarMontana } from './pintar.js';
@@ -110,7 +110,7 @@ function dibujar() {
   const pie = Number.parseFloat(getComputedStyle(host).getPropertyValue('--pie')) || 40;
   const x = diaPelicula(P, dia), hoy = diaVista(); // el valle, como el de la página (con `libro.dia` al probar)
   dibujarMontana(host, {
-    pie, techo, libro: vozLibro(), sats: R.sats, meta: R.meta, etapa: R.etapa, inicio: x.sats, compras: R.nCompras, ventas: R.nVentas, tocable: false, pelicula: true,
+    pie, techo, libro: vozLibro(), sats: R.sats, meta: R.meta, etapa: R.etapa, inicio: x.sats, compras: R.nCompras, plantas: bosqueFamiliar(R.items, R.nCompras), ventas: R.nVentas, tocable: false, pelicula: true,
     aurora: hayAurora(R.racha), personas: S.familia?.personas ?? 0, iniciales: S.familia?.iniciales ?? '', primera: primeraCompra(S.compras), meses: mesesDelLibro(S.compras, hoy), anios: aniosDelLibro(S.compras, hoy), rotulo: rotuloDe(x),
   });
   esc = escalaDe(host);

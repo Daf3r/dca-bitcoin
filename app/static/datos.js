@@ -1,7 +1,8 @@
+import { leerCompras, leerPrecio } from './apertura.js';
 import { avisar } from './avisar.js';
 import { R, S, api, normalizar, vozLibro } from './estado.js';
 import { pintarMercado, pintarSatsDolar, pintarValor, pintarVistas } from './mercado.js';
-import { pintar, pintarLinea, pintarPrecio } from './pintar.js';
+import { pintar, pintarEntrada, pintarLinea, pintarPrecio } from './pintar.js';
 import { entradaTarjetas } from './entrada.js';
 import { pintarCaida } from './reportes.js';
 import { enTV, fiestaTV, teleDormida } from './tv.js';
@@ -70,7 +71,7 @@ export async function cargarCompras() {
     // un teléfono con datos móviles es más de un segundo de espera). Si fallan las compras, falla todo, como antes; cada una de las
     // demás conserva lo que había si falla (dónde están los sats, frases de las banderas y cartas, apacheta y cumpleaños).
     const [compras, traslados, wallets, mensajes, capsulas, piedritas, cumples, firmas, montana, fiesta] = await Promise.all([
-      api('/api/compras'),
+      leerCompras(),
       api('/api/traslados').catch(() => S.traslados),
       api('/api/wallets').catch(() => S.wallets),
       api('/api/mensajes').catch(() => S.mensajes),
@@ -81,7 +82,7 @@ export async function cargarCompras() {
       api('/api/montana').then((r) => r?.nombre ?? null).catch(() => S.montana),
       api('/api/fiesta').catch(() => S.fiesta),
     ]);
-    S.compras = compras.map(normalizar);
+    S.compras = compras;
     S.fiesta = fiesta;
     S.traslados = traslados;
     S.wallets = wallets;
@@ -99,7 +100,8 @@ export async function cargarCompras() {
   }
   const primeraVez = !S.cargado;
   S.cargado = true;
-  pintar({ montana: true, animar: primeraVez });
+  if (primeraVez && !document.hidden && !S.errorCarga) await pintarEntrada();
+  else pintar({ montana: true });
   if (primeraVez) { entradaTarjetas(); cargarHistorico(); }
   // (59) La fiesta de hoy que este aparato no vio (la familia al abrir): cuando «Tú» termina de subir (2.4 s al abrir).
   if (!S.errorCarga && !(enTV() && teleDormida())) revisarFiesta(primeraVez ? 2600 : 0);
@@ -122,11 +124,14 @@ export async function cargarHistorico(intento = 0) {
     const j = await api(`/api/historico?desde=${desde}`);
     S.historico = j.precios;
     S.histDesde = desde;
+    S.histPendiente = Boolean(j.cargando || j.desactualizado);
+    S.histError = false;
     completo = !j.cargando;
     // El servidor rellena en segundo plano: se vuelve a preguntar mientras diga «cargando».
     if (j.cargando && intento < 10) setTimeout(() => cargarHistorico(intento + 1), 3000);
     S.histEstado = j.precios.length > 1 ? 'ok' : j.cargando && intento < 10 ? 'cargando' : 'error';
   } catch {
+    S.histError = true;
     S.histEstado = S.historico.length > 1 ? 'ok' : 'error';
   }
   pintarMercado();
@@ -143,7 +148,7 @@ export async function cargarHistorico(intento = 0) {
 
 export async function consultarPrecio() {
   try {
-    const j = await api('/api/precio');
+    const j = await leerPrecio();
     Object.assign(S, { precio: j.precio, precioTs: j.ts, fuente: j.fuente, viejo: j.viejo, errorPrecio: false });
   } catch {
     S.errorPrecio = true;

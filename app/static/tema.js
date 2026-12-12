@@ -4,6 +4,8 @@
 (() => {
   const CLAVE = 'libro.tema';
   const raiz = document.documentElement;
+  // La cubierta debe ocultar también el primer fotograma al recargar.
+  if (location.pathname === '/' && location.hash === '#discreto') raiz.dataset.discreto = '';
   const sistema = matchMedia('(prefers-color-scheme: light)');
   const FONDO = { claro: '#fbe8cc', oscuro: '#0a1322' }; // color de la barra del navegador
   const preferencia = () => {

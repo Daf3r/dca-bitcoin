@@ -28,9 +28,16 @@ export function pintarAnillo(svg, arcos) {
     let c = svg.children[i + 1];
     if (!c) {
       c = circulo(`an-arco ${a.clase}`);
-      c.style.setProperty('stroke-dasharray', `0 ${CIRC.toFixed(2)}`);
-      svg.append(c);
-      void c.getBoundingClientRect(); // que el estado vacío se pinte antes de llenarlo
+      // El navegador puede iniciar la transición sin recalcular el diseño
+      // de toda la página por cada arco (incluidos los de las wallets).
+      if ('CSSStartingStyleRule' in window) {
+        c.style.setProperty('--an-largo', CIRC.toFixed(2));
+        svg.append(c);
+      } else {
+        c.style.setProperty('stroke-dasharray', `0 ${CIRC.toFixed(2)}`);
+        svg.append(c);
+        void c.getBoundingClientRect();
+      }
     }
     const desde = Math.max(0, Math.min(1, a.desde));
     const largo = Math.max(0, Math.min(1, a.hasta) - desde) * CIRC;

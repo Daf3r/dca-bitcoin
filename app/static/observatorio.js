@@ -1,0 +1,307 @@
+import { $, S, R } from './estado.js';
+import { entero, usd, haceCuanto, haceRato, textoComision, sumarDias, sumarMeses, hoyISO, fechaCorta, fechaLarga, fechaHablada } from './lib.js';
+import { informePeriodo, simularDca, csvInforme } from './analisis.js';
+import { portadaObservatorio, curvaObservatorio } from './arte-observatorio.js';
+
+const d = $('d-observatorio'), hoja = $('ob-hoja'), inicio = $('ob-inicio'), fin = $('ob-fin');
+const cursor = $('ob-cursor'), lienzo = $('ob-curva'), plan = $('ob-plan');
+const sats = (n) => `${entero(n)} sats`;
+const monto = (v) => v == null ? 'Sin precio' : usd(v);
+const opciones = (id, marca, valor) => {
+  for (const b of $(id).children) b.setAttribute('aria-pressed', String(b.dataset[marca] === valor));
+};
+function el(tag, txt, clase = '') {
+  const e = document.createElement(tag);
+  if (txt != null) e.textContent = txt;
+  if (clase) e.className = clase;
+  return e;
+}
+const filas = (valores) => valores.map(([titulo,valor]) => {
+  const fila = el('div');
+  fila.append(el('dt',titulo),el('dd',valor));
+  return fila;
+});
+let seccion, plazo, serie, corte, lectura, graf, hoy, muestra, mes;
+function rango(tipo) {
+  plazo = tipo;
+  const lente = $('ob-lente');
+  if (!lente.firstChild) lente.innerHTML = portadaObservatorio();
+  lente.dataset.plazo = tipo;
+  if (tipo !== 'elegir') {
+    fin.value = hoy;
+    const desde = tipo === 'todo' ? R.items[0]?.fecha ?? S.historico[0]?.[0] ?? hoy :
+      tipo === '30' ? sumarDias(hoy,-29) : sumarDias(sumarMeses(hoy, -Number(tipo)),1);
+    inicio.value = desde < inicio.min ? inicio.min : desde;
+  }
+  opciones('ob-rangos','plazo',tipo);
+  actualizar();
+}
+function actualizar() {
+  const desde = inicio.value, hasta = fin.value;
+  const faltaLibro = !S.cargado || (S.errorCarga && !R.items.length);
+  const { precio, fuente, precioTs, viejo, errorPrecio, historico, histEstado, histPendiente, histError, errorCarga, cargado } = S;
+  lectura = { precio, fuente, precioTs, viejo, errorPrecio, historico, histEstado, histPendiente, histError, errorCarga, cargado, hoyUTC: new Date().toISOString().slice(0,10) };
+  corte = !faltaLibro || seccion === 'dca' ? informePeriodo({ items: R.items, traslados: S.traslados, wallets: S.wallets,
+    historico: S.historico, precio: S.precio, desde, hasta, hoy }) : null;
+  opciones('ob-menu','ob',seccion);
+  $('ob-fechas').hidden = plazo !== 'elegir' && seccion !== 'dca';
+  $('ob-periodo').hidden = !$('ob-fechas').hidden || !corte;
+  $('ob-periodo').textContent = corte ? `${fechaLarga(desde)} – ${fechaLarga(hasta)}` : '';
+  const aviso = !corte && (!faltaLibro || seccion === 'dca') ? 'Revisa las fechas. El inicio debe ser anterior o igual al cierre y el cierre no puede ser futuro.' :
+    seccion === 'dca' ? '' : !S.cargado ? 'El libro sigue cargando.' :
+    S.errorCarga ? (corte ? 'Sin conexión al libro. Se muestran los últimos movimientos disponibles.' : 'No se pudo leer el libro.') : '';
+  $('ob-aviso').hidden = !aviso;
+  $('ob-aviso').textContent = aviso;
+  for (const k of ['informe','actividad','dca']) $(`ob-${k}`).hidden = !corte || k !== seccion;
+  fuentes();
+  if (!corte) return;
+  if (seccion === 'informe') informe();
+  if (seccion === 'actividad') calendario(hasta.slice(0,7));
+  if (seccion === 'dca') simular();
+}
+function informe() {
+  const r = corte, u = r.ubicacion;
+  $('ob-totales').replaceChildren(...filas([
+    ['Saldo inicial', sats(r.inicial)],
+    [`Entradas · ${r.compras} ${r.compras === 1?'compra':'compras'}`, sats(r.entradas)],
+    ['Salidas y gastos', sats(r.salidas)],
+    ['Saldo final', sats(r.saldo)],
+    ['Aportes', usd(r.aportado)],
+    ['Comisiones de red', sats(r.comisiones)],
+  ]));
+  $('ob-aclaracion').textContent = 'Las comisiones entre billeteras ya están incluidas en las salidas. El costo base disminuye en proporción a los sats vendidos.';
+  const partes = [...u.partes, { nombre: 'Exchange', sats: u.exchange }].filter((w) => w.sats > 0);
+  const reparto = $('ob-reparto');
+  reparto.replaceChildren();
+  if (!partes.length) reparto.append(el('p','Sin saldo en esta fecha.'));
+  for (const w of partes) {
+    const fila = el('div'), barra = el('progress');
+    barra.max = r.saldo;
+    barra.value = w.sats;
+    barra.setAttribute('aria-label',w.nombre);
+    fila.append(el('span',w.nombre),el('strong',sats(w.sats)),barra);
+    reparto.append(fila);
+  }
+  if (r.diferencias.length) {
+    const nota = el('aside', null, 'ub-revision');
+    nota.append(el('strong','Revisar el reparto al cierre'));
+    for (const w of r.diferencias) {
+      nota.append(el('p',`${w.nombre} · ${sats(w.neto)} anotados y ${sats(w.mostrado)} en el reparto al ${fechaHablada(r.hasta)}.`));
+    }
+    reparto.append(nota);
+  }
+  dibujar(r.dias.length - 1);
+}
+function dibujar(i) {
+  opciones('ob-series','curva',serie);
+  graf = curvaObservatorio(corte.dias, serie);
+  lienzo.innerHTML = graf.svg;
+  cursor.max = String(corte.dias.length - 1);
+  cursor.disabled = corte.dias.length === 1;
+  $('ob-eje').replaceChildren(...[corte.desde,corte.hasta].map((f) => el('span',fechaCorta(f))));
+  consultar(i);
+}
+function consultar(i) {
+  const punto = corte.dias[i];
+  if (!punto) return;
+  cursor.value = String(i);
+  const detalle = serie === 'saldo' ? sats(punto.saldo) :
+    serie === 'promedio' ? (punto.promedio == null ? 'Sin saldo' : `${usd(punto.promedio)} / BTC`) : monto(punto.valor);
+  const nota = serie === 'saldo' ? `+${entero(punto.entradas)} · −${entero(punto.salidas)} sats` :
+    serie === 'promedio' ? 'Costo promedio ponderado' : `Costo base · ${usd(punto.base)}`;
+  cursor.setAttribute('aria-valuetext', `${fechaHablada(punto.fecha)}, ${detalle}, ${nota}`);
+  $('ob-dato').replaceChildren(el('span',fechaLarga(punto.fecha)),el('strong',detalle),el('span',nota));
+  const y = graf.y(i);
+  lienzo.querySelector('.ob-guia').setAttribute('transform', `translate(${graf.x(i)} 0)`);
+  const marca = lienzo.querySelector('.ob-marca');
+  marca.setAttribute('visibility', y == null ? 'hidden' : 'visible');
+  if (y != null) marca.setAttribute('transform', `translate(0 ${y})`);
+}
+lienzo.addEventListener('pointerdown', (e) => {
+  if (!e.isPrimary || e.button) return;
+  lienzo.setPointerCapture(e.pointerId);
+  puntero(e);
+});
+function puntero(e) {
+  if (!corte || !lienzo.hasPointerCapture(e.pointerId)) return;
+  const caja = lienzo.getBoundingClientRect();
+  const x = ((e.clientX - caja.left)/caja.width * 400 - 13) / 374;
+  consultar(Math.round(Math.max(0,Math.min(1,x)) * (corte.dias.length - 1)));
+}
+lienzo.addEventListener('pointermove', puntero);
+cursor.addEventListener('input', () => consultar(cursor.valueAsNumber));
+$('ob-series').addEventListener('click', (e) => {
+  if (!e.target.dataset.curva) return;
+  serie = e.target.dataset.curva;
+  dibujar(cursor.valueAsNumber);
+});
+
+const meses = new Intl.DateTimeFormat('es-SV',{ month:'long', year:'numeric', timeZone:'UTC' });
+const mesDe = (delta) => sumarMeses(`${mes}-01`,delta).slice(0,7);
+function calendario(m) {
+  if (m < corte.desde.slice(0,7) || m > corte.hasta.slice(0,7)) return;
+  mes = m;
+  const dias = corte.dias.filter((a) => a.fecha.startsWith(m));
+  $('ob-mes').textContent = meses.format(new Date(`${m}-01`));
+  $('ob-antes').setAttribute('aria-disabled', String(m === corte.desde.slice(0,7)));
+  $('ob-despues').setAttribute('aria-disabled', String(m === corte.hasta.slice(0,7)));
+  const elegida = dias.findLast((a) => a.compras || a.ventas) || dias.at(-1);
+  const inicio = (new Date(dias[0].fecha).getUTCDay() + 6) % 7;
+  $('ob-dias').replaceChildren(...['L','M','X','J','V','S','D'].map((l)=>el('span',l)), ...dias.map((a,i) => {
+    const b = el('button',String(Number(a.fecha.slice(-2))));
+    b.type = 'button';
+    if (!i) b.style.gridColumnStart = String(inicio + 1);
+    b.dataset.fecha = a.fecha;
+    b.toggleAttribute('data-entra',a.entradas > 0);
+    b.toggleAttribute('data-sale',a.salidas > 0);
+    b.setAttribute('aria-label', `${fechaHablada(a.fecha)}, ${sats(a.entradas)} de entrada, ${sats(a.salidas)} de salida`);
+    b.addEventListener('click', () => jornada(a));
+    return b;
+  }));
+  jornada(elegida);
+}
+function jornada(a) {
+  for (const b of $('ob-dias').querySelectorAll('button')) b.setAttribute('aria-pressed', String(a.fecha === b.dataset.fecha));
+  const cifras = el('dl');
+  cifras.append(...filas([['Entradas', sats(a.entradas)], ['Salidas', sats(a.salidas)], ['Saldo al cierre', sats(a.saldo)]]));
+  $('ob-dia').replaceChildren(el('h3',fechaHablada(a.fecha)),cifras,el('p',`${corte.diasActivos} ${corte.diasActivos===1?'día con movimientos':'días con movimientos'} en el periodo.`));
+}
+$('ob-antes').addEventListener('click', () => calendario(mesDe(-1)));
+$('ob-despues').addEventListener('click', () => calendario(mesDe(1)));
+$('ob-dias').addEventListener('keydown', (e) => {
+  const paso = { ArrowLeft:-1, ArrowRight:1, ArrowDown:7, ArrowUp:-7 }[e.key];
+  if (!paso || !e.target.dataset.fecha) return;
+  e.preventDefault();
+  const fecha = sumarDias(e.target.dataset.fecha,paso);
+  if (fecha < corte.desde || fecha > corte.hasta) return;
+  if (!fecha.startsWith(mes)) calendario(fecha.slice(0,7));
+  const b = $('ob-dias').querySelector(`[data-fecha="${fecha}"]`);
+  b.focus();
+  b.click();
+});
+
+function simular() {
+  const caja = $('ob-prueba');
+  const r = simularDca({ desde: corte.desde, hasta: corte.hasta, monto: $('ob-monto').valueAsNumber,
+    comision: $('ob-tasa').valueAsNumber, cada: $('ob-frecuencia').value,
+    historico: lectura.historico, hoyUTC: lectura.hoyUTC });
+  caja.replaceChildren();
+  if (!r) {
+    caja.append(el('p','Usa entre $0.01 y $1,000,000 por aporte y una comisión inferior al 100 %, con un máximo de dos decimales.'));
+    return;
+  }
+  if (!r.puntos.length) {
+    caja.append(el('p','No hay cierres disponibles para estas fechas de compra. Prueba un periodo anterior o más amplio.'));
+    return;
+  }
+  const resumen = el('div',null,'ob-resultado');
+  const n = r.puntos.length, cantidad = n + r.faltantes.length;
+  resumen.append(el('span', `${n} de ${cantidad} aportes simulados`),el('strong',sats(r.sats)));
+  let i = 0, saldo = 0;
+  const serie = corte.dias.map(({ fecha }) => {
+    if (r.puntos[i]?.fecha === fecha) saldo = r.puntos[i++].saldo;
+    return { fecha, saldo };
+  });
+  const dibujo = el('div');
+  dibujo.setAttribute('aria-hidden','true');
+  dibujo.innerHTML = curvaObservatorio(serie,'saldo','ob-sim').svg;
+  resumen.append(dibujo);
+  const cifras = el('dl');
+  cifras.append(...filas([['Total aportado',usd(r.pagado)],['Comisión incluida',usd(r.comisiones)],
+    ['Costo medio por BTC',r.promedio == null ? 'Sin sats' : usd(r.promedio)],['Valor al cierre',monto(r.valor)],
+    ['Una compra al inicio', r.inicial == null ? 'Sin precio' : sats(r.inicial)]]));
+  caja.append(resumen,cifras);
+  if (r.faltantes.length) {
+    const omitidas = el('details');
+    omitidas.append(el('summary', `Fechas omitidas sin cierre (${r.faltantes.length})`), el('p',r.faltantes.map(fechaLarga).join(' · ')));
+    caja.append(omitidas);
+  }
+  caja.append(el('p','Cada compra usa el cierre UTC del día elegido, descuenta la comisión y redondea hacia abajo a sats enteros. La compra única compara el mismo total y la misma comisión en la primera fecha. Se excluyen los días sin cierre.'));
+}
+plan.addEventListener('input', () => { if (corte) simular(); });
+plan.addEventListener('submit', (e) => e.preventDefault());
+function fuentes() {
+  const red = S.red;
+  const fuera = navigator.onLine === false || lectura.errorPrecio;
+  const precios = fuera ? 'Sin conexión' : lectura.viejo ? 'Cotización sin actualizar' : 'Cotización del informe';
+  $('ob-fuente').textContent = `${precios} · ${lectura.precio ? `${usd(lectura.precio)} por BTC · ${lectura.fuente} · ${haceCuanto(lectura.precioTs)}` : 'Sin precio disponible'}`;
+  const ultimo = lectura.historico.findLast(([fecha]) => fecha < lectura.hoyUTC)?.[0];
+  const estado = lectura.histError ? 'Sin conexión al histórico' : lectura.histEstado === 'cargando' ? 'Cargando cierres' :
+    lectura.histPendiente ? 'Histórico parcial' : 'Histórico';
+  $('ob-historico').textContent = `${estado} · ${ultimo ? `cierres diarios UTC hasta el ${fechaLarga(ultimo)}. El servidor consulta Coinbase y usa Kraken como respaldo.` : 'Sin cierres disponibles.'}`;
+  const textos = [];
+  if (red?.configurado) {
+    textos.push(red.estado === 'sin-conexion' ? 'Nodo sin conexión' : red.estado === 'cargando' ? 'Actualizando nodo' : 'Nodo del libro');
+    if (red.bloque) textos.push(`bloque ${entero(red.bloque.altura)}`);
+    if (red.edad != null) textos.push(haceRato(red.edad + Math.max(0,Date.now() - (S.redRecibida || Date.now())) / 1000));
+    if (red.cola) textos.push(`${entero(red.cola.total)} ${red.cola.total === 1 ? 'bloque en cola' : 'bloques en cola'}`);
+    if (red.comisiones) textos.push(`${textoComision(red.comisiones.hora)} sat/vB para 1 h`);
+    if (red.halving) textos.push(`halving en el bloque ${entero(red.halving.altura)}`);
+  }
+  $('ob-nodo').textContent = textos.join(' · ');
+  $('ob-nodo').hidden = !textos.length;
+  $('ob-red').hidden = $('red').hidden;
+  $('ob-refrescar').hidden = lectura.historico === S.historico && lectura.precioTs === S.precioTs &&
+    lectura.cargado === S.cargado && lectura.errorCarga === S.errorCarga && lectura.errorPrecio === S.errorPrecio && lectura.histError === S.histError;
+}
+$('ob-refrescar').addEventListener('click', () => {
+  actualizar();
+  $('ob-menu').querySelector('[aria-pressed="true"]').focus();
+  hoja.scrollTop = 0;
+});
+$('ob-red').addEventListener('click', () => {
+  if ($('red').hidden) { fuentes(); return; }
+  d.close();
+  $('t-red').tabIndex = -1;
+  $('t-red').focus({ preventScroll:true });
+  $('red').scrollIntoView({ block:'start' });
+});
+$('ob-descargar').addEventListener('click', () => {
+  if (!corte) return;
+  const archivo = new Blob([csvInforme(corte.dias)], { type:'text/csv;charset=utf-8' });
+  const a = el('a');
+  a.href = URL.createObjectURL(archivo);
+  a.download = `informe-${corte.desde}-${corte.hasta}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+});
+
+function abrir() {
+  if (d.open) return;
+  hoy = hoyISO();
+  inicio.max = fin.max = hoy;
+  serie = 'saldo';
+  seccion = 'informe';
+  rango('12');
+  d.showModal();
+  hoja.scrollTop = 0;
+  // La vista se abre con un corte del libro. La hora de las fuentes
+  // puede cambiar sin mover la guía mientras se está leyendo.
+  muestra = setInterval(fuentes,30000);
+}
+$('ob-atajo').addEventListener('click',abrir);
+$('ob-abrir').addEventListener('click',abrir);
+$('ob-cerrar').addEventListener('click',() => d.close());
+d.addEventListener('close', () => {
+  clearInterval(muestra);
+  plan.reset();
+  corte = lectura = graf = null;
+  for (const id of ['ob-prueba','ob-curva','ob-dias','ob-reparto','ob-dato','ob-dia','ob-totales']) $(id).replaceChildren();
+});
+$('ob-menu').addEventListener('click', (e) => {
+  if (!e.target.dataset.ob) return;
+  seccion = e.target.dataset.ob;
+  actualizar();
+  hoja.scrollTop = 0;
+});
+$('ob-rangos').addEventListener('click', (e) => {
+  if (e.target.dataset.plazo) rango(e.target.dataset.plazo);
+});
+for (const campo of [inicio,fin]) campo.addEventListener('change', () => rango('elegir'));
+window.addEventListener('offline', () => { if (d.open) fuentes(); });
+window.addEventListener('online', () => { if (d.open) fuentes(); });
+const entrada = $('ob-abrir');
+new IntersectionObserver(([v]) => {
+  if (v.isIntersecting && !$('ob-portada').firstChild) $('ob-portada').innerHTML = portadaObservatorio();
+  entrada.toggleAttribute('data-visible', v.isIntersecting);
+}).observe(entrada);

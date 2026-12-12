@@ -1,0 +1,158 @@
+// Campamento 72. Una sola sierra para la portada. El SVG sigue debajo hasta
+// que tenemos el primer fotograma, también tras redimensionar la escena.
+import { conAmbiente } from './movimiento.js';
+import { pintarSierra } from './sierra.js';
+
+const raiz = document.documentElement;
+const modo = new URLSearchParams(location.search).get('motor');
+let vista, motor, iniciando, error = false;
+let siguiente = 0, previo = 0, reloj = 0;
+let deriva = 0;
+
+export function desplazarSierra(x) {
+  deriva = x;
+}
+const permitido = () => modo !== 'svg' && conAmbiente() && !error && !navigator.connection?.saveData
+  && !raiz.hasAttribute('data-sin') && !raiz.hasAttribute('data-tv');
+const visible = () => !document.hidden && !raiz.hasAttribute('data-escena-fuera') && !raiz.hasAttribute('data-reposo') && !raiz.hasAttribute('data-discreto')
+  && !vista.host.closest('[data-desliza]');
+
+function parar() {
+  cancelAnimationFrame(siguiente);
+  siguiente = previo = 0;
+}
+
+// Pixi también emite contextlost al liberar el renderer deliberadamente.
+// Quitamos primero nuestro listener para que ese cierre no impida reactivarlo.
+function retirar() {
+  parar();
+  vista.host.removeAttribute('data-motor');
+  if (!motor) return;
+  const { canvas, escena, renderer } = motor;
+  motor = null;
+  canvas.removeEventListener('webglcontextlost', perdido);
+  canvas.remove();
+  escena?.destruir();
+  // Pixi 8 intenta perder el contexto al destruirse incluso si ya se perdió.
+  if (renderer.gl.isContextLost()) renderer.context.extensions.loseContext = null;
+  renderer.destroy();
+}
+function perdido() {
+  error = true;
+  retirar();
+}
+function respaldo(e) {
+  perdido();
+  console.warn('Se conserva la sierra SVG.', e);
+}
+
+function avanzar(ahora) {
+  siguiente = 0;
+  if (!motor?.canvas.isConnected || !visible()) { previo = 0; return; }
+  try {
+    if (ahora - previo >= 1000 / 30 - 1) {
+      if (previo) reloj += Math.min(100, ahora - previo) / 1000;
+      previo = ahora;
+      motor.escena.mover(reloj, deriva, motor);
+      motor.renderer.render(motor.escena.raiz);
+    }
+    siguiente = requestAnimationFrame(avanzar);
+  } catch (e) { respaldo(e); }
+}
+
+async function iniciar() {
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.className = 'sierra-gl';
+  const forzar = modo === 'pixi';
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power', stencil: true, failIfMajorPerformanceCaveat: !forzar });
+  if (!gl) { error = true; return; }
+  // Algunos navegadores ofrecen WebGL por CPU incluso con la opción anterior.
+  // Se descartan antes de descargar Pixi. No se guarda ni envía el modelo.
+  const info = !forzar && gl.getExtension('WEBGL_debug_renderer_info');
+  if (info && /SwiftShader|llvmpipe|softpipe|Software Rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) {
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    error = true;
+    return;
+  }
+  const url = new URL('./pixi-valle.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  try {
+    const pixi = await import(url.href);
+    // La descarga diferida puede terminar tras un cambio de preferencias.
+    // No construir el renderer si ya no va a usarse.
+    if (!permitido() || !visible()) {
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return;
+    }
+    const renderer = new pixi.WebGLRenderer();
+    await renderer.init({ canvas, context: gl, width: 1, height: 1, backgroundAlpha: 0, autoDensity: false, manageImports: false });
+    motor = { canvas, renderer, pixi };
+    canvas.addEventListener('webglcontextlost', perdido, { once: true });
+    if (gl.isContextLost()) perdido();
+  } catch (e) {
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    throw e;
+  }
+}
+
+function sincronizar() {
+  const { host, geo } = vista;
+  const { W, H, horizonte, sy } = geo;
+  const media = host.querySelector('svg.par-medio');
+  if (!permitido() || !media || H - horizonte < 72) { retirar(); return; }
+  if (!visible()) { parar(); return; }
+  if (!motor) {
+    if (!iniciando) iniciando = iniciar().then(sincronizar).catch(respaldo).finally(() => { iniciando = null; });
+    return;
+  }
+  try {
+    const { cielo, epoca, flor, navidad, lluvia, turno } = raiz.dataset;
+    motor.silencio = turno === 'ss-silencio' || turno === 'd-velitas';
+    motor.lluvia = lluvia != null && raiz.dataset.suelo === 'saltos';
+    motor.viento = raiz.dataset.viento;
+    // La coronación nevada es SVG. El lienzo empieza justo por encima del
+    // rellano para que nunca se abra una junta al redondear a píxeles.
+    const techo = Math.max(0, Math.floor(sy) - 5);
+    const alto = H - techo;
+    // Si se eligieron todos los efectos en un equipo modesto se conserva
+    // la misma coreografía con texturas más pequeñas. El texto sigue en SVG.
+    const ligero = raiz.hasAttribute('data-ligero');
+    const pixeles = ligero ? 900000 : 1500000;
+    const escala = Math.min(devicePixelRatio, ligero ? 1.25 : 1.5, 4096 / Math.max(W, H), Math.sqrt(pixeles / (W * alto)));
+    const clave = [W, H, techo, escala, cielo, epoca, flor, navidad != null, geo.silueta, geo.quebrada?.pts, horizonte, geo.trazado.via, geo.hayVia].join('/');
+    // Un aviso de turno o visibilidad puede coincidir con un fotograma ya
+    // programado. La animación toma las preferencias en ese mismo cuadro.
+    if (clave === motor.firma && siguiente && motor.canvas.isConnected && host.dataset.motor === 'pixi') return;
+    if (clave !== motor.firma) {
+      if (W !== motor.ancho || alto !== motor.alto || escala !== motor.escala) {
+        motor.canvas.style.height = `${alto}px`;
+        motor.renderer.resize(W, alto, escala);
+        Object.assign(motor, { ancho: W, alto, escala });
+      }
+      motor.escena?.destruir();
+      motor.escena = null;
+      motor.escena = pintarSierra(motor.pixi, { geo, techo, escala, cielo, epoca, flor, navidad: navidad != null });
+      motor.firma = clave;
+    }
+    if (!motor.canvas.isConnected) media.before(motor.canvas);
+    motor.escena.mover(reloj, deriva, motor);
+    motor.renderer.render(motor.escena.raiz);
+    host.dataset.motor = 'pixi';
+    if (!siguiente) siguiente = requestAnimationFrame(avanzar);
+  } catch (e) { respaldo(e); }
+}
+
+export function montarSierra(host, geo) {
+  if (host.id !== 'montana') return;
+  if (!vista) {
+    const observador = new MutationObserver(sincronizar);
+    observador.observe(raiz, { attributeFilter: ['data-efectos', 'data-ligero', 'data-cielo', 'data-flor', 'data-lluvia', 'data-suelo', 'data-viento', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-reposo', 'data-discreto', 'data-tv'] });
+    const escena = host.closest('.escena');
+    if (escena) observador.observe(escena, { attributeFilter: ['data-desliza'] });
+    document.addEventListener('visibilitychange', sincronizar);
+  }
+  host.removeAttribute('data-motor');
+  vista = { host, geo };
+  queueMicrotask(sincronizar);
+}
