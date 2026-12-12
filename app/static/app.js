@@ -8,7 +8,7 @@ import './observatorio.js';
 import './privacidad.js';
 import { pintarMontana, pintarPrecio } from './pintar.js';
 import './mercado.js';
-import './lista.js';
+import { pintarLista } from './lista.js';
 import { abrirHoja, hoja } from './hoja.js';
 import './reportes.js';
 import './celebracion.js';
@@ -33,6 +33,7 @@ import { reproduciendo } from './pelicula.js';
 import { cargarRed } from './red.js';
 
 instalarParallax();
+pintarLista(); // Una sola vez en carga, para que el farolero acompañe incluso si la cuenta tarda.
 cargarYo();
 // (Campamento 60) El nodo, cuando la escena ya está quieta: tras el primer pintado, la subida de «Tú» (2.6 s desde que se abre) y un
 // momento libre del hilo principal (va al final de «Gráficos» y en la escena: nunca retrasa ni compite con el saldo).
