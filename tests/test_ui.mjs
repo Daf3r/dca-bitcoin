@@ -1354,6 +1354,7 @@ try {
       await ligero.ctx.close();
       const normal = await entrar(navegador, srv, ADMIN, { hora: 12 }, () => { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }); });
       ok((await normal.p.evaluate(() => getComputedStyle(document.querySelector('.hoja-fondo')).backdropFilter)).includes('blur'), 'cristal: la hoja desenfoca lo de atrás');
+      eq(await normal.p.evaluate(() => getComputedStyle(document.querySelector('.hoja-panel')).backdropFilter), 'none', '132 · el panel usa el fondo ya desenfocado');
       await normal.ctx.close();
     } finally {
       srv.parar();
@@ -2627,6 +2628,10 @@ try {
       await p.click('#g-ampliar'); await p.waitForTimeout(700);
       const pant = await p.evaluate(() => { const d = document.getElementById('d-grafico'), l = document.getElementById('dg-lienzo'), s = l.querySelector('svg'); return { abierto: d.open, w: d.getBoundingClientRect().width, vw: innerWidth, hs: s ? s.getBoundingClientRect().height : 0, hl: l.clientHeight, linea: !!l.querySelector('.g-linea') }; });
       ok(pant.abierto && Math.abs(pant.w - pant.vw) < 2 && pant.linea && pant.hs > 300 && Math.abs(pant.hs - pant.hl) < 4, `el gráfico a pantalla completa ocupa el alto disponible (${Math.round(pant.hs)} px de ${pant.hl})`);
+      ok(await p.evaluate(() => {
+        const d = document.getElementById('d-grafico'), dibujo = document.getElementById('dg-lienzo').getBoundingClientRect();
+        return d.scrollWidth <= d.clientWidth + 1 && dibujo.left >= 0 && dibujo.right <= innerWidth && getComputedStyle(d, '::backdrop').backdropFilter === 'none';
+      }), '133 · el gráfico ampliado conserva los extremos y cubre el fondo sin desenfocarlo');
       const cerrar = await caja('#dg-cerrar');
       ok(cerrar.w >= 44 && cerrar.h >= 44, `el botón de cerrar es grande (${Math.round(cerrar.w)}×${Math.round(cerrar.h)})`);
       const pcg = await primeraCompra('#dg-lienzo');

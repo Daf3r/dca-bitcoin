@@ -740,12 +740,16 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 /* Pantalla completa. */
 .d-grafico { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   border: 0; background: var(--fondo); color: var(--txt); flex-direction: column; gap: 8px; }
-.d-grafico[open] { display: flex; }
+.d-grafico[open] { display: flex; border-radius: 0; }
+/* El gráfico opaco cubre toda la ventana, igual que la película. */
+#d-grafico::backdrop { backdrop-filter: none; }
 .dg-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
 .dg-cab h2 { font: 400 1.25rem var(--serif); }
 .dg-cerrar { min-width: 96px; min-height: var(--toque); padding: 0 18px; border: 0; border-radius: 99px; background: var(--s2); color: var(--txt); font: 650 1rem var(--sans); cursor: pointer; touch-action: manipulation; }
 .dg-caja { flex: 1 1 0; min-height: 0; }
-.dg-caja .lienzo { position: absolute; inset: 0; height: auto; overflow: hidden; }
+/* Aquí el margen negativo de la tarjeta de teléfono recortaría los
+   extremos del precio. El diálogo ya deja espacio para el área segura. */
+.dg-caja .lienzo { position: absolute; inset: 0; margin: 0; height: auto; overflow: hidden; }
 .d-grafico .lectura { margin: 0; }
 .k-p::before { width: 16px; border-top: 2px solid var(--linea); }
 .k-c::before { width: 10px; height: 10px; border-radius: 50%; background: var(--naranja); box-shadow: 0 0 0 1.4px var(--compra-borde); }
@@ -1546,7 +1550,8 @@ html[data-efectos="ninguno"] .aviso::after { display: none; }
 /* @fin-apertura */
 @supports (backdrop-filter: blur(1px)) {
   html:not([data-ligero]) .hoja-fondo, html:not([data-ligero]) dialog::backdrop { backdrop-filter: blur(5px); }
-  html:not([data-ligero]) .hoja-panel { background: color-mix(in srgb, var(--s1) 94%, transparent); backdrop-filter: blur(18px) saturate(1.15); }
+  /* El panel translúcido ya recibe el valle difuminado por .hoja-fondo. */
+  html:not([data-ligero]) .hoja-panel { background: color-mix(in srgb, var(--s1) 94%, transparent); }
 }
 /* Los diálogos entran con un breve ascenso y fundido. */
 html[data-efectos="todos"] dialog[open], html[data-efectos="esenciales"] dialog[open] { animation: dlg-entra 0.24s cubic-bezier(0.2, 0.9, 0.2, 1); }
@@ -8816,7 +8821,8 @@ html[data-tema="oscuro"] :is(.hoja-panel,dialog) { --velo-borde: #81bbc640; }
 html[data-tema="oscuro"] :is(#d-cuenta, .hoja-panel, #d-anuario, #d-paseo, #d-observatorio, #d-cumbres) {
   box-shadow: inset 0 1px 0 var(--velo-borde), 0 24px 75px #010b1080;
 }
-#d-cuenta::backdrop, .hoja-fondo { background: #04171fbd; backdrop-filter: none; }
+#d-cuenta::backdrop, .hoja-fondo { background: #04171fbd; }
+#d-cuenta::backdrop { backdrop-filter: none; }
 @media (prefers-reduced-motion: no-preference) {
   html[data-efectos="todos"] #d-cuenta > :not([hidden],.dc-cab,#dc-menu) { animation: op-pagina .2s ease-out; }
   html[data-efectos="todos"] .hoja-panel :is(.h-ficha,#h-tipo button,.h-habitual) {
