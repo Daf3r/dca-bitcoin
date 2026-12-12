@@ -213,6 +213,19 @@ export function distanciaMeta(saldo, meta, precio) {
   };
 }
 
+/** La construcción recuerda el máximo alcanzado con el libro vigente.
+ * La barra sigue el saldo actual. Corregir o anular reconstruye ambos.
+ * @param {{fecha:string, satsAcum:number}[]} items
+ * @param {number} objetivo */
+export function campamentoMeta(items, objetivo) {
+  let pico = 0, llegada = '';
+  for (const mov of items) {
+    if (mov.satsAcum > pico) pico = mov.satsAcum;
+    if (!llegada && pico >= objetivo) llegada = mov.fecha;
+  }
+  return { pico, llegada, fase: Math.min(4, Math.floor(4 * pico / objetivo)) };
+}
+
 /** Un escenario hipotético con aportes vencidos. La primera aportación
  * ocurre dentro de un periodo. En USD se trunca a sats enteros en cada
  * compra. Se omite la fecha si supera los cinco años de la vista habitual.

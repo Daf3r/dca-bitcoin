@@ -1,6 +1,7 @@
 // Atlas de metas. El relieve es ilustrativo y recibe la escala de la
 // expedición. Las cifras, las fechas y la fracción recorrida viven en HTML.
 import { cronista } from './arte-osos-poses.js';
+import { bandera } from './arte-cumbres.js';
 
 function pinar(x0, x1, paso, alto, y) {
   let d = '';
@@ -34,7 +35,7 @@ function vigia() {
   </g>`;
 }
 
-export function panoramaRuta(nivel) {
+export function panoramaRuta(nivel, emblema = '') {
   const sendero = 'M237 224C280 241 450 207 469 191S386 187 409 164S517 146 519 127S469 112 488 90L505 53';
   const bosque = pinar(0, 216, 8, 48, (x) => 135 + x * .39)
     + pinar(405, 695, 7, 26, (x) => 159 - (x - 405) * .17);
@@ -64,8 +65,8 @@ export function panoramaRuta(nivel) {
     <path fill="#ec9360" d="M27 213l-7-11 9 4 5-7 2 10ZM61 230l-3-7 6 2 5-5-1 10ZM181 239l-9-9 9 2 6-4 2 7Z"/>
     <path class="ru-aves" fill="#163743" d="M217 36q11 0 15 6q5-9 17-10q-15 7-16 16q-6-8-16-12M191 56q9 0 13 6q5-8 13-8q-8 3-13 14q-4-9-13-12Z"/>
     <path fill="#623837" d="M503 50V9H508V51Z"/>
-    <path class="ru-lienzo" fill="var(--ru-bandera)" d="M508 10C526 0 540 20 563 9L555 21 562 32Q546 39 533 31Q521 25 508 32Z"/>
-    <path class="ru-lienzo" fill="#fff3cf" d="M521 12L525 17 533 20 527 24 523 28 519 22 514 19 519 17Z"/>
+    <g class="ru-lienzo">${emblema ? bandera(emblema, 'x="507" y="2" width="56" height="38"') : `<path fill="var(--ru-bandera)" d="M508 10C526 0 540 20 563 9L555 21 562 32Q546 39 533 31Q521 25 508 32Z"/>
+      <path fill="#fff3cf" d="M521 12L525 17 533 20 527 24 523 28 519 22 514 19 519 17Z"/>`}</g>
     ${vigia()}
     <g fill="none" stroke-linecap="round">
       <path d="${sendero}" stroke="#122f3e" opacity=".62" stroke-width="12"/>

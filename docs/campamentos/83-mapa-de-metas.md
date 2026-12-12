@@ -30,3 +30,23 @@ Se dibuja un único lienzo de 1600 × 1000 al abrir el recuerdo. Los polígonos 
 El atajo R2 del 91 conecta los destinos futuros de la lista «Etapas» en «Todo junto» con el mapa, y permite volver a la lista al cerrar. Desde una llegada se puede consultar la distancia a la meta siguiente sin abandonar el diálogo.
 
 Las 35 comprobaciones del bloque 83 incluyen la descarga, la igualdad de sus bytes con la vista previa, el regreso de la película y el foco del atajo. Se probaron seis tamaños en Chromium con axe, los dos temas y letra ampliada. Pasaron también las 135 comprobaciones del bloque de etapas del 21 y 43 de Diario y cartas del 15A para el mapa. La suite de lógica lleva 1.674 comprobaciones.
+
+## Cumbres personales y familiares
+
+En «Explorar metas», las vistas Ruta, Cumbres y Llegadas comparten una cabecera. Cada cuenta puede guardar una meta personal, incluso si solo lee el libro. La familia comparte otra, editable por administración. Ambas miden el saldo del mismo libro, sin apartar fondos ni modificar las etapas oficiales. «Ver ruta» lleva el nombre, la cantidad exacta y la bandera a la simulación. Las cartas destinadas a etapas del libro conservan su flujo propio.
+
+Cada vista tiene una montaña secundaria. El observatorio se asoma a un lago al anochecer y la cabaña familiar mira al sol. Las cuatro banderas se distinguen por dibujo y por color. La tienda inicial recibe una cerca al alcanzar la cuarta parte de la meta, se convierte en un refugio a la mitad y enciende los faroles a los tres cuartos. Al llegar se construye el monumento y se puede celebrar. «Saltar celebración» y Escape terminan la ceremonia en el momento. Sin animación se ve la estrella final.
+
+El refugio se reconstruye con el máximo histórico del libro vigente desde la primera compra y la meta elegida. Después de una venta conserva el monumento y la fecha de primera llegada, mientras que la barra muestra cuánto queda para volver. Una corrección o anulación sí cambia esa historia. Si se edita una meta, su refugio se vuelve a calcular con la nueva cantidad.
+
+### Datos
+
+- `GET /api/yo/metas` entrega solo el plan personal de la sesión y el familiar. Se consulta al entrar en Cumbres y se descarta al salir. No carga nada en la portada ni en la entrada pública.
+- `PUT /api/yo/meta` usa el identificador de la sesión. `PUT /api/meta-familiar` exige administración y registra los cambios en el historial. Cada escritura compara la revisión en una transacción. Un conflicto devuelve 409 y ofrece volver a cargar.
+- La preferencia se conserva en `meta` del libro, incluida en la copia de la base. La separación se aplica entre cuentas en la app. Quien tenga acceso al archivo de la base o a sus copias puede leer su contenido. No se guardan nombres de metas en las postales ni en el almacenamiento local.
+
+### Prueba de salida
+
+`BLOQUE='campamento 83:' node tests/test_ui.mjs` incluye el mapa y las cumbres compartidas. En `medio` se partió de 532.702 sats con metas de 827.365 y 1.000.000. Una compra de 550.000 cruzó ambas y las etapas de 750.000 y un millón. La celebración se saltó con el botón. La venta posterior de 100.000 dejó el monumento y 17.298 sats por recuperar. Se anuló la venta, se corrigió la compra a 300.000 y quedó solo la primera cumbre. Al anular la compra se recuperó exactamente el saldo inicial y se retiraron ambos monumentos.
+
+El mapa pasó 35 comprobaciones de navegador y las cumbres otras 19. La revisión visual incluyó 36 combinaciones de seis ventanas, dos configuraciones de tema y letra, y tres vistas del editor y la galería. Las 12 comprobaciones con axe en 320 y 1440 px no detectaron infracciones tras sincronizar el fondo y el texto de «Editar» al cambiar de tema. Se probó la separación de cuentas, la validación y los conflictos de revisión entre sesiones en las 1.685 comprobaciones de servidor. Datos ficticios en todas las pruebas.

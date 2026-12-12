@@ -279,6 +279,7 @@ const PESOS = [
   ['campamento 72: la sierra acelerada', 15],
   ['campamento 78: días en la orilla', 18],
   ['campamento 83: mapa de metas', 18],
+  ['campamento 83: cumbres compartidas', 23],
   ['campamento 84: álbum del valle', 40],
   ['campamento E: el precio, a su ritmo', 20], // 50 comprobaciones (medido el 25 nov 2026: 15 s)
   ['sin histórico de precios', 5], // 3 comprobaciones
@@ -11781,6 +11782,86 @@ try {
       eq(await p.textContent('#ru-llegada'), 'Más de cinco años', '83 · se puede simular en sats sin red y sin fecha falsa');
       await ctx.close();
     } finally { sin.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 83: cumbres compartidas
+  await bloque(async () => {
+    const srv = await servidor('medio');
+    try {
+      const abrir = async (quien, reduce) => {
+        const a = await entrar(navegador, srv, quien, { pestanas: true, reducedMotion: reduce ? 'reduce' : 'no-preference' }, () => localStorage.setItem('libro.avisos.preguntado', '1'));
+        for (let k = 0; k < 3 && await a.p.locator('dialog[open]').count(); k++) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(350); }
+        await a.p.click('#t-ruta');
+        await a.p.click('#ru-cumbres');
+        await a.p.waitForSelector('#cm-lista');
+        return a;
+      };
+      const { p, ctx, consola } = await abrir(ADMIN, false);
+      const saldo = async () => p.evaluate(async () => (await import(document.querySelector('link[href^="/estado.js"]').href)).R.sats);
+      const crear = async (pagina, tipo, nombre, cantidad, simbolo) => {
+        await pagina.click(`[data-editar="${tipo}"]`);
+        await pagina.fill('#cm-nombre', nombre);
+        await pagina.fill('#cm-sats', cantidad);
+        await pagina.check(`#cm-banderas [value="${simbolo}"]`);
+        await pagina.click('#cm-guardar');
+        await pagina.waitForSelector('#cm-lista');
+      };
+      const escribir = (metodo, id, info) => p.evaluate(async ([metodo, id, cuerpo]) => {
+        const ruta = (archivo) => document.querySelector(`link[href^="/${archivo}.js"]`).href;
+        const { api } = await import(ruta('estado'));
+        const { cargarCompras } = await import(ruta('datos'));
+        const r = await api('/api/compras' + (id ? `/${id}` : ''), { metodo, cuerpo: cuerpo ?? undefined });
+        await cargarCompras();
+        return r?.id;
+      }, [metodo, id, info]);
+      const personal = '[data-cumbre="personal"]', familia = '[data-cumbre="familia"]';
+      await crear(p, 'personal', 'Mirador <privado>', '827,365', 'luna');
+      await crear(p, 'familia', 'Las tres cumbres', '1000000', 'flor');
+      eq(await saldo(), 532702, '83 · guardar dos metas deja intacto el saldo');
+      eq(await p.textContent(personal + ' h3'), 'Mirador <privado>', '83 · el nombre se presenta como texto');
+      await p.click(personal + ' .cm-botones button');
+      eq(await p.inputValue('#ru-destino'), '827365', '83 · se puede planear una cifra fuera de la escala habitual');
+      eq(await p.getAttribute('#ru-paisaje', 'data-bandera'), 'luna', '83 · el mapa conserva la bandera personal');
+      eq(await p.textContent('#ru-cantidad'), 'Faltan 294,663 sats', '83 · distancia exacta de la cumbre personal');
+      await p.click('#ru-cumbres');
+      await p.waitForSelector('#cm-lista');
+      const fecha = hoySV();
+      const id = await escribir('POST', 0, { fecha, sats: 550000, monto: 425 });
+      eq(await saldo(), 1082702, '83 · una compra cruza 750 mil y un millón');
+      eq(await p.locator('#cm-lista .cm-hito').count(), 2, '83 · la compra cruza también las dos cumbres elegidas');
+      await p.click(familia + ' .cm-botones button');
+      ok(await p.isVisible(familia + ' [data-saltar]'), '83 · se puede saltar la ceremonia');
+      await p.click('[data-saltar]');
+      eq(await p.locator('#cm-lista [data-fiesta]').count(), 0, '83 · se puede continuar de inmediato');
+      const venta = await escribir('POST', 0, { fecha, tipo: 'venta', sats: 100000, monto: 80 });
+      ok(await p.locator(familia + ' .cm-hito').count() === 1 && (await p.textContent(familia + ' .cm-obra')).includes('17,298 sats para volver'), '83 · una venta conserva el monumento y actualiza la distancia');
+      await escribir('DELETE', venta);
+      await escribir('PUT', id, { fecha, sats: 300000, monto: 235 });
+      eq(await p.locator('#cm-lista .cm-hito').count(), 1, '83 · corregir la compra reconstruye solo las cumbres alcanzadas');
+      await escribir('DELETE', id);
+      eq([await saldo(), await p.locator('#cm-lista .cm-hito').count()], [532702, 0], '83 · anular recupera el saldo y los dos refugios anteriores');
+      const l = await abrir(LECTOR, true);
+      await l.p.setViewportSize({ width: 320, height: 568 });
+      await l.p.evaluate(() => { window.libroAcc.fijarLetra('muy-grande'); window.libroAcc.fijarContraste('alto'); });
+      eq(await l.p.textContent(familia + ' h3'), 'Las tres cumbres', '83 · la cumbre familiar se ve con otra cuenta');
+      ok(!await l.p.isVisible('[data-editar="familia"]') && !(await l.p.innerText('#cm-lista')).includes('privado'), '83 · sin permiso familiar ni rastro de la meta ajena');
+      await crear(l.p, 'personal', 'Primeros pasos', '125000', 'pino');
+      eq(await l.p.locator('#cm-lista').evaluate((el) => [el.scrollWidth - el.clientWidth, el.getAnimations({ subtree: true }).length]), [0, 0], '83 · dos metas a 320 px con letra máxima y movimiento reducido');
+      await l.p.click('[data-editar="personal"]');
+      await l.p.click('#cm-quitar');
+      await l.p.click('#cm-mantener');
+      await l.p.click('#cm-cancelar');
+      eq(await l.p.textContent(personal + ' h3'), 'Primeros pasos', '83 · se puede cancelar la eliminación');
+      await l.p.click('[data-editar="personal"]');
+      await l.p.click('#cm-quitar');
+      await l.p.click('#cm-borrar');
+      await l.p.waitForSelector('#cm-lista');
+      eq((await datos(l.p, '/api/yo/metas')).personal.meta, null, '83 · quitar la meta personal solo afecta a esa cuenta');
+      eq((await datos(p, '/api/yo/metas')).personal.meta.sats, 827365, '83 · la otra meta sigue guardada');
+      eq([...consola, ...l.consola], [], '83 · sin errores al modificar las metas y el libro');
+      await l.ctx.close();
+      await ctx.close();
+    } finally { srv.parar(); }
   });
 
   // ---------------------------------------------------------------- campamento 84: álbum del valle, cronista y día de la película

@@ -6,12 +6,14 @@ import { panoramaRuta } from './arte-ruta.js';
 import { escribirCarta } from './capsulas.js';
 import { dibujarPostal } from './postal-llegada.js';
 import { abrirPelicula, hayPelicula } from './pelicula.js';
+import { abrirCumbres, cerrarCumbres, repintarCumbres } from './cumbres.js';
 
 const ventana = $('d-ruta'), destino = $('ru-destino'), escena = $('ru-paisaje');
 const aporte = $('ru-aporte'), unidad = $('ru-unidad'), cada = $('ru-cada');
 const maximo = 21_000_000 * 1e8;
 const textoMeta = (m) => m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`;
 let simulando = false, objetivos = [], clave = '';
+let personalizada = null;
 let jornadas = [], indice = 0, registro = '', movimientos = null;
 const enVista = new IntersectionObserver(([e]) => {
   escena.toggleAttribute('data-visible', e.isIntersecting && ventana.open);
@@ -21,22 +23,24 @@ function metas() {
   // Mantener al alcance la cumbre y su primera etapa siguiente. Al cruzar
   // 1 BTC, R.meta salta a la próxima potencia sin reiniciar la escala.
   const cima = Math.max(1e8, R.meta);
-  const lista = [...new Set([...etapasFuturas(R.sats, 9), R.meta, cima, cima * 1.25, Number(desdeHito)])]
+  const lista = [...new Set([...etapasFuturas(R.sats, 9), R.meta, cima, cima * 1.25, Number(desdeHito), personalizada?.sats])]
     .filter((m) => m > R.sats && m <= maximo).sort((a, b) => a - b);
   if (lista.join() === objetivos.join()) return;
   const previo = Number(destino.value);
   objetivos = lista;
-  destino.replaceChildren(...lista.map((meta) => new Option(textoMeta(meta), String(meta))));
+  destino.replaceChildren(...lista.map((meta) => new Option(meta === personalizada?.sats ? `${entero(meta)} sats` : textoMeta(meta), String(meta))));
   if (lista.includes(previo)) destino.value = String(previo);
 }
 
 function dibujar(meta, avance) {
   const nivel = meta >= 1e8 ? 'cima' : meta >= 1e6 ? 'sierra' : 'bosque';
-  const id = `${meta}-${avance}`;
+  const emblema = meta === personalizada?.sats ? personalizada.bandera : '';
+  const id = `${meta}-${avance}-${emblema}`;
   if (clave === id) return;
-  if (escena.dataset.nivel !== nivel || !escena.firstChild) {
+  if (escena.dataset.nivel !== nivel || escena.dataset.bandera !== emblema || !escena.firstChild) {
     escena.dataset.nivel = nivel;
-    escena.innerHTML = panoramaRuta(nivel);
+    escena.dataset.bandera = emblema;
+    escena.innerHTML = panoramaRuta(nivel, emblema);
   }
   clave = id;
   const trazo = escena.querySelector('.ru-trazo');
@@ -81,6 +85,7 @@ function ritmo(falta) {
 
 export function actualizarRuta() {
   if (!ventana.open) return;
+  repintarCumbres();
   actualizarLlegadas();
   metas();
   if (!objetivos.length) { ventana.close(); return; }
@@ -88,7 +93,7 @@ export function actualizarRuta() {
   const d = distanciaMeta(R.sats, m, S.precio);
   $('ru-prev').disabled = destino.selectedIndex === 0;
   $('ru-sig').disabled = destino.selectedIndex === objetivos.length - 1;
-  $('ru-rango').textContent = m === R.etapa ? 'Próxima etapa' : rangoEtapa(m) === 'campamento' ? 'Cumbre' : 'Etapa futura';
+  $('ru-rango').textContent = m === personalizada?.sats ? personalizada.nombre : m === R.etapa ? 'Próxima etapa' : rangoEtapa(m) === 'campamento' ? 'Cumbre' : 'Etapa futura';
   $('ru-saldo').textContent = `${entero(R.sats)} de ${entero(m)} sats`;
   $('ru-pct').textContent = `${d.avance > 0 && d.avance < .01 ? '<1' : Math.floor(d.avance * 100)}% de la meta`;
   $('ru-cantidad').textContent = `Faltan ${entero(d.falta)} sats`;
@@ -96,7 +101,7 @@ export function actualizarRuta() {
   $('ru-usd').textContent = d.dolares == null ? 'Sin precio en USD' : d.dolares > 0 && d.dolares < .01 ? '< $0.01' : `≈ ${usd(d.dolares)}`;
   const aviso = S.viejo || S.errorPrecio ? 'Última cotización, sin actualizar' : 'Precio de referencia';
   $('ru-precio').textContent = d.dolares == null ? 'La ruta en sats sigue disponible sin cotización.' : `${aviso} · ${usd(S.precio)} por BTC · ${S.fuente} · ${haceCuanto(S.precioTs)}`;
-  $('ru-carta').hidden = !esAdmin();
+  $('ru-carta').hidden = !esAdmin() || m === personalizada?.sats;
   dibujar(m, d.avance);
   ritmo(d.falta);
 }
@@ -135,6 +140,7 @@ export function abrirRuta(meta = null) {
 $('t-ruta').addEventListener('click', () => abrirRuta());
 $('ru-cerrar').addEventListener('click', () => ventana.close());
 ventana.addEventListener('close', () => {
+  personalizada = null;
   vaciarLlegadas();
   enVista.disconnect();
   escena.removeAttribute('data-visible');
@@ -211,11 +217,12 @@ function cargarRecuerdos() {
 }
 
 function mostrarRecuerdos(si) {
+  cerrarCumbres();
   recuerdos.hidden = !si;
   $('ru-plan').hidden = si;
-  $('ru-t').textContent = si ? 'Llegadas' : 'Mapa de metas';
-  memoria.textContent = si ? 'Volver al mapa' : 'Llegadas';
-  memoria.setAttribute('aria-expanded', String(si));
+  memoria.setAttribute('aria-pressed', String(si));
+  $('ru-ruta').setAttribute('aria-pressed', String(!si));
+  $('ru-cumbres').setAttribute('aria-pressed', 'false');
   if (si) cargarRecuerdos();
   else {
     lamina.replaceChildren();
@@ -272,7 +279,29 @@ function vaciarLlegadas() {
   }
 }
 
-memoria.addEventListener('click', () => mostrarRecuerdos(recuerdos.hidden));
+memoria.addEventListener('click', () => mostrarRecuerdos(true));
+$('ru-ruta').addEventListener('click', () => mostrarRecuerdos(false));
+$('ru-cumbres').addEventListener('click', () => {
+  if (!$('cm-cumbres').hidden) return;
+  if (personalizada) {
+    personalizada = null;
+    objetivos = [];
+    actualizarRuta();
+  }
+  mostrarRecuerdos(false);
+  $('ru-plan').hidden = true;
+  $('ru-ruta').setAttribute('aria-pressed', 'false');
+  $('ru-cumbres').setAttribute('aria-pressed', 'true');
+  abrirCumbres((meta) => {
+    personalizada = meta;
+    objetivos = [];
+    mostrarRecuerdos(false);
+    modo(false);
+    destino.value = String(meta.sats);
+    actualizarRuta();
+    destino.focus({ preventScroll: true });
+  });
+});
 incluir.addEventListener('change', pintarEstampa);
 $('ru-ant-dia').addEventListener('click', () => verPostal(indice - 1));
 $('ru-sig-dia').addEventListener('click', () => verPostal(indice + 1));

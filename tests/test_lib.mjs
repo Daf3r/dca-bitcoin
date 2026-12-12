@@ -1841,6 +1841,18 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
 
 // Campamentos 77, 78 y 83 · La familia en el mapa de «Próxima etapa».
 {
+  const { campamentoMeta } = await import('../app/static/lib.js');
+  const pasos = [25, 74, 101, 50].map((satsAcum, i) => ({ fecha: `2026-05-0${i + 1}`, satsAcum }));
+  eq(pasos.map((_, i) => campamentoMeta(pasos.slice(0, i + 1), 100).fase), [1, 2, 4, 4], '83 · el campamento recuerda su construcción aunque se venda');
+  eq(campamentoMeta(pasos, 100), { pico: 101, llegada: '2026-05-03', fase: 4 }, '83 · primera llegada independiente de los siguientes movimientos');
+  eq(campamentoMeta(pasos.slice(0, 2), 100), { pico: 74, llegada: '', fase: 2 }, '83 · al corregir el libro se reconstruye la obra');
+  eq(campamentoMeta([], 100), { pico: 0, llegada: '', fase: 0 }, '83 · la nueva cumbre empieza en la base');
+  const { cumbreIlustrada, BANDERAS } = await import('../app/static/arte-cumbres.js');
+  for (const tipo of ['personal', 'familia']) {
+    const vistas = Object.keys(BANDERAS).flatMap((b) => Array.from({ length: 5 }, (_, fase) => cumbreIlustrada(tipo, b, fase)));
+    ok(new Set(vistas).size === 20 && vistas.every((s) => !/undefined|NaN|style=/.test(s) && s.includes('aria-hidden="true"')), `83 · cuatro banderas y cinco fases de construcción para ${tipo}`);
+    eq(vistas.filter((s) => s.includes('cm-hito')).length, 4, `83 · el monumento ${tipo} solo aparece en la última fase`);
+  }
   const { PARTES, OSOS, osos } = await import('../app/static/arte-osos.js');
   const { paradaTramo, pintarRefugio } = await import('../app/static/arte-refugio.js');
   ok(new Set(OSOS.map((q) => JSON.stringify(PARTES.familia[q].cumbre))).size === 3, '77 · cada uno tiene su propia silueta');

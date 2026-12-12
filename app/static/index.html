@@ -104,6 +104,8 @@
 <link rel="modulepreload" href="/arte-postal.js">
 <link rel="modulepreload" href="/ruta.js">
 <link rel="modulepreload" href="/arte-ruta.js">
+<link rel="modulepreload" href="/cumbres.js">
+<link rel="modulepreload" href="/arte-cumbres.js">
 <link rel="modulepreload" href="/postal-llegada.js">
 <link rel="modulepreload" href="/anuario.js">
 <link rel="modulepreload" href="/arte-sellos.js">
@@ -1080,12 +1082,48 @@
 <dialog id="d-ruta" aria-labelledby="ru-t">
   <div class="an-cab">
     <h2 id="ru-t">Mapa de metas</h2>
-    <button type="button" id="ru-memoria" aria-controls="ru-recuerdos" aria-expanded="false" hidden>Llegadas</button>
     <button type="button" id="ru-cerrar" aria-label="Cerrar mapa" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
     </button>
   </div>
   <div id="ru-contenido">
+    <div class="cm-menu" role="group" aria-label="Vistas del mapa">
+      <button id="ru-ruta" type="button" aria-controls="ru-plan" aria-pressed="true">Ruta</button>
+      <button id="ru-cumbres" type="button" aria-controls="cm-cumbres" aria-pressed="false">Cumbres</button>
+      <button id="ru-memoria" type="button" aria-controls="ru-recuerdos" aria-pressed="false" hidden>Llegadas</button>
+    </div>
+    <section id="cm-cumbres" aria-label="Cumbres del libro" hidden>
+      <div id="cm-aviso" role="status" aria-atomic="true"></div>
+      <button type="button" id="cm-reintentar" class="secundario" hidden>Volver a cargar</button>
+      <div id="cm-lista" hidden>
+        <div id="cm-pareja"></div>
+        <p class="cm-nota">Las dos cumbres usan el saldo del libro. El refugio crece con el máximo alcanzado y se conserva después de una venta.</p>
+      </div>
+      <form id="cm-editor" hidden>
+        <h3 id="cm-titulo"></h3>
+        <div id="cm-muestra"></div>
+        <p class="cm-nota" id="cm-alcance"></p>
+        <div class="cm-campos">
+          <label>Nombre<input type="text" id="cm-nombre" autocomplete="off" placeholder="P. ej., Lago de Coatepeque" maxlength="32" required></label>
+          <label>Meta en sats<input type="text" id="cm-sats" inputmode="numeric" autocomplete="off" maxlength="21" required></label>
+        </div>
+        <p class="cm-nota" id="cm-cuenta" aria-live="polite"></p>
+        <fieldset id="cm-banderas"><legend>Bandera</legend></fieldset>
+        <p id="cm-error" role="alert" hidden></p>
+        <div id="cm-controles" class="cm-botones">
+          <button type="submit" id="cm-guardar">Guardar meta</button>
+          <button type="button" id="cm-cancelar" class="secundario">Cancelar</button>
+          <button type="button" id="cm-quitar" class="enlace" hidden>Quitar meta</button>
+        </div>
+        <div id="cm-confirmar" hidden>
+          <p>Se quitarán esta meta y su refugio. El libro conservará todos los movimientos.</p>
+          <div class="cm-botones">
+            <button type="button" id="cm-mantener" class="secundario">Conservar</button>
+            <button type="button" id="cm-borrar">Sí, quitar</button>
+          </div>
+        </div>
+      </form>
+    </section>
     <div id="ru-plan">
     <div class="ru-controles">
       <button type="button" id="ru-prev" aria-label="Meta anterior"></button>

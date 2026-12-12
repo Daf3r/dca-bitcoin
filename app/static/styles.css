@@ -7466,7 +7466,7 @@ html:not([data-tema="claro"]) #ru-modos button[aria-pressed="true"] { color: #17
 
 /* Primeras llegadas y postales */
 .hitos [data-explorar] { justify-self: start; min-height: 44px; }
-#ru-memoria { color: var(--naranja-txt); }
+
 #ru-recuerdos .ru-controles { text-align: center; }
 #ru-jornada { min-width: 0; }
 #ru-dia { display: block; font-size: 1.5rem; line-height: 1.2; }
@@ -7498,7 +7498,7 @@ html:not([data-tema="claro"]) #ru-modos button[aria-pressed="true"] { color: #17
 #ru-huellas button[aria-current] { color: var(--naranja-txt); background: var(--s2); }
 #ru-huellas button[aria-current]::before { background: var(--naranja-txt); border-radius: 3px; transform: rotate(45deg); }
 @media (hover:hover) {
-  #ru-huellas button:hover, #ru-memoria:hover { background: var(--s2); }
+  #ru-huellas button:hover, .cm-menu button:hover { background: var(--s2); }
 }
 @media (max-width: 480px) {
   #ru-guardar { width: 100%; }
@@ -7507,3 +7507,82 @@ html:not([data-tema="claro"]) #ru-modos button[aria-pressed="true"] { color: #17
   html[data-efectos="todos"] #ru-lamina canvas { animation: ru-estampa .38s ease-out both; }
 }
 @keyframes ru-estampa { from { opacity: .4; transform: rotate(-2deg) translateY(5px); } to { opacity: 1; transform: none; } }
+
+/* Campamento 83 · Las cumbres personal y familiar comparten solo la escala del libro. */
+.cm-menu { display: flex; gap: 6px; border-bottom: 1px solid var(--s3); }
+.cm-menu button {
+  flex: 1 1 auto; position: relative; padding: 9px 3px; min-width: 0; min-height: 46px; font: 650 .95rem/1.2 var(--sans);
+  color: var(--txt2); background: transparent; box-shadow: none; border: 0; border-radius: 10px 10px 0 0;
+}
+.cm-menu button[aria-pressed="true"] { color: var(--naranja-txt); }
+.cm-menu button[aria-pressed="true"]::after {
+  content: ""; position: absolute; bottom: -1px; height: 3px; background: currentColor; border-radius: 6px; left: 9%; right: 9%;
+}
+#cm-cumbres { padding-top: 18px; overflow-wrap: anywhere; }
+#cm-pareja { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); gap: 16px; }
+#cm-pareja article { display: flex; flex-direction: column; min-width: 0; background: var(--s2); border-radius: 18px; }
+.cm-vista { width: 100%; overflow: hidden; border-radius: 18px 18px 0 0; }
+.cm-personal { background: linear-gradient(#242759, #895892 32%, #ff9d78 62%); }
+.cm-familia { background: linear-gradient(#45bdd8, #bee7d1 47%, #ffe193 71%); }
+.cm-lamina { display: block; width: 100%; }
+.cm-lamina .oso-bufanda { display: none; }
+.cm-ficha { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 16px; }
+.cm-clase { text-transform: uppercase; font-size: .78rem; font-weight: 700; color: var(--naranja-txt); letter-spacing: .06em; }
+#cm-cumbres h3 { font: 650 1.38rem/1.18 var(--serif); margin: 5px 0 9px; }
+#cm-cumbres .cm-saldo { font-size: .94rem; line-height: 1.38; font-weight: 575; margin: 0; font-variant-numeric: tabular-nums; }
+.cm-progreso { height: 8px; width: 100%; background: var(--s3); margin: 12px 0; border-radius: 12px; overflow: hidden; }
+.cm-progreso i { display: block; height: 100%; background: var(--naranja); border-radius: inherit; }
+#cm-cumbres .cm-obra, #cm-cumbres .cm-nota { color: var(--txt2); font-size: .9rem; line-height: 1.45; margin: 0; }
+#cm-cumbres .cm-nota { margin: 16px 2px 0; }
+#cm-aviso:not(:empty) { margin-bottom: 12px; color: var(--txt); }
+.cm-botones { display: flex; flex-wrap: wrap; margin-top: auto; width: 100%; padding-top: 15px; gap: 8px; }
+.cm-botones button, #cm-reintentar {
+  display: block; flex: 1 1 auto; min-width: 0; padding: 11px 12px; min-height: 44px;
+  border-radius: 13px; line-height: 1.26; white-space: normal; font: 650 .93rem/1.28 var(--sans);
+}
+.cm-botones button:not(.secundario,.enlace) {
+  background: #185752; color: #fffdf4; border: 1px solid transparent; box-shadow: none;
+}
+html:not([data-tema="claro"]) .cm-botones button:not(.secundario,.enlace) { background: #a5e2c6; color: #17302b; }
+.cm-botones .secundario { background: var(--s1); color: var(--txt); border: 1px solid var(--s3); box-shadow: none; }
+/* Al cambiar de tema, el fondo y su texto necesitan cambiar en el mismo fotograma. */
+html[data-efectos] .cm-botones .secundario { transition-property: transform, box-shadow !important; }
+#cm-quitar { flex: 1 1 100%; color: var(--naranja-txt); }
+.cm-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 14px; margin-top: 16px; }
+.cm-campos label, #cm-banderas legend { font-size: .93rem; color: var(--txt); font-weight: 650; min-width: 0; }
+.cm-campos input {
+  width: 100%; min-height: 46px; margin-top: 6px; padding: 10px 12px; border-radius: 12px; min-width: 0;
+  border: 1px solid var(--txt3); color: var(--txt); background: var(--s1); font: 535 1rem/1.2 var(--sans);
+}
+#cm-muestra { width: min(100%, 26rem); margin: 14px auto; border-radius: 17px; }
+#cm-banderas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 16px 0 0; padding: 0; min-width: 0; border: none; }
+#cm-banderas legend { margin-bottom: 6px; }
+#cm-banderas label { position: relative; min-width: 0; }
+#cm-banderas input {
+  position: absolute; margin: 0; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+}
+#cm-banderas span {
+  display: flex; align-items: center; justify-content: center; flex-direction: column; height: 100%; gap: 4px; padding: 7px 0;
+  font-size: .86rem; font-weight: 630; border-radius: 12px; background: var(--s2); border: 2px solid transparent;
+}
+#cm-banderas svg { width: min(44px, 80%); }
+#cm-banderas input:checked + span { border-color: var(--naranja-txt); background: var(--s1); text-decoration: underline; }
+#cm-banderas input:focus-visible + span { outline: 3px solid var(--txt); outline-offset: 2px; }
+#cm-error { color: var(--txt); border-left: 3px solid var(--naranja); padding-left: 9px; }
+#ru-rango { overflow-wrap: anywhere; }
+#ru-destino { text-overflow: ellipsis; }
+.cm-confeti { opacity: 0; }
+.cm-vista[data-fiesta] .cm-confeti { opacity: 1; }
+.cm-izar { transform-origin: 0 5px; }
+.cm-hito { transform-origin: 346px 145px; }
+@media (max-width: 380px) { .cm-menu button { font-size: .86rem; } }
+@media (hover:hover) { .cm-botones button:hover { filter: brightness(1.12); } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] .cm-vista[data-visible] .cm-izar { animation: ru-izar 2.6s ease-in-out infinite; }
+  html[data-efectos="todos"] .cm-vista[data-visible] .cm-luz { animation: po-luz 3.4s ease-in-out infinite alternate; }
+  html[data-efectos="todos"] .cm-vista[data-visible] .cm-brisa { animation: po-cielo 22s ease-in-out infinite alternate; }
+  html:not([data-efectos="ninguno"]) .cm-vista[data-fiesta] .cm-hito { animation: cm-alzar 1.25s var(--t-suave) both; }
+  html:not([data-efectos="ninguno"]) .cm-vista[data-fiesta] .cm-confeti { animation: cm-lluvia 2s ease-in-out .3s 2 both; }
+}
+@keyframes cm-alzar { 0% { transform: scale(.1); } 65% { transform: scale(1.14); } 100% { transform: none; } }
+@keyframes cm-lluvia { 0% { opacity: 0; transform: translateY(-48px); } 38% { opacity: 1; } 100% { opacity: 0; transform: translateY(80px); } }
