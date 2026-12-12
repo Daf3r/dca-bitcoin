@@ -53,12 +53,20 @@ try {
     const fin=await p.evaluate(async()=>{
       const modulo=nombre=>import(document.querySelector('link[href*="/'+nombre+'.js"]').href);
       const {S}=await modulo('estado');
-      const volver=(await modulo('lista')).verComprasEntre('2026-05-01','2026-05-31');
-      S.rol=S.rol==='admin'?'lector':'admin';
-      volver();
-      return ['l-buscar','l-desde','l-hasta'].map(x=>document.getElementById(x).value);
+      const {verComprasEntre}=await modulo('lista');
+      const simular=(clave,valor)=>{
+        const previa=S[clave],campo=document.getElementById('l-buscar');
+        campo.value='solo de este libro';
+        campo.dispatchEvent(new Event('input'));
+        const volver=verComprasEntre('2026-05-01','2026-05-31');
+        S[clave]=valor;
+        volver();
+        S[clave]=previa;
+        return ['l-buscar','l-desde','l-hasta'].map(x=>document.getElementById(x).value);
+      };
+      return [simular('usuario','Otro libro'),simular('rol',S.rol==='admin'?'lector':'admin')];
     });
-    assert.deepEqual(fin,['','','']);
+    assert.deepEqual(fin,[['','',''],['','','']]);
     await cerrar();
     console.log('OK 142',width,corto?'cinco compras':'un año',lector?'lector':'administrador');
   }

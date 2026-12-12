@@ -141,6 +141,7 @@ jobs:
         run: |
           node tests/quinta_sala.mjs
           node tests/quinta_recuerdo.mjs
+          node tests/quinta_energia.mjs
       - name: Quinta expedición · Atril y reproducción
         if: matrix.parte == '2/3'
         run: node tests/quinta_pauta.mjs
