@@ -54,3 +54,7 @@ En el anuario móvil se abrió la colección de 2026, con quince firmas de prueb
 ## 101 · Medallas ilustradas
 
 Se abrió un libro con varias medallas desbloqueadas. En «10 compras» se saltó la entrada, se contrastó el año grabado con la fecha y se volvió desde la película al control original. «6 meses» se abrió por el anverso con movimiento reducido. La descripción accesible del diálogo conserva el motivo y el saldo de la fecha. La comprobación cubre el árbol de accesibilidad del navegador, sin afirmar una prueba con lector físico.
+
+## 102 · Del recuerdo al comprobante
+
+En Chromium a 320 × 710, texto al 120 %, se navegó por teclado desde una firma a febrero y desde la tabla de enero a la primera compra. Se volvió con el mismo foco, mismo mes y menos de 2 px de diferencia en el desplazamiento. Se generó el PDF A4 de una página al tamaño de letra normal. El detalle de movimientos y el museo no se imprimen. En un caso aislado el saldo anterior de 73 sats pasó a 61 por una única salida de 12 y en febrero vacío siguió en 61. También se ejecutó el bloque 91 de las primeras huellas (22 comprobaciones). El museo omite nombres de personas incluso al desplegar los recuerdos.

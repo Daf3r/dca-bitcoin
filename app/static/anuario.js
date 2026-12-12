@@ -1,7 +1,8 @@
 // El álbum y el anuario comparten el cronista y los datos del libro.
 // Solo la elección de oso y pañuelo se recuerda en el dispositivo.
 import { $, R, S } from './estado.js';
-import { entero, fechaHablada, libroAnual, medallas, semillero, ZONA } from './lib.js';
+import { abrirComprobante } from './comprobante.js';
+import { entero, fechaCorta, fechaHablada, libroAnual, medallas, semillero, ZONA } from './lib.js';
 import { retratoCronista } from './arte-osos-poses.js';
 import { arbolFamiliar, brote, relieveAnual } from './arte-postal.js';
 import { abrirCarta } from './capsulas.js';
@@ -124,7 +125,7 @@ function museo(anio,abiertas) {
     for (const f of filas) {
       if (!f[campo]) continue;
       const fecha=fechaSV.format(new Date(f[campo]*1000));
-      piezas.push({tipo,fecha,id:f.id,quien:f.quien,hito:f.hito});
+      piezas.push({tipo,fecha,id:f.id,hito:f.hito});
     }
   };
   exponer(abiertas,'carta','abierta_ts');
@@ -150,6 +151,12 @@ function museo(anio,abiertas) {
       const figura=nodo('figure'), texto=nodo('figcaption');
       figura.innerHTML=brote(jardin.edad);
       texto.append(nodo('small',`Aniversario ${jardin.edad}`),nodo('strong',jardin.especie),nodo('time',fechaHablada(jardin.fecha)));
+      if (sel.value === String(anio)) {
+        const b = nodo('button', 'Ver el mes');
+        b.type = 'button';
+        b.onclick = () => irAlMes(Number(jardin.fecha.slice(5,7))-1);
+        texto.append(b);
+      }
       figura.append(texto);
       vitrina.append(figura);
     }
@@ -168,12 +175,17 @@ function museo(anio,abiertas) {
         icono.setAttribute('aria-hidden','true');
         icono.innerHTML=carta?cartaAbierta():firma?insigniaCumbre():pieza.svg??insigniaPiedra();
         const nombre=carta?'Leer carta':firma?`Firma · ${entero(pieza.hito)} sats`:pieza.nombre??'Piedrita';
-        t.append(nodo('strong',nombre),nodo('time',fechaHablada(pieza.fecha)+(pieza.quien?' · '+pieza.quien:'')));
-        if(carta){
+        t.append(nodo('strong',nombre),nodo('time',fechaHablada(pieza.fecha)));
+        const delAnio = sel.value === String(anio);
+        if(carta || delAnio){
           const abrir=nodo('button');
           abrir.type='button';
           abrir.append(icono,t);
-          abrir.addEventListener('click',()=>abrirCarta(pieza.id));
+          if (carta) abrir.addEventListener('click',()=>abrirCarta(pieza.id));
+          else {
+            abrir.setAttribute('aria-label', t.textContent + ' · Ver el mes');
+            abrir.onclick = () => irAlMes(Number(pieza.fecha.slice(5,7))-1);
+          }
           li.append(abrir);
         }else li.append(icono,t);
         lista.append(li);
@@ -248,6 +260,59 @@ const mayus = (texto) => texto[0].toUpperCase() + texto.slice(1);
 const cuenta = (n, nombre) => `${entero(n)} ${nombre}${n === 1 ? '' : 's'}`;
 const cumbres = $('an-cumbres');
 const antes = $('an-antes'), despues = $('an-despues');
+// Tanto la tabla como el museo vuelven a usar el selector del relieve.
+function irAlMes(i) {
+  const pico = cumbres.children[i];
+  if (!pico) return;
+  irA($('an-tab-balance'));
+  pico.click();
+  $('an-diario').open = true;
+  const titulo = $('an-diario').querySelector('summary');
+  titulo.focus({preventScroll:true});
+  titulo.scrollIntoView({block:'center',behavior:'instant'});
+}
+
+function diario(anio, mes, nombre) {
+  const panel = $('an-diario');
+  const clave = anio + '-' + String(mes + 1).padStart(2, '0');
+  const filas = R.items.filter(c => !c.anulada_ts && c.fecha.startsWith(clave + '-'));
+  const titulo = nodo('summary', filas.length ? cuenta(filas.length,'movimiento') + ' en ' + nombre : 'Sin movimientos en ' + nombre);
+  const lista = nodo('ol'), mas = nodo('button','Ver más movimientos');
+  mas.type = 'button';
+  mas.className = 'enlace';
+  let n = 0;
+  function pagina() {
+    const inicio = n;
+    for (const c of filas.slice(n, n + 8)) {
+      const salida = c.tipo === 'venta';
+      const li = nodo('li'), b = nodo('button');
+      b.type = 'button';
+      b.setAttribute('aria-haspopup','dialog');
+      const fecha = nodo('time',fechaCorta(c.fecha));
+      fecha.dateTime = c.fecha;
+      const monto = nodo('strong',(salida ? '−' : '+') + entero(c.sats) + ' sats');
+      b.append(fecha,nodo('span',salida ? 'Salida' : 'Compra'),monto);
+      if (salida) b.className = 'an-salida';
+      b.onclick = () => {
+        // Al cerrar un diálogo anidado el navegador restaura el foco al invocador.
+        b.focus({preventScroll:true});
+        abrirComprobante('c' + c.id);
+      };
+      li.append(b);
+      lista.append(li);
+      n++;
+    }
+    mas.hidden = n >= filas.length;
+    if (inicio) lista.children[inicio]?.firstChild.focus();
+  }
+  mas.hidden = true;
+  mas.onclick = pagina;
+  panel.ontoggle = () => { if (panel.open && n === 0) pagina(); };
+  panel.replaceChildren(titulo,lista,mas);
+  if (!filas.length) lista.append(nodo('li','El saldo se mantuvo durante este mes.'));
+  if (panel.open) pagina();
+}
+
 function pintarPerfil(a, tope) {
   const meses = a.meses;
   const alturas = meses.map((m) => m.sats / tope);
@@ -260,6 +325,7 @@ function pintarPerfil(a, tope) {
     const total = nodo('b', `${entero(m.sats)} sats`);
     const texto = nodo('span', `${cuenta(m.compras, 'compra')} · Salidas ${entero(m.salida)} · Saldo ${entero(m.saldo)}`);
     ind.replaceChildren(titulo, total, texto);
+    diario(a.anio, i, m.nombre);
     [...cumbres.children].forEach((b, j) => {
       b.setAttribute('aria-pressed', String(i === j));
       b.tabIndex = i === j ? 0 : -1;
@@ -347,9 +413,13 @@ export function abrirAnuario(anio) {
   pintarPerfil(a, tope);
   irA($('an-tab-balance'), false);
   const campos = [...anuario.querySelectorAll('thead th')].slice(1);
-  $('an-meses').replaceChildren(...a.meses.map((m) => {
+  $('an-meses').replaceChildren(...a.meses.map((m,i) => {
     const tr = nodo('tr');
-    const th = nodo('th', mayus(m.nombre));
+    const th = nodo('th'), enlace = nodo('button', mayus(m.nombre));
+    enlace.type = 'button';
+    enlace.setAttribute('aria-label', mayus(m.nombre)+' · Ver movimientos');
+    enlace.onclick = () => irAlMes(i);
+    th.append(enlace);
     th.scope = 'row';
     if (m.sats === tope) tr.className = 'an-max';
     const entrada = nodo('td', entero(m.sats));
@@ -381,5 +451,8 @@ anuario.addEventListener('close', () => {
   enPapel.disconnect();
   for (const el of [$('an-arbol'), $('an-relieve')]) el.removeAttribute('data-visible');
   antes.onclick = despues.onclick = null;
+  $('an-diario').ontoggle = null;
+  $('an-diario').open = false;
+  $('an-diario').replaceChildren();
   for (const id of ['an-museo', 'an-arbol', 'an-meses', 'an-otras', 'an-anio', 'an-cifras', 'an-personas', 'an-participacion', 'an-huellas', 'an-hasta', 'an-bajada', 'an-lectura', 'an-inicio', 'an-relieve', 'an-cumbres']) $(id).replaceChildren();
 });

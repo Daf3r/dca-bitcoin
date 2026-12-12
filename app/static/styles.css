@@ -9171,3 +9171,28 @@ html[data-suelo="charcos"] #montana .v-ribazo-sol { fill:var(--nieve); opacity:.
   html[data-efectos="todos"] #an-familia:not([hidden]) .an-brota { animation:an-brote .92s var(--resorte) both; }
 }
 @keyframes an-brote { from { transform:scale(.65,.28); } }
+
+/* Capítulos del anuario. Los comprobantes se abren sobre el mismo mes. */
+#an-museo figure button { margin-top:8px; font-size:.88rem; }
+#an-diario { margin:0 14px; border-top:1px solid var(--s3); }
+#an-diario summary { color:var(--naranja-txt); padding:14px 2px; font-weight:620; cursor:pointer; }
+#an-diario ol { list-style:none; padding:0; margin:0 0 12px; }
+#an-diario li { color:var(--txt2); }
+#an-diario li+li { border-top:1px solid var(--s3); }
+#an-diario li button {
+  width:100%; display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; padding:10px 6px;
+  min-height:48px; text-align:left; background:transparent; color:var(--txt); font:inherit;
+  border:0; border-radius:10px; cursor:pointer; overflow-wrap:anywhere;
+}
+#an-diario li button:is(:hover,:focus-visible) { background:var(--s1); }
+#an-diario li time { color:var(--txt2); font-variant-numeric:tabular-nums; }
+#an-diario li span { font-size:.875rem; }
+#an-diario li strong { margin-inline-start:auto; color:var(--sube); font-variant-numeric:tabular-nums; }
+#an-diario li .an-salida strong { color:var(--naranja-txt); }
+#an-diario > button { margin:0 0 12px; }
+#an-meses th button { font:inherit; color:inherit; border:0; background:none; padding:0; }
+@media screen {
+  #an-meses th button { min-height:44px; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--naranja-txt); cursor:pointer; }
+  .an-tabla tbody th i { margin-top:1.2em; }
+}
+@media print { #an-diario { display:none; } }
