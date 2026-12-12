@@ -1259,6 +1259,25 @@
     <p id="ob-periodo"></p>
     <p id="ob-aviso" role="status" hidden></p>
     <div id="ob-informe">
+      <details id="ob-comparar">
+        <summary>Comparar dos periodos</summary>
+        <div class="ob-intervalo">
+          <div><strong>Periodo A</strong><span id="ob-fecha-a"></span></div>
+          <button type="button" class="enlace" id="ob-anterior">Usar periodo anterior</button>
+        </div>
+        <div class="ob-fecha-b">
+          <label>B · Desde<input id="ob-desde-b" type="date" min="2009-01-03" required></label>
+          <label>B · Hasta<input id="ob-hasta-b" type="date" min="2009-01-03" required></label>
+        </div>
+        <p id="ob-revisar-b" role="status"></p>
+        <div id="ob-comparacion" hidden>
+          <label for="ob-guia" id="ob-franja">Periodos completos</label>
+          <input id="ob-guia" type="range" min="0" step="1" aria-label="Comparar por día, o Inicio para ver totales">
+          <table aria-label="Comparación en dólares y satoshis" id="ob-pares"></table>
+          <p>La comisión ya está en las salidas. El cambio de 1 BTC usa el cierre anterior al inicio.</p>
+          <button class="secundario" id="ob-csv-pares" type="button">Descargar comparación (.csv)</button>
+        </div>
+      </details>
       <div id="ob-tendencia">
         <div id="ob-series" role="group" aria-label="Serie del informe">
           <button type="button" data-curva="saldo">Sats</button>

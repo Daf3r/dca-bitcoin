@@ -9223,3 +9223,25 @@ html[data-sala] #tvm-lienzo :is(.sl-fiesta,.sl-lago) { width:100%; height:auto; 
   :is(.login-caja,#d-cuenta,.hoja-panel) button:not(:disabled):active { scale:.98; }
 }
 @keyframes form-espera { to { transform:rotate(1turn); } }
+
+/* Dos periodos sobre la misma lectura. La longitud comparte escala por fila. */
+#ob-comparar { grid-column:1/-1; container-type:inline-size; background:var(--s2); border-radius:16px; padding:0 16px; margin-bottom:14px; }
+#ob-comparar summary { cursor:pointer; padding:14px 0; font-weight:650; color:var(--naranja-txt); }
+#ob-comparar[open] { padding-bottom:16px; }
+.ob-intervalo { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; font-size:.91rem; }
+#ob-fecha-a { display:block; color:var(--txt2); margin-top:4px; }
+.ob-fecha-b { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); margin:10px 0 16px; gap:10px; }
+#ob-hoja .ob-fecha-b input { background:var(--s1); border-color:var(--txt3); }
+#ob-guia { display:block; width:100%; accent-color:var(--naranja-txt); min-height:40px; }
+#ob-pares { width:100%; table-layout:fixed; border-collapse:collapse; font-size:.91rem; font-variant-numeric:tabular-nums; line-height:1.35; }
+#ob-pares :is(th,td) { padding:9px 6px; text-align:end; overflow-wrap:anywhere; border-bottom:1px solid var(--s3); }
+#ob-pares th:first-child { text-align:start; font-weight:560; color:var(--txt2); }
+#ob-pares small { display:block; color:var(--txt2); font-weight:500; }
+#ob-pares :nth-child(2) { --serie:var(--naranja-txt); }
+#ob-pares :nth-child(3) { --serie:var(--sube); }
+#ob-pares thead th:not(:first-child) { color:var(--serie); }
+#ob-pares i { display:block; background:linear-gradient(to left,var(--serie) var(--parte),var(--s3) var(--parte)); margin-top:5px; height:5px; border-radius:4px; }
+#ob-csv-pares { width:100%; }
+@container (width < 28rem) {
+  #ob-pares :is(td,th) { padding:8px 2px; font-size:clamp(.77rem, 4cqi, .9rem); }
+}

@@ -1,6 +1,6 @@
 import { $, S, R } from './estado.js';
 import { entero, usd, haceCuanto, haceRato, textoComision, sumarDias, sumarMeses, hoyISO, fechaCorta, fechaLarga, fechaHablada } from './lib.js';
-import { informePeriodo, simularDca, csvInforme } from './analisis.js';
+import { informePeriodo, simularDca, csvInforme, csvComparacion } from './analisis.js';
 import { portadaObservatorio, curvaObservatorio } from './arte-observatorio.js';
 
 const d = $('d-observatorio'), hoja = $('ob-hoja'), inicio = $('ob-inicio'), fin = $('ob-fin');
@@ -22,6 +22,8 @@ const filas = (valores) => valores.map(([titulo,valor]) => {
   return fila;
 });
 let seccion, plazo, serie, corte, lectura, graf, hoy, muestra, mes;
+const comparador = $('ob-comparar'), desdeB = $('ob-desde-b'), hastaB = $('ob-hasta-b'), guia = $('ob-guia');
+let baseInforme, corteB, manualB = false;
 function rango(tipo) {
   plazo = tipo;
   const lente = $('ob-lente');
@@ -41,8 +43,10 @@ function actualizar() {
   const faltaLibro = !S.cargado || (S.errorCarga && !R.items.length);
   const { precio, fuente, precioTs, viejo, errorPrecio, historico, histEstado, histPendiente, histError, errorCarga, cargado } = S;
   lectura = { precio, fuente, precioTs, viejo, errorPrecio, historico, histEstado, histPendiente, histError, errorCarga, cargado, hoyUTC: new Date().toISOString().slice(0,10) };
-  corte = !faltaLibro || seccion === 'dca' ? informePeriodo({ items: R.items, traslados: S.traslados, wallets: S.wallets,
-    historico: S.historico, precio: S.precio, desde, hasta, hoy }) : null;
+  // Ambos intervalos usan la misma lectura, incluso si se actualiza el precio durante la consulta.
+  baseInforme = { items:R.items, traslados:S.traslados, wallets:S.wallets, historico, precio, hoy };
+  corte = !faltaLibro || seccion === 'dca' ? informePeriodo({ ...baseInforme, desde, hasta }) : null;
+  comparar();
   opciones('ob-menu','ob',seccion);
   $('ob-fechas').hidden = plazo !== 'elegir' && seccion !== 'dca';
   $('ob-periodo').hidden = !$('ob-fechas').hidden || !corte;
@@ -59,6 +63,79 @@ function actualizar() {
   if (seccion === 'actividad') calendario(hasta.slice(0,7));
   if (seccion === 'dca') simular();
 }
+function comparar() {
+  const panel = $('ob-comparacion'), aviso = $('ob-revisar-b');
+  panel.hidden = true;
+  corteB = null;
+  $('ob-pares').replaceChildren();
+  if (!comparador.open || !corte || seccion !== 'informe' || !baseInforme) return;
+  $('ob-fecha-a').textContent = fechaLarga(corte.desde) + ' – ' + fechaLarga(corte.hasta);
+  if (!manualB) {
+    hastaB.value = sumarDias(corte.desde,-1);
+    desdeB.value = sumarDias(corte.desde,-corte.dias.length);
+    if (desdeB.value < inicio.min) desdeB.value = inicio.min;
+    if (hastaB.value < inicio.min) hastaB.value = '';
+  }
+  corteB = informePeriodo({...baseInforme,desde:desdeB.value,hasta:hastaB.value});
+  aviso.hidden = !!corteB;
+  aviso.textContent = corteB ? '' : 'Elige fechas de B en orden, desde el 3 ene 2009 hasta hoy.';
+  if (!corteB) return;
+  guia.max = Math.max(corte.dias.length,corteB.dias.length);
+  guia.value = '0';
+  panel.hidden = false;
+  pares();
+}
+
+function pares() {
+  if (!corteB || !corte) return;
+  const i = Number(guia.value);
+  const par = [corte,corteB].map(r=>i ? r.dias[i-1] : r);
+  const rotulo = i ? 'Día ' + i + ' de ' + guia.max : 'Periodos completos';
+  $('ob-franja').textContent = rotulo;
+  const tabla = $('ob-pares'), cab = el('tr');
+  cab.append(el('th',i ? 'Fecha' : 'Total'));
+  const nombres = par.map((v,j)=>{
+    const letra = j ? 'B' : 'A';
+    const fecha = !v ? 'Fuera del periodo' : i ? fechaLarga(v.fecha) : cuentaDias(j ? corteB : corte);
+    const th = el('th',letra);
+    th.scope = 'col';
+    th.append(el('small',fecha));
+    cab.append(th);
+    return letra+' · '+fecha;
+  });
+  guia.setAttribute('aria-valuetext',[rotulo,...nombres].join('. '));
+  const encabezado = el('thead'), cuerpo = el('tbody');
+  encabezado.append(cab);
+  const cambio = n => n == null ? 'Sin precio' : (n>0?'+':'') + usd(n);
+  for (const [campo,titulo,formato] of [
+    ['aportado','Aportes',usd], ['entradas','Entradas · sats',entero], ['salidas','Salidas · sats',entero],
+    ['comisiones','Comisión · sats',entero], ['saldo','Saldo · sats',entero],
+    ['precio','1 BTC',monto], ['cambioBTC','Cambio de 1 BTC',cambio],
+  ]) {
+    const tr = el('tr'), th = el('th',titulo);
+    th.scope = 'row';
+    tr.append(th);
+    const max = Math.max(...par.map(v=>v?.[campo]??0));
+    for (const v of par) {
+      const td = el('td',v ? formato(v[campo]) : '—');
+      if (v && campo !== 'cambioBTC' && campo !== 'precio') {
+        const barra = el('i');
+        barra.setAttribute('aria-hidden','true');
+        barra.style.setProperty('--parte',(max ? 100*v[campo]/max : 0)+'%');
+        td.append(barra);
+      }
+      tr.append(td);
+    }
+    cuerpo.append(tr);
+  }
+  tabla.replaceChildren(encabezado,cuerpo);
+}
+const cuentaDias = r => r.dias.length === 1 ? '1 día' : entero(r.dias.length)+' días';
+comparador.addEventListener('toggle',comparar);
+for (const campo of [desdeB,hastaB]) campo.addEventListener('change',()=>{ manualB=true; comparar(); });
+$('ob-anterior').addEventListener('click',()=>{ manualB=false; comparar(); });
+guia.addEventListener('input',pares);
+
 function informe() {
   const r = corte, u = r.ubicacion;
   $('ob-totales').replaceChildren(...filas([
@@ -256,20 +333,25 @@ $('ob-red').addEventListener('click', () => {
   $('t-red').focus({ preventScroll:true });
   $('red').scrollIntoView({ block:'start' });
 });
-$('ob-descargar').addEventListener('click', () => {
-  if (!corte) return;
-  const archivo = new Blob([csvInforme(corte.dias)], { type:'text/csv;charset=utf-8' });
+function descargar(csv,nombre) {
+  const archivo = new Blob([csv], { type:'text/csv;charset=utf-8' });
   const a = el('a');
   a.href = URL.createObjectURL(archivo);
-  a.download = `informe-${corte.desde}-${corte.hasta}.csv`;
+  a.download = nombre;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+$('ob-descargar').addEventListener('click', () => {
+  if (corte) descargar(csvInforme(corte.dias),`informe-${corte.desde}-${corte.hasta}.csv`);
+});
+$('ob-csv-pares').addEventListener('click', () => {
+  if (corteB && corte) descargar(csvComparacion(corte,corteB),`comparacion-${corte.desde}-${corteB.desde}.csv`);
 });
 
 function abrir() {
   if (d.open) return;
   hoy = hoyISO();
-  inicio.max = fin.max = hoy;
+  inicio.max = fin.max = desdeB.max = hastaB.max = hoy;
   serie = 'saldo';
   seccion = 'informe';
   rango('12');
@@ -285,7 +367,10 @@ $('ob-cerrar').addEventListener('click',() => d.close());
 d.addEventListener('close', () => {
   clearInterval(muestra);
   plan.reset();
-  corte = lectura = graf = null;
+  comparador.open = manualB = false;
+  desdeB.value = hastaB.value = $('ob-fecha-a').textContent = '';
+  corte = lectura = graf = corteB = baseInforme = null;
+  comparar();
   for (const id of ['ob-prueba','ob-curva','ob-dias','ob-reparto','ob-dato','ob-dia','ob-totales']) $(id).replaceChildren();
 });
 $('ob-menu').addEventListener('click', (e) => {

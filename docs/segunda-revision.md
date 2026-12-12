@@ -66,3 +66,7 @@ Con cuenta lectora a 1280 × 720 se probaron las cuatro franjas, los márgenes, 
 ## 104 · Menús y formularios
 
 Se simularon dos envíos casi simultáneos con 450 ms de espera en acceso por código, contraseña y cambio de clave. En cada caso salió una sola petición. Con una fecha futura se recibió el foco en la fecha. Se interrumpió la primera petición de compra, se mantuvo el borrador y se comprobó el mismo recuento de compras en el servidor de prueba. Tras reintentar hubo un único registro adicional. La cuenta de lectura no pudo anotar. Las pantallas se revisaron a 375 × 740. El fallo se simuló antes de llegar al servidor. Esta prueba no afirma idempotencia si se pierde la respuesta después de escribir.
+
+## 105 · Comparar dos periodos
+
+Se compararon 30 días con el periodo previo y después con dos días elegidos. A 320 px con texto al 120 % la tabla se mantuvo dentro del diálogo. Inicio, flechas y Fin recorrieron totales y días. Donde se acaba una serie se lee «Fuera del periodo». El CSV descargado contuvo 60 filas de datos y se cotejaron sus entradas, salidas y comisiones con la tabla. Caso conocido de 200,000 + 100,000 − 500 = 299,500 sats con una sola comisión de 500. El precio pasó de 82,000 a 85,900 USD entre extremos y el día sin cierre quedó en blanco, igual que la variación del día siguiente. La variación corresponde a 1 BTC. Se verificó un intervalo sin operaciones, la separación del simulador y las 21 comprobaciones del bloque 85.
