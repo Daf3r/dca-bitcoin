@@ -67,6 +67,10 @@ Para comparar con otra versión conviene usar el mismo aparato, modo de energía
 
 **133 · La curva ampliada.** El margen negativo de la tarjeta se heredaba en el diálogo y ocultaba 6 px por lado. En 430 px, el lienzo pasa de 442 a 402 px y respeta los márgenes de 14 px. El fondo opaco ya cubre la pantalla. Se omite el desenfoque que quedaba debajo y se comprueban las dos dimensiones antes de repetir el dibujo al redimensionar. Se repinta siempre si cambian los datos o el rango. En 320 con letra grande se mantiene el segundo cálculo cuando el texto cambia de altura. Se probaron también 390, 430, 844 horizontal y 1440 px.
 
+## Continuidad
+
+La [cuarta expedición](cuarta-expedicion.md) recoge el estado de estas propuestas, la galería de Historia y las comprobaciones en equipos físicos.
+
 ## Pendientes fuera del lote
 
 Se mantienen [las propuestas originales](segunda-expedicion.md) de narración del valle (109), postales de estación (110), primeros pasos del sendero (111), transición entre cumbres (112), segundo toque (115), escrituras interrumpidas (116), dispositivos físicos (117) y mantenimiento de la imagen (119).

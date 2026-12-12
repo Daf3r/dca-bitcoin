@@ -1,0 +1,29 @@
+# Verificación en aparatos · Libro DCA
+
+**Estado al 12 de diciembre de 2026** — El campamento 117 está abierto. Los tamaños, límites de memoria, modos de presentación y eventos de regreso de Chromium son emulados. El 145 comparará el ahorro de batería en los mismos equipos.
+
+## Antes de medir
+
+1. Usar una copia desechable del libro de muestra en la versión que se va a verificar. Anotar la revisión, el tipo de aparato, la versión del sistema y del navegador, el tamaño de pantalla y la densidad. Omitir cuentas, números de serie, URL privadas, notas y saldos.
+2. Comparar la misma hora del valle, datos, red, orientación, tamaño de letra y nivel de efectos. Anotar la frecuencia real que permita el modelo. Con una pantalla variable, indicar si el sistema limita la frecuencia.
+3. En **Estado del sistema → Medir este aparato**, elegir **Empezar la prueba** y dejar que termine sin desplazar la página. Usar **Copiar informe sin cifras del libro**. Si el sistema bloquea el portapapeles, se puede seleccionar el texto. Verificar si indica prueba parcial o estimación incierta.
+4. Mantener separadas tres aperturas en frío y tres reaperturas. Repetir con ahorro de batería cuando exista, sin cambiar el nivel de efectos. Conservar los valores de cada pasada y la mediana. Las pausas mayores de 50 ms también pueden contar como tirones. Sumar ambos valores duplicaría algunas pausas.
+
+## Recorrido de comprobación
+
+| Equipo | Acción | Qué registrar |
+| --- | --- | --- |
+| iPhone con Safari | Abrir en pestaña y desde la pantalla de inicio. Activar la cortina, bloquear 30 s, cambiar un movimiento ficticio desde otra sesión del mismo libro y desbloquear. Repetir tres veces. | Tiempo hasta el saldo y el primer menú, foco protegido, hora local, saldo nuevo y un único reloj. Repetir con movimiento reducido. |
+| Android con poca memoria | Repetir el recorrido con otra app en primer plano y regresar. Girar mientras carga la sierra. Abrir y cerrar la tabla tres veces y regresar a la montaña. | Motor usado, presencia de la familia durante el giro, recarga completa si el sistema cerró la app, pausas y memoria antes y después de cerrar la tabla. |
+| TV con mando físico | Ver el atardecer con el tren circulando. Abrir el álbum, detener, avanzar, retroceder y salir solo con el mando. Probar el modo discreto. | A distancia de uso, verificar texto, luz del sol, vía libre, comportamiento de Atrás y retorno al foco correcto. Registrar resolución y distancia aproximada. |
+| PC con GPU | Medir a las frecuencias compatibles. Grabar la pestaña Rendimiento del navegador durante la ampliación del gráfico con el mismo conjunto de datos. | Separar espera de captura, actualización del documento, composición y aparición del gráfico. Comprobar el cuadro presentado y señalar si se usó renderizado por software. |
+
+En Historia elegir Partitura, escuchar, cambiar de vista y volver. Detener la secuencia al salir. Con la cuenta de lectura, repetir el salto de una semana a las compras y volver a la galería. Con letra grande, comprobar las dos flechas y el nombre de cada vista.
+
+## Registro por pasada
+
+| Revisión y equipo | Pestaña o instalada | Efectos y energía | Saldo y menú en ms | Hz y confianza | fps de montaña, recorrido y peor 0.5 s | Tirones y pausas >50 ms | Resultado del regreso |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Pendiente | | | | | | | |
+
+Los antecedentes comunicados antes de esta rama fueron 0.33 s hasta el saldo, 0.11 s de respuesta, 59 fps en la montaña, 60 durante el recorrido, 57 en el peor medio segundo y dos tirones en un móvil de 430 × 873 con densidad 3. En PC se comunicaron 232 fps. Falta repetir el protocolo sobre la revisión de este lote para atribuirle resultados. Un único valor no permite comparar consumo de batería, cambios de motor o el efecto de una frecuencia variable.
