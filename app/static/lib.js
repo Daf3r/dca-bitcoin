@@ -239,6 +239,32 @@ export function campamentoMeta(items, objetivo) {
   return { pico, llegada, fase: Math.min(4, Math.floor(4 * pico / objetivo)) };
 }
 
+/** Solo el libro vigente determina las construcciones de cada año.
+ * Una venta posterior el mismo día no borra la primera llegada.
+ * @param {{fecha:string,satsAcum:number}[]} items @param {number} meta */
+export function refugiosPorAnio(items,meta) {
+  if (!Number.isSafeInteger(meta) || meta<=0) return [];
+  /** @type {{anio:string, saldo:number, maximo:number, fase:number, pasos:{fase:number,fecha:string}[]}[]} */
+  const resultado=[];
+  let fase=0;
+  for (const {fecha,satsAcum} of items) {
+    const anio=fecha.slice(0,4);
+    let ficha=resultado.at(-1);
+    if (!ficha || ficha.anio!==anio) {
+      ficha={anio,saldo:0,maximo:ficha?.maximo??0,fase,pasos:[]};
+      resultado.push(ficha);
+    }
+    ficha.saldo=satsAcum;
+    ficha.maximo=Math.max(ficha.maximo,satsAcum);
+    while (fase<4 && satsAcum*4>=meta*(fase+1)) {
+      fase++;
+      ficha.pasos.push({fase,fecha});
+    }
+    ficha.fase=fase;
+  }
+  return resultado;
+}
+
 /** Un escenario hipotético con aportes vencidos. La primera aportación
  * ocurre dentro de un periodo. En USD se trunca a sats enteros en cada
  * compra. Se omite la fecha si supera los cinco años de la vista habitual.

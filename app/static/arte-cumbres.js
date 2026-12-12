@@ -86,10 +86,10 @@ export function cumbreIlustrada(tipo, emblema, fase) {
     <path fill="#f2b675" d="M48 139H61Q73 144 130 149T188 166H138Q137 159 89 154T48 139Z"/>
     ${obra(familia, fase)}
     ${fase === 4 ? monolito : ''}
-    <ellipse fill="#12203a" opacity=".5" cx="415" cy="155" rx="41" ry="6"/>
+    <g class="cm-guia"><ellipse fill="#12203a" opacity=".5" cx="415" cy="155" rx="41" ry="6"/>
     <g transform="translate(339 45) scale(.51)">${cronista(false, familia ? 'mameluco' : 'chico')}
       <path fill="#d35c2f" d="M111 165Q145 177 185 165V179Q147 190 111 178Z"/>
-      <path fill="#f1c5a3" d="M127 194a11 10 0 1 0-.1 0M174 194a11 10 0 1 0-.1 0"/></g>
+      <path fill="#f1c5a3" d="M127 194a11 10 0 1 0-.1 0M174 194a11 10 0 1 0-.1 0"/></g></g>
     <path fill="#ffdd76" d="M253 147l-6-8 8 3 6-5-1 9ZM280 160l-4-7 7 2 4-7 2 9ZM312 145l-4-8 6 3 5-7 2 11Z"/>
     <path class="cm-confeti" fill="#ffdf77" d="M41 43l6-10 5 11 10 3-11 5-4 10-5-10-10-4ZM171 93l5-11 5 10 12 4-12 4-4 10-5-11-11-3ZM309 47l6-13 5 12 12 4-12 5-4 9-6-10-11-4ZM403 37l6-11 6 11 12 3-11 5-7 12-4-11-12-6Z"/>
   </svg>`;

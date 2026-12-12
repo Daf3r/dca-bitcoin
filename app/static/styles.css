@@ -9129,3 +9129,17 @@ html[data-suelo="charcos"] #montana .v-ribazo-sol { fill:var(--nieve); opacity:.
 }
 @keyframes brisa-espejo { 0%,31%,74%,100% { transform:none; } 39%,55% { transform:skewX(-12deg) scaleY(.91); } 47%,67% { transform:skewX(7deg); } }
 :is(html[data-escena-fuera],.escena[data-desliza],.pe-montana[data-corre]) #montana :is(.v-brote,.tu-lluvia,.oso-tu .oso-bufanda,.ribera-reflejo) { animation-play-state:paused !important; }
+
+/* 99 · Huellas conservadas tras una venta */
+.cm-vista[data-fiesta] .cm-guia { display:none; }
+.cm-archivo { width:100%; margin-top:12px; border-block:1px solid var(--s3); }
+.cm-archivo summary { padding-block:13px; color:var(--txt); font-weight:650; cursor:pointer; }
+.cm-archivo label { display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; }
+.cm-archivo select { font:inherit; font-variant-numeric:tabular-nums; border-radius:12px; background:var(--s1); color:var(--txt); border:1px solid var(--txt3); min-height:44px; width:auto; max-width:100%; padding-inline:.8em; }
+.cm-mini { margin-top:10px; border-radius:12px; overflow:hidden; }
+.cm-archivo dl { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:7px 10px; font-size:.88rem; }
+.cm-archivo dt { color:var(--txt2); }
+.cm-archivo dd { text-align:end; margin:0; font-weight:650; font-variant-numeric:tabular-nums; }
+.cm-archivo ol { margin:0 0 15px .48em; padding-left:1.12em; border-left:2px solid var(--s3); list-style:none; font-size:.88rem; }
+.cm-archivo li { position:relative; margin-block:10px; }
+.cm-archivo li::before { position:absolute; left:-1.55em; top:.35em; width:.68em; height:.68em; border-radius:50%; background:var(--naranja); content:""; }

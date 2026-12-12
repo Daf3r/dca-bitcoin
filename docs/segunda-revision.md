@@ -42,3 +42,7 @@ En la orilla, si hay margen de movimiento, la sombra de los pericos sustituye al
 ## 98 · De la niebla al sol
 
 Al simular el aguacero de las 16 se midió un ciclo de 5.6 s en los brotes, el impermeable y el reflejo. Empiezan a 0, 0.48 y 0.94 s. La primera medición descubrió que dos reglas CSS anulaban la diferencia entre el reflejo y el cafetal. Se corrigieron y se midieron de nuevo. La plaza muestra el refugio, gotas sobre las tejas y charcos. Se comprobó la luz húmeda a las 18 y que desaparezca a las 21:30. Los signos del clima se mantienen sin movimiento.
+
+## 99 · Refugios por año
+
+Se abrió un libro de mil movimientos, se celebró una cumbre familiar, se omitió la llegada y se volvió al primer año. El historial se crea al desplegarlo. Se contrastaron el saldo tras una venta el mismo día, el máximo previo y las cuatro fases. El bloque «83: cumbres compartidas» pasó 19 comprobaciones de navegador sobre creación, venta, corrección, anulación, relectura, alcance personal y permisos de la familiar. El máximo se calcula sobre las operaciones vigentes. No se añade una copia de metas o nombres al dispositivo.
