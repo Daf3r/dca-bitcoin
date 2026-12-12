@@ -1456,11 +1456,16 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
   let largo;
   try { largo = camino.getTotalLength(); } catch { /* Puede requerir un SVG conectado. */ }
   yield;
-  host.replaceChildren(plantilla.content);
-  if (!document.documentElement.dataset.sin?.includes('capas')) enCapas(host, W, H); // (rendimiento iPhone) el cielo y las dos sierras del parallax, cada una en su <svg>: ver `enCapas` (`/medir?sin=capas`: como antes, para comparar)
-  colocarReloj(host);
-  host.style.setProperty('--luna-ilum', f1(iluminacionLunar(window.libroCielo?.faseLunar() ?? 0.5)));
-
+  // La ladera y los refugios también se pueden preparar fuera del documento.
+  // Si el motor exige conectar el camino para medirlo, se monta de una vez.
+  function montar() {
+    host.replaceChildren(plantilla.content);
+    if (!document.documentElement.dataset.sin?.includes('capas')) enCapas(host, W, H); // (rendimiento iPhone) el cielo y las dos sierras del parallax, cada una en su <svg>: ver `enCapas` (`/medir?sin=capas`: como antes, para comparar)
+    colocarReloj(host);
+    host.style.setProperty('--luna-ilum', f1(iluminacionLunar(window.libroCielo?.faseLunar() ?? 0.5)));
+  }
+  const plano = largo > 0 ? plantilla.content : host;
+  if (plano === host) montar();
   const L = largo > 0 ? largo : camino.getTotalLength();
   // Rendimiento: `getPointAtLength` del navegador recorre el trazo en cada llamada y aquí se le llamaba más de dos mil veces por
   // dibujo (era, con diferencia, lo más caro de abrir la app en un teléfono). El trazo son rectas y curvas que ya conocemos: se
@@ -1472,7 +1477,7 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
     for (let k = 0; k < 28; k++) { const m = (lo + hi) / 2; if (camino.getPointAtLength(m).y > yObj) lo = m; else hi = m; }
     return lo;
   };
-  detalleSendero(host.querySelector('#m-piedras'), camino, L, by, c.sy, anchoAbajo, anchoArriba);
+  detalleSendero(plano.querySelector('#m-piedras'), camino, L, by, c.sy, anchoAbajo, anchoArriba);
   // Las luminarias de Navidad: una cada 15 px, alternando de lado, fuera del camino (no se confunden con las marcas de etapa ni con lo
   // que falta), lejos de la salida y de la cumbre. Se guardan con su largo para encender las que ya subiste (`colocar`).
   const navFocos = [];
@@ -1497,8 +1502,8 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
     };
     return { m, p, cima: m === esc.cima, lado: lejania(-1) > lejania(1) + 0.5 ? -1 : 1 };
   });
-  host.querySelector('#m-terrazas').innerHTML = cumbre({ e: ec, sx: c.sx, sy: c.sy, izq, quiebre, pico: picoC, nieve: nieveMedidas }) + terrazas(campos, ec, c.sol[0] >= c.sx ? 1 : -1, [c.sx, c.sy]);
-  host.querySelector('#m-aleros').innerHTML = aristaHelada(c.sx, c.sy, ecC);
+  plano.querySelector('#m-terrazas').innerHTML = cumbre({ e: ec, sx: c.sx, sy: c.sy, izq, quiebre, pico: picoC, nieve: nieveMedidas }) + terrazas(campos, ec, c.sol[0] >= c.sx ? 1 : -1, [c.sx, c.sy]);
+  plano.querySelector('#m-aleros').innerHTML = aristaHelada(c.sx, c.sy, ecC);
   // (Campamento 22) La quebrada y el grabado de luna llena esquivan el sendero y cada campamento con su rótulo (a su lado del sendero).
   const cajasCampos0 = [];
   if (sitioPapelV) cajasCampos0.push(sitioPapelV);
@@ -1509,18 +1514,18 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
   if (ladera.quebrada) {
     const y = enBorde(borde, lg.cx - lg.rx * 0.18);
     const entrada = c.valle > 30 ? y - 2 : lg.cy - lg.ry * 2;
-    host.querySelector('.lago-nivel').insertAdjacentHTML('beforebegin', pasoDelAgua(ladera.quebrada, entrada, lg));
+    plano.querySelector('.lago-nivel').insertAdjacentHTML('beforebegin', pasoDelAgua(ladera.quebrada, entrada, lg));
   }
   // Plantar al conocer la desembocadura. El sendero, el agua del lago y
   // los campos siguen por delante del bosque.
-  if (compras > 0) host.querySelector('.v-llano-g').insertAdjacentHTML('afterend',
+  if (compras > 0) plano.querySelector('.v-llano-g').insertAdjacentHTML('afterend',
     bosque(W, H, bx, compras, plantas, plantar, pts, borde, techo, lg, ladera.quebrada));
   const sitiosRoca = sitiosDeRoca({ W, sx: c.sx, sy: c.sy, by, izq, der, pts,
     cajas: ladera.roca ? [...cajasCampos, [ladera.roca.x - 34 * ec, ladera.roca.y - 15 * ec, ladera.roca.x + 34 * ec, ladera.roca.y + 15 * ec]] : cajasCampos,
     quebrada: ladera.quebrada, k: ec });
   const baja = laderaBaja({ W, sy: c.sy, by, L: [...izq].sort((a, b) => a[1] - b[1]), R: [[c.sx, c.sy], ...der].sort((a, b) => a[1] - b[1]), pts, cajas: cajasCampos, k: ec, sol: solV });
-  host.querySelector('#m-v-ladera').innerHTML = baja + roquedo(sitiosRoca) + (ladera.quebrada ? quebrada(ladera.quebrada) : '') + (ladera.roca ? grabadoLuna({ ...ladera.roca, iniciales: inicialesGrabadas(iniciales), fecha: fechaGrabada(primera) }) : '');
-  host.querySelector('#m-campos').innerHTML = campos.map(({ m, p, cima, lado }) => campamento(m, p, cima, cima ? 3 : esc.campos.indexOf(m), cima ? 1 : lado, ec, c.sol[0] >= c.sx ? 1 : -1)).join('');
+  plano.querySelector('#m-v-ladera').innerHTML = baja + roquedo(sitiosRoca) + (ladera.quebrada ? quebrada(ladera.quebrada) : '') + (ladera.roca ? grabadoLuna({ ...ladera.roca, iniciales: inicialesGrabadas(iniciales), fecha: fechaGrabada(primera) }) : '');
+  plano.querySelector('#m-campos').innerHTML = campos.map(({ m, p, cima, lado }) => campamento(m, p, cima, cima ? 3 : esc.campos.indexOf(m), cima ? 1 : lado, ec, c.sol[0] >= c.sx ? 1 : -1)).join('');
   // Las etapas intermedias (250k, 500k…) que no son campamento van como una marca atravesada en el sendero: así se ve el avance entre
   // un campamento y el siguiente. Solo en la app (la entrada no enseña tus datos).
   // (Campamento 21) Con las etapas más juntas, solo las que caben: `lib.marcasDeEtapa` (la siguiente siempre; sin marcas pegadas
@@ -1532,7 +1537,7 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
     return { m, p, ang: Math.atan2(b.y - a.y, b.x - a.x), mitad: (anchoAbajo * (1 - 0.58 * alt)) / 2 + 4 };
   }), { sats, campos, tope: W < 700 ? 12 : 20 });
   // (Montaña asentada) Las principales cruzan el camino y asoman a los lados; las intermedias son una muesca del ancho del camino.
-  host.querySelector('#m-etapas').innerHTML = etapas.map(({ m, p, ang, mitad }) => {
+  plano.querySelector('#m-etapas').innerHTML = etapas.map(({ m, p, ang, mitad }) => {
     const largo = rangoEtapa(m) === 'intermedia' ? mitad - 3.2 : mitad;
     const dx = -Math.sin(ang) * largo, dy = Math.cos(ang) * largo;
     const l = `x1="${f1(p.x - dx)}" y1="${f1(p.y - dy)}" x2="${f1(p.x + dx)}" y2="${f1(p.y + dy)}"`;
@@ -1546,9 +1551,13 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
   }
   // Saldo en cero (idea 50): el camino que ya recorriste queda dibujado, tenue, aunque hoy estés en el campamento base.
   const memoriaL = sats <= 0 && memoria > 0 ? enAltura(altitud(memoria, esc)) : 0;
-  if (memoriaL > 4) host.querySelector('#m-eco').innerHTML = `<path class="sendero-memoria" d="${camino.getAttribute('d')}" stroke-dasharray="${f1(memoriaL)} ${f1(L)}"/>`;
+  if (memoriaL > 4) plano.querySelector('#m-eco').innerHTML = `<path class="sendero-memoria" d="${camino.getAttribute('d')}" stroke-dasharray="${f1(memoriaL)} ${f1(L)}"/>`;
   // El eco deja una estela de luz por el tramo que subiste en este año (de su sitio al tuyo).
-  if (ecoP) host.querySelector('#m-eco').innerHTML = `<path class="eco-estela" d="${camino.getAttribute('d')}" stroke-dasharray="0 ${f1(ecoTramo[0])} ${f1(ecoTramo[1])} ${f1(L)}"/><g transform="translate(${f1(ecoP.x)} ${f1(ecoP.y)})"><g class="eco-fantasma"><ellipse class="eco-halo" rx="12" ry="4.2" cy="0.5"/>${(() => { const c = cajaTu(ec); return `<rect class="eco-anillo" x="${f1(c.x)}" y="${f1(c.y)}" width="${f1(c.w)}" height="${f1(c.h)}"/>`; })()}<ellipse class="eco-punto" rx="5" ry="1.9" cy="0.5"/><g class="tu">${osoTu({ k: kTu(ec) * 0.92 })}</g></g></g>`;
+  if (ecoP) plano.querySelector('#m-eco').innerHTML = `<path class="eco-estela" d="${camino.getAttribute('d')}" stroke-dasharray="0 ${f1(ecoTramo[0])} ${f1(ecoTramo[1])} ${f1(L)}"/><g transform="translate(${f1(ecoP.x)} ${f1(ecoP.y)})"><g class="eco-fantasma"><ellipse class="eco-halo" rx="12" ry="4.2" cy="0.5"/>${(() => { const c = cajaTu(ec); return `<rect class="eco-anillo" x="${f1(c.x)}" y="${f1(c.y)}" width="${f1(c.w)}" height="${f1(c.h)}"/>`; })()}<ellipse class="eco-punto" rx="5" ry="1.9" cy="0.5"/><g class="tu">${osoTu({ k: kTu(ec) * 0.92 })}</g></g></g>`;
+  if (plano !== host) {
+    yield;
+    montar();
+  }
   instalarMoneda(host);
   estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
   estado.sendero = elementosSendero(host, L);
@@ -1572,9 +1581,12 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
   try {
     // Para ubicar a la familia solo hacen falta los rótulos del destino.
     // Las huellas visibles se trazan al colocar al caminante en su sitio.
-    colocar(sats, false, inicio === sats);
+    colocar(sats, false, { conHuellas: inicio === sats });
     estado.osos = colocarOsos({ host, W, H, c, ec, esc, inicio: pelicula || inicio <= 0 ? sats : Math.min(inicio, sats), campos, nieveMedidas, camino, L, silueta: [...cimaPts, [derX + W, H], [izqX - W, H]], cara: [[c.sx, c.sy], ...cuerno.slice(N_CARA), ...der.filter((p) => p[0] > c.sx + 48 * ecC), [derX + W, H], ...[...quiebre].reverse()], aurora, arriba: Boolean(hoyC && (Cc.geminidas?.(hoyC, 23) || Cc.geminidas?.(hoyC, 1))), cumple: cumples.length > 0, hola: tocable && !pelicula && ultimoTramo(sats), tazas: tocable && !pelicula && tazas });
-    if (inicio !== sats) colocar(inicio, false);
+    // En la app subir() borra los rótulos y las huellas al empezar.
+    // Conservar las repisas finales y evitar otra medición de texto y
+    // colisiones. La película sí necesita el fotograma inicial completo.
+    if (inicio !== sats) colocar(inicio, false, { rotulos: !tocable });
     host.getBoundingClientRect(); // (el estado de `inicio`, ya calculado sin transiciones)
   } finally { delete host.dataset.colocando; }
   podar(host); // (30, idea 19) lo que se puso después (los campamentos, la ladera y los osos) también va podado
@@ -2628,7 +2640,7 @@ function elementosSendero(host, largo) {
   return { hecho, luz, yo: host.querySelector('#m-yo'), campos: marcas('.campo'), etapas: marcas('.etapa') };
 }
 
-function colocar(sats, animado, conHuellas = true) {
+function colocar(sats, animado, { conHuellas = true, rotulos = true } = {}) {
   const { L, camino, enAltura, esc, host } = estado;
   const altN = altitud(sats, esc);
   const l = enAltura(altN);
@@ -2674,7 +2686,7 @@ function colocar(sats, animado, conHuellas = true) {
     }
   }
   luminarias(l);
-  if (!animado) { etiquetar(p, sats); if (conHuellas) huellas(l); }
+  if (!animado && rotulos) { etiquetar(p, sats); if (conHuellas) huellas(l); }
   return p;
 }
 
