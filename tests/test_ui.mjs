@@ -11184,6 +11184,30 @@ try {
       await usarSVG();
       await p.fill('#l-usuario', ADMIN[0]);
       eq(await p.inputValue('#l-usuario'), ADMIN[0], 'tras perder WebGL, la entrada sigue funcionando');
+      await p.fill('#l-clave', ADMIN[1]);
+      await Promise.all([p.waitForURL('**/'), p.click('#l-entrar')]);
+      await p.setViewportSize({ width: 390, height: 844 });
+      const geometria = () => p.evaluate(() => {
+        const dato = (s) => document.querySelector(s).getAttribute('d');
+        return [
+          document.getElementById('s-sats').textContent,
+          dato('#m-sendero'), dato('#m-silueta path'), dato('.v-q-cauce'), dato('.lago-agua'),
+          [...document.querySelectorAll('#m-bosque path')].map((p) => p.getAttribute('d')),
+        ];
+      });
+      await p.goto(srv.url + '/?motor=svg');
+      await p.waitForSelector('#m-bosque path');
+      const original = await geometria();
+      await p.goto(srv.url + '/?motor=pixi');
+      await usarGL();
+      await p.waitForSelector('#m-bosque path');
+      eq(await geometria(), original, 'la sierra y el agua conservan saldo, ruta, silueta, cauce, lago y árboles de compra');
+      eq(await p.locator('#montana .monte').isVisible(), false, 'el macizo sustituye solo la pintura base');
+      eq(await p.locator('#montana .paso-tablas').count(), 1, 'en vertical el puente cruza el arroyo entre las parcelas');
+      await p.evaluate(() => window.libroEfectos.fijar('esenciales'));
+      await usarSVG();
+      eq(await p.locator('#montana .monte').isVisible(), true, 'el SVG recupera la montaña al reducir los efectos');
+      eq(await geometria(), original, 'el respaldo mantiene la geometría de la misma cuenta');
       eq(problemas, [], 'sin errores ni infracciones de CSP');
     } finally {
       await ctx.close();

@@ -4336,14 +4336,35 @@ html[data-epoca="seca"] .v-arbol:not(.v-retono) .v-ar-copa { transform: scale(0.
 html[data-epoca="seca"] .v-ar-ramas-secas { display: inline; }
 
 /* La quebrada: el cauce tallado en la roca y, según la época, el agua llena que brilla o un hilo entre piedras. */
-.v-q-cauce { fill: var(--monte-sombra); opacity: 0.45; }
+.v-q-cauce { fill: color-mix(in oklab, var(--monte-sombra) 60%, #0a2332); opacity: 0.68; }
 /* Opaca: arriba el agua apenas se distingue de la roca (se mezcla con ella, no se transparenta) y abajo es agua. */
-.vq-0 { stop-color: color-mix(in oklab, color-mix(in oklab, var(--c3) 50%, var(--nieve)) 14%, var(--monte)); }
-.vq-1 { stop-color: color-mix(in oklab, color-mix(in oklab, var(--c3) 50%, var(--nieve)) var(--v-agua, 78%), var(--monte)); }
+.vq-0 { stop-color: color-mix(in oklab, var(--nieve) 65%, var(--monte)); }
+.vq-1 { stop-color: color-mix(in oklab, color-mix(in oklab, #50dbdb 67%, var(--nieve)) var(--v-agua, 78%), var(--monte)); }
 .v-q-brillo { fill: none; stroke: var(--astro); opacity: 0.6; stroke-linecap: round; }
 .v-q-piedra { fill: color-mix(in oklab, var(--nieve) 30%, var(--monte)); }
 html[data-epoca="lluviosa"] .v-q-hilo, html[data-epoca="seca"] .v-q-llena { display: none; }
-html[data-epoca="seca"] .v-q-hilo.v-q-agua { opacity: 0.7; }
+html[data-epoca="seca"] .v-q-hilo.v-q-agua { opacity: 0.9; }
+.v-q-espuma { fill: var(--nieve); opacity: 0.85; }
+html[data-cielo="noche"] :is(.v-q-espuma, .v-q-agua) { opacity: 0.56; }
+.fumarola { opacity: 0; fill: var(--nieve); transform-origin: 0 0; }
+html[data-efectos="todos"]:not([data-tv]) #montana .fumarola {
+  animation: vapor-izalco calc(var(--t-ambiente) * 2) ease-in-out -3s infinite;
+}
+@keyframes vapor-izalco {
+  0%, 34%, 100% { opacity: 0; transform: scale(0.32, 0.2); }
+  9% { opacity: 0.45; transform: scale(0.68, 0.79); }
+  18% { opacity: 0.24; transform: scale(1.24, 1.06) skewX(8deg); }
+  33% { opacity: 0; transform: translate(-12px, -16px) scale(1.55, 1.17) skewX(14deg); }
+}
+html[data-efectos="todos"]:not([data-tv]) #montana .v-q-espuma {
+  animation: salto-espuma calc(var(--t-accion) * 0.35) linear infinite;
+}
+@keyframes salto-espuma {
+  from { opacity: 0; transform: translateY(-2px); }
+  40% { opacity: 0.86; }
+  to { opacity: 0; transform: translateY(3px); }
+}
+.escena[data-desliza] :is(.fumarola, .v-q-espuma) { animation-play-state: paused !important; }
 
 /* El lago de época: en la seca el agua baja y deja ver su playa; en la lluviosa la cubre. */
 .lago-playa { fill: color-mix(in oklab, #d4bf96 var(--v-luz), var(--monte)); opacity: 0.85; }
@@ -6254,6 +6275,14 @@ html[data-efectos="todos"] [data-aparece]:not(:focus-within) { animation: pagina
   html[data-efectos="todos"] :is(.dh-hoy, .tramo, .ext, .rep-ganancia):hover { translate: 0 -3px; box-shadow: var(--sombra-alta); }
 }
 .ribera-fondo { fill: var(--monte-sombra); opacity: 0.65; }
+.ribera-falda { fill: url(#m-v-llano); }
+.ribera-reflejo { fill: var(--monte-sombra); opacity: 0.36; }
+.paso-ribera, .paso-rio, .paso-postes { fill: none; stroke-linecap: round; }
+.paso-ribera { stroke: var(--pino0); stroke-width: 10; opacity: 0.75; }
+.paso-rio { stroke: url(#m-lago); stroke-width: 7; }
+html[data-epoca="seca"] .paso-rio { stroke-width: 4; }
+.paso-tablas { fill: color-mix(in oklab, var(--v-ocre) 62%, var(--nieve)); }
+.paso-postes { stroke: color-mix(in oklab, var(--monte-sombra) 64%, #683a1d); stroke-width: 1.4; }
 .ribera-pasto { fill: color-mix(in oklab, var(--v-pasto) var(--v-som), var(--pino0)); }
 @media (min-width: 1100px) {
   html[data-tinta="oscura"] body:not(.pag-login) .escena::before {
@@ -6325,7 +6354,8 @@ html[data-flor="fuego"] .v-arbolito-l { fill: color-mix(in oklab, #f5552c var(--
    Las luces del cantón y las demás escenas del calendario siguen delante. */
 #montana > canvas.sierra-gl {
   position: absolute; inset: auto 0 0; width: 100%; pointer-events: none;
-  z-index: -1; transform: scale(1.05);
+  z-index: -1;
 }
 #montana[data-motor="pixi"] > svg.par-medio > :is(.medio, .pinar),
-#montana[data-motor="pixi"] .v-loma-lejos { display: none; }
+#montana[data-motor="pixi"] :is(.v-loma-lejos, .monte, .monte-sombra, .facetas, .arista, .relieve),
+#montana[data-motor="pixi"] #m-v-ladera > [class^="lb-"] { display: none; }

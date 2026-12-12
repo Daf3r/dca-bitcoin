@@ -231,6 +231,30 @@ export function sitiosLadera({ W, H = 1e4, sx, sy, izq = [], der, nv, pts = [], 
       if (buenos === tramo.length) break;
     }
   }
+  // El agua pierde altura en dos escalones. Tanto las rocas de la sierra
+  // como los dos niveles del cauce comparten estas coordenadas.
+  if (quebrada) {
+    const curso = [], saltos = [];
+    const original = quebrada.pts;
+    for (let i = 0; i < original.length - 1; i++) {
+      const [x, y] = original[i], [u, v] = original[i + 1];
+      const dy = v - y;
+      curso.push([x, y]);
+      if ((i === 2 || i === 6) && dy >= 8 * k && x + 7 * k < xDer(y) && libre(x, y, 11 * k) && libre(x, v, 11 * k)) {
+        const h = dy * (i === 2 ? 0.86 : 0.72);
+        saltos.push({ x, y, h, r: (i === 2 ? 2.65 : 3.8) * k });
+        curso.push([x, y + h * 0.1], [x, y + h * 0.9], [x, y + h]);
+        curso.push([x + (u - x) * 0.32, y + h + 0.3 * (dy - h)]);
+      } else {
+        // Las pequeñas vueltas del cauce se ven aunque las orillas estén secas.
+        const a = (i % 2 ? -1 : 1) * Math.min(7 * k, dy * 0.26);
+        curso.push([Math.min(xDer(y + dy * 0.4) - 3 * k, (x + u) / 2 + a), y + dy * 0.4]);
+      }
+    }
+    curso.push(original.at(-1));
+    quebrada.pts = curso;
+    quebrada.saltos = saltos;
+  }
   // El grabado: en la roca baja de la montaña (en cualquiera de sus dos caras), lejos del sendero, de los campamentos y de la quebrada;
   // se prueba de abajo arriba y gana el sitio más bajo. Si no hay ninguno, no sale (es un secreto: nadie lo echa de menos).
   let roca = null;
@@ -438,31 +462,63 @@ export function arbolPrimerDia({ x, y, k, ra, etapa, tam, sol = 1 }) {
 
 // ------------------------------------------------------------------------------------------------ la quebrada (idea 48)
 /** La quebrada baja de la nieve al lago: llena y brillante en la época lluviosa, un hilo entre piedras en la seca (`html[data-epoca]`). */
-export function quebrada({ pts, k }) {
+export function quebrada({ pts, k, saltos = [] }) {
   // Una cinta que se ensancha al bajar (no un trazo de ancho fijo, que se leía como un cable): el cauce tallado (más ancho, en sombra),
   // el agua y, en la lluviosa, sus brillos cortos; en la seca, un hilo con charquitos y piedras secas a los lados.
   const N = pts.length - 1;
-  const lado = (ancho, k2 = 1) => {
+  const lado = (ancho) => {
     const L = [], R = [];
     pts.forEach(([x, y], i) => {
       const [ax, ay] = pts[Math.max(0, i - 1)], [bx, by] = pts[Math.min(N, i + 1)], dx = bx - ax, dy = by - ay, m = Math.hypot(dx, dy) || 1;
-      const a = ancho(i / N) * k2 / 2;
+      const a = ancho(i / N) * (1 + 0.19 * Math.sin(i * 2.7)) / 2;
       L.push([x - (dy / m) * a, y + (dx / m) * a]); R.push([x + (dy / m) * a, y - (dx / m) * a]);
     });
     const curva = (q) => `${P(q[0])}${q.slice(1).map((r, i) => `Q${P(q[i])} ${P([(q[i][0] + r[0]) / 2, (q[i][1] + r[1]) / 2])}`).join('')}L${P(q[N])}`;
     return `M${curva(L)}L${curva(R.reverse()).slice(0)}Z`;
   };
-  const cauce = lado((t) => (2.2 + 4.2 * t) * k);
-  const llena = lado((t) => (0.9 + 2.9 * t) * k);
-  const hilo = lado((t) => (0.5 + 0.9 * t) * k);
+  const cauce = lado((t) => (3.1 + 10 * t) * k);
+  const llena = lado((t) => (1.5 + 7.2 * t) * k);
+  const hilo = lado((t) => (0.85 + 3.3 * t) * k);
+  let pared = '', chorros = '', espuma = '', pozas = '';
+  for (const { x, y, h, r } of saltos) {
+    // El mismo sentido de giro que la cinta evita agujeros donde se juntan.
+    const d = (pts) => poli(pts.map(([u, v]) => [x + u * r, y + v * h]).reverse());
+    pared += d([[-2.4, -0.04], [1.3, 0], [2.7, 0.16], [1.8, 0.78], [2.6, 1], [-2.7, 1.04], [-1.8, 0.54]]);
+    chorros += d([[-0.94, 0], [0.85, 0], [0.66, 0.16], [0.7, 0.8], [1.23, 1], [-1.25, 1], [-0.65, 0.68]]);
+    pozas += d([[-3.6, 1], [-1.7, 0.93], [1.4, 0.96], [3.2, 1.01], [2.2, 1.07], [-1.6, 1.1]]);
+    espuma += d([[-0.71, 0.02], [-0.1, 0.04], [-0.5, 0.48], [-0.48, 0.8]])
+      + d([[0.16, 0.13], [0.46, 0.21], [0.33, 0.67], [0.06, 0.54]])
+      + d([[-2.2, 0.99], [-1.18, 0.86], [-0.74, 0.95], [0.05, 0.71], [0.42, 0.93], [1.17, 0.81], [1.5, 0.97], [2.3, 1], [-1.05, 1.045]]);
+  }
   const brillos = pts.slice(1, -1).map(([x, y], i) => { const [nx, ny] = pts[i + 2]; return `M${P([x, y])}L${P([x + (nx - x) * 0.32, y + (ny - y) * 0.32])}`; }).join('');
   const piedras = pts.slice(1, -1).flatMap(([x, y], i) => [[x + (i % 2 ? 2.6 : -2.8) * k, y + 1.4 * k, 1.1], [x + (i % 2 ? -2.2 : 2.4) * k, y + 3.8 * k, 0.8]]).map(([x, y, r]) => `M${f1(x - r * k)} ${f1(y)}a${f1(r * k)} ${f1(r * k * 0.7)} 0 1 0 ${f1(2 * r * k)} 0a${f1(r * k)} ${f1(r * k * 0.7)} 0 1 0 ${f1(-2 * r * k)} 0Z`).join('');
   const charcos = pts.filter((_, i) => i % 3 === 2).map(([x, y]) => `M${f1(x - 2 * k)} ${f1(y)}a${f1(2 * k)} ${f1(1 * k)} 0 1 0 ${f1(4 * k)} 0a${f1(2 * k)} ${f1(1 * k)} 0 1 0 ${f1(-4 * k)} 0Z`).join('');
   // Arriba es un hilo que nace bajo la nieve y casi no se ve; se hace agua al bajar (un degradado a lo largo de la quebrada).
   const y0 = pts[0][1], y1 = pts[N][1];
-  return `<linearGradient id="m-v-q" gradientUnits="userSpaceOnUse" x1="0" y1="${f1(y0)}" x2="0" y2="${f1(y1)}"><stop offset="0" class="vq-0"/><stop offset="0.7" class="vq-1"/></linearGradient><path class="v-q-cauce" d="${cauce}"/>`
-    + `<path class="v-q-llena v-q-agua" d="${llena}" fill="url(#m-v-q)"/><path class="v-q-llena v-q-brillo" d="${brillos}" stroke-width="${f1(0.7 * k)}"/>`
-    + `<path class="v-q-hilo v-q-piedra" d="${piedras}"/><path class="v-q-hilo v-q-agua" d="${hilo}${charcos}" fill="url(#m-v-q)"/>`;
+  return `<linearGradient id="m-v-q" gradientUnits="userSpaceOnUse" x1="0" y1="${f1(y0)}" x2="0" y2="${f1(y1)}"><stop offset="0" class="vq-0"/><stop offset="0.7" class="vq-1"/></linearGradient><path class="v-q-cauce" d="${cauce}${pared}"/>`
+    + `<path class="v-q-llena v-q-agua" d="${llena}${chorros}${pozas}" fill="url(#m-v-q)"/><path class="v-q-llena v-q-brillo" d="${brillos}" stroke-width="${f1(0.7 * k)}"/>`
+    + `<path class="v-q-hilo v-q-piedra" d="${piedras}"/><path class="v-q-hilo v-q-agua" d="${hilo}${charcos}${pozas}" fill="url(#m-v-q)"/>`
+    + (espuma ? `<path class="v-q-espuma" d="${espuma}"/>` : '');
+}
+
+// Si el llano separa la montaña del lago, el arroyo vuelve a asomar entre
+// las parcelas. El tablero se ancla al centro de la primera curva.
+export function pasoDelAgua({ pts, k }, y0, lago) {
+  const x0 = enY(pts, y0), [x1] = pts.at(-1);
+  const h = lago.cy - y0;
+  if (h < 18 * k) return '';
+  const p = (x, f) => [x0 + (x1 - x0) * f + k * x, y0 + h * f];
+  const rio = `M${P(p(0, 0))}C${P(p(14, 0.18))} ${P(p(-14, 0.32))} ${P(p(0, 0.5))}S${P(p(-5, 0.87))} ${P(p(0, 1))}`;
+  let puente = '';
+  if (h >= 35 * k) {
+    const [x, y] = p(0, 0.25);
+    const q = (u, v) => P([x + u * k, y + v * k]);
+    // Un hueco entre cada tablón y dos postes con pasamanos.
+    const tablas = Array.from({ length: 8 }, (_, i) => `M${q(-11 + i * 2.8, -2.1)}l${f1(k * 2.45)} 0v${f1(k * 4.5)}h-${f1(k * 2.45)}Z`).join('');
+    const baranda = `M${q(-8, 4)}V${f1(y - k * 5)}L${q(8, -5)} ${q(8, 4)}M${q(-11, 3)}L${q(11, 3)}`;
+    puente = `<path class="paso-tablas" d="${tablas}"/><path class="paso-postes" d="${baranda}"/>`;
+  }
+  return `<path class="paso-ribera" d="${rio}"/><path class="paso-rio" d="${rio}"/>${puente}`;
 }
 
 // ------------------------------------------------------------------------------------------------ el lago con vida (idea 49)

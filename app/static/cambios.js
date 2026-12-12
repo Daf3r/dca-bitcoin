@@ -10,6 +10,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-cuenca',
+    items: [
+      'Dos cascadas bajan de la nieve al lago. En invierno llevan más agua.',
+      'Busca el puente de madera entre los cultivos y el vapor del Izalco.',
+      'Los pinos que plantas con tus compras tienen distintas formas.',
+      'Con aceleración gráfica y todos los efectos, el bosque se refleja en el embalse y un tren cruza el valle.',
+    ],
+  },
+  {
     id: '2026-12-sierra',
     items: [
       'Un tren de vapor cruza el viaducto y se pierde en la montaña.',

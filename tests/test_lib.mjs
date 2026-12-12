@@ -1357,6 +1357,13 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   eq(A.piscuchas([]).includes('v-pis-a'), false, 'valle: sin personas no hay piscuchas');
   const lad = A.sitiosLadera({ W: 390, sx: 242, sy: 327, der: [[300, 420], [360, 560], [420, 700]], nv: 57, pts: [[55, 714], [232, 638], [120, 560], [242, 327]], lago: { cx: 335, cy: 665, rx: 62, ry: 12 }, cajas: [], grabado: true, k: 1 });
   ok(lad.quebrada && lad.quebrada.pts.at(-1)[1] < 665 && Math.abs(lad.quebrada.pts.at(-1)[0] - 335) < 62, 'valle: la quebrada acaba en el lago');
+  const agua = lad.quebrada;
+  eq(agua.saltos.length, 2, 'cuenca: dos caídas donde hay altura y roca a ambos lados');
+  ok(agua.pts.every(([, y], i, pts) => !i || pts[i - 1][1] < y), 'cuenca: el curso siempre desciende');
+  ok(agua.saltos.every(({ x, y, h }) => agua.pts.some(([u, v]) => u === x && v === y + h)), 'cuenca: cada cascada termina en el propio arroyo');
+  const paso = A.pasoDelAgua(agua, 600, { cy: 665 });
+  ok(paso.includes('paso-tablas') && !/NaN|undefined|style=/.test(paso), 'cuenca: hay un puente cuando el agua cruza los cultivos');
+  eq(A.pasoDelAgua(agua, 660, { cy: 665 }), '', 'cuenca: en un llano estrecho no se duplica el río');
   ok(!A.sitiosLadera({ W: 390, sx: 242, sy: 327, der: [[300, 420]], nv: 57, pts: [], lago: { cx: 335, cy: 665, rx: 62, ry: 12 }, grabado: false }).roca, 'valle: sin pedirlo (la entrada), no hay grabado');
 }
 // ---------------------------------------------------------------- Campamento 22B · el valle vivo, parte 2

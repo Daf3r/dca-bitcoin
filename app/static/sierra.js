@@ -1,5 +1,41 @@
 // Campamento 73. Texturas dibujadas una vez por encuadre. El tren, el vapor,
 // los reflejos y los planos del bosque se mueven sin repintar los lienzos.
+import { pintarMacizo } from './macizo.js';
+
+// Solo se filtra una franja de agua. Dos trenes de ondas desfasados rompen
+// el reflejo de los árboles y sus luces. uInputClamp acota la lectura a la
+// parte usada de la textura, incluso cuando Pixi recicla una más grande.
+function oleaje(pixi, alto) {
+  const glProgram = pixi.GlProgram.from({
+    name: 'agua-del-valle',
+    vertex: pixi.defaultFilterVert,
+    preferredFragmentPrecision: 'highp',
+    fragment: `
+      in vec2 vTextureCoord;
+      out vec4 finalColor;
+      uniform sampler2D uTexture;
+      uniform vec4 uInputSize;
+      uniform vec4 uInputClamp;
+      uniform float uTiempo;
+      uniform float uAlto;
+      void main() {
+        vec2 p = vTextureCoord * uInputSize.xy;
+        float t = uTiempo;
+        float lejos = clamp(p.y / uAlto, 0.0, 1.0);
+        float a = sin(p.y * 1.24 + p.x * 0.043 + t * 2.1);
+        float b = sin(p.y * 0.58 - p.x * 0.024 - t * 1.3);
+        vec2 deriva = vec2(3.6 * a + 2.2 * b, 1.7 * b + a);
+        vec2 uv = vTextureCoord + deriva * uInputSize.zw * smoothstep(0.0, 0.26, lejos);
+        vec4 reflejo = texture(uTexture, clamp(uv, uInputClamp.xy, uInputClamp.zw));
+        finalColor = reflejo * (1.0 - smoothstep(0.04, 0.98, lejos)) * (0.7 + 0.12 * a);
+      }`,
+  });
+  return new pixi.Filter({
+    glProgram,
+    resources: { agua: { uTiempo: { value: 0, type: 'f32' }, uAlto: { value: alto, type: 'f32' } } },
+  });
+}
+
 const pinturas = {
   // cumbres lejanas, bruma, agua, luz, bosque, sombra, pinos, cara al sol
   dia: ['#568b91', '#c1e1cc', '#36a6a5', '#fff4bf', '#348378', '#154554', '#103c42', '#62b576'],
@@ -151,16 +187,21 @@ function portal(ctx, p, noche, k) {
   }
 }
 
-export function pintarSierra(pixi, { W, H, horizonte, izq, escala, cielo, epoca, flor, navidad }) {
+export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, navidad }) {
+  const { W, H, horizonte, izq } = geo;
   const raiz = new pixi.Container();
-  raiz.y = -horizonte;
+  raiz.y = -techo;
+  const sierra = raiz.addChild(new pixi.Container());
+  sierra.scale.set(1.05);
+  sierra.pivot.set(W / 2, H / 2);
+  sierra.position.set(W / 2, H / 2);
   const p = pinturas[cielo] || pinturas.dia;
   const noche = cielo === 'noche' || cielo === 'atardecer';
   const alto = H - horizonte;
   const { via, k, tunel, orilla } = trazado(W, H, horizonte, izq);
   const ancho = tunel + 13 * k;
   const rnd = semilla(732);
-  function pieza(w, h, crear, res = escala) {
+  function pieza(w, h, crear, res = escala, capa = sierra) {
     const lienzo = document.createElement('canvas');
     lienzo.width = Math.max(1, Math.ceil(w * res));
     lienzo.height = Math.max(1, Math.ceil(h * res));
@@ -170,7 +211,7 @@ export function pintarSierra(pixi, { W, H, horizonte, izq, escala, cielo, epoca,
     const sprite = new pixi.Sprite(pixi.Texture.from(lienzo));
     sprite.width = w;
     sprite.height = h;
-    raiz.addChild(sprite);
+    capa.addChild(sprite);
     return sprite;
   }
 
@@ -201,6 +242,18 @@ export function pintarSierra(pixi, { W, H, horizonte, izq, escala, cielo, epoca,
   });
   fondo.y = horizonte;
 
+  // Al invertir el borde que ya se ha pintado, las luces de cada casa y
+  // la silueta del bosque caen en su sitio al cambiar de hora o encuadre.
+  const altoEspejo = orilla * 0.65;
+  const espejo = pieza(W, altoEspejo, (ctx) => {
+    const ribera = fondo.texture.source.resource;
+    ctx.translate(0, altoEspejo);
+    ctx.scale(1, -1);
+    ctx.drawImage(ribera, 0, 0, ribera.width, ribera.height * orilla / alto, 0, 0, W, altoEspejo);
+  });
+  espejo.y = horizonte + orilla;
+  const ondas = oleaje(pixi, altoEspejo);
+  espejo.filters = [ondas];
   const reflejos = pieza(W, profundidad * 0.22, (ctx) => {
     for (let i = 0; i < W / 6; i++) rect(ctx, p[3], rnd() * W, rnd() * profundidad * 0.21, rnd() * 11 * k, k);
   });
@@ -209,7 +262,7 @@ export function pintarSierra(pixi, { W, H, horizonte, izq, escala, cielo, epoca,
   viaducto.y = via;
   const tren = pieza(160, 26, (ctx) => ferrocarril(ctx, noche, navidad), 2);
   tren.scale.set(k / 2);
-  tren.y = via - 24 * k;
+  tren.y = via - 24.8 * k;
 
   const humo = Array.from({ length: 7 }, () => pieza(20, 20, (ctx) => {
     const g = ctx.createRadialGradient(10, 10, 0, 10, 10, 10);
@@ -223,6 +276,7 @@ export function pintarSierra(pixi, { W, H, horizonte, izq, escala, cielo, epoca,
   entrada.position.set(tunel, via - 70 * k);
 
   // Dos lomas delante del puente. Las ramas y las flores son deterministas.
+  const pinares = [];
   for (let j = 0; j < 2; j++) {
     const y0 = via - 84 * k;
     const loma = pieza(W, H - y0, (ctx) => {
@@ -244,9 +298,22 @@ export function pintarSierra(pixi, { W, H, horizonte, izq, escala, cielo, epoca,
         }
       }
     });
-    loma.y = y0;
+    loma.pivot.set(0, via + k * (j ? 77 : 35) - y0);
+    loma.y = y0 + loma.pivot.y;
+    pinares.push(loma);
   }
-  function mover(t) {
+  const monte = pieza(W, H - techo, (ctx) => {
+    ctx.translate(0, -techo);
+    pintarMacizo(ctx, geo, cielo, epoca, flor);
+  }, escala, raiz);
+  monte.y = techo;
+
+  function mover(t, deriva) {
+    sierra.x = W / 2 + Math.min(1, W / 600) * deriva;
+    ondas.resources.agua.uniforms.uTiempo = t;
+    const viento = Math.sin(t * 0.72) * 0.012 + Math.sin(t * 1.57) * 0.006;
+    pinares[0].skew.x = viento;
+    pinares[1].skew.x = viento * 1.6;
     const distancia = ancho + 170 * k;
     const recorrido = (t * k * 30 + ancho * 0.29 + 46 * k) % (distancia + k * 530);
     tren.x = recorrido - 160 * k;
@@ -262,5 +329,10 @@ export function pintarSierra(pixi, { W, H, horizonte, izq, escala, cielo, epoca,
       nube.alpha = (1 - edad) * (noche ? 0.48 : 0.9);
     });
   }
-  return { raiz, mover, destruir: () => raiz.destroy({ children: true, texture: true, textureSource: true }) };
+  function destruir() {
+    espejo.filters = null;
+    ondas.destroy();
+    raiz.destroy({ children: true, texture: true, textureSource: true });
+  }
+  return { raiz, mover, destruir };
 }

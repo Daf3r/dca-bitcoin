@@ -7,7 +7,7 @@ import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, reco
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
 import { sitiosPueblo, lugaresPueblo, TERRAZA, ANCHO_PERRO, COLA_PERRO, pueblo, llano, bordeLlano, enBorde, primerPlano, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
 import { OSOS, osos, sitioOsos, piesOsos, dentroDe, osoTu, CAJA_TU, K_OSO, PUNTAS_ESTIRA, PUNTAS_SOMBRERO, zetas, CAJA_ZETAS, plantado, etapaOsoNieve } from './arte-osos.js';
-import { escalaValle, formaValle, sitiosValle, sitiosLadera, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, quebrada, tule, vidaLago, orillaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
+import { escalaValle, formaValle, sitiosValle, sitiosLadera, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, quebrada, pasoDelAgua, tule, vidaLago, orillaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
 const f1 = (n) => n.toFixed(1);
 /** (Campamento 39) Un círculo como subtrazo, redondeado como el `<circle>` de antes (centro y radio a una décima): para juntar muchos en un trazo. */
 const circuloD = (cx, cy, r) => { const x = Number(f1(cx)), y = Number(f1(cy)), q = Number(f1(r)); return `M${f1(x - q)} ${f1(y)}a${f1(q)} ${f1(q)} 0 1 0 ${f1(2 * q)} 0a${f1(q)} ${f1(q)} 0 1 0 ${f1(-2 * q)} 0Z`; };
@@ -367,22 +367,27 @@ function lago(c, W, H, ventas = 0, kv = 1) {
   // (50) La orilla con vida, solo en pantallas anchas; el muelle, desde 1920 px.
   const orilla50 = ancho ? orillaLago({ cx, cy, rx, ry, k: kv }, { muelle: W >= 1920, osos: (l) => svgVecinos(l, { sol: c.sol[0] >= c.sx ? 1 : -1 }) }) : '';
   const reflejo = [0, 1, 2, 3].map((i) => `<ellipse class="lago-reflejo" cx="${f1(cx + (i % 2 ? 3 : -3))}" cy="${f1(cy - ry * 0.35 + i * ry * 0.42)}" rx="${f1(rx * (0.26 - i * 0.045))}" ry="${f1(Math.max(1.1, ry * 0.12))}"/>`).join('');
-  const estrellas = [[-0.5, -0.2], [-0.2, 0.25], [0.45, -0.1], [0.62, 0.3], [-0.68, 0.2]].map(([x, y]) => `<circle class="lago-estrella" cx="${f1(cx + rx * x)}" cy="${f1(cy + ry * y)}" r="0.9"/>`).join('');
-  // De día el sol deja una estela de luz en el agua (dos trazos finos); de noche, la luna con su fase.
+  const puntos = [[-0.5, -0.2], [-0.2, 0.25], [0.45, -0.1], [0.62, 0.3], [-0.68, 0.2]];
+  const estrellas = `<path class="lago-estrella" d="${puntos.map(([x, y]) => circuloD(cx + rx * x, cy + ry * y, 0.9)).join('')}"/>`;
   const sol = [0, 1].map((i) => `<ellipse class="lago-sol" cx="${f1(cx)}" cy="${f1(cy - ry * 0.25 + i * ry * 0.5)}" rx="${f1(rx * (0.42 - i * 0.16))}" ry="${f1(Math.max(1, ry * 0.1))}"/>`).join('');
   // La orilla no es un óvalo: un contorno irregular (sin azar: ondas fijas) que se adelgaza por los lados, como un reflejo
   // en el suelo del valle y no un plato apoyado.
-  const orilla = [];
-  for (let k = 0; k < 24; k++) {
-    const t = (k / 24) * Math.PI * 2, onda = 1 + 0.08 * Math.sin(t * 3 + 0.6) + 0.05 * Math.sin(t * 5 + 1.3);
-    orilla.push(`${k ? 'L' : 'M'}${f1(cx + Math.cos(t) * rx * onda)} ${f1(cy + Math.sin(t) * ry * (0.8 + 0.2 * Math.abs(Math.cos(t))) * onda)}`);
-  }
+  // Dos ensenadas y una lengua de hierba dejan un canal libre para el cayuco.
+  const p = (x, y) => `${f1(cx + x * rx)} ${f1(cy + y * ry)}`;
+  const fondo = `M${p(-1, 0.14)}Q${p(-1.05, -0.5)} ${p(-0.75, -0.48)}T${p(-0.48, -0.69)}Q${p(-0.3, -1.22)} ${p(0.04, -0.87)}T${p(0.46, -0.8)}Q${p(0.81, -1)} ${p(0.85, -0.42)}T${p(0.99, 0.12)}`;
+  const orilla = fondo + `Q${p(1.03, 0.58)} ${p(0.75, 0.64)}T${p(0.42, 0.87)}Q${p(0.3, 1.12)} ${p(-0.14, 0.81)}C${p(-0.55, 0.54)} ${p(-0.73, 1.27)} ${p(-0.9, 0.47)}Z`;
   // Ribera en dos planos, siguiendo el mismo contorno incluso en la seca.
-  const ribera = (clase, escala, h) => `<path class="${clase}" transform="translate(${f1(cx)} ${f1(cy + ry * h)}) scale(${escala} 1.35) translate(${f1(-cx)} ${f1(-cy)})" d="${orilla.join('')}Z"/>`;
-  const cauce = ribera('ribera-fondo', 1.1, 0.22) + ribera('ribera-pasto', 1.07, 0);
+  const ribera = (clase, escala, h) => `<path class="${clase}" transform="translate(${f1(cx)} ${f1(cy + ry * h)}) scale(${escala} 1.35) translate(${f1(-cx)} ${f1(-cy)})" d="${orilla}"/>`;
+  // En el teléfono bajo y en horizontal el lago queda por encima de los campos.
+  // Apoyarlo en la falda hasta el suelo evita una orilla flotante sobre la bruma.
+  const falda = W < 1100 && !(c.valle > 30)
+    ? `<path class="ribera-falda" d="M${p(-1.54, 6)}Q${p(-1.3, 0.4)} ${p(-1, -0.54)}T${p(-0.47, -1.26)}Q${p(0.1, -1.74)} ${p(0.83, -1.2)}L${p(1.32, -0.6)} ${p(2.1, 7)}V${H}H${f1(cx - 1.54 * rx)}Z"/>`
+    : '';
+  const cauce = falda + ribera('ribera-fondo', 1.1, 0.22) + ribera('ribera-pasto', 1.07, 0);
+  const reflejos = `<path class="ribera-reflejo" d="${fondo}L${p(0.88, 0.22)} ${p(0.73, -0.17)} ${p(0.54, 0.29)} ${p(0.33, -0.43)} ${p(0.19, -0.32)} ${p(-0.08, 0.39)} ${p(-0.32, -0.33)} ${p(-0.59, -0.18)} ${p(-0.76, 0.26)} ${p(-0.93, 0.03)}Z"/>`;
   // (Campamento 22) El lago de época: en la seca el agua baja (`.lago-nivel` encoge en el CSS) y deja ver su playa; en la lluviosa la
   // cubre. Tule en la orilla, una garza quieta y el cayuco del pescador.
-  return (W >= 1100 && !c.lago ? pradera(cx, cy, rx, ry, H, W) : '') + `<g class="lago" data-gz="${f1(2 * cx)}" aria-hidden="true">${cauce}<path class="lago-playa" d="${orilla.join('')}Z"/><g class="lago-nivel"><path class="lago-agua" d="${orilla.join('')}Z" fill="url(#m-lago)"/><g class="lago-luz">${sol}</g><g class="lago-luna">${reflejo}${estrellas}</g>${monedasDelLago(cx, cy, rx, ry, ventas)}<ellipse class="efecto-ambiente lago-onda" cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx * 0.6)}" ry="${f1(ry * 0.6)}"/><path class="lago-borde" d="M${f1(cx - rx * 0.85)} ${f1(cy - ry * 0.45)}Q${f1(cx)} ${f1(cy - ry * 1.25)} ${f1(cx + rx * 0.85)} ${f1(cy - ry * 0.45)}"/>${vidaLago({ cx, cy, rx, ry, k: kv })}</g>${tule({ cx, cy, rx, ry, k: kv })}${orilla50}<!--v-vacas--></g>`; // (22B) las vacas, en la orilla (se ponen con el valle)
+  return (W >= 1100 && !c.lago ? pradera(cx, cy, rx, ry, H, W) : '') + `<g class="lago" data-gz="${f1(2 * cx)}" aria-hidden="true">${cauce}<path class="lago-playa" d="${orilla}"/><g class="lago-nivel"><path class="lago-agua" d="${orilla}" fill="url(#m-lago)"/>${reflejos}<g class="lago-luz">${sol}</g><g class="lago-luna">${reflejo}${estrellas}</g>${monedasDelLago(cx, cy, rx, ry, ventas)}<ellipse class="efecto-ambiente lago-onda" cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx * 0.6)}" ry="${f1(ry * 0.6)}"/><path class="lago-borde" d="${fondo}"/>${vidaLago({ cx, cy, rx, ry, k: kv })}</g>${tule({ cx, cy, rx, ry, k: kv })}${orilla50}<!--v-vacas--></g>`; // (22B) las vacas, en la orilla (se ponen con el valle)
 }
 
 /**
@@ -1256,7 +1261,6 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   podar(plantilla.content);
   host.replaceChildren(plantilla.content);
   if (!document.documentElement.dataset.sin?.includes('capas')) enCapas(host, W, H); // (rendimiento iPhone) el cielo y las dos sierras del parallax, cada una en su <svg>: ver `enCapas` (`/medir?sin=capas`: como antes, para comparar)
-  montarSierra(host, W, H, yH * H, izq);
   colocarReloj(host);
   host.style.setProperty('--luna-ilum', f1(iluminacionLunar(window.libroCielo?.faseLunar() ?? 0.5)));
 
@@ -1304,6 +1308,11 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   const cajasCampos = cajasCampos0.concat(campos.map(({ p, lado, cima }) => { const l = cima ? 1 : lado, x1 = p.x + l * (DH + 72) * ec; return [Math.min(p.x, x1) - 6, p.y - 38 * ec, Math.max(p.x, x1) + 6, p.y + 10]; }));
   const ladera = sitiosLadera({ W, H, sx: c.sx, sy: c.sy, izq, der, nv: nieveMedidas.nv, pts, lago: lg, cajas: cajasCampos, grabado: tocable && Boolean(iniciales) && Boolean(primera), k: valle.k });
   // (22C) La ladera baja: claros, bosquecillos y peñas, lejos del sendero y de los campamentos (detrás de la quebrada).
+  montarSierra(host, { W, H, horizonte: Math.floor(yH * H), sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, quebrada: ladera.quebrada });
+  if (c.valle > 30 && ladera.quebrada) {
+    const y = enBorde(borde, lg.cx - lg.rx * 0.18);
+    host.querySelector('.lago').insertAdjacentHTML('afterbegin', pasoDelAgua(ladera.quebrada, y - 2, lg));
+  }
   const baja = laderaBaja({ W, sy: c.sy, by, L: [...izq].sort((a, b) => a[1] - b[1]), R: [[c.sx, c.sy], ...der].sort((a, b) => a[1] - b[1]), pts, cajas: cajasCampos, k: ec, sol: solV });
   host.querySelector('#m-v-ladera').innerHTML = baja + (ladera.quebrada ? quebrada(ladera.quebrada) : '') + (ladera.roca ? grabadoLuna({ ...ladera.roca, iniciales: inicialesGrabadas(iniciales), fecha: fechaGrabada(primera) }) : '');
   host.querySelector('#m-campos').innerHTML = campos.map(({ m, p, cima, lado }) => campamento(m, p, cima, cima ? 3 : esc.campos.indexOf(m), cima ? 1 : lado, ec, c.sol[0] >= c.sx ? 1 : -1)).join('');
@@ -1756,11 +1765,17 @@ function cumbre({ e, sx, sy, izq, quiebre, pico, nieve }) {
   roca += d([...filo.map(([x, y]) => [x - 60, y]), ...filo.map(([x, y], i) => [x + anchos[i % anchos.length] * e, y]).reverse()]);
   // El canto del escalón: grueso bajo el mojón, adelgaza hasta nada donde el rellano se pierde en la cara del cuerno.
   const canto = d([[-15, 4.6], [-10.5, 2.6], [-4.5, 7], [7, 5.4], [14, 2.4], [12.4, 5.2], [7.5, 8.2], [1, 9.6], [-5, 10.4], [-9.5, 8], [-12.5, 5.6], [-16, 6.4]].map(P));
-  const pliegue = d([[-13, 4], [-70, 96], [-34, 88], [-9, 14]].map(P));
-  // Y arriba, bajo el pico, un plano de la cara en sombra que recibe la luz del cielo (más claro): el cuerno tiene volumen.
-  const bisel = d([[17, -39], [8, -30], [13.5, -19.5], [17, -20.5]].map(P));
-  // La faceta de luz de la cara blanca: un plano más claro que baja del pico hacia el astro.
-  const faceta = d([pico, [pico[0] + nieve.ancho * 0.3, pico[1] + nieve.nv * 2.3], [pico[0] + nieve.ancho * 0.03, pico[1] + nieve.nv * 2.3]]);
+  // Planos de hielo en ambas caras. El mismo recorte de nieve los destapa
+  // a medida que sube la cuenta, incluso en la película de los ascensos.
+  const pliegue = d([[-13, 4], [-70, 96], [-34, 88], [-9, 14]].map(P))
+    + d([[14, -22], [16, -17], [15, -7], [10, -9], [12, -13], [7, -20], [12, -17]].map(P))
+    + d([[7, 8], [-5, 31], [-1, 27], [-14, 62], [-7, 57], [5, 35], [4, 24], [12, 19]].map(P));
+  const bisel = d([[17, -39], [8, -30], [13.5, -19.5], [17, -20.5]].map(P))
+    + d([[17, -39], [23, -16], [21, -9], [28, -1], [27, 3], [31, 17], [22, 4], [19, -14]].map(P))
+    + d([[34, -10], [42, 15], [41, 20], [46, 32], [41, 27], [47, 49], [34, 24], [37, 18], [33, 7]].map(P))
+    + d([[20, 16], [27, 26], [24, 31], [33, 53], [25, 49], [17, 32], [20, 33]].map(P));
+  const faceta = d([pico, P([24, -20]), P([24, -12]), P([31, -2]), P([28, -17])])
+    + d([[29, -9], [35, 12], [32, 14], [43, 42], [30, 30], [25, 11]].map(P));
   return `<g class="cumbre" clip-path="url(#m-nieve-c)"><path class="cn-sombra" d="${sombra}"/><path class="cn-pliegue" d="${pliegue}"/><path class="cn-bisel" d="${bisel}"/><path class="nieve-faceta" d="${faceta}"/>`
     + `<path class="cn-roca" fill="url(#m-ladera)" d="${roca}"/><path class="cn-canto" d="${canto}"/></g>`;
 }
@@ -1868,8 +1883,18 @@ function bosque(W, H, bx, compras, plantar, pts = [], borde = [], techo = 0, lg 
     const nuevo = plantar && i === n - 1 ? ' pino-nuevo' : '';
     // (Navidad) Uno de cada dos pinos lleva foquitos: tres, en zigzag, de colores que se alternan.
     if (i % 2 === 0 && a > 12) for (const [t, dx] of [[0.32, -0.5], [0.56, 0.42], [0.8, -0.3]]) focos[(i + Math.round(t * 10)) % 3] += `M${f1(x + dx * an * (1 - t * 0.6))} ${f1(yb - a * (1 - t) - 1)}h0.01`;
-    const ramas = [[0, 1], [0.53, 0.58], [0.22, 0.64], [0.8, 0.31], [0.4, 0.39], [1, 0.07], [0.12, 0.13], [0.12, 0]];
-    const copa = [...ramas, ...ramas.slice(1).reverse().map(([x, y]) => [-x, y])];
+    // El índice de compra define el porte. No consume el azar de la posición.
+    const ramas = (lado) => {
+      const puntos = [], pisos = 4 + i % 3;
+      for (let j = 0; j < pisos; j++) {
+        const t = j / (pisos - 1);
+        const r = (0.32 + t * 0.65) * (0.82 + 0.18 * Math.sin(i * 13 + j * 3.4 + lado));
+        const y = 0.72 - t * 0.63 + lado * 0.018;
+        puntos.push([lado * r * 0.71, y + 0.092], [lado * r, y], [lado * r * 0.55, y + 0.04], [lado * r * 0.64, y], [lado * 0.12, y + 0.085]);
+      }
+      return [...puntos, [lado * 0.083, 0]];
+    };
+    const copa = [[0, 1], ...ramas(1), ...ramas(-1).reverse()];
     s += `<path class="pino-2${i % 3 === 1 ? ' pino-2b' : ''}${nuevo}" d="M${copa.map(([dx, dy]) => `${f1(x + dx * an)} ${f1(yb - dy * a)}`).join('L')}Z"/>`;
   }
   return `${s}</g><g class="v-navidad nav-bosque">${focos.map((d, i) => `<path class="nb-foco nb-${i}" d="${d}"/>`).join('')}</g>`;

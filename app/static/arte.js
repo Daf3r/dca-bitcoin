@@ -79,7 +79,8 @@ export function volcanes(W, H, suelo, lado = 1) {
     barrancos += lin([pts[i], pliegue, pie, [x + dx * 0.3, y + h * 0.4]]) + 'Z';
     aristas += lin([pts[i + 2], pts[i + 3], pie, pliegue]) + 'Z';
   }
-  return `<path class="lejos" d="${silueta}" fill="url(#m-lejos)" data-volcanes="${nombres.join(' ')}"/>`
+  const vapor = `<g transform="translate(${f1(sitios.izalco)} ${f1(suelo - 0.78 * A)}) scale(${f1(A / 80)})"><path class="fumarola" d="M-3 0C-15-14 4-17-10-24C-15-27-30-25-29-36C-45-39-35-51-20-44C-6-49 3-35-4-31C11-20-5-10 3 0Z"/></g>`;
+  return vapor + `<path class="lejos" d="${silueta}" fill="url(#m-lejos)" data-volcanes="${nombres.join(' ')}"/>`
     + `<path class="barrancos" d="${barrancos}"/><path class="filos-sol" d="${aristas}"/>`
     + `<path class="volcan-ceniza" d="${cono}"/><path class="volcan-filo" d="${filos}"/>`;
 }

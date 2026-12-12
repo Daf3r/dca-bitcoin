@@ -7,6 +7,11 @@ const raiz = document.documentElement;
 const modo = new URLSearchParams(location.search).get('motor');
 let vista, motor, iniciando, error = false;
 let siguiente = 0, previo = 0, reloj = 0;
+let deriva = 0;
+
+export function desplazarSierra(x) {
+  deriva = x;
+}
 const permitido = () => modo !== 'svg' && conAmbiente() && !error && !navigator.connection?.saveData
   && !raiz.hasAttribute('data-sin') && !raiz.hasAttribute('data-tv');
 const visible = () => !document.hidden && !raiz.hasAttribute('data-escena-fuera')
@@ -48,7 +53,7 @@ function avanzar(ahora) {
     if (ahora - previo >= 1000 / 30 - 1) {
       if (previo) reloj += Math.min(100, ahora - previo) / 1000;
       previo = ahora;
-      motor.escena.mover(reloj);
+      motor.escena.mover(reloj, deriva);
       motor.renderer.render(motor.escena.raiz);
     }
     siguiente = requestAnimationFrame(avanzar);
@@ -58,7 +63,7 @@ function avanzar(ahora) {
 async function iniciar() {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  canvas.className = 'sierra-gl par par-medio';
+  canvas.className = 'sierra-gl';
   const forzar = modo === 'pixi';
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power', stencil: true, failIfMajorPerformanceCaveat: !forzar });
   if (!gl) { error = true; return; }
@@ -86,7 +91,8 @@ async function iniciar() {
 }
 
 function sincronizar() {
-  const { host, W, H, horizonte, izq } = vista;
+  const { host, geo } = vista;
+  const { W, H, horizonte, sy } = geo;
   const media = host.querySelector('svg.par-medio');
   if (!permitido() || !media || H - horizonte < 72) { retirar(); return; }
   if (!visible()) { parar(); return; }
@@ -96,29 +102,29 @@ function sincronizar() {
   }
   try {
     const { cielo, epoca, flor, navidad } = raiz.dataset;
-    // Solo se rasteriza desde el horizonte hacia abajo. El centro de la
-    // transformación sigue siendo el del SVG, para que el paralaje coincida.
-    const alto = H - horizonte;
+    // La coronación nevada es SVG. El lienzo empieza justo por encima del
+    // rellano para que nunca se abra una junta al redondear a píxeles.
+    const techo = Math.max(0, Math.floor(sy) - 5);
+    const alto = H - techo;
     const escala = Math.min(devicePixelRatio, 1.5, 4096 / Math.max(W, H), Math.sqrt(1500000 / (W * alto)));
-    const clave = [W, H, horizonte, escala, cielo, epoca, flor, navidad != null].join('/');
+    const clave = [W, H, techo, escala, cielo, epoca, flor, navidad != null, geo.silueta, geo.quebrada?.pts].join('/');
     if (clave !== motor.firma) {
       motor.canvas.style.height = `${alto}px`;
-      motor.canvas.style.transformOrigin = `50% ${H / 2 - horizonte}px`;
       motor.renderer.resize(W, alto, escala);
       motor.escena?.destruir();
       motor.escena = null;
-      motor.escena = pintarSierra(motor.pixi, { W, H, horizonte, izq, escala, cielo, epoca, flor, navidad: navidad != null });
+      motor.escena = pintarSierra(motor.pixi, { geo, techo, escala, cielo, epoca, flor, navidad: navidad != null });
       motor.firma = clave;
     }
     if (!motor.canvas.isConnected) media.before(motor.canvas);
-    motor.escena.mover(reloj);
+    motor.escena.mover(reloj, deriva);
     motor.renderer.render(motor.escena.raiz);
     host.dataset.motor = 'pixi';
     if (!siguiente) siguiente = requestAnimationFrame(avanzar);
   } catch (e) { respaldo(e); }
 }
 
-export function montarSierra(host, W, H, horizonte, izq) {
+export function montarSierra(host, geo) {
   if (host.id !== 'montana') return;
   if (!vista) {
     const observador = new MutationObserver(sincronizar);
@@ -128,6 +134,6 @@ export function montarSierra(host, W, H, horizonte, izq) {
     document.addEventListener('visibilitychange', sincronizar);
   }
   host.removeAttribute('data-motor');
-  vista = { host, W, H, horizonte: Math.floor(horizonte), izq };
+  vista = { host, geo };
   queueMicrotask(sincronizar);
 }

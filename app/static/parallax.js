@@ -7,6 +7,7 @@
 // (Rendimiento iPhone) Las capas `.par` son ahora `<svg>` propios, capas de la GPU (montana.js: `enCapas`; styles.css: `svg.capa`), y
 // mover una capa no repinta nada. La escala (1.05) no cambia nunca: si cambiara, la capa se volvería a rasterizar. El velo también es
 // una capa propia (`will-change: opacity`): cambiar su opacidad no repinta la escena que tapa.
+import { desplazarSierra } from './motor.js';
 import { conAmbiente } from './movimiento.js';
 
 /** Cuánto se mueve cada capa: [píxeles con el puntero, fracción del desplazamiento]. Cada una va un 5 % más grande desde el centro. */
@@ -35,6 +36,7 @@ export function instalarParallax() {
       velo.style.removeProperty('opacity');
       return;
     }
+    desplazarSierra(-px * 12);
     const alto = escena.offsetHeight || 1;
     const y = Math.min(Math.max(window.scrollY, 0), alto);
     for (const c of capas()) {

@@ -33,14 +33,14 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 ### Campamento 73
 
 - [ ] 26 · Ocho a doce planos según capacidad
-- [ ] 27 · Montañas atmosféricas
+- [x] 27 · Montañas atmosféricas
 - [x] 28 · Cordilleras intermedias
-- [ ] 29 · Volcanes salvadoreños
-- [ ] 30 · Fumarola ocasional
-- [ ] 31 · Colinas
+- [x] 29 · Volcanes salvadoreños
+- [x] 30 · Fumarola ocasional
+- [x] 31 · Colinas
 - [ ] 32 · Perspectiva de cultivos
 - [ ] 33 · Caminos entre árboles
-- [ ] 34 · Barrancos
+- [x] 34 · Barrancos
 - [ ] 35 · Rocas cercanas
 - [ ] 36 · Vegetación de primer plano
 - [x] 37 · Paralaje independiente
@@ -55,39 +55,39 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 
 ### Campamento 74
 
-- [ ] 1 · Silueta principal
-- [ ] 2 · Picos secundarios
-- [ ] 3 · Formaciones rocosas
-- [ ] 4 · Paredes erosionadas
-- [ ] 5 · Grietas con sombra
-- [ ] 6 · Terrazas
-- [ ] 7 · Nieve acumulada
+- [x] 1 · Silueta principal
+- [x] 2 · Picos secundarios
+- [x] 3 · Formaciones rocosas
+- [x] 4 · Paredes erosionadas
+- [x] 5 · Grietas con sombra
+- [x] 6 · Terrazas
+- [x] 7 · Nieve acumulada
 - [ ] 8 · Desprendimientos pequeños
-- [ ] 9 · Ventisqueros
-- [ ] 10 · Hielo azul
-- [ ] 11 · Nieve dorada al amanecer
-- [ ] 12 · Sombras entre picos
-- [ ] 13 · Iluminación diaria
+- [x] 9 · Ventisqueros
+- [x] 10 · Hielo azul
+- [x] 11 · Nieve dorada al amanecer
+- [x] 12 · Sombras entre picos
+- [x] 13 · Iluminación diaria
 - [ ] 14 · Musgo y líquenes
 - [ ] 15 · Cuevas
-- [ ] 16 · Cascadas de altura
-- [ ] 17 · Arroyos de pendiente
-- [ ] 18 · Vegetación por altitud
+- [x] 16 · Cascadas de altura
+- [x] 17 · Arroyos de pendiente
+- [x] 18 · Vegetación por altitud
 - [ ] 19 · Riscos de aves
 - [ ] 20 · Plataformas para osos
 - [ ] 21 · Nubes entre laderas
-- [ ] 22 · Niebla parcial
-- [ ] 23 · Transición de bosque a nieve
-- [ ] 24 · Sombras de contacto
+- [x] 22 · Niebla parcial
+- [x] 23 · Transición de bosque a nieve
+- [x] 24 · Sombras de contacto
 - [ ] 25 · Cima emblemática
 
 ### Campamento 75
 
-- [ ] 46 · Pinos ramificados
-- [ ] 47 · Especies de pinos
+- [x] 46 · Pinos ramificados
+- [x] 47 · Especies de pinos
 - [ ] 48 · Edades distintas
-- [ ] 49 · Inclinación al viento
-- [ ] 50 · Copas irregulares
+- [x] 49 · Inclinación al viento
+- [x] 50 · Copas irregulares
 - [ ] 51 · Troncos y raíces
 - [ ] 52 · Troncos caídos
 - [ ] 53 · Helechos
@@ -99,27 +99,27 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 - [ ] 59 · Mangos
 - [ ] 60 · Cafetales
 - [ ] 61 · Ceibas
-- [ ] 62 · Maquilishuat
-- [ ] 63 · Árbol de fuego
+- [x] 62 · Maquilishuat
+- [x] 63 · Árbol de fuego
 - [ ] 64 · Hojas al viento
 - [ ] 65 · Bosque familiar por compras
 
 ### Campamento 76
 
-- [ ] 66 · Forma del lago
-- [ ] 67 · Penínsulas
-- [ ] 68 · Profundidad por color
+- [x] 66 · Forma del lago
+- [x] 67 · Penínsulas
+- [x] 68 · Profundidad por color
 - [ ] 69 · Reflejo de montaña
 - [ ] 70 · Reflejo de nubes
 - [ ] 71 · Luces del pueblo
 - [ ] 72 · Ondas de peces
 - [ ] 73 · Peces bajo el agua
 - [ ] 74 · Saltos
-- [ ] 75 · Cascada conectada
-- [ ] 76 · Espuma
-- [ ] 77 · Río
-- [ ] 78 · Piedras en la corriente
-- [ ] 79 · Puente de tablones
+- [x] 75 · Cascada conectada
+- [x] 76 · Espuma
+- [x] 77 · Río
+- [x] 78 · Piedras en la corriente
+- [x] 79 · Puente de tablones
 - [ ] 80 · Muelle
 - [ ] 81 · Embarcadero
 - [ ] 82 · Familia de patos
@@ -368,3 +368,5 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 11 dic 2026 · Plan inicial. El prototipo anterior vive en `edc06d2`. Siguiente entrega, campamentos 72 y 73.
 - Campamento 72 · Primera entrega implementada. Carga local diferida, pausa al desplazarse, cambio de preferencias, recuperación SVG por pérdida de contexto y comparación N1. Ver [cómo probar](campamentos/72-motor-y-sierra.md). Se verificaron 13 comprobaciones del motor en Chromium, 21 de entrada, 1,644 de API y el recorte. Pendiente medir con GPU física y Safari.
 - Campamento 73 · En curso. Embalse, tres cordilleras, dos pinares, reflejos y tren E2 con viaducto, pasajeros, vapor, túnel y adornos de diciembre. Se probó el encuadre en teléfono y escritorio. Faltan barrancos, fumarola, sombras, caminos y el resto del inventario. La salida por bloque real queda como propuesta.
+
+- Campamentos 73–76 · La primera versión del macizo, los pinares, la fumarola, el río y los reflejos ya se puede comparar en [la misma cuenta](campamentos/72-motor-y-sierra.md#macizo-árboles-y-agua--74-a-76). Se verificaron siete encuadres entre 320 y 1440 px, lluvias y Navidad, 19 comprobaciones del motor y 42 de la vida del valle. Por revisar los distintos hitos, el encuadre ultrapanorámico, la evolución de cada árbol de compra, la fauna, las ondas al tocar y el rendimiento en dispositivos físicos. Los números marcados tienen una primera versión visible. Ningún bloque se da por cerrado hasta superar su prueba de salida.

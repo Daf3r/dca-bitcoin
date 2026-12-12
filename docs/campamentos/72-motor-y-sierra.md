@@ -2,15 +2,22 @@
 
 [Roadmap](../expedicion.md) · [Escena](../escena.md)
 
-La capa intermedia de la entrada y de la portada admite PixiJS 8 con WebGL 2. El papel, el saldo, la montaña principal, los hitos y el pueblo siguen funcionando con SVG y HTML en todos los equipos. La película, la tele, «Esenciales», «Ninguno», el ahorro de datos y la ausencia de aceleración mantienen el paisaje SVG. Sin conexión a un CDN y sin abrir la CSP. La librería se entrega empaquetada en la propia app.
+La entrada y la portada admiten PixiJS 8 con WebGL 2. El papel, el saldo, el sendero, la nieve variable, los hitos y el pueblo siguen funcionando con SVG y HTML en todos los equipos. La película, la tele, «Esenciales», «Ninguno», el ahorro de datos y la ausencia de aceleración mantienen el paisaje SVG. La librería se entrega empaquetada en la propia app y respeta la CSP.
 
 ## Cómo se dibuja
 
 - `montana.js` comunica el ancho, el alto, el horizonte y el perfil de la ladera. El motor no recibe personas, credenciales, movimientos ni saldo. Cada redibujo usa la última geometría disponible.
 - `motor.js` crea un contexto de bajo consumo. Con WebGL por software conocido se mantiene la opción ligera. No se envía ni se persiste información de la GPU. El parámetro local `?motor=pixi` permite comparar en equipos con renderizado por software. Respeta los efectos y el ahorro de datos. `?motor=svg` impide descargar Pixi. Comparar en la misma ruta después de entrar, o en `/login`.
-- Solo una vez que se pinta el fotograma se ocultan el pinar y la loma anteriores. El lienzo es decorativo, no recibe pulsaciones y tiene el mismo centro de transformación que el SVG. Solo se pinta desde el horizonte. Resolución de hasta 1.5× y 1.5 millones de píxeles, con límite de 30 fotogramas por segundo. Son topes de trabajo, no medidas de rendimiento.
+- Solo al pintar el primer fotograma se ocultan los fondos SVG sustituidos. El lienzo es decorativo y deja pasar las pulsaciones. Desde el campamento 74 cubre desde el rellano de la cima hasta el valle. El plano del tren tiene paralaje, la montaña permanece anclada a la ruta. Resolución de hasta 1.5× y 1.5 millones de píxeles, con límite de 30 fotogramas por segundo. Son topes de trabajo. Los tiempos reales dependen del equipo.
 - `sierra.js` dibuja los planos en lienzos auxiliares cuando cambia el encuadre, la luz o la estación. Pixi los conserva como texturas. El tren, sus siete bocanadas y el brillo del agua se desplazan con el tiempo transcurrido. La vía termina en el perfil de la montaña. El tren circula por un reloj ambiental independiente de las cotizaciones y los bloques.
 - Al ocultar la pestaña, desplazar la escena o salir de la vista se detiene el reloj. Al bajar los efectos se libera el contexto deliberadamente. Ante una pérdida inesperada, la página vuelve al SVG hasta recargar.
+
+## Macizo, árboles y agua · 74 a 76
+
+- `macizo.js` recorta la roca contra la silueta del SVG, divide las dos caras a lo largo de la arista y pinta dos estribaciones, grietas, neveros y seis franjas de bosque. El atlas de árboles usa su propia semilla. La estación cambia el follaje y las flores, sin mover los árboles. Los pinos de compra siguen en `montana.js`, con distintas ramas según su posición en el historial.
+- `sitiosLadera` reserva el sitio del agua antes del grabado. Donde caben, los dos saltos comparten trazo con el río. El fondo de roca de cada poza usa las mismas coordenadas en ambos motores. El SVG lleva el caudal, la espuma y el puente que se añade si el llano es alto. El nivel del lago pertenece al calendario. Las lluvias son estacionales.
+- En el embalse del fondo, el filtro de `sierra.js` desplaza una copia invertida de la ribera. Solo se procesa esa banda. La precisión de los dos programas de WebGL es la misma. Se destruye el filtro al renovar las texturas.
+- La prueba de navegador compara la misma cuenta en ambos motores, incluidos los datos del sendero, la silueta, el cauce, el lago y todos los pinos. Para comparar a ojo, usar `libroCielo.fijarHora(6)`, `12`, `17.6` y `21`, y restaurar con `libroCielo.fijarHora(null)` en el servidor de pruebas.
 
 ## Actualizar la librería
 
