@@ -5092,7 +5092,7 @@ html[data-efectos="todos"] .oso-tu { animation: tu-respira calc(var(--t-ambiente
 .oso-tu :is(.oso-mochila, .oso-correa) { fill: var(--naranja); }
 .oso-tu .oso-palo { fill: color-mix(in oklab, #8a5a34 88%, var(--monte-sombra)); }
 @keyframes tu-respira { 50% { transform: scale(1.03); } }
-html:not([data-efectos="ninguno"]) #m-yo.anda .oso-tu { animation: tu-anda .44s ease-in-out infinite alternate; }
+html:not([data-efectos="ninguno"]) #m-yo.anda .oso-tu { animation: tu-anda .32s ease-in-out infinite alternate; }
 /* (39b) Andando por su cuenta (al abrir y en la película) va más tranquilo; al anotar, el paso de siempre (la subida no se alarga). */
 html:not([data-efectos="ninguno"]) #m-yo.anda.sola .oso-tu { animation-duration: calc(var(--t-gesto) * 0.34375); }
 @keyframes tu-anda { from { transform: rotate(-4deg) translateX(-0.5px); } to { transform: rotate(4deg) translateX(0.5px); } }
