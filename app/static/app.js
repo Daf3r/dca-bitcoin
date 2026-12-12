@@ -3,6 +3,7 @@ import { $, S, esAdmin } from './estado.js';
 import { actualizarSuave, cargarCompras, cargarHistorico, consultarPrecio } from './datos.js';
 import { hoyISO } from './lib.js';
 import './avisar.js';
+import './cuaderno.js';
 import { pintarMontana, pintarPrecio } from './pintar.js';
 import './mercado.js';
 import './lista.js';

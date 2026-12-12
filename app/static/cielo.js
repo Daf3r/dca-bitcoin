@@ -1442,6 +1442,9 @@
     for (const [k, v] of Object.entries(colores(h))) raiz.style.setProperty(k, v);
     const ti = tinta(h), t = TINTA[ti];
     raiz.dataset.cielo = franja(h);
+    // El cuaderno de fauna se actualiza con este mismo reloj de El Salvador.
+    const horaEntera = String(Math.floor(h));
+    if (raiz.dataset.horaValle !== horaEntera) raiz.dataset.horaValle = horaEntera;
     // Fiestas, época del año y cohetes de fin de año: el CSS muestra lo que toque (la escena dibuja todo y se queda oculto).
     const d = dia(), fi = fiesta(d);
     // (Campamento 30) La escena dibuja solo lo de la temporada de hoy: si el día cambió con la página abierta, lo avisa para volver a dibujarla.

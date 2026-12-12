@@ -287,6 +287,7 @@ const PESOS = [
   ['campamento 75: identidad del bosque', 16],
   ['campamento 76: la cuenca', 18],
   ['campamento 79: paseo por el pueblo', 22],
+  ['campamento 80: el cuaderno de campo', 18],
   ['campamento 78: días en la orilla', 18],
   ['campamento 83: mapa de metas', 18],
   ['campamento 83: cumbres compartidas', 23],
@@ -12498,6 +12499,58 @@ try {
       eq(await p.evaluate(() => localStorage.getItem('libro.pueblo.casa')), null, '79 · se puede recuperar la pintura original');
       await p.click('#pu-cerrar');
       eq(consola, [], '79 · sin errores de consola');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+
+  // ---------------------------------------------------------------- campamento 80: el cuaderno de campo
+  await bloque(async () => {
+    const srv = await servidor('anio', { FECHA_PRUEBA: '2026-11-18' });
+    try {
+      const { p, consola, ctx } = await entrar(navegador, srv, ADMIN, {
+        viewport: { width: 390, height: 844 }, hora: 12, pestanas: true, deviceScaleFactor: 1,
+      }, () => {
+        localStorage.setItem('libro.dia', '2026-02-18');
+        localStorage.setItem('libro.efectos', 'todos');
+        localStorage.setItem('libro.avisos.preguntado', '1');
+        localStorage.setItem('libro.madrugada', '0');
+      });
+      for (let i = 0; i < 3 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+      const b = p.locator('#m-fauna'), ventana = p.locator('#d-fauna');
+      const vistas = () => p.evaluate(() => JSON.parse(localStorage.getItem('libro.fauna.vistas')));
+      await b.tap();
+      eq(await p.textContent('#fa-nombre'), 'Gato', '80 · del animal en la orilla a su ficha');
+      eq(await p.locator('#fa-lista button').count(), 15, '80 · quince dibujos diferentes');
+      eq(await p.locator('#fa-desc').evaluate((e) => getComputedStyle(e).color), 'rgb(255, 248, 233)', '80 · tinta clara sobre la ficha oscura');
+      await p.click('[data-especie="abeja"]');
+      eq(await p.textContent('#fa-nombre'), 'Abeja', '80 · consultar pistas de otras visitas');
+      await p.click('#fa-marca');
+      eq(await vistas(), null, '80 · explorar o volver a la visita actual no crea anotaciones');
+      await p.click('#fa-marca');
+      eq(await vistas(), { gato: '2026-02-18' }, '80 · anotar la visita con la fecha del valle');
+      eq(await p.textContent('#fa-cuenta'), '1 de 15', '80 · se cuenta una vez por especie');
+      await p.evaluate(() => window.libroCielo.fijarHora(8));
+      await p.waitForSelector('#fa-lista [data-especie="torogoz"][data-ahora]');
+      eq(await p.textContent('#fa-nombre'), 'Gato', '80 · cambiar de hora no interrumpe la lectura');
+      await p.keyboard.press('Escape');
+      eq(await p.evaluate(() => document.activeElement.id), 'm-fauna', '80 · regresar al animal con Escape');
+      await p.keyboard.press('Enter');
+      eq(await p.textContent('#fa-nombre'), 'Torogoz', '80 · el teclado abre la nueva visita');
+      await p.click('#fa-cerrar');
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await p.reload();
+      await p.click('#m-pueblo');
+      await p.click('#pu-fauna');
+      eq(await p.locator('#fa-lista [data-visto]').getAttribute('data-especie'), 'gato', '80 · anotación disponible desde el pueblo tras recargar');
+      eq(await ventana.evaluate((e) => e.getAnimations({ subtree: true }).length), 0, '80 · sin movimiento por preferencia');
+      await p.click('[data-especie="gato"]');
+      ok((await p.textContent('#fa-desc')).includes('2026'), '80 · fecha legible para la primera visita');
+      await p.click('#fa-marca');
+      eq(await vistas(), {}, '80 · se puede deshacer el apunte');
+      await p.keyboard.press('Escape');
+      eq(await p.evaluate(() => document.activeElement.id), 'pu-fauna', '80 · vuelta al menú del pueblo');
+      eq(consola, [], '80 · sin errores de consola');
       await ctx.close();
     } finally { srv.parar(); }
   });

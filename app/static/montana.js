@@ -1,5 +1,6 @@
 // La montaña de la cabecera: el saldo en sats es la altitud y los hitos son campamentos.
 import { dibujarLaguna, luzSobreAgua } from './laguna.js';
+import { visitaFauna } from './arte-fauna.js';
 import { montarSierra } from './motor.js';
 import { trazado, trenDeLaSierra } from './sierra.js';
 import { MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, descripcionMontana, nombreHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
@@ -1476,6 +1477,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   const lagoG = host.querySelector('.lago[data-gz]');
   if (lagoG) lagoG.style.setProperty('--gz-x', lagoG.dataset.gz);
   if ((tocable || ambiente) && !pelicula) dibujarLaguna(host, lg, W);
+  if ((tocable || ambiente) && !pelicula) visitaFauna(host, W, H, lg, pb.xFin);
   if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb.u0, host.querySelector('#m-sendero'), host.querySelector('#m-sendero')?.getTotalLength() ?? 0); // (32)
   if ((tocable || ambiente) && !pelicula) { animalesDelPueblo(host); ambientalesDelValle(host); campanaDelPueblo(host); } // (34), (51, F3) y (49, 25)
   if (tocable || pelicula || ambiente) vigilarTurno(host, infoV); // (35) los vecinos cambian de turno con la página abierta

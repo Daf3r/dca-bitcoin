@@ -6,13 +6,13 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**11 de 17 campamentos cerrados** · 72, 73, 74, 75, 76, 77, 78, 79, 83, 84, 87. Quedan 6 originales, con 3 en curso (80, 86, 88) y 3 por iniciar (81, 82, 85). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
+**12 de 17 campamentos cerrados** · 72, 73, 74, 75, 76, 77, 78, 79, 80, 83, 84, 87. Quedan 5 originales, con 2 en curso (86, 88) y 3 por iniciar (81, 82, 85). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
-**186 de 250 ideas tienen una primera versión visible (74,4 %)**. Faltan 64. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
+**198 de 250 ideas tienen una primera versión visible (79,2 %)**. Faltan 52. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [El pueblo y la casa del correo](campamentos/79-el-pueblo.md). Cuatro paradas con la familia, comercios y hogar personalizable.
+**Última entrega de la app** · [El cuaderno de campo](campamentos/80-cuaderno-de-campo.md). Quince especies con pistas, visitas por hora y anotaciones locales.
 
-**Siguiente recorrido** · La fauna del 80 y el cuaderno de campo.
+**Siguiente recorrido** · El cielo y las estaciones del 81.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -30,7 +30,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | 77 · La familia | 25/25 | 0 | Modelo de personaje por piezas, expresiones y versiones pequeñas | Aprobar una hoja de poses a tamaño real y ampliada. Repetir la matriz de la cumbre. |
 | 78 · Rutinas | 25/25 | 0 | Animación articulada, horarios y comportamiento por personaje | En un día simulado caminan, descansan y se encuentran sin atravesar casas ni teletransportarse. |
 | 79 · El pueblo | 20/20 | 0 | Arquitectura modular y hogar personalizable E6 | Ningún edificio tapa el camino. Mantener las puertas y ventanas alineadas con sus habitantes. |
-| 80 · Fauna | 3/15 | 12 | Trayectorias, avistamientos y secretos E8 | Los animales respetan su hábitat, la hora y el presupuesto de movimiento del director. |
+| 80 · Fauna | 15/15 | 0 | Trayectorias, avistamientos y secretos E8 | Los animales respetan su hábitat, la hora y el presupuesto de movimiento del director. |
 | 81 · El cielo | 0/20 | 20 | Luz, partículas, estaciones y clima | Simular el año salvadoreño completo. Respetar canícula, noche y preferencias de movimiento. |
 | 82 · Calendario | 0/15 | 15 | Actos culturales y familiares, eventos de Bitcoin | Recorrer las 15 fechas y sus coincidencias. Verificar transiciones de medianoche en El Salvador. |
 | 83 · Expedición | 15/15 | 0 | Metas y cámara E5, sendero vectorial y refugios | Cruzar dos hitos con una compra, editarla y anularla. Poder saltar la celebración. |
@@ -224,23 +224,23 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 
 ### Campamento 80
 
-Primeras visitas a las copas del bosque en la versión acelerada. Falta ampliar la fauna y sus rutinas en la versión ligera.
+La orilla y el cuaderno tienen la misma fauna en la versión ligera y en la acelerada. Las visitas de las copas se mantienen en la sierra acelerada.
 
 - [x] 156 · Mariposas
-- [ ] 157 · Colibríes
+- [x] 157 · Colibríes
 - [x] 158 · Torogoces
-- [ ] 159 · Bandadas
-- [ ] 160 · Ardillas
-- [ ] 161 · Conejos
-- [ ] 162 · Venados
-- [ ] 163 · Búhos
-- [ ] 164 · Ranas
+- [x] 159 · Bandadas
+- [x] 160 · Ardillas
+- [x] 161 · Conejos
+- [x] 162 · Venados
+- [x] 163 · Búhos
+- [x] 164 · Ranas
 - [x] 165 · Luciérnagas
-- [ ] 166 · Abejas
-- [ ] 167 · Perros
-- [ ] 168 · Gatos
-- [ ] 169 · Gallinas
-- [ ] 170 · Registro de avistamientos
+- [x] 166 · Abejas
+- [x] 167 · Perros
+- [x] 168 · Gatos
+- [x] 169 · Gallinas
+- [x] 170 · Registro de avistamientos
 
 ### Campamento 81
 
@@ -454,3 +454,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 12 dic 2026 · [Cierre del 75](campamentos/75-bosque-familiar.md). Ceibas, viento y bosque familiar verificado tras rotación y cambio de estación. 161/250 (+5). Van 9 originales cerrados, 5 en curso y 3 por iniciar.
 - 12 dic 2026 · [Cierre del 76](campamentos/76-la-cuenca.md). Unión de los cauces a seis tamaños, salto del pez y paleta de degradados compartida. 173/250 (+12). Van 10 originales cerrados, 4 en curso y 3 por iniciar.
 - 12 dic 2026 · [Cierre del 79](campamentos/79-el-pueblo.md). Paseo a pie de calle, decoración del hogar (E6) y reunión bajo el alero (N7). 186/250 (+13). Van 11 originales cerrados, 3 en curso y 3 por iniciar.
+- 12 dic 2026 · [Cierre del 80](campamentos/80-cuaderno-de-campo.md). La orilla, el pueblo y la visita ambiental comparten los dibujos y la hora de las visitas. 198/250 (+12). Van 12 originales cerrados, 2 en curso y 3 por iniciar.

@@ -108,6 +108,8 @@
 <link rel="modulepreload" href="/arte-postal.js">
 <link rel="modulepreload" href="/ruta.js">
 <link rel="modulepreload" href="/paseo.js">
+<link rel="modulepreload" href="/arte-fauna.js">
+<link rel="modulepreload" href="/cuaderno.js">
 <link rel="modulepreload" href="/arte-paseo.js">
 <link rel="modulepreload" href="/arte-ruta.js">
 <link rel="modulepreload" href="/cumbres.js">
@@ -181,6 +183,7 @@
   <button id="m-agua" type="button" aria-label="Hacer saltar un pez en el lago" title="Tocar el agua" hidden></button>
   <span class="sr" id="m-salto" role="status"></span>
   <button id="m-pueblo" type="button" aria-label="Pasear por el pueblo" title="Pasear por el pueblo" aria-haspopup="dialog" hidden></button>
+  <button id="m-fauna" type="button" aria-label="Abrir el cuaderno de campo" aria-haspopup="dialog" hidden></button>
   <!-- Modo pantalla grande (tv.js): solo se ve con html[data-tv]. Cada tarjeta se coloca donde no tapa el sendero, «Tú», los rótulos ni el
        saldo (campamento 21B: se mide lo dibujado y se elige el primer sitio libre; si no cabe en ninguno, no sale). -->
   <div class="tv-fiesta tv-tarjeta" id="tv-fiesta" hidden aria-live="polite"><small id="tvf-k"></small><b id="tvf-txt"></b><span id="tvf-sub"></span><span class="tvf-brasas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
@@ -1109,9 +1112,38 @@
   <div class="d-bot cam-bot"><button type="button" class="enlace" id="cam-oir" aria-pressed="false" hidden>Escuchar</button><button type="button" id="cam-ok" autofocus>Entendido</button></div>
 </dialog>
 
+<dialog id="d-fauna" aria-labelledby="fa-t">
+  <div class="an-cab">
+    <h2 id="fa-t">Cuaderno de campo</h2>
+    <button type="button" id="fa-cerrar" aria-label="Cerrar cuaderno" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div id="fa-hoja">
+    <section id="fa-ficha" aria-labelledby="fa-nombre">
+      <div id="fa-animal"></div>
+      <div>
+        <p id="fa-sitio"></p>
+        <h3 id="fa-nombre"></h3>
+      </div>
+      <p id="fa-desc"></p>
+      <button type="button" id="fa-marca"></button>
+    </section>
+    <div id="fa-cab">
+      <h3>Avistamientos</h3>
+      <span id="fa-cuenta"></span>
+    </div>
+    <div id="fa-lista" role="group" aria-label="Especies del valle"></div>
+    <p id="fa-aviso" role="status"></p>
+  </div>
+</dialog>
 <dialog id="d-pueblo" aria-labelledby="pu-t">
   <div class="an-cab">
     <h2 id="pu-t">El pueblo</h2>
+    <button type="button" id="pu-fauna" aria-label="Fauna · Cuaderno de campo" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5Q8 2 12 6Q16 2 21 5V19Q16 16 12 20Q8 16 3 19ZM12 6V20"/></svg>
+      Fauna
+    </button>
     <button type="button" id="pu-cerrar" aria-label="Cerrar el pueblo" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
     </button>

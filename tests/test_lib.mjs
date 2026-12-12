@@ -1,4 +1,5 @@
 // Pruebas de los cálculos puros del frontend. Uso: node tests/test_lib.mjs
+import { especies, figuraFauna, paraje, faunaAhora } from '../app/static/arte-fauna.js';
 import * as L69 from '../app/static/lib.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -1430,6 +1431,18 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ok(paso.includes('paso-tablas') && !/NaN|undefined|style=/.test(paso), 'cuenca: hay un puente cuando el agua cruza los cultivos');
   eq(A.pasoDelAgua(agua, 660, { cy: 665 }), '', 'cuenca: en un llano estrecho no se duplica el río');
   ok(!A.sitiosLadera({ W: 390, sx: 242, sy: 327, der: [[300, 420]], nv: 57, pts: [], lago: { cx: 335, cy: 665, rx: 62, ry: 12 }, grabado: false }).roca, 'valle: sin pedirlo (la entrada), no hay grabado');
+}
+// 80 · El cuaderno emplea la misma figura de la visita al pie del valle.
+{
+  const dia = Array.from({ length: 24 }, (_, h) => faunaAhora(h + .75, false, ''));
+  eq([...new Set(dia)].sort(), Object.keys(especies).sort(), '80 · las quince especies pasan por el claro en un día sin lluvia');
+  eq([5, 11, 12, 16, 21].map((h) => dia[h]), ['gallina', 'perro', 'gato', 'conejo', 'buho'], '80 · horarios de granja, patio y bosque');
+  eq([14,15,16,17].map((h) => faunaAhora(h,true,'')), ['rana','rana','rana','rana'], '80 · con la lluvia aparecen ranas');
+  ok(['ss-silencio','d-velitas','nb-doce','f31-doce'].every((turno) => !faunaAhora(15, false, turno)), '80 · se respetan el silencio y las fiestas de medianoche');
+  for (const id of Object.keys(especies)) {
+    ok(figuraFauna(id) && !/NaN|undefined|style=|<script|on[a-z]+=/i.test(paraje(id)), `80 · figura de ${id} completa y sin código`);
+  }
+  eq(figuraFauna('__proto__'), '', '80 · el catálogo solo acepta especies propias');
 }
 // ---------------------------------------------------------------- Campamento 22B · el valle vivo, parte 2
 {
