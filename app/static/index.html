@@ -70,6 +70,9 @@
 <link rel="modulepreload" href="/reloj-tv.js">
 <link rel="modulepreload" href="/tv.js">
 <link rel="modulepreload" href="/cifras.js">
+<link rel="modulepreload" href="/arte-portada.js">
+<link rel="modulepreload" href="/arte-archivo.js">
+<link rel="modulepreload" href="/privacidad.js">
 <link rel="modulepreload" href="/montana.js">
 <link rel="modulepreload" href="/laguna.js">
 <link rel="modulepreload" href="/motor.js">
@@ -164,7 +167,7 @@
   <svg id="m-laguna" aria-hidden="true" focusable="false"></svg>
   <header class="cima">
     <div class="cima-izq">
-      <p class="marca"><svg class="marca-ico" viewBox="0 0 24 18" aria-hidden="true"><path pathLength="1" d="M1.5 16.5 9 3.5l4 6.5 3-4 6.5 10.5Z"/></svg>Libro <b>DCA</b></p>
+      <p class="marca"><svg class="marca-ico" viewBox="0 0 30 24" aria-hidden="true"><path pathLength="1" d="M2 16 10 4 17 14 21 9 28 17M2 20Q10 18 15 22Q21 18 28 21M7 9 10 10 12 7"/><circle cx="21" cy="5" r="3" fill="currentColor" stroke="none"/></svg>Libro <b>DCA</b></p>
       <button type="button" class="cuenta-btn" id="cuenta-btn" hidden></button>
       <p class="saludo" id="saludo"></p>
       <!-- El nombre de la montaña (campamento 19), solo en el modo pantalla grande: va donde en la app va el saludo. -->
@@ -177,7 +180,7 @@
     </p>
   </header>
   <div class="saldo">
-    <div class="saldo-cab"><h1 class="saldo-k" id="t-saldo" data-libro="Saldo del libro">Tu saldo</h1><span class="bonito" id="s-bonito" hidden></span></div>
+    <div class="saldo-cab"><h1 class="saldo-k" id="t-saldo" data-libro="Saldo del libro">Tu saldo</h1><button type="button" id="s-ocultar" aria-label="Ocultar importes" title="Ocultar importes" aria-haspopup="dialog" aria-controls="d-privado"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.6"/></svg></button><span class="bonito" id="s-bonito" hidden></span></div>
     <p class="saldo-v" id="s-saldo-v" role="button" tabindex="0" aria-describedby="s-saldo-ayuda"><span class="cifra-grande" id="s-sats"><span class="sk sk-grande" aria-hidden="true"></span></span><em id="s-unidad">sats</em></p>
     <span class="sr" id="s-saldo-ayuda"></span>
     <p class="saldo-d" id="s-valor"><span class="sk sk-linea" aria-hidden="true"></span><span class="sr" data-libro="Abriendo el libro…">Abriendo tu libro…</span></p>
@@ -400,7 +403,7 @@
     <div class="lienzo" id="s-lienzo" tabindex="0" role="img" aria-label="Tus sats acumulados con cada compra. Usa las flechas para recorrerlo."></div>
   </section>
 
-  <button id="ob-abrir" type="button" data-p="graficos" aria-haspopup="dialog">
+  <button id="ob-abrir" class="ob-abrir" type="button" data-p="graficos" aria-haspopup="dialog">
     <span id="ob-portada" aria-hidden="true"></span>
     <span><strong>Observatorio</strong><span>Informes, actividad y simulador DCA</span></span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
@@ -786,8 +789,10 @@
     <label class="h-usd h-com-e" id="h-com-e" hidden>Comisión de red pagada (sats)
       <input id="h-com-e-in" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="hc-uno">
     </label>
-    <button type="button" class="enlace h-habitual" id="h-habitual" hidden></button>
-    <button type="button" class="enlace h-habitual" id="h-repetir" hidden></button>
+    <div class="h-rapidas">
+      <button type="button" class="enlace h-habitual" id="h-habitual" hidden></button>
+      <button type="button" class="enlace h-habitual" id="h-repetir" hidden></button>
+    </div>
     <!-- Una respuesta (campamento 18): los dólares y cómo queda el saldo, en un renglón. El resto (la regla de la etapa con el «Tú» fantasma,
          el costo promedio y el precio usado) va bajo «Qué cambia con esta compra»: cerrado en el teléfono, abierto en pantallas anchas, y se recuerda. -->
     <div class="hoja-calc" id="hoja-calc"><p class="hc-uno" id="hc-uno" aria-live="polite"></p><p class="hc-pie" id="hc-pie" hidden></p>
@@ -942,7 +947,7 @@
         <button type="button" data-cuenta="salir-todas">Salir en todos los dispositivos</button>
       </div>
     </div>
-    <p class="dc-atajos" id="dc-atajos-lista">Atajos con el teclado: <kbd>A</kbd> anotar · <kbd>T</kbd> tema · <kbd>U</kbd> unidad del saldo · <kbd>/</kbd> buscar en la lista · <kbd>?</kbd> o <kbd>Ctrl</kbd> <kbd>K</kbd> todos los comandos.</p>
+    <p class="dc-atajos" id="dc-atajos-lista"><kbd>A</kbd> anotar · <kbd>T</kbd> tema · <kbd>U</kbd> unidad · <kbd>P</kbd> ocultar importes · <kbd>/</kbd> buscar · <kbd>?</kbd> o <kbd>Ctrl</kbd> <kbd>K</kbd> comandos</p>
   </div>
   <form class="dc-clave" id="f-clave" novalidate hidden>
     <h2>Cambiar contraseña</h2>
@@ -991,23 +996,30 @@
   </div>
   <div class="dc-datos" id="dc-datos" hidden>
     <h2>Tus datos</h2>
-    <p>Todo tu historial en archivos que abre cualquier hoja de cálculo. Solo lo vigente: lo anulado queda en el historial.</p>
-    <div class="dc-lista">
+    <p>Descarga los movimientos vigentes. Los anulados quedan en el historial.</p>
+    <div class="dc-lista dd-archivos">
       <a class="enlace-boton" id="dd-zip" href="/api/todo.zip" download>Descargar todo (ZIP con compras y traslados)</a>
-      <a class="enlace-boton" id="csv-out" href="/api/export.csv" download>Exportar compras (CSV)</a>
-      <label class="enlace-boton" for="csv-in">Importar compras (CSV)</label>
-      <input class="sr" type="file" id="csv-in" accept=".csv,text/csv">
-      <a class="enlace-boton" id="dd-tras" href="/api/traslados.csv" download>Exportar traslados (CSV)</a>
-      <label class="enlace-boton" for="tras-in">Importar traslados (CSV)</label>
-      <input class="sr" type="file" id="tras-in" accept=".csv,text/csv">
+      <div id="dd-archivo" role="status" hidden></div>
+      <div class="dd-par">
+        <h3>Compras</h3>
+        <a class="enlace-boton" id="csv-out" href="/api/export.csv" download aria-label="Exportar compras (CSV)">Exportar CSV</a>
+        <label class="enlace-boton" for="csv-in">Importar CSV<span class="sr"> de compras</span></label>
+        <input class="sr" type="file" id="csv-in" accept=".csv,text/csv">
+      </div>
+      <div class="dd-par">
+        <h3>Traslados</h3>
+        <a class="enlace-boton" id="dd-tras" href="/api/traslados.csv" download aria-label="Exportar traslados (CSV)">Exportar CSV</a>
+        <label class="enlace-boton" for="tras-in">Importar CSV<span class="sr"> de traslados</span></label>
+        <input class="sr" type="file" id="tras-in" accept=".csv,text/csv">
+      </div>
     </div>
-    <p class="dc-nota">Importar salta lo repetido, así que puedes cargar el mismo archivo dos veces sin duplicar. Importa primero las compras: la wallet no puede tener más sats de los que posees ese día.</p>
+    <p class="dc-nota">Importa primero las compras para tener saldo en las fechas de los traslados. Se omiten los registros repetidos.</p>
     <div class="dd-wallets" id="dd-wallets">
       <h3>Tus wallets</h3>
-      <p class="dc-nota">Además de «Mi wallet». Crea una aquí o al anotar un traslado; luego puedes cambiarle el nombre. Archivarla la saca de las opciones, pero sus traslados se conservan.</p>
+      <p class="dc-nota">Crea una aquí o al anotar un traslado. Luego puedes cambiarle el nombre. Archivarla la saca de las opciones, pero sus traslados se conservan.</p>
       <ul class="sis-lista" id="dd-wallets-lista"></ul>
       <form class="wal-nueva" id="dd-wallet-form" autocomplete="off">
-        <input type="text" id="dd-wallet-nueva" class="wal-nombre" maxlength="24" placeholder="Nombre de la nueva wallet" aria-label="Nombre de la nueva wallet">
+        <input type="text" id="dd-wallet-nueva" class="wal-nombre" maxlength="24" placeholder="Nombre de wallet" aria-label="Nombre de la nueva wallet">
         <button type="submit" class="secundario" id="dd-wallet-crear">Crear wallet</button>
       </form>
     </div>
@@ -1154,9 +1166,21 @@
     <p id="fa-aviso" role="status"></p>
   </div>
 </dialog>
+<dialog id="d-privado" aria-labelledby="pr-titulo" aria-describedby="pr-nota">
+  <div class="pr-libro">
+    <div id="pr-arte" aria-hidden="true"></div>
+    <div class="pr-texto">
+      <h2 id="pr-titulo">Importes ocultos</h2>
+      <p id="pr-nota">El libro sigue abierto en este dispositivo.</p>
+      <button id="pr-abrir" type="button" class="guardar">Mostrar el libro</button>
+      <a href="/ambiente" id="pr-ambiente">Modo ambiental</a>
+    </div>
+  </div>
+</dialog>
 <dialog id="d-observatorio" aria-labelledby="ob-t">
   <div class="an-cab">
     <h2 id="ob-t">Observatorio</h2>
+    <div id="ob-lente" aria-hidden="true"></div>
     <button type="button" id="ob-cerrar" aria-label="Cerrar observatorio" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
     </button>

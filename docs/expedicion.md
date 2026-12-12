@@ -6,13 +6,13 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**15 de 17 campamentos cerrados** · 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 87. Quedan 2 originales, con 2 en curso (86, 88) y ninguno por iniciar. Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
+**16 de 17 campamentos cerrados** · 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87. Queda el 88, en curso. Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
-**243 de 250 ideas tienen una primera versión visible (97,2 %)**. Faltan 7. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
+**250 de 250 ideas tienen una primera versión visible (100 %)**. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [El Observatorio](campamentos/85-observatorio.md). Informe, actividad, simulación DCA y fuentes de los datos.
+**Última entrega de la app** · [Todo el libro](campamentos/86-todo-el-libro.md). Nueva entrada, hojas de movimientos, menús, privacidad y los cinco papeles del 90.
 
-**Siguiente recorrido** · Los menús y la privacidad del 86, y la revisión de rendimiento y recuperación del 88.
+**Siguiente recorrido** · La ampliación del mando de la sala y la prueba de resistencia del 88.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -36,7 +36,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | 83 · Expedición | 15/15 | 0 | Metas y cámara E5, sendero vectorial y refugios | Cruzar dos hitos con una compra, editarla y anularla. Poder saltar la celebración. |
 | 84 · Memoria | 10/10 | 0 | Valle persistente E1, álbum y recuerdos | Reconstruir una fecha desde datos de prueba y restaurar una copia con los mismos recuerdos. |
 | 85 · Observatorio | 10/10 | 0 | Red E3, gráficos SVG, análisis DCA y simulación | Comparar resultados con cuentas manuales. Mostrar origen y antigüedad de datos y falta de conexión. |
-| 86 · Todo el libro | 2/9 | 7 | HTML, CSS, iconografía, navegación, formularios y privacidad | Recorrer todos los flujos por teclado a 320 px, con zoom y temas claro y oscuro. |
+| 86 · Todo el libro | 9/9 | 0 | HTML, CSS, iconografía, navegación, formularios y privacidad | Recorrer todos los flujos por teclado a 320 px, con zoom y temas claro y oscuro. |
 | 87 · Tocarlo y escucharlo | 1/1 | 0 | Interacciones E4, audio E7 y modo ambiental | Audio apagado al inicio. Acciones equivalentes por teclado. Salir del modo ambiental en un paso. |
 | 88 · Ajuste final | En pruebas | — | Perfiles, accesibilidad, pruebas visuales, rendimiento y recuperación | Comparar con la referencia en el mismo dispositivo. Registrar medidas reales y pruebas pendientes. |
 
@@ -331,15 +331,15 @@ La orilla y el cuaderno tienen la misma fauna en la versión ligera y en la acel
 
 ### Campamento 86
 
-- [ ] 241 · Marca e iconos
+- [x] 241 · Marca e iconos
 - [x] 242 · Familia de pictogramas
-- [ ] 243 · Ventanas y formularios
-- [ ] 244 · Transiciones
-- [ ] 245 · Estados vacíos
-- [ ] 246 · Bienvenida
-- [ ] 247 · Modo oscuro
+- [x] 243 · Ventanas y formularios
+- [x] 244 · Transiciones
+- [x] 245 · Estados vacíos
+- [x] 246 · Bienvenida
+- [x] 247 · Modo oscuro
 - [x] 248 · Personalización
-- [ ] 249 · Privacidad de importes
+- [x] 249 · Privacidad de importes
 
 ### Campamento 87
 
@@ -385,10 +385,10 @@ Partir del [modo TV](campamentos/21b-tele-de-la-sala.md) y [sus encuadres](campa
 Un gesto junto a una acción real. Aprovechar el modelo del 77, los iconos que ya existen y las pausas del 78. Evitar repetir la familia junto a cada cifra o añadir otra entrada a «Ver valle».
 
 - [x] O1 · Historia. El cronista pasa las páginas de las postales anuales del 84. En un libro vacío se conserva el oso de la mochila.
-- [ ] O2 · Gráficos. Un observador con su telescopio acompaña la selección de un periodo y deja libre el área de datos.
-- [ ] O3 · Movimientos. Un archivista señala cómo volver a la lista cuando ningún movimiento coincide con los filtros.
-- [ ] O4 · Billeteras. El cuidador acompaña la primera asignación y el estado vacío. Sin direcciones ni saldos en la ilustración.
-- [ ] O5 · Copias. El oso encuadernador cierra el libro una vez que el archivo está listo. Distinguir en texto la descarga de la restauración.
+- [x] O2 · Gráficos. Un observador con su telescopio acompaña la selección de un periodo y deja libre el área de datos.
+- [x] O3 · Movimientos. Un archivista señala cómo volver a la lista cuando ningún movimiento coincide con los filtros.
+- [x] O4 · Billeteras. El cuidador acompaña la primera asignación y el estado vacío. Sin direcciones ni saldos en la ilustración.
+- [x] O5 · Copias. El oso encuadernador cierra el libro una vez que el archivo está listo. Distinguir en texto la descarga de la restauración.
 
 **Salida** · Revisar cada papel con lector y administrador, sin compras, con una y con varias, con teclado, letra grande y movimiento reducido. Mantener una sola ilustración protagonista por acción, decorativa y sin trabajo fuera de vista. Comprobar que ninguna cambia importes, añade mensajes a lectores de pantalla ni roba el foco.
 
@@ -458,3 +458,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 12 dic 2026 · [Cierre del 81](campamentos/81-el-cielo-de-hoy.md). Comprobación de 35.040 instantes, vista desde el alero y clima de la tarde elegido en este navegador. 218/250 (+20). Van 13 originales cerrados, 2 en curso y 2 por iniciar.
 - 12 dic 2026 · [Cierre del 82](campamentos/82-almanaque.md). Se recorre el año desde Historia o la plaza. Las fechas familiares se calculan desde el libro. El halving depende del bloque del nodo. 233/250 (+15). Van 14 originales cerrados, 2 en curso y 1 por iniciar.
 - 12 dic 2026 · [Cierre del 85](campamentos/85-observatorio.md). Diez ideas y E3. Se conciliaron los 365 saldos de un CSV de prueba y se contrastaron el simulador y la custodia con cuentas manuales. 243/250 (+10). Van 15 originales cerrados, 2 en curso y 0 por iniciar.
+- 12 dic 2026 · [Cierre del 86 y del 90](campamentos/86-todo-el-libro.md). La cubierta oculta el libro al instante. La primera compra y la importación tienen acciones distintas. La entrada y los menús se adaptan al teclado, tema y tamaño de letra. Se suman los osos O2 a O5. 250/250 (+7). Van 16 originales cerrados, 1 en curso y 0 por iniciar.

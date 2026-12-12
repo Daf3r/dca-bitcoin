@@ -34,6 +34,16 @@ let filaQueAbrio = null; // (Campamento 62) la fila del menú que abrió una vis
 function vistaCuenta(cual) {
   // (Campamento 62) La cabecera pegada arriba: el título en el menú; en las vistas de dentro, «‹ Tu cuenta». «Cerrar», siempre.
   // Aquí y no en `irA`: `abrirSistema()` entra directo en una vista. Cada vista empieza desde arriba.
+  if (cual !== 'menu') {
+    const id = { clave: 'f-clave', historial: 'dc-hist' }[cual] ?? `dc-${cual}`;
+    const titulo = $(id).querySelector('h2');
+    if (titulo && !titulo.querySelector('.dc-trazo')) titulo.insertAdjacentHTML('afterbegin',trazoCuenta(cual));
+    if (cual === 'datos') {
+      for (const b of $('dc-datos').querySelectorAll('.enlace-boton')) {
+        if (!b.querySelector('.dc-trazo')) b.insertAdjacentHTML('afterbegin',trazoCuenta(b.id === 'dd-zip' ? 'archivo' : b.htmlFor ? 'importar' : 'exportar'));
+      }
+    }
+  }
   $('dc-t').hidden = cual !== 'menu';
   $('dc-volver').hidden = cual === 'menu';
   dCuenta.scrollTop = 0;

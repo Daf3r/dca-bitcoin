@@ -291,6 +291,7 @@ const PESOS = [
   ['campamento 81: el cielo de hoy', 24],
   ['campamento 82: el almanaque y la medianoche', 20],
   ['campamento 85: el observatorio', 23],
+  ['campamento 86: entrada y privacidad', 32],
   ['campamento 78: días en la orilla', 18],
   ['campamento 83: mapa de metas', 18],
   ['campamento 83: cumbres compartidas', 23],
@@ -4014,9 +4015,10 @@ try {
       {
         // En modo pantalla grande (una tele con cuenta de lectora) también.
         const t = await ent(s17, LECTOR, { viewport: { width: 1920, height: 1080 }, ...fijo });
-        await t.p.evaluate(() => { location.hash = '#tv'; }); await t.p.reload({ waitUntil: 'networkidle' }); await t.p.waitForTimeout(2500);
+        await t.p.evaluate(() => { location.hash = '#tv'; }); await t.p.reload({ waitUntil: 'networkidle' });
+        await t.p.waitForSelector('html[data-tv][data-voz] #montana .yo-txt', { state: 'attached' });
         const v = await voz(t.p);
-        ok(await t.p.evaluate(() => document.documentElement.hasAttribute('data-tv')) && v.saldo === 'Saldo del libro' && v.punto === 'Vamos aquí' && !tuteo.test(v.todo), '17·2 pantalla grande con una lectora: habla del libro');
+        ok(await t.p.evaluate(() => document.documentElement.hasAttribute('data-tv')) && v.saldo === 'Saldo del libro' && v.punto === 'Vamos aquí' && !tuteo.test(v.todo), `17·2 pantalla grande con una lectora: habla del libro (${v.saldo}, ${v.punto}, tuteo ${v.todo.match(tuteo)?.[0] ?? 'ausente'})`);
         await t.ctx.close();
       }
       {
@@ -7192,7 +7194,7 @@ try {
             mochila: Boolean(h?.classList.contains('oso-pose-mochila')) && decorativo(h), htxt: document.getElementById('dh-vacio').innerText, ancho: document.documentElement.scrollWidth <= innerWidth };
         }, decorativo.toString());
         ok(r.lee && r.alto === 96 && !r.linea, `26 lista sin compras (${quien}): el grande leyendo, decorativo y en el sitio del dibujo de línea (${r.alto} px)`);
-        ok(quien === 'el dueño' ? /Anota la primera o importa un CSV/.test(r.txt) : r.txt.trim() === 'Aún no hay compras en el libro.', `26 lista sin compras (${quien}): «${r.txt.trim()}»`);
+        ok(quien === 'el dueño' ? /Anotar primera compra\s+Importar desde CSV/.test(r.txt) : r.txt.trim() === 'Aún no hay compras en el libro.', `26 lista sin compras (${quien}): «${r.txt.trim()}»`);
         ok(r.mochila && /primera compra/.test(r.htxt), `26 «Tu historia» sin compras (${quien}): el grande con su mochila, sobre «${r.htxt.trim()}»`);
         ok(r.ancho && t.consola.length === 0, `26 sin compras a 320 px (${quien}): sin desplazamiento de lado y consola limpia (${t.consola.slice(0, 2)})`);
         await t.ctx.close();
@@ -10402,7 +10404,12 @@ try {
       await b.p.keyboard.press('Escape');
       await b.p.waitForTimeout(400);
       // ---- (6) Sin señal: el aviso tranquiliza y el mismo osito espera arropado en él (el del dock no está: un solo guía a la vez)
-      await b.p.evaluate(() => window.dispatchEvent(new CustomEvent('libro:red', { detail: { estado: 'reintentando' } })));
+      await b.p.evaluate(async () => {
+        const { avisar } = await import(document.querySelector('link[href^="/avisar.js"]').href);
+        avisar('');
+        avisar('Fiesta en la plaza', null, true, { efemeride:true });
+        window.dispatchEvent(new CustomEvent('libro:red', { detail: { estado: 'reintentando' } }));
+      });
       await b.p.waitForTimeout(500);
       const sin = await b.p.evaluate(() => { const av = document.getElementById('aviso'), o = av.querySelector('.osito-cobija'), t = document.getElementById('aviso-txt').getBoundingClientRect(), r = o?.getBoundingClientRect(), bt = document.getElementById('aviso-btn').getBoundingClientRect(); return { texto: document.getElementById('aviso-txt').innerText, oso: Boolean(o), oculto: o?.closest('[aria-hidden="true"]') != null, dock: getComputedStyle(document.querySelector('.pe-oso')).opacity, pisaTexto: r ? r.left < t.right - 1 && r.right > t.left + 1 && r.top < t.bottom - 1 && r.bottom > t.top + 1 : null, pisaBoton: r ? r.left < bt.right - 1 && r.right > bt.left + 1 && r.top < bt.bottom - 1 && r.bottom > bt.top + 1 : null }; });
       ok(sin.texto === 'Reconectando… el libro sigue aquí.' && sin.oso && sin.oculto && sin.dock === '0' && sin.pisaTexto === false && sin.pisaBoton === false, `69·sin señal: el aviso tranquiliza, el osito de la cobija lo acompaña sin pisar el texto ni «Cerrar», y el del dock no está (${JSON.stringify(sin)})`);
@@ -12791,6 +12798,83 @@ try {
       await p.click('#ob-cerrar');
       eq(consola.filter(c => !c.includes('ERR_INTERNET_DISCONNECTED')),[],'85 · sin errores en consola');
       await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 86: entrada y privacidad
+  await bloque(async () => {
+    const srv = await servidor('vacio');
+    const contexto = { viewport: { width: 320, height: 568 }, hora: 12, pestanas: true, deviceScaleFactor: 1, reducedMotion:'reduce' };
+    const ajustes = () => {
+      localStorage.setItem('libro.avisos.preguntado','1');
+      localStorage.setItem('libro.madrugada','0');
+    };
+    const cerrar = async (p) => {
+      for (let i=0; i<4 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+    };
+    try {
+      const inicio = await navegador.newPage({ ...devices['iPhone 13'], viewport:contexto.viewport, reducedMotion:'reduce' });
+      await inicio.goto(`${srv.url}/login`);
+      const entrarVisible = await inicio.evaluate(() => document.getElementById('l-entrar').getBoundingClientRect().bottom <= innerHeight);
+      ok(entrarVisible,'86 · la acción de entrar cabe en 320 × 568');
+      await inicio.focus('#l-usuario');
+      await inicio.keyboard.press('Tab');
+      const gesto = await inicio.evaluate(()=>[document.activeElement.id, getComputedStyle(document.querySelector('.op-mano')).transform !== 'none',
+        document.querySelectorAll('#l-oso [data-sats]').length, document.querySelector('#l-oso').getAnimations({subtree:true}).length]);
+      eq(gesto,['l-clave',true,0,0],'86 · el pequeño se tapa los ojos por foco y respeta el movimiento reducido');
+      await inicio.press('#l-a-codigo','Enter');
+      ok(await inicio.locator('#l-codigo').isVisible(),'86 · entra con el código por teclado');
+      await inicio.close();
+
+      for (const acceso of [ADMIN,LECTOR]) {
+        const { p,ctx,consola } = await entrar(navegador,srv,acceso,contexto,ajustes);
+        await cerrar(p);
+        await p.press('#s-ocultar','Enter');
+        await p.waitForSelector('#d-privado[open]');
+        eq(await p.title(),'Libro DCA','86 · título discreto');
+        ok(await p.isHidden('#s-saldo-v') && await p.isHidden('#minicab-saldo') && await p.isHidden('#cuenta-btn'), '86 · oculta cifras y cuenta');
+        await p.keyboard.press('Escape');
+        ok(await p.isVisible('#pr-abrir'),'86 · Escape no descubre la cubierta');
+        await p.reload();
+        await p.waitForSelector('#d-privado[open]');
+        ok(await p.isHidden('#s-sats') && (await p.title()) === 'Libro DCA', '86 · persiste tras recargar');
+        await p.press('#pr-abrir','Enter');
+        await p.waitForSelector('#cuenta-btn');
+        ok(await p.isVisible('#s-sats') && !p.url().includes('#discreto'),'86 · regreso explícito al libro');
+        await p.keyboard.press('p');
+        ok(await p.isVisible('#pr-abrir'), '86 · el atajo vuelve a cubrir el libro');
+        await p.click('#pr-abrir');
+        await p.press('#pestanas [data-pestana="movimientos"]','Enter');
+        await p.waitForSelector('#lista .primera-pagina');
+        ok(await p.isHidden('#ob-abrir'), '86 · el observatorio se reserva para Gráficos');
+        eq(await p.isVisible('#l-iniciar'),acceso===ADMIN,'86 · solo quien anota puede iniciar el libro');
+        eq(await p.isVisible('#l-importar'),acceso===ADMIN,'86 · la importación no se ofrece a lectores');
+        if (acceso===ADMIN) {
+          await p.press('#l-iniciar','Enter');
+          await p.waitForSelector('#hoja.abierta');
+          await p.press('#h-tipo [data-tipo="traslado"]','Enter');
+          await p.click('#h-a .h-ficha-nueva');
+          ok(await p.isVisible('#h-wallet-nueva-l .ar-wallet'),'90 · el cuidador de la primera wallet');
+          await p.keyboard.press('Escape');
+          await p.waitForSelector('#hoja',{ state:'hidden' });
+          await p.press('#l-importar','Enter');
+          await p.waitForSelector('#dc-datos:not([hidden])');
+          ok(await p.isVisible('#dd-wallets-lista .ar-wallet'),'90 · el cuidador en la lista vacía');
+          await p.route('**/api/todo.zip',r=>r.fulfill({ contentType:'text/html',body:'<html></html>' }));
+          await p.press('#dd-zip','Enter');
+          await p.waitForFunction(()=>document.getElementById('dd-archivo').textContent.includes('No se pudo'));
+          ok(!await p.isVisible('#dd-archivo .ar-listo'),'90 · una respuesta inválida no anuncia el archivo como listo');
+          await p.unroute('**/api/todo.zip');
+          const [zip] = await Promise.all([p.waitForEvent('download'),p.press('#dd-zip','Enter')]);
+          const bytes = readFileSync(await zip.path());
+          ok(bytes[0]===80 && bytes[1]===75 && bytes.includes('compras.csv') && bytes.includes('traslados.csv'), '90 · ZIP real con los dos CSV');
+          ok(await p.isVisible('#dd-archivo .ar-listo') && (await p.textContent('#dd-archivo')).includes('restaurar'), '90 · el encuadernador distingue exportación y restauración');
+          await p.press('#dc-volver','Enter');
+          await p.press('#dc-cerrar','Enter');
+        }
+        eq(consola,[], '86 · sin errores en la entrada ni en la cubierta');
+        await ctx.close();
+      }
     } finally { srv.parar(); }
   });
 

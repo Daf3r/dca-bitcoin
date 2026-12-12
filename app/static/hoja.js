@@ -1,3 +1,4 @@
+import { archivo } from './arte-archivo.js';
 import { hundirMoneda } from './montana.js';
 import { comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, etapaAnterior, etapaSiguiente, nombreHito, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
 import { avisar } from './avisar.js';
@@ -412,7 +413,9 @@ function pintarSelectorWallet(tras) {
   $('h-a-l').hidden = $('h-a').hidden = sale && !activas.length;
   $('h-a-l').textContent = entre ? 'A' : 'Wallet';
   fichasWallet($('h-a'), { elegida: H.wallet, apagada: entre ? H.walletDe : null, razon: 'es la de «De»', nueva: !sale, destaca: entre && !activas.length, efectivos, partes });
-  $('h-wallet-nueva-l').hidden = H.wallet !== 'nueva';
+  const alta = $('h-wallet-nueva-l');
+  alta.hidden = H.wallet !== 'nueva';
+  if (!alta.hidden && !alta.querySelector('.ar-oso')) alta.insertAdjacentHTML('afterbegin', archivo('wallet'));
 }
 /** (70) Escoger una ficha: con el dedo, el ratón, Espacio o Enter; las flechas pasan a la siguiente que se pueda escoger (y la escogen). */
 for (const [id, campo] of [['h-de', 'walletDe'], ['h-a', 'wallet'], ['h-destino', 'lugar']]) {

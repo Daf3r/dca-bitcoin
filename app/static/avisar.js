@@ -11,12 +11,15 @@ let reconectando = false;
  * (Campamento 69) `sello`: lo recién anotado llega con el oso y su sello de lacre con la huella (decorativo; el texto ya lo dice);
  * con el nombre de otro osito de la interfaz (`'cobija'`), ese acompaña al aviso.
  */
-export function avisar(texto, accion = null, temporal = false, { etiqueta = null, ms = TIEMPO_AVISO, sello = false } = {}) {
+export function avisar(texto, accion = null, temporal = false, { etiqueta = null, ms = TIEMPO_AVISO, sello = false, efemeride = false } = {}) {
+  // El saludo del calendario cede el sitio a los avisos del libro y de red.
+  if (efemeride && !$('aviso').hidden) return;
   clearTimeout(avisoTimer);
   reconectando = false;
   const caja = $('aviso');
   $('aviso-txt').textContent = texto;
   caja.hidden = !texto;
+  caja.toggleAttribute('data-efemeride', Boolean(efemeride && texto));
   const b = $('aviso-btn');
   b.hidden = !texto || (temporal && !(accion && etiqueta));
   b.textContent = etiqueta ?? (accion ? 'Reintentar' : 'Cerrar');
@@ -45,12 +48,12 @@ export function avisar(texto, accion = null, temporal = false, { etiqueta = null
   }
 }
 
-// «Reconectando…»: `api()` avisa (evento `libro:red`) cuando una lectura no llega y la reintenta sola. No pisa un aviso que ya está a la vista.
+// «Reconectando…»: `api()` avisa (evento `libro:red`) cuando una lectura no llega y la reintenta sola. Conserva los avisos de operaciones que ya estén a la vista.
 window.addEventListener('libro:red', (e) => {
   const estado = e.detail?.estado;
   if (estado === 'reintentando') {
     // (69 · 6) Sin señal: el farolero espera arropado, con el farol apagado; el texto tranquiliza y no pide nada.
-    if ($('aviso').hidden) { avisar('Reconectando… el libro sigue aquí.', null, false, { sello: 'cobija' }); reconectando = true; }
+    if ($('aviso').hidden || $('aviso').hasAttribute('data-efemeride')) { avisar('Reconectando… el libro sigue aquí.', null, false, { sello: 'cobija' }); reconectando = true; }
   } else if (reconectando) avisar('');
 });
 

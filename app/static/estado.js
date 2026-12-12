@@ -41,9 +41,9 @@ const caido = (r) => [502, 503, 504].includes(r.status) && !(r.headers.get('cont
  * Único punto de salida hacia el servidor. Si algún día la app tiene login propio,
  * aquí se trata el 401 (redirigir o pedir la contraseña) para toda la app.
  */
-export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/json' } = {}) {
+export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/json', descarga = false } = {}) {
   // X-Libro obliga a un preflight CORS: otra web no puede escribir aquí aunque tengas sesión.
-  const opt = { method: metodo, headers: { Accept: 'application/json', 'X-Libro': '1' }, cache: 'no-store' };
+  const opt = { method: metodo, headers: { Accept: descarga ? 'application/zip' : 'application/json', 'X-Libro': '1' }, cache: 'no-store' };
   if (cuerpo !== undefined) {
     opt.headers['Content-Type'] = tipo;
     opt.body = tipo === 'application/json' ? JSON.stringify(cuerpo) : cuerpo;
@@ -70,6 +70,7 @@ export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/js
   }
   if (r.status === 304 && previa) return previa.json;
   if (r.status === 204) return null;
+  if (descarga && r.ok) return r;
   const j = await r.json().catch(() => null);
   if (r.status === 401) {
     location.assign('/login');

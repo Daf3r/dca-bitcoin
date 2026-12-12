@@ -4163,6 +4163,13 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   eventos.notificationclick({ notification: { data: aviso.data, close() {} }, waitUntil: (p) => { espera = p; } });
   await espera;
   eq(frente, 'visitas', '89 · pulsar el aviso no devuelve al libro privado');
+  ventanas.pop();
+  ventanas.push({ url: 'https://libro.test/?motor=svg#discreto', focus: () => { frente = 'cubierta'; } });
+  await enviar();
+  eq([aviso.titulo, aviso.body, aviso.silent, aviso.actions, aviso.data.url], ['Libro DCA', undefined, true, undefined, '/#discreto'], '86 · respeta la cubierta en una pestaña');
+  eventos.notificationclick({ notification: { data: aviso.data, close() {} }, waitUntil: (p) => { espera = p; } });
+  await espera;
+  eq(frente, 'cubierta', '86 · el aviso vuelve al libro cubierto');
 }
 
 console.log(`OK ${n} comprobaciones`);

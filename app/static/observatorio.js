@@ -24,6 +24,9 @@ const filas = (valores) => valores.map(([titulo,valor]) => {
 let seccion, plazo, serie, corte, lectura, graf, hoy, muestra, mes;
 function rango(tipo) {
   plazo = tipo;
+  const lente = $('ob-lente');
+  if (!lente.firstChild) lente.innerHTML = portadaObservatorio();
+  lente.dataset.plazo = tipo;
   if (tipo !== 'elegir') {
     fin.value = hoy;
     const desde = tipo === 'todo' ? R.items[0]?.fecha ?? S.historico[0]?.[0] ?? hoy :

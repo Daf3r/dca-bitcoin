@@ -75,6 +75,10 @@ export function fijarTituloConSaldo(si) {
   pintarTitulo();
 }
 export function pintarTitulo() {
+  if (document.documentElement.hasAttribute('data-discreto')) {
+    document.title = 'Libro DCA';
+    return;
+  }
   if ($('d-anuario').open) {
     document.title = `Anuario del valle · ${$('an-anio').textContent}`;
     return;
@@ -268,7 +272,7 @@ function pintarDelDia() {
   if (!txt && !almanaqueActivo()) txt = window.libroCielo?.fraseDelCielo?.(hoy) ?? null;
   if (!txt) return;
   try { if (localStorage.getItem('libro.delDia') === hoy) return; localStorage.setItem('libro.delDia', hoy); } catch { /* sin almacenamiento: sale en cada visita */ }
-  avisar(txt, null, true, { ms: 6000 });
+  avisar(txt, null, true, { ms: 6000, efemeride: true });
 }
 
 /** «Número bonito» (idea 41): solo con el saldo en sats y mientras el número lo sea. */

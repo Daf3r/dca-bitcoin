@@ -35,6 +35,7 @@
 <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <!-- Los módulos se piden todos a la vez (en vez de descubrirlos uno tras otro al ejecutar el anterior): la app abre antes, sobre todo en el teléfono. -->
+<link rel="modulepreload" href="/arte-portada.js">
 <link rel="modulepreload" href="/montana.js">
 <link rel="modulepreload" href="/arte-fauna.js">
 <link rel="modulepreload" href="/laguna.js">
@@ -55,12 +56,14 @@
 <body class="pag-login">
 <section class="escena" aria-label="Libro DCA">
   <div class="montana" id="montana" aria-hidden="true"></div>
-  <div class="cima"><p class="marca"><svg class="marca-ico" viewBox="0 0 24 18" aria-hidden="true"><path pathLength="1" d="M1.5 16.5 9 3.5l4 6.5 3-4 6.5 10.5Z"/></svg>Libro <b>DCA</b></p></div>
+  <div class="cima"><p class="marca"><svg class="marca-ico" viewBox="0 0 30 24" aria-hidden="true"><path pathLength="1" d="M2 16 10 4 17 14 21 9 28 17M2 20Q10 18 15 22Q21 18 28 21M7 9 10 10 12 7"/><circle cx="21" cy="5" r="3" fill="currentColor" stroke="none"/></svg>Libro <b>DCA</b></p></div>
 </section>
 <main class="login">
   <form class="login-caja" id="f-login" novalidate>
-    <h1>Entrar</h1>
-    <p class="login-lema">El ahorro en bitcoin de la familia, paso a paso.</p>
+    <div class="l-portada">
+      <div><h1>Entrar</h1><p class="login-lema">Tu libro de ahorro familiar en bitcoin</p></div>
+      <div id="l-oso" aria-hidden="true"></div>
+    </div>
     <p class="login-aviso" id="l-aviso" hidden></p>
     <label class="campo-l" for="l-usuario">Usuario</label>
     <input placeholder="Tu usuario" id="l-usuario" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
@@ -73,8 +76,8 @@
     <label class="l-comp" for="l-compartido"><input type="checkbox" id="l-compartido"> <span>Este dispositivo es compartido<span class="l-comp-det">: se cierra solo a las 4 horas</span></span></label>
     <p class="login-error" id="l-error" role="alert"></p>
     <button type="submit" class="guardar" id="l-entrar">Entrar</button>
-    <button type="button" class="l-otro" id="l-a-codigo">Entrar con un código</button>
-    <p class="login-pie">¿Olvidaste tu contraseña? Pídele al administrador que te ponga una nueva.</p>
+    <button type="button" class="l-otro" id="l-a-codigo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M8 21h8M7 11h.1M12 11h.1M17 11h.1"/></svg>Entrar con un código</button>
+    <p class="login-pie">¿Olvidaste tu contraseña? Pide una nueva a quien administra el libro.</p>
   </form>
   <!-- Entrar con un código (campamento 21B): para la tele de la sala. Quien administra el libro lo crea en su teléfono y se teclea aquí;
        sirve una vez y caduca a los 5 minutos. La entrada sigue sin enseñar ningún dato. -->
