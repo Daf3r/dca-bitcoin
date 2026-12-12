@@ -1,0 +1,67 @@
+# Segunda expedición · Del 93 al 107
+
+**0 de 15 cerrados · 15 pendientes.** El primero es el 93. La [primera expedición](expedicion.md) terminó los campamentos 72–92 y se entrega en el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154). Esta etapa parte de `39b97d7` en `rediseno/segunda-expedicion`. Los cambios de esta rama quedan fuera del PR.
+
+La prueba de cada idea empieza en el tamaño en que la verá la familia. Un oso debe poder reconocerse en el sendero con el teléfono en la mano. En la tele, interesa seguir una historia desde el sofá. En el libro, tiene prioridad encontrar una cifra, entenderla y volver al mismo punto.
+
+## Plan de marcha
+
+Cada fila describe trabajo pendiente. Los enlaces llevan a la versión que ya existe. Los números E y N remiten a las propuestas de la [primera expedición](expedicion.md).
+
+### Rendimiento y paisaje
+
+| Campamento | Qué cambia | Cómo comprobarlo |
+|---|---|---|
+| 93 · Arranque y memoria | Medir descarga, evaluación de módulos, datos y primera cifra por separado. Aplazar trabajo de vistas cerradas y liberar recursos al salir. | Comparar en el mismo equipo con la [prueba del 88](campamentos/88-rendimiento-del-valle.md). Medir también la primera apertura de Historia y Gráficos. Repetir las 36 paradas y el cambio de cuenta. |
+| 94 · La familia de osos | Dar a cada [oso de la cumbre](campamentos/77-familia-y-mapa.md) y del [prado](campamentos/78-refugios-y-rutinas.md) una silueta, forma de caminar y gesto de saludo reconocibles. Ajustar las patas al suelo y la mirada al interlocutor. Separar accesorios de las articulaciones. | Comparar poses pequeñas y ampliadas con lluvia, sol y ropa de fiesta. Revisar pies, sombras, miradas y cruces entre familiares, también en reposo. |
+| 95 · La ladera y el agua | Usar la luz lateral para separar planos de [roca y hielo](campamentos/74-el-macizo.md). Ampliar la vegetación de ribera. Hacer que el agua se abra al encontrar piedras y que la orilla oculte el extremo de los reflejos. | Comparar amanecer, mediodía y noche en SVG y Pixi. Verificar que cada rótulo y cada oso conservan la altura que corresponde al saldo. Comprobar la unión del [río y la laguna](campamentos/76-la-cuenca.md) al rotar. |
+| 96 · Un día en el pueblo | Dar profundidad a las ventanas de la [plaza](campamentos/79-el-pueblo.md). Seguir al panadero desde el horno hasta la entrega y a la familia desde el tren hasta el alero. Retomar E2 con los datos de bloque ya disponibles. | Recorrer un día con y sin nodo, incluida una tormenta. Quien entra por una puerta debe salir de un lugar coherente. Al suspender y volver se ve el turno actual. |
+| 97 · Los vecinos del bosque | Conectar los [avistamientos](campamentos/80-cuaderno-de-campo.md) con pequeñas secuencias. Por ejemplo, la sombra de un ave dispersa un banco de peces que vuelve a reunirse bajo el muelle. | Reproducir el encuentro con hora y semilla fijas. Verificar hábitat, pausas fuera de pantalla, límite de animaciones y una sola anotación por avistamiento. |
+| 98 · De la niebla al sol | Llevar una misma ráfaga por cafetales, ropa y agua. Hacer que la [tormenta](campamentos/81-el-cielo-de-hoy.md) deje humedad en tejados y bancos de niebla entre las lomas. | Simular seca, canícula, lluvias, cambio de día y fiestas simultáneas en El Salvador. Con movimiento reducido debe entenderse el clima en un fotograma. |
+
+### Metas, familia e Historia
+
+| Campamento | Qué cambia | Cómo comprobarlo |
+|---|---|---|
+| 99 · Refugios de la familia | Extender el [mapa de metas](campamentos/83-mapa-de-metas.md) con construcciones de años anteriores y una llegada en familia que se pueda saltar. Reconstruir a partir del libro las huellas de metas alcanzadas, diferenciando saldo actual y logro histórico. Retoma E1 y E5. | Cruzar dos metas, vender, corregir y anular la compra original. Recargar y comparar con la vista reconstruida. Comprobar aislamiento entre metas personales y permisos de la familiar. |
+| 100 · Museo y semillero | Reunir [cartas, firmas y primeras huellas](campamentos/91-recuerdos-y-atajos.md) en vitrinas por año. Hacer brotar una especie local al cumplir un aniversario, incluso si ese día no hubo compra. Retoma N2. | Probar un libro vacío, un aniversario del 29 de febrero y una copia restaurada. Una carta cerrada conserva su secreto. El mismo recuerdo mantiene su fecha y su lugar. |
+| 101 · Medallas ilustradas | Dibujar anverso y reverso para las familias de medallas. Mostrar qué se consiguió y cuándo, con acceso al recuerdo y una celebración breve que pueda omitirse. | Desbloquear varias a la vez. Volver desde el recuerdo a la misma medalla. Comprobar que el lector de pantalla explica el motivo y que la celebración se puede detener. |
+| 102 · Capítulos del anuario | Conectar el [árbol de la familia](campamentos/84-album-del-valle.md), el mes y la operación. Mejorar los capítulos debajo de la portada. Conservar el mes, el foco y la posición al volver. | Recorrer el año a 320 px, con teclado y con texto ampliado. Probar meses vacíos, una salida sin entradas y años con muchas firmas. Contrastar cifras e impresión A4 con el libro. |
+| 103 · El valle en pantalla grande | Dar al [álbum de la tele](campamentos/89-el-valle-en-la-sala.md) una panorámica por hora y escenas breves de las fiestas. Mantener el [modo para visitas](campamentos/87-ambiente.md) independiente del libro. | Usar solo flechas, aceptar y volver. Simular medianoche y suspensión. Probar silencio inicial, pausa, márgenes de tele y ausencia de peticiones financieras en visitas. |
+
+### Uso diario y revisión
+
+| Campamento | Qué cambia | Cómo comprobarlo |
+|---|---|---|
+| 104 · Menús y formularios | Afinar la respuesta al tocar, guardar, esperar y corregir en [acceso, cuenta y hojas](campamentos/86-todo-el-libro.md). Mantener visible el campo que se está corrigiendo. | Simular red lenta, doble toque, error y reintento. Comprobar un solo registro, foco visible, datos conservados y acciones disponibles para cada rol. |
+| 105 · Gráficos para comparar | Comparar dos intervalos desde el [Observatorio](campamentos/85-observatorio.md), con detalle accesible por día y el mismo desglose en la tabla. Distinguir aportes, salidas y variación de precio. | Conciliar con movimientos conocidos y CSV. Probar comisiones, precios ausentes, intervalos vacíos, zoom y teclado. Mantener separados los escenarios hipotéticos. |
+| 106 · Paseo nocturno | Retomar E8 con pistas de luz que conducen a una cabaña escondida y a un encuentro con fauna nocturna. Permitir descubrirlo también desde el cuaderno. | Completar el recorrido con toque y teclado, sin sonido y con movimiento reducido. La pista debe seguir disponible si se pierde una animación o se vuelve de otra pestaña. |
+| 107 · Revisión completa | Repetir el recorrido visual, la auditoría de accesibilidad, la comparación de carga y las pruebas de regresión. Corregir las diferencias imprevistas. | Publicar una matriz de pantallas y resultados con versiones y límites. Distinguir simulación de aparato físico. Revisar acceso, permisos, cifras, exportaciones y paisaje. |
+
+## Punto de partida para el 93
+
+En el [cierre del 88](campamentos/88-rendimiento-del-valle.md) la mediana de tres arranques SVG pasó de 1.020 a 1.188 ms hasta ver la primera cifra. La memoria de JavaScript después de recoger basura pasó de 5,8 a 6,6 MiB. Recuperar esos 168 ms es el objetivo inicial. La muestra fue pequeña. Repetir la referencia junto al candidato y registrar la dispersión, la caché y el equipo. Medir el coste de abrir el primer menú para detectar si la espera solo cambió de lugar.
+
+Con las dependencias de pruebas instaladas, desde la raíz y sin otras pruebas de rendimiento en paralelo, crear una referencia temporal de la versión entregada y ejecutar el comparador.
+
+```bash
+referencia=$(mktemp -d)
+git archive 39b97d7 app tests/servidor_prueba.py | tar -x -C "$referencia"
+REFERENCIA="$referencia" node tests/resistencia_expedicion.mjs
+```
+
+Conservar el respaldo SVG, las preferencias de movimiento, la pausa al perder visibilidad y los topes del banco de la escena. Usar libros ficticios en vídeos, informes y pruebas. Las visitas deben poder disfrutar del valle con el libro fuera de la pantalla. Para dejar el aparato sin acceso a la cuenta hay que cerrar la sesión.
+
+## Ideas para después del 107
+
+Estas propuestas quedan fuera del recuento de 15. Antes de incorporarlas, comparar su utilidad y su coste con lo que ya esté implementado.
+
+- **108 · El mismo rincón en dos años.** Alinear dos reconstrucciones del bosque para mover un separador y ver qué árboles y refugios se añadieron. Ofrecer la lista equivalente y una vista sin cifras.
+- **109 · Una guía para escuchar.** Describir con frases cortas quién está en el valle y qué está ocurriendo. La familia decide cuándo leer la descripción. Evitar avisos continuos de cada movimiento.
+- **110 · Postales de estación.** Componer una tira de cuatro escenas con la misma familia en distintos momentos del año. Revisar la imagen final y los metadatos para que únicamente salgan los datos elegidos.
+
+## Bitácora
+
+- **12 dic 2026 · Preparación.** Se abrió el PR #154 para la primera expedición. Se separó este plan en una rama nueva. Siguen pendientes los 15 campamentos. Empezar por el perfil de carga del 93.
+
+Al retomar, revisar `git status -sb`, `git log -4 --oneline`, la última entrada y el estado del PR. Conservar los cambios locales. Si la primera expedición recibió correcciones, incorporarlas a esta rama antes de comparar. En cada cierre, anotar versión, cambio visible, pruebas, límites, pendientes y siguiente paso.
