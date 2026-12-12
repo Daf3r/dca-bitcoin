@@ -1,6 +1,6 @@
 # Segunda expedición · Del 93 al 107
 
-**0 de 15 cerrados · 15 pendientes.** El primero es el 93. La [primera expedición](expedicion.md) terminó los campamentos 72–92 y se entrega en el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154). Esta etapa incluye las correcciones hasta `dead83e` en `rediseno/segunda-expedicion`. Los cambios de esta rama quedan fuera del PR.
+**0 de 15 cerrados · 15 pendientes.** El primero es el 93. La [primera expedición](expedicion.md) terminó los campamentos 72–92 y se entrega en el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154). Esta etapa incluye las correcciones hasta `2a3a6b1` en `rediseno/segunda-expedicion`. Los cambios de esta rama quedan fuera del PR.
 
 La prueba de cada idea empieza en el tamaño en que la verá la familia. Un oso debe poder reconocerse en el sendero con el teléfono en la mano. En la tele, interesa seguir una historia desde el sofá. En el libro, tiene prioridad encontrar una cifra, entenderla y volver al mismo punto.
 
@@ -40,13 +40,22 @@ Cada fila describe trabajo pendiente. Los enlaces llevan a la versión que ya ex
 
 ## Punto de partida para el 93
 
-La apertura por fases del [campamento 88](campamentos/88-rendimiento-del-valle.md#apertura-del-libro--12-de-diciembre) adelantó la primera cifra en SVG en una comparación local de tres aperturas por versión. La mediana pasó de 1,525 ms en `b6f967f` a 429 ms en `9907036`, con 6.6 MiB de memoria de JavaScript tras la recolección en ambos casos. En `dead83e` se ajustaron el relevo de estilos y la primera lectura del rótulo. Usar esa versión como referencia de los cambios siguientes. Registrar la dispersión, el estado de la caché y el equipo. Medir aparte los primeros toques en el menú, Historia y Gráficos.
+La apertura por fases del [campamento 88](campamentos/88-rendimiento-del-valle.md#apertura-del-libro--12-de-diciembre) adelantó la primera cifra en SVG en una comparación local de tres aperturas por versión. La mediana pasó de 1,525 ms en `b6f967f` a 429 ms en `9907036`, con 6.6 MiB de memoria de JavaScript tras la recolección en ambos casos. En `dead83e` se ajustaron el relevo de estilos y la primera lectura del rótulo.
+
+En una segunda comparación alternada se midieron 1,459, 1,105 y 1,129 ms en `b6f967f` y 449, 404 y 481 ms en `dead83e`. Las medianas fueron 1,129 y 449 ms. Se mantuvieron 790 nodos en la escena, con 60.4 y 59.9 fotogramas por segundo en reposo respectivamente. Los tiempos corresponden a la primera cifra real en el DOM en Chromium móvil emulado. Medir aparte los primeros toques en el menú, Historia y Gráficos. Usar `2a3a6b1` como referencia para los cambios siguientes y registrar la dispersión, el estado de la caché y el equipo.
+
+La última comparación alternada del 12 de diciembre usó la versión del PR con la laguna corregida y el servidor temporal. En SVG, a 390 × 844 con escala 3, el reloj y el número de elementos se mantuvieron. Las tres sesiones de resistencia con Pixi y WebGL completaron 36 cambios de escena, dos cuentas, pausa y reanudación. La aceleración de gráficos se probó con SwiftShader, por lo que sus tiempos no predicen la velocidad de una GPU física.
+
+| Versión | Primer saldo en el DOM, ms | Mediana, ms | Nodos | Fotogramas por segundo en reposo, mediana | Memoria JS tras recolección, MiB |
+|---|---|---:|---:|---:|---:|
+| `b6f967f` | 1260, 1114, 1061 | 1114 | 790 | 60 | 6.6 |
+| `2a3a6b1` | 491, 488, 417 | 488 | 790 | 60 | 6.6 |
 
 Con las dependencias de pruebas instaladas, desde la raíz y sin otras pruebas de rendimiento en paralelo, crear una referencia temporal de la versión entregada y ejecutar el comparador.
 
 ```bash
 referencia=$(mktemp -d)
-git archive dead83e app tests/servidor_prueba.py | tar -x -C "$referencia"
+git archive 2a3a6b1 app tests/servidor_prueba.py | tar -x -C "$referencia"
 REFERENCIA="$referencia" node tests/resistencia_expedicion.mjs
 ```
 
@@ -61,9 +70,26 @@ Estas propuestas quedan fuera del recuento de 15. Antes de incorporarlas, compar
 - **110 · Postales de estación.** Componer una tira de cuatro escenas con la misma familia en distintos momentos del año. Revisar la imagen final y los metadatos para que únicamente salgan los datos elegidos.
 - **111–113 · Primeros pasos, cambio de cumbre y lectura rápida.** La [revisión del valle](revision-del-valle.md) recoge las pruebas de borde, las observaciones por pantalla y el motivo de cada propuesta.
 - **114 · Libro de muestra para capturas.** Automatizar las cinco vistas de portafolio con el servidor temporal de pruebas, dos cuentas ficticias y servicios de precio y red simulados. Capturar el panel diurno, el resumen nocturno, las metas, el Observatorio y el anuario. Esperar fuentes, gráficos y cierre de avisos. Comprobar recortes, nombres, metadatos y dimensiones antes de entregar los PNG. Mantener esta herramienta fuera de la imagen de producción.
+- **115 · Animaciones que responden al segundo toque.** Extender el control de la laguna a las interacciones con el tren, las campanas y los animales. Abrir el libro, dejar terminar la entrada, activar el gesto dos veces y comprobar la posición y la opacidad de la figura en plena acción. Repetir después de ocultar la pestaña y volver. Con movimiento reducido, verificar que cada acción tenga una respuesta visible y comprensible.
+
+### Referencia de captura para el 114
+
+El ensayo del 12 de diciembre usó el escenario `anio` con 52 compras ficticias, una base temporal y las cuentas Luna y Ana. Conservar el mismo libro en todas las tomas. El saldo del panel y del anuario debe coincidir. El Observatorio incluye los doce meses previos y el anuario empieza el 1 de enero.
+
+| Pantalla | Tamaño CSS | Escala | Hora del valle |
+|---|---:|---:|---|
+| Resumen de escritorio | 1440 × 940 | 2 | Mediodía |
+| Resumen móvil | 390 × 844 | 3 | 20:30 |
+| Metas, pestaña Ruta | 430 × 932 | 3 | 08:00 |
+| Observatorio, Valor y costo | 1280 × 1230 | 2 | 15:00 |
+| Anuario, Resumen | 1280 × 1230 | 2 | 19:00 |
+
+Esperar a que terminen el desplazamiento y la subida. Comprobar que el diálogo y su fondo se hayan dibujado completos. Guardar los PNG sin marco y revisar los datos de los archivos antes de compartirlos. Para la variante animada, usar el resumen móvil a escala 2 durante seis segundos a 30 fotogramas por segundo. Dejar que el oso llegue al destino antes de tocar el agua. El WebP debe poder leerse desde el primer fotograma y mostrar el salto completo.
 
 ## Bitácora
 
+- **12 dic 2026 · PR #154 verificado.** En [GitHub Actions](https://github.com/Daf3r/dca-bitcoin/actions/runs/48992191680) terminaron bien los doce trabajos de `2a3a6b1`. Pasaron 3,782 comprobaciones de navegador y los 188 casos del banco. Axe revisó 182 estados por tema sin infracciones. Lighthouse móvil dio 93 en la entrada y 79 de mediana en la app (83, 79, 79), con 100 en accesibilidad y buenas prácticas. La comparación visual informativa registró diferencias en las quince vistas frente a la referencia de `main`.
+- **12 dic 2026 · Sendero y laguna.** En `65fcef3` las tarjetas y el Diario conservaron el contraste durante la entrada. Los 30 estados de `/medir` pasaron en axe. En `cec64a7` se agruparon las medidas de los animales y se reutilizaron los elementos del sendero. El dibujo coincidió píxel por píxel en seis anchos en reposo. En `2a3a6b1` el pez, las gotas y la estela empiezan con cada toque. El bloque 76 comprueba dos saltos, arrastre, teclado y movimiento reducido.
 - **12 dic 2026 · Punto de partida del 93.** La primera expedición llega a `dead83e`. La [revisión del valle](revision-del-valle.md#qué-se-puede-usar-durante-la-apertura) recoge los tiempos de cabecera, controles, montaña y primeras visitas a Gráficos e Historia. En el control de navegación se probaron dos roles, ocho tamaños, tres preferencias de letra y cuatro pestañas. El rótulo de lectura se probó también con la hoja completa bloqueada. Siguen pendientes las mediciones de evaluación de módulos y la prueba de vistas bajo carga.
 - **12 dic 2026 · Navegación, accesibilidad y progreso.** Incorporados `b2ab009` y `b6f967f` desde la primera rama. Las 112 combinaciones de `node tests/barrido_ui.mjs rapido` pasaron. La prueba de las tazas del 10 de diciembre dio 877 elementos, 39 animaciones y dos efectos ambientales. La tabla de tiempos ya incluye las 109 reglas. Queda revisar el arranque por fases en el 93. Ver la [revisión](revision-del-valle.md).
 - **12 dic 2026 · Preparación.** Se abrió el PR #154 para la primera expedición. Se separó este plan en una rama nueva. Siguen pendientes los 15 campamentos. Empezar por el perfil de carga del 93.
