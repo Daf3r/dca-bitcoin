@@ -4,29 +4,41 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 **Para retomar tras un corte**, empezar por la [bitácora](#bitácora), revisar `git status -sb` y `git log -4 --oneline`. Conservar cambios sin confirmar. Trabajar y publicar únicamente en la rama de la expedición. Registrar en cada entrega qué se ve, qué se probó, qué falta y el siguiente paso. Un campamento puede tener varias entregas. Los números 1–250 identifican la propuesta original, incluso si ya hay una primera versión en SVG. Cada entrega empieza comprobando lo existente.
 
+## Avance de la expedición
+
+**17 campamentos por cerrar** · 11 en curso (72–80, 83 y 88) y 6 con el trabajo principal por iniciar (81, 82 y 84–87). Ninguno ha completado aún todas sus pruebas de salida.
+
+**82 de 250 ideas tienen una primera versión visible (32,8 %)**. Faltan 168. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte, incluido el ensayo de calendario N3 del 82.
+
+**Última entrega de la app** · `e11bca5` sumó 15 ideas, de 67 a 82. El 75 incorporó flores silvestres (+1), el 77 añadió siluetas y ropa (+5), el 78 estrenó rutinas (+8) y el 83 diferenció los refugios (+1). El 88 redujo el trabajo de la lluvia. Ningún campamento se cerró en esta entrega.
+
+**El más cercano a terminar es el 77**. Quedan la ropa de fiesta (107), la nieve sobre el pelaje (108) y la revisión final de poses y encuadres de la cumbre.
+
+Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
+
 ## Plan de marcha
 
-Los campamentos se cierran cuando cumplen su prueba de salida y las comprobaciones comunes. Los extras E1–E8 están repartidos en las fases que necesitan sus recursos. Las propuestas nuevas N1–N5 se pueden posponer sin bloquear el resto.
+Los campamentos se cierran cuando cumplen su prueba de salida y las comprobaciones comunes. Los extras E1–E8 están repartidos en las fases que necesitan sus recursos. Las propuestas nuevas N1–N8 se pueden posponer sin bloquear el resto.
 
-| Campamento | Trabajo y tecnología | Prueba de salida |
-|---|---|---|
-| 72 · Base gráfica | PixiJS 8 local, WebGL, carga diferida, SVG de respaldo, pausa y limpieza | Ver la misma cuenta con y sin aceleración. Perder el contexto y cambiar los efectos sin romper la escena. |
-| 73 · La sierra | Capas 2.5D, texturas procedurales, paralaje y tren E2 | La vía conecta dos laderas. El tren entra y sale del encuadre sin cruzar cifras. Probar teléfono y escritorio. |
-| 74 · El macizo | Geometría de la ladera, materiales de roca, nieve y hielo | Comparar capturas de todas las metas. El saldo conserva su altura y ninguna etiqueta queda bajo la nieve. |
-| 75 · Bosques | Atlas de especies, viento compartido y crecimiento | Cada árbol de compra conserva su identidad al rotar el teléfono y cambiar la estación. |
-| 76 · Cuenca | Lago, río y cascadas, shader de reflejo y ondas | Las corrientes conectan, el reflejo sigue la hora y un toque no interfiere con el scroll. |
-| 77 · La familia | Modelo de personaje por piezas, expresiones y versiones pequeñas | Aprobar una hoja de poses a tamaño real y ampliada. Repetir la matriz de la cumbre. |
-| 78 · Rutinas | Animación articulada, horarios y comportamiento por personaje | En un día simulado caminan, descansan y se encuentran sin atravesar casas ni teletransportarse. |
-| 79 · El pueblo | Arquitectura modular y hogar personalizable E6 | Ningún edificio tapa el camino. Mantener las puertas y ventanas alineadas con sus habitantes. |
-| 80 · Fauna | Trayectorias, avistamientos y secretos E8 | Los animales respetan su hábitat, la hora y el presupuesto de movimiento del director. |
-| 81 · El cielo | Luz, partículas, estaciones y clima | Simular el año salvadoreño completo. Respetar canícula, noche y preferencias de movimiento. |
-| 82 · Calendario | Actos culturales y familiares, eventos de Bitcoin | Recorrer las 15 fechas y sus coincidencias. Verificar transiciones de medianoche en El Salvador. |
-| 83 · Expedición | Metas y cámara E5, sendero vectorial y refugios | Cruzar dos hitos con una compra, editarla y anularla. Poder saltar la celebración. |
-| 84 · Memoria | Valle persistente E1, álbum y recuerdos | Reconstruir una fecha desde datos de prueba y restaurar una copia con los mismos recuerdos. |
-| 85 · Observatorio | Red E3, gráficos SVG, análisis DCA y simulación | Comparar resultados con cuentas manuales. Mostrar origen y antigüedad de datos y falta de conexión. |
-| 86 · Todo el libro | HTML, CSS, iconografía, navegación, formularios y privacidad | Recorrer todos los flujos por teclado a 320 px, con zoom y temas claro y oscuro. |
-| 87 · Tocarlo y escucharlo | Interacciones E4, audio E7 y modo ambiental | Audio apagado al inicio. Acciones equivalentes por teclado. Salir del modo ambiental en un paso. |
-| 88 · Ajuste final | Perfiles, accesibilidad, pruebas visuales, rendimiento y recuperación | Comparar con la referencia en el mismo dispositivo. Registrar medidas reales y pruebas pendientes. |
+| Campamento | Ideas visibles | Faltan | Trabajo y tecnología | Prueba de salida |
+|---|---:|---:|---|---|
+| 72 · Base gráfica | En pruebas | — | PixiJS 8 local, WebGL, carga diferida, SVG de respaldo, pausa y limpieza | Ver la misma cuenta con y sin aceleración. Perder el contexto y cambiar los efectos sin romper la escena. |
+| 73 · La sierra | 7/20 | 13 | Capas 2.5D, texturas procedurales, paralaje y tren E2 | La vía conecta dos laderas. El tren entra y sale del encuadre sin cruzar cifras. Probar teléfono y escritorio. |
+| 74 · El macizo | 18/25 | 7 | Geometría de la ladera, materiales de roca, nieve y hielo | Comparar capturas de todas las metas. El saldo conserva su altura y ninguna etiqueta queda bajo la nieve. |
+| 75 · Bosques | 7/20 | 13 | Atlas de especies, viento compartido y crecimiento | Cada árbol de compra conserva su identidad al rotar el teléfono y cambiar la estación. |
+| 76 · Cuenca | 8/20 | 12 | Lago, río y cascadas, shader de reflejo y ondas | Las corrientes conectan, el reflejo sigue la hora y un toque no interfiere con el scroll. |
+| 77 · La familia | 23/25 | 2 | Modelo de personaje por piezas, expresiones y versiones pequeñas | Aprobar una hoja de poses a tamaño real y ampliada. Repetir la matriz de la cumbre. |
+| 78 · Rutinas | 8/25 | 17 | Animación articulada, horarios y comportamiento por personaje | En un día simulado caminan, descansan y se encuentran sin atravesar casas ni teletransportarse. |
+| 79 · El pueblo | 7/20 | 13 | Arquitectura modular y hogar personalizable E6 | Ningún edificio tapa el camino. Mantener las puertas y ventanas alineadas con sus habitantes. |
+| 80 · Fauna | 3/15 | 12 | Trayectorias, avistamientos y secretos E8 | Los animales respetan su hábitat, la hora y el presupuesto de movimiento del director. |
+| 81 · El cielo | 0/20 | 20 | Luz, partículas, estaciones y clima | Simular el año salvadoreño completo. Respetar canícula, noche y preferencias de movimiento. |
+| 82 · Calendario | 0/15 | 15 | Actos culturales y familiares, eventos de Bitcoin | Recorrer las 15 fechas y sus coincidencias. Verificar transiciones de medianoche en El Salvador. |
+| 83 · Expedición | 1/15 | 14 | Metas y cámara E5, sendero vectorial y refugios | Cruzar dos hitos con una compra, editarla y anularla. Poder saltar la celebración. |
+| 84 · Memoria | 0/10 | 10 | Valle persistente E1, álbum y recuerdos | Reconstruir una fecha desde datos de prueba y restaurar una copia con los mismos recuerdos. |
+| 85 · Observatorio | 0/10 | 10 | Red E3, gráficos SVG, análisis DCA y simulación | Comparar resultados con cuentas manuales. Mostrar origen y antigüedad de datos y falta de conexión. |
+| 86 · Todo el libro | 0/9 | 9 | HTML, CSS, iconografía, navegación, formularios y privacidad | Recorrer todos los flujos por teclado a 320 px, con zoom y temas claro y oscuro. |
+| 87 · Tocarlo y escucharlo | 0/1 | 1 | Interacciones E4, audio E7 y modo ambiental | Audio apagado al inicio. Acciones equivalentes por teclado. Salir del modo ambiental en un paso. |
+| 88 · Ajuste final | En pruebas | — | Perfiles, accesibilidad, pruebas visuales, rendimiento y recuperación | Comparar con la referencia en el mismo dispositivo. Registrar medidas reales y pruebas pendientes. |
 
 ## Inventario por campamento
 
