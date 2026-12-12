@@ -16,6 +16,16 @@ try {
     const seccion=p.locator('#dh-sec-linea');
     if(!await seccion.evaluate(e=>e.open)) await seccion.locator('summary').first().click();
     const reloj=()=>p.evaluate(()=>[window.libroCielo.dia(),window.libroCielo.hora(),document.documentElement.dataset.epoca]);
+    // El servidor rellena el histórico en segundo plano. El primer GET
+    // puede contestar «cargando» y programar otra lectura tres segundos
+    // después. Desconectar antes confunde ese sondeo con una visita al lago.
+    const estado=await p.evaluateHandle(async()=>{
+      const {S}=await import(document.querySelector('link[href*="/estado.js"]').href);
+      return S;
+    });
+    try{
+      await p.waitForFunction(s=>s.animoDia && s.histEstado==='ok' && !s.histError,estado,{timeout:40000});
+    }finally{await estado.dispose()}
     const antes=await reloj(), red=[];
     await p.context().setOffline(true);
     // El lector de bloques de red.js reintenta GET /api/red en segundo plano.
