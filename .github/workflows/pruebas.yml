@@ -136,6 +136,19 @@ jobs:
           node tests/cuarta_gestos.mjs
           node tests/cuarta_historia.mjs
           node tests/tercera_medidas.mjs
+      - name: Quinta expedición · Mando y días del valle
+        if: matrix.parte == '1/3'
+        run: |
+          node tests/quinta_sala.mjs
+          node tests/quinta_recuerdo.mjs
+      - name: Quinta expedición · Atril y reproducción
+        if: matrix.parte == '2/3'
+        run: node tests/quinta_pauta.mjs
+      - name: Quinta expedición · Filtros y cierres
+        if: matrix.parte == '3/3'
+        run: |
+          node tests/quinta_filtros.mjs
+          node tests/quinta_cierre.mjs
       - name: Subir los registros de cada sexta parte
         if: always()
         uses: actions/upload-artifact@v4
