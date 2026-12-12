@@ -1,6 +1,6 @@
 # Segunda expedición · Del 93 al 107
 
-**0 de 15 cerrados · 15 pendientes.** El primero es el 93. La [primera expedición](expedicion.md) terminó los campamentos 72–92 y se entrega en el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154). Esta etapa incluye las correcciones de `b6f967f` en `rediseno/segunda-expedicion`. Los cambios de esta rama quedan fuera del PR.
+**0 de 15 cerrados · 15 pendientes.** El primero es el 93. La [primera expedición](expedicion.md) terminó los campamentos 72–92 y se entrega en el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154). Esta etapa incluye las correcciones hasta `dead83e` en `rediseno/segunda-expedicion`. Los cambios de esta rama quedan fuera del PR.
 
 La prueba de cada idea empieza en el tamaño en que la verá la familia. Un oso debe poder reconocerse en el sendero con el teléfono en la mano. En la tele, interesa seguir una historia desde el sofá. En el libro, tiene prioridad encontrar una cifra, entenderla y volver al mismo punto.
 
@@ -40,13 +40,13 @@ Cada fila describe trabajo pendiente. Los enlaces llevan a la versión que ya ex
 
 ## Punto de partida para el 93
 
-En el [cierre del 88](campamentos/88-rendimiento-del-valle.md) la mediana de tres arranques SVG pasó de 1.020 a 1.188 ms hasta ver la primera cifra. La memoria de JavaScript después de recoger basura pasó de 5,8 a 6,6 MiB. Recuperar esos 168 ms es el objetivo inicial. La muestra fue pequeña. Repetir la referencia junto al candidato y registrar la dispersión, la caché y el equipo. Medir el coste de abrir el primer menú para detectar si la espera solo cambió de lugar.
+La apertura por fases del [campamento 88](campamentos/88-rendimiento-del-valle.md#apertura-del-libro--12-de-diciembre) adelantó la primera cifra en SVG en una comparación local de tres aperturas por versión. La mediana pasó de 1,525 ms en `b6f967f` a 429 ms en `9907036`, con 6.6 MiB de memoria de JavaScript tras la recolección en ambos casos. En `dead83e` se ajustaron el relevo de estilos y la primera lectura del rótulo. Usar esa versión como referencia de los cambios siguientes. Registrar la dispersión, el estado de la caché y el equipo. Medir aparte los primeros toques en el menú, Historia y Gráficos.
 
 Con las dependencias de pruebas instaladas, desde la raíz y sin otras pruebas de rendimiento en paralelo, crear una referencia temporal de la versión entregada y ejecutar el comparador.
 
 ```bash
 referencia=$(mktemp -d)
-git archive b6f967f app tests/servidor_prueba.py | tar -x -C "$referencia"
+git archive dead83e app tests/servidor_prueba.py | tar -x -C "$referencia"
 REFERENCIA="$referencia" node tests/resistencia_expedicion.mjs
 ```
 
@@ -59,11 +59,12 @@ Estas propuestas quedan fuera del recuento de 15. Antes de incorporarlas, compar
 - **108 · El mismo rincón en dos años.** Alinear dos reconstrucciones del bosque para mover un separador y ver qué árboles y refugios se añadieron. Ofrecer la lista equivalente y una vista sin cifras.
 - **109 · Una guía para escuchar.** Describir con frases cortas quién está en el valle y qué está ocurriendo. La familia decide cuándo leer la descripción. Evitar avisos continuos de cada movimiento.
 - **110 · Postales de estación.** Componer una tira de cuatro escenas con la misma familia en distintos momentos del año. Revisar la imagen final y los metadatos para que únicamente salgan los datos elegidos.
-
 - **111–113 · Primeros pasos, cambio de cumbre y lectura rápida.** La [revisión del valle](revision-del-valle.md) recoge las pruebas de borde, las observaciones por pantalla y el motivo de cada propuesta.
+- **114 · Libro de muestra para capturas.** Automatizar las cinco vistas de portafolio con el servidor temporal de pruebas, dos cuentas ficticias y servicios de precio y red simulados. Capturar el panel diurno, el resumen nocturno, las metas, el Observatorio y el anuario. Esperar fuentes, gráficos y cierre de avisos. Comprobar recortes, nombres, metadatos y dimensiones antes de entregar los PNG. Mantener esta herramienta fuera de la imagen de producción.
 
 ## Bitácora
 
+- **12 dic 2026 · Punto de partida del 93.** La primera expedición llega a `dead83e`. La [revisión del valle](revision-del-valle.md#qué-se-puede-usar-durante-la-apertura) recoge los tiempos de cabecera, controles, montaña y primeras visitas a Gráficos e Historia. En el control de navegación se probaron dos roles, ocho tamaños, tres preferencias de letra y cuatro pestañas. El rótulo de lectura se probó también con la hoja completa bloqueada. Siguen pendientes las mediciones de evaluación de módulos y la prueba de vistas bajo carga.
 - **12 dic 2026 · Navegación, accesibilidad y progreso.** Incorporados `b2ab009` y `b6f967f` desde la primera rama. Las 112 combinaciones de `node tests/barrido_ui.mjs rapido` pasaron. La prueba de las tazas del 10 de diciembre dio 877 elementos, 39 animaciones y dos efectos ambientales. La tabla de tiempos ya incluye las 109 reglas. Queda revisar el arranque por fases en el 93. Ver la [revisión](revision-del-valle.md).
 - **12 dic 2026 · Preparación.** Se abrió el PR #154 para la primera expedición. Se separó este plan en una rama nueva. Siguen pendientes los 15 campamentos. Empezar por el perfil de carga del 93.
 

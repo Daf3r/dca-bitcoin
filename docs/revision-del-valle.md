@@ -32,3 +32,28 @@ Para leer el progreso dejo el objetivo y lo que falta junto al anillo. Al desple
 | 105–107 | Una gráfica se entiende mejor si el cambio de periodo conserva la referencia seleccionada. Las pistas del valle compiten por el mismo espacio que las cifras. | Conservar el día seleccionado al cambiar de escala. Priorizar un solo encuentro a la vez. Verificar que el resumen alternativo da las mismas cifras y que las animaciones ocultas se detienen. |
 
 Los números 111–113 son propuestas para revisar después de los quince campamentos. Las pruebas de navegador usan cuentas ficticias. Quedan por medir la batería, la fluidez con aceleración real y el comportamiento en Safari y televisores físicos.
+
+## Qué se puede usar durante la apertura
+
+La entrega del PR 154 permite ver y ocultar el saldo antes de que terminen de llegar las vistas del libro. En esta fase, la cubierta se puede abrir y cerrar, el rol determina el rótulo y la barra espera a tener controles funcionales. El primer plano de la cordillera usa la misma luz que el valle terminado. El detalle de implementación y la comparación con la apertura anterior están en [la medición del 88](campamentos/88-rendimiento-del-valle.md#apertura-del-libro--12-de-diciembre).
+
+### Punto de partida del campamento 93
+
+Medición de `9907036` en tres contextos nuevos de Chromium móvil emulado con el escenario de prueba de 52 compras, 390 × 844, densidad 3, SVG y todos los efectos. Cifras en milisegundos desde la navegación en localhost, con el mismo servidor temporal. La primera visita también incluye el calentamiento de la caché del servidor. Esta serie incorpora observación adicional de las mutaciones y del tráfico, distinta de la prueba de resistencia.
+
+| Hito observado | Visita 1 | Visita 2 | Visita 3 |
+| --- | ---: | ---: | ---: |
+| Recibidos los estilos iniciales | 303 | 98 | 120 |
+| Recibidas cuenta, precio y compras | 1,068 | 427 | 457 |
+| Cifra real en el documento | 1,119 | 497 | 528 |
+| Arranque de las demás vistas | 1,183 | 528 | 551 |
+| Recibidos los estilos completos | 1,399 | 588 | 614 |
+| Barra disponible | 1,782 | 1,133 | 1,054 |
+| Primer marcador en el sendero | 2,060 | 1,486 | 1,351 |
+| Tarjetas del resumen | 2,132 | 1,575 | 1,424 |
+
+Un observador registró la primera cifra en `#s-sats`, la activación de `#principal`, la presencia de `#m-yo` y la ocultación de `#sk-cards`. Los tiempos de respuesta se obtuvieron de Resource Timing. Son hitos del documento, previos al final de las animaciones. Tras cargar, se activó Gráficos y después Historia. Hasta el segundo fotograma tras el clic transcurrieron 47, 63 y 49 ms en Gráficos y 102, 89 y 80 ms en Historia. La vista pedida tenía visible el selector de gráfico o el acceso al anuario.
+
+En el 93 conviene empezar por el intervalo entre el saldo y los controles. Separar en la traza de rendimiento las descargas, la evaluación de módulos y el primer cálculo de tamaños. Revisar qué partes de Historia, el Observatorio y el editor de movimientos pueden esperar a su primera apertura. Repetir luego la medición de las dos pestañas con el mismo libro, con 1,000 compras y con el modo Todo junto. Una reducción en la apertura pierde valor si traslada la espera al primer toque.
+
+Mantener como casos de prueba una cuenta de lectura que vuelve al dispositivo, una conexión con la segunda hoja detenida y la barra de administración en 320 px con letra muy grande. Conservar el chequeo de 36 paradas, dos cuentas, la pausa de la cubierta y la recuperación de la escena. Falta el contraste con Safari en dispositivo físico.
