@@ -2,6 +2,7 @@ import { fechasDeMes, tituloMes, aniosTronco, bosqueDelAnio, refugiosPorAnio, co
 import { recortePauta, fondoGaleria, emblemaHistoria, osoGaleria, constelacion, estratos, manta, mantaPrimer, partitura as dibujarPartitura, torre, tronco } from './arte-historia.js';
 import { claroDelBosque, panoramaBosque, postal } from './arte-postal.js';
 import { cuatroEstaciones, dosBosques } from './postal-llegada.js';
+import { paisajeDeFecha } from './sala.js';
 import { abrirCarta } from './capsulas.js';
 import { abrirAnuario, elegirCronista, preferenciaCronista } from './anuario.js';
 import { certificado, lacre, selloSemana } from './arte-sellos.js';
@@ -1066,6 +1067,38 @@ const familias = [
   ['extra', 'Compras extra', ['extra']],
   ['carta', 'Cartas abiertas', ['carta']],
 ];
+// Campamento 141. Solo construir la postal y las fechas del filtro al abrir.
+const recuerdo = $('d-recuerdo'), diaRecuerdo = $('dr-dia'), luces = $('dr-luces');
+function pintarRecuerdo(luz) {
+  const {epoca,html} = paisajeDeFecha(diaRecuerdo.value,Number(luz.value));
+  for (const b of luces.children) b.setAttribute('aria-pressed', String(b===luz));
+  $('dr-arte').innerHTML = html;
+  $('dr-nota').textContent = `${luz.textContent} · Época ${epoca}. Recreación sin cotización.`;
+}
+$('dh-recuerdo').addEventListener('click',()=>{
+  const momentos = new Map();
+  for (const li of $('dh-linea').querySelectorAll('.h-ev:not([hidden])')) {
+    for (const tiempo of li.querySelectorAll('time')) {
+      const fecha=tiempo.dateTime;
+      if (momentos.has(fecha)) continue;
+      const titulo = tiempo.closest('li').querySelector('strong, summary span, b')?.textContent;
+      momentos.set(fecha, titulo ? `${tiempo.textContent} · ${titulo}` : tiempo.textContent);
+    }
+  }
+  if (!momentos.size) return;
+  diaRecuerdo.replaceChildren(...Array.from(momentos,([f,t])=>new Option(t,f)));
+  pintarRecuerdo(luces.querySelector('[value="17.6"]'));
+  recuerdo.showModal();
+  diaRecuerdo.focus();
+});
+diaRecuerdo.addEventListener('change',()=>pintarRecuerdo(luces.querySelector('[aria-pressed="true"]')));
+for (const b of luces.children) b.addEventListener('click',()=>pintarRecuerdo(b));
+$('dr-cerrar').addEventListener('click',()=>recuerdo.close());
+recuerdo.addEventListener('close',()=>{
+  if (recuerdo.open) return;
+  diaRecuerdo.replaceChildren();
+  $('dr-arte').replaceChildren();
+});
 const filtroMomentos = $('dh-momentos');
 function filtrarMomentos() {
   const grupos = familias.find(([id]) => id === filtroMomentos.value)?.[2];
@@ -1086,6 +1119,7 @@ function filtrarMomentos() {
 filtroMomentos.addEventListener('change', filtrarMomentos);
 
 function prepararMomentos(eventos) {
+  if (recuerdo.open) recuerdo.close();
   const anterior = filtroMomentos.value;
   const tipos = new Set(eventos.map((e) => e.clase));
   const opciones = familias.filter(([, , clases]) => clases.some((c) => tipos.has(c)));

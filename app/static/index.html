@@ -820,6 +820,7 @@
             <select id="dh-momentos"></select>
             <span id="dh-encontrados" role="status"></span>
           </div>
+          <button type="button" class="enlace" id="dh-recuerdo" aria-haspopup="dialog">Ver el valle de esos días</button>
           <ol class="historia" id="dh-linea"></ol>
         </details>
       </div>
@@ -1975,7 +1976,19 @@
   <p class="sr" id="pe-sr" aria-live="polite"></p>
 </dialog>
 
-<!-- La lista como tabla (solo en pantallas anchas): los mismos movimientos, con los filtros y el orden de ahora. -->
+<dialog id="d-recuerdo" aria-labelledby="dr-t">
+  <div class="dt-cab"><h2 id="dr-t">A orillas del lago</h2><button type="button" class="cerrar" id="dr-cerrar">Cerrar</button></div>
+  <label for="dr-dia" class="sr">Día de la Línea</label>
+  <select id="dr-dia"></select>
+  <div id="dr-arte"></div>
+  <div id="dr-luces" role="group" aria-label="Luz del valle">
+    <button type="button" value="6">Amanecer</button>
+    <button type="button" value="12">Día</button>
+    <button type="button" value="17.6">Ocaso</button>
+    <button type="button" value="22">Noche</button>
+  </div>
+  <p id="dr-nota" role="status"></p>
+</dialog>
 <dialog id="d-pauta" aria-labelledby="dp-t">
   <div class="dp-barra">
     <h2 id="dp-t">Partitura</h2>
@@ -1983,6 +1996,7 @@
     <button type="button" id="dp-cerrar" class="cerrar">Cerrar</button>
   </div>
 </dialog>
+<!-- La lista como tabla (solo en pantallas anchas): los mismos movimientos, con los filtros y el orden de ahora. -->
 <dialog id="d-tabla" class="d-tabla" aria-labelledby="dt-t">
   <div class="dt-cab"><h2 id="dt-t" data-libro="Movimientos">Tus movimientos</h2><button type="button" class="cerrar" id="dt-cerrar">Cerrar</button></div>
   <p class="dt-nota" id="dt-nota"></p>

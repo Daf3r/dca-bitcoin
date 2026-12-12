@@ -7064,7 +7064,7 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
   color: var(--txt2); font-size: 0.875rem;
 }
 #dh-filtros label { font-weight: 650; color: var(--txt); }
-#dh-momentos {
+#dh-momentos, #dr-dia {
   color: var(--txt); background-color: var(--s1); border-radius: 12px; border: 1px solid var(--txt3);
   flex: 1 1 auto; font: 560 1rem var(--sans); min-height: var(--toque); min-width: 0; max-width: 100%; padding-inline: 10px;
 }
@@ -9755,3 +9755,27 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 #tv-mando #tvm-explorar, html[data-sala-pieza] #tv-mando #tvm-volver { background:var(--naranja); color:#2f1d09; }
 html[data-sala-pieza] #tvm-desc { padding-left:.7em; border-left:3px solid var(--naranja-txt); }
 html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
+
+/* 141 · El mirador sigue la luz elegida en el diálogo, incluso con otro cielo en Resumen. */
+#dh-recuerdo { margin:0 0 12px; }
+#d-recuerdo { width:min(39rem,calc(100vw - 26px)); padding:clamp(12px,3vw,23px); }
+#d-recuerdo .dt-cab { flex-wrap:wrap; }
+#dr-dia { width:100%; margin:14px 0; text-overflow:ellipsis; }
+#dr-arte { border-radius:16px; overflow:hidden; }
+#dr-arte svg { display:block; width:100%; }
+#dr-arte .luna-sombra { fill:#aac6ff; opacity:.16; }
+#dr-arte .astro { fill:#fff4d9; }
+#dr-arte .luna-mares { fill:#2e4c76; opacity:.27; }
+#dr-arte .luna-limbo { stroke:#2e4c76; }
+#d-recuerdo { container-type:inline-size; }
+#dr-luces { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:14px auto 0; }
+@container (min-width:25em) { #dr-luces { grid-template-columns:1.25fr 1fr 1fr 1fr; } }
+#dr-luces button { overflow-wrap:anywhere; background:var(--s2); min-height:var(--toque); color:var(--txt); padding:6px 3px; border:1px solid var(--filo); border-radius:12px; font:650 .92em var(--sans); }
+#dr-luces [aria-pressed="true"] { color:#271605; background:#ffae58; }
+#dr-nota { margin:14px 0 0; font-size:.9em; text-align:center; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] #dr-arte .dr-hojas { animation:dr-brisa 9s ease-in-out both; }
+  html[data-efectos="todos"] #dr-arte .dr-luces { animation:dr-brillo 2s ease 2; }
+}
+@keyframes dr-brisa { from { transform:translate(-50px,-95px); opacity:.1; } to { transform:translate(16px,45px); opacity:.82; } }
+@keyframes dr-brillo { 50% { opacity:.48; } }
