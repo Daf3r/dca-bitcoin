@@ -9,6 +9,11 @@ const dfMes = new Intl.DateTimeFormat('es-SV', { month: 'short', year: 'numeric'
 const mes = (f) => dfMes.format(aFecha(f)).replace('.', '');
 // Cada gráfico (el de la página y el de pantalla completa) guarda su propio estado, asociado a su contenedor.
 const EST = new WeakMap();
+// El lienzo ampliado sigue en el diálogo aun después de cerrarlo.
+export function soltarGrafico(host) {
+  EST.delete(host);
+  host.replaceChildren();
+}
 let primeraVez = true;
 
 /**

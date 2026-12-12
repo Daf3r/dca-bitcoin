@@ -1,0 +1,22 @@
+# Segunda expedición · Pruebas de los campamentos 93–107
+
+## 93 · Trabajo al abrir el libro
+
+Chromium 156 en Linux, servidor de prueba en localhost, 390 × 844 a escala 3, SVG con todos los efectos. Tres aperturas por combinación y versión, intercaladas, con caché de navegador vacía y el mismo servidor por combinación. La referencia es el PR #154, `2a3a6b1`. Se mantuvieron el presupuesto de la escena y los cálculos de saldo.
+
+| Libro y versión | Datos | Último JS | Evaluación | Saldo (mín–máx) | Menú | Valle | Tarjetas | Nodos en gráficos | Gráficos | Historia |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 52, PR | 547 | 1149 | 106 | 642 (616–679) | 1191 | 1485 | 1554 | 123 | 68 | 128 |
+| 52, 93 | 488 | 1130 | 112 | 547 (528–597) | 1185 | 1483 | 1553 | 0 | 61 | 141 |
+| 1000, PR | 554 | 1175 | 80 | 650 (650–709) | 1248 | 1541 | 1639 | 141 | 75 | 178 |
+| 1000, 93 | 584 | 1103 | 93 | 640 (616–794) | 1160 | 1455 | 1553 | 0 | 88 | 152 |
+| Todo junto, PR | 588 | 1196 | 95 | 645 (637–650) | 1242 | 1548 | 1643 | 123 | — | — |
+| Todo junto, 93 | 549 | 1081 | 97 | 612 (583–638) | 1199 | 1577 | 1664 | 71 | — | — |
+
+Medianas en ms desde la navegación para datos, descarga y apariciones en el DOM. La evaluación suma las duraciones de `v8.evaluateModule` en la traza. Las dos últimas columnas cuentan el tiempo desde el clic hasta el segundo fotograma, incluida la comprobación de que se abrió la vista. Las fases se solapan. En Todo junto los gráficos están en la página y se comprueba el acceso a Historia desde la cuenta.
+
+Al recibir datos con Gráficos cerrado queda pendiente un repintado. Se usa el estado actual al entrar. Las curvas de costo y sats se construyen al elegirlas. Al cerrar el gráfico ampliado se sueltan los puntos, el SVG y la lectura. La reducción verificable es el trabajo de dibujo evitado. Hay dispersión en los tiempos y la primera apertura de Gráficos con 1000 movimientos subió 13 ms. La traza introduce sobrecarga. Para repetir, usar `REFERENCIA="$referencia" node tests/arranque_segunda.mjs` con el archivo temporal de la bitácora.
+
+La prueba separada sin traza dio 445, 439, 604 ms para la primera cifra en la referencia y 477, 524, 424 en la rama. Tras la recolección quedaron 6.6, 6.5 y 6.5 MiB de memoria JS en SVG, frente a 6.4 MiB en las tres aperturas del cambio. El valle tuvo 790 nodos en ambos. Pixi se midió con SwiftShader, con 791 nodos. La carga real varía por equipo.
+
+La prueba rápida de ampliar, cerrar y cambiar de curva descubrió el rechazo de `ready` cuando dos transiciones nativas se interrumpen. Se trata únicamente la cancelación por el navegador. Se repitió en Chromium sin excepciones y se verificó el regreso al resumen.

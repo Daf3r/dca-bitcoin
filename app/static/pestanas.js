@@ -182,6 +182,7 @@ function aplicar() {
   colocarRed();
   colocarTarjetas();
   requestAnimationFrame(colocarIndicador);
+  if (graficosVisible()) document.dispatchEvent(new Event('libro:mostrar-graficos'));
   if (historiaVisible()) refrescarHistoria();
 }
 
