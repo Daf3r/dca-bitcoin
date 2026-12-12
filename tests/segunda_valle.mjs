@@ -44,6 +44,7 @@ try {
   await p.emulateMedia({reducedMotion:'no-preference'});
   await p.evaluate(()=>window.libroCielo.fijarHora(5));
   await p.click('#m-pueblo');
+  assert.doesNotMatch(await p.innerText('#pu-texto'), /\btarde\b/);
   await p.click('#pu-despues');
   await p.waitForSelector('[data-reparto="horno"]');
   await foto('96-horno');
@@ -51,9 +52,16 @@ try {
   await p.waitForSelector('[data-reparto="reparto"]');
   await p.waitForTimeout(2250);
   await foto('96-pan');
-  await p.evaluate(()=>window.libroCielo.fijarHora(8));
   await p.click('#pu-antes');
-  await p.waitForSelector('.pu-entrega');
+  assert.match(await p.innerText('#pu-texto'), /saludan junto a la fuente/);
+  const paseo=await p.locator('#pu-paisaje .caminata').elementHandle();
+  await p.evaluate(()=>window.libroCielo.fijarHora(7.25));
+  assert.ok(await paseo.evaluate(e=>e.isConnected),'El cambio de turno de las siete no reinicia el saludo');
+  assert.equal(await p.locator('.pu-entrega').count(),0);
+  await p.evaluate(()=>window.libroCielo.fijarHora(7.5));
+  assert.equal(await p.locator('.pu-entrega').count(),1,'El pan llega a las 7:30 sin salir de la plaza');
+  assert.match(await p.innerText('#pu-texto'), /recibe el pan/);
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'pu-antes');
   await p.waitForTimeout(2560);
   await foto('96-entrega');
   assert.notEqual(await p.locator('.pu-entrega .v-vo-pelo').evaluate(e=>getComputedStyle(e).fill),'rgb(0, 0, 0)');

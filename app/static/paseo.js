@@ -11,7 +11,7 @@ const temas = {
   amigo: ['Mascota', { gato: 'Gato', perro: 'Perro' }],
 };
 const paradas = [
-  ['La plaza de la ceiba', 'El agua de la fuente marca el paso de la tarde. La familia te espera en la banca, junto al campanario.'],
+  ['La plaza de la ceiba', 'Los tres osos te saludan junto a la fuente.'],
   ['Café recién hecho', 'Ya está caliente el comal de la pupusería. El oso de la mochila va por fruta a la tienda y hace una parada para tomar café.'],
   ['Libros bajo el molino', 'A la salida de la escuela, el pequeño abre la biblioteca del patio. Las aspas del molino dan vueltas mientras lee.'],
   ['La casa del correo', 'Pinta la primera casa de la calle.'],
@@ -43,17 +43,37 @@ try {
   }
 } catch { /* el paseo también funciona sin almacenamiento */ }
 
-const turno = () => repartoDelDia(window.libroCielo.dia(),window.libroCielo.hora(),html.matches('[data-lluvia][data-tarde]'));
-function ilustrar() {
+let escenaActual;
+function ilustrar(conservar = false) {
+  resumenTiempo();
+  const dia = window.libroCielo.dia();
+  const llueve = html.matches('[data-lluvia][data-tarde]');
+  const noche = html.dataset.cielo === 'noche';
+  const turno = indice < 2 ? repartoDelDia(dia, window.libroCielo.hora(), llueve) : '';
+  // La plaza solo ve al panadero en la entrega. Conservar el SVG mantiene
+  // la caminata en curso y evita mover el texto que la familia está leyendo.
+  const reparto = indice === 0 ? turno === 'entrega' : turno;
+  const escena = [dia, indice, reparto, indice === 0 && noche, llueve, html.dataset.suelo === 'saltos', html.dataset.flor].join('|');
+  if (conservar && escenaActual === escena) return;
+  escenaActual = escena;
+  let texto = paradas[indice][1];
+  if (indice === 0) {
+    if (llueve) texto = 'La lluvia salpica la fuente. La abuela y los pequeños se reúnen bajo el alero rojo, junto a la plaza.';
+    else if (turno === 'entrega') texto = 'La familia recibe el pan junto a la fuente.';
+    else if (noche) texto = 'La plaza se ilumina al caer la noche. Junto a la fuente, los tres osos te dan las buenas noches.';
+  } else if (indice === 1) {
+    if (turno === 'horno') texto = 'El panadero enciende el horno y carga la bicicleta.';
+    if (turno === 'reparto') texto = 'El pan de la mañana sale rumbo a la plaza.';
+  }
+  $('pu-texto').textContent = texto;
   mostrar(opciones, paisaje);
   const acto = indice === 0 ? fiestaDePlaza() : null;
   $('pu-fiestas').hidden = indice !== 0;
   $('pu-fiestas').textContent = acto ? `Hoy · ${acto.titulo}` : 'Almanaque del valle';
-  paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id, turno());
+  paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id, turno);
 }
 
 function visitar(i) {
-  resumenTiempo();
   indice = (i + lugares.length) % lugares.length;
   const enCasa = indice === 3;
   if (enCasa && $('pu-recorrido').contains(document.activeElement)) lugares[indice].focus({ preventScroll: true });
@@ -61,12 +81,6 @@ function visitar(i) {
   $('pu-recorrido').hidden = enCasa;
   lugares.forEach((b, n) => b.setAttribute('aria-pressed', String(n === indice)));
   $('pu-titulo').textContent = paradas[indice][0];
-  const llueve = html.hasAttribute('data-lluvia') && html.hasAttribute('data-tarde');
-  $('pu-texto').textContent = indice === 0 && llueve ? 'La lluvia salpica la fuente. La abuela y los pequeños se reúnen bajo el alero rojo, junto a la plaza.' :
-    indice === 0 && html.dataset.cielo === 'noche' ? 'La plaza se ilumina al caer la noche. Junto a la fuente, los tres osos te dan las buenas noches.' : paradas[indice][1];
-  if (indice === 1 && turno() === 'horno') $('pu-texto').textContent = 'El panadero enciende el horno y carga la bicicleta.';
-  if (indice === 1 && turno() === 'reparto') $('pu-texto').textContent = 'El pan de la mañana sale rumbo a la plaza.';
-  if (indice === 0 && turno() === 'entrega') $('pu-texto').textContent = 'La familia recibe el pan junto a la fuente.';
   const previo = lugares.at(indice - 1), siguiente = lugares[(indice + 1) % lugares.length];
   $('pu-antes').setAttribute('aria-label', `Ir a ${previo.textContent}`);
   $('pu-despues').firstElementChild.textContent = siguiente.textContent;
@@ -94,23 +108,28 @@ export function abrirPueblo() {
   elegir();
   visitar(0);
   ventana.showModal();
+  reloj.observe(html, { attributeFilter: ['data-media-hora', 'data-cielo', 'data-suelo', 'data-lluvia', 'data-tarde', 'data-flor'] });
 }
 
 $('m-pueblo').addEventListener('click', abrirPueblo);
 function retomar() {
-  if (!document.hidden && ventana.open && indice < 2) visitar(indice);
+  if (!document.hidden && ventana.open) ilustrar(true);
 }
-document.addEventListener('visibilitychange',retomar);
-window.addEventListener('libro:turno',retomar);
-window.addEventListener('libro:clima', () => { if (ventana.open) visitar(indice); });
+const reloj = new MutationObserver(retomar);
+document.addEventListener('visibilitychange', retomar);
+window.addEventListener('libro:clima', retomar);
 window.addEventListener('libro:dia', () => {
-  if (ventana.open) queueMicrotask(() => visitar(indice));
+  if (ventana.open) queueMicrotask(retomar);
 });
 $('pu-antes').addEventListener('click', () => visitar(indice - 1));
 $('pu-despues').addEventListener('click', () => visitar(indice + 1));
 lugares.forEach((b, i) => b.addEventListener('click', () => visitar(i)));
 $('pu-cerrar').addEventListener('click', () => ventana.close());
-ventana.addEventListener('close', () => paisaje.replaceChildren());
+ventana.addEventListener('close', () => {
+  if (ventana.open) return;
+  reloj.disconnect();
+  paisaje.replaceChildren();
+});
 
 casa.addEventListener('change', () => {
   opciones = validar(Object.fromEntries(new FormData(casa)));

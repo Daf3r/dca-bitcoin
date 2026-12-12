@@ -1506,6 +1506,9 @@
     // El cuaderno de fauna se actualiza con este mismo reloj de El Salvador.
     const horaEntera = String(Math.floor(h));
     if (raiz.dataset.horaValle !== horaEntera) raiz.dataset.horaValle = horaEntera;
+    // El reparto de pan cambia a las 4:30 y 7:30, incluso dentro del mismo turno del pueblo.
+    const mediaHora = String(Math.floor(h * 2));
+    if (raiz.dataset.mediaHora !== mediaHora) raiz.dataset.mediaHora = mediaHora;
     // Fiestas, época del año y cohetes de fin de año: el CSS muestra lo que toque (la escena dibuja todo y se queda oculto).
     const d = dia(), fi = fiesta(d);
     const aire = tiempo(d, h);
