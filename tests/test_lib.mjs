@@ -1,4 +1,5 @@
 // Pruebas de los cálculos puros del frontend. Uso: node tests/test_lib.mjs
+import { informePeriodo, simularDca, csvInforme } from '../app/static/analisis.js';
 import { diasDelValle, celebracionesDe } from '../app/static/dias-del-valle.js';
 import { especies, figuraFauna, paraje, faunaAhora } from '../app/static/arte-fauna.js';
 import * as L69 from '../app/static/lib.js';
@@ -19,6 +20,43 @@ import { vuelo, trazado, trenDeLaSierra } from '../app/static/sierra.js';
 let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
 const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
+// 85 · Comprobación independiente. Una venta y el gasto de la comisión
+// dejan el mismo precio medio. El traslado no es otra salida.
+{
+  const compras = [
+    { id: 1, fecha: '2026-01-31', sats: 200000, monto: 100, precio: 50000, destino: 'billetera', nota: 'privada' },
+    { id: 2, fecha: '2026-02-01', sats: 100000, monto: 100, precio: 100000 },
+    { id: 3, fecha: '2026-02-02', sats: 90000, monto: 90, precio: 100000, tipo: 'venta' },
+    { id: 4, fecha: '2026-02-04', sats: 300, monto: 0, precio: 100000, tipo: 'venta' },
+    { id: 5, fecha: '2026-03-01', sats: 50000, monto: 50, precio: 100000 },
+  ];
+  const traslados = [{ id: 6, sentido: 'entre_wallets', fecha: '2026-02-04', sats: 50000, comision: 300, comision_id: 4, wallet_destino_id: 7 }];
+  const datos = { items: resumen(compras, 100000, '2026-03-01').items, traslados, wallets: [{ id: 7, nombre: 'privada' }],
+    historico: [['2026-02-04', 100000]], precio: null, desde: '2026-02-01', hasta: '2026-02-04', hoy: '2026-03-01' };
+  const r = informePeriodo(datos);
+  eq([r.inicial,r.entradas,r.salidas,r.saldo], [200000,100000,90300,209700], '85 · el mes empieza con los sats de enero');
+  eq([r.comisiones,r.compras,r.ventas,r.aportado,r.diasActivos], [300,1,2,100,3], '85 · la comisión ya estaba en las salidas');
+  eq([r.ubicacion.wallet,r.ubicacion.exchange,...r.ubicacion.partes.map((w) => w.sats)], [199700,10000,149700,50000], '85 · custodia al corte, no al día de hoy');
+  eq(r.dias.at(-1).promedio.toFixed(2), '66666.67', '85 · venta proporcional 200 USD × 209700 / 300000');
+  eq(r.dias.at(-1).base.toFixed(2), '139.80', '85 · costo de los sats que quedan');
+  eq(r.dias.at(-1).valor.toFixed(2), '209.70', '85 · precio del día de corte');
+  eq(r.dias[2].valor, null, '85 · no interpolar un cierre ausente');
+  ok(!csvInforme(r.dias).includes('privada') && csvInforme(r.dias).includes('209700,139.80,66666.67'), '85 · CSV de resumen sin nombres ni notas');
+  eq(informePeriodo({ ...datos, desde: '2026-02-05' }), null, '85 · no hay intervalos invertidos');
+  eq(informePeriodo({ ...datos, desde: '2026-03-01', hasta: '2026-03-01', precio: 90000 }).dias[0].valor.toFixed(2), '233.73', '85 · hoy usa la cotización del libro');
+  const sim = { desde: '2026-01-31', hasta: '2026-03-31', hoyUTC: '2026-04-01', cada: 'mes', monto: 100, comision: 1,
+    historico: [['2026-01-31', 50000], ['2026-02-28', 100000], ['2026-03-31', 125000]] };
+  const prueba = simularDca(sim);
+  eq(prueba.puntos.map((p) => p.compra), [198000,99000,79200], '85 · el último día de febrero no desplaza marzo');
+  eq([prueba.sats, prueba.pagado, prueba.inicial, prueba.comisiones, prueba.valor], [376200,300,594000,3,470.25], '85 · tres aportes frente a compra única con la misma comisión');
+  const faltan = simularDca({ ...sim, hoyUTC: '2026-03-31', historico: sim.historico.slice(1) });
+  eq([faltan.pagado,faltan.valor,faltan.inicial,faltan.faltantes], [100,null,null,['2026-01-31','2026-03-31']], '85 · sin precio inicial o final no se inventa la comparación');
+  eq(simularDca({ ...sim, comision: 100 }), null, '85 · comisión fuera de rango');
+  eq(simularDca({ ...sim, monto: .001 }), null, '85 · rechaza fracciones de centavo');
+  eq(simularDca({ ...sim, hasta: '2026-02-28', cada: 'quincena' }).faltantes, ['2026-02-14'], '85 · cada catorce días');
+  eq(simularDca({ ...sim, hasta: '2026-02-28', cada: 'semana' }).faltantes.length, 3, '85 · cada siete días');
+}
+
 
 // Campamento 75. El bosque usa las compras del libro en su orden histórico.
 {

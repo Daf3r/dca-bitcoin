@@ -37,6 +37,7 @@
  * @property {number|null} [wallet_destino_id] (70) entre wallets, la que recibe (null = «Mi wallet»)
  * @property {number|null} [comision] (70) entre wallets, los sats de red que salieron del origen además de `sats`
  * @property {number|null} [comision_id] (70) el gasto (una venta) que descuenta esa comisión del saldo
+ * @property {number|string|null} [anulada_ts] la lista normal solo incluye traslados vigentes
  */
 /**
  * Un movimiento dentro de `resumen`: lo mismo más lo que va acumulando.
@@ -349,7 +350,7 @@ function medidasConstancia(compras) {
 }
 
 /** Suma meses a una fecha AAAA-MM-DD (sin pasar al mes siguiente: el 31 + 1 mes es el último día del mes). */
-function sumarMeses(f, n) {
+export function sumarMeses(f, n) {
   const [y, m, d] = f.split('-').map(Number);
   const t = Date.UTC(y, m - 1 + n, 1);
   const ult = new Date(Date.UTC(new Date(t).getUTCFullYear(), new Date(t).getUTCMonth() + 1, 0)).getUTCDate();

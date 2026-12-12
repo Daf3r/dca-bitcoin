@@ -290,6 +290,7 @@ const PESOS = [
   ['campamento 80: el cuaderno de campo', 18],
   ['campamento 81: el cielo de hoy', 24],
   ['campamento 82: el almanaque y la medianoche', 20],
+  ['campamento 85: el observatorio', 23],
   ['campamento 78: días en la orilla', 18],
   ['campamento 83: mapa de metas', 18],
   ['campamento 83: cumbres compartidas', 23],
@@ -12705,6 +12706,94 @@ try {
   });
 
 
+  // ---------------------------------------------------------------- campamento 85: el observatorio
+  await bloque(async () => {
+    const srv = await servidor('anio');
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, ADMIN, {
+        viewport: { width: 390, height: 844 }, hora: 12, pestanas: true, deviceScaleFactor: 1,
+      }, () => {
+        localStorage.setItem('libro.avisos.preguntado', '1');
+        localStorage.setItem('libro.madrugada', '0');
+      });
+      for (let i = 0; i < 4 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+      await p.click('#pestanas [data-pestana="graficos"]');
+      await p.waitForSelector('#vistas [data-vista="valor"]:visible');
+      await p.click('#ob-atajo');
+      const foco = () => p.evaluate(() => document.activeElement.id);
+      const dato = () => p.textContent('#ob-dato');
+      const cambiar = async (id, valor) => { await p.fill(id, valor); await p.dispatchEvent(id, 'change'); };
+      ok(await p.locator('#ob-curva svg .ob-marca').isVisible(), '85 · curva de acumulación y guía');
+      const saldo = await dato();
+      const ultimo = await p.evaluate(async () => {
+        const { fechaLarga } = await import(document.querySelector('link[href^="/lib.js"]').href);
+        return fechaLarga(new Date().toISOString().slice(0,10));
+      });
+      const corte = await p.textContent('#ob-historico');
+      ok(!corte.includes(ultimo) && corte.includes('UTC'), '85 · se identifica la fuente de cierres en UTC');
+      await p.press('#ob-cursor','Home');
+      ok(await dato() !== saldo, '85 · ir al primer día con el teclado');
+      await p.press('#ob-cursor','End');
+      eq(await dato(),saldo,'85 · regresar al cierre sin arrastrar');
+      await p.click('[data-curva="valor"]');
+      ok((await dato()).includes('Costo base'), '85 · inversión y valor a la vez');
+      await p.click('[data-curva="promedio"]');
+      ok((await p.getAttribute('#ob-cursor','aria-valuetext')).includes('ponderado'),'85 · precio ponderado accesible');
+      await p.click('#ob-rangos [data-plazo="30"]');
+      eq(await p.getAttribute('#ob-cursor','max'),'29','85 · treinta días exactos');
+      await p.click('#ob-rangos [data-plazo="12"]');
+      const [archivo] = await Promise.all([p.waitForEvent('download'),p.click('#ob-descargar')]);
+      const [cabecera,...dias] = readFileSync(await archivo.path(),'utf8').trim().split(/\r?\n/);
+      ok(!/nombre|nota|usuario|wallet|compra_id/.test(cabecera) && dias.every((d)=>/^[0-9,.-]+$/.test(d)), '85 · descarga numérica sin identificadores');
+      ok(dias.length >= 365 && dias.length <= 366, '85 · un año de días, incluso sin compras');
+      ok(dias.slice(1).every((d,i) => {
+        const campos = d.split(',');
+        return +campos[6] === +dias[i].split(',')[6] + Number(campos[3]) - Number(campos[4]);
+      }),'85 · el CSV reconcilia cada jornada');
+      await p.click('[data-ob="actividad"]');
+      await p.click('#ob-antes');
+      const primero = p.locator('#ob-dias button').first();
+      await primero.press('ArrowLeft');
+      ok(await p.evaluate(()=>document.activeElement.matches('#ob-dias button:last-child[aria-pressed="true"]')), '85 · el cursor atraviesa el límite de mes');
+      await p.keyboard.press('ArrowDown');
+      ok(await p.evaluate(()=>document.activeElement.dataset.fecha?.endsWith('-07')), '85 · semana siguiente');
+      await p.click('#ob-rangos [data-plazo="elegir"]');
+      await cambiar('#ob-inicio','2024-02-29');
+      await cambiar('#ob-fin','2024-02-28');
+      ok(await p.isVisible('#ob-aviso') && !await p.isVisible('#ob-actividad'), '85 · fechas invertidas no dejan el informe anterior');
+      await cambiar('#ob-fin','2024-02-29');
+      eq(await p.locator('#ob-dias button').count(),1,'85 · 29 de febrero aislado');
+      await p.click('[data-ob="informe"]');
+      ok(await p.isDisabled('#ob-cursor'),'85 · en un solo día la guía queda fija');
+      await p.evaluate(async () => {
+        const { S } = await import(document.querySelector('link[href^="/estado.js"]').href);
+        S.historico = [['2024-01-31',50000],['2024-02-29',100000],['2024-03-31',125000]];
+      });
+      await p.click('[data-ob="dca"]');
+      await cambiar('#ob-inicio','2024-01-31');
+      await cambiar('#ob-fin','2024-03-31');
+      await p.selectOption('#ob-frecuencia','mes');
+      await p.fill('#ob-monto','100');
+      await p.fill('#ob-tasa','1');
+      const sim = await p.textContent('#ob-prueba');
+      ok(sim.includes('376,200') && sim.includes('594,000') && sim.includes('470.25'), '85 · tres cierres, comisión y alternativa de una sola compra');
+      await p.fill('#ob-tasa','100');
+      ok(!await p.isVisible('.ob-resultado') && (await p.textContent('#ob-prueba')).includes('inferior'), '85 · no admite el 100 % de comisión');
+      await ctx.setOffline(true);
+      await p.waitForFunction(() => document.getElementById('ob-fuente').textContent.includes('Sin conexión'));
+      ok(await p.isVisible('#ob-fuente'),'85 · cotización avisada sin conexión');
+      await ctx.setOffline(false);
+      await p.keyboard.press('Escape');
+      eq(await foco(),'ob-atajo','85 · vuelve al telescopio');
+      await p.click('#ob-abrir');
+      await p.click('[data-ob="dca"]');
+      eq(await p.inputValue('#ob-monto'),'25','85 · descarta la simulación al salir');
+      await p.click('#ob-cerrar');
+      eq(consola.filter(c => !c.includes('ERR_INTERNET_DISCONNECTED')),[],'85 · sin errores en consola');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
   // ---------------------------------------------------------------- sin histórico de precios
   await bloque(async () => {
     const sinhist = await servidor('sinhist');
@@ -12713,6 +12802,11 @@ try {
       ok(!(await p.locator('#vistas button[data-vista="valor"]').isVisible()), 'sin histórico no sale la vista de valor');
       const s = await saldo(p);
       ok(s.w > 0 && s.txt.length > 0, 'el saldo se ve aunque falle el histórico');
+      await p.click('#ob-abrir');
+      ok(await p.isVisible('#ob-totales'), '85 · el informe de sats funciona sin cierres');
+      await p.click('[data-ob="dca"]');
+      ok((await p.textContent('#ob-prueba')).includes('No hay cierres'), '85 · el simulador no inventa precios');
+      await p.click('#ob-cerrar');
       // El 503 del histórico es lo esperado en este escenario; cualquier otro mensaje no.
       eq(consola.filter((c) => !/503/.test(c)), [], 'sin errores raros sin histórico');
       await ctx.close();

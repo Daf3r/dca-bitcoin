@@ -215,7 +215,7 @@ export function pintarVistas() {
   $('vistas').hidden = !(S.cargado && hay);
   if (!d[vista]) vista = 'precio';
   document.querySelector('.cuerpo').dataset.vista = vista;
-  document.querySelectorAll('#vistas button').forEach((b) => { b.hidden = !d[b.dataset.vista]; b.setAttribute('aria-pressed', String(b.dataset.vista === vista)); });
+  document.querySelectorAll('#vistas button[data-vista]').forEach((b) => { b.hidden = !d[b.dataset.vista]; b.setAttribute('aria-pressed', String(b.dataset.vista === vista)); });
   if (d.costo) pintarCosto();
   if (d.sats) pintarSatsAcum();
   $('costo-prom').hidden = !d.costo;

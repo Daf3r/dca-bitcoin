@@ -6,13 +6,13 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**14 de 17 campamentos cerrados** · 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 87. Quedan 3 originales, con 2 en curso (86, 88) y 1 por iniciar (85). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
+**15 de 17 campamentos cerrados** · 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 87. Quedan 2 originales, con 2 en curso (86, 88) y ninguno por iniciar. Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
-**233 de 250 ideas tienen una primera versión visible (93,2 %)**. Faltan 17. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
+**243 de 250 ideas tienen una primera versión visible (97,2 %)**. Faltan 7. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [El almanaque del valle](campamentos/82-almanaque.md). Quince ilustraciones para la plaza y el álbum, fechas coincidentes y cambio de año en El Salvador.
+**Última entrega de la app** · [El Observatorio](campamentos/85-observatorio.md). Informe, actividad, simulación DCA y fuentes de los datos.
 
-**Siguiente recorrido** · El Observatorio del 85, con informes por periodo, actividad y simulación de compras.
+**Siguiente recorrido** · Los menús y la privacidad del 86, y la revisión de rendimiento y recuperación del 88.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -35,7 +35,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | 82 · Calendario | 15/15 | 0 | Actos culturales y familiares, eventos de Bitcoin | Recorrer las 15 fechas y sus coincidencias. Verificar transiciones de medianoche en El Salvador. |
 | 83 · Expedición | 15/15 | 0 | Metas y cámara E5, sendero vectorial y refugios | Cruzar dos hitos con una compra, editarla y anularla. Poder saltar la celebración. |
 | 84 · Memoria | 10/10 | 0 | Valle persistente E1, álbum y recuerdos | Reconstruir una fecha desde datos de prueba y restaurar una copia con los mismos recuerdos. |
-| 85 · Observatorio | 0/10 | 10 | Red E3, gráficos SVG, análisis DCA y simulación | Comparar resultados con cuentas manuales. Mostrar origen y antigüedad de datos y falta de conexión. |
+| 85 · Observatorio | 10/10 | 0 | Red E3, gráficos SVG, análisis DCA y simulación | Comparar resultados con cuentas manuales. Mostrar origen y antigüedad de datos y falta de conexión. |
 | 86 · Todo el libro | 2/9 | 7 | HTML, CSS, iconografía, navegación, formularios y privacidad | Recorrer todos los flujos por teclado a 320 px, con zoom y temas claro y oscuro. |
 | 87 · Tocarlo y escucharlo | 1/1 | 0 | Interacciones E4, audio E7 y modo ambiental | Audio apagado al inicio. Acciones equivalentes por teclado. Salir del modo ambiental en un paso. |
 | 88 · Ajuste final | En pruebas | — | Perfiles, accesibilidad, pruebas visuales, rendimiento y recuperación | Comparar con la referencia en el mismo dispositivo. Registrar medidas reales y pruebas pendientes. |
@@ -318,16 +318,16 @@ La orilla y el cuaderno tienen la misma fauna en la versión ligera y en la acel
 
 ### Campamento 85
 
-- [ ] 221 · Gráficos
-- [ ] 222 · Montaña de acumulación
-- [ ] 223 · Calendario de actividad
-- [ ] 224 · Inversión y valor
-- [ ] 225 · Costo promedio histórico
-- [ ] 226 · Periodos
-- [ ] 227 · Simulación DCA
-- [ ] 228 · Informes
-- [ ] 229 · Comisiones acumuladas
-- [ ] 230 · Distribución por custodia
+- [x] 221 · Gráficos
+- [x] 222 · Montaña de acumulación
+- [x] 223 · Calendario de actividad
+- [x] 224 · Inversión y valor
+- [x] 225 · Costo promedio histórico
+- [x] 226 · Periodos
+- [x] 227 · Simulación DCA
+- [x] 228 · Informes
+- [x] 229 · Comisiones acumuladas
+- [x] 230 · Distribución por custodia
 
 ### Campamento 86
 
@@ -349,7 +349,7 @@ La orilla y el cuaderno tienen la misma fauna en la versión ligera y en la acel
 
 - E1 · Conservar puentes, refugios y árboles de años anteriores con una reconstrucción determinista.
 - E2 · Tren de vapor con pasajeros, viaducto, túnel y luces de Navidad. Evaluar salidas por bloque real sin pedir datos adicionales.
-- E3 · Observatorio de altura de bloque, mempool, comisiones, halving y estado de conexión.
+- [x] E3 · Observatorio de altura de bloque, mempool, comisiones, halving y estado de conexión.
 - [x] E4 · Tocar árboles, agua, personajes, campana, casas, fogata, nubes y metas. Mantener despejada la portada sin botón «Ver valle».
 - E5 · Cámara de ascenso con final familiar, opción de saltar y versión quieta.
 - [x] E6 · Hogar con fachada, tejado, jardín, mascotas, buzón y decoración por antigüedad y participación.
@@ -457,3 +457,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 12 dic 2026 · [Cierre del 80](campamentos/80-cuaderno-de-campo.md). La orilla, el pueblo y la visita ambiental comparten los dibujos y la hora de las visitas. 198/250 (+12). Van 12 originales cerrados, 2 en curso y 3 por iniciar.
 - 12 dic 2026 · [Cierre del 81](campamentos/81-el-cielo-de-hoy.md). Comprobación de 35.040 instantes, vista desde el alero y clima de la tarde elegido en este navegador. 218/250 (+20). Van 13 originales cerrados, 2 en curso y 2 por iniciar.
 - 12 dic 2026 · [Cierre del 82](campamentos/82-almanaque.md). Se recorre el año desde Historia o la plaza. Las fechas familiares se calculan desde el libro. El halving depende del bloque del nodo. 233/250 (+15). Van 14 originales cerrados, 2 en curso y 1 por iniciar.
+- 12 dic 2026 · [Cierre del 85](campamentos/85-observatorio.md). Diez ideas y E3. Se conciliaron los 365 saldos de un CSV de prueba y se contrastaron el simulador y la custodia con cuentas manuales. 243/250 (+10). Van 15 originales cerrados, 2 en curso y 0 por iniciar.

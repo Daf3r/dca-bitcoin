@@ -4,6 +4,7 @@ import { actualizarSuave, cargarCompras, cargarHistorico, consultarPrecio } from
 import { hoyISO } from './lib.js';
 import './avisar.js';
 import './cuaderno.js';
+import './observatorio.js';
 import { pintarMontana, pintarPrecio } from './pintar.js';
 import './mercado.js';
 import './lista.js';

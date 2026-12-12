@@ -111,6 +111,9 @@
 <link rel="modulepreload" href="/arte-fauna.js">
 <link rel="modulepreload" href="/cuaderno.js">
 <link rel="modulepreload" href="/tiempo.js">
+<link rel="modulepreload" href="/analisis.js">
+<link rel="modulepreload" href="/arte-observatorio.js">
+<link rel="modulepreload" href="/observatorio.js">
 <link rel="modulepreload" href="/dias-del-valle.js">
 <link rel="modulepreload" href="/almanaque.js">
 <link rel="modulepreload" href="/arte-almanaque.js">
@@ -326,6 +329,9 @@
   <!-- Qué gráfico ver: Precio, Valor, Costo promedio o Sats. Solo salen las vistas con datos; se recuerda la última por dispositivo. -->
   <div class="rangos vistas" id="vistas" role="group" aria-label="Qué gráfico ver" hidden data-p="graficos">
     <button type="button" data-vista="precio" aria-pressed="true">Precio</button><button type="button" data-vista="valor" aria-pressed="false">Valor</button><button type="button" data-vista="costo" aria-pressed="false">Costo</button><button type="button" data-vista="sats" aria-pressed="false">Sats</button>
+    <button type="button" id="ob-atajo" aria-haspopup="dialog" aria-label="Abrir observatorio" title="Observatorio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 10 13-7 3 6-14 5zM6 11l-4 2 1 3 4-2m5-1-4 8m5-9 4 9M15 5l3 5"/></svg>
+    </button>
   </div>
 
   <section class="mercado" id="mercado" aria-labelledby="t-mercado" data-p="graficos">
@@ -393,6 +399,12 @@
     <p class="sr" id="s-sr" aria-live="polite"></p>
     <div class="lienzo" id="s-lienzo" tabindex="0" role="img" aria-label="Tus sats acumulados con cada compra. Usa las flechas para recorrerlo."></div>
   </section>
+
+  <button id="ob-abrir" type="button" data-p="graficos" aria-haspopup="dialog">
+    <span id="ob-portada" aria-hidden="true"></span>
+    <span><strong>Observatorio</strong><span>Informes, actividad y simulador DCA</span></span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
 
   <!-- Sats por dólar: cuántos sats compra $1 hoy y cómo ha cambiado en el último mes. Solo informa. Va después de los gráficos, junto a
        «Mejor y peor precio» (campamento 20: en la pestaña Gráficos lo primero es el selector y el gráfico). -->
@@ -1140,6 +1152,87 @@
     </div>
     <div id="fa-lista" role="group" aria-label="Especies del valle"></div>
     <p id="fa-aviso" role="status"></p>
+  </div>
+</dialog>
+<dialog id="d-observatorio" aria-labelledby="ob-t">
+  <div class="an-cab">
+    <h2 id="ob-t">Observatorio</h2>
+    <button type="button" id="ob-cerrar" aria-label="Cerrar observatorio" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div id="ob-menu" role="group" aria-label="Secciones del observatorio">
+    <button type="button" data-ob="informe">Informe</button>
+    <button type="button" data-ob="actividad">Actividad</button>
+    <button type="button" data-ob="dca">Simular DCA</button>
+  </div>
+  <div id="ob-hoja">
+    <div id="ob-rangos" role="group" aria-label="Periodo del informe">
+      <button type="button" data-plazo="30">30 días</button>
+      <button type="button" data-plazo="6">6 meses</button>
+      <button type="button" data-plazo="12">1 año</button>
+      <button type="button" data-plazo="todo">Todo</button>
+      <button type="button" data-plazo="elegir">Elegir</button>
+    </div>
+    <div id="ob-fechas">
+      <label>Desde<input id="ob-inicio" type="date" min="2009-01-03" required></label>
+      <label>Hasta<input id="ob-fin" type="date" min="2009-01-03" required></label>
+    </div>
+    <p id="ob-periodo"></p>
+    <p id="ob-aviso" role="status" hidden></p>
+    <div id="ob-informe">
+      <div id="ob-tendencia">
+        <div id="ob-series" role="group" aria-label="Serie del informe">
+          <button type="button" data-curva="saldo">Sats</button>
+          <button type="button" data-curva="valor">Valor y costo</button>
+          <button type="button" data-curva="promedio">Precio medio</button>
+        </div>
+        <div id="ob-dato"></div>
+        <div id="ob-curva" aria-hidden="true"></div>
+        <input id="ob-cursor" type="range" aria-label="Consultar día del periodo" min="0" step="1">
+        <div id="ob-eje" aria-hidden="true"></div>
+      </div>
+      <div id="ob-balance">
+        <h3>Movimientos del periodo</h3>
+        <dl id="ob-totales"></dl>
+        <p id="ob-aclaracion"></p>
+        <h3>Custodia al cierre</h3>
+        <div id="ob-reparto"></div>
+        <button class="secundario" id="ob-descargar" type="button">Descargar informe diario (.csv)</button>
+      </div>
+    </div>
+    <section id="ob-actividad" aria-label="Actividad por día" hidden>
+      <div id="ob-control">
+        <button id="ob-antes" type="button" aria-label="Mes anterior"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+        <h3 id="ob-mes"></h3>
+        <button id="ob-despues" type="button" aria-label="Mes siguiente"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+      <div id="ob-dias" role="group" aria-labelledby="ob-mes"></div>
+      <div id="ob-ley"><span>Entradas</span><span>Salidas</span></div>
+      <div id="ob-dia" role="status"></div>
+    </section>
+    <section id="ob-dca" aria-labelledby="ob-dca-t" hidden>
+      <div>
+        <h3 id="ob-dca-t">Compras periódicas</h3>
+        <p>Estima cuántos sats habría sumado un aporte fijo en esas fechas. Es una simulación histórica y se descarta al cerrar.</p>
+        <form id="ob-plan">
+          <label>Aporte en USD<input id="ob-monto" type="number" min=".01" max="1000000" step=".01" value="25" inputmode="decimal" required></label>
+          <label>Comisión (%)<input id="ob-tasa" type="number" min="0" max="99.99" step=".01" value="0" inputmode="decimal" required></label>
+          <label>Frecuencia<select id="ob-frecuencia">
+            <option value="semana">Cada 7 días</option><option value="quincena">Cada 14 días</option><option value="mes">Cada mes</option>
+          </select></label>
+        </form>
+      </div>
+      <div id="ob-prueba" aria-live="polite"></div>
+    </section>
+    <div id="ob-origen">
+      <h3>Datos de referencia</h3>
+      <p id="ob-fuente"></p>
+      <p id="ob-historico"></p>
+      <button class="enlace" id="ob-refrescar" type="button" hidden>Usar los datos nuevos</button>
+      <p id="ob-nodo"></p>
+      <button class="enlace" id="ob-red" type="button" hidden>Ver Pulso de la red</button>
+    </div>
   </div>
 </dialog>
 <dialog id="d-almanaque" aria-labelledby="ca-t">
