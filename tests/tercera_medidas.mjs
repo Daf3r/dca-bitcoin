@@ -1,0 +1,44 @@
+// 129 · El diálogo enseña las cifras ya calculadas y el motor local.
+// El servidor y todas las medidas se descartan al terminar.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import axe from 'axe-core';
+import { pagina, servidor } from './segunda_base.mjs';
+const browser = await chromium.launch(), srv = await servidor('portafolio');
+try {
+  for (const [width, height, tema, efectos] of [[430,873,'oscuro','todos'], [320,640,'claro','ninguno'], [1440,940,'claro','todos']]) {
+    const {p, cerrar, foto} = await pagina(browser, srv.url, {
+      width, height, tema, efectos, muestra:true,
+      config:width === 320 ? {letra:'muy-grande', contraste:'alto'} : {},
+    });
+    p.setDefaultTimeout(45000);
+    try {
+      await p.goto(srv.url + '/medir?motor=svg');
+      await p.waitForSelector('#me-empezar');
+      assert.ok(await p.isHidden('#me-ritmo'));
+      assert.equal(await p.locator('#me-ritmo dd').count(), 0);
+      const envio = p.waitForRequest(r => r.url().endsWith('/api/medidas') && r.method() === 'POST');
+      await p.click('#me-empezar');
+      const medida = (await envio).postDataJSON();
+      await p.waitForSelector('#me-otra');
+      assert.ok(!Object.hasOwn(medida,'motor'));
+      assert.match(await p.innerText('#me-info-t'), /^SVG al empezar/);
+      const esperado = [medida.fps_escena,medida.fps,medida.fps_peor].filter(n=>n!=null).map(n=>Math.round(n)+' fps');
+      assert.deepEqual(await p.locator('#me-ritmo dd').allTextContents(), esperado);
+      assert.equal(await p.innerText('#me-fps'), Math.round(Math.min(medida.fps,medida.fps_escena ?? Infinity))+' fps');
+      assert.ok(await p.locator('#d-medir').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+      await foto('medida-'+width);
+      await p.click('#me-info-t');
+      assert.ok(await p.isVisible('#me-explica'));
+      await p.evaluate(axe.source);
+      const errores = await p.evaluate(async () => {
+        const r = await axe.run(document.querySelector('#d-medir'), {
+          runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']},resultTypes:['violations'],
+        });
+        return r.violations.map(v=>[v.id,v.nodes.slice(0,2).map(n=>[n.target,n.failureSummary])]);
+      });
+      assert.deepEqual(errores, []);
+      console.log(width, '· resultado, motor local y accesibilidad correctos');
+    } finally { await cerrar(); }
+  }
+} finally { await browser.close(); srv.parar(); }

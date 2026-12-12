@@ -1943,7 +1943,7 @@
      diálogo: durante la prueba la página tiene que verse y moverse). -->
 <dialog id="d-medir" class="d-medir" aria-labelledby="me-t">
   <h2 id="me-t" tabindex="-1">Medir este aparato</h2>
-  <p class="me-intro">Cuánto tarda en verse el saldo y qué tan fluido va al deslizar, aquí y con lo que este aparato tiene puesto ahora.</p>
+  <p class="me-intro" id="me-intro">Tiempo hasta ver el saldo y fluidez al deslizar.</p>
   <div class="me-tarjetas">
     <section class="me-tar" aria-labelledby="me-carga-t">
       <h3 id="me-carga-t">Al abrir</h3>
@@ -1956,11 +1956,16 @@
       <p class="me-pie me-ver" id="me-ver"><span class="me-ver-ico" id="me-ver-ico" aria-hidden="true" hidden></span><b id="me-ver-t">por medir</b></p>
     </section>
   </div>
+  <dl id="me-ritmo" hidden></dl>
   <p class="me-nota" id="me-carga-n"></p>
   <p class="me-nota" id="me-fps-n"></p>
   <p class="me-regla" id="me-regla" hidden></p>
   <p class="me-nota" id="me-ef" hidden></p>
-  <p class="me-nota me-aparato" id="me-aparato"></p>
+  <details id="me-info">
+    <summary id="me-info-t">Sobre este aparato</summary>
+    <p class="me-nota me-aparato" id="me-aparato"></p>
+    <p class="me-nota" id="me-explica" hidden>La cifra principal es la menor entre el recorrido y el tramo con la montaña visible. Los fps miden el desplazamiento de la página. Cada animación sigue su propio ritmo.</p>
+  </details>
   <div class="me-guardada"><p class="me-res" id="me-res" role="status"></p><button type="button" class="enlace" id="me-sistema" hidden>Ver todas las medidas</button></div>
   <div class="d-bot me-bot">
     <button type="button" id="me-cerrar">Cerrar</button>

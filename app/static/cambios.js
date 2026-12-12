@@ -16,6 +16,7 @@ export const CAMBIOS = [
       'En Gráficos, el costo y el máximo dejan la curva a la vista.',
       'En Historia, abre el bosque para comparar dos años del valle.',
       'En Movimientos, elige un mes sin escribir fechas.',
+      'Medir este aparato compara los fps del recorrido y del tramo con la montaña visible.',
     ],
   },
   {

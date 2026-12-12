@@ -9518,3 +9518,23 @@ html body #d-bosques:has(#db-sin[aria-pressed="true"])::backdrop { background: #
 html[data-efectos="todos"] #d-bosques[open] #db-oso { animation: db-saludo .62s ease-out both; transform-origin: center bottom; }
 @keyframes db-saludo { 0% { transform: translateX(-28%) rotate(-6deg); } 55% { transform: translateY(-7%) rotate(4deg); } }
 @media (forced-colors: active) { #db-corte { background: ButtonText; } #db-mandos [aria-pressed="true"], #db-sin[aria-pressed="true"] { outline: 2px solid Highlight; } }
+
+/* 129 · Medir este aparato. Montaña y recorrido con la misma escala. */
+#me-ritmo { margin: 16px 0 12px; }
+#me-ritmo > div {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: baseline;
+  gap: 5px 10px; margin-top: 10px; font-size: .875rem; line-height: 1.3;
+}
+#me-ritmo dt { color: var(--txt2); font-weight: 530; overflow-wrap: anywhere; }
+#me-ritmo dd { color: var(--txt); font-weight: 660; font-variant-numeric: tabular-nums; margin: 0; }
+#me-ritmo > div::after {
+  content: ""; grid-column: 1/-1; height: 5px; border-radius: 4px;
+  background: linear-gradient(to right, var(--barra-fps, var(--txt2)) calc(100% * var(--parte)), var(--s3) 0);
+}
+#me-ritmo > div:first-child { --barra-fps: var(--naranja); }
+#me-info { margin-top: 8px; }
+#me-info summary { min-height: var(--toque); padding: 13px 0; font-size: .85rem; font-weight: 620; color: var(--txt); }
+#me-info summary::marker { color: var(--naranja-txt); }
+#me-info .me-aparato { color: var(--txt2) !important; }
+#me-ritmo:not([hidden]) ~ .me-guardada { margin-top: 0; }
+#me-ver-ico { font-variant-emoji: text; }

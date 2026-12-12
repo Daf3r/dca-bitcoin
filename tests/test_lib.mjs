@@ -1419,6 +1419,8 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   // El resumen de los fotogramas
   const fluido = L.resumenFotogramas(Array(420).fill(1000 / 60));
   eq([fluido.fps, fluido.peor, fluido.p5, fluido.tirones, fluido.fotogramas, fluido.duracion], [60, 60, 60, 0, 421, 7000], 'resumen: 60 fps parejos, sin tirones');
+  const rapido = L.resumenFotogramas(Array(232 * 7).fill(1000 / 232), { intervalo: 1000 / 240 });
+  eq([rapido.fps, rapido.peor, rapido.tirones], [232, 232, 0], 'un recorrido rápido conserva los fps por encima de 120');
   const con = Array(420).fill(1000 / 60);
   for (const i of [50, 51, 52, 53, 54, 55]) con[i] = 100; // un tropiezo: seis fotogramas de 100 ms seguidos
   const r = L.resumenFotogramas(con);
@@ -1431,6 +1433,7 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   eq(L.resumenFotogramas([10, 10, 10]).peor, L.resumenFotogramas([10, 10, 10]).fps, 'resumen: una prueba más corta que la ventana: el peor momento es la media');
   // El veredicto (la regla del dueño, con la cifra redondeada que se enseña)
   const ver = (fps, fps_escena = null, hz = 60) => L.veredictoFps({ fps, fps_escena, hz });
+  eq([ver(60, 59, 59).fps, ver(232, 234, 240).fps], [59, 232], 'el valor principal es el menor de recorrido y montaña');
   eq([ver(60).estado, ver(55).estado, ver(54.6).estado, ver(54.4).estado, ver(50).estado, ver(49.6).estado, ver(49.4).estado],
     ['fluido', 'fluido', 'fluido', 'revisar', 'revisar', 'revisar', 'lento'], 'veredicto: desde 55 fluido, de 50 a 55 revisar, bajo 50 lento (redondeado)');
   eq([ver(59, 37).estado, ver(59, 37).fps, ver(52, 58).fps], ['lento', 37, 52], 'veredicto: cuenta lo peor de toda la prueba y del rato con la montaña a la vista');

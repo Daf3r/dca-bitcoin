@@ -56,7 +56,7 @@ function textoAparato(a) {
 }
 
 // ---------------------------------------------------------------- el diálogo
-function pintarDialogo(fase, medida = null, guardada = null) {
+function pintarDialogo(fase, medida = null, guardada = null, motor = '', referencia = false) {
   const a = datosAparato();
   $('me-aparato').textContent = textoAparato(a);
   const nota = NOMBRE_EFECTOS[a.efectos];
@@ -64,9 +64,9 @@ function pintarDialogo(fase, medida = null, guardada = null) {
   $('me-ef').textContent = nota ? `${nota}${a.ligero ? ' Este aparato está en modo ligero.' : ''}` : '';
   // Al abrir
   $('me-carga').textContent = carga && !carga.error ? seg(carga.saldo_ms) : '—';
-  conRotulo($('me-carga-n'), 'Al abrir', carga?.error ?? (carga
-    ? `desde que se pidió la página hasta que el saldo se vio con su cifra (sin esperar a que los números acaben de girar)${carga.red_ms != null ? `; la página llegó del servidor en ${carga.red_ms < 100 ? `${carga.red_ms} ms` : seg(carga.red_ms)}` : ''}.`
-    : 'midiendo…'));
+  $('me-carga-n').hidden = !carga?.error && carga?.red_ms == null;
+  $('me-carga-n').textContent = carga?.error ?? (carga?.red_ms == null ? '' :
+    `La página llegó del servidor en ${carga.red_ms < 100 ? `${carga.red_ms} ms` : seg(carga.red_ms)}.`);
   // Al deslizar: la cifra grande es la que decide (la peor de toda la prueba y del rato con la montaña a la vista)
   const v = medida ? veredictoFps(medida) : null;
   $('me-fps').textContent = v ? `${v.fps} fps` : '—';
@@ -75,9 +75,14 @@ function pintarDialogo(fase, medida = null, guardada = null) {
   $('me-ver-ico').hidden = !v;
   $('me-ver-ico').textContent = v ? { fluido: '✔', revisar: '!', lento: '✘' }[v.estado] : '';
   $('me-ver-t').textContent = v ? PALABRA_FPS[v.estado] : 'por medir';
-  conRotulo($('me-fps-n'), 'Al deslizar', medida ? detalleFps(medida, v)
-    : fase === 'sin-carga' ? 'sin el tiempo de carga la prueba no se guarda: «Medir otra vez» vuelve a abrir la app.'
-      : `la página bajará y subirá sola durante ${PRUEBA_MS / 1000} segundos, tras una cuenta atrás. No toques la pantalla mientras tanto.`);
+  $('me-intro').hidden = !!medida;
+  $('me-info').open = !!raiz.dataset.sin;
+  $('me-info-t').textContent = medida ? `${motor} al empezar · ${a.ancho} × ${a.alto} px` : 'Sobre este aparato';
+  $('me-explica').hidden = !medida;
+  pintarRitmo(medida);
+  $('me-fps-n').textContent = medida ? detalleFps(medida, v, referencia)
+    : fase === 'sin-carga' ? 'Elige «Medir otra vez» para volver a abrir el libro.'
+      : `Tras la cuenta atrás la página bajará y subirá sola durante ${PRUEBA_MS / 1000} segundos. Deja la pantalla sin tocar.`;
   $('me-regla').hidden = v?.estado !== 'lento';
   $('me-regla').textContent = REGLA_LENTO;
   const hecha = fase === 'hecha';
@@ -99,17 +104,30 @@ function pintarDialogo(fase, medida = null, guardada = null) {
     res.dataset.estado = res.textContent ? 'aviso' : '';
   }
 }
-/** «Al abrir: …» con el rótulo en negrita (todo con `textContent`). */
-function conRotulo(el, rotulo, texto) {
-  el.replaceChildren(Object.assign(document.createElement('b'), { textContent: `${rotulo}: ` }), texto);
+// 129 · Las tres cifras usan la misma escala, incluida la pantalla de
+// alta frecuencia. Se crean al terminar, fuera de la prueba de fotogramas.
+function pintarRitmo(m) {
+  const lista = $('me-ritmo');
+  lista.replaceChildren();
+  lista.hidden = !m;
+  if (!m) return;
+  const techo = Math.max(1, m.hz, Math.round(m.fps), Math.round(m.fps_escena ?? 0), Math.round(m.fps_peor));
+  for (const [titulo, valor] of [['Montaña visible', m.fps_escena], ['Recorrido completo', m.fps], ['Peor medio segundo', m.fps_peor]]) {
+    if (valor == null) continue;
+    const fila = document.createElement('div');
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = titulo;
+    dd.textContent = `${Math.round(valor)} fps`;
+    fila.style.setProperty('--parte', String(Math.round(valor) / techo));
+    fila.append(dt, dd);
+    lista.append(fila);
+  }
 }
-function detalleFps(m, v) {
-  const f = Math.round(m.fps), e = m.fps_escena == null ? null : Math.round(m.fps_escena);
-  const partes = [e == null ? `${f} fps en toda la prueba` : e < f ? `${e} fps con la montaña a la vista y ${f} en toda la prueba` : `${f} fps en toda la prueba y ${e} con la montaña a la vista`];
-  partes.push(`el peor medio segundo, ${Math.round(m.fps_peor)} fps`,`${m.tirones} ${m.tirones === 1 ? 'tirón' : 'tirones'}`, `pantalla a ${m.hz} Hz`);
-  let t = `${partes.join(' · ')}.`;
+function detalleFps(m, v, referencia) {
+  const reposo = referencia ? 'referencia de 60 Hz por falta de muestras' : `pantalla a ${m.hz} Hz estimados en reposo`;
+  let t = `${m.tirones} ${m.tirones === 1 ? 'tirón' : 'tirones'} · ${reposo}.`;
   if (m.recorrido < m.alto) t += ` La página era corta: solo bajó ${m.recorrido} px.`;
-  if (v.limitada) t += ` La pantalla ya iba a ${m.hz} fotogramas por segundo en reposo (¿el ahorro de batería, o el aparato ocupado con otra cosa?): así no se puede juzgar. Quita el ahorro y mide otra vez.`;
+  if (v.limitada) t += ' El reposo ya era lento. Repite la prueba sin ahorro de batería.';
   return t;
 }
 function abrir() {
@@ -144,6 +162,7 @@ const ESCUCHAS = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
 
 function correr() {
   return new Promise((fin) => {
+    let motor = '';
     let fase = 'cuenta', t0 = 0, n = 0, nR = 0, D = 0, alto = 0, s = -1;
     const paso = (ts) => {
       if (parar) { fin(null); return; }
@@ -157,6 +176,8 @@ function correr() {
           // Una sola lectura de la página antes de medir: hasta dónde bajar y hasta qué altura se ve la montaña.
           D = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, PRUEBA_PANTALLAS * innerHeight));
           alto = (document.querySelector('.escena')?.getBoundingClientRect().bottom ?? 0) + scrollY;
+          // Solo se muestra en este diálogo, sin tocar el registro del servidor.
+          motor = $('montana').dataset.motor === 'pixi' ? 'WebGL' : 'SVG';
           fase = 'mide'; t0 = ts; s = -1;
           anunciar(`Midiendo durante ${PRUEBA_MS / 1000} segundos.`);
         }
@@ -168,7 +189,7 @@ function correr() {
       if (n < MAX) { tiempos[n] = ts; alturas[n] = y; n++; }
       const quedan = Math.max(0, Math.ceil((PRUEBA_MS - e) / 1000));
       if (quedan !== s) { s = quedan; textoPildora('mide', `Midiendo · ${quedan} s`, 'Toca la pantalla para detenerla', 1 - (Math.max(0, quedan - 1) * 1000) / PRUEBA_MS); }
-      if (e >= PRUEBA_MS) { fin({ n, nR, D, alto }); return; }
+      if (e >= PRUEBA_MS) { fin({ n, nR, D, alto, motor }); return; }
       requestAnimationFrame(paso);
     };
     requestAnimationFrame(paso);
@@ -200,7 +221,8 @@ async function empezar() {
   pildora.hidden = true;
   volver();
   if (!r) { anunciar(''); pintarDialogo(parar); abrir(); return; }
-  const hz = hzReposo(intervalosDe(reposo, r.nR)) ?? 60;
+  const frecuencia = hzReposo(intervalosDe(reposo, r.nR));
+  const hz = frecuencia ?? 60;
   const todo = resumenFotogramas(intervalosDe(tiempos, r.n), { intervalo: 1000 / hz });
   const escena = resumenFotogramas(intervalosDe(tiempos, r.n, (i) => alturas[i - 1] < r.alto), { intervalo: 1000 / hz });
   if (!todo) { anunciar(''); pintarDialogo('oculta'); abrir(); return; }
@@ -212,7 +234,7 @@ async function empezar() {
   let guardada = true;
   try { await api('/api/medidas', { metodo: 'POST', cuerpo: medida }); } catch (e) { guardada = e.message; }
   anunciar('');
-  pintarDialogo('hecha', medida, guardada);
+  pintarDialogo('hecha', medida, guardada, r.motor, frecuencia == null);
   abrir();
 }
 
