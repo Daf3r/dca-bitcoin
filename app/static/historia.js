@@ -300,6 +300,17 @@ function enfocarPauta(i) {
   svg.setAttribute('viewBox',caja);
   $('dp-pagina').textContent = `Pauta ${p.j+1} de ${p.n}`;
 }
+// 146 · Usar la misma tira de años en la cabecera del atril apaisado.
+const apaisado = matchMedia('(min-width:600px) and (max-height:520px) and (orientation:landscape)');
+function colocarAnios() {
+  const lista = $('dh-anios'), arriba = atril.open && apaisado.matches;
+  if (arriba === lista.parentElement.classList.contains('dp-barra')) return;
+  const foco = lista.contains(document.activeElement) ? document.activeElement : null;
+  if (arriba) $('dp-cerrar').before(lista);
+  else $('dh-objeto').querySelector('.dh-obra').before(lista);
+  if (foco && atril.open) foco.focus({preventScroll:true});
+}
+apaisado.addEventListener('change', () => { if (atril.open) colocarAnios(); });
 function ampliarPauta() {
   if (atril.open || datos?.tipo !== 'partitura') return;
   posicionPagina = scrollY;
@@ -307,6 +318,7 @@ function ampliarPauta() {
   $('dh-nombre').setAttribute('aria-level','3');
   atril.append(figura);
   atril.showModal();
+  colocarAnios();
   enfocarPauta(Number($('dh-recorrer').value)-1);
   $('dh-recorrer').focus({preventScroll:true});
 }
@@ -315,6 +327,7 @@ function guardarPauta() {
   if (!atril.contains(figura)) return;
   parar();
   if (atril.open) atril.close();
+  colocarAnios();
   $('dh-nombre').removeAttribute('aria-level');
   $('dh-galeria').append(figura);
   if (datos?.tipo === 'partitura') {

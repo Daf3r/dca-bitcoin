@@ -48,11 +48,19 @@ try{
       await foto('atril'+width);
       await revisar();
       if(width===430) {
-        await p.setViewportSize({width:873,height:430});
-        await p.waitForTimeout(360);
-        await foto('atril-horizontal');
-        await revisar();
+        for(const [w,h] of [[873,430],[667,375]]){
+          await p.setViewportSize({width:w,height:h});
+          await p.waitForSelector('#d-pauta .dp-barra #dh-anios');
+          await p.waitForTimeout(360);
+          await foto(w===873?'atril-horizontal':'atril-667');
+          await revisar();
+          const incompletos=await p.evaluate(()=>Array.from(document.querySelectorAll('#dp-cerrar,#dh-tocar,#dh-ver,#dh-limpiar,#dh-ant,#dh-sig'))
+            .filter(b=>{const r=b.getBoundingClientRect();return r.height<48||r.bottom>innerHeight||r.top<0})
+            .map(b=>[b.id,b.getBoundingClientRect().bottom]));
+          assert.deepEqual(incompletos,[]);
+        }
         await p.setViewportSize({width,height:873});
+        await p.waitForSelector('#dh-objeto #dh-anios');
       }
       await p.evaluate(()=>{
         window.sonaron=[];

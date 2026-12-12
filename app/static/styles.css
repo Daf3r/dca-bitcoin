@@ -9793,3 +9793,19 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 .hc-cierre dd { margin:0; text-align:end; }
 .hc-cierre :is(dd,dt):nth-last-child(-n+4) { color:var(--txt2); }
 .hc-cierre dd:nth-last-child(3), .hc-cierre dt:nth-last-child(4) { border-top:1px solid var(--filo); padding-top:6px; color:var(--txt); font-weight:700; }
+
+/* 146 · Atril apaisado. El papel cede altura antes que los botones. */
+@media (min-width:600px) and (max-height:520px) and (orientation:landscape) {
+  #d-pauta { padding-bottom:max(3px,env(safe-area-inset-bottom)); }
+  #d-pauta .dp-barra { padding-top:max(2px,env(safe-area-inset-top)); gap:clamp(6px,1.3vw,18px); }
+  #d-pauta #dh-anios:not([hidden]) { margin:0; min-width:0; padding:3px; position:relative; }
+  #d-pauta #dh-anios button { min-height:var(--toque); font-size:.86rem; min-width:3.5em; padding-inline:10px; }
+  #dp-pagina { flex-shrink:0; font-size:.83rem; }
+  #d-pauta #dh-objeto:not([hidden]) { padding:5px 8px 7px; }
+  #d-pauta #dh-lienzo svg { max-height:clamp(102px,calc(100dvh - 213px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),310px); }
+  #d-pauta .dh-controles { grid-template-columns:minmax(0,1.15fr) minmax(17rem,1fr); gap:4px 15px; }
+  #d-pauta #dh-detalle { grid-column:1; margin-top:0; }
+  #d-pauta .dh-acciones { grid-column:2; gap:6px; flex-wrap:nowrap; margin:0; }
+  #d-pauta .dh-acciones button { padding:3px 5px; font-size:.85rem; }
+  #d-pauta #dh-objeto #dh-ruta { padding:0; }
+}
