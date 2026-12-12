@@ -12552,11 +12552,20 @@ try {
         });
         await p.waitForFunction(() => scrollY === 0);
       }
-      await agua.tap();
-      await p.waitForSelector('#m-laguna[data-salto]');
-      eq(await p.textContent('#m-salto'), 'Un pez salta sobre el lago.', '76 · el toque tiene una respuesta accesible');
-      eq(await dibujo.locator('.lago-pez').evaluate((e) => getComputedStyle(e).animationName), 'lago-arco', '76 · el salto dibuja un arco');
-      await p.waitForFunction(() => !document.querySelector('#m-laguna[data-salto]'));
+      for (const salto of [1, 2]) {
+        eq(await dibujo.locator('.lago-salto').evaluate((g) => g.getAnimations({ subtree: true }).length), 0, '76 · el salto espera al toque');
+        await agua.tap();
+        await p.waitForSelector('#m-laguna[data-salto]');
+        eq(await p.textContent('#m-salto'), 'Un pez salta sobre el lago.', '76 · el toque tiene una respuesta accesible');
+        // El nombre de la animación sigue presente aunque haya terminado
+        // con el pez invisible. Comprobar un fotograma real en el aire.
+        await p.waitForFunction(() => {
+          const pez = document.querySelector('#m-laguna[data-salto] .lago-pez');
+          return pez && Number(getComputedStyle(pez).opacity) > 0.5 && pez.getBoundingClientRect().width > 0;
+        }, null, { timeout: 2500 });
+        eq(await dibujo.locator('.lago-pez').evaluate((e) => getComputedStyle(e).animationName), 'lago-arco', `76 · el pez se ve en el salto ${salto}`);
+        await p.waitForFunction(() => !document.querySelector('#m-laguna[data-salto]'));
+      }
       await p.emulateMedia({ reducedMotion: 'reduce' });
       await agua.focus();
       await p.keyboard.press('Enter');

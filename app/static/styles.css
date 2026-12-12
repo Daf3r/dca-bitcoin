@@ -8106,9 +8106,11 @@ html[data-cielo="noche"] .lago-muelle { opacity: .75; }
   html[data-efectos="todos"]:not([data-ligero],[data-tv]) .lago-banco { animation: lago-nado 8s ease-in-out infinite; }
   html[data-efectos="todos"]:not([data-ligero],[data-tv]) .lago-anillo { animation: lago-circulo 8s linear infinite; }
   html[data-efectos="todos"]:not([data-ligero],[data-tv]) .lago-lluvia { animation: lago-goteo 1.8s ease-in-out infinite alternate; }
-  html:not([data-efectos="ninguno"]) .lago-pez { animation: lago-arco .92s linear both; }
-  html:not([data-efectos="ninguno"]) .lago-gotas { animation: lago-salpicadura .48s ease-out .77s both; }
-  html:not([data-efectos="ninguno"]) .lago-estela { animation: lago-caida 1s ease-out .8s both; }
+  /* Un grupo SVG oculto puede consumir la animación de sus hijos.
+     Cada toque inicia el arco, las gotas y la estela desde cero. */
+  html:not([data-efectos="ninguno"]) #m-laguna[data-salto] .lago-pez { animation: lago-arco .92s linear both; }
+  html:not([data-efectos="ninguno"]) #m-laguna[data-salto] .lago-gotas { animation: lago-salpicadura .48s ease-out .77s both; }
+  html:not([data-efectos="ninguno"]) #m-laguna[data-salto] .lago-estela { animation: lago-caida 1s ease-out .8s both; }
 }
 @keyframes lago-familia {
   from { transform: translate(-2px, 0); }
