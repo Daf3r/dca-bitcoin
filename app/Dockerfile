@@ -2,6 +2,16 @@
 # (python:3.12-slim = 3.12.16-slim-trixie, el índice publicado el 24 nov 2026, comprobado el 12 dic 2026)
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+# 119 · El índice oficial de Python aún no trae los parches de glibc, OpenSSL y zstd.
+# Repositorio histórico firmado de Debian, solo para este paso. La fecha de
+# caducidad del índice móvil no corresponde a una instantánea inmutable.
+RUN set -eu; \
+    echo 'deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg check-valid-until=no] https://snapshot.debian.org/archive/debian-security/20261212T000000Z/ trixie-security main' > /tmp/seguridad.list; \
+    apt_seguridad() { apt-get -o Dir::Etc::sourcelist=/tmp/seguridad.list -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 "$@"; }; \
+    apt_seguridad update -o APT::Update::Error-Mode=any; \
+    DEBIAN_FRONTEND=noninteractive apt_seguridad install -y --only-upgrade --no-install-recommends \
+        libc6 libc-bin libssl3t64 openssl openssl-provider-legacy libzstd1; \
+    rm -rf /var/lib/apt/lists/* /tmp/seguridad.list
 RUN useradd --uid 1000 --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /app
 COPY requirements.txt .
