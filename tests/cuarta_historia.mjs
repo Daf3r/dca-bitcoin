@@ -34,9 +34,16 @@ try {
     await p.waitForFunction(()=>document.querySelector('#pu-escuchar').getAttribute('aria-pressed')==='false');
     await p.click('#pestanas [data-pestana="historia"]');
     await p.click('#dh-bosque summary');
+    const comprobarDialogo=async(id,nombre)=>{
+      const dialogo=p.getByRole('dialog',{name:nombre,exact:true});
+      assert.equal(await dialogo.getAttribute('id'),id);
+      assert.equal(await dialogo.getByRole('banner').count(),0);
+      assert.equal(await dialogo.getByRole('contentinfo').count(),0);
+    };
     const postal=async (btn,archivo,w,h)=>{
       await p.click('#'+btn);
       await p.waitForSelector('#gb-vista canvas');
+      await comprobarDialogo('d-grabado',btn==='dh-estaciones'?'Cuatro estaciones':'Dos bosques');
       const v=await p.locator('#gb-vista canvas').evaluate(c=>[c.width,c.height,c.getAttribute('aria-label')]);
       assert.deepEqual(v.slice(0,2),[w,h]);
       assert.doesNotMatch(v[2],/\d|sats|BTC|Daf3r|Ana/);
@@ -62,6 +69,7 @@ try {
     await postal('dh-estaciones','estaciones-del-valle',1600,3292);
     await p.click('#dh-comparar');
     await p.waitForSelector('#db-regla');
+    await comprobarDialogo('d-bosques','Dos años en el valle');
     await p.locator('#db-regla').evaluate(el=>{el.value=32;el.dispatchEvent(new Event('input'));});
     await postal('db-postal','dos-bosques',1504,1416);
     await p.click('#db-lista');

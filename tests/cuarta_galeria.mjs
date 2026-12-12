@@ -23,6 +23,10 @@ try {
     assert.equal(await p.locator('#dh-v-linea .dh-sec-t svg').count(),4);
     const actual = () => vistas.locator('[aria-pressed="true"]').getAttribute('data-vh');
     const accesible = async () => {
+      // El contenedor de la pestaña se desliza y pasa de 0 a 1 de opacidad.
+      // Medir los colores finales sin desactivar el efecto ni omitir contraste.
+      await p.waitForFunction(() => !document.getElementById('principal').hasAttribute('data-entra'));
+      assert.equal(await p.locator('#historia').evaluate(el => getComputedStyle(el).opacity), '1');
       const fallos = await p.evaluate(async () => {
         const r = await axe.run(document.querySelector('#dh-galeria'), {
           runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}, resultTypes:['violations'],
