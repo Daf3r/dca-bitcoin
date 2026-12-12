@@ -2439,8 +2439,8 @@ try {
         const r = u.getBBox();
         return r.width > 0 && r.height > 0 ? u.getAttribute('href') : null;
       }));
-      eq(trazos, ['cordillera', 'columnas', 'bitacora', 'flujos', 'sumar', 'traslado', 'externo', 'rayo', 'copiar', 'campana', 'lapiz', 'sube', 'baja', 'zopilote', 'bocina', 'libro', 'reproducir', 'pausa', 'campanario'].map((n) => `#i-${n}`), 'guía: los 19 símbolos tienen trazos visibles, incluidos los cinco de navegación');
-      ok(ic.iconos.length === 19 && ic.iconos.every(Boolean) && ic.avatares === 8 && ic.medallas === 4 && ic.ilus === 3, 'guía: muestra los 19 iconos, los avatares, las medallas y las ilustraciones');
+      eq(trazos, ['cordillera', 'columnas', 'bitacora', 'flujos', 'sumar', 'traslado', 'externo', 'rayo', 'copiar', 'campana', 'lapiz', 'sube', 'baja', 'zopilote', 'bocina', 'libro', 'reproducir', 'pausa', 'campanario', 'cima-alcanzada'].map((n) => `#i-${n}`), 'guía: los 20 símbolos tienen trazos visibles, incluida la bandera del campamento');
+      ok(ic.iconos.length === 20 && ic.iconos.every(Boolean) && ic.avatares === 8 && ic.medallas === 4 && ic.ilus === 3, 'guía: muestra los 20 iconos, los avatares, las medallas y las ilustraciones');
       for (const w of [320, 768, 1280]) {
         await g.p.setViewportSize({ width: w, height: 800 });
         await g.p.waitForTimeout(200);
