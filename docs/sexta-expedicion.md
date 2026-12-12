@@ -1,6 +1,6 @@
 # Sexta expedición · De una fecha al lago
 
-12 de diciembre de 2026 · **4 de 5 campamentos terminados en la rama `rediseno/sexta-expedicion`.** La [cuarta](cuarta-expedicion.md) suma 16 de 17 y la [quinta](quinta-expedicion.md), 7 de 8. Quedan tres comprobaciones de las treinta de esta etapa. El [protocolo de aparatos](pruebas-aparatos.md) reúne la vuelta de suspensión, el mando y la GPU (117), el ahorro de batería (145) y los lectores de pantalla (149). Las pruebas en Chromium usan libros de muestra desechables.
+12 de diciembre de 2026 · **4 de 5 campamentos terminados en la rama `rediseno/sexta-expedicion`.** La [cuarta](cuarta-expedicion.md) suma 16 de 17 y la [quinta](quinta-expedicion.md), 7 de 8. El [PR 157](https://github.com/Daf3r/dca-bitcoin/pull/157) contiene la cuarta y pasó los [doce trabajos](https://github.com/Daf3r/dca-bitcoin/actions/runs/49031903319). Las otras dos ramas incluyen cambios posteriores. Quedan tres comprobaciones de las treinta de esta etapa. El [protocolo de aparatos](pruebas-aparatos.md) reúne la vuelta de suspensión, el mando y la GPU (117), el ahorro de batería (145) y los lectores de pantalla (149). Las pruebas en Chromium usan libros de muestra desechables.
 
 ## En la aplicación
 
@@ -23,7 +23,7 @@ La apertura se mide desde activar Historia hasta que aparece la portada y pasan 
 
 ## Tabla con 5.000 compras
 
-Chromium a 1100 × 720. Cada sesión comienza en un contexto nuevo, abre y cierra tres veces, cambia el perfil en la aplicación de prueba y repite en lectura. Se cuenta hasta el segundo ciclo de animación. La columna de memoria corresponde a la mediana del montón de JavaScript de Chromium. La prueba de la quinta conserva la etiqueta `quinta` en el CSV porque se reutiliza esa implementación de la tabla (`025e06d`), aquí en la rama de la sexta.
+Chromium a 1100 × 720. Cada sesión comienza en un contexto nuevo, abre y cierra tres veces, cambia el perfil en la aplicación de prueba y repite en lectura. Se cuenta hasta el segundo ciclo de animación. La memoria indicada es la mediana del espacio usado por los objetos de JavaScript en Chromium. La prueba de la quinta conserva la etiqueta `quinta` en el CSV porque se reutiliza esa implementación de la tabla (`025e06d`), aquí en la rama de la sexta.
 
 | Operación | Casos | Mínimo | Mediana | Máximo | Memoria JS |
 | --- | ---: | ---: | ---: | ---: | ---: |
