@@ -1,6 +1,6 @@
 # Sexta expedición · De una fecha al lago
 
-12 de diciembre de 2026 · **4 de 5 campamentos terminados en la rama `rediseno/sexta-expedicion`.** La [cuarta](cuarta-expedicion.md) suma 16 de 17 y la [quinta](quinta-expedicion.md), 7 de 8. El [PR 157](https://github.com/Daf3r/dca-bitcoin/pull/157) contiene la cuarta y pasó los [doce trabajos](https://github.com/Daf3r/dca-bitcoin/actions/runs/49031903319). Las otras dos ramas incluyen cambios posteriores. Quedan tres comprobaciones de las treinta de esta etapa. El [protocolo de aparatos](pruebas-aparatos.md) reúne la vuelta de suspensión, el mando y la GPU (117), el ahorro de batería (145) y los lectores de pantalla (149). Las pruebas en Chromium usan libros de muestra desechables.
+12 de diciembre de 2026 · **4 de 5 campamentos terminados en la rama `rediseno/sexta-expedicion`.** La [cuarta](cuarta-expedicion.md) suma 16 de 17 y la [quinta](quinta-expedicion.md), 7 de 8. El [PR 157](https://github.com/Daf3r/dca-bitcoin/pull/157) de la cuarta ya está integrado. Antes de la integración pasó los [doce trabajos](https://github.com/Daf3r/dca-bitcoin/actions/runs/49031903319). Las otras dos ramas incluyen cambios posteriores. Quedan tres comprobaciones de las treinta de esta etapa. El [protocolo de aparatos](pruebas-aparatos.md) reúne la vuelta de suspensión, el mando y la GPU (117), el ahorro de batería (145) y los lectores de pantalla (149). Las pruebas en Chromium usan libros de muestra desechables.
 
 ## En la aplicación
 
@@ -21,6 +21,22 @@ Chromium, altura de 873 px, tres contextos nuevos por ancho y revisión en orden
 
 La apertura se mide desde activar Historia hasta que aparece la portada y pasan dos ciclos de animación. Después se miden por separado once selecciones de dibujos y cinco redibujos síncronos por contexto. Los tres tiempos se solapan y no se suman. A 1440 px una apertura de la sexta tardó 488 ms, por encima de las tres de la quinta. La ganancia de cálculo fue más estable que la de presentación.
 
+## Diez aperturas por tamaño con traza del navegador
+
+Se amplió la comprobación del 147 para investigar el 151. Se compararon la quinta (`4408213`, con los mismos recursos de la app que `0e0d733`) y la sexta (`687f62c`). Son 60 aperturas de Historia, con orden alterno, un contexto nuevo por pasada, 5000 compras ficticias y el motor SVG. La quinta y la sexta se midieron en el mismo entorno de Chromium con composición por software, sin otras pruebas en paralelo. Las dos dimensiones de teléfono se emularon con entrada táctil.
+
+Cada celda indica la mediana en ms de la quinta y la sexta. La instrumentación y la carga de esta sesión son distintas de las del ensayo inicial. Conviene comparar las dos revisiones dentro de la misma tabla.
+
+| Pantalla | Clic | Estilos | Disposición | Pintura | Píxeles | Compositor | Apertura |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 430 × 873 | 226,8 → 166,1 | 63,9 → 52,7 | 76,1 → 72,6 | 8,6 → 6,9 | 180,3 → 141,3 | 44,9 → 38,1 | **460,4 → 364,3** |
+| 873 × 430 | 170,0 → 136,4 | 48,2 → 51,0 | 53,7 → 58,0 | 5,8 → 5,2 | 94,9 → 99,1 | 41,3 → 34,8 | **321,7 → 287,4** |
+| 1440 × 873 | 204,1 → 155,3 | 34,8 → 29,6 | 70,3 → 59,4 | 8,7 → 6,1 | 179,2 → 163,5 | 26,0 → 20,9 | **587,0 → 485,4** |
+
+La sexta llegó antes en 8, 7 y 9 de los 10 pares, respectivamente. En horizontal subieron las medianas de estilos, disposición y dibujo de píxeles. Los máximos fueron 678,3 → 894,3 ms en vertical, 986,1 → 398,6 ms en horizontal y 727,3 → 1361,1 ms en escritorio. En ese último pico la actividad de rasterización ocupó 727,65 ms del intervalo y el clic tardó 406,4 ms. La muestra no permite atribuirlo a una causa única. Para aislarlo conviene repetir en una GPU real, manteniendo las siete vistas y la animación.
+
+El clic mide la llamada síncrona y la apertura termina tras aparecer el SVG y pasar dos ciclos de animación. Para estilos, disposición y pintura se observan `UpdateLayoutTree`, `Layout` y `Paint` en el hilo principal. Píxeles y compositor corresponden a `RasterTask` y `MainFrame.Draw` en el proceso de la página. Dentro de cada columna se cuentan una sola vez los intervalos simultáneos. Las columnas se pueden solapar y no se suman. La presentación final en pantalla queda fuera de esta medición. El script solo guarda las cifras, sin exportar la traza.
+
 ## Tabla con 5.000 compras
 
 Chromium a 1100 × 720. Cada sesión comienza en un contexto nuevo, abre y cierra tres veces, cambia el perfil en la aplicación de prueba y repite en lectura. Se cuenta hasta el segundo ciclo de animación. La memoria indicada es la mediana del espacio usado por los objetos de JavaScript en Chromium. La prueba de la quinta conserva la etiqueta `quinta` en el CSV porque se reutiliza esa implementación de la tabla (`025e06d`), aquí en la rama de la sexta.
@@ -39,7 +55,7 @@ No reapareció el pico de 2247 ms de la serie corta. Esta muestra no descarta qu
 
 ## Repetir desde la raíz del repositorio
 
-Con el entorno de pruebas y Chromium instalados, ejecutar las dos mediciones de forma secuencial.
+Con el entorno de pruebas y Chromium instalados, ejecutar las mediciones de forma secuencial.
 
 ```sh
 node tests/quinta_pauta.mjs
@@ -49,6 +65,7 @@ node tests/sexta_lector.mjs
 base=$(mktemp -d)
 git archive 4408213 app tests/servidor_prueba.py | tar -x -C "$base"
 REFERENCIA="$base" node tests/sexta_historia.mjs > historia.csv
+REFERENCIA="$base" RONDAS=10 node tests/sexta_traza.mjs > historia-diez-sesiones.csv
 RONDAS=10 node tests/quinta_tabla.mjs > tabla-repeticiones.csv
 ```
 
@@ -58,6 +75,6 @@ Estas ideas quedan fuera del recuento de la sexta.
 
 | N.º | Pregunta | Criterio para decidir |
 | --- | --- | --- |
-| 151 | ¿Qué explica los casos lentos al abrir la portada? | Separar disposición, pintura y composición en el mismo aparato en diez aperturas por orientación. Conservar la animación y las siete vistas. |
+| 151 | ¿Qué explica los casos lentos al abrir la portada? | Repetir con GPU real la separación de costes ya medida en Chromium y revisar los picos de dibujo de píxeles. Conservar la animación y las siete vistas. |
 | 152 | ¿Conviene soltar la tabla al pasar a segundo plano? | En un Android de poca memoria, contrastar las recargas y la memoria del proceso con el coste de reconstruir la tabla y recuperar el foco. |
 | 153 | ¿Se pueden recorrer los cambios de luz del lago con el mando? | Probar un recuerdo en TV desde el álbum, con regreso al mismo punto, sin revelar importes ni mover el reloj del libro. |
