@@ -26,3 +26,29 @@ export function archivo(tarea) {
     ${buscar ? carpeta : tarea === 'wallet' ? cartera : libro}
   </svg>`;
 }
+
+/** 122 · Viñetas de la bitácora. La hora y la vegetación cambian con el mes,
+ * sin relación con importes, transacciones ni rendimiento. */
+export function sierraDelMes(mes) {
+  const n = Number(mes.slice(5));
+  const [cielo, luz, monte, falda, lago, pino] = [
+    ['#84cacc', '#fff0b4', '#62969d', '#345d72', '#54ada8', '#184d50'],
+    ['#f4bc95', '#fff4bb', '#bc7975', '#785968', '#73a7a6', '#204a52'],
+    ['#acc9c0', '#fff3cf', '#6d989a', '#377471', '#72b6af', '#174750'],
+    ['#394f7b', '#fff1c5', '#587499', '#2b4662', '#45708d', '#10343e'],
+  ][Math.floor((n % 12) / 3)];
+  const sol = 51 + (n % 3) * 12;
+  const ramas = n >= 3 && n <= 5 ? '<path d="M12 30a6 6 0 1 1 0-12 7 7 0 0 1 12 6 5 5 0 0 1-5 6Z" fill="#fa9385"/>' : '';
+  return `<svg class="mes-sierra" viewBox="0 0 104 44" aria-hidden="true" focusable="false">
+    <path d="M0 39Q16 28 38 8Q45 2 67 2H94Q104 2 104 12V44H0Z" fill="${cielo}"/>
+    <circle cx="${sol}" cy="14" r="8" fill="${luz}"/>
+    <path d="M31 18h11l3-3 4 2h6m28-7h9" fill="none" stroke="#fffbe2" stroke-opacity=".7" stroke-linecap="round" stroke-width="1.7"/>
+    <path d="M6 35l30-18 13 8 19-6 14 9 22-14v29H6Z" fill="${monte}"/>
+    <path d="M0 41l21-16 9 3 18-18 18 20 9-2 29 7v9H0Z" fill="${falda}"/>
+    <path d="M37 21l11-11 9 10-8-4-3 4-2-2Z" fill="#fff6dd"/>
+    <path d="M14 31h90v11H14Z" fill="${lago}"/>
+    <path d="M${sol-8} 32h17l-12 2h8l-6 2h3l-5 2 2-3-6-1Z" fill="${luz}"/>
+    <path d="M0 42l10-6 7-2V22h2v12l25 3 20 5 22-8 2-1h-5l5-8h-3l5-9 5 9h-3l4 6 2-1 6-6v20H0Z" fill="${pino}"/>
+    ${ramas}
+  </svg>`;
+}

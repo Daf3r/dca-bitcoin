@@ -1297,13 +1297,19 @@ export function filtrarMovimientos(movs, { texto = '', filtro = 'todos', desde =
     return palabras.every((p) => h.includes(p));
   });
 }
+export const tituloMes = (mes) => `${MESES[Number(mes.slice(5)) - 1].replace(/^./, (c) => c.toUpperCase())} ${mes.slice(0, 4)}`;
+/** Mes civil completo, ambos extremos incluidos. En UTC para que el día no dependa del dispositivo. */
+export function fechasDeMes(mes) {
+  const [anio, numero] = mes.split('-').map(Number);
+  return { desde: mes + '-01', hasta: new Date(Date.UTC(anio, numero, 0)).toISOString().slice(0, 10) };
+}
 /** Encabezados por mes, en el orden que ya traen los movimientos: [{ mes: '2026-11', etiqueta: 'Noviembre 2026', resumen: '4 compras · 1 venta', movs }]. */
 export function agruparPorMes(movs) {
   const grupos = [];
   for (const m of movs) {
     const mes = m.fecha.slice(0, 7);
     let g = grupos.at(-1);
-    if (!g || g.mes !== mes) { g = { mes, etiqueta: `${MESES[Number(mes.slice(5)) - 1].replace(/^./, (c) => c.toUpperCase())} ${mes.slice(0, 4)}`, movs: [] }; grupos.push(g); }
+    if (!g || g.mes !== mes) { g = { mes, etiqueta: tituloMes(mes), movs: [] }; grupos.push(g); }
     g.movs.push(m);
   }
   for (const g of grupos) {

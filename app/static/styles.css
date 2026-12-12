@@ -9348,3 +9348,51 @@ html[data-contraste="alto"] :is(#t-anuario,#t-ruta,#t-recibo) { border-color: cu
   #g-lectura { margin-right: 6rem; }
   html[data-letra] #mercado .g-opciones { margin-block: 0; }
 }
+
+/* 122 · Cambiar de mes sin abrir el panel avanzado. */
+.compras > .sec-cab { align-items: center; }
+.compras .csv { align-items: center; flex-wrap: wrap; gap: 6px 16px; }
+#l-periodo {
+  position: relative; display: inline-flex; gap: 10px; min-height: var(--toque); align-items: center;
+  padding: 0 14px; margin-block: -9px; border-radius: 15px; color: var(--txt);
+  font-size: .92rem; font-weight: 640;
+}
+#l-periodo[hidden] { display: none; }
+#l-periodo::before {
+  content: ""; position: absolute; inset: 4px 0; background: var(--s2);
+  border-radius: 14px; border: 1px solid var(--s3);
+}
+#l-periodo-t { position: relative; }
+#l-periodo::after {
+  content: ""; position: relative; width: 7px; height: 7px; border: solid var(--naranja-txt);
+  border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg);
+}
+#l-periodo:focus-within { outline: 2px solid var(--naranja-txt); outline-offset: 1px; }
+#l-mes { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 1; font-size: 1rem; }
+#l-ctl { margin-bottom: 6px; }
+#l-buscar { border-radius: 15px; }
+#l-filtros { border-radius: 15px; }
+#l-ctl[data-filtros="1"] #l-filtros { background-color: var(--s2); border-color: var(--naranja-txt); }
+#lista .mes-cab {
+  padding-right: 108px; padding-block: 7px; margin-top: 12px;
+  background: linear-gradient(90deg, transparent, var(--s2) 75%); border-radius: 0 13px 13px 0;
+}
+#lista .mes-cab:first-child { margin-top: 0; padding-block: 4px; }
+#lista .mes-cab:not(:first-child)::before { top: -12px; }
+#lista .mes-sierra {
+  position: absolute; right: 0; bottom: 0; max-height: 100%; width: 104px; border-radius: 0 12px 12px 0;
+  pointer-events: none;
+}
+#lista .mes-cota { color: var(--txt2); white-space: normal; }
+@media (max-width: 549px) {
+  #lista .mes-cab { padding-right: 88px; }
+  #lista .mes-sierra { width: 82px; }
+  #lista .mes-cab h3 { font-size: 1.07rem; }
+}
+@media (max-width: 369px) {
+  #lista .mes-cab { padding-right: 4px; }
+  #lista .mes-cota { margin-right: 60px; }
+  #lista .mes-sierra { width: 56px; }
+  #lista .mes-cab h3 { font-size: 1rem; }
+}
+html[data-efectos="todos"] .cuerpo[data-entra] #lista .mes-sierra { animation: pe-entra .4s ease-out backwards; }

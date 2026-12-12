@@ -23,6 +23,8 @@ Rama `rediseno/tercera-expedicion` a partir de la segunda expedición. El [PR 15
 
 **121**. El gráfico separa en tres columnas el último precio, la variación del periodo y la cantidad de compras. Las líneas de costo y máximo se identifican encima del trazado con sus tramas. Si no caben, tienen renglones distintos. La voz completa se conserva en el texto accesible. `node tests/tercera_precio.mjs` prueba los cuatro rangos, escala logarítmica, selección de un punto con flechas y separación real de las etiquetas en 320, 390 y 1440 px. Incluye el libro de mil compras. También pasaron las 27 comprobaciones del campamento 64.
 
+**122**. El selector de Movimientos se llena con los meses en los que hay actividad. Se conecta a las fechas inclusivas del filtro habitual y respeta tipo, orden, texto y etiqueta. Las viñetas indican la estación del calendario sin codificar rendimiento ni identidad. En `node tests/tercera_meses.mjs` la primera fila quedó a 171 px del título en 320, 173 px en 390 y 167 px en 1440. Se comprobó buscar sin coincidencias, limpiar y volver a la primera fila.
+
 ## Pendientes fuera del lote
 
 Se mantienen [las propuestas originales](segunda-expedicion.md) de narración del valle (109), postales de estación (110), primeros pasos del sendero (111), transición entre cumbres (112), segundo toque (115), escrituras interrumpidas (116), dispositivos físicos (117) y mantenimiento de la imagen (119).
