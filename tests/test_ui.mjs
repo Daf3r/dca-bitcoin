@@ -140,10 +140,12 @@ const sinTapar = (p) => p.evaluate(() => {
   // «Salir de pantalla grande» solo se ve tras mover el ratón (opacidad 0 en reposo), pero su sitio es fijo: no cuenta `vis`.
   const salir = document.getElementById('tv-salir').getBoundingClientRect();
   const visitas = document.getElementById('tv-visitas').getBoundingClientRect();
+  const album = document.getElementById('tv-album').getBoundingClientRect();
   const cruza = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
   const fallos = [];
   for (const [i, t] of tarjetas.entries()) {
     if (cruza(t.r, visitas)) fallos.push(`${t.id} sobre «Modo visitas»`);
+    if (cruza(t.r, album)) fallos.push(`${t.id} sobre «Álbum»`);
     if (cruza(t.r, salir)) fallos.push(`${t.id} sobre «Salir de pantalla grande»`);
     if (pts.some(([x, y]) => x > t.r.left - 6 && x < t.r.right + 6 && y > t.r.top - 6 && y < t.r.bottom + 6)) fallos.push(`${t.id} sobre el sendero`);
     if (marcas.some((r) => cruza(t.r, r))) fallos.push(`${t.id} sobre «Tú», un rótulo o un hito`);
@@ -292,6 +294,7 @@ const PESOS = [
   ['campamento 82: el almanaque y la medianoche', 20],
   ['campamento 85: el observatorio', 23],
   ['campamento 86: entrada y privacidad', 32],
+  ['campamento 89: el álbum de la sala', 25],
   ['campamento 78: días en la orilla', 18],
   ['campamento 83: mapa de metas', 18],
   ['campamento 83: cumbres compartidas', 23],
@@ -12875,6 +12878,92 @@ try {
         eq(consola,[], '86 · sin errores en la entrada ni en la cubierta');
         await ctx.close();
       }
+    } finally { srv.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 89: el álbum de la sala
+  await bloque(async () => {
+    const srv = await servidor('anio');
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, LECTOR, {
+        pestanas: true, hora: 20, viewport: { width: 1280, height: 720 }, isMobile:false, hasTouch:false, deviceScaleFactor:1,
+      }, () => {
+        localStorage.setItem('libro.avisos.preguntado', '1');
+        localStorage.setItem('libro.efectos', 'ninguno');
+      });
+      for (let i=0;i<4 && await p.locator('dialog[open]').count();i++) await p.keyboard.press('Escape');
+      const estado = () => p.evaluate(() => {
+        const el = (k) => document.getElementById(k);
+        const d = document.documentElement.dataset;
+        return {
+          tv:d.tv, sala:d.sala, pausa:'salaPausa' in d, foco:document.activeElement.id, mando:!el('tv-mando').hidden,
+          titulo:el('tvm-t').textContent, pagina:el('tvm-cuenta').textContent, dibujo:el('tvm-lienzo').dataset.vh,
+          lienzo:el('tvm-lienzo').childElementCount, visible:!el('tv-marco').hidden, noche:!el('tv-noche').hidden,
+        };
+      });
+      const tecla = async (k) => { await p.keyboard.press(k); return estado(); };
+      // Fuera de la ventana de las :05. El reloj solo cambia en esta pestaña.
+      await p.clock.setFixedTime(new Date('2026-12-12T23:59:00Z'));
+      await p.evaluate(async () => {
+        window.tele = await import(document.querySelector('link[href^="/tv.js"]').href);
+        await window.tele.entrarTV({ pantallaCompleta: false });
+      });
+      ok(!(await estado()).mando, '89·2 el mando se guarda hasta abrir el álbum');
+      const primero = await tecla('ArrowRight');
+      ok(primero.sala === 'album' && primero.mando && primero.titulo.startsWith('El valle en ') && primero.pagina.startsWith('1 / '), '89·2 flecha derecha abre la última postal');
+      eq(await p.locator('#tvm-lienzo [id^="po-"]').count(), 0, '89·2 los degradados no comparten id con Historia');
+      ok((await tecla('Enter')).pausa, '89·2 Intro pausa');
+      const segundo = await tecla('ArrowRight');
+      ok(segundo.dibujo !== 'postal' && segundo.pausa && segundo.pagina.startsWith('2 / '), '89·2 conserva la pausa y pasa de la postal al dibujo');
+      eq((await tecla('ArrowLeft')).titulo, primero.titulo, '89·2 la flecha izquierda vuelve al mismo año');
+      const ultima = await tecla('ArrowLeft');
+      eq(ultima.titulo, 'La hora azul', '89·3 la vuelta termina en el kiosco');
+      ok(await p.locator('#tvm-lienzo .sl-vela').count() >= 3, '89·3 encendidos los faroles');
+      eq(await p.locator('#tvm-lienzo .sl-puerta').evaluate(e => e.getAnimations().length), 0, '89·3 con efectos desactivados el puesto ya cerró');
+      const vuelve = await tecla('Escape');
+      ok(vuelve.tv && !vuelve.sala && !vuelve.visible && !vuelve.lienzo && vuelve.foco === 'tv-album', '89·2 Esc deja la tele, vacía el dibujo y devuelve el foco');
+      await p.click('#tv-album');
+      await p.click('#tvm-next');
+      eq((await estado()).titulo, segundo.titulo, '89·2 la pantalla táctil pasa páginas');
+      await p.click('#tvm-prev');
+      await p.click('#tvm-pausa');
+      ok((await estado()).pausa && (await estado()).titulo===primero.titulo, '89·2 pausa y vuelta por botón');
+      await p.click('#tvm-volver');
+      await tecla('ArrowRight');
+      await tecla('Enter');
+      await p.evaluate(async () => {
+        const { S } = await import(document.querySelector('link[href^="/estado.js"]').href);
+        S.compras = [...S.compras];
+        window.tele.pintarTV();
+      });
+      ok(!(await estado()).sala && !await p.textContent('#tvm-desc'), '89·5 una actualización retira la página anterior, aun en pausa');
+      await p.clock.setFixedTime(new Date('2026-12-13T00:01:08Z'));
+      const hora = async h => {
+        await p.evaluate(v => { localStorage.setItem('libro.hora',String(v)); window.tele.latir(); }, h);
+        return estado();
+      };
+      const azul = await hora(18+1/60);
+      ok(azul.sala === 'plaza' && !azul.mando && azul.titulo===ultima.titulo, '89·3 el kiosco cierra al terminar la tarde');
+      ok((await tecla('ArrowRight')).mando, '89·2 tomar el mando durante la escena');
+      await p.evaluate(() => window.tele.fiestaTV(85000,110000,25000));
+      ok(!(await estado()).sala && await p.isVisible('#tv-fiesta'), '89·2 la llegada de una compra tiene prioridad');
+      await p.evaluate(() => { document.getElementById('tv-fiesta').hidden = true; });
+      ok(!(await hora(18+1/60)).sala,'89·3 una sola vez por tarde');
+      await hora(22);
+      await tecla('ArrowLeft');
+      await tecla('Enter');
+      const dormida = await hora(23);
+      ok(!dormida.sala && !dormida.visible && dormida.noche && !dormida.lienzo, '89·5 el descanso cierra hasta un álbum en pausa');
+      await p.clock.setFixedTime(new Date('2026-12-13T06:02:00Z'));
+      ok((await hora(0)).noche,'89·5 medianoche en El Salvador');
+      await hora(5);
+      await p.waitForSelector('#tv-noche', {state:'hidden'});
+      ok(!(await estado()).sala && !(await estado()).noche, '89·5 al amanecer vuelve el valle');
+      await tecla('ArrowLeft');
+      await p.click('#tvm-volver');
+      ok(!(await tecla('Escape')).tv,'89·5 salir de la pantalla grande');
+      eq(consola.filter(x => !/503/.test(x)), [],'89 consola limpia');
+      await ctx.close();
     } finally { srv.parar(); }
   });
 

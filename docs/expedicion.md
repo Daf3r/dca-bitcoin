@@ -10,9 +10,9 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 **250 de 250 ideas tienen una primera versión visible (100 %)**. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [Todo el libro](campamentos/86-todo-el-libro.md). Nueva entrada, hojas de movimientos, menús, privacidad y los cinco papeles del 90.
+**Última entrega de la app** · [El valle en la sala](campamentos/89-el-valle-en-la-sala.md). Mando del álbum, la hora azul y pruebas de lectura y reanudación.
 
-**Siguiente recorrido** · La ampliación del mando de la sala y la prueba de resistencia del 88.
+**Siguiente recorrido** · Los recuerdos del 91 y la verificación de la rama del 88.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -373,10 +373,10 @@ Estas tres rutas surgieron en el recorrido de los campamentos 77 y 84. Tienen su
 Partir del [modo TV](campamentos/21b-tele-de-la-sala.md) y [sus encuadres](campamentos/24-pulido-final-a-tele.md). Ya hay reloj, descanso, dibujos, camino de bloques, atardecer y desplazamiento para proteger el panel. Reutilizar el ciclo de `tv.js` y el ajuste de movimiento.
 
 - [x] TV1 · Visitas. Una opción sin nombres, saldos, alturas personales ni avisos de compra. Mantenerla al recargar y durante el descanso.
-- [ ] TV2 · Mando. Recorrer los dibujos y las postales de Historia con flechas, pausar con Intro y volver con Escape. Mostrar la ayuda solo al tocar el mando.
-- [ ] TV3 · Hora azul. Los osos cierran el kiosco y encienden faroles al terminar el atardecer. Con la animación desactivada mostrar la escena final.
-- [ ] TV4 · Lectura desde el sofá. Medir márgenes, contraste, distancia y movimiento de las cifras en 720p, 1080p y 4K. Verificar que nada invada la cumbre.
-- [ ] TV5 · Una noche encendida. Comprobar memoria, reanudación, reconexión y salida del modo TV después de varias rotaciones del marco y del cambio de día.
+- [x] TV2 · Mando. Recorrer los dibujos y las postales de Historia con flechas, pausar con Intro y volver con Escape. Mostrar la ayuda solo al tocar el mando.
+- [x] TV3 · Hora azul. Los osos cierran el kiosco y encienden faroles al terminar el atardecer. Con la animación desactivada mostrar la escena final.
+- [x] TV4 · Lectura desde el sofá. Medir márgenes, contraste, distancia y movimiento de las cifras en 720p, 1080p y 4K. Verificar que nada invada la cumbre.
+- [x] TV5 · Una noche encendida. Comprobar memoria, reanudación, reconexión y salida del modo TV después de varias rotaciones del marco y del cambio de día.
 
 **Salida** · Recorrer una tarde, la madrugada y el amanecer con un mando o su equivalente por teclado. Revisar fotogramas de cada transición con visitas activas. Comparar el consumo con la misma tele sin álbum.
 
@@ -459,3 +459,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 12 dic 2026 · [Cierre del 82](campamentos/82-almanaque.md). Se recorre el año desde Historia o la plaza. Las fechas familiares se calculan desde el libro. El halving depende del bloque del nodo. 233/250 (+15). Van 14 originales cerrados, 2 en curso y 1 por iniciar.
 - 12 dic 2026 · [Cierre del 85](campamentos/85-observatorio.md). Diez ideas y E3. Se conciliaron los 365 saldos de un CSV de prueba y se contrastaron el simulador y la custodia con cuentas manuales. 243/250 (+10). Van 15 originales cerrados, 2 en curso y 0 por iniciar.
 - 12 dic 2026 · [Cierre del 86 y del 90](campamentos/86-todo-el-libro.md). La cubierta oculta el libro al instante. La primera compra y la importación tienen acciones distintas. La entrada y los menús se adaptan al teclado, tema y tamaño de letra. Se suman los osos O2 a O5. 250/250 (+7). Van 16 originales cerrados, 1 en curso y 0 por iniciar.
+- 12 dic 2026 · [Ampliación 89](campamentos/89-el-valle-en-la-sala.md). TV2–TV5. Álbum de postales y dibujos con mando, kiosco al anochecer, pruebas a 720p, 1080p y 4K y noche simulada. Los 89 y 90 tienen sus cinco apartados. En el 91 faltan R4 y R5. Se mantienen 16 de 17 originales y 250 de 250 ideas.

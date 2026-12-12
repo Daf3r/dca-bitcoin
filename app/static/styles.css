@@ -5377,6 +5377,25 @@ html[data-cielo="noche"] .v-farol-hito .fi-halo, html[data-cielo="atardecer"] .v
      noche (Nochebuena, lluvia, el anochecer), de 37 a 19 en una tarde de lluvia y 15 de día. Mientras la tele duerme (23:00–5:00) la escena, tapada, se pausa.
      La fiesta de un hito (unos segundos) va aparte, como en el teléfono. */
 html[data-tv] :is(.estrella, .lago-reflejo, .pp-bandera) { animation: none !important; }
+/* A distancia, un movimiento para cada conjunto de luces y un primer
+   plano de brisa. Se conservan el tren con su vapor, la corriente,
+   el sendero, la familia y las acciones del director. */
+html[data-tv] #montana :is(.aurora-cinta, .yo-nav, .v-pf-0, .v-pf-1,
+    .v-pp-zacate, .v-pp-zacate-l, .brisa-0, .brisa-2, .brisa-hojas path, .v-fronda-sol,
+    .cuerno-destello, .collado-vapor, .vapor + .vapor, .niebla-b, .sombra-viajera) { animation: none !important; }
+html[data-tv][data-efectos="todos"][data-cielo="noche"] .aurora {
+  transform-box: fill-box; transform-origin: center; animation: aurora-mece 23s -6s ease-in-out infinite alternate;
+}
+html[data-tv][data-efectos="todos"] .yo-guirnalda {
+  transform-box: fill-box; transform-origin: center; animation: nav-gira 10s linear infinite;
+}
+html[data-tv] #montana :is(.nube.n1, .nube.n3) { animation-play-state: paused !important; }
+/* Una bocanada por chimenea y un pétalo en primer plano bastan en la
+   tele. El cambio de estado de las marcas lo cuenta la subida del oso. */
+html[data-tv] #montana :is(.v-hu-1, .v-hu-2, .petalo:nth-child(n+2), .v-pis:not(.v-pis-0, .v-pis-1)) { animation: none !important; }
+html[data-tv] #montana .etapa-tick { transition: none; }
+html[data-tv][data-mueve="luciernagas"] #montana :is(.v-espigas, .lago-luz, .abanico-sol) { animation: none !important; }
+html[data-tv][data-cohetes] #montana :is(.chispa:nth-child(even), .chispa:first-child, .lu, .lu-v, .lago-onda) { animation: none !important; }
 html[data-tv] :is(.lu:not(.lu-1, .lu-2), .farol .humo, .gota .lluvia-fina) { display: none !important; }
 html[data-tv-duerme] .montana * { animation-play-state: paused !important; }
 /* - La deriva contra el quemado (tv.js: `derivar`, lib.js: `derivaTele`): el saldo y la cabecera se corren hasta 12 px cada 10 minutos,
@@ -8816,4 +8835,68 @@ body[data-mant="1"] :is(#l-iniciar,#l-importar) { display: none; }
   #dh-vistas button { min-width: 5.5em; }
   .historia-pg #dh-v-linea:not([hidden]), .historia-pg .dh-objeto:not([hidden]) { display: block; }
   .dh-bosque:not([open]) { margin-bottom: 0; }
+}
+
+/* 89 · El álbum desde el sofá. La ayuda aparece al tomar el mando. */
+html[data-tv] #tv-album {
+  left: 50%; right: auto; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+#tv-album svg, #tv-mando svg { width: 1.24em; height: 1.24em; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; stroke: currentColor; fill: none; flex: none; }
+html[data-tv][data-sala] #tv-album { display: none; }
+html[data-tv][data-sala] #tv-marco { transition-duration: .23s; }
+html[data-tv][data-sala] #tvm-lienzo { min-width: 0; max-width: 100%; }
+html[data-tv][data-sala] #tvm-lienzo :is(.po-lamina,.sl-kiosco) { aspect-ratio: 420/224; width: 100%; height: auto; }
+html[data-tv][data-sala] #tvm-lienzo .sl-kiosco { aspect-ratio: 720/420; }
+html[data-tv][data-sala] #tvm-lienzo .oso-oreja { transform-box: fill-box; transform-origin: 50% 90%; }
+html[data-tv][data-sala-arte] #tvm-lienzo { align-self: center; aspect-ratio: auto; border: 0; overflow: hidden; border-radius: 1.4rem; box-shadow: 0 1em 3em #00172336; }
+html[data-sala] #tvm-lienzo > svg svg { width: revert; height: revert; animation: none; }
+html[data-tv][data-sala] .tvm-txt { max-width: 33rem; align-self: center; }
+html[data-tv][data-sala] .tvm-t { font-size: clamp(1.7rem,3.35vw,3.8rem); }
+html[data-tv][data-sala] .tvm-desc { font-size: clamp(1rem,1.48vw,1.46rem); line-height: 1.38; text-wrap: balance; }
+html[data-tv][data-sala] .tvm-k { font-size: clamp(.78rem,1.1vw,1.12rem); }
+#tv-mando {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .45em;
+  font-size: clamp(.89rem,1.13vw,1.25rem); margin-top: 1.5em; pointer-events: auto;
+}
+#tv-mando button {
+  min-height: var(--toque); min-width: var(--toque); padding: 6px 10px; color: var(--txt);
+  border-radius: 1em; border: 0; background: var(--s2); font-weight: 620; display: grid; place-items: center;
+}
+#tv-mando #tvm-pausa { background: var(--txt); color: var(--fondo); min-width: 6em; }
+#tv-mando #tvm-cuenta { font-variant-numeric: tabular-nums; font-weight: 670; margin-right: .25em; }
+#tv-mando #tvm-volver { background: transparent; color: var(--naranja-txt); }
+#tv-mando small { display: flex; flex-wrap: wrap; gap: .6em 1.15em; color: var(--txt2); flex-basis: 100%; font-size: .9em; line-height: 1.45; margin-top: .65em; }
+#tv-mando kbd { padding: .04em .32em; border: 1px solid currentColor; border-radius: .37em; font: inherit; font-weight: 600; }
+#tv-mando button:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
+html[data-tv][data-sala] .tvm-lienzo > svg { max-height: 69svh; }
+html[data-sala] #montana *, html[data-sala-pausa] #tv-marco *, html[data-sala-pausa] #tv-marco *::after { animation-play-state: paused !important; }
+html[data-sala-pausa] .tvm-tiempo { background: var(--s3); }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] .sl-puerta { transform-origin: 270px 143px; animation: sl-cerrar 4.2s 1.5s ease-in-out backwards; }
+  html[data-efectos="todos"] .sl-vela { animation: sl-luz 2s 5.2s ease-out backwards; }
+}
+@keyframes sl-cerrar { from { transform: scaleY(.03); } }
+@keyframes sl-luz { from { opacity: .09; } 40% { opacity: .93; } 58% { opacity: .69; } }
+@media (min-aspect-ratio: 6/5) and (min-width: 920px) {
+  html[data-tv][data-sala-arte] #tv-marco:not([hidden]) { grid-template-columns: minmax(0,52vw) minmax(0,30vw); padding-inline: 6vw; gap: 5vw; }
+}
+@media (max-width: 840px) {
+  html[data-tv] #tv-album { left: 16px; transform: none; bottom: calc(28px + var(--toque)); }
+  #tv-mando small { display: none; }
+}
+@media (max-width: 540px) {
+  html[data-tv] #tv-album { bottom: calc(40px + 2 * var(--toque)); }
+  html[data-tv][data-sala] .tv-salir { display: none; }
+  html[data-tv][data-sala] #tv-marco:not([hidden]) { padding: 18px; gap: 18px; grid-template-columns: 1fr; align-content: center; }
+  html[data-tv][data-sala] .tvm-lienzo > svg { max-height: 35svh; }
+  html[data-tv][data-sala] .tvm-t { margin-bottom: .25em; }
+  html[data-tv][data-sala] .tvm-desc { font-size: .92rem; }
+  #tv-mando { margin-top: .6em; }
+}
+@media (max-height: 540px) {
+  html[data-tv][data-sala] .tv-salir { display: none; }
+  html[data-tv][data-sala] #tv-marco:not([hidden]) { padding: 12px; gap: 14px; grid-template-columns: minmax(0,2fr) minmax(0,3fr); }
+  html[data-tv][data-sala] .tvm-desc { font-size: .92rem; }
+  html[data-tv][data-sala] .tvm-k, #tv-mando small { display: none; }
+  #tv-mando { margin-top: .65em; }
 }
