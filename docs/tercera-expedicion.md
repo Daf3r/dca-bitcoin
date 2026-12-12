@@ -27,6 +27,8 @@ Rama `rediseno/tercera-expedicion` a partir de la segunda expedición. El [PR 15
 
 **123**. La postal y el año abren Historia. Las cifras generales quedan después del álbum. El retrato de «Elegir oso» sigue al cronista y al pañuelo guardados. `node tests/tercera_pasos.mjs` comprueba el cambio con ambos perfiles. Las 54 comprobaciones de «campamento 84» pasaron al repetirlo aislado. En la primera ejecución, con varios navegadores en paralelo, el libro simulado en memoria fue reemplazado por los doce meses de la muestra durante la prueba de los tres pinos.
 
+**108**. En Historia, abrir el bosque y elegir «Comparar años». Se necesita un álbum con al menos dos años. Cada pino corresponde a un mes con compras, con la misma escala para ambos años. La construcción conserva la última fase alcanzada hacia la cumbre actual del libro. No consulta las metas personales. La tabla distingue los meses por venir de los meses sin compras. «Sin cifras» oculta las fechas, los importes y el fondo del libro. Las siluetas siguen reflejando actividad relativa, por lo que esta opción no sustituye al modo discreto. El separador, los tres botones y la tabla dan tres formas de leerlo. `node tests/tercera_bosques.mjs` verifica el teclado, la limpieza al cerrar y nueve estados con axe.
+
 ## Pendientes fuera del lote
 
 Se mantienen [las propuestas originales](segunda-expedicion.md) de narración del valle (109), postales de estación (110), primeros pasos del sendero (111), transición entre cumbres (112), segundo toque (115), escrituras interrumpidas (116), dispositivos físicos (117) y mantenimiento de la imagen (119).

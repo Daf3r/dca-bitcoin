@@ -1,6 +1,6 @@
-import { aniosTronco, bosqueDelAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
+import { aniosTronco, bosqueDelAnio, refugiosPorAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
 import { constelacion, estratos, manta, mantaPrimer, partitura as dibujarPartitura, torre, tronco } from './arte-historia.js';
-import { claroDelBosque, postal } from './arte-postal.js';
+import { claroDelBosque, panoramaBosque, postal } from './arte-postal.js';
 import { abrirCarta } from './capsulas.js';
 import { abrirAnuario, elegirCronista, preferenciaCronista } from './anuario.js';
 import { certificado, lacre, selloSemana } from './arte-sellos.js';
@@ -455,7 +455,9 @@ export function retomarAlbum() {
 }
 function abrirAlbum(anios) {
   const anterior = album[pagina]?.anio;
+  if (bosques.open) bosques.close();
   album = anios;
+  $('dh-comparar').hidden = album.length < 2;
   actualizarMarca();
   dias = diasDeCompra(R.items);
   $('dh-album').hidden = !album.length;
@@ -533,6 +535,98 @@ function pintarPostal() {
 // El bosque se construye solo al desplegarlo. La altura describe las
 // compras del mes, nunca el saldo. El mes aún en curso también cuenta.
 const pinos = $('dh-pinos');
+const bosques = $('d-bosques'), regla = $('db-regla'), sinCifras = $('db-sin');
+const antes = $('db-antes'), despues = $('db-despues');
+const sinValores = () => sinCifras.getAttribute('aria-pressed') === 'true';
+const obras = ['Tienda base', 'Cerca', 'Cabaña', 'Faroles', 'Monumento'];
+
+// Los años sin movimiento conservan la construcción del último año activo.
+// Misma cumbre y misma escala en las dos láminas. Nunca se usa la meta privada.
+function pintarBosques() {
+  const refugios = refugiosPorAnio(R.items, R.meta);
+  const fichas = [antes, despues].map(selector => {
+    const anio = Number(selector.value);
+    const fase = refugios.findLast(f => Number(f.anio) <= anio)?.fase ?? 0;
+    return { anio, fase, meses: bosqueDelAnio(anio, dias.get(anio) ?? []) };
+  });
+  const tope = Math.max(1, ...fichas.flatMap(a => a.meses.map(m => m.sats)));
+  $('db-dibujos').innerHTML = fichas.map((a, i) => panoramaBosque(a.meses, tope, a.fase, i === 1)).join('');
+  const sin = sinValores();
+  $('db-opciones').hidden = sin;
+  $('db-izq').textContent = sin ? 'Antes' : antes.value;
+  $('db-der').textContent = sin ? 'Después' : despues.value;
+  $('db-fases').textContent = sin ? 'El refugio conserva las etapas alcanzadas.' :
+    'Refugio hacia ' + nombreHito(R.meta) + (R.meta < 1e8 ? ' sats' : '') + '. La altura de los pinos indica los sats comprados.';
+  const filas = [nodo('tr'), ...MES_CORTO.map(() => nodo('tr'))];
+  for (const [i, fila] of filas.entries()) {
+    const encabezado = nodo('th', null, i ? MES_CORTO[i - 1] : 'Refugio');
+    encabezado.scope = 'row';
+    fila.append(encabezado);
+    for (const a of fichas) {
+      const m = a.meses[i - 1];
+      const texto = !i ? obras[a.fase] : !m ? 'Por venir' : !m.ultima ? 'Sin compras' : sin ? 'Con compras' : entero(m.sats) + ' sats';
+      fila.append(nodo('td', null, texto));
+    }
+  }
+  $('db-filas').replaceChildren(...filas);
+  situarCorte();
+}
+
+// En un arrastre solo cambian el recorte y la posición de la guía.
+function situarCorte() {
+  const p = regla.valueAsNumber;
+  $('db-paisaje').style.setProperty('--corte', p + '%');
+  const izq = sinValores() ? 'Antes' : antes.value, der = sinValores() ? 'Después' : despues.value;
+  regla.setAttribute('aria-valuetext', p === 0 ? der : p === 100 ? izq : `${izq} al ${p} %, ${der} al ${100 - p} %`);
+  for (const b of $('db-mandos').children) b.setAttribute('aria-pressed', String(Number(b.dataset.pos) === p));
+}
+function elegirBosques(izq, der) {
+  const anios = album.map(a => a.anio);
+  // No se ofrecen combinaciones repetidas ni invertidas.
+  antes.replaceChildren(...anios.filter(a => a < der).map(a => new Option(String(a), String(a))));
+  despues.replaceChildren(...anios.filter(a => a > izq).map(a => new Option(String(a), String(a))));
+  antes.value = String(izq);
+  despues.value = String(der);
+  pintarBosques();
+}
+$('dh-comparar').addEventListener('click', () => {
+  if (album.length < 2) return;
+  const fin = Math.max(1, pagina);
+  regla.value = '50';
+  sinCifras.setAttribute('aria-pressed', 'false');
+  $('db-lista').setAttribute('aria-expanded', 'false');
+  $('db-datos').hidden = true;
+  $('db-oso').innerHTML = pose('mochila', { tam: 64, plantar: false });
+  $('db-calendario').replaceChildren(...MES_CORTO.map(mes => nodo('span', null, mes)));
+  elegirBosques(album[fin - 1].anio, album[fin].anio);
+  bosques.showModal();
+  bosques.scrollTop = 0;
+});
+for (const s of [antes, despues]) s.addEventListener('change', () => elegirBosques(Number(antes.value), Number(despues.value)));
+regla.addEventListener('input', situarCorte);
+$('db-mandos').addEventListener('click', e => {
+  const boton = e.target.closest('button[data-pos]');
+  if (!boton) return;
+  regla.value = boton.dataset.pos;
+  situarCorte();
+});
+sinCifras.addEventListener('click', () => {
+  sinCifras.setAttribute('aria-pressed', String(!sinValores()));
+  pintarBosques();
+});
+$('db-lista').addEventListener('click', () => {
+  const lista = $('db-datos');
+  lista.hidden = !lista.hidden;
+  $('db-lista').setAttribute('aria-expanded', String(!lista.hidden));
+  if (!lista.hidden) lista.scrollIntoView({ block: 'nearest', behavior: reducido() ? 'instant' : 'smooth' });
+});
+$('db-cerrar').addEventListener('click', () => bosques.close());
+bosques.addEventListener('close', () => {
+  if (bosques.open) return;
+  for (const id of ['db-dibujos','db-oso','db-calendario','db-filas','db-antes','db-despues','db-izq','db-der','db-fases']) $(id).replaceChildren();
+  regla.removeAttribute('aria-valuetext');
+});
+
 function vaciarBosque() {
   mesesAlbum = [];
   $('dh-mes').textContent = '';

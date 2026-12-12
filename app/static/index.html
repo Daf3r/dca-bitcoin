@@ -737,7 +737,10 @@
             <svg viewBox="0 0 36 28" width="36" height="28" aria-hidden="true"><path d="M1 24l5-8H3L9 6l6 10h-3l5 8ZM19 24l6-10h-3l6-10 6 10h-3l5 10Z" fill="#4a9b86"/><path d="M7 26l7-11h-4l8-14 8 14h-4l7 11Z" fill="currentColor"/><path d="M17 15h2v13h-2Z" fill="#efa54d"/></svg>
             <span id="dh-bosque-t">El bosque del año</span>
           </summary>
-          <p id="dh-bosque-d">Cada pino crece con los sats comprados ese mes. Elige uno para volver a su última compra.</p>
+          <div class="dh-mirador">
+            <p id="dh-bosque-d">Cada pino crece con los sats del mes. Tócalo para ver la última compra.</p>
+            <button type="button" id="dh-comparar" class="secundario" aria-haspopup="dialog" hidden>Comparar años</button>
+          </div>
           <div id="dh-pinos" role="group" aria-labelledby="dh-bosque-t" aria-describedby="dh-bosque-d"></div>
           <p id="dh-mes" role="status" aria-atomic="true"></p>
         </details>
@@ -1571,6 +1574,44 @@
       <h3>Primeras llegadas</h3>
       <ol id="ru-huellas"></ol>
     </section>
+  </div>
+</dialog>
+
+<dialog id="d-bosques" aria-labelledby="db-t">
+  <header>
+    <h2 id="db-t">Dos años en el valle</h2>
+    <button class="enlace" type="button" id="db-cerrar" autofocus>Cerrar</button>
+  </header>
+  <div class="db-dentro">
+    <div id="db-opciones">
+      <label>Antes <select id="db-antes"></select></label>
+      <label>Después <select id="db-despues"></select></label>
+    </div>
+    <div id="db-paisaje">
+      <div id="db-dibujos" aria-hidden="true"></div>
+      <span id="db-oso" aria-hidden="true"></span>
+      <div id="db-corte" aria-hidden="true"><i></i></div>
+      <input id="db-regla" type="range" min="0" max="100" value="50" aria-label="Separador entre los dos años" aria-describedby="db-leyenda">
+    </div>
+    <div id="db-calendario" aria-hidden="true"></div>
+    <div id="db-mandos">
+      <button type="button" data-pos="100">Antes</button>
+      <button type="button" data-pos="50">Ambos</button>
+      <button type="button" data-pos="0">Después</button>
+    </div>
+    <p id="db-leyenda">Desliza el separador. Cada pino representa un mes con compras.</p>
+    <div id="db-detalle">
+      <button class="enlace" id="db-lista" type="button" aria-controls="db-datos" aria-expanded="false">Por mes</button>
+      <button id="db-sin" type="button" aria-pressed="false">Sin cifras</button>
+    </div>
+    <div id="db-datos" hidden>
+      <p id="db-fases"></p>
+      <table>
+        <caption class="sr">Compras mensuales y estado del refugio</caption>
+        <thead><tr><th scope="col">Mes</th><th scope="col" id="db-izq"></th><th scope="col" id="db-der"></th></tr></thead>
+        <tbody id="db-filas"></tbody>
+      </table>
+    </div>
   </div>
 </dialog>
 
