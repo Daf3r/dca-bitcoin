@@ -150,6 +150,15 @@ jobs:
         run: |
           node tests/quinta_filtros.mjs
           node tests/quinta_cierre.mjs
+      - name: Comparador de informes sin conexión
+        if: matrix.parte == '3/3'
+        run: node tests/quinta_comparador.mjs
+      - name: Sexta expedición · Portada, fechas y encabezados
+        if: matrix.parte == '2/3'
+        run: |
+          node tests/sexta_portada.mjs
+          node tests/sexta_fechas.mjs
+          node tests/sexta_lector.mjs
       - name: Subir los registros de cada sexta parte
         if: always()
         uses: actions/upload-artifact@v4
