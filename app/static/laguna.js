@@ -47,6 +47,7 @@ function peces(x, y, k) {
   return `<g transform="translate(${x} ${y}) scale(${k})">
     <path class="lago-banco" d="M-9-3Q-5-7 2-3L5-5V-1L2-3Q-5 1-9-3ZM5 1Q9-2 13 1L16-1V3L13 1Q9 4 5 1Z"/>
     <ellipse class="lago-anillo" rx="9" ry="2.1"/>
+    <path class="lago-ave" fill="#0d3349" d="M-15-5Q-5-7 0-2Q5-7 15-5L3 0L1 2L-5 1L-2-1Z"/>
     <g class="lago-salto">
       <g class="lago-pez">
         <path fill="#e66c39" stroke="#703737" stroke-width=".9" d="M-4-1L-9-5L-8 0L-9 4L-4 1Q1 6 8 0Q7-3 3-4L-1-6L-1-4Z"/>

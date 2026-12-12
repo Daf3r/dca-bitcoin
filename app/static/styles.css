@@ -9074,3 +9074,30 @@ html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87c
 @keyframes pu-reparto { from { translate:-108px 12px; } to { translate:0 0; } }
 @keyframes pu-estacion { from { translate:-155px 0; } to { translate:0 0; } }
 @keyframes pu-escampa { 0% { translate:-46px 0; } 50% { translate:-23px 7px; } 100% { translate:0 0; } }
+
+/* 97 · Un vuelo sustituye al anillo. Las dos siluetas nadan en un
+   único trazo con los mismos comandos a ambos lados del encuentro. */
+.lago-ave { display:none; }
+#m-laguna[data-bandada] .lago-anillo { display:none; animation:none; }
+#m-laguna[data-bandada]:not([data-salto]) .lago-ave { display:inline; opacity:.45; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero],[data-tv]) #m-laguna[data-bandada] .lago-ave { animation: ave-pasa 8s linear infinite; }
+  html[data-efectos="todos"]:not([data-ligero],[data-tv]) #m-laguna[data-bandada] .lago-banco { animation: peces-refugio 8s ease-in-out infinite; }
+  html[data-efectos="todos"]:not([data-ligero]) #d-fauna[open] .fa-pez-a { animation: fa-huye 4.5s ease-in-out both; }
+  html[data-efectos="todos"]:not([data-ligero]) #d-fauna[open] .fa-pez-b { animation: fa-huye 4.5s ease-in-out .08s both; --huir:14px; }
+  html[data-efectos="todos"]:not([data-ligero]) #d-fauna[open] .fa-paso { animation: ave-pasa 4.5s linear both; }
+  html[data-efectos="todos"]:not([data-ligero]) #d-fauna[open] .fa-polen { animation: fa-polen 2.8s .6s ease-out both; }
+}
+@keyframes ave-pasa {
+  0%,20% { opacity:0; translate:-43px 1px; }
+  30% { opacity:.45; } 43% { opacity:.64; }
+  55%,100% { opacity:0; translate:32px -3px; }
+}
+@keyframes peces-refugio {
+  0%,36%,84%,100% { d:path("M-9-3Q-5-7 2-3L5-5V-1L2-3Q-5 1-9-3ZM5 1Q9-2 13 1L16-1V3L13 1Q9 4 5 1Z"); }
+  46%,53% { d:path("M-39-1Q-35-5-28-1L-25-3V1L-28-1Q-35 3-39-1ZM14 3Q18 0 22 3L25 1V5L22 3Q18 6 14 3Z"); }
+}
+@keyframes fa-huye { 0%,35%,100% { translate:0; } 48%,65% { translate:var(--huir,-14px) 1px; } }
+@keyframes fa-polen { from { translate:0; opacity:0; } 30% { opacity:1; } to { translate:14px -22px; opacity:0; } }
+html:is([data-escena-fuera],[data-reposo]) #m-laguna *,
+body:has(#d-fauna[open]) #m-laguna * { animation-play-state:paused !important; }

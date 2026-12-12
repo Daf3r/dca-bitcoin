@@ -34,3 +34,7 @@ Revisión de las tres siluetas en la plaza y de la familia sobre la nieve a 390 
 ## 96 · Un día en el pueblo
 
 Con el libro de prueba del martes se siguió el horno a las 5, la bicicleta a las 6:30 y la entrega en la plaza a las 8. La primera revisión detectó el pelaje sin color fuera de la montaña y dos siluetas superpuestas. Se ajustaron la paleta y el trayecto hacia el primer plano. Al volver a la pestaña se consulta el turno de la plaza o del mercado, sin tocar el formulario de casa. El lunes el panadero descansa. El tren usa el aviso de un nuevo bloque verificado por la misma lógica que la campana, sin consultas adicionales. Si ya está cruzando conserva su marcha. La prueba de navegador simuló el aviso durante la espera y durante el cruce SVG.
+
+## 97 · Los vecinos del bosque
+
+En la orilla, si hay margen de movimiento, la sombra de los pericos sustituye al anillo del agua y separa las dos siluetas del banco. En el cuaderno queda una ilustración quieta equivalente. El colibrí, la abeja y la mariposa levantan polen. Con la hora fija en 13:00 del 10 de marzo, se anotó la bandada y se volvió a abrir la ficha. Quedó una sola entrada en el dispositivo. Se comprobó la pausa del agua con el cuaderno abierto y el relevo por el tecolote a las 21:00.

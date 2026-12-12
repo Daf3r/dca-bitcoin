@@ -1,6 +1,6 @@
 # Segunda expedición · Del 93 al 107
 
-**4 de 15 cerrados · 11 pendientes.** La [primera expedición](expedicion.md) terminó los campamentos 72–92 y se entrega en el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154). Esta etapa incluye las correcciones hasta `2a3a6b1` en `rediseno/segunda-expedicion`. Los cambios de esta rama quedan fuera del PR.
+**5 de 15 cerrados · 10 pendientes.** La [primera expedición](expedicion.md) terminó los campamentos 72–92 y se entrega en el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154). Esta etapa incluye las correcciones hasta `2a3a6b1` en `rediseno/segunda-expedicion`. Los cambios de esta rama quedan fuera del PR.
 
 La prueba de cada idea empieza en el tamaño en que la verá la familia. Un oso debe poder reconocerse en el sendero con el teléfono en la mano. En la tele, interesa seguir una historia desde el sofá. En el libro, tiene prioridad encontrar una cifra, entenderla y volver al mismo punto.
 
@@ -87,6 +87,8 @@ El ensayo del 12 de diciembre usó el escenario `anio` con 52 compras ficticias,
 Esperar a que terminen el desplazamiento y la subida. Comprobar que el diálogo y su fondo se hayan dibujado completos. Guardar los PNG sin marco y revisar los datos de los archivos antes de compartirlos. Para la variante animada, usar el resumen móvil a escala 2 durante seis segundos a 30 fotogramas por segundo. Dejar que el oso llegue al destino antes de tocar el agua. El WebP debe poder leerse desde el primer fotograma y mostrar el salto completo.
 
 ## Bitácora
+
+- **97 · Encuentros del cuaderno de campo.** El paso de los pericos separa al banco de peces. Colibrí, mariposa y abeja levantan polen. Se verificaron una sola anotación, el descanso al abrir el cuaderno y el cambio nocturno.
 
 - **96 · Del horno a la plaza y del tren al alero.** Se probó el reparto a tres horas y se revisaron las capturas del mercado y la plaza. La llegada de un bloque puede acortar la espera del tren sin interrumpir el cruce actual.
 

@@ -71,6 +71,22 @@ try {
   });
   assert.ok((salida[0]<.01||salida[0]>.99)&&Math.abs(salida[1]-.23)<.01,JSON.stringify(salida));
   console.log('96 · Horno, reparto, entrega y tren sin saltos');
+  await p.evaluate(()=>window.libroCielo.fijarHora(13));
+  await p.waitForSelector('#m-fauna[data-visita="bandada"]');
+  await p.click('#m-fauna');
+  await p.waitForSelector('.fa-estanque');
+  await p.waitForTimeout(1680);
+  await foto('97-pericos');
+  await p.click('#fa-marca');
+  await p.click('#fa-lista [data-especie="colibri"]');
+  await p.click('#fa-lista [data-especie="bandada"]');
+  assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('libro.fauna.vistas'))),{bandada:'2026-03-10'});
+  assert.equal(await p.locator('#m-laguna').evaluate(e=>e.getAnimations({subtree:true}).some(a=>a.playState==='running')),false);
+  await p.keyboard.press('Escape');
+  await p.evaluate(()=>window.libroCielo.fijarHora(21));
+  await p.waitForSelector('#m-fauna[data-visita="buho"]');
+  assert.equal(await p.locator('#m-laguna[data-bandada]').count(),0);
+  console.log('97 · Avistamiento único, pausa y relevo de noche');
   await cerrar();
 }finally{
   srv.parar();
