@@ -1,7 +1,7 @@
 """Servidor Flask local para las pruebas de navegador: base temporal, exchanges simulados y sin red.
 
 Uso: python tests/servidor_prueba.py PUERTO [ESCENARIO]
-Escenarios: hoy (1 compra), bonito (saldo capicúa), cero (vendió todo), aniv (hoy es el aniversario de su primera compra), taldia (hoy hace un año llegó a 1M), eco (80 semanas), dos, tres, medio (532,702 sats: cima 1M), nueve, anio (≈1 año de compras semanales), largo, ballena,
+Escenarios: hoy (1 compra), bonito (saldo capicúa), cero (vendió todo), aniv (hoy es el aniversario de su primera compra), taldia (hoy hace un año llegó a 1M), eco (80 semanas), dos, tres, orilla (825,000 sats), medio (532,702 sats: cima 1M), nueve, anio (≈1 año de compras semanales), largo, ballena,
 milbtc (como ballena, con una compra de 600 BTC: más de 1,000 BTC, para probar las cifras más largas),
 mil (1,000 compras en casi seis años, con extras, ventas y traslados), miles o milesN (N compras realistas, 5,000 por defecto: rachas,
 huecos y más de la mitad extra amontonadas en las caídas, varias el mismo día; campamentos 57 y 58), vacio (sin compras), sinprecio,
@@ -207,6 +207,8 @@ elif esc == "tres":
     comprar(HOY - timedelta(days=17), 30.0)
     comprar(HOY - timedelta(days=10), 25.0)
     comprar(HOY - timedelta(days=3), 28.68, 36578)
+elif esc == "orilla":
+    comprar(HOY - timedelta(days=3), 412.5, 825_000)
 elif esc == "medio":  # (pulido de la tele) 532,702 sats, cima 1M: el saldo con el que el dueño vio «sats» sobre «Tú» en la tele
     for k, s in enumerate((38_000, 41_250, 36_900, 44_100, 39_800, 42_600, 37_700, 40_300, 43_900, 38_400, 41_000, 45_852, 42_900)):
         d = HOY - timedelta(days=3 + (12 - k) * 7)
@@ -303,6 +305,21 @@ if esc == "mil":  # (campamento 69) la bandeja: avisos que ya le llegaron a cada
         conn.execute("INSERT INTO avisos_enviados (usuario_id, categoria, texto, ts) VALUES (?, ?, ?, ?)", (_ids[quien], cat, texto, int(_t.time()) - hace))
 conn.commit()
 conn.close()
+if os.environ.get("PRUEBA_RESTAURAR") == "1":
+    # Arranca la misma app con una restauración real de esta base temporal.
+    # La original y las copias viven exclusivamente en el directorio de prueba.
+    import backup
+
+    carpeta = os.path.dirname(os.environ["DB_PATH"])
+    backup.DB_PATH = os.environ["DB_PATH"]
+    backup.DEST = os.path.join(carpeta, "copias")
+    restaurada = os.path.join(carpeta, "restaurada.db")
+    if not backup.run():
+        raise RuntimeError("No se pudo respaldar la base de prueba")
+    _, problemas = backup.restaurar(destino=restaurada)
+    if problemas:
+        raise RuntimeError(problemas)
+    server.DB_PATH = restaurada
 # (Campamento 61) Con varias pruebas a la vez, dos servidores podrían pedir el mismo puerto: el segundo no arranca y su prueba hablaría
 # con el del otro. Con `PRUEBA_ID`, cada respuesta dice de quién es, y quien lo arrancó lo comprueba en /healthz.
 if os.environ.get("PRUEBA_ID"):

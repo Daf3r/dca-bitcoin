@@ -139,13 +139,20 @@ const sinTapar = (p) => p.evaluate(() => {
   const textos = ['#t-saldo', '#s-saldo-v', '#s-valor', '#cotizacion', '.escena .marca', '#tv-nombre'].map((s) => document.querySelector(s)).filter(vis).map((e) => e.getBoundingClientRect());
   // «Salir de pantalla grande» solo se ve tras mover el ratón (opacidad 0 en reposo), pero su sitio es fijo: no cuenta `vis`.
   const salir = document.getElementById('tv-salir').getBoundingClientRect();
+  const visitas = document.getElementById('tv-visitas').getBoundingClientRect();
+  const album = document.getElementById('tv-album').getBoundingClientRect();
   const cruza = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
   const fallos = [];
   for (const [i, t] of tarjetas.entries()) {
+    if (cruza(t.r, visitas)) fallos.push(`${t.id} sobre «Modo visitas»`);
+    if (cruza(t.r, album)) fallos.push(`${t.id} sobre «Álbum»`);
     if (cruza(t.r, salir)) fallos.push(`${t.id} sobre «Salir de pantalla grande»`);
     if (pts.some(([x, y]) => x > t.r.left - 6 && x < t.r.right + 6 && y > t.r.top - 6 && y < t.r.bottom + 6)) fallos.push(`${t.id} sobre el sendero`);
     if (marcas.some((r) => cruza(t.r, r))) fallos.push(`${t.id} sobre «Tú», un rótulo o un hito`);
-    if (textos.some((r) => cruza(t.r, r))) fallos.push(`${t.id} sobre el saldo, el precio o la marca`);
+    for (const r of textos) if (cruza(t.r, r)) {
+      const caja = (c) => [c.left, c.top, c.right, c.bottom].map(Math.round).join(', ');
+      fallos.push(`${t.id} (${caja(t.r)}) sobre el saldo, el precio o la marca (${caja(r)})`);
+    }
     if (t.r.left < 0 || t.r.top < 0 || t.r.right > innerWidth + 0.5 || t.r.bottom > innerHeight + 0.5) fallos.push(`${t.id} fuera de la pantalla`);
     for (const o of tarjetas.slice(i + 1)) if (cruza(t.r, o.r)) fallos.push(`${t.id} sobre ${o.id}`);
   }
@@ -206,7 +213,7 @@ const PESOS = [
   ['pulido final (cliente): Gráficos sin el', 26], // 10 comprobaciones
   ['sesiones y operación (campamento 8, 3/4)', 20], // 16 comprobaciones
   ['tu eco y tus números (campamento 11)', 70], // 26 comprobaciones
-  ['campamento 12: El Salvador en la escena', 49], // 24 comprobaciones
+  ['campamento 12: El Salvador en la escena', 49], // 25 comprobaciones
   ['Tu historia en objetos: tronco, constela', 35], // 25 comprobaciones
   ['campamento 13C: estratos, partitura, pas', 50], // 42 comprobaciones
   ['campamento 14: pestañas (Resumen · Gráfi', 39], // 79 comprobaciones
@@ -221,7 +228,7 @@ const PESOS = [
   ['campamentos (arte) y campamento 21: hito', 13], // 29 comprobaciones
   ['campamento 19: la familia (escuchar el D', 94], // 63 comprobaciones
   ['campamento 20: cada cosa en su sitio', 297], // 157 comprobaciones
-  ['campamento 21: etapas más cercanas', 151], // 129 comprobaciones
+  ['campamento 21: etapas más cercanas', 151], // 135 comprobaciones
   ['campamento 21B: la tele de la sala (tarj', 306], // 113 comprobaciones
   ['tele: el saldo contra la montaña (pulido', 275], // 103 comprobaciones (campamento D: con la app a 1920)
   ['campamento D: la pantalla grande a 1920', 45], // 10 comprobaciones (estimado)
@@ -231,7 +238,7 @@ const PESOS = [
   ['campamento 22B: el valle vivo, parte 2', 75], // 36 comprobaciones
   ['campamento 22C: el valle, de verdad (el', 28], // 21 comprobaciones
   ['campamento 23: tu camino, otra vez (tal', 88], // 52 comprobaciones
-  ['campamento 25: los osos polares de pel', 169], // 103 comprobaciones
+  ['campamento 25: los osos polares de pel', 169], // 108 comprobaciones
   ['campamento 39b: el tempo (tres tempos co', 14], // 8 comprobaciones (campamento 61: medido el 24 nov 2026)
   ['campamento 51: el director del valle (el', 30], // 19 comprobaciones (campamento 61: medido el 24 nov 2026)
   ['campamento 26: los osos en la interfaz', 49], // 22 comprobaciones
@@ -260,7 +267,7 @@ const PESOS = [
   ['campamento 53C: historias de varios dí', 40], // 12 comprobaciones (estimado: como el 44)
   ['campamento 54: la memoria del día (los', 30], // 12 comprobaciones (medido el 1 dic 2026: 26 s; se deja en 30 para no mover el reparto de las partes)
   ['campamento 55: encuentros raros y vis', 80], // 14 comprobaciones (medido el 1 dic 2026: 79 s; seis tamaños, doce momentos cada uno)
-  ['campamento 56: la cumbre y «Tú», a tu', 170], // 22 comprobaciones (medido el 1 dic 2026: 171 s; seis tamaños, once días cada uno, y siete cargas de la regla de oro)
+  ['campamento 56: la cumbre y «Tú», a tu', 170], // 25 comprobaciones (medido el 1 dic 2026: 171 s; seis tamaños, once días cada uno, y siete cargas de la regla de oro)
   ['campamento 57: el osezno de capa verde', 40], // 6 comprobaciones (estimado: tres tamaños, siete momentos)
   ['campamento 40: el día entero del pueblo', 202], // 37 comprobaciones (medido el 25 nov 2026)
   ['campamento 52: vecinos con oficio', 111], // 22 comprobaciones (medido el 25 nov 2026)
@@ -276,6 +283,26 @@ const PESOS = [
   ['campamento 68: diseño pro', 40], // 29 comprobaciones (medido el 2 dic 2026: 31 s)
   ['campamento 69: los osos pro', 30],
   ['campamento 71: pulido de las pestañas', 90],
+  ['campamento 72: la sierra acelerada', 15],
+  ['campamento 73: la vía de la sierra', 17],
+  ['campamento 74: el macizo', 22],
+  ['campamento 75: identidad del bosque', 16],
+  ['campamento 76: la cuenca', 18],
+  ['campamento 79: paseo por el pueblo', 22],
+  ['campamento 80: el cuaderno de campo', 18],
+  ['campamento 81: el cielo de hoy', 24],
+  ['campamento 82: el almanaque y la medianoche', 20],
+  ['campamento 85: el observatorio', 23],
+  ['campamento 86: entrada y privacidad', 32],
+  ['campamento 89: el álbum de la sala', 25],
+  ['campamento 91: primeras huellas y marcapáginas', 25],
+  ['campamento 92: la revisión del reparto', 22],
+  ['campamento 78: días en la orilla', 18],
+  ['campamento 83: mapa de metas', 18],
+  ['campamento 83: cumbres compartidas', 23],
+  ['campamento 84: álbum del valle', 40],
+  ['campamento 86: accesos del mirador', 22],
+  ['campamento 87: visitas al valle', 36],
   ['campamento E: el precio, a su ritmo', 20], // 50 comprobaciones (medido el 25 nov 2026: 15 s)
   ['sin histórico de precios', 5], // 3 comprobaciones
 ];
@@ -380,7 +407,7 @@ try {
           const compras = await datos(p, '/api/compras');
           const pcTramo = await p.evaluate(() => ({ txt: document.getElementById('t-pct').textContent, label: document.getElementById('t-anillo').getAttribute('aria-label'),
             arco: getComputedStyle(document.querySelector('#t-anillo-svg .an-arco')).strokeDasharray, barra: !!document.querySelector('.tr-barra') }));
-          ok(/^\d+%$|^<1%$/.test(pcTramo.txt) && /^Vas en \d+\.\d% del camino a /.test(pcTramo.label) && !pcTramo.barra, `anillo de la etapa: ${pcTramo.txt} · «${pcTramo.label}»`);
+          ok(/^\d+%$|^<1%$/.test(pcTramo.txt) && /^Vas en (?:menos del )?\d+% de la etapa de [\d,]+ sats a /.test(pcTramo.label) && !pcTramo.barra, `anillo de la etapa: ${pcTramo.txt} · «${pcTramo.label}»`);
           const ind = await p.evaluate(() => ({ vis: !document.getElementById('g-indicador').hidden, left: document.getElementById('ind-hoy').style.left, label: document.getElementById('g-indicador').getAttribute('aria-label'),
             t1: document.getElementById('ind-costo-t').textContent, t2: document.getElementById('ind-hoy-t').textContent }));
           ok(ind.vis && /^\d+(\.\d)?%$/.test(ind.left) && /por (debajo de|encima de) tu costo promedio/.test(ind.label) && /^Tu costo promedio · \$/.test(ind.t1) && /^Hoy · \$/.test(ind.t2), `indicador del costo: ${ind.left} · ${ind.t2}`);
@@ -1185,7 +1212,7 @@ try {
         brasa.setAttribute('class', 'brasa');
         document.getElementById('m-fx').append(brasa);
         const st = (x) => getComputedStyle(x).animationPlayState.split(', ')[0];
-        const estrella = document.querySelector('.estrella.t1'), lu = document.querySelector('.lu-v'), escena = document.querySelector('.escena');
+        const estrella = document.querySelector('.estrella.t1'), lu = document.querySelector('.luciernagas .lu'), escena = document.querySelector('.escena');
         const antes = [st(estrella), st(brasa)];
         scrollTo(0, 60);
         await new Promise((res) => setTimeout(res, 90));
@@ -2151,6 +2178,17 @@ try {
       await p.evaluate(() => document.activeElement.blur());
       await p.waitForFunction(() => !document.documentElement.dataset.entrada, null, { timeout: 4000 });
       ok(true, 'entrada: al salir del formulario todo vuelve a su sitio');
+      // Las ráfagas usan el calendario y no se acumulan con los toques.
+      for (const [dia, motivo] of [['2026-02-15', 'maquilishuat'], ['2026-04-02', 'fuego'], ['2026-09-15', 'papel']]) {
+        await p.evaluate((d) => {
+          localStorage.setItem('libro.dia', d);
+          window.libroCielo.fijarHora(12);
+          for (let i = 0; i < 3; i++) document.getElementById('montana').click();
+        }, dia);
+        eq(await p.locator('.brisa').count(), 1, 'una sola ráfaga tras tres toques');
+        eq(await p.locator('.brisa').getAttribute('data-motivo'), motivo, 'la ráfaga sigue la temporada');
+      }
+      await p.waitForSelector('.brisa', { state: 'detached', timeout: 5000 });
       eq(consola, [], `consola limpia (entrada viva): ${consola.join(' | ')}`);
       await ctx.close();
     } finally {
@@ -3171,7 +3209,18 @@ try {
 
       // Época lluviosa por la tarde: llovizna (20 gotas) y nubes más bajas; de noche no llueve.
       r = await ent(navegador, sAnio, ADMIN, { hora: 15 }, con('2026-07-10'));
-      eq([await cs(r.p, '.clima-lluvia', 'display'), await r.p.locator('.gota').count(), await cs(r.p, '.aire-seco', 'display'), (await cs(r.p, '.nube.n1', 'translate')) !== 'none'], ['inline', 20, 'none', true], 'época lluviosa por la tarde: llovizna y nubes más bajas');
+      const lluvia = await r.p.locator('.gotas .gota').evaluateAll((fases) => {
+        // Una M por gota. Contarlas por posición impide que dos gotas superpuestas cuenten dos veces.
+        const trazos = fases.flatMap((g) => [...g.querySelectorAll('path')]);
+        const contar = () => new Set(trazos.filter((e) => getComputedStyle(e).display !== 'none').flatMap((e) => e.getAttribute('d').match(/M[^M]+/g))).size;
+        const retrasos = fases.flatMap((g) => g.getAnimations().filter((a) => a.animationName === 'gota').map((a) => a.effect.getTiming().delay));
+        const gotas = contar(), raiz = document.documentElement;
+        raiz.setAttribute('data-tv', '');
+        try { return { gotas, tele: contar(), retrasos }; }
+        finally { raiz.removeAttribute('data-tv'); }
+      });
+      eq([await cs(r.p, '.clima-lluvia', 'display'), lluvia.gotas, await cs(r.p, '.aire-seco', 'display'), (await cs(r.p, '.nube.n1', 'translate')) !== 'none'], ['inline', 20, 'none', true], 'época lluviosa por la tarde: llovizna y nubes más bajas');
+      eq([lluvia.tele, lluvia.retrasos], [6, [0, -220, -440, -660, -880]], 'la lluvia conserva las seis gotas de la tele y las cinco fases de caída');
       await r.ctx.close();
       r = await ent(navegador, sAnio, ADMIN, { hora: 23 }, con('2026-07-10'));
       eq(await cs(r.p, '.clima-lluvia', 'display'), 'none', 'época lluviosa: de noche no llueve');
@@ -3812,7 +3861,7 @@ try {
       ok(await h.p.locator('#h-ruta').isHidden(), '16B fantasma: sin sats escritos no hay regla');
       await h.p.fill('#h-sats', '2500000'); await h.p.waitForTimeout(600);
       await h.p.evaluate(() => { document.getElementById('h-cambia').open = true; }); // en el teléfono va plegado bajo «Qué cambia con esta compra» (campamento 18)
-      ok(await h.p.locator('#h-ruta').isVisible() && /Quedarías al \d+ % del camino a |Con esto llegarías a /.test(await h.p.textContent('#hoja-calc')), '16B fantasma: con sats escritos sale la regla y la frase');
+      ok(await h.p.locator('#h-ruta').isVisible() && /Etapa de .+ · quedarías al <?\d+%\.|Llegarías a /.test(await h.p.textContent('#hoja-calc')), '16B fantasma: con sats escritos sale la regla y la frase');
       const pq = await h.p.evaluate(() => { const r = document.getElementById('h-ruta'); return [Number(r.style.getPropertyValue('--p')), Number(r.style.getPropertyValue('--q'))]; });
       ok(pq[1] > pq[0], '16B fantasma: el fantasma queda más adelante que tú');
       await h.p.click('#h-tipo button[data-tipo="venta"]'); await h.p.waitForTimeout(400);
@@ -3971,9 +4020,10 @@ try {
       {
         // En modo pantalla grande (una tele con cuenta de lectora) también.
         const t = await ent(s17, LECTOR, { viewport: { width: 1920, height: 1080 }, ...fijo });
-        await t.p.evaluate(() => { location.hash = '#tv'; }); await t.p.reload({ waitUntil: 'networkidle' }); await t.p.waitForTimeout(2500);
+        await t.p.evaluate(() => { location.hash = '#tv'; }); await t.p.reload({ waitUntil: 'networkidle' });
+        await t.p.waitForSelector('html[data-tv][data-voz] #montana .yo-txt', { state: 'attached' });
         const v = await voz(t.p);
-        ok(await t.p.evaluate(() => document.documentElement.hasAttribute('data-tv')) && v.saldo === 'Saldo del libro' && v.punto === 'Vamos aquí' && !tuteo.test(v.todo), '17·2 pantalla grande con una lectora: habla del libro');
+        ok(await t.p.evaluate(() => document.documentElement.hasAttribute('data-tv')) && v.saldo === 'Saldo del libro' && v.punto === 'Vamos aquí' && !tuteo.test(v.todo), `17·2 pantalla grande con una lectora: habla del libro (${v.saldo}, ${v.punto}, tuteo ${v.todo.match(tuteo)?.[0] ?? 'ausente'})`);
         await t.ctx.close();
       }
       {
@@ -4384,7 +4434,7 @@ try {
         const num = (t) => Number(String(t).replace(/[^\d.]/g, ''));
         eq([num(c.datos['Altitud después']), num(c.datos['Altitud después']) - num(c.datos['Altitud antes'])], [saldoHoy, ultima.sats], '18·comprobante: la altitud de antes y de después cuadran con el saldo');
         ok(/^\$[\d,]+\.\d\d$/.test(c.datos.Pagaste) && /^\$[\d,]+$/.test(c.datos['Precio de BTC en la compra']) && /^\$[\d,]+\.\d\d ((sube|baja) )?[+−]?\d+\.\d%$/.test(c.datos['Hoy valen']), `18·comprobante: lo que pagaste, el precio de la compra y lo que valen hoy (${c.datos.Pagaste} · ${c.datos['Hoy valen']})`);
-        ok(/^(De [\d.]+ % a [\d.]+ % del camino a |Un paso más: al [\d.]+ % del camino a |Con esta compra llegaste a )/.test(c.alt ?? '') && !/De (\S+) % a \1 %/.test(c.alt ?? ''), `18·comprobante: dónde quedó en la etapa («${c.alt}»)`);
+        ok(/^(Etapa de .+ · (?:de <?[\d.]+% a )?<?[\d.]+%\.$|Con esta compra llegaste a )/.test(c.alt ?? '') && !/de (\S+%) a \1\./.test(c.alt ?? ''), `18·comprobante: dónde quedó en la etapa («${c.alt}»)`);
         ok(/^Sello de la semana n\.º \d+ · \d/.test(c.sello ?? '') && await p.locator('#cp-sello-ico svg').count() === 1, `18·comprobante: el sello de su semana («${c.sello}»)`);
         eq([c.editar, c.foco], ['Editar', 'cp-cerrar'], '18·comprobante: quien anota ve «Editar» y el foco empieza en «Cerrar»');
         const tinta = await p.evaluate(() => getComputedStyle(document.querySelector('#cp-datos dd .cp-var')).color === getComputedStyle(document.querySelector('#cp-datos dt')).color);
@@ -5054,7 +5104,7 @@ try {
         });
         const m = await menu();
         eq(m.map((g) => g.grupo), ['El libro', 'Este dispositivo', 'Administrar'], '20·cuenta: tres grupos, en orden');
-        eq(m[0].items, ['historia', 'montana', 'cumple', 'novedades'], '20·cuenta: «El libro» (historia y medallas, nombre de la montaña, cumpleaños y, desde el 69, qué hay de nuevo)');
+        eq(m[0].items, ['historia', 'pueblo', 'montana', 'cumple', 'novedades'], '20·cuenta: «El libro» reúne historia, pueblo, nombre de la montaña, cumpleaños y novedades');
         ok(m[1].items[0] === 'avisos' && ['tema', 'letra', 'contraste', 'ganancia', 'efectos', 'madrugada', 'pestanas', 'tv', 'titulo', 'sonido'].every((x) => m[1].items.includes(x)), `20·cuenta: «Este dispositivo» (${m[1].items.join(', ')})`);
         eq(m[2].items, ['clave', 'sesiones', 'historial', 'datos', 'enlaces', 'sistema', 'salir', 'salir-todas'], '20·cuenta: «Administrar» y, al final, salir («Cerrar» va arriba desde el campamento 62)');
         ok(await a.p.locator('#dc-menu [data-previa]').count() === 0, '20·cuenta: la vista previa ya no está en el menú');
@@ -5072,7 +5122,7 @@ try {
           const out = []; for (const e of document.querySelectorAll('#d-cuenta #dc-menu .dc-lista :is(h3.dc-grupo, button[data-cuenta])')) { if (e.matches('h3.dc-grupo')) out.push({ g: e.textContent.trim(), i: [] }); else if (!e.hidden) out.at(-1).i.push(e.dataset.cuenta); }
           return out;
         });
-        eq([ml[0].i, ml[2].i], [['historia', 'cumple', 'novedades'], ['clave', 'sesiones', 'salir', 'salir-todas']], '20·cuenta: una lectora, sin lo de administrar el libro');
+        eq([ml[0].i, ml[2].i], [['historia', 'pueblo', 'cumple', 'novedades'], ['clave', 'sesiones', 'salir', 'salir-todas']], '20·cuenta: una lectora puede visitar el pueblo y conserva sus permisos');
         eq((await l.p.textContent('#dc-historia-btn')).trim(), 'Historia y medallas del libro', '20·cuenta: a quien solo mira, la historia se le nombra del libro');
         await l.ctx.close();
       }
@@ -5348,8 +5398,31 @@ try {
       const a = await ent(sAnio, ADMIN, { hora: 22, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, conLocal([['libro.efectos', 'todos']]));
       const tr = () => a.p.evaluate(() => ({ meta: document.getElementById('t-meta').textContent, aria: document.getElementById('t-anillo').getAttribute('aria-label'), pasos: !document.getElementById('t-pasos').hidden, n: document.querySelectorAll('#t-esc i').length, hechas: document.querySelectorAll('#t-esc i.hecha').length, sig: document.querySelectorAll('#t-esc i.sig').length, txt: document.getElementById('t-pasos-t').textContent, escAria: document.getElementById('t-esc').getAttribute('aria-hidden') }));
       let t = await tr();
-      eq([t.meta, t.pasos, t.n, t.hechas, t.sig, t.txt, t.escAria], ['1.25M sats', true, 6, 0, 1, 'Etapa 1 de 6 del tramo de 1M a 2.5M sats', 'true'], `21·próxima: la meta cercana y su tramo (${JSON.stringify(t)})`);
-      ok(/del camino a 1\.25M sats$/.test(t.aria), `21·próxima: el anillo habla de la etapa cercana («${t.aria}»)`);
+      eq([t.meta, t.pasos, t.n, t.hechas, t.sig, t.txt, t.escAria], ['1.25M sats', true, 6, 0, 1, 'Etapa 1 de 6 · 1M a 2.5M sats', 'true'], `21·próxima: la meta cercana y su tramo (${JSON.stringify(t)})`);
+      const viajero = () => a.p.evaluate(() => {
+        const el = document.getElementById('t-viajero'), escalones = [...document.querySelectorAll('#t-esc i')];
+        const i = escalones.findIndex((e) => e.classList.contains('sig'));
+        const fraccion = Number(escalones[i].style.getPropertyValue('--p'));
+        const posicion = Number(el.style.getPropertyValue('--pos'));
+        return el.querySelectorAll('.oso-pose-mochila').length === 1 && el.closest('[aria-hidden="true"]') !== null
+          && Math.abs(posicion * escalones.length - i - fraccion) < 0.001;
+      });
+      ok(await viajero(), '83·mapa: la mochila señala el avance del primer escalón');
+      ok(/de la etapa de 1,000,000 sats a 1\.25M sats$/.test(t.aria), `21·próxima: el anillo habla de la etapa cercana («${t.aria}»)`);
+      await a.p.locator('#tramo').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await a.p.waitForSelector('#t-refugio[data-casa="mirador"] .tr-fuego');
+      const separar = () => a.p.evaluate(() => {
+        const mapa = document.querySelector('.tr-valle');
+        const r = mapa.querySelector('.tr-escena').getBoundingClientRect(), p = mapa.querySelector('.oso-pose-mochila').getBoundingClientRect();
+        return (r.right < p.left || p.right < r.left) && mapa.querySelectorAll('.tr-escena').length === 1 && mapa.hasAttribute('data-visible');
+      });
+      ok(await separar(), '83 · el viajero y los dos oseznos de la fogata tienen su propio espacio');
+      await a.p.evaluate(() => window.libroCielo.fijarHora(6));
+      await a.p.waitForSelector('#t-refugio[data-actividad="cafe"] .tr-taza');
+      ok(await separar() && await viajero(), '83 · cambia la pose al amanecer y la mochila se mantiene en su posición');
+      await a.p.evaluate(() => { window.libroCielo.fijarHora(22); window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); });
+      await a.p.waitForFunction(() => !document.querySelector('.tr-valle').hasAttribute('data-visible'));
+      ok(await a.p.evaluate(() => [...document.querySelectorAll('.tr-valle *')].every((el) => !el.getAnimations().some((anim) => anim instanceof CSSAnimation && anim.playState === 'running'))), '83 · al salir de pantalla el mapa deja de animarse');
       // ---- Cruzar una etapa intermedia: celebración ligera (sin lacre, sin cometa ni bandera plantada) y la marca se enciende
       await a.p.evaluate(() => window.scrollTo(0, 0));
       await a.p.click('#anotar'); await a.p.waitForTimeout(400);
@@ -5363,7 +5436,8 @@ try {
       await a.p.waitForFunction(() => document.getElementById('hito-cel').hidden, null, { timeout: 6000 });
       ok(Date.now() - t0 < 3200, `21·celebración: la tarjeta ligera es breve (${Date.now() - t0} ms)`);
       t = await tr();
-      eq([t.meta, t.hechas, t.txt], ['1.5M sats', 1, 'Etapa 2 de 6 del tramo de 1M a 2.5M sats'], '21·próxima: tras cruzarla, la siguiente y un escalón lleno');
+      eq([t.meta, t.hechas, t.txt], ['1.5M sats', 1, 'Etapa 2 de 6 · 1M a 2.5M sats'], '21·próxima: tras cruzarla, la siguiente y un escalón lleno');
+      ok(await viajero(), '83·mapa: el mismo viajero avanza al escalón nuevo sin duplicarse');
       const mk = await marcas(a.p);
       const enc = await a.p.evaluate(() => { const g = document.querySelector('#m-etapas .etapa[data-m="1250000"]'); return { hay: !!g, alcanzada: g?.classList.contains('alcanzada') ?? null, fina: g?.classList.contains('menor') ?? null, encendidas: document.querySelectorAll('#m-etapas .etapa.alcanzada').length, transicion: getComputedStyle(document.querySelector('#m-etapas .etapa-tick')).transitionProperty }; });
       ok((!enc.hay || (enc.alcanzada && enc.fina)) && enc.encendidas >= 1 && /opacity/.test(enc.transicion), `21·montaña: la marca cruzada queda encendida y se enciende con suavidad (${JSON.stringify(enc)})`);
@@ -5395,8 +5469,17 @@ try {
       await cr.ctx.close();
       // ---- La escalerita para quien solo mira, sin tuteo; y en 320 px con letra muy grande, sin desbordes
       const l = await ent(sAnio, LECTOR, { hora: 15, viewport: { width: 320, height: 640 } }, conLocal([['libro.letra', 'muy-grande']]));
+      await l.p.locator('.tr-valle').scrollIntoViewIfNeeded();
+      await l.p.waitForSelector('.tr-valle[data-visible] .tr-escena');
+      const margen = await l.p.evaluate(() => {
+        const mapa = document.querySelector('.tr-valle').getBoundingClientRect();
+        const refugio = document.querySelector('.tr-escena').getBoundingClientRect();
+        const mochila = document.querySelector('.tr-viajero svg').getBoundingClientRect();
+        return refugio.left - (mapa.left + mapa.width / 2 + mochila.width / 2);
+      });
+      ok(margen >= 5, '83 · con 320 px queda espacio para la mochila y el hueco entre etapas al pasar por el centro');
       const lt = await l.p.evaluate(() => ({ txt: document.getElementById('t-pasos-t').textContent, ritmo: document.getElementById('t-ritmo').textContent, esc: document.getElementById('t-esc').getBoundingClientRect().width, caja: document.getElementById('tramo').getBoundingClientRect().width, sw: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
-      ok(/^Etapa \d de 6 del tramo de 1M a 2\.5M sats$/.test(lt.txt) && !tuteo.test(lt.txt) && lt.esc > 0 && lt.esc <= lt.caja && lt.sw <= 0, `21·próxima: lectora, 320 px y letra muy grande (${JSON.stringify(lt)})`);
+      ok(/^Etapa \d de 6 · 1M a 2\.5M sats$/.test(lt.txt) && !tuteo.test(lt.txt) && lt.esc > 0 && lt.esc <= lt.caja && lt.sw <= 0, `21·próxima: lectora, 320 px y letra muy grande (${JSON.stringify(lt)})`);
       await l.ctx.close();
     } finally { sAnio.parar(); }
     // ---- Sin escalerita al empezar (100k es la primera etapa) ni con una sola etapa en el tramo
@@ -6902,39 +6985,43 @@ try {
       const c = await entrar(navegador, srv, ADMIN, { hora: 12, viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, bypassCSP: true, pestanas: true }, conLs({ 'libro.efectos': 'ninguno' }));
       await cerrar(c.p);
       const hr = await c.p.locator('#montana').boundingBox();
-      for (const hora of [6, 12, 17.5, 20]) {
-        await c.p.evaluate((h) => { window.libroCielo.fijarHora(h); document.querySelector('#montana #m-osos').setAttribute('visibility', 'hidden'); }, hora);
-        await c.p.waitForTimeout(300);
-        const sin = (await c.p.screenshot({ clip: { x: hr.x, y: hr.y, width: hr.width, height: hr.height } })).toString('base64');
-        const r = await c.p.evaluate(async (b64) => {
-          document.querySelector('#montana #m-osos').removeAttribute('visibility');
-          const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
-          const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
-          const host = document.getElementById('montana'), hr = host.getBoundingClientRect(), g = host.querySelector('#m-osos.osos');
-          const fondo = (x, y) => [...cx.getImageData(Math.round(x - hr.left), Math.round(y - hr.top), 1, 1).data].slice(0, 3).map((v) => v / 255);
-          const c1 = document.createElement('canvas').getContext('2d');
-          const rgb = (col) => { c1.fillStyle = col; c1.fillRect(0, 0, 1, 1); return [...c1.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255); };
-          const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-          const okl = (c) => { const [r, v, b] = c.map(lin); const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * v + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * v + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * v + 0.6299787005 * b); return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s]; };
-          const lum = (c) => { const [r, v, b] = c.map(lin); return 0.2126 * r + 0.7152 * v + 0.0722 * b; };
-          const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-          const dE = (a, b) => { const A = okl(a), B = okl(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
-          const paths = [...g.querySelectorAll('path')].filter((q) => !q.classList.contains('oso-pie') && q.checkVisibility({ checkVisibilityCSS: true }));
-          const color = new Map(paths.map((q) => [q, rgb(getComputedStyle(q).fill)]));
-          const rg = g.getBoundingClientRect(), mapa = new Map();
-          for (let y = Math.floor(rg.top); y <= rg.bottom; y++) for (let x = Math.floor(rg.left); x <= rg.right; x++) {
-            let arriba = null;
-            for (const q of paths) if (q.isPointInFill(new DOMPoint(x + 0.5, y + 0.5).matrixTransform(q.getScreenCTM().inverse()))) arriba = q;
-            if (arriba) mapa.set(`${x},${y}`, arriba);
-          }
-          let total = 0, legible = 0;
-          for (const [k, q] of mapa) {
-            const [x, y] = k.split(',').map(Number);
-            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!mapa.has(`${x + dx},${y + dy}`)) { const f = fondo(x + dx, y + dy); total++; if (ratio(color.get(q), f) >= 1.3 || dE(color.get(q), f) >= 0.06) legible++; }
-          }
-          return { total, legible: legible / total, cielo: document.documentElement.dataset.cielo };
-        }, sin);
-        ok(r.total > 40 && r.legible >= 0.95, `25·contraste ${hora} h (${r.cielo}): ${Math.round(r.legible * 100)} % del contorno se lee sobre la nieve (${r.total} píxeles de borde)`);
+      for (const fecha of ['2026-11-25', '2026-12-12']) {
+        await c.p.evaluate((d) => { localStorage.setItem('libro.dia', d); window.libroCielo.aplicar(); }, fecha);
+        eq(await c.p.locator('#montana #m-osos .oso-escarcha').count() > 0, fecha === '2026-12-12', `74 · escarcha del ${fecha}`);
+        for (const hora of [6, 12, 17.5, 20]) {
+          await c.p.evaluate((h) => { window.libroCielo.fijarHora(h); document.querySelector('#montana #m-osos').setAttribute('visibility', 'hidden'); }, hora);
+          await c.p.waitForTimeout(300);
+          const sin = (await c.p.screenshot({ clip: { x: hr.x, y: hr.y, width: hr.width, height: hr.height } })).toString('base64');
+          const r = await c.p.evaluate(async (b64) => {
+            document.querySelector('#montana #m-osos').removeAttribute('visibility');
+            const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+            const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
+            const host = document.getElementById('montana'), hr = host.getBoundingClientRect(), g = host.querySelector('#m-osos.osos');
+            const fondo = (x, y) => [...cx.getImageData(Math.round(x - hr.left), Math.round(y - hr.top), 1, 1).data].slice(0, 3).map((v) => v / 255);
+            const c1 = document.createElement('canvas').getContext('2d');
+            const rgb = (col) => { c1.fillStyle = col; c1.fillRect(0, 0, 1, 1); return [...c1.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255); };
+            const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+            const okl = (c) => { const [r, v, b] = c.map(lin); const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * v + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * v + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * v + 0.6299787005 * b); return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s]; };
+            const lum = (c) => { const [r, v, b] = c.map(lin); return 0.2126 * r + 0.7152 * v + 0.0722 * b; };
+            const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+            const dE = (a, b) => { const A = okl(a), B = okl(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
+            const paths = [...g.querySelectorAll('path')].filter((q) => !q.classList.contains('oso-pie') && q.checkVisibility({ checkVisibilityCSS: true }));
+            const color = new Map(paths.map((q) => [q, rgb(getComputedStyle(q).fill)]));
+            const rg = g.getBoundingClientRect(), mapa = new Map();
+            for (let y = Math.floor(rg.top); y <= rg.bottom; y++) for (let x = Math.floor(rg.left); x <= rg.right; x++) {
+              let arriba = null;
+              for (const q of paths) if (q.isPointInFill(new DOMPoint(x + 0.5, y + 0.5).matrixTransform(q.getScreenCTM().inverse()))) arriba = q;
+              if (arriba) mapa.set(`${x},${y}`, arriba);
+            }
+            let total = 0, legible = 0;
+            for (const [k, q] of mapa) {
+              const [x, y] = k.split(',').map(Number);
+              for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!mapa.has(`${x + dx},${y + dy}`)) { const f = fondo(x + dx, y + dy); total++; if (ratio(color.get(q), f) >= 1.3 || dE(color.get(q), f) >= 0.06) legible++; }
+            }
+            return { total, legible: legible / total, cielo: document.documentElement.dataset.cielo };
+          }, sin);
+          ok(r.total > 40 && r.legible >= 0.95, `25·contraste ${fecha} ${hora} h (${r.cielo}): ${Math.round(r.legible * 100)} % del contorno se lee sobre la nieve (${r.total} píxeles de borde)`);
+        }
       }
       await c.ctx.close();
 
@@ -6946,6 +7033,17 @@ try {
       const dia = async (d) => { await t.p.evaluate((d) => { localStorage.setItem('libro.dia', d); window.libroCielo.aplicar(); }, d); return ver('.oso-bufanda'); };
       const bufandas = { '2026-11-30': await dia('2026-11-30'), '2026-12-01': await dia('2026-12-01'), '2026-12-24': await dia('2026-12-24'), '2027-01-06': await dia('2027-01-06'), '2027-01-07': await dia('2027-01-07') };
       eq(bufandas, { '2026-11-30': 0, '2026-12-01': 2, '2026-12-24': 2, '2027-01-06': 2, '2027-01-07': 0 }, '25·bufanda: el chico y el del mameluco la llevan del 1 de diciembre al 6 de enero (el grande ya tiene su cinta)');
+      // Los cambios de fecha conservan la misma familia y el espacio de los rótulos.
+      const prendas = [];
+      for (const fecha of ['2026-08-05', '2026-09-15', '2026-12-24', '2027-01-07']) {
+        await dia(fecha);
+        const familia = await osos(t.p);
+        const traje = await t.p.evaluate(() => getComputedStyle(document.querySelector('#m-osos .oso-marino')).fill);
+        prendas.push(traje);
+        eq([familia.n, familia.fallos, await ver('.oso-gala'), await ver('.oso-escarcha')],
+          [3, [], fecha === '2027-01-07' ? 0 : 3, fecha === '2026-12-24' && familia.zona !== 'cumbre' ? 3 : 0], `77 · ropa y nieve del ${fecha} en su sitio`);
+      }
+      eq(new Set(prendas).size, 4, '77 · agostinas, patria, Navidad y ropa de diario tienen paletas propias');
       await dia('2026-11-25');
       const aurora = await t.p.evaluate(() => document.querySelector('#montana #m-osos').classList.contains('con-aurora'));
       ok(aurora, '25·aurora: con la racha de este libro, los osos saben de la aurora');
@@ -7101,7 +7199,7 @@ try {
             mochila: Boolean(h?.classList.contains('oso-pose-mochila')) && decorativo(h), htxt: document.getElementById('dh-vacio').innerText, ancho: document.documentElement.scrollWidth <= innerWidth };
         }, decorativo.toString());
         ok(r.lee && r.alto === 96 && !r.linea, `26 lista sin compras (${quien}): el grande leyendo, decorativo y en el sitio del dibujo de línea (${r.alto} px)`);
-        ok(quien === 'el dueño' ? /Anota la primera o importa un CSV/.test(r.txt) : r.txt.trim() === 'Aún no hay compras en el libro.', `26 lista sin compras (${quien}): «${r.txt.trim()}»`);
+        ok(quien === 'el dueño' ? /Anotar primera compra\s+Importar desde CSV/.test(r.txt) : r.txt.trim() === 'Aún no hay compras en el libro.', `26 lista sin compras (${quien}): «${r.txt.trim()}»`);
         ok(r.mochila && /primera compra/.test(r.htxt), `26 «Tu historia» sin compras (${quien}): el grande con su mochila, sobre «${r.htxt.trim()}»`);
         ok(r.ancho && t.consola.length === 0, `26 sin compras a 320 px (${quien}): sin desplazamiento de lado y consola limpia (${t.consola.slice(0, 2)})`);
         await t.ctx.close();
@@ -7901,7 +7999,7 @@ try {
     const pieza = (p) => p.evaluate(() => {
       const h = document.getElementById('montana'), sub = (sel) => [...h.querySelectorAll(sel)].reduce((n, e) => n + (e.getAttribute('d')?.match(/M/g) ?? []).length, 0);
       const co = h.querySelector('g.cohetes');
-      return { total: h.querySelectorAll('*').length, estrellas: h.querySelectorAll('.estrella').length, subEstrellas: sub('.estrella'), lu: h.querySelectorAll('.lu').length, luHijos: [...h.querySelectorAll('.lu')].every((g) => g.children.length === 1), mares: h.querySelectorAll('.luna-mares ellipse').length, subMares: sub('.luna-mares path'), cohetes: co ? co.querySelectorAll('*').length : -1, nan: [...h.querySelectorAll('[d]')].filter((e) => /NaN/.test(e.getAttribute('d'))).length };
+      return { total: h.querySelectorAll('*').length, estrellas: h.querySelectorAll('.estrella').length, subEstrellas: sub('.estrella'), lu: h.querySelectorAll('.lu').length, luCirculos: [...h.querySelectorAll('.lu')].every((e) => e.matches('circle[cx][cy]') && !e.children.length), mares: h.querySelectorAll('.luna-mares ellipse').length, subMares: sub('.luna-mares path'), cohetes: co ? co.querySelectorAll('*').length : -1, nan: [...h.querySelectorAll('[d]')].filter((e) => /NaN/.test(e.getAttribute('d'))).length };
     });
     const mil = await servidor('mil', { FECHA_PRUEBA: '2026-11-20' }); // (los datos de un día fijo: el total de nodos no depende de hoy)
     try {
@@ -7910,7 +8008,7 @@ try {
       const t = await entrar(navegador, mil, ADMIN, { hora: 21, viewport: { width: 390, height: 664 } }, conLs('2026-12-24', 'esenciales'));
       await cerrar(t.p);
       const r = await pieza(t.p);
-      ok(r.estrellas === 5 && r.subEstrellas === 46 && r.lu === 12 && r.luHijos && r.mares === 0 && r.subMares === 12 && r.cohetes === 0 && r.nan === 0 && r.total <= 922, `39 Nochebuena 21:00: ${r.total} nodos (antes, 1030; desde el 51, +3 de las capas ambientales; desde el 52, +1 el portal de la iglesia en su trazo; desde el 47, +7 de las poses de los osos de la cumbre; desde el 48, +8 de las poses de «Tú»; desde el 46, +1 el lucero; esa noche es de luna llena: los mares del conejo, 12 en el mismo trazo), estrellas, luciérnagas y mares en menos trazos y los cohetes sin dibujar (${JSON.stringify(r)})`);
+      ok(r.estrellas === 5 && r.subEstrellas === 46 && r.lu === 12 && r.luCirculos && r.mares === 0 && r.subMares === 12 && r.cohetes === 0 && r.nan === 0 && r.total <= 922, `39 Nochebuena 21:00: ${r.total} nodos (antes, 1030; desde el 51, +3 de las capas ambientales; desde el 52, +1 el portal de la iglesia en su trazo; desde el 47, +7 de las poses de los osos de la cumbre; desde el 48, +8 de las poses de «Tú»; desde el 46, +1 el lucero; esa noche es de luna llena: los mares del conejo, 12 en el mismo trazo), estrellas, luciérnagas y mares en menos trazos y los cohetes sin dibujar (${JSON.stringify(r)})`);
       // A las 23:45 (cielo.js avisa con «libro:cohetes») se ponen; pasada la medianoche, el día cambia y se redibuja con ellos; a las 0:45, fuera.
       const paso = (d, h) => t.p.evaluate(async ([dd, hh]) => { localStorage.setItem('libro.dia', dd); localStorage.setItem('libro.hora', String(hh)); window.libroCielo.aplicar(); await new Promise((res) => setTimeout(res, 400)); }, [d, h]);
       await paso('2026-12-24', 23.75);
@@ -7922,14 +8020,14 @@ try {
       ok(c1 >= 30 && c2 === c1 && c3 === 0, `39 los cohetes se ponen a las 23:40 y se quitan a las 0:40, también tras el redibujo de medianoche (${c1}, ${c2}, ${c3} piezas)`);
       ok(t.consola.length === 0, `39 consola limpia (${t.consola.slice(0, 2)})`);
       await t.ctx.close();
-      // Con «todos», de noche: dos animaciones por luciérnaga que se ve (el brillo en su grupo, el vuelo en su círculo) y una por ritmo de estrellas.
+      // Con «todos», de noche: dos animaciones por luciérnaga que se ve (el brillo y el vuelo en el mismo círculo) y una por ritmo de estrellas.
       for (const [dia, lus] of [['2026-11-25', 8], ['2026-07-10', 12]]) {
         const n = await entrar(navegador, mil, ADMIN, { hora: 20, viewport: { width: 390, height: 664 } }, conLs(dia, 'todos'));
         await cerrar(n.p);
         const a = await n.p.evaluate(() => {
           const vivas = document.getAnimations().filter((x) => x.playState === 'running' && x.effect?.target);
           const de = (sel) => vivas.filter((x) => x.effect.target.matches(sel));
-          return { brillo: de('.lu').length, vuelo: de('.lu-v').length, estrellas: de('.estrella').length, nombres: [...new Set(de('.lu, .lu-v').map((x) => x.animationName))].sort() };
+          return { brillo: de('.lu').filter(x => x.animationName === 'lu-brilla').length, vuelo: de('.lu').filter(x => /^lu-[abc]$/.test(x.animationName)).length, estrellas: de('.estrella').length, nombres: [...new Set(de('.lu').map((x) => x.animationName))].sort() };
         });
         eq(a, { brillo: lus, vuelo: lus, estrellas: 4, nombres: ['lu-a', 'lu-b', 'lu-brilla', 'lu-c'] }, `39 ${dia} a las 20:00: ${lus} luciérnagas con su brillo y su vuelo; las estrellas titilan en cuatro ritmos`);
         await n.ctx.close();
@@ -8267,7 +8365,8 @@ try {
       return {
         turno: raiz.dataset.turno ?? '', mueve: raiz.dataset.mueve ?? '', lluvia: raiz.hasAttribute('data-lluvia'), canicula: raiz.hasAttribute('data-canicula'), cerco: raiz.hasAttribute('data-cerco'),
         desc: host.querySelector('#m-desc')?.textContent ?? '', malos, grupos: host.querySelectorAll('.v-vecinos').length, pelota: host.querySelectorAll(':scope > svg.v-actor-pelota').length,
-        gotas: host.querySelectorAll('.clima-lluvia .gota').length, capote: host.querySelectorAll('.tu-lluvia').length, paraguasCumbre: host.querySelectorAll('.c-lluvia').length,
+        gotas: [...host.querySelectorAll('.clima-lluvia .gota path')].reduce((n, e) => n + (e.getAttribute('d').match(/M/g) || []).length, 0),
+        capote: host.querySelectorAll('.tu-lluvia').length, paraguasCumbre: host.querySelectorAll('.c-lluvia').length,
         seco: seco ? getComputedStyle(seco).display : null, halo: halo ? `${getComputedStyle(halo).transform} ${getComputedStyle(halo).strokeOpacity}` : '',
         anima: document.getAnimations().filter((a) => a.playState === 'running' && vecinas.some((v) => v.contains(a.effect?.target ?? null)) || a.effect?.target?.closest?.('.halo')).length,
         nodos: host.querySelectorAll('*').length,
@@ -8501,11 +8600,19 @@ try {
         ok(t.consola.length === 0, `56 a ${w} px: consola limpia (${t.consola.slice(0, 2)})`);
         await t.ctx.close();
       }
-      // (272, 269) Las noches de «Tú» y su cordel quedan dichos (sin dibujo aún: nada visible cambia).
+      // (272, 269) Las noches de «Tú» y el cordel de la carpa.
       const t = await entrar(navegador, anio, ADMIN, { hora: 23, viewport: { width: 390, height: 844 } }, conLs({ 'libro.dia': '2027-02-08' }));
       await cerrar(t.p);
       const noche = await t.p.evaluate(() => ({ tu: document.documentElement.dataset.tu, noche: document.documentElement.dataset.nocheTu ?? '', ban: document.querySelector('#montana .tu-carpa')?.dataset.banderines ?? '' }));
-      ok(noche.tu === 'carpa' && noche.noche === 'leyendo' && Number(noche.ban) >= 1, `56 (272, 269): el lunes de noche «Tú» acampa leyendo y su carpa dice cuántos banderines lleva, sin dibujo aún (${JSON.stringify(noche)})`);
+      ok(noche.tu === 'carpa' && noche.noche === 'leyendo' && Number(noche.ban) >= 1, `56 (272, 269): el lunes de noche «Tú» acampa leyendo y su carpa indica cuántos banderines lleva (${JSON.stringify(noche)})`);
+      const carpa = await t.p.evaluate(() => {
+        const g = document.querySelector('#montana .tu-carpa'), lunes = g.innerHTML;
+        window.libroCielo.fijarHora(12);
+        const dia = g.innerHTML;
+        window.libroCielo.fijarHora(23);
+        return g.isConnected && lunes !== dia && g.innerHTML === lunes && g.children.length === 3;
+      });
+      ok(carpa, '56 · el libro de la carpa cambia al mover la hora y conserva sus tres planos');
       await t.ctx.close();
 
       // (270) La regla de oro, con la página de verdad: las mismas compras servidas de varias maneras (`page.route`), el mismo día y la misma
@@ -8648,13 +8755,25 @@ try {
         r.push({ sel: x.selectorText, nombre: a ? cs.animationName : x.style.getPropertyValue('animation-name'), dur: cs.animationDuration, tempo: /--t-/.test(a || d) });
       } };
       for (const h of document.styleSheets) { try { recorre(h.cssRules); } catch { /* otra hoja */ } }
+      // Las curvas --t-suave y --t-sale se comparten. Solo las tres duraciones están reservadas a las animaciones.
       const tr = [];
-      for (const h of document.styleSheets) { try { const mira = (rs) => { for (const x of rs) { if (x.cssRules) mira(x.cssRules); if (x instanceof CSSStyleRule && /--t-/.test(x.style.getPropertyValue('transition'))) tr.push(x.selectorText); } }; mira(h.cssRules); } catch { /* otra hoja */ } }
+      for (const h of document.styleSheets) { try { const mira = (rs) => { for (const x of rs) { if (x.cssRules) mira(x.cssRules); if (x instanceof CSSStyleRule && /--t-(?:gesto|accion|ambiente)\b/.test(x.style.getPropertyValue('transition'))) tr.push(x.selectorText); } }; mira(h.cssRules); } catch { /* otra hoja */ } }
       prueba.remove();
       return { r, tr };
     });
     // La tabla del tempo (campamento 39b): [un trozo único del selector, la animación, su duración]. Si alguien la vuelve a acortar, esto falla.
     const TABLA = [
+      // Expedición · el volcán y el paseo, la luz, las tarjetas, el refugio y los osos.
+      ['.fumarola', 'vapor-izalco', '32s'], ['.v-q-espuma', 'salto-espuma', '2.1s'], ['.v-actor-cruza .v-paso-pedal', 'vo-pedalea', '40s'],
+      ['.v-capa-camina .v-zancada', 'vo-apoya', '0.4s'], ['.v-capa-camina :is(.v-paso-i', 'vo-paso', '0.8s'], ['.v-capa-camina .v-paso-pedal', 'vo-paso', '0.8s'],
+      ['.lago-luz', 'sol-en-agua', '6s'], ['.v-espigas', 'viento-milpa', '9s'], ['.brisa i', 'vuelo-breve', '1.6s'],
+      ['.rayos', 'luz-de-paso', '16s'], ['[data-aparece]', 'pagina-llega', '0.42s'], ['.oso-ilu:not(.osito) .oso-ojos', 'oso-parpadea', '8.32s'],
+      ['.tr-humo', 'tr-chimenea', '4.98s'], ['.tr-nubes', 'tr-brisa', '22s'], ['.tr-ondas', 'tr-brisa', '4.62s'],
+      ['.tr-llovizna', 'tr-gotas', '1.6s'], ['.tr-bote', 'tr-navega', '27.2s'], ['.tr-pagina', 'tr-hoja', '6s'],
+      ['.tr-fuego', 'tr-llama', '1.008s'], ['.tr-chispas', 'tr-chimenea', '1.84s'], ['.tr-paraguas', 'tr-cubrir', '4.2s'],
+      ['.tr-charco', 'tr-charco', '1.6s'], ['.tr-aleteo', 'tr-alas', '0.208s'], ['.oso-pose-duerme,', 'tr-respira', '5.1s'],
+      ['.oso-pose-lee) .oso', 'tr-leer', '6s'], ['.oso-pose-confundido .oso', 'tr-curioso', '6s'], ['.tr-ala', 'tr-ala', '0.16s'],
+      ['.tr-riega', 'tr-chorro', '0.8s'], ['.cm-vista[data-fiesta] .cm-hito', 'cm-alzar', '1.25s'],
       // (Campamento 60) El nodo: el toque de la campana, la caída del último bloque y los farolitos del millón (dos reglas llevan solo la curva)
       ['.red.llega .em-mece', 'red-mece', '1.1s'], ['.red.llega .rh-ultimo', 'red-cae', '0.5s'], ['svg.v-capa-campana.suena', 'red-campana', '2.4s'], ['svg.red-ondas', 'red-onda', '2.4s'], ['svg.red-luz-capa', 'red-luz', '2.4s'], ['svg.red-faroles', 'fiesta-sube', '9s'], ['svg.tv-camino.llega .rh-ultimo', 'tc-aparece', '0.5s'],
       ['.nube.n1', 'nube', '110s'], ['.nube.n2', 'nube', '150s'], ['.nube.n3', 'nube', '130s'],
@@ -8702,6 +8821,19 @@ try {
       ok(r.every((x) => !/NaN/.test(x.dur)) && await t.p.evaluate(() => ![...document.querySelectorAll('#montana [d]')].some((e) => /NaN/.test(e.getAttribute('d')))), '39b ninguna duración ni ningún trazo con NaN');
       // Al abrir, «Tú» anda por su cuenta con el paso tranquilo (`sola`); al anotar, la subida dura lo de siempre (1.4 s) y con el paso de siempre.
       ok(await t.p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--t-gesto').trim() === '1.6s'), '39b --t-gesto es 1.6 s');
+      const rodillos = await t.p.evaluate(async () => {
+        const { pintarOdometro } = await import(document.querySelector('link[rel=modulepreload][href^="/odometro.js"]').href);
+        const el = document.createElement('span');
+        document.body.append(el);
+        try {
+          return [[18, 21], [21, 18], [21, 21], [null, 21]].map(([a, b]) => {
+            pintarOdometro(el, a, b, String);
+            return [el.querySelector('.sr').textContent, ...[...el.querySelectorAll('.od-col')].map((c) => [c.textContent, Number(c.style.getPropertyValue('--fila'))])];
+          });
+        } finally { el.remove(); }
+      });
+      eq(rodillos, [['21', ['12', 1], ['8901', 3]], ['18', ['12', 0], ['8901', 0]], ['21'], ['21']],
+        '39b el contador cruza el cero en ambos sentidos y evita columnas inmóviles');
       await t.p.evaluate(() => {
         const yo = () => document.querySelector('#montana #m-yo');
         window.__sube = { t0: 0, t1: 0, sola: false };
@@ -9068,9 +9200,13 @@ try {
             for (const q of [...cosas, ...otros]) if (Math.min(caja.x1, q.x1) - Math.max(caja.x0, q.x0) > 1.5 && Math.min(caja.y1, q.y1) - Math.max(caja.y0, q.y0) > 1.5) malos.push(`${i}: ${q.c}`);
           }
           const espera = [...h.querySelectorAll(':scope > svg.v-capa-vecino')].every((s) => s.getAnimations().every((x) => x.playState !== 'running'));
+          const pies = [...capa.querySelectorAll('.v-paso-i, .v-paso-d')].map((e) => e.getAnimations()[0]);
+          for (const pieAnim of pies) { pieAnim.pause(); pieAnim.currentTime = 200; }
+          const distintos = pies.length === 2 && getComputedStyle(pies[0].effect.target).transform !== getComputedStyle(pies[1].effect.target).transform;
           a.finish();
-          return { capa: true, anim: true, pasos, malos, espera, camina: h.dataset.camina, malo: /NaN|undefined/.test(capa.innerHTML + capa.style.cssText) };
+          return { capa: true, anim: true, pasos, malos, espera, distintos, camina: h.dataset.camina, malo: /NaN|undefined/.test(capa.innerHTML + capa.style.cssText) };
         });
+        ok(r.distintos, `78 a ${w} px: la vecina alterna el apoyo de sus patas al cambiar de turno`);
         await t.p.waitForTimeout(400);
         const despues = await t.p.evaluate(() => ({ capa: Boolean(document.querySelector('#montana > svg.v-capa-camina')), camina: document.getElementById('montana').dataset.camina ?? null, pies: (document.querySelector('#montana .v-vecinos .v-vo-pie')?.getAttribute('d') ?? '').split('M').length - 1 }));
         ok(r.capa && r.anim && r.pasos >= 3 && !r.malos.length && r.espera && r.camina === '1' && !r.malo && !despues.capa && despues.camina === null && despues.pies >= 1 && !t.consola.length,
@@ -9202,12 +9338,16 @@ try {
           await r.p.click(`#pestanas button[data-pestana="${t}"]`); await r.p.waitForTimeout(350);
           fallos.push(...await r.p.evaluate((tt) => {
             const f = [], bs = [...document.querySelectorAll('#pestanas button')];
-            for (const x of bs) { const s = x.querySelector('.pe-txt'); if (getComputedStyle(s).position !== 'absolute' && s.scrollWidth > x.clientWidth) f.push(`${tt}: ${s.textContent} ${s.scrollWidth} en ${x.clientWidth}`); if (x.getBoundingClientRect().width < 47.5) f.push(`${tt}: ${s.textContent} de ${x.getBoundingClientRect().width} px`); }
+            for (const x of bs) { const s = x.querySelector('.pe-txt'); if (getComputedStyle(s).position === 'absolute' || !s.clientWidth || s.scrollWidth > x.clientWidth) f.push(`${tt}: ${s.textContent} ${s.scrollWidth} en ${x.clientWidth}`); if (x.getBoundingClientRect().width < 47.5) f.push(`${tt}: ${s.textContent} de ${x.getBoundingClientRect().width} px`); }
             return f;
           }, t));
         }
-        if (cuenta === ADMIN && w >= 360) {
+        if (cuenta === ADMIN) {
           const c = await r.p.evaluate(() => { const a = document.getElementById('anotar').getBoundingClientRect(), bs = [...document.querySelectorAll('#pestanas button')]; return [Math.round(a.left + a.width / 2), Math.round((bs[1].getBoundingClientRect().right + bs[2].getBoundingClientRect().left) / 2)]; });
+          if (!await r.p.evaluate(() => {
+            const a = document.getElementById('anotar').getBoundingClientRect(), bs = document.querySelectorAll('#pestanas button');
+            return a.left >= bs[1].getBoundingClientRect().right - .5 && a.right <= bs[2].getBoundingClientRect().left + .5;
+          })) fallos.push('«Anotar» invade una pestaña');
           if (Math.abs(c[0] - c[1]) > 1) fallos.push(`«Anotar» en ${c[0]} y el hueco en ${c[1]}`);
         }
         eq(fallos, [], `62·303 el dock a ${w} px (${cuenta === ADMIN ? 'dueño' : 'lectora'}): cada palabra cabe en su casilla, de 48 px o más`);
@@ -10298,7 +10438,12 @@ try {
       await b.p.keyboard.press('Escape');
       await b.p.waitForTimeout(400);
       // ---- (6) Sin señal: el aviso tranquiliza y el mismo osito espera arropado en él (el del dock no está: un solo guía a la vez)
-      await b.p.evaluate(() => window.dispatchEvent(new CustomEvent('libro:red', { detail: { estado: 'reintentando' } })));
+      await b.p.evaluate(async () => {
+        const { avisar } = await import(document.querySelector('link[href^="/avisar.js"]').href);
+        avisar('');
+        avisar('Fiesta en la plaza', null, true, { efemeride:true });
+        window.dispatchEvent(new CustomEvent('libro:red', { detail: { estado: 'reintentando' } }));
+      });
       await b.p.waitForTimeout(500);
       const sin = await b.p.evaluate(() => { const av = document.getElementById('aviso'), o = av.querySelector('.osito-cobija'), t = document.getElementById('aviso-txt').getBoundingClientRect(), r = o?.getBoundingClientRect(), bt = document.getElementById('aviso-btn').getBoundingClientRect(); return { texto: document.getElementById('aviso-txt').innerText, oso: Boolean(o), oculto: o?.closest('[aria-hidden="true"]') != null, dock: getComputedStyle(document.querySelector('.pe-oso')).opacity, pisaTexto: r ? r.left < t.right - 1 && r.right > t.left + 1 && r.top < t.bottom - 1 && r.bottom > t.top + 1 : null, pisaBoton: r ? r.left < bt.right - 1 && r.right > bt.left + 1 && r.top < bt.bottom - 1 && r.bottom > bt.top + 1 : null }; });
       ok(sin.texto === 'Reconectando… el libro sigue aquí.' && sin.oso && sin.oculto && sin.dock === '0' && sin.pisaTexto === false && sin.pisaBoton === false, `69·sin señal: el aviso tranquiliza, el osito de la cobija lo acompaña sin pisar el texto ni «Cerrar», y el del dock no está (${JSON.stringify(sin)})`);
@@ -10868,6 +11013,7 @@ try {
       const cifra = (sel) => p.$eval(sel, (d) => d.innerText.split(' sats')[0].trim());
       const enTarjeta = [await cifra('#ub-w'), await cifra(`#ubicacion .ub-extra dd`)];
       eq(enTarjeta, ['0', '1,656,704'], 'la tarjeta: Mi wallet en 0 y Ledger con 1,656,704');
+      ok(await p.isHidden('#ub-revision'), 'sin diferencias no se pide revisar el reparto');
       // Mi wallet: siete líneas, del más antiguo al más reciente, con el saldo corrido
       await p.click('#ubicacion .ub-ver[data-wallet="0"]'); await p.waitForTimeout(300);
       ok(await p.locator('#d-wallet[open]').count() === 1, 'detalle: tocar «Mi wallet» abre su detalle');
@@ -10922,6 +11068,13 @@ try {
         });
         await c.p.reload(); await c.p.waitForTimeout(2500); await cerrar(c.p);
         eq(await c.p.$eval('#ubicacion .ub-extra dd', (d) => d.innerText.split(' sats')[0].trim()), '1,556,704', 'recorte: tras un gasto, la tarjeta enseña a Ledger recortada al saldo');
+        const revision = c.p.locator('#ub-diferencias button');
+        ok(await revision.isVisible() && (await revision.textContent()).includes('Ledger') && (await revision.textContent()).includes('1,656,704 sats anotados · 1,556,704 en la rueda'), 'recorte: se explica la diferencia antes de abrir el detalle');
+        await revision.click();
+        await c.p.waitForSelector('#d-wallet[open]');
+        await c.p.keyboard.press('Escape');
+        await c.p.waitForFunction(() => document.activeElement?.classList.contains('ub-revisar'));
+        ok(await revision.evaluate(b => b === document.activeElement), 'recorte: al salir del detalle se vuelve al aviso');
         await c.p.click(`#ubicacion .ub-ver[data-wallet="${ledger}"]`); await c.p.waitForTimeout(300);
         const tot = (await c.p.innerText('#dw-total')).replace(/\s+/g, ' ');
         ok(/^Total 1,656,704 sats/.test(tot) && /La tarjeta enseña 1,556,704 sats/.test(tot), `recorte: el total suma las líneas y dice por qué la tarjeta enseña otra cifra («${tot}»)`);
@@ -11108,6 +11261,218 @@ try {
       eq(d320, { ancho: true, dentro: true }, '23: a 320 px con letra muy grande, las fichas caben y miden 48 px');
       await q.ctx.close();
     } finally {
+      srv.parar();
+    }
+  });
+
+  // ---------------------------------------------------------------- campamento 72: la sierra acelerada y su respaldo SVG
+  await bloque(async () => {
+    const srv = await servidor('medio');
+    const ctx = await navegador.newContext({ viewport: { width: 1360, height: 860 } });
+    try {
+      const p = await ctx.newPage();
+      const problemas = [], pixi = [];
+      p.on('pageerror', (e) => problemas.push(e.message));
+      p.on('console', (m) => { if (m.type() === 'error') problemas.push(m.text()); });
+      p.on('request', (r) => { if (new URL(r.url()).pathname === '/pixi-valle.js') pixi.push(r.url()); });
+      await p.addInitScript(() => {
+        localStorage.setItem('libro.hora', '12');
+        localStorage.setItem('libro.dia', '2026-12-12');
+        document.addEventListener('securitypolicyviolation', (e) => console.error(e.violatedDirective));
+      });
+      const ruta = (modo) => p.goto(srv.url + '/login?motor=' + modo);
+      const gl = '#montana[data-motor="pixi"] > canvas.sierra-gl';
+      const bosque = '#montana svg.par-medio > .pinar';
+      const usarGL = () => p.waitForSelector(gl, { timeout: 10000 });
+      const usarSVG = async () => {
+        await p.waitForSelector(gl, { state: 'detached' });
+        await p.waitForSelector(bosque);
+        eq(await p.locator('#montana canvas').count(), 0, 'SVG sin lienzo superpuesto');
+      };
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await ruta('pixi');
+      await usarSVG();
+      await p.emulateMedia({ reducedMotion: 'no-preference' });
+      await ruta('svg');
+      await p.evaluate(() => window.libroEfectos.fijar('todos'));
+      await usarSVG();
+      eq(pixi, [], 'el modo SVG no descarga Pixi');
+      await ruta('pixi');
+      await usarGL();
+      const version = await p.locator('link[href^="/montana.js"]').getAttribute('href');
+      eq(new URL(pixi[0]).search, new URL(version, srv.url).search, 'el módulo diferido lleva la misma versión');
+      const escala = await p.evaluate(() => {
+        const c = document.querySelector('.sierra-gl'), m = document.getElementById('montana');
+        return [c.height < m.clientHeight, c.getAttribute('aria-hidden'), getComputedStyle(c).pointerEvents];
+      });
+      eq(escala, [true, 'true', 'none'], 'solo se dibuja la franja del valle, sin interceptar gestos ni accesibilidad');
+      for (const [width, height, hora] of [[390, 844, 19.7], [844, 390, 6], [1360, 860, 12]]) {
+        await p.setViewportSize({ width, height });
+        await p.evaluate((h) => window.libroCielo.fijarHora(h), hora);
+        await p.waitForFunction(() => {
+          const h = document.getElementById('montana'), c = h.querySelector('canvas');
+          return c && Math.abs(c.width - h.clientWidth) < 2;
+        });
+        eq(await p.locator(gl).count(), 1, 'un solo motor tras el cambio de orientación y luz');
+      }
+      for (const nivel of ['ninguno', 'esenciales']) {
+        await p.evaluate((efecto) => window.libroEfectos.fijar(efecto), nivel);
+        await usarSVG();
+        await p.evaluate(() => window.libroEfectos.fijar('todos'));
+        await usarGL();
+      }
+      await p.evaluate(() => document.querySelector('.sierra-gl').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+      await usarSVG();
+      await p.fill('#l-usuario', ADMIN[0]);
+      eq(await p.inputValue('#l-usuario'), ADMIN[0], 'tras perder WebGL, la entrada sigue funcionando');
+      await p.fill('#l-clave', ADMIN[1]);
+      await Promise.all([p.waitForURL('**/'), p.click('#l-entrar')]);
+      await p.setViewportSize({ width: 390, height: 844 });
+      const geometria = () => p.evaluate(() => {
+        const dato = (s) => document.querySelector(s).getAttribute('d');
+        return [
+          document.getElementById('s-sats').textContent,
+          dato('#m-sendero'), dato('#m-silueta path'), dato('.v-q-cauce'), dato('.lago-agua'),
+          [...document.querySelectorAll('#m-bosque path')].map((p) => p.getAttribute('d')),
+        ];
+      });
+      // La primera visita puede mostrar el bosque antes de que la fuente
+      // ajuste la altura del saldo. Medir ambos motores con el ascenso
+      // terminado y el SVG ya adaptado al tamaño efectivo de la escena.
+      const esperarEscena = async () => {
+        await p.waitForSelector('#m-bosque path');
+        await p.evaluate(async () => { await document.fonts.ready; });
+        await p.waitForFunction(() => {
+          const m = document.getElementById('montana');
+          return m.querySelector('#m-yo:not(.anda)') && m.querySelector('svg').viewBox.baseVal.height === m.clientHeight;
+        });
+        await p.evaluate(() => new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(() => fin(true)))));
+      };
+      await p.goto(srv.url + '/?motor=svg');
+      await esperarEscena();
+      const original = await geometria();
+      await p.goto(srv.url + '/?motor=pixi');
+      await usarGL();
+      await esperarEscena();
+      eq(await geometria(), original, 'la sierra y el agua conservan saldo, ruta, silueta, cauce, lago y árboles de compra');
+      await p.evaluate(() => {
+        const pantalla = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
+        window.restaurarPantalla = () => Object.defineProperty(window, 'devicePixelRatio', pantalla);
+        Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 3 });
+        Object.defineProperty(navigator, 'deviceMemory', { configurable: true, value: 1 });
+        window.libroEfectos.fijar('todos');
+      });
+      await p.waitForFunction(() => {
+        const c = document.querySelector('canvas.sierra-gl');
+        return c && Math.abs(c.width - c.clientWidth * 1.25) < 2;
+      });
+      eq(await geometria(), original, '72 · con poca memoria y densidad triple solo cambia la resolución de las texturas');
+      const ahorro = (ahorrar) => p.evaluate((on) => {
+        if (on) Object.defineProperty(navigator.connection, 'saveData', { configurable: true, value: true });
+        else {
+          delete navigator.connection.saveData;
+          delete navigator.deviceMemory;
+          window.restaurarPantalla();
+          delete window.restaurarPantalla;
+        }
+        navigator.connection.dispatchEvent(new Event('change'));
+      }, ahorrar);
+      await ahorro(true);
+      await usarSVG();
+      eq(await geometria(), original, '72 · al activar ahorro de datos durante la sesión se libera el motor');
+      await ahorro(false);
+      await usarGL();
+      eq(await p.locator(gl).count(), 1, '72 · al desactivar ahorro solo vuelve un lienzo');
+      eq(await p.locator('#montana .monte').isVisible(), false, 'el macizo sustituye solo la pintura base');
+      eq(await p.locator('#montana .paso-tablas').count(), 1, 'en vertical el puente cruza el arroyo entre las parcelas');
+      // Contar operaciones de este lienzo durante un cambio de tiempo.
+      // Se usan las llamadas WebGL reales y se restaura el contexto al salir.
+      const carga = await p.evaluate(async () => {
+        const c = document.querySelector('#montana canvas.sierra-gl');
+        const gl = c.getContext('webgl2'), html = document.documentElement;
+        const previos = new Map(), llovia = html.hasAttribute('data-lluvia');
+        let dibujos = 0, texturas = 0, auxiliares = 0;
+        const cuadros = async () => {
+          for (let i = 0; i < 6; i++) await new Promise((fin) => requestAnimationFrame(fin));
+        };
+        try {
+          for (const nombre of ['drawElements', 'drawArrays', 'texImage2D', 'texSubImage2D', 'bindFramebuffer']) {
+            const fn = gl[nombre];
+            previos.set(nombre, fn);
+            gl[nombre] = (...args) => {
+              if (nombre.startsWith('draw')) dibujos++;
+              else if (nombre.startsWith('tex')) texturas++;
+              else if (args[1]) auxiliares++;
+              return fn.apply(gl, args);
+            };
+          }
+          html.toggleAttribute('data-lluvia', !llovia);
+          await cuadros();
+          const lluvia = dibujos;
+          html.toggleAttribute('data-lluvia', llovia);
+          await cuadros();
+          const claro = dibujos - lluvia;
+          html.toggleAttribute('data-escena-fuera', true);
+          const antes = dibujos;
+          await cuadros();
+          const pausa = dibujos - antes;
+          html.removeAttribute('data-escena-fuera');
+          await cuadros();
+          return { lluvia, claro, pausa, vuelta: dibujos - antes - pausa, texturas, auxiliares };
+        } finally {
+          html.toggleAttribute('data-lluvia', llovia);
+          html.removeAttribute('data-escena-fuera');
+          for (const [nombre, fn] of previos) gl[nombre] = fn;
+        }
+      });
+      ok(carga.lluvia && carga.claro && carga.vuelta && !carga.pausa, `88: el agua sigue activa con lluvia, se detiene fuera de vista y vuelve (${JSON.stringify(carga)})`);
+      eq(carga.auxiliares, 0, '88: el reflejo usa la propia ribera sin cambiar a un lienzo intermedio');
+      eq(carga.texturas, 0, '88: al llover y despejarse no se vuelve a cargar ninguna textura');
+      await p.evaluate(() => window.libroEfectos.fijar('esenciales'));
+      await usarSVG();
+      eq(await p.locator('#montana .monte').isVisible(), true, 'el SVG recupera la montaña al reducir los efectos');
+      eq(await geometria(), original, 'el respaldo mantiene la geometría de la misma cuenta');
+      // El precio puede llegar después del primer dibujo y desplazar el
+      // límite inferior del saldo exactamente 4 px en un teléfono de 390.
+      const margenSaldo = await p.locator('.saldo').evaluate((el) => {
+        const anterior = el.style.paddingBottom;
+        el.style.paddingBottom = `${parseFloat(getComputedStyle(el).paddingBottom) + 4}px`;
+        return anterior;
+      });
+      await p.waitForFunction((d) => document.querySelector('#m-sendero').getAttribute('d') !== d, original[1]);
+      ok((await geometria())[1] !== original[1], 'el sendero se recoloca cuando el saldo crece cuatro píxeles');
+      await p.locator('.saldo').evaluate((el, valor) => { el.style.paddingBottom = valor; }, margenSaldo);
+      await p.waitForFunction((d) => document.querySelector('#m-sendero').getAttribute('d') === d, original[1]);
+      eq(await geometria(), original, 'al recuperar la altura original del saldo, el valle vuelve al mismo punto');
+      // Expedición N3. Solo contra la cuenta ficticia del servidor local.
+      // Recorre seguidas todas las fechas de fiestaDelAnio en la misma sesión.
+      if (process.env.CAPTURAS82) {
+        const calendario = [
+          ['03-29', 8, 'sr-ramos'], ['04-02', 12, 'ss-silencio'], ['04-03', 15, 'ss-silencio'],
+          ['04-04', 9, 'sg-lago'], ['04-05', 16, 'sg-vuelven'], ['05-10', 6, 'm10-mananitas'],
+          ['06-17', 16, 'p17-hombros'], ['08-05', 15, 'ag-elotes'], ['08-06', 9, 'ag-misa'],
+          ['09-14', 18.5, 'p14-farolitos'], ['09-15', 9, 'desfile'], ['10-01', 16, 'n1-pinata'],
+          ['11-01', 8, 'd-flores'], ['11-02', 19, 'd-velitas'], ['12-12', 12, 'i12-plaza'],
+        ];
+        await p.setViewportSize({ width: 1440, height: 900 });
+        await p.evaluate(() => window.libroEfectos.fijar('todos'));
+        await usarGL();
+        for (const [md, hora, turno] of calendario) {
+          const fecha = `2026-${md}`;
+          await p.evaluate(([dia, h]) => {
+            localStorage.setItem('libro.dia', dia);
+            window.libroCielo.fijarHora(h);
+          }, [fecha, hora]);
+          await p.waitForTimeout(520);
+          eq(await p.locator('html').getAttribute('data-turno'), turno, `82 · ${fecha} tiene su reparto`);
+          eq(await p.locator(gl).count(), 1, `82 · ${fecha} conserva un solo lienzo`);
+          eq((await geometria())[0], original[0], `82 · ${fecha} mantiene el saldo`);
+          await p.screenshot({ path: path.join(process.env.CAPTURAS82, `${fecha}-${turno}.png`) });
+        }
+      }
+      eq(problemas, [], 'sin errores ni infracciones de CSP');
+    } finally {
+      await ctx.close();
       srv.parar();
     }
   });
@@ -11301,6 +11666,1497 @@ try {
     }
   });
 
+  // ---------------------------------------------------------------- campamento 78: días en la orilla
+  await bloque(async () => {
+    const srv = await servidor('orilla');
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, ADMIN, { pestanas: true, reducedMotion: 'no-preference' }, () => {
+        localStorage.setItem('libro.dia', '2026-02-18');
+        localStorage.setItem('libro.avisos.preguntado', '1');
+      });
+      for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(350); }
+      const ver = async (dia, hora, nombre) => {
+        await p.evaluate(([d, h]) => {
+          localStorage.setItem('libro.dia', d);
+          window.libroCielo.fijarHora(h);
+          document.querySelector('.tr-valle').scrollIntoView({ block: 'center', behavior: 'instant' });
+        }, [dia, hora]);
+        await p.waitForSelector(`.tr-valle[data-visible] #t-refugio[data-actividad="${nombre}"] .tr-escena`, { timeout: 5000 });
+        eq(await p.locator('.tr-escena').count(), 1, `78 · ${dia} a las ${hora}, escena única de ${nombre}`);
+      };
+      const escena = p.locator('.tr-escena');
+      const animaciones = () => escena.evaluate((e) => e.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').map((a) => a.animationName));
+      await p.evaluate(() => window.libroEfectos.fijar('todos'));
+      await ver('2026-02-18', 12, 'mariposa');
+      const juegos = await animaciones();
+      ok(['tr-corre', 'tr-paso-i', 'tr-paso-d', 'tr-mirada', 'tr-salta', 'tr-vuelo', 'tr-pisada'].every((n) => juegos.includes(n)), '78 · corre detrás de la mariposa, deja huellas y tropieza');
+      ok(await escena.evaluate((e) => {
+        const linea = e.getAnimations({ subtree: true });
+        for (const a of linea) a.pause();
+        const caja = (s) => e.querySelector(s).getBoundingClientRect();
+        const cerca = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        for (let t = 0; t < 12000; t += 100) {
+          for (const a of linea) a.currentTime = t;
+          if (cerca(caja('.tr-aleteo'), caja('.oso-ojos')) || cerca(caja('.tr-carrera'), caja('.tr-muro'))) return false;
+        }
+        return true;
+      }), '78 · los ojos quedan libres y el osezno se detiene antes de la casa durante toda la vuelta');
+      await ver('2026-02-16', 6, 'cafe');
+      const despierta = await animaciones();
+      ok(['tr-sigue-ave', 'tr-estiron', 'tr-bostezo', 'tr-sorbo'].every((n) => despierta.includes(n)), '78 · sigue al ave con los ojos después del bostezo');
+      await ver('2026-02-16', 12, 'siembra');
+      ok(await escena.evaluate((e) => {
+        const linea = e.getAnimations({ subtree: true });
+        const caja = (s) => e.querySelector(s).getBoundingClientRect();
+        const centro = (c) => c.left + c.width / 2;
+        const puerta = caja('.tr-puerta'), lote = caja('.tr-semilla'), patio = e.getBoundingClientRect();
+        const pasos = linea.find((a) => a.animationName === 'tr-visita-huerto');
+        const inicio = pasos.effect.getTiming().delay;
+        for (const a of linea) a.pause();
+        let previo, llego = false, casa = 0;
+        for (let t = 0; t <= 12000; t += 100) {
+          for (const a of linea) a.currentTime = (t + inicio + 12000) % 12000;
+          const oso = caja('.tr-jardinero'), x = centro(oso);
+          if ((previo && Math.abs(x - previo) > puerta.width / 3) || oso.bottom > patio.bottom + 1) return false;
+          if (t === 1800 || t === 10200) casa += Number(Math.abs(x - centro(puerta)) < puerta.width / 3);
+          if (Math.abs(x - centro(lote)) < 2 * puerta.width) llego = true;
+          previo = x;
+        }
+        return llego && casa === 2;
+      }), '78 · el jardinero sale por la puerta, se acerca a la maceta y regresa sin saltos de posición');
+      await ver('2026-02-17', 12, 'riego');
+      await ver('2026-02-18', 12, 'mariposa');
+      await ver('2026-02-19', 12, 'pesca');
+      await ver('2026-02-19', 17.8, 'merienda');
+      ok((await animaciones()).includes('tr-abrazo'), '78 · abrazo antes de compartir el pan');
+      await ver('2026-02-22', 12, 'lectura');
+      await ver('2026-07-10', 15, 'lluvia');
+      await ver('2026-07-10', 17.74, 'lluvia');
+      await ver('2026-07-10', 17.75, 'merienda');
+      await ver('2026-12-24', 12, 'nieve');
+      ok((await animaciones()).includes('tr-lanzar') && await escena.locator('.tr-muneco').count() === 1, '78 · la mañana de Navidad juega con una bola de nieve');
+      await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+      await p.waitForSelector('.tr-valle:not([data-visible])');
+      eq(await animaciones(), [], '78 · fuera de pantalla se detiene la partida');
+      await p.evaluate(() => window.libroEfectos.fijar('esenciales'));
+      await ver('2026-12-24', 22, 'fogata');
+      await ver('2026-02-18', 12, 'mariposa');
+      eq(await animaciones(), [], '78 · con efectos esenciales conserva al oso, sin la carrera');
+      eq(consola, [], '78 · cambio de hora, de día y de fiesta sin errores');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 83: mapa de metas y ritmo de ahorro
+  await bloque(async () => {
+    const sinAviso = () => localStorage.setItem('libro.avisos.preguntado', '1');
+    const ver = async (srv, quien, reducido = false) => {
+      const a = await entrar(navegador, srv, quien, { pestanas: true, reducedMotion: reducido ? 'reduce' : 'no-preference' }, sinAviso);
+      for (let k = 0; k < 3 && await a.p.locator('dialog[open]').count(); k++) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(350); }
+      await a.p.click('#t-ruta');
+      await a.p.waitForSelector('#ru-paisaje[data-visible] .ru-pos');
+      return a;
+    };
+    const srv = await servidor('medio');
+    try {
+      const { p, ctx, consola } = await ver(srv, ADMIN);
+      const libro = () => p.evaluate(async () => {
+        const { R, S } = await import(document.querySelector('link[rel=modulepreload][href^="/estado.js"]').href);
+        return [R.sats, R.etapa, R.nCompras, S.capsulas.length];
+      });
+      const antes = await libro();
+      eq(antes.slice(0, 2), [532702, 750000], '83 · usa los mismos sats y etapa del libro');
+      eq(await p.evaluate(() => ['t-pct', 't-desde', 't-pct-etapa', 't-hasta', 't-pct-total'].map((id) => document.getElementById(id).textContent)),
+        ['13%', 'Desde 500,000 sats', '13%', 'Total hacia 750,000 sats', '71%'], '83 · el anillo mide la etapa y el mapa cuenta desde cero');
+      eq(await p.textContent('#ru-cantidad'), 'Faltan 217,298 sats', '83 · distancia exacta de la próxima etapa');
+      eq(await p.textContent('#ru-btc'), '0.00217298 BTC', '83 · ocho decimales para BTC');
+      eq(await p.textContent('#ru-pct'), '71% de la meta', '83 · fracción sobre el total elegido');
+      ok((await p.textContent('#ru-usd')).includes('$') && (await p.textContent('#ru-precio')).includes('Coinbase'), '83 · precio y fuente');
+      const punto = await p.getAttribute('.ru-pos', 'transform');
+      await p.click('#ru-sig');
+      ok(await p.getAttribute('.ru-pos', 'transform') !== punto && await p.inputValue('#ru-destino') === '1000000', '83 · el marcador se mueve al elegir otra meta');
+      await p.selectOption('#ru-destino', '125000000');
+      eq(await p.getAttribute('#ru-paisaje', 'data-nivel'), 'cima', '83 · continúa más allá de 1 BTC');
+      await p.click('#ru-carta');
+      eq([await p.inputValue('#cap-etapa'), await p.isChecked('[name=cap-cuando][value=etapa]')], ['125000000', true], '83 · una carta preselecciona el destino aunque esté lejos');
+      await p.click('#cap-cancelar');
+      ok(await p.isVisible('#d-ruta') && await p.evaluate(() => document.activeElement?.id === 'ru-carta'), '83 · cancelar la carta vuelve al mapa');
+      await p.selectOption('#ru-destino', '750000');
+      await p.click('#ru-probar');
+      await p.fill('#ru-aporte', '100000');
+      await p.selectOption('#ru-cada', 'dos-semanas');
+      eq(await p.textContent('#ru-razon'), '100,000 sats cada 14 días · 3 aportes en total.', '83 · no redondea hacia abajo el último aporte');
+      await p.selectOption('#ru-unidad', 'usd');
+      eq(await p.inputValue('#ru-aporte'), '', '83 · al cambiar la unidad no se mezclan importes');
+      await p.fill('#ru-aporte', '0');
+      eq(await p.textContent('#ru-llegada'), 'Elige un aporte', '83 · entrada inválida sin cálculo');
+      await p.fill('#ru-aporte', '50');
+      ok((await p.textContent('#ru-razon')).includes('4 aportes') && /Precio fijo/.test(await p.textContent('#ru-supuesto')), '83 · se indican los supuestos del escenario en dólares');
+      await p.click('#ru-real');
+      ok(!await p.isVisible('#ru-aporte') && (await p.textContent('#ru-supuesto')).includes('182 días'), '83 · regreso al ritmo del libro');
+      await p.click('#ru-memoria');
+      eq([await p.textContent('#ru-dia'), await p.locator('#ru-huellas button').count()], ['500k sats', 3], '83 · el diario de ascensos comienza en la llegada más reciente');
+      const postal = p.locator('#ru-lamina canvas');
+      const limpia = await postal.evaluate((c) => c.toDataURL());
+      ok(!/sats|BTC|20\d\d/.test(await postal.getAttribute('aria-label')), '83 · la postal sale sin datos por defecto');
+      const [descarga] = await Promise.all([p.waitForEvent('download'), p.click('#ru-guardar')]);
+      const bytes = readFileSync(await descarga.path());
+      eq([descarga.suggestedFilename(), bytes.readUInt32BE(16), bytes.readUInt32BE(20)], ['postal-del-valle.png', 1600, 1000], '83 · se descarga el PNG local a tamaño de impresión');
+      ok(bytes.equals(Buffer.from(limpia.split(',')[1], 'base64')), '83 · la copia coincide con la vista previa');
+      await p.check('#ru-incluir');
+      ok((await postal.getAttribute('aria-label')).includes('500k sats') && await postal.evaluate((c, png) => c.toDataURL() !== png, limpia), '83 · añadir la meta cambia también el dibujo');
+      await p.click('#ru-ant-dia');
+      eq(await p.textContent('#ru-dia'), '250k sats', '83 · se puede volver al día de la meta anterior');
+      await p.locator('#ru-huellas button').first().click();
+      eq(await p.textContent('#ru-dia'), '100k sats', '83 · se puede elegir un paso del mapa');
+      await p.click('#ru-ver');
+      await p.waitForSelector('#pe-cerrar');
+      eq(await p.inputValue('#pe-rango'), '14', '83 · la película se sitúa dos semanas después de la primera compra');
+      await p.click('#pe-cerrar');
+      await p.waitForFunction(() => document.activeElement?.id === 'ru-ver');
+      await p.click('#ru-volver');
+      eq([await p.locator('#ru-lamina canvas').count(), await p.inputValue('#ru-destino')], [0, '750000'], '83 · el regreso libera el lienzo y muestra la siguiente etapa');
+      await p.click('#ru-memoria');
+      ok(!await p.isChecked('#ru-incluir'), '83 · la inclusión de los datos se reinicia');
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(() => document.activeElement?.id === 't-ruta' && !document.querySelector('#ru-paisaje svg'));
+      eq(await libro(), antes, '83 · la simulación y la carta cancelada dejan intactos compras, saldo, etapa y cartas');
+      await p.evaluate(async () => {
+        const pestanas = await import(document.querySelector('link[rel=modulepreload][href^="/pestanas.js"]').href);
+        pestanas.fijarModoPestanas(false);
+      });
+      const enlace = p.locator('#hitos button[data-explorar="100000000"]');
+      await enlace.click();
+      eq(await p.inputValue('#ru-destino'), '100000000', '91 · el detalle de Etapas abre el destino elegido');
+      await p.click('#ru-cerrar');
+      await p.waitForFunction(() => document.activeElement?.dataset.explorar === '100000000');
+      ok(await enlace.isVisible(), '91 · se regresa al mismo sitio de la lista');
+      eq(consola, [], '83 · sin errores en el mapa');
+      await ctx.close();
+      const l = await ver(srv, LECTOR, true);
+      await l.p.setViewportSize({ width: 320, height: 568 });
+      await l.p.evaluate(() => { window.libroAcc.fijarLetra('muy-grande'); window.libroAcc.fijarContraste('alto'); });
+      await l.p.click('#ru-probar');
+      ok(!await l.p.isVisible('#ru-carta'), '83 · quien solo lee no puede sellar cartas');
+      ok(!/\b(tu|tus|tienes|compraste|llegas)\b/i.test(await l.p.innerText('#ru-contenido')), '83 · la cuenta de lectura mantiene la voz del libro');
+      eq(await l.p.evaluate(() => { const el = document.getElementById('ru-contenido'); return [el.scrollWidth - el.clientWidth, el.getAnimations({ subtree: true }).length]; }), [0, 0], '83 · sin desbordes ni movimiento a 320 px con letra máxima');
+      await l.ctx.close();
+    } finally { srv.parar(); }
+    const sin = await servidor('sinprecio');
+    try {
+      const { p, ctx } = await ver(sin, ADMIN, true);
+      ok(!await p.isVisible('#ru-memoria'), '83 · sin primeras llegadas no se ofrece el menú de recuerdos');
+      eq(await p.textContent('#ru-usd'), 'Sin precio en USD', '83 · sin cotización no se inventan dólares');
+      await p.click('#ru-probar');
+      await p.selectOption('#ru-unidad', 'usd');
+      eq(await p.textContent('#ru-llegada'), 'Dólares sin cotización', '83 · explica la limitación al simular');
+      await p.selectOption('#ru-unidad', 'sats');
+      await p.fill('#ru-aporte', '1');
+      eq(await p.textContent('#ru-llegada'), 'Más de cinco años', '83 · se puede simular en sats sin red y sin fecha falsa');
+      await ctx.close();
+    } finally { sin.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 83: cumbres compartidas
+  await bloque(async () => {
+    const srv = await servidor('medio');
+    try {
+      const abrir = async (quien, reduce) => {
+        const a = await entrar(navegador, srv, quien, { pestanas: true, reducedMotion: reduce ? 'reduce' : 'no-preference' }, () => localStorage.setItem('libro.avisos.preguntado', '1'));
+        for (let k = 0; k < 3 && await a.p.locator('dialog[open]').count(); k++) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(350); }
+        await a.p.click('#t-ruta');
+        await a.p.click('#ru-cumbres');
+        await a.p.waitForSelector('#cm-lista');
+        return a;
+      };
+      const { p, ctx, consola } = await abrir(ADMIN, false);
+      const saldo = async () => p.evaluate(async () => (await import(document.querySelector('link[href^="/estado.js"]').href)).R.sats);
+      const crear = async (pagina, tipo, nombre, cantidad, simbolo) => {
+        await pagina.click(`[data-editar="${tipo}"]`);
+        await pagina.fill('#cm-nombre', nombre);
+        await pagina.fill('#cm-sats', cantidad);
+        await pagina.check(`#cm-banderas [value="${simbolo}"]`);
+        await pagina.click('#cm-guardar');
+        await pagina.waitForSelector('#cm-lista');
+      };
+      const escribir = (metodo, id, info) => p.evaluate(async ([metodo, id, cuerpo]) => {
+        const ruta = (archivo) => document.querySelector(`link[href^="/${archivo}.js"]`).href;
+        const { api } = await import(ruta('estado'));
+        const { cargarCompras } = await import(ruta('datos'));
+        const r = await api('/api/compras' + (id ? `/${id}` : ''), { metodo, cuerpo: cuerpo ?? undefined });
+        await cargarCompras();
+        return r?.id;
+      }, [metodo, id, info]);
+      const personal = '[data-cumbre="personal"]', familia = '[data-cumbre="familia"]';
+      await crear(p, 'personal', 'Mirador <privado>', '827,365', 'luna');
+      await crear(p, 'familia', 'Las tres cumbres', '1000000', 'flor');
+      eq(await saldo(), 532702, '83 · guardar dos metas deja intacto el saldo');
+      eq(await p.textContent(personal + ' h3'), 'Mirador <privado>', '83 · el nombre se presenta como texto');
+      await p.click(personal + ' .cm-botones button');
+      eq(await p.inputValue('#ru-destino'), '827365', '83 · se puede planear una cifra fuera de la escala habitual');
+      eq(await p.getAttribute('#ru-paisaje', 'data-bandera'), 'luna', '83 · el mapa conserva la bandera personal');
+      eq(await p.textContent('#ru-cantidad'), 'Faltan 294,663 sats', '83 · distancia exacta de la cumbre personal');
+      await p.click('#ru-cumbres');
+      await p.waitForSelector('#cm-lista');
+      const fecha = hoySV();
+      const id = await escribir('POST', 0, { fecha, sats: 550000, monto: 425 });
+      eq(await saldo(), 1082702, '83 · una compra cruza 750 mil y un millón');
+      eq(await p.locator('#cm-lista .cm-hito').count(), 2, '83 · la compra cruza también las dos cumbres elegidas');
+      await p.click(familia + ' .cm-botones button');
+      ok(await p.isVisible(familia + ' [data-saltar]'), '83 · se puede saltar la ceremonia');
+      await p.click('[data-saltar]');
+      eq(await p.locator('#cm-lista [data-fiesta]').count(), 0, '83 · se puede continuar de inmediato');
+      const venta = await escribir('POST', 0, { fecha, tipo: 'venta', sats: 100000, monto: 80 });
+      ok(await p.locator(familia + ' .cm-hito').count() === 1 && (await p.textContent(familia + ' .cm-obra')).includes('17,298 sats para volver'), '83 · una venta conserva el monumento y actualiza la distancia');
+      await escribir('DELETE', venta);
+      await escribir('PUT', id, { fecha, sats: 300000, monto: 235 });
+      eq(await p.locator('#cm-lista .cm-hito').count(), 1, '83 · corregir la compra reconstruye solo las cumbres alcanzadas');
+      await escribir('DELETE', id);
+      eq([await saldo(), await p.locator('#cm-lista .cm-hito').count()], [532702, 0], '83 · anular recupera el saldo y los dos refugios anteriores');
+      const l = await abrir(LECTOR, true);
+      await l.p.setViewportSize({ width: 320, height: 568 });
+      await l.p.evaluate(() => { window.libroAcc.fijarLetra('muy-grande'); window.libroAcc.fijarContraste('alto'); });
+      eq(await l.p.textContent(familia + ' h3'), 'Las tres cumbres', '83 · la cumbre familiar se ve con otra cuenta');
+      ok(!await l.p.isVisible('[data-editar="familia"]') && !(await l.p.innerText('#cm-lista')).includes('privado'), '83 · sin permiso familiar ni rastro de la meta ajena');
+      await crear(l.p, 'personal', 'Primeros pasos', '125000', 'pino');
+      eq(await l.p.locator('#cm-lista').evaluate((el) => [el.scrollWidth - el.clientWidth, el.getAnimations({ subtree: true }).length]), [0, 0], '83 · dos metas a 320 px con letra máxima y movimiento reducido');
+      await l.p.click('[data-editar="personal"]');
+      await l.p.click('#cm-quitar');
+      await l.p.click('#cm-mantener');
+      await l.p.click('#cm-cancelar');
+      eq(await l.p.textContent(personal + ' h3'), 'Primeros pasos', '83 · se puede cancelar la eliminación');
+      await l.p.click('[data-editar="personal"]');
+      await l.p.click('#cm-quitar');
+      await l.p.click('#cm-borrar');
+      await l.p.waitForSelector('#cm-lista');
+      eq((await datos(l.p, '/api/yo/metas')).personal.meta, null, '83 · quitar la meta personal solo afecta a esa cuenta');
+      eq((await datos(p, '/api/yo/metas')).personal.meta.sats, 827365, '83 · la otra meta sigue guardada');
+      eq([...consola, ...l.consola], [], '83 · sin errores al modificar las metas y el libro');
+      await l.ctx.close();
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 84: álbum del valle, cronista y día de la película
+  await bloque(async () => {
+    const srv = await servidor('largo');
+    const abrir = async (usuario, reducido, fuente = srv) => {
+      const a = await entrar(navegador, fuente, usuario, { hora: 12, pestanas: true, reducedMotion: reducido ? 'reduce' : 'no-preference' }, () => {
+        localStorage.setItem('libro.avisos.preguntado', '1');
+        localStorage.setItem('libro.efectos', 'auto');
+      });
+      for (let k = 0; k < 3 && await a.p.locator('dialog[open]').count(); k++) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(350); }
+      await a.p.click('#pestanas [data-pestana="historia"]');
+      await a.p.waitForSelector('#dh-postal[data-visible] .po-lamina');
+      return a;
+    };
+    try {
+      const { p, ctx, consola } = await abrir(ADMIN, false);
+      const abrirLibro = async (page) => {
+        await page.click('#dh-anuario');
+        await page.waitForSelector('#an-cumbres button');
+        return page.evaluate(() => {
+          const q = (s) => document.querySelector(s);
+          return [q('#dh-postal svg').outerHTML, q('#dh-fecha').textContent, q('#dh-medallas').textContent,
+            q('#an-cifras').textContent, q('#an-cumbres').textContent, q('#an-arbol').innerHTML, q('#an-relieve').innerHTML,
+            q('#an-participacion').textContent, q('#an-cartas').textContent, q('#an-meses').textContent];
+        });
+      };
+      const titulo = await p.title();
+      const original = await abrirLibro(p);
+      const copia = await servidor('largo', { PRUEBA_RESTAURAR: '1' });
+      try {
+        const restaurada = await abrir(ADMIN, false, copia);
+        eq(await abrirLibro(restaurada.p), original, '84 · una copia creada y restaurada con backup.py reproduce la postal, los recuerdos, el paisaje, los saldos y las medallas');
+        await restaurada.ctx.close();
+      } finally { copia.parar(); }
+      eq(await p.title(), `Anuario del valle · ${await p.textContent('#an-anio')}`, '84 · el título de impresión no lleva el saldo de hoy');
+      eq(await p.locator('#an-arbol .an-iniciales text').allTextContents(), ['A', 'D'], '84 · solo iniciales de las cuentas activas');
+      eq(await p.locator('#an-cumbres button').count(), await p.locator('#an-meses tr').count(), '84 · una cumbre por mes transcurrido');
+      await p.locator('#an-cumbres button[aria-pressed=true]').press('Home');
+      ok((await p.textContent('#an-lectura')).includes('Enero') && await p.isDisabled('#an-antes'), '84 · la primera cumbre del año se puede leer con teclado');
+      await p.locator('#an-cumbres button').first().press('End');
+      ok(await p.isDisabled('#an-despues'), '84 · el extremo derecho termina en el último mes');
+      await p.locator('#an-tab-balance').press('ArrowRight');
+      eq(await p.getAttribute('#an-tab-familia', 'aria-selected'), 'true', '84 · pestañas por teclado');
+      ok(!/Querida familia|Daf3r|Sofi perdió/.test(await p.innerHTML('#an-papel')), '84 · el árbol excluye nombres, textos de cartas y notas privadas');
+      await p.emulateMedia({ media: 'print' });
+      eq(await p.locator('#an-arbol .an-iniciales:visible, #an-familia:visible, #an-menu:visible, #an-cartas button:visible, #an-imprimir:visible').count(), 0, '84 · el papel excluye iniciales, cartas y controles');
+      ok(await p.isVisible('#an-listado') && await p.isVisible('#an-balance'), '84 · al imprimir desde Familia salen las cifras y el detalle de todos los meses');
+      await p.emulateMedia({ media: 'screen' });
+      await p.click('#an-cerrar');
+      await p.waitForFunction((t) => !document.getElementById('an-anio').textContent && document.title === t, titulo);
+      eq(await p.locator('#an-meses tr, #an-arbol svg, #an-cartas button').count(), 0, '84 · cerrar retira los datos y recupera el título de la pestaña');
+      await p.click('#dh-cambiar-oso');
+      await p.check('#cr-osos [value="chico"]');
+      await p.check('#cr-colores [value="verde"]');
+      await p.click('#d-cronista [value="guardar"]');
+      await p.waitForSelector('#dh-postal[data-panuelo="verde"] .oso-chico');
+      eq(await p.evaluate(() => JSON.parse(localStorage.getItem('libro.album.cronista'))), { quien: 'chico', color: 'verde' }, '84 · el equipo recuerda solo la elección de oso y pañuelo');
+      await p.click('#dh-cambiar-oso');
+      await p.check('#cr-colores [value="oro"]');
+      await p.keyboard.press('Escape');
+      eq(await p.getAttribute('#dh-postal', 'data-panuelo'), 'verde', '84 · Escape conserva el pañuelo anterior');
+      await p.evaluate(async () => {
+        const modulo = (nombre) => import(document.querySelector(`link[rel=modulepreload][href^="/${nombre}.js"]`).href);
+        const estado = await modulo('estado'), h = await modulo('historia');
+        estado.S.capsulas = [
+          { id: 55, abierta: true, autor: 'Prueba', creado: 1767740100, abierta_ts: 1768774500, texto: 'Carta del amanecer' },
+          { id: 56, abierta: false, autor: 'Prueba', creado: 1767740100, abre_fecha: '2028-05-20', texto: 'Aún sellada' },
+        ];
+        h.refrescarHistoria();
+        document.getElementById('dh-sec-linea').open = true;
+      });
+      await p.click('#dh-anuario');
+      await p.click('#an-tab-listado');
+      await p.locator('#an-papel').evaluate((contenedor) => { contenedor.scrollTop = contenedor.scrollHeight; });
+      await p.click('#an-tab-familia');
+      ok(await p.evaluate(() => document.getElementById('an-familia-t').getBoundingClientRect().top >= document.getElementById('an-menu').getBoundingClientRect().bottom), '84 · pasar de diciembre a Familia deja el título a la vista');
+      eq(await p.locator('#an-cartas button').count(), 1, '84 · solo se puede leer la carta ya abierta');
+      await p.click('#an-cartas button');
+      eq(await p.innerText('#carta-texto'), 'Carta del amanecer', '84 · leer desde Familia');
+      await p.click('#carta-ok');
+      await p.keyboard.press('Escape');
+      await p.selectOption('#dh-momentos', 'carta');
+      eq(await p.locator('#dh-linea > li:visible').count(), 1, '84 · el filtro solo muestra cartas abiertas');
+      ok(!/Carta del amanecer|Aún sellada/.test(await p.innerText('#dh-linea')), '84 · se lee la carta solo al abrirla');
+      await p.click('#dh-linea .h-leer');
+      eq(await p.innerText('#carta-texto'), 'Carta del amanecer', '84 · se abre la carta que corresponde al recuerdo');
+      await p.click('#carta-ok');
+      await p.selectOption('#dh-momentos', 'constancia');
+      ok(await p.locator('#dh-linea > .h-constancia:visible').count() > 0 && !await p.locator('#dh-linea .h-leer').isVisible(), '84 · al cambiar de filtro solo quedan los momentos del grupo');
+      await p.selectOption('#dh-momentos', '');
+      ok(await p.locator('#dh-medallas .med-grabado').count() > 1 && await p.locator('#dh-linea > .h-primera:visible').count() === 1, '84 · la línea completa acompaña las insignias');
+      await p.locator('#dh-sec-medallas summary').click();
+      const medalla10 = p.locator('#dh-medallas [data-medalla="c10"]');
+      await medalla10.click();
+      eq(await p.textContent('#med-t'), '10 compras', '84 · la medalla abre su recuerdo');
+      ok(/número 10 sumó .+ sats.+cerró con .+ sats/.test(await p.textContent('#med-recuerdo')), '84 · se distingue el aporte del saldo al cierre de la jornada');
+      await p.click('#med-ver');
+      await p.waitForSelector('#pe-cerrar');
+      ok((await p.textContent('#pe-fecha')).includes(await medalla10.locator('small').textContent()), '84 · el día de la película coincide con el de la medalla');
+      await p.click('#pe-cerrar');
+      await p.waitForFunction(() => document.activeElement?.dataset.medalla === 'c10');
+      await p.locator('#dh-medallas [data-medalla="t6"]').click();
+      ok((await p.textContent('#med-recuerdo')).includes('Desde la primera compra'), '84 · la insignia de seis meses recuerda el inicio');
+      await p.keyboard.press('Escape');
+      eq(await p.locator('#dh-medallas .bloq button').count(), 0, '84 · las siguientes medallas no abren un día que aún no existe');
+      await p.locator('#dh-postal').scrollIntoViewIfNeeded();
+      const variantes = [['2024-03-12', 1111], ['2024-03-12', 2222], ['2024-06-03', 6666], ['2024-12-21', 8888], ['2026-01-02', 12345]];
+      // Solo en la memoria de esta pestaña, incluidos un día con dos compras
+      // y un año sin ellas. Reutiliza el cálculo real del libro y su película.
+      const datos = async (compras) => p.evaluate(async (lista) => {
+        const modulo = (nombre) => import(document.querySelector(`link[rel=modulepreload][href^="/${nombre}.js"]`).href);
+        const estado = await modulo('estado'), lib = await modulo('lib'), h = await modulo('historia');
+        estado.S.compras = lista.map(([fecha, sats], i) => ({ ...estado.S.compras[0], id: i + 1, fecha, sats, tipo: 'compra', monto: 10, nota: '<b>privado</b>' }));
+        estado.fijarR(lib.resumen(estado.S.compras, 100000));
+        h.refrescarHistoria();
+      }, compras);
+      await datos(variantes);
+      await p.evaluate(() => window.libroEfectos.fijar('todos'));
+      const previo = p.locator('#dh-previo');
+      await previo.click();
+      eq([await p.textContent('#dh-anio'), await p.locator('#dh-recuerdos').isVisible()], ['2025', false], '84 · se puede leer una página sin compras');
+      await previo.press('Home');
+      eq(await p.textContent('#dh-anio'), '2024', '84 · Inicio lleva al primer año');
+      eq(await p.locator('#dh-fecha option').count(), 3, '84 · dos compras el mismo día comparten recuerdo');
+      ok((await p.textContent('#dh-balance')).includes('18,887 sats en 4 compras'), '84 · total anual de compras');
+      eq(await p.locator('.dh-pico[data-leido] small').textContent(), '2024', '84 · la cordillera indica la página sin alterar la altura');
+      eq(await p.locator('#dh-pinos button').count(), 0, '84 · el bosque cerrado no consume nodos');
+      await p.click('#dh-bosque summary');
+      await p.waitForSelector('#dh-pinos button');
+      eq([await p.locator('#dh-pinos button').count(), await p.locator('#dh-pinos button:enabled').count()], [12, 3], '84 · doce meses, tres con compras');
+      await p.locator('#dh-pinos button').nth(2).click();
+      eq([await p.inputValue('#dh-fecha'), await p.textContent('#dh-mes')], ['2024-03-12', 'Marzo · 3,333 sats en 2 compras'], '84 · al elegir un pino se abre el recuerdo y se lee la cifra exacta');
+      await p.evaluate(() => window.libroCielo.fijarHora(23));
+      ok(await p.locator('#dh-postal .oso-ojos').isVisible(), '84 · el cronista conserva los ojos de noche');
+      await p.click('#dh-bosque summary');
+      await p.waitForSelector('#dh-pinos button', { state: 'detached' });
+      await p.locator('#dh-postal').scrollIntoViewIfNeeded();
+      await p.selectOption('#dh-fecha', '2024-06-03');
+      eq(await p.locator('.po-lamina').getAttribute('data-epoca'), 'lluvia', '84 · postal de junio');
+      // El observador de visibilidad se entrega en el siguiente cuadro.
+      await p.waitForSelector('#dh-postal[data-visible] .po-escribe');
+      ok(await p.evaluate(() => document.getElementById('dh-postal').getAnimations({ subtree: true }).some((a) => a.animationName === 'po-escribe')), '84 · el cronista escribe en pantalla');
+      await p.click('#dh-revivir');
+      await p.waitForSelector('#pe-cerrar');
+      eq(await p.inputValue('#pe-rango'), '83', '84 · la película abre el día seleccionado');
+      await p.click('#pe-cerrar');
+      await p.waitForFunction(() => document.activeElement?.id === 'dh-revivir');
+      const editado = variantes.map(([fecha, sats]) => [sats === 6666 ? '2024-10-03' : fecha, sats]);
+      await datos(editado);
+      eq(await p.locator('#dh-fecha option').evaluateAll((op) => op.map((o) => o.value)), ['2024-03-12', '2024-10-03', '2024-12-21'], '84 · editar la fecha manteniendo el saldo recalcula los recuerdos');
+      await p.selectOption('#dh-fecha', '2024-10-03');
+      await datos(editado.slice(1));
+      eq(await p.inputValue('#dh-fecha'), '2024-10-03', '84 · conserva la fecha al quitar otra compra');
+      await previo.press('ArrowRight');
+      eq(await p.textContent('#dh-anio'), '2025', '84 · avanza por teclado');
+      await previo.press('ArrowLeft');
+      eq(await p.inputValue('#dh-fecha'), '2024-10-03', '84 · volver al año recuerda la página elegida');
+      await previo.press('End');
+      eq(await p.textContent('#dh-anio'), '2026', '84 · Fin vuelve al presente');
+      await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await p.waitForSelector('#dh-postal:not([data-visible])', { state: 'attached' });
+      eq(await p.evaluate(() => document.getElementById('dh-postal').getAnimations({ subtree: true }).length), 0, '84 · fuera de vista descansa toda la postal');
+      await datos([variantes.at(-1)]);
+      eq(await p.locator('#dh-hojear').isVisible(), false, '84 · con un solo año no hay flechas sobrantes');
+      ok(!/privado/.test(await p.innerHTML('#dh-album')), '84 · las notas no entran en la postal');
+      await datos([]);
+      eq([await p.locator('#dh-album').isVisible(), await p.locator('#dh-postal svg, #dh-fecha option').count()], [false, 0], '84 · al vaciar el libro se eliminan la lámina y sus días');
+      eq(consola, [], '84 · sin errores al hojear, abrir la película y editar');
+      await ctx.close();
+      const l = await abrir(LECTOR, true);
+      await l.p.setViewportSize({ width: 320, height: 568 });
+      await l.p.evaluate(() => { window.libroAcc.fijarLetra('muy-grande'); window.libroAcc.fijarContraste('alto'); });
+      await l.p.locator('#dh-postal').scrollIntoViewIfNeeded();
+      const [texto, anim, desborde] = await l.p.evaluate(() => {
+        const caja = document.getElementById('dh-album');
+        return [caja.innerText, caja.getAnimations({ subtree: true }).length, caja.scrollWidth - caja.clientWidth];
+      });
+      ok(!/tu |tus |tienes|compraste/i.test(texto) && /sats/.test(texto), '84 · el álbum habla con la voz del libro al lector');
+      eq([anim, desborde], [0, 0], '84 · 320 px, letra máxima y movimiento reducido');
+      await l.p.click('#dh-anuario');
+      for (const id of ['balance', 'familia', 'listado']) {
+        await l.p.click('#an-tab-' + id);
+        eq(await l.p.evaluate(() => [...document.querySelectorAll('#an-papel, #an-menu, #an-papel [role=tabpanel]:not([hidden]), .an-tabla')].every((e) => e.scrollWidth <= e.clientWidth + 1)), true, `84 · anuario sin desbordes a 320 px en ${id}`);
+      }
+      eq(await l.p.locator('#d-anuario').evaluate((e) => e.getAnimations({ subtree: true }).length), 0, '84 · el anuario respeta movimiento reducido');
+      await l.ctx.close();
+    } finally {
+      srv.parar();
+    }
+  });
+
+  // ---------------------------------------------------------------- campamento 86: accesos del mirador
+  await bloque(async () => {
+    const srv = await servidor('medio');
+    try {
+      const abrir = async (quien) => {
+        const a = await entrar(navegador, srv, quien, { pestanas: true, reducedMotion: 'reduce', viewport: { width: 320, height: 568 } }, () => {
+          localStorage.setItem('libro.avisos.preguntado', '1');
+          localStorage.setItem('libro.cuenta.accesos', '["datos","datos","salir","metas","historia"]');
+        });
+        for (let i = 0; i < 3 && await a.p.locator('dialog[open]').count(); i++) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(350); }
+        await a.p.click('#cuenta-btn');
+        await a.p.waitForSelector('#dc-favoritos button');
+        return a;
+      };
+      const elegidos = (p) => p.locator('[data-acceso]').evaluateAll((botones) => botones.map((b) => b.dataset.acceso));
+      const { p, consola, ctx } = await abrir(ADMIN);
+      eq(await elegidos(p), ['datos', 'metas', 'historia'], '86 · se filtran duplicados y acciones sin acceso rápido');
+      ok(await p.isVisible('#dc-quien .dc-saludo') && await p.locator('.dc-lista button:not([hidden]) > svg').count() >= 20, '86 · oso e iconos en la lista');
+      await p.click('#dc-editar');
+      ok(await p.isDisabled('[data-opcion="sesiones"]'), '91 · máximo de tres accesos');
+      await p.keyboard.press('Escape');
+      eq(await p.evaluate(() => document.activeElement?.id), 'dc-editar', '91 · Escape cancela sin cerrar la cuenta');
+      for (let i = 0; i < 4; i++) {
+        await p.keyboard.press('Enter');
+        await p.keyboard.press('Escape');
+      }
+      ok(await p.isVisible('#dc-favoritos') && !await p.isVisible('#dc-personalizar'), '91 · se puede volver a editar y cancelar con teclado');
+      await p.keyboard.press('Enter');
+      await p.click('[data-opcion="datos"]');
+      await p.click('[data-opcion="sesiones"]');
+      await p.click('#dc-fijar');
+      eq(await elegidos(p), ['metas', 'historia', 'sesiones'], '91 · se conserva el orden de selección');
+      await p.click('[data-acceso="sesiones"]');
+      await p.waitForSelector('#dc-sesiones');
+      await p.click('#dc-volver');
+      await p.waitForFunction(() => document.activeElement?.dataset.acceso === 'sesiones');
+      ok(await p.isVisible('#dc-favoritos'), '91 · la vuelta enfoca el acceso que abrió las sesiones');
+      await p.click('#dc-cerrar');
+      await p.click('#cuenta-btn');
+      eq(await elegidos(p), ['metas', 'historia', 'sesiones'], '91 · reaparecen los accesos al abrir la cuenta');
+      await p.click('[data-acceso="metas"]');
+      ok(await p.isVisible('#d-ruta') && !await p.isVisible('#d-cuenta'), '91 · Metas abre el mapa directamente');
+      await p.keyboard.press('Escape');
+      const l = await abrir(LECTOR);
+      eq(await elegidos(l.p), ['metas', 'historia'], '91 · un acceso guardado por otra cuenta no da permiso');
+      await l.p.evaluate(() => { window.libroAcc.fijarLetra('muy-grande'); window.libroAcc.fijarContraste('alto'); });
+      await l.p.click('#dc-editar');
+      eq(await l.p.locator('[data-opcion="datos"],[data-opcion="sistema"]').count(), 0, '91 · las acciones de administración tampoco aparecen en el selector');
+      eq(await l.p.locator('#d-cuenta').evaluate((d) => d.scrollWidth - d.clientWidth), 0, '86 · el selector cabe a 320 px y letra máxima');
+      await l.p.click('#dc-restablecer');
+      await l.p.click('#dc-fijar');
+      eq(await elegidos(l.p), ['metas', 'historia', 'tv'], '91 · se pueden recuperar los originales');
+      eq([...consola, ...l.consola], [], '86 · sin errores en el menú de las dos cuentas');
+      await l.ctx.close();
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 87: visitas al valle
+  await bloque(async () => {
+    const srv = await servidor('medio');
+    try {
+      const { ctx, p, consola } = await entrar(navegador, srv, ADMIN, {
+        viewport: { width: 320, height: 568 }, pestanas: true, hora: 15, reducedMotion: 'reduce',
+      }, () => { localStorage.setItem('libro.avisos.preguntado', '1'); });
+      for (let i = 0; i < 3 && await p.locator('dialog[open]').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(350); }
+      await p.click('#cuenta-btn');
+      await p.click('#dc-ambiente');
+      await p.waitForURL('**/ambiente');
+      await p.waitForSelector('#am-juegos button');
+      const privado = () => p.evaluate(() => ({
+        datos: Boolean(document.querySelector('#s-sats,#tv-ultimo,#cuenta-btn,#m-etiquetas > *,[data-cuenta]')),
+        api: performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname).filter((u) => u.startsWith('/api/')),
+        cuenta: /Daf3r|Ana |sats|[0-9] BTC/.test(document.title + document.body.innerText),
+      }));
+      eq(await privado(), { datos: false, api: [], cuenta: false }, '89 · el paisaje carga sin API, cuenta ni cifras del libro');
+      eq(await p.getAttribute('#am-sonido', 'aria-pressed'), 'false', '87 · empieza sin sonido');
+      const luz = h => p.evaluate(hora => window.libroCielo.fijarHora(hora), h);
+      await p.evaluate(() => localStorage.setItem('libro.dia','2026-07-10'));
+      await luz(17.7);
+      await p.waitForSelector('#am-prado[data-actividad="lluvia"]');
+      const monte = await p.locator('#montana .monte').first().elementHandle();
+      await p.focus('#am-juegos [data-sitio="familia"]');
+      await luz(17.75);
+      await p.waitForSelector('#am-prado[data-actividad="merienda"]');
+      ok(await monte.evaluate(m => m.isConnected), '88 · el prado guarda el paraguas sin reiniciar el paisaje');
+      eq(await p.evaluate(() => document.activeElement.dataset.sitio), 'familia', '88 · se conserva el foco al escampar');
+      await luz(19);
+      await p.waitForSelector('#am-prado[data-actividad="fogata"]');
+      await p.evaluate(() => { localStorage.removeItem('libro.dia'); window.libroCielo.fijarHora(null); });
+      await p.click('#am-sonido');
+      await p.waitForFunction(() => document.querySelector('#am-sonido').getAttribute('aria-pressed') === 'true');
+      ok(await p.isVisible('#am-aviso'), '87 · el altavoz se activa por petición expresa');
+      await p.keyboard.press('ArrowLeft');
+      eq(await p.textContent('#am-franja'), 'Noche', '87 · el mando recorre las luces');
+      eq(await p.textContent('#am-hora'), '3:00', '87 · cambiar el cielo conserva la hora local');
+      eq(await p.evaluate(() => localStorage.getItem('libro.hora')), '15', '87 · no se sobrescribe la hora del aparato');
+      await p.waitForSelector('[data-sitio="fuego"]');
+      const sitios = await p.locator('#am-juegos button').evaluateAll((bs) => bs.map((b) => b.dataset.sitio));
+      ok(['meta', 'torre', 'casas', 'agua', 'pino', 'familia', 'fuego'].every((k) => sitios.includes(k)), '87 · lugares interactivos a 320 px');
+      for (const sitio of sitios) {
+        const b = p.locator(`[data-sitio="${sitio}"]`);
+        ok(await b.evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          return r.width >= 44 && r.height >= 44 && e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+        }), `87 · se puede tocar ${sitio}`);
+        await b.focus();
+        await p.keyboard.press('Enter');
+        const texto = await p.textContent('#am-aviso');
+        await b.tap();
+        ok(texto && texto === await p.textContent('#am-aviso'), `87 · toque y teclado para ${sitio}`);
+      }
+      eq(await p.locator('#am-juegos button svg').count(), 0, '87 · sin animaciones al reducir movimiento');
+      await p.keyboard.press('ArrowRight');
+      await p.click('#am-hora-btn');
+      ok(!await p.isVisible('#am-reloj'), '87 · el paisaje también se puede dejar sin reloj');
+      await p.reload();
+      await p.waitForSelector('#am-juegos button');
+      eq(await p.getAttribute('#am-sonido', 'aria-pressed'), 'false', '87 · una recarga vuelve al silencio');
+      eq(await privado(), { datos: false, api: [], cuenta: false }, '89 · las visitas sobreviven a la recarga');
+      await p.click('#am-sonido');
+      await p.evaluate(() => { localStorage.setItem('libro.hora', '23.5'); });
+      await p.waitForSelector('html[data-reposo]', { state: 'attached' });
+      eq(await p.getAttribute('#am-sonido', 'aria-pressed'), 'false', '87 · descanso nocturno en silencio');
+      eq(await privado(), { datos: false, api: [], cuenta: false }, '89 · descanso sin información de la familia');
+      await p.keyboard.press('ArrowLeft');
+      ok(await p.isVisible('#am-prado') && !await p.locator('html[data-reposo]').count(), '87 · el mando despierta la escena');
+      await p.keyboard.press('Escape');
+      await p.waitForURL('**/');
+      ok(await p.isVisible('#s-sats'), '87 · una tecla devuelve al libro');
+      await p.goto(`${srv.url}/#tv`);
+      await p.keyboard.press('ArrowRight');
+      await p.click('#tv-visitas');
+      await p.waitForURL('**/ambiente');
+      eq(await privado(), { datos: false, api: [], cuenta: false }, '89 · acceso desde el modo TV');
+      await p.click('#am-salir');
+      await p.waitForURL('**/');
+      await p.waitForSelector('#s-sats');
+      eq(consola, [], '87 · sin errores al entrar, cambiar de luz, dormir, despertar y salir');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 73: la vía de la sierra
+  await bloque(async () => {
+    const srv = await servidor('medio');
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, ADMIN, {
+        hora: 12, espera: false, pestanas: true, isMobile: false, deviceScaleFactor: 1,
+      }, () => {
+        localStorage.setItem('libro.efectos', 'todos');
+        if (!localStorage.getItem('libro.dia')) localStorage.setItem('libro.dia', '2026-02-18');
+        localStorage.setItem('libro.avisos.preguntado', '1');
+      });
+      await p.goto(srv.url + '/?motor=svg');
+      await p.waitForSelector('#montana .via-convoy');
+      await p.evaluate(async () => { await document.fonts.ready; window.libroEfectos.fijar('todos'); });
+      for (const [width, height] of [[390, 844], [320, 568], [844, 390], [768, 1024], [1280, 815], [2560, 1080]]) {
+        await p.setViewportSize({ width, height });
+        await p.waitForFunction(() => {
+          const m = document.querySelector('#montana');
+          return m.querySelector('svg')?.viewBox.baseVal.width === m.clientWidth
+            && m.querySelector('.via-convoy')?.getAnimations().some((a) => a.animationName === 'via-tren');
+        });
+        const v = await p.evaluate(() => {
+          const q = (s) => document.querySelector('#montana ' + s);
+          const convoy = q('.via-convoy'), a = convoy.getAnimations()[0];
+          const { delay, duration } = a.effect.getTiming();
+          a.pause();
+          const vagones = (t) => {
+            a.currentTime = delay + (1 + t) * duration;
+            return q('.via-rojo').getBoundingClientRect();
+          };
+          const ini = vagones(.001), fin = vagones(.61), r = vagones(.30);
+          const x = r.left + r.width / 2, y = r.top + r.height / 2;
+          const en = (e) => e.isPointInFill(new DOMPoint(x, y).matrixTransform(e.getScreenCTM().inverse()));
+          const portal = new DOMPoint(12, 0).matrixTransform(q('.via-portal').getScreenCTM());
+          return {
+            puntos: [ini.right, fin.left, x, portal.x],
+            paso: ini.right < 0 && fin.left > portal.x && x > 0 && x < portal.x,
+            libre: !['.v-loma', 'path.monte', '.v-llano'].some((s) => en(q(s))),
+            saldo: document.querySelector('.saldo').getBoundingClientRect().bottom < r.top,
+            planos: !!q('.portillo-1') && !!q('.via-pasajeros') && !!q('.sombra-viajera') && !!q('.v-lindero'),
+            diciembre: !!q('.via-adornos'),
+          };
+        });
+        ok(v.paso && v.libre, `73 · ${width} px, sale de la ladera, cruza sin quedar oculto y entra en la boca del túnel (${JSON.stringify(v)})`);
+        ok(v.saldo && v.planos && !v.diciembre, `73 · ${width} px, respeta las cifras y el mes`);
+      }
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await p.waitForFunction(() => !document.querySelector('#montana .via-convoy').getAnimations().length);
+      eq(await p.locator('#montana :is(.via-vapor,.sombra-viajera,.v-fronda-sol,.abanico-sol)').evaluateAll((piezas) => piezas.flatMap((e) => e.getAnimations()).length), 0, '73 · reducción de movimiento en los planos nuevos');
+      await p.evaluate(() => {
+        localStorage.setItem('libro.dia', '2026-12-24');
+        localStorage.setItem('libro.hora', '20');
+      });
+      await p.reload();
+      await p.waitForSelector('#montana .via-adornos');
+      eq(await p.locator('#montana .via-convoy').count(), 1, '73 · un único ferrocarril adornado en Nochebuena');
+      eq(consola, [], '73 · sin errores en el cruce y la rotación');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+
+  // ---------------------------------------------------------------- campamento 74: el macizo y cada cambio de escala
+  await bloque(async () => {
+    const srv = await servidor('medio');
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, ADMIN,
+        { hora: 12, reducedMotion: 'reduce', pestanas: true, deviceScaleFactor: 1, isMobile: false },
+        () => { localStorage.setItem('libro.dia', '2026-02-18'); });
+      for (const [width, height] of [[390, 844], [1280, 815], [320, 568], [844, 390]]) {
+        await p.setViewportSize({ width, height });
+        await p.waitForFunction(() => {
+          const h = document.getElementById('montana');
+          return h.querySelector('svg')?.viewBox.baseVal.width === h.clientWidth;
+        });
+        const datos = await p.evaluate(async () => {
+          const modulo = (nombre) => import(document.querySelector(`link[href^="/${nombre}.js"]`).href);
+          const { dibujarMontana } = await modulo('montana');
+          const { escalaMontana, altitud, metaSiguiente, etapaSiguiente } = await modulo('lib');
+          const host = document.querySelector('#montana'), q = (s) => host.querySelector(s);
+          const techo = document.querySelector('.saldo').getBoundingClientRect().bottom - host.getBoundingClientRect().top;
+          const muestras = [0, 1, 532702, 16953782];
+          for (let n = 5; n <= 15; n++) muestras.push(10 ** n - 1, 10 ** n);
+          return muestras.map((sats) => {
+            const meta = metaSiguiente(sats);
+            dibujarMontana(host, { sats, meta, etapa: etapaSiguiente(sats), techo, compras: 20, pie: 16, tocable: true });
+            const camino = q('#m-sendero'), a = camino.getPointAtLength(0).y, b = camino.getPointAtLength(camino.getTotalLength()).y;
+            const alto = altitud(sats, escalaMontana(sats, innerWidth >= 1100 ? 4 : 3));
+            const error = Math.abs(q('#m-yo').transform.baseVal.getItem(0).matrix.f - (a + (b - a) * alto));
+            const etiquetas = [...host.querySelectorAll('#m-etiquetas text')];
+            return {
+              error, cima: Number(q('.es-cima').dataset.m) === meta,
+              libre: etiquetas.length > 0 && etiquetas.every((e) => q('.frente').contains(e))
+                && Boolean(q('.nieve').ownerSVGElement.compareDocumentPosition(q('.frente')) & Node.DOCUMENT_POSITION_FOLLOWING),
+              hielo: q('.nieve').getAttribute('d') === q('.nieve-clip').getAttribute('d'),
+              apoyos: !!q('.alero-pared') && !!q('.cuerno-hielo') && !!q('.bordado-cima'),
+              gruta: !!q('.pe-gruta'), risco: !!q('.pe-risco'),
+            };
+          });
+        });
+        ok(datos.every((r) => r.error < .2 && r.cima), `74 · ${width} px · la escala coincide antes y después de cada hito`);
+        ok(datos.every((r) => r.libre && r.hielo && r.apoyos), `74 · ${width} px · la nieve comparte recorte y queda detrás de los rótulos`);
+        ok(datos.every((r) => r.gruta && (width === 320 || r.risco)), `74 · ${width} px · gruta y, con sitio, risco de aves`);
+      }
+      eq(consola, [], '74 · sin errores al cambiar de escala');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+
+  // ---------------------------------------------------------------- campamento 75: identidad del bosque familiar
+  await bloque(async () => {
+    const srv = await servidor('anio', { FECHA_PRUEBA: '2026-11-18' });
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, ADMIN, { hora: 12, pestanas: true, isMobile: false, deviceScaleFactor: 1 },
+        () => {
+          localStorage.setItem('libro.dia', '2026-02-18');
+          localStorage.setItem('libro.efectos', 'todos');
+        });
+      const plantas = async (width, height, fecha) => {
+        await p.setViewportSize({ width, height });
+        await p.waitForFunction(() => {
+          const h = document.getElementById('montana');
+          return h.querySelector('svg')?.viewBox.baseVal.width === h.clientWidth;
+        });
+        return p.evaluate(async (fecha) => {
+          localStorage.setItem('libro.dia', fecha);
+          window.libroCielo.aplicar();
+          const pintar = await import(document.querySelector('link[href^="/pintar.js"]').href);
+          pintar.pintarMontana(false);
+          const host = document.querySelector('#montana');
+          const arboles = [...host.querySelectorAll('#m-bosque path')];
+          return {
+            tipos: arboles.map((e) => [e.getAttribute('class'), e.getAttribute('d').split('L').length]),
+            trazos: arboles.map((e) => e.getAttribute('d')),
+            brisa: [...host.querySelectorAll('.pinar-brisa')].map((g) => getComputedStyle(g).animationDelay),
+            epoca: document.documentElement.dataset.epoca,
+          };
+        }, fecha);
+      };
+      const inicio = await plantas(390, 844, '2026-02-18');
+      ok(inicio.tipos.length > 12 && inicio.tipos.length <= 60, '75 · el libro de un año conserva sus árboles');
+      eq(inicio.brisa, ['0s', '0.85s', '1.7s'], '75 · el viento cruza tres grupos de izquierda a derecha');
+      for (const tam of [[844, 390], [1280, 815], [320, 568]]) {
+        const otro = await plantas(...tam, '2026-07-10');
+        eq(otro.tipos, inicio.tipos, `75 · ${tam[0]} px · mismo orden, generación, especie y número de ramas tras el giro`);
+      }
+      const lluvia = await plantas(390, 844, '2026-07-10');
+      eq([inicio.epoca, lluvia.epoca], ['seca', 'lluviosa'], '75 · dos estaciones del valle');
+      eq(lluvia.trazos, inicio.trazos, '75 · al regresar a vertical se conserva la silueta de cada árbol');
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await p.waitForFunction(() => !document.querySelector('#montana .pinar-brisa').getAnimations().length);
+      eq(await p.locator('#montana .brisa-hojas').isVisible(), false, '75 · sin hojas volando con movimiento reducido');
+      eq(consola, [], '75 · la rotación y el cambio de estación no causan errores');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+
+  // ---------------------------------------------------------------- campamento 76: la cuenca, el toque y el arrastre
+  await bloque(async () => {
+    const srv = await servidor('anio', { FECHA_PRUEBA: '2026-11-18' });
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, ADMIN, { hora: 12, deviceScaleFactor: 1, hasTouch: true },
+        () => {
+          localStorage.setItem('libro.dia', '2026-02-18');
+          localStorage.setItem('libro.efectos', 'todos');
+          localStorage.setItem('libro.avisos.preguntado', '1');
+          localStorage.setItem('libro.madrugada', '0');
+        });
+      for (let i = 0; i < 3 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+      await p.evaluate(() => window.scrollTo(0, 0));
+      const agua = p.locator('#m-agua'), dibujo = p.locator('#m-laguna');
+      const r = await agua.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      ok(r.height >= 48 && r.width >= 48, '76 · se puede tocar con el pulgar');
+      if (navegador.browserType().name() === 'chromium') {
+        const c = await ctx.newCDPSession(p);
+        const tocar = (type, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+        await tocar('touchStart', y);
+        for (let i = 1; i < 6; i++) await tocar('touchMove', y - i * 28);
+        await tocar('touchEnd');
+        await p.waitForFunction(() => scrollY > 30);
+        eq(await dibujo.getAttribute('data-salto'), null, '76 · deslizar desde el lago desplaza la página y no hace saltar al pez');
+        await c.detach();
+        // Esperar al fin de la inercia nativa del gesto antes de volver arriba.
+        await p.evaluate(async () => {
+          let previo = scrollY, estables = 0;
+          for (let i = 0; estables < 4 && i < 180; i++) {
+            await new Promise(requestAnimationFrame);
+            estables = scrollY === previo ? estables + 1 : 0;
+            previo = scrollY;
+          }
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        });
+        await p.waitForFunction(() => scrollY === 0);
+      }
+      await agua.tap();
+      await p.waitForSelector('#m-laguna[data-salto]');
+      eq(await p.textContent('#m-salto'), 'Un pez salta sobre el lago.', '76 · el toque tiene una respuesta accesible');
+      eq(await dibujo.locator('.lago-pez').evaluate((e) => getComputedStyle(e).animationName), 'lago-arco', '76 · el salto dibuja un arco');
+      await p.waitForFunction(() => !document.querySelector('#m-laguna[data-salto]'));
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await agua.focus();
+      await p.keyboard.press('Enter');
+      ok(await dibujo.locator('.lago-pez').isVisible(), '76 · el teclado también muestra el pez');
+      eq(await dibujo.evaluate((g) => g.getAnimations({ subtree: true }).length), 0, '76 · la respuesta con movimiento reducido es una ilustración');
+      const tinte = await p.locator('#m-lago').elementHandle();
+      const curso = (fecha, hora) => p.evaluate(async ([f, t]) => {
+        localStorage.setItem('libro.dia', f);
+        window.libroCielo.fijarHora(t);
+        const pintar = await import(document.querySelector('link[href^="/pintar.js"]').href);
+        pintar.pintarMontana(false);
+        const q = (s) => document.querySelector(s);
+        const ver = (s) => getComputedStyle(q(s)).display !== 'none';
+        const fin = (s, inicio) => {
+          const e = q(s), t = e.getPointAtLength(inicio ? 0 : e.getTotalLength());
+          const punto = new DOMPoint(t.x, t.y).matrixTransform(e.getScreenCTM());
+          const agua = q('.lago-agua');
+          return agua.isPointInFill(punto.matrixTransform(agua.getScreenCTM().inverse()));
+        };
+        const b = q('#m-agua').getBoundingClientRect();
+        const zonas = ['#m-agua', '#m-pueblo', '#m-fauna'].map(s => q(s).getBoundingClientRect()).filter(r => r.width);
+        const separadas = zonas.every((r,i) => r.width >= 48 && r.height >= 48 && zonas.slice(i+1).every(t =>
+          t.right <= r.left || t.left >= r.right || t.bottom <= r.top || t.top >= r.bottom));
+        return {
+          agua: fin('.paso-rio:not(.desague)', false), salida: !q('.desague') || fin('.desague', true),
+          caudal: parseFloat(getComputedStyle(q('.paso-rio')).strokeWidth),
+          sol: ver('.lago-luz'), luna: ver('.lago-luna'), faroles: ver('.lago-luces'), patos: ver('.lago-patos'),
+          lluvia: ver('.lago-lluvia'), separadas, toque: document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.id,
+          paletas: document.querySelectorAll('#m-lago').length,
+        };
+      }, [fecha, hora]);
+      const seca = await curso('2026-02-18', 12), lluvia = await curso('2026-09-09', 15), noche = await curso('2026-09-09', 20);
+      ok(seca.sol && !seca.luna && !seca.faroles && seca.patos && !seca.lluvia, '76 · luz de mediodía');
+      ok(lluvia.lluvia && lluvia.caudal > seca.caudal, '76 · crece el río y se refleja la llovizna');
+      ok(!noche.sol && noche.luna && noche.faroles && !noche.patos && !noche.lluvia, '76 · de noche quedan la luna y las luces');
+      for (const [width, height] of [[320, 568], [390, 844], [568, 320], [667, 375], [844, 390], [1280, 815], [1440, 900], [1920, 1080]]) {
+        await p.setViewportSize({ width, height });
+        for (const f of ['2026-02-18', '2026-09-09']) {
+          const a = await curso(f, 15);
+          ok(a.agua && a.salida && a.paletas === 1 && a.separadas && a.toque === 'm-agua', `76 · ${width} px ${f} · los cauces entran en el agua y la zona de toque está libre (${JSON.stringify(a)})`);
+        }
+      }
+      ok(await tinte.evaluate((e) => e.isConnected), '76 · los cambios conservan la misma paleta de pintura');
+      eq(consola, [], '76 · la cuenca sin errores de consola');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+
+  // ---------------------------------------------------------------- campamento 79: paseo por el pueblo y el hogar
+  await bloque(async () => {
+    const srv = await servidor('anio', { FECHA_PRUEBA: '2026-11-18' });
+    try {
+      const { p, consola, ctx } = await entrar(navegador, srv, ADMIN, {
+        viewport: { width: 390, height: 844 }, hora: 15, pestanas: true, deviceScaleFactor: 1,
+      }, () => {
+        localStorage.setItem('libro.dia', '2026-09-09');
+        localStorage.setItem('libro.efectos', 'todos');
+        localStorage.setItem('libro.avisos.preguntado', '1');
+        localStorage.setItem('libro.madrugada', '0');
+      });
+      for (let i = 0; i < 3 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+      const puerta = p.locator('#m-pueblo'), paseo = p.locator('#d-pueblo');
+      const plano = () => p.evaluate(() => ['.v-puerta', '.v-ventana', '#m-sendero', '.v-hogar', '.v-hogar-cubierta']
+        .map((q) => document.querySelector(`#montana ${q}`)?.getAttribute('d')));
+      const antes = await plano();
+      ok(antes.every(Boolean), '79 · con vecinos, puerta, ventanas y casa en el llano');
+      await puerta.tap();
+      ok(await paseo.isVisible() && await p.locator('.pu-fuente').isVisible(), '79 · al tocar la calle se llega a la fuente');
+      ok((await p.textContent('#pu-texto')).includes('alero'), '79 · con lluvia se reúnen bajo el alero');
+      await p.click('#pu-despues');
+      eq(await p.locator('#pu-paisaje text').allTextContents(), ['PUPUSAS', 'CAFÉ', 'TIENDA'], '79 · los tres comercios del mercado');
+      await p.click('#pu-despues');
+      eq(await p.locator('.pu-aspas').evaluate((e) => getComputedStyle(e).animationName), 'pu-giro', '79 · el molino de la escuela tiene movimiento');
+      await p.focus('#pu-despues');
+      await p.keyboard.press('Enter');
+      eq(await p.evaluate(() => document.activeElement?.textContent), 'Mi casa', '79 · se conserva el foco al desaparecer la flecha');
+      await p.check('#pu-casa [value="jade"]');
+      await p.check('#pu-casa [value="pino"]');
+      await p.check('#pu-casa [value="perro"]');
+      await p.check('#pu-casa [value="huerto"]');
+      eq(await p.locator('#montana').getAttribute('data-pared'), null, '79 · la vista previa no cambia el pueblo');
+      await p.click('#pu-acciones .guardar');
+      eq(await p.locator('#montana').getAttribute('data-pared'), 'jade', '79 · la fachada elegida se ve en la portada');
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(() => !document.querySelector('#pu-paisaje svg'));
+      eq(await plano(), antes, '79 · decorar la casa no mueve las puertas ni el camino');
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await p.reload();
+      await p.waitForSelector('#m-pueblo');
+      eq(await p.locator('#montana').getAttribute('data-teja'), 'pino', '79 · sobrevive a la recarga');
+      await p.click('#cuenta-btn');
+      await p.click('#dc-pueblo');
+      await p.click('#pu-menu button:last-child');
+      eq(await p.locator('#pu-casa input:checked').evaluateAll((xs) => xs.map((x) => x.value)), ['jade', 'pino', 'huerto', 'perro'], '79 · cuenta y calle comparten la misma casa');
+      eq(await paseo.evaluate((e) => e.getAnimations({ subtree: true }).length), 0, '79 · sin animación al reducir movimiento');
+      await p.click('#pu-restablecer');
+      eq(await p.evaluate(() => localStorage.getItem('libro.pueblo.casa')), null, '79 · se puede recuperar la pintura original');
+      await p.click('#pu-cerrar');
+      eq(consola, [], '79 · sin errores de consola');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+
+  // ---------------------------------------------------------------- campamento 80: el cuaderno de campo
+  await bloque(async () => {
+    const srv = await servidor('anio', { FECHA_PRUEBA: '2026-11-18' });
+    try {
+      const { p, consola, ctx } = await entrar(navegador, srv, ADMIN, {
+        viewport: { width: 390, height: 844 }, hora: 12, pestanas: true, deviceScaleFactor: 1,
+      }, () => {
+        localStorage.setItem('libro.dia', '2026-02-18');
+        localStorage.setItem('libro.efectos', 'todos');
+        localStorage.setItem('libro.avisos.preguntado', '1');
+        localStorage.setItem('libro.madrugada', '0');
+      });
+      for (let i = 0; i < 3 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+      const b = p.locator('#m-fauna'), ventana = p.locator('#d-fauna');
+      const vistas = () => p.evaluate(() => JSON.parse(localStorage.getItem('libro.fauna.vistas')));
+      await b.tap();
+      eq(await p.textContent('#fa-nombre'), 'Gato', '80 · del animal en la orilla a su ficha');
+      eq(await p.locator('#fa-lista button').count(), 15, '80 · quince dibujos diferentes');
+      eq(await p.locator('#fa-desc').evaluate((e) => getComputedStyle(e).color), 'rgb(255, 248, 233)', '80 · tinta clara sobre la ficha oscura');
+      await p.click('[data-especie="abeja"]');
+      eq(await p.textContent('#fa-nombre'), 'Abeja', '80 · consultar pistas de otras visitas');
+      await p.click('#fa-marca');
+      eq(await vistas(), null, '80 · explorar o volver a la visita actual no crea anotaciones');
+      await p.click('#fa-marca');
+      eq(await vistas(), { gato: '2026-02-18' }, '80 · anotar la visita con la fecha del valle');
+      eq(await p.textContent('#fa-cuenta'), '1 de 15', '80 · se cuenta una vez por especie');
+      await p.evaluate(() => window.libroCielo.fijarHora(8));
+      await p.waitForSelector('#fa-lista [data-especie="torogoz"][data-ahora]');
+      eq(await p.textContent('#fa-nombre'), 'Gato', '80 · cambiar de hora no interrumpe la lectura');
+      await p.keyboard.press('Escape');
+      eq(await p.evaluate(() => document.activeElement.id), 'm-fauna', '80 · regresar al animal con Escape');
+      await p.keyboard.press('Enter');
+      eq(await p.textContent('#fa-nombre'), 'Torogoz', '80 · el teclado abre la nueva visita');
+      await p.click('#fa-cerrar');
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await p.reload();
+      await p.click('#m-pueblo');
+      await p.click('#pu-fauna');
+      eq(await p.locator('#fa-lista [data-visto]').getAttribute('data-especie'), 'gato', '80 · anotación disponible desde el pueblo tras recargar');
+      eq(await ventana.evaluate((e) => e.getAnimations({ subtree: true }).length), 0, '80 · sin movimiento por preferencia');
+      await p.click('[data-especie="gato"]');
+      ok((await p.textContent('#fa-desc')).includes('2026'), '80 · fecha legible para la primera visita');
+      await p.click('#fa-marca');
+      eq(await vistas(), {}, '80 · se puede deshacer el apunte');
+      await p.keyboard.press('Escape');
+      eq(await p.evaluate(() => document.activeElement.id), 'pu-fauna', '80 · vuelta al menú del pueblo');
+      eq(consola, [], '80 · sin errores de consola');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+
+  // ---------------------------------------------------------------- campamento 81: el cielo de hoy
+  await bloque(async () => {
+    const srv = await servidor('anio', { FECHA_PRUEBA: '2026-11-18' });
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, ADMIN, {
+        viewport: { width: 390, height: 844 }, hora: 15, pestanas: true, deviceScaleFactor: 1,
+      }, () => {
+        localStorage.setItem('libro.dia', '2026-02-18');
+        localStorage.setItem('libro.efectos', 'todos');
+        localStorage.setItem('libro.avisos.preguntado', '1');
+        localStorage.setItem('libro.madrugada', '0');
+      });
+      for (let i = 0; i < 3 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+      const clima = () => p.evaluate(() => JSON.parse(localStorage.getItem('libro.clima')));
+      const hora = (t) => p.evaluate((h) => window.libroCielo.fijarHora(h), t);
+      const camino = () => p.locator('#m-sendero').getAttribute('d');
+      const antes = await camino();
+      await p.tap('#m-pueblo');
+      await p.tap('#pu-clima');
+      await p.check('#mt-tipos [value="aguacero"]');
+      await p.click('#mt-marcas [data-hora="18"]');
+      eq(await p.textContent('#mt-caption'), 'Arcoíris doble', '81 · al escampar después del aguacero');
+      eq(await p.evaluate(() => window.libroCielo.hora()), 15, '81 · el reloj del valle sigue en su hora');
+      eq(await clima(), null, '81 · una simulación no deja preferencias');
+      await p.focus('#mt-hora');
+      await p.keyboard.press('ArrowRight');
+      eq(await p.textContent('#mt-reloj'), '18:15', '81 · explorar cada cuarto de hora con el teclado');
+      await p.keyboard.press('Escape');
+      eq(await p.evaluate(() => document.activeElement.id), 'pu-clima', '81 · Escape cancela y vuelve al menú');
+      await p.setViewportSize({ width: 844, height: 390 });
+      await p.click('#pu-clima');
+      await p.check('#mt-tipos [value="aguacero"]');
+      await p.click('#mt-guardar');
+      eq(await clima(), { fecha: '2026-02-18', modo: 'aguacero' }, '81 · en horizontal también se puede elegir el cielo local de hoy');
+      await p.click('#pu-cerrar');
+      await p.setViewportSize({ width: 390, height: 844 });
+      await p.waitForFunction(() => document.querySelector('#montana svg').viewBox.baseVal.width <= 390);
+      eq(await camino(), antes, '81 · la lluvia no altera el camino ni los datos');
+      eq(await p.locator('html').getAttribute('data-tiempo'), 'aguacero', '81 · clima en el valle');
+      ok(await p.locator('.clima-lluvia .gotas').isVisible() && await p.locator('.huella-salta').isVisible(), '81 · gotas y salpicaduras');
+      const capas = () => p.evaluate(() => {
+        const h = document.getElementById('montana');
+        return ['.clima-frente', '.gotas .gota', '.arco-luz', '.arco-doble'].map(selector => h.querySelectorAll(selector).length);
+      });
+      eq(await capas(), [1,5,0,0], '88 · durante la lluvia no hay arcos ocultos');
+      await hora(12.75);
+      eq(await capas(), [0,0,0,0], '88 · antes del frente no se preparan nubes de lluvia ni arcos');
+      await hora(13);
+      eq(await capas(), [1,0,0,0], '88 · la primera hora solo tiene la nube');
+      await hora(14);
+      eq(await capas(), [1,5,0,0], '88 · las gotas entran a las dos');
+      const gota = await p.locator('#montana .gota').first().elementHandle();
+      await hora(15.5);
+      ok(await gota.evaluate(g => g.isConnected), '88 · se conserva la lluvia entre intensidades');
+      await hora(17.75);
+      ok(await p.locator('#montana .arco-doble').isVisible() && !await p.locator('.clima-lluvia').isVisible(), '81 · dos arcos al acabar las gotas');
+      eq(await capas(), [0,0,1,1], '88 · al escampar solo quedan los dos arcos');
+      await hora(18.5);
+      eq(await capas(), [0,0,0,0], '88 · los arcos salen del dibujo a las 18:30');
+      await hora(21);
+      ok(!await p.locator('#montana .arco-luz').isVisible() && !await p.locator('.huella-agua').isVisible(), '81 · a las nueve se secaron los charcos');
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await p.reload();
+      await p.waitForSelector('#m-pueblo');
+      eq(await p.locator('html').getAttribute('data-tiempo'), 'aguacero', '81 · elección guardada al recargar');
+      await p.click('#m-pueblo');
+      await p.click('#pu-clima');
+      eq(await p.locator('#d-tiempo').evaluate((e) => e.getAnimations({ subtree: true }).length), 0, '81 · mirador quieto con movimiento reducido');
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Escape');
+      await p.evaluate(() => localStorage.setItem('libro.dia', '2026-02-19'));
+      await hora(15);
+      eq(await p.locator('html').getAttribute('data-lluvia'), null, '81 · al cambiar de día vuelve la estación');
+      eq(consola, [], '81 · sin errores de consola');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+
+  // ---------------------------------------------------------------- campamento 82: el almanaque y la medianoche
+  await bloque(async () => {
+    const srv = await servidor('anio', { FECHA_PRUEBA: '2026-11-18' });
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, ADMIN, {
+        viewport: { width: 390, height: 844 }, hora: 'reloj', pestanas: true, deviceScaleFactor: 1,
+      }, () => {
+        localStorage.setItem('libro.efectos', 'todos');
+        localStorage.setItem('libro.madrugada', '0');
+        localStorage.setItem('libro.avisos.preguntado', '1');
+      });
+      const cerrar = async () => {
+        for (let i = 0; i < 4 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+      };
+      await cerrar();
+      await p.evaluate(() => {
+        localStorage.setItem('libro.dia', '2026-02-14');
+        window.libroCielo.fijarHora(11);
+      });
+      await p.click('#m-pueblo');
+      ok(await p.locator('.pu-fiesta').isVisible(), '82 · cartel de la fiesta en la plaza');
+      await p.focus('#pu-fiestas');
+      await p.evaluate(async () => {
+        const { S } = await import(document.querySelector('link[href^="/estado.js"]').href);
+        const copia = { red: S.red, cumples: S.cumples, compras: S.compras };
+        const ts = Date.parse('2026-02-14T06:00:00Z') / 1000;
+        S.red = { configurado: true, estado: 'al-dia', ahora: ts + 5, bloque: { altura: 1050001 }, hoy: [{ tipo: 'halving', altura: 1050000, ts }] };
+        S.cumples = [{ cumple: '02-14', nombre: 'nombre reservado' }];
+        S.compras = [{ fecha: '2025-02-14' }];
+        document.getElementById('pu-fiestas').click();
+        Object.assign(S, copia);
+      });
+      eq(await p.locator('#ca-lista button').count(), 15, '82 · quince fechas en el libro de prueba');
+      eq(await p.locator('#ca-lista [aria-current]').count(), 5, '82 · cuatro fiestas y el mes del maquilishuat');
+      eq(await p.textContent('#ca-titulo'), 'Día de la Amistad', '82 · empieza en la fiesta de hoy');
+      await p.click('#ca-carta');
+      ok(await p.locator('#cap-texto').isVisible(), '82 · el dueño puede escribir una carta sin salir del almanaque');
+      await p.keyboard.press('Escape');
+      const vistas = await p.evaluate(() => {
+        const dibujos = new Set(), invalidos = [];
+        for (const b of document.querySelectorAll('#ca-lista button')) {
+          b.click();
+          const svg = document.getElementById('ca-arte').innerHTML;
+          if (svg.includes('NaN') || svg.includes('undefined') || svg.includes('nombre reservado')) invalidos.push(b.dataset.dia);
+          dibujos.add(svg);
+        }
+        return [dibujos.size, invalidos];
+      });
+      eq(vistas, [15, []], '82 · escenas distintas, sin nombres ni geometría inválida');
+      await p.click('#ca-lista [data-dia="feria"]');
+      eq(await p.locator('#ca-arte .ca-cabina').count(), 10, '82 · diez cabinas');
+      await p.focus('#ca-sig');
+      await p.keyboard.press('Enter');
+      eq(await p.textContent('#ca-titulo'), 'Independencia', '82 · se puede pasar de fiesta con el teclado');
+      await p.click('#ca-cerca');
+      eq(await p.textContent('#ca-titulo'), 'Día de la Amistad', '82 · volver al día de hoy');
+      await p.keyboard.press('Escape');
+      eq(await p.evaluate(() => document.activeElement.id), 'pu-fiestas', '82 · foco de vuelta al pueblo');
+      await cerrar();
+      await p.evaluate(() => localStorage.removeItem('libro.dia'));
+      await p.clock.install({ time: new Date('2027-01-01T05:58:00Z') });
+      await p.clock.pauseAt(new Date('2027-01-01T05:59:55Z'));
+      await p.reload();
+      await p.waitForSelector('#m-yo', { state: 'attached' });
+      await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); });
+      eq(await p.evaluate(() => window.libroCielo.dia()), '2026-12-31', '82 · últimos segundos del año en El Salvador');
+      await p.evaluate(() => {
+        document.getElementById('m-pueblo').click();
+        document.getElementById('pu-fiestas').click();
+      });
+      eq(await p.textContent('#ca-anio'), 'Fiestas de 2026', '82 · el almanaque abierto antes de medianoche');
+      await p.clock.fastForward(5100);
+      eq(await p.textContent('#ca-anio'), 'Fiestas de 2027', '82 · cambia el almanaque sin volver a abrirlo');
+      eq(await p.textContent('#ca-titulo'), 'Año Nuevo', '82 · nueva ilustración al cambiar el año');
+      await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); });
+      eq(await p.evaluate(() => [window.libroCielo.dia(), document.documentElement.dataset.horaValle]), ['2027-01-01', '0'], '82 · la página abierta cruza medianoche en el paso exacto');
+      ok(await p.locator('.agua-cohetes').isVisible(), '82 · reflejos de Año Nuevo');
+      await p.clock.fastForward(1800_000);
+      ok(!await p.locator('.agua-cohetes').isVisible(), '82 · a las 00:30 se apagan');
+      eq(consola, [], '82 · sin errores de consola');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+
+  // ---------------------------------------------------------------- campamento 85: el observatorio
+  await bloque(async () => {
+    const srv = await servidor('anio');
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, ADMIN, {
+        viewport: { width: 390, height: 844 }, hora: 12, pestanas: true, deviceScaleFactor: 1,
+      }, () => {
+        localStorage.setItem('libro.avisos.preguntado', '1');
+        localStorage.setItem('libro.madrugada', '0');
+      });
+      for (let i = 0; i < 4 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+      await p.click('#pestanas [data-pestana="graficos"]');
+      await p.waitForSelector('#vistas [data-vista="valor"]:visible');
+      await p.click('#ob-atajo');
+      const foco = () => p.evaluate(() => document.activeElement.id);
+      const dato = () => p.textContent('#ob-dato');
+      const cambiar = async (id, valor) => { await p.fill(id, valor); await p.dispatchEvent(id, 'change'); };
+      ok(await p.locator('#ob-curva svg .ob-marca').isVisible(), '85 · curva de acumulación y guía');
+      const saldo = await dato();
+      const ultimo = await p.evaluate(async () => {
+        const { fechaLarga } = await import(document.querySelector('link[href^="/lib.js"]').href);
+        return fechaLarga(new Date().toISOString().slice(0,10));
+      });
+      const corte = await p.textContent('#ob-historico');
+      ok(!corte.includes(ultimo) && corte.includes('UTC'), '85 · se identifica la fuente de cierres en UTC');
+      await p.press('#ob-cursor','Home');
+      ok(await dato() !== saldo, '85 · ir al primer día con el teclado');
+      await p.press('#ob-cursor','End');
+      eq(await dato(),saldo,'85 · regresar al cierre sin arrastrar');
+      await p.click('[data-curva="valor"]');
+      ok((await dato()).includes('Costo base'), '85 · inversión y valor a la vez');
+      await p.click('[data-curva="promedio"]');
+      ok((await p.getAttribute('#ob-cursor','aria-valuetext')).includes('ponderado'),'85 · precio ponderado accesible');
+      await p.click('#ob-rangos [data-plazo="30"]');
+      eq(await p.getAttribute('#ob-cursor','max'),'29','85 · treinta días exactos');
+      await p.click('#ob-rangos [data-plazo="12"]');
+      const [archivo] = await Promise.all([p.waitForEvent('download'),p.click('#ob-descargar')]);
+      const [cabecera,...dias] = readFileSync(await archivo.path(),'utf8').trim().split(/\r?\n/);
+      ok(!/nombre|nota|usuario|wallet|compra_id/.test(cabecera) && dias.every((d)=>/^[0-9,.-]+$/.test(d)), '85 · descarga numérica sin identificadores');
+      ok(dias.length >= 365 && dias.length <= 366, '85 · un año de días, incluso sin compras');
+      ok(dias.slice(1).every((d,i) => {
+        const campos = d.split(',');
+        return +campos[6] === +dias[i].split(',')[6] + Number(campos[3]) - Number(campos[4]);
+      }),'85 · el CSV reconcilia cada jornada');
+      await p.click('[data-ob="actividad"]');
+      await p.click('#ob-antes');
+      const primero = p.locator('#ob-dias button').first();
+      await primero.press('ArrowLeft');
+      ok(await p.evaluate(()=>document.activeElement.matches('#ob-dias button:last-child[aria-pressed="true"]')), '85 · el cursor atraviesa el límite de mes');
+      await p.keyboard.press('ArrowDown');
+      ok(await p.evaluate(()=>document.activeElement.dataset.fecha?.endsWith('-07')), '85 · semana siguiente');
+      await p.click('#ob-rangos [data-plazo="elegir"]');
+      await cambiar('#ob-inicio','2024-02-29');
+      await cambiar('#ob-fin','2024-02-28');
+      ok(await p.isVisible('#ob-aviso') && !await p.isVisible('#ob-actividad'), '85 · fechas invertidas no dejan el informe anterior');
+      await cambiar('#ob-fin','2024-02-29');
+      eq(await p.locator('#ob-dias button').count(),1,'85 · 29 de febrero aislado');
+      await p.click('[data-ob="informe"]');
+      ok(await p.isDisabled('#ob-cursor'),'85 · en un solo día la guía queda fija');
+      await p.evaluate(async () => {
+        const { S } = await import(document.querySelector('link[href^="/estado.js"]').href);
+        S.historico = [['2024-01-31',50000],['2024-02-29',100000],['2024-03-31',125000]];
+      });
+      await p.click('[data-ob="dca"]');
+      await cambiar('#ob-inicio','2024-01-31');
+      await cambiar('#ob-fin','2024-03-31');
+      await p.selectOption('#ob-frecuencia','mes');
+      await p.fill('#ob-monto','100');
+      await p.fill('#ob-tasa','1');
+      const sim = await p.textContent('#ob-prueba');
+      ok(sim.includes('376,200') && sim.includes('594,000') && sim.includes('470.25'), '85 · tres cierres, comisión y alternativa de una sola compra');
+      await p.fill('#ob-tasa','100');
+      ok(!await p.isVisible('.ob-resultado') && (await p.textContent('#ob-prueba')).includes('inferior'), '85 · no admite el 100 % de comisión');
+      await ctx.setOffline(true);
+      await p.waitForFunction(() => document.getElementById('ob-fuente').textContent.includes('Sin conexión'));
+      ok(await p.isVisible('#ob-fuente'),'85 · cotización avisada sin conexión');
+      await ctx.setOffline(false);
+      await p.keyboard.press('Escape');
+      eq(await foco(),'ob-atajo','85 · vuelve al telescopio');
+      await p.click('#ob-abrir');
+      await p.click('[data-ob="dca"]');
+      eq(await p.inputValue('#ob-monto'),'25','85 · descarta la simulación al salir');
+      await p.click('#ob-cerrar');
+      eq(consola.filter(c => !c.includes('ERR_INTERNET_DISCONNECTED')),[],'85 · sin errores en consola');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 86: entrada y privacidad
+  await bloque(async () => {
+    const srv = await servidor('vacio');
+    const contexto = { viewport: { width: 320, height: 568 }, hora: 12, pestanas: true, deviceScaleFactor: 1, reducedMotion:'reduce' };
+    const ajustes = () => {
+      localStorage.setItem('libro.avisos.preguntado','1');
+      localStorage.setItem('libro.madrugada','0');
+    };
+    const cerrar = async (p) => {
+      for (let i=0; i<4 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+    };
+    try {
+      const inicio = await navegador.newPage({ ...devices['iPhone 13'], viewport:contexto.viewport, reducedMotion:'reduce' });
+      await inicio.goto(`${srv.url}/login`);
+      const entrarVisible = await inicio.evaluate(() => document.getElementById('l-entrar').getBoundingClientRect().bottom <= innerHeight);
+      ok(entrarVisible,'86 · la acción de entrar cabe en 320 × 568');
+      await inicio.focus('#l-usuario');
+      await inicio.keyboard.press('Tab');
+      const gesto = await inicio.evaluate(()=>[document.activeElement.id, getComputedStyle(document.querySelector('.op-mano')).transform !== 'none',
+        document.querySelectorAll('#l-oso [data-sats]').length, document.querySelector('#l-oso').getAnimations({subtree:true}).length]);
+      eq(gesto,['l-clave',true,0,0],'86 · el pequeño se tapa los ojos por foco y respeta el movimiento reducido');
+      await inicio.press('#l-a-codigo','Enter');
+      ok(await inicio.locator('#l-codigo').isVisible(),'86 · entra con el código por teclado');
+      await inicio.close();
+
+      for (const acceso of [ADMIN,LECTOR]) {
+        const { p,ctx,consola } = await entrar(navegador,srv,acceso,contexto,ajustes);
+        await cerrar(p);
+        await p.press('#s-ocultar','Enter');
+        await p.waitForSelector('#d-privado[open]');
+        eq(await p.title(),'Libro DCA','86 · título discreto');
+        ok(await p.isHidden('#s-saldo-v') && await p.isHidden('#minicab-saldo') && await p.isHidden('#cuenta-btn'), '86 · oculta cifras y cuenta');
+        await p.keyboard.press('Escape');
+        ok(await p.isVisible('#pr-abrir'),'86 · Escape no descubre la cubierta');
+        await p.reload();
+        await p.waitForSelector('#d-privado[open]');
+        ok(await p.isHidden('#s-sats') && (await p.title()) === 'Libro DCA', '86 · persiste tras recargar');
+        await p.press('#pr-abrir','Enter');
+        await p.waitForSelector('#cuenta-btn');
+        ok(await p.isVisible('#s-sats') && !p.url().includes('#discreto'),'86 · regreso explícito al libro');
+        await p.keyboard.press('p');
+        ok(await p.isVisible('#pr-abrir'), '86 · el atajo vuelve a cubrir el libro');
+        await p.click('#pr-abrir');
+        await p.press('#pestanas [data-pestana="movimientos"]','Enter');
+        await p.waitForSelector('#lista .primera-pagina');
+        ok(await p.isHidden('#ob-abrir'), '86 · el observatorio se reserva para Gráficos');
+        eq(await p.isVisible('#l-iniciar'),acceso===ADMIN,'86 · solo quien anota puede iniciar el libro');
+        eq(await p.isVisible('#l-importar'),acceso===ADMIN,'86 · la importación no se ofrece a lectores');
+        if (acceso===ADMIN) {
+          await p.press('#l-iniciar','Enter');
+          await p.waitForSelector('#hoja.abierta');
+          await p.press('#h-tipo [data-tipo="traslado"]','Enter');
+          await p.click('#h-a .h-ficha-nueva');
+          ok(await p.isVisible('#h-wallet-nueva-l .ar-wallet'),'90 · el cuidador de la primera wallet');
+          await p.keyboard.press('Escape');
+          await p.waitForSelector('#hoja',{ state:'hidden' });
+          await p.press('#l-importar','Enter');
+          await p.waitForSelector('#dc-datos:not([hidden])');
+          ok(await p.isVisible('#dd-wallets-lista .ar-wallet'),'90 · el cuidador en la lista vacía');
+          await p.route('**/api/todo.zip',r=>r.fulfill({ contentType:'text/html',body:'<html></html>' }));
+          await p.press('#dd-zip','Enter');
+          await p.waitForFunction(()=>document.getElementById('dd-archivo').textContent.includes('No se pudo'));
+          ok(!await p.isVisible('#dd-archivo .ar-listo'),'90 · una respuesta inválida no anuncia el archivo como listo');
+          await p.unroute('**/api/todo.zip');
+          const [zip] = await Promise.all([p.waitForEvent('download'),p.press('#dd-zip','Enter')]);
+          const bytes = readFileSync(await zip.path());
+          ok(bytes[0]===80 && bytes[1]===75 && bytes.includes('compras.csv') && bytes.includes('traslados.csv'), '90 · ZIP real con los dos CSV');
+          ok(await p.isVisible('#dd-archivo .ar-listo') && (await p.textContent('#dd-archivo')).includes('restaurar'), '90 · el encuadernador distingue exportación y restauración');
+          await p.press('#dc-volver','Enter');
+          await p.press('#dc-cerrar','Enter');
+        }
+        eq(consola,[], '86 · sin errores en la entrada ni en la cubierta');
+        await ctx.close();
+      }
+    } finally { srv.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 89: el álbum de la sala
+  await bloque(async () => {
+    const srv = await servidor('anio');
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, LECTOR, {
+        pestanas: true, hora: 20, viewport: { width: 1280, height: 720 }, isMobile:false, hasTouch:false, deviceScaleFactor:1,
+      }, () => {
+        localStorage.setItem('libro.avisos.preguntado', '1');
+        localStorage.setItem('libro.efectos', 'ninguno');
+      });
+      for (let i=0;i<4 && await p.locator('dialog[open]').count();i++) await p.keyboard.press('Escape');
+      const estado = () => p.evaluate(() => {
+        const el = (k) => document.getElementById(k);
+        const d = document.documentElement.dataset;
+        return {
+          tv:d.tv, sala:d.sala, pausa:'salaPausa' in d, foco:document.activeElement.id, mando:!el('tv-mando').hidden,
+          titulo:el('tvm-t').textContent, pagina:el('tvm-cuenta').textContent, dibujo:el('tvm-lienzo').dataset.vh,
+          lienzo:el('tvm-lienzo').childElementCount, visible:!el('tv-marco').hidden, noche:!el('tv-noche').hidden,
+        };
+      });
+      const tecla = async (k) => { await p.keyboard.press(k); return estado(); };
+      // Fuera de la ventana de las :05. El reloj solo cambia en esta pestaña.
+      await p.clock.setFixedTime(new Date('2026-12-12T23:59:00Z'));
+      await p.evaluate(async () => {
+        window.tele = await import(document.querySelector('link[href^="/tv.js"]').href);
+        await window.tele.entrarTV({ pantallaCompleta: false });
+      });
+      ok(!(await estado()).mando, '89·2 el mando se guarda hasta abrir el álbum');
+      const primero = await tecla('ArrowRight');
+      ok(primero.sala === 'album' && primero.mando && primero.titulo.startsWith('El valle en ') && primero.pagina.startsWith('1 / '), '89·2 flecha derecha abre la última postal');
+      eq(await p.locator('#tvm-lienzo [id^="po-"]').count(), 0, '89·2 los degradados no comparten id con Historia');
+      ok((await tecla('Enter')).pausa, '89·2 Intro pausa');
+      const segundo = await tecla('ArrowRight');
+      ok(segundo.dibujo !== 'postal' && segundo.pausa && segundo.pagina.startsWith('2 / '), '89·2 conserva la pausa y pasa de la postal al dibujo');
+      eq((await tecla('ArrowLeft')).titulo, primero.titulo, '89·2 la flecha izquierda vuelve al mismo año');
+      const ultima = await tecla('ArrowLeft');
+      eq(ultima.titulo, 'La hora azul', '89·3 la vuelta termina en el kiosco');
+      ok(await p.locator('#tvm-lienzo .sl-vela').count() >= 3, '89·3 encendidos los faroles');
+      eq(await p.locator('#tvm-lienzo .sl-puerta').evaluate(e => e.getAnimations().length), 0, '89·3 con efectos desactivados el puesto ya cerró');
+      const vuelve = await tecla('Escape');
+      ok(vuelve.tv && !vuelve.sala && !vuelve.visible && !vuelve.lienzo && vuelve.foco === 'tv-album', '89·2 Esc deja la tele, vacía el dibujo y devuelve el foco');
+      await p.click('#tv-album');
+      await p.click('#tvm-next');
+      eq((await estado()).titulo, segundo.titulo, '89·2 la pantalla táctil pasa páginas');
+      await p.click('#tvm-prev');
+      await p.click('#tvm-pausa');
+      ok((await estado()).pausa && (await estado()).titulo===primero.titulo, '89·2 pausa y vuelta por botón');
+      await p.click('#tvm-volver');
+      await tecla('ArrowRight');
+      await tecla('Enter');
+      await p.evaluate(async () => {
+        const { S } = await import(document.querySelector('link[href^="/estado.js"]').href);
+        S.compras = [...S.compras];
+        window.tele.pintarTV();
+      });
+      ok(!(await estado()).sala && !await p.textContent('#tvm-desc'), '89·5 una actualización retira la página anterior, aun en pausa');
+      await p.clock.setFixedTime(new Date('2026-12-13T00:01:08Z'));
+      const hora = async h => {
+        await p.evaluate(v => { localStorage.setItem('libro.hora',String(v)); window.tele.latir(); }, h);
+        return estado();
+      };
+      const azul = await hora(18+1/60);
+      ok(azul.sala === 'plaza' && !azul.mando && azul.titulo===ultima.titulo, '89·3 el kiosco cierra al terminar la tarde');
+      ok((await tecla('ArrowRight')).mando, '89·2 tomar el mando durante la escena');
+      await p.evaluate(() => window.tele.fiestaTV(85000,110000,25000));
+      ok(!(await estado()).sala && await p.isVisible('#tv-fiesta'), '89·2 la llegada de una compra tiene prioridad');
+      await p.evaluate(() => { document.getElementById('tv-fiesta').hidden = true; });
+      ok(!(await hora(18+1/60)).sala,'89·3 una sola vez por tarde');
+      await hora(22);
+      await tecla('ArrowLeft');
+      await tecla('Enter');
+      const dormida = await hora(23);
+      ok(!dormida.sala && !dormida.visible && dormida.noche && !dormida.lienzo, '89·5 el descanso cierra hasta un álbum en pausa');
+      await p.clock.setFixedTime(new Date('2026-12-13T06:02:00Z'));
+      ok((await hora(0)).noche,'89·5 medianoche en El Salvador');
+      await hora(5);
+      await p.waitForSelector('#tv-noche', {state:'hidden'});
+      ok(!(await estado()).sala && !(await estado()).noche, '89·5 al amanecer vuelve el valle');
+      await tecla('ArrowLeft');
+      await p.click('#tvm-volver');
+      ok(!(await tecla('Escape')).tv,'89·5 salir de la pantalla grande');
+      eq(consola.filter(x => !/503/.test(x)), [],'89 consola limpia');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 91: primeras huellas y marcapáginas
+  await bloque(async () => {
+    const srv = await servidor('anio');
+    try {
+      for (const cuenta of [ADMIN,LECTOR]) {
+        const { p, ctx, consola } = await entrar(navegador,srv,cuenta,{ pestanas:true, reducedMotion:'reduce' },()=>{
+          localStorage.setItem('libro.avisos.preguntado','1');
+        });
+        for (let k=0;k<4 && await p.locator('dialog[open]').count();k++) await p.keyboard.press('Escape');
+        await p.click('#pestanas [data-pestana="historia"]');
+        await p.waitForSelector('#dh-anio');
+        ok(await p.isHidden('#dc-retomar') && !await p.textContent('#dc-retomar span'), '91·5 sin marcapáginas antes de elegir año');
+        await p.evaluate(async()=>{
+          const modulo = k=>import(document.querySelector(`link[href^="/${k}.js"]`).href);
+          const estado = await modulo('estado'), historia=await modulo('historia'), lib=await modulo('lib');
+          const ts = iso => Date.parse(iso)/1000;
+          const { S } = estado;
+          S.firmas = [
+            { id:1, hito:100000, creado:ts('2026-01-01T02:30Z'),quien:'Prueba' },
+            { id:2, hito:100000, creado:ts('2026-02-01T02:30Z'),quien:'Prueba' },
+          ];
+          S.capsulas = [
+            {id:12,abierta:false,creado:ts('2025-06-08T17:00Z'),texto:'No divulgar',abre_fecha:'2029-12-31'},
+            {id:13,abierta:true,creado:ts('2025-06-08T17:00Z'),abierta_ts:ts('2026-03-01T12:00Z'),texto:'Hola'},
+          ];
+          S.piedritas = [{creado:ts('2026-05-09T10:00Z'),compra_id:S.compras[0].id,quien:'Prueba'}];
+          localStorage.setItem('libro.fauna.vistas',JSON.stringify({colibri:'2026-02-12',falso:'2025-01-01',rana:'2025-02-31'}));
+          const anteriores = [{...S.compras[0],fecha:'2025-11-13',id:10001},{...S.compras[0],fecha:'2025-12-07',id:10002}];
+          window.actualizarAlbum = compras => {
+            S.compras=compras;
+            estado.fijarR(lib.resumen(compras,100000));
+            historia.refrescarHistoria({forzar:true});
+          };
+          window.actualizarAlbum([...anteriores,...S.compras]);
+        });
+        const medallas = await p.textContent('#dh-c-medallas');
+        const huellas = () => p.locator('#an-huellas [data-huella]').evaluateAll(nodos=>nodos.map(n=>n.dataset.huella));
+        await p.click('#dh-anuario');
+        await p.click('#an-tab-familia');
+        eq(await huellas(),['visita','correo','piedra'],'91·4 el año solo muestra sus primeras huellas en orden');
+        ok(!(await p.innerText('#an-familia')).includes('No divulgar') && await p.locator('#an-cartas button').count()===1, '91·4 solo la carta ya abierta');
+        await p.emulateMedia({media:'print'});
+        ok(await p.isHidden('#an-huellas'),'91·4 sin recuerdos impresos');
+        await p.emulateMedia({media:'screen'});
+        await p.click('#an-cerrar');
+        await p.waitForFunction(()=>!document.getElementById('an-huellas').childElementCount);
+        await p.locator('#dh-previo').press('Enter');
+        await p.selectOption('#dh-fecha','2025-11-13');
+        await p.click('#dh-anuario');
+        await p.click('#an-tab-familia');
+        eq(await huellas(),['cumbre'],'91·4 firma del 1 de enero UTC en su día de El Salvador');
+        eq(await p.getAttribute('#an-huellas time','datetime'),'2025-12-31','91·4 la medianoche del valle');
+        await p.keyboard.press('Escape');
+        eq(await p.textContent('#dh-c-medallas'),medallas,'91·4 los recuerdos no suman medallas');
+        await p.click('#pestanas [data-pestana="resumen"]');
+        await p.click('#cuenta-btn');
+        eq(await p.textContent('#dc-retomar span'),'2025','91·5 el menú señala el año elegido');
+        await p.locator('#dc-retomar').press('Enter');
+        await p.waitForFunction(()=>document.activeElement.id==='dh-album');
+        eq([await p.textContent('#dh-anio'),await p.inputValue('#dh-fecha')],['2025','2025-11-13'],'91·5 vuelta a la misma página con el foco en su lugar');
+        await p.evaluate(()=>window.actualizarAlbum([]));
+        ok(await p.isHidden('#dc-retomar') && !await p.textContent('#dc-retomar span'),'91·5 vaciar el libro borra el marcapáginas');
+        eq(consola,[],'91 consola limpia');
+        await ctx.close();
+      }
+    } finally { srv.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 92: la revisión del reparto
+  await bloque(async () => {
+    const srv = await servidor('anio');
+    try {
+      for (const cuenta of [ADMIN, LECTOR]) {
+        const { p, ctx, consola } = await entrar(navegador, srv, cuenta, {
+          hora: 12, pestanas: true, viewport: { width: 320, height: 568 }, reducedMotion: 'reduce',
+        }, () => {
+          localStorage.setItem('libro.avisos.preguntado', '1');
+          localStorage.setItem('libro.madrugada', '0');
+        });
+        for (let i = 0; i < 4 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+        const saldo = await p.textContent('#s-sats');
+        const simular = activo => p.evaluate(async activar => {
+          const mod = k => import(document.querySelector('link[href^="/' + k + '.js"]').href);
+          const { S, R } = await mod('estado'), { pintarUbicacion } = await mod('reportes'), { hoyISO } = await mod('lib');
+          S.traslados = activar ? [{ id: 33, fecha: hoyISO(), sentido: 'a_wallet', wallet_id: null, sats: R.sats + 8000 }] : [];
+          pintarUbicacion();
+        }, activo);
+        await simular(true);
+        const boton = p.locator('#ub-diferencias button');
+        ok(await boton.isVisible() && (await boton.innerText()).includes('Mi wallet'), '92 · la cuenta principal también puede requerir revisión');
+        await boton.focus();
+        await simular(true);
+        ok(await boton.evaluate(b => b === document.activeElement && b.scrollWidth <= b.clientWidth + 1), '92 · redibujar conserva el foco y la explicación cabe a 320 px');
+        await boton.press('Enter');
+        await p.waitForSelector('#d-wallet[open]');
+        ok((await p.innerText('#dw-total')).includes('La tarjeta enseña'), '92 · el detalle identifica el recorte');
+        await p.keyboard.press('Escape');
+        await p.waitForFunction(() => document.activeElement?.classList.contains('ub-revisar'));
+        await p.click('#pestanas [data-pestana="graficos"]');
+        await p.click('#ob-atajo');
+        const nota = p.locator('#ob-reparto .ub-revision');
+        ok(await nota.isVisible() && (await nota.innerText()).includes('en el reparto al'), '92 · el informe indica el día de corte');
+        ok(await nota.evaluate(e => e.scrollWidth <= e.clientWidth + 1), '92 · la explicación del cierre cabe en el informe');
+        await p.click('#ob-cerrar');
+        await p.click('#pestanas [data-pestana="resumen"]');
+        await simular(false);
+        ok(await p.isHidden('#ub-revision') && await boton.count() === 0, '92 · al cuadrar desaparecen los avisos y las cifras anteriores');
+        eq(await p.textContent('#s-sats'), saldo, '92 · el saldo del libro nunca cambió');
+        eq(consola, [], '92 · consola limpia');
+        await ctx.close();
+      }
+    } finally { srv.parar(); }
+  });
+
   // ---------------------------------------------------------------- sin histórico de precios
   await bloque(async () => {
     const sinhist = await servidor('sinhist');
@@ -11309,6 +13165,11 @@ try {
       ok(!(await p.locator('#vistas button[data-vista="valor"]').isVisible()), 'sin histórico no sale la vista de valor');
       const s = await saldo(p);
       ok(s.w > 0 && s.txt.length > 0, 'el saldo se ve aunque falle el histórico');
+      await p.click('#ob-abrir');
+      ok(await p.isVisible('#ob-totales'), '85 · el informe de sats funciona sin cierres');
+      await p.click('[data-ob="dca"]');
+      ok((await p.textContent('#ob-prueba')).includes('No hay cierres'), '85 · el simulador no inventa precios');
+      await p.click('#ob-cerrar');
       // El 503 del histórico es lo esperado en este escenario; cualquier otro mensaje no.
       eq(consola.filter((c) => !/503/.test(c)), [], 'sin errores raros sin histórico');
       await ctx.close();

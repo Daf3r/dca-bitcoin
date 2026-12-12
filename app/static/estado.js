@@ -6,8 +6,9 @@ export const reducido = sinMovimiento; // sin animación (nivel «ninguno» de e
 
 export const S = {
   compras: [], cargado: false, errorCarga: false,
+  redRecibida: 0, // cuándo llegó la respuesta vigente del nodo
   precio: null, precioTs: 0, fuente: '', viejo: false, errorPrecio: false,
-  historico: [], histEstado: 'cargando', histDesde: null, animoDia: null, rango: null,
+  historico: [], histEstado: 'cargando', histDesde: null, histPendiente: false, histError: false, animoDia: null, rango: null,
   traslados: [],
   wallets: [], // las wallets además de la principal (idea 156)
   piedritas: [], // las piedritas de los lectores en las compras (15B): { compra_id, quien, creado }
@@ -40,9 +41,9 @@ const caido = (r) => [502, 503, 504].includes(r.status) && !(r.headers.get('cont
  * Único punto de salida hacia el servidor. Si algún día la app tiene login propio,
  * aquí se trata el 401 (redirigir o pedir la contraseña) para toda la app.
  */
-export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/json' } = {}) {
+export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/json', descarga = false } = {}) {
   // X-Libro obliga a un preflight CORS: otra web no puede escribir aquí aunque tengas sesión.
-  const opt = { method: metodo, headers: { Accept: 'application/json', 'X-Libro': '1' }, cache: 'no-store' };
+  const opt = { method: metodo, headers: { Accept: descarga ? 'application/zip' : 'application/json', 'X-Libro': '1' }, cache: 'no-store' };
   if (cuerpo !== undefined) {
     opt.headers['Content-Type'] = tipo;
     opt.body = tipo === 'application/json' ? JSON.stringify(cuerpo) : cuerpo;
@@ -69,6 +70,7 @@ export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/js
   }
   if (r.status === 304 && previa) return previa.json;
   if (r.status === 204) return null;
+  if (descarga && r.ok) return r;
   const j = await r.json().catch(() => null);
   if (r.status === 401) {
     location.assign('/login');

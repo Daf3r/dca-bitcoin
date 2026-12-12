@@ -1,10 +1,11 @@
+import { archivo } from './arte-archivo.js';
 import { hundirMoneda } from './montana.js';
-import { comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, etapaAnterior, etapaSiguiente, nombreHito, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
+import { avanceEnTexto, comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, etapaAnterior, etapaSiguiente, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
 import { avisar } from './avisar.js';
 import { celebrar, destello, fiestaVista } from './celebracion.js';
 import { cargarHistorico, desdeHistorico } from './datos.js';
 import { $, R, S, api, normalizar, reducido } from './estado.js';
-import { MS_SUBIDA, pintar, progresoEtapa } from './pintar.js';
+import { MS_SUBIDA, pintar } from './pintar.js';
 import { resaltar } from './lista.js';
 import { nombreMeta } from './reportes.js';
 import { sonarGuardado } from './sonido.js';
@@ -412,7 +413,9 @@ function pintarSelectorWallet(tras) {
   $('h-a-l').hidden = $('h-a').hidden = sale && !activas.length;
   $('h-a-l').textContent = entre ? 'A' : 'Wallet';
   fichasWallet($('h-a'), { elegida: H.wallet, apagada: entre ? H.walletDe : null, razon: 'es la de «De»', nueva: !sale, destaca: entre && !activas.length, efectivos, partes });
-  $('h-wallet-nueva-l').hidden = H.wallet !== 'nueva';
+  const alta = $('h-wallet-nueva-l');
+  alta.hidden = H.wallet !== 'nueva';
+  if (!alta.hidden && !alta.querySelector('.ar-oso')) alta.insertAdjacentHTML('afterbegin', archivo('wallet'));
 }
 /** (70) Escoger una ficha: con el dedo, el ratón, Espacio o Enter; las flechas pasan a la siguiente que se pueda escoger (y la escogen). */
 for (const [id, campo] of [['h-de', 'walletDe'], ['h-a', 'wallet'], ['h-destino', 'lugar']]) {
@@ -669,7 +672,7 @@ function pintarHoja() {
     const a = etapaAnterior(saldo), b = etapaSiguiente(saldo), tras = saldo + d.sats, q = b > a ? (tras - a) / (b - a) : 0;
     ruta.style.setProperty('--p', String(Math.max(0, Math.min(1, b > a ? (saldo - a) / (b - a) : 0)).toFixed(3)));
     ruta.style.setProperty('--q', String(Math.max(0, Math.min(1, q)).toFixed(3)));
-    linea('ruta-txt', tras >= b ? `Con esto llegarías a ${b >= 1e8 ? nombreHito(b) : `${nombreHito(b)} sats`}.` : `Quedarías al ${Math.round(q * 100)} % del camino a ${b >= 1e8 ? nombreHito(b) : `${nombreHito(b)} sats`}.`);
+    linea('ruta-txt', tras >= b ? `Llegarías a ${nombreMeta(b)}.` : `Etapa de ${nombreMeta(b)} · quedarías al ${avanceEnTexto(tras, b, a)}.`);
   }
   // El «ajuste» del DCA: cómo mueve esta compra tu costo promedio (solo al crear una compra con precio).
   const c = nueva ? costoTrasCompra(R, d.monto, d.sats) : null;
@@ -1014,7 +1017,7 @@ $('guardar').addEventListener('click', async () => {
     if (festejo) sonarGuardado(antes.sats, R.sats); // solo si lo activaste en «Tu cuenta»
     if (festejo && !reducido()) setTimeout(() => destello(), MS_SUBIDA);
     if (S.histDesde && desdeHistorico() < S.histDesde) cargarHistorico();
-    const texto = (editando ? 'Movimiento corregido.' : g.tipo === 'venta' ? `Venta anotada: −${entero(g.sats)} sats` : `Anotado: +${entero(g.sats)} sats · ${Math.floor(Math.max(0, Math.min(1, progresoEtapa())) * 100)}% del camino a ${nombreMeta(R.etapa)}`) + (editando || g.destino !== 'billetera' ? '' : g.tipo === 'venta' ? ` Desde ${comillas(g.wallet_id ?? 0)}.` : walletsActivas().length || g.wallet_id ? ` En ${comillas(g.wallet_id ?? 0)}.` : ' En tu billetera.')
+    const texto = (editando ? 'Movimiento corregido.' : g.tipo === 'venta' ? `Venta anotada: −${entero(g.sats)} sats` : `Anotado: +${entero(g.sats)} sats · Etapa de ${nombreMeta(R.etapa)} · ${avanceEnTexto(R.sats, R.etapa, R.etapaPrev)}`) + (editando || g.destino !== 'billetera' ? '' : g.tipo === 'venta' ? ` Desde ${comillas(g.wallet_id ?? 0)}.` : walletsActivas().length || g.wallet_id ? ` En ${comillas(g.wallet_id ?? 0)}.` : ' En tu billetera.')
       + (g.txid_repetido?.length ? ' Ojo: ese TXID ya está en otra compra.' : '') + (g.txid_en_traslado?.length ? ' Ojo: ese TXID es de un traslado.' : '');
     // Con celebración, el aviso de abajo espera a que acabe para no tapar el sendero.
     const previa = editando ? comprasAntes.find((x) => x.id === editando) : null;

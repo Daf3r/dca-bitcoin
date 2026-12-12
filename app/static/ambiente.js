@@ -1,0 +1,152 @@
+// El paisaje de visitas es una página independiente. No importa estado.js ni consulta la API.
+import { corrimientoReloj, fechaEscrita, modoTele, textoReloj } from './lib.js';
+import { horaReloj, teleDuermeActiva } from './reloj-tv.js';
+import { dibujarMontana } from './montana.js';
+import { instalarParallax } from './parallax.js';
+import { dibujarMirador } from './mirador.js';
+import { sonidoValle } from './sonidos-valle.js';
+
+const $ = (id) => document.getElementById(id);
+const raiz = document.documentElement, cielo = window.libroCielo, host = $('montana');
+const luces = [['Ahora', null], ['Alba', 5.8], ['Día', 11], ['Ocaso', 17.85], ['Noche', 20.5]];
+const ambiente = sonidoValle();
+let franja = 0, reposo = false, despertarHasta = 0, clave = '', aviso = 0, inactivo = 0;
+let candado, solicitando = false, llovia = false;
+
+function pintar() {
+  if (document.hidden || reposo) return;
+  const w = host.clientWidth, h = host.clientHeight;
+  const firma = [w, h, cielo.dia(), franja, raiz.dataset.cielo, raiz.dataset.efectos].join('-');
+  if (!w || !h) return;
+  const llueve = raiz.dataset.faseLluvia === 'lluvia';
+  if (firma === clave) {
+    // Al escampar aún es de tarde. Cambia la familia del prado sin
+    // volver a dibujar el monte ni reiniciar el viaje del tren.
+    if (llueve !== llovia) dibujarMirador(host, ambiente, avisar);
+    llovia = llueve;
+    return;
+  }
+  llovia = llueve;
+  clave = firma;
+  // Silueta y arboleda fijas para todo el mundo. Sin posición del libro, banderas tocables ni iniciales.
+  dibujarMontana(host, { ambiente: true, sats: 0, meta: 1e5, techo: Math.min(h * .24, w > 720 ? 98 : 145),
+    pie: Math.round(Math.min(h * .1, 66)), compras: 18, personas: 3, meses: 5 });
+  dibujarMirador(host, ambiente, avisar);
+}
+
+function avisar(t) {
+  clearTimeout(aviso);
+  $('am-aviso').textContent = t;
+  aviso = setTimeout(() => { $('am-aviso').textContent = ''; }, 2800);
+}
+
+function actualizar() {
+  if (document.hidden) return;
+  const ahoraMs = Date.now(), { h, m } = horaReloj(ahoraMs);
+  const noche = modoTele({ hora: h + m / 60, ahoraMs, duerme: teleDuermeActiva(), despiertaHasta: despertarHasta }).modo === 'duerme';
+  if (reposo !== noche) {
+    reposo = noche;
+    raiz.toggleAttribute('data-reposo', noche);
+    if (reposo) silenciar();
+  }
+  const dia = cielo.dia();
+  const t = textoReloj(h, m);
+  if ($('am-hora').textContent !== t.hora || $('am-reloj').dataset.dia !== dia || $('am-ap').textContent !== t.sufijo) {
+    $('am-reloj').dataset.dia = dia;
+    $('am-hora').textContent = t.hora;
+    $('am-ap').textContent = t.sufijo;
+    $('am-fecha').textContent = fechaEscrita(dia, dia);
+    $('am-reloj').querySelector('time').dateTime = `${dia}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    const { x, y } = corrimientoReloj(60 * h + m, { ax: 8, ay: 6 });
+    $('am-reloj').style.transform = `translate(${x}px, ${y}px)`;
+  }
+  pintar();
+}
+
+function iluminar(paso) {
+  franja = (franja + paso + luces.length) % luces.length;
+  const [etiqueta, hora] = luces[franja];
+  cielo.fijarHora(hora);
+  $('am-franja').textContent = etiqueta;
+  actualizar();
+  ambiente.cambiar();
+}
+
+function silenciar() {
+  ambiente.parar();
+  $('am-sonido').setAttribute('aria-pressed', 'false');
+}
+
+function controles() {
+  raiz.removeAttribute('data-sin-mando');
+  clearTimeout(inactivo);
+  inactivo = setTimeout(() => raiz.toggleAttribute('data-sin-mando', true), 4900);
+}
+
+function despertar() {
+  if (reposo || despertarHasta) {
+    despertarHasta = Date.now() + 60_000;
+    actualizar();
+  }
+  controles();
+}
+
+async function mantenerPantalla() {
+  if (solicitando || candado && !candado.released || document.hidden) return;
+  solicitando = true;
+  try {
+    candado = await navigator.wakeLock?.request('screen');
+    if (document.hidden) await candado?.release();
+  } catch { /* el dispositivo decide cuándo apagar */ }
+  finally { solicitando = false; }
+}
+
+$('am-luz').addEventListener('click', () => iluminar(1));
+$('am-hora-btn').addEventListener('click', (e) => {
+  $('am-reloj').hidden = !$('am-reloj').hidden;
+  e.currentTarget.setAttribute('aria-pressed', String(!$('am-reloj').hidden));
+});
+$('am-sonido').addEventListener('click', async () => {
+  if (ambiente.activo()) { silenciar(); avisar('Valle en silencio'); return; }
+  try {
+    await ambiente.empezar();
+    if (!ambiente.activo() || document.hidden || reposo) { silenciar(); return; }
+    $('am-sonido').setAttribute('aria-pressed', 'true');
+    avisar('Sonidos del valle activados');
+  } catch { silenciar(); avisar('El sonido no está disponible'); }
+});
+$('am-pantalla').hidden = !document.fullscreenEnabled;
+$('am-pantalla').addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen(); else await raiz.requestFullscreen();
+  } catch { avisar('La pantalla completa no está disponible'); }
+});
+document.addEventListener('fullscreenchange', () => $('am-pantalla').setAttribute('aria-pressed', String(Boolean(document.fullscreenElement))));
+document.addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+  despertar();
+  if (e.key === 'Escape') $('am-salir').click();
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    if (!e.repeat) iluminar(e.key === 'ArrowRight' ? 1 : -1);
+  }
+});
+document.addEventListener('pointerdown', despertar, { passive: true });
+document.addEventListener('pointermove', controles, { passive: true });
+function suspender() {
+  silenciar();
+  candado?.release().catch(() => {});
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) suspender();
+  else { actualizar(); mantenerPantalla(); }
+});
+window.addEventListener('pagehide', suspender);
+window.addEventListener('pageshow', () => { actualizar(); mantenerPantalla(); });
+window.addEventListener('libro:dia', () => queueMicrotask(actualizar));
+new ResizeObserver(pintar).observe(host);
+new MutationObserver(pintar).observe(raiz, { attributeFilter: ['data-efectos', 'data-cielo', 'data-fase-lluvia'] });
+actualizar();
+instalarParallax();
+controles();
+setInterval(actualizar, 5000);

@@ -7,7 +7,7 @@
 //   Lo blando (solo informa, mediana de 3): el tiempo de crear la escena con la CPU 4× más lenta y los fotogramas por segundo en
 //   reposo con la montaña a la vista (Chromium, CPU 4×). Varían de máquina a máquina: el iPhone de verdad lo mide «Medir este aparato».
 // Uso: node tests/banco_rendimiento.mjs [--rapido]   (PYTHON=ruta/python si Flask no está en python3; BANCO_JSON=ruta guarda la tabla;
-//      SOLO=texto mide solo los casos cuyo nombre lo lleva)
+//      SOLO='normal|lluvia' mide los casos cuyo nombre contiene alguno de esos textos)
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -21,6 +21,9 @@ const { chromium, devices } = require('playwright');
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const PYTHON = process.env.PYTHON || 'python3';
 const RAPIDO = process.argv.includes('--rapido');
+// Varias familias en una sesión permiten comprobar el mapa anual una vez.
+const filtros = (process.env.SOLO || '').split('|').map(s => s.trim()).filter(Boolean);
+const elegido = ({ caso }) => !filtros.length || filtros.some(texto => caso.includes(texto));
 
 /** Los topes de nodos (CLAUDE.md, «Escena y arte») y el presupuesto de animaciones a la vista por capa (docs/rendimiento.md). */
 export const TOPES = { escena: 1100, valle: 300, osos: 46 }; // (47) los osos, de 40 a 46 (idea 129)
@@ -397,8 +400,8 @@ const navegador = await chromium.launch();
 const srv = await servidor('mil');
 const filas = [], fallos = [...fallosMapa];
 try {
-  // (59) `SOLO=texto`: solo los casos cuyo nombre lo lleva (para medir uno a mano; el CI los corre todos).
-  for (const { caso: nombre, dia, hora, declara, frente, fiesta, toque, en, animo, chocolate } of CASOS.filter((c) => !process.env.SOLO || c.caso.includes(process.env.SOLO))) {
+  // Sin SOLO se recorren todos los casos, como en integración continua.
+  for (const { caso: nombre, dia, hora, declara, frente, fiesta, toque, en, animo, chocolate } of CASOS.filter(elegido)) {
     const pres = { ...PRESUPUESTO, ...(frente ? { frente } : {}) };
     // (59) La fiesta: se lanza con «Probar la celebración» y se mide en su clímax.
     const festejar = async (p) => { if (toque) await tocar(p, toque, en); if (!fiesta) return; await p.evaluate((f) => document.querySelector(`[data-previa="${f}"]`).click(), fiesta); await p.waitForTimeout(en); };
@@ -422,14 +425,14 @@ try {
     if (t.ambientales !== (fiesta ? 0 : ambientalesDeclarados(dia, hora))) fallos.push(`${nombre}: se mueven ${t.ambientales} ambientales y el mapa del día declara ${ambientalesDeclarados(dia, hora)}`);
     if (total > PRESUPUESTO.total) fallos.push(`${nombre}: ${total} animaciones a la vista > ${PRESUPUESTO.total}`);
   }
-  for (const { caso: nombre, dia, hora, w, h, animo } of ANCHOS.filter((c) => !process.env.SOLO || c.caso.includes(process.env.SOLO))) {
+  for (const { caso: nombre, dia, hora, w, h, animo } of ANCHOS.filter(elegido)) {
     const { ctx, p } = await abrir(navegador, srv, dia, hora, 'esenciales', [w, h], false, animo);
     const n = await medir(p);
     await ctx.close();
     filas.push({ caso: nombre, escena: n.escena, valle: n.valle, osos: n.osos, animaciones: {}, total: 0, ancho: true });
     if (n.escena > TOPES_ANCHO[w]) fallos.push(`${nombre}: escena ${n.escena} > ${TOPES_ANCHO[w]} (tope de pantallas anchas)`);
   }
-  for (const { caso: nombre, dia, hora, w, h } of DOS_FOCOS.filter((c) => !process.env.SOLO || c.caso.includes(process.env.SOLO))) {
+  for (const { caso: nombre, dia, hora, w, h } of DOS_FOCOS.filter(elegido)) {
     const { ctx, p } = await abrir(navegador, srv, dia, hora, 'todos', [w, h]);
     const t = await medir(p);
     await ctx.close();
@@ -440,7 +443,7 @@ try {
     if (t.escena > (TOPES_ANCHO[w] ?? TOPES.escena)) fallos.push(`${nombre}: escena ${t.escena}`);
     for (const [capa, x] of Object.entries(t.anim)) if (x > (PRESUPUESTO[capa] ?? PRESUPUESTO.propia)) fallos.push(`${nombre}: ${x} animaciones a la vista en «${capa}»`);
   }
-  for (const { caso: nombre, dia, hora, animo, toque, en } of TELE.filter((c) => !process.env.SOLO || c.caso.includes(process.env.SOLO))) {
+  for (const { caso: nombre, dia, hora, animo, toque, en } of TELE.filter(elegido)) {
     const { ctx, p } = await abrir(navegador, srv, dia, hora, 'todos', [1920, 1080], true, animo);
     if (toque) await tocar(p, toque, en);
     const t = await medir(p);
@@ -462,6 +465,7 @@ for (const f of filas) {
   if (f.ancho) { console.log(`${f.caso.padEnd(18)} ${String(f.escena).padStart(6)} ${String(f.valle).padStart(6)} ${String(f.osos).padStart(5)}   (pantalla ancha: solo nodos, tope ${TOPES_ANCHO[f.caso.split(' ').at(-1)]})`); continue; }
   console.log(`${f.caso.padEnd(18)} ${String(f.escena).padStart(6)} ${String(f.valle).padStart(6)} ${String(f.osos).padStart(5)} ${String(f.escenaTodos).padStart(14)}  ${`${f.total}: ${capas}`.padEnd(50)} ${f.crearMs != null ? `${f.crearMs} ms`.padStart(10) : ''} ${f.fps != null ? String(f.fps).padStart(9) : ''}`);
 }
+if (!filas.length && filtros.length) fallos.push('Ningún caso coincide con SOLO');
 if (process.env.BANCO_JSON) fs.writeFileSync(process.env.BANCO_JSON, JSON.stringify(filas, null, 1));
 if (fallos.length) {
   console.log(`\nFALLA (${fallos.length}):\n- ${fallos.join('\n- ')}`);

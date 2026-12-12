@@ -1,5 +1,6 @@
-import { escalaFiesta, MS_FIESTA, aFecha, acentoDe, aniosDelLibro, aniversario, btc, cumpleHoy, eco, efemeride, enPupusas, lluviaEstrellas, numeroBonito, TEXTO_BONITO, cruzo1Btc, entero, etapaAnterior, etapaCelebrada, hayAurora, haceCuanto, hoyISO, hora, llevaTu, mesesDelLibro, nombreHito, primeraCompra, pct, rangoEtapa, resumen, numCorto, tramoEtapas, satsCorto, serieValor, tocaComprar, usd, usd0, usdSigno, usdSignoCorto, variacionAyer } from './lib.js';
+import { avanceEnTexto, bosqueFamiliar, escalaFiesta, MS_FIESTA, aFecha, acentoDe, aniosDelLibro, aniversario, btc, cumpleHoy, eco, efemeride, enPupusas, lluviaEstrellas, numeroBonito, TEXTO_BONITO, cruzo1Btc, entero, etapaAnterior, etapaCelebrada, hayAurora, haceCuanto, hoyISO, hora, llevaTu, mesesDelLibro, nombreHito, primeraCompra, pct, rangoEtapa, resumen, numCorto, tramoEtapas, satsCorto, serieValor, tocaComprar, usd, usd0, usdSigno, usdSignoCorto, variacionAyer } from './lib.js';
 import { pintarAnillo } from './anillo.js';
+import { actualizarRuta } from './ruta.js';
 import { avisar } from './avisar.js';
 import { pintarFavicon } from './favicon.js';
 import { ico } from './iconos.js';
@@ -9,6 +10,8 @@ import { peliculaAbierta } from './pelicula.js';
 import { pintarTV } from './tv.js';
 import { dual, miniLinea, pegado } from './cifras.js';
 import { dibujarMontana, subir } from './montana.js';
+import { pose } from './arte-osos-poses.js';
+import { paradaTramo, pintarRefugio } from './arte-refugio.js';
 import { enFiesta, terminarFiesta } from './fiesta.js';
 import { chocolateHoy, farolEncendido } from './celebracion.js';
 import { pintarOdometro } from './odometro.js';
@@ -26,6 +29,14 @@ import { pintarCaida, pintarComienzo, pintarEquilibrio, pintarReportes, pintarTo
 
 // ---------------------------------------------------------------- pintar
 export function pintar({ montana = false, animar = false, desde = null, festejo = null } = {}) {
+  // La cuenta y el precio pueden llegar antes que los movimientos. En ese
+  // intervalo solo cambia la cabecera. Las tarjetas siguen en carga y se
+  // construyen una sola vez con el saldo real, también si el libro está vacío.
+  if (!S.cargado) {
+    pintarVoz();
+    pintarPrecio();
+    return;
+  }
   fijarR(resumen(S.compras, S.precio));
   $('sk-cards').hidden = S.cargado; // las formas grises de carga se van cuando llegan los datos
   pintarVoz();
@@ -72,6 +83,14 @@ export function fijarTituloConSaldo(si) {
   pintarTitulo();
 }
 export function pintarTitulo() {
+  if (document.documentElement.hasAttribute('data-discreto')) {
+    document.title = 'Libro DCA';
+    return;
+  }
+  if ($('d-anuario').open) {
+    document.title = `Anuario del valle · ${$('an-anio').textContent}`;
+    return;
+  }
   const hay = S.cargado && R.n && !(S.errorCarga && !R.n);
   document.title = tituloConSaldo() && hay ? `${entero(R.sats)} sats · ${S.precio ? usd0(S.precio) : 'Libro DCA'}` : 'Libro DCA';
 }
@@ -261,7 +280,7 @@ function pintarDelDia() {
   if (!txt && !almanaqueActivo()) txt = window.libroCielo?.fraseDelCielo?.(hoy) ?? null;
   if (!txt) return;
   try { if (localStorage.getItem('libro.delDia') === hoy) return; localStorage.setItem('libro.delDia', hoy); } catch { /* sin almacenamiento: sale en cada visita */ }
-  avisar(txt, null, true, { ms: 6000 });
+  avisar(txt, null, true, { ms: 6000, efemeride: true });
 }
 
 /** «Número bonito» (idea 41): solo con el saldo en sats y mientras el número lo sea. */
@@ -433,7 +452,7 @@ export function pintarMontana(animar, desde, festejo = null) {
   const pie = Number.parseFloat(getComputedStyle(host).getPropertyValue('--pie')) || 104;
   vozMontana = vozLibro();
   familiaMontana = firmaFamilia();
-  dibujarMontana(host, { pie, libro: vozMontana, sats: R.sats, meta: R.meta, etapa: R.etapa, inicio, techo, fechas, compras: R.nCompras, ventas: R.nVentas, plantar: Boolean(festejo), tocable: true, mensajes: S.mensajes, puedeEscribir: esAdmin(), firmas: S.firmas, cumples: cumpleHoy(S.cumples, diaVista()), aurora: hayAurora(R.racha), eco: eco(S.compras, R.sats), aniv: Boolean(aniversario(S.compras, diaVista())), lluvia: lluviaEstrellas(diaVista())?.fuerza ?? 0, memoria: R.sats <= 0 ? Math.max(0, ...R.items.map((c) => c.satsAcum ?? 0)) : 0, personas: S.familia?.personas ?? 0, iniciales: S.familia?.iniciales ?? '', primera: primeraCompra(S.compras), meses: mesesDelLibro(S.compras, diaVista()), anios: aniosDelLibro(S.compras, diaVista()), farolHito: farolEncendido(), tazas: chocolateHoy(), lleva: llevaTu(R, diaVista(), { libro: vozMontana }) });
+  dibujarMontana(host, { pie, libro: vozMontana, sats: R.sats, meta: R.meta, etapa: R.etapa, inicio, techo, fechas, compras: R.nCompras, plantas: bosqueFamiliar(R.items, R.nCompras), ventas: R.nVentas, plantar: Boolean(festejo), tocable: true, mensajes: S.mensajes, puedeEscribir: esAdmin(), firmas: S.firmas, cumples: cumpleHoy(S.cumples, diaVista()), aurora: hayAurora(R.racha), eco: eco(S.compras, R.sats), aniv: Boolean(aniversario(S.compras, diaVista())), lluvia: lluviaEstrellas(diaVista())?.fuerza ?? 0, memoria: R.sats <= 0 ? Math.max(0, ...R.items.map((c) => c.satsAcum ?? 0)) : 0, personas: S.familia?.personas ?? 0, iniciales: S.familia?.iniciales ?? '', primera: primeraCompra(S.compras), meses: mesesDelLibro(S.compras, diaVista()), anios: aniosDelLibro(S.compras, diaVista()), farolHito: farolEncendido(), tazas: chocolateHoy(), lleva: llevaTu(R, diaVista(), { libro: vozMontana }) });
   let f = null;
   if (festejo && R.sats > festejo.antes) {
     // La celebración va en proporción (campamento 21): una etapa intermedia sube como una compra (su marca se enciende al pasar y la
@@ -447,11 +466,14 @@ export function pintarMontana(animar, desde, festejo = null) {
   // La subida y su celebración no se cortan (39b: la de 1 BTC dura unos 9 s después de llegar).
   // (59) Y la fiesta del hito, si la hay (hasta 24 s después de llegar).
   const fiestaMs = festejo?.fiesta && f?.etapa === festejo.fiesta.meta ? MS_FIESTA[escalaFiesta(f.etapa)] : 0;
-  ocupadaHasta = performance.now() + (inicio !== R.sats ? ms : 0) + Math.max(f?.nivel === 'epico' ? 11_000 : f ? 7000 : 0, fiestaMs);
+  // Con movimiento reducido subir() coloca el saldo de inmediato. Si el
+  // precio llega después, la cumbre ya puede ceder sitio al nuevo renglón.
+  ocupadaHasta = performance.now() + (inicio !== R.sats && !reducido() ? ms : 0) + Math.max(f?.nivel === 'epico' ? 11_000 : f ? 7000 : 0, fiestaMs);
   if (inicio !== R.sats) subir(inicio, R.sats, ms, f, animar);
 }
-// (Campamento 20) Si el bloque del saldo crece después de dibujar la montaña (llega el precio y «ya realizaste» baja a su renglón, otra
-// letra…), la cumbre quedaría bajo el texto: se redibuja, cuando acaba la subida si estaba subiendo. Si encoge no hace falta.
+// (Campamento 20) Cuando llegan el precio o la fuente el saldo puede crecer
+// o encoger 4 px. El sendero debe acabar en el mismo sitio aunque lleguen
+// en otro orden. Se tolera el redondeo y se respeta la subida en curso.
 let techoDibujado = 0, ocupadaHasta = 0, redibujo = 0;
 /** Dónde acaba el bloque del saldo, sin la deriva de la tele (campamento D: se corre ±12 px y eso no debe redibujar la montaña). */
 function bajoSaldo() {
@@ -462,10 +484,10 @@ export function ocuparEscena(ms) { ocupadaHasta = Math.max(ocupadaHasta, perform
 new ResizeObserver(() => {
   if (!S.cargado || !anchoMontana) return;
   const techo = bajoSaldo() - $('montana').getBoundingClientRect().top;
-  if (techo <= techoDibujado + 4) return;
+  if (Math.abs(techo - techoDibujado) <= 2) return;
   clearTimeout(redibujo);
   redibujo = setTimeout(() => pintarMontana(false), Math.max(0, ocupadaHasta - performance.now()));
-}).observe(document.querySelector('.saldo'));
+}).observe(document.querySelector('.saldo'), { box: 'border-box' });
 new ResizeObserver(() => {
   // Se redibuja si cambia el ancho **o el alto** (una barra del navegador que aparece, las herramientas de desarrollo, un cambio de
   // ventana): el SVG se dibuja a la medida de la caja y, si solo cambiara el alto, se vería cortado y con una franja de cielo.
@@ -476,30 +498,83 @@ new ResizeObserver(() => {
 /** Avance de 0 a 1 entre la etapa anterior y la siguiente. */
 export const progresoEtapa = () => (R.sats - R.etapaPrev) / (R.etapa - R.etapaPrev);
 
+// La miniatura suele quedar fuera del primer pliegue. Reutiliza los
+// cambios de luz del cielo del libro sin instalar otro reloj.
+const valle = document.querySelector('.tr-valle');
+const refugio = $('t-refugio');
+let tramoVisible;
+function actualizarParada() {
+  if (!tramoVisible || !valle.hasAttribute('data-visible')) return;
+  const { desde, hechas } = tramoVisible;
+  const raiz = document.documentElement;
+  const escena = paradaTramo(desde, hechas, raiz.dataset.cielo, raiz.dataset.faseLluvia === 'lluvia', raiz.dataset.fiesta, diaVista());
+  if (refugio.dataset.actividad === escena.actividad && refugio.dataset.casa === escena.refugio) return;
+  refugio.dataset.actividad = escena.actividad;
+  refugio.dataset.casa = escena.refugio;
+  refugio.innerHTML = pintarRefugio(escena);
+}
+const tiempoValle = new MutationObserver(actualizarParada);
+window.addEventListener('libro:dia', actualizarParada);
+new IntersectionObserver(([entrada]) => {
+  valle.toggleAttribute('data-visible', entrada.isIntersecting);
+  if (entrada.isIntersecting) {
+    tiempoValle.observe(document.documentElement, { attributeFilter: ['data-cielo', 'data-fase-lluvia', 'data-fiesta'] });
+    actualizarParada();
+  } else tiempoValle.disconnect();
+}).observe(valle);
+
 function pintarTramo() {
+  actualizarRuta();
   $('tramo').hidden = !S.cargado || (S.errorCarga && !R.n);
   const prog = progresoEtapa();
   const meta = R.etapa >= 1e8 ? nombreHito(R.etapa) : `${nombreHito(R.etapa)} sats`;
   $('t-meta').textContent = meta;
   $('t-meta').style.setProperty('--n', String(meta.length)); // la meta va en un renglón: con muchos caracteres, la letra baja (CSS)
   const falta = $('t-falta');
-  falta.textContent = 'faltan ';
+  falta.textContent = R.etapa - R.sats === 1 ? 'falta ' : 'faltan ';
   dual(falta, entero(R.etapa - R.sats), R.etapa - R.sats >= 1e8 ? satsCorto(R.etapa - R.sats) : numCorto(R.etapa - R.sats)); // «6.5B» sería ambiguo: en BTC
   const p = Math.max(0, Math.min(1, prog));
   requestAnimationFrame(() => pintarAnillo($('t-anillo-svg'), [{ clase: 'an-naranja', desde: 0, hasta: p }]));
-  $('t-pct').textContent = `${p > 0 && p < 0.01 ? '<1' : Math.floor(p * 100)}%`;
-  $('t-anillo').setAttribute('aria-label', `${vozLibro() ? 'El libro va' : 'Vas'} en ${(p * 100).toFixed(1)}% del camino a ${nombreHito(R.etapa)}${R.etapa >= 1e8 ? '' : ' sats'}`);
+  const etapa = avanceEnTexto(R.sats, R.etapa, R.etapaPrev);
+  $('t-pct').textContent = etapa;
+  $('t-anillo').title = `Avance desde ${entero(R.etapaPrev)} sats hasta ${meta}`;
+  $('t-anillo').setAttribute('aria-label', `${vozLibro() ? 'El libro va' : 'Vas'} en ${etapa.replace('<', 'menos del ')} de la etapa de ${entero(R.etapaPrev)} sats a ${meta}`);
   // La escalerita del tramo (campamento 21): las etapas entre la última con sello y la siguiente; la que sigue se llena con el avance.
   const tr = tramoEtapas(R.sats), esc = $('t-esc');
   $('t-pasos').hidden = !R.n || tr.pasos.length < 2;
-  if (!$('t-pasos').hidden) {
+  tramoVisible = $('t-pasos').hidden ? null : tr;
+  if (tramoVisible) {
     if (esc.children.length !== tr.pasos.length) esc.replaceChildren(...tr.pasos.map(() => document.createElement('i')));
     esc.style.setProperty('--n', String(tr.pasos.length));
+    const viajero = $('t-viajero');
+    if (!viajero.firstChild) viajero.innerHTML = pose('mochila', { tam: 46, plantar: false });
+    // La escala reparte el espacio entre etapas por igual. El hueco de
+    // separación cuenta solo al terminar una etapa, nunca dentro de ella.
+    const posicion = (tr.hechas + p) / tr.pasos.length;
+    viajero.style.setProperty('--pos', String(posicion));
+    valle.toggleAttribute('data-izquierda', posicion > 0.5);
+    actualizarParada();
+    viajero.style.setProperty('--fraccion', String(p));
     [...esc.children].forEach((el, i) => { el.className = i < tr.hechas ? 'hecha' : i === tr.hechas ? 'sig' : ''; el.style.setProperty('--p', i === tr.hechas ? p.toFixed(3) : '0'); });
-    pegado($('t-pasos-t'), `Etapa ${tr.hechas + 1} de ${tr.pasos.length} del tramo de ${nombreHito(tr.desde)} a ${nombreHito(tr.hasta)}${tr.hasta >= 1e8 ? '' : ' sats'}`);
+    pegado($('t-pasos-t'), `Etapa ${tr.hechas + 1} de ${tr.pasos.length} · ${nombreHito(tr.desde)} a ${nombreHito(tr.hasta)}${tr.hasta >= 1e8 ? '' : ' sats'}`);
   }
-  pegado($('t-ritmo'), R.proyeccion
-    ? `Al ritmo de los últimos 6 meses${R.nExtra ? `, sin contar ${vozLibro() ? 'las' : 'tus'} compras extra,` : ''} (${entero(R.satsMes)} sats al mes) ${vozLibro() ? 'se llega' : 'llegas'} en ${plazo(R.proyeccion)}.`
-    : R.n ? `${vozLibro() ? 'El libro va' : 'Vas'} en ${(prog * 100).toFixed(1)}% de este tramo.` : 'La primera etapa está en 100k sats.');
+  // El anillo reinicia al cruzar una etapa. El mapa cuenta desde cero.
+  // Al empezar ambas distancias coinciden y basta con una sola barra.
+  $('t-ritmo').textContent = R.proyeccion ? `A este ritmo · ${plazo(R.proyeccion)}` : 'Ver avance en la montaña';
+  $('t-parcial').hidden = !R.etapaPrev;
+  $('t-desde').textContent = `Desde ${entero(R.etapaPrev)} sats`;
+  $('t-pct-etapa').textContent = etapa;
+  $('t-parcial').querySelector('progress').value = p;
+  const total = R.sats / R.etapa;
+  $('t-hasta').textContent = `Total hacia ${entero(R.etapa)} sats`;
+  $('t-pct-total').textContent = avanceEnTexto(R.sats, R.etapa);
+  $('t-total').querySelector('progress').value = total;
+  const cumbre = R.meta >= 1e8 ? nombreHito(R.meta) : `${nombreHito(R.meta)} sats`;
+  $('t-altura').textContent = R.sats < 10000
+    ? 'El sendero empieza en 10,000 sats. El anillo cuenta desde el primer sat.'
+    : `Cumbre de ${cumbre}. Al alcanzarla, la montaña se amplía hasta la siguiente bandera.`;
+  $('t-media').hidden = !R.proyeccion;
+  $('t-media').textContent = R.proyeccion
+    ? `Promedio de 6 meses · ${entero(R.satsMes)} sats/mes${R.nExtra ? ', sin compras extra' : ''}.` : '';
 }
 export const plazo = (m) => (m < 1 ? 'menos de un mes' : `${Math.round(m)} ${Math.round(m) === 1 ? 'mes' : 'meses'}`);

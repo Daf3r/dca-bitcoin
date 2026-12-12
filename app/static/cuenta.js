@@ -9,6 +9,7 @@ import { pintarWallets } from './wallets.js';
 import { pintarSistema } from './sistema.js';
 import { enMedir } from './medir.js';
 import { etiquetaModo, fijarModoPestanas, enPestanas, verHistoria } from './pestanas.js';
+import { actualizarMarca, retomarAlbum } from './historia.js';
 import { abrirCumple, etiquetaCumple } from './cumple.js';
 import { abrirMontana, etiquetaMontana } from './bautizo.js';
 import { avatar } from './iconos.js';
@@ -16,6 +17,10 @@ import { pose } from './arte-osos-poses.js';
 import { fijarValleSiguePrecio, valleSiguePrecio } from './montana.js';
 import { avisar } from './avisar.js';
 import { $, R, S, api, vozLibro } from './estado.js';
+import { portadaCuenta, trazoCuenta } from './arte-cuenta.js';
+import { accionAcceso, prepararAccesos, sincronizarAccesos } from './accesos-cuenta.js';
+import { abrirRuta } from './ruta.js';
+import { abrirPueblo } from './paseo.js';
 import { conTransicion, sinMovimiento } from './movimiento.js';
 import { novedadesMostradas } from './novedades.js';
 import { atajosActivos, fijarAtajos } from './atajos.js';
@@ -30,6 +35,16 @@ let filaQueAbrio = null; // (Campamento 62) la fila del menú que abrió una vis
 function vistaCuenta(cual) {
   // (Campamento 62) La cabecera pegada arriba: el título en el menú; en las vistas de dentro, «‹ Tu cuenta». «Cerrar», siempre.
   // Aquí y no en `irA`: `abrirSistema()` entra directo en una vista. Cada vista empieza desde arriba.
+  if (cual !== 'menu') {
+    const id = { clave: 'f-clave', historial: 'dc-hist' }[cual] ?? `dc-${cual}`;
+    const titulo = $(id).querySelector('h2');
+    if (titulo && !titulo.querySelector('.dc-trazo')) titulo.insertAdjacentHTML('afterbegin',trazoCuenta(cual));
+    if (cual === 'datos') {
+      for (const b of $('dc-datos').querySelectorAll('.enlace-boton')) {
+        if (!b.querySelector('.dc-trazo')) b.insertAdjacentHTML('afterbegin',trazoCuenta(b.id === 'dd-zip' ? 'archivo' : b.htmlFor ? 'importar' : 'exportar'));
+      }
+    }
+  }
   $('dc-t').hidden = cual !== 'menu';
   $('dc-volver').hidden = cual === 'menu';
   dCuenta.scrollTop = 0;
@@ -86,7 +101,12 @@ export async function cargarYo() {
     $('cuenta-btn').hidden = false;
     S.cumple = yo.cumple ?? null;
     pintarSaludo(yo.usuario);
-    conAvatar($('dc-quien'), yo.usuario, `${yo.usuario} · ${yo.rol === 'admin' ? 'administrador' : 'solo lectura'}`, { grande: true });
+    conAvatar($('dc-quien'), yo.usuario, yo.usuario, { grande: true });
+    const rol = document.createElement('small');
+    rol.textContent = yo.rol === 'admin' ? 'administrador' : 'solo lectura';
+    $('dc-quien').lastElementChild.insertAdjacentHTML('beforeend', '<span class="dc-separa"> · </span>');
+    $('dc-quien').lastElementChild.append(rol);
+
     $('dc-historial').hidden = yo.rol !== 'admin';
     $('dc-datos-btn').hidden = yo.rol !== 'admin';
     $('dc-sistema-btn').hidden = yo.rol !== 'admin';
@@ -219,7 +239,7 @@ function bordesCuenta() {
     for (const [i, f] of filas.entries()) f.dataset.borde = filas.length === 1 ? 'solo' : i === 0 ? 'pri' : i === filas.length - 1 ? 'ult' : 'med';
   }
 }
-$('cuenta-btn').addEventListener('click', () => { ajustarMas(); vistaCuenta('menu'); etiquetaTema(); etiquetaEfectos(); etiquetaTitulo(); etiquetaSonido(); etiquetaValle(); etiquetaTeleDuerme(); etiquetaMadrugada(); $('dc-pestanas').textContent = etiquetaModo(); $('dc-cumple').textContent = etiquetaCumple(); etiquetaMontana(); etiquetasAccesibilidad(); dCuenta.showModal(); bordesCuenta(); });
+$('cuenta-btn').addEventListener('click', () => { ajustarMas(); vistaCuenta('menu'); etiquetaTema(); etiquetaEfectos(); etiquetaTitulo(); etiquetaSonido(); etiquetaValle(); etiquetaTeleDuerme(); etiquetaMadrugada(); $('dc-pestanas').textContent = etiquetaModo(); $('dc-cumple').textContent = etiquetaCumple(); etiquetaMontana(); etiquetasAccesibilidad(); prepararAccesos(); dCuenta.showModal(); bordesCuenta(); });
 
 const txCorto = (t) => (t ? `${t.slice(0, 8)}…${t.slice(-6)}` : 'sin TXID');
 /** Describe un movimiento de la auditoría: «20,000 sats ($15.52) del 4 nov 2026 · TXID 01234567…abcdef · «nota»». */
@@ -348,11 +368,14 @@ export async function ofrecerAvisos() {
 }
 
 dCuenta.addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-cuenta]');
+  const b = e.target.closest('[data-cuenta], [data-acceso]');
   if (!b) return;
-  const accion = b.dataset.cuenta;
+  const accion = b.dataset.cuenta ?? accionAcceso(b);
+  if (!accion) return;
   if (b.closest('#dc-menu')) filaQueAbrio = b;
   if (accion === 'cerrar') dCuenta.close();
+  else if (accion === 'metas') { dCuenta.close(); abrirRuta(); }
+  else if (accion === 'pueblo') { dCuenta.close(); abrirPueblo(); }
   else if (accion === 'novedades') { dCuenta.close(); mostrarCambios(); } // (69 · 67) la última y, plegadas, las de antes
   else if (accion === 'letra') { window.libroAcc?.fijarLetra(SIGUIENTE_LETRA[window.libroAcc.letra()]); etiquetasAccesibilidad(); }
   else if (accion === 'contraste') { window.libroAcc?.fijarContraste(SIGUIENTE_CONTRASTE[window.libroAcc.contraste()]); etiquetasAccesibilidad(); }
@@ -362,6 +385,7 @@ dCuenta.addEventListener('click', async (e) => {
   else if (accion === 'sonido') { fijarSonido(!sonidoActivo()); etiquetaSonido(); if (sonidoActivo()) sonar('compra'); } // al encenderlo suena una muestra
   else if (accion === 'valle') { fijarValleSiguePrecio(!valleSiguePrecio()); etiquetaValle(); }
   else if (accion === 'tv') { dCuenta.close(); entrarTV(); }
+  else if (accion === 'ambiente') location.assign('/ambiente');
   else if (accion === 'tv-duerme') { fijarTeleDuerme(!teleDuermeActiva()); etiquetaTeleDuerme(); }
   else if (accion === 'titulo') { fijarTituloConSaldo(!tituloConSaldo()); etiquetaTitulo(); }
   else if (accion === 'tema') { fundirTema(); window.libroTema?.fijar(SIGUIENTE_TEMA[window.libroTema.preferencia()]); etiquetaTema(); }
@@ -370,6 +394,11 @@ dCuenta.addEventListener('click', async (e) => {
   else if (accion === 'clave') irA('clave', () => { $('fc-error').textContent = ''; $('fc-actual').focus(); });
   else if (accion === 'historial') irA('historial', cargarHistorial);
   else if (accion === 'historia') { dCuenta.close(); setTimeout(verHistoria, 120); } // «Tu historia» ahora es una pestaña de la página
+  else if (accion === 'retomar' && actualizarMarca()) {
+    dCuenta.close();
+    verHistoria();
+    requestAnimationFrame(retomarAlbum);
+  }
   else if (accion === 'cumple') { dCuenta.close(); setTimeout(abrirCumple, 120); }
   else if (accion === 'montana') { dCuenta.close(); setTimeout(abrirMontana, 120); }
   else if (accion === 'pestanas') { fijarModoPestanas(!enPestanas()); $('dc-pestanas').textContent = etiquetaModo(); }
@@ -410,7 +439,20 @@ function vestirAjuste(b) {
 {
   const lista = document.querySelector('#d-cuenta .dc-lista');
   if (lista) {
-    const vestir = () => lista.querySelectorAll('button[data-cuenta]').forEach(vestirAjuste);
+    const vestir = () => {
+      for (const b of lista.querySelectorAll('button[data-cuenta]')) {
+        vestirAjuste(b);
+        if (dCuenta.open && !b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', trazoCuenta(b.dataset.cuenta));
+      }
+      sincronizarAccesos();
+    };
+    new IntersectionObserver(([entrada]) => $('dc-quien').toggleAttribute('data-visible', entrada.isIntersecting),
+      { root: dCuenta }).observe($('dc-quien'));
+    $('cuenta-btn').addEventListener('click', () => {
+      actualizarMarca();
+      if (!$('dc-quien').querySelector('.dc-risco')) $('dc-quien').insertAdjacentHTML('beforeend', portadaCuenta());
+      vestir();
+    });
     new MutationObserver(vestir).observe(lista, { childList: true, subtree: true, characterData: true });
     vestir();
   }

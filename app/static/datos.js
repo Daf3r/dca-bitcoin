@@ -122,11 +122,14 @@ export async function cargarHistorico(intento = 0) {
     const j = await api(`/api/historico?desde=${desde}`);
     S.historico = j.precios;
     S.histDesde = desde;
+    S.histPendiente = Boolean(j.cargando || j.desactualizado);
+    S.histError = false;
     completo = !j.cargando;
     // El servidor rellena en segundo plano: se vuelve a preguntar mientras diga «cargando».
     if (j.cargando && intento < 10) setTimeout(() => cargarHistorico(intento + 1), 3000);
     S.histEstado = j.precios.length > 1 ? 'ok' : j.cargando && intento < 10 ? 'cargando' : 'error';
   } catch {
+    S.histError = true;
     S.histEstado = S.historico.length > 1 ? 'ok' : 'error';
   }
   pintarMercado();

@@ -12,26 +12,26 @@
   // Una paleta por franja. Las capas del cielo (c0 arriba … c4 en el horizonte) y la montaña.
   const P = {
     noche: {
-      c: ['#0a1322', '#0e1a2e', '#12213a', '#172946', '#1c3152'], astro: '#f1e8d6', halo: [241, 232, 214, 0.1], estrellas: 0.75, nube: [150, 170, 200, 0.16],
-      lejos: '#1c2b45', medio: '#162139', monte: '#0f1828', sombra: '#0a111d', nieve: '#d6dce6', pino0: '#081019', pino1: '#050a11', luz: '#8ea6d8',
+      c: ['#0a1322', '#111d39', '#192d52', '#364373', '#815f92'], astro: '#f1e8d6', halo: [241, 232, 214, 0.1], estrellas: 0.75, nube: [150, 170, 200, 0.16],
+      lejos: '#344071', medio: '#1d3459', monte: '#193655', sombra: '#09182c', nieve: '#d2eaff', pino0: '#071f2e', pino1: '#040f1e', luz: '#8ea6d8',
     },
     amanecer: {
       c: ['#fbe8cc', '#f8d9b2', '#f5c597', '#f1af7f', '#ec976a'], astro: '#fff7e8', halo: [255, 247, 232, 0.45], estrellas: 0, nube: [255, 240, 225, 0.6],
-      lejos: '#d4836a', medio: '#ac5c56', monte: '#24443f', sombra: '#18302c', nieve: '#fff7ea', pino0: '#1b3832', pino1: '#10241f', luz: '#fff7e8',
+      lejos: '#c87d69', medio: '#815369', monte: '#29576a', sombra: '#172f48', nieve: '#fff7ea', pino0: '#1b3832', pino1: '#10241f', luz: '#fff7e8',
     },
     dia: {
-      c: ['#7fb8ea', '#9bcaf0', '#b5daf5', '#cfe8f8', '#e4f3fb'], astro: '#fff3b0', halo: [255, 243, 176, 0.5], estrellas: 0, nube: [255, 255, 255, 0.85],
-      lejos: '#9db4c8', medio: '#6f8ca3', monte: '#3c5a58', sombra: '#283f40', nieve: '#ffffff', pino0: '#294842', pino1: '#1b322f', luz: '#fff3b0',
+      c: ['#80ced5', '#9fdee0', '#bfe8df', '#ffe2af', '#ffb269'], astro: '#fff3b0', halo: [255, 243, 176, 0.5], estrellas: 0, nube: [255, 255, 255, 0.85],
+      lejos: '#729ea7', medio: '#417b85', monte: '#14687a', sombra: '#10354c', nieve: '#fff8e5', pino0: '#114b50', pino1: '#082f3a', luz: '#fff3b0',
     },
     atardecer: {
-      c: ['#241b4a', '#3f2766', '#5c2c6b', '#bd5a78', '#f0a35c'], astro: '#ffd9a0', halo: [255, 217, 160, 0.35], estrellas: 0.3, nube: [255, 205, 190, 0.4],
-      lejos: '#7a4577', medio: '#4f2d66', monte: '#271a3a', sombra: '#1a1128', nieve: '#ffe3c6', pino0: '#1a1128', pino1: '#0f0a1a', luz: '#ffd9a0',
+      c: ['#241b4a', '#442661', '#6b3167', '#e76461', '#ffb156'], astro: '#ffd9a0', halo: [255, 217, 160, 0.35], estrellas: 0.3, nube: [255, 205, 190, 0.4],
+      lejos: '#a55568', medio: '#653960', monte: '#43355d', sombra: '#211b3e', nieve: '#ffe3c6', pino0: '#211b3e', pino1: '#0f0a1a', luz: '#ffd9a0',
     },
   };
   // Tinta del texto sobre cada franja (los textos no se mezclan: cambian de golpe donde el cielo pasa de claro a oscuro).
   const TINTA = {
-    clara: { txt: '#f3ead8', txt2: '#aab4c6', sube: '#6fd8a0', baja: '#ff958a', marca: '#ffa04a', sombra: 'rgb(5 10 20 / 0.55)' },
-    oscura: { txt: '#1f1812', txt2: '#3f3128', sube: '#10592f', baja: '#93231a', marca: '#9c4a05', sombra: 'rgb(255 244 225 / 0.55)' },
+    clara: { txt: '#fff6df', txt2: '#d7e4ec', sube: '#6fd8a0', baja: '#ff958a', marca: '#ffa04a', sombra: 'rgb(5 10 20 / 0.55)' },
+    oscura: { txt: '#082c35', txt2: '#163b40', sube: '#10592f', baja: '#93231a', marca: '#9c4a05', sombra: 'rgb(255 244 225 / 0.55)' },
   };
   // Horas (El Salvador): [desde, franja]; entre una y la siguiente, la mezcla ocupa la ventana indicada.
   const TRAMOS = [
@@ -309,9 +309,9 @@
     // (Campamento 56) La cumbre y «Tú», a tu ritmo (con `false`, como antes).
     baul: true, // 267 · junto a los osos de la cumbre, un solo objeto a la vez (con `false`, lo plantado de antes: todo lo del día a la vez)
     chocolate: true, // 268 · el día que una compra cruza una etapa por primera vez, tres tacitas junto a los osos hasta la medianoche
-    banderines: true, // 269 · de noche, un banderín en el cordel de la carpa de «Tú» por cada 25 compras, hasta doce (sin dibujo aún)
+    banderines: true, // 269 · de noche, un banderín en el cordel de la carpa de «Tú» por cada 25 compras, hasta doce
     semanaCumbre: true, // 271 · los días libres del baúl: lunes un libro, miércoles naipes, viernes un termo, domingo binoculares (67b: dibujados, `montana.js: objetoSemana`)
-    nochesTu: true, // 272 · la carpa de «Tú» según la noche: luna llena, tras la lluvia, lunes leyendo, jueves calcetines (sin dibujo aún)
+    nochesTu: true, // 272 · la carpa de «Tú» según la noche: luna llena, tras la lluvia, lunes leyendo, jueves calcetines
     // (Campamento 60) El nodo de la casa (solo si hay nodo: `MEMPOOL_URL`). Con `false`, la campana no toca con los bloques (la tarjeta sigue).
     bloque: true, // N1 · con cada bloque de la red, un toque de la campana de la torre (la luz del arco y un par de arcos); lo raro, con sus luces
   };
@@ -601,11 +601,58 @@
    * una fiesta del año): esas tardes no llueve. Lo leen todos los de la tarde de lluvia: la llovizna del cielo, el capote de «Tú», el
    * paraguas de los osos de la cumbre y de la interfaz, la fiesta del hito y el pueblo (`html[data-lluvia]`, todo el día).
    */
-  function llueveLaTarde(f) {
+  function lluviaDeCalendario(f) {
     if (epoca(f) !== 'lluviosa' || canicula(f)) return false;
     // Las tardes de costumbre solo se quedan secas si el pueblo tiene su tarde de lluvia (`aguacero`): con esa línea en `false`, como antes.
     if (!COSTUMBRES.aguacero) return true;
     return !atolada(f) && !(semana(f) === 0 && COSTUMBRES.mejenga) && ![14, 15, 16, 17].some((h) => turnoDelAnio(f, h));
+  }
+  // 81 · La estación es la regla por defecto. Se puede indicar manualmente
+  // el cielo de hoy sin consultar la ubicación ni un servicio meteorológico.
+  const CLIMA = 'libro.clima';
+  const cielos = ['despejado', 'nubes', 'llovizna', 'lluvia', 'aguacero'];
+  let eleccion;
+  try {
+    const opc = JSON.parse(localStorage.getItem(CLIMA));
+    if (opc?.fecha === dia() && cielos.includes(opc.modo)) eleccion = opc;
+  } catch { /* sin almacenamiento */ }
+  const climaElegido = (f) => eleccion && eleccion.fecha === f ? eleccion.modo : '';
+  const esAgua = (modo) => cielos.indexOf(modo) >= 2;
+  function llueveLaTarde(f) {
+    const modo = climaElegido(f);
+    return modo ? esAgua(modo) : lluviaDeCalendario(f);
+  }
+  function elegirClima(modo) {
+    if (modo !== '' && !cielos.includes(modo)) return;
+    eleccion = modo ? { fecha: dia(), modo } : null;
+    try {
+      if (modo) localStorage.setItem(CLIMA, JSON.stringify(eleccion));
+      else localStorage.removeItem(CLIMA);
+    } catch { /* válido durante esta visita */ }
+    aplicar();
+    window.dispatchEvent(new Event('libro:clima'));
+  }
+  // Función pura, compartida con el mirador. La tarde empieza con un
+  // frente y sale el sol entre las últimas gotas. Tras 45 min se va el arco.
+  function tiempo(f, h, modo = climaElegido(f)) {
+    const diaLluvioso = modo ? esAgua(modo) : lluviaDeCalendario(f);
+    const noche = h < 5 || h >= 19;
+    const inicio = h >= 13 && h < 14 && diaLluvioso;
+    const activo = diaLluvioso && h >= 14 && h < 17.75;
+    const escampa = diaLluvioso && h >= 17.75 && h < 18.5;
+    const carga = Math.abs(sorteo(f, 5));
+    const parcial = modo ? modo !== 'despejado' : diaLluvioso || (!canicula(f) && carga < 2);
+    const nivel = h < 14.5 || h >= 17.25 ? 1 : h >= 15 && h < 16.5 && carga !== 0 ? 3 : 2;
+    const estado = activo ? modo || cielos[1 + nivel] : inicio ? 'frente' : escampa ? 'escampa' :
+      parcial && !noche ? 'nubes' : 'despejado';
+    const doble = modo ? modo === 'aguacero' : carga === 4;
+    const viento = estado === 'aguacero' || inicio ? 'fuerte' : activo || canicula(f) || (h > 10 && h < 17) ? 'brisa' : 'calma';
+    return {
+      estado, viento, arcos: escampa ? (doble ? 2 : 1) : 0,
+      suelo: h >= 5 && h < 8 ? 'rocio' : activo ? 'saltos' : diaLluvioso && h >= 17.75 && h < 21 ? 'charcos' :
+        !parcial && h >= 11 && h < 17 ? 'polvo' : '',
+      ocaso: ['mango', 'coral', 'lila'][Math.abs(sorteo(f, 3))],
+    };
   }
   /** (166) ¿Hay charcos al escampar? Si llovió en el pueblo hasta las 17:45 (el turno de antes era el de la lluvia). */
   const charcos = (f) => COSTUMBRES.charcos && turno(f, 17.7) === 'tp-lluvia';
@@ -1248,9 +1295,8 @@
    * (Campamento 56, idea 272) Las noches de «Tú»: la carpa (191) no es igual cada noche. De la más rara a la más común, una a la vez:
    * `luna` (la noche de luna llena: «Tú» sentado fuera, mirándola), `lluvia` (la noche después de una tarde de lluvia: la carpa cerrada y
    * el capote colgado del palito), `leyendo` (la noche del lunes: su silueta leyendo dentro) y `calcetines` (la del jueves: sus
-   * calcetines tendidos). '' si no acampa o si ninguna. La noche es la de su fecha (`nocheDe`: de 0:00 a 5:00, la del día antes). **Sin
-   * dibujo todavía** (las cuatro: fila del 65): cielo.js deja `html[data-noche-tu]` y el CSS no enseña nada aún. La luz de la carpa no
-   * cambia nunca (no dice si se anotó).
+   * calcetines tendidos). '' si no acampa o si ninguna. La noche es la de su fecha (`nocheDe`: de 0:00 a 5:00, la del día antes).
+   * La luz es decorativa y no indica si se anotó.
    */
   function nocheDeTu(f, h) {
     if (!COSTUMBRES.nochesTu || !/^\d{4}-\d{2}-\d{2}$/.test(f ?? '') || !TU[0].cuando(f, h)) return '';
@@ -1443,8 +1489,24 @@
     for (const [k, v] of Object.entries(colores(h))) raiz.style.setProperty(k, v);
     const ti = tinta(h), t = TINTA[ti];
     raiz.dataset.cielo = franja(h);
+    // El cuaderno de fauna se actualiza con este mismo reloj de El Salvador.
+    const horaEntera = String(Math.floor(h));
+    if (raiz.dataset.horaValle !== horaEntera) raiz.dataset.horaValle = horaEntera;
     // Fiestas, época del año y cohetes de fin de año: el CSS muestra lo que toque (la escena dibuja todo y se queda oculto).
     const d = dia(), fi = fiesta(d);
+    const aire = tiempo(d, h);
+    const entorno = { tiempo: aire.estado, viento: aire.viento, arcos: String(aire.arcos), suelo: aire.suelo, ocaso: aire.ocaso };
+    for (const [k, valor] of Object.entries(entorno)) {
+      if (raiz.dataset[k] !== valor) raiz.dataset[k] = valor;
+    }
+    // Solo cambia la geometría al llegar el frente, empezar a llover,
+    // escampar y desaparecer el arco. La intensidad se resuelve con CSS.
+    const fase = aire.estado === 'frente' ? 'frente' : aire.suelo === 'saltos' ? 'lluvia' :
+      aire.arcos === 2 ? 'doble' : aire.arcos ? 'arco' : '';
+    if (fase !== raiz.dataset.faseLluvia) {
+      raiz.dataset.faseLluvia = fase;
+      if (diaAplicado === d && typeof window.dispatchEvent === 'function' && typeof Event === 'function') window.dispatchEvent(new Event('libro:lluvia'));
+    }
     // (Campamento 30) La escena dibuja solo lo de la temporada de hoy: si el día cambió con la página abierta, lo avisa para volver a dibujarla.
     if (diaAplicado !== null && d !== diaAplicado && typeof window.dispatchEvent === 'function' && typeof Event === 'function') window.dispatchEvent(new Event('libro:dia'));
     diaAplicado = d;
@@ -1523,9 +1585,12 @@
     // (Campamento 48) Las poses de «Tú» (acampa, de espaldas, con capote); la fiesta del hito también lo despierta.
     const pt = fiestaHitoViva ? '' : poseTu(d, h);
     if (pt) raiz.dataset.tu = pt; else delete raiz.dataset.tu;
-    // (Campamento 56, 272) La noche de «Tú» (solo mientras acampa); aparte de `data-tu`, que lee el director. Sin dibujo aún: nada se ve.
+    // (Campamento 56, 272) La noche de «Tú» (solo mientras acampa); aparte de `data-tu`, que lee el director.
     const nt = fiestaHitoViva ? '' : nocheDeTu(d, h);
-    if (nt) raiz.dataset.nocheTu = nt; else delete raiz.dataset.nocheTu;
+    if (nt !== (raiz.dataset.nocheTu ?? '')) {
+      if (nt) raiz.dataset.nocheTu = nt; else delete raiz.dataset.nocheTu;
+      if (typeof window.dispatchEvent === 'function' && typeof Event === 'function') window.dispatchEvent(new Event('libro:carpa'));
+    }
     // (Campamento 45) Las vacas echadas a mediodía y la garza en la otra orilla por la tarde (poses quietas: nada se redibuja).
     const pv = poseValle(d, h);
     if (pv) raiz.dataset.valle = pv; else delete raiz.dataset.valle;
@@ -1546,9 +1611,17 @@
     aplicar();
   }
   aplicar();
-  setInterval(() => { if (document.visibilityState === 'visible' && horaTemporal === null) aplicar(); }, 300_000);
+  // Alinear el siguiente paso al minuto 0, 5, 10… evita arrastrar hasta
+  // cinco minutos la fiesta anterior si la ventana se abrió a las 23:59.
+  function siguientePaso() {
+    setTimeout(() => {
+      if (document.visibilityState === 'visible' && horaTemporal === null) aplicar();
+      siguientePaso();
+    }, 300_000 - Date.now() % 300_000);
+  }
+  if (typeof setTimeout === 'function') siguientePaso();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplicar(); });
-  window.libroCielo = { dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, verdor, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
+  window.libroCielo = { tiempo, climaElegido, elegirClima, dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, verdor, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
     planetas, planetasAhora, elongaciones, estacionDelDia, fraseDelCielo,
     director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, disfrazDelDia,llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, baul: BAUL, baulDeLaCumbre, relevoDelBaul, nocheDeTu, animalDelPueblo, poseValle, valle: VALLE, orillaDelLago, orilla: ORILLA, banistas, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, pesoToque: PESO_TOQUE, tocaElBloque, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
 })();

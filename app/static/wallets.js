@@ -1,3 +1,4 @@
+import { archivo } from './arte-archivo.js';
 import { $, S, api } from './estado.js';
 import { avisar } from './avisar.js';
 import { entero, walletNetoDe } from './lib.js';
@@ -67,7 +68,10 @@ export function pintarWallets() {
     li.append(cuerpo, acciones);
     return li;
   }));
-  if (!activas.length) ul.append(Object.assign(document.createElement('li'), { className: 'vacio', textContent: S.wallets.length ? 'Todas tus wallets extra están archivadas.' : 'Todavía no tienes otras wallets.' }));
+  if (!activas.length) {
+    ul.append(Object.assign(document.createElement('li'), { className: 'vacio', textContent: S.wallets.length ? 'Todas tus wallets extra están archivadas.' : 'Todavía no tienes otras wallets.' }));
+    ul.firstElementChild.insertAdjacentHTML('afterbegin', archivo('wallet'));
+  }
 }
 
 // Crear una wallet desde aquí (también se puede al anotar un traslado). Mismo servidor, mismas reglas de nombre.

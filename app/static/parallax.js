@@ -7,6 +7,7 @@
 // (Rendimiento iPhone) Las capas `.par` son ahora `<svg>` propios, capas de la GPU (montana.js: `enCapas`; styles.css: `svg.capa`), y
 // mover una capa no repinta nada. La escala (1.05) no cambia nunca: si cambiara, la capa se volvería a rasterizar. El velo también es
 // una capa propia (`will-change: opacity`): cambiar su opacidad no repinta la escena que tapa.
+import { desplazarSierra } from './motor.js';
 import { conAmbiente } from './movimiento.js';
 
 /** Cuánto se mueve cada capa: [píxeles con el puntero, fracción del desplazamiento]. Cada una va un 5 % más grande desde el centro. */
@@ -16,6 +17,11 @@ export function instalarParallax() {
   const escena = document.querySelector('.escena');
   const host = document.getElementById('montana');
   if (!escena || !host) return;
+  escena.addEventListener('click', (e) => {
+    if (e.target !== host && e.target !== escena) return;
+    const r = escena.getBoundingClientRect();
+    brisa(escena, e.clientX - r.left, e.clientY - r.top);
+  });
   const velo = document.createElement('div');
   velo.className = 'escena-velo'; // el cielo se funde con la página al bajar: un velo del color del fondo
   velo.setAttribute('aria-hidden', 'true');
@@ -30,6 +36,7 @@ export function instalarParallax() {
       velo.style.removeProperty('opacity');
       return;
     }
+    desplazarSierra(-px * 12);
     const alto = escena.offsetHeight || 1;
     const y = Math.min(Math.max(window.scrollY, 0), alto);
     for (const c of capas()) {
@@ -58,4 +65,33 @@ export function instalarParallax() {
   });
   escena.addEventListener('pointerleave', () => { px = 0; pedir(); });
   pedir();
+}
+
+// Una sola ráfaga por escena, incluso si se toca muy rápido. Los pétalos,
+// destellos y gotas viven fuera del SVG grande y se retiran al terminar.
+function brisa(escena, x, y) {
+  const raiz = document.documentElement;
+  if (!conAmbiente() || raiz.hasAttribute('data-tv') || raiz.dataset.mueve === 'fiesta-hito') return;
+  const { cielo, flor, fiesta, epoca } = raiz.dataset;
+  const motivo = fiesta || raiz.hasAttribute('data-navidad') ? 'papel'
+    : cielo === 'noche' ? 'luceros' : flor || (raiz.hasAttribute('data-lluvia') && raiz.hasAttribute('data-tarde') ? 'agua'
+      : epoca === 'lluviosa' ? 'hojas' : 'oro');
+  const rafaga = document.createElement('span');
+  rafaga.className = 'brisa efecto-ambiente';
+  rafaga.dataset.motivo = motivo;
+  rafaga.setAttribute('aria-hidden', 'true');
+  rafaga.style.left = `${x}px`;
+  rafaga.style.top = `${y}px`;
+  for (let i = 0; i < 9; i++) {
+    const hoja = document.createElement('i');
+    const angulo = (i + 1) * Math.PI / 10;
+    const radio = 40 + (i * 19) % 55;
+    hoja.style.setProperty('--vuelo-x', `${Math.round(Math.cos(angulo) * radio)}px`);
+    hoja.style.setProperty('--vuelo-y', `${-Math.round(Math.sin(angulo) * radio)}px`);
+    hoja.style.animationDelay = `${(i % 4) * 65}ms`;
+    rafaga.append(hoja);
+  }
+  escena.querySelector('.brisa')?.remove();
+  escena.append(rafaga);
+  setTimeout(() => rafaga.remove(), 2200);
 }

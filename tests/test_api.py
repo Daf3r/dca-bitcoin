@@ -2348,8 +2348,13 @@ def _grafo_js(raiz):
         visto.append(f)
         cola += _re2.findall(r"""(?:from|import)\s*['"]\./([\w-]+\.js)['"]""", open(os.path.join(server.ESTATICOS, f)).read())
     return visto
-for _pag, _raiz in (("/", "app.js"), ("/login", "login.js")):
-    _cl = adm if _pag == "/" else anon
+check(anon.get("/ambiente").status_code == 302, "la pantalla de visitas respeta la sesión")
+_amb = adm.get("/ambiente")
+check(_amb.status_code == 200 and "no-store" in _amb.headers["Cache-Control"], "el paisaje se sirve con sesión y sin caché")
+check(not set(_grafo_js("ambiente.js")).intersection({"app.js", "estado.js", "cuenta.js", "tv.js", "datos.js"}),
+      "la pantalla de visitas no importa el libro")
+for _pag, _raiz in (("/", "app.js"), ("/login", "login.js"), ("/ambiente", "ambiente.js")):
+    _cl = anon if _pag == "/login" else adm
     _html = _cl.get(_pag).get_data(as_text=True)
     _pre = _re2.findall(r'<link rel="modulepreload" href="/([\w-]+\.js)\?v=[0-9a-f]+">', _html)
     check(sorted(_pre) == sorted(m for m in _grafo_js(_raiz) if m != _raiz), f"{_pag}: modulepreload de todos los módulos con su versión ({len(_pre)})")
@@ -2604,6 +2609,29 @@ check(_r.status_code == 429 and _r.headers.get("Retry-After") and ana.put(f"/api
 server.FIRMA_MAX = _lim
 server._FIRMAS_RECIENTES.clear()
 check(push.CATEGORIAS["piedrita"]["nombre"] == "Piedritas y firmas de tu familia" and "firma" in push.CATEGORIAS["piedrita"]["ayuda"], "la categoría del dueño ahora habla también de las firmas")
+
+# --- Campamento 83. Las dos cumbres son preferencias, sin cambios en los movimientos.
+_personal, _compartida, _cumbres = "/api/yo/meta", "/api/meta-familiar", "/api/yo/metas"
+_plan = {"nombre": " Jardín  de   Ana ", "bandera": "sol", "sats": 1250000}
+_crear = {"revision": "", "meta": _plan}
+_libro_antes = sql("SELECT * FROM compras ORDER BY id")
+check(anon.get(_cumbres).status_code == 401 and anon.put(_personal, json=_crear).status_code in (401, 403), "las cumbres necesitan sesión")
+check(luz.put(_compartida, json=_crear).status_code == 403, "solo administración escribe la cumbre de la familia")
+for _dato in (None, {}, {"revision": ""}, {**_crear, "usuario": 2}, {**_crear, "revision": None},
+              *({**_crear, "meta": {**_plan, **_v}} for _v in (
+                  {"nombre": "  "}, {"nombre": "a"*33}, {"bandera": "otra"}, {"sats": 2.5}, {"sats": True},
+                  {"sats": 0}, {"sats": 2100000000000001}, {"sats": "53"}, {"persona": 2}))):
+    check(luz.put(_personal, json=_dato).status_code == 400, f"no guarda una meta inválida {_dato!r}")
+_privada = luz.put(_personal, json=_crear).get_json()
+check(_privada["meta"]["nombre"] == "Jardín de Ana" and luz.get(_cumbres).get_json()["personal"] == _privada, "una cuenta lectora conserva su propia cumbre")
+check(all(_c.get(_cumbres).get_json()["personal"]["meta"] is None for _c in (adm, ana)), "no se expone la meta a las demás cuentas")
+_conjunta = adm.put(_compartida, json={"revision": "", "meta": {**_plan, "nombre": "Los tres"}}).get_json()
+check(luz.get(_cumbres).get_json() == {"personal": _privada, "familia": _conjunta}, "personal y familiar se mantienen separadas")
+check(adm.put(_compartida, json=_crear).status_code == 409 and luz.put(_personal, json=_crear).status_code == 409, "una revisión antigua no sobrescribe la meta")
+check(adm.put(_compartida, json=_conjunta).get_json() == _conjunta and len(audit("cumbre_familia")) == 1, "un mismo guardado solo se registra una vez")
+_quitar = {"revision": _conjunta["revision"], "meta": None}
+check(adm.put(_compartida, json=_quitar).get_json()["meta"] is None and adm.put(_compartida, json=_crear).status_code == 409, "al quitarla tampoco se reutiliza la revisión")
+check(luz.put(_personal, json={"revision": _privada["revision"], "meta": None}).status_code == 200 and sql("SELECT * FROM compras ORDER BY id") == _libro_antes, "las metas no alteran las compras")
 
 # --- Campamento 19 (4/4): bautizar la montaña (idea 21). Solo el nombre; lo pone el dueño; nunca sale en la entrada.
 check(adm.get("/api/montana").get_json() == {"nombre": None} and luz.get("/api/montana").get_json() == {"nombre": None}, "al principio la montaña no tiene nombre; lo leen todos con sesión")

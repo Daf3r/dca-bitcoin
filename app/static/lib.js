@@ -37,6 +37,7 @@
  * @property {number|null} [wallet_destino_id] (70) entre wallets, la que recibe (null = «Mi wallet»)
  * @property {number|null} [comision] (70) entre wallets, los sats de red que salieron del origen además de `sats`
  * @property {number|null} [comision_id] (70) el gasto (una venta) que descuenta esa comisión del saldo
+ * @property {number|string|null} [anulada_ts] la lista normal solo incluye traslados vigentes
  */
 /**
  * Un movimiento dentro de `resumen`: lo mismo más lo que va acumulando.
@@ -176,6 +177,94 @@ export function tramoEtapas(sats) {
   for (let m = etapaSiguiente(desde); Number.isFinite(m); m = etapaSiguiente(m)) { pasos.push(m); if (rangoEtapa(m) !== 'intermedia') break; }
   return { desde, hasta: pasos.at(-1), pasos, hechas: pasos.filter((m) => m <= sats).length };
 }
+
+/**
+ * Primera llegada a cada etapa, agrupada por día. El saldo puede volver
+ * a bajar incluso ese día. Una corrección reconstruye todo el recorrido.
+ * @param {{fecha: string, satsAcum:number}[]} items vigentes y ordenados de resumen()
+ */
+export function primerasLlegadas(items) {
+  const jornadas = [];
+  let siguiente = etapaSiguiente(0);
+  for (const item of items) {
+    if (item.satsAcum >= siguiente && jornadas.at(-1)?.fecha !== item.fecha) {
+      jornadas.push({ fecha: item.fecha, etapas: /** @type {number[]} */ ([]), cierre: 0 });
+    }
+    const dia = jornadas.at(-1);
+    if (!dia || dia.fecha !== item.fecha) continue;
+    while (Number.isFinite(siguiente) && siguiente <= item.satsAcum) {
+      dia.etapas.push(siguiente);
+      siguiente = etapaSiguiente(siguiente);
+    }
+    dia.cierre = item.satsAcum;
+  }
+  return jornadas;
+}
+
+/** Porcentaje de lo conseguido, desde la salida o desde el último hito.
+ * Multiplicar primero evita que 29 / 100 se muestre como 28 %. Siempre
+ * queda algo por recorrer hasta el último sat.
+ * @param {number} saldo @param {number} meta @param {number} [desde]
+ */
+export function avanceEnTexto(saldo, meta, desde = 0) {
+  if (meta <= desde || saldo <= desde) return '0%';
+  if (saldo >= meta) return '100%';
+  const puntos = Math.floor((saldo - desde) * 100 / (meta - desde) + Number.EPSILON * 100);
+  return puntos ? `${Math.min(99, puntos)}%` : '<1%';
+}
+
+/** Recorrido hacia una etapa, medido desde cero. No modifica la escalera
+ * contable. El precio es opcional y nunca determina los sats que faltan.
+ * @param {number} saldo @param {number} meta @param {number | null} precio
+ */
+export function distanciaMeta(saldo, meta, precio) {
+  const falta = Math.max(0, meta - saldo);
+  const cotiza = precio != null && Number.isFinite(precio) && precio > 0;
+  return {
+    falta, btc: btc(falta), dolares: cotiza ? falta / 1e8 * precio : null,
+    avance: meta > 0 ? Math.min(1, Math.max(0, saldo / meta)) : 0,
+  };
+}
+
+/** La construcción recuerda el máximo alcanzado con el libro vigente.
+ * La barra sigue el saldo actual. Corregir o anular reconstruye ambos.
+ * @param {{fecha:string, satsAcum:number}[]} items
+ * @param {number} objetivo */
+export function campamentoMeta(items, objetivo) {
+  let pico = 0, llegada = '';
+  for (const mov of items) {
+    if (mov.satsAcum > pico) pico = mov.satsAcum;
+    if (!llegada && pico >= objetivo) llegada = mov.fecha;
+  }
+  return { pico, llegada, fase: Math.min(4, Math.floor(4 * pico / objetivo)) };
+}
+
+/** Un escenario hipotético con aportes vencidos. La primera aportación
+ * ocurre dentro de un periodo. En USD se trunca a sats enteros en cada
+ * compra. Se omite la fecha si supera los cinco años de la vista habitual.
+ * @param {number} falta @param {number} importe @param {string} unidad
+ * @param {number | null} precio @param {string} frecuencia @param {string} [hoy]
+ */
+export function simularAportes(falta, importe, unidad, precio, frecuencia, hoy = hoyISO()) {
+  if (!Number.isSafeInteger(falta) || falta < 0 || !Number.isFinite(importe) || importe <= 0) return null;
+  if (!['mes', 'semana', 'dos-semanas'].includes(frecuencia)) return null;
+  let aporte = importe;
+  if (unidad === 'usd') {
+    if (!precio || !Number.isFinite(precio) || precio <= 0 || Math.abs(importe * 100 - Math.round(importe * 100)) > .000001) return null;
+    aporte = Math.floor((Math.round(importe * 100) * 1e6) / precio);
+  } else if (unidad !== 'sats') return null;
+  if (!Number.isSafeInteger(aporte) || aporte <= 0) return null;
+  const n = Math.ceil(falta / aporte);
+  const dias = frecuencia === 'semana' ? 7 : 14;
+  const horizonte = sumarMeses(hoy, 60);
+  let fecha = null;
+  if (frecuencia === 'mes' && n <= 60) fecha = sumarMeses(hoy, n);
+  if (frecuencia !== 'mes' && n * dias <= 1830) {
+    const d = sumarDias(hoy, n * dias);
+    if (d <= horizonte) fecha = d;
+  }
+  return { aporte, n, fecha };
+}
 /**
  * Qué marcas de etapa caben en el sendero (campamento 21; «Para el arte de la montaña» en CLAUDE.md). Con las etapas más juntas y la
  * escala logarítmica, arriba quedarían pegadas. `marcas` = [{ m, p: {x, y} }] (las etapas que no son campamento, en orden), `campos` =
@@ -273,7 +362,7 @@ function medidasConstancia(compras) {
 }
 
 /** Suma meses a una fecha AAAA-MM-DD (sin pasar al mes siguiente: el 31 + 1 mes es el último día del mes). */
-function sumarMeses(f, n) {
+export function sumarMeses(f, n) {
   const [y, m, d] = f.split('-').map(Number);
   const t = Date.UTC(y, m - 1 + n, 1);
   const ult = new Date(Date.UTC(new Date(t).getUTCFullYear(), new Date(t).getUTCMonth() + 1, 0)).getUTCDate();
@@ -288,10 +377,18 @@ const metaTxt = (m) => (m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`);
  * Las etapas intermedias de tramos ya cerrados van juntas, un evento `pasos` por tramo (con `pasos`, `desde` y `hasta`), y
  * `etapasAgrupadas` dice cuántas son; las del tramo en curso son eventos `paso` sueltos (campamento 21).
  */
-export function historia(R, hoy = hoyISO(), { maxExtras = 8, libro = false } = {}) {
+export function historia(R, hoy = hoyISO(), { maxExtras = 8, libro = false, cartas = [] } = {}) {
   if (!R?.nCompras) return { eventos: [], extrasOcultas: 0, etapasAgrupadas: 0 };
   const ev = [];
   const compras = R.items.filter((c) => c.tipo !== 'venta');
+  // La fecha es la apertura real en El Salvador, incluso al abrir por meta
+  // y aun cuando el saldo baje después. El texto queda dentro de la carta.
+  for (const c of cartas) {
+    if (!c.abierta || !c.abierta_ts || !c.texto) continue;
+    const fecha = dfHoy.format(new Date(c.abierta_ts * 1000));
+    if (fecha > hoy) continue;
+    ev.push({ fecha, clase: 'carta', orden: 6, titulo: 'Se abrió una carta familiar', carta: c.id });
+  }
   const p = compras[0];
   // `libro`: para quien solo mira se habla del libro, no de «ti» (campamento 20).
   ev.push({ fecha: p.fecha, clase: 'primera', orden: 0, titulo: libro ? 'La primera compra' : 'Tu primera compra', detalle: `${entero(p.sats)} sats${p.precio ? ` a ${usd0(p.precio)}` : ''}` });
@@ -803,17 +900,36 @@ export const nombreWallet = (wallets, id) => ((id ?? 0) === 0 ? 'Mi wallet' : ((
  * @returns {{ wallet: number, exchange: number, pctWallet: number, hay: boolean, partes: { id: number, nombre: string, sats: number }[] }}
  */
 export function ubicacionSats(traslados, saldo, wallets = []) {
+  return revisarUbicacion(traslados, saldo, wallets).ubicacion;
+}
+/**
+ * La rueda conserva sus límites. La revisión permite explicar cada cifra
+ * recortada, incluso cuando dos diferencias de signo opuesto se compensan.
+ * @param {Traslado[]|null|undefined} traslados
+ * @param {number} saldo
+ * @param {{id:number,nombre:string}[]} [wallets]
+ */
+export function revisarUbicacion(traslados, saldo, wallets = []) {
   // Cada wallet cuenta lo suyo (nunca negativo) y, entre todas, nunca más que el saldo; si sobra, se recorta en orden (la principal primero).
-  const ids = [...new Set(piernas(traslados).map((p) => p.wallet))].sort((a, b) => a - b);
+  /** @type {Map<number, number>} */
+  const netos = new Map();
+  for (const p of piernas(traslados)) netos.set(p.wallet,(netos.get(p.wallet) ?? 0) + p.sats);
+  const ids = [...netos.keys()].sort((a, b) => a - b);
+  /** @type {{id:number,nombre:string,neto:number,mostrado:number}[]} */
+  const diferencias = [];
   let resto = Math.max(0, saldo);
   const partes = ids.map((id) => {
-    const sats = Math.min(resto, Math.max(0, walletNetoDe(traslados, id)));
+    const neto = netos.get(id) ?? 0;
+    const sats = Math.min(resto, Math.max(0, neto));
+    const nombre = nombreWallet(wallets, id);
+    if (sats !== neto) diferencias.push({ id, nombre, neto, mostrado:sats });
     resto -= sats;
-    return { id, nombre: nombreWallet(wallets, id), sats };
+    return { id, nombre, sats };
   });
   const wallet = partes.reduce((a, p) => a + p.sats, 0);
   const exchange = Math.max(0, saldo - wallet);
-  return { wallet, exchange, pctWallet: saldo > 0 ? (wallet / saldo) * 100 : 0, hay: (traslados ?? []).length > 0, partes };
+  const ubicacion = { wallet, exchange, pctWallet: saldo > 0 ? (wallet / saldo) * 100 : 0, hay: (traslados ?? []).length > 0, partes };
+  return { ubicacion, diferencias };
 }
 
 /**
@@ -1294,6 +1410,33 @@ export function enPupusas(valorUsd, precio = 0.75) {
   return valorUsd > 0 ? Math.floor(valorUsd / precio) : null;
 }
 
+/**
+ * Un ejemplar por compra, o uno por grupo en libros largos. Solo sale
+ * el patrón de las ramas y la generación del árbol. La primera compra de
+ * cada grupo fija su forma, incluso tras una venta o un cambio de estación.
+ * Recibe los movimientos ya ordenados de resumen().
+ */
+export const MAX_PINOS = 60;
+export function bosqueFamiliar(items, nCompras) {
+  if (!nCompras) return [];
+  const por = Math.ceil(nCompras / MAX_PINOS);
+  const plantas = [];
+  let n = 0;
+  for (const item of items) {
+    if (item.tipo === 'venta') continue;
+    n++;
+    if ((n - 1) % por) continue;
+    // La semilla no depende del precio, la persona, la posición o la pantalla.
+    const id = Number.isSafeInteger(item.id) ? item.id : n;
+    const semilla = (Math.imul(id, 2654435761) >>> 0) % 7919;
+    // El bosque crece con las compras posteriores. El alba o una nueva
+    // estación no cambian la generación de una planta.
+    const edad = nCompras - n;
+    plantas.push({ semilla, porte: edad < 3 ? 'brote' : edad < 12 ? 'joven' : 'adulto' });
+  }
+  return plantas;
+}
+
 /** Árbol de honor (idea 52): la compra n.º 100, 500 y 1,000 plantan uno distinto entre los pinos. */
 export const ARBOLES = [{ desde: 1000, tipo: 'maquilishuat' }, { desde: 500, tipo: 'amate' }, { desde: 100, tipo: 'ceibo' }];
 export const arbolesDe = (nCompras) => ARBOLES.filter((a) => nCompras >= a.desde).map((a) => a.tipo).reverse();
@@ -1332,6 +1475,69 @@ export function aniosTronco(items, hoy = hoyISO()) {
   }
   for (const y of por.values()) y.saldoFin = satsEn(items, y.completo ? `${y.anio}-12-31` : hoy);
   return [...por.values()];
+}
+
+/**
+ * Un recuerdo por día de compra, aunque se haya comprado varias veces.
+ * Se parte de los movimientos vigentes, ya ordenados por resumen(). Las
+ * ventas no reducen los sats comprados que representa la cordillera.
+ */
+export function diasDeCompra(items) {
+  const porAnio = new Map();
+  for (const c of items) {
+    if (c.tipo === 'venta' || c.anulada_ts) continue;
+    const anio = Number(c.fecha.slice(0, 4));
+    if (!porAnio.has(anio)) porAnio.set(anio, []);
+    const dias = porAnio.get(anio);
+    if (dias.at(-1)?.fecha !== c.fecha) dias.push({ fecha: c.fecha, sats: 0, compras: 0 });
+    const dia = dias.at(-1);
+    dia.sats += c.sats;
+    dia.compras++;
+  }
+  return porAnio;
+}
+
+/** Meses transcurridos del año abierto. La escala visual se calcula aparte. */
+export function bosqueDelAnio(anio, dias, hoy = hoyISO()) {
+  const n = anio === Number(hoy.slice(0, 4)) ? Number(hoy.slice(5, 7)) : 12;
+  const meses = Array.from({ length: n }, (_, i) => ({
+    nombre: MESES_L[i], sats: 0, compras: 0, ultima: '',
+  }));
+  for (const d of dias) {
+    const mes = meses[Number(d.fecha.slice(5, 7)) - 1];
+    if (!mes || Number(d.fecha.slice(0, 4)) !== anio || d.fecha > hoy) continue;
+    mes.sats += d.sats;
+    mes.compras += d.compras;
+    mes.ultima = d.fecha;
+  }
+  return meses;
+}
+
+// El anuario se calcula con las mismas compras vigentes que el álbum. Una
+// salida puede ser una venta o un gasto. Todas se descuentan una sola vez.
+export function libroAnual(items, anio, hoy = hoyISO()) {
+  const hasta = anio === Number(hoy.slice(0, 4)) ? hoy : `${anio}-12-31`;
+  const dias = diasDeCompra(items);
+  const anteriores = [...dias.keys()].filter((a) => a < anio).length;
+  const meses = bosqueDelAnio(anio, dias.get(anio) ?? [], hasta)
+    .map((mes) => ({ ...mes, salida: 0, saldo: 0 }));
+  const inicio = `${anio}-01-01`;
+  let saldo = 0;
+  for (const c of items) {
+    if (c.anulada_ts || c.fecha > hasta) continue;
+    if (c.fecha < inicio) saldo += c.tipo === 'venta' ? -c.sats : c.sats;
+    else if (c.tipo === 'venta') meses[Number(c.fecha.slice(5, 7)) - 1].salida += c.sats;
+  }
+  const inicial = saldo;
+  let compras = 0, entradas = 0, salidas = 0;
+  for (const m of meses) {
+    compras += m.compras;
+    entradas += m.sats;
+    salidas += m.salida;
+    saldo += m.sats - m.salida;
+    m.saldo = Math.max(0, saldo);
+  }
+  return { anio, hasta, anteriores, meses, inicial, compras, entradas, salidas, saldo: meses.at(-1)?.saldo ?? 0 };
 }
 
 const ANGULO_AUREO = Math.PI * (3 - Math.sqrt(5));
@@ -1598,15 +1804,16 @@ const HORA_BLOQUE = new Intl.DateTimeFormat('es-SV', { timeZone: 'America/El_Sal
  */
 export const textoMinado = (ts) => HORA_BLOQUE.format(new Date(ts * 1000)).replace(',', ' ·').replace(/(^|\D)24:/, '$10:');
 /**
- * (69) «De 61 % a 62 % del camino a 60M sats.»; si el redondeo no deja ver el paso, con un decimal; y si ni así, se dice dónde quedó
- * («Un paso más: al 62.3 % del camino…»): nunca «De 62 % a 62 %». Sin persona: vale igual para quien anota y para quien solo mira.
+ * El comprobante usa la escala del anillo. Si un porcentaje entero
+ * oculta el cambio, se muestra una décima o solo la posición final.
  * @param {number} p @param {number} q @param {string} meta
  */
 export function textoTramo(p, q, meta) {
-  const e = (/** @type {number} */ x) => Math.round(x * 100), d = (/** @type {number} */ x) => (Math.round(x * 1000) / 10).toFixed(1);
-  if (e(p) !== e(q)) return `De ${e(p)} % a ${e(q)} % del camino a ${meta}.`;
-  if (d(p) !== d(q)) return `De ${d(p)} % a ${d(q)} % del camino a ${meta}.`;
-  return `Un paso más: al ${d(q)} % del camino a ${meta}.`;
+  const e = (/** @type {number} */ x) => avanceEnTexto(x, 1);
+  const d = (/** @type {number} */ x) => x > 0 && x < .001 ? '<0.1%' : `${(Math.floor((x + Number.EPSILON) * 1000) / 10).toFixed(1)}%`;
+  const detalle = e(p) === e(q) ? d : e;
+  const antes = detalle(p), ahora = detalle(q);
+  return `Etapa de ${meta} · ${antes === ahora ? ahora : `de ${antes} a ${ahora}`}.`;
 }
 export const textoSello = (s) => `Sello de ${s.m >= 1e8 ? s.nombre : `${s.nombre} sats`}, cruzado el ${fechaLarga(s.fecha)}${s.compra ? ` con una compra de ${entero(s.compra.sats)} sats` : ''}`;
 

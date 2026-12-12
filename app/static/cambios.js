@@ -10,6 +10,61 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-expedicion',
+    items: [
+      'Las cuatro pestañas estrenan iconos y nombres siempre visibles.',
+      'Toca el ritmo de ahorro para comparar la etapa con el avance total.',
+      'En Historia, recorre el anuario por meses o en familia.',
+      'El modo TV tiene un álbum y un paisaje para visitas.',
+    ],
+  },
+  {
+    id: '2026-12-refugio',
+    items: [
+      'Cada oso tiene su propia cara, desde la cumbre hasta la plaza.',
+      'En «Próxima etapa», la familia toma café al amanecer y se reúne junto al fuego por la noche.',
+      'El osito con mochila marca el avance. Su carpa gana un banderín cada 25 compras, hasta doce.',
+      'Entre los cultivos y las cascadas, busca al panadero en bicicleta.',
+    ],
+  },
+  {
+    id: '2026-12-familia',
+    items: [
+      'Los osos de la cumbre y del pueblo estrenan caras, sonrisas y ropa.',
+      'En «Próxima etapa» un osito con mochila te muestra cuánto llevas recorrido hasta el siguiente refugio.',
+      'El panadero pedalea entre casas con persianas y macetas en las ventanas.',
+      'Dos cascadas bajan de la nieve al lago y en invierno llevan más agua.',
+      'Con todos los efectos y aceleración gráfica, busca el tren, el torogoz entre las ramas y las luciérnagas de la noche.',
+    ],
+  },
+  {
+    id: '2026-12-cuenca',
+    items: [
+      'Dos cascadas bajan de la nieve al lago. En invierno llevan más agua.',
+      'Busca el puente de madera entre los cultivos y el vapor del Izalco.',
+      'Los pinos que plantas con tus compras tienen distintas formas.',
+      'Con aceleración gráfica y todos los efectos, el bosque se refleja en el embalse y un tren cruza el valle.',
+    ],
+  },
+  {
+    id: '2026-12-sierra',
+    items: [
+      'Un tren de vapor cruza el viaducto y se pierde en la montaña.',
+      'Busca a los ositos en las ventanillas y las luces de la locomotora en Navidad.',
+      'El tren aparece con todos los efectos en equipos con aceleración gráfica.',
+    ],
+  },
+  {
+    id: '2026-12-expedicion',
+    items: [
+      'Los ositos estrenan sonrisas en la cumbre y ropa nueva en el pueblo.',
+      'Las espigas se mecen y el sol se refleja en el lago.',
+      'Toca el paisaje para levantar hojas, flores o papel de fiesta.',
+      'La montaña tiene nuevos bosques y neveros. El sendero sigue marcando el saldo.',
+      'El Resumen, los gráficos y tu historia tienen nuevos colores y se adaptan a tu pantalla.',
+    ],
+  },
+  {
     // (Campamento 71) Pulido de las pestañas: el Resumen, los gráficos y la lista se leen mejor en el teléfono y en la computadora. La
     // última frase resume la entrada anterior (traslados entre wallets), por si salen casi a la vez. Cuatro frases cortas: con cinco y la
     // primera larga, la tarjeta no cabía entera en 360×640.
@@ -432,23 +487,6 @@ export const CAMBIOS = [
       'De noche se encienden luces en el valle, una por cada mes del libro, y en Navidad toda la montaña se viste de fiesta.',
       'En «Tu historia» está la película del ascenso: el camino del libro, de la primera compra a hoy, en quince segundos.',
       'En «Movimientos», al elegir una etiqueta en «Fechas y orden», se ve cuántos sats suman.',
-    ],
-  },
-  {
-    id: '2026-12-d',
-    items: [
-      'En «Movimientos», al elegir una etiqueta en «Fechas y orden», el renglón de arriba de la lista dice además cuántos sats suman esos movimientos: «12 de 140 movimientos · 310,000 sats comprados».',
-      'Si con esa etiqueta también hay ventas o gastos, los cuenta aparte y da el neto: «neto +290,000 sats (310,000 comprados, 20,000 vendidos)».',
-      'Solo suma lo que se ve con los filtros de ese momento; el saldo de arriba sigue siendo el de todo el libro.',
-    ],
-  },
-  {
-    id: '2026-12-c',
-    items: [
-      'Un día como hoy en que el libro llegó a un campamento o a una etapa, hace uno o más años, el saludo lo recuerda y el Diario lo cuenta al empezar «Hace un año».',
-      'En «Tu historia» está la película del ascenso: en quince segundos, el camino del libro desde la primera compra hasta hoy, sobre la montaña de hoy.',
-      'Mientras corre, arriba se ve el saldo de cada día; los faroles de los campamentos se encienden al pasarlos y el bosque crece con las compras.',
-      'Con el deslizador se va a cualquier día. Y en la línea de «Tu historia», cada etapa con fecha tiene «Ver ese día», que abre la película detenida ahí.',
     ],
   },
 ];

@@ -1,0 +1,12 @@
+{
+  "name": "libro-valle",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node compilar.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.27.3",
+    "pixi.js": "8.23.0"
+  }
+}

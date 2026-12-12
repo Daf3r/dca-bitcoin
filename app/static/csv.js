@@ -1,6 +1,34 @@
 import { avisar } from './avisar.js';
 import { $, R, S, api, normalizar } from './estado.js';
 import { pintar } from './pintar.js';
+import { archivo } from './arte-archivo.js';
+
+// Se muestra el libro cerrado al tener todos los bytes en el navegador.
+// El navegador decide dónde guardarlos y puede pedir otra confirmación.
+const zip = $('dd-zip'), informe = $('dd-archivo');
+zip.addEventListener('click', async (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button || !URL.createObjectURL) return;
+  e.preventDefault();
+  if (zip.hasAttribute('aria-busy')) return;
+  zip.setAttribute('aria-busy','true');
+  informe.hidden = false;
+  informe.textContent = 'Preparando los archivos…';
+  try {
+    const r = await api('/api/todo.zip', { descarga:true });
+    if (!r?.headers.get('Content-Type')?.startsWith('application/zip')) throw new Error();
+    const blob = await r.blob();
+    if (!blob.size) throw new Error();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = r.headers.get('Content-Disposition')?.match(/libro-dca-\d{4}-\d{2}-\d{2}\.zip/)?.[0] ?? 'libro-dca.zip';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    informe.innerHTML = archivo('listo') + '<span>ZIP listo para descargar. Incluye los dos CSV. Para restaurar el servidor necesitas su copia de seguridad.</span>';
+  } catch {
+    informe.textContent = 'No se pudo preparar el ZIP. Revisa la conexión y vuelve a intentarlo.';
+  } finally { zip.removeAttribute('aria-busy'); }
+});
+$('d-cuenta').addEventListener('close', () => { informe.hidden = true; });
 
 // -------------------------------------------------------------------- CSV
 // Exportar e importar viven en «Tu cuenta → Tus datos» (campamento 17). Al elegir un archivo se cierra «Tu cuenta» para que se vean

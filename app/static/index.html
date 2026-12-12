@@ -51,6 +51,8 @@
 <link rel="modulepreload" href="/novedades.js">
 <link rel="modulepreload" href="/csv.js">
 <link rel="modulepreload" href="/cuenta.js">
+<link rel="modulepreload" href="/arte-cuenta.js">
+<link rel="modulepreload" href="/accesos-cuenta.js">
 <link rel="modulepreload" href="/parallax.js">
 <link rel="modulepreload" href="/refrescar.js">
 <link rel="modulepreload" href="/copiar.js">
@@ -65,9 +67,18 @@
 <link rel="modulepreload" href="/anillo.js">
 <link rel="modulepreload" href="/iconos.js">
 <link rel="modulepreload" href="/insignia.js">
+<link rel="modulepreload" href="/reloj-tv.js">
 <link rel="modulepreload" href="/tv.js">
+<link rel="modulepreload" href="/sala.js">
 <link rel="modulepreload" href="/cifras.js">
+<link rel="modulepreload" href="/arte-portada.js">
+<link rel="modulepreload" href="/arte-archivo.js">
+<link rel="modulepreload" href="/privacidad.js">
 <link rel="modulepreload" href="/montana.js">
+<link rel="modulepreload" href="/laguna.js">
+<link rel="modulepreload" href="/motor.js">
+<link rel="modulepreload" href="/sierra.js">
+<link rel="modulepreload" href="/macizo.js">
 <link rel="modulepreload" href="/arte.js">
 <link rel="modulepreload" href="/arte-valle.js">
 <link rel="modulepreload" href="/arte-pueblo.js">
@@ -76,6 +87,7 @@
 <link rel="modulepreload" href="/fiesta.js">
 <link rel="modulepreload" href="/arte-osos.js">
 <link rel="modulepreload" href="/arte-osos-poses.js">
+<link rel="modulepreload" href="/arte-refugio.js">
 <link rel="modulepreload" href="/odometro.js">
 <link rel="modulepreload" href="/grafico.js">
 <link rel="modulepreload" href="/valor.js">
@@ -97,6 +109,24 @@
 <link rel="modulepreload" href="/bautizo.js">
 <link rel="modulepreload" href="/cumple.js">
 <link rel="modulepreload" href="/arte-historia.js">
+<link rel="modulepreload" href="/arte-postal.js">
+<link rel="modulepreload" href="/ruta.js">
+<link rel="modulepreload" href="/paseo.js">
+<link rel="modulepreload" href="/arte-fauna.js">
+<link rel="modulepreload" href="/cuaderno.js">
+<link rel="modulepreload" href="/tiempo.js">
+<link rel="modulepreload" href="/analisis.js">
+<link rel="modulepreload" href="/arte-observatorio.js">
+<link rel="modulepreload" href="/observatorio.js">
+<link rel="modulepreload" href="/dias-del-valle.js">
+<link rel="modulepreload" href="/almanaque.js">
+<link rel="modulepreload" href="/arte-almanaque.js">
+<link rel="modulepreload" href="/arte-paseo.js">
+<link rel="modulepreload" href="/arte-ruta.js">
+<link rel="modulepreload" href="/cumbres.js">
+<link rel="modulepreload" href="/arte-cumbres.js">
+<link rel="modulepreload" href="/postal-llegada.js">
+<link rel="modulepreload" href="/anuario.js">
 <link rel="modulepreload" href="/arte-sellos.js">
 <link rel="modulepreload" href="/medir.js">
 <link rel="modulepreload" href="/pelicula.js">
@@ -115,6 +145,11 @@
 <button type="button" class="minicab" id="minicab"><b id="minicab-saldo"></b> <i class="mc-alt" id="minicab-alt" aria-hidden="true" hidden><i class="mc-punto"></i></i> <span id="minicab-precio"></span><span class="sr"> Volver arriba</span></button>
 <!-- Sprite de iconos (iconos.js): un solo trazo para todo. -->
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-cordillera" viewBox="0 0 24 24"><path d="m2 19 6.1-10 3 4.7 4.8-8.2L22 19Z" fill="var(--pe-relleno, none)"/><path d="m8 19 3.1-5.3m2-3.5 1.9 1.4 2-1.6 1.3.8"/><circle cx="6" cy="5" r="2.15" stroke="none" fill="var(--pe-luz, currentColor)"/></symbol>
+  <symbol id="i-columnas" viewBox="0 0 24 24"><rect x="2.5" y="12" width="4" height="8" rx="1.5"/><rect x="10" y="8" width="4" height="12" rx="1.5" fill="var(--pe-relleno, none)"/><rect x="17.5" y="3.5" width="4" height="16.5" rx="1.5" stroke="var(--pe-luz, currentColor)" fill="var(--pe-relleno, none)"/></symbol>
+  <symbol id="i-bitacora" viewBox="0 0 24 24"><path d="M12 6Q8.3 3.2 2 4.5V18q5-.9 10 1.8 5-2.7 10-1.8V4.5Q15.7 3.2 12 6Z" fill="var(--pe-relleno, none)"/><path d="M12 6v13.5"/><path d="M16 4h3v7l-1.5-1.2L16 11Z" fill="var(--pe-luz, currentColor)" stroke="none"/></symbol>
+  <symbol id="i-flujos" viewBox="0 0 24 24"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/><path d="M3 7h2m14 10h2" stroke-width="3" stroke="var(--pe-luz, currentColor)"/></symbol>
+  <symbol id="i-sumar" viewBox="0 0 24 24"><path d="M4.5 12h15M12 4.5v15" stroke-width="2.9"/></symbol>
   <symbol id="i-traslado" viewBox="0 0 24 24"><path d="M4 8h14m-4-4 4 4-4 4M20 16H6m4-4-4 4 4 4"/></symbol>
   <symbol id="i-externo" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
   <symbol id="i-rayo" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></symbol>
@@ -135,9 +170,10 @@
 </svg>
 <section class="escena" aria-labelledby="t-saldo">
   <div class="montana" id="montana"></div>
+  <svg id="m-laguna" aria-hidden="true" focusable="false"></svg>
   <header class="cima">
     <div class="cima-izq">
-      <p class="marca"><svg class="marca-ico" viewBox="0 0 24 18" aria-hidden="true"><path pathLength="1" d="M1.5 16.5 9 3.5l4 6.5 3-4 6.5 10.5Z"/></svg>Libro <b>DCA</b></p>
+      <p class="marca"><svg class="marca-ico" viewBox="0 0 30 24" aria-hidden="true"><path pathLength="1" d="M2 16 10 4 17 14 21 9 28 17M2 20Q10 18 15 22Q21 18 28 21M7 9 10 10 12 7"/><circle cx="21" cy="5" r="3" fill="currentColor" stroke="none"/></svg>Libro <b>DCA</b></p>
       <button type="button" class="cuenta-btn" id="cuenta-btn" hidden></button>
       <p class="saludo" id="saludo"></p>
       <!-- El nombre de la montaña (campamento 19), solo en el modo pantalla grande: va donde en la app va el saludo. -->
@@ -150,7 +186,7 @@
     </p>
   </header>
   <div class="saldo">
-    <div class="saldo-cab"><h1 class="saldo-k" id="t-saldo" data-libro="Saldo del libro">Tu saldo</h1><span class="bonito" id="s-bonito" hidden></span></div>
+    <div class="saldo-cab"><h1 class="saldo-k" id="t-saldo" data-libro="Saldo del libro">Tu saldo</h1><button type="button" id="s-ocultar" aria-label="Ocultar importes" title="Ocultar importes" aria-haspopup="dialog" aria-controls="d-privado"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.6"/></svg></button><span class="bonito" id="s-bonito" hidden></span></div>
     <p class="saldo-v" id="s-saldo-v" role="button" tabindex="0" aria-describedby="s-saldo-ayuda"><span class="cifra-grande" id="s-sats"><span class="sk sk-grande" aria-hidden="true"></span></span><em id="s-unidad">sats</em></p>
     <span class="sr" id="s-saldo-ayuda"></span>
     <p class="saldo-d" id="s-valor"><span class="sk sk-linea" aria-hidden="true"></span><span class="sr" data-libro="Abriendo el libro…">Abriendo tu libro…</span></p>
@@ -160,6 +196,10 @@
   </div>
   <!-- Banderas tocables de la montaña y su tarjeta (montana.js): van aquí, después del saldo, para que el orden de tabulación siga el visual. -->
   <div class="m-banderas" id="m-banderas"></div>
+  <button id="m-agua" type="button" aria-label="Hacer saltar un pez en el lago" title="Tocar el agua" hidden></button>
+  <span class="sr" id="m-salto" role="status"></span>
+  <button id="m-pueblo" type="button" aria-label="Pasear por el pueblo" title="Pasear por el pueblo" aria-haspopup="dialog" hidden></button>
+  <button id="m-fauna" type="button" aria-label="Abrir el cuaderno de campo" aria-haspopup="dialog" hidden></button>
   <!-- Modo pantalla grande (tv.js): solo se ve con html[data-tv]. Cada tarjeta se coloca donde no tapa el sendero, «Tú», los rótulos ni el
        saldo (campamento 21B: se mide lo dibujado y se elige el primer sitio libre; si no cabe en ninguno, no sale). -->
   <div class="tv-fiesta tv-tarjeta" id="tv-fiesta" hidden aria-live="polite"><small id="tvf-k"></small><b id="tvf-txt"></b><span id="tvf-sub"></span><span class="tvf-brasas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
@@ -185,6 +225,14 @@
       <h2 class="tvm-t" id="tvm-t"></h2>
       <p class="tvm-desc" id="tvm-desc"></p>
       <i class="tvm-tiempo" aria-hidden="true"></i>
+      <div id="tv-mando" role="group" aria-label="Controles del álbum" hidden>
+        <span id="tvm-cuenta" aria-live="polite" aria-atomic="true"></span>
+        <button type="button" id="tvm-prev" aria-label="Página anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button type="button" id="tvm-pausa">Pausa</button>
+        <button type="button" id="tvm-next" aria-label="Página siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        <button type="button" id="tvm-volver">Volver</button>
+        <small><span><kbd>←</kbd> <kbd>→</kbd> Páginas</span><span><kbd>Intro</kbd> Pausa</span><span><kbd>Esc</kbd> Valle</span></small>
+      </div>
     </div>
   </section>
   <!-- La tele duerme (idea 42): de 23:00 a 5:00, casi negra, con la hora tenue y la luna de hoy; la hora se corre unos píxeles cada 5 minutos. -->
@@ -195,6 +243,11 @@
       <p class="tvn-nota">La tele duerme hasta las 5:00</p>
     </div>
   </div>
+  <a class="tv-salir" id="tv-visitas" href="/ambiente">Modo visitas</a>
+  <button type="button" class="tv-salir" id="tv-album" aria-controls="tv-marco">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg>
+    Álbum
+  </button>
   <button type="button" class="tv-salir" id="tv-salir">Salir de pantalla grande</button>
 </section>
 
@@ -206,10 +259,10 @@
        esta caja no cuenta (display: contents). -->
   <div class="barra" id="barra">
   <nav class="pestanas" id="pestanas" aria-label="Secciones del libro">
-    <button type="button" data-pestana="resumen" aria-current="true"><i class="pe-ico pe-resumen" aria-hidden="true"></i><span class="pe-txt">Resumen</span></button>
-    <button type="button" data-pestana="graficos"><i class="pe-ico pe-graficos" aria-hidden="true"></i><span class="pe-txt">Gráficos</span></button>
-    <button type="button" data-pestana="historia"><i class="pe-ico pe-historia" aria-hidden="true"></i><span class="pe-txt">Historia</span></button>
-    <button type="button" data-pestana="movimientos"><i class="pe-ico pe-movimientos" aria-hidden="true"></i><span class="pe-txt">Movimientos</span></button>
+    <button type="button" data-pestana="resumen" aria-current="true"><svg class="pe-ico" aria-hidden="true" focusable="false"><use href="#i-cordillera"/></svg><span class="pe-txt">Resumen</span></button>
+    <button type="button" data-pestana="graficos"><svg class="pe-ico" aria-hidden="true" focusable="false"><use href="#i-columnas"/></svg><span class="pe-txt">Gráficos</span></button>
+    <button type="button" data-pestana="historia"><svg class="pe-ico" aria-hidden="true" focusable="false"><use href="#i-bitacora"/></svg><span class="pe-txt">Historia</span></button>
+    <button type="button" data-pestana="movimientos"><svg class="pe-ico" aria-hidden="true" focusable="false"><use href="#i-flujos"/></svg><span class="pe-txt">Movimientos</span></button>
   </nav>
   </div>
   <!-- Dos columnas en escritorio; en móvil y tablet los contenedores no cuentan (display: contents)
@@ -232,10 +285,55 @@
   <section class="tramo" id="tramo" aria-labelledby="t-tramo" hidden data-p="resumen">
     <h2 class="tr-k" id="t-tramo">Próxima etapa</h2>
     <p class="tr-v"><b id="t-meta"></b><span id="t-falta"></span></p>
-    <p class="tr-ritmo" id="t-ritmo"></p>
+    <details class="tr-ritmo" id="t-progreso">
+      <summary id="t-ritmo"></summary>
+      <div class="tr-medidas">
+        <div id="t-parcial">
+          <span id="t-desde"></span><b id="t-pct-etapa"></b>
+          <progress aria-hidden="true" max="1"></progress>
+        </div>
+        <div id="t-total">
+          <span id="t-hasta"></span><b id="t-pct-total"></b>
+          <progress aria-hidden="true" max="1"></progress>
+        </div>
+        <p id="t-altura"></p>
+        <p id="t-media"></p>
+      </div>
+    </details>
     <div class="rueda tr-anillo" id="t-anillo" role="img" aria-label=""><svg id="t-anillo-svg"></svg><span class="an-centro" id="t-pct"></span></div>
     <!-- El tramo en curso (campamento 21): las etapas entre la última con sello y la siguiente, como una escalerita. pintar.js la pinta. -->
-    <div class="tr-pasos" id="t-pasos" hidden><span class="tr-esc" id="t-esc" aria-hidden="true"></span><p class="tr-pasos-t" id="t-pasos-t"></p></div>
+    <div class="tr-pasos" id="t-pasos" hidden>
+      <div class="tr-valle" aria-hidden="true">
+        <svg class="tr-perfil" viewBox="0 0 480 96" preserveAspectRatio="none">
+          <path class="tr-estrellas" d="M17 12h2v2h-2Zm29-4h2v2h-2Zm45 5h3v3h-3Zm37-5h2v2h-2Zm44 9h2v2h-2Zm19-10h2v2h-2Zm38 11h3v3h-3Zm49-9h2v2h-2Zm17 13h2v2h-2Zm54-12h2v2h-2Zm18 8h3v3h-3Zm34-9h2v2h-2Zm47 5h2v2h-2Zm18-9h2v2h-2Z"/>
+          <path class="tr-nubes" d="M8 24q4-4 15-4 16-12 26 0 13-1 19 4ZM110 34q8-6 16-4 9-11 18 0 18 0 22 4ZM287 18q6-5 15-4 11-8 23 1 14-2 17 3Z"/>
+          <path class="tr-lejos" d="M0 48L35 29 48 30 94 49 147 34 164 40 207 21 228 34 249 33 270 47 310 32 350 43 405 22 416 27 431 26 480 45V60H0Z"/>
+          <path class="tr-roca" d="M0 42L18 41 50 55 80 36 94 31 102 24 114 27 150 48 187 55 239 45 258 47 279 32 295 30 316 14 338 31 361 27 396 44 413 42 480 56V62H0Z"/>
+          <path class="tr-filo" d="M53 56L102 24 89 43 99 40 78 53ZM247 56L279 32 295 30 316 14 302 45 315 38 296 55ZM327 47L361 27 355 43 374 53Z"/>
+          <path class="tr-hielo" d="M75 39L102 24 114 27 132 38 109 32 114 39 100 32 94 38 93 33ZM265 43L279 32 295 30 316 14 337 30 318 22 325 33 311 25 305 35 305 27 287 38 290 34Z"/>
+          <path class="tr-agua" d="M0 57H480V86H0Z"/>
+          <path class="tr-reflejo" d="M225 57h46l-15 4 5 2-10 1 3 3-17 3 11 1-9 4-10-4 6-3-10-1 14-4-6-3Z"/>
+          <g class="tr-bote">
+            <path class="tr-muro" d="M191 68l10 2h18l6-2-4 5h-24Zm17-19h1v21h-1Z"/>
+            <path class="tr-vela" d="M207 50v18h-14Zm4 5 9 12h-9Z"/>
+          </g>
+          <path class="tr-ondas" d="M85 62h46m20 0h10m30 1h37m-51 5h24m-13 6h56m3-14h42m-61 9h7m19 2h31m-18-6h44m-12 6h32"/>
+          <path class="tr-llovizna" d="M14 -20l-3 9M44 -8l-4 12M74 -19l-5 9M104 -7l-3 12M123 -18l-4 9M153 -6l-5 12M183 -17l-3 9M213 -5l-4 12M232 -16l-5 9M262 -4l-3 12M292 -15l-4 9M311 -3l-5 12M341 -14l-3 9M371 -2l-4 12M401 -13l-5 9M420 -1l-3 12M450 -12l-4 9M480 0l-5 12M18 19l-4 9M48 31l-5 13M78 20l-3 11M97 32l-4 9M127 21l-5 13M157 33l-3 11M176 22l-4 9M206 34l-5 13M236 23l-3 11M266 12l-4 9M285 24l-5 13M315 13l-3 11M345 25l-4 9M375 14l-5 13M394 26l-3 11M424 15l-4 9M454 27l-5 13M473 16l-3 11M22 58l-5 9M41 47l-3 14M71 59l-4 13M101 48l-5 12M131 60l-3 11M150 49l-4 10M180 61l-5 9M210 50l-3 14M240 62l-4 13M259 51l-5 12M289 63l-3 11M319 52l-4 10M338 64l-5 9M368 53l-3 14M398 65l-4 13M428 54l-5 12M447 66l-3 11M477 55l-4 10"/>
+          <path class="tr-isla" d="M0 49L79 54 124 66 181 79 0 87ZM256 77L296 70 311 63 325 62 334 58 351 58 378 49 433 44 480 46V88Z"/>
+          <path class="tr-cerca" d="M0 61L38 62 72 71Q138 84 202 82T338 72Q395 74 480 57V96H0Z"/>
+          <path class="tr-pinar" d="M15 70l11-18h-5l8-15-3 1 8-17 8 17-4-1 9 15h-5l13 21ZM47 71l8-16h-3l7-14 8 14h-4l11 19ZM86 76l8-11h-4l7-13 6 13h-3l8 13ZM320 78l8-13h-4l9-19 9 19h-4l10 13ZM346 78l9-12h-4l7-12 7 12h-4l8 12ZM408 74l12-17h-5l10-16h-4l9-17 10 17h-4l11 16h-6l10 14ZM437 67l10-11h-4l9-16 8 16h-4l9 12Z"/>
+          <path class="tr-vereda" d="M0 84Q55 77 140 87T333 83Q437 75 480 79V97H0Z"/>
+          <path class="tr-hierba" d="M3 77l6-9v6l6-3-3 7Zm26 0 2-6 5 5 4-4 1 7Zm47 2 9-5-3 5 6-2 2 4Zm55 5 7-8-2 6 7-2-4 5Zm46 3 6-5 6 5Zm125-3 4-6v6l5-3-1 4Zm61-5 6-6-1 5 8-2-4 5Zm43 1 3-9 4 6 7-6-3 9Zm46-3 2-9 4 7 6-3-2 6Z"/>
+          <path class="tr-flores" d="M17 83l2-7 2 7Zm62 1 1-6 2 6Zm36 2 2-4 1 4Zm43 2 1-7 2 7Zm192-6 2-5 2 4Zm70-2 3-6 1 6Zm48-1 2-8 2 8Z"/>
+        </svg>
+        <span class="tr-refugio" id="t-refugio"></span>
+        <span class="tr-viajero" id="t-viajero"></span>
+      </div>
+      <span class="tr-esc" id="t-esc" aria-hidden="true"></span><p class="tr-pasos-t" id="t-pasos-t"></p></div>
+    <button id="t-ruta" type="button" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="3"/><path d="M9 18h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h2m4 2V2l7 3-7 3Z"/></svg>
+      Explorar metas
+    </button>
   </section>
 
   <!-- El Diario del Libro (campamento 15A): la portada de lo que pasó, para todos. diario.js la pinta. Va después de «Próxima etapa» (campamento 17). -->
@@ -266,6 +364,9 @@
   <!-- Qué gráfico ver: Precio, Valor, Costo promedio o Sats. Solo salen las vistas con datos; se recuerda la última por dispositivo. -->
   <div class="rangos vistas" id="vistas" role="group" aria-label="Qué gráfico ver" hidden data-p="graficos">
     <button type="button" data-vista="precio" aria-pressed="true">Precio</button><button type="button" data-vista="valor" aria-pressed="false">Valor</button><button type="button" data-vista="costo" aria-pressed="false">Costo</button><button type="button" data-vista="sats" aria-pressed="false">Sats</button>
+    <button type="button" id="ob-atajo" aria-haspopup="dialog" aria-label="Abrir observatorio" title="Observatorio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 10 13-7 3 6-14 5zM6 11l-4 2 1 3 4-2m5-1-4 8m5-9 4 9M15 5l3 5"/></svg>
+    </button>
   </div>
 
   <section class="mercado" id="mercado" aria-labelledby="t-mercado" data-p="graficos">
@@ -333,6 +434,12 @@
     <p class="sr" id="s-sr" aria-live="polite"></p>
     <div class="lienzo" id="s-lienzo" tabindex="0" role="img" aria-label="Tus sats acumulados con cada compra. Usa las flechas para recorrerlo."></div>
   </section>
+
+  <button id="ob-abrir" class="ob-abrir" type="button" data-p="graficos" aria-haspopup="dialog">
+    <span id="ob-portada" aria-hidden="true"></span>
+    <span><strong>Observatorio</strong><span>Informes, actividad y simulador DCA</span></span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
 
   <!-- Sats por dólar: cuántos sats compra $1 hoy y cómo ha cambiado en el último mes. Solo informa. Va después de los gráficos, junto a
        «Mejor y peor precio» (campamento 20: en la pestaña Gráficos lo primero es el selector y el gráfico). -->
@@ -457,7 +564,7 @@
   <!-- (Campamento 20) En el teléfono y la tablet, por pestañas, «Anotar» es la acción del centro del dock de abajo (con la barra de
        pestañas, un solo conjunto); ahí se lee «Anotar» y el nombre accesible sigue siendo «Anotar compra». En escritorio por pestañas se muda al
        final de la barra (campamento 62, `#barra`); en escritorio «todo junto», va aquí, pegajoso. -->
-  <button class="anotar" type="button" id="anotar"><span class="an-txt"><span class="an-t">Anotar</span><span class="an-c"> compra</span></span></button>
+  <button class="anotar" type="button" id="anotar"><svg class="an-mas" aria-hidden="true" focusable="false"><use href="#i-sumar"/></svg><span class="an-txt"><span class="an-t">Anotar</span><span class="an-c"> compra</span></span></button>
 
   <section class="compras" id="compras" aria-labelledby="t-compras" data-p="movimientos">
     <div class="sec-cab">
@@ -508,6 +615,19 @@
     </div>
     <p class="ub-pista" id="ub-pista" hidden>¿Ya sacaste sats del exchange?</p>
     <button type="button" class="enlace" id="ub-anotar" hidden>Anotar un traslado</button>
+    <aside id="ub-revision" class="ub-revision" aria-labelledby="ub-revision-t" hidden>
+      <h3 id="ub-revision-t">
+        <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
+          <path fill="#ffa952" d="M6 2h13l4 4v16H6z"/>
+          <path fill="none" stroke="#593a23" stroke-width="2" d="M9 8h10M9 12h6"/>
+          <circle cx="17" cy="17" r="6.5" fill="#ccfbeb" stroke="#17675b" stroke-width="2.5"/>
+          <path stroke="#32ac95" stroke-width="4" stroke-linecap="round" d="m22 22 4 4"/>
+        </svg>
+        Revisar el reparto
+      </h3>
+      <p>La rueda limita cada billetera al saldo disponible. Estas cifras difieren de lo anotado.</p>
+      <div id="ub-diferencias"></div>
+    </aside>
   </section>
 
   <!-- Cartas para el futuro (campamento 15A): selladas hasta su fecha o su etapa. El texto de una carta sellada nunca llega a la página. -->
@@ -558,6 +678,41 @@
         <div><dt>Semanas</dt><dd><b id="dh-c-semanas"></b><small id="dh-c-racha"></small></dd></div>
         <div><dt>Medallas</dt><dd><b id="dh-c-medallas"></b><small id="dh-c-sellos"></small></dd></div>
       </dl>
+      <section id="dh-album" class="dh-album" aria-labelledby="dh-album-t" hidden>
+        <div id="dh-postal" class="dh-postal" aria-hidden="true"></div>
+        <div class="dh-hoja">
+          <header>
+            <div>
+              <h3 id="dh-album-t">Álbum del valle</h3>
+              <p id="dh-anio"></p>
+            </div>
+            <div class="dh-pasos" id="dh-hojear" role="group" aria-label="Cambiar de año">
+              <button type="button" class="dh-paso ant" id="dh-previo" aria-label="Año anterior"></button>
+              <button type="button" class="dh-paso sig" id="dh-proximo" aria-label="Año siguiente"></button>
+            </div>
+          </header>
+          <p id="dh-balance" role="status" aria-atomic="true"></p>
+          <div id="dh-recuerdos" class="dh-recuerdos">
+            <label for="dh-fecha">Días de compra</label>
+            <select id="dh-fecha"></select>
+            <button type="button" id="dh-revivir" class="secundario"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reproducir"/></svg>Ver ese día</button>
+          </div>
+          <div class="dh-acciones">
+            <button class="enlace" type="button" id="dh-cambiar-oso" aria-haspopup="dialog">Elegir oso</button>
+            <button class="enlace" type="button" id="dh-fiestas" aria-haspopup="dialog">Almanaque</button>
+            <button class="enlace" type="button" id="dh-anuario" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-libro"/></svg>Ver anuario</button>
+          </div>
+        </div>
+        <details class="dh-bosque" id="dh-bosque">
+          <summary>
+            <svg viewBox="0 0 36 28" width="36" height="28" aria-hidden="true"><path d="M1 24l5-8H3L9 6l6 10h-3l5 8ZM19 24l6-10h-3l6-10 6 10h-3l5 10Z" fill="#4a9b86"/><path d="M7 26l7-11h-4l8-14 8 14h-4l7 11Z" fill="currentColor"/><path d="M17 15h2v13h-2Z" fill="#efa54d"/></svg>
+            <span id="dh-bosque-t">El bosque del año</span>
+          </summary>
+          <p id="dh-bosque-d">Cada pino crece con los sats comprados ese mes. Elige uno para volver a su última compra.</p>
+          <div id="dh-pinos" role="group" aria-labelledby="dh-bosque-t" aria-describedby="dh-bosque-d"></div>
+          <p id="dh-mes" role="status" aria-atomic="true"></p>
+        </details>
+      </section>
       <!-- La cordillera de los años: un pico por año, tan alto como los sats que se sumaron ese año; el de este año, en naranja. -->
       <p class="dh-cord-k" id="dh-cord-k" aria-hidden="true">Sats sumados cada año</p>
       <div class="dh-cordillera" id="dh-cordillera" role="img" aria-label=""></div>
@@ -605,6 +760,11 @@
         </details>
         <details class="dh-sec" id="dh-sec-linea" data-sec="linea">
           <summary><h3 class="dh-sec-t" data-libro="Cómo llegó el libro hasta aquí">Cómo llegaste hasta aquí</h3> <span class="dh-n" id="dh-n-linea"></span></summary>
+          <div id="dh-filtros" hidden>
+            <label for="dh-momentos">Mostrar</label>
+            <select id="dh-momentos"></select>
+            <span id="dh-encontrados" role="status"></span>
+          </div>
           <ol class="historia" id="dh-linea"></ol>
         </details>
       </div>
@@ -674,8 +834,10 @@
     <label class="h-usd h-com-e" id="h-com-e" hidden>Comisión de red pagada (sats)
       <input id="h-com-e-in" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="hc-uno">
     </label>
-    <button type="button" class="enlace h-habitual" id="h-habitual" hidden></button>
-    <button type="button" class="enlace h-habitual" id="h-repetir" hidden></button>
+    <div class="h-rapidas">
+      <button type="button" class="enlace h-habitual" id="h-habitual" hidden></button>
+      <button type="button" class="enlace h-habitual" id="h-repetir" hidden></button>
+    </div>
     <!-- Una respuesta (campamento 18): los dólares y cómo queda el saldo, en un renglón. El resto (la regla de la etapa con el «Tú» fantasma,
          el costo promedio y el precio usado) va bajo «Qué cambia con esta compra»: cerrado en el teléfono, abierto en pantallas anchas, y se recuerda. -->
     <div class="hoja-calc" id="hoja-calc"><p class="hc-uno" id="hc-uno" aria-live="polite"></p><p class="hc-pie" id="hc-pie" hidden></p>
@@ -762,6 +924,23 @@
   </div>
   <div class="dc-menu" id="dc-menu">
     <p class="dc-quien" id="dc-quien"></p>
+    <section id="dc-accesos" aria-labelledby="dc-accesos-t">
+      <div class="dc-acc-cab">
+        <h3 id="dc-accesos-t">Accesos rápidos</h3>
+        <button type="button" id="dc-editar" aria-label="Elegir accesos rápidos" aria-controls="dc-personalizar" aria-expanded="false"><span>Elegir</span></button>
+      </div>
+      <div id="dc-favoritos"></div>
+      <div id="dc-accesos-aviso" role="status"></div>
+      <div id="dc-personalizar" hidden>
+        <p id="dc-accesos-ayuda" role="status" aria-atomic="true"></p>
+        <div id="dc-opciones" role="group" aria-label="Elegir accesos rápidos" aria-describedby="dc-accesos-ayuda"></div>
+        <div class="dc-acc-bot">
+          <button type="button" id="dc-fijar">Guardar</button>
+          <button type="button" id="dc-descartar" class="secundario">Cancelar</button>
+          <button type="button" id="dc-restablecer" class="enlace">Restablecer</button>
+        </div>
+      </div>
+    </section>
     <!-- «Tu cuenta» por para qué sirve (campamento 20): lo que es del libro (y de la familia), lo que vale solo en este dispositivo y lo
          que se administra (la cuenta de cada quien y, para quien anota, el libro y el servidor). Al final, salir. Los ids no cambian. -->
     <div class="dc-lista">
@@ -771,6 +950,8 @@
       <div class="dc-sec" id="dc-sec-libro">
         <h3 class="dc-grupo" id="dc-g-libro">El libro</h3>
         <button type="button" data-cuenta="historia" id="dc-historia-btn" data-libro="Historia y medallas del libro">Tu historia y medallas</button>
+        <button type="button" data-cuenta="retomar" id="dc-retomar" hidden>Volver al álbum de <span></span></button>
+        <button type="button" data-cuenta="pueblo" id="dc-pueblo" aria-haspopup="dialog">El pueblo y mi casa</button>
         <button type="button" data-cuenta="montana" id="dc-montana" hidden>Nombre de la montaña: sin nombre</button>
         <button type="button" data-cuenta="cumple" id="dc-cumple">Mi cumpleaños</button>
         <button type="button" data-cuenta="novedades" id="dc-novedades">Qué hay de nuevo</button>
@@ -784,12 +965,13 @@
         <button type="button" data-cuenta="pestanas" id="dc-pestanas">Pantalla: por pestañas</button>
         <button type="button" data-cuenta="atajos" id="dc-atajos">Atajos de teclado: activados</button>
         <details class="dc-mas" id="dc-mas">
-          <summary id="dc-mas-t">Más ajustes de este aparato <small aria-hidden="true">8</small></summary>
+          <summary id="dc-mas-t">Más ajustes de este aparato <small aria-hidden="true">9</small></summary>
           <div class="dc-mas-lista">
             <button type="button" data-cuenta="contraste" id="dc-contraste">Contraste: automático</button>
             <button type="button" data-cuenta="ganancia" id="dc-ganancia">Colores de ganancia: neutros</button>
             <button type="button" data-cuenta="madrugada" id="dc-madrugada">Modo madrugada: de 22:00 a 5:00</button>
             <button type="button" data-cuenta="tv" id="dc-tv">Modo pantalla grande</button>
+            <button type="button" data-cuenta="ambiente" id="dc-ambiente">Modo ambiental</button>
             <button type="button" data-cuenta="tv-duerme" id="dc-tv-duerme">La tele duerme de noche: sí</button>
             <button type="button" data-cuenta="titulo" id="dc-titulo">Título de la pestaña: saldo y precio</button>
             <button type="button" data-cuenta="sonido" id="dc-sonido">Sonido al guardar: apagado</button>
@@ -811,7 +993,7 @@
         <button type="button" data-cuenta="salir-todas">Salir en todos los dispositivos</button>
       </div>
     </div>
-    <p class="dc-atajos" id="dc-atajos-lista">Atajos con el teclado: <kbd>A</kbd> anotar · <kbd>T</kbd> tema · <kbd>U</kbd> unidad del saldo · <kbd>/</kbd> buscar en la lista · <kbd>?</kbd> o <kbd>Ctrl</kbd> <kbd>K</kbd> todos los comandos.</p>
+    <p class="dc-atajos" id="dc-atajos-lista"><kbd>A</kbd> anotar · <kbd>T</kbd> tema · <kbd>U</kbd> unidad · <kbd>P</kbd> ocultar importes · <kbd>/</kbd> buscar · <kbd>?</kbd> o <kbd>Ctrl</kbd> <kbd>K</kbd> comandos</p>
   </div>
   <form class="dc-clave" id="f-clave" novalidate hidden>
     <h2>Cambiar contraseña</h2>
@@ -860,23 +1042,30 @@
   </div>
   <div class="dc-datos" id="dc-datos" hidden>
     <h2>Tus datos</h2>
-    <p>Todo tu historial en archivos que abre cualquier hoja de cálculo. Solo lo vigente: lo anulado queda en el historial.</p>
-    <div class="dc-lista">
+    <p>Descarga los movimientos vigentes. Los anulados quedan en el historial.</p>
+    <div class="dc-lista dd-archivos">
       <a class="enlace-boton" id="dd-zip" href="/api/todo.zip" download>Descargar todo (ZIP con compras y traslados)</a>
-      <a class="enlace-boton" id="csv-out" href="/api/export.csv" download>Exportar compras (CSV)</a>
-      <label class="enlace-boton" for="csv-in">Importar compras (CSV)</label>
-      <input class="sr" type="file" id="csv-in" accept=".csv,text/csv">
-      <a class="enlace-boton" id="dd-tras" href="/api/traslados.csv" download>Exportar traslados (CSV)</a>
-      <label class="enlace-boton" for="tras-in">Importar traslados (CSV)</label>
-      <input class="sr" type="file" id="tras-in" accept=".csv,text/csv">
+      <div id="dd-archivo" role="status" hidden></div>
+      <div class="dd-par">
+        <h3>Compras</h3>
+        <a class="enlace-boton" id="csv-out" href="/api/export.csv" download aria-label="Exportar CSV de compras">Exportar CSV</a>
+        <label class="enlace-boton" for="csv-in">Importar CSV<span class="sr"> de compras</span></label>
+        <input class="sr" type="file" id="csv-in" accept=".csv,text/csv">
+      </div>
+      <div class="dd-par">
+        <h3>Traslados</h3>
+        <a class="enlace-boton" id="dd-tras" href="/api/traslados.csv" download aria-label="Exportar CSV de traslados">Exportar CSV</a>
+        <label class="enlace-boton" for="tras-in">Importar CSV<span class="sr"> de traslados</span></label>
+        <input class="sr" type="file" id="tras-in" accept=".csv,text/csv">
+      </div>
     </div>
-    <p class="dc-nota">Importar salta lo repetido, así que puedes cargar el mismo archivo dos veces sin duplicar. Importa primero las compras: la wallet no puede tener más sats de los que posees ese día.</p>
+    <p class="dc-nota">Importa primero las compras para tener saldo en las fechas de los traslados. Se omiten los registros repetidos.</p>
     <div class="dd-wallets" id="dd-wallets">
       <h3>Tus wallets</h3>
-      <p class="dc-nota">Además de «Mi wallet». Crea una aquí o al anotar un traslado; luego puedes cambiarle el nombre. Archivarla la saca de las opciones, pero sus traslados se conservan.</p>
+      <p class="dc-nota">Crea una aquí o al anotar un traslado. Luego puedes cambiarle el nombre. Archivarla la saca de las opciones, pero sus traslados se conservan.</p>
       <ul class="sis-lista" id="dd-wallets-lista"></ul>
       <form class="wal-nueva" id="dd-wallet-form" autocomplete="off">
-        <input type="text" id="dd-wallet-nueva" class="wal-nombre" maxlength="24" placeholder="Nombre de la nueva wallet" aria-label="Nombre de la nueva wallet">
+        <input type="text" id="dd-wallet-nueva" class="wal-nombre" maxlength="24" placeholder="Nombre de wallet" aria-label="Nombre de la nueva wallet">
         <button type="submit" class="secundario" id="dd-wallet-crear">Crear wallet</button>
       </form>
     </div>
@@ -996,6 +1185,458 @@
   <!-- (Campamento 69) El historial: las novedades de antes, plegadas (las cinco anteriores). -->
   <details class="cam-antes" id="cam-antes"><summary>Novedades anteriores</summary><div id="cam-antes-c"></div></details>
   <div class="d-bot cam-bot"><button type="button" class="enlace" id="cam-oir" aria-pressed="false" hidden>Escuchar</button><button type="button" id="cam-ok" autofocus>Entendido</button></div>
+</dialog>
+
+<dialog id="d-fauna" aria-labelledby="fa-t">
+  <div class="an-cab">
+    <h2 id="fa-t">Cuaderno de campo</h2>
+    <button type="button" id="fa-cerrar" aria-label="Cerrar cuaderno" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div id="fa-hoja">
+    <section id="fa-ficha" aria-labelledby="fa-nombre">
+      <div id="fa-animal"></div>
+      <div>
+        <p id="fa-sitio"></p>
+        <h3 id="fa-nombre"></h3>
+      </div>
+      <p id="fa-desc"></p>
+      <button type="button" id="fa-marca"></button>
+    </section>
+    <div id="fa-cab">
+      <h3>Avistamientos</h3>
+      <span id="fa-cuenta"></span>
+    </div>
+    <div id="fa-lista" role="group" aria-label="Especies del valle"></div>
+    <p id="fa-aviso" role="status"></p>
+  </div>
+</dialog>
+<dialog id="d-privado" aria-labelledby="pr-titulo" aria-describedby="pr-nota">
+  <div class="pr-libro">
+    <div id="pr-arte" aria-hidden="true"></div>
+    <div class="pr-texto">
+      <h2 id="pr-titulo">Importes ocultos</h2>
+      <p id="pr-nota">El libro sigue abierto en este dispositivo.</p>
+      <button id="pr-abrir" type="button" class="guardar">Mostrar el libro</button>
+      <a href="/ambiente" id="pr-ambiente">Modo ambiental</a>
+    </div>
+  </div>
+</dialog>
+<dialog id="d-observatorio" aria-labelledby="ob-t">
+  <div class="an-cab">
+    <h2 id="ob-t">Observatorio</h2>
+    <div id="ob-lente" aria-hidden="true"></div>
+    <button type="button" id="ob-cerrar" aria-label="Cerrar observatorio" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div id="ob-menu" role="group" aria-label="Secciones del observatorio">
+    <button type="button" data-ob="informe">Informe</button>
+    <button type="button" data-ob="actividad">Actividad</button>
+    <button type="button" data-ob="dca">Simular DCA</button>
+  </div>
+  <div id="ob-hoja">
+    <div id="ob-rangos" role="group" aria-label="Periodo del informe">
+      <button type="button" data-plazo="30">30 días</button>
+      <button type="button" data-plazo="6">6 meses</button>
+      <button type="button" data-plazo="12">1 año</button>
+      <button type="button" data-plazo="todo">Todo</button>
+      <button type="button" data-plazo="elegir">Elegir</button>
+    </div>
+    <div id="ob-fechas">
+      <label>Desde<input id="ob-inicio" type="date" min="2009-01-03" required></label>
+      <label>Hasta<input id="ob-fin" type="date" min="2009-01-03" required></label>
+    </div>
+    <p id="ob-periodo"></p>
+    <p id="ob-aviso" role="status" hidden></p>
+    <div id="ob-informe">
+      <div id="ob-tendencia">
+        <div id="ob-series" role="group" aria-label="Serie del informe">
+          <button type="button" data-curva="saldo">Sats</button>
+          <button type="button" data-curva="valor">Valor y costo</button>
+          <button type="button" data-curva="promedio">Precio medio</button>
+        </div>
+        <div id="ob-dato"></div>
+        <div id="ob-curva" aria-hidden="true"></div>
+        <input id="ob-cursor" type="range" aria-label="Consultar día del periodo" min="0" step="1">
+        <div id="ob-eje" aria-hidden="true"></div>
+      </div>
+      <div id="ob-balance">
+        <h3>Movimientos del periodo</h3>
+        <dl id="ob-totales"></dl>
+        <p id="ob-aclaracion"></p>
+        <h3>Custodia al cierre</h3>
+        <div id="ob-reparto"></div>
+        <button class="secundario" id="ob-descargar" type="button">Descargar informe diario (.csv)</button>
+      </div>
+    </div>
+    <section id="ob-actividad" aria-label="Actividad por día" hidden>
+      <div id="ob-control">
+        <button id="ob-antes" type="button" aria-label="Mes anterior"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+        <h3 id="ob-mes"></h3>
+        <button id="ob-despues" type="button" aria-label="Mes siguiente"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+      <div id="ob-dias" role="group" aria-labelledby="ob-mes"></div>
+      <div id="ob-ley"><span>Entradas</span><span>Salidas</span></div>
+      <div id="ob-dia" role="status"></div>
+    </section>
+    <section id="ob-dca" aria-labelledby="ob-dca-t" hidden>
+      <div>
+        <h3 id="ob-dca-t">Compras periódicas</h3>
+        <p>Estima cuántos sats habría sumado un aporte fijo en esas fechas. Es una simulación histórica y se descarta al cerrar.</p>
+        <form id="ob-plan">
+          <label>Aporte en USD<input id="ob-monto" type="number" min=".01" max="1000000" step=".01" value="25" inputmode="decimal" required></label>
+          <label>Comisión (%)<input id="ob-tasa" type="number" min="0" max="99.99" step=".01" value="0" inputmode="decimal" required></label>
+          <label>Frecuencia<select id="ob-frecuencia">
+            <option value="semana">Cada 7 días</option><option value="quincena">Cada 14 días</option><option value="mes">Cada mes</option>
+          </select></label>
+        </form>
+      </div>
+      <div id="ob-prueba" aria-live="polite"></div>
+    </section>
+    <div id="ob-origen">
+      <h3>Datos de referencia</h3>
+      <p id="ob-fuente"></p>
+      <p id="ob-historico"></p>
+      <button class="enlace" id="ob-refrescar" type="button" hidden>Usar los datos nuevos</button>
+      <p id="ob-nodo"></p>
+      <button class="enlace" id="ob-red" type="button" hidden>Ver Pulso de la red</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="d-almanaque" aria-labelledby="ca-t">
+  <div class="an-cab">
+    <h2 id="ca-t">Almanaque del valle</h2>
+    <button type="button" id="ca-cerrar" aria-label="Cerrar almanaque" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div id="ca-hoja">
+    <div id="ca-ficha">
+      <div id="ca-arte" aria-hidden="true"></div>
+      <div id="ca-pasos">
+        <button type="button" id="ca-ant" aria-label="Celebración anterior"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+        <span id="ca-fecha"></span>
+        <button type="button" id="ca-sig" aria-label="Celebración siguiente"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <h3 id="ca-titulo" tabindex="-1"></h3>
+        <p id="ca-texto"></p>
+      </div>
+      <button type="button" class="enlace" id="ca-carta" aria-haspopup="dialog" hidden>Escribir una carta para el futuro</button>
+    </div>
+    <div id="ca-indice">
+      <div id="ca-meses">
+        <h3 id="ca-anio"></h3>
+        <button id="ca-cerca" type="button" class="enlace"></button>
+      </div>
+      <div id="ca-lista" role="group" aria-labelledby="ca-anio"></div>
+    </div>
+  </div>
+</dialog>
+<dialog id="d-tiempo" aria-labelledby="mt-t">
+  <div class="an-cab">
+    <h2 id="mt-t">El cielo de hoy</h2>
+    <button type="button" id="mt-cerrar" aria-label="Cerrar el cielo" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <form id="mt-hoja">
+    <div id="mt-marco">
+      <div id="mt-dibujo" aria-hidden="true"></div>
+      <div id="mt-pie"><span id="mt-caption"></span><output id="mt-reloj" for="mt-hora"></output></div>
+    </div>
+    <label for="mt-hora">Explora el día</label>
+    <input id="mt-hora" type="range" min="0" max="95" step="1">
+    <div id="mt-marcas">
+      <button type="button" data-hora="6">Alba</button>
+      <button type="button" data-hora="12">Mediodía</button>
+      <button type="button" data-hora="15">Tarde</button>
+      <button type="button" data-hora="18">Ocaso</button>
+      <button type="button" data-hora="21">Noche</button>
+    </div>
+    <fieldset id="mt-tipos"><legend>Clima de la tarde</legend></fieldset>
+    <p id="mt-nota">La lluvia va de 14:00 a 17:45. Tu elección dura hasta medianoche en este dispositivo. El reloj del libro sigue a la hora de El Salvador.</p>
+    <button class="guardar" type="submit" id="mt-guardar">Aplicar al valle</button>
+  </form>
+</dialog>
+<dialog id="d-pueblo" aria-labelledby="pu-t">
+  <div class="an-cab">
+    <h2 id="pu-t">El pueblo</h2>
+    <button type="button" id="pu-fauna" aria-label="Fauna · Cuaderno de campo" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5Q8 2 12 6Q16 2 21 5V19Q16 16 12 20Q8 16 3 19ZM12 6V20"/></svg>
+      Fauna
+    </button>
+    <button type="button" id="pu-cerrar" aria-label="Cerrar el pueblo" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div id="pu-contenido">
+    <div id="pu-menu" role="group" aria-label="Lugares del pueblo">
+      <button type="button" aria-pressed="true">Plaza</button>
+      <button type="button" aria-pressed="false">Mercado</button>
+      <button type="button" aria-pressed="false">Escuela</button>
+      <button type="button" aria-pressed="false">Mi casa</button>
+    </div>
+    <div id="pu-paisaje" aria-hidden="true"></div>
+    <button type="button" id="pu-clima" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 10A5 5 0 1 0 6 16M9 4V2M3 6 2 5M15 6l1-1M5 18a3 3 0 0 1 3-3 5 5 0 0 1 10-1 3.5 3.5 0 0 1 0 7H8a3 3 0 0 1-3-3Z"/></svg>
+      <span>El cielo de hoy</span>
+      <span id="pu-estado"></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+    <div id="pu-ficha" aria-live="polite" aria-atomic="true">
+      <h3 id="pu-titulo"></h3>
+      <p id="pu-texto"></p>
+      <button id="pu-fiestas" class="enlace" type="button" aria-haspopup="dialog">Almanaque del valle</button>
+    </div>
+    <div id="pu-recorrido">
+      <button type="button" id="pu-antes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l-8 8 8 8"/></svg></button>
+      <span id="pu-puntos" aria-hidden="true"></span>
+      <button type="button" id="pu-despues"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></button>
+    </div>
+    <form id="pu-casa" hidden>
+      <div id="pu-opciones"></div>
+      <div id="pu-acciones">
+        <button type="button" class="enlace" id="pu-restablecer">Restablecer</button>
+        <button type="submit" class="guardar">Guardar casa</button>
+      </div>
+      <p id="pu-nota" role="status"></p>
+    </form>
+  </div>
+</dialog>
+<dialog id="d-ruta" aria-labelledby="ru-t">
+  <div class="an-cab">
+    <h2 id="ru-t">Mapa de metas</h2>
+    <button type="button" id="ru-cerrar" aria-label="Cerrar mapa" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div id="ru-contenido">
+    <div class="cm-menu" role="group" aria-label="Vistas del mapa">
+      <button id="ru-ruta" type="button" aria-controls="ru-plan" aria-pressed="true">Ruta</button>
+      <button id="ru-cumbres" type="button" aria-controls="cm-cumbres" aria-pressed="false">Cumbres</button>
+      <button id="ru-memoria" type="button" aria-controls="ru-recuerdos" aria-pressed="false" hidden>Llegadas</button>
+    </div>
+    <section id="cm-cumbres" aria-label="Cumbres del libro" hidden>
+      <div id="cm-aviso" role="status" aria-atomic="true"></div>
+      <button type="button" id="cm-reintentar" class="secundario" hidden>Volver a cargar</button>
+      <div id="cm-lista" hidden>
+        <div id="cm-pareja"></div>
+        <p class="cm-nota">Las dos cumbres usan el saldo del libro. El refugio crece con el máximo alcanzado y se conserva después de una venta.</p>
+      </div>
+      <form id="cm-editor" hidden>
+        <h3 id="cm-titulo"></h3>
+        <div id="cm-muestra"></div>
+        <p class="cm-nota" id="cm-alcance"></p>
+        <div class="cm-campos">
+          <label>Nombre<input type="text" id="cm-nombre" autocomplete="off" placeholder="P. ej., Lago de Coatepeque" maxlength="32" required></label>
+          <label>Meta en sats<input type="text" id="cm-sats" inputmode="numeric" autocomplete="off" maxlength="21" required></label>
+        </div>
+        <p class="cm-nota" id="cm-cuenta" aria-live="polite"></p>
+        <fieldset id="cm-banderas"><legend>Bandera</legend></fieldset>
+        <p id="cm-error" role="alert" hidden></p>
+        <div id="cm-controles" class="cm-botones">
+          <button type="submit" id="cm-guardar">Guardar meta</button>
+          <button type="button" id="cm-cancelar" class="secundario">Cancelar</button>
+          <button type="button" id="cm-quitar" class="enlace" hidden>Quitar meta</button>
+        </div>
+        <div id="cm-confirmar" hidden>
+          <p>Se quitarán esta meta y su refugio. El libro conservará todos los movimientos.</p>
+          <div class="cm-botones">
+            <button type="button" id="cm-mantener" class="secundario">Conservar</button>
+            <button type="button" id="cm-borrar">Sí, quitar</button>
+          </div>
+        </div>
+      </form>
+    </section>
+    <div id="ru-plan">
+    <div class="ru-controles">
+      <button type="button" id="ru-prev" aria-label="Meta anterior"></button>
+      <label for="ru-destino"><span id="ru-rango">Destino</span><select id="ru-destino" aria-label="Destino"></select></label>
+      <button type="button" id="ru-sig" aria-label="Meta siguiente"></button>
+    </div>
+    <div id="ru-paisaje" aria-hidden="true"></div>
+    <div class="ru-avance">
+      <b id="ru-pct"></b>
+      <span id="ru-saldo"></span>
+    </div>
+    <section class="ru-distancia" aria-labelledby="ru-cantidad">
+      <h3 id="ru-cantidad"></h3>
+      <div class="ru-unidades"><span id="ru-btc"></span><span id="ru-usd"></span></div>
+      <p id="ru-precio"></p>
+    </section>
+    <div id="ru-modos" role="group" aria-label="Ritmo de ahorro">
+      <button type="button" id="ru-real" aria-pressed="true">Ritmo actual</button>
+      <button type="button" id="ru-probar" aria-pressed="false">Simular aportes</button>
+    </div>
+    <div id="ru-ajustes" hidden>
+      <label for="ru-aporte">Aporte
+        <input type="number" inputmode="numeric" min="1" step="1" id="ru-aporte" autocomplete="off">
+      </label>
+      <label for="ru-unidad">Unidad
+        <select id="ru-unidad"><option value="sats">Sats</option><option value="usd">USD</option></select>
+      </label>
+      <label for="ru-cada">Frecuencia
+        <select id="ru-cada"><option value="mes">Mensual</option><option value="semana">Semanal</option><option value="dos-semanas">Cada 14 días</option></select>
+      </label>
+    </div>
+    <div id="ru-estimacion" role="status" aria-atomic="true">
+      <strong id="ru-llegada"></strong><p id="ru-razon"></p>
+    </div>
+    <p id="ru-supuesto"></p>
+    <button id="ru-carta" type="button" class="secundario" aria-haspopup="dialog" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+      Escribir para esta meta
+    </button>
+    </div>
+    <section id="ru-recuerdos" aria-labelledby="ru-t" hidden>
+      <div class="ru-controles">
+        <button type="button" id="ru-ant-dia" aria-label="Llegada anterior"></button>
+        <div id="ru-jornada" tabindex="-1" aria-live="polite" aria-atomic="true">
+          <strong id="ru-dia"></strong><span id="ru-fecha"></span>
+        </div>
+        <button type="button" id="ru-sig-dia" aria-label="Siguiente llegada"></button>
+      </div>
+      <div id="ru-lamina"></div>
+      <div class="ru-compartir">
+        <label><input id="ru-incluir" type="checkbox"> Añadir meta y fecha a la postal</label>
+        <button type="button" id="ru-guardar" class="secundario">Guardar PNG</button>
+      </div>
+      <p id="ru-error" role="alert" hidden></p>
+      <p id="ru-cruces"></p>
+      <button type="button" id="ru-ver" class="enlace" hidden>Ver ese día en la película</button>
+      <button type="button" id="ru-volver" class="secundario"></button>
+      <h3>Primeras llegadas</h3>
+      <ol id="ru-huellas"></ol>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="d-cronista" aria-labelledby="cr-t" aria-describedby="cr-d">
+  <form method="dialog">
+    <h2 id="cr-t">Quién escribe el álbum</h2>
+    <p id="cr-d">Elige un oso y un pañuelo para las postales de este dispositivo.</p>
+    <fieldset id="cr-osos"><legend>Oso cronista</legend></fieldset>
+    <fieldset id="cr-colores"><legend>Color del pañuelo</legend></fieldset>
+    <div class="med-bot">
+      <button type="submit" value="guardar" class="secundario">Guardar</button>
+      <button type="button" id="cr-cancelar" class="enlace">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="d-anuario" aria-labelledby="an-t">
+  <div class="an-cab">
+    <h2 id="an-t">Anuario del valle</h2>
+    <button type="button" id="an-imprimir" aria-label="Imprimir o guardar PDF" aria-describedby="an-discrecion" title="Imprimir o guardar PDF">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>PDF
+    </button>
+    <button type="button" id="an-cerrar" aria-label="Cerrar anuario" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <article id="an-papel">
+    <header class="an-portada">
+      <div>
+        <p class="an-k">Libro DCA · Anuario</p>
+        <h3 id="an-anio"></h3>
+        <p id="an-hasta"></p>
+      </div>
+      <div id="an-arbol" aria-hidden="true"></div>
+    </header>
+    <div id="an-menu" role="tablist" aria-label="Secciones del anuario">
+      <button type="button" role="tab" id="an-tab-balance" aria-controls="an-balance">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 19 8-14 5 8 3-5 5 11H2zM7 11l3 1 3-1"/></svg>Resumen
+      </button>
+      <button type="button" role="tab" id="an-tab-familia" aria-controls="an-familia">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10c-9-10-12 5-3 5-7 6 7 10 4 1 9 9 12-7 3-5 6-8-10-11-4-1Z"/><circle cx="12" cy="13" r="2"/></svg>Familia
+      </button>
+      <button type="button" role="tab" id="an-tab-listado" aria-controls="an-listado">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></svg>Meses
+      </button>
+    </div>
+    <div id="an-balance" role="tabpanel" aria-labelledby="an-tab-balance" tabindex="0">
+    <dl id="an-cifras"></dl>
+    <div class="an-resumen">
+      <div><h4>Las cumbres del año</h4>
+        <p>Cada pico muestra los sats comprados ese mes.</p>
+      </div>
+      <p id="an-bajada"></p>
+    </div>
+    <section id="an-perfil" aria-label="Sats comprados por mes">
+      <div class="an-paisaje">
+        <div id="an-relieve" aria-hidden="true"></div>
+        <div id="an-cumbres" role="group" aria-label="Elegir mes"></div>
+      </div>
+      <div class="an-selector">
+        <button id="an-antes" type="button" aria-label="Mes anterior"></button>
+        <div id="an-lectura" aria-live="polite" aria-atomic="true"></div>
+        <button id="an-despues" type="button" aria-label="Mes siguiente"></button>
+      </div>
+    </section>
+    </div>
+    <div id="an-listado" role="tabpanel" aria-labelledby="an-tab-listado" tabindex="0">
+    <p id="an-inicio"></p>
+    <div class="an-tabla">
+      <table aria-label="Movimientos mensuales en sats">
+        <thead><tr><th scope="col">Mes</th><th scope="col">Compras</th><th scope="col">Entradas</th><th scope="col">Salidas</th><th scope="col">Saldo</th></tr></thead>
+        <tbody id="an-meses"></tbody>
+      </table>
+    </div>
+    <footer id="an-nota">
+      <svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+        <circle cx="36" cy="36" r="33" stroke="currentColor" stroke-width="2" fill="none"/>
+        <circle cx="36" cy="36" r="28" stroke="currentColor" fill="none" stroke-dasharray="3 3"/>
+        <path fill="currentColor" d="M22 47Q22 42 29 39Q36 26 43 39Q56 46 46 52Q42 54 36 51Q22 55 22 47"/>
+        <g fill="currentColor">
+          <ellipse cx="20" cy="33" rx="4" ry="6.5" transform="rotate(-25 20 33)"/>
+          <ellipse cx="30" cy="24" rx="4" ry="7" transform="rotate(-9 30 24)"/>
+          <ellipse cx="42" cy="24" rx="4" ry="7" transform="rotate(9 42 24)"/>
+          <ellipse cx="52" cy="33" rx="4" ry="6.5" transform="rotate(25 52 33)"/>
+        </g>
+      </svg>
+      <span>Las cifras están en sats. Las salidas incluyen ventas y gastos. El saldo indica cuánto había al final de cada mes o al día del corte.</span>
+    </footer>
+    </div>
+    <div id="an-familia" role="tabpanel" aria-labelledby="an-tab-familia" tabindex="0">
+      <div class="an-flor">
+      <svg viewBox="0 0 70 78" aria-hidden="true" focusable="false">
+        <path fill="#29806f" d="M14 42 6 74 20 68 27 78 36 48 45 78 52 68 66 74 56 42Z"/>
+        <circle fill="#c27445" cx="35" cy="34" r="31"/>
+        <circle fill="#ffdfa0" stroke="#ffb95d" stroke-width="3" cx="35" cy="31" r="29"/>
+        <path fill="#903d32" d="M35 28C43-6 64 26 41 31 72 34 48 59 38 37 44 66 12 49 31 36 6 53 7 20 28 31 4 11 38 5 35 28"/>
+        <circle fill="#ffd179" cx="35" cy="33" r="5"/>
+      </svg>
+      <div><h4 id="an-familia-t">El árbol de la familia</h4>
+        <p id="an-personas"></p>
+      </div>
+      </div>
+      <div id="an-participacion"></div>
+      <div id="an-cartas">
+        <section id="an-huellas" hidden></section>
+        <div id="an-otras"></div>
+      </div>
+    </div>
+    <p id="an-discrecion">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V8a6 6 0 1 1 12 0v2M4 10h16v11H4zM12 14v3"/></svg>
+      El PDF incluye las cifras del año. Los recuerdos familiares y las iniciales se quedan aquí.
+    </p>
+  </article>
+</dialog>
+
+<dialog id="d-medalla" aria-labelledby="med-t" aria-describedby="med-dia med-recuerdo">
+  <div class="med-cielo" id="med-cielo" aria-hidden="true"></div>
+  <div class="med-detalle">
+    <p id="med-dia"></p>
+    <h2 id="med-t"></h2>
+    <p id="med-recuerdo"></p>
+    <div class="med-bot">
+      <button class="secundario" type="button" id="med-ver"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reproducir"/></svg>Ver ese día</button>
+      <button class="enlace" type="button" id="med-ok" autofocus>Cerrar</button>
+    </div>
+  </div>
 </dialog>
 
 <dialog id="d-cert" class="d-cert" aria-labelledby="cert-t">

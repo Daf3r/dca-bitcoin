@@ -3,9 +3,12 @@ import { $, S, esAdmin } from './estado.js';
 import { actualizarSuave, cargarCompras, cargarHistorico, consultarPrecio } from './datos.js';
 import { hoyISO } from './lib.js';
 import './avisar.js';
+import './cuaderno.js';
+import './observatorio.js';
+import './privacidad.js';
 import { pintarMontana, pintarPrecio } from './pintar.js';
 import './mercado.js';
-import './lista.js';
+import { pintarLista } from './lista.js';
 import { abrirHoja, hoja } from './hoja.js';
 import './reportes.js';
 import './celebracion.js';
@@ -30,6 +33,7 @@ import { reproduciendo } from './pelicula.js';
 import { cargarRed } from './red.js';
 
 instalarParallax();
+pintarLista(); // Una sola vez en carga, para que el farolero acompañe incluso si la cuenta tarda.
 cargarYo();
 // (Campamento 60) El nodo, cuando la escena ya está quieta: tras el primer pintado, la subida de «Tú» (2.6 s desde que se abre) y un
 // momento libre del hilo principal (va al final de «Gráficos» y en la escena: nunca retrasa ni compite con el saldo).
@@ -69,6 +73,9 @@ setInterval(() => aLaVista() && hoja.hidden && !document.querySelector('dialog[o
 // El «hace X s» del precio avanza solo, sin volver a consultar.
 setInterval(() => aLaVista() && S.precio && pintarPrecio(), 5_000);
 // (Campamento 30) Al cambiar de día con la app abierta, la escena se vuelve a dibujar con lo de la temporada nueva (cielo.js avisa).
+window.addEventListener('libro:clima', () => {
+  if (S.cargado && !reproduciendo()) pintarMontana(false);
+});
 window.addEventListener('libro:dia', () => {
   if (S.cargado && !reproduciendo()) pintarMontana(false);
   // (Campamento E) Con la página abierta de un día para otro (la tele), el cierre de ayer llega con el histórico de hoy: el ánimo del valle.
