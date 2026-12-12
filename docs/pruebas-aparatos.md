@@ -27,3 +27,13 @@ En Historia elegir Partitura, escuchar, cambiar de vista y volver. Detener la se
 | Pendiente | | | | | | | |
 
 Los antecedentes comunicados antes de esta rama fueron 0.33 s hasta el saldo, 0.11 s de respuesta, 59 fps en la montaña, 60 durante el recorrido, 57 en el peor medio segundo y dos tirones en un móvil de 430 × 873 con densidad 3. En PC se comunicaron 232 fps. Falta repetir el protocolo sobre la revisión de este lote para atribuirle resultados. Un único valor no permite comparar consumo de batería, cambios de motor o el efecto de una frecuencia variable.
+
+## 145 · Ahorro de batería y continuidad
+
+1. Usar el mismo móvil, libro de muestra, brillo, motor y efectos. Registrar por separado la app instalada y la pestaña. En el entorno de prueba elegir las fechas y horas de [las tres escenas](quinta-expedicion.md#animaciones-del-valle). Mantener la misma escena en cada par.
+2. Hacer tres pasadas normales y tres con el ahorro de batería del sistema. Alternar el orden. Anotar si cambia la frecuencia de pantalla o si el dispositivo está caliente. Iniciar con el valle visible y dejar terminar el ensayo automático antes de tocar.
+3. Entre pasadas, observar el ascenso del oso, tocar una bandera y comprobar que se abre su ficha. Ir a Historia, volver arriba, suspender treinta segundos y comprobar que regresa un solo oso y que la escena se mueve.
+4. Descargar [Comparar medidas](comparar-medidas.html) y abrirlo en el navegador. Elegir «Consumo normal y ahorro de batería» y la escena. Pegar en cada grupo los informes de «Copiar informe sin cifras del libro». Comparar y guardar el CSV si hace falta. El archivo funciona sin conexión. El CSV no incluye nombres, fechas de compras, notas ni importes.
+5. Guardar junto a las cifras la revisión probada, modelo y versión del sistema. Las condiciones de energía y la escena se indican a mano. Registrar cualquier cambio de frecuencia. El comparador no determina el gasto de la batería.
+
+En el televisor, repetir el recorrido del 117 y probar flecha arriba, «Explorar», las dos direcciones y «Álbum» con la sala pausada y con avance automático.

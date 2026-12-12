@@ -66,6 +66,8 @@ En el aparato real, abrir **Estado del sistema → Medir este aparato**. El info
 
 ## Propuestas para la siguiente expedición
 
+[Resultados y pruebas de la quinta expedición](quinta-expedicion.md).
+
 Estas ideas quedan fuera del cómputo de 17. Las prioridades se pueden ajustar al tener datos físicos del 117.
 
 | N.º | Propuesta | Cómo comprobarla |
