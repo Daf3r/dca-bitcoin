@@ -306,6 +306,9 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   // la media pared del segundo día de obra (un trazo más, del color nuevo, entre las fachadas y los hastiales) y el mural de la escuela
   // en su pared lateral (de una a tres manchas planas: el sol, el volcán y el torogoz; un trazo cada una, después de los hastiales).
   const escuela = obras?.mural ? casaEscuela(sit) : null;
+  // La primera fachada a pie de calle es la del hogar. El color elegido
+  // solo se aplica a sus planos. Puerta, ventanas y paso quedan intactos.
+  const hogar = piezas.find((p) => p.tipo === 'casa');
   let colorObra = '';
   const mural = { sol: '', volcan: '', ave: '' };
   const casa = (x, y0, s, i, fila, q = null) => {
@@ -325,6 +328,10 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
       if (obras.mural >= 1) mural.sol = ovalo(0.3, 0.74, 0.16, 0.1);
       if (obras.mural >= 2) mural.volcan = poli([en(0.4, 0.14), en(0.94, 0.14), en(0.76, 0.5), en(0.64, 0.5)]);
       if (obras.mural >= 3) mural.ave = ovalo(0.24, 0.36, 0.1, 0.055) + poli([en(0.17, 0.33), en(0.1, 0.18), en(0.14, 0.17), en(0.22, 0.3)]);
+    }
+    if (q && q === hogar) {
+      add('hogar', poli(c.frente));
+      add('cubierta', poli(c.techo));
     }
     add('techo-l', poli(c.techo));
     add('techo-s', poli(c.techoS));
@@ -359,6 +366,16 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
         const a = Math.abs(q[0][0] - X) / k;
         add('puerta', tabla(a - 0.23, 2.7, 2.46, 3.17));
         add('calado', tabla(a - 0.42, 2.66, 2.84, 0.4) + tabla(a + 0.91, 3, 0.18, 2.6));
+        // Visillos recogidos y balcón de madera en las fachadas sin portal.
+        for (const lado of [0, 2]) {
+          const d = lado === 2 ? -1 : 1;
+          add('calado', poli([[a + lado, 5.64], [a + lado + d * .73, 5.64], [a + lado + d * .22, 4.2], [a + lado + d * .47, 3], [a + lado, 3]].map(([x, y]) => puntoCasa(x, y))));
+        }
+        if (!c.corredor) {
+          add('techo-s', tabla(a - .72, 2.04, 3.44, .6));
+          add('calado', tabla(a - .68, 3.8, 3.36, .28));
+          for (let b = 0; b < 5; b++) add('puerta', tabla(a - .52 + b * .71, 2.61, .22, 1.29));
+        }
         if ((j + i) % 2) {
           add('persiana', tabla(a - 0.87, 2.92, 0.65, 2.8) + tabla(a + 2.22, 2.92, 0.65, 2.8));
         } else {
@@ -570,7 +587,7 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   const humo = humos.slice(0, sit.forma === 'esc' ? 2 : 1).map(([hx, hy], i) => [0, 1, 2].map((j) => `<circle class="efecto-ambiente v-humos v-hu v-hu-${j}${i ? ' v-hu-b' : ''}" cx="${f1(hx)}" cy="${f1(hy)}" r="${f1((1.4 + j * 0.45) * u)}"/>`).join('')).join('');
   const sw = (n) => ` stroke-width="${f1(n * u)}"`;
   const p = (clase, k, extra = '', X = A) => (X[k] ? `<path class="${clase}" d="${X[k]}"${extra}/>` : '');
-  const frentes = COLORES.map((c) => p(`v-frente v-c-${c}`, `frente-${c}`)).join('') + (colorObra ? p(`v-frente v-c-${colorObra} v-obra`, 'obra') : '') + COLORES.map((c) => p(`v-pared-l v-c-${c}`, `lado-${c}`)).join('')
+  const frentes = COLORES.map((c) => p(`v-frente v-c-${c}`, `frente-${c}`)).join('') + p('v-hogar', 'hogar') + (colorObra ? p(`v-frente v-c-${colorObra} v-obra`, 'obra') : '') + COLORES.map((c) => p(`v-pared-l v-c-${c}`, `lado-${c}`)).join('')
     + Object.entries(mural).map(([k, d]) => (d ? `<path class="v-mural v-mural-${k}" d="${d}"/>` : '')).join('');
   // La fila de atrás, entera y en su orden (sombra, muro de la terraza, paredes, tejados, puertas y ventanas), antes que la iglesia.
   const filaAtras = p('v-sombra v-sombra-atras', 'sombra', '', B) + p('v-terraza', 'terraza', '', B) + COLORES.map((c) => p(`v-frente v-c-${c}`, `frente-${c}`, '', B)).join('') + COLORES.map((c) => p(`v-pared-l v-c-${c}`, `lado-${c}`, '', B)).join('')
@@ -601,7 +618,7 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   const luzSuelo = `<path class="v-charco" d="${charcos.map(([x, y, r]) => elipse(x, y, r, r * 0.32)).join('')}"/><path class="v-charco v-charco-c" d="${charcos.map(([x, y, r]) => elipse(x, y, r * 0.5, r * 0.16)).join('')}"/>`;
   return `<g class="v-canton v-pueblo" aria-hidden="true">${p('v-calle', 'calle')}${p('v-plaza', 'plaza')}${p('v-plaza-borde', 'plaza-borde', sw(0.5))}${luzSuelo}${p('v-sombra', 'sombra')}${p('v-sombra v-sombra-perro', 'perro-sombra')}${bruma}${filaAtras}${maquiV}`
     + `${p('v-ig-lado', 'ig-lado')}${p('v-ig-frente', 'ig-frente')}${p('v-ig-torre', 'ig-torre')}${p('v-ig-relieve', 'ig-relieve')}${p('v-ig-torre-s', 'ig-torre-s')}${p('v-ig-atrio', 'ig-atrio')}${p('v-ig-atrio-s', 'ig-atrio-s')}${p('v-ig-cupula', 'ig-cupula')}${p('v-ig-moldura', 'ig-moldura', sw(0.45))}${p('v-ig-cruz', 'ig-cruz', sw(0.55))}`
-    + `${frentes}${p('v-alero', 'alero')}${p('v-techo-l', 'techo-l')}${p('v-techo-s', 'techo-s')}${p('v-teja', 'teja', sw(0.33))}${p('v-chimenea', 'chimenea')}${p('v-poste', 'poste', sw(0.55))}${kioskoV}`
+    + `${frentes}${p('v-alero', 'alero')}${p('v-techo-l', 'techo-l')}${p('v-hogar-cubierta', 'cubierta')}${p('v-techo-s', 'techo-s')}${p('v-teja', 'teja', sw(0.33))}${p('v-chimenea', 'chimenea')}${p('v-poste', 'poste', sw(0.55))}${kioskoV}`
     + `${p('v-puerta', 'puerta')}${p('v-ig-hueco', 'ig-hueco')}${p('v-ig-portal', 'ig-portal')}${p('v-ig-campana', 'ig-campana')}${p('v-ig-ventana', 'ig-ventana')}<path class="v-ventana" d="${A.ventana ?? ''}"/><path class="v-luz" d="${A.luz ?? ''}"/><path class="v-halo" d="${A.halo ?? ''}"${sw(4.2)}/>`
     + p('v-persiana', 'persiana') + p('v-calado', 'calado')
     + `${mango}${fuegoV}${navidad}`

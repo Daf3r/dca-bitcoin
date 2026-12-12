@@ -286,6 +286,7 @@ const PESOS = [
   ['campamento 74: el macizo', 22],
   ['campamento 75: identidad del bosque', 16],
   ['campamento 76: la cuenca', 18],
+  ['campamento 79: paseo por el pueblo', 22],
   ['campamento 78: días en la orilla', 18],
   ['campamento 83: mapa de metas', 18],
   ['campamento 83: cumbres compartidas', 23],
@@ -12441,6 +12442,62 @@ try {
       }
       ok(await tinte.evaluate((e) => e.isConnected), '76 · los cambios conservan la misma paleta de pintura');
       eq(consola, [], '76 · la cuenca sin errores de consola');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+
+  // ---------------------------------------------------------------- campamento 79: paseo por el pueblo y el hogar
+  await bloque(async () => {
+    const srv = await servidor('anio', { FECHA_PRUEBA: '2026-11-18' });
+    try {
+      const { p, consola, ctx } = await entrar(navegador, srv, ADMIN, {
+        viewport: { width: 390, height: 844 }, hora: 15, pestanas: true, deviceScaleFactor: 1,
+      }, () => {
+        localStorage.setItem('libro.dia', '2026-09-09');
+        localStorage.setItem('libro.efectos', 'todos');
+        localStorage.setItem('libro.avisos.preguntado', '1');
+        localStorage.setItem('libro.madrugada', '0');
+      });
+      for (let i = 0; i < 3 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+      const puerta = p.locator('#m-pueblo'), paseo = p.locator('#d-pueblo');
+      const plano = () => p.evaluate(() => ['.v-puerta', '.v-ventana', '#m-sendero', '.v-hogar', '.v-hogar-cubierta']
+        .map((q) => document.querySelector(`#montana ${q}`)?.getAttribute('d')));
+      const antes = await plano();
+      ok(antes.every(Boolean), '79 · con vecinos, puerta, ventanas y casa en el llano');
+      await puerta.tap();
+      ok(await paseo.isVisible() && await p.locator('.pu-fuente').isVisible(), '79 · al tocar la calle se llega a la fuente');
+      ok((await p.textContent('#pu-texto')).includes('alero'), '79 · con lluvia se reúnen bajo el alero');
+      await p.click('#pu-despues');
+      eq(await p.locator('#pu-paisaje text').allTextContents(), ['PUPUSAS', 'CAFÉ', 'TIENDA'], '79 · los tres comercios del mercado');
+      await p.click('#pu-despues');
+      eq(await p.locator('.pu-aspas').evaluate((e) => getComputedStyle(e).animationName), 'pu-giro', '79 · el molino de la escuela tiene movimiento');
+      await p.focus('#pu-despues');
+      await p.keyboard.press('Enter');
+      eq(await p.evaluate(() => document.activeElement?.textContent), 'Mi casa', '79 · se conserva el foco al desaparecer la flecha');
+      await p.check('#pu-casa [value="jade"]');
+      await p.check('#pu-casa [value="pino"]');
+      await p.check('#pu-casa [value="perro"]');
+      await p.check('#pu-casa [value="huerto"]');
+      eq(await p.locator('#montana').getAttribute('data-pared'), null, '79 · la vista previa no cambia el pueblo');
+      await p.click('#pu-acciones .guardar');
+      eq(await p.locator('#montana').getAttribute('data-pared'), 'jade', '79 · la fachada elegida se ve en la portada');
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(() => !document.querySelector('#pu-paisaje svg'));
+      eq(await plano(), antes, '79 · decorar la casa no mueve las puertas ni el camino');
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await p.reload();
+      await p.waitForSelector('#m-pueblo');
+      eq(await p.locator('#montana').getAttribute('data-teja'), 'pino', '79 · sobrevive a la recarga');
+      await p.click('#cuenta-btn');
+      await p.click('#dc-pueblo');
+      await p.click('#pu-menu button:last-child');
+      eq(await p.locator('#pu-casa input:checked').evaluateAll((xs) => xs.map((x) => x.value)), ['jade', 'pino', 'huerto', 'perro'], '79 · cuenta y calle comparten la misma casa');
+      eq(await paseo.evaluate((e) => e.getAnimations({ subtree: true }).length), 0, '79 · sin animación al reducir movimiento');
+      await p.click('#pu-restablecer');
+      eq(await p.evaluate(() => localStorage.getItem('libro.pueblo.casa')), null, '79 · se puede recuperar la pintura original');
+      await p.click('#pu-cerrar');
+      eq(consola, [], '79 · sin errores de consola');
       await ctx.close();
     } finally { srv.parar(); }
   });

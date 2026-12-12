@@ -6,6 +6,7 @@ import { trazoCuenta } from './arte-cuenta.js';
 const CLAVE = 'libro.cuenta.accesos';
 const iniciales = ['metas', 'historia', 'tv'];
 const nombres = {
+  pueblo: 'Pueblo',
   metas: 'Metas', historia: 'Historia', tv: 'Modo TV', ambiente: 'Paisaje', cumple: 'Cumpleaños', avisos: 'Avisos',
   tema: 'Tema', efectos: 'Efectos', letra: 'Letra', sesiones: 'Sesiones', novedades: 'Novedades',
   montana: 'Montaña', historial: 'Historial', datos: 'Datos', sistema: 'Sistema',

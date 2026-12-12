@@ -1555,6 +1555,12 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   const subtrazos = (t, clase) => ((t.match(new RegExp(`<path class="${clase}" d="([^"]*)"`)) || ['', ''])[1].match(/M/g) || []).length;
   ok(subtrazos(svg, 'v-persiana') >= casas.length * 3 && subtrazos(svg, 'v-calado') >= casas.length * 7,
     '79: cada fachada tiene contraventanas, jardinera y carpintería en dos trazos compartidos');
+  eq([subtrazos(svg, 'v-hogar'), subtrazos(svg, 'v-hogar-cubierta')], [1, 1], '79 · una sola casa personalizable con su propio tejado');
+  const idCasa = casas[0], hogar = P.piezasCasa(idCasa.x, sp.yg, idCasa.s, idCasa.i, sp.u, sp.sol);
+  for (const [clase, plano] of [['v-hogar', hogar.frente], ['v-hogar-cubierta', hogar.techo]]) {
+    const d = svg.split(`class="${clase}" d="`)[1].split('"')[0];
+    ok(plano.every(([x, y]) => d.includes(`${x.toFixed(1)} ${y.toFixed(1)}`)), `79 · ${clase} sigue el mismo plano de la puerta y el alero`);
+  }
   eq(subtrazos(svg, 'v-luz'), 3, 'pueblo: tres personas, tres ventanas encendidas (una por persona, nunca más)');
   ok(subtrazos(P.pueblo(sp, { ventanas: 99 }), 'v-luz') === casas.length * 2 && subtrazos(P.pueblo(sp, { ventanas: 0 }), 'v-luz') === 0, 'pueblo: cada casa del frente tiene dos ventanas; sin personas, ninguna encendida (la entrada)');
   ok(!/style=|<script|on[a-z]+=|NaN/i.test(svg) && (svg.match(/class="([^"]+)"/g) || []).every((x) => /class="(efecto-ambiente |copa|v-)/.test(x)), 'pueblo: SVG sin estilos ni scripts en línea, sin NaN, con clases propias');

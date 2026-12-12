@@ -19,6 +19,7 @@ import { $, R, S, api, vozLibro } from './estado.js';
 import { portadaCuenta, trazoCuenta } from './arte-cuenta.js';
 import { accionAcceso, prepararAccesos, sincronizarAccesos } from './accesos-cuenta.js';
 import { abrirRuta } from './ruta.js';
+import { abrirPueblo } from './paseo.js';
 import { conTransicion, sinMovimiento } from './movimiento.js';
 import { novedadesMostradas } from './novedades.js';
 import { atajosActivos, fijarAtajos } from './atajos.js';
@@ -363,6 +364,7 @@ dCuenta.addEventListener('click', async (e) => {
   if (b.closest('#dc-menu')) filaQueAbrio = b;
   if (accion === 'cerrar') dCuenta.close();
   else if (accion === 'metas') { dCuenta.close(); abrirRuta(); }
+  else if (accion === 'pueblo') { dCuenta.close(); abrirPueblo(); }
   else if (accion === 'novedades') { dCuenta.close(); mostrarCambios(); } // (69 · 67) la última y, plegadas, las de antes
   else if (accion === 'letra') { window.libroAcc?.fijarLetra(SIGUIENTE_LETRA[window.libroAcc.letra()]); etiquetasAccesibilidad(); }
   else if (accion === 'contraste') { window.libroAcc?.fijarContraste(SIGUIENTE_CONTRASTE[window.libroAcc.contraste()]); etiquetasAccesibilidad(); }

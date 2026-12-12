@@ -1449,6 +1449,14 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   instalarMoneda(host);
   estado = { host, W, H, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
   if (tocable) { banderas(host, campos, W, H); instalarCierre(); }
+  const plaza = host.parentElement?.querySelector('#m-pueblo');
+  if (plaza && tocable) {
+    // Solo la calle, nunca el comienzo del sendero ni las banderas.
+    const fin = Math.min(pb.xFin, lg.cx - lg.rx, W - 3);
+    const ancho = Math.max(44, fin - pb.x0);
+    Object.assign(plaza.style, { left: `${pb.x0}px`, top: `${Math.min(pb.yg - 39, H - 46)}px`, width: `${ancho}px` });
+    plaza.hidden = fin <= pb.x0;
+  }
   // (Campamento 25) Los osos polares de peluche de la familia, en la nieve al sol bajo la cumbre (los tres, la pareja o uno: lo que quepa).
   // Se sientan esquivando los rótulos de «Tú» donde quedará al final de la subida (por eso se pone a «Tú» un momento ahí) y en la nieve
   // que hay al empezar una subida desde un saldo (al guardar una compra: la nieve solo crece al subir, así que no se mueven ni

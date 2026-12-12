@@ -6,13 +6,13 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**10 de 17 campamentos cerrados** · 72, 73, 74, 75, 76, 77, 78, 83, 84, 87. Quedan 7 originales, con 4 en curso (79, 80, 86, 88) y 3 por iniciar (81, 82, 85). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
+**11 de 17 campamentos cerrados** · 72, 73, 74, 75, 76, 77, 78, 79, 83, 84, 87. Quedan 6 originales, con 3 en curso (80, 86, 88) y 3 por iniciar (81, 82, 85). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
-**173 de 250 ideas tienen una primera versión visible (69,2 %)**. Faltan 77. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
+**186 de 250 ideas tienen una primera versión visible (74,4 %)**. Faltan 64. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [La cuenca del valle](campamentos/76-la-cuenca.md). Reflejos, patos, pesca y agua que reacciona al tacto sin capturar el arrastre.
+**Última entrega de la app** · [El pueblo y la casa del correo](campamentos/79-el-pueblo.md). Cuatro paradas con la familia, comercios y hogar personalizable.
 
-**Siguiente recorrido** · El pueblo del 79, su plaza y la casa familiar.
+**Siguiente recorrido** · La fauna del 80 y el cuaderno de campo.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -29,7 +29,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | 76 · Cuenca | 20/20 | 0 | Lago, río y cascadas, shader de reflejo y ondas | Las corrientes conectan, el reflejo sigue la hora y un toque no interfiere con el scroll. |
 | 77 · La familia | 25/25 | 0 | Modelo de personaje por piezas, expresiones y versiones pequeñas | Aprobar una hoja de poses a tamaño real y ampliada. Repetir la matriz de la cumbre. |
 | 78 · Rutinas | 25/25 | 0 | Animación articulada, horarios y comportamiento por personaje | En un día simulado caminan, descansan y se encuentran sin atravesar casas ni teletransportarse. |
-| 79 · El pueblo | 7/20 | 13 | Arquitectura modular y hogar personalizable E6 | Ningún edificio tapa el camino. Mantener las puertas y ventanas alineadas con sus habitantes. |
+| 79 · El pueblo | 20/20 | 0 | Arquitectura modular y hogar personalizable E6 | Ningún edificio tapa el camino. Mantener las puertas y ventanas alineadas con sus habitantes. |
 | 80 · Fauna | 3/15 | 12 | Trayectorias, avistamientos y secretos E8 | Los animales respetan su hábitat, la hora y el presupuesto de movimiento del director. |
 | 81 · El cielo | 0/20 | 20 | Luz, partículas, estaciones y clima | Simular el año salvadoreño completo. Respetar canícula, noche y preferencias de movimiento. |
 | 82 · Calendario | 0/15 | 15 | Actos culturales y familiares, eventos de Bitcoin | Recorrer las 15 fechas y sus coincidencias. Verificar transiciones de medianoche en El Salvador. |
@@ -204,23 +204,23 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 - [x] 136 · Casas
 - [x] 137 · Fachadas locales
 - [x] 138 · Tejas
-- [ ] 139 · Patios
-- [ ] 140 · Balcones
+- [x] 139 · Patios
+- [x] 140 · Balcones
 - [x] 141 · Puertas
-- [ ] 142 · Cortinas
+- [x] 142 · Cortinas
 - [x] 143 · Ventanas
 - [x] 144 · Chimeneas
 - [x] 145 · Iglesia y campanario
-- [ ] 146 · Fuente
-- [ ] 147 · Bancas
-- [ ] 148 · Pupusería
-- [ ] 149 · Cafetería
-- [ ] 150 · Tienda
-- [ ] 151 · Escuela
-- [ ] 152 · Molino
-- [ ] 153 · Biblioteca
-- [ ] 154 · Faroles
-- [ ] 155 · Crecimiento del pueblo
+- [x] 146 · Fuente
+- [x] 147 · Bancas
+- [x] 148 · Pupusería
+- [x] 149 · Cafetería
+- [x] 150 · Tienda
+- [x] 151 · Escuela
+- [x] 152 · Molino
+- [x] 153 · Biblioteca
+- [x] 154 · Faroles
+- [x] 155 · Crecimiento del pueblo
 
 ### Campamento 80
 
@@ -352,7 +352,7 @@ Primeras visitas a las copas del bosque en la versión acelerada. Falta ampliar 
 - E3 · Observatorio de altura de bloque, mempool, comisiones, halving y estado de conexión.
 - [x] E4 · Tocar árboles, agua, personajes, campana, casas, fogata, nubes y metas. Mantener despejada la portada sin botón «Ver valle».
 - E5 · Cámara de ascenso con final familiar, opción de saltar y versión quieta.
-- E6 · Hogar con fachada, tejado, jardín, mascotas, buzón y decoración por antigüedad y participación.
+- [x] E6 · Hogar con fachada, tejado, jardín, mascotas, buzón y decoración por antigüedad y participación.
 - [x] E7 · Sonido opcional de aves, agua, viento, lluvia, campanas, grillos, fogata y fiestas.
 - E8 · Viajeros, globo, venados, estrellas fugaces, arcoíris, expedición nocturna y cabaña oculta.
 - N1 · 72. Comparador técnico para encuadrar el mismo paisaje con SVG y WebGL, usando la misma hora y tamaño.
@@ -361,7 +361,7 @@ Primeras visitas a las copas del bosque en la versión acelerada. Falta ampliar 
 - N4 · 84. Postales exportables sin saldos, nombres ni fechas privadas por defecto.
 - N5 · 88. Prueba de resistencia que repita cambios de cuenta, tamaño y hora para detectar acumulación de texturas.
 - [x] N6 · 78 y 83. Diez escenas en la orilla con una cabaña, un mirador o un observatorio según el tramo.
-- N7 · 79. Un alero en el corredor de la plaza para que abuela y nietos se reúnan cuando llueve. Revisar la convivencia con los turnos de fiesta.
+- [x] N7 · 79. Un alero en el corredor de la plaza para que abuela y nietos se reúnan cuando llueve. Revisar la convivencia con los turnos de fiesta.
 - [x] N8 · 78. El pequeño sigue la mariposa desde la orilla hasta la primera hilera de flores y regresa al refugio antes de la merienda.
 
 ## Ampliaciones de la expedición
@@ -453,3 +453,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 12 dic 2026 · [Cierre del 74](campamentos/74-el-macizo.md). 108 comparaciones de escala, 13 comprobaciones específicas del macizo, 29 de los hitos y 114 de los osos. 156/250 (+7). Van 8 originales cerrados, 6 en curso y 3 por iniciar.
 - 12 dic 2026 · [Cierre del 75](campamentos/75-bosque-familiar.md). Ceibas, viento y bosque familiar verificado tras rotación y cambio de estación. 161/250 (+5). Van 9 originales cerrados, 5 en curso y 3 por iniciar.
 - 12 dic 2026 · [Cierre del 76](campamentos/76-la-cuenca.md). Unión de los cauces a seis tamaños, salto del pez y paleta de degradados compartida. 173/250 (+12). Van 10 originales cerrados, 4 en curso y 3 por iniciar.
+- 12 dic 2026 · [Cierre del 79](campamentos/79-el-pueblo.md). Paseo a pie de calle, decoración del hogar (E6) y reunión bajo el alero (N7). 186/250 (+13). Van 11 originales cerrados, 3 en curso y 3 por iniciar.
