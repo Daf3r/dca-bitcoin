@@ -1,5 +1,5 @@
 // Entrada de la app: carga los módulos (cada uno engancha sus propios eventos) y arranca. Ver CLAUDE.md, «Módulos».
-import { $, S, esAdmin } from './estado.js';
+import { $, S, esAdmin, api } from './estado.js';
 import { actualizarSuave, cargarCompras, cargarHistorico, consultarPrecio } from './datos.js';
 import { hoyISO } from './lib.js';
 import './avisar.js';
@@ -86,9 +86,26 @@ window.addEventListener('libro:dia', () => {
   // (Campamento E) Con la página abierta de un día para otro (la tele), el cierre de ayer llega con el histórico de hoy: el ánimo del valle.
   if (S.cargado && S.animoDia && S.animoDia !== hoyISO()) cargarHistorico();
 });
-// Al volver a la pestaña: precio fresco y compras al día (la base es compartida por la familia).
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') return;
-  consultarPrecio();
-  if (hoja.hidden && S.cargado) cargarCompras();
-});
+// 136 · Al desbloquear pueden llegar juntos pageshow y visibilitychange.
+// Se comprueba la cuenta antes de pintar, sin reabrir la app ni sus relojes.
+let regreso = null;
+function alVolver() {
+  if (!aLaVista() || regreso) return;
+  regreso = refrescarAlVolver().finally(() => { regreso = null; });
+}
+async function refrescarAlVolver() {
+  if (S.usuario) {
+    let yo;
+    try { yo = await api('/api/yo'); } catch { return; }
+    if (!aLaVista()) return;
+    if (yo.usuario !== S.usuario || yo.rol !== S.rol || Boolean(yo.mantenimiento) !== (document.body.dataset.mant === '1')) {
+      location.reload();
+      return;
+    }
+  }
+  const tareas = [consultarPrecio()];
+  if (hoja.hidden && S.cargado) tareas.push(S.errorCarga ? cargarCompras() : actualizarSuave());
+  await Promise.all(tareas);
+}
+document.addEventListener('visibilitychange', alVolver);
+window.addEventListener('pageshow', e => { if (e.persisted) alVolver(); });

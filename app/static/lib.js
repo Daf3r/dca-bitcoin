@@ -1423,6 +1423,23 @@ export function satsEn(items, fecha) {
   return Math.max(0, s);
 }
 
+// Serie de cierres en fechas crecientes. Un único recorrido para los años,
+// meses o semanas de la misma vista. Nunca trunca el saldo intermedio.
+// El orden de entrada puede ser el de la API o el que ya calculó resumen.
+function cierresEnOrden(items) {
+  const orden = items.some((c, i) => i > 0 && c.fecha < items[i - 1].fecha)
+    ? [...items].sort((a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0)
+    : items;
+  let i = 0, saldo = 0;
+  return (fecha) => {
+    while (i < orden.length && orden[i].fecha <= fecha) {
+      const c = orden[i++];
+      saldo += c.tipo === 'venta' ? -c.sats : c.sats;
+    }
+    return Math.max(0, saldo);
+  };
+}
+
 /** La misma fecha de hace un año (el 29 de febrero cae el 28). */
 export const haceUnAnio = (hoy) => sumarMeses(hoy, -12);
 
@@ -1610,11 +1627,12 @@ export function aniosTronco(items, hoy = hoyISO()) {
   for (const c of items) {
     const y = por.get(Number(c.fecha.slice(0, 4)));
     if (!y) continue;
-    const marca = { fecha: c.fecha, sats: c.sats, frac: fraccionAnio(c.fecha) };
+    const marca = c.tipo === 'venta' || c.extra ? { fecha: c.fecha, sats: c.sats, frac: fraccionAnio(c.fecha) } : null;
     if (c.tipo === 'venta') { y.vendidos += c.sats; y.nVentas++; y.ventas.push(marca); }
     else { y.comprados += c.sats; y.nCompras++; if (c.extra) { y.nExtras++; y.extras.push(marca); } }
   }
-  for (const y of por.values()) y.saldoFin = satsEn(items, y.completo ? `${y.anio}-12-31` : hoy);
+  const cierre = cierresEnOrden(items);
+  for (const y of por.values()) y.saldoFin = cierre(y.completo ? `${y.anio}-12-31` : hoy);
   return [...por.values()];
 }
 
@@ -1821,12 +1839,15 @@ export function semanasManta(items, hoy = hoyISO()) {
   const orden = [...porSemana.values()].map((o) => o.sats).sort((a, b) => a - b);
   // El tono sale de la posición de la semana entre todas las que tuvieron compra (las iguales comparten el punto medio de su grupo):
   // de 1 (añil claro) a 4 (añil oscuro); con una sola semana, un tono medio.
-  const tonoDe = (sats) => {
-    if (sats <= 0) return 0;
-    if (orden.length === 1) return 3;
-    const pos = (orden.indexOf(sats) + orden.lastIndexOf(sats)) / 2;
-    return 1 + Math.min(3, Math.floor((pos * 4) / (orden.length - 1)));
-  };
+  const tonos = new Map();
+  for (let i = 0; i < orden.length;) {
+    let fin = i;
+    while (fin + 1 < orden.length && orden[fin + 1] === orden[i]) fin++;
+    const pos = (i + fin) / 2;
+    tonos.set(orden[i], orden.length === 1 ? 3 : 1 + Math.min(3, Math.floor((pos * 4) / (orden.length - 1))));
+    i = fin + 1;
+  }
+  const tonoDe = (sats) => sats <= 0 ? 0 : tonos.get(sats) ?? 0;
   const anioDe = (idx) => Number(diaDeSemana(idx, 3).slice(0, 4)); // el año del jueves
   const colDe = (idx) => { const j = diaDeSemana(idx, 3); return Math.floor((Date.UTC(Number(j.slice(0, 4)), Number(j.slice(5, 7)) - 1, Number(j.slice(8, 10))) - Date.UTC(Number(j.slice(0, 4)), 0, 1)) / (7 * 864e5)); };
   const a0 = anioDe(primera), a1 = anioDe(actual);
@@ -1985,11 +2006,12 @@ export function estratosMes(items, hoy = hoyISO()) {
     if (c.tipo === 'venta') { e.vendidos += c.sats; e.nVentas++; }
     else { e.comprados += c.sats; e.nCompras++; if (c.extra) { e.nExtras++; e.satsExtra += c.sats; } }
   }
+  const cierre = cierresEnOrden(items);
   const tope = Math.max(1, ...[...por.values()].map((e) => e.comprados));
   for (const e of por.values()) {
     e.espesor = e.comprados / tope;
     e.erosion = e.comprados ? Math.min(1, e.vendidos / e.comprados) : e.vendidos ? 1 : 0;
-    e.saldoFin = satsEn(items, e.enCurso ? hoy : `${e.mes}-31`);
+    e.saldoFin = cierre(e.enCurso ? hoy : `${e.mes}-31`);
   }
   return [...por.values()];
 }
@@ -2019,8 +2041,9 @@ export function nombreSemana(desde, hasta) {
  * cerrar esa semana. `numero` es el lugar del sello en el pasaporte. Una semana sin sello no es una falta: no se enseña ni se cuenta.
  */
 export function sellosSemana(items, hoy = hoyISO()) {
+  const cierre = cierresEnOrden(items);
   return semanasManta(items, hoy).celdas.filter((c) => c.n).map((c, k) => {
-    const saldo = satsEn(items, c.hasta < hoy ? c.hasta : hoy);
+    const saldo = cierre(c.hasta < hoy ? c.hasta : hoy);
     return { idx: c.idx, numero: k + 1, desde: c.desde, hasta: c.hasta, nombre: nombreSemana(c.desde, c.hasta), sats: c.sats, n: c.n, extra: c.extra, saldo, altitud: altitud(saldo, escalaMontana(saldo)) };
   });
 }
@@ -2529,7 +2552,8 @@ export function mesesTronco(items, hoy = hoyISO()) {
     if (c.tipo === 'venta') { y.vendidos += c.sats; y.nVentas++; y.ventas.push(marca); }
     else { y.comprados += c.sats; y.nCompras++; if (c.extra) { y.nExtras++; y.extras.push(marca); } }
   }
-  for (const y of meses) y.saldoFin = satsEn(items, y.completo ? restarDias(sumarMeses(`${y.mes}-01`, 1), 1) : hoy); // al cerrar el mes (su último día)
+  const cierre = cierresEnOrden(items);
+  for (const y of meses) y.saldoFin = cierre(y.completo ? restarDias(sumarMeses(`${y.mes}-01`, 1), 1) : hoy); // al cerrar el mes (su último día)
   return { meses, fr: frDe(hoy), desde: p, aniversario: aniv };
 }
 /** Lo que dice el tronco del primer año, para los lectores de pantalla y la portada. */

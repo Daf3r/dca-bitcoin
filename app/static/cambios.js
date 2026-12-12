@@ -14,6 +14,8 @@ export const CAMBIOS = [
     items: [
       'El sendero empieza con el primer sat.',
       'La bandera conquistada acompaña el cambio de cumbre.',
+      'En el pueblo puedes escuchar al guía si tienes una voz en español instalada.',
+      'Guarda las cuatro estaciones o dos años de bosque en una postal.',
       'Al editar, el libro avisa si los traslados superarían el saldo.',
       'Si se pierde la confirmación, vuelve a pulsar Guardar en la misma hoja.',
     ],

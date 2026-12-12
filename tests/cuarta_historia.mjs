@@ -44,6 +44,7 @@ try {
       if(width!==1440) await accesible();
       const [d]=await Promise.all([p.waitForEvent('download'),p.click('#gb-guardar')]);
       assert.equal(d.suggestedFilename(),archivo+'.png');
+      if (process.env.CAPTURAS && width===390) await d.saveAs(process.env.CAPTURAS+'/'+archivo+'.png');
       const datos=await readFile(await d.path());
       assert.equal(datos.readUInt32BE(16),w);
       assert.equal(datos.readUInt32BE(20),h);

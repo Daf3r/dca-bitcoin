@@ -260,7 +260,8 @@ export function refrescarHistoria({ forzar = false } = {}) {
   if (!R?.items || !S.cargado) return;
   // Mover una compra de fecha conserva los sats y el número de compras.
   // Los editores sustituyen S.compras y el refresco del precio la conserva.
-  const f = firmaDe() + hoyISO();
+  const f = firmaDe() + hoyISO() + ':' + (S.usuario ?? '');
+  if (origenMes && origenMes.usuario !== S.usuario) olvidarOrigen();
   if (!forzar && f === firmaHistoria && comprasPintadas === S.compras) return;
   firmaHistoria = f;
   comprasPintadas = S.compras;

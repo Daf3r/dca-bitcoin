@@ -249,6 +249,15 @@ recibo.addEventListener('click', () => {
 });
 
 export function pintarLista() {
+  if (fuenteTabla && (!S.cargado || !mismaTabla(dTabla.open))) {
+    fuenteTabla = null;
+    $('dt').replaceChildren();
+    $('dt-nota').textContent = '';
+    if (dTabla.open) {
+      if (S.cargado && R.n) pintarTabla();
+      else dTabla.close();
+    }
+  }
   const host = $('lista');
   const hay = S.cargado && R.n > 0;
   $('csv-out').hidden = !hay;
@@ -534,7 +543,18 @@ $('ver-todas').addEventListener('click', () => {
 const MAX_TABLA = 600;
 const dTabla = $('d-tabla');
 const txCorto = (t) => `${t.slice(0, 8)}…${t.slice(-6)}`;
+// Las altas, ediciones y anulaciones reemplazan las listas completas.
+// Solo reutilizamos el DOM del mismo libro, vista y permisos.
+let fuenteTabla = null;
+function claveTabla() {
+  return [S.usuario, esAdmin(), vozLibro(), S.compras, S.traslados, S.wallets, S.precio];
+}
+function mismaTabla(conFiltros = true) {
+  return fuenteTabla && claveTabla().every((valor, i) => valor === fuenteTabla.libro[i])
+    && (!conFiltros || fuenteTabla.filtros === JSON.stringify(F));
+}
 function pintarTabla() {
+  if (mismaTabla() && $('dt').tBodies.length) return;
   const { vistos } = movimientosVisibles();
   const filas = vistos.slice(0, MAX_TABLA);
   $('dt-nota').textContent = `${entero(vistos.length)} ${vistos.length === 1 ? 'movimiento' : 'movimientos'}${hayFiltros() ? ' con los filtros de la lista' : ''}${vistos.length > MAX_TABLA ? `; aquí van los primeros ${entero(MAX_TABLA)}` : ''}.`;
@@ -552,6 +572,7 @@ function pintarTabla() {
   }).join('');
   $('dt').innerHTML = `<caption class="sr">${vozLibro() ? 'Las compras, ventas y traslados del libro' : 'Tus compras, ventas y traslados'}</caption>` + '<thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col" class="num">Sats</th><th scope="col" class="num">Dólares</th>' +
     '<th scope="col" class="num">Precio de BTC</th><th scope="col" class="num">Hoy / ganancia</th><th scope="col">Nota</th><th scope="col">TXID</th></tr></thead><tbody>' + cuerpo + '</tbody>';
+  fuenteTabla = { libro: claveTabla(), filtros: JSON.stringify(F) };
 }
 $('l-tabla').addEventListener('click', () => { pintarTabla(); dTabla.showModal(); });
 $('dt-cerrar').addEventListener('click', () => dTabla.close());

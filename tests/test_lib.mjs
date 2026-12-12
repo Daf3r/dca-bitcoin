@@ -20,6 +20,23 @@ import { vuelo, trazado, trenDeLaSierra } from '../app/static/sierra.js';
 let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
 const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
+// 134 · Cierres inclusivos en orden inverso, con importes repetidos, una
+// venta mayor que el acumulado de un mes y dos compras en el mismo día.
+{
+  const hoy = '2026-03-12';
+  const casos = [
+    ['2026-03-09', 75], ['2026-03-09', 25], ['2026-02-23', 100],
+    ['2026-02-03', 40], ['2026-01-23', -170], ['2025-12-31', 100],
+  ].map(([fecha, sats], i) => Object.freeze({ id:i, fecha, sats:Math.abs(sats), tipo:sats < 0 ? 'venta' : 'compra', extra:i===1 }));
+  for (const items of [Object.freeze(casos), Object.freeze(casos.slice().reverse())]) {
+    const semanas = L69.sellosSemana(items, hoy);
+    eq(semanas.map(s=>s.saldo), semanas.map(s=>L69.satsEn(items, s.hasta > hoy ? hoy : s.hasta)), '134 · cierres por semana');
+    eq(L69.estratosMes(items,hoy).map(m=>m.saldoFin), [100,0,70,170], '134 · estratos con un mes negativo');
+    eq(L69.mesesTronco(items,hoy).meses.map(m=>m.saldoFin), [100,0,70,170], '134 · cierres del primer año');
+    eq(L69.aniosTronco(items,hoy).map(a=>a.saldoFin), [100,170], '134 · cierres de dos años');
+    eq(L69.semanasManta(items,hoy).celdas.filter(c=>c.n).map(c=>c.tono), [3,1,3,3], '134 · los empates conservan el tono del punto medio');
+  }
+}
 // El mismo saldo puede estar a media etapa y mucho más cerca de la meta total.
 {
   const avance = L69.avanceEnTexto;

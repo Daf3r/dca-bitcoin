@@ -49,7 +49,8 @@ export async function actualizarSuave() {
     }
     // Una compra nueva con la tele a la vista (idea 5): se celebra entera, como al anotarla.
     const antesSats = R.sats;
-    const nuevas = compras.filter((c) => c.tipo === 'compra' && !S.compras.some((x) => x.id === c.id));
+    const conocidas = enTV() && !teleDormida() ? new Set(S.compras.map(x => x.id)) : null;
+    const nuevas = conocidas ? compras.filter(c => c.tipo === 'compra' && !conocidas.has(c.id)) : [];
     S.compras = compras;
     S.traslados = traslados;
     S.wallets = wallets;

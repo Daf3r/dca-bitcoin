@@ -8831,6 +8831,9 @@ html[data-tema="oscuro"] :is(#d-cuenta, .hoja-panel, #d-anuario, #d-paseo, #d-ob
 }
 #d-cuenta::backdrop, .hoja-fondo { background: #04171fbd; }
 #d-cuenta::backdrop { backdrop-filter: none; }
+/* La tabla puede ocupar toda la pantalla. Una veladura, como en el
+   anuario, evita desenfocar cientos de filas al abrir y cerrar. */
+#d-tabla::backdrop { backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2); }
 @media (prefers-reduced-motion: no-preference) {
   html[data-efectos="todos"] #d-cuenta > :not([hidden],.dc-cab,#dc-menu) { animation: op-pagina .2s ease-out; }
   html[data-efectos="todos"] .hoja-panel :is(.h-ficha,#h-tipo button,.h-habitual) {
@@ -9553,6 +9556,9 @@ html[data-efectos="todos"] #d-bosques[open] #db-oso { animation: db-saludo .62s 
 }
 #me-ritmo > div:first-child { --barra-fps: var(--naranja); }
 #me-info { margin-top: 8px; }
+#me-copiar { padding-block: 10px; min-height: var(--toque); text-align: left; }
+#me-texto { width: 100%; box-sizing: border-box; margin: 4px 0 12px; }
+#me-copiado:empty { margin: 0; }
 #me-info summary { min-height: var(--toque); padding: 13px 0; font-size: .85rem; font-weight: 620; color: var(--txt); }
 #me-info summary::marker { color: var(--naranja-txt); }
 #me-info .me-aparato { color: var(--txt2) !important; }

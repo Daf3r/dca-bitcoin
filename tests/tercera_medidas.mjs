@@ -13,6 +13,14 @@ try {
     });
     p.setDefaultTimeout(45000);
     try {
+      await p.addInitScript(bloqueado=>{
+        window.copias=[];
+        Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{
+          if (bloqueado) throw new Error('Sin permiso');
+          window.copias.push(t);
+        }}});
+        document.execCommand=()=>false;
+      },width===320);
       await p.goto(srv.url + '/medir?motor=svg');
       await p.waitForSelector('#me-empezar');
       assert.ok(await p.isHidden('#me-ritmo'));
@@ -32,6 +40,15 @@ try {
       await foto('medida-'+width);
       await p.click('#me-info-t');
       assert.ok(await p.isVisible('#me-explica'));
+      assert.deepEqual(await p.evaluate(()=>window.copias),[]);
+      await p.click('#me-copiar');
+      await p.waitForSelector('#me-copiado:not(:empty)');
+      const informe=await p.inputValue('#me-texto');
+      assert.doesNotMatch(informe,/Luna|Daf3r|sats|BTC|USD|http|Mozilla|@|\$/i);
+      assert.match(informe,/Montaña .* · recorrido .* · peor medio segundo/);
+      assert.equal(await p.isVisible('#me-texto'),width===320);
+      assert.deepEqual(await p.evaluate(()=>window.copias),width===320?[]:[informe]);
+      assert.ok(await p.locator('#d-medir').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
       await p.evaluate(axe.source);
       const errores = await p.evaluate(async () => {
         const r = await axe.run(document.querySelector('#d-medir'), {

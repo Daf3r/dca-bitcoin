@@ -118,6 +118,20 @@ jobs:
         run: node tests/verificar_todo.mjs ${{ matrix.sextas }}
         env:
           UI_PARTES: "6"
+      - name: Cuarta expedición · Guardado, regreso y tabla
+        if: matrix.parte == '1/3'
+        run: |
+          node tests/cuarta_saldo.mjs
+          node tests/cuarta_envios.mjs
+          node tests/cuarta_regreso.mjs
+          node tests/cuarta_integridad.mjs
+      - name: Cuarta expedición · Sendero, mirador y postales
+        if: matrix.parte == '3/3'
+        run: |
+          node tests/cuarta_montana.mjs
+          node tests/cuarta_gestos.mjs
+          node tests/cuarta_historia.mjs
+          node tests/tercera_medidas.mjs
       - name: Subir los registros de cada sexta parte
         if: always()
         uses: actions/upload-artifact@v4

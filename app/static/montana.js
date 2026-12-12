@@ -2670,19 +2670,23 @@ function elementosSendero(host, largo) {
   hecho.style.strokeDasharray = trazo;
   if (luz) luz.style.strokeDasharray = trazo;
   const marcas = (sel) => Array.from(host.querySelectorAll(sel), (g) => ({ g, m: Number(g.dataset.m) }));
-  return { hecho, luz, refugio: host.querySelector('#m-refugio-bajo'), yo: host.querySelector('#m-yo'), campos: marcas('.campo'), etapas: marcas('.etapa') };
+  const nieve = host.querySelectorAll('.nieve, .nieve-sombra, .nieve-luz, .nieve-mascara, .nieve-clip');
+  return { hecho, luz, nieve, osos: host.querySelector('#m-osos'), refugio: host.querySelector('#m-refugio-bajo'),
+    yo: host.querySelector('#m-yo'), campos: marcas('.campo'), etapas: marcas('.etapa') };
 }
 
 function colocar(sats, animado, { conHuellas = true, rotulos = true } = {}) {
-  const { L, camino, enAltura, esc, host } = estado;
+  const { L, camino, enAltura, esc } = estado;
   const altN = altitud(sats, esc);
   const l = enAltura(altN);
+  // Leer la geometría antes de escribir estilos evita forzar el recálculo
+  // de todo el SVG a mitad de cada paso.
+  const p = camino.getPointAtLength(l);
   const { hecho, luz, yo, campos, etapas } = estado.sendero;
   estado.sendero.refugio?.classList.toggle('abierto', sats >= 10000);
   const recorrido = f1(L - l);
   hecho.style.strokeDashoffset = recorrido;
   if (luz) luz.style.strokeDashoffset = recorrido;
-  const p = camino.getPointAtLength(l);
   yo.setAttribute('transform', `translate(${f1(p.x)} ${f1(p.y)})`);
   // La fogata y el humo acompañan al primer campamento pendiente.
   const sig = estado.campos.find((x) => x.m > sats)?.m;
@@ -2701,12 +2705,12 @@ function colocar(sats, animado, { conHuellas = true, rotulos = true } = {}) {
   const dn = trazoNieve(estado.nieveMedidas, animado ? Math.round(altN * 16) / 16 : altN);
   if (dn !== estado.dNieve) {
     estado.dNieve = dn;
-    host.querySelectorAll('.nieve, .nieve-sombra, .nieve-luz, .nieve-mascara, .nieve-clip').forEach((n) => n.setAttribute('d', dn));
+    estado.sendero.nieve.forEach((n) => n.setAttribute('d', dn));
   }
   // (Campamento 25) Los osos sentados en la nieve de hoy esperan escondidos mientras la nieve dibujada no los cubre.
   // Con la altitud exacta, no la de los escalones de la nieve (si no, unos osos ya visibles parpadearían al empezar a subir), y con un
   // fundido solo si «Tú» va subiendo (al dibujar, o al saltar con el deslizador de la película, quedan ya como deben).
-  const go = estado.osos && host.querySelector('#m-osos');
+  const go = estado.osos && estado.sendero.osos;
   if (go) {
     const sin = altN < estado.osos.nieve - 1e-9;
     if (sin !== go.classList.contains('sin-nieve')) {
