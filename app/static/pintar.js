@@ -495,17 +495,18 @@ function actualizarParada() {
   if (!tramoVisible || !valle.hasAttribute('data-visible')) return;
   const { desde, hechas } = tramoVisible;
   const raiz = document.documentElement;
-  const escena = paradaTramo(desde, hechas, raiz.dataset.cielo, raiz.hasAttribute('data-lluvia'));
+  const escena = paradaTramo(desde, hechas, raiz.dataset.cielo, raiz.hasAttribute('data-lluvia'), raiz.dataset.fiesta, diaVista());
   if (refugio.dataset.actividad === escena.actividad && refugio.dataset.casa === escena.refugio) return;
   refugio.dataset.actividad = escena.actividad;
   refugio.dataset.casa = escena.refugio;
   refugio.innerHTML = pintarRefugio(escena);
 }
 const tiempoValle = new MutationObserver(actualizarParada);
+window.addEventListener('libro:dia', actualizarParada);
 new IntersectionObserver(([entrada]) => {
   valle.toggleAttribute('data-visible', entrada.isIntersecting);
   if (entrada.isIntersecting) {
-    tiempoValle.observe(document.documentElement, { attributeFilter: ['data-cielo', 'data-lluvia'] });
+    tiempoValle.observe(document.documentElement, { attributeFilter: ['data-cielo', 'data-lluvia', 'data-fiesta'] });
     actualizarParada();
   } else tiempoValle.disconnect();
 }).observe(valle);

@@ -1853,7 +1853,15 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   for (const [desde, casa] of [[5e5, 'cabana'], [1e6, 'mirador'], [1e7, 'observatorio']]) {
     const escenas = momentos.map(([cielo, lluvia, hechas]) => paradaTramo(desde, hechas, cielo, lluvia));
     eq(escenas.map((p) => p.actividad), ['cafe', 'lectura', 'mariposa', 'merienda', 'lluvia', 'fogata'], `78 · día y clima en ${casa}`);
+    const nevada = paradaTramo(desde, 1, 'dia', false, 'navidad');
+    const nieve = pintarRefugio(nevada);
+    ok(nevada.actividad === 'nieve' && ['tr-bola', 'tr-muneco', 'tr-polvo'].every((c) => nieve.includes(c)) && nieve.split('<path').length < 48 && !/undefined|NaN|style=/.test(nieve), `78 · juego de nieve en ${casa}`);
+    eq(momentos.map(([c, l, h]) => paradaTramo(desde, h, c, l, 'navidad').actividad), ['cafe', 'nieve', 'nieve', 'merienda', 'lluvia', 'fogata'], `78 · la nieve respeta el horario y la lluvia en ${casa}`);
+    const historia = Array.from({ length: 8 }, (_, i) => paradaTramo(desde, 1, 'dia', false, '', `2026-02-${16 + i}`));
+    eq(historia.map((e) => e.actividad), ['siembra', 'riego', 'mariposa', 'pesca', 'siembra', 'riego', 'lectura', 'pesca'], `78 · dos floraciones distintas en ${casa} sin cambiar el saldo`);
+    ok(historia.map(pintarRefugio).every((s) => s.split('<path').length < 48 && !/NaN|undefined|style=/.test(s)), `78 · presupuesto del jardín en ${casa}`);
     const svgs = escenas.map(pintarRefugio);
+    ok(['tr-carrera', 'tr-huella', 'tr-pie-i', 'tr-pie-d', 'tr-aleteo'].every((c) => svgs[2].includes(c)) && !svgs[1].includes('tr-pie'), `78 · persigue la mariposa en ${casa}, con dos patas, huellas y alas solo en su escena`);
     ok(escenas.every((p) => p.refugio === casa) && new Set(svgs).size === 6 && svgs.every((s) => s.includes('aria-hidden="true"') && s.includes('class="oso oso-') && !/NaN|undefined|style=/.test(s) && s.split('<path').length < 48), `83 · ${casa} tiene seis escenas decorativas en una capa pequeña`);
   }
 }

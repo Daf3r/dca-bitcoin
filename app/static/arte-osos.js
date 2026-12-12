@@ -93,7 +93,8 @@ function peluche(quien) {
     ['medio', [...huevo(-88, 96, 14, -0.15), ...huevo(96, -88, 14, 1.35)]],
     ...[-1, 1].flatMap((lado) => [
       ['medio', canto(lado * ex, ey, rx, rx, lado < 0 ? 84 : -104, lado < 0 ? 255 : 69, 0.48, 12), true, lado],
-      ['medio', elipse(lado * 3.48, -0.6, 2.45, 2.02, 22)],
+      // La quinta posición separa la pata para las carreras de la orilla.
+      ['medio', elipse(lado * 3.48, -0.6, 2.45, 2.02, 22), false, 0, lado],
     ]),
   ];
   if (peto) {

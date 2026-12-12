@@ -6,13 +6,13 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**2 de 17 campamentos cerrados** · El 77 y el 84 completaron su prueba de salida en Chromium. Quedan 15 originales, con 10 en curso (72–76, 78–80, 83 y 88) y 5 por iniciar (81, 82 y 85–87). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
+**3 de 17 campamentos cerrados** · El 77, el 78 y el 84 completaron su prueba de salida en Chromium. Quedan 14 originales, con 9 en curso (72–76, 79–80, 83 y 88) y 5 por iniciar (81, 82 y 85–87). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
-**103 de 250 ideas tienen una primera versión visible (41,2 %)**. Faltan 147. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
+**118 de 250 ideas tienen una primera versión visible (47,2 %)**. Faltan 132. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [Llegadas y postal](campamentos/83-mapa-de-metas.md#llegadas-y-postal). Mapa histórico, descarga de postales en tres tintas y atajo a la próxima meta (R2 del 91).
+**Última entrega de la app** · [El jardín y la prueba de salida](campamentos/78-refugios-y-rutinas.md#el-jardín-y-la-prueba-de-salida). Diez escenas en la orilla. Dos floraciones diferentes en ocho días.
 
-**Siguiente recorrido** · Rutinas en la orilla del 78, metas compartidas del 83 y menús del 86.
+**Siguiente recorrido** · Prueba de salida del 72, metas compartidas del 83 y menús del 86.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -28,7 +28,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | 75 · Bosques | 7/20 | 13 | Atlas de especies, viento compartido y crecimiento | Cada árbol de compra conserva su identidad al rotar el teléfono y cambiar la estación. |
 | 76 · Cuenca | 8/20 | 12 | Lago, río y cascadas, shader de reflejo y ondas | Las corrientes conectan, el reflejo sigue la hora y un toque no interfiere con el scroll. |
 | 77 · La familia | 25/25 | 0 | Modelo de personaje por piezas, expresiones y versiones pequeñas | Aprobar una hoja de poses a tamaño real y ampliada. Repetir la matriz de la cumbre. |
-| 78 · Rutinas | 10/25 | 15 | Animación articulada, horarios y comportamiento por personaje | En un día simulado caminan, descansan y se encuentran sin atravesar casas ni teletransportarse. |
+| 78 · Rutinas | 25/25 | 0 | Animación articulada, horarios y comportamiento por personaje | En un día simulado caminan, descansan y se encuentran sin atravesar casas ni teletransportarse. |
 | 79 · El pueblo | 7/20 | 13 | Arquitectura modular y hogar personalizable E6 | Ningún edificio tapa el camino. Mantener las puertas y ventanas alineadas con sus habitantes. |
 | 80 · Fauna | 3/15 | 12 | Trayectorias, avistamientos y secretos E8 | Los animales respetan su hábitat, la hora y el presupuesto de movimiento del director. |
 | 81 · El cielo | 0/20 | 20 | Luz, partículas, estaciones y clima | Simular el año salvadoreño completo. Respetar canícula, noche y preferencias de movimiento. |
@@ -169,35 +169,35 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 
 ### Campamento 78
 
-[Refugios y rutinas](campamentos/78-refugios-y-rutinas.md) reúne las escenas de día, lluvia y noche. La merienda, la lectura y la fogata viven en el mapa de etapas. El pequeño sigue una mariposa con la mirada y la mano. Queda pendiente que la persiga por el campo.
+[Refugios y rutinas](campamentos/78-refugios-y-rutinas.md) reúne las escenas de día, lluvia y noche. La merienda, la lectura y la fogata viven en el mapa de etapas. El jardín florece cada cuatro días, el pequeño corre hasta las flores y los tres osos tienen gestos de celebración distintos en la cumbre.
 
 - [x] Marcha articulada y pedaleo del panadero en la calle
 
 - [x] 111 · Respiración
 - [x] 112 · Orejas
 - [x] 113 · Miradas
-- [ ] 114 · Seguir un pájaro
-- [ ] 115 · Juegos
-- [ ] 116 · Tropiezo
-- [ ] 117 · Abrazo
+- [x] 114 · Seguir un pájaro
+- [x] 115 · Juegos
+- [x] 116 · Tropiezo
+- [x] 117 · Abrazo
 - [x] 118 · Compartir comida
 - [x] 119 · Leer
 - [x] 120 · Café
-- [ ] 121 · Estirarse
-- [ ] 122 · Bostezar
+- [x] 121 · Estirarse
+- [x] 122 · Bostezar
 - [x] 123 · Fogata
-- [ ] 124 · Perseguir mariposas
-- [ ] 125 · Muñeco de nieve
-- [ ] 126 · Bolas de nieve
-- [ ] 127 · Pescar
-- [ ] 128 · Entrar y salir
+- [x] 124 · Perseguir mariposas
+- [x] 125 · Muñeco de nieve
+- [x] 126 · Bolas de nieve
+- [x] 127 · Pescar
+- [x] 128 · Entrar y salir
 - [x] 129 · Refugiarse de lluvia
 - [x] 130 · Paraguas
-- [ ] 131 · Saludos
-- [ ] 132 · Reacción a compras
+- [x] 131 · Saludos
+- [x] 132 · Reacción a compras
 - [x] 133 · Binoculares
-- [ ] 134 · Huellas
-- [ ] 135 · Historias de varios días
+- [x] 134 · Huellas
+- [x] 135 · Historias de varios días
 
 ### Campamento 79
 
@@ -360,9 +360,9 @@ Primeras visitas a las copas del bosque en la versión acelerada. Falta ampliar 
 - [x] N3 · 82. [Calendario de ensayo](campamentos/77-familia-y-mapa.md#ensayo-del-calendario-n3) con fechas simuladas únicamente en pruebas.
 - N4 · 84. Postales exportables sin saldos, nombres ni fechas privadas por defecto.
 - N5 · 88. Prueba de resistencia que repita cambios de cuenta, tamaño y hora para detectar acumulación de texturas.
-- [x] N6 · 78 y 83. Seis escenas en la orilla con una cabaña, un mirador o un observatorio según el tramo.
+- [x] N6 · 78 y 83. Diez escenas en la orilla con una cabaña, un mirador o un observatorio según el tramo.
 - N7 · 79. Un alero en el corredor de la plaza para que abuela y nietos se reúnan cuando llueve. Revisar la convivencia con los turnos de fiesta.
-- N8 · 78. El pequeño sigue la mariposa desde la orilla hasta la primera hilera de flores y regresa al refugio antes de la merienda.
+- [x] N8 · 78. El pequeño sigue la mariposa desde la orilla hasta la primera hilera de flores y regresa al refugio antes de la merienda.
 
 ## Ampliaciones de la expedición
 
@@ -444,3 +444,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 11 dic 2026 · [Cierre del 84](campamentos/84-album-del-valle.md#prueba-de-salida). 95/250 (+3). Se probó la película de una fecha y una restauración temporal con los mismos recuerdos. Tres secciones del anuario, 72 revisiones con movimiento reducido, una página A4 con las cifras del año. Quedan 15 originales, 10 en curso y 5 por iniciar. Siguen Metas, menús y rutinas.
 - 11 dic 2026 · [Campamentos 78 y 83](campamentos/83-mapa-de-metas.md). 101/250 (+6). El 78 suma los binoculares y el 83 cinco ideas para explorar metas y simular ritmos sin escribir en el libro. Se probaron 19 casos de lógica nuevos y 22 comprobaciones del mapa en Chromium. Quedan 15 campamentos originales, 10 en curso y 5 por iniciar.
 - 11 dic 2026 · [Campamentos 83 y 91](campamentos/83-mapa-de-metas.md#llegadas-y-postal). 103/250 (+2) y atajo R2. 1.674 comprobaciones de lógica y 35 del mapa. Se mantienen 2 originales cerrados y 15 pendientes, 10 en curso y 5 por iniciar. Siguen rutinas, metas compartidas y menús.
+- 11 dic 2026 · [Cierre del 78](campamentos/78-refugios-y-rutinas.md#el-jardín-y-la-prueba-de-salida). 118/250 (+15) más N8. 1.689 comprobaciones puras, 21 del recorrido y 120 combinaciones de tamaño, escena y movimiento con memoria limitada simulada. Quedan 14 campamentos originales.

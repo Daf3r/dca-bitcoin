@@ -4907,7 +4907,16 @@ html:not([data-efectos="ninguno"]) .osos.salta .oso { animation: oso-salta calc(
 html:not([data-efectos="ninguno"]) .osos.salta .oso:nth-of-type(2) { animation-delay: 0.08s; }
 html:not([data-efectos="ninguno"]) .osos.salta .oso:nth-of-type(3) { animation-delay: 0.16s; }
 html:not([data-efectos="ninguno"]) .osos.salta .oso-pie { animation: oso-pie calc(var(--t-gesto) * 1.125) cubic-bezier(0.3, 0, 0.3, 1) both; }
-@keyframes oso-salta { 0% { transform: none; } 18% { transform: scale(1.05, 0.92); } 48% { transform: translateY(-4px) scale(0.97, 1.03); } 80% { transform: scale(1.03, 0.96); } 100% { transform: none; } }
+/* El grande aterriza primero. El pequeño rebota y el del mameluco se balancea. */
+.osos.salta .oso-chico { --rebote: -1.8px; --giro: -3deg; }
+.osos.salta .oso-mameluco { --rebote: -0.7px; --giro: 5deg; }
+@keyframes oso-salta {
+  0%, 100% { transform: none; }
+  18% { transform: scale(1.05, 0.92); }
+  43% { transform: translateY(-4px) rotate(var(--giro, 0deg)) scale(0.97, 1.03); }
+  65% { transform: scale(1.03, 0.95); }
+  81% { transform: translateY(var(--rebote, 0px)) rotate(calc(-0.6 * var(--giro, 0deg))); }
+}
 @keyframes oso-pie { 0%, 100% { transform: none; } 48% { transform: scale(0.72, 0.8); } }
 
 /* ---------------------------------------------------------------- El precio de la compra (hoja de anotar, «Más detalles»)
@@ -6547,14 +6556,36 @@ html[data-efectos="todos"][data-lluvia]:is([data-cielo="dia"], [data-cielo="atar
 }
 .tr-mariposa { transform-origin: 50% 58%; }
 html[data-efectos="todos"] .tr-bote { animation: tr-navega calc(var(--t-ambiente) * 1.7) ease-in-out infinite alternate; }
-html[data-efectos="todos"] .tr-taza { animation: tr-sorbo var(--t-accion) ease-in-out infinite; }
 html[data-efectos="todos"] .tr-pagina { animation: tr-hoja var(--t-accion) ease-in-out infinite; }
 html[data-efectos="todos"] .tr-fuego { animation: tr-llama calc(var(--t-gesto) * 0.63) ease-in-out alternate infinite; }
 html[data-efectos="todos"] .tr-chispas { animation: tr-chimenea calc(var(--t-gesto) * 1.15) ease-out infinite; }
 html[data-efectos="todos"] .tr-paraguas { animation: tr-cubrir calc(var(--t-accion) * 0.7) ease-in-out alternate infinite; }
 html[data-efectos="todos"] .tr-charco { animation: tr-charco var(--t-gesto) ease-out infinite; }
-html[data-efectos="todos"] .tr-mariposa { animation: tr-vuelo var(--t-accion) ease-in-out infinite; }
-html[data-efectos="todos"] .tr-refugio[data-actividad="mariposa"] .oso-saluda { animation: tr-sigue var(--t-accion) ease-in-out infinite; }
+/* Una vuelta por el prado. El suelo no sigue los saltos del osezno. */
+.tr-sombra, .tr-huella { fill: #142631; opacity: 0.35; }
+.tr-polvo { opacity: 0; }
+.tr-aleteo, .tr-bola, .tr-polvo, .tr-muneco { transform-box: fill-box; transform-origin: center; }
+.tr-muneco { transform-origin: 50% 95%; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] .tr-refugio {
+    --ronda: calc(var(--t-accion) * 2) ease-in-out infinite;
+    --pelota: var(--t-accion) ease-in-out infinite;
+  }
+  html[data-efectos="todos"] .tr-mariposa { animation: tr-vuelo var(--ronda); }
+  html[data-efectos="todos"] .tr-aleteo { animation: tr-alas calc(var(--t-gesto) * 0.13) ease-in-out infinite alternate; }
+  html[data-efectos="todos"] .tr-carrera { animation: tr-corre var(--ronda); }
+  html[data-efectos="todos"] .tr-carrera .oso { animation: tr-salta var(--ronda); }
+  html[data-efectos="todos"] .tr-carrera .oso-chico .oso-ojos { animation: tr-mirada var(--ronda); }
+  html[data-efectos="todos"] .tr-carrera .oso-saluda { animation: tr-sigue var(--ronda); }
+  html[data-efectos="todos"] .tr-carrera .tr-pie-i { animation: tr-paso-i var(--ronda); }
+  html[data-efectos="todos"] .tr-carrera .tr-pie-d { animation: tr-paso-d var(--ronda); }
+  html[data-efectos="todos"] .tr-huella { animation: tr-pisada var(--ronda); }
+  html[data-efectos="todos"] .tr-h2 { animation-delay: 0.89s; }
+  html[data-efectos="todos"] .tr-bola { animation: tr-lanzar var(--pelota); }
+  html[data-efectos="todos"] .tr-muneco { animation: tr-gorro var(--pelota); }
+  html[data-efectos="todos"] .tr-polvo { animation: tr-copos var(--pelota); }
+  html[data-efectos="todos"] .tr-refugio[data-actividad="nieve"] .oso-saluda { animation: tr-tira var(--pelota); }
+}
 html[data-efectos="todos"] :is(.tr-refugio[data-actividad="fogata"], .oso-pose-duerme, .oso-pose-duermen) .oso {
   animation: tr-respira calc(var(--t-accion) * 0.85) ease-in-out infinite;
 }
@@ -6563,7 +6594,6 @@ html[data-efectos="todos"] :is(.tr-refugio[data-actividad="fogata"], .oso-pose-d
 html[data-efectos="todos"] :is(.tr-refugio[data-actividad="lectura"], .oso-pose-lee) .oso {
   animation: tr-leer var(--t-accion) ease-in-out infinite;
 }
-html[data-efectos="todos"] .tr-refugio[data-actividad="merienda"] .oso-chico,
 html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var(--t-accion) ease-in-out infinite; }
 @keyframes tr-navega {
   0% { transform: translate(-22px, 0); }
@@ -6572,7 +6602,114 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
   75% { transform: translate(32px, 1px); }
   100% { transform: translate(50px, 0); }
 }
-@keyframes tr-sorbo { 0%, 40%, 85%, 100% { transform: none; } 55%, 67% { transform: translate(-2px, -5px) rotate(-9deg); } }
+/* El café, la huerta y la merienda solo se montan durante su turno. */
+.tr-bostezo, .tr-estira, .tr-pez { opacity: 0; }
+.tr-estira { --pelo: var(--oso-apagado); }
+.tr-abrazo { --pelo: var(--oso-pelo); }
+.tr-despertar, .tr-bostezo, .tr-estira, .tr-ala, .tr-carino, .tr-abrazo, .tr-jardinero,
+.tr-regadera, .tr-pez, .tr-hoja-puerta, .tr-ave { transform-box: fill-box; transform-origin: center bottom; }
+.tr-ala, .tr-regadera { transform-origin: right center; }
+.tr-abrazo { transform-origin: left center; }
+.tr-hoja-puerta { transform-origin: left center; transform: scaleX(0.2); }
+.tr-refugio[data-casa="cabana"] { --umbral: 58px; }
+.tr-refugio[data-casa="mirador"] { --umbral: 66px; }
+.tr-refugio[data-casa="observatorio"] { --umbral: 65px; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] .tr-despertar { animation: tr-estiron var(--ronda); }
+  html[data-efectos="todos"] .tr-despertar .oso-mameluco .oso-ojos { animation: tr-sigue-ave var(--ronda); }
+  html[data-efectos="todos"] .tr-bostezo { animation: tr-bostezo var(--ronda); }
+  html[data-efectos="todos"] .tr-estira { animation: tr-brazos var(--ronda); }
+  html[data-efectos="todos"] .tr-taza { animation: tr-sorbo var(--ronda); }
+  html[data-efectos="todos"] .tr-ave { animation: tr-visita var(--ronda); }
+  html[data-efectos="todos"] .tr-ala { animation: tr-ala calc(var(--t-gesto) * 0.1) ease-in-out infinite alternate; }
+  /* Al aparecer el mapa, la semilla ya está en la mano. */
+  html[data-efectos="todos"] .tr-refugio[data-actividad="siembra"] { --huerta: var(--ronda) -5.84s; }
+  html[data-efectos="todos"] .tr-jardinero { animation: tr-visita-huerto var(--huerta); }
+  html[data-efectos="todos"] .tr-hoja-puerta { animation: tr-puerta var(--huerta); }
+  html[data-efectos="todos"] .tr-jardinero .tr-pie-i { animation: tr-pasos var(--huerta); }
+  html[data-efectos="todos"] .tr-jardinero .tr-pie-d { animation: tr-pasos var(--ronda) -5.48s; }
+  html[data-efectos="todos"] .tr-jardinero .oso-saluda { animation: tr-hola var(--huerta); }
+  html[data-efectos="todos"] .tr-semilla { animation: tr-sembrar var(--huerta); }
+  html[data-efectos="todos"] .tr-regadera { animation: tr-regadera var(--pelota); }
+  html[data-efectos="todos"] .tr-riega { animation: tr-chorro calc(var(--t-gesto) * 0.5) linear infinite; }
+  html[data-efectos="todos"] .tr-pez { animation: tr-pez var(--pelota); }
+  html[data-efectos="todos"] .tr-corcho { animation: tr-pica var(--pelota); }
+  html[data-efectos="todos"] .tr-refugio[data-actividad="pesca"] .oso { animation: tr-curioso var(--pelota); }
+  html[data-efectos="todos"] .tr-refugio[data-actividad="merienda"] .oso-chico { animation: tr-acerca var(--ronda); }
+  html[data-efectos="todos"] .tr-refugio[data-actividad="merienda"] .oso-grande { animation: tr-inclina var(--ronda); }
+  html[data-efectos="todos"] .tr-abrazo { animation: tr-abrazo var(--ronda); }
+  html[data-efectos="todos"] .tr-carino { animation: tr-carino var(--ronda); }
+}
+@keyframes tr-estiron {
+  0%, 9%, 30%, 59%, 94%, 100% { transform: none; }
+  12% { transform: scaleY(0.93); }
+  17%, 23% { transform: scaleY(1.07) rotate(-3deg); }
+  41% { transform: rotate(-6deg); }
+  72% { transform: rotate(4deg); }
+}
+@keyframes tr-sigue-ave {
+  0%, 10%, 27%, 77%, 100% { transform: none; }
+  14%, 23% { transform: scaleY(0.08); }
+  36%, 45% { transform: translate(-1.3px, -0.3px); }
+  53% { transform: translateY(-1.1px); }
+  67%, 70% { transform: translate(1.3px, -0.9px); }
+}
+@keyframes tr-bostezo { 0%, 12%, 25%, 100% { opacity: 0; transform: scale(0.1); } 16%, 21% { opacity: 1; transform: none; } }
+@keyframes tr-brazos { 0%, 12%, 27%, 100% { opacity: 0; transform: scale(0.58, 0.1); } 16%, 23% { opacity: 1; transform: none; } }
+@keyframes tr-sorbo {
+  0%, 4%, 34%, 79%, 100% { transform: none; }
+  10%, 27% { transform: translateY(9px); }
+  85%, 91% { transform: translate(-2px, -5px) rotate(-9deg); }
+}
+@keyframes tr-visita {
+  0%, 21% { opacity: 0; transform: translate(0, -23px); }
+  30%, 44% { opacity: 1; transform: none; }
+  55% { transform: translate(26px, -22px); }
+  67% { opacity: 1; transform: translate(45px, -17px); }
+  75%, 100% { opacity: 0; transform: translate(56px, -22px); }
+}
+@keyframes tr-ala { to { transform: scaleY(-0.68); } }
+@keyframes tr-puerta { 0%, 6%, 95%, 100% { transform: none; } 12%, 88% { transform: scaleX(0.14); } }
+@keyframes tr-visita-huerto {
+  0%, 10%, 90%, 100% { transform: translate(var(--umbral), -3px) scale(0.36); opacity: 0; }
+  15%, 85% { transform: translate(var(--umbral), 0) scale(0.49); opacity: 1; }
+  25%, 75% { transform: translate(35px, 5px) scale(0.85); }
+  41%, 61% { transform: none; }
+  49%, 54% { transform: rotate(-8deg) scaleY(0.9); }
+}
+@keyframes tr-pasos {
+  14%, 20%, 26%, 32%, 38%, 62%, 68%, 74%, 80%, 86% { transform: none; }
+  17%, 23%, 29%, 35%, 65%, 71%, 77%, 83% { transform: translateY(-2.8px); }
+}
+@keyframes tr-hola {
+  0%, 40%, 65%, 100% { transform: rotate(63deg); }
+  19%, 26%, 59%, 75% { transform: rotate(-20deg); }
+  22%, 30%, 57%, 79% { transform: rotate(16deg); }
+}
+@keyframes tr-sembrar {
+  0%, 48% { opacity: 0; transform: translate(6px, 4px); }
+  50% { opacity: 1; transform: translate(5px, 2px); }
+  54% { opacity: 1; transform: translate(-2px, 8px); }
+  57%, 100% { opacity: 0; transform: translate(-2px, 12px); }
+}
+@keyframes tr-regadera { 0%, 100% { transform: rotate(-4deg); } 40%, 70% { transform: rotate(-11deg); } }
+@keyframes tr-chorro { 0% { transform: translateY(1px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translate(-5px, 10px); opacity: 0; } }
+@keyframes tr-pica { 0%, 25%, 52%, 100% { transform: none; } 31%, 42% { transform: translateY(4px); } 36% { transform: translateY(-2px); } }
+@keyframes tr-pez {
+  0%, 31% { opacity: 0; transform: translate(-3px, 4px) rotate(-25deg); }
+  35% { opacity: 1; }
+  43% { opacity: 1; transform: translate(6px, -13px) rotate(-9deg); }
+  50%, 100% { opacity: 0; transform: translate(10px, 4px) rotate(55deg); }
+}
+@keyframes tr-acerca { 0%, 18%, 68%, 100% { transform: none; } 32%, 57% { transform: translateX(-2px) rotate(-4deg); } }
+@keyframes tr-inclina { 0%, 19%, 68%, 100% { transform: none; } 35%, 55% { transform: rotate(4deg); } }
+@keyframes tr-abrazo { 0%, 22%, 65%, 100% { transform: scaleX(0.4); } 36%, 53% { transform: rotate(7deg); } }
+@keyframes tr-carino {
+  0%, 29% { opacity: 0; transform: scale(0.25); }
+  37% { opacity: 1; transform: translateY(-2px); }
+  48% { opacity: 1; transform: translateY(-4px) scale(1.13); }
+  61%, 100% { opacity: 0; transform: translateY(-12px) scale(0.85); }
+}
 @keyframes tr-hoja { 0%, 63%, 85%, 100% { opacity: 0; transform: none; } 65% { opacity: 0.9; } 79%, 84% { transform: scale(-1, 1.07) skewY(9deg); opacity: 0.96; } }
 @keyframes tr-llama {
   0% { transform: scale(0.85, 0.73) skewX(6deg); }
@@ -6582,15 +6719,68 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
 }
 @keyframes tr-cubrir { from { transform: rotate(-3deg); } to { transform: rotate(6deg); } }
 @keyframes tr-charco { from { transform: scale(0.53, 0.55); opacity: 1; } to { transform: scale(1.2); opacity: 0; } }
+@keyframes tr-alas { to { transform: scaleX(0.29); } }
 @keyframes tr-vuelo {
-  0%, 100% { transform: translate(-19px, -9px) rotate(-22deg); }
-  26% { transform: translate(8px, -3px) rotate(19deg); }
-  40% { transform: translate(12px, 8px) rotate(-23deg); }
-  52%, 66% { transform: translate(1px, 16px); }
-  60% { transform: translate(1px, 16px) scaleX(0.6); }
-  81% { transform: translate(5px, -4px) rotate(28deg); }
+  0%, 100% { transform: translate(4px, -1px) rotate(-14deg); }
+  10% { transform: translate(-8px, -9px) rotate(-30deg); }
+  23% { transform: translate(-28px, -4px) rotate(-12deg); }
+  32% { transform: translate(-44px, -9px) rotate(-25deg); }
+  42%, 49% { transform: translate(-47px, 25px) rotate(17deg) scale(0.77); }
+  55% { transform: translate(-44px, -6px) rotate(30deg); }
+  67% { transform: translate(-11px, -8px) rotate(23deg); }
+  79% { transform: translate(3px, -4px) rotate(-13deg); }
+  90% { transform: translate(11px, 6px) rotate(19deg) scale(0.76); }
 }
-@keyframes tr-sigue { 0%, 100% { transform: rotate(-11deg); } 24%, 39% { transform: rotate(20deg); } 50%, 68% { transform: rotate(-3deg); } }
+@keyframes tr-corre {
+  0%, 12%, 88%, 100% { transform: translateX(6px); }
+  40%, 56% { transform: translateX(-12px); }
+  67%, 73% { transform: translateX(-8px); }
+}
+@keyframes tr-salta {
+  0%, 12%, 21%, 30%, 39%, 54%, 64%, 74%, 81%, 89%, 100% { transform: none; }
+  16%, 25%, 34% { transform: translateY(-2px) rotate(-7deg); }
+  46% { transform: scaleY(0.89) rotate(-4deg); }
+  60%, 78%, 85% { transform: translateY(-2px) rotate(6deg); }
+  66% { transform: rotate(16deg) scaleY(0.79); }
+  69% { transform: rotate(-6deg); }
+  93% { transform: translateY(-3px) rotate(7deg); }
+}
+@keyframes tr-mirada {
+  0%, 6%, 59%, 89%, 100% { transform: translate(0.85px, -0.7px); }
+  17%, 35%, 54% { transform: translate(-1px, -0.8px); }
+  42%, 49% { transform: translate(-1px, 0.8px); }
+  65%, 68% { transform: translateY(0.6px) scaleY(0.08); }
+}
+@keyframes tr-paso-i {
+  12%, 21%, 30%, 39%, 64%, 73%, 81%, 89% { transform: none; }
+  16%, 34%, 77% { transform: translate(-2px, -2px); }
+  68% { transform: translate(-3px, -2px); }
+}
+@keyframes tr-paso-d {
+  21%, 30%, 56%, 64%, 81%, 89% { transform: none; }
+  25%, 60%, 85% { transform: translate(2px, -2px); }
+}
+@keyframes tr-pisada { 0%, 22%, 55%, 100% { opacity: 0; } 27%, 42% { opacity: 0.65; } }
+@keyframes tr-sigue {
+  0%, 12%, 57%, 67%, 85%, 100% { transform: rotate(-10deg); }
+  17%, 39%, 74% { transform: rotate(31deg); }
+  50%, 64%, 93% { transform: rotate(-31deg); }
+}
+@keyframes tr-lanzar {
+  0%, 22%, 100% { transform: none; opacity: 1; }
+  26% { transform: translate(1px, 4px); animation-timing-function: ease-out; }
+  39% { transform: translate(13px, -31px); animation-timing-function: ease-in; }
+  45% { transform: translate(20px, -23px); opacity: 1; }
+  46%, 83% { transform: translate(20px, -20px) scale(0.2); opacity: 0; }
+  88% { transform: translateY(3px) scale(0.2); opacity: 0; }
+}
+@keyframes tr-gorro { 0%, 45%, 57%, 100% { transform: none; } 47% { transform: rotate(7deg) scaleY(0.91); } 51% { transform: rotate(-3deg); } }
+@keyframes tr-copos {
+  0%, 45% { opacity: 0; transform: scale(0.1); }
+  49% { opacity: 1; transform: translateY(-5px); }
+  60%, 100% { opacity: 0; transform: translateY(8px) scale(1.6); }
+}
+@keyframes tr-tira { 0%, 22%, 38%, 100% { transform: none; } 26% { transform: rotate(16deg); } 31% { transform: rotate(-24deg); } }
 @keyframes tr-respira { 0%, 100% { transform: none; } 44% { transform: scale(1.017, 0.957) rotate(-2deg); } }
 @keyframes tr-leer { 0%, 72%, 100% { transform: none; } 38% { transform: rotate(3deg); } 80% { transform: scaleY(0.98); } }
 @keyframes tr-curioso { 0%, 18%, 72%, 100% { transform: none; } 27%, 56% { transform: rotate(-5deg); } }

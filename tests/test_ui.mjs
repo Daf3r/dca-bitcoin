@@ -277,6 +277,7 @@ const PESOS = [
   ['campamento 69: los osos pro', 30],
   ['campamento 71: pulido de las pestañas', 90],
   ['campamento 72: la sierra acelerada', 15],
+  ['campamento 78: días en la orilla', 18],
   ['campamento 83: mapa de metas', 18],
   ['campamento 84: álbum del valle', 40],
   ['campamento E: el precio, a su ritmo', 20], // 50 comprobaciones (medido el 25 nov 2026: 15 s)
@@ -11565,6 +11566,85 @@ try {
     } finally {
       mil.parar();
     }
+  });
+
+  // ---------------------------------------------------------------- campamento 78: días en la orilla
+  await bloque(async () => {
+    const srv = await servidor('orilla');
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, ADMIN, { pestanas: true, reducedMotion: 'no-preference' }, () => {
+        localStorage.setItem('libro.dia', '2026-02-18');
+        localStorage.setItem('libro.avisos.preguntado', '1');
+      });
+      for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(350); }
+      const ver = async (dia, hora, nombre) => {
+        await p.evaluate(([d, h]) => {
+          localStorage.setItem('libro.dia', d);
+          window.libroCielo.fijarHora(h);
+          document.querySelector('.tr-valle').scrollIntoView({ block: 'center', behavior: 'instant' });
+        }, [dia, hora]);
+        await p.waitForSelector(`.tr-valle[data-visible] #t-refugio[data-actividad="${nombre}"] .tr-escena`, { timeout: 5000 });
+        eq(await p.locator('.tr-escena').count(), 1, `78 · ${dia} a las ${hora}, escena única de ${nombre}`);
+      };
+      const escena = p.locator('.tr-escena');
+      const animaciones = () => escena.evaluate((e) => e.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').map((a) => a.animationName));
+      await p.evaluate(() => window.libroEfectos.fijar('todos'));
+      await ver('2026-02-18', 12, 'mariposa');
+      const juegos = await animaciones();
+      ok(['tr-corre', 'tr-paso-i', 'tr-paso-d', 'tr-mirada', 'tr-salta', 'tr-vuelo', 'tr-pisada'].every((n) => juegos.includes(n)), '78 · corre detrás de la mariposa, deja huellas y tropieza');
+      ok(await escena.evaluate((e) => {
+        const linea = e.getAnimations({ subtree: true });
+        for (const a of linea) a.pause();
+        const caja = (s) => e.querySelector(s).getBoundingClientRect();
+        const cerca = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        for (let t = 0; t < 12000; t += 100) {
+          for (const a of linea) a.currentTime = t;
+          if (cerca(caja('.tr-aleteo'), caja('.oso-ojos')) || cerca(caja('.tr-carrera'), caja('.tr-muro'))) return false;
+        }
+        return true;
+      }), '78 · los ojos quedan libres y el osezno se detiene antes de la casa durante toda la vuelta');
+      await ver('2026-02-16', 6, 'cafe');
+      const despierta = await animaciones();
+      ok(['tr-sigue-ave', 'tr-estiron', 'tr-bostezo', 'tr-sorbo'].every((n) => despierta.includes(n)), '78 · sigue al ave con los ojos después del bostezo');
+      await ver('2026-02-16', 12, 'siembra');
+      ok(await escena.evaluate((e) => {
+        const linea = e.getAnimations({ subtree: true });
+        const caja = (s) => e.querySelector(s).getBoundingClientRect();
+        const centro = (c) => c.left + c.width / 2;
+        const puerta = caja('.tr-puerta'), lote = caja('.tr-semilla'), patio = e.getBoundingClientRect();
+        const pasos = linea.find((a) => a.animationName === 'tr-visita-huerto');
+        const inicio = pasos.effect.getTiming().delay;
+        for (const a of linea) a.pause();
+        let previo, llego = false, casa = 0;
+        for (let t = 0; t <= 12000; t += 100) {
+          for (const a of linea) a.currentTime = (t + inicio + 12000) % 12000;
+          const oso = caja('.tr-jardinero'), x = centro(oso);
+          if ((previo && Math.abs(x - previo) > puerta.width / 3) || oso.bottom > patio.bottom + 1) return false;
+          if (t === 1800 || t === 10200) casa += Number(Math.abs(x - centro(puerta)) < puerta.width / 3);
+          if (Math.abs(x - centro(lote)) < 2 * puerta.width) llego = true;
+          previo = x;
+        }
+        return llego && casa === 2;
+      }), '78 · el jardinero sale por la puerta, se acerca a la maceta y regresa sin saltos de posición');
+      await ver('2026-02-17', 12, 'riego');
+      await ver('2026-02-18', 12, 'mariposa');
+      await ver('2026-02-19', 12, 'pesca');
+      await ver('2026-02-19', 17.8, 'merienda');
+      ok((await animaciones()).includes('tr-abrazo'), '78 · abrazo antes de compartir el pan');
+      await ver('2026-02-22', 12, 'lectura');
+      await ver('2026-07-10', 15, 'lluvia');
+      await ver('2026-12-24', 12, 'nieve');
+      ok((await animaciones()).includes('tr-lanzar') && await escena.locator('.tr-muneco').count() === 1, '78 · la mañana de Navidad juega con una bola de nieve');
+      await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+      await p.waitForSelector('.tr-valle:not([data-visible])');
+      eq(await animaciones(), [], '78 · fuera de pantalla se detiene la partida');
+      await p.evaluate(() => window.libroEfectos.fijar('esenciales'));
+      await ver('2026-12-24', 22, 'fogata');
+      await ver('2026-02-18', 12, 'mariposa');
+      eq(await animaciones(), [], '78 · con efectos esenciales conserva al oso, sin la carrera');
+      eq(consola, [], '78 · cambio de hora, de día y de fiesta sin errores');
+      await ctx.close();
+    } finally { srv.parar(); }
   });
 
   // ---------------------------------------------------------------- campamento 83: mapa de metas y ritmo de ahorro

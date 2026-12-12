@@ -1,7 +1,7 @@
 """Servidor Flask local para las pruebas de navegador: base temporal, exchanges simulados y sin red.
 
 Uso: python tests/servidor_prueba.py PUERTO [ESCENARIO]
-Escenarios: hoy (1 compra), bonito (saldo capicúa), cero (vendió todo), aniv (hoy es el aniversario de su primera compra), taldia (hoy hace un año llegó a 1M), eco (80 semanas), dos, tres, medio (532,702 sats: cima 1M), nueve, anio (≈1 año de compras semanales), largo, ballena,
+Escenarios: hoy (1 compra), bonito (saldo capicúa), cero (vendió todo), aniv (hoy es el aniversario de su primera compra), taldia (hoy hace un año llegó a 1M), eco (80 semanas), dos, tres, orilla (825,000 sats), medio (532,702 sats: cima 1M), nueve, anio (≈1 año de compras semanales), largo, ballena,
 milbtc (como ballena, con una compra de 600 BTC: más de 1,000 BTC, para probar las cifras más largas),
 mil (1,000 compras en casi seis años, con extras, ventas y traslados), miles o milesN (N compras realistas, 5,000 por defecto: rachas,
 huecos y más de la mitad extra amontonadas en las caídas, varias el mismo día; campamentos 57 y 58), vacio (sin compras), sinprecio,
@@ -207,6 +207,8 @@ elif esc == "tres":
     comprar(HOY - timedelta(days=17), 30.0)
     comprar(HOY - timedelta(days=10), 25.0)
     comprar(HOY - timedelta(days=3), 28.68, 36578)
+elif esc == "orilla":
+    comprar(HOY - timedelta(days=3), 412.5, 825_000)
 elif esc == "medio":  # (pulido de la tele) 532,702 sats, cima 1M: el saldo con el que el dueño vio «sats» sobre «Tú» en la tele
     for k, s in enumerate((38_000, 41_250, 36_900, 44_100, 39_800, 42_600, 37_700, 40_300, 43_900, 38_400, 41_000, 45_852, 42_900)):
         d = HOY - timedelta(days=3 + (12 - k) * 7)

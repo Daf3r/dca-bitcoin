@@ -49,7 +49,7 @@ const chispa = (x, y, r) => [[x, y - r], [x + r * 0.26, y - r * 0.26], [x + r, y
  * del cuerpo: va en `pl.aparte` (el brazo que saluda, que se mueve solo). `sueno`: de madrugada cierra los ojos y le salen sus zetas
  * (el que está despierto); `cumple`: el gorrito del grande en vez del gorro de Navidad. Devuelve { tono: [puntos…] }.
  */
-function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true, sueno = true, cumple = false, botas = false, orejas = false } = {}) {
+function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true, sueno = true, cumple = false, botas = false, orejas = false, corre = false } = {}) {
   const pl = { aparte: {} };
   const add = (tono, pts, a = pl) => sumar(a, tono, pts);
   const cab = (pts) => (cabeza ? girar(pts, cabeza) : pts);
@@ -59,6 +59,7 @@ function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true
   // En los primeros planos, el cuarto dato de la pieza identifica la oreja.
   // Su forro y su contorno giran juntos, desde la base junto a la sien.
   if (orejas) pl.orejas = [{}, {}];
+  if (corre) pl.pies = [{}, {}];
   const plano = (lado) => orejas && lado ? pl.orejas[lado < 0 ? 0 : 1] : pl;
   interior.forEach((pts, i) => add('hocico', cab(pts), plano(i ? 1 : -1)));
   for (const pts of cara.mejillas) add('hocico', cab(pts));
@@ -66,8 +67,11 @@ function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true
     for (const pts of BOTAS) add('palo', pts);
     for (const pts of SUELAS) add('rasgos', pts);
     for (const pts of LAZOS) add('hocico', pts);
-  } else for (const pts of detalles) add('hocico', pts);
-  for (const [tono, pts, gira, lado] of piezas) add(tono, gira ? cab(pts) : pts, plano(lado));
+  } else for (const pts of detalles) add('hocico', pts, corre ? pl.pies[pts[0][0] < 0 ? 0 : 1] : pl);
+  for (const [tono, pts, gira, lado, pata] of piezas) {
+    const pieza = corre && pata ? pl.pies[pata < 0 ? 0 : 1] : plano(lado);
+    add(tono, gira ? cab(pts) : pts, pieza);
+  }
   for (const [tono, pts] of ROPA[quien] || []) add(tono, pts);
   // En la lámina, los rombos se calan en el propio peto. El cuello y
   // el pañuelo de los otros dos se enseñan con el calendario.
@@ -130,7 +134,8 @@ function grupo(quien, pl, x = 0, y = 0, s = ESCALA[quien]) {
   }).join('');
   const orejas = (pl.orejas ?? []).map((o, i) => `<g class="oso-oreja oso-oreja-${i ? 'd' : 'i'}">${trazos(o)}</g>`).join('');
   const aparte = pl.aparte ? trazos(pl.aparte) : '';
-  return { svg: `<g class="oso oso-${quien}">${orejas}${trazos(pl)}${aparte ? `<g class="oso-saluda">${aparte}</g>` : ''}</g>`, pts: todos };
+  const pies = (pl.pies ?? []).map((pie, i) => `<g class="tr-pie-${i ? 'd' : 'i'}">${trazos(pie)}</g>`).join('');
+  return { svg: `<g class="oso oso-${quien}">${orejas}${trazos(pl)}${pies}${aparte ? `<g class="oso-saluda">${aparte}</g>` : ''}</g>`, pts: todos };
 }
 
 // (Campamento 28) Lo que se planta al lado, del lado de la sombra, y se enseña según el día: el paraguas de las tardes de lluvia y la
@@ -398,7 +403,19 @@ export function campistas(actividad) {
     grupo(quien, oso(quien, { sueno: false, ...opciones }), x, y, tam).svg;
   switch (actividad) {
     case 'cafe':
-      return enSitio('mameluco', 45, 67, 1.95, { cabeza: -6, ojos: 'feliz', manitas: false });
+      return `<g class="tr-despertar">${enSitio('mameluco', 45, 67, 1.95, { cabeza: -3, manitas: false })}
+        <ellipse class="tr-bostezo" cx="45" cy="49.2" rx="2.15" ry="2.4" fill="#512d31"/>
+        <g class="tr-estira"><path class="oso-medio" d="M35 57L26 47Q23 40 30 40L39 51Z"/>
+          <path class="oso-luz" d="M52 51L60 40Q67 38 65 45L55 57Z"/>
+          <path class="oso-hocico" d="M30 43a2.5 2.5 0 1 0-.1 0M65 43a2.5 2.5 0 1 0-.1 0"/></g></g>`;
+    case 'siembra':
+      return `<g class="tr-jardinero">${enSitio('chico', 44, 65, 1.66, {
+        cabeza: 8, corre: true, brazos: [{ ...SALUDO, aparte: true }, { de: HOMBRO.sombra, a: [-9, -8], lado: 'sombra' }],
+      })}</g>`;
+    case 'riego':
+      return enSitio('mameluco', 48, 66, 1.78, { cabeza: -12, ojos: 'abajo' });
+    case 'pesca':
+      return enSitio('grande', 50, 66, 1.82, { cabeza: -8, ojos: 'abajo' });
     case 'lectura':
       return `<g transform="translate(45 67) scale(1.93)">${POSES.lee({ sueno: false })[0].svg}</g>`;
     case 'lluvia':
@@ -407,10 +424,19 @@ export function campistas(actividad) {
       return enSitio('mameluco', 44, 65, 1.84, { cabeza: 13, ojos: 'dormido' })
         + enSitio('chico', 62, 68, 1.41, { cabeza: -16, ojos: 'dormido' });
     case 'merienda':
-      return enSitio('grande', 40, 64, 1.93, { cabeza: 10, ojos: 'feliz' })
-        + enSitio('chico', 62, 67, 1.44, { cabeza: -12, brazos: [{ de: HOMBRO.sombra, a: [-6.6, -5], lado: 'sombra' }] });
+      return enSitio('grande', 34, 64, 1.93, { cabeza: 10, ojos: 'feliz' })
+        + enSitio('chico', 60, 67, 1.44, { cabeza: -12, brazos: [{ de: HOMBRO.sombra, a: [-6.6, -5], lado: 'sombra' }] })
+        + `<path class="tr-abrazo oso-luz" d="M42 59Q54 62 58 57Q61 52 55 53Q51 56 42 54Z"/>`;
     case 'mariposa':
-      return enSitio('chico', 42, 67, 1.75, { cabeza: -13, brazos: [{ ...SALUDO, aparte: true }] });
+      return `<g class="tr-carrera">
+        <ellipse class="tr-sombra" cx="42" cy="68" rx="13" ry="3"/>
+        ${enSitio('chico', 42, 66.5, 1.67, {
+          cabeza: -6, orejas: true, corre: true,
+          brazos: [{ ...SALUDO, aparte: true }, { de: HOMBRO.sombra, a: [-7.9, -6.6], lado: 'sombra' }],
+        })}
+      </g>`;
+    case 'nieve':
+      return enSitio('mameluco', 22, 65, 1.62, { ojos: 'feliz', cabeza: -8, brazos: [{ ...SALUDO, aparte: true }] });
     default:
       return '';
   }
