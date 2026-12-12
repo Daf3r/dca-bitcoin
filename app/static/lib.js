@@ -1886,8 +1886,9 @@ export function semanasManta(items, hoy = hoyISO()) {
   const primera = semana(compras.reduce((m, c) => (c.fecha < m ? c.fecha : m), compras[0].fecha));
   const actual = semana(hoy);
   const porSemana = new Map();
+  let dia = '', s = 0;
   for (const c of compras) {
-    const s = semana(c.fecha);
+    if (dia !== c.fecha) { dia = c.fecha; s = semana(dia); }
     const o = porSemana.get(s) ?? { sats: 0, n: 0, extra: false, nExtra: 0 };
     o.sats += c.sats; o.n++; if (c.extra) { o.extra = true; o.nExtra++; }
     porSemana.set(s, o);
@@ -2096,9 +2097,9 @@ export function nombreSemana(desde, hasta) {
  * El pasaporte: un sello por cada semana en que compraste algo (de la más vieja a la más nueva), con tu saldo y tu altitud (0 a 1) al
  * cerrar esa semana. `numero` es el lugar del sello en el pasaporte. Una semana sin sello no es una falta: no se enseña ni se cuenta.
  */
-export function sellosSemana(items, hoy = hoyISO()) {
+export function sellosSemana(items, hoy = hoyISO(), tejido = semanasManta(items, hoy)) {
   const cierre = cierresEnOrden(items);
-  return semanasManta(items, hoy).celdas.filter((c) => c.n).map((c, k) => {
+  return tejido.celdas.filter((c) => c.n).map((c, k) => {
     const saldo = cierre(c.hasta < hoy ? c.hasta : hoy);
     return { idx: c.idx, numero: k + 1, desde: c.desde, hasta: c.hasta, nombre: nombreSemana(c.desde, c.hasta), sats: c.sats, n: c.n, extra: c.extra, saldo, altitud: altitud(saldo, escalaMontana(saldo)) };
   });
@@ -2552,17 +2553,33 @@ export const DIBUJOS = [
  * y la partitura con 4 notas en su año.
  */
 export function dibujosListos(items, hoy = hoyISO()) {
-  const compras = (items ?? []).filter((c) => c.tipo !== 'venta');
-  if (!compras.length) return [];
-  const meses = new Set(compras.map((c) => c.fecha.slice(0, 7))).size;
-  const semanas = new Set(compras.map((c) => semana(c.fecha))).size;
+  // 147 · Para elegir la portada bastan los umbrales de cada obra.
+  // No construir todos los estratos ni calcular cada frecuencia musical.
+  const semanas = new Set();
+  let n = 0, primero = '', ultimo = '', anioNotas = '', notas = 0;
+  for (const c of items ?? []) {
+    if (c.tipo === 'venta') continue;
+    n++;
+    const mes = c.fecha.slice(0,7);
+    if (!primero || mes < primero) primero = mes;
+    if (mes > ultimo) ultimo = mes;
+    if (semanas.size < 4) semanas.add(semana(c.fecha));
+    if (c.precio > 0) {
+      const anio = c.fecha.slice(0,4);
+      if (anio > anioNotas) { anioNotas = anio; notas = 0; }
+      if (anio === anioNotas) notas++;
+    }
+  }
+  if (!n) return [];
+  // Los estratos incluyen los meses sin compras entre el primero y hoy.
+  const mesOrdinal = f => Number(f.slice(0,4))*12 + Number(f.slice(5,7));
   const listo = {
-    tronco: compras.length >= 3 && meses >= 2,
-    constelacion: compras.length >= 12,
-    torre: compras.length >= 3,
-    manta: semanas >= 4,
-    estratos: estratosMes(items, hoy).length >= 3,
-    partitura: (partitura(items).at(-1)?.notas.length ?? 0) >= 4,
+    tronco: n >= 3 && primero !== ultimo,
+    constelacion: n >= 12,
+    torre: n >= 3,
+    manta: semanas.size >= 4,
+    estratos: mesOrdinal(hoy) - mesOrdinal(primero) >= 2,
+    partitura: notas >= 4,
   };
   return DIBUJOS.filter((d) => listo[d.vh]);
 }
@@ -2638,8 +2655,7 @@ export function textoMesTronco(y, libro = false) {
  * a la del aniversario. Lo tejido son las semanas reales (las mismas celdas que `semanasManta`, con su tono); lo que falta es la
  * urdimbre aún sin tejer. `cols` es 13 (14 si el año del libro abarca 53 semanas).
  */
-export function mantaPrimerAnio(items, hoy = hoyISO()) {
-  const m = semanasManta(items, hoy);
+export function mantaPrimerAnio(items, hoy = hoyISO(), m = semanasManta(items, hoy)) {
   const total = Math.max(52, m.celdas.length);
   const cols = Math.ceil(total / 4);
   return { primer: true, cols, filas: 4, total: cols * 4, celdas: m.celdas, semanasConCompra: m.semanasConCompra, futuras: cols * 4 - m.celdas.length };

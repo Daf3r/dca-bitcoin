@@ -36,7 +36,7 @@ const parar = () => { pararMusica?.(); pararMusica = null; };
  * (Campamentos 57 y 58) La partitura dibuja figuras (`lib.figurasPartitura`: por días hasta 60 notas, si no por semanas; con
  * `anio: 'todos'`, `lib.figurasTodos`): `lista` son esas figuras, las que se tocan, se leen y suenan.
  */
-export function dibujoDe(vh, sel = null, { libro = vozLibro(), anio = anioPartitura } = {}) {
+export function dibujoDe(vh, sel = null, { libro = vozLibro(), anio = anioPartitura, tejido } = {}) {
   const hoy = hoyISO(), items = R.items, lb = libro;
   // Al recorrer la misma obra solo cambia la marca de selección. Conservar
   // sus agrupaciones hasta cambiar de vista, de año o de libro.
@@ -62,8 +62,8 @@ export function dibujoDe(vh, sel = null, { libro = vozLibro(), anio = anioPartit
     return obra({ tipo: vh, lista: fig.figuras, anios: as, anio: y, todos: false, fig, desc: textoPartitura(as, lb) }, sel => y ? dibujarPartitura(fig, { sel }) : '');
   }
   if (vh === 'manta') {
-    if (primerAnio(items, hoy)) { const m = mantaPrimerAnio(items, hoy); return obra({ tipo: 'manta', cols: m.cols, lista: m.celdas, desc: textoMantaPrimer(m, lb) }, sel => mantaPrimer(m, { sel })); }
-    const m = semanasManta(items, hoy);
+    if (primerAnio(items, hoy)) { const m = mantaPrimerAnio(items, hoy, tejido); return obra({ tipo: 'manta', cols: m.cols, lista: m.celdas, desc: textoMantaPrimer(m, lb) }, sel => mantaPrimer(m, { sel })); }
+    const m = tejido ?? semanasManta(items, hoy);
     return obra({ tipo: 'manta', cols: 52, lista: m.celdas, desc: textoManta(m, lb) }, sel => manta(m, { sel }));
   }
   const p = piedrasTorre(items);
@@ -164,7 +164,7 @@ function periodoElegido(d, i) {
 }
 
 /** El dibujo de la vista elegida con su texto, y el detalle de lo seleccionado. */
-function pintarObjeto(recorrer = false) {
+function pintarObjeto(recorrer = false, tejido) {
   parar();
   const anios = $('dh-anios');
   const lb = vozLibro();
@@ -187,7 +187,7 @@ function pintarObjeto(recorrer = false) {
     fig.hidden = esLinea;
     for (const b of $('dh-vistas').children) b.setAttribute('aria-pressed', String(b.dataset.vh === vista));
     if (esLinea) { datos = null; return; }
-    const d = dibujoDe(vista, seleccion);
+    const d = dibujoDe(vista, seleccion, {tejido});
     datos = d;
     $('dh-lienzo').innerHTML = d.svg;
     $('dh-desc').textContent = d.desc;
@@ -445,8 +445,8 @@ $('cert-ok').addEventListener('click', () => $('d-cert').close());
 const PAS_PASO = 24;
 let pasVisibles = PAS_PASO;
 let pasSellos = [];
-function pintarPasaporte() {
-  pasSellos = sellosSemana(R.items, hoyISO()).reverse();
+function pintarPasaporte(tejido) {
+  pasSellos = sellosSemana(R.items, hoyISO(), tejido).reverse();
   pasVisibles = PAS_PASO;
   $('dh-pas-caja').hidden = !pasSellos.length;
   cuenta('pasaporte', `${pasSellos.length} ${pasSellos.length === 1 ? 'semana' : 'semanas'}`);
@@ -591,11 +591,11 @@ export function verMedallas() {
 
 // (Campamento 20, 5a) El dibujo de hoy: una portada arriba de la historia con uno de los dibujos, el mismo todo el día, entre los que ya se
 // ven bien con los datos (`lib.objetoDeHoy`). Sin datos para ninguno, no sale. El dibujo aquí no se toca: «Verlo de cerca» lo abre abajo.
-function pintarHoy() {
+function pintarHoy(tejido) {
   const o = R.nCompras ? objetoDeHoy(R.items, hoyISO()) : null;
   $('dh-hoy').hidden = !o;
   if (!o) return;
-  const d = dibujoDe(o.vh);
+  const d = dibujoDe(o.vh, null, {tejido});
   // La misma obra puede estar abierta en la galería. Aislar sus
   // gradientes y recortes, incluso si la portada se pinta primero.
   $('dh-hoy-lienzo').innerHTML = d.svg.replaceAll('id="h-','id="hoy-h-').replaceAll('url(#h-', 'url(#hoy-h-');
@@ -1153,9 +1153,12 @@ export function pintarHistoria() {
   if (!R.nCompras) { parar(); datos = null; abrirAlbum([]); pintarCordillera([]); prepararMomentos([]); return; }
   prepararGaleria();
   seleccion = null;
-  pintarObjeto();
+  // 147 · Portada, galería y pasaporte comparten las semanas de este
+  // dibujo. Al cambiar de usuario, día o movimientos se calculan de nuevo.
+  const tejido = semanasManta(R.items, hoyISO());
+  pintarObjeto(false, tejido);
   requestAnimationFrame(centrarVista);
-  pintarHoy();
+  pintarHoy(tejido);
   const peli = hayPelicula();
   $('dh-peli').hidden = !peli;
   // (Campamento 29) La cabina del teleférico con los tres asomados: la película es «subir». Decorativa; el botón no cambia.
@@ -1181,7 +1184,7 @@ export function pintarHistoria() {
     li.title = textoSello(x);
     caja.append(li);
   }
-  pintarPasaporte();
+  pintarPasaporte(tejido);
   const { eventos, extrasOcultas } = historia(R, undefined, { libro: vozLibro(), cartas: S.capsulas });
   pintarCifras(eventos.find((e) => e.clase === 'primera')?.fecha, ganadas, ss.length);
   cuenta('linea', `${eventos.length} ${eventos.length === 1 ? 'momento' : 'momentos'}`);
