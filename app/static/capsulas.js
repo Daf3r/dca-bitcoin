@@ -105,20 +105,25 @@ function alternarCuando() {
   $('cap-etapa').disabled = cuando() !== 'etapa';
 }
 for (const r of document.querySelectorAll('input[name="cap-cuando"]')) r.addEventListener('change', alternarCuando);
-$('cap-nueva').addEventListener('click', () => {
+$('cap-nueva').addEventListener('click', () => escribirCarta());
+export function escribirCarta(etapa = null) {
+  if (!esAdmin()) return;
   $('cap-texto').value = '';
   $('cap-error').textContent = '';
   $('cap-fecha').min = mananaISO();
   $('cap-fecha').value = '';
   const sel = $('cap-etapa');
   sel.textContent = '';
-  for (const m of etapasFuturas(R.sats)) { const o = document.createElement('option'); o.value = String(m); o.textContent = m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`; sel.append(o); }
-  document.querySelector('input[name="cap-cuando"][value="fecha"]').checked = true;
+  const opciones = etapasFuturas(R.sats);
+  if (etapa != null && !opciones.includes(etapa)) opciones.push(etapa);
+  for (const m of opciones) { const o = document.createElement('option'); o.value = String(m); o.textContent = m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`; sel.append(o); }
+  if (etapa != null) sel.value = String(etapa);
+  document.querySelector(etapa == null ? 'input[name="cap-cuando"][value="fecha"]' : 'input[name="cap-cuando"][value="etapa"]').checked = true;
   alternarCuando();
   contar();
   dCap.showModal();
   $('cap-texto').focus();
-});
+}
 $('cap-cancelar').addEventListener('click', () => dCap.close());
 $('f-capsula').addEventListener('submit', async (e) => {
   e.preventDefault();

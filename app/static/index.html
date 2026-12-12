@@ -269,6 +269,10 @@
         <span class="tr-viajero" id="t-viajero"></span>
       </div>
       <span class="tr-esc" id="t-esc" aria-hidden="true"></span><p class="tr-pasos-t" id="t-pasos-t"></p></div>
+    <button id="t-ruta" type="button" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="3"/><path d="M9 18h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h2m4 2V2l7 3-7 3Z"/></svg>
+      Explorar metas
+    </button>
   </section>
 
   <!-- El Diario del Libro (campamento 15A): la portada de lo que pasó, para todos. diario.js la pinta. Va después de «Próxima etapa» (campamento 17). -->
@@ -1068,6 +1072,55 @@
   <!-- (Campamento 69) El historial: las novedades de antes, plegadas (las cinco anteriores). -->
   <details class="cam-antes" id="cam-antes"><summary>Novedades anteriores</summary><div id="cam-antes-c"></div></details>
   <div class="d-bot cam-bot"><button type="button" class="enlace" id="cam-oir" aria-pressed="false" hidden>Escuchar</button><button type="button" id="cam-ok" autofocus>Entendido</button></div>
+</dialog>
+
+<dialog id="d-ruta" aria-labelledby="ru-t">
+  <div class="an-cab">
+    <h2 id="ru-t">Mapa de metas</h2>
+    <button type="button" id="ru-cerrar" aria-label="Cerrar mapa" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div id="ru-contenido">
+    <div class="ru-controles">
+      <button type="button" id="ru-prev" aria-label="Meta anterior"></button>
+      <label for="ru-destino"><span id="ru-rango">Destino</span><select id="ru-destino" aria-label="Destino"></select></label>
+      <button type="button" id="ru-sig" aria-label="Meta siguiente"></button>
+    </div>
+    <div id="ru-paisaje" aria-hidden="true"></div>
+    <div class="ru-avance">
+      <b id="ru-pct"></b>
+      <span id="ru-saldo"></span>
+    </div>
+    <section class="ru-distancia" aria-labelledby="ru-cantidad">
+      <h3 id="ru-cantidad"></h3>
+      <div class="ru-unidades"><span id="ru-btc"></span><span id="ru-usd"></span></div>
+      <p id="ru-precio"></p>
+    </section>
+    <div id="ru-modos" role="group" aria-label="Ritmo de ahorro">
+      <button type="button" id="ru-real" aria-pressed="true">Ritmo actual</button>
+      <button type="button" id="ru-probar" aria-pressed="false">Simular aportes</button>
+    </div>
+    <div id="ru-ajustes" hidden>
+      <label for="ru-aporte">Aporte
+        <input type="number" inputmode="numeric" min="1" step="1" id="ru-aporte" autocomplete="off">
+      </label>
+      <label for="ru-unidad">Unidad
+        <select id="ru-unidad"><option value="sats">Sats</option><option value="usd">USD</option></select>
+      </label>
+      <label for="ru-cada">Frecuencia
+        <select id="ru-cada"><option value="mes">Mensual</option><option value="semana">Semanal</option><option value="dos-semanas">Cada 14 días</option></select>
+      </label>
+    </div>
+    <div id="ru-estimacion" role="status" aria-atomic="true">
+      <strong id="ru-llegada"></strong><p id="ru-razon"></p>
+    </div>
+    <p id="ru-supuesto"></p>
+    <button id="ru-carta" type="button" class="secundario" aria-haspopup="dialog" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+      Escribir para esta meta
+    </button>
+  </div>
 </dialog>
 
 <dialog id="d-cronista" aria-labelledby="cr-t" aria-describedby="cr-d">

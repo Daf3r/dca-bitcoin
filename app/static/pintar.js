@@ -1,5 +1,6 @@
 import { escalaFiesta, MS_FIESTA, aFecha, acentoDe, aniosDelLibro, aniversario, btc, cumpleHoy, eco, efemeride, enPupusas, lluviaEstrellas, numeroBonito, TEXTO_BONITO, cruzo1Btc, entero, etapaAnterior, etapaCelebrada, hayAurora, haceCuanto, hoyISO, hora, llevaTu, mesesDelLibro, nombreHito, primeraCompra, pct, rangoEtapa, resumen, numCorto, tramoEtapas, satsCorto, serieValor, tocaComprar, usd, usd0, usdSigno, usdSignoCorto, variacionAyer } from './lib.js';
 import { pintarAnillo } from './anillo.js';
+import { actualizarRuta } from './ruta.js';
 import { avisar } from './avisar.js';
 import { pintarFavicon } from './favicon.js';
 import { ico } from './iconos.js';
@@ -510,6 +511,7 @@ new IntersectionObserver(([entrada]) => {
 }).observe(valle);
 
 function pintarTramo() {
+  actualizarRuta();
   $('tramo').hidden = !S.cargado || (S.errorCarga && !R.n);
   const prog = progresoEtapa();
   const meta = R.etapa >= 1e8 ? nombreHito(R.etapa) : `${nombreHito(R.etapa)} sats`;
@@ -521,6 +523,7 @@ function pintarTramo() {
   const p = Math.max(0, Math.min(1, prog));
   requestAnimationFrame(() => pintarAnillo($('t-anillo-svg'), [{ clase: 'an-naranja', desde: 0, hasta: p }]));
   $('t-pct').textContent = `${p > 0 && p < 0.01 ? '<1' : Math.floor(p * 100)}%`;
+  $('t-anillo').title = `Avance desde ${entero(R.etapaPrev)} sats hasta ${meta}`;
   $('t-anillo').setAttribute('aria-label', `${vozLibro() ? 'El libro va' : 'Vas'} en ${(p * 100).toFixed(1)}% del camino a ${nombreHito(R.etapa)}${R.etapa >= 1e8 ? '' : ' sats'}`);
   // La escalerita del tramo (campamento 21): las etapas entre la última con sello y la siguiente; la que sigue se llena con el avance.
   const tr = tramoEtapas(R.sats), esc = $('t-esc');
@@ -543,6 +546,6 @@ function pintarTramo() {
   }
   pegado($('t-ritmo'), R.proyeccion
     ? `Al ritmo de los últimos 6 meses${R.nExtra ? `, sin contar ${vozLibro() ? 'las' : 'tus'} compras extra,` : ''} (${entero(R.satsMes)} sats al mes) ${vozLibro() ? 'se llega' : 'llegas'} en ${plazo(R.proyeccion)}.`
-    : R.n ? `${vozLibro() ? 'El libro va' : 'Vas'} en ${(prog * 100).toFixed(1)}% de este tramo.` : 'La primera etapa está en 100k sats.');
+    : R.n ? `${vozLibro() ? 'El libro va' : 'Vas'} en ${(prog * 100).toFixed(1)}% de esta etapa.` : 'La primera etapa está en 100k sats.');
 }
 export const plazo = (m) => (m < 1 ? 'menos de un mes' : `${Math.round(m)} ${Math.round(m) === 1 ? 'mes' : 'meses'}`);

@@ -3968,4 +3968,23 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   ok(L69.ordenTraslados({ id: -3, fecha: '2026-03-02', venta: true }, { id: 1, fecha: '2026-03-02' }) > 0 && L69.ordenTraslados({ id: -2, fecha: '2026-03-02' }, { id: 1, fecha: '2026-03-02' }) < 0,
     '(23) ordenTraslados: compras virtuales, anotados, ventas virtuales');
 }
+// La simulación es independiente del libro, del perfil y de la fase de la luna.
+{
+  const { distanciaMeta, simularAportes } = await import('../app/static/lib.js');
+  const d = distanciaMeta(750000, 1e6, 80000);
+  eq([d.falta, d.btc, d.dolares, d.avance], [250000, '0.00250000', 200, .75], 'metas: equivalencias exactas de la distancia');
+  eq(distanciaMeta(1e8, 1.25e8, null), { falta: 25000000, btc: '0.25000000', dolares: null, avance: .8 }, 'metas: la ruta sigue después de un bitcoin sin precio');
+  eq(distanciaMeta(1e6, 1e5, 89000).falta, 0, 'metas: nunca se informa una distancia negativa');
+  eq(simularAportes(250000, 50, 'usd', 80000, 'semana', '2026-02-01'), { aporte: 62500, n: 4, fecha: '2026-03-01' }, 'metas: cuatro semanas con precio fijo');
+  eq(simularAportes(20001, 10000, 'sats', null, 'dos-semanas', '2026-01-01'), { aporte: 10000, n: 3, fecha: '2026-02-12' }, 'metas: tres aportes quincenales de catorce días');
+  eq(simularAportes(5, 6, 'sats', null, 'mes', '2024-01-31').fecha, '2024-02-29', 'metas: un mes desde el 31 en año bisiesto');
+  eq(simularAportes(60, 1, 'sats', null, 'mes', '2026-02-01').fecha, '2031-02-01', 'metas: incluye cinco años');
+  eq(simularAportes(61, 1, 'sats', null, 'mes', '2026-02-01').fecha, null, 'metas: sin promesas a más de cinco años');
+  eq(simularAportes(10000, 1, 'usd', 78000, 'mes', '2026-02-01').aporte, 1282, 'metas: se trunca el aporte en sats completos, sin subirlo');
+  eq(simularAportes(10000, 25, 'usd', null, 'mes'), null, 'metas: los dólares necesitan un precio');
+  for (const x of [-100, 0, .1, NaN, Infinity, 1e24]) eq(simularAportes(35, x, 'sats', null, 'mes'), null, 'metas: se rechazan sats que no sean enteros positivos seguros');
+  eq(simularAportes(100, 1.234, 'usd', 75000, 'mes'), null, 'metas: dólares en centavos');
+  eq(simularAportes(100, 1, 'btc', 75000, 'mes'), null, 'metas: unidad desconocida');
+  eq(simularAportes(100, 10000, 'sats', 75000, 'día'), null, 'metas: periodo desconocido');
+}
 console.log(`OK ${n} comprobaciones`);

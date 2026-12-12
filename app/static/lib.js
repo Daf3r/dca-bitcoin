@@ -176,6 +176,46 @@ export function tramoEtapas(sats) {
   for (let m = etapaSiguiente(desde); Number.isFinite(m); m = etapaSiguiente(m)) { pasos.push(m); if (rangoEtapa(m) !== 'intermedia') break; }
   return { desde, hasta: pasos.at(-1), pasos, hechas: pasos.filter((m) => m <= sats).length };
 }
+
+/** Recorrido hacia una etapa, medido desde cero. No modifica la escalera
+ * contable. El precio es opcional y nunca determina los sats que faltan.
+ * @param {number} saldo @param {number} meta @param {number | null} precio
+ */
+export function distanciaMeta(saldo, meta, precio) {
+  const falta = Math.max(0, meta - saldo);
+  const cotiza = precio != null && Number.isFinite(precio) && precio > 0;
+  return {
+    falta, btc: btc(falta), dolares: cotiza ? falta / 1e8 * precio : null,
+    avance: meta > 0 ? Math.min(1, Math.max(0, saldo / meta)) : 0,
+  };
+}
+
+/** Un escenario hipotético con aportes vencidos. La primera aportación
+ * ocurre dentro de un periodo. En USD se trunca a sats enteros en cada
+ * compra. Se omite la fecha si supera los cinco años de la vista habitual.
+ * @param {number} falta @param {number} importe @param {string} unidad
+ * @param {number | null} precio @param {string} frecuencia @param {string} [hoy]
+ */
+export function simularAportes(falta, importe, unidad, precio, frecuencia, hoy = hoyISO()) {
+  if (!Number.isSafeInteger(falta) || falta < 0 || !Number.isFinite(importe) || importe <= 0) return null;
+  if (!['mes', 'semana', 'dos-semanas'].includes(frecuencia)) return null;
+  let aporte = importe;
+  if (unidad === 'usd') {
+    if (!precio || !Number.isFinite(precio) || precio <= 0 || Math.abs(importe * 100 - Math.round(importe * 100)) > .000001) return null;
+    aporte = Math.floor((Math.round(importe * 100) * 1e6) / precio);
+  } else if (unidad !== 'sats') return null;
+  if (!Number.isSafeInteger(aporte) || aporte <= 0) return null;
+  const n = Math.ceil(falta / aporte);
+  const dias = frecuencia === 'semana' ? 7 : 14;
+  const horizonte = sumarMeses(hoy, 60);
+  let fecha = null;
+  if (frecuencia === 'mes' && n <= 60) fecha = sumarMeses(hoy, n);
+  if (frecuencia !== 'mes' && n * dias <= 1830) {
+    const d = sumarDias(hoy, n * dias);
+    if (d <= horizonte) fecha = d;
+  }
+  return { aporte, n, fecha };
+}
 /**
  * Qué marcas de etapa caben en el sendero (campamento 21; «Para el arte de la montaña» en CLAUDE.md). Con las etapas más juntas y la
  * escala logarítmica, arriba quedarían pegadas. `marcas` = [{ m, p: {x, y} }] (las etapas que no son campamento, en orden), `campos` =

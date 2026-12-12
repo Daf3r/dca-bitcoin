@@ -277,6 +277,7 @@ const PESOS = [
   ['campamento 69: los osos pro', 30],
   ['campamento 71: pulido de las pestañas', 90],
   ['campamento 72: la sierra acelerada', 15],
+  ['campamento 83: mapa de metas', 18],
   ['campamento 84: álbum del valle', 40],
   ['campamento E: el precio, a su ritmo', 20], // 50 comprobaciones (medido el 25 nov 2026: 15 s)
   ['sin histórico de precios', 5], // 3 comprobaciones
@@ -11564,6 +11565,79 @@ try {
     } finally {
       mil.parar();
     }
+  });
+
+  // ---------------------------------------------------------------- campamento 83: mapa de metas y ritmo de ahorro
+  await bloque(async () => {
+    const sinAviso = () => localStorage.setItem('libro.avisos.preguntado', '1');
+    const ver = async (srv, quien, reducido = false) => {
+      const a = await entrar(navegador, srv, quien, { pestanas: true, reducedMotion: reducido ? 'reduce' : 'no-preference' }, sinAviso);
+      for (let k = 0; k < 3 && await a.p.locator('dialog[open]').count(); k++) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(350); }
+      await a.p.click('#t-ruta');
+      await a.p.waitForSelector('#ru-paisaje[data-visible] .ru-pos');
+      return a;
+    };
+    const srv = await servidor('medio');
+    try {
+      const { p, ctx, consola } = await ver(srv, ADMIN);
+      const libro = () => p.evaluate(async () => {
+        const { R, S } = await import(document.querySelector('link[rel=modulepreload][href^="/estado.js"]').href);
+        return [R.sats, R.etapa, R.nCompras, S.capsulas.length];
+      });
+      const antes = await libro();
+      eq(antes.slice(0, 2), [532702, 750000], '83 · usa los mismos sats y etapa del libro');
+      eq(await p.textContent('#ru-cantidad'), 'Faltan 217,298 sats', '83 · distancia exacta de la próxima etapa');
+      eq(await p.textContent('#ru-btc'), '0.00217298 BTC', '83 · ocho decimales para BTC');
+      eq(await p.textContent('#ru-pct'), '71% de la meta', '83 · fracción sobre el total elegido');
+      ok((await p.textContent('#ru-usd')).includes('$') && (await p.textContent('#ru-precio')).includes('Coinbase'), '83 · precio y fuente');
+      const punto = await p.getAttribute('.ru-pos', 'transform');
+      await p.click('#ru-sig');
+      ok(await p.getAttribute('.ru-pos', 'transform') !== punto && await p.inputValue('#ru-destino') === '1000000', '83 · el marcador se mueve al elegir otra meta');
+      await p.selectOption('#ru-destino', '125000000');
+      eq(await p.getAttribute('#ru-paisaje', 'data-nivel'), 'cima', '83 · continúa más allá de 1 BTC');
+      await p.click('#ru-carta');
+      eq([await p.inputValue('#cap-etapa'), await p.isChecked('[name=cap-cuando][value=etapa]')], ['125000000', true], '83 · una carta preselecciona el destino aunque esté lejos');
+      await p.click('#cap-cancelar');
+      ok(await p.isVisible('#d-ruta') && await p.evaluate(() => document.activeElement?.id === 'ru-carta'), '83 · cancelar la carta vuelve al mapa');
+      await p.selectOption('#ru-destino', '750000');
+      await p.click('#ru-probar');
+      await p.fill('#ru-aporte', '100000');
+      await p.selectOption('#ru-cada', 'dos-semanas');
+      eq(await p.textContent('#ru-razon'), '100,000 sats cada 14 días · 3 aportes en total.', '83 · no redondea hacia abajo el último aporte');
+      await p.selectOption('#ru-unidad', 'usd');
+      eq(await p.inputValue('#ru-aporte'), '', '83 · al cambiar la unidad no se mezclan importes');
+      await p.fill('#ru-aporte', '0');
+      eq(await p.textContent('#ru-llegada'), 'Elige un aporte', '83 · entrada inválida sin cálculo');
+      await p.fill('#ru-aporte', '50');
+      ok((await p.textContent('#ru-razon')).includes('4 aportes') && /Precio fijo/.test(await p.textContent('#ru-supuesto')), '83 · se indican los supuestos del escenario en dólares');
+      await p.click('#ru-real');
+      ok(!await p.isVisible('#ru-aporte') && (await p.textContent('#ru-supuesto')).includes('182 días'), '83 · regreso al ritmo del libro');
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(() => document.activeElement?.id === 't-ruta' && !document.querySelector('#ru-paisaje svg'));
+      eq(await libro(), antes, '83 · la simulación y la carta cancelada dejan intactos compras, saldo, etapa y cartas');
+      eq(consola, [], '83 · sin errores en el mapa');
+      await ctx.close();
+      const l = await ver(srv, LECTOR, true);
+      await l.p.setViewportSize({ width: 320, height: 568 });
+      await l.p.evaluate(() => { window.libroAcc.fijarLetra('muy-grande'); window.libroAcc.fijarContraste('alto'); });
+      await l.p.click('#ru-probar');
+      ok(!await l.p.isVisible('#ru-carta'), '83 · quien solo lee no puede sellar cartas');
+      ok(!/\b(tu|tus|tienes|compraste|llegas)\b/i.test(await l.p.innerText('#ru-contenido')), '83 · la cuenta de lectura mantiene la voz del libro');
+      eq(await l.p.evaluate(() => { const el = document.getElementById('ru-contenido'); return [el.scrollWidth - el.clientWidth, el.getAnimations({ subtree: true }).length]; }), [0, 0], '83 · sin desbordes ni movimiento a 320 px con letra máxima');
+      await l.ctx.close();
+    } finally { srv.parar(); }
+    const sin = await servidor('sinprecio');
+    try {
+      const { p, ctx } = await ver(sin, ADMIN, true);
+      eq(await p.textContent('#ru-usd'), 'Sin precio en USD', '83 · sin cotización no se inventan dólares');
+      await p.click('#ru-probar');
+      await p.selectOption('#ru-unidad', 'usd');
+      eq(await p.textContent('#ru-llegada'), 'Dólares sin cotización', '83 · explica la limitación al simular');
+      await p.selectOption('#ru-unidad', 'sats');
+      await p.fill('#ru-aporte', '1');
+      eq(await p.textContent('#ru-llegada'), 'Más de cinco años', '83 · se puede simular en sats sin red y sin fecha falsa');
+      await ctx.close();
+    } finally { sin.parar(); }
   });
 
   // ---------------------------------------------------------------- campamento 84: álbum del valle, cronista y día de la película

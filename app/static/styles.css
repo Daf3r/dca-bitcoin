@@ -7159,3 +7159,116 @@ html[data-tema="oscuro"] #an-menu button[aria-selected="true"] svg, html:not([da
   #an-nota svg { width: 32pt; height: 32pt; }
   #an-nota { margin-top: 8pt; }
 }
+
+/* 83 · Mapa de metas */
+#t-ruta, #ru-carta {
+  display: flex; align-items: center; justify-content: center; gap: 9px; grid-column: 1/-1;
+  padding: 11px 16px; border: 1px solid var(--s3); color: var(--txt); background: var(--s2);
+  font: 650 .96rem/1.35 var(--sans); border-radius: 14px; margin-top: 17px; min-height: 46px;
+}
+#t-ruta svg, #ru-carta svg {
+  flex: none; fill: none; stroke: var(--naranja-txt); stroke-width: 1.95; stroke-linecap: round; stroke-linejoin: round; width: 22px; height: 22px;
+}
+#t-ruta::after, .ru-controles button::after {
+  content: ""; width: 10px; height: 10px; display: block; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg);
+}
+#t-ruta::after { margin-left: auto; color: var(--txt2); }
+#d-ruta { width: min(43rem, calc(100vw - 24px)); padding: 0; max-height: 93dvh; overflow: hidden; }
+#d-ruta[open] { display: flex; flex-direction: column; }
+:is(#d-ruta, #d-capsula)::backdrop { backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2); }
+#ru-contenido { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 0 clamp(14px, 3vw, 24px) 24px; }
+#ru-cerrar { background: transparent; border-radius: 50%; }
+.ru-controles { display: grid; align-items: center; grid-template-columns: 44px minmax(0,1fr) 44px; padding: 14px 0 12px; }
+.ru-controles button {
+  border-radius: 50%; background: var(--s2); color: var(--txt); padding: 0; width: 44px; height: 44px; display: grid; place-items: center;
+  border: 1px solid var(--s3);
+}
+#ru-prev::after { transform: rotate(-135deg); margin-right: -4px; }
+#ru-sig::after { margin-left: -4px; }
+.ru-controles label { text-align: center; font-size: .8rem; color: var(--txt2); font-weight: 560; }
+#ru-destino {
+  appearance: auto; width: fit-content; max-width: 100%; min-height: 44px; display: block; margin: 0 auto; border: 0;
+  background: var(--s1); color: var(--txt); padding: 0 4px; font: 700 1.84rem/1.2 var(--sans);
+  text-align: center; text-align-last: center; font-variant-numeric: tabular-nums;
+}
+#ru-destino option { font-size: 1rem; }
+#ru-paisaje {
+  --ru-lejos: #91b4b0; --ru-roca: #497f88; --ru-luz: #e9b379; --ru-oscura: #285d72;
+  --ru-prado: #9bc361; --ru-colina: #458c51; --ru-bandera: #d34f32;
+  background: linear-gradient(#5bb6c7, #ffe6a5 49%, #eed38f 74%); border-radius: 17px 17px 0 0; overflow: hidden;
+}
+#ru-paisaje[data-nivel="sierra"] {
+  --ru-lejos: #cc8180; --ru-roca: #6e657b; --ru-luz: #ffab70; --ru-oscura: #354673;
+  --ru-prado: #d3ab5a; --ru-colina: #8a834d; --ru-bandera: #a73536;
+  background: linear-gradient(175deg, #8682a8, #ffaf81 32%, #ffe090 55%);
+}
+#ru-paisaje[data-nivel="cima"] {
+  --ru-lejos: #5978a2; --ru-roca: #3d5f89; --ru-luz: #e29597; --ru-oscura: #24335c;
+  --ru-prado: #8fbbab; --ru-colina: #418285; --ru-bandera: #ee713b;
+  background: linear-gradient(#1b235b, #5472ac 34%, #faaca2 61%);
+}
+.ru-panorama { width: 100%; display: block; overflow: hidden; }
+.ru-panorama .oso-bufanda { display: inline; fill: #d54c31; }
+.ru-panorama .oso-oreja { transform-box: fill-box; transform-origin: center bottom; }
+.ru-avance {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px;
+  padding: 10px 16px; border-radius: 0 0 17px 17px; background: #103d43; font: 570 .92rem/1.3 var(--sans); color: #fffbec;
+  font-variant-numeric: tabular-nums;
+}
+#ru-pct { color: #ffcd85; font-size: 1rem; }
+.tr-anillo #t-pct { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.tr-anillo #t-pct::after { content: "de la etapa"; display: block; font-size: min(.65rem, 11px); color: var(--txt2); margin-top: 2px; }
+.ru-distancia { margin: 19px 0; }
+#ru-cantidad { margin: 0; font: 710 1.65rem/1.18 var(--sans); letter-spacing: -.028em; font-variant-numeric: tabular-nums; }
+.ru-unidades { display: flex; align-items: baseline; gap: 3px 16px; flex-wrap: wrap; font-weight: 650; color: var(--naranja-txt); margin-top: 6px; }
+#ru-btc { color: var(--txt); }
+#ru-precio, #ru-razon, #ru-supuesto { font-size: .875rem; color: var(--txt2); line-height: 1.45; margin: 7px 0 0; }
+#ru-modos { display: flex; padding: 4px; margin-top: 14px; border-radius: 16px; background: var(--s2); }
+#ru-modos button {
+  min-width: 0; min-height: 44px; flex: 1 1 0; background: none; border: none; color: var(--txt2); box-shadow: none;
+  font: 650 .92rem/1.28 var(--sans); padding: 7px 5px; border-radius: 12px; overflow-wrap: anywhere;
+}
+#ru-modos button[aria-pressed="true"] { background: #205956; color: #fffde8; }
+html:not([data-tema="claro"]) #ru-modos button[aria-pressed="true"] { color: #17302b; background: #a5e2c6; }
+#ru-ajustes { display: grid; grid-template-columns: 1.5fr .8fr 1.25fr; gap: 10px; margin-top: 15px; }
+#ru-ajustes label { min-width: 0; display: block; color: var(--txt2); font-size: .9rem; font-weight: 580; }
+#ru-ajustes :is(input,select) {
+  min-width: 0; width: 100%; margin-top: 6px; min-height: 46px; background: var(--s1); border: 1px solid var(--txt3);
+  padding: 8px 9px; color: var(--txt); border-radius: 12px; font-size: 1rem; font-weight: 550;
+}
+#ru-estimacion { margin: 18px 0 9px; padding-left: 14px; border-left: 3px solid var(--naranja); }
+#ru-llegada { font: 595 1.24rem/1.25 var(--serif); }
+#ru-carta { width: 100%; }
+@media (hover:hover) {
+  :is(#ru-modos button[aria-pressed="false"], #t-ruta, #ru-carta, #ru-cerrar, .ru-controles button:enabled):hover { background: var(--s3); color: var(--txt); }
+}
+@media (max-width: 560px) {
+  #d-ruta { width: 100%; max-width: 100%; max-height: 96dvh; }
+  #ru-ajustes { grid-template-columns: minmax(0, 1fr) minmax(6rem, .75fr); }
+  #ru-ajustes label:last-child { grid-column: 1/-1; }
+  #ru-destino { font-size: clamp(1.12rem, 5.5vw, 1.56rem); }
+  #ru-cantidad { font-size: 1.36rem; }
+  .ru-avance { font-size: .85rem; padding: 10px; }
+  #ru-destino { padding-inline: 2px; }
+  .ru-panorama { width: 112%; margin-left: -4%; }
+}
+@media (max-height: 480px) {
+  #d-ruta { max-height: 100dvh; max-width: 100%; width: 100%; border-radius: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] #ru-paisaje[data-visible] .ru-mirar { transform-origin: 148px 114px; animation: ru-mirar 10s ease-in-out infinite; }
+  html[data-efectos="todos"] #ru-paisaje[data-visible] .oso-oreja { animation: po-escucha 5.1s ease-in-out infinite; }
+  html[data-efectos="todos"] #ru-paisaje[data-visible] .ru-lienzo { transform-origin: 508px 21px; animation: ru-izar 2.6s ease-in-out infinite; }
+  html[data-efectos="todos"] #ru-paisaje[data-visible] .ru-brisa { animation: po-cielo 20s ease-in-out infinite alternate; }
+  html[data-efectos="todos"] #ru-paisaje[data-visible] .ru-aves { animation: po-volar 12s ease-in-out infinite alternate; }
+  html[data-efectos="todos"] #ru-paisaje[data-visible] .ru-agua { animation: po-luz 3s ease-in-out infinite alternate; }
+}
+@keyframes ru-mirar {
+  0%, 32%, 100% { transform: translate(0,0); }
+  13% { transform: translate(4px, 0) rotate(5deg); }
+  22% { transform: translate(-4px, -2px) rotate(-4deg); }
+  42%, 77% { transform: translate(0, 51px) scale(.95); }
+  47%, 73% { transform: translate(0, 52px) scale(.95); }
+  88% { transform: translate(0, -2px); }
+}
+@keyframes ru-izar { 50% { transform: scaleX(.89) skewY(4deg); } }
