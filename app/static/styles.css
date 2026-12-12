@@ -2076,7 +2076,8 @@ html[data-tv] { overflow: hidden; font-size: 130%; }
 @media (min-width: 1600px) { html[data-tv] { font-size: 165%; } }
 @media (min-width: 2400px) { html[data-tv] { font-size: 230%; } }
 html[data-tv] body { overflow: hidden; }
-html[data-tv] body > :not(.escena):not(dialog):not(script):not(link):not(style):not(.sprite) { display: none !important; }
+/* Los dos SVG de tamaño cero alimentan los iconos y la luz de toda la escena. */
+html[data-tv] body > :not(.escena):not(dialog):not(script):not(link):not(style):not(.sprite):not(#m-tintas) { display: none !important; }
 html[data-tv] :is(#cuenta-btn, #saludo, #prox, .m-banderas, #aviso, .recarga) { display: none !important; }
 html[data-tv] .escena { height: 100vh; height: 100svh; min-height: 0; max-height: none; }
 html[data-tv] .tv-pie { position: absolute; z-index: 2; left: 50%; bottom: 3.5vh; transform: translateX(-50%); display: block; width: max-content; max-width: calc(100% - 48px); margin: 0; padding: 0.6em 1.2em; border-radius: 999px; background: var(--s1); background: color-mix(in srgb, var(--s1) 88%, transparent); color: var(--txt); font: 600 1.15rem var(--sans); text-align: center; font-variant-numeric: tabular-nums; }

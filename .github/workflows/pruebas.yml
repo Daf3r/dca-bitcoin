@@ -125,6 +125,7 @@ jobs:
           node tests/cuarta_envios.mjs
           node tests/cuarta_regreso.mjs
           node tests/cuarta_integridad.mjs
+          SOLO_TV=1 node tests/cuarta_aparatos.mjs
       - name: Cuarta expedición · Sendero, mirador y postales
         if: matrix.parte == '3/3'
         run: |

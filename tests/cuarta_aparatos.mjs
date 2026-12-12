@@ -8,6 +8,7 @@ const navegador=await chromium.launch(), srv=await servidor('portafolio');
 try {
   for (const [width,height,escala,memoria] of [[360,800,2,2],[430,873,3,null],[1920,1080,1,4]]) {
     const tv=width>1000;
+    if(process.env.SOLO_TV && !tv) continue;
     const {p,abrir,cerrar,foto}=await pagina(navegador,srv.url,{
       width,height,escala,tema:'oscuro',muestra:true,efectos:'todos',dia:'2026-12-12',hora:'17',
     });
@@ -16,8 +17,28 @@ try {
       Object.defineProperty(navigator,'deviceMemory',{get:()=>memoria ?? undefined});
       Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>4});
     },memoria);
-    await abrir(tv?'/#tv':'/');
+    await abrir(tv?'/?motor=svg#tv':'/');
     await p.waitForFunction(()=>!document.querySelector('#m-yo.anda'));
+    if(tv) {
+      // Cerrar cualquier lámina automática, incluida la de los cinco minutos.
+      await p.keyboard.press('ArrowLeft');
+      await p.waitForSelector('html[data-sala="album"]');
+      await p.keyboard.press('Escape');
+      await p.waitForSelector('html[data-tv]:not([data-sala]) #tv-marco[hidden]',{state:'attached'});
+      await p.waitForSelector('#tv-red[data-sitio="1"]');
+      const luz=await p.evaluate(()=>{
+        const q=s=>document.querySelector(s);
+        const tinta=getComputedStyle(q('#m-tintas')).display;
+        const disco=q('.sol .sol-disco').getBoundingClientRect();
+        const dato=q('#tv-red').getBoundingClientRect();
+        const puente=q('.via-puente').getBoundingClientRect();
+        const escala=q('.via-ferrea').getScreenCTM()?.d;
+        return {tinta,radio:disco.width/2,viaLibre:dato.right<=puente.left || dato.left>=puente.right ||
+          dato.bottom<puente.top-46*escala || dato.top>puente.top+7*escala};
+      });
+      assert.notEqual(luz.tinta,'none');
+      assert.ok(luz.radio>10 && luz.viaLibre,JSON.stringify(luz));
+    }
     const inicio=await p.evaluate(()=>({
       ancho:innerWidth, alto:innerHeight, escala:devicePixelRatio,
       motor:document.querySelector('#montana').dataset.motor||'svg',
