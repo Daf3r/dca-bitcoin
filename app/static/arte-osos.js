@@ -102,7 +102,17 @@ function peluche(quien) {
     cumbre.push(['patas', rizo]);
   }
   const interior = [-1, 1].map((lado) => elipse(lado * (ex + 0.18), ey - 0.19, rx * 0.57, rx * 0.52, 16));
-  return { piezas, interior, cumbre, cara: rostro(quien, 0), arriba: rostro(quien, -1.66) };
+  // Nieve posada sobre el peluche, dentro de la silueta que ya se midió.
+  // La oreja más expuesta recoge más nieve y el remolino queda a la vista.
+  const escarcha = [-1, 1].map((lado) => {
+    const x = lado * ex, y = ey - rx;
+    const alto = (peto ? lado > 0 : lado < 0) ? 1.45 : 1.03;
+    return [...arco(x, ey, rx - 0.26, rx - 0.25, 211, 329, 9),
+      [x + 0.51 * rx, y + alto], [x + 0.17, y + alto - 0.19], [x - 0.37, y + alto + 0.18], [x - 0.8, y + alto - 0.15]];
+  });
+  if (!peto) escarcha.push([[-2.9,-16.65], [-1.53,-17.03], [-0.7,-16.94], [0,-17.36], [1.35,-16.91], [1.77,-17.01], [3,-16.45], [2.14,-16.1], [0.9,-16.28], [0.46,-15.7], [-0.36,-15.64], [-0.92,-16.22], [-2.36,-16.11]]);
+  escarcha.push(elipse(peto ? 3.14 : -2.18, -15.31, 0.48, 0.4), elipse(4.91, -6.84, 0.75, 0.41));
+  return { piezas, interior, cumbre, escarcha, cara: rostro(quien, 0), arriba: rostro(quien, -1.66) };
 }
 const detalles = [-1, 1].flatMap((lado) => [
   elipse(lado * 3.48, -0.18, 1.14, 0.85, 14),
@@ -147,6 +157,25 @@ const ROPA = {
     ['celeste', [[-1.4, -3.95], [-1.12, -2.74], [0, -2.24], [1.12, -2.74], [1.4, -3.95], [0, -3.72]]]],
   chico: [],
 };
+// Un bordado por prenda. En la cumbre, el lazo del grande sustituye
+// la cinta cruzada. Los calados dejan ver la tela de debajo.
+const rombo = (x, y, r) => [[x-r,y], [x,y-r], [x+r,y], [x,y+r]];
+const GALA = {
+  grande: [
+    [[-2.58,-6.76],[-1.77,-6.64],[0,-5.72],[1.82,-6.68],[2.55,-6.65],[2.16,-5.32],[2.41,-4.63],[1.5,-4.64],[0,-5.16],[-1.68,-4.59],[-2.42,-4.63],[-2,-5.57]],
+    rombo(0,-5.48,0.36), rombo(0,-4.02,0.37), rombo(0,-3.07,0.31),
+    ...[-1,1].map((l) => [[l*5.52,-6.11],[l*5.81,-5.44],[l*4.5,-4.9],[l*4.08,-5.49]]),
+  ],
+  mameluco: [
+    [[-4.88,-7.74],[-2.11,-6.61],[0,-6.4],[2.12,-6.61],[4.88,-7.74],[4.28,-6.71],[0,-5.3],[-4.28,-6.71]],
+    ...[-1,0,1].map((i) => rombo(i*1.12,-4.61 - Math.abs(i)*0.09,0.45)),
+    [[-5.17,-2.99],[0,-1.97],[5.17,-2.99],[5.11,-2.36],[0,-1.38],[-5.11,-2.36]],
+  ],
+  chico: [
+    [[-4.9,-7.92],[-2,-6.93],[0,-6.8],[2,-6.93],[4.9,-7.92],[5.49,-6.31],[2.54,-5.44],[0,-3.12],[-2.54,-5.44],[-5.49,-6.31]],
+    rombo(0,-5.21,0.88), rombo(-1.87,-5.94,0.39), rombo(1.87,-5.94,0.39),
+  ],
+};
 const BUFANDA = [[...BARBILLA.filter(([x]) => Math.abs(x) < 5.6), ...arco(CAB.x, CAB.y, CAB.rx + 1.1, CAB.ry + 1.1, 40, 140, 8)], [[-3.75, -7.5], [-1.76, -7.7], [-1.3, -5.6], [-0.73, -3.33], [-1.34, -3.17], [-1.72, -3.65], [-1.85, -2.96], [-2.77, -2.8]]];
 const GORRO = [[-2.85, -16.8], [-1.6, -16.46], [0.29, -16.32], [1.79, -16.52], [3.08, -16.92], [0.88, -21.03], ...arco(0.44, -21.63, 0.67, 0.67, 35, -225, 12)]; // el gorrito de cumpleaños, en la cabeza del grande
 // La sombra de contacto en la nieve, hacia el lado contrario al astro (empieza bajo el cuerpo: el borde de abajo da a la sombra).
@@ -165,7 +194,7 @@ const ZETAS = [zeta(0, 0, 2.6), zeta(3.4, -3.6, 3.2)];
 export const CAJA_ZETAS = { x0: 0, y0: -6.8, x1: 6.3, y1: 0 };
 export function zetas(x, y, e) { return `<path class="oso-zz" d="${ZETAS.map((z) => d(z.map(([u, v]) => [x + u * e, y + v * e]))).join('')}"/>`; }
 
-const TONOS = ['medio', 'luz', 'marino', 'celeste', 'parche', 'cinta', 'bufanda', 'patas', 'hocico', 'rasgos', 'hocico-arriba', 'rasgos-arriba', 'dormido', 'gorro', 'sombrero', 'hola'];
+const TONOS = ['medio', 'luz', 'marino', 'celeste', 'parche', 'cinta', 'bufanda', 'gala', 'patas', 'escarcha', 'hocico', 'rasgos', 'hocico-arriba', 'rasgos-arriba', 'dormido', 'gorro', 'sombrero', 'hola'];
 const d = (pts) => `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}Z`;
 /**
  * Los osos en la escena. `lista`: [{ x, y, s, quien }] (el pie de cada uno, su escala y cuál es); `k`: escala de la escena (`ec × 1.1`).
@@ -176,7 +205,7 @@ const d = (pts) => `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}Z`;
  * los que no son el grande saben hacia qué lado queda él (`oso-hacia-i` o `-d`: hacia ahí se acomodan).
  * Devuelve el contenido del grupo de los osos (decorativo: la descripción de la montaña lo dice).
  */
-export function osos(lista, { k = 1, aurora = false, cumple = false, sombrero = false, hola = false, asoma = null } = {}) {
+export function osos(lista, { k = 1, aurora = false, cumple = false, sombrero = false, hola = false, asoma = null, gala = false, escarcha = false } = {}) {
   let pie = '', cuerpos = '';
   const gx = lista.find((o) => o.quien === 'grande')?.x ?? 0;
   for (const { x, y, s = 1, quien = 'grande' } of [...lista].sort((a, b) => a.y - b.y)) {
@@ -185,7 +214,15 @@ export function osos(lista, { k = 1, aurora = false, cumple = false, sombrero = 
     const pl = {};
     const add = (tono, pts) => { pl[tono] = (pl[tono] || '') + T(pts); };
     const { cumbre, interior: orejas, cara, arriba } = familia[quien];
-    for (const [tono, pts] of [...cumbre, ...ROPA[quien]]) add(tono, pts);
+    for (const [tono, pts] of cumbre) add(tono, pts);
+    for (const [tono, pts] of ROPA[quien]) {
+      if (gala && tono === 'cinta') continue;
+      add(tono, pts);
+    }
+    if (gala) for (const pts of GALA[quien]) add('gala', pts);
+    if (escarcha && !(quien === 'grande' && (cumple || sombrero))) {
+      for (const pts of familia[quien].escarcha) add('escarcha', pts);
+    }
     for (const pts of [...orejas, ...manos, ...detalles]) add('patas', pts);
     if (quien !== 'grande') for (const pts of BUFANDA) add('bufanda', pts);
     const mirar = (f, sufijo) => {
@@ -224,7 +261,7 @@ const BOTAS = [-1, 1].map((l) => [[1.13, -1.31], [1.33, -2.73], [4.89, -2.83], [
 const SUELAS = [-1, 1].map((l) => [[1.06, 0.22], [3.85, 0.34], [6.07, 0.02], [5.92, 1.06], [5.04, 1.36], [2.29, 1.45], [1.26, 1.02]].map(([x, y]) => [x * l, y]));
 const LAZOS = [-1, 1].map((l) => [[2.08, -2.76], [3.95, -2.29], [2.76, -1.86], [4.47, -1.4], [4.48, -1.01], [1.91, -1.78], [2.94, -2.29], [1.99, -2.45]].map(([x,y]) => [x * l,y]));
 /** (Campamento 26) Las piezas de siempre, para dibujar a los mismos osos en otras poses en la interfaz (`arte-osos-poses.js`). */
-export const PARTES = { arco, elipse, canto, CAB, PIEZAS, CARA, familia, detalles, manos, interior, ROPA, BUFANDA, GORRO, PIE, MOCHILA, CORREAS, PALO, EMPUÑADURA, HEBILLAS, BOTAS, SUELAS, LAZOS };
+export const PARTES = { arco, elipse, canto, CAB, PIEZAS, CARA, familia, detalles, manos, interior, ROPA, GALA, BUFANDA, GORRO, PIE, MOCHILA, CORREAS, PALO, EMPUÑADURA, HEBILLAS, BOTAS, SUELAS, LAZOS };
 
 /** Un bracito (una cápsula de `a` a `b`, radio `r`), para los brazos alzados de la celebración. */
 const capsula = ([ax, ay], [bx, by], r, n = 6) => { const ang = Math.atan2(by - ay, bx - ax) / RAD; return [...arco(bx, by, r, r, ang - 90, ang + 90, n), ...arco(ax, ay, r, r, ang + 90, ang + 270, n)]; };

@@ -4962,8 +4962,8 @@ html[data-efectos="todos"] .nov-osos .oso-saluda { animation: oso-saluda calc(va
    De 22:00 a 5:00 los despiertos cierran los ojos (data-sueno, aparte del velo de madrugada); en Navidad, el gorro rojo del grande y la
    bufanda de los otros; las tardes de la época lluviosa, el paraguas plantado al lado; en las fiestas patrias, la banderita. */
 html .oso-ilu :is(.oso-gorro-nav, .oso-bufanda) { fill: var(--oso-cinta); }
-.oso-ilu .oso-pompon { fill: #fffaf3; }
-.oso-ilu .oso-gorro { fill: var(--oso-gorro); }
+.oso-ilu .oso-pompon { fill: #fff8e6; stroke: #9d6452; stroke-width: 0.12; paint-order: stroke fill; }
+.oso-ilu .oso-gorro { fill: var(--oso-gorro); fill-rule: evenodd; }
 .oso-ilu .oso-paraguas { fill: var(--oso-celeste); }
 .oso-ilu .oso-bandera { fill: #2f5fae; }
 .oso-ilu .oso-bandera-b { fill: #fffaf3; }
@@ -6357,6 +6357,33 @@ html[data-efectos="todos"] .oso-ilu .oso-chico .oso-ojos { animation-delay: -3.5
   30%, 79% { transform: scaleY(0.1); }
 }
 .montana { --vo-verde: #008a73; --vo-rojo: #e4432c; --vo-maiz: #f4a118; }
+/* 77 · Bordados de fiesta. Solo los tres de la familia se visten de gala.
+   La mochila naranja de «Tú» conserva el color del marcador. */
+.oso-gala { fill: #ffdc7b; fill-rule: evenodd; }
+.oso-chico .oso-gala { fill: #ad3245; }
+.oso-mameluco .oso-gala { fill: #fff5d7; }
+.oso-ilu .oso-gala { display: none; }
+html:is([data-fiesta], [data-navidad]) .oso-ilu .oso-gala,
+.oso-ilu:has(.oso-gorro) .oso-gala { display: inline; }
+html[data-cumbre="espaldas"] .osos .oso-gala { display: none; }
+html[data-fiesta="agostinas"] .oso-grande { --oso-marino: #763458; --oso-cinta: #bf3361; }
+html[data-fiesta="agostinas"] .oso-mameluco { --oso-celeste: #048880; }
+html[data-fiesta="agostinas"] .oso-chico .oso-gala { fill: #c44072; }
+html[data-fiesta="agostinas"] :is(.v-vo-r0, .v-vo-r1, .v-vo-r2) { --vo-rojo: #cf3761; --vo-maiz: #ffb520; }
+html[data-fiesta="patrias"] .oso-grande { --oso-marino: #214491; --oso-cinta: #629fda; --oso-parche: #ffdc7b; }
+html[data-fiesta="patrias"] .oso-mameluco { --oso-celeste: #377ec2; }
+html[data-fiesta="patrias"] .oso-chico .oso-gala { fill: #154890; }
+html[data-fiesta="patrias"] .oso-grande .oso-gala { fill: #fffdf0; }
+html[data-fiesta="patrias"] :is(.v-vo-r0, .v-vo-r1, .v-vo-r2) { --vo-rojo: #2255ac; --vo-verde: #087ab1; --vo-maiz: #faf8ee; }
+html[data-navidad] .oso-grande { --oso-marino: #07584f; --oso-cinta: #cb3432; --oso-parche: #e6ae50; }
+html[data-navidad] .oso-mameluco { --oso-celeste: #187969; }
+html[data-navidad] .oso-chico .oso-gala { fill: #125c54; }
+html[data-navidad] :is(.v-vo-r0, .v-vo-r1, .v-vo-r2) { --vo-verde: #047657; --vo-rojo: #cf3937; --vo-maiz: #f0a62e; }
+.oso-escarcha {
+  fill: #f7ffff; stroke: #83b9db; stroke-width: 0.58px;
+  stroke-linejoin: round; paint-order: stroke fill;
+}
+html[data-cielo="noche"] .oso-escarcha { fill: #daefff; stroke: #699ac6; }
 .espuma { stroke: var(--nieve); stroke-width: 1.2; stroke-linecap: round; opacity: 0.6; }
 .vapor { fill: url(#m-nube); opacity: 0.68; }
 .vapor path + path { fill: var(--c4); opacity: 0.52; }

@@ -1450,7 +1450,12 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
   g.dataset.mira = mira;
   if (!giro(asoma, mira === 'i' ? -4 : 4)) g.dataset.sinInclinar = '1';
   if (!sitio.lista.filter((o) => o.quien !== 'grande').every((o) => giro(o, o.x > (grande?.x ?? 0) ? -5 : 5))) g.dataset.sinAcomodar = '1';
-  g.innerHTML = osos(sitio.lista, { k: ec * 1.1, aurora, cumple, sombrero, hola: hola && caben, asoma: asoma.quien });
+  // La nieve solo se posa en la zona nevada. Las fechas siguen el mismo
+  // calendario que las luces y el papel picado, incluso al cambiar de día.
+  const navidad = Boolean(Cb?.navidad?.(dia));
+  const gala = cumple || navidad || Boolean(Cb?.fiesta?.(dia));
+  const escarcha = navidad && sitio.zona !== 'cumbre';
+  g.innerHTML = osos(sitio.lista, { k: ec * 1.1, aurora, cumple, sombrero, gala, escarcha, hola: hola && caben, asoma: asoma.quien });
   // (47, idea 24) Las zetas del sueño, junto a la cabeza del grande (o del que haya), del lado que quepan dentro de la montaña.
   const cab = grande ?? sitio.lista[0], ez = ec * 1.1 * (cab.s ?? 1) * K_OSO;
   for (const [ux, uy] of [[6.6, -15.5], [-12.9, -15.5], [7.6, -9.5], [-13.9, -9.5]]) {

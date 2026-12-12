@@ -11,7 +11,7 @@
 // (`cumple`: es un dato de la familia, no el calendario).
 import { PARTES } from './arte-osos.js';
 
-const { arco, elipse, canto, CAB, familia, detalles, manos, ROPA, BUFANDA, GORRO, MOCHILA, CORREAS, PALO, EMPUÑADURA, HEBILLAS, BOTAS, SUELAS, LAZOS } = PARTES;
+const { arco, elipse, canto, familia, detalles, manos, ROPA, GALA, BUFANDA, GORRO, MOCHILA, CORREAS, PALO, EMPUÑADURA, HEBILLAS, BOTAS, SUELAS, LAZOS } = PARTES;
 const f1 = (n) => n.toFixed(1);
 const RAD = Math.PI / 180;
 const ESCALA = { grande: 1, chico: 0.7, mameluco: 0.84 };
@@ -64,6 +64,11 @@ function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true
   } else for (const pts of detalles) add('hocico', pts);
   for (const [tono, pts, gira] of piezas) add(tono, gira ? cab(pts) : pts);
   for (const [tono, pts] of ROPA[quien] || []) add(tono, pts);
+  // En la lámina, los rombos se calan en el propio peto. El cuello y
+  // el pañuelo de los otros dos se enseñan con el calendario.
+  if (quien === 'mameluco') {
+    for (const rombo of GALA.mameluco.slice(1, 4)) add('celeste', rombo.slice().reverse());
+  } else for (const pts of GALA[quien]) add('gala', pts);
   if (quien !== 'grande') for (const pts of BUFANDA) add('bufanda', pts); // el grande no: ya lleva su cinta
   // Brazos: el iluminado en luz con su canto; el de la sombra, en el tono medio (en el de sombra se fundía con la media luna de la cabeza
   // y parecía un ala). La manita al final, del crema del hocico.
@@ -88,17 +93,21 @@ function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true
   }
   // De madrugada, los que están despiertos cierran los ojos (el CSS cambia unos por otros) y les salen dos zetas.
   if (sueno && (ojos === 'abiertos' || ojos === 'abajo')) { for (const o of ojosCerrados(cara)) add('ojos-zz', cab(o)); add('zz', zeta(7.2, -17.2, 2.2)); add('zz', zeta(9.9, -20.8, 2.8)); }
-  if (cumple && quien === 'grande') add('gorro', cab(GORRO));
+  if (cumple && quien === 'grande') {
+    add('gorro', cab(GORRO));
+    for (const [x,y] of [[-1.14,-17.56],[0.12,-18.62],[1.45,-17.81],[0.86,-19.86]]) add('gorro', cab(elipse(x,y,0.36,0.35)));
+  }
   else if (quien === 'grande') {
     // El gorro de Navidad del grande (el chico y el del mameluco llevan su bufanda): rojo, con su borde y su pompón blancos.
-    add('gorro-nav', cab([[-5.6, -15.6], [-2, -19.4], [2.6, -20.2], [6.6, -18.6], [8.2, -17.4], [5.6, -16.4]]));
-    add('pompon', cab([...arco(CAB.x, CAB.y + 0.2, CAB.rx * 0.84, CAB.ry * 0.86, 205, 330, 7), ...arco(CAB.x, CAB.y - 0.3, CAB.rx * 0.84, CAB.ry * 0.86, 330, 205, 7)]));
-    add('pompon', cab(elipse(8.6, -17, 1.25, 1.2, 8)));
+    add('gorro-nav', cab([[-5.38,-15.71],[-4.52,-17.98],[-3.36,-19.06],[-1.8,-19.78],[0.7,-20.2],[3.14,-19.97],[5.24,-19.3],[6.99,-18.15],[7.68,-16.48],[7.45,-15.57],[5.53,-16.08],[4.97,-17.02],[4.29,-16.8],[4.57,-15.65],[0,-16.25]]));
+    add('pompon', cab([[-5.7,-16.14],[-5.12,-16.8],[-3.7,-17.13],[-3.26,-17.51],[-1.93,-17.45],[-0.54,-17.89],[0.8,-17.74],[2.2,-17.81],[3.41,-17.38],[4.65,-17.23],[5.09,-16.58],[4.73,-15.64],[3.36,-15.72],[2.71,-16.06],[1.66,-15.88],[0.2,-16.23],[-1.57,-16.02],[-2.54,-16.07],[-4.41,-15.42],[-5.21,-15.46]]));
+    add('pompon', cab(elipse(7.68, -15.52, 1.51, 1.34, 15)));
+    add('pompon', cab(canto(1.13, -16.69, 3.48, 2.4, 194, 255, 0.32)));
   }
   return pl;
 }
 
-const TONOS = ['halo', 'mochila', 'sombra', 'luz', 'medio', 'marino', 'celeste', 'parche', 'cinta', 'bufanda', 'tapa', 'papel', 'pliegue', 'palo', 'farol', 'llama', 'vidrio', 'lacre', 'cobija', 'cobija-b', 'hocico', 'rasgos', 'ojos', 'ojos-cerrados', 'ojos-zz', 'gorro', 'gorro-nav', 'pompon', 'chispa', 'signo', 'zz'];
+const TONOS = ['halo', 'mochila', 'sombra', 'luz', 'medio', 'marino', 'celeste', 'parche', 'cinta', 'bufanda', 'gala', 'tapa', 'papel', 'pliegue', 'palo', 'farol', 'llama', 'vidrio', 'lacre', 'cobija', 'cobija-b', 'hocico', 'rasgos', 'ojos', 'ojos-cerrados', 'ojos-zz', 'gorro', 'gorro-nav', 'pompon', 'chispa', 'signo', 'zz'];
 /** Los tonos que solo se ven en su momento (el CSS los enseña; ver arriba). Los ojos abiertos se esconden de madrugada. */
 const CLASE_TONO = { bufanda: ' v-navidad', 'gorro-nav': ' v-navidad', pompon: ' v-navidad', 'ojos-zz': ' v-sueno', zz: ' v-sueno', ojos: ' se-duerme' };
 const d = (lista) => lista.map((pts) => `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}Z`).join('');

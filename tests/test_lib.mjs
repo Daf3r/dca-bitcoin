@@ -1723,6 +1723,13 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   const tres = O.sitioOsos(g0).lista, k0 = g0.ec * 1.1;
   const nodos = (svg) => (svg.match(/<(g|path)\b/g) || []).length;
   const svgs = { trio: O.osos(tres, { k: k0 }), aurora: O.osos(tres, { k: k0, aurora: true }), todo: O.osos(tres, { k: k0, aurora: true, cumple: true }), uno: O.osos(tres.slice(0, 1), { k: k0 }) };
+  const invierno = { k: k0, aurora: true, gala: true, escarcha: true, hola: true };
+  const gala = O.osos(tres, invierno), cumpleNevado = O.osos(tres, { ...invierno, cumple: true });
+  const atuendo = (svg) => ['gala', 'escarcha', 'gorro', 'cinta'].map((tono) => svg.split('class="oso-' + tono + '"').length - 1);
+  eq(atuendo(svgs.trio), [0, 0, 0, 1], 'osos: el traje cotidiano no carga adornos ni nieve');
+  eq(atuendo(gala), [3, 3, 0, 0], 'osos: tres bordados y tres copetes nevados, la pajarita sustituye a la cinta');
+  eq(atuendo(cumpleNevado), [3, 2, 1, 0], 'osos: la nieve respeta el gorro de cumpleaños');
+  ok([gala, cumpleNevado].every((svg) => nodos(svg) + 2 <= 46), 'osos: incluso de fiesta y con nieve caben el grupo y el sueño');
   for (const [k, svg] of Object.entries(svgs)) {
     ok(!/style=|NaN|undefined/.test(svg) && svg.startsWith('<path class="oso-pie"'), `osos (${k}): sin estilos en línea ni NaN; primero la sombra de contacto de todos`);
     ok([...svg.matchAll(/class="([^"]+)"/g)].every((m) => /^(oso oso-(grande|chico|mameluco)( oso-asoma)?( oso-hacia-[id])?|oso-[a-z-]+( v-navidad)?)$/.test(m[1])), `osos (${k}): solo clases oso- (y v-navidad en las bufandas)`);

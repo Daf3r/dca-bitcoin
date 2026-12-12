@@ -6,13 +6,13 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**17 campamentos por cerrar** · 11 en curso (72–80, 83 y 88) y 6 con el trabajo principal por iniciar (81, 82 y 84–87). Ninguno ha completado aún todas sus pruebas de salida.
+**1 de 17 campamentos cerrado** · El 77 completó su prueba de salida en Chromium. Quedan 16 originales, con 10 en curso (72–76, 78–80, 83 y 88) y 6 por iniciar (81, 82 y 84–87). Las [dos ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
-**82 de 250 ideas tienen una primera versión visible (32,8 %)**. Faltan 168. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte, incluido el ensayo de calendario N3 del 82.
+**84 de 250 ideas tienen una primera versión visible (33,6 %)**. Faltan 166. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · `e11bca5` sumó 15 ideas, de 67 a 82. El 75 incorporó flores silvestres (+1), el 77 añadió siluetas y ropa (+5), el 78 estrenó rutinas (+8) y el 83 diferenció los refugios (+1). El 88 redujo el trabajo de la lluvia. Ningún campamento se cerró en esta entrega.
+**Última entrega de la app** · El [77](campamentos/77-familia-y-mapa.md#cierre-del-77) pasa de 23 a 25 con la ropa de fiesta (107) y la nieve sobre el pelaje (108). Se revisaron las poses y los encuadres de la cumbre. El 88 conserva la comprobación en hardware físico.
 
-**El más cercano a terminar es el 77**. Quedan la ropa de fiesta (107), la nieve sobre el pelaje (108) y la revisión final de poses y encuadres de la cumbre.
+**Siguiente recorrido** · Historia (84) con el oso cronista (90), seguida de nuevas rutinas del 78.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -27,7 +27,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | 74 · El macizo | 18/25 | 7 | Geometría de la ladera, materiales de roca, nieve y hielo | Comparar capturas de todas las metas. El saldo conserva su altura y ninguna etiqueta queda bajo la nieve. |
 | 75 · Bosques | 7/20 | 13 | Atlas de especies, viento compartido y crecimiento | Cada árbol de compra conserva su identidad al rotar el teléfono y cambiar la estación. |
 | 76 · Cuenca | 8/20 | 12 | Lago, río y cascadas, shader de reflejo y ondas | Las corrientes conectan, el reflejo sigue la hora y un toque no interfiere con el scroll. |
-| 77 · La familia | 23/25 | 2 | Modelo de personaje por piezas, expresiones y versiones pequeñas | Aprobar una hoja de poses a tamaño real y ampliada. Repetir la matriz de la cumbre. |
+| 77 · La familia | 25/25 | 0 | Modelo de personaje por piezas, expresiones y versiones pequeñas | Aprobar una hoja de poses a tamaño real y ampliada. Repetir la matriz de la cumbre. |
 | 78 · Rutinas | 8/25 | 17 | Animación articulada, horarios y comportamiento por personaje | En un día simulado caminan, descansan y se encuentran sin atravesar casas ni teletransportarse. |
 | 79 · El pueblo | 7/20 | 13 | Arquitectura modular y hogar personalizable E6 | Ningún edificio tapa el camino. Mantener las puertas y ventanas alineadas con sus habitantes. |
 | 80 · Fauna | 3/15 | 12 | Trayectorias, avistamientos y secretos E8 | Los animales respetan su hábitat, la hora y el presupuesto de movimiento del director. |
@@ -162,8 +162,8 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 - [x] 104 · Gorros
 - [x] 105 · Impermeables
 - [x] 106 · Botas
-- [ ] 107 · Ropa de fiesta
-- [ ] 108 · Nieve sobre pelo
+- [x] 107 · Ropa de fiesta
+- [x] 108 · Nieve sobre pelo
 - [x] 109 · Expresiones
 - [x] 110 · Coherencia entre cumbre, pueblo y libro
 
@@ -364,6 +364,34 @@ Primeras visitas a las copas del bosque en la versión acelerada. Falta ampliar 
 - N7 · 79. Un alero en el corredor de la plaza para que abuela y nietos se reúnan cuando llueve. Revisar la convivencia con los turnos de fiesta.
 - N8 · 78. El pequeño sigue la mariposa desde la orilla hasta la primera hilera de flores y regresa al refugio antes de la merienda.
 
+## Ampliaciones de la expedición
+
+Estas dos rutas surgieron en el recorrido del 77. Tienen su propio registro y pruebas de salida. Conservar los identificadores 1–250 permite comparar cada entrega con el encargo original.
+
+### 89 · El valle en la sala
+
+Partir del [modo TV](campamentos/21b-tele-de-la-sala.md) y [sus encuadres](campamentos/24-pulido-final-a-tele.md). Ya hay reloj, descanso, dibujos, camino de bloques, atardecer y desplazamiento para proteger el panel. Reutilizar el ciclo de `tv.js` y el ajuste de movimiento.
+
+- [ ] TV1 · Visitas. Una opción sin nombres, saldos, alturas personales ni avisos de compra. Mantenerla al recargar y durante el descanso.
+- [ ] TV2 · Mando. Recorrer los dibujos y las postales de Historia con flechas, pausar con Intro y volver con Escape. Mostrar la ayuda solo al tocar el mando.
+- [ ] TV3 · Hora azul. Los osos cierran el kiosco y encienden faroles al terminar el atardecer. Con la animación desactivada mostrar la escena final.
+- [ ] TV4 · Lectura desde el sofá. Medir márgenes, contraste, distancia y movimiento de las cifras en 720p, 1080p y 4K. Verificar que nada invada la cumbre.
+- [ ] TV5 · Una noche encendida. Comprobar memoria, reanudación, reconexión y salida del modo TV después de varias rotaciones del marco y del cambio de día.
+
+**Salida** · Recorrer una tarde, la madrugada y el amanecer con un mando o su equivalente por teclado. Revisar fotogramas de cada transición con visitas activas. Comparar el consumo con la misma tele sin álbum.
+
+### 90 · Los osos acompañan el libro
+
+Un gesto junto a una acción real. Aprovechar el modelo del 77, los iconos que ya existen y las pausas del 78. Evitar repetir la familia junto a cada cifra o añadir otra entrada a «Ver valle».
+
+- [ ] O1 · Historia. El cronista pasa las páginas de las postales anuales del 84. En un libro vacío se conserva el oso de la mochila.
+- [ ] O2 · Gráficos. Un observador con su telescopio acompaña la selección de un periodo y deja libre el área de datos.
+- [ ] O3 · Movimientos. Un archivista señala cómo volver a la lista cuando ningún movimiento coincide con los filtros.
+- [ ] O4 · Billeteras. El cuidador acompaña la primera asignación y el estado vacío. Sin direcciones ni saldos en la ilustración.
+- [ ] O5 · Copias. El oso encuadernador cierra el libro una vez que el archivo está listo. Distinguir en texto la descarga de la restauración.
+
+**Salida** · Revisar cada papel con lector y administrador, sin compras, con una y con varias, con teclado, letra grande y movimiento reducido. Mantener una sola ilustración protagonista por acción, decorativa y sin trabajo fuera de vista. Comprobar que ninguna cambia importes, añade mensajes a lectores de pantalla ni roba el foco.
+
 ## Construcciones propuestas
 
 | Sats | Construcción | Sats | Construcción |
@@ -397,3 +425,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 11 dic 2026 · Campamentos 77, 78 y 83. [Refugios y rutinas](campamentos/78-refugios-y-rutinas.md). Hay tres siluetas, seis escenas en la orilla, cuatro noches especiales en la carpa y banderines. La abuela estrena lentes y los campos tienen nuevas hileras. La comprobación local de los contornos conserva las posiciones de los ocho casos de prueba.
 - 11 dic 2026 · Campamento 88. [Lluvia por grupos](campamentos/88-rendimiento-del-valle.md#lluvia-por-grupos). Las veinte gotas comparten cinco animaciones de caída. Se mantienen los modos de teléfono y tele.
 - Próximo recorrido · Refugio en el corredor de la plaza, balcones, gestos de los oseznos y cruce de la mariposa. Sigue pendiente la batería completa del 88, incluida la revisión en teléfonos físicos.
+- 11 dic 2026 · [Cierre del 77](campamentos/77-familia-y-mapa.md#cierre-del-77). El trío lleva bordados, los vecinos cambian de ropa y la nieve se posa en la cumbre. 84/250 (+2), 16 campamentos originales pendientes. Se abrieron las fichas del 89 (tele) y del 90 (osos en el libro). Continúa el álbum del 84.

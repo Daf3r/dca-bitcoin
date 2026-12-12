@@ -40,3 +40,15 @@ Usar `tests/servidor_prueba.py` con cuentas ficticias. Comparar el 18 de febrero
 ### Ensayo del calendario N3
 
 Con los requisitos de Playwright y del servidor de pruebas instalados, ejecutar `CAPTURAS82=/tmp/fiestas BLOQUE='campamento 72:' node tests/test_ui.mjs`. En una misma sesión ficticia avanza por quince fechas de 2026, desde el Domingo de Ramos hasta el 12 de diciembre. Comprueba el turno, la cantidad de lienzos y el saldo. Genera un PNG de 1440 × 900 por fecha en la carpeta indicada. El ensayo no cambia el calendario ni las preferencias del usuario.
+
+## Cierre del 77
+
+Las tres siluetas mantienen el tamaño y el espacio reservado para los rótulos. En las agostinas el grande viste ciruela, en las patrias lleva azul y en Navidad verde. El mameluco tiene rombos y el pequeño estrena pañuelo. Los vecinos comparten los colores de la fiesta. En la cumbre, durante la temporada navideña, la escarcha solo aparece cuando los pies están en la nieve. Las orejas del grande quedan libres si lleva gorro o sombrero. La mochila de la posición personal conserva su color.
+
+Se revisó la hoja de ocho poses, la familia, la calle y las siluetas del refugio. La segunda hoja compara ropa de diario, agostinas, patrias, Navidad y cumpleaños sobre nieve a escala móvil y ampliada. Ambas usan los módulos de la aplicación. La matriz de Chromium se hizo con datos ficticios.
+
+- 1.627 comprobaciones de lógica. El dibujo con aurora, saludo, bordados y escarcha respeta el límite de 46 elementos del grupo, incluso con gorro.
+- 213 comprobaciones de navegador en los bloques 25, 26, 28, 47 y 69. El 25 incluye el cambio de paleta y la retirada de los adornos al terminar la época.
+- 24 combinaciones de los seis tamaños del plan, cuatro horas, fiestas y lluvia. Se simuló 1 GB de memoria en el navegador y movimiento reducido en Navidad. Sin desbordamientos ni fallos de ejecución. Dos revisiones de accesibilidad con axe en la montaña navideña a 320 y 1440 px.
+- `SOLO=Nochebuena node tests/banco_rendimiento.mjs --rapido` pasó los nueve casos con los límites originales. En teléfono, 908 elementos a las 21 h y 949 con cohetes. En TV, 22 animaciones con cena y 17 a las 21 h, con un máximo de 24. La prueba rápida mide complejidad, sin estimar FPS.
+- Biome, tipos y recorte pasaron. Las pruebas físicas de GPU, Safari y autonomía corresponden al 88.

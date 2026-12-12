@@ -231,7 +231,7 @@ const PESOS = [
   ['campamento 22B: el valle vivo, parte 2', 75], // 36 comprobaciones
   ['campamento 22C: el valle, de verdad (el', 28], // 21 comprobaciones
   ['campamento 23: tu camino, otra vez (tal', 88], // 52 comprobaciones
-  ['campamento 25: los osos polares de pel', 169], // 103 comprobaciones
+  ['campamento 25: los osos polares de pel', 169], // 108 comprobaciones
   ['campamento 39b: el tempo (tres tempos co', 14], // 8 comprobaciones (campamento 61: medido el 24 nov 2026)
   ['campamento 51: el director del valle (el', 30], // 19 comprobaciones (campamento 61: medido el 24 nov 2026)
   ['campamento 26: los osos en la interfaz', 49], // 22 comprobaciones
@@ -7002,6 +7002,17 @@ try {
       const dia = async (d) => { await t.p.evaluate((d) => { localStorage.setItem('libro.dia', d); window.libroCielo.aplicar(); }, d); return ver('.oso-bufanda'); };
       const bufandas = { '2026-11-30': await dia('2026-11-30'), '2026-12-01': await dia('2026-12-01'), '2026-12-24': await dia('2026-12-24'), '2027-01-06': await dia('2027-01-06'), '2027-01-07': await dia('2027-01-07') };
       eq(bufandas, { '2026-11-30': 0, '2026-12-01': 2, '2026-12-24': 2, '2027-01-06': 2, '2027-01-07': 0 }, '25·bufanda: el chico y el del mameluco la llevan del 1 de diciembre al 6 de enero (el grande ya tiene su cinta)');
+      // Los cambios de fecha conservan la misma familia y el espacio de los rótulos.
+      const prendas = [];
+      for (const fecha of ['2026-08-05', '2026-09-15', '2026-12-24', '2027-01-07']) {
+        await dia(fecha);
+        const familia = await osos(t.p);
+        const traje = await t.p.evaluate(() => getComputedStyle(document.querySelector('#m-osos .oso-marino')).fill);
+        prendas.push(traje);
+        eq([familia.n, familia.fallos, await ver('.oso-gala'), await ver('.oso-escarcha')],
+          [3, [], fecha === '2027-01-07' ? 0 : 3, fecha === '2026-12-24' && familia.zona !== 'cumbre' ? 3 : 0], `77 · ropa y nieve del ${fecha} en su sitio`);
+      }
+      eq(new Set(prendas).size, 4, '77 · agostinas, patria, Navidad y ropa de diario tienen paletas propias');
       await dia('2026-11-25');
       const aurora = await t.p.evaluate(() => document.querySelector('#montana #m-osos').classList.contains('con-aurora'));
       ok(aurora, '25·aurora: con la racha de este libro, los osos saben de la aurora');
