@@ -601,11 +601,58 @@
    * una fiesta del año): esas tardes no llueve. Lo leen todos los de la tarde de lluvia: la llovizna del cielo, el capote de «Tú», el
    * paraguas de los osos de la cumbre y de la interfaz, la fiesta del hito y el pueblo (`html[data-lluvia]`, todo el día).
    */
-  function llueveLaTarde(f) {
+  function lluviaDeCalendario(f) {
     if (epoca(f) !== 'lluviosa' || canicula(f)) return false;
     // Las tardes de costumbre solo se quedan secas si el pueblo tiene su tarde de lluvia (`aguacero`): con esa línea en `false`, como antes.
     if (!COSTUMBRES.aguacero) return true;
     return !atolada(f) && !(semana(f) === 0 && COSTUMBRES.mejenga) && ![14, 15, 16, 17].some((h) => turnoDelAnio(f, h));
+  }
+  // 81 · La estación es la regla por defecto. Se puede indicar manualmente
+  // el cielo de hoy sin consultar la ubicación ni un servicio meteorológico.
+  const CLIMA = 'libro.clima';
+  const cielos = ['despejado', 'nubes', 'llovizna', 'lluvia', 'aguacero'];
+  let eleccion;
+  try {
+    const opc = JSON.parse(localStorage.getItem(CLIMA));
+    if (opc?.fecha === dia() && cielos.includes(opc.modo)) eleccion = opc;
+  } catch { /* sin almacenamiento */ }
+  const climaElegido = (f) => eleccion && eleccion.fecha === f ? eleccion.modo : '';
+  const esAgua = (modo) => cielos.indexOf(modo) >= 2;
+  function llueveLaTarde(f) {
+    const modo = climaElegido(f);
+    return modo ? esAgua(modo) : lluviaDeCalendario(f);
+  }
+  function elegirClima(modo) {
+    if (modo !== '' && !cielos.includes(modo)) return;
+    eleccion = modo ? { fecha: dia(), modo } : null;
+    try {
+      if (modo) localStorage.setItem(CLIMA, JSON.stringify(eleccion));
+      else localStorage.removeItem(CLIMA);
+    } catch { /* válido durante esta visita */ }
+    aplicar();
+    window.dispatchEvent(new Event('libro:clima'));
+  }
+  // Función pura, compartida con el mirador. La tarde empieza con un
+  // frente y sale el sol entre las últimas gotas. Tras 45 min se va el arco.
+  function tiempo(f, h, modo = climaElegido(f)) {
+    const diaLluvioso = modo ? esAgua(modo) : lluviaDeCalendario(f);
+    const noche = h < 5 || h >= 19;
+    const inicio = h >= 13 && h < 14 && diaLluvioso;
+    const activo = diaLluvioso && h >= 14 && h < 17.75;
+    const escampa = diaLluvioso && h >= 17.75 && h < 18.5;
+    const carga = Math.abs(sorteo(f, 5));
+    const parcial = modo ? modo !== 'despejado' : diaLluvioso || (!canicula(f) && carga < 2);
+    const nivel = h < 14.5 || h >= 17.25 ? 1 : h >= 15 && h < 16.5 && carga !== 0 ? 3 : 2;
+    const estado = activo ? modo || cielos[1 + nivel] : inicio ? 'frente' : escampa ? 'escampa' :
+      parcial && !noche ? 'nubes' : 'despejado';
+    const doble = modo ? modo === 'aguacero' : carga === 4;
+    const viento = estado === 'aguacero' || inicio ? 'fuerte' : activo || canicula(f) || (h > 10 && h < 17) ? 'brisa' : 'calma';
+    return {
+      estado, viento, arcos: escampa ? (doble ? 2 : 1) : 0,
+      suelo: h >= 5 && h < 8 ? 'rocio' : activo ? 'saltos' : diaLluvioso && h >= 17.75 && h < 21 ? 'charcos' :
+        !parcial && h >= 11 && h < 17 ? 'polvo' : '',
+      ocaso: ['mango', 'coral', 'lila'][Math.abs(sorteo(f, 3))],
+    };
   }
   /** (166) ¿Hay charcos al escampar? Si llovió en el pueblo hasta las 17:45 (el turno de antes era el de la lluvia). */
   const charcos = (f) => COSTUMBRES.charcos && turno(f, 17.7) === 'tp-lluvia';
@@ -1447,6 +1494,11 @@
     if (raiz.dataset.horaValle !== horaEntera) raiz.dataset.horaValle = horaEntera;
     // Fiestas, época del año y cohetes de fin de año: el CSS muestra lo que toque (la escena dibuja todo y se queda oculto).
     const d = dia(), fi = fiesta(d);
+    const aire = tiempo(d, h);
+    const entorno = { tiempo: aire.estado, viento: aire.viento, arcos: String(aire.arcos), suelo: aire.suelo, ocaso: aire.ocaso };
+    for (const [k, valor] of Object.entries(entorno)) {
+      if (raiz.dataset[k] !== valor) raiz.dataset[k] = valor;
+    }
     // (Campamento 30) La escena dibuja solo lo de la temporada de hoy: si el día cambió con la página abierta, lo avisa para volver a dibujarla.
     if (diaAplicado !== null && d !== diaAplicado && typeof window.dispatchEvent === 'function' && typeof Event === 'function') window.dispatchEvent(new Event('libro:dia'));
     diaAplicado = d;
@@ -1553,7 +1605,7 @@
   aplicar();
   setInterval(() => { if (document.visibilityState === 'visible' && horaTemporal === null) aplicar(); }, 300_000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplicar(); });
-  window.libroCielo = { dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, verdor, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
+  window.libroCielo = { tiempo, climaElegido, elegirClima, dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, verdor, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
     planetas, planetasAhora, elongaciones, estacionDelDia, fraseDelCielo,
     director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, disfrazDelDia,llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, baul: BAUL, baulDeLaCumbre, relevoDelBaul, nocheDeTu, animalDelPueblo, poseValle, valle: VALLE, orillaDelLago, orilla: ORILLA, banistas, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, pesoToque: PESO_TOQUE, tocaElBloque, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
 })();

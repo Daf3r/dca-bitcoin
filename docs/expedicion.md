@@ -6,13 +6,13 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**12 de 17 campamentos cerrados** · 72, 73, 74, 75, 76, 77, 78, 79, 80, 83, 84, 87. Quedan 5 originales, con 2 en curso (86, 88) y 3 por iniciar (81, 82, 85). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
+**13 de 17 campamentos cerrados** · 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 83, 84, 87. Quedan 4 originales, con 2 en curso (86, 88) y 2 por iniciar (82, 85). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
-**198 de 250 ideas tienen una primera versión visible (79,2 %)**. Faltan 52. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
+**218 de 250 ideas tienen una primera versión visible (87,2 %)**. Faltan 32. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [El cuaderno de campo](campamentos/80-cuaderno-de-campo.md). Quince especies con pistas, visitas por hora y anotaciones locales.
+**Última entrega de la app** · [El cielo de hoy](campamentos/81-el-cielo-de-hoy.md). Una jornada en 96 pasos, tres intensidades de lluvia, suelo y viento compartidos, arcoíris y elección manual.
 
-**Siguiente recorrido** · El cielo y las estaciones del 81.
+**Siguiente recorrido** · Las fechas y celebraciones del 82.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -31,7 +31,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | 78 · Rutinas | 25/25 | 0 | Animación articulada, horarios y comportamiento por personaje | En un día simulado caminan, descansan y se encuentran sin atravesar casas ni teletransportarse. |
 | 79 · El pueblo | 20/20 | 0 | Arquitectura modular y hogar personalizable E6 | Ningún edificio tapa el camino. Mantener las puertas y ventanas alineadas con sus habitantes. |
 | 80 · Fauna | 15/15 | 0 | Trayectorias, avistamientos y secretos E8 | Los animales respetan su hábitat, la hora y el presupuesto de movimiento del director. |
-| 81 · El cielo | 0/20 | 20 | Luz, partículas, estaciones y clima | Simular el año salvadoreño completo. Respetar canícula, noche y preferencias de movimiento. |
+| 81 · El cielo | 20/20 | 0 | Luz, partículas, estaciones y clima | Simular el año salvadoreño completo. Respetar canícula, noche y preferencias de movimiento. |
 | 82 · Calendario | 0/15 | 15 | Actos culturales y familiares, eventos de Bitcoin | Recorrer las 15 fechas y sus coincidencias. Verificar transiciones de medianoche en El Salvador. |
 | 83 · Expedición | 15/15 | 0 | Metas y cámara E5, sendero vectorial y refugios | Cruzar dos hitos con una compra, editarla y anularla. Poder saltar la celebración. |
 | 84 · Memoria | 10/10 | 0 | Valle persistente E1, álbum y recuerdos | Reconstruir una fecha desde datos de prueba y restaurar una copia con los mismos recuerdos. |
@@ -244,26 +244,26 @@ La orilla y el cuaderno tienen la misma fauna en la versión ligera y en la acel
 
 ### Campamento 81
 
-- [ ] 171 · Amanecer gradual
-- [ ] 172 · Atardeceres variados
-- [ ] 173 · Cielo parcial
-- [ ] 174 · Volumen de nubes
-- [ ] 175 · Frentes de tormenta
-- [ ] 176 · Tres intensidades de lluvia
-- [ ] 177 · Salpicaduras
-- [ ] 178 · Charcos
-- [ ] 179 · Arcoíris
-- [ ] 180 · Arcoíris doble
-- [ ] 181 · Viento compartido
-- [ ] 182 · Niebla matinal
-- [ ] 183 · Rocío
-- [ ] 184 · Polvo
-- [ ] 185 · Relámpagos suaves
-- [ ] 186 · Constelaciones
-- [ ] 187 · Luna
-- [ ] 188 · Lluvias de estrellas
-- [ ] 189 · Auroras
-- [ ] 190 · Clima local solo por elección manual
+- [x] 171 · Amanecer gradual
+- [x] 172 · Atardeceres variados
+- [x] 173 · Cielo parcial
+- [x] 174 · Volumen de nubes
+- [x] 175 · Frentes de tormenta
+- [x] 176 · Tres intensidades de lluvia
+- [x] 177 · Salpicaduras
+- [x] 178 · Charcos
+- [x] 179 · Arcoíris
+- [x] 180 · Arcoíris doble
+- [x] 181 · Viento compartido
+- [x] 182 · Niebla matinal
+- [x] 183 · Rocío
+- [x] 184 · Polvo
+- [x] 185 · Relámpagos suaves
+- [x] 186 · Constelaciones
+- [x] 187 · Luna
+- [x] 188 · Lluvias de estrellas
+- [x] 189 · Auroras
+- [x] 190 · Clima local solo por elección manual
 
 ### Campamento 82
 
@@ -455,3 +455,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 12 dic 2026 · [Cierre del 76](campamentos/76-la-cuenca.md). Unión de los cauces a seis tamaños, salto del pez y paleta de degradados compartida. 173/250 (+12). Van 10 originales cerrados, 4 en curso y 3 por iniciar.
 - 12 dic 2026 · [Cierre del 79](campamentos/79-el-pueblo.md). Paseo a pie de calle, decoración del hogar (E6) y reunión bajo el alero (N7). 186/250 (+13). Van 11 originales cerrados, 3 en curso y 3 por iniciar.
 - 12 dic 2026 · [Cierre del 80](campamentos/80-cuaderno-de-campo.md). La orilla, el pueblo y la visita ambiental comparten los dibujos y la hora de las visitas. 198/250 (+12). Van 12 originales cerrados, 2 en curso y 3 por iniciar.
+- 12 dic 2026 · [Cierre del 81](campamentos/81-el-cielo-de-hoy.md). Comprobación de 35.040 instantes, vista desde el alero y clima de la tarde elegido en este navegador. 218/250 (+20). Van 13 originales cerrados, 2 en curso y 2 por iniciar.

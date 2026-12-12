@@ -5,7 +5,7 @@ import { montarSierra } from './motor.js';
 import { trazado, trenDeLaSierra } from './sierra.js';
 import { MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, descripcionMontana, nombreHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
 import { sinMovimiento, conAmbiente } from './movimiento.js';
-import { volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
+import { volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, arcoiris, huellaClima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
 import { sitiosPueblo, lugaresPueblo, TERRAZA, ANCHO_PERRO, COLA_PERRO, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
@@ -323,7 +323,8 @@ function cumulo(x, y, k) {
 }
 /** Tres nubes que cruzan despacio (solo con todos los efectos): van detrás de la montaña y por debajo del texto del saldo. */
 function nubes(H, horizonte) {
-  const una = (y, k, clase) => `<g class="efecto-ambiente nube ${clase}"><path d="${cumulo(0, y, k)}${cumulo(64 * k, y - k, k * 0.52)}${cumulo(-56 * k, y - k, k * 0.45)}"/></g>`;
+  const una = (y, k, clase) => `<g class="efecto-ambiente nube ${clase}"><path d="${cumulo(0, y, k)}${cumulo(64 * k, y - k, k * 0.52)}${cumulo(-56 * k, y - k, k * 0.45)}"/>
+    <path class="nube-luz" d="${cumulo(15*k,y-k*12,k*.48)}${cumulo(-14*k,y-k*6,k*.39)}${cumulo(53*k,y-k*4,k*.3)}"/></g>`;
   const y = Math.min(H * 0.55, horizonte * H);
   return una(y * 0.8, 0.9, 'n1') + una(y, 1.4, 'n2') + una(y * 0.92, 0.65, 'n3'); // por debajo de la cumbre: asoman a los lados de la montaña y nunca tapan la meta
 }
@@ -1120,6 +1121,10 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
     return cresta;
   };
   s += '<g class="par par-lejos">';
+  if (hoyC && Cc.llueveLaTarde?.(hoyC)) {
+    const r = Math.min(W * .299, H * .225);
+    s += arcoiris(W < 1100 ? r * .88 : W - r * .94, H * yH + r * .31, r, Cc.tiempo?.(hoyC, 18).arcos === 2);
+  }
   // La sierra lejana es la cadena volcánica de Occidente (puntos fijos). Se consumen igual los números de `rnd()` que gastaba
   // la sierra genérica de antes: así la montaña principal, que viene después, conserva su forma.
   for (let x = 0, paso = Math.max(24, W / 18); x <= W + paso; x += paso) rnd();
@@ -1220,6 +1225,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   s += llano(geoLlano);
   s += '<!--v-campos-->'; // los campos del llano y la milpa (se ponen con el pueblo, que dice hasta dónde llegan)
   s += lago(c, W, H, ventas, escalaValle(W, H));
+  s += huellaClima(geoLago(c, W, H));
   s += luciernagas({ W, H, yH: c.sy }); // ambiente: luciérnagas en el valle al anochecer (campamento 15B) // 15B
   // Los pinos de adorno de antes ya no se dibujan (el primer plano los reemplaza), pero sus números de `rnd()` se siguen gastando en el
   // mismo orden: así la forma de lo que viene después no cambia. Sus x sirven de sitios para las matas del primer plano.

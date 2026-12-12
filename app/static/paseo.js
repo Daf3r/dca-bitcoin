@@ -1,6 +1,7 @@
 import { $, S } from './estado.js';
 import { mesesDelLibro } from './lib.js';
 import { calle } from './arte-paseo.js';
+import { resumenTiempo } from './tiempo.js';
 
 const temas = {
   pared: ['Fachada', { mango: 'Mango', jade: 'Jade', coral: 'Coral', lago: 'Lago' }],
@@ -47,6 +48,7 @@ function ilustrar() {
 }
 
 function visitar(i) {
+  resumenTiempo();
   indice = (i + lugares.length) % lugares.length;
   const enCasa = indice === 3;
   if (enCasa && $('pu-recorrido').contains(document.activeElement)) lugares[indice].focus({ preventScroll: true });
@@ -87,6 +89,7 @@ export function abrirPueblo() {
 }
 
 $('m-pueblo').addEventListener('click', abrirPueblo);
+window.addEventListener('libro:clima', () => { if (ventana.open) visitar(indice); });
 $('pu-antes').addEventListener('click', () => visitar(indice - 1));
 $('pu-despues').addEventListener('click', () => visitar(indice + 1));
 lugares.forEach((b, i) => b.addEventListener('click', () => visitar(i)));

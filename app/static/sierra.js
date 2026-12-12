@@ -438,14 +438,15 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
   const fauna = raiz.addChild(new pixi.Container());
   const animarBosque = habitantes({ pixi, ramas, pieza, raiz: fauna, k, noche, flor });
 
-  function mover(t, deriva, { lluvia, silencio }) {
+  function mover(t, deriva, { lluvia, silencio, viento: aire }) {
     // Cambiar el turno o la lluvia solo afecta a estas visitas. El fondo,
     // el macizo y su atlas se conservan hasta que cambie la luz o el encuadre.
     fauna.visible = !silencio && (!lluvia || cielo === 'noche');
     if (fauna.visible) animarBosque(t);
     sierra.x = W / 2 + Math.min(1, W / 600) * deriva;
     fondo.shader.resources.agua.uniforms.uTiempo = t;
-    const viento = Math.sin(t * 0.72) * 0.012 + Math.sin(t * 1.57) * 0.006;
+    const viento = (Math.sin(t * 0.72) * 0.012 + Math.sin(t * 1.57) * 0.006)
+      * (aire === 'fuerte' ? 1.75 : aire === 'calma' ? .58 : 1);
     pinares[0].skew.x = viento;
     pinares[1].skew.x = viento * 1.6;
     const distancia = ancho + 170 * k;

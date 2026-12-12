@@ -109,7 +109,8 @@ function sincronizar() {
   try {
     const { cielo, epoca, flor, navidad, lluvia, turno } = raiz.dataset;
     motor.silencio = turno === 'ss-silencio' || turno === 'd-velitas';
-    motor.lluvia = lluvia != null;
+    motor.lluvia = lluvia != null && raiz.dataset.suelo === 'saltos';
+    motor.viento = raiz.dataset.viento;
     // La coronación nevada es SVG. El lienzo empieza justo por encima del
     // rellano para que nunca se abra una junta al redondear a píxeles.
     const techo = Math.max(0, Math.floor(sy) - 5);
@@ -146,7 +147,7 @@ export function montarSierra(host, geo) {
   if (host.id !== 'montana') return;
   if (!vista) {
     const observador = new MutationObserver(sincronizar);
-    observador.observe(raiz, { attributeFilter: ['data-efectos', 'data-ligero', 'data-cielo', 'data-flor', 'data-lluvia', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-reposo', 'data-tv'] });
+    observador.observe(raiz, { attributeFilter: ['data-efectos', 'data-ligero', 'data-cielo', 'data-flor', 'data-lluvia', 'data-suelo', 'data-viento', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-reposo', 'data-tv'] });
     const escena = host.closest('.escena');
     if (escena) observador.observe(escena, { attributeFilter: ['data-desliza'] });
     document.addEventListener('visibilitychange', sincronizar);

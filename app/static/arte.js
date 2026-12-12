@@ -176,6 +176,30 @@ export function rehacerCohetes(g, puestos) {
 }
 
 // ---------------------------------------------------------------- clima
+// Se recorta contra la sierra. En el segundo arco los colores se invierten.
+export function arcoiris(cx, cy, radio, doble = true) {
+  const franja = (otro) => {
+    const tonos = ['#ff7a78', '#ffb668', '#ffed95', '#85e4b0', '#66cfee', '#ad9ef5'];
+    return (otro ? tonos.reverse() : tonos).map((color, i) => {
+      const r = (otro ? 126 : 100) - 2.85 * i;
+      return `<path d="M-${r} 0a${r} ${r} 0 0 1 ${2*r} 0" stroke="${color}"/>`;
+    }).join('');
+  };
+  return `<g class="arco-luz" transform="translate(${f1(cx)} ${f1(cy)}) scale(${(radio / 100).toFixed(3)})" fill="none" stroke-width="3">
+    ${franja(false)}${doble ? `<g class="arco-doble" opacity=".49">${franja(true)}</g>` : ''}
+  </g>`;
+}
+// Un solo trazo por material. Los brillos del rocío y los del agua
+// comparten las coordenadas de la orilla, también en horizontal.
+export function huellaClima({ cx, cy, rx, ry }) {
+  const k = Math.min(1.6, rx / 64);
+  return `<g class="huella-tiempo" transform="translate(${f1(cx)} ${f1(cy+ry)}) scale(${k})">
+    <path class="huella-agua" fill="#81cfdd" d="M-64 9q11-4 22-1t6 4q-10 2-24 0t-4-3M16 14q9-3 16 0q-6 3-16 0M-30 14q3-2 8 0q-3 2-8 0"/>
+    <path class="huella-luz" stroke="#fcfcdb" stroke-linecap="round" d="M-61 10h9m3 1h6M21 14h4M39 3h3M-22 8h1M-7 12h2M47 1h1M-51 6h1M0 4h2"/>
+    <path class="huella-salta" fill="none" stroke="#fff9d8" stroke-width="1.3" stroke-linecap="round" d="M-50 9l-3-2m5 1 2-3M23 13l-3-4m6 2 2-3M-32-12l-2-2m5 1 3-3M12-10l-1-3m3 2 3-2M47-12l-3-4m5 3 3-2"/>
+    <path class="huella-polvo" stroke="#ffcd75" stroke-linecap="round" stroke-width="2" d="M-86 6h.4m12-3h.5m5-7h.3m3 12h.1m-24-11h.6m-8 8h.3m16-16h.4m-9-3h.5"/>
+  </g>`;
+}
 /**
  * Época lluviosa (mayo a octubre), por la tarde: una nube cargada y una llovizna fina de 20 gotas que cae de vez en cuando
  * detrás de la montaña. Época seca: un aire dorado muy leve sobre el horizonte. Las dos son ambiente (solo con todos los
@@ -195,7 +219,13 @@ export function clima(W, H, yH) {
     fases[i % fases.length][i < 6 ? 'tele' : 'fina'] += `M${f1(x)} ${f1(y)}l-1.6 7`;
   }
   const gotas = fases.map(({ tele, fina }) => `<g class="gota"><path d="${tele}"/><path class="lluvia-fina" d="${fina}"/></g>`).join('');
-  return `<g class="efecto-ambiente clima-lluvia" aria-hidden="true"><path class="nube-cargada" d="${nube}"/><g class="gotas">${gotas}</g></g>`
+  const frente = `<g class="clima-frente">
+    <path class="frente-alto" d="M${p(-116,-5)}Q${p(-115,-32)} ${p(-79,-29)}Q${p(-56,-63)} ${p(-20,-47)}Q${p(7,-62)} ${p(37,-36)}Q${p(75,-39)} ${p(79,-19)}Q${p(94,-19)} ${p(99,-4)}Z"/>
+    <path class="nube-cargada" d="${nube}"/>
+    <path class="frente-ribete" d="M${p(-100,-2)}q9-8 20-4q6-12 19-9q14-15 30 1q20-7 28 8q18-3 20 5q-9 4-22 2q-9 6-21 2q-29 8-43 1q-10 2-31-6Z"/>
+    <path class="frente-luz" d="M${p(-24,0)}l-7 14 6-2 -4 12 12-17 -7 1 7-8Z"/>
+  </g>`;
+  return `<g class="efecto-ambiente clima-lluvia" aria-hidden="true">${frente}<g class="gotas">${gotas}</g></g>`
     + `<rect class="efecto-ambiente aire-seco" x="0" y="${f1((yH - 0.2) * H)}" width="${W}" height="${f1(H * 0.32)}" fill="url(#m-aire)"/>`;
 }
 

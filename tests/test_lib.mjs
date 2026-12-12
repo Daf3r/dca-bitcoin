@@ -1452,6 +1452,30 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ctx.window = ctx;
   vm.runInNewContext(fs.readFileSync(new URL('../app/static/cielo.js', import.meta.url), 'utf8'), ctx);
   const C = ctx.window.libroCielo;
+  // 81 · Cada cuarto de hora de un año salvadoreño sin red ni ubicación.
+  const climas = new Set(), suelos = new Set(), arcos = new Set(), ocasos = new Set();
+  let desajustes = 0;
+  for (let i = 0; i < 365; i++) {
+    const f = new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10);
+    for (let q = 0; q < 96; q++) {
+      const h = q / 4, t = C.tiempo(f, h);
+      climas.add(t.estado);
+      suelos.add(t.suelo);
+      arcos.add(t.arcos);
+      ocasos.add(t.ocaso);
+      if (['llovizna', 'lluvia', 'aguacero'].includes(t.estado) !== (h >= 14 && h < 17.75 && C.llueveLaTarde(f))
+        || (C.canicula(f) && (t.arcos || t.suelo === 'saltos'))
+        || (t.arcos && (h < 17.75 || h >= 18.5 || !C.llueveLaTarde(f)))
+        || ((h < 5 || h >= 19) && t.estado !== 'despejado')) desajustes++;
+    }
+  }
+  eq(desajustes, 0, '81 · 35.040 instantes respetan las tardes, la canícula y la noche');
+  eq([...climas].sort(), ['aguacero', 'despejado', 'escampa', 'frente', 'llovizna', 'lluvia', 'nubes'], '81 · los siete estados del cielo');
+  eq([...suelos].sort(), ['', 'charcos', 'polvo', 'rocio', 'saltos'], '81 · cambios al pie de la montaña');
+  eq([...arcos].sort(), [0,1,2], '81 · arco simple y doble');
+  eq(ocasos.size, 3, '81 · tres ocasos sin azar por cuadro');
+  eq(C.tiempo('2026-07-31', 15, 'aguacero').estado, 'aguacero', '81 · la elección explícita prevalece sobre la estación');
+  eq(C.tiempo('2026-07-31', 15).estado, 'despejado', '81 · explorar deja el calendario intacto');
   // 54 · verde de invierno y dorado de verano: la misma partición que la época, con la mezcla del 1 al 14 de mayo y de noviembre.
   const v = (f) => Math.round(C.verdor(f) * 1000) / 1000;
   eq(['2026-04-30', '2026-05-01', '2026-05-07', '2026-05-14', '2026-05-15', '2026-10-31', '2026-11-01', '2026-11-14', '2026-11-15', '2027-02-10'].map(v),

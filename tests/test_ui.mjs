@@ -288,6 +288,7 @@ const PESOS = [
   ['campamento 76: la cuenca', 18],
   ['campamento 79: paseo por el pueblo', 22],
   ['campamento 80: el cuaderno de campo', 18],
+  ['campamento 81: el cielo de hoy', 24],
   ['campamento 78: días en la orilla', 18],
   ['campamento 83: mapa de metas', 18],
   ['campamento 83: cumbres compartidas', 23],
@@ -12551,6 +12552,68 @@ try {
       await p.keyboard.press('Escape');
       eq(await p.evaluate(() => document.activeElement.id), 'pu-fauna', '80 · vuelta al menú del pueblo');
       eq(consola, [], '80 · sin errores de consola');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+
+  // ---------------------------------------------------------------- campamento 81: el cielo de hoy
+  await bloque(async () => {
+    const srv = await servidor('anio', { FECHA_PRUEBA: '2026-11-18' });
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, ADMIN, {
+        viewport: { width: 390, height: 844 }, hora: 15, pestanas: true, deviceScaleFactor: 1,
+      }, () => {
+        localStorage.setItem('libro.dia', '2026-02-18');
+        localStorage.setItem('libro.efectos', 'todos');
+        localStorage.setItem('libro.avisos.preguntado', '1');
+        localStorage.setItem('libro.madrugada', '0');
+      });
+      for (let i = 0; i < 3 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+      const clima = () => p.evaluate(() => JSON.parse(localStorage.getItem('libro.clima')));
+      const hora = (t) => p.evaluate((h) => window.libroCielo.fijarHora(h), t);
+      const camino = () => p.locator('#m-sendero').getAttribute('d');
+      const antes = await camino();
+      await p.tap('#m-pueblo');
+      await p.tap('#pu-clima');
+      await p.check('#mt-tipos [value="aguacero"]');
+      await p.click('#mt-marcas [data-hora="18"]');
+      eq(await p.textContent('#mt-caption'), 'Arcoíris doble', '81 · al escampar después del aguacero');
+      eq(await p.evaluate(() => window.libroCielo.hora()), 15, '81 · el reloj del valle sigue en su hora');
+      eq(await clima(), null, '81 · una simulación no deja preferencias');
+      await p.focus('#mt-hora');
+      await p.keyboard.press('ArrowRight');
+      eq(await p.textContent('#mt-reloj'), '18:15', '81 · explorar cada cuarto de hora con el teclado');
+      await p.keyboard.press('Escape');
+      eq(await p.evaluate(() => document.activeElement.id), 'pu-clima', '81 · Escape cancela y vuelve al menú');
+      await p.setViewportSize({ width: 844, height: 390 });
+      await p.click('#pu-clima');
+      await p.check('#mt-tipos [value="aguacero"]');
+      await p.click('#mt-guardar');
+      eq(await clima(), { fecha: '2026-02-18', modo: 'aguacero' }, '81 · en horizontal también se puede elegir el cielo local de hoy');
+      await p.click('#pu-cerrar');
+      await p.setViewportSize({ width: 390, height: 844 });
+      await p.waitForFunction(() => document.querySelector('#montana svg').viewBox.baseVal.width <= 390);
+      eq(await camino(), antes, '81 · la lluvia no altera el camino ni los datos');
+      eq(await p.locator('html').getAttribute('data-tiempo'), 'aguacero', '81 · clima en el valle');
+      ok(await p.locator('.clima-lluvia .gotas').isVisible() && await p.locator('.huella-salta').isVisible(), '81 · gotas y salpicaduras');
+      await hora(17.75);
+      ok(await p.locator('#montana .arco-doble').isVisible() && !await p.locator('.clima-lluvia').isVisible(), '81 · dos arcos al acabar las gotas');
+      await hora(21);
+      ok(!await p.locator('#montana .arco-luz').isVisible() && !await p.locator('.huella-agua').isVisible(), '81 · a las nueve se secaron los charcos');
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await p.reload();
+      await p.waitForSelector('#m-pueblo');
+      eq(await p.locator('html').getAttribute('data-tiempo'), 'aguacero', '81 · elección guardada al recargar');
+      await p.click('#m-pueblo');
+      await p.click('#pu-clima');
+      eq(await p.locator('#d-tiempo').evaluate((e) => e.getAnimations({ subtree: true }).length), 0, '81 · mirador quieto con movimiento reducido');
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Escape');
+      await p.evaluate(() => localStorage.setItem('libro.dia', '2026-02-19'));
+      await hora(15);
+      eq(await p.locator('html').getAttribute('data-lluvia'), null, '81 · al cambiar de día vuelve la estación');
+      eq(consola, [], '81 · sin errores de consola');
       await ctx.close();
     } finally { srv.parar(); }
   });

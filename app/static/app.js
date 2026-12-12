@@ -70,6 +70,9 @@ setInterval(() => aLaVista() && hoja.hidden && !document.querySelector('dialog[o
 // El «hace X s» del precio avanza solo, sin volver a consultar.
 setInterval(() => aLaVista() && S.precio && pintarPrecio(), 5_000);
 // (Campamento 30) Al cambiar de día con la app abierta, la escena se vuelve a dibujar con lo de la temporada nueva (cielo.js avisa).
+window.addEventListener('libro:clima', () => {
+  if (S.cargado && !reproduciendo()) pintarMontana(false);
+});
 window.addEventListener('libro:dia', () => {
   if (S.cargado && !reproduciendo()) pintarMontana(false);
   // (Campamento E) Con la página abierta de un día para otro (la tele), el cierre de ayer llega con el histórico de hoy: el ánimo del valle.
