@@ -979,6 +979,55 @@ export function revisarUbicacion(traslados, saldo, wallets = []) {
 }
 
 /**
+ * 135 · Contrasta el cierre de cada día, incluidos los posteriores a la edición.
+ * La comparación también cubre un gasto posterior al último retiro. Solo se
+ * avisa si el cambio introduce o agrava una diferencia. No limita el guardado.
+ * @param {Movimiento[]} compras @param {Traslado[]} traslados
+ * @param {number|null} id @param {Movimiento|null} cambio
+ * @param {{id:number,nombre:string}[]} wallets
+ */
+export function avisoDeUbicacion(compras, traslados, id, cambio, wallets) {
+  const vigentes = compras.filter(c => !c.anulada_ts);
+  const reales = traslados.filter(t => !t.anulada_ts);
+  if (!reales.length && cambio?.destino !== 'billetera' && !vigentes.some(c => c.destino === 'billetera')) return null;
+  const despues = vigentes.filter(c => c.id !== id);
+  if (cambio) despues.push(cambio);
+  /** @param {Movimiento[]} lista */
+  function recorrido(lista) {
+    const saldos = new Map();
+    for (const c of lista) saldos.set(c.fecha, (saldos.get(c.fecha) ?? 0) + (c.tipo === 'venta' ? -c.sats : c.sats));
+    const dias = new Map();
+    for (const t of [...trasladosEfectivos(reales, lista)].sort(ordenTraslados)) {
+      if (!dias.has(t.fecha)) dias.set(t.fecha, []);
+      dias.get(t.fecha).push(t);
+    }
+    const netos = new Map();
+    let saldo = 0, repartido = 0;
+    function avanzar(fecha) {
+      saldo += saldos.get(fecha) ?? 0;
+      for (const p of piernas(dias.get(fecha))) {
+        netos.set(p.wallet, (netos.get(p.wallet) ?? 0) + p.sats);
+        repartido += p.sats;
+      }
+      return Math.max(0, repartido - saldo);
+    }
+    return { fechas: [...saldos.keys(), ...dias.keys()], avanzar, netos };
+  }
+  const a = recorrido(vigentes), b = recorrido(despues);
+  for (const fecha of [...new Set([...a.fechas, ...b.fechas])].sort()) {
+    const previo = a.avanzar(fecha), exceso = b.avanzar(fecha);
+    for (const [w, neto] of b.netos) {
+      if (neto < Math.min(0, a.netos.get(w) ?? 0)) return { fecha, nombre: nombreWallet(wallets, w), faltan: -neto, negativa: true };
+    }
+    if (exceso > previo) {
+      const nombres = [...b.netos].filter(([, n]) => n > 0).map(([w]) => nombreWallet(wallets, w));
+      if (nombres.length) return { fecha, nombre: nombres.join(' · '), faltan: exceso, negativa: false };
+    }
+  }
+  return null;
+}
+
+/**
  * Las compras de Quantfury (destino exchange) que **aún estarían en el exchange**: solo ayuda visual para la hoja de un traslado a la
  * wallet (no hay vínculo compra ↔ retiro: un retiro es un traslado agregado). Es una estimación: supone que los retiros salieron en orden,
  * lo más antiguo primero, así que lo que hay hoy en el exchange (`ubicacionSats` con los traslados virtuales de las compras a la billetera)

@@ -1,6 +1,6 @@
 import { archivo } from './arte-archivo.js';
 import { hundirMoneda } from './montana.js';
-import { avanceEnTexto, comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, etapaAnterior, etapaSiguiente, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
+import { avisoDeUbicacion, avanceEnTexto, comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, etapaAnterior, etapaSiguiente, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
 import { avisar } from './avisar.js';
 import { celebrar, destello, fiestaVista } from './celebracion.js';
 import { cargarHistorico, desdeHistorico } from './datos.js';
@@ -618,6 +618,15 @@ function pintarHojaTraslado() {
     : nuevaAbierta && sinNombre ? 'Escribe el nombre de la wallet' : falla ? 'Revisa los sats para guardar' : '';
   pintarGuardar(!d || falla || H.guardando || (nuevaAbierta && sinNombre), falta || (H.guardando ? 'Guardando…' : confirmando() ? 'Sí, guardar así' : 'Guardar traslado'), falta);
 }
+function avisoSaldo(id, cambio) {
+  const aviso = avisoDeUbicacion(S.compras, S.traslados, id, cambio, S.wallets);
+  if (!aviso) return '';
+  const cantidad = entero(aviso.faltan) + (aviso.faltan === 1 ? ' sat' : ' sats');
+  return fechaLarga(aviso.fecha) + ' · ' + aviso.nombre + (aviso.negativa
+    ? ' quedaría con un faltante de ' + cantidad + '.'
+    : ' · Los traslados superarían el saldo en ' + cantidad + '.');
+}
+
 function pintarHoja() {
   const d = datosHoja();
   camposSegunTipo(d);
@@ -628,6 +637,8 @@ function pintarHoja() {
   $('h-repetir').hidden = !u || (!!h && usd0(u.usd) === usd0(h.usd) && !u.etq.length && !u.extra); // la misma cifra y nada más: basta «Compra de siempre»
   if (u) $('h-repetir').textContent = `Repetir la última: ${usd0(u.usd)} ≈ ${entero(u.sats)} sats${u.etq.length ? ` · ${u.etq.join(', ')}` : ''}${u.extra ? ' · extra' : ''}`;
   $('h-sats').dataset.estimado = H.estimado ? '1' : '';
+  const revision = $('hc-revision');
+  revision.hidden = true;
   if (H.tipo === 'traslado') return pintarHojaTraslado();
   pintarDinero(d);
   const venta = H.tipo === 'venta';
@@ -644,6 +655,12 @@ function pintarHoja() {
   // Una respuesta (campamento 18): los dólares y cómo queda el saldo, en un renglón que se lee de un vistazo. Lo demás va debajo, plegado.
   const resp = Boolean(d && !d.sinPrecio && !d.precioMal && !sinSaldo);
   const nueva = resp && !venta && !H.editando;
+  const fecha = $('h-fecha').value;
+  const aviso = resp && !nueva && fecha && !esComisionDeTraslado(H.editando)
+    ? avisoSaldo(H.editando, { id: H.editando || Number.MAX_SAFE_INTEGER, fecha, sats: d.sats, tipo: H.tipo,
+      destino: H.lugar === 'q' ? 'exchange' : 'billetera', wallet_id: Number(H.lugar) || null }) : '';
+  if (revision.textContent !== aviso) revision.textContent = aviso;
+  revision.hidden = !aviso;
   const uno = $('hc-uno');
   uno.dataset.resp = resp ? '1' : '';
   uno.textContent = !d ? `Dólares al precio del día.${referencia}`
@@ -1075,8 +1092,10 @@ const dialogo = $('d-borrar');
 $('h-borrar').addEventListener('click', () => {
   const c = S.compras.find((x) => x.id === H.editando);
   if (!c) return;
-  $('d-titulo').textContent = '¿Anular esta compra?';
+  $('d-titulo').textContent = c.tipo === 'venta' ? '¿Anular esta venta?' : '¿Anular esta compra?';
   $('d-texto').textContent = `${fechaLarga(c.fecha)} · ${usd(c.monto)} · ${entero(c.sats)} sats`;
+  const aviso = avisoSaldo(c.id, null);
+  if (aviso) $('d-texto').textContent += '. ' + aviso;
   dialogo.returnValue = '';
   dialogo.showModal();
 });
