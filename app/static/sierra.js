@@ -518,7 +518,7 @@ export function trenDeLaSierra({ tunel, k, via }, alto) {
     <path class="via-filo" d="M-30 2H${x+21}v2H-30Z${pilotes}"/>
     <path class="via-arco" fill="none" stroke-width="1.7" d="${dovelas}"/>
     <g clip-path="url(#m-entrada)"><g class="via-convoy">
-      <g class="via-vapor"><path d="M148-24Q135-35 120-30Q103-24 100-34Q79-28 71-46Q88-38 101-41Q104-46 116-40Q123-46 133-37Q149-38 148-24Z"/></g>
+      <path class="via-vapor" d="M148-24Q135-35 120-30Q103-24 100-34Q79-28 71-46Q88-38 101-41Q104-46 116-40Q123-46 133-37Q149-38 148-24Z"/>
       <path class="via-hierro" d="M0-7H158V-4H0ZM0-19H37V-16H0ZM39-19H76V-16H39ZM78-19H115V-16H78ZM115-22H134V-18H115ZM129-15H155V-6H129ZM146-16V-22H144V-24H154V-22H152V-16Z${ruedas}"/>
       <path class="via-rojo" d="M1-16H36V-6H1ZM79-16H114V-6H79ZM117-19H132V-7H158V-4H117Z"/>
       <path fill="#177e82" d="M40-16H75V-6H40Z"/>

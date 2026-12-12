@@ -407,7 +407,7 @@ try {
           const compras = await datos(p, '/api/compras');
           const pcTramo = await p.evaluate(() => ({ txt: document.getElementById('t-pct').textContent, label: document.getElementById('t-anillo').getAttribute('aria-label'),
             arco: getComputedStyle(document.querySelector('#t-anillo-svg .an-arco')).strokeDasharray, barra: !!document.querySelector('.tr-barra') }));
-          ok(/^\d+%$|^<1%$/.test(pcTramo.txt) && /^Vas en \d+\.\d% del camino a /.test(pcTramo.label) && !pcTramo.barra, `anillo de la etapa: ${pcTramo.txt} · «${pcTramo.label}»`);
+          ok(/^\d+%$|^<1%$/.test(pcTramo.txt) && /^Vas en (?:menos del )?\d+% de la etapa de [\d,]+ sats a /.test(pcTramo.label) && !pcTramo.barra, `anillo de la etapa: ${pcTramo.txt} · «${pcTramo.label}»`);
           const ind = await p.evaluate(() => ({ vis: !document.getElementById('g-indicador').hidden, left: document.getElementById('ind-hoy').style.left, label: document.getElementById('g-indicador').getAttribute('aria-label'),
             t1: document.getElementById('ind-costo-t').textContent, t2: document.getElementById('ind-hoy-t').textContent }));
           ok(ind.vis && /^\d+(\.\d)?%$/.test(ind.left) && /por (debajo de|encima de) tu costo promedio/.test(ind.label) && /^Tu costo promedio · \$/.test(ind.t1) && /^Hoy · \$/.test(ind.t2), `indicador del costo: ${ind.left} · ${ind.t2}`);
@@ -3861,7 +3861,7 @@ try {
       ok(await h.p.locator('#h-ruta').isHidden(), '16B fantasma: sin sats escritos no hay regla');
       await h.p.fill('#h-sats', '2500000'); await h.p.waitForTimeout(600);
       await h.p.evaluate(() => { document.getElementById('h-cambia').open = true; }); // en el teléfono va plegado bajo «Qué cambia con esta compra» (campamento 18)
-      ok(await h.p.locator('#h-ruta').isVisible() && /Quedarías al \d+ % del camino a |Con esto llegarías a /.test(await h.p.textContent('#hoja-calc')), '16B fantasma: con sats escritos sale la regla y la frase');
+      ok(await h.p.locator('#h-ruta').isVisible() && /Etapa de .+ · quedarías al <?\d+%\.|Llegarías a /.test(await h.p.textContent('#hoja-calc')), '16B fantasma: con sats escritos sale la regla y la frase');
       const pq = await h.p.evaluate(() => { const r = document.getElementById('h-ruta'); return [Number(r.style.getPropertyValue('--p')), Number(r.style.getPropertyValue('--q'))]; });
       ok(pq[1] > pq[0], '16B fantasma: el fantasma queda más adelante que tú');
       await h.p.click('#h-tipo button[data-tipo="venta"]'); await h.p.waitForTimeout(400);
@@ -4434,7 +4434,7 @@ try {
         const num = (t) => Number(String(t).replace(/[^\d.]/g, ''));
         eq([num(c.datos['Altitud después']), num(c.datos['Altitud después']) - num(c.datos['Altitud antes'])], [saldoHoy, ultima.sats], '18·comprobante: la altitud de antes y de después cuadran con el saldo');
         ok(/^\$[\d,]+\.\d\d$/.test(c.datos.Pagaste) && /^\$[\d,]+$/.test(c.datos['Precio de BTC en la compra']) && /^\$[\d,]+\.\d\d ((sube|baja) )?[+−]?\d+\.\d%$/.test(c.datos['Hoy valen']), `18·comprobante: lo que pagaste, el precio de la compra y lo que valen hoy (${c.datos.Pagaste} · ${c.datos['Hoy valen']})`);
-        ok(/^(De [\d.]+ % a [\d.]+ % del camino a |Un paso más: al [\d.]+ % del camino a |Con esta compra llegaste a )/.test(c.alt ?? '') && !/De (\S+) % a \1 %/.test(c.alt ?? ''), `18·comprobante: dónde quedó en la etapa («${c.alt}»)`);
+        ok(/^(Etapa de .+ · (?:de <?[\d.]+% a )?<?[\d.]+%\.$|Con esta compra llegaste a )/.test(c.alt ?? '') && !/de (\S+%) a \1\./.test(c.alt ?? ''), `18·comprobante: dónde quedó en la etapa («${c.alt}»)`);
         ok(/^Sello de la semana n\.º \d+ · \d/.test(c.sello ?? '') && await p.locator('#cp-sello-ico svg').count() === 1, `18·comprobante: el sello de su semana («${c.sello}»)`);
         eq([c.editar, c.foco], ['Editar', 'cp-cerrar'], '18·comprobante: quien anota ve «Editar» y el foco empieza en «Cerrar»');
         const tinta = await p.evaluate(() => getComputedStyle(document.querySelector('#cp-datos dd .cp-var')).color === getComputedStyle(document.querySelector('#cp-datos dt')).color);
@@ -5104,7 +5104,7 @@ try {
         });
         const m = await menu();
         eq(m.map((g) => g.grupo), ['El libro', 'Este dispositivo', 'Administrar'], '20·cuenta: tres grupos, en orden');
-        eq(m[0].items, ['historia', 'montana', 'cumple', 'novedades'], '20·cuenta: «El libro» (historia y medallas, nombre de la montaña, cumpleaños y, desde el 69, qué hay de nuevo)');
+        eq(m[0].items, ['historia', 'pueblo', 'montana', 'cumple', 'novedades'], '20·cuenta: «El libro» reúne historia, pueblo, nombre de la montaña, cumpleaños y novedades');
         ok(m[1].items[0] === 'avisos' && ['tema', 'letra', 'contraste', 'ganancia', 'efectos', 'madrugada', 'pestanas', 'tv', 'titulo', 'sonido'].every((x) => m[1].items.includes(x)), `20·cuenta: «Este dispositivo» (${m[1].items.join(', ')})`);
         eq(m[2].items, ['clave', 'sesiones', 'historial', 'datos', 'enlaces', 'sistema', 'salir', 'salir-todas'], '20·cuenta: «Administrar» y, al final, salir («Cerrar» va arriba desde el campamento 62)');
         ok(await a.p.locator('#dc-menu [data-previa]').count() === 0, '20·cuenta: la vista previa ya no está en el menú');
@@ -5122,7 +5122,7 @@ try {
           const out = []; for (const e of document.querySelectorAll('#d-cuenta #dc-menu .dc-lista :is(h3.dc-grupo, button[data-cuenta])')) { if (e.matches('h3.dc-grupo')) out.push({ g: e.textContent.trim(), i: [] }); else if (!e.hidden) out.at(-1).i.push(e.dataset.cuenta); }
           return out;
         });
-        eq([ml[0].i, ml[2].i], [['historia', 'cumple', 'novedades'], ['clave', 'sesiones', 'salir', 'salir-todas']], '20·cuenta: una lectora, sin lo de administrar el libro');
+        eq([ml[0].i, ml[2].i], [['historia', 'pueblo', 'cumple', 'novedades'], ['clave', 'sesiones', 'salir', 'salir-todas']], '20·cuenta: una lectora puede visitar el pueblo y conserva sus permisos');
         eq((await l.p.textContent('#dc-historia-btn')).trim(), 'Historia y medallas del libro', '20·cuenta: a quien solo mira, la historia se le nombra del libro');
         await l.ctx.close();
       }
@@ -5398,7 +5398,7 @@ try {
       const a = await ent(sAnio, ADMIN, { hora: 22, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, conLocal([['libro.efectos', 'todos']]));
       const tr = () => a.p.evaluate(() => ({ meta: document.getElementById('t-meta').textContent, aria: document.getElementById('t-anillo').getAttribute('aria-label'), pasos: !document.getElementById('t-pasos').hidden, n: document.querySelectorAll('#t-esc i').length, hechas: document.querySelectorAll('#t-esc i.hecha').length, sig: document.querySelectorAll('#t-esc i.sig').length, txt: document.getElementById('t-pasos-t').textContent, escAria: document.getElementById('t-esc').getAttribute('aria-hidden') }));
       let t = await tr();
-      eq([t.meta, t.pasos, t.n, t.hechas, t.sig, t.txt, t.escAria], ['1.25M sats', true, 6, 0, 1, 'Etapa 1 de 6 del tramo de 1M a 2.5M sats', 'true'], `21·próxima: la meta cercana y su tramo (${JSON.stringify(t)})`);
+      eq([t.meta, t.pasos, t.n, t.hechas, t.sig, t.txt, t.escAria], ['1.25M sats', true, 6, 0, 1, 'Etapa 1 de 6 · 1M a 2.5M sats', 'true'], `21·próxima: la meta cercana y su tramo (${JSON.stringify(t)})`);
       const viajero = () => a.p.evaluate(() => {
         const el = document.getElementById('t-viajero'), escalones = [...document.querySelectorAll('#t-esc i')];
         const i = escalones.findIndex((e) => e.classList.contains('sig'));
@@ -5408,7 +5408,7 @@ try {
           && Math.abs(posicion * escalones.length - i - fraccion) < 0.001;
       });
       ok(await viajero(), '83·mapa: la mochila señala el avance del primer escalón');
-      ok(/del camino a 1\.25M sats$/.test(t.aria), `21·próxima: el anillo habla de la etapa cercana («${t.aria}»)`);
+      ok(/de la etapa de 1,000,000 sats a 1\.25M sats$/.test(t.aria), `21·próxima: el anillo habla de la etapa cercana («${t.aria}»)`);
       await a.p.locator('#tramo').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
       await a.p.waitForSelector('#t-refugio[data-casa="mirador"] .tr-fuego');
       const separar = () => a.p.evaluate(() => {
@@ -5436,7 +5436,7 @@ try {
       await a.p.waitForFunction(() => document.getElementById('hito-cel').hidden, null, { timeout: 6000 });
       ok(Date.now() - t0 < 3200, `21·celebración: la tarjeta ligera es breve (${Date.now() - t0} ms)`);
       t = await tr();
-      eq([t.meta, t.hechas, t.txt], ['1.5M sats', 1, 'Etapa 2 de 6 del tramo de 1M a 2.5M sats'], '21·próxima: tras cruzarla, la siguiente y un escalón lleno');
+      eq([t.meta, t.hechas, t.txt], ['1.5M sats', 1, 'Etapa 2 de 6 · 1M a 2.5M sats'], '21·próxima: tras cruzarla, la siguiente y un escalón lleno');
       ok(await viajero(), '83·mapa: el mismo viajero avanza al escalón nuevo sin duplicarse');
       const mk = await marcas(a.p);
       const enc = await a.p.evaluate(() => { const g = document.querySelector('#m-etapas .etapa[data-m="1250000"]'); return { hay: !!g, alcanzada: g?.classList.contains('alcanzada') ?? null, fina: g?.classList.contains('menor') ?? null, encendidas: document.querySelectorAll('#m-etapas .etapa.alcanzada').length, transicion: getComputedStyle(document.querySelector('#m-etapas .etapa-tick')).transitionProperty }; });
@@ -5479,7 +5479,7 @@ try {
       });
       ok(margen >= 5, '83 · con 320 px queda espacio para la mochila y el hueco entre etapas al pasar por el centro');
       const lt = await l.p.evaluate(() => ({ txt: document.getElementById('t-pasos-t').textContent, ritmo: document.getElementById('t-ritmo').textContent, esc: document.getElementById('t-esc').getBoundingClientRect().width, caja: document.getElementById('tramo').getBoundingClientRect().width, sw: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
-      ok(/^Etapa \d de 6 del tramo de 1M a 2\.5M sats$/.test(lt.txt) && !tuteo.test(lt.txt) && lt.esc > 0 && lt.esc <= lt.caja && lt.sw <= 0, `21·próxima: lectora, 320 px y letra muy grande (${JSON.stringify(lt)})`);
+      ok(/^Etapa \d de 6 · 1M a 2\.5M sats$/.test(lt.txt) && !tuteo.test(lt.txt) && lt.esc > 0 && lt.esc <= lt.caja && lt.sw <= 0, `21·próxima: lectora, 320 px y letra muy grande (${JSON.stringify(lt)})`);
       await l.ctx.close();
     } finally { sAnio.parar(); }
     // ---- Sin escalerita al empezar (100k es la primera etapa) ni con una sola etapa en el tramo
@@ -8755,13 +8755,25 @@ try {
         r.push({ sel: x.selectorText, nombre: a ? cs.animationName : x.style.getPropertyValue('animation-name'), dur: cs.animationDuration, tempo: /--t-/.test(a || d) });
       } };
       for (const h of document.styleSheets) { try { recorre(h.cssRules); } catch { /* otra hoja */ } }
+      // Las curvas --t-suave y --t-sale se comparten. Solo las tres duraciones están reservadas a las animaciones.
       const tr = [];
-      for (const h of document.styleSheets) { try { const mira = (rs) => { for (const x of rs) { if (x.cssRules) mira(x.cssRules); if (x instanceof CSSStyleRule && /--t-/.test(x.style.getPropertyValue('transition'))) tr.push(x.selectorText); } }; mira(h.cssRules); } catch { /* otra hoja */ } }
+      for (const h of document.styleSheets) { try { const mira = (rs) => { for (const x of rs) { if (x.cssRules) mira(x.cssRules); if (x instanceof CSSStyleRule && /--t-(?:gesto|accion|ambiente)\b/.test(x.style.getPropertyValue('transition'))) tr.push(x.selectorText); } }; mira(h.cssRules); } catch { /* otra hoja */ } }
       prueba.remove();
       return { r, tr };
     });
     // La tabla del tempo (campamento 39b): [un trozo único del selector, la animación, su duración]. Si alguien la vuelve a acortar, esto falla.
     const TABLA = [
+      // Expedición · el volcán y el paseo, la luz, las tarjetas, el refugio y los osos.
+      ['.fumarola', 'vapor-izalco', '32s'], ['.v-q-espuma', 'salto-espuma', '2.1s'], ['.v-actor-cruza .v-paso-pedal', 'vo-pedalea', '40s'],
+      ['.v-capa-camina .v-zancada', 'vo-apoya', '0.4s'], ['.v-capa-camina :is(.v-paso-i', 'vo-paso', '0.8s'], ['.v-capa-camina .v-paso-pedal', 'vo-paso', '0.8s'],
+      ['.lago-luz', 'sol-en-agua', '6s'], ['.v-espigas', 'viento-milpa', '9s'], ['.brisa i', 'vuelo-breve', '1.6s'],
+      ['.rayos', 'luz-de-paso', '16s'], ['[data-aparece]', 'pagina-llega', '0.42s'], ['.oso-ilu:not(.osito) .oso-ojos', 'oso-parpadea', '8.32s'],
+      ['.tr-humo', 'tr-chimenea', '4.98s'], ['.tr-nubes', 'tr-brisa', '22s'], ['.tr-ondas', 'tr-brisa', '4.62s'],
+      ['.tr-llovizna', 'tr-gotas', '1.6s'], ['.tr-bote', 'tr-navega', '27.2s'], ['.tr-pagina', 'tr-hoja', '6s'],
+      ['.tr-fuego', 'tr-llama', '1.008s'], ['.tr-chispas', 'tr-chimenea', '1.84s'], ['.tr-paraguas', 'tr-cubrir', '4.2s'],
+      ['.tr-charco', 'tr-charco', '1.6s'], ['.tr-aleteo', 'tr-alas', '0.208s'], ['.oso-pose-duerme,', 'tr-respira', '5.1s'],
+      ['.oso-pose-lee) .oso', 'tr-leer', '6s'], ['.oso-pose-confundido .oso', 'tr-curioso', '6s'], ['.tr-ala', 'tr-ala', '0.16s'],
+      ['.tr-riega', 'tr-chorro', '0.8s'], ['.cm-vista[data-fiesta] .cm-hito', 'cm-alzar', '1.25s'],
       // (Campamento 60) El nodo: el toque de la campana, la caída del último bloque y los farolitos del millón (dos reglas llevan solo la curva)
       ['.red.llega .em-mece', 'red-mece', '1.1s'], ['.red.llega .rh-ultimo', 'red-cae', '0.5s'], ['svg.v-capa-campana.suena', 'red-campana', '2.4s'], ['svg.red-ondas', 'red-onda', '2.4s'], ['svg.red-luz-capa', 'red-luz', '2.4s'], ['svg.red-faroles', 'fiesta-sube', '9s'], ['svg.tv-camino.llega .rh-ultimo', 'tc-aparece', '0.5s'],
       ['.nube.n1', 'nube', '110s'], ['.nube.n2', 'nube', '150s'], ['.nube.n3', 'nube', '130s'],
@@ -8809,6 +8821,19 @@ try {
       ok(r.every((x) => !/NaN/.test(x.dur)) && await t.p.evaluate(() => ![...document.querySelectorAll('#montana [d]')].some((e) => /NaN/.test(e.getAttribute('d')))), '39b ninguna duración ni ningún trazo con NaN');
       // Al abrir, «Tú» anda por su cuenta con el paso tranquilo (`sola`); al anotar, la subida dura lo de siempre (1.4 s) y con el paso de siempre.
       ok(await t.p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--t-gesto').trim() === '1.6s'), '39b --t-gesto es 1.6 s');
+      const rodillos = await t.p.evaluate(async () => {
+        const { pintarOdometro } = await import(document.querySelector('link[rel=modulepreload][href^="/odometro.js"]').href);
+        const el = document.createElement('span');
+        document.body.append(el);
+        try {
+          return [[18, 21], [21, 18], [21, 21], [null, 21]].map(([a, b]) => {
+            pintarOdometro(el, a, b, String);
+            return [el.querySelector('.sr').textContent, ...[...el.querySelectorAll('.od-col')].map((c) => [c.textContent, Number(c.style.getPropertyValue('--fila'))])];
+          });
+        } finally { el.remove(); }
+      });
+      eq(rodillos, [['21', ['12', 1], ['8901', 3]], ['18', ['12', 0], ['8901', 0]], ['21'], ['21']],
+        '39b el contador cruza el cero en ambos sentidos y evita columnas inmóviles');
       await t.p.evaluate(() => {
         const yo = () => document.querySelector('#montana #m-yo');
         window.__sube = { t0: 0, t1: 0, sola: false };
@@ -9313,12 +9338,16 @@ try {
           await r.p.click(`#pestanas button[data-pestana="${t}"]`); await r.p.waitForTimeout(350);
           fallos.push(...await r.p.evaluate((tt) => {
             const f = [], bs = [...document.querySelectorAll('#pestanas button')];
-            for (const x of bs) { const s = x.querySelector('.pe-txt'); if (getComputedStyle(s).position !== 'absolute' && s.scrollWidth > x.clientWidth) f.push(`${tt}: ${s.textContent} ${s.scrollWidth} en ${x.clientWidth}`); if (x.getBoundingClientRect().width < 47.5) f.push(`${tt}: ${s.textContent} de ${x.getBoundingClientRect().width} px`); }
+            for (const x of bs) { const s = x.querySelector('.pe-txt'); if (getComputedStyle(s).position === 'absolute' || !s.clientWidth || s.scrollWidth > x.clientWidth) f.push(`${tt}: ${s.textContent} ${s.scrollWidth} en ${x.clientWidth}`); if (x.getBoundingClientRect().width < 47.5) f.push(`${tt}: ${s.textContent} de ${x.getBoundingClientRect().width} px`); }
             return f;
           }, t));
         }
-        if (cuenta === ADMIN && w >= 360) {
+        if (cuenta === ADMIN) {
           const c = await r.p.evaluate(() => { const a = document.getElementById('anotar').getBoundingClientRect(), bs = [...document.querySelectorAll('#pestanas button')]; return [Math.round(a.left + a.width / 2), Math.round((bs[1].getBoundingClientRect().right + bs[2].getBoundingClientRect().left) / 2)]; });
+          if (!await r.p.evaluate(() => {
+            const a = document.getElementById('anotar').getBoundingClientRect(), bs = document.querySelectorAll('#pestanas button');
+            return a.left >= bs[1].getBoundingClientRect().right - .5 && a.right <= bs[2].getBoundingClientRect().left + .5;
+          })) fallos.push('«Anotar» invade una pestaña');
           if (Math.abs(c[0] - c[1]) > 1) fallos.push(`«Anotar» en ${c[0]} y el hueco en ${c[1]}`);
         }
         eq(fallos, [], `62·303 el dock a ${w} px (${cuenta === ADMIN ? 'dueño' : 'lectora'}): cada palabra cabe en su casilla, de 48 px o más`);
@@ -11737,6 +11766,8 @@ try {
       });
       const antes = await libro();
       eq(antes.slice(0, 2), [532702, 750000], '83 · usa los mismos sats y etapa del libro');
+      eq(await p.evaluate(() => ['t-pct', 't-desde', 't-pct-etapa', 't-hasta', 't-pct-total'].map((id) => document.getElementById(id).textContent)),
+        ['13%', 'Desde 500,000 sats', '13%', 'Total hacia 750,000 sats', '71%'], '83 · el anillo mide la etapa y el mapa cuenta desde cero');
       eq(await p.textContent('#ru-cantidad'), 'Faltan 217,298 sats', '83 · distancia exacta de la próxima etapa');
       eq(await p.textContent('#ru-btc'), '0.00217298 BTC', '83 · ocho decimales para BTC');
       eq(await p.textContent('#ru-pct'), '71% de la meta', '83 · fracción sobre el total elegido');
@@ -12413,7 +12444,7 @@ try {
       await p.evaluate(() => window.scrollTo(0, 0));
       const agua = p.locator('#m-agua'), dibujo = p.locator('#m-laguna');
       const r = await agua.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
-      ok(r.height >= 44 && r.width >= 44, '76 · se puede tocar con el pulgar');
+      ok(r.height >= 48 && r.width >= 48, '76 · se puede tocar con el pulgar');
       if (navegador.browserType().name() === 'chromium') {
         const c = await ctx.newCDPSession(p);
         const tocar = (type, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
@@ -12460,11 +12491,14 @@ try {
           return agua.isPointInFill(punto.matrixTransform(agua.getScreenCTM().inverse()));
         };
         const b = q('#m-agua').getBoundingClientRect();
+        const zonas = ['#m-agua', '#m-pueblo', '#m-fauna'].map(s => q(s).getBoundingClientRect()).filter(r => r.width);
+        const separadas = zonas.every((r,i) => r.width >= 48 && r.height >= 48 && zonas.slice(i+1).every(t =>
+          t.right <= r.left || t.left >= r.right || t.bottom <= r.top || t.top >= r.bottom));
         return {
           agua: fin('.paso-rio:not(.desague)', false), salida: !q('.desague') || fin('.desague', true),
           caudal: parseFloat(getComputedStyle(q('.paso-rio')).strokeWidth),
           sol: ver('.lago-luz'), luna: ver('.lago-luna'), faroles: ver('.lago-luces'), patos: ver('.lago-patos'),
-          lluvia: ver('.lago-lluvia'), toque: document.elementFromPoint(b.left + b.width / 2, b.top + 22)?.id,
+          lluvia: ver('.lago-lluvia'), separadas, toque: document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.id,
           paletas: document.querySelectorAll('#m-lago').length,
         };
       }, [fecha, hora]);
@@ -12472,11 +12506,11 @@ try {
       ok(seca.sol && !seca.luna && !seca.faroles && seca.patos && !seca.lluvia, '76 · luz de mediodía');
       ok(lluvia.lluvia && lluvia.caudal > seca.caudal, '76 · crece el río y se refleja la llovizna');
       ok(!noche.sol && noche.luna && noche.faroles && !noche.patos && !noche.lluvia, '76 · de noche quedan la luna y las luces');
-      for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1280, 815], [1440, 900], [1920, 1080]]) {
+      for (const [width, height] of [[320, 568], [390, 844], [568, 320], [667, 375], [844, 390], [1280, 815], [1440, 900], [1920, 1080]]) {
         await p.setViewportSize({ width, height });
         for (const f of ['2026-02-18', '2026-09-09']) {
           const a = await curso(f, 15);
-          ok(a.agua && a.salida && a.paletas === 1 && a.toque === 'm-agua', `76 · ${width} px ${f} · los cauces entran en el agua y la zona de toque está libre (${JSON.stringify(a)})`);
+          ok(a.agua && a.salida && a.paletas === 1 && a.separadas && a.toque === 'm-agua', `76 · ${width} px ${f} · los cauces entran en el agua y la zona de toque está libre (${JSON.stringify(a)})`);
         }
       }
       ok(await tinte.evaluate((e) => e.isConnected), '76 · los cambios conservan la misma paleta de pintura');
