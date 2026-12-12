@@ -6,7 +6,7 @@ import { abrirAnuario, elegirCronista, preferenciaCronista } from './anuario.js'
 import { certificado, lacre, selloSemana } from './arte-sellos.js';
 import { tocarPasos } from './sonido.js';
 import { ico, medalla } from './iconos.js';
-import { pose, teleferico } from './arte-osos-poses.js';
+import { pose, retratoCronista, teleferico } from './arte-osos-poses.js';
 import { cumpleDeHoy } from './pintar.js';
 import { $, R, S, esAdmin, reducido, vozLibro } from './estado.js';
 import { abrirPelicula, hayPelicula } from './pelicula.js';
@@ -464,6 +464,8 @@ function abrirAlbum(anios) {
     fechaAlbum.replaceChildren();
     $('dh-anio').textContent = $('dh-balance').textContent = '';
     postalAlbum.replaceChildren();
+    $('dh-cara').replaceChildren();
+    delete $('dh-cara').dataset.quien;
     fechasLeidas.clear();
     postalAbierta = '';
     vaciarBosque();
@@ -511,9 +513,18 @@ function pintarPostal() {
   fechasLeidas.set(anio, fechaAlbum.value);
   const { quien, color } = preferenciaCronista();
   const clave = `${anio}-${mes}-${quien}`;
+  const cara = $('dh-cara');
+  if (cara.dataset.quien !== quien) {
+    cara.innerHTML = retratoCronista(quien);
+    cara.dataset.quien = quien;
+  }
+  cara.dataset.panuelo = color;
   postalAlbum.dataset.panuelo = color;
   if (postalAbierta !== clave) {
     postalAlbum.innerHTML = postal(anio, mes, quien);
+    if (postalAbierta && !reducido() && postalAlbum.hasAttribute('data-visible')) {
+      postalAlbum.firstElementChild.animate([{ opacity: .7, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
+    }
     postalAbierta = clave;
   }
   marcarMes();
@@ -591,7 +602,7 @@ new IntersectionObserver(([entrada]) => {
   postalAlbum.toggleAttribute('data-visible', entrada.isIntersecting);
 }).observe(postalAlbum);
 
-// (Campamento 68) El libro en cifras: la cinta de arriba de «Tu historia». Solo datos (sin «tú»: vale para quien anota y para quien mira).
+// (Campamento 68) El libro en cifras: la cinta después del álbum. Solo datos (sin «tú»: vale para quien anota y para quien mira).
 const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 function pintarCifras(primera, ganadas, nSellos) {
   $('dh-portada').hidden = !primera;
@@ -607,9 +618,9 @@ function pintarCifras(primera, ganadas, nSellos) {
   $('dh-c-compras').textContent = entero(R.nCompras);
   $('dh-c-ritmo').textContent = meses >= 2 ? `unas ${entero(Math.max(1, Math.round(R.nCompras / meses)))} al mes` : '';
   $('dh-c-semanas').textContent = entero(pasSellos.length);
-  $('dh-c-racha').textContent = R.racha > 1 ? `con compra · ${entero(R.racha)} seguidas ahora` : 'con compra';
+  $('dh-c-racha').textContent = R.racha > 1 ? `${entero(R.racha)} seguidas` : '';
   $('dh-c-medallas').textContent = entero(ganadas);
-  $('dh-c-sellos').textContent = nSellos ? `y ${entero(nSellos)} ${nSellos === 1 ? 'sello' : 'sellos'} de lacre` : '';
+  $('dh-c-sellos').textContent = nSellos ? `${entero(nSellos)} ${nSellos === 1 ? 'sello' : 'sellos'} de lacre` : '';
 }
 
 const familias = [

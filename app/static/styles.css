@@ -7154,8 +7154,8 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
 [data-panuelo="azul"] { --tela: #3a4ea3; }
 [data-panuelo="verde"] { --tela: #008569; }
 [data-panuelo="oro"] { --tela: #f0a216; }
-:is(#dh-postal, #d-cronista, #an-arbol) .oso-ilu .oso-bufanda { display: inline; fill: var(--tela); }
-:is(#d-cronista, #an-arbol) .oso-ilu .oso-cinta { fill: var(--tela); }
+:is(#dh-postal, #dh-cara, #d-cronista, #an-arbol) .oso-ilu .oso-bufanda { display: inline; fill: var(--tela); }
+:is(#dh-cara, #d-cronista, #an-arbol) .oso-ilu .oso-cinta { fill: var(--tela); }
 #d-cronista { width: min(32rem, calc(100% - 28px)); }
 #d-cronista fieldset { margin: 12px 0 18px; padding: 0; border: 0; min-width: 0; }
 #d-cronista legend { font-weight: 670; margin-bottom: 8px; }
@@ -9396,3 +9396,42 @@ html[data-contraste="alto"] :is(#t-anuario,#t-ruta,#t-recibo) { border-color: cu
   #lista .mes-cab h3 { font-size: 1rem; }
 }
 html[data-efectos="todos"] .cuerpo[data-entra] #lista .mes-sierra { animation: pe-entra .4s ease-out backwards; }
+
+/* 123 · La postal abre la página. El año elegido tiene sus controles junto al dibujo. */
+#dh-album { background: linear-gradient(145deg, color-mix(in srgb, var(--s2) 70%, var(--s1)), var(--s1) 62%); }
+#dh-postal { border-radius: 17px; }
+#dh-hojear { border: 1px solid var(--s3); border-radius: 18px; padding: 2px; gap: 0; background: var(--s2); }
+#dh-hojear .dh-paso { border: 0; border-radius: 15px; background: transparent; }
+#dh-hojear .dh-paso[aria-disabled="false"] { background: var(--s1); color: var(--naranja-txt); }
+#dh-balance { margin: 5px 0 14px; }
+#dh-fecha { flex: 1 1 11rem; border-color: var(--s3); background: var(--s2); }
+#dh-revivir { border-radius: 13px; color: var(--naranja-txt); border-color: var(--s3); background: var(--s2); }
+.dh-acciones { gap: 6px; margin: 12px 0 0; }
+.dh-acciones .enlace {
+  flex: 1 1 auto; flex-direction: column; justify-content: center;
+  border-radius: 13px; border: 1px solid var(--s3); padding: 7px;
+  text-decoration: none; line-height: 1.22; font-size: .84rem;
+  background: var(--s1); min-width: 0; min-height: var(--toque);
+}
+.dh-acciones .ico { width: 25px; height: 25px; color: var(--naranja-txt); }
+#dh-cara { width: 30px; height: 25px; display: grid; place-items: center; }
+#dh-cara svg { width: 30px; height: 28px; margin: -2px 0 -1px; overflow: hidden; border-radius: 50%; }
+@media (hover: hover) {
+  .dh-acciones .enlace:hover, #dh-hojear .dh-paso[aria-disabled="false"]:hover, #dh-revivir:hover {
+    background: var(--s2); border-color: var(--naranja-txt);
+  }
+}
+@container historia (max-width: 47rem) {
+  #dh-revivir { padding: 0; flex: 0 0 var(--toque); }
+  #dh-revivir span { display: none; }
+}
+@container historia (max-width: 20rem) {
+  #dh-album { padding: 12px; }
+  #dh-album .dh-acciones .enlace { padding-inline: 4px; font-size: .79rem; }
+  #dh-album h3 { letter-spacing: .04em; }
+  #dh-anio { font-size: 2.15rem; }
+}
+@container historia (min-width: 60rem) {
+  .dh-acciones .enlace { flex-direction: row; gap: 9px; font-size: .93rem; }
+}
+html[data-contraste="alto"] :is(#dh-fecha, #dh-hojear, #dh-revivir, .dh-acciones .enlace) { border: 1px solid currentColor; }

@@ -25,6 +25,8 @@ Rama `rediseno/tercera-expedicion` a partir de la segunda expedición. El [PR 15
 
 **122**. El selector de Movimientos se llena con los meses en los que hay actividad. Se conecta a las fechas inclusivas del filtro habitual y respeta tipo, orden, texto y etiqueta. Las viñetas indican la estación del calendario sin codificar rendimiento ni identidad. En `node tests/tercera_meses.mjs` la primera fila quedó a 171 px del título en 320, 173 px en 390 y 167 px en 1440. Se comprobó buscar sin coincidencias, limpiar y volver a la primera fila.
 
+**123**. La postal y el año abren Historia. Las cifras generales quedan después del álbum. El retrato de «Elegir oso» sigue al cronista y al pañuelo guardados. `node tests/tercera_pasos.mjs` comprueba el cambio con ambos perfiles. Las 54 comprobaciones de «campamento 84» pasaron al repetirlo aislado. En la primera ejecución, con varios navegadores en paralelo, el libro simulado en memoria fue reemplazado por los doce meses de la muestra durante la prueba de los tres pinos.
+
 ## Pendientes fuera del lote
 
 Se mantienen [las propuestas originales](segunda-expedicion.md) de narración del valle (109), postales de estación (110), primeros pasos del sendero (111), transición entre cumbres (112), segundo toque (115), escrituras interrumpidas (116), dispositivos físicos (117) y mantenimiento de la imagen (119).
