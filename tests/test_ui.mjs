@@ -11569,8 +11569,8 @@ try {
   // ---------------------------------------------------------------- campamento 84: álbum del valle, cronista y día de la película
   await bloque(async () => {
     const srv = await servidor('largo');
-    const abrir = async (usuario, reducido) => {
-      const a = await entrar(navegador, srv, usuario, { hora: 12, pestanas: true, reducedMotion: reducido ? 'reduce' : 'no-preference' }, () => {
+    const abrir = async (usuario, reducido, fuente = srv) => {
+      const a = await entrar(navegador, fuente, usuario, { hora: 12, pestanas: true, reducedMotion: reducido ? 'reduce' : 'no-preference' }, () => {
         localStorage.setItem('libro.avisos.preguntado', '1');
         localStorage.setItem('libro.efectos', 'auto');
       });
@@ -11581,6 +11581,51 @@ try {
     };
     try {
       const { p, ctx, consola } = await abrir(ADMIN, false);
+      const abrirLibro = async (page) => {
+        await page.click('#dh-anuario');
+        await page.waitForSelector('#an-cumbres button');
+        return page.evaluate(() => {
+          const q = (s) => document.querySelector(s);
+          return [q('#dh-postal svg').outerHTML, q('#dh-fecha').textContent, q('#dh-medallas').textContent,
+            q('#an-cifras').textContent, q('#an-cumbres').textContent, q('#an-arbol').innerHTML, q('#an-relieve').innerHTML,
+            q('#an-participacion').textContent, q('#an-cartas').textContent, q('#an-meses').textContent];
+        });
+      };
+      const titulo = await p.title();
+      const original = await abrirLibro(p);
+      const copia = await servidor('largo', { PRUEBA_RESTAURAR: '1' });
+      try {
+        const restaurada = await abrir(ADMIN, false, copia);
+        eq(await abrirLibro(restaurada.p), original, '84 · una copia creada y restaurada con backup.py reproduce la postal, los recuerdos, el paisaje, los saldos y las medallas');
+        await restaurada.ctx.close();
+      } finally { copia.parar(); }
+      eq(await p.title(), `Anuario del valle · ${await p.textContent('#an-anio')}`, '84 · el título de impresión no lleva el saldo de hoy');
+      eq(await p.locator('#an-arbol .an-iniciales text').allTextContents(), ['A', 'D'], '84 · solo iniciales de las cuentas activas');
+      eq(await p.locator('#an-cumbres button').count(), await p.locator('#an-meses tr').count(), '84 · una cumbre por mes transcurrido');
+      await p.locator('#an-cumbres button[aria-pressed=true]').press('Home');
+      ok((await p.textContent('#an-lectura')).includes('Enero') && await p.isDisabled('#an-antes'), '84 · la primera cumbre del año se puede leer con teclado');
+      await p.locator('#an-cumbres button').first().press('End');
+      ok(await p.isDisabled('#an-despues'), '84 · el extremo derecho termina en el último mes');
+      await p.locator('#an-tab-balance').press('ArrowRight');
+      eq(await p.getAttribute('#an-tab-familia', 'aria-selected'), 'true', '84 · pestañas por teclado');
+      ok(!/Querida familia|Daf3r|Sofi perdió/.test(await p.innerHTML('#an-papel')), '84 · el árbol excluye nombres, textos de cartas y notas privadas');
+      await p.emulateMedia({ media: 'print' });
+      eq(await p.locator('#an-arbol .an-iniciales:visible, #an-familia:visible, #an-menu:visible, #an-cartas button:visible, #an-imprimir:visible').count(), 0, '84 · el papel excluye iniciales, cartas y controles');
+      ok(await p.isVisible('#an-listado') && await p.isVisible('#an-balance'), '84 · al imprimir desde Familia salen las cifras y el detalle de todos los meses');
+      await p.emulateMedia({ media: 'screen' });
+      await p.click('#an-cerrar');
+      await p.waitForFunction((t) => !document.getElementById('an-anio').textContent && document.title === t, titulo);
+      eq(await p.locator('#an-meses tr, #an-arbol svg, #an-cartas button').count(), 0, '84 · cerrar retira los datos y recupera el título de la pestaña');
+      await p.click('#dh-cambiar-oso');
+      await p.check('#cr-osos [value="chico"]');
+      await p.check('#cr-colores [value="verde"]');
+      await p.click('#d-cronista [value="guardar"]');
+      await p.waitForSelector('#dh-postal[data-panuelo="verde"] .oso-chico');
+      eq(await p.evaluate(() => JSON.parse(localStorage.getItem('libro.album.cronista'))), { quien: 'chico', color: 'verde' }, '84 · el equipo recuerda solo la elección de oso y pañuelo');
+      await p.click('#dh-cambiar-oso');
+      await p.check('#cr-colores [value="oro"]');
+      await p.keyboard.press('Escape');
+      eq(await p.getAttribute('#dh-postal', 'data-panuelo'), 'verde', '84 · Escape conserva el pañuelo anterior');
       await p.evaluate(async () => {
         const modulo = (nombre) => import(document.querySelector(`link[rel=modulepreload][href^="/${nombre}.js"]`).href);
         const estado = await modulo('estado'), h = await modulo('historia');
@@ -11591,6 +11636,16 @@ try {
         h.refrescarHistoria();
         document.getElementById('dh-sec-linea').open = true;
       });
+      await p.click('#dh-anuario');
+      await p.click('#an-tab-listado');
+      await p.locator('#an-papel').evaluate((contenedor) => { contenedor.scrollTop = contenedor.scrollHeight; });
+      await p.click('#an-tab-familia');
+      ok(await p.evaluate(() => document.getElementById('an-familia-t').getBoundingClientRect().top >= document.getElementById('an-menu').getBoundingClientRect().bottom), '84 · pasar de diciembre a Familia deja el título a la vista');
+      eq(await p.locator('#an-cartas button').count(), 1, '84 · solo se puede leer la carta ya abierta');
+      await p.click('#an-cartas button');
+      eq(await p.innerText('#carta-texto'), 'Carta del amanecer', '84 · leer desde Familia');
+      await p.click('#carta-ok');
+      await p.keyboard.press('Escape');
       await p.selectOption('#dh-momentos', 'carta');
       eq(await p.locator('#dh-linea > li:visible').count(), 1, '84 · el filtro solo muestra cartas abiertas');
       ok(!/Carta del amanecer|Aún sellada/.test(await p.innerText('#dh-linea')), '84 · se lee la carta solo al abrirla');
@@ -11649,6 +11704,8 @@ try {
       await p.locator('#dh-postal').scrollIntoViewIfNeeded();
       await p.selectOption('#dh-fecha', '2024-06-03');
       eq(await p.locator('.po-lamina').getAttribute('data-epoca'), 'lluvia', '84 · postal de junio');
+      // El observador de visibilidad se entrega en el siguiente cuadro.
+      await p.waitForSelector('#dh-postal[data-visible] .po-escribe');
       ok(await p.evaluate(() => document.getElementById('dh-postal').getAnimations({ subtree: true }).some((a) => a.animationName === 'po-escribe')), '84 · el cronista escribe en pantalla');
       await p.click('#dh-revivir');
       await p.waitForSelector('#pe-cerrar');
@@ -11687,6 +11744,12 @@ try {
       });
       ok(!/tu |tus |tienes|compraste/i.test(texto) && /sats/.test(texto), '84 · el álbum habla con la voz del libro al lector');
       eq([anim, desborde], [0, 0], '84 · 320 px, letra máxima y movimiento reducido');
+      await l.p.click('#dh-anuario');
+      for (const id of ['balance', 'familia', 'listado']) {
+        await l.p.click('#an-tab-' + id);
+        eq(await l.p.evaluate(() => [...document.querySelectorAll('#an-papel, #an-menu, #an-papel [role=tabpanel]:not([hidden]), .an-tabla')].every((e) => e.scrollWidth <= e.clientWidth + 1)), true, `84 · anuario sin desbordes a 320 px en ${id}`);
+      }
+      eq(await l.p.locator('#d-anuario').evaluate((e) => e.getAnimations({ subtree: true }).length), 0, '84 · el anuario respeta movimiento reducido');
       await l.ctx.close();
     } finally {
       srv.parar();

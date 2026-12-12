@@ -6,13 +6,13 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**1 de 17 campamentos cerrado** · El 77 completó su prueba de salida en Chromium. Quedan 16 originales, con 11 en curso (72–76, 78–80, 83, 84 y 88) y 5 por iniciar (81, 82 y 85–87). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
+**2 de 17 campamentos cerrados** · El 77 y el 84 completaron su prueba de salida en Chromium. Quedan 15 originales, con 10 en curso (72–76, 78–80, 83 y 88) y 5 por iniciar (81, 82 y 85–87). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
-**92 de 250 ideas tienen una primera versión visible (36,8 %)**. Faltan 158. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
+**95 de 250 ideas tienen una primera versión visible (38 %)**. Faltan 155. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [Medallas y cartas en la línea de tiempo](campamentos/84-album-del-valle.md#medallas-y-cartas). Tres ideas nuevas del 84. Las insignias de Historia y Resumen permiten revisar el día en que se ganaron.
+**Última entrega de la app** · [Anuario y familia](campamentos/84-album-del-valle.md#anuario-y-familia). Tres ideas nuevas del 84. Cronista personalizable, maquilishuat de la familia y libro anual en PDF con una orilla que recuerda los años anteriores.
 
-**Siguiente recorrido** · Personalización, árbol familiar y libro anual del 84. Dar prioridad a Metas (83), la navegación del 86 y las rutinas del 78.
+**Siguiente recorrido** · Metas y ritmo del 83, menús del 86 y rutinas del 78.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -34,7 +34,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | 81 · El cielo | 0/20 | 20 | Luz, partículas, estaciones y clima | Simular el año salvadoreño completo. Respetar canícula, noche y preferencias de movimiento. |
 | 82 · Calendario | 0/15 | 15 | Actos culturales y familiares, eventos de Bitcoin | Recorrer las 15 fechas y sus coincidencias. Verificar transiciones de medianoche en El Salvador. |
 | 83 · Expedición | 1/15 | 14 | Metas y cámara E5, sendero vectorial y refugios | Cruzar dos hitos con una compra, editarla y anularla. Poder saltar la celebración. |
-| 84 · Memoria | 7/10 | 3 | Valle persistente E1, álbum y recuerdos | Reconstruir una fecha desde datos de prueba y restaurar una copia con los mismos recuerdos. |
+| 84 · Memoria | 10/10 | 0 | Valle persistente E1, álbum y recuerdos | Reconstruir una fecha desde datos de prueba y restaurar una copia con los mismos recuerdos. |
 | 85 · Observatorio | 0/10 | 10 | Red E3, gráficos SVG, análisis DCA y simulación | Comparar resultados con cuentas manuales. Mostrar origen y antigüedad de datos y falta de conexión. |
 | 86 · Todo el libro | 0/9 | 9 | HTML, CSS, iconografía, navegación, formularios y privacidad | Recorrer todos los flujos por teclado a 320 px, con zoom y temas claro y oscuro. |
 | 87 · Tocarlo y escucharlo | 0/1 | 1 | Interacciones E4, audio E7 y modo ambiental | Audio apagado al inicio. Acciones equivalentes por teclado. Salir del modo ambiental en un paso. |
@@ -312,9 +312,9 @@ Primeras visitas a las copas del bosque en la versión acelerada. Falta ampliar 
 - [x] 235 · Cápsulas
 - [x] 236 · Resumen anual animado
 - [x] 237 · Medallas
-- [ ] 238 · Osos personalizados
-- [ ] 239 · Árbol familiar
-- [ ] 240 · Libro anual PDF
+- [x] 238 · Osos personalizados
+- [x] 239 · Árbol familiar
+- [x] 240 · Libro anual PDF
 
 ### Campamento 85
 
@@ -440,3 +440,5 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 11 dic 2026 · [Cierre del 77](campamentos/77-familia-y-mapa.md#cierre-del-77). El trío lleva bordados, los vecinos cambian de ropa y la nieve se posa en la cumbre. 84/250 (+2), 16 campamentos originales pendientes. Se abrieron las fichas del 89 (tele) y del 90 (osos en el libro). Continúa el álbum del 84.
 - 11 dic 2026 · Campamentos 78, 84, 86 y 90. [El álbum del valle](campamentos/84-album-del-valle.md) reúne las postales, el bosque por meses y el acceso al día de la película. El cronista es el primer papel nuevo del 90. Se recuperó la luz del farol de la navegación. 89/250 (+5), 16 campamentos originales pendientes.
 - 11 dic 2026 · Campamentos 84 y 91. Línea de tiempo por temas, cartas ya abiertas y medallas con su recuerdo en la sierra. 92/250 (+3). Quedan 16 campamentos originales y tres ampliaciones independientes.
+
+- 11 dic 2026 · [Cierre del 84](campamentos/84-album-del-valle.md#prueba-de-salida). 95/250 (+3). Se probó la película de una fecha y una restauración temporal con los mismos recuerdos. Tres secciones del anuario, 72 revisiones con movimiento reducido, una página A4 con las cifras del año. Quedan 15 originales, 10 en curso y 5 por iniciar. Siguen Metas, menús y rutinas.

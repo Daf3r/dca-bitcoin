@@ -74,6 +74,10 @@ export function fijarTituloConSaldo(si) {
   pintarTitulo();
 }
 export function pintarTitulo() {
+  if ($('d-anuario').open) {
+    document.title = `Anuario del valle · ${$('an-anio').textContent}`;
+    return;
+  }
   const hay = S.cargado && R.n && !(S.errorCarga && !R.n);
   document.title = tituloConSaldo() && hay ? `${entero(R.sats)} sats · ${S.precio ? usd0(S.precio) : 'Libro DCA'}` : 'Libro DCA';
 }

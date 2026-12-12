@@ -1378,6 +1378,33 @@ export function bosqueDelAnio(anio, dias, hoy = hoyISO()) {
   return meses;
 }
 
+// El anuario se calcula con las mismas compras vigentes que el álbum. Una
+// salida puede ser una venta o un gasto. Todas se descuentan una sola vez.
+export function libroAnual(items, anio, hoy = hoyISO()) {
+  const hasta = anio === Number(hoy.slice(0, 4)) ? hoy : `${anio}-12-31`;
+  const dias = diasDeCompra(items);
+  const anteriores = [...dias.keys()].filter((a) => a < anio).length;
+  const meses = bosqueDelAnio(anio, dias.get(anio) ?? [], hasta)
+    .map((mes) => ({ ...mes, salida: 0, saldo: 0 }));
+  const inicio = `${anio}-01-01`;
+  let saldo = 0;
+  for (const c of items) {
+    if (c.anulada_ts || c.fecha > hasta) continue;
+    if (c.fecha < inicio) saldo += c.tipo === 'venta' ? -c.sats : c.sats;
+    else if (c.tipo === 'venta') meses[Number(c.fecha.slice(5, 7)) - 1].salida += c.sats;
+  }
+  const inicial = saldo;
+  let compras = 0, entradas = 0, salidas = 0;
+  for (const m of meses) {
+    compras += m.compras;
+    entradas += m.sats;
+    salidas += m.salida;
+    saldo += m.sats - m.salida;
+    m.saldo = Math.max(0, saldo);
+  }
+  return { anio, hasta, anteriores, meses, inicial, compras, entradas, salidas, saldo: meses.at(-1)?.saldo ?? 0 };
+}
+
 const ANGULO_AUREO = Math.PI * (3 - Math.sqrt(5));
 /**
  * (Campamento 57) Más de la mitad: la marca de «compra extra» de una pieza que junta varias compras. Con muchas extras, marcar «alguna

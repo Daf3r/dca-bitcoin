@@ -248,14 +248,19 @@ export const NOMBRES_POSES = Object.keys(POSES);
 
 // El cronista se sienta detrás del escritorio de la postal. Los antebrazos y
 // el lápiz se dibujan sobre el papel, por delante de este cuerpo.
-export function cronista(navidad) {
-  const pl = oso('grande', { ojos: 'abajo', sueno: false, manitas: false, orejas: true });
+export function cronista(navidad, quien = 'grande') {
+  const pl = oso(quien, { ojos: 'abajo', sueno: false, manitas: false, orejas: true });
+  pl.bufanda = BUFANDA;
   if (!navidad) {
     delete pl['gorro-nav'];
     delete pl.pompon;
     delete pl.gala;
   }
-  return grupo('grande', pl, 148, 216, 8.45).svg;
+  return grupo(quien, pl, 148, 216, 8.45).svg;
+}
+
+export function retratoCronista(quien) {
+  return `<svg class="oso-ilu an-retrato" viewBox="77 52 142 132" aria-hidden="true" focusable="false">${cronista(false, quien)}</svg>`;
 }
 
 /**

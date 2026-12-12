@@ -303,6 +303,21 @@ if esc == "mil":  # (campamento 69) la bandeja: avisos que ya le llegaron a cada
         conn.execute("INSERT INTO avisos_enviados (usuario_id, categoria, texto, ts) VALUES (?, ?, ?, ?)", (_ids[quien], cat, texto, int(_t.time()) - hace))
 conn.commit()
 conn.close()
+if os.environ.get("PRUEBA_RESTAURAR") == "1":
+    # Arranca la misma app con una restauración real de esta base temporal.
+    # La original y las copias viven exclusivamente en el directorio de prueba.
+    import backup
+
+    carpeta = os.path.dirname(os.environ["DB_PATH"])
+    backup.DB_PATH = os.environ["DB_PATH"]
+    backup.DEST = os.path.join(carpeta, "copias")
+    restaurada = os.path.join(carpeta, "restaurada.db")
+    if not backup.run():
+        raise RuntimeError("No se pudo respaldar la base de prueba")
+    _, problemas = backup.restaurar(destino=restaurada)
+    if problemas:
+        raise RuntimeError(problemas)
+    server.DB_PATH = restaurada
 # (Campamento 61) Con varias pruebas a la vez, dos servidores podrían pedir el mismo puerto: el segundo no arranca y su prueba hablaría
 # con el del otro. Con `PRUEBA_ID`, cada respuesta dice de quién es, y quien lo arrancó lo comprueba en /healthz.
 if os.environ.get("PRUEBA_ID"):

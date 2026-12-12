@@ -2,6 +2,7 @@ import { aniosTronco, bosqueDelAnio, compacto, datosCertificado, diasDeCompra, e
 import { constelacion, estratos, manta, mantaPrimer, partitura as dibujarPartitura, torre, tronco } from './arte-historia.js';
 import { claroDelBosque, postal } from './arte-postal.js';
 import { abrirCarta } from './capsulas.js';
+import { abrirAnuario, elegirCronista, preferenciaCronista } from './anuario.js';
 import { certificado, lacre, selloSemana } from './arte-sellos.js';
 import { tocarPasos } from './sonido.js';
 import { ico, medalla } from './iconos.js';
@@ -464,9 +465,11 @@ function hojear(indice) {
 function pintarPostal() {
   const anio = album[pagina].anio, mes = Number(fechaAlbum.value.slice(5, 7));
   fechasLeidas.set(anio, fechaAlbum.value);
-  const clave = `${anio}-${mes}`;
+  const { quien, color } = preferenciaCronista();
+  const clave = `${anio}-${mes}-${quien}`;
+  postalAlbum.dataset.panuelo = color;
   if (postalAbierta !== clave) {
-    postalAlbum.innerHTML = postal(anio, mes);
+    postalAlbum.innerHTML = postal(anio, mes, quien);
     postalAbierta = clave;
   }
   marcarMes();
@@ -521,6 +524,8 @@ $('dh-bosque').addEventListener('toggle', () => {
   marcarMes();
 });
 fechaAlbum.addEventListener('change', pintarPostal);
+$('dh-cambiar-oso').addEventListener('click', () => elegirCronista(pintarPostal));
+$('dh-anuario').addEventListener('click', () => abrirAnuario(album[pagina].anio));
 $('dh-previo').addEventListener('click', () => hojear(pagina - 1));
 $('dh-proximo').addEventListener('click', () => hojear(pagina + 1));
 $('dh-hojear').addEventListener('keydown', (e) => {

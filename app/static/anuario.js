@@ -1,0 +1,255 @@
+// El álbum y el anuario comparten el cronista y los datos del libro.
+// Solo la elección de oso y pañuelo se recuerda en el dispositivo.
+import { $, R, S } from './estado.js';
+import { entero, fechaHablada, libroAnual, medallas, ZONA } from './lib.js';
+import { retratoCronista } from './arte-osos-poses.js';
+import { arbolFamiliar, relieveAnual } from './arte-postal.js';
+import { abrirCarta } from './capsulas.js';
+import { cartaAbierta } from './arte-sellos.js';
+import { miniLinea } from './cifras.js';
+import { pintarTitulo } from './pintar.js';
+
+const nodo = (tag, texto) => {
+  const el = document.createElement(tag);
+  if (texto != null) el.textContent = texto;
+  return el;
+};
+const CLAVE = 'libro.album.cronista';
+const OSOS = [['grande', 'Mayor'], ['chico', 'Pequeño'], ['mameluco', 'Mameluco']];
+const TELAS = [['rojo', 'Rojo'], ['azul', 'Añil'], ['verde', 'Jade'], ['oro', 'Miel']];
+function leerPreferencia() {
+  let datos;
+  try { datos = JSON.parse(localStorage.getItem(CLAVE)); } catch { /* primera visita o almacenamiento bloqueado */ }
+  const elegir = (lista, valor) => lista.find(([id]) => id === valor)?.[0] ?? lista[0][0];
+  return { quien: elegir(OSOS, datos?.quien), color: elegir(TELAS, datos?.color) };
+}
+let preferencia = leerPreferencia();
+export const preferenciaCronista = () => preferencia;
+
+const dialogo = $('d-cronista'), formulario = dialogo.querySelector('form');
+function opciones(caja, lista, campo, retrato) {
+  const bloque = nodo('div');
+  for (const [id, nombre] of lista) {
+    const opcion = nodo('label'), input = nodo('input');
+    input.type = 'radio';
+    input.name = campo;
+    input.value = id;
+    opcion.append(input);
+    if (retrato) opcion.insertAdjacentHTML('beforeend', retratoCronista(id));
+    else {
+      const muestra = nodo('i');
+      muestra.dataset.panuelo = id;
+      opcion.append(muestra);
+    }
+    opcion.append(nodo('span', nombre));
+    bloque.append(opcion);
+  }
+  $(caja).append(bloque);
+}
+formulario.addEventListener('change', () => {
+  dialogo.dataset.panuelo = formulario.elements.color.value;
+});
+$('cr-cancelar').addEventListener('click', () => dialogo.close('cancelar'));
+export function elegirCronista(alGuardar) {
+  if (!formulario.elements.quien) {
+    opciones('cr-osos', OSOS, 'quien', true);
+    opciones('cr-colores', TELAS, 'color', false);
+  }
+  formulario.elements.quien.value = preferencia.quien;
+  formulario.elements.color.value = preferencia.color;
+  dialogo.dataset.panuelo = preferencia.color;
+  dialogo.returnValue = '';
+  dialogo.addEventListener('close', () => {
+    if (dialogo.returnValue !== 'guardar') return;
+    preferencia = { quien: formulario.elements.quien.value, color: formulario.elements.color.value };
+    try { localStorage.setItem(CLAVE, JSON.stringify(preferencia)); } catch { /* dura esta visita */ }
+    alGuardar();
+  }, { once: true });
+  dialogo.showModal();
+}
+
+// El árbol representa a las cuentas activas ahora. Las iniciales se
+// añaden como texto local al final. La lámina de papel omite ese grupo.
+const fechaSV = new Intl.DateTimeFormat('en-CA', { timeZone: ZONA, year: 'numeric', month: '2-digit', day: '2-digit' });
+function pintarFamilia(anio) {
+  const personas = S.familia?.personas ?? 0;
+  const iniciales = [...(S.familia?.iniciales ?? '')].slice(0, personas);
+  const arbol = $('an-arbol');
+  arbol.dataset.panuelo = preferencia.color;
+  arbol.innerHTML = arbolFamiliar(preferencia.quien, iniciales.length);
+  const frutas = arbol.querySelectorAll('.an-iniciales text');
+  frutas.forEach((f, i) => { f.textContent = iniciales[i]; });
+  $('an-tab-familia').hidden = !personas;
+  const n = personas > 1 ? `${personas} personas comparten hoy el libro.` : 'Hoy hay una persona en el libro.';
+  const leyenda = iniciales.length > frutas.length ? ` Se muestran ${frutas.length} iniciales.` : '';
+  $('an-personas').textContent = n + leyenda;
+  const deEsteAnio = (ts) => ts && fechaSV.format(new Date(ts * 1000)).startsWith(`${anio}-`);
+  const firmas = S.firmas.filter((f) => deEsteAnio(f.creado)).length;
+  const cartas = S.capsulas.filter((c) => c.abierta && c.texto && deEsteAnio(c.abierta_ts))
+    .sort((a, b) => b.abierta_ts - a.abierta_ts);
+  const piedras = S.piedritas.filter((p) => deEsteAnio(p.creado)).length;
+  const huellas = $('an-participacion');
+  huellas.replaceChildren();
+  if (firmas) huellas.append(nodo('span', `${cuenta(firmas, 'firma')} en la cumbre`));
+  if (piedras) huellas.append(nodo('span', `${cuenta(piedras, 'piedrita')} en las compras`));
+  if (!firmas && !piedras && !cartas.length) {
+    huellas.append(nodo('p', `En ${anio} aún no hay recuerdos. Aquí aparecerán las cartas abiertas, las firmas de cumbre y las piedritas de la familia.`));
+  }
+  const lista = $('an-cartas');
+  lista.replaceChildren();
+  if (!cartas.length) return;
+  lista.append(nodo('h4', `Cartas de ${anio}`));
+  for (const c of cartas) {
+    const leer = nodo('button'), texto = nodo('span');
+    leer.type = 'button';
+    leer.innerHTML = cartaAbierta();
+    texto.append(nodo('strong', 'Leer carta'), nodo('small', `Abierta el ${fechaHablada(fechaSV.format(new Date(c.abierta_ts * 1000)))}`));
+    leer.append(texto);
+    leer.addEventListener('click', () => abrirCarta(c.id));
+    lista.append(leer);
+  }
+}
+
+const anuario = $('d-anuario');
+const enPapel = new IntersectionObserver((entradas) => {
+  for (const e of entradas) e.target.toggleAttribute('data-visible', e.isIntersecting && anuario.open);
+}, { root: $('an-papel') });
+const mayus = (texto) => texto[0].toUpperCase() + texto.slice(1);
+const cuenta = (n, nombre) => `${entero(n)} ${nombre}${n === 1 ? '' : 's'}`;
+const cumbres = $('an-cumbres');
+const antes = $('an-antes'), despues = $('an-despues');
+function pintarPerfil(a, tope) {
+  const meses = a.meses;
+  const alturas = meses.map((m) => m.sats / tope);
+  $('an-relieve').innerHTML = relieveAnual(alturas, a.anteriores);
+  const leer = (i) => {
+    const m = meses[i];
+    const ind = $('an-lectura');
+    const titulo = nodo('strong', mayus(m.nombre));
+    if (m.sats === tope) titulo.append(nodo('small', 'Más sats comprados'));
+    const total = nodo('b', `${entero(m.sats)} sats`);
+    const texto = nodo('span', `${cuenta(m.compras, 'compra')} · Salidas ${entero(m.salida)} · Saldo ${entero(m.saldo)}`);
+    ind.replaceChildren(titulo, total, texto);
+    [...cumbres.children].forEach((b, j) => {
+      b.setAttribute('aria-pressed', String(i === j));
+      b.tabIndex = i === j ? 0 : -1;
+    });
+    antes.disabled = i === 0;
+    despues.disabled = i === meses.length - 1;
+    antes.onclick = () => leer(i - 1);
+    despues.onclick = () => leer(i + 1);
+  };
+  cumbres.replaceChildren(...meses.map((m, i) => {
+    const b = nodo('button');
+    b.type = 'button';
+    b.style.setProperty('--nivel', `${75 - alturas[i] * 55}%`);
+    const mes = nodo('span', mayus(m.nombre).slice(0, 3));
+    b.title = mayus(m.nombre);
+    b.setAttribute('aria-label', `${mes.textContent}, ${entero(m.sats)} sats comprados`);
+    b.append(nodo('i'), mes);
+    b.onclick = () => leer(i);
+    b.onkeydown = (e) => {
+      const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: meses.length - 1 }[e.key];
+      if (k == null) return;
+      e.preventDefault();
+      if (!meses[k]) return;
+      leer(k);
+      cumbres.children[k].focus({ preventScroll: true });
+    };
+    return b;
+  }));
+  const pico = alturas.indexOf(1);
+  leer(pico === -1 ? meses.length - 1 : pico);
+}
+
+const menu = $('an-menu');
+function irA(seccion, enfocar = true) {
+  const papel = $('an-papel');
+  const tapa = papel.querySelector('.an-portada');
+  const inicio = tapa.offsetTop + tapa.offsetHeight + parseFloat(getComputedStyle(menu).marginTop);
+  const anclar = enfocar && (papel.scrollTop >= inicio - 12 || papel.clientHeight < 480);
+  for (const tab of menu.children) {
+    const activo = tab === seccion;
+    tab.setAttribute('aria-selected', String(activo));
+    tab.tabIndex = activo ? 0 : -1;
+    $(tab.getAttribute('aria-controls')).hidden = !activo;
+  }
+  if (anclar) papel.scrollTop = inicio;
+  if (enfocar) seccion.focus({ preventScroll: true });
+}
+for (const tab of menu.children) {
+  tab.addEventListener('click', () => irA(tab));
+  tab.addEventListener('keydown', (e) => {
+    const tabs = [...menu.children].filter((t) => !t.hidden);
+    const n = tabs.length, i = tabs.indexOf(tab);
+    const j = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+    if (j == null) return;
+    e.preventDefault();
+    irA(tabs[j]);
+  });
+}
+export function abrirAnuario(anio) {
+  const a = libroAnual(R.items, anio);
+  const ganadas = medallas(R).filter((m) => m.ganada && m.fecha.startsWith(`${anio}-`)).length;
+  $('an-anio').textContent = String(anio);
+  $('an-hasta').textContent = `Hasta el ${fechaHablada(a.hasta)}`;
+  pintarFamilia(anio);
+  const variacion = a.saldo - a.inicial;
+  const neto = `${variacion > 0 ? '+' : ''}${entero(variacion)} sats`;
+  const cifras = [['Saldo en sats', a.saldo], ['Entradas', a.entradas], ['Salidas', a.salidas]];
+  $('an-cifras').replaceChildren(...cifras.map(([titulo, valor], i) => {
+    const par = nodo('div');
+    const dd = nodo('dd', entero(valor));
+    par.append(nodo('dt', titulo), dd);
+    if (i === 0) {
+      dd.append(nodo('small', `${neto} en el año`));
+      const linea = miniLinea([a.inicial, ...a.meses.map((m) => m.saldo)], 'Evolución del saldo al cierre de cada mes');
+      if (linea) dd.append(linea);
+    }
+    return par;
+  }));
+  const med = ganadas ? ` · ${cuenta(ganadas, 'medalla')}` : '';
+  $('an-bajada').textContent = `${cuenta(a.compras, 'compra')}${med}`;
+  $('an-inicio').textContent = `Saldo inicial · ${entero(a.inicial)} sats`;
+  const cambio = nodo('strong', `Cambio neto · ${neto}`);
+  $('an-inicio').append(cambio);
+  const tope = Math.max(1, ...a.meses.map((m) => m.sats));
+  pintarPerfil(a, tope);
+  irA($('an-tab-balance'), false);
+  const campos = [...anuario.querySelectorAll('thead th')].slice(1);
+  $('an-meses').replaceChildren(...a.meses.map((m) => {
+    const tr = nodo('tr');
+    const th = nodo('th', mayus(m.nombre));
+    th.scope = 'row';
+    if (m.sats === tope) tr.className = 'an-max';
+    const entrada = nodo('td', entero(m.sats));
+    tr.style.setProperty('--mes', `${m.sats / tope * 100}%`);
+    const barra = nodo('i');
+    barra.setAttribute('aria-hidden', 'true');
+    th.append(barra);
+    tr.append(th, nodo('td', entero(m.compras)), entrada, nodo('td', entero(m.salida)), nodo('td', entero(m.saldo)));
+    campos.forEach((campo, i) => {
+      const etiqueta = nodo('span', campo.textContent);
+      etiqueta.setAttribute('aria-hidden', 'true');
+      tr.cells[i + 1].prepend(etiqueta);
+    });
+    return tr;
+  }));
+  anuario.showModal();
+  pintarTitulo(); // También se usa para los metadatos del PDF.
+  $('an-papel').scrollTop = 0;
+  enPapel.observe($('an-arbol'));
+  enPapel.observe($('an-relieve'));
+}
+$('an-cerrar').addEventListener('click', () => anuario.close());
+$('an-imprimir').addEventListener('click', async () => {
+  await document.fonts.ready;
+  if (anuario.open) window.print();
+});
+anuario.addEventListener('close', () => {
+  pintarTitulo();
+  enPapel.disconnect();
+  for (const el of [$('an-arbol'), $('an-relieve')]) el.removeAttribute('data-visible');
+  antes.onclick = despues.onclick = null;
+  for (const id of ['an-arbol', 'an-meses', 'an-cartas', 'an-anio', 'an-cifras', 'an-personas', 'an-participacion', 'an-hasta', 'an-bajada', 'an-lectura', 'an-inicio', 'an-relieve', 'an-cumbres']) $(id).replaceChildren();
+});
