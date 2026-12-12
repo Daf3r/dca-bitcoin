@@ -7847,18 +7847,6 @@ html[data-reposo] :is(#am-juegos,#am-prado) { display: none; }
 .v-seta-pie { fill: color-mix(in oklab, #ffddbb var(--v-luz), var(--monte-sombra)); }
 .v-seta { fill: color-mix(in oklab, #ff723c var(--v-luz), var(--monte-sombra)); }
 html:not([data-lluvia]) :is(.v-seta, .v-seta-pie) { display: none; }
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"]:not([data-ligero]) :is(.v-pp-zacate-l,.v-pp-zacate,.v-fronda-sol) {
-    transform-box: fill-box; transform-origin: 50% 100%; animation: v-brisa-baja 8s ease-in-out infinite;
-  }
-  html[data-efectos="todos"] .v-pp-zacate-l { animation-delay: -.77s; }
-  html[data-efectos="todos"] .v-fronda-sol { animation-delay: -1.44s; }
-}
-@keyframes v-brisa-baja {
-  0%, 22%, 77%, 100% { transform: none; }
-  36%, 58% { transform: skewX(9deg); }
-  44%, 66% { transform: skewX(-6deg); }
-}
 
 /* 73 · Una lámina del ferrocarril cuando el valle se dibuja en SVG. */
 #montana[data-motor="pixi"] .via-ferrea { display: none; }
@@ -7959,3 +7947,43 @@ html[data-cielo="noche"] .collado-vapor { opacity: .11; }
 }
 html[data-escena-fuera] :is(.cuerno-destello,.pe-piedras,.collado-vapor),
 .escena[data-desliza] :is(.cuerno-destello,.pe-piedras,.collado-vapor) { animation-play-state: paused !important; }
+
+/* 75 · El bosque familiar. Cada pino conserva un solo trazo. */
+.pf-0 { stop-color: color-mix(in oklab, var(--pino1) 68%, var(--monte-sombra)); }
+.pf-1 { stop-color: color-mix(in oklab, var(--pino0) 75%, var(--pino1)); }
+.pf-2 { stop-color: color-mix(in oklab, var(--pino0) 76%, var(--luz-roca)); }
+.pf-3 { stop-color: color-mix(in oklab, var(--pino0) 63%, var(--luz-roca)); }
+.pino-adulto { fill: url(#m-conifera); }
+.pino-joven { fill: color-mix(in oklab, #238453 var(--v-luz), var(--pino0)); }
+.pino-brote { fill: color-mix(in oklab, #6f9b3e var(--v-luz), var(--pino0)); }
+.pino-2b { stroke: var(--pino0); stroke-linejoin: round; stroke-width: .55; }
+.brisa-hojas { display: none; }
+.brisa-verde { fill: color-mix(in oklab, #79bf48 var(--v-luz), var(--pino1)); }
+.brisa-oro { fill: color-mix(in oklab, #ecaa49 var(--v-luz), var(--pino1)); }
+.montana { --brisa: 13s; }
+html[data-lluvia][data-tarde] .montana { --brisa: 7s; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero]) #montana :is(.pinar-brisa, .v-pp-zacate, .v-pp-zacate-l, .v-fronda-sol) {
+    transform-box: fill-box; transform-origin: 50% 100%;
+    animation: brisa-comun var(--brisa) ease-in-out infinite;
+  }
+  html[data-efectos="todos"]:not([data-ligero]) #montana :is(.brisa-1,.v-pp-zacate-l) { animation-delay: .85s; }
+  html[data-efectos="todos"]:not([data-ligero]) #montana :is(.brisa-2,.v-fronda-sol) { animation-delay: 1.7s; }
+  html[data-efectos="todos"]:not([data-ligero],[data-cielo="noche"],[data-turno="ss-silencio"],[data-turno="d-velitas"]) #montana .brisa-hojas { display: inline; }
+  .brisa-hojas path { animation: brisa-vuelo var(--brisa) ease-in-out infinite; }
+  .brisa-hojas .brisa-oro { animation-delay: .64s; }
+}
+@keyframes brisa-comun {
+  0%, 31%, 74%, 100% { transform: none; }
+  39%, 55% { transform: skewX(-4deg); }
+  47%, 67% { transform: skewX(2deg); }
+}
+@keyframes brisa-vuelo {
+  0%, 32% { opacity: 0; transform: translate(0,0); }
+  40% { opacity: 1; transform: translate(9px,-4px); }
+  48% { transform: translate(16px,3px); }
+  56% { transform: translate(27px,1px); opacity: .8; }
+  69%, 100% { transform: translate(45px,19px); opacity: 0; }
+}
+html[data-escena-fuera] #montana :is(.pinar-brisa,.brisa-hojas path,.v-pp-zacate,.v-pp-zacate-l,.v-fronda-sol),
+.escena[data-desliza] #montana :is(.pinar-brisa,.brisa-hojas path,.v-pp-zacate,.v-pp-zacate-l,.v-fronda-sol) { animation-play-state: paused !important; }

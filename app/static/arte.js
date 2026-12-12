@@ -255,7 +255,17 @@ export function arbolHonor(tipo, x, yb, h, L = 1) {
     const ramas = `M${f1(x)} ${f1(yt + 3)}L${f1(x - h * 0.2)} ${f1(yt - h * 0.06)}L${f1(x - h * 0.42)} ${f1(yt - h * 0.075)}M${f1(x)} ${f1(yt + 3)}L${f1(x + h * 0.22)} ${f1(yt - h * 0.05)}L${f1(x + h * 0.44)} ${f1(yt - h * 0.09)}M${f1(x)} ${f1(yt)}L${f1(x + L * h * 0.04)} ${f1(yt - h * 0.17)}`;
     const c = facetas(x, yb - h * 0.76, h * 0.6, h * 0.1, [1, 0.62, 0.95, 0.7, 1.05, 0.9, 1.25, 1.1, 1.3, 1.15, 1.25, 1.05], L, 0.1);
     facetas(x - L * h * 0.05, yb - h * 0.9, h * 0.38, h * 0.085, [1, 0.7, 1, 0.75, 1.1, 1, 1.25, 1.15, 1.2, 1.05], L, 0.3, c);
-    return `<path class="tronco" d="${tronco}"/>${sombraTronco(oscura)}<path class="rama" d="${ramas}"/>${copaSvg(c)}`;
+    // La ceiba reparte las ramas sobre los contrafuertes. Los dos brazos
+    // laterales tienen su propio follaje, sin ampliar la caja de la copa.
+    let raices = '', horquillas = '', vetas = '';
+    const punto = (u,v) => [x + u*h, yb - v*h];
+    for (const f of [-1, 1]) {
+      raices += lin([punto(.29*f,0),punto(.15*f,.06),punto(.036*f,.32),punto(.015*f,.08),punto(.07*f,0)])+'Z';
+      vetas += lin([punto(.23*f,0),punto(.074*f,.10),punto(.042*f,.23),punto(.14*f,.048)])+'Z';
+      horquillas += lin([punto(0,.52),punto(.17*f,.64),punto(.36*f,.68),punto(.43*f,.77)]);
+      facetas(...punto(.37*f,.74 + .03*f), .24*h, .105*h, [1,.93,1.02,.84,1.24,.8,1.22,.83,1.1,.95], L, .1*f, c);
+    }
+    return `<path class="tronco" d="${tronco}${raices}"/>${sombraTronco(oscura + vetas)}<path class="rama" d="${ramas}${horquillas}"/>${copaSvg(c)}`;
   }
   if (tipo === 'amate') {
     const t = h * 0.08;

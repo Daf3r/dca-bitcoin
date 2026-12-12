@@ -284,6 +284,7 @@ const PESOS = [
   ['campamento 72: la sierra acelerada', 15],
   ['campamento 73: la vía de la sierra', 17],
   ['campamento 74: el macizo', 22],
+  ['campamento 75: identidad del bosque', 16],
   ['campamento 78: días en la orilla', 18],
   ['campamento 83: mapa de metas', 18],
   ['campamento 83: cumbres compartidas', 23],
@@ -12302,6 +12303,55 @@ try {
         ok(datos.every((r) => r.gruta && (width === 320 || r.risco)), `74 · ${width} px · gruta y, con sitio, risco de aves`);
       }
       eq(consola, [], '74 · sin errores al cambiar de escala');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+
+  // ---------------------------------------------------------------- campamento 75: identidad del bosque familiar
+  await bloque(async () => {
+    const srv = await servidor('anio', { FECHA_PRUEBA: '2026-11-18' });
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, ADMIN, { hora: 12, pestanas: true, isMobile: false, deviceScaleFactor: 1 },
+        () => {
+          localStorage.setItem('libro.dia', '2026-02-18');
+          localStorage.setItem('libro.efectos', 'todos');
+        });
+      const plantas = async (width, height, fecha) => {
+        await p.setViewportSize({ width, height });
+        await p.waitForFunction(() => {
+          const h = document.getElementById('montana');
+          return h.querySelector('svg')?.viewBox.baseVal.width === h.clientWidth;
+        });
+        return p.evaluate(async (fecha) => {
+          localStorage.setItem('libro.dia', fecha);
+          window.libroCielo.aplicar();
+          const pintar = await import(document.querySelector('link[href^="/pintar.js"]').href);
+          pintar.pintarMontana(false);
+          const host = document.querySelector('#montana');
+          const arboles = [...host.querySelectorAll('#m-bosque path')];
+          return {
+            tipos: arboles.map((e) => [e.getAttribute('class'), e.getAttribute('d').split('L').length]),
+            trazos: arboles.map((e) => e.getAttribute('d')),
+            brisa: [...host.querySelectorAll('.pinar-brisa')].map((g) => getComputedStyle(g).animationDelay),
+            epoca: document.documentElement.dataset.epoca,
+          };
+        }, fecha);
+      };
+      const inicio = await plantas(390, 844, '2026-02-18');
+      ok(inicio.tipos.length > 12 && inicio.tipos.length <= 60, '75 · el libro de un año conserva sus árboles');
+      eq(inicio.brisa, ['0s', '0.85s', '1.7s'], '75 · el viento cruza tres grupos de izquierda a derecha');
+      for (const tam of [[844, 390], [1280, 815], [320, 568]]) {
+        const otro = await plantas(...tam, '2026-07-10');
+        eq(otro.tipos, inicio.tipos, `75 · ${tam[0]} px · mismo orden, generación, especie y número de ramas tras el giro`);
+      }
+      const lluvia = await plantas(390, 844, '2026-07-10');
+      eq([inicio.epoca, lluvia.epoca], ['seca', 'lluviosa'], '75 · dos estaciones del valle');
+      eq(lluvia.trazos, inicio.trazos, '75 · al regresar a vertical se conserva la silueta de cada árbol');
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await p.waitForFunction(() => !document.querySelector('#montana .pinar-brisa').getAnimations().length);
+      eq(await p.locator('#montana .brisa-hojas').isVisible(), false, '75 · sin hojas volando con movimiento reducido');
+      eq(consola, [], '75 · la rotación y el cambio de estación no causan errores');
       await ctx.close();
     } finally { srv.parar(); }
   });

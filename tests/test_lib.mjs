@@ -18,6 +18,21 @@ let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
 const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
 
+// Campamento 75. El bosque usa las compras del libro en su orden histórico.
+{
+  const compras = Array.from({ length: 21 }, (_, i) => ({ tipo: 'compra', id: i + 10, monto: i * 3 }));
+  const bosque = (items) => L69.bosqueFamiliar(items, items.filter((m) => m.tipo !== 'venta').length);
+  const base = bosque(compras);
+  eq(bosque([]), [], '75 · no hay árboles sin compras');
+  eq(bosque([{ tipo: 'venta', id: 5 }, ...compras, { tipo: 'venta', id: 50 }]), base, '75 · una venta conserva el bosque');
+  eq(bosque(compras.map((c) => ({ ...c, monto: 10 }))), base, '75 · las cantidades no determinan la forma de las ramas');
+  eq(bosque(compras.slice(1)), base.slice(1), '75 · una compra anulada deja intactas las ramas posteriores');
+  eq(base.map(({ semilla }) => semilla), bosque([...compras, { id: 55 }]).slice(0, -1).map(({ semilla }) => semilla), '75 · se conserva cada ejemplar aunque crezca');
+  eq(['brote', 'joven', 'adulto'].map((x) => base.filter(({ porte }) => porte === x).length), [3, 9, 9], '75 · tres generaciones en la orilla');
+  const mil = bosque(Array.from({ length: 1000 }, (_, i) => ({ id: i + 1 })));
+  ok(mil.length === 59 && mil.length <= L69.MAX_PINOS && mil.every((t) => !('id' in t)), '75 · hasta 60 copas sin datos de los movimientos');
+}
+
 // Campamento 80. El ave recorre el mismo arco en los dos sentidos.
 {
   const a = { x: 35, y: 320 }, b = { x: 205, y: 286 };

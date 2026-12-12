@@ -1378,6 +1378,33 @@ export function enPupusas(valorUsd, precio = 0.75) {
   return valorUsd > 0 ? Math.floor(valorUsd / precio) : null;
 }
 
+/**
+ * Un ejemplar por compra, o uno por grupo en libros largos. Solo sale
+ * el patrón de las ramas y la generación del árbol. La primera compra de
+ * cada grupo fija su forma, incluso tras una venta o un cambio de estación.
+ * Recibe los movimientos ya ordenados de resumen().
+ */
+export const MAX_PINOS = 60;
+export function bosqueFamiliar(items, nCompras) {
+  if (!nCompras) return [];
+  const por = Math.ceil(nCompras / MAX_PINOS);
+  const plantas = [];
+  let n = 0;
+  for (const item of items) {
+    if (item.tipo === 'venta') continue;
+    n++;
+    if ((n - 1) % por) continue;
+    // La semilla no depende del precio, la persona, la posición o la pantalla.
+    const id = Number.isSafeInteger(item.id) ? item.id : n;
+    const semilla = (Math.imul(id, 2654435761) >>> 0) % 7919;
+    // El bosque crece con las compras posteriores. El alba o una nueva
+    // estación no cambian la generación de una planta.
+    const edad = nCompras - n;
+    plantas.push({ semilla, porte: edad < 3 ? 'brote' : edad < 12 ? 'joven' : 'adulto' });
+  }
+  return plantas;
+}
+
 /** Árbol de honor (idea 52): la compra n.º 100, 500 y 1,000 plantan uno distinto entre los pinos. */
 export const ARBOLES = [{ desde: 1000, tipo: 'maquilishuat' }, { desde: 500, tipo: 'amate' }, { desde: 100, tipo: 'ceibo' }];
 export const arbolesDe = (nCompras) => ARBOLES.filter((a) => nCompras >= a.desde).map((a) => a.tipo).reverse();

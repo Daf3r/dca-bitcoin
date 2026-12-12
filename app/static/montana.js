@@ -1,7 +1,7 @@
 // La montaña de la cabecera: el saldo en sats es la altitud y los hitos son campamentos.
 import { montarSierra } from './motor.js';
 import { trazado, trenDeLaSierra } from './sierra.js';
-import { estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, descripcionMontana, nombreHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
+import { MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, descripcionMontana, nombreHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
 import { sinMovimiento, conAmbiente } from './movimiento.js';
 import { volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
@@ -1014,7 +1014,7 @@ function enCapas(host, W, H) {
 /**
  * Dibuja la escena en `host` con la escala de `sats` y deja a "Tú" en `inicio` (para animar luego con subir).
  */
-export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantar = false, tocable = false, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {}, ambiente = false }) {
+export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantas = [], plantar = false, tocable = false, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {}, ambiente = false }) {
   const W = Math.round(host.clientWidth), H = Math.round(host.clientHeight);
   if (!W || !H) return;
   const textosCielo = cajasDeTexto(host); // (46) antes de escribir nada en la página
@@ -1045,6 +1045,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
     + grad('m-nube', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'nb-0'], [1, 'nb-1']])
     + grad('m-brisa', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'nl-0'], [.29, 'nb-1'], [.67, 'nb-0'], [1, 'nl-0']])
     + grad('m-niebla', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'nl-0'], [0.5, 'nl-1'], [1, 'nl-0']])
+    + grad('m-conifera', 'x1="0" y1="0.42" x2="1" y2="0.55"', [[0, 'pf-0'], [.5, 'pf-1'], [.52, 'pf-2'], [1, 'pf-3']])
     + grad('m-lago', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'lg-0'], [1, 'lg-1']])
     + grad('m-suelo', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'sl-0'], [1, 'sl-1']])
     + grad('m-humo', 'x1="0" y1="1" x2="0" y2="0"', [[0, 'hm-0'], [1, 'hm-1']])
@@ -1192,7 +1193,6 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   const geoLlano = { W, H, forma: formaValle(W, H), by, bx };
   const borde = bordeLlano(geoLlano);
   s += llano(geoLlano);
-  s += bosque(W, H, bx, compras, plantar, pts, borde, techo, geoLago(c, W, H));
   s += '<!--v-campos-->'; // los campos del llano y la milpa (se ponen con el pueblo, que dice hasta dónde llegan)
   s += lago(c, W, H, ventas, escalaValle(W, H));
   s += luciernagas({ W, H, yH: c.sy }); // ambiente: luciérnagas en el valle al anochecer (campamento 15B) // 15B
@@ -1383,6 +1383,10 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
     const y = enBorde(borde, lg.cx - lg.rx * 0.18);
     host.querySelector('.lago').insertAdjacentHTML('afterbegin', pasoDelAgua(ladera.quebrada, y - 2, lg));
   }
+  // Plantar al conocer la desembocadura. El sendero, el agua del lago y
+  // los campos siguen por delante del bosque.
+  if (compras > 0) host.querySelector('.v-llano-g').insertAdjacentHTML('afterend',
+    bosque(W, H, bx, compras, plantas, plantar, pts, borde, techo, lg, ladera.quebrada));
   const sitiosRoca = sitiosDeRoca({ W, sx: c.sx, sy: c.sy, by, izq, der, pts,
     cajas: ladera.roca ? [...cajasCampos, [ladera.roca.x - 34 * ec, ladera.roca.y - 15 * ec, ladera.roca.x + 34 * ec, ladera.roca.y + 15 * ec]] : cajasCampos,
     quebrada: ladera.quebrada, k: ec });
@@ -1957,14 +1961,28 @@ function icono(i) {
   return [forma(4.4, 7.6, 5, 4.2, 2.4), forma(3, 11.6, 4.7, 3.8, 2.4), forma(2.6, 15.4, 4.8, 3.3, 2.6)][Math.min(Math.max(i, 0), 2)];
 }
 
+// Una corriente avanza de izquierda a derecha. Las hojas comienzan en
+// la copa, dibujan dos arcos cortos y desaparecen entre las ramas bajas.
+function hojasDelBosque(W, borde, copas) {
+  let d = '', luz = '';
+  for (let i = 0; i < copas.length; i += Math.max(1, Math.ceil(copas.length / 7))) {
+    const { x, y, h } = copas[i];
+    const y0 = Math.min(enBorde(borde, x) - 2, y + .42 * h);
+    const r = Math.min(h * .15, W * .006, 5);
+    const p = (u,v) => `${f1(x + u*r)} ${f1(y0 + v*r)}`;
+    d += `M${p(0,0)}Q${p(0,-1)} ${p(1.7,-.9)}Q${p(1.2,.2)} ${p(0,0)}Z`;
+    luz += `M${p(1,1.8)}Q${p(1.58,1)} ${p(2.6,2.1)}Q${p(1.3,2.6)} ${p(1,1.8)}Z`;
+  }
+  return `<g class="brisa-hojas"><path class="brisa-verde" d="${d}"/><path class="brisa-oro" d="${luz}"/></g>`;
+}
+
+
 /**
  * El bosque (idea 109): un pino por compra al pie de la montaña, por delante de los pinos de adorno. Con muchas compras cada
  * pino vale por varias (tope de 60). Usa su propio azar: la forma de la montaña no cambia. El último se planta con una
  * animación corta si la compra es de esta sesión (`plantar`).
  */
-const MAX_PINOS = 60;
-function bosque(W, H, bx, compras, plantar, pts = [], borde = [], techo = 0, lg = null) {
-  if (!(compras > 0)) return '';
+function bosque(W, H, bx, compras, plantas, plantar, pts, borde, techo, lg, quebrada) {
   const por = Math.ceil(compras / MAX_PINOS), n = Math.ceil(compras / por);
   const rnd = azar(7);
   // (Campamento 22C) El bosque crece en el borde del llano, al pie de la montaña, detrás del pueblo y del lago (antes era una fila de
@@ -1975,38 +1993,59 @@ function bosque(W, H, bx, compras, plantar, pts = [], borde = [], techo = 0, lg 
     for (let j = 0; j <= m; j++) muestras.push([ax + ((qx - ax) * j) / m, ay + ((qy - ay) * j) / m]);
   }
   const hueco = Math.min(H * 0.07, 54);
-  const claro = lg?.ancho ? lg.rx * 2.1 : 0;
+  const cauce = quebrada?.pts.filter(([x,y]) => Math.abs(enBorde(borde,x) - y) < hueco * .7).map(([x]) => x) ?? [];
+  const agua = lg.ancho ? lg.cx : cauce.length ? (Math.min(...cauce) + Math.max(...cauce)) / 2 : lg.cx;
+  const claro = lg.ancho ? lg.rx * 2.1 : cauce.length ? Math.min(W * .12, Math.max(...cauce) - Math.min(...cauce) + 22) : 0;
   const focos = ['', '', ''];
+  const copas = [];
+  const franjas = n < 12 ? 1 : Math.min(Math.ceil(n / 6), Math.max(2, Math.round(W / 85)));
+  const anchoFranja = (W - 36 - claro) / franjas;
+  const paso = (W - 36 - claro) / n;
+  let zona = -1;
   let s = '<g class="bosque" id="m-bosque">';
   for (let i = 0; i < n; i++) {
     // Se reparten por todo el ancho salvo la marca de salida (un pino encima la taparía): el hueco se salta, no se pierde ningún pino.
     // (Campamento 50) En pantallas anchas el lago queda en un claro: su ancho también se salta (los pinos se reparten a sus lados).
-    const u = ((i + 0.5) / n) * (W - 36 - claro) + (rnd() - 0.5) * ((W - 36 - claro) / n) * 0.8;
-    const x1 = u < bx - 18 ? u : u + 36, x = claro && x1 > lg.cx - claro / 2 ? x1 + claro : x1;
+    // Los grupos se juntan hacia el centro de la franja y dejan un claro
+    // entre dos arboledas. En una pantalla pequeña los árboles son más finos.
+    const posicion = (i + .5 + (rnd() - .5) * .8) * paso;
+    const centro = (Math.floor(posicion / anchoFranja) + .5) * anchoFranja;
+    const u = franjas === 1 ? posicion : posicion * .78 + centro * .22;
+    const x1 = u < bx - 18 ? u : u + 36, x = claro && x1 > agua - claro / 2 ? x1 + claro : x1;
     const yb = enBorde(borde, x) + 3 + rnd() * 5;
-    let a = hueco * (0.62 + rnd() * 0.5);
+    const { semilla, porte } = plantas[i] ?? { semilla: i, porte: 'adulto' };
+    const crecimiento = porte === 'brote' ? .72 : porte === 'joven' ? .88 : 1;
+    const densidad = Math.min(1, paso / 21);
+    let a = hueco * (.46 + rnd() * .65) * crecimiento * (.64 + .36 * densidad);
     const an0 = a * 0.36;
     for (const [mx, my] of muestras) if (Math.abs(mx - x) < an0 + 5 && my < yb) a = Math.min(a, yb - my - 7);
     a = Math.max(6, Math.min(a, yb - techo - 8));
-    const an = a * 0.36;
+    const an = a * (.21 + .115 * densidad + .024 * Math.sin(semilla));
     const nuevo = plantar && i === n - 1 ? ' pino-nuevo' : '';
     // (Navidad) Uno de cada dos pinos lleva foquitos: tres, en zigzag, de colores que se alternan.
     if (i % 2 === 0 && a > 12) for (const [t, dx] of [[0.32, -0.5], [0.56, 0.42], [0.8, -0.3]]) focos[(i + Math.round(t * 10)) % 3] += `M${f1(x + dx * an * (1 - t * 0.6))} ${f1(yb - a * (1 - t) - 1)}h0.01`;
-    // El índice de compra define el porte. No consume el azar de la posición.
+    // El patrón sigue a la compra al rotar el aparato. Hasta tres grupos
+    // contiguos comparten el vaivén, independientemente del tamaño del libro.
+    const z = Math.min(2, Math.floor(x * 3 / W));
+    if (z !== zona) {
+      s += `${zona < 0 ? '' : '</g>'}<g class="pinar-brisa brisa-${z}">`;
+      zona = z;
+    }
+    copas.push({ x, y: yb - a, h: a });
     const ramas = (lado) => {
-      const puntos = [], pisos = 4 + i % 3;
+      const puntos = [], pisos = 4 + semilla % 3;
       for (let j = 0; j < pisos; j++) {
         const t = j / (pisos - 1);
-        const r = (0.32 + t * 0.65) * (0.82 + 0.18 * Math.sin(i * 13 + j * 3.4 + lado));
+        const r = (0.32 + t * 0.65) * (0.82 + 0.18 * Math.sin(semilla * 13 + j * 3.4 + lado));
         const y = 0.72 - t * 0.63 + lado * 0.018;
         puntos.push([lado * r * 0.71, y + 0.092], [lado * r, y], [lado * r * 0.55, y + 0.04], [lado * r * 0.64, y], [lado * 0.12, y + 0.085]);
       }
       return [...puntos, [lado * 0.083, 0]];
     };
     const copa = [[0, 1], ...ramas(1), ...ramas(-1).reverse()];
-    s += `<path class="pino-2${i % 3 === 1 ? ' pino-2b' : ''}${nuevo}" d="M${copa.map(([dx, dy]) => `${f1(x + dx * an)} ${f1(yb - dy * a)}`).join('L')}Z"/>`;
+    s += `<path class="pino-2 pino-${porte}${semilla % 3 === 1 ? ' pino-2b' : ''}${nuevo}" d="M${copa.map(([dx, dy]) => `${f1(x + dx * an)} ${f1(yb - dy * a)}`).join('L')}Z"/>`;
   }
-  return `${s}</g><g class="v-navidad nav-bosque">${focos.map((d, i) => `<path class="nb-foco nb-${i}" d="${d}"/>`).join('')}</g>`;
+  return `${s}</g></g>${hojasDelBosque(W, borde, copas)}<g class="v-navidad nav-bosque">${focos.map((d, i) => `<path class="nb-foco nb-${i}" d="${d}"/>`).join('')}</g>`;
 }
 
 /** La luna-moneda (idea 45): tres toques seguidos a la luna y por un instante es una moneda ₿ con su fase. Solo de noche, solo con el puntero. */
