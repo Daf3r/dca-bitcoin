@@ -1,6 +1,6 @@
 // 79 · Cuatro vistas a pie de calle. Los colores de la casa son los
 // mismos del primer tejado y fachada del pueblo en la portada.
-import { pose } from './arte-osos-poses.js';
+import { pose, paseoFamiliar } from './arte-osos-poses.js';
 import { motivo } from './arte-almanaque.js';
 
 const repetir = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
@@ -88,7 +88,7 @@ function plaza() {
       <path d="M106 116C82 84 65 107 67 151M106 116C129 86 144 105 145 153M106 115V96"/>
       <path class="pu-chorro" d="M50 159l-3-4m14 4l2-5m81 7l-3-7m12 4l4-6"/>
     </g>
-    ${lluvia ? oso(297,109,51,'saludan') : oso(215,130,73,'saludan')}`;
+    ${lluvia ? '<g transform="translate(325 157) scale(1.65)">' : '<g transform="translate(275 197) scale(2.85)">'}${paseoFamiliar()}</g>`;
 }
 
 function mercado() {

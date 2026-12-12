@@ -20,3 +20,9 @@ Al recibir datos con Gráficos cerrado queda pendiente un repintado. Se usa el e
 La prueba separada sin traza dio 445, 439, 604 ms para la primera cifra en la referencia y 477, 524, 424 en la rama. Tras la recolección quedaron 6.6, 6.5 y 6.5 MiB de memoria JS en SVG, frente a 6.4 MiB en las tres aperturas del cambio. El valle tuvo 790 nodos en ambos. Pixi se midió con SwiftShader, con 791 nodos. La carga real varía por equipo.
 
 La prueba rápida de ampliar, cerrar y cambiar de curva descubrió el rechazo de `ready` cuando dos transiciones nativas se interrumpen. Se trata únicamente la cancelación por el navegador. Se repitió en Chromium sin excepciones y se verificó el regreso al resumen.
+
+## 94 · Personajes
+
+La familia de la plaza usa la misma geometría que las ilustraciones del libro. El grande lleva el compás más largo, el pequeño da pasos cortos y el del mameluco tarda tres ciclos en llegar. Con la mano levantada se ven las almohadillas. Los pies alternan el apoyo y la sombra se traslada sin saltar. Bajo el alero se usa una escala menor. En la cumbre el saludo usa el mismo espacio reservado para estirarse. Los ojos se orientan hacia el mayor cuando están juntos. El bastón y los accesorios quedan fuera del giro de la mano.
+
+Revisión de las tres siluetas en la plaza y de la familia sobre la nieve a 390 × 844. El ensayo de navegador busca dos pies por oso, tres cadencias, sombra y brazo articulado, y comprueba que la versión quieta conserva a los tres sin animación.

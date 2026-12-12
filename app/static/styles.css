@@ -5090,10 +5090,10 @@ html[data-efectos="todos"] .oso-tu { animation: tu-respira calc(var(--t-ambiente
 .oso-tu :is(.oso-mochila, .oso-correa) { fill: var(--naranja); }
 .oso-tu .oso-palo { fill: color-mix(in oklab, #8a5a34 88%, var(--monte-sombra)); }
 @keyframes tu-respira { 50% { transform: scale(1.03); } }
-html:not([data-efectos="ninguno"]) #m-yo.anda .oso-tu { animation: tu-anda 0.32s steps(2, jump-none) infinite; }
+html:not([data-efectos="ninguno"]) #m-yo.anda .oso-tu { animation: tu-anda .44s ease-in-out infinite alternate; }
 /* (39b) Andando por su cuenta (al abrir y en la película) va más tranquilo; al anotar, el paso de siempre (la subida no se alarga). */
 html:not([data-efectos="ninguno"]) #m-yo.anda.sola .oso-tu { animation-duration: calc(var(--t-gesto) * 0.34375); }
-@keyframes tu-anda { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes tu-anda { from { transform: rotate(-4deg) translateX(-0.5px); } to { transform: rotate(4deg) translateX(0.5px); } }
 .tu-festeja { display: none; }
 html:not([data-efectos="ninguno"]) #m-yo.festeja .tu-festeja { display: inline; }
 /* El eco de hace un año: el mismo osito, translúcido y quieto (respira con el fantasma, como siempre). */
@@ -9017,3 +9017,30 @@ html[data-sala-pausa] .tvm-tiempo { background: var(--s3); }
   border-width: 2px 2px 0 0; transform: rotate(45deg); grid-column: 2; grid-row: 1/3;
 }
 @media (hover: hover) { .ub-revisar:hover strong { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* 94 · La familia camina. El traslado es común a pie y sombra, el
+   balanceo es del cuerpo y la pisada libre alterna con la de apoyo. */
+.caminata .andar { --paso: .68s; --vaiven: 3deg; --hola: 14deg; --vuelta: 2; }
+.caminata .andar-chico { --paso: .43s; --vaiven: -7deg; --hola: 23deg; --vuelta: 4; }
+.caminata .andar-mameluco { --paso: .57s; --vaiven: -4deg; --hola: 10deg; --vuelta: 3; }
+.caminata :is(.oso,.tr-pie-i,.tr-pie-d) { transform-box: fill-box; transform-origin: center bottom; }
+.caminata .oso-oreja { transform-box: fill-box; transform-origin: center 83%; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] .caminata .andar { animation: juntos-llegan 1.7s ease-out both; }
+  html[data-efectos="todos"] .caminata .oso { animation: juntos-cadera var(--paso) ease-in-out var(--vuelta); }
+  html[data-efectos="todos"] .caminata .tr-pie-i { animation: juntos-piso var(--paso) ease-in-out var(--vuelta); }
+  html[data-efectos="todos"] .caminata .tr-pie-d { animation: juntos-piso var(--paso) ease-in-out var(--vuelta) reverse; }
+  html[data-efectos="todos"] .caminata .oso-saluda { animation: juntos-hola var(--paso) ease-in-out 1.7s var(--vuelta); }
+  html[data-efectos="todos"] .caminata .oso-oreja-d { animation: po-escucha 2.4s ease-in-out 1.45s; }
+  html[data-efectos="todos"] .osos.salta:not([data-sin-estirar]) .oso-brazos { display:inline; transform-box:fill-box; transform-origin:center bottom; animation: juntos-hola .59s .2s ease-in-out 2; --hola: 9deg; }
+}
+@keyframes juntos-llegan { from { translate: -7px 0; } to { translate: 0 0; } }
+@keyframes juntos-cadera { 25% { rotate: var(--vaiven); } 75% { rotate: calc(-1 * var(--vaiven)); } }
+@keyframes juntos-piso { 0%,49%,100% { transform:none; } 74% { transform:translate(.65px,-1.3px) rotate(14deg); } }
+@keyframes juntos-hola { 25% { rotate: var(--hola); } 75% { rotate: calc(-.57 * var(--hola)); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] .tr-refugio[data-actividad="merienda"] .tr-pie-i { animation: tr-pide-paso var(--ronda); }
+  html[data-efectos="todos"] .tr-refugio[data-actividad="merienda"] .tr-pie-d { animation: tr-pide-paso var(--ronda) .36s; }
+}
+@keyframes tr-pide-paso { 15%,24%,56%,66% { translate:0 0; } 20%,61% { translate:0 -1.7px; } }

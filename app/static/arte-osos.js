@@ -54,9 +54,9 @@ const prenda = (hasta) => {
 // pequeño tiene orejas redondas y el del mameluco tiene un remolino.
 function peluche(quien) {
   const chico = quien === 'chico', peto = quien === 'mameluco';
-  const rx = chico ? 2.21 : peto ? 1.78 : 1.91;
-  const ex = chico ? 4.94 : peto ? 5.33 : 5.24;
-  const ey = chico ? -15.68 : peto ? -16.21 : -16.03;
+  const rx = chico ? 2.43 : peto ? 1.78 : 1.96;
+  const ex = chico ? 4.72 : peto ? 5.33 : 5.19;
+  const ey = chico ? -15.46 : peto ? -16.21 : -15.98;
   const flequillo = chico
     ? [[-4.9,-15.9], [-4.05,-16.53], [-2.36,-17.02], [-0.98,-17.24], [-1.36,-17.96], [0.41,-17.35], [1.57,-17.8], [1.39,-17.12], [3.4,-16.8], [4.6,-16.1]]
     : peto ? [[-4.9,-15.9], [-3.7,-16.8], [-2.65,-17.19], [-2.85,-17.63], [-1.29,-17.31], [-1.45,-17.79], [-0.23,-17.99], [1.04,-17.86], [2.63,-17.28], [3.65,-17], [4.6,-16.3]]
@@ -226,9 +226,14 @@ export function osos(lista, { k = 1, aurora = false, cumple = false, sombrero = 
     }
     for (const pts of [...orejas, ...manos, ...detalles]) add('patas', pts);
     if (quien !== 'grande') for (const pts of BUFANDA) add('bufanda', pts);
+    // El pequeño y el del mameluco se orientan hacia el mayor. Al
+    // asomarse o mirar el cielo recuperan el eje completo de la cara.
+    const direccion = asoma === quien ? 0 : Math.sign(gx - x);
     const mirar = (f, sufijo) => {
       for (const pts of [f.hocico, ...f.mejillas]) add('hocico' + sufijo, pts);
-      for (const pts of [...f.boca, ...f.pupilas]) add('rasgos' + sufijo, pts);
+      for (const pts of f.boca) add('rasgos' + sufijo, pts);
+      for (const pts of f.pupilas) add('rasgos' + sufijo, sufijo || !direccion ? pts
+        : pts.map(([u,v]) => [u + .44 * direccion,v - .22]));
     };
     mirar(cara, '');
     if (aurora) mirar(arriba, '-arriba');
@@ -237,7 +242,10 @@ export function osos(lista, { k = 1, aurora = false, cumple = false, sombrero = 
     if (sombrero && !cumple && quien === 'grande') for (const pts of SOMBRERO) add('sombrero', pts);
     if (hola && quien === 'grande') { add('hola', ESTIRA[0]); add('hola', ESTIRA_MANOS[0]); }
     // (Campamento 33) Los brazos alzados de estirarse, en un solo trazo y escondidos: dentro del contorno de siempre (nada sale contra el cielo).
-    const brazos = [...ESTIRA, ...ESTIRA_MANOS].map(T).join('');
+    // Palma abierta, dos brazos en alto o un abrazo hacia fuera.
+    const alzar = quien === 'chico' ? [1, 1] : quien === 'grande' ? [.6, 1] : [.48, .48];
+    const brazos = [...ESTIRA, ...ESTIRA_MANOS].map((pts, i) => T(pts.map(([u,v]) =>
+      [u, -7.4 + (v+7.4)*alzar[i%2]]))).join('');
     const extra = `${asoma === quien ? ' oso-asoma' : ''}${quien !== 'grande' ? ` oso-hacia-${gx < x ? 'i' : 'd'}` : ''}`;
     cuerpos += `<g class="oso oso-${quien}${extra}">${TONOS.filter((t) => pl[t]).map((t) => `<path class="oso-${t}${t === 'bufanda' ? ' v-navidad' : ''}" d="${pl[t]}"/>`).join('')}<path class="oso-brazos" d="${brazos}"/></g>`;
   }
