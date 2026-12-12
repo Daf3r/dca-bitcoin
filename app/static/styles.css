@@ -9451,10 +9451,10 @@ html[data-contraste="alto"] :is(#dh-fecha, #dh-hojear, #dh-revivir, .dh-acciones
 }
 html body #d-bosques::backdrop { backdrop-filter: none; background: rgb(4 19 27 / .85); }
 html body #d-bosques:has(#db-sin[aria-pressed="true"])::backdrop { background: #081e27; }
-#d-bosques header, #db-detalle {
+#d-bosques .db-cab, #db-detalle {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px;
 }
-#d-bosques header {
+#d-bosques .db-cab {
   position: sticky; top: 0; z-index: 4; background: var(--s1);
   padding: 6px 18px; border-bottom: 1px solid var(--s3);
 }
@@ -9549,7 +9549,7 @@ html[data-efectos="todos"] #d-bosques[open] #db-oso { animation: db-saludo .62s 
 #d-grabado { width: min(calc(100% - 24px), 520px); padding: 0; background: var(--s1); overflow: hidden; }
 #d-grabado[open] { display: flex; flex-direction: column; max-height: 90dvh; }
 html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
-#d-grabado header, #d-grabado footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+#d-grabado .gb-cab, #d-grabado .gb-acciones { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
   gap: 6px 14px; padding: 8px 16px; }
 #gb-t { font-size: clamp(1.08rem, 5vw, 1.4rem); margin: 0; }
 #gb-cerrar, #db-postal, #dh-estaciones { min-height: var(--toque); }
@@ -9557,7 +9557,7 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 #gb-vista canvas { display: block; width: 100%; height: auto; }
 #gb-nota { font-size: .88rem; color: var(--txt2); margin: 0; flex: 1 1 12rem; }
 #gb-guardar { flex: 1 0 auto; width: auto; margin: 0; }
-#d-grabado footer { padding-block: 14px; }
+#d-grabado .gb-acciones { padding-block: 14px; }
 
 /* 137 · Galería del valle. La viñeta, la obra y el control táctil comparten
    una sola página. El diploma permanece a mano en las siete vistas. */
