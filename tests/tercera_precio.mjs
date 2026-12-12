@@ -4,12 +4,20 @@ import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 const browser = await chromium.launch();
 try {
-  for (const [escenario, width, lector] of [['anio', 320, false], ['mil', 390, true], ['anio', 1440, false]]) {
+  for (const [escenario, width, lector, grande] of [['anio', 320, false], ['anio', 320, true, true], ['mil', 390, true], ['anio', 1440, false]]) {
     const srv = await servidor(escenario);
     try {
-      const { p, abrir, cerrar } = await pagina(browser, srv.url, { width, lector, tema: lector ? 'claro' : 'oscuro' });
+      const { p, abrir, cerrar } = await pagina(browser, srv.url, { width, lector, tema: lector ? 'claro' : 'oscuro', config: grande ? {letra:'muy-grande', contraste:'alto'} : {} });
       await abrir();
       await p.click('#pestanas [data-pestana="graficos"]');
+      if (width === 320) {
+        await p.waitForSelector('#minicab', {state:'visible'});
+        const alto = grande ? 56 : 48;
+        assert.ok(await p.locator('#minicab').evaluate(el => el.offsetHeight) >= alto);
+        assert.ok(await p.locator('#vistas button').evaluateAll((botones, minimo) =>
+          botones.every(b => Math.min(b.offsetWidth,b.offsetHeight) >= minimo), alto));
+        if (grande) assert.ok(await p.locator('#ob-atajo').evaluate(el => el.offsetHeight) >= alto * 2);
+      }
       for (const rango of [30, 182, 365, 0, 'log']) {
         if (rango === 'log') await p.click('#g-log');
         else await p.click('#rangos [data-r="' + rango + '"]');
@@ -27,6 +35,8 @@ try {
         });
         assert.deepEqual(estado, { ancho: true, fuera: true, separadas: true }, width + ' · ' + rango + ' ' + JSON.stringify(estado));
         assert.equal(await p.locator('#g-lectura .g-resumen b').count(), 3);
+        assert.match(await p.textContent('#g-lectura .sr'), /BTC .+ hoy,/);
+        assert.equal(await p.locator('#g-lectura .sr *').count(), 0);
       }
       await p.focus('#lienzo');
       await p.keyboard.press('ArrowLeft');

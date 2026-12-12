@@ -196,16 +196,19 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
 
   const cambio = (u.p / pts[0].p - 1) * 100;
   const periodo = { 30: 'en el último mes', 182: 'en los últimos 6 meses', 365: 'en el último año' }[rango] ?? `desde ${mes(pts[0].fecha)}`;
-  // (Campamento 20) Sin cortes entre una cifra y su unidad («286 compras»).
-  const frase = pegarHtml(`BTC <b>${usd0(u.p)}</b> hoy, <b data-tono="${cambio >= 0 ? 'sube' : 'baja'}">${pct(cambio)}</b> ${periodo}.` +
-    (enRango.length ? ` <span class="lec-tuya">${entero(enRango.length)} ${enRango.length === 1 ? (libro ? 'compra del libro' : 'compra tuya') : libro ? 'compras del libro' : 'compras tuyas'} aquí${porMes ? ', un punto por mes' : ''}.</span>` : ''));
+  const cantidad = enRango.length === 1 ? (libro ? 'compra del libro' : 'compra tuya') : libro ? 'compras del libro' : 'compras tuyas';
+  const operaciones = enRango.length ? ` ${entero(enRango.length)} ${cantidad} aquí${porMes ? ', un punto por mes' : ''}.` : '';
+  // Una sola frase en el árbol de accesibilidad. Solo el texto de la vista
+  // ampliada necesita estilo y cifras pegadas a su unidad.
+  const frase = `BTC ${usd0(u.p)} hoy, ${pct(cambio)} ${periodo}.${operaciones}`;
   const plazo = { 30: '1 mes', 182: '6 meses', 365: '1 año' }[rango] ?? `Desde ${mes(pts[0].fecha)}`;
   const defecto = lectura.id === 'g-lectura' ? `<span class="sr">${frase}</span>
     <span class="g-resumen" aria-hidden="true">
       <span>BTC hoy<b>${usd0(u.p)}</b></span>
       <span>${plazo}<b data-tono="${cambio >= 0 ? 'sube' : 'baja'}">${pct(cambio)}</b></span>
       <span>${enRango.length === 1 ? 'Compra' : 'Compras'}<b>${entero(enRango.length)}</b></span>
-    </span>` : frase;
+    </span>` : pegarHtml(`BTC <b>${usd0(u.p)}</b> hoy, <b data-tono="${cambio >= 0 ? 'sube' : 'baja'}">${pct(cambio)}</b> ${periodo}.` +
+    (operaciones ? `<span class="lec-tuya">${operaciones}</span>` : ''));
   const est = { host, lectura, pts, x, y, W, H, visible, enRango: dibujadas, defecto, sel: null, rango, puntos, tarjeta, sr, editar, fijada: null, libro };
   EST.set(host, est);
   lectura.innerHTML = defecto;

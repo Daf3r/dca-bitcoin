@@ -86,7 +86,7 @@ try {
         };
       });
       assert.deepEqual(control, {modal, ancho:width, dialogo:true, datos:false, sesion:true, carga:false}, nombre + ' ' + JSON.stringify(control));
-      const png = await p.screenshot({type:'png', scale:'device'});
+      const png = await p.screenshot({type:'png', scale:'device', timeout:60000});
       validarPNG(png, width * escala, height * escala);
       await writeFile(join(destino, nombre + '.png'), png);
       console.log(nombre, width * escala, height * escala);
