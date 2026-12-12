@@ -1566,9 +1566,9 @@ html[data-amplia] .d-grafico { view-transition-name: grafico; }
 ::view-transition-group(indice), ::view-transition-old(indice), ::view-transition-new(indice) { animation: none; }
 html[data-efectos="ninguno"] ::view-transition-group(*), html[data-efectos="ninguno"] ::view-transition-old(*), html[data-efectos="ninguno"] ::view-transition-new(*) { animation: none !important; }
 
-/* Entrada escalonada de las tarjetas al abrir (entrada.js): de «un poco apagado» a «tal cual»; nunca deja nada oculto. */
+/* Al entrar cada tarjeta, el texto conserva el contraste durante todo el recorrido. */
 html[data-efectos="todos"] .cuerpo.entra > [style*="--entra"], html[data-efectos="todos"] .cuerpo.entra > :is(.col-principal, .col-lateral) > [style*="--entra"] { animation: tarjeta-entra 0.5s cubic-bezier(0.2, 0.9, 0.2, 1) backwards; animation-delay: calc(var(--entra, 0) * 55ms); }
-@keyframes tarjeta-entra { from { opacity: 0.001; translate: 0 12px; } }
+@keyframes tarjeta-entra { from { translate: 0 12px; } }
 
 /* Cambio de tema a mano: los colores se funden (la clase la pone y la quita cuenta.js; nunca en la carga). */
 html.tema-fundido:not([data-efectos="ninguno"]), html.tema-fundido:not([data-efectos="ninguno"]) *, html.tema-fundido:not([data-efectos="ninguno"]) *::before, html.tema-fundido:not([data-efectos="ninguno"]) *::after {
@@ -4945,8 +4945,9 @@ html[data-cielo="atardecer"] .montana .osos .oso-medio { fill: #865648; }
 .oso-hocico-arriba, .oso-rasgos-arriba { display: none; }
 html[data-cielo="noche"][data-efectos="todos"] .osos.con-aurora :is(.oso-hocico-arriba, .oso-rasgos-arriba) { display: inline; }
 html[data-cielo="noche"][data-efectos="todos"] .osos.con-aurora :is(.oso-hocico, .oso-rasgos) { display: none; }
-/* Mientras montana.js pone la escena un momento en su estado final para sentarlos (y la devuelve al de inicio), nada se funde. */
-.montana[data-colocando] * { transition: none !important; }
+/* Al sentar a los osos solo se suspende el fundido de las marcas que
+   cambian con el saldo. El resto de la montaña conserva sus estilos. */
+.montana[data-colocando] .etapa-tick { transition: none !important; }
 /* Sentados en la nieve de hoy, esperan escondidos mientras la nieve no los cubre (al empezar la película, o en una subida que se la trae):
    montana.js pone `sin-nieve`. Si llegan mientras «Tú» sube, con un fundido corto (no con «ninguno»); se esconden de golpe. */
 .osos.sin-nieve { opacity: 0; }
@@ -6411,7 +6412,7 @@ html[data-efectos="todos"][data-cielo="dia"] .rayos {
 /* La primera vez que un grupo entra en pantalla se abre como una página.
    Nunca se oculta información si no hay observador o se redujo el movimiento. */
 html[data-efectos="todos"] [data-aparece]:not(:focus-within) { animation: pagina-llega 0.42s var(--t-sale) both; }
-@keyframes pagina-llega { from { transform: translateY(10px); opacity: 0.35; } to { transform: none; opacity: 1; } }
+@keyframes pagina-llega { from { transform: translateY(10px); } to { transform: none; } }
 @media (hover: hover) and (pointer: fine) {
   html[data-efectos="todos"] :is(.dh-hoy, .tramo, .ext, .rep-ganancia) { transition: translate 220ms var(--t-sale), box-shadow 220ms var(--t-sale); }
   html[data-efectos="todos"] :is(.dh-hoy, .tramo, .ext, .rep-ganancia):hover { translate: 0 -3px; box-shadow: var(--sombra-alta); }
@@ -8105,9 +8106,11 @@ html[data-cielo="noche"] .lago-muelle { opacity: .75; }
   html[data-efectos="todos"]:not([data-ligero],[data-tv]) .lago-banco { animation: lago-nado 8s ease-in-out infinite; }
   html[data-efectos="todos"]:not([data-ligero],[data-tv]) .lago-anillo { animation: lago-circulo 8s linear infinite; }
   html[data-efectos="todos"]:not([data-ligero],[data-tv]) .lago-lluvia { animation: lago-goteo 1.8s ease-in-out infinite alternate; }
-  html:not([data-efectos="ninguno"]) .lago-pez { animation: lago-arco .92s linear both; }
-  html:not([data-efectos="ninguno"]) .lago-gotas { animation: lago-salpicadura .48s ease-out .77s both; }
-  html:not([data-efectos="ninguno"]) .lago-estela { animation: lago-caida 1s ease-out .8s both; }
+  /* Un grupo SVG oculto puede consumir la animación de sus hijos.
+     Cada toque inicia el arco, las gotas y la estela desde cero. */
+  html:not([data-efectos="ninguno"]) #m-laguna[data-salto] .lago-pez { animation: lago-arco .92s linear both; }
+  html:not([data-efectos="ninguno"]) #m-laguna[data-salto] .lago-gotas { animation: lago-salpicadura .48s ease-out .77s both; }
+  html:not([data-efectos="ninguno"]) #m-laguna[data-salto] .lago-estela { animation: lago-caida 1s ease-out .8s both; }
 }
 @keyframes lago-familia {
   from { transform: translate(-2px, 0); }

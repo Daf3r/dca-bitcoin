@@ -8,6 +8,7 @@
 //   reposo con la montaña a la vista (Chromium, CPU 4×). Varían de máquina a máquina: el iPhone de verdad lo mide «Medir este aparato».
 // Uso: node tests/banco_rendimiento.mjs [--rapido]   (PYTHON=ruta/python si Flask no está en python3; BANCO_JSON=ruta guarda la tabla;
 //      SOLO='normal|lluvia' mide los casos cuyo nombre contiene alguno de esos textos)
+//      PARTE_BANCO=1/2 o 2/2 reparte cada familia de casos en dos trabajos independientes.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -23,7 +24,12 @@ const PYTHON = process.env.PYTHON || 'python3';
 const RAPIDO = process.argv.includes('--rapido');
 // Varias familias en una sesión permiten comprobar el mapa anual una vez.
 const filtros = (process.env.SOLO || '').split('|').map(s => s.trim()).filter(Boolean);
-const elegido = ({ caso }) => !filtros.length || filtros.some(texto => caso.includes(texto));
+const parte = process.env.PARTE_BANCO || '';
+if (parte && !['1/2', '2/2'].includes(parte)) throw new Error('PARTE_BANCO debe ser 1/2 o 2/2');
+const elegido = ({ caso }, indice) => {
+  if (parte && indice % 2 !== Number(parte[0]) - 1) return false;
+  return !filtros.length || filtros.some(texto => caso.includes(texto));
+};
 
 /** Los topes de nodos (CLAUDE.md, «Escena y arte») y el presupuesto de animaciones a la vista por capa (docs/rendimiento.md). */
 export const TOPES = { escena: 1100, valle: 300, osos: 46 }; // (47) los osos, de 40 a 46 (idea 129)
@@ -400,7 +406,8 @@ const navegador = await chromium.launch();
 const srv = await servidor('mil');
 const filas = [], fallos = [...fallosMapa];
 try {
-  // Sin SOLO se recorren todos los casos, como en integración continua.
+  // Sin filtros se recorre todo. El CI alterna índices dentro de cada
+  // familia, con las mismas medidas y el mismo presupuesto por caso.
   for (const { caso: nombre, dia, hora, declara, frente, fiesta, toque, en, animo, chocolate } of CASOS.filter(elegido)) {
     const pres = { ...PRESUPUESTO, ...(frente ? { frente } : {}) };
     // (59) La fiesta: se lanza con «Probar la celebración» y se mide en su clímax.
@@ -465,7 +472,7 @@ for (const f of filas) {
   if (f.ancho) { console.log(`${f.caso.padEnd(18)} ${String(f.escena).padStart(6)} ${String(f.valle).padStart(6)} ${String(f.osos).padStart(5)}   (pantalla ancha: solo nodos, tope ${TOPES_ANCHO[f.caso.split(' ').at(-1)]})`); continue; }
   console.log(`${f.caso.padEnd(18)} ${String(f.escena).padStart(6)} ${String(f.valle).padStart(6)} ${String(f.osos).padStart(5)} ${String(f.escenaTodos).padStart(14)}  ${`${f.total}: ${capas}`.padEnd(50)} ${f.crearMs != null ? `${f.crearMs} ms`.padStart(10) : ''} ${f.fps != null ? String(f.fps).padStart(9) : ''}`);
 }
-if (!filas.length && filtros.length) fallos.push('Ningún caso coincide con SOLO');
+if (!filas.length) fallos.push('Ningún caso coincide con los filtros del banco');
 if (process.env.BANCO_JSON) fs.writeFileSync(process.env.BANCO_JSON, JSON.stringify(filas, null, 1));
 if (fallos.length) {
   console.log(`\nFALLA (${fallos.length}):\n- ${fallos.join('\n- ')}`);

@@ -563,22 +563,31 @@ function animalesDelPueblo(host) {
     if (frente) frente.before(s); else host.append(s);
   };
   // La caja de un trazo suelto: se mide un momento dentro del dibujo y se quita.
-  const caja = (d) => { const t = document.createElementNS(NS, 'path'); t.setAttribute('d', d); pie.append(t); const b = t.getBBox(); t.remove(); return b; };
-  const gallinas = pie.querySelector('.v-gallina')?.getAttribute('d');
-  if (gallinas) gallinas.split(/(?=M)/).forEach((d, i) => {
-    const b = caja(d);
+  // Medimos juntas las siluetas sin clase. El perro del dibujo puede estar oculto
+  // en su turno de descanso y cada capa, si se insertara antes, forzaría otro cálculo.
+  const gallinas = pie.querySelector('.v-gallina')?.getAttribute('d')?.split(/(?=M)/).filter(Boolean) ?? [];
+  const perro = pie.querySelector('.v-animal')?.getAttribute('d');
+  const medir = perro ? [...gallinas, perro] : gallinas;
+  const trazos = medir.map((d) => {
+    const t = document.createElementNS(NS, 'path');
+    t.setAttribute('d', d);
+    return t;
+  });
+  pie.append(...trazos);
+  const cajas = trazos.map((t) => t.getBBox());
+  for (const t of trazos) t.remove();
+  gallinas.forEach((d, i) => {
+    const b = cajas[i];
     capa(`v-capa-gallina g${i + 1}`, [b.x - 0.5, b.y - 0.5, b.width + 1, b.height + 1], `<path d="${d}"/>`);
   });
-  const perro = pie.querySelector('.v-animal');
-  if (perro?.getAttribute('d')) {
-    // (40) Medido como un trazo suelto: en los turnos en que el perro se echa en otro sitio, el de siempre está escondido (y su caja sería 0).
-    const b = caja(perro.getAttribute('d')), k = b.width / ANCHO_PERRO, y = b.y + b.height, x0 = b.x + COLA_PERRO * k - 0.2 * k;
+  if (perro) {
+    const b = cajas[gallinas.length], k = b.width / ANCHO_PERRO, y = b.y + b.height, x0 = b.x + COLA_PERRO * k - 0.2 * k;
     // De pie, de perfil, mirando a donde va (a la derecha): lomo, cabeza, cola y cuatro patas, en sus unidades k (el echado mide 5.2).
     // Llega andando desde cinco largos a la izquierda hasta donde se echa.
     const q = (px, py) => `${f1(x0 + px * k)} ${f1(y + py * k)}`;
     const anda = `M${q(0, -2.4)}L${q(3.6, -2.4)}L${q(4.4, -3.4)}L${q(5.3, -3.3)}L${q(5.2, -2.6)}L${q(4.4, -1.6)}L${q(4.1, -1.6)}L${q(4.1, 0)}L${q(3.6, 0)}L${q(3.5, -1.3)}L${q(1.1, -1.3)}L${q(1, 0)}L${q(0.5, 0)}L${q(0.5, -1.5)}L${q(-0.1, -1.9)}L${q(-0.9, -3)}L${q(-0.6, -3.1)}L${q(0, -2.4)}Z`;
     capa('v-capa-perro v-capa-perro-anda', [x0 - 1.4 * k, y - 3.9 * k, 7.2 * k, 4.2 * k], `<path d="${anda}"/>`, { '--dx': `${f1(-5 * b.width)}px` });
-    capa('v-capa-perro v-capa-perro-echado', [b.x - 0.5, b.y - 0.5, b.width + 1, b.height + 1], `<path d="${perro.getAttribute('d')}"/>`);
+    capa('v-capa-perro v-capa-perro-echado', [b.x - 0.5, b.y - 0.5, b.width + 1, b.height + 1], `<path d="${perro}"/>`);
   }
 }
 
@@ -1391,13 +1400,18 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   const plantilla = document.createElement('template');
   plantilla.innerHTML = s + '</g></svg>';
   podar(plantilla.content);
+  // La geometría sale del atributo d. Medir el trazo antes de insertar el
+  // paisaje evita calcular todos sus estilos a medio montar. Si el navegador
+  // necesita que esté en el documento, se mide en su sitio como antes.
+  const camino = plantilla.content.querySelector('#m-sendero');
+  let largo;
+  try { largo = camino.getTotalLength(); } catch { /* Puede requerir un SVG conectado. */ }
   host.replaceChildren(plantilla.content);
   if (!document.documentElement.dataset.sin?.includes('capas')) enCapas(host, W, H); // (rendimiento iPhone) el cielo y las dos sierras del parallax, cada una en su <svg>: ver `enCapas` (`/medir?sin=capas`: como antes, para comparar)
   colocarReloj(host);
   host.style.setProperty('--luna-ilum', f1(iluminacionLunar(window.libroCielo?.faseLunar() ?? 0.5)));
 
-  const camino = host.querySelector('#m-sendero');
-  const L = camino.getTotalLength();
+  const L = largo > 0 ? largo : camino.getTotalLength();
   // Rendimiento: `getPointAtLength` del navegador recorre el trazo en cada llamada y aquí se le llamaba más de dos mil veces por
   // dibujo (era, con diferencia, lo más caro de abrir la app en un teléfono). El trazo son rectas y curvas que ya conocemos: se
   // aplana una vez en una tabla y esta función la reemplaza en este elemento (todo lo demás sigue llamando a `camino.getPointAtLength`).
@@ -1487,6 +1501,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   if (ecoP) host.querySelector('#m-eco').innerHTML = `<path class="eco-estela" d="${camino.getAttribute('d')}" stroke-dasharray="0 ${f1(ecoTramo[0])} ${f1(ecoTramo[1])} ${f1(L)}"/><g transform="translate(${f1(ecoP.x)} ${f1(ecoP.y)})"><g class="eco-fantasma"><ellipse class="eco-halo" rx="12" ry="4.2" cy="0.5"/>${(() => { const c = cajaTu(ec); return `<rect class="eco-anillo" x="${f1(c.x)}" y="${f1(c.y)}" width="${f1(c.w)}" height="${f1(c.h)}"/>`; })()}<ellipse class="eco-punto" rx="5" ry="1.9" cy="0.5"/><g class="tu">${osoTu({ k: kTu(ec) * 0.92 })}</g></g></g>`;
   instalarMoneda(host);
   estado = { host, W, H, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
+  estado.sendero = elementosSendero(host, L);
   if (tocable) { banderas(host, campos, W, H); instalarCierre(); }
   const plaza = host.parentElement?.querySelector('#m-pueblo');
   if (plaza && tocable) {
@@ -1505,7 +1520,9 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   // etapa y los faroles se apagarían con su fundido al abrir la app o al empezar una subida). El CSS las quita con `data-colocando`.
   host.dataset.colocando = '';
   try {
-    colocar(sats, false);
+    // Para ubicar a la familia solo hacen falta los rótulos del destino.
+    // Las huellas visibles se trazan al colocar al caminante en su sitio.
+    colocar(sats, false, inicio === sats);
     estado.osos = colocarOsos({ host, W, H, c, ec, esc, inicio: pelicula || inicio <= 0 ? sats : Math.min(inicio, sats), campos, nieveMedidas, camino, L, silueta: [...cimaPts, [derX + W, H], [izqX - W, H]], cara: [[c.sx, c.sy], ...cuerno.slice(N_CARA), ...der.filter((p) => p[0] > c.sx + 48 * ecC), [derX + W, H], ...[...quiebre].reverse()], aurora, arriba: Boolean(hoyC && (Cc.geminidas?.(hoyC, 23) || Cc.geminidas?.(hoyC, 1))), cumple: cumples.length > 0, hola: tocable && !pelicula && ultimoTramo(sats), tazas: tocable && !pelicula && tazas });
     if (inicio !== sats) colocar(inicio, false);
     host.getBoundingClientRect(); // (el estado de `inicio`, ya calculado sin transiciones)
@@ -2550,26 +2567,41 @@ function ocultarOsos(yo) {
   if (pisa) g.setAttribute('visibility', 'hidden'); else g.removeAttribute('visibility');
 }
 
-function colocar(sats, animado) {
+// Una vez por dibujo. Los nodos del sendero viven lo mismo que la escala,
+// incluso al pasar del libro a la película o al cambiar el tamaño del valle.
+function elementosSendero(host, largo) {
+  const hecho = host.querySelector('#m-hecho'), luz = host.querySelector('#m-luzhecha');
+  const trazo = `${f1(largo)} ${f1(largo)}`;
+  hecho.style.strokeDasharray = trazo;
+  if (luz) luz.style.strokeDasharray = trazo;
+  const marcas = (sel) => Array.from(host.querySelectorAll(sel), (g) => ({ g, m: Number(g.dataset.m) }));
+  return { hecho, luz, yo: host.querySelector('#m-yo'), campos: marcas('.campo'), etapas: marcas('.etapa') };
+}
+
+function colocar(sats, animado, conHuellas = true) {
   const { L, camino, enAltura, esc, host } = estado;
-  const l = enAltura(altitud(sats, esc));
-  const hecho = host.querySelector('#m-hecho');
-  hecho.style.strokeDasharray = `${f1(L)} ${f1(L)}`;
-  hecho.style.strokeDashoffset = f1(L - l);
-  const luz = host.querySelector('#m-luzhecha');
-  if (luz) { luz.style.strokeDasharray = hecho.style.strokeDasharray; luz.style.strokeDashoffset = hecho.style.strokeDashoffset; }
+  const altN = altitud(sats, esc);
+  const l = enAltura(altN);
+  const { hecho, luz, yo, campos, etapas } = estado.sendero;
+  const recorrido = f1(L - l);
+  hecho.style.strokeDashoffset = recorrido;
+  if (luz) luz.style.strokeDashoffset = recorrido;
   const p = camino.getPointAtLength(l);
-  host.querySelector('#m-yo').setAttribute('transform', `translate(${f1(p.x)} ${f1(p.y)})`);
-  host.querySelectorAll('.campo').forEach((g) => g.classList.toggle('alcanzado', Number(g.dataset.m) <= sats));
-  // La fogata y el humo: el siguiente campamento es el primero que aún no alcanzaste.
+  yo.setAttribute('transform', `translate(${f1(p.x)} ${f1(p.y)})`);
+  // La fogata y el humo acompañan al primer campamento pendiente.
   const sig = estado.campos.find((x) => x.m > sats)?.m;
-  host.querySelectorAll('.campo').forEach((g) => g.classList.toggle('sig', Number(g.dataset.m) === sig));
   const sigEtapa = etapaSiguiente(sats);
-  host.querySelectorAll('.etapa').forEach((g) => { g.classList.toggle('alcanzada', Number(g.dataset.m) <= sats); g.classList.toggle('sig', Number(g.dataset.m) === sigEtapa); });
+  for (const { g, m } of campos) {
+    g.classList.toggle('alcanzado', m <= sats);
+    g.classList.toggle('sig', m === sig);
+  }
+  for (const { g, m } of etapas) {
+    g.classList.toggle('alcanzada', m <= sats);
+    g.classList.toggle('sig', m === sigEtapa);
+  }
   // Rendimiento: la nieve se usa de máscara y de recorte, así que cada cambio de su trazo obliga a volver a pintar medio monte.
   // Mientras «Tú» sube se actualiza por escalones (16 en toda la montaña, no en cada fotograma) y, si no cambió, no se toca;
   // al llegar (`animado` falso) queda con su valor exacto.
-  const altN = altitud(sats, esc);
   const dn = trazoNieve(estado.nieveMedidas, animado ? Math.round(altN * 16) / 16 : altN);
   if (dn !== estado.dNieve) {
     estado.dNieve = dn;
@@ -2592,7 +2624,7 @@ function colocar(sats, animado) {
     }
   }
   luminarias(l);
-  if (!animado) { etiquetar(p, sats); huellas(l); }
+  if (!animado) { etiquetar(p, sats); if (conHuellas) huellas(l); }
   return p;
 }
 
@@ -2646,11 +2678,16 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
     return [Math.min(1, (r - paradas.length * pausa) / andar), false];
   };
   const t0 = performance.now();
-  let parado = false;
+  let parado = false, ultimoPaso = -1;
+  const escena = estado;
   const paso = (t) => {
-    if (estado.host !== host || !host.isConnected) return; // la escena se redibujó (resize)
+    if (estado !== escena || !host.isConnected) return; // la escena se redibujó (resize)
     const r = Math.min(1, (t - t0) / ms), [kv, quieto] = r < 1 ? virtual(r) : [1, false], k = r < 1 ? Math.min(kv, 0.9999) : 1, e = 1 - (1 - k) ** 3;
     if (quieto !== parado) { parado = quieto; yo.classList.toggle('para', quieto); } // (41) sigue «anda» (las pruebas esperan a que acabe); solo deja de bambolearse
+    // El reloj continúa durante la parada. No hace falta reescribir la
+    // nieve ni el sendero mientras el oso mira desde el mismo punto.
+    if (quieto && k === ultimoPaso) { requestAnimationFrame(paso); return; }
+    ultimoPaso = k;
     const alt = a0 + (a1 - a0) * e;
     const satsAhora = 10 ** (Math.log10(esc.base) + alt * (Math.log10(esc.cima) - Math.log10(esc.base)));
     const p = colocar(k < 1 ? satsAhora : hasta, k < 1);

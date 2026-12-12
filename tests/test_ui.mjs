@@ -239,7 +239,7 @@ const PESOS = [
   ['campamento 22C: el valle, de verdad (el', 28], // 21 comprobaciones
   ['campamento 23: tu camino, otra vez (tal', 88], // 52 comprobaciones
   ['campamento 25: los osos polares de pel', 169], // 108 comprobaciones
-  ['campamento 39b: el tempo (tres tempos co', 14], // 8 comprobaciones (campamento 61: medido el 24 nov 2026)
+  ['campamento 39b: el tempo (tres tempos co', 14], // 10 comprobaciones
   ['campamento 51: el director del valle (el', 30], // 19 comprobaciones (campamento 61: medido el 24 nov 2026)
   ['campamento 26: los osos en la interfaz', 49], // 22 comprobaciones
   ['campamento 27: cuando algo no va', 36], // 4 comprobaciones
@@ -7529,10 +7529,13 @@ try {
         await p.goto(`${anio.url}/login`, { waitUntil: 'networkidle' });
         await p.fill('input[autocomplete="username"]', ADMIN[0]); await p.fill('input[autocomplete="current-password"]', ADMIN[1]);
         await Promise.all([p.waitForURL('**/'), p.click('button[type=submit], .guardar')]);
-        await p.waitForTimeout(3000);
+        // La cabecera ya se puede usar mientras se descarga el paisaje.
+        // Los 2.4 s de subida cuentan desde que aparece el oso.
+        await p.locator('#montana #m-yo').waitFor({ state: 'attached', timeout: 8000 });
+        await p.locator('#montana #m-yo:not(.anda)').waitFor({ state: 'attached', timeout: 3000 });
         const r = await p.evaluate(() => { const yo = document.getElementById('m-yo'); yo.classList.add('festeja'); const f = getComputedStyle(yo.querySelector('.tu-festeja')).display; yo.classList.remove('festeja'); return { anduvo: window.__anda, ahora: yo.classList.contains('anda'), festeja: f, respira: getComputedStyle(yo.querySelector('.oso-tu')).animationName }; });
         if (ef === 'todos') ok(r.anduvo && !r.ahora && r.festeja === 'inline' && r.respira === 'tu-respira', `31 con «todos»: anduvo al subir, quieto al llegar, respira y levanta los brazos (${JSON.stringify(r)})`);
-        else ok(!r.ahora && r.festeja === 'none' && r.respira === 'none', `31 con «ninguno»: quieto, sin brazos alzados ni respiración (${JSON.stringify(r)})`);
+        else ok(!r.anduvo && !r.ahora && r.festeja === 'none' && r.respira === 'none', `31 con «ninguno»: quieto, sin brazos alzados ni respiración (${JSON.stringify(r)})`);
         await ctx.close();
       }
     } finally {
@@ -8777,8 +8780,13 @@ try {
     const duraciones = (p) => p.evaluate(() => {
       const prueba = document.createElement('i');
       document.body.append(prueba);
-      const r = [];
+      const r = [], entradas = {};
       const recorre = (reglas) => { for (const x of reglas) {
+        // Al pasar el Diario por la pantalla, axe puede coincidir con cualquier
+        // instante de la entrada. Revisar también los fotogramas intermedios.
+        if (x instanceof CSSKeyframesRule && ['pagina-llega', 'tarjeta-entra'].includes(x.name)) {
+          entradas[x.name] = [...x.cssRules].every((k) => !k.style.opacity || k.style.opacity === '1');
+        }
         if (x.cssRules && !(x instanceof CSSKeyframesRule)) recorre(x.cssRules);
         if (!(x instanceof CSSStyleRule)) continue;
         const a = x.style.getPropertyValue('animation'), d = x.style.getPropertyValue('animation-duration');
@@ -8793,7 +8801,7 @@ try {
       const tr = [];
       for (const h of document.styleSheets) { try { const mira = (rs) => { for (const x of rs) { if (x.cssRules) mira(x.cssRules); if (x instanceof CSSStyleRule && /--t-(?:gesto|accion|ambiente)\b/.test(x.style.getPropertyValue('transition'))) tr.push(x.selectorText); } }; mira(h.cssRules); } catch { /* otra hoja */ } }
       prueba.remove();
-      return { r, tr };
+      return { r, tr, entradas };
     });
     // La tabla del tempo (campamento 39b): [un trozo único del selector, la animación, su duración]. Si alguien la vuelve a acortar, esto falla.
     const TABLA = [
@@ -8844,7 +8852,8 @@ try {
     try {
       const t = await entrar(navegador, anio, ADMIN, { hora: 12, viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' }, [conLs, { ef: 'todos' }]);
       await cerrar(t.p);
-      const { r, tr } = await duraciones(t.p);
+      const { r, tr, entradas } = await duraciones(t.p);
+      eq(entradas, { 'pagina-llega': true, 'tarjeta-entra': true }, '39b las tarjetas conservan el contraste mientras entran');
       const busca = (sel, nombre) => r.filter((x) => x.sel.includes(sel) && (!nombre || x.nombre === nombre) && (nombre || !x.nombre));
       const exacta = (sel, nombre) => { const c = busca(sel, nombre); return c.length > 1 ? (c.filter((x) => x.sel.endsWith(sel)).length === 1 ? c.filter((x) => x.sel.endsWith(sel)) : c) : c; };
       const mal = (lista) => lista.map(([sel, nombre, dur]) => { const c = exacta(sel, nombre); return c.length === 1 && c[0].dur === dur ? null : `${sel} ${nombre}: ${c.length === 1 ? c[0].dur : `${c.length} reglas`} (se esperaba ${dur})`; }).filter(Boolean);
@@ -12543,11 +12552,20 @@ try {
         });
         await p.waitForFunction(() => scrollY === 0);
       }
-      await agua.tap();
-      await p.waitForSelector('#m-laguna[data-salto]');
-      eq(await p.textContent('#m-salto'), 'Un pez salta sobre el lago.', '76 · el toque tiene una respuesta accesible');
-      eq(await dibujo.locator('.lago-pez').evaluate((e) => getComputedStyle(e).animationName), 'lago-arco', '76 · el salto dibuja un arco');
-      await p.waitForFunction(() => !document.querySelector('#m-laguna[data-salto]'));
+      for (const salto of [1, 2]) {
+        eq(await dibujo.locator('.lago-salto').evaluate((g) => g.getAnimations({ subtree: true }).length), 0, '76 · el salto espera al toque');
+        await agua.tap();
+        await p.waitForSelector('#m-laguna[data-salto]');
+        eq(await p.textContent('#m-salto'), 'Un pez salta sobre el lago.', '76 · el toque tiene una respuesta accesible');
+        // El nombre de la animación sigue presente aunque haya terminado
+        // con el pez invisible. Comprobar un fotograma real en el aire.
+        await p.waitForFunction(() => {
+          const pez = document.querySelector('#m-laguna[data-salto] .lago-pez');
+          return pez && Number(getComputedStyle(pez).opacity) > 0.5 && pez.getBoundingClientRect().width > 0;
+        }, null, { timeout: 2500 });
+        eq(await dibujo.locator('.lago-pez').evaluate((e) => getComputedStyle(e).animationName), 'lago-arco', `76 · el pez se ve en el salto ${salto}`);
+        await p.waitForFunction(() => !document.querySelector('#m-laguna[data-salto]'));
+      }
       await p.emulateMedia({ reducedMotion: 'reduce' });
       await agua.focus();
       await p.keyboard.press('Enter');
