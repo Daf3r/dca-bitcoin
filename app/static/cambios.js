@@ -10,6 +10,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-tercera-expedicion',
+    items: [
+      'Desde Resumen se puede abrir el último comprobante, las metas y el anuario.',
+      'En Gráficos, el costo y el máximo dejan la curva a la vista.',
+      'En Historia, abre el bosque para comparar dos años del valle.',
+      'En Movimientos, elige un mes sin escribir fechas.',
+    ],
+  },
+  {
     id: '2026-12-segunda-expedicion',
     items: [
       'Sigue a los osos por la plaza y el sendero.',

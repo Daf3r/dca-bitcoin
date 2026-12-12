@@ -1,0 +1,98 @@
+// 114 · PNG originales del navegador, sin marcos ni cambios al DOM.
+// CAPTURAS=/tmp/portafolio node tests/portafolio.mjs
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { pagina, servidor } from './segunda_base.mjs';
+
+const destino = process.env.CAPTURAS;
+assert.ok(destino, 'Indica la carpeta de salida en CAPTURAS');
+const vistas = [
+  ['01-dashboard-escritorio', 1440, 940, 2, 12, 'claro', null, '#m-yo'],
+  ['02-resumen-movil', 390, 844, 3, 20.5, 'oscuro', null, '#m-yo'],
+  ['03-mapa-de-metas', 430, 932, 3, 8, 'claro', 'd-ruta', '#ru-paisaje svg'],
+  ['04-observatorio', 1400, 960, 2, 15, 'claro', 'd-observatorio', '#ob-curva svg'],
+  ['05-anuario-del-valle', 1280, 1230, 2, 19, 'oscuro', 'd-anuario', '#an-relieve svg'],
+];
+if (process.argv.includes('--pestanas')) vistas.push(
+  ['06-resumen', 390, 844, 3, 18.3, 'oscuro', null, '#t-recibo'],
+  ['07-graficos', 390, 844, 3, 12, 'claro', null, '#lienzo .g-linea'],
+  ['08-historia', 390, 844, 3, 19, 'oscuro', null, '#dh-postal svg'],
+  ['09-movimientos', 390, 844, 3, 10, 'claro', null, '#lista .fila'],
+  ['10-bosques', 1440, 960, 2, 19, 'oscuro', 'd-bosques', '#db-dibujos svg'],
+);
+
+function validarPNG(png, width, height) {
+  assert.equal(png.subarray(1, 4).toString(), 'PNG');
+  assert.equal(png.readUInt32BE(16), width);
+  assert.equal(png.readUInt32BE(20), height);
+  for (let i = 8; i < png.length; i += 12 + png.readUInt32BE(i)) {
+    const tipo = png.toString('ascii', i + 4, i + 8);
+    assert.ok(!['eXIf', 'tEXt', 'iTXt', 'zTXt'].includes(tipo), 'Metadatos inesperados ' + tipo);
+  }
+}
+await mkdir(destino, {recursive:true});
+const browser = await chromium.launch(), srv = await servidor('portafolio');
+try {
+  for (const [nombre, width, height, escala, hora, tema, modal, espera] of vistas) {
+    const {p, abrir, cerrar} = await pagina(browser, srv.url, {width, height, escala, hora:String(hora), dia:'2026-12-12', tema, muestra:true});
+    try {
+      // Contexto virgen y orígenes restringidos antes de abrir la primera pantalla.
+      await p.route('**/*', r => new URL(r.request().url()).origin === srv.url ? r.continue() : r.abort());
+      await p.clock.install({time:new Date('2026-12-12T18:00:00Z')});
+      await abrir('/');
+      await p.waitForFunction(() => !document.querySelector('#m-yo.anda'));
+      await p.waitForSelector('#aviso', {state:'hidden'});
+      const tab = async nombre => {
+        await p.click('#pestanas [data-pestana="' + nombre + '"]');
+        await p.waitForTimeout(800);
+      };
+      const numero = Number(nombre.slice(0, 2));
+      if (numero === 3) await p.click('#t-ruta');
+      if (numero === 4) {
+        await tab('graficos');
+        await p.click('#ob-atajo');
+        await p.click('#ob-rangos [data-plazo="12"]');
+        await p.click('#ob-series [data-curva="valor"]');
+      }
+      if (numero === 5) await p.click('#t-anuario');
+      if (numero === 6) {
+        if (await p.isVisible('#caida-ocultar')) await p.click('#caida-ocultar');
+        await p.locator('#tramo').evaluate(e => scrollBy({top:e.getBoundingClientRect().top - 65, behavior:'instant'}));
+      }
+      if (numero >= 7 && numero <= 9) await tab(nombre.slice(3));
+      if (numero === 10) {
+        await tab('historia');
+        await p.click('#dh-bosque summary');
+        await p.click('#dh-comparar');
+      }
+      await p.locator(espera).first().waitFor({state:'visible'});
+      await p.evaluate(() => document.fonts.ready);
+      await p.waitForTimeout(1450);
+      if (numero === 1 || numero === 2 || numero === 5) {
+        const saldo = await p.locator(numero === 5 ? '#an-cifras dd' : '#s-sats').first().innerText();
+        assert.match(saldo, /1,211,769/, 'El saldo no corresponde al libro ficticio de la sesión');
+      }
+      const control = await p.evaluate(() => {
+        const d = document.querySelector('dialog[open]');
+        return {
+          modal: d?.id ?? null,
+          ancho: document.documentElement.scrollWidth,
+          dialogo: !d || d.scrollWidth <= d.clientWidth + 1,
+          datos: /daf3r|clave-de-prueba|lectora-de-prueba|@|https?:\/\/|\b[a-f0-9]{64}\b/i.test(document.body.innerText),
+          sesion: /Luna/.test(document.querySelector('#saludo').textContent),
+          carga: !!document.querySelector('#aviso:not([hidden]):not(:empty)')?.checkVisibility(),
+        };
+      });
+      assert.deepEqual(control, {modal, ancho:width, dialogo:true, datos:false, sesion:true, carga:false}, nombre + ' ' + JSON.stringify(control));
+      const png = await p.screenshot({type:'png', scale:'device'});
+      validarPNG(png, width * escala, height * escala);
+      await writeFile(join(destino, nombre + '.png'), png);
+      console.log(nombre, width * escala, height * escala);
+    } finally { await cerrar(); }
+  }
+} finally {
+  await browser.close();
+  srv.parar();
+}

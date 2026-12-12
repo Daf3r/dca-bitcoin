@@ -5,7 +5,7 @@ Escenarios: hoy (1 compra), bonito (saldo capicúa), cero (vendió todo), aniv (
 milbtc (como ballena, con una compra de 600 BTC: más de 1,000 BTC, para probar las cifras más largas),
 mil (1,000 compras en casi seis años, con extras, ventas y traslados), miles o milesN (N compras realistas, 5,000 por defecto: rachas,
 huecos y más de la mitad extra amontonadas en las caídas, varias el mismo día; campamentos 57 y 58), vacio (sin compras), sinprecio,
-sinhist (sin histórico de precios).
+sinhist (sin histórico de precios), portafolio (como anio, con Luna y Ana).
 Cuentas: Daf3r / clave-de-prueba-12 (admin) y Ana / lectora-de-prueba (lector).
 (Campamento 60) El nodo de la casa, simulado en una base ficticia (`MEMPOOL_URL` = http://nodo.prueba/api): `RED` fija cómo está al
 arrancar: `al-dia` (por defecto: tranquilo, el último bloque de hace 4 min y nada raro hoy), `sin` (sin nodo: sin `MEMPOOL_URL`), `caido`
@@ -41,6 +41,10 @@ import server  # noqa: E402
 
 puerto = int(sys.argv[1])
 esc = sys.argv[2] if len(sys.argv) > 2 else "anio"
+# Solo para las fotos del portafolio. Reutiliza los datos de un año, nunca una cuenta real.
+ADMIN_MUESTRA = "Luna" if esc == "portafolio" else "Daf3r"
+if esc == "portafolio":
+    esc = "anio"
 PRECIO = 77598.24
 # `FECHA_PRUEBA` (AAAA-MM-DD) fija el «hoy» de los datos del escenario: un bloque cuyo resultado depende de la cifra exacta del saldo
 # (p. ej. si caben o no los osos a 320×568) no cambia con el día de la semana en que corre. Sin ella, el día real.
@@ -290,18 +294,18 @@ if esc == "eco":  # la semana en una línea (campamento 18): la compra de hace u
     if conn.execute("SELECT 1 FROM compras WHERE fecha BETWEEN ? AND ?", semana_ya).fetchone() is None:  # esa semana pudo quedar sin compra
         comprar(ya - timedelta(days=2), 20.0)
     conn.execute("UPDATE compras SET nota = 'Sofi perdió su primer diente' WHERE id = (SELECT id FROM compras WHERE fecha BETWEEN ? AND ? ORDER BY fecha DESC, id DESC LIMIT 1)", semana_ya)
-auth.crear_usuario(conn, "Daf3r", "clave-de-prueba-12", "admin", "prueba")
+auth.crear_usuario(conn, ADMIN_MUESTRA, "clave-de-prueba-12", "admin", "prueba")
 auth.crear_usuario(conn, "Ana", "lectora-de-prueba", "lector", "prueba")
 if esc in ("anio", "largo"):  # una carta que ya se abrió (campamento 15A), para probar cómo se lee
     conn.execute("INSERT INTO capsulas (texto, abre_fecha, creado, autor) VALUES (?, ?, ?, ?)",
-                 ("Querida familia:\n\nSi leen esto, ya llegamos lejos.\nCon cariño, papá", (HOY - timedelta(days=20)).isoformat(), 1_700_000_000, "Daf3r"))
+                 ("Querida familia:\n\nSi leen esto, ya llegamos lejos.\nCon cariño, papá", (HOY - timedelta(days=20)).isoformat(), 1_700_000_000, ADMIN_MUESTRA))
 if esc == "mil":  # (campamento 69) la bandeja: avisos que ya le llegaron a cada cuenta (los de la lectora no los ve el admin)
     import time as _t
     _ids = {r[1]: r[0] for r in conn.execute("SELECT id, nombre FROM usuarios")}
     for quien, cat, texto, hace in (("Ana", "movimiento", "Se anotó una compra de 25,000 sats. El valle amaneció despejado.", 3 * 86400),
                                     ("Ana", "hito", "El libro cruzó la etapa de 3.5M sats.", 26 * 3600),
                                     ("Ana", "diario", "Ya está el Diario del domingo.", 2 * 3600),
-                                    ("Daf3r", "recordatorio", "Esta semana aún no hay compra anotada.", 5 * 3600)):
+                                    (ADMIN_MUESTRA, "recordatorio", "Esta semana aún no hay compra anotada.", 5 * 3600)):
         conn.execute("INSERT INTO avisos_enviados (usuario_id, categoria, texto, ts) VALUES (?, ?, ?, ?)", (_ids[quien], cat, texto, int(_t.time()) - hace))
 conn.commit()
 conn.close()

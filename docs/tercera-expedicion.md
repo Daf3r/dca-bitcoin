@@ -47,6 +47,22 @@ node tests/tercera_ritmo.mjs --calculos
 VUELTAS=10 node tests/tercera_ritmo.mjs
 ```
 
+**114**. Desde la raíz, con las dependencias de prueba, Chromium de Playwright y el entorno de Python activo, ejecutar `CAPTURAS=/tmp/libro-dca node tests/portafolio.mjs`. Añadir `--pestanas` para incluir la tarjeta de Resumen, Gráficos, Historia, Movimientos y el comparador. El escenario `portafolio` fija la fecha del libro en el 12 de diciembre de 2026, crea 52 compras y dos perfiles ficticios, simula los precios y restringe el navegador al servidor temporal. La herramienta está fuera de la imagen de producción.
+
+Las cinco vistas iniciales son el panel diurno de escritorio, el resumen móvil de noche, el mapa, el Observatorio y el anuario. El Observatorio se captura en un formato apaisado de 1400 × 960 para ver la gráfica y la tabla a la vez. El resto sigue [las dimensiones previstas](segunda-expedicion.md#referencia-de-captura-para-el-114). Se valida el saldo entre portada y anuario, la ausencia de avisos, identificadores y metadatos de texto o EXIF, el desbordamiento horizontal y las dimensiones en píxeles. Son capturas del navegador con efectos activos. La posición de los animales y las partículas puede cambiar entre sesiones.
+
 ## Pendientes fuera del lote
 
 Se mantienen [las propuestas originales](segunda-expedicion.md) de narración del valle (109), postales de estación (110), primeros pasos del sendero (111), transición entre cumbres (112), segundo toque (115), escrituras interrumpidas (116), dispositivos físicos (117) y mantenimiento de la imagen (119).
+
+## Siguientes ideas
+
+Estos cinco campamentos se suman a los ocho pendientes de la lista original. No están incluidos en la entrega de las cuatro pestañas.
+
+| N.º | Trabajo | Prueba de cierre |
+| --- | --- | --- |
+| 124 | Dar al ensayo de los tres pinos una respuesta de servidor coherente con la escena simulada | Pasar el minuto de refresco con la prueba activa, luego cambiar de año y recuperar los datos reales del escenario. |
+| 125 | Verificar la composición de la sierra con un arranque lento | Alternar SVG, WebGL y pérdida de contexto durante la subida. Comprobar que la familia y el sendero coinciden al girar. |
+| 126 | Abrir el detalle de un mes desde la comparación de bosques | Saltar a Movimientos con las fechas aplicadas y recuperar año, separación y posición al volver. |
+| 127 | Ofrecer una postal de los dos bosques para compartir | Previsualizar localmente sin nombres, fechas, cartas ni importes. Comprobar el archivo y su descripción accesible sin publicar nada. |
+| 128 | Desglosar la variación del arranque en Lighthouse | Contrastar en el mismo equipo las tareas largas, pintura del saldo, carga de fuentes y primera interacción sin cambiar los mínimos del CI. |

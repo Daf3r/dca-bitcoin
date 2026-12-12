@@ -28,9 +28,9 @@ export async function servidor(escenario='anio', cwd=raiz, red='al-dia') {
   throw new Error('No se pudo abrir el libro de prueba.');
 }
 
-export async function pagina(browser,url,{width=390,height=844,escala=1,lector=false,tema='claro',hora='12',dia='2026-03-10',efectos='todos',config={},movil=width<500}={}){
+export async function pagina(browser,url,{width=390,height=844,escala=1,lector=false,muestra=false,tema='claro',hora='12',dia='2026-03-10',efectos='todos',config={},movil=width<500}={}){
   const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:escala,isMobile:movil,hasTouch:movil,timezoneId:'America/El_Salvador',locale:'es-SV'});
-  const data=lector?{usuario:'Ana',clave:'lectora-de-prueba'}:{usuario:'Daf3r',clave:'clave-de-prueba-12'};
+  const data=lector?{usuario:'Ana',clave:'lectora-de-prueba'}:{usuario:muestra?'Luna':'Daf3r',clave:'clave-de-prueba-12'};
   assert.ok((await ctx.request.post(url+'/api/login',{headers:{Origin:url,'X-Libro':'1'},data})).ok());
   const p=await ctx.newPage();
   p.setDefaultTimeout(12000);
