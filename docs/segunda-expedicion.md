@@ -1,6 +1,6 @@
 # Segunda expedición · Del 93 al 107
 
-**14 de 15 cerrados · 1 pendientes.** La [primera expedición](expedicion.md) terminó los campamentos 72–92. Daf3r fusionó el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154) el 12 de diciembre de 2026. El contenido de `main` en `0291241` coincide con `2a3a6b1`. La segunda etapa se mantiene en `rediseno/segunda-expedicion`.
+**15 de 15 cerrados · 0 pendientes.** La [primera expedición](expedicion.md) terminó los campamentos 72–92. Daf3r fusionó el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154) el 12 de diciembre de 2026. El contenido de `main` en `0291241` coincide con `2a3a6b1`. La segunda etapa se mantiene en `rediseno/segunda-expedicion`.
 
 La prueba de cada idea empieza en el tamaño en que la verá la familia. Un oso debe poder reconocerse en el sendero con el teléfono en la mano. En la tele, interesa seguir una historia desde el sofá. En el libro, tiene prioridad encontrar una cifra, entenderla y volver al mismo punto.
 
@@ -68,12 +68,16 @@ Estas propuestas quedan fuera del recuento de 15. Antes de incorporarlas, compar
 - **108 · El mismo rincón en dos años.** Alinear dos reconstrucciones del bosque para mover un separador y ver qué árboles y refugios se añadieron. Ofrecer la lista equivalente y una vista sin cifras.
 - **109 · Una guía para escuchar.** Describir con frases cortas quién está en el valle y qué está ocurriendo. La familia decide cuándo leer la descripción. Evitar avisos continuos de cada movimiento.
 - **110 · Postales de estación.** Componer una tira de cuatro escenas con la misma familia en distintos momentos del año. Revisar la imagen final y los metadatos para que únicamente salgan los datos elegidos.
-- **111–113 · Primeros pasos, cambio de cumbre y lectura rápida.** La [revisión del valle](revision-del-valle.md) recoge las pruebas de borde, las observaciones por pantalla y el motivo de cada propuesta.
+- **111 · Primeros pasos.** Mostrar el avance de 1 a 9999 sats en un tramo junto al primer refugio. Probar también el regreso a cero.
+- **112 · La cumbre que se abre.** Al cambiar de escala, mantener a la vista la bandera recién alcanzada mientras aparece la nueva cima.
+- **113 · Lectura rápida.** Contar los toques que necesitan los dos perfiles para encontrar un comprobante, volver al anuario y revisar una meta. La [revisión del valle](revision-del-valle.md#siguientes-mejoras-propuestas) detalla las pruebas de los tres recorridos.
 - **114 · Libro de muestra para capturas.** Automatizar las cinco vistas de portafolio con el servidor temporal de pruebas, dos cuentas ficticias y servicios de precio y red simulados. Capturar el panel diurno, el resumen nocturno, las metas, el Observatorio y el anuario. Esperar fuentes, gráficos y cierre de avisos. Comprobar recortes, nombres, metadatos y dimensiones antes de entregar los PNG. Mantener esta herramienta fuera de la imagen de producción.
 - **115 · Animaciones que responden al segundo toque.** Extender el control de la laguna a las interacciones con el tren, las campanas y los animales. Abrir el libro, dejar terminar la entrada, activar el gesto dos veces y comprobar la posición y la opacidad de la figura en plena acción. Repetir después de ocultar la pestaña y volver. Con movimiento reducido, verificar que cada acción tenga una respuesta visible y comprensible.
-
 - **116 · Guardado tras una desconexión.** Simular que el servidor escribe y la respuesta se pierde. Estudiar una clave de idempotencia por envío y comprobar compras, ventas y traslados por separado. Debe seguir siendo posible anotar dos compras legítimas de igual monto el mismo día.
 - **117 · El valle en aparatos reales.** Repetir el recorrido en un iPhone con Safari, un Android de poca memoria y un televisor. Medir la primera interacción, la pausa y el regreso desde segundo plano, la lectura a distancia y la respuesta del mando. Separar en los resultados el hardware real de la emulación.
+- **118 · El primer toque en Gráficos y Movimientos.** Medir desde la pulsación hasta la primera lectura útil, con ocho y mil compras. Probar el cálculo anticipado de las series en un momento libre después de la subida. Conservarlo solo si mejora las dos aperturas sin retrasar el saldo, gastar más memoria ni dejar datos de otra cuenta.
+- **119 · Imagen base de producción. Prioridad antes de desplegar.** Revisar en una actualización separada la huella de la imagen de Python y los paquetes de Debian. Reconstruir, repetir Trivy y comprobar el arranque con Gunicorn, el servicio de avisos, la salud del servicio y las copias con datos desechables. El [informe del 107](segunda-revision.md#revisión-de-la-imagen) recoge el hallazgo compartido con `main`.
+- **120 · Tocar el valle durante la primera subida.** Comparar las tareas largas de composición de la montaña, la colocación de rótulos y las primeras tarjetas en el mismo móvil. Registrar cuánto tarda en responder la cubierta del saldo y el menú mientras el oso camina. Probar si se puede omitir la segunda medición de las etiquetas que se ocultan al comenzar la subida. Verificar la llegada con y sin movimiento, los solapes y el giro de pantalla. El [informe del 107](segunda-revision.md#regresión-visual-y-rendimiento) recoge las diferencias de Lighthouse.
 
 ### Referencia de captura para el 114
 
@@ -90,6 +94,8 @@ El ensayo del 12 de diciembre usó el escenario `anio` con 52 compras ficticias,
 Esperar a que terminen el desplazamiento y la subida. Comprobar que el diálogo y su fondo se hayan dibujado completos. Guardar los PNG sin marco y revisar los datos de los archivos antes de compartirlos. Para la variante animada, usar el resumen móvil a escala 2 durante seis segundos a 30 fotogramas por segundo. Dejar que el oso llegue al destino antes de tocar el agua. El WebP debe poder leerse desde el primer fotograma y mostrar el salto completo.
 
 ## Bitácora
+
+- **107 · Revisión completa.** Los 12 trabajos de [GitHub Actions](https://github.com/Daf3r/dca-bitcoin/actions/runs/49006553506) de `650f5d9` pasaron tras repetir Lighthouse. La mediana del libro fue 66 y después 70. Pasaron 3782 comprobaciones de navegador, 188 escenas y los ocho recorridos locales. El [informe de cierre](segunda-revision.md#107--revisión-completa) documenta las comparaciones, la variación local y las alertas de la imagen base y del reparto entre billeteras. Quedan 0 campamentos aprobados pendientes. Las propuestas 108–120 se reservan para otra etapa.
 
 - **12 dic 2026 · La primera expedición en main.** Pasaron las [pruebas tras la fusión](https://github.com/Daf3r/dca-bitcoin/actions/runs/48997304818) y el [flujo de versión](https://github.com/Daf3r/dca-bitcoin/actions/runs/48997304967) creó la etiqueta `v2026.12.12-1`. El repositorio documenta un despliegue manual con Docker Compose. No se verificó la versión servida por Vultr.
 
@@ -127,4 +133,4 @@ Esperar a que terminen el desplazamiento y la subida. Comprobar que el diálogo 
 - **12 dic 2026 · Navegación, accesibilidad y progreso.** Incorporados `b2ab009` y `b6f967f` desde la primera rama. Las 112 combinaciones de `node tests/barrido_ui.mjs rapido` pasaron. La prueba de las tazas del 10 de diciembre dio 877 elementos, 39 animaciones y dos efectos ambientales. La tabla de tiempos ya incluye las 109 reglas. Queda revisar el arranque por fases en el 93. Ver la [revisión](revision-del-valle.md).
 - **12 dic 2026 · Preparación.** Se abrió el PR #154 para la primera expedición. Se separó este plan en una rama nueva. Siguen pendientes los 15 campamentos. Empezar por el perfil de carga del 93.
 
-Al retomar, revisar `git status -sb`, `git log -4 --oneline`, la última entrada y el estado del PR. Conservar los cambios locales. Si la primera expedición recibió correcciones, incorporarlas a esta rama antes de comparar. En cada cierre, anotar versión, cambio visible, pruebas, límites, pendientes y siguiente paso.
+Para la siguiente etapa, revisar `git status -sb`, `git log -4 --oneline` y la última entrada. Conservar los cambios locales. Contrastar la rama con `main` y la versión instalada antes de elegir nuevas propuestas. El registro de una etiqueta en GitHub no acredita un despliegue.
