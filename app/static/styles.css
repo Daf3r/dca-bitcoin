@@ -9779,3 +9779,11 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 }
 @keyframes dr-brisa { from { transform:translate(-50px,-95px); opacity:.1; } to { transform:translate(16px,45px); opacity:.82; } }
 @keyframes dr-brillo { 50% { opacity:.48; } }
+
+/* 143 · Desglose local del primer cierre afectado. */
+.hc-cierre { margin:4px 0 10px; color:var(--txt); overflow-wrap:anywhere; text-align:start; }
+.hc-cierre summary { color:var(--naranja-txt); }
+.hc-cierre dl { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,auto); margin:8px 0; gap:4px 12px; font-variant-numeric:tabular-nums; }
+.hc-cierre dd { margin:0; text-align:end; }
+.hc-cierre :is(dd,dt):nth-last-child(-n+4) { color:var(--txt2); }
+.hc-cierre dd:nth-last-child(3), .hc-cierre dt:nth-last-child(4) { border-top:1px solid var(--filo); padding-top:6px; color:var(--txt); font-weight:700; }
