@@ -1,13 +1,18 @@
 // Pruebas de los capítulos 99–102. Base efímera con varios años.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { refugiosPorAnio } from '../app/static/lib.js';
+import { refugiosPorAnio, semillero } from '../app/static/lib.js';
 import { pagina, servidor } from './segunda_base.mjs';
 
 const ejemplo=[{fecha:'2024-12-01',satsAcum:29},{fecha:'2025-02-01',satsAcum:101},{fecha:'2025-02-01',satsAcum:68}];
 assert.deepEqual(refugiosPorAnio(ejemplo,100).map(a=>[a.saldo,a.maximo,a.pasos.length]),[[29,29,1],[68,101,3]]);
 assert.equal(refugiosPorAnio(ejemplo.slice(0,1),100)[0].fase,1);
 assert.deepEqual(refugiosPorAnio([],100),[]);
+const bisiesto=[{fecha:'2024-02-29'}];
+assert.deepEqual(semillero([], '2026-12-01'),[]);
+assert.deepEqual(semillero(bisiesto,'2025-02-27'),[]);
+assert.deepEqual(semillero(bisiesto,'2025-02-28'),[{fecha:'2025-02-28',edad:1,especie:'Maquilishuat'}]);
+assert.equal(semillero(bisiesto,'2028-02-29').at(-1).fecha,'2028-02-29');
 const browser=await chromium.launch();
 const srv=await servidor('mil');
 try{
@@ -36,5 +41,32 @@ try{
   await p.waitForSelector('#d-ruta',{state:'hidden'});
   assert.equal(await p.locator('#cm-pareja select').count(),0);
   console.log('99 · Archivo por año y celebración opcional');
+  await p.click('#pestanas [data-pestana="historia"]');
+  await p.evaluate(async()=>{
+    const {S}=await import(document.querySelector('link[href^="/estado.js"]').href);
+    const creado=Date.parse('2026-02-10T13:00Z')/1000;
+    S.firmas=Array.from({length:15},(_,i)=>({id:i,creado:creado+i,hito:100000,quien:'Luna'}));
+    S.capsulas=[{abierta:false,creado,texto:'Guardado en secreto',id:333}];
+  });
+  await p.click('#dh-anuario');
+  await p.click('#an-tab-familia');
+  await p.selectOption('#an-museo select','2026');
+  await p.click('#an-museo summary');
+  await p.waitForSelector('#an-museo li');
+  await p.locator('#an-museo').evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+  await foto('100-vitrina');
+  assert.equal(await p.locator('#an-museo li').count(),12);
+  await p.click('#an-museo details > button');
+  assert.equal(await p.locator('#an-museo li').count(),15);
+  assert.ok(!(await p.innerText('#an-familia')).includes('Guardado en secreto'));
+  await p.selectOption('#an-museo select','2025');
+  await p.waitForSelector('.an-brota');
+  assert.equal(await p.locator('#an-museo li').count(),0);
+  await p.emulateMedia({media:'print'});
+  assert.ok(await p.isHidden('#an-museo'));
+  await p.emulateMedia({media:'screen'});
+  await p.click('#an-cerrar');
+  await p.waitForSelector('#an-museo figure',{state:'detached'});
+  console.log('100 · Semillero, paginación, privacidad e impresión');
   await cerrar();
 }finally{srv.parar();await browser.close();}

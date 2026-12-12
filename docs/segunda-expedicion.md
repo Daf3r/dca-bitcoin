@@ -1,6 +1,6 @@
 # Segunda expedición · Del 93 al 107
 
-**7 de 15 cerrados · 8 pendientes.** La [primera expedición](expedicion.md) terminó los campamentos 72–92 y se entrega en el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154). Esta etapa incluye las correcciones hasta `2a3a6b1` en `rediseno/segunda-expedicion`. Los cambios de esta rama quedan fuera del PR.
+**8 de 15 cerrados · 7 pendientes.** La [primera expedición](expedicion.md) terminó los campamentos 72–92 y se entrega en el [PR #154](https://github.com/Daf3r/dca-bitcoin/pull/154). Esta etapa incluye las correcciones hasta `2a3a6b1` en `rediseno/segunda-expedicion`. Los cambios de esta rama quedan fuera del PR.
 
 La prueba de cada idea empieza en el tamaño en que la verá la familia. Un oso debe poder reconocerse en el sendero con el teléfono en la mano. En la tele, interesa seguir una historia desde el sofá. En el libro, tiene prioridad encontrar una cifra, entenderla y volver al mismo punto.
 
@@ -87,6 +87,8 @@ El ensayo del 12 de diciembre usó el escenario `anio` con 52 compras ficticias,
 Esperar a que terminen el desplazamiento y la subida. Comprobar que el diálogo y su fondo se hayan dibujado completos. Guardar los PNG sin marco y revisar los datos de los archivos antes de compartirlos. Para la variante animada, usar el resumen móvil a escala 2 durante seis segundos a 30 fotogramas por segundo. Dejar que el oso llegue al destino antes de tocar el agua. El WebP debe poder leerse desde el primer fotograma y mostrar el salto completo.
 
 ## Bitácora
+
+- **100 · Museo familiar y semillero.** La vitrina de Familia reúne recuerdos por año y un árbol por aniversario. Se recorren en grupos de doce y solo entran las cartas ya abiertas. Verificados aniversario bisiesto, impresión, cambio de año y limpieza al salir.
 
 - **99 · Refugios por año y llegada en familia.** Los refugios se reconstruyen por año. El primer cruce conserva su fecha si baja el saldo y se corrige con el libro. Pruebas de cálculo y 19 comprobaciones de navegador sobre las cumbres compartidas.
 

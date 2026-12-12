@@ -253,3 +253,23 @@ export function relieveAnual(alturas, anteriores) {
     <path fill="#103e44" d="M0 167Q135 155 280 200H0ZM720 166Q569 149 388 200H720Z"/>
   </svg>`;
 }
+
+// Pequeñas láminas botánicas. Todas las formas caben en la misma vitrina.
+export function brote(edad) {
+  const i=(edad-1)%4;
+  const follaje=['#d65776','#43845e','#276c58','#337959'][i];
+  const luz=['#ffacac','#b5d272','#86bc65','#74bb63'][i];
+  const copas=[[26,32,15],[47,30,17],[61,38,13],[37,19,13],[51,16,10]];
+  const rama=i===3?'M35 68L41 49L42 27H46L48 48L58 68L45 62Z':'M39 68L43 22L47 22L49 68Z';
+  const mata=i===1?`<path fill="#24634a" d="M42 66L12 43L37 52L20 26L43 49L45 29L49 49L69 24L56 52L76 44L51 66Z"/>
+    <path fill="#f7fff0" d="${Array.from({length:5},(_,j)=>`M45 ${6+j*6}q${j+6} 1 9 9l-8-3-7 3Z`).join('')}"/>`:
+    `<path fill="#653f32" d="${rama}M45 50L26 31L42 42L62 26L45 52Z"/>
+    ${copas.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${follaje}"/>
+      <circle cx="${x-2}" cy="${y-3}" r="${r*.78}" fill="${luz}"/>`).join('')}
+    <path fill="#fff6c1" d="M22 26l3-4 3 5-3 2ZM36 13l3-2 2 3-3 2ZM55 33l4-3 1 5-4 1Z"/>`;
+  return `<svg viewBox="0 0 90 78" aria-hidden="true" focusable="false">
+    <circle fill="#ffdf92" cx="64" cy="19" r="13"/>
+    <path fill="#408877" d="M3 63Q33 49 84 63L66 71H18Z"/>
+    <g class="an-brota">${mata}</g><path fill="#98bf54" d="M17 66l13 2-6-9 12 9 8-2 10 2 13-9-3 8 8-2-11 7H27Z"/>
+  </svg>`;
+}

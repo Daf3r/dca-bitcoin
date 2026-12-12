@@ -9143,3 +9143,24 @@ html[data-suelo="charcos"] #montana .v-ribazo-sol { fill:var(--nieve); opacity:.
 .cm-archivo ol { margin:0 0 15px .48em; padding-left:1.12em; border-left:2px solid var(--s3); list-style:none; font-size:.88rem; }
 .cm-archivo li { position:relative; margin-block:10px; }
 .cm-archivo li::before { position:absolute; left:-1.55em; top:.35em; width:.68em; height:.68em; border-radius:50%; background:var(--naranja); content:""; }
+
+/* 100 · Museo del anuario */
+#an-museo { margin-top:16px; padding:14px; background:var(--s2); border-radius:17px; }
+#an-museo > div:first-child { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#an-museo h4 { margin:0; font:650 1.15rem/1.25 var(--serif); }
+#an-museo select,#an-museo button { font:inherit; color:var(--txt); background:var(--s1); border:1px solid var(--txt3); border-radius:12px; padding:7px 10px; min-height:44px; max-width:100%; }
+#an-museo figure { margin:14px 0; display:grid; grid-template-columns:min(28%,94px) 1fr; align-items:center; gap:12px; }
+#an-museo :is(strong,small,time) { display:block; line-height:1.45; }
+#an-museo figure strong { font:650 1.22rem/1.4 var(--serif); }
+#an-museo time,#an-museo small { color:var(--txt2); font-size:.86rem; }
+#an-museo :is(svg,.carta-ico) { width:100%; height:auto; display:block; }
+#an-museo summary { cursor:pointer; margin-top:10px; padding:12px 0; border-top:1px solid var(--s3); font-weight:600; }
+#an-museo ol { padding:0; list-style:none; }
+#an-museo :is(li,li button) { width:100%; display:grid; grid-template-columns:44px minmax(0,1fr); align-items:center; gap:10px; text-align:start; overflow-wrap:anywhere; }
+#an-museo li+li { margin-top:12px; }
+#an-museo li button { grid-column:1/-1; }
+#an-museo .an-brota { transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] #an-familia:not([hidden]) .an-brota { animation:an-brote .92s var(--resorte) both; }
+}
+@keyframes an-brote { from { transform:scale(.65,.28); } }

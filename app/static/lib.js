@@ -239,6 +239,23 @@ export function campamentoMeta(items, objetivo) {
   return { pico, llegada, fase: Math.min(4, Math.floor(4 * pico / objetivo)) };
 }
 
+/** Fechas de aniversario de la primera compra en el calendario del libro.
+ * sumarMeses lleva el 29 de febrero al 28 cuando corresponde.
+ * @param {{fecha:string,tipo?:string}[]} items @param {string} hoy */
+export function semillero(items,hoy=hoyISO()) {
+  const primera=items.reduce((f,c)=>c.tipo!=='venta'&&(!f||c.fecha<f)?c.fecha:f,'');
+  const especies=['Maquilishuat','Flor de izote','Bálsamo','Ceiba'];
+  const brotes=[];
+  if (primera) {
+    const edad=Number(hoy.slice(0,4))-Number(primera.slice(0,4));
+    for (let i=1;i<=edad;i++) {
+      const fecha=sumarMeses(primera,12*i);
+      if (fecha<=hoy) brotes.push({fecha,edad:i,especie:especies[(i-1)%especies.length]});
+    }
+  }
+  return brotes;
+}
+
 /** Solo el libro vigente determina las construcciones de cada año.
  * Una venta posterior el mismo día no borra la primera llegada.
  * @param {{fecha:string,satsAcum:number}[]} items @param {number} meta */

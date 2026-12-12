@@ -46,3 +46,7 @@ Al simular el aguacero de las 16 se midió un ciclo de 5.6 s en los brotes, el i
 ## 99 · Refugios por año
 
 Se abrió un libro de mil movimientos, se celebró una cumbre familiar, se omitió la llegada y se volvió al primer año. El historial se crea al desplegarlo. Se contrastaron el saldo tras una venta el mismo día, el máximo previo y las cuatro fases. El bloque «83: cumbres compartidas» pasó 19 comprobaciones de navegador sobre creación, venta, corrección, anulación, relectura, alcance personal y permisos de la familiar. El máximo se calcula sobre las operaciones vigentes. No se añade una copia de metas o nombres al dispositivo.
+
+## 100 · Museo familiar
+
+En el anuario móvil se abrió la colección de 2026, con quince firmas de prueba, y se pasó de doce a quince recuerdos. Al seleccionar otro año cambió el árbol y desaparecieron las firmas del año anterior. Una carta cerrada permaneció fuera del texto y el museo interactivo quedó fuera de impresión. Al salir del anuario se vació la vitrina. Se comprobó el aniversario del 29 de febrero en los años sin día 29.
