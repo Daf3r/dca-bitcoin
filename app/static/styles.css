@@ -9763,7 +9763,16 @@ html[data-sala-pieza] .tvm-tiempo { display:none; }
 html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 
 /* 141 · El mirador sigue la luz elegida en el diálogo, incluso con otro cielo en Resumen. */
-#dh-recuerdo { margin:0 0 12px; }
+#dh-recuerdo {
+  display:flex; align-items:center; justify-content:space-between; overflow:hidden;
+  width:calc(100% - 36px); margin:0 18px 16px; padding:0 0 0 16px;
+  min-height:70px; text-align:left; text-decoration:none; border:1px solid #437376;
+  border-radius:15px; background:linear-gradient(105deg,#10313b 37%,#246268); color:#fff6e2;
+  font:610 clamp(1rem,4.4vw,1.25rem)/1.2 var(--serif);
+}
+#dh-recuerdo > svg { width:min(48%,173px); height:70px; flex:none; mask-image:linear-gradient(to right,transparent,#000 12%); }
+#dh-recuerdo:focus-visible { outline:3px solid var(--naranja-txt); outline-offset:3px; }
+#dh-recuerdo:hover { border-color:var(--naranja-txt); }
 #d-recuerdo { width:min(39rem,calc(100vw - 26px)); padding:clamp(12px,3vw,23px); }
 #d-recuerdo .dt-cab { flex-wrap:wrap; }
 #dr-dia { width:100%; margin:14px 0; text-overflow:ellipsis; }
@@ -9808,4 +9817,14 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
   #d-pauta .dh-acciones { grid-column:2; gap:6px; flex-wrap:nowrap; margin:0; }
   #d-pauta .dh-acciones button { padding:3px 5px; font-size:.85rem; }
   #d-pauta #dh-objeto #dh-ruta { padding:0; }
+}
+
+/* 148 · El propio día abre la postal. Tiene la misma zona de toque que el resto de controles. */
+#dh-linea .h-fecha-valle { background:transparent; border:0; cursor:pointer; padding:0; text-align:start; min-height:var(--toque); font:inherit; font-weight:650; font-variant-numeric:tabular-nums; color:inherit; text-decoration:underline; text-underline-offset:.28em; text-decoration-color:var(--naranja-txt); }
+#dh-linea .h-ev > time { align-self:start; }
+#dh-linea .h-ev > time .h-fecha-valle { margin-top:-.76rem; }
+#dh-linea .h-fecha-valle:hover { color:var(--naranja-txt); }
+#dh-linea .h-fecha-valle:focus-visible { outline:3px solid var(--naranja-txt); border-radius:5px; outline-offset:1px; }
+@container (max-width:24rem) {
+  #dh-linea .h-ev > time .h-fecha-valle { margin-bottom:-.28rem; }
 }
