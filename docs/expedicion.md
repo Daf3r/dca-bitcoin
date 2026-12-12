@@ -6,13 +6,15 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**16 de 17 campamentos cerrados** · 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87. Queda el 88, en curso. Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
+**17 de 17 campamentos originales cerrados** · Del 72 al 88, con sus [pruebas de salida](campamentos/88-rendimiento-del-valle.md#pruebas-de-salida-de-la-expedición). Ninguno en curso o por iniciar.
 
-**250 de 250 ideas tienen una primera versión visible (100 %)**. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
+**250 de 250 ideas originales tienen una primera versión visible**. Por separado se completaron los 15 apartados de las [tres ampliaciones](#ampliaciones-de-la-expedición) y la [revisión de billeteras del 92](campamentos/92-revision-del-reparto.md).
 
-**Última entrega de la app** · [Revisión del reparto](campamentos/92-revision-del-reparto.md). La tarjeta explica las diferencias de billeteras antes de abrir los movimientos.
+**Última entrega** · [Ajuste final del 88](campamentos/88-rendimiento-del-valle.md). El clima llega por fases y la familia guarda el paraguas al escampar. Se midieron ambos motores frente al punto de partida y se repitieron los cambios de cuenta y escena en Chromium.
 
-**Siguiente recorrido** · Rendimiento, recuperación y verificación final de la rama en el 88.
+**Para revisar la app** · En Historia, abrir el anuario y alternar entre Resumen, Familia y Meses. En Resumen, explorar metas y tocar la laguna. En Gráficos, abrir el Observatorio. En Tu cuenta, elegir El pueblo y mi casa → Fauna para consultar el cuaderno de campo. También se pueden personalizar los accesos de Tu cuenta y abrir el paisaje para visitas.
+
+**Validación en equipo real** · Siguen pendientes las [mediciones físicas](campamentos/88-rendimiento-del-valle.md#qué-queda-por-medir-en-aparatos-físicos) de Safari, GPU, temperatura, autonomía, audio y mando de tele.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -26,7 +28,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | 73 · La sierra | 20/20 | 0 | Capas 2.5D, texturas procedurales, paralaje y tren E2 | La vía conecta dos laderas. El tren entra y sale del encuadre sin cruzar cifras. Probar teléfono y escritorio. |
 | 74 · El macizo | 25/25 | 0 | Geometría de la ladera, materiales de roca, nieve y hielo | Comparar capturas de todas las metas. El saldo conserva su altura y ninguna etiqueta queda bajo la nieve. |
 | 75 · Bosques | 20/20 | 0 | Atlas de especies, viento compartido y crecimiento | Cada árbol de compra conserva su identidad al rotar el teléfono y cambiar la estación. |
-| 76 · Cuenca | 20/20 | 0 | Lago, río y cascadas, shader de reflejo y ondas | Las corrientes conectan, el reflejo sigue la hora y un toque no interfiere con el scroll. |
+| 76 · Cuenca | 20/20 | 0 | Lago, río y cascadas, reflejo en Pixi y ondas en SVG | Las corrientes conectan, el reflejo sigue la hora y un toque no interfiere con el scroll. |
 | 77 · La familia | 25/25 | 0 | Modelo de personaje por piezas, expresiones y versiones pequeñas | Aprobar una hoja de poses a tamaño real y ampliada. Repetir la matriz de la cumbre. |
 | 78 · Rutinas | 25/25 | 0 | Animación articulada, horarios y comportamiento por personaje | En un día simulado caminan, descansan y se encuentran sin atravesar casas ni teletransportarse. |
 | 79 · El pueblo | 20/20 | 0 | Arquitectura modular y hogar personalizable E6 | Ningún edificio tapa el camino. Mantener las puertas y ventanas alineadas con sus habitantes. |
@@ -38,7 +40,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | 85 · Observatorio | 10/10 | 0 | Red E3, gráficos SVG, análisis DCA y simulación | Comparar resultados con cuentas manuales. Mostrar origen y antigüedad de datos y falta de conexión. |
 | 86 · Todo el libro | 9/9 | 0 | HTML, CSS, iconografía, navegación, formularios y privacidad | Recorrer todos los flujos por teclado a 320 px, con zoom y temas claro y oscuro. |
 | 87 · Tocarlo y escucharlo | 1/1 | 0 | Interacciones E4, audio E7 y modo ambiental | Audio apagado al inicio. Acciones equivalentes por teclado. Salir del modo ambiental en un paso. |
-| 88 · Ajuste final | En pruebas | — | Perfiles, accesibilidad, pruebas visuales, rendimiento y recuperación | Comparar con la referencia en el mismo dispositivo. Registrar medidas reales y pruebas pendientes. |
+| 88 · Ajuste final | Cerrado | — | Perfiles, accesibilidad, pruebas visuales, rendimiento y recuperación | Comparar con la referencia en el mismo dispositivo. Registrar medidas reales y pruebas pendientes. |
 
 ## Inventario por campamento
 
@@ -355,14 +357,16 @@ La orilla y el cuaderno tienen la misma fauna en la versión ligera y en la acel
 - [x] E6 · Hogar con fachada, tejado, jardín, mascotas, buzón y decoración por antigüedad y participación.
 - [x] E7 · Sonido opcional de aves, agua, viento, lluvia, campanas, grillos, fogata y fiestas.
 - E8 · Viajeros, globo, venados, estrellas fugaces, arcoíris, expedición nocturna y cabaña oculta.
-- N1 · 72. Comparador técnico para encuadrar el mismo paisaje con SVG y WebGL, usando la misma hora y tamaño.
+- [x] N1 · 72. Comparador técnico para encuadrar el mismo paisaje con SVG y WebGL, usando la misma hora y tamaño.
 - N2 · 75. Semillero anual donde también puedan brotar plantas por aniversarios, sin exigir más compras.
 - [x] N3 · 82. [Calendario de ensayo](campamentos/77-familia-y-mapa.md#ensayo-del-calendario-n3) con fechas simuladas únicamente en pruebas.
-- N4 · 84. Postales exportables sin saldos, nombres ni fechas privadas por defecto.
-- N5 · 88. Prueba de resistencia que repita cambios de cuenta, tamaño y hora para detectar acumulación de texturas.
+- [x] N4 · 84. Postales exportables sin saldos, nombres ni fechas privadas por defecto.
+- [x] N5 · 88. Prueba de resistencia que repita cambios de cuenta, tamaño y hora para detectar acumulación de texturas.
 - [x] N6 · 78 y 83. Diez escenas en la orilla con una cabaña, un mirador o un observatorio según el tramo.
 - [x] N7 · 79. Un alero en el corredor de la plaza para que abuela y nietos se reúnan cuando llueve. Revisar la convivencia con los turnos de fiesta.
 - [x] N8 · 78. El pequeño sigue la mariposa desde la orilla hasta la primera hilera de flores y regresa al refugio antes de la merienda.
+
+Las propuestas sin marca quedan fuera de las 250 ideas originales. E1, E2, E5 y E8 ya tienen escenas en la app, pero no se dan por cerradas todas sus variantes. El semillero de aniversarios N2 sigue como propuesta.
 
 ## Ampliaciones de la expedición
 
@@ -468,3 +472,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 12 dic 2026 · [Ampliación 89](campamentos/89-el-valle-en-la-sala.md). TV2–TV5. Álbum de postales y dibujos con mando, kiosco al anochecer, pruebas a 720p, 1080p y 4K y noche simulada. Los 89 y 90 tienen sus cinco apartados. En el 91 faltan R4 y R5. Se mantienen 16 de 17 originales y 250 de 250 ideas.
 - 12 dic 2026 · Cerrado el [91](campamentos/91-recuerdos-y-atajos.md). R4 y R5 añaden huellas en Familia y la vuelta al álbum mientras esté abierto el libro. 22 comprobaciones del 91, 112 de los recorridos relacionados y tres revisiones con axe. Siguen cerrados 16 de 17 originales, con 250 de 250 ideas visibles. Las tres ampliaciones tienen 15 de 15 apartados.
 - 12 dic 2026 · Cerrado el [92](campamentos/92-revision-del-reparto.md). Se ven ambas cantidades cuando el reparto limita un saldo y se conserva el cálculo financiero. 1.784 comprobaciones de lógica, 9.036 aleatorias y 72 de interfaz. Tres revisiones con axe. Queda el 88 de los 17 originales. Las 250 ideas tienen su primera versión y están completos los 15 apartados de las tres ampliaciones.
+- 12 dic 2026 · [Cierre del 88](campamentos/88-rendimiento-del-valle.md). Los 78 cambios de fecha y hora quedaron dentro de sus límites. También pasaron las dos selecciones del banco, el comparador y las 36 paradas con cambio de cuenta. Lógica 1.788, servidor 1.733 y operaciones aleatorias 9.036. La galería local reúne 47 capturas y cinco videos de prueba. 17/17 originales cerrados, 0 en curso, 0 por iniciar. 250/250 ideas visibles (+0). Ampliaciones 89–91 cerradas con 15/15 y 92 cerrado aparte. Queda evaluar equipos físicos. Rama de trabajo `rediseno/expedicion`.

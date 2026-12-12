@@ -19,7 +19,7 @@ Con la cuenta que anota, «Escribir para esta meta» abre el formulario existent
 
 `BLOQUE='campamento 83:' node tests/test_ui.mjs` cubre el saldo inicial del escenario `medio`, la estrella, la carta cancelada, una meta de 1.25 BTC, la cuenta de lectura, movimiento reducido, el modo sin precio y la simulación sin escrituras. `node tests/test_lib.mjs` incluye cálculos manuales de equivalencias, último aporte parcial, ritmos, límite temporal y año bisiesto. La inspección inicial en Chromium y axe abarcó 320, 390, 768, 844, 1200 y 2560 px con ambos temas y distintos tamaños de letra.
 
-La prueba de salida del 83 requiere todavía el recorrido completo de creación, edición, anulación y salto de la ceremonia de varios hitos.
+El recorrido completo de creación, edición, anulación y salto de la ceremonia de varios hitos se detalla en la [prueba de salida](#prueba-de-salida).
 
 ## Llegadas y postal
 

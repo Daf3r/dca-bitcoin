@@ -51,7 +51,7 @@ function responder(b, pieza, dibujo, audio, mensaje, ambiente, avisar) {
 export function dibujarMirador(host, ambiente, avisar) {
   const c = window.libroCielo, prado = $('am-prado'), capa = $('am-juegos');
   const raiz = document.documentElement;
-  const { actividad } = paradaTramo(0, 0, raiz.dataset.cielo, raiz.hasAttribute('data-lluvia') && c.hora() >= 14, c.fiesta(c.dia()), c.dia());
+  const { actividad } = paradaTramo(0, 0, raiz.dataset.cielo, raiz.dataset.faseLluvia === 'lluvia', c.fiesta(c.dia()), c.dia());
   const a = actividad === 'pesca' ? 'lectura' : actividad === 'siembra' ? 'mariposa' : actividad;
   prado.dataset.actividad = a;
   prado.innerHTML = claro(a);

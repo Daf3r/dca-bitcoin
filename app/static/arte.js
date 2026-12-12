@@ -149,7 +149,7 @@ export function papelPicado(x1, x2, y, anio, k = 1, estacas = true, id = 'm-pp')
   });
   const alto = 30 * k + comba * 2;
   const mask = `<mask id="${id}" maskUnits="userSpaceOnUse" x="${f1(x1 - 20)}" y="${f1(y - 40)}" width="${f1(x2 - x1 + 40)}" height="${f1(alto + 80)}"><rect x="${f1(x1 - 20)}" y="${f1(y - 40)}" width="${f1(x2 - x1 + 40)}" height="${f1(alto + 80)}" fill="#fff"/>${cifrasMask}</mask>`;
-  return `<g class="papel-picado" aria-hidden="true"><defs>${mask}</defs>${estacas ? `<path class="pp-estaca" d="M${f1(x1)} ${f1(y - 3)}V${f1(y + 30 * k)}M${f1(x2)} ${f1(y - 3)}V${f1(y + 30 * k)}"/>` : ''}`
+  return `<g class="papel-picado" aria-hidden="true">${mask}${estacas ? `<path class="pp-estaca" d="M${f1(x1)} ${f1(y - 3)}V${f1(y + 30 * k)}M${f1(x2)} ${f1(y - 3)}V${f1(y + 30 * k)}"/>` : ''}`
     + `<path class="pp-cordel" d="M${f1(x1)} ${f1(y)}Q${f1((x1 + x2) / 2)} ${f1(y + comba * 2)} ${f1(x2)} ${f1(y)}"/>${banderas}</g>`;
 }
 
@@ -205,12 +205,27 @@ export function huellaClima({ cx, cy, rx, ry }) {
  * detrás de la montaña. Época seca: un aire dorado muy leve sobre el horizonte. Las dos son ambiente (solo con todos los
  * efectos) y el CSS decide cuál se ve por `html[data-epoca]` y la franja del día.
  */
-export function clima(W, H, yH) {
+export function clima(W, H, yH, fase) {
+  return `<g class="efecto-ambiente clima-lluvia" aria-hidden="true" data-w="${W}" data-h="${H}" data-horizonte="${yH}">${nubeDeLluvia(W, H, fase)}</g>`
+    + `<rect class="efecto-ambiente aire-seco" x="0" y="${f1((yH - 0.2) * H)}" width="${W}" height="${f1(H * 0.32)}" fill="url(#m-aire)"/>`;
+}
+
+// El frente llega una hora antes de las gotas. Entre dos intensidades
+// se conservan los mismos trazos y los tiempos de caída de las gotas.
+export function nubeDeLluvia(W, H, fase) {
+  if (fase !== 'frente' && fase !== 'lluvia') return '';
   // En el teléfono y la tablet, a la izquierda (sobre el Izalco); en escritorio, a la derecha (sobre el Santa Ana): siempre en un cielo libre de texto.
   const cx = W < 1100 ? W * 0.17 : W * 0.88, cy = H * (W < 1100 ? 0.46 : 0.3), k = Math.max(0.9, Math.min(1.6, W / 500));
   const p = (dx, dy) => `${f1(cx + dx * k)} ${f1(cy + dy * k)}`;
   const nube = `M${p(-70, 0)}C${p(-80, 0)} ${p(-78, -12)} ${p(-62, -13)}C${p(-60, -28)} ${p(-34, -32)} ${p(-24, -20)}C${p(-16, -38)} ${p(16, -40)} ${p(22, -22)}`
     + `C${p(34, -30)} ${p(56, -24)} ${p(54, -11)}C${p(72, -12)} ${p(78, 0)} ${p(64, 0)}Z`;
+  const frente = `<g class="clima-frente">
+    <path class="frente-alto" d="M${p(-116,-5)}Q${p(-115,-32)} ${p(-79,-29)}Q${p(-56,-63)} ${p(-20,-47)}Q${p(7,-62)} ${p(37,-36)}Q${p(75,-39)} ${p(79,-19)}Q${p(94,-19)} ${p(99,-4)}Z"/>
+    <path class="nube-cargada" d="${nube}"/>
+    <path class="frente-ribete" d="M${p(-100,-2)}q9-8 20-4q6-12 19-9q14-15 30 1q20-7 28 8q18-3 20 5q-9 4-22 2q-9 6-21 2q-29 8-43 1q-10 2-31-6Z"/>
+    <path class="frente-luz" d="M${p(-24,0)}l-7 14 6-2 -4 12 12-17 -7 1 7-8Z"/>
+  </g>`;
+  if (fase === 'frente') return frente;
   // Las veinte gotas tienen cinco ritmos. Se mueve un grupo por ritmo,
   // con las seis primeras separadas para conservar la lluvia de la tele.
   const fases = Array.from({ length: 5 }, () => ({ tele: '', fina: '' }));
@@ -219,14 +234,7 @@ export function clima(W, H, yH) {
     fases[i % fases.length][i < 6 ? 'tele' : 'fina'] += `M${f1(x)} ${f1(y)}l-1.6 7`;
   }
   const gotas = fases.map(({ tele, fina }) => `<g class="gota"><path d="${tele}"/><path class="lluvia-fina" d="${fina}"/></g>`).join('');
-  const frente = `<g class="clima-frente">
-    <path class="frente-alto" d="M${p(-116,-5)}Q${p(-115,-32)} ${p(-79,-29)}Q${p(-56,-63)} ${p(-20,-47)}Q${p(7,-62)} ${p(37,-36)}Q${p(75,-39)} ${p(79,-19)}Q${p(94,-19)} ${p(99,-4)}Z"/>
-    <path class="nube-cargada" d="${nube}"/>
-    <path class="frente-ribete" d="M${p(-100,-2)}q9-8 20-4q6-12 19-9q14-15 30 1q20-7 28 8q18-3 20 5q-9 4-22 2q-9 6-21 2q-29 8-43 1q-10 2-31-6Z"/>
-    <path class="frente-luz" d="M${p(-24,0)}l-7 14 6-2 -4 12 12-17 -7 1 7-8Z"/>
-  </g>`;
-  return `<g class="efecto-ambiente clima-lluvia" aria-hidden="true">${frente}<g class="gotas">${gotas}</g></g>`
-    + `<rect class="efecto-ambiente aire-seco" x="0" y="${f1((yH - 0.2) * H)}" width="${W}" height="${f1(H * 0.32)}" fill="url(#m-aire)"/>`;
+  return `${frente}<g class="gotas">${gotas}</g>`;
 }
 
 // ---------------------------------------------------------------- árboles de honor
@@ -333,7 +341,7 @@ export function monedaB(cx, cy, r, id = 'm-moneda-c') {
   const signo = 'M-0.28 -0.5V0.5M-0.28 -0.5H0.08C0.42 -0.5 0.42 -0.03 0.08 -0.03H-0.28M0.08 -0.03H0.16C0.52 -0.03 0.52 0.5 0.16 0.5H-0.28'
     + 'M-0.12 -0.66V-0.5M0.08 -0.66V-0.5M-0.12 0.5V0.66M0.08 0.5V0.66';
   return `<g class="moneda-b" transform="translate(${f1(cx)} ${f1(cy)}) scale(${f1(r)})"><g class="moneda-gira">`
-    + `<defs><clipPath id="${id}"><circle r="0.92"/></clipPath></defs>`
+    + `<clipPath id="${id}"><circle r="0.92"/></clipPath>`
     + '<circle class="moneda-canto" cx="0.07" r="0.98"/><circle class="moneda-disco" r="0.96"/><circle class="moneda-cara" r="0.82"/>'
     + '<circle class="moneda-relieve" r="0.74"/>'
     + `<path class="moneda-grabado" transform="translate(0.035 0.045)" d="${signo}"/><path class="moneda-signo" d="${signo}"/>`
@@ -582,15 +590,14 @@ export function farolCumple({ inicial = '?', x = 0, y = 0, k = 1 } = {}) {
 const LUCIERNAGAS = [[0.07, 0.84], [0.19, 0.77], [0.29, 0.89], [0.4, 0.81], [0.55, 0.9], [0.63, 0.79], [0.76, 0.86], [0.9, 0.8],
   [0.13, 0.92], [0.47, 0.75], [0.7, 0.93], [0.95, 0.9]];
 /**
- * Luciérnagas en el valle (ambiente: lleva `efecto-ambiente`; el CSS las muestra al atardecer y de noche). (Campamento 39, idea 127)
- * Más livianas: cada una es su grupo (que se enciende y se apaga: el brillo) y un solo círculo que vuela, con el halo y la luz en un
- * degradado (`#m-lu`, montana.js). La «estela» de antes no se veía (volaba a la par, bajo la luz) y ya no está.
+ * La escala común conserva el tamaño del halo y las distancias de vuelo en
+ * pantalla grande. El centro de cada círculo es su posición en el valle.
+ * Brillo (opacidad) y vuelo (transformación) pueden animarse en el mismo nodo.
  */
 export function luciernagas({ W = 300, H = 400 } = {}) {
-  const r = Math.max(1, Math.min(1.5, W / 700));
-  const s = LUCIERNAGAS.map(([fx, fy], i) => `<g class="lu lu-${i + 1}" transform="translate(${f1(fx * W)} ${f1(fy * H)}) scale(${r.toFixed(2)})">`
-    + '<circle class="lu-v" r="7" fill="url(#m-lu)"/></g>').join('');
-  return `<g class="luciernagas efecto-ambiente" aria-hidden="true">${s}</g>`;
+  const r = Number(Math.max(1, Math.min(1.5, W / 700)).toFixed(2));
+  const s = LUCIERNAGAS.map(([fx, fy], i) => `<circle class="lu lu-${i + 1}" cx="${f1(fx * W / r)}" cy="${f1(fy * H / r)}" r="7" fill="url(#m-lu)"/>`).join('');
+  return `<g class="luciernagas efecto-ambiente" transform="scale(${r})" aria-hidden="true">${s}</g>`;
 }
 /**
  * La tira del sismógrafo de la tele (600×120 de referencia): papel cuadriculado que entra por el rodillo, la línea de tinta del precio y

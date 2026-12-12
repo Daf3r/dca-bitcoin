@@ -1499,6 +1499,14 @@
     for (const [k, valor] of Object.entries(entorno)) {
       if (raiz.dataset[k] !== valor) raiz.dataset[k] = valor;
     }
+    // Solo cambia la geometría al llegar el frente, empezar a llover,
+    // escampar y desaparecer el arco. La intensidad se resuelve con CSS.
+    const fase = aire.estado === 'frente' ? 'frente' : aire.suelo === 'saltos' ? 'lluvia' :
+      aire.arcos === 2 ? 'doble' : aire.arcos ? 'arco' : '';
+    if (fase !== raiz.dataset.faseLluvia) {
+      raiz.dataset.faseLluvia = fase;
+      if (diaAplicado === d && typeof window.dispatchEvent === 'function' && typeof Event === 'function') window.dispatchEvent(new Event('libro:lluvia'));
+    }
     // (Campamento 30) La escena dibuja solo lo de la temporada de hoy: si el día cambió con la página abierta, lo avisa para volver a dibujarla.
     if (diaAplicado !== null && d !== diaAplicado && typeof window.dispatchEvent === 'function' && typeof Event === 'function') window.dispatchEvent(new Event('libro:dia'));
     diaAplicado = d;

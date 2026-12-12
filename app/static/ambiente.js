@@ -11,13 +11,22 @@ const raiz = document.documentElement, cielo = window.libroCielo, host = $('mont
 const luces = [['Ahora', null], ['Alba', 5.8], ['Día', 11], ['Ocaso', 17.85], ['Noche', 20.5]];
 const ambiente = sonidoValle();
 let franja = 0, reposo = false, despertarHasta = 0, clave = '', aviso = 0, inactivo = 0;
-let candado, solicitando = false;
+let candado, solicitando = false, llovia = false;
 
 function pintar() {
   if (document.hidden || reposo) return;
   const w = host.clientWidth, h = host.clientHeight;
   const firma = [w, h, cielo.dia(), franja, raiz.dataset.cielo, raiz.dataset.efectos].join('-');
-  if (!w || !h || firma === clave) return;
+  if (!w || !h) return;
+  const llueve = raiz.dataset.faseLluvia === 'lluvia';
+  if (firma === clave) {
+    // Al escampar aún es de tarde. Cambia la familia del prado sin
+    // volver a dibujar el monte ni reiniciar el viaje del tren.
+    if (llueve !== llovia) dibujarMirador(host, ambiente, avisar);
+    llovia = llueve;
+    return;
+  }
+  llovia = llueve;
   clave = firma;
   // Silueta y arboleda fijas para todo el mundo. Sin posición del libro, banderas tocables ni iniciales.
   dibujarMontana(host, { ambiente: true, sats: 0, meta: 1e5, techo: Math.min(h * .24, w > 720 ? 98 : 145),
@@ -136,7 +145,7 @@ window.addEventListener('pagehide', suspender);
 window.addEventListener('pageshow', () => { actualizar(); mantenerPantalla(); });
 window.addEventListener('libro:dia', () => queueMicrotask(actualizar));
 new ResizeObserver(pintar).observe(host);
-new MutationObserver(pintar).observe(raiz, { attributeFilter: ['data-efectos'] });
+new MutationObserver(pintar).observe(raiz, { attributeFilter: ['data-efectos', 'data-cielo', 'data-fase-lluvia'] });
 actualizar();
 instalarParallax();
 controles();

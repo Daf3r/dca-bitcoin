@@ -1212,7 +1212,7 @@ try {
         brasa.setAttribute('class', 'brasa');
         document.getElementById('m-fx').append(brasa);
         const st = (x) => getComputedStyle(x).animationPlayState.split(', ')[0];
-        const estrella = document.querySelector('.estrella.t1'), lu = document.querySelector('.lu-v'), escena = document.querySelector('.escena');
+        const estrella = document.querySelector('.estrella.t1'), lu = document.querySelector('.luciernagas .lu'), escena = document.querySelector('.escena');
         const antes = [st(estrella), st(brasa)];
         scrollTo(0, 60);
         await new Promise((res) => setTimeout(res, 90));
@@ -7999,7 +7999,7 @@ try {
     const pieza = (p) => p.evaluate(() => {
       const h = document.getElementById('montana'), sub = (sel) => [...h.querySelectorAll(sel)].reduce((n, e) => n + (e.getAttribute('d')?.match(/M/g) ?? []).length, 0);
       const co = h.querySelector('g.cohetes');
-      return { total: h.querySelectorAll('*').length, estrellas: h.querySelectorAll('.estrella').length, subEstrellas: sub('.estrella'), lu: h.querySelectorAll('.lu').length, luHijos: [...h.querySelectorAll('.lu')].every((g) => g.children.length === 1), mares: h.querySelectorAll('.luna-mares ellipse').length, subMares: sub('.luna-mares path'), cohetes: co ? co.querySelectorAll('*').length : -1, nan: [...h.querySelectorAll('[d]')].filter((e) => /NaN/.test(e.getAttribute('d'))).length };
+      return { total: h.querySelectorAll('*').length, estrellas: h.querySelectorAll('.estrella').length, subEstrellas: sub('.estrella'), lu: h.querySelectorAll('.lu').length, luCirculos: [...h.querySelectorAll('.lu')].every((e) => e.matches('circle[cx][cy]') && !e.children.length), mares: h.querySelectorAll('.luna-mares ellipse').length, subMares: sub('.luna-mares path'), cohetes: co ? co.querySelectorAll('*').length : -1, nan: [...h.querySelectorAll('[d]')].filter((e) => /NaN/.test(e.getAttribute('d'))).length };
     });
     const mil = await servidor('mil', { FECHA_PRUEBA: '2026-11-20' }); // (los datos de un día fijo: el total de nodos no depende de hoy)
     try {
@@ -8008,7 +8008,7 @@ try {
       const t = await entrar(navegador, mil, ADMIN, { hora: 21, viewport: { width: 390, height: 664 } }, conLs('2026-12-24', 'esenciales'));
       await cerrar(t.p);
       const r = await pieza(t.p);
-      ok(r.estrellas === 5 && r.subEstrellas === 46 && r.lu === 12 && r.luHijos && r.mares === 0 && r.subMares === 12 && r.cohetes === 0 && r.nan === 0 && r.total <= 922, `39 Nochebuena 21:00: ${r.total} nodos (antes, 1030; desde el 51, +3 de las capas ambientales; desde el 52, +1 el portal de la iglesia en su trazo; desde el 47, +7 de las poses de los osos de la cumbre; desde el 48, +8 de las poses de «Tú»; desde el 46, +1 el lucero; esa noche es de luna llena: los mares del conejo, 12 en el mismo trazo), estrellas, luciérnagas y mares en menos trazos y los cohetes sin dibujar (${JSON.stringify(r)})`);
+      ok(r.estrellas === 5 && r.subEstrellas === 46 && r.lu === 12 && r.luCirculos && r.mares === 0 && r.subMares === 12 && r.cohetes === 0 && r.nan === 0 && r.total <= 922, `39 Nochebuena 21:00: ${r.total} nodos (antes, 1030; desde el 51, +3 de las capas ambientales; desde el 52, +1 el portal de la iglesia en su trazo; desde el 47, +7 de las poses de los osos de la cumbre; desde el 48, +8 de las poses de «Tú»; desde el 46, +1 el lucero; esa noche es de luna llena: los mares del conejo, 12 en el mismo trazo), estrellas, luciérnagas y mares en menos trazos y los cohetes sin dibujar (${JSON.stringify(r)})`);
       // A las 23:45 (cielo.js avisa con «libro:cohetes») se ponen; pasada la medianoche, el día cambia y se redibuja con ellos; a las 0:45, fuera.
       const paso = (d, h) => t.p.evaluate(async ([dd, hh]) => { localStorage.setItem('libro.dia', dd); localStorage.setItem('libro.hora', String(hh)); window.libroCielo.aplicar(); await new Promise((res) => setTimeout(res, 400)); }, [d, h]);
       await paso('2026-12-24', 23.75);
@@ -8020,14 +8020,14 @@ try {
       ok(c1 >= 30 && c2 === c1 && c3 === 0, `39 los cohetes se ponen a las 23:40 y se quitan a las 0:40, también tras el redibujo de medianoche (${c1}, ${c2}, ${c3} piezas)`);
       ok(t.consola.length === 0, `39 consola limpia (${t.consola.slice(0, 2)})`);
       await t.ctx.close();
-      // Con «todos», de noche: dos animaciones por luciérnaga que se ve (el brillo en su grupo, el vuelo en su círculo) y una por ritmo de estrellas.
+      // Con «todos», de noche: dos animaciones por luciérnaga que se ve (el brillo y el vuelo en el mismo círculo) y una por ritmo de estrellas.
       for (const [dia, lus] of [['2026-11-25', 8], ['2026-07-10', 12]]) {
         const n = await entrar(navegador, mil, ADMIN, { hora: 20, viewport: { width: 390, height: 664 } }, conLs(dia, 'todos'));
         await cerrar(n.p);
         const a = await n.p.evaluate(() => {
           const vivas = document.getAnimations().filter((x) => x.playState === 'running' && x.effect?.target);
           const de = (sel) => vivas.filter((x) => x.effect.target.matches(sel));
-          return { brillo: de('.lu').length, vuelo: de('.lu-v').length, estrellas: de('.estrella').length, nombres: [...new Set(de('.lu, .lu-v').map((x) => x.animationName))].sort() };
+          return { brillo: de('.lu').filter(x => x.animationName === 'lu-brilla').length, vuelo: de('.lu').filter(x => /^lu-[abc]$/.test(x.animationName)).length, estrellas: de('.estrella').length, nombres: [...new Set(de('.lu').map((x) => x.animationName))].sort() };
         });
         eq(a, { brillo: lus, vuelo: lus, estrellas: 4, nombres: ['lu-a', 'lu-b', 'lu-brilla', 'lu-c'] }, `39 ${dia} a las 20:00: ${lus} luciérnagas con su brillo y su vuelo; las estrellas titilan en cuatro ritmos`);
         await n.ctx.close();
@@ -11702,6 +11702,8 @@ try {
       ok((await animaciones()).includes('tr-abrazo'), '78 · abrazo antes de compartir el pan');
       await ver('2026-02-22', 12, 'lectura');
       await ver('2026-07-10', 15, 'lluvia');
+      await ver('2026-07-10', 17.74, 'lluvia');
+      await ver('2026-07-10', 17.75, 'merienda');
       await ver('2026-12-24', 12, 'nieve');
       ok((await animaciones()).includes('tr-lanzar') && await escena.locator('.tr-muneco').count() === 1, '78 · la mañana de Navidad juega con una bola de nieve');
       await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
@@ -12171,6 +12173,19 @@ try {
       }));
       eq(await privado(), { datos: false, api: [], cuenta: false }, '89 · el paisaje carga sin API, cuenta ni cifras del libro');
       eq(await p.getAttribute('#am-sonido', 'aria-pressed'), 'false', '87 · empieza sin sonido');
+      const luz = h => p.evaluate(hora => window.libroCielo.fijarHora(hora), h);
+      await p.evaluate(() => localStorage.setItem('libro.dia','2026-07-10'));
+      await luz(17.7);
+      await p.waitForSelector('#am-prado[data-actividad="lluvia"]');
+      const monte = await p.locator('#montana .monte').first().elementHandle();
+      await p.focus('#am-juegos [data-sitio="familia"]');
+      await luz(17.75);
+      await p.waitForSelector('#am-prado[data-actividad="merienda"]');
+      ok(await monte.evaluate(m => m.isConnected), '88 · el prado guarda el paraguas sin reiniciar el paisaje');
+      eq(await p.evaluate(() => document.activeElement.dataset.sitio), 'familia', '88 · se conserva el foco al escampar');
+      await luz(19);
+      await p.waitForSelector('#am-prado[data-actividad="fogata"]');
+      await p.evaluate(() => { localStorage.removeItem('libro.dia'); window.libroCielo.fijarHora(null); });
       await p.click('#am-sonido');
       await p.waitForFunction(() => document.querySelector('#am-sonido').getAttribute('aria-pressed') === 'true');
       ok(await p.isVisible('#am-aviso'), '87 · el altavoz se activa por petición expresa');
@@ -12619,8 +12634,25 @@ try {
       eq(await camino(), antes, '81 · la lluvia no altera el camino ni los datos');
       eq(await p.locator('html').getAttribute('data-tiempo'), 'aguacero', '81 · clima en el valle');
       ok(await p.locator('.clima-lluvia .gotas').isVisible() && await p.locator('.huella-salta').isVisible(), '81 · gotas y salpicaduras');
+      const capas = () => p.evaluate(() => {
+        const h = document.getElementById('montana');
+        return ['.clima-frente', '.gotas .gota', '.arco-luz', '.arco-doble'].map(selector => h.querySelectorAll(selector).length);
+      });
+      eq(await capas(), [1,5,0,0], '88 · durante la lluvia no hay arcos ocultos');
+      await hora(12.75);
+      eq(await capas(), [0,0,0,0], '88 · antes del frente no se preparan nubes de lluvia ni arcos');
+      await hora(13);
+      eq(await capas(), [1,0,0,0], '88 · la primera hora solo tiene la nube');
+      await hora(14);
+      eq(await capas(), [1,5,0,0], '88 · las gotas entran a las dos');
+      const gota = await p.locator('#montana .gota').first().elementHandle();
+      await hora(15.5);
+      ok(await gota.evaluate(g => g.isConnected), '88 · se conserva la lluvia entre intensidades');
       await hora(17.75);
       ok(await p.locator('#montana .arco-doble').isVisible() && !await p.locator('.clima-lluvia').isVisible(), '81 · dos arcos al acabar las gotas');
+      eq(await capas(), [0,0,1,1], '88 · al escampar solo quedan los dos arcos');
+      await hora(18.5);
+      eq(await capas(), [0,0,0,0], '88 · los arcos salen del dibujo a las 18:30');
       await hora(21);
       ok(!await p.locator('#montana .arco-luz').isVisible() && !await p.locator('.huella-agua').isVisible(), '81 · a las nueve se secaron los charcos');
       await p.emulateMedia({ reducedMotion: 'reduce' });

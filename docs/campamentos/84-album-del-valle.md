@@ -17,7 +17,7 @@ La postal recibe el año, el mes y la elección de oso. El SVG decorativo tiene 
 - Con los datos de prueba de `largo`, recorrer 2021–2026. Revisar también la cuenta vacía, una compra, varias compras en un día y un año sin actividad.
 - `BLOQUE='campamento 84:' node tests/test_ui.mjs` prueba ambos perfiles, el teclado, el regreso de la película, el bosque, una edición sin cambiar los sats, la retirada de compras y el lector a 320 px.
 - Se probaron 24 combinaciones de dimensiones, temas y efectos. La revisión de noche reveló que se ocultaban los ojos de las poses sin expresión de sueño. Solo se esconden ahora cuando hay párpados para sustituirlos. En las cuatro revisiones del bosque abierto con axe se corrigió la coincidencia de los rótulos de mes con su nombre accesible.
-- La restauración de la base temporal se comprueba al cerrar el campamento. La medición en teléfonos físicos queda para el 88.
+- La [prueba de salida](#prueba-de-salida) incluye la restauración de la base temporal. Las mediciones en Chromium se recogen abajo y en el [88](88-rendimiento-del-valle.md).
 
 ## Medallas y cartas
 
@@ -37,6 +37,8 @@ En Historia se abre el anuario del año elegido. El menú admite flechas, Inicio
 - **Familia** muestra hasta ocho iniciales de cuentas activas hoy en el maquilishuat, con el total de personas al pie. Las cartas abiertas en el año pueden releerse en su diálogo. Las firmas y piedritas se cuentan cuando existen. Las fechas se agrupan por el calendario de El Salvador. Nunca se dibujan nombres ni se incluye texto privado en la lámina.
 - **Meses** muestra saldo inicial, cambio neto y una fila por mes transcurrido. En pantalla pequeña se reordenan las mismas celdas con sus rótulos. Las compras vigentes suman, las ventas y gastos restan. Una comisión registrada como gasto se descuenta una sola vez.
 - **PDF** abre la impresión del navegador desde cualquiera de las secciones. Incluye las cifras financieras y todos los meses en papel, con un título limitado al año, sin iniciales, notas, nombres, cartas ni controles. Si el navegador añade encabezados o pie con la dirección, se pueden desactivar en la impresión. La preferencia del cronista no viaja con la copia de la base.
+
+Las [primeras huellas y el marcapáginas](91-recuerdos-y-atajos.md) amplían Familia y permiten volver al último año leído desde el menú.
 
 ## Prueba de salida
 

@@ -2245,7 +2245,14 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   const co = A.cohetes(390, 500, 1.25, 120), vacio = A.cohetes(390, 500, 1.25, 120, false);
   ok((co.match(/<(path|circle)/g) ?? []).length > 20 && !/<(path|circle)/.test(vacio) && /data-cw="390" data-cs="500" data-ck="1.25" data-ca="120"/.test(vacio), 'sitio 39: fuera de su hora el grupo de los cohetes va vacío, con sus medidas para ponerlos');
   const lu = A.luciernagas({ W: 390, H: 664 });
-  ok((lu.match(/<(g|circle|path)/g) ?? []).length === 25 && (lu.match(/fill="url\(#m-lu\)"/g) ?? []).length === 12 && !/NaN|style=/.test(lu), 'sitio 39: doce luciérnagas, dos nodos cada una (el grupo que brilla y el círculo que vuela)');
+  ok((lu.match(/<(g|circle|path)/g) ?? []).length === 13 && (lu.match(/fill="url\(#m-lu\)"/g) ?? []).length === 12 && !/NaN|style=/.test(lu), 'sitio 39: doce luciérnagas, un solo círculo por vuelo y brillo');
+  const frente = A.nubeDeLluvia(390, 664, 'frente');
+  ok(frente.includes('clima-frente') && !frente.includes('class="gotas"'), '88 · el frente llega sin gotas');
+  const lluvia = A.nubeDeLluvia(390, 664, 'lluvia');
+  eq([lluvia.startsWith(frente), lluvia.match(/l-1.6 7/g)?.length, lluvia.match(/class="gota"/g)?.length], [true,20,5], '88 · se conservan las veinte posiciones y cinco fases');
+  eq(['','arco','doble'].map(fase => A.nubeDeLluvia(390, 664, fase)), ['','',''], '88 · el cielo seco y los dos arcoíris no preparan lluvia');
+  const grande = A.luciernagas({ W: 1920, H: 1080 });
+  ok(grande.includes('scale(1.5)') && grande.includes('cx="89.6" cy="604.8"'), '88 · en la tele, el punto de partida se mantiene tras aplicar la escala común');
   const rel = A.relojDeSol(200, 500, 390);
   ok((rel.match(/class="reloj-piedra"/g) ?? []).length === 1 && (rel.match(/class="reloj-piedra reloj-medio"/g) ?? []).length === 1 && (rel.match(/M/g) ?? []).length === 11 + 1, 'sitio 39: el reloj de sol, sus once piedritas en dos trazos');
 }
