@@ -95,15 +95,31 @@ hoja.addEventListener('click', (e) => { if (e.target.closest('#h-tipo, #h-sentid
 // escribir automáticamente. Una nueva hoja es otra intención, aunque
 // los importes coincidan. Las claves viven únicamente en memoria.
 const pendientes = new Map();
+// Una cotización en vivo puede cambiar entre dos toques idénticos.
+// Tanto la vista previa como la petición conservan la del primer intento.
+const claveEstimacion = (fecha, sats) => JSON.stringify([fecha, H.tipo, sats, H.sentido, H.lugar, H.wallet, H.walletDe, H.sats]);
+function precioEnHoja(fecha, sats) {
+  if (pendientes.size) {
+    const clave = claveEstimacion(fecha, sats);
+    for (const intento of pendientes.values()) {
+      if (intento.clave === clave) return intento.precio;
+    }
+  }
+  return precioDelDia(fecha, S.historico, S.precio);
+}
 async function anotarUnaVez(ruta, cuerpo) {
   const datos = JSON.stringify([ruta,cuerpo]);
-  let envio = pendientes.get(datos);
-  if (!envio) {
-    envio = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
-    pendientes.set(datos, envio);
+  let intento = pendientes.get(datos);
+  if (!intento) {
+    const envio = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
+    const sats = ruta === '/api/traslados' ? cuerpo.comision : !H.manda && cuerpo.sats;
+    intento = sats ? { envio, clave: claveEstimacion(cuerpo.fecha, sats), precio: precioEnHoja(cuerpo.fecha, sats) } : { envio };
+    pendientes.set(datos, intento);
   }
   try {
-    const resultado = await api(ruta, { metodo: 'POST', cuerpo, envio });
+    const resultado = await api(ruta, { metodo: 'POST', cuerpo, envio: intento.envio });
+    // Un 201 puede preceder al corte del cuerpo de la respuesta.
+    if (!Number.isSafeInteger(resultado?.id) || resultado.id < 1) throw new Error('Respuesta incompleta');
     pendientes.delete(datos);
     return resultado;
   } catch (err) {
@@ -115,8 +131,8 @@ async function anotarUnaVez(ruta, cuerpo) {
   }
 }
 export function abrirHoja(id = null, tipoInicial = 'compra') {
-  pendientes.clear();
   if (H.guardando) { avisar('Se está guardando el movimiento.'); return; }
+  pendientes.clear();
   $('h-fecha').removeAttribute('aria-invalid');
   const c = id ? S.compras.find((x) => x.id === id) : null;
   Object.assign(H, { editando: c?.id ?? null, guardando: false, origen: document.activeElement, confirmadoPara: '', estimado: false, otroDia: false });
@@ -167,6 +183,7 @@ export function abrirHoja(id = null, tipoInicial = 'compra') {
   ajustarTeclado();
 }
 function cerrarHoja() {
+  pendientes.clear();
   hoja.classList.remove('abierta');
   document.activeElement?.blur?.();
   setTimeout(() => { hoja.hidden = true; hoja.style.removeProperty('--kb'); H.origen?.focus?.({ preventScroll: true }); }, reducido() ? 0 : 260);
@@ -202,7 +219,7 @@ function datosHoja() {
   }
   const u = Number(H.usd) || 0;
   if (H.manda === 'usd' && u > 0) return { sats, monto: u, precio: precioDeMonto(u, sats), exacto: true, origen: 'usd' };
-  const p = precioDelDia($('h-fecha').value, S.historico, S.precio);
+  const p = precioEnHoja($('h-fecha').value, sats);
   if (!p) return { sats, sinPrecio: true };
   return { sats, monto: estimarMonto(sats, p.precio), precio: p.precio, fuente: p.fuente, dia: p.dia };
 }
@@ -567,7 +584,7 @@ $('h-qf').querySelector('summary').addEventListener('click', () => {
 function comisionEntre(fecha) {
   const sats = Math.round(Number(H.comision)) || 0;
   if (!sats) return { sats: 0 };
-  const p = precioDelDia(fecha, S.historico, S.precio);
+  const p = precioEnHoja(fecha, sats);
   return p ? { sats, monto: estimarMonto(sats, p.precio) } : { sats, sinPrecio: true };
 }
 /**
