@@ -111,6 +111,9 @@
 <link rel="modulepreload" href="/arte-fauna.js">
 <link rel="modulepreload" href="/cuaderno.js">
 <link rel="modulepreload" href="/tiempo.js">
+<link rel="modulepreload" href="/dias-del-valle.js">
+<link rel="modulepreload" href="/almanaque.js">
+<link rel="modulepreload" href="/arte-almanaque.js">
 <link rel="modulepreload" href="/arte-paseo.js">
 <link rel="modulepreload" href="/arte-ruta.js">
 <link rel="modulepreload" href="/cumbres.js">
@@ -636,6 +639,7 @@
           </div>
           <div class="dh-acciones">
             <button class="enlace" type="button" id="dh-cambiar-oso" aria-haspopup="dialog">Elegir oso</button>
+            <button class="enlace" type="button" id="dh-fiestas" aria-haspopup="dialog">Almanaque</button>
             <button class="enlace" type="button" id="dh-anuario" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-libro"/></svg>Ver anuario</button>
           </div>
         </div>
@@ -1138,6 +1142,36 @@
     <p id="fa-aviso" role="status"></p>
   </div>
 </dialog>
+<dialog id="d-almanaque" aria-labelledby="ca-t">
+  <div class="an-cab">
+    <h2 id="ca-t">Almanaque del valle</h2>
+    <button type="button" id="ca-cerrar" aria-label="Cerrar almanaque" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div id="ca-hoja">
+    <div id="ca-ficha">
+      <div id="ca-arte" aria-hidden="true"></div>
+      <div id="ca-pasos">
+        <button type="button" id="ca-ant" aria-label="Celebración anterior"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+        <span id="ca-fecha"></span>
+        <button type="button" id="ca-sig" aria-label="Celebración siguiente"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <h3 id="ca-titulo" tabindex="-1"></h3>
+        <p id="ca-texto"></p>
+      </div>
+      <button type="button" class="enlace" id="ca-carta" aria-haspopup="dialog" hidden>Escribir una carta para el futuro</button>
+    </div>
+    <div id="ca-indice">
+      <div id="ca-meses">
+        <h3 id="ca-anio"></h3>
+        <button id="ca-cerca" type="button" class="enlace"></button>
+      </div>
+      <div id="ca-lista" role="group" aria-labelledby="ca-anio"></div>
+    </div>
+  </div>
+</dialog>
 <dialog id="d-tiempo" aria-labelledby="mt-t">
   <div class="an-cab">
     <h2 id="mt-t">El cielo de hoy</h2>
@@ -1192,6 +1226,7 @@
     <div id="pu-ficha" aria-live="polite" aria-atomic="true">
       <h3 id="pu-titulo"></h3>
       <p id="pu-texto"></p>
+      <button id="pu-fiestas" class="enlace" type="button" aria-haspopup="dialog">Almanaque del valle</button>
     </div>
     <div id="pu-recorrido">
       <button type="button" id="pu-antes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l-8 8 8 8"/></svg></button>

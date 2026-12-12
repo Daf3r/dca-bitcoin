@@ -289,6 +289,7 @@ const PESOS = [
   ['campamento 79: paseo por el pueblo', 22],
   ['campamento 80: el cuaderno de campo', 18],
   ['campamento 81: el cielo de hoy', 24],
+  ['campamento 82: el almanaque y la medianoche', 20],
   ['campamento 78: días en la orilla', 18],
   ['campamento 83: mapa de metas', 18],
   ['campamento 83: cumbres compartidas', 23],
@@ -12614,6 +12615,91 @@ try {
       await hora(15);
       eq(await p.locator('html').getAttribute('data-lluvia'), null, '81 · al cambiar de día vuelve la estación');
       eq(consola, [], '81 · sin errores de consola');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
+
+  // ---------------------------------------------------------------- campamento 82: el almanaque y la medianoche
+  await bloque(async () => {
+    const srv = await servidor('anio', { FECHA_PRUEBA: '2026-11-18' });
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, ADMIN, {
+        viewport: { width: 390, height: 844 }, hora: 'reloj', pestanas: true, deviceScaleFactor: 1,
+      }, () => {
+        localStorage.setItem('libro.efectos', 'todos');
+        localStorage.setItem('libro.madrugada', '0');
+        localStorage.setItem('libro.avisos.preguntado', '1');
+      });
+      const cerrar = async () => {
+        for (let i = 0; i < 4 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+      };
+      await cerrar();
+      await p.evaluate(() => {
+        localStorage.setItem('libro.dia', '2026-02-14');
+        window.libroCielo.fijarHora(11);
+      });
+      await p.click('#m-pueblo');
+      ok(await p.locator('.pu-fiesta').isVisible(), '82 · cartel de la fiesta en la plaza');
+      await p.focus('#pu-fiestas');
+      await p.evaluate(async () => {
+        const { S } = await import(document.querySelector('link[href^="/estado.js"]').href);
+        const copia = { red: S.red, cumples: S.cumples, compras: S.compras };
+        const ts = Date.parse('2026-02-14T06:00:00Z') / 1000;
+        S.red = { configurado: true, estado: 'al-dia', ahora: ts + 5, bloque: { altura: 1050001 }, hoy: [{ tipo: 'halving', altura: 1050000, ts }] };
+        S.cumples = [{ cumple: '02-14', nombre: 'nombre reservado' }];
+        S.compras = [{ fecha: '2025-02-14' }];
+        document.getElementById('pu-fiestas').click();
+        Object.assign(S, copia);
+      });
+      eq(await p.locator('#ca-lista button').count(), 15, '82 · quince fechas en el libro de prueba');
+      eq(await p.locator('#ca-lista [aria-current]').count(), 5, '82 · cuatro fiestas y el mes del maquilishuat');
+      eq(await p.textContent('#ca-titulo'), 'Día de la Amistad', '82 · empieza en la fiesta de hoy');
+      await p.click('#ca-carta');
+      ok(await p.locator('#cap-texto').isVisible(), '82 · el dueño puede escribir una carta sin salir del almanaque');
+      await p.keyboard.press('Escape');
+      const vistas = await p.evaluate(() => {
+        const dibujos = new Set(), invalidos = [];
+        for (const b of document.querySelectorAll('#ca-lista button')) {
+          b.click();
+          const svg = document.getElementById('ca-arte').innerHTML;
+          if (svg.includes('NaN') || svg.includes('undefined') || svg.includes('nombre reservado')) invalidos.push(b.dataset.dia);
+          dibujos.add(svg);
+        }
+        return [dibujos.size, invalidos];
+      });
+      eq(vistas, [15, []], '82 · escenas distintas, sin nombres ni geometría inválida');
+      await p.click('#ca-lista [data-dia="feria"]');
+      eq(await p.locator('#ca-arte .ca-cabina').count(), 10, '82 · diez cabinas');
+      await p.focus('#ca-sig');
+      await p.keyboard.press('Enter');
+      eq(await p.textContent('#ca-titulo'), 'Independencia', '82 · se puede pasar de fiesta con el teclado');
+      await p.click('#ca-cerca');
+      eq(await p.textContent('#ca-titulo'), 'Día de la Amistad', '82 · volver al día de hoy');
+      await p.keyboard.press('Escape');
+      eq(await p.evaluate(() => document.activeElement.id), 'pu-fiestas', '82 · foco de vuelta al pueblo');
+      await cerrar();
+      await p.evaluate(() => localStorage.removeItem('libro.dia'));
+      await p.clock.install({ time: new Date('2027-01-01T05:58:00Z') });
+      await p.clock.pauseAt(new Date('2027-01-01T05:59:55Z'));
+      await p.reload();
+      await p.waitForSelector('#m-yo', { state: 'attached' });
+      await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); });
+      eq(await p.evaluate(() => window.libroCielo.dia()), '2026-12-31', '82 · últimos segundos del año en El Salvador');
+      await p.evaluate(() => {
+        document.getElementById('m-pueblo').click();
+        document.getElementById('pu-fiestas').click();
+      });
+      eq(await p.textContent('#ca-anio'), 'Fiestas de 2026', '82 · el almanaque abierto antes de medianoche');
+      await p.clock.fastForward(5100);
+      eq(await p.textContent('#ca-anio'), 'Fiestas de 2027', '82 · cambia el almanaque sin volver a abrirlo');
+      eq(await p.textContent('#ca-titulo'), 'Año Nuevo', '82 · nueva ilustración al cambiar el año');
+      await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); });
+      eq(await p.evaluate(() => [window.libroCielo.dia(), document.documentElement.dataset.horaValle]), ['2027-01-01', '0'], '82 · la página abierta cruza medianoche en el paso exacto');
+      ok(await p.locator('.agua-cohetes').isVisible(), '82 · reflejos de Año Nuevo');
+      await p.clock.fastForward(1800_000);
+      ok(!await p.locator('.agua-cohetes').isVisible(), '82 · a las 00:30 se apagan');
+      eq(consola, [], '82 · sin errores de consola');
       await ctx.close();
     } finally { srv.parar(); }
   });

@@ -1603,7 +1603,15 @@
     aplicar();
   }
   aplicar();
-  setInterval(() => { if (document.visibilityState === 'visible' && horaTemporal === null) aplicar(); }, 300_000);
+  // Alinear el siguiente paso al minuto 0, 5, 10… evita arrastrar hasta
+  // cinco minutos la fiesta anterior si la ventana se abrió a las 23:59.
+  function siguientePaso() {
+    setTimeout(() => {
+      if (document.visibilityState === 'visible' && horaTemporal === null) aplicar();
+      siguientePaso();
+    }, 300_000 - Date.now() % 300_000);
+  }
+  if (typeof setTimeout === 'function') siguientePaso();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplicar(); });
   window.libroCielo = { tiempo, climaElegido, elegirClima, dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, verdor, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
     planetas, planetasAhora, elongaciones, estacionDelDia, fraseDelCielo,

@@ -1226,6 +1226,13 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   s += '<!--v-campos-->'; // los campos del llano y la milpa (se ponen con el pueblo, que dice hasta dónde llegan)
   s += lago(c, W, H, ventas, escalaValle(W, H));
   s += huellaClima(geoLago(c, W, H));
+  if (['12-31','01-01','12-24','12-25'].includes(hoyC.slice(5))) {
+    const { cx, cy, rx, ry } = geoLago(c,W,H);
+    s += `<g class="agua-cohetes" transform="translate(${f1(cx)} ${f1(cy)}) scale(${rx/65} ${ry/15})" stroke-width="1.7" stroke-linecap="round">
+      <path stroke="#ffd170" d="M-44-5h12m-6 4h14m-12 4h8M4-5h4m-6 5h13m-8 4h4"/>
+      <path stroke="#ffa4bb" d="M-18-4h9m-6 4h4m-10 4h14M25-3h8m-3 5h11"/>
+    </g>`;
+  }
   s += luciernagas({ W, H, yH: c.sy }); // ambiente: luciérnagas en el valle al anochecer (campamento 15B) // 15B
   // Los pinos de adorno de antes ya no se dibujan (el primer plano los reemplaza), pero sus números de `rnd()` se siguen gastando en el
   // mismo orden: así la forma de lo que viene después no cambia. Sus x sirven de sitios para las matas del primer plano.

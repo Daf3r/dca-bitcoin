@@ -1,4 +1,5 @@
 // Pruebas de los cálculos puros del frontend. Uso: node tests/test_lib.mjs
+import { diasDelValle, celebracionesDe } from '../app/static/dias-del-valle.js';
 import { especies, figuraFauna, paraje, faunaAhora } from '../app/static/arte-fauna.js';
 import * as L69 from '../app/static/lib.js';
 import assert from 'node:assert/strict';
@@ -1452,6 +1453,28 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ctx.window = ctx;
   vm.runInNewContext(fs.readFileSync(new URL('../app/static/cielo.js', import.meta.url), 'utf8'), ctx);
   const C = ctx.window.libroCielo;
+  // 82 · Un dato del nodo se fecha en El Salvador, nunca por la proyección.
+  const ts = Date.parse('2026-05-22T06:00:00Z') / 1000;
+  const red = { configurado: true, estado: 'al-dia', ahora: ts + 15, bloque: { altura: 1050001 },
+    halving: { altura: 1260000, ts }, hoy: [{ tipo: 'halving', altura: 1050000, ts }] };
+  const calendario = (r, y = 2026) => diasDelValle(y, C.pascua(y),
+    [{ fecha: '2023-01-01', tipo: 'venta' }, { fecha: '2024-05-22' }], [{ cumple: '05-22' }, { cumple: '05-22' }], r);
+  const dias82 = calendario(red);
+  eq(dias82.length, 15, '82 · doce fiestas, cumpleaños compartido, aniversario y halving');
+  eq(new Set(dias82.map((e) => e.id)).size, 15, '82 · quince ilustraciones');
+  const elDia = (h, ds = dias82) => celebracionesDe(ds, h).map((e) => e.id);
+  eq(elDia('2026-05-22'), ['pizza', 'cumple', 'libro', 'halving'], '82 · se ven las cuatro coincidencias');
+  eq(elDia('2026-02-14'), ['amistad', 'flor'], '82 · la amistad en plena floración');
+  eq(elDia('2026-04-03'), ['santa'], '82 · la Semana Santa llega al Viernes Santo');
+  eq(elDia('2027-03-21', calendario(null, 2027)), ['santa'], '82 · Domingo de Ramos en otra fecha');
+  eq(elDia('2026-05-21', calendario({ ...red, hoy: [{ ...red.hoy[0], ts: ts - 1 }] })), ['halving'], '82 · un segundo antes de la medianoche salvadoreña');
+  for (const r of [{ ...red, hoy: [] }, { ...red, estado: 'sin-conexion' }, { ...red, bloque: { altura: 1049999 } },
+    { ...red, hoy: [{ ...red.hoy[0], altura: 1049999 }] }, { ...red, hoy: [{ ...red.hoy[0], ts: ts + 60 }] }]) {
+    ok(!calendario(r).some((e) => e.id === 'halving'), '82 · sin bloque confirmado, no se celebra una predicción');
+  }
+  const leap = diasDelValle(2026, C.pascua(2026), [{ fecha: '2024-02-29' }], [{ cumple: '02-29' }]);
+  eq(elDia('2026-02-28', leap), ['cumple', 'libro', 'flor'], '82 · cumpleaños y primera compra del 29 de febrero');
+  eq(diasDelValle(2026, C.pascua(2026)).length, 12, '82 · sin libro ni datos personales, las fechas de todos');
   // 81 · Cada cuarto de hora de un año salvadoreño sin red ni ubicación.
   const climas = new Set(), suelos = new Set(), arcos = new Set(), ocasos = new Set();
   let desajustes = 0;

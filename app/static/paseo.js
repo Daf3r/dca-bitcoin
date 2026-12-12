@@ -2,6 +2,7 @@ import { $, S } from './estado.js';
 import { mesesDelLibro } from './lib.js';
 import { calle } from './arte-paseo.js';
 import { resumenTiempo } from './tiempo.js';
+import { fiestaDePlaza } from './almanaque.js';
 
 const temas = {
   pared: ['Fachada', { mango: 'Mango', jade: 'Jade', coral: 'Coral', lago: 'Lago' }],
@@ -44,7 +45,10 @@ try {
 
 function ilustrar() {
   mostrar(opciones, paisaje);
-  paisaje.innerHTML = calle(indice, opciones, crece, familia);
+  const acto = indice === 0 ? fiestaDePlaza() : null;
+  $('pu-fiestas').hidden = indice !== 0;
+  $('pu-fiestas').textContent = acto ? `Hoy · ${acto.titulo}` : 'Almanaque del valle';
+  paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id);
 }
 
 function visitar(i) {
@@ -90,6 +94,9 @@ export function abrirPueblo() {
 
 $('m-pueblo').addEventListener('click', abrirPueblo);
 window.addEventListener('libro:clima', () => { if (ventana.open) visitar(indice); });
+window.addEventListener('libro:dia', () => {
+  if (ventana.open) queueMicrotask(() => visitar(indice));
+});
 $('pu-antes').addEventListener('click', () => visitar(indice - 1));
 $('pu-despues').addEventListener('click', () => visitar(indice + 1));
 lugares.forEach((b, i) => b.addEventListener('click', () => visitar(i)));

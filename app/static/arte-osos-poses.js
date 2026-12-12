@@ -251,6 +251,16 @@ const POSES = {
 /** Los nombres de las poses, en el orden de la guía. */
 export const NOMBRES_POSES = Object.keys(POSES);
 
+// La pareja se dibuja por profundidad. El pequeño se asoma por
+// detrás del gorro y se agarra junto a las orejas del grande.
+export function aHombros() {
+  const peque = grupo('chico', oso('chico', { cabeza: -7, sueno: false,
+    brazos: [{ ...SALUDO, aparte: true }, { de: HOMBRO.sombra, a: [-7,-2], lado: -1 }] }), 0, -15.7, .68);
+  const padre = grupo('grande', oso('grande', { sueno: false, ojos: 'feliz',
+    brazos: [{ de: HOMBRO.luz, a: [6.9,-13.5] }, { de: HOMBRO.sombra, a: [-6.9,-13.5], lado: -1 }] }), 0, 0);
+  return `<g class="oso-ilu" transform="translate(0 0) scale(4.6)">${peque.svg}${padre.svg}</g>`;
+}
+
 // El lienzo de la postal recibe solo los polígonos de la familia. Comparte
 // la geometría del saludo sin consultar el DOM, el calendario ni la cuenta.
 export function planosDelSaludo() {

@@ -6,13 +6,13 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**13 de 17 campamentos cerrados** · 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 83, 84, 87. Quedan 4 originales, con 2 en curso (86, 88) y 2 por iniciar (82, 85). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
+**14 de 17 campamentos cerrados** · 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 87. Quedan 3 originales, con 2 en curso (86, 88) y 1 por iniciar (85). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
-**218 de 250 ideas tienen una primera versión visible (87,2 %)**. Faltan 32. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
+**233 de 250 ideas tienen una primera versión visible (93,2 %)**. Faltan 17. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [El cielo de hoy](campamentos/81-el-cielo-de-hoy.md). Una jornada en 96 pasos, tres intensidades de lluvia, suelo y viento compartidos, arcoíris y elección manual.
+**Última entrega de la app** · [El almanaque del valle](campamentos/82-almanaque.md). Quince ilustraciones para la plaza y el álbum, fechas coincidentes y cambio de año en El Salvador.
 
-**Siguiente recorrido** · Las fechas y celebraciones del 82.
+**Siguiente recorrido** · El Observatorio del 85, con informes por periodo, actividad y simulación de compras.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -32,7 +32,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | 79 · El pueblo | 20/20 | 0 | Arquitectura modular y hogar personalizable E6 | Ningún edificio tapa el camino. Mantener las puertas y ventanas alineadas con sus habitantes. |
 | 80 · Fauna | 15/15 | 0 | Trayectorias, avistamientos y secretos E8 | Los animales respetan su hábitat, la hora y el presupuesto de movimiento del director. |
 | 81 · El cielo | 20/20 | 0 | Luz, partículas, estaciones y clima | Simular el año salvadoreño completo. Respetar canícula, noche y preferencias de movimiento. |
-| 82 · Calendario | 0/15 | 15 | Actos culturales y familiares, eventos de Bitcoin | Recorrer las 15 fechas y sus coincidencias. Verificar transiciones de medianoche en El Salvador. |
+| 82 · Calendario | 15/15 | 0 | Actos culturales y familiares, eventos de Bitcoin | Recorrer las 15 fechas y sus coincidencias. Verificar transiciones de medianoche en El Salvador. |
 | 83 · Expedición | 15/15 | 0 | Metas y cámara E5, sendero vectorial y refugios | Cruzar dos hitos con una compra, editarla y anularla. Poder saltar la celebración. |
 | 84 · Memoria | 10/10 | 0 | Valle persistente E1, álbum y recuerdos | Reconstruir una fecha desde datos de prueba y restaurar una copia con los mismos recuerdos. |
 | 85 · Observatorio | 0/10 | 10 | Red E3, gráficos SVG, análisis DCA y simulación | Comparar resultados con cuentas manuales. Mostrar origen y antigüedad de datos y falta de conexión. |
@@ -267,21 +267,21 @@ La orilla y el cuaderno tienen la misma fauna en la versión ligera y en la acel
 
 ### Campamento 82
 
-- [ ] 191 · Año Nuevo y reflejos
-- [ ] 192 · Amistad y cartas
-- [ ] 193 · Alfombra de maquilishuat
-- [ ] 194 · Semana Santa y alfombras
-- [ ] 195 · Día de la Madre
-- [ ] 196 · Día del Padre
-- [ ] 197 · Feria agostina
-- [ ] 198 · Desfile de Independencia
-- [ ] 199 · Día del Niño
-- [ ] 200 · Difuntos y recuerdos
-- [ ] 201 · Mercado navideño
-- [ ] 202 · Cumpleaños
-- [ ] 203 · Aniversario del libro
-- [ ] 204 · Bitcoin Pizza Day
-- [ ] 205 · Halving por bloque real
+- [x] 191 · Año Nuevo y reflejos
+- [x] 192 · Amistad y cartas
+- [x] 193 · Alfombra de maquilishuat
+- [x] 194 · Semana Santa y alfombras
+- [x] 195 · Día de la Madre
+- [x] 196 · Día del Padre
+- [x] 197 · Feria agostina
+- [x] 198 · Desfile de Independencia
+- [x] 199 · Día del Niño
+- [x] 200 · Difuntos y recuerdos
+- [x] 201 · Mercado navideño
+- [x] 202 · Cumpleaños
+- [x] 203 · Aniversario del libro
+- [x] 204 · Bitcoin Pizza Day
+- [x] 205 · Halving por bloque real
 
 ### Campamento 83
 
@@ -456,3 +456,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 12 dic 2026 · [Cierre del 79](campamentos/79-el-pueblo.md). Paseo a pie de calle, decoración del hogar (E6) y reunión bajo el alero (N7). 186/250 (+13). Van 11 originales cerrados, 3 en curso y 3 por iniciar.
 - 12 dic 2026 · [Cierre del 80](campamentos/80-cuaderno-de-campo.md). La orilla, el pueblo y la visita ambiental comparten los dibujos y la hora de las visitas. 198/250 (+12). Van 12 originales cerrados, 2 en curso y 3 por iniciar.
 - 12 dic 2026 · [Cierre del 81](campamentos/81-el-cielo-de-hoy.md). Comprobación de 35.040 instantes, vista desde el alero y clima de la tarde elegido en este navegador. 218/250 (+20). Van 13 originales cerrados, 2 en curso y 2 por iniciar.
+- 12 dic 2026 · [Cierre del 82](campamentos/82-almanaque.md). Se recorre el año desde Historia o la plaza. Las fechas familiares se calculan desde el libro. El halving depende del bloque del nodo. 233/250 (+15). Van 14 originales cerrados, 2 en curso y 1 por iniciar.

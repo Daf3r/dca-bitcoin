@@ -1,6 +1,7 @@
 // 79 · Cuatro vistas a pie de calle. Los colores de la casa son los
 // mismos del primer tejado y fachada del pueblo en la portada.
 import { pose } from './arte-osos-poses.js';
+import { motivo } from './arte-almanaque.js';
 
 const repetir = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
 const oso = (x, y, h, nombre) => `<g transform="translate(${x} ${y})">${pose(nombre, { tam: h, plantar: false })}</g>`;
@@ -177,11 +178,12 @@ function hogar(o, crece, familia) {
     ${mascota(o.amigo)}${oso(259,119,87,'sobre')}`;
 }
 
-export function calle(pagina, o, crece, familia) {
+export function calle(pagina, o, crece, familia, acto) {
   const escena = [plaza, mercado, escuela, hogar][pagina];
   return `<svg viewBox="0 0 400 230" aria-hidden="true" focusable="false">
     ${cielo(crece)}
     ${escena(o, crece, familia)}
+    ${acto ? `<g class="pu-fiesta" transform="translate(177 193) scale(.63)">${motivo(acto)}</g>` : ''}
     <path class="pu-sombra" fill="#202348" opacity=".26" d="M0 0H400V230H0Z"/>
     <g transform="translate(372 190)">
       <path fill="#183538" d="M-2 0V-80H2V0ZM-6 0L-4-13H4L6 0ZM-8-81V-102H8V-81ZM-13-102L0-116L13-102Z"/>
