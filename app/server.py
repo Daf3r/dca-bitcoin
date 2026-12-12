@@ -482,12 +482,25 @@ def migrar(conn: sqlite3.Connection) -> list[int]:
 
 
 def init_db() -> None:
-    os.makedirs(os.path.dirname(DB_PATH) or ".", exist_ok=True)
-    conn = connect()
+    carpeta = os.path.dirname(DB_PATH) or "."
+    os.makedirs(carpeta, exist_ok=True)
+    # En el contenedor arrancan dos workers y también puede arrancar avisos.
+    # Serializar desde ANTES de activar WAL hasta la última migración, que puede
+    # hacer sus propios commits. Cerrar el descriptor (o morir) suelta el cerrojo.
+    # Se usa el directorio local, sin interferir con los bloqueos del propio SQLite.
+    directorio = os.open(carpeta, os.O_RDONLY) if os.name == "posix" else None
     try:
-        migrar(conn)
+        if directorio is not None:
+            import fcntl
+            fcntl.flock(directorio, fcntl.LOCK_EX)
+        conn = connect()
+        try:
+            migrar(conn)
+        finally:
+            conn.close()
     finally:
-        conn.close()
+        if directorio is not None:
+            os.close(directorio)
     try:
         push.asegurar_clave()
     except Exception as e:  # noqa: BLE001 — sin la librería o sin permisos, la app sigue; solo no hay avisos
