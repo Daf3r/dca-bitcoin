@@ -20,7 +20,7 @@ import { chocolateHoy, farolEncendido } from './celebracion.js';
 import { ofrecerAvisos, pintarSaludo } from './cuenta.js';
 import { $, R, S, esAdmin, fijarR, reducido, vozLibro } from './estado.js';
 import { actualizarIndice } from './indice.js';
-import { pintarLista, pintarUltimaPiedrita } from './lista.js';
+import { pintarLista, pintarRecibo, pintarUltimaPiedrita } from './lista.js';
 import { actualizarGraficos } from './mercado.js';
 import { pintarNovedades } from './novedades.js';
 import { pintarMedallasResumen, refrescarHistoria } from './historia.js';
@@ -91,6 +91,7 @@ function pintarTarjetas() {
   actualizarGraficos();
   pintarEquilibrio();
   pintarLista();
+  pintarRecibo();
   pintarUltimaPiedrita();
   pintarUbicacion();
   pintarReportes();

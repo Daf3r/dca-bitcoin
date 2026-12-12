@@ -546,10 +546,13 @@ export function tramosCaida(serie, { dias = 30, umbral = 15 } = {}) {
   const tramos = [];
   let abierto = null;
   let ini = 0;
+  // ISO AAAA-MM-DD se interpreta en UTC. Convertir cada cierre una vez,
+  // sin crear otra fecha y una cadena para cada ventana de treinta días.
+  const tiempos = serie.map(p => Date.parse(p.fecha));
+  const intervalo = dias * 864e5;
   for (let i = 0; i < serie.length; i++) {
-    const [y, m, d] = serie[i].fecha.split('-').map(Number);
-    const limite = new Date(Date.UTC(y, m - 1, d - dias)).toISOString().slice(0, 10);
-    while (serie[ini].fecha < limite) ini++;
+    const limite = tiempos[i] - intervalo;
+    while (tiempos[ini] < limite) ini++;
     let max = 0;
     for (let j = ini; j <= i; j++) if (serie[j].p > max) max = serie[j].p;
     const caida = max > 0 ? Math.round((1 - serie[i].p / max) * 1000) / 10 : 0;
@@ -1304,11 +1307,13 @@ export function fechasDeMes(mes) {
   return { desde: mes + '-01', hasta: new Date(Date.UTC(anio, numero, 0)).toISOString().slice(0, 10) };
 }
 /** Encabezados por mes, en el orden que ya traen los movimientos: [{ mes: '2026-11', etiqueta: 'Noviembre 2026', resumen: '4 compras · 1 venta', movs }]. */
-export function agruparPorMes(movs) {
+export function agruparPorMes(movs, limite = movs.length) {
   const grupos = [];
-  for (const m of movs) {
-    const mes = m.fecha.slice(0, 7);
+  for (let i = 0; i < movs.length; i++) {
+    const m = movs[i], mes = m.fecha.slice(0, 7);
     let g = grupos.at(-1);
+    // El último mes de la página se cuenta entero aun si solo aparece una fila.
+    if (i >= limite && g?.mes !== mes) break;
     if (!g || g.mes !== mes) { g = { mes, etiqueta: tituloMes(mes), movs: [] }; grupos.push(g); }
     g.movs.push(m);
   }

@@ -774,6 +774,11 @@ const aFechaTest = (f) => Date.parse(`${f}T00:00:00Z`);
   ];
   const tras = [{ id: 1, fecha: '2026-10-21', creado: 7, sats: 80000, sentido: 'a_wallet', nota: 'a mi Ledger', txid: '' }];
   const m = movimientosLista(items, tras);
+  const agrupados = agruparPorMes(m);
+  for (let n = 1; n <= m.length; n++) {
+    const mes = m[n-1].fecha.slice(0, 7);
+    eq(agruparPorMes(m, n), agrupados.slice(0, agrupados.findIndex(g => g.mes === mes) + 1), 'paginación sin truncar el último mes');
+  }
   eq(fechasDeMes('2024-02'), { desde:'2024-02-01', hasta:'2024-02-29' }, 'mes de año bisiesto');
   eq(fechasDeMes('2026-02'), { desde:'2026-02-01', hasta:'2026-02-28' }, 'mes de febrero');
   eq(fechasDeMes('2026-12'), { desde:'2026-12-01', hasta:'2026-12-31' }, 'cierre de diciembre');

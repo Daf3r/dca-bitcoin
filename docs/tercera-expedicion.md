@@ -25,9 +25,27 @@ Rama `rediseno/tercera-expedicion` a partir de la segunda expedición. El [PR 15
 
 **122**. El selector de Movimientos se llena con los meses en los que hay actividad. Se conecta a las fechas inclusivas del filtro habitual y respeta tipo, orden, texto y etiqueta. Las viñetas indican la estación del calendario sin codificar rendimiento ni identidad. En `node tests/tercera_meses.mjs` la primera fila quedó a 171 px del título en 320, 173 px en 390 y 167 px en 1440. Se comprobó buscar sin coincidencias, limpiar y volver a la primera fila.
 
-**123**. La postal y el año abren Historia. Las cifras generales quedan después del álbum. El retrato de «Elegir oso» sigue al cronista y al pañuelo guardados. `node tests/tercera_pasos.mjs` comprueba el cambio con ambos perfiles. Las 54 comprobaciones de «campamento 84» pasaron al repetirlo aislado. En la primera ejecución, con varios navegadores en paralelo, el libro simulado en memoria fue reemplazado por los doce meses de la muestra durante la prueba de los tres pinos.
+**123**. La postal y el año abren Historia. Las cifras generales quedan después del álbum. El retrato de «Elegir oso» sigue al cronista y al pañuelo guardados. `node tests/tercera_pasos.mjs` comprueba el cambio con ambos perfiles. Las 54 comprobaciones de «campamento 84» pasaron al repetirlo aislado. En la primera ejecución, con varios navegadores en paralelo, aparecieron los doce meses de la muestra durante la prueba de los tres pinos. Coincidió con el refresco del libro al minuto.
 
 **108**. En Historia, abrir el bosque y elegir «Comparar años». Se necesita un álbum con al menos dos años. Cada pino corresponde a un mes con compras, con la misma escala para ambos años. La construcción conserva la última fase alcanzada hacia la cumbre actual del libro. No consulta las metas personales. La tabla distingue los meses por venir de los meses sin compras. «Sin cifras» oculta las fechas, los importes y el fondo del libro. Las siluetas siguen reflejando actividad relativa, por lo que esta opción no sustituye al modo discreto. El separador, los tres botones y la tabla dan tres formas de leerlo. `node tests/tercera_bosques.mjs` verifica el teclado, la limpieza al cerrar y nueve estados con axe.
+
+**118**. Por cada serie se convierte una vez cada fecha de cierre a milisegundos UTC. Se agrupan las compras antes de buscar su posición en el gráfico. Si no hay datos suficientes se retiran la lectura y el anuncio anteriores. Movimientos conserva el orden por fecha que ya recibe, cuenta el último mes visible completo y localiza las filas que se van a animar en una pasada. El último comprobante se actualiza con el libro, fuera del bucle de búsqueda.
+
+La referencia es `3560240`. En Node 24, para 2,200 precios diarios, la mediana del cálculo de caídas pasó de 4.946 a 0.430 ms. Agrupar los meses necesarios para mostrar ocho filas de mil pasó de 0.162 a 0.003 ms. Son 21 tandas alternadas de 20 repeticiones después de calentar. La prueba exige coincidencia de resultados.
+
+En Chromium a 390 × 844 se alternaron diez contextos por versión con mil compras y efectos activados. Medianas en ms desde el clic hasta el segundo `requestAnimationFrame`, como aproximación a la primera pintura. La variabilidad entre tandas impide afirmar una mejora global de la navegación.
+
+| Pestaña | Primera, antes | Primera, después | Segunda, antes | Segunda, después |
+| --- | ---: | ---: | ---: | ---: |
+| Gráficos | 127.5 | 131.5 | 46.5 | 44.5 |
+| Movimientos | 61.5 | 56.5 | 37.5 | 43 |
+
+```sh
+export REFERENCIA="$(mktemp -d)"
+git archive 3560240 app tests/servidor_prueba.py | tar -xf - -C "$REFERENCIA"
+node tests/tercera_ritmo.mjs --calculos
+VUELTAS=10 node tests/tercera_ritmo.mjs
+```
 
 ## Pendientes fuera del lote
 

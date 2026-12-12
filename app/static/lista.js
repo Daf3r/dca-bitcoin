@@ -193,7 +193,9 @@ function pintarEtiquetas() {
 /** Lo que se ve ahora: todos los movimientos, filtrados y en el orden elegido. */
 function movimientosVisibles() {
   const todos = movimientosLista(R.items, S.traslados);
-  return { todos, vistos: ordenarMovimientos(filtrarMovimientos(todos, F), F.orden) };
+  const filtrados = hayFiltros() ? filtrarMovimientos(todos, F) : todos;
+  // movimientosLista ya entrega el orden reciente y filtrar conserva ese orden.
+  return { todos, vistos: F.orden === 'recientes' ? filtrados : ordenarMovimientos(filtrados, F.orden) };
 }
 // El resumen anticipa el saldo, pero no incluye traslados ni billeteras.
 // Esperar al libro completo para crear filas. Si Movimientos está cerrado,
@@ -227,7 +229,7 @@ function prepararMeses(todos) {
 }
 
 const recibo = $('t-recibo');
-function pintarRecibo() {
+export function pintarRecibo() {
   const ultimo = S.cargado && R.n ? ultimoMovimiento(R.items, S.traslados) : null;
   recibo.hidden = !ultimo;
   if (!ultimo) {
@@ -247,7 +249,6 @@ recibo.addEventListener('click', () => {
 });
 
 export function pintarLista() {
-  pintarRecibo();
   const host = $('lista');
   const hay = S.cargado && R.n > 0;
   $('csv-out').hidden = !hay;
@@ -298,7 +299,14 @@ export function pintarLista() {
   if (controles) prepararMeses(todos);
   const enFoco = document.activeElement?.closest?.('#lista .fila');
   const foco = enFoco && (enFoco.dataset.id ? `[data-id="${enFoco.dataset.id}"]` : `[data-tras="${enFoco.dataset.tras}"]`);
-  const viejos = new Map([...host.querySelectorAll('li[data-clave]')].map((li) => [li.dataset.clave, { node: li, idx: [...host.children].indexOf(li) }]));
+  const viejos = new Map();
+  if (previas && !reducido()) {
+    let idx = 0;
+    for (const li of host.children) {
+      if (li.dataset.clave) viejos.set(li.dataset.clave, { node: li, idx });
+      idx++;
+    }
+  }
   if (F.limite < primerTramo()) F.limite = primerTramo();
   const filas = vistos.slice(0, F.limite);
   $('l-col').hidden = !(S.precio && filas.some((m) => m.tipo === 'compra')); // «desde entonces»: solo si alguna fila lleva su porcentaje
@@ -310,7 +318,7 @@ export function pintarLista() {
     // Bitácora (rediseño Fable): cada mes lleva su cota, la altitud (el saldo) con que cerró.
     let pintadas = 0;
     const cotas = cotasPorMes();
-    for (const g of agruparPorMes(vistos)) {
+    for (const g of agruparPorMes(vistos, filas.length)) {
       if (pintadas >= filas.length) break;
       const cota = cotaDe(cotas, g.mes);
       html.push(`<li class="mes-cab">${sierraDelMes(g.mes)}<h3>${g.etiqueta} <small>· ${pegarHtml(g.resumen)}</small></h3>${cota == null ? '' : `<p class="mes-cota"><span class="sr">Altitud al terminar el mes: </span><span aria-hidden="true">altitud </span><b>${entero(cota)}</b> sats</p>`}</li>`);

@@ -25,15 +25,24 @@ let primeraVez = true;
 export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], promedio, rango, hoy, maximo30 = null, log = false, alto = null, tarjeta = null, sr = null, editar = null, libro = false }) {
   const W = Math.max(280, host.clientWidth);
   const previo = EST.get(host) ?? null;
-  const corte = rango ? new Date(aFecha(hoy).getTime() - rango * 864e5) : null;
-  const desde = corte ? serie.findIndex((x) => aFecha(x.fecha) >= corte) : 0;
-  const visible = serie.slice(Math.max(0, desde));
-  const bandas = serie.length > 1 ? tramosCaida(serie) : [];
-  if (visible.length < 2) { host.innerHTML = `<p class="g-vacio">${ilustracion('grafico')}Aún no hay suficiente histórico para este rango.</p>`; EST.delete(host); if (tarjeta) tarjeta.hidden = true; return; }
+  const corte = rango ? new Date(Date.parse(hoy) - rango * 864e5).toISOString().slice(0, 10) : null;
+  const desde = corte ? serie.findIndex(x => x.fecha >= corte) : 0;
+  const visible = desde === 0 ? serie : desde < 0 ? [] : serie.slice(desde);
+  if (visible.length < 2) {
+    host.innerHTML = `<p class="g-vacio">${ilustracion('grafico')}Aún no hay suficiente histórico para este rango.</p>`;
+    EST.delete(host);
+    lectura.replaceChildren();
+    if (sr) sr.replaceChildren();
+    if (tarjeta) tarjeta.hidden = true;
+    return;
+  }
+  const bandas = tramosCaida(serie);
   // Con años de datos diarios, ~2 puntos por cada 3 px bastan y el móvil va fluido.
   const pts = muestrear(visible, Math.min(300, Math.round(W / 3)));
-  const enRango = compras.filter((c) => ubicar(c.fecha, visible) >= 0);
-  const ventasRango = ventas.filter((c) => ubicar(c.fecha, visible) >= 0);
+  // ubicar solo descarta las fechas previas al primer cierre. Buscar la
+  // coordenada exacta más tarde, para los puntos que sí se van a dibujar.
+  const enRango = compras.filter(c => c.fecha >= visible[0].fecha);
+  const ventasRango = ventas.filter(c => c.fecha >= visible[0].fecha);
   // (Campamento 20, idea 9) Con más de 150 compras a la vista, un punto por mes: al precio que se pagó en promedio ese mes y del tamaño de
   // sus sats (lib.comprasPorMes). No es un atajo que esconda nada: las compras extra y las ventas siguen una por una, la etiqueta del
   // gráfico lo dice y tocar un punto dice cuántas compras junta. Con 150 o menos, nada cambia.
@@ -58,8 +67,8 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   const cabecera = (costo || maximo ? 34 : 14) + (dosFilas ? 21 : 0);
   const m = { t: cabecera + (etiqueta ? 18 : 0), r: 12, b: 28, l: 12 };
   const H = alto ? Math.max(200, Math.round(alto)) : (W < 560 ? 250 : W < 900 ? 300 : 340) + m.t - 22;
-  const t0 = aFecha(pts[0].fecha).getTime(), t1 = aFecha(pts.at(-1).fecha).getTime();
-  const x = (f) => m.l + ((aFecha(f).getTime() - t0) / Math.max(1, t1 - t0)) * (W - m.l - m.r);
+  const t0 = Date.parse(pts[0].fecha), t1 = Date.parse(pts.at(-1).fecha);
+  const x = (f) => m.l + ((Date.parse(f) - t0) / Math.max(1, t1 - t0)) * (W - m.l - m.r);
   const y = (p) => m.t + (1 - (f(p) - lo) / (hi - lo)) * (H - m.t - m.b);
   const linea = pts.map((s, i) => `${i ? 'L' : 'M'}${f1(x(s.fecha))} ${f1(y(s.p))}`).join('');
 
