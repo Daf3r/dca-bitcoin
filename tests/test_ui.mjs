@@ -2434,7 +2434,12 @@ try {
         ok(c.muestras >= 20 && c.buenos === 7 && c.malos.length === 0, `guía (${tema}, contraste ${contraste}): ${c.muestras} colores, los 7 de texto con 4.5:1 o más${c.malos.length ? ` (mal: ${c.malos})` : ''}`);
       }
       const ic = await g.p.evaluate(() => ({ iconos: [...document.querySelectorAll('#guia-iconos .ico')].map((e) => { const r = e.getBoundingClientRect(); return r.width > 8 && r.height > 8; }), avatares: document.querySelectorAll('#guia-av .avatar').length, medallas: document.querySelectorAll('#guia-med .med').length, ilus: document.querySelectorAll('#guia-ilu .ilu').length }));
-      ok(ic.iconos.length === 14 && ic.iconos.every(Boolean) && ic.avatares === 8 && ic.medallas === 4 && ic.ilus === 3, 'guía: muestra los 14 iconos (con el zopilote, la bocina, el libro, reproducir, pausa y el campanario), los avatares, las medallas y las ilustraciones');
+      const trazos = await g.p.locator('#guia-iconos .ico use').evaluateAll((us) => us.map((u) => {
+        const r = u.getBBox();
+        return r.width > 0 && r.height > 0 ? u.getAttribute('href') : null;
+      }));
+      eq(trazos, ['cordillera', 'columnas', 'bitacora', 'flujos', 'sumar', 'traslado', 'externo', 'rayo', 'copiar', 'campana', 'lapiz', 'sube', 'baja', 'zopilote', 'bocina', 'libro', 'reproducir', 'pausa', 'campanario'].map((n) => `#i-${n}`), 'guía: los 19 símbolos tienen trazos visibles, incluidos los cinco de navegación');
+      ok(ic.iconos.length === 19 && ic.iconos.every(Boolean) && ic.avatares === 8 && ic.medallas === 4 && ic.ilus === 3, 'guía: muestra los 19 iconos, los avatares, las medallas y las ilustraciones');
       for (const w of [320, 768, 1280]) {
         await g.p.setViewportSize({ width: w, height: 800 });
         await g.p.waitForTimeout(200);
@@ -4303,7 +4308,7 @@ try {
           mas: !document.getElementById('h-cambia').hidden, abierto: document.getElementById('h-cambia').open, lineas: [...document.querySelectorAll('#hc-lineas > span')].map((x) => `${x.className}:${x.textContent}`),
           guardado: localStorage.getItem('libro.hoja.cambia') }));
         let h = await hoja();
-        ok(h.resp === '' && /^Escribe los sats que recibiste/.test(h.uno) && !h.mas && h.pie === null, '18·respuesta: sin sats, la ayuda de siempre y nada plegado');
+        ok(h.resp === '' && /^Dólares al precio del día\./.test(h.uno) && !h.mas && h.pie === null, '18·respuesta: sin sats, la ayuda conserva el precio de referencia y nada plegado');
         ok(!/son ≈/.test(h.uno) && /Hoy \$1 = [\d,]+ sats\.$/.test(h.uno) && await p.locator('#h-habitual').isVisible(), '18·respuesta: con «Compra de siempre» a la vista, la ayuda no repite su cifra');
         await p.fill('#h-sats', '30000'); await p.waitForTimeout(300);
         h = await hoja();
@@ -9534,7 +9539,7 @@ try {
           const titulos = ['#t-tramo', '#t-res-med', '#t-capsulas', '.rep-const h3'].map((s) => document.querySelector(s)).filter(v).map((e) => { const c = getComputedStyle(e); return `${c.fontSize} ${c.fontFamily.split(',')[0]}`; });
           return { tarjetas: [...new Set(tarjetas)], titulos: [...new Set(titulos)], tramo: document.getElementById('t-tramo').tagName + ':' + document.getElementById('t-tramo').innerText };
         });
-        eq(t.tarjetas, [`20px ${w < 380 ? '16px 16px' : '20px 20px'}`], `64·310 ${w}: todas las tarjetas del Resumen con el mismo radio y relleno`);
+        eq(t.tarjetas, [`24px ${w < 380 ? '16px 16px' : '20px 20px'}`], `64·310 ${w}: todas las tarjetas del Resumen con el mismo radio y relleno`);
         ok(t.titulos.length === 1 && /^20px /.test(t.titulos[0]) && /Fraunces/i.test(t.titulos[0]), `64·310 ${w}: y el mismo título, Fraunces de 20 px (${JSON.stringify(t.titulos)})`);
         eq(t.tramo, 'H2:Próxima etapa', `64·310 ${w}: «Próxima etapa» es el título a la vista de su tarjeta`);
         // 312 · sin traslados, «Dónde están tus sats» es un renglón con su h2 para el índice
@@ -10400,6 +10405,27 @@ try {
         await d2.p.evaluate(() => window.dispatchEvent(new CustomEvent('libro:red', { detail: { estado: 'bien' } })));
         await d2.ctx.close();
       }
+      // En «Todo junto» la barra se oculta y el botón se mueve con la página.
+      {
+        const { p, ctx } = await entrar(navegador, srv, ADMIN, { hora: 10, viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
+        await cerrar(p);
+        await p.evaluate(async () => {
+          scrollTo(0, 0);
+          const { avisar } = await import(document.querySelector('link[href^="/avisar.js"]').href);
+          avisar('');
+          avisar(window.libroCielo.fraseDelFoco('2026-12-12'), null, true, { ms: 6000, efemeride: true });
+        });
+        await p.waitForSelector('#aviso[data-efemeride]:visible', { timeout: 5000 });
+        const pos = await p.evaluate(() => {
+          const b = document.getElementById('anotar'), r = b.getBoundingClientRect(), a = document.getElementById('aviso').getBoundingClientRect();
+          return { alto: innerHeight, boton: r.top, aviso: a.bottom, libre: b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) };
+        });
+        ok(pos.libre && pos.boton < pos.alto && pos.aviso + 8 <= pos.boton, `69·todo junto: el aviso deja libre «Anotar compra» a 1280 px (${JSON.stringify(pos)})`);
+        await p.evaluate(() => scrollTo(0, 250));
+        await p.waitForFunction(() => Math.abs(innerHeight - document.getElementById('aviso').getBoundingClientRect().bottom - 32) < 1, null, { timeout: 3000 });
+        ok(await p.isVisible('#aviso'), '69·todo junto: al bajar, el aviso recupera su margen');
+        await ctx.close();
+      }
       // ---- (4) Mientras cargan las compras, `html[data-carga]` (el farolero da pasitos); al llegar, se quita
       {
         const c4 = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } });
@@ -10462,9 +10488,17 @@ try {
       for (let k = 0; k < 3 && await v.p.locator('dialog[open]').count(); k++) { await v.p.keyboard.press('Escape'); await v.p.waitForTimeout(400); }
       await v.p.waitForFunction(() => 'invita' in document.getElementById('pestanas').dataset, null, { timeout: 10_000 });
       await v.p.waitForTimeout(900);
-      const inv = await v.p.evaluate(() => {
-        const n = document.getElementById('pestanas'), o = n.querySelector('.pe-oso-invita svg').getBoundingClientRect(), a = document.getElementById('anotar').getBoundingClientRect(), nr = n.getBoundingClientRect();
-        const pisa = (r) => o.left < r.right - 1 && o.right > r.left + 1 && o.top < r.bottom - 1 && o.bottom > r.top + 1;
+      const inv = await v.p.evaluate(async () => {
+        const n = document.getElementById('pestanas'), svg = n.querySelector('.pe-oso-invita svg');
+        // El SVG sigue detrás de la barra. La intersección incluye el recorte
+        // del padre, así comprobamos la parte que puede tapar un control.
+        const vista = await new Promise((fin) => new IntersectionObserver(([entrada], obs) => {
+          obs.disconnect();
+          fin(entrada.intersectionRect);
+        }).observe(svg));
+        const o = svg.getBoundingClientRect(), a = document.getElementById('anotar').getBoundingClientRect(), nr = n.getBoundingClientRect();
+        const pisa = (r) => vista.left < r.right - 1 && vista.right > r.left + 1 && vista.top < r.bottom - 1 && vista.bottom > r.top + 1;
+        if (vista.width < 38 || vista.height < 20 || vista.bottom > nr.top + 1) throw new Error(`Recorte del farolero fuera de la barra: ${JSON.stringify(vista)}`);
         return { otro: getComputedStyle(n.querySelector('.pe-oso-farolero')).display, alto: Math.round(o.height), junto: Math.round(a.left - o.right), sobreDock: Math.round(o.bottom - nr.top), dentro: o.left >= 0,
           pisaBotones: [...n.querySelectorAll('button .pe-ico, button .pe-txt')].some((e) => pisa(e.getBoundingClientRect())), pisaCifras: ['saldo', 's-valor', 'precio'].some((id) => { const e = document.getElementById(id); return e && pisa(e.getBoundingClientRect()); }) };
       });
@@ -10579,7 +10613,7 @@ try {
       let s = await sel();
       eq([s.ver, s.on, s.nombre], [true, [['Quantfury', 'true'], ['Mi wallet', 'false']], '¿Dónde quedaron los sats?'], 'método: en una compra, las fichas «Quantfury · Mi wallet» con Quantfury por defecto y su pregunta');
       ok(s.alto >= 47.5, `método: cada opción mide 48 px (${s.alto})`);
-      eq(s.ayuda, 'Quantfury: queda en el exchange hasta que lo trasladas.', 'método: la ayuda de Quantfury');
+      eq(s.ayuda, 'En Quantfury hasta el traslado.', 'método: la ayuda de Quantfury');
       const color = await p.$eval('#h-destino [aria-checked="true"]', (b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b).color]);
       const tinta = await p.evaluate(() => [getComputedStyle(document.body).color]);
       ok(color[0] === tinta[0], 'método: lo elegido lleva la píldora de tinta de los selectores');

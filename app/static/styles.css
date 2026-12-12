@@ -1039,6 +1039,7 @@ dialog p { margin: 8px 0 18px; color: var(--txt2); font-variant-numeric: tabular
   background: var(--txt); color: var(--fondo); font-weight: 600;
 }
 .aviso .enlace { color: inherit; min-height: var(--toque); }
+.aviso[data-efemeride] { pointer-events: none; }
 /* (Campamento 69) Lo recién anotado llega sellado: el oso del libro, a la izquierda del aviso, con su sello de lacre y la huella. El
    lacre cae y se asienta (una vez, solo `transform` y `opacity`); con «ninguno», ya puesto. Decorativo. */
 .aviso-sello:not([hidden]) { display: block; flex: none; align-self: flex-end; margin: -18px 0 -4px -8px; pointer-events: none; }
