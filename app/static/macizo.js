@@ -245,6 +245,11 @@ function laderas(c, geo, p, seco, flor, noche) {
   }
   if (geo.quebrada) barranco(c, geo.quebrada, p, seco, foresta);
   c.restore();
+  // Solo las copas anchas del centro del bosque sirven de posadero.
+  // La fauna reutiliza estas coordenadas en lugar de volver a medir el SVG.
+  return arboles.filter(({ tipo, x, y, tam }) => tipo >= 5 && tam > k * 19
+    && x > 0.08 * geo.W && x < 0.92 * geo.W && y > sy + 0.56 * h && y < sy + 0.84 * h)
+    .map(({ x, y, tam }) => ({ x, y: y - 0.8 * tam }));
 }
 
 // La textura usa el mismo sistema de coordenadas que el SVG. La nieve que
@@ -256,5 +261,5 @@ export function pintarMacizo(c, geo, cielo, epoca, flor) {
   const h = H - sy, w = Math.min(h, W * 0.46);
   estribacion(c, sx - w * 0.34, sy + h * 0.25, w * 0.28, h * 0.29, -1, p, rnd);
   estribacion(c, sx + w * 0.35, sy + h * 0.23, w * 0.32, h * 0.35, 1, p, rnd);
-  laderas(c, geo, p, epoca === 'seca', flor, cielo === 'noche' || cielo === 'atardecer');
+  return laderas(c, geo, p, epoca === 'seca', flor, cielo === 'noche' || cielo === 'atardecer');
 }

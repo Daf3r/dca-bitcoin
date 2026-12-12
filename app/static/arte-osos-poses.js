@@ -11,12 +11,10 @@
 // (`cumple`: es un dato de la familia, no el calendario).
 import { PARTES } from './arte-osos.js';
 
-const { arco, elipse, canto, CAB, PIEZAS, CARA, ROPA, BUFANDA, GORRO } = PARTES;
+const { arco, elipse, canto, CAB, PIEZAS, CARA, interior, ROPA, BUFANDA, GORRO } = PARTES;
 const f1 = (n) => n.toFixed(1);
 const RAD = Math.PI / 180;
 const ESCALA = { grande: 1, chico: 0.7, mameluco: 0.84 };
-// Las piezas de PIEZAS que son de la cabeza (giran con ella): la orejita en sombra, la cabeza en sombra y en luz, su canto y la otra orejita.
-const DE_CABEZA = new Set([2, 3, 5, 6, 8]);
 const CUELLO = [0, -8.4];
 const girar = (pts, ang, [cx, cy] = CUELLO) => { const c = Math.cos(ang * RAD), s = Math.sin(ang * RAD); return pts.map(([x, y]) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]); };
 const mover = (pts, dx, dy) => pts.map(([x, y]) => [x + dx, y + dy]);
@@ -58,8 +56,10 @@ function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true
   const pl = { aparte: {} };
   const add = (tono, pts, a = pl) => sumar(a, tono, pts);
   const cab = (pts) => (cabeza ? girar(pts, cabeza) : pts);
+  // Orejas, mejillas y almohadillas cambian con la postura. Las orejas
+  // acompañan el giro de cabeza y los pies se quedan en el suelo.
   CARA.hocico.slice(3).forEach((pts) => add('hocico', pts[0][1] < -10 ? cab(pts) : pts));
-  PIEZAS.forEach(([tono, pts], i) => add(tono, DE_CABEZA.has(i) ? cab(pts) : pts));
+  for (const [tono, pts, gira] of PIEZAS) add(tono, gira ? cab(pts) : pts);
   for (const [tono, pts] of ROPA[quien] || []) add(tono, pts);
   if (quien !== 'grande') for (const pts of BUFANDA) add('bufanda', pts); // el grande no: ya lleva su cinta
   // Brazos: el iluminado en luz con su canto; el de la sombra, en el tono medio (en el de sombra se fundía con la media luna de la cabeza
@@ -69,7 +69,10 @@ function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true
     const dest = aparte ? pl.aparte : pl;
     add(lado === 'luz' ? 'luz' : 'medio', capsula(de, a, r), dest);
     if (lado === 'luz') add('medio', cantoBrazo(de, a, r, a[0] < de[0] ? -1 : 1), dest);
-    add('hocico', elipse(a[0], a[1], r * 1.08, r, 9), dest);
+    if (a[1] < -10) {
+      add('hocico', elipse(a[0], a[1] + 0.33, r * 0.54, r * 0.44, 12), dest);
+      for (const i of [-1, 0, 1]) add('hocico', elipse(a[0] + i * r * 0.52, a[1] - r * (i ? 0.35 : 0.57), r * 0.2, r * 0.23, 8), dest);
+    } else add('hocico', elipse(a[0], a[1], r * 1.08, r, 12), dest);
   }
   add('hocico', cab(HOCICO));
   if (manitas && !brazos.length) for (const m of MANITAS) add('hocico', m);
@@ -77,6 +80,10 @@ function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true
   for (const curva of CARA.rasgos.slice(5)) add('rasgos', cab(curva));
   if (ojos === 'abiertos' || ojos === 'abajo') for (const o of OJOS) add('ojos', cab(ojos === 'abajo' ? mover(o, 0, 0.7) : o));
   else for (const o of ojosCerrados(ojos === 'feliz')) add('ojos-cerrados', cab(o));
+  if (quien === 'grande' && ojos === 'abiertos') {
+    const cejas = [canto(-3.08, -14.62, 1.14, 0.73, 195, 302, 0.35, 7), canto(3.93, -14.74, 1, 0.64, 232, 338, 0.31, 7)];
+    for (const c of cejas) add('ojos', cab(c));
+  }
   // De madrugada, los que están despiertos cierran los ojos (el CSS cambia unos por otros) y les salen dos zetas.
   if (sueno && (ojos === 'abiertos' || ojos === 'abajo')) { for (const o of ojosCerrados(false)) add('ojos-zz', cab(o)); add('zz', zeta(7.2, -17.2, 2.2)); add('zz', zeta(9.9, -20.8, 2.8)); }
   if (cumple && quien === 'grande') add('gorro', cab(GORRO));
@@ -227,8 +234,8 @@ export function pose(nombre, { tam = 96, cumple = false, plantar = true } = {}) 
 export function teleferico({ tam = 78 } = {}) {
   const cabeza = (quien, x, y, s) => {
     const pl = {};
-    PIEZAS.forEach(([tono, pts], i) => { if (DE_CABEZA.has(i)) sumar(pl, tono, pts); });
-    sumar(pl, 'hocico', HOCICO); sumar(pl, 'rasgos', NARIZ, ...CARA.rasgos.slice(5)); sumar(pl, 'ojos', ...OJOS); sumar(pl, 'ojos-zz', ...ojosCerrados(false));
+    for (const [tono, pts, gira] of PIEZAS) if (gira) sumar(pl, tono, pts);
+    sumar(pl, 'hocico', HOCICO, ...interior); sumar(pl, 'rasgos', NARIZ, ...CARA.rasgos.slice(5)); sumar(pl, 'ojos', ...OJOS); sumar(pl, 'ojos-zz', ...ojosCerrados(false));
     return grupo(quien, pl, x, y, s);
   };
   const ventana = [[-12.4, -10.6], [12.4, -10.6], [12.4, -1.6], [-12.4, -1.6]];

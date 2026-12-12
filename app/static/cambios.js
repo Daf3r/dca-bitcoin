@@ -10,6 +10,16 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-familia',
+    items: [
+      'Los osos de la cumbre y del pueblo estrenan caras, sonrisas y ropa.',
+      'En «Próxima etapa» un osito con mochila te muestra cuánto llevas recorrido hasta el siguiente refugio.',
+      'El panadero pedalea entre casas con persianas y macetas en las ventanas.',
+      'Dos cascadas bajan de la nieve al lago y en invierno llevan más agua.',
+      'Con todos los efectos y aceleración gráfica, busca el tren, el torogoz entre las ramas y las luciérnagas de la noche.',
+    ],
+  },
+  {
     id: '2026-12-cuenca',
     items: [
       'Dos cascadas bajan de la nieve al lago. En invierno llevan más agua.',
@@ -467,15 +477,6 @@ export const CAMBIOS = [
       'En «Movimientos», al elegir una etiqueta en «Fechas y orden», el renglón de arriba de la lista dice además cuántos sats suman esos movimientos: «12 de 140 movimientos · 310,000 sats comprados».',
       'Si con esa etiqueta también hay ventas o gastos, los cuenta aparte y da el neto: «neto +290,000 sats (310,000 comprados, 20,000 vendidos)».',
       'Solo suma lo que se ve con los filtros de ese momento; el saldo de arriba sigue siendo el de todo el libro.',
-    ],
-  },
-  {
-    id: '2026-12-c',
-    items: [
-      'Un día como hoy en que el libro llegó a un campamento o a una etapa, hace uno o más años, el saludo lo recuerda y el Diario lo cuenta al empezar «Hace un año».',
-      'En «Tu historia» está la película del ascenso: en quince segundos, el camino del libro desde la primera compra hasta hoy, sobre la montaña de hoy.',
-      'Mientras corre, arriba se ve el saldo de cada día; los faroles de los campamentos se encienden al pasarlos y el bosque crece con las compras.',
-      'Con el deslizador se va a cualquier día. Y en la línea de «Tu historia», cada etapa con fecha tiene «Ver ese día», que abre la película detenida ahí.',
     ],
   },
 ];

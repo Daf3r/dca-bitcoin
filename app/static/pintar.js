@@ -9,6 +9,7 @@ import { peliculaAbierta } from './pelicula.js';
 import { pintarTV } from './tv.js';
 import { dual, miniLinea, pegado } from './cifras.js';
 import { dibujarMontana, subir } from './montana.js';
+import { pose } from './arte-osos-poses.js';
 import { enFiesta, terminarFiesta } from './fiesta.js';
 import { chocolateHoy, farolEncendido } from './celebracion.js';
 import { pintarOdometro } from './odometro.js';
@@ -447,11 +448,14 @@ export function pintarMontana(animar, desde, festejo = null) {
   // La subida y su celebración no se cortan (39b: la de 1 BTC dura unos 9 s después de llegar).
   // (59) Y la fiesta del hito, si la hay (hasta 24 s después de llegar).
   const fiestaMs = festejo?.fiesta && f?.etapa === festejo.fiesta.meta ? MS_FIESTA[escalaFiesta(f.etapa)] : 0;
-  ocupadaHasta = performance.now() + (inicio !== R.sats ? ms : 0) + Math.max(f?.nivel === 'epico' ? 11_000 : f ? 7000 : 0, fiestaMs);
+  // Con movimiento reducido subir() coloca el saldo de inmediato. Si el
+  // precio llega después, la cumbre ya puede ceder sitio al nuevo renglón.
+  ocupadaHasta = performance.now() + (inicio !== R.sats && !reducido() ? ms : 0) + Math.max(f?.nivel === 'epico' ? 11_000 : f ? 7000 : 0, fiestaMs);
   if (inicio !== R.sats) subir(inicio, R.sats, ms, f, animar);
 }
-// (Campamento 20) Si el bloque del saldo crece después de dibujar la montaña (llega el precio y «ya realizaste» baja a su renglón, otra
-// letra…), la cumbre quedaría bajo el texto: se redibuja, cuando acaba la subida si estaba subiendo. Si encoge no hace falta.
+// (Campamento 20) Cuando llegan el precio o la fuente el saldo puede crecer
+// o encoger 4 px. El sendero debe acabar en el mismo sitio aunque lleguen
+// en otro orden. Se tolera el redondeo y se respeta la subida en curso.
 let techoDibujado = 0, ocupadaHasta = 0, redibujo = 0;
 /** Dónde acaba el bloque del saldo, sin la deriva de la tele (campamento D: se corre ±12 px y eso no debe redibujar la montaña). */
 function bajoSaldo() {
@@ -462,10 +466,10 @@ export function ocuparEscena(ms) { ocupadaHasta = Math.max(ocupadaHasta, perform
 new ResizeObserver(() => {
   if (!S.cargado || !anchoMontana) return;
   const techo = bajoSaldo() - $('montana').getBoundingClientRect().top;
-  if (techo <= techoDibujado + 4) return;
+  if (Math.abs(techo - techoDibujado) <= 2) return;
   clearTimeout(redibujo);
   redibujo = setTimeout(() => pintarMontana(false), Math.max(0, ocupadaHasta - performance.now()));
-}).observe(document.querySelector('.saldo'));
+}).observe(document.querySelector('.saldo'), { box: 'border-box' });
 new ResizeObserver(() => {
   // Se redibuja si cambia el ancho **o el alto** (una barra del navegador que aparece, las herramientas de desarrollo, un cambio de
   // ventana): el SVG se dibuja a la medida de la caja y, si solo cambiara el alto, se vería cortado y con una franja de cielo.
@@ -475,6 +479,12 @@ new ResizeObserver(() => {
 
 /** Avance de 0 a 1 entre la etapa anterior y la siguiente. */
 export const progresoEtapa = () => (R.sats - R.etapaPrev) / (R.etapa - R.etapaPrev);
+
+// El resumen suele quedar debajo del primer pliegue o en otra pestaña.
+// Solo se anima la miniatura mientras está a la vista.
+new IntersectionObserver(([entrada]) => {
+  entrada.target.toggleAttribute('data-visible', entrada.isIntersecting);
+}).observe(document.querySelector('.tr-valle'));
 
 function pintarTramo() {
   $('tramo').hidden = !S.cargado || (S.errorCarga && !R.n);
@@ -495,6 +505,12 @@ function pintarTramo() {
   if (!$('t-pasos').hidden) {
     if (esc.children.length !== tr.pasos.length) esc.replaceChildren(...tr.pasos.map(() => document.createElement('i')));
     esc.style.setProperty('--n', String(tr.pasos.length));
+    const viajero = $('t-viajero');
+    if (!viajero.firstChild) viajero.innerHTML = pose('mochila', { tam: 46, plantar: false });
+    // La escala reparte el espacio entre etapas por igual. El hueco de
+    // separación cuenta solo al terminar una etapa, nunca dentro de ella.
+    viajero.style.setProperty('--pos', String((tr.hechas + p) / tr.pasos.length));
+    viajero.style.setProperty('--fraccion', String(p));
     [...esc.children].forEach((el, i) => { el.className = i < tr.hechas ? 'hecha' : i === tr.hechas ? 'sig' : ''; el.style.setProperty('--p', i === tr.hechas ? p.toFixed(3) : '0'); });
     pegado($('t-pasos-t'), `Etapa ${tr.hechas + 1} de ${tr.pasos.length} del tramo de ${nombreHito(tr.desde)} a ${nombreHito(tr.hasta)}${tr.hasta >= 1e8 ? '' : ' sats'}`);
   }

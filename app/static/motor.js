@@ -101,19 +101,20 @@ function sincronizar() {
     return;
   }
   try {
-    const { cielo, epoca, flor, navidad } = raiz.dataset;
+    const { cielo, epoca, flor, navidad, lluvia, turno } = raiz.dataset;
+    const silencio = turno === 'ss-silencio' || turno === 'd-velitas';
     // La coronación nevada es SVG. El lienzo empieza justo por encima del
     // rellano para que nunca se abra una junta al redondear a píxeles.
     const techo = Math.max(0, Math.floor(sy) - 5);
     const alto = H - techo;
     const escala = Math.min(devicePixelRatio, 1.5, 4096 / Math.max(W, H), Math.sqrt(1500000 / (W * alto)));
-    const clave = [W, H, techo, escala, cielo, epoca, flor, navidad != null, geo.silueta, geo.quebrada?.pts].join('/');
+    const clave = [W, H, techo, escala, cielo, epoca, flor, navidad != null, lluvia != null, silencio, geo.silueta, geo.quebrada?.pts].join('/');
     if (clave !== motor.firma) {
       motor.canvas.style.height = `${alto}px`;
       motor.renderer.resize(W, alto, escala);
       motor.escena?.destruir();
       motor.escena = null;
-      motor.escena = pintarSierra(motor.pixi, { geo, techo, escala, cielo, epoca, flor, navidad: navidad != null });
+      motor.escena = pintarSierra(motor.pixi, { geo, techo, escala, cielo, epoca, flor, navidad: navidad != null, lluvia: lluvia != null, silencio });
       motor.firma = clave;
     }
     if (!motor.canvas.isConnected) media.before(motor.canvas);
@@ -128,7 +129,7 @@ export function montarSierra(host, geo) {
   if (host.id !== 'montana') return;
   if (!vista) {
     const observador = new MutationObserver(sincronizar);
-    observador.observe(raiz, { attributeFilter: ['data-efectos', 'data-cielo', 'data-flor', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-tv'] });
+    observador.observe(raiz, { attributeFilter: ['data-efectos', 'data-cielo', 'data-flor', 'data-lluvia', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-tv'] });
     const escena = host.closest('.escena');
     if (escena) observador.observe(escena, { attributeFilter: ['data-desliza'] });
     document.addEventListener('visibilitychange', sincronizar);

@@ -129,33 +129,35 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 
 ### Campamento 77
 
-- [ ] 86 · Guía de personajes
-- [ ] 87 · Cabezas redondeadas
-- [ ] 88 · Orejas con volumen
-- [ ] 89 · Hocicos iluminados
-- [ ] 90 · Mejillas
-- [ ] 91 · Ojos y reflejos
-- [ ] 92 · Parpadeos
-- [ ] 93 · Cejas
-- [ ] 94 · Brazos
-- [ ] 95 · Almohadillas
-- [ ] 96 · Pelaje
-- [ ] 97 · Sombras
-- [ ] 98 · Ilustración grande
-- [ ] 99 · Detalle a escala diminuta
+- [x] 86 · Guía de personajes
+- [x] 87 · Cabezas redondeadas
+- [x] 88 · Orejas con volumen
+- [x] 89 · Hocicos iluminados
+- [x] 90 · Mejillas
+- [x] 91 · Ojos y reflejos
+- [x] 92 · Parpadeos
+- [x] 93 · Cejas
+- [x] 94 · Brazos
+- [x] 95 · Almohadillas
+- [x] 96 · Pelaje
+- [x] 97 · Sombras
+- [x] 98 · Ilustración grande
+- [x] 99 · Detalle a escala diminuta
 - [ ] 100 · Siluetas propias
-- [ ] 101 · Accesorios
-- [ ] 102 · Mochilas y parches
+- [x] 101 · Accesorios
+- [x] 102 · Mochilas y parches
 - [ ] 103 · Bufandas
 - [ ] 104 · Gorros
 - [ ] 105 · Impermeables
 - [ ] 106 · Botas
 - [ ] 107 · Ropa de fiesta
 - [ ] 108 · Nieve sobre pelo
-- [ ] 109 · Expresiones
-- [ ] 110 · Coherencia entre cumbre, pueblo y libro
+- [x] 109 · Expresiones
+- [x] 110 · Coherencia entre cumbre, pueblo y libro
 
 ### Campamento 78
+
+- [x] Marcha articulada y pedaleo del panadero en la calle
 
 - [ ] 111 · Respiración
 - [ ] 112 · Orejas
@@ -185,16 +187,16 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 
 ### Campamento 79
 
-- [ ] 136 · Casas
-- [ ] 137 · Fachadas locales
-- [ ] 138 · Tejas
+- [x] 136 · Casas
+- [x] 137 · Fachadas locales
+- [x] 138 · Tejas
 - [ ] 139 · Patios
 - [ ] 140 · Balcones
-- [ ] 141 · Puertas
+- [x] 141 · Puertas
 - [ ] 142 · Cortinas
-- [ ] 143 · Ventanas
-- [ ] 144 · Chimeneas
-- [ ] 145 · Iglesia y campanario
+- [x] 143 · Ventanas
+- [x] 144 · Chimeneas
+- [x] 145 · Iglesia y campanario
 - [ ] 146 · Fuente
 - [ ] 147 · Bancas
 - [ ] 148 · Pupusería
@@ -208,16 +210,18 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 
 ### Campamento 80
 
-- [ ] 156 · Mariposas
+Primeras visitas a las copas del bosque en la versión acelerada. Falta ampliar la fauna y sus rutinas en la versión ligera.
+
+- [x] 156 · Mariposas
 - [ ] 157 · Colibríes
-- [ ] 158 · Torogoces
+- [x] 158 · Torogoces
 - [ ] 159 · Bandadas
 - [ ] 160 · Ardillas
 - [ ] 161 · Conejos
 - [ ] 162 · Venados
 - [ ] 163 · Búhos
 - [ ] 164 · Ranas
-- [ ] 165 · Luciérnagas
+- [x] 165 · Luciérnagas
 - [ ] 166 · Abejas
 - [ ] 167 · Perros
 - [ ] 168 · Gatos
@@ -266,6 +270,8 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 - [ ] 205 · Halving por bloque real
 
 ### Campamento 83
+
+- [x] Mapa del tramo en «Próxima etapa», con refugio y posición calculada a partir de las etapas y los sats
 
 - [ ] 206 · Metas personales y familiares
 - [ ] 207 · Montañas secundarias
@@ -337,7 +343,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 - E8 · Viajeros, globo, venados, estrellas fugaces, arcoíris, expedición nocturna y cabaña oculta.
 - N1 · 72. Comparador técnico para encuadrar el mismo paisaje con SVG y WebGL, usando la misma hora y tamaño.
 - N2 · 75. Semillero anual donde también puedan brotar plantas por aniversarios, sin exigir más compras.
-- N3 · 82. Calendario de ensayo con fechas simuladas únicamente en pruebas.
+- [x] N3 · 82. [Calendario de ensayo](campamentos/77-familia-y-mapa.md#ensayo-del-calendario-n3) con fechas simuladas únicamente en pruebas.
 - N4 · 84. Postales exportables sin saldos, nombres ni fechas privadas por defecto.
 - N5 · 88. Prueba de resistencia que repita cambios de cuenta, tamaño y hora para detectar acumulación de texturas.
 
@@ -368,5 +374,6 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 11 dic 2026 · Plan inicial. El prototipo anterior vive en `edc06d2`. Siguiente entrega, campamentos 72 y 73.
 - Campamento 72 · Primera entrega implementada. Carga local diferida, pausa al desplazarse, cambio de preferencias, recuperación SVG por pérdida de contexto y comparación N1. Ver [cómo probar](campamentos/72-motor-y-sierra.md). Se verificaron 13 comprobaciones del motor en Chromium, 21 de entrada, 1,644 de API y el recorte. Pendiente medir con GPU física y Safari.
 - Campamento 73 · En curso. Embalse, tres cordilleras, dos pinares, reflejos y tren E2 con viaducto, pasajeros, vapor, túnel y adornos de diciembre. Se probó el encuadre en teléfono y escritorio. Faltan barrancos, fumarola, sombras, caminos y el resto del inventario. La salida por bloque real queda como propuesta.
-
 - Campamentos 73–76 · La primera versión del macizo, los pinares, la fumarola, el río y los reflejos ya se puede comparar en [la misma cuenta](campamentos/72-motor-y-sierra.md#macizo-árboles-y-agua--74-a-76). Se verificaron siete encuadres entre 320 y 1440 px, lluvias y Navidad, 19 comprobaciones del motor y 42 de la vida del valle. Por revisar los distintos hitos, el encuadre ultrapanorámico, la evolución de cada árbol de compra, la fauna, las ondas al tocar y el rendimiento en dispositivos físicos. Los números marcados tienen una primera versión visible. Ningún bloque se da por cerrado hasta superar su prueba de salida.
+- Campamentos 77–80 y avance del 83 · [Familia, calle, fauna y mapa del tramo](campamentos/77-familia-y-mapa.md). Se redibujaron los tres peluches, el viajero y los vecinos. Dos patas alternan el paso. El panadero pedalea y las fachadas tienen contraventanas y jardineras. El torogoz vuela entre copas reales del macizo. La posición en el mapa usa la misma escala del tramo que la barra.
+- Próximo recorrido · Completar los gestos de la familia y las rutinas de lluvia. Probar el refugio de la plaza y la ampliación de las fachadas sin perder la lectura en 320 px. Continúan pendientes la revisión en teléfonos físicos, el ciclo de fechas y la batería completa del 88.

@@ -187,7 +187,102 @@ function portal(ctx, p, noche, k) {
   }
 }
 
-export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, navidad }) {
+// Los dos posaderos pertenecen al mismo macizo. Diez segundos en cada
+// rama y cuatro de viaje. La tangente horizontal se anula al aterrizar.
+export function vuelo(t, a, b, alto) {
+  const fase = t % 28, ida = fase < 14, tiempo = fase % 14;
+  const origen = ida ? a : b, fin = ida ? b : a;
+  const u = Math.max(0, (tiempo - 10) / 4), arco = Math.sin(Math.PI * u);
+  const s = u * u * (3 - 2 * u);
+  return {
+    x: origen.x + (fin.x - origen.x) * s,
+    y: origen.y + (fin.y - origen.y) * s - arco * arco * alto,
+    sentido: ida ? 1 : -1, aire: arco,
+  };
+}
+
+// Torogoz de perfil. Ceja turquesa, antifaz, pecho canela y las dos
+// raquetas azules al final de las plumas centrales de la cola.
+function torogoz(ctx) {
+  for (const dy of [0, 3.3]) {
+    curva(ctx, '#182938', [[21, 12], [14, 18 + dy], [3, 23 + dy], [2, 22 + dy]]);
+    curva(ctx, '#152332', [[8, 20 + dy], [6, 23 + dy], [0, 24 + dy], [1, 21 + dy]]);
+    curva(ctx, '#29c5dd', [[8, 20 + dy], [4, 22.3 + dy], [1, 21 + dy]]);
+  }
+  curva(ctx, '#163341', [[18, 13], [25, 14], [19, 17], [12, 19]]);
+  circulo(ctx, '#392636', 23, 10.5, 7);
+  circulo(ctx, '#ed9435', 23.5, 10.4, 6.3);
+  curva(ctx, '#122533', [[25, 9], [28, 10], [26.8, 13], [25, 12]]);
+  circulo(ctx, '#104644', 26.2, 6, 5.9);
+  curva(ctx, '#192737', [[21, 5], [29, 2.7], [32, 5], [37, 7.8], [30, 7.1], [22, 9]]);
+  curva(ctx, '#37eef4', [[17, 5], [24, 1], [30, 1.7], [31, 3.2], [25, 3]]);
+  curva(ctx, '#a4edf8', [[23, 8], [29, 6.6], [30, 8.6], [24, 9.4]]);
+  circulo(ctx, '#fff9cd', 28.3, 4.65, 0.87);
+}
+
+function habitantes({ ramas, pieza, raiz, k, noche, lluvia, flor }) {
+  if (!ramas.length || lluvia) return () => {};
+  const sitios = [...ramas].sort((a, b) => a.x - b.x);
+  const n = sitios.length, a = sitios[Math.floor(n * 0.12)], b = sitios[Math.floor(n * 0.88)];
+  const luz = noche ? '#ffea83' : flor ? '#ffbc46' : '#a8ebf3';
+  const puntos = Array.from({ length: Math.min(n, noche ? 5 : 2) }, (_, j) => {
+    const figura = pieza(16, 16, (ctx) => {
+      if (noche) {
+        const halo = ctx.createRadialGradient(8, 8, 0.5, 8, 8, 8);
+        halo.addColorStop(0, '#ffe967f2');
+        halo.addColorStop(1, '#ffb50000');
+        circulo(ctx, halo, 8, 8, 8);
+        circulo(ctx, '#fffbb7', 8, 8, 1.25);
+      } else {
+        for (const signo of [-1, 1]) {
+          ctx.save();
+          ctx.translate(8, 8);
+          ctx.scale(signo, 1);
+          curva(ctx, '#152537', [[0, 0], [2, -5], [7, -6], [6, 0], [4, 1], [5, 3], [2, 5], [0, 3]]);
+          curva(ctx, luz, [[0, 1], [3, -4], [6, -5], [5, -0.5]]);
+          circulo(ctx, '#ffdf78', 2.5, 2, 1.55);
+          ctx.restore();
+        }
+      }
+    }, 2, raiz);
+    figura.anchor.set(0.5);
+    return { figura, rama: sitios[Math.floor(n * ((j * 0.37 + 0.28) % 1))] };
+  });
+  const tam = Math.max(0.55, k * 0.71);
+  let pajaro, ala;
+  if (!noche && b.x - a.x > 55 * k) {
+    pajaro = pieza(38, 28, torogoz, 2, raiz);
+    pajaro.pivot.set(46, 34);
+    ala = pieza(21, 13, (ctx) => {
+      curva(ctx, '#093741', [[1, 9], [14, 1], [19, 2], [21, 6], [14, 11], [6, 12]]);
+      curva(ctx, '#108671', [[2, 9], [14, 1], [18, 3], [11, 8]]);
+      curva(ctx, '#31bcb2', [[8, 6], [15, 1.7], [17, 2.4], [12, 5]]);
+      curva(ctx, '#357fe3', [[1, 9], [13, 7], [9, 9], [3, 10]]);
+    }, 2, raiz);
+    ala.pivot.set(38, 10);
+  }
+  return (t) => {
+    if (pajaro) {
+      const q = vuelo(t, a, b, Math.min(54 * k, (b.x - a.x) * 0.27));
+      pajaro.position.set(q.x, q.y);
+      pajaro.scale.set(q.sentido * tam / 2, tam / 2);
+      pajaro.rotation = q.sentido * (0.045 * Math.sin(t * 3) + 0.19 * q.aire);
+      ala.position.set(q.x - q.sentido * 1.4 * tam, q.y - 7.2 * tam);
+      ala.scale.set(q.sentido * tam / 2, tam / 2);
+      ala.rotation = pajaro.rotation + q.sentido * q.aire * (0.75 + Math.sin(t * 26) * 0.82);
+    }
+    puntos.forEach(({ figura, rama }, j) => {
+      const u = t + j * 2.48;
+      figura.x = rama.x + k * (Math.sin(u * 1.6) * 15 + Math.cos(u * 2.5) * 5);
+      figura.y = rama.y - k * (10 + Math.sin(u * 1.14) * 8 + Math.cos(u * 4.1) * 3.6);
+      figura.rotation = Math.cos(u * 2.4) * 0.48;
+      figura.alpha = noche ? 0.48 + Math.sin(u * 2.2) * 0.44 : 1;
+      figura.scale.set(noche ? tam * 0.65 : tam * (0.4 + Math.sin(u * 16) * 0.25), tam * 0.6);
+    });
+  };
+}
+
+export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, navidad, lluvia, silencio }) {
   const { W, H, horizonte, izq } = geo;
   const raiz = new pixi.Container();
   raiz.y = -techo;
@@ -302,13 +397,17 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     loma.y = y0 + loma.pivot.y;
     pinares.push(loma);
   }
+  let ramas;
   const monte = pieza(W, H - techo, (ctx) => {
     ctx.translate(0, -techo);
-    pintarMacizo(ctx, geo, cielo, epoca, flor);
+    ramas = pintarMacizo(ctx, geo, cielo, epoca, flor);
   }, escala, raiz);
   monte.y = techo;
+  // El Jueves y Viernes Santo y las velitas de Difuntos tienen su propio ritmo.
+  const animarBosque = silencio ? null : habitantes({ ramas, pieza, raiz, k, noche, lluvia: lluvia && cielo !== 'noche', flor });
 
   function mover(t, deriva) {
+    animarBosque?.(t);
     sierra.x = W / 2 + Math.min(1, W / 600) * deriva;
     ondas.resources.agua.uniforms.uTiempo = t;
     const viento = Math.sin(t * 0.72) * 0.012 + Math.sin(t * 1.57) * 0.006;
@@ -317,7 +416,7 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     const distancia = ancho + 170 * k;
     const recorrido = (t * k * 30 + ancho * 0.29 + 46 * k) % (distancia + k * 530);
     tren.x = recorrido - 160 * k;
-    tren.visible = recorrido < distancia;
+    tren.visible = !silencio && recorrido < distancia;
     reflejos.x = Math.sin(t * 0.84) * 7;
     reflejos.alpha = 0.32 + Math.sin(t * 1.5) * 0.25;
     humo.forEach((nube, i) => {

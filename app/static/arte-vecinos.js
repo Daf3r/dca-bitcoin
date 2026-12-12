@@ -29,16 +29,23 @@ const cabeza = (dx = 0, dy = 0, ojos = true) => [
   ['pelo', e(dx, CAB.y + dy, CAB.rx, CAB.ry)], ['pelo', e(dx - 1.85, CAB.y + dy - 1.6, 0.74)], ['pelo', e(dx + 1.85, CAB.y + dy - 1.6, 0.74)],
   ['som', luna(dx, CAB.y + dy, CAB.rx, CAB.ry)], ['som', e(dx - 1.85, CAB.y + dy - 1.6, 0.74)],
   ['palma', e(dx - 1.85, CAB.y + dy - 1.6, 0.43)], ['palma', e(dx + 1.85, CAB.y + dy - 1.6, 0.43)],
-  ['palma', e(dx + 0.35, CAB.y + dy + 0.7, 1.23, 0.93)],
-  ['rasgo', p([dx, CAB.y + dy + 0.91], [dx + 0.36, CAB.y + dy + 1.06], [dx + 0.83, CAB.y + dy + 0.89], [dx + 0.37, CAB.y + dy + 1.36])],
-  ['rasgo', e(dx + 0.4, CAB.y + dy + 0.38, 0.6, 0.42)],
-  ...(ojos ? [['rasgo', e(dx - 0.72, CAB.y + dy - 0.5, 0.36, 0.41)], ['rasgo', e(dx + 1.42, CAB.y + dy - 0.5, 0.36, 0.41)]] : []),
+  // Bajo las orejas, los mechones y el hocico se leen a escala de pueblo.
+  ['pelo2', p([dx - 1, dy - 7.82], [dx - 0.46, dy - 8.03], [dx - 0.7, dy - 8.26], [dx - 0.16, dy - 8.14], [dx + 0.15, dy - 8.37], [dx + 0.27, dy - 8.15], [dx + 0.81, dy - 8.23], [dx + 0.62, dy - 7.84])],
+  ['palma', e(dx + 0.25, CAB.y + dy + 0.63, 1.04, 0.82)],
+  ['palma', e(dx - 1.23, CAB.y + dy + 0.27, 0.35, 0.16)], ['palma', e(dx + 1.71, CAB.y + dy + 0.27, 0.35, 0.16)],
+  ['rasgo', p([dx - 0.32, dy - 5.41], [dx + 0.02, dy - 5.15], [dx + 0.28, dy - 5.35], [dx + 0.54, dy - 5.15], [dx + 0.92, dy - 5.41], [dx + 0.63, dy - 4.99], [dx + 0.28, dy - 5.08], [dx - 0.02, dy - 4.99])],
+  ['rasgo', e(dx + 0.28, CAB.y + dy + 0.36, 0.54, 0.43)],
+  ...(ojos ? [['rasgo', e(dx - 0.83, CAB.y + dy - 0.36, 0.37, 0.43)], ['rasgo', e(dx + 1.32, CAB.y + dy - 0.36, 0.37, 0.43)]] : []),
 ];
 // (67b, Fable) La cabeza del osezno: la de siempre y sus dos ojitos, más grandes que los de un adulto para que a su talla (0.62) midan lo
 // mismo en pantalla (sin ellos, junto al disfrazado de diciembre, que sí tiene cara, los demás se veían a medio dibujar). 0 nodos.
 const cabezaCh = () => [...cabeza(0, 0, false), ['rasgo', e(-0.8, CAB.y - 0.5, 0.42)], ['rasgo', e(1.5, CAB.y - 0.5, 0.42)]];
+// El caminante separa las patas del pelaje solo mientras cruza la calle.
+// Los demás siguen en un trazo por tono, incluidas las fotos del ascenso.
+const PATA_I = e(-1.02, -0.3, 0.9, 0.52), PATA_D = e(1.02, -0.3, 0.9, 0.52);
+const PEDAL = e(0.2, -2.3, 0.6, 1.1);
 const cuerpo = () => [
-  ['pelo', e(-1.02, -0.3, 0.9, 0.52)], ['pelo', e(1.02, -0.3, 0.9, 0.52)],
+  ['pelo', PATA_I], ['pelo', PATA_D],
   ['pelo', e(0, -2.5, 1.95, 2.4)], ['som', luna(0, -2.5, 1.95, 2.4, 0.36)],
 ];
 const brazos = (izq = 0, der = 0) => [ // 0 = caído; 1 = arriba
@@ -50,12 +57,20 @@ const brazos = (izq = 0, der = 0) => [ // 0 = caído; 1 = arriba
 const camisa = (r) => [[r, p([-1.1, -4.4], [1.1, -4.4], [2.6, -3.75], [2.62, -2.75], [1.95, -2.85], [1.98, -1.75], [-1.98, -1.75], [-1.95, -2.85], [-2.62, -2.75], [-2.6, -3.75])],
   ['pelo2', p([-1.22, -4.03], [0, -3.68], [1.22, -4.03], [0.85, -3.21], [0, -3.55], [-0.85, -3.21])],
   ['palma', p([0, -2.95], [0.26, -2.68], [0, -2.43], [-0.26, -2.68])]];
-const vestido = (r) => [[r, p([-1.1, -4.4], [1.1, -4.4], [2.05, -3.4], [2.55, -0.75], [-2.55, -0.75], [-2.05, -3.4])]];
-const delantal = () => [['palma', p([-0.95, -3.5], [0.95, -3.5], [1.25, -1.05], [-1.25, -1.05])]];
+const vestido = (r) => [
+  [r, p([-1.1, -4.4], [1.1, -4.4], [2.12, -3.64], [2, -2.71], [2.55, -0.98], [1.04, -0.72], [-0.44, -0.68], [-1.78, -0.76], [-2.55, -0.98], [-2, -2.71], [-2.12, -3.64])],
+  ['pelo2', p([-1.16, -4.14], [0, -3.82], [1.16, -4.14], [0.61, -3.52], [0, -3.59], [-0.61, -3.52])],
+  ...[-2, -1, 0, 1, 2].map((i) => ['palma', e(i * 0.91, -1.14 - Math.abs(i) * 0.08, 0.16)]),
+];
+const delantal = () => [
+  ['palma', p([-0.95, -3.5], [0.95, -3.5], [1.24, -1.4], [0.84, -1.05], [-0.84, -1.05], [-1.24, -1.4])],
+  ['pelo2', p([-0.72, -2.47], [0.69, -2.47], [0.56, -1.92], [0, -1.75], [-0.53, -1.91])],
+];
 const pantaloncito = (r) => [[r, p([-1.9, -2.6], [1.9, -2.6], [1.95, -0.9], [0.2, -0.9], [0, -1.5], [-0.2, -0.9], [-1.95, -0.9])]];
 const sombrero = (dy = 0) => [ // de palma: ala ancha y copa baja; las orejas asoman a los lados de la copa
   ['palma', e(0, -7.95 + dy, 3.15, 0.6)], ['palma', p([-1.2, -7.9 + dy], [1.2, -7.9 + dy], [0.92, -9.15 + dy], [-0.92, -9.15 + dy])],
   ['pelo2', e(-1.9, -8.25 + dy, 0.6, 0.5)], ['pelo2', e(1.9, -8.25 + dy, 0.6, 0.5)],
+  ['rasgo', p([-1.05, -8.72 + dy], [1.05, -8.72 + dy], [1.12, -8.43 + dy], [0, -8.34 + dy], [-1.12, -8.43 + dy])],
 ];
 const canasto = (r) => [ // el canasto en la cabeza, con lo que lleva
   ['palma', p([-1.75, -8.15], [1.75, -8.15], [1.4, -9.4], [-1.4, -9.4])], [r, e(0, -9.45, 1.3, 0.55)],
@@ -109,10 +124,13 @@ const TIPOS = {
   panadero: (r) => [
     ['rasgo', aro(-2.6, -1.35, 1.35, 0.3)], ['rasgo', aro(2.9, -1.35, 1.35, 0.3)],
     ['rasgo', p([-2.6, -1.5], [-0.6, -3.5], [2.2, -3.4], [2.9, -1.4], [2.6, -1.3], [2.0, -3.1], [-0.4, -3.2], [0.4, -1.3], [0.1, -1.2], [-0.7, -3.0], [-2.4, -1.2])],
-    ['pelo', e(-0.3, -4.9, 1.6, 1.9)], ['som', luna(-0.3, -4.9, 1.6, 1.9, 0.36)], ['pelo', e(0.2, -2.3, 0.6, 1.1)],
+    ['pelo', e(-0.3, -4.9, 1.6, 1.9)], ['som', luna(-0.3, -4.9, 1.6, 1.9, 0.36)], ['pelo', PEDAL],
     [r, p([-1.5, -6.3], [0.9, -6.3], [1.6, -5.4], [1.4, -3.9], [-1.7, -3.9])], ['pelo', e(1.6, -4.6, 1.2, 0.5)],
     ['pelo', e(0.5, -8.0, 2.0, 1.75)], ['pelo', e(-0.5, -9.55, 0.7)], ['som', luna(0.5, -8.0, 2.0, 1.75)], ['pelo', e(2.3, -7.6, 0.95, 0.75)],
-    ['rasgo', e(3.05, -7.75, 0.42, 0.36)], ['rasgo', e(1.35, -8.45, 0.25)],
+    ['rasgo', e(3.05, -7.75, 0.42, 0.36)], ['rasgo', e(1.35, -8.45, 0.32, 0.38)],
+    ['palma', e(-0.54, -9.56, 0.4)], ['palma', e(1.17, -7.85, 0.33, 0.17)],
+    ['pelo2', p([-1.54, -4.47], [1.47, -4.47], [1.46, -4.18], [-1.61, -4.18])],
+    ['rasgo', p([1.93, -7.41], [2.32, -7.29], [2.82, -7.38], [2.49, -7.06], [2.13, -7.11])],
     ['palma', p([-4.6, -4.4], [-1.9, -4.4], [-2.2, -2.9], [-4.3, -2.9])], ['palma', e(-3.25, -4.5, 1.25, 0.6)],
   ],
   // la siesta del mediodía: sentado en el suelo, la cabeza caída y el sombrero sobre los ojos
@@ -440,7 +458,7 @@ function trazo(pieza, m, k) {
  * dónde mira y su talla: un osezno, `OSEZNO`). `sol`: ±1, de dónde viene la luz (la sombra propia va al otro lado, no a la mirada).
  * Devuelve { tonos: { pelo, som, r0, r1, r2, palma, pelo2, rasgo, brasa }, pie } con los trazos acumulados (uno por tono para todos).
  */
-export function vecinos(lista, { sol = 1 } = {}) {
+export function vecinos(lista, { sol = 1, articulaciones = null } = {}) {
   const tonos = Object.fromEntries(TONOS.map((t) => [t, '']));
   let pie = '';
   for (const { t, x, y, k, r = 0, f = 1, s = 1, disfraz = false } of [...lista].sort((a, b) => a.y - b.y)) {
@@ -448,15 +466,29 @@ export function vecinos(lista, { sol = 1 } = {}) {
     const piezas = disfraz && DISFRAZABLES.has(t) ? [...bajoDisfraz(base), ...piezasDisfraz(t)] : base; // (57) el disfraz de diciembre
     const m = (px, py) => [x + f * px * kk, y + py * kk];
     const mSom = (px, py) => [x + sol * px * kk, y + py * kk];
-    for (const [tono, pieza] of piezas) tonos[tono] += trazo(pieza, tono === 'som' ? mSom : m, kk);
-    if (!COSAS.has(t) && !SIN_PIE.has(t)) pie += `M${f1(x - 2.2 * kk)} ${f1(y)}L${f1(x + 2.2 * kk)} ${f1(y)}L${f1(x + (1.4 - sol * 2.6) * kk)} ${f1(y + 0.85 * kk)}L${f1(x - (1.4 + sol * 2.6) * kk)} ${f1(y + 0.7 * kk)}Z`;
+    for (const [tono, pieza] of piezas) {
+      const d = trazo(pieza, tono === 'som' ? mSom : m, kk);
+      if (articulaciones && pieza === PATA_I) articulaciones.i = d;
+      else if (articulaciones && pieza === PATA_D) articulaciones.d = d;
+      else if (articulaciones && pieza === PEDAL) articulaciones.pedal = d;
+      else tonos[tono] += d;
+    }
+    if (!COSAS.has(t) && !SIN_PIE.has(t)) {
+      const q = (u, v) => `${f1(x + sol * u * kk)} ${f1(y + v * kk)}`;
+      pie += `M${q(2.2, 0)}Q${q(0, -0.55)} ${q(-3.3, 0.24)}T${q(-1.2, 0.85)}Q${q(2.1, 0.57)} ${q(2.2, 0)}Z`;
+    }
   }
   return { tonos, pie };
 }
 /** Los vecinos como SVG: la sombra de contacto y un trazo por tono (los vacíos no salen). Clases `v-vo-…`. */
-export function svgVecinos(lista, { sol = 1 } = {}) {
-  const { tonos, pie } = vecinos(lista, { sol });
-  return (pie ? `<path class="v-vo-pie" d="${pie}"/>` : '') + TONOS.filter((t) => tonos[t]).map((t) => `<path class="v-vo-${t}" d="${tonos[t]}"/>`).join('');
+export function svgVecinos(lista, { sol = 1, marcha = false } = {}) {
+  const articulaciones = marcha && lista.length === 1 ? {} : null;
+  const { tonos, pie } = vecinos(lista, { sol, articulaciones });
+  const silueta = TONOS.filter((t) => tonos[t]).map((t) => `<path class="v-vo-${t}" d="${tonos[t]}"/>`).join('');
+  const sombra = pie ? `<path class="v-vo-pie" d="${pie}"/>` : '';
+  if (!articulaciones) return sombra + silueta;
+  const patas = Object.entries(articulaciones).map(([n, d]) => `<path class="v-vo-pelo v-paso-${n}" d="${d}"/>`).join('');
+  return sombra + patas + (articulaciones.i ? `<g class="v-zancada">${silueta}</g>` : silueta);
 }
 /** La manita alzada de un vecino con el brazo arriba (la que sostiene el hilo de la piscucha), en la escena. */
 export function manoDe({ x, y, k, f = 1, s = 1 }) {

@@ -5361,6 +5361,15 @@ try {
       const tr = () => a.p.evaluate(() => ({ meta: document.getElementById('t-meta').textContent, aria: document.getElementById('t-anillo').getAttribute('aria-label'), pasos: !document.getElementById('t-pasos').hidden, n: document.querySelectorAll('#t-esc i').length, hechas: document.querySelectorAll('#t-esc i.hecha').length, sig: document.querySelectorAll('#t-esc i.sig').length, txt: document.getElementById('t-pasos-t').textContent, escAria: document.getElementById('t-esc').getAttribute('aria-hidden') }));
       let t = await tr();
       eq([t.meta, t.pasos, t.n, t.hechas, t.sig, t.txt, t.escAria], ['1.25M sats', true, 6, 0, 1, 'Etapa 1 de 6 del tramo de 1M a 2.5M sats', 'true'], `21·próxima: la meta cercana y su tramo (${JSON.stringify(t)})`);
+      const viajero = () => a.p.evaluate(() => {
+        const el = document.getElementById('t-viajero'), escalones = [...document.querySelectorAll('#t-esc i')];
+        const i = escalones.findIndex((e) => e.classList.contains('sig'));
+        const fraccion = Number(escalones[i].style.getPropertyValue('--p'));
+        const posicion = Number(el.style.getPropertyValue('--pos'));
+        return el.querySelectorAll('.oso-pose-mochila').length === 1 && el.closest('[aria-hidden="true"]') !== null
+          && Math.abs(posicion * escalones.length - i - fraccion) < 0.001;
+      });
+      ok(await viajero(), '83·mapa: la mochila señala el avance del primer escalón');
       ok(/del camino a 1\.25M sats$/.test(t.aria), `21·próxima: el anillo habla de la etapa cercana («${t.aria}»)`);
       // ---- Cruzar una etapa intermedia: celebración ligera (sin lacre, sin cometa ni bandera plantada) y la marca se enciende
       await a.p.evaluate(() => window.scrollTo(0, 0));
@@ -5376,6 +5385,7 @@ try {
       ok(Date.now() - t0 < 3200, `21·celebración: la tarjeta ligera es breve (${Date.now() - t0} ms)`);
       t = await tr();
       eq([t.meta, t.hechas, t.txt], ['1.5M sats', 1, 'Etapa 2 de 6 del tramo de 1M a 2.5M sats'], '21·próxima: tras cruzarla, la siguiente y un escalón lleno');
+      ok(await viajero(), '83·mapa: el mismo viajero avanza al escalón nuevo sin duplicarse');
       const mk = await marcas(a.p);
       const enc = await a.p.evaluate(() => { const g = document.querySelector('#m-etapas .etapa[data-m="1250000"]'); return { hay: !!g, alcanzada: g?.classList.contains('alcanzada') ?? null, fina: g?.classList.contains('menor') ?? null, encendidas: document.querySelectorAll('#m-etapas .etapa.alcanzada').length, transicion: getComputedStyle(document.querySelector('#m-etapas .etapa-tick')).transitionProperty }; });
       ok((!enc.hay || (enc.alcanzada && enc.fina)) && enc.encendidas >= 1 && /opacity/.test(enc.transicion), `21·montaña: la marca cruzada queda encendida y se enciende con suavidad (${JSON.stringify(enc)})`);
@@ -9080,9 +9090,13 @@ try {
             for (const q of [...cosas, ...otros]) if (Math.min(caja.x1, q.x1) - Math.max(caja.x0, q.x0) > 1.5 && Math.min(caja.y1, q.y1) - Math.max(caja.y0, q.y0) > 1.5) malos.push(`${i}: ${q.c}`);
           }
           const espera = [...h.querySelectorAll(':scope > svg.v-capa-vecino')].every((s) => s.getAnimations().every((x) => x.playState !== 'running'));
+          const pies = [...capa.querySelectorAll('.v-paso-i, .v-paso-d')].map((e) => e.getAnimations()[0]);
+          for (const pieAnim of pies) { pieAnim.pause(); pieAnim.currentTime = 200; }
+          const distintos = pies.length === 2 && getComputedStyle(pies[0].effect.target).transform !== getComputedStyle(pies[1].effect.target).transform;
           a.finish();
-          return { capa: true, anim: true, pasos, malos, espera, camina: h.dataset.camina, malo: /NaN|undefined/.test(capa.innerHTML + capa.style.cssText) };
+          return { capa: true, anim: true, pasos, malos, espera, distintos, camina: h.dataset.camina, malo: /NaN|undefined/.test(capa.innerHTML + capa.style.cssText) };
         });
+        ok(r.distintos, `78 a ${w} px: la vecina alterna el apoyo de sus patas al cambiar de turno`);
         await t.p.waitForTimeout(400);
         const despues = await t.p.evaluate(() => ({ capa: Boolean(document.querySelector('#montana > svg.v-capa-camina')), camina: document.getElementById('montana').dataset.camina ?? null, pies: (document.querySelector('#montana .v-vecinos .v-vo-pie')?.getAttribute('d') ?? '').split('M').length - 1 }));
         ok(r.capa && r.anim && r.pasos >= 3 && !r.malos.length && r.espera && r.camina === '1' && !r.malo && !despues.capa && despues.camina === null && despues.pies >= 1 && !t.consola.length,
@@ -11195,12 +11209,24 @@ try {
           [...document.querySelectorAll('#m-bosque path')].map((p) => p.getAttribute('d')),
         ];
       });
+      // La primera visita puede mostrar el bosque antes de que la fuente
+      // ajuste la altura del saldo. Medir ambos motores con el ascenso
+      // terminado y el SVG ya adaptado al tamaño efectivo de la escena.
+      const esperarEscena = async () => {
+        await p.waitForSelector('#m-bosque path');
+        await p.evaluate(async () => { await document.fonts.ready; });
+        await p.waitForFunction(() => {
+          const m = document.getElementById('montana');
+          return m.querySelector('#m-yo:not(.anda)') && m.querySelector('svg').viewBox.baseVal.height === m.clientHeight;
+        });
+        await p.evaluate(() => new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(() => fin(true)))));
+      };
       await p.goto(srv.url + '/?motor=svg');
-      await p.waitForSelector('#m-bosque path');
+      await esperarEscena();
       const original = await geometria();
       await p.goto(srv.url + '/?motor=pixi');
       await usarGL();
-      await p.waitForSelector('#m-bosque path');
+      await esperarEscena();
       eq(await geometria(), original, 'la sierra y el agua conservan saldo, ruta, silueta, cauce, lago y árboles de compra');
       eq(await p.locator('#montana .monte').isVisible(), false, 'el macizo sustituye solo la pintura base');
       eq(await p.locator('#montana .paso-tablas').count(), 1, 'en vertical el puente cruza el arroyo entre las parcelas');
@@ -11208,6 +11234,44 @@ try {
       await usarSVG();
       eq(await p.locator('#montana .monte').isVisible(), true, 'el SVG recupera la montaña al reducir los efectos');
       eq(await geometria(), original, 'el respaldo mantiene la geometría de la misma cuenta');
+      // El precio puede llegar después del primer dibujo y desplazar el
+      // límite inferior del saldo exactamente 4 px en un teléfono de 390.
+      const margenSaldo = await p.locator('.saldo').evaluate((el) => {
+        const anterior = el.style.paddingBottom;
+        el.style.paddingBottom = `${parseFloat(getComputedStyle(el).paddingBottom) + 4}px`;
+        return anterior;
+      });
+      await p.waitForFunction((d) => document.querySelector('#m-sendero').getAttribute('d') !== d, original[1]);
+      ok((await geometria())[1] !== original[1], 'el sendero se recoloca cuando el saldo crece cuatro píxeles');
+      await p.locator('.saldo').evaluate((el, valor) => { el.style.paddingBottom = valor; }, margenSaldo);
+      await p.waitForFunction((d) => document.querySelector('#m-sendero').getAttribute('d') === d, original[1]);
+      eq(await geometria(), original, 'al recuperar la altura original del saldo, el valle vuelve al mismo punto');
+      // Expedición N3. Solo contra la cuenta ficticia del servidor local.
+      // Recorre seguidas todas las fechas de fiestaDelAnio en la misma sesión.
+      if (process.env.CAPTURAS82) {
+        const calendario = [
+          ['03-29', 8, 'sr-ramos'], ['04-02', 12, 'ss-silencio'], ['04-03', 15, 'ss-silencio'],
+          ['04-04', 9, 'sg-lago'], ['04-05', 16, 'sg-vuelven'], ['05-10', 6, 'm10-mananitas'],
+          ['06-17', 16, 'p17-hombros'], ['08-05', 15, 'ag-elotes'], ['08-06', 9, 'ag-misa'],
+          ['09-14', 18.5, 'p14-farolitos'], ['09-15', 9, 'desfile'], ['10-01', 16, 'n1-pinata'],
+          ['11-01', 8, 'd-flores'], ['11-02', 19, 'd-velitas'], ['12-12', 12, 'i12-plaza'],
+        ];
+        await p.setViewportSize({ width: 1440, height: 900 });
+        await p.evaluate(() => window.libroEfectos.fijar('todos'));
+        await usarGL();
+        for (const [md, hora, turno] of calendario) {
+          const fecha = `2026-${md}`;
+          await p.evaluate(([dia, h]) => {
+            localStorage.setItem('libro.dia', dia);
+            window.libroCielo.fijarHora(h);
+          }, [fecha, hora]);
+          await p.waitForTimeout(520);
+          eq(await p.locator('html').getAttribute('data-turno'), turno, `82 · ${fecha} tiene su reparto`);
+          eq(await p.locator(gl).count(), 1, `82 · ${fecha} conserva un solo lienzo`);
+          eq((await geometria())[0], original[0], `82 · ${fecha} mantiene el saldo`);
+          await p.screenshot({ path: path.join(process.env.CAPTURAS82, `${fecha}-${turno}.png`) });
+        }
+      }
       eq(problemas, [], 'sin errores ni infracciones de CSP');
     } finally {
       await ctx.close();

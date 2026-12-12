@@ -12,10 +12,22 @@ import { comprobante, diaDe, fechaEscrita, notaDeHaceUnAnio, sumarDias } from '.
 import { caminoParaLeer, etapaCelebrada, etapaConSelloAnterior, etapaDestacada, marcasDeEtapa, rangoEtapa, tramoEtapas } from '../app/static/lib.js';
 import { AVISO_DIARIO, accionFirmas, diarioParaOir, fechaHablada, firmasDe, paraOir, textoFirmantes } from '../app/static/lib.js';
 import { certificado, lacre } from '../app/static/arte-sellos.js';
+import { vuelo } from '../app/static/sierra.js';
 
 let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
 const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
+
+// Campamento 80. El ave recorre el mismo arco en los dos sentidos.
+{
+  const a = { x: 35, y: 320 }, b = { x: 205, y: 286 };
+  const posicion = (t) => vuelo(t, a, b, 38);
+  eq(posicion(10), { ...a, sentido: 1, aire: 0 }, '80: espera sobre la primera rama');
+  eq(posicion(14), { ...b, sentido: -1, aire: 0 }, '80: se posa justo en la segunda rama');
+  eq(posicion(12), { x: 120, y: 265, sentido: 1, aire: 1 }, '80: la altura del vuelo depende de la distancia entre copas');
+  eq(posicion(26), { ...posicion(12), sentido: -1 }, '80: vuelve por el mismo arco');
+  eq(posicion(28), posicion(0), '80: el comienzo de otra vuelta conserva la posición');
+}
 
 // Escala de hitos de la montaña
 eq(metaSiguiente(36578), 1e5, 'meta con una compra');
@@ -1488,6 +1500,8 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ok(sp.caja[1] > 270 && sp.caja[2] <= lago.cx - lago.rx + 8 && sp.yg < 764, `pueblo: por debajo del saldo y a la izquierda del lago (${sp.caja.map(Math.round)})`);
   const svg = P.pueblo(sp, { ventanas: 3 });
   const subtrazos = (t, clase) => ((t.match(new RegExp(`<path class="${clase}" d="([^"]*)"`)) || ['', ''])[1].match(/M/g) || []).length;
+  ok(subtrazos(svg, 'v-persiana') >= casas.length * 3 && subtrazos(svg, 'v-calado') >= casas.length * 7,
+    '79: cada fachada tiene contraventanas, jardinera y carpintería en dos trazos compartidos');
   eq(subtrazos(svg, 'v-luz'), 3, 'pueblo: tres personas, tres ventanas encendidas (una por persona, nunca más)');
   ok(subtrazos(P.pueblo(sp, { ventanas: 99 }), 'v-luz') === casas.length * 2 && subtrazos(P.pueblo(sp, { ventanas: 0 }), 'v-luz') === 0, 'pueblo: cada casa del frente tiene dos ventanas; sin personas, ninguna encendida (la entrada)');
   ok(!/style=|<script|on[a-z]+=|NaN/i.test(svg) && (svg.match(/class="([^"]+)"/g) || []).every((x) => /class="(efecto-ambiente |copa|v-)/.test(x)), 'pueblo: SVG sin estilos ni scripts en línea, sin NaN, con clases propias');
@@ -1885,6 +1899,11 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     { W: 2560, H: 1440, forma: 'esc', by: 1318, bx: 900, pts: [[900, 1318], [1600, 1100], [980, 880], [1560, 230]], lago: null, techo: 600 },
   ];
   // (41) Con los turnos de la Navidad entera (y sin la estampa de antes, `nochebuena`).
+  const aPie = { t: 'vecino', x: 37, y: 50, k: 2 }, enBici = { ...aPie, t: 'panadero' };
+  const marcha = V.svgVecinos([aPie], { marcha: true }), bici = V.svgVecinos([enBici], { marcha: true });
+  ok(['v-paso-i', 'v-paso-d', 'v-zancada'].every((c) => marcha.includes(c)) && bici.includes('v-paso-pedal') && !bici.includes('v-zancada'),
+    '78: la marcha separa ambas patas del tronco y el ciclista mueve el pedal');
+  eq(V.svgVecinos([aPie, enBici], { marcha: true }), V.svgVecinos([aPie, enBici]), '78: el reparto quieto mantiene el coste de un trazo por tono');
   const TURNOS = ['duerme', 'alba', 'amanece', 'manana', 'mananaLibre', 'tortillas', 'salida', 'siesta', 'tarde', 'vuelta', 'pupusas', 'fresca', 'misa', 'mercado', 'desfile', 'posada', ...NAVIDAD41], fallos = [];
   for (const c of CONF) for (const sol of [1, -1]) {
     const lug = P.lugaresPueblo(P.sitiosPueblo({ ...c, sol }));

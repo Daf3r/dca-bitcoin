@@ -35,66 +35,91 @@ const huevo = (a0, a1, n, hondo = 0) => Array.from({ length: n + 1 }, (_, i) => 
   const a = (a0 + ((a1 - a0) * i) / n) * RAD, sy = Math.sin(a), rx = HUEVO.rx + ((HUEVO.rxAbajo - HUEVO.rx) * (sy + 1)) / 2 - hondo; // (`hondo` < 0: un poco por fuera)
   return [HUEVO.x + rx * Math.cos(a), HUEVO.y + (HUEVO.ry - hondo) * sy];
 });
-// La sombra propia: una media luna a la izquierda que acaba en una arista algo curvada (el terminador); la luz, el resto.
-const terminador = (x, y, rx, ry, ancho) => [[x - rx + ancho, y - ry * 0.6], [x - rx + ancho + 0.7, y], [x - rx + ancho, y + ry * 0.6]];
-const CAB_SOMBRA = [...arco(CAB.x, CAB.y, CAB.rx, CAB.ry, 112, 250, 8), ...terminador(CAB.x, CAB.y, CAB.rx, CAB.ry, 2.7)];
-const CAB_LUZ = [...arco(CAB.x, CAB.y, CAB.rx, CAB.ry, -110, 112, 12), ...terminador(CAB.x, CAB.y, CAB.rx, CAB.ry, 2.7).reverse()];
+// La mejilla izquierda queda en sombra. El contorno de la otra sigue
+// la luz y se ensancha bajo los ojos antes de llegar a la barbilla.
+const frente = [[-4.9, -15.9], [-3.7, -16.8], [-2.6, -17.3], [-1.4, -17.5], [-2, -17.95], [-0.8, -17.7], [0.1, -18.12], [0.9, -17.65], [1.95, -17.78], [1.7, -17.44], [3.4, -17.1], [4.6, -16.3]];
+const mejilla = [[5.6, -15.1], [6.3, -13.7], [6.6, -12.45], [7.08, -11.9], [6.78, -11.85], [7.06, -11.35], [6.67, -11.37], [6.52, -10.35], [5.81, -9.1], [4.5, -8.05], [3.1, -7.4], [1.5, -7.05], [0, -6.93]];
+const CAB_SOMBRA = [...frente, ...mejilla, ...mejilla.slice(0, -1).reverse().map(([x, y]) => [-x, y])];
+const CAB_LUZ = [...frente, ...mejilla.slice(0, 10), [2.2, -7.48], [-0.6, -7.45], [-2.6, -7.98], [-4.2, -8.92], [-5.2, -10.3], [-5.68, -12.06], [-5.5, -13.84]];
+// A escala de la cumbre la nieve tiene la misma luz que la frente. Doblar
+// el pelaje hacia dentro deja un canto visible sin ampliar la silueta.
+const CANTO_NIEVE = [...frente, ...mejilla.slice(0, 11), [3.28, -8.57], [4.63, -9.84], [5.55, -11.5], [5.22, -13.43], [4.34, -14.94], [3.04, -15.94], [1.3, -16.35], [-0.7, -16.47], [-2.8, -16.06], [-4.47, -15.19]];
+const OREJA_NIEVE = canto(5.24, -16.03, 1.89, 1.93, -135, 67, 0.98, 14);
 const CUE_SOMBRA = [...huevo(100, 255, 8), [-2.2, -8.6], [-1.5, -4.7], [-2.2, -0.9]];
 const CUE_LUZ = [...huevo(-105, 100, 12), [-2.2, -0.9], [-1.5, -4.7], [-2.2, -8.6]];
 // El borde de abajo de la cabeza (la ropa empieza ahí: nunca le pasa por encima a la barbilla).
 const BARBILLA = arco(CAB.x, CAB.y, CAB.rx + 0.05, CAB.ry + 0.05, 145, 35, 10);
 /** Una prenda que cubre el cuerpo desde la barbilla hasta `hasta` (y, más o menos), entre los dos lados del huevo. */
 const prenda = (hasta) => {
-  const izq = huevo(180, 260, 6).filter(([, y]) => y < hasta && y > -9.6), der = huevo(-80, 0, 6).filter(([, y]) => y < hasta && y > -9.6);
-  return [...BARBILLA.filter(([x]) => Math.abs(x) < 5.4), ...der, [6.2, hasta], [2, hasta + 0.5], [-2, hasta + 0.5], [-6.1, hasta], ...izq];
+  return [...BARBILLA.slice(1, -1), [5.2, -7.2], [5.92, -5.9], [6.17, -4.7], [5.6, -4.35],
+    [5.5, hasta - 0.23], [4.2, hasta + 0.06], [1.2, hasta + 0.35], [-2, hasta + 0.3], [-5.4, hasta - 0.25],
+    [-5.53, -4.26], [-6.08, -4.5], [-5.9, -5.85], [-5.14, -7.25]];
 };
-/** Las piezas de un oso, en el orden en que se pintan: [tono, puntos]. */
+
+// Cada pieza indica si debe acompañar el giro de la cabeza en los retratos.
+// El borde iluminado se limita a la parte baja, para dejar la frente blanca.
 const PIEZAS = [
-  // la sombra: la media luna del cuerpo y de la cabeza, el bracito y la orejita del lado de la sombra, y bajo la barbilla
   ['sombra', elipse(0, -8, 4.6, 1.5, 10)],
   ['sombra', CUE_SOMBRA],
-  ['sombra', elipse(-5.6, -15.9, 1.3, 1.2, 8)],
-  ['sombra', CAB_SOMBRA],
-  // la luz: el resto del cuerpo y de la cabeza
+  ['sombra', elipse(-5.27, -16.07, 1.9, 1.89, 18), true],
+  ['sombra', CAB_SOMBRA, true],
   ['luz', CUE_LUZ],
-  ['luz', CAB_LUZ],
-  // el canto en tono medio por el lado de la luz, el otro bracito, la otra orejita y las dos patas delante
-  ['medio', canto(CAB.x, CAB.y, CAB.rx + 0.15, CAB.ry + 0.15, -136, 74, 1.45, 14)], // (algo más grande que la cabeza: el contorno es suyo)
+  ['luz', elipse(5.24, -16.03, 1.89, 1.93, 18), true],
+  ['luz', CAB_LUZ, true],
+  ['medio', [[6.66, -12.2], ...mejilla.slice(3), [-2, -7.16], [-4.4, -8.05], [-2.1, -7.72], [0.7, -7.63], [2.9, -7.95], [4.56, -8.6], [5.8, -9.63], [6.33, -10.88]], true],
   ['medio', [...huevo(-88, 96, 14, -0.15), ...huevo(96, -88, 14, 1.35)]],
-  ['medio', elipse(5.6, -15.9, 1.3, 1.2, 8)],
-  ['medio', elipse(-3.3, -0.6, 2.5, 1.9, 10)],
-  ['medio', elipse(3.5, -0.6, 2.5, 1.9, 10)],
+  ...[-1, 1].flatMap((lado) => [
+    ['medio', canto(lado * 5.27, -16.07, 1.88, 1.87, lado < 0 ? 84 : -104, lado < 0 ? 255 : 69, 0.48, 12), true],
+    ['medio', elipse(lado * 3.48, -0.6, 2.45, 2.02, 18)],
+  ]),
 ];
-// La cara: un hocico crema y grande con la nariz negra ovalada encima, y los ojos, dos puntitos separados; y las manitas sobre la panza
-// (del mismo crema: van encima de la ropa). Mirando al cielo (con aurora), la cara sube: así se ve que levantan la cabeza.
-// Dos arcos de sonrisa, también en las poses del resto del libro.
-// Las puntadas de las orejas y las almohadillas comparten el tono del hocico.
+const interior = [-1, 1].map((lado) => elipse(lado * 5.47, -16.24, 1.05, 1, 12));
 const detalles = [-1, 1].flatMap((lado) => [
-  elipse(lado * 5.6, -15.9, 0.87, 0.78, 10),
-  elipse(lado * 3.4, -0.26, 1.18, 0.83),
-  ...[-1, 0, 1].map((i) => elipse(lado * 3.4 + i * 0.96, -1.57 + Math.abs(i) * 0.26, 0.34, 0.34, 7)),
+  elipse(lado * 3.48, -0.18, 1.14, 0.85, 12),
+  ...[-1, 0, 1].map((i) => elipse(lado * 3.48 + i * 0.98, -1.49 + Math.abs(i) * 0.29, 0.37, 0.43, 8)),
 ]);
-const sonrisa = [-1, 1].map((lado) => canto(0.7 + lado * 0.83, -10.42, 0.92, 1.05, 1, 179, 0.43));
-// Un reflejo diminuto, recortado invirtiendo el sentido del contorno.
-const brillo = (x, y) => elipse(x - 0.23, y - 0.32, 0.3, 0.3, 8).reverse();
-const CARA = { hocico: [elipse(0.6, -10.4, 3.8, 2.6, 14), elipse(-2.5, -4.8, 1.9, 1.6, 10), elipse(2.8, -4.8, 1.9, 1.6, 10), ...detalles], rasgos: [elipse(0.7, -11.6, 1.7, 1.18, 16), elipse(-3.1, -13.2, 0.9, 1.04, 14), elipse(4.3, -13.3, 0.9, 1.04, 14), brillo(-3.1, -13.2), brillo(4.3, -13.3), ...sonrisa] };
-const CARA_ARRIBA = { hocico: [elipse(0.6, -12.2, 3.6, 2.3, 14), elipse(-2.5, -4.8, 1.9, 1.6, 10), elipse(2.8, -4.8, 1.9, 1.6, 10), ...detalles], rasgos: [elipse(0.7, -13.3, 1.6, 1.02, 12), elipse(-3, -14.8, 0.83, 0.9, 12), elipse(4.2, -14.9, 0.83, 0.9, 12), ...sonrisa.map((arco) => arco.map(([x, y]) => [x, y - 1.75]))] };
-// La ropa: la camiseta azul marino del grande (con su parche) y la cinta roja que le cruza el pecho; el mameluco celeste del tercero, con
-// sus mangas; en Navidad (1 dic – 6 ene; el CSS la enseña) el chico y el del mameluco se ponen una bufanda roja.
+const manos = [-1, 1].map((lado) => elipse(2.93 * lado, -4.5, 1.57, 1.54, 14));
+
+// El reflejo se cala en el ojo y la nariz. Las piezas se ordenan igual al
+// mirar al cielo y al frente. Así la misma expresión sirve en el teleférico.
+function rostro(arriba) {
+  const dy = arriba ? -1.66 : 0;
+  const subir = (figura) => figura.map(([x, y]) => [x, y + dy]);
+  const nariz = subir([[0.46, -12.49], [1.44, -12.36], [1.95, -12.06], [2.07, -11.61], [1.9, -11.14], [1.26, -10.6], [0.73, -10.34], [0.28, -10.34], [-0.31, -10.62], [-0.97, -11.23], [-1.1, -11.78], [-0.76, -12.21], [-0.23, -12.41]]);
+  const sonrisa = [-1, 1].map((lado) => subir(canto(0.5 + lado * 0.77, -10.35, 0.95, 0.94, 6, 174, 0.37)));
+  const centros = [[-2.88, -12.96 + dy], [3.81, -13.05 + dy]];
+  const ojos = centros.map(([x, y]) => elipse(x, y, 0.96, 1.09, 16));
+  const brillo = centros.map(([x, y]) => elipse(x - 0.21, y - 0.38, 0.33, 0.33, 8).reverse());
+  const mejillas = centros.map(([x, y], i) => elipse(x + (i ? 0.86 : -1.07), y + 1.6, 0.97, 0.52, 10));
+  return {
+    hocico: [elipse(0.46, -10.67 + dy, 3.01, 2.22, 20), ...manos, ...interior, ...mejillas, ...detalles],
+    rasgos: [nariz, ...ojos, ...brillo, ...sonrisa, subir(elipse(0.05, -11.95, 0.53, 0.22, 9)).reverse()],
+  };
+}
+const CARA = rostro(false);
+const CARA_ARRIBA = rostro(true);
 const ROPA = {
-  grande: [['marino', prenda(-2.1)], ['parche', elipse(1.2, -4.4, 1.65, 0.8, 10)], ['cinta', [[-4.7, -8], [-3.7, -8.6], [5.3, -3.2], [4.6, -2.4]]]],
-  mameluco: [['celeste', prenda(-0.9)], ['celeste', elipse(0, -2.1, 0.45, 0.45).reverse()]],
+  grande: [
+    ['marino', prenda(-2.3)],
+    ['parche', [[1.51, -4.2], [2.12, -5.75], [2.55, -5.14], [3.17, -6.12], [4.18, -4.32]]],
+    ['parche', [[-5.44, -2.89], [-1, -2.5], [2, -2.5], [5.43, -2.88], [5.43, -2.51], [1, -2.1], [-2.3, -2.16], [-5.42, -2.53]]],
+    ['cinta', [[-4.7, -7.76], [-3.69, -8.45], [4.55, -3.04], [4.1, -2.21]]],
+    ['cinta', elipse(-0.14, -4.99, 0.4, 0.4).reverse()],
+  ],
+  mameluco: [['celeste', prenda(-1.35)], ...[-1, 1].map((l) => ['celeste', elipse(l * 1.48, -5.74, 0.41, 0.41).reverse()]),
+    ['celeste', [[-1.4, -3.95], [-1.12, -2.74], [0, -2.24], [1.12, -2.74], [1.4, -3.95], [0, -3.72]]]],
   chico: [],
 };
 const BUFANDA = [[...BARBILLA.filter(([x]) => Math.abs(x) < 5.6), ...arco(CAB.x, CAB.y, CAB.rx + 1.1, CAB.ry + 1.1, 40, 140, 8)], [[-3.2, -7.6], [-2, -7.6], [-1.7, -4.6], [-2.9, -4.4]]];
 const GORRO = [[-2.1, -16.7], [2.7, -16.9], [0.4, -22.3]]; // el gorrito de cumpleaños, en la cabeza del grande
 // La sombra de contacto en la nieve, hacia el lado contrario al astro (empieza bajo el cuerpo: el borde de abajo da a la sombra).
-const PIE = [[-6.8, -0.4], [6.6, -0.4], [5.4, 1.6], [-2.2, 2.4], [-11, 1.6]];
+// La sombra elíptica cubre las dos patas y se alarga hacia el sendero.
+const PIE = elipse(-1.4, 0.75, 8.85, 1.57, 16);
 
 // (Campamento 47, idea 24) Dormidos (de 22:00 a 5:00; el CSS los enseña): la nariz de siempre y los ojos cerrados, dos medias lunas hacia
 // abajo. Un trazo por oso, en lugar de sus rasgos (que se esconden). Y (189) el sombrero de palma del grande en marzo y abril, al sol de
 // mediodía: el ala no pasa del ancho de la cabeza; la copa sube algo más (montana.js mira sus puntas contra el cielo, `PUNTAS_SOMBRERO`).
-const DORMIDO = [elipse(0.7, -11.6, 1.7, 1.18, 16), canto(-3.1, -13.4, 1.05, 0.72, 15, 165, 0.42, 6), canto(4.3, -13.5, 1.05, 0.72, 15, 165, 0.42, 6)];
+const DORMIDO = [CARA.rasgos[0], ...CARA.rasgos.slice(5), canto(-2.88, -13.2, 1.05, 0.72, 15, 165, 0.42, 6), canto(3.81, -13.3, 1.05, 0.72, 15, 165, 0.42, 6)];
 const SOMBRERO = [elipse(0.5, -16.4, 6.3, 1.25, 14), arco(0.5, -16.7, 3.3, 2.6, 180, 360, 10)];
 export const PUNTAS_SOMBRERO = [[0.5, -19.3], [-5.8, -16.4], [6.8, -16.4], [-2.8, -18.4], [3.8, -18.4]];
 /** (47, idea 24) Las zetas del sueño, en (x, y) de la escena (abajo a la izquierda de la primera), con `e` px por unidad: dos Z llenas. */
@@ -107,7 +132,7 @@ export function zetas(x, y, e) { return `<path class="oso-zz" d="${ZETAS.map((z)
 const TONOS = ['sombra', 'luz', 'medio', 'marino', 'celeste', 'parche', 'cinta', 'bufanda', 'hocico', 'rasgos', 'hocico-arriba', 'rasgos-arriba', 'dormido', 'gorro', 'sombrero', 'hola'];
 const d = (pts) => `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}Z`;
 /** (Campamento 26) Las piezas de siempre, para dibujar a los mismos osos en otras poses en la interfaz (`arte-osos-poses.js`). */
-export const PARTES = { arco, elipse, canto, CAB, PIEZAS, CARA, ROPA, BUFANDA, GORRO, PIE };
+export const PARTES = { arco, elipse, canto, CAB, PIEZAS, CARA, interior, ROPA, BUFANDA, GORRO, PIE };
 
 /**
  * Los osos en la escena. `lista`: [{ x, y, s, quien }] (el pie de cada uno, su escala y cuál es); `k`: escala de la escena (`ec × 1.1`).
@@ -127,6 +152,8 @@ export function osos(lista, { k = 1, aurora = false, cumple = false, sombrero = 
     const pl = {};
     const add = (tono, pts) => { pl[tono] = (pl[tono] || '') + T(pts); };
     for (const [tono, pts] of PIEZAS) add(tono, pts);
+    add('medio', CANTO_NIEVE);
+    add('medio', OREJA_NIEVE);
     for (const [tono, pts] of ROPA[quien] || []) add(tono, pts);
     if (quien !== 'grande') for (const pts of BUFANDA) add('bufanda', pts);
     for (const [tono, lista2] of Object.entries(CARA)) for (const pts of lista2) add(tono, pts);

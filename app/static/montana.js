@@ -737,7 +737,13 @@ function capaDeVecinos(host, clase, lista, sol, { arriba = 0, giro = null, vars 
   // (49, 118) La fase de un reloj común (la hora del aparato): la que barre y la abuela de la ronda nunca se mueven a la vez, aunque una capa se rehaga.
   s.style.setProperty('--fase', `${(-(Date.now() / 1000) % 3600).toFixed(2)}s`);
   for (const [n, v] of Object.entries(vars)) s.style.setProperty(n, v);
-  s.innerHTML = svgVecinos(lista, { sol });
+  const marcha = s.classList.contains('v-capa-camina') || s.classList.contains('v-actor-cruza');
+  if (marcha) {
+    const largo = k * (lista[0].s ?? 1) * 0.82;
+    s.style.setProperty('--apoyo', `${f1(largo)}px`);
+    s.style.setProperty('--rumbo', String(lista[0].f ?? 1));
+  }
+  s.innerHTML = svgVecinos(lista, { sol, marcha });
   const frente = host.querySelector(':scope > svg.frente');
   if (frente) frente.before(s); else host.append(s);
   return s;
@@ -778,7 +784,7 @@ function capaVecino(host, info, t) {
 }
 /**
  * (Campamento 49, idea 204) Al cambiar de turno, el vecino que se queda en la calle camina a su sitio nuevo: el grupo se dibuja sin él y
- * él va en su capa (`v-capa-camina`), a saltos, de donde estaba a donde va (arte-vecinos.js: `recorrido`, que comprueba cada paso).
+ * él va en su capa (`v-capa-camina`), paso a paso, de donde estaba a donde va (arte-vecinos.js: `recorrido`, que comprueba cada paso).
  * Mientras camina es el actor principal (`data-camina` en la escena: lo demás del pueblo espera); al llegar, se dibuja con los demás.
  * Solo con «todos» y con la página a la vista; si no, o si no hay un trecho libre, aparece directo, como siempre. En el teléfono, solo
  * si lo que se mueve es del pueblo (espera) o nada: nunca dos principales a la vez.
@@ -807,7 +813,7 @@ function caminar(h, v, t, antes) {
   if (!capa) { g.innerHTML = htmlVecinos(v, t, { todos }); return; }
   h.dataset.camina = '1';
   const llega = () => { if (caminando?.capa !== capa) return; pararCamino(); if (g.isConnected && v.turno === t) g.innerHTML = htmlVecinos(v, t, { todos }); };
-  capa.addEventListener('animationend', llega);
+  capa.addEventListener('animationend', (evento) => { if (evento.target === capa) llega(); });
   caminando = { host: h, capa, fin: setTimeout(llega, 1000 * (n * 0.4 + 4)) }; // por si la animación no corre (pestaña oculta)
 }
 /** (Campamento 39, idea 125) A las 23:40 y a las 0:40 (`libro:cohetes`, cielo.js) se ponen o se quitan los cohetes de cada escena viva. */
