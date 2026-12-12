@@ -3970,7 +3970,13 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
 }
 // La simulación es independiente del libro, del perfil y de la fase de la luna.
 {
-  const { distanciaMeta, simularAportes } = await import('../app/static/lib.js');
+  const { distanciaMeta, primerasLlegadas, simularAportes } = await import('../app/static/lib.js');
+  const pasos = [70000, 260000, 510000, 95000, 260000, 755000].map((satsAcum, i) => ({ satsAcum, fecha: `2025-08-0${[1, 2, 2, 2, 3, 4][i]}` }));
+  eq(primerasLlegadas(pasos), [{ fecha: '2025-08-02', etapas: [100000, 250000, 500000], cierre: 95000 }, { fecha: '2025-08-04', etapas: [750000], cierre: 755000 }], 'mapa histórico: tres primeras llegadas en un día, una venta y un segundo cruce sin duplicar');
+  eq(primerasLlegadas(pasos.slice(0, 1)), [], 'mapa histórico: al anular las subidas ya no hay postales');
+  eq(primerasLlegadas([{ fecha: '2026-01-02', satsAcum: 260000 }])[0].etapas, [100000, 250000], 'mapa histórico: una compra puede cruzar dos etapas');
+  eq(primerasLlegadas(pasos.slice(4)).map((dia) => dia.etapas), [[100000, 250000], [500000, 750000]], 'mapa histórico: al corregir cambia la fecha del primer cruce');
+  eq(primerasLlegadas([]), [], 'mapa histórico: sin movimientos');
   const d = distanciaMeta(750000, 1e6, 80000);
   eq([d.falta, d.btc, d.dolares, d.avance], [250000, '0.00250000', 200, .75], 'metas: equivalencias exactas de la distancia');
   eq(distanciaMeta(1e8, 1.25e8, null), { falta: 25000000, btc: '0.25000000', dolares: null, avance: .8 }, 'metas: la ruta sigue después de un bitcoin sin precio');

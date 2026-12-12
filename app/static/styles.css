@@ -7183,8 +7183,9 @@ html[data-tema="oscuro"] #an-menu button[aria-selected="true"] svg, html:not([da
   border-radius: 50%; background: var(--s2); color: var(--txt); padding: 0; width: 44px; height: 44px; display: grid; place-items: center;
   border: 1px solid var(--s3);
 }
-#ru-prev::after { transform: rotate(-135deg); margin-right: -4px; }
-#ru-sig::after { margin-left: -4px; }
+#ru-prev::after, #ru-ant-dia::after { transform: rotate(-135deg); margin-right: -4px; }
+#ru-sig::after, #ru-sig-dia::after { margin-left: -4px; }
+.ru-controles button:disabled, .an-selector button:disabled { opacity: .4; cursor: default; }
 .ru-controles label { text-align: center; font-size: .8rem; color: var(--txt2); font-weight: 560; }
 #ru-destino {
   appearance: auto; width: fit-content; max-width: 100%; min-height: 44px; display: block; margin: 0 auto; border: 0;
@@ -7272,3 +7273,47 @@ html:not([data-tema="claro"]) #ru-modos button[aria-pressed="true"] { color: #17
   88% { transform: translate(0, -2px); }
 }
 @keyframes ru-izar { 50% { transform: scaleX(.89) skewY(4deg); } }
+
+/* Primeras llegadas y postales */
+.hitos [data-explorar] { justify-self: start; min-height: 44px; }
+#ru-memoria { color: var(--naranja-txt); }
+#ru-recuerdos .ru-controles { text-align: center; }
+#ru-jornada { min-width: 0; }
+#ru-dia { display: block; font-size: 1.5rem; line-height: 1.2; }
+#ru-fecha { font-size: .9rem; color: var(--txt2); }
+#ru-lamina canvas { display: block; width: 100%; margin: 0; border-radius: 9px; box-shadow: 0 5px 13px #23170321; }
+.ru-compartir { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; margin-block: 15px; }
+.ru-compartir label { display: flex; align-items: center; flex: 1 1 12rem; gap: 10px; font-size: .94rem; min-height: 44px; }
+#ru-incluir { width: 21px; height: 21px; flex: none; accent-color: var(--naranja); margin: 0; }
+#ru-guardar { color: var(--naranja-osc); background: var(--naranja); font-size: .93rem; border: none; }
+#ru-cruces { margin: 16px 0 5px; line-height: 1.5; color: var(--txt); }
+#ru-ver { min-height: 44px; }
+#ru-volver { width: 100%; background: var(--s2); border: 1px solid var(--s3); color: var(--txt); padding: 12px; margin-top: 12px; font-size: .98rem; }
+#ru-recuerdos h3 { margin: 22px 0 12px; font: 610 1.23rem var(--serif); }
+#ru-huellas { list-style: none; display: grid; margin: 0; padding: 0; }
+#ru-huellas li { position: relative; margin: 0; }
+#ru-huellas li:not(:last-child)::before {
+  content: ""; position: absolute; left: 21px; top: calc(50% + 10px); height: calc(100% - 20px); border-left: 2px dashed var(--txt3); pointer-events: none;
+}
+#ru-huellas button {
+  width: 100%; border: none; background: transparent; color: var(--txt); padding: 12px 12px 12px 46px;
+  line-height: 1.5; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px;
+  font-size: 1rem; text-align: left; border-radius: 13px;
+}
+#ru-huellas button::before {
+  content: ""; position: absolute; top: calc(50% - 7px); left: 15px; width: 14px; height: 14px;
+  background: var(--s1); border-radius: 50%; border: 3px solid var(--naranja-txt);
+}
+#ru-huellas button span { font-size: .89rem; color: var(--txt2); font-weight: 510; }
+#ru-huellas button[aria-current] { color: var(--naranja-txt); background: var(--s2); }
+#ru-huellas button[aria-current]::before { background: var(--naranja-txt); border-radius: 3px; transform: rotate(45deg); }
+@media (hover:hover) {
+  #ru-huellas button:hover, #ru-memoria:hover { background: var(--s2); }
+}
+@media (max-width: 480px) {
+  #ru-guardar { width: 100%; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] #ru-lamina canvas { animation: ru-estampa .38s ease-out both; }
+}
+@keyframes ru-estampa { from { opacity: .4; transform: rotate(-2deg) translateY(5px); } to { opacity: 1; transform: none; } }

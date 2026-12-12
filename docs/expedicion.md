@@ -8,11 +8,11 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 **2 de 17 campamentos cerrados** · El 77 y el 84 completaron su prueba de salida en Chromium. Quedan 15 originales, con 10 en curso (72–76, 78–80, 83 y 88) y 5 por iniciar (81, 82 y 85–87). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
-**101 de 250 ideas tienen una primera versión visible (40,4 %)**. Faltan 149. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
+**103 de 250 ideas tienen una primera versión visible (41,2 %)**. Faltan 147. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [Mapa de metas](campamentos/83-mapa-de-metas.md). El 83 añade distancia, ritmo, simulación, carta y objetivos posteriores a 1 BTC. El pequeño estrena binoculares en el 78.
+**Última entrega de la app** · [Llegadas y postal](campamentos/83-mapa-de-metas.md#llegadas-y-postal). Mapa histórico, descarga de postales en tres tintas y atajo a la próxima meta (R2 del 91).
 
-**Siguiente recorrido** · Llegadas y mapa histórico del 83, menús del 86 y rutinas del 78.
+**Siguiente recorrido** · Rutinas en la orilla del 78, metas compartidas del 83 y menús del 86.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -33,7 +33,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | 80 · Fauna | 3/15 | 12 | Trayectorias, avistamientos y secretos E8 | Los animales respetan su hábitat, la hora y el presupuesto de movimiento del director. |
 | 81 · El cielo | 0/20 | 20 | Luz, partículas, estaciones y clima | Simular el año salvadoreño completo. Respetar canícula, noche y preferencias de movimiento. |
 | 82 · Calendario | 0/15 | 15 | Actos culturales y familiares, eventos de Bitcoin | Recorrer las 15 fechas y sus coincidencias. Verificar transiciones de medianoche en El Salvador. |
-| 83 · Expedición | 6/15 | 9 | Metas y cámara E5, sendero vectorial y refugios | Cruzar dos hitos con una compra, editarla y anularla. Poder saltar la celebración. |
+| 83 · Expedición | 8/15 | 7 | Metas y cámara E5, sendero vectorial y refugios | Cruzar dos hitos con una compra, editarla y anularla. Poder saltar la celebración. |
 | 84 · Memoria | 10/10 | 0 | Valle persistente E1, álbum y recuerdos | Reconstruir una fecha desde datos de prueba y restaurar una copia con los mismos recuerdos. |
 | 85 · Observatorio | 0/10 | 10 | Red E3, gráficos SVG, análisis DCA y simulación | Comparar resultados con cuentas manuales. Mostrar origen y antigüedad de datos y falta de conexión. |
 | 86 · Todo el libro | 0/9 | 9 | HTML, CSS, iconografía, navegación, formularios y privacidad | Recorrer todos los flujos por teclado a 320 px, con zoom y temas claro y oscuro. |
@@ -296,12 +296,12 @@ Primeras visitas a las copas del bosque en la versión acelerada. Falta ampliar 
 - [ ] 212 · Construcción permanente
 - [ ] 213 · Monumentos
 - [x] 214 · Carta al futuro
-- [ ] 215 · Postal de llegada
+- [x] 215 · Postal de llegada
 - [x] 216 · Distancia en sats, BTC y dólares
 - [x] 217 · Ritmos de ahorro
 - [x] 218 · Proyecciones con supuestos
 - [x] 219 · Continuar después de 1 BTC
-- [ ] 220 · Mapa histórico
+- [x] 220 · Mapa histórico
 
 ### Campamento 84
 
@@ -397,7 +397,7 @@ Un gesto junto a una acción real. Aprovechar el modelo del 77, los iconos que y
 El 83 conserva la definición de metas, el 86 los menús generales y el 89 el mando de la tele. Aquí se registra cómo regresar a momentos concretos sin cambiar las reglas de la cuenta.
 
 - [x] R1 · Abrir las medallas de tiempo o de compras desde Resumen e Historia. Mostrar el día, el motivo, la cifra al cierre y la película cuando exista.
-- [ ] R2 · Exponer la distancia hasta la siguiente meta desde las vistas de detalle y volver al mismo lugar de la lista. Evitar repetir datos cuando ya están a la vista.
+- [x] R2 · Exponer la distancia hasta la siguiente meta desde las vistas de detalle y volver al mismo lugar de la lista. Evitar repetir datos cuando ya están a la vista.
 - [ ] R3 · Permitir fijar accesos de uso frecuente en «Tu cuenta» por dispositivo. Las funciones de administrador conservan sus permisos. Probar teclado y móvil a una mano.
 - [ ] R4 · Distinguir las primeras visitas al valle, la primera carta abierta y la primera firma en la cumbre con ilustraciones de recuerdo. Conservar separado el recuento de medallas de constancia.
 - [ ] R5 · Un atajo para volver al último año del álbum consultado en la sesión. Borrarlo al cerrarla o vaciar el libro.
@@ -443,3 +443,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 
 - 11 dic 2026 · [Cierre del 84](campamentos/84-album-del-valle.md#prueba-de-salida). 95/250 (+3). Se probó la película de una fecha y una restauración temporal con los mismos recuerdos. Tres secciones del anuario, 72 revisiones con movimiento reducido, una página A4 con las cifras del año. Quedan 15 originales, 10 en curso y 5 por iniciar. Siguen Metas, menús y rutinas.
 - 11 dic 2026 · [Campamentos 78 y 83](campamentos/83-mapa-de-metas.md). 101/250 (+6). El 78 suma los binoculares y el 83 cinco ideas para explorar metas y simular ritmos sin escribir en el libro. Se probaron 19 casos de lógica nuevos y 22 comprobaciones del mapa en Chromium. Quedan 15 campamentos originales, 10 en curso y 5 por iniciar.
+- 11 dic 2026 · [Campamentos 83 y 91](campamentos/83-mapa-de-metas.md#llegadas-y-postal). 103/250 (+2) y atajo R2. 1.674 comprobaciones de lógica y 35 del mapa. Se mantienen 2 originales cerrados y 15 pendientes, 10 en curso y 5 por iniciar. Siguen rutinas, metas compartidas y menús.

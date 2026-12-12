@@ -1,15 +1,18 @@
 // El mapa solo consulta el libro. Un ensayo vive en el diálogo y se
 // descarta al cerrarlo. Escribir una carta usa el flujo habitual de sellado.
 import { $, R, S, esAdmin } from './estado.js';
-import { distanciaMeta, entero, etapasFuturas, fechaHablada, haceCuanto, nombreHito, rangoEtapa, simularAportes, usd } from './lib.js';
+import { distanciaMeta, entero, etapasFuturas, fechaHablada, fechaLarga, haceCuanto, nombreHito, primerasLlegadas, rangoEtapa, simularAportes, usd } from './lib.js';
 import { panoramaRuta } from './arte-ruta.js';
 import { escribirCarta } from './capsulas.js';
+import { dibujarPostal } from './postal-llegada.js';
+import { abrirPelicula, hayPelicula } from './pelicula.js';
 
 const ventana = $('d-ruta'), destino = $('ru-destino'), escena = $('ru-paisaje');
 const aporte = $('ru-aporte'), unidad = $('ru-unidad'), cada = $('ru-cada');
 const maximo = 21_000_000 * 1e8;
 const textoMeta = (m) => m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`;
 let simulando = false, objetivos = [], clave = '';
+let jornadas = [], indice = 0, registro = '', movimientos = null;
 const enVista = new IntersectionObserver(([e]) => {
   escena.toggleAttribute('data-visible', e.isIntersecting && ventana.open);
 }, { root: $('ru-contenido') });
@@ -18,7 +21,7 @@ function metas() {
   // Mantener al alcance la cumbre y su primera etapa siguiente. Al cruzar
   // 1 BTC, R.meta salta a la próxima potencia sin reiniciar la escala.
   const cima = Math.max(1e8, R.meta);
-  const lista = [...new Set([...etapasFuturas(R.sats, 9), R.meta, cima, cima * 1.25])]
+  const lista = [...new Set([...etapasFuturas(R.sats, 9), R.meta, cima, cima * 1.25, Number(desdeHito)])]
     .filter((m) => m > R.sats && m <= maximo).sort((a, b) => a - b);
   if (lista.join() === objetivos.join()) return;
   const previo = Number(destino.value);
@@ -78,6 +81,7 @@ function ritmo(falta) {
 
 export function actualizarRuta() {
   if (!ventana.open) return;
+  actualizarLlegadas();
   metas();
   if (!objetivos.length) { ventana.close(); return; }
   const m = Number(destino.value);
@@ -113,18 +117,25 @@ function prepararAporte() {
   aporte.placeholder = dolares ? '0.00' : '0';
 }
 
-$('t-ruta').addEventListener('click', () => {
+export function abrirRuta(meta = null) {
+  desdeHito = meta == null ? '' : String(meta);
   unidad.value = 'sats';
   cada.value = 'mes';
   prepararAporte();
   if (R.satsMes) aporte.value = String(Math.max(1, Math.round(R.satsMes)));
   ventana.showModal();
   modo(false);
+  if (objetivos.includes(meta)) {
+    destino.value = String(meta);
+    actualizarRuta();
+  }
   $('ru-contenido').scrollTop = 0;
   enVista.observe(escena);
-});
+}
+$('t-ruta').addEventListener('click', () => abrirRuta());
 $('ru-cerrar').addEventListener('click', () => ventana.close());
 ventana.addEventListener('close', () => {
+  vaciarLlegadas();
   enVista.disconnect();
   escena.removeAttribute('data-visible');
   escena.replaceChildren();
@@ -144,9 +155,149 @@ for (const [id, paso] of [['ru-prev', -1], ['ru-sig', 1]]) {
 }
 $('ru-real').addEventListener('click', () => modo(false));
 $('ru-probar').addEventListener('click', () => modo(true));
-unidad.addEventListener('change', () => { prepararAporte(); actualizarRuta(); });
-cada.addEventListener('change', actualizarRuta);
-aporte.addEventListener('input', actualizarRuta);
+const recalcular = () => ritmo(Math.max(0, Number(destino.value) - R.sats));
+unidad.addEventListener('change', () => { prepararAporte(); recalcular(); });
+cada.addEventListener('change', recalcular);
+aporte.addEventListener('input', recalcular);
 $('ru-carta').addEventListener('click', () => {
   if (esAdmin() && Number(destino.value) > R.sats) escribirCarta(Number(destino.value));
+});
+
+// Un registro pequeño por fecha con primeras llegadas. La película y la
+// postal parten del mismo día aunque una venta haya reducido el saldo.
+const memoria = $('ru-memoria'), huellas = $('ru-huellas'), lamina = $('ru-lamina');
+const incluir = $('ru-incluir'), recuerdos = $('ru-recuerdos'), contenido = $('ru-contenido');
+const metaDelDia = (dia) => textoMeta(dia.etapas.at(-1));
+let desdeHito = '';
+function actualizarLlegadas() {
+  if (movimientos === R.items) return;
+  movimientos = R.items;
+  const dias = primerasLlegadas(R.items);
+  const marca = JSON.stringify(dias);
+  if (marca === registro) return;
+  registro = marca;
+  const previa = jornadas[indice]?.fecha;
+  jornadas = dias;
+  memoria.hidden = !dias.length;
+  huellas.replaceChildren();
+  if (!dias.length) {
+    if (!recuerdos.hidden) mostrarRecuerdos(false);
+    return;
+  }
+  const j = dias.findIndex((dia) => dia.fecha === previa);
+  indice = j < 0 ? dias.length - 1 : j;
+  if (!recuerdos.hidden) cargarRecuerdos();
+}
+
+function cargarRecuerdos() {
+  huellas.replaceChildren(...jornadas.map((dia, i) => {
+    const li = document.createElement('li');
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    const nombre = document.createElement('b'), fecha = document.createElement('span');
+    nombre.textContent = metaDelDia(dia);
+    fecha.textContent = fechaLarga(dia.fecha);
+    boton.append(nombre, fecha);
+    boton.addEventListener('click', () => {
+      verPostal(i);
+      $('ru-jornada').focus({ preventScroll: true });
+      contenido.scrollTop = 0;
+    });
+    li.append(boton);
+    return li;
+  }));
+  $('ru-ver').hidden = !hayPelicula();
+  verPostal(indice);
+}
+
+function mostrarRecuerdos(si) {
+  recuerdos.hidden = !si;
+  $('ru-plan').hidden = si;
+  $('ru-t').textContent = si ? 'Llegadas' : 'Mapa de metas';
+  memoria.textContent = si ? 'Volver al mapa' : 'Llegadas';
+  memoria.setAttribute('aria-expanded', String(si));
+  if (si) cargarRecuerdos();
+  else {
+    lamina.replaceChildren();
+    huellas.replaceChildren();
+    incluir.checked = false;
+  }
+  contenido.scrollTop = 0;
+}
+
+function verPostal(i) {
+  const dia = jornadas[i];
+  if (!dia) return;
+  indice = i;
+  $('ru-dia').textContent = metaDelDia(dia);
+  $('ru-fecha').textContent = fechaHablada(dia.fecha);
+  $('ru-ant-dia').disabled = !i;
+  $('ru-sig-dia').disabled = i === jornadas.length - 1;
+  const metas = dia.etapas.map(textoMeta);
+  const detalle = metas.length === 1 ? 'Una etapa nueva.' : `${metas.length} etapas nuevas · ${metas.join(' · ')}.`;
+  $('ru-cruces').textContent = `${detalle} Saldo al cierre de ese día · ${entero(dia.cierre)} sats.`;
+  $('ru-volver').textContent = `Ver cuánto falta para ${textoMeta(R.etapa)}`;
+  for (const [k, li] of [...huellas.children].entries()) {
+    if (k === i) li.firstChild.setAttribute('aria-current', 'step');
+    else li.firstChild.removeAttribute('aria-current');
+  }
+  pintarEstampa();
+}
+
+function pintarEstampa() {
+  const dia = jornadas[indice];
+  if (!dia || recuerdos.hidden) return;
+  const lienzo = lamina.querySelector('canvas') ?? document.createElement('canvas');
+  const etiqueta = incluir.checked ? metaDelDia(dia) : '';
+  const fecha = incluir.checked ? fechaHablada(dia.fecha) : '';
+  lienzo.setAttribute('role', 'img');
+  lienzo.setAttribute('aria-label', `Postal con los tres osos saludando desde el lago de la sierra. ${etiqueta} ${fecha}`.trim());
+  dibujarPostal(lienzo, indice, etiqueta, fecha);
+  if (!lienzo.isConnected) lamina.append(lienzo);
+  $('ru-error').hidden = true;
+}
+
+function vaciarLlegadas() {
+  mostrarRecuerdos(false);
+  movimientos = null;
+  jornadas = [];
+  indice = 0;
+  registro = '';
+  for (const id of ['ru-fecha', 'ru-dia', 'ru-cruces', 'ru-volver']) $(id).textContent = '';
+  // El refresco del precio puede haber sustituido el botón en los reportes.
+  if (desdeHito) {
+    const origen = [...$('hitos').querySelectorAll('button')].find((b) => b.dataset.explorar === desdeHito);
+    (origen ?? $('t-ruta')).focus({ preventScroll: true });
+    desdeHito = '';
+  }
+}
+
+memoria.addEventListener('click', () => mostrarRecuerdos(recuerdos.hidden));
+incluir.addEventListener('change', pintarEstampa);
+$('ru-ant-dia').addEventListener('click', () => verPostal(indice - 1));
+$('ru-sig-dia').addEventListener('click', () => verPostal(indice + 1));
+$('ru-ver').addEventListener('click', () => abrirPelicula({ fecha: jornadas[indice].fecha, desde: $('ru-ver') }));
+$('ru-volver').addEventListener('click', () => {
+  mostrarRecuerdos(false);
+  destino.selectedIndex = 0;
+  actualizarRuta();
+  destino.focus({ preventScroll: true });
+});
+$('ru-guardar').addEventListener('click', async () => {
+  const lienzo = lamina.querySelector('canvas');
+  if (!lienzo || recuerdos.hidden) return;
+  const dia = jornadas[indice], detalle = incluir.checked;
+  try {
+    const png = await new Promise((resolver) => lienzo.toBlob(resolver, 'image/png'));
+    if (!lienzo.isConnected || !ventana.open || jornadas[indice] !== dia || detalle !== incluir.checked) return;
+    if (!png) throw new Error();
+    const a = document.createElement('a');
+    a.download = 'postal-del-valle.png';
+    a.href = URL.createObjectURL(png);
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  } catch {
+    $('ru-error').textContent = 'No se pudo guardar la postal. Intenta de nuevo.';
+    $('ru-error').hidden = false;
+  }
 });

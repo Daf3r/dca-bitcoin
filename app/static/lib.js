@@ -177,6 +177,29 @@ export function tramoEtapas(sats) {
   return { desde, hasta: pasos.at(-1), pasos, hechas: pasos.filter((m) => m <= sats).length };
 }
 
+/**
+ * Primera llegada a cada etapa, agrupada por día. El saldo puede volver
+ * a bajar incluso ese día. Una corrección reconstruye todo el recorrido.
+ * @param {{fecha: string, satsAcum:number}[]} items vigentes y ordenados de resumen()
+ */
+export function primerasLlegadas(items) {
+  const jornadas = [];
+  let siguiente = etapaSiguiente(0);
+  for (const item of items) {
+    if (item.satsAcum >= siguiente && jornadas.at(-1)?.fecha !== item.fecha) {
+      jornadas.push({ fecha: item.fecha, etapas: /** @type {number[]} */ ([]), cierre: 0 });
+    }
+    const dia = jornadas.at(-1);
+    if (!dia || dia.fecha !== item.fecha) continue;
+    while (Number.isFinite(siguiente) && siguiente <= item.satsAcum) {
+      dia.etapas.push(siguiente);
+      siguiente = etapaSiguiente(siguiente);
+    }
+    dia.cierre = item.satsAcum;
+  }
+  return jornadas;
+}
+
 /** Recorrido hacia una etapa, medido desde cero. No modifica la escalera
  * contable. El precio es opcional y nunca determina los sats que faltan.
  * @param {number} saldo @param {number} meta @param {number | null} precio

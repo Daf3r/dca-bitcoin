@@ -5,6 +5,7 @@ import { $, R, S, esAdmin, vozLibro } from './estado.js';
 import { abrirComprobante } from './comprobante.js';
 import { abrirHoja } from './hoja.js';
 import { plazo } from './pintar.js';
+import { abrirRuta } from './ruta.js';
 
 // --------------------------------------------------------------- reportes
 const MESES = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
@@ -22,6 +23,10 @@ function pintarGanancia() {
   $('gan-inv').textContent = usd(R.inv);
 }
 
+$('hitos').addEventListener('click', (e) => {
+  const boton = e.target.closest('[data-explorar]');
+  if (boton) abrirRuta(Number(boton.dataset.explorar));
+});
 export function pintarReportes() {
   // Con menos de tres compras los reportes serían casi vacíos: su lugar lo ocupa «Siguiente paso».
   $('reportes').hidden = R.nCompras < 3;
@@ -34,7 +39,8 @@ export function pintarReportes() {
     const detalle = h.fecha ? `${fechaLarga(h.fecha)} · ${textoMeses(h.meses)}`
       : estado === 'siguiente' ? (R.proyeccion ? `faltan ${entero(h.m - R.sats)} sats · ${lb ? 'al ritmo del libro' : 'a tu ritmo'}, en ${plazo(R.proyeccion)}` : `faltan ${entero(h.m - R.sats)} sats`)
         : 'más arriba';
-    return `<li data-estado="${estado}"><b>${nombreMeta(h.m)}</b><span>${pegarHtml(detalle)}</span></li>`;
+    const ruta = !h.fecha && h.m <= 21_000_000 * 1e8 ? `<button type="button" class="enlace" aria-haspopup="dialog" data-explorar="${h.m}" aria-label="Explorar ${nombreMeta(h.m)}">Explorar</button>` : '';
+    return `<li data-estado="${estado}"><b>${nombreMeta(h.m)}</b><span>${pegarHtml(detalle)}</span>${ruta}</li>`;
   }).join('');
 
   // Con un solo mes de compras no hay nada que comparar todavía.
