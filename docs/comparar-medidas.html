@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Comparar medidas · Libro DCA</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--cielo:#0b222c;--hielo:#fdf5e6;--nube:#bed3d5;--miel:#ffb569;--lago:#70e1c6;--linea:#36515c}
+body{margin:0;color:var(--hielo);background:#06161e;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:66rem;margin:auto;padding:clamp(.85rem,4vw,3rem)}
+header{position:relative;isolation:isolate;overflow:hidden;padding:1.65rem clamp(1rem,3vw,2rem);background:linear-gradient(120deg,#13343c,#1b575e);border-radius:1.6rem}
+svg{position:absolute;bottom:0;right:0;width:48%;height:auto;max-height:100%;z-index:-1}
+header p{max-width:58%;color:#e0f5f1}
+p{margin:.45rem 0;color:var(--nube)}
+small{color:#ffcc8f;font-size:.78rem;text-transform:uppercase;letter-spacing:.16em;font-weight:700}
+h1,h2{font-family:Georgia,serif;line-height:1.12;text-wrap:balance}
+h1{margin:.55rem 0;font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.03em}
+h2{font-size:1.47rem;margin:0 0 .4rem}
+.grupos{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
+section{min-width:0;padding:clamp(.85rem,2.2vw,1.45rem);background:var(--cielo);border:1px solid #1b3942;border-radius:1.3rem}
+label,.et{font-weight:650;line-height:1.25;display:block}
+textarea,select,button{font:inherit;border:1px solid #63818a;border-radius:.8rem;min-height:3rem;max-width:100%;padding:.55rem .8rem}
+textarea,select{background:#071a20;width:100%;color:var(--hielo)}
+textarea{margin-top:.65rem;display:block;resize:vertical;line-height:1.35}
+select{margin-top:.35rem}
+button{background:transparent;color:inherit;cursor:pointer;font-weight:700}
+button:hover{border-color:var(--miel)}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid var(--miel);outline-offset:3px}
+.observar{background:var(--miel);color:#281808;border-color:transparent;flex:1}
+.controles{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;margin-top:1rem}
+.controles label{flex:2 0 10rem}
+.controles select{display:block}
+.acciones{display:flex;gap:.55rem;flex-wrap:wrap;margin:1rem 0}
+.indice{display:inline-block;color:var(--miel);margin-right:.5rem}
+#b .indice{color:var(--lago)}
+[role=status]{margin:.5rem 0 1rem;color:var(--nube)}
+#salida{border-top:2px solid var(--lago)}
+#aviso{color:#ffcd91;font-weight:630}
+.resultado{margin-top:1rem;display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+article{min-width:0;background:#112f39;border-radius:1rem;padding:1rem;font-variant-numeric:tabular-nums}
+h3{font-size:1.02rem;margin:0 0 .7rem;line-height:1.25}
+.serie{display:grid;grid-template-columns:1.2rem minmax(1.2rem,1fr) auto;align-items:center;margin:.52rem 0;gap:.5rem;color:var(--miel)}
+.serie+.serie{color:var(--lago)}
+.barra{width:100%;border-radius:.6rem;display:block;height:.6rem;background:#061c25}
+.barra i{display:block;border-radius:.6rem;height:100%;background:currentColor}
+.numero{font-weight:670;overflow-wrap:anywhere;text-align:right}
+article p{font-size:.9rem;margin:1rem 0 0}
+footer{padding:1rem 0 .2rem;font-size:.91rem}
+[hidden]{display:none}
+@media(max-width:44rem){header p{max-width:100%}header{padding-bottom:7rem}svg{width:15rem}.grupos{grid-template-columns:1fr}textarea{height:6rem}.acciones button{flex-grow:1}}
+@media print {body{color:#212121;background:white}.grupos,.controles,.acciones,header p,svg{display:none}#salida,header,article{background:white;color:black}p,.serie,.serie+.serie,small,#aviso,[role=status]{color:#333}article{break-inside:avoid;border:1px solid #ddd}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <small>Libro DCA · Rendimiento</small>
+  <h1>Comparar medidas</h1>
+  <p>En «Medir este aparato», copia el informe de cada prueba. Pega uno o varios informes completos por grupo.</p>
+  <svg preserveAspectRatio="xMaxYMax meet" viewBox="0 0 440 205" fill="none" aria-hidden="true">
+    <circle cx="329" cy="86" r="70" fill="#ffb558" opacity=".12"/>
+    <circle cx="329" cy="86" r="51" fill="#ffd68d"/>
+    <path d="M42 205 146 106 178 136 230 75 326 160 400 76 440 116V205Z" fill="#439190"/>
+    <path d="M0 205 104 152 144 164 245 34 369 177 440 132V205" fill="#247071"/>
+    <path d="M245 34 223 120 272 205 393 205Z" fill="#164857"/>
+    <path d="M192 103 245 34 296 93 258 78 245 89 231 72Z" fill="#f7f4e7"/>
+    <path d="M68 205C152 170 291 177 242 145S237 112 245 86" stroke="#ffb569" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/>
+    <path d="M245 39V9" stroke="#ffe6c5" stroke-width="3"/><path d="M247 9 282 19 247 28Z" fill="#ff9740"/>
+    <path d="M0 205 65 187 60 187 81 142 104 189 95 186 135 196 130 195 151 161 166 193 185 190 278 200 316 173 304 176 322 135 345 179 332 173 358 187 380 145 371 150 392 106 420 156 406 150 440 185V205Z" fill="#0a303b"/>
+  </svg>
+</header>
+<noscript>Para calcular las medianas, abre este archivo con JavaScript activado.</noscript>
+<div class="controles">
+  <label>Comparación
+    <select id="tipo"><option>Antes y después</option><option>Consumo normal y ahorro de batería</option><option>SVG y WebGL</option></select>
+  </label>
+  <label>Escena
+    <select id="escena"><option>Valle actual</option><option>Lluvia</option><option>Farolitos</option><option>Nochebuena</option></select>
+  </label>
+</div>
+<div class="grupos">
+  <section id="a"><h2><label for="in-a"><span class="indice">A</span><span id="txt-a">Antes</span></label></h2>
+  <textarea id="in-a" rows="5" autocomplete="off" spellcheck="false" maxlength="20000" placeholder="Libro DCA · Rendimiento…"></textarea></section>
+  <section id="b"><h2><label for="in-b"><span class="indice">B</span><span id="txt-b">Después</span></label></h2>
+  <textarea id="in-b" rows="5" autocomplete="off" spellcheck="false" maxlength="20000" placeholder="Libro DCA · Rendimiento…"></textarea></section>
+</div>
+<div class="acciones">
+  <button class="observar" id="comparar">Comparar</button>
+  <button id="exportar" disabled>Guardar CSV</button>
+  <button id="limpiar">Borrar</button>
+</div>
+<p role="status" id="estado">Usa el mismo equipo y la misma escena. Para una comparación más estable, haz tres pasadas por grupo.</p>
+<section id="salida" hidden aria-labelledby="titulo">
+  <h2 id="titulo">Medianas</h2>
+  <p id="aviso"></p>
+  <p id="info"></p>
+  <div id="resultados" class="resultado"></div>
+</section>
+<footer><p>Todo se calcula en esta página. Borrar vacía ambos grupos. El CSV solo incluye las condiciones y las cifras reconocidas.</p></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const nombres=[['Antes','Después'],['Consumo normal','Ahorro de batería'],['SVG','WebGL']];
+const metricas=[
+  ['montana','Montaña','fps'],['recorrido','Recorrido','fps'],['peor','Peor medio segundo','fps'],
+  ['saldo','Hasta ver el saldo','ms'],['servidor','Respuesta del servidor','ms'],['reposo','Pantalla en reposo','Hz'],
+  ['tirones','Tirones',''],['pausas','Pausas de más de 50 ms','']
+];
+const instrucciones=el('estado').textContent;
+const fmt=new Intl.NumberFormat('es-SV',{maximumFractionDigits:2});
+let filas=[];
+function limpiar(){
+  filas=[];
+  el('resultados').replaceChildren();
+  el('salida').hidden=true;
+  el('exportar').disabled=true;
+  el('estado').textContent=instrucciones;
+  const titulos=nombres[el('tipo').selectedIndex];
+  el('txt-a').textContent=titulos[0];
+  el('txt-b').textContent=titulos[1];
+}
+function informes(id){
+  const lineas=el('in-'+id.toLowerCase()).value.trim().split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const muestras=[];
+  const fallo=()=>{throw Error('Grupo '+id+' · Pega el texto completo de «Copiar informe sin cifras del libro».')};
+  if(!lineas.length || lineas.length%7) fallo();
+  function capturar(i,re){
+    const m=re.exec(lineas[i]);
+    if(!m)fallo();
+    return m;
+  }
+  for(let i=0;i<lineas.length;i+=7){
+    if(lineas[i]!=='Libro DCA · Rendimiento')fallo();
+    const [,modo,w,h,dpr,tema]=capturar(i+1,/^(Instalada|Pestaña) · (\d{1,5}) × (\d{1,5}) px · ×(\d{1,2}(?:\.\d{1,2})?) · (claro|oscuro)$/);
+    const [,motor,efectos,ligero,parcial]=capturar(i+2,/^(SVG|WebGL) al empezar · efectos (todos|esenciales|ninguno)( · ligero)?( · prueba parcial)?$/);
+    const [,saldo,servidor]=capturar(i+3,/^Hasta el saldo (\d{1,9}|null) ms(?: · respuesta (\d{1,9}) ms)?$/);
+    const [,montana,recorrido,peor]=capturar(i+4,/^Montaña (?:(\d{1,4}) fps|sin muestra) · recorrido (?:(\d{1,4}) fps|sin muestra) · peor medio segundo (?:(\d{1,4}) fps|sin muestra)$/);
+    const [,reposo,duda]=capturar(i+5,/^Reposo (?:(\d{1,4}(?:\.\d+)?) Hz|sin muestra)( · estimación incierta)?$/);
+    const [,tirones,pausas]=capturar(i+6,/^Tirones (\d{1,6}) · pausas de más de 50 ms (\d{1,6})$/);
+    if(parcial)throw Error('Grupo '+id+' · El informe indica «prueba parcial». Repite la prueba con la escena completa.');
+    if(el('tipo').selectedIndex===2 && motor!==(id==='A'?'SVG':'WebGL'))throw Error('Grupo '+id+' · El motor del informe no coincide con la comparación.');
+    const m={grupo:id,condicion:nombres[el('tipo').selectedIndex][id==='A'?0:1],escena:el('escena').value,
+      modo,ancho:+w,alto:+h,dpr:+dpr,tema,motor,efectos,ligero:ligero?'sí':'no',incierta:duda?'sí':'no'};
+    const valores={montana,recorrido,peor,saldo,servidor,reposo,tirones,pausas};
+    for(const [k,v] of Object.entries(valores))m[k]=v==null||v==='null'?null:Number(v);
+    muestras.push(m);
+  }
+  return muestras;
+}
+function mediana(ms,k){
+  const v=ms.map(m=>m[k]).filter(n=>n!==null).sort((a,b)=>a-b);
+  if(!v.length)return null;
+  return (v[Math.floor((v.length-1)/2)]+v[Math.floor(v.length/2)])/2;
+}
+function nodo(tipo,clase,txt){
+  const n=document.createElement(tipo);
+  if(clase)n.className=clase;
+  if(txt!=null)n.textContent=txt;
+  return n;
+}
+function mostrar(){
+  limpiar();
+  const a=informes('A'),b=informes('B'),todo=[...a,...b];
+  const campos=['modo','ancho','alto','dpr','tema','efectos','ligero'];
+  if(el('tipo').selectedIndex!==2)campos.push('motor');
+  const distintos=campos.filter(k=>new Set(todo.map(m=>m[k])).size>1);
+  if(distintos.length)throw Error('Hay condiciones distintas en los informes ('+distintos.join(', ')+'). Agrupa solo pasadas comparables.');
+  const avisos=[];
+  if(Math.min(a.length,b.length)<3)avisos.push('Hay menos de tres pasadas en algún grupo.');
+  if(todo.some(m=>m.incierta==='sí'))avisos.push('La frecuencia de pantalla incluye una estimación incierta.');
+  if(todo.some(m=>metricas.some(([k])=>m[k]===null)))avisos.push('Las medianas omiten los valores sin muestra.');
+  const m=a[0];
+  el('titulo').textContent='Medianas · '+m.escena;
+  el('estado').textContent='A · '+a.length+' '+(a.length===1?'prueba':'pruebas')+'   /   B · '+b.length+' '+(b.length===1?'prueba':'pruebas');
+  el('info').textContent=`${m.modo} · ${m.ancho} × ${m.alto} px · ×${m.dpr} · ${m.tema} · efectos ${m.efectos} · ${el('tipo').selectedIndex===2?'SVG y WebGL':m.motor}`;
+  el('aviso').textContent=avisos.join(' ');
+  for(const [k,nombre,u] of metricas){
+    const av=mediana(a,k),bv=mediana(b,k),max=Math.max(1,av??0,bv??0);
+    const caja=nodo('article');
+    caja.append(nodo('h3','',nombre));
+    for(const [g,n] of [['A',av],['B',bv]]){
+      const fila=nodo('div','serie'),barra=nodo('span','barra'),i=nodo('i');
+      i.style.width=((n??0)/max*100)+'%';
+      barra.append(i);
+      fila.append(nodo('b','',g),barra,nodo('span','numero',n===null?'Sin muestra':fmt.format(n)+' '+u));
+      caja.append(fila);
+    }
+    const d=av===null||bv===null?null:bv-av;
+    caja.append(nodo('p','',d===null?'Sin diferencia calculable':d===0?'Sin cambio':'B − A   '+(d>0?'+':'')+fmt.format(d)+' '+u));
+    el('resultados').append(caja);
+  }
+  filas=todo;
+  el('salida').hidden=false;
+  el('exportar').disabled=false;
+}
+for(const c of document.querySelectorAll('textarea,select'))c.addEventListener('input',limpiar);
+el('comparar').onclick=()=>{
+  try{mostrar()}catch(err){el('estado').textContent=err.message}
+};
+el('limpiar').onclick=()=>{
+  el('in-a').value=el('in-b').value='';
+  limpiar();
+  el('in-a').focus();
+};
+el('exportar').onclick=()=>{
+  if(!filas.length)return;
+  const cols=Object.keys(filas[0]);
+  const csv=[cols.join(','),...filas.map(f=>cols.map(k=>f[k]??'').join(','))].join('\r\n');
+  const url=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='libro-dca-medidas.csv';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+</script>
+</body>
+</html>
