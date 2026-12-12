@@ -49,11 +49,12 @@ export const sonarGuardado = (satsAntes, satsDespues) => sonar(etapasCruzadas(sa
  * sonido al guardar esté apagado). `pasos` son posiciones 0–12 de `lib.PASOS_HZ`; el año entero cabe en unos 6 segundos como mucho.
  * Devuelve una función para detenerla. `alNota(k)` avisa de la nota que suena y `alFin()` de que terminó o se detuvo.
  */
-export function tocarPasos(pasos, { alNota = () => {}, alFin = () => {} } = {}) {
+export function tocarPasos(pasos, { desde = 0, alNota = () => {}, alFin = () => {} } = {}) {
   const c = (() => { try { return audio(); } catch { return null; } })();
   if (!c || !pasos.length) { alFin(); return () => {}; }
   const sep = Math.min(0.32, 6 / pasos.length), dur = Math.min(0.5, sep * 2.4);
-  let alarma = null, k = 0, parada = false;
+  // 139 · Conservar el tempo del conjunto y los índices del dibujo.
+  let alarma = null, k = desde, parada = false;
   const siguiente = () => {
     if (parada) return;
     if (k >= pasos.length) { alarma = setTimeout(() => { if (!parada) { parada = true; alFin(); } }, dur * 1000); return; }

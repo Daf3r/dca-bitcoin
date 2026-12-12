@@ -1,5 +1,5 @@
 import { fechasDeMes, tituloMes, aniosTronco, bosqueDelAnio, refugiosPorAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
-import { fondoGaleria, emblemaHistoria, osoGaleria, constelacion, estratos, manta, mantaPrimer, partitura as dibujarPartitura, torre, tronco } from './arte-historia.js';
+import { recortePauta, fondoGaleria, emblemaHistoria, osoGaleria, constelacion, estratos, manta, mantaPrimer, partitura as dibujarPartitura, torre, tronco } from './arte-historia.js';
 import { claroDelBosque, panoramaBosque, postal } from './arte-postal.js';
 import { cuatroEstaciones, dosBosques } from './postal-llegada.js';
 import { abrirCarta } from './capsulas.js';
@@ -101,6 +101,7 @@ const porIndice = (d, i) => i < 0 ? null : d.tipo === 'tronco' ? d.lista[i]?.ani
 function mostrarPosicion(i, sonando = false) {
   const campo = $('dh-recorrer'), n = datos.lista.length;
   const posicion = i < 0 ? 'Inicio' : `${i+1} / ${n}`;
+  enfocarPauta(i);
   $('dh-posicion').textContent = posicion;
   campo.value = String(i+1);
   campo.setAttribute('aria-valuetext', i < 0 || sonando ? posicion : $('dh-detalle').textContent || posicion);
@@ -121,6 +122,8 @@ function controlesGaleria(d) {
   $('dh-pieza-k').textContent = d.tipo === 'partitura' ? 'Partitura' : pieza;
   $('dh-recorrer').setAttribute('aria-label', 'Recorrer ' + plural);
   $('dh-ruta').hidden = !n;
+  $('dh-ampliar').hidden = d.tipo !== 'partitura' || !n;
+  if (d.tipo === 'partitura') $('dh-tocar').textContent = tocarTexto();
   $('dh-pasos').hidden = !n;
   $('dh-ant').setAttribute('aria-label',pieza + ' anterior');
   $('dh-sig').setAttribute('aria-label',pieza + ' siguiente');
@@ -273,9 +276,50 @@ $('dh-vistas').addEventListener('keydown', e => {
   b.focus({preventScroll:true});
   b.click();
 });
+// 138 · Un solo lienzo. Cambiar la caja de visión mantiene el detalle
+// al girar la pantalla, sin clonar identificadores ni crear otro audio.
+const atril = $('d-pauta');
+let posicionPagina = 0;
+function enfocarPauta(i) {
+  if (!atril.open || datos?.tipo !== 'partitura') return;
+  const p = recortePauta(datos.fig,i), svg = $('dh-lienzo').firstElementChild;
+  if (!p || !svg) return;
+  const caja = `0 ${p.y} 320 ${p.alto}`;
+  if (svg.getAttribute('viewBox') === caja) return;
+  svg.setAttribute('viewBox',caja);
+  $('dp-pagina').textContent = `Pauta ${p.j+1} de ${p.n}`;
+}
+function ampliarPauta() {
+  if (atril.open || datos?.tipo !== 'partitura') return;
+  posicionPagina = scrollY;
+  const figura = $('dh-objeto');
+  $('dh-nombre').setAttribute('aria-level','3');
+  atril.append(figura);
+  atril.showModal();
+  enfocarPauta(Number($('dh-recorrer').value)-1);
+  $('dh-recorrer').focus({preventScroll:true});
+}
+function guardarPauta() {
+  const figura = $('dh-objeto');
+  if (!atril.contains(figura)) return;
+  parar();
+  if (atril.open) atril.close();
+  $('dh-nombre').removeAttribute('aria-level');
+  $('dh-galeria').append(figura);
+  if (datos?.tipo === 'partitura') {
+    $('dh-lienzo').innerHTML = datos.dibujar(seleccion);
+    scrollTo({top:posicionPagina,behavior:'instant'});
+    $('dh-ampliar').focus({preventScroll:true});
+  }
+}
+$('dh-ampliar').addEventListener('click', ampliarPauta);
+$('dp-cerrar').addEventListener('click', guardarPauta);
+atril.addEventListener('cancel', e => { e.preventDefault(); guardarPauta(); });
+atril.addEventListener('close', () => { if (!atril.open) guardarPauta(); });
+
 // «Tocar este año» (campamento 13C): suena como respuesta a este toque aunque el sonido al guardar esté apagado. Suena una nota por
 // figura (campamento 57): con un año por semanas, 54 como mucho, no una por compra (con miles, duraría minutos).
-const tocarTexto = () => (datos?.todos ? 'Tocar todos los años' : 'Tocar este año');
+const tocarTexto = () => seleccion > 0 ? 'Tocar desde aquí' : datos?.todos ? 'Tocar todos los años' : 'Tocar este año';
 $('dh-tocar').addEventListener('click', () => {
   if (pararMusica) { parar(); return; }
   if (datos?.tipo !== 'partitura' || !datos.lista.length) return;
@@ -284,6 +328,7 @@ $('dh-tocar').addEventListener('click', () => {
   fig.dataset.suena = '1';
   let previa = null, terminada = false;
   const fin = tocarPasos(datos.lista.map((n) => n.paso), {
+    desde: Math.max(0, indiceEn(datos)),
     alNota: (k) => {
       previa?.classList.remove('sonando');
       previa = $('dh-lienzo').querySelector(`.pieza[data-i="${k}"]`);
@@ -322,11 +367,13 @@ const moverSel = (d) => {
 $('dh-ver').addEventListener('click', () => {
   const s = periodoElegido(datos,indiceEn(datos));
   if (!s) return;
-  origenMes = { usuario:S.usuario, galeria:true, y:scrollY };
+  const ampliada = atril.open;
+  if (ampliada) guardarPauta();
+  origenMes = { usuario:S.usuario, galeria:true, ampliada, y:scrollY };
   volverBosques.textContent = '← Volver a la galería';
   volverBosques.removeAttribute('aria-haspopup');
   volverBosques.hidden = false;
-  verComprasEntre(s.desde, s.hasta);
+  origenMes.restaurar = verComprasEntre(s.desde, s.hasta);
   irAPestana('movimientos', {desplazar:false});
   const t = $('t-compras');
   requestAnimationFrame(() => { t.scrollIntoView({ block: 'start', behavior: reducido() ? 'auto' : 'smooth' }); t.focus({ preventScroll: true }); });
@@ -849,7 +896,9 @@ const volverBosques = $('db-volver');
 let origenMes;
 function olvidarOrigen() {
   volverBosques.hidden = true;
+  const restaurar = origenMes?.restaurar;
   origenMes = null;
+  restaurar?.();
 }
 $('db-filas').addEventListener('click', e => {
   const mes = e.target.closest('.db-mes')?.dataset.mes;
@@ -860,7 +909,7 @@ $('db-filas').addEventListener('click', e => {
     posicion:regla.value, desplazamiento:bosques.scrollTop, pagina:album[pagina]?.anio, y:scrollY };
   bosques.close();
   const {desde,hasta} = fechasDeMes(mes);
-  verComprasEntre(desde, hasta);
+  origenMes.restaurar = verComprasEntre(desde, hasta);
   volverBosques.hidden = false;
   irAPestana('movimientos', {desplazar:false});
   requestAnimationFrame(() => {
@@ -875,6 +924,7 @@ volverBosques.addEventListener('click', () => {
   irAPestana('historia', {desplazar:false});
   if (o.galeria) {
     scrollTo({top:o.y,behavior:'instant'});
+    if (o.ampliada && !$('dh-ver').hidden) ampliarPauta();
     const destino = $('dh-ver').hidden ? $('dh-lienzo') : $('dh-ver');
     destino.focus({preventScroll:true});
     return;
@@ -1036,6 +1086,7 @@ function prepararMomentos(eventos) {
 }
 
 export function pintarHistoria() {
+  if (atril.open) guardarPauta();
   const lista = $('dh-linea'), med = $('dh-medallas');
   lista.textContent = '';
   med.textContent = '';

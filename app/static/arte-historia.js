@@ -1102,3 +1102,18 @@ export function fondoGaleria() {
     <path fill="#fbd68b" opacity=".72" d="m38 325 1 4 4 1-4 1-1 4-1-4-4-1 4-1Zm457 31 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
   </svg>`;
 }
+
+/** (138) En el atril, una pauta ocupa todo el ancho disponible. Se
+ * conserva el SVG original con sus marcas y zonas de toque. */
+export function recortePauta(fig, i) {
+  const lista = fig.figuras, f = lista[Math.max(0,i)];
+  if (!f) return null;
+  if (fig.modo === 'dia') {
+    const n = Math.ceil(lista.length/16);
+    const j = Math.floor(Math.max(0,i) / Math.ceil(lista.length/n));
+    return { j, n, y:n===1?19:12+j*SISTEMA, alto:SISTEMA };
+  }
+  const todos = fig.modo === 'todos';
+  const j = todos ? f.fila : Math.floor(f.col/POR_SISTEMA);
+  return { j, n:todos?fig.anios.length:4, y:14+j*SISTEMA_C, alto:SISTEMA_C };
+}

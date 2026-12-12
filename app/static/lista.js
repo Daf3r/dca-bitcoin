@@ -32,6 +32,8 @@ const hayFiltros = () => !!(F.texto.trim() || F.filtro !== 'todos' || F.desde ||
 // solo (tampoco quitar los filtros), y cerrado, el botón dice qué filtro hay («Filtros: compras»). La búsqueda se ve en su campo.
 let filtrosAbiertos = false;
 let fechasAbiertas = false;
+let visitaHistoria = null;
+let filtrosEnLibroCorto = false;
 const NOMBRE_FILTRO = { compra: 'compras', venta: 'ventas', traslado: 'traslados', extra: 'extra', txid: 'con TXID' };
 function pintarControles() {
   const puestos = [F.filtro !== 'todos' ? NOMBRE_FILTRO[F.filtro] : '', F.desde || F.hasta ? 'fechas' : '', F.etiqueta ? 'etiqueta' : ''].filter(Boolean);
@@ -43,6 +45,7 @@ function pintarControles() {
   $('l-mas-c').hidden = !fechasAbiertas;
 }
 function quitarFiltros() {
+  filtrosEnLibroCorto = false;
   Object.assign(F, { texto: '', filtro: 'todos', desde: '', hasta: '', etiqueta: '', limite: INICIAL });
   $('l-buscar').value = ''; $('l-desde').value = ''; $('l-hasta').value = ''; $('l-etq').value = '';
   document.querySelectorAll('#l-chips button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === 'todos')));
@@ -296,7 +299,8 @@ export function pintarLista() {
   }
   pintarEtiquetas();
   let { todos, vistos } = movimientosVisibles();
-  const controles = todos.length > INICIAL;
+  // También los libros pequeños deben respetar las fechas de la galería.
+  const controles = todos.length > INICIAL || Boolean(visitaHistoria) || (filtrosEnLibroCorto && hayFiltros());
   $('l-ctl').hidden = !controles;
   if (!controles && hayFiltros()) { quitarFiltros(); ({ todos, vistos } = movimientosVisibles()); }
   // Lo recién guardado siempre se ve: si un filtro lo esconde se quitan, y si queda más allá del tramo, se amplía.
@@ -497,6 +501,8 @@ const reiniciar = () => { F.limite = INICIAL; pintarLista(); };
  * se queda). «Fechas y orden» queda abierto para que se vea qué filtro hay y se pueda quitar.
  */
 export function verComprasEntre(desde, hasta) {
+  const visita = { usuario:S.usuario, rol:S.rol, filtros:{...F}, filtrosAbiertos, fechasAbiertas };
+  visitaHistoria = visita;
   quitarFiltros();
   Object.assign(F, { filtro: 'compra', desde, hasta });
   $('l-desde').value = desde; $('l-hasta').value = hasta;
@@ -504,6 +510,29 @@ export function verComprasEntre(desde, hasta) {
   fechasAbiertas = true;
   pintarControles();
   reiniciar();
+  // 142 · Conservar las preferencias solo en memoria y durante esta visita.
+  // El límite de filas y la apertura de los controles no cambian la consulta.
+  const consulta = () => JSON.stringify([F.texto,F.filtro,F.desde,F.hasta,F.etiqueta,F.orden]);
+  const temporal = consulta();
+  return () => {
+    if (visitaHistoria !== visita) return;
+    visitaHistoria = null;
+    if (S.usuario !== visita.usuario || S.rol !== visita.rol) { quitarFiltros(); pintarControles(); pintarLista(); return; }
+    if (consulta() === temporal) {
+      Object.assign(F, visita.filtros);
+      filtrosAbiertos = visita.filtrosAbiertos;
+      fechasAbiertas = visita.fechasAbiertas;
+      $('l-buscar').value = F.texto;
+      $('l-desde').value = F.desde;
+      $('l-hasta').value = F.hasta;
+      $('l-etq').value = F.etiqueta;
+      $('l-orden').value = F.orden;
+      for (const b of $('l-chips').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.f === F.filtro));
+    }
+    filtrosEnLibroCorto = hayFiltros();
+    pintarControles();
+    pintarLista();
+  };
 }
 selectorMes.addEventListener('change', () => {
   const mes = selectorMes.value;
