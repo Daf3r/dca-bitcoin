@@ -1,0 +1,266 @@
+// Campamento 73. Texturas dibujadas una vez por encuadre. El tren, el vapor,
+// los reflejos y los planos del bosque se mueven sin repintar los lienzos.
+const pinturas = {
+  // cumbres lejanas, bruma, agua, luz, bosque, sombra, pinos, cara al sol
+  dia: ['#568b91', '#c1e1cc', '#36a6a5', '#fff4bf', '#348378', '#154554', '#103c42', '#62b576'],
+  amanecer: ['#b07d81', '#ffd8a3', '#a08086', '#ffe6ac', '#74627a', '#413d5e', '#23324c', '#c58863'],
+  atardecer: ['#744c72', '#f59f83', '#995878', '#ffde94', '#503f63', '#2d254f', '#191d39', '#ad6364'],
+  noche: ['#283055', '#595885', '#283661', '#b6d7ff', '#172c50', '#0d1a35', '#091328', '#34517a'],
+};
+
+function semilla(n) {
+  return () => {
+    n = (Math.imul(n, 1664525) + 1013904223) >>> 0;
+    return n / 4294967296;
+  };
+}
+function curva(ctx, color, puntos) {
+  ctx.beginPath();
+  for (const [x, y] of puntos) ctx.lineTo(x, y);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+function circulo(ctx, color, x, y, r) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, 2 * Math.PI);
+  ctx.fill();
+}
+function rect(ctx, color, x, y, w, h) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, w, h);
+}
+function degradado(ctx, a, b, arriba, abajo) {
+  const g = ctx.createLinearGradient(0, a, 0, b);
+  g.addColorStop(0, arriba);
+  g.addColorStop(1, abajo);
+  return g;
+}
+
+function abeto(ctx, x, y, h, sombra, luz, rnd) {
+  const ancho = h * (0.18 + rnd() * 0.11);
+  rect(ctx, sombra, x - h * 0.024, y - h * 0.48, h * 0.048, h * 0.49);
+  for (let i = 0; i < 5; i++) {
+    const r = ancho * (0.38 + i * 0.16);
+    const punta = y - h * (1 - i * 0.135), base = punta + h * (0.28 + i * 0.015);
+    curva(ctx, sombra, [[x, punta], [x - r, base], [x - r * 0.39, base - r * 0.2], [x, base + 1], [x + r, base]]);
+    curva(ctx, luz, [[x, punta], [x + r, base], [x + r * 0.35, base - r * 0.23], [x + r * 0.46, base], [x + r * 0.09, base - h * 0.06]]);
+  }
+}
+
+function puente(ctx, ancho, via, k, p) {
+  const radio = 18 * k;
+  // Un arco por tramo. El agua se ve en los vanos.
+  for (let x = -radio; x < ancho + radio; x += radio * 2) {
+    const y = via + 7 * k;
+    ctx.beginPath();
+    ctx.rect(x - radio, y, 2 * radio + 1, radio * 4);
+    ctx.moveTo(x - radio * 0.83, y + radio * 4);
+    ctx.arc(x, y + radio, radio * 0.83, Math.PI, 2 * Math.PI);
+    ctx.lineTo(x + radio * 0.83, y + radio * 4);
+    ctx.fillStyle = p[5];
+    ctx.fill('evenodd');
+    rect(ctx, p[0], x - radio, y, radio * 0.19, radio * 4);
+    rect(ctx, p[4], x - radio * 1.22, y + radio, radio * 0.44, k * 2);
+    ctx.strokeStyle = p[0];
+    ctx.lineWidth = k * 1.5;
+    ctx.beginPath();
+    ctx.arc(x, y + radio, radio * 0.91, Math.PI, Math.PI * 2);
+    ctx.stroke();
+  }
+  rect(ctx, p[5], 0, via, ancho, 7.5 * k);
+  rect(ctx, p[0], 0, via + 2 * k, ancho, 3 * k);
+  rect(ctx, p[3], 0, via + k, ancho, 0.65 * k);
+  for (let x = 0; x < ancho; x += 5 * k) rect(ctx, p[6], x, via, k * 2, k);
+}
+
+function ferrocarril(ctx, noche, navidad) {
+  const hierro = '#172737', oro = '#ffbe51', rojo = noche ? '#a94037' : '#dd5032';
+  for (let i = 0; i < 3; i++) {
+    const x = i * 39;
+    rect(ctx, hierro, x, 18, 40, 3);
+    for (const u of [7, 29]) {
+      circulo(ctx, hierro, x + u, 21, 3.6);
+      circulo(ctx, oro, x + u, 21, 1.35);
+    }
+    rect(ctx, i === 1 ? '#197577' : rojo, x + 1, 6, 35, 13);
+    rect(ctx, hierro, x, 5, 37, 3);
+    rect(ctx, oro, x + 1, 17, 35, 1);
+    for (let j = 0; j < 4; j++) {
+      const u = x + 4 + j * 8;
+      rect(ctx, noche ? '#ffe1a1' : '#253e51', u, 9, 5.6, 5.8);
+      if ((j + i) % 3 === 0) {
+        circulo(ctx, '#fff0cf', u + 2.8, 12.8, 2.1);
+        for (const dx of [1, 4.6]) circulo(ctx, '#fff0cf', u + dx, 11.2, 0.85);
+        circulo(ctx, hierro, u + 3, 13.4, 0.64);
+      }
+      if (navidad) circulo(ctx, ['#ff6b53', '#ffdb5e', '#90ffdb'][j % 3], u, 6.7, 1);
+    }
+  }
+  rect(ctx, rojo, 117, 5, 15, 15);
+  rect(ctx, hierro, 115, 3, 19, 3);
+  rect(ctx, '#ffe197', 120, 7, 8, 7);
+  rect(ctx, hierro, 132, 10, 23, 10);
+  rect(ctx, hierro, 146, 3, 5, 8);
+  rect(ctx, hierro, 144, 1, 9, 4);
+  rect(ctx, oro, 134, 10, 2, 8);
+  rect(ctx, rojo, 116, 18, 42, 3);
+  circulo(ctx, '#ffffc3', 155, 13, 2);
+  for (const x of [125, 137, 149]) {
+    circulo(ctx, hierro, x, 20, 5);
+    circulo(ctx, '#c64b31', x, 20, 3.3);
+    circulo(ctx, oro, x, 20, 1.3);
+  }
+}
+
+// Altura de la vía según el espacio entre el horizonte y la falda que
+// oculta el pueblo. La boca del túnel queda junto al perfil real de la roca.
+export function trazado(W, H, horizonte, izq) {
+  const k = Math.min(1.6, Math.max(0.5, Math.min(W / 1100, H / 700)));
+  const alto = H - horizonte;
+  const fraccion = W >= 1100 ? 0.51 : W >= 700 ? 0.31 : 0.16;
+  const via = horizonte + Math.max(40 * k, alto * fraccion);
+  const i = Math.max(1, izq.findIndex(([, y]) => y <= via));
+  const [x0, y0] = izq[i - 1], [x1, y1] = izq[i];
+  const roca = x0 + (x1 - x0) * (via - y0) / (y1 - y0);
+  return { via, k, tunel: Math.max(46 * k, roca - 36 * k), orilla: (via - horizonte) * 0.61 };
+}
+
+function portal(ctx, p, noche, k) {
+  ctx.scale(k, k);
+  // El tren se pierde tras el corte de la montaña. El arco tiene volumen
+  // en el lado que mira al agua, con un farol sobre la clave.
+  curva(ctx, p[5], [[0, 99], [4, 47], [24, 27], [57, 16], [70, 4], [270, 6], [270, 164], [0, 164]]);
+  curva(ctx, p[0], [[4, 47], [24, 27], [57, 16], [42, 30], [29, 30]]);
+  curva(ctx, p[6], [[22, 43], [64, 22], [49, 38], [87, 63], [37, 85]]);
+  rect(ctx, p[0], 1, 49, 26, 33);
+  circulo(ctx, p[0], 14, 49, 13);
+  circulo(ctx, '#0a1722', 14, 50, 10);
+  rect(ctx, '#0a1722', 4, 50, 20, 30);
+  rect(ctx, p[4], 0, 47, 28, 3);
+  rect(ctx, p[1], 11, 36, 6, 5);
+  rect(ctx, p[6], 8, 50, 16, 24);
+  rect(ctx, p[0], 24, 50, 4, 32);
+  if (noche) {
+    const halo = ctx.createRadialGradient(14, 38, 0, 14, 38, 12);
+    halo.addColorStop(0, '#ffd362');
+    halo.addColorStop(1, '#ff853600');
+    circulo(ctx, halo, 14, 38, 12);
+    circulo(ctx, '#ffe697', 14, 38, 2);
+  }
+}
+
+export function pintarSierra(pixi, { W, H, horizonte, izq, escala, cielo, epoca, flor, navidad }) {
+  const raiz = new pixi.Container();
+  raiz.y = -horizonte;
+  const p = pinturas[cielo] || pinturas.dia;
+  const noche = cielo === 'noche' || cielo === 'atardecer';
+  const alto = H - horizonte;
+  const { via, k, tunel, orilla } = trazado(W, H, horizonte, izq);
+  const ancho = tunel + 13 * k;
+  const rnd = semilla(732);
+  function pieza(w, h, crear, res = escala) {
+    const lienzo = document.createElement('canvas');
+    lienzo.width = Math.max(1, Math.ceil(w * res));
+    lienzo.height = Math.max(1, Math.ceil(h * res));
+    const ctx = lienzo.getContext('2d', { willReadFrequently: true });
+    ctx.scale(lienzo.width / w, lienzo.height / h);
+    crear(ctx);
+    const sprite = new pixi.Sprite(pixi.Texture.from(lienzo));
+    sprite.width = w;
+    sprite.height = h;
+    raiz.addChild(sprite);
+    return sprite;
+  }
+
+  // La lámina del embalse separa las montañas azules del primer pinar.
+  const profundidad = orilla / 0.31;
+  const fondo = pieza(W, alto, (ctx) => {
+    for (let j = 0; j < 3; j++) {
+      const borde = [];
+      for (let x = 0; x <= W + 6; x += 6) {
+        const y = profundidad * (0.125 + j * 0.067 + Math.sin(x * 9 / W + j * 2) * 0.045
+          + Math.cos(x * 26 / W + j) * 0.021 + rnd() * 0.009);
+        borde.push([x, y]);
+      }
+      curva(ctx, degradado(ctx, profundidad * (0.07 + 0.074 * j), orilla, j === 2 ? p[4] : p[0], p[1]), [...borde, [W, alto], [0, alto]]);
+      if (j === 2) for (const [x, y] of borde) {
+        for (let i = 0; i < 3; i++) {
+          const u = x + 2 * i;
+          curva(ctx, p[4], [[u - 2, y + 2], [u, y - rnd() * 6 * k], [u + 2, y + 2]]);
+        }
+        if (noche && rnd() < 0.1) rect(ctx, '#ffd78d', x, y + 3, k, k);
+      }
+    }
+    rect(ctx, degradado(ctx, orilla, profundidad * 0.56, p[1], p[2]), 0, orilla, W, alto);
+    for (let i = 0; i < W / 2; i++) {
+      ctx.globalAlpha = rnd() * 0.45;
+      rect(ctx, i % 3 ? p[3] : p[0], rnd() * W, orilla + rnd() * profundidad * 0.21, 1 + rnd() * 18 * k, k * 0.8);
+    }
+  });
+  fondo.y = horizonte;
+
+  const reflejos = pieza(W, profundidad * 0.22, (ctx) => {
+    for (let i = 0; i < W / 6; i++) rect(ctx, p[3], rnd() * W, rnd() * profundidad * 0.21, rnd() * 11 * k, k);
+  });
+  reflejos.y = horizonte + orilla;
+  const viaducto = pieza(ancho, k * 84, (ctx) => puente(ctx, ancho, 0, k, p));
+  viaducto.y = via;
+  const tren = pieza(160, 26, (ctx) => ferrocarril(ctx, noche, navidad), 2);
+  tren.scale.set(k / 2);
+  tren.y = via - 24 * k;
+
+  const humo = Array.from({ length: 7 }, () => pieza(20, 20, (ctx) => {
+    const g = ctx.createRadialGradient(10, 10, 0, 10, 10, 10);
+    g.addColorStop(0, '#fff5dd');
+    g.addColorStop(1, '#fff5dd00');
+    rect(ctx, g, 0, 0, 20, 20);
+  }, 1));
+  for (const nube of humo) nube.anchor.set(0.5);
+
+  const entrada = pieza(270 * k, 164 * k, (ctx) => portal(ctx, p, noche, k));
+  entrada.position.set(tunel, via - 70 * k);
+
+  // Dos lomas delante del puente. Las ramas y las flores son deterministas.
+  for (let j = 0; j < 2; j++) {
+    const y0 = via - 84 * k;
+    const loma = pieza(W, H - y0, (ctx) => {
+      const bosque = j ? p[6] : p[5];
+      const cara = j ? p[4] : p[7];
+      const altura = (x) => 84 * k + (j ? 77 : 35) * k + Math.sin(x * 15 / W + j * 3.1) * k * 20;
+      const perfil = [];
+      for (let x = 0; x < W + 8; x += 8) perfil.push([x, altura(x)]);
+      curva(ctx, degradado(ctx, 90 * k, 170 * k, bosque, p[6]), [...perfil, [W, H], [0, H]]);
+      for (let x = 0; x < W; x += k * (2 + rnd() * 7)) {
+        const y = altura(x) + rnd() * 9 * k;
+        const h = k * (8 + rnd() * (j ? 46 : 21));
+        abeto(ctx, x, y, h, bosque, cara, rnd);
+        if (rnd() < 0.22) {
+          const color = flor === 'maquilishuat' ? '#f296bd' : flor === 'fuego' ? '#fa682a' : epoca === 'seca' ? '#d89d3d' : '#88bb54';
+          ctx.globalAlpha = noche ? 0.24 : 0.8;
+          for (let n = 0; n < 5; n++) circulo(ctx, color, x + rnd() * 11 * k, y - 6 * k - rnd() * 6 * k, (2 + rnd() * 4) * k);
+          ctx.globalAlpha = 1;
+        }
+      }
+    });
+    loma.y = y0;
+  }
+  function mover(t) {
+    const distancia = ancho + 170 * k;
+    const recorrido = (t * k * 30 + ancho * 0.29 + 46 * k) % (distancia + k * 530);
+    tren.x = recorrido - 160 * k;
+    tren.visible = recorrido < distancia;
+    reflejos.x = Math.sin(t * 0.84) * 7;
+    reflejos.alpha = 0.32 + Math.sin(t * 1.5) * 0.25;
+    humo.forEach((nube, i) => {
+      const edad = (t * 0.46 + i / humo.length) % 1;
+      nube.visible = tren.visible && tren.x + 148 * k < tunel + 5 * k;
+      nube.x = tren.x + (148 - 68 * edad + Math.sin(edad * 10) * 2) * k;
+      nube.y = tren.y - k * (4 + 24 * Math.sqrt(edad));
+      nube.scale.set(k * (0.44 + edad * 1.3));
+      nube.alpha = (1 - edad) * (noche ? 0.48 : 0.9);
+    });
+  }
+  return { raiz, mover, destruir: () => raiz.destroy({ children: true, texture: true, textureSource: true }) };
+}

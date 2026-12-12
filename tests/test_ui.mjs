@@ -276,6 +276,7 @@ const PESOS = [
   ['campamento 68: diseño pro', 40], // 29 comprobaciones (medido el 2 dic 2026: 31 s)
   ['campamento 69: los osos pro', 30],
   ['campamento 71: pulido de las pestañas', 90],
+  ['campamento 72: la sierra acelerada', 15],
   ['campamento E: el precio, a su ritmo', 20], // 50 comprobaciones (medido el 25 nov 2026: 15 s)
   ['sin histórico de precios', 5], // 3 comprobaciones
 ];
@@ -11119,6 +11120,73 @@ try {
       eq(d320, { ancho: true, dentro: true }, '23: a 320 px con letra muy grande, las fichas caben y miden 48 px');
       await q.ctx.close();
     } finally {
+      srv.parar();
+    }
+  });
+
+  // ---------------------------------------------------------------- campamento 72: la sierra acelerada y su respaldo SVG
+  await bloque(async () => {
+    const srv = await servidor('medio');
+    const ctx = await navegador.newContext({ viewport: { width: 1360, height: 860 } });
+    try {
+      const p = await ctx.newPage();
+      const problemas = [], pixi = [];
+      p.on('pageerror', (e) => problemas.push(e.message));
+      p.on('console', (m) => { if (m.type() === 'error') problemas.push(m.text()); });
+      p.on('request', (r) => { if (new URL(r.url()).pathname === '/pixi-valle.js') pixi.push(r.url()); });
+      await p.addInitScript(() => {
+        localStorage.setItem('libro.hora', '12');
+        localStorage.setItem('libro.dia', '2026-12-12');
+        document.addEventListener('securitypolicyviolation', (e) => console.error(e.violatedDirective));
+      });
+      const ruta = (modo) => p.goto(srv.url + '/login?motor=' + modo);
+      const gl = '#montana[data-motor="pixi"] > canvas.sierra-gl';
+      const bosque = '#montana svg.par-medio > .pinar';
+      const usarGL = () => p.waitForSelector(gl, { timeout: 10000 });
+      const usarSVG = async () => {
+        await p.waitForSelector(gl, { state: 'detached' });
+        await p.waitForSelector(bosque);
+        eq(await p.locator('#montana canvas').count(), 0, 'SVG sin lienzo superpuesto');
+      };
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await ruta('pixi');
+      await usarSVG();
+      await p.emulateMedia({ reducedMotion: 'no-preference' });
+      await ruta('svg');
+      await p.evaluate(() => window.libroEfectos.fijar('todos'));
+      await usarSVG();
+      eq(pixi, [], 'el modo SVG no descarga Pixi');
+      await ruta('pixi');
+      await usarGL();
+      const version = await p.locator('link[href^="/montana.js"]').getAttribute('href');
+      eq(new URL(pixi[0]).search, new URL(version, srv.url).search, 'el módulo diferido lleva la misma versión');
+      const escala = await p.evaluate(() => {
+        const c = document.querySelector('.sierra-gl'), m = document.getElementById('montana');
+        return [c.height < m.clientHeight, c.getAttribute('aria-hidden'), getComputedStyle(c).pointerEvents];
+      });
+      eq(escala, [true, 'true', 'none'], 'solo se dibuja la franja del valle, sin interceptar gestos ni accesibilidad');
+      for (const [width, height, hora] of [[390, 844, 19.7], [844, 390, 6], [1360, 860, 12]]) {
+        await p.setViewportSize({ width, height });
+        await p.evaluate((h) => window.libroCielo.fijarHora(h), hora);
+        await p.waitForFunction(() => {
+          const h = document.getElementById('montana'), c = h.querySelector('canvas');
+          return c && Math.abs(c.width - h.clientWidth) < 2;
+        });
+        eq(await p.locator(gl).count(), 1, 'un solo motor tras el cambio de orientación y luz');
+      }
+      for (const nivel of ['ninguno', 'esenciales']) {
+        await p.evaluate((efecto) => window.libroEfectos.fijar(efecto), nivel);
+        await usarSVG();
+        await p.evaluate(() => window.libroEfectos.fijar('todos'));
+        await usarGL();
+      }
+      await p.evaluate(() => document.querySelector('.sierra-gl').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+      await usarSVG();
+      await p.fill('#l-usuario', ADMIN[0]);
+      eq(await p.inputValue('#l-usuario'), ADMIN[0], 'tras perder WebGL, la entrada sigue funcionando');
+      eq(problemas, [], 'sin errores ni infracciones de CSP');
+    } finally {
+      await ctx.close();
       srv.parar();
     }
   });

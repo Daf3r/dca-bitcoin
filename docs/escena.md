@@ -1,5 +1,7 @@
 # La escena: por dónde leer antes de tocarla
 
+[Campamentos 72 y 73 · Motor gráfico y sierra](campamentos/72-motor-y-sierra.md) · [Roadmap de Expedición](expedicion.md)
+
 La escena es la cabecera ilustrada: la montaña (el saldo es la altitud), el cielo según la hora de El Salvador, el valle con el pueblo, el lago y lo que pasa en ellos, la celebración al anotar y la tele. Este archivo **no repite** el detalle: dice qué leer y en qué orden. Las reglas que valen siempre están resumidas en [CLAUDE.md](../CLAUDE.md), «Reglas permanentes» → «Escena y arte»; aquí, dónde está cada una entera. Lo más reciente manda: un campamento posterior suele dejar en el anterior una nota *(Campamento N: …)*.
 
 ## Antes de cualquier cambio en la escena

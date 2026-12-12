@@ -34,7 +34,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 
 - [ ] 26 · Ocho a doce planos según capacidad
 - [ ] 27 · Montañas atmosféricas
-- [ ] 28 · Cordilleras intermedias
+- [x] 28 · Cordilleras intermedias
 - [ ] 29 · Volcanes salvadoreños
 - [ ] 30 · Fumarola ocasional
 - [ ] 31 · Colinas
@@ -43,7 +43,7 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 - [ ] 34 · Barrancos
 - [ ] 35 · Rocas cercanas
 - [ ] 36 · Vegetación de primer plano
-- [ ] 37 · Paralaje independiente
+- [x] 37 · Paralaje independiente
 - [ ] 38 · Perspectiva por humedad
 - [ ] 39 · Rayos solares
 - [ ] 40 · Sombras de nubes
@@ -366,3 +366,5 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 ## Bitácora
 
 - 11 dic 2026 · Plan inicial. El prototipo anterior vive en `edc06d2`. Siguiente entrega, campamentos 72 y 73.
+- Campamento 72 · Primera entrega implementada. Carga local diferida, pausa al desplazarse, cambio de preferencias, recuperación SVG por pérdida de contexto y comparación N1. Ver [cómo probar](campamentos/72-motor-y-sierra.md). Se verificaron 13 comprobaciones del motor en Chromium, 21 de entrada, 1,644 de API y el recorte. Pendiente medir con GPU física y Safari.
+- Campamento 73 · En curso. Embalse, tres cordilleras, dos pinares, reflejos y tren E2 con viaducto, pasajeros, vapor, túnel y adornos de diciembre. Se probó el encuadre en teléfono y escritorio. Faltan barrancos, fumarola, sombras, caminos y el resto del inventario. La salida por bloque real queda como propuesta.

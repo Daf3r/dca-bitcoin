@@ -1,4 +1,5 @@
 // La montaña de la cabecera: el saldo en sats es la altitud y los hitos son campamentos.
+import { montarSierra } from './motor.js';
 import { estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, descripcionMontana, nombreHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
 import { sinMovimiento, conAmbiente } from './movimiento.js';
 import { volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
@@ -211,15 +212,19 @@ function relieve({ sx, sy, alto, izq, der, quiebre, W, H }) {
   const pt = (lado, u, v) => { const y = sy + alto * v, xa = enY(A, y), xb = enY(lado < 0 ? L : R, y); return [xa + (xb - xa) * u, y]; };
   const d = (pts) => pts.map((q, i) => `${i ? 'L' : 'M'}${f1(q[0])} ${f1(q[1])}`).join('');
   // Una malla de planos por cara: nudos fijos (u, v) y triángulos con su tono (s = sombra, l = luz; el número, cuánto).
+  // Un trazo por tono para las dos caras. Las facetas contiguas comparten
+  // vértices y los filos van al final, sin costuras entre planos del mismo tono.
+  const tonos = { s1: '', s2: '', s3: '', l1: '', l2: '' };
+  let crestas = '';
   const cara = (lado, nudos, planos, filos) => {
     const P = Object.fromEntries(Object.entries(nudos).map(([k, [u, v]]) => [k, pt(lado, u, v)]));
-    return planos.map(([a, b, c2, tono]) => `<path class="rel-${tono[0] === 's' ? 'sombra' : 'luz'} r${tono}" d="${d([P[a], P[b], P[c2]])}Z"/>`).join('')
-      + filos.map((f) => `<path class="rel-filo" d="${d(f.split(' ').map((k) => P[k]))}"/>`).join('');
+    for (const [a, b, c2, tono] of planos) tonos[tono] += d([P[a], P[b], P[c2]]) + 'Z';
+    for (const filo of filos) crestas += d(filo.split(' ').map((k) => P[k]));
   };
   let s = '<g class="relieve" clip-path="url(#m-silueta)">';
   // Ladera del sendero (a la izquierda de la arista; la luz viene de la derecha): un espolón que baja de la cumbre (A0 · M1 · M3 · M5)
   // y un valle entre él y la arista (A1 · M2 · M4). Lo que mira a la izquierda queda en sombra.
-  s += cara(-1, {
+  cara(-1, {
     A0: [0, 0], A1: [0, 0.22], A2: [0, 0.5], A3: [0, 0.78], A4: [0, 1.05],
     S1: [1, 0.3], S2: [1, 0.56], S3: [1, 0.8], S4: [1, 1.05],
     M1: [0.52, 0.19], M2: [0.38, 0.44], M3: [0.64, 0.6], M4: [0.3, 0.8], M5: [0.7, 0.9],
@@ -229,12 +234,14 @@ function relieve({ sx, sy, alto, izq, der, quiebre, W, H }) {
     ['M3', 'M5', 'S2', 's2'], ['S2', 'M5', 'S3', 's3'], ['M4', 'A4', 'M5', 's1'], ['S3', 'M5', 'S4', 's2'],
   ], ['A0 M1 M3 M5', 'A1 M2 M4']);
   // Cara iluminada: dos contrafuertes con la sombra abajo a la izquierda.
-  s += cara(1, {
+  cara(1, {
     A0: [0, 0], A1: [0, 0.22], A2: [0, 0.5], A3: [0, 0.78], A4: [0, 1.05],
     R1: [1, 0.3], R2: [1, 0.6], R3: [1, 1.05], N1: [0.5, 0.26], N2: [0.42, 0.54], N3: [0.6, 0.84],
   }, [
     ['A0', 'N1', 'A1', 'l2'], ['A1', 'N1', 'N2', 's2'], ['N1', 'R1', 'R2', 'l1'], ['A2', 'N2', 'N3', 's1'], ['N2', 'R2', 'N3', 'l1'], ['A3', 'N3', 'A4', 's1'], ['R2', 'R3', 'N3', 's1'],
   ], ['A0 N1 N2 N3']);
+  for (const [tono, trazo] of Object.entries(tonos)) s += `<path class="rel-${tono[0] === 's' ? 'sombra' : 'luz'} r${tono}" d="${trazo}"/>`;
+  s += `<path class="rel-filo" d="${crestas}"/>`;
   // Canales quebrados de roca y neveros. El mismo relieve en las cuatro franjas,
   // recortado por la silueta y sin consumir el azar del sendero.
   const veta = azar(73);
@@ -1249,6 +1256,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   podar(plantilla.content);
   host.replaceChildren(plantilla.content);
   if (!document.documentElement.dataset.sin?.includes('capas')) enCapas(host, W, H); // (rendimiento iPhone) el cielo y las dos sierras del parallax, cada una en su <svg>: ver `enCapas` (`/medir?sin=capas`: como antes, para comparar)
+  montarSierra(host, W, H, yH * H, izq);
   colocarReloj(host);
   host.style.setProperty('--luna-ilum', f1(iluminacionLunar(window.libroCielo?.faseLunar() ?? 0.5)));
 

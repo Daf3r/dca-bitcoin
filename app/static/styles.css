@@ -6320,3 +6320,12 @@ html[data-flor="fuego"] .v-arbolito-l { fill: color-mix(in oklab, #f5552c var(--
     font-size: 0.875rem; line-height: 1.33; border-radius: 14px;
   }
 }
+
+/* La sierra acelerada ocupa el mismo plano que el bosque de respaldo.
+   Las luces del cantón y las demás escenas del calendario siguen delante. */
+#montana > canvas.sierra-gl {
+  position: absolute; inset: auto 0 0; width: 100%; pointer-events: none;
+  z-index: -1; transform: scale(1.05);
+}
+#montana[data-motor="pixi"] > svg.par-medio > :is(.medio, .pinar),
+#montana[data-motor="pixi"] .v-loma-lejos { display: none; }
