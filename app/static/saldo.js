@@ -8,6 +8,26 @@ import { pintarOdometro } from './odometro.js';
 import { $, R, S, esAdmin, fijarR, quienAnota, vozLibro } from './estado.js';
 import { primerasLecturas } from './apertura.js';
 
+/**
+ * La voz de la página (campamento 17): a quien solo mira se le habla «del libro» y no de «tu» saldo. Los textos fijos de la página
+ * llevan su otra forma en `data-libro` (y `data-libro-aria` para su `aria-label`); aquí se elige cuál se ve. El dueño ve lo de siempre.
+ */
+let vozPintada = null;
+export function pintarTextos(libro) {
+  if (vozPintada === libro) return false;
+  vozPintada = libro;
+  for (const el of document.querySelectorAll('[data-libro]')) {
+    el.dataset.yo ??= el.textContent;
+    el.textContent = libro ? el.dataset.libro : el.dataset.yo;
+  }
+  for (const el of document.querySelectorAll('[data-libro-aria]')) {
+    el.dataset.yoAria ??= el.getAttribute('aria-label') ?? '';
+    el.setAttribute('aria-label', libro ? el.dataset.libroAria : el.dataset.yoAria);
+  }
+  document.documentElement.dataset.voz = libro ? 'libro' : 'yo';
+  return true;
+}
+
 /** El texto de la mini-cabecera: el saldo en la unidad que elegiste y el precio de BTC. */
 export function pintarMinicab() {
   const u = unidadVista();
@@ -274,6 +294,7 @@ function pintarDatosEscena() {
 // disponibles sin depender de ella.
 function abrirLibro(plantilla) {
   if (!plantilla) return;
+  pintarTextos(vozLibro()); // La pista local cubre también una red lenta.
   function continuar() {
     if (!plantilla.isConnected) return;
     clearTimeout(limite);
@@ -283,7 +304,12 @@ function abrirLibro(plantilla) {
     const app = contenido.querySelector('script');
     const estilos = contenido.querySelector('link[rel="stylesheet"]');
     app.remove();
-    const activar = () => document.head.append(app);
+    const activar = (evento) => {
+      // La hoja completa ya contiene todas las reglas de apertura.
+      // Mantener ambas duplica animaciones en la CSSOM y retiene memoria.
+      if (evento.type === 'load') $('estilos-inicio')?.remove();
+      document.head.append(app);
+    };
     estilos.addEventListener('load', activar, { once: true });
     estilos.addEventListener('error', activar, { once: true });
     document.head.append(contenido);
@@ -300,6 +326,7 @@ function abrirLibro(plantilla) {
     }
     // S.cargado solo cambia cuando datos.js tiene el libro completo.
     S.rol = yo.rol;
+    pintarTextos(vozLibro()); // Con la respuesta del servidor, antes de enseñar la cifra.
     Object.assign(S, { precio: cotizacion.precio, precioTs: cotizacion.ts, fuente: cotizacion.fuente, viejo: cotizacion.viejo });
     fijarR(resumen(compras, S.precio));
     pintarPrecio();

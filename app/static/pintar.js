@@ -1,6 +1,6 @@
 import { pintarTitulo } from './privacidad.js';
 export { tituloConSaldo, fijarTituloConSaldo, pintarTitulo } from './privacidad.js';
-import { pintarSaldo, pintarMinicab, pintarPrecio } from './saldo.js';
+import { pintarSaldo, pintarMinicab, pintarPrecio, pintarTextos } from './saldo.js';
 export { pintarLinea, pintarMinicab, pintarPrecio, anchoCifra } from './saldo.js';
 import { avanceEnTexto, bosqueFamiliar, escalaFiesta, MS_FIESTA, acentoDe, aniosDelLibro, aniversario, cumpleHoy, eco, efemeride, lluviaEstrellas, cruzo1Btc, entero, etapaCelebrada, hayAurora, hoyISO, llevaTu, mesesDelLibro, nombreHito, primeraCompra, rangoEtapa, resumen, numCorto, tramoEtapas, satsCorto, } from './lib.js';
 import { pintarAnillo } from './anillo.js';
@@ -160,24 +160,9 @@ function revisarValle() {
   clearTimeout(revisionValle);
   revisionValle = setTimeout(() => { if (familiaMontana !== firmaFamilia()) pintarMontana(false); }, Math.max(0, ocupadaHasta - performance.now()));
 }
-/**
- * La voz de la página (campamento 17): a quien solo mira se le habla «del libro» y no de «tu» saldo. Los textos fijos de la página
- * llevan su otra forma en `data-libro` (y `data-libro-aria` para su `aria-label`); aquí se elige cuál se ve. El dueño ve lo de siempre.
- */
-let vozPintada = null;
 export function pintarVoz() {
   const libro = vozLibro();
-  if (vozPintada === libro) return;
-  vozPintada = libro;
-  for (const el of document.querySelectorAll('[data-libro]')) {
-    el.dataset.yo ??= el.textContent;
-    el.textContent = libro ? el.dataset.libro : el.dataset.yo;
-  }
-  for (const el of document.querySelectorAll('[data-libro-aria]')) {
-    el.dataset.yoAria ??= el.getAttribute('aria-label') ?? '';
-    el.setAttribute('aria-label', libro ? el.dataset.libroAria : el.dataset.yoAria);
-  }
-  document.documentElement.dataset.voz = libro ? 'libro' : 'yo';
+  if (!pintarTextos(libro)) return;
   // Si la montaña ya estaba dibujada con la otra voz (la cuenta llegó después que las compras), se rehace el rótulo del punto.
   if (S.cargado && vozMontana !== libro && anchoMontana) { clearTimeout(redibujo); redibujo = setTimeout(() => pintarMontana(false), Math.max(0, ocupadaHasta - performance.now())); } // (59) tras la subida o la fiesta
 }

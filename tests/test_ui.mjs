@@ -221,7 +221,7 @@ const PESOS = [
   ['campamento 15B: piedritas, cumpleaños y', 134], // 29 comprobaciones
   ['una sola compra', 6], // 4 comprobaciones
   ['campamento 16: lago, reloj de sol, «Tú»', 24], // 13 comprobaciones
-  ['campamento 17: primera impresión', 187], // 137 comprobaciones
+  ['campamento 17: primera impresión', 187], // 139 comprobaciones
   ['campamento 18: el ritual de anotar', 77], // 75 comprobaciones
   ['campamento 18: el comprobante de una ven', 9], // 4 comprobaciones
   ['el precio de la compra (escribir el prec', 34], // 38 comprobaciones
@@ -3938,6 +3938,21 @@ try {
         const m = await g.p.evaluate(() => [...document.querySelectorAll('#pestanas button')].map((b) => { const t = b.querySelector('.pe-txt').getBoundingClientRect(), r = b.getBoundingClientRect(); return { activa: b.getAttribute('aria-current') === 'true', txt: Math.round(t.width), cabe: t.left >= r.left - 1 && t.right <= r.right + 1, alto: Math.round(r.height) }; }));
         ok(m.filter((x) => x.activa).every((x) => x.txt > 20 && x.cabe) && m.filter((x) => !x.activa).every((x) => x.txt <= 1), `17·1 letra muy grande: solo la activa con su nombre a la vista (${JSON.stringify(m.map((x) => x.txt))})`);
         ok(m.every((x) => x.alto >= 47.5), '17·1 letra muy grande: cada pestaña mide 48 px o más');
+        await g.p.setViewportSize({ width: 320, height: 568 });
+        await g.p.click('#pestanas [data-pestana="movimientos"]');
+        const estrecho = await g.p.evaluate(async () => {
+          await document.fonts.ready;
+          const botones = [...document.querySelectorAll('#pestanas button')];
+          const cajas = botones.map((b) => b.getBoundingClientRect());
+          const a = document.getElementById('anotar').getBoundingClientRect();
+          const activa = document.querySelector('#pestanas [aria-current="true"]');
+          return {
+            toque: cajas.every((r) => r.width >= 47.5 && r.height >= 47.5),
+            centro: cajas[1].right <= a.left + .5 && cajas[2].left >= a.right - .5,
+            cabe: activa.dataset.pestana === 'movimientos' && activa.querySelector('.pe-txt').scrollWidth <= activa.clientWidth,
+          };
+        });
+        eq(estrecho, { toque: true, centro: true, cabe: true }, '17·1 a 320 px con letra muy grande caben Movimientos y las cinco zonas de toque');
         await g.ctx.close();
       }
       {
@@ -3991,9 +4006,23 @@ try {
         eq((await l.p.locator('#s-lienzo .pf-tu').textContent()).trim(), 'Vamos aquí', '17·2 lectora: también en el perfil de altitud');
         // La pista queda en el dispositivo: al recargar, el rótulo sale bien desde el primer pintado.
         eq(await l.p.evaluate(() => localStorage.getItem('libro.rol')), 'lector', '17·2 lectora: el dispositivo recuerda la voz');
-        await l.p.reload({ waitUntil: 'domcontentloaded' });
-        const pronto = await l.p.evaluate(() => { const h = document.getElementById('t-saldo'); return { pista: document.documentElement.hasAttribute('data-lector'), seVeTu: h.textContent === 'Tu saldo' && getComputedStyle(h).visibility !== 'hidden' }; });
-        ok(pronto.pista && !pronto.seVeTu, '17·2 lectora: al recargar nunca se ve «Tu saldo»');
+        let liberar;
+        const pausa = new Promise((fin) => { liberar = fin; });
+        await l.p.route('**/styles.css*', async (r) => { await pausa; await r.continue(); });
+        try {
+          await l.p.reload({ waitUntil: 'domcontentloaded' });
+          const pronto = await l.p.evaluate(() => {
+            const h = document.getElementById('t-saldo');
+            return {
+              pista: document.documentElement.hasAttribute('data-lector'),
+              seVeTu: h.textContent === 'Tu saldo' && getComputedStyle(h).visibility !== 'hidden',
+            };
+          });
+          ok(pronto.pista && !pronto.seVeTu, '17·2 lectora: al recargar nunca se ve «Tu saldo»');
+          await l.p.waitForSelector('#t-saldo:visible');
+          eq(await l.p.textContent('#t-saldo'), 'Saldo del libro', '17·2 lectora: el rótulo correcto se ve antes de descargar la hoja completa');
+        } finally { liberar(); }
+        await l.p.waitForSelector('#montana svg');
         await l.p.waitForTimeout(2500); await cerrar(l.p);
         eq((await voz(l.p)).saldo, 'Saldo del libro', '17·2 lectora: tras recargar, igual');
         eq(l.consola.filter((x) => !/503/.test(x)), [], '17·2 lectora: consola limpia');
@@ -13039,6 +13068,7 @@ try {
         ok(await a.p.isVisible('#pr-abrir') && await a.p.isHidden('#s-sats'), '86 · la cubierta funciona desde la primera cifra');
       } finally { seguir(); }
       await a.p.waitForFunction(() => document.querySelector('#montana svg') && document.getElementById('sk-cards').hidden);
+      eq(await a.p.locator('link[rel="stylesheet"][href^="/inicio.css"]').count(), 0, '86 · la hoja completa sustituye a la de apertura');
       ok(await a.p.isHidden('#s-sats'), '86 · completar el paisaje mantiene la cubierta');
       await a.p.click('#pr-abrir');
       eq(consultas.sort(), ['/api/compras', '/api/precio', '/api/yo'], '86 · la cabecera y la página usan una sola lectura de cada dato');

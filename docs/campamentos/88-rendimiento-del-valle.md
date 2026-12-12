@@ -2,6 +2,31 @@
 
 [Roadmap](../expedicion.md) · [Motor](72-motor-y-sierra.md) · [Banco de rendimiento](../rendimiento.md)
 
+## Apertura del libro · 12 de diciembre
+
+La cabecera usa los bloques de `styles.css` entre `/* @apertura */` y `/* @fin-apertura */`. Para ajustar la apertura hay que marcar reglas completas, incluidos los bloques de medios que cambien el tamaño o la visibilidad de un control. El servidor genera `/inicio.css` con esas reglas en orden, sus URL versionadas y la misma caché que el resto de los recursos. En `9907036` son 16,720 bytes comprimidos con gzip frente a los 118,664 de la hoja completa. Se descargan ambas en una apertura sin caché.
+
+`apertura.js` inicia las consultas de cuenta, cotización y compras. `saldo.js` presenta la cifra y permite taparla mientras llegan los módulos del paisaje. Las tres promesas se reutilizan una vez. Las actualizaciones siguientes vuelven a consultar al servidor. Si el libro está vacío, en mantenimiento o cubierto, la interfaz completa se ocupa de la entrada. También continúa si hay un error o pasan 350 ms desde que arranca la espera.
+
+En cuanto llega la hoja completa se retira la inicial para evitar reglas duplicadas. El rótulo del saldo usa el rol recordado y se corrige con la respuesta de la cuenta antes de mostrar la primera cifra. Los permisos los sigue validando el servidor.
+
+La navegación se habilita cuando tiene sus manejadores. La escena y las tarjetas se reparten entre fotogramas. En `/medir` se registra la primera cifra en su momento y el diálogo de desplazamiento espera a que se puedan recorrer las tarjetas.
+
+### Comparación local
+
+Con el servidor temporal, correr `REFERENCIA=/ruta/a/b6f967f node tests/resistencia_expedicion.mjs` desde la versión a evaluar. Se alternan las dos versiones, sin otras pruebas de carga en paralelo. Medianas de tres aperturas en Chromium, pantalla de 390 × 844 a escala 3, motor SVG y el mismo libro ficticio.
+
+| Medida | `b6f967f` | `9907036` |
+| --- | ---: | ---: |
+| Primera cifra real en el DOM, ms | 1,525 | 429 |
+| Elementos de la escena | 790 | 790 |
+| Fotogramas por segundo en reposo | 60.3 | 60.2 |
+| Memoria de JavaScript tras la recolección, MiB | 6.6 | 6.6 |
+
+La primera fila se mide con un observador del DOM. La disponibilidad de las tarjetas y el tiempo de presentación del paisaje se miden por separado. La prueba de WebGL por software recorrió 36 paradas en tres sesiones alternando dos cuentas. En cada sesión, la tercera vuelta mantuvo o redujo el número de recursos gráficos de la segunda. El dibujo se pausó bajo la cubierta y volvió al abrirla. Queda la prueba en equipos físicos.
+
+Para comprobar una conexión lenta, el bloque 86 de `tests/test_ui.mjs` retiene el CSS completo y la montaña. Verifica que el saldo se pueda cubrir, que siga cubierto cuando se complete el dibujo y que solo haya una petición de cada dato.
+
 ## Primera medición
 
 Cuenta ficticia del escenario `medio`, 18 de febrero a las 12, 1360 × 860 a escala 1. Chromium con SwiftShader forzado por `?motor=pixi`. Comparación con el motor de `2b37813`, en la misma máquina, con todos los efectos. Se contaron las llamadas de WebGL del lienzo de la sierra y los lienzos 2D auxiliares creados en la página. Los resultados dependen del encuadre y de qué figuras coincidan en pantalla.

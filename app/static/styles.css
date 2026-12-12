@@ -3612,10 +3612,12 @@ html[data-cielo="dia"] .reloj, html[data-cielo="amanecer"] .reloj, html[data-cie
    pintar) para que la escena no cambie de alto al saber quién eres. */
 /* (Campamento 20) La franja ya no hace falta: en el teléfono y la tablet la barra y «Anotar» son el dock de abajo, siempre a la vista
    (ver «Campamento 20 · el dock», al final). La escena termina donde empieza el dock. */
-/* --- 2. «Saldo del libro» para quien solo mira. Los textos fijos llevan su otra forma en `data-libro` y pintar.js elige cuál se ve
+/* --- 2. «Saldo del libro» para quien solo mira. Los textos fijos llevan su otra forma en `data-libro` y saldo.js elige cuál se ve
    (`html[data-voz]`). Si este dispositivo es de alguien que solo mira (`data-lector`, efectos.js), el texto de «tu…» no se
    enseña mientras se cambia: nunca se ve un «Tu saldo» que luego salta a «Saldo del libro». */
+/* @apertura */
 html[data-lector]:not([data-voz]) [data-libro] { visibility: hidden; }
+/* @fin-apertura */
 
 /* --- 4. El Diario plegado en el teléfono: portada (titular y una línea) y un botón que lo abre entero (diario.js). En tablet y
    escritorio no hay botón y va siempre abierto. Solo se anima el giro de la flechita (transform). */
@@ -3990,7 +3992,14 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
     grid-template-columns: 1fr 1fr var(--dock-hueco) minmax(48px, .74fr) 1.26fr;
   }
   html[data-pestanas][data-letra="muy-grande"]:not([data-tv]) .pestanas button[aria-current="true"] {
-    font-size: clamp(11px, calc(4vw - 1px), .8rem);
+    font-size: clamp(11px, calc(4vw - 1.5px), .8rem);
+  }
+}
+@media (max-width: 359px) {
+  /* A 320 px quedan dos mitades de 120 px alrededor del botón central.
+     Historia conserva 48 px y Movimientos dispone de los otros 72. */
+  html[data-pestanas][data-boton][data-letra="muy-grande"]:not([data-tv]) .pestanas {
+    padding-inline: 3px; gap: 0; grid-template-columns: 1fr 1fr var(--dock-hueco) 0.8fr 1.2fr;
   }
 }
 @media (max-width: 389px) {
