@@ -582,8 +582,23 @@ function mismaTabla(conFiltros = true) {
   return fuenteTabla && claveTabla().every((valor, i) => valor === fuenteTabla.libro[i])
     && (!conFiltros || fuenteTabla.filtros === JSON.stringify(F));
 }
+// 144 · Apartar las filas mientras el diálogo está cerrado evita que el
+// resto de la página recorra miles de celdas. El fragmento caduca junto con
+// su clave de datos y permisos. «close» puede llegar después de otra apertura.
+dTabla.addEventListener('close', () => {
+  if (dTabla.open || !fuenteTabla || !$('dt').tBodies.length) return;
+  const guardadas = document.createDocumentFragment();
+  guardadas.append(...$('dt').children);
+  fuenteTabla.guardadas = guardadas;
+});
 function pintarTabla() {
-  if (mismaTabla() && $('dt').tBodies.length) return;
+  if (mismaTabla()) {
+    if (fuenteTabla.guardadas) {
+      $('dt').append(fuenteTabla.guardadas);
+      fuenteTabla.guardadas = null;
+    }
+    if ($('dt').tBodies.length) return;
+  }
   const { vistos } = movimientosVisibles();
   const filas = vistos.slice(0, MAX_TABLA);
   $('dt-nota').textContent = `${entero(vistos.length)} ${vistos.length === 1 ? 'movimiento' : 'movimientos'}${hayFiltros() ? ' con los filtros de la lista' : ''}${vistos.length > MAX_TABLA ? `; aquí van los primeros ${entero(MAX_TABLA)}` : ''}.`;
