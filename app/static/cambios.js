@@ -12,8 +12,8 @@ export const CAMBIOS = [
   {
     id: '2026-12-cuarta-expedicion',
     items: [
-      'El sendero empieza con el primer sat.',
-      'La bandera conquistada acompaña el cambio de cumbre.',
+      'El sendero empieza con el primer sat y tu bandera viaja a la nueva cumbre.',
+      'Recorre la galería de Historia y escucha la partitura con el oso.',
       'En el pueblo puedes escuchar al guía si tienes una voz en español instalada.',
       'Guarda las cuatro estaciones o dos años de bosque en una postal.',
       'Al editar, el libro avisa si los traslados superarían el saldo.',

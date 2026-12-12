@@ -2324,29 +2324,18 @@ html[data-efectos="todos"] .cot-v .ico { animation: zopilote 4s ease-in-out infi
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
 .dh-vistas::-webkit-scrollbar { display: none; }
 .dh-vistas button { flex: 0 0 auto; min-width: 4.9em; scroll-snap-align: center; }
-/* (Rediseño Fable) Cada vista es una ficha con su dibujito (CSS puro, `currentColor`) y su nombre; la elegida, como en todos los
-   selectores de la app, es una píldora de tinta (no naranja: el naranja es para «Anotar» y para lo tuyo). */
 .dh-vistas button {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: calc(var(--toque, 48px) + 14px); padding: 8px 4px;
-  border: 0; border-radius: 16px; background: none; color: var(--txt2); font: 650 0.8125rem/1.15 var(--sans, inherit); cursor: pointer; touch-action: manipulation;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  min-height: max(68px, var(--toque)); padding: 5px 7px; border: 1px solid transparent; border-radius: 14px;
+  color: var(--txt2); background: none; font: 650 .82rem/1.1 var(--sans); cursor: pointer; touch-action: manipulation;
 }
-.dh-vistas button[aria-pressed="true"] { background: var(--txt); color: var(--fondo); box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.5); }
-@media (hover: hover) and (pointer: fine) { .dh-vistas button:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--naranja) 12%, transparent); color: var(--txt); } }
-.dh-vistas button::before { content: ""; flex: none; width: 22px; height: 22px; }
-/* línea: un hilo con tres cuentas */
-.dh-vistas [data-vh="linea"]::before { background: radial-gradient(circle at 4px 4px, currentColor 0 3px, transparent 3.6px), radial-gradient(circle at 4px 11px, currentColor 0 3px, transparent 3.6px), radial-gradient(circle at 4px 18px, currentColor 0 3px, transparent 3.6px), linear-gradient(currentColor, currentColor) 10px 3px / 12px 2.5px no-repeat, linear-gradient(currentColor, currentColor) 10px 10px / 9px 2.5px no-repeat, linear-gradient(currentColor, currentColor) 10px 17px / 11px 2.5px no-repeat; }
-/* tronco: anillos */
-.dh-vistas [data-vh="tronco"]::before { border-radius: 50%; background: radial-gradient(circle, currentColor 0 1.6px, transparent 2.2px 4.4px, currentColor 4.9px 6.3px, transparent 6.8px 8.9px, currentColor 9.4px 11px, transparent 11.4px); }
-/* constelación: cinco estrellas de tamaños distintos */
-.dh-vistas [data-vh="constelacion"]::before { background: radial-gradient(circle at 4px 6px, currentColor 0 2.2px, transparent 2.8px), radial-gradient(circle at 12px 3px, currentColor 0 1.4px, transparent 2px), radial-gradient(circle at 18px 9px, currentColor 0 2.6px, transparent 3.2px), radial-gradient(circle at 9px 14px, currentColor 0 1.6px, transparent 2.2px), radial-gradient(circle at 15px 19px, currentColor 0 2px, transparent 2.6px), radial-gradient(circle at 3px 19px, currentColor 0 1.2px, transparent 1.8px); }
-/* piedras: tres en equilibrio */
-.dh-vistas [data-vh="torre"]::before { background: radial-gradient(ellipse 4.5px 3px at 11px 4px, currentColor 0 96%, transparent), radial-gradient(ellipse 7px 3.6px at 11px 11px, currentColor 0 96%, transparent), radial-gradient(ellipse 10.5px 4px at 11px 18px, currentColor 0 96%, transparent); }
-/* manta: trama */
-.dh-vistas [data-vh="manta"]::before { border-radius: 3px; background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 6px); -webkit-mask: repeating-linear-gradient(0deg, #000 0 4px, transparent 4px 6px); mask: repeating-linear-gradient(0deg, #000 0 4px, transparent 4px 6px); }
-/* estratos: capas de grosor distinto */
-.dh-vistas [data-vh="estratos"]::before { border-radius: 3px; background: linear-gradient(currentColor, currentColor) 0 1px / 100% 3px no-repeat, linear-gradient(currentColor, currentColor) 0 6.5px / 100% 6px no-repeat, linear-gradient(currentColor, currentColor) 0 15px / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) 0 19px / 100% 3px no-repeat; }
-/* partitura: pauta y una nota */
-.dh-vistas [data-vh="partitura"]::before { background: radial-gradient(ellipse 3.6px 2.8px at 14px 15.5px, currentColor 0 96%, transparent), linear-gradient(currentColor, currentColor) 16.4px 3px / 1.6px 12.5px no-repeat, repeating-linear-gradient(0deg, transparent 0 3.5px, color-mix(in srgb, currentColor 60%, transparent) 3.5px 4.7px) 0 1px / 100% 20px no-repeat; }
+.dh-emblema { width: 39px; height: 33px; flex: none; overflow: visible; }
+.dh-vistas button[aria-pressed="true"] { color: var(--txt); border-color: var(--naranja-txt);
+  background: color-mix(in srgb, var(--naranja) 12%, var(--s1)); box-shadow: inset 0 -3px 0 var(--naranja-txt); }
+@media (hover: hover) and (pointer: fine) {
+  .dh-vistas button:not([aria-pressed="true"]):hover { background: var(--s1); color: var(--txt); }
+  html[data-efectos="todos"] .dh-vistas button:hover .dh-emblema { transform: translateY(-2px) rotate(-6deg); }
+}
 .dh-objeto { margin: 0; }
 .dh-lienzo { display: block; width: 100%; max-width: 26rem; margin: 0 auto; }
 .dh-lienzo svg { display: block; width: 100%; height: auto; }
@@ -2939,16 +2928,7 @@ html[data-pestanas] .indice { display: none; }
 @media (min-width: 1100px) {
   .historia-pg .dh-vistas { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); overflow: visible; }
   .historia-pg .dh-vistas button { font-size: 0.875rem; }
-  /* Línea: medallas, sellos y pasaporte a la izquierda; «Cómo llegaste hasta aquí» a la derecha. */
-  /* (Campamento 20) Las secciones plegadas: medallas, sellos y pasaporte a la izquierda; «Cómo llegaste hasta aquí» a la derecha. */
-  .historia-pg #dh-v-linea:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: repeat(3, max-content) 1fr; column-gap: 28px; align-items: start; }
-  .historia-pg #dh-v-linea > * { grid-column: 1; }
-  .historia-pg #dh-v-linea > #dh-sec-linea { grid-column: 2; grid-row: 1 / -1; }
-  /* Dibujos: el lienzo a la izquierda, lo que dice a la derecha. */
-  .historia-pg .dh-objeto:not([hidden]) { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); column-gap: 40px; align-items: start; }
-  .historia-pg .dh-objeto > * { grid-column: 2; }
-  .historia-pg .dh-objeto > .dh-lienzo { grid-column: 1; grid-row: 1 / span 6; margin: 0; }
-  .historia-pg .dh-objeto figcaption { margin-top: 0; font-size: 0.9375rem; }
+
 }
 
 /* --- Escritorio: cada pestaña usa las dos columnas de siempre; Movimientos e Historia, una.
@@ -8929,7 +8909,6 @@ body[data-mant="1"] :is(#l-iniciar,#l-importar) { display: none; }
   #dh-hoy-lienzo { width: min(15rem, 100%); }
   #dh-vistas { display: flex; overflow-x: auto; }
   #dh-vistas button { min-width: 5.5em; }
-  .historia-pg #dh-v-linea:not([hidden]), .historia-pg .dh-objeto:not([hidden]) { display: block; }
   .dh-bosque:not([open]) { margin-bottom: 0; }
 }
 
@@ -9579,3 +9558,143 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 #gb-nota { font-size: .88rem; color: var(--txt2); margin: 0; flex: 1 1 12rem; }
 #gb-guardar { flex: 1 0 auto; width: auto; margin: 0; }
 #d-grabado footer { padding-block: 14px; }
+
+/* 137 · Galería del valle. La viñeta, la obra y el control táctil comparten
+   una sola página. El diploma permanece a mano en las siete vistas. */
+#dh-galeria { --marco-galeria: color-mix(in srgb, var(--txt) 13%, transparent); margin-block: 26px 14px; min-width: 0; scroll-margin-top: 8rem; }
+.dh-galeria-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
+#dh-galeria-t { color: var(--txt); letter-spacing: -.032em; font: 580 clamp(1.35rem,2vw,1.8rem)/1.12 var(--serif); margin: 0; }
+#dh-cert { display: inline-flex; align-items: center; gap: 9px; margin: 0; min-height: var(--toque); padding: 5px 14px 5px 10px; background: var(--s1); border-radius: 15px; border: 1px solid var(--marco-galeria); color: var(--txt); font: 620 .87rem/1.2 var(--sans); cursor: pointer; }
+#dh-cert svg { flex: none; }
+#dh-vistas { position: relative; gap: 4px; margin: 0 0 12px; padding: 5px; border-radius: 19px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--marco-galeria); scroll-margin-block-start: 8rem; }
+#dh-vistas button { min-width: 0; padding-inline: 4px; }
+#dh-vistas button:focus-visible { outline-offset: 1px; }
+#dh-galeria .dh-sec-t { display: flex; align-items: center; gap: 12px; }
+#dh-galeria .dh-sec-t > span { min-width: 0; }
+.dh-sec-t .dh-emblema { width: 32px; height: 29px; }
+#dh-galeria .dh-sec > summary { min-height: 70px; }
+#dh-galeria .dh-sec { margin: 0; border: 1px solid var(--marco-galeria); }
+#dh-v-linea:not([hidden]) { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
+#dh-v-linea > .dh-sec { grid-column: auto; grid-row: auto; min-width: 0; }
+@media (min-width: 850px) {
+  #dh-v-linea:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  #dh-v-linea:has(.dh-sec[open]) { grid-template-columns: minmax(0,1fr); }
+}
+#dh-galeria .dh-objeto:not([hidden]) {
+  display: grid; grid-template-columns: minmax(0,1fr); grid-template-areas: "titulo" "anios" "obra" "leer";
+  align-items: start; padding: clamp(14px, 1.8vw, 26px);
+  border: 1px solid var(--marco-galeria); border-radius: 24px;
+  background: radial-gradient(ellipse at right top, color-mix(in srgb, var(--acento-obra,#52cabe) 14%, transparent), transparent 50%),var(--s1);
+}
+#dh-objeto[data-arte="partitura"] { --acento-obra:#e9a15c; }
+#dh-objeto[data-arte="constelacion"], #dh-objeto[data-arte="manta"] { --acento-obra: #9d93ea; }
+#dh-objeto[data-arte="tronco"], #dh-objeto[data-arte="estratos"] { --acento-obra: #99c67e; }
+#dh-galeria .dh-presenta { grid-area: titulo; display: flex; align-items: center; gap: 4px; justify-content: space-between; min-width: 0; margin-bottom: 12px; }
+.dh-tema { flex: 1; min-width: 0; }
+#dh-nombre { font: 580 clamp(1.45rem,2.4vw,2.15rem)/1.06 var(--serif); letter-spacing: -.035em; margin: 5px 0 9px; text-wrap: balance; color: var(--txt); }
+#dh-guia { color: var(--txt2); font-size: .91rem; line-height: 1.42; max-width: 36ch; text-wrap: pretty; margin: 0; }
+#dh-unidad { font: 720 .74rem/1.3 var(--sans); text-transform: uppercase; letter-spacing: .1em; color: var(--naranja-txt); }
+#dh-interprete { width: clamp(90px,31%,168px); flex: none; pointer-events: none; }
+#dh-interprete svg { display: block; width: 100%; overflow: visible; }
+#dh-galeria .dh-anios:not([hidden]) { grid-area: anios; gap: 6px; margin: 0 0 14px; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding: 4px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+#dh-anios li { flex: none; scroll-snap-align: start; }
+#dh-anios button { background: transparent; min-width: 4.1rem; padding: 0 13px; border: 1px solid var(--marco-galeria); border-radius: 14px; color: var(--txt2); }
+#dh-anios button[aria-pressed="true"] { background: var(--txt); color: var(--fondo); border-color: transparent; }
+#dh-galeria .dh-obra {
+  grid-area: obra; display: grid; place-items: center; align-self: stretch; min-width: 0; overflow: visible;
+  padding: clamp(10px,1.5vw,22px); border-radius: 17px; isolation: isolate; position: relative;
+  background: radial-gradient(ellipse at 34% 0%, #225058,transparent 76%),linear-gradient(165deg,#14333c,#081f2b);
+  box-shadow: inset 0 0 0 1px #b8e1d521;
+}
+#dh-objeto[data-arte="partitura"] .dh-obra { background: radial-gradient(ellipse at 85% 0%, #356869,transparent 75%),linear-gradient(125deg,#102f3b,#124249); }
+#dh-objeto[data-arte="constelacion"] .dh-obra { background: radial-gradient(circle,#212b55,#0c1a35 90%); }
+#dh-objeto[data-arte="manta"] .dh-obra { background: linear-gradient(125deg,#283d5e,#13253e); }
+#dh-objeto[data-arte="tronco"] .dh-obra { background: radial-gradient(ellipse at 30% 10%,#385a49,#132f2e 90%); }
+#dh-objeto[data-arte="estratos"] .dh-obra, #dh-objeto[data-arte="torre"] .dh-obra { background: linear-gradient(155deg,#416064,#142c39); }
+.dh-horizonte { display: block; pointer-events: none; z-index: -1; position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+#dh-objeto[data-arte="manta"] .dh-horizonte { opacity: .42; }
+#dh-lienzo { max-width: none; width: 100%; min-width: 0; margin: 0; border-radius: 10px; }
+#dh-lienzo svg { max-height: min(33rem,65svh); overflow: visible; }
+#dh-lienzo:focus-visible { outline: 3px solid #ffb354; outline-offset: 3px; }
+#dh-lienzo .h-partitura { --hp-p0: #fff5db; --hp-p1: #f7e6c4; --hp-p2: #f1d4aa; --hp-tinta: #213b3c; --hp-naranja: #b1491f; }
+#dh-lienzo :is(.hp-linea,.hp-barra) { opacity: .48; }
+#dh-lienzo .hp-clave { fill: #276960; }
+#dh-lienzo .hp-clave-nieve { fill: white; }
+#dh-galeria .dh-controles { grid-area: leer; min-width: 0; align-self: start; }
+#dh-ruta { padding-block: 17px 6px; border-top: 1px solid var(--marco-galeria); }
+.dh-indice { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 610 .85rem/1.2 var(--sans); color: var(--txt); }
+#dh-posicion { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--txt2); }
+.dh-pista { position: relative; min-height: var(--toque); display: grid; align-items: center; margin-inline: 1px; }
+#dh-compases { display: block; position: absolute; inset: 0 11px; align-content: center; pointer-events: none; }
+#dh-compases svg { width: 100%; height: 28px; display: block; stroke: var(--txt2); opacity: .42; stroke-width: 2; stroke-linecap: round; }
+#dh-recorrer { appearance: none; display: block; width: 100%; height: var(--toque); z-index: 1; background: transparent; border: 0; padding: 0; margin: 0; cursor: pointer; accent-color: var(--naranja-txt); border-radius: 10px; }
+#dh-recorrer::-webkit-slider-runnable-track { height: 5px; border-radius: 6px; background: linear-gradient(to right,var(--naranja-txt) var(--oido),var(--s3) var(--oido)); }
+#dh-recorrer::-moz-range-track { height: 5px; border-radius: 6px; background: linear-gradient(to right,var(--naranja-txt) var(--oido),var(--s3) var(--oido)); }
+#dh-recorrer::-webkit-slider-thumb { appearance: none; height: 20px; width: 20px; margin-top: -7.5px; border: 3px solid var(--s1); border-radius: 50%; background: var(--naranja-txt); box-shadow: 0 0 0 1px var(--naranja-txt); }
+#dh-recorrer::-moz-range-thumb { height: 14px; width: 14px; border: 3px solid var(--s1); border-radius: 50%; background: var(--naranja-txt); box-shadow: 0 0 0 1px var(--naranja-txt); }
+#dh-objeto .dh-mandos { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+#dh-pasos { margin: 0; gap: 8px; }
+#dh-pasos .dh-paso { width: max(var(--toque),48px); height: max(var(--toque),48px); border-radius: 50%; background: var(--s2); }
+#dh-tocar { margin: 0; flex: 1; display: inline-flex; align-items: center; justify-content: center; text-align: center; font-size: .95rem; border: 0; border-radius: 999px; background: var(--naranja); color: #271803; text-decoration: none; min-height: max(48px,var(--toque)); min-width: min(100%, 136px); font-weight: 730; }
+#dh-tocar::before { color: inherit; background: currentColor; flex: none; }
+#dh-tocar[hidden], #dh-limpiar[hidden], #dh-ver[hidden], #dh-ruta[hidden] { display: none; }
+#dh-limpiar, #dh-ver { min-height: var(--toque); line-height: 1.35; font-size: .9rem; }
+.dh-acciones { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; }
+#dh-limpiar { color: var(--txt2); margin-left: auto; }
+#dh-detalle { line-height: 1.46; margin: 12px 0 0; font-size: .9rem; color: var(--txt2); text-wrap: pretty; }
+#dh-objeto[data-elegida] #dh-detalle { color: var(--txt); border-left: 3px solid var(--naranja-txt); padding-left: 12px; }
+#dh-objeto .sr { margin: 0; }
+@media (min-width: 900px) {
+  #dh-galeria .dh-objeto:not([hidden]) { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "obra titulo" "obra anios" "obra leer"; column-gap: clamp(22px,3vw,52px); }
+}
+@media (max-width: 899px) {
+  #dh-lienzo svg { max-height: min(26rem,57svh); }
+  #dh-galeria .dh-obra { margin-bottom: 1rem; }
+  #dh-ruta { padding-top: 0; border-top: none; }
+}
+@media (max-width: 699px) {
+  #dh-vistas:has([aria-pressed="true"]:last-child) { mask-image: linear-gradient(to right,transparent,#000 22px); }
+  #dh-vistas:has([aria-pressed="true"]:first-child) { mask-image: linear-gradient(to left,transparent,#000 22px); }
+  #dh-vistas button { min-width: 5.75rem; padding-inline: .55rem; }
+  .dh-emblema { width: 36px; height: 30px; }
+  .dh-galeria-cab { gap: 6px; }
+  #dh-cert { font-size: .82rem; padding: 4px 9px; gap: 6px; }
+  #dh-cert svg { width: 22px; }
+  .dh-cert-largo { display: none; }
+  #dh-galeria .dh-sec > summary { padding-left: 14px; }
+  #dh-galeria .dh-sec-t { gap: 8px; }
+  .dh-sec-t .dh-emblema { width: 26px; height: 24px; }
+  #dh-interprete { width: min(30%,112px); }
+  #dh-guia { font-size: .85rem; }
+  #dh-objeto .dh-mandos { gap: 6px; }
+  #dh-pasos { gap: 6px; }
+  #dh-tocar { padding-inline: 8px; font-size: .86rem; }
+}
+@media (forced-colors: active) {
+  #dh-recorrer { appearance: auto; }
+  #dh-vistas [aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] #dh-vistas .dh-emblema { transition: transform .18s ease-out; }
+  html[data-efectos="todos"] #dh-objeto[data-suena] .dh-rasgueo { transform-origin: 39px 78px; animation: dh-tocar .38s ease-in-out infinite alternate; }
+  html[data-efectos="todos"] #dh-objeto[data-suena] .dh-cara-oso { transform-origin: 64px 72px; animation: dh-melodia .76s ease-in-out infinite alternate; }
+  html[data-efectos="todos"] #dh-objeto[data-suena] .dh-notas { animation: dh-notas 1.55s ease-out infinite both; }
+}
+@keyframes dh-tocar { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
+@keyframes dh-melodia { to { transform: rotate(5deg) translateY(2px); } }
+@keyframes dh-notas { from { opacity: .1; transform: translateY(5px); } 45% { opacity: 1; } to { opacity: 0; transform: translate(5px,-7px); } }
+
+/* Cada dibujo de portada conserva sus propias tintas. */
+#dh-hoy-lienzo .ht-luz { fill: url(#hoy-h-t-brillo); }
+#dh-hoy-lienzo .hc-cielo { fill: url(#hoy-h-c-cielo); }
+#dh-hoy-lienzo .hc-via { fill: url(#hoy-h-c-via); }
+#dh-hoy-lienzo .hm-cielo { fill: url(#hoy-h-m-cielo); }
+#dh-hoy-lienzo .hm-contacto { fill: url(#hoy-h-m-sombra); }
+#dh-hoy-lienzo .ha-trama { fill: url(#hoy-h-a-trama); }
+#dh-hoy-lienzo .ha-pliegue { fill: url(#hoy-h-a-pliegue); }
+#dh-hoy-lienzo .ha-luz { fill: url(#hoy-h-a-luz); }
+#dh-hoy-lienzo .ha-urdimbre { stroke: url(#hoy-h-a-fleco); }
+#dh-hoy-lienzo .he-suelo { fill: url(#hoy-h-e-suelo); }
+#dh-hoy-lienzo .he-lado-sombra { fill: url(#hoy-h-e-lado); }
+#dh-hoy-lienzo .he-luz { fill: url(#hoy-h-e-luz); }
+#dh-hoy-lienzo .hp-papel { fill: url(#hoy-h-p-papel); }

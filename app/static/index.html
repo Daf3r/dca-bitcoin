@@ -778,6 +778,14 @@
         <div class="dh-peli-txt"><h3 id="dh-peli-t">La película del ascenso</h3><p id="dh-peli-d"></p></div>
         <button type="button" class="secundario dh-peli-ver" id="dh-peli-ver"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reproducir"/></svg>Ver la película</button>
       </section>
+      <section id="dh-galeria" aria-labelledby="dh-galeria-t">
+      <header class="dh-galeria-cab">
+        <h3 id="dh-galeria-t">Galería del valle</h3>
+        <button type="button" class="dh-cert-btn" id="dh-cert" aria-haspopup="dialog">
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#f8deab" d="M2 5q0-2 2-2h24q2 0 2 2v17H2Z"/><path fill="none" stroke="#ac6732" stroke-width="1.7" d="M6 8h18M6 12h9M6 16h7"/><path fill="#dd6641" d="m19 19-2 11 5-3 5 3-2-11"/><circle fill="#ea852a" cx="22" cy="18" r="6"/><path fill="#fff3bc" d="m22 14 1 2.7 3 .1-2.3 1.9.7 2.8-2.4-1.6-2.4 1.6.7-2.8-2.3-1.9 3-.1Z"/></svg>
+          <span>Certificado<span class="dh-cert-largo"> de altitud</span></span>
+        </button>
+      </header>
       <div class="dh-vistas" id="dh-vistas" role="group" aria-label="Cómo ver tu historia" data-libro-aria="Cómo ver la historia del libro">
         <button type="button" data-vh="linea" aria-pressed="true">Línea</button>
         <button type="button" data-vh="tronco" aria-pressed="false">Tronco</button>
@@ -804,7 +812,7 @@
           <button type="button" class="enlace" id="dh-pas-mas" hidden>Ver más</button>
         </details>
         <details class="dh-sec" id="dh-sec-linea" data-sec="linea">
-          <summary><h3 class="dh-sec-t" data-libro="Cómo llegó el libro hasta aquí">Cómo llegaste hasta aquí</h3> <span class="dh-n" id="dh-n-linea"></span></summary>
+          <summary><h3 class="dh-sec-t"><span data-libro="Cómo llegó el libro hasta aquí">Cómo llegaste hasta aquí</span></h3> <span class="dh-n" id="dh-n-linea"></span></summary>
           <div id="dh-filtros" hidden>
             <label for="dh-momentos">Mostrar</label>
             <select id="dh-momentos"></select>
@@ -813,18 +821,40 @@
           <ol class="historia" id="dh-linea"></ol>
         </details>
       </div>
-      <button type="button" class="enlace dh-cert-btn" id="dh-cert" data-libro="Ver el certificado de altitud">Ver mi certificado de altitud</button>
       <figure class="dh-objeto" id="dh-objeto" hidden>
-        <div class="dh-lienzo" id="dh-lienzo" role="img" aria-labelledby="dh-desc" tabindex="0"></div>
-        <figcaption id="dh-desc"></figcaption>
+        <div class="dh-presenta">
+          <div class="dh-tema">
+            <span id="dh-unidad"></span>
+            <h4 id="dh-nombre"></h4>
+            <p id="dh-guia"></p>
+          </div>
+          <div id="dh-interprete" aria-hidden="true"></div>
+        </div>
         <ul class="dh-anios" id="dh-anios" hidden></ul>
+        <div class="dh-obra">
+          <div class="dh-lienzo" id="dh-lienzo" role="img" aria-labelledby="dh-desc" tabindex="0"></div>
+        </div>
+        <div class="dh-controles">
+        <div id="dh-ruta" hidden>
+          <div class="dh-indice"><span id="dh-pieza-k"></span><span id="dh-posicion" aria-hidden="true"></span></div>
+          <div class="dh-pista">
+            <span id="dh-compases" aria-hidden="true"></span>
+            <input type="range" id="dh-recorrer" min="0" max="1" step="1" value="0">
+          </div>
+        </div>
         <div class="dh-mandos">
           <button type="button" class="enlace dh-tocar" id="dh-tocar" hidden>Tocar este año</button>
           <div class="dh-pasos" id="dh-pasos" hidden><button type="button" class="dh-paso ant" id="dh-ant" aria-label="Nota anterior"></button><button type="button" class="dh-paso sig" id="dh-sig" aria-label="Nota siguiente"></button></div>
         </div>
-        <p class="dh-detalle" id="dh-detalle" aria-live="polite"></p>
-        <button type="button" class="enlace dh-ver" id="dh-ver" hidden>Ver estas compras</button>
+        <p class="dh-detalle" id="dh-detalle" aria-live="polite" aria-atomic="true"></p>
+        <div class="dh-acciones">
+          <button type="button" class="enlace dh-ver" id="dh-ver" hidden>Ver estas compras</button>
+          <button type="button" class="enlace" id="dh-limpiar" hidden>Ver conjunto</button>
+        </div>
+        </div>
+        <figcaption id="dh-desc" class="sr"></figcaption>
       </figure>
+      </section>
     </div>
   </section>
 
