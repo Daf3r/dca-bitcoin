@@ -36,12 +36,24 @@
 <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
-<!-- Los módulos se piden todos a la vez (en vez de descubrirlos uno tras otro al ejecutar el anterior): la app abre antes, sobre todo en el teléfono. -->
+<!-- Primero el saldo. El resto de las precargas comienza al mostrarlo o al vencer la espera de red (saldo.js). -->
 <link rel="modulepreload" href="/estado.js">
-<link rel="modulepreload" href="/comprobante.js">
-<link rel="modulepreload" href="/favicon.js">
-<link rel="modulepreload" href="/datos.js">
+<link rel="modulepreload" href="/movimiento.js">
+<link rel="modulepreload" href="/lib.js">
+<link rel="modulepreload" href="/odometro.js">
 <link rel="modulepreload" href="/avisar.js">
+<link rel="modulepreload" href="/iconos.js">
+<link rel="modulepreload" href="/cifras.js">
+<link rel="modulepreload" href="/privacidad.js">
+<link rel="modulepreload" href="/arte-portada.js">
+<link rel="modulepreload" href="/favicon.js">
+<link rel="modulepreload" href="/saldo.js">
+<link rel="modulepreload" href="/apertura.js">
+<script type="module" async src="/apertura.js"></script>
+<script type="module" src="/saldo.js"></script>
+<template id="modulos">
+<link rel="modulepreload" href="/comprobante.js">
+<link rel="modulepreload" href="/datos.js">
 <link rel="modulepreload" href="/pintar.js">
 <link rel="modulepreload" href="/mercado.js">
 <link rel="modulepreload" href="/lista.js">
@@ -61,19 +73,13 @@
 <link rel="modulepreload" href="/paleta.js">
 <link rel="modulepreload" href="/indice.js">
 <link rel="modulepreload" href="/anotar.js">
-<link rel="modulepreload" href="/lib.js">
-<link rel="modulepreload" href="/movimiento.js">
 <link rel="modulepreload" href="/entrada.js">
 <link rel="modulepreload" href="/anillo.js">
-<link rel="modulepreload" href="/iconos.js">
 <link rel="modulepreload" href="/insignia.js">
 <link rel="modulepreload" href="/reloj-tv.js">
 <link rel="modulepreload" href="/tv.js">
 <link rel="modulepreload" href="/sala.js">
-<link rel="modulepreload" href="/cifras.js">
-<link rel="modulepreload" href="/arte-portada.js">
 <link rel="modulepreload" href="/arte-archivo.js">
-<link rel="modulepreload" href="/privacidad.js">
 <link rel="modulepreload" href="/montana.js">
 <link rel="modulepreload" href="/laguna.js">
 <link rel="modulepreload" href="/motor.js">
@@ -88,7 +94,6 @@
 <link rel="modulepreload" href="/arte-osos.js">
 <link rel="modulepreload" href="/arte-osos-poses.js">
 <link rel="modulepreload" href="/arte-refugio.js">
-<link rel="modulepreload" href="/odometro.js">
 <link rel="modulepreload" href="/grafico.js">
 <link rel="modulepreload" href="/valor.js">
 <link rel="modulepreload" href="/escalera.js">
@@ -132,6 +137,7 @@
 <link rel="modulepreload" href="/pelicula.js">
 <link rel="modulepreload" href="/red.js">
 <script type="module" src="/app.js"></script>
+</template>
 </head>
 <body>
 <a class="saltar" href="#principal">Saltar al contenido</a>

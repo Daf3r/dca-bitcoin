@@ -1,9 +1,30 @@
 // Cubierta visual reversible. Mantiene el libro y el punto de lectura en la
 // pestaña. Para dejar el dispositivo a otra persona hay que cerrar la sesión.
 import { pintarFavicon } from './favicon.js';
-import { $, R } from './estado.js';
-import { pintarTitulo } from './pintar.js';
+import { $, R, S } from './estado.js';
+import { entero, usd0 } from './lib.js';
 import { osoPortada } from './arte-portada.js';
+
+// Título de la pestaña con el saldo y el precio («121,567 sats · $75,928»): útil en la computadora con otra pestaña a la vista.
+// Con una pantalla compartida el saldo quedaría a la vista, así que se puede apagar en «Tu cuenta» (por dispositivo).
+const CLAVE_TITULO = 'libro.titulo';
+export const tituloConSaldo = () => { try { return localStorage.getItem(CLAVE_TITULO) !== '0'; } catch { return true; } };
+export function fijarTituloConSaldo(si) {
+  try { if (si) localStorage.removeItem(CLAVE_TITULO); else localStorage.setItem(CLAVE_TITULO, '0'); } catch { /* vale para esta visita */ }
+  pintarTitulo();
+}
+export function pintarTitulo() {
+  if (document.documentElement.hasAttribute('data-discreto')) {
+    document.title = 'Libro DCA';
+    return;
+  }
+  if ($('d-anuario').open) {
+    document.title = `Anuario del valle · ${$('an-anio').textContent}`;
+    return;
+  }
+  const hay = S.cargado && R.n && !(S.errorCarga && !R.n);
+  document.title = tituloConSaldo() && hay ? `${entero(R.sats)} sats · ${S.precio ? usd0(S.precio) : 'Libro DCA'}` : 'Libro DCA';
+}
 
 const cubierta = $('d-privado');
 const raiz = document.documentElement;

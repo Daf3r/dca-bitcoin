@@ -13015,6 +13015,29 @@ try {
       await p.click('#nov-ok');
       ok(await p.isVisible('#s-sats') && !p.url().includes('#discreto'), '86 · la lectora puede abrir, leer y confirmar sus novedades');
       await ctx.close();
+      const a = await entrar(navegador, conCompras, ADMIN, { ...contexto, serviceWorkers: 'block' }, ajustes);
+      await cerrar(a.p);
+      const consultas = [];
+      a.p.on('request', (r) => {
+        const ruta = new URL(r.url()).pathname;
+        if (['/api/yo', '/api/precio', '/api/compras'].includes(ruta)) consultas.push(ruta);
+      });
+      let seguir;
+      const pausa = new Promise((fin) => { seguir = fin; });
+      await a.p.route('**/montana.js*', async (r) => { await pausa; await r.continue(); });
+      try {
+        await a.p.reload({ waitUntil: 'domcontentloaded' });
+        await a.p.waitForFunction(() => /\d/.test(document.getElementById('s-sats').textContent), null, { timeout: 6000 });
+        ok(await a.p.isVisible('#s-sats') && !await a.p.locator('#montana svg').count(), '86 · con la descarga del paisaje detenida ya se ve el saldo');
+        await a.p.click('#s-ocultar');
+        ok(await a.p.isVisible('#pr-abrir') && await a.p.isHidden('#s-sats'), '86 · la cubierta funciona desde la primera cifra');
+      } finally { seguir(); }
+      await a.p.waitForFunction(() => document.querySelector('#montana svg') && document.getElementById('sk-cards').hidden);
+      ok(await a.p.isHidden('#s-sats'), '86 · completar el paisaje mantiene la cubierta');
+      await a.p.click('#pr-abrir');
+      eq(consultas.sort(), ['/api/compras', '/api/precio', '/api/yo'], '86 · la cabecera y la página usan una sola lectura de cada dato');
+      eq(a.consola, [], '86 · sin errores durante la descarga por etapas');
+      await a.ctx.close();
     } finally { conCompras.parar(); }
   });
 

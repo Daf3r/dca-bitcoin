@@ -1,3 +1,4 @@
+import { leerCompras, leerPrecio } from './apertura.js';
 import { avisar } from './avisar.js';
 import { R, S, api, normalizar, vozLibro } from './estado.js';
 import { pintarMercado, pintarSatsDolar, pintarValor, pintarVistas } from './mercado.js';
@@ -70,7 +71,7 @@ export async function cargarCompras() {
     // un teléfono con datos móviles es más de un segundo de espera). Si fallan las compras, falla todo, como antes; cada una de las
     // demás conserva lo que había si falla (dónde están los sats, frases de las banderas y cartas, apacheta y cumpleaños).
     const [compras, traslados, wallets, mensajes, capsulas, piedritas, cumples, firmas, montana, fiesta] = await Promise.all([
-      api('/api/compras'),
+      leerCompras(),
       api('/api/traslados').catch(() => S.traslados),
       api('/api/wallets').catch(() => S.wallets),
       api('/api/mensajes').catch(() => S.mensajes),
@@ -81,7 +82,7 @@ export async function cargarCompras() {
       api('/api/montana').then((r) => r?.nombre ?? null).catch(() => S.montana),
       api('/api/fiesta').catch(() => S.fiesta),
     ]);
-    S.compras = compras.map(normalizar);
+    S.compras = compras;
     S.fiesta = fiesta;
     S.traslados = traslados;
     S.wallets = wallets;
@@ -147,7 +148,7 @@ export async function cargarHistorico(intento = 0) {
 
 export async function consultarPrecio() {
   try {
-    const j = await api('/api/precio');
+    const j = await leerPrecio();
     Object.assign(S, { precio: j.precio, precioTs: j.ts, fuente: j.fuente, viejo: j.viejo, errorPrecio: false });
   } catch {
     S.errorPrecio = true;
