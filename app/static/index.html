@@ -342,9 +342,28 @@
         <span class="tr-viajero" id="t-viajero"></span>
       </div>
       <span class="tr-esc" id="t-esc" aria-hidden="true"></span><p class="tr-pasos-t" id="t-pasos-t"></p></div>
-    <button id="t-ruta" type="button" aria-haspopup="dialog">
+    <div class="tr-atajos">
+      <button id="t-ruta" type="button" aria-haspopup="dialog" aria-label="Explorar metas">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="3"/><path d="M9 18h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h2m4 2V2l7 3-7 3Z"/></svg>
-      Explorar metas
+        Metas
+      </button>
+      <button id="t-anuario" type="button" aria-haspopup="dialog" hidden>
+        <svg class="ico" aria-hidden="true"><use href="#i-libro"/></svg>
+        Anuario
+      </button>
+    </div>
+    <button id="t-recibo" type="button" aria-haspopup="dialog" hidden>
+      <svg aria-hidden="true" viewBox="0 0 42 46">
+        <path d="M3 1h36v44H3z" fill="#ffdf9c" stroke="var(--s1)" stroke-width="4" stroke-dasharray="2 3"/>
+        <path d="M7 6h28v34H7z" fill="#22626a"/>
+        <circle cx="25" cy="17" r="7" fill="#ffba54"/>
+        <path d="M7 32l11-16 8 11 4-5 5 8v10H7z" fill="#77b6ab"/>
+        <path d="M12 25l6-9 6 8-5-2-2 3-1-3Z" fill="#fff5dc"/>
+        <path d="M7 30q15 6 28-1v11H7Z" fill="#0f4149"/>
+        <path d="M11 36h20" stroke="#ffdf9c" stroke-width="2" stroke-dasharray="5 2"/>
+      </svg>
+      <span><b id="t-tipo"></b><small id="t-fecha"></small></span>
+      <strong id="t-cantidad"></strong>
     </button>
   </section>
 

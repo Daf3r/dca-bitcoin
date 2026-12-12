@@ -9278,3 +9278,37 @@ button#m-fauna[data-noche]::after {
   from { stroke-dasharray:1 1; stroke-dashoffset:1; }
   to { stroke-dasharray:1 1; stroke-dashoffset:0; }
 }
+
+/* 113 · El mapa, el anuario y el comprobante comparten el pie de la etapa. */
+.tr-atajos {
+  grid-column: 1/-1; display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0 0;
+}
+.tr-atajos :is(#t-ruta,#t-anuario) {
+  flex: 1 1 6.5rem; padding: 9px 8px; margin: 0;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--toque); font: 650 .94rem/1.3 var(--sans);
+  background: var(--s2); color: var(--txt); border: 1px solid var(--s3); border-radius: 14px;
+}
+.tr-atajos #t-ruta::after { display: none; }
+.tr-atajos #t-anuario[hidden], #t-recibo[hidden] { display: none; }
+.tr-atajos .ico { width: 21px; height: 21px; color: var(--naranja-txt); }
+#t-recibo {
+  grid-column: 1/-1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px;
+  font: 500 .94rem/1.3 var(--sans); text-align: left; color: var(--txt);
+  margin: 15px 0 -7px; padding: 12px 1px 6px; border: none; border-top: 1px dashed var(--s3); background: none;
+}
+#t-recibo svg { flex: none; width: 38px; height: 42px; transform: rotate(-6deg); }
+#t-recibo span { flex: 1 1 max-content; min-width: 0; overflow-wrap: anywhere; }
+#t-recibo small { display: block; color: var(--txt2); font-size: .825rem; margin-top: 2px; }
+@media (max-width: 374px) {
+  #t-recibo { gap: 4px 6px; font-size: .86rem; }
+  #t-recibo svg { width: 30px; height: 36px; }
+}
+#t-recibo strong { margin-inline-start: auto; font-weight: 670; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+html[data-efectos="todos"] #t-recibo svg { transition: transform .24s ease; }
+@media (hover: hover) {
+  .tr-atajos :is(#t-ruta,#t-anuario):hover { background: var(--s3); }
+  #t-recibo:hover strong { color: var(--naranja-txt); }
+  #t-recibo:hover svg { transform: rotate(4deg) translateY(-2px); }
+}
+html[data-contraste="alto"] :is(#t-anuario,#t-ruta,#t-recibo) { border-color: currentColor; }

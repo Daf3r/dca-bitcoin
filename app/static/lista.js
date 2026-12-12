@@ -1,5 +1,5 @@
 import { archivo } from './arte-archivo.js';
-import { agruparPorMes, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, entero, etiquetasUsadas, fechaCorta, fechaLarga, filtrarMovimientos, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, usd, usd0, usdSigno } from './lib.js';
+import { agruparPorMes, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, ultimoMovimiento, entero, etiquetasUsadas, fechaCorta, fechaLarga, filtrarMovimientos, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, usd, usd0, usdSigno } from './lib.js';
 import { avisar } from './avisar.js';
 import { cargarCompras } from './datos.js';
 import { pegado, pegarHtml } from './cifras.js';
@@ -204,7 +204,28 @@ document.addEventListener('libro:mostrar-movimientos', () => {
   if (pendientes) pintarLista();
 });
 
+const recibo = $('t-recibo');
+function pintarRecibo() {
+  const ultimo = S.cargado && R.n ? ultimoMovimiento(R.items, S.traslados) : null;
+  recibo.hidden = !ultimo;
+  if (!ultimo) {
+    delete recibo.dataset.clave;
+    for (const id of ['t-tipo', 't-fecha', 't-cantidad']) $(id).textContent = '';
+    return;
+  }
+  const { clave, fecha, sats, tipo } = ultimo;
+  recibo.dataset.clave = clave;
+  $('t-tipo').textContent = { compra: 'Última compra', venta: 'Última venta', traslado: 'Último traslado' }[tipo];
+  $('t-fecha').textContent = fechaLarga(fecha);
+  const signo = tipo === 'venta' ? '−' : tipo === 'compra' ? '+' : '';
+  $('t-cantidad').textContent = signo + entero(sats) + ' sats';
+}
+recibo.addEventListener('click', () => {
+  if (recibo.dataset.clave) abrirComprobante(recibo.dataset.clave);
+});
+
 export function pintarLista() {
+  pintarRecibo();
   const host = $('lista');
   const hay = S.cargado && R.n > 0;
   $('csv-out').hidden = !hay;

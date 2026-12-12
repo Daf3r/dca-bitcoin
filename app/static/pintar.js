@@ -276,6 +276,7 @@ new IntersectionObserver(([entrada]) => {
 
 function pintarTramo() {
   actualizarRuta();
+  $('t-anuario').hidden = !R.nCompras;
   $('tramo').hidden = !S.cargado || (S.errorCarga && !R.n);
   const prog = progresoEtapa();
   const meta = R.etapa >= 1e8 ? nombreHito(R.etapa) : `${nombreHito(R.etapa)} sats`;

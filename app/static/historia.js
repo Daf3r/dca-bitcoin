@@ -570,6 +570,9 @@ $('dh-bosque').addEventListener('toggle', () => {
 });
 fechaAlbum.addEventListener('change', () => { pintarPostal(); recordarPagina(); });
 $('dh-cambiar-oso').addEventListener('click', () => elegirCronista(pintarPostal));
+$('t-anuario').addEventListener('click', () => {
+  if (R.nCompras) abrirAnuario(actualizarMarca() ?? Number(hoyISO().slice(0, 4)));
+});
 $('dh-anuario').addEventListener('click', () => { recordarPagina(); abrirAnuario(album[pagina].anio); });
 $('dh-previo').addEventListener('click', () => { hojear(pagina - 1); recordarPagina(); });
 $('dh-proximo').addEventListener('click', () => { hojear(pagina + 1); recordarPagina(); });

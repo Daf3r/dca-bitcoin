@@ -1,0 +1,26 @@
+# Tercera expedición · Del sendero al libro
+
+Rama `rediseno/tercera-expedicion` a partir de la segunda expedición. El [PR 155](https://github.com/Daf3r/dca-bitcoin/pull/155) continúa separado de los cambios de las pestañas. Las ideas nuevas quedan al final con su propio criterio de prueba.
+
+## Lote de ocho campamentos
+
+| N.º | Objetivo | Cómo comprobarlo |
+| --- | --- | --- |
+| 120 | Menos trabajo durante la subida inicial | Conservar la silueta, las pausas, la familia, las huellas, el giro del teléfono y la película. Medir la primera interacción. |
+| 113 | Lectura rápida desde Resumen | Una activación para cada destino. Probar ambos perfiles, el foco al volver y la última página leída. |
+| 121 | Leer el gráfico de precio de un vistazo | Separar precio, variación y compras. Respetar el rango, la leyenda y los puntos al cambiar de escala. |
+| 122 | Llegar a un mes de Movimientos | Saltar a meses con actividad sin teclear fechas. Combinar búsquedas y conservar la paginación. |
+| 123 | Portada y navegación de Historia | Dar sitio a la ilustración y a las acciones del álbum, incluida la lectura con texto grande. |
+| 108 | Dos años en el mismo bosque | Comparar meses con una escala común y una alternativa de texto. Admitir años sin compras y una vista sin importes. |
+| 118 | Primera visita a las pestañas | Medir, evitar trabajo duplicado y verificar la vigencia de los datos. |
+| 114 | Portafolio reproducible | Capturar cinco pantallas reales con datos sintéticos, sin red externa ni metadatos que identifiquen a nadie. |
+
+## Cierres
+
+**120** se adelantó al [PR 155](https://github.com/Daf3r/dca-bitcoin/pull/155) en `b58b32f`. [Detalle de la corrección](segunda-revision.md#seguimiento-del-pr-155). En [GitHub Actions](https://github.com/Daf3r/dca-bitcoin/actions/runs/49010555429), Lighthouse móvil registró 78, 78 y 75 en el libro y 95 en la entrada. Accesibilidad y buenas prácticas en 100. En el entorno local de dos CPU, el libro registró 65. Son mediciones de laboratorio distintas.
+
+**113**. Desde la tarjeta de próxima etapa, tanto la persona que anota como quien solo lee pasa de dos activaciones a una para abrir el comprobante más reciente o el anuario. Metas conserva el acceso directo. Se cuenta desde Resumen en modo pestañas, sin contar desplazamiento ni el cierre. La última compra, venta o traslado se elige con el mismo criterio que en Movimientos, independientemente del filtro de la lista. Un traslado no lleva signo. La fecha del anuario respeta la marca de lectura en memoria. `node tests/tercera_pasos.mjs` comprueba los tres recorridos con teclado, la vuelta del foco y la ausencia de edición para el lector. `node tests/test_lib.mjs` incluye empates y libros vacíos.
+
+## Pendientes fuera del lote
+
+Se mantienen [las propuestas originales](segunda-expedicion.md) de narración del valle (109), postales de estación (110), primeros pasos del sendero (111), transición entre cumbres (112), segundo toque (115), escrituras interrumpidas (116), dispositivos físicos (117) y mantenimiento de la imagen (119).

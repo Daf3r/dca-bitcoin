@@ -1229,11 +1229,30 @@ export function movimientosLista(items, traslados = []) {
   ];
   return ordenarMovimientos(m, 'recientes');
 }
+const recientePrimero = (a, b) => a.fecha === b.fecha
+  ? (b.creado ?? 0) - (a.creado ?? 0)
+  : a.fecha > b.fecha ? -1 : 1;
+
+// Para el acceso del Resumen basta una pasada sin construir ni ordenar la lista.
+// Se conserva el primer registro en empates, igual que en el orden estable de la lista.
+export function ultimoMovimiento(items, traslados = []) {
+  let ultimo = null, traslado = false;
+  for (const m of items) if (!ultimo || recientePrimero(m, ultimo) < 0) ultimo = m;
+  for (const m of traslados) {
+    if (ultimo && recientePrimero(m, ultimo) >= 0) continue;
+    ultimo = m;
+    traslado = true;
+  }
+  if (!ultimo) return null;
+  const { id, fecha, sats, tipo } = ultimo;
+  return { clave: (traslado ? 't' : 'c') + id, fecha, sats, tipo: traslado ? 'traslado' : tipo === 'venta' ? 'venta' : 'compra' };
+}
+
 /** `orden`: recientes | antiguas | monto (dólares, de mayor a menor; los traslados al final) | sats. Las fechas se comparan como texto. */
 export function ordenarMovimientos(movs, orden = 'recientes') {
   const porFecha = (a, b) => (a.fecha === b.fecha ? 0 : a.fecha < b.fecha ? -1 : 1);
   const cmp = {
-    recientes: (a, b) => -porFecha(a, b) || b.creado - a.creado || 0,
+    recientes: recientePrimero,
     antiguas: (a, b) => porFecha(a, b) || a.creado - b.creado || 0,
     monto: (a, b) => (b.monto ?? -1) - (a.monto ?? -1) || b.sats - a.sats,
     sats: (a, b) => b.sats - a.sats,
