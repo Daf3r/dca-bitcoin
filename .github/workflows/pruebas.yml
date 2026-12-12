@@ -218,6 +218,22 @@ jobs:
           for i in $(seq 1 40); do curl -fsS http://127.0.0.1:18000/healthz && break; sleep 1; done
           curl -fsS http://127.0.0.1:18000/healthz
           curl -fsS http://127.0.0.1:18000/api/estado
+          # En el contenedor ya inicializado por los dos trabajadores, con una compra ficticia.
+          docker exec -i -e BACKUP_DIR=/tmp/copias app python - <<'PY'
+          import os, secrets, sqlite3
+          import backup
+          os.environ["BACKUP_CLAVE"] = secrets.token_hex(32)
+          with sqlite3.connect(backup.DB_PATH) as db:
+              db.execute("INSERT INTO compras(fecha,monto,precio,creado,sats) VALUES ('2026-01-03', 10, 100000, 1, 10000)")
+          assert backup.run()
+          assert backup.respaldos()[-1].endswith(".cifrado")
+          assert not backup.probar_restauracion()
+          ruta = "/tmp/prueba.db"
+          _, errores = backup.restaurar(destino=ruta)
+          assert not errores, errores
+          with sqlite3.connect(ruta) as db:
+              assert db.execute("SELECT sats FROM compras").fetchall() == [(10000,)]
+          PY
           docker logs app | tail -15
           docker rm -f app
       - name: Los chequeos de salud de los servicios responden
