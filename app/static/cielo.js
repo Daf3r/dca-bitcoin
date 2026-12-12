@@ -41,13 +41,14 @@
 
   /** Hora decimal de El Salvador (0 a 24). Con `libro.hora` en localStorage, la que se pida (para probar). */
   let horaTemporal = null; // la hora que pide la tele durante su atardecer acelerado (`fijarHora`)
+  const dfHora = new Intl.DateTimeFormat('en-GB', { timeZone: ZONA, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   function hora(ahora = new Date()) {
     if (horaTemporal !== null) return horaTemporal;
     try {
       const forzada = Number.parseFloat(localStorage.getItem('libro.hora'));
       if (forzada >= 0 && forzada < 24) return forzada;
     } catch { /* sin almacenamiento */ }
-    const partes = new Intl.DateTimeFormat('en-GB', { timeZone: ZONA, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(ahora);
+    const partes = dfHora.formatToParts(ahora);
     const n = (t) => Number(partes.find((p) => p.type === t).value);
     return n('hour') + n('minute') / 60;
   }

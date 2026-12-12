@@ -149,13 +149,15 @@ export function pintarSaludo(nombre = nombreSaludo, { forzar = true } = {}) {
 function encajarSaludo() {
   const s = $('saludo'), k = $('t-saldo');
   s.hidden = false;
-  const lh = Number.parseFloat(getComputedStyle(s).lineHeight) || 20;
+  // Si solo hay una forma, basta medir el saludo después de escribirlo.
+  const lh = formasSaludo.length > 1 ? Number.parseFloat(getComputedStyle(s).lineHeight) || 20 : 0;
   for (const t of formasSaludo.slice(0, -1)) {
     s.textContent = t;
     const r = s.getBoundingClientRect();
     if (r.height <= lh * 1.5 && s.scrollWidth <= s.clientWidth + 1 && r.bottom <= k.getBoundingClientRect().top + 2) return;
   }
-  s.textContent = formasSaludo.at(-1) ?? '';
+  const corto = formasSaludo.at(-1) ?? '';
+  if (s.textContent !== corto) s.textContent = corto;
   if (s.textContent && s.getBoundingClientRect().bottom > k.getBoundingClientRect().top + 2) s.hidden = true;
 }
 if ('ResizeObserver' in window) new ResizeObserver(() => encajarSaludo()).observe(document.querySelector('.cima'));

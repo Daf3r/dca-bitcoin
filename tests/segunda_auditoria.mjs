@@ -8,6 +8,35 @@ const browser=await chromium.launch(),srv=await servidor('mil');
 const fallos=[];
 let estados=0;
 try{
+  // Las lecturas iniciales no esperan a la descarga de las fórmulas.
+  // No se anticipan cifras y los consumidores comparten cada respuesta.
+  const inicio=await pagina(browser,srv.url,{lector:true});
+  const rutas=['/api/yo','/api/precio','/api/compras'];
+  const pedidas=[];
+  let retenida=false,soltar;
+  const falta=new Promise(resolve=>{soltar=resolve;});
+  await inicio.p.route('**/lib.js?*',async ruta=>{
+    retenida=true;
+    await falta;
+    await ruta.continue();
+  });
+  inicio.p.on('request',r=>{
+    const ruta=new URL(r.url()).pathname;
+    if(rutas.includes(ruta))pedidas.push(ruta);
+  });
+  const respuestas=rutas.map(r=>inicio.p.waitForResponse(srv.url+r));
+  await inicio.p.goto(srv.url+'/?motor=svg',{waitUntil:'commit'});
+  await Promise.all(respuestas);
+  assert.ok(await inicio.p.locator('#principal').evaluate(e=>e.inert));
+  assert.doesNotMatch(await inicio.p.textContent('#s-sats'),/\d/);
+  assert.ok(retenida);
+  soltar();
+  await inicio.p.waitForSelector('#m-yo',{state:'attached'});
+  await inicio.p.waitForFunction(()=>document.querySelector('#sk-cards').hidden);
+  assert.deepEqual(pedidas.sort(),rutas.sort());
+  await inicio.cerrar();
+  console.log('107 · Las tres lecturas avanzan sin lib.js y se consumen una sola vez');
+
   // Mantener la primera composición en espera para poder girar el teléfono.
   const giro=await pagina(browser,srv.url);
   await giro.p.addInitScript(()=>{

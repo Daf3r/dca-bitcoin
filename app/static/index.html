@@ -14,12 +14,13 @@
 <!-- El cielo se prepara a la vez que el HTML, antes del saldo. -->
 <script src="/cielo.js" defer blocking="render"></script>
 <script src="/errores.js"></script>
-<!-- La primera consulta solo depende del estado, el movimiento y los cálculos. -->
+<!-- Las tres lecturas pueden empezar sin esperar al módulo de cálculos. -->
+<link rel="modulepreload" href="/api.js">
+<link rel="modulepreload" href="/apertura.js">
+<script type="module" async src="/apertura.js"></script>
 <link rel="modulepreload" href="/estado.js">
 <link rel="modulepreload" href="/movimiento.js">
 <link rel="modulepreload" href="/lib.js">
-<link rel="modulepreload" href="/apertura.js">
-<script type="module" async src="/apertura.js"></script>
 <title>Libro DCA</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">

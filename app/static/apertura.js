@@ -2,7 +2,7 @@
 // la página comparten sus respuestas, incluso si llegan en otro orden.
 // Cada lector consume la primera promesa una vez. Las actualizaciones y
 // los reintentos siguientes vuelven al servidor mediante api().
-import { api, normalizar } from './estado.js';
+import { api, normalizar } from './api.js';
 
 function primera(consultar) {
   let pendiente = consultar();
