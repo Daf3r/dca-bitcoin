@@ -1,5 +1,5 @@
-// Entrada escalonada de las tarjetas al abrir (solo con efectos «todos»). Corre una sola vez y nunca deja nada oculto:
-// la animación va de «un poco apagado» a «tal cual», y el atributo se retira solo.
+// Entrada escalonada de las tarjetas al abrir (solo con efectos «todos»).
+// Cada tarjeta se desplaza una vez con el texto a plena opacidad.
 import { conAmbiente } from './movimiento.js';
 
 export function entradaTarjetas() {

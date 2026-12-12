@@ -239,7 +239,7 @@ const PESOS = [
   ['campamento 22C: el valle, de verdad (el', 28], // 21 comprobaciones
   ['campamento 23: tu camino, otra vez (tal', 88], // 52 comprobaciones
   ['campamento 25: los osos polares de pel', 169], // 108 comprobaciones
-  ['campamento 39b: el tempo (tres tempos co', 14], // 8 comprobaciones (campamento 61: medido el 24 nov 2026)
+  ['campamento 39b: el tempo (tres tempos co', 14], // 10 comprobaciones
   ['campamento 51: el director del valle (el', 30], // 19 comprobaciones (campamento 61: medido el 24 nov 2026)
   ['campamento 26: los osos en la interfaz', 49], // 22 comprobaciones
   ['campamento 27: cuando algo no va', 36], // 4 comprobaciones
@@ -8777,8 +8777,13 @@ try {
     const duraciones = (p) => p.evaluate(() => {
       const prueba = document.createElement('i');
       document.body.append(prueba);
-      const r = [];
+      const r = [], entradas = {};
       const recorre = (reglas) => { for (const x of reglas) {
+        // Al pasar el Diario por la pantalla, axe puede coincidir con cualquier
+        // instante de la entrada. Revisar también los fotogramas intermedios.
+        if (x instanceof CSSKeyframesRule && ['pagina-llega', 'tarjeta-entra'].includes(x.name)) {
+          entradas[x.name] = [...x.cssRules].every((k) => !k.style.opacity || k.style.opacity === '1');
+        }
         if (x.cssRules && !(x instanceof CSSKeyframesRule)) recorre(x.cssRules);
         if (!(x instanceof CSSStyleRule)) continue;
         const a = x.style.getPropertyValue('animation'), d = x.style.getPropertyValue('animation-duration');
@@ -8793,7 +8798,7 @@ try {
       const tr = [];
       for (const h of document.styleSheets) { try { const mira = (rs) => { for (const x of rs) { if (x.cssRules) mira(x.cssRules); if (x instanceof CSSStyleRule && /--t-(?:gesto|accion|ambiente)\b/.test(x.style.getPropertyValue('transition'))) tr.push(x.selectorText); } }; mira(h.cssRules); } catch { /* otra hoja */ } }
       prueba.remove();
-      return { r, tr };
+      return { r, tr, entradas };
     });
     // La tabla del tempo (campamento 39b): [un trozo único del selector, la animación, su duración]. Si alguien la vuelve a acortar, esto falla.
     const TABLA = [
@@ -8844,7 +8849,8 @@ try {
     try {
       const t = await entrar(navegador, anio, ADMIN, { hora: 12, viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' }, [conLs, { ef: 'todos' }]);
       await cerrar(t.p);
-      const { r, tr } = await duraciones(t.p);
+      const { r, tr, entradas } = await duraciones(t.p);
+      eq(entradas, { 'pagina-llega': true, 'tarjeta-entra': true }, '39b las tarjetas conservan el contraste mientras entran');
       const busca = (sel, nombre) => r.filter((x) => x.sel.includes(sel) && (!nombre || x.nombre === nombre) && (nombre || !x.nombre));
       const exacta = (sel, nombre) => { const c = busca(sel, nombre); return c.length > 1 ? (c.filter((x) => x.sel.endsWith(sel)).length === 1 ? c.filter((x) => x.sel.endsWith(sel)) : c) : c; };
       const mal = (lista) => lista.map(([sel, nombre, dur]) => { const c = exacta(sel, nombre); return c.length === 1 && c[0].dur === dur ? null : `${sel} ${nombre}: ${c.length === 1 ? c[0].dur : `${c.length} reglas`} (se esperaba ${dur})`; }).filter(Boolean);
