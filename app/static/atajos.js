@@ -3,6 +3,7 @@
 // texto, con una hoja o un diálogo abierto, ni con una tecla que se queda pulsada. La lista de atajos está en «Tu cuenta».
 import { $, esAdmin } from './estado.js';
 import { siguienteTema } from './cuenta.js';
+import { enPestanas, irAPestana } from './pestanas.js';
 import { abrirHoja, hoja } from './hoja.js';
 
 const CLAVE = 'libro.atajos';
@@ -29,6 +30,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (tecla === 'a' && esAdmin()) { e.preventDefault(); abrirHoja(); } else if (tecla === 't') { e.preventDefault(); siguienteTema(); } else if (tecla === 'u') { e.preventDefault(); $('s-saldo-v').click(); } else if (tecla === '/' && !$('l-ctl').hidden) {
     e.preventDefault();
+    if (enPestanas()) irAPestana('movimientos');
     $('l-buscar').focus();
   }
 });

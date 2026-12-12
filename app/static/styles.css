@@ -2945,7 +2945,9 @@ html[data-pestanas] .indice { display: none; }
 /* @apertura */
 /* La cabecera ya funciona mientras llegan los módulos. Las demás acciones
    aparecen juntas con sus estilos, permisos y zonas de toque definitivos. */
-#principal[inert] { visibility: hidden; }
+/* La portada ya tiene su medida. Mientras el menú está inerte, reservar
+   sitio sin calcular dos veces la distribución de todas las tarjetas. */
+#principal[inert] { visibility: hidden; content-visibility: hidden; contain-intrinsic-block-size: 100vh; }
 .barra { display: contents; }
 @media (min-width: 1100px) {
   html[data-pestanas] .barra { display: flex; align-items: center; gap: 16px; grid-column: 1 / -1; position: sticky; top: var(--pe-top); z-index: 7; border-radius: 22px; }
@@ -5090,10 +5092,10 @@ html[data-efectos="todos"] .oso-tu { animation: tu-respira calc(var(--t-ambiente
 .oso-tu :is(.oso-mochila, .oso-correa) { fill: var(--naranja); }
 .oso-tu .oso-palo { fill: color-mix(in oklab, #8a5a34 88%, var(--monte-sombra)); }
 @keyframes tu-respira { 50% { transform: scale(1.03); } }
-html:not([data-efectos="ninguno"]) #m-yo.anda .oso-tu { animation: tu-anda 0.32s steps(2, jump-none) infinite; }
+html:not([data-efectos="ninguno"]) #m-yo.anda .oso-tu { animation: tu-anda .32s ease-in-out infinite alternate; }
 /* (39b) Andando por su cuenta (al abrir y en la película) va más tranquilo; al anotar, el paso de siempre (la subida no se alarga). */
 html:not([data-efectos="ninguno"]) #m-yo.anda.sola .oso-tu { animation-duration: calc(var(--t-gesto) * 0.34375); }
-@keyframes tu-anda { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes tu-anda { from { transform: rotate(-4deg) translateX(-0.5px); } to { transform: rotate(4deg) translateX(0.5px); } }
 .tu-festeja { display: none; }
 html:not([data-efectos="ninguno"]) #m-yo.festeja .tu-festeja { display: inline; }
 /* El eco de hace un año: el mismo osito, translúcido y quieto (respira con el fantasma, como siempre). */
@@ -7112,7 +7114,14 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
   background: linear-gradient(#62b5ca, #ffdda0 62%);
 }
 .med-sierra { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.med-cielo .med { height: auto; width: min(35%, 123px); filter: drop-shadow(0 4px 3px #35250755); }
+.med-escena { position: relative; text-align: center; }
+.med-moneda { width: min(35%, 123px); display: grid; transform-style: preserve-3d; }
+.med-cielo .med { grid-area: 1 / 1; backface-visibility: hidden; width: 100%; height: auto; filter: drop-shadow(0 4px 3px #35250755); }
+.med-moneda .med + .med, .med-vuelta .med-moneda { transform: rotateY(180deg); }
+#med-omitir { position: absolute; inset: 4px 4px auto auto; background: var(--s1); color: var(--txt); padding: 6px 10px; border-radius: 16px; font-size: .8125rem; }
+#med-girar { position: relative; margin-top: -11px; border-radius: 24px; padding: 5px 15px; font-size: .875rem; background: var(--s1); }
+.med-vuelta ~ #med-girar { color: var(--naranja-txt); }
+#med-girar .ico { width: 17px; height: 17px; }
 .med-cielo .oso-ilu { max-width: 48%; height: auto; position: relative; top: 8px; }
 .med-detalle { padding: 20px 24px; text-align: center; }
 #med-dia { margin: 0 0 4px; color: var(--naranja-txt); font: 670 0.8rem var(--sans); letter-spacing: 0.07em; text-transform: uppercase; }
@@ -7121,7 +7130,7 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
 .med-bot { display: flex; justify-content: center; gap: 8px 20px; flex-wrap: wrap; }
 #med-ver .ico { flex: none; width: 18px; height: 18px; }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"] #d-medalla[open] .med { animation: med-subir 0.72s ease-out backwards; }
+  html[data-efectos="todos"] #d-medalla[open] .med-moneda { transition: transform .42s ease; animation: med-subir 0.72s ease-out backwards; }
   html[data-efectos="todos"] #d-medalla[open] .oso-ilu { animation: med-saludo 0.64s 0.22s ease-out backwards; }
 }
 @keyframes med-subir {
@@ -8355,7 +8364,7 @@ html[data-cielo="atardecer"][data-ocaso="lila"] .g-c4 { stop-color: color-mix(in
 html[data-cielo="amanecer"] .niebla { opacity: 1; }
 html[data-cielo="amanecer"] .collado-vapor { opacity: .46; }
 html[data-viento="calma"] .montana { --brisa: 17s; }
-html[data-viento="fuerte"] .montana { --brisa: 5.6s; }
+html[data-viento="fuerte"] #montana { --brisa: 5.6s; }
 .nube .nube-luz { fill: var(--astro); opacity: .25; }
 html[data-cielo="noche"] .nube-luz { opacity: .055; }
 html[data-tiempo="nubes"] .nube { scale: 1.19 1; transform-origin: 50% 50%; }
@@ -8495,15 +8504,15 @@ html[data-cohetes] .agua-cohetes { display: inline; }
   #ca-meses { margin-top: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte, .pu-fiesta) .ca-rueda { animation: ca-vuelta 30s linear infinite; }
-  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte, .pu-fiesta) .ca-cabina { animation: ca-vuelta 30s linear infinite reverse; }
-  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte, .pu-fiesta) :is(.ca-tela,.ca-pinata) {
+  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte, .pu-fiesta, .sl-fiesta) .ca-rueda { animation: ca-vuelta 30s linear infinite; }
+  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte, .pu-fiesta, .sl-fiesta) .ca-cabina { animation: ca-vuelta 30s linear infinite reverse; }
+  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte, .pu-fiesta, .sl-fiesta) :is(.ca-tela,.ca-pinata) {
     transform-box: fill-box; transform-origin: 50% top; animation: ca-mecer 4s ease-in-out infinite alternate;
   }
-  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte,.pu-fiesta) .ca-llama {
+  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte,.pu-fiesta,.sl-fiesta) .ca-llama {
     transform-box: fill-box; transform-origin: 50% bottom; animation: ca-vela 2.6s ease-in-out infinite alternate;
   }
-  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte,.pu-fiesta) .ca-fuego { animation: ca-flor 4.8s ease-out infinite; }
+  html[data-efectos="todos"]:not([data-ligero]) :is(#ca-arte,.pu-fiesta,.sl-fiesta) .ca-fuego { animation: ca-flor 4.8s ease-out infinite; }
   html[data-efectos="todos"][data-cohetes]:not([data-ligero],[data-tv]) .agua-cohetes path { animation: ca-onda 2.3s ease-in-out infinite alternate; }
   html[data-efectos="todos"][data-cohetes] .agua-cohetes path:nth-child(2) { animation-delay: -1.8s; }
 }
@@ -9017,3 +9026,255 @@ html[data-sala-pausa] .tvm-tiempo { background: var(--s3); }
   border-width: 2px 2px 0 0; transform: rotate(45deg); grid-column: 2; grid-row: 1/3;
 }
 @media (hover: hover) { .ub-revisar:hover strong { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* 94 · La familia camina. El traslado es común a pie y sombra, el
+   balanceo es del cuerpo y la pisada libre alterna con la de apoyo. */
+.caminata .andar { --paso: .68s; --vaiven: 3deg; --hola: 14deg; --vuelta: 2; }
+.caminata .andar-chico { --paso: .43s; --vaiven: -7deg; --hola: 23deg; --vuelta: 4; }
+.caminata .andar-mameluco { --paso: .57s; --vaiven: -4deg; --hola: 10deg; --vuelta: 3; }
+.caminata :is(.oso,.tr-pie-i,.tr-pie-d) { transform-box: fill-box; transform-origin: center bottom; }
+.caminata .oso-oreja { transform-box: fill-box; transform-origin: center 83%; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] .caminata .andar { animation: juntos-llegan 1.7s ease-out both; }
+  html[data-efectos="todos"] .caminata .oso { animation: juntos-cadera var(--paso) ease-in-out var(--vuelta); }
+  html[data-efectos="todos"] .caminata .tr-pie-i { animation: juntos-piso var(--paso) ease-in-out var(--vuelta); }
+  html[data-efectos="todos"] .caminata .tr-pie-d { animation: juntos-piso var(--paso) ease-in-out var(--vuelta) reverse; }
+  html[data-efectos="todos"] .caminata .oso-saluda { animation: juntos-hola var(--paso) ease-in-out 1.7s var(--vuelta); }
+  html[data-efectos="todos"] .caminata .oso-oreja-d { animation: po-escucha 2.4s ease-in-out 1.45s; }
+  html[data-efectos="todos"] .osos.salta:not([data-sin-estirar]) .oso-brazos { display:inline; transform-box:fill-box; transform-origin:center bottom; animation: juntos-hola .59s .2s ease-in-out 2; --hola: 9deg; }
+}
+@keyframes juntos-llegan { from { translate: -7px 0; } to { translate: 0 0; } }
+@keyframes juntos-cadera { 25% { rotate: var(--vaiven); } 75% { rotate: calc(-1 * var(--vaiven)); } }
+@keyframes juntos-piso { 0%,49%,100% { transform:none; } 74% { transform:translate(.65px,-1.3px) rotate(14deg); } }
+@keyframes juntos-hola { 25% { rotate: var(--hola); } 75% { rotate: calc(-.57 * var(--hola)); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] .tr-refugio[data-actividad="merienda"] .tr-pie-i { animation: tr-pide-paso var(--ronda); }
+  html[data-efectos="todos"] .tr-refugio[data-actividad="merienda"] .tr-pie-d { animation: tr-pide-paso var(--ronda) .36s; }
+}
+@keyframes tr-pide-paso { 15%,24%,56%,66% { translate:0 0; } 20%,61% { translate:0 -1.7px; } }
+
+/* 95 · El hielo recoge el color del cielo a primera y última hora. */
+.v-q-islote { fill:color-mix(in oklab,var(--monte-sombra) 74%,var(--nieve)); }
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) .roca-sol { fill: #ffd08a; opacity:.29; }
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#ffc39d); }
+html[data-cielo="noche"] .roca-sol { fill:#a3cdee; opacity:.18; }
+html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87ccee); }
+
+/* En WebGL el macizo comparte lienzo con la sierra. La bruma de fondo
+   queda delante de ambos, así que se deja ver la falda bajo la capa. */
+#montana[data-motor="pixi"] .v-mar:not(.v-mar-pueblo) { opacity: calc(var(--v-mar, 0) * .3); }
+#montana[data-motor="pixi"] .niebla { opacity:.28; }
+
+/* 96 · El horno y la parada del tren. Los finales son también las
+   escenas estáticas, con el pan entregado y el grupo bajo techo. */
+#pu-paisaje :is(.pu-pan,.pu-entrega) { --oso-pelo:#fff5df; --monte:#6f6070; --monte-sombra:#422f40; --v-blanco:88%; --v-luz:68%; --vo-rojo:#cf4736; --vo-palma:#df9653; }
+.pu-pan:not([data-reparto="horno"]) .pu-llama { opacity:.22; }
+.pu-pan[data-reparto="reparto"] .pu-bici { translate:196px 0; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] #d-pueblo[open] .pu-pan[data-reparto="reparto"] .pu-bici { animation: pu-camino 6s ease-in-out both; }
+  html[data-efectos="todos"] #d-pueblo[open] .pu-entrega { animation: pu-reparto 2.2s ease-out both; }
+  html[data-efectos="todos"] #d-pueblo[open] .pu-canasta { animation: pu-dejar 2.9s ease-out both; }
+  html[data-efectos="todos"] #d-pueblo[open] .pu-vagon { animation: pu-estacion 1.3s ease-out both; }
+  html[data-efectos="todos"] #d-pueblo[open] .pu-alero { animation: pu-escampa 2.2s .8s ease-in-out both; }
+}
+@keyframes pu-camino { 0%,13% { translate:0 0; } 55% { translate:95px 9px; } 100% { translate:196px 0; } }
+@keyframes pu-dejar { 0%,70% { translate:-14px -10px; opacity:0; } 100% { translate:0 0; opacity:1; } }
+@keyframes pu-reparto { from { translate:-108px 12px; } to { translate:0 0; } }
+@keyframes pu-estacion { from { translate:-155px 0; } to { translate:0 0; } }
+@keyframes pu-escampa { 0% { translate:-46px 0; } 50% { translate:-23px 7px; } 100% { translate:0 0; } }
+
+/* 97 · Un vuelo sustituye al anillo. Las dos siluetas nadan en un
+   único trazo con los mismos comandos a ambos lados del encuentro. */
+.lago-ave { display:none; }
+#m-laguna[data-bandada] .lago-anillo { display:none; animation:none; }
+#m-laguna[data-bandada]:not([data-salto]) .lago-ave { display:inline; opacity:.45; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero],[data-tv]) #m-laguna[data-bandada] .lago-ave { animation: ave-pasa 8s linear infinite; }
+  html[data-efectos="todos"]:not([data-ligero],[data-tv]) #m-laguna[data-bandada] .lago-banco { animation: peces-refugio 8s ease-in-out infinite; }
+  html[data-efectos="todos"]:not([data-ligero]) #d-fauna[open] .fa-pez-a { animation: fa-huye 4.5s ease-in-out both; }
+  html[data-efectos="todos"]:not([data-ligero]) #d-fauna[open] .fa-pez-b { animation: fa-huye 4.5s ease-in-out .08s both; --huir:14px; }
+  html[data-efectos="todos"]:not([data-ligero]) #d-fauna[open] .fa-paso { animation: ave-pasa 4.5s linear both; }
+  html[data-efectos="todos"]:not([data-ligero]) #d-fauna[open] .fa-polen { animation: fa-polen 2.8s .6s ease-out both; }
+}
+@keyframes ave-pasa {
+  0%,20% { opacity:0; translate:-43px 1px; }
+  30% { opacity:.45; } 43% { opacity:.64; }
+  55%,100% { opacity:0; translate:32px -3px; }
+}
+@keyframes peces-refugio {
+  0%,36%,84%,100% { d:path("M-9-3Q-5-7 2-3L5-5V-1L2-3Q-5 1-9-3ZM5 1Q9-2 13 1L16-1V3L13 1Q9 4 5 1Z"); }
+  46%,53% { d:path("M-39-1Q-35-5-28-1L-25-3V1L-28-1Q-35 3-39-1ZM14 3Q18 0 22 3L25 1V5L22 3Q18 6 14 3Z"); }
+}
+@keyframes fa-huye { 0%,35%,100% { translate:0; } 48%,65% { translate:var(--huir,-14px) 1px; } }
+@keyframes fa-polen { from { translate:0; opacity:0; } 30% { opacity:1; } to { translate:14px -22px; opacity:0; } }
+html:is([data-escena-fuera],[data-reposo]) #m-laguna *,
+body:has(#d-fauna[open]) #m-laguna * { animation-play-state:paused !important; }
+
+/* 98 · El viento llega primero al café, luego a la ropa y al final
+   al espejo del agua. El aguacero deja un brillo hasta secar el tejado. */
+html:is([data-suelo="saltos"],[data-suelo="charcos"]) #montana .v-teja {
+  opacity:.92; stroke:color-mix(in oklab, var(--nieve) 46%,var(--v-teja-s));
+}
+html:is([data-suelo="saltos"],[data-suelo="charcos"]) #montana .v-techo-l {
+  fill:color-mix(in oklab, var(--v-teja) 58%,var(--monte-sombra));
+}
+html:is([data-suelo="saltos"],[data-suelo="charcos"]) #pu-paisaje .pu-rocio { opacity:.7; }
+.pu-rocio { opacity:0; }
+html[data-suelo="charcos"] #montana .niebla { opacity:.63; translate:0 7%; }
+html[data-suelo="charcos"] #montana[data-motor="pixi"] .niebla { opacity:.41; }
+html[data-suelo="charcos"] #montana .v-ribazo-sol { fill:var(--nieve); opacity:.52; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero],[data-tv],[data-viento="calma"]) #montana :is(.v-brote,.tu-lluvia,.oso-tu .oso-bufanda,.ribera-reflejo) {
+    transform-box:fill-box; transform-origin:center bottom;
+    animation: brisa-comun var(--brisa) ease-in-out infinite;
+  }
+  html[data-efectos="todos"]:not([data-ligero],[data-tv],[data-viento="calma"]) #montana :is(.tu-lluvia,.oso-tu .oso-bufanda) {
+    transform-origin:center top; animation-delay:.48s;
+  }
+  html[data-efectos="todos"]:not([data-ligero],[data-tv],[data-viento="calma"]) #montana .ribera-espejo .ribera-reflejo {
+    transform-origin:center top; animation-delay:.94s; animation-name:brisa-espejo;
+  }
+}
+@keyframes brisa-espejo { 0%,31%,74%,100% { transform:none; } 39%,55% { transform:skewX(-12deg) scaleY(.91); } 47%,67% { transform:skewX(7deg); } }
+:is(html[data-escena-fuera],.escena[data-desliza],.pe-montana[data-corre]) #montana :is(.v-brote,.tu-lluvia,.oso-tu .oso-bufanda,.ribera-reflejo) { animation-play-state:paused !important; }
+
+/* 99 · Huellas conservadas tras una venta */
+.cm-vista[data-fiesta] .cm-guia { display:none; }
+.cm-archivo { width:100%; margin-top:12px; border-block:1px solid var(--s3); }
+.cm-archivo summary { padding-block:13px; color:var(--txt); font-weight:650; cursor:pointer; }
+.cm-archivo label { display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; }
+.cm-archivo select { font:inherit; font-variant-numeric:tabular-nums; border-radius:12px; background:var(--s1); color:var(--txt); border:1px solid var(--txt3); min-height:44px; width:auto; max-width:100%; padding-inline:.8em; }
+.cm-mini { margin-top:10px; border-radius:12px; overflow:hidden; }
+.cm-archivo dl { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:7px 10px; font-size:.88rem; }
+.cm-archivo dt { color:var(--txt2); }
+.cm-archivo dd { text-align:end; margin:0; font-weight:650; font-variant-numeric:tabular-nums; }
+.cm-archivo ol { margin:0 0 15px .48em; padding-left:1.12em; border-left:2px solid var(--s3); list-style:none; font-size:.88rem; }
+.cm-archivo li { position:relative; margin-block:10px; }
+.cm-archivo li::before { position:absolute; left:-1.55em; top:.35em; width:.68em; height:.68em; border-radius:50%; background:var(--naranja); content:""; }
+
+/* 100 · Museo del anuario */
+#an-museo { margin-top:16px; padding:14px; background:var(--s2); border-radius:17px; }
+#an-museo > div:first-child { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#an-museo h4 { margin:0; font:650 1.15rem/1.25 var(--serif); }
+#an-museo select,#an-museo button { font:inherit; color:var(--txt); background:var(--s1); border:1px solid var(--txt3); border-radius:12px; padding:7px 10px; min-height:44px; max-width:100%; }
+#an-museo figure { margin:14px 0; display:grid; grid-template-columns:min(28%,94px) 1fr; align-items:center; gap:12px; }
+#an-museo :is(strong,small,time) { display:block; line-height:1.45; }
+#an-museo figure strong { font:650 1.22rem/1.4 var(--serif); }
+#an-museo time,#an-museo small { color:var(--txt2); font-size:.86rem; }
+#an-museo :is(svg,.carta-ico) { width:100%; height:auto; display:block; }
+#an-museo summary { cursor:pointer; margin-top:10px; padding:12px 0; border-top:1px solid var(--s3); font-weight:600; }
+#an-museo ol { padding:0; list-style:none; }
+#an-museo :is(li,li button) { width:100%; display:grid; grid-template-columns:44px minmax(0,1fr); align-items:center; gap:10px; text-align:start; overflow-wrap:anywhere; }
+#an-museo li+li { margin-top:12px; }
+#an-museo li button { grid-column:1/-1; }
+#an-museo .an-brota { transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] #an-familia:not([hidden]) .an-brota { animation:an-brote .92s var(--resorte) both; }
+}
+@keyframes an-brote { from { transform:scale(.65,.28); } }
+
+/* Capítulos del anuario. Los comprobantes se abren sobre el mismo mes. */
+#an-museo figure button { margin-top:8px; font-size:.88rem; }
+#an-diario { margin:0 14px; border-top:1px solid var(--s3); }
+#an-diario summary { color:var(--naranja-txt); padding:14px 2px; font-weight:620; cursor:pointer; }
+#an-diario ol { list-style:none; padding:0; margin:0 0 12px; }
+#an-diario li { color:var(--txt2); }
+#an-diario li+li { border-top:1px solid var(--s3); }
+#an-diario li button {
+  width:100%; display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; padding:10px 6px;
+  min-height:48px; text-align:left; background:transparent; color:var(--txt); font:inherit;
+  border:0; border-radius:10px; cursor:pointer; overflow-wrap:anywhere;
+}
+#an-diario li button:is(:hover,:focus-visible) { background:var(--s1); }
+#an-diario li time { color:var(--txt2); font-variant-numeric:tabular-nums; }
+#an-diario li span { font-size:.875rem; }
+#an-diario li strong { margin-inline-start:auto; color:var(--sube); font-variant-numeric:tabular-nums; }
+#an-diario li .an-salida strong { color:var(--naranja-txt); }
+#an-diario > button { margin:0 0 12px; }
+#an-meses th button { font:inherit; color:inherit; border:0; background:none; padding:0; }
+@media screen {
+  #an-meses th button { min-height:44px; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--naranja-txt); cursor:pointer; }
+  .an-tabla tbody th i { margin-top:1.2em; }
+}
+@media print { #an-diario { display:none; } }
+
+html[data-sala] #tvm-lienzo :is(.sl-fiesta,.sl-lago) { width:100%; height:auto; display:block; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] .sl-bruma { animation:sl-nubes 18s linear both; }
+  html[data-efectos="todos"] .sl-barca { animation:sl-navegar 18s ease-in-out both; }
+  html[data-efectos="todos"] .sl-fiesta .ca-familia { animation:sl-llegada 1.6s ease-out backwards; }
+}
+@keyframes sl-llegada { 0% { transform:translateX(-35px); } 60% { transform:translate(-7px,-4px); } }
+@keyframes sl-nubes { from { transform:translateX(-25px); } to { transform:translateX(21px); } }
+@keyframes sl-navegar { from { transform:translate(-92px,10px); } 55% {transform:translate(-22px,1px);} to {transform:translate(76px,-10px);} }
+
+/* Tacto y corrección. El estado de espera también se ve con movimiento reducido. */
+:is(.login-caja,#f-clave,.hoja-panel) input[aria-invalid="true"] {
+  border-color:var(--baja); box-shadow:0 0 0 2px var(--baja); scroll-margin-block:5rem;
+}
+:is(.login-caja,#f-clave,.hoja-panel) button[aria-busy="true"] {
+  cursor:progress; opacity:1; display:flex; align-items:center; justify-content:center; gap:.55em;
+}
+:is(.login-caja,#f-clave,.hoja-panel) button[aria-busy="true"]::before {
+  content:''; width:.86em; height:.86em; flex:none; border-radius:50%;
+  border:2px solid currentColor; border-right-color:transparent;
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-efectos="ninguno"]) button[aria-busy="true"]::before { animation:form-espera .86s linear infinite; }
+  :is(.login-caja,#d-cuenta,.hoja-panel) button:not(:disabled):active { scale:.98; }
+}
+@keyframes form-espera { to { transform:rotate(1turn); } }
+
+/* Dos periodos sobre la misma lectura. La longitud comparte escala por fila. */
+#ob-comparar { grid-column:1/-1; container-type:inline-size; background:var(--s2); border-radius:16px; padding:0 16px; margin-bottom:14px; }
+#ob-comparar summary { cursor:pointer; padding:14px 0; font-weight:650; color:var(--naranja-txt); }
+#ob-comparar[open] { padding-bottom:16px; }
+.ob-intervalo { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; font-size:.91rem; }
+#ob-fecha-a { display:block; color:var(--txt2); margin-top:4px; }
+.ob-fecha-b { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); margin:10px 0 16px; gap:10px; }
+#ob-hoja .ob-fecha-b input { background:var(--s1); border-color:var(--txt3); }
+#ob-guia { display:block; width:100%; accent-color:var(--naranja-txt); min-height:40px; }
+#ob-pares { width:100%; table-layout:fixed; border-collapse:collapse; font-size:.91rem; font-variant-numeric:tabular-nums; line-height:1.35; }
+#ob-pares :is(th,td) { padding:9px 6px; text-align:end; overflow-wrap:anywhere; border-bottom:1px solid var(--s3); }
+#ob-pares th:first-child { text-align:start; font-weight:560; color:var(--txt2); }
+#ob-pares small { display:block; color:var(--txt2); font-weight:500; }
+#ob-pares :nth-child(2) { --serie:var(--naranja-txt); }
+#ob-pares :nth-child(3) { --serie:var(--sube); }
+#ob-pares thead th:not(:first-child) { color:var(--serie); }
+#ob-pares i { display:block; background:linear-gradient(to left,var(--serie) var(--parte),var(--s3) var(--parte)); margin-top:5px; height:5px; border-radius:4px; }
+#ob-csv-pares { width:100%; }
+@container (width < 28rem) {
+  #ob-pares :is(td,th) { padding:8px 2px; font-size:clamp(.77rem, 4cqi, .9rem); }
+}
+
+/* La luz queda encendida aunque las animaciones estén en pausa. */
+button#m-fauna[data-noche]::after {
+  content:''; position:absolute; top:7%; left:2%; width:7px; height:7px;
+  background:#fffeb1; border-radius:50%; box-shadow:0 0 8px 3px #fbda67, 8px -5px 0 -2px #fffeb1;
+}
+#fa-paseo { border-radius:16px; background:#14253c; color:#fff9eb; margin-top:12px; overflow:hidden; }
+#fa-paseo summary { cursor:pointer; padding:14px; color:#ffe29c; font-weight:650; }
+#fa-paseo summary::after { content:'✦'; float:right; }
+#fa-senda > svg { display:block; width:100%; }
+#fa-pista { padding:0 14px; line-height:1.4; margin:12px 0; color:#fff9eb; }
+#fa-seguir { display:block; color:#2f230e; background:#ffda89; border:0; border-radius:14px; min-height:48px; margin:0 14px 14px; width:calc(100% - 28px); padding:9px; font:650 .97rem/1.3 var(--sans); cursor:pointer; }
+#fa-seguir:focus-visible { outline:3px solid white; outline-offset:3px; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] #fa-paseo[open] .fa-destellos { animation:fa-rumbo 2.6s ease-in-out infinite alternate; }
+  html[data-efectos="todos"] #fa-paseo[open] .fa-farol { animation:fa-encender .95s ease-out backwards; }
+  html[data-efectos="todos"] #fa-paseo[open] .fa-hallazgo { animation:fa-rama .72s ease-out backwards; }
+}
+@keyframes fa-rumbo { to { transform:translate(12px,-8px); opacity:.68; } }
+@keyframes fa-encender { from { opacity:.12; } }
+@keyframes fa-rama { from { transform:translate(10px,-27px); opacity:0; } 70% { transform:translateY(4px); } }
+
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-efectos="ninguno"]) .curva-entrada {
+    animation:curva-entrada 1.3s cubic-bezier(.6,0,.2,1);
+  }
+}
+@keyframes curva-entrada {
+  from { stroke-dasharray:1 1; stroke-dashoffset:1; }
+  to { stroke-dasharray:1 1; stroke-dashoffset:0; }
+}

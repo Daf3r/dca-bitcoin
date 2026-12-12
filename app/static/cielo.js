@@ -41,13 +41,14 @@
 
   /** Hora decimal de El Salvador (0 a 24). Con `libro.hora` en localStorage, la que se pida (para probar). */
   let horaTemporal = null; // la hora que pide la tele durante su atardecer acelerado (`fijarHora`)
+  const dfHora = new Intl.DateTimeFormat('en-GB', { timeZone: ZONA, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   function hora(ahora = new Date()) {
     if (horaTemporal !== null) return horaTemporal;
     try {
       const forzada = Number.parseFloat(localStorage.getItem('libro.hora'));
       if (forzada >= 0 && forzada < 24) return forzada;
     } catch { /* sin almacenamiento */ }
-    const partes = new Intl.DateTimeFormat('en-GB', { timeZone: ZONA, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(ahora);
+    const partes = dfHora.formatToParts(ahora);
     const n = (t) => Number(partes.find((p) => p.type === t).value);
     return n('hour') + n('minute') / 60;
   }
@@ -1505,6 +1506,9 @@
     // El cuaderno de fauna se actualiza con este mismo reloj de El Salvador.
     const horaEntera = String(Math.floor(h));
     if (raiz.dataset.horaValle !== horaEntera) raiz.dataset.horaValle = horaEntera;
+    // El reparto de pan cambia a las 4:30 y 7:30, incluso dentro del mismo turno del pueblo.
+    const mediaHora = String(Math.floor(h * 2));
+    if (raiz.dataset.mediaHora !== mediaHora) raiz.dataset.mediaHora = mediaHora;
     // Fiestas, época del año y cohetes de fin de año: el CSS muestra lo que toque (la escena dibuja todo y se queda oculto).
     const d = dia(), fi = fiesta(d);
     const aire = tiempo(d, h);

@@ -51,12 +51,9 @@ export function dibujarValor(host, lectura, { serie, libro = false }) {
   // La primera vez, la línea del valor se dibuja de izquierda a derecha (sin movimiento reducido).
   if (primeraVez && !sinMovimiento()) {
     const l = host.querySelector('.v-valor');
-    const L = l.getTotalLength();
-    l.style.strokeDasharray = `${L} ${L}`;
-    l.style.strokeDashoffset = L;
-    l.getBoundingClientRect();
-    l.style.transition = 'stroke-dashoffset 1.3s cubic-bezier(0.6, 0, 0.2, 1)';
-    l.style.strokeDashoffset = 0;
+    // Longitud normalizada en el SVG. La animación no necesita forzar dos cálculos de estilo.
+    l.setAttribute('pathLength','1');
+    l.classList.add('curva-entrada');
   }
   primeraVez = false;
 }

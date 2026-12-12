@@ -123,7 +123,7 @@ export function ilustracionDia(id) {
     ${trazo(suelo,'M0 145Q171 126 400 150V206H0Z')}
     ${escenario[id]()}
     <ellipse fill="#371f394d" cx="122" cy="180" rx="76" ry="9"/>
-    ${oso}
+    <g class="ca-familia">${oso}</g>
     ${trazo('#144539','M0 206V166L18 191 19 173 33 189 51 181 47 201 93 206ZM316 206 335 188 358 197 366 175 375 187 395 171 400 169V206Z')}
     ${flor(43,194,.8,'#f9776b')}${flor(357,193,.9,'#ffcb62')}
   </svg>`;

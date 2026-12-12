@@ -1,5 +1,7 @@
 # Expedición · Roadmap del valle vivo
 
+**Continuación** · La [segunda expedición](segunda-expedicion.md) recoge los campamentos 93–107 y las propuestas posteriores. Esta bitácora corresponde a la primera entrega.
+
 Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/71-pulido-de-las-pestanas.md). La referencia de partida es `edc06d2`. El encargo de esta rama autoriza PixiJS local como excepción a la regla histórica de cero librerías. La app y la imagen de producción deben seguir funcionando sin instalar Node.
 
 **Para retomar tras un corte**, empezar por la [bitácora](#bitácora), revisar `git status -sb` y `git log -4 --oneline`. Conservar cambios sin confirmar. Trabajar y publicar únicamente en la rama de la expedición. Registrar en cada entrega qué se ve, qué se probó, qué falta y el siguiente paso. Un campamento puede tener varias entregas. Los números 1–250 identifican la propuesta original, incluso si ya hay una primera versión en SVG. Cada entrega empieza comprobando lo existente.

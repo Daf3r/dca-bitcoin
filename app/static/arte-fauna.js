@@ -11,7 +11,7 @@ export const especies = {
   mariposa: ['Mariposa', 'Con sol en el prado', 'Busca una piedra caliente para desplegar las alas.'],
   perro: ['Perro', 'A media mañana junto al camino', 'Sigue el olor a tortilla recién hecha hasta la plaza.'],
   gato: ['Gato', 'Al mediodía en el patio', 'Se estira antes de encontrar otra sombra para la siesta.'],
-  bandada: ['Pericos', 'Al comenzar la tarde', 'Cruzan en grupo de un lado a otro de la cañada.'],
+  bandada: ['Pericos', 'Al comenzar la tarde', 'Su sombra separa a los peces. Vuelven a reunirse al pasar la bandada.'],
   conejo: ['Conejo', 'Al final de la tarde en el pasto', 'Al primer ruido se queda inmóvil entre las hierbas.'],
   rana: ['Rana', 'Al caer la tarde, cerca del agua', 'Con la lluvia canta desde los juncos junto al lago.'],
   luciernagas: ['Luciérnagas', 'Al anochecer a la orilla del río', 'Se llaman unas a otras con pequeños destellos.'],
@@ -102,7 +102,18 @@ export function figuraFauna(id) {
   return `<svg viewBox="0 0 80 64" focusable="false" aria-hidden="true">${tipo}</svg>`;
 }
 
-export function paraje(id) {
+function rastro(id) {
+  if (id === 'bandada') return `<g class="fa-estanque">
+    <path fill="#237483" d="M5 65Q34 54 95 66Q90 81 42 78Q15 77 5 65"/>
+    <path stroke="#75d7d0" fill="none" d="M14 65h18m4-3h26m13 6h14M30 75h33"/>
+    <path class="fa-pez-a" fill="#ffc15b" d="M44 67q-6-6-14 0 8 6 14 0l5 3v-6Z"/>
+    <path class="fa-pez-b" fill="#ff965d" d="M56 71q7-6 15 0-8 6-15 0l-5 3v-6Z"/>
+    <path class="fa-paso" fill="#0d3c48" opacity=".6" d="M29 64q10-5 19 2 8-7 21-4l-21 10Z"/></g>`;
+  if (['abeja','colibri','mariposa'].includes(id)) return `<g class="fa-polen" fill="#ffe29c">
+    <circle cx="19" cy="47" r="1.7"/><circle cx="24" cy="50" r="1.4"/><circle cx="29" cy="45" r="1.6"/></g>`;
+  return '';
+}
+export function paraje(id, detalle=false) {
   const aleteo = ['colibri','mariposa','abeja','bandada','luciernagas'].includes(id);
   const agua = ['rana','luciernagas'].includes(id);
   const rama = id === 'buho' || id === 'torogoz';
@@ -111,6 +122,7 @@ export function paraje(id) {
     ${p('#305f3f','M2 68L0 55L7 61L12 50L13 65L24 58L20 72ZM76 72L78 60L84 67L88 46L91 57L100 51L97 70Z')}
     ${rama?p('#784932','M8 71L24 64L25 48L30 62L89 58L72 65L29 69Z'):''}
     ${aleteo ? p('#e86d63','M13 61L4 46L16 50L22 37L24 50L32 45L29 58Z')+oval(miel,20,52,5):''}
+    ${detalle?rastro(id):''}
     <g transform="translate(${aleteo?18:10} ${aleteo?0:rama?4:9})" class="${aleteo?'fa-vuela':'fa-pie'}">${figuraFauna(id).replace('<svg ', '<svg width="80" height="64" ')}</g>
   </svg>`;
 }
@@ -136,7 +148,7 @@ export function visitaFauna(host, { lado, alto, x, y }) {
   b.dataset.instalado = '1';
   // El anfitrión es persistente. No se crea otro observador al redibujar.
   new MutationObserver(() => actualizarVisita(b)).observe(document.documentElement, {
-    attributeFilter: ['data-hora-valle','data-lluvia','data-turno','data-mueve','data-ambiente'],
+    attributeFilter: ['data-cielo','data-hora-valle','data-lluvia','data-turno','data-mueve','data-ambiente'],
   });
 }
 
@@ -145,12 +157,18 @@ function actualizarVisita(b) {
   const id = d.mueve === 'fiesta-hito' ? null : faunaAhora(Number(d.horaValle), d.lluvia != null, d.turno);
   const libres = 3 - (d.ambiente?.split(' ').length ?? 0);
   b.toggleAttribute('data-anima', libres > 0);
+  // Reutilizar los dos movimientos de la laguna. Una fiesta, una
+  // tormenta o la noche tienen prioridad sobre el vuelo de mediodía.
+  b.parentElement?.querySelector('#m-laguna')?.toggleAttribute('data-bandada',
+    id==='bandada' && d.lluvia==null && libres>0);
   b.hidden = !id;
-  if ((b.dataset.visita ?? '') === (id ?? '')) return;
+  const noche = d.cielo === 'noche';
+  if ((b.dataset.visita ?? '') === (id ?? '') && b.hasAttribute('data-noche') === noche) return;
+  b.toggleAttribute('data-noche',noche);
   b.dataset.visita = id ?? '';
   b.innerHTML = id ? paraje(id) : '';
   if (id && b.tagName === 'BUTTON') {
-    b.setAttribute('aria-label', `${especies[id][0]}. Abrir el cuaderno de campo`);
+    b.setAttribute('aria-label', `${especies[id][0]}. Abrir el cuaderno de campo${noche ? ' y el paseo nocturno' : ''}`);
     b.title = especies[id][0];
   }
   b.dispatchEvent(new Event('visita'));

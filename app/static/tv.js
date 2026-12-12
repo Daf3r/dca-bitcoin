@@ -6,7 +6,7 @@ import { sinMovimiento } from './movimiento.js';
 import { pintarMontana } from './pintar.js';
 import { dibujoDe } from './historia.js';
 import { preferenciaCronista } from './anuario.js';
-import { paginasSala, laminaSala } from './sala.js';
+import { paginasSala, laminaSala, escenaDeSala } from './sala.js';
 import { caminoTV, cargarRed, girarFechaTV, pintarRed } from './red.js';
 
 import { CLAVE_DUERME, horaReloj, teleDuermeActiva } from './reloj-tv.js';
@@ -437,7 +437,9 @@ function estadoMando() {
 }
 function pintarLamina() {
   const { indice, paginas } = sala;
-  const pagina = paginas[indice], lienzo = $('tvm-lienzo');
+  const base = paginas[indice], lienzo = $('tvm-lienzo');
+  const pagina = base.escena ? escenaDeSala(base.escena) : base;
+  sala.dia = window.libroCielo.dia();
   const caja = $('tv-marco');
   const ilustrada = !pagina.vh;
   raiz.toggleAttribute('data-sala-arte',ilustrada);
@@ -454,7 +456,7 @@ function pintarLamina() {
     lienzo.innerHTML = d.svg;
     $('tvm-desc').textContent = d.desc;
   }
-  caja.querySelector('.tvm-k').textContent = pagina.kiosco ? 'La plaza del valle' : pagina.vh ? 'Historia del libro' : 'Álbum del valle';
+  caja.querySelector('.tvm-k').textContent = pagina.rotulo || (pagina.kiosco ? 'La plaza del valle' : pagina.vh ? 'Historia del libro' : 'Álbum del valle');
   $('tvm-t').textContent = pagina.nombre;
   $('tv-mando').hidden = sala.automatica;
   caja.style.setProperty('--tvm-ms',`${PASO}ms`);
@@ -599,7 +601,10 @@ export function latir(ahoraMs = Date.now()) {
   dormir(estado.modo === 'duerme');
   if (dormida || !$('tv-fiesta').hidden || ritualEnCurso) dejarSala();
   if (dormida) pintarNoche(h, m);
-  if (sala) return;
+  if (sala) {
+    if (!sala.pausa && sala.paginas[sala.indice].escena && sala.dia !== window.libroCielo.dia()) pintarLamina();
+    return;
+  }
   if (estado.modo === 'marco' && ahoraMs >= silencioHasta) mostrarMarco(estado.marco);
   else if (S.cargado && h === 18 && m === 1 && !ritualEnCurso && $('tv-fiesta').hidden &&
            cierreVisto !== hoyISO() && ahoraMs >= silencioHasta) {

@@ -52,8 +52,8 @@ function quitarFiltros() {
  * La apacheta (campamento 15B, idea 47): un lector deja una piedrita en una compra con un toque (una por persona; otro toque la quita); el dueño
  * ve quién las dejó. Una venta o un traslado no reciben piedritas.
  */
-function htmlPiedritas(id) {
-  const lista = piedritasPorCompra(S.piedritas).get(id) ?? [];
+function htmlPiedritas(id, porCompra) {
+  const lista = porCompra.get(id) ?? [];
   const texto = textoPiedritas(lista);
   if (esAdmin()) return lista.length ? `<span class="f-pie"><span class="f-pie-ico" aria-hidden="true">${apacheta(lista.length)}</span><span>${esc(texto)}</span></span>` : '';
   const mia = lista.some((x) => x.quien === S.usuario);
@@ -62,14 +62,14 @@ function htmlPiedritas(id) {
     (otros.length ? `<span class="f-pie f-pie-otros">${esc(textoPiedritas(otros))}</span>` : '');
 }
 /** Los traslados llevan su propia línea; el botón de TXID y el de la nota van en una fila aparte, hermana del botón de editar (no anidados). */
-function htmlExtras(m) {
+function htmlExtras(m, porCompra) {
   const partes = [];
   if (mempoolUrl(m.txid)) {
     partes.push(`<a class="f-tx" href="${mempoolUrl(m.txid)}" target="_blank" rel="noopener noreferrer">Ver en mempool.space ${ico('externo')}<span class="sr"> (se abre en otra pestaña)</span></a><span class="f-est" data-txid="${m.txid}"></span>`);
     partes.push(`<button type="button" class="f-copiar" data-txid="${m.txid}">${ico('copiar')} Copiar TXID</button>`);
   }
   if (esAdmin() && m.tipo !== 'traslado' && m.nota) partes.push(`<button type="button" class="f-nota-b" data-id="${m.id}">${ico('lapiz')} Editar nota</button>`);
-  if (m.tipo === 'compra') partes.push(htmlPiedritas(m.id)); // la apacheta (15B): los demás dejan una piedrita; el dueño las ve
+  if (m.tipo === 'compra') partes.push(htmlPiedritas(m.id, porCompra)); // la apacheta (15B): los demás dejan una piedrita; el dueño las ve
   return partes.length ? `<div class="f-txw">${partes.join('')}</div>` : '';
 }
 /** La fecha de la fila como una marca del sendero: el día grande y el mes debajo (el texto sigue siendo «11 nov»). */
@@ -110,7 +110,7 @@ function htmlTraslado(m) {
     `<span class="f-det">${textoTraslado(t, aW)}${t.nota ? ` · ${esc(t.nota)}` : ''}</span>` +
     `<span class="f-var"></span></button>${htmlExtras(m)}</li>`;
 }
-function htmlFila(m) {
+function htmlFila(m, porCompra) {
   if (m.tipo === 'traslado') return htmlTraslado(m);
   const c = m.ref;
   const venta = c.tipo === 'venta';
@@ -125,7 +125,7 @@ function htmlFila(m) {
     `<span class="sr">Ver la ${venta ? 'venta' : 'compra'} del </span>` + htmlFecha(c.fecha) +
     `<span class="f-sats">${venta ? '−' : '+'}${entero(c.sats)} <small>sats</small></span>` +
     `<span class="f-det">${venta ? 'Venta · ' : ''}${c.extra ? `<b class="f-extra">${ico('rayo')} Extra</b> · ` : ''}${c.destino === 'billetera' ? `<b class="f-bill">${venta ? 'Desde' : 'En'} «${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))}»</b> · ` : ''}${usd(c.monto)} a ${usd0(c.precio)}${c.nota ? ` · ${esc(c.nota)}` : ''}${c.etiquetas?.length ? ` · ${c.etiquetas.map((e) => `<span class="f-et">${esc(e)}</span>`).join(' ')}` : ''}</span>` +
-    `<span class="f-var"${v == null ? '' : ` data-tono="${v >= 0 ? 'sube' : 'baja'}"`}>${textoV}</span></button>${htmlExtras(m)}</li>`;
+    `<span class="f-var"${v == null ? '' : ` data-tono="${v >= 0 ? 'sube' : 'baja'}"`}>${textoV}</span></button>${htmlExtras(m, porCompra)}</li>`;
 }
 
 // Resalte de lo recién guardado: cuando la fila se ve por primera vez, brilla un momento (aunque se guarde con la vista arriba).
@@ -195,13 +195,32 @@ function movimientosVisibles() {
   const todos = movimientosLista(R.items, S.traslados);
   return { todos, vistos: ordenarMovimientos(filtrarMovimientos(todos, F), F.orden) };
 }
+// El resumen anticipa el saldo, pero no incluye traslados ni billeteras.
+// Esperar al libro completo para crear filas. Si Movimientos está cerrado,
+// reservar su primera construcción para el momento de entrar. Los TXID se
+// siguen verificando al cargar y una acción que pide resalte tiene prioridad.
+let pendientes = false;
+document.addEventListener('libro:mostrar-movimientos', () => {
+  if (pendientes) pintarLista();
+});
+
 export function pintarLista() {
   const host = $('lista');
-  $('csv-out').hidden = !R.n;
-  $('l-tabla').hidden = !R.n;
+  const hay = S.cargado && R.n > 0;
+  $('csv-out').hidden = !hay;
+  $('l-tabla').hidden = !hay;
   document.documentElement.toggleAttribute('data-carga', !S.cargado); // (69 · 4) mientras carga, el farolero del dock da pasitos
   if (host.querySelector('.f-notaed')) return; // se está editando una nota: no se la quitamos de debajo del dedo
-  if (!R.n) {
+  const tab = $('principal').dataset.pestana;
+  pendientes = Boolean(hay && tab && tab !== 'movimientos' && !resalte && !host.querySelector('.fila')
+    && !R.items.some(m => m.txid) && !S.traslados.some(m => m.txid));
+  if (pendientes) {
+    // El buscador y la paleta conocen el tamaño incluso antes de entrar.
+    $('l-ctl').hidden = R.items.length + S.traslados.length <= INICIAL;
+    host.replaceChildren();
+    return;
+  }
+  if (!hay) {
     // Sin compras, el grande lee; si no se pudieron cargar, se rasca la cabeza (campamentos 26 y 27). Mientras carga, solo el texto.
     // (69 · 4) Mientras carga, el farolero viene andando con su luz (aparece solo si la carga se alarga: sin parpadeos).
     const ilu = !S.cargado ? `<i class="carga-oso" aria-hidden="true">${osito('farolero', { tam: 56 }).svg}</i>` : pose(S.errorCarga ? 'confundido' : 'lee', { tam: S.errorCarga ? 92 : 96, cumple: cumpleDeHoy() });
@@ -238,6 +257,7 @@ export function pintarLista() {
   if (F.limite < primerTramo()) F.limite = primerTramo();
   const filas = vistos.slice(0, F.limite);
   $('l-col').hidden = !(S.precio && filas.some((m) => m.tipo === 'compra')); // «desde entonces»: solo si alguna fila lleva su porcentaje
+  const porCompra = piedritasPorCompra(S.piedritas);
   const html = [];
   if (!filas.length) html.push(`<li class="vacio con-ilu primera-pagina">${archivo('buscar')}<strong>Nada coincide con esos filtros.</strong><button class="secundario" id="l-sin-filtros" type="button">Ver todos los movimientos</button></li>`);
   else if (F.orden === 'recientes' || F.orden === 'antiguas') {
@@ -249,9 +269,9 @@ export function pintarLista() {
       if (pintadas >= filas.length) break;
       const cota = cotaDe(cotas, g.mes);
       html.push(`<li class="mes-cab"><h3>${g.etiqueta} <small>· ${pegarHtml(g.resumen)}</small></h3>${cota == null ? '' : `<p class="mes-cota"><span class="sr">Altitud al terminar el mes: </span><span aria-hidden="true">altitud </span><b>${entero(cota)}</b> sats</p>`}</li>`);
-      for (const m of g.movs) { if (pintadas >= filas.length) break; html.push(htmlFila(m)); pintadas++; }
+      for (const m of g.movs) { if (pintadas >= filas.length) break; html.push(htmlFila(m, porCompra)); pintadas++; }
     }
-  } else for (const m of filas) html.push(htmlFila(m));
+  } else for (const m of filas) html.push(htmlFila(m, porCompra));
   host.innerHTML = html.join('');
   reordenarAnimado(host, viejos, filas, JSON.stringify([F.texto, F.filtro, F.desde, F.hasta, F.etiqueta, F.orden, F.limite]));
   // Resumen y botones

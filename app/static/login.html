@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#0a1322" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fbe8cc" media="(prefers-color-scheme: light)">
 <script src="/tema.js"></script>
+<link rel="preload" href="/styles.css" as="style">
 <script src="/accesibilidad.js"></script>
 <script src="/efectos.js"></script>
 <script src="/cielo.js"></script>
@@ -66,11 +67,11 @@
     </div>
     <p class="login-aviso" id="l-aviso" hidden></p>
     <label class="campo-l" for="l-usuario">Usuario</label>
-    <input id="l-usuario" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    <input id="l-usuario" aria-describedby="l-error" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
     <!-- El aviso de mayúsculas va en el renglón de la etiqueta (ya tiene su alto): al aparecer no mueve nada. «Ver» enseña la contraseña unos segundos. -->
     <div class="l-fila"><label class="campo-l" for="l-clave">Contraseña</label><span class="l-mayus" id="l-mayus" role="status"></span></div>
     <div class="l-clave-caja">
-      <input id="l-clave" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      <input id="l-clave" aria-describedby="l-error" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
       <button type="button" class="l-ver" id="l-ver" aria-pressed="false" aria-controls="l-clave"><span id="l-ver-t">Ver</span><span class="sr"> la contraseña</span></button>
     </div>
     <label class="l-comp" for="l-compartido"><input type="checkbox" id="l-compartido"> <span>Equipo compartido · Sesión de 4 horas</span></label>
@@ -85,7 +86,7 @@
     <h1>Entrar con un código</h1>
     <p class="login-lema">El administrador genera el código en Tu cuenta → Sesiones abiertas → Conectar una tele.</p>
     <label class="campo-l" for="l-codigo">Código de 8 cifras</label>
-    <input id="l-codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="0000 0000" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="l-c-error">
+    <input id="l-codigo" aria-describedby="l-c-error" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="0000 0000" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="l-c-error">
     <p class="login-error" id="l-c-error" role="alert"></p>
     <button type="submit" class="guardar" id="l-c-entrar">Entrar</button>
     <button type="button" class="l-otro" id="l-a-clave">Usar contraseña</button>

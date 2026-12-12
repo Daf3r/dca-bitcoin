@@ -92,6 +92,8 @@ hoja.addEventListener('change', guardarBorrador);
 hoja.addEventListener('click', (e) => { if (e.target.closest('#h-tipo, #h-sentido, #h-destino')) guardarBorrador(); });
 
 export function abrirHoja(id = null, tipoInicial = 'compra') {
+  if (H.guardando) { avisar('Se está guardando el movimiento.'); return; }
+  $('h-fecha').removeAttribute('aria-invalid');
   const c = id ? S.compras.find((x) => x.id === id) : null;
   Object.assign(H, { editando: c?.id ?? null, guardando: false, origen: document.activeElement, confirmadoPara: '', estimado: false, otroDia: false });
   H.sats = c ? String(c.sats) : '';
@@ -262,6 +264,7 @@ $('h-habitual').addEventListener('click', () => {
 const claveHoja = () => `${H.tipo}|${H.sats}|${$('h-fecha').value}|${H.extra}|${H.lugar}|${extraerTxid(H.txid)}|${H.manda}|${H.manda === 'precio' ? leerPrecio(H.precio) : H.manda === 'usd' ? H.usd : ''}`;
 const confirmando = () => H.confirmadoPara !== '' && H.confirmadoPara === claveHoja();
 function limpiarError() {
+  $('h-fecha').removeAttribute('aria-invalid');
   const e = $('hoja-error');
   e.textContent = '';
   e.classList.remove('hoja-aviso');
@@ -876,9 +879,19 @@ const desdeAbajo = matchMedia('(max-width: 699px)');
   panel.addEventListener('pointercancel', soltar);
 }
 
+// Conservar el borrador de la petición hasta recibir respuesta. Cerrar sigue disponible.
+function guardando(si) {
+  H.guardando = si;
+  $('guardar').setAttribute('aria-busy', String(si));
+  for (const el of hoja.querySelectorAll('.hoja-panel > :not(.hoja-cab,.hoja-bot,.hoja-asa,#hoja-error), #h-borrar')) el.inert = si;
+}
+function verAviso() {
+  if (hoja.classList.contains('abierta')) $('hoja-error').scrollIntoView({block:'nearest',behavior:'instant'});
+}
+
 /** Guarda un traslado. Si pagaste comisión de red, se anota también como un gasto (baja tu saldo). */
 async function guardarTraslado(d, fecha) {
-  H.guardando = true;
+  guardando(true);
   pintarHoja();
   const antes = R;
   let nota = '';
@@ -918,7 +931,7 @@ async function guardarTraslado(d, fecha) {
         }
       }
     }
-    H.guardando = false;
+    guardando(false);
     cerrarHoja();
     pintar({ montana: true, desde: antes.sats });
     const adonde = !t.wallet_id && !S.wallets.length ? 'tu wallet' : `«${nombreWallet(S.wallets, t.wallet_id)}»`;
@@ -934,10 +947,11 @@ async function guardarTraslado(d, fecha) {
       repintarTrasDeshacer('Deshecho: el traslado quedó anulado. Queda en el historial.');
     }, 0, true);
   } catch (err) {
-    H.guardando = false;
+    guardando(false);
     $('hoja-error').classList.remove('hoja-aviso');
     $('hoja-error').textContent = err.message;
     pintarHoja();
+    verAviso();
   }
 }
 
@@ -945,7 +959,15 @@ $('guardar').addEventListener('click', async () => {
   const d = datosHoja();
   const fecha = $('h-fecha').value;
   if (!d || d.precioMal || H.guardando) return;
-  if (!fecha || fecha > hoyISO()) { $('hoja-error').textContent = 'Elige una fecha de hoy o anterior.'; return; }
+  if (!fecha || fecha > hoyISO()) {
+    H.otroDia = true;
+    pintarFecha();
+    $('hoja-error').textContent = 'Elige una fecha de hoy o anterior.';
+    $('h-fecha').setAttribute('aria-invalid','true');
+    $('h-fecha').focus({preventScroll:true});
+    $('h-fecha').scrollIntoView({block:'center',behavior:'instant'});
+    return;
+  }
   if (H.tipo === 'traslado') {
     // El TXID de una compra o venta no es el de un traslado: se avisa y se pide un segundo toque (no bloquea).
     const cruce = txidCruzado(extraerTxid(H.txid), { compras: S.compras, traslados: S.traslados, tipo: 'traslado' });
@@ -955,6 +977,7 @@ $('guardar').addEventListener('click', async () => {
       e.classList.add('hoja-aviso');
       H.confirmadoPara = claveHoja();
       pintarHoja();
+      verAviso();
       return;
     }
     return guardarTraslado(d, fecha);
@@ -966,6 +989,7 @@ $('guardar').addEventListener('click', async () => {
     e.classList.add('hoja-aviso');
     H.confirmadoPara = claveHoja();
     pintarHoja();
+    verAviso();
     return;
   }
   // Antes de guardar: si algo se ve raro (cifra 10 veces fuera de lo normal, compra repetida ese día), se avisa
@@ -980,10 +1004,11 @@ $('guardar').addEventListener('click', async () => {
       e.classList.add('hoja-aviso');
       H.confirmadoPara = claveHoja();
       pintarHoja();
+      verAviso();
       return;
     }
   }
-  H.guardando = true; pintarHoja();
+  guardando(true); pintarHoja();
   const antes = R;
   try {
     const cuerpo = { fecha, monto: d.monto, sats: d.sats, txid: extraerTxid(H.txid), tipo: H.tipo, nota: H.nota.trim(), extra: H.tipo === 'compra' && H.extra, etiquetas: partirEtiquetas(H.etq),
@@ -998,7 +1023,7 @@ $('guardar').addEventListener('click', async () => {
     resaltar(`c${g.id}`, { desplazar: !!editando });
     // Hitos de constancia (10 compras, 6 meses…): solo por una compra nueva, nunca al editar ni en ventas.
     const constancia = !editando && g.tipo === 'compra' ? constanciaCruzada(comprasAntes, S.compras) : [];
-    H.guardando = false;
+    guardando(false);
     cerrarHoja();
     // Una compra nueva se celebra en la montaña: si estás más abajo, se sube con suavidad a verla.
     const festejo = !editando && g.tipo === 'compra' ? { antes: antes.sats, delta: g.sats, fiesta } : null;
@@ -1037,10 +1062,11 @@ $('guardar').addEventListener('click', async () => {
     // Si es la primera compra de su semana, nace el sello de esa semana (campamento 13C).
     celebrar(antes, constancia, festejo ? selloNuevo(R.items, g.fecha) : null, fiesta);
   } catch (err) {
-    H.guardando = false;
+    guardando(false);
     $('hoja-error').classList.remove('hoja-aviso');
     $('hoja-error').textContent = err.message;
     pintarHoja();
+    verAviso();
   }
 });
 

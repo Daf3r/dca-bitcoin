@@ -1,6 +1,7 @@
 // Las cumbres pertenecen al mapa. No sustituyen las etapas del libro.
 import { $, R, api, esAdmin } from './estado.js';
-import { campamentoMeta, entero, fechaHablada } from './lib.js';
+import { paseoFamiliar } from './arte-osos-poses.js';
+import { campamentoMeta, entero, fechaHablada, refugiosPorAnio } from './lib.js';
 import { BANDERAS, bandera, cumbreIlustrada } from './arte-cumbres.js';
 
 const panel = $('cm-cumbres'), pareja = $('cm-pareja'), lista = $('cm-lista'), editor = $('cm-editor');
@@ -34,11 +35,16 @@ function celebrar(btn, tarjeta) {
   const escena = tarjeta.querySelector('.cm-vista');
   aviso.textContent = `¡Cumbre alcanzada! ${tarjeta.querySelector('h3').textContent}`;
   escena.toggleAttribute('data-fiesta', true);
+  const llegada=document.createElementNS('http://www.w3.org/2000/svg','g');
+  llegada.setAttribute('transform','translate(401 155) scale(2.8)');
+  llegada.innerHTML=paseoFamiliar();
+  escena.querySelector('.cm-lamina').append(llegada);
   btn.dataset.saltar = '';
   btn.textContent = 'Saltar celebración';
   const fin = setTimeout(() => terminar?.(), 4400);
   terminar = () => {
     clearTimeout(fin);
+    llegada.remove();
     escena.removeAttribute('data-fiesta');
     delete btn.dataset.saltar;
     btn.textContent = 'Celebrar';
@@ -51,6 +57,49 @@ $('d-ruta').addEventListener('cancel', (e) => {
   if (terminar) { e.preventDefault(); terminar(); }
   else if (editando && !pendientes) { e.preventDefault(); volver(); }
 });
+
+// El detalle se crea al abrir el pliego. Nunca se copia una meta en
+// almacenamiento local, la portada ni las vistas compartidas del libro.
+function archivo(tipo,meta,obras) {
+  const hoja=document.createElement('details');
+  hoja.className='cm-archivo';
+  hoja.innerHTML=`<summary>Refugios por año</summary><div></div>`;
+  const panel=hoja.lastElementChild;
+  hoja.addEventListener('toggle',()=>{
+    panel.replaceChildren();
+    if (!hoja.open || !hoja.isConnected) return;
+    const anios=refugiosPorAnio(R.items,meta.sats);
+    panel.innerHTML=`<label>Año del libro<select></select></label><div class="cm-mini"></div>
+      <div role="status"><dl><dt>Saldo al corte</dt><dd></dd><dt>Máximo hasta entonces</dt><dd></dd></dl><ol></ol></div>`;
+    panel.querySelector('.cm-mini').classList.add('cm-'+tipo);
+    const elegir=panel.querySelector('select'), etapas=panel.querySelector('ol');
+    const [saldo,maximo]=panel.querySelectorAll('dd');
+    const pintar=()=>{
+      const info=anios[elegir.selectedIndex];
+      if (!info) return;
+      panel.querySelector('.cm-mini').innerHTML=cumbreIlustrada(tipo,meta.bandera,info.fase);
+      saldo.textContent=entero(info.saldo)+' sats';
+      maximo.textContent=entero(info.maximo)+' sats';
+      etapas.replaceChildren();
+      for (const paso of info.pasos) {
+        const li=document.createElement('li'), nombre=document.createElement('b');
+        nombre.textContent=obras[paso.fase];
+        li.append(nombre,' · '+fechaHablada(paso.fecha));
+        etapas.append(li);
+      }
+      if (!info.pasos.length) {
+        const li=document.createElement('li');
+        li.textContent=obras[info.fase]+' · Sin cambios de etapa';
+        etapas.append(li);
+      }
+    };
+    for(const a of anios) elegir.add(new Option(a.anio,a.anio));
+    elegir.selectedIndex=anios.length-1;
+    elegir.addEventListener('change',pintar);
+    pintar();
+  });
+  return hoja;
+}
 
 function tarjeta(tipo) {
   const { meta } = datos[tipo];
@@ -74,6 +123,7 @@ function tarjeta(tipo) {
     saldo.textContent = `${entero(R.sats)} de ${entero(meta.sats)} sats`;
     progreso.firstElementChild.style.width = `${avance * 100}%`;
     const obras = ['Tienda base', 'Cerca de madera', tipo === 'personal' ? 'Observatorio' : 'Cabaña', 'Faroles', 'Monumento'];
+    if (R.items.length) ficha.insertBefore(archivo(tipo,meta,obras),botones);
     const falta = meta.sats - R.sats;
     nota.textContent = llegada ? `Primera llegada el ${fechaHablada(llegada)}.${falta > 0 ? ` Faltan ${entero(falta)} sats para volver.` : ''}`
       : `${obras[fase]} · Faltan ${entero(falta)} sats`;

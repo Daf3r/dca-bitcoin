@@ -7,11 +7,20 @@
 <meta name="theme-color" content="#0a1322" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fbe8cc" media="(prefers-color-scheme: light)">
 <link rel="preload" href="/inicio.css" as="style">
+<link rel="preload" href="/cielo.js" as="script">
 <script src="/tema.js"></script>
 <script src="/accesibilidad.js"></script>
 <script src="/efectos.js"></script>
-<script src="/cielo.js"></script>
+<!-- El cielo se prepara a la vez que el HTML, antes del saldo. -->
+<script src="/cielo.js" defer blocking="render"></script>
 <script src="/errores.js"></script>
+<!-- Las tres lecturas pueden empezar sin esperar al módulo de cálculos. -->
+<link rel="modulepreload" href="/api.js">
+<link rel="modulepreload" href="/apertura.js">
+<script type="module" async src="/apertura.js"></script>
+<link rel="modulepreload" href="/estado.js">
+<link rel="modulepreload" href="/movimiento.js">
+<link rel="modulepreload" href="/lib.js">
 <title>Libro DCA</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -38,9 +47,6 @@
 <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/inicio.css" id="estilos-inicio">
 <!-- Primero el saldo. El resto de las precargas comienza al mostrarlo o al vencer la espera de red (saldo.js). -->
-<link rel="modulepreload" href="/estado.js">
-<link rel="modulepreload" href="/movimiento.js">
-<link rel="modulepreload" href="/lib.js">
 <link rel="modulepreload" href="/odometro.js">
 <link rel="modulepreload" href="/avisar.js">
 <link rel="modulepreload" href="/iconos.js">
@@ -51,8 +57,6 @@
 <link rel="modulepreload" href="/arte-osos.js">
 <link rel="modulepreload" href="/arte-osos-poses.js">
 <link rel="modulepreload" href="/saldo.js">
-<link rel="modulepreload" href="/apertura.js">
-<script type="module" async src="/apertura.js"></script>
 <script type="module" src="/saldo.js"></script>
 <template id="modulos">
 <link rel="stylesheet" href="/styles.css">
@@ -431,7 +435,7 @@
     <div class="sec-cab"><h2 id="t-costo" data-libro="Cómo cambia el costo promedio">Cómo cambia tu costo promedio</h2></div>
     <p class="lectura fija" id="c-lectura"></p>
     <p class="sr" id="c-sr" aria-live="polite"></p>
-    <div class="lienzo" id="c-lienzo" tabindex="0" role="img" aria-label="Tu costo promedio con cada compra. Usa las flechas para recorrerlo."></div>
+    <div class="lienzo" id="c-lienzo" tabindex="0" role="img" aria-label="Tu costo promedio con cada compra. Usa las flechas para recorrerlo." data-libro-aria="El costo promedio del libro con cada compra. Usa las flechas para recorrerlo."></div>
     <p class="rep-txt" id="c-mov"></p>
   </section>
 
@@ -440,7 +444,7 @@
     <div class="sec-cab"><h2 id="t-sats" data-libro="Los sats, compra a compra">Tus sats, compra a compra</h2></div>
     <p class="lectura fija" id="s-lectura"></p>
     <p class="sr" id="s-sr" aria-live="polite"></p>
-    <div class="lienzo" id="s-lienzo" tabindex="0" role="img" aria-label="Tus sats acumulados con cada compra. Usa las flechas para recorrerlo."></div>
+    <div class="lienzo" id="s-lienzo" tabindex="0" role="img" aria-label="Tus sats acumulados con cada compra. Usa las flechas para recorrerlo." data-libro-aria="Los sats del libro, acumulados con cada compra. Usa las flechas para recorrerlo."></div>
   </section>
 
   <button id="ob-abrir" class="ob-abrir" type="button" data-p="graficos" aria-haspopup="dialog">
@@ -877,7 +881,7 @@
         <button type="button" data-dia="ayer" aria-pressed="false">Ayer</button>
         <button type="button" data-dia="otro" id="h-dia-otro" aria-pressed="false" aria-controls="h-fecha-otro">Otro día</button>
       </div>
-      <label class="h-fecha-otro" id="h-fecha-otro" hidden><span>Elige el día</span> <input type="date" id="h-fecha" required></label>
+      <label class="h-fecha-otro" id="h-fecha-otro" hidden><span>Elige el día</span> <input type="date" id="h-fecha" aria-describedby="hoja-error" required></label>
     </div>
     <!-- La semana en una línea (campamento 18): en una compra, la nota es una pregunta opcional sobre la semana en casa; un año después el
          Diario la trae de vuelta. Es la nota de siempre (120 caracteres) y la ve toda la familia. En ventas y traslados sigue siendo «Nota». -->
@@ -917,7 +921,7 @@
     </details>
     <div class="hoja-bot">
       <button type="button" class="borrar" id="h-borrar" hidden>Anular</button>
-      <button type="button" class="guardar" id="guardar" disabled>Guardar</button>
+      <button type="button" class="guardar" id="guardar" aria-describedby="hoja-error" disabled>Guardar</button>
     </div>
   </div>
 </div>
@@ -1007,11 +1011,11 @@
     <h2>Cambiar contraseña</h2>
     <input type="text" name="username" id="fc-usuario" autocomplete="username" hidden>
     <label for="fc-actual">Contraseña actual</label>
-    <input id="fc-actual" type="password" autocomplete="current-password" required>
+    <input id="fc-actual" aria-describedby="fc-error" type="password" autocomplete="current-password" required>
     <label for="fc-nueva">Nueva (12 caracteres o más)</label>
-    <input id="fc-nueva" type="password" autocomplete="new-password" minlength="12" required>
+    <input id="fc-nueva" aria-describedby="fc-error" type="password" autocomplete="new-password" minlength="12" required>
     <label for="fc-nueva2">Repite la nueva</label>
-    <input id="fc-nueva2" type="password" autocomplete="new-password" minlength="12" required>
+    <input id="fc-nueva2" aria-describedby="fc-error" type="password" autocomplete="new-password" minlength="12" required>
     <p class="hoja-error" id="fc-error" role="alert"></p>
     <p class="dc-nota">Al cambiarla se cierran tus otras sesiones.</p>
     <div class="d-bot"><button type="submit" class="primario">Guardar</button></div>
@@ -1212,6 +1216,12 @@
       <p id="fa-desc"></p>
       <button type="button" id="fa-marca"></button>
     </section>
+    <details id="fa-paseo" hidden>
+      <summary>Paseo nocturno</summary>
+      <div id="fa-senda" aria-hidden="true"></div>
+      <p id="fa-pista" role="status"></p>
+      <button id="fa-seguir" type="button"></button>
+    </details>
     <div id="fa-cab">
       <h3>Avistamientos</h3>
       <span id="fa-cuenta"></span>
@@ -1259,6 +1269,25 @@
     <p id="ob-periodo"></p>
     <p id="ob-aviso" role="status" hidden></p>
     <div id="ob-informe">
+      <details id="ob-comparar">
+        <summary>Comparar dos periodos</summary>
+        <div class="ob-intervalo">
+          <div><strong>Periodo A</strong><span id="ob-fecha-a"></span></div>
+          <button type="button" class="enlace" id="ob-anterior">Usar periodo anterior</button>
+        </div>
+        <div class="ob-fecha-b">
+          <label>B · Desde<input id="ob-desde-b" type="date" min="2009-01-03" required></label>
+          <label>B · Hasta<input id="ob-hasta-b" type="date" min="2009-01-03" required></label>
+        </div>
+        <p id="ob-revisar-b" role="status"></p>
+        <div id="ob-comparacion" hidden>
+          <label for="ob-guia" id="ob-franja">Periodos completos</label>
+          <input id="ob-guia" type="range" min="0" step="1" aria-label="Comparar por día, o Inicio para ver totales">
+          <table aria-label="Comparación en dólares y satoshis" id="ob-pares"></table>
+          <p>La comisión ya está en las salidas. El cambio de 1 BTC usa el cierre anterior al inicio.</p>
+          <button class="secundario" id="ob-csv-pares" type="button">Descargar comparación (.csv)</button>
+        </div>
+      </details>
       <div id="ob-tendencia">
         <div id="ob-series" role="group" aria-label="Serie del informe">
           <button type="button" data-curva="saldo">Sats</button>
@@ -1583,6 +1612,7 @@
         <div id="an-lectura" aria-live="polite" aria-atomic="true"></div>
         <button id="an-despues" type="button" aria-label="Mes siguiente"></button>
       </div>
+      <details id="an-diario"></details>
     </section>
     </div>
     <div id="an-listado" role="tabpanel" aria-labelledby="an-tab-listado" tabindex="0">
@@ -1622,6 +1652,7 @@
       </div>
       </div>
       <div id="an-participacion"></div>
+      <section id="an-museo" aria-label="Museo familiar" hidden></section>
       <div id="an-cartas">
         <section id="an-huellas" hidden></section>
         <div id="an-otras"></div>
@@ -1635,7 +1666,14 @@
 </dialog>
 
 <dialog id="d-medalla" aria-labelledby="med-t" aria-describedby="med-dia med-recuerdo">
-  <div class="med-cielo" id="med-cielo" aria-hidden="true"></div>
+  <div class="med-escena">
+    <div class="med-cielo" id="med-cielo" aria-hidden="true"></div>
+    <button class="enlace" id="med-omitir" type="button" hidden>Omitir</button>
+    <button class="secundario" id="med-girar" type="button">
+      <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6M21 14a9 9 0 0 1-16 4l-2-3m0 6v-6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Ver reverso</span>
+    </button>
+  </div>
   <div class="med-detalle">
     <p id="med-dia"></p>
     <h2 id="med-t"></h2>

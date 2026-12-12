@@ -57,8 +57,10 @@ export function luna(cx, cy, r, fase, { conejo = false } = {}) {
   const k = Math.cos(2 * Math.PI * fase); // 1 nueva, -1 llena
   const rx = Math.abs(k) * r;
   const barrido = k > 0 ? 0 : 1;
-  const espejo = fase > 0.5 ? ` transform="translate(${f1(2 * cx)} 0) scale(-1 1)"` : '';
-  const luz = `M${f1(cx)} ${f1(cy - r)}A${f1(r)} ${f1(r)} 0 0 1 ${f1(cx)} ${f1(cy + r)}A${f1(rx)} ${f1(r)} 0 0 ${barrido} ${f1(cx)} ${f1(cy - r)}Z`;
+  // Al menguar, invertir el barrido de ambos arcos. El mismo contorno
+  // delimita los mares y la luz, sin otro clipPath ni un id compartido.
+  const mengua = fase > 0.5;
+  const luz = `M${f1(cx)} ${f1(cy - r)}A${f1(r)} ${f1(r)} 0 0 ${mengua ? 0 : 1} ${f1(cx)} ${f1(cy + r)}A${f1(rx)} ${f1(r)} 0 0 ${mengua ? 1 - barrido : barrido} ${f1(cx)} ${f1(cy - r)}Z`;
   // Los mares (rediseño Fable): unas manchas tenues, fijas, que solo se ven en la parte iluminada (se recortan con ella) y un
   // borde algo más apagado (el limbo): la luna deja de ser un disco plano.
   // (Campamento 39, idea 128) Los siete mares, del mismo tono, en un solo trazo.
@@ -70,8 +72,8 @@ export function luna(cx, cy, r, fase, { conejo = false } = {}) {
     ? mar(-0.56, -0.06, 0.22, 0.4) + mar(-0.3, -0.42, 0.24, 0.19) + mar(0.16, -0.38, 0.16, 0.15) + mar(0.37, -0.08, 0.19, 0.15) + mar(0.72, -0.3, 0.1, 0.12)
       + mar(0.6, 0.18, 0.08, 0.2) + mar(0.66, 0.4, 0.05, 0.08) + mar(0.4, 0.3, 0.07, 0.14) + mar(0.36, 0.48, 0.04, 0.07) + mar(-0.12, 0.36, 0.17, 0.13) + mar(-0.46, 0.42, 0.09, 0.09) + mar(-0.05, -0.74, 0.3, 0.06)
     : mar(-0.4, -0.16, 0.3, 0.42) + mar(-0.06, -0.5, 0.32, 0.18) + mar(0.3, -0.3, 0.21, 0.17) + mar(0.44, 0.0, 0.16, 0.21) + mar(0.2, 0.22, 0.13, 0.1) + mar(-0.3, 0.5, 0.17, 0.1) + mar(0.62, -0.38, 0.07, 0.09);
-  return `<circle class="luna-sombra" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}"/><clipPath id="m-luna-luz"><path d="${luz}"${espejo}/></clipPath><path class="astro" d="${luz}"${espejo}/>`
-    + `<g class="luna-mares" clip-path="url(#m-luna-luz)"><path d="${mares}"/><circle class="luna-limbo" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r * 0.97)}"/></g>`;
+  return `<circle class="luna-sombra" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}"/><path class="astro" d="${luz}"/>`
+    + `<g class="luna-mares" clip-path="path('${luz}')"><path d="${mares}"/><circle class="luna-limbo" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r * 0.97)}"/></g>`;
 }
 
 /**
@@ -295,7 +297,13 @@ function relieve({ sx, sy, alto, izq, der, quiebre, W, H }) {
       const pie = pt(lado, u + ancho * 1.7, v + largo);
       luz += d([a, b, c, pie, pt(lado, u, v + largo * 0.4)]) + 'Z';
       sombra += d([a, pt(lado, u - ancho, v + largo * 0.7), pie, c]) + 'Z';
-      if (v < 0.25) hielo += d([a, b, c, pt(lado, u + ancho, v + largo * 0.72)]) + 'Z';
+      if (v < .25) {
+        // Hielo colgante. Cada canal comparte su arista con la roca,
+        // con una grieta en la cara fría y una cornisa en la soleada.
+        const cola = pt(lado, u+ancho*.92, v+largo*(lado < 0 ? .58 : .84));
+        hielo += d([a,b,c,cola,pt(lado,u+ancho*.28,v+largo*.32)]) + 'Z';
+        sombra += d([c,cola,pt(lado,u+ancho*.59,v+largo*.77)]) + 'Z';
+      }
     }
   }
   s += `<path class="roca-honda" d="${sombra}"/><path class="roca-sol" d="${luz}"/><path class="nevero" d="${hielo}"/>`;
@@ -436,7 +444,7 @@ function lago(c, W, H, ventas = 0, kv = 1) {
   // (Campamento 22) El lago de época: en la seca el agua baja (`.lago-nivel` encoge en el CSS) y deja ver su playa; en la lluviosa la
   // cubre. Tule en la orilla, una garza quieta y el cayuco del pescador.
   const pozo = W >= 1100 && !c.lago ? pradera(cx, cy, rx, ry, H, W) : { fondo: '', salida: '' };
-  return pozo.fondo + `<g class="lago" data-gz="${f1(2 * cx)}" aria-hidden="true">${cauce}<path class="lago-playa" d="${orilla}"/>${pozo.salida}<g class="lago-nivel"><path class="lago-agua" d="${orilla}" fill="url(#m-lago)"/>${reflejos}${luzSobreAgua(p, c.sx < cx)}<g class="lago-luz">${sol}</g><g class="lago-luna">${reflejo}${estrellas}</g>${monedasDelLago(cx, cy, rx, ry, ventas)}<ellipse class="efecto-ambiente lago-onda" cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx * 0.6)}" ry="${f1(ry * 0.6)}"/><path class="lago-borde" d="${fondo}"/>${vidaLago({ cx, cy, rx, ry, k: kv })}</g>${tule({ cx, cy, rx, ry, k: kv })}${orilla50}<!--v-vacas--></g>`; // (22B) las vacas, en la orilla (se ponen con el valle)
+  return pozo.fondo + `<g class="lago" data-gz="${f1(2 * cx)}" aria-hidden="true">${cauce}<path class="lago-playa" d="${orilla}"/>${pozo.salida}<g class="lago-nivel"><path class="lago-agua" d="${orilla}" fill="url(#m-lago)"/><g class="ribera-espejo" clip-path="path('${orilla}')">${reflejos}${luzSobreAgua(p, c.sx < cx)}<g class="lago-luz">${sol}</g><g class="lago-luna">${reflejo}${estrellas}</g></g>${monedasDelLago(cx, cy, rx, ry, ventas)}<ellipse class="efecto-ambiente lago-onda" cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx * 0.6)}" ry="${f1(ry * 0.6)}"/><path class="lago-borde" d="${fondo}"/>${vidaLago({ cx, cy, rx, ry, k: kv })}</g>${tule({ cx, cy, rx, ry, k: kv })}${orilla50}<!--v-vacas--></g>`; // (22B) las vacas, en la orilla (se ponen con el valle)
 }
 
 /**
@@ -551,17 +559,10 @@ function telefericoValle(host, W, u, camino, L) {
  * `efecto-ambiente` y se ven solo en su franja de data-mueve (gallinas 7:00–10:00, perro 14:00–16:30); mientras, las del dibujo grande
  * se esconden. Fuera de su franja, quietos como siempre. El perro cruza una sola vez (al abrir o al empezar su franja) y se queda echado.
  */
-function animalesDelPueblo(host) {
-  const pie = host.querySelector('#m-v-pie'), frente = host.querySelector(':scope > svg.frente');
-  if (!pie) return;
-  const capa = (clase, [x, y, w, h], html, vars = {}) => {
-    const s = document.createElementNS(NS, 'svg');
-    for (const [a, v] of [['class', `efecto-ambiente v-capa-animal ${clase}`], ['viewBox', `${f1(x)} ${f1(y)} ${f1(w)} ${f1(h)}`], ['aria-hidden', 'true'], ['focusable', 'false']]) s.setAttribute(a, v);
-    Object.assign(s.style, { left: `${f1(x)}px`, top: `${f1(y)}px`, width: `${f1(w)}px`, height: `${f1(h)}px` });
-    for (const [n, v] of Object.entries(vars)) s.style.setProperty(n, v);
-    s.innerHTML = html;
-    if (frente) frente.before(s); else host.append(s);
-  };
+function capasDelPueblo(host) {
+  const pie = host.querySelector('#m-v-pie');
+  const svg = host.querySelector(':scope > svg');
+  if (!pie || !svg) return;
   // La caja de un trazo suelto: se mide un momento dentro del dibujo y se quita.
   // Medimos juntas las siluetas sin clase. El perro del dibujo puede estar oculto
   // en su turno de descanso y cada capa, si se insertara antes, forzaría otro cálculo.
@@ -575,7 +576,31 @@ function animalesDelPueblo(host) {
   });
   pie.append(...trazos);
   const cajas = trazos.map((t) => t.getBBox());
+  // Leer todas las cajas antes de mover las chimeneas o crear capas.
+  // El cayuco aún está en el sistema de coordenadas original del lago.
+  const cay = svg.querySelector('.lago .v-cayuco');
+  const barca = cay && { cay, m:cay.getCTM(), base:svg.getCTM(), b:cay.getBBox() };
+  const cam = pie.querySelector('.v-ig-campana');
+  let caja;
+  if (cam?.getAttribute('d')) {
+    try { caja = cam.getBBox(); } catch { /* queda en su dibujo original */ }
+  }
   for (const t of trazos) t.remove();
+  animalesDelPueblo(host,gallinas,perro,cajas);
+  ambientalesDelValle(host,barca);
+  if (caja) campanaDelPueblo(host,cam,caja);
+}
+
+function animalesDelPueblo(host,gallinas,perro,cajas) {
+  const frente = host.querySelector(':scope > svg.frente');
+  const capa = (clase, [x, y, w, h], html, vars = {}) => {
+    const s = document.createElementNS(NS, 'svg');
+    for (const [a, v] of [['class', `efecto-ambiente v-capa-animal ${clase}`], ['viewBox', `${f1(x)} ${f1(y)} ${f1(w)} ${f1(h)}`], ['aria-hidden', 'true'], ['focusable', 'false']]) s.setAttribute(a, v);
+    Object.assign(s.style, { left: `${f1(x)}px`, top: `${f1(y)}px`, width: `${f1(w)}px`, height: `${f1(h)}px` });
+    for (const [n, v] of Object.entries(vars)) s.style.setProperty(n, v);
+    s.innerHTML = html;
+    if (frente) frente.before(s); else host.append(s);
+  };
   gallinas.forEach((d, i) => {
     const b = cajas[i];
     capa(`v-capa-gallina g${i + 1}`, [b.x - 0.5, b.y - 0.5, b.width + 1, b.height + 1], `<path d="${d}"/>`);
@@ -601,7 +626,7 @@ function animalesDelPueblo(host) {
  *   `.lago-nivel` se encoge), para que quede justo donde estaba.
  * Devuelve las capas puestas.
  */
-function ambientalesDelValle(host) {
+function ambientalesDelValle(host,barca) {
   const svg = host.querySelector(':scope > svg'), frente = host.querySelector(':scope > svg.frente');
   if (!svg) return [];
   const capas = [];
@@ -625,9 +650,8 @@ function ambientalesDelValle(host) {
     capa(`v-amb-humo v-amb-humo-${i + 1}`, [cx - r, cy - 16 - r, 5 + 2 * r, 16 + 2 * r], chimenea);
   }
   // El cayuco: con su transformación en el dibujo (la del lago en la seca), medida en el sistema del <svg> principal.
-  const cay = svg.querySelector('.lago .v-cayuco');
-  if (cay) {
-    const m = cay.getCTM(), base = svg.getCTM(), b = cay.getBBox();
+  if (barca) {
+    const { cay, m, base, b } = barca;
     if (m && base) {
       const t = base.inverse().multiply(m), pts = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => [t.a * x + t.c * y + t.e, t.b * x + t.d * y + t.f]);
       const x0 = Math.min(...pts.map((q) => q[0])) - 8, x1 = Math.max(...pts.map((q) => q[0])) + 8, y0 = Math.min(...pts.map((q) => q[1])) - 2, y1 = Math.max(...pts.map((q) => q[1])) + 2;
@@ -641,11 +665,8 @@ function ambientalesDelValle(host) {
  * (Campamento 49, idea 25) La campana de la torre: su trazo pasa del dibujo grande a su capa pequeña (se mueve, no se copia: un nodo más,
  * el <svg>) y a las 12:00 se mece cinco minutos (`data-mueve="campana"`, solo con «todos»; muda, como todo). El giro, desde arriba.
  */
-function campanaDelPueblo(host) {
-  const svg = host.querySelector(':scope > svg'), cam = svg?.querySelector('#m-v-pie .v-ig-campana'), frente = host.querySelector(':scope > svg.frente');
-  if (!cam?.getAttribute('d')) return null;
-  let b;
-  try { b = cam.getBBox(); } catch { return null; }
+function campanaDelPueblo(host,cam,b) {
+  const frente = host.querySelector(':scope > svg.frente');
   if (!b.width || ![b.x, b.y, b.width, b.height].every(Number.isFinite)) return null;
   const m = b.width, [x, y, w, h] = [b.x - m, b.y - 0.5, b.width + 2 * m, b.height + m];
   const s = document.createElementNS(NS, 'svg');
@@ -1090,9 +1111,34 @@ function prepararTintas() {
 /**
  * Dibuja la escena en `host` con la escala de `sats` y deja a "Tú" en `inicio` (para animar luego con subir).
  */
-export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantas = [], plantar = false, tocable = false, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {}, ambiente = false }) {
+let generacionMontana = 0;
+// Al entrar, ceder entre planos deja atender el teclado y la navegación.
+// Ningún SVG parcial llega a la pantalla. Un giro, otra escena o una
+// compra toman prioridad y sustituyen el dibujo que seguía en preparación.
+export async function abrirMontana(host, opciones) {
+  const turno = ++generacionMontana;
+  const planos = componerMontana(host, opciones);
+  while (!planos.next().done) {
+    if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
+    else await new Promise(continuar => setTimeout(continuar,0));
+    if (turno !== generacionMontana || !host.isConnected) return false;
+  }
+  return true;
+}
+
+// Los cambios interactivos y la película necesitan la geometría en el mismo cuadro.
+export function dibujarMontana(host, opciones) {
+  generacionMontana++;
+  const planos = componerMontana(host, opciones);
+  while (!planos.next().done) { /* completar en este turno */ }
+}
+
+function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantas = [], plantar = false, tocable = false, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {}, ambiente = false }) {
   const W = Math.round(host.clientWidth), H = Math.round(host.clientHeight);
   if (!W || !H) return;
+  const estilos = getComputedStyle(host);
+  const escalaPueblo = Number.parseFloat(estilos.getPropertyValue('--pueblo-k')) || 1;
+  const escalaTexto = Number.parseFloat(estilos.getPropertyValue('--rotulo-k')) || 1;
   const textosCielo = cajasDeTexto(host); // (46) antes de escribir nada en la página
   const c = composicion(W, H, techo, pie);
   const esc = escalaMontana(sats, c.campos);
@@ -1110,7 +1156,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   // Los clipPath, mask y degradados específicos de cada figura son elementos
   // SVG sin dibujo propio. Se declaran junto a la figura y solo la paleta
   // común necesita un contenedor de definiciones.
-  const defs = grad('m-cielo', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'g-c0'], [horizonte * 0.27, 'g-c1'], [horizonte * 0.56, 'g-c2'], [horizonte * 0.82, 'g-c3'], [horizonte, 'g-c4'], [1, 'g-c4']])
+  const defs = grad('m-cielo', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'g-c0'], [horizonte * 0.27, 'g-c1'], [horizonte * 0.56, 'g-c2'], [horizonte * 0.82, 'g-c3'], [horizonte, 'g-c4']])
     + `<radialGradient id="m-resplandor" gradientUnits="userSpaceOnUse" cx="${f1(c.sol[0])}" cy="${f1(yH * H)}" r="${f1(Math.max(W, H) * 0.75)}" gradientTransform="translate(${f1(c.sol[0])} ${f1(yH * H)}) scale(1 0.55) translate(${f1(-c.sol[0])} ${f1(-yH * H)})"><stop offset="0" class="r-0"/><stop offset="0.45" class="r-1"/><stop offset="1" class="r-2"/></radialGradient>`
     + grad('m-lejos', `gradientUnits="userSpaceOnUse" x1="0" y1="${f1((yH - 0.12) * H)}" x2="0" y2="${f1((yH + 0.12) * H)}"`, [[0, 'lj-0'], [1, 'lj-1']])
     + grad('m-medio', `gradientUnits="userSpaceOnUse" x1="0" y1="${f1((yH + 0.02) * H)}" x2="0" y2="${f1((yH + 0.26) * H)}"`, [[0, 'md-0'], [1, 'md-1']])
@@ -1254,6 +1300,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   }
   // (Campamento 22C) El llano del valle, donde vive el pueblo, y en su borde (al pie de la montaña) el bosque de tus compras: el
   // pueblo y el lago van delante; el sendero, por encima de los pinos.
+  yield;
   const geoLlano = { W, H, forma: formaValle(W, H), by, bx };
   const borde = bordeLlano(geoLlano);
   s += llano(geoLlano);
@@ -1305,7 +1352,8 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   // la plaza a la salida.
   // (Campamento D) `--pueblo-k` (styles.css): en la pantalla grande a 1080p el pueblo va más grande; el llano, el primer plano y el
   // teleférico siguen a su escala de siempre (`pb.u0`).
-  const pb = sitiosPueblo({ W, H, forma: valle.forma, by, bx, pts, lago: lg, techo, sol: solV, alza: veloFino, escala: Number.parseFloat(getComputedStyle(host).getPropertyValue('--pueblo-k')) || 1 });
+  yield;
+  const pb = sitiosPueblo({ W, H, forma: valle.forma, by, bx, pts, lago: lg, techo, sol: solV, alza: veloFino, escala: escalaPueblo });
   if (pb.plaza) { const pzx = (pb.plaza.xr ?? pb.plaza.x) + 12 * pb.u; valle.camino = { ...valle.camino, ini: [pzx, pb.yg + 1.5 * pb.u], ctrl: [(pzx + bx) / 2, Math.max(by, pb.yg - 4 * pb.u)], ancho: [5 * pb.u, 3 * pb.u] }; }
   // (Pulido del paisaje bajo) En escritorio y acostado la calle del pueblo ya lleva a la salida: el camino real pasaba por debajo de ella
   // y su cerca asomaba entre las casas. Ahí no se pone (sus cajas siguen apartando los árboles de honor y el papel picado).
@@ -1395,6 +1443,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   // (Campamento 39, idea 125) Los cohetes, solo en su hora (23:40–0:40): el resto de sus cuatro días, el grupo va vacío y se llena al llegar.
   // (`Cc`: el cielo, ya leído arriba con la luna)
   s += cohetes(W, suelo, W >= 1100 ? 1.6 : 1.25, altoCohete, Cc?.cohetesPuestos ? Cc.cohetesPuestos(Cc.dia(), Cc.hora()) : true);
+  yield;
   vigilarNoches();
   // (30, idea 19) Se arma en una plantilla (inerte: sin estilos ni medidas), se le quita lo de otra temporada y entra ya podada.
   const plantilla = document.createElement('template');
@@ -1406,11 +1455,17 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   const camino = plantilla.content.querySelector('#m-sendero');
   let largo;
   try { largo = camino.getTotalLength(); } catch { /* Puede requerir un SVG conectado. */ }
-  host.replaceChildren(plantilla.content);
-  if (!document.documentElement.dataset.sin?.includes('capas')) enCapas(host, W, H); // (rendimiento iPhone) el cielo y las dos sierras del parallax, cada una en su <svg>: ver `enCapas` (`/medir?sin=capas`: como antes, para comparar)
-  colocarReloj(host);
-  host.style.setProperty('--luna-ilum', f1(iluminacionLunar(window.libroCielo?.faseLunar() ?? 0.5)));
-
+  yield;
+  // La ladera y los refugios también se pueden preparar fuera del documento.
+  // Si el motor exige conectar el camino para medirlo, se monta de una vez.
+  function montar() {
+    host.replaceChildren(plantilla.content);
+    if (!document.documentElement.dataset.sin?.includes('capas')) enCapas(host, W, H); // (rendimiento iPhone) el cielo y las dos sierras del parallax, cada una en su <svg>: ver `enCapas` (`/medir?sin=capas`: como antes, para comparar)
+    colocarReloj(host);
+    host.style.setProperty('--luna-ilum', f1(iluminacionLunar(window.libroCielo?.faseLunar() ?? 0.5)));
+  }
+  const plano = largo > 0 ? plantilla.content : host;
+  if (plano === host) montar();
   const L = largo > 0 ? largo : camino.getTotalLength();
   // Rendimiento: `getPointAtLength` del navegador recorre el trazo en cada llamada y aquí se le llamaba más de dos mil veces por
   // dibujo (era, con diferencia, lo más caro de abrir la app en un teléfono). El trazo son rectas y curvas que ya conocemos: se
@@ -1422,7 +1477,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
     for (let k = 0; k < 28; k++) { const m = (lo + hi) / 2; if (camino.getPointAtLength(m).y > yObj) lo = m; else hi = m; }
     return lo;
   };
-  detalleSendero(host.querySelector('#m-piedras'), camino, L, by, c.sy, anchoAbajo, anchoArriba);
+  detalleSendero(plano.querySelector('#m-piedras'), camino, L, by, c.sy, anchoAbajo, anchoArriba);
   // Las luminarias de Navidad: una cada 15 px, alternando de lado, fuera del camino (no se confunden con las marcas de etapa ni con lo
   // que falta), lejos de la salida y de la cumbre. Se guardan con su largo para encender las que ya subiste (`colocar`).
   const navFocos = [];
@@ -1447,30 +1502,29 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
     };
     return { m, p, cima: m === esc.cima, lado: lejania(-1) > lejania(1) + 0.5 ? -1 : 1 };
   });
-  host.querySelector('#m-terrazas').innerHTML = cumbre({ e: ec, sx: c.sx, sy: c.sy, izq, quiebre, pico: picoC, nieve: nieveMedidas }) + terrazas(campos, ec, c.sol[0] >= c.sx ? 1 : -1, [c.sx, c.sy]);
-  host.querySelector('#m-aleros').innerHTML = aristaHelada(c.sx, c.sy, ecC);
+  plano.querySelector('#m-terrazas').innerHTML = cumbre({ e: ec, sx: c.sx, sy: c.sy, izq, quiebre, pico: picoC, nieve: nieveMedidas }) + terrazas(campos, ec, c.sol[0] >= c.sx ? 1 : -1, [c.sx, c.sy]);
+  plano.querySelector('#m-aleros').innerHTML = aristaHelada(c.sx, c.sy, ecC);
   // (Campamento 22) La quebrada y el grabado de luna llena esquivan el sendero y cada campamento con su rótulo (a su lado del sendero).
   const cajasCampos0 = [];
   if (sitioPapelV) cajasCampos0.push(sitioPapelV);
   const cajasCampos = cajasCampos0.concat(campos.map(({ p, lado, cima }) => { const l = cima ? 1 : lado, x1 = p.x + l * (DH + 72) * ec; return [Math.min(p.x, x1) - 6, p.y - 38 * ec, Math.max(p.x, x1) + 6, p.y + 10]; }));
   const ladera = sitiosLadera({ W, H, sx: c.sx, sy: c.sy, izq, der, nv: nieveMedidas.nv, pts, lago: lg, cajas: cajasCampos, grabado: tocable && Boolean(iniciales) && Boolean(primera), k: valle.k });
   // (22C) La ladera baja: claros, bosquecillos y peñas, lejos del sendero y de los campamentos (detrás de la quebrada).
-  montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, quebrada: ladera.quebrada });
   if (ladera.quebrada) {
     const y = enBorde(borde, lg.cx - lg.rx * 0.18);
     const entrada = c.valle > 30 ? y - 2 : lg.cy - lg.ry * 2;
-    host.querySelector('.lago-nivel').insertAdjacentHTML('beforebegin', pasoDelAgua(ladera.quebrada, entrada, lg));
+    plano.querySelector('.lago-nivel').insertAdjacentHTML('beforebegin', pasoDelAgua(ladera.quebrada, entrada, lg));
   }
   // Plantar al conocer la desembocadura. El sendero, el agua del lago y
   // los campos siguen por delante del bosque.
-  if (compras > 0) host.querySelector('.v-llano-g').insertAdjacentHTML('afterend',
+  if (compras > 0) plano.querySelector('.v-llano-g').insertAdjacentHTML('afterend',
     bosque(W, H, bx, compras, plantas, plantar, pts, borde, techo, lg, ladera.quebrada));
   const sitiosRoca = sitiosDeRoca({ W, sx: c.sx, sy: c.sy, by, izq, der, pts,
     cajas: ladera.roca ? [...cajasCampos, [ladera.roca.x - 34 * ec, ladera.roca.y - 15 * ec, ladera.roca.x + 34 * ec, ladera.roca.y + 15 * ec]] : cajasCampos,
     quebrada: ladera.quebrada, k: ec });
   const baja = laderaBaja({ W, sy: c.sy, by, L: [...izq].sort((a, b) => a[1] - b[1]), R: [[c.sx, c.sy], ...der].sort((a, b) => a[1] - b[1]), pts, cajas: cajasCampos, k: ec, sol: solV });
-  host.querySelector('#m-v-ladera').innerHTML = baja + roquedo(sitiosRoca) + (ladera.quebrada ? quebrada(ladera.quebrada) : '') + (ladera.roca ? grabadoLuna({ ...ladera.roca, iniciales: inicialesGrabadas(iniciales), fecha: fechaGrabada(primera) }) : '');
-  host.querySelector('#m-campos').innerHTML = campos.map(({ m, p, cima, lado }) => campamento(m, p, cima, cima ? 3 : esc.campos.indexOf(m), cima ? 1 : lado, ec, c.sol[0] >= c.sx ? 1 : -1)).join('');
+  plano.querySelector('#m-v-ladera').innerHTML = baja + roquedo(sitiosRoca) + (ladera.quebrada ? quebrada(ladera.quebrada) : '') + (ladera.roca ? grabadoLuna({ ...ladera.roca, iniciales: inicialesGrabadas(iniciales), fecha: fechaGrabada(primera) }) : '');
+  plano.querySelector('#m-campos').innerHTML = campos.map(({ m, p, cima, lado }) => campamento(m, p, cima, cima ? 3 : esc.campos.indexOf(m), cima ? 1 : lado, ec, c.sol[0] >= c.sx ? 1 : -1)).join('');
   // Las etapas intermedias (250k, 500k…) que no son campamento van como una marca atravesada en el sendero: así se ve el avance entre
   // un campamento y el siguiente. Solo en la app (la entrada no enseña tus datos).
   // (Campamento 21) Con las etapas más juntas, solo las que caben: `lib.marcasDeEtapa` (la siguiente siempre; sin marcas pegadas
@@ -1482,7 +1536,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
     return { m, p, ang: Math.atan2(b.y - a.y, b.x - a.x), mitad: (anchoAbajo * (1 - 0.58 * alt)) / 2 + 4 };
   }), { sats, campos, tope: W < 700 ? 12 : 20 });
   // (Montaña asentada) Las principales cruzan el camino y asoman a los lados; las intermedias son una muesca del ancho del camino.
-  host.querySelector('#m-etapas').innerHTML = etapas.map(({ m, p, ang, mitad }) => {
+  plano.querySelector('#m-etapas').innerHTML = etapas.map(({ m, p, ang, mitad }) => {
     const largo = rangoEtapa(m) === 'intermedia' ? mitad - 3.2 : mitad;
     const dx = -Math.sin(ang) * largo, dy = Math.cos(ang) * largo;
     const l = `x1="${f1(p.x - dx)}" y1="${f1(p.y - dy)}" x2="${f1(p.x + dx)}" y2="${f1(p.y + dy)}"`;
@@ -1496,11 +1550,18 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   }
   // Saldo en cero (idea 50): el camino que ya recorriste queda dibujado, tenue, aunque hoy estés en el campamento base.
   const memoriaL = sats <= 0 && memoria > 0 ? enAltura(altitud(memoria, esc)) : 0;
-  if (memoriaL > 4) host.querySelector('#m-eco').innerHTML = `<path class="sendero-memoria" d="${camino.getAttribute('d')}" stroke-dasharray="${f1(memoriaL)} ${f1(L)}"/>`;
+  if (memoriaL > 4) plano.querySelector('#m-eco').innerHTML = `<path class="sendero-memoria" d="${camino.getAttribute('d')}" stroke-dasharray="${f1(memoriaL)} ${f1(L)}"/>`;
   // El eco deja una estela de luz por el tramo que subiste en este año (de su sitio al tuyo).
-  if (ecoP) host.querySelector('#m-eco').innerHTML = `<path class="eco-estela" d="${camino.getAttribute('d')}" stroke-dasharray="0 ${f1(ecoTramo[0])} ${f1(ecoTramo[1])} ${f1(L)}"/><g transform="translate(${f1(ecoP.x)} ${f1(ecoP.y)})"><g class="eco-fantasma"><ellipse class="eco-halo" rx="12" ry="4.2" cy="0.5"/>${(() => { const c = cajaTu(ec); return `<rect class="eco-anillo" x="${f1(c.x)}" y="${f1(c.y)}" width="${f1(c.w)}" height="${f1(c.h)}"/>`; })()}<ellipse class="eco-punto" rx="5" ry="1.9" cy="0.5"/><g class="tu">${osoTu({ k: kTu(ec) * 0.92 })}</g></g></g>`;
+  if (ecoP) plano.querySelector('#m-eco').innerHTML = `<path class="eco-estela" d="${camino.getAttribute('d')}" stroke-dasharray="0 ${f1(ecoTramo[0])} ${f1(ecoTramo[1])} ${f1(L)}"/><g transform="translate(${f1(ecoP.x)} ${f1(ecoP.y)})"><g class="eco-fantasma"><ellipse class="eco-halo" rx="12" ry="4.2" cy="0.5"/>${(() => { const c = cajaTu(ec); return `<rect class="eco-anillo" x="${f1(c.x)}" y="${f1(c.y)}" width="${f1(c.w)}" height="${f1(c.h)}"/>`; })()}<ellipse class="eco-punto" rx="5" ry="1.9" cy="0.5"/><g class="tu">${osoTu({ k: kTu(ec) * 0.92 })}</g></g></g>`;
+  if (plano !== host) {
+    yield;
+    montar();
+  }
+  // El motor necesita la capa .par-medio conectada. Si se inicializa antes
+  // del último yield puede intentar encenderse en la generación anterior.
+  montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, quebrada: ladera.quebrada });
   instalarMoneda(host);
-  estado = { host, W, H, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
+  estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
   estado.sendero = elementosSendero(host, L);
   if (tocable) { banderas(host, campos, W, H); instalarCierre(); }
   const plaza = host.parentElement?.querySelector('#m-pueblo');
@@ -1522,9 +1583,12 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   try {
     // Para ubicar a la familia solo hacen falta los rótulos del destino.
     // Las huellas visibles se trazan al colocar al caminante en su sitio.
-    colocar(sats, false, inicio === sats);
+    colocar(sats, false, { conHuellas: inicio === sats });
     estado.osos = colocarOsos({ host, W, H, c, ec, esc, inicio: pelicula || inicio <= 0 ? sats : Math.min(inicio, sats), campos, nieveMedidas, camino, L, silueta: [...cimaPts, [derX + W, H], [izqX - W, H]], cara: [[c.sx, c.sy], ...cuerno.slice(N_CARA), ...der.filter((p) => p[0] > c.sx + 48 * ecC), [derX + W, H], ...[...quiebre].reverse()], aurora, arriba: Boolean(hoyC && (Cc.geminidas?.(hoyC, 23) || Cc.geminidas?.(hoyC, 1))), cumple: cumples.length > 0, hola: tocable && !pelicula && ultimoTramo(sats), tazas: tocable && !pelicula && tazas });
-    if (inicio !== sats) colocar(inicio, false);
+    // En la app subir() borra los rótulos y las huellas al empezar.
+    // Conservar las repisas finales y evitar otra medición de texto y
+    // colisiones. La película sí necesita el fotograma inicial completo.
+    if (inicio !== sats) colocar(inicio, false, { rotulos: !tocable });
     host.getBoundingClientRect(); // (el estado de `inicio`, ya calculado sin transiciones)
   } finally { delete host.dataset.colocando; }
   podar(host); // (30, idea 19) lo que se puso después (los campamentos, la ladera y los osos) también va podado
@@ -1537,7 +1601,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
     visitaFauna(host, sitio);
   }
   if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb.u0, camino, L); // (32)
-  if ((tocable || ambiente) && !pelicula) { animalesDelPueblo(host); ambientalesDelValle(host); campanaDelPueblo(host); } // (34), (51, F3) y (49, 25)
+  if ((tocable || ambiente) && !pelicula) capasDelPueblo(host); // (34), (51, F3) y (49, 25)
   if (tocable || pelicula || ambiente) vigilarTurno(host, infoV); // (35) los vecinos cambian de turno con la página abierta
   if (host === estado?.host || caminando?.host === host) pararCamino(); // (49) una escena nueva no hereda un vecino a medio camino
   if (infoV.conCapa) capaVecino(host, infoV, infoV.turno); // (37) el vecino que se mueve, en su capa
@@ -2424,7 +2488,7 @@ function etiquetar(yo, sats = estado.sats) {
   const { campos, W, host } = estado;
   // (Campamento D) En la pantalla grande a 1080p los rótulos crecen (`--rotulo-k` en styles.css: de 16 a 26 px) y sus cajas con ellos.
   // `kr` es el de los campamentos y las etapas (16 px de base); «Tú» y «Vamos aquí» (14 px en la app) crecen hasta lo mismo (`kyo`).
-  const kr = Number.parseFloat(getComputedStyle(host).getPropertyValue('--rotulo-k')) || 1, kyo = kr > 1 ? (kr * 16) / 14 : 1;
+  const kr = estado.escalaTexto, kyo = kr > 1 ? (kr * 16) / 14 : 1;
   // Cada campamento (mástil, banderín y tienda) y el punto de «Tú» ocupan su sitio: ninguna etiqueta se les encima.
   const e = estado.ec || 1;
   const cajas = campos.map(({ m, p, cima, lado }) => (cima ? { x: p.x - 12 * e, y: p.y - 26 * e, w: 34 * e, h: 34 * e, m } : { x: p.x + (lado < 0 ? -32 : 0) * e, y: p.y - 38 * e, w: 32 * e, h: 42 * e, m }));
@@ -2578,7 +2642,7 @@ function elementosSendero(host, largo) {
   return { hecho, luz, yo: host.querySelector('#m-yo'), campos: marcas('.campo'), etapas: marcas('.etapa') };
 }
 
-function colocar(sats, animado, conHuellas = true) {
+function colocar(sats, animado, { conHuellas = true, rotulos = true } = {}) {
   const { L, camino, enAltura, esc, host } = estado;
   const altN = altitud(sats, esc);
   const l = enAltura(altN);
@@ -2624,7 +2688,7 @@ function colocar(sats, animado, conHuellas = true) {
     }
   }
   luminarias(l);
-  if (!animado) { etiquetar(p, sats); if (conHuellas) huellas(l); }
+  if (!animado && rotulos) { etiquetar(p, sats); if (conHuellas) huellas(l); }
   return p;
 }
 

@@ -49,7 +49,7 @@ const chispa = (x, y, r) => [[x, y - r], [x + r * 0.26, y - r * 0.26], [x + r, y
  * del cuerpo: va en `pl.aparte` (el brazo que saluda, que se mueve solo). `sueno`: de madrugada cierra los ojos y le salen sus zetas
  * (el que está despierto); `cumple`: el gorrito del grande en vez del gorro de Navidad. Devuelve { tono: [puntos…] }.
  */
-function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true, sueno = true, cumple = false, botas = false, orejas = false, corre = false } = {}) {
+function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true, sueno = true, cumple = false, botas = false, orejas = false, corre = false, mirada = 0 } = {}) {
   const pl = { aparte: {} };
   const add = (tono, pts, a = pl) => sumar(a, tono, pts);
   const cab = (pts) => (cabeza ? girar(pts, cabeza) : pts);
@@ -94,7 +94,7 @@ function oso(quien, { cabeza = 0, ojos = 'abiertos', brazos = [], manitas = true
   add('hocico', cab(cara.hocico));
   if (manitas && !brazos.length) for (const m of manos) add('hocico', m);
   for (const curva of cara.boca) add('rasgos', cab(curva));
-  if (ojos === 'abiertos' || ojos === 'abajo') for (const o of cara.pupilas) add('ojos', cab(ojos === 'abajo' ? mover(o, 0, 0.7) : o));
+  if (ojos === 'abiertos' || ojos === 'abajo') for (const o of cara.pupilas) add('ojos', cab(mover(o, mirada, ojos === 'abajo' ? 0.7 : 0)));
   else for (const o of ojosCerrados(cara, ojos === 'feliz')) add('ojos-cerrados', cab(o));
   if (quien === 'grande' && ojos === 'abiertos') {
     const cejas = [canto(-3.08, -14.62, 1.14, 0.73, 195, 302, 0.35, 7), canto(3.93, -14.74, 1, 0.64, 232, 338, 0.31, 7)];
@@ -410,7 +410,8 @@ export function osito(nombre, { tam = 28 } = {}) {
 // sobre la misma línea aunque el plano se refleje al cruzar el lago.
 export function campistas(actividad) {
   const enSitio = (quien, x, y, tam, opciones) =>
-    grupo(quien, oso(quien, { sueno: false, ...opciones }), x, y, tam).svg;
+    (actividad === 'mariposa' ? '' : `<ellipse class="tr-sombra" cx="${x}" cy="${y+tam}" rx="${tam*7.7}" ry="${tam*1.42}"/>`)
+    + grupo(quien, oso(quien, { sueno: false, ...opciones }), x, y, tam).svg;
   switch (actividad) {
     case 'cafe':
       return `<g class="tr-despertar">${enSitio('mameluco', 45, 67, 1.95, { cabeza: -3, manitas: false })}
@@ -423,7 +424,7 @@ export function campistas(actividad) {
         cabeza: 8, corre: true, brazos: [{ ...SALUDO, aparte: true }, { de: HOMBRO.sombra, a: [-9, -8], lado: 'sombra' }],
       })}</g>`;
     case 'riego':
-      return enSitio('mameluco', 48, 66, 1.78, { cabeza: -12, ojos: 'abajo' });
+      return enSitio('mameluco', 48, 66, 1.78, { cabeza: -12, mirada: -.3, ojos: 'abajo' });
     case 'pesca':
       return enSitio('grande', 50, 66, 1.82, { cabeza: -8, ojos: 'abajo' });
     case 'lectura':
@@ -435,7 +436,7 @@ export function campistas(actividad) {
         + enSitio('chico', 62, 68, 1.41, { cabeza: -16, ojos: 'dormido' });
     case 'merienda':
       return enSitio('grande', 34, 64, 1.93, { cabeza: 10, ojos: 'feliz' })
-        + enSitio('chico', 60, 67, 1.44, { cabeza: -12, brazos: [{ de: HOMBRO.sombra, a: [-6.6, -5], lado: 'sombra' }] })
+        + enSitio('chico', 60, 67, 1.44, { cabeza: -12, mirada: -.52, corre:true, brazos: [{ de: HOMBRO.sombra, a: [-6.6, -5], lado: 'sombra' }] })
         + `<path class="tr-abrazo oso-luz" d="M42 59Q54 62 58 57Q61 52 55 53Q51 56 42 54Z"/>`;
     case 'mariposa':
       return `<g class="tr-carrera">
@@ -450,4 +451,22 @@ export function campistas(actividad) {
     default:
       return '';
   }
+}
+
+// Los tres al mismo nivel de suelo. El saludo gira en el hombro,
+// nunca arrastra ni la cinta ni la sombra. Unidades locales del peluche.
+export function paseoFamiliar() {
+  const grupoFamiliar = [
+    ['grande', 0, -1.6, 1, 5, [7.9, -12.7], -.34],
+    ['mameluco', -15.8, 0, .84, 9, [8.7, -11.3], .45],
+    ['chico', 14, .6, .71, -9, [8.4, -14], -.52],
+  ];
+  return `<g class="oso-ilu caminata">${grupoFamiliar.map(([quien,x,y,s,cabeza,a,mirada])=>{
+    const planos = oso(quien, { sueno:false, cabeza, mirada, corre:true, orejas:true,
+      brazos:[{ ...SALUDO, a, aparte:true }, { de:HOMBRO.sombra, a:[-5.25,-4], lado:'sombra' }] });
+    const cuerpo = grupo(quien,planos,0,0,1).svg;
+    return `<g transform="translate(${x} ${y}) scale(${s})"><g class="andar andar-${quien}">
+      <ellipse cx="-.6" cy="1.1" rx="7.9" ry="1.5" fill="#172738" opacity=".28"/>${cuerpo}
+    </g></g>`;
+  }).join('')}</g>`;
 }

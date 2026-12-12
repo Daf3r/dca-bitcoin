@@ -12,7 +12,7 @@ import { enMedir } from './medir.js';
 import { peliculaAbierta } from './pelicula.js';
 import { pintarTV } from './tv.js';
 import { dual, pegado } from './cifras.js';
-import { dibujarMontana, subir } from './montana.js';
+import { abrirMontana, dibujarMontana, subir } from './montana.js';
 import { pose } from './arte-osos-poses.js';
 import { paradaTramo, pintarRefugio } from './arte-refugio.js';
 import { enFiesta, terminarFiesta } from './fiesta.js';
@@ -21,7 +21,7 @@ import { ofrecerAvisos, pintarSaludo } from './cuenta.js';
 import { $, R, S, esAdmin, fijarR, reducido, vozLibro } from './estado.js';
 import { actualizarIndice } from './indice.js';
 import { pintarLista, pintarUltimaPiedrita } from './lista.js';
-import { pintarMercado, pintarSatsDolar, pintarValor, pintarVistas } from './mercado.js';
+import { actualizarGraficos } from './mercado.js';
 import { pintarNovedades } from './novedades.js';
 import { pintarMedallasResumen, refrescarHistoria } from './historia.js';
 import { pintarDiario } from './diario.js';
@@ -50,7 +50,7 @@ export async function pintarEntrada() {
     pintar();
     await dejarPintar();
     if (!abriendo) return;
-    pintarMontana(true);
+    await pintarMontana(true);
     await dejarPintar();
     if (abriendo) pintarTarjetas();
   } finally {
@@ -88,10 +88,7 @@ function pintarTarjetas() {
   pintarToca();
   pintarCaida();
   pintarTramo();
-  pintarSatsDolar();
-  pintarMercado();
-  pintarValor();
-  pintarVistas();
+  actualizarGraficos();
   pintarEquilibrio();
   pintarLista();
   pintarUltimaPiedrita();
@@ -196,7 +193,17 @@ export function pintarMontana(animar, desde, festejo = null) {
   const pie = Number.parseFloat(getComputedStyle(host).getPropertyValue('--pie')) || 104;
   vozMontana = vozLibro();
   familiaMontana = firmaFamilia();
-  dibujarMontana(host, { pie, libro: vozMontana, sats: R.sats, meta: R.meta, etapa: R.etapa, inicio, techo, fechas, compras: R.nCompras, plantas: bosqueFamiliar(R.items, R.nCompras), ventas: R.nVentas, plantar: Boolean(festejo), tocable: true, mensajes: S.mensajes, puedeEscribir: esAdmin(), firmas: S.firmas, cumples: cumpleHoy(S.cumples, diaVista()), aurora: hayAurora(R.racha), eco: eco(S.compras, R.sats), aniv: Boolean(aniversario(S.compras, diaVista())), lluvia: lluviaEstrellas(diaVista())?.fuerza ?? 0, memoria: R.sats <= 0 ? Math.max(0, ...R.items.map((c) => c.satsAcum ?? 0)) : 0, personas: S.familia?.personas ?? 0, iniciales: S.familia?.iniciales ?? '', primera: primeraCompra(S.compras), meses: mesesDelLibro(S.compras, diaVista()), anios: aniosDelLibro(S.compras, diaVista()), farolHito: farolEncendido(), tazas: chocolateHoy(), lleva: llevaTu(R, diaVista(), { libro: vozMontana }) });
+  const opciones = { pie, libro: vozMontana, sats: R.sats, meta: R.meta, etapa: R.etapa, inicio, techo, fechas, compras: R.nCompras, plantas: bosqueFamiliar(R.items, R.nCompras), ventas: R.nVentas, plantar: Boolean(festejo), tocable: true, mensajes: S.mensajes, puedeEscribir: esAdmin(), firmas: S.firmas, cumples: cumpleHoy(S.cumples, diaVista()), aurora: hayAurora(R.racha), eco: eco(S.compras, R.sats), aniv: Boolean(aniversario(S.compras, diaVista())), lluvia: lluviaEstrellas(diaVista())?.fuerza ?? 0, memoria: R.sats <= 0 ? Math.max(0, ...R.items.map((c) => c.satsAcum ?? 0)) : 0, personas: S.familia?.personas ?? 0, iniciales: S.familia?.iniciales ?? '', primera: primeraCompra(S.compras), meses: mesesDelLibro(S.compras, diaVista()), anios: aniosDelLibro(S.compras, diaVista()), farolHito: farolEncendido(), tazas: chocolateHoy(), lleva: llevaTu(R, diaVista(), { libro: vozMontana }) };
+  if (animar) {
+    return abrirMontana(host, opciones).then(vigente => {
+      if (vigente && abriendo) iniciarSubida(inicio, true, festejo);
+    });
+  }
+  dibujarMontana(host, opciones);
+  iniciarSubida(inicio, false, festejo);
+}
+
+function iniciarSubida(inicio, animar, festejo) {
   let f = null;
   if (festejo && R.sats > festejo.antes) {
     // La celebración va en proporción (campamento 21): una etapa intermedia sube como una compra (su marca se enciende al pasar y la

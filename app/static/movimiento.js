@@ -11,5 +11,9 @@ export const conAmbiente = () => nivelEfectos() === 'todos';
  */
 export function conTransicion(fn) {
   if (typeof document.startViewTransition !== 'function' || sinMovimiento() || document.visibilityState !== 'visible') { fn(); return; }
-  try { document.startViewTransition(fn); } catch { fn(); }
+  let cambio;
+  try { cambio = document.startViewTransition(fn); } catch { fn(); return; }
+  // Un segundo toque cancela la animación anterior, no su actualización.
+  // No repetir fn (puede guardar) ni ocultar errores de la actualización.
+  cambio.ready.catch(error => { if (error.name !== 'AbortError') throw error; });
 }

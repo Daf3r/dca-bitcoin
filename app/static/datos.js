@@ -1,7 +1,7 @@
 import { leerCompras, leerPrecio } from './apertura.js';
 import { avisar } from './avisar.js';
 import { R, S, api, normalizar, vozLibro } from './estado.js';
-import { pintarMercado, pintarSatsDolar, pintarValor, pintarVistas } from './mercado.js';
+import { actualizarGraficos } from './mercado.js';
 import { pintar, pintarEntrada, pintarLinea, pintarPrecio } from './pintar.js';
 import { entradaTarjetas } from './entrada.js';
 import { pintarCaida } from './reportes.js';
@@ -134,12 +134,9 @@ export async function cargarHistorico(intento = 0) {
     S.histError = true;
     S.histEstado = S.historico.length > 1 ? 'ok' : 'error';
   }
-  pintarMercado();
-  pintarValor();
-  pintarVistas();
+  actualizarGraficos();
   pintarPrecio(); // la variación desde ayer sale del histórico
   if (S.cargado && !(S.errorCarga && !R.n)) pintarLinea(); // y la mini línea del valor
-  pintarSatsDolar();
   pintarCaida();
   // (Campamento E) El ánimo del valle sale de los cierres diarios, cuando están completos (mientras el servidor rellena, espera: así
   // los vecinos no se rehacen varias veces al abrir). Cambia a lo sumo una vez al día (lib.js: `animoDelValle`).

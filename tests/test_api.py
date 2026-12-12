@@ -762,6 +762,30 @@ try:
     check(server.migrar(_conn) == [], "volver a migrar no aplica nada")
 finally:
     _conn.close()
+# En el primer arranque pueden coincidir varios procesos antes incluso de activar WAL.
+if os.name == "posix":
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    _salida = Barrier(6, timeout=10)
+    def _arrancar():
+        _salida.wait()
+        server.init_db()
+    server.DB_PATH = os.path.join(tmp, "arranque", "libro.db")
+    try:
+        with ThreadPoolExecutor(max_workers=6) as _grupo:
+            _arranques = [_grupo.submit(_arrancar) for _ in range(6)]
+            for _arranque in _arranques:
+                _arranque.result(timeout=20)
+        _nueva = server.connect()
+        try:
+            check([r[0] for r in _nueva.execute("SELECT version FROM esquema ORDER BY version")] ==
+                  list(range(1, server.VERSION_ESQUEMA + 1)), "arranque simultáneo sin repetir migraciones")
+            check(_nueva.execute("PRAGMA integrity_check").fetchone()[0] == "ok", "base íntegra tras arranque simultáneo")
+        finally:
+            _nueva.close()
+    finally:
+        server.DB_PATH = dbp
+
 def _base_vieja(nombre, sql_inicial):
     """Una base temporal «de antes», migrada con el código de hoy; devuelve su conexión."""
     ruta = os.path.join(tmp, nombre)

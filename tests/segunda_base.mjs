@@ -1,0 +1,58 @@
+// Contextos nuevos y libros desechables para la segunda expedición.
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdir } from 'node:fs/promises';
+import net from 'node:net';
+import { setTimeout as esperar } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+
+export const raiz = fileURLToPath(new URL('..', import.meta.url));
+export async function servidor(escenario='anio', cwd=raiz, red='al-dia') {
+  const puerto = await new Promise(resolve=>{
+    const s=net.createServer().listen(0,'127.0.0.1',()=>{
+      const {port}=s.address();
+      s.close(()=>resolve(port));
+    });
+  });
+  const url='http://127.0.0.1:'+puerto;
+  const hijo=spawn(process.env.PYTHON||'python3',['tests/servidor_prueba.py',String(puerto),escenario],{
+    cwd,env:{...process.env,FECHA_PRUEBA:'2026-12-12',RED:red},stdio:'ignore'
+  });
+  const parar=()=>hijo.kill();
+  for(let i=0;i<100;i++){
+    try{if((await fetch(url+'/healthz')).ok) return {url,parar};}catch{ /* iniciando */ }
+    if(hijo.exitCode!=null) break;
+    await esperar(140);
+  }
+  parar();
+  throw new Error('No se pudo abrir el libro de prueba.');
+}
+
+export async function pagina(browser,url,{width=390,height=844,escala=1,lector=false,tema='claro',hora='12',dia='2026-03-10',efectos='todos',config={},movil=width<500}={}){
+  const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:escala,isMobile:movil,hasTouch:movil,timezoneId:'America/El_Salvador',locale:'es-SV'});
+  const data=lector?{usuario:'Ana',clave:'lectora-de-prueba'}:{usuario:'Daf3r',clave:'clave-de-prueba-12'};
+  assert.ok((await ctx.request.post(url+'/api/login',{headers:{Origin:url,'X-Libro':'1'},data})).ok());
+  const p=await ctx.newPage();
+  p.setDefaultTimeout(12000);
+  const errores=[];
+  p.on('pageerror',e=>errores.push(e.message));
+  p.on('request',r=>{if(r.url().startsWith('http')&&!r.url().startsWith(url+'/'))errores.push('Origen externo');});
+  await p.addInitScript(cfg=>{
+    for(const [k,v] of Object.entries(cfg)) localStorage.setItem('libro.'+k,v);
+  },{tema,hora,dia,efectos,'avisos.preguntado':'1',madrugada:'0',...config});
+  async function abrir(ruta='/?motor=svg'){
+    await p.goto(url+ruta,{waitUntil:'domcontentloaded'});
+    await p.waitForFunction(()=>document.querySelector('#m-yo') && document.querySelector('#sk-cards').hidden);
+    await p.evaluate(()=>document.fonts.ready);
+    await esperar(1250);
+    for(let i=0;i<6 && await p.locator('dialog[open]').count();i++){await p.keyboard.press('Escape');await esperar(250);}
+  }
+  async function foto(nombre){
+    if(!process.env.CAPTURAS) return;
+    await mkdir(process.env.CAPTURAS,{recursive:true});
+    await esperar(410);
+    await p.screenshot({path:process.env.CAPTURAS+'/'+nombre+'.png',scale:'css'});
+  }
+  async function cerrar(){ await ctx.close();assert.deepEqual(errores,[]); }
+  return {p,abrir,foto,cerrar};
+}

@@ -1,5 +1,5 @@
 import { aFecha, costoVsPromedio, etapaSiguiente, etapasHasta, entero, rangoEtapa, fechaLarga, hoyISO, masMovieron, numCorto, pct, satsPorDolar, serieCostoPromedio, serieGrafico, serieSatsAcum, serieSatsPorDolar, serieValor, usd0, usdSigno } from './lib.js';
-import { dibujarGrafico, instalarLectura } from './grafico.js';
+import { dibujarGrafico, instalarLectura, soltarGrafico } from './grafico.js';
 import { dibujarValor, instalarLecturaValor } from './valor.js';
 import { dibujarEscalera, instalarEscalera } from './escalera.js';
 import { caidaVisible } from './reportes.js';
@@ -81,7 +81,15 @@ const cerrarCompleto = () => conTransicion(() => { amplia(false); $('d-grafico')
 $('dg-cerrar').addEventListener('click', cerrarCompleto);
 $('d-grafico').addEventListener('cancel', (e) => { e.preventDefault(); cerrarCompleto(); }); // Escape: la misma salida
 new ResizeObserver(() => { if ($('d-grafico').open) pintarCompleto(); }).observe($('dg-lienzo'));
-$('d-grafico').addEventListener('close', () => { amplia(false); $('g-ampliar').focus({ preventScroll: true }); });
+$('d-grafico').addEventListener('close', () => {
+  if ($('d-grafico').open) return;
+  amplia(false);
+  soltarGrafico($('dg-lienzo'));
+  $('dg-tarjeta').hidden = true;
+  $('dg-lectura').replaceChildren();
+  $('dg-sr').replaceChildren();
+  if (!document.querySelector('dialog[open]')) $('g-ampliar').focus({ preventScroll: true });
+});
 
 // Escala logarítmica y series ocultables (leyenda interactiva).
 $('g-log').addEventListener('click', () => { escalaLog = !escalaLog; guardar(CLAVE_LOG, escalaLog ? '1' : ''); pintarMercado(); });
@@ -132,7 +140,7 @@ for (const id of ['rangos', 'dg-rangos']) {
     if (b) { S.rango = Number(b.dataset.r); pintarMercado(); }
   });
 }
-const ajustarMercado = () => { if ($('lienzo').clientWidth !== anchoGrafico) pintarMercado(); };
+const ajustarMercado = () => { if ($('lienzo').clientWidth && $('lienzo').clientWidth !== anchoGrafico) pintarMercado(); };
 new ResizeObserver(alCuadro(ajustarMercado)).observe($('lienzo'));
 
 // ----------------------------------------------------- sats por dólar
@@ -208,6 +216,28 @@ function pintarSatsAcum() {
   });
 }
 
+// Las cotizaciones cambian también fuera de Gráficos. Conservar sólo la
+// invalidación, nunca una copia del saldo, y dibujar al entrar con ancho real.
+let pendiente = false;
+export function actualizarGraficos() {
+  const tab = $('principal').dataset.pestana;
+  pendiente = Boolean(tab && tab !== 'graficos' && !$('d-grafico').open);
+  if (pendiente) return;
+  pintarSatsDolar();
+  pintarVistas();
+  pintarCurvasVisibles();
+}
+function pintarCurvasVisibles() {
+  // En la navegación por pestañas, preparar solo la curva que se va a
+  // leer. En vista continua siguen disponibles ambas lecturas de apoyo.
+  const todas = !$('principal').dataset.pestana;
+  if (todas || vista === 'precio' || $('d-grafico').open) pintarMercado();
+  if (todas || vista === 'valor') pintarValor();
+}
+document.addEventListener('libro:mostrar-graficos', () => {
+  if (pendiente) actualizarGraficos();
+});
+
 /** Pone el selector y deja visible solo la vista elegida (si ya no tiene datos, vuelve a Precio). */
 export function pintarVistas() {
   const d = disponibles();
@@ -216,8 +246,8 @@ export function pintarVistas() {
   if (!d[vista]) vista = 'precio';
   document.querySelector('.cuerpo').dataset.vista = vista;
   document.querySelectorAll('#vistas button[data-vista]').forEach((b) => { b.hidden = !d[b.dataset.vista]; b.setAttribute('aria-pressed', String(b.dataset.vista === vista)); });
-  if (d.costo) pintarCosto();
-  if (d.sats) pintarSatsAcum();
+  if (vista === 'costo') pintarCosto();
+  if (vista === 'sats') pintarSatsAcum();
   $('costo-prom').hidden = !d.costo;
   $('sats-acum').hidden = !d.sats;
 }
@@ -226,7 +256,7 @@ $('vistas').addEventListener('click', (e) => {
   if (!b) return;
   vista = b.dataset.vista;
   guardar(CLAVE_VISTA, vista === 'precio' ? '' : vista);
-  conTransicion(() => { pintarVistas(); pintarValor(); pintarMercado(); });
+  conTransicion(() => { pintarVistas(); pintarCurvasVisibles(); });
 });
 instalarEscalera($('c-lienzo'));
 instalarEscalera($('s-lienzo'));
