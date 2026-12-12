@@ -359,11 +359,27 @@ export function escalaMontana(sats, maxCampos = 4) {
   return { cima, campos, base: campos[0] / 10 };
 }
 
-/** Altitud de 0 a 1 en escala logarítmica entre la base y la cumbre. */
+// 111 · Los primeros 10 mil sats ocupan un quinto del primer tramo.
+// Cada bandera conserva su altura logarítmica exacta, incluso en la película.
+const PIE = 0.2;
 export const altitud = (s, esc) => {
+  if (esc.base === 1e4 && s < 1e5) {
+    const decadas = Math.log10(esc.cima / esc.base);
+    return (s <= esc.base ? PIE * (Math.max(0, s) / esc.base) ** 0.28
+      : PIE + (1 - PIE) * Math.log10(s / esc.base)) / decadas;
+  }
   const v = (Math.log10(Math.max(s, 1)) - Math.log10(esc.base)) / (Math.log10(esc.cima) - Math.log10(esc.base));
   return Math.min(1, Math.max(0, v));
 };
+
+export function satsEnAltitud(alt, esc) {
+  if (alt <= 0) return 0;
+  const tramo = Math.min(1, alt) * Math.log10(esc.cima / esc.base);
+  if (esc.base === 1e4 && tramo < 1) return tramo <= PIE
+    ? esc.base * (tramo / PIE) ** (1 / 0.28)
+    : esc.base * 10 ** ((tramo - PIE) / (1 - PIE));
+  return esc.base * 10 ** tramo;
+}
 
 export const textoMeses = (n) => (n <= 0 ? 'en el primer mes' : n === 1 ? 'al mes de empezar' : `a los ${n} meses`);
 
@@ -979,6 +995,55 @@ export function revisarUbicacion(traslados, saldo, wallets = []) {
 }
 
 /**
+ * 135 · Contrasta el cierre de cada día, incluidos los posteriores a la edición.
+ * La comparación también cubre un gasto posterior al último retiro. Solo se
+ * avisa si el cambio introduce o agrava una diferencia. No limita el guardado.
+ * @param {Movimiento[]} compras @param {Traslado[]} traslados
+ * @param {number|null} id @param {Movimiento|null} cambio
+ * @param {{id:number,nombre:string}[]} wallets
+ */
+export function avisoDeUbicacion(compras, traslados, id, cambio, wallets) {
+  const vigentes = compras.filter(c => !c.anulada_ts);
+  const reales = traslados.filter(t => !t.anulada_ts);
+  if (!reales.length && cambio?.destino !== 'billetera' && !vigentes.some(c => c.destino === 'billetera')) return null;
+  const despues = vigentes.filter(c => c.id !== id);
+  if (cambio) despues.push(cambio);
+  /** @param {Movimiento[]} lista */
+  function recorrido(lista) {
+    const saldos = new Map();
+    for (const c of lista) saldos.set(c.fecha, (saldos.get(c.fecha) ?? 0) + (c.tipo === 'venta' ? -c.sats : c.sats));
+    const dias = new Map();
+    for (const t of [...trasladosEfectivos(reales, lista)].sort(ordenTraslados)) {
+      if (!dias.has(t.fecha)) dias.set(t.fecha, []);
+      dias.get(t.fecha).push(t);
+    }
+    const netos = new Map();
+    let saldo = 0, repartido = 0;
+    function avanzar(fecha) {
+      saldo += saldos.get(fecha) ?? 0;
+      for (const p of piernas(dias.get(fecha))) {
+        netos.set(p.wallet, (netos.get(p.wallet) ?? 0) + p.sats);
+        repartido += p.sats;
+      }
+      return Math.max(0, repartido - saldo);
+    }
+    return { fechas: [...saldos.keys(), ...dias.keys()], avanzar, netos };
+  }
+  const a = recorrido(vigentes), b = recorrido(despues);
+  for (const fecha of [...new Set([...a.fechas, ...b.fechas])].sort()) {
+    const previo = a.avanzar(fecha), exceso = b.avanzar(fecha);
+    for (const [w, neto] of b.netos) {
+      if (neto < Math.min(0, a.netos.get(w) ?? 0)) return { fecha, nombre: nombreWallet(wallets, w), faltan: -neto, negativa: true };
+    }
+    if (exceso > previo) {
+      const nombres = [...b.netos].filter(([, n]) => n > 0).map(([w]) => nombreWallet(wallets, w));
+      if (nombres.length) return { fecha, nombre: nombres.join(' · '), faltan: exceso, negativa: false };
+    }
+  }
+  return null;
+}
+
+/**
  * Las compras de Quantfury (destino exchange) que **aún estarían en el exchange**: solo ayuda visual para la hoja de un traslado a la
  * wallet (no hay vínculo compra ↔ retiro: un retiro es un traslado agregado). Es una estimación: supone que los retiros salieron en orden,
  * lo más antiguo primero, así que lo que hay hoy en el exchange (`ubicacionSats` con los traslados virtuales de las compras a la billetera)
@@ -1336,8 +1401,11 @@ export function descripcionMontana(sats, meta, campos, cima, libro = false) {
   const pasados = hechos.length
     ? `Ya ${libro ? 'pasó' : 'pasaste'} ${hechos.length} de ${campos.length} campamentos (el último, ${nombreHito(hechos.at(-1))}).`
     : `Aún no ${libro ? 'llega' : 'llegas'} al primer campamento (${nombreHito(campos[0])}).`;
+  const refugio = cima !== 1e5 || sats <= 0 ? '' : sats < 1e4
+    ? ` El oso camina hacia el refugio de los 10,000 sats. Faltan ${entero(10000 - sats)}.`
+    : ' El refugio del primer tramo está encendido.';
   const falta = meta > sats ? ` ${libro ? 'faltan' : 'te faltan'} ${entero(meta - sats)} sats` : '';
-  return `${libro ? 'El libro está' : 'Estás'} a ${entero(sats)} sats de altitud, subiendo por un sendero con campamentos en la montaña. ${pasados} `
+  return `${libro ? 'El libro está' : 'Estás'} a ${entero(sats)} sats de altitud, subiendo por un sendero con campamentos en la montaña. ${pasados}${refugio} `
     + `Siguiente meta: ${nombreHito(meta)}, al ${pct < 10 ? pct.toFixed(1) : Math.floor(pct)} %;${falta}. La cumbre es ${nombreHito(cima)}.`;
 }
 
@@ -1353,6 +1421,23 @@ export function satsEn(items, fecha) {
     s += c.tipo === 'venta' ? -c.sats : c.sats;
   }
   return Math.max(0, s);
+}
+
+// Serie de cierres en fechas crecientes. Un único recorrido para los años,
+// meses o semanas de la misma vista. Nunca trunca el saldo intermedio.
+// El orden de entrada puede ser el de la API o el que ya calculó resumen.
+function cierresEnOrden(items) {
+  const orden = items.some((c, i) => i > 0 && c.fecha < items[i - 1].fecha)
+    ? [...items].sort((a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0)
+    : items;
+  let i = 0, saldo = 0;
+  return (fecha) => {
+    while (i < orden.length && orden[i].fecha <= fecha) {
+      const c = orden[i++];
+      saldo += c.tipo === 'venta' ? -c.sats : c.sats;
+    }
+    return Math.max(0, saldo);
+  };
 }
 
 /** La misma fecha de hace un año (el 29 de febrero cae el 28). */
@@ -1542,11 +1627,12 @@ export function aniosTronco(items, hoy = hoyISO()) {
   for (const c of items) {
     const y = por.get(Number(c.fecha.slice(0, 4)));
     if (!y) continue;
-    const marca = { fecha: c.fecha, sats: c.sats, frac: fraccionAnio(c.fecha) };
+    const marca = c.tipo === 'venta' || c.extra ? { fecha: c.fecha, sats: c.sats, frac: fraccionAnio(c.fecha) } : null;
     if (c.tipo === 'venta') { y.vendidos += c.sats; y.nVentas++; y.ventas.push(marca); }
     else { y.comprados += c.sats; y.nCompras++; if (c.extra) { y.nExtras++; y.extras.push(marca); } }
   }
-  for (const y of por.values()) y.saldoFin = satsEn(items, y.completo ? `${y.anio}-12-31` : hoy);
+  const cierre = cierresEnOrden(items);
+  for (const y of por.values()) y.saldoFin = cierre(y.completo ? `${y.anio}-12-31` : hoy);
   return [...por.values()];
 }
 
@@ -1753,12 +1839,15 @@ export function semanasManta(items, hoy = hoyISO()) {
   const orden = [...porSemana.values()].map((o) => o.sats).sort((a, b) => a - b);
   // El tono sale de la posición de la semana entre todas las que tuvieron compra (las iguales comparten el punto medio de su grupo):
   // de 1 (añil claro) a 4 (añil oscuro); con una sola semana, un tono medio.
-  const tonoDe = (sats) => {
-    if (sats <= 0) return 0;
-    if (orden.length === 1) return 3;
-    const pos = (orden.indexOf(sats) + orden.lastIndexOf(sats)) / 2;
-    return 1 + Math.min(3, Math.floor((pos * 4) / (orden.length - 1)));
-  };
+  const tonos = new Map();
+  for (let i = 0; i < orden.length;) {
+    let fin = i;
+    while (fin + 1 < orden.length && orden[fin + 1] === orden[i]) fin++;
+    const pos = (i + fin) / 2;
+    tonos.set(orden[i], orden.length === 1 ? 3 : 1 + Math.min(3, Math.floor((pos * 4) / (orden.length - 1))));
+    i = fin + 1;
+  }
+  const tonoDe = (sats) => sats <= 0 ? 0 : tonos.get(sats) ?? 0;
   const anioDe = (idx) => Number(diaDeSemana(idx, 3).slice(0, 4)); // el año del jueves
   const colDe = (idx) => { const j = diaDeSemana(idx, 3); return Math.floor((Date.UTC(Number(j.slice(0, 4)), Number(j.slice(5, 7)) - 1, Number(j.slice(8, 10))) - Date.UTC(Number(j.slice(0, 4)), 0, 1)) / (7 * 864e5)); };
   const a0 = anioDe(primera), a1 = anioDe(actual);
@@ -1917,11 +2006,12 @@ export function estratosMes(items, hoy = hoyISO()) {
     if (c.tipo === 'venta') { e.vendidos += c.sats; e.nVentas++; }
     else { e.comprados += c.sats; e.nCompras++; if (c.extra) { e.nExtras++; e.satsExtra += c.sats; } }
   }
+  const cierre = cierresEnOrden(items);
   const tope = Math.max(1, ...[...por.values()].map((e) => e.comprados));
   for (const e of por.values()) {
     e.espesor = e.comprados / tope;
     e.erosion = e.comprados ? Math.min(1, e.vendidos / e.comprados) : e.vendidos ? 1 : 0;
-    e.saldoFin = satsEn(items, e.enCurso ? hoy : `${e.mes}-31`);
+    e.saldoFin = cierre(e.enCurso ? hoy : `${e.mes}-31`);
   }
   return [...por.values()];
 }
@@ -1951,8 +2041,9 @@ export function nombreSemana(desde, hasta) {
  * cerrar esa semana. `numero` es el lugar del sello en el pasaporte. Una semana sin sello no es una falta: no se enseña ni se cuenta.
  */
 export function sellosSemana(items, hoy = hoyISO()) {
+  const cierre = cierresEnOrden(items);
   return semanasManta(items, hoy).celdas.filter((c) => c.n).map((c, k) => {
-    const saldo = satsEn(items, c.hasta < hoy ? c.hasta : hoy);
+    const saldo = cierre(c.hasta < hoy ? c.hasta : hoy);
     return { idx: c.idx, numero: k + 1, desde: c.desde, hasta: c.hasta, nombre: nombreSemana(c.desde, c.hasta), sats: c.sats, n: c.n, extra: c.extra, saldo, altitud: altitud(saldo, escalaMontana(saldo)) };
   });
 }
@@ -2461,7 +2552,8 @@ export function mesesTronco(items, hoy = hoyISO()) {
     if (c.tipo === 'venta') { y.vendidos += c.sats; y.nVentas++; y.ventas.push(marca); }
     else { y.comprados += c.sats; y.nCompras++; if (c.extra) { y.nExtras++; y.extras.push(marca); } }
   }
-  for (const y of meses) y.saldoFin = satsEn(items, y.completo ? restarDias(sumarMeses(`${y.mes}-01`, 1), 1) : hoy); // al cerrar el mes (su último día)
+  const cierre = cierresEnOrden(items);
+  for (const y of meses) y.saldoFin = cierre(y.completo ? restarDias(sumarMeses(`${y.mes}-01`, 1), 1) : hoy); // al cerrar el mes (su último día)
   return { meses, fr: frDe(hoy), desde: p, aniversario: aniv };
 }
 /** Lo que dice el tronco del primer año, para los lectores de pantalla y la portada. */
@@ -2674,6 +2766,22 @@ export function hzReposo(d) {
   if (v.length < 5) return null;
   const m = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
   return Math.round(1000 / m);
+}
+
+/**
+ * 131 · Los Hz de requestAnimationFrame describen la cadencia observada
+ * en reposo. Un navegador puede dibujar por debajo del límite del panel.
+ * @param {number[]} reposo @param {number[]} recorrido
+ */
+export function referenciaDeRitmo(reposo, recorrido) {
+  const muestras = reposo.filter(x => x > 0 && Number.isFinite(x));
+  const hz = hzReposo(muestras);
+  const intervalo = 1000 / (hz || 60);
+  // Se toleran los redondeos de los relojes de baja resolución.
+  const estables = muestras.filter(x => Math.abs(x - intervalo) <= Math.max(1, .15 * intervalo)).length;
+  const probable = hz != null && muestras.length >= 20 && estables >= .8 * muestras.length;
+  const pausas = recorrido.filter(x => x > 50 && Number.isFinite(x)).length;
+  return { hz, probable, pausas, intervalo };
 }
 
 /**

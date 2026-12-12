@@ -157,6 +157,11 @@
 <button type="button" class="minicab" id="minicab"><b id="minicab-saldo"></b> <i class="mc-alt" id="minicab-alt" aria-hidden="true" hidden><i class="mc-punto"></i></i> <span id="minicab-precio"></span><span class="sr"> Volver arriba</span></button>
 <!-- Sprite de iconos (iconos.js): un solo trazo para todo. -->
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-cima-alcanzada" viewBox="13 -34 19 22">
+    <path stroke="#ffe6b1" stroke-width="1.5" stroke-linecap="round" d="M15 -14V-31"/>
+    <path fill="#ff852d" d="M15 -31C20 -34 24 -29 30 -31L27 -27L30 -23C24 -21 21 -26 15 -23Z"/>
+    <path fill="#fff4cb" d="M16 -25L20 -30L23 -27L25 -28L27 -25L24 -26L22 -25L20 -28Z"/>
+  </symbol>
   <symbol id="i-cordillera" viewBox="0 0 24 24"><path d="m2 19 6.1-10 3 4.7 4.8-8.2L22 19Z" fill="var(--pe-relleno, none)"/><path d="m8 19 3.1-5.3m2-3.5 1.9 1.4 2-1.6 1.3.8"/><circle cx="6" cy="5" r="2.15" stroke="none" fill="var(--pe-luz, currentColor)"/></symbol>
   <symbol id="i-columnas" viewBox="0 0 24 24"><rect x="2.5" y="12" width="4" height="8" rx="1.5"/><rect x="10" y="8" width="4" height="12" rx="1.5" fill="var(--pe-relleno, none)"/><rect x="17.5" y="3.5" width="4" height="16.5" rx="1.5" stroke="var(--pe-luz, currentColor)" fill="var(--pe-relleno, none)"/></symbol>
   <symbol id="i-bitacora" viewBox="0 0 24 24"><path d="M12 6Q8.3 3.2 2 4.5V18q5-.9 10 1.8 5-2.7 10-1.8V4.5Q15.7 3.2 12 6Z" fill="var(--pe-relleno, none)"/><path d="M12 6v13.5"/><path d="M16 4h3v7l-1.5-1.2L16 11Z" fill="var(--pe-luz, currentColor)" stroke="none"/></symbol>
@@ -598,6 +603,7 @@
   <button class="anotar" type="button" id="anotar"><svg class="an-mas" aria-hidden="true" focusable="false"><use href="#i-sumar"/></svg><span class="an-txt"><span class="an-t">Anotar</span><span class="an-c"> compra</span></span></button>
 
   <section class="compras" id="compras" aria-labelledby="t-compras" data-p="movimientos">
+    <button class="enlace" id="db-volver" type="button" aria-haspopup="dialog" hidden>← Volver a los bosques</button>
     <div class="sec-cab">
       <!-- El mismo nombre que la pestaña. Exportar e importar CSV ya no van aquí arriba: están en «Tu cuenta → Tus datos» (campamento 17). -->
       <h2 id="t-compras" tabindex="-1">Movimientos</h2>
@@ -739,6 +745,7 @@
           </summary>
           <div class="dh-mirador">
             <p id="dh-bosque-d">Cada pino crece con los sats del mes. Tócalo para ver la última compra.</p>
+            <button type="button" id="dh-estaciones" class="enlace" aria-haspopup="dialog">Cuatro estaciones</button>
             <button type="button" id="dh-comparar" class="secundario" aria-haspopup="dialog" hidden>Comparar años</button>
           </div>
           <div id="dh-pinos" role="group" aria-labelledby="dh-bosque-t" aria-describedby="dh-bosque-d"></div>
@@ -771,6 +778,14 @@
         <div class="dh-peli-txt"><h3 id="dh-peli-t">La película del ascenso</h3><p id="dh-peli-d"></p></div>
         <button type="button" class="secundario dh-peli-ver" id="dh-peli-ver"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reproducir"/></svg>Ver la película</button>
       </section>
+      <section id="dh-galeria" aria-labelledby="dh-galeria-t">
+      <header class="dh-galeria-cab">
+        <h3 id="dh-galeria-t">Galería del valle</h3>
+        <button type="button" class="dh-cert-btn" id="dh-cert" aria-haspopup="dialog">
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#f8deab" d="M2 5q0-2 2-2h24q2 0 2 2v17H2Z"/><path fill="none" stroke="#ac6732" stroke-width="1.7" d="M6 8h18M6 12h9M6 16h7"/><path fill="#dd6641" d="m19 19-2 11 5-3 5 3-2-11"/><circle fill="#ea852a" cx="22" cy="18" r="6"/><path fill="#fff3bc" d="m22 14 1 2.7 3 .1-2.3 1.9.7 2.8-2.4-1.6-2.4 1.6.7-2.8-2.3-1.9 3-.1Z"/></svg>
+          <span>Certificado<span class="dh-cert-largo"> de altitud</span></span>
+        </button>
+      </header>
       <div class="dh-vistas" id="dh-vistas" role="group" aria-label="Cómo ver tu historia" data-libro-aria="Cómo ver la historia del libro">
         <button type="button" data-vh="linea" aria-pressed="true">Línea</button>
         <button type="button" data-vh="tronco" aria-pressed="false">Tronco</button>
@@ -797,7 +812,7 @@
           <button type="button" class="enlace" id="dh-pas-mas" hidden>Ver más</button>
         </details>
         <details class="dh-sec" id="dh-sec-linea" data-sec="linea">
-          <summary><h3 class="dh-sec-t" data-libro="Cómo llegó el libro hasta aquí">Cómo llegaste hasta aquí</h3> <span class="dh-n" id="dh-n-linea"></span></summary>
+          <summary><h3 class="dh-sec-t"><span data-libro="Cómo llegó el libro hasta aquí">Cómo llegaste hasta aquí</span></h3> <span class="dh-n" id="dh-n-linea"></span></summary>
           <div id="dh-filtros" hidden>
             <label for="dh-momentos">Mostrar</label>
             <select id="dh-momentos"></select>
@@ -806,18 +821,40 @@
           <ol class="historia" id="dh-linea"></ol>
         </details>
       </div>
-      <button type="button" class="enlace dh-cert-btn" id="dh-cert" data-libro="Ver el certificado de altitud">Ver mi certificado de altitud</button>
       <figure class="dh-objeto" id="dh-objeto" hidden>
-        <div class="dh-lienzo" id="dh-lienzo" role="img" aria-labelledby="dh-desc" tabindex="0"></div>
-        <figcaption id="dh-desc"></figcaption>
+        <div class="dh-presenta">
+          <div class="dh-tema">
+            <span id="dh-unidad"></span>
+            <h4 id="dh-nombre"></h4>
+            <p id="dh-guia"></p>
+          </div>
+          <div id="dh-interprete" aria-hidden="true"></div>
+        </div>
         <ul class="dh-anios" id="dh-anios" hidden></ul>
+        <div class="dh-obra">
+          <div class="dh-lienzo" id="dh-lienzo" role="img" aria-labelledby="dh-desc" tabindex="0"></div>
+        </div>
+        <div class="dh-controles">
+        <div id="dh-ruta" hidden>
+          <div class="dh-indice"><span id="dh-pieza-k"></span><span id="dh-posicion" aria-hidden="true"></span></div>
+          <div class="dh-pista">
+            <span id="dh-compases" aria-hidden="true"></span>
+            <input type="range" id="dh-recorrer" min="0" max="1" step="1" value="0">
+          </div>
+        </div>
         <div class="dh-mandos">
           <button type="button" class="enlace dh-tocar" id="dh-tocar" hidden>Tocar este año</button>
           <div class="dh-pasos" id="dh-pasos" hidden><button type="button" class="dh-paso ant" id="dh-ant" aria-label="Nota anterior"></button><button type="button" class="dh-paso sig" id="dh-sig" aria-label="Nota siguiente"></button></div>
         </div>
-        <p class="dh-detalle" id="dh-detalle" aria-live="polite"></p>
-        <button type="button" class="enlace dh-ver" id="dh-ver" hidden>Ver estas compras</button>
+        <p class="dh-detalle" id="dh-detalle" aria-live="polite" aria-atomic="true"></p>
+        <div class="dh-acciones">
+          <button type="button" class="enlace dh-ver" id="dh-ver" hidden>Ver estas compras</button>
+          <button type="button" class="enlace" id="dh-limpiar" hidden>Ver conjunto</button>
+        </div>
+        </div>
+        <figcaption id="dh-desc" class="sr"></figcaption>
       </figure>
+      </section>
     </div>
   </section>
 
@@ -879,6 +916,7 @@
     <!-- Una respuesta (campamento 18): los dólares y cómo queda el saldo, en un renglón. El resto (la regla de la etapa con el «Tú» fantasma,
          el costo promedio y el precio usado) va bajo «Qué cambia con esta compra»: cerrado en el teléfono, abierto en pantallas anchas, y se recuerda. -->
     <div class="hoja-calc" id="hoja-calc"><p class="hc-uno" id="hc-uno" aria-live="polite"></p><p class="hc-pie" id="hc-pie" hidden></p>
+      <p class="hc-pie" id="hc-revision" role="status" hidden></p>
       <details class="h-avanzado hc-mas" id="h-cambia" hidden>
         <summary>Qué cambia con esta compra</summary>
         <div class="h-ruta" id="h-ruta" hidden aria-hidden="true"><span class="hr-pista"><i class="hr-hecho"></i><i class="hr-yo"></i><i class="hr-fantasma"></i></span></div>
@@ -947,7 +985,7 @@
     </details>
     <div class="hoja-bot">
       <button type="button" class="borrar" id="h-borrar" hidden>Anular</button>
-      <button type="button" class="guardar" id="guardar" aria-describedby="hoja-error" disabled>Guardar</button>
+      <button type="button" class="guardar" id="guardar" aria-describedby="hoja-error hc-revision" disabled>Guardar</button>
     </div>
   </div>
 </div>
@@ -1452,6 +1490,7 @@
     <div id="pu-ficha" aria-live="polite" aria-atomic="true">
       <h3 id="pu-titulo"></h3>
       <p id="pu-texto"></p>
+      <button id="pu-escuchar" class="enlace" type="button" aria-pressed="false" hidden>Escuchar</button>
       <button id="pu-fiestas" class="enlace" type="button" aria-haspopup="dialog">Almanaque del valle</button>
     </div>
     <div id="pu-recorrido">
@@ -1577,6 +1616,14 @@
   </div>
 </dialog>
 
+<dialog id="d-grabado" aria-labelledby="gb-t">
+  <header><h2 id="gb-t"></h2><button type="button" id="gb-cerrar" class="enlace" autofocus>Cerrar</button></header>
+  <div id="gb-vista" role="region" aria-label="Vista previa" tabindex="0"></div>
+  <footer>
+    <p id="gb-nota" role="status"></p>
+    <button type="button" id="gb-guardar" class="guardar">Guardar PNG</button>
+  </footer>
+</dialog>
 <dialog id="d-bosques" aria-labelledby="db-t">
   <header>
     <h2 id="db-t">Dos años en el valle</h2>
@@ -1602,6 +1649,7 @@
     <p id="db-leyenda">Desliza el separador. Cada pino representa un mes con compras.</p>
     <div id="db-detalle">
       <button class="enlace" id="db-lista" type="button" aria-controls="db-datos" aria-expanded="false">Por mes</button>
+      <button class="enlace" type="button" id="db-postal" aria-haspopup="dialog">Postal</button>
       <button id="db-sin" type="button" aria-pressed="false">Sin cifras</button>
     </div>
     <div id="db-datos" hidden>
@@ -1964,7 +2012,10 @@
   <details id="me-info">
     <summary id="me-info-t">Sobre este aparato</summary>
     <p class="me-nota me-aparato" id="me-aparato"></p>
-    <p class="me-nota" id="me-explica" hidden>La cifra principal es la menor entre el recorrido y el tramo con la montaña visible. Los fps miden el desplazamiento de la página. Cada animación sigue su propio ritmo.</p>
+    <p class="me-nota" id="me-explica" hidden>La cifra principal es la menor entre el recorrido y el tramo con la montaña visible. Un tirón supera una vez y media el intervalo de referencia. Las pausas de más de 50 ms se cuentan aparte y pueden coincidir. Los Hz estiman el ritmo del navegador.</p>
+    <button type="button" class="enlace" id="me-copiar" hidden>Copiar informe sin cifras del libro</button>
+    <p class="me-nota" id="me-copiado" role="status"></p>
+    <textarea id="me-texto" aria-label="Informe de rendimiento" rows="5" readonly hidden></textarea>
   </details>
   <div class="me-guardada"><p class="me-res" id="me-res" role="status"></p><button type="button" class="enlace" id="me-sistema" hidden>Ver todas las medidas</button></div>
   <div class="d-bot me-bot">

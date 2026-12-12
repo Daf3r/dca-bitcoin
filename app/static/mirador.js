@@ -1,5 +1,6 @@
 // El primer plano de visitas. La misma familia de la tarjeta de metas llega al claro del bosque.
 import { escenaCampistas, paradaTramo } from './arte-refugio.js';
+import { puntoDelTren } from './motor.js';
 import { gestoCumbre } from './montana.js';
 import { saltarPez } from './laguna.js';
 import { sinMovimiento } from './movimiento.js';
@@ -29,26 +30,58 @@ const reaccion = {
   campana: '<path fill="#ffe799" d="M38 38V12L68 6V32C52 43 49 24 63 26V15L43 19V43C29 53 23 35 38 38Z"/>',
   aves: '<path fill="var(--cielo-txt)" d="M17 28Q27 22 36 31Q42 20 56 22Q42 27 37 39Q30 28 17 28ZM54 17Q63 11 70 18Q73 12 86 9Q76 14 70 24Q64 16 54 17Z"/>',
   hogar: '<path fill="#ff8b76" stroke="#fff4dc" stroke-width="2" d="M50 40C21 23 38 9 50 21C62 9 79 23 50 40Z"/>',
+  vapor: '<path fill="#fff7db" d="M58 43a7 6 0 1 0-13 0 7 6 0 1 0 13 0M43 29a11 9 0 1 0-22 0 11 9 0 1 0 22 0M37 13a17 10 0 1 0-34 0 17 10 0 1 0 34 0"/>',
+  huella: '<path fill="#ffcd86" d="M29 42Q47 11 64 40Q69 54 48 48Q23 55 29 42M31 23a6 8 0 1 0-12 0 6 8 0 1 0 12 0M46 14a6 9 0 1 0-12 0 6 9 0 1 0 12 0M62 15a6 9 0 1 0-12 0 6 9 0 1 0 12 0M77 23a6 8 0 1 0-12 0 6 8 0 1 0 12 0"/>',
   hojas: '<path fill="#ffd279" d="M36 12Q54 13 53 30Q36 30 36 12ZM58 28Q59 12 74 12Q73 27 58 28ZM29 33Q44 34 45 48Q30 46 29 33Z"/>',
   chispas: '<path fill="#ffc349" d="M46 22L49 7L54 21L69 25L54 28L50 44L46 29L31 25ZM21 13L24 6L26 13L32 15L25 17L23 23L20 17L15 15ZM76 38L78 31L81 38L88 40L80 43L78 49L76 43L69 40Z"/>',
 };
 
+// 115 · Se reinicia el gesto, sin volver a poner a cero el reloj del paisaje.
+const gestos = new Map();
+function cancelarGesto(b) {
+  for (const a of gestos.get(b) ?? []) a?.cancel();
+  b.replaceChildren();
+  gestos.delete(b);
+}
+function cancelarGestos() {
+  for (const b of gestos.keys()) cancelarGesto(b);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) cancelarGestos(); });
+
 function responder(b, pieza, dibujo, audio, mensaje, ambiente, avisar) {
+  cancelarGesto(b);
   avisar(mensaje);
   ambiente.sonido(audio);
   if (pieza === 'agua') { saltarPez(); return; }
   if (sinMovimiento() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (pieza === 'osos') gestoCumbre(false);
+  if (pieza === 'tren') document.dispatchEvent(new Event('libro:salida-tren'));
+  let real;
+  if (pieza === 'torre') {
+    real = document.querySelector('.v-ig-campana')?.animate(
+      [0, -20, 15, -9, 5, 0].map(deg => ({ rotate: deg + 'deg', transformOrigin: '50% 0%', transformBox: 'fill-box' })),
+      { duration: 1050, easing: 'ease-in-out' });
+  }
+  if (pieza === 'gallinas') {
+    const aves = [...document.querySelectorAll('.v-gallina, .v-capa-gallina path')].find(el => el.getBoundingClientRect().width);
+    real = aves?.animate([{ translate:'0 0' },{ translate:'0 -4px' },{ translate:'0 0' }], { duration: 340, iterations: 2 });
+  }
+  if (pieza === 'perro') {
+    const perro = [...document.querySelectorAll('.v-capa-perro-echado path, .v-animal, .v-vo-perro')].find(el => el.getBoundingClientRect().width);
+    real = perro?.animate([{ translate:'0 0' },{ translate:'0 -5px' },{ translate:'0 0' }], { duration: 470, easing:'ease-out' });
+  }
   b.innerHTML = `<svg viewBox="0 0 100 60" aria-hidden="true">${reaccion[dibujo]}</svg>`;
   const animado = b.firstElementChild;
   const a = animado.animate([
     { opacity: 0, transform: 'scale(.45)' }, { opacity: 1, transform: 'translateY(-5px)' },
     { opacity: 0, transform: 'translateY(-30px) scale(1.15)' },
   ], { duration: 1600, easing: 'ease-out' });
-  a.onfinish = () => animado.remove();
+  gestos.set(b, [a, real]);
+  a.onfinish = () => { if (gestos.get(b)?.[0] === a) cancelarGesto(b); };
 }
 
 export function dibujarMirador(host, ambiente, avisar) {
+  cancelarGestos();
   const c = window.libroCielo, prado = $('am-prado'), capa = $('am-juegos');
   const raiz = document.documentElement;
   const { actividad } = paradaTramo(0, 0, raiz.dataset.cielo, raiz.dataset.faseLluvia === 'lluvia', c.fiesta(c.dia()), c.dia());
@@ -73,12 +106,14 @@ export function dibujarMirador(host, ambiente, avisar) {
     }
   };
   function sitio(id, selector, nombre, dibujo, audio, mensaje, u = .5, v = .5) {
-    const nodo = document.querySelector(selector);
-    if (!nodo) return;
-    const r = nodo.getBoundingClientRect();
+    const punto = id === 'tren' ? puntoDelTren() : null;
+    const r = punto ? { left: punto.x, top: punto.y, width: 1, height: 1 }
+      : [...document.querySelectorAll(selector)].map(el => el.getBoundingClientRect()).find(rect => rect.width && rect.height);
+    if (!r) return;
     if (!r.width || !r.height) return;
     const x = Math.max(24, Math.min(w - 24, r.left + r.width * u));
     const y = Math.max(24, Math.min(h - 24, r.top + r.height * v - (id === 'casas' && w < 365 ? 26 : 0)));
+    if (['perro','tren','gallinas'].includes(id) && lista.some(el => Math.abs(parseFloat(el.style.left)-x)<30 && Math.abs(parseFloat(el.style.top)-y)<30)) return;
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.sitio = id;
@@ -98,6 +133,9 @@ export function dibujarMirador(host, ambiente, avisar) {
   sitio('pino', '.am-pino', 'Mover las ramas del pino', 'hojas', 'aves', 'El viento agita las ramas.');
   sitio('familia', '.am-campistas', 'Visitar el campamento', 'hogar', 'aves', 'La familia te guarda un lugar.', .68, .64);
   sitio('fuego', '.am-campistas .tr-fuego', 'Avivar la fogata', 'chispas', 'fogata', 'Saltan chispas de la fogata.');
+  if (puntoDelTren()) sitio('tren', '.via-puente', 'Llamar al tren', 'vapor', 'tren', 'El tren saluda desde el puente.');
+  sitio('perro', '.v-capa-perro-echado path, .v-animal, .v-vo-perro', 'Saludar al perro', 'huella', 'perro', 'El perro levanta las orejas.');
+  sitio('gallinas', '.v-gallina, .v-capa-gallina path', 'Llamar a las gallinas', 'hojas', 'aves', 'Las gallinas picotean en la plaza.');
   capa.replaceChildren(...lista);
   if (enFoco) (lista.find((b) => b.dataset.sitio === enFoco) ?? $('am-luz')).focus({ preventScroll: true });
 }

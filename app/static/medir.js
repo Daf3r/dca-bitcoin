@@ -5,9 +5,10 @@
 // requestAnimationFrame. En cada fotograma solo se guarda su instante y la altura en dos arreglos preasignados: nada pesado que distorsione
 // lo medido. Las cuentas son de lib.js (`resumenFotogramas`, `veredictoFps`…); la medida se guarda (POST /api/medidas) y «Estado del
 // sistema» lista las últimas 50.
+import { copiarTexto } from './copiar.js';
 import { abrirSistema } from './cuenta.js';
 import { $, api, S } from './estado.js';
-import { ESTADO_FPS, PALABRA_FPS, PRUEBA_MS, PRUEBA_PANTALLAS, REGLA_LENTO, desplazamientoPrueba, hzReposo, intervalosDe, resumenFotogramas, veredictoFps } from './lib.js';
+import { ESTADO_FPS, PALABRA_FPS, PRUEBA_MS, PRUEBA_PANTALLAS, REGLA_LENTO, desplazamientoPrueba, referenciaDeRitmo, intervalosDe, resumenFotogramas, veredictoFps } from './lib.js';
 import { nivelEfectos } from './movimiento.js';
 import { verPestanaUnRato } from './pestanas.js';
 
@@ -55,8 +56,30 @@ function textoAparato(a) {
   return `Este aparato: ${partes.join(' · ')}.`;
 }
 
+// 117 · Datos técnicos para comparar dos aparatos. La lista es explícita.
+// No se copia el DOM, la URL, la cuenta, las cantidades ni el agente de usuario.
+function informeLocal(m, motor, ref) {
+  const fps = n => n == null ? 'sin muestra' : Math.round(n) + ' fps';
+  return [
+    'Libro DCA · Rendimiento',
+    `${m.instalada ? 'Instalada' : 'Pestaña'} · ${m.ancho} × ${m.alto} px · ×${m.dpr} · ${m.tema}`,
+    `${motor} al empezar · efectos ${m.efectos}${m.ligero ? ' · ligero' : ''}${raiz.dataset.sin ? ' · prueba parcial' : ''}`,
+    `Hasta el saldo ${m.saldo_ms} ms${m.red_ms == null ? '' : ' · respuesta ' + m.red_ms + ' ms'}`,
+    `Montaña ${fps(m.fps_escena)} · recorrido ${fps(m.fps)} · peor medio segundo ${fps(m.fps_peor)}`,
+    `Reposo ${ref.hz == null ? 'sin muestra' : ref.hz + ' Hz'}${ref.probable ? '' : ' · estimación incierta'}`,
+    `Tirones ${m.tirones} · pausas de más de 50 ms ${ref.pausas}`,
+  ].join('\n');
+}
+$('me-copiar').addEventListener('click', async () => {
+  const campo = $('me-texto');
+  const copiado = await copiarTexto(campo.value);
+  campo.hidden = copiado;
+  $('me-copiado').textContent = copiado ? 'Informe copiado.' : 'Selecciona el texto para copiarlo.';
+  if (!copiado) { campo.focus(); campo.select(); }
+});
+
 // ---------------------------------------------------------------- el diálogo
-function pintarDialogo(fase, medida = null, guardada = null, motor = '', referencia = false) {
+function pintarDialogo(fase, medida = null, guardada = null, motor = '', referencia = null) {
   const a = datosAparato();
   $('me-aparato').textContent = textoAparato(a);
   const nota = NOMBRE_EFECTOS[a.efectos];
@@ -79,6 +102,10 @@ function pintarDialogo(fase, medida = null, guardada = null, motor = '', referen
   $('me-info').open = !!raiz.dataset.sin;
   $('me-info-t').textContent = medida ? `${motor} al empezar · ${a.ancho} × ${a.alto} px` : 'Sobre este aparato';
   $('me-explica').hidden = !medida;
+  $('me-copiar').hidden = !medida;
+  $('me-copiado').textContent = '';
+  $('me-texto').hidden = true;
+  $('me-texto').value = medida ? informeLocal(medida, motor, referencia) : '';
   pintarRitmo(medida);
   $('me-fps-n').textContent = medida ? detalleFps(medida, v, referencia)
     : fase === 'sin-carga' ? 'Elige «Medir otra vez» para volver a abrir el libro.'
@@ -124,8 +151,10 @@ function pintarRitmo(m) {
   }
 }
 function detalleFps(m, v, referencia) {
-  const reposo = referencia ? 'referencia de 60 Hz por falta de muestras' : `pantalla a ${m.hz} Hz estimados en reposo`;
-  let t = `${m.tirones} ${m.tirones === 1 ? 'tirón' : 'tirones'} · ${reposo}.`;
+  const reposo = referencia.hz == null ? 'Referencia de 60 Hz por falta de muestras'
+    : `Ritmo de pantalla a ${m.hz} Hz en reposo${referencia.probable ? '' : ' (estimación incierta)'}`;
+  const pausas = referencia.pausas;
+  let t = `${reposo}. ${m.tirones} ${m.tirones === 1 ? 'tirón' : 'tirones'} · ${pausas} ${pausas === 1 ? 'pausa' : 'pausas'} de más de 50 ms.`;
   if (m.recorrido < m.alto) t += ` La página era corta: solo bajó ${m.recorrido} px.`;
   if (v.limitada) t += ' El reposo ya era lento. Repite la prueba sin ahorro de batería.';
   return t;
@@ -221,9 +250,10 @@ async function empezar() {
   pildora.hidden = true;
   volver();
   if (!r) { anunciar(''); pintarDialogo(parar); abrir(); return; }
-  const frecuencia = hzReposo(intervalosDe(reposo, r.nR));
-  const hz = frecuencia ?? 60;
-  const todo = resumenFotogramas(intervalosDe(tiempos, r.n), { intervalo: 1000 / hz });
+  const recorrido = intervalosDe(tiempos, r.n);
+  const referencia = referenciaDeRitmo(intervalosDe(reposo, r.nR), recorrido);
+  const hz = referencia.hz ?? 60;
+  const todo = resumenFotogramas(recorrido, { intervalo: referencia.intervalo });
   const escena = resumenFotogramas(intervalosDe(tiempos, r.n, (i) => alturas[i - 1] < r.alto), { intervalo: 1000 / hz });
   if (!todo) { anunciar(''); pintarDialogo('oculta'); abrir(); return; }
   const medida = {
@@ -234,7 +264,7 @@ async function empezar() {
   let guardada = true;
   try { await api('/api/medidas', { metodo: 'POST', cuerpo: medida }); } catch (e) { guardada = e.message; }
   anunciar('');
-  pintarDialogo('hecha', medida, guardada, r.motor, frecuencia == null);
+  pintarDialogo('hecha', medida, guardada, r.motor, referencia);
   abrir();
 }
 

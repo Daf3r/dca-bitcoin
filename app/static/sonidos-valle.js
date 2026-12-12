@@ -21,6 +21,14 @@ export function sonidoValle() {
     if (!ctx) return;
     if (timbre === 'campana') {
       [587, 880, 1175, 1481].forEach((hz, i) => nota(.01, hz, hz * .996, 2.4 - i * .32, .05 / (i + 1)));
+    } else if (timbre === 'tren') {
+      for (const hz of [392, 494]) {
+        nota(0, hz * .94, hz, .25, .015);
+        nota(.36, hz, hz * .92, .63, .016);
+      }
+    } else if (timbre === 'perro') {
+      nota(0, 260, 140, .15, .026, 'triangle');
+      nota(.29, 305, 182, .12, .017, 'triangle');
     } else if (timbre === 'aves') {
       const f = 1560 + Math.random() * 440;
       nota(0, f, f * 1.5, .19, .018);

@@ -1,6 +1,6 @@
 import { archivo } from './arte-archivo.js';
 import { hundirMoneda } from './montana.js';
-import { avanceEnTexto, comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, etapaAnterior, etapaSiguiente, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
+import { avisoDeUbicacion, avanceEnTexto, comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, etapaAnterior, etapaSiguiente, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
 import { avisar } from './avisar.js';
 import { celebrar, destello, fiestaVista } from './celebracion.js';
 import { cargarHistorico, desdeHistorico } from './datos.js';
@@ -91,8 +91,48 @@ hoja.addEventListener('input', guardarBorrador);
 hoja.addEventListener('change', guardarBorrador);
 hoja.addEventListener('click', (e) => { if (e.target.closest('#h-tipo, #h-sentido, #h-destino')) guardarBorrador(); });
 
+// 116 · Solo al volver a pulsar Guardar en esta hoja, sin volver a
+// escribir automáticamente. Una nueva hoja es otra intención, aunque
+// los importes coincidan. Las claves viven únicamente en memoria.
+const pendientes = new Map();
+// Una cotización en vivo puede cambiar entre dos toques idénticos.
+// Tanto la vista previa como la petición conservan la del primer intento.
+const claveEstimacion = (fecha, sats) => JSON.stringify([fecha, H.tipo, sats, H.sentido, H.lugar, H.wallet, H.walletDe, H.sats]);
+function precioEnHoja(fecha, sats) {
+  if (pendientes.size) {
+    const clave = claveEstimacion(fecha, sats);
+    for (const intento of pendientes.values()) {
+      if (intento.clave === clave) return intento.precio;
+    }
+  }
+  return precioDelDia(fecha, S.historico, S.precio);
+}
+async function anotarUnaVez(ruta, cuerpo) {
+  const datos = JSON.stringify([ruta,cuerpo]);
+  let intento = pendientes.get(datos);
+  if (!intento) {
+    const envio = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
+    const sats = ruta === '/api/traslados' ? cuerpo.comision : !H.manda && cuerpo.sats;
+    intento = sats ? { envio, clave: claveEstimacion(cuerpo.fecha, sats), precio: precioEnHoja(cuerpo.fecha, sats) } : { envio };
+    pendientes.set(datos, intento);
+  }
+  try {
+    const resultado = await api(ruta, { metodo: 'POST', cuerpo, envio: intento.envio });
+    // Un 201 puede preceder al corte del cuerpo de la respuesta.
+    if (!Number.isSafeInteger(resultado?.id) || resultado.id < 1) throw new Error('Respuesta incompleta');
+    pendientes.delete(datos);
+    return resultado;
+  } catch (err) {
+    if (err.status >= 400 && err.status < 500 && err.status !== 409) pendientes.delete(datos);
+    if (!err.status || err.status >= 500) {
+      throw new Error('No llegó la confirmación. Vuelve a guardar sin cambiar los datos para recuperar el mismo envío.');
+    }
+    throw err;
+  }
+}
 export function abrirHoja(id = null, tipoInicial = 'compra') {
   if (H.guardando) { avisar('Se está guardando el movimiento.'); return; }
+  pendientes.clear();
   $('h-fecha').removeAttribute('aria-invalid');
   const c = id ? S.compras.find((x) => x.id === id) : null;
   Object.assign(H, { editando: c?.id ?? null, guardando: false, origen: document.activeElement, confirmadoPara: '', estimado: false, otroDia: false });
@@ -143,6 +183,7 @@ export function abrirHoja(id = null, tipoInicial = 'compra') {
   ajustarTeclado();
 }
 function cerrarHoja() {
+  pendientes.clear();
   hoja.classList.remove('abierta');
   document.activeElement?.blur?.();
   setTimeout(() => { hoja.hidden = true; hoja.style.removeProperty('--kb'); H.origen?.focus?.({ preventScroll: true }); }, reducido() ? 0 : 260);
@@ -178,7 +219,7 @@ function datosHoja() {
   }
   const u = Number(H.usd) || 0;
   if (H.manda === 'usd' && u > 0) return { sats, monto: u, precio: precioDeMonto(u, sats), exacto: true, origen: 'usd' };
-  const p = precioDelDia($('h-fecha').value, S.historico, S.precio);
+  const p = precioEnHoja($('h-fecha').value, sats);
   if (!p) return { sats, sinPrecio: true };
   return { sats, monto: estimarMonto(sats, p.precio), precio: p.precio, fuente: p.fuente, dia: p.dia };
 }
@@ -543,7 +584,7 @@ $('h-qf').querySelector('summary').addEventListener('click', () => {
 function comisionEntre(fecha) {
   const sats = Math.round(Number(H.comision)) || 0;
   if (!sats) return { sats: 0 };
-  const p = precioDelDia(fecha, S.historico, S.precio);
+  const p = precioEnHoja(fecha, sats);
   return p ? { sats, monto: estimarMonto(sats, p.precio) } : { sats, sinPrecio: true };
 }
 /**
@@ -618,6 +659,15 @@ function pintarHojaTraslado() {
     : nuevaAbierta && sinNombre ? 'Escribe el nombre de la wallet' : falla ? 'Revisa los sats para guardar' : '';
   pintarGuardar(!d || falla || H.guardando || (nuevaAbierta && sinNombre), falta || (H.guardando ? 'Guardando…' : confirmando() ? 'Sí, guardar así' : 'Guardar traslado'), falta);
 }
+function avisoSaldo(id, cambio) {
+  const aviso = avisoDeUbicacion(S.compras, S.traslados, id, cambio, S.wallets);
+  if (!aviso) return '';
+  const cantidad = entero(aviso.faltan) + (aviso.faltan === 1 ? ' sat' : ' sats');
+  return fechaLarga(aviso.fecha) + ' · ' + aviso.nombre + (aviso.negativa
+    ? ' quedaría con un faltante de ' + cantidad + '.'
+    : ' · Los traslados superarían el saldo en ' + cantidad + '.');
+}
+
 function pintarHoja() {
   const d = datosHoja();
   camposSegunTipo(d);
@@ -628,6 +678,8 @@ function pintarHoja() {
   $('h-repetir').hidden = !u || (!!h && usd0(u.usd) === usd0(h.usd) && !u.etq.length && !u.extra); // la misma cifra y nada más: basta «Compra de siempre»
   if (u) $('h-repetir').textContent = `Repetir la última: ${usd0(u.usd)} ≈ ${entero(u.sats)} sats${u.etq.length ? ` · ${u.etq.join(', ')}` : ''}${u.extra ? ' · extra' : ''}`;
   $('h-sats').dataset.estimado = H.estimado ? '1' : '';
+  const revision = $('hc-revision');
+  revision.hidden = true;
   if (H.tipo === 'traslado') return pintarHojaTraslado();
   pintarDinero(d);
   const venta = H.tipo === 'venta';
@@ -644,6 +696,12 @@ function pintarHoja() {
   // Una respuesta (campamento 18): los dólares y cómo queda el saldo, en un renglón que se lee de un vistazo. Lo demás va debajo, plegado.
   const resp = Boolean(d && !d.sinPrecio && !d.precioMal && !sinSaldo);
   const nueva = resp && !venta && !H.editando;
+  const fecha = $('h-fecha').value;
+  const aviso = resp && !nueva && fecha && !esComisionDeTraslado(H.editando)
+    ? avisoSaldo(H.editando, { id: H.editando || Number.MAX_SAFE_INTEGER, fecha, sats: d.sats, tipo: H.tipo,
+      destino: H.lugar === 'q' ? 'exchange' : 'billetera', wallet_id: Number(H.lugar) || null }) : '';
+  if (revision.textContent !== aviso) revision.textContent = aviso;
+  revision.hidden = !aviso;
   const uno = $('hc-uno');
   uno.dataset.resp = resp ? '1' : '';
   uno.textContent = !d ? `Dólares al precio del día.${referencia}`
@@ -912,9 +970,9 @@ async function guardarTraslado(d, fecha) {
       ? { fecha, sats: d.sats, sentido: H.sentido, wallet_id: walletDeElegida() || null, wallet_destino_id: wid || null, txid: extraerTxid(H.txid), nota: H.nota.trim(),
         ...(comE.sats ? { comision: comE.sats, comision_monto: comE.monto } : {}) }
       : { fecha, sats: d.sats, sentido: H.sentido, wallet_id: wid || null, txid: extraerTxid(H.txid), nota: H.nota.trim() };
-    const { gasto = null, ...t } = await api('/api/traslados', { metodo: 'POST', cuerpo });
-    S.traslados = [...S.traslados, t];
-    if (gasto) S.compras = [...S.compras, normalizar(gasto)];
+    const { gasto = null, ...t } = await anotarUnaVez('/api/traslados', cuerpo);
+    S.traslados = [...S.traslados.filter(x => x.id !== t.id), t];
+    if (gasto) S.compras = [...S.compras.filter(x => x.id !== gasto.id), normalizar(gasto)];
     borrarBorrador();
     resaltar(`t${t.id}`);
     const com = Number(H.comision) || 0;
@@ -1014,10 +1072,10 @@ $('guardar').addEventListener('click', async () => {
     const cuerpo = { fecha, monto: d.monto, sats: d.sats, txid: extraerTxid(H.txid), tipo: H.tipo, nota: H.nota.trim(), extra: H.tipo === 'compra' && H.extra, etiquetas: partirEtiquetas(H.etq),
       ...(esComisionDeTraslado(H.editando) ? {} : { destino: H.lugar === 'q' ? 'exchange' : 'billetera', wallet_id: H.lugar === 'q' || H.lugar === '' ? null : Number(H.lugar) }) };
     // (59) `fiesta`: la etapa que esta compra cruzó por primera vez (lo decide el servidor, que guarda la marca); no se queda en la compra.
-    const { fiesta = null, ...resp } = H.editando ? await api(`/api/compras/${H.editando}`, { metodo: 'PUT', cuerpo }) : await api('/api/compras', { metodo: 'POST', cuerpo });
+    const { fiesta = null, ...resp } = H.editando ? await api(`/api/compras/${H.editando}`, { metodo: 'PUT', cuerpo }) : await anotarUnaVez('/api/compras', cuerpo);
     const g = normalizar(resp);
     const comprasAntes = S.compras;
-    S.compras = H.editando ? S.compras.map((x) => (x.id === g.id ? g : x)) : [...S.compras, g];
+    S.compras = H.editando || S.compras.some(x => x.id === g.id) ? S.compras.map((x) => (x.id === g.id ? g : x)) : [...S.compras, g];
     const editando = H.editando;
     borrarBorrador();
     resaltar(`c${g.id}`, { desplazar: !!editando });
@@ -1075,8 +1133,10 @@ const dialogo = $('d-borrar');
 $('h-borrar').addEventListener('click', () => {
   const c = S.compras.find((x) => x.id === H.editando);
   if (!c) return;
-  $('d-titulo').textContent = '¿Anular esta compra?';
+  $('d-titulo').textContent = c.tipo === 'venta' ? '¿Anular esta venta?' : '¿Anular esta compra?';
   $('d-texto').textContent = `${fechaLarga(c.fecha)} · ${usd(c.monto)} · ${entero(c.sats)} sats`;
+  const aviso = avisoSaldo(c.id, null);
+  if (aviso) $('d-texto').textContent += '. ' + aviso;
   dialogo.returnValue = '';
   dialogo.showModal();
 });

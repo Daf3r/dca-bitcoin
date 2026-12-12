@@ -64,6 +64,22 @@ try {
       }
       if (p.status !== 0 || !fs.existsSync(salida)) { console.log(`Lighthouse falló en ${nombre} (corrida ${k}): ${(p.stderr || p.stdout || '').slice(0, 400)}`); fallos++; roto = true; continue; }
       informes.push(JSON.parse(fs.readFileSync(salida, 'utf8')));
+      // 128 · Solo tiempos agregados del servidor ficticio. Sin trazas,
+      // direcciones de recursos, cookies ni capturas en el registro.
+      const { audits, categories } = informes.at(-1);
+      const ms = clave => Math.round(audits[clave]?.numericValue ?? 0);
+      const red = audits['network-requests']?.details?.items ?? [];
+      const fuentes = red.filter(e => e.resourceType === 'Font');
+      const actividad = Object.fromEntries((audits['mainthread-work-breakdown']?.details?.items ?? [])
+        .map(t => [t.group, Math.round(t.duration)]));
+      const saldo = audits['user-timings']?.details?.items?.find(e => e.name === 'libro:saldo');
+      console.log('Carga', nombre, k, JSON.stringify({
+        puntos: Math.round(categories.performance.score * 100), actividad,
+        fcp:ms('first-contentful-paint'), lcp:ms('largest-contentful-paint'),
+        bloqueo:ms('total-blocking-time'), tareas:audits['long-tasks']?.details?.items?.length ?? null,
+        saldo:saldo ? Math.round(saldo.startTime) : null,
+        fuentes:fuentes.length, ultimaFuente:fuentes.length ? Math.round(Math.max(...fuentes.map(e=>e.networkEndTime ?? e.endTime))) : null,
+      }));
     }
     fs.rmSync(salida, { force: true });
     if (roto) continue;

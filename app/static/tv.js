@@ -4,6 +4,7 @@ import { chocan, corrimientoReloj, derivaTele, dibujosListos, entero, fechaCorta
 import { sismografo } from './arte.js';
 import { sinMovimiento } from './movimiento.js';
 import { pintarMontana } from './pintar.js';
+import { franjaDelTren } from './montana.js';
 import { dibujoDe } from './historia.js';
 import { preferenciaCronista } from './anuario.js';
 import { paginasSala, laminaSala, escenaDeSala } from './sala.js';
@@ -268,8 +269,19 @@ function colocarRed(g, base, duros, puestas) {
     }
     const toca = (r) => piscuchas.some((o) => r.x < o.x + o.w + 8 && o.x < r.x + r.w + 8 && r.y < o.y + o.h + 8 && o.y < r.y + r.h + 8)
       || hilos.some((q) => q.x > r.x - 6 && q.x < r.x + r.w + 6 && q.y > r.y - 6 && q.y < r.y + r.h + 6);
-    const vale = lista.filter((c) => libre({ ...c, ...caja }, MARGEN_RED) && !sobreMontana({ ...c, ...caja }, base));
-    const s = vale.find((c) => !toca({ ...c, ...caja })) ?? vale[0];
+    // Reservar la vía aunque el tren esté dentro del túnel. En una
+    // pantalla baja se conserva el dato si queda un solo hueco.
+    const tren = franjaDelTren(host);
+    let s, sinHilo, primerSitio;
+    for (const c of lista) {
+      const r = { ...c, ...caja };
+      if (!libre(r, MARGEN_RED) || sobreMontana(r, base)) continue;
+      primerSitio ??= c;
+      if (toca(r)) continue;
+      sinHilo ??= c;
+      if (!tren || !chocan(r, tren, 8)) { s = c; break; }
+    }
+    s ??= sinHilo ?? primerSitio;
     if (!s) el.dataset.sitio = '0';
     else { el.style.translate = `${Math.round(s.x)}px ${Math.round(s.y)}px`; el.dataset.sitio = '1'; evitar.push({ x: s.x, y: s.y, ...caja }); }
   }

@@ -997,3 +997,108 @@ function resumen(fig, sel) {
 }
 /** «2026-11-03» → [2026, 10, 3] (para `Date.UTC`). */
 const ymd = (f) => { const [y, m, d] = f.split('-').map(Number); return /** @type {[number, number, number]} */ ([y, m - 1, d]); };
+
+// 137 · Viñetas en dos tamaños. Los objetos de la fila son los mismos
+// que sostiene el oso. Se montan solo al abrir Historia.
+const motivos = {
+  medallas: `<path fill="#5994b8" d="M7 1h11l6 10 6-10h11L28 20h-8Z"/><path fill="#ffe5a9" d="M10 1h3l10 15h-3ZM35 1h3L28 16h-3Z"/>
+    <circle cx="24" cy="25" r="14" fill="#cd782b"/><circle cx="24" cy="24" r="12.5" fill="#f8ba47" stroke="#ffdf84" stroke-width="2"/>
+    <path fill="#fff8c9" d="m24 14 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>`,
+  lacre: `<path fill="#a93833" d="M9 11Q9 2 21 4q6-6 11 1 10 0 9 10 7 6 0 12 0 11-11 9-9 8-15-1Q3 35 7 26q-9-7 2-15Z"/>
+    <circle fill="#d34d40" stroke="#ff9170" stroke-width="2" cx="24" cy="20" r="13.5"/><path fill="#ffb18a" d="m15 26 8-15 4 7 3-4 5 12Z"/>
+    <path fill="#b83d3c" d="M18 26l6-8 4 8Z"/>`,
+  pasaporte: `<g transform="rotate(9 24 19)"><rect x="8" y="1" width="31" height="37" rx="4" fill="#eece8a"/>
+    <rect x="8" y="3" width="31" height="36" rx="4" fill="#288884"/><path fill="#0a5957" d="M12 3h3v36h-3Z"/>
+    <circle cx="26" cy="18" r="8" stroke="#ffe8b1" stroke-width="1.6" fill="none"/><path fill="#ffe8b1" d="m19 21 6-9 4 6 2-3 3 6ZM19 29h14v2H19Z"/></g>`,
+  linea: `<path fill="#bf7544" d="M3 11Q6 5 23 11Q36 4 45 11V35Q34 32 23 37Q10 32 3 35Z"/>
+    <path fill="#fff1cd" d="M4 8Q12 5 23 10V33Q13 27 4 31Z"/><path fill="#f2cf99" d="M23 10Q34 5 44 7V30Q34 28 23 33Z"/>
+    <path fill="none" stroke="#8f5f3d" stroke-width="1.8" d="M8 14l10 1m-10 4 10 1m-10 4 7 1"/>
+    <path fill="#499581" d="m26 25 6-11 3 5 3-2 4 7Z"/><path fill="#ef6d42" d="M35 6h5v12l-2.5-3-2.5 3Z"/>`,
+  tronco: `<path fill="#654030" d="M6 18 11 8 23 3 36 6 43 14 42 29 33 36 20 37 7 30Z"/>
+    <path fill="#e69049" d="M6 14 15 6 24 4 35 7 41 16 37 28 28 35 16 33 6 25Z"/>
+    <g fill="none" stroke="#ffe3a8" stroke-width="2.1"><ellipse cx="23" cy="19" rx="13" ry="12"/><ellipse cx="23" cy="19" rx="8" ry="7"/><circle cx="23" cy="19" r="2.5"/></g>
+    <path fill="#7f4929" d="M37 30 26 22 40 28Z"/><path fill="#89cb77" d="M32 9q3-10 14-7-3 8-14 7"/><path fill="#337752" d="M32 9l9-5-6 6Z"/>`,
+  constelacion: `<circle fill="#263e69" cx="24" cy="20" r="18.8"/><path fill="none" stroke="#9fb9f4" stroke-width="1.6" d="m9 24 9-12 8 9 11-8-9 17"/>
+    <path fill="#ffde81" d="m18 4 2 6 5 2-5 2-2 6-2-6-6-2 6-2Zm19 2 1.8 5 5 2-5 1.5L37 20l-1.6-5.5-5-1.5 5-2Z"/>
+    <path fill="#fff4df" d="m26 16 1.5 4 4 1-4 1-1.5 4-1.5-4-4-1 4-1Z"/><circle cx="10" cy="24" r="2.4" fill="white"/><circle cx="28" cy="30" r="2.7" fill="white"/>`,
+  torre: `<path fill="#497071" d="M4 33q-1-6 13-8l18-1q10 2 9 8-2 6-17 6L9 37Z"/>
+    <path fill="#8bb9b1" d="M4 33q-1-6 13-8l18-1q5 1 7 4l-13 4-17 2Z"/>
+    <path fill="#ad5d39" d="M11 21q0-9 19-8 11 0 9 7l-4 4-20 2Z"/><path fill="#ec9b67" d="M11 20q3-10 20-7l6 3-11 4-13 2Z"/>
+    <path fill="#f4cd72" d="M15 10q0-9 12-8 10 2 4 9l-13 2Z"/><path fill="#ffebad" d="M15 10q1-9 12-8l3 4Z"/>`,
+  manta: `<path fill="none" stroke="#f9bb63" stroke-width="2" d="M9 33v5m6-5v6m6-6v5m6-5v6m6-6v5m6-6v6"/>
+    <rect x="5" y="4" width="38" height="31" rx="4" fill="#4c6baf"/><path fill="#a4c4ea" d="M5 10h38v7H5zm0 13h38v7H5Z"/>
+    <path fill="#203c76" d="M14 4h6v31h-6zm14 0h6v31h-6Z"/>
+    <path fill="#ffe697" d="M24 11l9 9-9 9-9-9Zm-16 5 4 4-4 4-3-4zm32 0 3 4-3 4-4-4Z"/><path fill="#d16d48" d="m24 16 4 4-4 4-4-4Z"/>`,
+  estratos: `<path fill="#955540" d="M4 13 22 5l22 7v19l-18 8L4 32Z"/><path fill="#ffcf8c" d="M4 16 26 23l18-7v5l-18 7-22-7Z"/>
+    <path fill="#e38958" d="M4 23 26 30l18-7v5l-18 7-22-7Z"/><path fill="#583735" opacity=".44" d="m26 20 18-8v19l-18 8Z"/>
+    <path fill="#92c37a" d="M4 12 22 4l22 8-18 8Z"/><path fill="#256b51" d="m14 10 6-10 6 10h-5v4h-2v-4Z"/>`,
+  partitura: `<g fill="#ffb257"><path d="M14 9 39 3V28h-4V13l-17 4v15h-4Z"/><ellipse cx="11" cy="31" rx="7.8" ry="5.8" transform="rotate(-18 11 31)"/><ellipse cx="32" cy="28" rx="7.8" ry="5.8" transform="rotate(-18 32 28)"/></g>
+    <path fill="#fff0a7" d="M14 9 39 3V7L14 13ZM7 5l1.5 4L13 11l-4.5 1.3L7 17l-1.5-4.7L1 11l4.5-2Z"/><path fill="#b7612e" d="m18 17 17-4v2l-17 4Z"/>`,
+};
+
+export function emblemaHistoria(vista) {
+  return `<svg viewBox="0 0 48 40" aria-hidden="true" focusable="false" class="dh-emblema">${motivos[vista]}</svg>`;
+}
+
+const guitarra = `<g transform="rotate(-21 70 93)">
+  <path fill="#ad4d27" d="M89 81Q78 66 64 78C36 68 32 114 59 112C75 104 73 111 83 107Q98 105 89 81"/>
+  <path fill="#ffb64b" stroke="#ffdf91" stroke-width="2" d="M88 80Q80 69 68 78C37 66 35 111 57 109Q68 104 75 105C88 108 95 92 88 80Z"/>
+  <path fill="#92472e" d="M83 85h39v10H83Z"/><path fill="#632e21" d="M53 81h4v18h-4zm66 2h16v13h-16Z"/>
+  <path stroke="#ffd889" stroke-width="2" d="M122 81v4m5-4v4m5-4v4m-10 10v4m5-4v4m5-4v4M90 85v10m6-10v10m6-10v10"/>
+  <circle fill="#593026" stroke="#d7782d" stroke-width="2.5" cx="72" cy="90" r="9"/>
+  <path fill="none" stroke="#ffecb4" stroke-width=".9" d="M55 87H128M55 90H128M55 93H128"/>
+  <path fill="#f3bb8e" stroke="#c58569" stroke-width="1.7" d="M103 90q-2 13 12 10 7-4 2-11-3-6-6-3-8-4-8 4Z"/>
+  </g>
+  <g class="dh-rasgueo"><path fill="#f3bb8e" d="M41 69Q20 89 54 100C69 98 67 82 56 81L48 69Z"/><path fill="#ffdeb4" d="M51 83q11-5 12 7t-15 6Z"/></g>
+  <path class="dh-notas" fill="#ffc968" d="M116 26v17c-10-3-11 9-3 7q6-1 6-7V31l10-2v-6Zm19 19v12c-8-3-9 7-2 6 4-1 4-2 4-7v-7l7-2v-5Z"/>`;
+
+// El gesto de la mano y las notas solo acompañan a la reproducción real.
+export function osoGaleria(vista) {
+  const toca = vista === 'partitura';
+  const cara = `<g class="dh-cara-oso">
+    <g fill="#f6c79f" stroke="#bd835e" stroke-width="1.5"><circle cx="37" cy="23" r="13"/><circle cx="92" cy="23" r="13"/></g>
+    <path fill="#905945" d="M30 23a7 7 0 1 1 14 0a7 7 0 1 1-14 0M85 23a7 7 0 1 1 14 0a7 7 0 1 1-14 0"/>
+    <path fill="#e8ae80" d="M27 43C27-3 100-5 102 44Q103 74 64 74T27 43"/>
+    <path fill="#ffebcc" d="M27 43C27 3 91-4 99 38L97 36Q104 65 63 70 25 68 27 43"/>
+    <path fill="#fff7df" d="M36 52Q36 35 53 34T64 40Q87 29 93 49 93 64 66 69 38 66 36 52"/>
+    <path fill="#ee956c" d="M35 51a6 3 0 1 0 12 0a6 3 0 1 0-12 0M82 51a6 3 0 1 0 12 0a6 3 0 1 0-12 0"/>
+    <path fill="none" stroke="#412f29" stroke-width="2.4" stroke-linecap="round" d="M57 55q3 5 7-1 4 6 8 1M64 54v-3"/>
+    <path fill="#382c28" d="M58 47q5-4 12 0 1 4-6 6-6-1-6-6Z"/>
+    ${toca ? '<path fill="none" stroke="#402e26" stroke-width="3.4" stroke-linecap="round" d="M44 41q4 6 9 0M75 41q5 6 9 0"/>' : '<g fill="#382c28"><circle cx="48" cy="42" r="4"/><circle cx="80" cy="42" r="4"/></g><path stroke="white" stroke-linecap="round" stroke-width="2" d="M49 41h.1M81 41h.1"/>'}
+    </g>`;
+  return `<svg viewBox="0 0 164 130" aria-hidden="true" focusable="false">
+    <ellipse cx="78" cy="119" rx="70" ry="8" fill="#03131e" opacity=".27"/>
+    <g transform="translate(7 0)">
+      <path fill="#edb285" d="M37 67Q12 122 64 118T91 65Z"/>
+      <g fill="#fbd0a0" stroke="#c8885d" stroke-width="1.5"><ellipse cx="37" cy="109" rx="14" ry="12"/><ellipse cx="92" cy="109" rx="14" ry="12"/></g>
+      <path fill="#fff1d1" d="M29 110a8 6 0 1 1 16 0a8 6 0 1 1-16 0M84 110a8 6 0 1 1 16 0a8 6 0 1 1-16 0"/>
+      <path fill="#159383" d="M32 56q29 15 65-1l-1 15q-24 15-64 0Z"/>
+      <path fill="#ff8b39" d="M32 64q28 13 65-2l-1 6q-24 13-64 0Z"/>
+      ${cara}
+      ${toca ? guitarra : `<g transform="translate(38 69) scale(1.12)">${motivos[vista]}</g>
+      <path fill="#f2b284" d="M36 75q-16 20 4 24t6-15Zm55 0q16 20-4 24t-6-15Z"/>
+      <g fill="#ffe1b8"><circle cx="44" cy="91" r="8"/><circle cx="83" cy="91" r="8"/></g>`}
+    </g>
+    <path fill="#ffd178" d="M15 49l2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm110-41 1.5 4.5 5 2-5 1.5-1.5 5-2-5-5-1.5 5-2Z"/>
+    </svg>`;
+}
+
+// El horizonte queda detrás de la pieza, al margen de sus coordenadas
+// táctiles. Un único camino por hilera de pinos.
+export function fondoGaleria() {
+  const pinos = (n, base, alto) => Array.from({length:n},(_,i)=>{
+    const x = Math.round(540*i/(n-1)), y = Math.round(base + 28*Math.sin(Math.PI*i/(n-1)));
+    const h = Math.round(alto*(.48 + ((i*7)%11)/18)), w = Math.round(h*.26);
+    return `M${x} ${y-h}l${w} ${h}h-${w*2}Z`;
+  }).join('');
+  return `<svg class="dh-horizonte" viewBox="0 0 540 450" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path fill="#ffe2a1" opacity=".86" d="M42 46l1.5 6L49 54l-5.5 1.7L42 62l-2-6.3-6-1.7 6-2Zm468 49 1.6 5 5 2-5 1.4-1.6 5-1.5-5-5-1.4 5-2Zm-40-62 1 3 3 1-3 1-1 4-1-4-3-1 3-1ZM73 157l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>
+    <path stroke="#fff1c7" stroke-width="2.5" stroke-linecap="round" opacity=".54" d="M25 103h.1M93 39h.1M77 73h.1M30 191h.1M473 82h.1M511 50h.1M457 138h.1M501 176h.1M52 145h.1"/>
+    <path fill="#98c9bd" opacity=".17" d="M0 287l48-61 15 21 11-9 53 76 95-59 93 50 80-48 24 9 54-48 18 23 9-7 40 45v171H0Z"/>
+    <path fill="#d9eedc" opacity=".35" d="m26 254 22-28 15 21-15-9-1 8-6-3Zm423-15 24-21 18 23-18-12-4 9-6-4Z"/>
+    <path fill="#062433" opacity=".31" d="M0 293q31-2 74 29 84-23 149-1 84 40 178-4 41-22 68-18l71-46v197H0Z"/>
+    <path fill="#94ccb6" opacity=".17" d="M0 364q270 58 540 0v86H0Z${pinos(51,366,42)}"/>
+    <path fill="#011825" opacity=".51" d="M0 399q270 64 540 0v51H0Z${pinos(36,404,70)}"/>
+    <path fill="#fbd68b" opacity=".72" d="m38 325 1 4 4 1-4 1-1 4-1-4-4-1 4-1Zm457 31 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
+  </svg>`;
+}

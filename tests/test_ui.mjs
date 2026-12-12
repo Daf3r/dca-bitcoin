@@ -2439,8 +2439,8 @@ try {
         const r = u.getBBox();
         return r.width > 0 && r.height > 0 ? u.getAttribute('href') : null;
       }));
-      eq(trazos, ['cordillera', 'columnas', 'bitacora', 'flujos', 'sumar', 'traslado', 'externo', 'rayo', 'copiar', 'campana', 'lapiz', 'sube', 'baja', 'zopilote', 'bocina', 'libro', 'reproducir', 'pausa', 'campanario'].map((n) => `#i-${n}`), 'guía: los 19 símbolos tienen trazos visibles, incluidos los cinco de navegación');
-      ok(ic.iconos.length === 19 && ic.iconos.every(Boolean) && ic.avatares === 8 && ic.medallas === 4 && ic.ilus === 3, 'guía: muestra los 19 iconos, los avatares, las medallas y las ilustraciones');
+      eq(trazos, ['cordillera', 'columnas', 'bitacora', 'flujos', 'sumar', 'traslado', 'externo', 'rayo', 'copiar', 'campana', 'lapiz', 'sube', 'baja', 'zopilote', 'bocina', 'libro', 'reproducir', 'pausa', 'campanario', 'cima-alcanzada'].map((n) => `#i-${n}`), 'guía: los 20 símbolos tienen trazos visibles, incluida la bandera del campamento');
+      ok(ic.iconos.length === 20 && ic.iconos.every(Boolean) && ic.avatares === 8 && ic.medallas === 4 && ic.ilus === 3, 'guía: muestra los 20 iconos, los avatares, las medallas y las ilustraciones');
       for (const w of [320, 768, 1280]) {
         await g.p.setViewportSize({ width: w, height: 800 });
         await g.p.waitForTimeout(200);
@@ -8823,6 +8823,7 @@ try {
       ['.v-capa-camina .v-zancada', 'vo-apoya', '0.4s'], ['.v-capa-camina :is(.v-paso-i', 'vo-paso', '0.8s'], ['.v-capa-camina .v-paso-pedal', 'vo-paso', '0.8s'],
       ['.lago-luz', 'sol-en-agua', '6s'], ['.v-espigas', 'viento-milpa', '9s'], ['.brisa i', 'vuelo-breve', '1.6s'],
       ['.rayos', 'luz-de-paso', '16s'], ['[data-aparece]', 'pagina-llega', '0.42s'], ['.oso-ilu:not(.osito) .oso-ojos', 'oso-parpadea', '8.32s'],
+      ['#m-refugio-bajo.abierto .humo-refugio', 'humo-refugio', '4.16s'],
       ['.tr-humo', 'tr-chimenea', '4.98s'], ['.tr-nubes', 'tr-brisa', '22s'], ['.tr-ondas', 'tr-brisa', '4.62s'],
       ['.tr-llovizna', 'tr-gotas', '1.6s'], ['.tr-bote', 'tr-navega', '27.2s'], ['.tr-pagina', 'tr-hoja', '6s'],
       ['.tr-fuego', 'tr-llama', '1.008s'], ['.tr-chispas', 'tr-chimenea', '1.84s'], ['.tr-paraguas', 'tr-cubrir', '4.2s'],

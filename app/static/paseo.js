@@ -1,4 +1,5 @@
 import { $, S } from './estado.js';
+import { alCambiarVoces, callar, leer, vozEspanol } from './escuchar.js';
 import { mesesDelLibro } from './lib.js';
 import { calle, repartoDelDia } from './arte-paseo.js';
 import { resumenTiempo } from './tiempo.js';
@@ -73,7 +74,41 @@ function ilustrar(conservar = false) {
   paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id, turno);
 }
 
+// 109 · Leer una foto del momento. El cambio de turno nunca inicia la voz.
+const guia = $('pu-escuchar');
+let narrando = false;
+function disponible() { guia.hidden = !vozEspanol(); }
+function detenerGuia() { if (narrando) callar(); }
+function silencio() {
+  narrando = false;
+  guia.textContent = 'Escuchar';
+  guia.setAttribute('aria-pressed', 'false');
+}
+guia.addEventListener('click', () => {
+  if (narrando) { detenerGuia(); return; }
+  if (!ventana.open || document.hidden) return;
+  const relato = [$('pu-titulo').textContent, $('pu-texto').textContent];
+  if (indice === 0) {
+    const fiesta = fiestaDePlaza();
+    if (fiesta) relato.push('En la plaza se celebra ' + fiesta.titulo + '.');
+  }
+  if (indice === 3) relato[1] = 'La familia recibe el correo en casa. En el patio espera ' + (opciones.amigo === 'perro' ? 'el perro.' : 'el gato.');
+  narrando = leer(relato, { alTerminar: silencio });
+  if (narrando) {
+    guia.textContent = 'Detener';
+    guia.setAttribute('aria-pressed', 'true');
+  }
+});
+alCambiarVoces(disponible);
+disponible();
+ventana.addEventListener('click', e => {
+  if (e.target.closest('button[aria-haspopup="dialog"]')) detenerGuia();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) detenerGuia(); });
+window.addEventListener('pagehide', detenerGuia);
+
 function visitar(i) {
+  detenerGuia();
   indice = (i + lugares.length) % lugares.length;
   const enCasa = indice === 3;
   if (enCasa && $('pu-recorrido').contains(document.activeElement)) lugares[indice].focus({ preventScroll: true });
@@ -127,6 +162,7 @@ lugares.forEach((b, i) => b.addEventListener('click', () => visitar(i)));
 $('pu-cerrar').addEventListener('click', () => ventana.close());
 ventana.addEventListener('close', () => {
   if (ventana.open) return;
+  detenerGuia();
   reloj.disconnect();
   paisaje.replaceChildren();
 });
