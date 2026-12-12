@@ -1,6 +1,6 @@
 # Quinta expedición · Recuerdos y controles del valle
 
-12 de diciembre de 2026 · **7 de 8 campamentos implementados.** La [cuarta](cuarta-expedicion.md) está en el [PR 157](https://github.com/Daf3r/dca-bitcoin/pull/157). La rama `rediseno/quinta-expedicion` parte de ese trabajo. Las cifras siguientes se obtuvieron con libros desechables y datos ficticios. El 145 y el 117 siguen abiertos para aparatos físicos.
+12 de diciembre de 2026 · **7 de 8 campamentos implementados.** La [cuarta](cuarta-expedicion.md) se integró mediante el [PR 157](https://github.com/Daf3r/dca-bitcoin/pull/157). La rama `rediseno/quinta-expedicion` parte de ese trabajo. Las cifras siguientes se obtuvieron con libros desechables y datos ficticios. El 145 y el 117 siguen abiertos para aparatos físicos.
 
 ## Lo que se puede probar
 

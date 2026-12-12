@@ -1,6 +1,6 @@
 # Cuarta expedición · De la primera huella al regreso
 
-La tercera expedición quedó integrada en `main` por el [PR 156](https://github.com/Daf3r/dca-bitcoin/pull/156). Las [12 verificaciones de la integración](https://github.com/Daf3r/dca-bitcoin/actions/runs/49027116680) pasaron. La rama `rediseno/cuarta-expedicion` partió de `f802ccb`, con el mismo contenido que `5dbd381`, y se mantiene separada.
+La tercera expedición quedó integrada en `main` por el [PR 156](https://github.com/Daf3r/dca-bitcoin/pull/156). Las [12 verificaciones de la integración](https://github.com/Daf3r/dca-bitcoin/actions/runs/49027116680) pasaron. La rama `rediseno/cuarta-expedicion` partió de `f802ccb`, con el mismo contenido que `5dbd381`. El [PR 157](https://github.com/Daf3r/dca-bitcoin/pull/157) integró la cuarta en `main`. Pasaron las [12 comprobaciones posteriores a la integración](https://github.com/Daf3r/dca-bitcoin/actions/runs/49034927609) tras repetir Lighthouse.
 
 **12 de diciembre de 2026 · 16 de 17 campamentos implementados.** A las ocho propuestas de la [segunda expedición](segunda-expedicion.md) y las ocho de la [tercera](tercera-expedicion.md) se sumó el 137, dedicado a Historia. El 117 reúne las pruebas físicas pendientes, incluidas las que completan la medición de los campamentos 128, 131 y 136. La emulación cubre los flujos de uso y permite detectar problemas de diseño y regresiones. No acredita la fluidez de un aparato físico.
 
