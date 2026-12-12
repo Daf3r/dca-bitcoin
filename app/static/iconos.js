@@ -30,8 +30,20 @@ const ILU = {
 };
 export const ilustracion = (nombre) => `<svg class="ilu" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${ILU[nombre] ?? ''}</svg>`;
 
-// Medallas de constancia (idea 38): un disco con cinta y el número dentro. `ganada` la pinta con color; sin ganar es solo el contorno.
+// Dos insignias de esmalte. El pico identifica las compras y los dos
+// abetos el tiempo. Los relieves comparten el SVG con la cifra legible.
 export function medalla({ tipo, valor, ganada }) {
   const txt = tipo === 'compras' ? String(valor) : valor < 12 ? `${valor}m` : `${valor / 12}a`;
-  return `<svg class="med ${tipo}${ganada ? '' : ' bloq'}" viewBox="0 0 64 76" aria-hidden="true" focusable="false"><path class="med-cinta" d="M20 48 12 72l11-5 7 8 4-26z"/><path class="med-cinta" d="M44 48l8 24-11-5-7 8-4-26z"/><circle class="med-disco" cx="32" cy="29" r="24"/><circle class="med-aro" cx="32" cy="29" r="19"/><text class="med-n${txt.length >= 4 ? ' m4' : ''}" x="32" y="35.5" text-anchor="middle">${txt}</text></svg>`;
+  const grabado = tipo === 'compras'
+    ? 'M17 24L26 14 29 18 35 10 47 24 36 19 35 16 31 22 26 19Z'
+    : 'M16 23L23 15H20L26 8 32 15H29L35 23H28V25H24V23ZM33 22L38 17H36L41 11 46 17H44L49 22H43V24H39V22Z';
+  return `<svg class="med ${tipo}${ganada ? '' : ' bloq'}" viewBox="0 0 64 76" aria-hidden="true" focusable="false">
+    <path class="med-cinta" d="M18 44L7 71 19 67 26 75 34 48ZM46 44L57 71 45 67 38 75 30 48Z"/>
+    <path class="med-franja" d="M16 54L10 69 13 68 19 54ZM48 54L54 69 51 68 45 54Z"/>
+    <path class="med-disco" d="M32 2L45 5 55 13 60 25 59 39 51 51 39 58 25 58 13 51 5 39 4 25 9 13 19 5Z"/>
+    <path class="med-brillo" d="M6 26L11 14 20 7 32 4 44 7 51 13 56 21 45 15 31 13 17 20Z"/>
+    <circle class="med-aro" cx="32" cy="30" r="23"/>
+    <path class="med-grabado" d="${grabado}M25 45H29L32 43 35 45H39L32 49Z"/>
+    <text class="med-n${txt.length >= 4 ? ' m4' : ''}" x="32" y="40" text-anchor="middle">${txt}</text>
+  </svg>`;
 }

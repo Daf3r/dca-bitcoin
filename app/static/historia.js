@@ -1,6 +1,7 @@
-import { aniosTronco, bosqueDelAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
+import { aniosTronco, bosqueDelAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
 import { constelacion, estratos, manta, mantaPrimer, partitura as dibujarPartitura, torre, tronco } from './arte-historia.js';
-import { postal } from './arte-postal.js';
+import { claroDelBosque, postal } from './arte-postal.js';
+import { abrirCarta } from './capsulas.js';
 import { certificado, lacre, selloSemana } from './arte-sellos.js';
 import { tocarPasos } from './sonido.js';
 import { ico, medalla } from './iconos.js';
@@ -249,6 +250,7 @@ $('dh-pas-mas').addEventListener('click', () => { pasVisibles += PAS_PASO; dibuj
 /** Un nombre para lo que se pintó, para no rehacer la historia (y perder lo que se está leyendo) en cada refresco del precio. */
 let firmaHistoria = null, comprasPintadas = null;
 const firmaDe = () => `${R.items.length}:${R.sats}:${R.items.at(-1)?.id ?? 0}:${R.nCompras}:${R.racha}:${S.mensajes.map((m) => `${m.hito}${m.sellado ? 's' : (m.texto ?? '').length}`).join(',')}`
+  + `:${S.capsulas.filter((c) => c.abierta && c.texto).map((c) => `${c.id}.${c.abierta_ts}`).join(',')}`
   + `:${(S.firmas ?? []).map((f) => `${f.id}.${f.editado ?? f.creado}`).join(',')}`
   + `:${vozLibro() ? 'libro' : 'yo'}`; // si la cuenta llega después, se repinta con la voz que toca (campamento 20)
 /** Pinta «Tu historia» solo si cambió algo desde la última vez (o si no se había pintado). La llaman `pintar()` y las pestañas. */
@@ -266,10 +268,55 @@ export function refrescarHistoria({ forzar = false } = {}) {
 /** Las medallas del Resumen: las tres más recientes ya ganadas y, apagada, la siguiente (sin «te faltan»: es un reconocimiento,
  *  no una presión). Una rejilla visible que se envuelve, nada que haya que deslizar; el resto, con «Ver todas mis medallas». */
 const MED_RESUMEN = 3;
+function insignia(m, pendiente) {
+  const li = nodo('li', `medalla ${m.ganada ? 'ganada' : 'bloq'}`);
+  const ficha = m.ganada ? nodo('button', 'med-abrir') : li;
+  if (m.ganada) {
+    li.append(ficha);
+    ficha.type = 'button';
+    ficha.dataset.medalla = m.clave;
+    ficha.setAttribute('aria-haspopup', 'dialog');
+    ficha.addEventListener('click', () => abrirInsignia(m, ficha));
+  }
+  ficha.insertAdjacentHTML('beforeend', medalla(m));
+  ficha.append(nodo('b', null, m.titulo), nodo('small', null, m.ganada ? fechaLarga(m.fecha) : pendiente));
+  return li;
+}
+
+const dialogoMedalla = $('d-medalla');
+function abrirInsignia(m, boton) {
+  const dia = m.fecha, saldo = entero(satsEn(R.items, dia));
+  const compras = R.items.filter((c) => c.tipo !== 'venta' && c.fecha <= dia);
+  const motivo = m.tipo === 'compras'
+    ? `La compra número ${m.valor} sumó ${entero(compras[m.valor - 1].sats)} sats.`
+    : `Desde la primera compra, el ${fechaLarga(compras[0].fecha)}, el libro reunió ${entero(compras.length)} ${compras.length === 1 ? 'compra' : 'compras'}.`;
+  $('med-cielo').innerHTML = claroDelBosque() + medalla(m) + pose(m.tipo === 'compras' ? 'celebra' : 'saludan', { tam: 96, plantar: false });
+  $('med-t').textContent = m.titulo;
+  $('med-dia').textContent = fechaHablada(dia);
+  $('med-recuerdo').textContent = `${motivo} ${dia === hoyISO() ? 'El saldo de hoy es de' : 'Ese día cerró con'} ${saldo} sats.`;
+  const ver = $('med-ver');
+  ver.hidden = !hayPelicula();
+  ver.onclick = () => {
+    dialogoMedalla.close();
+    abrirPelicula({ fecha: dia, desde: boton });
+  };
+  dialogoMedalla.showModal();
+}
+$('med-ok').addEventListener('click', () => dialogoMedalla.close());
+dialogoMedalla.addEventListener('close', () => {
+  $('med-cielo').replaceChildren();
+  $('med-ver').onclick = null;
+});
+
+let medallasEnResumen = '';
 export function pintarMedallasResumen() {
   const caja = $('res-medallas'), lista = $('res-med-lista');
   const ms = R?.items && R.nCompras ? medallas(R) : [];
   const ganadas = ms.filter((m) => m.ganada).sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
+  // Una actualización de precio conserva el botón que tiene el foco.
+  const firma = `${vozLibro()}-${ms.map((m) => `${m.clave}.${m.fecha ?? m.falta}`).join(',')}`;
+  if (firma === medallasEnResumen) return;
+  medallasEnResumen = firma;
   caja.hidden = !ganadas.length;
   lista.textContent = '';
   if (!ganadas.length) return;
@@ -278,11 +325,7 @@ export function pintarMedallasResumen() {
     : ganadas.length > MED_RESUMEN ? `${ya} ${ganadas.length} medallas. Aquí, las más recientes.` : `${ya} ${ganadas.length} medallas.`;
   const siguiente = ms.find((m) => !m.ganada && m.tipo === 'compras') ?? ms.find((m) => !m.ganada);
   for (const m of [...ganadas.slice(0, MED_RESUMEN), ...(siguiente ? [siguiente] : [])]) {
-    const li = nodo('li', `medalla ${m.ganada ? 'ganada' : 'bloq'}`);
-    li.insertAdjacentHTML('beforeend', medalla(m));
-    li.append(nodo('b', null, m.titulo));
-    li.append(nodo('small', null, m.ganada ? fechaLarga(m.fecha) : 'La siguiente'));
-    lista.append(li);
+    lista.append(insignia(m, 'La siguiente'));
   }
 }
 
@@ -515,6 +558,41 @@ function pintarCifras(primera, ganadas, nSellos) {
   $('dh-c-sellos').textContent = nSellos ? `y ${entero(nSellos)} ${nSellos === 1 ? 'sello' : 'sellos'} de lacre` : '';
 }
 
+const familias = [
+  ['camino', 'Etapas', ['primera', 'hito', 'etapa', 'pasos', 'paso']],
+  ['constancia', 'Constancia', ['constancia', 'racha']],
+  ['extra', 'Compras extra', ['extra']],
+  ['carta', 'Cartas abiertas', ['carta']],
+];
+const filtroMomentos = $('dh-momentos');
+function filtrarMomentos() {
+  const grupos = familias.find(([id]) => id === filtroMomentos.value)?.[2];
+  let n = 0, anio = '';
+  for (const li of $('dh-linea').children) {
+    if (li.classList.contains('h-mas')) {
+      li.hidden = Boolean(grupos && !grupos.includes('extra'));
+      continue;
+    }
+    li.hidden = Boolean(grupos && !grupos.includes(li.dataset.clase));
+    if (li.hidden) continue;
+    li.toggleAttribute('data-inicio', li.dataset.anio !== anio);
+    anio = li.dataset.anio;
+    n++;
+  }
+  $('dh-encontrados').textContent = `${n} ${n === 1 ? 'momento' : 'momentos'}`;
+}
+filtroMomentos.addEventListener('change', filtrarMomentos);
+
+function prepararMomentos(eventos) {
+  const anterior = filtroMomentos.value;
+  const tipos = new Set(eventos.map((e) => e.clase));
+  const opciones = familias.filter(([, , clases]) => clases.some((c) => tipos.has(c)));
+  $('dh-filtros').hidden = opciones.length < 2;
+  filtroMomentos.replaceChildren(new Option('Todo el camino', ''), ...opciones.map(([id, texto]) => new Option(texto, id)));
+  if (opciones.length > 1 && opciones.some(([id]) => id === anterior)) filtroMomentos.value = anterior;
+  filtrarMomentos();
+}
+
 export function pintarHistoria() {
   const lista = $('dh-linea'), med = $('dh-medallas');
   lista.textContent = '';
@@ -522,7 +600,7 @@ export function pintarHistoria() {
   $('dh-vacio').hidden = R.nCompras > 0;
   if (!R.nCompras) $('dh-vacio').innerHTML = `${pose('mochila', { cumple: cumpleDeHoy() })}${vozLibro() ? 'La historia del libro empieza con su primera compra.' : 'Tu historia empieza con tu primera compra.'}`;
   $('dh-cuerpo').hidden = !R.nCompras;
-  if (!R.nCompras) { abrirAlbum([]); pintarCordillera([]); return; }
+  if (!R.nCompras) { abrirAlbum([]); pintarCordillera([]); prepararMomentos([]); return; }
   seleccion = null;
   pintarObjeto();
   requestAnimationFrame(centrarVista);
@@ -535,10 +613,8 @@ export function pintarHistoria() {
   const ms = medallas(R), ganadas = ms.filter((m) => m.ganada).length;
   cuenta('medallas', ganadas ? `${ganadas} ${ganadas === 1 ? 'ganada' : 'ganadas'}` : 'aún ninguna');
   for (const m of ms) {
-    const li = nodo('li', `medalla ${m.ganada ? 'ganada' : 'bloq'}`);
-    li.insertAdjacentHTML('beforeend', medalla(m));
-    li.append(nodo('b', null, m.titulo), nodo('small', null, m.ganada ? fechaLarga(m.fecha) : `Próxima: ${vozLibro() ? '' : 'te '}${m.falta === 1 ? 'falta' : 'faltan'} ${m.falta} ${m.tipo === 'compras' ? (m.falta === 1 ? 'compra' : 'compras') : (m.falta === 1 ? 'mes' : 'meses')}`));
-    med.append(li);
+    const unidad = m.tipo === 'compras' ? (m.falta === 1 ? 'compra' : 'compras') : (m.falta === 1 ? 'mes' : 'meses');
+    med.append(insignia(m, `Próxima: ${vozLibro() ? '' : 'te '}${m.falta === 1 ? 'falta' : 'faltan'} ${m.falta} ${unidad}`));
   }
   // Sellos de lacre (13B): uno por cada etapa que ya cruzaste.
   const ss = sellos(R), caja = $('dh-sellos');
@@ -555,11 +631,13 @@ export function pintarHistoria() {
     caja.append(li);
   }
   pintarPasaporte();
-  const { eventos, extrasOcultas } = historia(R, undefined, { libro: vozLibro() });
+  const { eventos, extrasOcultas } = historia(R, undefined, { libro: vozLibro(), cartas: S.capsulas });
   pintarCifras(eventos.find((e) => e.clase === 'primera')?.fecha, ganadas, ss.length);
   cuenta('linea', `${eventos.length} ${eventos.length === 1 ? 'momento' : 'momentos'}`);
   for (const e of eventos) {
     const li = nodo('li', `h-ev h-${e.clase}`);
+    li.dataset.clase = e.clase;
+    li.dataset.anio = e.fecha.slice(0, 4);
     const t = nodo('time', null, fechaLarga(e.fecha));
     t.dateTime = e.fecha;
     const cuerpo = nodo('div');
@@ -588,6 +666,13 @@ export function pintarHistoria() {
     tit.append(document.createTextNode(e.titulo));
     cuerpo.append(tit);
     if (e.detalle) cuerpo.append(nodo('p', null, e.detalle));
+    if (e.clase === 'carta') {
+      const leer = nodo('button', 'enlace h-leer', 'Leer la carta');
+      leer.type = 'button';
+      leer.append(nodo('span', 'sr', ` abierta el ${fechaLarga(e.fecha)}`));
+      leer.addEventListener('click', () => abrirCarta(e.carta));
+      cuerpo.append(leer);
+    }
     const msg = e.clase === 'hito' ? S.mensajes.find((x) => x.hito === e.m && !x.sellado)?.texto : null;
     if (msg) cuerpo.append(nodo('p', 'h-msg', `«${msg}»`)); // la frase que dejó el dueño en esa bandera (15A)
     // El libro de cumbre de ese campamento (19): quién firmó y el botón para abrirlo. Aquí siguen a mano los campamentos de abajo, que la
@@ -604,4 +689,5 @@ export function pintarHistoria() {
     lista.append(li);
   }
   if (extrasOcultas) lista.insertBefore(nodo('li', 'h-mas', `Y ${extrasOcultas} compras extra más, más antiguas.`), lista.lastElementChild);
+  prepararMomentos(eventos);
 }

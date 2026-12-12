@@ -1944,18 +1944,40 @@ html[data-entrada="clave"] .pag-login .campo .banderin { fill: var(--naranja); o
 .medalla small { font-size: 0.75rem; line-height: 1.25; color: var(--txt2); }
 .medalla.bloq .med { opacity: 0.8; } /* solo el dibujo: el texto conserva su contraste */
 .med { width: 56px; height: 66px; }
-.med-cinta { fill: var(--s3); }
-.med-disco { fill: var(--s2); stroke: var(--s3); stroke-width: 2; }
-.med-aro { fill: none; stroke: var(--s3); stroke-width: 1.5; stroke-dasharray: 3 3; }
-.med-n { fill: var(--txt2); font: 700 17px var(--sans); }
-.med-n.m4 { font-size: 13px; }
-.med.compras:not(.bloq) .med-disco { fill: var(--naranja); stroke: var(--naranja-txt); }
-.med.compras:not(.bloq) .med-cinta { fill: var(--naranja-txt); }
-.med.tiempo:not(.bloq) .med-disco { fill: #d9b44a; stroke: #f3d98a; }
-.med.tiempo:not(.bloq) .med-cinta { fill: #b08a22; }
-.med:not(.bloq) .med-aro { stroke: var(--naranja-osc); stroke-dasharray: none; opacity: 0.55; }
-.med:not(.bloq) .med-n { fill: var(--naranja-osc); }
-:root[data-tema="claro"] .med.tiempo:not(.bloq) .med-n { fill: #3a2a05; }
+.med {
+  --med-oro: #d78827; --med-fondo: #ffe19a; --med-oscuro: #693b1b;
+  --med-lazo: #a53a30; --med-luz: #fffbda;
+}
+.med.tiempo {
+  --med-oro: #6aa696; --med-fondo: #ace8d0; --med-oscuro: #093c46;
+  --med-lazo: #287370; --med-luz: #ebfff9;
+}
+.med.bloq {
+  --med-oro: var(--s3); --med-fondo: var(--s2); --med-oscuro: var(--txt2);
+  --med-lazo: var(--s3); --med-luz: var(--s1);
+}
+.med-cinta { fill: var(--med-lazo); }
+.med-franja { fill: var(--med-fondo); }
+.med-disco { fill: var(--med-fondo); stroke: var(--med-oro); stroke-width: 2; }
+.med-brillo { fill: var(--med-luz); opacity: 0.82; }
+.med-aro { fill: none; stroke: var(--med-oro); stroke-width: 1.6; }
+.med.bloq .med-aro { stroke-dasharray: 3 3; }
+.med-grabado { fill: var(--med-oscuro); opacity: 0.76; }
+.med-n { fill: var(--med-oscuro); font: 760 17px var(--sans); font-variant-numeric: lining-nums; }
+.med-n.m4 { font-size: 14px; }
+#dh-medallas .medalla { gap: 5px; overflow-wrap: anywhere; padding-block: 6px; }
+#dh-medallas .med { width: min(100%, 74px); height: 88px; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] .dh-sec[open] .medalla.ganada .med { animation: dh-prender 0.6s ease-out backwards; transform-origin: 50% 12%; }
+  .dh-sec[open] .medalla.ganada:nth-child(2n) .med { animation-delay: 0.09s; }
+  .dh-sec[open] .medalla.ganada:nth-child(3n) .med { animation-delay: 0.18s; }
+}
+@keyframes dh-prender {
+  0% { transform: translateY(-4px) rotate(-9deg); }
+  58% { transform: rotate(5deg); }
+  83% { transform: rotate(-2deg); }
+  100% { transform: rotate(0); }
+}
 /* Línea de tiempo vertical: lo más viejo arriba, «Hoy» al final. */
 .historia { position: relative; margin: 0; padding: 0 0 0 22px; list-style: none; }
 .historia::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: var(--s3); }
@@ -2852,9 +2874,9 @@ html[data-pestanas] .indice { display: none; }
   .historia-pg .dh-vistas button { font-size: 0.875rem; }
   /* Línea: medallas, sellos y pasaporte a la izquierda; «Cómo llegaste hasta aquí» a la derecha. */
   /* (Campamento 20) Las secciones plegadas: medallas, sellos y pasaporte a la izquierda; «Cómo llegaste hasta aquí» a la derecha. */
-  .historia-pg #dh-v-linea:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-auto-rows: auto; column-gap: 28px; align-items: start; }
+  .historia-pg #dh-v-linea:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: repeat(3, max-content) 1fr; column-gap: 28px; align-items: start; }
   .historia-pg #dh-v-linea > * { grid-column: 1; }
-  .historia-pg #dh-v-linea > #dh-sec-linea { grid-column: 2; grid-row: 1 / span 3; }
+  .historia-pg #dh-v-linea > #dh-sec-linea { grid-column: 2; grid-row: 1 / -1; }
   /* Dibujos: el lienzo a la izquierda, lo que dice a la derecha. */
   .historia-pg .dh-objeto:not([hidden]) { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); column-gap: 40px; align-items: start; }
   .historia-pg .dh-objeto > * { grid-column: 2; }
@@ -6769,4 +6791,77 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
 @media (forced-colors: active) {
   #dh-pinos button[aria-pressed="true"] { outline: 2px solid Highlight; }
   #dh-pinos button:enabled i::before { background: ButtonText; forced-color-adjust: none; }
+}
+
+/* 84 · Reunir los recuerdos por tema conserva el orden de cada día. */
+#dh-filtros {
+  display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; margin-block: 6px 18px;
+  color: var(--txt2); font-size: 0.875rem;
+}
+#dh-filtros label { font-weight: 650; color: var(--txt); }
+#dh-momentos {
+  color: var(--txt); background-color: var(--s1); border-radius: 12px; border: 1px solid var(--txt3);
+  flex: 1 1 auto; font: 560 1rem var(--sans); min-height: var(--toque); min-width: 0; max-width: 100%; padding-inline: 10px;
+}
+#dh-momentos:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 3px; }
+#dh-linea { container-type: inline-size; }
+#dh-linea .h-ev { grid-template-columns: 5.6rem minmax(0, 1fr); padding: 8px 0 14px; overflow-wrap: anywhere; }
+#dh-linea .h-ev::before { top: 11px; }
+#dh-linea .h-ev[data-inicio]::before { outline: 3px solid var(--s1); box-shadow: 0 0 0 4px var(--naranja-txt); }
+#dh-linea .h-ev[data-inicio] > time { color: var(--naranja-txt); font-weight: 680; }
+#dh-linea .h-ev > div { min-width: 0; }
+#dh-linea .h-ev strong { font-size: 1rem; }
+#dh-linea .h-ev .h-ver { margin: 0; }
+#dh-encontrados { font-variant-numeric: tabular-nums; }
+@container (max-width: 26rem) {
+  #dh-filtros { gap: 5px 12px; }
+  #dh-momentos { order: 1; flex-basis: 100%; }
+  #dh-encontrados { margin-left: auto; }
+}
+#dh-linea .h-carta > div { padding: 10px 14px 0; border-radius: 3px 14px 14px 3px; background: var(--s2); border-left: 3px solid #b97638; }
+#dh-linea .h-carta::before { background: #cc905a; border-color: #854634; }
+#dh-linea .h-carta strong { display: block; font: 620 1.1rem/1.3 var(--serif); }
+@container (max-width: 24rem) {
+  #dh-linea .h-ev { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+}
+
+/* Una insignia ganada abre su jornada en Historia y Resumen. */
+.med-abrir {
+  display: grid; width: 100%; justify-items: center; align-content: start; gap: inherit;
+  font: inherit; color: var(--txt); cursor: pointer; border: 0; border-radius: 12px;
+  padding: 0; background: transparent; text-align: center; overflow-wrap: anywhere;
+}
+.med-abrir b { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--naranja); }
+.med-abrir:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 3px; }
+@media (hover: hover) {
+  .med-abrir:hover { background: color-mix(in srgb, var(--naranja) 10%, transparent); }
+}
+#d-medalla { width: min(26rem, calc(100vw - 28px)); padding: 0; overflow-wrap: anywhere; }
+.med-cielo {
+  position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center;
+  gap: 10px; padding: 23px 10px 13px; min-height: 150px; overflow: hidden;
+  background: linear-gradient(#62b5ca, #ffdda0 62%);
+}
+.med-sierra { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.med-cielo .med { height: auto; width: min(35%, 123px); filter: drop-shadow(0 4px 3px #35250755); }
+.med-cielo .oso-ilu { max-width: 48%; height: auto; position: relative; top: 8px; }
+.med-detalle { padding: 20px 24px; text-align: center; }
+#med-dia { margin: 0 0 4px; color: var(--naranja-txt); font: 670 0.8rem var(--sans); letter-spacing: 0.07em; text-transform: uppercase; }
+#med-t { margin: 0; font: 650 1.9rem/1.15 var(--serif); }
+#med-recuerdo { line-height: 1.45; }
+.med-bot { display: flex; justify-content: center; gap: 8px 20px; flex-wrap: wrap; }
+#med-ver .ico { flex: none; width: 18px; height: 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] #d-medalla[open] .med { animation: med-subir 0.72s ease-out backwards; }
+  html[data-efectos="todos"] #d-medalla[open] .oso-ilu { animation: med-saludo 0.64s 0.22s ease-out backwards; }
+}
+@keyframes med-subir {
+  0% { transform: translateY(-85%) rotate(-17deg); opacity: 0; }
+  55% { transform: translateY(5%) rotate(6deg); }
+  82% { transform: translateY(-2%) rotate(-2deg); }
+}
+@keyframes med-saludo {
+  0%, 100% { transform: none; }
+  40% { transform: translateY(-12px) rotate(-5deg); }
+  73% { transform: translateY(2px); }
 }

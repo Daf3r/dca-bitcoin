@@ -667,6 +667,11 @@
         </details>
         <details class="dh-sec" id="dh-sec-linea" data-sec="linea">
           <summary><h3 class="dh-sec-t" data-libro="Cómo llegó el libro hasta aquí">Cómo llegaste hasta aquí</h3> <span class="dh-n" id="dh-n-linea"></span></summary>
+          <div id="dh-filtros" hidden>
+            <label for="dh-momentos">Mostrar</label>
+            <select id="dh-momentos"></select>
+            <span id="dh-encontrados" role="status"></span>
+          </div>
           <ol class="historia" id="dh-linea"></ol>
         </details>
       </div>
@@ -1058,6 +1063,19 @@
   <!-- (Campamento 69) El historial: las novedades de antes, plegadas (las cinco anteriores). -->
   <details class="cam-antes" id="cam-antes"><summary>Novedades anteriores</summary><div id="cam-antes-c"></div></details>
   <div class="d-bot cam-bot"><button type="button" class="enlace" id="cam-oir" aria-pressed="false" hidden>Escuchar</button><button type="button" id="cam-ok" autofocus>Entendido</button></div>
+</dialog>
+
+<dialog id="d-medalla" aria-labelledby="med-t" aria-describedby="med-dia med-recuerdo">
+  <div class="med-cielo" id="med-cielo" aria-hidden="true"></div>
+  <div class="med-detalle">
+    <p id="med-dia"></p>
+    <h2 id="med-t"></h2>
+    <p id="med-recuerdo"></p>
+    <div class="med-bot">
+      <button class="secundario" type="button" id="med-ver"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reproducir"/></svg>Ver ese día</button>
+      <button class="enlace" type="button" id="med-ok" autofocus>Cerrar</button>
+    </div>
+  </div>
 </dialog>
 
 <dialog id="d-cert" class="d-cert" aria-labelledby="cert-t">

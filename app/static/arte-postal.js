@@ -111,6 +111,25 @@ function escritorio() {
   <path class="po-vapor" fill="none" stroke="#fff5d8" stroke-width="3" opacity=".85" stroke-linecap="round" d="M285 163c5-8-10-12-3-21m14 22c-6-9 9-11 2-20"/>`;
 }
 
+// Un claro en la sierra para los retratos de las medallas.
+export function claroDelBosque() {
+  const pinar = arboleda(0, 400, (x) => 122 - 0.001 * (x - 197) ** 2, 31, 8, 7);
+  return `<svg class="med-sierra" viewBox="0 0 400 174" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <circle cx="179" cy="37" r="32" fill="#fffed6" opacity=".3"/><circle cx="179" cy="37" r="20" fill="#fff1ac"/>
+    <path fill="#fff5dc" d="M-8 37H97l-14-3Q71 22 58 28Q39 5 20 28L-8 29Z M260 31h160V12l-26 4q-28-14-42 6-24-6-40 4Z"/>
+    <path fill="#6494a4" d="M0 38L40 62 69 40 151 89 202 51 215 56 253 28 294 67 315 48 400 80V137H0Z"/>
+    <path fill="#356177" d="M0 78L30 55 72 96 92 79 148 100 184 78 203 84 230 61 238 66 268 41 276 47 300 28 329 54 340 52 374 82 400 60V137H0Z"/>
+    <path fill="#9cbcc6" d="M300 28L285 77 305 58 327 86 319 60 336 65 329 54Z M230 61L209 90 229 83 237 69Z"/>
+    <path fill="#fff6d8" d="M232 43L253 28 274 48 253 38 242 44 243 40Z M275 48L300 28 329 54 303 41 296 51 294 44 280 54Z M303 60L315 48 332 59 317 57 310 63Z"/>
+    <path fill="#264851" d="M0 92Q81 86 184 117T400 78V157H0Z"/>
+    <path fill="#153c42" d="${pinar} M0 82Q200 157 400 80V146H0Z"/>
+    <path fill="#5e9c6a" d="M0 109Q183 143 261 114T400 103V174H0Z"/>
+    <path fill="#277165" d="M0 135Q99 157 240 130T400 138V174H0Z"/>
+    <path fill="#173f44" d="M0 25L17 68 6 64 29 104 14 98 44 144 0 159Z M396 16L376 63 386 59 359 101 374 96 338 144 400 157 405 11Z M0 131Q173 191 400 127V174H0Z"/>
+    <path fill="#ffd16e" d="M32 125l4 4 5-3-4 12-6-4ZM46 133l5 4 3-3-1 8h-7ZM353 136l4 1 6-5-4 11h-7ZM365 118l6 6 4-4-2 11h-7ZM201 132l5 6 4-4-2 10h-6Z"/>
+  </svg>`;
+}
+
 export function postal(anio, mes) {
   const epoca = mes === 12 ? 'noche' : mes >= 9 ? 'tarde' : mes >= 5 ? 'lluvia' : 'oro';
   const [alto, medio, bajo, agua, fondo, sombra, luz] = tintas[epoca];

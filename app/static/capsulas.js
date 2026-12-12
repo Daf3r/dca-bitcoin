@@ -81,9 +81,9 @@ $('cap-lista').addEventListener('click', async (e) => {
     } catch (err) { avisar(err.message, null, true); }
   }
 });
-function abrirCarta(id) {
+export function abrirCarta(id) {
   const c = S.capsulas.find((x) => x.id === id);
-  if (!c?.texto) return;
+  if (!c?.abierta || !c.texto) return;
   const primera = !leidas().has(id);
   $('carta-de').textContent = `De ${c.autor}, escrita el ${fechaLarga(new Date((c.creado ?? 0) * 1000).toISOString().slice(0, 10))}`;
   $('carta-texto').textContent = c.texto; // con textContent: la carta es texto, nunca HTML

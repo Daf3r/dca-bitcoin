@@ -288,10 +288,18 @@ const metaTxt = (m) => (m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`);
  * Las etapas intermedias de tramos ya cerrados van juntas, un evento `pasos` por tramo (con `pasos`, `desde` y `hasta`), y
  * `etapasAgrupadas` dice cuántas son; las del tramo en curso son eventos `paso` sueltos (campamento 21).
  */
-export function historia(R, hoy = hoyISO(), { maxExtras = 8, libro = false } = {}) {
+export function historia(R, hoy = hoyISO(), { maxExtras = 8, libro = false, cartas = [] } = {}) {
   if (!R?.nCompras) return { eventos: [], extrasOcultas: 0, etapasAgrupadas: 0 };
   const ev = [];
   const compras = R.items.filter((c) => c.tipo !== 'venta');
+  // La fecha es la apertura real en El Salvador, incluso al abrir por meta
+  // y aun cuando el saldo baje después. El texto queda dentro de la carta.
+  for (const c of cartas) {
+    if (!c.abierta || !c.abierta_ts || !c.texto) continue;
+    const fecha = dfHoy.format(new Date(c.abierta_ts * 1000));
+    if (fecha > hoy) continue;
+    ev.push({ fecha, clase: 'carta', orden: 6, titulo: 'Se abrió una carta familiar', carta: c.id });
+  }
   const p = compras[0];
   // `libro`: para quien solo mira se habla del libro, no de «ti» (campamento 20).
   ev.push({ fecha: p.fecha, clase: 'primera', orden: 0, titulo: libro ? 'La primera compra' : 'Tu primera compra', detalle: `${entero(p.sats)} sats${p.precio ? ` a ${usd0(p.precio)}` : ''}` });

@@ -788,6 +788,14 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ok(Rh.mejorRacha >= 4 && Rh.mejorRachaDesde && Rh.mejorRachaHasta && Rh.mejorRachaDesde <= Rh.mejorRachaHasta, `mejor racha con fechas (${Rh.mejorRacha}: ${Rh.mejorRachaDesde} → ${Rh.mejorRachaHasta})`);
   eq(Rh.mejorRacha, 17, 'mejor racha: 17 semanas seguidas tras el salto');
   const { eventos, extrasOcultas } = historia(Rh, hoyH);
+  const cartas = [
+    { id: 7, abierta: true, abierta_ts: Date.parse('2025-06-01T05:55:00Z') / 1000, texto: 'privado' },
+    { id: 8, abierta: false, texto: 'sellada' },
+    { id: 9, abierta: true, abierta_ts: Date.parse('2025-09-01T12:00:00Z') / 1000, texto: 'futura' },
+  ];
+  const leibles = historia(Rh, hoyH, { cartas }).eventos.filter((e) => e.clase === 'carta');
+  eq(leibles.map((e) => [e.carta, e.fecha]), [[7, '2025-05-31']], '84 · apertura en El Salvador, sin cartas aún selladas o posteriores al día de la historia');
+  ok(!JSON.stringify(leibles).includes('privado'), '84 · la línea nunca incluye el texto de las cartas');
   eq(eventos[0].clase, 'primera', 'la historia empieza con la primera compra');
   eq(eventos.at(-1).clase, 'hoy', 'y acaba con hoy');
   ok(eventos.every((e, i) => i === 0 || eventos[i - 1].fecha <= e.fecha), 'los eventos van de más viejo a más nuevo');

@@ -11581,6 +11581,41 @@ try {
     };
     try {
       const { p, ctx, consola } = await abrir(ADMIN, false);
+      await p.evaluate(async () => {
+        const modulo = (nombre) => import(document.querySelector(`link[rel=modulepreload][href^="/${nombre}.js"]`).href);
+        const estado = await modulo('estado'), h = await modulo('historia');
+        estado.S.capsulas = [
+          { id: 55, abierta: true, autor: 'Prueba', creado: 1767740100, abierta_ts: 1768774500, texto: 'Carta del amanecer' },
+          { id: 56, abierta: false, autor: 'Prueba', creado: 1767740100, abre_fecha: '2028-05-20', texto: 'Aún sellada' },
+        ];
+        h.refrescarHistoria();
+        document.getElementById('dh-sec-linea').open = true;
+      });
+      await p.selectOption('#dh-momentos', 'carta');
+      eq(await p.locator('#dh-linea > li:visible').count(), 1, '84 · el filtro solo muestra cartas abiertas');
+      ok(!/Carta del amanecer|Aún sellada/.test(await p.innerText('#dh-linea')), '84 · se lee la carta solo al abrirla');
+      await p.click('#dh-linea .h-leer');
+      eq(await p.innerText('#carta-texto'), 'Carta del amanecer', '84 · se abre la carta que corresponde al recuerdo');
+      await p.click('#carta-ok');
+      await p.selectOption('#dh-momentos', 'constancia');
+      ok(await p.locator('#dh-linea > .h-constancia:visible').count() > 0 && !await p.locator('#dh-linea .h-leer').isVisible(), '84 · al cambiar de filtro solo quedan los momentos del grupo');
+      await p.selectOption('#dh-momentos', '');
+      ok(await p.locator('#dh-medallas .med-grabado').count() > 1 && await p.locator('#dh-linea > .h-primera:visible').count() === 1, '84 · la línea completa acompaña las insignias');
+      await p.locator('#dh-sec-medallas summary').click();
+      const medalla10 = p.locator('#dh-medallas [data-medalla="c10"]');
+      await medalla10.click();
+      eq(await p.textContent('#med-t'), '10 compras', '84 · la medalla abre su recuerdo');
+      ok(/número 10 sumó .+ sats.+cerró con .+ sats/.test(await p.textContent('#med-recuerdo')), '84 · se distingue el aporte del saldo al cierre de la jornada');
+      await p.click('#med-ver');
+      await p.waitForSelector('#pe-cerrar');
+      ok((await p.textContent('#pe-fecha')).includes(await medalla10.locator('small').textContent()), '84 · el día de la película coincide con el de la medalla');
+      await p.click('#pe-cerrar');
+      await p.waitForFunction(() => document.activeElement?.dataset.medalla === 'c10');
+      await p.locator('#dh-medallas [data-medalla="t6"]').click();
+      ok((await p.textContent('#med-recuerdo')).includes('Desde la primera compra'), '84 · la insignia de seis meses recuerda el inicio');
+      await p.keyboard.press('Escape');
+      eq(await p.locator('#dh-medallas .bloq button').count(), 0, '84 · las siguientes medallas no abren un día que aún no existe');
+      await p.locator('#dh-postal').scrollIntoViewIfNeeded();
       const variantes = [['2024-03-12', 1111], ['2024-03-12', 2222], ['2024-06-03', 6666], ['2024-12-21', 8888], ['2026-01-02', 12345]];
       // Solo en la memoria de esta pestaña, incluidos un día con dos compras
       // y un año sin ellas. Reutiliza el cálculo real del libro y su película.
