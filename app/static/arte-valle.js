@@ -279,6 +279,34 @@ export function sitiosLadera({ W, H = 1e4, sx, sy, izq = [], der, nv, pts = [], 
   return { quebrada, roca };
 }
 
+// Claros escalonados con pinos en el borde de cada montículo. En la
+// sierra acelerada los planos equivalentes son los pinares de sierra.js.
+function soto(cima, k) {
+  let claro = '', copa = '', cresta = '', sombra = '', cinta = '';
+  const rnd = azar(7341);
+  const fin = cima[cima.length - 1][0];
+  for (let j = 0; j < 3; j++) {
+    for (let x = -20 + j * 7; x < fin - k * 20; x += k * (40 + rnd() * 32)) {
+      const y = enX(cima, x) + k * (10 + 22 * j);
+      const r = k * (19 + 16 * rnd());
+      const p = (u, v) => [x + u * r, y + v * r];
+      const q = (u, v) => P(p(u, v));
+      claro += `M${q(-1,.26)}Q${q(-.18,-.44)} ${q(1,.14)}Q${q(.64,.29)} ${q(-1,.26)}Z`;
+      sombra += poli([p(-1,.26),p(-.18,-.065),p(-.43,.24)]);
+      cinta += `M${q(-.22,.23)}Q${q(.45,.1)} ${q(1,.14)}Q${q(.32,.16)} ${q(-.22,.23)}Z`;
+      for (let i = 0; i < 6; i++) {
+        const u = -.95 + rnd() * .83, v = .24 - .28 * (1 + u) + rnd() * .17;
+        const a = .17 + rnd() * .5;
+        copa += poli([p(u - a * .28, v), p(u, v - a), p(u + a * .26, v)]);
+        cresta += poli([p(u, v - a), p(u + a * .26, v), p(u + a * .065, v - a * .17)]);
+      }
+    }
+  }
+  return { oscuro: sombra + copa, luz: claro + cresta, cinta };
+}
+
+
+
 // ------------------------------------------------------------------------------------------------ la loma lejana (antes, el cantón)
 /**
  * La loma del valle de atrás, a la izquierda de la montaña y detrás de su falda: su cara al astro, su cara en sombra y un filo de luz.
@@ -294,7 +322,8 @@ export function canton({ x, y, k, n, H = 900 }) {
   const lomaS = poli([[xa - 44 * k, y + 20 * k], [xa - 10 * k, y + 5 * k], [x + 4 * k, y + 30 * k], [x - 22 * k, fondo], [-30, fondo], [-30, y + 46 * k]]);
   const lomaL = poli([[xb, y + 1.5 * k], [xb + 34 * k, y + 13 * k], [xb + 96 * k, y + 44 * k], [xb + 96 * k, fondo], [xb + 6 * k, fondo], [x + span * 0.6, y + 26 * k]]);
   const filo = `M${P([xa - 10 * k, y + 5 * k])}Q${P([x + span * 0.35, y - 1.5 * k])} ${P([xb, y + 1.5 * k])}`;
-  return `<g class="v-loma-lejos" aria-hidden="true"><path class="v-loma" d="${lomaBase}" fill="url(#m-v-loma)"/><path class="v-loma-s" d="${lomaS}"/><path class="v-loma-l" d="${lomaL}"/><path class="v-loma-filo" d="${filo}" stroke-width="${f1(0.9 * k)}"/></g>`;
+  const bosque = soto(cima, k);
+  return `<g class="v-loma-lejos" aria-hidden="true"><path class="v-loma" d="${lomaBase}" fill="url(#m-v-loma)"/><path class="v-loma-s" d="${lomaS}${bosque.oscuro}"/><path class="v-loma-l" d="${lomaL}${bosque.luz}"/><path class="v-loma-filo" d="${filo}${bosque.cinta}" stroke-width="${f1(0.9 * k)}"/></g>`;
 }
 
 // ------------------------------------------------------------------------------------------------ vacas y garzas (campamento 22B, idea 58)

@@ -182,11 +182,13 @@ function ferrocarril(ctx, noche, navidad) {
 
 // Altura de la vía según el espacio entre el horizonte y la falda que
 // oculta el pueblo. La boca del túnel queda junto al perfil real de la roca.
-export function trazado(W, H, horizonte, izq) {
+export function trazado(W, H, horizonte, izq, techoTexto, canton) {
   const k = Math.min(1.6, Math.max(0.5, Math.min(W / 1100, H / 700)));
   const alto = H - horizonte;
   const fraccion = W >= 1100 ? 0.51 : W >= 700 ? 0.31 : 0.16;
-  const via = horizonte + Math.max(40 * k, alto * fraccion);
+  const limite = Math.min(H - 32 * k, techoTexto + k * 56 + 6);
+  const altura = horizonte + Math.max(40 * k, alto * fraccion);
+  const via = Math.max(limite, horizonte + 12 * k, Math.min(canton - 30 * k - H * .023, altura));
   const i = Math.max(1, izq.findIndex(([, y]) => y <= via));
   const [x0, y0] = izq[i - 1], [x1, y1] = izq[i];
   const roca = x0 + (x1 - x0) * (via - y0) / (y1 - y0);
@@ -197,7 +199,7 @@ function portal(ctx, p, noche, k) {
   ctx.scale(k, k);
   // El tren se pierde tras el corte de la montaña. El arco tiene volumen
   // en el lado que mira al agua, con un farol sobre la clave.
-  curva(ctx, p[5], [[0, 99], [4, 47], [24, 27], [57, 16], [70, 4], [270, 6], [270, 164], [0, 164]]);
+  curva(ctx, p[5], [[0, 99], [4, 47], [24, 27], [57, 16], [70, 4], [94, 35], [84, 83], [100, 164], [0, 164]]);
   curva(ctx, p[0], [[4, 47], [24, 27], [57, 16], [42, 30], [29, 30]]);
   curva(ctx, p[6], [[22, 43], [64, 22], [49, 38], [87, 63], [37, 85]]);
   rect(ctx, p[0], 1, 49, 26, 33);
@@ -314,7 +316,7 @@ function habitantes({ pixi, ramas, pieza, raiz, k, noche, flor }) {
 }
 
 export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, navidad }) {
-  const { W, H, horizonte, izq } = geo;
+  const { W, H, horizonte } = geo;
   const raiz = new pixi.Container();
   raiz.y = -techo;
   const sierra = raiz.addChild(new pixi.Container());
@@ -323,7 +325,7 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
   sierra.position.set(W / 2, H / 2);
   const p = pinturas[cielo] || pinturas.dia;
   const noche = cielo === 'noche' || cielo === 'atardecer';
-  const { via, k, tunel, orilla } = trazado(W, H, horizonte, izq);
+  const { via, k, tunel, orilla } = geo.trazado;
   // La primera loma cubre por completo el agua desde vía + (35 + 20) k.
   // El margen deja sitio al viento y al redondeo de las coordenadas.
   const alto = Math.min(H - horizonte, Math.ceil(via - horizonte + 64 * k));
@@ -379,7 +381,10 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
   reflejos.y = horizonte + orilla;
   const viaducto = pieza(ancho, k * 84, (ctx) => puente(ctx, ancho, 0, k, p));
   viaducto.y = via;
-  const tren = pieza(160, 26, (ctx) => ferrocarril(ctx, noche, navidad), 2);
+  const vagones = textura(160, 26, (ctx) => ferrocarril(ctx, noche, navidad), 2);
+  vagones.noFrame = false;
+  vagones.dynamic = true;
+  const tren = sierra.addChild(new pixi.Sprite(vagones));
   tren.scale.set(k / 2);
   tren.y = via - 24.8 * k;
 
@@ -392,7 +397,7 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
   const humo = Array.from({ length: 7 }, () => sierra.addChild(new pixi.Sprite(vapor)));
   for (const nube of humo) nube.anchor.set(0.5);
 
-  const entrada = pieza(270 * k, 164 * k, (ctx) => portal(ctx, p, noche, k));
+  const entrada = pieza(100 * k, 164 * k, (ctx) => portal(ctx, p, noche, k));
   entrada.position.set(tunel, via - 70 * k);
 
   // Dos lomas delante del puente. Las ramas y las flores son deterministas.
@@ -446,7 +451,14 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     const distancia = ancho + 170 * k;
     const recorrido = (t * k * 30 + ancho * 0.29 + 46 * k) % (distancia + k * 530);
     tren.x = recorrido - 160 * k;
-    tren.visible = !silencio && recorrido < distancia;
+    // Recortar en la propia textura. Así el tren no necesita una pared opaca
+    // de su longitud que asomaría detrás del macizo en teléfonos pequeños.
+    const anchoVisible = Math.min(320, Math.round((tunel + 12 * k - tren.x) * 2 / k));
+    tren.visible = geo.hayVia && !silencio && anchoVisible > 0;
+    if (tren.visible && vagones.frame.width !== anchoVisible) {
+      vagones.frame.width = anchoVisible;
+      vagones.update();
+    }
     reflejos.x = Math.sin(t * 0.84) * 7;
     reflejos.alpha = 0.32 + Math.sin(t * 1.5) * 0.25;
     // El vapor queda en el plano de la sierra cuando el tren está en el
@@ -473,4 +485,56 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     geometry.destroy(true);
   }
   return { raiz, mover, destruir };
+}
+
+// La misma vía en el respaldo SVG. El recorte se queda en la pared del
+// túnel mientras el tren se mueve. Los vagones se agrupan por pigmento.
+export function trenDeLaSierra({ tunel, k, via }, alto) {
+  const x = Math.round(tunel / k);
+  const fondo = Math.max(65, Math.ceil((alto - via) / k) + 6);
+  let vanos = '', dovelas = '', pilotes = '', ventanillas = '', ruedas = '', pasajeros = '', focos = '';
+  const punto = (u, v, r) => `M${u-r} ${v}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 -${2*r} 0Z`;
+  for (let u = -18; u < x + 18; u += 36) {
+    vanos += `M${u} 5h36v55h-3V24a15 15 0 0 0-30 0v36h-3Z`;
+    dovelas += `M${u+2} 24a16 16 0 0 1 32 0`;
+    pilotes += `M${u-2} 5h3v55h-3ZM${u-5} 24h10v3h-10Z`;
+  }
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 4; j++) {
+      const u = i * 39 + j * 8 + 6;
+      ventanillas += `M${u-3} -15h6v6h-6Z`;
+      if ((i + j) % 3 === 0) pasajeros += punto(u, -11, 2.3) + punto(u-2, -13, 1) + punto(u+2, -13, 1);
+      focos += punto(u, -18, 1.25);
+    }
+    for (const u of [7, 29]) ruedas += punto(i*39+u, -4, 3.8);
+  }
+  for (const u of [125, 137, 149]) ruedas += punto(u, -5, 5);
+  return `<g class="via-ferrea" transform="translate(0 ${via.toFixed(1)}) scale(${k.toFixed(4)})" aria-hidden="true">
+    <defs><clipPath id="m-entrada"><path d="M-80-66H${x+12}V1H-80Z"/></clipPath></defs>
+    <path class="via-rio" d="M-60 19Q${x/2} 10 ${x+30} 16V90H-60Z"/>
+    <path class="via-destello" d="M13 27h26l-15 1ZM31 35h40l-21 1ZM60 21h43l-30 1ZM120 24h62l-23 1Z"/>
+    <path class="via-puente" d="M-30 0H${x+20}v6H-30Z${vanos}"/>
+    <path class="via-filo" d="M-30 2H${x+21}v2H-30Z${pilotes}"/>
+    <path class="via-arco" fill="none" stroke-width="1.7" d="${dovelas}"/>
+    <g clip-path="url(#m-entrada)"><g class="via-convoy">
+      <g class="via-vapor"><path d="M148-24Q135-35 120-30Q103-24 100-34Q79-28 71-46Q88-38 101-41Q104-46 116-40Q123-46 133-37Q149-38 148-24Z"/></g>
+      <path class="via-hierro" d="M0-7H158V-4H0ZM0-19H37V-16H0ZM39-19H76V-16H39ZM78-19H115V-16H78ZM115-22H134V-18H115ZM129-15H155V-6H129ZM146-16V-22H144V-24H154V-22H152V-16Z${ruedas}"/>
+      <path class="via-rojo" d="M1-16H36V-6H1ZM79-16H114V-6H79ZM117-19H132V-7H158V-4H117Z"/>
+      <path fill="#177e82" d="M40-16H75V-6H40Z"/>
+      <path class="via-ventana" d="${ventanillas}M120-16H128V-10H120Z"/>
+      <path class="via-pasajeros" d="${pasajeros}"/>
+      <path fill="#f9bd54" d="M0-8H115V-7H0ZM135-15H137V-7H135Z${[7,29,46,68,85,107,125,137,149].map((u)=>punto(u,u<115?-4:-5,1.6)).join('')}"/>
+      <path fill="#fff6b0" d="${punto(155,-12,2.2)}"/>
+      <path class="v-navidad via-adornos" d="${focos}"/>
+    </g></g>
+    <g class="via-portal" transform="translate(${x} 0)">
+      <path class="via-puente" d="M0 72L1-17L12-29L23-32L50-54L95-31L82 89Z"/>
+      <path class="via-filo" d="M2-16L12-29L23-32L50-54L34-32L21-23Z"/>
+      <path class="via-hierro" d="M10 1V-13Q10-27 22-22L26-16V0Z"/>
+      <path class="via-arco" d="M9 0V-13Q9-29 24-22" fill="none" stroke-width="3.4"/>
+      <path class="via-farol" d="M12-29H17V-24H12Z"/>
+    </g>
+    <path class="via-corte" d="M-64-50L-4-21L8-19L17-7L21 22Q${x*.3} 48 ${x*.57} 44T${x+12} 25L${x+54} 2V${fondo}H-64Z"/>
+    <path class="via-filo" d="M-36-33L8-19L17-7L-11-14Z"/>
+  </g>`;
 }

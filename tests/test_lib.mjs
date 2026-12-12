@@ -12,7 +12,7 @@ import { comprobante, diaDe, fechaEscrita, notaDeHaceUnAnio, sumarDias } from '.
 import { caminoParaLeer, etapaCelebrada, etapaConSelloAnterior, etapaDestacada, marcasDeEtapa, rangoEtapa, tramoEtapas } from '../app/static/lib.js';
 import { AVISO_DIARIO, accionFirmas, diarioParaOir, fechaHablada, firmasDe, paraOir, textoFirmantes } from '../app/static/lib.js';
 import { certificado, lacre } from '../app/static/arte-sellos.js';
-import { vuelo } from '../app/static/sierra.js';
+import { vuelo, trazado, trenDeLaSierra } from '../app/static/sierra.js';
 
 let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
@@ -1578,6 +1578,15 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   const V35 = await import('../app/static/arte-vecinos.js'), conV = Math.max(...['amanece', 'manana', 'mananaLibre', 'siesta', 'tarde', 'pupusas'].map((t) => (V35.svgVecinos(V35.reparto(P.lugaresPueblo(sp), t, { hilos: 6 })).match(/<path/g) || []).length)) + 2;
   const nodos = ((todo.replace(lb, '') + P.pueblo(sp, { ventanas: 6 }) + restoValle).match(/<(?!\/)[a-zA-Z]/g) || []).length - (svg.match(/<(?!\/)[a-zA-Z]/g) || []).length + conV;
   ok(nodos <= 300, `valle 22C: el valle del teléfono con seis personas cabe en 300 nodos (${nodos})`);
+  const ppCerca = P.lindero({ W: 390, H: 764, huecos: [[0, 260]], k: 1.3, forma: 'tel' });
+  ok(['v-liquen', 'v-fronda', 'v-corteza', 'v-seta', 'v-pena'].every((clase) => ppCerca.includes(clase))
+    && (ppCerca.match(/<path/g) || []).length <= 15 && !/NaN|undefined/.test(ppCerca), '73 · primer plano agrupado por material');
+  ok(['v-mango', 'v-cafetal', 'v-vereda', 'v-ribazo'].every((clase) => cm.svg.includes(clase)), '73 · cultivos y senderos');
+  const via = trazado(390, 764, 445, [[-23, 752], [95, 550], [200, 400], [242, 327]], 280, 530);
+  const tren = trenDeLaSierra(via, 764);
+  ok(via.via > 445 && via.via < 510 && via.tunel > 90 && via.tunel < 180, '73 · el puente queda entre el horizonte y el cantón');
+  ok(tren.includes('via-pasajeros') && tren.includes('via-adornos') && !/style=|NaN|undefined/.test(tren), '73 · ferrocarril con pasajeros y luces');
+  eq(tren, trenDeLaSierra(via, 764), '73 · composición estable al regresar');
   ok((lb.match(/<path/g) || []).length === 7, 'valle 22C: la ladera baja son siete trazos (claros, peñas en tres tonos y pinos en tres)');
 }
 

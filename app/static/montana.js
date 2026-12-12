@@ -1,11 +1,12 @@
 // La montaña de la cabecera: el saldo en sats es la altitud y los hitos son campamentos.
 import { montarSierra } from './motor.js';
+import { trazado, trenDeLaSierra } from './sierra.js';
 import { estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, descripcionMontana, nombreHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
 import { sinMovimiento, conAmbiente } from './movimiento.js';
 import { volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
-import { sitiosPueblo, lugaresPueblo, TERRAZA, ANCHO_PERRO, COLA_PERRO, pueblo, llano, bordeLlano, enBorde, primerPlano, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
+import { sitiosPueblo, lugaresPueblo, TERRAZA, ANCHO_PERRO, COLA_PERRO, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
 import { OSOS, osos, sitioOsos, piesOsos, dentroDe, osoTu, planosCarpa, CAJA_TU, K_OSO, PUNTAS_ESTIRA, PUNTAS_SOMBRERO, zetas, CAJA_ZETAS, plantado, etapaOsoNieve } from './arte-osos.js';
 import { escalaValle, formaValle, sitiosValle, sitiosLadera, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, quebrada, pasoDelAgua, tule, vidaLago, orillaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
 const f1 = (n) => n.toFixed(1);
@@ -30,7 +31,7 @@ function composicion(W, H, techo, pie = 104) {
   if (H <= 520 && W >= H * 1.5 && W < 1100) return { sx: W * 0.7, sy: Math.max(H * 0.36, 92), base: [W * 0.5, H - 26], vueltas: 4, ancho: 0.2, campos: 3, sol: [W * 0.92, H * 0.3], rs: H * 0.07, lago: [W * 0.85, W * 0.11], valle: 0 };
   if (W < 700) {
     const sy = Math.max(H * 0.43, techo + 70), valle = Math.max(0, Math.min(H * 0.19, H - pie - sy - SUBIDA_MIN.tel));
-    return { sx: W * 0.62, sy, base: [W * 0.14, H - pie - valle], vueltas: 5, ancho: 0.34, campos: 3, sol: [W * 0.86, H * 0.47], rs: W * 0.1, valle };
+    return { sx: W * 0.62, sy, base: [W * 0.14, H - pie - valle], vueltas: 5, ancho: 0.34, campos: 3, sol: [W * 0.86, Math.max(H * 0.47, techo + W * .12 + 6)], rs: W * 0.1, valle };
   }
   if (W < 1100) {
     const sy = Math.max(H * 0.3, techo + 70), valle = Math.max(0, Math.min(H * 0.18, H - pie - sy - SUBIDA_MIN.tab));
@@ -163,8 +164,45 @@ function luzDelCielo(W, H, c, techo) {
   const k = Math.min(1, Math.max(60, sy - techo - 10) / R);
   const rayos = `<defs><radialGradient id="m-rayo" gradientUnits="userSpaceOnUse" cx="${f1(sx)}" cy="${f1(sy)}" r="${f1(R)}" gradientTransform="translate(${f1(sx)} ${f1(sy)}) scale(1 ${k.toFixed(3)}) translate(${f1(-sx)} ${f1(-sy)})"><stop offset="0" class="ry-0"/><stop offset="0.22" class="ry-1"/><stop offset="1" class="ry-2"/></radialGradient></defs>`
     + `<g class="rayos" fill="url(#m-rayo)">${haz(196, 7)}${haz(218, 10)}${haz(244, 6)}${haz(268, 11)}${haz(296, 7)}${haz(322, 9)}${haz(172, 8)}</g>`;
-  return via + rayos;
+  // Luz descendente por los claros de las nubes. Evitar el saldo a la izquierda.
+  const sol = `<g class="abanico-sol" fill="url(#m-descenso)">${haz(84, 8)}${haz(105, 2)}${haz(118, 12)}${haz(127, 3)}${haz(141, 6)}</g>`;
+  return via + rayos + `<defs><radialGradient id="m-descenso" gradientUnits="userSpaceOnUse" cx="${f1(sx)}" cy="${f1(sy)}" r="${f1(Math.min(R, H * .46))}"><stop offset=".09" class="sol-haz"/><stop offset="1" class="ry-2"/></radialGradient></defs>` + sol;
 }
+
+// Los portillos entre las dos cordilleras. Al dar más ancho al valle se
+// abren nuevas quebradas, en vertical se conserva la vista del volcán.
+// Un trazo por cada material, con su propio azar para no afectar al sendero.
+function portillos(W, H, horizonte, sx) {
+  const rnd = azar(7309), extenso = W > H * 2.1;
+  const paso = Math.min(W / 9, H * (extenso ? .13 : .18));
+  const amplitud = Math.min(W * .1, H * .12);
+  const perfil = (i) => {
+    const p = (x, y) => `${f1(x)} ${f1(y)}`;
+    let loma = `M-20 ${H}`, luz = '', pared = '';
+    for (let x = -20; x < W + paso; x += paso) {
+      const v = (x - sx) / paso;
+      const y = horizonte + amplitud * (i * .57 + .68 + .28 * Math.cos(v * .8 + i * 4)
+        + rnd() * .3 - .27 * Math.sin(v * 1.6 - i));
+      const borde = p(x, y), dx = paso * (.21 + rnd() * .59);
+      const mitad = p(x + dx, y + .12 * amplitud);
+      loma += `L${borde} ${mitad}`;
+      luz += `M${borde}L${mitad} ${p(x + dx * .2, y + (.2 + rnd()) * amplitud)}Z`;
+      pared += `M${borde}L${p(x - .65 * paso, y + .9 * amplitud)} ${p(x - .23 * paso, y + amplitud * .54)}Z`;
+    }
+    return `<g class="portillo portillo-${i}"><path d="${loma}L${W + 20} ${H}Z"/><path class="portillo-luz" d="${luz}"/><path class="portillo-cara" d="${pared}"/></g>`;
+  };
+  return perfil(0) + perfil(1);
+}
+
+// La sombra cruza la pared detrás de la nieve, las marcas y el camino.
+// La forma ya está proyectada sobre el macizo. Solo se mueve un trazo.
+function sombraViajera(W, H, sy, alto) {
+  const base = sy + .48 * alto;
+  const banco = (x, y, k) => `M${f1(x)} ${f1(y)}q${f1(k * .28)} ${f1(-k * .18)} ${f1(k * .55)} ${f1(-k * .12)}q${f1(k * .21)} ${f1(-k * .11)} ${f1(k * .51)} ${f1(-k * .025)}q${f1(-k * .3)} ${f1(k * .18)} ${f1(-k * .5)} ${f1(k * .14)}q${f1(-k * .21)} ${f1(k * .08)} ${f1(-k * .56)} ${f1(k * .005)}Z`;
+  const k = Math.min(W * .55, H * .67);
+  return `<g clip-path="url(#m-silueta)"><path class="sombra-viajera" d="${banco(W * .21, base, k)}${banco(W * .65, base + alto * .3, k * .74)}${banco(W * .88, base - alto * .115, k * .44)}"/></g>`;
+}
+
 
 // Tres profundidades en la misma capa de parallax de las sierras. Los pinos
 // crecen desde la curva de cada loma. Un trazo por plano, incluso en la tele.
@@ -1062,6 +1100,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   s += volcanes(W, H, (c.sy / H + 0.2) * H + H * 0.02, lado);
   // Bancos de vapor a ambos lados de la cordillera, bajo las nubes viajeras.
   const banco = (x, y, k) => `<g class="vapor"><path d="${cumulo(x - 52 * k, y, k * 0.6)}${cumulo(x, y, k)}${cumulo(x + 58 * k, y, k * 0.77)}"/><path d="${cumulo(x + 22 * k, y + 4 * k, k * 0.75)}${cumulo(x - 26 * k, y + 4 * k, k * 0.52)}"/></g>`;
+  s += portillos(W, H, H * yH, c.sx);
   s += banco(W * 0.94, H * yH + 47, Math.min(2.3, W / 670)) + banco(W * 0.08, H * yH + 22, Math.min(1.5, W / 600));
   s += clima(W, H, yH); // la llovizna de la tarde (época lluviosa) y el aire dorado (seca): delante de los volcanes, detrás de la montaña
   s += '</g><g class="par par-medio">';
@@ -1069,7 +1108,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   s += pinares(W, H, yH * H);
   // (Campamento 22) Las luces del valle van en la sierra media (se mueven con ella); el cantón, en su loma, detrás de la falda de la
   // montaña. Se ponen al final (necesitan la silueta, que se calcula después para no cambiar el orden de `rnd()`).
-  s += '<!--v-luces--></g>' + niebla(W, H, c.sy / H + 0.3) + '<!--v-fondo-->';
+  s += '<!--via--><!--v-luces--></g>' + niebla(W, H, c.sy / H + 0.3) + '<!--v-fondo-->';
 
   // Montaña: ladera izquierda larga (el sendero) y cara derecha. La cara que mira al astro recibe la luz (`#m-cara`) y
   // su arista lleva un filo de luz; la otra queda en una sombra suave que se funde con la niebla del valle (`#m-ladera`).
@@ -1119,6 +1158,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
     return `<path class="faceta f${i}" d="M${f1(r1[0])} ${f1(r1[1])}L${f1(r2[0])} ${f1(r2[1])}L${f1(mx + (r2[0] - mx) * 0.3)} ${f1(my + (r2[1] - my) * 0.6)}Z"/>`;
   }).join('')}</g>`;
   s += relieve({ sx: c.sx, sy: c.sy, alto, izq, der, quiebre, W, H });
+  s += sombraViajera(W, H, c.sy, alto);
   s += `<path class="arista" d="M${f1(cuerno[6][0])} ${f1(cuerno[6][1])}${[...cuerno.slice(7), ...der.filter((p) => p[0] > c.sx + 48 * ecC).slice(0, 4)].map((p) => `L${f1(p[0])} ${f1(p[1])}`).join('')}"/>`;
   // (Campamento 22) Sobre la ladera, detrás de la nieve, del sendero y de los campamentos: la quebrada y el grabado de luna llena
   // (se ponen con los campamentos ya colocados, para esquivarlos).
@@ -1170,6 +1210,19 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   // al pie, por delante de la falda y por detrás del sendero; el cantón, su milpa, las piscuchas y las luces, detrás de la montaña.
   const lg = geoLago(c, W, H);
   const valle = sitiosValle({ W, H, techo, izq, der: [[c.sx, c.sy], ...der], cresta: crestaMedia, bx, by, pts, lago: lg, personas, meses: lucesDelValle(meses), anios, primera, astro: c.sol, volcanes: (c.sy / H + 0.2) * H + H * 0.02 - alturaVolcanes(W, H) });
+  // Dejar la vía por encima del cantón también en vertical, incluida la
+  // reserva de escala del paralaje. La sierra y el SVG comparten coordenadas.
+  const vertical = valle.forma === 'tel';
+  const horizonteVia = Math.floor(vertical ? Math.min(yH * H, Math.max(c.sy + 8, valle.canton.y - 60)) : yH * H);
+  const via = trazado(W, H, horizonteVia, izq, techo, valle.canton.y);
+  const hayVia = H - horizonteVia >= 72 && via.via - 48 * via.k >= techo && via.via + 4 < valle.canton.y;
+  if (hayVia) {
+    s = s.replace('<!--via-->', trenDeLaSierra(via, H));
+    const ancho = Math.round(via.tunel / via.k);
+    host.style.setProperty('--via-ancho', `${ancho}px`);
+    host.style.setProperty('--via-espera', `${(ancho + 154) / 18}s`);
+    host.style.setProperty('--via-inicio', `-${(ancho * .29 + 46) / 30}s`);
+  }
   host.style.setProperty('--v-peri-d', `${f1(valle.aves.dist)}px`); // (22B) cuánto vuelan los pericos
   const solV = c.sol[0] >= c.sx ? 1 : -1;
   const arbolV = valle.arbol ? { ...valle.arbol, ...arbolDelPrimerDia(anios), sol: solV } : null;
@@ -1255,6 +1308,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   const evitarHonor = bordeHonor ? cajasValle : [...cajasValle, pb.caja, [lg.cx - lg.rx, lg.cy - lg.ry * 4, lg.cx + lg.rx, lg.cy + lg.ry]];
   const honor = arbolesHonor(W, H, bx, compras, plantar, pts, c.sol[0], evitarHonor, bordeHonor);
   { const alto = veloFino ? Math.max(9, H * 0.02) : H * 0.035; s += `<rect class="suelo" x="0" y="${f1(H - alto)}" width="${W}" height="${f1(alto + 1)}" fill="url(#m-suelo)"/>`; }
+  s += lindero({ W, H, huecos: huecosPP, k: Math.max(1, pb.u0 * .62), forma: valle.forma });
   s += honor.svg; // por delante del suelo que funde el pie de la escena: sus troncos se ven
   // De temporada (el CSS los muestra solo cuando toca): papel picado en las fiestas y cohetes la noche de fin de año.
   const anio = (window.libroCielo?.dia?.() ?? '').slice(0, 4) || String(new Date().getFullYear());
@@ -1320,7 +1374,7 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   const cajasCampos = cajasCampos0.concat(campos.map(({ p, lado, cima }) => { const l = cima ? 1 : lado, x1 = p.x + l * (DH + 72) * ec; return [Math.min(p.x, x1) - 6, p.y - 38 * ec, Math.max(p.x, x1) + 6, p.y + 10]; }));
   const ladera = sitiosLadera({ W, H, sx: c.sx, sy: c.sy, izq, der, nv: nieveMedidas.nv, pts, lago: lg, cajas: cajasCampos, grabado: tocable && Boolean(iniciales) && Boolean(primera), k: valle.k });
   // (22C) La ladera baja: claros, bosquecillos y peñas, lejos del sendero y de los campamentos (detrás de la quebrada).
-  montarSierra(host, { W, H, horizonte: Math.floor(yH * H), sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, quebrada: ladera.quebrada });
+  montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, quebrada: ladera.quebrada });
   if (c.valle > 30 && ladera.quebrada) {
     const y = enBorde(borde, lg.cx - lg.rx * 0.18);
     host.querySelector('.lago').insertAdjacentHTML('afterbegin', pasoDelAgua(ladera.quebrada, y - 2, lg));

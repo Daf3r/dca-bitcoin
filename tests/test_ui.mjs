@@ -282,6 +282,7 @@ const PESOS = [
   ['campamento 69: los osos pro', 30],
   ['campamento 71: pulido de las pestañas', 90],
   ['campamento 72: la sierra acelerada', 15],
+  ['campamento 73: la vía de la sierra', 17],
   ['campamento 78: días en la orilla', 18],
   ['campamento 83: mapa de metas', 18],
   ['campamento 83: cumbres compartidas', 23],
@@ -12190,6 +12191,68 @@ try {
       await ctx.close();
     } finally { srv.parar(); }
   });
+
+  // ---------------------------------------------------------------- campamento 73: la vía de la sierra
+  await bloque(async () => {
+    const srv = await servidor('medio');
+    try {
+      const { p, ctx, consola } = await entrar(navegador, srv, ADMIN, {
+        hora: 12, espera: false, pestanas: true, isMobile: false, deviceScaleFactor: 1,
+      }, () => {
+        localStorage.setItem('libro.efectos', 'todos');
+        if (!localStorage.getItem('libro.dia')) localStorage.setItem('libro.dia', '2026-02-18');
+        localStorage.setItem('libro.avisos.preguntado', '1');
+      });
+      await p.goto(srv.url + '/?motor=svg');
+      await p.waitForSelector('#montana .via-convoy');
+      await p.evaluate(async () => { await document.fonts.ready; window.libroEfectos.fijar('todos'); });
+      for (const [width, height] of [[390, 844], [320, 568], [844, 390], [768, 1024], [1280, 815], [2560, 1080]]) {
+        await p.setViewportSize({ width, height });
+        await p.waitForFunction(() => {
+          const m = document.querySelector('#montana');
+          return m.querySelector('svg')?.viewBox.baseVal.width === m.clientWidth
+            && m.querySelector('.via-convoy')?.getAnimations().some((a) => a.animationName === 'via-tren');
+        });
+        const v = await p.evaluate(() => {
+          const q = (s) => document.querySelector('#montana ' + s);
+          const convoy = q('.via-convoy'), a = convoy.getAnimations()[0];
+          const { delay, duration } = a.effect.getTiming();
+          a.pause();
+          const vagones = (t) => {
+            a.currentTime = delay + (1 + t) * duration;
+            return q('.via-rojo').getBoundingClientRect();
+          };
+          const ini = vagones(.001), fin = vagones(.61), r = vagones(.30);
+          const x = r.left + r.width / 2, y = r.top + r.height / 2;
+          const en = (e) => e.isPointInFill(new DOMPoint(x, y).matrixTransform(e.getScreenCTM().inverse()));
+          const portal = new DOMPoint(12, 0).matrixTransform(q('.via-portal').getScreenCTM());
+          return {
+            puntos: [ini.right, fin.left, x, portal.x],
+            paso: ini.right < 0 && fin.left > portal.x && x > 0 && x < portal.x,
+            libre: !['.v-loma', 'path.monte', '.v-llano'].some((s) => en(q(s))),
+            saldo: document.querySelector('.saldo').getBoundingClientRect().bottom < r.top,
+            planos: !!q('.portillo-1') && !!q('.via-pasajeros') && !!q('.sombra-viajera') && !!q('.v-lindero'),
+            diciembre: !!q('.via-adornos'),
+          };
+        });
+        ok(v.paso && v.libre, `73 · ${width} px, sale de la ladera, cruza sin quedar oculto y entra en la boca del túnel (${JSON.stringify(v)})`);
+        ok(v.saldo && v.planos && !v.diciembre, `73 · ${width} px, respeta las cifras y el mes`);
+      }
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await p.waitForFunction(() => !document.querySelector('#montana .via-convoy').getAnimations().length);
+      eq(await p.locator('#montana :is(.via-vapor,.sombra-viajera,.v-fronda-sol,.abanico-sol)').evaluateAll((piezas) => piezas.flatMap((e) => e.getAnimations()).length), 0, '73 · reducción de movimiento en los planos nuevos');
+      await p.evaluate(() => {
+        localStorage.setItem('libro.dia', '2026-12-24');
+        localStorage.setItem('libro.hora', '20');
+      });
+      await p.reload();
+      await p.waitForSelector('#montana .via-adornos');
+      eq(await p.locator('#montana .via-convoy').count(), 1, '73 · un único ferrocarril adornado en Nochebuena');
+      eq(consola, [], '73 · sin errores en el cruce y la rotación');
+      await ctx.close();
+    } finally { srv.parar(); }
+  });
+
 
   // ---------------------------------------------------------------- sin histórico de precios
   await bloque(async () => {

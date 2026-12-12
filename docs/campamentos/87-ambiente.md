@@ -28,5 +28,6 @@ Se verificaron en Chromium el acceso desde «Tu cuenta» y TV, los controles, la
 - 28 combinaciones con tamaños de 320 × 568 hasta 3840 × 2160, efectos completos o apagados y letra normal o máxima. Se comprobó que el centro de cada botón quedara libre y que el mando no chocara con el reloj. Se corrigió la zona de las casas junto al pino a 320 px. Cuatro pasadas de axe sin infracciones detectadas.
 - 30 combinaciones adicionales con memoria de 2 GB simulada, seis tamaños habituales y cinco momentos del año entre el alba y la noche, incluida la temporada de lluvia y Nochebuena. Al emular la pestaña oculta se apagó el sonido.
 - Se probó el reloj normal de la tele al pasar de 1920 a 1366, 1280 y de vuelta a 1920 px. Una reubicación que cruzara una cifra o una marca se aplica de inmediato. Las demás conservan la transición. Se reserva sitio para el acceso de visitas junto con el de salida.
+- En el bloque completo `campamento 21B:` pasaron las 113 comprobaciones de navegador, también en 4K.
 
 Estas pruebas verifican el estado del audio en el navegador. El volumen y la mezcla en altavoces físicos, un mando de TV real y la legibilidad desde un sofá quedan para la revisión con equipos. No se midió el consumo de energía de un panel real.

@@ -6,13 +6,13 @@ Rama de trabajo `rediseno/expedicion`. Continúa el [campamento 71](campamentos/
 
 ## Avance de la expedición
 
-**6 de 17 campamentos cerrados** · El 72, el 77, el 78, el 83, el 84 y el 87 completaron su prueba de salida en Chromium. Quedan 11 originales, con 8 en curso (73–76, 79–80, 86 y 88) y 3 por iniciar (81, 82 y 85). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
+**7 de 17 campamentos cerrados** · 72, 73, 77, 78, 83, 84, 87. Quedan 10 originales, con 7 en curso (74, 75, 76, 79, 80, 86, 88) y 3 por iniciar (81, 82, 85). Las [tres ampliaciones](#ampliaciones-de-la-expedición) se siguen aparte.
 
-**128 de 250 ideas tienen una primera versión visible (51,2 %)**. Faltan 122. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
+**149 de 250 ideas tienen una primera versión visible (59,6 %)**. Faltan 101. Este porcentaje cuenta ideas y cada una puede requerir un esfuerzo distinto. El motor (72) y el ajuste final (88) se verifican con pruebas propias. Los extras y las propuestas nuevas se cuentan aparte.
 
-**Última entrega de la app** · [Sonidos y visitas al valle](campamentos/87-ambiente.md). Paisaje sin datos del libro, sonidos locales, luz horaria, primer plano y descanso nocturno.
+**Última entrega de la app** · [La vía entre cafetales](campamentos/73-la-sierra.md). Pasajeros en SVG y Pixi, cordilleras, sombras, huertas y orillas del prado.
 
-**Siguiente recorrido** · Relieve, primer plano y vegetación del 73 al 76. Continuar con el resto del libro y la tele.
+**Siguiente recorrido** · El relieve y la nieve del 74. Después, el bosque familiar y el agua.
 
 Al terminar cada entrega, actualizar el recuento y comunicar los campamentos trabajados, los que se cerraron, cuántos quedan en curso y por iniciar, el cambio de ideas marcadas y el próximo paso. Contar únicamente las casillas numeradas del 1 al 250 en el inventario.
 
@@ -23,9 +23,9 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 | Campamento | Ideas visibles | Faltan | Trabajo y tecnología | Prueba de salida |
 |---|---:|---:|---|---|
 | 72 · Base gráfica | Cerrado | — | PixiJS 8 local, WebGL, carga diferida, SVG de respaldo, pausa y limpieza | Ver la misma cuenta con y sin aceleración. Perder el contexto y cambiar los efectos sin romper la escena. |
-| 73 · La sierra | 7/20 | 13 | Capas 2.5D, texturas procedurales, paralaje y tren E2 | La vía conecta dos laderas. El tren entra y sale del encuadre sin cruzar cifras. Probar teléfono y escritorio. |
+| 73 · La sierra | 20/20 | 0 | Capas 2.5D, texturas procedurales, paralaje y tren E2 | La vía conecta dos laderas. El tren entra y sale del encuadre sin cruzar cifras. Probar teléfono y escritorio. |
 | 74 · El macizo | 18/25 | 7 | Geometría de la ladera, materiales de roca, nieve y hielo | Comparar capturas de todas las metas. El saldo conserva su altura y ninguna etiqueta queda bajo la nieve. |
-| 75 · Bosques | 7/20 | 13 | Atlas de especies, viento compartido y crecimiento | Cada árbol de compra conserva su identidad al rotar el teléfono y cambiar la estación. |
+| 75 · Bosques | 15/20 | 5 | Atlas de especies, viento compartido y crecimiento | Cada árbol de compra conserva su identidad al rotar el teléfono y cambiar la estación. |
 | 76 · Cuenca | 8/20 | 12 | Lago, río y cascadas, shader de reflejo y ondas | Las corrientes conectan, el reflejo sigue la hora y un toque no interfiere con el scroll. |
 | 77 · La familia | 25/25 | 0 | Modelo de personaje por piezas, expresiones y versiones pequeñas | Aprobar una hoja de poses a tamaño real y ampliada. Repetir la matriz de la cumbre. |
 | 78 · Rutinas | 25/25 | 0 | Animación articulada, horarios y comportamiento por personaje | En un día simulado caminan, descansan y se encuentran sin atravesar casas ni teletransportarse. |
@@ -44,26 +44,26 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 
 ### Campamento 73
 
-- [ ] 26 · Ocho a doce planos según capacidad
+- [x] 26 · Ocho a doce planos según capacidad
 - [x] 27 · Montañas atmosféricas
 - [x] 28 · Cordilleras intermedias
 - [x] 29 · Volcanes salvadoreños
 - [x] 30 · Fumarola ocasional
 - [x] 31 · Colinas
-- [ ] 32 · Perspectiva de cultivos
-- [ ] 33 · Caminos entre árboles
+- [x] 32 · Perspectiva de cultivos
+- [x] 33 · Caminos entre árboles
 - [x] 34 · Barrancos
-- [ ] 35 · Rocas cercanas
-- [ ] 36 · Vegetación de primer plano
+- [x] 35 · Rocas cercanas
+- [x] 36 · Vegetación de primer plano
 - [x] 37 · Paralaje independiente
-- [ ] 38 · Perspectiva por humedad
-- [ ] 39 · Rayos solares
-- [ ] 40 · Sombras de nubes
-- [ ] 41 · Claros
-- [ ] 42 · Montículos
-- [ ] 43 · Senderos secundarios
-- [ ] 44 · Composición ultrapanorámica
-- [ ] 45 · Composición vertical
+- [x] 38 · Perspectiva por humedad
+- [x] 39 · Rayos solares
+- [x] 40 · Sombras de nubes
+- [x] 41 · Claros
+- [x] 42 · Montículos
+- [x] 43 · Senderos secundarios
+- [x] 44 · Composición ultrapanorámica
+- [x] 45 · Composición vertical
 
 ### Campamento 74
 
@@ -100,16 +100,16 @@ Los campamentos se cierran cuando cumplen su prueba de salida y las comprobacion
 - [ ] 48 · Edades distintas
 - [x] 49 · Inclinación al viento
 - [x] 50 · Copas irregulares
-- [ ] 51 · Troncos y raíces
-- [ ] 52 · Troncos caídos
-- [ ] 53 · Helechos
-- [ ] 54 · Hongos tras la lluvia
+- [x] 51 · Troncos y raíces
+- [x] 52 · Troncos caídos
+- [x] 53 · Helechos
+- [x] 54 · Hongos tras la lluvia
 - [x] 55 · Flores silvestres
-- [ ] 56 · Piedras en la hierba
-- [ ] 57 · Hierba animada
+- [x] 56 · Piedras en la hierba
+- [x] 57 · Hierba animada
 - [ ] 58 · Viento que cruza el valle
-- [ ] 59 · Mangos
-- [ ] 60 · Cafetales
+- [x] 59 · Mangos
+- [x] 60 · Cafetales
 - [ ] 61 · Ceibas
 - [x] 62 · Maquilishuat
 - [x] 63 · Árbol de fuego
@@ -449,3 +449,4 @@ Son propuestas decorativas. Mantener intactos los hitos contables y las reglas d
 - 11 dic 2026 · [Cierre del 83](campamentos/83-mapa-de-metas.md#prueba-de-salida). 125/250 (+7). Las dos metas se guardan en la base del libro. Se comprobaron primera llegada, venta, corrección y anulación. 1.697 comprobaciones de lógica, 1.685 de servidor y 54 del mapa en Chromium. Quedan 12 campamentos originales.
 - 11 dic 2026 · [Campamentos 86 y 91](campamentos/86-todo-el-libro.md). 127/250 (+2) y acceso R3. 1.689 comprobaciones de servidor, 14 de accesos, 22 de menús y 24 combinaciones de pantalla y tema. Quedan 12 originales, 8 en curso y 4 por iniciar. Siguen ambiente y relieve.
 - 11 dic 2026 · [Cierre del 87 y TV1 del 89](campamentos/87-ambiente.md). 128/250 (+1) y extras E4 y E7. 1.700 comprobaciones de lógica, 1.701 de servidor y 33 específicas del paisaje. Se probaron 58 combinaciones adicionales de tamaño, luz, estación y memoria. Van 6 campamentos originales cerrados. Quedan 11, con 8 en curso y 3 por iniciar. Continúa la revisión de la tele junto con el trabajo de la sierra.
+- 12 dic 2026 · [Cierre del 73 y avance del 75](campamentos/73-la-sierra.md). 15 verificaciones de la vía y 27 del valle. Se completaron las 113 de TV del 21B tras los ajustes del 87. 149/250 (+21). Van 7 originales cerrados, 7 en curso y 3 por iniciar.

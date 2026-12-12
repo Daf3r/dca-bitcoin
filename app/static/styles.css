@@ -4260,7 +4260,7 @@ html[data-cielo="noche"] .montana { --v-luz: 20%; --v-som: 14%; --v-pis: 46%; --
 .vlo-1 { stop-color: color-mix(in oklab, var(--medio) 16%, var(--monte)); }
 .vlo-2 { stop-color: color-mix(in oklab, var(--monte) 70%, var(--monte-sombra)); }
 .v-loma-s { fill: var(--monte-sombra); opacity: 0.38; }
-.v-loma-l { fill: var(--luz-roca); opacity: 0.08; }
+.v-loma-l { fill: color-mix(in oklab, var(--luz-roca) 48%, #72a442); opacity: .24; }
 .v-loma-filo { fill: none; stroke: var(--luz-roca); stroke-opacity: calc(0.12 + var(--halo-a, 0.2) * 0.4); stroke-linecap: round; }
 .v-rellano { fill: color-mix(in oklab, color-mix(in oklab, var(--v-tierra) 70%, var(--monte)) var(--v-luz), var(--monte)); }
 .v-canto { fill: var(--monte-sombra); opacity: 0.55; }
@@ -6320,7 +6320,7 @@ html[data-cielo="dia"] .montana {
   --v-luz: 84%; --v-som: 58%; --v-teja: #de6137; --v-teja-s: #863a27;
   --v-anil: #449bc5; --v-ocre: #f9ad42; --v-rosa: #ec8974; --v-menta: #61c3ae;
 }
-html[data-cielo="noche"] .montana { --v-calida: #ffbc55; }
+html[data-cielo="noche"] .montana :is(.via-farol, .v-farol, .v-luces) { --v-calida: #ffbc55; }
 .montana .v-teja { opacity: 0.65; }
 .montana .v-ig-cupula { fill: color-mix(in oklab, #f27638 var(--v-luz), var(--monte)); }
 html[data-efectos="todos"][data-cielo="dia"] .rayos {
@@ -7822,3 +7822,95 @@ html[data-reposo] :is(#am-juegos,#am-prado) { display: none; }
   #am-aviso { top: 78px; }
   #am-prado { width: min(40vw, 46vh); }
 }
+
+/* 73 · Las laderas de cultivo y las orillas del prado */
+.v-ribazo { fill: var(--monte-sombra); opacity: .13; }
+.v-ribazo-sol { fill: var(--luz-roca); opacity: .13; }
+.v-cafetal, .v-mango { fill: color-mix(in oklab, #185340 var(--v-luz), var(--pino1)); }
+.v-brote { fill: color-mix(in oklab, #86bb63 var(--v-luz), var(--monte-sombra)); }
+.v-cafetal { opacity: .69; }
+.v-cerezas { fill: color-mix(in oklab, #f77647 var(--v-luz), var(--pino0)); }
+.v-mango-sol { fill: color-mix(in oklab, #6eac4f var(--v-luz), var(--pino0)); }
+.v-mango-fruta { fill: color-mix(in oklab, #ffab32 var(--v-luz), var(--pino0)); }
+.v-vereda, .v-vereda-sol { stroke: color-mix(in oklab, #b67743 var(--v-luz), var(--monte-sombra)); fill: none; stroke-linejoin: round; }
+.v-vereda-sol { stroke: color-mix(in oklab, #ffc87c var(--v-luz), var(--monte)); }
+.v-borde-oscuro, .v-pasto { fill: color-mix(in oklab, var(--v-pp) 70%, #001a24); }
+.v-pena { fill: color-mix(in oklab, #474753 var(--v-luz), var(--pino1)); }
+.v-pena-cara { fill: color-mix(in oklab, #70656c var(--v-luz), var(--monte-sombra)); }
+.v-pena-sol { fill: color-mix(in oklab, #c59873 var(--v-luz), var(--monte-sombra)); }
+.v-fronda, .v-loma-prado { fill: color-mix(in oklab, #287450 var(--v-luz), var(--pino1)); }
+.v-fronda-sol { fill: color-mix(in oklab, #84b94b var(--v-luz), var(--pino1)); }
+.v-corteza, .v-anillo-tronco { fill: color-mix(in oklab, #754524 var(--v-luz), var(--pino1)); }
+.v-albura { fill: color-mix(in oklab, #e6a664 var(--v-luz), var(--monte-sombra)); }
+.v-liquen { fill: color-mix(in oklab, #94a952 var(--v-luz), var(--monte-sombra)); }
+.v-seta-pie { fill: color-mix(in oklab, #ffddbb var(--v-luz), var(--monte-sombra)); }
+.v-seta { fill: color-mix(in oklab, #ff723c var(--v-luz), var(--monte-sombra)); }
+html:not([data-lluvia]) :is(.v-seta, .v-seta-pie) { display: none; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero]) :is(.v-pp-zacate-l,.v-pp-zacate,.v-fronda-sol) {
+    transform-box: fill-box; transform-origin: 50% 100%; animation: v-brisa-baja 8s ease-in-out infinite;
+  }
+  html[data-efectos="todos"] .v-pp-zacate-l { animation-delay: -.77s; }
+  html[data-efectos="todos"] .v-fronda-sol { animation-delay: -1.44s; }
+}
+@keyframes v-brisa-baja {
+  0%, 22%, 77%, 100% { transform: none; }
+  36%, 58% { transform: skewX(9deg); }
+  44%, 66% { transform: skewX(-6deg); }
+}
+
+/* 73 · Una lámina del ferrocarril cuando el valle se dibuja en SVG. */
+#montana[data-motor="pixi"] .via-ferrea { display: none; }
+.via-rio { fill: color-mix(in oklab, var(--medio) 48%, var(--lago, #429da9)); }
+.via-destello { fill: var(--luz-roca); opacity: .6; }
+.via-puente { fill: color-mix(in oklab, #5a5650 var(--v-luz), var(--pino1)); }
+.via-filo { fill: color-mix(in oklab, #b48869 var(--v-luz), var(--monte)); }
+.via-arco { stroke: color-mix(in oklab, #ffdd9b var(--v-luz), var(--monte)); }
+.via-corte { fill: var(--pino0); }
+.via-hierro { fill: #182738; }
+.via-rojo { fill: color-mix(in oklab, #e34923 var(--v-luz), #963426); }
+.via-ventana { fill: #273f55; }
+.via-pasajeros { fill: #fff1d4; }
+.via-vapor { opacity: .76; fill: #fff3d8; }
+.via-farol, .via-adornos { fill: #ffcc50; }
+html:is([data-cielo="noche"],[data-cielo="atardecer"]) .via-ventana { fill: #ffda7f; }
+html:is([data-cielo="noche"],[data-cielo="atardecer"]) .via-pasajeros { fill: #413739; }
+.via-convoy { transform: translateX(calc(var(--via-ancho) * .45 - 120px)); }
+html:is([data-turno="ss-silencio"],[data-turno="d-velitas"]) .via-convoy { display: none; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] .via-convoy { animation: via-tren var(--via-espera) linear var(--via-inicio) infinite; }
+  html[data-efectos="todos"]:not([data-ligero]) .via-vapor { transform-origin: 148px -24px; animation: via-soplo 2.1s ease-in-out infinite alternate; }
+}
+@keyframes via-tren {
+  0% { transform: translateX(-160px); }
+  60%, 100% { transform: translateX(calc(var(--via-ancho) + 18px)); }
+}
+@keyframes via-soplo { to { opacity: .4; transform: scale(1.24,.88) rotate(6deg); } }
+html[data-escena-fuera] .via-convoy, .escena[data-desliza] .via-convoy,
+html[data-escena-fuera] .via-vapor, .escena[data-desliza] .via-vapor { animation-play-state: paused !important; }
+
+/* 73 · La humedad apaga primero los planos más distantes. */
+.montana { --velo-lejos: 8%; --velo-medio: 0%; }
+html[data-epoca="lluviosa"] .montana { --velo-lejos: 21%; --velo-medio: 9%; }
+html[data-lluvia][data-tarde] .montana { --velo-lejos: 40%; --velo-medio: 22%; }
+.portillo { fill: color-mix(in oklab, var(--c4) calc(22% + var(--velo-lejos)), var(--lejos)); }
+.portillo-1 { fill: color-mix(in oklab, var(--c4) calc(17% + var(--velo-medio)), var(--medio)); }
+.portillo-luz { fill: var(--luz-roca); opacity: .16; }
+.portillo-cara { fill: var(--monte-sombra); opacity: .11; }
+html[data-ligero] :is(.portillo-1, .pinar-1, .portillo-cara) { display: none; }
+.montana .lj-0 { stop-color: color-mix(in oklab, var(--c4) calc(10% + var(--velo-lejos)), var(--lejos)); }
+.montana .md-0 { stop-color: color-mix(in oklab, var(--c4) var(--velo-medio), var(--medio)); }
+.sombra-viajera { fill: var(--monte-sombra); opacity: .19; }
+.sol-haz { stop-color: var(--astro); stop-opacity: .4; }
+html[data-cielo="dia"] .abanico-sol { opacity: .6; }
+html[data-cielo="noche"] :is(.abanico-sol,.sombra-viajera), html[data-lluvia][data-tarde] .abanico-sol { display: none; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero],[data-escena-fuera]) .sombra-viajera { animation: proyeccion 61s linear -21s infinite; }
+  html[data-efectos="todos"]:not([data-ligero],[data-escena-fuera]) .abanico-sol { animation: filtrar-sol 17s ease-in-out infinite alternate; }
+}
+@keyframes proyeccion {
+  from { transform: translateX(calc(-1.35 * var(--escena-w))); }
+  to { transform: translateX(var(--escena-w)); }
+}
+@keyframes filtrar-sol { from { opacity: .32; } to { opacity: .94; } }
+.escena[data-desliza] :is(.sombra-viajera, .abanico-sol), .pe-montana[data-corre] :is(.sombra-viajera, .abanico-sol) { animation-play-state: paused !important; }

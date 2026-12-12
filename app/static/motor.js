@@ -119,7 +119,7 @@ function sincronizar() {
     const ligero = raiz.hasAttribute('data-ligero');
     const pixeles = ligero ? 900000 : 1500000;
     const escala = Math.min(devicePixelRatio, ligero ? 1.25 : 1.5, 4096 / Math.max(W, H), Math.sqrt(pixeles / (W * alto)));
-    const clave = [W, H, techo, escala, cielo, epoca, flor, navidad != null, geo.silueta, geo.quebrada?.pts].join('/');
+    const clave = [W, H, techo, escala, cielo, epoca, flor, navidad != null, geo.silueta, geo.quebrada?.pts, horizonte, geo.trazado.via, geo.hayVia].join('/');
     // Un aviso de turno o visibilidad puede coincidir con un fotograma ya
     // programado. La animación toma las preferencias en ese mismo cuadro.
     if (clave === motor.firma && siguiente && motor.canvas.isConnected && host.dataset.motor === 'pixi') return;
