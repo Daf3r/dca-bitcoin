@@ -201,6 +201,18 @@ export function primerasLlegadas(items) {
   return jornadas;
 }
 
+/** Porcentaje de lo conseguido, desde la salida o desde el último hito.
+ * Multiplicar primero evita que 29 / 100 se muestre como 28 %. Siempre
+ * queda algo por recorrer hasta el último sat.
+ * @param {number} saldo @param {number} meta @param {number} [desde]
+ */
+export function avanceEnTexto(saldo, meta, desde = 0) {
+  if (meta <= desde || saldo <= desde) return '0%';
+  if (saldo >= meta) return '100%';
+  const puntos = Math.floor((saldo - desde) * 100 / (meta - desde) + Number.EPSILON * 100);
+  return puntos ? `${Math.min(99, puntos)}%` : '<1%';
+}
+
 /** Recorrido hacia una etapa, medido desde cero. No modifica la escalera
  * contable. El precio es opcional y nunca determina los sats que faltan.
  * @param {number} saldo @param {number} meta @param {number | null} precio
@@ -1792,15 +1804,16 @@ const HORA_BLOQUE = new Intl.DateTimeFormat('es-SV', { timeZone: 'America/El_Sal
  */
 export const textoMinado = (ts) => HORA_BLOQUE.format(new Date(ts * 1000)).replace(',', ' ·').replace(/(^|\D)24:/, '$10:');
 /**
- * (69) «De 61 % a 62 % del camino a 60M sats.»; si el redondeo no deja ver el paso, con un decimal; y si ni así, se dice dónde quedó
- * («Un paso más: al 62.3 % del camino…»): nunca «De 62 % a 62 %». Sin persona: vale igual para quien anota y para quien solo mira.
+ * El comprobante usa la escala del anillo. Si un porcentaje entero
+ * oculta el cambio, se muestra una décima o solo la posición final.
  * @param {number} p @param {number} q @param {string} meta
  */
 export function textoTramo(p, q, meta) {
-  const e = (/** @type {number} */ x) => Math.round(x * 100), d = (/** @type {number} */ x) => (Math.round(x * 1000) / 10).toFixed(1);
-  if (e(p) !== e(q)) return `De ${e(p)} % a ${e(q)} % del camino a ${meta}.`;
-  if (d(p) !== d(q)) return `De ${d(p)} % a ${d(q)} % del camino a ${meta}.`;
-  return `Un paso más: al ${d(q)} % del camino a ${meta}.`;
+  const e = (/** @type {number} */ x) => avanceEnTexto(x, 1);
+  const d = (/** @type {number} */ x) => x > 0 && x < .001 ? '<0.1%' : `${(Math.floor((x + Number.EPSILON) * 1000) / 10).toFixed(1)}%`;
+  const detalle = e(p) === e(q) ? d : e;
+  const antes = detalle(p), ahora = detalle(q);
+  return `Etapa de ${meta} · ${antes === ahora ? ahora : `de ${antes} a ${ahora}`}.`;
 }
 export const textoSello = (s) => `Sello de ${s.m >= 1e8 ? s.nombre : `${s.nombre} sats`}, cruzado el ${fechaLarga(s.fecha)}${s.compra ? ` con una compra de ${entero(s.compra.sats)} sats` : ''}`;
 

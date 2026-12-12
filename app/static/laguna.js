@@ -75,7 +75,7 @@ export function saltarPez() {
 
 // Una lámina pequeña e independiente. Las animaciones no repintan el SVG
 // grande de la sierra, tampoco necesitan un reloj ni un bucle de dibujo.
-export function dibujarLaguna(host, { cx, cy, rx, ry }, W) {
+export function dibujarLaguna(host, { cx, cy, rx, ry }, W, limiteToque) {
   const svg = host.parentElement?.querySelector('#m-laguna');
   if (!svg) return;
   const k = Math.min(1.65, rx / 77, ry / 13);
@@ -96,8 +96,9 @@ export function dibujarLaguna(host, { cx, cy, rx, ry }, W) {
     ${patos(-rx * .18, ry * .5, W >= 1920 ? Math.min(k, rx / 98) : k)}`;
   const b = host.parentElement.querySelector('#m-agua');
   if (!b) return;
-  const w = Math.min(rx * 1.65, 400);
-  Object.assign(b.style, { left: `${cx - w / 2}px`, top: `${cy - 22}px`, width: `${w}px` });
+  const w = Math.max(48, Math.min(rx * 1.65, 400));
+  const arriba = Math.min(cy - 24, limiteToque - 48);
+  Object.assign(b.style, { left: `${cx - w / 2}px`, top: `${arriba}px`, width: `${w}px` });
   b.hidden = false;
   b.onclick = saltarPez;
 }

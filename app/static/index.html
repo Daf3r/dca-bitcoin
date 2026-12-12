@@ -145,6 +145,11 @@
 <button type="button" class="minicab" id="minicab"><b id="minicab-saldo"></b> <i class="mc-alt" id="minicab-alt" aria-hidden="true" hidden><i class="mc-punto"></i></i> <span id="minicab-precio"></span><span class="sr"> Volver arriba</span></button>
 <!-- Sprite de iconos (iconos.js): un solo trazo para todo. -->
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-cordillera" viewBox="0 0 24 24"><path d="m2 19 6.1-10 3 4.7 4.8-8.2L22 19Z" fill="var(--pe-relleno, none)"/><path d="m8 19 3.1-5.3m2-3.5 1.9 1.4 2-1.6 1.3.8"/><circle cx="6" cy="5" r="2.15" stroke="none" fill="var(--pe-luz, currentColor)"/></symbol>
+  <symbol id="i-columnas" viewBox="0 0 24 24"><rect x="2.5" y="12" width="4" height="8" rx="1.5"/><rect x="10" y="8" width="4" height="12" rx="1.5" fill="var(--pe-relleno, none)"/><rect x="17.5" y="3.5" width="4" height="16.5" rx="1.5" stroke="var(--pe-luz, currentColor)" fill="var(--pe-relleno, none)"/></symbol>
+  <symbol id="i-bitacora" viewBox="0 0 24 24"><path d="M12 6Q8.3 3.2 2 4.5V18q5-.9 10 1.8 5-2.7 10-1.8V4.5Q15.7 3.2 12 6Z" fill="var(--pe-relleno, none)"/><path d="M12 6v13.5"/><path d="M16 4h3v7l-1.5-1.2L16 11Z" fill="var(--pe-luz, currentColor)" stroke="none"/></symbol>
+  <symbol id="i-flujos" viewBox="0 0 24 24"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/><path d="M3 7h2m14 10h2" stroke-width="3" stroke="var(--pe-luz, currentColor)"/></symbol>
+  <symbol id="i-sumar" viewBox="0 0 24 24"><path d="M4.5 12h15M12 4.5v15" stroke-width="2.9"/></symbol>
   <symbol id="i-traslado" viewBox="0 0 24 24"><path d="M4 8h14m-4-4 4 4-4 4M20 16H6m4-4-4 4 4 4"/></symbol>
   <symbol id="i-externo" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
   <symbol id="i-rayo" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></symbol>
@@ -254,10 +259,10 @@
        esta caja no cuenta (display: contents). -->
   <div class="barra" id="barra">
   <nav class="pestanas" id="pestanas" aria-label="Secciones del libro">
-    <button type="button" data-pestana="resumen" aria-current="true"><i class="pe-ico pe-resumen" aria-hidden="true"></i><span class="pe-txt">Resumen</span></button>
-    <button type="button" data-pestana="graficos"><i class="pe-ico pe-graficos" aria-hidden="true"></i><span class="pe-txt">Gráficos</span></button>
-    <button type="button" data-pestana="historia"><i class="pe-ico pe-historia" aria-hidden="true"></i><span class="pe-txt">Historia</span></button>
-    <button type="button" data-pestana="movimientos"><i class="pe-ico pe-movimientos" aria-hidden="true"></i><span class="pe-txt">Movimientos</span></button>
+    <button type="button" data-pestana="resumen" aria-current="true"><svg class="pe-ico" aria-hidden="true" focusable="false"><use href="#i-cordillera"/></svg><span class="pe-txt">Resumen</span></button>
+    <button type="button" data-pestana="graficos"><svg class="pe-ico" aria-hidden="true" focusable="false"><use href="#i-columnas"/></svg><span class="pe-txt">Gráficos</span></button>
+    <button type="button" data-pestana="historia"><svg class="pe-ico" aria-hidden="true" focusable="false"><use href="#i-bitacora"/></svg><span class="pe-txt">Historia</span></button>
+    <button type="button" data-pestana="movimientos"><svg class="pe-ico" aria-hidden="true" focusable="false"><use href="#i-flujos"/></svg><span class="pe-txt">Movimientos</span></button>
   </nav>
   </div>
   <!-- Dos columnas en escritorio; en móvil y tablet los contenedores no cuentan (display: contents)
@@ -280,7 +285,21 @@
   <section class="tramo" id="tramo" aria-labelledby="t-tramo" hidden data-p="resumen">
     <h2 class="tr-k" id="t-tramo">Próxima etapa</h2>
     <p class="tr-v"><b id="t-meta"></b><span id="t-falta"></span></p>
-    <p class="tr-ritmo" id="t-ritmo"></p>
+    <details class="tr-ritmo" id="t-progreso">
+      <summary id="t-ritmo"></summary>
+      <div class="tr-medidas">
+        <div id="t-parcial">
+          <span id="t-desde"></span><b id="t-pct-etapa"></b>
+          <progress aria-hidden="true" max="1"></progress>
+        </div>
+        <div id="t-total">
+          <span id="t-hasta"></span><b id="t-pct-total"></b>
+          <progress aria-hidden="true" max="1"></progress>
+        </div>
+        <p id="t-altura"></p>
+        <p id="t-media"></p>
+      </div>
+    </details>
     <div class="rueda tr-anillo" id="t-anillo" role="img" aria-label=""><svg id="t-anillo-svg"></svg><span class="an-centro" id="t-pct"></span></div>
     <!-- El tramo en curso (campamento 21): las etapas entre la última con sello y la siguiente, como una escalerita. pintar.js la pinta. -->
     <div class="tr-pasos" id="t-pasos" hidden>
@@ -545,7 +564,7 @@
   <!-- (Campamento 20) En el teléfono y la tablet, por pestañas, «Anotar» es la acción del centro del dock de abajo (con la barra de
        pestañas, un solo conjunto); ahí se lee «Anotar» y el nombre accesible sigue siendo «Anotar compra». En escritorio por pestañas se muda al
        final de la barra (campamento 62, `#barra`); en escritorio «todo junto», va aquí, pegajoso. -->
-  <button class="anotar" type="button" id="anotar"><span class="an-txt"><span class="an-t">Anotar</span><span class="an-c"> compra</span></span></button>
+  <button class="anotar" type="button" id="anotar"><svg class="an-mas" aria-hidden="true" focusable="false"><use href="#i-sumar"/></svg><span class="an-txt"><span class="an-t">Anotar</span><span class="an-c"> compra</span></span></button>
 
   <section class="compras" id="compras" aria-labelledby="t-compras" data-p="movimientos">
     <div class="sec-cab">
@@ -1029,13 +1048,13 @@
       <div id="dd-archivo" role="status" hidden></div>
       <div class="dd-par">
         <h3>Compras</h3>
-        <a class="enlace-boton" id="csv-out" href="/api/export.csv" download aria-label="Exportar compras (CSV)">Exportar CSV</a>
+        <a class="enlace-boton" id="csv-out" href="/api/export.csv" download aria-label="Exportar CSV de compras">Exportar CSV</a>
         <label class="enlace-boton" for="csv-in">Importar CSV<span class="sr"> de compras</span></label>
         <input class="sr" type="file" id="csv-in" accept=".csv,text/csv">
       </div>
       <div class="dd-par">
         <h3>Traslados</h3>
-        <a class="enlace-boton" id="dd-tras" href="/api/traslados.csv" download aria-label="Exportar traslados (CSV)">Exportar CSV</a>
+        <a class="enlace-boton" id="dd-tras" href="/api/traslados.csv" download aria-label="Exportar CSV de traslados">Exportar CSV</a>
         <label class="enlace-boton" for="tras-in">Importar CSV<span class="sr"> de traslados</span></label>
         <input class="sr" type="file" id="tras-in" accept=".csv,text/csv">
       </div>

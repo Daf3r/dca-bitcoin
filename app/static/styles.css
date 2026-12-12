@@ -533,7 +533,30 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 /* La meta («2.5M sats», «1,000 BTC») en un renglón: si no cabe en la columna, la letra baja (`--n`, los caracteres; pintar.js). */
 .tr-v b { font: 400 clamp(1.5rem, min(clamp(2.3rem, 10vw, 3.3rem), 100cqi / (var(--n, 7) * 0.56)), 3.3rem)/1.05 var(--serif); letter-spacing: -0.02em; white-space: nowrap; }
 .tr-v span { color: var(--txt2); }
-.tr-ritmo { margin-top: 10px; color: var(--txt2); }
+.tr-ritmo { margin-top: 8px; color: var(--txt2); font-size: .94rem; }
+.tr-ritmo summary {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  list-style: none; cursor: pointer; min-height: var(--toque); font-weight: 600; border-radius: 8px;
+}
+.tr-ritmo summary::-webkit-details-marker { display: none; }
+.tr-ritmo summary::after {
+  content: ""; flex: none; width: 8px; height: 8px; margin: 0 6px 4px 0; transform: rotate(45deg);
+  border: solid var(--naranja-txt); border-width: 0 2px 2px 0;
+}
+.tr-ritmo[open] summary::after { transform: rotate(225deg); margin-bottom: -4px; }
+.tr-ritmo[open] summary { color: var(--txt); }
+.tr-medidas { display: grid; gap: 12px; padding: 14px; border-radius: 15px; background: var(--s2); }
+.tr-medidas div:not([hidden]) { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; }
+.tr-medidas b { color: var(--txt); font-variant-numeric: tabular-nums; }
+.tr-medidas p { margin: 0; font-size: .9rem; line-height: 1.4; }
+.tr-medidas progress {
+  grid-column: 1/-1; width: 100%; height: 7px; overflow: hidden; appearance: none;
+  --t-color: var(--naranja); background: var(--s3); border: 0; border-radius: 8px;
+}
+#t-total progress { --t-color: var(--ok, #239987); }
+.tr-medidas progress::-webkit-progress-bar { background: var(--s3); }
+.tr-medidas progress::-webkit-progress-value { background: var(--t-color); border-radius: 8px; }
+.tr-medidas progress::-moz-progress-bar { background: var(--t-color); border-radius: 8px; }
 /* Sats por dólar: una cifra y su línea del mes, sin colores de alarma (es información, no una alerta). */
 .spd { display: grid; grid-template-columns: 1fr minmax(96px, 38%); align-items: center; gap: 4px 16px; background: var(--s1); border: 1px solid var(--s3); }
 .spd[hidden] { display: none; }
@@ -1406,7 +1429,6 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
   .login-caja { width: min(20rem, 46vw); padding: 14px 16px 12px; border-radius: 20px; background: color-mix(in srgb, var(--s1) 96%, transparent); box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.6); }
   .login-lema, .login-pie { display: none; }
   .l-comp { min-height: 36px; font-size: 0.8125rem; }
-  .l-comp-det { display: none; } /* el detalle («se cierra solo a las 4 horas») no cabe en una línea */
   .login-caja { gap: 2px; padding: 8px 16px 8px; }
   .login-caja h1 { font-size: 1.375rem; }
   .login-error { min-height: 0; margin: 0; }
@@ -1715,6 +1737,9 @@ html[data-contraste="alto"] :is(button, summary, a, input, select, [tabindex="0"
   .indice a[aria-current="true"] { border-left-color: var(--naranja); color: var(--txt); }
 }
 html[data-efectos="todos"], html[data-efectos="esenciales"] { scroll-behavior: smooth; }
+/* Al tabular, el foco debe quedar a la vista en el mismo instante.
+   El desplazamiento animado se quedaba detrás del teclado y la barra lo tapaba. */
+html:has(:focus-visible) { scroll-behavior: auto; }
 .indice a:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
 .indice a { transition: border-color 0.2s, color 0.2s; }
 
@@ -2720,27 +2745,14 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas button::a
 html[data-tema="claro"] .pestanas button::after { background: var(--naranja-txt); }
 @media (hover: hover) and (pointer: fine) { .pestanas button:not([aria-current="true"]):hover { background: var(--s2); color: var(--txt); } }
 .pestanas button:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
-/* Dibujos en CSS puro (nada de iconos nuevos en el sprite): montaña (resumen), barras (gráficos), anillos de tronco (historia) y renglones (movimientos).
-   Contorno en la pestaña normal; relleno en la activa. */
-.pe-ico { position: relative; flex: none; width: 22px; height: 18px; color: inherit; }
-.pe-resumen { background: currentColor; clip-path: polygon(0 100%, 34% 30%, 50% 52%, 70% 8%, 100% 100%, 88% 100%, 70% 36%, 54% 74%, 50% 70%, 34% 52%, 13% 100%); }
-.pestanas [aria-current="true"] .pe-resumen { clip-path: polygon(0 100%, 34% 30%, 50% 52%, 70% 8%, 100% 100%); }
-.pe-graficos {
-  background:
-    linear-gradient(currentColor, currentColor) 1px 100% / 4px 45% no-repeat,
-    linear-gradient(currentColor, currentColor) 9px 100% / 4px 72% no-repeat,
-    linear-gradient(currentColor, currentColor) 17px 100% / 4px 100% no-repeat;
-  opacity: 0.85;
+/* Símbolos de navegación. Heredan el color del texto incluso con alto contraste. */
+.pe-ico, .an-mas {
+  display: block; flex: none; width: 24px; height: 24px;
+  fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round;
+  pointer-events: none;
 }
-.pestanas [aria-current="true"] .pe-graficos { opacity: 1; }
-.pe-historia { width: 18px; border: 2px solid currentColor; border-radius: 50%; background: radial-gradient(circle, currentColor 0 1.6px, transparent 2.2px 4.2px, currentColor 4.6px 6px, transparent 6.4px); }
-.pestanas [aria-current="true"] .pe-historia { background: radial-gradient(circle, color-mix(in srgb, currentColor 0%, transparent) 0 1.6px, currentColor 2px 4.2px, transparent 4.6px 6px, currentColor 6.4px); }
-.pe-movimientos {
-  background:
-    linear-gradient(currentColor, currentColor) 0 1px / 4px 3px no-repeat, linear-gradient(currentColor, currentColor) 7px 1px / 15px 3px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 8px / 4px 3px no-repeat, linear-gradient(currentColor, currentColor) 7px 8px / 11px 3px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 15px / 4px 3px no-repeat, linear-gradient(currentColor, currentColor) 7px 15px / 13px 3px no-repeat;
-}
+.pe-ico { --pe-luz: #91c8c8; }
+.pestanas [aria-current="true"] .pe-ico { --pe-luz: #ffe6a7; --pe-relleno: #ffb65042; }
 /* Más ancho: dibujo y palabra en una línea, letra más grande; la rayita va al pie de la píldora. */
 @media (min-width: 700px) {
   .pestanas button { flex-direction: row; gap: 10px; padding: 6px 8px; font-size: 0.9375rem; }
@@ -3532,11 +3544,7 @@ html[data-cielo="dia"] .reloj, html[data-cielo="amanecer"] .reloj, html[data-cie
 /* ---------------------------------------------------------------- Rediseño (Fable) · el botón principal
    «Anotar compra» es LA acción de la app: un «+» en su círculo, un degradado leve y un filo de luz arriba (sin filtros ni mezclas). */
 .anotar { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding-left: 20px; background-image: linear-gradient(180deg, color-mix(in srgb, var(--naranja) 84%, #fff), var(--naranja) 62%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 14px 30px -12px rgb(0 0 0 / 0.6); }
-.anotar::before {
-  content: ""; flex: none; width: 26px; height: 26px; border-radius: 50%;
-  background: linear-gradient(var(--naranja), var(--naranja)) 50% 50% / 12px 2.5px no-repeat, linear-gradient(var(--naranja), var(--naranja)) 50% 50% / 2.5px 12px no-repeat, var(--naranja-osc);
-}
-@media (forced-colors: active) { .anotar::before { display: none; } }
+.anotar .an-mas { width: 26px; height: 26px; color: #142f34; }
 /* Las vistas de «Tu historia» caben en una fila desde la tablet (antes, desde el escritorio). */
 @media (min-width: 700px) {
   .historia-pg .dh-vistas { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); overflow: visible; }
@@ -3876,7 +3884,7 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
     --dock-total: calc(var(--dock-h) + var(--dock-abajo) + 8px);
     scroll-padding-top: 60px; scroll-padding-bottom: calc(var(--dock-total) + 16px);
   }
-  html[data-pestanas][data-boton]:not([data-tv]) { --dock-hueco: 78px; }
+  html[data-pestanas][data-boton]:not([data-tv]) { --dock-hueco: 72px; }
   /* La escena termina donde empieza el dock: la montaña y el sendero se ven enteros. */
   html[data-pestanas]:not([data-tv]) .escena { height: calc(100vh - var(--dock-total)); height: calc(100svh - var(--dock-total)); min-height: 440px; --pie: 46; }
   html[data-pestanas]:not([data-tv]) .cuerpo { padding-top: 22px; padding-bottom: calc(var(--dock-total) + 40px); }
@@ -3895,22 +3903,21 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
     border-radius: 26px; background-color: var(--dock-fondo); border: 1px solid var(--s3);
     box-shadow: inset 0 1px 0 var(--filo), 0 -6px 26px -14px rgb(0 0 0 / 0.55), 0 16px 32px -18px rgb(0 0 0 / 0.8);
   }
-  html[data-pestanas][data-boton]:not([data-tv]) .pestanas { grid-template-columns: 1fr 1fr var(--dock-hueco) 0.84fr 1.16fr; }
+  html[data-pestanas][data-boton]:not([data-tv]) .pestanas { grid-template-columns: 1fr 1fr var(--dock-hueco) minmax(48px,.83fr) 1.17fr; }
   html[data-pestanas]:not([data-tv]) .pestanas [data-pestana="historia"] { grid-column: 4; }
   html[data-pestanas]:not([data-tv]) .pestanas [data-pestana="movimientos"] { grid-column: 5; }
-  html[data-pestanas]:not([data-tv]) .pestanas button { flex-direction: column; gap: 4px; min-height: calc(var(--dock-h) - 10px); padding: 6px 1px 9px; border-radius: 21px; font-size: 0.75rem; }
+  html[data-pestanas]:not([data-tv]) .pestanas button { flex-direction: column; gap: 5px; min-height: calc(var(--dock-h) - 10px); padding: 5px 0; border-radius: 16px; font-size: clamp(10.75px, 3.32vw, .8rem); }
   /* «Anotar», el centro del dock. */
   html[data-pestanas][data-boton]:not([data-tv]) .anotar {
     position: fixed; z-index: 8; left: 50%; right: auto; top: auto; bottom: calc(var(--dock-abajo) + 7px); transform: translateX(-50%);
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px;
     width: var(--dock-hueco); min-height: 0; padding: 0; border-radius: 18px; background: none; box-shadow: none;
     color: var(--naranja-txt); font: 750 0.75rem/1.15 var(--sans); letter-spacing: -0.01em; white-space: nowrap;
   }
-  html[data-pestanas][data-boton]:not([data-tv]) .anotar::before {
-    width: 56px; height: 56px;
-    background: linear-gradient(var(--naranja-osc), var(--naranja-osc)) 50% 50% / 20px 3px no-repeat, linear-gradient(var(--naranja-osc), var(--naranja-osc)) 50% 50% / 3px 20px no-repeat,
-      linear-gradient(180deg, color-mix(in srgb, var(--naranja) 84%, #fff), var(--naranja) 62%);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 0 0 5px var(--dock-fondo), 0 0 0 6px var(--s3), 0 12px 22px -8px rgb(0 0 0 / 0.7);
+  html[data-pestanas][data-boton]:not([data-tv]) .an-mas {
+    width: 52px; height: 52px; padding: 10px; border-radius: 50%;
+    background: linear-gradient(160deg, #ffc369, #ff932b 74%);
+    box-shadow: inset 0 1px 0 #ffe6b0, inset 0 -2px 0 #de671b, 0 3px 7px #081d2452;
   }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar .an-c { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar:active { transform: translateX(-50%) scale(0.95); }
@@ -3923,46 +3930,10 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
   }
   html[data-pestanas]:not([data-tv]) .aviso { bottom: calc(var(--dock-abajo) + var(--dock-h) + 36px); } /* (69) por encima del farolero */
 }
-/* Menos de 390 px: la letra de las pestañas baja un punto para que «Movimientos» quepa junto al hueco. */
-@media (min-width: 360px) and (max-width: 389px) { html[data-pestanas][data-boton]:not([data-tv]) .pestanas button { font-size: 0.6875rem; } }
-@media (max-width: 359px) { html[data-pestanas]:not([data-boton]):not([data-tv]) .pestanas button { padding-inline: 0; font-size: 0.6875rem; } } /* (62) quien solo mira, a 320 */
-/* Compacto: donde las palabras no caben (menos de 360 px con el hueco de «Anotar», o letra grande o muy grande en el teléfono) solo la pestaña activa lleva su nombre
-   a la vista y su columna es más ancha (en menos de 360 px, menos: ver abajo); las demás, su dibujo (el nombre sigue ahí para los lectores de pantalla). */
-@media (max-width: 359px) {
-  /* (62) Con la letra de 360–389 px y sin relleno a los lados, «Movimientos» (la activa) cabe en su casilla de 71 px. */
-  html[data-pestanas][data-boton]:not([data-tv]) .pestanas button { padding-inline: 0; font-size: 0.6875rem; }
-  html[data-pestanas][data-boton]:not([data-tv]) .pestanas button:not([aria-current="true"]) .pe-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  html[data-pestanas][data-boton]:not([data-tv]) .pestanas button:not([aria-current="true"]) { justify-content: center; }
-  html[data-pestanas][data-boton]:not([data-tv]) .pestanas .pe-txt { white-space: nowrap; }
-}
-@media (max-width: 479px) {
-  html[data-pestanas][data-letra="grande"]:not([data-tv]) .pestanas button { padding-inline: 2px; font-size: 0.75rem; }
-  html[data-pestanas][data-letra="grande"]:not([data-tv]) .pestanas button:not([aria-current="true"]) .pe-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  html[data-pestanas][data-letra="grande"]:not([data-tv]) .pestanas button:not([aria-current="true"]) { justify-content: center; }
-  html[data-pestanas][data-letra="grande"]:not([data-tv]) .pestanas .pe-txt { white-space: nowrap; }
-  html[data-pestanas][data-letra="grande"]:not([data-tv]) .pestanas:has([data-pestana="resumen"][aria-current="true"]) { grid-template-columns: 1.9fr 1fr var(--dock-hueco) 1fr 1fr; }
-  html[data-pestanas][data-letra="grande"]:not([data-tv]) .pestanas:has([data-pestana="graficos"][aria-current="true"]) { grid-template-columns: 1fr 1.9fr var(--dock-hueco) 1fr 1fr; }
-  html[data-pestanas][data-letra="grande"]:not([data-tv]) .pestanas:has([data-pestana="historia"][aria-current="true"]) { grid-template-columns: 1fr 1fr var(--dock-hueco) 1.9fr 1fr; }
-  html[data-pestanas][data-letra="grande"]:not([data-tv]) .pestanas:has([data-pestana="movimientos"][aria-current="true"]) { grid-template-columns: 1fr 1fr var(--dock-hueco) 1fr 1.9fr; }
-}
-@media (max-width: 599px) {
-  html[data-pestanas][data-letra="muy-grande"]:not([data-tv]) .pestanas button { padding-inline: 2px; font-size: 0.75rem; }
-  html[data-pestanas][data-letra="muy-grande"]:not([data-tv]) .pestanas button:not([aria-current="true"]) .pe-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  html[data-pestanas][data-letra="muy-grande"]:not([data-tv]) .pestanas button:not([aria-current="true"]) { justify-content: center; }
-  html[data-pestanas][data-letra="muy-grande"]:not([data-tv]) .pestanas .pe-txt { white-space: nowrap; }
-  html[data-pestanas][data-letra="muy-grande"]:not([data-tv]) .pestanas:has([data-pestana="resumen"][aria-current="true"]) { grid-template-columns: 1.9fr 1fr var(--dock-hueco) 1fr 1fr; }
-  html[data-pestanas][data-letra="muy-grande"]:not([data-tv]) .pestanas:has([data-pestana="graficos"][aria-current="true"]) { grid-template-columns: 1fr 1.9fr var(--dock-hueco) 1fr 1fr; }
-  html[data-pestanas][data-letra="muy-grande"]:not([data-tv]) .pestanas:has([data-pestana="historia"][aria-current="true"]) { grid-template-columns: 1fr 1fr var(--dock-hueco) 1.9fr 1fr; }
-  html[data-pestanas][data-letra="muy-grande"]:not([data-tv]) .pestanas:has([data-pestana="movimientos"][aria-current="true"]) { grid-template-columns: 1fr 1fr var(--dock-hueco) 1fr 1.9fr; }
-}
-/* En menos de 360 px con «Anotar» no sobra nada: el hueco del centro baja a 64 px (el círculo asoma igual) y la pestaña activa se ensancha
-   menos, para que las demás conserven sus 48 px de toque (también con letra grande o muy grande). */
-@media (max-width: 359px) {
-  html[data-pestanas][data-boton]:not([data-tv]) { --dock-hueco: 64px; --dock-m: 6px; }
-  html[data-pestanas][data-boton]:not([data-tv]) .pestanas:has([data-pestana="resumen"][aria-current="true"]) { grid-template-columns: 1.4fr 1fr var(--dock-hueco) 1fr 1fr; }
-  html[data-pestanas][data-boton]:not([data-tv]) .pestanas:has([data-pestana="graficos"][aria-current="true"]) { grid-template-columns: 1fr 1.4fr var(--dock-hueco) 1fr 1fr; }
-  html[data-pestanas][data-boton]:not([data-tv]) .pestanas:has([data-pestana="historia"][aria-current="true"]) { grid-template-columns: 1fr 1fr var(--dock-hueco) 1.4fr 1fr; }
-  html[data-pestanas][data-boton]:not([data-tv]) .pestanas:has([data-pestana="movimientos"][aria-current="true"]) { grid-template-columns: 1fr 1fr var(--dock-hueco) 1fr 1.4fr; }
+/* El hueco de la acción central divide la barra en dos mitades fijas.
+   Al girar o cambiar de pestaña, las otras cuatro zonas conservan su posición. */
+@media (max-width: 389px) {
+  html[data-pestanas][data-boton]:not([data-tv]) { --dock-hueco: 62px; --dock-m: 6px; }
 }
 /* Acostado: poca altura. El dock es más bajo, con el dibujo y la palabra en una línea, y «Anotar compra» es una píldora en su centro
    (no asoma: la montaña necesita esa altura). */
@@ -3978,8 +3949,7 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
     border-radius: 999px; padding: 0 14px 0 8px; color: var(--naranja-osc); font-size: 0.9375rem;
     background: linear-gradient(180deg, color-mix(in srgb, var(--naranja) 84%, #fff), var(--naranja) 62%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 8px 18px -10px rgb(0 0 0 / 0.6);
   }
-  html[data-pestanas][data-boton]:not([data-tv]) .anotar::before { width: 24px; height: 24px; box-shadow: none;
-    background: linear-gradient(var(--naranja), var(--naranja)) 50% 50% / 11px 2.5px no-repeat, linear-gradient(var(--naranja), var(--naranja)) 50% 50% / 2.5px 11px no-repeat, var(--naranja-osc); }
+  html[data-pestanas][data-boton]:not([data-tv]) .an-mas { width: 24px; height: 24px; padding: 0; background: none; box-shadow: none; }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar .an-c { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
 
@@ -4009,7 +3979,7 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
    Un bloque aparte (el arte de la montaña lo rehace otra mano): la escalerita de «Próxima etapa», la tarjeta ligera de una etapa
    intermedia, las marcas finas de esas etapas en el sendero y los tramos plegados de «Tu historia». */
 .tramo > .tr-pasos { grid-column: 1 / -1; }
-.tr-pasos { --tr-gap: 5px; display: grid; gap: 7px; margin-top: 14px; }
+.tr-pasos { --tr-gap: 5px; display: grid; gap: 7px; margin-top: 6px; }
 .tr-pasos[hidden] { display: none; }
 .tr-esc { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: var(--tr-gap); }
 .tr-esc i { position: relative; height: 8px; border-radius: 999px; background: color-mix(in oklab, var(--s3) 80%, var(--txt3)); overflow: hidden; }
@@ -5751,23 +5721,23 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico {
    el dock sigue como era (una fila baja con la píldora entera). */
 @media (max-width: 1099px) {
   html[data-pestanas]:not([data-tv]) .pestanas {
-    border: 0; --pe-cx: 34px;
+    border: 0; --pe-cx: 30px;
     background: linear-gradient(var(--filo), var(--filo)) 0 0 / 100% 1px no-repeat, var(--velo-tarjeta), var(--dock-fondo);
     box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.08), 0 0 0 1px color-mix(in srgb, var(--s3) 70%, transparent), 0 2px 4px rgb(0 0 0 / 0.18), 0 -8px 28px -14px rgb(0 0 0 / 0.5), 0 22px 40px -18px rgb(0 0 0 / 0.9);
   }
-  /* La muesca: el círculo de «Anotar» (56 px, con el centro 11 px bajo el canto) más 6 px de aire y su filo. */
+  /* El borde deja 4 px alrededor del botón central. */
   html[data-pestanas][data-boton]:not([data-tv]) .pestanas {
-    background: radial-gradient(circle var(--pe-cx) at 50% 11px, var(--fondo) calc(var(--pe-cx) - 1.5px), color-mix(in srgb, var(--s3) 80%, var(--fondo)) calc(var(--pe-cx) - 1px) var(--pe-cx), var(--dock-fondo) calc(var(--pe-cx) + 0.5px));
+    background: radial-gradient(circle var(--pe-cx) at 50% 12px, var(--fondo) calc(var(--pe-cx) - 1.5px), color-mix(in srgb, var(--s3) 80%, var(--fondo)) calc(var(--pe-cx) - 1px) var(--pe-cx), var(--dock-fondo) calc(var(--pe-cx) + 0.5px));
     box-shadow: 0 2px 4px rgb(0 0 0 / 0.18), 0 22px 40px -18px rgb(0 0 0 / 0.9);
   }
-  html[data-pestanas]:not([data-tv]) .pestanas { padding-inline: 10px; }
-  html[data-pestanas]:not([data-tv]) .pestanas button { gap: 7px; padding: 10px 0 7px; letter-spacing: -0.02em; }
+  html[data-pestanas]:not([data-tv]) .pestanas { padding-inline: 6px; }
+  html[data-pestanas]:not([data-tv]) .pestanas button { gap: 5px; padding: 4px 0; letter-spacing: -.023em; }
   html[data-pestanas]:not([data-tv]) .pestanas button[aria-current="true"] { background: none; box-shadow: none; }
   html[data-pestanas]:not([data-tv]) .pestanas button::after { display: none; }
-  html[data-pestanas]:not([data-tv]) .pestanas .pe-ico { margin-block: 3px; }
+  html[data-pestanas]:not([data-tv]) .pestanas .pe-ico { margin-block: 1px; }
   /* El farol. */
   html[data-pestanas]:not([data-tv]) .pestanas::before {
-    content: ""; display: block; position: absolute; z-index: 0; left: -29px; top: 9px; width: 58px; height: 32px; border-radius: 16px;
+    content: ""; display: block; position: absolute; z-index: 0; left: -23px; top: 6px; width: 46px; height: 32px; border-radius: 13px;
     background: linear-gradient(180deg, color-mix(in srgb, var(--naranja) 30%, var(--s2)), color-mix(in srgb, var(--naranja) 16%, var(--s2)));
     box-shadow: inset 0 0 0 1px var(--pe-filo), inset 0 1px 0 var(--filo), 0 8px 16px -8px color-mix(in srgb, var(--naranja) 75%, transparent);
     opacity: 0; transform: translate3d(calc(var(--ind-x, 0px) + var(--ind-arr, 0px)), 0, 0);
@@ -5796,33 +5766,30 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico {
   html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"] .pe-oso { transition: transform 0.52s cubic-bezier(0.5, 0.05, 0.25, 1); }
   html[data-efectos="todos"] .pestanas[data-anda] .pe-oso svg { animation: pe-anda 0.28s ease-in-out 2; transform-origin: 50% 100%; }
   html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"] button[aria-current="true"] .pe-ico { animation: pe-salta 0.42s var(--resorte, ease-out); }
-  /* «Anotar»: el sol de la hora dorada en su cuna; al pulsarlo se hunde y su «+» gira un cuarto. */
-  html[data-pestanas][data-boton]:not([data-tv]) .anotar::before {
-    background: linear-gradient(var(--naranja-osc), var(--naranja-osc)) 50% 50% / 22px 3.5px no-repeat, linear-gradient(var(--naranja-osc), var(--naranja-osc)) 50% 50% / 3.5px 22px no-repeat,
-      radial-gradient(120% 120% at 30% 16%, color-mix(in srgb, var(--naranja) 62%, #fff) 0%, var(--naranja) 48%, color-mix(in srgb, var(--naranja) 82%, var(--naranja-osc)) 100%);
-    box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.6), inset 0 -4px 6px -2px color-mix(in srgb, var(--naranja-osc) 55%, transparent),
-      0 0 0 1px color-mix(in srgb, var(--naranja-osc) 30%, transparent), 0 10px 18px -6px color-mix(in srgb, var(--naranja) 55%, rgb(0 0 0 / 0.9)), 0 4px 6px -2px rgb(0 0 0 / 0.35);
-  }
-  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .anotar::before { transition: transform 0.32s var(--resorte, ease-out); }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .an-mas { transition: transform 0.3s var(--resorte, ease-out); }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar:active { transform: translateX(-50%); }
-  html[data-pestanas][data-boton]:not([data-tv]) .anotar:active::before { transform: scale(0.9) rotate(90deg); }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .anotar:active .an-mas { transform: scale(.92) rotate(90deg); }
 }
 @keyframes pe-anda { 0%, 100% { transform: none; } 25% { transform: translateY(-2px) rotate(-5deg); } 75% { transform: translateY(-2px) rotate(5deg); } }
 @keyframes pe-salta { 0% { transform: translateY(3px) scale(0.82); } 100% { transform: translateY(-1px) scale(1.06); } }
 /* Acostado: el dock bajo de siempre (dibujo y palabra en una línea): sin farol ni muesca; la activa, con su píldora entera y su rayita. */
 @media (max-width: 1099px) and (max-height: 520px) and (min-aspect-ratio: 3/2) {
   html[data-pestanas]:not([data-tv]) .pestanas, html[data-pestanas][data-boton]:not([data-tv]) .pestanas {
-    background: var(--velo-tarjeta), var(--dock-fondo);
+    background: var(--dock-fondo);
     box-shadow: inset 0 1px 0 var(--filo), 0 0 0 1px var(--s3), 0 1px 2px rgb(0 0 0 / 0.16), 0 18px 34px -18px rgb(0 0 0 / 0.85);
   }
   html[data-pestanas]:not([data-tv]) .pestanas::before, html[data-pestanas]:not([data-tv]) .pe-oso { display: none; }
-  html[data-pestanas]:not([data-tv]) .pestanas .pe-ico { margin-block: 0; }
+  html[data-pestanas]:not([data-tv]) .pestanas .pe-ico { width: 21px; height: 21px; margin-block: 0; }
   html[data-pestanas]:not([data-tv]) .pestanas button::after { display: block; }
   html[data-pestanas]:not([data-tv]) .pestanas button[aria-current="true"] { background: var(--pe-activa); box-shadow: inset 0 0 0 1px var(--pe-filo), inset 0 1px 0 var(--filo); }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar:active { transform: translateX(-50%) scale(0.95); }
-  html[data-pestanas][data-boton]:not([data-tv]) .anotar:active::before { transform: none; }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .anotar:active .an-mas { transform: none; }
 }
-@media (forced-colors: active) { html[data-pestanas]:not([data-tv]) .pestanas::before { display: none; } }
+@media (forced-colors: active) {
+  html[data-pestanas]:not([data-tv]) .pestanas::before { display: none; }
+  .pestanas [aria-current="true"] { outline: 2px solid Highlight; outline-offset: -3px; }
+  .pe-ico, .pestanas [aria-current="true"] .pe-ico { --pe-luz: currentColor; --pe-relleno: none; }
+}
 /* Al cambiar de pestaña, lo que llega entra desde su lado (un paso corto y un fundido: solo `transform` y `opacity`, 0.3 s, sin relleno:
    al acabar no queda ninguna transformación). `pestanas.js` pone `data-entra` en el cuerpo y lo quita al terminar. */
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-entra] [data-p] { animation: pe-entra 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
@@ -6162,13 +6129,13 @@ html[data-ganancia="color"] .cot-24[data-tono="baja"] { color: var(--baja); }
   .cotizacion { padding: 10px 16px; border-radius: 18px; }
 }
 html[data-pestanas]:not([data-tv]) .pestanas {
-  --pe-activa: #20515a; --pe-filo: #ffffff30;
-  background: linear-gradient(115deg, #103e47, #072b38);
+  --pe-activa: #23525a; --pe-filo: #9fdbcf36;
+  background: linear-gradient(115deg, #103c44, #0b303b 50%, #0c3540);
   border-color: #083440; box-shadow: 0 8px 22px -9px #06263388;
 }
-html[data-pestanas] .pestanas button { color: #d6e7e7; }
-html[data-pestanas] .pestanas button[aria-current="true"] { color: #fffaf0; }
-html[data-pestanas] .pestanas button[aria-current="true"] .pe-ico { color: #ffad56; }
+html[data-pestanas] .pestanas button { color: #c5dede; }
+html[data-pestanas] .pestanas button[aria-current="true"] { color: #fff7e6; }
+html[data-pestanas] .pestanas button[aria-current="true"] .pe-ico { color: #ffbe69; }
 html[data-pestanas] .pestanas button::after { background: #ffad56; }
 html[data-pestanas] .pestanas button:focus-visible { outline-color: #ffb969; }
 @media (hover: hover) {
@@ -6214,7 +6181,8 @@ html[data-cielo="dia"] .rayos { display: inline; opacity: 0.72; }
   html[data-pestanas]:not([data-tv]) :is(.anotar, .pestanas) { --dock-fondo: #0c3540; }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar { color: #ffbc73; }
   html[data-pestanas]:not([data-tv]) .pestanas[data-ind]::before {
-    background: radial-gradient(ellipse at 50% 0, #45645a, #24555b 59%, #164553);
+    background: linear-gradient(180deg, #335c5a, #234d50);
+    box-shadow: inset 0 0 0 1px #ffe4a437, inset 0 1px 0 #fff4da26;
   }
 }
 html[data-cielo="dia"] .lj-0 { stop-color: #689fa9; }
@@ -6464,6 +6432,7 @@ html[data-flor="fuego"] .v-arbolito-l { fill: color-mix(in oklab, #f5552c var(--
 
 /* Campamento 83. El mismo cielo del libro sobre el camino hacia la meta. */
 .tr-valle {
+  container-type: inline-size;
   position: relative; height: clamp(76px, 22.5vw, 110px); margin-bottom: -7px;
   overflow: hidden; border-radius: 14px 14px 3px 3px;
   --tr-cielo: #7ccfd9; --tr-alba: #ffebbb; --tr-azul: #41768a;
@@ -6507,9 +6476,10 @@ html[data-cielo="noche"] .tr-nubes { opacity: 0.15; }
 .tr-luz, .tr-flores { fill: var(--tr-luz); }
 .tr-vereda { fill: var(--tr-camino); }
 .tr-viajero {
-  position: absolute; inset: auto 0 0;
-  --centro: calc((100% + var(--tr-gap)) * var(--pos) - var(--tr-gap) * var(--fraccion));
-  transform: translateX(clamp(0px, var(--centro) - 19px, 100% - 40px));
+  position: absolute; left: 0; bottom: 0; width: max-content;
+  /* La pista se mide en el valle. El oso solo ocupa su propio ancho. */
+  --centro: calc((100cqi + var(--tr-gap)) * var(--pos) - var(--tr-gap) * var(--fraccion));
+  transform: translateX(clamp(0px, var(--centro) - 50%, 100cqi - 100%));
 }
 .tr-esc i.sig { overflow: visible; }
 .tr-esc i.sig::after {
@@ -7381,7 +7351,7 @@ html[data-tema="oscuro"] #an-menu button[aria-selected="true"] svg, html:not([da
 #t-ruta, #ru-carta {
   display: flex; align-items: center; justify-content: center; gap: 9px; grid-column: 1/-1;
   padding: 11px 16px; border: 1px solid var(--s3); color: var(--txt); background: var(--s2);
-  font: 650 .96rem/1.35 var(--sans); border-radius: 14px; margin-top: 17px; min-height: 46px;
+  font: 650 .96rem/1.35 var(--sans); border-radius: 14px; margin-top: 17px; min-height: var(--toque);
 }
 #t-ruta svg, #ru-carta svg {
   flex: none; fill: none; stroke: var(--naranja-txt); stroke-width: 1.95; stroke-linecap: round; stroke-linejoin: round; width: 22px; height: 22px;
@@ -7492,7 +7462,7 @@ html:not([data-tema="claro"]) #ru-modos button[aria-pressed="true"] { color: #17
 @keyframes ru-izar { 50% { transform: scaleX(.89) skewY(4deg); } }
 
 /* Primeras llegadas y postales */
-.hitos [data-explorar] { justify-self: start; min-height: 44px; }
+.hitos [data-explorar] { justify-self: start; min-height: var(--toque); }
 
 #ru-recuerdos .ru-controles { text-align: center; }
 #ru-jornada { min-width: 0; }
@@ -7995,9 +7965,11 @@ html[data-lluvia][data-tarde] .montana { --brisa: 7s; }
   }
   html[data-efectos="todos"]:not([data-ligero]) #montana :is(.brisa-1,.v-pp-zacate-l) { animation-delay: .85s; }
   html[data-efectos="todos"]:not([data-ligero]) #montana :is(.brisa-2,.v-fronda-sol) { animation-delay: 1.7s; }
-  html[data-efectos="todos"]:not([data-ligero],[data-cielo="noche"],[data-turno="ss-silencio"],[data-turno="d-velitas"]) #montana .brisa-hojas { display: inline; }
-  .brisa-hojas path { animation: brisa-vuelo var(--brisa) ease-in-out infinite; }
-  .brisa-hojas .brisa-oro { animation-delay: .64s; }
+  html[data-efectos="todos"]:not([data-ligero],[data-cielo="noche"],[data-turno="ss-silencio"],[data-turno="d-velitas"]) #montana .brisa-hojas {
+    display: inline;
+    & path { animation: brisa-vuelo var(--brisa) ease-in-out infinite; }
+    & .brisa-oro { animation-delay: .64s; }
+  }
 }
 @keyframes brisa-comun {
   0%, 31%, 74%, 100% { transform: none; }
@@ -8022,9 +7994,11 @@ html[data-escena-fuera] #montana :is(.pinar-brisa,.brisa-hojas path,.v-pp-zacate
 .lago-luces { fill: none; stroke: #ffc468; stroke-width: 1.45; stroke-linecap: round; display: none; }
 html:is([data-cielo="noche"], [data-cielo="atardecer"]) .lago-luces { display: inline; }
 html[data-cielo="noche"] .lago-celaje { opacity: .12; }
-#m-laguna { position: absolute; pointer-events: none; }
+/* Un SVG vacío mide 300 × 150 por defecto. La laguna recibe tamaño y
+   posición juntos en su primer dibujo, sin desplazar esa caja inicial. */
+#m-laguna { position: absolute; width: 0; height: 0; pointer-events: none; }
 #m-agua {
-  position: absolute; height: 44px; border: 0; background: transparent; cursor: pointer; padding: 0;
+  position: absolute; height: 48px; border: 0; background: transparent; cursor: pointer; padding: 0;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 #m-agua:focus-visible { outline: 3px solid var(--naranja); box-shadow: 0 0 0 5px #132433; border-radius: 45%; }
@@ -8093,7 +8067,7 @@ html[data-cielo="noche"] .lago-muelle { opacity: .75; }
 .escena[data-desliza] #m-laguna * { animation-play-state: paused !important; }
 
 /* 79 · Paseo por la calle del valle */
-#m-pueblo { position: absolute; cursor: pointer; border: none; background: transparent; touch-action: manipulation; height: 44px; padding: 0; }
+#m-pueblo { position: absolute; cursor: pointer; border: none; background: transparent; touch-action: manipulation; height: 48px; padding: 0; }
 #m-pueblo:focus-visible { outline: 3px solid var(--naranja); box-shadow: 0 0 0 5px #132433; border-radius: 12px; }
 html[data-tv] #m-pueblo { display: none; }
 .v-hogar, .v-hogar-cubierta { fill: none; pointer-events: none; }
@@ -8452,7 +8426,7 @@ html[data-cohetes] .agua-cohetes { display: inline; }
 @keyframes ca-vela { 40% { transform: scaleY(.93) rotate(5deg); } 90% { transform: scaleY(1.04) rotate(-4deg); } }
 @keyframes ca-flor { from { transform: scale(.22); opacity: 0; } 27% { opacity: 1; } 65%,100% { opacity: 0; transform: scale(1.2); } }
 @keyframes ca-onda { from { opacity: .12; } to { transform: translate(1px,1px); opacity: .97; } }
-body:has(#d-almanaque[open]) #pu-paisaje *, html[data-escena-fuera] .agua-cohetes path { animation-play-state: paused !important; }
+body:has(#d-almanaque[open]) #pu-paisaje *, :is(html[data-escena-fuera], .escena[data-desliza], .pe-montana[data-corre]) .agua-cohetes path { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   #d-almanaque, #d-almanaque::backdrop, #d-almanaque * { animation: none !important; transition: none !important; }
 }
@@ -8467,7 +8441,7 @@ body:has(#d-almanaque[open]) #pu-paisaje *, html[data-escena-fuera] .agua-cohete
 }
 @media (max-width: 425px) {
   #vistas { flex-wrap: wrap; border-radius: 24px; }
-  #vistas button[data-vista] { flex: 1 0 auto; font-size: .87rem; padding-inline: 6px; }
+  #vistas button[data-vista] { flex: 1 0 auto; min-width: var(--toque); font-size: .87rem; padding-inline: 6px; }
 }
 .ob-abrir {
   grid-column: 1/-1; width: 100%; min-width: 0; min-height: 100px; overflow: hidden; border: 0;
@@ -8636,7 +8610,7 @@ html[data-entrada="usuario"] #l-oso .op-cabeza { transform: rotate(-6deg) transl
 }
 @media (max-height: 720px) and (max-width: 919px) and (max-aspect-ratio: 149/100) {
   .pag-login .escena { height: max(176px,calc(100svh - 413px)); }
-  .pag-login .montana { top: min(-28%, -98px); height: max(135%, 357px); }
+  .pag-login .montana { top: auto; bottom: 0; height: max(135%, 365px); }
   .pag-login .marca { font-size: 1.12rem; }
   .pag-login .cima { padding-block: 12px; }
   .l-portada { margin-bottom: 0; }
@@ -8662,8 +8636,8 @@ html[data-entrada="usuario"] #l-oso .op-cabeza { transform: rotate(-6deg) transl
 
 /* 86 · Privacidad visual, incluida la pestaña y la impresión. */
 #s-ocultar {
-  align-self: center; display: grid; place-items: center; position: relative; width: 44px; height: 42px;
-  margin: -12px -10px; padding: 0; border: 0; background: transparent; border-radius: 14px; color: var(--cielo-txt);
+  align-self: center; display: grid; place-items: center; position: relative; width: 48px; height: 48px;
+  margin: -15px -12px; padding: 0; border: 0; background: transparent; border-radius: 14px; color: var(--cielo-txt);
 }
 #s-ocultar svg { pointer-events: none; width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.95; }
 html[data-tv] #s-ocultar { display: none; }

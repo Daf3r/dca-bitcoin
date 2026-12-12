@@ -61,34 +61,34 @@
 <main class="login">
   <form class="login-caja" id="f-login" novalidate>
     <div class="l-portada">
-      <div><h1>Entrar</h1><p class="login-lema">Tu libro de ahorro familiar en bitcoin</p></div>
+      <div><h1>Entrar</h1><p class="login-lema">Ahorro familiar en bitcoin</p></div>
       <div id="l-oso" aria-hidden="true"></div>
     </div>
     <p class="login-aviso" id="l-aviso" hidden></p>
     <label class="campo-l" for="l-usuario">Usuario</label>
-    <input placeholder="Tu usuario" id="l-usuario" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    <input id="l-usuario" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
     <!-- El aviso de mayúsculas va en el renglón de la etiqueta (ya tiene su alto): al aparecer no mueve nada. «Ver» enseña la contraseña unos segundos. -->
     <div class="l-fila"><label class="campo-l" for="l-clave">Contraseña</label><span class="l-mayus" id="l-mayus" role="status"></span></div>
     <div class="l-clave-caja">
-      <input placeholder="Tu contraseña" id="l-clave" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      <input id="l-clave" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
       <button type="button" class="l-ver" id="l-ver" aria-pressed="false" aria-controls="l-clave"><span id="l-ver-t">Ver</span><span class="sr"> la contraseña</span></button>
     </div>
-    <label class="l-comp" for="l-compartido"><input type="checkbox" id="l-compartido"> <span>Este dispositivo es compartido<span class="l-comp-det">: se cierra solo a las 4 horas</span></span></label>
+    <label class="l-comp" for="l-compartido"><input type="checkbox" id="l-compartido"> <span>Equipo compartido · Sesión de 4 horas</span></label>
     <p class="login-error" id="l-error" role="alert"></p>
     <button type="submit" class="guardar" id="l-entrar">Entrar</button>
     <button type="button" class="l-otro" id="l-a-codigo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M8 21h8M7 11h.1M12 11h.1M17 11h.1"/></svg>Entrar con un código</button>
-    <p class="login-pie">¿Olvidaste tu contraseña? Pide una nueva a quien administra el libro.</p>
+    <p class="login-pie">¿Olvidaste la contraseña? Pide una nueva al administrador.</p>
   </form>
   <!-- Entrar con un código (campamento 21B): para la tele de la sala. Quien administra el libro lo crea en su teléfono y se teclea aquí;
        sirve una vez y caduca a los 5 minutos. La entrada sigue sin enseñar ningún dato. -->
   <form class="login-caja" id="f-codigo" novalidate hidden>
     <h1>Entrar con un código</h1>
-    <p class="login-lema">Para la tele de la sala. El código lo crea quien administra el libro en su teléfono: Tu cuenta → Sesiones abiertas → Conectar una tele.</p>
+    <p class="login-lema">El administrador genera el código en Tu cuenta → Sesiones abiertas → Conectar una tele.</p>
     <label class="campo-l" for="l-codigo">Código de 8 cifras</label>
     <input id="l-codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="0000 0000" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="l-c-error">
     <p class="login-error" id="l-c-error" role="alert"></p>
     <button type="submit" class="guardar" id="l-c-entrar">Entrar</button>
-    <button type="button" class="l-otro" id="l-a-clave">Entrar con usuario y contraseña</button>
+    <button type="button" class="l-otro" id="l-a-clave">Usar contraseña</button>
   </form>
 </main>
 </body>

@@ -1,10 +1,8 @@
 // Odómetro: un número como columnas de dígitos que ruedan hasta el valor nuevo. Todo el movimiento es CSS (transform en
-// una columna de 30 filas, con tres copias de 0 a 9); JS solo decide de qué fila a qué fila y nunca mide nada.
+// una columna con los dígitos del recorrido). Las cifras que no cambian no necesitan columna.
 // Cada dígito reserva su ancho con la cifra final invisible (en una celda en flujo normal), así el ancho es siempre el
 // correcto y el saldo no puede quedar invisible. Los separadores (coma, punto, $) son texto normal.
 import { sinMovimiento } from './movimiento.js';
-
-const FILAS = '0123456789'.repeat(3).split('');
 
 /** Dígitos de un texto, de derecha a izquierda. */
 const digitos = (txt) => [...txt].filter((c) => c >= '0' && c <= '9').map(Number).reverse();
@@ -41,29 +39,34 @@ export function pintarOdometro(el, desde, hasta, fmt, { ms = 1200 } = {}) {
     const viejo = animar ? (viejos[k] ?? 0) : nuevo; // un lugar que aparece rueda desde 0
     const od = document.createElement('span');
     od.className = 'od';
+    if (viejo === nuevo) {
+      od.textContent = c;
+      num.append(od);
+      continue;
+    }
     const reserva = document.createElement('span');
     reserva.className = 'od-r';
     reserva.textContent = c;
     const col = document.createElement('span');
     col.className = 'od-col';
-    for (const f of FILAS) {
+    // De 8 a 1 al subir se ven 8, 9, 0 y 1. Al bajar, la primera
+    // cifra visible está al pie de la columna y el recorrido se invierte.
+    const salto = sube ? (nuevo - viejo + 10) % 10 : -((viejo - nuevo + 10) % 10);
+    const inicio = Math.max(0, -salto);
+    for (let f = 0; f <= Math.abs(salto); f++) {
       const i = document.createElement('i');
-      i.textContent = f;
+      i.textContent = String((viejo - inicio + f + 10) % 10);
       col.append(i);
     }
-    const final10 = 10 + nuevo;
-    const salto = sube ? (nuevo - viejo + 10) % 10 : -((viejo - nuevo + 10) % 10);
-    col.style.setProperty('--fila', String(animar ? 10 + viejo : final10));
-    if (animar) {
-      col.classList.add('od-quieta');
-      col.style.setProperty('--od-ms', `${ms}ms`);
-      columnas.push([col, 10 + viejo + salto, k]);
-    }
+    col.style.setProperty('--fila', String(inicio));
+    col.classList.add('od-quieta');
+    col.style.setProperty('--od-ms', `${ms}ms`);
+    columnas.push([col, inicio + salto, k]);
     od.append(reserva, col);
     num.append(od);
   }
   el.append(sr, num);
-  if (!animar) return;
+  if (!columnas.length) return;
   void num.offsetWidth; // el estado de partida se pinta antes de soltar la transición
   for (const [col, fila, pos] of columnas) {
     col.style.setProperty('--od-retraso', `${pos * 45}ms`); // las unidades arrancan primero

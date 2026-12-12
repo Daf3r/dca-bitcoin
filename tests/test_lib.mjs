@@ -20,6 +20,16 @@ import { vuelo, trazado, trenDeLaSierra } from '../app/static/sierra.js';
 let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
 const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
+// El mismo saldo puede estar a media etapa y mucho más cerca de la meta total.
+{
+  const avance = L69.avanceEnTexto;
+  eq([avance(532702, 750000, 500000), avance(532702, 750000)], ['13%', '71%'], 'etapa y total');
+  eq([avance(0, 10000), avance(1, 10000), avance(9999, 10000), avance(10000, 10000), avance(10000, 25000, 10000)],
+    ['0%', '<1%', '99%', '100%', '0%'], 'la última unidad completa la etapa y reinicia el anillo');
+  eq([avance(29, 100), avance(.29, 1), avance(2099999999999999, 2100000000000000)],
+    ['29%', '29%', '99%'], 'fracciones decimales y saldo elevado');
+  eq(L69.textoTramo(.9981, .99999, '1M sats'), 'Etapa de 1M sats · de 99.8% a 99.9%.', 'el comprobante no adelanta la llegada');
+}
 // 85 · Comprobación independiente. Una venta y el gasto de la comisión
 // dejan el mismo precio medio. El traslado no es otra salida.
 {
@@ -907,7 +917,7 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
     ok(ss69.every((x, k) => Number.isInteger(x.dias) && x.dias >= 0 && x.compra && x.compra.sats > 0 && (k === 0 || x.fecha >= ss69[k - 1].fecha)), `sellos 69: cada uno con sus días y su compra (${JSON.stringify(ss69.map((x) => x.dias))})`);
     eq(ss69.reduce((a, x) => a + x.dias, 0), Math.round((new Date(`${ss69.at(-1).fecha}T12:00:00Z`) - new Date(`${Rs.items[0].fecha}T12:00:00Z`)) / 864e5), 'sellos 69: los días de subida suman del primer movimiento al último sello');
     // el tramo del comprobante nunca dice «De 62 % a 62 %»: con un decimal si hace falta y, si ni así, dónde quedó
-    eq([L69.textoTramo(0.61, 0.624, '60M sats'), L69.textoTramo(0.6231, 0.6243, '60M sats'), L69.textoTramo(0.62301, 0.62304, '60M sats')], ['De 61 % a 62 % del camino a 60M sats.', 'De 62.3 % a 62.4 % del camino a 60M sats.', 'Un paso más: al 62.3 % del camino a 60M sats.'], '69: el tramo del comprobante');
+    eq([L69.textoTramo(0.61, 0.624, '60M sats'), L69.textoTramo(0.6231, 0.6243, '60M sats'), L69.textoTramo(0.62301, 0.62304, '60M sats')], ['Etapa de 60M sats · de 61% a 62%.', 'Etapa de 60M sats · de 62.3% a 62.4%.', 'Etapa de 60M sats · 62.3%.'], '69: el tramo del comprobante');
     // la hora del bloque del comprobante: en El Salvador, con reloj de 0 a 23 (a medianoche «00:13», nunca «24:13»)
     eq([L69.textoMinado(1796278380), L69.textoMinado(1796278380 + 12 * 3600), L69.textoMinado(1796278380 + 86400 - 14 * 60)], ['3 dic 2026 · 00:13', '3 dic 2026 · 12:13', '3 dic 2026 · 23:59'], '69: «Minado» en la hora de aquí, de 0 a 23');
     eq([textoSubida({ dias: 142 }), textoSubida({ dias: 1 }), textoSubida({ dias: 30 }, true), textoSubida({ dias: 0 }), textoSubida({ dias: 0 }, true), textoSubida({ dias: null })],

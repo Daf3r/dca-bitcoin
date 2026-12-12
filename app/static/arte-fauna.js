@@ -115,16 +115,22 @@ export function paraje(id) {
   </svg>`;
 }
 
-export function visitaFauna(host, W, H, lago, fin) {
+// Separar las dos zonas de toque incluso en un teléfono acostado. Si queda
+// espacio entre la plaza y la laguna, el animal se mueve a esa orilla.
+export function sitioFauna(W, H, lago, fin) {
+  const lado = Math.min(86, Math.max(56, W * .055));
+  const alto = Math.max(48, lado * .8);
+  const alLado = lago.cx - lago.rx - fin >= lado + 2;
+  const x = alLado ? Math.max(fin + 1, lago.cx - lago.rx - lado * 1.5)
+    : Math.min(W - lado - 6, Math.max(fin + 2, lago.cx - 11 - lado / 2));
+  const y = alLado ? H - alto - 8 : Math.min(H - alto - 3, Math.max(lago.cy + 25, H - alto - 14));
+  return { lado, alto, x: Math.round(x), y: Math.round(y), alLado };
+}
+
+export function visitaFauna(host, { lado, alto, x, y }) {
   const b = host.parentElement?.querySelector('#m-fauna');
   if (!b) return;
-  // Un sitio al pie de la escena, a salvo de las etiquetas y del muelle.
-  const lado = Math.min(86, Math.max(56, W * .055));
-  const x = W < 700 ? Math.min(W - lado / 2 - 6, Math.max(fin + lado / 2 + 2, lago.cx - 11))
-    : Math.max(fin + lado / 2, lago.cx - lago.rx - lado);
-  const alto = lado * .8;
-  const y = W < 700 ? Math.min(H - alto - 3, Math.max(lago.cy + 23, H - alto - 14)) : H - alto - 8;
-  Object.assign(b.style, { width: `${lado}px`, height: `${alto}px`, left: `${Math.round(x - lado / 2)}px`, top: `${Math.round(y)}px` });
+  Object.assign(b.style, { width: `${lado}px`, height: `${alto}px`, left: `${x}px`, top: `${y}px` });
   actualizarVisita(b);
   if (b.dataset.instalado) return;
   b.dataset.instalado = '1';

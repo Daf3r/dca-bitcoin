@@ -1,7 +1,7 @@
 // El mapa solo consulta el libro. Un ensayo vive en el diálogo y se
 // descarta al cerrarlo. Escribir una carta usa el flujo habitual de sellado.
 import { $, R, S, esAdmin } from './estado.js';
-import { distanciaMeta, entero, etapasFuturas, fechaHablada, fechaLarga, haceCuanto, nombreHito, primerasLlegadas, rangoEtapa, simularAportes, usd } from './lib.js';
+import { avanceEnTexto, distanciaMeta, entero, etapasFuturas, fechaHablada, fechaLarga, haceCuanto, nombreHito, primerasLlegadas, rangoEtapa, simularAportes, usd } from './lib.js';
 import { panoramaRuta } from './arte-ruta.js';
 import { escribirCarta } from './capsulas.js';
 import { dibujarPostal } from './postal-llegada.js';
@@ -95,8 +95,8 @@ export function actualizarRuta() {
   $('ru-sig').disabled = destino.selectedIndex === objetivos.length - 1;
   $('ru-rango').textContent = m === personalizada?.sats ? personalizada.nombre : m === R.etapa ? 'Próxima etapa' : rangoEtapa(m) === 'campamento' ? 'Cumbre' : 'Etapa futura';
   $('ru-saldo').textContent = `${entero(R.sats)} de ${entero(m)} sats`;
-  $('ru-pct').textContent = `${d.avance > 0 && d.avance < .01 ? '<1' : Math.floor(d.avance * 100)}% de la meta`;
-  $('ru-cantidad').textContent = `Faltan ${entero(d.falta)} sats`;
+  $('ru-pct').textContent = `${avanceEnTexto(R.sats, m)} de la meta`;
+  $('ru-cantidad').textContent = d.falta === 1 ? 'Falta 1 sat' : `Faltan ${entero(d.falta)} sats`;
   $('ru-btc').textContent = `${d.btc} BTC`;
   $('ru-usd').textContent = d.dolares == null ? 'Sin precio en USD' : d.dolares > 0 && d.dolares < .01 ? '< $0.01' : `≈ ${usd(d.dolares)}`;
   const aviso = S.viejo || S.errorPrecio ? 'Última cotización, sin actualizar' : 'Precio de referencia';

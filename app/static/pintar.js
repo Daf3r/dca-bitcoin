@@ -1,4 +1,4 @@
-import { bosqueFamiliar, escalaFiesta, MS_FIESTA, aFecha, acentoDe, aniosDelLibro, aniversario, btc, cumpleHoy, eco, efemeride, enPupusas, lluviaEstrellas, numeroBonito, TEXTO_BONITO, cruzo1Btc, entero, etapaAnterior, etapaCelebrada, hayAurora, haceCuanto, hoyISO, hora, llevaTu, mesesDelLibro, nombreHito, primeraCompra, pct, rangoEtapa, resumen, numCorto, tramoEtapas, satsCorto, serieValor, tocaComprar, usd, usd0, usdSigno, usdSignoCorto, variacionAyer } from './lib.js';
+import { avanceEnTexto, bosqueFamiliar, escalaFiesta, MS_FIESTA, aFecha, acentoDe, aniosDelLibro, aniversario, btc, cumpleHoy, eco, efemeride, enPupusas, lluviaEstrellas, numeroBonito, TEXTO_BONITO, cruzo1Btc, entero, etapaAnterior, etapaCelebrada, hayAurora, haceCuanto, hoyISO, hora, llevaTu, mesesDelLibro, nombreHito, primeraCompra, pct, rangoEtapa, resumen, numCorto, tramoEtapas, satsCorto, serieValor, tocaComprar, usd, usd0, usdSigno, usdSignoCorto, variacionAyer } from './lib.js';
 import { pintarAnillo } from './anillo.js';
 import { actualizarRuta } from './ruta.js';
 import { avisar } from './avisar.js';
@@ -29,6 +29,14 @@ import { pintarCaida, pintarComienzo, pintarEquilibrio, pintarReportes, pintarTo
 
 // ---------------------------------------------------------------- pintar
 export function pintar({ montana = false, animar = false, desde = null, festejo = null } = {}) {
+  // La cuenta y el precio pueden llegar antes que los movimientos. En ese
+  // intervalo solo cambia la cabecera. Las tarjetas siguen en carga y se
+  // construyen una sola vez con el saldo real, también si el libro está vacío.
+  if (!S.cargado) {
+    pintarVoz();
+    pintarPrecio();
+    return;
+  }
   fijarR(resumen(S.compras, S.precio));
   $('sk-cards').hidden = S.cargado; // las formas grises de carga se van cuando llegan los datos
   pintarVoz();
@@ -523,13 +531,14 @@ function pintarTramo() {
   $('t-meta').textContent = meta;
   $('t-meta').style.setProperty('--n', String(meta.length)); // la meta va en un renglón: con muchos caracteres, la letra baja (CSS)
   const falta = $('t-falta');
-  falta.textContent = 'faltan ';
+  falta.textContent = R.etapa - R.sats === 1 ? 'falta ' : 'faltan ';
   dual(falta, entero(R.etapa - R.sats), R.etapa - R.sats >= 1e8 ? satsCorto(R.etapa - R.sats) : numCorto(R.etapa - R.sats)); // «6.5B» sería ambiguo: en BTC
   const p = Math.max(0, Math.min(1, prog));
   requestAnimationFrame(() => pintarAnillo($('t-anillo-svg'), [{ clase: 'an-naranja', desde: 0, hasta: p }]));
-  $('t-pct').textContent = `${p > 0 && p < 0.01 ? '<1' : Math.floor(p * 100)}%`;
+  const etapa = avanceEnTexto(R.sats, R.etapa, R.etapaPrev);
+  $('t-pct').textContent = etapa;
   $('t-anillo').title = `Avance desde ${entero(R.etapaPrev)} sats hasta ${meta}`;
-  $('t-anillo').setAttribute('aria-label', `${vozLibro() ? 'El libro va' : 'Vas'} en ${(p * 100).toFixed(1)}% del camino a ${nombreHito(R.etapa)}${R.etapa >= 1e8 ? '' : ' sats'}`);
+  $('t-anillo').setAttribute('aria-label', `${vozLibro() ? 'El libro va' : 'Vas'} en ${etapa.replace('<', 'menos del ')} de la etapa de ${entero(R.etapaPrev)} sats a ${meta}`);
   // La escalerita del tramo (campamento 21): las etapas entre la última con sello y la siguiente; la que sigue se llena con el avance.
   const tr = tramoEtapas(R.sats), esc = $('t-esc');
   $('t-pasos').hidden = !R.n || tr.pasos.length < 2;
@@ -547,10 +556,25 @@ function pintarTramo() {
     actualizarParada();
     viajero.style.setProperty('--fraccion', String(p));
     [...esc.children].forEach((el, i) => { el.className = i < tr.hechas ? 'hecha' : i === tr.hechas ? 'sig' : ''; el.style.setProperty('--p', i === tr.hechas ? p.toFixed(3) : '0'); });
-    pegado($('t-pasos-t'), `Etapa ${tr.hechas + 1} de ${tr.pasos.length} del tramo de ${nombreHito(tr.desde)} a ${nombreHito(tr.hasta)}${tr.hasta >= 1e8 ? '' : ' sats'}`);
+    pegado($('t-pasos-t'), `Etapa ${tr.hechas + 1} de ${tr.pasos.length} · ${nombreHito(tr.desde)} a ${nombreHito(tr.hasta)}${tr.hasta >= 1e8 ? '' : ' sats'}`);
   }
-  pegado($('t-ritmo'), R.proyeccion
-    ? `Al ritmo de los últimos 6 meses${R.nExtra ? `, sin contar ${vozLibro() ? 'las' : 'tus'} compras extra,` : ''} (${entero(R.satsMes)} sats al mes) ${vozLibro() ? 'se llega' : 'llegas'} en ${plazo(R.proyeccion)}.`
-    : R.n ? `${vozLibro() ? 'El libro va' : 'Vas'} en ${(prog * 100).toFixed(1)}% de esta etapa.` : 'La primera etapa está en 100k sats.');
+  // El anillo reinicia al cruzar una etapa. El mapa cuenta desde cero.
+  // Al empezar ambas distancias coinciden y basta con una sola barra.
+  $('t-ritmo').textContent = R.proyeccion ? `A este ritmo · ${plazo(R.proyeccion)}` : 'Ver avance en la montaña';
+  $('t-parcial').hidden = !R.etapaPrev;
+  $('t-desde').textContent = `Desde ${entero(R.etapaPrev)} sats`;
+  $('t-pct-etapa').textContent = etapa;
+  $('t-parcial').querySelector('progress').value = p;
+  const total = R.sats / R.etapa;
+  $('t-hasta').textContent = `Total hacia ${entero(R.etapa)} sats`;
+  $('t-pct-total').textContent = avanceEnTexto(R.sats, R.etapa);
+  $('t-total').querySelector('progress').value = total;
+  const cumbre = R.meta >= 1e8 ? nombreHito(R.meta) : `${nombreHito(R.meta)} sats`;
+  $('t-altura').textContent = R.sats < 10000
+    ? 'El sendero empieza en 10,000 sats. El anillo cuenta desde el primer sat.'
+    : `Cumbre de ${cumbre}. Al alcanzarla, la montaña se amplía hasta la siguiente bandera.`;
+  $('t-media').hidden = !R.proyeccion;
+  $('t-media').textContent = R.proyeccion
+    ? `Promedio de 6 meses · ${entero(R.satsMes)} sats/mes${R.nExtra ? ', sin compras extra' : ''}.` : '';
 }
 export const plazo = (m) => (m < 1 ? 'menos de un mes' : `${Math.round(m)} ${Math.round(m) === 1 ? 'mes' : 'meses'}`);

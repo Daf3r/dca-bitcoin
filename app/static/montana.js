@@ -1,6 +1,6 @@
 // La montaña de la cabecera: el saldo en sats es la altitud y los hitos son campamentos.
 import { dibujarLaguna, luzSobreAgua } from './laguna.js';
-import { visitaFauna } from './arte-fauna.js';
+import { sitioFauna, visitaFauna } from './arte-fauna.js';
 import { montarSierra } from './motor.js';
 import { trazado, trenDeLaSierra } from './sierra.js';
 import { MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, descripcionMontana, nombreHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
@@ -1488,9 +1488,9 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   if (plaza && tocable) {
     // Solo la calle, nunca el comienzo del sendero ni las banderas.
     const fin = Math.min(pb.xFin, lg.cx - lg.rx, W - 3);
-    const ancho = Math.max(44, fin - pb.x0);
-    Object.assign(plaza.style, { left: `${pb.x0}px`, top: `${Math.min(pb.yg - 39, H - 46)}px`, width: `${ancho}px` });
-    plaza.hidden = fin <= pb.x0;
+    const ancho = Math.max(48, fin - pb.x0);
+    Object.assign(plaza.style, { left: `${pb.x0}px`, top: `${Math.min(pb.yg - 41, H - 50)}px`, width: `${ancho}px` });
+    plaza.hidden = fin <= pb.x0 || !pb.piezas.length;
   }
   // (Campamento 25) Los osos polares de peluche de la familia, en la nieve al sol bajo la cumbre (los tres, la pareja o uno: lo que quepa).
   // Se sientan esquivando los rótulos de «Tú» donde quedará al final de la subida (por eso se pone a «Tú» un momento ahí) y en la nieve
@@ -1510,8 +1510,11 @@ export function dibujarMontana(host, { sats, meta, etapa = meta, inicio = sats, 
   // (45, idea 175) La otra orilla de la garza: el doble del centro del lago, como variable (CSSOM: sin estilos en línea en el SVG).
   const lagoG = host.querySelector('.lago[data-gz]');
   if (lagoG) lagoG.style.setProperty('--gz-x', lagoG.dataset.gz);
-  if ((tocable || ambiente) && !pelicula) dibujarLaguna(host, lg, W);
-  if ((tocable || ambiente) && !pelicula) visitaFauna(host, W, H, lg, pb.xFin);
+  if ((tocable || ambiente) && !pelicula) {
+    const sitio = sitioFauna(W, H, lg, Math.max(pb.xFin, pb.x0 + 48));
+    dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1);
+    visitaFauna(host, sitio);
+  }
   if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb.u0, host.querySelector('#m-sendero'), host.querySelector('#m-sendero')?.getTotalLength() ?? 0); // (32)
   if ((tocable || ambiente) && !pelicula) { animalesDelPueblo(host); ambientalesDelValle(host); campanaDelPueblo(host); } // (34), (51, F3) y (49, 25)
   if (tocable || pelicula || ambiente) vigilarTurno(host, infoV); // (35) los vecinos cambian de turno con la página abierta
