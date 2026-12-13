@@ -18,9 +18,9 @@ let viva = null; // { host, timers, capas, guion, fin, quitar, vecinos }
 export const enFiesta = () => Boolean(viva);
 
 /** Una capa pequeña de la fiesta: un <svg> con su caja en píxeles de la escena, entre el principal y el frente. */
-function capa(host, clase, [x, y, w, h], html) {
+function capa(host, clase, [x, y, w, h], html, vista) {
   const s = document.createElementNS(NS, 'svg');
-  for (const [a, v] of [['class', `fiesta-capa ${clase}`], ['viewBox', `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`], ['aria-hidden', 'true'], ['focusable', 'false']]) s.setAttribute(a, v);
+  for (const [a, v] of [['class', `fiesta-capa ${clase}`], ['viewBox', vista ?? `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`], ['aria-hidden', 'true'], ['focusable', 'false']]) s.setAttribute(a, v);
   Object.assign(s.style, { left: `${x.toFixed(1)}px`, top: `${y.toFixed(1)}px`, width: `${w.toFixed(1)}px`, height: `${h.toFixed(1)}px` });
   s.innerHTML = html;
   const frente = host.querySelector(':scope > svg.frente');
@@ -64,7 +64,7 @@ export function fiestaDelHito({ escala, conTu = false, tv = false }) {
     C?.fiestaHito?.(true);
     raiz.dataset.fiestaHito = escala;
     const en = (ms, fn) => v.timers.push(setTimeout(() => { if (viva === v) fn(); }, ms));
-    const pon = (clase, dibujo, vida) => { const s = capa(sit.host, clase, dibujo.caja, dibujo.svg); v.capas.push(s); if (vida) en(vida, () => s.remove()); return s; };
+    const pon = (clase, dibujo, vida) => { const s = capa(sit.host, clase, dibujo.caja, dibujo.svg, dibujo.vista); v.capas.push(s); if (vida) en(vida, () => s.remove()); return s; };
     const conTuAqui = g.pasos.some((p) => p.que === 'tu');
     for (const p of g.pasos) {
       en(p.en, () => {
