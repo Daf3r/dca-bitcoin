@@ -9798,7 +9798,7 @@ try {
       await a.p.evaluate(() => { window.__salta = false; new MutationObserver(() => { if (document.querySelector('#m-osos.salta')) window.__salta = true; }).observe(document.getElementById('montana'), { subtree: true, attributes: true }); });
       await a.p.click('[data-previa="halving"]');
       await a.p.waitForFunction(() => document.documentElement.dataset.fiestaHito === 'halving', null, { timeout: 5000 });
-      eq((await estado(a.p)).tarjeta, 'Hoy, en la red de Bitcoin · El halving', '59: el halving lo dice la tarjeta (solo informa)');
+      eq((await estado(a.p)).tarjeta, 'Vista previa · No se guarda · El halving', '59: el halving lo dice la tarjeta (solo informa)');
       await a.p.waitForFunction(() => window.__piezas['svg.fiesta-palma'] > 0, null, { timeout: 10_000 });
       ok(await a.p.evaluate(() => !window.__festeja && !window.__salta), '59: el halving es del pueblo: «Tú» no levanta los brazos ni la cumbre salta');
       await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(800);
@@ -9931,7 +9931,7 @@ try {
       await pr.p.evaluate(() => { window.__festeja = false; new MutationObserver(() => { if (document.querySelector('#m-yo.festeja')) window.__festeja = true; }).observe(document.getElementById('montana'), { subtree: true, attributes: true }); });
       await pr.p.click('[data-previa="millon"]');
       await pr.p.waitForFunction(() => document.documentElement.dataset.fiestaHito === 'millon', null, { timeout: 6000 });
-      ok((await pr.p.innerText('#hito-cel')).replace(/\s+/g, ' ').trim() === 'Hoy, en la red de Bitcoin El bloque 1,000,000 una sola vez' && await pr.p.evaluate(() => document.getElementById('hito-cel').classList.contains('red')), '60: la tarjeta de la noche del millón, con el filo de bronce');
+      ok((await pr.p.innerText('#hito-cel')).replace(/\s+/g, ' ').trim() === 'Vista previa · No se guarda El bloque 1,000,000 una sola vez' && await pr.p.evaluate(() => document.getElementById('hito-cel').classList.contains('hito-red')), '60: la tarjeta de la noche del millón, con el filo de bronce');
       await pr.p.waitForFunction(() => window.__piezas['svg.fiesta-faroles'] > 0, null, { timeout: 8000 });
       ok(await pr.p.evaluate(() => { const f = document.querySelector('#montana > svg.fiesta-faroles'); return Boolean(f?.querySelector('.fi-oro')) && !window.__festeja; }), '60: diez farolitos en hilera (el décimo de oro) y «Tú» no levanta los brazos');
       await pr.p.keyboard.press('Escape'); await pr.p.waitForTimeout(800);

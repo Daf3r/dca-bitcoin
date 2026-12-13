@@ -193,6 +193,29 @@ export function medallaHalving() {
     </g></svg>`;
 }
 
+// 229 · La cinta del primer millón sirve también como estandarte en la plaza.
+// El monograma está trazado para que se lea igual a cualquier escala.
+export const monograma = '<path fill="none" stroke="#fff2bd" stroke-linejoin="round" stroke-linecap="round" stroke-width="4.5" d="m-19-5 6-5V9m-6 0h12m6 0v-19L8 2l9-12V9"/>';
+export function cintaMillon() {
+  return `<g>
+    <path fill="#9b3632" d="M-26-37h52L21 9l10 36-17-5-6 11-8-29-10 29-6-11-16 5 11-36Z"/>
+    <path fill="#ffc256" d="M-19-35h5l5 40-9 32-4-1 9-32Zm38 0h-5L9 5l9 32 4-1-9-32Z"/>
+    <g transform="translate(0 -6)">
+      <circle cy="3" r="36" fill="#833928"/>
+      <circle r="36" fill="#ee9232" stroke="#ffdb7b" stroke-width="3"/>
+      <circle r="31" fill="#143c51" stroke="#fee8a2" stroke-width="2"/>
+      <path fill="#339396" d="M-28 12-16-8-5 1 9-16 27 11Q22 26 0 30q-20-2-28-18Z"/>
+      <path fill="#19465b" d="M-28 12-11 4 1 11 17-4 28 12Q22 26 0 30q-20-2-28-18Z"/>
+      <path fill="#ffce65" d="m0-28 2 5 6 .4-4 4 1 5-5-2-5 2 1-5-4-4 6-.4Z"/>
+      <path fill="none" stroke="#ffb855" stroke-width="2" d="M-22 14q20 14 44 0"/>
+      ${monograma}
+      <path fill="#ffefad" d="M-13 20h4v4h-4zm7 2h4v4h-4zm8 0h4v4H2zm7-2h4v4H9Z"/>
+    </g>
+    <path fill="#fff2b1" d="M31-49l2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/>
+  </g>`;
+}
+export const medallaMillon = () => `<svg class="fi-medalla fi-millon" viewBox="-48 -51 96 104" aria-hidden="true" focusable="false">${cintaMillon()}</svg>`;
+
 // Un único grupo de luz a escala del pueblo. Las dos mitades se separan
 // sobre el campanario cuando se apagan los cuatro faroles alternos.
 export function eclipsePlaza(x, y, k) {

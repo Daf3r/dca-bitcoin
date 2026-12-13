@@ -1,6 +1,6 @@
-import { chocolateDelHito, cruzo1Btc, entero, escalaFiesta, farolDeLaRed, farolDelHito, etapaAnterior, etapaCelebrada, etapaSiguiente, fiestaPorVer, hoyISO, marcasFiesta, metaSiguiente, MS_FIESTA, nombreHito, nombreHitoMeses, rangoEtapa, redPorVer } from './lib.js';
+import { chocolateDelHito, cruzo1Btc, diaHitoRed, entero, escalaFiesta, farolDeLaRed, farolDelHito, etapaAnterior, etapaCelebrada, etapaSiguiente, fiestaPorVer, hoyISO, marcasFiesta, metaSiguiente, MS_FIESTA, nombreHito, nombreHitoMeses, rangoEtapa, redPorVer } from './lib.js';
 import { avisar } from './avisar.js';
-import { medallaHalving } from './arte-fiesta.js';
+import { medallaHalving, medallaMillon } from './arte-fiesta.js';
 import { lacre, selloSemana } from './arte-sellos.js';
 import { dCuenta } from './cuenta.js';
 import { $, R, S, fijarR, reducido, vozLibro } from './estado.js';
@@ -30,6 +30,22 @@ export function celebrar(antes, constancia = [], sello = null, fiesta = null) {
   if (m && fiesta?.meta === m) setTimeout(() => fiestaDelHito({ escala: escalaFiesta(m), conTu: !vozLibro(), tv: enTV() }), reducido() ? 0 : MS_SUBIDA);
   mostrarTarjetas(tarjetas, reducido() ? 0 : MS_SUBIDA);
 }
+// El pie del saldo incluye la próxima meta y, en escritorio, sus atajos.
+// El margen de .saldo-d es negativo en el borde izquierdo del gráfico.
+function ubicarTarjeta(el) {
+  const saldo = document.querySelector('.saldo')?.getBoundingClientRect();
+  if (!saldo) return;
+  const apaisada = matchMedia('(max-height:520px) and (min-aspect-ratio:3/2)').matches;
+  const lateral = innerWidth >= 1100 || apaisada;
+  el.style.top = `${Math.round(Math.max(0,saldo.bottom) + (apaisada ? 6 : 10))}px`;
+  el.style.justifyItems = lateral ? 'start' : '';
+  el.style.paddingLeft = lateral ? `${Math.round(saldo.left)}px` : '';
+}
+window.addEventListener('resize', () => {
+  const el = $('hito-cel');
+  if (el && !el.hidden) ubicarTarjeta(el);
+});
+
 /** Las tarjetas bajo el saldo, una tras otra; la primera aparece pasados `retraso` ms (cuando tu punto llega a la bandera). */
 function mostrarTarjetas(tarjetas, retraso) {
   if (!tarjetas.length) return;
@@ -41,20 +57,14 @@ function mostrarTarjetas(tarjetas, retraso) {
     const t = tarjetas[i];
     $('hc-k').textContent = t.k;
     $('hc-txt').textContent = t.txt;
-    $('hc-lacre').innerHTML = t.halving ? medallaHalving() : t.lacre ? lacre(t.lacre, { grande: true }) : t.sello ? selloSemana(t.sello, { grande: true, nuevo: true }) : ''; // el lacre de la etapa que cruzaste (13B) o el sello de la semana (13C)
+    $('hc-lacre').innerHTML = t.millon ? medallaMillon() : t.halving ? medallaHalving() : t.lacre ? lacre(t.lacre, { grande: true }) : t.sello ? selloSemana(t.sello, { grande: true, nuevo: true }) : ''; // el lacre de la etapa que cruzaste (13B) o el sello de la semana (13C)
     $('hc-sub').textContent = t.sub ?? '';
     $('hc-sub').hidden = !t.sub;
-    el.classList.toggle('red', Boolean(t.red)); // (60) la de la red: con el filo de bronce (no es un logro del libro)
+    el.classList.toggle('hito-red', Boolean(t.red)); // .red pertenece al panel de Gráficos y cambiaría la posición fija.
     el.classList.toggle('sello-semana', Boolean(t.sello));
     el.classList.toggle('grande', t.grande);
     el.classList.toggle('ligera', Boolean(t.ligera));
-    // Siempre bajo el saldo, sin tapar la cabecera, la cifra ni la etiqueta de la cumbre. En móvil y tablet va
-    // centrada; en escritorio, alineada a la izquierda con el saldo.
-    const saldo = document.querySelector('.saldo-d')?.getBoundingClientRect();
-    if (saldo) el.style.top = `${Math.round(Math.max(saldo.bottom, 0) + 12)}px`;
-    else el.style.removeProperty('top');
-    if (saldo && innerWidth >= 1100) { el.style.justifyItems = 'start'; el.style.paddingLeft = `${Math.round(saldo.left)}px`; }
-    else { el.style.removeProperty('justify-items'); el.style.removeProperty('padding-left'); }
+    ubicarTarjeta(el);
     el.hidden = false;
     el.classList.remove('va'); void el.offsetWidth; el.classList.add('va');
     celebrar.t = setTimeout(() => { el.hidden = true; celebrar.t = setTimeout(() => mostrar(i + 1), 250); }, MS_TARJETA[t.larga ? 'larga' : t.grande ? 'grande' : t.ligera ? 'ligera' : 'normal']);
@@ -114,16 +124,19 @@ export function revisarFiesta(retraso = 0) {
     fiestaDelHito({ escala: f.escala, conTu: false, tv: enTV() }).then(() => revisarFiesta(1500));
     const libro = vozLibro(), m = f.meta;
     const t = f.escala === 'halving' || f.escala === 'millon'
-      ? tarjetaRed(f.escala, f.altura)
+      ? tarjetaRed(f.escala, f.altura, diaHitoRed(S.red?.hoy?.find(b => b.altura === f.altura)?.ts, S.red?.ahora))
       : { k: libro ? 'Hoy el libro llegó a' : f.escala === 'campamento' ? 'Nuevo hito' : 'Nueva etapa', txt: m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`, grande: f.escala === 'campamento', lacre: m };
     mostrarTarjetas([t], 0);
   };
   setTimeout(empezar, retraso);
 }
 /** (60) La tarjeta de una fiesta de la red (la del hito, con el filo de bronce): solo informa. */
-const tarjetaRed = (escala, altura = 1_050_000) => (escala === 'millon'
-  ? { k: 'Hoy, en la red de Bitcoin', txt: 'El bloque 1,000,000', sub: 'una sola vez', grande: true, red: true }
-  : { k: 'Hoy, en la red de Bitcoin', txt: 'El halving', halving: true, sub: `bloque ${entero(altura)}`, grande: false, red: true });
+const tarjetaRed = (escala, altura = 1_050_000, dia) => {
+  const k = dia ? `${dia}, en la red de Bitcoin` : 'Vista previa · No se guarda';
+  return escala === 'millon'
+    ? { k, txt: 'El bloque 1,000,000', millon:true, sub: 'una sola vez', grande: true, red: true }
+    : { k, txt: 'El halving', halving: true, sub: `bloque ${entero(altura)}`, grande: false, red: true };
+};
 /** (39b · El tempo) Cuánto se queda cada tarjeta: lo que dura su animación en el CSS (`.hito-cel`: 2.6, 3.5 y 4.5 s; la de 1 BTC, un rato más). */
 export const MS_TARJETA = { ligera: 2600, normal: 3500, grande: 4500, larga: 6000 };
 /**
@@ -160,7 +173,6 @@ async function vistaPrevia(nivel) {
   const siguienteDe = (rango) => { let m = etapaSiguiente(base); while (rangoEtapa(m) !== rango) m = etapaSiguiente(m); return m; };
   if (nivel === 'halving' || nivel === 'millon') { // (59, 60) la fiesta del pueblo por la red, sin «Tú» ni la cumbre, sobre la montaña de ahora
     if (window.scrollY > 40) { window.scrollTo({ top: 0, behavior: reducido() ? 'auto' : 'smooth' }); await pausa(480); }
-    avisar('Prueba de la celebración: no se guarda nada.', null, true);
     mostrarTarjetas([tarjetaRed(nivel)], 0);
     await fiestaDelHito({ escala: nivel, tv: enTV() });
     pintar({ montana: true });

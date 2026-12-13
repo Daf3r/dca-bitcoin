@@ -1,6 +1,6 @@
 // 82 · El almanaque solo recibe el año, el calendario y el libro que
 // ya está disponible. No mezcla una estimación del nodo con una fecha real.
-import { aniversario, entero } from './lib.js';
+import { HALVING_CADA, aniversario, entero } from './lib.js';
 
 const fechaSV = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' });
 const diasAntes = (f, n) => new Date(Date.parse(f) - n * 864e5).toISOString().slice(0,10);
@@ -11,6 +11,22 @@ const fechaAnual = (anio, mesDia) => {
   if (new Date(f).toISOString().slice(0,10) === f) return f;
   return mesDia === '02-29' ? `${anio}-02-28` : null;
 };
+
+// 229 · El almanaque y la plaza comparten el mismo día salvadoreño.
+// Las fechas estimadas de los bloques futuros solo se usan en Gráficos.
+export function fiestasConfirmadas(red) {
+  if (!red?.configurado || red.estado !== 'al-dia' || !Array.isArray(red.hoy) ||
+      !Number.isSafeInteger(red.bloque?.altura) || !Number.isFinite(red.ahora)) return [];
+  const eventos = [];
+  for (const b of red.hoy) {
+    if (!Number.isSafeInteger(b?.altura) || b.altura <= 0 || red.bloque.altura < b.altura ||
+        !Number.isSafeInteger(b.ts) || b.ts <= 0 || b.ts > red.ahora || b.ts > 864e10) continue;
+    if (b.tipo === 'millon' ? b.altura !== 1_000_000 : b.tipo !== 'halving' || b.altura % HALVING_CADA) continue;
+    if (eventos.some(e => e.id === b.tipo)) continue;
+    eventos.push({id:b.tipo, altura:b.altura, dia:fechaSV.format(new Date(b.ts * 1000))});
+  }
+  return eventos;
+}
 
 export function diasDelValle(anio, pascua, compras = [], cumples = [], red = null) {
   const f = (md) => `${anio}-${md}`;
@@ -35,14 +51,12 @@ export function diasDelValle(anio, pascua, compras = [], cumples = [], red = nul
   const an = fecha && aniversario(compras, fecha);
   if (an) poner('libro', fecha, 'Aniversario del libro', an.anios === 1 ? 'Hace un año empezó el camino. Hoy florece una nueva rama en la sierra.' :
     `Han pasado ${an.anios} años desde la primera compra. Los osos abren el libro por su primera página.`);
-  if (red?.configurado && red.estado === 'al-dia') {
-    for (const b of red.hoy ?? []) {
-      if (b.tipo !== 'halving' || !Number.isSafeInteger(b.altura) || b.altura <= 0 || b.altura % 210000 ||
-          !(red.bloque?.altura >= b.altura) || !Number.isSafeInteger(b.ts) || b.ts <= 0 || !Number.isFinite(red.ahora) || b.ts > red.ahora || b.ts > 864e10) continue;
-      const dia = fechaSV.format(new Date(b.ts * 1000));
-      if (dia.startsWith(`${anio}-`)) poner('halving', dia, 'Halving de Bitcoin',
-        `El nodo confirmó el bloque ${entero(b.altura)}. Desde ese bloque, el subsidio por cada bloque nuevo se reduce a la mitad.`);
-    }
+  for (const b of fiestasConfirmadas(red)) {
+    if (!b.dia.startsWith(`${anio}-`)) continue;
+    if (b.id === 'millon') poner('millon',b.dia,'Bloque 1,000,000',
+      'El nodo confirmó el bloque un millón. Un globo de la plaza lleva la noticia por el valle.');
+    else poner('halving', b.dia, 'Halving de Bitcoin',
+      `El nodo confirmó el bloque ${entero(b.altura)}. Desde ese bloque, el subsidio por cada bloque nuevo se reduce a la mitad.`);
   }
   return dias.sort((a,b) => a.desde.localeCompare(b.desde));
 }

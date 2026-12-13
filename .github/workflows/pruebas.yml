@@ -246,6 +246,7 @@ jobs:
             3/3)
               node tests/travesia_saltos.mjs
               node tests/travesia_estrella.mjs
+              node tests/fiestas_red.mjs
               ;;
           esac
       - name: Subir los registros de cada sexta parte

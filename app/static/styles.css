@@ -5768,6 +5768,9 @@ html[data-efectos="ninguno"] .red.llega :is(.em-mece, .rh-ultimo) { animation: n
 /* La línea del día raro (solo ese día), con el campanario de bronce. */
 .red-hoy { display: flex; align-items: center; gap: 10px; margin-top: 18px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--bronce) 12%, var(--s1));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bronce) 34%, transparent); color: var(--txt2); }
+.red-hoy:has(#red-plaza) { display:grid; grid-template-columns:auto minmax(0,1fr); }
+#red-plaza { grid-column:1/-1; min-height:48px; border-color:var(--bronce); font-size:.935rem; }
+#red-plaza::after { content:""; width:8px; height:8px; border:solid var(--bronce-txt); border-width:2px 2px 0 0; transform:rotate(45deg); }
 .red-hoy b { color: var(--txt); font-weight: 600; }
 .red-hoy .ico { width: 22px; height: 22px; color: var(--bronce); }
 /* Sin conexión: un renglón, no una tarjeta con título (campamento 64). En voz baja: sin bronce, sin luz, sin relieve, sin icono. */
@@ -5904,9 +5907,9 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 .red .red-lista { display:grid; grid-template-columns: minmax(0,1fr); gap:9px; margin:10px 0 0; padding:0; list-style:none; }
 .red-lista > li { display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 13px; padding:14px; border-radius:16px; background:var(--s2); }
 #red-ciclos { border-top:1px solid var(--s3); margin-top:18px; }
-:is(#red-calculo,#red-ciclos) summary { display:flex; min-height:52px; align-items:center; justify-content:space-between; gap:8px; font-weight:660; cursor:pointer; list-style:none; color:var(--txt); }
-:is(#red-calculo,#red-ciclos) summary::-webkit-details-marker { display:none; }
-:is(#red-calculo,#red-ciclos) summary::after,.anio summary::after { content:""; width:9px; height:9px; margin:0 5px; border:solid var(--naranja-txt); border-width:0 2px 2px 0; transform:rotate(45deg); flex:none; }
+:is(#red-calculo,#red-ciclos,#red-eras) > summary { display:flex; min-height:52px; align-items:center; justify-content:space-between; gap:8px; font-weight:660; cursor:pointer; list-style:none; color:var(--txt); }
+:is(#red-calculo,#red-ciclos,#red-eras) > summary::-webkit-details-marker { display:none; }
+:is(#red-calculo,#red-ciclos,#red-eras) > summary::after,.anio summary::after { content:""; width:9px; height:9px; margin:0 5px; border:solid var(--naranja-txt); border-width:0 2px 2px 0; transform:rotate(45deg); flex:none; }
 :is(#red-calculo,#red-ciclos,#red-eras)[open] > summary::after,.anio details[open] summary::after { transform:rotate(225deg); }
 #red-ciclos:not([open]) { margin-bottom:-10px; }
 #red-ciclos .red-fechas { margin-top:20px; }
@@ -6165,10 +6168,27 @@ html[data-red-lado] .red-v { font-size: 2.6rem; }
   padding: 0 11px; margin: 6px 0 0; color: var(--txt);
   background: var(--s2); box-shadow: inset 0 0 0 1px var(--filo);
 }
-#red-lista > li {
+#red-lista > li { display:block; padding:0; border-radius:0; background:transparent; min-width:0; }
+#red-lista summary {
+  display:grid; list-style:none; cursor:pointer; padding:12px 0; align-items:center;
   grid-template-columns: auto minmax(0,1fr) auto; gap: 2px clamp(5px,calc(6cqi - 14px),10px);
-  padding: 12px 0; position: relative; align-items: center; border-radius: 0;
-  background: transparent; min-width: 0;
+  border-radius:12px; position:relative;
+}
+#red-lista summary::-webkit-details-marker { display:none; }
+#red-lista summary:focus-visible { outline:2px solid var(--naranja-txt); outline-offset:2px; }
+#red-lista .red-ft::after {
+  display:inline-block; content:""; width:7px; height:7px; margin:0 1px 3px 7px;
+  border:solid var(--naranja-txt); border-width:0 2px 2px 0; transform:rotate(45deg); flex:none;
+}
+#red-lista details[open] .red-ft::after { transform:rotate(225deg); margin-bottom:-1px; }
+#red-lista details[open] .red-ft, #red-lista summary:hover .red-ft { color:var(--naranja-txt); }
+.re-postal { margin-bottom:12px; border-radius:14px; background:var(--s1); overflow:hidden; }
+.re-postal > svg { display:block; width:100%; }
+.re-postal p { margin:0; padding:9px 11px 11px; font-size:.865rem; line-height:1.38; text-wrap:pretty; }
+@media (max-height:520px) and (min-aspect-ratio:3/2) {
+  #red-lista .re-postal { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); align-items:center; }
+  #red-lista .re-postal p { padding:6px 9px; line-height:1.25; }
+  #red-lista .re-postal > svg { border-radius:12px; }
 }
 #red-lista > li + li { border-top: 1px solid color-mix(in srgb,var(--txt2) 19%,transparent); }
 #red-lista .re-senal {
@@ -6198,14 +6218,14 @@ html[data-red-lado] .red-v { font-size: 2.6rem; }
   #red-e-n { font-size: 1.42rem; }
   #red-e-p { display: table; margin: 5px auto 0; }
   #red-emi .red-leyenda { display: grid; grid-template-columns: auto auto; }
-  #red-lista > li { gap: 3px 6px; }
+  #red-lista summary { gap: 3px 6px; }
   #red-lista :is(.re-senal,.red-anillo) { grid-row: 1/3; }
   #red-lista .red-anillo { width: 2.85rem; height: 2.85rem; }
   #red-lista .red-nota { grid-column: 1/-1; text-align: center; }
   #red-lista .re-senal { width: 30px; }
 }
 @container calendario (width < 14rem) {
-  #red-lista > li { grid-template-columns: minmax(0,1fr) auto; gap: 5px; }
+  #red-lista summary { grid-template-columns: minmax(0,1fr) auto; gap: 5px; }
   #red-lista .red-fw, #red-lista .red-ft { grid-column: 1; }
   #red-lista .red-anillo { grid-column: 2; }
   #red-lista .re-senal { grid-row: 1; width:26px; }
@@ -6246,8 +6266,8 @@ html[data-red-lado] .red-v { font-size: 2.6rem; }
 }
 
 /* ---- la tarjeta de la fiesta de la red (el halving, el millón): la del hito, con el filo de bronce en lugar del naranja */
-.hito-cel.red p { border-color: var(--bronce); }
-.hito-cel.red small { color: var(--bronce-txt); }
+.hito-cel.hito-red p { border-color: var(--bronce); }
+.hito-cel.hito-red small { color: var(--bronce-txt); }
 .hc-sub { color: var(--txt2); font-size: 0.875rem; }
 
 /* ---- el toque del bloque, en el valle (red.js: `tocar`). La campana ya vive en su capa (campamento 49); con un bloque se mece una vez
@@ -9065,6 +9085,26 @@ html[data-cohetes] .agua-cohetes { display: inline; }
   html[data-efectos="todos"][data-cohetes]:not([data-ligero],[data-tv]) .agua-cohetes path { animation: ca-onda 2.3s ease-in-out infinite alternate; }
   html[data-efectos="todos"][data-cohetes] .agua-cohetes path:nth-child(2) { animation-delay: -1.8s; }
 }
+/* El reloj del nodo es un dibujo, nunca una cuenta atrás. Solo se anima
+   una postal desplegada, visible y con todo el movimiento permitido. */
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero],[data-discreto]) :is(
+    #red[data-anden] #red-ciclos[open] #red-lista[data-vista] details[open],
+    #d-pueblo[open] .pu-hito, #d-almanaque[open] #ca-arte, .sl-fiesta
+  ) {
+    --ca-aire:ca-aire 5.4s ease-in-out infinite;
+    --ca-sol:ca-ocaso 6s ease-in-out infinite;
+    --ca-tic:ca-vuelta 60s steps(60) infinite;
+    --ca-giro:ca-vuelta 24s linear infinite;
+  }
+  .ca-globo { animation:var(--ca-aire,none); }
+  .ca-mecanismo { animation:var(--ca-giro,none); }
+  .ca-segundos { animation:var(--ca-tic,none); }
+  .ca-ocaso { animation:var(--ca-sol,none); }
+  .ca-luna { animation:var(--ca-sol,none); --ca-dx:2px; }
+}
+@keyframes ca-aire { 0%,100% { transform:translateY(2px) rotate(-1.5deg); } 50% { transform:translateY(-4px) rotate(1.5deg); } }
+@keyframes ca-ocaso { 50% { transform:translateX(var(--ca-dx,-2px)); } }
 @keyframes ca-vuelta { to { transform: rotate(360deg); } }
 @keyframes ca-mecer { from { transform: rotate(6deg); } to { transform: rotate(-6deg); } }
 @keyframes ca-vela { 40% { transform: scaleY(.93) rotate(5deg); } 90% { transform: scaleY(1.04) rotate(-4deg); } }
@@ -11388,10 +11428,30 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
 }
 
 /* 208 · Dos mitades y cuatro luces. Las capas terminan con la fiesta. */
-.hito-cel.red .hc-lacre:not(:empty) { grid-row:1 / span 3; }
-.hito-cel.red .hc-sub { grid-column:2; }
-.hito-cel.red p:has(.fi-medalla) { max-width:calc(100vw - 22px); padding-right:14px; }
-.fi-medalla { display:block; width:clamp(56px,18vw,84px); height:auto; }
+/* La medalla pertenece a la celebración flotante. La caja de la red de
+   Gráficos tiene posición y espacio propios dentro de su columna. */
+.hito-cel.hito-red .hc-lacre:not(:empty) { grid-row:1 / span 3; }
+.hito-cel.hito-red .hc-sub { grid-column:2; }
+.hito-cel.hito-red p:has(.fi-medalla) {
+  max-width:calc(100vw - 22px); grid-template-columns:auto minmax(0,1fr); column-gap:10px;
+  row-gap:2px; padding:10px 16px 10px 11px; line-height:1.2; border-radius:20px;
+  background-image:radial-gradient(circle at 12% 50%,color-mix(in srgb,var(--bronce) 16%,transparent),transparent 32%);
+}
+.hito-cel.hito-red b { font-size:clamp(1.06rem,5.55vw,1.68rem); letter-spacing:-.024em; text-wrap:balance; }
+.fi-medalla { display:block; width:clamp(48px,15.2vw,74px); height:auto; }
+@media (max-height:520px) and (min-aspect-ratio:3/2) {
+  .hito-cel.hito-red p:has(.fi-medalla) { padding:6px 12px 6px 8px; column-gap:8px; border-radius:15px; }
+  .hito-cel.hito-red b { font-size:1.15rem; }
+  .hito-cel.hito-red .fi-medalla { width:48px; }
+}
+@media (max-height:360px) and (min-aspect-ratio:3/2) {
+  .hito-cel.hito-red p:has(.fi-medalla) { grid-template-columns:auto minmax(0,1fr) auto; padding:3px 10px 3px 6px; row-gap:0; }
+  .hito-cel.hito-red .fi-medalla { width:32px; }
+  .hito-cel.hito-red .hc-lacre:not(:empty) { grid-row:1/3; }
+  .hito-cel.hito-red p:has(.fi-medalla) small { grid-column:2/4; font-size:.76rem; }
+  .hito-cel.hito-red b { font-size:1rem; }
+  .hito-cel.hito-red .hc-sub { grid-column:3; font-size:.75rem; }
+}
 .fi-cuatro, .fi-luna { opacity:.2; }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos="todos"] .hito-cel.va .fi-medalla { animation: fi-acuna 950ms ease-out both; }

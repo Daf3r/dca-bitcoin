@@ -3629,17 +3629,27 @@ export function haceRato(s) {
   return `hace ${Math.round(h / 24)} días`;
 }
 /**
+ * /api/red conserva los hitos de anoche para ofrecer la celebración una vez.
+ * Comparamos días de El Salvador, aunque el aparato esté en otra zona.
+ * @param {number | null | undefined} ts
+ * @param {number} [ahora]
+ */
+export function diaHitoRed(ts, ahora) {
+  return typeof ts === 'number' && ts > 0 && typeof ahora === 'number' && ts < ahora && ahora <= 864e10 &&
+    dfHoy.format(ts * 1000) === dfHoy.format((ahora - 86400) * 1000) ? 'Ayer' : 'Hoy';
+}
+/**
  * La fecha aproximada de un bloque de la red (el ajuste, el bloque 1,000,000, el halving): nunca un día exacto mientras esté lejos, y el
  * porcentaje o el «adelantado/atrasado» no se dicen (se leerían como pronóstico). «en la próxima hora» (menos de 6 bloques), «en unas N
  * horas» (menos de 48 h), «en unos N días» (2 a 13), «en unas N semanas» (14 a 60 días), «aprox. mayo de 2027» (más de 60 días); «hoy»
- * el día que pasa (`faltan` 0). `ts` y `ahora`, en segundos.
+ * el día que pasa (`faltan` 0) o «ayer» si el nodo conserva el hito de anoche. `ts` y `ahora`, en segundos.
  * @param {number | null | undefined} ts
  * @param {number} ahora
  * @param {number} faltan
  * @returns {string}
  */
 export function fechaAprox(ts, ahora, faltan) {
-  if (faltan === 0) return 'hoy';
+  if (faltan === 0) return diaHitoRed(ts, ahora).toLowerCase();
   if (Number.isFinite(faltan) && faltan < 6) return 'en la próxima hora';
   const t = Number.isFinite(ts) && /** @type {number} */ (ts) > ahora ? /** @type {number} */ (ts) : ahora + Math.max(0, faltan) * 600;
   const h = (t - ahora) / 3600, d = h / 24;
@@ -3684,16 +3694,17 @@ export const textoUltimaHora = (/** @type {number} */ n) => (n ? `${entero(n)} $
 /** Una comisión (sat/vB) como texto: entera, o con un decimal si la trae. */
 export const textoComision = (/** @type {number} */ x) => (Number.isInteger(x) ? entero(x) : x.toLocaleString('en-US', { maximumFractionDigits: 1 }));
 /**
- * La línea del día raro de la tarjeta (solo ese día), en tres trozos: lo de antes, lo que va en negrita y lo de después.
- * @param {{ tipo: string, altura: number }} r
+ * La línea del día raro en tres trozos para destacar el bloque.
+ * @param {{ tipo: string, altura: number, ts?: number }} r
+ * @param {number} [ahora]
  * @returns {[string, string, string]}
  */
-export function lineaHoyRed(r) {
-  const b = `bloque ${entero(r.altura)}`;
-  if (r.tipo === 'millon') return ['Hoy la red llegó al ', b, '.'];
-  if (r.tipo === 'halving') return ['Hoy fue el halving (', b, ').'];
-  if (r.tipo === 'ajuste') return ['Hoy la red ajustó su dificultad (', b, ').'];
-  return ['Hoy la red pasó el ', b, '.'];
+export function lineaHoyRed(r, ahora) {
+  const b = `bloque ${entero(r.altura)}`, dia = diaHitoRed(r.ts, ahora);
+  if (r.tipo === 'millon') return [`${dia} la red llegó al `, b, '.'];
+  if (r.tipo === 'halving') return [`${dia} fue el halving (`, b, ').'];
+  if (r.tipo === 'ajuste') return [`${dia} la red ajustó su dificultad (`, b, ').'];
+  return [`${dia} la red pasó el `, b, '.'];
 }
 /**
  * Dos respuestas de `/api/red` en distintos procesos del servidor pueden traer alturas distintas: la que se enseña nunca va hacia atrás.

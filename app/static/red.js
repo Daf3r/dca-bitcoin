@@ -4,8 +4,11 @@
 // (`configurado: false`) no existe nada de esto. Lo ve toda la familia igual: solo cambia la voz («tu nodo» / «el nodo del libro»).
 // Informa y no opina: ningún adjetivo ni color sobre las comisiones o el ritmo; las fechas, siempre «aprox.».
 import { $, S, api, vozLibro } from './estado.js';
-import { HALVING_CADA, ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, latidoUltimaHora, lineaHoyRed, marcasDeBloques, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
+import { HALVING_CADA, ZONA, ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, latidoUltimaHora, lineaHoyRed, marcasDeBloques, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
 import { nivelEfectos } from './movimiento.js';
+import { fiestasConfirmadas } from './dias-del-valle.js';
+import { abrirPueblo } from './paseo.js';
+import { ilustracionDia } from './arte-almanaque.js';
 import { caminoDeBloques, farolitos, luzDelArco, toqueBloque } from './arte-fiesta.js';
 import { ponerFarolHito, sitiosFiesta } from './montana.js';
 import { enTV, teleDormida, teleEnSilencio } from './tv.js';
@@ -91,10 +94,17 @@ function revisarRed() {
 // ------------------------------------------------------------------------------------------- la tarjeta
 const svgEl = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); return e; };
 
+let fechasRed = '';
 /** Pinta la tarjeta, el renglón sin conexión y lo de la tele con lo que hay (`S.red`). */
 export function pintarRed() {
-  pintarTarjeta();
+  const hitos = fiestasConfirmadas(S.red);
+  pintarTarjeta(hitos);
   pintarTV();
+  const clave = hitos.map(e => e.id + e.dia + e.altura).join('|');
+  if (clave !== fechasRed) {
+    fechasRed = clave;
+    document.dispatchEvent(new Event('libro:fiesta-red'));
+  }
 }
 let tarjetaPendiente = false;
 let andenPreparado = false, ilustrando = false;
@@ -225,6 +235,7 @@ function prepararAnden(sec) {
       vista.observe(sec);
       vista.observe($('red-emi'));
       vista.observe($('red-muelle'));
+      vista.observe($('red-lista'));
       document.addEventListener('visibilitychange', mostrar);
     }
   }
@@ -379,19 +390,50 @@ function historialDeEras() {
   lista.dataset.era = String(actual.era);
 }
 
+// Cada postal es una explicación local. Abrirla no activa la fiesta real,
+// no escribe en el calendario y no marca nada como visto.
+const razones = {
+  ajuste:'Cada 2,016 bloques la red ajusta la dificultad para mantener una media de 10 minutos por bloque.',
+  millon:'El bloque génesis es el 0. El globo celebra el primer millón de bloques desde aquel día.',
+  halving:'Cada 210,000 bloques, el subsidio se reduce a la mitad. Las comisiones van aparte.',
+};
+function nuevaFecha(nombre) {
+  const li = document.createElement('li'), ficha = document.createElement('details');
+  li.dataset.hito = nombre;
+  ficha.setAttribute('name','cita-red');
+  const postal = Object.assign(document.createElement('div'), {className:'re-postal'});
+  ficha.append(document.createElement('summary'), postal);
+  ficha.addEventListener('toggle', () => {
+    if (!ficha.open) { postal.replaceChildren(); return; }
+    // También en navegadores que todavía no entienden details[name].
+    for (const otra of $('red-lista').querySelectorAll('details[open]')) {
+      if (otra !== ficha) otra.open = false;
+    }
+    postal.innerHTML = ilustracionDia(nombre,'re-'+nombre);
+    postal.append(Object.assign(document.createElement('p'),{textContent:razones[nombre]}));
+    // Al cerrarse una postal anterior, la nueva puede quedar por encima
+    // de la cabecera. Respetar el espacio que la página reserva al menú.
+    const estilo = getComputedStyle(document.documentElement);
+    const libre = innerHeight - (parseFloat(estilo.scrollPaddingTop)||0) - (parseFloat(estilo.scrollPaddingBottom)||0);
+    ficha.scrollIntoView({block:ficha.offsetHeight > libre ? 'start' : 'nearest',behavior:'instant'});
+  });
+  li.append(ficha);
+  return li;
+}
+
 let ultimasFechas;
 function pintarFechas(r, ahora, em) {
   const a = r.ajuste, m = r.millon, h = em.recompensa ? r.halving : null;
   const fecha = evento => evento && fechaAprox(evento.ts, ahora, evento.faltan);
   const fechas = [fecha(a),fecha(m),fecha(h)];
   // El reloj del bloque cambia más a menudo que estas fechas.
-  const clave = JSON.stringify([a?.altura,a?.faltan,m?.faltan,h?.altura,h?.faltan,...fechas]);
+  const clave = JSON.stringify([a?.altura,a?.faltan,m?.faltan,m?.faltan===0 ? m.ts : null,h?.altura,h?.faltan,...fechas]);
   if (clave === ultimasFechas) return;
   ultimasFechas = clave;
-  const filas = [];
+  const lista = $('red-lista'), filas = [];
   const fila = (nombre, titulo, cuando, evento, largo, de, cambio = '') => {
-    const d = document.createElement('li');
-    d.dataset.hito = nombre;
+    const item = lista.querySelector('[data-hito="'+nombre+'"]') ?? nuevaFecha(nombre);
+    const d = item.querySelector('summary');
     const dt = Object.assign(document.createElement('b'), { className: 'red-ft', textContent: titulo });
     const dd = Object.assign(document.createElement('span'), { className: 'red-fw', textContent: cuando });
     const icono = svgEl('svg', { class: 're-senal', 'aria-hidden': 'true', focusable: 'false', viewBox:'0 0 60 62' });
@@ -406,16 +448,23 @@ function pintarFechas(r, ahora, em) {
     sv.append(svgEl('circle', { class: 'ran-pista', cx: 24, cy: 24, r: 20 }), svgEl('circle', { class: 'ran-va', cx: 24, cy: 24, r: 20, pathLength: 100, 'stroke-dasharray': `${avance.toFixed(1)} 100`, transform: 'rotate(-90 24 24)' }));
     an.append(sv, Object.assign(document.createElement('span'), { className: 'red-pct', textContent: `${Math.floor(porcentaje)} %` }));
     const n = evento.faltan;
-    const faltan = n === 0 ? 'llegó hoy' : n === 1 ? 'falta 1 bloque' : `faltan ${entero(n)}`;
+    const faltan = n === 0 ? `llegó ${cuando}` : n === 1 ? 'falta 1 bloque' : `faltan ${entero(n)}`;
     const nota = nombre === 'millon' ? faltan + (n > 1 ? ' bloques' : '') : `bloque ${entero(evento.altura)} · ${faltan}`;
     const pie = Object.assign(document.createElement('small'), { className: 'red-nota', textContent: nota });
-    d.append(icono, dt, dd, pie, an, Object.assign(document.createElement('small'), { className: 'red-de sr', textContent: `El aro: ${de}.` }));
+    if (nombre === 'millon' && !n) {
+      dd.textContent = faltan;
+      if (Number.isSafeInteger(evento.ts) && evento.ts > 0 && evento.ts <= ahora) {
+        const hora = new Intl.DateTimeFormat('es', {timeZone:ZONA,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+        pie.textContent = `${hora.format(evento.ts * 1000)} · El Salvador`;
+      } else pie.hidden = true;
+    }
+    d.replaceChildren(icono, dt, dd, pie, an, Object.assign(document.createElement('small'), { className: 'red-de sr', textContent: `El aro: ${de}.` }));
     if (cambio) {
-      const efecto = Object.assign(document.createElement('div'), { className: 'red-subsidio' });
+      const efecto = Object.assign(document.createElement('span'), { className: 'red-subsidio' });
       efecto.append('Subsidio por bloque ', Object.assign(document.createElement('b'), { textContent: cambio }));
       d.append(efecto);
     }
-    filas.push(d);
+    filas.push(item);
   };
   if (a) fila('ajuste','Ajuste de dificultad',fechas[0],a,2016,'el tramo entre dos ajustes');
   if (m) fila('millon','Bloque 1,000,000',fechas[1],m,1_000_000,'el camino al bloque 1,000,000');
@@ -424,11 +473,19 @@ function pintarFechas(r, ahora, em) {
     fila('halving','Halving',fechas[2],h,HALVING_CADA,'esta era, hasta el halving',
       `${subsidio(h.altura-1)} → ${subsidio(h.altura)} BTC`);
   }
-  $('red-lista').replaceChildren(...filas);
+  // No desmontar la postal ni el control enfocado cuando cambia una fecha.
+  for (const item of [...lista.children]) {
+    if (filas.includes(item)) continue;
+    if (item.contains(document.activeElement)) $('red-ciclos').querySelector('summary').focus();
+    item.remove();
+  }
+  filas.forEach((item,i) => {
+    if (lista.children[i] !== item) lista.insertBefore(item,lista.children[i] ?? null);
+  });
   $('red-fechas').hidden = !filas.length;
 }
 
-function pintarTarjeta() {
+function pintarTarjeta(hitos = fiestasConfirmadas(S.red)) {
   const r = S.red, sec = $('red'), vac = $('red-vacia');
   if (!sec || !vac) return;
   const libro = vozLibro(), nodo = libro ? 'el nodo del libro' : 'tu nodo';
@@ -529,9 +586,23 @@ function pintarTarjeta() {
   pintarFechas(r, ahora, em);
   // La línea del día raro (solo ese día): lo más raro de hoy.
   const raro = [...(r.hoy ?? [])].sort((x, y) => ['mil', 'ajuste', 'halving', 'millon'].indexOf(y.tipo) - ['mil', 'ajuste', 'halving', 'millon'].indexOf(x.tipo))[0];
+  const acceso = $('red-plaza');
+  const enPlaza = hitos.some(h => h.dia === window.libroCielo.dia());
+  if (enPlaza && !acceso) {
+    const ir = Object.assign(document.createElement('button'), {
+      id:'red-plaza', type:'button', className:'secundario', textContent:'Ir a la plaza',
+    });
+    ir.setAttribute('aria-haspopup','dialog');
+    ir.setAttribute('aria-controls','d-pueblo');
+    ir.addEventListener('click', abrirPueblo);
+    $('red-hoy').append(ir);
+  } else if (!enPlaza && acceso) {
+    if (acceso === document.activeElement) sec.focus();
+    acceso.remove();
+  }
   $('red-hoy').hidden = !raro;
   if (raro) {
-    const [antes, negrita, despues] = lineaHoyRed(raro);
+    const [antes, negrita, despues] = lineaHoyRed(raro,ahora);
     $('red-hoy-t').replaceChildren(antes, Object.assign(document.createElement('b'), { textContent: negrita }), despues);
   }
   sec.classList.toggle('sin-com', !c && !r.cola);
@@ -549,7 +620,7 @@ let vueltaFecha = 0;
 /** Las fechas de la tele: la de hoy si es un día raro; si no, el ajuste, el bloque 1,000,000 y el halving, una cada 20 s. */
 function fechasTV(r, ahora) {
   const raro = (r.hoy ?? [])[0];
-  if (raro) return [lineaHoyRed(raro).join('').replace(/\.$/, '')];
+  if (raro) return [lineaHoyRed(raro,ahora).join('').replace(/\.$/, '')];
   const f = [];
   if (r.ajuste) f.push(`Ajuste de dificultad · ${fechaAprox(r.ajuste.ts, ahora, r.ajuste.faltan)}`);
   if (r.millon?.faltan) f.push(`Bloque 1,000,000 · ${fechaAprox(r.millon.ts, ahora, r.millon.faltan)}`);
@@ -688,6 +759,7 @@ setInterval(() => { if (document.visibilityState === 'visible' && !reproduciendo
 // «hace N min» avanza solo con el reloj del servidor, sin volver a preguntar (cada 30 s).
 setInterval(() => { if (document.visibilityState === 'visible' && S.red?.bloque) pintarRed(); }, 30_000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cargarRed(); });
+window.addEventListener('libro:dia', () => { if (S.red?.hoy?.length) pintarRed(); });
 document.addEventListener('libro:pestana', () => { if (tarjetaPendiente && graficosVisible()) pintarTarjeta(); });
 // Preguntar ya, sin esperar el minuto (las pruebas lo usan: un cambio de pestaña, además, redibuja la escena con las compras).
 window.addEventListener('libro:nodo-ya', () => cargarRed());

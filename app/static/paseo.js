@@ -6,6 +6,7 @@ import { conAmbiente } from './movimiento.js';
 import { calle, repartoDelDia } from './arte-paseo.js';
 import { resumenTiempo } from './tiempo.js';
 import { fiestaDePlaza } from './almanaque.js';
+import { fiestasConfirmadas } from './dias-del-valle.js';
 
 const temas = {
   pared: ['Fachada', { mango: 'Mango', jade: 'Jade', coral: 'Coral', lago: 'Lago' }],
@@ -118,7 +119,8 @@ function ilustrar(conservar = false) {
     paisaje.style.setProperty('--pu-hora', `${hora%12*30}deg`);
     paisaje.style.setProperty('--pu-minuto', `${hora%1*360}deg`);
   }
-  const escena = [dia, indice, carga, reparto, indice === 0 && noche, llueve, html.dataset.suelo === 'saltos', html.dataset.flor].join('|');
+  const hito = indice === 0 ? fiestasConfirmadas(S.red).find(f => f.dia === dia)?.id : '';
+  const escena = [dia, indice, carga, reparto, hito, indice === 0 && noche, llueve, html.dataset.suelo === 'saltos', html.dataset.flor].join('|');
   if (conservar && escenaActual === escena) {
     if ($('pu-luces')) iluminar($('pu-luces'));
     return;
@@ -134,6 +136,8 @@ function ilustrar(conservar = false) {
     if (turno === 'horno') texto = 'El panadero enciende el horno y carga la bicicleta.';
     if (turno === 'reparto') texto = 'El pan de la mañana sale rumbo a la plaza.';
   }
+  if (hito === 'millon') texto += ' El globo del millón sobrevuela la plaza.';
+  if (hito === 'halving') texto += ' Ocho faroles rodean la luna del halving.';
   $('pu-texto').textContent = texto;
   mostrar(opciones, paisaje);
   const acto = indice === 0 ? fiestaDePlaza() : null;
@@ -143,7 +147,7 @@ function ilustrar(conservar = false) {
   const enfocado = document.activeElement?.id === 'pu-luces';
   delete paisaje.dataset.luces;
   delete paisaje.dataset.alumbrado;
-  paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id, turno, carga);
+  paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id, turno, carga, hito);
   if (indice === 0) {
     const boton = document.createElement('button');
     boton.id = 'pu-luces';
@@ -247,6 +251,7 @@ function retomar() {
 const reloj = new MutationObserver(retomar);
 document.addEventListener('visibilitychange', retomar);
 window.addEventListener('libro:clima', retomar);
+document.addEventListener('libro:fiesta-red', retomar);
 window.addEventListener('libro:dia', () => {
   if (ventana.open) queueMicrotask(retomar);
 });

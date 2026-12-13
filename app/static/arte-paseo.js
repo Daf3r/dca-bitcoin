@@ -2,7 +2,7 @@
 // mismos del primer tejado y fachada del pueblo en la portada.
 import { pose, paseoFamiliar } from './arte-osos-poses.js';
 import { svgVecinos } from './arte-vecinos.js';
-import { motivo } from './arte-almanaque.js';
+import { hitoEnPlaza, motivo } from './arte-almanaque.js';
 
 const repetir = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
 const oso = (x, y, h, nombre) => `<g transform="translate(${x} ${y})">${pose(nombre, { tam: h, plantar: false })}</g>`;
@@ -340,12 +340,26 @@ function hogar(o, crece, familia) {
     ${mascota(o.amigo)}${oso(259,119,87,'sobre')}`;
 }
 
-export function calle(pagina, o, crece, familia, acto, turno, carga = '') {
+// En el turno de entrega, la canasta y el panadero ocupan el centro.
+// Llevar el motivo al otro lado de la fuente deja también libre la llegada.
+function puestoDeFiesta(acto, turno) {
+  if (!acto) return '';
+  const posicion = turno === 'entrega' ? 'translate(33 182) scale(.54)' : 'translate(178 188) scale(.62)';
+  const base = acto === 'millon' || acto === 'halving' ? `
+    <ellipse cy="53" rx="47" ry="6" fill="#4a242c" opacity=".28"/>
+    <path fill="#813a2a" d="M-32 44h64l9 10h-82Z"/>
+    <path fill="#efaa55" d="M-34 39h68v8h-68Z"/>
+    <path fill="#fff1aa" d="M-34 39h68v3h-68Z"/>` : '';
+  return `<g class="pu-fiesta" transform="${posicion}">${base}${motivo(acto)}</g>`;
+}
+
+export function calle(pagina, o, crece, familia, acto, turno, carga = '', hito = '') {
   const escena = [plaza, mercado, escuela, hogar][pagina];
   return `<svg viewBox="0 0 400 230" aria-hidden="true" focusable="false">
     ${cielo(crece)}
     ${pagina<2 ? escena(turno, carga) : escena(o, crece, familia)}
-    ${acto ? `<g class="pu-fiesta" transform="translate(177 193) scale(.63)">${motivo(acto)}</g>` : ''}
+    ${pagina===0 ? hitoEnPlaza(hito) : ''}
+    ${puestoDeFiesta(acto, turno)}
     ${document.documentElement.dataset.suelo==='saltos' ? `<g class="pu-chubasco">
       <path fill="#22395d" opacity=".24" d="M0 0H400V230H0Z"/>
       <path stroke="#daf6ff" stroke-linecap="round" stroke-width="1.5" opacity=".76" d="${repetir(66,i=>`M${(13+i*103)%400} ${(i*i*3+i*43)%222}l-3 7`)}"/>

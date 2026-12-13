@@ -7,7 +7,7 @@ Los siete [campamentos 219 a 225](219-decimotercera-expedicion.md) dieron pie a 
 | 226 · El retiro completo | Un corte de red entre el traslado y su comisión | Pruebas de API y de navegador |
 | 227 · El calendario de la red | Una lectura más breve de la emisión, la dificultad, el millón y el halving | Probado de 320 a 1,920 px |
 | 228 · El tren de carga | Comparar la ocupación y las comisiones, calcular los sats sin perder las unidades | Probado de 320 a 1,920 px |
-| 229 · El día del hito | El halving y el millón en la plaza con sus propias señales y movimiento regulable | En diseño |
+| 229 · El día del hito | El halving y el millón en la plaza con sus propias señales y movimiento regulable | Probado con cuatro tamaños, teclado y tres niveles de efectos |
 
 ## 226 · El retiro completo
 
@@ -56,3 +56,33 @@ Las tres tarifas por plazo de la calculadora son estimaciones distintas de esas 
 - La explicación del minutero se consulta al abrir el viaducto. Con el libro de ejemplo a 390 px, Pulso con sus detalles cerrados mide 776 px de alto.
 
 `node tests/tren_de_carga.mjs` recorre 320, 390, 768, 1,440 y 1,920 px. Comprueba la altura de la carga y la posición de las ruedas, los identificadores de los dibujos, las flechas, el toque, el foco, la cola vacía y las cifras extremas con letra grande. Incluye axe en móvil. `node tests/pulso_valle.mjs` comprueba el conjunto con las tres tarifas y el cambio de conexión.
+
+## 229 · El día del hito
+
+En **Gráficos → Pulso de la red → Emisión y próximas fechas** se puede tocar cada fecha o abrirla con Intro o espacio. Solo la postal desplegada construye su SVG. Los números, los porcentajes y los avisos siguen en texto. Las ilustraciones tienen un prefijo distinto en el calendario, la sala y el almanaque para que sus degradados coexistan.
+
+| Fecha | Qué cuenta la postal | En el valle |
+| --- | --- | --- |
+| Ajuste de dificultad | Un reloj con dos engranajes recuerda la media de diez minutos por bloque. | El reloj es ilustrativo. La estimación procede del nodo. |
+| Bloque 1,000,000 | Un osezno pilota el globo del millón. | El globo llega a la plaza, el almanaque incorpora el día y la celebración estrena medalla. |
+| Halving | Cuatro de ocho faroles se encienden sobre una montaña partida entre el día y la noche. | La plaza y el almanaque comparten ese cielo. El cartel de la fuente sigue disponible para las fiestas familiares. |
+
+### Del nodo a la plaza
+
+La consulta de una fecha futura es local y deja intactas las marcas de celebraciones vistas. El botón **Ir a la plaza** requiere que el nodo esté al día, que haya alcanzado la altura del hito y que su hora corresponda al día de El Salvador que se está viendo. Se descartan duplicados y horas futuras. Al cerrar se vuelve al aviso en Gráficos.
+
+Si el hito se produjo a partir de las 18:00, el nodo puede enviarlo también a la mañana siguiente. La tarjeta, el aviso y la TV distinguen «ayer» de «hoy» y el almanaque conserva la fecha de origen mientras el nodo la suministre. El cambio de día no alarga el vuelo del globo.
+
+Durante el reparto de pan, la condecoración se coloca a la izquierda de la fuente. Así quedan a la vista el ciclista y su canasta. Las animaciones nuevas respetan la preferencia de movimiento reducido y los niveles de efectos.
+
+### Que la fiesta se vea
+
+Una regla compartida con el panel de la red cambiaba la posición fija de la tarjeta a relativa. A 390 px, el mensaje existía en el documento a 3,721 px del inicio de la página. Ahora la tarjeta tiene su propia clase y se coloca bajo el saldo, incluso después de girar el teléfono. La simulación se identifica con «Vista previa · No se guarda». En una pantalla de 568 × 320, el límite inferior medido fue 250 px y la navegación comenzó a 256 px.
+
+En el calendario, cambiar de postal cierra la anterior y mantiene el título de la elegida a la vista. En horizontal, dibujo y explicación comparten una fila. La prueba gira la pantalla a 844 × 390 y abre cuatro veces las fechas para detectar cruces con la cabecera y el menú inferior.
+
+### Comprobaciones con datos de muestra
+
+- `node tests/fiestas_red.mjs` comprueba las tres postales, el enfoque al cambiar la información, el acceso a la plaza, las marcas de lectura y la coincidencia con el panadero y el tren de Navidad. Incluye 320, 390, 768 y 1,440 px, los tres niveles de movimiento y axe.
+- `node tests/test_lib.mjs` comprueba la fecha local, la medianoche de Año Nuevo, las alturas, los duplicados y la coincidencia con otras fiestas del calendario.
+- `node tests/undecima_plaza.mjs` recorre la plaza y las celebraciones de muestra. Comprueba la posición del mensaje respecto al saldo y al menú, y la separación entre la medalla y el texto. Se puede repetir la experiencia desde **Tu cuenta → Estado del sistema → Probar la celebración**.

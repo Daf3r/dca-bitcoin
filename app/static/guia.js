@@ -1,8 +1,10 @@
+import { medallaMillon } from './arte-fiesta.js';
 import { ICONOS, avatar, ico, ilustracion, medalla } from './iconos.js';
 import { NOMBRES_OSITOS, NOMBRES_POSES, huella, osito, pose } from './arte-osos-poses.js';
 
 // Guía de estilo viva (idea 90; ver guia.html). Arma los ejemplos con los mismos módulos y estilos de la app.
 const $ = (id) => document.getElementById(id);
+$('guia-millon').innerHTML = medallaMillon();
 
 // --- Controles de estado: tema, efectos, letra y contraste (lo que cambia cómo se ve todo)
 const CTL = [

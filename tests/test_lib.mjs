@@ -1580,6 +1580,14 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
     { ...red, hoy: [{ ...red.hoy[0], altura: 1049999 }] }, { ...red, hoy: [{ ...red.hoy[0], ts: ts + 60 }] }]) {
     ok(!calendario(r).some((e) => e.id === 'halving'), '82 · sin bloque confirmado, no se celebra una predicción');
   }
+  const millon = {tipo:'millon', altura:1_000_000, ts};
+  const llegada = {...red,hoy:[millon,millon],bloque:{altura:1_000_002}};
+  eq(elDia('2026-05-22',calendario(llegada)),['pizza','cumple','libro','millon'],'229 · una sola entrada del millón entre otras fiestas');
+  eq(elDia('2026-05-21',calendario({...llegada,hoy:[{...millon,ts:ts-1}]})),['millon'],'229 · el globo se fecha en El Salvador');
+  for (const mala of [{estado:'cargando'},{estado:'sin-conexion'},{bloque:{altura:999999}},
+    {hoy:[{...millon,altura:1_000_001}]},{hoy:[{...millon,ts:ts+16}]},{hoy:[],millon}]) {
+    ok(!calendario({...llegada,...mala}).some(e=>e.id==='millon'),'229 · una proyección nunca enciende la plaza');
+  }
   const leap = diasDelValle(2026, C.pascua(2026), [{ fecha: '2024-02-29' }], [{ cumple: '02-29' }]);
   eq(elDia('2026-02-28', leap), ['cumple', 'libro', 'flor'], '82 · cumpleaños y primera compra del 29 de febrero');
   eq(diasDelValle(2026, C.pascua(2026)).length, 12, '82 · sin libro ni datos personales, las fechas de todos');
@@ -3830,6 +3838,11 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   eq([-300, 0, 59, 60, 240, 89 * 60, 90 * 60, 47 * 3600, 48 * 3600, 5 * 86400, Number.NaN].map(L.haceRato),
     ['hace un momento', 'hace un momento', 'hace un momento', 'hace 1 min', 'hace 4 min', 'hace 89 min', 'hace 2 h', 'hace 47 h', 'hace 2 días', 'hace 5 días', 'hace un momento'], 'nodo 60: «hace», nunca negativo (una hora adelantada es «hace un momento»)');
   // Las fechas, en cada tramo; nunca un día exacto a más de 60 días; el mes, el de El Salvador
+  const medianocheSV = Date.parse('2027-01-01T06:00:00Z') / 1000;
+  const anoche = {tipo:'millon', altura:1_000_000, ts:medianocheSV - 1};
+  eq([L.fechaAprox(anoche.ts, medianocheSV, 0), L.fechaAprox(medianocheSV, medianocheSV+30, 0)], ['ayer','hoy'], '229 · dos bloques a ambos lados de la medianoche de El Salvador');
+  eq(L.lineaHoyRed(anoche,medianocheSV).join(''), 'Ayer la red llegó al bloque 1,000,000.', '229 · la portada conserva la fecha del millón de anoche');
+  eq(L.lineaHoyRed({...anoche,tipo:'halving',altura:1_050_000},medianocheSV).join(''), 'Ayer fue el halving (bloque 1,050,000).', '229 · ayer en la tele y en el calendario, incluso al cambiar de año');
   const A = 1_796_181_241; // 2 dic 2026
   eq([L.fechaAprox(A + 3000, A, 5), L.fechaAprox(A + 3000, A, 8), L.fechaAprox(A + 5 * 3600, A, 30), L.fechaAprox(A + 5 * 86400, A, 720), L.fechaAprox(A + 10 * 86400, A, 1440), L.fechaAprox(A + 30 * 86400, A, 4320),
     L.fechaAprox(A + 160 * 86400, A, 21_591), L.fechaAprox(1_839_186_040, A, 71_579), L.fechaAprox(null, A, 21_591), L.fechaAprox(A, A, 0)],
