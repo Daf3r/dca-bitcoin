@@ -10,7 +10,7 @@ import { certificado, lacre, selloSemana } from './arte-sellos.js';
 import { tocarPasos } from './sonido.js';
 import { ico, medalla } from './iconos.js';
 import { pose, retratoCronista, teleferico } from './arte-osos-poses.js';
-import { cumpleDeHoy } from './pintar.js';
+import { cumpleDeHoy, pintarTitulo } from './pintar.js';
 import { $, R, S, esAdmin, reducido, vozLibro } from './estado.js';
 import { abrirPelicula, hayPelicula } from './pelicula.js';
 import { verComprasEntre } from './lista.js';
@@ -586,21 +586,25 @@ prepararIncursion($('montana'), $('retratos-incursion'), () => {
   ($('m-retrato').hidden ? $('s-ocultar') : $('m-retrato')).focus({preventScroll:true});
 });
 
-// El certificado de altitud (campamento 13B): un diálogo con el grabado y su descripción.
-$('dh-cert').addEventListener('click', () => {
-  parar();
-  const d = datosCertificado(R, esAdmin() ? S.usuario : null, hoyISO(), { montana: S.montana });
-  $('cert-lienzo').innerHTML = certificado(d);
-  $('cert-desc').textContent = textoCertificado(d);
-  $('cert-valores').textContent = `${entero(d.sats)} sats · ${d.btc} BTC${d.racha > 1 ? ` · Racha de ${d.racha}` : ''}`;
-  textoVisible(false);
-  const dialogo = $('d-cert');
-  dialogo.showModal();
-  dialogo.scrollTop = 0;
+// 180 · La impresión parte siempre de una copia sin nombres ni cantidades.
+const dialogoCert = $('d-cert');
+const opcionesCert = $('cert-opciones');
+function dibujarDiploma(copia) {
+  const permisos = !opcionesCert.hidden && !document.documentElement.hasAttribute('data-discreto');
+  const nombres = !copia || (permisos && esAdmin() && $('cert-nombres').checked);
+  const reservado = copia && !(permisos && $('cert-cifras').checked);
+  const d = datosCertificado(reservado ? {} : R, nombres && esAdmin() ? S.usuario : null,
+    hoyISO(), { montana: nombres ? S.montana : null });
+  $('cert-lienzo').innerHTML = certificado(d, { reservado });
+  $('cert-desc').textContent = reservado
+    ? `Certificado de altitud${d.nombre ? ` de ${d.nombre}` : ''}${d.montana ? ` en «${d.montana}»` : ''}. Huella en el valle de los osos. ${d.fecha}.`
+    : textoCertificado(d);
+  $('cert-valores').textContent = reservado ? '' : `${entero(d.sats)} sats · ${d.btc} BTC${d.racha > 1 ? ` · Racha de ${d.racha}` : ''}`;
+  dialogoCert.toggleAttribute('data-papel', copia);
   // Ajustar con la fuente real, también si el nombre consta de letras anchas o emojis.
-  const textos = [...dialogo.querySelectorAll('[data-ancho]')];
+  const textos = [...dialogoCert.querySelectorAll('[data-ancho]')];
   const ajustar = () => {
-    if (!dialogo.open) return;
+    if (!dialogoCert.open) return;
     const anchos = textos.map(t => t.getComputedTextLength());
     textos.forEach((t, i) => {
       if (anchos[i] > Number(t.dataset.ancho)) {
@@ -609,7 +613,45 @@ $('dh-cert').addEventListener('click', () => {
       }
     });
   };
-  document.fonts.ready.then(ajustar);
+  ajustar();
+  if (document.fonts.status !== 'loaded') document.fonts.ready.then(ajustar);
+}
+function prepararDiploma(copia) {
+  $('cert-nombres').checked = false;
+  $('cert-cifras').checked = false;
+  $('cert-nombres').parentElement.hidden = !esAdmin();
+  $('cert-preparar').setAttribute('aria-expanded', String(copia));
+  $('cert-preparar').textContent = copia ? 'Ver original' : 'Preparar impresión';
+  opcionesCert.hidden = !copia;
+  dibujarDiploma(copia);
+  dialogoCert.scrollTop = 0;
+}
+$('dh-cert').addEventListener('click', () => {
+  parar();
+  textoVisible(false);
+  dialogoCert.showModal();
+  pintarTitulo();
+  prepararDiploma(false);
+});
+$('cert-preparar').addEventListener('click', () => {
+  prepararDiploma(opcionesCert.hidden);
+  if (!opcionesCert.hidden) opcionesCert.querySelector(esAdmin() ? '#cert-nombres' : '#cert-cifras').focus();
+});
+opcionesCert.addEventListener('change', () => dibujarDiploma(true));
+$('cert-imprimir').addEventListener('click', () => window.print());
+// Ctrl+P también pasa por la copia. Fuera de la vista previa no hay permisos
+// de impresión activos, ni siquiera si se habían marcado en una visita previa.
+window.addEventListener('beforeprint', () => {
+  if (dialogoCert.open) dibujarDiploma(true);
+});
+window.addEventListener('afterprint', () => {
+  if (dialogoCert.open) dibujarDiploma(!opcionesCert.hidden);
+});
+dialogoCert.addEventListener('close', () => {
+  if (dialogoCert.open) return;
+  $('cert-lienzo').replaceChildren();
+  $('cert-desc').textContent = $('cert-valores').textContent = '';
+  pintarTitulo();
 });
 function textoVisible(si) {
   $('cert-texto').hidden = !si;

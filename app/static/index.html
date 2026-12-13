@@ -1888,11 +1888,18 @@
 
 <dialog id="d-cert" class="d-cert" aria-labelledby="cert-t">
   <h2 class="sr" id="cert-t">Certificado de altitud</h2>
+  <fieldset id="cert-opciones" hidden>
+    <legend>Incluir en el papel</legend>
+    <label><input id="cert-nombres" type="checkbox" autocomplete="off"> Nombres</label>
+    <label><input id="cert-cifras" type="checkbox" autocomplete="off"> Saldo y actividad</label>
+    <button id="cert-imprimir" type="button">Imprimir</button>
+  </fieldset>
   <div class="cert-lienzo" id="cert-lienzo" role="img" aria-labelledby="cert-desc"></div>
   <div class="cert-lectura" id="cert-texto" hidden>
     <p id="cert-desc"></p><p id="cert-valores"></p>
   </div>
   <div class="d-bot">
+    <button type="button" id="cert-preparar" aria-controls="cert-opciones" aria-expanded="false">Preparar impresión</button>
     <button type="button" id="cert-lectura" aria-controls="cert-texto" aria-expanded="false">Leer en texto</button>
     <button type="button" id="cert-ok" autofocus>Cerrar</button>
   </div>

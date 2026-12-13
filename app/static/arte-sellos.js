@@ -172,7 +172,13 @@ function partir(t) {
 }
 
 /** Certificado de altitud: `d` es `lib.datosCertificado`. Un grabado como el de un diploma, con un guilloché hecho de tus datos. */
-export function certificado(d) {
+export function certificado(d, { reservado = false } = {}) {
+  // El marco, el sello y la roseta también cuentan cosas del libro.
+  // La copia privada parte de un dibujo fijo, sin racha ni hito disfrazados.
+  if (reservado) d = {
+    nombre: d.nombre, montana: d.montana, fecha: d.fecha, lobulos: 9, trenzas: 5,
+    letras: 'El valle de los osos',
+  };
   const lob = Math.max(3, Math.min(48, Math.round(d.lobulos || 3)));
   const alt = Math.max(0, Math.min(1, d.altitud || 0));
   const trenzas = Math.max(1, Math.min(12, Math.round(d.trenzas || 1)));
@@ -207,7 +213,7 @@ export function certificado(d) {
     + (enMontana && !juntos ? `<text class="c-pre c-montana" data-ancho="412" x="240" y="151" text-anchor="middle">${esc(enMontana)},</text>` : '')
     + `<text class="c-pre" data-ancho="412" x="240" y="${enMontana && !juntos ? 164 : 156}" text-anchor="middle">${esc(juntos ? `${enMontana}, ${pre.charAt(0).toLowerCase()}${pre.slice(1)}` : enMontana ? pre.charAt(0).toLowerCase() + pre.slice(1) : pre)}</text>`
     + `<text class="c-nombre" data-ancho="388" x="240" y="185" text-anchor="middle">${nombre}</text>`
-    + '<text class="c-pre" x="240" y="201" text-anchor="middle">ha alcanzado una altitud de</text>';
+    + `<text class="c-pre" x="240" y="201" text-anchor="middle">${reservado ? 'ha dejado su huella en' : 'ha alcanzado una altitud de'}</text>`;
   const letras = String(d.letras ?? '');
   const ancho = (t, fs) => t.length * fs * 0.5; // Fraunces mide unos 0.5 em por letra
   let lineas = [letras], fs = 16;
@@ -215,15 +221,18 @@ export function certificado(d) {
   const y0 = lineas.length === 1 ? 227 : 219;
   lineas.forEach((l, k) => { s += `<text class="c-letras" data-ancho="392" x="240" y="${f1(y0 + k * fs * 1.2)}" text-anchor="middle" font-size="${f1(fs)}">${esc(l)}</text>`; });
   const yC = 260;
-  s += `<text class="c-cifra" data-ancho="382" x="240" y="${f1(yC)}" text-anchor="middle">${esc(entero(d.sats ?? 0))} sats · ${esc(d.btc)} BTC</text>`;
+  if (reservado) {
+    s += '<path class="c-regla" d="M178 253H217M263 253H302M221 258l10-11 6 6 9-13 14 18Zm-12-5 3-3 3 3-3 3Zm56 0 3-3 3 3-3 3Z"/>';
+  } else s += `<text class="c-cifra" data-ancho="382" x="240" y="${f1(yC)}" text-anchor="middle">${esc(entero(d.sats ?? 0))} sats · ${esc(d.btc)} BTC</text>`;
 
   // Abajo: la fecha a la izquierda, la constancia a la derecha y, al centro, el sello de lacre de tu última etapa.
   const pie = 293;
+  const actividad = reservado ? 'Libro DCA' : `${entero(d.nCompras ?? 0)} ${d.nCompras === 1 ? 'compra' : 'compras'}${d.racha > 1 ? ` · racha de ${d.racha}` : ''}`;
   s += `<path class="c-linea" d="M42 ${pie}H182M298 ${pie}H438"/>`
     + `<text class="c-dato" x="112" y="${pie - 6}" text-anchor="middle">${esc(d.fecha)}</text>`
     + `<text class="c-rotulo" x="112" y="${pie + 12}" text-anchor="middle">FECHA</text>`
-    + `<text class="c-dato" data-ancho="162" x="368" y="${pie - 6}" text-anchor="middle">${esc(entero(d.nCompras ?? 0))} ${d.nCompras === 1 ? 'compra' : 'compras'}${d.racha > 1 ? ` · racha de ${esc(d.racha)}` : ''}</text>`
-    + `<text class="c-rotulo" x="368" y="${pie + 12}" text-anchor="middle">CONSTANCIA</text>`;
+    + `<text class="c-dato" data-ancho="162" x="368" y="${pie - 6}" text-anchor="middle">${esc(actividad)}</text>`
+    + `<text class="c-rotulo" x="368" y="${pie + 12}" text-anchor="middle">${reservado ? 'EXPEDICIÓN' : 'CONSTANCIA'}</text>`;
   const etapa = etapaConSelloAnterior(d.sats ?? 0); // el lacre de la última etapa con sello (las intermedias no llevan: campamento 21)
   const sel = sello('cert', etapa ? nombreHito(etapa) : null, { clase: ' c-sello', oso: etapa === 1e8 });
   s += `<g transform="translate(215 270) rotate(-8 25 25) scale(0.5)">${sel.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`;

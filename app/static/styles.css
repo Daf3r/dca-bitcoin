@@ -10209,3 +10209,36 @@ html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { d
 }
 @keyframes in-orbita { to { transform:rotate(1turn); } }
 @keyframes in-faro { from {opacity:.25} to {opacity:1} }
+
+/* 180 · La hoja de imprenta usa el mismo dibujo que la vista previa. */
+#cert-opciones {
+  display:flex; align-items:center; flex-wrap:wrap; gap:4px 18px; margin:0 0 14px;
+  border-radius:16px; border:1px solid var(--s3); background:var(--s2);
+  padding:4px 12px 10px; min-width:0;
+}
+#cert-opciones legend { font:650 .94rem var(--sans); padding:0 6px; }
+#cert-opciones label { min-height:46px; display:flex; align-items:center; gap:8px; cursor:pointer; }
+#cert-opciones input { width:1.3em; height:1.3em; accent-color:var(--naranja); }
+#cert-imprimir { margin-left:auto; font-weight:700; padding:0 20px; border:0; min-height:46px; border-radius:24px; background:var(--naranja); color:var(--naranja-osc); cursor:pointer; }
+.d-cert[data-papel] #cert-ok { background:transparent; border-color:var(--s3); color:var(--txt); }
+@media(max-width:540px) {
+  #cert-imprimir, #cert-preparar { width:100%; }
+  .d-cert .d-bot button { flex:1 1 auto; }
+}
+@media print {
+  @page diploma { size:landscape; margin:10mm; }
+  html:has(#d-cert[open]), body:has(#d-cert[open]) {
+    page:diploma; height:auto !important; min-height:0 !important; overflow:visible !important;
+    margin:0; padding:0; background:white !important; color-scheme:light;
+    print-color-adjust:exact; -webkit-print-color-adjust:exact;
+  }
+  body:has(#d-cert[open]) > :not(#d-cert), body:has(#d-cert[open])::before,
+  body:has(#d-cert[open])::after, #d-cert[open]::backdrop,
+  #d-cert[open] > :not(#cert-lienzo), #d-cert:not([data-papel]) #cert-lienzo { display:none !important; }
+  #d-cert[open] {
+    position:static !important; inset:auto !important; width:100%; max-width:none; height:auto;
+    max-height:none; overflow:visible; background:white; box-shadow:none; border:0;
+    margin:0; padding:0; transform:none !important; animation:none !important;
+  }
+  #cert-lienzo { margin:auto; width:min(100%,255mm); box-shadow:none; break-inside:avoid; }
+}
