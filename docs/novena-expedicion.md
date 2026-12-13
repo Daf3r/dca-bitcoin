@@ -17,7 +17,7 @@ La rama `rediseno/novena-expedicion` parte de la [octava expedición](octava-exp
 | 187 | Hecho | Variar la fauna por hora y temporada. Comprobar apariciones y pausas al ocultar la escena. |
 | 188 | Hecho | Reflejos de agua coordinados con las luces, con un dibujo legible también en reposo. |
 | 189 | Hecho | Reflejar metas alcanzadas en el camino. Distinguir el progreso actual del recuerdo de una llegada. |
-| 153 | Pendiente | Cambiar la luz del lago con el mando desde el álbum, volver al mismo punto y conservar el reloj real. |
+| 153 | Hecho | Cambiar la luz del lago con el mando desde el álbum, volver al mismo punto y conservar el reloj real. |
 | 163 | Pendiente | Recorrer la constelación elegida en la tele sin cifras. Comprobar ampliación, pausa, salida y descarte del trazo. |
 | 192 | Pendiente | Paseo automático de TV con pausa y salida manual. Sin importes, sonidos imprevistos ni relojes duplicados. |
 | 183 | Hecho | Distinguir motores de inicio y fin, separar pausas del valle y del resto, comparar a igual cadencia. |
@@ -104,6 +104,12 @@ El cortés florece durante la época seca. Al llegar las lluvias aparecen hojas 
 El recorte en CSS podía dejar los reflejos fuera del lago aunque el inspector mostrara colores y tamaños correctos. El recorte SVG comparte ahora el contorno exacto del agua, incluida la bajada de nivel en la seca. Al amanecer se ven tonos de durazno, al atardecer coral y en la noche plata y ámbar. En Doomsday quedan dos estelas de luz, azul y esmeralda. Usan el viento de la ribera, se atenúan con lluvia y se mantienen visibles con movimiento reducido.
 
 `node tests/novena_ribera.mjs` compara dos capturas del mismo recorte, con y sin reflejos. `node tests/segunda_paisaje.mjs` contrasta el contorno, la posición del oso y las marcas en cinco situaciones, tanto en SVG como en WebGL de software.
+
+### 153 · Cuatro luces en la tele
+
+En el álbum, al llegar al **Mirador del lago**, pulsa ↑ y acepta **Cambiar luz**. Las flechas recorren el amanecer, el día, el atardecer y la noche. La vista usa la fecha de la lámina para calcular la floración y la fase lunar. Volver devuelve la ilustración y la pausa del álbum. El reloj del libro conserva la hora.
+
+`node tests/novena_sala.mjs` recorre las luces con teclado a 1280 y 1920 px, contrasta el contenido al volver y revisa los controles con axe. `node tests/segunda_sala.mjs` cubre el cambio de día y la pausa del álbum.
 
 ## Ideas para la siguiente salida
 
