@@ -61,6 +61,19 @@ En el escenario de 1,000 compras, el primer dibujo superaba el límite de 1,100 
 
 Para repetir los seis casos en Bash, ejecuta `SOLO=Doomsday node tests/banco_rendimiento.mjs --rapido`. Las pruebas de las estampas y el Paseo verifican que el navegador dibuja las tres piezas. En una comprobación local del arte a tres escalas, las diferencias frente al dibujo anterior quedaron por debajo de 11 niveles por canal de color sobre 255.
 
+#### La órbita de la torre Baxter
+
+El punto que recorre la órbita mantiene un halo de un píxel. Antes, el navegador tenía que corregir el grosor del borde mientras el punto giraba sobre la antena. Ahora la torre calcula el tamaño del punto al colocarse. Dos giros opuestos mantienen su orientación durante los seis segundos de la vuelta. Con movimiento reducido queda fijo en la pista. Las luces del castillo conservan su propio ritmo.
+
+Se compararon los archivos `dc55677f87a4` y `2076a194848d` con Doomsday activo en Chromium para Linux, sin GPU física. Se usó el libro de prueba `portafolio`, con SVG, todos los efectos, tema oscuro y las 21 h del 12 de diciembre de 2026. Tras cinco segundos de carga, se midieron 4,5 segundos de valle en reposo. Se alternó el orden y se descartó un calentamiento por pantalla y versión. El tiempo de CPU corresponde a `TaskDuration` en el reloj de hilo de Chromium, dividido por el tiempo transcurrido.
+
+| Pantalla y escala | Antes, ms de CPU por segundo | Ahora, ms de CPU por segundo | Animaciones activas antes y después |
+| --- | ---: | ---: | ---: |
+| 430 × 873 a ×3 | 403 | 227,5 | 57 |
+| 1440 × 900 a ×1 | 111 | 62 | 59 |
+
+Son medianas de seis pasadas por versión y tamaño. La prueba de la órbita verifica cuatro posiciones y la posición fija al reducir el movimiento. El consumo de batería y la cadencia real en el iPhone siguen pendientes en el campamento 145.
+
 ### 180 · Un diploma para compartir
 
 En Historia, abre **Certificado de altitud** y pulsa **Preparar impresión**. El papel se genera sin nombre personal, montaña personalizada, saldo, racha ni recuento de compras. También cambian el lacre, el marco y el rosetón para que sus trazos no revelen el progreso. El título del PDF solo identifica el documento. El lector puede incluir las cifras. Quien administra el libro también puede incluir nombres.

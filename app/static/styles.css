@@ -10204,10 +10204,14 @@ html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { d
 #montana[data-incursion] :is(.sol,.luna) { opacity:.7; }
 #montana[data-incursion] .nube { opacity:.32; }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"]:not([data-ligero]) .in-electron { transform-origin:0 0; animation:in-orbita 6s linear infinite; }
+  html[data-efectos="todos"]:not([data-ligero]) .in-electron { transform-origin:0 0; will-change:transform; animation:in-orbita 6s linear infinite; }
   html[data-efectos="todos"]:not([data-ligero]) .in-ventana { animation:in-faro 3.6s ease-in-out infinite alternate; }
 }
-@keyframes in-orbita { to { transform:rotate(1turn); } }
+/* El segundo giro conserva la orientación del punto dentro de la pista inclinada. */
+@keyframes in-orbita {
+  from { transform:rotate(0turn) translateX(24px) rotate(0turn); }
+  to { transform:rotate(1turn) translateX(24px) rotate(-1turn); }
+}
 @keyframes in-faro { from {opacity:.25} to {opacity:1} }
 
 /* 180 · La hoja de imprenta usa el mismo dibujo que la vista previa. */

@@ -27,7 +27,11 @@ function anden(alto) {
   </g>`;
 }
 
-function baxter(alturaAnden) {
+function baxter(alturaAnden, escala = 1.47) {
+  // El punto lleva un halo de un píxel. Compensar aquí la escala de
+  // la torre (1.47 en la tele) y el achatamiento de la pista permite
+  // mover una sola elipse rellena sin recalcular un trazo en cada cuadro.
+  const halo = 1 / escala;
   return `<g class="in-torre">
     <use href="${orillas}#baxter"/>
     ${alturaAnden ? anden(alturaAnden) : `<path fill="#254352" d="M-132 89-94 7-51-3H43L89 17 120 76 73 121-151 130Z"/>
@@ -38,7 +42,7 @@ function baxter(alturaAnden) {
       <ellipse rx="24" ry="6.5" fill="none" stroke="#b7f8ff" stroke-width="1.5" transform="rotate(-16)"/>
       <circle r="5" fill="#fff1aa"/><circle r="12" fill="#51efff" opacity=".2"/>
       <g transform="rotate(-16) scale(1 .27)">
-        <g class="in-electron efecto-ambiente"><circle cx="24" r="3.4" fill="#ffe89c" stroke="#fffec6" stroke-width="2" vector-effect="non-scaling-stroke"/></g>
+        <g class="in-electron efecto-ambiente" transform="translate(24 0)"><ellipse rx="${f(3.4 + halo)}" ry="${f(3.4 + halo / .27)}" fill="#fffec6"/></g>
       </g>
     </g>
   </g>`;
@@ -87,7 +91,7 @@ function pintar(host, plano) {
   const castilloY = Math.min(by-26,sy+H*(acostado ? .34 : ladoV ? .46:.207));
   const castilloK = Math.min(W*(ladoV ? .00105:.00129),H*.00142);
   const limites=`<g class="in-orillas" aria-hidden="true">
-    <g transform="translate(${f(torreX)} ${f(torreY)}) scale(${escala.toFixed(4)})">${baxter(trenK && f((via-torreY)/escala))}</g>
+    <g transform="translate(${f(torreX)} ${f(torreY)}) scale(${escala.toFixed(4)})">${baxter(trenK && f((via-torreY)/escala), escala)}</g>
     <g transform="translate(${f(castilloX)} ${f(castilloY)}) scale(${castilloK.toFixed(4)})">${latveria()}</g>
   </g>`;
   const tren=media.querySelector('.via-ferrea');
