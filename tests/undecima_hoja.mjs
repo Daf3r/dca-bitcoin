@@ -13,6 +13,15 @@ try{
       await abrir();
       const abrirFicha=async()=>{await p.click('#anotar');await p.waitForSelector('#hoja.abierta');await p.locator('.hoja-panel').evaluate(el=>Promise.allSettled(el.getAnimations().map(a=>a.finished)))};
       const tipo=t=>p.click('#h-tipo [data-tipo="'+t+'"]');
+      if(width===390){
+        await p.evaluate(()=>localStorage.setItem('libro.borrador',JSON.stringify({tipo:'compra',t:Date.now(),sats:'3100'})));
+        await abrirFicha();
+        assert.equal(await p.inputValue('#h-sats'),'3,100');
+        assert.equal(await p.evaluate(()=>localStorage.getItem('libro.borrador')),null);
+        await p.click('#h-borrador-no');
+        await p.click('#hoja .cerrar');
+        await p.waitForSelector('#hoja',{state:'hidden'});
+      }
       await abrirFicha();
       assert.ok(await p.isVisible('#h-usd'));
       assert.equal(await p.isVisible('#h-precio'),false);
@@ -40,7 +49,10 @@ try{
       await tipo('venta');
       await tipo('traslado');
       assert.equal(await p.inputValue('#h-wallet-nueva'),'Casa del lago');
-      assert.doesNotMatch(await p.evaluate(()=>localStorage.getItem('libro.borrador')),/Casa del lago/);
+      assert.doesNotMatch(await p.evaluate(async()=>{
+        const {borradores}=await (await fetch('/api/yo')).json();
+        return localStorage.getItem('libro.borrador.'+borradores.espacio);
+      }),/Casa del lago/);
       await tipo('venta');
       assert.equal(await p.inputValue('#h-sats'),'');
       await p.fill('#h-sats','2000');

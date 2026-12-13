@@ -42,6 +42,9 @@ import server  # noqa: E402
 
 puerto = int(sys.argv[1])
 esc = sys.argv[2] if len(sys.argv) > 2 else "anio"
+DOS_AUTORES = esc == "autores"
+if DOS_AUTORES:
+    esc = "portafolio"
 LECTURA = esc == "lectura600"
 ADMIN_MUESTRA = "Luna" if esc == "portafolio" else "Daf3r"
 if LECTURA:
@@ -305,6 +308,8 @@ if esc == "eco":  # la semana en una línea (campamento 18): la compra de hace u
     conn.execute("UPDATE compras SET nota = 'Sofi perdió su primer diente' WHERE id = (SELECT id FROM compras WHERE fecha BETWEEN ? AND ? ORDER BY fecha DESC, id DESC LIMIT 1)", semana_ya)
 auth.crear_usuario(conn, ADMIN_MUESTRA, "clave-de-prueba-12", "admin", "prueba")
 auth.crear_usuario(conn, "Ana", "lectora-de-prueba", "lector", "prueba")
+if DOS_AUTORES:
+    auth.crear_usuario(conn, "Sol", "clave-de-prueba-12", "admin", "prueba")
 if esc in ("anio", "largo"):  # una carta que ya se abrió (campamento 15A), para probar cómo se lee
     conn.execute("INSERT INTO capsulas (texto, abre_fecha, creado, autor) VALUES (?, ?, ?, ?)",
                  ("Querida familia:\n\nSi leen esto, ya llegamos lejos.\nCon cariño, papá", (HOY - timedelta(days=20)).isoformat(), 1_700_000_000, ADMIN_MUESTRA))

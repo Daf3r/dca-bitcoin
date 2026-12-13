@@ -1,7 +1,7 @@
 // 196 · Solo se exporta el dibujo del paseo. No se captura la pantalla,
 // ni se lee el contenido de los paneles, la sesión o las compras.
 import {laminasPaseo} from './viaje-tv.js';
-import {bolsillo} from './arte-cartas.js';
+import {bolsillo,postalMirador} from './arte-cartas.js';
 import {orillas} from './incursion.js';
 
 const luces=[
@@ -75,21 +75,27 @@ async function png(svg,w,h,signal) {
 
 export function cartas(indice,dia,origen) {
   if(discreto() || document.getElementById('d-cartas'))return;
-  const album=laminasPaseo(true,dia);
+  const postal=origen.id==='const-postal';
+  const html=document.documentElement;
+  const estacion=html.hasAttribute('data-navidad')?'fiestas':html.dataset.flor?'flores':
+    (postal && window.libroCielo.epoca(window.libroCielo.dia())==='lluviosa'?'lluvia':'seca');
+  const album=postal?null:laminasPaseo(true,dia);
+  const paleta=postal?[1,2,4]:luces.map((_,i)=>i);
   const d=document.createElement('dialog');
   d.id='d-cartas';
+  d.toggleAttribute('data-mirador',postal);
   d.setAttribute('aria-labelledby','cl-cab');
   d.innerHTML=`<div class="dt-cab">
-    <h2 id="cl-cab">Cartas de luz</h2><button type="button" class="cerrar" autofocus>Cerrar</button>
+    <h2 id="cl-cab">${postal?'Postal del mirador':'Cartas de luz'}</h2><button type="button" class="cerrar" autofocus>Cerrar</button>
   </div>
   <div class="cl-mesa">
     <div id="cl-arte" aria-hidden="true"></div>
     <div class="cl-hoja">
       <h3 id="cl-titulo" aria-live="polite"></h3>
-      <div id="cl-luces" role="group" aria-label="Luz del valle">${luces.map(muestra).join('')}</div>
-      <div id="cl-formato" role="group" aria-label="Formato del fondo">
-        <button type="button" value="movil">Móvil</button>
-        <button type="button" value="escritorio">Escritorio</button>
+      <div id="cl-luces" role="group" aria-label="Luz del valle">${paleta.map(i=>muestra(luces[i],i)).join('')}</div>
+      <div id="cl-formato" role="group" aria-label="Formato de la imagen">
+        <button type="button" value="movil">${postal?'Cuadrada':'Móvil'}</button>
+        <button type="button" value="escritorio">${postal?'Panorámica':'Escritorio'}</button>
       </div>
       <button type="button" id="cl-guardar">Descargar PNG</button>
       <p id="cl-aviso" role="status"></p>
@@ -97,7 +103,8 @@ export function cartas(indice,dia,origen) {
   </div>`;
   const buscar=s=>d.querySelector(s), arte=buscar('#cl-arte'), aviso=buscar('#cl-aviso'), guardar=buscar('#cl-guardar');
   const temas=buscar('#cl-luces'), formato=buscar('#cl-formato');
-  let movil=matchMedia('(max-width:700px)').matches;
+  let movil=postal||matchMedia('(max-width:700px)').matches;
+  const medidas=()=>!movil?[2560,1440]:postal?[2048,2048]:[1440,2880];
   let trabajo,descarga;
   function liberar() {
     trabajo?.abort();
@@ -107,15 +114,15 @@ export function cartas(indice,dia,origen) {
   }
   function dibujar() {
     liberar();
-    const vista=album[indice]();
+    const vista=postal?{titulo:luces[indice][0],svg:postalMirador(nombres[indice],movil,estacion)}:album[indice]();
     buscar('#cl-titulo').textContent=vista.titulo;
     d.toggleAttribute('data-bolsillo',movil);
     // Los degradados del recuerdo pueden seguir dibujados detrás del diálogo.
-    arte.innerHTML=(movil?bolsillo(vista):vista.svg).replaceAll('id="sl-','id="cl-sl-').replaceAll('url(#sl-','url(#cl-sl-');
+    arte.innerHTML=(movil&&!postal?bolsillo(vista):vista.svg).replaceAll('id="sl-','id="cl-sl-').replaceAll('url(#sl-','url(#cl-sl-');
     arte.firstElementChild.setAttribute('preserveAspectRatio','xMidYMid slice');
     for (const b of temas.children)b.setAttribute('aria-pressed',String(+b.value===indice));
     for (const b of formato.children)b.setAttribute('aria-pressed',String(movil===(b.value==='movil')));
-    aviso.textContent=(movil?'1440 × 2880':'2560 × 1440')+' px · Solo el paisaje';
+    aviso.textContent=medidas().join(' × ')+(postal?' px · Sin datos del libro':' px · Solo el paisaje');
   }
   temas.addEventListener('click',e=>{
     const boton=e.target.closest('button');
@@ -127,7 +134,7 @@ export function cartas(indice,dia,origen) {
   });
   function descargar() {
     const a=document.createElement('a');
-    a.download=`valle-${nombres[indice]}-${movil?'movil':'escritorio'}.png`;
+    a.download=postal?`mirador-${nombres[indice]}-${movil?'cuadrada':'panoramica'}.png`:`valle-${nombres[indice]}-${movil?'movil':'escritorio'}.png`;
     a.href=descarga;
     d.append(a);
     a.click();
@@ -141,7 +148,7 @@ export function cartas(indice,dia,origen) {
     guardar.setAttribute('aria-busy','true');
     aviso.textContent='Preparando el paisaje…';
     try {
-      const [w,h]=movil?[1440,2880]:[2560,1440];
+      const [w,h]=medidas();
       const svg=await ilustracion(arte,w,h,signal);
       if(signal.aborted || !d.open || discreto())return;
       const archivo=await png(svg,w,h,signal);

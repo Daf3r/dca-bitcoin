@@ -52,28 +52,43 @@ const SEMANA_MS = 7 * 864e5;
 // 205 · La última ficha conserva el formato anterior. Las otras conservan
 // su propia caducidad. Si el aparato bloquea el guardado solo viven en memoria.
 const borradores = new Map();
-let soloMemoria = false;
+let soloMemoria = false, claveActual = '';
 function recuperarBorradores() {
-  if (soloMemoria) {
+  const espacio = S.borradores?.espacio;
+  const clave = espacio ? CLAVE_BORRADOR + '.' + espacio : '';
+  if (claveActual !== clave) {
+    borradores.clear();
+    soloMemoria = false;
+    claveActual = clave;
+  }
+  if (!clave || soloMemoria) {
     for (const [tipo, b] of borradores) if (Date.now() - b.t >= SEMANA_MS) borradores.delete(tipo);
     return;
   }
   try {
-    const ultimo = JSON.parse(localStorage.getItem(CLAVE_BORRADOR) ?? 'null');
+    const guardado = localStorage.getItem(clave);
+    // Con varios autores, el borrador anterior sin dueño permanece sin abrir.
+    const anterior = !guardado && S.borradores.unico ? localStorage.getItem(CLAVE_BORRADOR) : null;
+    const ultimo = JSON.parse(guardado ?? anterior ?? 'null');
     borradores.clear();
     for (const b of [...(Array.isArray(ultimo?.otros) ? ultimo.otros : []), ultimo]) {
       if (!b || !['compra','venta','traslado'].includes(b.tipo) || !(Date.now() - b.t < SEMANA_MS)) continue;
       delete b.otros;
       borradores.set(b.tipo, b);
     }
+    if (anterior) {
+      persistirBorradores();
+      if (!soloMemoria) localStorage.removeItem(CLAVE_BORRADOR);
+    }
   } catch { /* memoria de esta pestaña */ }
 }
 function persistirBorradores() {
+  if (!claveActual) return;
   const otros = Array.from(borradores.values());
   const ultimo = otros.pop();
   try {
-    if (ultimo) localStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ ...ultimo, otros }));
-    else localStorage.removeItem(CLAVE_BORRADOR);
+    if (ultimo) localStorage.setItem(claveActual, JSON.stringify({ ...ultimo, otros }));
+    else localStorage.removeItem(claveActual);
     soloMemoria = false;
   } catch { soloMemoria = true; }
 }
@@ -107,10 +122,11 @@ function guardarBorrador() {
   if (H.editando || hoja.hidden || H.guardando) return;
   const { tipo, sats, nota, etq, txid, extra, lugar, sentido, comision, manda, wallet, walletDe, estimado } = H;
   const usd = manda === 'usd' ? H.usd : '', precio = manda === 'precio' ? H.precio : '';
+  const sinConfirmar = borradores.get(tipo)?.sinConfirmar;
   borradores.delete(tipo);
   if (sats || usd || precio || nota || etq || txid || comision || extra || (tipo === 'traslado' && H.walletNueva) || $('h-fecha').value !== hoyISO()) {
     borradores.set(tipo, { t: Date.now(), tipo, sats, usd, precio, nota, etq, txid, extra, lugar, sentido, comision,
-      fecha: $('h-fecha').value, wallet, walletDe, estimado });
+      fecha: $('h-fecha').value, wallet, walletDe, estimado, sinConfirmar });
   }
   persistirBorradores();
 }
@@ -143,6 +159,14 @@ async function anotarUnaVez(ruta, cuerpo) {
     intento = sats ? { envio, clave: claveEstimacion(cuerpo.fecha, sats), precio: precioEnHoja(cuerpo.fecha, sats) } : { envio };
     pendientes.set(datos, intento);
   }
+  // 214 · Si se cierra incluso durante el envío, el próximo borrador advierte
+  // del posible guardado. Ni la clave de reintento ni la petición salen de memoria.
+  const borrador = borradores.get(H.tipo);
+  const yaDudoso = borrador?.sinConfirmar;
+  if (borrador && !yaDudoso) {
+    borrador.sinConfirmar = true;
+    persistirBorradores();
+  }
   try {
     const resultado = await api(ruta, { metodo: 'POST', cuerpo, envio: intento.envio });
     // Un 201 puede preceder al corte del cuerpo de la respuesta.
@@ -150,7 +174,13 @@ async function anotarUnaVez(ruta, cuerpo) {
     pendientes.delete(datos);
     return resultado;
   } catch (err) {
-    if (err.status >= 400 && err.status < 500 && err.status !== 409) pendientes.delete(datos);
+    if (err.status >= 400 && err.status < 500 && err.status !== 409) {
+      pendientes.delete(datos);
+      if (borrador && !yaDudoso) {
+        delete borrador.sinConfirmar;
+        persistirBorradores();
+      }
+    }
     if (!err.status || err.status >= 500) {
       throw new Error('No llegó la confirmación. Vuelve a guardar sin cambiar los datos para recuperar el mismo envío.');
     }
@@ -202,6 +232,9 @@ function prepararFicha(c, tipoInicial, cambio = false) {
     Object.assign(H, { tipo: b.tipo, sats: b.sats ?? '', usd: b.usd ?? '', precio: b.precio ?? '', manda: b.precio ? 'precio' : b.usd ? 'usd' : '', nota: b.nota ?? '', etq: b.etq ?? '', txid: b.txid ?? '', extra: !!b.extra, lugar: lugarDelBorrador(b), sentido: b.sentido ?? 'a_wallet', comision: b.comision ?? '' });
   }
   $('h-borrador').hidden = !b;
+  $('h-recuperado').hidden = !!b?.sinConfirmar;
+  $('h-incierto').hidden = !b?.sinConfirmar;
+  $('h-revisado').checked = false;
   $('h-destino').dataset.clave = ''; // las fichas se rehacen al abrir (y el foco no se queda en una de la vez anterior)
   $('h-comision').value = $('h-com-e-in').value = H.comision ? entero(Number(H.comision)) : '';
   $('h-wallet-nueva').value = H.tipo === 'traslado' ? H.walletNueva : '';
@@ -1112,6 +1145,11 @@ $('guardar').addEventListener('click', async () => {
   const d = datosHoja();
   const fecha = $('h-fecha').value;
   if (!d || d.precioMal || H.guardando) return;
+  if (!$('h-incierto').hidden && !$('h-revisado').checked) {
+    $('h-revisado').focus({preventScroll:true});
+    $('h-borrador').scrollIntoView({block:'center',behavior:'instant'});
+    return;
+  }
   if (!fecha || fecha > hoyISO()) {
     H.otroDia = true;
     pintarFecha();

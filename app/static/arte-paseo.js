@@ -134,7 +134,44 @@ function aguaPlaza() {
   </g>`;
 }
 
-function plaza(turno) {
+// 211 · El tren local se detiene detrás de la fuente. La carga usa
+// el calendario del valle y se dibuja solo en esta parada del paseo.
+function trenDePlaza(carga, lluvia) {
+  if (!carga) return '';
+  const mercancia = {
+    flor: '<path fill="#39775b" d="M4 17Q0 6 13 4L30 15Z"/><path fill="#f58fa0" d="M6 14Q0 7 9 6 8 1 15 3 21-1 24 6 32 7 27 14Z"/><path fill="#fff0bc" d="m8 8 3-2 2 4-4 1Zm12 1 2-3 3 2-1 3Z"/>',
+    cafe: '<path fill="#e6be79" d="M5 17Q0 10 10 6L8 2H16L14 6Q21 7 20 17ZM17 16Q14 10 21 8L20 4H27L26 9Q33 12 29 16Z"/><path fill="#653b32" d="M8 13q0-4 6-4 1 6-6 4m13 0q1-4 5-1-3 5-5 1"/>',
+    milpa: '<path fill="#207453" d="M4 16 1 4l9 5 5-9 6 9 10-4-3 13Z"/><path fill="#ffd15e" d="M9 15Q3-1 9 5L13 15ZM19 15Q22-1 26 4L23 15Z"/>',
+    regalos:'<path fill="#1b6852" d="M1 16 8 7H5L12-2 18 7H15L22 16Z"/><path fill="#f36c44" d="M17 5h12v13H17Z"/><path fill="#ffe68c" d="M22 5h2v13h-2ZM17 9h12v2H17ZM10 1l2-4 2 4Z"/>'
+  };
+  const pasajero = (x, pelo) => `<g transform="translate(${x} 18)">
+    <path fill="${pelo}" d="M-4 5q-3-2-1-6-3-5 2-4Q0-6 2-5q5-1 3 4 2 4-1 6Z"/>
+    <path fill="#432928" d="M-3-1h1.5V1H-3Zm4 0h1.5V1H1Zm-2 3h2L0 4Z"/>
+  </g>`;
+  return `<g class="pu-linea" data-carga="${carga}">
+    <path stroke="#72533b" stroke-width="1.6" d="M0 159H400"/>
+    <path stroke="#ffdc94" stroke-width="1.2" d="M0 160H400"/>
+    <g class="pu-vagon"><g transform="translate(169 122)">
+      <path fill="#1f3441" d="M1 28H113V32H1Z"/>
+      ${mercancia[carga]}
+      <path fill="#ad5733" d="M1 15H32V29H1Z"/><path fill="#ffb85b" d="M0 14H33V17H0ZM0 25H33V27H0Z"/>
+      <path fill="#d13c28" d="M37 9H80V29H37ZM83 8H101V29H83Z"/>
+      <path fill="#0c7773" d="M37 9H80V26H37ZM100 16H113V29H100Z"/>
+      <path fill="#ffd584" d="M36 9H81V11H36ZM36 23H81V25H36ZM83 23H114V25H83Z"/>
+      <path fill="#233944" d="M35 9V6Q58 2 82 6V9ZM81 8V4H103V8ZM104 16V9H102V6H112V9H110V16ZM100 28H114L118 33H100ZM40 12H52V23H40ZM54 12H66V23H54ZM68 12H78V23H68ZM86 10H98V22H86Z"/>
+      ${pasajero(46,'#fff1d8')}${pasajero(60,'#db8a5d')}${pasajero(92,'#fff0cd')}
+      <path fill="#ffeaaa" d="M112 17h4v5h-4Z"/>
+      <path fill="#ffedac" opacity=".78" d="M107 4Q94-3 90 0 83-6 75-4 82-16 92-7 106-8 107 4Z"/>
+      ${[8,25,43,74,89,106].map(x=>`<circle fill="#1b3240" stroke="#fed384" stroke-width="1.5" cx="${x}" cy="32" r="4"/>`).join('')}
+    </g></g>
+    ${lluvia ? `<g class="pu-estacion">
+      <path fill="#813b32" d="M279 156H369V161H279ZM287 157V101H291V157ZM356 157V101H360V157Z"/>
+      <path fill="#c54d34" d="M275 109L292 89H360L374 109Z"/><path fill="#ffd38b" d="M275 109H374V113H275Z"/>
+    </g>` : ''}
+  </g>`;
+}
+
+function plaza(turno, carga) {
   const lluvia = document.documentElement.matches('[data-lluvia][data-tarde]');
   return `<g class="pu-edificios">
     <g transform="translate(-13 150) scale(.96)">${casa('#ffcc80','#cf5835')}</g>
@@ -145,7 +182,7 @@ function plaza(turno) {
     <path fill="#266479" d="M119 53L128 39L134 35L140 40L147 53Z"/>
     <path fill="#f5e9cb" d="M119 50H151V55H119ZM114 80H155V85H114Z"/>
     <path fill="#15303c" d="M125 75V66A9 9 0 0 1 143 66V75ZM166 144V123A16 16 0 0 1 198 123V144Z"/>
-    <circle fill="var(--pu-ventana)" cx="181" cy="89" r="7"/>
+    <circle class="pu-roseton" fill="var(--pu-ventana)" cx="181" cy="89" r="7"/>
     <path fill="#ffc34d" class="pu-campana" d="M126 73L129 64Q134 56 139 64L142 73H136L134 76L132 73Z"/>
     <path fill="none" stroke="#492e32" stroke-width="2" d="M134 38V25M128 30H140M181 62V46M175 52H187"/>
     ${arbol(263,149,.85,true)}
@@ -156,6 +193,7 @@ function plaza(turno) {
     <path fill="#ffb265" d="M275 99H400V103H275Z"/>
     </g>
     ${ambientePlaza(lluvia)}
+    ${trenDePlaza(carga, lluvia)}
     ${aguaPlaza()}
     <path fill="#98583c" d="M89 163L101 146V127L83 119H130L112 128V147L124 163Z"/>
     <path fill="#f6c176" d="M96 159L103 146V128H110V146L116 159ZM80 117H132V122H80Z"/>
@@ -163,12 +201,6 @@ function plaza(turno) {
       <path d="M106 116C82 84 65 107 67 151M106 116C129 86 144 105 145 153M106 115V96"/>
       <path class="pu-chorro" d="M50 159l-3-4m14 4l2-5m81 7l-3-7m12 4l4-6"/>
     </g>
-    ${lluvia ? `<g class="pu-estacion">
-      <path fill="#813b32" d="M279 156H369V161H279ZM287 157V101H291V157ZM356 157V101H360V157Z"/>
-      <path fill="#c54d34" d="M275 109L292 89H360L374 109Z"/><path fill="#ffd38b" d="M275 109H374V113H275Z"/>
-      <g class="pu-vagon"><path fill="#117472" d="M178 154V130H264V154Z"/><path fill="#343049" d="M174 131V126H266V131ZM179 154H265V159H179Z"/>
-      <path fill="#ffda83" d="M184 135h11v9h-11Zm16 0h11v9h-11Zm16 0h11v9h-11Zm17-2h19v21h-19Z"/></g>
-    </g>` : ''}
     ${turno==='entrega' ? `<g transform="translate(185 198)"><g class="pu-entrega">${svgVecinos([{t:'panadero',r:1,k:5,x:0,y:0}])}</g>
       <g class="pu-canasta"><path fill="#9a552a" d="M14-12h18l-3 10H17Z"/><path fill="#ffdb8e" d="M15-12q3-11 7 0l5-9q5 0 2 9Z"/></g></g>` : ''}
     ${lluvia ? '<g transform="translate(325 157) scale(1.65)"><g class="pu-alero">' : '<g transform="translate(275 197) scale(2.85)"><g>'}${paseoFamiliar()}</g></g>`;
@@ -262,11 +294,11 @@ function hogar(o, crece, familia) {
     ${mascota(o.amigo)}${oso(259,119,87,'sobre')}`;
 }
 
-export function calle(pagina, o, crece, familia, acto, turno) {
+export function calle(pagina, o, crece, familia, acto, turno, carga = '') {
   const escena = [plaza, mercado, escuela, hogar][pagina];
   return `<svg viewBox="0 0 400 230" aria-hidden="true" focusable="false">
     ${cielo(crece)}
-    ${pagina<2 ? escena(turno) : escena(o, crece, familia)}
+    ${pagina<2 ? escena(turno, carga) : escena(o, crece, familia)}
     ${acto ? `<g class="pu-fiesta" transform="translate(177 193) scale(.63)">${motivo(acto)}</g>` : ''}
     ${document.documentElement.dataset.suelo==='saltos' ? `<g class="pu-chubasco">
       <path fill="#22395d" opacity=".24" d="M0 0H400V230H0Z"/>
@@ -276,7 +308,7 @@ export function calle(pagina, o, crece, familia, acto, turno) {
     <path class="pu-sombra" fill="#202348" opacity=".26" d="M0 0H400V230H0Z"/>
     <g transform="translate(372 190)">
       <path fill="#183538" d="M-2 0V-80H2V0ZM-6 0L-4-13H4L6 0ZM-8-81V-102H8V-81ZM-13-102L0-116L13-102Z"/>
-      <path fill="var(--pu-ventana)" d="M-6-84V-99H6V-84Z"/>
+      <path class="pu-lampara" fill="var(--pu-ventana)" d="M-6-84V-99H6V-84Z"/>
       <circle class="pu-farol" cy="-91" r="35" fill="url(#pu-oro)"/>
     </g>
     <path fill="#15453e" d="M0 230V201L20 218L15 200L33 221L51 219L84 230ZM297 230L337 222L350 210L349 219L364 211L382 215L394 193L393 210L400 202V230Z"/>

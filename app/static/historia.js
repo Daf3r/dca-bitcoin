@@ -592,7 +592,7 @@ async function verFondos(boton,indice,dia) {
     if (boton.checkVisibility?.()===false || !boton.getClientRects().length) return;
     cartas(indice,dia,boton);
     if (boton.hasAttribute('aria-label')) {
-      (boton.querySelector('span') || boton).textContent=boton.id==='dr-fondos'?'Guardar como fondo':'Fondos';
+      (boton.querySelector('span') || boton).textContent=boton.id==='const-postal'?boton.title:boton.id==='dr-fondos'?'Guardar como fondo':'Fondos';
       boton.removeAttribute('aria-label');
     }
   } catch {
@@ -601,6 +601,10 @@ async function verFondos(boton,indice,dia) {
     boton.setAttribute('aria-label','Reintentar la carga de fondos');
   } finally { boton.removeAttribute('aria-busy'); }
 }
+$('const-postal').addEventListener('click',e=>{
+  const cielo=document.documentElement.dataset.cielo;
+  verFondos(e.currentTarget,({amanecer:2,atardecer:2,noche:4})[cielo] ?? 1);
+});
 $('dh-fondos').addEventListener('click',e=>verFondos(e.currentTarget,2));
 $('dr-fondos').addEventListener('click',e=>{
   const luz=luces.querySelector('[aria-pressed="true"]')?.value;

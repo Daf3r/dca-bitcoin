@@ -1,5 +1,6 @@
 // 193 · Componer para una pantalla alta. La parte superior queda tranquila
 // para el reloj. El muelle, sus habitantes y las orillas se dibujan a otra escala.
+import {mirador} from './arte-constancia.js';
 import {pose} from './arte-osos-poses.js';
 import {luna} from './montana.js';
 
@@ -107,6 +108,56 @@ function bahia(h,diaValle) {
     <path stroke="#ffdc76" stroke-width="5" stroke-dasharray="1 12" stroke-linecap="round" fill="none" d="M-11 400Q21 436 55 460M307 469Q343 443 374 397"/>`:''}
   <path fill="${flor}" d="${serie(18,i=>`M${i*79%360} ${578+i*i%41}l-5-8 6 3 5-5-3 9Z`)}"/>
   ${tarde?`<path fill="#ffe58b" d="${destellos}"/>`:''}`;
+}
+
+// 212 · El encuadre ancho descubre el refugio al otro lado del camino.
+// La tarjeta y la postal comparten al guardabosques, pero no el DOM ni sus textos.
+export function postalMirador(luz,cuadrada,estacion) {
+  const insignia={
+    fiestas:'<path fill="#ffe7a0" d="M-10-31l1.4 3.5 3.8.2-3 2.4.9 3.6-3.1-2-3.1 2 .9-3.6-3-2.4 3.8-.2Z"/>',
+    flores:'<path fill="#ffa5a8" d="M-11-28q1-5 3 0 5-1 1 3 2 5-3 2-5 3-3-2-4-4 2-3Z"/><circle cx="-10" cy="-26" r="1.5" fill="#fff3aa"/>',
+    lluvia:'<path fill="#a9e4ea" d="M-10-31q7 9 0 9t0-9Z"/><path fill="#fff" d="M-12-26q0 3 2 3-4 0-2-3Z"/>'
+  }[estacion];
+  const noche=luz==='noche',ocaso=luz==='ocaso';
+  const cielo=noche?'#192459':ocaso?'#865495':'#4ba9cf';
+  const bruma=noche?'#827cb2':ocaso?'#ffae69':'#ffe596';
+  const tronco=noche?'#102445':'#123e46',brotes=noche?'#42758b':'#409271';
+  const vista=cuadrada?'106 0 144 144':'0 0 256 144';
+  const cieloEstrellado=noche?`<path fill="#ffefb1" d="${estrellas(86,48)}"/>`:'';
+  const refugio=`
+    <path fill="#77a48b" d="M0 96q38-6 63 4l11 19-74 18Z"/>
+    <path fill="#438676" d="M0 112q25-8 84 11l-2 12H0Z"/>
+    ${pino(40,106,.35,'#255966','#73a994')}
+    ${noche||ocaso?`<path fill="${noche?'#142352':'#d24423'}" opacity="${noche ? .48 : .14}" d="M0 90l58-35 19 15 14-4 14-19 24 26 8-15 16 11 32-21 18 15 38-28 15 6v104H0Z"/>`:''}
+    <g transform="translate(53 87)">
+      <ellipse fill="#11353b" opacity=".6" cx="8" cy="21" rx="30" ry="3"/>
+      <path fill="#ffebc8" opacity=".72" d="M17-4q-12-7 1-13t-3-14q22 6 6 15t-4 12"/>
+      <path fill="#693838" d="M14 0v-10h6V0Z"/>
+      <path fill="#a34d2b" d="M-12 20V5L0-7l13 12v15Z"/>
+      <path fill="#6b3a34" d="M13 6h18v14H13Z"/>
+      <path fill="#dd5633" d="M-1-8h20L35 7H13Z"/>
+      <path d="M-16 7 0-9 15 7h19" fill="none" stroke="#ffad56" stroke-width="2.5"/>
+      <path fill="#4f342e" d="M-4 20V9h8v11Z"/>
+      <path fill="${noche||ocaso?'#ffda6c':'#bdebea'}" d="M-3 10h6v4h-6ZM16 10h5v6h-5ZM23 10h5v6h-5Z"/>
+      <circle r="2" fill="#ffe3a0"/>
+      <path d="M-4 20h8c2 5 39 4 46 17l-22 7c-3-13-28-11-32-24Z" fill="${noche?'#948985':ocaso?'#eeaf89':'#f5cf92'}"/>
+      ${noche||ocaso?'<g fill="#ffdf84"><circle cx="22" cy="13" r="11" opacity=".11"/><circle cx="22" cy="13" r="8" opacity=".13"/></g>':''}
+    </g>
+    ${pino(5,119,.85,tronco,brotes)}${pino(28,127,.53,tronco,brotes)}${pino(83,114,.21,tronco,brotes)}
+  `;
+  const prado=`
+    <path fill="${tronco}" d="M0 102q21 1 44 18t64 14l54 2q54-5 94-25v34H0Z"/>
+    <path fill="${brotes}" d="M0 113l15 14-4-12 18 17-3-11 20 14q40 7 79 6H0ZM177 144q27-3 44-14l-2 6 10-9-2 7 13-14-3 9 19-13v28Z"/>
+    <g fill="${noche?'#fff394':'#ffb85a'}">${serie(21,i=>{
+      const x=i<12?7+i*8:244-(i-12)*4.7;
+      const y=(i<12?103+i*2:111+(i-12)*1.8)+(i*7)%12;
+      return `<g transform="translate(${x} ${y}) scale(${.52+(i%3)*.2})">
+        ${noche?'<circle r="5" opacity=".16"/>':'<path stroke="#73be8d" d="M0 9V2m0 4-4-2m4 4 4-3"/>'}
+        ${noche?'<circle r="1.5"/>':`<path fill="${['#f5a95f','#ffd584','#ff8f73'][i%3]}" d="M0-3q3 1 1 2 4-1 1 2-2 4-3 0-4 2-2-2-1-2 2 0Z"/>`}
+        <circle r=".9" fill="#fffcdc"/>
+      </g>`;
+    })}</g>`;
+  return mirador({vista,cielo,bruma,noche,estrellas:cieloEstrellado,refugio,prado,insignia});
 }
 
 export function bolsillo({svg,h,dia,portal}) {
