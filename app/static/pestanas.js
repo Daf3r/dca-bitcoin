@@ -80,11 +80,16 @@ function mudar(el, si, poner) {
   if (!el) return;
   const mudado = marcas.get(el)?.parentNode != null;
   if (si === mudado) return;
+  // Al responder el nodo, «Año por año» puede cambiar de columna entre
+  // enfocar un mes y pulsar Intro. Mover un nodo con after() le quita el foco.
+  const foco = document.activeElement;
+  const restaurar = foco instanceof HTMLElement && el.contains(foco);
   if (si) {
     if (!marcas.has(el)) marcas.set(el, document.createComment('71'));
     el.before(marcas.get(el));
     poner(el);
   } else { const m = marcas.get(el); m.after(el); m.remove(); }
+  if (restaurar && document.activeElement !== foco) foco.focus({preventScroll:el.id !== 'rep-anios'});
 }
 // 184 · En Resumen, cuando faltan las tarjetas de ganancia y distribución,
 // el último tramo de la columna derecha queda libre junto al Diario.
@@ -94,10 +99,7 @@ export function colocarMedallas() {
   const alLado = porPestanas && MEDIA_ESCRITORIO.matches && !$('reportes').hidden &&
     $('rep-ganancia').hidden && (ubicacion.hidden || ubicacion.classList.contains('vacia'));
   if (alLado === medallas.parentElement.classList.contains('col-lateral')) return;
-  const foco = document.activeElement;
-  const restaurar = medallas.contains(foco);
   mudar(medallas, alLado, el => $('capsulas').after(el));
-  if (restaurar && foco instanceof HTMLElement) foco.focus({preventScroll:true});
 }
 function colocarTarjetas() {
   const constLado = porPestanas && MEDIA_ESCRITORIO.matches;
