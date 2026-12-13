@@ -87,6 +87,23 @@ try{
       await p.click('#h-borrador-no');
       assert.equal(await p.inputValue('#h-sats'),'');
       await tipo('compra');assert.equal(await p.inputValue('#h-sats'),'31,795');
+      // Los dos extremos pueden cumplir y, sin embargo, perder la tinta
+      // durante el cambio. Congelar el cruce real en vez de esperar al final.
+      for(const [grupo,boton] of [['#h-tipo','[data-tipo=traslado]'],['#h-sentido','[data-sentido=entre_wallets]'],['#h-dia','[aria-pressed=false]']]){
+        const cruces=await p.locator(grupo).evaluate(async (el,selector)=>{
+          for(const a of el.getAnimations({subtree:true}))a.finish();
+          el.getBoundingClientRect();
+          const b=el.querySelector(selector);
+          b.click();
+          if (b.getAttribute('aria-pressed')!=='true') throw new Error(selector);
+          const mov=el.getAnimations({subtree:true});
+          for(const a of mov){a.pause();a.currentTime=.3*a.effect.getTiming().duration}
+          const r=await axe.run(el,{runOnly:{type:'rule',values:['color-contrast']}});
+          for(const a of mov)a.finish();
+          return r.violations.flatMap(v=>v.nodes.map(n=>[n.target,n.any[0]?.data?.contrastRatio]));
+        },boton);
+        assert.deepEqual(cruces,[],grupo+' durante el cambio · '+width+' '+JSON.stringify(cruces));
+      }
       console.log('OK · Hoja',width,top);
     }finally{await cerrar()}
   }
