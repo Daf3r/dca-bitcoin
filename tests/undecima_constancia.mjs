@@ -16,6 +16,7 @@ try {
     const tarjeta = p.locator('.rep-const'), semanas = p.locator('#semanas');
     const disparar = async nombre => {
       await tarjeta.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await p.waitForSelector('#const-mirador .cs-cara',{state:'attached'});
       await semanas.evaluate(el=>Promise.allSettled([...el.children].flatMap(h=>h.getAnimations().map(a=>a.finished))));
       await foto(nombre+'-'+width);
       if (process.env.CAPTURAS) await tarjeta.screenshot({path:process.env.CAPTURAS+'/'+nombre+'-ficha-'+width+'.png'});
@@ -28,7 +29,20 @@ try {
     try {
       if(width === 320) await p.emulateMedia({reducedMotion:'reduce'});
       await abrir();
+      const altura = await tarjeta.evaluate(el=>el.offsetHeight);
+      if(width===390) {
+        const arranque=await tarjeta.evaluate(el=>({
+          lejos:el.getBoundingClientRect().top>innerHeight+320,
+          rastro:el.querySelector('#semanas').classList.contains('entra'),
+          dibujo:!!el.querySelector('.cs-cara'),
+          huellas:el.querySelectorAll('#semanas i').length,
+        }));
+        assert.deepEqual(arranque,{lejos:true,rastro:false,dibujo:false,huellas:52});
+      }
       await disparar('constancia');
+      assert.equal(await tarjeta.evaluate(el=>el.offsetHeight),altura);
+      assert.ok(await semanas.evaluate(el=>el.classList.contains('entra')));
+      assert.equal(await p.locator('#const-mirador .cs-cara').count(),1);
       assert.ok(await p.locator('#const-hito progress').count() === 2);
       assert.equal(await p.locator('#const-mirador svg').count(), 1);
       await p.evaluate(axe.source);

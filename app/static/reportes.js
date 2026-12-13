@@ -110,6 +110,31 @@ let semanaElegida = false;
 const dfSem = new Intl.DateTimeFormat('es-SV', { day: 'numeric', month: 'short' });
 const diaCorto = (f) => dfSem.format(aFecha(f)).replace('.', '');
 
+// La ilustración y las pisadas se preparan cuando la tarjeta se acerca.
+// Sus medidas y sus datos están desde el primer dibujo, incluso al imprimir.
+function prepararMirador(tira) {
+  const vista = $('const-mirador');
+  if (vista.firstElementChild) return;
+  // El SVG vacío ya tiene las medidas definitivas. No desplaza la cifra al poblarse.
+  const marco = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  vista.append(marco);
+  let ventana;
+  const dibujar = () => {
+    if (marco.parentElement !== vista) return;
+    vista.innerHTML = mirador();
+    tira.classList.add('entra');
+    ventana?.disconnect();
+    window.removeEventListener('beforeprint', dibujar);
+  };
+  if (typeof IntersectionObserver !== 'function') { dibujar(); return; }
+  ventana = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) dibujar();
+  }, {rootMargin:'320px 0px'});
+  ventana.observe(tira.closest('.rep-const'));
+  window.addEventListener('beforeprint', dibujar);
+  new IntersectionObserver(([e]) => vista.classList.toggle('activo', e.isIntersecting)).observe(vista);
+}
+
 // La racha sigue el ritmo habitual. Las compras extra también se pueden visitar,
 // incluso si son lo único que se ha anotado en la semana en curso.
 function pintarConstancia(r, lb) {
@@ -123,7 +148,7 @@ function pintarConstancia(r, lb) {
   // Reusar el sendero mientras sigan en su sitio las mismas marcas.
   const clave = clases.join('|');
   if (tira.dataset.marcas !== clave) {
-    tira.classList.toggle('entra', !tira.childElementCount);
+    tira.classList.remove('entra');
     tira.dataset.marcas = clave;
     tira.innerHTML = clases.map(c => `<i class="${c}" aria-hidden="true"></i>`).join('');
     [...tira.children].forEach((h, i) => h.style.setProperty('--i', String(i)));
@@ -149,13 +174,7 @@ function pintarConstancia(r, lb) {
   const mejor = r.mejorRacha > r.racha ? `${lb ? 'Mejor racha del libro' : 'Mejor racha'} · ${rachaTxt(r.mejorRacha)}` : '';
   $('const-txt').hidden = !mejor;
   $('const-txt').textContent = mejor;
-  const vista = $('const-mirador');
-  if (!vista.firstElementChild) {
-    vista.innerHTML = mirador();
-    if (typeof IntersectionObserver === 'function') {
-      new IntersectionObserver(([e]) => vista.classList.toggle('activo', e.isIntersecting)).observe(vista);
-    }
-  }
+  prepararMirador(tira);
   const hc = r.constancia;
   $('const-hito').innerHTML = avanceConstancia('compras', hc.n, hc.compras) + avanceConstancia('meses', hc.meses, hc.tiempo);
   // Al repintar un libro que acaba de pasar de semana, preservar la fecha
