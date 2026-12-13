@@ -40,7 +40,7 @@ function dibujar() {
   $('fa-nombre').textContent = nombre;
   $('fa-sitio').textContent = seleccion === presente ? 'Ahora en el valle' : sitio;
   $('fa-desc').textContent = vistas[seleccion] ? `${pista} ${donde}.` : pista;
-  $('fa-animal').innerHTML = paraje(seleccion,true);
+  $('fa-animal').innerHTML = paraje(seleccion,true,visita.dataset.epoca);
   accion.textContent = vistas[seleccion] ? 'Quitar del cuaderno' :
     seleccion === presente ? 'Anotar avistamiento' : presente ? `Ver ahora · ${especies[presente][0]}` : 'El valle descansa';
   accion.dataset.tipo = vistas[seleccion] ? 'quitar' : seleccion === presente ? 'anotar' : 'ahora';

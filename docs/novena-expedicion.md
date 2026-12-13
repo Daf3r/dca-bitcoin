@@ -14,7 +14,7 @@ La rama `rediseno/novena-expedicion` parte de la [octava expedición](octava-exp
 | 191 | Hecho | Visitar el álbum de la familia sin exportar nombres, iniciales ni cifras. |
 | 164 | Hecho | Desde la bandera, comparar la estación de la llegada con la de hoy, distinguiendo el paisaje ilustrado de los datos del libro. |
 | 186 | Hecho | Dar vida al interior de cada refugio al abrirlo. Parar al salir y respetar el movimiento reducido. |
-| 187 | Pendiente | Variar la fauna por hora y temporada. Comprobar apariciones y pausas al ocultar la escena. |
+| 187 | Hecho | Variar la fauna por hora y temporada. Comprobar apariciones y pausas al ocultar la escena. |
 | 188 | Pendiente | Reflejos de agua coordinados con las luces, con un dibujo legible también en reposo. |
 | 189 | Hecho | Reflejar metas alcanzadas en el camino. Distinguir el progreso actual del recuerdo de una llegada. |
 | 153 | Pendiente | Cambiar la luz del lago con el mando desde el álbum, volver al mismo punto y conservar el reloj real. |
@@ -92,6 +92,12 @@ El informe copiado identifica el motor al empezar y al terminar, señala si esta
 El [comparador local](comparar-medidas.html) admite también informes anteriores. Descarta cambios de motor, sumas incoherentes y ambientes mezclados. Conserva las medianas y evita restar resultados de fluidez con frecuencias distintas o inciertas. La tolerancia es de un hercio o el 3.5 % del mínimo, lo que sea mayor. Es un criterio de comparación, sin inferir el estado de la batería.
 
 Pruebas con libros de muestra en `node tests/quinta_comparador.mjs` y `node tests/tercera_medidas.mjs`. Las mediciones de equipos reales siguen aparte.
+
+### 187 · La orilla en dos épocas
+
+El cortés florece durante la época seca. Al llegar las lluvias aparecen hojas de bijao con gotas. El turno de la mañana cambia y en las tardes húmedas la rana llega antes. El cuaderno conserva las quince especies y las observaciones locales. Las fiestas de silencio y la lluvia tienen prioridad.
+
+`node tests/novena_ribera.mjs` verifica las quince visitas en ambas épocas, la ficha del animal, el reposo fuera de la pantalla y el movimiento reducido en SVG y WebGL de software.
 
 ## Ideas para la siguiente salida
 
