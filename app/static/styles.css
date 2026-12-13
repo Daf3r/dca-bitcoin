@@ -8208,6 +8208,8 @@ html:not([data-lluvia]) :is(.v-seta, .v-seta-pie) { display: none; }
 html:is([data-cielo="noche"],[data-cielo="atardecer"]) .via-ventana { fill: #ffda7f; }
 html:is([data-cielo="noche"],[data-cielo="atardecer"]) .via-pasajeros { fill: #413739; }
 .via-convoy { transform: translateX(calc(var(--via-ancho) * .45 - 120px)); }
+#montana[data-tren-plaza] .via-convoy { visibility:hidden; }
+#montana[data-tren-plaza] :is(.via-convoy,.via-vapor) { animation-play-state:paused !important; }
 html:is([data-turno="ss-silencio"],[data-turno="d-velitas"]) .via-convoy { display: none; }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos="todos"] .via-convoy { animation: via-tren var(--via-espera) linear var(--via-inicio) infinite; }
@@ -9457,6 +9459,31 @@ html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87c
 #montana[data-motor="pixi"] .v-mar:not(.v-mar-pueblo) { opacity: calc(var(--v-mar, 0) * .3); }
 #montana[data-motor="pixi"] .niebla { opacity:.28; }
 
+/* 222 · La aguja y el brazo giran sobre sus ejes locales. La biela
+   completa sus vueltas al frenar, después descansa con el maquinista. */
+.pu-horaria { transform:rotate(var(--pu-hora,0deg)); }
+.pu-minutero { transform:rotate(var(--pu-minuto,0deg)); }
+.pu-faro, .pu-soplo { opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos] #d-pueblo[open] .pu-soplo { animation:pu-chimenea 1.85s ease-out calc(2s + var(--pu-espera,0s)) both; }
+  html[data-efectos=todos] #d-pueblo[open] .pu-faro { animation:pu-linterna 2.1s ease-out calc(1s + var(--pu-espera,0s)); }
+  html[data-efectos=todos] #d-pueblo[open] .pu-senal { animation:pu-brazo .8s ease-in-out calc(2.65s + var(--pu-espera,0s)) backwards; }
+  html[data-efectos=todos] #d-pueblo[open] .pu-biela { animation:pu-acople .42s linear var(--pu-espera,0s) 7; }
+}
+@keyframes pu-chimenea {
+  from { opacity:0; transform:translate(15px,2px) scale(.88); }
+  26% { opacity:.84; }
+  to { opacity:0; transform:translate(-28px,-17px) scale(1.12); }
+}
+@keyframes pu-linterna { 30%,70% { opacity:.56; } }
+@keyframes pu-brazo { 0% { transform:rotate(42deg); } 70% { transform:rotate(-5deg); } }
+@keyframes pu-acople {
+  0%,100% { transform:translate(0,-1.6px); }
+  25% { transform:translate(1.6px,0); }
+  50% { transform:translate(0,1.6px); }
+  75% { transform:translate(-1.6px,0); }
+}
+
 /* 96 · El horno y la parada del tren. Los finales son también las
    escenas estáticas, con el pan entregado y el grupo bajo techo. */
 #pu-paisaje :is(.pu-pan,.pu-entrega) { --oso-pelo:#fff5df; --monte:#6f6070; --monte-sombra:#422f40; --v-blanco:88%; --v-luz:68%; --vo-rojo:#cf4736; --vo-palma:#df9653; }
@@ -9466,7 +9493,7 @@ html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87c
   html[data-efectos="todos"] #d-pueblo[open] .pu-pan[data-reparto="reparto"] .pu-bici { animation: pu-camino 6s ease-in-out both; }
   html[data-efectos="todos"] #d-pueblo[open] .pu-entrega { animation: pu-reparto 2.2s ease-out both; }
   html[data-efectos="todos"] #d-pueblo[open] .pu-canasta { animation: pu-dejar 2.9s ease-out both; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-vagon { animation: pu-estacion 4.8s cubic-bezier(.16,.35,.28,1) both; }
+  html[data-efectos="todos"] #d-pueblo[open] .pu-vagon { animation: pu-estacion 4.8s cubic-bezier(.16,.35,.28,1) var(--pu-espera,0s) both; }
   html[data-efectos="todos"] #d-pueblo[open] .pu-alero { animation: pu-escampa 2.2s .8s ease-in-out both; }
 }
 /* 217 · Desde la ventanilla. Primero frena el tren y después la familia
@@ -9474,18 +9501,18 @@ html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87c
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos] #d-pueblo[open] .pu-viajero {
     transform-box:fill-box; transform-origin:center bottom;
-    animation:pu-asoma 1.2s var(--asoma,3s) ease-in-out;
+    animation:pu-asoma 1.2s calc(var(--asoma,3s) + var(--pu-espera,0s)) ease-in-out;
   }
   .pu-vecino { --asoma:3.22s; }
   .pu-maquinista { --asoma:3.42s; }
   html[data-efectos=todos] #d-pueblo[open] .pu-manita {
     transform-box:fill-box; transform-origin:30% bottom;
-    animation:pu-saludo 1.35s 3.15s ease-in-out;
+    animation:pu-saludo 1.35s calc(3.15s + var(--pu-espera,0s)) ease-in-out;
   }
   #d-pueblo .andar-chico { --respuesta:3.6s; }
   #d-pueblo .andar-mameluco { --respuesta:3.83s; }
   html[data-efectos=todos] #d-pueblo[open] .pu-linea ~ g .caminata .oso-saluda {
-    animation:juntos-hola var(--paso) ease-in-out 1.7s var(--vuelta),pu-responde .86s ease-in-out var(--respuesta,4.05s);
+    animation:juntos-hola var(--paso) ease-in-out 1.7s var(--vuelta),pu-responde .86s ease-in-out calc(var(--respuesta,4.05s) + var(--pu-espera,0s));
   }
 }
 @keyframes pu-asoma { 36% { translate:0 -1.8px; rotate:9deg; } 72% { translate:0 -.65px; rotate:-4deg; } }

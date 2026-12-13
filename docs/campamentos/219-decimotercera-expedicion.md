@@ -7,7 +7,7 @@ La expedición retoma tres propuestas de [Pulso del valle](../pulso-del-valle.md
 | 219 | Primera visita a Gráficos, incluidos los accesos desde el saldo | Medición local en Chromium. Falta comparar en teléfono real. |
 | 220 | Billetes del viaducto en Pulso de la red | Probado con teclado y emulación de puntero táctil. Quedan el mando y la lectura en voz alta en equipo real. |
 | 221 | Vuelta desde Costo, Racha y Compras | Probado con pestañas, vista continua y cambio de ancho. |
-| 222 | El tren de la sierra y la estación de la plaza | Siguiente tramo |
+| 222 | El tren de la sierra y la estación de la plaza | Probado en SVG y en WebGL por software |
 | 223 | La estrella del mirador y la constelación del libro | Siguiente tramo |
 | 224 | Apoyos en la nieve con geometría idéntica | Siguiente tramo |
 | 225 | Consulta después de una anotación sin respuesta | Tramo de confirmación |
@@ -44,6 +44,15 @@ El puente sigue ocupando una hora. Al desplegarlo aparece el billete con su sell
 
 Los accesos de escritorio abren Costo promedio, Constancia y Movimientos filtrado por Compras. «Volver al saldo» restaura la pestaña, la posición, el control y la vista anterior. Las preferencias que se cambien expresamente se respetan. Una semana de Constancia permite ir a sus compras, volver a la semana y después al saldo. Si al girar ya no cabe el acceso, recibe el foco la cifra. La barra fija y la cabecera compacta tienen espacio reservado sobre el regreso.
 
+## 222 · Una vía hasta la plaza
+
+- Si hay servicio, abrir la plaza toma el avance del convoy de la sierra. El viaje incorpora hasta 360 ms de espera según lo que quedaba del cruce. En la sierra se ocultan el tren y su vapor. Los bloques que llegan durante la parada no lanzan otro tren.
+- El andén tiene reloj con la hora del valle, señal articulada, luz y una pequeña marquesina. Las bielas giran al frenar. La familia deja a la vista al maquinista, incluso bajo el alero. La audioguía cuenta la carga y el saludo cuando se pulsa «Escuchar».
+- Pasar a otra calle y volver en seguida retoma el mismo saludo. Al cerrar la plaza el tren queda en el túnel y el siguiente bloque puede adelantar su salida. Se reutilizan el reloj del cielo y el ciclo de dibujo de la sierra. El cambio de minuto no reconstruye la estación.
+- Con efectos esenciales o sin ellos, el tren está parado. Recuperar todos los efectos no repite una llegada ya vista. Se conservan los horarios del pan, el refugio cuando llueve y las noches de silencio.
+
+La comprobación cubre seis anchos de 320 a 2560 px en SVG y una pasada local con Pixi en Chromium y SwiftShader. La última inspecciona el estado del tren y del humo del lienzo. No mide la velocidad de una GPU física.
+
 ## Cómo comprobarlo
 
 Desde la raíz del proyecto, con las dependencias de pruebas y Chromium instalados. `CAPTURAS` permite guardar las vistas del servidor de prueba en una carpeta local.
@@ -52,6 +61,9 @@ Desde la raíz del proyecto, con las dependencias de pruebas y Chromium instalad
 RONDAS=3 MUESTRAS=1 node tests/diagnostico_graficos.mjs
 node tests/travesia_saltos.mjs
 node tests/travesia_viaducto.mjs
+node tests/travesia_estacion.mjs
+PIXI=1 node tests/travesia_estacion.mjs
+node tests/duodecima_plaza.mjs
 node tests/pulso_valle.mjs
 node tests/pulso_resumen.mjs
 node tests/test_lib.mjs
