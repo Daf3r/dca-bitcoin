@@ -1,6 +1,6 @@
 # La estación y el calendario
 
-Los siete [campamentos 219 a 225](219-decimotercera-expedicion.md) dieron pie a cuatro más durante el recorrido con el libro de muestra.
+Los siete [campamentos 219 a 225](219-decimotercera-expedicion.md) dieron pie a cinco más durante el recorrido con el libro de muestra.
 
 | Campamento | Qué se comprueba | Estado |
 | --- | --- | --- |
@@ -8,6 +8,7 @@ Los siete [campamentos 219 a 225](219-decimotercera-expedicion.md) dieron pie a 
 | 227 · El calendario de la red | Una lectura más breve de la emisión, la dificultad, el millón y el halving | Probado de 320 a 1,920 px |
 | 228 · El tren de carga | Comparar la ocupación y las comisiones, calcular los sats sin perder las unidades | Probado de 320 a 1,920 px |
 | 229 · El día del hito | El halving y el millón en la plaza con sus propias señales y movimiento regulable | Probado con cuatro tamaños, teclado y tres niveles de efectos |
+| 230 · La misma noche en todo el valle | La luna, los eclipses y las Gemínidas en las cuatro paradas del pueblo | Probado de 320 a 1,440 px |
 
 ## 226 · El retiro completo
 
@@ -91,3 +92,19 @@ En el calendario, cambiar de postal cierra la anterior y mantiene el título de 
 - En la guía de estilo, **Día**, **Ocaso** y **Noche** recorren la estación y una postal diferente por turno. Cada dibujo usa los mismos módulos del libro, con cifras de ejemplo y sin consultas a la API. La guía solo está disponible para quien administra el libro.
 - `node tests/test_lib.mjs` comprueba la fecha local, la medianoche de Año Nuevo, las alturas, los duplicados y la coincidencia con otras fiestas del calendario.
 - `node tests/undecima_plaza.mjs` recorre la plaza y las celebraciones de muestra. Comprueba la posición del mensaje respecto al saldo y al menú, y la separación entre la medalla y el texto. Se puede repetir la experiencia desde **Tu cuenta → Estado del sistema → Probar la celebración**.
+
+## 230 · La misma noche en todo el valle
+
+En la plaza y las tres calles quedaba un sol amarillo al hacerse de noche. El pueblo y el andén ahora toman la franja del cielo de la montaña. El ocaso comienza a las 16:30. La misma función dibuja la fase de la luna, los mares y el conejo cuando corresponde. Durante los eclipses del calendario, la parte iluminada toma un tono cobrizo.
+
+En la escuela, el sol y la luna se ven a la derecha del molino, fuera del recorrido de las aspas. Sobre el volcán aparecen Orión y las Pléyades de noviembre a marzo y el Alacrán de mayo a agosto. El resto del año queda libre ese claro del cielo.
+
+Las noches del 13 y el 14 de diciembre, de 19:00 a 05:00, se ven las Gemínidas si el cielo lo permite. Dos estelas se alternan detrás de la sierra. Con movimiento reducido o menos efectos queda un trazo quieto. La guía incluye el fenómeno en el relato de la parada. Al consultar el tiempo se pausa la animación de la plaza.
+
+El cambio de media hora actualiza solo la luna mientras se conserve la escena. El tren sigue su viaje y el foco permanece en la torre. Si se vuelve al día siguiente a la misma hora, la estación responde al cambio de fecha aunque el reloj marque la misma media hora. Se usan los avisos del valle y las animaciones de CSS, sin temporizadores nuevos.
+
+### Comprobaciones con datos de muestra
+
+- `node tests/cielo_pueblo.mjs` recorre las cuatro calles a 320, 390, 768 y 1,440 px. Cubre los cambios de estación, el eclipse, la madrugada del 15, la separación de las aspas, el foco de las luces y los modos de movimiento y privacidad.
+- `node tests/pulso_valle.mjs` compara la fase en el andén y la montaña. Cambia de fecha sin salir de la misma media hora y comprueba el comienzo del ocaso.
+- `CAPTURAS=/tmp/portafolio VISTA=04 node tests/portafolio.mjs` obtiene el Observatorio completo a 2,800 × 2,220 px y comprueba que la última línea cabe en la hoja.

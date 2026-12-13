@@ -42,7 +42,24 @@ try{
         });
         assert.ok(fase,'el andén usa la misma fase que la montaña');
         await foto('noche');
-        await cambiarHora(17.5);
+        // Reanudar al día siguiente en la misma media hora no cambia data-media-hora.
+        const cambiaDia=await p.evaluate(async()=>{
+          const {S}=await import(document.querySelector('link[href^="/estado.js"]').href);
+          const fiestas=S.red.hoy;
+          S.red.hoy=[];
+          const C=window.libroCielo, d=C.dia();
+          const fase=()=>document.getElementById('re-fase').dataset.fase;
+          const hoy=fase();
+          localStorage.setItem('libro.dia','2026-03-11');
+          C.fijarHora(21);
+          const manana=fase();
+          localStorage.setItem('libro.dia',d);
+          C.fijarHora(21);
+          S.red.hoy=fiestas;
+          return hoy!==manana && fase()===hoy;
+        });
+        assert.ok(cambiaDia,'la luna se actualiza al volver a la misma hora otro día');
+        await cambiarHora(16.5);
         await p.waitForSelector('#red[data-luz="ocre"] #red-sierra .re-sol');
         assert.ok(!await luna.isVisible());
         await cambiarHora(null);

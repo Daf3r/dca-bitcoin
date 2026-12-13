@@ -76,6 +76,18 @@ export function luna(cx, cy, r, fase, { conejo = false } = {}) {
     + `<g class="luna-mares" clip-path="path('${luz}')"><path d="${mares}"/><circle class="luna-limbo" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r * 0.97)}"/></g>`;
 }
 
+// 230 · La estación y el pueblo comparten el dibujo del valle. El radio
+// local es el mismo en ambos SVG. El encuadre lo decide cada paisaje.
+export function dibujarLunaDelValle(grupo) {
+  const cielo = window.libroCielo, fase = cielo?.faseLunar?.();
+  if (!grupo || !Number.isFinite(fase)) return;
+  const conejo = Boolean(cielo.conejo?.(cielo.dia(), cielo.hora()));
+  const clave = fase.toFixed(4) + (conejo ? '-conejo' : '');
+  if (grupo.dataset.fase === clave) return;
+  grupo.dataset.fase = clave;
+  grupo.innerHTML = luna(0, 0, 19, fase, { conejo });
+}
+
 /**
  * Luz del cielo (rediseño Fable), todo quieto (sin animación: no cuesta nada al desplazar):
  * - la **Vía Láctea**, de noche: una banda tenue en diagonal con polvo de estrellas (un solo trazo de puntos; `azar` propio);

@@ -1,5 +1,6 @@
 // 79 · Cuatro vistas a pie de calle. Los colores de la casa son los
 // mismos del primer tejado y fachada del pueblo en la portada.
+import { FIGURAS_CIELO } from './arte.js';
 import { pose, paseoFamiliar } from './arte-osos-poses.js';
 import { svgVecinos } from './arte-vecinos.js';
 import { hitoEnPlaza, motivo } from './arte-almanaque.js';
@@ -7,17 +8,55 @@ import { hitoEnPlaza, motivo } from './arte-almanaque.js';
 const repetir = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
 const oso = (x, y, h, nombre) => `<g transform="translate(${x} ${y})">${pose(nombre, { tam: h, plantar: false })}</g>`;
 
-function cielo(crece) {
+// La misma figura que sobre la montaña, en el claro entre el volcán y
+// la luna. Un solo trazo para todas sus estrellas, sin sortear posiciones.
+function figuraDeTemporada() {
+  const cielo = window.libroCielo;
+  const figura = cielo.figuraDelCielo(cielo.dia());
+  const estrellas = FIGURAS_CIELO[figura];
+  if (!estrellas) return '';
+  const d = estrellas.map(([x,y,r]) => {
+    const cx = (236 + x * 26).toFixed(1), cy = (26 + y * 26).toFixed(1);
+    return `M${cx} ${cy}m-${r} 0a${r} ${r} 0 1 0 ${r*2} 0a${r} ${r} 0 1 0 -${r*2} 0`;
+  }).join('');
+  return `<path data-figura="${figura}" fill="#fff3cb" d="${d}"/>`;
+}
+
+function cielo(crece, pagina) {
+  // Desde la escuela, dejar libre el círculo que barren las aspas del molino.
+  const sol = pagina === 2 ? 'translate(370 30) scale(.82)' : 'translate(314 48)';
+  const luna = pagina === 2 ? 'translate(370 30) scale(.82)' : 'translate(314 34)';
+  const estela = `<path fill="url(#pu-estela)" d="M-42 0 -1-1.1V1.1Z"/>
+    <path fill="#fff3cf" d="m0-3 1 2 3 1-3 1-1 2-1-2-3-1 3-1Z"/>`;
   return `<defs>
+    <linearGradient id="pu-estela"><stop stop-color="#98f6ff" stop-opacity="0"/><stop offset="1" stop-color="#fff2bd"/></linearGradient>
+    <radialGradient id="pu-nacar"><stop stop-color="#edeeff" stop-opacity=".6"/><stop offset="1" stop-color="#83c4ff" stop-opacity="0"/></radialGradient>
     <linearGradient id="pu-luz" x1="0" y1="0" x2="0" y2="1">
       <stop stop-color="var(--pu-cielo)"/><stop offset=".62" stop-color="var(--pu-fondo)"/>
     </linearGradient>
     <radialGradient id="pu-oro"><stop stop-color="#fff9a4"/><stop offset="1" stop-color="#ffb666" stop-opacity="0"/></radialGradient>
     </defs>
     <path fill="url(#pu-luz)" d="M0 0H400V230H0Z"/>
-    <circle fill="url(#pu-oro)" cx="314" cy="48" r="66"/>
-    <circle fill="#fff5b7" cx="314" cy="48" r="22"/>
-    <path class="pu-estrella" fill="#fffef6" d="${repetir(36,i => `M${(i*93)%402} ${6+(i*i*53)%58}l1-2 1 2-1 2Z`)}"/>
+    <g class="pu-sol" transform="${sol}">
+      <circle fill="url(#pu-oro)" r="66"/>
+      <circle fill="#fff5b7" r="22"/>
+    </g>
+    <g class="pu-estrella">
+      <path fill="#d7f4ff" opacity=".72" d="${repetir(40,i => {
+        const x = (i*93)%402, y = 6+(i*i*53)%55;
+        if (x > 221 && x < (pagina === 2 ? 400 : 341)) return '';
+        return `M${x} ${y}l1-1.7 1 1.7-1 1.7Z`;
+      })}"/>
+      ${figuraDeTemporada()}
+      <path fill="#ffe5a5" d="M112 11l1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM${pagina === 2 ? 312 : 364} 20l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
+      <g transform="${luna}">
+        <circle class="pu-aureola" r="61" fill="url(#pu-nacar)"/>
+        <circle class="pu-cerco" r="30" fill="none" stroke="#bdeaff" opacity=".48"/>
+        <g id="pu-fase" transform="scale(1.12)"></g>
+      </g>
+      <g transform="translate(259 6) rotate(155)"><g class="pu-fugaz">${estela}</g></g>
+      <g transform="translate(134 5) rotate(20)"><g class="pu-fugaz pu-tardia">${estela}</g></g>
+    </g>
     <path class="pu-nubes" fill="#fffae4" d="M-22 41q10-14 25-9q16-24 36-9q15-2 21 9q22-1 30 9ZM228 56q7-9 20-10q14-22 38-4q14-4 18 7q16-2 22 7Z"/>
     <path fill="var(--pu-lejos)" d="M-10 95L39 52L53 61L94 48L102 53L130 41L166 58L185 52L221 73L261 64L301 86L364 49L410 82V133H-10Z"/>
     <path fill="var(--pu-monte)" d="M-10 107L65 75L116 86L148 68L183 30L191 28L196 20L240 66L268 75L298 97L380 64L420 103V152H-10Z"/>
@@ -356,7 +395,7 @@ function puestoDeFiesta(acto, turno) {
 export function calle(pagina, o, crece, familia, acto, turno, carga = '', hito = '') {
   const escena = [plaza, mercado, escuela, hogar][pagina];
   return `<svg viewBox="0 0 400 230" aria-hidden="true" focusable="false">
-    ${cielo(crece)}
+    ${cielo(crece, pagina)}
     ${pagina<2 ? escena(turno, carga) : escena(o, crece, familia)}
     ${pagina===0 ? hitoEnPlaza(hito) : ''}
     ${puestoDeFiesta(acto, turno)}

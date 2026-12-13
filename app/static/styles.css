@@ -5932,10 +5932,10 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 #red[data-luz=ocre] .red-heroe { --re-alto:#87527b; --re-bajo:#ffae66; }
 #red[data-luz=noche] .red-heroe { --re-alto:#15254d; --re-bajo:#7279a2; }
 #red[data-luz=dia] .re-estrellas, #red:not([data-luz=noche]) .re-luna, #red[data-luz=noche] .re-sol { display:none; }
-#re-fase .astro { fill:#fff4d9; }
-#re-fase .luna-sombra { fill:#aac6ff; opacity:.23; }
-#re-fase .luna-mares { fill:#2e4c76; opacity:.22; }
-#re-fase .luna-limbo { stroke:#2e4c76; }
+#re-fase .astro, #pu-fase .astro { fill:#fff4d9; }
+#re-fase .luna-sombra, #pu-fase .luna-sombra { fill:#aac6ff; opacity:.23; }
+#re-fase .luna-mares, #pu-fase .luna-mares { fill:#2e4c76; opacity:.22; }
+#re-fase .luna-limbo, #pu-fase .luna-limbo { stroke:#2e4c76; }
 #red-sierra, #red-sierra svg, #red-motor, #red-motor svg { display:block; position:absolute; inset:0; width:100%; height:100%; }
 .red-tren { position:absolute; right:1%; bottom:1%; width:min(55%,222px); aspect-ratio:190/160; }
 #red .red-reloj { position:absolute; left:29.47%; top:57.5%; width:30.53%; height:auto; aspect-ratio:1; }
@@ -8819,8 +8819,29 @@ html[data-cielo="noche"] #pu-paisaje {
 }
 html[data-cielo="noche"] .pu-estrella, html:is([data-cielo="noche"],[data-cielo="atardecer"]) .pu-farol { display: inline; }
 html[data-cielo="noche"] .pu-nubes { opacity: .22; }
-.pu-sombra { display: none; }
-html[data-cielo="noche"] .pu-sombra { display: inline; }
+.pu-sombra, .pu-fugaz, .pu-cerco, html[data-cielo="noche"] .pu-sol { display:none; }
+html[data-cielo="noche"] .pu-sombra, html[data-cerco] .pu-cerco { display:inline; }
+.pu-aureola { opacity:.56; }
+html[data-luna-llena] .pu-aureola { opacity:.93; }
+html[data-eclipse] .pu-aureola { opacity:.26; }
+html[data-eclipse] :is(#pu-fase,#re-fase) .astro { fill:#ef9968; }
+/* El rastro corto queda también en la vista quieta. Con todos los
+   efectos pasan dos estrellas por turnos, detrás de la sierra. */
+#pu-paisaje[data-geminidas] .pu-fugaz { display:inline; transform:translateX(26px); }
+#pu-paisaje[data-geminidas] .pu-tardia { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero],[data-discreto]) #d-pueblo[open] #pu-paisaje[data-geminidas] .pu-fugaz {
+    display:inline; opacity:0;
+    animation:pu-fugaz 8.6s ease-out 1.2s infinite;
+  }
+  html[data-efectos="todos"]:not([data-ligero],[data-discreto]) #d-pueblo[open] #pu-paisaje[data-geminidas] .pu-tardia { animation-delay:5.9s; }
+}
+@keyframes pu-fugaz {
+  0% { opacity:0; transform:translateX(0); }
+  3% { opacity:1; }
+  8% { opacity:.95; }
+  13%,100% { opacity:0; transform:translateX(88px); }
+}
 @media (prefers-reduced-motion: reduce) {
   #d-pueblo, #d-pueblo::backdrop, #d-pueblo * { animation: none !important; transition: none !important; }
 }

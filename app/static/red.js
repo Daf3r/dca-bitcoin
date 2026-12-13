@@ -10,7 +10,7 @@ import { fiestasConfirmadas } from './dias-del-valle.js';
 import { abrirPueblo } from './paseo.js';
 import { explicacionRed, ilustracionDia } from './arte-almanaque.js';
 import { caminoDeBloques, farolitos, luzDelArco, toqueBloque } from './arte-fiesta.js';
-import { luna, ponerFarolHito, sitiosFiesta } from './montana.js';
+import { dibujarLunaDelValle, ponerFarolHito, sitiosFiesta } from './montana.js';
 import { enTV, teleDormida, teleEnSilencio } from './tv.js';
 import { enFiesta } from './fiesta.js';
 import { reproduciendo } from './pelicula.js';
@@ -216,24 +216,23 @@ function prepararHorario() {
 // aro y la lectura del nodo siguen disponibles si no se puede descargar el arte.
 // El andén y los vagones comparten la luna de la montaña y su reloj.
 function luzDelAnden(sec) {
-  const h = window.libroCielo?.hora?.() ?? 12;
-  const luz = h < 5 || h >= 19 ? 'noche' : h < 7 || h >= 17 ? 'ocre' : 'dia';
+  const franja = document.documentElement.dataset.cielo ?? 'dia';
+  const luz = franja === 'amanecer' || franja === 'atardecer' ? 'ocre' : franja;
   if (sec.dataset.luz !== luz) sec.dataset.luz = luz;
-  if (luz !== 'noche') return;
-  const dibujo = $('re-fase'), fase = window.libroCielo?.faseLunar?.();
-  if (!dibujo || !Number.isFinite(fase) || dibujo.dataset.fase === fase.toFixed(4)) return;
-  dibujo.dataset.fase = fase.toFixed(4);
-  dibujo.innerHTML = luna(0,0,19,fase);
+  if (luz === 'noche') dibujarLunaDelValle($('re-fase'));
 }
 
 function prepararAnden(sec) {
   if (!andenPreparado) {
     andenPreparado = true;
-    new MutationObserver(() => {
+    const ajustarLuz = () => {
       if (sec.hidden) return;
       if (graficosVisible()) luzDelAnden(sec);
       else tarjetaPendiente = true;
-    }).observe(document.documentElement, { attributes:true, attributeFilter:['data-media-hora'] });
+    };
+    new MutationObserver(ajustarLuz).observe(document.documentElement, { attributeFilter:['data-media-hora'] });
+    // Al volver otro día a la misma hora puede que el reloj no haya cambiado.
+    window.addEventListener('libro:dia', ajustarLuz);
     prepararHorario();
     prepararCarga();
     $('red-mitad').textContent = 'El subsidio por bloque se reduce a la mitad en cada era.';

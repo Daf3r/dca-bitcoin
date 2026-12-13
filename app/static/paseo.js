@@ -2,6 +2,7 @@ import { $, S } from './estado.js';
 import { alCambiarVoces, callar, leer, vozEspanol } from './escuchar.js';
 import { mesesDelLibro } from './lib.js';
 import { trenEnPlaza } from './motor.js';
+import { dibujarLunaDelValle } from './montana.js';
 import { conAmbiente } from './movimiento.js';
 import { calle, repartoDelDia } from './arte-paseo.js';
 import { resumenTiempo } from './tiempo.js';
@@ -110,6 +111,7 @@ function ilustrar(conservar = false) {
   const llueve = html.matches('[data-lluvia][data-tarde]');
   const noche = html.dataset.cielo === 'noche';
   const hora = window.libroCielo.hora();
+  const geminidas = noche && !llueve && window.libroCielo.geminidas(dia, hora);
   const turno = indice < 2 ? repartoDelDia(dia, hora, llueve) : '';
   // La plaza solo ve al panadero en la entrega. Conservar el SVG mantiene
   // la caminata en curso y evita mover el texto que la familia está leyendo.
@@ -120,8 +122,10 @@ function ilustrar(conservar = false) {
     paisaje.style.setProperty('--pu-minuto', `${hora%1*360}deg`);
   }
   const hito = indice === 0 ? fiestasConfirmadas(S.red).find(f => f.dia === dia)?.id : '';
-  const escena = [dia, indice, carga, reparto, hito, indice === 0 && noche, llueve, html.dataset.suelo === 'saltos', html.dataset.flor].join('|');
+  const escena = [dia, indice, carga, reparto, hito, indice === 0 && noche, geminidas, llueve, html.dataset.suelo === 'saltos', html.dataset.flor].join('|');
   if (conservar && escenaActual === escena) {
+    // Otra media hora puede cambiar la fase sin reiniciar el tren ni los gestos.
+    if (noche) dibujarLunaDelValle($('pu-fase'));
     if ($('pu-luces')) iluminar($('pu-luces'));
     return;
   }
@@ -138,6 +142,7 @@ function ilustrar(conservar = false) {
   }
   if (hito === 'millon') texto += ' El globo del millón sobrevuela la plaza.';
   if (hito === 'halving') texto += ' Ocho faroles rodean la luna del halving.';
+  if (geminidas) texto += ' Las Gemínidas cruzan el cielo.';
   $('pu-texto').textContent = texto;
   mostrar(opciones, paisaje);
   const acto = indice === 0 ? fiestaDePlaza() : null;
@@ -147,7 +152,9 @@ function ilustrar(conservar = false) {
   const enfocado = document.activeElement?.id === 'pu-luces';
   delete paisaje.dataset.luces;
   delete paisaje.dataset.alumbrado;
+  paisaje.toggleAttribute('data-geminidas', geminidas);
   paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id, turno, carga, hito);
+  if (noche) dibujarLunaDelValle($('pu-fase'));
   if (indice === 0) {
     const boton = document.createElement('button');
     boton.id = 'pu-luces';
