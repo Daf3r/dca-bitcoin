@@ -168,8 +168,10 @@ export function invitarAnotar(si) {
 function colocarInvita() {
   const nav = $('pestanas'), a = $('anotar');
   const cabe = invita && enDock() && !a.hidden;
-  const n = nav.getBoundingClientRect(), r = a.getBoundingClientRect();
-  if (!cabe || !r.width || !n.width) { if ('invita' in nav.dataset) { delete nav.dataset.invita; cambio = true; } return; }
+  // Con compras o sin botón, el farolero no necesita medir la barra al repintar el saldo.
+  const n = cabe ? nav.getBoundingClientRect() : null;
+  const r = cabe ? a.getBoundingClientRect() : null;
+  if (!r?.width || !n?.width) { if ('invita' in nav.dataset) { delete nav.dataset.invita; cambio = true; } return; }
   ponerFarolero(nav);
   nav.style.setProperty('--inv-x', `${Math.round(r.left - n.left + 3 - anchoInvita)}px`);
   nav.dataset.invita = '';
