@@ -1,5 +1,6 @@
 import { chocolateDelHito, cruzo1Btc, entero, escalaFiesta, farolDeLaRed, farolDelHito, etapaAnterior, etapaCelebrada, etapaSiguiente, fiestaPorVer, hoyISO, marcasFiesta, metaSiguiente, MS_FIESTA, nombreHito, nombreHitoMeses, rangoEtapa, redPorVer } from './lib.js';
 import { avisar } from './avisar.js';
+import { medallaHalving } from './arte-fiesta.js';
 import { lacre, selloSemana } from './arte-sellos.js';
 import { dCuenta } from './cuenta.js';
 import { $, R, S, fijarR, reducido, vozLibro } from './estado.js';
@@ -40,7 +41,7 @@ function mostrarTarjetas(tarjetas, retraso) {
     const t = tarjetas[i];
     $('hc-k').textContent = t.k;
     $('hc-txt').textContent = t.txt;
-    $('hc-lacre').innerHTML = t.lacre ? lacre(t.lacre, { grande: true }) : t.sello ? selloSemana(t.sello, { grande: true, nuevo: true }) : ''; // el lacre de la etapa que cruzaste (13B) o el sello de la semana (13C)
+    $('hc-lacre').innerHTML = t.halving ? medallaHalving() : t.lacre ? lacre(t.lacre, { grande: true }) : t.sello ? selloSemana(t.sello, { grande: true, nuevo: true }) : ''; // el lacre de la etapa que cruzaste (13B) o el sello de la semana (13C)
     $('hc-sub').textContent = t.sub ?? '';
     $('hc-sub').hidden = !t.sub;
     el.classList.toggle('red', Boolean(t.red)); // (60) la de la red: con el filo de bronce (no es un logro del libro)
@@ -122,7 +123,7 @@ export function revisarFiesta(retraso = 0) {
 /** (60) La tarjeta de una fiesta de la red (la del hito, con el filo de bronce): solo informa. */
 const tarjetaRed = (escala, altura = 1_050_000) => (escala === 'millon'
   ? { k: 'Hoy, en la red de Bitcoin', txt: 'El bloque 1,000,000', sub: 'una sola vez', grande: true, red: true }
-  : { k: 'Hoy, en la red de Bitcoin', txt: 'El halving', sub: `bloque ${entero(altura)}`, grande: false, red: true });
+  : { k: 'Hoy, en la red de Bitcoin', txt: 'El halving', halving: true, sub: `bloque ${entero(altura)}`, grande: false, red: true });
 /** (39b · El tempo) Cuánto se queda cada tarjeta: lo que dura su animación en el CSS (`.hito-cel`: 2.6, 3.5 y 4.5 s; la de 1 BTC, un rato más). */
 export const MS_TARJETA = { ligera: 2600, normal: 3500, grande: 4500, larga: 6000 };
 /**

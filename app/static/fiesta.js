@@ -6,7 +6,7 @@
 // queda el estado final: los vecinos del turno de ahora y, si toca, el farol del hito hasta la medianoche.
 import { guionFiesta, palmasFiesta } from './lib.js';
 import { nivelEfectos } from './movimiento.js';
-import { farolitos, ondasCampana, palma } from './arte-fiesta.js';
+import { eclipsePlaza, farolitos, ondasCampana, palma } from './arte-fiesta.js';
 import { gestoCumbre, marcarFiesta, ponerFarolHito, sitiosFiesta, vecinosFiesta } from './montana.js';
 import { ocuparEscena } from './pintar.js';
 import { callarCampana } from './red.js';
@@ -18,9 +18,9 @@ let viva = null; // { host, timers, capas, guion, fin, quitar, vecinos }
 export const enFiesta = () => Boolean(viva);
 
 /** Una capa pequeña de la fiesta: un <svg> con su caja en píxeles de la escena, entre el principal y el frente. */
-function capa(host, clase, [x, y, w, h], html) {
+function capa(host, clase, [x, y, w, h], html, vista) {
   const s = document.createElementNS(NS, 'svg');
-  for (const [a, v] of [['class', `fiesta-capa ${clase}`], ['viewBox', `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`], ['aria-hidden', 'true'], ['focusable', 'false']]) s.setAttribute(a, v);
+  for (const [a, v] of [['class', `fiesta-capa ${clase}`], ['viewBox', vista ?? `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`], ['aria-hidden', 'true'], ['focusable', 'false']]) s.setAttribute(a, v);
   Object.assign(s.style, { left: `${x.toFixed(1)}px`, top: `${y.toFixed(1)}px`, width: `${w.toFixed(1)}px`, height: `${h.toFixed(1)}px` });
   s.innerHTML = html;
   const frente = host.querySelector(':scope > svg.frente');
@@ -64,7 +64,7 @@ export function fiestaDelHito({ escala, conTu = false, tv = false }) {
     C?.fiestaHito?.(true);
     raiz.dataset.fiestaHito = escala;
     const en = (ms, fn) => v.timers.push(setTimeout(() => { if (viva === v) fn(); }, ms));
-    const pon = (clase, dibujo, vida) => { const s = capa(sit.host, clase, dibujo.caja, dibujo.svg); v.capas.push(s); if (vida) en(vida, () => s.remove()); return s; };
+    const pon = (clase, dibujo, vida) => { const s = capa(sit.host, clase, dibujo.caja, dibujo.svg, dibujo.vista); v.capas.push(s); if (vida) en(vida, () => s.remove()); return s; };
     const conTuAqui = g.pasos.some((p) => p.que === 'tu');
     for (const p of g.pasos) {
       en(p.en, () => {
@@ -86,6 +86,12 @@ export function fiestaDelHito({ escala, conTu = false, tv = false }) {
             s.style.animationDuration = `${p.dura}ms`;
           }
         } else if (p.que === 'cohetes') {
+          if (escala === 'halving' && nivelEfectos() === 'todos') {
+            const margen = 64;
+            const x = Math.max(margen, Math.min(sit.W - margen, sit.plaza.x));
+            const y = sit.plaza.alto - 58 * Math.min(2, sit.k);
+            if (y > techoDe(sit.host, sit.techo) + margen) pon('fiesta-eclipse', eclipsePlaza(x, y, sit.k), 3800);
+          }
           const lista = palmasFiesta({ W: sit.W, H: sit.H, n: p.n ?? 1, tu: sit.tu, cumbre: sit.cumbre, techo: techoDe(sit.host, sit.techo), k: sit.k * 0.35, tv }); // (la escala de los cohetes: la de la plaza, en su ancho)
           lista.forEach((q, i) => { const s = pon(`fiesta-palma fi-p${i}`, palma(q.x, q.y, q.r, q.c), 2600 + i * 500); s.style.animationDelay = `${i * 500}ms`; });
         } else if (p.que === 'cumbre') {

@@ -12,7 +12,7 @@ const temas = {
   amigo: ['Mascota', { gato: 'Gato', perro: 'Perro' }],
 };
 const paradas = [
-  ['La plaza de la ceiba', 'Los tres osos te saludan junto a la fuente.'],
+  ['La plaza de la ceiba', 'Los osos te saludan junto a la fuente. Toca la torre para cambiar las luces.'],
   ['Café recién hecho', 'Ya está caliente el comal de la pupusería. El oso de la mochila va por fruta a la tienda y hace una parada para tomar café.'],
   ['Libros bajo el molino', 'A la salida de la escuela, el pequeño abre la biblioteca del patio. Las aspas del molino dan vueltas mientras lee.'],
   ['La casa del correo', 'Pinta la primera casa de la calle.'],
@@ -44,7 +44,12 @@ try {
   }
 } catch { /* el paseo también funciona sin almacenamiento */ }
 
-let escenaActual;
+let escenaActual, lucesElegidas;
+function iluminar(boton, encendidas) {
+  paisaje.dataset.luces = encendidas ? 'si' : 'no';
+  boton.setAttribute('aria-pressed',String(encendidas));
+}
+
 function ilustrar(conservar = false) {
   resumenTiempo();
   const dia = window.libroCielo.dia();
@@ -61,7 +66,7 @@ function ilustrar(conservar = false) {
   if (indice === 0) {
     if (llueve) texto = 'La lluvia salpica la fuente. La abuela y los pequeños se reúnen bajo el alero rojo, junto a la plaza.';
     else if (turno === 'entrega') texto = 'La familia recibe el pan junto a la fuente.';
-    else if (noche) texto = 'La plaza se ilumina al caer la noche. Junto a la fuente, los tres osos te dan las buenas noches.';
+    else if (noche) texto = 'Los tres osos te dan las buenas noches. Toca la torre para cambiar las luces.';
   } else if (indice === 1) {
     if (turno === 'horno') texto = 'El panadero enciende el horno y carga la bicicleta.';
     if (turno === 'reparto') texto = 'El pan de la mañana sale rumbo a la plaza.';
@@ -72,7 +77,23 @@ function ilustrar(conservar = false) {
   $('pu-fiestas').hidden = indice !== 0;
   $('pu-retrato').hidden = indice !== 0 || !$('m-retrato').hidden;
   $('pu-fiestas').textContent = acto ? `Hoy · ${acto.titulo}` : 'Almanaque del valle';
+  const enfocado = document.activeElement?.id === 'pu-luces';
+  delete paisaje.dataset.luces;
   paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id, turno);
+  if (indice === 0) {
+    const boton = document.createElement('button');
+    boton.id = 'pu-luces';
+    boton.type = 'button';
+    boton.title = 'Luces de la plaza';
+    boton.setAttribute('aria-label',boton.title);
+    iluminar(boton, lucesElegidas ?? (noche || html.dataset.cielo === 'atardecer'));
+    boton.addEventListener('click',()=>{
+      lucesElegidas = boton.getAttribute('aria-pressed') !== 'true';
+      iluminar(boton,lucesElegidas);
+    });
+    paisaje.append(boton);
+    if (enfocado) boton.focus({preventScroll:true});
+  }
 }
 
 // 109 · Leer una foto del momento. El cambio de turno nunca inicia la voz.
@@ -165,6 +186,8 @@ ventana.addEventListener('close', () => {
   if (ventana.open) return;
   detenerGuia();
   reloj.disconnect();
+  lucesElegidas = undefined;
+  delete paisaje.dataset.luces;
   paisaje.replaceChildren();
 });
 

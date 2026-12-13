@@ -241,7 +241,11 @@ function pintarTarjeta() {
   const a = r.ajuste, m = r.millon, h = r.halving;
   if (a) fila('Ajuste de dificultad', fechaAprox(a.ts, ahora, a.faltan), a.tramo, `bloque ${entero(a.altura)} · faltan ${entero(a.faltan)}`, 'el tramo entre dos ajustes');
   if (m) fila('Bloque 1,000,000', fechaAprox(m.ts, ahora, m.faltan), m.tramo, m.faltan ? `faltan ${entero(m.faltan)} bloques` : 'llegó hoy', 'el camino al bloque 1,000,000');
-  if (h) fila('Halving', fechaAprox(h.ts, ahora, h.faltan), h.tramo, `bloque ${entero(h.altura)} · faltan ${entero(h.faltan)}`, 'esta era, hasta el halving');
+  if (h) {
+    const subsidio = altura => textoRecompensa(emisionRed(altura).recompensa);
+    fila('Halving', fechaAprox(h.ts, ahora, h.faltan), h.tramo,
+      `bloque ${entero(h.altura)} · faltan ${entero(h.faltan)} · Subsidio por bloque ${subsidio(h.altura-1)} → ${subsidio(h.altura)} BTC`, 'esta era, hasta el halving');
+  }
   $('red-lista').replaceChildren(...filas);
   $('red-fechas').hidden = !filas.length;
   // La línea del día raro (solo ese día): lo más raro de hoy.

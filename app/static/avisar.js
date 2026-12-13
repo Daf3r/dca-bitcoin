@@ -5,6 +5,10 @@ import { $ } from './estado.js';
 let avisoTimer = 0;
 export const TIEMPO_AVISO = 3500;
 let reconectando = false;
+// La efeméride pertenece al paisaje. No retirar avisos de datos, deshacer ni errores.
+const vistaValle = typeof IntersectionObserver === 'function' ? new IntersectionObserver(([e])=>{
+  if (!e.isIntersecting && $('aviso').hasAttribute('data-efemeride')) avisar('');
+}) : null;
 
 // En «Todo junto» el botón vive en su propia columna y la barra está
 // oculta. Al desplazar la página puede pasar por debajo de un aviso.
@@ -37,6 +41,8 @@ export function avisar(texto, accion = null, temporal = false, { etiqueta = null
   $('aviso-txt').textContent = texto;
   caja.hidden = !texto;
   caja.toggleAttribute('data-efemeride', Boolean(efemeride && texto));
+  vistaValle?.disconnect();
+  if (efemeride && texto) vistaValle?.observe($('montana'));
   const b = $('aviso-btn');
   b.hidden = !texto || (temporal && !(accion && etiqueta));
   b.textContent = etiqueta ?? (accion ? 'Reintentar' : 'Cerrar');

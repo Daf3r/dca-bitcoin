@@ -67,6 +67,7 @@
 <link rel="modulepreload" href="/lista.js">
 <link rel="modulepreload" href="/hoja.js">
 <link rel="modulepreload" href="/reportes.js">
+<link rel="modulepreload" href="/arte-constancia.js">
 <link rel="modulepreload" href="/celebracion.js">
 <link rel="modulepreload" href="/novedades.js">
 <link rel="modulepreload" href="/csv.js">
@@ -313,7 +314,7 @@
   <!-- Formas grises donde irá cada cosa mientras llegan los datos (pintar.js las quita). -->
   <div class="sk-cards" id="sk-cards" aria-hidden="true" data-p="resumen"><i></i><i></i><i></i></div>
   <!-- Recordatorio según tu ritmo (solo admin): al día, te toca, último día o racha reiniciada. -->
-  <p class="toca" id="toca" role="status" hidden data-p="resumen"><i aria-hidden="true"></i><span id="toca-txt"></span></p>
+  <p class="toca" id="toca" role="status" hidden data-p="resumen"><i aria-hidden="true"></i><span><strong id="toca-txt"></strong><span id="toca-ultima"></span></span></p>
   <!-- La última piedrita que dejó alguien de la familia en una compra (campamento 15B; solo el dueño). -->
   <p class="pie-ultima" id="pie-ultima" data-p="resumen" hidden><span class="pie-ico" id="pie-ico" aria-hidden="true"></span><span id="pie-txt"></span></p>
 
@@ -527,12 +528,21 @@
       <h3>Constancia</h3>
       <div class="const-cab">
         <p class="const-cifra"><b id="const-racha"></b><span id="const-unidad"></span></p>
-        <div class="rueda const-anillo" id="const-anillo" role="img" aria-label=""><svg id="const-anillo-svg"></svg><span class="an-centro"><b id="const-n"></b><small id="const-de"></small></span></div>
+        <div id="const-mirador" aria-hidden="true"></div>
       </div>
-      <p class="rep-txt" id="const-txt"></p>
-      <p class="rep-txt" id="const-hito"></p>
-      <div class="semanas" id="semanas" tabindex="0" role="img" aria-label="Tus últimas semanas: las naranjas tuvieron compra. Toca una o usa las flechas para ver sus compras." data-libro-aria="Las últimas semanas del libro: las naranjas tuvieron compra. Toca una o usa las flechas para ver sus compras."></div>
-      <p class="rep-txt sem-det" id="sem-det">Toca una semana para ver sus compras.</p>
+      <p class="rep-txt" id="const-txt" hidden></p>
+      <div class="const-periodo">
+        <span id="const-rango"></span>
+        <span id="const-cuenta"></span>
+      </div>
+      <div class="semanas" id="semanas" tabindex="0" role="slider" aria-label="Semana" aria-valuemin="1" aria-valuenow="1" aria-valuemax="1" aria-controls="sem-det"></div>
+      <div class="const-ficha">
+        <button type="button" class="const-flecha" id="sem-ant" aria-label="Semana anterior" aria-controls="semanas"></button>
+        <p id="sem-det" class="const-dato"></p>
+        <button type="button" class="const-flecha" id="sem-sig" aria-label="Semana siguiente" aria-controls="semanas"></button>
+        <button type="button" id="sem-abrir" hidden>Ver compras<span class="sr"> de la semana</span></button>
+      </div>
+      <div id="const-hito" role="group" aria-label="Progreso de las medallas"></div>
     </article>
     <article class="rep rep-curiosas" id="rep-curiosas" data-p="ninguna">
       <h3>Cifras curiosas</h3>
@@ -659,6 +669,7 @@
   <button class="anotar" type="button" id="anotar"><svg class="an-mas" aria-hidden="true" focusable="false"><use href="#i-sumar"/></svg><span class="an-txt"><span class="an-t">Anotar</span><span class="an-c"> compra</span></span></button>
 
   <section class="compras" id="compras" aria-labelledby="t-compras" data-p="movimientos">
+    <button class="enlace" id="periodo-volver" type="button" hidden></button>
     <button class="enlace" id="db-volver" type="button" aria-haspopup="dialog" hidden>← Volver a los bosques</button>
     <div class="sec-cab">
       <!-- El mismo nombre que la pestaña. Exportar e importar CSV ya no van aquí arriba: están en «Tu cuenta → Tus datos» (campamento 17). -->
@@ -963,11 +974,21 @@
       <h2 id="hoja-t">Anotar compra</h2>
       <button type="button" class="cerrar" data-cerrar>Cerrar</button>
     </div>
-    <p class="h-borrador" id="h-borrador" hidden>Recuperé lo que estabas escribiendo. <button type="button" class="enlace" id="h-borrador-no">Empezar de cero</button></p>
+    <p class="h-borrador" id="h-borrador" hidden>Borrador recuperado. <button type="button" class="enlace" id="h-borrador-no">Empezar de cero</button></p>
     <div class="h-tipo" id="h-tipo" role="group" aria-label="Tipo de movimiento">
       <button type="button" data-tipo="compra" aria-pressed="true">Compra</button>
       <button type="button" data-tipo="venta" aria-pressed="false">Venta o gasto</button>
       <button type="button" data-tipo="traslado" aria-pressed="false">Traslado</button>
+    </div>
+    <label class="h-sats"><span id="h-sats-l">Sats que recibiste</span>
+      <input id="h-sats" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="hc-uno hc-pie">
+    </label>
+    <label class="h-usd" id="h-pago" data-no-traslado><span><span id="h-usd-t">Pagaste (USD)</span><span class="h-calc" id="h-usd-c" hidden> · calculado</span></span>
+      <input id="h-usd" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="Opcional" aria-describedby="h-dinero-ay">
+    </label>
+    <div class="h-rapidas">
+      <button type="button" class="enlace h-habitual" id="h-habitual" hidden></button>
+      <button type="button" class="enlace h-habitual" id="h-repetir" hidden></button>
     </div>
     <!-- Dónde están los sats (en una compra, dónde quedaron; en una venta o gasto, de dónde salen; también al editar): fichas como las del
          traslado (hoja.js: fichasWallet), «Quantfury» y cada wallet activa con lo que tiene. Se dibujan al abrir la hoja. El aparato recuerda
@@ -995,18 +1016,11 @@
         <input id="h-wallet-nueva" type="text" maxlength="24" autocomplete="off" placeholder="Por ejemplo: Ledger">
       </label>
     </div>
-    <label class="h-sats"><span id="h-sats-l">Sats que recibiste</span>
-      <input id="h-sats" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="hc-uno hc-pie">
-    </label>
     <!-- (70) Entre wallets, la comisión de red va a la vista: sale de la wallet de origen y baja el saldo (el servidor la anota como gasto).
          Lo explica la ayuda de los sats (#hc-uno), sin un párrafo más: la página va justa de nodos (prueba de mil compras). -->
     <label class="h-usd h-com-e" id="h-com-e" hidden>Comisión de red pagada (sats)
       <input id="h-com-e-in" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="hc-uno">
     </label>
-    <div class="h-rapidas">
-      <button type="button" class="enlace h-habitual" id="h-habitual" hidden></button>
-      <button type="button" class="enlace h-habitual" id="h-repetir" hidden></button>
-    </div>
     <!-- Una respuesta (campamento 18): los dólares y cómo queda el saldo, en un renglón. El resto (la regla de la etapa con el «Tú» fantasma,
          el costo promedio y el precio usado) va bajo «Qué cambia con esta compra»: cerrado en el teléfono, abierto en pantallas anchas, y se recuerda. -->
     <div class="hoja-calc" id="hoja-calc"><p class="hc-uno" id="hc-uno" aria-live="polite"></p><p class="hc-pie" id="hc-pie" hidden></p>
@@ -1048,12 +1062,9 @@
     </label>
     <p class="h-nota h-nota-ay" id="h-nota-ay">La ve la familia. Vuelve al Diario en un año.</p>
     <details class="h-avanzado" id="h-avanzado">
-      <summary id="h-av-t">Más detalles (todo opcional): dólares o precio, TXID y compra extra</summary>
+      <summary id="h-av-t">Más detalles (todo opcional): precio, TXID y compra extra</summary>
       <!-- Los dólares y el precio de BTC van ligados: el que escribes manda y el otro se calcula («calculado»). Vacíos, se estiman con el
            precio de ese día, como siempre. Lo que se guarda son los sats y los dólares; el precio se deriva (ver hoja.js: datosHoja). -->
-      <label class="h-usd" data-no-traslado><span><span id="h-usd-t">Pagaste (USD)</span><span class="h-calc" id="h-usd-c" hidden> · calculado</span></span>
-        <input id="h-usd" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0.00" aria-describedby="h-dinero-ay">
-      </label>
       <label class="h-usd" data-no-traslado><span><span id="h-precio-t">Precio de BTC al que compraste</span><span class="h-calc" id="h-precio-c" hidden> · calculado</span></span>
         <input id="h-precio" type="text" inputmode="decimal" maxlength="16" autocomplete="off" enterkeyhint="done" placeholder="Por ejemplo: 62,500" aria-describedby="h-dinero-ay">
       </label>
@@ -1078,6 +1089,7 @@
       <p class="h-nota" data-no-traslado>Hasta 5, con comas. Filtran la lista.</p>
     </details>
     <div class="hoja-bot">
+      <p id="h-recibo" hidden></p>
       <button type="button" class="borrar" id="h-borrar" hidden>Anular</button>
       <button type="button" class="guardar" id="guardar" aria-describedby="hoja-error hc-revision" disabled>Guardar</button>
     </div>
@@ -1601,7 +1613,7 @@
       <button type="button" aria-pressed="false">Escuela</button>
       <button type="button" aria-pressed="false">Mi casa</button>
     </div>
-    <div id="pu-paisaje" aria-hidden="true"></div>
+    <div id="pu-paisaje"></div>
     <button type="button" id="pu-clima" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 10A5 5 0 1 0 6 16M9 4V2M3 6 2 5M15 6l1-1M5 18a3 3 0 0 1 3-3 5 5 0 0 1 10-1 3.5 3.5 0 0 1 0 7H8a3 3 0 0 1-3-3Z"/></svg>
       <span>El cielo de hoy</span>

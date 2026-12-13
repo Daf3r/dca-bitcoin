@@ -817,13 +817,77 @@ html[data-ganancia="color"] .f-var .ico { color: inherit; }
 .rep { min-width: 0; }
 .rep h3 { font: 600 1.375rem var(--serif); }
 .rep-const { background: var(--s1); align-self: start; }
-.const-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.rep-const { min-width: 0; }
-.const-anillo { flex: none; }
-.const-anillo { width: 78px; }
-.const-cifra { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; }
-.const-cifra b { font: 300 clamp(3rem, 14vw, 4.2rem)/0.95 var(--serif); color: var(--naranja-txt); }
-.const-cifra span { font: italic 400 1.125rem var(--serif); color: var(--txt2); }
+/* 210 · El mirador ocupa el encabezado. La cifra permanece sobre el
+   fondo de la tarjeta y la luz cambia con el mismo reloj que la montaña. */
+.rep-const { position:relative; isolation:isolate; overflow:clip; container-type:inline-size; }
+.rep-const > h3 { position:relative; z-index:1; width:fit-content; }
+.const-cab { display:flex; position:relative; align-items:center; min-height:105px; }
+.const-cifra { position:relative; z-index:1; display:grid; gap:3px; width:51%; padding:5px 0 12px; }
+.const-cifra b { font:550 clamp(2.6rem,18cqi,4.35rem)/1 var(--serif); font-variant-numeric:tabular-nums; color:var(--naranja-txt); }
+.const-cifra b[data-larga] { font-size:clamp(1.85rem,13cqi,3.8rem); }
+.const-cifra span { color:var(--txt); font-size:1rem; font-weight:570; line-height:1.18; text-wrap:balance; }
+#const-mirador {
+  --cs-cielo:#58bbc7; --cs-bruma:#ffdf97;
+  position:absolute; pointer-events:none; width:min(85%,310px); right:calc(-1 * var(--tarjeta-relleno));
+  top:calc(-1 * var(--tarjeta-relleno) - 2.1rem); bottom:0;
+  mask-image:linear-gradient(90deg,transparent 0%,#0001 20%,#000 55%);
+}
+#const-mirador svg { display:block; width:100%; height:100%; overflow:visible; }
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) #const-mirador { --cs-cielo:#8375a2; --cs-bruma:#ffba84; }
+html[data-cielo="noche"] #const-mirador { --cs-cielo:#293c6a; --cs-bruma:#877ba5; }
+.cs-sombra, html[data-cielo="noche"] .cs-aves { display:none; }
+html[data-cielo="noche"] .cs-sombra { display:inline; }
+#const-txt { margin:0 0 8px; font-size:.875rem; }
+.const-periodo { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; justify-content:space-between; font-size:.84rem; color:var(--txt2); }
+#const-rango { font-weight:600; }
+#const-rango::first-letter { text-transform:uppercase; }
+#const-cuenta { color:var(--sube); font-weight:650; }
+.const-ficha { display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-rows:auto var(--toque); align-items:center; column-gap:3px; }
+.const-flecha {
+  width:var(--toque); aspect-ratio:1; border:1px solid var(--s3); border-radius:50%; background:var(--s2);
+  color:var(--txt); cursor:pointer; display:grid; place-items:center;
+}
+.const-flecha::before { content:""; width:8px; height:8px; border-top:2px solid; border-left:2px solid; transform:translateX(1px) rotate(-45deg); }
+#sem-sig::before { transform:translateX(-1px) rotate(135deg); }
+.const-flecha[aria-disabled="true"] { opacity:.42; cursor:default; }
+.const-dato { min-height:2.7rem; text-align:center; text-wrap:balance; font-variant-numeric:tabular-nums; font-size:.875rem; overflow-wrap:anywhere; line-height:1.35; }
+#sem-det b, #sem-det span { display:block; }
+#sem-det b { font-size:.96rem; }
+#sem-det .cs-unidad { display:inline-block; margin:0; max-width:100%; color:inherit; }
+#sem-det i { font-style:normal; }
+#sem-det span { color:var(--txt2); margin-top:3px; }
+#sem-abrir { grid-column:1/-1; justify-self:center; min-height:var(--toque); border:0; background:none; padding:0 6px; font-family:inherit; font-size:.9rem; font-weight:650; color:var(--naranja-txt); cursor:pointer; }
+#sem-abrir::after { display:inline-block; content:""; width:6px; height:6px; border:solid currentColor; border-width:2px 2px 0 0; transform:rotate(45deg); margin-left:5px; }
+#const-hito { border-top:1px solid var(--s3); padding-top:14px; margin-top:5px; display:grid; gap:14px 16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); }
+.const-meta { display:grid; grid-template-rows:1fr auto; gap:8px; min-width:0; color:var(--naranja); }
+.const-meta:last-child { color:#4cc2ab; }
+.const-meta span { display:flex; align-items:center; gap:6px; color:var(--txt2); font-size:.825rem; line-height:1.2; }
+.const-meta b { font-weight:590; text-wrap:balance; }
+.const-meta svg { width:1.4rem; flex:none; }
+.const-meta progress { display:block; width:100%; height:6px; background:var(--s3); color:inherit; appearance:none; border:none; border-radius:6px; overflow:hidden; }
+.const-meta progress::-webkit-progress-bar { background:var(--s3); }
+.const-meta progress::-webkit-progress-value { background:currentColor; border-radius:6px; }
+.const-meta progress::-moz-progress-bar { background:currentColor; border-radius:6px; }
+@container (width < 280px) {
+  .const-cifra span { font-size:.91rem; }
+  .const-flecha { width:40px; }
+  .const-dato { font-size:.81rem; }
+  .const-periodo { font-size:.76rem; }
+  #sem-det b { font-size:.86rem; }
+  #sem-det .cs-unidad { display:block; }
+  #sem-det i { display:none; }
+  .const-dato { min-height:4.8rem; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-discreto]) #const-mirador.activo .cs-bandera {
+    animation:cs-brisa 4.6s ease-in-out infinite; transform-origin:-18px -19px;
+  }
+  html[data-efectos="todos"]:not([data-discreto]) #const-mirador.activo .cs-cara {
+    animation:cs-asoma 7s ease-in-out infinite; transform-origin:0 5px;
+  }
+}
+@keyframes cs-brisa { 0%,100% { transform:rotate(-3deg); } 50% { transform:rotate(5deg); } }
+@keyframes cs-asoma { 0%,55%,100% { transform:none; } 68%,78% { transform:translateY(-1px) rotate(-6deg); } }
 .rep-hitos, .rep-anios { padding-top: 16px; border-top: 1px solid var(--s3); }
 .rep-ext h3 { font-size: 1.125rem; font-weight: 500; color: var(--txt2); }
 .rep-txt { margin-top: 6px; color: var(--txt2); font-size: 0.9375rem; }
@@ -869,16 +933,56 @@ html[data-ganancia="color"] .f-var .ico { color: inherit; }
 .an-barras i { position:relative; }
 .an-barras i::after { content:attr(data-mes); text-align:center; line-height:1; font:580 .72rem/1 var(--sans); position:absolute; left:50%; transform:translateX(-50%); top:calc(100% + 5px); color:var(--txt2); }
 
-.semanas { display: grid; grid-template-columns: repeat(min(26, var(--n, 26)), minmax(0, 1fr)); gap: 6px 4px; margin-top: 14px; max-width: calc(var(--n, 26) * 22px); }
-.semanas i { aspect-ratio: 0.62; border-radius: 50% 50% 46% 46%; background: var(--s3); }
-.semanas i:nth-child(odd) { transform: rotate(-8deg); }
-.semanas i:nth-child(even) { transform: translateY(35%) rotate(8deg); }
-.semanas i.con { background: var(--naranja); }
-.semanas { cursor: pointer; }
-.semanas i.sel { outline: 2px solid var(--naranja-txt); outline-offset: 2px; }
-.semanas:focus-visible { outline-offset: 6px; }
-.sem-det { min-height: 3em; }
-/* Entrada escalonada de la tira (solo con todos los efectos y la primera vez): cada semana aparece creciendo, una tras otra. */
+/* El área de toque incluye el espacio entre huellas. Las patas se dibujan
+   con un solo elemento por semana, incluso cuando se ve el año completo. */
+.semanas {
+  display:grid; grid-template-columns:repeat(var(--n,7),minmax(0,1fr)); cursor:pointer; padding:3px 0;
+  margin:4px 0 10px; touch-action:pan-y pinch-zoom; border-radius:10px; --tam:clamp(15px,calc(100cqi / var(--n) - 8px),31px);
+}
+.semanas.larga { --tam:clamp(10px,calc(100cqi / var(--n) - 8px),24px); }
+.semanas i { display:grid; position:relative; place-items:center; min-height:46px; }
+.semanas.larga i { min-height:32px; }
+/* En una tarjeta estrecha caben cuatro filas de huellas. Reservar el
+   contorno de selección y el área táctil de las flechas y del enlace. */
+@container (width <= 345px) {
+  .semanas.larga { margin:2px 0 4px; padding:2px 0; }
+  .semanas.larga i { min-height:max(27px,calc(var(--tam) + 9px)); }
+  .semanas.larga ~ #const-hito { margin-top:0; padding-top:11px; }
+}
+.semanas i::before {
+  content:""; position:absolute; inset-inline:0; height:3px; top:calc(50% - 1px);
+  background:repeating-linear-gradient(90deg,var(--txt3) 0 3px,transparent 3px 7px); opacity:.6;
+}
+.semanas i:first-child::before { left:50%; }
+.semanas i:last-child::before { right:50%; }
+.semanas i::after {
+  content:""; box-sizing:border-box; height:var(--tam); width:var(--tam); position:relative;
+  border-radius:50%; background:var(--s1); border:2px dashed var(--txt3);
+}
+.semanas i.con::after {
+  --tinta:#66351e; border:0;
+  background:
+    radial-gradient(ellipse 18% 15% at 50% 63%,var(--tinta) 95%,transparent),
+    radial-gradient(ellipse 10% 13% at 29% 43%,var(--tinta) 91%,transparent),
+    radial-gradient(ellipse 10% 13% at 49% 31%,var(--tinta) 91%,transparent),
+    radial-gradient(ellipse 10% 13% at 70% 42%,var(--tinta) 91%,transparent),
+    linear-gradient(150deg,#ffda81,#ff9639 85%);
+  box-shadow:0 2px 0 #b65c27,0 2px 6px #12282055; transform:rotate(-14deg);
+}
+.semanas i:nth-child(even).con::after { transform:rotate(14deg); }
+.semanas i.extra::after { border:0; background:radial-gradient(circle,#13444d 21%,transparent 23%),#73d4c6; border-radius:30%; transform:rotate(45deg) scale(.8); }
+.semanas i.sel::after { outline:2px solid var(--naranja-txt); outline-offset:2px; }
+.semanas:focus-visible { outline-offset:4px; }
+@media (hover:hover) {
+  .semanas i:hover::after { scale:1.1; }
+  #sem-abrir:hover { text-decoration:underline; text-underline-offset:3px; }
+  .const-flecha[aria-disabled="false"]:hover { border-color:var(--naranja-txt); }
+}
+@media (forced-colors:active) {
+  .semanas i.con::after { border:5px solid Highlight; }
+  .semanas i.extra::after { border:2px solid ButtonText; }
+  .semanas i.sel::after { outline-color:CanvasText; }
+}
 @keyframes sem-entra { from { opacity: 0; scale: 0.3; } }
 html[data-efectos="todos"] .semanas.entra i { animation: sem-entra 0.45s ease-out backwards; animation-delay: calc(var(--i, 0) * 14ms); }
 .extremos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
@@ -2942,7 +3046,6 @@ html[data-pestanas] .indice { display: none; }
 .cuerpo[data-pestana="resumen"] .reportes { grid-template-columns: minmax(0, 1fr); }
 .cuerpo[data-pestana="resumen"] .rep-const { grid-row: auto; }
 @media (min-width: 700px) {
-  .cuerpo[data-pestana="resumen"] .semanas { max-width: min(100%, 26rem); }
 }
 @media (min-width: 700px) and (max-width: 1099px) {
   .cuerpo[data-pestana="resumen"] :is(.toca, .caida, .res-medallas, .diario) { grid-column: 1 / -1; } /* el Diario a media página dejaba un hueco a su lado */
@@ -6119,11 +6222,6 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-fiesta-hito] .
 .tramo > .tr-anillo { grid-row: 1 / span 2; }
 .tramo > .tr-ritmo { grid-column: 1 / -1; }
 
-/* --- Resumen · «Constancia»: el anillo del año se queda al lado de la racha en cualquier ancho (antes caía debajo en el teléfono y en la
-   media columna del escritorio); si «semanas seguidas» no cabe junto a la cifra, baja un renglón. */
-.const-cab { flex-wrap: nowrap; }
-.const-cifra { flex: 1 1 0; min-width: 0; flex-wrap: wrap; row-gap: 2px; }
-
 /* --- Resumen · «Ganancia» es una tarjeta como las demás (iba suelta sobre el fondo entre dos tarjetas) y se lee de arriba abajo: el
    total primero, en grande; debajo, de qué se compone. Los tonos siguen siendo los de siempre: aquí, y solo aquí, con color. */
 .rep-ganancia { background-color: var(--s1); min-width: 0; }
@@ -7216,7 +7314,16 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
 :is(#d-anuario, #d-cronista, #d-medalla, #d-carta)::backdrop {
   backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2);
 }
-body:has(> dialog[open]) .dh-postal * { animation-play-state: paused !important; }
+/* Con :has() en body y un * al final, insertar una sola figura podía
+   recalcular los estilos de todo el libro. La pausa se hereda únicamente
+   desde la escena cubierta. :where mantiene la prioridad de las demás pausas. */
+body:has(> dialog[open]) .dh-postal,
+body:has(#d-fauna[open]) #m-laguna,
+body:has(:is(#d-fauna, #d-tiempo, #d-almanaque)[open]) #pu-paisaje,
+body:has(#proyeccion[open]) #dv-taller { --bajo-dialogo: paused; }
+:where(.dh-postal, #m-laguna, #pu-paisaje, #dv-taller) * {
+  animation-play-state: var(--bajo-dialogo, running) !important;
+}
 @media screen {
   #d-anuario[open] { display: flex; flex-direction: column; height: min(93dvh, 68rem); overflow: hidden; }
   #an-papel { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scroll-padding-top: 5.5rem; }
@@ -8258,6 +8365,7 @@ html[data-tv] #m-pueblo { display: none; }
 #pu-acciones .guardar { min-width: min(100%, 8rem); font-size: .97rem; }
 #pu-nota { margin-top: 4px; font-size: .86rem; }
 #pu-paisaje {
+  position: relative;
   --pu-cielo: #57c3d9; --pu-fondo: #ffeeb9; --pu-lejos: #7cae9e; --pu-monte: #478282; --pu-roca: #76b59a;
   --pu-ventana: #24465a; --pu-verde: #72a652; --pu-plaza: #e5b378; --pu-tierra: #d29760;
   border-radius: 18px; overflow: hidden; background: var(--s2); isolation: isolate;
@@ -8390,7 +8498,7 @@ html[data-cielo="noche"] #fa-ficha { background: linear-gradient(135deg, #2f4c67
   }
   html[data-efectos="todos"]:not([data-ligero]) :is(#m-fauna[data-anima],#d-fauna[open] #fa-animal) .fa-luz { animation: fa-luz 3.8s ease-in-out infinite alternate; }
 }
-.escena[data-desliza] #m-fauna *, body:has(#d-fauna[open]) #pu-paisaje * { animation-play-state: paused !important; }
+.escena[data-desliza] #m-fauna * { animation-play-state: paused !important; }
 @keyframes fa-vuelo {
   0%,100% { translate: 0 0; } 30% { translate: -8px 2px; } 64% { translate: -2px -9px; } 81% { translate: 2px -3px; }
 }
@@ -8501,7 +8609,6 @@ html[data-escena-fuera] .huella-tiempo *, .escena[data-desliza] .huella-tiempo *
 }
 @keyframes mt-caen { from { transform: translate(4px,-10px); opacity: .23; } 40% { opacity: .79; } to { transform: translate(-5px,14px); opacity: .23; } }
 @keyframes mt-cruzan { to { transform: translateX(-22px); } }
-body:has(#d-tiempo[open]) #pu-paisaje * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   #d-tiempo, #d-tiempo::backdrop, #d-tiempo * { animation: none !important; transition: none !important; }
 }
@@ -8569,7 +8676,7 @@ html[data-cohetes] .agua-cohetes { display: inline; }
 @keyframes ca-vela { 40% { transform: scaleY(.93) rotate(5deg); } 90% { transform: scaleY(1.04) rotate(-4deg); } }
 @keyframes ca-flor { from { transform: scale(.22); opacity: 0; } 27% { opacity: 1; } 65%,100% { opacity: 0; transform: scale(1.2); } }
 @keyframes ca-onda { from { opacity: .12; } to { transform: translate(1px,1px); opacity: .97; } }
-body:has(#d-almanaque[open]) #pu-paisaje *, :is(html[data-escena-fuera], .escena[data-desliza], .pe-montana[data-corre]) .agua-cohetes path { animation-play-state: paused !important; }
+:is(html[data-escena-fuera], .escena[data-desliza], .pe-montana[data-corre]) .agua-cohetes path { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   #d-almanaque, #d-almanaque::backdrop, #d-almanaque * { animation: none !important; transition: none !important; }
 }
@@ -9159,8 +9266,7 @@ html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87c
 }
 @keyframes fa-huye { 0%,35%,100% { translate:0; } 48%,65% { translate:var(--huir,-14px) 1px; } }
 @keyframes fa-polen { from { translate:0; opacity:0; } 30% { opacity:1; } to { translate:14px -22px; opacity:0; } }
-html:is([data-escena-fuera],[data-reposo]) #m-laguna *,
-body:has(#d-fauna[open]) #m-laguna * { animation-play-state:paused !important; }
+html:is([data-escena-fuera],[data-reposo]) #m-laguna * { animation-play-state:paused !important; }
 
 /* 98 · El viento llega primero al café, luego a la ropa y al final
    al espejo del agua. El aguacero deja un brillo hasta secar el tejado. */
@@ -10559,7 +10665,6 @@ html[data-tv][data-sala-contraste] #proyeccion h2 { color:#fff; }
   #tv-mando #tvm-contraste[aria-pressed="true"] { text-decoration:underline; }
 }
 #proyeccion[data-pausa] figure * { animation-play-state:paused !important; }
-body:has(#proyeccion[open]) #dv-taller * { animation-play-state:paused !important; }
 @media (max-width:530px) {
   #proyeccion[open] { grid-template-rows:minmax(auto,1fr) auto minmax(auto,1fr); align-content:center; }
   #proyeccion h2 { align-self:end; }
@@ -10648,3 +10753,82 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
   #d-cartas .dt-cab { gap:6px; margin-bottom:8px; }
   #cl-cab { font-size:1.12rem; }
 }
+
+/* 203–205 · Importes, atajos y comprobación en la misma hoja. */
+#hoja .hoja-panel { grid-template-columns: minmax(0, 1fr); }
+#hoja #h-pago { margin: 0; font-weight: 600; color: var(--txt2); font-size: .84rem; }
+#hoja #h-pago input { border: 1px solid var(--filo); font-weight: 550; border-radius: 14px; }
+#hoja #h-pago input:focus { outline: 2px solid var(--naranja); outline-offset: -1px; }
+#hoja .h-rapidas { grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap: 7px; }
+#hoja .h-rapidas button { align-self: stretch; padding: 9px 19px 9px 10px; border-radius: 14px; font-size: .84rem; }
+#hoja .h-rapidas button::after { right: 10px; width: 6px; height: 6px; }
+#hoja .h-destino-caja { margin-top: 2px; }
+#hoja .hoja-bot { flex-wrap: wrap; row-gap: 6px; }
+#h-recibo { flex: 1 1 100%; margin: 0; line-height: 1.28; font-size: .84rem; font-weight: 600; color: var(--txt); overflow-wrap: anywhere; text-align: center; font-variant-numeric: tabular-nums; }
+#hoja .hoja-panel { scroll-padding-bottom: 152px; }
+@media (max-height: 520px) {
+  #hoja .hoja-bot { padding-top: 6px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+}
+
+/* 201, 202 y 207 · Dos entradas al libro desde el paisaje y el calendario. */
+.prox button {
+  position:relative; font:inherit; font-weight:650; color:var(--cielo-txt); background:none; border:0;
+  text-align:start; margin:0; padding:0 1.1em 0 0; border-radius:5px; cursor:pointer; max-width:100%;
+}
+.prox button::before { content:""; position:absolute; inset:-4px -4px -11px; }
+.prox button::after { content:""; width:.45em; height:.45em; position:absolute; right:.25em; top:30%; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
+.prox button:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+#toca-txt { display:block; color:var(--txt); font-weight:700; }
+#toca-ultima { display:block; margin-top:3px; font-size:.9rem; font-weight:450; }
+#periodo-volver { align-self:start; min-height:var(--toque); justify-self:start; text-align:left; }
+.anio dl div:has(button) { position:relative; background:var(--s2); padding-right:22px; }
+.anio button[data-periodo] { display:block; font:inherit; padding:0; color:var(--txt); border:none; background:none; text-align:left; cursor:pointer; }
+.anio button[data-periodo]::before { content:""; position:absolute; inset:0; border-radius:10px; }
+.anio button[data-periodo]::after { content:""; position:absolute; top:44%; right:11px; width:6px; height:6px; border:solid var(--naranja-txt); border-width:2px 2px 0 0; transform:rotate(45deg); }
+.anio button[data-periodo]:focus-visible { outline:none; }
+.anio button[data-periodo]:focus-visible::before { outline:2px solid var(--naranja-txt); outline-offset:1px; }
+@media(hover:hover) {
+  .anio button[data-periodo]:hover::before { background:color-mix(in srgb,var(--naranja) 10%,transparent); }
+  .prox button:hover { text-decoration:underline; text-underline-offset:3px; }
+}
+
+/* 208 · Dos mitades y cuatro luces. Las capas terminan con la fiesta. */
+.hito-cel.red .hc-lacre:not(:empty) { grid-row:1 / span 3; }
+.hito-cel.red .hc-sub { grid-column:2; }
+.hito-cel.red p:has(.fi-medalla) { max-width:calc(100vw - 22px); padding-right:14px; }
+.fi-medalla { display:block; width:clamp(56px,18vw,84px); height:auto; }
+.fi-cuatro, .fi-luna { opacity:.2; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] .hito-cel.va .fi-medalla { animation: fi-acuna 950ms ease-out both; }
+  html[data-efectos="todos"] :is(.hito-cel.va .fi-cuatro,.fiesta-eclipse .fi-luna) { animation: fi-partir 2.4s ease-in-out both; }
+  html[data-efectos="todos"] .montana .fiesta-eclipse { animation: fi-ocaso 3.8s ease-in-out both; }
+}
+@keyframes fi-acuna { from { opacity:0; transform:translateY(-12px) rotate(-25deg) scale(.64) } 70% { transform:rotate(6deg) scale(1.04) } }
+@keyframes fi-partir { 0%,35% { opacity:1 } 74%,100% { opacity:.2 } }
+@keyframes fi-ocaso {
+  from { opacity:0; transform:translateY(12px) scale(.3) }
+  20%,72% { opacity:1; transform:translateY(0) scale(1) }
+  to { opacity:0; transform:translateY(-12px) scale(1.05) }
+}
+
+/* 209 · Las luces de la plaza solo viven dentro del paseo. */
+#pu-luces {
+  position:absolute; left:33.5%; top:29.13%; transform:translate(-50%,-50%); width:max(44px,9%); aspect-ratio:1;
+  border:none; border-radius:50%; padding:0; cursor:pointer; background:transparent; touch-action:manipulation;
+}
+#pu-luces:focus-visible { outline:3px solid #112937; box-shadow:0 0 0 6px #fff5bb; }
+#pu-paisaje[data-luces="no"] .pu-guirnalda { display:none; }
+#pu-paisaje[data-luces="si"] .pu-campana { fill:#fff2ac; }
+#pu-paisaje[data-luces="si"] { --pu-ventana:#ffdf80; }
+@media(prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] #d-pueblo[open] .pu-barquito { animation:pu-navega 6.4s ease-in-out -2s infinite; }
+  html[data-efectos="todos"] #d-pueblo[open] .pu-ondas { animation:pu-rizos 3.1s ease-in-out infinite alternate; }
+  html[data-efectos="todos"] #d-pueblo[open] .pu-golondrinas { animation:pu-vuelo 21s linear -3s infinite; }
+  html[data-efectos="todos"] #d-pueblo[open] .pu-chispas { animation:pu-brillo 6s ease-in-out -1s infinite alternate; }
+  html[data-efectos="todos"] #d-pueblo[open] .pu-guirnalda { animation:pu-encender .52s ease-out; }
+}
+@keyframes pu-navega { 0%,100% { transform:translate(-4px,1px) rotate(-5deg) } 35% { transform:translate(5px,-1px) rotate(4deg) } 62% { transform:translate(11px,1px) rotate(1deg) } }
+@keyframes pu-rizos { from { opacity:.45; transform:translateX(-2px) } to { opacity:1; transform:translateX(3px) } }
+@keyframes pu-vuelo { from { transform:translate(-78px,8px) } 34% { transform:translate(106px,-8px) } 68% { transform:translate(277px,16px) } 93%,to { transform:translate(405px,0) } }
+@keyframes pu-brillo { from { opacity:.32; transform:translate(-3px,2px) } to { opacity:.98; transform:translate(5px,-8px) } }
+@keyframes pu-encender { from { opacity:.05 } to { opacity:1 } }
