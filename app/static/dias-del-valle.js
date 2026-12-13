@@ -1,6 +1,6 @@
 // 82 · El almanaque solo recibe el año, el calendario y el libro que
 // ya está disponible. No mezcla una estimación del nodo con una fecha real.
-import { HALVING_CADA, aniversario, entero } from './lib.js';
+import { aniversario, entero, hitosDeRed } from './lib.js';
 
 const fechaSV = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' });
 const diasAntes = (f, n) => new Date(Date.parse(f) - n * 864e5).toISOString().slice(0,10);
@@ -15,17 +15,8 @@ const fechaAnual = (anio, mesDia) => {
 // 229 · El almanaque y la plaza comparten el mismo día salvadoreño.
 // Las fechas estimadas de los bloques futuros solo se usan en Gráficos.
 export function fiestasConfirmadas(red) {
-  if (!red?.configurado || red.estado !== 'al-dia' || !Array.isArray(red.hoy) ||
-      !Number.isSafeInteger(red.bloque?.altura) || !Number.isFinite(red.ahora)) return [];
-  const eventos = [];
-  for (const b of red.hoy) {
-    if (!Number.isSafeInteger(b?.altura) || b.altura <= 0 || red.bloque.altura < b.altura ||
-        !Number.isSafeInteger(b.ts) || b.ts <= 0 || b.ts > red.ahora || b.ts > 864e10) continue;
-    if (b.tipo === 'millon' ? b.altura !== 1_000_000 : b.tipo !== 'halving' || b.altura % HALVING_CADA) continue;
-    if (eventos.some(e => e.id === b.tipo)) continue;
-    eventos.push({id:b.tipo, altura:b.altura, dia:fechaSV.format(new Date(b.ts * 1000))});
-  }
-  return eventos;
+  return hitosDeRed(red).filter(b => b.tipo === 'millon' || b.tipo === 'halving')
+    .map(b => ({id:b.tipo, altura:b.altura, dia:fechaSV.format(new Date(b.ts * 1000))}));
 }
 
 export function diasDelValle(anio, pascua, compras = [], cumples = [], red = null) {

@@ -55,7 +55,7 @@ Las tres tarifas por plazo de la calculadora son estimaciones distintas de esas 
 - Los controles y los números funcionan también si no llega la ilustración. El farol se mueve con todos los efectos mientras la vía se ve en pantalla.
 - La explicación del minutero se consulta al abrir el viaducto. Con el libro de ejemplo a 390 px, Pulso con sus detalles cerrados mide 776 px de alto.
 
-`node tests/tren_de_carga.mjs` recorre 320, 390, 768, 1,440 y 1,920 px. Comprueba la altura de la carga y la posición de las ruedas, los identificadores de los dibujos, las flechas, el toque, el foco, la cola vacía y las cifras extremas con letra grande. Incluye axe en móvil. `node tests/pulso_valle.mjs` comprueba el conjunto con las tres tarifas y el cambio de conexión.
+`node tests/tren_de_carga.mjs` recorre 320, 390, 768, 1,440 y 1,920 px. Comprueba la altura de la carga y la posición de las ruedas, los identificadores de los dibujos, las flechas, el toque, el foco, la cola vacía y las cifras extremas con letra grande. Incluye axe en móvil. El control de ancho del panel mide también las fechas y distingue el marco visible del paisaje de carga de los trazos que se recortan en su interior. `node tests/pulso_valle.mjs` comprueba el conjunto con las tres tarifas y el cambio de conexión.
 
 ## 229 · El día del hito
 
@@ -72,6 +72,8 @@ En **Gráficos → Pulso de la red → Emisión y próximas fechas** se puede to
 La consulta de una fecha futura es local y deja intactas las marcas de celebraciones vistas. El botón **Ir a la plaza** requiere que el nodo esté al día, que haya alcanzado la altura del hito y que su hora corresponda al día de El Salvador que se está viendo. Se descartan duplicados y horas futuras. Al cerrar se vuelve al aviso en Gráficos.
 
 Si el hito se produjo a partir de las 18:00, el nodo puede enviarlo también a la mañana siguiente. La tarjeta, el aviso y la TV distinguen «ayer» de «hoy» y el almanaque conserva la fecha de origen mientras el nodo la suministre. El cambio de día no alarga el vuelo del globo.
+
+Una misma comprobación de altura, hora y estado alimenta el aviso, la TV, la montaña, su farol, el almanaque y la plaza. Si el bloque lleva una hora adelantada, la fila puede mostrar que alcanzó la altura. Espera al reloj del nodo para anunciar la fecha. Cuando una fiesta espera detrás de un diálogo, se vuelve a verificar antes de marcarla como vista. Se conserva el respaldo manual del halving.
 
 Durante el reparto de pan, la condecoración se coloca a la izquierda de la fuente. Así quedan a la vista el ciclista y su canasta. Las animaciones nuevas respetan la preferencia de movimiento reducido y los niveles de efectos.
 

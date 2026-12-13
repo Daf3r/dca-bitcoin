@@ -1586,8 +1586,17 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   eq(elDia('2026-05-21',calendario({...llegada,hoy:[{...millon,ts:ts-1}]})),['millon'],'229 · el globo se fecha en El Salvador');
   for (const mala of [{estado:'cargando'},{estado:'sin-conexion'},{bloque:{altura:999999}},
     {hoy:[{...millon,altura:1_000_001}]},{hoy:[{...millon,ts:ts+16}]},{hoy:[],millon}]) {
-    ok(!calendario({...llegada,...mala}).some(e=>e.id==='millon'),'229 · una proyección nunca enciende la plaza');
+    const sinConfirmar = {...llegada,...mala};
+    ok(!calendario(sinConfirmar).some(e=>e.id==='millon'),'229 · una proyección nunca enciende la plaza');
+    eq(L69.redPorVer(sinConfirmar,'',12),null,'229 · la montaña espera al mismo bloque que la plaza');
+    ok(!L69.farolDeLaRed(sinConfirmar,'red#1000000'),'229 · una marca guardada no enciende por sí sola el farol de la red');
   }
+  const conHora = segundos => ({...llegada,hoy:[{...millon,ts:ts+segundos}]});
+  eq(L69.hitosDeRed(llegada),[millon],'229 · deduplicar sin repetir el anuncio');
+  eq(L69.hitosDeRed(conHora(-6*3600-1)),[],'229 · a las 17:59:59 de ayer el recuerdo ya caducó');
+  eq(L69.hitosDeRed(conHora(-6*3600)).length,1,'229 · a las seis en punto se conserva el recuerdo de anoche');
+  eq(L69.hitosDeRed({...llegada,hoy:[{...millon,ts:ts+16},millon]}),[millon],'229 · la copia adelantada no tapa a la confirmada');
+  eq(L69.hitosDeRed({...llegada,hoy:[{...millon,tipo:'mil'}]}),[],'229 · la altura debe corresponder al hito');
   const leap = diasDelValle(2026, C.pascua(2026), [{ fecha: '2024-02-29' }], [{ cumple: '02-29' }]);
   eq(elDia('2026-02-28', leap), ['cumple', 'libro', 'flor'], '82 · cumpleaños y primera compra del 29 de febrero');
   eq(diasDelValle(2026, C.pascua(2026)).length, 12, '82 · sin libro ni datos personales, las fechas de todos');
@@ -3885,11 +3894,13 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     'nodo 60: el eco al abrir (un bloque de hace 30 s sí; de 5 min no; con la hora 40 s adelantada, no)');
   ok(!L.ecoAlAbrir({ estado: 'cargando', ahora: A, bloque: { ts: A - 10 } }) && !L.ecoAlAbrir(null) && !L.ecoAlAbrir({ estado: 'al-dia', ahora: A, bloque: { ts: null } }), 'nodo 60: sin dato al día, sin eco');
   // Lo raro por ver al abrir (lo más raro primero; el ajuste no; el mil solo de 5 a 22; una vez por aparato)
-  const red = { hoy: [{ tipo: 'mil', altura: 979_000 }, { tipo: 'ajuste', altura: 979_776 }] };
+  const conHitos = (...alturas) => ({configurado:true, estado:'al-dia', ahora:A, bloque:{altura:Math.max(...alturas)},
+    hoy:alturas.map(altura => ({tipo:L.tipoBloque(altura), altura, ts:A-30}))});
+  const red = conHitos(979_000,979_776);
   eq(L.redPorVer(red, '', 10), { tipo: 'mil', altura: 979_000, marca: 'red#979000' }, 'nodo 60: el mil, al abrir ese día');
-  ok(L.redPorVer(red, 'red#979000', 10) === null && L.redPorVer(red, '', 23) === null && L.redPorVer(red, '', 4.9) === null && L.redPorVer({ hoy: [{ tipo: 'ajuste', altura: 979_776 }] }, '', 10) === null && L.redPorVer(null, '', 10) === null,
+  ok(L.redPorVer(red, 'red#979000', 10) === null && L.redPorVer(red, '', 23) === null && L.redPorVer(red, '', 4.9) === null && L.redPorVer(conHitos(979_776), '', 10) === null && L.redPorVer(null, '', 10) === null,
     'nodo 60: una vez por aparato; de 22 a 5 no (el pueblo duerme); el ajuste no se ve al abrir');
-  eq(L.redPorVer({ hoy: [{ tipo: 'mil', altura: 1_000_000 }, { tipo: 'millon', altura: 1_000_000 }, { tipo: 'halving', altura: 1_050_000 }] }, '', 23).tipo, 'millon', 'nodo 60: lo más raro primero (y la fiesta también de noche)');
+  eq(L.redPorVer(conHitos(979_000,1_050_000,1_000_000), '', 23).tipo, 'millon', 'nodo 60: lo más raro primero (y la fiesta también de noche)');
   ok(!/\d{4,}/.test('red#979000'.replace(/^red#\d+$/, '')) && L.redPorVer(red, '', 10).marca.startsWith('red#'), 'nodo 60: la marca del aparato es opaca (la altura del bloque: nada del libro)');
   // Las marcas: las de hoy y las de la red (ocho como mucho); otro día, las de la red siguen (el halving de anoche se ve hoy una vez)
   let v = L.marcasFiesta('', 'red#979000', '2026-12-02');
@@ -3899,7 +3910,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   let w = '';
   for (let i = 0; i < 12; i++) w = L.marcasFiesta(w, `red#${979_000 + i * 1000}`, '2026-12-02');
   ok(w.split(' ').length === 8 && w.endsWith('red#990000') && !w.includes('red#979000'), 'nodo 60: de la red, las ocho últimas');
-  ok(L.farolDeLaRed({ hoy: [{ tipo: 'halving', altura: 1_050_000 }] }, 'red#1050000') && !L.farolDeLaRed({ hoy: [{ tipo: 'halving', altura: 1_050_000 }] }, '') && !L.farolDeLaRed({ hoy: [{ tipo: 'mil', altura: 979_000 }] }, 'red#979000'),
+  ok(L.farolDeLaRed(conHitos(1_050_000), 'red#1050000') && !L.farolDeLaRed(conHitos(1_050_000), '') && !L.farolDeLaRed(red, 'red#979000'),
     'nodo 60: el farol de la red (el halving o el millón ya vistos; el mil no deja farol)');
   // El guion del millón: 18 s, sin «Tú» ni la cumbre, diez farolitos en hilera; el halving en sus cuatro versiones
   const mi = L.guionFiesta('millon', { conTu: true }), q = (g) => g.pasos.map((p) => p.que);

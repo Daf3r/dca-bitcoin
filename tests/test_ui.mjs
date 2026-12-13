@@ -9917,8 +9917,22 @@ try {
       for (const [w, hh, pares] of [[320, 640, [['libro.letra', 'grande']]], [390, 844, [['libro.contraste', 'alto']]], [768, 1024, []], [1440, 900, [['libro.tema', 'claro']]], [2560, 1300, []]]) {
         const r = await ent(srv, ADMIN, { hora: 10, viewport: { width: w, height: hh }, ...(w > 1000 ? { isMobile: false, hasTouch: false } : {}) }, pares);
         await tarjeta(r.p);
-        const m = await r.p.evaluate(() => { const s = document.getElementById('red'), b = s.getBoundingClientRect(); const dentro = /* el relieve de la esquina, decorativo, lo recorta la tarjeta */ [...s.querySelectorAll('*:not(.red-relieve, .red-relieve *, .red-lista *)')] /* (68) las fechas, en el teléfono, van en una fila que se desliza dentro de la tarjeta */.every((e) => { const q = e.getBoundingClientRect(); return !q.width || (q.left >= b.left - 1 && q.right <= b.right + 1); }); return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, dentro, ancho: b.width }; });
-        ok(m.sw <= m.cw && m.dentro && m.ancho > 200, `60: a ${w} px la tarjeta cabe, sin desbordar (${JSON.stringify(m)})`);
+        const m = await r.p.evaluate(() => {
+          const s = document.getElementById('red'), b = s.getBoundingClientRect();
+          // El paisaje de los vagones usa «slice». Sus montañas salen del
+          // viewBox a propósito. Se miden el marco y la parte que se pinta.
+          const marco = s.querySelector('#red-carga'), recorta = getComputedStyle(marco).overflowX === 'hidden';
+          const limite = marco.getBoundingClientRect(), fuera = [];
+          for (const e of s.querySelectorAll('*')) {
+            const q = e.getBoundingClientRect();
+            if (!q.width || (q.left >= b.left - 1 && q.right <= b.right + 1)) continue;
+            if (recorta && marco.contains(e) && e !== marco &&
+                Math.max(q.left,limite.left) >= b.left - 1 && Math.min(q.right,limite.right) <= b.right + 1) continue;
+            fuera.push(e.id || e.getAttribute('class') || e.localName);
+          }
+          return { sw:document.documentElement.scrollWidth, cw:document.documentElement.clientWidth, fuera, ancho:b.width };
+        });
+        ok(m.sw <= m.cw && !m.fuera.length && m.ancho > 200, `60: a ${w} px la tarjeta cabe, sin desbordar (${JSON.stringify(m)})`);
         await r.ctx.close();
       }
       // ---- «Probar la celebración» → «El bloque un millón»: la noche del millón, sin «Tú» ni la cumbre, con su tarjeta de bronce

@@ -111,7 +111,8 @@ export const chocolateHoy = () => {
 let porEmpezar = null; // la marca de la fiesta que espera su momento (la subida de «Tú», un diálogo abierto)
 export function revisarFiesta(retraso = 0) {
   // Primero la del libro y, si coinciden el mismo día, después la de la red (cada una con su marca).
-  const f = fiestaPorVer(S.fiesta, vistas(), hoyISO()) ?? fiestaDeLaRed();
+  const delLibro = fiestaPorVer(S.fiesta, vistas(), hoyISO());
+  const f = delLibro ?? fiestaDeLaRed();
   if (!f || enFiesta() || porEmpezar === f.marca) return;
   porEmpezar = f.marca;
   const empezar = () => {
@@ -119,6 +120,8 @@ export function revisarFiesta(retraso = 0) {
     // Con un diálogo abierto («Qué hay de nuevo» al entrar), la fiesta espera a que se cierre: cerrarlo no la salta.
     if (enFiesta() || document.querySelector('dialog[open]')) { setTimeout(empezar, 600); return; }
     porEmpezar = null;
+    // Durante la espera puede haber cambiado el nodo o la marca en otra pestaña.
+    if (!delLibro && fiestaDeLaRed()?.marca !== f.marca) return;
     fiestaVista(f.marca); // vista desde que empieza (si no, un dibujo de antes ya encendería el farol)
     // Al acabar, por si queda otra de hoy (la de la red después de la del libro).
     fiestaDelHito({ escala: f.escala, conTu: false, tv: enTV() }).then(() => revisarFiesta(1500));

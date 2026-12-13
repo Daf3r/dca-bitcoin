@@ -4,7 +4,7 @@
 // (`configurado: false`) no existe nada de esto. Lo ve toda la familia igual: solo cambia la voz («tu nodo» / «el nodo del libro»).
 // Informa y no opina: ningún adjetivo ni color sobre las comisiones o el ritmo; las fechas, siempre «aprox.».
 import { $, S, api, vozLibro } from './estado.js';
-import { HALVING_CADA, ZONA, ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, latidoUltimaHora, lineaHoyRed, marcasDeBloques, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
+import { HALVING_CADA, ZONA, ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, hitosDeRed, latidoUltimaHora, lineaHoyRed, marcasDeBloques, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
 import { nivelEfectos } from './movimiento.js';
 import { fiestasConfirmadas } from './dias-del-valle.js';
 import { abrirPueblo } from './paseo.js';
@@ -425,7 +425,10 @@ let ultimasFechas;
 function pintarFechas(r, ahora, em) {
   const a = r.ajuste, m = r.millon, h = em.recompensa ? r.halving : null;
   const fecha = evento => evento && fechaAprox(evento.ts, ahora, evento.faltan);
-  const fechas = [fecha(a),fecha(m),fecha(h)];
+  // La altura ya puede haberse alcanzado aunque el sello del bloque esté
+  // adelantado. La hora y el día esperan al reloj que envía el nodo.
+  const anticipado = m?.faltan === 0 && m.ts > r.ahora;
+  const fechas = [fecha(a),anticipado ? '' : fecha(m),fecha(h)];
   // El reloj del bloque cambia más a menudo que estas fechas.
   const clave = JSON.stringify([a?.altura,a?.faltan,m?.faltan,m?.faltan===0 ? m.ts : null,h?.altura,h?.faltan,...fechas]);
   if (clave === ultimasFechas) return;
@@ -452,8 +455,8 @@ function pintarFechas(r, ahora, em) {
     const nota = nombre === 'millon' ? faltan + (n > 1 ? ' bloques' : '') : `bloque ${entero(evento.altura)} · ${faltan}`;
     const pie = Object.assign(document.createElement('small'), { className: 'red-nota', textContent: nota });
     if (nombre === 'millon' && !n) {
-      dd.textContent = faltan;
-      if (Number.isSafeInteger(evento.ts) && evento.ts > 0 && evento.ts <= ahora) {
+      dd.textContent = anticipado ? 'Alcanzado' : faltan;
+      if (!anticipado && Number.isSafeInteger(evento.ts) && evento.ts > 0 && evento.ts <= ahora) {
         const hora = new Intl.DateTimeFormat('es', {timeZone:ZONA,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
         pie.textContent = `${hora.format(evento.ts * 1000)} · El Salvador`;
       } else pie.hidden = true;
@@ -585,7 +588,7 @@ function pintarTarjeta(hitos = fiestasConfirmadas(S.red)) {
   historialDeEras();
   pintarFechas(r, ahora, em);
   // La línea del día raro (solo ese día): lo más raro de hoy.
-  const raro = [...(r.hoy ?? [])].sort((x, y) => ['mil', 'ajuste', 'halving', 'millon'].indexOf(y.tipo) - ['mil', 'ajuste', 'halving', 'millon'].indexOf(x.tipo))[0];
+  const raro = hitosDeRed(r)[0];
   const acceso = $('red-plaza');
   const enPlaza = hitos.some(h => h.dia === window.libroCielo.dia());
   if (enPlaza && !acceso) {
@@ -619,7 +622,7 @@ function pintarTarjeta(hitos = fiestasConfirmadas(S.red)) {
 let vueltaFecha = 0;
 /** Las fechas de la tele: la de hoy si es un día raro; si no, el ajuste, el bloque 1,000,000 y el halving, una cada 20 s. */
 function fechasTV(r, ahora) {
-  const raro = (r.hoy ?? [])[0];
+  const raro = hitosDeRed(r)[0];
   if (raro) return [lineaHoyRed(raro,ahora).join('').replace(/\.$/, '')];
   const f = [];
   if (r.ajuste) f.push(`Ajuste de dificultad · ${fechaAprox(r.ajuste.ts, ahora, r.ajuste.faltan)}`);

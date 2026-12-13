@@ -74,6 +74,10 @@ try{
       const millon={tipo:'millon',ts,altura:1000000};
       const halving={tipo:'halving',ts,altura:1050000};
       const ok={estado:'al-dia',ahora:ts+18,bloque:{altura:1000001,ts},hoy:[millon],millon:{...millon,faltan:0,tramo:1}};
+      await nodo({...ok,millon:{...ok.millon,ts:ts+30},hoy:[{...millon,ts:ts+30}]});
+      assert.ok(await p.locator('#red-hoy').isHidden(),'una fecha adelantada no se anuncia');
+      assert.match(await lista.locator('[data-hito=millon]').innerText(),/Alcanzado/);
+      assert.doesNotMatch(await lista.locator('[data-hito=millon]').innerText(),/hoy|ayer|El Salvador/);
       await nodo(ok);
       const ficha=lista.locator('[data-hito=millon] details');
       assert.ok(await ficha.evaluate(e=>e.open&&e.contains(document.activeElement)));
@@ -128,6 +132,12 @@ try{
       await nodo(ok);
       assert.equal(await plaza.locator('.pu-hito').getAttribute('data-marca'),'igual');
       await foto(plaza,'plaza-millon');
+      // Se programa la tarjeta real con la plaza abierta. Mientras se espera
+      // que cierre el diálogo, el nodo dejará de confirmar el millón.
+      if (width===390) await p.evaluate(async()=>{
+        const enlace=document.querySelector('link[href^="/celebracion.js"]');
+        (await import(enlace.href)).revisarFiesta();
+      });
       await p.click('#pu-fiestas');
       const obra=p.locator('#ca-arte');
       assert.equal(await p.locator('#ca-lista [data-dia=millon]').count(),1);
@@ -151,6 +161,10 @@ try{
       await nodo({...fiesta,hoy:[{...halving,ts:ts-1}]});
       assert.equal(await abierto(),0,'el día anterior en El Salvador');
       await p.click('#pu-cerrar');
+      if (width===390) {
+        await p.waitForTimeout(750); // la comprobación del diálogo se repite cada 600 ms
+        assert.ok(await p.locator('#hito-cel').isHidden());
+      }
       assert.equal(await eventos(),antes);
       console.log('OK · Fiestas',width);
     }finally{await cerrar();}
