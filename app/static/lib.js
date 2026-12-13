@@ -2104,6 +2104,23 @@ export function sellosSemana(items, hoy = hoyISO(), tejido = semanasManta(items,
     return { idx: c.idx, numero: k + 1, desde: c.desde, hasta: c.hasta, nombre: nombreSemana(c.desde, c.hasta), sats: c.sats, n: c.n, extra: c.extra, saldo, altitud: altitud(saldo, escalaMontana(saldo)) };
   });
 }
+/** La primera compra fecha el sello de toda la semana, incluso al cruzar
+ * de trimestre o año. Se respeta el mismo lunes que usa la manta. */
+export function archivarSellos(sellos, items) {
+  const porSemana = new Map();
+  for (const c of items) {
+    if (c.tipo === 'venta') continue;
+    const idx = semana(c.fecha);
+    if (!porSemana.has(idx)) porSemana.set(idx, []);
+    porSemana.get(idx).push(c);
+  }
+  return sellos.map(s => {
+    const compras = porSemana.get(s.idx) ?? [];
+    const fecha = compras[0]?.fecha ?? s.desde;
+    const periodo = `${fecha.slice(0,4)}-${Math.ceil(Number(fecha.slice(5,7)) / 3)}`;
+    return { ...s, compras, periodo };
+  });
+}
 /** El sello que nace al guardar una compra: solo si es la primera de su semana (si no, esa semana ya tenía su sello); si no, null. */
 export function selloNuevo(items, fecha, hoy = hoyISO()) {
   const s = sellosSemana(items, hoy).find((x) => x.desde <= fecha && fecha <= x.hasta);

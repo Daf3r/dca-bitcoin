@@ -833,6 +833,14 @@
         <details class="dh-sec" id="dh-pas-caja" data-sec="pasaporte" hidden>
           <summary><h3 class="dh-sec-t">Pasaporte de semanas</h3> <span class="dh-n" id="dh-n-pasaporte"></span></summary>
           <p class="dh-pas-txt" id="dh-pas-txt"></p>
+          <div id="pas-nav">
+            <div class="dh-pasos" role="group" aria-label="Trimestre del pasaporte">
+              <button type="button" class="dh-paso ant" id="pas-ant" aria-label="Trimestre anterior con sellos"></button>
+              <select id="pas-periodo" aria-label="Ver trimestre"></select>
+              <button type="button" class="dh-paso sig" id="pas-sig" aria-label="Trimestre siguiente con sellos"></button>
+            </div>
+            <span id="pas-cuenta" role="status"></span>
+          </div>
           <ul class="pasaporte" id="dh-pasaporte"></ul>
           <button type="button" class="enlace" id="dh-pas-mas" hidden>Ver más</button>
         </details>
@@ -1883,6 +1891,17 @@
       <b>Activar Doomsday</b>
     </button>
     <button type="button" id="retratos-volver" hidden>Ver las dos</button>
+  </div>
+</dialog>
+
+<dialog id="d-semana" aria-labelledby="pas-fecha">
+  <div id="pas-postal" aria-hidden="true"></div>
+  <div id="pas-info">
+    <span id="pas-numero"></span>
+    <h2 id="pas-fecha"></h2>
+    <p id="pas-total"></p>
+    <ul id="pas-compras" aria-label="Comprobantes de esta semana"></ul>
+    <div class="d-bot"><button type="button" id="pas-cerrar" autofocus>Cerrar</button></div>
   </div>
 </dialog>
 

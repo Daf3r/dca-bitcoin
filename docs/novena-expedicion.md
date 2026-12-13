@@ -8,7 +8,7 @@ La rama `rediseno/novena-expedicion` parte de la [octava expedición](octava-exp
 | --- | --- | --- |
 | 185 | Hecho | Dar a cada cronista su gesto y oficio. Visitar a Reed Richards y Victor von Doom desde el valle y desde Historia. Activar y quitar el cielo de Doomsday sin cambiar la hora ni las metas. Los retratos completos solo se descargan al abrir las estampas. |
 | 180 | Hecho | Vista previa privada del certificado. Imprimir una hoja en A4 y carta con opción de omitir nombres y cantidades. |
-| 181 | Pendiente | Recorrer los sellos por trimestre, abrir un comprobante y conservar la semana al volver. |
+| 181 | Hecho | Recorrer los sellos por trimestre, abrir un comprobante y conservar la semana al volver. |
 | 182 | Pendiente | Consultar el archivo del Diario por fechas con registros, sin fabricar noticias ni cotizaciones. |
 | 190 | Pendiente | Organizar las medallas por colección, con fecha y acceso al reverso de las ganadas. |
 | 191 | Pendiente | Visitar el álbum de la familia sin exportar nombres, iniciales ni cifras. |
@@ -46,6 +46,12 @@ El tablón está entre el pueblo y el lago. Si no cabe, las estampas pasan a la 
 En Historia, abre **Certificado de altitud** y pulsa **Preparar impresión**. El papel se genera sin nombre personal, montaña personalizada, saldo, racha ni recuento de compras. También cambian el lacre, el marco y el rosetón para que sus trazos no revelen el progreso. El título del PDF solo identifica el documento. El lector puede incluir las cifras. Quien administra el libro también puede incluir nombres.
 
 Cada visita comienza sin permisos marcados. Imprimir con el teclado desde el original produce la copia reservada. `node tests/novena_diploma.mjs` usa Chromium y Poppler para leer el texto, el título y el número de páginas en A4 y carta. Se comprobaron las dos clases de cuenta y la letra grande a 320 px.
+
+### 181 · Pasaporte por trimestres
+
+En Historia, abre **Línea → Pasaporte de semanas**. La vista inicial conserva los 24 sellos más recientes. El selector salta a trimestres con compras. Cada sello abre una postal con las compras de esa semana y sus comprobantes. Escape vuelve primero a la compra y después al sello, dentro del mismo trimestre.
+
+La primera compra de la semana determina el trimestre. Una semana que cruza de año conserva un único sello. Las ventas quedan fuera. `node tests/novena_pasaporte.mjs` cubre ese límite, la paginación, el teclado y el acceso de lectura a 320, 390 y 1180 px.
 
 ## Ideas para la siguiente salida
 

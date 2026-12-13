@@ -10242,3 +10242,43 @@ html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { d
   }
   #cert-lienzo { margin:auto; width:min(100%,255mm); box-shadow:none; break-inside:avoid; }
 }
+
+/* 181 · El pasaporte. Los sellos cambian de tinta según la estación. */
+#pas-nav { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-block:4px 10px; }
+#pas-nav .dh-pasos { min-width:0; margin:0; flex:1 1 15rem; max-width:21rem; }
+#pas-nav button { flex:none; }
+#pas-periodo { min-width:0; flex:1; padding:0 8px; border-radius:12px; font-weight:640; border:1px solid var(--s3); background:var(--s2); color:var(--txt); }
+#pas-cuenta { font-size:.86rem; font-weight:640; color:var(--txt2); }
+.pasaporte .sello-sem button {
+  display:grid; justify-items:center; gap:3px; align-content:start; position:relative; cursor:pointer;
+  min-width:0; width:100%; min-height:100%; border-radius:12px; border:1px solid transparent;
+  box-shadow:none; background:none; padding:6px 2px; font:inherit; color:inherit;
+}
+.pasaporte .sello-sem button:is(:hover,:focus-visible) { background:var(--s1); border-color:var(--naranja); }
+#d-semana { width:min(93vw,27rem); padding:0; overflow:auto; }
+#pas-postal { position:relative; background:#13273c; }
+#pas-postal > svg:first-child { display:block; width:100%; }
+#pas-postal .sello-sem-ico {
+  position:absolute; width:24%; height:auto; right:5%; bottom:-18%; border-radius:50%;
+  background:#fff1d7; box-shadow:0 4px 12px #03172733; border:3px solid #ffe7bb;
+}
+#pas-postal .sello-sem-ico.ss-t0 { --ss-t:#253c7a; }
+#pas-postal .sello-sem-ico.ss-t1 { --ss-t:#17583e; }
+#pas-postal .sello-sem-ico.ss-t2 { --ss-t:#914009; }
+#pas-postal .sello-sem-ico.ss-t3 { --ss-t:#7d1f38; }
+#pas-info { padding:clamp(14px,4vw,22px); }
+#pas-numero { display:block; padding-right:26%; font:710 .8rem var(--sans); letter-spacing:.045em; text-transform:uppercase; color:var(--naranja-txt); }
+#pas-fecha { margin:10px 0 0; font:580 clamp(1.36rem,5vw,1.9rem)/1.1 var(--serif); }
+#pas-compras { padding:0; margin:0 0 16px; list-style:none; }
+#pas-compras button {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;
+  padding:10px 14px; min-height:50px; width:100%; cursor:pointer; font:inherit; font-variant-numeric:tabular-nums;
+  border-radius:14px; border:1px solid var(--s3); color:var(--txt); background:var(--s2); margin:6px 0;
+}
+#pas-compras b::after { content:' ›'; color:var(--naranja-txt); margin-left:6px; font-size:1.2em; }
+#pas-compras button:is(:focus-visible,:hover) { border-color:var(--naranja); }
+@media(max-width:380px) {
+  #pas-nav .dh-pasos { display:grid; grid-template-columns:1fr 1fr; }
+  #pas-periodo { grid-row:1; grid-column:1/-1; min-height:48px; width:100%; }
+  #pas-nav button { width:100%; }
+}
