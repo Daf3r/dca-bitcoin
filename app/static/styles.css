@@ -8341,6 +8341,14 @@ html[data-cielo="noche"] #fa-ficha { background: linear-gradient(135deg, #2f4c67
 #fa-sitio { font-weight: 630; font-size: .85rem; color: #ffe3ac; line-height: 1.35; }
 #fa-nombre { font: 650 1.42rem/1.08 var(--serif); margin: 4px 0 0; overflow-wrap: anywhere; }
 #fa-desc { grid-column: 1/-1; font-size: .94rem; line-height: 1.45; text-wrap: pretty; }
+#fa-ficha #fa-luz {
+  grid-column: 1/-1; display: flex; align-items: center; gap: 10px;
+  background: #0d2c3a; border: 1px dashed #79a9a6; padding: 7px 10px;
+  border-radius: 12px; color: #ffe5ac; font-weight: 650; font-size: .93rem; font-variant-numeric: tabular-nums;
+}
+#fa-ficha #fa-luz[hidden], #fa-luz[data-noche="false"] .fa-luna { display: none; }
+#fa-luz svg { width: 52px; flex: none; color: #f39663; }
+#fa-luz[data-noche="true"] svg { color: #39457c; }
 #fa-marca { grid-column: 1/-1; margin-top: 4px; border: 1px solid transparent; min-height: 44px; font-weight: 680; border-radius: 15px; color: #24222b; background: #ffbf69; padding: 8px; }
 #fa-marca[data-tipo="quitar"] { color: #fff8e9; background: transparent; border-color: #8bbdc0; }
 #fa-marca:focus-visible { outline: 3px solid #fff9e7; outline-offset: 2px; }
