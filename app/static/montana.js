@@ -1530,7 +1530,7 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
       }
       return min;
     };
-    return { m, p, cima: m === esc.cima, lado: lejania(-1) > lejania(1) + 0.5 ? -1 : 1 };
+    return { m, p, cima: m === esc.cima, corta: p.y - c.sy < 76 * ec, lado: lejania(-1) > lejania(1) + 0.5 ? -1 : 1 };
   });
   plano.querySelector('#m-terrazas').innerHTML = cumbre({ e: ec, sx: c.sx, sy: c.sy, izq, quiebre, pico: picoC, nieve: nieveMedidas }) + terrazas(campos, ec, c.sol[0] >= c.sx ? 1 : -1, [c.sx, c.sy]);
   plano.querySelector('#m-aleros').innerHTML = aristaHelada(c.sx, c.sy, ecC);
@@ -1554,7 +1554,7 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
     quebrada: ladera.quebrada, k: ec });
   const baja = laderaBaja({ W, sy: c.sy, by, L: [...izq].sort((a, b) => a[1] - b[1]), R: [[c.sx, c.sy], ...der].sort((a, b) => a[1] - b[1]), pts, cajas: cajasCampos, k: ec, sol: solV });
   plano.querySelector('#m-v-ladera').innerHTML = baja + roquedo(sitiosRoca) + (ladera.quebrada ? quebrada(ladera.quebrada) : '') + (ladera.roca ? grabadoLuna({ ...ladera.roca, iniciales: inicialesGrabadas(iniciales), fecha: fechaGrabada(primera) }) : '');
-  plano.querySelector('#m-campos').innerHTML = campos.map(({ m, p, cima, lado }, i) => campamento(m, p, cima, i, cima ? 1 : lado, ec, c.sol[0] >= c.sx ? 1 : -1)).join('');
+  plano.querySelector('#m-campos').innerHTML = campos.map(({ m, p, cima, lado, corta }, i) => campamento(m, p, cima, i, cima ? 1 : lado, ec, c.sol[0] >= c.sx ? 1 : -1, corta)).join('');
   // Las etapas intermedias (250k, 500k…) que no son campamento van como una marca atravesada en el sendero: así se ve el avance entre
   // un campamento y el siguiente. Solo en la app (la entrada no enseña tus datos).
   // (Campamento 21) Con las etapas más juntas, solo las que caben: `lib.marcasDeEtapa` (la siguiente siempre; sin marcas pegadas
@@ -1701,7 +1701,11 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
   const sendero = [];
   for (let l = 0; l <= L; l += 3) { const q = camino.getPointAtLength(l); sendero.push([q.x, q.y]); }
   const { x, y } = cima.p;
-  const meta = [x + 10 * ec - 8, y - 31 * ec - 8, x + 38 * ec + 8, y + 3 * ec + 8];
+  // El pie de la repisa sigue al edificio, que queda 6 px por encima
+  // del final del sendero. Reservar también su canto de roca (1.7) y un
+  // margen mínimo alrededor del último punto, igual en las tres escalas.
+  const pie = Math.max(y, y - 6 + (RELLANO_CIMA + 1.7) * ec);
+  const meta = [x + 10 * ec - 8, y - 31 * ec - 8, x + 38 * ec + 8, pie + 8];
   const hr = host.getBoundingClientRect(), cont = host.closest('.escena, .pe-escena') ?? host.parentElement;
   const textos = [...cont.querySelectorAll(':scope > .cima, :scope > .saldo, :scope > .pe-cab, :scope > .pe-cap'), ...document.querySelectorAll('.login-caja')]
     .map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height)
@@ -1718,6 +1722,22 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
   }
   // (Campamento 47) Y el eco de hace un año (el osito translúcido), que tampoco se tapa.
   for (const r of [...host.querySelectorAll('#m-eco .eco-anillo')].map((el) => el.getBoundingClientRect()).filter((r) => r.width)) textos.push([r.left - hr.left - 3, r.top - hr.top - 3, r.right - hr.left + 3, r.bottom - hr.top + 3]);
+  // Cerca de la nieve protegemos techo y banderín por separado. Así
+  // queda libre el asiento junto al mástil, nunca detrás de la tela.
+  for (const [i,campo] of campos.entries()) if (!campo.cima) {
+    const b = cajaCampamento(campo, ec);
+    if (!campo.corta) {
+      // En la larga el símbolo arranca en −36. La caja de las etiquetas
+      // ya reserva dos unidades más por arriba para la separación.
+      textos.push([b.x-2, campo.p.y-36*ec-2, b.x+b.w+2, b.y+b.h+2]);
+      continue;
+    }
+    const {x,y} = campo.p, signo = campo.lado;
+    const casa = perfil(refugioDeHito(campo.m)), alto = altoFachada(casa,i) * casa.alto * ec;
+    const desde = x + 6*signo*ec, hasta = x + 17*signo*ec;
+    textos.push([Math.min(desde,hasta)-1, y-28*ec-1, Math.max(desde,hasta)+1, y+1],
+      [b.x-1, y-alto-.5, b.x+b.w+1, y+2]);
+  }
   // El gorrito ocupa algo más (la cabeza que mira a la aurora va dentro de la de siempre): si con él caben menos osos, se quedan sin
   // él. Antes los osos que el adorno: un cumpleaños no se lleva a dos de la cumbre.
   const geo = { W, H, sx: c.sx, sy: c.sy, ec, silueta, cara, nieveMin: puntosNieve(nieveMedidas, 0), nieveHoy: puntosNieve(nieveMedidas, altitud(inicio, esc)), sendero, meta, textos, aurora };
@@ -2029,15 +2049,17 @@ function refugioBajo(p, lado, ec) {
   return g;
 }
 
+function altoFachada(casa,i) { return (15+2.2*i)/casa.frente; }
+
 // 238 · La cara iluminada se orienta al astro y el porche mira al
 // sendero. La pendiente cambia de lado sin invertir la bandera de la cima.
 // El farol anterior se reparte entre los cristales de cada refugio.
-function campamento(m, p, cima, i, lado, ec, sol) {
+function campamento(m, p, cima, i, lado, ec, sol, corta) {
   const tipo=refugioDeHito(m), casa=perfil(tipo);
   const dx=cima?CIMA_X:DH, suelo=cima?RELLANO_CIMA-6/ec:0;
   // En las repisas la cara iluminada va ganando altura con cada parada.
   // Bajo la bandera de la cima debe caber también la punta del telescopio.
-  const ky = cima ? Math.min(1.3,18.4/casa.alto) : (15+2.2*i)/casa.frente;
+  const ky = cima ? Math.min(1.3,18.4/casa.alto) : altoFachada(casa,i);
   const kx = Math.min(1.22,Math.max(1.04,ky));
   const y=casa.farol;
   const luz=`<path class="hito-bano" d="M-1 ${y}H3L6 .4H-2Z" fill="url(#m-bano)"/>
@@ -2058,7 +2080,9 @@ function campamento(m, p, cima, i, lado, ec, sol) {
         <path class="banderin-pliegue" d="M.2-15.7C4-16.7 7-14.2 9.7-15L11.4-12.3C7.2-11.6 4-14 .2-13.2Z"/>
         <path class="bordado-cima" d="M1.4-14.6L4.4-18L6.4-15.5 7.6-16.6 9-14 7.9-14.2 7.3-15.1 6.3-14.3 4.3-16.5 2.5-14.5Z"/>
       </g>
-    </g>`:'<use class="insignia" href="#i-cima-alcanzada" x="14" y="-36" width="19" height="32"/>';
+    </g>`:corta
+    ? '<use class="insignia" href="#i-cima-alcanzada" transform="translate(31) scale(-1 1)" x="13" y="-28" width="12" height="20.2"/>'
+    : '<use class="insignia" href="#i-cima-alcanzada" x="14" y="-36" width="19" height="32"/>';
   return `<g class="campo${cima?' es-cima':''}" data-m="${m}" data-refugio="${tipo}" transform="translate(${f1(p.x)} ${f1(p.y)}) scale(${lado*ec} ${ec})">
     ${bandera}
     <g class="fachada" transform="translate(${dx} ${f1(suelo)}) scale(${f1(lado*sol*kx)} ${ky.toFixed(3)})">
@@ -2621,6 +2645,11 @@ function huellas(l) {
   caja.innerHTML = n ? `<path class="huellas-oso" data-n="${n}" d="${dd}"/>` : '';
 }
 
+function cajaCampamento({ m, p, cima, lado }, e) {
+  return cima ? { x: p.x + 8 * e, y: p.y - 33 * e, w: 33 * e, h: 40 * e, m }
+    : { x: p.x + (lado < 0 ? -38 : 3) * e, y: p.y - 38 * e, w: 35 * e, h: 42 * e, m };
+}
+
 /** Etiquetas sin choques: a la derecha de la bandera; si choca o se sale, a la izquierda; si sigue, se oculta. */
 function etiquetar(yo, sats = estado.sats) {
   const { campos, W, host } = estado;
@@ -2629,7 +2658,7 @@ function etiquetar(yo, sats = estado.sats) {
   const kr = estado.escalaTexto, kyo = kr > 1 ? (kr * 16) / 14 : 1;
   // Cada campamento (mástil, banderín y tienda) y el punto de «Tú» ocupan su sitio: ninguna etiqueta se les encima.
   const e = estado.ec || 1;
-  const cajas = campos.map(({ m, p, cima, lado }) => (cima ? { x: p.x + 8 * e, y: p.y - 33 * e, w: 33 * e, h: 40 * e, m } : { x: p.x + (lado < 0 ? -38 : 3) * e, y: p.y - 38 * e, w: 35 * e, h: 42 * e, m }));
+  const cajas = campos.map(campo => cajaCampamento(campo, e));
   // (Campamento 31) «Tú» es un osito: ocupa su caja, de la mochila al palito y de las orejas a los pies (más 2 px de aire).
   const tb = cajaTu(estado.ec || 1);
   cajas.push({ x: yo.x + tb.x - 2, y: yo.y + tb.y - 2, w: tb.w + 4, h: tb.h + 4 });
@@ -2727,6 +2756,13 @@ function etiquetar(yo, sats = estado.sats) {
       { x: p.x - w / 2, y: p.y - 30 * e - (h - 20), w, h, anclaje: 'middle', tx: p.x },
       { x: p.x - w / 2, y: p.y + 10 * e, w, h, anclaje: 'middle', tx: p.x },
     ];
+    // Al salir de la curva bajo el refugio, la etiqueta lateral puede
+    // ocupar el único asiento nevado. Probar la esquina inferior junto
+    // a la misma marca antes de ceder ese espacio, con idénticos límites.
+    const cumbre = campos.find(c => c.cima);
+    if (cumbre && Math.abs(p.x - cumbre.p.x) < 36 * e && p.y > cumbre.p.y && p.y - cumbre.p.y < 52 * e) {
+      opciones.unshift({ ...opciones[0], y: p.y + h / 10 });
+    }
     // El rótulo de la etapa puede ir sobre una marca fina (intermedia), que entonces se esconde: el rótulo manda.
     const sinFinas = cajas.filter((o) => !o.fina || o.m === eSig.m);
     const chocaEt = (b) => b.x < 4 || b.x + b.w > W - 4 || b.y < Math.max(4, techoEt) || sinFinas.some((o) => o.m !== eSig.m && b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);

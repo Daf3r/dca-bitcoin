@@ -74,6 +74,13 @@ BLOQUE='teléfono acostado y pantallas muy anchas' node tests/test_ui.mjs
 SOLO='día normal|Nochebuena|cumbre: las tazas' node tests/banco_rendimiento.mjs --rapido
 ```
 
+## Ajustes de la prueba de integración
+
+- El centro de cada marca principal debe seguir dentro del trazo de su sombra aunque varias marcas compartan un solo elemento SVG.
+- La Luna llena recupera su grabado en las pantallas estrechas. Se probó una posición intermedia sin reducir la separación respecto a la montaña.
+- Las siluetas de las fachadas y sus banderas se comprueban también contra los tres osos. Hay un banderín corto en las repisas muy cercanas a la cima. Donde cabe el largo se respeta la altura del símbolo. El asiento en la nieve vuelve a quedar libre.
+- Pasaron las 114 comprobaciones de los osos, incluida la película. En los ocho fondos de noviembre y diciembre la legibilidad del contorno va del 98 al 100 %. El límite se mantiene en 95 %.
+
 ## Para la siguiente expedición
 
 Estas ideas quedan abiertas. El orden permite reutilizar los dibujos y horarios del pueblo.

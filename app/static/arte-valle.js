@@ -263,7 +263,9 @@ export function sitiosLadera({ W, H = 1e4, sx, sy, izq = [], der, nv, pts = [], 
     const bajo = Math.min(lago.cy - lago.ry - 30 * k, (pts[0]?.[1] ?? H) - 36 * k), alto = sy + nv * 1.7;
     for (let y = bajo; y >= alto && !roca; y -= 10 * k) {
       for (const [x0, x1] of [[sx, xDer(y)], [sx, xIzq(y)]]) {
-        for (const u of [0.45, 0.65, 0.28, 0.82]) {
+        // Los refugios ocupan más roca. Probar también la cornisa
+        // entre los dos candidatos exteriores sin reducir los márgenes.
+        for (const u of [0.45, 0.65, 0.28, 0.82, 0.7]) {
           const x = x0 + u * (x1 - x0);
           if (x - a / 2 < Math.max(8, xIzq(y) + 4) || x + a / 2 > Math.min(xDer(y) - 6, W - 6)) continue;
           const esquinas = [[x - a / 2, y - b / 2], [x + a / 2, y - b / 2], [x - a / 2, y + b / 2], [x + a / 2, y + b / 2], [x, y]];
