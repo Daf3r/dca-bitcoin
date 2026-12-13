@@ -57,3 +57,17 @@ En el televisor, repetir el recorrido del 117 y probar flecha arriba, «Explorar
 | --- | --- | --- | --- | --- | --- |
 | macOS · VoiceOver | Pendiente | Edición y lectura | | | |
 | Windows · NVDA | Pendiente | Edición y lectura | | | |
+
+## Novena expedición · Cinco recorridos en equipo
+
+Estos recorridos necesitan una instalación de la novena. En **Estado del sistema → Versión**, copia el identificador de **Archivos** antes de empezar. Usa un libro ficticio y registra solo lo que se observó. No hace falta grabar la pantalla ni enviar cifras, notas, nombres ni direcciones. Toda anotación se conserva aparte del repositorio.
+
+| Campamento | Con qué probar | Qué comprobar | Qué anotar |
+| --- | --- | --- | --- |
+| 117 | iPhone, Android, PC y TV | Repetir el recorrido general. Alternar el valle habitual y Doomsday, girar, ampliar una estampa y volver. En la tele abrir el álbum, usar **Cambiar luz** y encender **Paseo**. | Versión, aparato, rotación, foco, posición de las banderas, pausa y regreso con el mando. |
+| 145 | iPhone | Repetir tres pasadas por modo según el apartado de ahorro. Mantener una misma ambientación. | Los informes sin cifras con batería normal y con ahorro. Separar las dos cadencias y los motores. |
+| 149 | VoiceOver en macOS y NVDA en Windows | Recorrer las ocho columnas y las 600 filas según el apartado de lectores. | Encabezados que se oyen, foco y diferencias entre edición y lectura. |
+| 151 | PC con GPU física | Con aceleración activa, grabar en el panel de rendimiento una apertura en frío de Historia y otra en caliente. Activar las siete vistas en el mismo orden y abrir el taller de cada obra. | Tiempo de apertura, vista y acción de cada pausa larga, motor y aceleración. Conservar las trazas en el equipo. |
+| 152 | Android de poca memoria | Entrar a Movimientos, abrir la tabla si el ancho lo permite, recorrerla, cerrar y volver a la montaña tres veces. Si la vista estrecha solo ofrece tarjetas, registrar ese límite. | Memoria al inicio y tras cada cierre si el equipo permite medirla, pérdida de foco, recarga y regreso a la montaña. |
+
+Para 117, en la tele deben verse cinco láminas con el valle habitual y seis con Doomsday. Pausa y espera más de doce segundos. Cambia de lámina con el mando y sal con Atrás. No se deben ver importes durante la proyección. El álbum normal sí muestra información del libro. Para 151 y 152, separar la primera carga de las repeticiones. Una simulación de pantalla o de CPU no mide la GPU ni la memoria física del equipo.

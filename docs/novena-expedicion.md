@@ -2,6 +2,8 @@
 
 La rama `rediseno/novena-expedicion` parte de la [octava expedición](octava-expedicion.md). Son veinte campamentos. El estado **En equipo** necesita una observación en hardware o con un lector de pantalla real. Las pruebas de Chromium sirven para detectar errores antes de esa visita.
 
+**Avance · 15 de 20.** Los quince cambios de aplicación tienen pruebas en esta rama. Los cinco recorridos que necesitan aparatos siguen abiertos. Para retomarlos, usa la [hoja de pruebas](pruebas-aparatos.md#novena-expedición--cinco-recorridos-en-equipo) y el [comparador local](comparar-medidas.html).
+
 ## Ruta de trabajo
 
 | N.º | Estado | Para darlo por terminado |
@@ -29,7 +31,11 @@ La rama `rediseno/novena-expedicion` parte de la [octava expedición](octava-exp
 
 ## Cómo se prueba
 
+Los trabajos de navegador de `pruebas.yml` reparten los doce archivos `tests/novena_*.mjs` en tres grupos. Para la prueba de impresión hacen falta `pdftotext` y `pdfinfo` de Poppler. Para comprobar los dos motores, ejecuta `novena_orillas.mjs` también con `WEBGL=1`.
+
 Solo con libros ficticios. Separar comprobación de código, captura en navegador y resultado en dispositivo. Las mediciones de versiones anteriores se conservan como referencia histórica. No contar una comprobación en otro motor o aparato como validación de esta revisión.
+
+En la revisión local de archivos `81e0f6e8ed85` pasaron 1,825 comprobaciones de lógica y 1,761 de la API. Se validaron los 118 archivos que recorta el servidor, Biome y Ruff. También pasaron los bloques de navegador de los campamentos 80 y 89, las seis obras de Historia con libros de una compra y de hasta 5,000 movimientos y las pruebas de teclado de la tabla con 600 filas en ambas clases de cuenta. Los resultados de la rama en Chromium no certifican un televisor ni una GPU física.
 
 ### 185 · Dos mentes, un cielo
 
@@ -130,3 +136,5 @@ El paseo se carga al pedirlo y sustituye el avance del álbum. Cambia de lámina
 - **193. Láminas de bolsillo.** Ofrecer las ilustraciones del álbum como fondos de pantalla, sin texto de cuenta ni metadatos del libro.
 - **194. Cuaderno del naturalista.** Fichas ilustradas de los animales observados, con la estación y la hora del valle. Conservar las visitas solo en el dispositivo.
 - **195. Señales de accesibilidad.** Probar un recorrido de TV con alto contraste y foco ampliado a distancia de sofá.
+- **196. Cartas de luz.** Elegir una de las seis vistas del paseo y guardarla sin botones, fecha, posición ni cifras del libro. Conservar la versión de noche y la de amanecer.
+- **197. Mapa de pausas.** Separar los intervalos que ocurren al entrar o salir de la montaña para identificar cambios de capa en pantallas de frecuencia variable. Validar primero que el propio registro no altere los tiempos del iPhone.
