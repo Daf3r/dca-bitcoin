@@ -1753,7 +1753,16 @@
     <button id="rf-hoy" type="button">Hoy</button>
   </div>
   <p id="rf-fecha" role="status"></p>
-  <small>Ilustración de la época del año según el calendario del valle.</small>
+  <div class="rf-tiempo">
+    <label for="rf-instante">Hora del paisaje</label>
+    <span id="rf-reloj" aria-hidden="true"></span>
+    <input id="rf-instante" class="pe-rango" type="range" min="0" max="95" step="1">
+    <button type="button" id="rf-restablecer" aria-label="Volver a la hora de la visita" title="Volver a la hora de la visita">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l4 2"/>
+      </svg>
+    </button>
+  </div>
 </dialog>
 
 <dialog id="d-pueblo" aria-labelledby="pu-t">

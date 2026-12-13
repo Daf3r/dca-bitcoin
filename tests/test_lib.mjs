@@ -143,8 +143,23 @@ eq(metaSiguiente(1e5), 1e6, 'al cruzar 100k la meta pasa a 1M');
 // 238 · Una matriz de dibujos estable para la repisa, la placa y la visita.
 {
   const { perfil, fachada } = await import('../app/static/arte-altura.js');
-  const { refugioDeHito } = await import('../app/static/lib.js');
-  const casas = [1e5,1e6,1e7].map(refugioDeHito);
+  const { refugioDeHito, rotuloHito } = await import('../app/static/lib.js');
+  eq([1e5,1e6,1.25e7,1e8,1e11,1.25e12,1.25e14,1e16].map(rotuloHito),
+    ['100k','1M','12.5M','1 BTC','1k BTC','12.5k BTC','1.25M BTC','100M BTC'],'239 · caben las cotas largas sin redondear sus etapas');
+  // 239 · Las escalas siguen por décadas después del primer BTC.
+  const { paradaTramo, pintarRefugio } = await import('../app/static/arte-refugio.js');
+  const cumbres = [[1e8,'faro'],[1e9,'estacion'],[1e10,'jardin'],[1e11,'biblioteca'],[1e12,'molino'],[1e13,'reloj'],[1e14,'puente'],[1e15,'planetario'],[1e16,'sol']];
+  for(const [m,tipo] of cumbres) {
+    eq(refugioDeHito(m),tipo,`239 · alcanzar la cota ${m}`);
+    eq(refugioDeHito(m*1.5),tipo,`239 · detenerse tras la cota ${m}`);
+    const d=perfil(tipo);
+    ok(d.frente>0 && d.frente<=d.alto && d.alto/d.frente<1.2, `239 · techo bajo el paño en ${tipo}`);
+    for(const actividad of ['merienda','cafe','siembra','riego','pesca','mariposa','lectura','lluvia','nieve','fogata']){
+      const svg=pintarRefugio({...paradaTramo(m,3,'dia',false),actividad});
+      ok(svg.includes(d.techo) && !/NaN|undefined|Infinity|style=/.test(svg) && (svg.match(/<path/g)||[]).length<48,`239 · ${actividad} en ${tipo}`);
+    }
+  }
+  const casas = [1e5,1e6,1e7,...cumbres.map(([m])=>m)].map(refugioDeHito);
   const paredes = casas.map(perfil);
   eq(new Set(paredes.map(p=>p.techo)).size,casas.length,'238 · cada hito tiene su propio perfil');
   for(const [i,p] of paredes.entries()) {

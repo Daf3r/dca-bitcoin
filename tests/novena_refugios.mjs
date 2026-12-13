@@ -31,6 +31,24 @@ try {
       const animaciones=()=>p.locator('#rf-lamina').evaluate(e=>e.getAnimations({subtree:true}).map(a=>a.animationName));
       if (width===320) assert.deepEqual(await animaciones(),[]);
       else assert.ok((await animaciones()).includes('rf-subir'));
+      const hora=p.getByRole('slider',{name:'Hora del paisaje'});
+      const lamina=p.locator('#rf-lamina');
+      const inicial=await hora.inputValue();
+      const fondo=()=>lamina.locator('.rf-ventana').innerHTML();
+      const tarde=await fondo();
+      await hora.press('Home');
+      await p.waitForSelector('#rf-instante[aria-valuetext^="00:00"]');
+      assert.equal(await p.getAttribute('#d-refugio','data-franja'),'noche');
+      assert.match(await hora.getAttribute('aria-valuetext'),/00:00/);
+      assert.notEqual(await fondo(),tarde);
+      await hora.press('ArrowRight');
+      await p.waitForSelector('#rf-instante[aria-valuetext^="00:15"]');
+      await hora.press('End');
+      await p.waitForSelector('#rf-instante[aria-valuetext^="23:45"]');
+      await p.click('#rf-restablecer');
+      assert.equal(await hora.inputValue(),inicial);
+      assert.equal(await fondo(),tarde);
+      assert.equal(await lamina.locator('.rf-ventana .oso-ilu').count(),0);
       if(await p.isVisible('#rf-llegada')) {
         conFecha++;
         const actual = await p.innerText('#rf-fecha');
@@ -38,8 +56,13 @@ try {
         assert.notEqual(await p.innerText('#rf-fecha'),actual);
         assert.equal(await p.getAttribute('#rf-llegada','aria-pressed'),'true');
         assert.match(await p.innerText('#rf-fecha'),/seca|lluviosa/);
+        assert.equal(await hora.inputValue(),inicial);
+        await hora.press('Home');
+        await p.waitForSelector('#rf-instante[aria-valuetext^="00:00"]');
         await p.click('#rf-hoy');
         assert.equal(await p.innerText('#rf-fecha'),actual);
+        assert.equal(await hora.inputValue(),'0');
+        await p.click('#rf-restablecer');
       }
       if(width===1120 || m===1e6) await foto('refugio-'+width+'-'+tipo);
       if(m===1e6) {

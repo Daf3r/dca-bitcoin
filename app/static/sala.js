@@ -127,11 +127,11 @@ function kiosco() {
 // Panorámica del muelle. El astro recorre el arco según la hora del valle.
 // Las texturas del pinar, las estrellas y las ondas usan un solo trazado por plano.
 // La hora es de El Salvador. La lámina no cambia el reloj, el clima o el saldo del libro.
-export function paisajeDeFecha(dia, h, cielo = window.libroCielo) {
+export function paisajeDeFecha(dia, h, cielo = window.libroCielo, conGuia = true) {
   const epoca = cielo.epoca(dia), franja = cielo.franja(h);
   const fase = cielo.faseLunar(new Date(Date.parse(`${dia}T06:00:00Z`) + h * 36e5));
   const tintas = cielo.colores(h);
-  const html = mirador({h,franja,colores:tintas,recuerdo:{epoca, fase, mes:dia.slice(5,7)}});
+  const html = mirador({h,franja,colores:tintas,conGuia,recuerdo:{epoca, fase, mes:dia.slice(5,7)}});
   return {epoca, html};
 }
 
@@ -155,7 +155,7 @@ function ribera({epoca,mes},noche) {
   return `<g opacity="${noche?.7:1}">${rama}<g transform="translate(720 0) scale(-.71 .71)">${rama}</g></g>${luces}${hojas}`;
 }
 
-function mirador({h,franja,colores:v,recuerdo=null}) {
+function mirador({h,franja,colores:v,recuerdo=null,conGuia=true}) {
   const noche = franja==='noche', luz = franja==='dia'?'#c8f3de':'#ffe18a';
   const t = noche ? ((h+6)%24)/12 : Math.min(1,Math.max(0,(h-5)/14));
   const x = Math.round(70+t*580), y = noche && recuerdo ? 43 : Math.round(138-88*Math.sin(Math.PI*t));
@@ -196,7 +196,7 @@ function mirador({h,franja,colores:v,recuerdo=null}) {
     <path fill="${v['--pino0']}" d="M0 285Q112 313 260 322L389 381 602 326 720 305V408H0Z"/>
     <path fill="#603c36" d="M56 316H344L406 361H0V338ZM340 315H353V380H340Z"/>
     <path fill="#b8754c" d="M55 316H344L362 329H28ZM23 332H366L382 344H0ZM0 347H386L405 359H0Z"/>
-    <g transform="translate(145 216)">${pose(noche?'lee':'mochila',{tam:126,plantar:false})}</g>
+    ${conGuia ? `<g transform="translate(145 216)">${pose(noche?'lee':'mochila',{tam:126,plantar:false})}</g>` : ''}
     <path fill="${v['--pino1']}" d="M0 129 49 215 30 209 77 282 51 269 108 347 78 335 96 371 160 364 292 408H0ZM313 408Q482 356 501 375L531 337 550 367 613 291 589 301 652 222 626 235 720 74V408Z"/>
     ${recuerdo ? ribera(recuerdo,noche) : ''}
     <path fill="#ffc36e" d="${repetir(23,i=>`M${(i*131)%716} ${381+i*23%26}l-5-9 6 4 6-5 -4 10Z`)}"/>

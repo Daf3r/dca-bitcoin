@@ -4,7 +4,7 @@ import { dibujarLaguna, luzSobreAgua } from './laguna.js';
 import { sitioFauna, visitaFauna } from './arte-fauna.js';
 import { montarSierra } from './motor.js';
 import { trazado, trenDeLaSierra } from './sierra.js';
-import { hoyISO, MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, satsEnAltitud, descripcionMontana, nombreHito, nombreRefugio, refugioDeHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
+import { hoyISO, MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, satsEnAltitud, descripcionMontana, nombreHito, rotuloHito, nombreRefugio, refugioDeHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
 import { sinMovimiento, conAmbiente } from './movimiento.js';
 import { refugioBandera, volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, nubeDeLluvia, arcoiris, huellaClima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
@@ -2466,19 +2466,16 @@ function abrirTarjeta(m) {
   guia.style.bottom = abajo+'%';
   const puestos = campos.map(x=>x.m).sort((a,b)=>a-b);
   const indice = puestos.indexOf(m);
-  // Ninguna parada tiene decimales en estas escalas. La etiqueta de
-  // voz conserva la cifra completa aunque solo haya 320 px en pantalla.
-  const breve = n => n >= 1e14 ? `${n/1e14}M BTC` : n >= 1e11 ? `${n/1e11}k BTC` : nombreHito(n);
   const vecino = (id,hito,etiqueta)=>{
     const b = tarjeta.querySelector(id);
     b.disabled = !hito;
     b.dataset.hito = hito || '';
-    b.textContent = hito ? breve(hito) : '';
+    b.textContent = hito ? rotuloHito(hito) : '';
     b.setAttribute('aria-label',hito ? etiqueta+nombreHito(hito) : 'Fin del recorrido');
   };
   vecino('#m-bajar',puestos[indice-1],'Bajar a ');
   vecino('#m-subir',puestos[indice+1],'Subir a ');
-  tarjeta.querySelector('#m-puesto strong').textContent = breve(m);
+  tarjeta.querySelector('#m-puesto strong').textContent = rotuloHito(m);
   tarjeta.querySelector('#m-puesto span').textContent = puestos.length === 1 ? (fecha?'De vuelta':'Primera meta') : `${indice+1} de ${puestos.length}`;
   tarjeta.querySelector('#m-revivir').hidden = !(piedra && estado.primera && estado.primera<hoyISO());
   // El mensaje del dueño en esa bandera (15A): lo ven todos cuando el campamento ya se alcanzó; antes llega sellado (sin texto).
@@ -2683,7 +2680,7 @@ function etiquetar(yo, sats = estado.sats) {
   let repisa = '', repisaM = '';
   let s = `<text class="yo-txt" x="${f1(yb.tx)}" y="${f1(yb.y + 17 * kr)}" text-anchor="${yb.anclaje}">${rotulo}</text>`;
   for (const { m, p, cima, lado } of orden) {
-    const txt = nombreHito(m);
+    const txt = rotuloHito(m);
     const w = (txt.length * 8.2 + 6) * kr, h = 20 * kr;
     // Un letrero junto al campamento: por fuera (del lado de la tienda), encima, del otro lado del camino o debajo.
     // El rótulo es texto con un halo suave sobre la roca, junto al hito: por fuera del camino, al otro lado, encima o debajo.
@@ -2723,7 +2720,7 @@ function etiquetar(yo, sats = estado.sats) {
   const sigs = [(estado.etapas || []).find((x) => x.m === etapaSiguiente(sats)), (estado.etapas || []).find((x) => x.m > sats && rangoEtapa(x.m) !== 'intermedia')];
   host.querySelectorAll('#m-etapas .etapa[visibility]').forEach((g) => g.removeAttribute('visibility'));
   for (const eSig of sigs.filter((x, i) => x && sigs.indexOf(x) === i)) {
-    const txt = nombreHito(eSig.m), w = (txt.length * 8.2 + 6) * kr, h = 20 * kr, p = eSig.p;
+    const txt = rotuloHito(eSig.m), w = (txt.length * 8.2 + 6) * kr, h = 20 * kr, p = eSig.p;
     const opciones = [
       { x: p.x + 12 * e, y: p.y - h / 2, w, h, anclaje: 'start', tx: p.x + 12 * e + 3 },
       { x: p.x - 12 * e - w, y: p.y - h / 2, w, h, anclaje: 'end', tx: p.x - 12 * e - 3 },
