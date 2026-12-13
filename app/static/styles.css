@@ -10350,3 +10350,32 @@ html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { d
 #dh-medallas .med-abrir:is(:hover,:focus-visible) { border-color:var(--canto); background:var(--s2); }
 #dh-medallas .med-abrir b { text-decoration:none; }
 #dh-medallas .med { width:min(100%,76px); height:88px; }
+
+/* 191 · Postales independientes del álbum de datos de la familia. */
+#an-postales {
+  display:flex; align-items:center; gap:12px; background:var(--s2); color:var(--txt); font-weight:640;
+  padding:8px 14px; min-height:54px; border:1px solid var(--s3); border-radius:16px; cursor:pointer;
+  width:100%; text-align:left; margin-top:14px;
+}
+#an-postales::after { content:'›'; margin-left:auto; color:var(--naranja-txt); font-size:1.4em; }
+#d-postales { width:min(48rem,94vw); padding:clamp(14px,3vw,24px); }
+#d-postales :is(header,footer) { display:flex; gap:10px; justify-content:space-between; align-items:center; }
+#po-t { font:600 clamp(1.25rem,4vw,1.85rem)/1.16 var(--serif); margin:0; }
+#po-cerrar { flex:none; display:grid; place-items:center; border-radius:50%; width:48px; height:48px; }
+#po-arte { aspect-ratio:420/224; border-radius:16px; overflow:hidden; margin:14px 0; }
+#po-arte svg { display:block; width:100%; height:auto; }
+#po-motivos { display:flex; gap:6px; flex-wrap:wrap; }
+#po-motivos button,#po-cerrar { color:var(--txt); background:var(--s2); border:1px solid var(--s3); cursor:pointer; }
+#po-motivos button { flex:1; min-height:48px; padding:6px 10px; font:610 .96rem var(--sans); border-radius:14px; }
+#po-motivos [aria-pressed="true"] { background:var(--txt); color:var(--s1); }
+#d-postales footer { color:var(--txt2); font-size:.92rem; flex-wrap:wrap; margin-top:16px; }
+#po-guardar { display:grid; place-items:center; min-height:48px; padding:0 22px; color:var(--naranja-osc); background:var(--naranja); border-radius:24px; font-weight:680; text-decoration:none; }
+@media(prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero]) #d-postales[open] .pf-brisa { animation:po-brisa 4s ease-in-out alternate infinite; }
+}
+@keyframes po-brisa { from {opacity:.6} to { transform:translate(4px,-6px); } }
+@media print {
+  body:has(#d-postales[open]) > :not(#d-postales),#d-postales > :not(#po-arte) { display:none !important; }
+  body:has(#d-anuario[open]) > #d-postales[open] { display:block !important; position:static; width:100%; max-width:none; margin:0; padding:0; box-shadow:none; border:none; }
+  #d-postales[open]::backdrop { display:none; }
+}

@@ -1820,6 +1820,16 @@
         <p id="an-personas"></p>
       </div>
       </div>
+      <button type="button" id="an-postales" aria-haspopup="dialog">
+        <svg viewBox="0 0 44 36" width="48" height="40" aria-hidden="true">
+          <rect width="36" height="26" x="3" y="5" rx="4" fill="#de8054" transform="rotate(-11 20 17)"/>
+          <rect width="35" height="26" x="7" y="7" rx="4" fill="#ffdf9b"/>
+          <path fill="#245369" d="M10 10h29v20H10Z"/>
+          <circle cx="31" cy="16" r="4" fill="#ffbe58"/>
+          <path fill="#6bbf98" d="m10 26 10-12 9 12 5-6 5 6v4H10Z"/>
+          <path fill="#fff7df" d="m16 19 4-5 4 5-4-1Z"/>
+        </svg>Postales de familia
+      </button>
       <div id="an-participacion"></div>
       <section id="an-museo" aria-label="Museo familiar" hidden></section>
       <div id="an-cartas">
@@ -1899,6 +1909,23 @@
     </button>
     <button type="button" id="retratos-volver" hidden>Ver las dos</button>
   </div>
+</dialog>
+
+<dialog id="d-postales" aria-labelledby="po-t">
+  <header><h2 id="po-t">Postales de familia</h2>
+    <button id="po-cerrar" type="button" aria-label="Cerrar postales" autofocus>
+      <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+    </button>
+  </header>
+  <div id="po-arte" role="img"></div>
+  <div id="po-motivos" role="group" aria-label="Paisaje">
+    <button type="button" data-paisaje="flor">Floración</button>
+    <button type="button" data-paisaje="lluvia">Arcoíris</button>
+    <button type="button" data-paisaje="luz">Luciérnagas</button>
+  </div>
+  <footer><span>Solo la ilustración, sin datos del libro.</span>
+    <a id="po-guardar" download>Guardar SVG</a>
+  </footer>
 </dialog>
 
 <dialog id="d-archivo" aria-labelledby="ar-t">

@@ -11,7 +11,7 @@ La rama `rediseno/novena-expedicion` parte de la [octava expedición](octava-exp
 | 181 | Hecho | Recorrer los sellos por trimestre, abrir un comprobante y conservar la semana al volver. |
 | 182 | Hecho | Consultar el archivo del Diario por fechas con registros, sin fabricar noticias ni cotizaciones. |
 | 190 | Hecho | Organizar las medallas por colección, con fecha y acceso al reverso de las ganadas. |
-| 191 | Pendiente | Visitar el álbum de la familia sin exportar nombres, iniciales ni cifras. |
+| 191 | Hecho | Visitar el álbum de la familia sin exportar nombres, iniciales ni cifras. |
 | 164 | Pendiente | Desde la bandera, comparar la estación de la llegada con la de hoy, distinguiendo el paisaje ilustrado de los datos del libro. |
 | 186 | Pendiente | Dar vida al interior de cada refugio al abrirlo. Parar al salir y respetar el movimiento reducido. |
 | 187 | Pendiente | Variar la fauna por hora y temporada. Comprobar apariciones y pausas al ocultar la escena. |
@@ -64,6 +64,12 @@ En Resumen, abre el Diario y toca **Archivo**. Solo aparecen meses y días con c
 En Historia, **Medallas** agrupa las de compras y las de tiempo. El canto redondo de las de compras y el octogonal de las de tiempo permiten distinguirlas también sin color. Las ganadas muestran la fecha y abren la celebración con su reverso y el acceso a la película. Se conserva una única próxima medalla inactiva por colección.
 
 `node tests/novena_colecciones.mjs` recorre ambos reversos desde Resumen a 1152, 390 y 320 px, comprueba la fecha y vuelve al botón de origen.
+
+### 191 · Tres postales de familia
+
+En **Historia → Anuario → Familia → Postales de familia** hay tres escenas. Floración, Arcoíris y Luciérnagas usan las mismas figuras que saludan en el pueblo. La descarga es un SVG independiente, sin hojas de estilo de la app. La función de dibujo solo recibe el motivo. No lee el árbol de la familia ni el contenido del libro.
+
+`node tests/novena_postales.mjs` comprueba la validez del SVG, la ausencia de textos y recursos externos y la igualdad de los archivos entre dos cuentas y dos tamaños de pantalla. El enlace temporal se libera al cambiar de escena o cerrar las postales.
 
 ## Ideas para la siguiente salida
 

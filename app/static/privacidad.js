@@ -18,6 +18,10 @@ export function pintarTitulo() {
     document.title = 'Libro DCA';
     return;
   }
+  if ($('d-postales').open) {
+    document.title = 'Postales de familia · Libro DCA';
+    return;
+  }
   if ($('d-cert').open) {
     document.title = 'Certificado de altitud · Libro DCA';
     return;
