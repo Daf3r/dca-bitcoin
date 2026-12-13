@@ -287,7 +287,9 @@ html[data-efectos="todos"] .escena-velo { display: block; will-change: opacity; 
 html[data-sin~="velo"] .escena-velo { will-change: auto; } /* (para medir en el aparato: /medir?sin=velo, ver efectos.js) */
 /* La escena despierta al abrir (entrada.js, solo con todos los efectos): `translate` es independiente de `transform`, así que no
    pisa el parallax. */
-@keyframes asienta { from { translate: 0 18px; opacity: 0.4; } to { translate: none; opacity: 1; } }
+/* En una pantalla baja el llano queda a pocos píxeles del tren.
+   Acortar la entrada de las sierras, incluido el fotograma de espera. */
+@keyframes asienta { from { translate: 0 clamp(4px, 10svh - 36px, 18px); opacity: 0.4; } to { translate: none; opacity: 1; } }
 @keyframes enciende { from { opacity: 0; } to { opacity: 1; } }
 @keyframes aparece-yo { from { opacity: 0; } to { opacity: 1; } }
 html.escena-abre[data-efectos="todos"] .par-lejos { animation: asienta calc(var(--t-gesto) * 1.25) var(--resorte) both; }
@@ -9035,8 +9037,9 @@ html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(-
   html:not([data-tv]) .saldo-d { min-height:0; line-height:1.22; row-gap:3px; }
   html:not([data-tv]) .sd-gan { margin-top:0; padding-block:2px; }
 }
-@media (max-height:370px) and (max-width:1099px) and (min-aspect-ratio:3/2) {
-  html:not([data-tv]) #saludo { display:none; }
+@media (max-height:410px) and (max-width:1099px) and (min-aspect-ratio:3/2) {
+  /* La cuenta y el saludo comparten un renglón. encajarSaludo comprueba si cabe. */
+  html:not([data-tv]) #saludo { flex-basis:auto; margin-top:0; }
   html:not([data-tv]) .saldo { top:60px; }
   html:not([data-tv]) .saldo .prox { margin-top:5px; }
 }
@@ -10990,6 +10993,14 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
 }
 .prox button { display:inline-flex; align-items:center; gap:8px; text-wrap:balance; padding-block:5px; margin-block:-5px; }
 @media (max-width:359px) { .prox button { font-size:.91em; } }
+/* Al girar un teléfono pequeño, la meta puede caer sobre el campo de maíz. */
+@media (max-height:410px) and (max-width:699px) and (min-aspect-ratio:3/2) {
+  .saldo .prox button {
+    border-radius:14px; margin-left:-7px; padding-inline:7px 1.6em;
+    background:var(--cielo-sombra); text-shadow:0 0 5px var(--cielo-sombra);
+  }
+  .saldo .prox button::after { right:.65em; }
+}
 .prox button::after { content:""; width:.45em; height:.45em; position:absolute; right:.25em; top:calc(50% - .35em); border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
 .prox button::before {
   content:""; flex:none; width:1.12em; height:1.12em; border-radius:50%;

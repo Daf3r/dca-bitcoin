@@ -20,7 +20,7 @@ La cotización queda junto a la cabecera con fuente, antigüedad y variación di
 
 Desde tres compras, la franja de escritorio enlaza el costo promedio con su gráfico, la racha con Constancia y las compras con Movimientos. Los controles conservan el foco al repintar y esperan a que los destinos estén disponibles. El modo TV conserva su composición.
 
-En teléfonos de poca altura se reservan dos líneas para el valor y la variación. Así se conserva el espacio para el oso en la nieve y para la inscripción de luna llena. Al girar el teléfono, la cifra deja sitio al borde y la flecha de la unidad. En horizontal hasta 370 px de alto se omite el saludo. La cuenta sigue a la vista.
+En teléfonos de poca altura se reservan dos líneas para el valor y la variación. Así se conserva el espacio para el oso en la nieve y para la inscripción de luna llena. Al girar el teléfono, la cifra deja sitio al borde y la flecha de la unidad. En horizontal hasta 410 px de alto, el saludo comparte la línea de la cuenta si cabe. En los teléfonos más estrechos la meta lleva un fondo translúcido para leerse sobre los cultivos. La sierra conserva la entrada animada con un recorrido de 4 a 18 px según la altura disponible.
 
 ## Comprobación local
 
@@ -36,6 +36,7 @@ node tests/pulso_resumen.mjs
 - La estación se visita con flores, café, maíz y regalos. Se comprueban la lluvia, el horario de luces, el reposo y que los gestos se ejecuten una vez.
 - Resumen se revisa a 320, 390, 430, 1280 y 1440 px. Se prueban las tres unidades, 1,000 BTC ficticios, estados de cotización, accesos por teclado, letra ampliada, cubierta discreta y axe.
 - La prueba de Resumen gira el teléfono de 320 px a 568 × 320 con letra muy grande. La cifra y la unidad deben compartir renglón y la próxima etapa debe quedar por encima de la barra en las tres unidades. Los bloques de `tests/test_ui.mjs` sobre teléfono acostado, valle vivo y osos polares comprueban también el botón de Anotar, el grabado bajo la luna y el espacio de la familia en la cima.
+- En el campamento 73 de `tests/test_ui.mjs`, a 844 × 390, se congela la sierra en su posición más baja al abrir. Antes de ajustar la entrada, el llano ocultaba los vagones en los tres puntos de control del puente. Ahora los tres quedan a la vista desde el primer fotograma.
 - Las pruebas de Chromium no miden la batería de un iPhone ni sustituyen una sesión con un lector de pantalla físico.
 
 ## Propuestas posteriores

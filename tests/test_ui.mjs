@@ -12477,6 +12477,32 @@ try {
         });
         ok(v.paso && v.libre, `73 · ${width} px, sale de la ladera, cruza sin quedar oculto y entra en la boca del túnel (${JSON.stringify(v)})`);
         ok(v.saldo && v.planos && !v.diciembre, `73 · ${width} px, respeta las cifras y el mes`);
+        if (width === 844) {
+          // La rotación también puede terminar durante la entrada de la sierra.
+          // Fijar el primer fotograma, el más bajo, independientemente de la CPU.
+          const despejada = await p.evaluate(() => {
+            const raiz = document.documentElement;
+            const abriendo = raiz.classList.contains('escena-abre');
+            raiz.classList.add('escena-abre');
+            const q = s => document.querySelector('#montana ' + s);
+            const entrada = q('.par-medio').getAnimations().find(a => a.animationName === 'asienta');
+            entrada.pause();
+            entrada.currentTime = 0;
+            const tren = q('.via-convoy').getAnimations().find(a => a.animationName === 'via-tren');
+            const { delay, duration } = tren.effect.getTiming();
+            const suelo = q('.v-llano');
+            const puntos = [.16, .30, .42].map(t => {
+              tren.currentTime = delay + (1 + t) * duration;
+              const r = q('.via-rojo').getBoundingClientRect();
+              const pie = new DOMPoint(r.left + r.width / 2, r.bottom);
+              return !suelo.isPointInFill(pie.matrixTransform(suelo.getScreenCTM().inverse()));
+            });
+            entrada.play();
+            if (!abriendo) raiz.classList.remove('escena-abre');
+            return puntos;
+          });
+          eq(despejada, [true, true, true], '73 · al girar en la entrada el llano no se traga los vagones');
+        }
       }
       await p.emulateMedia({ reducedMotion: 'reduce' });
       await p.waitForFunction(() => !document.querySelector('#montana .via-convoy').getAnimations().length);
