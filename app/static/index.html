@@ -549,21 +549,42 @@
 
   <!-- (Campamento 60) «Pulso de la red»: el nodo de la casa (red.js). Es la campana del pueblo y su color es el bronce. Solo existe si hay nodo
        (`MEMPOOL_URL`): sin él la sección sigue escondida. Informa y no opina: ni adjetivos ni colores sobre las comisiones o el ritmo, las
-       fechas siempre «aprox.». Sin botones: se pone al día sola. Sin conexión, un renglón en voz baja (#red-vacia). -->
+       fechas siempre «aprox.». El resumen de la emisión se despliega al pedirlo. Sin conexión, un renglón en voz baja (#red-vacia). -->
   <section class="red" id="red" aria-labelledby="t-red" hidden data-p="graficos">
-    <svg class="red-relieve" viewBox="0 0 300 230" aria-hidden="true" focusable="false"><path d="M214 22c34-6 66 12 70 44s-18 58-54 62-70-12-74-44 22-56 58-62Z"/><path d="M204-4c50-10 100 16 106 64s-30 86-84 92-104-18-110-66S150 6 204-4Z"/><path d="M190-34c68-14 136 22 144 88s-40 116-112 124-142-24-150-90S118-20 190-34Z"/><path d="M176-64c86-18 172 28 182 112s-50 146-142 156-180-30-190-114S84-46 176-64Z"/><path d="M226 50c18-3 34 6 36 22s-9 30-28 32-36-6-38-22 11-29 30-32Z"/></svg>
     <div class="red-cab">
       <div><h2 id="t-red">Pulso de la red</h2><p class="red-fuente" data-libro="desde el nodo del libro">desde tu nodo</p><p class="red-estado" id="red-estado" hidden></p></div>
       <!-- El emblema: el campanario de la torre del pueblo (sus dos caras, la cúpula de teja, el arco y la campana de bronce). Cuando llega
            un bloque con la tarjeta a la vista, la campana se mece una vez. -->
-      <svg class="red-emblema" viewBox="0 0 64 74" aria-hidden="true" focusable="false">
-        <path class="em-cruz" d="M32 1.5V11M28 5h8"/>
-        <path class="em-teja-l" d="M15 30Q15 11 32 11V30Z"/><path class="em-teja-s" d="M32 11Q49 11 49 30H32Z"/>
-        <path class="em-cornisa" d="M11 30h42v4H11Z"/>
-        <path class="em-cal-l" d="M14 34h18v40H14Z"/><path class="em-cal-s" d="M32 34h18v40H32Z"/>
-        <path class="em-arco" d="M22 68V49Q22 39 32 39T42 49V68Z"/>
-        <g class="em-mece"><path class="em-yugo" d="M32 40.5V46"/><path class="em-campana" d="M24.5 62Q26.5 59.5 27 54Q27.8 45.5 32 45.5T37 54Q37.5 59.5 39.5 62Z"/><path class="em-brillo" d="M28.8 59.5Q29.4 49.5 32 47.2V59.5Z"/><circle class="em-badajo" cx="32" cy="63.6" r="1.9"/></g>
-      </svg>
+      <div class="red-villa" aria-hidden="true">
+        <svg viewBox="0 0 176 112" focusable="false">
+          <defs>
+            <linearGradient id="rn-aire" x2="0" y2="1"><stop stop-color="#223c61"/><stop offset=".57" stop-color="#c47158"/><stop offset=".81" stop-color="#ffcf79"/></linearGradient>
+            <linearGradient id="rn-luz" x2="0" y2="1"><stop stop-color="#fff4be"/><stop offset="1" stop-color="#d99340"/></linearGradient>
+            <path id="rn-cedro" d="M0 0l-8 13 4-1-7 12 5-2-8 15 12-2v5h4v-5l12 2-8-15 5 2-7-12 4 1Z"/>
+          </defs>
+          <path fill="url(#rn-aire)" d="M14 98Q16 52 60 38C85-1 130 9 147 35Q173 59 168 98Z"/>
+          <circle fill="#ffb854" opacity=".23" cx="73" cy="57" r="23"/><circle fill="#fff0aa" cx="73" cy="57" r="16"/>
+          <path fill="#ffdc97" d="M25 31l1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM89 5l1 5 5 1-5 1-1 5-1-5-5-1 5-1Zm67 15 1 3 3 1-3 1-1 3-1-3-3-1 3-1ZM83 25h2v2h-2ZM50 19h2v2h-2Z"/>
+          <path fill="#fac28a" opacity=".87" d="M36 55h49l-9-3-9 1-13-4-7 3ZM134 46h35l-9-2-8 1-5-2Z"/>
+          <path fill="#674864" d="M21 74l21-14 9 5 18-5 12 5 23-24 33 26 14-9 14 12 3 27H18Z"/>
+          <path fill="#3a3a56" d="M19 87l34-14 13 1 23-17 38 23 35-13 5 30H16Z"/>
+          <g fill="#223343"><use href="#rn-cedro" x="39" y="58"/><use href="#rn-cedro" x="151" y="58"/></g>
+          <path fill="#18313a" d="M3 99Q41 83 89 90Q142 83 174 95C150 113 31 109 3 99"/>
+          <path fill="#ffbb58" d="M12 98Q42 89 70 93Q29 94 12 98M126 100l33-4-5 3Z"/>
+        </svg>
+        <svg class="red-emblema" viewBox="0 0 64 74" aria-hidden="true" focusable="false">
+          <path class="em-cruz" d="M32 1.5V11M28 5h8"/>
+          <path class="em-teja-l" d="M15 30Q15 11 32 11V30Z"/><path class="em-teja-s" d="M32 11Q49 11 49 30H32Z"/>
+          <path class="em-cornisa" d="M11 30h42v4H11Z"/>
+          <path class="em-cal-l" d="M14 34h18v40H14Z"/><path class="em-cal-s" d="M32 34h18v40H32Z"/>
+          <path class="em-arco" d="M22 68V49Q22 39 32 39T42 49V68Z"/>
+          <g class="em-mece"><path class="em-yugo" d="M32 40.5V46"/><path class="em-campana" d="M24.5 62Q26.5 59.5 27 54Q27.8 45.5 32 45.5T37 54Q37.5 59.5 39.5 62Z"/><path class="em-brillo" d="M28.8 59.5Q29.4 49.5 32 47.2V59.5Z"/><circle class="em-badajo" cx="32" cy="63.6" r="1.9"/></g>
+          <path fill="url(#rn-luz)" d="M14 34h18l-3 3H14Zm1 36h34v4H15Z"/>
+          <path stroke="#894526" opacity=".62" stroke-width="2" d="M24 27q0-9 6-13M39 27q0-8-5-13M15 46h5m23 8h5M15 60h4M39 65h5"/>
+          <path fill="#fbe896" d="M30 9h4v5h-4zM28 34h8l-4 4z"/>
+        </svg>
+        <i id="red-farol"></i>
+      </div>
     </div>
     <div class="red-cuerpo">
       <!-- (Campamento 68) El reloj del bloque: un aro de diez tramos, uno por minuto desde el último bloque (la red apunta a uno cada
@@ -594,14 +615,17 @@
       <div class="red-com" id="red-com">
         <p class="red-k">Comisiones ahora <span>(sat/vB)</span></p>
         <dl class="red-fichas"><div><dt>próximo bloque</dt><dd id="red-c0"></dd><i aria-hidden="true"></i></div><div><dt>en unos 30 min</dt><dd id="red-c1"></dd><i aria-hidden="true"></i></div><div><dt>en 1 h o más</dt><dd id="red-c2"></dd><i aria-hidden="true"></i></div></dl>
-        <p class="red-escala" id="red-escala"></p>
+        <p class="sr" id="red-escala"></p>
         <!-- (Campamento 69) Lo que espera: los próximos bloques que tu nodo ya tiene armados, como cubos que se van llenando. -->
         <div class="red-cola" id="red-cola" hidden>
-          <p class="red-k">Lo que espera</p>
+          <p class="red-k">Bloques en espera</p>
           <ol class="red-cubos" id="red-cubos" aria-hidden="true"></ol>
           <p class="red-escala" id="red-cola-t"></p>
         </div>
       </div>
+    </div>
+    <details id="red-ciclos">
+      <summary>Emisión y próximas fechas</summary>
       <!-- La emisión: un arco de los 21 millones con una muesca por cada halving; sale de la altura (lib.js: emisionRed). -->
       <div class="red-emi" id="red-emi">
         <p class="red-k">La emisión</p>
@@ -618,10 +642,10 @@
         <p class="red-emi-nota" id="red-e-era"></p>
       </div>
       <div class="red-fechas" id="red-fechas">
-        <p class="red-k">Fechas de la red <span class="red-desliza" aria-hidden="true">desliza para ver las tres</span></p>
+        <p class="red-k">Fechas de la red</p>
         <ul class="red-lista" id="red-lista" role="list" aria-label="Fechas de la red"></ul>
       </div>
-    </div>
+    </details>
     <p class="red-hoy" id="red-hoy" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-campanario"/></svg><span id="red-hoy-t"></span></p>
   </section>
   <p class="red vacia" id="red-vacia" hidden data-p="graficos"><b>Pulso de la red.</b> <span id="red-vacia-t"></span></p>

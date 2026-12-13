@@ -8,7 +8,7 @@ import { plazo } from './pintar.js';
 import { abrirRuta } from './ruta.js';
 
 // --------------------------------------------------------------- reportes
-const MESES = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 export const nombreMeta = (m) => (m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`);
 export const semanas = (n) => `${n} ${n === 1 ? 'semana' : 'semanas'}`;
 // La racha cuenta semanas o quincenas según tu ritmo (`R.paso`).
@@ -47,10 +47,19 @@ export function pintarReportes() {
   const mesesConCompra = R.anios.reduce((t, a) => t + a.meses.filter(Boolean).length, 0);
   $('rep-anios').hidden = mesesConCompra < 2;
   const maxMes = Math.max(...R.anios.flatMap((a) => a.meses));
-  $('anios').innerHTML = [...R.anios].reverse().map((a) =>
-    `<div class="anio"><b class="an-y">${a.anio}</b><div class="an-barras" aria-hidden="true">` +
-    a.meses.map((v, i) => `<i class="${v ? '' : 'vacio'}" data-h="${v / maxMes}" title="${MESES[i]}: ${usd(v)}"></i>`).join('') +
-    `</div><p class="an-tot"><span><b>+${satsCorto(a.sats)}</b></span><span>${usd0(a.usd)} · ${a.n} ${a.n === 1 ? 'compra' : 'compras'}</span></p></div>`).join('');
+  const anios = $('anios');
+  // Una actualización del precio no cierra un año que se está leyendo.
+  const abiertos = new Set([...anios.querySelectorAll('details[open]')].map(d=>d.dataset.anio));
+  const foco = anios.contains(document.activeElement) && document.activeElement.closest('details')?.dataset.anio;
+  anios.innerHTML = [...R.anios].reverse().map(a => {
+    const importes = a.meses.map((v,i)=>`<div><dt>${MESES[i]}</dt><dd>${v?usd(v):'—'}</dd></div>`).join('');
+    return `<div class="anio"><b class="an-y">${a.anio}</b><div class="an-barras" aria-hidden="true">` +
+      a.meses.map((v,i)=>`<i class="${v?'':'vacio'}" data-h="${v / maxMes}" data-mes="${MESES[i][0]}" title="${MESES[i]} · ${usd(v)}"></i>`).join('') +
+      `</div><details data-anio="${a.anio}"${abiertos.has(String(a.anio))?' open':''}>
+        <summary><span class="sr">Detalle mensual de ${a.anio}. </span><b>+${satsCorto(a.sats)}</b><span>${usd0(a.usd)} · ${a.n} ${a.n===1?'compra':'compras'}</span></summary>
+        <dl aria-label="Dólares invertidos por mes">${importes}</dl></details></div>`;
+  }).join('');
+  if (foco) anios.querySelector(`details[data-anio="${foco}"] summary`)?.focus({preventScroll:true});
   $('anios').querySelectorAll('[data-h]').forEach((i) => { i.style.height = `${Math.max(Number(i.dataset.h) * 100, 6)}%`; });
 
   // Ventana de 52 semanas desde la primera compra si es más reciente: sin huellas vacías antes de empezar.
