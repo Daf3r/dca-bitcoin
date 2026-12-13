@@ -10580,3 +10580,69 @@ body:has(#proyeccion[open]) #dv-taller * { animation-play-state:paused !importan
   from { opacity:.56; transform:skewX(2deg) scaleY(.96); }
   to { opacity:1; transform:skewX(-4deg); }
 }
+
+/* 193 y 196 · Cartas de luz. Una sola vista montada, incluso en móvil. */
+#dh-fondos {
+  margin-left:auto; min-height:var(--toque); background:var(--s1); color:var(--txt); display:flex; align-items:center;
+  gap:8px; padding:5px 12px; border-radius:15px; border:1px solid var(--marco-galeria); font:620 .87rem/1.2 var(--sans);
+}
+#dh-fondos + #dh-retrato { margin-left:0; }
+#dr-fondos { width:100%; margin:0; min-height:var(--toque); }
+html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
+#d-cartas {
+  width:min(65rem,calc(100vw - 24px)); max-height:calc(100dvh - 24px); padding:clamp(12px,2vw,26px);
+  overscroll-behavior:contain; border:1px solid color-mix(in srgb,var(--txt) 16%,transparent);
+}
+#d-cartas[data-bolsillo] { width:min(47rem,calc(100vw - 24px)); }
+#d-cartas::backdrop { background:#020e19dc; backdrop-filter:none; }
+#d-cartas .dt-cab { flex-wrap:wrap; margin-bottom:14px; }
+#cl-cab { margin:0; font:620 1.4rem/1.1 var(--serif); }
+.cl-mesa { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); align-items:center; gap:clamp(15px,2vw,28px); }
+[data-bolsillo] .cl-mesa { grid-template-columns:minmax(0,.9fr) minmax(0,1fr); }
+#cl-arte { border-radius:15px; aspect-ratio:16/9; overflow:hidden; background:#102538; width:100%; margin:auto; }
+[data-bolsillo] #cl-arte { aspect-ratio:1/2; max-width:min(18rem,32dvh); }
+#cl-arte > svg { width:100%; height:100%; display:block; }
+#cl-arte svg svg { width:revert; height:revert; }
+#cl-arte .luna-sombra { fill:#aac6ff; opacity:.16; }
+#cl-arte .astro { fill:#fff4d9; }
+#cl-arte .luna-mares { fill:#2e4c76; opacity:.27; }
+#cl-titulo { font:600 clamp(1.3rem,2.3vw,2rem)/1.1 var(--serif); margin:0 0 14px; text-wrap:balance; }
+#cl-luces,#cl-formato { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:14px; }
+#cl-luces svg { display:block; width:100%; border-radius:8px; margin-bottom:4px; max-height:54px; }
+#cl-luces button,#cl-formato button {
+  border-radius:13px; background:var(--s2); color:var(--txt); font-size:.87rem; font-weight:620;
+  border:2px solid transparent; padding:4px; min-height:var(--toque); overflow-wrap:anywhere;
+}
+#cl-luces [aria-pressed="true"] { border-color:var(--naranja-txt); }
+#cl-formato { grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; padding:3px; background:var(--s2); border-radius:16px; }
+#cl-formato [aria-pressed="true"] { background:var(--txt); color:var(--fondo); }
+#cl-guardar { width:100%; font-weight:690; border-radius:24px; min-height:var(--toque); border:0; padding:8px; background:#ff983d; color:#231405; }
+#cl-guardar[aria-busy] { cursor:progress; }
+#cl-aviso { margin:7px 0 0; font-size:.87rem; text-align:center; }
+@media(max-width:760px) {
+  .dh-galeria-cab { display:grid; grid-template-columns:1fr 1fr 1.15fr; gap:6px; }
+  #dh-galeria-t { grid-column:1/-1; margin-bottom:6px; }
+  .dh-galeria-cab :is(#dh-fondos,#dh-cert,#dh-retrato) {
+    margin:0; align-self:stretch; display:flex; justify-content:center; align-items:center; flex-wrap:wrap;
+    gap:3px; padding:6px 2px; font-size:.81rem; min-width:0; overflow-wrap:anywhere;
+  }
+  #dh-fondos span,#dh-retrato span,#dh-cert > span { display:block; width:100%; text-align:center; margin:0; }
+  #dh-cert .dh-cert-largo { display:none; }
+  #dh-retrato i { width:22px; }
+  #d-cartas .cl-mesa { grid-template-columns:minmax(0,1fr); gap:12px; }
+  #d-cartas { max-width:30rem; }
+  #cl-titulo { text-align:center; margin-bottom:9px; }
+  [data-bolsillo] #cl-arte { max-width:min(39%,20dvh); }
+  #cl-luces svg { max-height:38px; }
+  #cl-luces,#cl-formato { margin-bottom:9px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero]) #cl-arte .cl-vela { animation:cl-cruzar 14s ease-in-out both; }
+}
+@keyframes cl-cruzar { from { transform:translate(-32px,3px); } 62% { transform:translate(-8px,-1px); } }
+@media(max-width:370px) {
+  [data-bolsillo] #cl-arte { max-width:14dvh; }
+  #cl-luces svg { max-height:28px; }
+  #d-cartas .dt-cab { gap:6px; margin-bottom:8px; }
+  #cl-cab { font-size:1.12rem; }
+}

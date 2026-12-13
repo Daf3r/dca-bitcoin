@@ -578,6 +578,33 @@ retratos.addEventListener('close', () => {
 });
 $('retratos-cerrar').addEventListener('click', () => retratos.close());
 $('dh-retrato').addEventListener('click', abrirRetratos);
+
+// La galería solo pide el exportador al pulsar el botón. El recuerdo
+// aporta la luz y la estación, nunca los textos de los movimientos.
+async function verFondos(boton,indice,dia) {
+  if (boton.hasAttribute('aria-busy') || document.documentElement.hasAttribute('data-discreto')) return;
+  const url=new URL('./cartas-luz.js',import.meta.url);
+  url.search=new URL(import.meta.url).search;
+  boton.setAttribute('aria-busy','true');
+  try {
+    const {cartas}=await import(url.href);
+    if (boton.checkVisibility?.()===false || !boton.getClientRects().length) return;
+    cartas(indice,dia,boton);
+    if (boton.hasAttribute('aria-label')) {
+      (boton.querySelector('span') || boton).textContent=boton.id==='dr-fondos'?'Guardar como fondo':'Fondos';
+      boton.removeAttribute('aria-label');
+    }
+  } catch {
+    const texto=boton.querySelector('span') || boton;
+    texto.textContent='Reintentar';
+    boton.setAttribute('aria-label','Reintentar la carga de fondos');
+  } finally { boton.removeAttribute('aria-busy'); }
+}
+$('dh-fondos').addEventListener('click',e=>verFondos(e.currentTarget,2));
+$('dr-fondos').addEventListener('click',e=>{
+  const luz=luces.querySelector('[aria-pressed="true"]')?.value;
+  verFondos(e.currentTarget,({'6':0,'12':1,'17.6':2,'22':4})[luz] ?? 2,diaRecuerdo.value);
+});
 $('m-retrato').addEventListener('click', abrirRetratos);
 $('pu-retrato').addEventListener('click', abrirRetratos);
 prepararIncursion($('montana'), $('retratos-incursion'), () => {

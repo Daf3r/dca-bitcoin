@@ -324,6 +324,10 @@ c2 = server.connect(); c2.execute("DELETE FROM meta"); c2.commit(); c2.close()
 V = server.VERSION
 r = cl.get("/")
 html = r.get_data(as_text=True)
+check("img-src 'self' blob:" in r.headers["Content-Security-Policy"] and
+      r.headers["Content-Security-Policy"].replace(" blob:", "") == server.CSP and
+      cl.get("/cartas-luz.js").headers["Content-Security-Policy"] == server.CSP,
+      "las cartas permiten blob únicamente en las imágenes del documento principal")
 check(r.headers["Cache-Control"] == "no-store" and f"/app.js?v={V}" in html and f"/styles.css?v={V}" in html and f"/fonts/bricolage.woff2?v={V}" in html, "index con versión y sin caché")
 r = cl.get("/pintar.js")
 t = r.get_data(as_text=True)
