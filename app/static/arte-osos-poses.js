@@ -317,21 +317,18 @@ export function teleferico({ tam = 78 } = {}) {
     sumar(pl, 'ojos-zz', ...ojosCerrados(cara));
     return grupo(quien, pl, x, y, s);
   };
-  const ventana = [[-12.4, -10.6], [12.4, -10.6], [12.4, -1.6], [-12.4, -1.6]];
-  // La cabina por delante: el panel de abajo, los marcos de la ventana y el techo; el colgador, la rueda y el cable, encima.
-  const panel = [[-14, -2.2], [14, -2.2], [13.4, 5.6], [-13.4, 5.6]];
-  const marcos = [[[-14, -11.6], [-12.4, -11.6], [-12.4, -2], [-14, -2]], [[12.4, -11.6], [14, -11.6], [14, -2], [12.4, -2]], [[-0.6, -10.8], [0.6, -10.8], [0.6, -2], [-0.6, -2]]];
-  const techo = [[-15, -11.4], [-10.6, -14.6], [10.6, -14.6], [15, -11.4]];
-  const colgador = [[-0.5, -21.4], [0.5, -21.4], [0.5, -14.4], [-0.5, -14.4]];
-  const rueda = elipse(0, -21.6, 1.6, 1.6, 10);
-  const cable = [[-30, -9.6], [30, -33.6], [30, -32.8], [-30, -8.8]];
-  const caras = [cabeza('mameluco', -7.2, 8.4, 0.78), cabeza('grande', 0.6, 8.8, 0.86), cabeza('chico', 7.6, 8.4, 0.66)];
-  const pts = [...ventana, ...panel, ...techo, ...cable, ...caras.flatMap((c) => c.pts)];
-  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-  const vb = [Math.min(...xs) - 1, Math.min(...ys) - 1, Math.max(...xs) - Math.min(...xs) + 2, Math.max(...ys) - Math.min(...ys) + 2];
-  return `<svg class="oso-ilu oso-pose-teleferico" viewBox="${vb.map(f1).join(' ')}" width="${Math.round((tam * vb[2]) / vb[3])}" height="${tam}" aria-hidden="true" focusable="false">`
-    + `<path class="oso-ventana" d="${d([ventana])}"/>${caras.map((c) => c.svg).join('')}`
-    + `<path class="oso-cabina" d="${d([panel, ...marcos])}"/><path class="oso-techo" d="${d([techo])}"/><path class="oso-cable" d="${d([cable, colgador, rueda])}"/></svg>`;
+  // Agrandar la ventana deja ver a los tres por encima de la barandilla.
+  const caras = [cabeza('mameluco',-11.7,1.3,.75), cabeza('grande',0,2,.94), cabeza('chico',11.8,1,.74)];
+  return `<svg class="oso-ilu oso-pose-teleferico" viewBox="-32 -34 64 44" width="${Math.round(tam*64/44)}" height="${tam}" aria-hidden="true" focusable="false">
+    <path class="tele-sol" d="M-21-14a21 21 0 1 0 42 0 21 21 0 1 0-42 0"/>
+    <path class="tele-cumbres" d="M-32 5l9-16 6 8 8-14L0-6l11-3 5 5 10-15 6 13v10Q7 14-32 5Z"/>
+    <path class="oso-cable" d="M-32-19 32-34v1L-32-18Zm31-6h2v6h-2Zm-1-1a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/>
+    <path class="oso-ventana" d="M-18-18h36V1h-36Z"/>
+    ${caras.map(c=>c.svg).join('')}
+    <path class="oso-cabina" d="M-19-18h2v15h34v-15h2V2q0 5-6 5h-26q-6 0-6-5Z"/>
+    <path class="oso-techo" d="M-20-17q2-5 6-5h28q4 0 6 5Zm-1 14h42v1h-42ZM-14 6h28v2h-28Z"/>
+    <path class="tele-adorno" d="M-16 1h11v1h-11ZM5 1h11v1H5ZM0-1l3 3-3 3-3-3Z"/>
+    </svg>`;
 }
 
 /** La huella de una pata (el sello de los de la cumbre): la almohadilla y cuatro deditos, en un solo trazo. */

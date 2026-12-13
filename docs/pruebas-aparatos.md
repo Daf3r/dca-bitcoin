@@ -28,6 +28,10 @@ En Historia elegir Partitura, escuchar, cambiar de vista y volver. Detener la se
 
 Los antecedentes comunicados antes de esta rama fueron 0.33 s hasta el saldo, 0.11 s de respuesta, 59 fps en la montaña, 60 durante el recorrido, 57 en el peor medio segundo y dos tirones en un móvil de 430 × 873 con densidad 3. En PC se comunicaron 232 fps. Falta repetir el protocolo sobre la revisión de este lote para atribuirle resultados. Un único valor no permite comparar consumo de batería, cambios de motor o el efecto de una frecuencia variable.
 
+### Resultados comunicados de la sexta
+
+Con la misma revisión de archivos, las mediciones comunicadas fueron 59 fps en iPhone, Pixel 9 y Panasonic, y 240 fps en el PC. En el iPhone con ahorro se observó una pasada a 25 fps con 30 Hz de reposo, 21 fps en el peor medio segundo y 11 pausas de más de 50 ms. Al volver al modo normal se comunicaron 59 fps. Son observaciones previas, sin una serie de pasadas emparejadas. No atribuirlas a la [octava expedición](octava-expedicion.md).
+
 ## 145 · Ahorro de batería y continuidad
 
 1. Usar el mismo móvil, libro de muestra, brillo, motor y efectos. Registrar por separado la app instalada y la pestaña. En el entorno de prueba elegir las fechas y horas de [las tres escenas](quinta-expedicion.md#animaciones-del-valle). Mantener la misma escena en cada par.

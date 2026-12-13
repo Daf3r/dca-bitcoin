@@ -110,6 +110,11 @@
     new IntersectionObserver((entradas) => {
       if (entradas.at(-1).isIntersecting) delete raiz.dataset.escenaFuera; else raiz.dataset.escenaFuera = '1';
     }, {rootMargin:margen}).observe(escena);
+    // El Diario y la galería tienen pequeñas animaciones que solo viven a la vista.
+    const ilustraciones = new IntersectionObserver(entradas => {
+      for (const e of entradas) e.target.toggleAttribute('data-visible', e.isIntersecting);
+    });
+    for (const panel of document.querySelectorAll('#dia-grabado,#dh-objeto,#dh-peli')) ilustraciones.observe(panel);
     // Entrada única por tarjeta. El contenido sigue visible sin JavaScript.
     const tarjetas = new IntersectionObserver((entradas) => {
       for (const { target, isIntersecting } of entradas) {

@@ -32,6 +32,12 @@ try {
       assert.ok(!Object.hasOwn(medida,'motor'));
       assert.ok(!Object.hasOwn(medida,'pausas'));
       assert.match(await p.innerText('#me-fps-n'),/pausas? de más de 50 ms/);
+      assert.ok(!Object.hasOwn(medida,'enEscena'));
+      if(medida.tirones) {
+        const tramos = (await p.innerText('#me-fps-n')).match(/montaña visible hubo (\d+) de (\d+)/);
+        assert.equal(Number(tramos[2]),medida.tirones);
+        assert.ok(Number(tramos[1]) <= medida.tirones);
+      }
       assert.match(await p.innerText('#me-info-t'), /^SVG al empezar/);
       const esperado = [medida.fps_escena,medida.fps,medida.fps_peor].filter(n=>n!=null).map(n=>Math.round(n)+' fps');
       assert.deepEqual(await p.locator('#me-ritmo dd').allTextContents(), esperado);

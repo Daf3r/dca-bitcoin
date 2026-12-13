@@ -24,6 +24,9 @@ try{
     for(let i=0;i<2;i++){
       await boton.press('Enter');
       await p.waitForSelector('#dt-cerrar:focus');
+      assert.equal(await p.locator('#d-tabla').getAttribute('aria-describedby'),'dt-nota');
+      if(i===0) await p.evaluate(()=>{window.primeraFila=document.querySelector('#dt tbody tr')});
+      else assert.ok(await p.evaluate(()=>window.primeraFila!==document.querySelector('#dt tbody tr')));
       const tabla=p.getByRole('table',{name:/compras, ventas y traslados/i});
       assert.deepEqual(await tabla.getByRole('columnheader').allTextContents(),
         ['Fecha','Tipo','Sats','Dólares','Precio de BTC','Hoy / ganancia','Nota','TXID']);
@@ -37,6 +40,8 @@ try{
       await p.keyboard.press('Escape');
       await p.waitForSelector('#l-tabla:focus');
       await p.waitForSelector('#dt tr',{state:'detached'});
+      await p.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
+      assert.equal(await p.locator('#dt-nota').textContent(),'');
     }
     assert.deepEqual(escribir,[]);
     await cerrar();

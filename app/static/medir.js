@@ -155,6 +155,8 @@ function detalleFps(m, v, referencia) {
     : `Ritmo de pantalla a ${m.hz} Hz en reposo${referencia.probable ? '' : ' (estimación incierta)'}`;
   const pausas = referencia.pausas;
   let t = `${reposo}. ${m.tirones} ${m.tirones === 1 ? 'tirón' : 'tirones'} · ${pausas} ${pausas === 1 ? 'pausa' : 'pausas'} de más de 50 ms.`;
+  // El informe copiable conserva sus siete líneas para el comparador sin conexión.
+  if (m.tirones) t += ` Con la montaña visible hubo ${referencia.enEscena} de ${m.tirones}.`;
   if (m.recorrido < m.alto) t += ` La página era corta: solo bajó ${m.recorrido} px.`;
   if (v.limitada) t += ' El reposo ya era lento. Repite la prueba sin ahorro de batería.';
   return t;
@@ -254,7 +256,10 @@ async function empezar() {
   const referencia = referenciaDeRitmo(intervalosDe(reposo, r.nR), recorrido);
   const hz = referencia.hz ?? 60;
   const todo = resumenFotogramas(recorrido, { intervalo: referencia.intervalo });
-  const escena = resumenFotogramas(intervalosDe(tiempos, r.n, (i) => alturas[i - 1] < r.alto), { intervalo: 1000 / hz });
+  const visibles = intervalosDe(tiempos, r.n, i => alturas[i - 1] < r.alto);
+  const escena = resumenFotogramas(visibles, { intervalo: referencia.intervalo });
+  // También cuenta un tirón aislado cuando no hubo dos muestras para calcular fps.
+  const enEscena = escena?.tirones ?? visibles.filter(ms => ms > 1.5 * referencia.intervalo).length;
   if (!todo) { anunciar(''); pintarDialogo('oculta'); abrir(); return; }
   const medida = {
     saldo_ms: carga.saldo_ms, red_ms: carga.red_ms, carga: carga.carga,
@@ -264,7 +269,7 @@ async function empezar() {
   let guardada = true;
   try { await api('/api/medidas', { metodo: 'POST', cuerpo: medida }); } catch (e) { guardada = e.message; }
   anunciar('');
-  pintarDialogo('hecha', medida, guardada, r.motor, referencia);
+  pintarDialogo('hecha', medida, guardada, r.motor, { ...referencia, enEscena });
   abrir();
 }
 

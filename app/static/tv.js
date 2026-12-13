@@ -549,7 +549,7 @@ function recorrerObra(paso) {
 function controlesObra(dentro) {
   const marco = $('tv-marco');
   if (dentro) {
-    marco.insertAdjacentHTML('afterbegin', fondoGaleria());
+    marco.insertAdjacentHTML('afterbegin', fondoGaleria(sala.obra.tipo,true));
     if (sala.obra.tipo === 'partitura') {
       marco.insertAdjacentHTML('beforeend','<div class="tvm-oso" aria-hidden="true">'+osoGaleria('partitura')+'</div>');
     }

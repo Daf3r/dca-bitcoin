@@ -113,6 +113,7 @@
 <link rel="modulepreload" href="/historia.js">
 <link rel="modulepreload" href="/pestanas.js">
 <link rel="modulepreload" href="/diario.js">
+<link rel="modulepreload" href="/arte-editorial.js">
 <link rel="modulepreload" href="/escuchar.js">
 <link rel="modulepreload" href="/capsulas.js">
 <link rel="modulepreload" href="/mensajes.js">
@@ -385,9 +386,9 @@
     <button type="button" class="dia-abrir" id="dia-abrir" aria-expanded="false" aria-controls="dia-grabado dia-cols"><b id="dia-abrir-t">Leer el Diario de hoy</b><span id="dia-abrir-d"></span></button>
     <div class="dia-grabado" id="dia-grabado" role="img" aria-label=""></div>
     <div class="dia-cols" id="dia-cols">
-      <section class="dia-bloque" id="dia-hace-b" aria-labelledby="t-dia-hace"><h3 id="t-dia-hace">Hace un año</h3><p class="dia-tal" id="dia-tal" hidden></p><p id="dia-hace"></p><p class="dia-nota" id="dia-nota" hidden><span id="dia-nota-k"></span> <span class="dia-nota-q" id="dia-nota-q"></span></p></section>
-      <section class="dia-bloque" aria-labelledby="t-dia-cla"><h3 id="t-dia-cla">Clasificados</h3><ul class="dia-clasif" id="dia-clasif"></ul></section>
-      <section class="dia-bloque" aria-labelledby="t-dia-pro"><h3 id="t-dia-pro">Pronóstico de la montaña</h3><p id="dia-pron"></p></section>
+      <section class="dia-bloque" id="dia-hace-b" aria-labelledby="t-dia-hace"><h3 id="t-dia-hace"><svg aria-hidden="true" viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="23" rx="4" fill="#fff0c2"/><path fill="#de613c" d="M3 12V8q0-3 4-3h18q4 0 4 3v4Z"/><path stroke="#e5b354" stroke-width="3" stroke-linecap="round" d="M10 3v5m12-5v5"/><path fill="#2e766c" d="M8 24l5-7 3 4 5-7 5 10Z"/></svg>Hace un año</h3><p class="dia-tal" id="dia-tal" hidden></p><p id="dia-hace"></p><p class="dia-nota" id="dia-nota" hidden><span id="dia-nota-k"></span> <span class="dia-nota-q" id="dia-nota-q"></span></p></section>
+      <section class="dia-bloque" aria-labelledby="t-dia-cla"><h3 id="t-dia-cla"><svg aria-hidden="true" viewBox="0 0 32 32"><path fill="#ed983e" d="M2 8h28v20H2z"/><path fill="#ffdd9e" d="M2 8h28L16 20Z"/><path d="M2 28l12-11h4l12 11Z" fill="#ffd389"/><circle fill="#c64b2f" cx="16" cy="19" r="5"/><path fill="#ffe68c" d="M16 16l2.6 3-2.6 3-2.5-3Z"/></svg>Clasificados</h3><ul class="dia-clasif" id="dia-clasif"></ul></section>
+      <section class="dia-bloque" aria-labelledby="t-dia-pro"><h3 id="t-dia-pro"><svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="11" cy="12" r="8" fill="#ffa635"/><circle cx="11" cy="12" r="5.5" fill="#ffdc73"/><path fill="#a0cecd" d="M8 27a6 6 0 0 1 0-12 9 9 0 0 1 17 2 5 5 0 0 1 0 10Z"/><path fill="#fff4d9" d="M8 24a5 5 0 0 1 0-9 9 9 0 0 1 17 2q5 0 5 6Z"/></svg>Pronóstico de la montaña</h3><p id="dia-pron"></p><div id="dia-tiempo" aria-hidden="true"></div></section>
     </div>
   </section>
 
@@ -836,6 +837,11 @@
         <ul class="dh-anios" id="dh-anios" hidden></ul>
         <div class="dh-obra">
           <div class="dh-lienzo" id="dh-lienzo" role="img" aria-labelledby="dh-desc" tabindex="0"></div>
+          <button type="button" id="dh-taller" aria-haspopup="dialog" hidden>
+            <span id="dh-sello" aria-hidden="true"></span><span id="dh-invitar"></span>
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+          </button>
+          <span id="dh-aviso" role="status"></span>
         </div>
         <div class="dh-controles">
         <div id="dh-ruta" hidden>
@@ -854,10 +860,15 @@
           <button type="button" class="enlace dh-tocar" id="dh-tocar" hidden>Tocar este año</button>
           <div class="dh-pasos" id="dh-pasos" hidden><button type="button" class="dh-paso ant" id="dh-ant" aria-label="Nota anterior"></button><button type="button" class="dh-paso sig" id="dh-sig" aria-label="Nota siguiente"></button></div>
         </div>
+        <span class="sr" id="dh-reproduccion" role="status"></span>
         <p class="dh-detalle" id="dh-detalle" aria-live="polite" aria-atomic="true"></p>
         <div class="dh-acciones">
           <button type="button" class="enlace dh-ver" id="dh-ver" hidden>Ver estas compras</button>
           <button type="button" class="enlace" id="dh-limpiar" hidden>Ver conjunto</button>
+        </div>
+        <div id="dh-extremos" hidden>
+          <button type="button" data-extremo="inicio"></button>
+          <button type="button" data-extremo="fin"></button>
         </div>
         </div>
         <figcaption id="dh-desc" class="sr"></figcaption>
@@ -1806,16 +1817,22 @@
 </dialog>
 
 <dialog id="d-cert" class="d-cert" aria-labelledby="cert-t">
-  <h2 id="cert-t">Certificado de altitud</h2>
+  <h2 class="sr" id="cert-t">Certificado de altitud</h2>
   <div class="cert-lienzo" id="cert-lienzo" role="img" aria-labelledby="cert-desc"></div>
-  <p class="cert-desc" id="cert-desc"></p>
-  <div class="d-bot"><button type="button" id="cert-ok" autofocus>Cerrar</button></div>
+  <div class="cert-lectura" id="cert-texto" hidden>
+    <p id="cert-desc"></p><p id="cert-valores"></p>
+  </div>
+  <div class="d-bot">
+    <button type="button" id="cert-lectura" aria-controls="cert-texto" aria-expanded="false">Leer en texto</button>
+    <button type="button" id="cert-ok" autofocus>Cerrar</button>
+  </div>
 </dialog>
 
 <!-- Comprobante de un movimiento (campamento 18): tocar una fila de la lista abre su ficha en papel. La ven todos; «Editar» (o «Anular»,
      en un traslado) solo quien anota. El papel es claro en los dos temas, como un ticket. -->
 <dialog id="d-comp" class="d-comp" aria-labelledby="cp-t">
   <article class="cp-papel">
+    <div id="cp-arte" aria-hidden="true"></div>
     <header class="cp-cab">
       <p class="cp-marca">Libro DCA · comprobante</p>
       <h2 id="cp-t"></h2>
@@ -1997,7 +2014,7 @@
   </div>
 </dialog>
 <!-- La lista como tabla (solo en pantallas anchas): los mismos movimientos, con los filtros y el orden de ahora. -->
-<dialog id="d-tabla" class="d-tabla" aria-labelledby="dt-t">
+<dialog id="d-tabla" class="d-tabla" aria-labelledby="dt-t" aria-describedby="dt-nota">
   <div class="dt-cab"><h2 id="dt-t" data-libro="Movimientos">Tus movimientos</h2><button type="button" class="cerrar" id="dt-cerrar">Cerrar</button></div>
   <p class="dt-nota" id="dt-nota"></p>
   <div class="dt-caja"><table class="dt" id="dt"></table></div>

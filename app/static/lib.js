@@ -2310,13 +2310,14 @@ export function diario(R, hoy = hoyISO()) {
   ];
   if (sem % 2) clasificados.reverse();
   const epoca = Number(hoy.slice(5, 7)) >= 5 && Number(hoy.slice(5, 7)) <= 10 ? 'lluviosa' : 'seca';
+  const clima = epoca === 'lluviosa' ? 'lluvia' : ['dia','dia','tarde','noche'][sem % 4];
   const pronostico = `${PRONOSTICOS[epoca][sem % 4].replace(/^./, (ch) => ch.toUpperCase())}. Es el clima, no un consejo: la montaña no adivina nada.`;
   const esc = escalaMontana(R.sats);
   const primera = compras[0].fecha;
   // (Campamento 23) Tal día como hoy: el campamento o la etapa a la que el libro llegó un día como hoy, hace uno o más años (el más grande).
   const tal = talDiaComoHoy(R.camino, hoy, primera);
   return { fecha: hoy, edicion: fechaLarga(hoy), numero: Math.max(1, sem - semana(primera) + 1), titular, sub, clase, aviso: AVISO_DIARIO[clase], haceUnAnio: haceAnio, notaAnio: notaDeHaceUnAnio(R.items, hoy),
-    talDia: tal ? { ...tal, texto: textoTalDia(tal) } : null, clasificados, pronostico,
+    talDia: tal ? { ...tal, texto: textoTalDia(tal) } : null, clasificados, pronostico, clima,
     altitud: altitud(R.sats, esc), sats: R.sats, valor: R.valor ?? null };
 }
 export const textoDiario = (d) => `El Diario del Libro, edición del ${d.edicion}. ${d.titular}. ${d.sub}`;

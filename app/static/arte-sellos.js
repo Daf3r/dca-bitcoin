@@ -11,6 +11,7 @@
 //  · Ids de `<defs>` únicos con prefijo `s-`/`c-`: puede haber muchos sellos en la misma página, así que cada uno lleva su propia llave.
 //
 // El lenguaje es el de la montaña: la luz llega de arriba a la derecha, pocas piezas con intención, nada de filtros.
+import { frisoDiploma } from './arte-editorial.js';
 import { entero, etapaConSelloAnterior, nombreHito } from './lib.js';
 
 /** Escapa un texto para meterlo dentro del SVG como texto. */
@@ -139,7 +140,7 @@ function onda(cx, cy, r, amp, n, fase, pasos) {
 
 /** El marco: una banda de ondas trenzadas a lo largo de cada lado (tantas hebras como diga tu racha), con rosetas en las esquinas. */
 function marco(hebras) {
-  const m = 21, amp = 4.6; // el centro de la banda y su media anchura
+  const m = 11, amp = 2.2; // el centro de la banda y su media anchura
   const lados = [[[m + 13, m], [ANCHO - m - 13, m]], [[ANCHO - m, m + 13], [ANCHO - m, ALTO - m - 13]], [[ANCHO - m - 13, ALTO - m], [m + 13, ALTO - m]], [[m, ALTO - m - 13], [m, m + 13]]];
   let d = '', d2 = '';
   for (const [[ax, ay], [bx, by]] of lados) {
@@ -155,11 +156,11 @@ function marco(hebras) {
   }
   let rosas = '';
   for (const [x, y] of [[m, m], [ANCHO - m, m], [ANCHO - m, ALTO - m], [m, ALTO - m]]) {
-    rosas += epitrocoide(x, y, 10, 6, 0.9, 0, 120) + epitrocoide(x, y, 10, 6, 0.9, Math.PI / 6, 120);
+    rosas += epitrocoide(x, y, 6, 6, 0.9, 0, 120) + epitrocoide(x, y, 6, 6, 0.9, Math.PI / 6, 120);
   }
   return `<path class="c-hebra" d="${d}"/><path class="c-hebra c-hebra-b" d="${d2}"/><path class="c-rosa" d="${rosas}"/>`
-    + `<rect class="c-filete" x="${m - 8}" y="${m - 8}" width="${ANCHO - 2 * (m - 8)}" height="${ALTO - 2 * (m - 8)}" rx="4"/>`
-    + `<rect class="c-filete" x="${m + 8}" y="${m + 8}" width="${ANCHO - 2 * (m + 8)}" height="${ALTO - 2 * (m + 8)}" rx="2"/>`;
+    + `<rect class="c-filete" x="${m - 5}" y="${m - 5}" width="${ANCHO - 2 * (m - 5)}" height="${ALTO - 2 * (m - 5)}" rx="4"/>`
+    + `<rect class="c-filete" x="${m + 5}" y="${m + 5}" width="${ANCHO - 2 * (m + 5)}" height="${ALTO - 2 * (m + 5)}" rx="2"/>`;
 }
 
 /** Parte un texto largo en dos líneas por el espacio más cercano a la mitad. */
@@ -176,25 +177,21 @@ export function certificado(d) {
   const alt = Math.max(0, Math.min(1, d.altitud || 0));
   const trenzas = Math.max(1, Math.min(12, Math.round(d.trenzas || 1)));
   const hebras = 2 + Math.min(4, Math.floor(trenzas / 3)); // 2 a 6 hebras en el marco
-  const cx = 240, cy = 180, R = 62 + 58 * alt; // el rosetón crece con tu altitud
+  const cx = 240, cy = 295, R = 23 + 3 * alt; // el rosetón crece con tu altitud
   const pasos = Math.min(400, Math.max(180, lob * 8));
   let s = `<svg class="certificado" viewBox="0 0 ${ANCHO} ${ALTO}" aria-hidden="true" focusable="false"><defs>`
     + '<radialGradient id="c-papel" cx="0.5" cy="0.45" r="0.72"><stop class="c-p0" offset="0"/><stop class="c-p1" offset="0.7"/><stop class="c-p2" offset="1"/></radialGradient>'
-    + `<path id="c-micro" d="M44 37H436Q443 37 443 44V296Q443 303 436 303H44Q37 303 37 296V44Q37 37 44 37Z"/>`
-    + `<clipPath id="c-dentro"><rect x="30" y="30" width="${ANCHO - 60}" height="${ALTO - 60}"/></clipPath>`
-    + '</defs>';
-  s += `<rect class="c-papel" x="0" y="0" width="${ANCHO}" height="${ALTO}" rx="10"/>`;
-  s += marco(hebras);
-  // El microtexto que rodea el campo, como en los billetes (decoración: los lectores leen la descripción del diálogo).
-  s += `<text class="c-micro"><textPath href="#c-micro">${'LIBRO DCA · ALTITUD · '.repeat(40)}</textPath></text>`;
-
+    + '<clipPath id="c-cielo"><rect x="6" y="8" width="348" height="94" rx="5"/></clipPath></defs>';
+  s += `<rect class="c-papel" width="${ANCHO}" height="${ALTO}" rx="10"/>`;
+  s += marco(hebras) + frisoDiploma();
+  s += '<path fill="#ffc85d" d="M211 94h58l7 8-7 8h-58l-7-8Z"/><text x="240" y="105" class="c-micro" text-anchor="middle">LIBRO DCA</text>';
   // El rosetón: tantos lóbulos como compras (de 3 a 48), su tamaño por tu altitud y una trenza por cada tramo de tu racha.
   let rosa = '', rosaB = '', trenza = '';
   for (let k = 0; k < 3; k++) rosa += epitrocoide(cx, cy, R * 0.98, lob, 1.25, (k / 3) * (TAU / lob), pasos);
   for (let k = 0; k < 2; k++) rosaB += epitrocoide(cx, cy, R * 0.6, lob, 0.85, (k + 0.5) / 2 * (TAU / lob), pasos);
   const nt = Math.min(6, 1 + Math.ceil(trenzas / 2));
   for (let k = 0; k < nt; k++) trenza += onda(cx, cy, R * 1.12, R * 0.045, lob * 2, (k / nt) * TAU, Math.min(400, lob * 16));
-  s += `<g class="c-guilloche" clip-path="url(#c-dentro)"><path class="c-rosa-a" d="${rosa}"/><path class="c-rosa-b" d="${rosaB}"/><path class="c-trenza" d="${trenza}"/>`
+  s += `<g class="c-guilloche"><path class="c-rosa-a" d="${rosa}"/><path class="c-rosa-b" d="${rosaB}"/><path class="c-trenza" d="${trenza}"/>`
     + `<circle class="c-rosa-c" cx="${cx}" cy="${cy}" r="${f1(R * 0.22)}"/></g>`;
 
   // Los textos: el título, a quién, el saldo en letras (una o dos líneas, el tamaño baja con el largo) y la cifra.
@@ -205,31 +202,31 @@ export function certificado(d) {
   const unidades = (t) => [...t].reduce((a, ch) => a + (ch.codePointAt(0) > 0x2fff ? 2 : 1), 0); // un emoji mide como dos letras
   const enMontana = d.montana ? `En la montaña «${d.montana}»` : '';
   const juntos = enMontana && unidades(`${enMontana}, ${pre}`) * 10.5 * 0.46 <= 380;
-  s += '<text class="c-titulo" x="240" y="78" text-anchor="middle">Certificado de altitud</text>'
-    + '<path class="c-regla" d="M168 92H226M254 92H312M240 87l4 5l-4 5l-4 -5Z"/>'
-    + (enMontana && !juntos ? `<text class="c-pre c-montana" x="240" y="104" text-anchor="middle">${esc(enMontana)},</text>` : '')
-    + `<text class="c-pre" x="240" y="${enMontana && !juntos ? 117 : 114}" text-anchor="middle">${esc(juntos ? `${enMontana}, ${pre.charAt(0).toLowerCase()}${pre.slice(1)}` : enMontana ? pre.charAt(0).toLowerCase() + pre.slice(1) : pre)}</text>`
-    + `<text class="c-nombre" x="240" y="140" text-anchor="middle">${nombre}</text>`
-    + '<text class="c-pre" x="240" y="162" text-anchor="middle">ha subido, compra a compra, hasta</text>';
+  s += '<text class="c-titulo" x="240" y="137" text-anchor="middle">Certificado de altitud</text>'
+    + '<path class="c-regla" d="M47 129H84M396 129H433M58 125l4 4-4 4-4-4Zm364 0 4 4-4 4-4-4Z"/>'
+    + (enMontana && !juntos ? `<text class="c-pre c-montana" data-ancho="412" x="240" y="151" text-anchor="middle">${esc(enMontana)},</text>` : '')
+    + `<text class="c-pre" data-ancho="412" x="240" y="${enMontana && !juntos ? 164 : 156}" text-anchor="middle">${esc(juntos ? `${enMontana}, ${pre.charAt(0).toLowerCase()}${pre.slice(1)}` : enMontana ? pre.charAt(0).toLowerCase() + pre.slice(1) : pre)}</text>`
+    + `<text class="c-nombre" data-ancho="388" x="240" y="185" text-anchor="middle">${nombre}</text>`
+    + '<text class="c-pre" x="240" y="201" text-anchor="middle">ha alcanzado una altitud de</text>';
   const letras = String(d.letras ?? '');
   const ancho = (t, fs) => t.length * fs * 0.5; // Fraunces mide unos 0.5 em por letra
-  let lineas = [letras], fs = 20;
-  if (ancho(letras, fs) > 360) { lineas = partir(letras); fs = Math.max(11, Math.min(18, 360 / (Math.max(...lineas.map((l) => l.length)) * 0.5))); }
-  const y0 = lineas.length === 1 ? 194 : 186;
-  lineas.forEach((l, k) => { s += `<text class="c-letras" x="240" y="${f1(y0 + k * fs * 1.2)}" text-anchor="middle" font-size="${f1(fs)}">${esc(l)}</text>`; });
-  const yC = y0 + (lineas.length - 1) * fs * 1.2 + 22;
-  s += `<text class="c-cifra" x="240" y="${f1(yC)}" text-anchor="middle">${esc(entero(d.sats ?? 0))} sats · ${esc(d.btc)} BTC</text>`;
+  let lineas = [letras], fs = 16;
+  if (ancho(letras, fs) > 360) { lineas = partir(letras); fs = Math.max(10, Math.min(14, 360 / (Math.max(...lineas.map((l) => l.length)) * 0.5))); }
+  const y0 = lineas.length === 1 ? 227 : 219;
+  lineas.forEach((l, k) => { s += `<text class="c-letras" data-ancho="392" x="240" y="${f1(y0 + k * fs * 1.2)}" text-anchor="middle" font-size="${f1(fs)}">${esc(l)}</text>`; });
+  const yC = 260;
+  s += `<text class="c-cifra" data-ancho="382" x="240" y="${f1(yC)}" text-anchor="middle">${esc(entero(d.sats ?? 0))} sats · ${esc(d.btc)} BTC</text>`;
 
   // Abajo: la fecha a la izquierda, la constancia a la derecha y, al centro, el sello de lacre de tu última etapa.
-  const pie = 266;
-  s += `<path class="c-linea" d="M70 ${pie}H178M302 ${pie}H410"/>`
-    + `<text class="c-dato" x="124" y="${pie - 6}" text-anchor="middle">${esc(d.fecha)}</text>`
-    + `<text class="c-rotulo" x="124" y="${pie + 12}" text-anchor="middle">FECHA</text>`
-    + `<text class="c-dato" x="356" y="${pie - 6}" text-anchor="middle">${esc(entero(d.nCompras ?? 0))} ${d.nCompras === 1 ? 'compra' : 'compras'}${d.racha > 1 ? ` · racha de ${esc(d.racha)}` : ''}</text>`
-    + `<text class="c-rotulo" x="356" y="${pie + 12}" text-anchor="middle">CONSTANCIA</text>`;
+  const pie = 293;
+  s += `<path class="c-linea" d="M42 ${pie}H182M298 ${pie}H438"/>`
+    + `<text class="c-dato" x="112" y="${pie - 6}" text-anchor="middle">${esc(d.fecha)}</text>`
+    + `<text class="c-rotulo" x="112" y="${pie + 12}" text-anchor="middle">FECHA</text>`
+    + `<text class="c-dato" data-ancho="162" x="368" y="${pie - 6}" text-anchor="middle">${esc(entero(d.nCompras ?? 0))} ${d.nCompras === 1 ? 'compra' : 'compras'}${d.racha > 1 ? ` · racha de ${esc(d.racha)}` : ''}</text>`
+    + `<text class="c-rotulo" x="368" y="${pie + 12}" text-anchor="middle">CONSTANCIA</text>`;
   const etapa = etapaConSelloAnterior(d.sats ?? 0); // el lacre de la última etapa con sello (las intermedias no llevan: campamento 21)
-  const sel = sello('cert', etapa ? nombreHito(etapa) : null, { clase: ' c-sello' });
-  s += `<g transform="translate(206 ${pie - 40}) rotate(-8 34 34) scale(0.68)">${sel.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`;
+  const sel = sello('cert', etapa ? nombreHito(etapa) : null, { clase: ' c-sello', oso: etapa === 1e8 });
+  s += `<g transform="translate(215 270) rotate(-8 25 25) scale(0.5)">${sel.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`;
   return `${s}</svg>`;
 }
 
@@ -280,11 +277,17 @@ export function selloSemana(s, { grande = false, nuevo = false } = {}) {
     + '<circle class="ss-aro" cx="32" cy="32" r="29"/><circle class="ss-aro2" cx="32" cy="32" r="21.6"/>'
     + '<circle class="ss-eco" cx="32.7" cy="31.4" r="29"/>'
     + `<text class="ss-micro"><textPath href="#${k}-c" textLength="146" lengthAdjust="spacing">${esc(micro)}</textPath></text>`
-    // La montañita (contorno, con la nieve de la cumbre), el sendero punteado y tu punto a la altura de esa semana.
-    + `<path class="ss-monte" d="M16.4 43L28.2 22.4L34.2 32.2L38.8 26.2L48 43Z"/><path class="ss-nieve" d="M24.8 28.3L28.2 22.4L31.6 28L29.6 26.9L27.4 29Z"/>`
+    // Miniatura de la semana. La tinta del marco y el cielo varían con la estación.
+    + '<circle class="ss-aire" cx="32" cy="32" r="21"/>'
+    + '<circle class="ss-sol" cx="38" cy="22" r="6.5"/>'
+    + '<path class="ss-lejos" d="M12 33l8-7 10 10 10-7 8 4 4-3-2 12H14Z"/>'
+    + '<path class="ss-monte" d="M14 42l8-11 6-11 6 10 6-5 10 17Z"/>'
+    + '<path class="ss-vertiente" d="M14 42l8-11 6-11-1 9-4 4 2 2-4 7Zm20-12 6-5 10 17-11-9-5 4Z"/>'
+    + '<path class="ss-nieve" d="m22 31 6-11 6 10-5-3-2 3-1-3Zm12-1 6-5 5 9-6-5-1 2Z"/>'
+    + '<path class="ss-pinar" d="M14 41l3-9 4 10H15Zm27 1 3-8 2 3 1-6 4 10-2 2Z"/>'
     + `<path class="ss-senda" d="${lin(SENDA)}"/><circle class="ss-yo" cx="${f1(px)}" cy="${f1(py)}" r="1.9"/>`
     + `<text class="ss-num" x="32" y="50.8" text-anchor="middle">N.º ${esc(num)}</text>`;
-  if (s.extra) o += '<path class="ss-extra" d="M32 11.2Q32.5 13.1 34.4 13.6Q32.5 14.1 32 16Q31.5 14.1 29.6 13.6Q31.5 13.1 32 11.2Z"/>';
+  if (s.extra) o += '<path class="ss-extra" d="M29 11q1 4 5 5-4 1-5 5-1-4-5-5 4-1 5-5Z"/>';
   o += '</g>';
   // El golpe al estamparse (solo se ve en la tarjeta del sello nuevo).
   if (nuevo) o += '<circle class="ss-golpe" cx="32" cy="32" r="29"/>';
