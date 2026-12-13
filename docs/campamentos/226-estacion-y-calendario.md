@@ -1,6 +1,6 @@
 # La estación y el calendario
 
-Los siete [campamentos 219 a 225](219-decimotercera-expedicion.md) dieron pie a cinco más durante el recorrido con el libro de muestra.
+Los siete [campamentos 219 a 225](219-decimotercera-expedicion.md) dieron pie a seis más durante el recorrido con el libro de muestra.
 
 | Campamento | Qué se comprueba | Estado |
 | --- | --- | --- |
@@ -9,6 +9,7 @@ Los siete [campamentos 219 a 225](219-decimotercera-expedicion.md) dieron pie a 
 | 228 · El tren de carga | Comparar la ocupación y las comisiones, calcular los sats sin perder las unidades | Probado de 320 a 1,920 px |
 | 229 · El día del hito | El halving y el millón en la plaza con sus propias señales y movimiento regulable | Probado con cuatro tamaños, teclado y tres niveles de efectos |
 | 230 · La misma noche en todo el valle | La luna, los eclipses y las Gemínidas en las cuatro paradas del pueblo | Probado de 320 a 1,440 px |
+| 231 · Mientras visitas el pueblo | Evitar el trabajo del paisaje de fondo y conservar el movimiento de la plaza | Medido en Chromium y probado en SVG y WebGL por software |
 
 ## 226 · El retiro completo
 
@@ -108,3 +109,26 @@ El cambio de media hora actualiza solo la luna mientras se conserve la escena. E
 - `node tests/cielo_pueblo.mjs` recorre las cuatro calles a 320, 390, 768 y 1,440 px. Cubre los cambios de estación, el eclipse, la madrugada del 15, la separación de las aspas, el foco de las luces y los modos de movimiento y privacidad.
 - `node tests/pulso_valle.mjs` compara la fase en el andén y la montaña. Cambia de fecha sin salir de la misma media hora y comprueba el comienzo del ocaso.
 - `CAPTURAS=/tmp/portafolio VISTA=04 node tests/portafolio.mjs` obtiene el Observatorio completo a 2,800 × 2,220 px y comprueba que la última línea cabe en la hoja.
+
+## 231 · Mientras visitas el pueblo
+
+Con la plaza abierta seguían corriendo las animaciones de la montaña que se ve al fondo. Al entrar al pueblo se pone en pausa la animación CSS de la montaña, del lago y del animal de acceso a Fauna. Los dos últimos tienen su propia capa fuera de la montaña. La sierra WebGL conserva el lienzo, las texturas y la posición del reloj. Si cambia la hora, el clima o el tren se actualiza la imagen, sin volver a arrancar el bucle hasta que se cierra el pueblo. La fuente, los habitantes, los vagones y las estelas de la calle siguen en movimiento.
+
+En una ida rápida al mercado se podía repetir la llegada del tren. Al dejarlo en el límite exacto del túnel, Chromium devolvía un avance de `0.5999999999999999`. Se deja el convoy un milisegundo dentro del túnel. La vuelta conserva el viaje y el saludo.
+
+### Medición local
+
+`node tests/diagnostico_pueblo.mjs` abre la plaza con el libro de ejemplo y el motor SVG. Espera a que terminen las entradas, mide dos veces durante 3.2 s por estado y muestra también el percentil 90 del intervalo entre cuadros. La primera y la última pasada aplican la pausa. Las dos intermedias dejan correr el fondo para comparar el mismo dibujo, día y tamaño de pantalla.
+
+| Ventana de Chromium y densidad | Animaciones activas en el fondo | Animaciones de la plaza | Sin pausa, fps | Con pausa, fps |
+| --- | ---: | ---: | ---: | ---: |
+| 430 × 873 a ×3, noche | 58 → 0 | 13 | 59.7 y 55.7 | 60 y 59.1 |
+| 1,440 × 966 a ×1, ocaso | 52 → 0 | 11 | 8.1 y 8.4 | 29.7 y 29.2 |
+| 1,440 × 966 a ×3, noche | 60 → 0 | 13 | 9.8 y 9.4 | 37.7 y 34.2 |
+
+La diferencia se aprecia mejor en el escritorio emulado. En el teléfono emulado se sostiene el ritmo de la pantalla con menos animaciones de fondo. El banco cuenta los fotogramas que solicita el navegador. No mide el consumo de batería.
+
+Prueba de laboratorio con dos núcleos y renderizado por software. Los resultados cambian con el equipo y la carga del sistema. La resolución se simula. Queda pendiente repetir en aparatos físicos, en particular con ahorro de batería.
+
+- `node tests/travesia_estacion.mjs` comprueba seis tamaños entre 320 y 2,560 px, el paso por el mercado, la lluvia, las preferencias de efectos y el regreso a la montaña.
+- `PIXI=1 node tests/travesia_estacion.mjs` verifica el mismo recorrido con WebGL por software. Se comprueban el reloj detenido de la sierra, el avance de la fuente y el regreso del tren al cerrar. Los fps no condicionan la prueba.

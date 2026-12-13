@@ -1,7 +1,7 @@
 import { $, S } from './estado.js';
 import { alCambiarVoces, callar, leer, vozEspanol } from './escuchar.js';
 import { mesesDelLibro } from './lib.js';
-import { trenEnPlaza } from './motor.js';
+import { puebloEnPrimerPlano, trenEnPlaza } from './motor.js';
 import { dibujarLunaDelValle } from './montana.js';
 import { conAmbiente } from './movimiento.js';
 import { calle, repartoDelDia } from './arte-paseo.js';
@@ -248,6 +248,7 @@ export function abrirPueblo() {
   elegir();
   visitar(0);
   ventana.showModal();
+  puebloEnPrimerPlano(true);
   reloj.observe(html, { attributeFilter: ['data-media-hora', 'data-cielo', 'data-suelo', 'data-lluvia', 'data-tarde', 'data-flor', 'data-luces', 'data-turno', 'data-navidad'] });
 }
 
@@ -271,6 +272,7 @@ ventana.addEventListener('close', () => {
   detenerGuia();
   reloj.disconnect();
   trenEnPlaza(false);
+  puebloEnPrimerPlano(false);
   delete paisaje.dataset.luces;
   delete paisaje.dataset.alumbrado;
   paisaje.replaceChildren();

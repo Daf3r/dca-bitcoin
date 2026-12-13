@@ -8758,6 +8758,12 @@ html[data-tv] #m-pueblo { display: none; }
 [data-teja="pino"] { --pu-teja: #15736b; }
 #montana[data-pared] .v-hogar { fill: color-mix(in oklab, var(--pu-pared) var(--v-luz), var(--monte)); }
 #montana[data-teja] .v-hogar-cubierta { fill: color-mix(in oklab, var(--pu-teja) var(--v-luz), var(--monte)); }
+/* 231 · La visita ocurre en primer plano. El SVG de la montaña conserva
+   la posición de sus habitantes hasta salir, también al cambiar de calle. */
+#montana[data-en-pueblo] *, #montana[data-en-pueblo] *::before, #montana[data-en-pueblo] *::after,
+#montana[data-en-pueblo] ~ :is(#m-laguna, #m-fauna) * {
+  animation-play-state: paused !important;
+}
 #d-pueblo { padding: 0; width: min(38rem, calc(100vw - 22px)); max-height: 94dvh; overflow: hidden; }
 #d-pueblo[open] { display: flex; flex-direction: column; }
 #d-pueblo::backdrop { backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2); }

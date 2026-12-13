@@ -1,6 +1,6 @@
 # Decimotercera expedición
 
-La expedición retoma tres propuestas de [Pulso del valle](../pulso-del-valle.md) y cuatro de la [duodécima](../duodecima-expedicion.md). Las pruebas locales usan cuentas y compras de ejemplo. El recorrido continúa en [los campamentos 226 a 230](226-estacion-y-calendario.md).
+La expedición retoma tres propuestas de [Pulso del valle](../pulso-del-valle.md) y cuatro de la [duodécima](../duodecima-expedicion.md). Las pruebas locales usan cuentas y compras de ejemplo. El recorrido continúa en [los campamentos 226 a 231](226-estacion-y-calendario.md).
 
 | Campamento | Alcance | Estado |
 | --- | --- | --- |

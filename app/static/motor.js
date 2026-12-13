@@ -146,7 +146,9 @@ function sincronizar() {
     // Conserva las capas SVG hasta tener un fotograma válido de esta vista.
     if (motor.renderer.gl.isContextLost()) { perdido(); return; }
     host.dataset.motor = 'pixi';
-    if (!siguiente) siguiente = requestAnimationFrame(avanzar);
+    // Las variaciones del cielo, los efectos y la llegada del tren pintan
+    // su cuadro también en segundo plano. El bucle espera al salir del pueblo.
+    if (!siguiente && !host.hasAttribute('data-en-pueblo')) siguiente = requestAnimationFrame(avanzar);
   } catch (e) { respaldo(e); }
 }
 
@@ -173,6 +175,15 @@ export function puntoDelTren() {
   return { x: tunel * .5, y: via - 7 * k };
 }
 
+// 231 · Conservar el reloj, el lienzo y las texturas durante la visita.
+// La plaza mantiene su propio movimiento. Al cerrar vuelve el único bucle.
+export function puebloEnPrimerPlano(abierto) {
+  if (!vista) return;
+  vista.host.toggleAttribute('data-en-pueblo', abierto);
+  if (abierto) parar();
+  else if (motor && !siguiente && visible()) siguiente = requestAnimationFrame(avanzar);
+}
+
 // 222 · La estación y el paisaje se reparten el mismo tren. Al entrar
 // se toma el punto del trayecto y al salir se deja el convoy en el túnel.
 // El resto del valle no cambia de reloj. No se programa otro bucle.
@@ -183,7 +194,9 @@ export function trenEnPlaza(enPlaza) {
   const anim = host.querySelector('.via-convoy')?.getAnimations().find(a => a.animationName === 'via-tren');
   const t = anim?.effect.getComputedTiming();
   const avance = motor?.escena?.avance() ?? (t ? Math.min(1,t.progress/.6) : null);
-  if (!enPlaza && t) anim.currentTime += (.6-t.progress)*t.duration;
+  // Un milisegundo dentro del túnel. Al pausar justo en el límite, el
+  // navegador puede devolver 0.5999999999999999 y simular otra llegada.
+  if (!enPlaza && t) anim.currentTime += (.6 - t.progress) * t.duration + 1;
   host.toggleAttribute('data-tren-plaza', enPlaza);
   if (motor) sincronizar();
   return avance;

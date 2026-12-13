@@ -19,7 +19,7 @@ try{
           const response=await r.fetch(),js=await response.text();
           const antes='if (tren.visible && vagones.frame.width';
           assert.ok(js.includes(antes));
-          await r.fulfill({response,body:js.replace(antes,'window.__via={tren,humo};'+antes)});
+          await r.fulfill({response,body:js.replace(antes,'window.__via={tren,humo,t};'+antes)});
         });
       }
       const plaza=p.locator('#pu-paisaje');
@@ -61,7 +61,24 @@ try{
       }
       await p.evaluate(()=>document.dispatchEvent(new Event('libro:salida-tren')));
       await enAnden();
-      if(width===390||gl)await plaza.locator('.pu-vagon').evaluate(el=>el.getAnimations()[0].finished);
+      if(width===390||gl){
+        // 231 · El paisaje de la portada conserva el cuadro que se ve detrás.
+        // La fuente y el tren de la plaza sí deben avanzar.
+        const muestra=await p.evaluate(async()=>{
+          const capas=document.querySelectorAll('#montana, #m-laguna, #m-fauna');
+          const ambiente=[...capas].flatMap(e=>e.getAnimations({subtree:true}))
+            .filter(a=>a.effect.getTiming().iterations===Infinity);
+          const fuente=document.querySelector('.pu-fuente').getAnimations()[0];
+          const antes=fuente.currentTime, reloj=window.__via?.t;
+          for(let i=0;i<6;i++)await new Promise(requestAnimationFrame);
+          return {total:ambiente.length, corren:ambiente.filter(a=>a.playState==='running').length,
+            fuente:fuente.currentTime>antes, detenido:window.__via?.t===reloj};
+        });
+        assert.ok(muestra.total>0 && muestra.fuente,'el movimiento de la plaza continúa');
+        assert.equal(muestra.corren,0,'animaciones de fondo mientras se recorre el pueblo');
+        if(gl)assert.ok(muestra.detenido,'la sierra no avanza detrás del pueblo');
+        await plaza.locator('.pu-vagon').evaluate(el=>el.getAnimations()[0].finished);
+      }
       await fin();
       const libres=await plaza.evaluate(el=>{
         const v=el.querySelector('.pu-maquinista').getBoundingClientRect();
@@ -103,6 +120,11 @@ try{
         assert.ok(await plaza.locator('.pu-vagon').evaluate(v=>v.getAnimations().every(a=>a.effect.getComputedTiming().progress===1)),'sin repetir la llegada al activar efectos');
       }
       await volver();
+      if(width===390||gl){
+        await p.waitForFunction(()=>document.querySelector('#montana').getAnimations({subtree:true}).some(a=>
+          a.effect.getTiming().iterations===Infinity && a.playState==='running' && a.animationName!=='via-tren'));
+        if(gl)await p.waitForFunction(t=>window.__via.t>t,await p.evaluate(()=>window.__via.t));
+      }
       if(efectos==='todos'){
         if(gl)await p.waitForFunction(()=>!window.__via.tren.visible);
         else{
