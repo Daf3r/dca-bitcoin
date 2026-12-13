@@ -11773,10 +11773,10 @@ try {
         await ir(sn.p, 'graficos');
         await sn.p.waitForSelector('#rep-anios:not([hidden])', { timeout: 20_000 });
         await sn.p.waitForSelector('#vistas:not([hidden])', { timeout: 20_000 });
-        // Las animaciones de entrada de las dos columnas tienen desfases distintos.
-        // sinTransiciones espera las transiciones CSS, pero no esos fotogramas clave.
-        await sn.p.waitForSelector('#principal:not(.entra):not([data-entra])');
+        // La tarjeta entra al cruzar el umbral de visibilidad. «pagina-llega»
+        // desplaza 10 px incluso después de acabar la entrada de la pestaña.
         await sinTransiciones(sn.p);
+        await sn.p.waitForSelector('#principal:not(.entra):not([data-entra]) #rep-anios:not([data-aparece])');
         const sr = await sn.p.evaluate(() => { const a = document.getElementById('rep-anios'), r = document.getElementById('red'); return { anios: a.parentElement.className, visto: a.checkVisibility(), red: r.checkVisibility(), arriba: Math.abs(a.getBoundingClientRect().top - document.getElementById('vistas').getBoundingClientRect().top) <= 2 }; });
         eq(sr, { anios: 'col-lateral', visto: true, red: false, arriba: true }, '71·gráficos 1440 sin nodo: «Año por año» sigue en la columna derecha, a la altura de las vistas');
         await sn.ctx.close();
