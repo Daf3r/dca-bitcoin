@@ -308,6 +308,14 @@ function iglesiaDePlaza() {
   </g>`;
 }
 
+// Un cambio de vecino no debe reiniciar las estelas, el tren ni la fuente.
+export function vecinoDeCalle(i,oficio,fase) {
+  return [oficioPlaza,puesto,patio,juntoAlBuzon][i](oficio,fase);
+}
+function elenco(i,oficio,fase) {
+  return `<g class="pu-relevo">${vecinoDeCalle(i,oficio,fase)}</g>`;
+}
+
 function plaza(vista) {
   const {turno,carga,oficio,fase} = vista;
   const lluvia = document.documentElement.matches('[data-lluvia][data-tarde]');
@@ -330,7 +338,7 @@ function plaza(vista) {
       <path d="M106 116C82 84 65 107 67 151M106 116C129 86 144 105 145 153M106 115V96"/>
       <path class="pu-chorro" d="M50 159l-3-4m14 4l2-5m81 7l-3-7m12 4l4-6"/>
     </g>
-    ${oficioPlaza(oficio,fase)}
+    ${elenco(0,oficio,fase)}
     ${puestoDeFiesta(vista)}
     ${turno==='entrega' ? `<g transform="translate(185 198)"><g class="pu-entrega">${panadero(false)}</g>
       <g class="pu-canasta"><ellipse fill="#592f31" opacity=".3" cx="26" rx="12" ry="2"/>
@@ -371,7 +379,7 @@ function mercado({turno,oficio,fase}) {
       <path fill="#ffe4a0" d="${repetir(5,j=>`M${-5+j*25} 20h12q-5 9-12 0Z`)}"/>
     </g>`).join('')}</g>
     ${adornosDeCalle(1,fase)}
-    ${puesto(oficio)}
+    ${elenco(1,oficio,fase)}
     <g transform="translate(22 132)">
       <ellipse cx="37" cy="50" rx="43" ry="3.7" fill="#5d3433" opacity=".24"/>
       <path fill="#954d34" d="M0 14H74V50H0Z"/>
@@ -424,7 +432,7 @@ function escuela({oficio,fase}) {
     <path fill="#ec8863" d="M292 219l4-9h21l-1 9Z"/><path fill="#69afb4" d="M289 196h9l-4 10h-12Zm18-13h15l-1 9h-18Z"/>
     <path d="M313 163q10-16 15-8 5 3 0 8Z" fill="#ffcf64"/>
     ${adornosDeCalle(2,fase)}
-    ${patio(oficio)}${oso(125,124,84,'lee')}`;
+    ${elenco(2,oficio,fase)}${oso(125,124,84,'lee')}`;
 }
 
 function mascota(cual) {
@@ -468,7 +476,7 @@ function hogar({o,crece,familia,oficio,fase}) {
     ${familia?'<path fill="#8d302d" d="M162 137Q149 129 162 125Q174 128 162 137Z"/><path fill="#ffcb4e" d="M197 137Q182 129 197 125Q211 128 197 137Z"/>':''}
     </g>
     ${adornosDeCalle(3,fase)}
-    ${juntoAlBuzon(oficio)}${mascota(o.amigo)}${oso(259,119,87,'sobre')}`;
+    ${elenco(3,oficio,fase)}${mascota(o.amigo)}${oso(259,119,87,'sobre')}`;
 }
 
 // En el turno de entrega, la canasta y el panadero ocupan el centro.

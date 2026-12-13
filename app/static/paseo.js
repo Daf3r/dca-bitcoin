@@ -6,7 +6,7 @@ import { dibujarLunaDelValle } from './montana.js';
 import { conAmbiente } from './movimiento.js';
 import { detalleNavideno, escenaNavidena } from './arte-navidad.js';
 import { oficioDeCalle, relatoDeOficio } from './arte-oficios.js';
-import { calle, repartoDelDia } from './arte-paseo.js';
+import { calle, repartoDelDia, vecinoDeCalle } from './arte-paseo.js';
 import { resumenTiempo } from './tiempo.js';
 import { fiestaDePlaza } from './almanaque.js';
 import { fiestasConfirmadas } from './dias-del-valle.js';
@@ -50,7 +50,7 @@ try {
   }
 } catch { /* el paseo también funciona sin almacenamiento */ }
 
-let escenaActual, lucesElegidas;
+let escenaActual, oficioActual, lucesElegidas;
 // El modo automático comparte el reloj del pueblo. Una elección manual
 // dura hasta el siguiente turno de luz o hasta salir de la sesión.
 function lucesDePlaza() {
@@ -126,15 +126,20 @@ function ilustrar(conservar = false) {
   const hito = indice === 0 ? fiestasConfirmadas(S.red).find(f => f.dia === dia)?.id : '';
   const fase = escenaNavidena(html.dataset.turno,dia.slice(5),html.hasAttribute('data-navidad'));
   const oficio = oficioDeCalle(indice, html.dataset.turno, hora, llueve, fase);
-  const escena = [dia, indice, carga, reparto, hito, oficio, fase, indice === 0 && noche, geminidas, llueve, html.dataset.suelo === 'saltos', html.dataset.flor].join('|');
-  if (conservar && escenaActual === escena) {
+  // En el mercado la cocinera levanta una pupusa del mostrador. En la
+  // plaza, solo durante la entrega, la posición del puesto deja paso al vecino.
+  const sitio = indice===1 ? oficio==='comal' : indice===0 && reparto && Boolean(oficio);
+  const escena = [dia, indice, carga, reparto, hito, sitio, fase, indice === 0 && noche, geminidas, llueve, html.dataset.suelo === 'saltos', html.dataset.flor].join('|');
+  const mismaCalle = conservar && escenaActual === escena;
+  if (mismaCalle) {
     // Otra media hora puede cambiar la fase sin reiniciar el tren ni los gestos.
     if (noche) dibujarLunaDelValle($('pu-fase'));
     if ($('pu-luces')) iluminar($('pu-luces'));
-    return;
+    if (oficioActual === oficio) return;
   }
   escenaActual = escena;
-  prepararEstacion(carga, dia, hora);
+  oficioActual = oficio;
+  if (!mismaCalle) prepararEstacion(carga, dia, hora);
   const acto = indice === 0 ? fiestaDePlaza() : null;
   const relato = detalleNavideno(fase,indice,acto) || relatoDeOficio(oficio);
   let texto = paradas[indice][1];
@@ -152,7 +157,11 @@ function ilustrar(conservar = false) {
   if (hito === 'millon') texto += ' El globo del millón sobrevuela la plaza.';
   if (hito === 'halving') texto += ' Ocho faroles rodean la luna del halving.';
   if (geminidas) texto += ' Las Gemínidas cruzan el cielo.';
-  $('pu-texto').textContent = texto;
+  if ($('pu-texto').textContent !== texto) $('pu-texto').textContent = texto;
+  if (mismaCalle) {
+    paisaje.querySelector('.pu-relevo').innerHTML = vecinoDeCalle(indice,oficio,fase);
+    return;
+  }
   mostrar(opciones, paisaje);
   $('pu-fiestas').hidden = indice !== 0;
   $('pu-retrato').hidden = indice !== 0 || !$('m-retrato').hidden;

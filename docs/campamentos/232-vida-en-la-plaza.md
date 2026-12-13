@@ -62,3 +62,33 @@ El mismo reloj de la portada decide lo que sucede al entrar al pueblo. Las costu
 También hay chocolate junto al café, estrellas de papel en el patio y juguetes en casa. El tren pequeño rueda junto al buzón. El panadero toma la curva por delante de la mesa de la plaza. Otra fiesta puntual puede ocupar el puesto del chocolate. La guía de voz cuenta la escena que se ve y el almanaque conserva las fechas que coinciden.
 
 No se han añadido temporizadores. Los destellos y el juguete obedecen a la pausa del diálogo, el modo ligero, la discreción, la preferencia de movimiento reducido y los niveles de efectos. La decoración completa sigue dibujada cuando no hay movimiento.
+
+## 236 · Una prueba con el pueblo abierto
+
+Al irse el guitarrista bajo las Gemínidas, la nueva calle se reconstruía entera. La prueba del cielo lo detectó. Ahora, si solo cambia un vecino, se reemplaza el grupo de ese vecino, incluida su actividad. Se conserva el elemento de la estrella, igual que el reloj, el tren y el foco de la torre. La disposición sí se recalcula al cambiar el tiempo, la calle, la carga o el puesto que hay que dejar libre.
+
+| Prueba reproducible | Qué cubre |
+| --- | --- |
+| `node tests/vida_plaza.mjs` | Cuatro calles a 320, 390, 1280 y 1920 px. Torre con teclado, dos colores del pino, cambios a medianoche, cambio de mes, guía de voz, relevo sin reiniciar el cielo, efectos, pausa, lectura y vuelta. |
+| `node tests/cielo_pueblo.mjs` | Gemínidas, luna, sol y eclipse en las cuatro paradas. |
+| `node tests/travesia_estacion.mjs` | Llegada, relevo y pausa del tren en seis tamaños entre 320 y 2560 px. |
+| `node tests/undecima_plaza.mjs` y `node tests/fiestas_red.mjs` | Lámparas, cartel, celebración de la red junto al reparto y navegación. |
+| `node tests/test_lib.mjs` y `python3 tests/test_api.py` | 1.956 y 1.785 comprobaciones, respectivamente. Incluyen los turnos, los horarios, las cuentas de lectura y el grafo de precarga. |
+
+Los dos módulos nuevos son locales. En conjunto, el cambio desde `a38f41b` suma 15.646 bytes a los textos comprimidos por separado, con `sin_comentarios` y gzip de nivel 9 antes del sellado de las URL. Se cuenta también la precarga. La entrada y la pantalla de visitas conservan la misma lista de módulos. El paseo se dibuja al abrirlo. No hay nuevas consultas de datos.
+
+### Coste de la Navidad
+
+`SOLO='Nochebuena|la posada' node tests/banco_rendimiento.mjs --rapido` recorrió 13 combinaciones en Chromium. Todas quedaron dentro de los topes anteriores.
+
+| Situación | Elementos SVG de la escena | Animaciones a la vista |
+| --- | ---: | ---: |
+| Posada | 871 | 50 |
+| Nochebuena, cena | 915 | 45 |
+| Nochebuena, 21 h | 903 | 40 |
+| Nochebuena, cohetes | 945 | 57 |
+| Hito, 23:55 | 985 | 57 |
+| TV, cena | 1.020 | 15 |
+| TV, 21 h | 1.007 | 12 |
+
+En el teléfono de referencia el banco cuenta la geometría con efectos esenciales y el movimiento con todos los efectos. Las pantallas anchas de 1440 a 2560 px, incluida la ambientación especial, llegaron a 1.025 elementos. En TV se contaron hasta 15 animaciones de las 24 permitidas. Son límites de dibujo en un navegador de prueba. La fluidez, el consumo y los mandos físicos se comprueban en cada dispositivo.
