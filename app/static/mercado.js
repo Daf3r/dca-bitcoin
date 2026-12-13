@@ -264,10 +264,16 @@ export function pintarVistas() {
 $('vistas').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-vista]');
   if (!b) return;
-  vista = b.dataset.vista;
-  guardar(CLAVE_VISTA, vista === 'precio' ? '' : vista);
-  conTransicion(() => { pintarVistas(); pintarCurvasVisibles(); });
+  seleccionarVista(b.dataset.vista);
 });
+export function seleccionarVista(nombre, animar = true) {
+  if (!disponibles()[nombre]) return;
+  vista = nombre;
+  guardar(CLAVE_VISTA, vista === 'precio' ? '' : vista);
+  const pintar = () => { pintarVistas(); pintarCurvasVisibles(); };
+  if (animar) conTransicion(pintar);
+  else pintar();
+}
 instalarEscalera($('c-lienzo'));
 instalarEscalera($('s-lienzo'));
 const ajustarCosto = () => { if ($('c-lienzo').clientWidth && $('c-lienzo').clientWidth !== anchoCosto) pintarCosto(); };
