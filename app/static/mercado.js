@@ -1,4 +1,4 @@
-import { aFecha, costoVsPromedio, etapaSiguiente, etapasHasta, entero, rangoEtapa, fechaLarga, hoyISO, masMovieron, numCorto, pct, satsPorDolar, serieCostoPromedio, serieGrafico, serieSatsAcum, serieSatsPorDolar, serieValor, usd0, usdSigno } from './lib.js';
+import { aFecha, costoVsPromedio, etapaSiguiente, etapasHasta, entero, rangoEtapa, fechaCorta, fechaLarga, hoyISO, masMovieron, numCorto, pct, perfilDolar, serieCostoPromedio, serieGrafico, serieSatsAcum, serieSatsPorDolar, serieValor, usd0, usdSigno } from './lib.js';
 import { dibujarGrafico, instalarLectura, soltarGrafico } from './grafico.js';
 import { dibujarValor, instalarLecturaValor } from './valor.js';
 import { dibujarEscalera, instalarEscalera } from './escalera.js';
@@ -7,7 +7,6 @@ import { conTransicion } from './movimiento.js';
 import { abrirHoja } from './hoja.js';
 import { $, R, S, esAdmin, vozLibro } from './estado.js';
 import { ilustracion } from './iconos.js';
-import { pegado } from './cifras.js';
 
 // --------------------------------------------------------------- tamaño de los lienzos
 // Los observadores de tamaño no repintan dentro de su notificación: el dibujo cambia el alto del lienzo y, si eso pasa mientras el
@@ -154,32 +153,80 @@ const ajustarMercado = () => { if ($('lienzo').clientWidth && $('lienzo').client
 new ResizeObserver(alCuadro(ajustarMercado)).observe($('lienzo'));
 
 // ----------------------------------------------------- sats por dólar
-const SVG_NS = 'http://www.w3.org/2000/svg';
-/** Cuántos sats compra $1 hoy y cómo cambió en el último mes, con una línea. Sin precio o con menos de 14 días de histórico, la tarjeta se oculta. */
+// 242 · Cada día del calendario ocupa el mismo tramo de cable. Si falta un
+// cierre se interrumpe la línea y el control sigue permitiendo consultar la fecha.
+let curvaDolar = null, consulta = null;
+function trazarCable(puntos) {
+  const tramos = [];
+  for (const p of puntos) {
+    if (p.corte || !tramos.length) tramos.push([]);
+    tramos.at(-1).push([+(300*p.x).toFixed(2), +(70*p.y).toFixed(2)]);
+  }
+  $('spd-trazo').innerHTML = tramos.map(tramo => {
+    const [x,y] = tramo[0], [fin] = tramo.at(-1);
+    if (tramo.length === 1) return `<path d="M${x} ${y}h.01"/>`;
+    const coords = tramo.join(' ');
+    return `<polygon fill="url(#spd-luz)" points="${coords} ${fin},90 ${x},90"/><polyline points="${coords}"/>`;
+  }).join('');
+}
+
+function leerCable() {
+  if (!curvaDolar) return;
+  const {dias,puntos} = curvaDolar, inicio = puntos[0];
+  const control = $('spd-dia'), i = control.valueAsNumber;
+  const dato = puntos.find(p=>p.dia===i);
+  const fecha = dato?.fecha ?? new Date(Date.parse(inicio.fecha) + i * 864e5).toISOString().slice(0,10);
+  const ahora = i === dias;
+  consulta = ahora ? null : fecha;
+  const valor = dato ? entero(dato.spd) : '—';
+  const guardada = ahora && (S.viejo || S.errorPrecio);
+  const cuando = ahora ? (guardada ? 'Sin actualizar' : 'Hoy') : fechaCorta(fecha);
+  const etiqueta = ahora ? cuando : `${fechaLarga(fecha)}, ${dato ? 'cierre UTC' : 'sin cierre'}`;
+  control.setAttribute('aria-valuetext', dato ? `${etiqueta}, ${valor} sats por dólar` : etiqueta);
+  $('spd-v').textContent = valor;
+  $('spd-v').nextElementSibling.hidden = !dato;
+  const cambio = ahora ? (dato.spd/inicio.spd-1)*100 : 0;
+  $('spd-dato').textContent = guardada ? usd0(S.precio) : ahora ? pct(Math.abs(cambio) < .05 ? 0 : cambio) : cuando;
+  $('spd-cuando').textContent = guardada ? 'Sin actualizar' : ahora ? `en ${dias} días` : dato ? 'Cierre UTC' : 'Sin cierre';
+  $('spd').toggleAttribute('data-consulta',!ahora);
+  $('spd-cabina').toggleAttribute('hidden', !dato);
+  const pista = control.parentElement;
+  pista.style.setProperty('--dia', `${100*i/dias}%`);
+  if (dato) pista.style.setProperty('--altura', `${100*dato.y}%`);
+}
+
+$('spd-dia').addEventListener('input', leerCable);
+$('spd-hoy').addEventListener('click', () => {
+  const control = $('spd-dia');
+  control.value = control.max;
+  leerCable();
+  control.focus({preventScroll:true});
+});
+
 export function pintarSatsDolar() {
-  const hoy = satsPorDolar(S.precio);
   const serie = serieSatsPorDolar(S.historico, S.precio);
-  const ver = S.cargado && hoy != null && serie != null;
+  const ver = S.cargado && serie != null;
   $('spd').hidden = !ver;
-  if (!ver) return;
-  $('spd-v').textContent = entero(hoy);
-  const inicio = serie[0], dias = Math.round((aFecha(serie.at(-1).fecha) - aFecha(inicio.fecha)) / 864e5);
+  if (!ver) { curvaDolar = consulta = null; return; }
+  curvaDolar = perfilDolar(serie);
+  const {dias,puntos} = curvaDolar, inicio = puntos[0], hoy = puntos.at(-1).spd;
   const cambio = (hoy / inicio.spd - 1) * 100;
-  pegado($('spd-t'), Math.abs(cambio) < 0.5
+  const viejo = S.viejo || S.errorPrecio;
+  const actual = viejo ? 'Último' : 'Hoy';
+  const resumen = Math.abs(cambio) < 0.5
     ? `Casi igual que hace ${dias} días (${entero(inicio.spd)} sats).`
-    : `Hace ${dias} días eran ${entero(inicio.spd)} sats: hoy son un ${Math.abs(cambio).toFixed(1)}% ${cambio > 0 ? 'más' : 'menos'}.`);
-  const lin = $('spd-l');
-  const vals = serie.map((p) => p.spd);
-  const mn = Math.min(...vals), mx = Math.max(...vals), rango = mx - mn || 1;
-  const pts = vals.map((v, i) => [(i / (vals.length - 1)) * 120, 36 - ((v - mn) / rango) * 32]);
-  lin.setAttribute('aria-label', `Sats por dólar en los últimos ${dias} días: de ${entero(inicio.spd)} a ${entero(hoy)}`);
-  const poly = document.createElementNS(SVG_NS, 'polyline');
-  poly.setAttribute('points', pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' '));
-  const punto = document.createElementNS(SVG_NS, 'circle');
-  punto.setAttribute('cx', pts.at(-1)[0].toFixed(1));
-  punto.setAttribute('cy', pts.at(-1)[1].toFixed(1));
-  punto.setAttribute('r', '3');
-  lin.replaceChildren(poly, punto);
+    : `Hace ${dias} días eran ${entero(inicio.spd)} sats: hoy son un ${Math.abs(cambio).toFixed(1)}% ${cambio > 0 ? 'más' : 'menos'}.`;
+  $('spd-t').textContent = viejo ? 'Última cotización disponible, sin actualizar.' : resumen;
+  $('spd-inicio').textContent = `${fechaCorta(inicio.fecha)} · ${entero(inicio.spd)}`;
+  $('spd-hoy').textContent = `${actual} · ${entero(hoy)}`;
+  const hueco = puntos.some(p=>p.corte) ? '. Hay días sin cierre.' : '';
+  $('spd-l').setAttribute('aria-label', `Sats por dólar en los últimos ${dias} días: de ${entero(inicio.spd)} a ${entero(hoy)}${hueco}`);
+  trazarCable(puntos);
+  const control = $('spd-dia');
+  control.max = String(dias);
+  const i = consulta ? Math.round((Date.parse(consulta)-Date.parse(inicio.fecha))/864e5) : dias;
+  control.value = String(i < 0 || i > dias ? dias : i);
+  leerCable();
 }
 
 // ----------------------------------------------------- vistas: Precio, Valor, Costo promedio y Sats

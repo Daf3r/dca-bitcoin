@@ -69,6 +69,67 @@ async function anual(p){
   await anio.locator('dd').last().waitFor({state:'detached'});
 }
 
+async function precios(p){
+  const fecha=await p.evaluate(()=>new Date().toISOString().slice(0,10));
+  const desde=Date.parse(fecha)-18*864e5;
+  const historico=Array.from({length:18},(_,i)=>[new Date(desde+i*864e5).toISOString().slice(0,10),50000])
+    .filter((_,i)=>i!==1 && i!==2);
+  await cargar(p,{historico,precio:40000,viejo:false,errorPrecio:false});
+  const dia=p.locator('#spd-dia');
+  assert.equal(await dia.getAttribute('max'),'18');
+  assert.equal(await dia.inputValue(),'18');
+  assert.equal(await p.textContent('#spd-v'),entero(2500));
+  assert.match(await p.getAttribute('#spd-l','aria-label'),/18 días/);
+  const r=await dia.boundingBox();
+  await dia.click({position:{x:r.width/2,y:r.height/2}});
+  assert.equal(await dia.inputValue(),'9');
+  const punto=await p.locator('#spd-cabina').boundingBox();
+  assert.ok(Math.abs(punto.x+punto.width/2 - (r.x+r.width/2))<1);
+  await dia.press('Home');
+  assert.equal(await p.textContent('#spd-v'),entero(2000));
+  await dia.press('ArrowRight');
+  assert.match(await dia.getAttribute('aria-valuetext'),/sin cierre/i);
+  assert.equal(await p.textContent('#spd-v'),'—');
+  assert.equal(await p.locator('#spd-cabina').isVisible(),false);
+  await dia.press('ArrowRight');
+  await dia.press('ArrowRight');
+  assert.equal(await p.textContent('#spd-v'),entero(2000));
+  await cargar(p,{precio:48000});
+  assert.equal(await dia.inputValue(),'3');
+  assert.equal(await p.textContent('#spd-v'),entero(2000));
+  assert.ok(await dia.evaluate(e=>e===document.activeElement));
+  await revisar(p,'#spd');
+  await p.locator('#spd-hoy').press('Enter');
+  assert.equal(await dia.inputValue(),'18');
+  assert.equal(await p.textContent('#spd-v'),entero(1e8/48000));
+  await revisar(p,'#spd');
+
+  const bajo=p.locator('#extremos [data-recibo="3"]');
+  assert.equal(await p.locator('#extremos .ext').count(),2);
+  assert.match(await bajo.innerText(),/35,000/);
+  await revisar(p,'#rep-ext');
+  await bajo.press('Enter');
+  await p.waitForSelector('#d-comp[open]');
+  await cargar(p,{precio:72100});
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>document.activeElement.dataset.recibo==='3');
+  await revisar(p,'#rep-ext');
+  await cargar(p,{viejo:true});
+  assert.match(await p.innerText('#spd'),/sin actualizar/i);
+  assert.match(await p.innerText('#rep-ext'),/sin actualizar/i);
+  await cargar(p,{precio:null,viejo:false});
+  assert.equal(await p.isVisible('#spd'),false);
+  assert.equal(await p.isVisible('#ext-escala'),false);
+  assert.equal(await p.locator('#extremos .ext').count(),2);
+  const iguales=libro.map(r=>({...r,precio:50000}));
+  await cargar(p,{compras:iguales,precio:50000});
+  assert.equal(await p.locator('#extremos .ext').count(),1);
+  assert.match(await p.innerText('#rep-ext'),/mismo precio/i);
+  await revisar(p,'#rep-ext');
+  await cargar(p,{compras:libro,precio:48000,historico:historico.slice(0,10)});
+  assert.equal(await p.isVisible('#spd'),false);
+}
+
 const browser=await chromium.launch(),s=await servidor('portafolio');
 try {
   for(const width of [390,1360,320]){
@@ -82,6 +143,7 @@ try {
       const datos=await cargar(p,{compras:libro,traslados:[],precio:48000});
       await p.click('#pestanas [data-pestana="graficos"]');
       await anual(p);
+      await precios(p);
       console.log('OK · lectura del libro',width,entero(libro.length),usd(datos.inv),usdSigno(datos.total));
     }finally{await cerrar()}
   }

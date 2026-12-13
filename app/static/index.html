@@ -546,13 +546,66 @@
   <!-- Sats por dólar: cuántos sats compra $1 hoy y cómo ha cambiado en el último mes. Solo informa. Va después de los gráficos, junto a
        «Mejor y peor precio» (campamento 20: en la pestaña Gráficos lo primero es el selector y el gráfico). -->
   <section class="spd" id="spd" aria-labelledby="t-spd" hidden data-p="graficos">
-    <h2 class="sr" id="t-spd">Sats por dólar</h2>
-    <div class="spd-txt">
-      <p class="spd-k" data-libro="Hoy, $1 compra">Hoy, $1 te compra</p>
-      <p class="spd-v"><b id="spd-v">—</b> <span>sats</span></p>
-      <p class="spd-t" id="spd-t"></p>
+    <div class="spd-cab">
+      <div>
+        <h2 class="spd-k" id="t-spd">Sats por dólar</h2>
+        <p class="spd-v"><b id="spd-v">—</b> <span>sats</span></p>
+      </div>
+      <div class="spd-dato"><b id="spd-dato"></b><span id="spd-cuando"></span></div>
     </div>
-    <svg class="spd-l" id="spd-l" viewBox="0 0 120 40" role="img" aria-label="" preserveAspectRatio="none"></svg>
+    <p class="sr" id="spd-t"></p>
+    <div class="spd-via">
+      <svg class="spd-valle" viewBox="0 0 336 122" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#376175" d="M0 60 34 47 66 65 119 52 160 73 208 59 260 80 308 47 336 61V122H0Z"/>
+        <path fill="#477887" d="M0 73 16 68 40 79 58 75 86 59 93 62 113 48 140 75 197 91 247 62 263 65 303 43 336 67V122H0Z"/>
+        <path fill="#2c5367" d="m113 48 27 27 57 16 41-22-15 27 35 7H58l30-16 9-21Zm190-5 33 24v44h-86l34-34-8 3Z"/>
+        <path fill="#97b9c3" d="m95 61 18-13 16 16-12-7 1 5-6-8-9 9 2-5Zm189-7 19-11 12 9-9-3-5 5 2-6-14 11 3-6Z"/>
+        <path fill="#23465c" d="M0 63q41 7 81 23t67 9q69-18 99-5t89-19v51H0Z"/>
+        <path fill="#1a394c" d="M0 89q36-18 118 12h48q30-13 62-5t108-29v55H0Z"/>
+        <path fill="#81b8b5" d="M111 100h104l-41 4 38 4-53 4 12-5-10-3Z"/>
+        <path fill="#102d3c" d="M0 75 11 83 19 68 27 85 23 85 34 95 46 86 42 86 49 72 56 86 53 86 62 96 92 103 122 112 165 122 223 106 244 101 253 89 257 100 270 92 267 92 276 78 287 94 294 78 298 85 308 70 318 83 336 65V122H0Z"/>
+        <path stroke="#a3ccd6" d="M22 31h1M78 14h1M161 24h1M228 10h1M40 18h1M274 31h1M201 48h1M312 19h1"/>
+        <path fill="#ffe5ae" d="m142 9 1 3 3 1-3 1-1 3-1-3-3-1 3-1Zm104 23 1 2 2 1-2 1-1 2-1-2-2-1 2-1Z"/>
+      </svg>
+      <div class="spd-pista">
+        <svg class="spd-l" id="spd-l" viewBox="0 0 300 70" role="img" aria-label="Sats por dólar" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="spd-luz" x1="0" x2="0" y1="0" y2="1">
+              <stop stop-color="#ffba57" stop-opacity=".4"/>
+              <stop offset="1" stop-color="#ffba57" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <g id="spd-trazo"></g>
+        </svg>
+        <span id="spd-guia" aria-hidden="true"></span>
+        <svg id="spd-cabina" aria-hidden="true" viewBox="0 0 48 57" fill="none">
+          <path stroke="#fff4cf" stroke-width="2.6" d="M24 6v8"/>
+          <circle cx="24" cy="6" r="4.8" fill="#ffac50" stroke="#102838" stroke-width="2.4"/>
+          <circle cx="24" cy="6" r="1.9" fill="#fff3c7"/>
+          <g>
+            <path fill="#fa7740" stroke="#172e39" stroke-width="1.8" d="M11 16h26q5 1 7 12v14q0 9-10 10H14Q4 51 4 42V28q2-11 7-12Z"/>
+            <path fill="#132f3d" d="M12 20h24q4 2 5 11v6H7v-6q1-9 5-11Z"/>
+            <path fill="#48a5ad" d="M11 22h4l-5 12H8Zm22 0h4q3 4 3 9Z"/>
+            <path fill="#ffd177" d="M9 15q1-3 5-3h20q4 0 5 3l1 3H8Z"/>
+            <path fill="#c4412a" d="M7 44q2 6 9 6h16q7 0 9-6Z"/>
+            <g fill="#fff0d1" stroke="#be8056" stroke-width="1.4">
+              <circle cx="16.5" cy="24" r="3.5"/><circle cx="31.5" cy="24" r="3.5"/>
+              <path d="M14 32q0-10 10-10t10 10q0 7-10 7t-10-7Z"/>
+            </g>
+            <path stroke="#321e19" stroke-width="2.5" stroke-linecap="round" d="M19.3 29h.2m9 0h.2M23.4 31h1.2"/>
+            <path fill="#f69272" d="M15 31h4v2h-4Zm14 0h4v2h-4Z"/>
+            <path stroke="#321e19" stroke-linecap="round" d="M21.5 33q1 1.5 2.5-.5 1.5 2 2.5.5"/>
+            <path stroke="#ffe587" stroke-width="2" d="M5 40h38"/>
+            <path stroke="#fff1d1" stroke-width="5.5" stroke-linecap="round" d="M16 37h.6m14.8 0h.6"/>
+          </g>
+        </svg>
+        <input id="spd-dia" type="range" min="0" step="1" aria-label="Sats por dólar según la fecha">
+      </div>
+    </div>
+    <div class="spd-pie">
+      <span id="spd-inicio"></span>
+      <button id="spd-hoy" type="button"></button>
+    </div>
   </section>
 
   <section class="reportes" id="reportes" aria-labelledby="t-rep" hidden>
@@ -604,8 +657,12 @@
       <h3>Etapas</h3>
       <ol class="hitos" id="hitos"></ol>
     </article>
-    <article class="rep rep-ext" id="rep-ext" data-p="graficos">
-      <h3 data-libro="El mejor y el peor precio">Tu mejor y tu peor precio</h3>
+    <article class="rep rep-ext" id="rep-ext" aria-labelledby="ext-titulo" data-p="graficos">
+      <h3 id="ext-titulo">Precio de BTC al comprar</h3>
+      <div id="ext-escala" hidden>
+        <div class="ext-ley"><b id="ext-cotizacion"></b><span id="ext-lugar"></span></div>
+        <div class="ext-regla" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
       <div class="extremos" id="extremos"></div>
     </article>
   </section>

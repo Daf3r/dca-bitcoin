@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {
-  descripcionMontana, fechasDeMes, ultimoMovimiento, movimientosLista, ordenarMovimientos, filtrarMovimientos, agruparPorMes, serieCostoPromedio, masMovieron, serieSatsAcum, semanasDetalle, tramosCaida, variacionAyer, satsPorDolar, serieSatsPorDolar, usdSignoCorto, numCorto, etiquetasUsadas, partirEtiquetas,
+  descripcionMontana, fechasDeMes, ultimoMovimiento, movimientosLista, ordenarMovimientos, filtrarMovimientos, agruparPorMes, serieCostoPromedio, masMovieron, serieSatsAcum, semanasDetalle, tramosCaida, variacionAyer, satsPorDolar, serieSatsPorDolar, perfilDolar, escalaCompras, usdSignoCorto, numCorto, etiquetasUsadas, partirEtiquetas,
   escalaMontana, altitud, metaSiguiente, nombreHito, textoCampamento, historia, medallas, hayAurora, acentoDe, cruzo1Btc, iluminacionLunar, textoMeses, resumen, serieGrafico, ubicar, muestrear, hoyISO, ZONA, precioDelDia, estimarMonto, mempoolUrl, extraerTxid, etapaSiguiente, etapaAnterior, etapasHasta, etapasCruzadas, novedades, avisosAlAnotar, constanciaCruzada, proximosHitosConstancia, tocaComprar, costoTrasCompra, caidaGrande, reposicion, montoHabitual, equilibrio, haceCuanto, serieValor, ticksDolares, ticksPrecio, costoVsPromedio, ubicacionSats, walletNeto, walletNetoDe, nombreWallet,
   satsEn, haceUnAnio, eco, fraccionAnio, aniosTronco, estrellasConstelacion, piedrasTorre, textoTronco, textoConstelacion, textoTorre, textoAnio, semanasManta, textoManta, textoSemanaManta, enLetras, datosCertificado, textoCertificado, sellos, textoSello, textoSubida, estratosMes, textoEstratos, textoEstrato, nombreSemana, sellosSemana, selloNuevo, textoSelloSemana, textoPasaporte, partitura, PASOS_HZ, textoPartitura, textoAnioPartitura, textoNota, etapasFuturas, mananaISO, diario, textoDiario, piedritasPorCompra, textoPiedritas, ultimaPiedrita, cumpleHoy, textoCumple, textoCumpleFecha, muestrasSismo, medianocheSV, tarjetaFiesta, numeroBonito, efemeride, lluviaEstrellas, aniversario, enPupusas, arbolesDe,
 } from '../app/static/lib.js';
@@ -43,6 +43,29 @@ const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
     eq(a.nMes.reduce((s,n)=>s+n,0),a.n,'241 · el conteo mensual coincide con el año');
   }
 }
+// 242 · El eje del teleférico es tiempo de calendario. Un fin de semana
+// sin cierres no acorta la distancia ni añade datos a la curva.
+{
+  const hist=Array.from({length:20},(_,i)=>[new Date(Date.UTC(2026,1,20+i)).toISOString().slice(0,10),50000]);
+  const datos=hist.filter((_,i)=>i!==1 && i!==2);
+  const serie=serieSatsPorDolar(datos,40000,30,'2026-03-12');
+  const {dias,puntos}=perfilDolar(serie);
+  eq(dias,20,'242 · cuenta días de calendario, incluso al cruzar un cambio de hora');
+  eq([puntos.length,puntos[1].dia,puntos[1].x],[19,3,3/20],'242 · el hueco ocupa los dos días sin cierre');
+  eq([puntos[0].x,puntos.at(-1).x],[0,1],'242 · los extremos coinciden con el primer cierre y la última cotización');
+  eq([puntos[1].corte,puntos[2].corte],[true,false],'242 · la línea se corta justo donde faltan cierres');
+  ok(puntos.at(-1).y<puntos[0].y,'242 · la última cabina sube si un dólar compra más sats');
+  ok(perfilDolar(serieSatsPorDolar(hist,50000,30,'2026-03-12')).puntos.every(p=>p.y===.5),'242 · el cable plano atraviesa el centro');
+  eq(serieSatsPorDolar(hist,-1,30,'2026-03-12'),null,'242 · una cotización negativa no se pinta');
+  eq(serieSatsPorDolar(hist,Infinity,30,'2026-03-12'),null,'242 · una cotización no finita no se pinta');
+  eq(serieSatsPorDolar(hist.concat([['2026-03-12',90000]]),50000,30,'2026-03-12').length,21,'242 · el día actual tiene una sola cabina');
+  eq(escalaCompras(20,80,50),[0,1,.5],'242 · la cotización cae entre compras');
+  eq(escalaCompras(20,80,100),[0,.75,1],'242 · caben las cotizaciones superiores');
+  eq(escalaCompras(20,80,5),[.2,1,0],'242 · caben las cotizaciones inferiores');
+  eq(escalaCompras(50,50,50),[.5,.5,.5],'242 · los precios idénticos se reúnen en una marca');
+  eq(escalaCompras(50,50,null),null,'242 · sin cotización solo se leen las compras');
+}
+
 // 246 · Fin de la lectura
 // 134 · Cierres inclusivos en orden inverso, con importes repetidos, una
 // venta mayor que el acumulado de un mes y dos compras en el mismo día.

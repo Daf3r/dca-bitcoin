@@ -12,3 +12,13 @@ La sierra sirve de fondo a los doce meses. Una raya marca un mes sin compras y u
 - Una actualización de la cotización conserva el año y el enlace con foco. Con menos de dos meses con compras se conserva la regla de ocultar la comparación.
 
 Las pruebas cruzan un cambio de año, dos compras en enero, una extra en marzo, una venta sola en abril y una compra de un centavo en octubre. El teclado cambia la unidad, abre el detalle y vuelve al mes tras consultar Movimientos.
+
+## 242 · El teleférico y las dos postales
+
+La cabina recorre una línea con un lugar por día. Los cierres anteriores son UTC y la última estación usa la cotización de la app. El teleférico se corta si falta un día. Tocar ese hueco indica «Sin cierre», deja el dato vacío y guarda el lugar en el eje temporal.
+
+- El control nativo permite tocar, arrastrar o cambiar de día con las flechas. El botón del extremo derecho vuelve al último dato. Al refrescar se conserva la fecha elegida mientras siga en el intervalo.
+- Una cotización atrasada se identifica como tal. Sin precio, la tarjeta desaparece y se conservan los extremos de compra sin rombo de hoy.
+- El lago al amanecer y la cima al atardecer abren los dos comprobantes. El porcentaje compara el precio de BTC con el de la compra. La regla incluye el precio actual aunque esté fuera del intervalo. Si todas las compras fueron al mismo precio aparece una sola postal.
+
+Se prueban dieciocho días, dos huecos, la posición exacta al tocar el centro, el cambio de precio con el foco en el selector, la vuelta desde el comprobante y una serie demasiado corta. La cabina usa el mismo dibujo con movimiento reducido.

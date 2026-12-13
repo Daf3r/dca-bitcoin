@@ -1284,12 +1284,36 @@ export const satsPorDolar = (precio) => (precio > 0 ? 1e8 / precio : null);
  * Con menos de 14 cierres no hay serie (null): una línea de pocos días no dice nada.
  */
 export function serieSatsPorDolar(historico, vivo, dias = 30, hoyUtc = new Date().toISOString().slice(0, 10)) {
-  if (!vivo || !historico) return null;
-  const previos = historico.filter(([f, c]) => f < hoyUtc && c > 0).slice(-dias);
+  if (!Number.isFinite(vivo) || vivo <= 0 || !historico) return null;
+  const previos = historico.filter(([f, c]) => f < hoyUtc && Number.isFinite(c) && c > 0).slice(-dias);
   if (previos.length < 14) return null;
   const serie = previos.map(([fecha, c]) => ({ fecha, spd: 1e8 / c }));
   serie.push({ fecha: hoyUtc, spd: 1e8 / vivo });
   return serie;
+}
+
+/** Perfil en unidades de 0 a 1 para conservar el calendario incluso
+ * con huecos entre dos cierres. Las fechas del histórico se dan en UTC.
+ * @param {{fecha:string, spd:number}[]} serie De serieSatsPorDolar. */
+export function perfilDolar(serie) {
+  const desde = Date.parse(serie[0].fecha);
+  const dias = Math.round((Date.parse(serie[serie.length-1].fecha) - desde) / 864e5);
+  const valores = serie.map(p => p.spd);
+  const minimo = Math.min(...valores), maximo = Math.max(...valores);
+  const puntos = serie.map(({fecha,spd}, i) => {
+    const dia = Math.round((Date.parse(fecha) - desde) / 864e5);
+    const corte = i > 0 && Date.parse(fecha) - Date.parse(serie[i-1].fecha) > 864e5;
+    return {dia, fecha, spd, corte, x:dia / dias, y:maximo === minimo ? .5 : (maximo - spd) / (maximo - minimo)};
+  });
+  return {dias,puntos};
+}
+
+/** Posiciones de las compras y la cotización en la misma regla. Si esta
+ * queda fuera de las compras, la regla se amplía por el lado adecuado. */
+export function escalaCompras(bajo, alto, precio) {
+  if (!Number.isFinite(precio) || precio <= 0) return null;
+  const inicio = Math.min(bajo, precio), fin = Math.max(alto, precio);
+  return [bajo,alto,precio].map(v => inicio === fin ? .5 : (v - inicio) / (fin - inicio));
 }
 
 // ------------------------------------------------------- vistas del gráfico: costo promedio, sats y semanas

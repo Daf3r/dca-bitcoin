@@ -1,4 +1,4 @@
-import { aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, entero, satsCorto, equilibrio, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, tocaComprar, trasladosEfectivos, revisarUbicacion, ubicacionSats, usd, usd0, usdSigno } from './lib.js';
+import { aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, entero, satsCorto, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, tocaComprar, trasladosEfectivos, revisarUbicacion, ubicacionSats, usd, usd0, usdSigno } from './lib.js';
 import { mirador } from './arte-constancia.js';
 import { pintarAnillo } from './anillo.js';
 import { dual, pegado, pegarHtml } from './cifras.js';
@@ -130,15 +130,93 @@ export function pintarReportes() {
   $('curiosas').innerHTML = pegarHtml(`<li><b>${entero(dias)} días</b> desde ${lb ? 'la primera compra del libro' : 'tu primera compra'}.</li>` +
     (R.sats > 0 ? `<li>${lb ? 'El saldo del libro' : 'Tu saldo'} suma en promedio <b>${entero(R.sats / dias)} sats</b> por día.</li>` : ''));
 
-  const ext = $('extremos');
-  const tarjeta = (c, titulo) => {
-    const v = S.precio ? (S.precio / c.precio - 1) * 100 : null;
-    // (Pulido final) El «·» va con los sats: si no caben en el renglón, bajan juntos y el punto no se queda colgando.
-    return `<div class="ext"><small>${titulo}</small><b>${usd0(c.precio)}</b><span>${fechaLarga(c.fecha)} <span class="nw">· ${entero(c.sats)} sats</span></span>` +
-      (v == null ? '' : `<span data-tono="${v >= 0 ? 'sube' : 'baja'}">${pct(v)} desde entonces</span>`) + '</div>';
-  };
-  ext.innerHTML = pegarHtml(tarjeta(R.mejor, 'Precio más bajo') + tarjeta(R.peor, 'Precio más alto'));
+  pintarExtremos();
 }
+
+// 242 · El cambio es del precio de BTC, incluso si esos sats ya se
+// vendieron. La selección abre la misma operación que en Movimientos.
+// Dos postales de la misma sierra. El lago y la cima distinguen las
+// compras incluso con el color de la ganancia desactivado.
+function postalPrecio(cima) {
+  const arte = cima ? `<path fill="#ed967a" d="M0 0h180v60H0z"/>
+    <circle fill="#ffe299" cx="54" cy="23" r="17"/>
+    <path fill="#bd7376" d="m0 32 28-13 32 17 19-11 13 8 48-10 18-8 22 12v33H0Z"/>
+    <path fill="#495473" d="m0 55 38-24 14 5 17-9 10 4 15-7 22-10 17 10 13 4 18 14 16-3v21H0Z"/>
+    <path fill="#8581a3" d="m57 58 29-24 30-20-11 22 2 4-15 19Z"/>
+    <path fill="#fff1c8" d="m82 37 13-13 21-10 17 10 12 4 10 9-24-9-4 1-9-8-8 9 2-7-7 4-3-1-8 7 2-5Z"/>
+    <path fill="#d8846e" d="m86 34 12-4-12 10-13 6Zm19-2-2 9-23 13Z"/>
+    <path stroke="#402f3e" stroke-width="1.6" d="M116 16V4"/>
+    <path fill="#ac3025" d="M116 4q4-2 9 0l6-1-4 4 3 3q-5 2-8 0l-6 .5Z"/>
+    <path fill="#293e57" d="m0 39 50 11 28-2 27 5 11-2 31-11 33 13v7H0Z"/>
+    <path fill="#142f45" d="m0 35 18 7 7-15 7 18 2-5 5 8 18 7 49 4 32-8 8-18 7 15 7-19 6 17 8-9 6 2v21H0Z"/>`
+    : `<path fill="#ffc675" d="M0 0h180v60H0z"/>
+    <circle fill="#fff5be" cx="115" cy="23" r="14"/>
+    <path fill="#cf8654" d="M0 10 20 4 42 19 68 15 83 19 109 25 136 17 165 10 180 13v47H0Z"/>
+    <path fill="#39756b" d="m0 0 29 16 18-1 25 10 24 3 23-2 32-11 17 1 12-7v30H0Z"/>
+    <path fill="#16575a" d="m0 9 18 9 5-10 8 14 33 7 30 1v7H0ZM180 12l-11 4-6-9-6 11-6-6-9 11-29 7v11h67Z"/>
+    <path fill="#67b6a8" d="M0 30h180v30H0z"/>
+    <path fill="#ffe29c" d="m90 30 44 1-42 2 33 1-18 2 16 1-20 2 23 1-24 2-3-1 6-4-12-1 15-2-27-2Z"/>
+    <path fill="#296668" d="m0 31 72 2-38 2 19 3-53 5zm180-1-42 3 14 1-26 2 54 5Z"/>
+    <g class="ext-barca"><path fill="#f06836" d="M54 43q21-2 34 0l-7 5H60Z"/>
+      <path fill="#fff5d1" d="m70 23 1 18H55Zm3 4 10 14H73Z"/>
+      <path stroke="#13515c" d="M53 48h35m-25 3h18"/>
+    </g>
+    <path fill="#103e43" d="M0 15 6 26 12 9 20 29 16 28 23 40 25 35 33 46 49 51 68 55 108 58 136 52 153 44 159 32 164 42 170 23 180 34V60H0Z"/>`;
+  return `<svg class="ext-postal" aria-hidden="true" viewBox="0 0 180 60" preserveAspectRatio="xMidYMid slice">${arte}</svg>`;
+}
+
+let ultimosExtremos = '';
+function pintarExtremos() {
+  const min = R.mejor, max = R.peor;
+  const unPrecio = min.precio === max.precio;
+  const lista = unPrecio ? [min] : [min,max];
+  const ext = $('extremos');
+  const serie = JSON.stringify(lista.map(c=>[c.id,c.fecha,c.precio,c.sats]));
+  if (serie !== ultimosExtremos) {
+    ultimosExtremos = serie;
+    const foco = ext.contains(document.activeElement) && document.activeElement.dataset.recibo;
+    ext.innerHTML = lista.map((c,i) => {
+      const titulo = unPrecio ? 'Mismo precio en todas' : i ? 'Más alto' : 'Más bajo';
+      const cifra = Number.isInteger(c.precio) ? usd0(c.precio) : usd(c.precio);
+      return `<button class="ext" type="button" aria-haspopup="dialog" data-recibo="${c.id}">
+        <small>${titulo}</small>
+        <b>${cifra}</b>
+        <span>${unPrecio ? 'Primera compra · ' : ''}${fechaLarga(c.fecha)}</span>
+        <span>${entero(c.sats)} sats</span>
+        <span class="ext-cambio"></span>
+        ${unPrecio ? '' : postalPrecio(i === 1)}
+        <span class="ext-ver">Comprobante</span>
+      </button>`;
+    }).join('');
+    if (foco) (ext.querySelector(`[data-recibo="${foco}"]`) ?? ext.firstElementChild).focus({preventScroll:true});
+  }
+
+  const posiciones = escalaCompras(min.precio, max.precio, S.precio);
+  const rango = $('ext-escala');
+  rango.hidden = !posiciones;
+  const viejo = S.viejo || S.errorPrecio;
+  ext.querySelectorAll('.ext-cambio').forEach((el,i)=>{
+    el.hidden = !posiciones;
+    if (!posiciones) { el.textContent = ''; return; }
+    const cambio = (S.precio / lista[i].precio - 1) * 100;
+    el.dataset.tono = cambio > 0 ? 'sube' : cambio < 0 ? 'baja' : '';
+    el.textContent = `BTC ${pct(Math.abs(cambio) < .05 ? 0 : cambio)}`;
+  });
+  if (!posiciones) return;
+  const [desde,hasta,hoy] = posiciones;
+  rango.style.setProperty('--bajo', `${100*desde}%`);
+  rango.style.setProperty('--alto', `${100*hasta}%`);
+  rango.style.setProperty('--precio', `${100*hoy}%`);
+  const frase = S.precio < min.precio ? 'Por debajo del mínimo' : S.precio > max.precio ? 'Por encima del máximo'
+    : S.precio === min.precio || S.precio === max.precio ? 'Coincide con una compra' : 'Entre ambos precios';
+  $('ext-lugar').textContent = frase;
+  $('ext-cotizacion').textContent = `${viejo ? 'Sin actualizar' : 'Hoy'} · ${usd(S.precio)}`;
+}
+
+$('extremos').addEventListener('click', e=>{
+  const boton = e.target.closest('[data-recibo]');
+  if (boton) abrirComprobante(`c${boton.dataset.recibo}`, boton);
+});
 
 // ------------------------------------------------------- sendero de Constancia
 let detalleSemanas = [];

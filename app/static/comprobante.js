@@ -196,10 +196,10 @@ function pintarTraslado(t) {
 }
 
 /** Abre el comprobante de un movimiento de la lista: `c<id>` (compra o venta) o `t<id>` (traslado). */
-export function abrirComprobante(clave) {
+export function abrirComprobante(clave, origen = null) {
   const id = Number(clave.slice(1));
   $('cp-aviso').textContent = '';
-  abierto = { clave };
+  abierto = { clave, origen };
   if (clave[0] === 't') {
     const t = S.traslados.find((x) => x.id === id);
     if (!t) return;
@@ -221,9 +221,9 @@ function filaDe(clave) {
 }
 dlg.addEventListener('close', () => {
   soltarTx?.(); soltarTx = null;
-  const clave = abierto?.clave;
+  const clave = abierto?.clave, origen = abierto?.origen;
   abierto = null;
-  if (clave && !document.querySelector('dialog[open]') && $('hoja').hidden) filaDe(clave)?.focus({ preventScroll: true });
+  if (clave && !document.querySelector('dialog[open]') && $('hoja').hidden) (origen?.isConnected ? origen : filaDe(clave))?.focus({ preventScroll: true });
 });
 $('cp-cerrar').addEventListener('click', () => dlg.close());
 // Tocar fuera del diálogo (el fondo oscuro) también cierra.
