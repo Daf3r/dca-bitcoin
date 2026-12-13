@@ -501,6 +501,7 @@ $('dh-ver').addEventListener('click', () => {
   if (!s) return;
   const ampliada = atril.open;
   if (ampliada) guardarPauta();
+  document.dispatchEvent(new Event('libro:otro-periodo'));
   origenMes = { usuario:S.usuario, galeria:true, ampliada, y:scrollY };
   volverBosques.textContent = '← Volver a la galería';
   volverBosques.removeAttribute('aria-haspopup');
@@ -591,7 +592,7 @@ async function verFondos(boton,indice,dia) {
     if (boton.checkVisibility?.()===false || !boton.getClientRects().length) return;
     cartas(indice,dia,boton);
     if (boton.hasAttribute('aria-label')) {
-      (boton.querySelector('span') || boton).textContent=boton.id==='dr-fondos'?'Guardar como fondo':'Fondos';
+      (boton.querySelector('span') || boton).textContent=boton.id==='const-postal'?boton.title:boton.id==='dr-fondos'?'Guardar como fondo':'Fondos';
       boton.removeAttribute('aria-label');
     }
   } catch {
@@ -600,6 +601,10 @@ async function verFondos(boton,indice,dia) {
     boton.setAttribute('aria-label','Reintentar la carga de fondos');
   } finally { boton.removeAttribute('aria-busy'); }
 }
+$('const-postal').addEventListener('click',e=>{
+  const cielo=document.documentElement.dataset.cielo;
+  verFondos(e.currentTarget,({amanecer:2,atardecer:2,noche:4})[cielo] ?? 1);
+});
 $('dh-fondos').addEventListener('click',e=>verFondos(e.currentTarget,2));
 $('dr-fondos').addEventListener('click',e=>{
   const luz=luces.querySelector('[aria-pressed="true"]')?.value;
@@ -1242,6 +1247,7 @@ $('db-lista').addEventListener('click', () => {
 // separador y el foco se recuperan aun si la lista actualiza el libro.
 const volverBosques = $('db-volver');
 let origenMes;
+document.addEventListener('libro:otro-periodo', olvidarOrigen);
 function olvidarOrigen() {
   volverBosques.hidden = true;
   const restaurar = origenMes?.restaurar;
@@ -1251,6 +1257,7 @@ function olvidarOrigen() {
 $('db-filas').addEventListener('click', e => {
   const mes = e.target.closest('.db-mes')?.dataset.mes;
   if (!mes || sinValores()) return;
+  document.dispatchEvent(new Event('libro:otro-periodo'));
   volverBosques.textContent = '← Volver a los bosques';
   volverBosques.setAttribute('aria-haspopup','dialog');
   origenMes = { mes, usuario:S.usuario, izq:Number(antes.value), der:Number(despues.value),

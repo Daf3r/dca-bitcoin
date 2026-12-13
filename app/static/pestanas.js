@@ -55,12 +55,15 @@ function colocarRed() {
   if (!red || !vacia || !lateral) return;
   const alLado = porPestanas && MEDIA_RED.matches;
   if (alLado === (red.parentElement === lateral)) return;
+  const foco = document.activeElement;
+  const restaurar = foco instanceof HTMLElement && red.contains(foco);
   if (alLado) {
     marcaRed ??= document.createComment('red');
     red.before(marcaRed);
     lateral.append(red, vacia);
   } else if (marcaRed?.parentNode) marcaRed.after(red, vacia);
   document.documentElement.toggleAttribute('data-red-lado', alLado);
+  if (restaurar && document.activeElement !== foco) foco.focus();
 }
 
 /**
@@ -80,11 +83,16 @@ function mudar(el, si, poner) {
   if (!el) return;
   const mudado = marcas.get(el)?.parentNode != null;
   if (si === mudado) return;
+  // Al responder el nodo, «Año por año» puede cambiar de columna entre
+  // enfocar un mes y pulsar Intro. Mover un nodo con after() le quita el foco.
+  const foco = document.activeElement;
+  const restaurar = foco instanceof HTMLElement && el.contains(foco);
   if (si) {
     if (!marcas.has(el)) marcas.set(el, document.createComment('71'));
     el.before(marcas.get(el));
     poner(el);
   } else { const m = marcas.get(el); m.after(el); m.remove(); }
+  if (restaurar && document.activeElement !== foco) foco.focus({preventScroll:el.id !== 'rep-anios'});
 }
 // 184 · En Resumen, cuando faltan las tarjetas de ganancia y distribución,
 // el último tramo de la columna derecha queda libre junto al Diario.
@@ -94,10 +102,7 @@ export function colocarMedallas() {
   const alLado = porPestanas && MEDIA_ESCRITORIO.matches && !$('reportes').hidden &&
     $('rep-ganancia').hidden && (ubicacion.hidden || ubicacion.classList.contains('vacia'));
   if (alLado === medallas.parentElement.classList.contains('col-lateral')) return;
-  const foco = document.activeElement;
-  const restaurar = medallas.contains(foco);
   mudar(medallas, alLado, el => $('capsulas').after(el));
-  if (restaurar && foco instanceof HTMLElement) foco.focus({preventScroll:true});
 }
 function colocarTarjetas() {
   const constLado = porPestanas && MEDIA_ESCRITORIO.matches;
@@ -168,8 +173,10 @@ export function invitarAnotar(si) {
 function colocarInvita() {
   const nav = $('pestanas'), a = $('anotar');
   const cabe = invita && enDock() && !a.hidden;
-  const n = nav.getBoundingClientRect(), r = a.getBoundingClientRect();
-  if (!cabe || !r.width || !n.width) { if ('invita' in nav.dataset) { delete nav.dataset.invita; cambio = true; } return; }
+  // Con compras o sin botón, el farolero no necesita medir la barra al repintar el saldo.
+  const n = cabe ? nav.getBoundingClientRect() : null;
+  const r = cabe ? a.getBoundingClientRect() : null;
+  if (!r?.width || !n?.width) { if ('invita' in nav.dataset) { delete nav.dataset.invita; cambio = true; } return; }
   ponerFarolero(nav);
   nav.style.setProperty('--inv-x', `${Math.round(r.left - n.left + 3 - anchoInvita)}px`);
   nav.dataset.invita = '';
@@ -201,7 +208,7 @@ function aplicar() {
   if (historiaVisible()) refrescarHistoria();
 }
 
-/** Cambia de pestaña. `desplazar`: sube hasta la barra si el contenido anterior era largo (no con el scroll arriba del todo). */
+/** Cambia de pestaña. Con `desplazar` trae la sección elegida hasta la barra. */
 export function irAPestana(cual, { desplazar = true } = {}) {
   if (!PESTANAS.includes(cual)) return;
   if (porPestanas && cual !== actual) { entrar(actual, cual); cambio = true; }
@@ -247,7 +254,8 @@ function subirAlInicio() {
   }
   // Se deja un margen arriba: al bajar sale la mini-cabecera y la barra (pegajosa) se coloca bajo ella; sin ese margen la barra
   // quedaba unos píxeles encima del primer título de la pestaña.
-  if (arriba < 0) window.scrollTo({ top: window.scrollY + arriba - 36, behavior: reducido() ? 'auto' : 'smooth' });
+  // También desde la portada, donde solo asoma la barra y la curva queda fuera de la pantalla.
+  if (arriba < 0 || (actual !== 'resumen' && arriba > 72)) window.scrollTo({ top: window.scrollY + arriba - 36, behavior: reducido() ? 'auto' : 'smooth' });
 }
 
 /** «Tu historia y medallas» de «Tu cuenta»: lleva a la pestaña (o, en «Todo junto», baja hasta la sección). */

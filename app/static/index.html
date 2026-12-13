@@ -67,6 +67,7 @@
 <link rel="modulepreload" href="/lista.js">
 <link rel="modulepreload" href="/hoja.js">
 <link rel="modulepreload" href="/reportes.js">
+<link rel="modulepreload" href="/arte-constancia.js">
 <link rel="modulepreload" href="/celebracion.js">
 <link rel="modulepreload" href="/novedades.js">
 <link rel="modulepreload" href="/csv.js">
@@ -200,6 +201,15 @@
       <p class="tv-nombre" id="tv-nombre" hidden></p>
     </div>
     <p class="cotizacion" id="cotizacion" data-estado="cargando">
+      <svg class="cot-moneda" aria-hidden="true" focusable="false" viewBox="0 0 40 40">
+        <circle cx="20" cy="21" r="18" fill="#af4e18"/>
+        <circle cx="20" cy="19" r="18" fill="#ff972f" stroke="#ffcd6e" stroke-width="1.5"/>
+        <path fill="#ffc861" d="M3 18A17 17 0 0 1 31 6Q13 9 3 18Z"/>
+        <g transform="rotate(14 20 19)" fill="none" stroke="#522d19" stroke-width="2.6">
+          <path d="M12 11h9q5.4 0 5.4 4t-5.4 4h-5 6q6 0 6 4.3t-6 4.3H12m3.6 0V11"/>
+          <path d="M17 7v4m5-4v4m-5 16v4m5-4v4" stroke-width="2.3"/>
+        </g>
+      </svg>
       <span class="cot-k">1 BTC</span> <b class="cot-v" id="precio">—</b>
       <span class="cot-24" id="precio-24" hidden></span>
       <span class="cot-meta" id="precio-meta">consultando…</span>
@@ -211,8 +221,30 @@
     <span class="sr" id="s-saldo-ayuda"></span>
     <p class="saldo-d" id="s-valor"><span class="sk sk-linea" aria-hidden="true"></span><span class="sr" data-libro="Abriendo el libro…">Abriendo tu libro…</span></p>
     <p class="prox" id="prox"></p>
-    <!-- Tres datos de tu camino bajo el saldo (solo en pantallas anchas, donde ese hueco quedaba vacío; pintar.js). -->
-    <dl class="esc-datos" id="esc-datos" hidden></dl>
+    <!-- Conservar los controles y su foco al refrescar la cotización. -->
+    <dl class="esc-datos" id="esc-datos" hidden inert>
+      <div>
+        <dt><button type="button" data-salto="costo" aria-describedby="esc-prom">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20V4m0 16h20M5 14l5-5 4 4 7-8m-6 0h6v6"/></svg>
+          Costo promedio
+        </button></dt>
+        <dd id="esc-prom"></dd>
+      </div>
+      <div>
+        <dt><button type="button" data-salto="racha" aria-describedby="esc-racha">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10Q14 6 11 2c6 2 9 7 9 12a8 8 0 1 1-16 0q0-4 3-8 0 3 2 4Z"/><path d="M9 21q-2-4 3-8 5 4 3 8"/></svg>
+          Racha
+        </button></dt>
+        <dd id="esc-racha"></dd>
+      </div>
+      <div>
+        <dt><button type="button" data-salto="compras" aria-describedby="esc-compras">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21ZM9 8h6m-6 5h4"/></svg>
+          Compras
+        </button></dt>
+        <dd id="esc-compras"></dd>
+      </div>
+    </dl>
   </div>
   <!-- Banderas tocables de la montaña y su tarjeta (montana.js): van aquí, después del saldo, para que el orden de tabulación siga el visual. -->
   <div class="m-banderas" id="m-banderas"></div>
@@ -313,7 +345,7 @@
   <!-- Formas grises donde irá cada cosa mientras llegan los datos (pintar.js las quita). -->
   <div class="sk-cards" id="sk-cards" aria-hidden="true" data-p="resumen"><i></i><i></i><i></i></div>
   <!-- Recordatorio según tu ritmo (solo admin): al día, te toca, último día o racha reiniciada. -->
-  <p class="toca" id="toca" role="status" hidden data-p="resumen"><i aria-hidden="true"></i><span id="toca-txt"></span></p>
+  <p class="toca" id="toca" role="status" hidden data-p="resumen"><i aria-hidden="true"></i><span><strong id="toca-txt"></strong><span id="toca-ultima"></span></span></p>
   <!-- La última piedrita que dejó alguien de la familia en una compra (campamento 15B; solo el dueño). -->
   <p class="pie-ultima" id="pie-ultima" data-p="resumen" hidden><span class="pie-ico" id="pie-ico" aria-hidden="true"></span><span id="pie-txt"></span></p>
 
@@ -524,15 +556,31 @@
   <section class="reportes" id="reportes" aria-labelledby="t-rep" hidden>
     <h2 class="sr" id="t-rep">Reportes</h2>
     <article class="rep rep-const" data-p="resumen">
-      <h3>Constancia</h3>
+      <h3 id="t-constancia" tabindex="-1">Constancia</h3>
       <div class="const-cab">
         <p class="const-cifra"><b id="const-racha"></b><span id="const-unidad"></span></p>
-        <div class="rueda const-anillo" id="const-anillo" role="img" aria-label=""><svg id="const-anillo-svg"></svg><span class="an-centro"><b id="const-n"></b><small id="const-de"></small></span></div>
+        <div id="const-mirador" aria-hidden="true"></div>
       </div>
-      <p class="rep-txt" id="const-txt"></p>
-      <p class="rep-txt" id="const-hito"></p>
-      <div class="semanas" id="semanas" tabindex="0" role="img" aria-label="Tus últimas semanas: las naranjas tuvieron compra. Toca una o usa las flechas para ver sus compras." data-libro-aria="Las últimas semanas del libro: las naranjas tuvieron compra. Toca una o usa las flechas para ver sus compras."></div>
-      <p class="rep-txt sem-det" id="sem-det">Toca una semana para ver sus compras.</p>
+      <button type="button" id="const-postal" title="Guardar postal del mirador" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/>
+            <circle cx="12" cy="13" r="4"/><path d="M18 10h1"/>
+          </svg>
+          <span class="sr">Guardar postal del mirador</span>
+      </button>
+      <p class="rep-txt" id="const-txt" hidden></p>
+      <div class="const-periodo">
+        <span id="const-rango"></span>
+        <span id="const-cuenta"></span>
+      </div>
+      <div class="semanas" id="semanas" tabindex="0" role="slider" aria-label="Semana" aria-valuemin="1" aria-valuenow="1" aria-valuemax="1" aria-controls="sem-det"></div>
+      <div class="const-ficha">
+        <button type="button" class="const-flecha" id="sem-ant" aria-label="Semana anterior" aria-controls="semanas"></button>
+        <p id="sem-det" class="const-dato"></p>
+        <button type="button" class="const-flecha" id="sem-sig" aria-label="Semana siguiente" aria-controls="semanas"></button>
+        <button type="button" id="sem-abrir" hidden>Ver compras<span class="sr"> de la semana</span></button>
+      </div>
+      <div id="const-hito" role="group" aria-label="Progreso de las medallas"></div>
     </article>
     <article class="rep rep-curiosas" id="rep-curiosas" data-p="ninguna">
       <h3>Cifras curiosas</h3>
@@ -551,55 +599,28 @@
   <!-- (Campamento 60) «Pulso de la red»: el nodo de la casa (red.js). Es la campana del pueblo y su color es el bronce. Solo existe si hay nodo
        (`MEMPOOL_URL`): sin él la sección sigue escondida. Informa y no opina: ni adjetivos ni colores sobre las comisiones o el ritmo, las
        fechas siempre «aprox.». El resumen de la emisión se despliega al pedirlo. Sin conexión, un renglón en voz baja (#red-vacia). -->
-  <section class="red" id="red" aria-labelledby="t-red" hidden data-p="graficos">
+  <section class="red" id="red" tabindex="-1" aria-labelledby="t-red" hidden data-p="graficos">
     <div class="red-cab">
-      <div><h2 id="t-red">Pulso de la red</h2><p class="red-fuente" data-libro="desde el nodo del libro">desde tu nodo</p><p class="red-estado" id="red-estado" hidden></p></div>
-      <!-- El emblema: el campanario de la torre del pueblo (sus dos caras, la cúpula de teja, el arco y la campana de bronce). Cuando llega
-           un bloque con la tarjeta a la vista, la campana se mece una vez. -->
-      <div class="red-villa" aria-hidden="true">
-        <svg viewBox="0 0 176 112" focusable="false">
-          <defs>
-            <linearGradient id="rn-aire" x2="0" y2="1"><stop stop-color="#223c61"/><stop offset=".57" stop-color="#c47158"/><stop offset=".81" stop-color="#ffcf79"/></linearGradient>
-            <linearGradient id="rn-luz" x2="0" y2="1"><stop stop-color="#fff4be"/><stop offset="1" stop-color="#d99340"/></linearGradient>
-            <path id="rn-cedro" d="M0 0l-8 13 4-1-7 12 5-2-8 15 12-2v5h4v-5l12 2-8-15 5 2-7-12 4 1Z"/>
-          </defs>
-          <path fill="url(#rn-aire)" d="M14 98Q16 52 60 38C85-1 130 9 147 35Q173 59 168 98Z"/>
-          <circle fill="#ffb854" opacity=".23" cx="73" cy="57" r="23"/><circle fill="#fff0aa" cx="73" cy="57" r="16"/>
-          <path fill="#ffdc97" d="M25 31l1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM89 5l1 5 5 1-5 1-1 5-1-5-5-1 5-1Zm67 15 1 3 3 1-3 1-1 3-1-3-3-1 3-1ZM83 25h2v2h-2ZM50 19h2v2h-2Z"/>
-          <path fill="#fac28a" opacity=".87" d="M36 55h49l-9-3-9 1-13-4-7 3ZM134 46h35l-9-2-8 1-5-2Z"/>
-          <path fill="#674864" d="M21 74l21-14 9 5 18-5 12 5 23-24 33 26 14-9 14 12 3 27H18Z"/>
-          <path fill="#3a3a56" d="M19 87l34-14 13 1 23-17 38 23 35-13 5 30H16Z"/>
-          <g fill="#223343"><use href="#rn-cedro" x="39" y="58"/><use href="#rn-cedro" x="151" y="58"/></g>
-          <path fill="#18313a" d="M3 99Q41 83 89 90Q142 83 174 95C150 113 31 109 3 99"/>
-          <path fill="#ffbb58" d="M12 98Q42 89 70 93Q29 94 12 98M126 100l33-4-5 3Z"/>
-        </svg>
-        <svg class="red-emblema" viewBox="0 0 64 74" aria-hidden="true" focusable="false">
-          <path class="em-cruz" d="M32 1.5V11M28 5h8"/>
-          <path class="em-teja-l" d="M15 30Q15 11 32 11V30Z"/><path class="em-teja-s" d="M32 11Q49 11 49 30H32Z"/>
-          <path class="em-cornisa" d="M11 30h42v4H11Z"/>
-          <path class="em-cal-l" d="M14 34h18v40H14Z"/><path class="em-cal-s" d="M32 34h18v40H32Z"/>
-          <path class="em-arco" d="M22 68V49Q22 39 32 39T42 49V68Z"/>
-          <g class="em-mece"><path class="em-yugo" d="M32 40.5V46"/><path class="em-campana" d="M24.5 62Q26.5 59.5 27 54Q27.8 45.5 32 45.5T37 54Q37.5 59.5 39.5 62Z"/><path class="em-brillo" d="M28.8 59.5Q29.4 49.5 32 47.2V59.5Z"/><circle class="em-badajo" cx="32" cy="63.6" r="1.9"/></g>
-          <path fill="url(#rn-luz)" d="M14 34h18l-3 3H14Zm1 36h34v4H15Z"/>
-          <path stroke="#894526" opacity=".62" stroke-width="2" d="M24 27q0-9 6-13M39 27q0-8-5-13M15 46h5m23 8h5M15 60h4M39 65h5"/>
-          <path fill="#fbe896" d="M30 9h4v5h-4zM28 34h8l-4 4z"/>
-        </svg>
-        <i id="red-farol"></i>
-      </div>
+      <div><h2 id="t-red">Pulso de la red</h2><p class="red-fuente" data-libro="desde el nodo del libro">desde tu nodo</p></div>
+      <p class="red-estado" id="red-estado" hidden></p>
     </div>
     <div class="red-cuerpo">
       <!-- (Campamento 68) El reloj del bloque: un aro de diez tramos, uno por minuto desde el último bloque (la red apunta a uno cada
            diez), con el bloque de bronce en el centro; a su lado, la altura. Al llegar un bloque, el aro suelta una onda. -->
       <div class="red-bloque">
         <div class="red-heroe">
-          <svg class="red-reloj" id="red-reloj" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-            <circle class="rr-onda" cx="60" cy="60" r="50"/>
-            <circle class="rr-pista" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="8.6 1.4" stroke-dashoffset="-0.7" transform="rotate(-90 60 60)"/>
-            <circle class="rr-va" id="red-va" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="-0.7" transform="rotate(-90 60 60)"/>
-            <g class="rr-orbita" id="red-orbita"><circle cx="60" cy="10" r="3.4"/></g>
-            <ellipse class="rr-sombra" cx="60" cy="84" rx="19" ry="4.5"/>
-            <use class="rh-ultimo rr-cubo" href="#red-cubo" x="38" y="33" width="44" height="49.5"/>
-          </svg>
+          <div id="red-sierra" aria-hidden="true"></div>
+          <div class="red-tren" aria-hidden="true">
+            <div id="red-motor"></div>
+            <svg class="red-reloj" id="red-reloj" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+              <circle class="rr-onda" cx="60" cy="60" r="50"/>
+              <circle class="rr-pista" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="8.6 1.4" stroke-dashoffset="-0.7" transform="rotate(-90 60 60)"/>
+              <circle class="rr-va" id="red-va" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="-0.7" transform="rotate(-90 60 60)"/>
+              <g class="rr-orbita" id="red-orbita"><circle cx="60" cy="10" r="3.4"/></g>
+              <ellipse class="rr-sombra" cx="60" cy="84" rx="19" ry="4.5"/>
+              <use class="rh-ultimo rr-cubo" href="#red-cubo" x="38" y="33" width="44" height="49.5"/>
+            </svg>
+          </div>
           <div class="red-heroe-t">
             <p class="red-k">Último bloque</p>
             <p class="red-v" id="red-v"></p>
@@ -607,17 +628,48 @@
           </div>
         </div>
         <p class="red-min" id="red-min" aria-hidden="true"><small>cada tramo del aro, un minuto · de media, en la red llega un bloque cada 10 min</small></p>
-        <div class="red-ultima" id="red-ultima">
-          <svg class="red-hora" id="red-hora" role="img" aria-label=""></svg>
-          <p class="red-pie" aria-hidden="true"><span>hace 1 h</span><b id="red-n"></b><span>ahora</span></p>
-        </div>
+        <details class="red-ultima" id="red-ultima">
+          <summary>
+            <svg class="red-hora" id="red-hora" viewBox="0 0 360 84" role="img" aria-label=""></svg>
+            <span class="red-pie"><span>hace 1 h</span><b id="red-n"></b><span>ahora</span></span>
+            <span class="sr">Consultar horas. El número sobre cada vagón indica cuántos bloques lleva.</span>
+          </summary>
+          <div id="red-billete" hidden>
+            <div class="bl-datos">
+              <b id="bl-altura"></b>
+              <span id="bl-hora"></span>
+              <span id="bl-adelanto" hidden>Hora adelantada</span>
+            </div>
+            <div class="bl-talon">
+              <svg viewBox="0 0 58 40" aria-hidden="true">
+                <circle cx="29" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="29" cy="20" r="15" fill="none" stroke="currentColor" stroke-dasharray="1 2"/>
+                <path fill="currentColor" d="M1 14h15v2H1zm3 5h10v2H4zm2 5h9v2H6zm36-10h15v2H42zm2 5h10v2H44zm-1 5h9v2h-9zM14 28l10-12 3 4 6-10 11 18Z"/>
+                <path fill="#ffedc5" d="m30 18 3-6 4 7-3-2-1 2Zm-9 4 3-4 2 3-2-1Z"/>
+                <circle cx="23" cy="12" r="2.4" fill="#ac4b18"/>
+              </svg>
+              <b id="bl-cuenta"></b>
+            </div>
+          </div>
+          <p id="red-marcas" hidden>Hora local · De mayor a menor altura</p>
+          <ol id="red-times" hidden role="radiogroup" aria-label="Bloques de la última hora" aria-describedby="red-marcas"></ol>
+        </details>
       </div>
       <!-- Las comisiones: tres columnas iguales; bajo cada cifra, su vara de bronce, a escala con las otras dos (solo la medida). -->
       <div class="red-com" id="red-com">
-        <p class="red-k">Comisiones ahora <span>(sat/vB)</span></p>
-        <dl class="red-fichas"><div><dt>próximo bloque</dt><dd id="red-c0"></dd><i aria-hidden="true"></i></div><div><dt>en unos 30 min</dt><dd id="red-c1"></dd><i aria-hidden="true"></i></div><div><dt>en 1 h o más</dt><dd id="red-c2"></dd><i aria-hidden="true"></i></div></dl>
-        <p class="sr" id="red-escala"></p>
-        <!-- (Campamento 69) Lo que espera: los próximos bloques que tu nodo ya tiene armados, como cubos que se van llenando. -->
+        <div id="red-tarifas">
+          <p class="red-k">Comisiones ahora <span>(sat/vB)</span></p>
+          <dl class="red-fichas"><div><dt>próximo bloque</dt><dd id="red-c0"></dd><i aria-hidden="true"></i></div><div><dt>en unos 30 min</dt><dd id="red-c1"></dd><i aria-hidden="true"></i></div><div><dt>en 1 h o más</dt><dd id="red-c2"></dd><i aria-hidden="true"></i></div></dl>
+          <p class="sr" id="red-escala"></p>
+          <details id="red-calculo">
+            <summary>Calcular en sats</summary>
+            <label for="red-vb">Tamaño de la transacción (vB)</label>
+            <input id="red-vb" type="text" inputmode="numeric" placeholder="Ej. 140" autocomplete="off" aria-describedby="red-aviso">
+            <output id="red-total" for="red-vb"></output>
+            <p id="red-aviso" class="red-escala">Estimación redondeada al sat superior. El plazo puede variar.</p>
+          </details>
+        </div>
+        <!-- Cada vagón lleva la fracción ocupada de un bloque propuesto. -->
         <div class="red-cola" id="red-cola" hidden>
           <p class="red-k">Bloques en espera</p>
           <ol class="red-cubos" id="red-cubos" aria-hidden="true"></ol>
@@ -649,7 +701,7 @@
     </details>
     <p class="red-hoy" id="red-hoy" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-campanario"/></svg><span id="red-hoy-t"></span></p>
   </section>
-  <p class="red vacia" id="red-vacia" hidden data-p="graficos"><b>Pulso de la red.</b> <span id="red-vacia-t"></span></p>
+  <p class="red vacia" id="red-vacia" tabindex="-1" hidden data-p="graficos"><b>Pulso de la red.</b> <span id="red-vacia-t"></span></p>
   </div>
 
   <div class="col-lateral">
@@ -659,6 +711,7 @@
   <button class="anotar" type="button" id="anotar"><svg class="an-mas" aria-hidden="true" focusable="false"><use href="#i-sumar"/></svg><span class="an-txt"><span class="an-t">Anotar</span><span class="an-c"> compra</span></span></button>
 
   <section class="compras" id="compras" aria-labelledby="t-compras" data-p="movimientos">
+    <button class="enlace" id="periodo-volver" type="button" hidden></button>
     <button class="enlace" id="db-volver" type="button" aria-haspopup="dialog" hidden>← Volver a los bosques</button>
     <div class="sec-cab">
       <!-- El mismo nombre que la pestaña. Exportar e importar CSV ya no van aquí arriba: están en «Tu cuenta → Tus datos» (campamento 17). -->
@@ -963,11 +1016,27 @@
       <h2 id="hoja-t">Anotar compra</h2>
       <button type="button" class="cerrar" data-cerrar>Cerrar</button>
     </div>
-    <p class="h-borrador" id="h-borrador" hidden>Recuperé lo que estabas escribiendo. <button type="button" class="enlace" id="h-borrador-no">Empezar de cero</button></p>
+    <p class="h-borrador" id="h-borrador" hidden>
+      <span id="h-recuperado">Borrador recuperado.</span>
+      <span id="h-incierto" hidden>
+        <span id="h-alerta-envio">Este movimiento pudo guardarse. Actualiza el libro y revisa Movimientos antes de repetirlo.</span>
+        <label class="h-extra"><input type="checkbox" id="h-revisado" aria-describedby="h-alerta-envio">Ya revisé y falta anotarlo</label>
+      </span>
+      <button type="button" class="enlace" id="h-borrador-no">Empezar de cero</button></p>
     <div class="h-tipo" id="h-tipo" role="group" aria-label="Tipo de movimiento">
       <button type="button" data-tipo="compra" aria-pressed="true">Compra</button>
       <button type="button" data-tipo="venta" aria-pressed="false">Venta o gasto</button>
       <button type="button" data-tipo="traslado" aria-pressed="false">Traslado</button>
+    </div>
+    <label class="h-sats"><span id="h-sats-l">Sats que recibiste</span>
+      <input id="h-sats" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="hc-uno hc-pie">
+    </label>
+    <label class="h-usd" id="h-pago" data-no-traslado><span><span id="h-usd-t">Pagaste (USD)</span><span class="h-calc" id="h-usd-c" hidden> · calculado</span></span>
+      <input id="h-usd" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="Opcional" aria-describedby="h-dinero-ay">
+    </label>
+    <div class="h-rapidas">
+      <button type="button" class="enlace h-habitual" id="h-habitual" hidden></button>
+      <button type="button" class="enlace h-habitual" id="h-repetir" hidden></button>
     </div>
     <!-- Dónde están los sats (en una compra, dónde quedaron; en una venta o gasto, de dónde salen; también al editar): fichas como las del
          traslado (hoja.js: fichasWallet), «Quantfury» y cada wallet activa con lo que tiene. Se dibujan al abrir la hoja. El aparato recuerda
@@ -995,18 +1064,11 @@
         <input id="h-wallet-nueva" type="text" maxlength="24" autocomplete="off" placeholder="Por ejemplo: Ledger">
       </label>
     </div>
-    <label class="h-sats"><span id="h-sats-l">Sats que recibiste</span>
-      <input id="h-sats" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="hc-uno hc-pie">
-    </label>
     <!-- (70) Entre wallets, la comisión de red va a la vista: sale de la wallet de origen y baja el saldo (el servidor la anota como gasto).
          Lo explica la ayuda de los sats (#hc-uno), sin un párrafo más: la página va justa de nodos (prueba de mil compras). -->
     <label class="h-usd h-com-e" id="h-com-e" hidden>Comisión de red pagada (sats)
       <input id="h-com-e-in" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="hc-uno">
     </label>
-    <div class="h-rapidas">
-      <button type="button" class="enlace h-habitual" id="h-habitual" hidden></button>
-      <button type="button" class="enlace h-habitual" id="h-repetir" hidden></button>
-    </div>
     <!-- Una respuesta (campamento 18): los dólares y cómo queda el saldo, en un renglón. El resto (la regla de la etapa con el «Tú» fantasma,
          el costo promedio y el precio usado) va bajo «Qué cambia con esta compra»: cerrado en el teléfono, abierto en pantallas anchas, y se recuerda. -->
     <div class="hoja-calc" id="hoja-calc"><p class="hc-uno" id="hc-uno" aria-live="polite"></p><p class="hc-pie" id="hc-pie" hidden></p>
@@ -1048,12 +1110,9 @@
     </label>
     <p class="h-nota h-nota-ay" id="h-nota-ay">La ve la familia. Vuelve al Diario en un año.</p>
     <details class="h-avanzado" id="h-avanzado">
-      <summary id="h-av-t">Más detalles (todo opcional): dólares o precio, TXID y compra extra</summary>
+      <summary id="h-av-t">Más detalles (todo opcional): precio, TXID y compra extra</summary>
       <!-- Los dólares y el precio de BTC van ligados: el que escribes manda y el otro se calcula («calculado»). Vacíos, se estiman con el
            precio de ese día, como siempre. Lo que se guarda son los sats y los dólares; el precio se deriva (ver hoja.js: datosHoja). -->
-      <label class="h-usd" data-no-traslado><span><span id="h-usd-t">Pagaste (USD)</span><span class="h-calc" id="h-usd-c" hidden> · calculado</span></span>
-        <input id="h-usd" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0.00" aria-describedby="h-dinero-ay">
-      </label>
       <label class="h-usd" data-no-traslado><span><span id="h-precio-t">Precio de BTC al que compraste</span><span class="h-calc" id="h-precio-c" hidden> · calculado</span></span>
         <input id="h-precio" type="text" inputmode="decimal" maxlength="16" autocomplete="off" enterkeyhint="done" placeholder="Por ejemplo: 62,500" aria-describedby="h-dinero-ay">
       </label>
@@ -1078,6 +1137,7 @@
       <p class="h-nota" data-no-traslado>Hasta 5, con comas. Filtran la lista.</p>
     </details>
     <div class="hoja-bot">
+      <p id="h-recibo" hidden></p>
       <button type="button" class="borrar" id="h-borrar" hidden>Anular</button>
       <button type="button" class="guardar" id="guardar" aria-describedby="hoja-error hc-revision" disabled>Guardar</button>
     </div>
@@ -1601,7 +1661,7 @@
       <button type="button" aria-pressed="false">Escuela</button>
       <button type="button" aria-pressed="false">Mi casa</button>
     </div>
-    <div id="pu-paisaje" aria-hidden="true"></div>
+    <div id="pu-paisaje"></div>
     <button type="button" id="pu-clima" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 10A5 5 0 1 0 6 16M9 4V2M3 6 2 5M15 6l1-1M5 18a3 3 0 0 1 3-3 5 5 0 0 1 10-1 3.5 3.5 0 0 1 0 7H8a3 3 0 0 1-3-3Z"/></svg>
       <span>El cielo de hoy</span>

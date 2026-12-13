@@ -1,10 +1,13 @@
-import { aFecha, caminoParaLeer, semanasDetalle, caidaGrande, entero, satsCorto, equilibrio, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, nombreHitoMeses, nombreWallet, pct, reposicion, textoMeses, tocaComprar, trasladosEfectivos, revisarUbicacion, ubicacionSats, usd, usd0, usdSigno } from './lib.js';
+import { aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, entero, satsCorto, equilibrio, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, tocaComprar, trasladosEfectivos, revisarUbicacion, ubicacionSats, usd, usd0, usdSigno } from './lib.js';
+import { mirador } from './arte-constancia.js';
 import { pintarAnillo } from './anillo.js';
 import { dual, pegado, pegarHtml } from './cifras.js';
 import { $, R, S, esAdmin, vozLibro } from './estado.js';
 import { abrirComprobante } from './comprobante.js';
 import { abrirHoja } from './hoja.js';
 import { plazo } from './pintar.js';
+import { verComprasEntre } from './lista.js';
+import { irAPestana } from './pestanas.js';
 import { abrirRuta } from './ruta.js';
 
 // --------------------------------------------------------------- reportes
@@ -27,6 +30,26 @@ $('hitos').addEventListener('click', (e) => {
   const boton = e.target.closest('[data-explorar]');
   if (boton) abrirRuta(Number(boton.dataset.explorar));
 });
+// El libro puede tener muchos años. Crear los doce importes y sus controles
+// solo cuando se expande el año, también al restaurar el foco tras un repintado.
+function mesesDelAnio(a) {
+  const importes = a.meses.map((v, i) => {
+    const mes = `${a.anio}-${String(i+1).padStart(2,'0')}`;
+    const ir = v ? `<button type="button" data-periodo="${mes}" aria-label="Ver compras de ${MESES[i]} de ${a.anio} por ${usd(v)}">${usd(v)}</button>` : '—';
+    return `<div><dt>${MESES[i]}</dt><dd>${ir}</dd></div>`;
+  }).join('');
+  return `<dl aria-label="Dólares invertidos por mes">${importes}</dl>`;
+}
+
+$('anios').addEventListener('toggle', e => {
+  const fila = e.target;
+  if (!fila.matches('details[data-anio]')) return;
+  const tabla = fila.querySelector('dl');
+  if (!fila.open) { tabla?.remove(); return; }
+  const a = R.anios.find(a => String(a.anio) === fila.dataset.anio);
+  if (a && !tabla) fila.insertAdjacentHTML('beforeend', mesesDelAnio(a));
+}, true);
+
 export function pintarReportes() {
   // Con menos de tres compras los reportes serían casi vacíos: su lugar lo ocupa «Siguiente paso».
   $('reportes').hidden = R.nCompras < 3;
@@ -50,52 +73,25 @@ export function pintarReportes() {
   const anios = $('anios');
   // Una actualización del precio no cierra un año que se está leyendo.
   const abiertos = new Set([...anios.querySelectorAll('details[open]')].map(d=>d.dataset.anio));
+  const mesActivo = anios.contains(document.activeElement) && document.activeElement.dataset.periodo;
   const foco = anios.contains(document.activeElement) && document.activeElement.closest('details')?.dataset.anio;
   anios.innerHTML = [...R.anios].reverse().map(a => {
-    const importes = a.meses.map((v,i)=>`<div><dt>${MESES[i]}</dt><dd>${v?usd(v):'—'}</dd></div>`).join('');
+    const abierto = abiertos.has(String(a.anio));
     return `<div class="anio"><b class="an-y">${a.anio}</b><div class="an-barras" aria-hidden="true">` +
       a.meses.map((v,i)=>`<i class="${v?'':'vacio'}" data-h="${v / maxMes}" data-mes="${MESES[i][0]}" title="${MESES[i]} · ${usd(v)}"></i>`).join('') +
-      `</div><details data-anio="${a.anio}"${abiertos.has(String(a.anio))?' open':''}>
+      `</div><details data-anio="${a.anio}"${abierto?' open':''}>
         <summary><span class="sr">Detalle mensual de ${a.anio}. </span><b>+${satsCorto(a.sats)}</b><span>${usd0(a.usd)} · ${a.n} ${a.n===1?'compra':'compras'}</span></summary>
-        <dl aria-label="Dólares invertidos por mes">${importes}</dl></details></div>`;
+        ${abierto ? mesesDelAnio(a) : ''}</details></div>`;
   }).join('');
-  if (foco) anios.querySelector(`details[data-anio="${foco}"] summary`)?.focus({preventScroll:true});
+  if (foco) (mesActivo && anios.querySelector(`[data-periodo="${mesActivo}"]`) || anios.querySelector(`details[data-anio="${foco}"] summary`))?.focus({preventScroll:true});
   $('anios').querySelectorAll('[data-h]').forEach((i) => { i.style.height = `${Math.max(Number(i.dataset.h) * 100, 6)}%`; });
 
-  // Ventana de 52 semanas desde la primera compra si es más reciente: sin huellas vacías antes de empezar.
-  const ventana = R.ultimas52.slice(-Math.min(52, Math.max(R.semanasDesdePrimera - (R.semanaEnCurso ? 0 : 1), 1)));
-  $('semanas').innerHTML = ventana.map((v) => `<i${v ? ' class="con"' : ''}></i>`).join('');
-  $('semanas').style.setProperty('--n', String(Math.max(ventana.length, 13)));
-  // Detalle por semana (al tocar o con flechas) y entrada escalonada la primera vez.
-  detalleSemanas = semanasDetalle(R.items, R.semanaRef).slice(-ventana.length);
-  [...$('semanas').children].forEach((h, i) => h.style.setProperty('--i', String(i)));
-  if (!semanasAnimadas) { semanasAnimadas = true; $('semanas').classList.add('entra'); }
-  marcarSemana(semSel != null && detalleSemanas[semSel] ? semSel : null, false);
-  const con = ventana.filter(Boolean).length;
-  $('const-racha').textContent = R.racha;
-  // Anillo del año: cuántas de las semanas de la ventana tuvieron compra (mide constancia, no una meta).
-  pintarAnillo($('const-anillo-svg'), [{ clase: 'an-naranja', desde: 0, hasta: ventana.length ? con / ventana.length : 0 }]);
-  $('const-n').textContent = String(con);
-  $('const-de').textContent = `de ${ventana.length}`;
-  const ventanaTxt = ventana.length === 52 ? 'las últimas 52 semanas' : lb ? `las ${ventana.length} semanas del libro` : `tus ${ventana.length} semanas`;
-  $('const-anillo').setAttribute('aria-label', `${lb ? 'Hubo compras' : 'Compraste'} en ${con} de ${ventanaTxt}`);
-  $('const-unidad').textContent = R.paso === 2 ? (R.racha === 1 ? 'quincena seguida' : 'quincenas seguidas') : R.racha === 1 ? 'semana seguida' : 'semanas seguidas';
-  const resumenSemanas = con === ventana.length && ventana.length < 52
-    ? (lb ? `El libro tiene compras en todas sus semanas, desde la primera (${ventana.length}). ` : `Has comprado todas las semanas desde que empezaste (${ventana.length}). `)
-    : `${lb ? 'Hubo compras' : 'Compraste'} en <b>${con}</b> de ${ventanaTxt}. `;
-  $('const-txt').innerHTML = pegarHtml(resumenSemanas +
-    (R.mejorRacha > R.racha ? `${lb ? 'La mejor racha' : 'Tu mejor racha'}: <b>${rachaTxt(R.mejorRacha)}</b>.` : '') + (R.semanaEnCurso || !R.racha ? '' : lb ? ` Una compra antes del ${domingo(R.venceSemanas)} mantiene la racha.` : ` Tu próxima compra, antes del ${domingo(R.venceSemanas)}, mantiene la racha.`));
+  pintarConstancia(R, lb);
 
   // Cifras curiosas: pocas y bien elegidas.
   const dias = Math.max(1, Math.round((aFecha(hoyISO()) - aFecha(R.items[0].fecha)) / 864e5));
   $('curiosas').innerHTML = pegarHtml(`<li><b>${entero(dias)} días</b> desde ${lb ? 'la primera compra del libro' : 'tu primera compra'}.</li>` +
     (R.sats > 0 ? `<li>${lb ? 'El saldo del libro' : 'Tu saldo'} suma en promedio <b>${entero(R.sats / dias)} sats</b> por día.</li>` : ''));
-
-  const hc = R.constancia;
-  const faltan = (n, uno, varios) => (n === 1 ? `falta 1 ${uno}` : `faltan ${n} ${varios}`);
-  const proximos = [hc.compras && `${hc.compras.valor} compras (${faltan(hc.compras.faltan, 'compra', 'compras')})`, hc.tiempo && `${nombreHitoMeses(hc.tiempo.valor)} (${faltan(hc.tiempo.faltan, 'mes', 'meses')})`].filter(Boolean);
-  const lleva = lb ? 'El libro lleva' : 'Llevas';
-  $('const-hito').innerHTML = pegarHtml(proximos.length ? `${lleva} <b>${hc.n} compras</b>. Próximos hitos: ${proximos.join(' · ')}.` : `${lleva} <b>${hc.n} compras</b>.`);
 
   const ext = $('extremos');
   const tarjeta = (c, titulo) => {
@@ -107,55 +103,204 @@ export function pintarReportes() {
   ext.innerHTML = pegarHtml(tarjeta(R.mejor, 'Precio más bajo') + tarjeta(R.peor, 'Precio más alto'));
 }
 
-// ------------------------------------------------------- tira de semanas: detalle al tocar
+// ------------------------------------------------------- sendero de Constancia
 let detalleSemanas = [];
 let semSel = null;
-let semanasAnimadas = false;
+let semanaElegida = false;
 const dfSem = new Intl.DateTimeFormat('es-SV', { day: 'numeric', month: 'short' });
 const diaCorto = (f) => dfSem.format(aFecha(f)).replace('.', '');
-function textoSemana(s) {
-  const rango = `${diaCorto(s.desde)} al ${diaCorto(s.hasta)}`;
-  return s.compras.length
-    ? `Semana del ${rango}: ${s.compras.length} ${s.compras.length === 1 ? 'compra' : 'compras'}, +${entero(s.sats)} sats (${usd0(s.monto)}).`
-    : `Semana del ${rango}: sin compras.`;
+
+// La ilustración y las pisadas se preparan cuando la tarjeta se acerca.
+// Sus medidas y sus datos están desde el primer dibujo, incluso al imprimir.
+function prepararMirador(tira) {
+  const vista = $('const-mirador');
+  if (vista.firstElementChild) return;
+  // El SVG vacío ya tiene las medidas definitivas. No desplaza la cifra al poblarse.
+  const marco = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  vista.append(marco);
+  let ventana;
+  const dibujar = () => {
+    if (marco.parentElement !== vista) return;
+    vista.innerHTML = mirador();
+    tira.classList.add('entra');
+    ventana?.disconnect();
+    window.removeEventListener('beforeprint', dibujar);
+  };
+  if (typeof IntersectionObserver !== 'function') { dibujar(); return; }
+  ventana = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) dibujar();
+  }, {rootMargin:'320px 0px'});
+  ventana.observe(tira.closest('.rep-const'));
+  window.addEventListener('beforeprint', dibujar);
+  new IntersectionObserver(([e]) => vista.classList.toggle('activo', e.isIntersecting)).observe(vista);
 }
-/** Marca una semana de la tira y dice qué compras tuvo; `anunciar` la anuncia a los lectores de pantalla (solo con teclado). */
-function marcarSemana(i, anunciar) {
-  const hijos = $('semanas').children;
-  for (const h of hijos) h.classList.remove('sel');
+
+// La racha sigue el ritmo habitual. Las compras extra también se pueden visitar,
+// incluso si son lo único que se ha anotado en la semana en curso.
+function pintarConstancia(r, lb) {
+  const elegida = semanaElegida && detalleSemanas[semSel]?.desde;
+  const actualExtra = !r.semanaEnCurso && r.items.some(c => c.tipo !== 'venta' && semana(c.fecha) > r.semanaRef);
+  const n = Math.min(52, Math.max(r.semanasDesdePrimera - (r.semanaEnCurso || actualExtra ? 0 : 1), 1));
+  detalleSemanas = semanasDetalle(r.items, r.semanaRef + Number(actualExtra), n);
+  const clases = detalleSemanas.map(s => s.compras.some(c => !c.extra) ? 'con' : s.compras.length ? 'extra' : '');
+  const con = clases.filter(c => c === 'con').length;
+  const tira = $('semanas');
+  // Reusar el sendero mientras sigan en su sitio las mismas marcas.
+  const clave = clases.join('|');
+  if (tira.dataset.marcas !== clave) {
+    tira.classList.remove('entra');
+    tira.dataset.marcas = clave;
+    tira.innerHTML = clases.map(c => `<i class="${c}" aria-hidden="true"></i>`).join('');
+    [...tira.children].forEach((h, i) => h.style.setProperty('--i', String(i)));
+  }
+  // Repartir filas completas antes de añadir otra. En libros cortos las
+  // huellas mantienen su tamaño y solo cambia el espacio entre ellas.
+  const columnas = Math.ceil(n / Math.ceil(n / 13));
+  tira.style.setProperty('--n', String(columnas));
+  tira.classList.toggle('larga', columnas > 8);
+  tira.setAttribute('aria-valuemax', String(n));
+
+  const primera = detalleSemanas[0].desde, ultima = detalleSemanas.at(-1).hasta;
+  const mes = f => diaCorto(f).split(' ').at(-1);
+  const rango = primera.slice(0,4) !== ultima.slice(0,4)
+    ? `${mes(primera)} ${primera.slice(0,4)} – ${mes(ultima)} ${ultima.slice(0,4)}`
+    : `${mes(primera) === mes(ultima) ? '' : mes(primera)+' – '}${mes(ultima)} ${ultima.slice(0,4)}`;
+  $('const-rango').textContent = rango;
+  $('const-cuenta').textContent = con === n ? 'Sin pausas' : `${con} de ${n} semanas`;
+  tira.setAttribute('aria-label', `Semana. ${con} de ${n} con compra habitual`);
+  $('const-racha').textContent = r.racha;
+  $('const-racha').toggleAttribute('data-larga',r.racha >= 100);
+  $('const-unidad').textContent = r.paso === 2 ? (r.racha === 1 ? 'quincena seguida' : 'quincenas seguidas') : r.racha === 1 ? 'semana seguida' : 'semanas seguidas';
+  const mejor = r.mejorRacha > r.racha ? `${lb ? 'Mejor racha del libro' : 'Mejor racha'} · ${rachaTxt(r.mejorRacha)}` : '';
+  $('const-txt').hidden = !mejor;
+  $('const-txt').textContent = mejor;
+  prepararMirador(tira);
+  const hc = r.constancia;
+  $('const-hito').innerHTML = avanceConstancia('compras', hc.n, hc.compras) + avanceConstancia('meses', hc.meses, hc.tiempo);
+  // Al repintar un libro que acaba de pasar de semana, preservar la fecha
+  // seleccionada, aunque su índice dentro de la ventana ya sea otro.
+  const previo = detalleSemanas.findIndex(s => s.desde === elegida);
+  marcarSemana(previo >= 0 ? previo : n - 1, false, previo >= 0);
+}
+
+function avanceConstancia(unidad, valor, proximo) {
+  const falta = proximo?.faltan;
+  const etiqueta = `${entero(valor)}${proximo ? ' de ' + entero(proximo.valor) : ''} ${unidad}`;
+  const pista = proximo ? `${falta === 1 ? 'Falta' : 'Faltan'} ${falta} ${falta === 1 ? unidad === 'meses' ? 'mes' : 'compra' : unidad}` : 'Todas las medallas';
+  const marca = unidad === 'compras' ? '<path fill="#f3853d" d="M3 2h6l3 7H6zm18 0h-6l-3 7h6Z"/><circle fill="#ffcb67" cx="12" cy="14" r="8"/><path fill="#a95521" d="m12 8 1.8 3.7 4.2.5-3 2.9.6 4-3.6-2-3.6 2 .6-4-3-2.9 4.2-.5Z"/>' :
+    '<rect fill="#51bdaa" x="2" y="4" width="20" height="18" rx="4"/><path fill="#ffdb86" d="M2 9V8q0-4 4-4h12q4 0 4 4v1Z"/><path fill="none" stroke="#184e5d" stroke-linecap="round" stroke-width="2" d="M7 3v3m10-3v3M8 15l3 3 5-6"/>';
+  return `<div class="const-meta" title="${pista}"><span><svg aria-hidden="true" viewBox="0 0 24 24">${marca}</svg><b>${etiqueta}</b></span>
+    <progress aria-label="${etiqueta}. ${pista}" max="${proximo?.valor ?? valor}" value="${valor}"></progress></div>`;
+}
+
+function marcarSemana(i, anunciar, elegida = true) {
+  const s = detalleSemanas[i];
+  if (!s) return;
+  const tira = $('semanas');
+  tira.querySelector('.sel')?.classList.remove('sel');
   semSel = i;
+  semanaElegida = elegida;
+  const paso = tira.children[i];
+  paso.classList.add('sel');
+  const rango = `${diaCorto(s.desde)} al ${diaCorto(s.hasta)}`;
+  const n = s.compras.length;
+  const tipo = paso.classList.contains('extra') ? ' extra' : '';
+  const dato = n ? `${n} ${n === 1 ? 'compra' : 'compras'}${tipo} · +${entero(s.sats)} sats` : 'Sin compras';
+  tira.setAttribute('aria-valuenow', String(i + 1));
+  tira.setAttribute('aria-valuetext', `Semana del ${rango}. ${dato}${n ? ', ' + usd(s.monto) : ''}`);
+  // Las flechas permanecen enfocables en los extremos para conservar el
+  // foco del mando. El propio control deslizante anuncia su valor al moverlo.
+  $('sem-ant').setAttribute('aria-disabled', String(!i));
+  $('sem-sig').setAttribute('aria-disabled', String(i === detalleSemanas.length - 1));
+  $('sem-abrir').hidden = !n;
   const det = $('sem-det');
-  det.setAttribute('aria-live', anunciar ? 'polite' : 'off');
-  if (i == null || !detalleSemanas[i] || !hijos[i]) { semSel = null; det.textContent = 'Toca una semana para ver sus compras.'; return; }
-  hijos[i].classList.add('sel');
-  det.textContent = textoSemana(detalleSemanas[i]);
+  det.setAttribute('aria-live', anunciar && document.activeElement !== tira ? 'polite' : 'off');
+  const separador = '<i aria-hidden="true">· </i>';
+  const importe = n ? ` <span class="cs-unidad">${separador}${usd(s.monto)}</span>` : '';
+  const total = n ? `${n} ${n === 1 ? 'compra' : 'compras'}${tipo} <span class="cs-unidad">${separador}+${entero(s.sats)} sats</span>` : dato;
+  det.innerHTML = `<b><span class="cs-unidad">${rango}</span>${importe}</b> <span>${total}</span>`;
 }
-function semanaCercana(ev) {
+
+$('sem-ant').addEventListener('click', () => marcarSemana(semSel - 1, true));
+$('sem-sig').addEventListener('click', () => marcarSemana(semSel + 1, true));
+$('semanas').addEventListener('click', e => {
+  const hijos = [...$('semanas').children];
+  const indice = hijos.indexOf(e.target);
+  if (indice >= 0) { marcarSemana(indice, false); return; }
+  // Si se toca entre dos marcas, elegir la más cercana.
   let mejor = 0, d2 = Number.POSITIVE_INFINITY;
-  [...$('semanas').children].forEach((h, i) => {
+  hijos.forEach((h, i) => {
     const r = h.getBoundingClientRect();
-    const d = (r.left + r.width / 2 - ev.clientX) ** 2 + (r.top + r.height / 2 - ev.clientY) ** 2;
+    const d = (r.left + r.width / 2 - e.clientX) ** 2 + (r.top + r.height / 2 - e.clientY) ** 2;
     if (d < d2) { d2 = d; mejor = i; }
   });
-  return mejor;
-}
-$('semanas').addEventListener('click', (e) => marcarSemana(semanaCercana(e), false));
-$('semanas').addEventListener('keydown', (e) => {
+  marcarSemana(mejor, false);
+});
+$('semanas').addEventListener('keydown', e => {
   const ult = detalleSemanas.length - 1;
-  const sig = { ArrowLeft: (semSel ?? ult + 1) - 1, ArrowRight: (semSel ?? -1) + 1, Home: 0, End: ult }[e.key];
+  const sig = { ArrowLeft: semSel - 1, ArrowRight: semSel + 1, ArrowDown: semSel - 1, ArrowUp: semSel + 1, Home: 0, End: ult }[e.key];
   if (sig == null || ult < 0) return;
   e.preventDefault();
   marcarSemana(Math.max(0, Math.min(ult, sig)), true);
 });
 
+// 202 y 207 · Visitar los movimientos con los mismos filtros temporales
+// que usa Historia. Guardamos el selector porque el precio puede redibujar el año.
+let visitaPeriodo;
+const volverPeriodo = $('periodo-volver');
+function terminarPeriodo() {
+  const v = visitaPeriodo;
+  visitaPeriodo = null;
+  volverPeriodo.hidden = true;
+  v?.restaurar();
+  return v;
+}
+function abrirPeriodo({desde,hasta}, mes) {
+  document.dispatchEvent(new Event('libro:otro-periodo'));
+  const v = { mes, usuario:S.usuario, rol:S.rol, y:scrollY, restaurar:verComprasEntre(desde,hasta) };
+  visitaPeriodo = v;
+  volverPeriodo.textContent = mes ? '← Volver a Gráficos' : '← Volver a Constancia';
+  volverPeriodo.hidden = false;
+  irAPestana('movimientos',{desplazar:false});
+  requestAnimationFrame(()=>{
+    if (visitaPeriodo !== v) return;
+    volverPeriodo.scrollIntoView({block:'center',behavior:'instant'});
+    volverPeriodo.focus({preventScroll:true});
+  });
+}
+document.addEventListener('libro:otro-periodo', terminarPeriodo);
+document.addEventListener('libro:pestana', e=>{
+  if(e.detail.pestana !== 'movimientos' && visitaPeriodo) terminarPeriodo();
+});
+volverPeriodo.addEventListener('click',()=>{
+  const v=terminarPeriodo();
+  if (!v || v.usuario!==S.usuario || v.rol!==S.rol) return;
+  irAPestana(v.mes?'graficos':'resumen',{desplazar:false});
+  requestAnimationFrame(()=>{
+    const destino=v.mes ? $('anios').querySelector(`[data-periodo="${v.mes}"]`) ?? $('anios').querySelector('summary')
+      : $('sem-abrir').hidden ? $('semanas') : $('sem-abrir');
+    const anio=destino?.closest('details');
+    if (anio) anio.open=true;
+    scrollTo({top:v.y,behavior:'instant'});
+    destino?.focus({preventScroll:true});
+  });
+});
+$('sem-abrir').addEventListener('click',()=>{
+  const s=detalleSemanas[semSel];
+  if (s?.compras.length) abrirPeriodo(s,null);
+});
+$('anios').addEventListener('click',e=>{
+  const mes=e.target.closest('button[data-periodo]')?.dataset.periodo;
+  if (mes) abrirPeriodo(fechasDeMes(mes),mes);
+});
+
 // ------------------------------------------------------------- te toca comprar
 function textoToca(t) {
   const conRacha = t.racha >= 2;
-  if (t.estado === 'hecho') return R.paso === 2 ? `Al día: ya compraste esta semana. La próxima, antes del ${domingo(t.vence)}.` : 'Al día: ya compraste esta semana.';
-  if (t.estado === 'aldia') return `Vas al día. Tu próxima compra, antes del ${domingo(t.vence)}, mantiene la racha.`;
-  if (t.estado === 'toca') return `Te toca comprar esta semana${conRacha ? ` (hasta el ${domingo(0)}) para mantener tu racha de ${rachaTxt(t.racha)}` : ''}.`;
-  if (t.estado === 'ultimo') return `Hoy es el último día${conRacha ? ` para mantener tu racha de ${rachaTxt(t.racha)}` : ' para comprar esta semana'}.`;
-  return 'Tu racha se reinició. Tu próxima compra empieza una nueva.';
+  if (t.estado === 'hecho' || t.estado === 'aldia') return R.racha ? `Al día · ${rachaTxt(R.racha)}` : 'Al día';
+  if (t.estado === 'toca') return conRacha ? `Hasta el ${domingo(0)} para mantener ${rachaTxt(t.racha)}` : 'Semana pendiente';
+  if (t.estado === 'ultimo') return conRacha ? `Último día para mantener ${rachaTxt(t.racha)}` : 'La semana termina hoy';
+  return 'La próxima compra inicia una racha';
 }
 /** Recordatorio según tu ritmo; solo lo ve el admin (los lectores no compran). */
 export function pintarToca() {
@@ -164,6 +309,9 @@ export function pintarToca() {
   if (!t) return;
   $('toca').dataset.estado = t.estado;
   pegado($('toca-txt'), textoToca(t));
+  const ultima = R.items.findLast(c=>c.tipo !== 'venta');
+  const proxima = ['hecho','aldia'].includes(t.estado) ? ` · Plazo hasta el ${domingo(t.vence)}` : '';
+  $('toca-ultima').textContent = ultima ? `Última compra · ${diaCorto(ultima.fecha)}${proxima}` : '';
 }
 
 // ------------------------------------------------------ dónde están tus sats

@@ -74,6 +74,8 @@ Se trata únicamente de la clasificación posterior. Queda por contrastar el res
 
 ## Siguientes campamentos propuestos · Resumen y Anotar
 
+La [undécima expedición](undecima-expedicion.md) recoge la implementación, las pruebas y las decisiones que se tomaron tras probar estas ideas.
+
 Inspección del libro ficticio en 390 × 852 y 1280 × 860. Son propuestas fuera del recuento de ocho. La posición cambia con el tamaño de letra, los avisos y el contenido del libro.
 
 - **201 · La meta junto al saldo.** En móvil el título de Próxima etapa empezó a 894 px. Mostrar en el espacio del encabezado una línea que lleve al detalle, por ejemplo «Faltan 38,231 sats para 1.25 M». Conservar el valle a tamaño completo y ocultar importes en modo discreto. Distinguir el porcentaje del tramo de la distancia a la meta total.

@@ -168,3 +168,39 @@ export function farolHito(x0, x1, y, k) {
   const cuerpo = `M${f1(x - 1.2 * k)} ${f1(yf)}h${f1(2.4 * k)}l${f1(0.45 * k)} ${f1(2.7 * k)}h${f1(-3.3 * k)}Z`;
   return `<g class="v-farol-hito" aria-hidden="true"><path class="fi-halo" d="${circulo(x, yf + 1.4 * k, 3.6 * k)}"/><path class="fi-cordel" d="${cordel}"/><path class="fi-cuerpo" d="${cuerpo}"/></g>`;
 }
+
+// 208 · La moneda del campanario. Ocho luminarias al inicio del rito.
+// Cuatro se apagan en la segunda mitad, igual que en la procesión del valle.
+export function medallaHalving() {
+  // Un trazo para los cuatro puntos cardinales y el mismo girado para los intermedios.
+  const hilera='M48 6l2.8 6L48 16l-2.8-4ZM90 48l-6 2.8L80 48l4-2.8ZM48 90l-2.8-6L48 80l2.8 4ZM6 48l6-2.8L16 48l-4 2.8Z';
+  return `<svg class="fi-medalla" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+    <path fill="#a9502a" d="M24 63L17 93l15-7 8 9 8-25 9 25 9-9 13 6-7-30Z"/>
+    <circle cx="48" cy="48" r="43" fill="#804125"/>
+    <circle cx="48" cy="45" r="42" fill="#ffdf87" stroke="#c17839" stroke-width="2"/>
+    <g transform="translate(0 -3)">
+      <circle cx="48" cy="48" r="38" fill="#122f42"/>
+      <circle cx="48" cy="48" r="31" fill="#254560" stroke="#ce9758"/>
+      <path fill="#ffe097" d="${hilera}"/>
+      <path class="fi-cuatro" fill="#ffad58" transform="rotate(45 48 48)" d="${hilera}"/>
+      <circle cx="48" cy="48" r="25" fill="#e9903b" stroke="#ffdd85" stroke-width="2"/>
+      <path fill="#16363d" d="M48 23a25 25 0 0 1 0 50Z"/>
+      <path fill="#ffedb2" d="M29 52L42 35l6 9 5-7 15 20-15-9-5 5-8-9Z"/>
+      <path fill="#c96e35" d="M26 58l12-8 8 6 2-2v18q-16 0-22-14Z"/>
+      <path fill="#729f91" d="M48 60l11-6 10 7q-6 11-21 11Z"/>
+      <path fill="#fff0be" d="M53 29l1.8 3.2L58 34l-3.2 1.4L53 39l-1.6-3.6L48 34l3.4-1.8ZM72 6l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+      <path fill="none" stroke="#fff0be" stroke-width="2" d="M48 22v52"/>
+    </g></svg>`;
+}
+
+// Un único grupo de luz a escala del pueblo. Las dos mitades se separan
+// sobre el campanario cuando se apagan los cuatro faroles alternos.
+export function eclipsePlaza(x, y, k) {
+  const r=Math.min(40,Math.max(20,k*12));
+  // La propia caja del SVG sitúa el eclipse. El creciente y los destellos
+  // se dibujan juntos. Solo la mitad naranja necesita animarse por separado.
+  return { caja:[x-r*1.6,y-r*1.6,r*3.2,r*3.2],vista:'-51.2 -51.2 102.4 102.4',svg:`
+    <circle r="29" fill="#152c49" opacity=".86" stroke="#ffc667" stroke-dasharray="1 4" stroke-width="1.5"/>
+    <path fill="#ffe8a9" fill-rule="evenodd" d="M0-21a21 21 0 0 0 0 42h1v-42ZM-11-16-1 0-11 16l-1.3-1.6L-3.5 0-12.3-14.4Z${Array.from({length:8},(_,i)=>`M${f1(37*Math.sin(i*Math.PI/4))} ${f1(37*Math.cos(i*Math.PI/4)-6)}l1.6 4.5 4 1.5-4 1.5-1.6 4.5-1.6-4.5-4-1.5 4-1.5Z`).join('')}"/>
+    <path class="fi-luna" fill="#ff9733" d="M1-21a21 21 0 0 1 0 42Z"/>` };
+}

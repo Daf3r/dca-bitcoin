@@ -390,7 +390,7 @@ function mesesEntre(a, b) {
 }
 
 const SEMANA0 = Date.UTC(2000, 0, 3); // un lunes
-const semana = (f) => {
+export const semana = (f) => {
   const [y, m, d] = f.split('-').map(Number);
   return Math.floor((Date.UTC(y, m - 1, d) - SEMANA0) / (7 * 864e5));
 };
@@ -1322,7 +1322,7 @@ export function serieSatsAcum(items, hoy = hoyISO()) {
 
 /**
  * Las últimas `n` semanas (lunes a domingo) que terminan en la semana `ref` (`R.semanaRef`), cada una con sus compras:
- * [{ desde, hasta, compras, sats, monto }]. `monto` coincide con `R.ultimas52`.
+ * [{ desde, hasta, compras, sats, monto }]. El detalle incluye también las compras extra, que no cuentan en `R.ultimas52`.
  */
 export function semanasDetalle(items, ref, n = 52) {
   const dia = (idx, k) => new Date(SEMANA0 + (idx * 7 + k) * 864e5).toISOString().slice(0, 10);
@@ -3650,6 +3650,24 @@ export function fechaAprox(ts, ahora, faltan) {
   const f = new Date((t - 6 * 3600) * 1000); // el mes de El Salvador (UTC−6, sin horario de verano)
   return `aprox. ${MESES_L[f.getUTCMonth()]} de ${f.getUTCFullYear()}`;
 }
+/** Marcas del nodo en su orden de altura. Filtrar las parejas, no las dos
+ * listas por separado. Puede faltar un bloque intermedio o repetirse la hora.
+ * @param {number[] | null | undefined} hora
+ * @param {number} ahora
+ * @param {number[] | null} [alturas]
+ * @returns {{ts:number, altura:number|null}[]}
+ */
+export function marcasDeBloques(hora, ahora, alturas) {
+  if (!Array.isArray(hora) || !Number.isFinite(ahora)) return [];
+  const conAltura = Array.isArray(alturas) && alturas.length === hora.length;
+  const marcas = [];
+  for (const [i, ts] of hora.entries()) {
+    if (!Number.isFinite(ts) || ts < ahora - 3600 || ts > ahora + 7200) continue;
+    const h = conAltura ? alturas[i] : 0;
+    marcas.push({ts, altura:Number.isSafeInteger(h) && h > 0 ? h : null});
+  }
+  return marcas;
+}
 /**
  * Dónde va cada bloque de «la última hora» en su regla: `x` de 0 (hace 1 h) a 1 (ahora), del más alto al más bajo; `ultimo` el primero (el
  * de bronce). Una hora adelantada (hasta 2 h: lo que la red admite) va en «ahora»; lo de más de una hora atrás, fuera. Nunca NaN.
@@ -3658,9 +3676,8 @@ export function fechaAprox(ts, ahora, faltan) {
  * @returns {Array<{ x: number, ultimo: boolean }>}
  */
 export function puntosUltimaHora(hora, ahora) {
-  if (!Array.isArray(hora) || !Number.isFinite(ahora)) return [];
-  return hora.filter((t) => Number.isFinite(t) && t >= ahora - 3600 && t <= ahora + 7200)
-    .map((t, i) => ({ x: Math.round(Math.min(1, Math.max(0, 1 - (ahora - t) / 3600)) * 10_000) / 10_000, ultimo: i === 0 }));
+  return marcasDeBloques(hora, ahora)
+    .map(({ts:t}, i) => ({ x: Math.round(Math.min(1, Math.max(0, 1 - (ahora - t) / 3600)) * 10_000) / 10_000, ultimo: i === 0 }));
 }
 /** «8 bloques en la última hora», «1 bloque…», «Ningún bloque en la última hora». */
 export const textoUltimaHora = (/** @type {number} */ n) => (n ? `${entero(n)} ${n === 1 ? 'bloque' : 'bloques'} en la última hora` : 'Ningún bloque en la última hora');

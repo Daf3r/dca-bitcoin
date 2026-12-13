@@ -244,10 +244,6 @@ function pintarCurvasVisibles() {
   if (todas || vista === 'precio' || $('d-grafico').open) pintarMercado();
   if (todas || vista === 'valor') pintarValor();
 }
-document.addEventListener('libro:mostrar-graficos', () => {
-  if (pendiente) actualizarGraficos();
-});
-
 /** Pone el selector y deja visible solo la vista elegida (si ya no tiene datos, vuelve a Precio). */
 export function pintarVistas() {
   const d = disponibles();
@@ -256,24 +252,52 @@ export function pintarVistas() {
   if (!d[vista]) vista = 'precio';
   document.querySelector('.cuerpo').dataset.vista = vista;
   document.querySelectorAll('#vistas button[data-vista]').forEach((b) => { b.hidden = !d[b.dataset.vista]; b.setAttribute('aria-pressed', String(b.dataset.vista === vista)); });
-  if (vista === 'costo') pintarCosto();
-  if (vista === 'sats') pintarSatsAcum();
   $('costo-prom').hidden = !d.costo;
   $('sats-acum').hidden = !d.sats;
+  if (vista === 'costo') pintarCosto();
+  if (vista === 'sats') pintarSatsAcum();
 }
 $('vistas').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-vista]');
   if (!b) return;
-  vista = b.dataset.vista;
-  guardar(CLAVE_VISTA, vista === 'precio' ? '' : vista);
-  conTransicion(() => { pintarVistas(); pintarCurvasVisibles(); });
+  seleccionarVista(b.dataset.vista);
 });
+// Elegir la curva antes de abrir la pestaña evita dibujar primero Precio.
+// La visita no modifica la preferencia. Una elección explícita sí se conserva.
+let eleccion = 0;
+export function visitarCosto() {
+  const anterior = vista, alEntrar = eleccion;
+  vista = 'costo';
+  pendiente = true;
+  return () => {
+    if (eleccion !== alEntrar || vista === anterior) return;
+    vista = anterior;
+    actualizarGraficos();
+  };
+}
+export function seleccionarVista(nombre, animar = true) {
+  if (!disponibles()[nombre]) return;
+  eleccion++;
+  vista = nombre;
+  guardar(CLAVE_VISTA, vista === 'precio' ? '' : vista);
+  const pintar = () => { pintarVistas(); pintarCurvasVisibles(); };
+  if (animar) conTransicion(pintar);
+  else pintar();
+}
 instalarEscalera($('c-lienzo'));
 instalarEscalera($('s-lienzo'));
 const ajustarCosto = () => { if ($('c-lienzo').clientWidth && $('c-lienzo').clientWidth !== anchoCosto) pintarCosto(); };
 const ajustarSats = () => { if ($('s-lienzo').clientWidth && $('s-lienzo').clientWidth !== anchoSats) pintarSatsAcum(); };
 new ResizeObserver(alCuadro(ajustarCosto)).observe($('c-lienzo'));
 new ResizeObserver(alCuadro(ajustarSats)).observe($('s-lienzo'));
-// Al abrir la pestaña Gráficos los lienzos se dibujan ya, a su medida y antes del primer pintado: si esperaran al observador, se
-// pintaría un cuadro con el dibujo de cuando estaban ocultos (hecho a 280 px y estirado) y lo de abajo saltaría.
-document.addEventListener('libro:pestana', (e) => { if (e.detail?.pestana === 'graficos') { ajustarMercado(); ajustarValor(); ajustarCosto(); ajustarSats(); } });
+// Ajustar la curva elegida antes del primer cuadro. Cuando se acaba de
+// dibujar ya tiene el ancho real. Volver a medir los cuatro lienzos aquí
+// obligaba a calcular otra vez toda la distribución antes de pintar la red.
+document.addEventListener('libro:mostrar-graficos', () => {
+  if (pendiente) { actualizarGraficos(); return; }
+  if (!$('principal').dataset.pestana) { ajustarMercado(); ajustarValor(); ajustarCosto(); ajustarSats(); return; }
+  if (vista === 'costo') ajustarCosto();
+  else if (vista === 'valor') ajustarValor();
+  else if (vista === 'sats') ajustarSats();
+  else ajustarMercado();
+});

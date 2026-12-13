@@ -3843,6 +3843,11 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   const pts = L.puntosUltimaHora([A + 305, A - 240, A - 1800, A - 3600, A - 3601, A + 8000, Number.NaN], A);
   eq(pts, [{ x: 1, ultimo: true }, { x: 0.9333, ultimo: false }, { x: 0.5, ultimo: false }, { x: 0, ultimo: false }], 'nodo 60: la última hora (la punta adelantada en «ahora»; ni lo de más de una hora ni lo que pasa de 2 h por delante)');
   ok(L.puntosUltimaHora(null, A).length === 0 && L.puntosUltimaHora([A], Number.NaN).length === 0 && L.puntosUltimaHora([], A).length === 0, 'nodo 60: sin datos, nada (nunca NaN)');
+  eq(L.marcasDeBloques([A+305, A-5000, A-240, A-240, A-3600, NaN], A, [94,93,91,90,86,84]),
+    [{ts:A+305, altura:94},{ts:A-240, altura:91},{ts:A-240, altura:90},{ts:A-3600, altura:86}],
+    'puente 220: también se filtra la altura de la marca vieja, sin deducir las que faltan');
+  eq([L.marcasDeBloques([A], A), L.marcasDeBloques([A], A, [17,16]), L.marcasDeBloques([A], A, [0]), L.marcasDeBloques(null, A)],
+    [[{ts:A, altura:null}],[{ts:A, altura:null}],[{ts:A, altura:null}],[]], 'puente 220: también se leen los nodos sin alturas o sin horas');
   eq([L.textoUltimaHora(0), L.textoUltimaHora(1), L.textoUltimaHora(8), L.textoComision(2), L.textoComision(2.5), L.textoComision(1200)],
     ['Ningún bloque en la última hora', '1 bloque en la última hora', '8 bloques en la última hora', '2', '2.5', '1,200'], 'nodo 60: los textos de la última hora y de las comisiones');
   eq([['mil', 979_000], ['ajuste', 979_776], ['halving', 1_050_000], ['millon', 1_000_000]].map(([tipo, altura]) => L.lineaHoyRed({ tipo, altura }).join('')),

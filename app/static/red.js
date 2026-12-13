@@ -7,12 +7,11 @@ export function textoCola(q) {
   if (!q.total || !q.bloques.length) return 'No hay nada esperando ahora: el próximo bloque saldrá casi vacío.';
   const b = q.bloques[0], cuantos = q.total === 1 ? 'un bloque' : `unos ${entero(q.total)} bloques`;
   const va = b.lleno >= 0.97 ? 'va lleno' : `va al ${Math.round(b.lleno * 100)} %`;
-  return `En la cola hay para ${cuantos}. El próximo ${va}, con ${entero(b.tx)} ${b.tx === 1 ? 'transacción' : 'transacciones'}; debajo de cada cubo, su comisión mediana.`;
+  return `En la cola hay para ${cuantos}. El próximo ${va}, con ${entero(b.tx)} ${b.tx === 1 ? 'transacción' : 'transacciones'}; debajo de cada vagón, su comisión mediana.`;
 }
 // Informa y no opina: ningún adjetivo ni color sobre las comisiones o el ritmo; las fechas, siempre «aprox.».
-import { osito } from './arte-osos-poses.js';
 import { $, S, api, vozLibro } from './estado.js';
-import { ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, latidoUltimaHora, lineaHoyRed, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
+import { ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, latidoUltimaHora, lineaHoyRed, marcasDeBloques, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
 import { nivelEfectos } from './movimiento.js';
 import { caminoDeBloques, farolitos, luzDelArco, toqueBloque } from './arte-fiesta.js';
 import { ponerFarolHito, sitiosFiesta } from './montana.js';
@@ -105,15 +104,175 @@ export function pintarRed() {
   pintarTV();
 }
 let tarjetaPendiente = false;
+let andenPreparado = false, ilustrando = false;
+let dibujarPuente, puntos = [];
+let horario = [], indice = 0;
+function actualizarPuente() {
+  const svg = $('red-hora');
+  if (dibujarPuente) {
+    svg.innerHTML = dibujarPuente(puntos, latidoUltimaHora(puntos,324,12));
+  } else {
+    // La regla y su horario siguen funcionando sin el módulo de ilustración.
+    svg.replaceChildren(svgEl('path', {d:'M18 49H342',stroke:'currentColor'}),
+      ...puntos.map((p,i) => svgEl('use', {href:'#red-cubo','data-i':i,class:p.ultimo?'rh-ultimo':'',x:10+324*p.x,y:29,width:16,height:18})));
+  }
+  if ($('red-ultima').open) marcarVia();
+}
+function marcarVia() {
+  const svg = $('red-hora'), punto = puntos[indice];
+  if (!punto) return;
+  // Un vagón puede llevar varios bloques. El indicador sigue la muesca del
+  // segundo exacto, incluso cuando no es el centro del vagón que lo lleva.
+  svg.querySelector('[data-billete]')?.removeAttribute('data-billete');
+  svg.querySelector(`use[data-i="${indice}"]`)?.setAttribute('data-billete', '');
+  let aguja = $('red-aguja');
+  if (!aguja) {
+    aguja = svgEl('path', {id:'red-aguja',d:'M0 45l-8 11h5v7h6v-7h5Z'});
+    svg.append(aguja);
+  }
+  aguja.setAttribute('transform', `translate(${18+324*punto.x} 0)`);
+}
+function elegirBloque(i, enfocar = false) {
+  const b = horario[i];
+  if (!b) return;
+  indice = i;
+  const lista = $('red-times');
+  for (const [j, li] of [...lista.children].entries()) {
+    const boton = li.firstElementChild;
+    boton.tabIndex = j === i ? 0 : -1;
+    boton.setAttribute('aria-checked', String(j === i));
+  }
+  $('bl-altura').textContent = b.nombre;
+  $('bl-hora').textContent = b.cuando;
+  $('bl-adelanto').hidden = !b.adelantada;
+  $('bl-cuenta').textContent = `${i+1} de ${horario.length}`;
+  marcarVia();
+  if (enfocar) lista.children[i].firstElementChild.focus();
+}
+function abrirHorario() {
+  const lista = $('red-times');
+  if (!horario.length || lista.childElementCount) return;
+  const fecha = new Intl.DateTimeFormat('es', {day:'numeric',month:'short',year:'numeric'});
+  for (const [i,b] of horario.entries()) {
+    const d = new Date(b.ts * 1000);
+    const item = document.createElement('li'), boton = document.createElement('button'), tiempo = document.createElement('time');
+    tiempo.dateTime = d.toISOString();
+    tiempo.textContent = [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
+    b.nombre = b.altura == null ? 'Altura sin datos' : `Bloque ${entero(b.altura)}`;
+    b.cuando = `${fecha.format(d)} · ${tiempo.textContent}`;
+    item.setAttribute('role','none');
+    boton.type = 'button';
+    boton.setAttribute('role','radio');
+    boton.setAttribute('aria-label', `${b.altura == null ? `Marca ${i+1}, ` : ''}${b.nombre}, ${b.cuando}${b.adelantada ? ', hora adelantada' : ''}`);
+    boton.append(tiempo);
+    item.append(boton);
+    lista.append(item);
+  }
+  elegirBloque(indice);
+}
+function mostrarMarcas(marcas, ahora) {
+  const panel = $('red-ultima'), lista = $('red-times');
+  const foco = lista.contains(document.activeElement);
+  if (horario.length === marcas.length && marcas.every(({ts,altura},i) =>
+    horario[i].ts === ts && horario[i].altura === altura && horario[i].adelantada === (ts > ahora))) return;
+  const previo = horario[indice];
+  horario = marcas.map(b => ({...b, adelantada:b.ts > ahora}));
+  // Si el bloque sigue en el puente mantenemos su billete, también cuando
+  // llega otro. Sin alturas la posición del botón no prueba la identidad.
+  const id = panel.open ? previo?.altura : null;
+  indice = id ? Math.max(0, horario.findIndex(b => b.altura === id)) : 0;
+  lista.replaceChildren();
+  lista.hidden = $('red-marcas').hidden = $('red-billete').hidden = !marcas.length;
+  if (panel.open) abrirHorario();
+  if (foco) (lista.children[indice]?.firstElementChild ?? panel.querySelector('summary')).focus();
+}
+function prepararHorario() {
+  const panel = $('red-ultima'), resumen = panel.querySelector('summary'), lista = $('red-times');
+  resumen.addEventListener('click', () => { if (!panel.open) abrirHorario(); });
+  panel.addEventListener('toggle', () => { if (panel.open) { abrirHorario(); marcarVia(); } });
+  lista.addEventListener('click', e => {
+    const li = e.target.closest('li');
+    if (li) elegirBloque(Array.prototype.indexOf.call(lista.children, li), true);
+  });
+  panel.addEventListener('keydown', e => {
+    if (!panel.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (['Escape','BrowserBack','GoBack'].includes(e.key)) {
+      e.preventDefault(); panel.open = false; resumen.focus(); return;
+    }
+    if (!lista.contains(e.target) || !['Home','End','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const n = horario.length, cols = getComputedStyle(lista).gridTemplateColumns.split(' ').length;
+    const salto = cols >= n ? 1 : cols;
+    const destino = {Home:0, End:n-1, ArrowLeft:(indice+n-1)%n, ArrowRight:(indice+1)%n,
+      ArrowUp:Math.max(0,indice-salto), ArrowDown:Math.min(n-1,indice+salto)};
+    elegirBloque(destino[e.key], true);
+  });
+}
+
+// 216 · Una sola conexión con el reloj de la escena. El dibujo viaja aparte y el
+// aro y la lectura del nodo siguen disponibles si no se puede descargar el arte.
+function prepararAnden(sec) {
+  if (!andenPreparado) {
+    andenPreparado = true;
+    prepararHorario();
+    $('red-ciclos').open = matchMedia('(min-width:720px)').matches;
+    $('red-vb').addEventListener('input', calcularCoste);
+    if ('IntersectionObserver' in window) {
+      let enVista = false;
+      const mostrar = () => sec.toggleAttribute('data-anden', enVista && !document.hidden);
+      new IntersectionObserver(([e]) => { enVista = e.isIntersecting; mostrar(); }).observe(sec);
+      document.addEventListener('visibilitychange', mostrar);
+    }
+  }
+  const h = window.libroCielo?.hora?.() ?? 12;
+  sec.dataset.luz = h < 5 || h >= 19 ? 'noche' : h < 7 || h >= 17 ? 'ocre' : 'dia';
+  if (ilustrando || $('red-motor').hasChildNodes()) return;
+  ilustrando = true;
+  const url = new URL('./arte-red.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  import(url.href).then(({sierra,locomotora,viaducto}) => {
+    dibujarPuente = viaducto;
+    actualizarPuente();
+    $('red-sierra').innerHTML = sierra;
+    $('red-motor').innerHTML = locomotora;
+  }).catch(() => { ilustrando = false; });
+}
+
+// El tamaño virtual solo se usa aquí. No presupone cuántas entradas tiene el monedero.
+let ultimoCalculo;
+function calcularCoste() {
+  const campo = $('red-vb'), salida = $('red-total'), c = S.red?.comisiones;
+  const texto = campo.value.trim(), vb = Number(texto);
+  // Evitar que el lector anuncie el mismo importe en cada refresco de la hora.
+  const clave = JSON.stringify([texto,c?.pronto,c?.media,c?.hora]);
+  if (clave === ultimoCalculo) return;
+  ultimoCalculo = clave;
+  salida.replaceChildren();
+  campo.removeAttribute('aria-invalid');
+  if (!texto || !c) return;
+  if (!/^\d+$/.test(texto) || vb < 1 || vb > 1000000) {
+    campo.setAttribute('aria-invalid', 'true');
+    salida.textContent = 'Escribe un número entero de 1 a 1,000,000 vB.';
+    return;
+  }
+  for (const [k, plazo] of [['pronto','Próximo bloque'],['media','Unos 30 min'],['hora','1 h o más']]) {
+    const fila = document.createElement('span'), coste = document.createElement('b');
+    coste.textContent = entero(Math.ceil(Number((vb * c[k]).toFixed(8)))) + ' sats';
+    fila.append(plazo, coste);
+    salida.append(fila);
+  }
+}
 function pintarTarjeta() {
   const r = S.red, sec = $('red'), vac = $('red-vacia');
   if (!sec || !vac) return;
   const libro = vozLibro(), nodo = libro ? 'el nodo del libro' : 'tu nodo';
   // Sin nodo, o cargando la primera vez: nada (la sección va al final de «Gráficos»: no empuja nada a la vista).
+  const enRed = sec.contains(document.activeElement);
   if (!r?.configurado || !r.bloque) {
     sec.hidden = true;
     vac.hidden = !(r?.configurado && r.estado === 'sin-conexion');
     $('red-vacia-t').textContent = `Sin conexión con ${nodo}.`;
+    if (enRed) (vac.hidden ? $('vistas').querySelector('[aria-pressed="true"]') : vac)?.focus();
     return;
   }
   // Sin conexión: un renglón en voz baja, con el último dato y su edad. Un fallo suelto con un dato de menos de 3 minutos no cambia la
@@ -122,25 +281,24 @@ function pintarTarjeta() {
     sec.hidden = true;
     vac.hidden = false;
     $('red-vacia-t').textContent = `Sin conexión con ${nodo}. Último dato: bloque ${entero(r.bloque.altura)}${r.edad != null ? `, ${haceRato(r.edad)}` : ''}.`;
+    if (enRed) vac.focus();
     return;
   }
-  vac.hidden = true;
   sec.hidden = false;
+  if (document.activeElement === vac) sec.focus();
+  vac.hidden = true;
   // (Lighthouse) La tarjeta vive al final de «Gráficos»: con otra pestaña a la vista no se arma (nada de trabajo en el arranque); se
   // arma al abrir «Gráficos» (`libro:pestana`) con lo último que llegó.
   if (!graficosVisible()) { tarjetaPendiente = true; return; }
   tarjetaPendiente = false;
-  // Crear al visitar Gráficos. Una actualización del nodo respeta la elección del lector.
-  if (!$('red-farol').hasChildNodes()) {
-    $('red-farol').innerHTML = osito('farolero', {tam:53}).svg;
-    $('red-ciclos').open = matchMedia('(min-width:720px)').matches;
-  }
+  prepararAnden(sec);
   const ahora = ahoraRed(), b = r.bloque;
   const llega = alturaPintada && b.altura > alturaPintada;
   alturaPintada = b.altura;
   $('red-v').textContent = entero(b.altura);
+  $('red-v').toggleAttribute('data-largo', b.altura >= 1000000);
   const hace = b.ts ? haceRato(ahora - b.ts) : '';
-  $('red-t').textContent = hace ? `llegó ${hace}` : '';
+  $('red-t').textContent = b.ts > ahora ? 'Hora adelantada' : hace ? `llegó ${hace}` : '';
   $('red-t').hidden = !hace;
   // (Pulido del nodo) El minutero: una cuenta de bronce por minuto desde el último bloque (diez como mucho).
   const mins = b.ts ? Math.max(0, Math.floor((ahora - b.ts) / 60)) : -1;
@@ -154,45 +312,34 @@ function pintarTarjeta() {
   $('red-estado').textContent = r.estado === 'al-dia' ? 'al día' : r.estado === 'cargando' ? 'poniéndose al día' : 'último dato';
   $('red-estado').dataset.estado = r.estado;
   $('red-estado').hidden = false;
-  // La última hora: una regla de 60 minutos y un bloque de piedra por cada bloque, en el minuto en que llegó; el último, de bronce.
-  const pts = puntosUltimaHora(r.hora, ahora);
+  // En el puente, los vagones agrupan los bloques vecinos. Las muescas y
+  // el horario conservan las marcas del nodo, que pueden venir adelantadas.
+  if (!Array.isArray(r.hora) && $('red-ultima').contains(document.activeElement)) sec.focus();
   $('red-ultima').hidden = !Array.isArray(r.hora);
   if (Array.isArray(r.hora)) {
-    const svg = $('red-hora');
-    const hijos = [svgEl('line', { class: 'rh-suelo', x1: '0', y1: 34, x2: '100%', y2: 34 })];
-    // (Pulido del nodo) El pulso: una línea de latidos bajo la regla, con un pico en el minuto de cada bloque (un <svg> anidado que se
-    // estira a lo ancho: el trazo no se deforma, `vector-effect`), y un punto vivo en el último latido.
-    const lat = svgEl('svg', { class: 'rh-latido', x: 0, y: 46, width: '100%', height: 18, viewBox: '0 0 1000 18', preserveAspectRatio: 'none' });
-    lat.append(svgEl('path', { d: latidoUltimaHora(pts) }));
-    hijos.push(lat);
-    if (pts[0]) hijos.push(svgEl('circle', { class: 'rh-vivo', cx: `${(pts[0].x * 100).toFixed(2)}%`, cy: 47, r: 3 }));
-    const marcas = svgEl('g', { class: 'rh-marcas' });
-    for (let i = 0; i <= 6; i++) marcas.append(svgEl('line', { x1: `${(i / 6) * 100}%`, y1: 34, x2: `${(i / 6) * 100}%`, y2: i % 6 ? 39 : 42 }));
-    hijos.push(marcas);
-    const cubos = svgEl('g', { class: 'rh-bloques' });
-    for (const p of pts.slice(1).reverse()) cubos.append(svgEl('use', { href: '#red-cubo', x: `${(p.x * 100).toFixed(2)}%`, y: 15, width: 16, height: 18, transform: 'translate(-8 0)' }));
-    hijos.push(cubos);
-    if (pts[0]) {
-      const x = `${(pts[0].x * 100).toFixed(2)}%`;
-      hijos.push(svgEl('ellipse', { class: 'rh-halo', cx: x, cy: 33, rx: 15, ry: 4.5 }), svgEl('use', { class: 'rh-ultimo', href: '#red-cubo', x, y: 10, width: 20, height: 22.5, transform: 'translate(-10 0)' }));
-    }
-    svg.replaceChildren(...hijos);
-    svg.setAttribute('aria-label', pts.length ? `En la última hora ${pts.length === 1 ? 'llegó 1 bloque' : `llegaron ${entero(pts.length)} bloques`}; el último, ${hace || 'hace un momento'}.` : 'En la última hora no llegó ningún bloque.');
+    const svg = $('red-hora'), pts = puntosUltimaHora(r.hora, ahora);
+    puntos = pts;
+    actualizarPuente();
+    mostrarMarcas(marcasDeBloques(r.hora, ahora, r.alturas_hora), ahora);
+    const cuando = (r.hora[0] === b.ts && b.ts && b.ts <= ahora) ? `; el último, ${hace}` : '';
+    svg.setAttribute('aria-label', pts.length ? `En la última hora ${pts.length === 1 ? 'llegó 1 bloque' : `llegaron ${entero(pts.length)} bloques`}${cuando}.` : 'En la última hora no llegó ningún bloque.');
     $('red-n').textContent = textoUltimaHora(pts.length);
   }
   // Las comisiones: tres fichas iguales (ninguna destaca).
   const c = r.comisiones;
-  $('red-com').hidden = !c;
+  $('red-com').hidden = !c && !r.cola;
+  $('red-tarifas').hidden = !c;
+  calcularCoste();
   if (c) {
     const tope = Math.max(c.pronto, c.media, c.hora);
     for (const [i, k] of ['pronto', 'media', 'hora'].entries()) {
       $(`red-c${i}`).textContent = textoComision(c[k]);
-      $(`red-c${i}`).nextElementSibling.style.setProperty('--f', (Math.max(0.12, c[k] / tope)).toFixed(3)); // la vara, a escala con las otras
+      $(`red-c${i}`).nextElementSibling.style.setProperty('--f', (Math.max(0.12, c[k] / (tope || 1))).toFixed(3)); // la vara, a escala con las otras
     }
     // La escala, dicha: cuánto es la vara entera (sin ella, las varas serían adorno).
     $('red-escala').textContent = `Las varas van a escala: la entera son ${textoComision(tope)} sat/vB.`;
   }
-  // (Campamento 69, ideas 55 y 59) Lo que espera: un cubo por cada bloque que el nodo ya tiene armado (hasta cuatro), lleno hasta donde
+  // (Campamento 69, ideas 55 y 59) Lo que espera: un vagón por cada bloque que el nodo ya tiene armado (hasta cuatro), lleno hasta donde
   // va, con su comisión mediana debajo; y, dicho en una frase, cuántos bloques hay en la cola. Solo informa: ni «caro» ni «barato».
   const q = r.cola;
   $('red-cola').hidden = !q;
@@ -241,7 +388,11 @@ function pintarTarjeta() {
   const a = r.ajuste, m = r.millon, h = r.halving;
   if (a) fila('Ajuste de dificultad', fechaAprox(a.ts, ahora, a.faltan), a.tramo, `bloque ${entero(a.altura)} · faltan ${entero(a.faltan)}`, 'el tramo entre dos ajustes');
   if (m) fila('Bloque 1,000,000', fechaAprox(m.ts, ahora, m.faltan), m.tramo, m.faltan ? `faltan ${entero(m.faltan)} bloques` : 'llegó hoy', 'el camino al bloque 1,000,000');
-  if (h) fila('Halving', fechaAprox(h.ts, ahora, h.faltan), h.tramo, `bloque ${entero(h.altura)} · faltan ${entero(h.faltan)}`, 'esta era, hasta el halving');
+  if (h) {
+    const subsidio = altura => textoRecompensa(emisionRed(altura).recompensa);
+    fila('Halving', fechaAprox(h.ts, ahora, h.faltan), h.tramo,
+      `bloque ${entero(h.altura)} · faltan ${entero(h.faltan)} · Subsidio por bloque ${subsidio(h.altura-1)} → ${subsidio(h.altura)} BTC`, 'esta era, hasta el halving');
+  }
   $('red-lista').replaceChildren(...filas);
   $('red-fechas').hidden = !filas.length;
   // La línea del día raro (solo ese día): lo más raro de hoy.
@@ -251,7 +402,7 @@ function pintarTarjeta() {
     const [antes, negrita, despues] = lineaHoyRed(raro);
     $('red-hoy-t').replaceChildren(antes, Object.assign(document.createElement('b'), { textContent: negrita }), despues);
   }
-  sec.classList.toggle('sin-com', !c);
+  sec.classList.toggle('sin-com', !c && !r.cola);
   // Un bloque que llega con la tarjeta a la vista: la campana del emblema se mece y el bloque de bronce cae en su sitio (una vez).
   if (llega && nivelEfectos() !== 'ninguno') {
     const caja = sec.getBoundingClientRect();
@@ -283,7 +434,7 @@ function pintarTV() {
   if (!vale) { if (!caja.hidden) { caja.hidden = true; document.dispatchEvent(new Event('libro:nodo')); } return; }
   const ahora = ahoraRed();
   $('tvred-v').textContent = entero(r.bloque.altura);
-  $('tvred-t').textContent = r.bloque.ts ? `llegó ${haceRato(ahora - r.bloque.ts)}` : '';
+  $('tvred-t').textContent = r.bloque.ts > ahora ? 'Hora adelantada' : r.bloque.ts ? `llegó ${haceRato(ahora - r.bloque.ts)}` : '';
   // (Campamento 68) El reloj del bloque, también en la tele: un tramo del aro por minuto desde el último bloque.
   $('tvred-va').setAttribute('stroke-dasharray', `${'8.6 1.4 '.repeat(r.bloque.ts ? Math.min(10, Math.max(0, Math.floor((ahora - r.bloque.ts) / 60))) : 0)}0 100`);
   const f = fechasTV(r, ahora);

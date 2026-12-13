@@ -501,6 +501,8 @@ sc = r.headers["Set-Cookie"]
 check(r.status_code == 200 and r.get_json() == {"usuario": "Daf3r", "rol": "admin", "compartido": False}, "login sin distinguir mayúsculas")
 check(sc.startswith("__Host-sesion=") and "Secure" in sc and "HttpOnly" in sc and "SameSite=Lax" in sc and "Path=/" in sc and "Domain" not in sc, sc)
 check(c1.get("/api/yo").get_json()["rol"] == "admin", "yo")
+_espacio = c1.get("/api/yo").get_json()["borradores"]["espacio"]
+check(len(_espacio) == 24 and _espacio == c1.get("/api/yo").get_json()["borradores"]["espacio"], "borradores: mismo espacio durante la sesión")
 r = c1.get("/api/compras"); check(r.headers["Cache-Control"] == "no-store" and "Cookie" in r.headers["Vary"], "no-store y Vary")
 # Sin X-Libro la escritura se rechaza
 sin = server.app.test_client(); sin.set_cookie("__Host-sesion", TOKEN)
@@ -543,6 +545,7 @@ check(lec.get("/api/yo").status_code == 200 and otra.get("/api/yo").status_code 
 # Campamento 22 · el valle vivo: /api/yo trae lo mínimo del valle (cuántas cuentas activas y sus iniciales), sin nombres y solo con sesión
 _c = server.connect(); _act = [r["nombre"] for r in _c.execute("SELECT nombre FROM usuarios WHERE activo = 1").fetchall()]; _c.close()
 _fam = lec.get("/api/yo").get_json()["familia"]
+check("borradores" not in lec.get("/api/yo").get_json(), "borradores: el lector no recibe espacio de escritura")
 check(_fam == {"personas": len(_act), "iniciales": "".join(sorted(x.strip()[:1].upper() for x in _act))} and _fam["personas"] >= 2, f"valle: /api/yo trae cuántas cuentas activas hay y sus iniciales ({_fam})")
 check(not any(x in str(_fam) for x in _act if len(x) > 1), "valle: sin nombres")
 check(cliente().get("/api/yo").get_json()["familia"] == _fam, "valle: lo mismo para quien anota")
@@ -3281,11 +3284,12 @@ try:
     r = luz.get("/api/red"); j = r.get_json()
     check(j["estado"] == "al-dia" and j["bloque"]["altura"] == 978409 and j["edad"] <= 1 and abs(j["ahora"] - int(_tt.time())) <= 1, f"después, «al-día» {j}")
     check(len(j["hora"]) == 8 and j["hora"] == sorted(j["hora"], reverse=True) and all(j["ahora"] - 3600 <= x for x in j["hora"]), f"la última hora: las de los últimos 60 min, de la más nueva a la más vieja {j['hora']}")
+    check(j["alturas_hora"] == list(range(978409, 978401, -1)), "cada hora va con la altura que dio el nodo")
     check(j["comisiones"] == {"pronto": 2, "media": 1, "hora": 1}, f"comisiones {j['comisiones']}")
     check(j["ajuste"]["altura"] == 979776 and j["ajuste"]["faltan"] == 1367 and abs(j["ajuste"]["tramo"] - (1 - 1367 / 2016)) < 1e-3, f"ajuste {j['ajuste']}")
     check(j["millon"] == {"altura": 1000000, "faltan": 21591, "ts": j["ajuste"]["ts"] + (21591 - 1367) * 600, "tramo": 0.9784}, f"el millón, estimado desde el ajuste {j['millon']}")
     check(j["halving"]["altura"] == 1050000 and j["halving"]["faltan"] == 71591 and abs(j["halving"]["tramo"] - 138409 / 210000) < 1e-3, f"halving {j['halving']}")
-    check(set(j) == {"configurado", "estado", "ahora", "edad", "bloque", "hora", "comisiones", "cola", "ajuste", "millon", "halving", "hoy"}, f"las partes del contrato {sorted(j)}")
+    check(set(j) == {"configurado", "estado", "ahora", "edad", "bloque", "hora", "alturas_hora", "comisiones", "cola", "ajuste", "millon", "halving", "hoy"}, f"las partes del contrato {sorted(j)}")
     check(adm.get("/api/red").get_json()["bloque"] == j["bloque"], "la lectora lo lee igual que el admin (es de la casa)")
     check(nodo.llamadas and all(u.startswith(NODO60 + "/") for u in nodo.llamadas) and not any(c for c in nodo.cabeceras), "solo habla con el nodo; sin cabeceras de más si no las hay")
     n = len(_lanzados)
@@ -3369,10 +3373,13 @@ try:
     check(j["bloque"]["ts"] > j["ahora"] and len(j["hora"]) == 3, f"una punta 5 min adelantada sigue en la última hora {j['hora']}")
     _reset60(); nodo.edades = [-8000, 120]; server._refrescar_red(); j = luz.get("/api/red").get_json()
     check(len(j["hora"]) == 1 and j["bloque"]["altura"] == 978409, "una hora más de 2 h adelantada no se dibuja (la altura sí vale)")
+    check(j["alturas_hora"] == [978408], "se excluye la altura de la marca que queda fuera de la ventana")
+    _reset60(); nodo.edades = [120, 5400, 120]; server._refrescar_red(); j = luz.get("/api/red").get_json()
+    check(j["hora"][0] == j["hora"][1] and j["alturas_hora"] == [978409, 978407], "dos bloques en el mismo segundo separados por una marca antigua")
     nodo.edades = [240, 318, 607]
     # La reserva: sin /v1/blocks (404), solo la altura (la tarjeta sale sin «hace» ni «la última hora»)
     _reset60(); nodo.bloques_404 = True; server._refrescar_red(); j = luz.get("/api/red").get_json()
-    check(j["estado"] == "al-dia" and j["bloque"] == {"altura": 978409, "ts": None} and j["hora"] is None and j["hoy"] == [], f"reserva con /blocks/tip/height {j}")
+    check(j["estado"] == "al-dia" and j["bloque"] == {"altura": 978409, "ts": None} and j["hora"] is None and j["alturas_hora"] is None and j["hoy"] == [], f"reserva con /blocks/tip/height {j}")
     nodo.bloques_404 = False
     # `hoy`: los bloques raros del día de El Salvador (y el halving y el millón también al día siguiente si llegaron después de las 18:00)
     m0 = _medianoche60()

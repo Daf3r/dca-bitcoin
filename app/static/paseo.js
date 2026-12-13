@@ -12,7 +12,7 @@ const temas = {
   amigo: ['Mascota', { gato: 'Gato', perro: 'Perro' }],
 };
 const paradas = [
-  ['La plaza de la ceiba', 'Los tres osos te saludan junto a la fuente.'],
+  ['La plaza de la ceiba', 'Los osos te saludan junto a la fuente. Toca la torre para cambiar las luces.'],
   ['Café recién hecho', 'Ya está caliente el comal de la pupusería. El oso de la mochila va por fruta a la tienda y hace una parada para tomar café.'],
   ['Libros bajo el molino', 'A la salida de la escuela, el pequeño abre la biblioteca del patio. Las aspas del molino dan vueltas mientras lee.'],
   ['La casa del correo', 'Pinta la primera casa de la calle.'],
@@ -44,7 +44,39 @@ try {
   }
 } catch { /* el paseo también funciona sin almacenamiento */ }
 
-let escenaActual;
+let escenaActual, lucesElegidas;
+// El modo automático comparte el reloj del pueblo. Una elección manual
+// dura hasta el siguiente turno de luz o hasta salir de la sesión.
+function lucesDePlaza() {
+  if (lucesElegidas != null) return lucesElegidas ? 'todas' : 'ninguna';
+  if (html.dataset.luces) return html.dataset.luces;
+  return ['noche','atardecer','amanecer'].includes(html.dataset.cielo) ? 'todas' : 'ninguna';
+}
+function iluminar(boton) {
+  const turno = lucesDePlaza();
+  const encendidas = ['iglesia','todas','templo'].includes(turno);
+  paisaje.dataset.luces = encendidas ? 'si' : 'no';
+  paisaje.dataset.alumbrado = turno;
+  boton.setAttribute('aria-pressed',String(encendidas));
+}
+let turnoElegido;
+const luzAhora = () => [html.dataset.luces,html.dataset.cielo,window.libroCielo.dia()].join('|');
+const relevo = new MutationObserver(()=>{
+  if (!html.hasAttribute('data-discreto') && turnoElegido === luzAhora()) return;
+  relevo.disconnect();
+  lucesElegidas = undefined;
+  delete $('montana').dataset.plaza;
+  if ($('pu-luces')) iluminar($('pu-luces'));
+});
+const cambiosLuz = ['data-luces','data-cielo','data-discreto'];
+function cargaDelDia(dia, hora, lluvia, turno) {
+  if (['ss-silencio','d-velitas'].includes(html.dataset.turno)) return '';
+  if (!lluvia && (hora < 6 || hora >= 19 || turno === 'entrega')) return '';
+  if (html.hasAttribute('data-navidad')) return 'regalos';
+  if (html.dataset.flor) return 'flor';
+  return window.libroCielo.epoca(dia) === 'lluviosa' ? 'milpa' : 'cafe';
+}
+
 function ilustrar(conservar = false) {
   resumenTiempo();
   const dia = window.libroCielo.dia();
@@ -54,14 +86,18 @@ function ilustrar(conservar = false) {
   // La plaza solo ve al panadero en la entrega. Conservar el SVG mantiene
   // la caminata en curso y evita mover el texto que la familia está leyendo.
   const reparto = indice === 0 ? turno === 'entrega' : turno;
-  const escena = [dia, indice, reparto, indice === 0 && noche, llueve, html.dataset.suelo === 'saltos', html.dataset.flor].join('|');
-  if (conservar && escenaActual === escena) return;
+  const carga = indice === 0 ? cargaDelDia(dia,window.libroCielo.hora(),llueve,turno) : '';
+  const escena = [dia, indice, carga, reparto, indice === 0 && noche, llueve, html.dataset.suelo === 'saltos', html.dataset.flor].join('|');
+  if (conservar && escenaActual === escena) {
+    if ($('pu-luces')) iluminar($('pu-luces'));
+    return;
+  }
   escenaActual = escena;
   let texto = paradas[indice][1];
   if (indice === 0) {
     if (llueve) texto = 'La lluvia salpica la fuente. La abuela y los pequeños se reúnen bajo el alero rojo, junto a la plaza.';
     else if (turno === 'entrega') texto = 'La familia recibe el pan junto a la fuente.';
-    else if (noche) texto = 'La plaza se ilumina al caer la noche. Junto a la fuente, los tres osos te dan las buenas noches.';
+    else if (noche) texto = 'Los tres osos te dan las buenas noches. Toca la torre para cambiar las luces.';
   } else if (indice === 1) {
     if (turno === 'horno') texto = 'El panadero enciende el horno y carga la bicicleta.';
     if (turno === 'reparto') texto = 'El pan de la mañana sale rumbo a la plaza.';
@@ -72,7 +108,27 @@ function ilustrar(conservar = false) {
   $('pu-fiestas').hidden = indice !== 0;
   $('pu-retrato').hidden = indice !== 0 || !$('m-retrato').hidden;
   $('pu-fiestas').textContent = acto ? `Hoy · ${acto.titulo}` : 'Almanaque del valle';
-  paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id, turno);
+  const enfocado = document.activeElement?.id === 'pu-luces';
+  delete paisaje.dataset.luces;
+  delete paisaje.dataset.alumbrado;
+  paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id, turno, carga);
+  if (indice === 0) {
+    const boton = document.createElement('button');
+    boton.id = 'pu-luces';
+    boton.type = 'button';
+    boton.title = 'Luces de la plaza';
+    boton.setAttribute('aria-label',boton.title);
+    iluminar(boton);
+    boton.addEventListener('click',()=>{
+      lucesElegidas = boton.getAttribute('aria-pressed') !== 'true';
+      iluminar(boton);
+      $('montana').dataset.plaza = paisaje.dataset.luces;
+      turnoElegido = luzAhora();
+      relevo.observe(html,{attributeFilter:cambiosLuz});
+    });
+    paisaje.append(boton);
+    if (enfocado) boton.focus({preventScroll:true});
+  }
 }
 
 // 109 · Leer una foto del momento. El cambio de turno nunca inicia la voz.
@@ -144,7 +200,7 @@ export function abrirPueblo() {
   elegir();
   visitar(0);
   ventana.showModal();
-  reloj.observe(html, { attributeFilter: ['data-media-hora', 'data-cielo', 'data-suelo', 'data-lluvia', 'data-tarde', 'data-flor'] });
+  reloj.observe(html, { attributeFilter: ['data-media-hora', 'data-cielo', 'data-suelo', 'data-lluvia', 'data-tarde', 'data-flor', 'data-luces', 'data-turno', 'data-navidad'] });
 }
 
 $('m-pueblo').addEventListener('click', abrirPueblo);
@@ -165,6 +221,8 @@ ventana.addEventListener('close', () => {
   if (ventana.open) return;
   detenerGuia();
   reloj.disconnect();
+  delete paisaje.dataset.luces;
+  delete paisaje.dataset.alumbrado;
   paisaje.replaceChildren();
 });
 

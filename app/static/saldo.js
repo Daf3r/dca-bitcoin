@@ -1,9 +1,9 @@
 // La cubierta y el cambio de unidad deben funcionar desde la primera cifra.
 import './privacidad.js';
-import { resumen, aFecha, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, haceCuanto, hoyISO, hora, pct, serieValor, tocaComprar, usd, usd0, usdSigno, usdSignoCorto, variacionAyer } from './lib.js';
+import { resumen, nombreHito, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, haceCuanto, hoyISO, hora, pct, serieValor, usd, usd0, usdSigno, usdSignoCorto, variacionAyer } from './lib.js';
 import { avisar } from './avisar.js';
 import { ico } from './iconos.js';
-import { dual, miniLinea, pegado } from './cifras.js';
+import { dual, miniLinea } from './cifras.js';
 import { pintarOdometro } from './odometro.js';
 import { $, R, S, esAdmin, fijarR, quienAnota, vozLibro } from './estado.js';
 import { primerasLecturas } from './apertura.js';
@@ -248,21 +248,32 @@ export function pintarLinea() {
   }
 }
 
-/** «Última compra: hace 3 días · próxima, en 8 días» (solo admin, con 3 compras o más; la próxima es el último día que mantiene tu racha). */
+// 201 · El siguiente tramo cabe en el mismo renglón. El botón se conserva
+// durante las actualizaciones para no perder el foco al cambiar el precio.
 function pintarProx() {
   const el = $('prox');
-  // Quien solo mira no tiene «próxima compra»: en ese renglón (que ya tenía su sitio reservado) se dice de quién es el libro.
-  if (S.rol && vozLibro()) { const q = quienAnota(); el.textContent = R.n ? `Lo anota ${q ?? 'quien lleva el libro'}` : ''; return; }
-  const toca = esAdmin() && R.nCompras >= 3 ? tocaComprar(R) : null;
-  const ultima = toca ? R.items.filter((c) => c.tipo !== 'venta').at(-1) : null;
-  if (!ultima) { el.textContent = ''; return; }
-  const dias = Math.max(0, Math.round((aFecha(hoyISO()) - aFecha(ultima.fecha)) / 864e5));
-  let txt = `Última compra: ${dias === 0 ? 'hoy' : dias === 1 ? 'ayer' : `hace ${dias} días`}`;
-  if (toca.estado !== 'perdida') {
-    const faltan = ((7 - aFecha(hoyISO()).getDay()) % 7) + 7 * R.venceSemanas; // hasta el domingo que mantiene la racha
-    txt += faltan === 0 ? ' · próxima: hoy es el último día' : faltan === 1 ? ' · próxima: mañana es el último día' : ` · próxima, en ${faltan} días`;
+  if (S.rol && vozLibro()) {
+    el.textContent = R.n ? `Lo anota ${quienAnota() ?? 'quien lleva el libro'}` : '';
+    return;
   }
-  if (el.textContent !== txt) pegado(el, txt); // «en 6 días» no se parte (campamento 20)
+  const faltan = R.etapa - R.sats;
+  if (!esAdmin() || !R.nCompras || !(faltan > 0)) { el.textContent = ''; return; }
+  let boton = el.querySelector('button');
+  if (!boton) {
+    boton = document.createElement('button');
+    boton.type = 'button';
+    boton.setAttribute('aria-controls','t-progreso');
+    boton.addEventListener('click', () => {
+      $('t-progreso').open = true;
+      $('t-ritmo').focus({preventScroll:true});
+      $('tramo').scrollIntoView({block:'center',behavior:'instant'});
+    });
+    el.replaceChildren(boton);
+  }
+  const txt = `${faltan === 1 ? 'Falta' : 'Faltan'} ${entero(faltan)} ${faltan === 1 ? 'sat' : 'sats'} para ${nombreHito(R.etapa)}`;
+  if (boton.textContent !== txt) boton.textContent = txt;
+  const tramo = (R.sats - R.etapaPrev) / (R.etapa - R.etapaPrev);
+  boton.style.setProperty('--tramo', String(Math.max(0, Math.min(1, tramo))));
 }
 
 /**
@@ -272,19 +283,10 @@ function pintarProx() {
 function pintarDatosEscena() {
   const dl = $('esc-datos');
   if (!S.cargado || !(R.nCompras >= 3)) { dl.hidden = true; return; }
-  const filas = [
-    ...(R.promedio > 0 ? [['Costo promedio', usd0(R.promedio)]] : []),
-    ['Racha', `${entero(R.racha)} ${R.paso === 2 ? (R.racha === 1 ? 'quincena' : 'quincenas') : R.racha === 1 ? 'semana' : 'semanas'}`],
-    ['Compras', entero(R.nCompras)],
-  ];
-  dl.replaceChildren(...filas.map(([k, v]) => {
-    const d = document.createElement('div');
-    const dt = document.createElement('dt'), dd = document.createElement('dd');
-    dt.textContent = k;
-    dd.textContent = v;
-    d.append(dt, dd);
-    return d;
-  }));
+  $('esc-prom').parentElement.hidden = !(R.promedio > 0);
+  $('esc-prom').textContent = R.promedio > 0 ? usd0(R.promedio) : '';
+  $('esc-racha').textContent = `${entero(R.racha)} ${R.paso === 2 ? (R.racha === 1 ? 'quincena' : 'quincenas') : R.racha === 1 ? 'semana' : 'semanas'}`;
+  $('esc-compras').textContent = entero(R.nCompras);
   dl.hidden = false;
 }
 

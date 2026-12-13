@@ -31,7 +31,7 @@ export function instalarParallax() {
   // Solo cambia la geometría al redimensionar y la lista al sustituir el dibujo.
   // No forzar layout ni rastrear el SVG desde el evento de desplazamiento.
   let alto = 0, capas = [], ultimoY = -1, ultimoX = NaN;
-  let medir = true, buscar = true;
+  let medir = true, buscar = true, desplazamiento;
   const aplicar = () => {
     pendiente = false;
     if (buscar) {
@@ -54,7 +54,8 @@ export function instalarParallax() {
       medir = false;
       ultimoY = -1;
     }
-    const y = Math.min(Math.max(window.scrollY, 0), alto);
+    desplazamiento ??= window.scrollY;
+    const y = Math.min(Math.max(desplazamiento, 0), alto);
     if (y === ultimoY && px === ultimoX) return;
     if (px !== ultimoX || ultimoY < 0) desplazarSierra(-px * 12);
     ultimoX = px;
@@ -70,14 +71,28 @@ export function instalarParallax() {
     requestAnimationFrame(aplicar);
   };
   window.addEventListener('scroll', () => {
-    if (conAmbiente() && (ultimoY !== alto || window.scrollY < alto)) pedir();
+    desplazamiento = window.scrollY;
+    if (conAmbiente() && (ultimoY !== alto || desplazamiento < alto)) pedir();
   }, { passive: true });
   const redimensionar = () => { medir = true; pedir(); };
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(redimensionar).observe(escena);
+  // La altura ya la conoce el observador. Reemplazar el SVG no cambia
+  // la caja de la escena, ni obliga a medirla entre dos escrituras.
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(([e]) => {
+    const nuevo = e.borderBoxSize?.[0]?.blockSize;
+    if (!nuevo) { redimensionar(); return; }
+    medir = false;
+    alto = Math.round(nuevo);
+    ultimoY = -1;
+    pedir();
+  }).observe(escena);
   else window.addEventListener('resize', redimensionar);
   window.addEventListener('efectos', pedir);
   // La escena se redibuja (otro ancho o alto): las capas nuevas reciben su transform sin esperar al siguiente desplazamiento.
-  new MutationObserver(() => { buscar = true; redimensionar(); }).observe(host, { childList: true });
+  new MutationObserver(() => {
+    buscar = true;
+    if (typeof ResizeObserver === 'undefined') medir = true;
+    pedir();
+  }).observe(host, { childList: true });
   escena.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || !conAmbiente()) return;
     const r = escena.getBoundingClientRect();
