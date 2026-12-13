@@ -110,7 +110,7 @@ export const locomotora=`<svg viewBox="0 0 190 160" aria-hidden="true" focusable
 // para no arrastrar una ráfaga de punta a punta de la escala.
 function vagones(pts) {
   const grupos = [];
-  for (const punto of [...pts].sort((a,b) => a.x-b.x)) {
+  for (const punto of pts.map((p,i)=>({...p,i})).sort((a,b) => a.x-b.x)) {
     const x = 18 + 324*punto.x;
     if (!grupos.length || x-grupos.at(-1).x >= 30) grupos.push({x,carga:[]});
     grupos.at(-1).carga.push(punto);
@@ -120,13 +120,14 @@ function vagones(pts) {
     const varios = carga.length>1;
     const cubos = carga.map((p,i) => {
       const alto = varios ? 3*i/(carga.length-1) : 0;
-      return `<use href="#red-cubo"${p.ultimo?' class="rh-ultimo"':''} x="-8" y="${20-alto}" width="16" height="18"/>`;
+      return `<use href="#red-cubo" data-i="${p.i}"${p.ultimo?' class="rh-ultimo"':''} x="-8" y="${20-alto}" width="16" height="18"/>`;
     }).join('');
     return `<g class="re-grupo" transform="translate(${x} 0)">
       ${luz?'<circle class="rh-vivo" cx="0" cy="29" r="13"/><path fill="#fff3aa" d="M-14 15l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>':''}
       <path fill="#09202b" stroke="#ffd387" stroke-width="1.2" d="M-10 41a3 3 0 1 0 6 0 3 3 0 1 0-6 0m14 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/>
       <path fill="${luz?'#e7622a':'#328b91'}" stroke="#122634" d="M-12 33h24l-2 7h-20Z"/>
       ${cubos}
+      <path class="re-borde" d="M-13 34l2 7h22l2-7"/>
       <path fill="${luz?'#ffcf61':'#8de0d1'}" d="M-12 34H12V37H-12Z"/>
       ${varios?`<rect x="-10" y="2.5" width="20" height="15" rx="6" fill="#fff1c9"/><text x="0" y="14" text-anchor="middle">${carga.length}</text>`:''}
     </g>`;

@@ -55,12 +55,15 @@ function colocarRed() {
   if (!red || !vacia || !lateral) return;
   const alLado = porPestanas && MEDIA_RED.matches;
   if (alLado === (red.parentElement === lateral)) return;
+  const foco = document.activeElement;
+  const restaurar = foco instanceof HTMLElement && red.contains(foco);
   if (alLado) {
     marcaRed ??= document.createComment('red');
     red.before(marcaRed);
     lateral.append(red, vacia);
   } else if (marcaRed?.parentNode) marcaRed.after(red, vacia);
   document.documentElement.toggleAttribute('data-red-lado', alLado);
+  if (restaurar && document.activeElement !== foco) foco.focus();
 }
 
 /**
@@ -252,7 +255,7 @@ function subirAlInicio() {
   // Se deja un margen arriba: al bajar sale la mini-cabecera y la barra (pegajosa) se coloca bajo ella; sin ese margen la barra
   // quedaba unos píxeles encima del primer título de la pestaña.
   // También desde la portada, donde solo asoma la barra y la curva queda fuera de la pantalla.
-  if (arriba < 0 || arriba > 72) window.scrollTo({ top: window.scrollY + arriba - 36, behavior: reducido() ? 'auto' : 'smooth' });
+  if (arriba < 0 || (actual !== 'resumen' && arriba > 72)) window.scrollTo({ top: window.scrollY + arriba - 36, behavior: reducido() ? 'auto' : 'smooth' });
 }
 
 /** «Tu historia y medallas» de «Tu cuenta»: lleva a la pestaña (o, en «Todo junto», baja hasta la sección). */

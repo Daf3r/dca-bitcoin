@@ -244,10 +244,6 @@ function pintarCurvasVisibles() {
   if (todas || vista === 'precio' || $('d-grafico').open) pintarMercado();
   if (todas || vista === 'valor') pintarValor();
 }
-document.addEventListener('libro:mostrar-graficos', () => {
-  if (pendiente) actualizarGraficos();
-});
-
 /** Pone el selector y deja visible solo la vista elegida (si ya no tiene datos, vuelve a Precio). */
 export function pintarVistas() {
   const d = disponibles();
@@ -294,6 +290,14 @@ const ajustarCosto = () => { if ($('c-lienzo').clientWidth && $('c-lienzo').clie
 const ajustarSats = () => { if ($('s-lienzo').clientWidth && $('s-lienzo').clientWidth !== anchoSats) pintarSatsAcum(); };
 new ResizeObserver(alCuadro(ajustarCosto)).observe($('c-lienzo'));
 new ResizeObserver(alCuadro(ajustarSats)).observe($('s-lienzo'));
-// Al abrir la pestaña Gráficos los lienzos se dibujan ya, a su medida y antes del primer pintado: si esperaran al observador, se
-// pintaría un cuadro con el dibujo de cuando estaban ocultos (hecho a 280 px y estirado) y lo de abajo saltaría.
-document.addEventListener('libro:pestana', (e) => { if (e.detail?.pestana === 'graficos') { ajustarMercado(); ajustarValor(); ajustarCosto(); ajustarSats(); } });
+// Ajustar la curva elegida antes del primer cuadro. Cuando se acaba de
+// dibujar ya tiene el ancho real. Volver a medir los cuatro lienzos aquí
+// obligaba a calcular otra vez toda la distribución antes de pintar la red.
+document.addEventListener('libro:mostrar-graficos', () => {
+  if (pendiente) { actualizarGraficos(); return; }
+  if (!$('principal').dataset.pestana) { ajustarMercado(); ajustarValor(); ajustarCosto(); ajustarSats(); return; }
+  if (vista === 'costo') ajustarCosto();
+  else if (vista === 'valor') ajustarValor();
+  else if (vista === 'sats') ajustarSats();
+  else ajustarMercado();
+});

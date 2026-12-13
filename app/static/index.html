@@ -599,7 +599,7 @@
   <!-- (Campamento 60) «Pulso de la red»: el nodo de la casa (red.js). Es la campana del pueblo y su color es el bronce. Solo existe si hay nodo
        (`MEMPOOL_URL`): sin él la sección sigue escondida. Informa y no opina: ni adjetivos ni colores sobre las comisiones o el ritmo, las
        fechas siempre «aprox.». El resumen de la emisión se despliega al pedirlo. Sin conexión, un renglón en voz baja (#red-vacia). -->
-  <section class="red" id="red" aria-labelledby="t-red" hidden data-p="graficos">
+  <section class="red" id="red" tabindex="-1" aria-labelledby="t-red" hidden data-p="graficos">
     <div class="red-cab">
       <div><h2 id="t-red">Pulso de la red</h2><p class="red-fuente" data-libro="desde el nodo del libro">desde tu nodo</p></div>
       <p class="red-estado" id="red-estado" hidden></p>
@@ -632,9 +632,27 @@
           <summary>
             <svg class="red-hora" id="red-hora" viewBox="0 0 360 84" role="img" aria-label=""></svg>
             <span class="red-pie"><span>hace 1 h</span><b id="red-n"></b><span>ahora</span></span>
+            <span class="sr">Consultar horas. El número sobre cada vagón indica cuántos bloques lleva.</span>
           </summary>
-          <p id="red-marcas"></p>
-          <ol id="red-times"></ol>
+          <div id="red-billete" hidden>
+            <div class="bl-datos">
+              <b id="bl-altura"></b>
+              <span id="bl-hora"></span>
+              <span id="bl-adelanto" hidden>Hora adelantada</span>
+            </div>
+            <div class="bl-talon">
+              <svg viewBox="0 0 58 40" aria-hidden="true">
+                <circle cx="29" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="29" cy="20" r="15" fill="none" stroke="currentColor" stroke-dasharray="1 2"/>
+                <path fill="currentColor" d="M1 14h15v2H1zm3 5h10v2H4zm2 5h9v2H6zm36-10h15v2H42zm2 5h10v2H44zm-1 5h9v2h-9zM14 28l10-12 3 4 6-10 11 18Z"/>
+                <path fill="#ffedc5" d="m30 18 3-6 4 7-3-2-1 2Zm-9 4 3-4 2 3-2-1Z"/>
+                <circle cx="23" cy="12" r="2.4" fill="#ac4b18"/>
+              </svg>
+              <b id="bl-cuenta"></b>
+            </div>
+          </div>
+          <p id="red-marcas" hidden>Hora local · De mayor a menor altura</p>
+          <ol id="red-times" hidden role="radiogroup" aria-label="Bloques de la última hora" aria-describedby="red-marcas"></ol>
         </details>
       </div>
       <!-- Las comisiones: tres columnas iguales; bajo cada cifra, su vara de bronce, a escala con las otras dos (solo la medida). -->
@@ -683,7 +701,7 @@
     </details>
     <p class="red-hoy" id="red-hoy" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-campanario"/></svg><span id="red-hoy-t"></span></p>
   </section>
-  <p class="red vacia" id="red-vacia" hidden data-p="graficos"><b>Pulso de la red.</b> <span id="red-vacia-t"></span></p>
+  <p class="red vacia" id="red-vacia" tabindex="-1" hidden data-p="graficos"><b>Pulso de la red.</b> <span id="red-vacia-t"></span></p>
   </div>
 
   <div class="col-lateral">

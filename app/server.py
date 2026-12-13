@@ -3393,7 +3393,10 @@ def _leer_red(ahora: float, ultima: int | None) -> dict[str, Any]:
     ts_punta = next((b["timestamp"] for b in bloques if b["height"] == altura), None)
     # La última hora: las horas de los bloques de los últimos 60 minutos (una hora adelantada hasta 2 h, lo que la red admite, se dibuja
     # en «ahora»: la pone quien mina y la punta suele venir unos minutos por delante del reloj), del más alto al más bajo.
-    hora = [b["timestamp"] for b in sorted(bloques, key=lambda b: -b["height"]) if ahora - 3600 <= b["timestamp"] <= ahora + 7200] if bloques else None
+    # El orden lo da la altura. Puede haber huecos tras filtrar, o dos marcas de tiempo idénticas.
+    tramo = [b for b in sorted(bloques, key=lambda b: -b["height"]) if ahora - 3600 <= b["timestamp"] <= ahora + 7200]
+    hora = [b["timestamp"] for b in tramo] if bloques else None
+    alturas_hora = [b["height"] for b in tramo] if bloques else None
     comisiones = None
     try:
         c = _nodo("/v1/fees/recommended")
@@ -3440,7 +3443,8 @@ def _leer_red(ahora: float, ultima: int | None) -> dict[str, Any]:
         millon = {"altura": 1_000_000, "faltan": 0, "ts": m["ts"], "tramo": 1.0}
     sig_h = (altura // HALVING_CADA + 1) * HALVING_CADA
     halving = {"altura": sig_h, "faltan": sig_h - altura, "ts": _estimar(sig_h - altura, ajuste, ahora), "tramo": round((altura % HALVING_CADA) / HALVING_CADA, 4)}
-    return {"bloque": {"altura": altura, "ts": ts_punta}, "hora": hora, "comisiones": comisiones, "cola": cola, "ajuste": ajuste, "millon": millon, "halving": halving, "hoy": hoy}
+    return {"bloque": {"altura": altura, "ts": ts_punta}, "hora": hora, "alturas_hora": alturas_hora,
+            "comisiones": comisiones, "cola": cola, "ajuste": ajuste, "millon": millon, "halving": halving, "hoy": hoy}
 
 
 def _refrescar_red() -> None:
@@ -3488,7 +3492,7 @@ def estado_red() -> dict[str, Any]:
         estado = "al-dia"
     d = r["dato"] or {}
     return {"configurado": True, "estado": estado, "ahora": int(ahora), "edad": int(edad) if edad is not None else None,
-            **{k: d.get(k) for k in ("bloque", "hora", "comisiones", "cola", "ajuste", "millon", "halving")}, "hoy": d.get("hoy") or [],
+            **{k: d.get(k) for k in ("bloque", "hora", "alturas_hora", "comisiones", "cola", "ajuste", "millon", "halving")}, "hoy": d.get("hoy") or [],
             "_ms": r["ms"], "_responde": None if not r["intento"] else not r["fallo"]}
 
 

@@ -5843,10 +5843,50 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 #red-hora .rh-vivo { fill:#ffd470; stroke:none; opacity:.38; }
 #red-hora .re-grupo { --cb-t:#f5f7ef; --cb-l:#92c2d8; --cb-r:#6094b0; }
 #red-hora text { fill:#142b38; font:bold 14px var(--sans); }
-#red-marcas { font-size:.84rem; color:var(--txt2); padding:6px 12px; }
-#red-times { display:grid; grid-template-columns:repeat(auto-fit,minmax(5.2rem,1fr)); padding:2px 10px 10px; list-style:none; margin:0; gap:6px; }
-#red-times li { padding:4px; text-align:center; background:var(--s2); border-radius:8px; font-size:.875rem; font-variant-numeric:tabular-nums; }
-#red-times li:first-child { color:var(--bronce-txt); font-weight:700; }
+/* 220 · Billete del viaducto. Una sola entrada de tabulación y una aguja
+   para cada segundo, también si la ilustración tarda. */
+#red-aguja, .re-borde { display:none; }
+#red-ultima[open] #red-aguja { display:block; fill:#a1ffea; stroke:#112739; stroke-width:1.8; stroke-linejoin:round; }
+#red-ultima[open] .re-grupo:has([data-billete]) .re-borde { display:block; fill:none; stroke:#9dffe7; stroke-width:2.5; }
+#red-billete {
+  display:flex; margin:5px 10px 0; border-radius:12px; overflow:hidden; align-items:stretch;
+  color:#18323d; background:linear-gradient(105deg,#fff5dc,#ffe4ac);
+  font-variant-numeric:tabular-nums;
+}
+.bl-datos { flex:1; min-width:0; display:grid; align-content:center; padding:10px 4px 10px 13px; gap:3px; overflow-wrap:anywhere; }
+#bl-altura { font:700 clamp(1rem,5.8cqi,1.28rem)/1.17 var(--serif); }
+#bl-hora { font-size:.84rem; font-weight:550; line-height:1.3; text-wrap:balance; }
+#bl-adelanto { color:#803500; font-size:.8rem; font-weight:700; }
+.bl-talon {
+  flex:none; display:grid; place-items:center; align-content:center; padding:6px 9px;
+  font-size:.82rem; border-left:2px dashed #b99058; background:#ffedc5; position:relative;
+}
+.bl-talon::before, .bl-talon::after {
+  content:""; position:absolute; background:var(--s1); width:12px; height:12px; border-radius:50%; top:-6px; left:-7px;
+}
+.bl-talon::after { top:auto; bottom:-6px; }
+.bl-talon svg { color:#236765; width:54px; transform:rotate(5deg); }
+#red-marcas { font-size:.82rem; text-align:center; color:var(--txt2); padding:10px 8px 7px; text-wrap:balance; }
+#red-times { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,5.35rem),1fr)); padding:2px 10px 10px; list-style:none; margin:0; gap:6px; }
+#red-times button {
+  width:100%; min-height:var(--toque); display:flex; gap:4px; align-items:center; justify-content:center;
+  padding:2px; border:1px solid transparent; color:var(--txt); background:var(--s2); border-radius:11px;
+  font:600 .85rem var(--sans); font-variant-numeric:tabular-nums; cursor:pointer; touch-action:manipulation;
+}
+#red-times button:hover { border-color:var(--naranja-txt); }
+#red-times [aria-checked="true"] { color:#112739; background:#8be3cb; }
+#red-times [aria-checked="true"]::before { content:""; width:5px; height:9px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-1px) rotate(45deg); }
+#red-times button:focus-visible, #red-ultima summary:focus-visible { outline:2px solid var(--naranja-txt); outline-offset:1px; }
+@container (width < 18rem) {
+  .bl-datos { padding-left:9px; }
+  .bl-talon { padding:4px 6px; }
+  .bl-talon svg { width:43px; }
+}
+@media (forced-colors:active) {
+  #red-times button, #red-billete { border:1px solid ButtonText; }
+  #red-times [aria-checked="true"] { border:3px double Highlight; }
+  #red-aguja { forced-color-adjust:none; }
+}
 #red .red-cuerpo { row-gap:13px; }
 #red .red-fichas { margin-top:6px; }
 #red .red-fichas dt { font-size:.8125rem; }

@@ -41,6 +41,8 @@ node tests/pulso_resumen.mjs
 
 ## Propuestas posteriores
 
+Desarrollo y pruebas en la [decimotercera expedición](campamentos/219-decimotercera-expedicion.md).
+
 - 219 · Comparar el costo de la primera visita a Gráficos en un teléfono real y en escritorio, incluida la red lenta. Separar el dibujo del calendario, el viaducto y los gráficos.
 - 220 · Ensayar un recorrido por las horas del viaducto con mando y lectura por voz. Comprobar marcas repetidas, horas adelantadas y cambios de día antes de ofrecer más controles.
 - 221 · Estudiar un regreso al punto de partida tras usar los accesos de Resumen. Conservar el período de Gráficos y los filtros de Movimientos cuando el usuario vuelva.

@@ -3650,13 +3650,23 @@ export function fechaAprox(ts, ahora, faltan) {
   const f = new Date((t - 6 * 3600) * 1000); // el mes de El Salvador (UTC−6, sin horario de verano)
   return `aprox. ${MESES_L[f.getUTCMonth()]} de ${f.getUTCFullYear()}`;
 }
-/** Marcas de los bloques en la ventana de la red, conservando el orden de altura.
- * @param {Array<number> | null | undefined} hora
+/** Marcas del nodo en su orden de altura. Filtrar las parejas, no las dos
+ * listas por separado. Puede faltar un bloque intermedio o repetirse la hora.
+ * @param {number[] | null | undefined} hora
  * @param {number} ahora
+ * @param {number[] | null} [alturas]
+ * @returns {{ts:number, altura:number|null}[]}
  */
-export function horasDeBloques(hora, ahora) {
+export function marcasDeBloques(hora, ahora, alturas) {
   if (!Array.isArray(hora) || !Number.isFinite(ahora)) return [];
-  return hora.filter((t) => Number.isFinite(t) && t >= ahora - 3600 && t <= ahora + 7200);
+  const conAltura = Array.isArray(alturas) && alturas.length === hora.length;
+  const marcas = [];
+  for (const [i, ts] of hora.entries()) {
+    if (!Number.isFinite(ts) || ts < ahora - 3600 || ts > ahora + 7200) continue;
+    const h = conAltura ? alturas[i] : 0;
+    marcas.push({ts, altura:Number.isSafeInteger(h) && h > 0 ? h : null});
+  }
+  return marcas;
 }
 /**
  * Dónde va cada bloque de «la última hora» en su regla: `x` de 0 (hace 1 h) a 1 (ahora), del más alto al más bajo; `ultimo` el primero (el
@@ -3666,8 +3676,8 @@ export function horasDeBloques(hora, ahora) {
  * @returns {Array<{ x: number, ultimo: boolean }>}
  */
 export function puntosUltimaHora(hora, ahora) {
-  return horasDeBloques(hora, ahora)
-    .map((t, i) => ({ x: Math.round(Math.min(1, Math.max(0, 1 - (ahora - t) / 3600)) * 10_000) / 10_000, ultimo: i === 0 }));
+  return marcasDeBloques(hora, ahora)
+    .map(({ts:t}, i) => ({ x: Math.round(Math.min(1, Math.max(0, 1 - (ahora - t) / 3600)) * 10_000) / 10_000, ultimo: i === 0 }));
 }
 /** «8 bloques en la última hora», «1 bloque…», «Ningún bloque en la última hora». */
 export const textoUltimaHora = (/** @type {number} */ n) => (n ? `${entero(n)} ${n === 1 ? 'bloque' : 'bloques'} en la última hora` : 'Ningún bloque en la última hora');

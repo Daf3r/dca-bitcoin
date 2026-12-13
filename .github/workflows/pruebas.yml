@@ -228,6 +228,12 @@ jobs:
             1/3) node tests/pulso_valle.mjs ;;
             3/3) node tests/pulso_resumen.mjs ;;
           esac
+      - name: Decimotercera expedición · Billetes y regreso al saldo
+        run: |
+          case "${{ matrix.parte }}" in
+            2/3) node tests/travesia_viaducto.mjs ;;
+            3/3) node tests/travesia_saltos.mjs ;;
+          esac
       - name: Subir los registros de cada sexta parte
         if: always()
         uses: actions/upload-artifact@v4

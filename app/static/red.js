@@ -11,7 +11,7 @@ export function textoCola(q) {
 }
 // Informa y no opina: ningún adjetivo ni color sobre las comisiones o el ritmo; las fechas, siempre «aprox.».
 import { $, S, api, vozLibro } from './estado.js';
-import { ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, horasDeBloques, latidoUltimaHora, lineaHoyRed, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
+import { ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, latidoUltimaHora, lineaHoyRed, marcasDeBloques, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
 import { nivelEfectos } from './movimiento.js';
 import { caminoDeBloques, farolitos, luzDelArco, toqueBloque } from './arte-fiesta.js';
 import { ponerFarolHito, sitiosFiesta } from './montana.js';
@@ -106,29 +106,107 @@ export function pintarRed() {
 let tarjetaPendiente = false;
 let andenPreparado = false, ilustrando = false;
 let dibujarPuente, puntos = [];
+let horario = [], indice = 0;
 function actualizarPuente() {
   const svg = $('red-hora');
   if (dibujarPuente) {
     svg.innerHTML = dibujarPuente(puntos, latidoUltimaHora(puntos,324,12));
-    return;
+  } else {
+    // La regla y su horario siguen funcionando sin el módulo de ilustración.
+    svg.replaceChildren(svgEl('path', {d:'M18 49H342',stroke:'currentColor'}),
+      ...puntos.map((p,i) => svgEl('use', {href:'#red-cubo','data-i':i,class:p.ultimo?'rh-ultimo':'',x:10+324*p.x,y:29,width:16,height:18})));
   }
-  // Incluso sin el módulo ilustrado, queda una escala con sus marcas y el detalle por hora.
-  svg.replaceChildren(svgEl('path', {d:'M18 49H342',stroke:'currentColor'}),
-    ...puntos.map(p => svgEl('use', {href:'#red-cubo',class:p.ultimo?'rh-ultimo':'',x:10+324*p.x,y:29,width:16,height:18})));
+  if ($('red-ultima').open) marcarVia();
 }
-
-function mostrarMarcas(marcas) {
-  $('red-marcas').textContent = marcas.length
-    ? 'Hora local de cada bloque, de mayor a menor altura. El número sobre un vagón indica cuántos lleva.'
-    : 'No hay bloques en este tramo.';
-  $('red-times').replaceChildren(...marcas.map(ts => {
-    const d = new Date(ts * 1000);
-    const item = document.createElement('li'), tiempo = document.createElement('time');
+function marcarVia() {
+  const svg = $('red-hora'), punto = puntos[indice];
+  if (!punto) return;
+  // Un vagón puede llevar varios bloques. El indicador sigue la muesca del
+  // segundo exacto, incluso cuando no es el centro del vagón que lo lleva.
+  svg.querySelector('[data-billete]')?.removeAttribute('data-billete');
+  svg.querySelector(`use[data-i="${indice}"]`)?.setAttribute('data-billete', '');
+  let aguja = $('red-aguja');
+  if (!aguja) {
+    aguja = svgEl('path', {id:'red-aguja',d:'M0 45l-8 11h5v7h6v-7h5Z'});
+    svg.append(aguja);
+  }
+  aguja.setAttribute('transform', `translate(${18+324*punto.x} 0)`);
+}
+function elegirBloque(i, enfocar = false) {
+  const b = horario[i];
+  if (!b) return;
+  indice = i;
+  const lista = $('red-times');
+  for (const [j, li] of [...lista.children].entries()) {
+    const boton = li.firstElementChild;
+    boton.tabIndex = j === i ? 0 : -1;
+    boton.setAttribute('aria-checked', String(j === i));
+  }
+  $('bl-altura').textContent = b.nombre;
+  $('bl-hora').textContent = b.cuando;
+  $('bl-adelanto').hidden = !b.adelantada;
+  $('bl-cuenta').textContent = `${i+1} de ${horario.length}`;
+  marcarVia();
+  if (enfocar) lista.children[i].firstElementChild.focus();
+}
+function abrirHorario() {
+  const lista = $('red-times');
+  if (!horario.length || lista.childElementCount) return;
+  const fecha = new Intl.DateTimeFormat('es', {day:'numeric',month:'short',year:'numeric'});
+  for (const [i,b] of horario.entries()) {
+    const d = new Date(b.ts * 1000);
+    const item = document.createElement('li'), boton = document.createElement('button'), tiempo = document.createElement('time');
     tiempo.dateTime = d.toISOString();
     tiempo.textContent = [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
-    item.append(tiempo);
-    return item;
-  }));
+    b.nombre = b.altura == null ? 'Altura sin datos' : `Bloque ${entero(b.altura)}`;
+    b.cuando = `${fecha.format(d)} · ${tiempo.textContent}`;
+    item.setAttribute('role','none');
+    boton.type = 'button';
+    boton.setAttribute('role','radio');
+    boton.setAttribute('aria-label', `${b.altura == null ? `Marca ${i+1}, ` : ''}${b.nombre}, ${b.cuando}${b.adelantada ? ', hora adelantada' : ''}`);
+    boton.append(tiempo);
+    item.append(boton);
+    lista.append(item);
+  }
+  elegirBloque(indice);
+}
+function mostrarMarcas(marcas, ahora) {
+  const panel = $('red-ultima'), lista = $('red-times');
+  const foco = lista.contains(document.activeElement);
+  if (horario.length === marcas.length && marcas.every(({ts,altura},i) =>
+    horario[i].ts === ts && horario[i].altura === altura && horario[i].adelantada === (ts > ahora))) return;
+  const previo = horario[indice];
+  horario = marcas.map(b => ({...b, adelantada:b.ts > ahora}));
+  // Si el bloque sigue en el puente mantenemos su billete, también cuando
+  // llega otro. Sin alturas la posición del botón no prueba la identidad.
+  const id = panel.open ? previo?.altura : null;
+  indice = id ? Math.max(0, horario.findIndex(b => b.altura === id)) : 0;
+  lista.replaceChildren();
+  lista.hidden = $('red-marcas').hidden = $('red-billete').hidden = !marcas.length;
+  if (panel.open) abrirHorario();
+  if (foco) (lista.children[indice]?.firstElementChild ?? panel.querySelector('summary')).focus();
+}
+function prepararHorario() {
+  const panel = $('red-ultima'), resumen = panel.querySelector('summary'), lista = $('red-times');
+  resumen.addEventListener('click', () => { if (!panel.open) abrirHorario(); });
+  panel.addEventListener('toggle', () => { if (panel.open) { abrirHorario(); marcarVia(); } });
+  lista.addEventListener('click', e => {
+    const li = e.target.closest('li');
+    if (li) elegirBloque(Array.prototype.indexOf.call(lista.children, li), true);
+  });
+  panel.addEventListener('keydown', e => {
+    if (!panel.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (['Escape','BrowserBack','GoBack'].includes(e.key)) {
+      e.preventDefault(); panel.open = false; resumen.focus(); return;
+    }
+    if (!lista.contains(e.target) || !['Home','End','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const n = horario.length, cols = getComputedStyle(lista).gridTemplateColumns.split(' ').length;
+    const salto = cols >= n ? 1 : cols;
+    const destino = {Home:0, End:n-1, ArrowLeft:(indice+n-1)%n, ArrowRight:(indice+1)%n,
+      ArrowUp:Math.max(0,indice-salto), ArrowDown:Math.min(n-1,indice+salto)};
+    elegirBloque(destino[e.key], true);
+  });
 }
 
 // 216 · Una sola conexión con el reloj de la escena. El dibujo viaja aparte y el
@@ -136,6 +214,7 @@ function mostrarMarcas(marcas) {
 function prepararAnden(sec) {
   if (!andenPreparado) {
     andenPreparado = true;
+    prepararHorario();
     $('red-ciclos').open = matchMedia('(min-width:720px)').matches;
     $('red-vb').addEventListener('input', calcularCoste);
     if ('IntersectionObserver' in window) {
@@ -188,10 +267,12 @@ function pintarTarjeta() {
   if (!sec || !vac) return;
   const libro = vozLibro(), nodo = libro ? 'el nodo del libro' : 'tu nodo';
   // Sin nodo, o cargando la primera vez: nada (la sección va al final de «Gráficos»: no empuja nada a la vista).
+  const enRed = sec.contains(document.activeElement);
   if (!r?.configurado || !r.bloque) {
     sec.hidden = true;
     vac.hidden = !(r?.configurado && r.estado === 'sin-conexion');
     $('red-vacia-t').textContent = `Sin conexión con ${nodo}.`;
+    if (enRed) (vac.hidden ? $('vistas').querySelector('[aria-pressed="true"]') : vac)?.focus();
     return;
   }
   // Sin conexión: un renglón en voz baja, con el último dato y su edad. Un fallo suelto con un dato de menos de 3 minutos no cambia la
@@ -200,10 +281,12 @@ function pintarTarjeta() {
     sec.hidden = true;
     vac.hidden = false;
     $('red-vacia-t').textContent = `Sin conexión con ${nodo}. Último dato: bloque ${entero(r.bloque.altura)}${r.edad != null ? `, ${haceRato(r.edad)}` : ''}.`;
+    if (enRed) vac.focus();
     return;
   }
-  vac.hidden = true;
   sec.hidden = false;
+  if (document.activeElement === vac) sec.focus();
+  vac.hidden = true;
   // (Lighthouse) La tarjeta vive al final de «Gráficos»: con otra pestaña a la vista no se arma (nada de trabajo en el arranque); se
   // arma al abrir «Gráficos» (`libro:pestana`) con lo último que llegó.
   if (!graficosVisible()) { tarjetaPendiente = true; return; }
@@ -215,7 +298,7 @@ function pintarTarjeta() {
   $('red-v').textContent = entero(b.altura);
   $('red-v').toggleAttribute('data-largo', b.altura >= 1000000);
   const hace = b.ts ? haceRato(ahora - b.ts) : '';
-  $('red-t').textContent = hace ? `llegó ${hace}` : '';
+  $('red-t').textContent = b.ts > ahora ? 'Hora adelantada' : hace ? `llegó ${hace}` : '';
   $('red-t').hidden = !hace;
   // (Pulido del nodo) El minutero: una cuenta de bronce por minuto desde el último bloque (diez como mucho).
   const mins = b.ts ? Math.max(0, Math.floor((ahora - b.ts) / 60)) : -1;
@@ -231,13 +314,15 @@ function pintarTarjeta() {
   $('red-estado').hidden = false;
   // En el puente, los vagones agrupan los bloques vecinos. Las muescas y
   // el horario conservan las marcas del nodo, que pueden venir adelantadas.
+  if (!Array.isArray(r.hora) && $('red-ultima').contains(document.activeElement)) sec.focus();
   $('red-ultima').hidden = !Array.isArray(r.hora);
   if (Array.isArray(r.hora)) {
     const svg = $('red-hora'), pts = puntosUltimaHora(r.hora, ahora);
     puntos = pts;
     actualizarPuente();
-    mostrarMarcas(horasDeBloques(r.hora, ahora));
-    svg.setAttribute('aria-label', pts.length ? `En la última hora ${pts.length === 1 ? 'llegó 1 bloque' : `llegaron ${entero(pts.length)} bloques`}; el último, ${hace || 'hace un momento'}.` : 'En la última hora no llegó ningún bloque.');
+    mostrarMarcas(marcasDeBloques(r.hora, ahora, r.alturas_hora), ahora);
+    const cuando = (r.hora[0] === b.ts && b.ts && b.ts <= ahora) ? `; el último, ${hace}` : '';
+    svg.setAttribute('aria-label', pts.length ? `En la última hora ${pts.length === 1 ? 'llegó 1 bloque' : `llegaron ${entero(pts.length)} bloques`}${cuando}.` : 'En la última hora no llegó ningún bloque.');
     $('red-n').textContent = textoUltimaHora(pts.length);
   }
   // Las comisiones: tres fichas iguales (ninguna destaca).
@@ -349,7 +434,7 @@ function pintarTV() {
   if (!vale) { if (!caja.hidden) { caja.hidden = true; document.dispatchEvent(new Event('libro:nodo')); } return; }
   const ahora = ahoraRed();
   $('tvred-v').textContent = entero(r.bloque.altura);
-  $('tvred-t').textContent = r.bloque.ts ? `llegó ${haceRato(ahora - r.bloque.ts)}` : '';
+  $('tvred-t').textContent = r.bloque.ts > ahora ? 'Hora adelantada' : r.bloque.ts ? `llegó ${haceRato(ahora - r.bloque.ts)}` : '';
   // (Campamento 68) El reloj del bloque, también en la tele: un tramo del aro por minuto desde el último bloque.
   $('tvred-va').setAttribute('stroke-dasharray', `${'8.6 1.4 '.repeat(r.bloque.ts ? Math.min(10, Math.max(0, Math.floor((ahora - r.bloque.ts) / 60))) : 0)}0 100`);
   const f = fechasTV(r, ahora);

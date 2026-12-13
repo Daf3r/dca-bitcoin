@@ -21,12 +21,22 @@ function anios(js){
   return js.replace(antes,'const inicioA=performance.now();'+antes)
     .replace(fin,"performance.measure('g-calendario',{start:inicioA});"+fin);
 }
-const b=await chromium.launch(),s=await servidor('portafolio');
+const b=await chromium.launch(),s=await servidor('portafolio',process.env.CANDIDATA);
+let control;
 try{
+  // CONTROL y CANDIDATA son directorios de trabajo completos y locales.
+  // Alternar el orden para que ambas versiones compartan las mismas condiciones.
+  const versiones=[['actual',s]];
+  if(process.env.CONTROL){
+    control=await servidor('portafolio',process.env.CONTROL);
+    versiones.push(['base',control]);
+  }
   for(const width of [390,1440]){
     const grupos=new Map();
-    for(let i=0;i<rondas;i++)for(const caso of (width===390?['normal','lenta']:['normal','lenta','atajo'])){
-      const {p,abrir,cerrar}=await pagina(b,s.url,{width,height:width===390?844:900,hora:10,muestra:true,tema:'oscuro'});
+    const casos=width===390?['normal','lenta']:['normal','lenta','atajo'];
+    for(let i=0;i<rondas;i++)for(const caso of casos)for(const [nombre,sitio] of i%2?[...versiones].reverse():versiones){
+      const clave=control?caso+' '+nombre:caso;
+      const {p,abrir,cerrar}=await pagina(b,sitio.url,{width,height:width===390?844:900,hora:10,muestra:true,tema:'oscuro'});
       try{
         p.setDefaultTimeout(45000);
         await p.route(/\/(red|reportes|mercado|pestanas)\.js\?v=/,async r=>{
@@ -66,9 +76,10 @@ try{
             costo:suma('pintarCosto'), tarjeta:suma('pintarTarjeta'), puente:suma('actualizarPuente'), horario:suma('mostrarMarcas')};
         },grafico);
         assert.ok(datos.curva>0&&datos.arte>0&&datos.marcas>0);
-        if(!grupos.has(caso))grupos.set(caso,[]);
-        grupos.get(caso).push(datos);
-        if(process.env.MUESTRAS)console.log(width,caso,i,JSON.stringify(datos));
+        if(caso==='atajo' && nombre==='actual')assert.equal(datos.precio,0,'Precio ya no participa en el atajo');
+        if(!grupos.has(clave))grupos.set(clave,[]);
+        grupos.get(clave).push(datos);
+        if(process.env.MUESTRAS)console.log(width,clave,i,JSON.stringify(datos));
       }finally{await cerrar();}
     }
     for(const [caso,grupo] of grupos){
@@ -80,4 +91,4 @@ try{
       console.log(width,caso,JSON.stringify(mediana));
     }
   }
-}finally{await b.close();s.parar();}
+}finally{await b.close();s.parar();control?.parar();}
