@@ -36,3 +36,12 @@ Al entrar en el pueblo se distinguen la mirada, las costuras y las manos de cada
 El dibujo se conserva si la escena sigue igual al cambiar de turno. Con lluvia los visitantes se resguardan y solo queda la cocina bajo techo. Los oficios dejan sitio al silencio y al descanso. Los gestos se mueven con transformaciones locales y siguen la pausa del diálogo. Las poses también se entienden con los efectos desactivados. La descripción que usa la guía de voz se elige junto al dibujo.
 
 Reproducir con `node tests/test_lib.mjs`, `node tests/segunda_valle.mjs` y los bloques `campamento 35:` y `campamento 79:` de `tests/test_ui.mjs`. Se conservan el saludo al cambiar la hora, la llegada a las 7:30, los controles de la casa y el foco.
+
+## 234 · Desde el primer día de diciembre
+
+La temporada comparte `data-navidad` con el valle. Se ve entera del 1 de diciembre al 6 de enero, ambos incluidos. La posición de las primeras casas y de la iglesia define dónde se sujetan las guirnaldas, incluso cuando la luz viene del otro lado. El encendido se conserva al pasar de un año al siguiente.
+
+- En la plaza, las esferas usan las dos pinturas disponibles. Antes, seleccionar los índices 1, 5, 9… y después mirar si eran pares o impares dejaba sin usar el rojo. Los tres grupos de focos conservan su animación y sus desfases.
+- El pino tiene cuatro pisos de ramas curvas, lazos, guirnaldas y regalos. Cabe en la silueta anterior. La luz del portal sale del pesebre y recorta las figuras bajo la cubierta de palma.
+- La primera lámpara se aparta de las ramas en el teléfono. La segunda sube por encima del techo de palma. Los postes, las luces y los cordeles pasan por detrás del nacimiento y del pino.
+- La corona respeta el rosetón. Las cintas y los adornos de la torre, el kiosco y ambas hileras de casas comparten los tres trazos de las luces de la plaza. Se mantiene el límite de 120 elementos en el teléfono de referencia.

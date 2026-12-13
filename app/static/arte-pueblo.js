@@ -295,6 +295,43 @@ function trazos(m, k) {
   return { p, pol, caja, disco, arco };
 }
 
+// 234 · Una guirnalda sigue la perspectiva de cada alero. El retablo
+// usa el mismo verde, carmín y oro que las luces junto al kiosco.
+function fiestaEnAleros(focos, m, k, ancho, n, fondo) {
+  const {p, disco, pol} = trazos(m,k);
+  for (let j=0; j<n; j++) {
+    const a = j*ancho/n, b = (j+1)*ancho/n, c=(a+b)/2;
+    focos[1] += `M${p(a,0)}Q${p(c,fondo*1.74)} ${p(b,0)}L${p(b,.64)}Q${p(c,fondo*2+.82)} ${p(a,.64)}Z`;
+    for (const t of [.24,.5,.76]) {
+      const x = a + t*(b-a), y= .42+3.8*t*(1-t)*fondo;
+      focos[t===.5?0:2] += disco(x,y,.38);
+    }
+    const escala = Math.min(1,(b-a)/6);
+    const r = (x,y) => [a+x*escala, y*escala];
+    focos[0] += pol(r(-1.1,-.34),r(0,.1),r(1.12,-.32),r(1,.8),r(.27,.5),r(.79,1.5),r(.17,1.43),r(0,.54),r(-.38,1.45),r(-.86,1.38),r(-.28,.44),r(-1.12,.83));
+    focos[2] += disco(a,.26,.28);
+  }
+}
+
+function navidadAtrio(focos, m, k) {
+  // Corona calada alrededor del vitral. Mantiene a la vista la campana.
+  const {p,pol,disco} = trazos(m,k);
+  const aro = (r,s) => `M${p(8-r,-15.6)}a${f1(r*k)} ${f1(r*k)} 0 1 ${s} ${f1(2*r*k)} 0a${f1(r*k)} ${f1(r*k)} 0 1 ${s} ${f1(-2*r*k)} 0Z`;
+  focos[1] += aro(3.49,0)+aro(2.42,1);
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6;
+    focos[i%3===1?0:2] += disco(8+2.96*Math.cos(a),-15.6+2.96*Math.sin(a),.31);
+  }
+  focos[0] += pol([5.93,-12.97],[8,-12.37],[10.1,-13.21],[9.61,-11.52],[8.55,-11.98],[9.13,-10.78],[8.35,-11.12],[8,-12.08],[7.46,-10.81],[6.73,-10.73],[7.24,-12],[6.12,-11.5]);
+  focos[2] += disco(8,-12.2,.43);
+  fiestaEnAleros(focos,(a,b)=>m(-7.4+a,-17.34+b),k,7.4,1,.94);
+  fiestaEnAleros(focos,(a,b)=>m(-7.4+a,-25.55+b),k,7.4,2,.44);
+  for(const x of [1,15]) {
+    focos[1] += `M${p(x-.35,-15.58)}Q${p(x+.82,-12)} ${p(x+.28,-9.85)}L${p(x-.22,-10.41)}Q${p(x+.22,-12)} ${p(x-.35,-15.58)}Z`;
+    for (let j=0;j<6;j++) focos[j%2===1?2:0] += disco(x+.1,-15+j*.92,.31);
+  }
+}
+
 // Cal, teja, cantera y azulejo. La nave se ve en escorzo, entre el frontón
 // y el paso a la plaza. La puerta, los vitrales y la campana se iluminan por separado.
 function iglesiaDelValle(add, x, yg, k, sol) {
@@ -395,6 +432,7 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   const humos = [];
   const faroles = [];
   const cordeles = [];
+  const foco = ['', '', ''];
   const charcos = []; // charcos de luz en el suelo (de noche): [x, y, radio]
   // La calle: tierra apisonada delante de las casas, de la iglesia al final del pueblo.
   add('calle', poli([[sit.x0 - 2 * u, yg + 0.4 * u], [sit.xFin + 2 * u, yg + 0.4 * u], [sit.xFin + 6 * u, yg + 5.6 * u], [sit.x0 - 6 * u, yg + 5.6 * u]]));
@@ -449,13 +487,16 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
       if (j) add('teja', `M${entre(izq, der, a)}L${entre(baja, alta, a)}`);
       if (!fila) add('techo-s', `M${entre(izq, der, a)}q${f1((der[0] - izq[0]) / (2 * canales))} ${f1(c.k * 1.12)} ${f1((der[0] - izq[0]) / canales)} 0Z`);
     }
+    // La terraza empieza detrás de la plaza. Sus luces se pintan antes
+    // de las ramas del pino y después de los aleros de ambas hileras.
+    const [X, Y] = c.frente[0], k = c.k, ancho = Math.abs(c.frente[1][0]-X)/k;
+    fiestaEnAleros(foco,(a,b)=>[X + sol*a*k,c.frente[3][1]+(.17+b)*k],k,ancho,fila?1:ancho>17?3:2,fila ? .75 : 1.08);
     if (!fila) {
       // Carpintería y macetas de barro. Trabajan en el plano del frente,
       // así las celosías siguen a las ventanas cuando cambia el sol.
-      const [X, Y] = c.frente[0], k = c.k;
       const puntoCasa = (a, b) => [X + sol * a * k, Y - b * k];
       const tabla = (a, b, w, h) => poli([puntoCasa(a, b), puntoCasa(a + w, b), puntoCasa(a + w, b + h), puntoCasa(a, b + h)]);
-      const ancho = Math.abs(c.frente[1][0] - X) / k, puerta = ancho * 0.42;
+      const puerta = ancho * .42;
       add('alero', tabla(0, 0, ancho, 1.06));
       add('techo-s', tabla(puerta - 0.38, 0, 3.36, 6.34));
       add('calado', tabla(puerta + 1.19, 0.1, 0.22, 5.8) + tabla(puerta + 1.83, 2.48, 0.49, 0.49));
@@ -512,7 +553,7 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
     const k = u * q.s, w = anchoNucleo(sit.forma) * k, x0 = q.x, x = q.xr ?? q.x;
     add('plaza', `M${f1(x0 - 4 * k)} ${f1(yg + 1.6 * k)}L${f1(x + w + 4 * k)} ${f1(yg + 1.6 * k)}L${f1(x + w - 1 * k)} ${f1(yg - 3.2 * k)}L${f1(x0 + 2 * k)} ${f1(yg - 3.2 * k)}Z`);
     add('plaza-borde', `M${f1(x0 + 2 * k)} ${f1(yg - 3.2 * k)}L${f1(x + w - 1 * k)} ${f1(yg - 3.2 * k)}`);
-    for (const fx of [x + 3.6 * k, x + w - 1 * k]) faroles.push([fx, yg - 0.6 * k, k]);
+    for (const fx of [x + Math.min(3.6*k, w*.42 - 9*k), x + w - 1*k]) faroles.push([fx, yg - 0.6 * k, k]);
     return { x0, cx: x + w * 0.42, w, k, alto: Math.min(1, (q.alto ?? 40) / 36), geo: geoKiosko(sit, q) };
   };
   // ---- dibujar, de atrás adelante
@@ -527,7 +568,11 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   let pz = null, cruzMayo = ''; // (34) la cruz del Día de la Cruz
   const altos = [];
   for (const p of piezas) {
-    if (p.tipo === 'iglesia') charcos.push(iglesiaDelValle(add, p.x, yg, u * p.s, sol));
+    if (p.tipo === 'iglesia') {
+      const k = u * p.s;
+      charcos.push(iglesiaDelValle(add,p.x,yg,k,sol));
+      navidadAtrio(foco,planoIglesia(p.x,k,yg,sol),k);
+    }
     else if (p.tipo === 'plaza') pz = plaza(p);
     else { const r = casa(p.x, yg, p.s, p.i, 0, p); altos.push(r); if (altos.length % 2 === 0 && altos.length < 6) { const [a, b] = [altos[altos.length - 2], r]; cordeles.push([a.alero[1], b.alero[0]]); } }
   }
@@ -541,24 +586,36 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   for (const { q } of sitiosVentana) {
     if (vent > 0) { add('luz', poli(q)); add('halo', `M${P([(q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2])}h0.01`); vent--; } else add('ventana', poli(q));
   }
-  // Los faroles de la plaza: poste, brazo y la lámpara (de noche, con su luz).
-  for (const [fx, fy, k] of faroles) {
-    add('sombra', elipse(fx - sol * 0.5 * k, fy + 0.3 * k, 1.6 * k, 0.45 * k)); // (pulido) su pie, asentado
-    charcos.push([fx, fy + 0.6 * k, 9 * k]);
-    add('farol-poste', `M${f1(fx)} ${f1(fy)}L${f1(fx)} ${f1(fy - 10.5 * k)}`);
-    add('farol-lampara', poli([[fx - 1.1 * k, fy - 10.4 * k], [fx + 1.1 * k, fy - 10.4 * k], [fx + 0.8 * k, fy - 12.4 * k], [fx - 0.8 * k, fy - 12.4 * k]]));
-    add('farol-luz', punto([fx, fy - 11.4 * k]));
+  // La segunda lámpara se eleva sobre la cumbrera. En diciembre su
+  // soporte queda detrás del portal, como los cordeles tras las ramas.
+  const alturas = [11.4,17.6];
+  const luzPlaza = (i) => {
+    const [x,y,k] = faroles[i];
+    return [x,y-alturas[i]*k];
+  };
+  for (const [i,[fx, fy, k]] of faroles.entries()) {
+    const [, centro] = luzPlaza(i);
+    const {p,pol,caja,disco} = trazos((a,b)=>[fx+a*k,centro+b*k],k);
+    add('sombra', elipse(fx - sol*.5*k,fy+.3*k,1.6*k,.45*k));
+    charcos.push([fx,fy+.6*k,9*k]);
+    add('farol-poste', `M${f1(fx)} ${f1(fy)}L${p(0,.84)}M${p(-1.34,-1)}L${p(1.34,-1)}`
+      + caja(-.48,alturas[i]-1.46,.96,1.46)+caja(-.79,alturas[i]-.4,1.58,.4));
+    add('farol-lampara',pol([-.89,1.15],[.89,1.15],[1.12,-1.05],[.04,-2.12],[-1.12,-1.05])
+      + disco(0,-2.14,.3));
+    add('farol-luz', `M${p(0,.43)}L${p(0,-.52)}`);
   }
-  if (faroles.length >= 2) cordeles.push([[faroles[0][0], faroles[0][1] - 10 * faroles[0][2]], [faroles[1][0], faroles[1][1] - 10 * faroles[1][2]]]);
+  if (faroles.length >= 2) cordeles.push([luzPlaza(0),luzPlaza(1)]);
   // 232 · El cordel parte de la linterna del kiosco. Dos tramos de farol a
   // farol, sin atravesar el rosetón, las columnas ni el arco del campanario.
   if (pz && faroles.length) {
     const { kx, ky, k } = pz.geo, [fx, fy, fk] = faroles[0];
     cordeles.unshift([[kx + k, ky - 14.5 * k], [fx, fy - 11 * fk]]);
+    const a = pz.geo.a-.44;
+    fiestaEnAleros(foco,(x,y)=>[kx+(x-a)*k,ky+(y-9.47)*k],k,a*2,3,.63);
   }
   // Los cordeles: una catenaria entre sus dos puntos; en Navidad, foquitos de tres colores; en las fiestas, banderitas.
   const rnd = azar(61);
-  const foco = ['', '', ''], bandera = ['', '', ''];
+  const bandera = ['', '', ''];
   let cuerda = '';
   for (const [[ax, ay], [bx, by]] of cordeles) {
     const L = Math.hypot(bx - ax, by - ay), cae = Math.min(10 * u, L * 0.16), mx = (ax + bx) / 2, my = (ay + by) / 2 + cae;
@@ -566,7 +623,7 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
     const n = Math.max(3, Math.round(L / (3.4 * u)));
     for (let j = 1; j < n; j++) {
       const t = j / n, x = (1 - t) ** 2 * ax + 2 * (1 - t) * t * mx + t * t * bx, y = (1 - t) ** 2 * ay + 2 * (1 - t) * t * (my + cae) + t * t * by;
-      foco[j % 3] += punto([x, y + 0.6 * u]);
+      foco[j % 3] += elipse(x,y+.52*u,.46*u,.55*u);
       if (j % 2) bandera[(j >> 1) % 3] += poli([[x - 1.1 * u, y], [x + 1.1 * u, y], [x, y + 2.4 * u]]);
     }
     rnd();
@@ -660,36 +717,56 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
     + `${frentes}${p('v-alero', 'alero')}${p('v-techo-l', 'techo-l')}${p('v-hogar-cubierta', 'cubierta')}${p('v-techo-s', 'techo-s')}${p('v-teja', 'teja', sw(0.33))}${p('v-chimenea', 'chimenea')}${p('v-poste', 'poste', sw(0.55))}${kioskoV}`
     + `${p('v-puerta', 'puerta')}${p('v-ig-hueco', 'ig-hueco')}${p('v-ig-portal', 'ig-portal')}${p('v-ig-campana', 'ig-campana')}${p('v-ig-ventana', 'ig-ventana')}${p('v-ig-tablas', 'ig-tablas', sw(.35))}${p('v-ig-vitrales', 'ig-vitrales')}${p('v-ig-dorado', 'ig-dorado')}<path class="v-ventana" d="${A.ventana ?? ''}"/><path class="v-luz" d="${A.luz ?? ''}"/><path class="v-halo" d="${A.halo ?? ''}"${sw(4.2)}/>`
     + p('v-persiana', 'persiana') + p('v-calado', 'calado')
-    + `${mango}${fuegoV}${navidad}`
-    + `${p('v-farol-poste', 'farol-poste', sw(0.55))}${p('v-farol-lampara', 'farol-lampara')}${p('v-farol-luz', 'farol-luz', sw(3.4))}`
-    + `<path class="v-cordel" d="${cuerda}"${sw(0.3)}/>${foco.map((d, j) => `<path class="v-navidad v-foco v-foco-${j}" d="${d}"${sw(1.15)}/>`).join('')}${bandera.map((d, j) => `<path class="v-fiesta v-band v-band-${j}" d="${d}"/>`).join('')}`
+    + `${mango}${fuegoV}`
+    + `<path class="v-cordel" d="${cuerda}"${sw(.3)}/>${[1,0,2].map(j=>`<path class="v-navidad v-foco v-foco-${j}" d="${foco[j]}"/>`).join('')}`
+    + `${p('v-farol-poste', 'farol-poste', sw(.55))}${p('v-farol-lampara', 'farol-lampara')}${p('v-farol-luz', 'farol-luz', sw(1.1))}`
+    + `${navidad}${bandera.map((d, j) => `<path class="v-fiesta v-band v-band-${j}" d="${d}"/>`).join('')}`
     + `${patrias}${cruzMayo}<g class="v-vecinos">${vecinos}</g>${p('v-animal', 'animal')}${p('v-gallina', 'gallina')}${humo}</g>`;
 }
 
-/** El pino de Navidad de la plaza: cuatro pisos en sombra y luz, una guirnalda dorada, esferas y foquitos de tres colores. Sin estrella. */
+/** 234 · Ramas que se solapan, guirnaldas en dos senos y adornos que
+ * comparten tinta con los regalos. El remate cabe en los 32.2 u de la copa. */
 export function pinoPlaza(x, y, k) {
-  const pisos = [[0, 12, 9.2], [8, 10.4, 7.6], [15, 9, 6], [21, 7.4, 4.2]]; // [desde, alto, medio ancho]
+  const m = (px,py) => [x + px*k, y + py*k];
+  const { p, pol, caja, disco } = trazos(m,k);
   let sombra = '', luz = '', guirnalda = '';
   const focos = ['', '', ''], esferas = ['', ''];
-  let j = 0;
-  for (const [y0, h, w] of pisos) {
-    const base = y - (3 + y0) * k, cima = base - h * k;
-    sombra += poli([[x, cima], [x - w * k, base], [x - w * 0.15 * k, base + 1.2 * k], [x, base + 0.6 * k]]);
-    luz += poli([[x, cima], [x + w * k, base], [x + w * 0.2 * k, base + 1.2 * k], [x, base + 0.6 * k]]);
-    // La guirnalda: una curva que cruza el piso de un lado al otro.
-    guirnalda += `M${P([x - w * 0.82 * k, base - 0.6 * k])}Q${P([x, base + 1.8 * k - h * 0.25 * k])} ${P([x + w * 0.7 * k, base - h * 0.42 * k])}`;
-    for (let t = 0.18; t < 0.95; t += 0.16) {
-      const yy = cima + h * k * t, ww = w * k * t * 0.85;
-      focos[j % 3] += punto([x + (j % 2 ? ww : -ww) * (0.3 + 0.6 * ((j * 0.37) % 1)), yy]);
-      if (j % 4 === 1) esferas[j % 2] += `M${P([x + (j % 3 - 1) * ww * 0.55, yy + 0.8 * k])}a${f1(0.85 * k)} ${f1(0.85 * k)} 0 1 0 ${f1(1.7 * k)} 0a${f1(0.85 * k)} ${f1(0.85 * k)} 0 1 0 ${f1(-1.7 * k)} 0Z`;
-      j++;
+  // La base de cada rama ondula sobre la siguiente, con puntas a los lados.
+  const pisos = [[-3,12,9.2],[-10.3,11,7.8],[-17.1,9.5,6.1],[-23.1,7.8,4.3]];
+  for (const [i,[b,h,w]] of pisos.entries()) {
+    const q = (a,t) => p(a*w,b+t*h);
+    sombra += `M${q(0,-1)}Q${q(-.44,-.28)} ${q(-1,0)}Q${q(-.79,.08)} ${q(-.59,.01)}L${q(-.7,.13)}Q${q(-.2,.05)} ${q(0,.13)}Q${q(.29,.06)} ${q(.69,.13)}L${q(.61,.01)}Q${q(.83,.1)} ${q(1,0)}Q${q(.43,-.29)} ${q(0,-1)}Z`;
+    luz += `M${q(0,-.94)}Q${q(.39,-.36)} ${q(.94,-.02)}L${q(.6,-.09)}L${q(.63,.01)}Q${q(.48,-.05)} ${q(.06,.035)}L${q(.18,-.16)}L${q(-.14,-.14)}L${q(.16,-.37)}L${q(-.04,-.34)}Z`;
+    // Luces en las puntas, separadas de las bolas y sus reflejos.
+    guirnalda += `M${q(-.7,-.26)}Q${q(-.26,.055)} ${q(0,-.23)}Q${q(.26,.045)} ${q(.7,-.26)}`;
+    const n = 7-i;
+    for (let j=0;j<n;j++) {
+      const t = (j+.42)/n, a = (t-.5)*1.52;
+      const cy = b-h*(.27 + .21*Math.sin((t+.05)*Math.PI) + (j%2 ? -.03 : .035));
+      focos[(i+j)%3] += punto(m(w*a,cy));
+    }
+    for (const [j,a] of [-.48,.02,.48].entries()) {
+      const cx = a*w, cy = b-(j === 1 ? .185 : .078)*h, r = .85-.07*i;
+      esferas[(i+j)%2] += disco(cx,cy,r);
+      focos[2] += punto(m(cx+.18,cy-.23));
     }
   }
+  const tronco = caja(-1,-3,2,3) + caja(-6.1,-.8,11.3,.82);
+  esferas[0] += caja(-5.8,-3.5,3.6,3.3) + caja(3.9,-2.6,2.8,2.6);
+  esferas[1] += caja(-4.3,-3.6,.54,3.55) + caja(-6,-3.1,4,.53) + caja(1.24,-4,3.03,4) + caja(5.2,-2.7,.45,2.7);
+  const lazo = `M${p(0,-30.8)}Q${p(-3.7,-33.6)} ${p(-3,-29.6)}Q${p(-1.9,-28.8)} ${p(0,-30.3)}Q${p(3.7,-28)} ${p(3,-31.9)}Q${p(2.6,-32.4)} ${p(0,-30.8)}Z`
+    + pol([-.5,-30.9],[-2.2,-27.2],[-1.4,-27.5],[-1,-27],[-.1,-30],[1.1,-27.3],[1.35,-28.1],[2.3,-27.8],[.6,-30.8])
+    + caja(2.44,-4.1,.57,4.16) + caja(1.13,-3.1,3.31,.46);
+  focos[2] += punto(m(0,-30.65));
+  esferas[1] += disco(0,-30.57,.53);
+  // La cinta de los paquetes de la base queda delante de la bola más baja.
+  esferas[1] += caja(-5.54,-2.73,3.28,.23);
   const nav = 'v-navidad v-pino-nav';
-  return `<path class="${nav} v-pn-tronco" d="${poli([[x - 1.2 * k, y], [x + 1.2 * k, y], [x + 0.9 * k, y - 3.6 * k], [x - 0.9 * k, y - 3.6 * k]])}"/>`
-    + `<path class="${nav} v-pn" d="${sombra}"/><path class="${nav} v-pn-l" d="${luz}"/><path class="${nav} v-pn-guirnalda" d="${guirnalda}" stroke-width="${f1(0.55 * k)}"/>`
-    + `${esferas.map((d, i) => `<path class="${nav} v-pn-esfera v-pe-${i}" d="${d}"/>`).join('')}${focos.map((d, i) => `<path class="${nav} v-pn-foco v-pf-${i}" d="${d}" stroke-width="${f1(1.25 * k)}"/>`).join('')}`
-    + `<path class="${nav} v-pn-lazo" d="${poli([[x, y - 31 * k], [x - 1.8 * k, y - 32.2 * k], [x - 1.6 * k, y - 30.4 * k]])}${poli([[x, y - 31 * k], [x + 1.8 * k, y - 32.2 * k], [x + 1.6 * k, y - 30.4 * k]])}"/>`;
+  return `<path class="${nav} v-pn-tronco" d="${tronco}"/>`
+    + `<path class="${nav} v-pn" d="${sombra}"/><path class="${nav} v-pn-l" d="${luz}"/><path class="${nav} v-pn-guirnalda" d="${guirnalda}" stroke-width="${f1(.34*k)}"/>`
+    + esferas.map((d,i)=>`<path class="${nav} v-pn-esfera v-pe-${i}" d="${d}"/>`).join('')
+    + `<path class="${nav} v-pn-lazo" d="${lazo}"/>`
+    + focos.map((d,i)=>`<path class="${nav} v-pn-foco v-pf-${i}" d="${d}" stroke-width="${f1((i===2 ? .75 : .94)*k)}"/>`).join('');
 }
 
 /**
@@ -698,20 +775,28 @@ export function pinoPlaza(x, y, k) {
  */
 export function portal(x, y, k, sol = 1) {
   const m = (px, py) => [x + sol * px * k, y + py * k];
-  const techo = poli([m(-9.5, -10.4), m(0, -14.6), m(9.5, -10.4), m(8.4, -9.2), m(0, -12.8), m(-8.4, -9.2)]);
-  const palma = [-7, -4.5, -2, 0.5, 3, 5.5].map((t) => `M${P(m(t, -12.6 + Math.abs(t) * 0.42))}l${f1(sol * 0.6 * k)} ${f1(2.2 * k)}`).join('');
-  const horcones = poli([m(-8.4, 0), m(-7.4, 0), m(-7.6, -9.4), m(-8.2, -9.4)]) + poli([m(7.4, 0), m(8.4, 0), m(8.2, -9.4), m(7.6, -9.4)]);
-  const fondo = poli([m(-7.4, 0), m(7.4, 0), m(7.4, -9.2), m(0, -12.4), m(-7.4, -9.2)]);
-  const cabeza = (cx, cy, r) => `M${P(m(cx - r, cy))}a${f1(r * k)} ${f1(r * k)} 0 1 0 ${f1(2 * r * k * sol)} 0a${f1(r * k)} ${f1(r * k)} 0 1 0 ${f1(-2 * r * k * sol)} 0Z`;
-  const figuras = poli([m(-5.4, 0), m(-2.2, 0), m(-2.6, -2.6), m(-3.4, -4.2), m(-4.4, -4.2), m(-5.2, -2.6)]) + cabeza(-3.9, -4.9, 0.8) // la Virgen, arrodillada
-    + poli([m(2.4, 0), m(5, 0), m(4.6, -5.6), m(3, -5.6)]) + cabeza(3.8, -6.4, 0.8) + `M${P(m(5.6, 0))}L${P(m(5.9, -7.6))}` // San José y su vara
-    + poli([m(-1.6, 0), m(1.6, 0), m(1.2, -1.6), m(-1.2, -1.6)]) // el pesebre
-    + poli([m(-7, -0.2), m(-6.8, -3.4), m(-8.6, -4.2), m(-9.2, -3), m(-8.2, -2.6), m(-8, -0.2)]) // el buey (asoma la cabeza)
-    + poli([m(7, -0.2), m(7.2, -2.8), m(8.2, -4.8), m(8.8, -4.6), m(8.4, -3), m(9, -2.4), m(8.2, -0.2)]); // el burrito
-  const nino = `M${P(m(-0.9, -1.7))}h${f1(sol * 1.8 * k)}`;
+  const { p, pol, caja, disco } = trazos(m,k);
+  const techo = pol([-10,-10],[-9.36,-11.3],[-.75,-14.7],[0,-14.94],[9.1,-11.55],[10,-10],[9.3,-10.2],[8.79,-9.7],[.1,-12.78],[-9.29,-9.4]);
+  const palma = Array.from({length:15},(_,i)=>{
+    const a=i*1.19-8,b=-14.25+Math.abs(a)*.39;
+    return `M${p(a,b)}L${p(a+.45,b+1.76+i%2*.32)}`;
+  }).join('');
+  const horcones = caja(-8.3,-10.8,1,10.9)+caja(7.3,-10.8,1,10.9)
+    + pol([-8,-6.31],[-4.24,-11.3],[-5.7,-11.3],[-7.7,-8.5])
+    + pol([8,-6.31],[4.24,-11.3],[5.7,-11.3],[7.7,-8.5])
+    + caja(-9,-.55,18,.86)+caja(-.6,-14.18,1.2,2.1);
+  const fondo = pol([-7.6,0],[7.6,0],[7.6,-10.24],[0,-13.02],[-7.6,-10.24]);
+  // Siluetas de madera recortada, a contraluz del pesebre.
+  const figuras = `M${p(-5.73,0)}Q${p(-5.94,-3)} ${p(-4.58,-5.29)}Q${p(-4.33,-7.63)} ${p(-2.91,-6.24)}Q${p(-2.2,-5.52)} ${p(-3.01,-4.7)}L${p(-1.55,-3.2)}Q${p(-2.22,-2.45)} ${p(-3.03,-3.3)}Q${p(-3.67,-1.64)} ${p(-1.87,-.44)}L${p(-1.99,0)}Z`
+    + disco(3.63,-7.02,1) + `M${p(1.89,0)}L${p(2.76,-3.66)}L${p(1.76,-3.91)}Q${p(3.27,-7.24)} ${p(4.4,-5.99)}L${p(5.18,.07)}Z`
+    + caja(5.25,-7.77,.32,7.77) + `M${p(5.25,-7.73)}Q${p(6,-9.43)} ${p(6.48,-7.64)}L${p(6.08,-7.55)}Q${p(5.77,-8.51)} ${p(5.55,-7.46)}Z`
+    + pol([-1.9,-2.1],[1.95,-2.1],[1.27,-.8],[1.64,0],[1.05,0],[.4,-.52],[-.39,-.52],[-1,0],[-1.6,0],[-1.3,-.78])
+    + pol([-8.94,0],[-9.2,-3.3],[-10.22,-4.05],[-9.89,-4.42],[-8.87,-4.07],[-8.2,-5.27],[-7.67,-4.02],[-6.47,-3.52],[-6.82,-2.71],[-7.63,-2.76],[-7.81,0])
+    + pol([7.44,0],[7.87,-2.87],[6.44,-3.31],[6.14,-4.21],[7.5,-4.92],[7.37,-6.38],[8.07,-5.47],[8.93,-6.28],[8.88,-4.65],[9.22,0]);
+  const nino = `M${p(-1.17,-2.86)}Q${p(.86,-2.23)} ${p(1.45,-2.94)}M${p(-1.16,-2.98)}h.01M${p(0,-7.26)}L${p(0,-11.37)}M${p(-1.54,-9.28)}L${p(1.54,-9.28)}M${p(-.91,-10.22)}L${p(.91,-8.34)}M${p(.91,-10.22)}L${p(-.91,-8.34)}`;
   return `<circle class="v-navidad v-belen-halo" cx="${f1(x)}" cy="${f1(y - 4 * k)}" r="${f1(15 * k)}" fill="url(#m-farol)"/>`
     + `<path class="v-navidad v-belen-fondo" d="${fondo}"/><path class="v-navidad v-belen-horcon" d="${horcones}"/><path class="v-navidad v-belen-figuras" d="${figuras}"/>`
-    + `<path class="v-navidad v-belen-nino" d="${nino}" stroke-width="${f1(1.1 * k)}"/><path class="v-navidad v-belen-techo" d="${techo}"/><path class="v-navidad v-belen-palma" d="${palma}" stroke-width="${f1(0.4 * k)}"/>`;
+    + `<path class="v-navidad v-belen-nino" d="${nino}" stroke-width="${f1(.74 * k)}"/><path class="v-navidad v-belen-techo" d="${techo}"/><path class="v-navidad v-belen-palma" d="${palma}" stroke-width="${f1(0.4 * k)}"/>`;
 }
 
 /**

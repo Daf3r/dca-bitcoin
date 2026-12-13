@@ -4525,14 +4525,18 @@ html:not([data-ambiente~="humo"]) .v-hu, html:not([data-efectos="todos"]) .v-hu 
 /* Navidad en el valle (1 de diciembre al 6 de enero): foquitos en los aleros, el nacimiento en su nicho y el pino con luces. */
 .v-navidad { display: none; }
 html[data-navidad] .v-navidad { display: inline; }
-.v-foco, .v-pn-foco { fill: none; stroke-linecap: round; }
-.v-foco-0, .v-pf-0 { stroke: #ff6a5e; } .v-foco-1, .v-pf-1 { stroke: #7fe39a; } .v-foco-2, .v-pf-2 { stroke: #ffd56e; }
-html:not([data-cielo="noche"]) :is(.v-foco, .v-pn-foco) { opacity: 0.75; }
+.v-pn-foco { fill: none; stroke-linecap: round; }
+.v-foco-0 { fill:#de3545; } .v-foco-1 { fill:#13614c; } .v-foco-2 { fill:#ffe18c; }
+html[data-cielo="noche"] .v-foco-1 { fill:#22916e; }
+html[data-cielo="noche"] .v-foco-2 { fill:#fff4b0; }
+.v-pf-0 { stroke:#ff8978; } .v-pf-1 { stroke:#9bffca; } .v-pf-2 { stroke:#fff6ad; }
+html:not([data-cielo="noche"]) .v-pn-foco { opacity: .92; }
 .v-nicho { fill: color-mix(in oklab, var(--v-calida) 80%, #fff0c8); }
 html:not([data-cielo="noche"]) .v-nicho { fill: color-mix(in oklab, var(--v-calida) 45%, var(--monte-sombra)); }
 .v-figuras { fill: #2a1a10; opacity: 0.85; }
-.v-pn { fill: color-mix(in srgb, var(--pino0) 72%, #3f8f55); }
-.v-pn-l { fill: color-mix(in oklab, color-mix(in srgb, var(--pino0) 72%, #3f8f55) 82%, var(--luz-roca)); }
+.v-pn { fill: color-mix(in srgb, var(--pino0) 40%, #0a503b); }
+.v-pn-l { fill: color-mix(in srgb, var(--pino0) 26%, #25875e); }
+html[data-cielo="noche"] .v-pn-l { fill:#196153; }
 .v-pn-tronco { fill: color-mix(in oklab, #4a3423 50%, var(--monte-sombra)); }
 @keyframes v-parpadeo { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 html[data-efectos="todos"] .v-pn-foco { animation: v-parpadeo 2.8s ease-in-out infinite; }
@@ -4863,7 +4867,8 @@ html:is([data-cielo="atardecer"], [data-cielo="amanecer"]) .v-ig-ventana { fill:
 .v-farol-lampara { fill: color-mix(in oklab, #2a2725 70%, var(--monte-sombra)); }
 .v-farol-luz { fill: none; stroke: var(--v-calida); stroke-linecap: round; display: none; }
 html:is([data-cielo="noche"], [data-cielo="atardecer"]) .v-farol-luz { display: inline; }
-html[data-cielo="noche"] .v-farol-lampara { fill: color-mix(in oklab, var(--v-calida) 60%, #fff4d8); }
+html[data-cielo="noche"] .v-farol-lampara { fill:#66493e; }
+html[data-cielo="noche"] .v-farol-luz { stroke:#ffea9e; }
 /* El mango de la plaza (en Navidad deja su sitio al pino). */
 .v-pz-tronco { fill: var(--corteza, #4a3a2c); }
 /* (Campamento 50, idea 205) La plaza de verdad. La ceiba: el tronco claro (gris verdoso, como el de las ceibas) y la copa un punto más
@@ -4891,8 +4896,8 @@ html:is([data-fiesta="agostinas"], [data-fiesta="patrias"]) .v-fiesta { display:
 .v-terraza { fill: color-mix(in oklab, #9a8f7c var(--v-luz), var(--monte-sombra)); }
 /* El pino de Navidad de la plaza: guirnalda dorada, esferas y su lazo. */
 .v-pn-guirnalda { fill: none; stroke: #e8c25a; stroke-linecap: round; stroke-opacity: 0.9; }
-.v-pe-0 { fill: #d23a3a; } .v-pe-1 { fill: #f0c24a; }
-.v-pn-lazo { fill: #c8323a; }
+.v-pe-0 { fill:#fb4745; } .v-pe-1 { fill:#ffcc58; }
+.v-pn-lazo { fill:#e83944; }
 /* El portal del nacimiento: la champa de palma, los horcones, las figuras contra la luz del pesebre y, de noche, su halo. */
 .v-belen-fondo { fill: color-mix(in oklab, #ffcf7e 62%, var(--monte-sombra)); }
 html[data-cielo="noche"] .v-belen-fondo { fill: color-mix(in oklab, #ffd58c 86%, #fff3d0); }
