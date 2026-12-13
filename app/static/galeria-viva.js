@@ -4,6 +4,7 @@ import { estratosMes, entero, fechaCorta, fechasDeMes, hoyISO } from './lib.js';
 import { arbol, cielo, piedras, telar, semanaEnTelar, corte, campanas } from './arte-taller.js';
 import { emblemaHistoria } from './arte-historia.js';
 import { R } from './estado.js';
+import { proyectar } from './proyeccion.js';
 import { tocarPasos } from './sonido.js';
 
 const suma = (lista, campo) => lista.reduce((t,x)=>t+x[campo],0);
@@ -216,6 +217,21 @@ function semilla(ui) {
   ir(i);
 }
 
+// La pantalla grande recibe únicamente la forma elegida, sin magnitudes,
+// fechas ni el resto de las estrellas. No hay un trazo guardado en la tele.
+function proyectarCielo(puntos) {
+  const indices=puntos.map((_,i)=>i);
+  proyectar({
+    n:puntos.length, aumento:true,
+    dibujar(i,zoom) {
+      const [x,y]=puntos[i];
+      const marco=zoom ? `${tope(x-90,181)} ${tope(y-56,113)} 180 112` : '0 0 360 224';
+      const arte=cielo(puntos,indices,i).replaceAll('id="dv-','id="pt-').replaceAll('url(#dv-','url(#pt-');
+      return { titulo:'Un cielo propio',svg:`<svg viewBox="${marco}" focusable="false">${arte}</svg>` };
+    },
+  });
+}
+
 function trazar(ui) {
   const {lista,elegido} = ui;
   // Historia ya dimensiona la espiral. El taller solo traduce el círculo al cielo horizontal.
@@ -233,6 +249,7 @@ function trazar(ui) {
   const deshacer = ui.boton('deshacer','Deshacer',()=>{ dibujo.pop(); i=dibujo.at(-1)??0; pintar(); });
   ui.boton('brillo','Más brillantes',()=>{ dibujo.splice(0,dibujo.length,...brillantes); i=dibujo.at(-1); pintar(); });
   const limpiar = ui.boton('limpiar','Borrar trazo',()=>{ dibujo.length=0; pintar(); });
+  const tv = ui.boton('tv','Ver en TV',()=>proyectarCielo(dibujo.map(j=>[puntos[j][0],puntos[j][1],.5])));
   const postal = ui.boton('postal','Guardar cielo sin cifras',()=>{
     const dibujoPlano = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 224" width="1800" height="1120">${cielo(puntos,dibujo,i,true)}</svg>`;
     const url = URL.createObjectURL(new Blob([dibujoPlano],{type:'image/svg+xml'}));
@@ -255,7 +272,7 @@ function trazar(ui) {
     actualizar(i,`${i+1} / ${lista.length} · ${cuando(lista[i])}`);
     ui.anunciar(dibujo.length ? 'En el trazo · '+cuenta(suma(grupo,'n')) : 'Elige el primer punto',sats(dibujo.length?suma(grupo,'sats'):lista[i].sats),
       'Estrella '+(i+1)+' · '+cuenta(lista[i].n)+' · '+sats(lista[i].sats));
-    deshacer.disabled = limpiar.disabled = postal.disabled = !dibujo.length;
+    deshacer.disabled = limpiar.disabled = tv.disabled = postal.disabled = !dibujo.length;
     anadir.disabled = dibujo.includes(i);
     ui.obraOriginal(i,'Ver esta estrella');
   }
