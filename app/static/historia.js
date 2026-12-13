@@ -1,4 +1,4 @@
-import { archivarSellos, fechasDeMes, tituloMes, aniosTronco, bosqueDelAnio, refugiosPorAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
+import { archivarSellos, fechasDeMes, tituloMes, aniosTronco, bosqueDelAnio, refugiosPorAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, nombreSemana, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
 import { recortePauta, fondoGaleria, emblemaHistoria, osoGaleria, constelacion, estratos, manta, mantaPrimer, partitura as dibujarPartitura, torre, tronco } from './arte-historia.js';
 import { claroDelBosque, panoramaBosque, postal } from './arte-postal.js';
 import { cuatroEstaciones, dosBosques } from './postal-llegada.js';
@@ -207,7 +207,10 @@ function controlesGaleria(d) {
   $('dh-invitar').textContent = vista === 'estratos' && n === 1 ? 'Explorar la primera capa' : talleres[vista];
   $('dh-nombre').textContent = titulo;
   $('dh-guia').textContent = guia;
-  $('dh-unidad').textContent = `${entero(n)} ${n === 1 ? pieza.toLowerCase() : plural}`;
+  const destacada = d.tipo === 'constelacion' && d.lista[i];
+  $('dh-unidad').textContent = destacada
+    ? destacada.semanal ? nombreSemana(destacada.desde, destacada.hasta) : fechaLarga(destacada.fecha)
+    : `${entero(n)} ${n === 1 ? pieza.toLowerCase() : plural}`;
   $('dh-pieza-k').textContent = d.tipo === 'partitura' ? 'Partitura' : pieza;
   $('dh-recorrer').setAttribute('aria-label', 'Recorrer ' + plural);
   $('dh-ruta').hidden = !n;
@@ -281,7 +284,10 @@ function pintarObjeto(recorrer = false, tejido, dia = null) {
     datos = d;
     extremos(d,rotulosGaleria(d)[2]);
     if (dia) {
-      const i = d.lista.findIndex((_,j)=>{
+      // Una semana con varias compras lleva a la última, incluso
+      // si comparte fecha con otra. En libros grandes hay una por semana.
+      const buscar = d.tipo === 'constelacion' && visitaEstrella ? 'findLastIndex' : 'findIndex';
+      const i = d.lista[buscar]((_,j)=>{
         const tramo = periodoElegido(d,j);
         return tramo && tramo.desde<=dia && tramo.hasta>=dia;
       });
@@ -353,7 +359,65 @@ $('dh-vistas').addEventListener('click', (e) => {
   if (!b || b.dataset.vh === vista) return;
   cambiarVista(b.dataset.vh);
 });
+// 223 · La constelación se visita sin sustituir la preferencia de
+// la galería. Un cambio expreso de obra sí se recuerda, como siempre.
+const regresoMirador = $('dh-volver-constancia');
+let visitaEstrella;
+function salirDelCielo() {
+  const v = visitaEstrella;
+  visitaEstrella = null;
+  regresoMirador.hidden = true;
+  if (v?.anterior) {
+    vista = v.anterior;
+    seleccion = v.seleccion;
+    if (R.nCompras && S.usuario === v.usuario && S.rol === v.rol) {
+      pintarObjeto(false, undefined, v.fecha);
+      centrarVista();
+    }
+  }
+  return v;
+}
+export function visitarEstrella(dia) {
+  if (!R.nCompras || !S.cargado) return;
+  document.dispatchEvent(new Event('libro:otro-periodo'));
+  if (visitaEstrella) salirDelCielo();
+  const v = {dia, y:scrollY, anterior:vista, seleccion, fecha:fechaSeguida, usuario:S.usuario, rol:S.rol};
+  visitaEstrella = v;
+  regresoMirador.hidden = false;
+  regresoMirador.setAttribute('aria-describedby','dh-detalle');
+  const anterior = datos;
+  vista = 'constelacion';
+  seleccion = null;
+  irAPestana('historia', {desplazar:false});
+  // Al estrenar Historia ya se dibujó la selección en la primera pasada.
+  if (datos === anterior) pintarObjeto(false, undefined, dia);
+  centrarVista();
+  requestAnimationFrame(() => {
+    if (visitaEstrella !== v) return;
+    regresoMirador.focus({preventScroll:true});
+    const margen = $('minicab').offsetHeight + $('barra').offsetHeight + 14;
+    window.scrollTo({top:scrollY + regresoMirador.getBoundingClientRect().top - margen, behavior:'instant'});
+  });
+}
+document.addEventListener('libro:pestana', ({detail}) => {
+  if (!visitaEstrella || detail.pestana === 'historia') return;
+  if (detail.pestana === 'movimientos' && origenMes?.galeria) return;
+  salirDelCielo();
+});
+regresoMirador.addEventListener('click', () => {
+  const v = salirDelCielo();
+  if (!v || v.usuario !== S.usuario || v.rol !== S.rol) return;
+  irAPestana('resumen',{desplazar:false});
+  const origen = $('const-estrella').offsetWidth ? $('const-estrella') : $('semanas');
+  origen.focus({preventScroll:true});
+  window.scrollTo({top:v.y,behavior:'instant'});
+});
 function cambiarVista(nueva, dia=null) {
+  if (visitaEstrella) {
+    visitaEstrella.anterior = null;
+    visitaEstrella.dia = null;
+    regresoMirador.removeAttribute('aria-describedby');
+  }
   vista = nueva;
   seleccion = null;
   if (dia && vista==='partitura') anioPartitura=Number(dia.slice(0,4));
@@ -809,7 +873,12 @@ export function refrescarHistoria({ forzar = false } = {}) {
   // Los editores sustituyen S.compras y el refresco del precio la conserva.
   const f = firmaDe() + hoyISO() + ':' + (S.usuario ?? '');
   if (origenMes && origenMes.usuario !== S.usuario) olvidarOrigen();
+  if (visitaEstrella && (!R.nCompras || visitaEstrella.usuario !== S.usuario || visitaEstrella.rol !== S.rol)) salirDelCielo();
   if (!forzar && f === firmaHistoria && comprasPintadas === S.compras) return;
+  if (visitaEstrella && comprasPintadas !== S.compras) {
+    visitaEstrella.seleccion = null;
+    visitaEstrella.fecha = null;
+  }
   firmaHistoria = f;
   comprasPintadas = S.compras;
   pintarHistoria();
@@ -1523,7 +1592,7 @@ export function pintarHistoria() {
   // 147 · Portada, galería y pasaporte comparten las semanas de este
   // dibujo. Al cambiar de usuario, día o movimientos se calculan de nuevo.
   const tejido = semanasManta(R.items, hoyISO());
-  pintarObjeto(false, tejido);
+  pintarObjeto(false, tejido, visitaEstrella?.dia);
   requestAnimationFrame(centrarVista);
   pintarHoy(tejido);
   const peli = hayPelicula();

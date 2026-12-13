@@ -65,6 +65,8 @@ function regresarAlSaldo() {
 document.addEventListener('libro:pestana', ({detail}) => {
   if (!visitaSaldo || detail.pestana === visitaSaldo.pestana) return;
   if (detail.pestana === 'movimientos' && !$('periodo-volver').hidden) return;
+  if (visitaSaldo.boton.dataset.salto === 'racha' && !$('dh-volver-constancia').hidden &&
+    (detail.pestana === 'historia' || (detail.pestana === 'movimientos' && !$('db-volver').hidden))) return;
   dejarSaldo();
 });
 document.addEventListener('libro:otro-periodo', () => {

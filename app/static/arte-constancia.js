@@ -17,13 +17,17 @@ export function mirador(postal) {
     ${postal?'<path fill="#163f49" d="M0 0h256v146H0Z"/>':''}
     <path fill="${cielo}" d="M0 1v-260h256V1Z"/>
     <path fill="url(#${prefijo}-luz)" d="M0 0h256v122L100 136 0 117Z"/>
-    ${postal?.estrellas ?? ''}
+    ${postal?.estrellas ?? `<g class="cs-carta" fill="#fff0b9">
+      <path opacity=".7" fill="none" stroke="#dcd8ff" stroke-dasharray="2 3" d="m65 23 26 9 11-17 23 6m34 7 25 3 26-19 18 13 14-6"/>
+      <path d="M91 28l1 3 3 1-3 1-1 3-1-3-3-1 3-1ZM124 15l2 5 4 1-4 1-2 5-1-5-5-1 5-1ZM227 20l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>
+      <path stroke="#fff5c9" stroke-width="2.4" stroke-linecap="round" d="M65 23h.2M102 15h.2M176 11h.2M242 19h.2M210 12h.2M197 37h.2M155 33h.2M232 8h.2M86 5h.2"/>
+    </g>`}
     <g transform="${postal?'translate(131 22) scale(.82)':'translate(131 49)'}" fill="#ffe297">
       <circle r="42" opacity=".1"/><circle r="32" opacity=".21"/>
       <circle r="22" fill="#ffe39d"/><circle r="19" fill="#fff0bb"/>
       ${postal && !postal.noche?'':`<circle ${postal?'':'class="cs-sombra"'} cx="7" cy="-6" r="18" fill="${cielo}"/>`}
     </g>
-    <path opacity="${postal?.noche?'.24':'.72'}" fill="#fff6d3" d="M47 48h63q0-5-13-5-9-15-24-3-8-3-12 3-13 1-14 5M171 31h71q-3-4-17-5-3-6-11-4-11-12-22 0-9-2-11 5-9 0-10 4"/>
+    <path ${postal?'':'class="cs-nubes"'} opacity="${postal?.noche?'.24':'.72'}" fill="#fff6d3" d="M47 48h63q0-5-13-5-9-15-24-3-8-3-12 3-13 1-14 5M171 31h71q-3-4-17-5-3-6-11-4-11-12-22 0-9-2-11 5-9 0-10 4"/>
     <path ${postal?(postal.noche?'display="none"':'transform="translate(105 -12) scale(.92)"'):'class="cs-aves"'} stroke="#265160" stroke-width="1.8" stroke-linecap="round" fill="none" d="M92 20q5 0 7 4 2-5 8-6m-2 11q4 0 6 3 1-3 5-4"/>
     <path fill="#fff7cf" d="m164 13 1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM218 32l1 4 4 1-4 1-1 5-1-5-4-1 4-1ZM72 16l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
     <path fill="#729c9a" d="m0 91 58-36 36 29 20-10 23-16 16 11 32-21 18 15 38-28 15 6v77H0Z"/>

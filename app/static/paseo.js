@@ -1,6 +1,8 @@
 import { $, S } from './estado.js';
 import { alCambiarVoces, callar, leer, vozEspanol } from './escuchar.js';
 import { mesesDelLibro } from './lib.js';
+import { trenEnPlaza } from './motor.js';
+import { conAmbiente } from './movimiento.js';
 import { calle, repartoDelDia } from './arte-paseo.js';
 import { resumenTiempo } from './tiempo.js';
 import { fiestaDePlaza } from './almanaque.js';
@@ -77,22 +79,52 @@ function cargaDelDia(dia, hora, lluvia, turno) {
   return window.libroCielo.epoca(dia) === 'lluviosa' ? 'milpa' : 'cafe';
 }
 
+// La parada es la misma si se sale un momento a otra calle o cambia el
+// tiempo. El reloj de la estación avanza con el de las luces, sin intervalos.
+let viaje;
+function prepararEstacion(carga, dia, hora) {
+  const avance = trenEnPlaza(Boolean(carga));
+  if (!carga) return;
+  const clave = [dia, Math.floor(hora * 2), carga].join('|');
+  const ahora = performance.now();
+  if (viaje?.clave !== clave || (avance != null && avance < 1)) {
+    const espera = conAmbiente() ? Math.round(360 * (1 - (avance ?? 1))) : -6000;
+    viaje = { clave, llega:ahora + espera };
+  }
+  // Las pausas negativas retoman el mismo saludo y terminan en el andén.
+  paisaje.style.setProperty('--pu-espera', `${Math.max(-6000, Math.round(viaje.llega - ahora))}ms`);
+}
+
+window.addEventListener('efectos', () => {
+  // Con los efectos reducidos ya se ha presentado la parada completa.
+  // Recuperar el ambiente no debe mandar el tren otra vez al principio.
+  if (!ventana.open || !viaje || !paisaje.querySelector('.pu-linea')) return;
+  viaje.llega = performance.now() - 6000;
+  paisaje.style.setProperty('--pu-espera', '-6000ms');
+});
+
 function ilustrar(conservar = false) {
   resumenTiempo();
   const dia = window.libroCielo.dia();
   const llueve = html.matches('[data-lluvia][data-tarde]');
   const noche = html.dataset.cielo === 'noche';
-  const turno = indice < 2 ? repartoDelDia(dia, window.libroCielo.hora(), llueve) : '';
+  const hora = window.libroCielo.hora();
+  const turno = indice < 2 ? repartoDelDia(dia, hora, llueve) : '';
   // La plaza solo ve al panadero en la entrega. Conservar el SVG mantiene
   // la caminata en curso y evita mover el texto que la familia está leyendo.
   const reparto = indice === 0 ? turno === 'entrega' : turno;
-  const carga = indice === 0 ? cargaDelDia(dia,window.libroCielo.hora(),llueve,turno) : '';
+  const carga = indice === 0 ? cargaDelDia(dia,hora,llueve,turno) : '';
+  if (indice === 0) {
+    paisaje.style.setProperty('--pu-hora', `${hora%12*30}deg`);
+    paisaje.style.setProperty('--pu-minuto', `${hora%1*360}deg`);
+  }
   const escena = [dia, indice, carga, reparto, indice === 0 && noche, llueve, html.dataset.suelo === 'saltos', html.dataset.flor].join('|');
   if (conservar && escenaActual === escena) {
     if ($('pu-luces')) iluminar($('pu-luces'));
     return;
   }
   escenaActual = escena;
+  prepararEstacion(carga, dia, hora);
   let texto = paradas[indice][1];
   if (indice === 0) {
     if (llueve) texto = 'La lluvia salpica la fuente. La abuela y los pequeños se reúnen bajo el alero rojo, junto a la plaza.';
@@ -146,6 +178,11 @@ guia.addEventListener('click', () => {
   if (!ventana.open || document.hidden) return;
   const relato = [$('pu-titulo').textContent, $('pu-texto').textContent];
   if (indice === 0) {
+    const carga = paisaje.querySelector('.pu-linea')?.dataset.carga;
+    if (carga) {
+      const bultos = {flor:'flores', cafe:'sacos de café', milpa:'maíz', regalos:'regalos'};
+      relato.push(`El tren trae ${bultos[carga]}. Un osezno saluda desde la ventanilla y la familia le devuelve el saludo.`);
+    }
     const fiesta = fiestaDePlaza();
     if (fiesta) relato.push('En la plaza se celebra ' + fiesta.titulo + '.');
   }
@@ -221,6 +258,7 @@ ventana.addEventListener('close', () => {
   if (ventana.open) return;
   detenerGuia();
   reloj.disconnect();
+  trenEnPlaza(false);
   delete paisaje.dataset.luces;
   delete paisaje.dataset.alumbrado;
   paisaje.replaceChildren();

@@ -833,6 +833,31 @@ html[data-ganancia="color"] .f-var .ico { color: inherit; }
 #const-postal:is(:focus-visible,:hover) svg { color:#132634; background:#ffbf74; }
 #const-postal:focus-visible { outline:2px solid #fff8e9; outline-offset:-5px; box-shadow:inset 0 0 0 6px #102538; }
 html:is([data-discreto],[data-tv]) #const-postal { display:none; }
+/* 223 · El lucero está fuera del paisaje enmascarado. Así se conserva
+   su contraste y su área de toque aunque el dibujo llegue después. */
+#const-estrella {
+  display:none; position:absolute; top:0; right:51px; z-index:2;
+  width:48px; height:48px; padding:0; color:#fff; background:none; border:none; border-radius:50%; cursor:pointer;
+}
+#const-estrella svg { display:block; width:39px; height:39px; }
+html[data-cielo=noche]:not([data-discreto],[data-tv]) #const-estrella { display:grid; place-items:center; }
+#const-estrella:is(:hover,:focus-visible) circle:first-child { fill:#332855; stroke:#ffcc70; }
+#const-estrella:focus-visible { outline:2px solid #fff2bc; outline-offset:-2px; box-shadow:0 0 0 2px #102538; }
+#dh-volver-constancia { align-self:start; margin:0 0 12px; min-height:var(--toque); text-align:left; }
+#dh-volver-constancia svg { flex:none; }
+.cs-carta { display:none; }
+html[data-cielo=noche] #const-mirador svg { padding-top:20px; }
+html[data-cielo=noche] .cs-carta { display:inline; }
+html[data-cielo=noche] .cs-nubes { opacity:.14; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-cielo=noche][data-efectos=todos]:not([data-discreto],[data-tv],[data-oculta]) .const-cab:has(#const-mirador.activo) + #const-estrella g {
+    transform-origin:24px 24px; animation:cs-lucero 4.8s ease-in-out infinite;
+  }
+}
+@keyframes cs-lucero {
+  0%,48%,100% { transform:scale(.9); }
+  25% { transform:scale(1.06) rotate(9deg); }
+}
 .const-cifra { position:relative; z-index:1; display:grid; gap:3px; width:51%; padding:5px 0 12px; }
 .const-cifra b { font:550 clamp(2.6rem,18cqi,4.35rem)/1 var(--serif); font-variant-numeric:tabular-nums; color:var(--naranja-txt); }
 .const-cifra b[data-larga] { font-size:clamp(1.85rem,13cqi,3.8rem); }
@@ -843,6 +868,7 @@ html:is([data-discreto],[data-tv]) #const-postal { display:none; }
   top:calc(-1 * var(--tarjeta-relleno) - 2.1rem); bottom:0;
   mask-image:linear-gradient(90deg,transparent 0%,#0001 20%,#000 55%);
 }
+#salto-volver ~ .const-cab #const-mirador { top:calc(-2.1rem - var(--tarjeta-relleno) - var(--toque) - 14px); }
 #const-mirador svg { display:block; width:100%; height:100%; overflow:visible; }
 html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) #const-mirador { --cs-cielo:#8375a2; --cs-bruma:#ffba84; }
 html[data-cielo="noche"] #const-mirador { --cs-cielo:#293c6a; --cs-bruma:#877ba5; }
@@ -1809,6 +1835,32 @@ html[data-ganancia="color"] .dt [data-tono="baja"] { color: var(--baja); }
 /* Borrador de la hoja y copiar el saldo. */
 .h-borrador { font-size: 0.875rem; color: var(--naranja-txt); }
 .h-borrador[hidden] { display: none; }
+/* 225 · La estafeta distingue los estados en texto y en el sello de la carta. */
+#h-incierto:not([hidden]) {
+  padding: 12px; color: var(--txt); border-radius: 20px;
+  background: linear-gradient(122deg, color-mix(in srgb, var(--naranja) 9%, transparent), transparent 68%), var(--s2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--naranja-txt) 32%, transparent);
+}
+.h-correo { display: flex; align-items: center; gap: 10px; }
+.h-correo svg { flex: none; width: clamp(54px,16vw,78px); }
+.h-correo strong { display: block; font: 650 1.1rem/1.15 var(--serif); margin-bottom: 3px; color: var(--txt); }
+#h-alerta-envio { color: var(--txt2); line-height: 1.32; overflow-wrap: anywhere; }
+.h-correo :is(.h-entregado,.h-anulado),
+#h-incierto:is([data-estado="confirmado"],[data-estado="anulado"]) .h-sin-respuesta { display: none; }
+#h-incierto[data-estado="confirmado"] .h-entregado, #h-incierto[data-estado="anulado"] .h-anulado { display: inline; }
+#h-incierto[data-estado="confirmado"] .h-correo strong { color: var(--sube); }
+#h-incierto[data-estado="anulado"] .h-sello circle { fill: #963f2d; }
+html[data-efectos="todos"] #h-incierto[data-estado="confirmado"] .h-sello {
+  transform-origin: 69px 50px; animation: sello-entregado .46s cubic-bezier(.2,.8,.35,1.35);
+}
+@keyframes sello-entregado { from { transform: rotate(22deg) scale(1.35); opacity: .1; } }
+.h-acciones-envio { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; }
+.h-acciones-envio button { flex: 1 1 auto; min-width: 0; padding: 4px 7px; font-size: .9rem; justify-content: center; line-height: 1.25; }
+#h-consultar[hidden] { display: none; }
+#h-consultar { background: var(--s1); }
+#h-incierto .h-extra { border-top: 1px solid var(--velo-borde); margin: 5px 0 -4px; padding-top: 5px; font-size: .9rem; }
+#h-borrador-no { margin-inline: 4px; }
+
 .copia-tmp { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .saldo-v[role="button"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
@@ -3814,7 +3866,7 @@ html[data-lector]:not([data-voz]) [data-libro] { visibility: hidden; }
 /* «Guardar» siempre a mano: la hoja creció (fecha, la semana en una línea) y en teléfonos bajos, o con el teclado abierto, hay que
    desplazarla; el botón se queda pegado al borde de abajo de la hoja, sobre un fondo liso, y lo enfocado nunca queda detrás de él. */
 .hoja-panel { --hp-b: max(18px, env(safe-area-inset-bottom)); --hp-l: max(18px, env(safe-area-inset-left)); --hp-r: max(18px, env(safe-area-inset-right)); scroll-padding-bottom: 104px; }
-.hoja-bot { position: sticky; bottom: calc(-1 * var(--hp-b)); z-index: 2; margin: -4px calc(-1 * var(--hp-r)) calc(-1 * var(--hp-b)) calc(-1 * var(--hp-l)); padding: 12px var(--hp-r) var(--hp-b) var(--hp-l); background: linear-gradient(to top, var(--s1) calc(100% - 12px), color-mix(in srgb, var(--s1) 0%, transparent)); }
+.hoja-bot { position: sticky; bottom: calc(-1 * var(--hp-b)); z-index: 2; margin: -4px calc(-1 * var(--hp-r)) calc(-1 * var(--hp-b)) calc(-1 * var(--hp-l)); padding: 12px var(--hp-r) var(--hp-b) var(--hp-l); background: var(--s1); border-top: 1px solid var(--s3); }
 
 /* --- Comprobante de cada movimiento: un ticket de papel dentro de un diálogo. El papel lleva sus propios colores (claro en los dos
    temas, como el certificado y las cartas): tinta ≥ 7:1 y acento ≥ 6:1 sobre el papel. Sin filtros ni mezclas; solo entra con un
@@ -8207,6 +8259,8 @@ html:not([data-lluvia]) :is(.v-seta, .v-seta-pie) { display: none; }
 html:is([data-cielo="noche"],[data-cielo="atardecer"]) .via-ventana { fill: #ffda7f; }
 html:is([data-cielo="noche"],[data-cielo="atardecer"]) .via-pasajeros { fill: #413739; }
 .via-convoy { transform: translateX(calc(var(--via-ancho) * .45 - 120px)); }
+#montana[data-tren-plaza] .via-convoy { visibility:hidden; }
+#montana[data-tren-plaza] :is(.via-convoy,.via-vapor) { animation-play-state:paused !important; }
 html:is([data-turno="ss-silencio"],[data-turno="d-velitas"]) .via-convoy { display: none; }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos="todos"] .via-convoy { animation: via-tren var(--via-espera) linear var(--via-inicio) infinite; }
@@ -9463,6 +9517,31 @@ html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87c
 #montana[data-motor="pixi"] .v-mar:not(.v-mar-pueblo) { opacity: calc(var(--v-mar, 0) * .3); }
 #montana[data-motor="pixi"] .niebla { opacity:.28; }
 
+/* 222 · La aguja y el brazo giran sobre sus ejes locales. La biela
+   completa sus vueltas al frenar, después descansa con el maquinista. */
+.pu-horaria { transform:rotate(var(--pu-hora,0deg)); }
+.pu-minutero { transform:rotate(var(--pu-minuto,0deg)); }
+.pu-faro, .pu-soplo { opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos] #d-pueblo[open] .pu-soplo { animation:pu-chimenea 1.85s ease-out calc(2s + var(--pu-espera,0s)) both; }
+  html[data-efectos=todos] #d-pueblo[open] .pu-faro { animation:pu-linterna 2.1s ease-out calc(1s + var(--pu-espera,0s)); }
+  html[data-efectos=todos] #d-pueblo[open] .pu-senal { animation:pu-brazo .8s ease-in-out calc(2.65s + var(--pu-espera,0s)) backwards; }
+  html[data-efectos=todos] #d-pueblo[open] .pu-biela { animation:pu-acople .42s linear var(--pu-espera,0s) 7; }
+}
+@keyframes pu-chimenea {
+  from { opacity:0; transform:translate(15px,2px) scale(.88); }
+  26% { opacity:.84; }
+  to { opacity:0; transform:translate(-28px,-17px) scale(1.12); }
+}
+@keyframes pu-linterna { 30%,70% { opacity:.56; } }
+@keyframes pu-brazo { 0% { transform:rotate(42deg); } 70% { transform:rotate(-5deg); } }
+@keyframes pu-acople {
+  0%,100% { transform:translate(0,-1.6px); }
+  25% { transform:translate(1.6px,0); }
+  50% { transform:translate(0,1.6px); }
+  75% { transform:translate(-1.6px,0); }
+}
+
 /* 96 · El horno y la parada del tren. Los finales son también las
    escenas estáticas, con el pan entregado y el grupo bajo techo. */
 #pu-paisaje :is(.pu-pan,.pu-entrega) { --oso-pelo:#fff5df; --monte:#6f6070; --monte-sombra:#422f40; --v-blanco:88%; --v-luz:68%; --vo-rojo:#cf4736; --vo-palma:#df9653; }
@@ -9472,7 +9551,7 @@ html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87c
   html[data-efectos="todos"] #d-pueblo[open] .pu-pan[data-reparto="reparto"] .pu-bici { animation: pu-camino 6s ease-in-out both; }
   html[data-efectos="todos"] #d-pueblo[open] .pu-entrega { animation: pu-reparto 2.2s ease-out both; }
   html[data-efectos="todos"] #d-pueblo[open] .pu-canasta { animation: pu-dejar 2.9s ease-out both; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-vagon { animation: pu-estacion 4.8s cubic-bezier(.16,.35,.28,1) both; }
+  html[data-efectos="todos"] #d-pueblo[open] .pu-vagon { animation: pu-estacion 4.8s cubic-bezier(.16,.35,.28,1) var(--pu-espera,0s) both; }
   html[data-efectos="todos"] #d-pueblo[open] .pu-alero { animation: pu-escampa 2.2s .8s ease-in-out both; }
 }
 /* 217 · Desde la ventanilla. Primero frena el tren y después la familia
@@ -9480,18 +9559,18 @@ html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87c
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos] #d-pueblo[open] .pu-viajero {
     transform-box:fill-box; transform-origin:center bottom;
-    animation:pu-asoma 1.2s var(--asoma,3s) ease-in-out;
+    animation:pu-asoma 1.2s calc(var(--asoma,3s) + var(--pu-espera,0s)) ease-in-out;
   }
   .pu-vecino { --asoma:3.22s; }
   .pu-maquinista { --asoma:3.42s; }
   html[data-efectos=todos] #d-pueblo[open] .pu-manita {
     transform-box:fill-box; transform-origin:30% bottom;
-    animation:pu-saludo 1.35s 3.15s ease-in-out;
+    animation:pu-saludo 1.35s calc(3.15s + var(--pu-espera,0s)) ease-in-out;
   }
   #d-pueblo .andar-chico { --respuesta:3.6s; }
   #d-pueblo .andar-mameluco { --respuesta:3.83s; }
   html[data-efectos=todos] #d-pueblo[open] .pu-linea ~ g .caminata .oso-saluda {
-    animation:juntos-hola var(--paso) ease-in-out 1.7s var(--vuelta),pu-responde .86s ease-in-out var(--respuesta,4.05s);
+    animation:juntos-hola var(--paso) ease-in-out 1.7s var(--vuelta),pu-responde .86s ease-in-out calc(var(--respuesta,4.05s) + var(--pu-espera,0s));
   }
 }
 @keyframes pu-asoma { 36% { translate:0 -1.8px; rotate:9deg; } 72% { translate:0 -.65px; rotate:-4deg; } }
@@ -10072,6 +10151,17 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 #dh-objeto .sr { margin: 0; }
 @media (min-width: 900px) {
   :is(#dh-galeria,#d-pauta) .dh-objeto:not([hidden]) { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "obra titulo" "obra anios" "obra leer"; column-gap: clamp(22px,3vw,52px); }
+}
+/* El modo apaisado deja el dibujo al lado de los controles, incluso
+   al entrar desde la estrella. La partitura ampliada conserva su atril. */
+@media (min-width:720px) and (max-width:899px) and (max-height:540px) {
+  #dh-galeria .dh-objeto:not([hidden]) {
+    grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); grid-template-rows:auto auto 1fr;
+    grid-template-areas:"obra titulo" "obra anios" "obra leer"; column-gap:20px;
+  }
+  #dh-galeria #dh-objeto .dh-obra { align-self:start; }
+  #dh-galeria #dh-objeto[data-arte=constelacion] #dh-lienzo svg { max-height:clamp(152px,100svh - 222px,57svh); }
+  #dh-interprete { width:min(24%,100px); }
 }
 @media (max-width: 899px) {
   #dh-lienzo svg { max-height: min(26rem,57svh); }
@@ -11058,7 +11148,7 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
 #toca-ultima { display:block; margin-top:3px; font-size:.9rem; font-weight:450; }
 #salto-volver { margin-bottom:10px; font-size:.92rem; border-color:var(--s3); padding-inline:14px 18px; }
 #salto-volver svg { flex:none; color:var(--naranja-txt); }
-.rep-const #salto-volver { position:relative; z-index:1; max-width:calc(100% - 44px); }
+.rep-const #salto-volver { position:relative; z-index:1; max-width:calc(100% - 84px); }
 #salto-volver, #periodo-volver { align-self:start; min-height:var(--toque); justify-self:start; text-align:left; }
 .anio dl div:has(button) { position:relative; background:var(--s2); padding-right:22px; }
 .anio button[data-periodo] { display:block; font:inherit; padding:0; color:var(--txt); border:none; background:none; text-align:left; cursor:pointer; }

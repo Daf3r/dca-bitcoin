@@ -57,6 +57,8 @@ jobs:
         run: python tests/test_aleatorio.py
       - name: Cálculos del frontend
         run: node tests/test_lib.mjs
+      - name: Apoyo de los osos · Igualdad de coordenadas antes y después del filtro
+        run: node tests/travesia_nieve.mjs
 
   javascript:
     name: JavaScript (revisión)
@@ -228,11 +230,19 @@ jobs:
             1/3) node tests/pulso_valle.mjs ;;
             3/3) node tests/pulso_resumen.mjs ;;
           esac
-      - name: Decimotercera expedición · Billetes y regreso al saldo
+      - name: Decimotercera expedición · Estación, billetes, confirmación, mirador y regreso al saldo
         run: |
           case "${{ matrix.parte }}" in
-            2/3) node tests/travesia_viaducto.mjs ;;
-            3/3) node tests/travesia_saltos.mjs ;;
+            1/3) node tests/travesia_estacion.mjs ;;
+            2/3)
+              node tests/travesia_viaducto.mjs
+              node tests/travesia_confirmacion.mjs
+              node tests/recibo_retiro.mjs
+              ;;
+            3/3)
+              node tests/travesia_saltos.mjs
+              node tests/travesia_estrella.mjs
+              ;;
           esac
       - name: Subir los registros de cada sexta parte
         if: always()

@@ -136,7 +136,7 @@ function aguaPlaza() {
 
 // 211 · El tren local se detiene detrás de la fuente. La carga usa
 // el calendario del valle y se dibuja solo en esta parada del paseo.
-function trenDePlaza(carga, lluvia) {
+function trenDePlaza(carga) {
   if (!carga) return '';
   const mercancia = {
     flor: '<path fill="#39775b" d="M4 17Q0 6 13 4L30 15Z"/><path fill="#f58fa0" d="M6 14Q0 7 9 6 8 1 15 3 21-1 24 6 32 7 27 14Z"/><path fill="#fff0bc" d="m8 8 3-2 2 4-4 1Zm12 1 2-3 3 2-1 3Z"/>',
@@ -156,23 +156,66 @@ function trenDePlaza(carga, lluvia) {
   return `<g class="pu-linea" data-carga="${carga}">
     <path stroke="#72533b" stroke-width="1.6" d="M0 159H400"/>
     <path stroke="#ffdc94" stroke-width="1.2" d="M0 160H400"/>
-    <g class="pu-vagon"><g transform="translate(169 122)">
-      <path fill="#1f3441" d="M1 28H113V32H1Z"/>
+    <g class="pu-vagon"><g transform="translate(161 122)">
+      <path fill="#fef2c9" opacity=".74" d="M110 5Q99-2 91 0 84-6 76-4 83-16 93-7 106-8 110 5Z"/>
+      <path class="pu-soplo efecto-ambiente" fill="#fff5d8" d="M108 4Q96-3 91 0C79 4 76-3 72-3 58 0 55-12 63-15Q68-25 79-17T91-12Q105-14 108 4Z"/>
+      <path fill="#1c333b" d="M1 28H113V32H1Z"/>
       ${mercancia[carga]}
-      <path fill="#ad5733" d="M1 15H32V29H1Z"/><path fill="#ffb85b" d="M0 14H33V17H0ZM0 25H33V27H0Z"/>
-      <path fill="#d13c28" d="M37 9H80V29H37ZM83 8H101V29H83Z"/>
+      <path fill="#9d452e" d="M1 15H32V29H1Z"/>
+      <path fill="#bd6137" d="M2 17H30V25H2Z"/>
+      <path fill="#ffd880" d="M0 14H33V17H0ZM0 25H33V27H0ZM4 17h2v8H4Zm22 0h2v8h-2Z"/>
+      <path fill="#ae3925" d="M37 9H80V29H37ZM83 8H101V29H83Z"/>
+      <path fill="#de5430" d="M84 9H99V26H84Z"/>
       <path fill="#0c7773" d="M37 9H80V26H37ZM100 16H113V29H100Z"/>
-      <path fill="#ffd584" d="M36 9H81V11H36ZM36 23H81V25H36ZM83 23H114V25H83Z"/>
-      <path fill="#233944" d="M35 9V6Q58 2 82 6V9ZM81 8V4H103V8ZM104 16V9H102V6H112V9H110V16ZM100 28H114L118 33H100ZM40 12H52V23H40ZM54 12H66V23H54ZM68 12H78V23H68ZM86 10H98V22H86Z"/>
+      <path fill="#ffd584" d="M36 9H81V11H36ZM36 23H81V25H36ZM83 23H114V25H83ZM103 16h2v7h-2Z"/>
+      <path fill="#203848" d="M35 9V6Q58 2 82 6V9ZM81 8V4H103V8ZM104 16V9H102V6H112V9H110V16ZM100 28H114L118 33H100ZM40 12H52V23H40ZM54 12H66V23H54ZM68 12H78V23H68ZM85 11H98V23H85Z"/>
+      <path fill="#379794" d="M36 6Q59 2 81 6V7H36Z"/>
+      <path fill="#ffcc6c" d="M82 4H102V5.5H82ZM102 6H112V8H102ZM105 10H110V11H105Z"/>
+      <path fill="#ffd586" d="M70 14H76V21H70Z" opacity=".82"/>
+      <path fill="#fce18c" d="M72 14h1v7h-1Z"/>
       ${pasajero(46,'#fff1d8','ventana')}${pasajero(60,'#db8a5d','vecino')}${pasajero(92,'#fff0cd','maquinista')}
-      <path fill="#ffeaaa" d="M112 17h4v5h-4Z"/>
-      <path fill="#ffedac" opacity=".78" d="M107 4Q94-3 90 0 83-6 75-4 82-16 92-7 106-8 107 4Z"/>
+      <circle cx="114" cy="19" r="3.2" fill="#ffcd67"/><circle cx="114" cy="19" r="2.1" fill="#fff7bf"/>
+      <path class="pu-faro efecto-ambiente" fill="#ffe489" d="m115 19 21-6v12Z"/>
       ${[8,25,43,74,89,106].map(x=>`<circle fill="#1b3240" stroke="#fed384" stroke-width="1.5" cx="${x}" cy="32" r="4"/>`).join('')}
+      <path fill="#ffaf53" d="${[8,25,43,74,89,106].map(x=>`M${x-1.2} 32a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 1 0-2.4 0`).join('')}"/>
+      <path class="pu-biela" stroke="#fff1bb" stroke-width="1.3" stroke-linecap="round" d="M89 32h17"/>
     </g></g>
-    ${lluvia ? `<g class="pu-estacion">
-      <path fill="#813b32" d="M279 156H369V161H279ZM287 157V101H291V157ZM356 157V101H360V157Z"/>
-      <path fill="#c54d34" d="M275 109L292 89H360L374 109Z"/><path fill="#ffd38b" d="M275 109H374V113H275Z"/>
-    </g>` : ''}
+  </g>`;
+}
+
+// 222 · El alero, con el reloj de la plaza. Los soportes dejan libre
+// el refugio de la familia y la boca de la locomotora a la izquierda.
+function estacion(lluvia, servicio) {
+  return `<g class="pu-anden${lluvia?' pu-estacion':''}">
+    <path fill="#543b33" d="M278 155h89l9 8h-99Z"/>
+    <path fill="#eeaa5a" d="M278 155h89l2 2h-92Zm9 6h82v2h-82Z"/>
+    <path fill="#6c402d" d="M288 102h5v54h-5Zm67 0h5v54h-5Z"/>
+    <path fill="#f5b55f" d="M289 105h1v48h-1Zm67 0h1v48h-1Z"/>
+    <path stroke="#713c2d" stroke-width="2.5" fill="none" d="m290 118 13-13m54 13-13-13"/>
+    <path fill="#683b30" d="M274 102h102l-9 7h-84Z"/>
+    <path fill="#a43c2e" d="M274 101 293 80H357L377 101Z"/>
+    <path fill="#d95732" d="M281 99 295 82H355L371 99Z"/>
+    <path stroke="#f4814a" stroke-width="2.4" d="M297 82l-11 17m18-17-8 17m14-17-5 17m10-17-3 17m39-17 12 17m-20-17 8 17m-14-17 5 17"/>
+    <path fill="#ffbc61" d="M273 100h104v4H273Zm18-21h68v4h-68Z"/>
+    <path fill="#195353" d="m300 98 24-26 25 26Z"/>
+    <path fill="none" stroke="#ffcf77" stroke-width="3" stroke-linejoin="round" d="m299 96 25-25 25 25"/>
+    <g transform="translate(324 95)">
+      <circle r="12" fill="#173745" stroke="#fbaf4c" stroke-width="2"/>
+      <circle r="9.5" fill="#ffeecc"/>
+      <path stroke="#986343" stroke-width="1.5" d="M0-9v2M0 9V7M-9 0h2M9 0H7"/>
+      <path class="pu-horaria" stroke="#143445" stroke-width="2" stroke-linecap="round" d="M0 0V-4.7"/>
+      <path class="pu-minutero" stroke="#143445" stroke-width="1.4" stroke-linecap="round" d="M0 0V-7"/>
+      <circle r="1.6" fill="#b8452b"/>
+    </g>
+    <path fill="#214240" d="M302 107h8v4l-1 6h-6l-1-6Zm36 0h8v4l-1 6h-6l-1-6Z"/>
+    <path class="pu-lampara" fill="var(--pu-ventana)" d="M304 110h4v5h-4Zm36 0h4v5h-4Z"/>
+    ${servicio?`<g transform="translate(290 117)">
+      <g class="pu-senal">
+        <path fill="#912e2d" stroke="#653329" d="M2-2h-15l-4 2 4 2H2Z"/>
+        <path fill="#ffe4a0" d="M-12-2h3v4h-3Z"/>
+      </g>
+      <circle r="2.8" fill="#1a4548" stroke="#ffcc71" stroke-width="1.5"/>
+    </g>`:''}
   </g>`;
 }
 
@@ -193,12 +236,10 @@ function plaza(turno, carga) {
     ${arbol(263,149,.85,true)}
     <path fill="#4b302a" d="M219 153H310V157H219ZM220 135H308V147H220ZM226 143H231V166H226ZM295 144H301V166H295Z"/>
     <path fill="#d19555" d="M216 151H309L312 154H218ZM219 134H309V138H219Z"/>
-    <path fill="#674030" d="M289 160V90H295V160ZM378 159V90H384V159Z"/>
-    <path fill="#cb5431" d="M273 100L303 79H381L405 100Z"/>
-    <path fill="#ffb265" d="M275 99H400V103H275Z"/>
+    ${estacion(lluvia, Boolean(carga))}
     </g>
     ${ambientePlaza(lluvia)}
-    ${trenDePlaza(carga, lluvia)}
+    ${trenDePlaza(carga)}
     ${aguaPlaza()}
     <path fill="#98583c" d="M89 163L101 146V127L83 119H130L112 128V147L124 163Z"/>
     <path fill="#f6c176" d="M96 159L103 146V128H110V146L116 159ZM80 117H132V122H80Z"/>
@@ -208,7 +249,7 @@ function plaza(turno, carga) {
     </g>
     ${turno==='entrega' ? `<g transform="translate(185 198)"><g class="pu-entrega">${svgVecinos([{t:'panadero',r:1,k:5,x:0,y:0}])}</g>
       <g class="pu-canasta"><path fill="#9a552a" d="M14-12h18l-3 10H17Z"/><path fill="#ffdb8e" d="M15-12q3-11 7 0l5-9q5 0 2 9Z"/></g></g>` : ''}
-    ${lluvia ? '<g transform="translate(325 157) scale(1.65)"><g class="pu-alero">' : '<g transform="translate(275 197) scale(2.85)"><g>'}${paseoFamiliar()}</g></g>`;
+    ${lluvia ? '<g transform="translate(325 157) scale(1.65)"><g class="pu-alero">' : '<g transform="translate(290 207) scale(2.7)"><g>'}${paseoFamiliar()}</g></g>`;
 }
 
 function mercado(turno) {

@@ -438,8 +438,8 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
   const fauna = raiz.addChild(new pixi.Container());
   const animarBosque = habitantes({ pixi, ramas, pieza, raiz: fauna, k, noche, flor });
 
-  let salidaPendiente = false, anticipo = 0;
-  function mover(t, deriva, { lluvia, silencio, viento: aire }) {
+  let salidaPendiente = false, anticipo = 0, enAnden = false, avance = 0;
+  function mover(t, deriva, { lluvia, silencio, viento: aire, enPlaza = false }) {
     // Cambiar el turno o la lluvia solo afecta a estas visitas. El fondo,
     // el macizo y su atlas se conservan hasta que cambie la luz o el encuadre.
     fauna.visible = !silencio && (!lluvia || cielo === 'noche');
@@ -453,16 +453,24 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     const distancia = ancho + 170 * k;
     const lapso = distancia + k * 530;
     let recorrido = (t * k * 30 + ancho * 0.29 + 46 * k + anticipo) % lapso;
-    if (salidaPendiente && !silencio && recorrido > distancia + 4*k) {
+    if (enAnden && !enPlaza) {
+      // La familia se despide en la estación. El siguiente viaje comienza
+      // al otro lado del túnel y sigue admitiendo la señal de un bloque.
+      anticipo = (anticipo + lapso + distancia + 8*k - recorrido) % lapso;
+      recorrido = distancia + 8*k;
+    }
+    enAnden = enPlaza;
+    if (salidaPendiente && !enPlaza && !silencio && recorrido > distancia + 4*k) {
       anticipo = (anticipo + lapso - recorrido) % lapso;
       recorrido = 0;
     }
     salidaPendiente = false;
+    avance = Math.min(1, recorrido / distancia);
     tren.x = recorrido - 160 * k;
     // Recortar en la propia textura. Así el tren no necesita una pared opaca
     // de su longitud que asomaría detrás del macizo en teléfonos pequeños.
     const anchoVisible = Math.min(320, Math.round((tunel + 12 * k - tren.x) * 2 / k));
-    tren.visible = geo.hayVia && !silencio && anchoVisible > 0;
+    tren.visible = geo.hayVia && !silencio && !enPlaza && anchoVisible > 0;
     if (tren.visible && vagones.frame.width !== anchoVisible) {
       vagones.frame.width = anchoVisible;
       vagones.update();
@@ -492,7 +500,7 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     raiz.destroy({ children: true, texture: true, textureSource: true });
     geometry.destroy(true);
   }
-  return { raiz, mover, destruir, salida() { salidaPendiente = true; } };
+  return { raiz, mover, destruir, avance:() => avance, salida() { salidaPendiente = true; } };
 }
 
 // La misma vía en el respaldo SVG. El recorte se queda en la pared del
