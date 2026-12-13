@@ -149,6 +149,7 @@ export function abrirPelicula({ fecha = null, desde = null } = {}) {
   if (!fecha && !reducido()) arranque = setTimeout(jugar, 700); // un instante para ver el principio: la primera compra
 }
 
+document.addEventListener('libro:llegada',e=>abrirPelicula(e.detail));
 bPlay.addEventListener('click', () => (jugando ? detener(true) : jugar()));
 rango.addEventListener('input', () => {
   if (jugando) { jugando = false; cancelAnimationFrame(raf); }
@@ -164,7 +165,10 @@ dlg.addEventListener('close', () => {
   esc = null;
   host.replaceChildren();
   pintarMontana(false); // la escena de la página vuelve, a la medida de ahora
-  abridor?.focus?.({ preventScroll: true });
+  // Al cerrar la película la bandera original se acaba de reconstruir.
+  const hito = abridor?.classList.contains('m-bandera') ? Number(abridor.dataset.m) : null;
+  const destino = hito ? document.querySelector(`.m-bandera[data-m="${hito}"]`) : abridor;
+  destino?.focus?.({ preventScroll: true });
   abridor = null;
 });
 // Con la pestaña oculta se detiene (y no avanza a escondidas); si cambian los efectos a «ninguno», solo queda el deslizador.

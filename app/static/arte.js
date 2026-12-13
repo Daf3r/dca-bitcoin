@@ -729,3 +729,40 @@ export function luceroD(x, y, l) {
   const c = l * 0.22;
   return `M${f1(x)} ${f1(y - l)}Q${f1(x + c)} ${f1(y - c)} ${f1(x + l)} ${f1(y)}Q${f1(x + c)} ${f1(y + c)} ${f1(x)} ${f1(y + l)}Q${f1(x - c)} ${f1(y + c)} ${f1(x - l)} ${f1(y)}Q${f1(x - c)} ${f1(y - c)} ${f1(x)} ${f1(y - l)}Z`;
 }
+
+// 161 · Un refugio en miniatura. El viajero pisa la pendiente a la
+// altura de la fracción real de la meta. La laja original va delante.
+export function refugioBandera(alLlegar, cima, avance) {
+  const cielo = alLlegar ? ['#152749','#b87176','#605478','#263653','#173347'] :
+    cima ? ['#326496','#ffc77d','#787d96','#3b6378','#1a444c'] :
+      ['#4a93a9','#ffda94','#68968d','#3f756d','#133d46'];
+  const [a,b,c,d,e] = cielo;
+  const x = 32+190*avance;
+  const y = 100-29*avance;
+  const dibujo = `<svg viewBox="0 0 320 116" class="m-paisaje" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="m-tarde" x2="0" y2="1"><stop stop-color="${a}"/><stop offset=".85" stop-color="${b}"/></linearGradient></defs>
+    <path fill="url(#m-tarde)" d="M0 0H320V116H0Z"/>
+    ${alLlegar ? `<path fill="#fff3bf" d="M216 9a13 13 0 1 0 14 18q-17 1-14-18"/>
+      <path fill="#ffdfa8" d="M177 9l1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM283 17l1 5 5 1-5 1-1 5-1-5-5-1 5-1Z"/>
+      <path fill="none" stroke="#ffe1ad" stroke-width="2" stroke-linecap="round" d="M18 10h.2M65 7h.1M104 17h.2M151 7h.2M194 25h.2M257 12h.1M302 34h.1"/>` :
+      `<circle cx="110" cy="38" r="23" fill="#fff1a8" opacity=".25"/><circle cx="110" cy="38" r="17" fill="#ffedb6"/>
+      <path fill="#fff1c6" opacity=".7" d="M6 23q13-4 21-3c9-15 27-9 29-2l23 5ZM73 46q12-5 27-5 10-8 20 0l23 4Z"/>
+      <path stroke="${d}" stroke-width="1.6" fill="none" d="M132 22q4-2 8 2 3-5 7-4m5-8q3-1 6 2 2-3 6-3"/>`}
+    <path fill="${c}" d="M0 58l59-29 46 32 37-17 42 7 43-29 62 31 31-23v86H0Z"/>
+    <path fill="${d}" d="M0 75 57 45 80 57 106 52 160 68 205 36 211 40 227 22 210 54 291 48 320 66V116H0Z"/>
+    <path fill="#ffe7c8" d="M35 40 59 29 79 43 64 37 61 42 53 36ZM192 46 227 22 250 33 233 30 221 44 222 35 210 44 207 39Z"/>
+    <path fill="${e}" d="M0 57 9 46 18 68 29 44 38 65 43 52 53 76 73 67 98 78 110 64 120 76 138 62 150 70 174 53 184 69 219 58 260 62 279 41 288 57 300 24 307 46 317 24 320 38V116H0Z"/>
+    <path fill="${alLlegar?'#324658':'#678859'}" d="M0 90Q123 81 201 64T320 57V116H0Z"/>
+    <path fill="${e}" d="M0 86q65 3 128 26 132-16 192-46v50H0Z"/>
+    ${alLlegar ? '' : `<path d="M32 100 222 71 268 69" fill="none" stroke="#ffe6b8" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>
+      <path d="M32 100 222 71" fill="none" stroke="#ffad46" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${avance*100} 101"/>
+      <ellipse cx="${x}" cy="${y+3}" rx="27" ry="4" fill="#102431" opacity=".45"/>
+      <path stroke="#502e2a" stroke-width="3" d="M257 10v46"/><path class="m-viento" fill="#ffd161" d="M258 10q6-3 14 0t13 0l-6 6 4 6q-5 3-12 0t-13 0Z"/>
+      <ellipse fill="#142f33" cx="266" cy="69" rx="35" ry="4"/>
+      <path fill="#ba5231" d="M236 68 257 35 278 35 299 68Z"/><path fill="#ff9c44" d="M236 68 257 35 277 68Z"/>
+      <path fill="#ffdc87" d="M246 68 257 45 269 68Z"/><path fill="#6d352e" d="M254 68 257 45 266 68Z"/>
+      <path stroke="#ffe498" stroke-width="2" d="M233 70 259 33M255 33 278 70M279 35 301 69"/>`}
+    <path stroke="#ffcd7f" stroke-linecap="round" stroke-width="2" d="M10 106l-2-3m7 4 1-2M276 92l-1-4m5 3 4-3M238 111v-4m4 1 4-5M297 104l2-4"/>
+  </svg>`;
+  return {dibujo,izquierda:alLlegar?81:100*x/320,abajo:alLlegar?8:100*(113-y)/116};
+}

@@ -106,3 +106,5 @@ Estas ideas quedan fuera del recuento de la sexta.
 | 151 | ¿Qué explica los casos lentos al abrir la portada? | Repetir con GPU real la separación de costes ya medida en Chromium y revisar los picos de dibujo de píxeles. Conservar la animación y las siete vistas. |
 | 152 | ¿Conviene soltar la tabla al pasar a segundo plano? | En un Android de poca memoria, contrastar las recargas y la memoria del proceso con el coste de reconstruir la tabla y recuperar el foco. |
 | 153 | ¿Se pueden recorrer los cambios de luz del lago con el mando? | Probar un recuerdo en TV desde el álbum, con regreso al mismo punto, sin revelar importes ni mover el reloj del libro. |
+
+La [séptima expedición](septima-expedicion.md) retoma la partitura, abre las seis obras a la exploración y añade el recorrido por las banderas.
