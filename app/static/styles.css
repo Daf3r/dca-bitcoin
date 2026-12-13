@@ -827,7 +827,7 @@ html[data-ganancia="color"] .f-var .ico { color: inherit; }
 #const-postal {
   position:absolute; display:grid; place-items:center; z-index:1;
   top:0; right:1px;
-  width:44px; height:44px; padding:0; background:none; border:0; border-radius:50%; color:#fff8e9; cursor:pointer;
+  width:48px; height:48px; padding:0; background:none; border:0; border-radius:50%; color:#fff8e9; cursor:pointer;
 }
 #const-postal svg { width:34px; height:34px; padding:7px; background:#08262ee0; border-radius:50%; }
 #const-postal:is(:focus-visible,:hover) svg { color:#132634; background:#ffbf74; }
