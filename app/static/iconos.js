@@ -47,12 +47,25 @@ export function medalla({ tipo, valor, ganada, fecha }, reverso = false) {
   const grabado = tipo === 'compras'
     ? 'M17 24L26 14 29 18 35 10 47 24 36 19 35 16 31 22 26 19Z'
     : 'M16 23L23 15H20L26 8 32 15H29L35 23H28V25H24V23ZM33 22L38 17H36L41 11 46 17H44L49 22H43V24H39V22Z';
-  return `<svg class="med ${tipo}${ganada ? '' : ' bloq'}" viewBox="0 0 64 76" aria-hidden="true" focusable="false">
-    <path class="med-cinta" d="M18 44L7 71 19 67 26 75 34 48ZM46 44L57 71 45 67 38 75 30 48Z"/>
-    <path class="med-franja" d="M16 54L10 69 13 68 19 54ZM48 54L54 69 51 68 45 54Z"/>
-    <path class="med-disco" d="M32 2L45 5 55 13 60 25 59 39 51 51 39 58 25 58 13 51 5 39 4 25 9 13 19 5Z"/>
-    <path class="med-brillo" d="M6 26L11 14 20 7 32 4 44 7 51 13 56 21 45 15 31 13 17 20Z"/>
-    <circle class="med-aro" cx="32" cy="30" r="23"/>
+  // Los picos de compras llevan canto acuñado. El bosque tiene ocho facetas.
+  const borde = tipo === 'compras' ? 'M32 2a28 28 0 1 1 0 56a28 28 0 1 1 0-56Z'
+    : 'M21 2H43L60 19V41L43 58H21L4 41V19Z';
+  const grado = tipo === 'compras' ? (valor >= 100 ? 3 : valor >= 50 ? 2 : 1)
+    : (valor >= 36 ? 3 : valor >= 12 ? 2 : 1);
+  return `<svg class="med ${tipo}${ganada ? '' : ' bloq'}" data-grado="${grado}" viewBox="0 0 64 76" aria-hidden="true" focusable="false">
+    <path class="med-cinta" d="M17 42 4 71l13-4 7 8 10-31ZM47 42l13 29-13-4-7 8-10-31Z"/>
+    <path class="med-franja" d="M18 46 8 70l3-1 10-22ZM46 46l10 24-3-1-10-22Z"/>
+    <path fill="var(--med-oscuro)" opacity=".4" d="m13 51 13 16 6-21 6 21 13-16Z"/>
+    <path d="${borde}" transform="translate(0 2.6)" fill="var(--med-oscuro)"/>
+    <path class="med-disco" d="${borde}"/>
+    <path fill="var(--med-oro)" d="M6 28Q8 56 32 57T58 24Q45 41 29 37L13 24Z"/>
+    <path class="med-brillo" d="M6 26 11 14 21 6 33 3 46 7 54 16 31 13 17 21Z"/>
+    <circle cx="32" cy="30" r="25.5" fill="none" stroke="var(--med-luz)" stroke-width="1.9" stroke-dasharray="1.6 3.4"/>
+    <circle class="med-aro" cx="32" cy="30" r="22.5"/>
+    <path fill="var(--med-luz)" opacity=".68" d="M12 26A21 21 0 0 1 48 17L17 43Q10 35 12 26Z"/>
+    <path fill="var(--med-oro)" opacity=".45" d="M13 38Q34 52 52 26A20 20 0 0 1 13 38Z"/>
+    <circle cx="32" cy="30" r="21" fill="none" stroke="var(--med-luz)" stroke-width=".8"/>
+    <path fill="var(--med-oscuro)" d="M12 28l2-3 2 3-2 3ZM48 28l2-3 2 3-2 3Z"/>
     ${reverso ? reversoMedalla(tipo === 'compras', fecha.slice(0, 4)) : `<path class="med-grabado" d="${grabado}M25 45H29L32 43 35 45H39L32 49Z"/>
     <text class="med-n${txt.length >= 4 ? ' m4' : ''}" x="32" y="40" text-anchor="middle">${txt}</text>`}
   </svg>`;

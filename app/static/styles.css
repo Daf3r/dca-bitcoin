@@ -2074,7 +2074,7 @@ html[data-entrada="clave"] .pag-login .campo .banderin { fill: var(--naranja); o
 .med-franja { fill: var(--med-fondo); }
 .med-disco { fill: var(--med-fondo); stroke: var(--med-oro); stroke-width: 2; }
 .med-brillo { fill: var(--med-luz); opacity: 0.82; }
-.med-aro { fill: none; stroke: var(--med-oro); stroke-width: 1.6; }
+.med-aro { fill: var(--med-fondo); stroke: var(--med-oro); stroke-width: 1.6; }
 .med.bloq .med-aro { stroke-dasharray: 3 3; }
 .med-grabado { fill: var(--med-oscuro); opacity: 0.76; }
 .med-n { fill: var(--med-oscuro); font: 760 17px var(--sans); font-variant-numeric: lining-nums; }
@@ -10326,3 +10326,27 @@ html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { d
   #d-archivo .dh-paso { width:100%; }
   #ar-mes { grid-area:1/1/2/3; min-height:46px; }
 }
+
+/* 190 · Dos colecciones, cada una con su metal y un canto propio. */
+.med.compras[data-grado="2"]:not(.bloq) { --med-lazo:#1a5885; --med-oro:#c57e1a; --med-fondo:#ffdb70; --med-oscuro:#512706; }
+.med.compras[data-grado="3"]:not(.bloq) { --med-lazo:#66399e; --med-oro:#d77a13; --med-fondo:#ffcc5b; --med-oscuro:#45264d; }
+.med.tiempo[data-grado="2"]:not(.bloq) { --med-lazo:#325987; --med-oro:#559899; --med-fondo:#aff3eb; }
+.med.tiempo[data-grado="3"]:not(.bloq) { --med-lazo:#6d4059; --med-oro:#4a999c; --med-fondo:#c8f7f5; }
+#dh-medallas { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr)); gap:12px; }
+#dh-medallas section {
+  --canto:#d38b2c; min-width:0; padding:clamp(10px,1.4vw,18px); border:1px solid var(--s3); border-radius:18px;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--canto) 9%,var(--s1)),var(--s1) 80%);
+}
+#dh-medallas [data-serie=tiempo] { --canto:#339781; }
+#dh-medallas h4 { display:flex; gap:4px 10px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  font:620 1.18rem/1.2 var(--serif); padding:0 0 10px; margin:0 0 10px; border-bottom:1px solid var(--s3); }
+#dh-medallas h4 span { font:620 .8rem var(--sans); color:var(--txt2); }
+#dh-medallas .medallas { grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr)); gap:8px; }
+#dh-medallas .medalla { min-width:0; padding:0; align-content:stretch; }
+#dh-medallas .med-abrir, #dh-medallas .bloq.medalla {
+  border:1px solid var(--s3); border-radius:14px; padding:12px 4px;
+  background:color-mix(in srgb,var(--s1) 76%,transparent); align-content:start; }
+#dh-medallas .bloq.medalla { background:none; border-style:dashed; }
+#dh-medallas .med-abrir:is(:hover,:focus-visible) { border-color:var(--canto); background:var(--s2); }
+#dh-medallas .med-abrir b { text-decoration:none; }
+#dh-medallas .med { width:min(100%,76px); height:88px; }

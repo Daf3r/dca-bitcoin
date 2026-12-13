@@ -797,6 +797,7 @@ function insignia(m, pendiente) {
 
 const dialogoMedalla = $('d-medalla');
 function abrirInsignia(m, boton) {
+  boton.focus({preventScroll:true});
   const dia = m.fecha, saldo = entero(satsEn(R.items, dia));
   const compras = R.items.filter((c) => c.tipo !== 'venta' && c.fecha <= dia);
   const motivo = m.tipo === 'compras'
@@ -813,9 +814,11 @@ function abrirInsignia(m, boton) {
     dialogoMedalla.close();
     abrirPelicula({ fecha: dia, desde: boton });
   };
+  girar.setAttribute('aria-pressed', 'false');
   girar.lastElementChild.textContent = 'Ver reverso';
   girar.onclick = () => {
     const vuelta = escena.classList.toggle('med-vuelta');
+    girar.setAttribute('aria-pressed',String(vuelta));
     girar.lastElementChild.textContent = vuelta ? 'Ver anverso' : 'Ver reverso';
   };
   dialogoMedalla.showModal();
@@ -1490,9 +1493,18 @@ export function pintarHistoria() {
   $('dh-peli-d').textContent = `Cómo subió ${vozLibro() ? 'el libro' : 'tu libro'}, de la primera compra a hoy, sobre la montaña de hoy.`;
   const ms = medallas(R), ganadas = ms.filter((m) => m.ganada).length;
   cuenta('medallas', ganadas ? `${ganadas} ${ganadas === 1 ? 'ganada' : 'ganadas'}` : 'aún ninguna');
-  for (const m of ms) {
-    const unidad = m.tipo === 'compras' ? (m.falta === 1 ? 'compra' : 'compras') : (m.falta === 1 ? 'mes' : 'meses');
-    med.append(insignia(m, `Próxima: ${vozLibro() ? '' : 'te '}${m.falta === 1 ? 'falta' : 'faltan'} ${m.falta} ${unidad}`));
+  for (const [tipo, titulo] of [['compras','Compras'],['tiempo','Tiempo en el valle']]) {
+    const serie = nodo('section'), cab = nodo('h4',null,titulo), estuche = nodo('ul','medallas');
+    serie.dataset.serie = tipo;
+    const piezas = ms.filter(m => m.tipo === tipo);
+    const n = piezas.filter(m => m.ganada).length;
+    cab.append(nodo('span',null,`${n} ${n === 1 ? 'ganada' : 'ganadas'}`));
+    serie.append(cab,estuche);
+    med.append(serie);
+    for (const m of piezas) {
+      const unidad = m.tipo === 'compras' ? (m.falta === 1 ? 'compra' : 'compras') : (m.falta === 1 ? 'mes' : 'meses');
+      estuche.append(insignia(m, `Próxima: ${vozLibro() ? '' : 'te '}${m.falta === 1 ? 'falta' : 'faltan'} ${m.falta} ${unidad}`));
+    }
   }
   // Sellos de lacre (13B): uno por cada etapa que ya cruzaste.
   const ss = sellos(R), caja = $('dh-sellos');
