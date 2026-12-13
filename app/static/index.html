@@ -112,6 +112,7 @@
 <link rel="modulepreload" href="/sistema.js">
 <link rel="modulepreload" href="/historia.js">
 <link rel="modulepreload" href="/incursion.js">
+<link rel="modulepreload" href="/interiores.js">
 <link rel="modulepreload" href="/pestanas.js">
 <link rel="modulepreload" href="/diario.js">
 <link rel="modulepreload" href="/arte-editorial.js">
@@ -1518,6 +1519,22 @@
     <button class="guardar" type="submit" id="mt-guardar">Aplicar al valle</button>
   </form>
 </dialog>
+<dialog id="d-refugio" aria-labelledby="rf-t">
+  <header>
+    <div><span id="rf-cota"></span><h2 id="rf-t"></h2></div>
+    <button id="rf-cerrar" type="button" aria-label="Salir del refugio" autofocus>
+      <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+    </button>
+  </header>
+  <div id="rf-lamina" role="img"></div>
+  <div id="rf-dias" role="group" aria-label="Elegir paisaje" hidden>
+    <button id="rf-llegada" type="button">Primera llegada</button>
+    <button id="rf-hoy" type="button">Hoy</button>
+  </div>
+  <p id="rf-fecha" role="status"></p>
+  <small>Ilustración de la época del año según el calendario del valle.</small>
+</dialog>
+
 <dialog id="d-pueblo" aria-labelledby="pu-t">
   <div class="an-cab">
     <h2 id="pu-t">El pueblo</h2>

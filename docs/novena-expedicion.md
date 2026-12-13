@@ -12,8 +12,8 @@ La rama `rediseno/novena-expedicion` parte de la [octava expedición](octava-exp
 | 182 | Hecho | Consultar el archivo del Diario por fechas con registros, sin fabricar noticias ni cotizaciones. |
 | 190 | Hecho | Organizar las medallas por colección, con fecha y acceso al reverso de las ganadas. |
 | 191 | Hecho | Visitar el álbum de la familia sin exportar nombres, iniciales ni cifras. |
-| 164 | Pendiente | Desde la bandera, comparar la estación de la llegada con la de hoy, distinguiendo el paisaje ilustrado de los datos del libro. |
-| 186 | Pendiente | Dar vida al interior de cada refugio al abrirlo. Parar al salir y respetar el movimiento reducido. |
+| 164 | Hecho | Desde la bandera, comparar la estación de la llegada con la de hoy, distinguiendo el paisaje ilustrado de los datos del libro. |
+| 186 | Hecho | Dar vida al interior de cada refugio al abrirlo. Parar al salir y respetar el movimiento reducido. |
 | 187 | Pendiente | Variar la fauna por hora y temporada. Comprobar apariciones y pausas al ocultar la escena. |
 | 188 | Pendiente | Reflejos de agua coordinados con las luces, con un dibujo legible también en reposo. |
 | 189 | Pendiente | Reflejar metas alcanzadas en el camino. Distinguir el progreso actual del recuerdo de una llegada. |
@@ -70,6 +70,14 @@ En Historia, **Medallas** agrupa las de compras y las de tiempo. El canto redond
 En **Historia → Anuario → Familia → Postales de familia** hay tres escenas. Floración, Arcoíris y Luciérnagas usan las mismas figuras que saludan en el pueblo. La descarga es un SVG independiente, sin hojas de estilo de la app. La función de dibujo solo recibe el motivo. No lee el árbol de la familia ni el contenido del libro.
 
 `node tests/novena_postales.mjs` comprueba la validez del SVG, la ausencia de textos y recursos externos y la igualdad de los archivos entre dos cuentas y dos tamaños de pantalla. El enlace temporal se libera al cambiar de escena o cerrar las postales.
+
+### 164 y 186 · Al otro lado de la bandera
+
+Pulsa una bandera y **Entrar al refugio**. Por debajo de un millón de sats abre la cabaña con su chimenea. A partir del millón abre el mirador con las plantas, y desde los diez millones el observatorio con el telescopio. Cada escena incluye un oso, vapor en la taza y un farol. Las animaciones solo se montan al entrar y se retiran al salir.
+
+Cuando se conoce una primera llegada anterior a hoy, los dos botones cambian el paisaje de la ventana manteniendo la misma hora. Las fechas proceden del libro. El dibujo representa la época seca o lluviosa según el calendario de El Salvador. No se guardan condiciones meteorológicas pasadas.
+
+`node tests/novena_refugios.mjs` comprueba tres alturas, tres anchos, navegación, regreso a la bandera, pausas al salir, movimiento reducido y reglas automáticas de accesibilidad. La escucha de lectores de pantalla sigue en el 149.
 
 ## Ideas para la siguiente salida
 

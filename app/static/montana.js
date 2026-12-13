@@ -2387,6 +2387,10 @@ function prepararTarjeta(tarjeta,caja) {
   </div>
   <div class="m-refugio" aria-hidden="true"><div class="m-cerro"></div><div class="m-pet"></div><div class="m-viajero"></div></div>
   <b id="m-tarjeta-t"></b><p id="m-tarjeta-p"></p>
+  <button type="button" id="m-interior" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 12 12 3l10 9M5 10v11h14V10M10 21v-8h4v8"/></svg>
+    Entrar al refugio
+  </button>
   <button type="button" id="m-revivir" hidden><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 2 16 9 4 16Z"/></svg>Revivir la llegada</button>
   <p class="m-mensaje" id="m-mensaje" hidden></p><small class="m-mensaje-nota" id="m-mensaje-nota" hidden></small><button type="button" class="m-firmas" id="m-firmas" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-libro"/></svg><span class="m-firmas-t"><span class="m-firmas-k">Libro de cumbre</span><span class="m-firmas-r" id="m-firmas-r"></span></span></button><button type="button" class="m-tarjeta-escribir" id="m-escribir" hidden></button>`;
   for (const b of tarjeta.querySelectorAll('.m-salto-hito')) {
@@ -2397,6 +2401,11 @@ function prepararTarjeta(tarjeta,caja) {
       (b.disabled ? tarjeta.querySelector(b.id==='m-subir'?'#m-bajar':'#m-subir') : b).focus({preventScroll:true});
     });
   }
+  tarjeta.querySelector('#m-interior').addEventListener('click', e => {
+    if (abierta === null) return;
+    e.currentTarget.focus({preventScroll:true});
+    document.dispatchEvent(new CustomEvent('libro:refugio', {detail:{ m:abierta, fecha:estado.fechas[abierta] }}));
+  });
   tarjeta.querySelector('#m-revivir').addEventListener('click',()=>{
     const m = abierta;
     if (m===null || !estado.fechas[m] || estado.sats<m) return;
