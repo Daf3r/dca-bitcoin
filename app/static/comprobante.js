@@ -1,4 +1,5 @@
 import { comprobante, entero, fechaEscrita, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoMinado, textoPiedritas, textoTramo, usd, usd0, usdSigno } from './lib.js';
+import { billete } from './arte-editorial.js';
 import { apacheta } from './arte.js';
 import { selloSemana } from './arte-sellos.js';
 import { copiarTexto } from './copiar.js';
@@ -202,10 +203,12 @@ export function abrirComprobante(clave) {
   if (clave[0] === 't') {
     const t = S.traslados.find((x) => x.id === id);
     if (!t) return;
+    $('cp-arte').innerHTML = billete('traslado');
     pintarTraslado(t);
   } else {
     const c = comprobante(R.items, id, { precio: S.precio });
     if (!c) return;
+    $('cp-arte').innerHTML = billete(c.tipo);
     pintarCompra(c);
   }
   dlg.dataset.tipo = clave[0] === 't' ? 'traslado' : 'compra';

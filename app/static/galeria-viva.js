@@ -218,8 +218,8 @@ function semilla(ui) {
 
 function trazar(ui) {
   const {lista,elegido} = ui;
-  const escala = Math.sqrt(Math.max(1,120/lista.length));
-  const puntos = lista.map(e=>[Math.round(172+(e.x-.5)*291*escala),Math.round(85+(e.y-.5)*135*escala),e.mag]);
+  // Historia ya dimensiona la espiral. El taller solo traduce el círculo al cielo horizontal.
+  const puntos = lista.map(e=>[Math.round(172+(e.x-.5)*291),Math.round(85+(e.y-.5)*135),e.mag]);
   let i = Math.max(0,elegido);
   const dibujo = elegido<0?[]:[i];
   const brillantes = lista.slice().sort((a,b)=>b.sats-a.sats).slice(0,7).map(x=>x.i).sort((a,b)=>a-b);

@@ -1,5 +1,5 @@
 import { diario, diarioParaOir, fechaLarga, textoDiario } from './lib.js';
-import { miniMontana } from './arte.js';
+import { portada, vineta } from './arte-editorial.js';
 import { pegado } from './cifras.js';
 import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js';
 import { $, R, S, vozLibro } from './estado.js';
@@ -72,7 +72,11 @@ export function pintarDiario() {
   $('t-diario').textContent = d.titular;
   pegado($('dia-sub'), d.sub); // la cifra y su unidad, en un renglón (campamento 20)
   const grab = $('dia-grabado');
-  grab.innerHTML = miniMontana({ altitud: d.altitud });
+  // El precio puede refrescarse cada pocos segundos sin cambiar el punto del Diario.
+  if (grab.dataset.altitud !== String(d.altitud)) {
+    grab.dataset.altitud = String(d.altitud);
+    grab.innerHTML = portada(d.altitud);
+  }
   grab.setAttribute('aria-label', `Grabado de la montaña: ${vozLibro() ? 'el libro va' : 'vas'} al ${Math.round(d.altitud * 100)} % de la altura de la cima.`);
   $('dia-hace-b').hidden = !d.haceUnAnio && !d.notaAnio && !d.talDia;
   // Tal día como hoy (campamento 23): el campamento o la etapa a la que el libro llegó un día como hoy, encabeza «Hace un año».
@@ -92,6 +96,11 @@ export function pintarDiario() {
     lista.append(li);
   }
   $('dia-pron').textContent = d.pronostico;
+  const tiempo=$('dia-tiempo');
+  if (tiempo.dataset.clima !== d.clima) {
+    tiempo.innerHTML = vineta(d.clima);
+    tiempo.dataset.clima = d.clima;
+  }
   caja.setAttribute('aria-description', textoDiario(d));
   pintarOir();
 }

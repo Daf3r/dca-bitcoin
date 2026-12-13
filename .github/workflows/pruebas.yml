@@ -136,6 +136,7 @@ jobs:
           node tests/cuarta_gestos.mjs
           node tests/cuarta_historia.mjs
           node tests/tercera_medidas.mjs
+          node tests/octava_desplazamiento.mjs
       - name: Quinta expedición · Mando y días del valle
         if: matrix.parte == '1/3'
         run: |
@@ -162,7 +163,9 @@ jobs:
           node tests/sexta_inicio.mjs
       - name: Séptima expedición · Galería y campamentos de la montaña
         if: matrix.parte == '1/3'
-        run: node tests/septima_galeria.mjs
+        run: |
+          node tests/septima_galeria.mjs
+          node tests/octava_imprenta.mjs
       - name: Subir los registros de cada sexta parte
         if: always()
         uses: actions/upload-artifact@v4

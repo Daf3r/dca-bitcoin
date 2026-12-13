@@ -2726,12 +2726,20 @@ html:not([data-efectos="ninguno"]) .hp-toque.sonando { animation: hp-suena 0.42s
 .ss-aro2 { fill: none; stroke: var(--ss-t); stroke-width: 0.9; }
 .ss-eco { fill: none; stroke: var(--ss-t); stroke-width: 0.6; opacity: 0.35; }
 .ss-micro { fill: var(--ss-t); font: 700 4.1px var(--sans, sans-serif); letter-spacing: 0.04em; }
-.ss-monte { fill: none; stroke: var(--ss-t); stroke-width: 1.3; stroke-linejoin: round; }
-.ss-nieve { fill: var(--ss-t); }
-.ss-senda { fill: none; stroke: var(--ss-t); stroke-width: 0.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.1 1.6; }
-.ss-yo { fill: var(--ss-t); stroke: var(--ss-t); stroke-width: 0.8; }
-.ss-num { fill: var(--ss-t); font: 700 6.2px var(--sans, sans-serif); letter-spacing: 0.02em; }
-.ss-extra { fill: var(--naranja); }
+.ss-aire { fill:#b2d7e6; }
+.ss-t1 .ss-aire { fill:#abdbc0; }
+.ss-t2 .ss-aire { fill:#ffd89f; }
+.ss-t3 .ss-aire { fill:#f5b6a4; }
+.ss-sol { fill:#fff1a3; }
+.ss-lejos { fill:#609393; }
+.ss-monte { fill:#365476; }
+.ss-vertiente { fill:#387078; }
+.ss-nieve { fill:#fff8df; }
+.ss-pinar { fill:#0f4042; }
+.ss-senda { fill: none; stroke: #fffbd9; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.1 1.6; }
+.ss-yo { fill:#f67529; stroke:#fff1b6; stroke-width:.9; }
+.ss-num { fill:#132f46; font: 700 6.2px var(--sans, sans-serif); letter-spacing: 0.02em; }
+.ss-extra { fill:#933718; }
 .ss-golpe { fill: none; stroke: var(--ss-t); stroke-width: 1.4; opacity: 0; transform-box: fill-box; transform-origin: center; pointer-events: none; }
 /* El sello recién nacido se estampa: cae grande, se aplasta y rebota un poco (también con «esenciales»: acompaña a tu compra). */
 html:not([data-efectos="ninguno"]) .sello-sem-ico.nuevo { animation: ss-estampa calc(var(--t-gesto) * 0.5625) cubic-bezier(0.3, 0, 0.3, 1) 0.5s both; }
@@ -3072,34 +3080,6 @@ html[data-acento="oro"] :is(.carta-ico, .m-mensaje, #cap-sellar) { --lc-0: #f7d3
   .diario { grid-column: 1 / -1; } /* tablet: a lo ancho (en una sola columna de la rejilla dejaba media página vacía) */
   html[data-letra="muy-grande"] .diario { display: block; }
 }
-
-/* El grabado (arte.js: miniMontana): tinta sobre papel; la cara en sombra rayada, la que mira al sol en papel con un lavado cálido. */
-.dm-tr { stroke: var(--dia-tinta); stroke-width: 0.75; }
-.dm-tr-fondo { fill: transparent; }
-/* En oscuro el grabado es tinta clara sobre papel oscuro: la cara en sombra lleva un fondo más hondo bajo la trama y la que mira al sol se
-   aclara, para que la luz siga viniendo de arriba a la derecha. */
-:root:not([data-tema="claro"]) .dm-tr-fondo { fill: color-mix(in srgb, var(--dia-papel) 55%, var(--fondo)); }
-:root:not([data-tema="claro"]) .dm-monte { fill: color-mix(in srgb, var(--dia-papel) 80%, var(--txt)); }
-:root:not([data-tema="claro"]) .dm-sombra { opacity: 1; }
-:root:not([data-tema="claro"]) .dm-tr { stroke-width: 0.6; stroke-opacity: 0.75; }
-.dm-cielo { fill: none; stroke: var(--dia-tinta); stroke-width: 0.55; opacity: 0.26; }
-.dm-sol { fill: color-mix(in srgb, var(--naranja) 55%, var(--dia-papel)); stroke: var(--dia-tinta); stroke-width: 0.9; }
-.dm-rayos { fill: none; stroke: var(--dia-tinta); stroke-width: 0.9; stroke-linecap: round; opacity: 0.7; }
-.dm-sierra { fill: url(#dm-trama); stroke: var(--dia-tinta); stroke-width: 0.7; stroke-linejoin: round; opacity: 0.34; }
-.dm-monte { fill: var(--dia-papel); }
-:root[data-tema="claro"] .dm-monte { fill: #fbf5e8; }
-.dm-luz { fill: var(--naranja); opacity: 0.16; }
-.dm-sombra { fill: url(#dm-trama); opacity: 0.8; }
-.dm-nieve { fill: color-mix(in srgb, var(--dia-papel) 60%, #fff); stroke: var(--dia-tinta); stroke-width: 0.8; stroke-linejoin: round; }
-:root:not([data-tema="claro"]) .dm-nieve { fill: color-mix(in srgb, var(--dia-papel) 40%, var(--txt)); }
-.dm-arista { fill: none; stroke: var(--dia-tinta); stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; opacity: 0.75; }
-.dm-silueta { fill: none; stroke: var(--dia-tinta); stroke-width: 1.4; stroke-linejoin: round; }
-.dm-senda { fill: none; stroke: var(--dia-tinta); stroke-width: 1.7; stroke-dasharray: 0 3.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.75; }
-.dm-hecho { fill: none; stroke: var(--naranja); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.dm-pinos { fill: var(--dia-tinta); opacity: 0.85; }
-.dm-suelo { fill: none; stroke: var(--dia-tinta); stroke-width: 0.8; opacity: 0.5; }
-.dm-yo-halo { fill: var(--naranja); opacity: 0.25; }
-.dm-yo { fill: var(--naranja); stroke: var(--dia-tinta); stroke-width: 1.1; }
 
 /* --- Cartas para el futuro: una tarjeta con un sobre por carta. */
 .capsulas { background-color: var(--s1); }
@@ -9968,3 +9948,164 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
   html:not([data-efectos="ninguno"]) #dv-taller .dv-hebra { animation:dv-sigue .67s ease-out; }
   html:not([data-efectos="ninguno"]) #dv-taller .dv-columna { transform-origin:0 0; animation:dv-veta .25s ease-out; }
 }
+
+/* 168–170 · Imprenta del valle. Un mismo taller de papel, tres lecturas. */
+.d-cert { width: min(calc(100vw - 20px), 44rem); padding: clamp(10px,2vw,18px); }
+.d-cert .d-bot { margin-top: 14px; justify-content: space-between; flex-wrap: wrap; }
+.d-cert .d-bot button { padding-inline: clamp(10px,3vw,20px); }
+.certificado { --c-papel0:#fffaf0; --c-papel1:#fff5de; --c-papel2:#f8e4bc; --c-tinta:#113e43; --c-tinta2:#524233; --c-cobre:#9c3e1b; --c-linea:#976125; }
+.certificado .c-filete { stroke:var(--c-cobre); stroke-width:.7; }
+.certificado .c-hebra { opacity:.48; }
+.certificado .c-micro { font:800 7px var(--sans); fill:#3e2815; letter-spacing:.1em; opacity:1; }
+.certificado .c-nombre { font-size:21px; }
+.certificado .c-cifra { font:700 13px var(--sans); fill:var(--c-cobre); letter-spacing:.01em; }
+.certificado .c-rotulo { font-size:8px; }
+.d-cert .cert-lectura p { margin:12px 0 0; font-size:1rem; color:var(--txt); overflow-wrap:anywhere; text-wrap:pretty; }
+.d-cert .cert-lectura p + p { font-weight:700; color:var(--naranja-txt); }
+#cert-ok, #cp-cerrar { color:var(--naranja-osc); background:var(--naranja); border-color:var(--naranja); }
+
+.diario {
+  border-radius:22px;
+  --dia-papel: color-mix(in srgb,var(--s1) 96%,#ffd188);
+  background-image: radial-gradient(ellipse at 92% 2%,#d69a4b15,transparent 55%),var(--velo-tarjeta);
+  box-shadow:inset 0 0 0 1px var(--filo),var(--sombra);
+}
+.dia-cab .dia-nombre { gap:.36em; line-height:1.12; letter-spacing:-.035em; text-wrap:balance; }
+.dia-cab .dia-nombre::before,.dia-cab .dia-nombre::after {
+  width:clamp(12px,9cqi,58px); height:.6em; background:var(--naranja-txt);
+  clip-path:polygon(0 50%,65% 44%,80% 0,88% 34%,100% 50%,88% 66%,80% 100%,65% 56%);
+}
+.dia-edicion { margin-top:12px; border-color:var(--dia-filo); }
+.diario .dia-grabado { padding:0; border-radius:14px; border:0; overflow:hidden; align-self:center; box-shadow:0 2px 0 #10232f17; }
+.diario .dia-cols { border-color:var(--dia-filo); border-width:1px; }
+.diario .dia-clasif { padding:0; border:none; }
+.dia-clasif li:first-child { padding-top:0; }
+.dia-clasif li b { font-size:.85em; font-weight:750; letter-spacing:.035em; }
+.diario .dia-bloque h3 { display:flex; align-items:center; gap:.5em; font-size:.86rem; margin-bottom:.65em; }
+.dia-bloque h3 svg { flex:none; width:1.8em; height:1.8em; }
+.diario .dia-oir { background:color-mix(in srgb,var(--dia-tinta) 6%,transparent); border-color:var(--dia-filo); }
+.diario .dia-oir[aria-pressed="true"] { background:var(--dia-tinta); }
+@container (min-width:32rem) {
+  .dia-titular { font-size:clamp(1.75rem,5.2cqi,2.5rem); }
+}
+
+.d-comp { width:min(calc(100vw - 24px),26rem); }
+.d-comp .cp-papel {
+  --cp-tinta:#173f41; --cp-tinta2:#56513f; --cp-linea:#bdb196; --cp-acento:#993e18;
+  --cp-papel:#fff7e6; padding-top:0; border-radius:14px 14px 0 0;
+}
+#cp-arte { margin:0 -18px 11px; border-radius:inherit; overflow:hidden; }
+#cp-arte svg { width:100%; height:auto; display:block; }
+.d-comp .cp-cab { padding-bottom:10px; gap:3px; }
+.d-comp .cp-cab h2 { font-size:1.55rem; letter-spacing:-.02em; text-wrap:balance; }
+.d-comp .cp-papel .cp-marca { color:var(--cp-acento); letter-spacing:.17em; }
+.d-comp .cp-papel .cp-sats { margin:10px 0; }
+.d-comp .cp-sats b:not(.cp-extra) { font:650 clamp(1.7rem,8vw,2.15rem)/1.1 var(--serif); letter-spacing:-.035em; overflow-wrap:anywhere; }
+#cp-sats { min-width:0; }
+.cp-sats .cp-extra { background:#ffdfa4; border-color:#deb15f; color:#7a3310; }
+.cp-fila dt::after { opacity:.68; }
+.d-comp .cp-alt { padding:6px 12px 10px; background:#32837613; border-radius:10px; margin-bottom:10px; }
+.d-comp .cp-pista { background:#16575a2b; height:5px; }
+.d-comp .cp-pista::before,.d-comp .cp-despues { background:#146555; }
+.d-comp .cp-antes { border-color:#146555; }
+.cp-sello-ico { padding:3px; border-radius:50%; background:#fff9e9; box-shadow:0 1px 3px #7a451f27; }
+.d-comp .cp-aviso:empty { display:none; }
+@media(max-width:359px) {
+  .d-comp .cp-papel { padding-inline:12px; }
+  #cp-arte { margin-inline:-12px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] :is(#dia-grabado,#d-cert[open],#d-comp[open]) .ed-parpado {
+    transform-box:fill-box; transform-origin:center; animation:ed-parpadeo 6.8s infinite;
+  }
+  html[data-efectos="todos"] :is(#dia-grabado,#d-cert[open],#d-comp[open]) .ed-brisa { animation:ed-nubes 14s ease-in-out infinite alternate; }
+  html[data-efectos="todos"] :is(#dia-grabado,#d-cert[open],#d-comp[open]) .ed-luces { animation:ed-destello 3.4s ease-in-out infinite alternate; }
+  html[data-efectos="todos"] #diario #dia-grabado:not([data-visible]) :is(.ed-parpado,.ed-brisa,.ed-luces) { animation-play-state:paused; }
+}
+@keyframes ed-parpadeo { 0%,45%,49%,100% { transform:scaleY(1); } 47% { transform:scaleY(.08); } }
+@keyframes ed-destello { 0% { opacity:.28; } 100% { opacity:1; } }
+@keyframes ed-nubes { to { transform: translateX(12px); } }
+
+
+/* 171–176 · Las obras, también en el álbum y la sala. */
+.dh-lienzo .h-tronco {
+  --ht-dur0:#bd6734; --ht-dur1:#d57e3c; --ht-alb0:#f5b75b; --ht-alb1:#d88639;
+  --ht-vivo:#ffda7c; --ht-tardia:#753520; --ht-corteza:#7c3c24; --ht-corteza-luz:#c87840;
+  --ht-corteza-media:#8c4124; --ht-corteza-sombra:#4b201c;
+}
+.h-tronco .ht-falta { opacity:.78; stroke:#ffeeb4; }
+.h-tronco .ht-cambium { stroke:#ffe592; }
+.h-tronco .ht-radio { opacity:.32; }
+.h-const .hc-s0 { stop-color:#3b568f; }
+.h-const .hc-s1 { stop-color:#302659; }
+.h-const .hc-s2 { stop-color:#0f1b38; }
+.h-const .hc-v0 { stop-color:#bd939f; stop-opacity:.38; }
+.h-const .hc-aro,.h-const .hc-marca { stroke:#ffc66e; opacity:.88; }
+.h-const .hc-linea { stroke:#f4ddff; stroke-width:1; opacity:.75; }
+.h-const .hc-calido { stroke:#ffb451; opacity:.26; }
+.dh-lienzo .h-torre {
+  --hm-p0:#599991; --hm-p1:#cc7755; --hm-p2:#737cb1; --hm-p3:#dca45b; --hm-borde:#422939;
+}
+.dh-lienzo .h-piedra { stroke-width:.65; }
+.h-torre .hm-luz { opacity:.48; }
+.h-torre .hm-sombra { fill:#291b33; opacity:.3; }
+.dh-lienzo .h-manta {
+  --ha-t1:#8ebdcc; --ha-t2:#538aaf; --ha-t3:#345996; --ha-t4:#232f6b; --ha-crudo:#fae7bf;
+}
+#dh-objeto[data-arte="manta"] .dh-horizonte { opacity:.8; }
+.h-manta .ha-cruz { stroke:#ffbd53; stroke-width:1.9; }
+.h-manta .ha-cruz-sombra { stroke-width:3.5; opacity:.74; }
+.dh-lienzo .h-estratos { --he-cima:#4e9951; --he-hierba:#cae26a; --he-roca:#434457; --he-roca-lado:#62617a; }
+.h-estratos .he-a0 { --he-c:#ce6640; }
+.h-estratos .he-a1 { --he-c:#e1953e; }
+.h-estratos .he-a2 { --he-c:#f5ca7e; }
+.h-estratos .he-a3 { --he-c:#428c82; }
+.h-estratos .he-a4 { --he-c:#ac5351; }
+.h-estratos .he-a5 { --he-c:#7f5771; }
+#dh-objeto[data-arte="partitura"] .dh-obra,#dh-objeto[data-arte="manta"] .dh-obra { padding-block-start:clamp(40px,6vw,84px); }
+#dh-taller { box-shadow:0 4px 0 #08263466,0 10px 24px #07172133; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] :is(#dh-objeto[data-visible],#tv-marco:not([hidden])) .ed-luces { animation:ed-destello 3s ease-in-out infinite alternate; }
+  html[data-efectos="todos"] :is(#dh-objeto[data-visible],#tv-marco:not([hidden])) .ed-brisa { animation:ed-nubes 12s ease-in-out infinite alternate; }
+  html[data-efectos="todos"] :is(#dh-objeto[data-visible],#tv-marco:not([hidden])) .gh-humo { animation:gh-chimenea 4s ease-out infinite; }
+}
+@keyframes gh-chimenea { from { transform:translate(3px,4px); opacity:0; } 38% { opacity:.88; } to { transform: translate(-8px,-7px); opacity:0; } }
+
+/* 177 · De la primera a la última pieza, sin recorrer las intermedias. */
+#dh-extremos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:18px; }
+#dh-extremos[hidden] { display:none; }
+#dh-extremos button {
+  display:grid; text-align:left; align-content:start; background:var(--s2); color:var(--txt);
+  border:1px solid var(--marco-galeria); border-radius:15px; overflow:hidden;
+  padding:0 0 12px; cursor:pointer; min-width:0;
+}
+#dh-extremos svg { display:block; width:100%; height:auto; margin-bottom:11px; }
+#dh-extremos span,#dh-extremos strong { padding-inline:14px; line-height:1.3; overflow-wrap:anywhere; }
+#dh-extremos span { font-size:.82rem; color:var(--txt2); }
+#dh-extremos strong { font:600 1.08rem/1.35 var(--serif); }
+#dh-extremos button:is(:hover,[aria-pressed=true]) { border-color:var(--naranja-txt); box-shadow:0 0 0 1px var(--naranja-txt); }
+#dh-extremos button:focus-visible { outline:3px solid var(--naranja-txt); outline-offset:3px; }
+@media (max-width:430px) {
+  #dh-extremos { gap:8px; }
+  #dh-extremos span,#dh-extremos strong { padding-inline:9px; }
+  #dh-extremos strong { font-size:1rem; }
+}
+@media (max-width:479px) {
+  html[data-letra="muy-grande"] #dh-extremos:not([hidden]) { grid-template-columns:1fr; }
+  html[data-letra="muy-grande"] #dh-extremos svg { display:none; }
+  html[data-letra="muy-grande"] #dh-extremos button { padding-top:12px; }
+}
+#dia-tiempo { display:none; }
+@container (min-width:30rem) {
+  #dia-hace-b[hidden] ~ .dia-bloque #dia-tiempo { display:block; margin-top:14px; }
+  #dia-tiempo svg { display:block; width:100%; border-radius:12px; }
+}
+.oso-pose-teleferico .tele-sol { fill:#ffc163; }
+.oso-pose-teleferico .tele-cumbres { fill:#358882; }
+.oso-pose-teleferico .tele-adorno { fill:#ffe182; }
+.oso-pose-teleferico .oso-ventana { fill:#1d434f; }
+.oso-pose-teleferico .oso-cabina { fill:#d94c32; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] .dh-peli[data-visible] .oso-pose-teleferico { animation:ed-cabina 5s ease-in-out infinite alternate; }
+}
+@keyframes ed-cabina { from {transform:translate(-4px,1px) rotate(-1deg)} to {transform:translate(4px,-1px) rotate(1.4deg)} }

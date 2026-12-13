@@ -5,6 +5,7 @@ import { cuatroEstaciones, dosBosques } from './postal-llegada.js';
 import { paisajeDeFecha } from './sala.js';
 import { abrirCarta } from './capsulas.js';
 import { abrirAnuario, elegirCronista, preferenciaCronista } from './anuario.js';
+import { vineta } from './arte-editorial.js';
 import { certificado, lacre, selloSemana } from './arte-sellos.js';
 import { tocarPasos } from './sonido.js';
 import { ico, medalla } from './iconos.js';
@@ -49,7 +50,7 @@ export function dibujoDe(vh, sel = null, { libro = vozLibro(), anio = anioPartit
     const t = aniosTronco(items, hoy);
     return obra({ tipo: 'tronco', lista: t, desc: textoTronco(t, lb) }, sel => tronco(t, { sel }));
   }
-  if (vh === 'constelacion') { const e = estrellasConstelacion(items); return obra({ tipo: vh, lista: e, desc: textoConstelacion(e, lb) }, sel => constelacion(e, { sel })); }
+  if (vh === 'constelacion') { const e = estrellasConstelacion(items,12); return obra({ tipo: vh, lista: e, desc: textoConstelacion(e, lb) }, sel => constelacion(e, { sel })); }
   if (vh === 'estratos') { const e = estratosMes(items, hoy); return obra({ tipo: vh, lista: e, desc: textoEstratos(e, lb) }, sel => estratos(e, { sel })); }
   if (vh === 'partitura') {
     const as = partitura(items);
@@ -104,6 +105,11 @@ function mostrarPosicion(i, sonando = false) {
   const posicion = i < 0 ? 'Inicio' : `${i+1} / ${n}`;
   enfocarPauta(i);
   $('dh-posicion').textContent = posicion;
+  const extremos = $('dh-extremos');
+  if (!extremos.hidden) {
+    extremos.firstElementChild.setAttribute('aria-pressed',String(i===0));
+    extremos.lastElementChild.setAttribute('aria-pressed',String(i===n-1));
+  }
   campo.value = String(i+1);
   campo.setAttribute('aria-valuetext', i < 0 || sonando ? posicion : $('dh-detalle').textContent || posicion);
   $('dh-ruta').style.setProperty('--oido', `${100*(i+1)/Math.max(1,n)}%`);
@@ -160,11 +166,36 @@ $('dh-taller').addEventListener('click', async () => {
   });
 });
 
+// Atajos visibles y alcanzables con el teclado, incluso en libros con miles de días.
+// No recrear los botones al pasar de una pieza a otra: el foco se conserva.
+function extremos(d, unidad) {
+  const caja = $('dh-extremos');
+  caja.hidden = d.lista.length < 2;
+  if (caja.hidden) return;
+  const masculino = unidad==='Año' || unidad==='Mes';
+  for (const [i, boton] of [...caja.children].entries()) {
+    const elemento = i ? d.lista.at(-1) : d.lista[0];
+    const cuando = d.tipo==='tronco' ? String(elemento.anio)
+      : typeof elemento.mes==='string' && /^\d{4}-\d{2}$/.test(elemento.mes) ? tituloMes(elemento.mes)
+        : fechaLarga(elemento.desde ?? elemento.fecha);
+    const tipo = i ? (masculino?'Último':'Última') : (masculino?'Primer':'Primera');
+    if (!boton.children.length) boton.innerHTML=vineta(i?'noche':'dia')+'<span></span><strong></strong>';
+    boton.querySelector('span').textContent = tipo+' '+unidad.toLowerCase();
+    boton.querySelector('strong').textContent = cuando;
+  }
+}
+$('dh-extremos').addEventListener('click',e=>{
+  const boton=e.target.closest('button');
+  if (!boton || !datos?.lista.length) return;
+  elegir(porIndice(datos,boton.dataset.extremo==='fin' ? datos.lista.length-1 : 0));
+});
+
 function controlesGaleria(d) {
   const fig = $('dh-objeto'), n = d.lista.length, i = indiceEn(d);
   const [titulo, guia, pieza, plural] = rotulosGaleria(d);
-  if (!fig.dataset.arte) $('dh-lienzo').insertAdjacentHTML('beforebegin',fondoGaleria());
   if (fig.dataset.arte !== vista) {
+    fig.querySelector('.dh-horizonte')?.remove();
+    $('dh-lienzo').insertAdjacentHTML('beforebegin',fondoGaleria(vista));
     fig.dataset.arte = vista;
     $('dh-interprete').innerHTML = osoGaleria(vista);
     $('dh-sello').innerHTML = emblemaHistoria(vista);
@@ -245,6 +276,7 @@ function pintarObjeto(recorrer = false, tejido, dia = null) {
     if (esLinea) { datos = null; return; }
     const d = dibujoDe(vista, seleccion, {tejido});
     datos = d;
+    extremos(d,rotulosGaleria(d)[2]);
     if (dia) {
       const i = d.lista.findIndex((_,j)=>{
         const tramo = periodoElegido(d,j);
@@ -510,8 +542,31 @@ $('dh-cert').addEventListener('click', () => {
   const d = datosCertificado(R, esAdmin() ? S.usuario : null, hoyISO(), { montana: S.montana });
   $('cert-lienzo').innerHTML = certificado(d);
   $('cert-desc').textContent = textoCertificado(d);
-  $('d-cert').showModal();
+  $('cert-valores').textContent = `${entero(d.sats)} sats · ${d.btc} BTC${d.racha > 1 ? ` · Racha de ${d.racha}` : ''}`;
+  textoVisible(false);
+  const dialogo = $('d-cert');
+  dialogo.showModal();
+  dialogo.scrollTop = 0;
+  // Ajustar con la fuente real, también si el nombre consta de letras anchas o emojis.
+  const textos = [...dialogo.querySelectorAll('[data-ancho]')];
+  const ajustar = () => {
+    if (!dialogo.open) return;
+    const anchos = textos.map(t => t.getComputedTextLength());
+    textos.forEach((t, i) => {
+      if (anchos[i] > Number(t.dataset.ancho)) {
+        t.setAttribute('lengthAdjust','spacingAndGlyphs');
+        t.setAttribute('textLength',t.dataset.ancho);
+      }
+    });
+  };
+  document.fonts.ready.then(ajustar);
 });
+function textoVisible(si) {
+  $('cert-texto').hidden = !si;
+  $('cert-lectura').setAttribute('aria-expanded', String(si));
+  $('cert-lectura').textContent = si ? 'Ocultar texto' : 'Leer en texto';
+}
+$('cert-lectura').addEventListener('click', () => textoVisible($('cert-texto').hidden));
 $('cert-ok').addEventListener('click', () => $('d-cert').close());
 
 // El pasaporte de semanas (campamento 13C): un sello por cada semana en que compraste, los más nuevos primero, de a 24.

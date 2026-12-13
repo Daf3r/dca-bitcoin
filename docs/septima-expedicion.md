@@ -48,6 +48,8 @@ BLOQUE='campamento 19:' node tests/test_ui.mjs
 
 La prueba de la séptima usa tres libros desechables. Comprueba el foco, los permisos, las medidas en pantallas estrechas, los anuncios de la partitura, la lectura de la postal fuera del libro y el viaje de una fecha. Incluye un perfil de lectura de 320 px con 5.000 compras, contraste alto, letra muy grande y efectos desactivados. El emulador no acredita el rendimiento físico.
 
+La [octava expedición](octava-expedicion.md) continúa en las obras de entrada, el Diario, el certificado, los comprobantes y el rendimiento.
+
 ## Ideas para una próxima salida
 
 Los campamentos 151 a 153 siguen descritos en la sexta. Estas dos propuestas quedan abiertas.

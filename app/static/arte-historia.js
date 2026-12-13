@@ -91,6 +91,13 @@ export function tronco(anios, { sel = null, primer = null } = {}) {
 
   let s = `<svg class="h-tronco${primer ? ' h-tronco-primer' : ''}${sel != null ? ' con-sel' : ''}" ${MARCO}><defs>`
     + '<linearGradient id="h-t-brillo" x1="0.85" y1="0.1" x2="0.15" y2="0.95"><stop class="ht-b0" offset="0"/><stop class="ht-b1" offset="0.5"/><stop class="ht-b2" offset="1"/></linearGradient></defs>';
+  // Una rama caída sostiene el corte dentro del bosque.
+  s+=`<g pointer-events="none" transform="translate(160 ${f1(cy+R+8)}) scale(${f1(R/110)})">
+    <path fill="#4a2c21" d="M-127 2Q-58-17 117-7L98 15Q20 29-111 14Z"/>
+    <path fill="#7d5137" d="M-112 6q84 15 224-9l-16 11Q8 27-102 13Z"/>
+    <path fill="#88ad4a" d="M-129 4Q-91-42-38-15L22-3q59-24 107-2l-21 9Q60-5 22 9T-82 7Z"/>
+    <path fill="#477e43" d="M-125 0q52-16 92 0t148-6l-24 8-15 10-11-7Q18 5-5 12L-90 4Z"/>
+  </g>`;
   // Sombra en el suelo y el canto del corte (el grosor de la rodaja, visto un poco desde arriba).
   s += `<ellipse class="ht-suelo" cx="${cx + 4}" cy="${f1(cy + R * 0.98 + 12)}" rx="${f1(R * 0.95)}" ry="${f1(R * 0.16)}"/>`;
   // El primer año: la vuelta que falta, punteada, del tamaño que tendrá el tronco al cumplirlo (no se toca).
@@ -118,8 +125,8 @@ export function tronco(anios, { sel = null, primer = null } = {}) {
   // Los anillos: el corazón (los años de dentro) es más oscuro que la albura; el año en curso es madera viva, más clara.
   const viejo = Math.max(1, Math.round(n * 0.55));
   anios.forEach((y, k) => {
-    // Un árbol joven aún no tiene corazón; en su primer año los meses son bandas de una misma albura (no anillos de años).
-    const tono = !y.completo ? 'ht-vivo' : primer ? 'ht-alb0' : k < viejo && n > 2 ? `ht-dur${k % 2}` : `ht-alb${k % 2}`;
+    // En el primer año alternar los dos tonos de albura para distinguir meses contiguos.
+    const tono = !y.completo ? 'ht-vivo' : !primer && k < viejo && n > 2 ? `ht-dur${k % 2}` : `ht-alb${k % 2}`;
     s += `<path class="pieza h-anillo ${tono}${clave(y) === sel ? ' sel' : ''}" ${atrib}="${clave(y)}" d="${poli(bordes[k + 1])}${poli(bordes[k], true)}" fill-rule="evenodd"/>`;
   });
   // La médula: una estrellita de cinco puntas, como la de muchos árboles de verdad, con su brillo.
@@ -176,6 +183,20 @@ export function tronco(anios, { sel = null, primer = null } = {}) {
     s += `<path class="ht-cambium" d="${lin(pts)}"/><path class="ht-hoy" d="${punto(hx, hy)}"/><path class="ht-hoy-luz efecto-ambiente" d="${punto(hx, hy)}"/>`;
   }
   s += `<path class="ht-filo" d="${filo}"/></g>`;
+  // Helechos a escala de la corteza. Crecen hacia afuera y dejan el cambium libre.
+  const brote=`<path fill="none" stroke="#6c994b" stroke-width="2.2" d="M0 0Q11-34 49-46M1 0Q22-22 59-17"/>
+    <path fill="#2f7045" d="M8-14Q0-32 12-43q9 19-4 29M18-26q2-19 21-29-5 20-21 29M33-20q18-16 31-5-14 12-31 5"/>
+    <path fill="#97bf52" d="M1 0Q9-19 38-16 28 1 1 0M30-33q9-25 34-17-14 16-34 17M15-24Q-1-36 1-54q21 9 14 30"/>
+    <path fill="#efc64d" d="M19-7q24-15 40 2-21 11-40 2ZM37-32q16-14 39-4-26 9-39 4Z"/>
+    <path fill="none" stroke="#fdf4a3" stroke-width="1.1" d="M3-1 29-12m2-22 24-13M14-25 5-45"/>
+    <g fill="#ff7943" stroke="#ae4432" stroke-width="1"><circle cx="12" cy="-12" r="5"/><circle cx="21" cy="-16" r="5"/><circle cx="21" cy="-7" r="5"/></g>
+    <path fill="none" stroke="#fff0aa" stroke-linecap="round" stroke-width="2.5" d="M10-14h.1m9-4h.1M19-9h.1"/>`;
+  const escala=Math.min(1,(145-R*.7)/75);
+  s+=`<g pointer-events="none">
+    <g transform="translate(${f1(cx+R*.71)} ${f1(cy-R*.72)}) scale(${escala})">${brote}</g>
+    <g transform="translate(${f1(cx-R*.69)} ${f1(cy+R*.78)}) rotate(178) scale(${escala*.83})">${brote}</g>
+    <path fill="#ffed87" class="ed-luces" d="${destello(cx+R*.65,cy-R-6,8,1.6)}${destello(cx-R*.44,cy+R+18,6,1)}"/>
+    </g>`;
   // La pieza elegida: su contorno en naranja, por encima de todo (no es tocable: el toque pasa al anillo de debajo).
   const k = anios.findIndex((y) => clave(y) === sel);
   if (k >= 0) s += `<path class="h-marca" d="${poli(bordes[k + 1])}${poli(bordes[k], true)}" fill-rule="evenodd"/>`;
@@ -213,6 +234,22 @@ export function constelacion(estrellas, { sel = null } = {}) {
   let marcas = '';
   for (let k = 0; k < 12; k++) { const t = (k / 12) * TAU - Math.PI / 2, a = CIELO_R - 2, b = CIELO_R - (k % 3 ? 6 : 10); marcas += `M${f1(160 + Math.cos(t) * a)} ${f1(160 + Math.sin(t) * a)}L${f1(160 + Math.cos(t) * b)} ${f1(160 + Math.sin(t) * b)}`; }
   s += `<circle class="hc-aro" cx="160" cy="160" r="${CIELO_R - 0.75}"/><circle class="hc-aro2" cx="160" cy="160" r="${CIELO_R - 14}"/><path class="hc-marca" d="${marcas}"/>`;
+  // Un astrolabio de latón. Los puntos del cielo siguen siendo las únicas compras.
+  let minutos='';
+  for (let k=0;k<72;k++) {
+    if(k%6===0) continue;
+    const t=k*TAU/72;
+    minutos+=lin([149,146].map(r=>[160+r*Math.sin(t),160+r*Math.cos(t)]));
+  }
+  s+=`<g pointer-events="none">
+    <circle cx="160" cy="160" r="153" fill="none" stroke="#9c6234" stroke-width="3"/>
+    <circle cx="160" cy="160" r="155" fill="none" stroke="#fdd59d" stroke-width="1.5"/>
+    <path stroke="#f4be82" stroke-width="1" opacity=".83" d="${minutos}"/>
+    <path fill="#ffd372" d="M160 1l6 9-6 9-6-9Zm0 300 6 9-6 9-6-9ZM1 160l9-6 9 6-9 6Zm300 0 9-6 9 6-9 6Z"/>
+    <path fill="#c6a4fc" opacity=".23" d="M19 201Q51 155 156 144T288 90Q279 129 162 165T25 219Z"/>
+    <path fill="#71e2dc" opacity=".17" d="M30 225Q68 153 178 164T292 99Q281 172 177 174T30 225Z"/>
+    <path fill="#ffdf94" d="M93 69a16 16 0 1 0 12 24 19 19 0 0 1-12-24"/>
+  </g>`;
   if (!estrellas.length) return `${s}</svg>`;
   // La espiral de girasol de `lib.js` es muy regular: cada estrella se corre un poco (fijo, por su índice, dentro de su sitio) para
   // que se lea como un cielo y no como una rejilla.
@@ -246,6 +283,7 @@ export function constelacion(estrellas, { sel = null } = {}) {
   let tenue = '', media = '', viva = '', halo = '', calido = '', nucleoC = '', brillo = '';
   for (const e of estrellas) {
     const [x, y] = pos[e.i], p = punto(x, y);
+    if (n <= 100) brillo += destello(x,y,2.5+e.mag*4.2,1.1);
     if (e.extra) { calido += p; nucleoC += p; continue; }
     if (e.mag < 0.38) tenue += p; else if (e.mag < 0.7) media += p; else viva += p;
   }
@@ -338,18 +376,18 @@ function colocar(piedras) {
 /** Torre de piedras: una piedra por compra (o por grupo), de la más vieja abajo a la más nueva arriba; `tam` (0.35 a 1) es su tamaño. */
 export function torre(piedras, { sel = null } = {}) {
   const suelo = 258;
-  let s = `<svg class="h-torre" ${MARCO}><defs>`
-    + '<linearGradient id="h-m-cielo" x1="0" y1="0" x2="0" y2="1"><stop class="hm-s0" offset="0"/><stop class="hm-s1" offset="0.62"/><stop class="hm-s2" offset="1"/></linearGradient>'
-    + '<radialGradient id="h-m-sombra" cx="0.5" cy="0.5" r="0.5"><stop class="hm-o0" offset="0"/><stop class="hm-o1" offset="1"/></radialGradient>'
-    + '<clipPath id="h-m-disco"><circle cx="160" cy="160" r="152"/></clipPath></defs>';
-  // El fondo: un medallón de cielo suave con dos sierras lejanas facetadas y la loma donde se apila la torre de piedras.
-  s += '<g clip-path="url(#h-m-disco)"><rect class="hm-cielo" x="0" y="0" width="320" height="320"/>'
-    + `<path class="hm-lejos" d="M0 ${suelo - 34}L38 ${suelo - 70}L64 ${suelo - 58}L96 ${suelo - 92}L128 ${suelo - 52}L150 ${suelo - 40}L190 ${suelo - 46}L224 ${suelo - 84}L252 ${suelo - 66}L284 ${suelo - 98}L320 ${suelo - 60}V320H0Z"/>`
-    + `<path class="hm-lejos-luz" d="M96 ${suelo - 92}L128 ${suelo - 52}L112 ${suelo - 50}ZM284 ${suelo - 98}L320 ${suelo - 60}L300 ${suelo - 58}ZM224 ${suelo - 84}L252 ${suelo - 66}L240 ${suelo - 60}Z"/>`
-    + `<path class="hm-medio" d="M0 ${suelo - 10}L44 ${suelo - 30}L86 ${suelo - 18}L120 ${suelo - 26}L200 ${suelo - 22}L246 ${suelo - 36}L288 ${suelo - 20}L320 ${suelo - 26}V320H0Z"/>`
-    + `<path class="hm-loma" d="M0 ${suelo + 12}Q70 ${suelo - 4} 160 ${suelo - 1}T320 ${suelo + 14}V320H0Z"/>`
-    + `<path class="hm-loma-filo" d="M0 ${suelo + 12}Q70 ${suelo - 4} 160 ${suelo - 1}T320 ${suelo + 14}"/></g>`
-    + '<circle class="hm-aro" cx="160" cy="160" r="151.25"/>';
+  // La pila descansa sobre un saliente con musgo. Se ve el atardecer entre las piedras.
+  let s = `<svg class="h-torre" ${MARCO}><defs>
+    <radialGradient id="h-m-sombra"><stop class="hm-o0" offset="0"/><stop class="hm-o1" offset="1"/></radialGradient></defs>
+    <g pointer-events="none">
+      <path fill="#1e3741" d="M17 264 37 254l76-7 117 3 58 6 17 11-12 15-39 18-90 8-116-13Z"/>
+      <path fill="#3a5361" d="M17 264 65 270l31 31-52-8Zm64 9 87 2-38 27-18-2Zm147-1 77-5-12 15-31 15 8-17-36 19-44 5Z"/>
+      <path fill="#639079" d="M17 264q14-15 56-16l83 5 89-4q53-1 60 18l-67 9-67 9-69-10Z"/>
+      <path fill="#b3be74" d="m17 264 18-12 38-4-11 8-31 3 15 8Zm160 12 60-10 20-15 29 4-20 9 23 3-31 7Z"/>
+      <path fill="#164d50" d="M15 275Q-1 258 5 239q15 12 14 27-2-21 9-35 4 27-4 37 13-12 26-11-9 19-35 18Zm272-5q-17-17-22-16 5 21 22 22l22-6q5-15 3-28-12 7-17 25 2-21-10-32-4 18 2 35Z"/>
+      <path fill="#ffb949" d="${destello(15,242,7,2.8)}${destello(38,253,5,2.1)}${destello(284,236,6,2.8)}${destello(309,245,7,3)}"/>
+      <path d="M116 291q53 6 84 0m-64 6h36" fill="none" stroke="#f5c480" stroke-width="1.3"/>
+    </g>`;
   if (!piedras.length) return `${s}</svg>`;
 
   // Escala: que la torre de piedras quepa (hasta 210 de alto y 220 de ancho) y que una sola piedra no sea enorme.
@@ -398,6 +436,35 @@ export function torre(piedras, { sel = null } = {}) {
 // Una manta teñida con añil, como las de Izalco y Suchitoto: una fila por año, una celda por semana. El añil es más hondo cuanto más
 // sats tuvo esa semana (tono 1 a 4); una semana sin compras es algodón crudo, el mismo hilo sin teñir (nunca un hueco). Las compras
 // extra llevan una puntada naranja en cruz (campamento 57: si más de la mitad de las de esa semana lo fueron). Lo de antes de tu primera semana no se teje; lo que falta del año son hilos sueltos (flecos).
+
+// Bordados sobre el hilo real de la semana. Los tres trazos se agrupan
+// para que la manta de muchos años no añada nodos por cada compra.
+function bordados(celdas) {
+  let crudo='',oro='',flor='';
+  for(const {x,y,w,wc,ch} of celdas) {
+    if (!w.tono) continue;
+    const cx=x+wc/2, cy=y+ch/2, a=wc*.43,b=ch*.41;
+    const rombo=lin([[cx,cy-b],[cx+a,cy],[cx,cy+b],[cx-a,cy]])+'Z';
+    if(w.tono<3) oro+=rombo; else crudo+=rombo;
+    if(wc>9 && !bordada(w)) flor+=destello(cx,cy,Math.min(a,b)*.72,a*.23);
+    if(wc>9) crudo+=`M${f1(x+1)} ${f1(y+3)}h${f1(wc*.17)}m${f1(wc*.45)} 0h${f1(wc*.17)}`;
+  }
+  return `<g pointer-events="none" fill="none" stroke-linejoin="round">
+    <path d="${crudo}" stroke="#ffebc0" stroke-width="1.3" opacity=".78"/>
+    <path d="${oro}" stroke="#285180" stroke-width="1.2" opacity=".74"/>
+    <path d="${flor}" fill="#ffd369" stroke="#24426d" stroke-width=".7"/>
+  </g>`;
+}
+
+function bastidor() {
+  return `<g pointer-events="none">
+    <path stroke="#6b3627" stroke-width="8" stroke-linecap="round" d="M5 7H315"/>
+    <path stroke="#e09a4a" stroke-width="5" stroke-linecap="round" d="M5 6H315"/>
+    <path stroke="#ffdc97" stroke-width="1.2" d="M4 5H316"/>
+    <path fill="none" stroke="#ffd580" stroke-width="9" stroke-linecap="round" d="M6 6h.1M314 6h.1"/>
+    <path fill="none" stroke="#f6e3bc" stroke-width="3" stroke-dasharray="3 12" d="M14 7H306"/>
+  </g>`;
+}
 
 /** Celda de cada semana real, con su rectángulo: `k` es su posición en la fila (cada fila llena el ancho, tenga 52 o 53 semanas). */
 /** La semana lleva la puntada de «extra» si más de la mitad de sus compras lo fueron (campamento 57). */
@@ -514,6 +581,7 @@ export function manta(datos, { sel = null } = {}) {
   }
 
   // El bordado de las compras extra: una puntada en cruz, naranja, con su sombra para que se lea sobre el crudo y sobre el añil oscuro.
+  s += bastidor() + bordados(celdas);
   let cruz = '';
   for (const c of celdas) {
     if (!bordada(c.w)) continue;
@@ -539,9 +607,11 @@ export function manta(datos, { sel = null } = {}) {
  * sus hilos que cuelgan abajo. Así unas pocas semanas ya son un retazo que se ve, y la manta no queda partida entre dos años del calendario.
  */
 export function mantaPrimer(datos, { sel = null } = {}) {
-  const { cols, filas } = datos;
+  // Ampliar la primera hilera al empezar. Desde la semana 13 conserva el paso trimestral.
+  const cols = Math.min(datos.cols, Math.max(4,datos.celdas.length));
+  const filas = Math.ceil(datos.celdas.length / cols);
   if (!datos.celdas.length) return '<svg viewBox="0 0 320 60" aria-hidden="true" focusable="false"></svg>';
-  const x0 = 10, y0 = 18, W = 300, wc = W / cols, ch = 34, alto = y0 + filas * ch, fondo = alto + 16;
+  const x0 = 10, y0 = 18, W = 300, wc = W / cols, ch = filas===1 ? 62 : 34, alto = y0 + filas * ch, fondo = alto + 16;
   const rect = (b, e = 0) => `M${f1(b.x - e)} ${f1(b.y - e)}h${f1(b.w + 2 * e)}v${f1(b.h + 2 * e)}h${f1(-b.w - 2 * e)}Z`;
   const celdas = datos.celdas.map((w, i) => ({ w, i, x: x0 + (i % cols) * wc, y: y0 + Math.floor(i / cols) * ch }));
   const nTej = celdas.length, filasTej = Math.ceil(nTej / cols);
@@ -558,13 +628,14 @@ export function mantaPrimer(datos, { sel = null } = {}) {
     + `<linearGradient id="h-a-luz" gradientUnits="userSpaceOnUse" x1="${x0 + W}" y1="${y0}" x2="${x0}" y2="${alto}"><stop class="ha-l0" offset="0"/><stop class="ha-l1" offset="0.5"/><stop class="ha-l2" offset="1"/></linearGradient>`
     + `<linearGradient id="h-a-fleco" gradientUnits="userSpaceOnUse" x1="0" y1="${f1(y0)}" x2="0" y2="${f1(fondo)}"><stop class="ha-f0" offset="0"/><stop class="ha-f1" offset="0.7"/><stop class="ha-f2" offset="1"/></linearGradient>`
     + '</defs>';
-  // El telar: la urdimbre de toda la pieza (hilos crudos verticales), que se ve donde aún no hay tela, y sus puntas que cuelgan abajo.
+  // Solo cuelgan unos centímetros de hilo al pie de la última semana de cada columna.
   let urdimbre = '', mano = '';
   const hilos = Math.max(2, Math.round(wc / 2.6)) * cols;
   for (let h = 0; h < hilos; h++) {
     const x = x0 + (W * (h + 0.5)) / hilos, l = 6 + 6 * fijo(h, 51), curva = (fijo(h, 52) - 0.5) * 2.2;
-    urdimbre += `M${f1(x)} ${f1(y0 - 2)}V${f1(alto)}q${f1(curva)} ${f1(l * 0.5)} ${f1(curva * 0.4)} ${f1(l)}`;
-    if (h % 3 === 1) mano += punto(x, alto + 1.2);
+    const fin = alto - (Math.floor(h*cols/hilos) < nTej-(filas-1)*cols ? 0 : ch);
+    urdimbre += `M${f1(x)} ${f1(y0 - 2)}V${f1(fin)}q${f1(curva)} ${f1(l * 0.5)} ${f1(curva * 0.4)} ${f1(l)}`;
+    if (h % 3 === 1) mano += punto(x, fin + 1.2);
   }
   s += `<path class="ha-urdimbre ha-telar" d="${urdimbre}"/><path class="ha-manojo" d="${mano}"/>`;
   s += `<path class="ha-sombra" d="${bandas.map((b) => rect({ ...b, x: b.x + 2.2, y: b.y + 3 })).join('')}"/><path class="ha-crudo" d="${tela}"/>`;
@@ -600,6 +671,7 @@ export function mantaPrimer(datos, { sel = null } = {}) {
   s += `<path class="ha-cenefa" d="${rect({ x: x0, y: cy, w: W, h: 9 })}"/><path class="ha-greca" d="${greca}"/><path class="ha-rombo" d="${rombos}"/>`
     + `<path class="ha-trama" d="${rect({ x: x0, y: cy, w: W, h: 9 })}"/>`
     + `<path class="ha-orillo" d="M${f1(x0)} ${f1(cy)}h${f1(W)}M${f1(x0)} ${f1(cy)}v9M${f1(x0 + W)} ${f1(cy)}v9"/>`;
+  s += bastidor() + bordados(celdas.map(c=>({...c,wc,ch})));
   let cruz = '';
   for (const c of celdas) {
     if (!bordada(c.w)) continue;
@@ -619,7 +691,7 @@ export function mantaPrimer(datos, { sel = null } = {}) {
 // tierra (arcilla, ocre, arena, roca…) y entre un año y otro queda una veta clara. Lo vendido o gastado desgasta la capa por la derecha
 // (un nicho que el agua fue comiendo); las compras extra son vetas de cuarzo que la cruzan. Arriba, la hierba de hoy.
 
-const TIERRAS = 6; // tonos de tierra que se turnan por año (clases he-a0 … he-a5)
+const TIERRAS = 6; // tonos de tierra que se alternan (clases he-a0 … he-a5)
 
 /** Estratos: `lista` = `lib.estratosMes`. Cada capa tocable es un `<path class="pieza he-capa">` con `data-i`. */
 export function estratos(lista, { sel = null } = {}) {
@@ -680,10 +752,19 @@ export function estratos(lista, { sel = null } = {}) {
   }
   s += `<path class="he-roca-cara" d="${facR}"/><path class="he-roca-sombra" d="${facS}"/><path class="he-roca-grieta" d="${grieta}"/>`;
 
-  // El costado del bloque: una banda por año (los meses de un año están juntos), en su misma tierra, iluminado.
-  const porAnio = new Map();
-  for (const c of capas) { const a = porAnio.get(c.e.anio); if (a) a.y0 = c.y0; else porAnio.set(c.e.anio, { y0: c.y0, y1: c.y1 }); }
-  for (const [a, r] of porAnio) s += `<path class="he-lado he-a${(a - anio0) % TIERRAS}" d="${lado(r.y0, r.y1)}"/>`;
+  // Variar el mineral por mes en una muestra corta, por trimestre o por año
+  // cuando hay más capas. Mantener el mismo tono en el frente y el costado.
+  const mineral = e => {
+    const mes = (e.anio - anio0) * 12 + Number(e.mes.slice(5)) - 1;
+    return Math.floor(mes / (n <= 6 ? 1 : n <= 36 ? 3 : 12));
+  };
+  const bandas = new Map();
+  for (const c of capas) {
+    const i = mineral(c.e), anterior = bandas.get(i);
+    if (anterior) anterior.y0 = c.y0;
+    else bandas.set(i, { y0: c.y0, y1: c.y1 });
+  }
+  for (const [i, r] of bandas) s += `<path class="he-lado he-a${i % TIERRAS}" d="${lado(r.y0, r.y1)}"/>`;
   let juntas = '', vetasLado = '';
   capas.forEach((c, k) => {
     if (!k) return;
@@ -699,7 +780,7 @@ export function estratos(lista, { sel = null } = {}) {
 
   // Las capas: el frente de cada mes es la pieza tocable.
   for (const c of capas) {
-    const a = (c.e.anio - anio0) % TIERRAS, par = Number(c.e.mes.slice(5)) % 2;
+    const a = mineral(c.e) % TIERRAS, par = Number(c.e.mes.slice(5)) % 2;
     s += `<path class="pieza he-capa he-a${a}${par ? ' he-par' : ''}${c.e.i === sel ? ' sel' : ''}" data-i="${c.e.i}" d="${banda(c.y0, c.y1 + 0.05)}"/>`;
   }
 
@@ -765,6 +846,30 @@ export function estratos(lista, { sel = null } = {}) {
     hierba += `M${f1(hx)} ${f1(hy)}l-0.8 -2.4M${f1(hx + 1)} ${f1(hy)}l0.4 -3M${f1(hx + 2)} ${f1(hy)}l1 -2.2`;
   }
   s += `<path class="he-hierba" d="${hierba}"/>`;
+  // El claro, la cabaña y el arroyo siguen la altura real de la última capa.
+  const k=Math.min(1,(yT-7)/69);
+  const orilla=xR+DX*.45;
+  const pinares=[[23,-5,5],[39,-10,7],[51,-8,4],[W-32,-8,6],[W-19,-7,4],[W-10,-11,7]];
+  s+=`<g pointer-events="none">
+    <path fill="#8bba59" d="M${xL+2} ${yT}l28-16h${W}l-32 12Z"/>
+    <path fill="#2d6254" d="${pinares.map(([x,y,r])=>agujas(xL+x,yT+y-7*r*k,r*k)).join('')}"/>
+    <path fill="#689c54" d="${pinares.map(([x,y,r])=>agujas(xL+x+4,yT+y-6*r*k,r*k*.75)).join('')}"/>
+    <path fill="#f3cd75" d="M141 ${yT-9}q12 2 23 0t21 9h-23l-26-5Z"/>
+    <g transform="translate(151 ${yT-8}) scale(${k})">
+      <g class="gh-humo" fill="#fff3d1" opacity=".72"><ellipse cx="16" cy="-45" rx="4" ry="3"/><ellipse cx="11" cy="-51" rx="6" ry="4"/><ellipse cx="2" cy="-57" rx="8" ry="4"/></g>
+      <path fill="#743731" d="M12-40h8v18h-8Z"/>
+      <path fill="#94452d" d="M-24-21h54V-6L8 0h-32Z"/>
+      <path fill="#efac5d" d="M-24 0v-20l16-17L8-20V0Z"/>
+      <path fill="#c44e32" d="M-8-38h25l19 16-27 4Z"/>
+      <path fill="none" stroke="#ffcd84" stroke-width="3.6" stroke-linejoin="round" d="m-29-16 21-22 19 20 25-4"/>
+      <path fill="#4c3530" d="M-13 0v-12h9V0Z"/>
+      <path fill="#fff49c" d="M-11-23h6v6h-6Zm24 9h4v7h-4Zm7 0h4v7h-4Z"/>
+    </g>
+    <path fill="#4ebec0" d="M${orilla-22} ${yT-16}q32 0 18 5l-4 2q17 1 17 6v${yS-yT-1}q-7 3-16 5v${yT-yS-1}q-35-6-8-12l-19-2Z"/>
+    <path fill="none" stroke="#d9f9e7" stroke-width="2" stroke-linecap="round" d="M${orilla-20} ${yT-15}q25 0 12 5t12 6v${yS-yT-9}M${orilla-3} ${yT+6}v${(yS-yT)*.63}"/>
+    <ellipse cx="${orilla}" cy="${yS-3}" rx="17" ry="4" fill="#abebd6"/>
+    <path class="ed-luces" d="${destello(orilla+7,yS-10,8,1.8)}${destello(orilla-3,yT+26,6,1)}" fill="#fffeed"/>
+  </g>`;
   const ult = capas.at(-1);
   if (ult.e.enCurso) { const v = lin(junta(yT + 0.4)); s += `<path class="he-vivo" d="${v}l${DX} ${DY}"/><path class="he-vivo-luz efecto-ambiente" d="${v}"/>`; }
   s += '</g>';
@@ -804,15 +909,24 @@ function cabeza(x, y, rx, ry) {
   return `M${f1(x - dx)} ${f1(y - dy)}a${f1(rx)} ${f1(ry)} -22 1 0 ${f1(2 * dx)} ${f1(2 * dy)}a${f1(rx)} ${f1(ry)} -22 1 0 ${f1(-2 * dx)} ${f1(-2 * dy)}Z`;
 }
 
-/** La clave: la montañita del logo, alta como la pauta (`P` es su media distancia), con el sendero que la sube y el sol de la cumbre. */
-function clave(x, yc, P = PASO_P) {
-  // Ancha como el logo (no una aguja): del pie, bajo la pauta, a la cumbre, sobre la quinta línea; el sol junto al hombro derecho.
-  const k = 1.22 * Math.min(1, (P / PASO_P) * 1.25), X = (d) => x + d * k;
-  const yb = yc + 4.3 * P, yp = yc - 4.5 * P;
-  const pts = [[X(-1), yb], [X(6), yc + 0.8 * P], [X(12.5), yp], [X(17.5), yc - 1.4 * P], [X(21), yc - 2.6 * P], [X(30), yb]];
-  const nieve = `M${f1(X(9.2))} ${f1(yc - 2.3 * P)}L${f1(X(12.5))} ${f1(yp)}L${f1(X(15.4))} ${f1(yc - 2.5 * P)}L${f1(X(13.6))} ${f1(yc - 2 * P)}L${f1(X(12))} ${f1(yc - 2.7 * P)}Z`;
-  const sendero = `M${f1(X(15))} ${f1(yb - 1.2)}L${f1(X(8))} ${f1(yc + 2.2 * P)}L${f1(X(16))} ${f1(yc + 0.4 * P)}L${f1(X(11))} ${f1(yc - 1.2 * P)}`;
-  return { cuerpo: `${lin(pts)}Z`, nieve, sendero, sol: `M${f1(X(24.5))} ${f1(yc - 4.6 * P)}h0.01` };
+// Clave de sol trazada con curvas, en la misma caja que la clave original.
+function clave(x,yc,P) {
+  const k=P/PASO_P;
+  return `<g transform="translate(${x+17*k} ${yc}) scale(${k})" pointer-events="none">
+    <path fill="#d6a05c" opacity=".4" d="M0-22Q23-12 13 11L0 24l-13-13Q-23-12 0-22"/>
+    <path fill="none" stroke="#97602e" stroke-width="1" d="M-2-29Q-16-23-16-13M8 24q8-4 9-12"/>
+    <path class="hp-clave" fill-rule="evenodd" d="M2-32C-13-20 9 16 4 26c-2 5-9 5-11-1q2 2 4-1c3-6-6-8-7-2-1 11 15 14 17 3C11 9-8-17 2-27Q8-18-4-8C-27 10-4 23 8 14c10-8 2-22-8-18-7 3-7 11 0 13-5-5 0-12 6-8 11 8-6 22-14 11C-19-2 16-12 2-32Z"/>
+    <path d="${destello(13,-21,6,1.4)}${destello(-12,19,3,1)}" fill="#db702b"/>
+  </g>`;
+}
+
+function filetes(H) {
+  return `<g pointer-events="none" fill="none" stroke="#af6937">
+    <rect x="5" y="5" width="306" height="${H-13}" rx="6" stroke-width=".8"/>
+    <path stroke-width="1.4" d="M5 21Q15 20 19 5M297 5q2 14 14 16M5 ${H-24}q12 3 14 16m278 0q3-14 14-16"/>
+    <path stroke-width="1.5" stroke-linecap="round" d="M70 9h73m29 0h74M70 ${H-12}h73m29 0h74"/>
+    <path fill="#ba653e" stroke="none" d="${destello(158,9,5,1.8)}${destello(158,H-12,5,1.8)}"/>
+  </g>`;
 }
 
 /** El papel, las cinco líneas de cada pauta, sus barras y sus claves; `S` pautas con centro `yc(j)`. */
@@ -822,17 +936,16 @@ function pautas(S, H, yN, yc, P, x0) {
     + '</defs>';
   s += `<rect class="hp-sombra" x="4" y="5" width="314" height="${H - 5}" rx="9"/><rect class="hp-papel" x="1" y="1" width="314" height="${H - 5}" rx="9"/>`;
   let lineas = '', barras = '';
-  const claves = { cuerpo: '', nieve: '', sendero: '', sol: '' };
+  let claves = '';
   for (let j = 0; j < S; j++) {
     for (const p of [2, 4, 6, 8, 10]) lineas += `M12 ${f1(yN(j, p))}H${X1P}`;
     barras += `M12 ${f1(yN(j, 10))}V${f1(yN(j, 2))}`;
     if (j < S - 1) barras += `M${X1P} ${f1(yN(j, 10))}V${f1(yN(j, 2))}`;
-    const c = clave(15, yc(j), P);
-    for (const k of Object.keys(claves)) claves[k] += c[k];
+    claves += clave(15, yc(j), P);
   }
   s += `<path class="hp-linea" d="${lineas}"/><path class="hp-barra" d="${barras}"/><path class="hp-fin" d="M${X1P - 5} ${f1(yN(S - 1, 10))}V${f1(yN(S - 1, 2))}"/>`
     + `<path class="hp-final" d="M${X1P - 1.2} ${f1(yN(S - 1, 10))}V${f1(yN(S - 1, 2))}"/>`
-    + `<path class="hp-clave" d="${claves.cuerpo}"/><path class="hp-clave-nieve" d="${claves.nieve}"/><path class="hp-clave-sendero" d="${claves.sendero}"/><path class="hp-clave-sol" d="${claves.sol}"/>`;
+    + claves + filetes(H);
   return { s, x0 };
 }
 
@@ -988,7 +1101,7 @@ function resumen(fig, sel) {
     const c = clave(15, yc(j), PASO_C);
     s += `<g class="hp-semana"><path class="hp-corte" d="M20 ${f1(yc(j) - SISTEMA_C / 2 - 2)}H${X1P - 8}"/><path class="hp-linea" d="${lineas}"/>`
       + `<path class="hp-barra" d="M12 ${f1(yN(j, 10))}V${f1(yN(j, 2))}M${X1P} ${f1(yN(j, 10))}V${f1(yN(j, 2))}"/>`
-      + `<path class="hp-clave" d="${c.cuerpo}"/><path class="hp-clave-nieve" d="${c.nieve}"/>${juntar(dAcc)}${dEti}</g>`;
+      + `${c}${juntar(dAcc)}${dEti}</g>`;
     const { j: js, k: ks } = lugar(elegida);
     marco = `<path class="hp-lazo" d="M${f1(xDe(ks))} ${f1(yN(js, -2.6) + 3)}V${f1(yc(S) - SISTEMA_C / 2 - 2)}"/>`;
   }
@@ -1083,24 +1196,82 @@ export function osoGaleria(vista) {
     </svg>`;
 }
 
-// El horizonte queda detrás de la pieza, al margen de sus coordenadas
-// táctiles. Un único camino por hilera de pinos.
-export function fondoGaleria() {
-  const pinos = (n, base, alto) => Array.from({length:n},(_,i)=>{
-    const x = Math.round(540*i/(n-1)), y = Math.round(base + 28*Math.sin(Math.PI*i/(n-1)));
-    const h = Math.round(alto*(.48 + ((i*7)%11)/18)), w = Math.round(h*.26);
-    return `M${x} ${y-h}l${w} ${h}h-${w*2}Z`;
-  }).join('');
-  return `<svg class="dh-horizonte" viewBox="0 0 540 450" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <path fill="#ffe2a1" opacity=".86" d="M42 46l1.5 6L49 54l-5.5 1.7L42 62l-2-6.3-6-1.7 6-2Zm468 49 1.6 5 5 2-5 1.4-1.6 5-1.5-5-5-1.4 5-2Zm-40-62 1 3 3 1-3 1-1 4-1-4-3-1 3-1ZM73 157l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>
-    <path stroke="#fff1c7" stroke-width="2.5" stroke-linecap="round" opacity=".54" d="M25 103h.1M93 39h.1M77 73h.1M30 191h.1M473 82h.1M511 50h.1M457 138h.1M501 176h.1M52 145h.1"/>
-    <path fill="#98c9bd" opacity=".17" d="M0 287l48-61 15 21 11-9 53 76 95-59 93 50 80-48 24 9 54-48 18 23 9-7 40 45v171H0Z"/>
-    <path fill="#d9eedc" opacity=".35" d="m26 254 22-28 15 21-15-9-1 8-6-3Zm423-15 24-21 18 23-18-12-4 9-6-4Z"/>
-    <path fill="#062433" opacity=".31" d="M0 293q31-2 74 29 84-23 149-1 84 40 178-4 41-22 68-18l71-46v197H0Z"/>
-    <path fill="#94ccb6" opacity=".17" d="M0 364q270 58 540 0v86H0Z${pinos(51,366,42)}"/>
-    <path fill="#011825" opacity=".51" d="M0 399q270 64 540 0v51H0Z${pinos(36,404,70)}"/>
-    <path fill="#fbd68b" opacity=".72" d="m38 325 1 4 4 1-4 1-1 4-1-4-4-1 4-1Zm457 31 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
-  </svg>`;
+// Una estampa por obra. Se construye al entrar, por debajo del SVG que
+// responde al puntero. La TV comparte la misma estampa con sus propios ids.
+const paletaObra = {
+  tronco: ['#254e44','#a5cd89','#ffdfa0','#467961','#163e39'],
+  constelacion: ['#11182e','#1f2651','#866498','#394673','#0d1933'],
+  torre: ['#704b83','#f49878','#ffe296','#9e6573','#243450'],
+  manta: ['#183654','#28566d','#437d82','#165669','#0d304c'],
+  estratos: ['#387c89','#90cabb','#f7d294','#639585','#154551'],
+  partitura: ['#192441','#394367','#c77665','#624663','#212747'],
+};
+function agujas(x,y,tam) {
+  return `M${x} ${y}l${-tam} ${3*tam}h${.5*tam}l${-tam} ${2*tam}h${.8*tam}l${-1.35*tam} ${2*tam}h${4.1*tam}l${-1.35*tam} ${-2*tam}h${.8*tam}l${-tam} ${-2*tam}h${.5*tam}Z`;
+}
+function alameda(id) {
+  let hojas='',luz='',flores='';
+  for (let j=0;j<36;j++) {
+    const x=Math.round(126*fijo(j,21)), y=Math.round(95*fijo(j,41)-x*.3);
+    const hoja=`M${x} ${y}q14-2 22 14-20 3-22-14Z`;
+    if (j%3) hojas+=hoja; else luz+=hoja;
+    flores+=punto(7+fijo(j,47)*84,370+fijo(j,49)*41);
+  }
+  return `<g id="${id}-rama">
+    <path d="M0 0H88Q5 36 36 143L24 261Q9 392 127 407H0Z" fill="#3f302a"/>
+    <path d="M17 0Q2 60 14 135L0 218V0ZM29 115Q11 62 65 44L172 13 80 48Q21 69 29 115M28 189Q9 190 18 267L9 316Z" fill="#795037"/>
+    <path d="M0 103Q73 111 100 83 85 108 8 120Z" fill="#472e23"/>
+    <path fill="#174538" d="M0 0H214q-12 28-59 28-38 58-95 36-42 25-60 11Z"/>
+    <path fill="#41794c" d="${hojas}"/><path fill="#8eaa4b" d="${luz}"/>
+    <path fill="#15392d" d="M0 361Q41 348 74 392L191 450H0Z"/>
+    <path fill="#769549" d="M0 370q47-27 73 24Q53 377 0 388ZM33 398q1-38-19-51 0 26 19 51Zm4 0q28-12 26-36-26 8-26 36Z"/>
+    <path fill="#ffe1aa" d="M48 374q-5 24 4 24 10-1 4-25Zm22 10q-2 22 4 22 8-3 3-22Z"/>
+    <path fill="#df5836" d="M33 376q19-40 37-1-19 6-37 1Zm29 10q9-27 25 0-12 5-25 0Z"/>
+    <path fill="none" stroke="#ffebb2" stroke-width="4" stroke-linecap="round" d="M44 372h.1m9-7h.1m7 6h.1m13 10h.1"/>
+    <path fill="none" stroke="#efb844" stroke-width="2.5" stroke-linecap="round" d="${flores}"/>
+  </g><use href="#${id}-rama" transform="translate(480) scale(-1 1)"/>`;
+}
+function brumas(pieza,id) {
+  const [alto,medio,bajo,lejos,cerca]=paletaObra[pieza];
+  const noche=pieza==='constelacion'||pieza==='partitura';
+  let pinos='',polvo='',luces='';
+  for(let j=0;j<38;j++) {
+    const x=Math.round(480*j/37);
+    pinos+=agujas(x,Math.round(285+Math.sin(j/37*Math.PI)*77+fijo(j,67)*25),7+Math.floor(fijo(j,34)*6));
+    polvo+=punto(480*fijo(j,23),350*fijo(j,32));
+    if(j%4===0) luces+=destello(j%8===0?18+fijo(j,44)*61:410+fijo(j,44)*53,25+fijo(j,20)*310,4+j%6,1.25);
+  }
+  const cielo=noche?
+    `${pieza==='partitura'?'<path fill="#ffdfa4" d="M56 24a27 27 0 1 0 25 37A30 30 0 0 1 56 24Z"/>':'<path stroke="#ffe8b9" stroke-linecap="round" stroke-width="2" d="M8 76 88 16M23 81 52 60M389 57l53-38"/>'}
+      <path fill="#97b9fa" opacity=".23" d="M0 50Q103 97 173 37T480 2V33Q243 8 178 74T0 103Z"/>`:
+    `<circle cx="377" cy="109" r="83" fill="#ffda7d" opacity=".21"/>
+      <circle cx="377" cy="109" r="58" fill="#ffe78e" opacity=".46"/><circle cx="377" cy="109" r="45" fill="#fff4c6"/>
+      <path class="ed-brisa" fill="#fff3c9" opacity=".8" d="M-10 133q16-22 35-16 16-28 43-16 11-3 18 14 29-2 62 18Zm320 7q32-11 64-11 8-8 23-9 15-26 38-10 15-8 24 4 19-3 32 18Z"/>
+      <path stroke="#394c5d" stroke-width="2.2" fill="none" d="M60 86q9-2 15 5 2-9 13-10M36 72q8-2 12 4 4-10 13-9M82 57q7-1 11 5 3-7 12-8"/>`;
+  return `<defs><linearGradient id="${id}-cielo" x2="0" y2="1">
+    <stop stop-color="${alto}"/><stop offset=".35" stop-color="${medio}"/><stop offset=".64" stop-color="${bajo}"/><stop offset="1" stop-color="${alto}"/>
+    </linearGradient><linearGradient id="${id}-agua" x2="0" y2="1"><stop stop-color="${bajo}"/><stop offset="1" stop-color="${cerca}"/></linearGradient></defs>
+    <path fill="url(#${id}-cielo)" d="M0 0h480v450H0Z"/>
+    ${cielo}
+    <path fill="${lejos}" d="M0 214 63 158l23 25 21-8 72 84 78-58 61 34 82-84 51 46 29-19v209H0Z"/>
+    <path fill="#fff5d2" opacity=".76" d="m24 193 39-35 23 25 21-8 27 32-28-17-9 8-12-5-8 8-12-27-13 14-5-5Zm336 0 40-42 51 46-50-25-8 17-8-10Z"/>
+    <path fill="${cerca}" opacity=".46" d="M0 209 63 158 53 219 156 283 0 341ZM321 258 400 151l-25 64 65 52 40-29v100H326Z"/>
+    <path fill="${cerca}" d="M0 268q67-48 136 6t157 18q122-61 187-57v160H0Z"/>
+    <path fill="url(#${id}-agua)" d="M0 302h480v148H0Z"/>
+    <path fill="#ffe3a4" opacity=".67" d="M42 307h100l-40 3H74Zm304 3h87l-55 2Zm-32 7h71l-29 3Zm-202 15h90l-62 2Zm178 11h92l-54 4Zm-103 20h110l-51 4Z"/>
+    <path fill="${cerca}" opacity=".9" d="${pinos}"/>
+    <path fill="${cerca}" d="M0 338Q170 409 268 385L480 354v96H0Z"/>
+    <path fill="#0c2430" d="M0 335Q120 424 229 414Q370 434 480 338V450H0Z"/>
+    <path fill="none" stroke="#ffebaa" stroke-width="2.8" stroke-linecap="round" opacity=".73" d="${polvo}"/>
+    ${pieza==='tronco'?alameda(id):''}
+    <path class="ed-luces" fill="#ffe6a2" d="${luces}"/>`;
+}
+export function fondoGaleria(vista,tele=false) {
+  const pieza=vista==='tronco-mes'?'tronco':vista;
+  if(!Object.hasOwn(paletaObra,pieza)) return '';
+  const id=tele?'tv-horizonte':'gal-horizonte';
+  return `<svg class="dh-horizonte" data-pieza="${pieza}" viewBox="0 0 480 450" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    ${brumas(pieza,id)}</svg>`;
 }
 
 /** (138) En el atril, una pauta ocupa todo el ancho disponible. Se
