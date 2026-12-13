@@ -1018,6 +1018,18 @@ html[data-cielo="noche"] .cs-sombra { display:inline; }
   html[data-efectos=todos]:not([data-discreto]) .an-barras i:not(.an-vacio)::before { transform-origin:50% 100%; animation:an-crece .36s cubic-bezier(.2,.68,.32,1) both; }
 }
 @keyframes an-crece { from { transform:scaleY(.06); } }
+/* Cuando hay sitio, la comparación se recorre en vertical con las
+   etiquetas de enero a diciembre alineadas en los distintos años. */
+@container anios (min-width:35rem) {
+  #anios:has(.anio + .anio) .anio { padding:12px 0; }
+  #anios:has(.anio + .anio) summary { grid-template-columns:minmax(0,27%) minmax(0,1fr) auto; grid-template-rows:1fr 1.4fr; column-gap:17px; row-gap:6px; }
+  #anios:has(.anio + .anio) .an-y { align-self:end; }
+  #anios:has(.anio + .anio) .an-separador { display:none; }
+  #anios:has(.anio + .anio) .an-cuenta { display:block; }
+  #anios:has(.anio + .anio) .an-imp { grid-area:2/1; text-align:left; align-self:start; }
+  #anios:has(.anio + .anio) summary::after { grid-area:1/3/3/4; }
+  #anios:has(.anio + .anio) .an-barras { grid-area:1/2/3/3; height:76px; }
+}
 @container anios (max-width:21.5rem) {
   .an-barras i::after { transform-origin:left center; transform:translateX(-1em) rotate(-48deg); top:calc(100% + 24px); }
   .an-barras { margin-bottom:calc(1.2rem + 16px); }
@@ -1760,12 +1772,6 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
 .h-nota-campo { display: grid; gap: 4px; font-size: 0.875rem; color: var(--txt2); font-weight: 600; }
 .h-nota-campo input { min-height: var(--toque); padding: 0 12px; border: 0; border-radius: 12px; background: var(--s2); color: var(--txt); font: 400 1rem var(--sans); }
 .fila[data-tipo="venta"] .f-sats { color: var(--txt2); }
-.gan-lista { display: grid; gap: 8px; margin: 10px 0 6px; }
-.gan-lista > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.gan-lista dt { color: var(--txt2); }
-.gan-lista dt small { color: var(--txt3); font-size: 0.8125rem; }
-.gan-lista dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
-.gan-total { padding-top: 8px; border-top: 1px solid var(--s3); font-size: 1.125rem; }
 
 /* ----------------------------------------------------------------- novedades */
 .nov-lista { display: grid; gap: 6px; margin: 0 0 14px; padding: 0 0 0 18px; list-style: disc; font-variant-numeric: tabular-nums; }
@@ -6791,18 +6797,51 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-fiesta-hito] .
 .tramo > .tr-anillo { grid-row: 1 / span 2; }
 .tramo > .tr-ritmo { grid-column: 1 / -1; }
 
-/* --- Resumen · «Ganancia» es una tarjeta como las demás (iba suelta sobre el fondo entre dos tarjetas) y se lee de arriba abajo: el
-   total primero, en grande; debajo, de qué se compone. Los tonos siguen siendo los de siempre: aquí, y solo aquí, con color. */
-.rep-ganancia { background-color: var(--s1); min-width: 0; }
+/* 243 · El saldo, las ventas y los gastos. Cada banda parte del
+   mismo cero. Un resultado que se redondea a cero no toma color. */
+.rep-ganancia { background-color: var(--s1); min-width: 0; position:relative; container-type:inline-size; }
 .rep-ganancia[hidden] { display: none; }
-.rep-ganancia .gan-lista { gap: 0; margin: 4px 0 10px; }
-.rep-ganancia .gan-lista > div { padding: 9px 0; border-top: 1px solid var(--s3); }
-.rep-ganancia .gan-lista dt small { display: block; }
-.rep-ganancia .gan-lista dd { white-space: nowrap; }
-.rep-ganancia .gan-lista > .gan-total { order: -1; flex-direction: column; align-items: flex-start; gap: 0; padding: 0 0 12px; border-top: 0; font-size: 1rem; }
-.rep-ganancia .gan-total dt { font-size: 0.9375rem; }
-.rep-ganancia .gan-total dd { font: 400 clamp(1.9rem, 9vw, 2.3rem)/1.1 var(--serif); letter-spacing: -0.02em; }
-.rep-ganancia .h-nota { margin: 0; }
+.gan-lista,.gan-base { margin:0; }
+.rep-ganancia :is(dt,dt small) { color:var(--txt2); }
+.rep-ganancia dt small { display:block; color:var(--txt3); font-size:.8125rem; line-height:1.35; }
+.rep-ganancia dd { margin:0; font-weight:680; font-variant-numeric:tabular-nums; font-size:min(1.06rem,var(--cifra)); white-space:nowrap; }
+.gan-escriba { position:absolute; right:-2%; top:-1.45rem; width:min(29%,7rem); height:auto; }
+.gan-total { position:relative; padding:1px 0 13px; }
+.gan-total dt { font-size:.91rem; padding-inline-end:27%; }
+.gan-total dd { margin-top:.18rem; font:400 min(clamp(1.9rem,9vw,2.5rem), var(--cifra),14cqi)/1.08 var(--serif); letter-spacing:-.02em; }
+.rep-ganancia[data-largo] .gan-escriba { width:min(23%,5.2rem); top:-1.75rem; }
+.rep-ganancia[data-largo] .gan-total dd { margin-top:.7rem; }
+.gan-parte,.gan-base div { display:flex; flex-wrap:wrap; gap:3px 8px; align-items:baseline; justify-content:space-between; }
+.gan-parte { position:relative; padding:10px 0 17px; }
+.gan-parte:not([data-lado=ausente])::before,.gan-parte:not([data-lado=ausente])::after { content:""; position:absolute; bottom:1px; height:6px; border-radius:99px; }
+.gan-parte::before { inset-inline:0; background:linear-gradient(to right,transparent calc(50% - 1px),var(--txt2) 0 calc(50% + 1px),transparent 0),var(--s3); }
+.gan-parte::after { width:max(2px,var(--trazo)); }
+.gan-parte[data-lado=sube]::after { background:var(--sube); left:50%; }
+.gan-parte[data-lado=baja]::after { background:var(--baja); right:50%; }
+.gan-parte[data-lado=cero]::after { width:8px; height:8px; left:calc(50% - 4px); bottom:0; background:var(--txt2); }
+.gan-base { display:grid; gap:5px 1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,8em),1fr)); margin-top:18px; background:color-mix(in srgb,var(--s2) 68%,transparent); padding:.7rem .8rem; border-radius:14px; }
+.gan-base div { display:grid; justify-content:start; gap:2px; min-width:0; container-type:inline-size; }
+.gan-base dt { font-size:.855rem; }
+.gan-base dd { font-size:min(1rem,var(--cifra)); }
+@container (max-width: 15em) {
+  .gan-parte { display:grid; justify-content:start; }
+  .gan-base { gap:.7em; }
+}
+.gan-aviso { font-size:.88rem; color:var(--txt2); margin:10px 0 0; }
+.gan-ayuda { font-size:.9rem; margin-block:4px -.5rem; }
+.gan-ayuda summary { min-height:44px; padding-block:.73rem; color:var(--naranja-txt); font-weight:650; cursor:pointer; }
+.gan-ayuda p { color:var(--txt2); margin:0 0 .6em; }
+@media(prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] .rep-ganancia:has(.gan-ayuda[open]) .gan-lapiz { transform-origin:89px 57px; animation:contar 1.15s ease; }
+  html[data-efectos="todos"] .rep-ganancia:has(.gan-ayuda[open]) .gan-cabeza { transform-origin:52px 38px; animation:leer-suma 1.1s ease; }
+  @keyframes contar { 18%,47%,70% { transform:translate(-4px,1px) rotate(-8deg); } 33%,60% { transform:translate(2px,-2px) rotate(6deg); } }
+  @keyframes leer-suma { 30%,75% { transform:translate(0,2px) rotate(6deg); } }
+}
+@media(forced-colors:active) {
+  .gan-parte::before { outline:1px solid CanvasText; }
+  .gan-parte:not([data-lado=ausente])::after { background:Highlight; }
+  .gan-escriba { forced-color-adjust:none; }
+}
 
 /* --- Resumen · cartas, sin ninguna todavía: primero qué es y después «Escribir una carta» (en el teléfono y la tablet el enlace quedaba
    entre el título y la explicación). Solo hay un control: el orden de teclado no cambia. En escritorio cabe junto al título. */

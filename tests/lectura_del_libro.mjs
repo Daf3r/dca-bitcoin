@@ -130,6 +130,54 @@ async function precios(p){
   assert.equal(await p.isVisible('#spd'),false);
 }
 
+async function resultado(p) {
+  const t=p.locator('#rep-ganancia');
+  const ver=async()=>{
+    await revisar(p,'#rep-ganancia');
+    assert.ok(await t.evaluate(e=>[...e.querySelectorAll('dd')].every(v=>{
+      const r=v.getBoundingClientRect(),c=e.getBoundingClientRect();
+      return r.width>0&&r.left>=c.left&&r.right<=c.right&&v.scrollWidth<=v.clientWidth+1;
+    })));
+  };
+  const f=await cargar(p,{compras:libro,precio:40000});
+  assert.equal(await p.textContent('#t-ganancia'),'Resultado');
+  assert.equal(await p.textContent('#gan-tipo'),'Pérdida total');
+  assert.equal(await p.textContent('#gan-total'),usdSigno(f.total));
+  assert.equal(await p.textContent('#gan-real'),usdSigno(f.realizada));
+  assert.equal(await p.textContent('#gan-noreal'),usdSigno(f.gan));
+  assert.equal(await p.textContent('#gan-inv'),usd(f.inv));
+  assert.equal(await p.textContent('#gan-valor'),usd(f.gan+f.inv));
+  const partes=t.locator('.gan-parte');
+  const medir=()=>partes.evaluateAll(es=>es.map(e=>[e.dataset.lado,e.style.getPropertyValue('--trazo')]));
+  assert.deepEqual((await medir()).map(([lado])=>lado),['sube','baja']);
+  await ver();
+  await t.locator('summary').press('Enter');
+  await cargar(p,{precio:110000,viejo:true});
+  assert.equal(await p.textContent('#gan-tipo'),'Ganancia total');
+  assert.match(await t.innerText(),/sin actualizar/i);
+  assert.ok(await t.locator('details').evaluate(e=>e.open));
+  assert.match(await t.innerText(),/promedio ponderado/);
+  await ver();
+  await cargar(p,{precio:null,viejo:false});
+  assert.equal(await p.textContent('#gan-valor'),'—');
+  assert.equal(await p.textContent('#gan-noreal'),'—');
+  assert.equal(await p.textContent('#gan-total'),'—');
+  assert.equal(await p.textContent('#gan-real'),usdSigno(f.realizada));
+  assert.equal((await medir())[1][0],'ausente');
+  await ver();
+  const simples=[1,2,3].map(i=>compra(i,'2026-05-0'+i,10,10000));
+  await cargar(p,{compras:simples.concat(compra(4,'2026-05-04',10,10000,'venta')),precio:100000});
+  assert.equal(await p.textContent('#gan-total'),'$0.00');
+  assert.deepEqual((await medir()).map(([lado])=>lado),['cero','cero']);
+  await ver();
+  await cargar(p,{compras:libro,precio:240000000});
+  await ver();
+  await t.locator('summary').press('Enter');
+  await cargar(p,{compras:simples,precio:43000});
+  assert.ok(await t.isHidden());
+  await cargar(p,{compras:libro,precio:48000});
+}
+
 const browser=await chromium.launch(),s=await servidor('portafolio');
 try {
   for(const width of [390,1360,320]){
@@ -144,6 +192,8 @@ try {
       await p.click('#pestanas [data-pestana="graficos"]');
       await anual(p);
       await precios(p);
+      await p.click('#pestanas [data-pestana="resumen"]');
+      await resultado(p);
       console.log('OK · lectura del libro',width,entero(libro.length),usd(datos.inv),usdSigno(datos.total));
     }finally{await cerrar()}
   }

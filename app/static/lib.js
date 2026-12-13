@@ -55,6 +55,23 @@ const signo = (n) => (n > 0 ? '+' : n < 0 ? '−' : '');
 export const usd = (n) => nfUSD.format(n);
 export const usd0 = (n) => nfUSD0.format(n);
 export const usdSigno = (n) => signo(n) + nfUSD.format(Math.abs(n));
+/** 243 · Distancias al cero, en una sola escala para ambas partes.
+ * Ningún importe del libro se recalcula a partir de lo que se muestra.
+ * @param {{realizada:number,gan:number|null,total:number|null}} r
+ */
+export function trazosResultado(r) {
+  const visible = n => n == null ? null : Math.abs(n) < .005 ? 0 : n;
+  const a = visible(r.realizada), b = visible(r.gan);
+  const max = Math.max(Math.abs(a ?? 0), Math.abs(b ?? 0));
+  const parte = n => ({
+    texto: n == null ? '—' : usdSigno(n),
+    tono: !n ? '' : n < 0 ? 'baja' : 'sube',
+    peso: n == null ? null : max ? n/max : 0,
+  });
+  const { texto, tono } = parte(visible(r.total));
+  return { realizada: parte(a), gan: parte(b), total: { texto, tono } };
+}
+
 export const pct = (n) => signo(n) + Math.abs(n).toFixed(1) + '%';
 export const entero = (n) => nfInt.format(Math.round(n));
 const nfComp = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });

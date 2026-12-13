@@ -66,6 +66,25 @@ const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
   eq(escalaCompras(50,50,null),null,'242 · sin cotización solo se leen las compras');
 }
 
+// 243 · La misma regla para los dos componentes, conservando los
+// valores originales del libro hasta el último redondeo de presentación.
+{
+  const {trazosResultado}=L69;
+  const a=trazosResultado({realizada:-.32,gan:-216.72,total:-217.04});
+  eq([a.total.texto,a.total.tono,a.gan.peso],['−$217.04','baja',-1],'243 · una pérdida aparece como pérdida');
+  ok(a.realizada.peso<0 && Math.abs(a.realizada.peso+.32/216.72)<1e-9,'243 · la proporción de cada salida se conserva');
+  const b=trazosResultado({realizada:3.41,gan:-3.407,total:.003});
+  eq([b.total.texto,b.total.tono,b.realizada.peso,b.gan.texto],['$0.00','',1,'−$3.41'],'243 · signos distintos y centavos neutros');
+  const c=trazosResultado({realizada:-.0049,gan:0,total:-.0049});
+  eq([c.total.texto,c.realizada.peso,c.gan.peso],['$0.00',0,0],'243 · ambos a cero y sin menos cero');
+  const d=trazosResultado({realizada:14,gan:null,total:null});
+  eq([d.total.texto,d.total.tono,d.gan.peso,d.realizada.texto],['—','',null,'+$14.00'],'243 · sin precio, la venta se conserva');
+  const e=trazosResultado({realizada:25,gan:-5,total:20});
+  eq([e.total.tono,e.realizada.peso,e.gan.peso],['sube',1,-.2],'243 · se compara ambos lados del cero con la misma escala');
+  const f=trazosResultado({realizada:1.004,gan:.004,total:1.008});
+  eq(f.total.texto,'+$1.01','243 · el total usa el cálculo y no la suma de etiquetas redondeadas');
+}
+
 // 246 · Fin de la lectura
 // 134 · Cierres inclusivos en orden inverso, con importes repetidos, una
 // venta mayor que el acumulado de un mes y dos compras en el mismo día.

@@ -1,4 +1,4 @@
-import { aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, entero, satsCorto, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, tocaComprar, trasladosEfectivos, revisarUbicacion, ubicacionSats, usd, usd0, usdSigno } from './lib.js';
+import { aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, tocaComprar, trasladosEfectivos, revisarUbicacion, ubicacionSats, usd, usd0 } from './lib.js';
 import { mirador } from './arte-constancia.js';
 import { pintarAnillo } from './anillo.js';
 import { dual, pegado, pegarHtml } from './cifras.js';
@@ -22,9 +22,34 @@ function pintarGanancia() {
   const ver = R.nVentas > 0;
   $('rep-ganancia').hidden = !ver;
   if (!ver) return;
-  const fila = (id, n) => { const el = $(id); el.textContent = n == null ? '—' : usdSigno(n); el.dataset.tono = n == null ? '' : n >= 0 ? 'sube' : 'baja'; };
-  fila('gan-real', R.realizada); fila('gan-noreal', R.gan); fila('gan-total', R.total);
-  $('gan-inv').textContent = usd(R.inv);
+
+  const { total, realizada, gan } = trazosResultado(R);
+  $('gan-tipo').textContent = total.tono === 'sube' ? 'Ganancia total' : total.tono === 'baja'
+    ? 'Pérdida total' : R.total == null ? 'Total sin cotización' : 'Sin cambio';
+  const cifra = (id, texto) => {
+    const el = $(id);
+    el.textContent = texto;
+    // Las cifras de muchas posiciones pueden ocupar todo el ancho, incluso
+    // con letra grande y el valor del saldo por encima de siete dígitos.
+    el.style.setProperty('--cifra', `${(150 / texto.length).toFixed(2)}cqi`);
+    return el;
+  };
+  const fila = (id, {texto,tono,peso}) => {
+    const el = cifra(id,texto);
+    el.dataset.tono = tono;
+    el.parentElement.dataset.lado = tono || (peso == null ? 'ausente' : 'cero');
+    el.parentElement.style.setProperty('--trazo', `${(50 * Math.abs(peso ?? 0)).toFixed(5)}%`);
+  };
+  cifra('gan-total', total.texto).dataset.tono = total.tono;
+  $('rep-ganancia').toggleAttribute('data-largo',total.texto.length > 10);
+  fila('gan-real', realizada);
+  fila('gan-noreal', gan);
+  cifra('gan-inv',usd(R.inv));
+  cifra('gan-valor',R.valor == null ? '—' : usd(R.valor));
+
+  const aviso = $('gan-aviso');
+  aviso.hidden = R.valor != null && !S.viejo && !S.errorPrecio;
+  aviso.textContent = R.valor == null ? 'Falta el precio de BTC para valorar el saldo.' : 'Precio de BTC sin actualizar.';
 }
 
 $('hitos').addEventListener('click', (e) => {
@@ -83,7 +108,7 @@ function pintarAnios() {
     return `<div class="anio"><details data-anio="${a.anio}"${abierto?' open':''}>
       <summary>
         <span class="an-y"><span class="sr">Detalle mensual de </span>${a.anio}</span>
-        <span class="an-imp"><b>${total}</b><span>${otra} · ${nCompras(a.n)}</span>${destacado}</span>
+        <span class="an-imp"><b>${total}</b><span>${otra}<span class="an-separador"> · </span><span class="an-cuenta">${nCompras(a.n)}</span></span>${destacado}</span>
         <span class="an-barras" aria-hidden="true">
           <svg viewBox="0 0 320 92" preserveAspectRatio="none"><use href="#an-sierra"/></svg>${barras}
         </span>

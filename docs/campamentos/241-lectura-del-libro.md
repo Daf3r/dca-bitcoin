@@ -22,3 +22,14 @@ La cabina recorre una línea con un lugar por día. Los cierres anteriores son U
 - El lago al amanecer y la cima al atardecer abren los dos comprobantes. El porcentaje compara el precio de BTC con el de la compra. La regla incluye el precio actual aunque esté fuera del intervalo. Si todas las compras fueron al mismo precio aparece una sola postal.
 
 Se prueban dieciocho días, dos huecos, la posición exacta al tocar el centro, el cambio de precio con el foco en el selector, la vuelta desde el comprobante y una serie demasiado corta. La cabina usa el mismo dibujo con movimiento reducido.
+
+## 243 · El oso contable
+
+El libro nombra el resultado según el signo de su total. Las ventas y los gastos están realizados. El cambio de valor del saldo sigue dependiendo del precio de BTC. Las barras parten del mismo cero y comparten una única escala. En caso de duda se pueden abrir las notas del oso, que anota en su libreta al desplegarlas con todos los efectos.
+
+- El costo del saldo es el costo promedio ponderado de los sats que quedan. Se compara con su valor actual. La ayuda explica el tratamiento de los gastos y el redondeo.
+- Los tres importes salen del cálculo existente. Se redondean por separado al presentar cada uno. Las fracciones menores que medio centavo que se muestran como cero no llevan signo ni color.
+- Sin cotización se ve el resultado realizado y se marcan los datos desconocidos. Las últimas cifras disponibles se identifican cuando hay un problema de actualización.
+- El texto de lectura compartida conserva la voz del libro. Se comprueban los dos signos, el cero, los importes largos, el teclado y el caso de un libro sin ventas.
+
+La prueba de escritorio con seis años señaló una diferencia de altura entre las columnas de Gráficos. Cuando hay varios años y al menos 35 rem disponibles, el año y sus totales se colocan ahora a la izquierda de la sierra, en la misma línea. Las barras de cada mes se alinean con las de los otros años.
