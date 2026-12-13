@@ -1570,7 +1570,7 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
     const largo = rangoEtapa(m) === 'intermedia' ? mitad - 3.2 : mitad;
     const dx = -Math.sin(ang) * largo, dy = Math.cos(ang) * largo;
     const l = `x1="${f1(p.x - dx)}" y1="${f1(p.y - dy)}" x2="${f1(p.x + dx)}" y2="${f1(p.y + dy)}"`;
-    return `<g class="etapa${rangoEtapa(m) === 'intermedia' ? ' menor' : ''}" data-m="${m}"><line class="etapa-sombra" ${l}/><line class="etapa-tick" ${l}/></g>`;
+    return `<g class="etapa${rangoEtapa(m) === 'intermedia' ? ' menor' : ''}" data-m="${m}"><line class="etapa-tick" ${l}/></g>`;
   }).join('');
   // Tu eco (idea 31): un «Tú» translúcido y quieto donde estabas hace un año. Solo si de ahí hasta hoy hay camino que se vea.
   let ecoP = null, ecoTramo = null;
@@ -2771,6 +2771,46 @@ function ocultarOsos(yo) {
 
 // Una vez por dibujo. Los nodos del sendero viven lo mismo que la escala,
 // incluso al pasar del libro a la película o al cambiar el tamaño del valle.
+// 240 · El sendero muestra hasta veinte marcas. Las principales comparten
+// un mismo trazo de sombra. La siguiente retiene su propio grosor y sigue
+// a su marca cuando un rótulo la oculta. El resto de las menores va sin él.
+function prepararEtapas(caja) {
+  const marcas=Array.from(caja.querySelectorAll('.etapa'), g=>{
+    const l=g.querySelector('.etapa-tick');
+    const d=`M${l.getAttribute('x1')} ${l.getAttribute('y1')}L${l.getAttribute('x2')} ${l.getAttribute('y2')}`;
+    return {g,m:Number(g.dataset.m),d,menor:g.classList.contains('menor')};
+  });
+  if (!marcas.length) return null;
+  const sombra=()=>{
+    const trazo=document.createElementNS(NS,'path');
+    trazo.setAttribute('class','etapa-sombra');
+    trazo.setAttribute('fill','none');
+    return trazo;
+  };
+  const fondo=sombra(), foco=sombra();
+  let anterior;
+  return sats=>{
+    // Al subir o reproducir la película solo cambian al cruzar una etapa.
+    const sig=etapaSiguiente(sats);
+    if (anterior===sig) return;
+    anterior=sig;
+    let comunes='';
+    foco.remove();
+    for (const {g,m,d,menor} of marcas) {
+      g.classList.toggle('alcanzada',m<=sats);
+      g.classList.toggle('sig',m===sig);
+      if (m===sig) {
+        foco.setAttribute('d',d);
+        g.prepend(foco);
+      } else if (!menor) comunes+=d;
+    }
+    if (comunes) {
+      fondo.setAttribute('d',comunes);
+      if (!fondo.parentNode) caja.prepend(fondo);
+    } else fondo.remove();
+  };
+}
+
 function elementosSendero(host, largo) {
   const hecho = host.querySelector('#m-hecho'), luz = host.querySelector('#m-luzhecha');
   const trazo = `${f1(largo)} ${f1(largo)}`;
@@ -2779,7 +2819,7 @@ function elementosSendero(host, largo) {
   const marcas = (sel) => Array.from(host.querySelectorAll(sel), (g) => ({ g, m: Number(g.dataset.m) }));
   const nieve = host.querySelectorAll('.nieve, .nieve-sombra, .nieve-luz, .nieve-mascara, .nieve-clip');
   return { hecho, luz, nieve, osos: host.querySelector('#m-osos'), refugio: host.querySelector('#m-refugio-bajo'),
-    yo: host.querySelector('#m-yo'), campos: marcas('.campo'), etapas: marcas('.etapa') };
+    yo: host.querySelector('#m-yo'), campos: marcas('.campo'), pintarEtapas: prepararEtapas(host.querySelector('#m-etapas')) };
 }
 
 function colocar(sats, animado, { conHuellas = true, rotulos = true } = {}) {
@@ -2789,7 +2829,7 @@ function colocar(sats, animado, { conHuellas = true, rotulos = true } = {}) {
   // Leer la geometría antes de escribir estilos evita forzar el recálculo
   // de todo el SVG a mitad de cada paso.
   const p = camino.getPointAtLength(l);
-  const { hecho, luz, yo, campos, etapas } = estado.sendero;
+  const { hecho, luz, yo, campos, pintarEtapas } = estado.sendero;
   estado.sendero.refugio?.classList.toggle('abierto', sats >= 10000);
   const recorrido = f1(L - l);
   hecho.style.strokeDashoffset = recorrido;
@@ -2797,15 +2837,11 @@ function colocar(sats, animado, { conHuellas = true, rotulos = true } = {}) {
   yo.setAttribute('transform', `translate(${f1(p.x)} ${f1(p.y)})`);
   // La fogata y el humo acompañan al primer campamento pendiente.
   const sig = estado.campos.find((x) => x.m > sats)?.m;
-  const sigEtapa = etapaSiguiente(sats);
   for (const { g, m } of campos) {
     g.classList.toggle('alcanzado', m <= sats);
     g.classList.toggle('sig', m === sig);
   }
-  for (const { g, m } of etapas) {
-    g.classList.toggle('alcanzada', m <= sats);
-    g.classList.toggle('sig', m === sigEtapa);
-  }
+  pintarEtapas?.(sats);
   // Rendimiento: la nieve se usa de máscara y de recorte, así que cada cambio de su trazo obliga a volver a pintar medio monte.
   // Mientras «Tú» sube se actualiza por escalones (16 en toda la montaña, no en cada fotograma) y, si no cambió, no se toca;
   // al llegar (`animado` falso) queda con su valor exacto.

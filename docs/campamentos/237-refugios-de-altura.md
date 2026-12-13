@@ -42,3 +42,47 @@ El deslizador recorre las 24 horas en cuartos de hora. Alternar «Primera llegad
 Solo cambia la ventana, como máximo una vez por fotograma. El guía de la sala y el de la ventana ya no se dibujan a la vez. Los mecanismos de cada oficio funcionan mientras su sala está abierta y se respetan el movimiento reducido, el modo ligero y el nivel de efectos. Al cerrar se cancela el fotograma pendiente y se libera el dibujo.
 
 Las abreviaturas que ya usaba el navegador de la postal también se ven en la ladera para las cotas de miles y millones de BTC. El título y el nombre accesible conservan los importes completos. La bandera y la puerta comparten la misma zona táctil.
+
+## 240 · Puertas a la vista
+
+La primera prueba de puntería encontró tres problemas. A 1360 px el espacio junto al aviso de la próxima compra detenía el toque sobre la bandera del mirador. A 1440 × 780 ocurría lo mismo en el hueco de la cabecera. Y a 820 × 540 el saldo y la montaña usaban dos orientaciones distintas. La navegación inferior resta altura al paisaje. Ahora el saldo consulta el tamaño del paisaje y los huecos entre los controles dejan pasar el toque.
+
+- La revisión local con Playwright probó 11 saldos ficticios por tamaño, con 21 tamaños desde 320 × 567 hasta 1920 × 920. En cada escena se consultó el primer elemento bajo el centro del botón, la puerta y la bandera visibles en pantalla. Ninguna intercepción en la segunda pasada.
+- `tests/refugios_de_altura.mjs` recorre los doce interiores en la app y comprueba los límites exactos, el retorno tras una venta, los textos y las zonas de toque. Incluye el paso por las tres resoluciones problemáticas, los dos botones del saldo y las agujas a las 06:15 y 06:30. El saldo máximo que usa la prueba permanece dentro del rango entero seguro. Cada movimiento se simula en memoria.
+- `tests/novena_refugios.mjs` verifica las fechas y el reloj con teclado, los efectos, la reducción de movimiento, la cuenta de lectura con tipografía muy grande, la devolución del foco y el desmontaje al cerrar. La sala del mirador y la del reloj pasan la auditoría automática de accesibilidad.
+- Se mantienen los topes de escena y los umbrales de las metas. Las 53 comprobaciones del bloque «teléfono acostado y pantallas muy anchas» pasaron sin ajustes.
+
+El banco detectó tres nodos de más en el día normal y al tomar chocolate en la cumbre. Cada marca llevaba una línea de sombra, aunque muchas estuvieran ocultas. Ahora hay un solo trazo común y otro para la etapa activa, con el grosor que ya tenía. El estado de las marcas solo cambia al cruzar un umbral, incluida la reproducción en ambos sentidos. La prueba nueva compara las coordenadas de todas las sombras con sus líneas.
+
+| Escena en Chromium | Antes de compartir sombras | Después | Tope del caso |
+| --- | ---: | ---: | ---: |
+| Día normal | 844 | 840 | 841 |
+| Tazas en la nieve | 880 | 876 | 877 |
+| Nochebuena | 906 | 902 | 910 |
+| Cena | 917 | 913 | 920 |
+| Cohetes | 947 | 943 | 951 |
+
+El recuento de cada caso usa el nivel de efectos del control de nodos del banco. En la tele de prueba, con todos los efectos, pasamos de 999 a 989 nodos, con 12 animaciones a la vista y un tope de 24. También pasó la prueba de las tazas diurnas. Son controles de regresión en Linux, no mediciones de fluidez en los aparatos de la familia.
+
+Estos comandos repiten las pruebas locales con las dependencias del repositorio. El último amplía el recorrido a los demás casos navideños.
+
+```sh
+node tests/test_lib.mjs
+node tests/novena_refugios.mjs
+node tests/refugios_de_altura.mjs
+BLOQUE='teléfono acostado y pantallas muy anchas' node tests/test_ui.mjs
+SOLO='día normal|Nochebuena|cumbre: las tazas' node tests/banco_rendimiento.mjs --rapido
+```
+
+## Para la siguiente expedición
+
+Estas ideas quedan abiertas. El orden permite reutilizar los dibujos y horarios del pueblo.
+
+| Propuesta | Cómo reconocerla si se construye |
+| --- | --- |
+| 247 · Seguir a un vecino | Desde el horno se sigue la misma canasta hasta su entrega. Salir devuelve al lugar de partida y a la hora real. |
+| 248 · Ocho casas para las posadas | Cada hogar del 16 al 23 tiene su anfitrión y un detalle que suma al nacimiento, también cuando se vuelve otro día. |
+| 249 · El tren de madera | Se ve cómo lo construyen los oseznos, desde el primer eje hasta que lo llevan a la escuela en Reyes. |
+| 250 · Un año en un minuto | Un paseo continuo para la pantalla grande con pausa, recorrido manual y sin cifras del libro. |
+| 251 · Escuchar las calles | Un control voluntario mezcla campana, comal, tren y lluvia por distancia. En reposo y al salir se apaga. |
+| 252 · Postales en movimiento | Exportar una escena por fecha sin alias, saldo, texto privado ni metadatos de cuenta. |

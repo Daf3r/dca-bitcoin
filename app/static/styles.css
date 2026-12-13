@@ -4285,7 +4285,6 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
 /* (Montaña asentada) Las marcas de las etapas intermedias son una muesca del ancho del camino (montana.js las hace más cortas): finas,
    sin sombra propia y algo más tenues, para que muchas seguidas no ensucien el camino ni compitan con los campamentos. La siguiente
    etapa conserva su naranja y su grosor aunque sea intermedia. */
-.etapa.menor:not(.sig) .etapa-sombra { display: none; }
 .etapa.menor:not(.sig, .alcanzada) .etapa-tick { opacity: 0.42; }
 
 /* ============================================================================================================================
