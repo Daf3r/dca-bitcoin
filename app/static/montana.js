@@ -1,11 +1,12 @@
 // La montaña de la cabecera: el saldo en sats es la altitud y los hitos son campamentos.
+import { pose } from './arte-osos-poses.js';
 import { dibujarLaguna, luzSobreAgua } from './laguna.js';
 import { sitioFauna, visitaFauna } from './arte-fauna.js';
 import { montarSierra } from './motor.js';
 import { trazado, trenDeLaSierra } from './sierra.js';
-import { MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, satsEnAltitud, descripcionMontana, nombreHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
+import { hoyISO, MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, satsEnAltitud, descripcionMontana, nombreHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
 import { sinMovimiento, conAmbiente } from './movimiento.js';
-import { volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, nubeDeLluvia, arcoiris, huellaClima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
+import { refugioBandera, volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, nubeDeLluvia, arcoiris, huellaClima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
 import { sitiosPueblo, lugaresPueblo, TERRAZA, ANCHO_PERRO, COLA_PERRO, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
@@ -397,7 +398,9 @@ function geoLago(c, W, H) {
   const cx = c.lago ? c.lago[0] : Math.min(Math.max(c.sol[0], W * 0.2), W * 0.8), cy = W >= 1100 && !c.lago ? H * 0.9 : Math.min(H * 0.875, c.base[1] - 24); // en escritorio, al fondo del valle, tras los pinos
   // En la portada de poca altura el sendero llega hasta la orilla interior.
   // Dejamos un prado en la otra orilla para la vaca y la garcita de atrás.
-  const prado = W < 700 && H <= 520 ? 32 * escalaValle(W, H) : 0;
+  // Con la escena plegándose el ancho puede ser transitoriamente de
+  // unos píxeles. El prado nunca puede comerse la orilla entera.
+  const prado = W < 700 && H <= 520 ? Math.min(32 * escalaValle(W, H),(W-cx)*.8) : 0;
   const rx = c.lago ? c.lago[1] : Math.min(W * 0.16, 120, W - cx - prado);
   return { cx, cy, rx, ry: Math.max(9, H * (W >= 1100 ? 0.021 : 0.018)) };
 }
@@ -1574,7 +1577,7 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
   // del último yield puede intentar encenderse en la generación anterior.
   montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, quebrada: ladera.quebrada });
   instalarMoneda(host);
-  estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
+  estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, primera, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
   estado.franjaTren = hayVia ? { x: 0, y: via.via - 48 * via.k, w: via.tunel + 16 * via.k, h: 56 * via.k } : null;
   estado.sendero = elementosSendero(host, L);
   if (tocable) { banderas(host, campos, W, H); instalarCierre(); }
@@ -2351,9 +2354,41 @@ function banderas(host, campos, W, H) {
   tarjeta.className = 'm-tarjeta';
   tarjeta.id = 'm-tarjeta';
   tarjeta.setAttribute('role', 'group');
-  tarjeta.setAttribute('aria-labelledby', 'm-tarjeta-t');
   tarjeta.hidden = true;
-  tarjeta.innerHTML = '<div class="m-pet" aria-hidden="true"></div><b id="m-tarjeta-t"></b><p id="m-tarjeta-p"></p><p class="m-mensaje" id="m-mensaje" hidden></p><small class="m-mensaje-nota" id="m-mensaje-nota" hidden></small><button type="button" class="m-firmas" id="m-firmas" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-libro"/></svg><span class="m-firmas-t"><span class="m-firmas-k">Libro de cumbre</span><span class="m-firmas-r" id="m-firmas-r"></span></span></button><button type="button" class="m-tarjeta-escribir" id="m-escribir" hidden></button><button type="button" class="m-tarjeta-x">Cerrar</button>';
+  caja.replaceChildren(...botones, tarjeta);
+  abierta = null;
+}
+
+// Solo la primera visita crea el refugio y sus botones. Ninguna pieza
+// de su paisaje forma parte de la apertura normal de la montaña.
+function prepararTarjeta(tarjeta,caja) {
+  tarjeta.setAttribute('aria-labelledby','m-tarjeta-t');
+  tarjeta.setAttribute('aria-describedby','m-tarjeta-p');
+  tarjeta.innerHTML = `<div class="m-ruta">
+    <button type="button" id="m-bajar" class="m-salto-hito"></button>
+    <span id="m-puesto" aria-live="polite" aria-atomic="true"><strong></strong><span></span></span>
+    <button type="button" id="m-subir" class="m-salto-hito"></button>
+    <button type="button" class="m-tarjeta-x" aria-label="Cerrar campamento"><svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="m4 4 12 12M16 4 4 16"/></svg></button>
+  </div>
+  <div class="m-refugio" aria-hidden="true"><div class="m-cerro"></div><div class="m-pet"></div><div class="m-viajero"></div></div>
+  <b id="m-tarjeta-t"></b><p id="m-tarjeta-p"></p>
+  <button type="button" id="m-revivir" hidden><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 2 16 9 4 16Z"/></svg>Revivir la llegada</button>
+  <p class="m-mensaje" id="m-mensaje" hidden></p><small class="m-mensaje-nota" id="m-mensaje-nota" hidden></small><button type="button" class="m-firmas" id="m-firmas" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-libro"/></svg><span class="m-firmas-t"><span class="m-firmas-k">Libro de cumbre</span><span class="m-firmas-r" id="m-firmas-r"></span></span></button><button type="button" class="m-tarjeta-escribir" id="m-escribir" hidden></button>`;
+  for (const b of tarjeta.querySelectorAll('.m-salto-hito')) {
+    b.addEventListener('click',()=>{
+      const m = Number(b.dataset.hito);
+      if (!m || abierta===null) return;
+      abrirTarjeta(m);
+      (b.disabled ? tarjeta.querySelector(b.id==='m-subir'?'#m-bajar':'#m-subir') : b).focus({preventScroll:true});
+    });
+  }
+  tarjeta.querySelector('#m-revivir').addEventListener('click',()=>{
+    const m = abierta;
+    if (m===null || !estado.fechas[m] || estado.sats<m) return;
+    const desde = caja.querySelector(`.m-bandera[data-m="${m}"]`);
+    cerrarTarjeta();
+    document.dispatchEvent(new CustomEvent('libro:llegada',{detail:{fecha:estado.fechas[m],desde}}));
+  });
   tarjeta.querySelector('.m-tarjeta-x').addEventListener('click', () => cerrarTarjeta(true));
   // El dueño escribe o cambia el mensaje de la bandera: la montaña solo avisa (mensajes.js abre el cuadro).
   tarjeta.querySelector('#m-escribir').addEventListener('click', () => { if (abierta !== null) document.dispatchEvent(new CustomEvent('libro:mensaje', { detail: { hito: abierta } })); });
@@ -2362,8 +2397,6 @@ function banderas(host, campos, W, H) {
     if (abierta === null) return;
     document.dispatchEvent(new CustomEvent('libro:firmas', { detail: { hito: abierta, alcanzado: estado.sats >= abierta } }));
   });
-  caja.replaceChildren(...botones, tarjeta);
-  abierta = null;
 }
 
 function abrirTarjeta(m) {
@@ -2371,6 +2404,7 @@ function abrirTarjeta(m) {
   const campo = campos.find((x) => x.m === m);
   const tarjeta = caja?.querySelector('#m-tarjeta');
   if (!campo || !tarjeta) return;
+  if (!tarjeta.firstElementChild) prepararTarjeta(tarjeta,caja);
   const t = textoCampamento(m, sats, fechas[m] ?? null, campo.cima, estado.libro);
   tarjeta.querySelector('#m-tarjeta-t').textContent = t.titulo;
   tarjeta.querySelector('#m-tarjeta-p').textContent = t.texto;
@@ -2379,6 +2413,26 @@ function abrirTarjeta(m) {
   const fecha = fechas[m] ?? null, piedra = Boolean(t.alcanzado && fecha);
   tarjeta.querySelector('.m-pet').innerHTML = piedra ? petroglifo({ cifra: nombreHito(m), titulo: t.titulo, fecha: fechaLarga(fecha), cima: campo.cima }) : '';
   tarjeta.classList.toggle('con-piedra', piedra);
+  const {dibujo,izquierda,abajo} = refugioBandera(t.alcanzado,campo.cima,Math.min(1,Math.max(0,sats/m)));
+  tarjeta.querySelector('.m-cerro').innerHTML = dibujo;
+  const guia = tarjeta.querySelector('.m-viajero');
+  guia.innerHTML = pose(t.alcanzado?'celebra':'mochila',{tam:68,plantar:false});
+  guia.style.left = izquierda+'%';
+  guia.style.bottom = abajo+'%';
+  const puestos = campos.map(x=>x.m).sort((a,b)=>a-b);
+  const indice = puestos.indexOf(m);
+  const vecino = (id,hito,etiqueta)=>{
+    const b = tarjeta.querySelector(id);
+    b.disabled = !hito;
+    b.dataset.hito = hito || '';
+    b.textContent = hito ? nombreHito(hito) : '';
+    b.setAttribute('aria-label',hito ? etiqueta+nombreHito(hito) : 'Fin del recorrido');
+  };
+  vecino('#m-bajar',puestos[indice-1],'Bajar a ');
+  vecino('#m-subir',puestos[indice+1],'Subir a ');
+  tarjeta.querySelector('#m-puesto strong').textContent = nombreHito(m);
+  tarjeta.querySelector('#m-puesto span').textContent = `${indice+1} de ${puestos.length}`;
+  tarjeta.querySelector('#m-revivir').hidden = !(piedra && estado.primera && estado.primera<hoyISO());
   // El mensaje del dueño en esa bandera (15A): lo ven todos cuando el campamento ya se alcanzó; antes llega sellado (sin texto).
   const msg = (estado.mensajes ?? []).find((x) => x.hito === m);
   const pM = tarjeta.querySelector('#m-mensaje'), bE = tarjeta.querySelector('#m-escribir');
@@ -2393,18 +2447,17 @@ function abrirTarjeta(m) {
   bE.textContent = msg ? 'Cambiar el mensaje' : 'Escribir un mensaje';
   pintarFirmasTarjeta(m);
   tarjeta.style.setProperty('--cx', `${f1(campo.p.x)}px`);
-  const abajo = campo.p.y < H * 0.62;
-  tarjeta.style.top = abajo ? `${f1(campo.p.y + 18)}px` : 'auto';
-  tarjeta.style.bottom = abajo ? 'auto' : `${f1(H - campo.p.y + 46)}px`;
   tarjeta.hidden = false;
-  // La tarjeta (con la piedra, la cinta del mensaje y los botones del dueño) puede ser alta: si abajo no cabe sin tapar «Anotar compra»,
-  // se abre hacia arriba; y si tampoco cabe arriba, se queda donde más espacio hay.
-  if (abajo) {
-    const alto = tarjeta.getBoundingClientRect().height, limite = H - 76;
-    if (campo.p.y + 18 + alto > limite && campo.p.y - 46 - alto > 8) { tarjeta.style.top = 'auto'; tarjeta.style.bottom = `${f1(H - campo.p.y + 46)}px`; }
-  }
+  tarjeta.scrollTop = 0;
+  // Sin depender del zoom de entrada. Si la cita es larga el contenido
+  // se desliza dentro de la ficha, con la navegación siempre al alcance.
+  const alto = tarjeta.offsetHeight, limite = H - 102 - alto;
+  const bajo = campo.p.y + 18, sobre = campo.p.y - 46 - alto;
+  const y = bajo<=limite || sobre<8 ? bajo : sobre;
+  tarjeta.style.top = `${f1(Math.max(8,Math.min(y,limite)))}px`;
   caja.querySelectorAll('.m-bandera').forEach((b) => b.setAttribute('aria-expanded', String(Number(b.dataset.m) === m)));
   abierta = m;
+  if (caja.querySelector('.m-bandera:focus-visible')) tarjeta.querySelector('.m-tarjeta-x').focus({preventScroll:true});
 }
 
 /**
@@ -2432,7 +2485,11 @@ function cerrarTarjeta(devolverFoco = false) {
   const m = abierta;
   abierta = null;
   const tarjeta = caja.querySelector('#m-tarjeta');
-  if (tarjeta) tarjeta.hidden = true;
+  if (tarjeta) {
+    tarjeta.hidden = true;
+    // Los osos y el grabado pueden reunir un centenar de trazos.
+    for (const dibujo of tarjeta.querySelector('.m-refugio').children) dibujo.replaceChildren();
+  }
   caja.querySelectorAll('.m-bandera').forEach((b) => b.setAttribute('aria-expanded', 'false'));
   if (devolverFoco) caja.querySelector(`.m-bandera[data-m="${m}"]`)?.focus();
 }

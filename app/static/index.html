@@ -836,6 +836,11 @@
         <ul class="dh-anios" id="dh-anios" hidden></ul>
         <div class="dh-obra">
           <div class="dh-lienzo" id="dh-lienzo" role="img" aria-labelledby="dh-desc" tabindex="0"></div>
+          <button type="button" id="dh-taller" aria-haspopup="dialog" hidden>
+            <span id="dh-sello" aria-hidden="true"></span><span id="dh-invitar"></span>
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+          </button>
+          <span id="dh-aviso" role="status"></span>
         </div>
         <div class="dh-controles">
         <div id="dh-ruta" hidden>
@@ -854,6 +859,7 @@
           <button type="button" class="enlace dh-tocar" id="dh-tocar" hidden>Tocar este año</button>
           <div class="dh-pasos" id="dh-pasos" hidden><button type="button" class="dh-paso ant" id="dh-ant" aria-label="Nota anterior"></button><button type="button" class="dh-paso sig" id="dh-sig" aria-label="Nota siguiente"></button></div>
         </div>
+        <span class="sr" id="dh-reproduccion" role="status"></span>
         <p class="dh-detalle" id="dh-detalle" aria-live="polite" aria-atomic="true"></p>
         <div class="dh-acciones">
           <button type="button" class="enlace dh-ver" id="dh-ver" hidden>Ver estas compras</button>
