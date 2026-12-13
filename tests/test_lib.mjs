@@ -20,6 +20,30 @@ import { vuelo, trazado, trenDeLaSierra } from '../app/static/sierra.js';
 let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
 const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
+
+// 241 · El mismo año se lee como importe pagado o como sats recibidos.
+// Los retiros y los gastos no cuentan como compras de un mes.
+{
+  const libro = [
+    {id:1,fecha:'2025-12-31',sats:40000,monto:20,precio:50000},
+    {id:2,fecha:'2026-01-01',sats:30000,monto:12,precio:40000},
+    {id:3,fecha:'2026-03-31',sats:100000,monto:30,precio:30000,extra:1},
+    {id:4,fecha:'2026-12-02',sats:10,monto:.01,precio:100000},
+    {id:5,fecha:'2026-01-02',sats:20000,monto:19,precio:95000},
+    {id:6,fecha:'2026-04-05',sats:50001,monto:26,precio:51999,tipo:'venta'},
+  ];
+  const {anios}=resumen(libro,60000,'2026-12-12');
+  const a = anios[1];
+  eq(anios.map(a=>[a.anio,a.n,a.sats]),[['2025',1,40000],['2026',4,150010]],'241 · cada compra cuenta en su año');
+  eq(a.meses,[31,0,30,0,0,0,0,0,0,0,0,.01],'241 · incluso un centavo comprado se ve en la escala');
+  eq(a.satsMes,[50000,0,100000,0,0,0,0,0,0,0,0,10],'241 · en sats el máximo puede cambiar de mes');
+  eq(a.nMes,[2,0,1,0,0,0,0,0,0,0,0,1],'241 · una venta no enciende abril, una compra extra sí enciende marzo');
+  for (const a of anios) {
+    eq(a.satsMes.reduce((s,n)=>s+n,0),a.sats,'241 · la suma mensual en sats coincide con el año');
+    eq(a.nMes.reduce((s,n)=>s+n,0),a.n,'241 · el conteo mensual coincide con el año');
+  }
+}
+// 246 · Fin de la lectura
 // 134 · Cierres inclusivos en orden inverso, con importes repetidos, una
 // venta mayor que el acumulado de un mes y dos compras en el mismo día.
 {

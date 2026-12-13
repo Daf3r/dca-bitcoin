@@ -31,16 +31,71 @@ $('hitos').addEventListener('click', (e) => {
   const boton = e.target.closest('[data-explorar]');
   if (boton) abrirRuta(Number(boton.dataset.explorar));
 });
-// El libro puede tener muchos años. Crear los doce importes y sus controles
-// solo cuando se expande el año, también al restaurar el foco tras un repintado.
-function mesesDelAnio(a) {
-  const importes = a.meses.map((v, i) => {
-    const mes = `${a.anio}-${String(i+1).padStart(2,'0')}`;
-    const ir = v ? `<button type="button" data-periodo="${mes}" aria-label="Ver compras de ${MESES[i]} de ${a.anio} por ${usd(v)}">${usd(v)}</button>` : '—';
-    return `<div><dt>${MESES[i]}</dt><dd>${ir}</dd></div>`;
-  }).join('');
-  return `<dl aria-label="Dólares invertidos por mes">${importes}</dl>`;
+// 241 · El importe de una venta no es un aporte. Ambos ejes usan las
+// mismas compras y la misma escala para todos los años de cada unidad.
+let enSats = false;
+let ultimaSerie = '';
+const nCompras = n => `${entero(n)} ${n === 1 ? 'compra' : 'compras'}`;
+function importesMes(a, i) {
+  const dolares = usd(a.meses[i]), sats = `${entero(a.satsMes[i])} sats`;
+  return enSats ? [sats, dolares] : [dolares, sats];
 }
+
+// Los doce detalles y sus enlaces solo existen mientras se lee el año.
+function mesesDelAnio(a) {
+  const importes = a.nMes.map((n, i) => {
+    if (!n) return `<div><dt>${MESES[i]}</dt><dd>—</dd></div>`;
+    const mes = `${a.anio}-${String(i+1).padStart(2,'0')}`;
+    const [v, otro] = importesMes(a, i);
+    return `<div><dt>${MESES[i]}</dt><dd><button type="button" data-periodo="${mes}"><span class="sr">Ver ${nCompras(n)} de ${MESES[i]} de ${a.anio}, </span>${v} <small>${otro}</small></button></dd></div>`;
+  }).join('');
+  return `<dl aria-label="Compras por mes de ${a.anio}">${importes}</dl>`;
+}
+
+function pintarAnios() {
+  const anios = $('anios');
+  const mostrar = R.anios.reduce((t, a) => t + a.nMes.filter(Boolean).length, 0) >= 2;
+  $('rep-anios').hidden = !mostrar;
+  const serie = mostrar ? JSON.stringify([enSats, R.anios]) : '';
+  if (serie === ultimaSerie) return;
+  ultimaSerie = serie;
+  if (!mostrar) { anios.replaceChildren(); return; }
+  const valores = a => enSats ? a.satsMes : a.meses;
+  const meses = R.anios.flatMap(valores);
+  const maxMes = Math.max(...meses);
+  const unico = meses.indexOf(maxMes) === meses.lastIndexOf(maxMes);
+  const abiertos = new Set([...anios.querySelectorAll('details[open]')].map(d=>d.dataset.anio));
+  const mesActivo = anios.contains(document.activeElement) && document.activeElement.dataset.periodo;
+  const foco = anios.contains(document.activeElement) && document.activeElement.closest('details')?.dataset.anio;
+  $('an-usd').setAttribute('aria-pressed', String(!enSats));
+  $('an-sats').setAttribute('aria-pressed', String(enSats));
+  anios.innerHTML = [...R.anios].reverse().map(a => {
+    const abierto = abiertos.has(String(a.anio));
+    const [total, otra] = enSats ? [`${entero(a.sats)} sats`, usd(a.usd)] : [usd(a.usd), `${entero(a.sats)} sats`];
+    const tope = unico ? valores(a).indexOf(maxMes) : -1;
+    const destacado = tope >= 0 ? `<span class="sr">Máximo mensual del libro en ${MESES[tope]} de ${a.anio}, ${importesMes(a,tope)[0]}.</span>` : '';
+    const barras = valores(a).map((v,i) => {
+      const proporcion = maxMes ? v / maxMes : 0;
+      const clase = !a.nMes[i] ? 'an-vacio' : i === tope ? 'an-tope' : proporcion < .065 ? 'an-punto' : '';
+      const texto = a.nMes[i] ? importesMes(a,i).join(' · ') : 'Sin compras';
+      return `<i class="${clase}" data-h="${proporcion}" data-mes="${MESES[i].slice(0,3)}" title="${MESES[i]} · ${texto}">${clase === 'an-tope' ? '<span></span>' : ''}</i>`;
+    }).join('');
+    return `<div class="anio"><details data-anio="${a.anio}"${abierto?' open':''}>
+      <summary>
+        <span class="an-y"><span class="sr">Detalle mensual de </span>${a.anio}</span>
+        <span class="an-imp"><b>${total}</b><span>${otra} · ${nCompras(a.n)}</span>${destacado}</span>
+        <span class="an-barras" aria-hidden="true">
+          <svg viewBox="0 0 320 92" preserveAspectRatio="none"><use href="#an-sierra"/></svg>${barras}
+        </span>
+      </summary>
+      ${abierto ? mesesDelAnio(a) : ''}</details></div>`;
+  }).join('');
+  for (const i of anios.querySelectorAll('[data-h]')) i.style.setProperty('--an-alto', `${Number(i.dataset.h) * 100}%`);
+  if (foco) (mesActivo && anios.querySelector(`[data-periodo="${mesActivo}"]`) || anios.querySelector(`details[data-anio="${foco}"] summary`))?.focus({preventScroll:true});
+}
+
+$('an-usd').addEventListener('click', () => { enSats = false; pintarAnios(); });
+$('an-sats').addEventListener('click', () => { enSats = true; pintarAnios(); });
 
 $('anios').addEventListener('toggle', e => {
   const fila = e.target;
@@ -67,26 +122,7 @@ export function pintarReportes() {
     return `<li data-estado="${estado}"><b>${nombreMeta(h.m)}</b><span>${pegarHtml(detalle)}</span>${ruta}</li>`;
   }).join('');
 
-  // Con un solo mes de compras no hay nada que comparar todavía.
-  const mesesConCompra = R.anios.reduce((t, a) => t + a.meses.filter(Boolean).length, 0);
-  $('rep-anios').hidden = mesesConCompra < 2;
-  const maxMes = Math.max(...R.anios.flatMap((a) => a.meses));
-  const anios = $('anios');
-  // Una actualización del precio no cierra un año que se está leyendo.
-  const abiertos = new Set([...anios.querySelectorAll('details[open]')].map(d=>d.dataset.anio));
-  const mesActivo = anios.contains(document.activeElement) && document.activeElement.dataset.periodo;
-  const foco = anios.contains(document.activeElement) && document.activeElement.closest('details')?.dataset.anio;
-  anios.innerHTML = [...R.anios].reverse().map(a => {
-    const abierto = abiertos.has(String(a.anio));
-    return `<div class="anio"><b class="an-y">${a.anio}</b><div class="an-barras" aria-hidden="true">` +
-      a.meses.map((v,i)=>`<i class="${v?'':'vacio'}" data-h="${v / maxMes}" data-mes="${MESES[i][0]}" title="${MESES[i]} · ${usd(v)}"></i>`).join('') +
-      `</div><details data-anio="${a.anio}"${abierto?' open':''}>
-        <summary><span class="sr">Detalle mensual de ${a.anio}. </span><b>+${satsCorto(a.sats)}</b><span>${usd0(a.usd)} · ${a.n} ${a.n===1?'compra':'compras'}</span></summary>
-        ${abierto ? mesesDelAnio(a) : ''}</details></div>`;
-  }).join('');
-  if (foco) (mesActivo && anios.querySelector(`[data-periodo="${mesActivo}"]`) || anios.querySelector(`details[data-anio="${foco}"] summary`))?.focus({preventScroll:true});
-  $('anios').querySelectorAll('[data-h]').forEach((i) => { i.style.height = `${Math.max(Number(i.dataset.h) * 100, 6)}%`; });
-
+  pintarAnios();
   pintarConstancia(R, lb);
 
   // Cifras curiosas: pocas y bien elegidas.

@@ -877,7 +877,29 @@
     </article>
 
     <article class="rep rep-anios" id="rep-anios" aria-labelledby="t-anios" hidden data-p="graficos">
-      <h3 id="t-anios">Año por año</h3>
+      <div class="an-unidad">
+        <h3 id="t-anios">Año por año</h3>
+        <div role="group" aria-label="Unidad de las barras mensuales">
+          <button type="button" id="an-usd" aria-pressed="true">USD</button>
+          <button type="button" id="an-sats" aria-pressed="false">Sats</button>
+        </div>
+      </div>
+      <svg width="0" height="0" class="sr" aria-hidden="true">
+        <defs>
+          <g id="an-sierra">
+            <path fill="#355967" d="M0 58 32 34 52 44 73 38 95 46 130 26 145 35 161 28 217 57 260 37 276 40 320 21V92H0Z"/>
+            <path fill="#427380" d="m112 37 18-11 15 9-9-2-4 3-7-4Zm153 10 26-23 29 20v48H80L0 78V40L44 56 83 25 119 54 143 49 183 65 205 53 214 57 232 43Z"/>
+            <path fill="#90b6ba" d="m64 40 19-15 19 15-11-4 2 5-10-9-5 6-4-2Zm209 0 18-16 14 10-9-3 2 5-8-6-5 7-2-3Z"/>
+            <path fill="#285564" d="m83 25 36 29-6 11 5 6-41 3 12-18-8-1 6-13-4-10-5 6Zm208-1 29 20v48h-40l11-31-5-3 12-16-8-12Z"/>
+            <path fill="#1b4650" d="M0 47Q48 50 95 67T193 70Q263 44 320 55V92H0Z"/>
+            <path fill="#143644" d="M0 64Q107 88 171 76T320 45V92H0Z"/>
+            <path fill="#76b5be" d="m164 71 32 2-27 4 44 2-89 3 47-3-14-2 28-4Z"/>
+            <path fill="#0e2b36" d="M0 60 7 67 5 67 12 54 19 67 16 67 22 75 32 69 28 69 36 55 44 69 41 69 47 77 58 70 63 77 99 81 127 88 224 79 251 70 262 61 267 68 280 60 278 60 283 48 289 60 286 60 291 67 299 58 296 58 305 42 313 58 310 58 320 48V92H0Z"/>
+            <path stroke="#a3d4d1" stroke-linecap="round" opacity=".72" d="M15 17h.5M58 9h.5M31 27h.5M119 13h.5M150 19h.5M184 30h.5M250 14h.5M274 21h.5M310 10h.5"/>
+            <path fill="#ffe2a4" d="m97 11 1 3 3 1-3 1-1 3-1-3-3-1 3-1Zm110 8 1 2 2 1-2 1-1 2-1-2-2-1 2-1Z"/>
+          </g>
+        </defs>
+      </svg>
       <div id="anios"></div>
     </article>
   </div>

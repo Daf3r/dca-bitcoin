@@ -953,22 +953,62 @@ html[data-cielo="noche"] .cs-sombra { display:inline; }
   .hitos li:last-child::before { right: auto; width: 14px; }
   .hitos li::after { left: -2px; top: 6px; }
 }
-.anio { display: grid; grid-template-columns: 4rem minmax(0, 1fr); grid-template-areas: "y b" "t t"; gap: 6px 14px; align-items: end; padding: 14px 0; }
-.anio + .anio { border-top: 1px solid var(--s3); }
-.an-y { grid-area: y; font: 400 1.75rem/1 var(--serif); color: var(--naranja-txt); }
-.an-barras { grid-area: b; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; gap: 4px; height: 64px; }
-.an-barras i { display: block; min-height: 3px; border-radius: 5px 5px 2px 2px; background: linear-gradient(180deg, var(--naranja), color-mix(in srgb, var(--naranja) 58%, var(--fondo))); }
-.an-barras i.vacio { background: var(--s3); }
-.anio details { grid-area:t; margin:16px 0 -6px; }
-.anio summary { display:flex; align-items:center; min-height:48px; flex-wrap:wrap; gap:4px 6px; color:var(--txt2); font-size:.9rem; font-weight:510; cursor:pointer; list-style:none; }
+/* 241 · Las compras ocupan el primer plano. La sierra y las estrellas
+   quedan detrás del gráfico y nunca forman parte de la escala. */
+.rep-anios { container:anios / inline-size; }
+.an-unidad, .an-unidad [role=group] { display:flex; align-items:center; justify-content:space-between; gap:4px; }
+.an-unidad { flex-wrap:wrap; gap:8px 12px; }
+.an-unidad [role=group] { padding:3px; background:var(--s2); border-radius:16px; }
+.an-unidad button { color:var(--txt2); border:0; padding:6px 11px; min-width:44px; min-height:42px; border-radius:13px; font:680 .86rem/1 var(--sans); background:none; cursor:pointer; }
+.an-unidad button[aria-pressed=true] { background:var(--txt); color:var(--s1); }
+.anio { padding:16px 0; }
+.anio + .anio { border-top:1px solid var(--s3); }
+.anio summary { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px 8px; align-items:center; color:var(--txt2); cursor:pointer; list-style:none; border-radius:10px; }
 .anio summary::-webkit-details-marker { display:none; }
-.anio summary b { margin-right:auto; color:var(--txt); }
-.anio dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); gap:5px; margin:0 0 10px; font-size:.88rem; }
-.anio dl div { background:var(--s2); border-radius:10px; padding:8px 11px; }
+.anio summary::after { grid-area:1/3; }
+.an-y { font:460 1.75rem/1 var(--serif); color:var(--naranja-txt); }
+.an-imp { text-align:right; font-size:.8rem; line-height:1.4; text-wrap:balance; overflow-wrap:anywhere; }
+.an-imp b { display:block; color:var(--txt); font-size:1.07rem; line-height:1.4; font-weight:680; }
+.an-barras {
+  grid-column:1/-1; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); align-items:end; gap:clamp(2px,1cqi,9px);
+  isolation:isolate; position:relative; padding:20px 2.2% 7px; margin-bottom:1.34rem; height:100px; color:var(--txt2);
+  background:linear-gradient(180deg,#132939,#295a6a 54%,#488591); border-radius:13px;
+}
+.an-barras svg { position:absolute; inset:0; height:100%; width:100%; border-radius:inherit; z-index:-1; }
+.an-barras::before { content:""; position:absolute; top:10%; left:14%; width:12px; height:12px; border-radius:50%; box-shadow:-4px 3px 0 0 #ffe4a2; }
+.an-barras i { display:block; position:relative; justify-self:center; width:min(100%,34px); height:100%; }
+.an-barras i::before { content:""; position:absolute; bottom:0; width:100%; height:var(--an-alto); border-radius:4px 4px 2px 2px; background:linear-gradient(#ffd488,#ff973e 78%); box-shadow:0 0 0 1px #0a2c38a8; }
+.an-barras .an-vacio::before { height:3px; border-radius:3px; background:#87aeb5; }
+.an-barras .an-punto::before { width:6px; height:6px; left:calc(50% - 3px); border-radius:50%; background:#ffc260; }
+.an-barras .an-tope::before { box-shadow:inset 0 3px #fff0b9,0 0 0 1px #1e303390; }
+.an-barras .an-tope span { position:absolute; top:-14px; left:calc(50% - 4px); width:11px; height:14px; background:linear-gradient(90deg,#fff9d0 2px,#ffaf46 2px); clip-path:polygon(0 0,100% 0,78% 28%,100% 55%,17% 55%,17% 100%,0 100%); }
+.an-barras i.an-tope::after { font-weight:750; color:var(--naranja-txt); }
+.an-barras i::after { content:attr(data-mes); text-align:center; font:560 .72rem/1 var(--sans); position:absolute; left:50%; transform:translateX(-50%); top:calc(100% + 14px); }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-discreto]) .an-barras i:not(.an-vacio)::before { transform-origin:50% 100%; animation:an-crece .36s cubic-bezier(.2,.68,.32,1) both; }
+}
+@keyframes an-crece { from { transform:scaleY(.06); } }
+@container anios (max-width:21.5rem) {
+  .an-barras i::after { transform-origin:left center; transform:translateX(-1em) rotate(-48deg); top:calc(100% + 24px); }
+  .an-barras { margin-bottom:calc(1.2rem + 16px); }
+}
+@container anios (max-width:16rem) {
+  .an-imp { grid-area:2/1/3/-1; text-align:left; display:flex; flex-wrap:wrap; gap:0 7px; align-items:baseline; }
+  .an-barras { grid-row:3; }
+}
+@media (forced-colors:active) {
+  .an-unidad button[aria-pressed=true] { outline:2px solid Highlight; }
+  .an-barras { background:Canvas; }
+  .an-barras svg { display:none; }
+  .an-barras i::before { background:CanvasText; forced-color-adjust:none; }
+  .an-barras .an-vacio::before { background:GrayText; }
+}
+.anio dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); gap:6px; margin:16px 0 2px; font-size:.88rem; }
+.anio dl div { display:flex; flex-direction:column; justify-content:center; border-radius:10px; padding:8px 11px; }
+.anio dl div:not(:has(button)) { flex-direction:row; justify-content:space-between; align-items:center; gap:2px; padding-block:4px; }
 .anio dt { color:var(--txt2); }
-.anio dd { font-weight:680; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
-.an-barras i { position:relative; }
-.an-barras i::after { content:attr(data-mes); text-align:center; line-height:1; font:580 .72rem/1 var(--sans); position:absolute; left:50%; transform:translateX(-50%); top:calc(100% + 5px); color:var(--txt2); }
+.anio dd { font-weight:680; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; color:var(--txt2); }
+.anio dd small { display:block; color:var(--txt2); font-size:.84rem; font-weight:510; }
 
 /* El área de toque incluye el espacio entre huellas. Las patas se dibujan
    con un solo elemento por semana, incluso cuando se ve el año completo. */

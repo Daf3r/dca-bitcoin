@@ -715,8 +715,13 @@ export function resumen(compras, precio, hoy = hoyISO()) {
   const anios = new Map();
   for (const c of comprasItems) {
     const y = c.fecha.slice(0, 4);
-    const a = anios.get(y) ?? { anio: y, usd: 0, sats: 0, n: 0, meses: Array(12).fill(0) };
-    a.usd += c.monto; a.sats += c.sats; a.n++; a.meses[Number(c.fecha.slice(5, 7)) - 1] += c.monto;
+    const a = anios.get(y) ?? {
+      anio: y, usd: 0, sats: 0, n: 0, meses: Array(12).fill(0),
+      satsMes: Array(12).fill(0), nMes: Array(12).fill(0),
+    };
+    const mes = Number(c.fecha.slice(5, 7)) - 1;
+    a.usd += c.monto; a.sats += c.sats; a.n++;
+    a.meses[mes] += c.monto; a.satsMes[mes] += c.sats; a.nMes[mes]++;
     anios.set(y, a);
   }
 
