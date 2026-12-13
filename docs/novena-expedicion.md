@@ -9,7 +9,7 @@ La rama `rediseno/novena-expedicion` parte de la [octava expedición](octava-exp
 | 185 | Hecho | Dar a cada cronista su gesto y oficio. Visitar a Reed Richards y Victor von Doom desde el valle y desde Historia. Activar y quitar el cielo de Doomsday sin cambiar la hora ni las metas. Los retratos completos solo se descargan al abrir las estampas. |
 | 180 | Hecho | Vista previa privada del certificado. Imprimir una hoja en A4 y carta con opción de omitir nombres y cantidades. |
 | 181 | Hecho | Recorrer los sellos por trimestre, abrir un comprobante y conservar la semana al volver. |
-| 182 | Pendiente | Consultar el archivo del Diario por fechas con registros, sin fabricar noticias ni cotizaciones. |
+| 182 | Hecho | Consultar el archivo del Diario por fechas con registros, sin fabricar noticias ni cotizaciones. |
 | 190 | Pendiente | Organizar las medallas por colección, con fecha y acceso al reverso de las ganadas. |
 | 191 | Pendiente | Visitar el álbum de la familia sin exportar nombres, iniciales ni cifras. |
 | 164 | Pendiente | Desde la bandera, comparar la estación de la llegada con la de hoy, distinguiendo el paisaje ilustrado de los datos del libro. |
@@ -52,6 +52,12 @@ Cada visita comienza sin permisos marcados. Imprimir con el teclado desde el ori
 En Historia, abre **Línea → Pasaporte de semanas**. La vista inicial conserva los 24 sellos más recientes. El selector salta a trimestres con compras. Cada sello abre una postal con las compras de esa semana y sus comprobantes. Escape vuelve primero a la compra y después al sello, dentro del mismo trimestre.
 
 La primera compra de la semana determina el trimestre. Una semana que cruza de año conserva un único sello. Las ventas quedan fuera. `node tests/novena_pasaporte.mjs` cubre ese límite, la paginación, el teclado y el acceso de lectura a 320, 390 y 1180 px.
+
+### 182 · Archivo del Diario
+
+En Resumen, abre el Diario y toca **Archivo**. Solo aparecen meses y días con compras o salidas. La ficha se reconstruye desde los movimientos en orden y muestra las entradas, salidas y el saldo de cierre. Si ese día se llegó por primera vez a una etapa, figura en el titular. La ilustración representa la altitud de cierre. La ficha no conserva copias de los movimientos al cerrar.
+
+`node tests/novena_archivo.mjs` cubre una venta después de una primera llegada, días sin operaciones, exclusión de fechas futuras y tres tamaños de pantalla con regreso al Diario de hoy.
 
 ## Ideas para la siguiente salida
 

@@ -400,7 +400,14 @@
     <h2 class="dia-titular" id="t-diario"></h2>
     <p class="dia-sub" id="dia-sub"></p>
     <!-- «Escuchar» (campamento 19): el Diario leído con la voz del propio aparato. Solo sale si el aparato tiene una voz en español suya (diario.js). -->
+    <div class="dia-mandos">
     <button type="button" class="dia-oir" id="dia-oir" aria-pressed="false" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bocina"/></svg><span>Escuchar el Diario</span></button>
+    <button type="button" class="dia-oir" id="dia-archivo" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 4h20v5H2zM4 9v11h16V9M9 13h6"/>
+      </svg>Archivo
+    </button>
+    </div>
     <!-- En el teléfono el Diario sale en portada (titular y una línea) y este botón lo abre entero; en tablet y escritorio va siempre abierto (campamento 17). -->
     <button type="button" class="dia-abrir" id="dia-abrir" aria-expanded="false" aria-controls="dia-grabado dia-cols"><b id="dia-abrir-t">Leer el Diario de hoy</b><span id="dia-abrir-d"></span></button>
     <div class="dia-grabado" id="dia-grabado" role="img" aria-label=""></div>
@@ -1892,6 +1899,29 @@
     </button>
     <button type="button" id="retratos-volver" hidden>Ver las dos</button>
   </div>
+</dialog>
+
+<dialog id="d-archivo" aria-labelledby="ar-t">
+  <header>
+    <div><span>El Diario del Libro</span><h2 id="ar-t">Archivo del valle</h2></div>
+    <button type="button" id="ar-cerrar" autofocus aria-label="Cerrar el archivo">
+      <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+    </button>
+  </header>
+  <div class="dh-pasos">
+    <button type="button" id="ar-antes" class="dh-paso ant" aria-label="Mes anterior con movimientos"></button>
+    <select id="ar-mes" aria-label="Mes del archivo"></select>
+    <button type="button" id="ar-despues" class="dh-paso sig" aria-label="Mes siguiente con movimientos"></button>
+  </div>
+  <div role="group" aria-label="Días con movimientos" id="ar-dias"></div>
+  <article aria-live="polite" aria-atomic="true">
+    <div id="ar-grabado" aria-hidden="true"></div>
+    <div id="ar-ficha">
+      <time id="ar-fecha"></time>
+      <h3 id="ar-titular"></h3>
+      <dl id="ar-datos"></dl>
+    </div>
+  </article>
 </dialog>
 
 <dialog id="d-semana" aria-labelledby="pas-fecha">

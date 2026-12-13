@@ -2337,6 +2337,24 @@ export function diario(R, hoy = hoyISO()) {
     talDia: tal ? { ...tal, texto: textoTalDia(tal) } : null, clasificados, pronostico, clima,
     altitud: altitud(R.sats, esc), sats: R.sats, valor: R.valor ?? null };
 }
+/** Una hoja por día anotado, a partir del libro en orden. El saldo al cierre
+ * puede ser inferior al hito si hubo otra operación esa misma tarde. */
+export function archivoDiario(items, hoy = hoyISO()) {
+  const dias = [];
+  const hitos = new Map(primerasLlegadas(items).map(d => [d.fecha, etapaDestacada(d.etapas)]));
+  for (const c of items) {
+    if (c.fecha > hoy) continue;
+    let d = dias.at(-1);
+    if (!d || d.fecha !== c.fecha) {
+      d = { fecha: c.fecha, cierre: 0, entradas: 0, salidas: 0, hito: hitos.get(c.fecha) ?? null };
+      dias.push(d);
+    }
+    if (c.tipo === 'venta') d.salidas += c.sats;
+    else d.entradas += c.sats;
+    d.cierre = c.satsAcum;
+  }
+  return dias.reverse();
+}
 export const textoDiario = (d) => `El Diario del Libro, edición del ${d.edicion}. ${d.titular}. ${d.sub}`;
 
 // ---------------------------------------------------------------------------------------------

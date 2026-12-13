@@ -10282,3 +10282,47 @@ html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { d
   #pas-periodo { grid-row:1; grid-column:1/-1; min-height:48px; width:100%; }
   #pas-nav button { width:100%; }
 }
+
+/* 182 · La hemeroteca toma los tonos del papel debajo de la cabecera. */
+.dia-mandos { display:flex; gap:0 8px; grid-column:1/-1; flex-wrap:wrap; }
+@media(max-width:699px) { .diario:not([data-abierto]) #dia-archivo { display:none; } }
+#d-archivo { width:min(46rem,94vw); padding:clamp(14px,3vw,26px); }
+#d-archivo header { display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:3px double var(--s3); padding-bottom:12px; }
+#d-archivo header span,#ar-fecha { font-weight:710; font-size:.78rem; letter-spacing:.08em; color:var(--naranja-txt); text-transform:uppercase; }
+#ar-t { font:610 clamp(1.4rem,4vw,2rem)/1.15 var(--serif); margin:4px 0 0; }
+#ar-cerrar,#ar-dias button {
+  flex:none; display:grid; place-items:center; width:46px; height:46px;
+  border-radius:50%; background:var(--s2); color:var(--txt); font:650 1rem var(--sans);
+  border:1px solid var(--s3); padding:0; cursor:pointer;
+}
+#d-archivo .dh-pasos { margin:14px 0 10px; }
+#d-archivo .dh-paso { flex:none; }
+#ar-mes {
+  min-width:0; flex:1; border:0; border-radius:14px; background:var(--s2); color:var(--txt);
+  text-align:center; font:600 1.1rem var(--serif); cursor:pointer; padding:0 4px;
+}
+#ar-dias { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin-bottom:16px; }
+#ar-dias button[aria-pressed=true] { background:var(--naranja); color:var(--naranja-osc); }
+#ar-dias button:hover,#ar-cerrar:hover { border-color:var(--naranja); }
+#d-archivo article {
+  background:#fff3d8; color:#142f3a; display:grid; grid-template-columns:1fr 1fr; align-items:center;
+  border:1px solid #d4b176; border-radius:16px; overflow:hidden; position:relative;
+}
+#ar-grabado { align-self:stretch; overflow:hidden; position:relative; min-height:190px; }
+#ar-grabado svg { position:absolute; inset:0; height:100%; width:100%; display:block; }
+#ar-ficha { padding:clamp(12px,2vw,22px); }
+#ar-fecha { color:#934018; letter-spacing:.05em; }
+#ar-titular { margin:8px 0 14px; font:650 clamp(1.3rem,3vw,1.8rem)/1.07 var(--serif); text-wrap:pretty; }
+#ar-datos { display:grid; grid-template-columns:auto 1fr; margin:0; gap:6px; font-size:.96rem; }
+#ar-datos dd { font-variant-numeric:tabular-nums; font-weight:670; text-align:right; margin:0; overflow-wrap:anywhere; }
+#ar-datos :nth-last-child(-n+2) { padding-top:8px; border-top:1px solid #c09e66; }
+@media(max-width:670px) {
+  #d-archivo article { grid-template-columns:minmax(0,1fr); }
+  #ar-grabado { aspect-ratio:320/204; min-height:0; width:100%; }
+  #ar-mes { font-size:.94rem; }
+}
+@media(max-width:380px) {
+  #d-archivo .dh-pasos { display:grid; grid-template-columns:1fr 1fr; }
+  #d-archivo .dh-paso { width:100%; }
+  #ar-mes { grid-area:1/1/2/3; min-height:46px; }
+}
