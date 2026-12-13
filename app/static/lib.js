@@ -3650,6 +3650,14 @@ export function fechaAprox(ts, ahora, faltan) {
   const f = new Date((t - 6 * 3600) * 1000); // el mes de El Salvador (UTC−6, sin horario de verano)
   return `aprox. ${MESES_L[f.getUTCMonth()]} de ${f.getUTCFullYear()}`;
 }
+/** Marcas de los bloques en la ventana de la red, conservando el orden de altura.
+ * @param {Array<number> | null | undefined} hora
+ * @param {number} ahora
+ */
+export function horasDeBloques(hora, ahora) {
+  if (!Array.isArray(hora) || !Number.isFinite(ahora)) return [];
+  return hora.filter((t) => Number.isFinite(t) && t >= ahora - 3600 && t <= ahora + 7200);
+}
 /**
  * Dónde va cada bloque de «la última hora» en su regla: `x` de 0 (hace 1 h) a 1 (ahora), del más alto al más bajo; `ultimo` el primero (el
  * de bronce). Una hora adelantada (hasta 2 h: lo que la red admite) va en «ahora»; lo de más de una hora atrás, fuera. Nunca NaN.
@@ -3658,8 +3666,7 @@ export function fechaAprox(ts, ahora, faltan) {
  * @returns {Array<{ x: number, ultimo: boolean }>}
  */
 export function puntosUltimaHora(hora, ahora) {
-  if (!Array.isArray(hora) || !Number.isFinite(ahora)) return [];
-  return hora.filter((t) => Number.isFinite(t) && t >= ahora - 3600 && t <= ahora + 7200)
+  return horasDeBloques(hora, ahora)
     .map((t, i) => ({ x: Math.round(Math.min(1, Math.max(0, 1 - (ahora - t) / 3600)) * 10_000) / 10_000, ultimo: i === 0 }));
 }
 /** «8 bloques en la última hora», «1 bloque…», «Ningún bloque en la última hora». */

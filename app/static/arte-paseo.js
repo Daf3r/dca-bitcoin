@@ -144,9 +144,14 @@ function trenDePlaza(carga, lluvia) {
     milpa: '<path fill="#207453" d="M4 16 1 4l9 5 5-9 6 9 10-4-3 13Z"/><path fill="#ffd15e" d="M9 15Q3-1 9 5L13 15ZM19 15Q22-1 26 4L23 15Z"/>',
     regalos:'<path fill="#1b6852" d="M1 16 8 7H5L12-2 18 7H15L22 16Z"/><path fill="#f36c44" d="M17 5h12v13H17Z"/><path fill="#ffe68c" d="M22 5h2v13h-2ZM17 9h12v2H17ZM10 1l2-4 2 4Z"/>'
   };
-  const pasajero = (x, pelo) => `<g transform="translate(${x} 18)">
-    <path fill="${pelo}" d="M-4 5q-3-2-1-6-3-5 2-4Q0-6 2-5q5-1 3 4 2 4-1 6Z"/>
-    <path fill="#432928" d="M-3-1h1.5V1H-3Zm4 0h1.5V1H1Zm-2 3h2L0 4Z"/>
+  const pasajero = (x, pelo, papel) => `<g transform="translate(${x} 18)">
+    <g class="pu-viajero pu-${papel}">
+      <path fill="${pelo}" d="M-4 5q-3-2-1-6-3-5 2-4Q0-6 2-5q5-1 3 4 2 4-1 6Z"/>
+      <path fill="#ffdfb2" d="M-3.6 4a3.6 3.6 0 0 1 7.2 0Z"/>
+      <path fill="#432928" d="M-3-1h1.5V1H-3Zm4.5 0H3V1H1.5ZM-1.3 2h2.6L0 4Z"/>
+      ${papel==='maquinista' ? '<path fill="#23618a" d="M-5-3Q-6-8 0-8T5-3Z"/><path fill="#ffd671" d="M-5-4H6V-3H-5Z"/>' : ''}
+    </g>
+    ${papel==='ventana' ? `<g class="pu-manita"><path fill="${pelo}" stroke="#844029" stroke-width=".6" d="M3 5Q2-2 6-1T6 5Z"/><circle fill="#f29c80" cx="5.6" cy="1.8" r="1.1"/></g>` : ''}
   </g>`;
   return `<g class="pu-linea" data-carga="${carga}">
     <path stroke="#72533b" stroke-width="1.6" d="M0 159H400"/>
@@ -159,7 +164,7 @@ function trenDePlaza(carga, lluvia) {
       <path fill="#0c7773" d="M37 9H80V26H37ZM100 16H113V29H100Z"/>
       <path fill="#ffd584" d="M36 9H81V11H36ZM36 23H81V25H36ZM83 23H114V25H83Z"/>
       <path fill="#233944" d="M35 9V6Q58 2 82 6V9ZM81 8V4H103V8ZM104 16V9H102V6H112V9H110V16ZM100 28H114L118 33H100ZM40 12H52V23H40ZM54 12H66V23H54ZM68 12H78V23H68ZM86 10H98V22H86Z"/>
-      ${pasajero(46,'#fff1d8')}${pasajero(60,'#db8a5d')}${pasajero(92,'#fff0cd')}
+      ${pasajero(46,'#fff1d8','ventana')}${pasajero(60,'#db8a5d','vecino')}${pasajero(92,'#fff0cd','maquinista')}
       <path fill="#ffeaaa" d="M112 17h4v5h-4Z"/>
       <path fill="#ffedac" opacity=".78" d="M107 4Q94-3 90 0 83-6 75-4 82-16 92-7 106-8 107 4Z"/>
       ${[8,25,43,74,89,106].map(x=>`<circle fill="#1b3240" stroke="#fed384" stroke-width="1.5" cx="${x}" cy="32" r="4"/>`).join('')}

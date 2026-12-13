@@ -7,12 +7,11 @@ export function textoCola(q) {
   if (!q.total || !q.bloques.length) return 'No hay nada esperando ahora: el próximo bloque saldrá casi vacío.';
   const b = q.bloques[0], cuantos = q.total === 1 ? 'un bloque' : `unos ${entero(q.total)} bloques`;
   const va = b.lleno >= 0.97 ? 'va lleno' : `va al ${Math.round(b.lleno * 100)} %`;
-  return `En la cola hay para ${cuantos}. El próximo ${va}, con ${entero(b.tx)} ${b.tx === 1 ? 'transacción' : 'transacciones'}; debajo de cada cubo, su comisión mediana.`;
+  return `En la cola hay para ${cuantos}. El próximo ${va}, con ${entero(b.tx)} ${b.tx === 1 ? 'transacción' : 'transacciones'}; debajo de cada vagón, su comisión mediana.`;
 }
 // Informa y no opina: ningún adjetivo ni color sobre las comisiones o el ritmo; las fechas, siempre «aprox.».
-import { osito } from './arte-osos-poses.js';
 import { $, S, api, vozLibro } from './estado.js';
-import { ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, latidoUltimaHora, lineaHoyRed, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
+import { ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, horasDeBloques, latidoUltimaHora, lineaHoyRed, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
 import { nivelEfectos } from './movimiento.js';
 import { caminoDeBloques, farolitos, luzDelArco, toqueBloque } from './arte-fiesta.js';
 import { ponerFarolHito, sitiosFiesta } from './montana.js';
@@ -105,6 +104,85 @@ export function pintarRed() {
   pintarTV();
 }
 let tarjetaPendiente = false;
+let andenPreparado = false, ilustrando = false;
+let dibujarPuente, puntos = [];
+function actualizarPuente() {
+  const svg = $('red-hora');
+  if (dibujarPuente) {
+    svg.innerHTML = dibujarPuente(puntos, latidoUltimaHora(puntos,324,12));
+    return;
+  }
+  // Incluso sin el módulo ilustrado, queda una escala con sus marcas y el detalle por hora.
+  svg.replaceChildren(svgEl('path', {d:'M18 49H342',stroke:'currentColor'}),
+    ...puntos.map(p => svgEl('use', {href:'#red-cubo',class:p.ultimo?'rh-ultimo':'',x:10+324*p.x,y:29,width:16,height:18})));
+}
+
+function mostrarMarcas(marcas) {
+  $('red-marcas').textContent = marcas.length
+    ? 'Hora local de cada bloque, de mayor a menor altura. El número sobre un vagón indica cuántos lleva.'
+    : 'No hay bloques en este tramo.';
+  $('red-times').replaceChildren(...marcas.map(ts => {
+    const d = new Date(ts * 1000);
+    const item = document.createElement('li'), tiempo = document.createElement('time');
+    tiempo.dateTime = d.toISOString();
+    tiempo.textContent = [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
+    item.append(tiempo);
+    return item;
+  }));
+}
+
+// 216 · Una sola conexión con el reloj de la escena. El dibujo viaja aparte y el
+// aro y la lectura del nodo siguen disponibles si no se puede descargar el arte.
+function prepararAnden(sec) {
+  if (!andenPreparado) {
+    andenPreparado = true;
+    $('red-ciclos').open = matchMedia('(min-width:720px)').matches;
+    $('red-vb').addEventListener('input', calcularCoste);
+    if ('IntersectionObserver' in window) {
+      let enVista = false;
+      const mostrar = () => sec.toggleAttribute('data-anden', enVista && !document.hidden);
+      new IntersectionObserver(([e]) => { enVista = e.isIntersecting; mostrar(); }).observe(sec);
+      document.addEventListener('visibilitychange', mostrar);
+    }
+  }
+  const h = window.libroCielo?.hora?.() ?? 12;
+  sec.dataset.luz = h < 5 || h >= 19 ? 'noche' : h < 7 || h >= 17 ? 'ocre' : 'dia';
+  if (ilustrando || $('red-motor').hasChildNodes()) return;
+  ilustrando = true;
+  const url = new URL('./arte-red.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  import(url.href).then(({sierra,locomotora,viaducto}) => {
+    dibujarPuente = viaducto;
+    actualizarPuente();
+    $('red-sierra').innerHTML = sierra;
+    $('red-motor').innerHTML = locomotora;
+  }).catch(() => { ilustrando = false; });
+}
+
+// El tamaño virtual solo se usa aquí. No presupone cuántas entradas tiene el monedero.
+let ultimoCalculo;
+function calcularCoste() {
+  const campo = $('red-vb'), salida = $('red-total'), c = S.red?.comisiones;
+  const texto = campo.value.trim(), vb = Number(texto);
+  // Evitar que el lector anuncie el mismo importe en cada refresco de la hora.
+  const clave = JSON.stringify([texto,c?.pronto,c?.media,c?.hora]);
+  if (clave === ultimoCalculo) return;
+  ultimoCalculo = clave;
+  salida.replaceChildren();
+  campo.removeAttribute('aria-invalid');
+  if (!texto || !c) return;
+  if (!/^\d+$/.test(texto) || vb < 1 || vb > 1000000) {
+    campo.setAttribute('aria-invalid', 'true');
+    salida.textContent = 'Escribe un número entero de 1 a 1,000,000 vB.';
+    return;
+  }
+  for (const [k, plazo] of [['pronto','Próximo bloque'],['media','Unos 30 min'],['hora','1 h o más']]) {
+    const fila = document.createElement('span'), coste = document.createElement('b');
+    coste.textContent = entero(Math.ceil(Number((vb * c[k]).toFixed(8)))) + ' sats';
+    fila.append(plazo, coste);
+    salida.append(fila);
+  }
+}
 function pintarTarjeta() {
   const r = S.red, sec = $('red'), vac = $('red-vacia');
   if (!sec || !vac) return;
@@ -130,15 +208,12 @@ function pintarTarjeta() {
   // arma al abrir «Gráficos» (`libro:pestana`) con lo último que llegó.
   if (!graficosVisible()) { tarjetaPendiente = true; return; }
   tarjetaPendiente = false;
-  // Crear al visitar Gráficos. Una actualización del nodo respeta la elección del lector.
-  if (!$('red-farol').hasChildNodes()) {
-    $('red-farol').innerHTML = osito('farolero', {tam:53}).svg;
-    $('red-ciclos').open = matchMedia('(min-width:720px)').matches;
-  }
+  prepararAnden(sec);
   const ahora = ahoraRed(), b = r.bloque;
   const llega = alturaPintada && b.altura > alturaPintada;
   alturaPintada = b.altura;
   $('red-v').textContent = entero(b.altura);
+  $('red-v').toggleAttribute('data-largo', b.altura >= 1000000);
   const hace = b.ts ? haceRato(ahora - b.ts) : '';
   $('red-t').textContent = hace ? `llegó ${hace}` : '';
   $('red-t').hidden = !hace;
@@ -154,45 +229,32 @@ function pintarTarjeta() {
   $('red-estado').textContent = r.estado === 'al-dia' ? 'al día' : r.estado === 'cargando' ? 'poniéndose al día' : 'último dato';
   $('red-estado').dataset.estado = r.estado;
   $('red-estado').hidden = false;
-  // La última hora: una regla de 60 minutos y un bloque de piedra por cada bloque, en el minuto en que llegó; el último, de bronce.
-  const pts = puntosUltimaHora(r.hora, ahora);
+  // En el puente, los vagones agrupan los bloques vecinos. Las muescas y
+  // el horario conservan las marcas del nodo, que pueden venir adelantadas.
   $('red-ultima').hidden = !Array.isArray(r.hora);
   if (Array.isArray(r.hora)) {
-    const svg = $('red-hora');
-    const hijos = [svgEl('line', { class: 'rh-suelo', x1: '0', y1: 34, x2: '100%', y2: 34 })];
-    // (Pulido del nodo) El pulso: una línea de latidos bajo la regla, con un pico en el minuto de cada bloque (un <svg> anidado que se
-    // estira a lo ancho: el trazo no se deforma, `vector-effect`), y un punto vivo en el último latido.
-    const lat = svgEl('svg', { class: 'rh-latido', x: 0, y: 46, width: '100%', height: 18, viewBox: '0 0 1000 18', preserveAspectRatio: 'none' });
-    lat.append(svgEl('path', { d: latidoUltimaHora(pts) }));
-    hijos.push(lat);
-    if (pts[0]) hijos.push(svgEl('circle', { class: 'rh-vivo', cx: `${(pts[0].x * 100).toFixed(2)}%`, cy: 47, r: 3 }));
-    const marcas = svgEl('g', { class: 'rh-marcas' });
-    for (let i = 0; i <= 6; i++) marcas.append(svgEl('line', { x1: `${(i / 6) * 100}%`, y1: 34, x2: `${(i / 6) * 100}%`, y2: i % 6 ? 39 : 42 }));
-    hijos.push(marcas);
-    const cubos = svgEl('g', { class: 'rh-bloques' });
-    for (const p of pts.slice(1).reverse()) cubos.append(svgEl('use', { href: '#red-cubo', x: `${(p.x * 100).toFixed(2)}%`, y: 15, width: 16, height: 18, transform: 'translate(-8 0)' }));
-    hijos.push(cubos);
-    if (pts[0]) {
-      const x = `${(pts[0].x * 100).toFixed(2)}%`;
-      hijos.push(svgEl('ellipse', { class: 'rh-halo', cx: x, cy: 33, rx: 15, ry: 4.5 }), svgEl('use', { class: 'rh-ultimo', href: '#red-cubo', x, y: 10, width: 20, height: 22.5, transform: 'translate(-10 0)' }));
-    }
-    svg.replaceChildren(...hijos);
+    const svg = $('red-hora'), pts = puntosUltimaHora(r.hora, ahora);
+    puntos = pts;
+    actualizarPuente();
+    mostrarMarcas(horasDeBloques(r.hora, ahora));
     svg.setAttribute('aria-label', pts.length ? `En la última hora ${pts.length === 1 ? 'llegó 1 bloque' : `llegaron ${entero(pts.length)} bloques`}; el último, ${hace || 'hace un momento'}.` : 'En la última hora no llegó ningún bloque.');
     $('red-n').textContent = textoUltimaHora(pts.length);
   }
   // Las comisiones: tres fichas iguales (ninguna destaca).
   const c = r.comisiones;
-  $('red-com').hidden = !c;
+  $('red-com').hidden = !c && !r.cola;
+  $('red-tarifas').hidden = !c;
+  calcularCoste();
   if (c) {
     const tope = Math.max(c.pronto, c.media, c.hora);
     for (const [i, k] of ['pronto', 'media', 'hora'].entries()) {
       $(`red-c${i}`).textContent = textoComision(c[k]);
-      $(`red-c${i}`).nextElementSibling.style.setProperty('--f', (Math.max(0.12, c[k] / tope)).toFixed(3)); // la vara, a escala con las otras
+      $(`red-c${i}`).nextElementSibling.style.setProperty('--f', (Math.max(0.12, c[k] / (tope || 1))).toFixed(3)); // la vara, a escala con las otras
     }
     // La escala, dicha: cuánto es la vara entera (sin ella, las varas serían adorno).
     $('red-escala').textContent = `Las varas van a escala: la entera son ${textoComision(tope)} sat/vB.`;
   }
-  // (Campamento 69, ideas 55 y 59) Lo que espera: un cubo por cada bloque que el nodo ya tiene armado (hasta cuatro), lleno hasta donde
+  // (Campamento 69, ideas 55 y 59) Lo que espera: un vagón por cada bloque que el nodo ya tiene armado (hasta cuatro), lleno hasta donde
   // va, con su comisión mediana debajo; y, dicho en una frase, cuántos bloques hay en la cola. Solo informa: ni «caro» ni «barato».
   const q = r.cola;
   $('red-cola').hidden = !q;
@@ -255,7 +317,7 @@ function pintarTarjeta() {
     const [antes, negrita, despues] = lineaHoyRed(raro);
     $('red-hoy-t').replaceChildren(antes, Object.assign(document.createElement('b'), { textContent: negrita }), despues);
   }
-  sec.classList.toggle('sin-com', !c);
+  sec.classList.toggle('sin-com', !c && !r.cola);
   // Un bloque que llega con la tarjeta a la vista: la campana del emblema se mece y el bloque de bronce cae en su sitio (una vez).
   if (llega && nivelEfectos() !== 'ninguno') {
     const caja = sec.getBoundingClientRect();

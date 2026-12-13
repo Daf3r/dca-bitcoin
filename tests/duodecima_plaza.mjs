@@ -21,6 +21,19 @@ try {
       const tren=plaza.locator('.pu-vagon');
       const repeticiones=await tren.evaluate(v=>v.getAnimations().map(a=>a.effect.getTiming().iterations));
       assert.deepEqual(repeticiones,width===320?[]:[1]);
+      // 217 · El tren frena, un viajero levanta la pata y la familia responde.
+      const gestos=()=>plaza.evaluate(e=>e.getAnimations({subtree:true})
+        .filter(a=>['pu-asoma','pu-responde','pu-saludo'].includes(a.animationName))
+        .map(a=>[a.animationName,a.effect.getTiming().delay,a.effect.getTiming().iterations]));
+      const intercambio=await gestos();
+      assert.equal(await tren.locator('.pu-viajero').count(),3);
+      if(width===320)assert.deepEqual(intercambio,[]);
+      else{
+        assert.equal(intercambio.filter(([n])=>n==='pu-asoma').length,3);
+        assert.equal(intercambio.filter(([n])=>n==='pu-responde').length,3);
+        assert.equal(intercambio.filter(([n])=>n==='pu-saludo').length,1);
+        assert.ok(intercambio.every(([,ms,veces])=>ms>=2800 && ms<=4500 && veces===1));
+      }
       await tren.evaluate(v=>Promise.allSettled(v.getAnimations().map(a=>a.finished)));
       await foto(carga);
       await p.click('#pu-luces');
@@ -50,6 +63,8 @@ try {
         await p.waitForSelector('.pu-estacion');
         await tren.evaluate(v=>Promise.allSettled(v.getAnimations().map(a=>a.finished)));
         await foto('lluvia');
+        await p.emulateMedia({reducedMotion:'reduce'});
+        assert.deepEqual(await gestos(),[]);
       }
       await p.click('#pu-despues');
       assert.equal(await tren.count(),0);

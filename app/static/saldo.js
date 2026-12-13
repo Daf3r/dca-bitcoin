@@ -272,6 +272,8 @@ function pintarProx() {
   }
   const txt = `${faltan === 1 ? 'Falta' : 'Faltan'} ${entero(faltan)} ${faltan === 1 ? 'sat' : 'sats'} para ${nombreHito(R.etapa)}`;
   if (boton.textContent !== txt) boton.textContent = txt;
+  const tramo = (R.sats - R.etapaPrev) / (R.etapa - R.etapaPrev);
+  boton.style.setProperty('--tramo', String(Math.max(0, Math.min(1, tramo))));
 }
 
 /**
@@ -281,19 +283,10 @@ function pintarProx() {
 function pintarDatosEscena() {
   const dl = $('esc-datos');
   if (!S.cargado || !(R.nCompras >= 3)) { dl.hidden = true; return; }
-  const filas = [
-    ...(R.promedio > 0 ? [['Costo promedio', usd0(R.promedio)]] : []),
-    ['Racha', `${entero(R.racha)} ${R.paso === 2 ? (R.racha === 1 ? 'quincena' : 'quincenas') : R.racha === 1 ? 'semana' : 'semanas'}`],
-    ['Compras', entero(R.nCompras)],
-  ];
-  dl.replaceChildren(...filas.map(([k, v]) => {
-    const d = document.createElement('div');
-    const dt = document.createElement('dt'), dd = document.createElement('dd');
-    dt.textContent = k;
-    dd.textContent = v;
-    d.append(dt, dd);
-    return d;
-  }));
+  $('esc-prom').parentElement.hidden = !(R.promedio > 0);
+  $('esc-prom').textContent = R.promedio > 0 ? usd0(R.promedio) : '';
+  $('esc-racha').textContent = `${entero(R.racha)} ${R.paso === 2 ? (R.racha === 1 ? 'quincena' : 'quincenas') : R.racha === 1 ? 'semana' : 'semanas'}`;
+  $('esc-compras').textContent = entero(R.nCompras);
   dl.hidden = false;
 }
 

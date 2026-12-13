@@ -7,7 +7,7 @@ import './cuaderno.js';
 import './observatorio.js';
 import './privacidad.js';
 import { pintarMontana, pintarPrecio } from './pintar.js';
-import './mercado.js';
+import { seleccionarVista } from './mercado.js';
 import { pintarLista } from './lista.js';
 import { abrirHoja, hoja } from './hoja.js';
 import './reportes.js';
@@ -36,6 +36,20 @@ import { enTV } from './tv.js';
 instalarParallax();
 pintarLista(); // Una sola vez en carga, para que el farolero acompañe incluso si la cuenta tarda.
 $('principal').inert = false; // Los controles del libro ya tienen sus manejadores.
+// Los destinos están en el libro completo. La apertura solo pinta las cifras.
+$('esc-datos').addEventListener('click', e => {
+  const atajo = e.target.closest('button')?.dataset.salto;
+  if (!atajo) return;
+  const [pestana, destino] = {
+    costo: ['graficos', 'c-lienzo'], racha: ['resumen', 't-constancia'], compras: ['movimientos', 't-compras'],
+  }[atajo];
+  if (atajo === 'compras') document.dispatchEvent(new Event('libro:otro-periodo'));
+  irAPestana(pestana, {desplazar:false});
+  if (atajo === 'costo') seleccionarVista('costo', false);
+  $(destino).focus({preventScroll:true});
+  $(destino).scrollIntoView({block:'center', behavior:'instant'});
+});
+$('esc-datos').inert = false;
 cargarYo();
 consultarPrecio();
 // (Campamento 60) El nodo, cuando la escena ya está quieta: tras el primer pintado, la subida de «Tú» (2.6 s desde que se abre) y un
