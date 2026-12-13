@@ -1571,9 +1571,9 @@ def yo() -> Response:
         # de versiones anteriores solo se puede atribuir si hubo un único autor.
         otro = db().execute("SELECT 1 FROM usuarios WHERE rol = 'admin' AND id <> ? LIMIT 1", (g.usuario["id"],)).fetchone()
         borradores = {"espacio": hashlib.sha256(autor.encode()).hexdigest()[:24], "unico": otro is None}
-    return jsonify(usuario=g.usuario["nombre"], rol=g.usuario["rol"], borradores=borradores, visto=fila["visto_ts"] if fila else None,
+    return jsonify(usuario=g.usuario["nombre"], rol=g.usuario["rol"], visto=fila["visto_ts"] if fila else None,
                    cambios=fila["cambios_visto"] if fila else None, cumple=fila["cumple"] if fila else None, mantenimiento=SOLO_LECTURA,
-                   familia=familia_valle())
+                   familia=familia_valle(), **({"borradores": borradores} if borradores else {}))
 
 
 def familia_valle() -> dict[str, Any]:

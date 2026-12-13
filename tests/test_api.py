@@ -545,7 +545,7 @@ check(lec.get("/api/yo").status_code == 200 and otra.get("/api/yo").status_code 
 # Campamento 22 · el valle vivo: /api/yo trae lo mínimo del valle (cuántas cuentas activas y sus iniciales), sin nombres y solo con sesión
 _c = server.connect(); _act = [r["nombre"] for r in _c.execute("SELECT nombre FROM usuarios WHERE activo = 1").fetchall()]; _c.close()
 _fam = lec.get("/api/yo").get_json()["familia"]
-check(lec.get("/api/yo").get_json()["borradores"] is None, "borradores: el lector no recibe espacio de escritura")
+check("borradores" not in lec.get("/api/yo").get_json(), "borradores: el lector no recibe espacio de escritura")
 check(_fam == {"personas": len(_act), "iniciales": "".join(sorted(x.strip()[:1].upper() for x in _act))} and _fam["personas"] >= 2, f"valle: /api/yo trae cuántas cuentas activas hay y sus iniciales ({_fam})")
 check(not any(x in str(_fam) for x in _act if len(x) > 1), "valle: sin nombres")
 check(cliente().get("/api/yo").get_json()["familia"] == _fam, "valle: lo mismo para quien anota")

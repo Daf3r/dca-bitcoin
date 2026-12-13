@@ -18,13 +18,13 @@ export function mirador(postal) {
     <path fill="${cielo}" d="M0 1v-260h256V1Z"/>
     <path fill="url(#${prefijo}-luz)" d="M0 0h256v122L100 136 0 117Z"/>
     ${postal?.estrellas ?? ''}
-    <g transform="translate(131 ${postal?28:49})" fill="#ffe297">
+    <g transform="${postal?'translate(131 22) scale(.82)':'translate(131 49)'}" fill="#ffe297">
       <circle r="42" opacity=".1"/><circle r="32" opacity=".21"/>
       <circle r="22" fill="#ffe39d"/><circle r="19" fill="#fff0bb"/>
       ${postal && !postal.noche?'':`<circle ${postal?'':'class="cs-sombra"'} cx="7" cy="-6" r="18" fill="${cielo}"/>`}
     </g>
     <path opacity="${postal?.noche?'.24':'.72'}" fill="#fff6d3" d="M47 48h63q0-5-13-5-9-15-24-3-8-3-12 3-13 1-14 5M171 31h71q-3-4-17-5-3-6-11-4-11-12-22 0-9-2-11 5-9 0-10 4"/>
-    <path ${postal?(postal.noche?'display="none"':''):'class="cs-aves"'} stroke="#265160" stroke-width="1.8" stroke-linecap="round" fill="none" d="M92 20q5 0 7 4 2-5 8-6m-2 11q4 0 6 3 1-3 5-4"/>
+    <path ${postal?(postal.noche?'display="none"':'transform="translate(105 -12) scale(.92)"'):'class="cs-aves"'} stroke="#265160" stroke-width="1.8" stroke-linecap="round" fill="none" d="M92 20q5 0 7 4 2-5 8-6m-2 11q4 0 6 3 1-3 5-4"/>
     <path fill="#fff7cf" d="m164 13 1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM218 32l1 4 4 1-4 1-1 5-1-5-4-1 4-1ZM72 16l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
     <path fill="#729c9a" d="m0 91 58-36 36 29 20-10 23-16 16 11 32-21 18 15 38-28 15 6v77H0Z"/>
     <path fill="#527582" d="m18 117 61-47 12-4 14-19 24 26 12 1 23 22 61-34 17-13 14 8v63Z"/>
@@ -64,7 +64,7 @@ export function mirador(postal) {
         <path fill="url(#${prefijo}-pelo)" stroke="#e7a970" stroke-width="1.4" d="M-27-10c-1-31 51-33 52-1 2 26-53 26-52 1Z"/>
         <path d="M-23-21q20-29 44-4l1 7q-27-7-46 1Z" fill="#337368"/>
         <path d="M-31-18q22-9 49-1-32 3-46 5Z" fill="#215458"/>
-        <path d="M-16-23l6-6 6 5-4-1-2 2-3-2Z" fill="#ffdf83"/>
+        ${postal?.insignia || '<path d="M-16-23l6-6 6 5-4-1-2 2-3-2Z" fill="#ffdf83"/>'}
         <g fill="#412720"><circle cx="-13" cy="-10" r="2.9"/><circle cx="8" cy="-10" r="2.9"/></g>
         <g fill="#fff"><circle cx="-13.8" cy="-11" r=".9"/><circle cx="7.2" cy="-11" r=".9"/></g>
         <ellipse cx="-2.5" cy="-3" rx="10" ry="7" fill="#fff9e1"/>

@@ -55,7 +55,9 @@ RONDAS=2 node tests/diagnostico_undecima.mjs
 
 `CAPTURAS` permite indicar un directorio privado para inspeccionar las pantallas del libro de muestra. La comparación de tiempos es manual. Las pruebas funcionales se ejecutan en la integración continua. Los resultados que requieren equipos reales siguen en [el registro de los campamentos 117, 145, 149, 151 y 152](pruebas-aparatos.md).
 
-## Ideas para la siguiente salida
+## Continuación
+
+Estas propuestas se trabajaron en la [duodécima expedición](duodecima-expedicion.md). Se añadió la revisión de luces del campamento 215. La elección manual de la torre permanece hasta el siguiente relevo de luz y los borradores pasan a separarse también por autor.
 
 - **211 · El tren de las estaciones.** Probar en la plaza una visita breve del tren de la montaña con pasajeros y mercancía distinta según la estación. Reutilizar el reloj de la escena. Evitar bucles mientras queda fuera de la vista.
 - **212 · Cartas de la ruta.** Ofrecer el mirador de Constancia como postal guardable con el oso del mes y sin cifras, notas, fechas ni nombres. Comprobar que el archivo se genera localmente y se oculta en modo discreto.

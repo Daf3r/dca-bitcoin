@@ -76,6 +76,9 @@ async function png(svg,w,h,signal) {
 export function cartas(indice,dia,origen) {
   if(discreto() || document.getElementById('d-cartas'))return;
   const postal=origen.id==='const-postal';
+  const html=document.documentElement;
+  const estacion=html.hasAttribute('data-navidad')?'fiestas':html.dataset.flor?'flores':
+    (postal && window.libroCielo.epoca(window.libroCielo.dia())==='lluviosa'?'lluvia':'seca');
   const album=postal?null:laminasPaseo(true,dia);
   const paleta=postal?[1,2,4]:luces.map((_,i)=>i);
   const d=document.createElement('dialog');
@@ -111,7 +114,7 @@ export function cartas(indice,dia,origen) {
   }
   function dibujar() {
     liberar();
-    const vista=postal?{titulo:luces[indice][0],svg:postalMirador(nombres[indice],movil)}:album[indice]();
+    const vista=postal?{titulo:luces[indice][0],svg:postalMirador(nombres[indice],movil,estacion)}:album[indice]();
     buscar('#cl-titulo').textContent=vista.titulo;
     d.toggleAttribute('data-bolsillo',movil);
     // Los degradados del recuerdo pueden seguir dibujados detrás del diálogo.
