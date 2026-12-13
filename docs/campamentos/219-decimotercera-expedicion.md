@@ -9,7 +9,7 @@ La expedición retoma tres propuestas de [Pulso del valle](../pulso-del-valle.md
 | 221 | Vuelta desde Costo, Racha y Compras | Probado con pestañas, vista continua y cambio de ancho. |
 | 222 | El tren de la sierra y la estación de la plaza | Probado en SVG y en WebGL por software |
 | 223 | La estrella del mirador y la constelación del libro | Probado en seis tamaños y en dos tamaños de libro |
-| 224 | Apoyos en la nieve con geometría idéntica | Siguiente tramo |
+| 224 | Apoyos en la nieve con geometría idéntica | 196 comparaciones y comprobación en Chromium al rotar |
 | 225 | Consulta después de una anotación sin respuesta | Tramo de confirmación |
 
 ## 219 · Primer dibujo de Gráficos
@@ -31,6 +31,20 @@ Medianas de tres aperturas por caso en Chromium sin GPU física, con animaciones
 | 1440 px desde Costo | 306,3 | 400,7 | 400,8 | 400,8 | 1,1 | 1,4 |
 
 En Costo la llamada de cambio de pestaña bajó de 85,1 a 59,3 ms. Precio pasó de 50,6 a 0 ms. El coste de calcular el ancho inicial pasó a Costo, que subió de 9,9 a 49,9 ms. El ahorro comprobable es un gráfico y una ronda de mediciones. Los tiempos hasta los cuadros subieron en esta serie y variaron mucho entre ejecuciones. En la pasada intermedia la curva tardó 107,8 ms a 390 px y 295,2 ms al entrar por Costo. Por eso queda abierta la comparación física de tiempos. En la prueba con demora la interfaz muestra las marcas sin depender de la descarga del tren.
+
+### Repetición alternada
+
+Se alternó el orden de las dos revisiones cuatro veces por escenario, con 40 aperturas de contextos nuevos en total. Se usó `CONTROL` para la copia de `848b893` y `CANDIDATA` para la de `fe8bcc3`. Cada carpeta contiene su propia aplicación y servidor de prueba. Se mantuvieron las animaciones. Las medianas siguientes son milisegundos del navegador de prueba, no velocidades de un teléfono.
+
+| Escenario | Curva antes | Curva después | Cambio de pestaña antes | Cambio de pestaña después |
+| --- | ---: | ---: | ---: | ---: |
+| 390 px | 123,5 | 101,8 | 79,0 | 65,9 |
+| 390 px con demora | 132,6 | 129,0 | 101,2 | 102,0 |
+| 1440 px | 452,8 | 334,8 | 110,4 | 94,6 |
+| 1440 px con demora | 322,1 | 319,0 | 94,0 | 105,6 |
+| 1440 px desde Costo | 356,0 | 365,3 | 106,3 | 59,1 |
+
+La llamada de Precio desde Costo vuelve a pasar de 64,1 a 0 ms. El primer cuadro no gana siempre. Con demora de la ilustración a 390 px las marcas estuvieron disponibles a los 129 ms y el tren a los 746 ms. Para repetir con dos directorios de código, definir `CONTROL` y `CANDIDATA` y ejecutar `RONDAS=4 MUESTRAS=1 node tests/diagnostico_graficos.mjs`.
 
 ## 220 · El billete de cada vagón
 
@@ -61,6 +75,21 @@ Al anochecer, junto a la cámara de Constancia se enciende una estrella de 48 px
 
 El lucero no responde en la cubierta discreta ni en televisión. Solo pulsa con todos los efectos y a la vista. La postal se sigue componiendo por separado, sin la fecha, las compras ni los controles. Se verificaron las seis descargas de día, ocaso y noche en sus dos formatos. La galería usa dos columnas también en pantallas bajas de 720 a 899 px para mantener a la vista la fecha y el mapa.
 
+## 224 · Apoyos en la nieve
+
+El oso grande está en el centro de búsqueda de todas las disposiciones. Para las tres zonas posibles, los dos extremos de su asiento deben estar en la cara iluminada. La regla nueva omite los puntos que incumplen esa condición antes de asignar la lista de candidatos y ordenarla. Para comprobar un punto calcula los cruces con cada fila una sola vez. Conserva el redondeo, el orden de los empates, la prueba completa de los tres apoyos y los límites de cabeza, salto, gorro, textos, sendero y banderas. No se conserva una posición entre dibujos.
+
+La comparación usa las cuatro escenas capturadas en `tests/osos_geo.json`. Con las variantes de texto, relieve, escala, camino, aurora, gorro y grupo se comparan 196 resultados completos frente a la regla del 213. Las salidas coinciden en todos los campos, incluidos los casos sin sitio. En Chromium se comprueba además la geometría recibida por el dibujo al abrir, girar y volver en tres pantallas. Por ejemplo, con letra muy grande a 320 px se ordenaron 1429 candidatos de 5402.
+
+Medianas locales con Node 24, 15 tandas de ocho búsquedas por versión y escena, alternando el orden después de cuatro tandas de calentamiento. Los tiempos son de la función aislada. La comprobación continua exige igualdad exacta y reducción de candidatos en los cuatro ejemplos, sin un umbral de tiempo dependiente de la máquina.
+
+| Escena | Candidatos antes | Candidatos después | Antes, ms | Después, ms |
+| --- | ---: | ---: | ---: | ---: |
+| 390 × 844 | 6000 | 1365 | 8,004 | 3,236 |
+| 320 × 568 | 2703 | 891 | 1,669 | 0,811 |
+| 844 × 390 | 2508 | 501 | 3,735 | 1,438 |
+| 1440 × 900 | 9936 | 2182 | 6,916 | 3,241 |
+
 ## Cómo comprobarlo
 
 Desde la raíz del proyecto, con las dependencias de pruebas y Chromium instalados. `CAPTURAS` permite guardar las vistas del servidor de prueba en una carpeta local.
@@ -75,6 +104,8 @@ node tests/duodecima_plaza.mjs
 node tests/travesia_estrella.mjs
 node tests/undecima_constancia.mjs
 node tests/duodecima_postal.mjs
+NIEVE_MEDIR=1 node tests/travesia_nieve.mjs
+node tests/diagnostico_duodecima.mjs
 node tests/pulso_valle.mjs
 node tests/pulso_resumen.mjs
 node tests/test_lib.mjs

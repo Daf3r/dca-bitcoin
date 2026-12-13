@@ -489,7 +489,12 @@ export function sitioOsos(geo) {
     for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
       const [xi, yi] = pts[i], [xj, yj] = pts[j];
       const a = Math.max(0, Math.ceil(Math.min(yi, yj) - y0)), b = Math.min(alto - 1, Math.floor(Math.max(yi, yj) - y0));
-      for (let r = a; r <= b; r++) filas[r].push([xi, yi, xj, yj]);
+      // La coordenada del cruce depende de la fila, no de cada consulta.
+      // Conservar el orden de operaciones y el borde abierto de par e impar.
+      for (let r = a; r <= b; r++) {
+        const py = y0 + r;
+        if ((yi > py) !== (yj > py)) filas[r].push(((xj - xi) * (py - yi)) / (yj - yi) + xi);
+      }
     }
     const g = new Int8Array(ancho * alto).fill(-1);
     return (x, y) => {
@@ -497,9 +502,9 @@ export function sitioOsos(geo) {
       if (i < 0 || j < 0 || i >= ancho || j >= alto) return false;
       const n = j * ancho + i;
       if (g[n] < 0) {
-        const px = x0 + i, py = y0 + j;
+        const px = x0 + i;
         let dentro = false;
-        for (const [xa, ya, xb, yb] of filas[j]) if ((ya > py) !== (yb > py) && px < ((xb - xa) * (py - ya)) / (yb - ya) + xa) dentro = !dentro;
+        for (const corte of filas[j]) if (px < corte) dentro = !dentro;
         g[n] = dentro ? 1 : 0;
       }
       return g[n] === 1;
@@ -528,7 +533,15 @@ export function sitioOsos(geo) {
   // Candidatos cada 2 px, del más cercano al más lejano de un punto de la nieve al sol, abajo a la derecha de la meta. El grande está en
   // el candidato en todas las disposiciones: se prueba una vez por candidato y zona (y se recuerda), y solo después los demás.
   const cx = sx + 34 * ec, cy = sy + 22 * ec, cand = [];
-  for (let y = y0 + 20; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) cand.push([x, y, (x - cx) ** 2 + (y - cy) ** 2]);
+  // 224 · El grande siempre está en (x,y). Los dos lados del asiento
+  // deben tocar la cara al sol en las tres zonas. Descartarlos aquí
+  // evita crear y ordenar candidatos imposibles, sin cambiar los empates.
+  const eGrande = k * K_OSO;
+  const [[u0, v0], [u1, v1]] = APOYO;
+  for (let y = y0 + 20; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) {
+    if (!enCara(x + u0 * eGrande, y + v0 * eGrande) || !enCara(x + u1 * eGrande, y + v1 * eGrande)) continue;
+    cand.push([x, y, (x - cx) ** 2 + (y - cy) ** 2]);
+  }
   cand.sort((a, b) => a[2] - b[2]);
   const ZONAS = ['nieve', 'nieveHoy', 'cumbre'];
   const grande = Object.fromEntries(ZONAS.map((z) => [z, new Int8Array(cand.length).fill(-1)]));

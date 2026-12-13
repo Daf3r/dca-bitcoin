@@ -2,19 +2,14 @@
 // El comparador ejecuta el original con la misma geometría (incluidas las
 // cajas de texto) y comprueba cada coordenada devuelta en cada dibujo.
 import assert from 'node:assert/strict';
+import {reglas} from './nieve_comun.mjs';
 import {chromium} from 'playwright';
 import {pagina, servidor} from './segunda_base.mjs';
 
 function comparar(codigo) {
-  const inicio = codigo.indexOf('export function sitioOsos(geo) {');
-  const fin = codigo.indexOf('\n}', inicio) + 2;
-  assert.ok(inicio >= 0 && fin > inicio);
-  const original = codigo.slice(inicio, fin);
+  const {actual,anterior,contar,reunir} = reglas(codigo);
   const causas = ['bordes','textos','apoyo','sendero','silueta'];
-  let prueba = original.replace('export function sitioOsos(geo)', 'function medir(geo, m)')
-    .replace('cand.sort(', 'm.candidatos=cand.length; cand.sort(')
-    .replace('const [x, y] = cand[ci];','m.visitados++; const [x, y] = cand[ci];')
-    .replace("const cabe = (x, y, s, quien, z) => {", "const cabe = (x, y, s, quien, z) => { m.intentos++;")
+  let prueba = contar(anterior,'medir')
     .replace('for (const [px, py] of senda) {', 'for (const [px, py] of senda) { m.distancias++;');
   const inicioCabe = prueba.indexOf('const cabe =');
   assert.ok(inicioCabe > 0);
@@ -22,21 +17,24 @@ function comparar(codigo) {
   prueba = prueba.slice(0,inicioCabe)+prueba.slice(inicioCabe).replaceAll('return false;',()=>`{ m.${causas[i++]}++; return false; }`);
   assert.equal(i,causas.length);
   const parche=`
-    ${original.replace('export function sitioOsos','function base')}
+    ${actual.replace('export function sitioOsos','function base')}
+    ${contar(actual,'nueva')}
     ${prueba}
     window.registroNieve=[];
     export function sitioOsos(geo) {
       const m={candidatos:0,visitados:0,intentos:0,distancias:0,bordes:0,textos:0,apoyo:0,sendero:0,silueta:0};
       const real=base(geo);
       const medido=medir(geo,m);
-      m.iguales=JSON.stringify(real)===JSON.stringify(medido);
+      m.podada={candidatos:0,visitados:0,intentos:0};
+      const optimizada=nueva(geo,m.podada);
+      m.iguales=JSON.stringify(real)===JSON.stringify(medido) && JSON.stringify(real)===JSON.stringify(optimizada);
       m.osos=real?.lista?.length??0;
       m.zona=real?.zona??'sin grupo';
       window.registroNieve.push(m);
       return real;
     }
   `;
-  return codigo.slice(0,inicio) + parche + codigo.slice(fin);
+  return reunir(parche);
 }
 
 const b=await chromium.launch(), s=await servidor('portafolio');
@@ -62,6 +60,7 @@ try {
         }
         const lista=await p.evaluate(()=>window.registroNieve);
         assert.ok(lista?.length && lista.every(m=>m.iguales && m.candidatos && m.visitados && m.intentos));
+        assert.ok(lista.every(m=>m.podada.candidatos < m.candidatos && m.podada.intentos<=m.intentos));
         console.log(width, giro?'regreso':'inicio',lista.length,JSON.stringify(lista.at(-1)));
       }
     }finally{await cerrar()}
