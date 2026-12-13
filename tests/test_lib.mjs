@@ -140,6 +140,35 @@ eq(metaSiguiente(1e5), 1e6, 'al cruzar 100k la meta pasa a 1M');
   }
 }
 
+// 238 · Una matriz de dibujos estable para la repisa, la placa y la visita.
+{
+  const { perfil, fachada } = await import('../app/static/arte-altura.js');
+  const { refugioDeHito } = await import('../app/static/lib.js');
+  const casas = [1e5,1e6,1e7].map(refugioDeHito);
+  const paredes = casas.map(perfil);
+  eq(new Set(paredes.map(p=>p.techo)).size,casas.length,'238 · cada hito tiene su propio perfil');
+  for(const [i,p] of paredes.entries()) {
+    const frente=fachada(p);
+    ok(!/NaN|undefined|Infinity|style=/.test(frente) && (frente.match(/<path/g)||[]).length===5,`238 · cinco trazos para ${casas[i]}`);
+    ok(p.farol<0 && p.farol>-p.alto && p.alto<=21 && p.vidrio && p.lado,`238 · el farol de ${casas[i]} vive en la fachada`);
+  }
+  const { casaEnColor } = await import('../app/static/arte-altura.js');
+  const { guiaDeAltura } = await import('../app/static/arte-osos-poses.js');
+  const { petroglifo, refugioBandera } = await import('../app/static/arte.js');
+  for (const estado of ['futuro','alcanzado','regreso']) {
+    const guias = casas.map(tipo => guiaDeAltura(estado,tipo));
+    ok(new Set(guias).size === casas.length && guias.every(g=>g.includes('oso-ilu') && !/undefined|NaN|Infinity|style=/.test(g)),`238 · guías de cada lugar en `+estado);
+  }
+  for(const tipo of casas) {
+    const dibujo=casaEnColor(tipo);
+    const pendiente=refugioBandera(false,true,.4,tipo);
+    const vuelta=refugioBandera(false,true,.4,tipo,true);
+    const llegada=petroglifo({cifra:'1M',titulo:'Campamento',fecha:'5 oct 2026',refugio:tipo});
+    ok([dibujo,pendiente.dibujo,vuelta.dibujo,llegada].every(s=>s.includes(perfil(tipo).techo) && !/NaN|undefined/.test(s)),`238 · la misma silueta al ir, al volver y en el recuerdo de ${tipo}`);
+    ok(pendiente.dibujo!==vuelta.dibujo && pendiente.izquierda===vuelta.izquierda,`238 · el recuerdo no mueve al caminante de ${tipo}`);
+  }
+}
+
 eq([escalaMontana(36578).cima, escalaMontana(36578).campos], [1e5, [1e5]], 'con 36,578 sats la cima es 100k');
 eq(escalaMontana(36578, 3).campos, [1e5], 'con 36,578 sats en móvil: solo la cima');
 eq([escalaMontana(1_058_553, 3).cima, escalaMontana(1_058_553, 3).campos], [1e7, [1e5, 1e6, 1e7]], '1M: la cima es 10M y se ven los campamentos de abajo');

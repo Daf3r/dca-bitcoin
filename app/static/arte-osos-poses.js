@@ -251,6 +251,41 @@ const POSES = {
   },
 };
 /** Los nombres de las poses, en el orden de la guía. */
+// 238 · Objetos en la mano del guía. El anclaje es la mano, así se
+// pueden alzar en la llegada sin despegarse del brazo en la vuelta.
+const EQUIPO = {
+  cabana: `<path fill="none" stroke="#ffe097" stroke-width=".65" d="M-2 1q2-4.2 4 0M-1.9 1v5h4V1"/>
+    <path fill="#a93f28" d="M-2.7 1.6-1.2 0h2.4l1.6 1.6ZM-2.4 5h5L3 6.2h-6Z"/>
+    <path fill="#ffad3c" d="M-1.7 1.6h3.4v3.5h-3.4Z"/><path fill="#fffac2" d="M.2 2Q-2 5 .2 5 1.5 5 .2 2"/>`,
+  mirador: `<path fill="#162838" d="M-3 0h6l1.4 4.8h-9Z"/>
+    <path fill="#3f8391" d="M-3.6.4h2.7l.2 3.8h-3.5Zm4.6 0h2.6l.6 3.8H.7Z"/>
+    <path fill="#182944" stroke="#ffcc6c" stroke-width=".72" d="M-.4 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm4.9 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/>
+    <path fill="#b1fbfa" d="M-3.7 4q0-1.7 1.7-1.1ZM1.2 4q0-1.7 1.7-1.1Z"/>`,
+  observatorio: `<g transform="rotate(-33)"><path fill="#252e51" d="M-5-1.1h5v2.2h-5ZM-2-1.9h6v3.8h-6Z"/>
+    <path fill="#ffd17a" d="M-5.5-1.5h1.4v3h-1.4ZM-2.2-1.8h1.1v3.6h-1.1ZM0-1.9h3.9v3.8H0Z"/>
+    <path fill="#b75f33" d="M0 .5h3.9v1.4H0Z"/><path fill="#142442" d="M3.5-2.6h1.7v5.2H3.5Z"/><path fill="#8ae7f9" d="M4.7-2.2h1v4.4h-1Z"/></g>`,
+};
+
+export function guiaDeAltura(estado, tipo) {
+  const llegada = estado === 'alcanzado', deVuelta = estado === 'regreso';
+  const mano = [9.3, llegada ? -11 : -7.6];
+  const pl = oso('grande', {
+    sueno:false, botas:!llegada, cabeza:deVuelta?-5:0, ojos:llegada?'feliz':'abiertos',
+    brazos:[{ de:HOMBRO.luz, a:mano }, { de:HOMBRO.sombra, a:llegada?[-8,-15.6]:deVuelta?[-8.3,-12]:[-6,-4], lado:'sombra' }],
+  });
+  if (!llegada) {
+    sumar(pl,'mochila',MOCHILA);
+    sumar(pl,'parche',...CORREAS);
+    sumar(pl,'cinta',[...arco(-8.91,-12.74,1.67,1.56,90,270,9),[-5.95,-14.3],[-6.29,-11.18]]);
+    sumar(pl,'papel',canto(-8.96,-12.7,1.15,1.05,18,341,.44,14));
+  } else sumar(pl,'chispa',chispa(-12,-18.6,2.2),chispa(12,-17.5,1.5));
+  const objeto = {
+    svg:`<g class="m-equipo" transform="translate(${mano.join(' ')})"><g>${EQUIPO[tipo]}</g></g>`,
+    pts:[[15,-1]],
+  };
+  return svgDe('guia', [grupo('grande',pl,0,0,1),objeto], 68, null);
+}
+
 export const NOMBRES_POSES = Object.keys(POSES);
 
 // La pareja se dibuja por profundidad. El pequeño se asoma por

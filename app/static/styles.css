@@ -340,7 +340,7 @@ html[data-efectos="todos"] .eco-fantasma { animation: eco-respira calc(var(--t-a
 .campo line { stroke: var(--nieve); stroke-width: 2.2; stroke-linecap: round; }
 .banderin { fill: var(--nieve); opacity: 0.7; transform-box: fill-box; transform-origin: left center; }
 /* El campamento es parte de la escena: un claro sobre el sendero, los troncos del fogón (solo en los alcanzados) y su tienda o cabaña. */
-/* La cumbre: una cresta de roca nevada donde se apoyan el mástil, la fogata y el torre de piedras; la cara que mira al astro, más clara. */
+/* La cumbre: una cresta de roca nevada donde se apoyan el mástil, la fogata y el refugio; la cara que mira al astro, más clara. */
 .nieve-luz { fill: #fff; opacity: 0.22; }
 /* Las etiquetas van sobre una placa (legibles sobre cualquier cielo o ladera); «Tú» en naranja, lo tuyo. */
 /* Rótulos: texto limpio con un halo suave del color de la roca, sin cajas. */
@@ -1988,15 +1988,11 @@ html[data-cielo="atardecer"] .linterna, html[data-cielo="amanecer"] .linterna { 
 
 /* ---------------------------------------------------------------- Campamento 5 (2/3) */
 /* Un dibujo por campamento (tienda, cabaña, refugio, torre de piedras): apagado hasta alcanzarlo. */
-/* Los hitos (pasada de arte de los campamentos): piedra tallada en el lenguaje de la montaña, sin contornos de dibujo. Tres tonos
-   que salen de la roca y de la luz del astro (siguen a la hora sin redibujar): la cara que mira al astro (`campo-ico`), la cara en
-   sombra y el plano de arriba. Cada hito se asienta en un rellano tallado en la ladera (ver «Campamento 21», al final). El farol es un hueco en la piedra:
-   apagado es roca; encendido, su cámara brilla, la luz baja por la piedra y cae en el suelo (degradados propios, `#m-farol` y
-   `#m-bano`: cálidos a cualquier hora y con cualquier tema). Alcanzado = encendido; siguiente = brasa y medio halo; pendiente = tenue. */
-.campo { --pd-media: color-mix(in oklab, var(--monte) 46%, #b6a995); --pd-luz: color-mix(in oklab, var(--pd-media) 56%, var(--luz-roca, var(--astro))); --pd-sombra: color-mix(in oklab, var(--monte-sombra) 90%, #0e0c0a); }
-.campo-ico { fill: var(--pd-luz); }
-.hito-sombra { fill: var(--pd-sombra); }
-.hito-techo { fill: color-mix(in oklab, var(--pd-luz) 76%, #fff); }
+/* 238 · Una silueta por altitud. La cara clara mira al astro y cada
+   edificio se apoya en su repisa. Se encienden las ventanas al llegar.
+   La próxima parada tiene luz de brasa y medio halo. */
+.campo { --pd-sombra: color-mix(in oklab, var(--monte-sombra) 90%, #0e0c0a); }
+html[data-cielo="noche"] .fachada :is(.hito-sombra,.campo-ico,.hito-techo) { opacity:.86; }
 .hito-bano { opacity: 0; pointer-events: none; }
 .ba-0 { stop-color: #ffcf7d; stop-opacity: 0.85; } .ba-1 { stop-color: #ffb056; stop-opacity: 0; }
 .fa-0 { stop-color: #ffe2a6; stop-opacity: 0.95; } .fa-1 { stop-color: #ffb357; stop-opacity: 0.36; } .fa-2 { stop-color: #ff9c3d; stop-opacity: 0; }
@@ -2010,15 +2006,13 @@ html[data-cielo="atardecer"] .linterna, html[data-cielo="amanecer"] .linterna { 
 .campo.alcanzado .cima-brasa, .campo.sig .cima-brasa { opacity: calc(var(--farol-a, 0.9) * 0.7); }
 /* De día la luz de un farol casi no se ve: el halo baja para no lavar la roca; al amanecer y al atardecer, a medias. */
 html[data-cielo="dia"] .campo { --farol-a: 0.32; } html[data-cielo="amanecer"] .campo, html[data-cielo="atardecer"] .campo { --farol-a: 0.64; }
-.campo:not(.alcanzado):not(.sig) :is(.campo-ico, .hito-sombra, .hito-techo, .farol-cuerpo, .farol-lado) { opacity: 0.5; }
+.campo:not(.alcanzado):not(.sig) .fachada { opacity: 0.5; }
 .farol .llama { fill: #fff3cf; }
 /* Al alcanzar un campamento en esta sesión, su farol se enciende de golpe y se asienta (solo transform y opacity). */
 .campo.iza .farol-halo { transform-box: fill-box; transform-origin: center; animation: farol-enciende calc(var(--t-gesto) * 1.375) cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 @keyframes farol-enciende { 0% { opacity: 0; transform: scale(0.3); } 45% { opacity: 1; transform: scale(1.35); } 100% { transform: scale(1); } }
 /* La cumbre: un mojón de dos piedras con la banderita de la meta (cálida, con un pliegue en sombra que le da cuerpo) y el farol a su pie. */
-/* (Tercera ronda) El mojón de la cumbre es de la roca oscura de la montaña: se lee sobre la nieve en sombra que tiene detrás; la
-   banderita lleva un canto oscuro más grueso, que es lo que la recorta contra la nieve a cualquier hora. */
-.es-cima { --pd-media: color-mix(in oklab, var(--monte) 78%, #8a7f70); }
+/* La bandera se lee contra la nieve incluso a pleno sol. */
 .campo .cima-mastil { stroke: color-mix(in oklab, var(--pd-sombra) 72%, #3a2512); stroke-width: 1.3; }
 .es-cima .banderin { fill: #ffc062; stroke: #6b3e12; stroke-width: 1.1; stroke-linejoin: round; opacity: 1; }
 .banderin-pliegue { fill: #6b3e12; fill-opacity: 0.24; stroke: none; }
@@ -2066,8 +2060,10 @@ html:not([data-efectos="ninguno"]) .pino-nuevo { transform-box: fill-box; transf
   font:720 .94rem/1.1 var(--sans);
 }
 #m-puesto { display:grid; text-align:center; font:680 .75rem var(--sans); color:var(--txt2); padding-inline:4px; white-space:nowrap; }
-#m-puesto strong { font:740 1rem var(--sans); color:var(--naranja-txt,var(--naranja)); }
+#m-puesto strong { white-space:normal; font:740 1rem var(--sans); color:var(--naranja-txt,var(--naranja)); }
 .m-ruta button:disabled { visibility:hidden; }
+.m-ruta .m-salto-hito { min-width:0; overflow-wrap:anywhere; }
+.m-ruta .m-salto-hito::before,.m-ruta .m-salto-hito::after { flex:none; }
 .m-ruta button:focus-visible, #m-revivir:focus-visible { outline:3px solid var(--naranja); outline-offset:-2px; }
 #m-bajar::before, #m-subir::after {
   content:""; width:7px; height:7px; flex:none; transform:rotate(-45deg); border:solid var(--naranja-txt,var(--naranja)); border-width:0 2.5px 2.5px 0;
@@ -2077,7 +2073,7 @@ html:not([data-efectos="ninguno"]) .pino-nuevo { transform-box: fill-box; transf
 .m-refugio { position:relative; border-radius:14px; overflow:hidden; isolation:isolate; margin-bottom:6px; }
 .m-paisaje { display:block; width:100%; height:auto; }
 .m-refugio .m-pet { position:absolute; width:65%; bottom:5%; left:2%; }
-.m-viajero { position:absolute; transform:translateX(-50%); height:54%; pointer-events:none; }
+.m-viajero { position:absolute; transform:translateX(-50%); height:58%; pointer-events:none; }
 .m-viajero .oso-ilu { display:block; width:auto; max-width:none; height:100%; }
 .con-piedra .m-viajero { height:71%; }
 .m-refugio .pt-laja .pt-rel { fill:#fff4cf; }
@@ -2091,9 +2087,11 @@ html:not([data-efectos="ninguno"]) .pino-nuevo { transform-box: fill-box; transf
   .m-ruta button:hover:enabled { background:var(--s2); }
   #m-revivir:hover { background:#ffb568; }
 }
+@keyframes m-gesto { 0%,100% { transform:rotate(-4deg); } 50% { transform:rotate(6deg); } }
 @keyframes m-aire { to { transform:skewY(-6deg) scaleX(.88); } }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"] .m-tarjeta .m-viento { transform-origin:258px 12px; animation:m-aire 1.5s ease-in-out infinite alternate; }
+  html[data-efectos="todos"] .m-tarjeta:not([hidden]) .m-equipo > g { transform-box:fill-box; transform-origin:center 12%; animation:m-gesto 3s ease-in-out infinite; }
+  html[data-efectos="todos"] .m-tarjeta:not([hidden]) .m-viento { transform-origin:250px 12px; animation:m-aire 1.5s ease-in-out infinite alternate; }
 }
 html:not([data-efectos="ninguno"]) .m-tarjeta:not([hidden]) { animation: dlg-entra 0.22s ease-out; }
 
@@ -11214,9 +11212,18 @@ html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { d
 }
 
 /* 164 y 186 · Un mismo mirador en dos fechas del calendario. */
-#m-interior { display:flex; gap:8px; width:100%; justify-content:center; align-items:center; min-height:48px;
-  border:1px solid var(--s3); color:var(--txt); background:var(--s2); border-radius:14px;
-  cursor:pointer; font-weight:650; margin:10px 0 6px; }
+#m-interior {
+  display:flex; align-items:center; gap:10px; width:100%; min-height:54px;
+  margin:10px 0 8px; padding:6px 14px 6px 9px; border-radius:15px;
+  border:1px solid var(--s3); color:var(--txt); text-align:start;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--s2),var(--naranja) 10%),var(--s2) 70%);
+  font:720 .95rem/1.22 var(--sans); cursor:pointer;
+}
+#m-interior svg { flex:none; width:37px; height:37px; border-radius:50%; padding:3px; box-sizing:border-box; background:#1a3545; }
+#m-interior::after {
+  content:""; width:8px; height:8px; flex:none; margin-left:auto;
+  transform:rotate(-45deg); border:solid var(--naranja-txt,var(--naranja)); border-width:0 2px 2px 0;
+}
 #m-interior:hover { border-color:var(--naranja); }
 #d-refugio { width:min(95vw,46rem); padding:clamp(12px,2.4vw,24px); }
 #d-refugio header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
