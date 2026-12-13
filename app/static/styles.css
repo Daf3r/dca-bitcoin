@@ -951,6 +951,13 @@ html[data-cielo="noche"] .cs-sombra { display:inline; }
 .semanas.larga { --tam:clamp(10px,calc(100cqi / var(--n) - 8px),24px); }
 .semanas i { display:grid; position:relative; place-items:center; min-height:46px; }
 .semanas.larga i { min-height:32px; }
+/* En una tarjeta estrecha caben cuatro filas de huellas. Reservar el
+   contorno de selección y el área táctil de las flechas y del enlace. */
+@container (width <= 345px) {
+  .semanas.larga { margin:2px 0 4px; padding:2px 0; }
+  .semanas.larga i { min-height:max(27px,calc(var(--tam) + 9px)); }
+  .semanas.larga ~ #const-hito { margin-top:0; padding-top:11px; }
+}
 .semanas i::before {
   content:""; position:absolute; inset-inline:0; height:3px; top:calc(50% - 1px);
   background:repeating-linear-gradient(90deg,var(--txt3) 0 3px,transparent 3px 7px); opacity:.6;
@@ -10796,7 +10803,7 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
 .fi-medalla { display:block; width:clamp(56px,18vw,84px); height:auto; }
 .fi-cuatro, .fi-luna { opacity:.2; }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"] .hito-cel.va .fi-medalla { animation: fi-acuna 950ms var(--t-sale) both; }
+  html[data-efectos="todos"] .hito-cel.va .fi-medalla { animation: fi-acuna 950ms ease-out both; }
   html[data-efectos="todos"] :is(.hito-cel.va .fi-cuatro,.fiesta-eclipse .fi-luna) { animation: fi-partir 2.4s ease-in-out both; }
   html[data-efectos="todos"] .montana .fiesta-eclipse { animation: fi-ocaso 3.8s ease-in-out both; }
 }
