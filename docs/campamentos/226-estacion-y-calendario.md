@@ -6,7 +6,7 @@ Los siete [campamentos 219 a 225](219-decimotercera-expedicion.md) dieron pie a 
 | --- | --- | --- |
 | 226 · El retiro completo | Un corte de red entre el traslado y su comisión | Pruebas de API y de navegador |
 | 227 · El calendario de la red | Una lectura más breve de la emisión, la dificultad, el millón y el halving | Probado de 320 a 1,920 px |
-| 228 · El tren de carga | Comparar la ocupación y las comisiones, calcular los sats sin perder las unidades | En diseño |
+| 228 · El tren de carga | Comparar la ocupación y las comisiones, calcular los sats sin perder las unidades | Probado de 320 a 1,920 px |
 | 229 · El día del hito | El halving y el millón en la plaza con sus propias señales y movimiento regulable | En diseño |
 
 ## 226 · El retiro completo
@@ -44,3 +44,15 @@ Altura en píxeles CSS con el mismo libro de muestra en Chromium. En ambos casos
 | 1,920 | 545 | 369 |
 
 `node tests/calendario_red.mjs` comprueba el teclado, el foco, las fechas ausentes, el cambio de era, los porcentajes límite, el movimiento y el ancho útil. Incluye axe con el historial desplegado.
+
+## 228 · El tren de carga
+
+La estación muestra los primeros cuatro bloques propuestos como máximo. La cifra del encabezado cuenta **toda** la cola estimada por el nodo. Cada vagón muestra la mediana en sat/vB y lleva lingotes hasta su fracción de ocupación. Al tocarlo o usar las flechas se consultan el porcentaje y las transacciones. La elección sigue esa posición de la cola al actualizar los datos.
+
+Las tres tarifas por plazo de la calculadora son estimaciones distintas de esas medianas. Las barras se dibujan en proporción a la mayor, sin exagerar las más pequeñas. Hay tres tamaños de ejemplo y un campo para un valor exacto en bytes virtuales. El resultado se redondea al sat superior. La consulta permanece en la página, sin elegir transacciones ni escribir en el libro.
+
+- Se conservan la selección y el foco si la cola cambia. Cuando desaparece una parte, el foco pasa a la opción disponible más próxima.
+- Los controles y los números funcionan también si no llega la ilustración. El farol se mueve con todos los efectos mientras la vía se ve en pantalla.
+- La explicación del minutero se consulta al abrir el viaducto. Con el libro de ejemplo a 390 px, Pulso con sus detalles cerrados mide 776 px de alto.
+
+`node tests/tren_de_carga.mjs` recorre 320, 390, 768, 1,440 y 1,920 px. Comprueba la altura de la carga y la posición de las ruedas, los identificadores de los dibujos, las flechas, el toque, el foco, la cola vacía y las cifras extremas con letra grande. Incluye axe en móvil. `node tests/pulso_valle.mjs` comprueba el conjunto con las tres tarifas y el cambio de conexión.

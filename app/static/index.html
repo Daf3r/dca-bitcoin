@@ -639,7 +639,6 @@
             <p class="red-t" id="red-t"></p>
           </div>
         </div>
-        <p class="red-min" id="red-min" aria-hidden="true"><small>cada tramo del aro, un minuto · de media, en la red llega un bloque cada 10 min</small></p>
         <details class="red-ultima" id="red-ultima">
           <summary>
             <svg class="red-hora" id="red-hora" viewBox="0 0 360 84" role="img" aria-label=""></svg>
@@ -665,6 +664,7 @@
           </div>
           <p id="red-marcas" hidden>Hora local · De mayor a menor altura</p>
           <ol id="red-times" hidden role="radiogroup" aria-label="Bloques de la última hora" aria-describedby="red-marcas"></ol>
+          <p class="red-min" id="red-min">Un minuto por marca de la rueda · de media, en la red llega un bloque cada 10 min</p>
         </details>
       </div>
       <!-- Las comisiones: tres columnas iguales; bajo cada cifra, su vara de bronce, a escala con las otras dos (solo la medida). -->
@@ -674,18 +674,36 @@
           <dl class="red-fichas"><div><dt>próximo bloque</dt><dd id="red-c0"></dd><i aria-hidden="true"></i></div><div><dt>en unos 30 min</dt><dd id="red-c1"></dd><i aria-hidden="true"></i></div><div><dt>en 1 h o más</dt><dd id="red-c2"></dd><i aria-hidden="true"></i></div></dl>
           <p class="sr" id="red-escala"></p>
           <details id="red-calculo">
-            <summary>Calcular en sats</summary>
-            <label for="red-vb">Tamaño de la transacción (vB)</label>
-            <input id="red-vb" type="text" inputmode="numeric" placeholder="Ej. 140" autocomplete="off" aria-describedby="red-aviso">
-            <output id="red-total" for="red-vb"></output>
-            <p id="red-aviso" class="red-escala">Estimación redondeada al sat superior. El plazo puede variar.</p>
+            <summary>
+              <svg viewBox="0 0 34 34" aria-hidden="true" focusable="false">
+                <rect x="5" y="3" width="24" height="30" rx="5" fill="#ae633b"/>
+                <rect x="5" y="1" width="24" height="29" rx="5" fill="#ffbf5c"/>
+                <rect x="8" y="4" width="18" height="7" rx="2" fill="#103447"/>
+                <path fill="none" stroke="#c1e5d6" stroke-width="2" d="M13 7h2m2 0h2m2 0h2"/>
+                <path stroke="#924c34" stroke-width="4" stroke-linecap="round" d="M11 16h0m6 0h0m6 0h0M11 23h0m6 0h0"/>
+                <path stroke="#fff2c6" stroke-width="4" stroke-linecap="round" d="M23 22v3"/>
+              </svg>
+              <span>Calcular en sats</span>
+            </summary>
+            <div class="re-calcula">
+              <label for="red-vb">Tamaño de la transacción (vB)</label>
+              <input id="red-vb" type="text" inputmode="numeric" placeholder="Ej. 140" autocomplete="off" aria-describedby="red-aviso">
+              <div id="red-pesos" role="group" aria-label="Tamaños de ejemplo en bytes virtuales"></div>
+              <output id="red-total" for="red-vb"></output>
+              <p id="red-aviso" class="red-escala">Se redondea al sat superior. El plazo puede variar.</p>
+            </div>
           </details>
         </div>
-        <!-- Cada vagón lleva la fracción ocupada de un bloque propuesto. -->
         <div class="red-cola" id="red-cola" hidden>
-          <p class="red-k">Bloques en espera</p>
-          <ol class="red-cubos" id="red-cubos" aria-hidden="true"></ol>
-          <p class="red-escala" id="red-cola-t"></p>
+          <div class="re-rotulo">
+            <p class="red-k" id="red-cola-n">Bloques en espera</p>
+            <span id="red-mediana">Mediana · sat/vB</span>
+          </div>
+          <div id="red-muelle" role="radiogroup" aria-labelledby="red-cola-n" aria-describedby="red-mediana">
+            <div id="red-carga" aria-hidden="true"></div>
+            <ol class="red-cubos" id="red-cubos" role="presentation"></ol>
+          </div>
+          <p id="red-cola-t"></p>
         </div>
       </div>
     </div>

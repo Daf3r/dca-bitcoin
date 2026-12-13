@@ -5802,22 +5802,72 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 .red-min { margin-top: 8px; color: var(--txt3); font-size: 0.8125rem; line-height: 1.35; }
 .red-ultima { margin-top: 12px; padding: 2px 14px 8px; border-radius: 16px; background: color-mix(in srgb, var(--fondo) 55%, var(--s1)); box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.22), inset 0 0 0 1px color-mix(in srgb, var(--s3) 60%, transparent); }
 /* Las comisiones: tres columnas iguales en una sola pieza; la vara de cada una, a escala con las otras (transform, sin animar). */
-/* Vagones de carga. El bronce sube con --lleno y las ruedas descansan sobre el mismo carril. */
-.red-cola { margin-top:16px; }
-.red-cola[hidden], .red-cubos[hidden] { display:none; }
-.red-cubos { display:flex; align-items:flex-start; margin:10px 0 0; padding:0; list-style:none; }
-.red-cubos li { position:relative; flex:1; min-width:0; max-width:110px; display:grid; justify-items:center; gap:18px; }
-.red-cubo-p { display:block; position:relative; width:88%; height:32px; overflow:hidden; background:var(--s2); border:2px solid var(--bronce); border-radius:4px 4px 8px 8px; }
-.red-cubo-p::before { content:""; position:absolute; inset:0; transform-origin:50% 100%; transform:scaleY(var(--lleno,0)); background:linear-gradient(var(--bronce-luz),var(--bronce) 65%,var(--bronce-sombra)); }
-.red-cubo-p::after { content:""; position:absolute; inset:0; border-block:3px solid #57382366; background:repeating-linear-gradient(90deg,#442e2066 0 2px,#fffac755 2px 3px,transparent 3px 20%); }
-.red-cubos li::before { content:""; position:absolute; height:8px; top:34px; inset-inline:0; border-top:3px solid var(--bronce-sombra); border-bottom:2px solid var(--txt3); }
-.red-cubos li::after {
-  --rueda:radial-gradient(circle,#ffe59e 0 2px,#483537 2.5px 4.5px,#d49353 5px 6px,transparent 6.5px);
-  content:""; position:absolute; width:75%; height:14px; top:29px;
-  background:var(--rueda) left/14px 14px no-repeat,var(--rueda) right/14px 14px no-repeat;
+/* 228 · Una vía para los bloques propuestos. El dibujo deja la lectura
+   y la selección en HTML aunque no se descargue la ilustración. */
+.re-rotulo { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:2px 8px; }
+#red-mediana { color:var(--txt2); font-size:.79rem; }
+#red-muelle {
+  --cg-alto:#368bac; --cg-bajo:#ffe2ac; --via:clamp(84px,34cqi,142px);
+  position:relative; isolation:isolate; margin-top:6px; background:#102e3c; border-radius:16px;
 }
-.red-cubos small { color:var(--txt2); font-size:.8125rem; font-variant-numeric:tabular-nums; text-align:center; overflow-wrap:anywhere; }
-@media (forced-colors:active) { .red-cubo-p::before { background:Highlight; } #red-sierra,#red-motor { display:none; } }
+#red[data-luz=ocre] #red-muelle { --cg-alto:#916792; --cg-bajo:#ffae68; }
+#red[data-luz=noche] #red-muelle { --cg-alto:#133250; --cg-bajo:#60869d; }
+#red-carga { position:absolute; inset:0 0 auto; height:var(--via); overflow:hidden; border-radius:16px 16px 0 0; z-index:-1; }
+#red-carga > svg { width:100%; height:100%; }
+#red-carga::after { position:absolute; content:""; inset:auto 0 0; height:4px; background:#245366; border-top:3px solid #91b8bc; }
+.red-cubos {
+  display:flex; justify-content:center; list-style:none; margin:0; padding:0 3px;
+}
+.red-cubos li { flex:1; min-width:0; max-width:156px; }
+.red-cubos label {
+  position:relative; display:grid; align-items:end; justify-items:center;
+  grid-template-rows:var(--via) 1fr; height:100%; padding-bottom:5px; color:#ffedd1;
+}
+.red-cubos input {
+  position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; cursor:pointer;
+  z-index:1; touch-action:manipulation;
+}
+.red-cubo-p { display:block; width:min(100%,30cqi,112px); margin-bottom:3.5px; }
+.re-vagon { display:block; width:100%; height:auto; }
+.red-cubos small {
+  display:block; align-self:center; font-size:.86rem; line-height:1.28; margin:3px 0 0;
+  max-width:100%; padding:3px 6px; border-radius:9px; color:#fff4dd;
+  font-weight:620; font-variant-numeric:tabular-nums; text-align:center; overflow-wrap:anywhere;
+}
+.red-cubos input:checked ~ small { background:#ffda85; color:#302318; }
+.red-cubos input:checked ~ small::before {
+  content:""; position:absolute; top:calc(var(--via) - 2px); left:calc(50% - 5px);
+  border:solid transparent; border-width:0 5px 6px; border-bottom-color:#ffda85;
+}
+.red-cubos input:focus-visible ~ small { outline:2px solid #fff; outline-offset:2px; }
+.red-cubos input:hover ~ small { text-decoration:underline; text-underline-offset:2px; }
+.red-cubo-p:empty { position:relative; height:38px; margin-bottom:4px; border:2px solid #91b8bc; background:#264653; border-radius:6px; }
+.red-cubo-p:empty::before { position:absolute; content:""; inset:0; transform-origin:50% 100%; transform:scaleY(var(--lleno,0)); background:#ffbd66; }
+#red-cola-t {
+  display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:1px 7px;
+  margin:6px 2px 0; line-height:1.32; font-size:.81rem; color:var(--txt2); font-variant-numeric:tabular-nums;
+}
+#red-cola-t b { color:var(--txt); }
+.red-cubos[data-largas] small { padding-inline:2px; font-size:min(.86rem,5.1cqi); letter-spacing:-.035em; }
+#red-muelle:has(#red-carga:empty) { --via:55px; }
+#red-cola-t span:last-child { text-align:right; }
+@container (width < 18rem) {
+  .red-cubos small { font-size:.8rem; padding-inline:3px; }
+}
+@media (forced-colors:active) {
+  .red-cubo-p:empty::before { background:Highlight; }
+  .red-cubos input:checked ~ small { border:3px double Highlight; }
+  .red-cubos input:focus-visible ~ small { outline-color:CanvasText; }
+  #red-sierra,#red-motor { display:none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-discreto]) #red[data-anden] #red-muelle[data-vista] .re-farol {
+    animation: re-saluda 6.4s ease-in-out infinite; transform-origin:13px 18px;
+  }
+  html[data-efectos=todos] .red-cubos input:checked ~ small { animation: re-engancha .36s ease-out; }
+}
+@keyframes re-saluda { 0%,36%,72%,100% { transform:rotate(0); } 49%,63% { transform:rotate(-15deg); } 56% { transform:rotate(-8deg); } }
+@keyframes re-engancha { 0% { opacity:.7; } 40% { opacity:1; } }
 .red-fichas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; border-radius: 16px; background: var(--s2); background-image: linear-gradient(180deg, var(--filo), transparent 55%);
   box-shadow: inset 0 1px 0 var(--filo), inset 0 -2px 0 color-mix(in srgb, var(--s3) 70%, transparent); }
 .red-fichas > div { display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0; padding: 12px 8px 12px; text-align: center; }
@@ -5892,6 +5942,7 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 #red .red-pie { margin:0; padding:5px 8px 6px; align-items:center; gap:2px 6px; }
 #red-n::after { content:""; display:inline-block; border:solid var(--naranja-txt); border-width:0 2px 2px 0; transform:rotate(45deg); width:6px; height:6px; margin:0 2px 3px 8px; }
 #red-ultima[open] #red-n::after { transform:rotate(225deg); margin-bottom:0; }
+#red-ultima #red-min { margin:4px 10px 10px; text-wrap:pretty; color:var(--txt2); }
 #red-hora .rh-vivo { fill:#ffd470; stroke:none; opacity:.38; }
 #red-hora .re-grupo { --cb-t:#f5f7ef; --cb-l:#92c2d8; --cb-r:#6094b0; }
 #red-hora text { fill:#142b38; font:bold 14px var(--sans); }
@@ -5943,17 +5994,41 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 #red .red-fichas { margin-top:6px; }
 #red .red-fichas dt { font-size:.8125rem; }
 #red .red-fichas dd { font-size:clamp(1.2rem,8.7cqi,2rem); color:var(--bronce-txt); overflow-wrap:anywhere; }
-#red .red-fichas > div { grid-template-rows:auto 1fr auto; padding:10px 5px; }
+#red .red-fichas > div { grid-template-rows:auto 1fr auto; padding:9px 5px; }
 #red .red-escala { line-height:1.35; }
 #red-calculo { font-size:.875rem; }
-#red-calculo summary { min-height:46px; color:var(--naranja-txt); }
-#red-calculo label { display:block; margin:4px 0; }
-#red-vb { width:100%; padding:10px 12px; min-height:46px; background:var(--s2); border:1px solid var(--txt3); color:var(--txt); font-size:1rem; border-radius:10px; }
-#red-total { display:grid; color:var(--txt); margin-top:6px; }
-#red-total span { display:flex; justify-content:space-between; gap:4px; padding:4px 0; flex-wrap:wrap; }
-#red-total b { font-variant-numeric:tabular-nums; }
-#red .red-cola { margin-top:6px; }
 #red-calculo[open] { margin-bottom:16px; }
+#red-calculo summary { gap:8px; min-height:48px; color:var(--naranja-txt); border-radius:11px; }
+#red-calculo summary span { flex:1; }
+#red-calculo summary svg { width:26px; height:26px; flex:none; }
+#red-calculo summary:focus-visible, #red-pesos button:focus-visible { outline:2px solid var(--naranja-txt); outline-offset:2px; }
+#red-calculo label { display:block; margin-bottom:6px; font-weight:600; }
+.re-calcula { padding:12px; border-radius:16px; background:var(--s2); }
+#red-vb {
+  width:100%; padding:10px 12px; min-height:48px; background:var(--s1); border:1px solid var(--txt3);
+  color:var(--txt); font-size:1rem; border-radius:10px;
+}
+#red-pesos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:8px 0; }
+#red-pesos button {
+  min-height:var(--toque); padding:5px 3px; border:1px solid var(--txt3); border-radius:12px;
+  color:var(--txt); font-size:.85rem; font-weight:640; line-height:1.15; background:var(--s1); cursor:pointer;
+}
+#red-pesos button[aria-pressed=true] { border-color:var(--naranja-txt); box-shadow:inset 0 -3px var(--naranja-txt); color:var(--naranja-txt); }
+#red-pesos button:hover { border-color:var(--naranja-txt); }
+#red-total { display:grid; color:var(--txt); }
+#red-total span { display:flex; justify-content:space-between; align-items:baseline; gap:2px 8px; padding:6px 0; flex-wrap:wrap; }
+#red-total span + span { border-top:1px solid color-mix(in srgb,var(--txt2) 18%,transparent); }
+#red-total b { font-size:1rem; font-weight:670; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+#red-aviso { color:var(--txt2); }
+#red .red-cola { margin-top:3px; }
+#red #red-tarifas[data-largas] .red-fichas { grid-template-columns:1fr; }
+#red #red-tarifas[data-largas] .red-fichas > div {
+  grid-template-columns:1fr auto; grid-template-rows:auto auto; align-items:baseline; text-align:left; justify-items:start;
+  padding:7px 12px; box-shadow:none;
+}
+#red #red-tarifas[data-largas] .red-fichas dd { order:2; font-size:1.16rem; }
+#red #red-tarifas[data-largas] .red-fichas i { grid-column:1/-1; height:4px; max-width:none; margin-top:0; }
+@media (forced-colors:active) { #red-pesos button[aria-pressed=true] { border:3px double Highlight; } }
 #red-ciclos { margin-top:12px; }
 @container (max-width:292px) {
   #red .red-pie b { order:1; flex-basis:100%; }

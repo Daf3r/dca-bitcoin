@@ -90,6 +90,101 @@ export const observatorio = `
   <path stroke="#693837" stroke-width="4" stroke-dasharray="4 13" d="M25 104h150"/>
 </g>`;
 
+
+// 228 · La estación de carga. Los largueros y las ruedas se comparten.
+// En cada vagón, un rectángulo de lingotes se recorta a la ocupación del nodo.
+export const mercancias = `
+<svg viewBox="0 0 360 100" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="re-aura" x2="0" y2="1"><stop stop-color="var(--cg-alto)"/><stop offset=".78" stop-color="var(--cg-bajo)"/></linearGradient>
+    <linearGradient id="re-cobre" x2="0" y2="1">
+      <stop stop-color="#fff1bc"/><stop offset=".22" stop-color="#e9ab60"/><stop offset="1" stop-color="#a45735"/>
+    </linearGradient>
+    <pattern id="re-lingotes" width="22" height="9" patternUnits="userSpaceOnUse" y="2">
+      <rect width="22" height="9" fill="#ad5c28"/>
+      <path fill="#e69030" d="M1 1H21V8H1Z"/><path fill="#ffd365" d="M1 1H21l-3 4H3Z"/>
+      <path fill="#fff2b2" d="M2 1H17l-1 1H3Z"/>
+      <path fill="#e49e26" d="M3 3h15v4H3z"/><path fill="#f9b63d" d="M4 3h9l-3 4H4Z"/>
+    </pattern>
+    <g id="re-rodaje">
+      <circle r="9" fill="#092337" stroke="#0e2c3a" stroke-width="1.5"/>
+      <circle r="6.6" fill="#694237" stroke="#edaa65" stroke-width="1.6"/>
+      <path d="M-6 0H6M0-6V6" stroke="#c88249" stroke-width="1.5"/>
+      <circle r="2.6" fill="#ffe5a5"/>
+    </g>
+    <g id="re-bastidor">
+      <path stroke="#0a2a39" stroke-width="5" d="M0 44H100"/>
+      <path fill="#09263b" stroke="#0a2436" stroke-width="2" d="M5 6H95L90 43Q89 48 82 48H18Q11 48 10 43Z"/>
+      <path fill="#456e79" d="M8 9H92L88 39H12Z"/>
+      <path d="M11 17h78m-77 8h76m-75 8h74" fill="none" stroke="#325262" stroke-width="2"/>
+      <use href="#re-rodaje" x="24" y="52"/><use href="#re-rodaje" x="76" y="52"/>
+    </g>
+    <g id="re-flejes">
+      <path fill="#235365" d="M6 6h3l5 32h72l5-32h3l-4 36H10Z"/>
+      <path stroke="#10354a" stroke-width="3.8" d="M29 7l2 34M50 7v34M71 7l-2 34"/>
+      <path stroke="#619ca0" stroke-width="1.2" d="M28 7l2 34M49 7v34M70 7l-2 34"/>
+      <rect fill="#133e50" stroke="#092634" stroke-width="1.6" x="2" y="3" width="96" height="7" rx="3"/>
+      <rect fill="url(#re-cobre)" x="4" y="4" width="92" height="4" rx="2"/>
+      <path stroke="#73b2b4" stroke-width="2.8" d="M11 40H89"/>
+      <rect x="7" y="42" width="86" height="5" fill="#164151" rx="2"/>
+      <path fill="none" stroke="#eec080" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".1 17" d="M15 44h70"/>
+    </g>
+    <g id="re-pinar">
+      <path d="M0 26 8 12H5L11 2l7 10h-3l6 12 8-17 6 10h-2l7 10 7-19 7 12h-3l6 8v12H0Z"/>
+    </g>
+  </defs>
+  <path fill="url(#re-aura)" d="M0 0H360V100H0Z"/>
+  <circle fill="#fff1a8" cx="199" cy="24" r="23" opacity=".22"/>
+  <circle fill="#fff1b2" cx="199" cy="24" r="14"/>
+  <path fill="#fff2ce" opacity=".73" d="M109 23q4-6 14-6 7-7 18-1 8-2 11 4l13 3ZM214 32q12-7 19-7 8-8 17-2l8 1 5 6Z"/>
+  <path fill="#5a7686" d="m0 27 24 17 23-16 15 9 33-29 43 27 21-14 40 31 20-12 17 4 27-30 50 25 21-5 26-12v75H0Z"/>
+  <path fill="#ffd7a7" d="M76 25 95 8l18 11-13-2-5 6-7-6Zm176 1 11-12 20 10-14-2-5 3-4-4Z"/>
+  <path fill="#34596a" d="M0 70 58 38 74 44 95 8l19 27 70 16 41-11 18 3 20-29 12 23 43-4 42-12v77H0Z"/>
+  <g fill="#123c4e">
+    <use href="#re-pinar" x="-11" y="27"/><use href="#re-pinar" x="43" y="34"/>
+    <use href="#re-pinar" x="125" y="38"/><use href="#re-pinar" x="211" y="31"/>
+    <use href="#re-pinar" x="321" y="21"/>
+  </g>
+  <path d="M0 66Q72 45 132 62T248 50Q288 39 360 56V100H0Z" fill="#153749"/>
+  <path fill="#144257" d="m12 43 19-17 37 16v26H12zM276 48h75v17h-75z"/>
+  <path stroke="#803e32" stroke-width="6" fill="none" d="m6 44 25-19h24l18 18H53L31 25"/>
+  <path stroke="#ffc66a" stroke-width="2" fill="none" d="m6 41 25-19h25l18 19"/>
+  <path fill="#ffe38f" d="M22 43h6v10h-6Zm9 0h6v10h-6ZM44 45h5v9h-5Z"/>
+  <g stroke="#143848" fill="none">
+    <path stroke-width="2" d="M0 9q64 22 121 0Q70 35 0 12M120 10q98 41 231-1l11 2"/>
+    <path stroke-width="4" d="M120 2v55M109 8h22M350 3v57M338 8h24"/>
+  </g>
+  <g fill="#ffd46b" stroke="#714230" stroke-width="1.4">
+    <circle cx="114" cy="7" r="3"/><circle cx="126" cy="7" r="3"/>
+    <circle cx="344" cy="7" r="3"/><circle cx="356" cy="7" r="3"/>
+  </g>
+  <g transform="translate(302 29)">
+    <path fill="#16667b" d="M-17 31q0-21 17-21t19 21Z"/>
+    <g fill="#a85839" stroke="#603838" stroke-width="1.6">
+      <circle cx="-14" cy="-6" r="6"/><circle cx="14" cy="-6" r="6"/>
+      <path d="M-17 2q1-14 18-14 16 0 16 14 0 13-17 13T-17 2Z"/>
+    </g>
+    <path fill="#fa9944" d="M-15-7q0-13 15-13t14 13z"/>
+    <path d="M-2-18v8" stroke="#ffc467" stroke-width="5"/>
+    <rect fill="#ffca5b" x="-19" y="-9" width="35" height="5" rx="2.5"/>
+    <ellipse cx="-2" cy="7" rx="9" ry="6.5" fill="#ffe4b7"/>
+    <g fill="#2f2027"><circle cx="-10" cy="1" r="2"/><circle cx="6" cy="1" r="2"/><path d="M-6 4q4-2 8 0-4 7-8 0Z"/></g>
+    <path stroke="#68352e" stroke-linecap="round" stroke-width="1.4" fill="none" d="M-4 9q2 2 4 0"/>
+    <path fill="#ed602d" d="M-17 9q15 12 34 0v6q-15 11-34 0Z"/>
+    <g class="re-farol">
+      <path d="M13 18 21 6" stroke="#277584" stroke-width="10" stroke-linecap="round"/>
+      <ellipse fill="#c37942" cx="23" cy="3" rx="6" ry="5.5"/>
+      <path stroke="#542f2d" stroke-width="1.5" fill="none" d="M22 0q6-12 11 0"/>
+      <path fill="#643325" d="M19 1h16v16H19z"/>
+      <path fill="#ffbc55" d="M18 3l7-6h5l6 6zm1 12h16v3H19z"/>
+      <rect fill="#fff6ab" x="22" y="4" width="10" height="10" rx="2"/>
+      <circle fill="#ffd66d" opacity=".36" cx="27" cy="9" r="11"/>
+    </g>
+  </g>
+  <path fill="#345761" d="M0 54h360v5H0Z"/>
+  <path d="M0 66H360" stroke="#43616a" stroke-width="11" stroke-dasharray="4 10"/>
+</svg>`;
+
 export const sierra=`<svg viewBox="0 0 360 170" preserveAspectRatio="none" aria-hidden="true">
   <defs>
     <linearGradient id="re-cielo" x2="0" y2="1">

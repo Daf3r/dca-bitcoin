@@ -241,6 +241,7 @@ jobs:
               node tests/travesia_viaducto.mjs
               node tests/travesia_confirmacion.mjs
               node tests/recibo_retiro.mjs
+              node tests/tren_de_carga.mjs
               ;;
             3/3)
               node tests/travesia_saltos.mjs

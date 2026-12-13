@@ -2,13 +2,6 @@
 // bloque, lo raro de la red (el múltiplo de 1,000 al abrir ese día) y lo de la pantalla grande (la altura escrita en el cielo y el camino
 // de los bloques por el suelo). Todo sale de `/api/red`: el navegador nunca le habla al nodo (cero llamadas a terceros). Sin nodo
 // (`configurado: false`) no existe nada de esto. Lo ve toda la familia igual: solo cambia la voz («tu nodo» / «el nodo del libro»).
-/** «En la cola hay para unos 3 bloques; el próximo va lleno, con 3,120 transacciones.» Sin cola: «No hay nada esperando ahora.» */
-export function textoCola(q) {
-  if (!q.total || !q.bloques.length) return 'No hay nada esperando ahora: el próximo bloque saldrá casi vacío.';
-  const b = q.bloques[0], cuantos = q.total === 1 ? 'un bloque' : `unos ${entero(q.total)} bloques`;
-  const va = b.lleno >= 0.97 ? 'va lleno' : `va al ${Math.round(b.lleno * 100)} %`;
-  return `En la cola hay para ${cuantos}. El próximo ${va}, con ${entero(b.tx)} ${b.tx === 1 ? 'transacción' : 'transacciones'}; debajo de cada vagón, su comisión mediana.`;
-}
 // Informa y no opina: ningún adjetivo ni color sobre las comisiones o el ritmo; las fechas, siempre «aprox.».
 import { $, S, api, vozLibro } from './estado.js';
 import { HALVING_CADA, ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, latidoUltimaHora, lineaHoyRed, marcasDeBloques, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
@@ -215,6 +208,7 @@ function prepararAnden(sec) {
   if (!andenPreparado) {
     andenPreparado = true;
     prepararHorario();
+    prepararCarga();
     $('red-mitad').textContent = 'En cada era la recompensa es la mitad de la anterior.';
     $('red-eras').addEventListener('toggle', historialDeEras);
     $('red-ciclos').open = matchMedia('(min-width:720px)').matches;
@@ -230,6 +224,7 @@ function prepararAnden(sec) {
       });
       vista.observe(sec);
       vista.observe($('red-emi'));
+      vista.observe($('red-muelle'));
       document.addEventListener('visibilitychange', mostrar);
     }
   }
@@ -239,13 +234,101 @@ function prepararAnden(sec) {
   ilustrando = true;
   const url = new URL('./arte-red.js', import.meta.url);
   url.search = new URL(import.meta.url).search;
-  import(url.href).then(({sierra,locomotora,viaducto,observatorio}) => {
+  import(url.href).then(({sierra,locomotora,viaducto,observatorio,mercancias}) => {
     dibujarPuente = viaducto;
     actualizarPuente();
     $('red-sierra').innerHTML = sierra;
     $('red-fondo').innerHTML = observatorio;
+    $('red-carga').innerHTML = mercancias;
+    ultimaCarga = undefined;
+    pintarCola(S.red?.cola);
     $('red-motor').innerHTML = locomotora;
   }).catch(() => { ilustrando = false; });
+}
+
+// 228 · La carga es una instantánea de la cola. El orden indica la
+// posición propuesta, no una promesa sobre el próximo bloque.
+let vagonElegido = 0, ultimaCarga;
+const posicionCarga = i => i === 0 ? 'Próximo bloque' : 'Bloque ' + entero(i + 1);
+const ocupacion = b => entero(Math.round(b.lleno * 100)) + ' %';
+const operaciones = b => entero(b.tx) + (b.tx === 1 ? ' transacción' : ' transacciones');
+
+function describirCarga(cola) {
+  const b = cola?.bloques[vagonElegido];
+  const detalle = $('red-cola-t');
+  if (!b) { detalle.textContent = cola ? 'Sin transacciones pendientes.' : ''; return; }
+  const nombre = Object.assign(document.createElement('b'), {textContent: posicionCarga(vagonElegido)});
+  const lleno = Object.assign(document.createElement('span'), {textContent: ocupacion(b) + ' lleno'});
+  const tx = Object.assign(document.createElement('span'), {textContent: operaciones(b)});
+  detalle.replaceChildren(nombre, lleno, tx);
+}
+function hacerVagon(i) {
+  const li = document.createElement('li'), etiqueta = document.createElement('label');
+  const opcion = Object.assign(document.createElement('input'), {type:'radio',name:'red-posicion',value:String(i)});
+  const caja = Object.assign(document.createElement('i'), {className:'red-cubo-p'});
+  caja.setAttribute('aria-hidden','true');
+  etiqueta.append(opcion,caja,document.createElement('small'));
+  li.append(etiqueta);
+  return li;
+}
+function dibujarVagon(caja, lleno) {
+  caja.style.setProperty('--lleno', String(lleno));
+  if (!$('red-carga').hasChildNodes()) return;
+  let oro = caja.querySelector('rect');
+  if (!oro) {
+    const svg = svgEl('svg', {class:'re-vagon', viewBox:'0 0 100 62', focusable:'false'});
+    oro = svgEl('rect', {x:12,width:76,fill:'url(#re-lingotes)'});
+    svg.append(svgEl('use',{href:'#re-bastidor'}),oro,svgEl('use',{href:'#re-flejes'}));
+    caja.append(svg);
+  }
+  const carga = 30 * lleno;
+  oro.setAttribute('y', (39 - carga).toFixed(2));
+  oro.setAttribute('height', carga.toFixed(2));
+}
+function pintarCola(q) {
+  const clave = JSON.stringify(q);
+  if (ultimaCarga === clave) return;
+  ultimaCarga = clave;
+  const lista = $('red-cubos'), bloques = q?.bloques ?? [];
+  const n = bloques.length, hay = n > 0;
+  lista.toggleAttribute('data-largas',bloques.some(b => textoComision(b.mediana).length > 5));
+  vagonElegido = Math.max(0,Math.min(vagonElegido,n-1));
+  $('red-cola').hidden = !q;
+  $('red-muelle').hidden = lista.hidden = $('red-mediana').hidden = !hay;
+  const total = q?.total;
+  $('red-cola-n').textContent = hay ? entero(total) + (total === 1 ? ' bloque en espera' : ' bloques en espera') : 'Cola vacía';
+  // Reutilizar los radios conserva el foco al refrescar las medianas.
+  while (lista.children.length > n) lista.lastElementChild.remove();
+  bloques.forEach((b,i) => {
+    if (!lista.children[i]) lista.append(hacerVagon(i));
+    const li = lista.children[i], radio = li.querySelector('input'), mediana = textoComision(b.mediana);
+    radio.checked = i === vagonElegido;
+    radio.setAttribute('aria-label', `${posicionCarga(i)}, ${ocupacion(b)} lleno, ${operaciones(b)}. Comisión mediana de ${mediana} sat/vB.`);
+    li.querySelector('small').textContent = mediana;
+    dibujarVagon(li.querySelector('i'),b.lleno);
+  });
+  describirCarga(q);
+}
+function prepararCarga() {
+  $('red-cubos').addEventListener('change', e => {
+    vagonElegido = Number(e.target.value);
+    describirCarga(S.red?.cola);
+  });
+  // Los tamaños son ejemplos. El dato escrito a mano siempre tiene prioridad.
+  const calculo = $('red-calculo');
+  calculo.addEventListener('toggle', () => {
+    if (!calculo.open || $('red-pesos').childElementCount) return;
+    for (const vb of [110,140,250]) {
+      const boton = Object.assign(document.createElement('button'),{type:'button',textContent:vb+' vB'});
+      boton.dataset.vb = String(vb);
+      boton.setAttribute('aria-pressed',String($('red-vb').value === String(vb)));
+      boton.addEventListener('click', () => {
+        $('red-vb').value = String(vb);
+        calcularCoste();
+      });
+      $('red-pesos').append(boton);
+    }
+  });
 }
 
 // El tamaño virtual solo se usa aquí. No presupone cuántas entradas tiene el monedero.
@@ -257,6 +340,7 @@ function calcularCoste() {
   const clave = JSON.stringify([texto,c?.pronto,c?.media,c?.hora]);
   if (clave === ultimoCalculo) return;
   ultimoCalculo = clave;
+  for (const b of $('red-pesos').children) b.setAttribute('aria-pressed',String(b.dataset.vb === texto));
   salida.replaceChildren();
   campo.removeAttribute('aria-invalid');
   if (!texto || !c) return;
@@ -267,7 +351,8 @@ function calcularCoste() {
   }
   for (const [k, plazo] of [['pronto','Próximo bloque'],['media','Unos 30 min'],['hora','1 h o más']]) {
     const fila = document.createElement('span'), coste = document.createElement('b');
-    coste.textContent = entero(Math.ceil(Number((vb * c[k]).toFixed(8)))) + ' sats';
+    const sats = Math.ceil(Number((vb * c[k]).toFixed(8)));
+    coste.textContent = entero(sats) + (sats === 1 ? ' sat' : ' sats');
     fila.append(plazo, coste);
     salida.append(fila);
   }
@@ -406,36 +491,26 @@ function pintarTarjeta() {
     svg.setAttribute('aria-label', pts.length ? `En la última hora ${pts.length === 1 ? 'llegó 1 bloque' : `llegaron ${entero(pts.length)} bloques`}${cuando}.` : 'En la última hora no llegó ningún bloque.');
     $('red-n').textContent = textoUltimaHora(pts.length);
   }
-  // Las comisiones: tres fichas iguales (ninguna destaca).
-  const c = r.comisiones;
-  $('red-com').hidden = !c && !r.cola;
-  $('red-tarifas').hidden = !c;
+  // Las tarifas por plazo y las medianas de cada bloque pueden llegar
+  // por separado. Un refresco no debe mandar al principio de la página.
+  const c = r.comisiones, q = r.cola, tarifas = $('red-tarifas'), vagones = $('red-cubos');
+  const enTarifas = tarifas.contains(document.activeElement), enCola = vagones.contains(document.activeElement);
+  $('red-com').hidden = !c && !q;
+  tarifas.hidden = !c;
   calcularCoste();
   if (c) {
     const tope = Math.max(c.pronto, c.media, c.hora);
+    tarifas.toggleAttribute('data-largas', [c.pronto,c.media,c.hora].some(v => textoComision(v).length > 4));
     for (const [i, k] of ['pronto', 'media', 'hora'].entries()) {
       $(`red-c${i}`).textContent = textoComision(c[k]);
-      $(`red-c${i}`).nextElementSibling.style.setProperty('--f', (Math.max(0.12, c[k] / (tope || 1))).toFixed(3)); // la vara, a escala con las otras
+      $(`red-c${i}`).nextElementSibling.style.setProperty('--f', String(c[k] / (tope || 1)));
     }
-    // La escala, dicha: cuánto es la vara entera (sin ella, las varas serían adorno).
     $('red-escala').textContent = `Las varas van a escala: la entera son ${textoComision(tope)} sat/vB.`;
   }
-  // (Campamento 69, ideas 55 y 59) Lo que espera: un vagón por cada bloque que el nodo ya tiene armado (hasta cuatro), lleno hasta donde
-  // va, con su comisión mediana debajo; y, dicho en una frase, cuántos bloques hay en la cola. Solo informa: ni «caro» ni «barato».
-  const q = r.cola;
-  $('red-cola').hidden = !q;
-  if (q) {
-    const ol = $('red-cubos');
-    ol.replaceChildren(...q.bloques.map((b, i) => {
-      const li = document.createElement('li'), cubo = document.createElement('i'), t = document.createElement('small');
-      cubo.className = 'red-cubo-p';
-      cubo.style.setProperty('--lleno', String(b.lleno));
-      t.textContent = i === 0 ? `${textoComision(b.mediana)} sat/vB` : textoComision(b.mediana);
-      li.append(cubo, t);
-      return li;
-    }));
-    ol.hidden = !q.bloques.length;
-    $('red-cola-t').textContent = textoCola(q);
+  pintarCola(q);
+  if ((enTarifas && !c) || (enCola && !vagones.contains(document.activeElement))) {
+    const destino = vagones.querySelector('input:checked') ?? (c && $('red-calculo').querySelector('summary'));
+    (destino || sec).focus();
   }
   // (Pulido del nodo) La emisión, de la altura: las monedas que ya existen, el tramo emitido y la recompensa de cada bloque.
   const em = emisionRed(b.altura);
