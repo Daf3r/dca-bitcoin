@@ -68,6 +68,10 @@ El mismo diagnóstico mide el coste del mapa del 197 en Node, con una pausa sint
 
 Se trata únicamente de la clasificación posterior. Queda por contrastar el resultado completo en iPhone con las mismas opciones de energía.
 
+## Corrección detectada al revisar Anotar
+
+«Repetir la última» convierte los dólares de la última compra al precio de hoy. En el ejemplo, $24.82 dieron 31,795 sats el día de la compra y equivalen a unos 31,985 sats con el precio de la muestra al abrir. El botón redondeaba la etiqueta a $25. Se conservan los centavos y se comparan los importes originales para distinguir el atajo de la compra habitual. El cálculo, la fecha y el guardado siguen iguales. `node tests/decima_atajo.mjs` cubre el importe fraccionario, dos importes distintos que redondean a $17 y dos iguales.
+
 ## Siguientes campamentos propuestos · Resumen y Anotar
 
 Inspección del libro ficticio en 390 × 852 y 1280 × 860. Son propuestas fuera del recuento de ocho. La posición cambia con el tamaño de letra, los avisos y el contenido del libro.
@@ -75,7 +79,7 @@ Inspección del libro ficticio en 390 × 852 y 1280 × 860. Son propuestas fuera
 - **201 · La meta junto al saldo.** En móvil el título de Próxima etapa empezó a 894 px. Mostrar en el espacio del encabezado una línea que lleve al detalle, por ejemplo «Faltan 38,231 sats para 1.25 M». Conservar el valle a tamaño completo y ocultar importes en modo discreto. Distinguir el porcentaje del tramo de la distancia a la meta total.
 - **202 · Una semana de un vistazo.** Agrupar última compra, próxima fecha y constancia. En escritorio la misma semana se cuenta en el aviso, el anillo y el texto. Hacer que cada semana abra sus movimientos. Dar prioridad al próximo hito. Mantener Diario, medallas y cartas con sus ilustraciones. Retirar el aviso flotante del paisaje al bajar al Diario.
 - **203 · Lo que pagué y lo que recibí.** El primer campo empezó a 304 px. Probar sats arriba y USD pagados al lado o debajo, con valor estimado claramente separado del confirmado. Seguir con destino y fecha, después la nota familiar y los datos técnicos opcionales. Con teclado visible deben caber el importe y la acción principal. En escritorio probar una vista previa del comprobante.
-- **204 · Repetir con precisión.** En la muestra se ofrecían $25 y al repetir se estimaron $24.82. Se copian los 31,985 sats y se vuelve a hoy. Nombrar los atajos por lo que conservan, proteger una fecha ya elegida y diferenciar «Usar estos sats» de «Usar estos dólares». Comprobar precios ausentes, decimales y edición retroactiva.
+- **204 · Repetir con precisión.** El atajo usa dólares y vuelve a hoy. Proteger una fecha ya elegida y distinguir los sats estimados de los confirmados. Explorar dos opciones explícitas para repetir los dólares o los sats de origen. Comprobar precios ausentes, decimales y edición retroactiva.
 - **205 · Borradores por operación.** Al pasar de Compra a Traslado se conservaron 31,985 sats. Aislar los borradores y ofrecer reutilizar el importe explícitamente. Mostrar origen → destino y comisión en un traslado. Revisar el resumen justo antes de guardar y probar duplicados, saldo insuficiente, volver atrás y recuperación sin conexión.
 
 ## Otras ideas después de la décima
