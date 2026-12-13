@@ -425,8 +425,8 @@ try {
           ok((await p.textContent('#toca-ultima')).startsWith('Última compra'), 'última compra junto a la constancia');
           const altoProx = await p.evaluate(() => document.getElementById('prox').getBoundingClientRect().height);
           ok(altoProx < 26, `la línea de próxima compra cabe en una línea (${altoProx.toFixed(0)} px)`);
-          const an = await p.evaluate(() => ({ n: document.getElementById('const-n').textContent, de: document.getElementById('const-de').textContent, label: document.getElementById('const-anillo').getAttribute('aria-label') }));
-          ok(/^\d+$/.test(an.n) && /^de \d+$/.test(an.de) && /^Compraste en \d+ de (las últimas 52 semanas|tus \d+ semanas)$/.test(an.label), `anillo de constancia: ${an.n} ${an.de}`);
+          const an = await p.evaluate(() => ({ n: document.querySelectorAll('#semanas i.con').length, de: document.querySelectorAll('#semanas i').length, label: document.getElementById('semanas').getAttribute('aria-label') }));
+          eq(an.label, `Semana. ${an.n} de ${an.de} con compra habitual`, 'la cifra de Constancia coincide con las huellas');
         }
         // Variación desde ayer junto al precio, y la tarjeta de sats por dólar con su línea del mes.
         const var24 = (await p.innerText('#precio-24')).trim(); // la flecha es un icono SVG (sin texto): queda «−0.2% vs ayer» o «• +0.0% vs ayer»
@@ -450,17 +450,17 @@ try {
           await p.mouse.click(conCompra.x + conCompra.width / 2, conCompra.y + conCompra.height / 2);
           await p.waitForTimeout(150);
           const det = (await p.textContent('#sem-det')).trim();
-          ok(/^Semana del \d+ \w+ al \d+ \w+: \d+ compras?, \+[\d,]+ sats \(\$[\d,]+\)\.$/.test(det) && await p.locator('#semanas i.sel').count() === 1, `tocar una semana con compra dice sus compras: «${det}»`);
-          const sinCompra = await p.locator('#semanas i:not(.con)').count() ? await p.locator('#semanas i:not(.con)').first().boundingBox() : null; // (con compras todas las semanas no hay ninguna vacía)
+          ok(/^\d+ \w+ al \d+ \w+ · \$[\d,.]+ \d+ compras? · \+[\d,]+ sats$/.test(det) && await p.locator('#semanas i.sel').count() === 1, `tocar una semana con compra dice sus compras: «${det}»`);
+          const sinCompra = await p.locator('#semanas i:not(.con,.extra)').count() ? await p.locator('#semanas i:not(.con,.extra)').first().boundingBox() : null; // (con compras todas las semanas no hay ninguna vacía)
           if (sinCompra) {
             await p.mouse.click(sinCompra.x + sinCompra.width / 2, sinCompra.y + sinCompra.height / 2);
             await p.waitForTimeout(150);
-            ok(/: sin compras\.$/.test((await p.textContent('#sem-det')).trim()), 'una semana sin compras lo dice');
+            ok(/Sin compras$/.test((await p.textContent('#sem-det')).trim()), 'una semana sin compras lo dice');
           }
           await p.focus('#semanas');
           await p.keyboard.press('End');
           await p.keyboard.press('ArrowLeft');
-          ok(await p.getAttribute('#sem-det', 'aria-live') === 'polite' && /^Semana del /.test(await p.textContent('#sem-det')), 'con el teclado se recorren las semanas y se anuncian');
+          ok(await p.getAttribute('#semanas', 'role') === 'slider' && /^Semana del /.test(await p.getAttribute('#semanas', 'aria-valuetext')), 'con el teclado se recorren las semanas y se anuncian');
           await p.mouse.move(5, 5);
         }
         // Tu costo contra el precio promedio del período: la cifra sale del histórico y del precio vivo.
@@ -11615,13 +11615,13 @@ try {
         const res = await r.p.evaluate(() => {
           const c = (s) => document.querySelector(s).getBoundingClientRect(), est = (s) => getComputedStyle(document.querySelector(s));
           const tramo = c('#tramo'), anillo = c('#t-anillo'), cifra = c('#tramo .tr-v b'), ritmo = c('#t-ritmo'), relleno = parseFloat(est('#tramo').paddingLeft);
-          const cAn = c('.const-anillo'), cCi = c('.const-cifra b');
+          const cAn = c('#const-mirador svg'), cCi = c('.const-cifra b');
           const gan = est('#rep-ganancia'), tr = est('#tramo'), total = c('.gan-total'), real = c('#gan-real'), dds = [...document.querySelectorAll('.gan-lista dd')];
           const pista = c('#cap-pista'), nueva = c('#cap-nueva');
           return {
             anilloJunto: anillo.top < cifra.bottom && anillo.bottom > cifra.top && anillo.left >= cifra.right - 1, anilloSobreRitmo: anillo.bottom <= ritmo.top + 1,
             ritmoAncho: Math.round(ritmo.width), dentro: Math.round(tramo.width - 2 * relleno),
-            constJunto: cAn.top < cCi.bottom && cAn.bottom > cCi.top && cAn.left >= cCi.right - 1,
+            constJunto: cAn.top < cCi.bottom && cAn.bottom > cCi.top && cAn.right - .32 * cAn.width > cCi.right,
             ganTarjeta: `${gan.borderTopLeftRadius} ${gan.paddingTop}` === `${tr.borderTopLeftRadius} ${tr.paddingTop}` && gan.backgroundColor === tr.backgroundColor && gan.boxShadow !== 'none',
             totalPrimero: total.bottom <= real.top + 1, totalLetra: parseFloat(getComputedStyle(document.getElementById('gan-total')).fontSize),
             cifrasEnUnRenglon: dds.every((d) => d.getClientRects().length === 1), tonos: dds.filter((d) => d.dataset.tono).map((d) => getComputedStyle(d).color !== getComputedStyle(document.body).color),
@@ -11629,7 +11629,7 @@ try {
           };
         });
         ok(res.anilloJunto && res.anilloSobreRitmo && res.ritmoAncho >= res.dentro - 2, `71·etapa ${w}: el anillo va junto a la cifra y el ritmo ocupa todo el ancho de la tarjeta (${JSON.stringify(res)})`);
-        ok(res.constJunto, `71·constancia ${w}: el anillo del año se queda al lado de la racha, no debajo`);
+        ok(res.constJunto, `71·constancia ${w}: el oso del mirador queda al lado de la racha`);
         ok(res.ganTarjeta && res.totalPrimero && res.totalLetra >= 28 && res.cifrasEnUnRenglon && res.tonos.length >= 1 && res.tonos.every(Boolean), `71·ganancia ${w}: es una tarjeta como las demás, con el total primero y en grande, cada cifra en un renglón y los tonos de siempre (${JSON.stringify(res)})`);
         ok(res.cartaDespues && res.sinDesborde, `71·cartas ${w}: sin cartas, «Escribir una carta» va después de la explicación, con sus 48 px`);
         // Gráficos: nada entre el rango y el dibujo; la escala, al pie, en el renglón de la leyenda; lo tuyo antes que la red
@@ -11681,7 +11681,7 @@ try {
       const gl = await lg.p.evaluate(() => { const log = document.getElementById('g-log').getBoundingClientRect(), sum = document.querySelector('#ley-det > summary').getBoundingClientRect(); return { debajo: log.top >= sum.bottom - 1, dentro: log.right <= innerWidth && log.left >= 0, sinDesborde: document.documentElement.scrollWidth <= innerWidth }; });
       eq(gl, { debajo: true, dentro: true, sinDesborde: true }, '71·escala: con letra muy grande a 320 px baja a su renglón, sin desbordes');
       await ir(lg.p, 'resumen');
-      ok(await lg.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.gan-lista dd, .const-anillo, #t-anillo')].every((e) => e.getBoundingClientRect().right <= innerWidth)), '71: con letra muy grande a 320 px, el Resumen sigue sin desbordes');
+      ok(await lg.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.gan-lista dd, #const-mirador, #t-anillo')].every((e) => e.getBoundingClientRect().right <= innerWidth)), '71: con letra muy grande a 320 px, el Resumen sigue sin desbordes');
       await lg.ctx.close();
 
       // ---- Escritorio (1440 px): columnas parejas y la lista en un renglón
@@ -11697,7 +11697,7 @@ try {
       ok(Math.abs(cr.izq - cr.der) < Math.max(cr.izq, cr.der) * 0.35, `71·resumen 1440: las dos columnas acaban parejas (antes, la izquierda sacaba 900 px) (${JSON.stringify(cr)})`);
       // «Constancia» sigue viva en su sitio nuevo: una semana se deja tocar y una compra nueva la vuelve a pintar
       await de.p.click('#semanas'); await de.p.waitForTimeout(200);
-      ok(/^Semana del /.test(await de.p.innerText('#sem-det')), `71·constancia 1440: tocar una semana sigue diciendo sus compras (${await de.p.innerText('#sem-det')})`);
+      ok(/^\d+ \w+ al /.test(await de.p.innerText('#sem-det')), `71·constancia 1440: tocar una semana sigue diciendo sus compras (${await de.p.innerText('#sem-det')})`);
       const antesN = (await datos(de.p, '/api/compras')).filter((c) => c.tipo !== 'venta').length;
       const usadas = new Set((await datos(de.p, '/api/compras')).map((c) => c.fecha));
       const libre = (() => { for (let d = new Date(`${hoySV()}T12:00:00Z`); ; d.setDate(d.getDate() - 1)) { const f = d.toISOString().slice(0, 10); if (!usadas.has(f)) return f; } })();
@@ -11705,7 +11705,7 @@ try {
       await de.p.fill('#h-sats', '32000');
       await ponerFecha(de.p, libre);
       await de.p.click('#guardar');
-      await de.p.waitForFunction((n) => new RegExp(`Llevas\\s+${n} compras`).test(document.querySelector('.rep-const').innerText.replace(/,/g, '')), antesN + 1, { timeout: 15_000 });
+      await de.p.waitForFunction((n) => document.querySelector('#const-hito progress').value === n, antesN + 1, { timeout: 15_000 });
       ok(await de.p.evaluate(() => document.querySelector('.rep-const').parentElement.classList.contains('col-lateral')), `71·constancia 1440: al guardar una compra se vuelve a pintar (${antesN + 1} compras) sin dejar su columna`);
       await de.p.waitForTimeout(1500);
       await cerrarTodo(de.p);

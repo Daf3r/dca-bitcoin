@@ -390,7 +390,7 @@ function mesesEntre(a, b) {
 }
 
 const SEMANA0 = Date.UTC(2000, 0, 3); // un lunes
-const semana = (f) => {
+export const semana = (f) => {
   const [y, m, d] = f.split('-').map(Number);
   return Math.floor((Date.UTC(y, m - 1, d) - SEMANA0) / (7 * 864e5));
 };
@@ -1322,7 +1322,7 @@ export function serieSatsAcum(items, hoy = hoyISO()) {
 
 /**
  * Las últimas `n` semanas (lunes a domingo) que terminan en la semana `ref` (`R.semanaRef`), cada una con sus compras:
- * [{ desde, hasta, compras, sats, monto }]. `monto` coincide con `R.ultimas52`.
+ * [{ desde, hasta, compras, sats, monto }]. El detalle incluye también las compras extra, que no cuentan en `R.ultimas52`.
  */
 export function semanasDetalle(items, ref, n = 52) {
   const dia = (idx, k) => new Date(SEMANA0 + (idx * 7 + k) * 864e5).toISOString().slice(0, 10);

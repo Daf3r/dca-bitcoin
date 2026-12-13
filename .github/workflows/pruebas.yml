@@ -210,7 +210,10 @@ jobs:
               node tests/undecima_periodos.mjs
               ;;
             2/3) node tests/undecima_hoja.mjs ;;
-            3/3) node tests/undecima_plaza.mjs ;;
+            3/3)
+              node tests/undecima_plaza.mjs
+              node tests/undecima_constancia.mjs
+              ;;
           esac
       - name: Subir los registros de cada sexta parte
         if: always()

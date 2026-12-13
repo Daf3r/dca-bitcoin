@@ -67,6 +67,7 @@
 <link rel="modulepreload" href="/lista.js">
 <link rel="modulepreload" href="/hoja.js">
 <link rel="modulepreload" href="/reportes.js">
+<link rel="modulepreload" href="/arte-constancia.js">
 <link rel="modulepreload" href="/celebracion.js">
 <link rel="modulepreload" href="/novedades.js">
 <link rel="modulepreload" href="/csv.js">
@@ -527,13 +528,23 @@
       <h3>Constancia</h3>
       <div class="const-cab">
         <p class="const-cifra"><b id="const-racha"></b><span id="const-unidad"></span></p>
-        <div class="rueda const-anillo" id="const-anillo" role="img" aria-label=""><svg id="const-anillo-svg"></svg><span class="an-centro"><b id="const-n"></b><small id="const-de"></small></span></div>
+        <div id="const-mirador" aria-hidden="true"></div>
       </div>
-      <p class="rep-txt" id="const-txt"></p>
-      <p class="rep-txt" id="const-hito"></p>
-      <div class="semanas" id="semanas" tabindex="0" role="img" aria-label="Tus últimas semanas: las naranjas tuvieron compra. Toca una o usa las flechas para ver sus compras." data-libro-aria="Las últimas semanas del libro: las naranjas tuvieron compra. Toca una o usa las flechas para ver sus compras."></div>
-      <p class="rep-txt sem-det" id="sem-det">Toca una semana para ver sus compras.</p>
-      <button type="button" class="enlace" id="sem-abrir" hidden>Ver compras de la semana</button>
+      <p class="rep-txt" id="const-txt" hidden></p>
+      <div class="const-periodo">
+        <span id="const-rango"></span>
+        <span id="const-cuenta"></span>
+      </div>
+      <div class="semanas" id="semanas" tabindex="0" role="slider" aria-label="Semana" aria-valuemin="1" aria-valuenow="1" aria-valuemax="1" aria-controls="sem-det"></div>
+      <div class="const-ficha">
+        <button type="button" class="const-flecha" id="sem-ant" aria-label="Semana anterior" aria-controls="semanas"></button>
+        <div class="const-dato">
+          <p id="sem-det"></p>
+          <button type="button" id="sem-abrir" hidden>Ver compras<span class="sr"> de la semana</span></button>
+        </div>
+        <button type="button" class="const-flecha" id="sem-sig" aria-label="Semana siguiente" aria-controls="semanas"></button>
+      </div>
+      <div id="const-hito" role="group" aria-label="Progreso de las medallas"></div>
     </article>
     <article class="rep rep-curiosas" id="rep-curiosas" data-p="ninguna">
       <h3>Cifras curiosas</h3>
