@@ -55,6 +55,10 @@ try {
       assert.doesNotMatch(informe,/ffffffffffff|NO_COPIAR/);
       const desglose = informe.match(/50 ms (\d+) · valle (\d+) · resto (\d+)/);
       assert.equal(+desglose[1],+desglose[2] + +desglose[3]);
+      const mapa=(await p.locator('#me-mapa dd').allTextContents()).map(Number);
+      assert.equal(mapa.length,4);
+      assert.deepEqual([mapa[0]+mapa[1],mapa[2]+mapa[3]],[+desglose[2],+desglose[3]]);
+      assert.ok(!Object.hasOwn(medida,'mapa'));
       assert.match(informe,/SVG al empezar · SVG al terminar/);
       for(const k of ['motorFinal','pausasValle','pausasResto','incursion','archivos','version']) assert.ok(!Object.hasOwn(medida,k));
       assert.doesNotMatch(informe,/Luna|Daf3r|sats|BTC|USD|http|Mozilla|@|\$/i);

@@ -8,7 +8,7 @@
 import { copiarTexto } from './copiar.js';
 import { abrirSistema } from './cuenta.js';
 import { $, api, S } from './estado.js';
-import { ESTADO_FPS, PALABRA_FPS, PRUEBA_MS, PRUEBA_PANTALLAS, REGLA_LENTO, desplazamientoPrueba, referenciaDeRitmo, intervalosDe, resumenFotogramas, veredictoFps } from './lib.js';
+import { ESTADO_FPS, PALABRA_FPS, PRUEBA_MS, PRUEBA_PANTALLAS, REGLA_LENTO, desplazamientoPrueba, referenciaDeRitmo, mapaPausas, intervalosDe, resumenFotogramas, veredictoFps } from './lib.js';
 import { nivelEfectos } from './movimiento.js';
 import { verPestanaUnRato } from './pestanas.js';
 
@@ -111,6 +111,10 @@ function pintarDialogo(fase, medida = null, guardada = null, motor = '', referen
   $('me-texto').hidden = true;
   $('me-texto').value = medida ? informeLocal(medida, motor, referencia) : '';
   pintarRitmo(medida);
+  $('me-mapa').hidden = !medida;
+  if (medida) {
+    for (const [zona,n] of Object.entries(referencia.mapa)) $('me-p-'+zona).textContent = String(n);
+  }
   $('me-fps-n').textContent = medida ? detalleFps(medida, v, referencia)
     : fase === 'sin-carga' ? 'Elige «Medir otra vez» para volver a abrir el libro.'
       : `Tras la cuenta atrás la página bajará y subirá sola durante ${PRUEBA_MS / 1000} segundos. Deja la pantalla sin tocar.`;
@@ -266,7 +270,9 @@ async function empezar() {
   const hz = referencia.hz ?? 60;
   const todo = resumenFotogramas(recorrido, { intervalo: referencia.intervalo });
   const visibles = intervalosDe(tiempos, r.n, i => alturas[i - 1] < r.alto);
-  const pausasValle = visibles.filter(ms => Number.isFinite(ms) && ms > 50).length;
+  // Clasificar después de la animación. El comparador usa el inicio de cada intervalo.
+  const mapa = mapaPausas(recorrido, alturas, r.alto);
+  const pausasValle = mapa.valle + mapa.salida;
   const escena = resumenFotogramas(visibles, { intervalo: referencia.intervalo });
   // También cuenta un tirón aislado cuando no hubo dos muestras para calcular fps.
   const enEscena = escena?.tirones ?? visibles.filter(ms => ms > 1.5 * referencia.intervalo).length;
@@ -281,7 +287,7 @@ async function empezar() {
   anunciar('');
   pintarDialogo('hecha', medida, guardada, r.motor, {
     ...referencia, enEscena, motorFinal: r.motorFinal, incursion: r.incursion,
-    pausasValle, pausasResto: referencia.pausas - pausasValle,
+    mapa, pausasValle, pausasResto: mapa.fuera + mapa.entrada,
   });
   abrir();
 }

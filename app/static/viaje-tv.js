@@ -74,9 +74,8 @@ function mural() {
   </svg>`;
 }
 
-export function pasear(incursion,alSalir) {
-  const dia=window.libroCielo.dia();
-  const lago=(titulo,h)=>()=>({titulo,svg:paisajeDeFecha(dia,h).html});
+export function laminasPaseo(incursion, dia=window.libroCielo.dia()) {
+  const lago=(titulo,h)=>()=>({titulo,h,dia,svg:paisajeDeFecha(dia,h).html});
   const vistas=[
     lago('Alba en el mirador',6),
     lago('La vela del mediodía',12),
@@ -84,6 +83,11 @@ export function pasear(incursion,alSalir) {
     ()=>({titulo:'La hora azul',svg:laminaSala({kiosco:true})}),
     lago('La bahía dormida',21),
   ];
-  if(incursion) vistas.push(()=>({titulo:'Doomsday',svg:mural()}));
+  if(incursion) vistas.push(()=>({titulo:'Doomsday',portal:true,svg:mural()}));
+  return vistas;
+}
+
+export function pasear(incursion,alSalir) {
+  const vistas=laminasPaseo(incursion);
   return proyectar({n:vistas.length,dibujar:i=>vistas[i](),demora:12000,alSalir});
 }

@@ -3793,7 +3793,11 @@ def _etag_condicional(resp: Response) -> None:
 def cabeceras(resp: Response) -> Response:
     if request.method == "GET" and request.path in _CON_ETAG and resp.status_code == 200 and not resp.direct_passthrough:
         _etag_condicional(resp)
-    resp.headers["Content-Security-Policy"] = CSP
+    # La galería rasteriza un SVG local en memoria. Solo su documento admite
+    # imágenes blob, sin cambiar los orígenes de scripts, conexiones o marcos.
+    resp.headers["Content-Security-Policy"] = (
+        CSP.replace("img-src 'self'", "img-src 'self' blob:") if request.endpoint == "inicio" else CSP
+    )
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["X-Frame-Options"] = "DENY"
     resp.headers["Referrer-Policy"] = "no-referrer"

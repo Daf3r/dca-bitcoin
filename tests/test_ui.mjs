@@ -9847,6 +9847,8 @@ try {
       // ---- La tarjeta, al día (quien anota): los textos exactos, sin un adjetivo, en todos los tamaños, sin desbordar
       const a = await ent(srv, ADMIN, { hora: 10, viewport: { width: 390, height: 844 } });
       await tarjeta(a.p);
+      // Consultar todos los hitos sin sacar de pantalla el valle que debe tocar la campana.
+      await a.p.locator('#red-ciclos summary').evaluate(s => s.click());
       const t = await a.p.innerText('#red');
       ok(/^Pulso de la red\s+desde tu nodo\s+al día\s+Último bloque\s+978,409\s+llegó hace 4 min/i.test(t), `60: la tarjeta al día, con su estado, su altura y «hace» (${t.slice(0, 90)})`);
       ok(/hace 1 h\s+8 bloques en la última hora\s+ahora/.test(t) && /Comisiones ahora \(sat\/vB\)\s+próximo bloque\s+2\s+en unos 30 min\s+1\s+en 1 h o más\s+1\s/i.test(t), '60: la última hora y las tres comisiones, iguales');
@@ -9912,7 +9914,8 @@ try {
       }
       // ---- «Probar la celebración» → «El bloque un millón»: la noche del millón, sin «Tú» ni la cumbre, con su tarjeta de bronce
       const pr = await ent(srv, ADMIN, { hora: 16, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
-      await pr.p.click('#cuenta-btn'); await pr.p.click('#dc-sistema-btn'); await pr.p.waitForTimeout(500);
+      await pr.p.click('#cuenta-btn'); await pr.p.click('#dc-sistema-btn');
+      await pr.p.waitForFunction(() => document.getElementById('sis-lista').textContent.includes('Nodo ·'), null, { timeout: 12_000 });
       const sis = await pr.p.innerText('#sis-lista');
       ok(/Nodo · Bien\s+Responde · [\d.]+ s · bloque 978,41\d · último dato/.test(sis), `60: «Estado del sistema» con su fila «Nodo» (${sis.match(/Nodo[^\n]*\n[^\n]*/)?.[0]})`);
       await vigilarPiezas(pr.p, ['svg.fiesta-faroles']);
@@ -10074,10 +10077,10 @@ try {
       ok(Math.abs(n.arco - parseFloat(n.pct)) < 0.11 && n.arco > 90 && n.arco < 100, `68·nodo: el arco de la emisión dice lo mismo que su cifra (${n.arco} / ${n.pct})`);
       ok(n.aros.length === 3 && n.aros.every(([t, v]) => /^\d+ %$/.test(t) && Math.abs(parseInt(t, 10) - v) <= 1), `68·nodo: cada fecha de la red, su aro con la cifra dentro (${JSON.stringify(n.aros)})`);
       ok(n.estilo === 0 && n.bronce, '68·nodo: sin `style` en los dibujos y todo en el mismo bronce');
-      const n2 = await a.p.evaluate(() => ({ de: [...document.querySelectorAll('#red-lista .red-de')].map((x) => x.textContent), escala: document.getElementById('red-escala').textContent, era: document.getElementById('red-e-a').getAttribute('stroke-dasharray'), hoy: [document.getElementById('red-e-hoy').getAttribute('cx'), document.getElementById('red-e-hoy').getAttribute('cy')].map(Number), min: document.getElementById('red-min').textContent, alto: Math.round(document.getElementById('red').getBoundingClientRect().height), fila: (() => { const l = document.getElementById('red-lista'); return l.scrollWidth > l.clientWidth + 20; })() }));
+      const n2 = await a.p.evaluate(() => ({ de: [...document.querySelectorAll('#red-lista .red-de')].map((x) => x.textContent), escala: document.getElementById('red-escala').textContent, era: document.getElementById('red-e-a').getAttribute('stroke-dasharray'), hoy: [document.getElementById('red-e-hoy').getAttribute('cx'), document.getElementById('red-e-hoy').getAttribute('cy')].map(Number), min: document.getElementById('red-min').textContent, alto: Math.round(document.getElementById('red').getBoundingClientRect().height), fila: (() => { const l = document.getElementById('red-lista'); return !document.getElementById('red-ciclos').open && l.scrollWidth <= l.clientWidth + 1; })() }));
       ok(n2.de.join('|') === 'El aro: el tramo entre dos ajustes.|El aro: el camino al bloque 1,000,000.|El aro: esta era, hasta el halving.' && /^Las varas van a escala: la entera son [\d.]+ sat\/vB\.$/.test(n2.escala), `68·nodo: cada aro dice de qué es su porcentaje y las varas, su escala (${JSON.stringify(n2.de)} · ${n2.escala})`);
       ok(parseFloat(n2.era) > 0 && parseFloat(n2.era) < 7 && n2.hoy[0] > 150 && n2.hoy[1] < 100 && /de media, en la red llega un bloque cada 10 min$/.test(n2.min), `68·nodo: el arco marca la era de ahora y el punto de hoy; el aro se explica con un dato de la red (${n2.era}, ${n2.hoy})`);
-      ok(n2.alto < 1250 && n2.fila, `68·nodo: en el teléfono la tarjeta mide ${n2.alto} px (antes 1,316; con «Lo que espera» del 69, unos 1,224) y las fechas van en una fila que se desliza`);
+      ok(n2.alto < 900 && n2.fila, `68·nodo: en el teléfono la tarjeta mide ${n2.alto} px (antes 1,316; con «Lo que espera» del 69, unos 1,224) y el detalle de fechas queda plegado`);
       // ---- (c) «Historia»: el libro en cifras y el selector que se desliza
       await a.p.click('#pestanas [data-pestana="historia"]'); await a.p.waitForTimeout(700);
       const c = await a.p.evaluate(() => [...document.querySelectorAll('#dh-cifras > div')].map((d) => [d.querySelector('dt').innerText.toLowerCase(), d.querySelector('b').textContent, d.querySelector('small').textContent]));

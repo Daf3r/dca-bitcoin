@@ -5,7 +5,7 @@ const f = n => n.toFixed(1);
 // Solo se carga al dibujar Doomsday. La torre y el castillo estáticos se
 // reutilizan al girar, reconstruir la montaña o abrir el paseo en la tele.
 const revision = new URL(import.meta.url).searchParams.get('v');
-const orillas = '/orillas.svg' + (/^[a-f0-9]{12}$/.test(revision) ? '?v=' + revision : '');
+export const orillas = '/orillas.svg' + (/^[a-f0-9]{12}$/.test(revision) ? '?v=' + revision : '');
 
 function latveria() {
   return `<g class="in-castillo">

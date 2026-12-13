@@ -705,8 +705,10 @@ function pintarHoja() {
   const u = H.tipo === 'compra' && !H.editando ? ultimaCompra() : null;
   $('h-habitual').hidden = !h;
   if (h) $('h-habitual').textContent = `Compra de siempre: ${usd0(h.usd)} ≈ ${entero(h.sats)} sats`;
-  $('h-repetir').hidden = !u || (!!h && usd0(u.usd) === usd0(h.usd) && !u.etq.length && !u.extra); // la misma cifra y nada más: basta «Compra de siempre»
-  if (u) $('h-repetir').textContent = `Repetir la última: ${usd0(u.usd)} ≈ ${entero(u.sats)} sats${u.etq.length ? ` · ${u.etq.join(', ')}` : ''}${u.extra ? ' · extra' : ''}`;
+  // El cálculo usa el importe original. Dos compras que solo coinciden
+  // al redondear a dólares enteros pueden producir cantidades distintas.
+  $('h-repetir').hidden = !u || (!!h && u.usd === h.usd && !u.etq.length && !u.extra);
+  if (u) $('h-repetir').textContent = `Repetir la última: ${Number.isInteger(u.usd) ? usd0(u.usd) : usd(u.usd)} ≈ ${entero(u.sats)} sats${u.etq.length ? ` · ${u.etq.join(', ')}` : ''}${u.extra ? ' · extra' : ''}`;
   $('h-sats').dataset.estimado = H.estimado ? '1' : '';
   const revision = $('hc-revision');
   quitarDetalle(revision);

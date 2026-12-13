@@ -83,7 +83,7 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   for (let k = 0; k <= 12; k++) {
     const i = Math.round((k / 12) * ult);
     const rel = (pts[Math.min(ult, i + ven)].p - pts[Math.max(0, i - ven)].p) / pts[i].p;
-    paradas += `<stop offset="${(k / 12).toFixed(3)}" class="gt" stop-opacity="${(0.55 + 0.45 * Math.max(0, Math.min(1, (rel + 0.04) / 0.08))).toFixed(2)}"/>`;
+    paradas += `<stop offset="${(k / 12).toFixed(3)}" class="gt" stop-opacity="${(0.83 + 0.17 * Math.max(0, Math.min(1, (rel + 0.04) / 0.08))).toFixed(2)}"/>`;
   }
   const xi = x(pts[0].fecha), xf = x(pts.at(-1).fecha);
   const yPromedio = promDentro ? y(promedio) : null;
@@ -201,11 +201,11 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   // Una sola frase en el árbol de accesibilidad. Solo el texto de la vista
   // ampliada necesita estilo y cifras pegadas a su unidad.
   const frase = `BTC ${usd0(u.p)} hoy, ${pct(cambio)} ${periodo}.${operaciones}`;
-  const plazo = { 30: '1 mes', 182: '6 meses', 365: '1 año' }[rango] ?? `Desde ${mes(pts[0].fecha)}`;
+  const plazo = { 30: '30 días', 182: '6 meses', 365: '1 año' }[rango] ?? `Desde ${mes(pts[0].fecha)}`;
   const defecto = lectura.id === 'g-lectura' ? `<span class="sr">${frase}</span>
     <span class="g-resumen" aria-hidden="true">
       <span>BTC hoy<b>${usd0(u.p)}</b></span>
-      <span>${plazo}<b data-tono="${cambio >= 0 ? 'sube' : 'baja'}">${pct(cambio)}</b></span>
+      <span>${rango ? 'BTC · ' : ''}${plazo}<b data-tono="${cambio >= 0 ? 'sube' : 'baja'}">${pct(cambio)}</b></span>
       <span>${enRango.length === 1 ? 'Compra' : 'Compras'}<b>${entero(enRango.length)}</b></span>
     </span>` : pegarHtml(`BTC <b>${usd0(u.p)}</b> hoy, <b data-tono="${cambio >= 0 ? 'sube' : 'baja'}">${pct(cambio)}</b> ${periodo}.` +
     (operaciones ? `<span class="lec-tuya">${operaciones}</span>` : ''));

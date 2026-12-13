@@ -1,24 +1,34 @@
 // Las visitas se pueden mirar sin anotarlas. Se guarda solo la primera
-// fecha de cada especie en este dispositivo, sin datos del libro.
+// fecha de cada especie y, desde el 194, el minuto del valle. Todo en este aparato.
 import { pose } from './arte-osos-poses.js';
 import { especies, figuraFauna, paraje } from './arte-fauna.js';
 import { $ } from './estado.js';
 import { fechaLarga } from './lib.js';
 
-const CLAVE = 'libro.fauna.vistas';
+const CLAVE = 'libro.fauna.vistas', LUZ = 'libro.fauna.luz';
+const luz = {};
+let soloSesion = false;
 const ventana = $('d-fauna'), lista = $('fa-lista'), visita = $('m-fauna');
 const accion = $('fa-marca'), aviso = $('fa-aviso');
 const ids = Object.keys(especies), vistas = {};
 let seleccion = null;
 const actual = () => visita.hidden ? '' : visita.dataset.visita;
 function leer() {
+  if (soloSesion) return;
   try {
     const datos = JSON.parse(localStorage.getItem(CLAVE));
+    // Las fechas siguen en su formato original, incluso si el suplemento se daña.
+    let horas;
+    try { horas = JSON.parse(localStorage.getItem(LUZ)); } catch { /* solo fechas */ }
     for (const id of ids) {
       const f = datos?.[id];
       if (typeof f === 'string' && /^\d{4}-\d\d-\d\d$/.test(f) && Number.isFinite(Date.parse(f)) &&
           new Date(f).toISOString().slice(0, 10) === f) vistas[id] = f;
       else delete vistas[id];
+      const minuto = horas?.[id]?.minuto;
+      if (vistas[id] && horas?.[id]?.fecha === f && Number.isInteger(minuto) && minuto >= 0 && minuto < 1440)
+        luz[id] = { fecha:f, minuto };
+      else delete luz[id];
     }
   } catch { /* disponible sin almacenamiento */ }
 }
@@ -40,7 +50,16 @@ function dibujar() {
   $('fa-nombre').textContent = nombre;
   $('fa-sitio').textContent = seleccion === presente ? 'Ahora en el valle' : sitio;
   $('fa-desc').textContent = vistas[seleccion] ? `${pista} ${donde}.` : pista;
-  $('fa-animal').innerHTML = paraje(seleccion,true,visita.dataset.epoca);
+  const apunte = luz[seleccion], sello = $('fa-luz');
+  const epoca = vistas[seleccion] ? window.libroCielo.epoca(vistas[seleccion]) : visita.dataset.epoca;
+  $('fa-animal').innerHTML = paraje(seleccion,true,epoca);
+  sello.hidden = !apunte;
+  if (apunte) {
+    const { minuto } = apunte;
+    const dos = n=>String(n).padStart(2,'0');
+    sello.dataset.noche = String(minuto < 360 || minuto >= 1080);
+    $('fa-hora').textContent = `${dos(Math.floor(minuto/60))}:${dos(minuto%60)} · Época ${epoca}`;
+  }
   accion.textContent = vistas[seleccion] ? 'Quitar del cuaderno' :
     seleccion === presente ? 'Anotar avistamiento' : presente ? `Ver ahora · ${especies[presente][0]}` : 'El valle descansa';
   accion.dataset.tipo = vistas[seleccion] ? 'quitar' : seleccion === presente ? 'anotar' : 'ahora';
@@ -117,12 +136,21 @@ accion.addEventListener('click', () => {
   }
   const quitar = accion.dataset.tipo === 'quitar';
   if (!quitar && actual() !== seleccion) { dibujar(); return; }
-  if (quitar) delete vistas[seleccion];
-  else vistas[seleccion] = window.libroCielo.dia();
+  if (quitar) {
+    delete vistas[seleccion];
+    delete luz[seleccion];
+  } else {
+    const fecha = window.libroCielo.dia();
+    vistas[seleccion] = fecha;
+    luz[seleccion] = {fecha,minuto:Math.min(1439,Math.floor(window.libroCielo.hora()*60+1e-7))};
+  }
   try {
     localStorage.setItem(CLAVE, JSON.stringify(vistas));
+    if (Object.keys(luz).length) localStorage.setItem(LUZ, JSON.stringify(luz));
+    else localStorage.removeItem(LUZ);
+    soloSesion = false;
     aviso.textContent = quitar ? 'Se quitó la anotación de este dispositivo.' : `Anotaste un avistamiento de ${especies[seleccion][0].toLowerCase()}.`;
-  } catch { aviso.textContent = 'El cambio solo se conservará durante esta visita.'; }
+  } catch { soloSesion = true; aviso.textContent = 'El cambio solo se conservará durante esta visita.'; }
   dibujar();
 });
 $('fa-nombre').tabIndex = -1;

@@ -192,6 +192,16 @@ jobs:
           node tests/novena_archivo.mjs
           node tests/novena_pasaporte.mjs
           node tests/novena_diploma.mjs
+      - name: Décima expedición · Cuaderno, cartas y gráficos
+        run: |
+          case "${{ matrix.parte }}" in
+            1/3)
+              node tests/decima_cuaderno.mjs
+              node tests/decima_atajo.mjs
+              ;;
+            2/3) node tests/decima_cartas.mjs ;;
+            3/3) node tests/decima_graficos.mjs ;;
+          esac
       - name: Subir los registros de cada sexta parte
         if: always()
         uses: actions/upload-artifact@v4

@@ -2864,6 +2864,25 @@ export function intervalosDe(t, n = t.length, incluir) {
 }
 
 /**
+ * 197 · El intervalo i va desde alturas[i] hasta alturas[i+1].
+ * Se cuentan los cruces, sin atribuir la causa de una pausa a la escena.
+ * @param {number[]} recorrido @param {ArrayLike<number>} alturas @param {number} alto
+ */
+export function mapaPausas(recorrido, alturas, alto) {
+  const mapa = { valle:0, salida:0, fuera:0, entrada:0 };
+  for (let i=0; i<recorrido.length; i++) {
+    if (!(recorrido[i]>50) || !Number.isFinite(recorrido[i])) continue;
+    const antes=alturas[i]<alto, despues=alturas[i+1]<alto;
+    if (antes) {
+      if (despues) mapa.valle++;
+      else mapa.salida++;
+    } else if (despues) mapa.entrada++;
+    else mapa.fuera++;
+  }
+  return mapa;
+}
+
+/**
  * La frecuencia de la pantalla en reposo (fotogramas por segundo, redondeada): la mediana de los intervalos, que no se mueve por un
  * tirón suelto. null con menos de 5 intervalos.
  * @param {number[]} d intervalos en ms

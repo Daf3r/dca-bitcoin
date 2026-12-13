@@ -10,6 +10,7 @@ export function textoCola(q) {
   return `En la cola hay para ${cuantos}. El próximo ${va}, con ${entero(b.tx)} ${b.tx === 1 ? 'transacción' : 'transacciones'}; debajo de cada cubo, su comisión mediana.`;
 }
 // Informa y no opina: ningún adjetivo ni color sobre las comisiones o el ritmo; las fechas, siempre «aprox.».
+import { osito } from './arte-osos-poses.js';
 import { $, S, api, vozLibro } from './estado.js';
 import { ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, latidoUltimaHora, lineaHoyRed, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
 import { nivelEfectos } from './movimiento.js';
@@ -129,6 +130,11 @@ function pintarTarjeta() {
   // arma al abrir «Gráficos» (`libro:pestana`) con lo último que llegó.
   if (!graficosVisible()) { tarjetaPendiente = true; return; }
   tarjetaPendiente = false;
+  // Crear al visitar Gráficos. Una actualización del nodo respeta la elección del lector.
+  if (!$('red-farol').hasChildNodes()) {
+    $('red-farol').innerHTML = osito('farolero', {tam:53}).svg;
+    $('red-ciclos').open = matchMedia('(min-width:720px)').matches;
+  }
   const ahora = ahoraRed(), b = r.bloque;
   const llega = alturaPintada && b.altura > alturaPintada;
   alturaPintada = b.altura;
@@ -237,9 +243,6 @@ function pintarTarjeta() {
   if (m) fila('Bloque 1,000,000', fechaAprox(m.ts, ahora, m.faltan), m.tramo, m.faltan ? `faltan ${entero(m.faltan)} bloques` : 'llegó hoy', 'el camino al bloque 1,000,000');
   if (h) fila('Halving', fechaAprox(h.ts, ahora, h.faltan), h.tramo, `bloque ${entero(h.altura)} · faltan ${entero(h.faltan)}`, 'esta era, hasta el halving');
   $('red-lista').replaceChildren(...filas);
-  // En el teléfono las fechas van en una fila que se desliza: con el teclado tiene que poder recorrerse (solo entonces lleva tabulador).
-  const lf = $('red-lista');
-  if (lf.scrollWidth > lf.clientWidth + 1) lf.tabIndex = 0; else lf.removeAttribute('tabindex');
   $('red-fechas').hidden = !filas.length;
   // La línea del día raro (solo ese día): lo más raro de hoy.
   const raro = [...(r.hoy ?? [])].sort((x, y) => ['mil', 'ajuste', 'halving', 'millon'].indexOf(y.tipo) - ['mil', 'ajuste', 'halving', 'millon'].indexOf(x.tipo))[0];
