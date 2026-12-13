@@ -253,9 +253,7 @@ recibo.addEventListener('click', () => {
 
 export function pintarLista() {
   if (fuenteTabla && (!S.cargado || !mismaTabla(dTabla.open))) {
-    fuenteTabla = null;
-    $('dt').replaceChildren();
-    $('dt-nota').textContent = '';
+    descartarTabla();
     if (dTabla.open) {
       if (S.cargado && R.n) pintarTabla();
       else dTabla.close();
@@ -585,7 +583,21 @@ function mismaTabla(conFiltros = true) {
 // 144 · Apartar las filas mientras el diálogo está cerrado evita que el
 // resto de la página recorra miles de celdas. El fragmento caduca junto con
 // su clave de datos y permisos. «close» puede llegar después de otra apertura.
+function descartarTabla() {
+  fuenteTabla = null;
+  $('dt').replaceChildren();
+  $('dt-nota').textContent = '';
+}
+// Hasta 600 filas apartadas. Solo compensa guardarlas mientras se siga usando la página.
+function soltarTablaCerrada() {
+  if (fuenteTabla && !dTabla.open) descartarTabla();
+}
+window.addEventListener('pagehide', soltarTablaCerrada);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) soltarTablaCerrada();
+});
 dTabla.addEventListener('close', () => {
+  if (document.hidden) { soltarTablaCerrada(); return; }
   if (dTabla.open || !fuenteTabla || !$('dt').tBodies.length) return;
   const guardadas = document.createDocumentFragment();
   guardadas.append(...$('dt').children);

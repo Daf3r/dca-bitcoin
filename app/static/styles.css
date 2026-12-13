@@ -2764,7 +2764,13 @@ html:not([data-efectos="ninguno"]) .m-tarjeta:not([hidden]) .pt-astilla { animat
    relleno en naranja y una rayita naranja debajo. Las demás quedan planas, con tinta secundaria (contraste > 7:1).
    Pegajosa arriba mientras se baja (bajo la mini-cabecera si está a la vista). */
 html { --pe-top: 8px; --pe-alto: calc(var(--toque, 48px) + 20px); }
-html[data-minicab] { --pe-top: calc(49px + env(safe-area-inset-top)); }
+/* Con el menú inferior el borde superior es fijo. Evitar invalidar la herencia de toda la página. */
+@media (min-width: 1100px) {
+  html[data-minicab] { --pe-top: calc(49px + env(safe-area-inset-top)); }
+}
+@media (max-width: 1099px) {
+  html[data-minicab]:is([data-tv],:not([data-pestanas])) { --pe-top: calc(49px + env(safe-area-inset-top)); }
+}
 .pestanas {
   --pe-cols: 4; --pe-pad: 5px; --pe-gap: 2px;
   --pe-activa: color-mix(in srgb, var(--naranja) 15%, var(--s2)); --pe-filo: color-mix(in srgb, var(--naranja) 42%, transparent);

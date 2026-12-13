@@ -28,21 +28,38 @@ export function instalarParallax() {
   escena.append(velo); // al final, como el antiguo ::after: queda sobre la montaña y bajo los textos (z-index 1)
   let pendiente = false;
   let px = 0; // posición horizontal del puntero en la escena, de −1 a 1
-  const capas = () => host.querySelectorAll('.par');
+  // Solo cambia la geometría al redimensionar y la lista al sustituir el dibujo.
+  // No forzar layout ni rastrear el SVG desde el evento de desplazamiento.
+  let alto = 0, capas = [], ultimoY = -1, ultimoX = NaN;
+  let medir = true, buscar = true;
   const aplicar = () => {
     pendiente = false;
+    if (buscar) {
+      capas = [];
+      for (const nodo of host.querySelectorAll('.par')) {
+        const clave = Object.keys(CAPAS).find(k => nodo.classList.contains(k));
+        if (clave) capas.push({ nodo, factor: CAPAS[clave] });
+      }
+      buscar = false;
+      ultimoY = -1;
+    }
     if (!conAmbiente()) { // fuera de «todos»: sin parallax ni velo
-      for (const c of capas()) c.style.removeProperty('transform');
+      ultimoY = -1;
+      for (const { nodo } of capas) nodo.style.removeProperty('transform');
       velo.style.removeProperty('opacity');
       return;
     }
-    desplazarSierra(-px * 12);
-    const alto = escena.offsetHeight || 1;
+    if (medir) {
+      alto = escena.offsetHeight || 1;
+      medir = false;
+      ultimoY = -1;
+    }
     const y = Math.min(Math.max(window.scrollY, 0), alto);
-    for (const c of capas()) {
-      const clave = Object.keys(CAPAS).find((k) => c.classList.contains(k));
-      if (!clave) continue;
-      const [dx, dy] = CAPAS[clave];
+    if (y === ultimoY && px === ultimoX) return;
+    if (px !== ultimoX || ultimoY < 0) desplazarSierra(-px * 12);
+    ultimoX = px;
+    ultimoY = y;
+    for (const { nodo: c, factor: [dx, dy] } of capas) {
       c.style.transform = `translate(${(-px * dx).toFixed(2)}px, ${(y * dy).toFixed(1)}px) scale(1.05)`;
     }
     velo.style.opacity = ((y / alto) * 0.7).toFixed(3);
@@ -52,11 +69,15 @@ export function instalarParallax() {
     pendiente = true;
     requestAnimationFrame(aplicar);
   };
-  window.addEventListener('scroll', pedir, { passive: true });
-  window.addEventListener('resize', pedir);
+  window.addEventListener('scroll', () => {
+    if (conAmbiente() && (ultimoY !== alto || window.scrollY < alto)) pedir();
+  }, { passive: true });
+  const redimensionar = () => { medir = true; pedir(); };
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(redimensionar).observe(escena);
+  else window.addEventListener('resize', redimensionar);
   window.addEventListener('efectos', pedir);
   // La escena se redibuja (otro ancho o alto): las capas nuevas reciben su transform sin esperar al siguiente desplazamiento.
-  new MutationObserver(pedir).observe(host, { childList: true });
+  new MutationObserver(() => { buscar = true; redimensionar(); }).observe(host, { childList: true });
   escena.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || !conAmbiente()) return;
     const r = escena.getBoundingClientRect();
