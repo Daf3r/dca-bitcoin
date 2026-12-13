@@ -1861,7 +1861,6 @@ html[data-efectos="todos"] #h-incierto[data-estado="confirmado"] .h-sello {
 #h-consultar { background: var(--s1); }
 #h-incierto .h-extra { border-top: 1px solid var(--velo-borde); margin: 5px 0 -4px; padding-top: 5px; font-size: .9rem; }
 #h-borrador-no { margin-inline: 4px; }
-#hoja .hoja-panel:has(#h-incierto:not([hidden])) .hoja-bot { background: var(--s1); border-top: 1px solid var(--s3); }
 
 .copia-tmp { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .saldo-v[role="button"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -3868,7 +3867,7 @@ html[data-lector]:not([data-voz]) [data-libro] { visibility: hidden; }
 /* «Guardar» siempre a mano: la hoja creció (fecha, la semana en una línea) y en teléfonos bajos, o con el teclado abierto, hay que
    desplazarla; el botón se queda pegado al borde de abajo de la hoja, sobre un fondo liso, y lo enfocado nunca queda detrás de él. */
 .hoja-panel { --hp-b: max(18px, env(safe-area-inset-bottom)); --hp-l: max(18px, env(safe-area-inset-left)); --hp-r: max(18px, env(safe-area-inset-right)); scroll-padding-bottom: 104px; }
-.hoja-bot { position: sticky; bottom: calc(-1 * var(--hp-b)); z-index: 2; margin: -4px calc(-1 * var(--hp-r)) calc(-1 * var(--hp-b)) calc(-1 * var(--hp-l)); padding: 12px var(--hp-r) var(--hp-b) var(--hp-l); background: linear-gradient(to top, var(--s1) calc(100% - 12px), color-mix(in srgb, var(--s1) 0%, transparent)); }
+.hoja-bot { position: sticky; bottom: calc(-1 * var(--hp-b)); z-index: 2; margin: -4px calc(-1 * var(--hp-r)) calc(-1 * var(--hp-b)) calc(-1 * var(--hp-l)); padding: 12px var(--hp-r) var(--hp-b) var(--hp-l); background: var(--s1); border-top: 1px solid var(--s3); }
 
 /* --- Comprobante de cada movimiento: un ticket de papel dentro de un diálogo. El papel lleva sus propios colores (claro en los dos
    temas, como el certificado y las cartas): tinta ≥ 7:1 y acento ≥ 6:1 sobre el papel. Sin filtros ni mezclas; solo entra con un

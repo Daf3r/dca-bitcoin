@@ -12,7 +12,8 @@ export const CAMBIOS = [
   {
     id: '2026-12-vuelta',
     items: [
-      'Si se corta la conexión, comprueba el envío desde el borrador.',
+      'Si pierdes la conexión, comprueba el envío en el borrador.',
+      'El retiro y su comisión se guardan juntos.',
       'Vuelve al saldo desde Costo, Racha o Compras.',
       'En Gráficos, toca el puente para ver el billete de cada bloque.',
       'De noche, toca la estrella de Constancia para ver esa semana en el cielo.',

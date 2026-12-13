@@ -442,6 +442,14 @@ def _m_consultas_envio(conn: sqlite3.Connection) -> None:
     conn.execute("CREATE INDEX IF NOT EXISTS consultas_envio_vence ON consultas_envio(vence_ts)")
 
 
+def _m_recibos_retiro(conn: sqlite3.Connection) -> None:
+    # 226 · Solo relaciona las filas de una misma petición. Los retiros
+    # anteriores y los gastos anotados a mano quedan como están.
+    conn.execute("""CREATE TABLE IF NOT EXISTS recibos_retiro (
+        traslado_id INTEGER PRIMARY KEY REFERENCES traslados(id),
+        gasto_id INTEGER NOT NULL UNIQUE REFERENCES compras(id))""")
+
+
 MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]], ...] = (
     (1, "tablas base (compras, precios, traslados, cuentas, avisos)", _m_tablas_base),
     (2, "columnas de compras (sats, anulación, txid, tipo, nota, extra) e índice de TXID", _m_columnas_compras),
@@ -468,6 +476,7 @@ MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]]
     (23, "compras.wallet_id (compras y ventas con su wallet)", _m_compras_wallet),
     (24, "envios (recuperar una anotación tras una desconexión)", _m_envios),
     (25, "consultas_envio (confirmación de un alta sin repetirla)", _m_consultas_envio),
+    (26, "recibos_retiro (retiro y gasto en una transacción)", _m_recibos_retiro),
 )
 VERSION_ESQUEMA = MIGRACIONES_ESQUEMA[-1][0]
 
@@ -2207,15 +2216,21 @@ def estado_envio() -> Any:
     # Una sola lectura también distingue una anulación posterior. Compras
     # y traslados tienen contadores de filas independientes y pueden coincidir.
     fila = db().execute("""
-        SELECT COALESCE(c.id, t.id) AS existe, COALESCE(c.anulada_ts, t.anulada_ts) AS anulada
+        SELECT COALESCE(c.id, t.id) AS existe, COALESCE(c.anulada_ts, t.anulada_ts) AS anulada,
+               r.gasto_id, g.anulada_ts AS gasto_anulado
         FROM consultas_envio q
         LEFT JOIN compras c ON q.traslado = 0 AND c.id = q.fila_id
         LEFT JOIN traslados t ON q.traslado = 1 AND t.id = q.fila_id
+        LEFT JOIN recibos_retiro r ON r.traslado_id = t.id
+        LEFT JOIN compras g ON g.id = r.gasto_id
         WHERE q.usuario_id = ? AND q.consulta = ? AND q.vence_ts > ?
     """, (g.usuario["id"], _consulta_envio(codigo), int(time.time()))).fetchone()
     if not fila or fila["existe"] is None:
         return jsonify(estado="sin-confirmar")
-    return jsonify(estado="anulado" if fila["anulada"] is not None else "confirmado")
+    anulado = fila["anulada"] is not None
+    if fila["gasto_id"] and (fila["gasto_anulado"] is not None) != anulado:
+        return jsonify(estado="parcial")
+    return jsonify(estado="anulado" if anulado else "confirmado")
 
 
 def _recuperar_envio(conn: sqlite3.Connection, cuerpo: Any, traslado: bool = False) -> Any:
@@ -2252,9 +2267,17 @@ def _recuperar_envio(conn: sqlite3.Connection, cuerpo: Any, traslado: bool = Fal
     if not row:
         return jsonify(error="Se guardó y luego se anuló. Revisa Movimientos."), 409
     resultado = fila_traslado(row) if traslado else fila(row)
-    if traslado and row["comision_id"]:
-        gasto = conn.execute(f"SELECT {COLS} FROM compras WHERE id = ? AND {VIGENTES}", (row["comision_id"],)).fetchone()
-        if gasto:
+    if traslado:
+        cid = row["comision_id"]
+        if isinstance(cuerpo, dict) and cuerpo.get("gasto_retiro"):
+            vinculo = conn.execute("SELECT gasto_id FROM recibos_retiro WHERE traslado_id = ?", (row["id"],)).fetchone()
+            if not vinculo:
+                return jsonify(error="Comprueba el retiro y su comisión en Movimientos."), 409
+            cid = vinculo["gasto_id"]
+        if cid:
+            gasto = conn.execute(f"SELECT {COLS} FROM compras WHERE id = ? AND {VIGENTES}", (cid,)).fetchone()
+            if not gasto:
+                return jsonify(error="La comisión se anuló. Revisa Movimientos."), 409
             resultado["gasto"] = fila(gasto)
     return jsonify(resultado), 200
 
@@ -2948,17 +2971,26 @@ def crear_traslado() -> Any:
         nota = parse_nota(body.get("nota"))
         conn = db()
         wid = parse_wallet_id(conn, body.get("wallet_id"))
+        retiro = body.get("gasto_retiro", False)
+        if retiro is not False and (retiro is not True or sentido != "a_wallet" or not g.get("consulta_envio")):
+            raise ValueError("El gasto de retiro requiere un traslado a tu wallet con recibo.")
         if sentido == "entre_wallets":  # (70) de una wallet a otra: el exchange no cambia
             did = parse_wallet_id(conn, body.get("wallet_destino_id"))
             if (wid or 0) == (did or 0):
                 raise ValueError("Elige dos wallets distintas: de dónde salen y a dónde llegan.")
-            if comision := parse_comision(body.get("comision")):
+        elif body.get("wallet_destino_id") not in (None, "", 0) or (not retiro and body.get("comision") not in (None, "", 0)):
+            raise ValueError("Solo un traslado entre wallets lleva wallet de destino o comisión.")
+        if sentido == "entre_wallets" or retiro:
+            importe = parse_comision(body.get("comision"))
+            if retiro and not importe:
+                raise ValueError("Faltan los sats de la comisión de retiro.")
+            if importe:
                 try:
-                    gasto_c = parse_compra({"fecha": fecha, "monto": body.get("comision_monto"), "sats": comision})
+                    gasto_c = parse_compra({"fecha": fecha, "monto": body.get("comision_monto"), "sats": importe})
                 except ValueError:
                     raise ValueError("Faltan los dólares de la comisión (sin precio no se puede anotar).") from None
-        elif body.get("wallet_destino_id") not in (None, "", 0) or body.get("comision") not in (None, "", 0):
-            raise ValueError("Solo un traslado entre wallets lleva wallet de destino o comisión.")
+                if not retiro:
+                    comision = importe
     except ValueError as e:
         return jsonify(error=str(e)), 400
     gasto: dict[str, Any] | None = None
@@ -2966,14 +2998,18 @@ def crear_traslado() -> Any:
     if gasto_c:  # (70) la comisión de red baja el saldo: un gasto, en la misma transacción que el traslado (nunca uno sin el otro)
         if falla_s := saldo_negativo(movimientos(conn) + [(fecha, 10**12, "venta", gasto_c[3])]):
             return jsonify(error=_error_saldo(falla_s)), 400
-        cid = insertar(conn, gasto_c, None, "venta", NOTA_COMISION_RED, destino="exchange")  # su pierna ya sale de la wallet: el gasto, del exchange
+        # Al retirar, el gasto se queda en el exchange. Entre wallets
+        # ya se descuenta de la de origen al calcular sus movimientos.
+        cid = insertar(conn, gasto_c, None, "venta", "Comisión de retiro" if retiro else NOTA_COMISION_RED, destino="exchange")
         gasto = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
     if falla := falla_traslados(conn, traslados_vigentes(conn) + piernas(fecha, 10**12, sentido, sats, wid, did, comision)):
         conn.rollback()
         return jsonify(error=falla), 400
     cur = conn.execute("INSERT INTO traslados (fecha, sats, sentido, txid, nota, creado, wallet_id, wallet_destino_id, comision, comision_id) "
-                       "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (fecha, sats, sentido, txid, nota, int(time.time() * 1000), wid, did, comision, cid))
+                       "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (fecha, sats, sentido, txid, nota, int(time.time() * 1000), wid, did, comision, None if retiro else cid))
     tid = int(cur.lastrowid or 0)
+    if retiro:
+        conn.execute("INSERT INTO recibos_retiro (traslado_id, gasto_id) VALUES (?, ?)", (tid, cid))
     nuevo = fila_traslado(conn.execute(f"SELECT {TRAS_COLS} FROM traslados WHERE id = ?", (tid,)).fetchone())
     _guardar_envio(conn, tid)
     if gasto:

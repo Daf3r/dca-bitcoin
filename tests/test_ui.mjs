@@ -608,7 +608,9 @@ try {
       // Lector: ve el libro pero no puede escribir; la primera vez recibe «Así va el libro».
       {
         const { ctx, p, consola } = await entrar(navegador, anio, LECTOR);
-        ok(await p.locator('#d-novedades[open]').count() === 1, 'el lector ve la bienvenida');
+        // La bienvenida requiere el precio, que puede llegar después de la animación del saldo.
+        await p.locator('#d-novedades[open]').waitFor({state:'visible',timeout:15000});
+        ok(await p.locator('#d-novedades[open]').count() === 1 && await p.innerText('#nov-titulo') === 'Así va el libro', 'el lector ve la bienvenida');
         await p.click('#nov-ok');
         await p.waitForTimeout(400);
         ok(!(await p.locator('#anotar').isVisible()), 'el lector no ve «Anotar compra»');

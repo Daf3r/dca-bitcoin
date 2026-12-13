@@ -65,12 +65,13 @@ print("116 · Altas concurrentes, dos cuentas, venta, comisión, anulación y re
 with server.connect() as original, sqlite3.connect(":memory:") as previa:
     original.backup(previa)
     previa.row_factory = sqlite3.Row
+    previa.execute("DROP TABLE recibos_retiro")
     previa.execute("DROP TABLE consultas_envio")
-    previa.execute("DELETE FROM esquema WHERE version = 25")
+    previa.execute("DELETE FROM esquema WHERE version >= 25")
     previa.commit()
     anteriores = previa.execute("SELECT * FROM envios ORDER BY rowid").fetchall()
     assert server.version_esquema(previa) == 24
-    assert server.migrar(previa) == [25] and server.migrar(previa) == []
+    assert server.migrar(previa) == [25, 26] and server.migrar(previa) == []
     assert not previa.execute("SELECT * FROM consultas_envio").fetchall()
     assert previa.execute("SELECT * FROM envios ORDER BY rowid").fetchall() == anteriores
 
@@ -146,3 +147,55 @@ with server.connect() as db:
     assert db.execute("SELECT COUNT(*) FROM consultas_envio").fetchone()[0] == 1
     assert db.execute("SELECT COUNT(*) FROM envios").fetchone()[0] == 12
 print("225 · Estado por autor, consulta sin datos, caducidad independiente y reintento concurrente verificados.")
+
+# 226 · El retiro con gasto se escribe en una sola transacción. El gasto
+# sigue siendo una venta independiente después de confirmar el conjunto.
+siete, ocho, nueve = (f"{i:032x}" for i in range(106, 109))
+retiro_gasto = {**tras, "sats": 2500, "gasto_retiro": True, "comision": 321, "comision_monto": 0.19}
+
+
+def totales():
+    with server.connect() as conn:
+        return tuple(conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+                     for t in ("compras", "traslados", "envios", "consultas_envio", "auditoria"))
+
+
+antes = totales()
+for malos in ({"sentido": "a_exchange"}, {"sentido": "entre_wallets", "wallet_destino_id": wid},
+              {"gasto_retiro": "1"}, {"comision": 0}, {"comision": -1}, {"comision_monto": None},
+              {"wallet_destino_id": wid}, {"comision": 10**9}, {"sats": 10**9}):
+    assert con_recibo(a, 11, siete, {**retiro_gasto, **malos}, "traslados").status_code == 400, malos
+assert a.post("/api/traslados", json=retiro_gasto).status_code == 400
+assert con_recibo(a, 11, siete, {**tras, "comision": 5}, "traslados").status_code == 400
+assert totales() == antes and estado(a, siete) == "sin-confirmar"
+with ThreadPoolExecutor(max_workers=2) as pool:
+    recibos = list(pool.map(lambda c: con_recibo(c, 11, siete, retiro_gasto, "traslados"), [a, b]))
+assert sorted(r.status_code for r in recibos) == [200, 201]
+assert recibos[0].json == recibos[1].json
+r0 = recibos[0].json
+assert not r0["comision_id"] and not r0["comision"] and r0["sats"] == 2500
+gasto = r0["gasto"]
+assert (gasto["tipo"], gasto["sats"], gasto["monto"], gasto["nota"], gasto["destino"]) == ("venta", 321, 0.19, "Comisión de retiro", "exchange")
+assert estado(a, siete) == "confirmado" and estado(otro, siete) == "sin-confirmar"
+assert tuple(x - y for x, y in zip(totales(), antes)) == (1, 1, 1, 1, 2)
+assert con_recibo(a, 11, siete, {**retiro_gasto, "comision": 322}, "traslados").status_code == 409
+# Anular antes el gasto o antes el retiro no arrastra al otro registro.
+for primero, llave, n in [("compras", siete, 11), ("traslados", ocho, 12)]:
+    r0 = con_recibo(a, n, llave, retiro_gasto, "traslados").json
+    ids = {"compras": r0["gasto"]["id"], "traslados": r0["id"]}
+    assert a.delete(f"/api/{primero}/{ids.pop(primero)}").status_code == 204
+    assert estado(a, llave) == "parcial"
+    assert con_recibo(a, n, llave, retiro_gasto, "traslados").status_code == 409
+    segundo, fila_id = ids.popitem()
+    assert a.delete(f"/api/{segundo}/{fila_id}").status_code == 204
+    assert estado(a, llave) == "anulado"
+# Ni siquiera si la suma exacta queda un sat por encima del saldo disponible.
+with server.connect() as conn:
+    dentro = sum(s if tipo == "compra" else -s for _, _, tipo, s in server.movimientos(conn))
+    fuera = sum(s if sentido in server.SUMAN else -s for _, _, sentido, s, _ in server.traslados_vigentes(conn))
+limite = {**retiro_gasto, "sats": dentro - fuera - 321}
+antes = totales()
+assert con_recibo(a, 13, nueve, {**limite, "sats": limite["sats"] + 1}, "traslados").status_code == 400
+assert totales() == antes and estado(a, nueve) == "sin-confirmar"
+assert con_recibo(a, 13, nueve, limite, "traslados").status_code == 201
+print("226 · Retiro y comisión juntos. Saldo, concurrencia, anulación independiente y reversión de errores verificados.")

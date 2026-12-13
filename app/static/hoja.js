@@ -182,16 +182,19 @@ function dejarConsulta() {
   $('h-consultar').removeAttribute('aria-busy');
 }
 function mostrarRecibo(estado) {
+  const arte = $('h-correo-arte');
+  if (arte) arte.replaceWith(arte.content);
   const [titulo, texto] = {
     'pendiente': ['Falta la confirmación', 'Puedes comprobar el envío sin repetirlo.'],
     'sin-recibo': ['Falta la confirmación', 'Revisa Movimientos antes de repetirlo.'],
     'consultando': ['Buscando el recibo…', 'Solo se consulta el envío original.'],
     'confirmado': ['Envío confirmado', 'Se guardó el movimiento original.'],
+    'parcial': ['Revisa el retiro', 'Se guardó con su comisión y luego se anuló uno de los dos.'],
     'anulado': ['Envío anulado', 'Se guardó y después se anuló.'],
     'sin-confirmar': ['Sin confirmar', 'Todavía no hay recibo. Revisa Movimientos.'],
     'error': ['Consulta pendiente', 'No se pudo comprobar. Inténtalo más tarde.'],
   }[estado];
-  if (estado === 'confirmado' || estado === 'anulado') olvidarIntento();
+  if (['confirmado', 'anulado', 'parcial'].includes(estado)) olvidarIntento();
   $('h-incierto').dataset.estado = estado;
   $('h-borrador-no').textContent = 'Descartar borrador';
   $('h-alerta-envio').replaceChildren(Object.assign(document.createElement('strong'), { textContent: titulo }), texto);
@@ -199,7 +202,7 @@ function mostrarRecibo(estado) {
   $('h-revisado').parentElement.hidden = !!reintento;
   $('h-revisado').checked = false;
   $('h-revisado').disabled = estado === 'consultando';
-  $('h-revisado-t').textContent = estado === 'confirmado' ? 'Quiero anotar otro movimiento' : 'Ya revisé y falta anotarlo';
+  $('h-revisado-t').textContent = estado === 'confirmado' || estado === 'parcial' ? 'Quiero anotar otro movimiento' : 'Ya revisé y falta anotarlo';
 }
 $('h-consultar').addEventListener('click', async () => {
   if (H.guardando || consultaActiva || $('h-incierto').hidden) return;
@@ -221,7 +224,7 @@ $('h-consultar').addEventListener('click', async () => {
   let estado = 'error';
   try {
     const r = await api('/api/envios/estado', { recibo: c.codigo, signal: controlador.signal });
-    if (['confirmado','anulado','sin-confirmar'].includes(r?.estado)) estado = r.estado;
+    if (['confirmado','anulado','parcial','sin-confirmar'].includes(r?.estado)) estado = r.estado;
   } catch { /* La ausencia de respuesta tampoco descarta un guardado. */ }
   finally { clearTimeout(limite); }
   if (controlador !== consultaActiva) return;
@@ -526,7 +529,7 @@ function camposSegunTipo(d) {
   // (Campamento 63) «(opcional)» se dice una vez, aquí, y no en cada rótulo. Sin precio del día, los dólares o el precio sí hacen falta.
   const av = d?.sinPrecio ? 'Más detalles' : 'Más detalles (todo opcional)';
   const entre = tras && H.sentido === 'entre_wallets';
-  $('h-av-t').textContent = entre ? `${av}: TXID` : tras ? `${av}: TXID y comisión` : H.tipo === 'venta' ? `${av}: precio y TXID` : `${av}: precio, TXID y compra extra`;
+  $('h-av-t').textContent = tras && H.sentido !== 'a_wallet' ? `${av}: TXID` : tras ? `${av}: TXID y comisión` : H.tipo === 'venta' ? `${av}: precio y TXID` : `${av}: precio, TXID y compra extra`;
   $('h-com-e').hidden = !entre; // (70) entre wallets, la comisión va a la vista (en uno a tu wallet sigue en «Más detalles»)
   $('h-usd-t').textContent = H.tipo === 'venta' ? 'Recibiste (USD)' : 'Pagaste (USD)';
   $('h-nota').placeholder = tras ? 'Por ejemplo: a mi Ledger' : compra ? (H.extra ? 'Por ejemplo: cayó 20 %' : 'Por ejemplo: Sofi perdió su primer diente') : 'Por ejemplo: gasté en renta';
@@ -766,8 +769,8 @@ $('h-qf-ver').addEventListener('click', () => {
 $('h-qf').querySelector('summary').addEventListener('click', () => {
   try { localStorage.setItem(CLAVE_QF, $('h-qf').open ? '0' : '1'); } catch { /* vale para esta vez */ }
 });
-/** (70) La comisión de red de un traslado entre wallets y sus dólares (con el precio de ese día), o `sinPrecio` si no hay con qué. */
-function comisionEntre(fecha) {
+/** (70, 226) La comisión de red de un traslado o retiro y sus dólares (con el precio de ese día), o `sinPrecio` si no hay con qué. */
+function comisionHoja(fecha) {
   const sats = Math.round(Number(H.comision)) || 0;
   if (!sats) return { sats: 0 };
   const p = precioEnHoja(fecha, sats);
@@ -788,7 +791,7 @@ function pintarHojaEntre(d) {
   const efectivos = trasladosEfectivos(S.traslados, S.compras);
   const enDe = Math.max(0, walletNetoDe(efectivos, de));
   const enA = nueva ? 0 : Math.max(0, walletNetoDe(efectivos, a));
-  const com = comisionEntre($('h-fecha').value);
+  const com = comisionHoja($('h-fecha').value);
   const sale = d ? d.sats + com.sats : 0;
   const falla = !!d && sale > enDe;
   pintarQf([]);
@@ -826,9 +829,11 @@ function pintarHojaTraslado() {
   const sinNombre = id === null && !H.walletNueva.trim();
   $('hoja-t').textContent = aWallet ? `Traslado a ${nombreW}` : `Traslado de ${nombreW} al exchange`;
   $('h-sats-l').textContent = aWallet ? `Sats que llegaron a ${nombreW}` : `Sats que salieron de ${nombreW}`;
-  const falla = !!d && (aWallet ? todas + d.sats > R.sats : d.sats > neto);
+  const com = aWallet ? comisionHoja($('h-fecha').value) : { sats: 0 };
+  const falla = !!d && (aWallet ? todas + d.sats + com.sats > R.sats : d.sats > neto);
   const enWallet = d ? Math.max(0, neto + (aWallet ? d.sats : -d.sats)) : neto;
   const enTodas = d ? Math.max(0, todas + (aWallet ? d.sats : -d.sats)) : todas;
+  const queda = entero(Math.max(0, R.sats - enTodas - com.sats));
   const parte = id === 0 && !S.wallets.length ? '' : ` (${enWallet === 0 ? 'nada' : entero(enWallet)} en ${nombreW})`;
   $('hc-uno').dataset.resp = '';
   $('hc-pie').hidden = true;
@@ -837,13 +842,15 @@ function pintarHojaTraslado() {
   const sel = !marcadas ? '' : `Seleccionaste ${marcadas.n === 1 ? '1 compra' : `${entero(marcadas.n)} compras`}: ${entero(marcadas.sats)} sats.${d && d.sats !== marcadas.sats ? ` En los sats escribiste ${entero(d.sats)}.` : ''} `;
   const ex = aWallet ? 'Quantfury' : 'el exchange'; // (70) hacia tu wallet, el exchange es Quantfury (palabras de la casa)
   $('hc-uno').textContent = sel + (!d ? (aWallet ? `En Quantfury hay ${entero(enExchange)} sats para retirar. Un retiro puede juntar varias compras.` : `Escribe los sats que sacaste de ${nombreW} hacia el exchange (hay ${entero(Math.max(0, neto))}).`)
+    : falla && com.sats ? `Con la comisión de ${entero(com.sats)} sats superas los ${entero(enExchange)} disponibles en Quantfury.`
+    : com.sinPrecio ? 'Falta el precio para anotar la comisión. El retiro sigue en tu borrador.'
     : falla ? (aWallet ? `No tienes tantos sats en Quantfury: hay ${entero(enExchange)} para retirar (tu saldo es ${entero(R.sats)} y ya tienes ${entero(todas)} en tus wallets).` : `No tienes tantos sats en ${nombreW}: tienes ${entero(neto)}.`)
-      : id === 0 && !S.wallets.length ? `Quedarán ${entero(enWallet)} sats en tu wallet y ${entero(Math.max(0, R.sats - enWallet))} en ${ex}.`
-        : `Quedarán ${entero(enTodas)} sats en tus wallets${parte} y ${entero(Math.max(0, R.sats - enTodas))} en ${ex}.`);
+      : id === 0 && !S.wallets.length ? `Quedarán ${entero(enWallet)} sats en tu wallet y ${queda} en ${ex}.`
+        : `Quedarán ${entero(enTodas)} sats en tus wallets${parte} y ${queda} en ${ex}.`);
   // (Campamento 63) Apagado, «Guardar» dice qué falta (y va en contorno, no en naranja); «Guardando…» sigue en naranja.
   const falta = H.guardando ? '' : !d && nuevaAbierta && sinNombre ? 'Escribe los sats y la wallet' : !d ? 'Escribe los sats para guardar'
-    : nuevaAbierta && sinNombre ? 'Escribe el nombre de la wallet' : falla ? 'Revisa los sats para guardar' : '';
-  pintarGuardar(!d || falla || H.guardando || (nuevaAbierta && sinNombre), falta || (H.guardando ? 'Guardando…' : confirmando() ? 'Sí, guardar así' : 'Guardar traslado'), falta);
+    : nuevaAbierta && sinNombre ? 'Escribe el nombre de la wallet' : falla ? 'Revisa los sats para guardar' : com.sinPrecio ? 'Sin precio para la comisión' : '';
+  pintarGuardar(!!falta || H.guardando, falta || (H.guardando ? 'Guardando…' : confirmando() ? 'Sí, guardar así' : 'Guardar traslado'), falta);
 }
 // Campamento 143. Cada hoja usa su propio detalle, también cuando se
 // superpone la confirmación de anular. Las etiquetas de wallets son texto.
@@ -991,12 +998,13 @@ function pintarHoja() {
 function pintarGuardar(apagado, texto, falta) {
   const g = $('guardar');
   const revisar = !$('h-incierto').hidden && !H.guardando && !$('h-revisado').checked;
-  const confirmado = revisar && $('h-incierto').dataset.estado === 'confirmado';
-  g.disabled = apagado || !!consultaActiva || confirmado;
-  g.textContent = consultaActiva ? 'Comprobando…' : confirmado ? 'Original guardado' :
+  const estado = revisar ? $('h-incierto').dataset.estado : '';
+  const bloqueo = estado === 'confirmado' ? 'Original guardado' : estado === 'parcial' ? 'Revisa Movimientos' : '';
+  g.disabled = apagado || !!consultaActiva || !!bloqueo;
+  g.textContent = consultaActiva ? 'Comprobando…' : bloqueo ? bloqueo :
     !apagado && revisar && !reintento ? 'Revisar antes de guardar' :
     !apagado && reintento && !$('hoja-error').classList.contains('hoja-aviso') ? 'Reintentar el envío' : texto;
-  g.dataset.falta = falta || confirmado || consultaActiva ? '1' : '';
+  g.dataset.falta = falta || bloqueo || consultaActiva ? '1' : '';
 }
 // «Qué cambia con esta compra»: se abre con un toque y el dispositivo recuerda cómo lo dejaste; si nunca lo tocaste, va cerrado en el
 // teléfono (lo que importa es el renglón de arriba y que «Guardar» quede a la vista) y abierto donde sobra sitio.
@@ -1211,10 +1219,10 @@ async function guardarTraslado(d, fecha) {
   guardando(true);
   pintarHoja();
   const antes = R;
-  let nota = '';
   try {
     const entre = H.sentido === 'entre_wallets';
-    const comE = entre ? comisionEntre(fecha) : { sats: 0 };
+    const comE = H.sentido === 'a_exchange' ? { sats: 0 } : comisionHoja(fecha);
+    if (comE.sinPrecio) throw new Error('Falta el precio para anotar la comisión.');
     if (H.wallet === 'nueva') {
       // La wallet nueva se crea antes del traslado; si el traslado falla, queda creada y el reintento ya no la crea otra vez.
       const w = await api('/api/wallets', { metodo: 'POST', cuerpo: { nombre: H.walletNueva.trim() } });
@@ -1223,31 +1231,19 @@ async function guardarTraslado(d, fecha) {
       H.walletNueva = '';
     }
     const wid = walletElegida();
-    // (70) Entre wallets: el origen va en `wallet_id` y el destino en `wallet_destino_id`; la comisión (con sus dólares) la anota el
-    // servidor como gasto en la misma escritura, así que nunca queda el traslado sin su gasto ni al revés.
-    const cuerpo = entre
-      ? { fecha, sats: d.sats, sentido: H.sentido, wallet_id: walletDeElegida() || null, wallet_destino_id: wid || null, txid: extraerTxid(H.txid), nota: H.nota.trim(),
-        ...(comE.sats ? { comision: comE.sats, comision_monto: comE.monto } : {}) }
-      : { fecha, sats: d.sats, sentido: H.sentido, wallet_id: wid || null, txid: extraerTxid(H.txid), nota: H.nota.trim() };
+    // El gasto de retiro se escribe junto al traslado, pero después
+    // sigue siendo editable y anulable por separado. El servidor anterior
+    // rechaza la comisión en a_wallet y no puede guardar solo una parte.
+    const cuerpo = { fecha, sats: d.sats, sentido: H.sentido, txid: extraerTxid(H.txid), nota: H.nota.trim(),
+      ...(entre ? { wallet_id: walletDeElegida() || null, wallet_destino_id: wid || null } : { wallet_id: wid || null }),
+      ...(comE.sats ? { comision: comE.sats, comision_monto: comE.monto } : {}),
+      ...(comE.sats && !entre ? { gasto_retiro: true } : {}) };
     const { gasto = null, ...t } = await anotarUnaVez('/api/traslados', cuerpo);
     S.traslados = [...S.traslados.filter(x => x.id !== t.id), t];
     if (gasto) S.compras = [...S.compras.filter(x => x.id !== gasto.id), normalizar(gasto)];
     borrarBorrador();
     resaltar(`t${t.id}`);
-    const com = Number(H.comision) || 0;
-    if (H.sentido === 'a_wallet' && com > 0) {
-      const p = precioDelDia(fecha, S.historico, S.precio);
-      if (!p) nota = ' No pude anotar la comisión (sin precio): anótala como gasto.';
-      else {
-        try {
-          const g = normalizar(await api('/api/compras', { metodo: 'POST', cuerpo: { fecha, monto: estimarMonto(com, p.precio), sats: com, tipo: 'venta', nota: 'Comisión de retiro' } }));
-          S.compras = [...S.compras, g];
-          nota = ` Comisión de ${entero(com)} sats anotada como gasto.`;
-        } catch (err) {
-          nota = ` El traslado se guardó, pero la comisión no (${err.message}): anótala como gasto.`;
-        }
-      }
-    }
+    const nota = !entre && gasto ? ` Comisión de ${entero(gasto.sats)} sats anotada como gasto.` : '';
     guardando(false);
     cerrarHoja();
     pintar({ montana: true, desde: antes.sats });
