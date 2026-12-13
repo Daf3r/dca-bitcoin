@@ -15,9 +15,16 @@ try{
       const grafico=p.locator('#pestanas [data-pestana="graficos"]');
       const salto=k=>p.locator('#esc-datos button[data-salto="'+k+'"]');
       const volver=p.locator('#salto-volver');
-      const arriba=()=>p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      const inicio=k=>k==='compras' && lector ? 83 : 0;
       const ir=async(k,id)=>{
-        await arriba();
+        // El desplazamiento suave de la pestaña anterior puede entregar un
+        // último cuadro al enfocar el botón. Fijar un origen real y estable.
+        await p.evaluate(async y=>{
+          const situar=()=>window.scrollTo({top:y,behavior:'instant'});
+          situar();
+          await new Promise(done=>requestAnimationFrame(done));
+          if(Math.abs(scrollY-y)>1)situar();
+        },inicio(k));
         await salto(k).press('Enter');
         await p.waitForFunction(id=>document.activeElement.id===id && !!document.activeElement.offsetWidth,id);
         await p.waitForFunction(()=>!document.querySelector('#principal[data-entra]'));
@@ -29,10 +36,20 @@ try{
       };
       const regresar=async k=>{
         assert.equal(await volver.count(),1);
+        if(lector&&k==='compras')await volver.evaluate(el=>{
+          el.addEventListener('click',()=>window.scrollBy({top:204,behavior:'instant'}),{once:true});
+        });
         await volver.press('Enter');
         await p.waitForFunction(k=>document.activeElement?.dataset.salto===k,k);
         assert.equal(await volver.isVisible(),false);
-        assert.ok(await p.evaluate(()=>scrollY<4&&document.documentElement.scrollWidth<=innerWidth+1));
+        const posicion=await p.evaluate(async()=>{
+          await new Promise(done=>requestAnimationFrame(done));
+          return {y:scrollY,ancho:document.documentElement.scrollWidth,w:innerWidth,
+            foco:document.activeElement.dataset.salto};
+        });
+        assert.equal(posicion.foco,k);
+        assert.ok(Math.abs(posicion.y-inicio(k))<4 && posicion.ancho<=posicion.w+1,
+          `${k} desde ${inicio(k)} px a ${width} px · ${JSON.stringify(posicion)}`);
       };
       await abrir();
       await p.waitForFunction(()=>!document.querySelector('#red').hidden);
