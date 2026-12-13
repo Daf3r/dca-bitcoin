@@ -53,7 +53,14 @@ function regresarAlSaldo() {
   if (visitaSaldo === v) dejarSaldo();
   const destino = v.boton.offsetWidth ? v.boton : $('s-saldo-v');
   destino.focus({preventScroll:true});
-  window.scrollTo({top:destino === v.boton ? v.y : 0, behavior:'instant'});
+  const y = destino === v.boton ? v.y : 0;
+  window.scrollTo({top:y, behavior:'instant'});
+  // Una pestaña o filtro saliente aún puede mover el documento un cuadro.
+  // Si el usuario ya cambió de control, no le quitamos el desplazamiento.
+  requestAnimationFrame(() => {
+    if (!visitaSaldo && document.activeElement === destino && Math.abs(scrollY - y) > 1 &&
+        S.usuario === v.usuario && S.rol === v.rol) window.scrollTo({top:y, behavior:'instant'});
+  });
 }
 document.addEventListener('libro:pestana', ({detail}) => {
   if (!visitaSaldo || detail.pestana === visitaSaldo.pestana) return;

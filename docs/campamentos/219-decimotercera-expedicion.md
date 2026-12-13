@@ -44,6 +44,8 @@ El puente sigue ocupando una hora. Al desplegarlo aparece el billete con su sell
 
 Los accesos de escritorio abren Costo promedio, Constancia y Movimientos filtrado por Compras. «Volver al saldo» restaura la pestaña, la posición, el control y la vista anterior. Las preferencias que se cambien expresamente se respetan. Una semana de Constancia permite ir a sus compras, volver a la semana y después al saldo. Si al girar ya no cabe el acceso, recibe el foco la cifra. La barra fija y la cabecera compacta tienen espacio reservado sobre el regreso. Si el desplazamiento anterior termina entre el salto y el siguiente cuadro, la app comprueba una vez que «Volver al saldo» permanezca visible. Solo corrige la posición si el mismo destino conserva el foco. La prueba a 1100 px reproduce una desviación de 204 px observada en Chromium.
 
+La ida y el regreso comprueban una vez en el siguiente fotograma si queda un movimiento pendiente de la pestaña anterior. El regreso conserva también una posición intermedia. La prueba de lectura parte de 83 px y simula un último salto de 204 px al entrar y al salir. Se comprueban el foco, el ancho y la distancia después del regreso.
+
 ## Cómo comprobarlo
 
 Desde la raíz del proyecto, con las dependencias de pruebas y Chromium instalados. `CAPTURAS` permite guardar las vistas del servidor de prueba en una carpeta local.
