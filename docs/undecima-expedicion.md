@@ -40,6 +40,21 @@ En Chromium local se alternaron dos aperturas por variante y tamaño. El navegad
 
 En la apertura se pasó de 14 a 12 lecturas y en el giro de 32 a 28. La primera lectura costó 72,40 y 57,55 ms en el dibujo actual. La búsqueda de sitio para los osos costó 67,40 y 91 ms. Las muestras son pequeñas y la carga del entorno varía. La diferencia al girar no es consistente. El experimento queda en las pruebas. No se ha reducido la calidad de la escena ni se atribuyen estas cifras a un dispositivo físico.
 
+## Apertura de la montaña y llegada a Constancia
+
+Al reemplazar el paisaje, las capas pedían de nuevo la altura de la escena. Ahora el observador de tamaño aporta la altura y el desplazamiento se actualiza al desplazarse la ventana. El dibujo nuevo recibe su transformación aunque la altura sea idéntica. Si el navegador no ofrece la medida, se mantiene la lectura directa.
+
+Constancia reserva su espacio y ofrece las semanas, cifras y controles desde el inicio. El guardabosque y la entrada escalonada de las huellas esperan hasta que la tarjeta esté a 320 px de la ventana. También se prepara al imprimir. Sin observador se dibuja de inmediato. La bandera y el gesto del oso siguen dependiendo de la visibilidad.
+
+En una comparación local con Chromium a 412 × 823 px y un año ficticio, antes de bajar había 99 elementos en el mirador y se habían iniciado 52 animaciones de huellas. Al diferir el dibujo quedó un solo elemento de reserva y ninguna huella había empezado a animarse. En pantalla se conservaron los 99 elementos, las 52 entradas y los 453 px de altura de la tarjeta. El tiempo de aplicar las capas al sustituir el paisaje pasó de 23,9 a 0,2 ms en ese par de aperturas. Es una observación aislada con otras pruebas en paralelo. El control reproducible comprueba posiciones, contenido y animaciones, sin fijar un tiempo de CPU.
+
+Para repetir las comprobaciones del mirador y del movimiento del fondo se pueden ejecutar estas pruebas.
+
+```sh
+node tests/undecima_constancia.mjs
+BLOQUE='atmósfera: parallax' node tests/test_ui.mjs
+```
+
 ## Reproducción
 
 Con las dependencias de pruebas y Chromium instalados, desde la raíz del repositorio.
