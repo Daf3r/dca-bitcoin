@@ -53,6 +53,7 @@ Las tres tarifas por plazo de la calculadora son estimaciones distintas de esas 
 
 - Se conservan la selección y el foco si la cola cambia. Cuando desaparece una parte, el foco pasa a la opción disponible más próxima.
 - Los controles y los números funcionan también si no llega la ilustración. El farol se mueve con todos los efectos mientras la vía se ve en pantalla.
+- Se anima el enganche sobre la tarifa. El precio se mantiene opaco. El primer fotograma tenía un contraste de 4.21 a 1 y ahora los colores dan 11.32 a 1. La prueba congela la animación al inicio y pasa axe en ambos temas.
 - La explicación del minutero se consulta al abrir el viaducto. Con el libro de ejemplo a 390 px, Pulso con sus detalles cerrados mide 776 px de alto.
 
 `node tests/tren_de_carga.mjs` recorre 320, 390, 768, 1,440 y 1,920 px. Comprueba la altura de la carga y la posición de las ruedas, los identificadores de los dibujos, las flechas, el toque, el foco, la cola vacía y las cifras extremas con letra grande. Incluye axe en móvil. El control de ancho del panel mide también las fechas y distingue el marco visible del paisaje de carga de los trazos que se recortan en su interior. `node tests/pulso_valle.mjs` comprueba el conjunto con las tres tarifas y el cambio de conexión.

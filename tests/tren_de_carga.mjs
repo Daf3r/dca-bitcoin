@@ -57,6 +57,24 @@ try{
       }));
       assert.match(await vagones.first().getAttribute('aria-label'),/3,120 transacciones.*2\.4 sat\/vB/);
       assert.ok(await vagones.evaluateAll(a=>a.every(v=>v.offsetWidth>=44&&v.offsetHeight>=44)));
+      if (width===390 || width===1440) {
+        await p.evaluate(axe.source);
+        // El primer fotograma duraba demasiado poco para una auditoría
+        // después del clic. Congelarlo también en la variante clara.
+        const prueba=await p.evaluate(async()=>{
+          const muelle=document.querySelector('#red-muelle');
+          const radios=muelle.querySelectorAll('input');
+          radios[1].click();
+          const anim=muelle.getAnimations({subtree:true}).find(a=>a.animationName==='re-engancha');
+          if(anim){anim.pause();anim.currentTime=0;}
+          const {violations}=await axe.run('#red-muelle',{runOnly:{type:'rule',values:['color-contrast']}});
+          const opacidad=getComputedStyle(radios[1].parentElement.querySelector('small')).opacity;
+          anim?.finish();
+          radios[0].click();
+          return {animado:!!anim,opacidad,errores:violations.flatMap(v=>v.nodes.map(n=>n.failureSummary))};
+        });
+        assert.deepEqual(prueba,{animado:true,opacidad:'1',errores:[]});
+      }
       await vagones.first().press('ArrowRight');
       assert.ok(await vagones.nth(1).isChecked());
       await vagones.nth(1).press('ArrowRight');
@@ -83,7 +101,7 @@ try{
       assert.equal(await total.locator('b').first().innerText(),'280 sats');
       await foto('comparar');
       if(width===390||width===320) {
-        await p.evaluate(axe.source);
+        if(width===320)await p.evaluate(axe.source);
         assert.deepEqual(await p.evaluate(async()=> (await axe.run('#red-com',{
           runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}
         })).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])),[]);
