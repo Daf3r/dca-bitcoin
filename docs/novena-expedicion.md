@@ -127,6 +127,10 @@ El recorte en CSS podía dejar los reflejos fuera del lago aunque el inspector m
 
 `node tests/novena_ribera.mjs` compara dos capturas del mismo recorte, con y sin reflejos. `node tests/segunda_paisaje.mjs` contrasta el contorno, la posición del oso y las marcas en cinco situaciones, tanto en SVG como en WebGL de software.
 
+#### Campos y vegetación en pantallas bajas
+
+Los archivos `dc55677f87a4` omiten los trazos vacíos cuando no hay espacio para un cultivo o un árbol. Se compararon 448 composiciones de campos y primer plano. Todos los trazos que sí tenían dibujo conservaron sus coordenadas y su orden. En el banco con 1,000 compras y la fecha de referencia del proyecto, la tarde del 8 de diciembre bajó de 882 a 879 elementos y el mediodía del 10 con las tazas bajó de 880 a 877. Pasaron ambos casos con los límites originales. Se añadieron pruebas para un campo de poca altura y una orilla sin árboles.
+
 ### 153 · Cuatro luces en la tele
 
 En el álbum, al llegar al **Mirador del lago**, pulsa ↑ y acepta **Cambiar luz**. Las flechas recorren el amanecer, el día, el atardecer y la noche. La vista usa la fecha de la lámina para calcular la floración y la fase lunar. Volver devuelve la ilustración y la pausa del álbum. El reloj del libro conserva la hora.
