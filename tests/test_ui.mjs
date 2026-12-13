@@ -3886,6 +3886,12 @@ try {
       ok(!sn.visible && sn.d === '', '16A reloj de sol: de noche no hay sombra');
       // ---- El lago guarda lo vendido: una monedita por venta (hasta 5)
       eq(await n22.p.locator('.lago-moneda').count(), 5, '16A lago: mil tiene ventas de sobra: cinco monedas');
+      const discos=await n22.p.locator('#montana .lago-moneda').evaluateAll(ms=>({
+        unMolde:document.querySelectorAll('#montana .lm-disco').length,
+        distintos:new Set(ms.map(e=>e.getBoundingClientRect().x)).size,
+        visibles:ms.every(e=>e.getBoundingClientRect().width>5 && e.getBoundingClientRect().height>2)
+      }));
+      eq(discos,{unMolde:1,distintos:5,visibles:true},'16A · cinco posiciones independientes con un único molde del disco');
       await n22.ctx.close();
       // ---- «Tú» fantasma en la hoja
       const h = await entrar(navegador, sMil, ADMIN, { hora: 15 }, con('2026-08-20')); await cerrar(h.p);
@@ -6705,6 +6711,10 @@ try {
       t = await entrar(navegador, srv, ADMIN, { hora: 21 }, conDia('2026-12-24', { 'libro.efectos': 'todos' })); await cerrar(t.p);
       e = await escena(t.p);
       const nsAnim = await t.p.evaluate(() => getComputedStyle(document.querySelector('#montana .ns-on')).animationName);
+      const giro = await t.p.locator('#montana .yo-guirnalda').evaluate(g=>[
+        g.querySelectorAll('circle').length, g.getAnimations({subtree:true}).filter(a=>a.animationName==='nav-gira').length
+      ]);
+      eq(giro,[3,1],'22C Navidad · los tres colores del aro comparten el giro');
       ok(e.anilloAnim === 'nav-gira' && nsAnim === 'none', `22C Navidad con «todos»: la corona de «Tú» gira y las luminarias del sendero no se animan (${e.anilloAnim}, ${nsAnim})`);
       // El 7 de enero ya no queda nada de Navidad; el 3 de enero, todavía sí.
       await t.p.evaluate(() => { localStorage.setItem('libro.dia', '2027-01-07'); window.libroCielo.aplicar(); });
@@ -7594,7 +7604,10 @@ try {
       const [, ax, ay, bx, by] = cable.getAttribute('d').match(/M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/).map(Number);
       const camino = h.querySelector('#m-sendero'), L = camino.getTotalLength(); let lejos = 1e9;
       for (let l = 0; l <= L; l += 2) { const q = camino.getPointAtLength(l), dx = bx - ax, dy = by - ay, k = Math.max(0, Math.min(1, ((q.x - ax) * dx + (q.y - ay) * dy) / (dx * dx + dy * dy))); lejos = Math.min(lejos, Math.hypot(q.x - ax - k * dx, q.y - ay - k * dy)); }
-      return { hay: true, capa: cab.previousElementSibling !== null && Boolean(cab.compareDocumentPosition(frente) & Node.DOCUMENT_POSITION_FOLLOWING) && principal.contains(cable), aria: cab.getAttribute('aria-hidden'), nodos: cab.querySelectorAll('*').length + 1, anim: getComputedStyle(cab).animationName, lejos: Math.round(lejos), wc: getComputedStyle(cab).willChange, mueve: document.documentElement.dataset.mueve ?? '' };
+      const torre = h.querySelector('.v-ig-torre').getBBox(), puerta = h.querySelector('.v-ig-frente').getBBox();
+      const alInicio = ay + (by - ay) * .08 + parseFloat(cab.style.height);
+      const libre = (ax > torre.x + torre.width + 1 || ax < torre.x - 1) && alInicio < puerta.y - 1;
+      return { hay: true, libre, capa: cab.previousElementSibling !== null && Boolean(cab.compareDocumentPosition(frente) & Node.DOCUMENT_POSITION_FOLLOWING) && principal.contains(cable), aria: cab.getAttribute('aria-hidden'), nodos: cab.querySelectorAll('*').length + 1, anim: getComputedStyle(cab).animationName, lejos: Math.round(lejos), wc: getComputedStyle(cab).willChange, mueve: document.documentElement.dataset.mueve ?? '' };
     });
     const anio = await servidor('anio');
     try {
@@ -7603,6 +7616,7 @@ try {
         await cerrar(t.p);
         const r = await tele(t.p);
         ok(r.hay && r.capa && r.aria === 'true' && r.nodos <= 7 && r.lejos >= 10 && r.wc === 'transform', `32 a ${w} px: el cable en el valle y la cabina en su capa (bajo el frente), lejos del sendero (${r.lejos} px), ${r.nodos} nodos`);
+        ok(r.libre, `232 a ${w} px: el primer poste y la cabina quedan libres del campanario y del frontón`);
         ok(r.anim === espera, `32 a ${w} px, ${hora} h, «${ef}»: la cabina ${espera === 'none' ? 'quieta' : 'viaja'} (data-mueve «${r.mueve}», ${r.anim})`);
         await t.ctx.close();
       }
@@ -7800,7 +7814,7 @@ try {
         ok(r.atrio && r.sueltos.length === 0 && r.piedras === 0 && !r.milpa && r.chimeneas === 1, `pulido a ${w} px: la iglesia en su atrio, cada árbol, farol y animal con el pie en el suelo, ni el reloj ni la milpa sobre el pueblo, una chimenea (${JSON.stringify(r)})`);
         await t.ctx.close();
       }
-      // En Navidad el perro no queda dentro del nacimiento y el cordón de foquitos de la torre se amarra en un farol.
+      // En Navidad el perro no queda dentro del nacimiento y el cordón de foquitos del kiosco se amarra en un farol.
       for (const [w, h] of [[390, 844], [1440, 900]]) {
         const t = await entrar(navegador, anio, ADMIN, { hora: 20, viewport: { width: w, height: h } }, conLs('2026-12-24'));
         await cerrar(t.p);
@@ -7812,7 +7826,7 @@ try {
           const cerca = lamparas.some((l) => Math.abs(l[0] - fin[0]) < 6 && Math.abs(l[1] - fin[1]) < 12);
           return { dentro: perro.x0 < portal.x1 && perro.x1 > portal.x0 && perro.y0 < portal.y1 && perro.y1 > portal.y0, cerca };
         });
-        ok(!r.dentro && r.cerca, `pulido a ${w} px en Nochebuena: el perro fuera del nacimiento y los foquitos de la torre amarrados al farol (${JSON.stringify(r)})`);
+        ok(!r.dentro && r.cerca, `pulido a ${w} px en Nochebuena: el perro fuera del nacimiento y los foquitos del kiosco amarrados al farol (${JSON.stringify(r)})`);
         await t.ctx.close();
       }
     } finally {

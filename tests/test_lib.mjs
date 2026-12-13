@@ -2160,6 +2160,51 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
 
 /** (Campamento 41) Los turnos de la Navidad entera (cielo.js: turnoFiesta). */
 const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa', 'nb-doce', 'n25-polvora', 'n25-estrena', 'n25-recalentado', 'n25-paseo', 'n25-fresca', 'f31-limpia', 'f31-estreno', 'f31-cena', 'f31-espera', 'f31-doce', 'e1-polvora', 'e1-barre', 'e1-visitas', 'e1-fresca', 'e6-guarda'];
+// 233 · Los oficios de la calle siguen el calendario del valle. El turno
+// de la mañana puede cambiar sin interrumpir una escena que sigue igual.
+{
+  const V = await import('../app/static/arte-vecinos.js');
+  const cara = (t) => V.vecinos([{ t, x: 0, y: 0, k: 6 }]).tonos.rasgo;
+  ok(cara('delantal') !== cara('delantalSaluda'), '233 · los ojos sonríen al saludar');
+  const dos = V.cajaVecino({t:'abrazo', x:0, y:0, k:1/V.E});
+  ok(dos.x1 > 4.6 && dos.x0 < -4.6, '233 · hay sitio para dos caras dentro del abrazo');
+  for (const t of ['panadero','maestra','vendedoraSaluda','pescadorSaluda','bombo','guitarra','brindis','abrazo']) {
+    const elenco = [-1, 1].map(f=>({t, x:f*80, y:40, k:5, f}));
+    const arte = V.svgVecinos(elenco);
+    ok(!/NaN|undefined|Infinity/.test(arte) && (arte.match(/<path/g) || []).length <= V.TONOS.length + 1, `233 · ${t} comparte los trazos de la calle`);
+  }
+  const { oficioDeCalle } = await import('../app/static/arte-oficios.js');
+  const calle = (i,t,h,lluvia=false) => oficioDeCalle(i,t,h,lluvia);
+  eq([6.5,7.25].map(h=>calle(0, h<7?'amanece':'manana', h)), ['flores','flores'], '233 · el saludo de la plaza no se reinicia a las siete');
+  eq([0,1,2,3].map(i=>calle(i,'manana',10)), ['flores','fruta','maestra','correo'], '233 · a media mañana las cuatro calles tienen sus propios oficios');
+  eq([0,1,2,3].map(i=>calle(i,'duerme',2)), ['','','',''], '233 · los vecinos descansan de madrugada');
+  eq([0,1,2,3].map(i=>calle(i,'ss-silencio',12)), ['','','',''], '233 · se respeta el silencio');
+  eq([0,1,2,3].map(i=>calle(i,'tp-lluvia',16,true)), ['','comal','',''], '233 · con lluvia solo se trabaja bajo techo');
+  eq(calle(0,'desfile',8),'banda','233 · la banda toca en septiembre');
+  eq(calle(0,'ag-plaza',17),'musica','233 · serenata de feria');
+  eq(calle(1,'pupusas',19),'comal','233 · por la tarde, pupusas');
+  eq(calle(2,'tp-cuentos',20),'cuentos','233 · cuentos a la luz de la luna');
+}
+
+// 235 · Una sola temporada y varias escenas, según el turno que ya
+// eligió el calendario. Las posadas respetan la preferencia del pueblo.
+{
+  const N = await import('../app/static/arte-navidad.js');
+  const fase = (turno,md='12-01',activo=true) => N.escenaNavidena(turno,md,activo);
+  eq(['11-30','12-01','12-14','12-15','01-06','01-07'].map(md=>fase('manana',md,md>='12' || md<='01-06')),
+    ['','mercado','mercado','mercado','reyes',''], '235 · todo desde el día 1, sin segundo encendido');
+  eq(['posada','tp-posada','nb-tamales','nb-cena','nb-misa','nb-doce','n25-estrena','f31-cena','f31-espera','f31-doce','e1-visitas','e6-guarda']
+    .map(t=>fase(t)), ['mercado','posada','tamales','cena','misa','abrazo','regalos','fiesta','espera','nuevo','visitas','reyes'],
+    '235 · la fiesta cambia con las horas, del primer farol al día de Reyes');
+  eq(fase('posada','12-18'),'mercado','235 · con las posadas desactivadas se mantiene la decoración');
+  ok(!N.mesaDePlaza('cena','cumple') && !N.mesaDePlaza('regalos','millon') && N.mesaDePlaza('cena','mercado'),
+    '235 · la mesa cede su sitio a un cumpleaños o a un bloque confirmado');
+  const cumple = {id:'cumple', titulo:'Cumpleaños en el valle'};
+  ok(N.detalleNavideno('cena',0,cumple).includes(cumple.titulo) && N.detalleNavideno('cena',0).includes('tamales'),
+    '235 · se narra la fiesta que se ve en primer plano');
+  ok(!N.escenaNavidena('tp-posada','12-18',false),'235 · sin temporada no se construyen adornos');
+}
+
 // Campamento 35 · El Pueblo de los Osos: los turnos (cielo.js), el reparto y el dibujo de los vecinos (arte-vecinos.js).
 {
   const almacen = {};
@@ -3964,6 +4009,19 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   const A = await import('../app/static/arte-valle.js');
   const V = await import('../app/static/arte-vecinos.js');
   const nodos = (t) => (t.match(/<(?!\/)[a-zA-Z]/g) || []).length;
+  // 232 · La cuarta casa llega casi hasta el borde del lago.
+  // La copa cabe entre las dos últimas sin invadir la calle ni el sendero.
+  for (const sol of [-1,1]) {
+    const t = P.sitiosPueblo({ W:390,H:764,forma:'tel',by:600,bx:55,techo:252,sol,
+      pts:[[55,560],[232,477],[120,398],[242,310]], lago:{cx:312,cy:598,rx:62.4,ry:12} });
+    const a=t.maqui;
+    ok(t.atras.length===4 && a && a.x-a.r>t.atras.at(-2).x && a.x+a.r<t.atras.at(-1).x
+      && P.pueblo(t).includes('class="copa v-maqui"'), '232 · el maquilishuat conserva su terraza en 390 px, sol '+sol);
+    const baja=P.sitiosPueblo({W:390,H:664,forma:'tel',by:560,bx:55,techo:252,sol,
+      pts:[[55,560],[232,477],[120,398],[242,310]],lago:{cx:312,cy:598,rx:62.4,ry:12}});
+    const torre=P.cajaIglesia(baja.iglesia.x,baja.iglesia.s,baja.u,baja.yg,sol);
+    ok(torre.y0>=563 && baja.maqui,'232 · ni la cruz alcanza el arranque del sendero, sol '+sol);
+  }
   const FORMAS50 = [
     { W: 390, H: 764, forma: 'tel', by: 600, bx: 55, pts: [[55, 600], [232, 540], [120, 470], [242, 327]], lago: { cx: 320, cy: 680, rx: 62, ry: 12 }, techo: 270 },
     { W: 768, H: 944, forma: 'tab', by: 780, bx: 150, pts: [[150, 780], [460, 700], [330, 620], [520, 300]], lago: null, techo: 300 },
@@ -3973,6 +4031,23 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   for (const c of FORMAS50) for (const sol of [1, -1]) {
     const sit = P.sitiosPueblo({ ...c, sol }), pz = sit.plaza, nom = `${c.W} ${c.forma} sol ${sol}`;
     const g = P.geoKiosko(sit, pz), k = sit.u * pz.s, svg = P.pueblo(sit, { ventanas: 2 });
+    // 232 · Toda la nave y el vuelo del kiosco, no sólo el centro de los dos edificios.
+    const ig = P.cajaIglesia(sit.iglesia.x, sit.iglesia.s, sit.u, sit.yg, sol);
+    const izq = g.kx - g.a * g.k, der = g.kx + g.a * g.k;
+    ok(ig.x0 >= sit.x0 && izq - ig.x1 >= k * 0.9 && der < pz.xr, `232 (${nom}): nave entera y paso de luz entre iglesia y kiosco`);
+    // Medir el dibujo, no confiar sólo en las reservas del trazado.
+    const xs = clase => [...svg.split(`class="${clase}" d="`)[1].split('"')[0].matchAll(/[MLQ](-?\d+\.\d+) /g)].map(m => Number(m[1]));
+    const nave = xs('v-ig-lado'), cubierta = [...xs('v-ki-techo'), ...xs('v-ki-techo-s')];
+    ok(Math.min(...nave) >= ig.x0 - .06 && Math.max(...nave) <= ig.x1 + .06 && Math.min(...cubierta) >= izq - .06 && Math.max(...cubierta) <= der + .06, `232 (${nom}): cada silueta cabe en su sitio`);
+    ok(xs('v-cordel').every(x => x > ig.x1), `232 (${nom}): las guirnaldas respetan la fachada`);
+    ok(['v-ig-vitrales', 'v-ig-dorado', 'v-ki-fondo'].every(c => svg.includes(`class="${c}"`)), `232 (${nom}): rosetón, remates y fondo propio del kiosco`);
+    // 234 · Las dos pinturas de las bolas se usan en todas las escalas.
+    // Las luces comparten trazos con las coronas y los lazos de las fachadas.
+    const camino = cl => svg.split(`${cl}" d="`)[1].split('"')[0];
+    for (const tono of ['v-pe-0','v-pe-1']) ok((camino(tono).match(/M/g)??[]).length >= 5, `234 (${nom}): bolas y regalos de ${tono}`);
+    ok((camino('v-foco-1').match(/Q/g)??[]).length >= 8 && camino('v-foco-0').includes('Z'), `234 (${nom}): guirnaldas y lazos también en los aleros`);
+    ok((camino('v-pn').match(/Q/g)??[]).length >= 12 && camino('v-belen-figuras').includes('Q'), `234 (${nom}): ramas curvas y figuras del portal`);
+    ok(!/NaN|undefined|Infinity/.test(svg), `234 (${nom}): todas las formas de los adornos tienen medidas finitas`);
     // 205 · el kiosko: en su sitio (entre el atrio y el núcleo de la plaza), con sus tres trazos, y la ceiba en el sitio del árbol.
     ok(['v-ki-techo', 'v-ki-techo-s', 'v-ki-madera', 'v-ceiba-tronco v-sin-navidad', 'copa v-ceiba v-sin-navidad'].every((cl) => svg.includes(`class="${cl}"`)), `plaza 50 (${nom}): el kiosko (tres trazos) y la ceiba (cinco, con su tronco)`);
     ok(Math.abs(pz.xr - pz.x - pz.kU * k) < 0.01 && pz.kU <= P.anchoKiosko(c.forma) && pz.kU >= 10 && g.kx - g.a * g.k >= pz.x && g.kx + g.a * g.k <= pz.xr + 0.01, `plaza 50 (${nom}): el kiosko cabe entero en su sitio, antes del núcleo de la plaza`);

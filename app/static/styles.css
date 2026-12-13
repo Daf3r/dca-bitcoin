@@ -3057,7 +3057,11 @@ html[data-tema="claro"] .pestanas button::after { background: var(--naranja-txt)
     transform: translate(calc(var(--ix) * (100% + var(--pe-gap))), calc(var(--iy) * (100% + var(--pe-gap))));
   }
   .pestanas button[aria-current="true"] { background: none; box-shadow: none; }
-  html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas::before { transition: transform 0.42s var(--resorte, ease-out); }
+  /* De Resumen a Movimientos el indicador recorre hasta tres columnas.
+     El resorte de los iconos lo sacaba de la barra en pantallas anchas. */
+  html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas::before {
+    transition: transform .42s cubic-bezier(.22,.72,.32,1.052);
+  }
   /* 2 × 2: dos filas; historia y movimientos van abajo. */
   @media (max-width: 359px) {
     .pestanas::before { height: calc((100% - 2 * var(--pe-pad) - var(--pe-gap)) / 2); }
@@ -4525,14 +4529,18 @@ html:not([data-ambiente~="humo"]) .v-hu, html:not([data-efectos="todos"]) .v-hu 
 /* Navidad en el valle (1 de diciembre al 6 de enero): foquitos en los aleros, el nacimiento en su nicho y el pino con luces. */
 .v-navidad { display: none; }
 html[data-navidad] .v-navidad { display: inline; }
-.v-foco, .v-pn-foco { fill: none; stroke-linecap: round; }
-.v-foco-0, .v-pf-0 { stroke: #ff6a5e; } .v-foco-1, .v-pf-1 { stroke: #7fe39a; } .v-foco-2, .v-pf-2 { stroke: #ffd56e; }
-html:not([data-cielo="noche"]) :is(.v-foco, .v-pn-foco) { opacity: 0.75; }
+.v-pn-foco { fill: none; stroke-linecap: round; }
+.v-foco-0 { fill:#de3545; } .v-foco-1 { fill:#13614c; } .v-foco-2 { fill:#ffe18c; }
+html[data-cielo="noche"] .v-foco-1 { fill:#22916e; }
+html[data-cielo="noche"] .v-foco-2 { fill:#fff4b0; }
+.v-pf-0 { stroke:#ff8978; } .v-pf-1 { stroke:#9bffca; } .v-pf-2 { stroke:#fff6ad; }
+html:not([data-cielo="noche"]) .v-pn-foco { opacity: .92; }
 .v-nicho { fill: color-mix(in oklab, var(--v-calida) 80%, #fff0c8); }
 html:not([data-cielo="noche"]) .v-nicho { fill: color-mix(in oklab, var(--v-calida) 45%, var(--monte-sombra)); }
 .v-figuras { fill: #2a1a10; opacity: 0.85; }
-.v-pn { fill: color-mix(in srgb, var(--pino0) 72%, #3f8f55); }
-.v-pn-l { fill: color-mix(in oklab, color-mix(in srgb, var(--pino0) 72%, #3f8f55) 82%, var(--luz-roca)); }
+.v-pn { fill: color-mix(in srgb, var(--pino0) 40%, #0a503b); }
+.v-pn-l { fill: color-mix(in srgb, var(--pino0) 26%, #25875e); }
+html[data-cielo="noche"] .v-pn-l { fill:#196153; }
 .v-pn-tronco { fill: color-mix(in oklab, #4a3423 50%, var(--monte-sombra)); }
 @keyframes v-parpadeo { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 html[data-efectos="todos"] .v-pn-foco { animation: v-parpadeo 2.8s ease-in-out infinite; }
@@ -4825,10 +4833,24 @@ html[data-mueve="relampagos"] .v-rayo { animation: v-rayo 31s linear 6s infinite
 .v-ig-lado { fill: color-mix(in oklab, color-mix(in oklab, var(--v-cal) 88%, var(--luz-roca)) calc(var(--v-luz) + 8%), var(--monte)); }
 .v-ig-torre { fill: color-mix(in oklab, color-mix(in oklab, var(--v-cal) 90%, var(--monte-sombra)) calc(var(--v-luz) + 4%), var(--monte)); }
 .v-ig-torre-s { fill: color-mix(in oklab, var(--v-adobe-s) var(--v-som), var(--monte-sombra)); }
-.v-ig-cupula { fill: color-mix(in oklab, #c9774b var(--v-luz), var(--monte)); }
+.v-ig-cupula { fill: color-mix(in oklab, #d97141 var(--v-luz), var(--monte)); }
 .v-ig-moldura { fill: none; stroke: color-mix(in oklab, #b9a68a var(--v-som), var(--monte-sombra)); }
 .v-ig-cruz { fill: none; stroke: color-mix(in oklab, #3a2c22 70%, var(--monte-sombra)); stroke-linecap: round; }
 .v-ig-hueco, .v-ig-portal, .v-ig-ventana { fill: color-mix(in oklab, #2e2219 60%, var(--monte-sombra)); }
+/* 232 · Rosetón de azulejo, hojas de cedro y luz bajo la glorieta. */
+.v-ig-vitrales { fill: color-mix(in oklab, #137e89 var(--v-luz), #173544); }
+.v-ig-dorado { fill: color-mix(in oklab, #f9bb5e var(--v-luz), #ac6034); }
+.v-ig-tablas { display: none; fill: none; stroke: #281e23; }
+html[data-puerta="cerrada"] .v-ig-tablas { display: inline; }
+.v-ki-fondo { fill: color-mix(in oklab, #416268 var(--v-luz), #0a2731); }
+/* La cal recoge el tono del cielo. La teja y el metal aún se distinguen al anochecer. */
+html[data-cielo="noche"] .v-ig-cupula { fill: #a75f49; }
+html[data-cielo="noche"] .v-ki-fondo { fill: #533f34; }
+html[data-cielo="noche"] .v-ki-madera { stroke: #dec69b; }
+html[data-cielo="noche"] .v-ki-techo { fill: #297b75; }
+html[data-cielo="noche"] .v-ki-techo-s { fill: #11484d; }
+html[data-cielo="noche"] .v-ig-cruz { stroke: #dcb576; }
+html:is([data-cielo="noche"],[data-cielo="atardecer"]) .v-ig-dorado { fill: #ffe095; }
 .v-ig-campana { fill: color-mix(in oklab, #b48a3a var(--v-luz), var(--monte-sombra)); }
 /* (Pulido de la iglesia) El relieve (zócalo y pilastras), un tono más hondo que la cal; el atrio de piedra (su piso al frente y la
    grada en sombra). De noche el relieve sigue a la fachada encendida. Las chimeneas de las casas con fogón, de ladrillo. */
@@ -4849,7 +4871,8 @@ html:is([data-cielo="atardecer"], [data-cielo="amanecer"]) .v-ig-ventana { fill:
 .v-farol-lampara { fill: color-mix(in oklab, #2a2725 70%, var(--monte-sombra)); }
 .v-farol-luz { fill: none; stroke: var(--v-calida); stroke-linecap: round; display: none; }
 html:is([data-cielo="noche"], [data-cielo="atardecer"]) .v-farol-luz { display: inline; }
-html[data-cielo="noche"] .v-farol-lampara { fill: color-mix(in oklab, var(--v-calida) 60%, #fff4d8); }
+html[data-cielo="noche"] .v-farol-lampara { fill:#66493e; }
+html[data-cielo="noche"] .v-farol-luz { stroke:#ffea9e; }
 /* El mango de la plaza (en Navidad deja su sitio al pino). */
 .v-pz-tronco { fill: var(--corteza, #4a3a2c); }
 /* (Campamento 50, idea 205) La plaza de verdad. La ceiba: el tronco claro (gris verdoso, como el de las ceibas) y la copa un punto más
@@ -4877,8 +4900,8 @@ html:is([data-fiesta="agostinas"], [data-fiesta="patrias"]) .v-fiesta { display:
 .v-terraza { fill: color-mix(in oklab, #9a8f7c var(--v-luz), var(--monte-sombra)); }
 /* El pino de Navidad de la plaza: guirnalda dorada, esferas y su lazo. */
 .v-pn-guirnalda { fill: none; stroke: #e8c25a; stroke-linecap: round; stroke-opacity: 0.9; }
-.v-pe-0 { fill: #d23a3a; } .v-pe-1 { fill: #f0c24a; }
-.v-pn-lazo { fill: #c8323a; }
+.v-pe-0 { fill:#fb4745; } .v-pe-1 { fill:#ffcc58; }
+.v-pn-lazo { fill:#e83944; }
 /* El portal del nacimiento: la champa de palma, los horcones, las figuras contra la luz del pesebre y, de noche, su halo. */
 .v-belen-fondo { fill: color-mix(in oklab, #ffcf7e 62%, var(--monte-sombra)); }
 html[data-cielo="noche"] .v-belen-fondo { fill: color-mix(in oklab, #ffd58c 86%, #fff3d0); }
@@ -4930,9 +4953,9 @@ html[data-cielo="noche"] .v-charco-c { fill-opacity: 0.26; }
 .ns-glow { stroke: #ffcb78; stroke-width: 10; display: none; }
 html:is([data-cielo="noche"], [data-cielo="atardecer"]) .ns-glow { display: inline; stroke-opacity: 0.2; }
 html:not([data-cielo="noche"]) .ns-on { stroke-width: 3; }
-/* La corona de «Tú»: un aro de foquitos alrededor del punto (tres colores a destiempo). */
+/* Un giro para los tres colores. Los desfases del trazo equivalen a los antiguos retardos de 10 y 20 grados. */
 .yo-nav { fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-dasharray: 0 6.7; }
-.yo-nav-0 { stroke: #ffd76e; } .yo-nav-1 { stroke: #ff6f62; stroke-dashoffset: -2.23; } .yo-nav-2 { stroke: #86eaa0; stroke-dashoffset: -4.46; }
+.yo-nav-0 { stroke: #ffd76e; } .yo-nav-1 { stroke: #ff6f62; stroke-dashoffset: -4.46; } .yo-nav-2 { stroke: #86eaa0; stroke-dashoffset: -2.23; }
 /* La corona de cada hito y de la meta. */
 .nh-corona { fill: none; stroke: #2f7d45; stroke-width: 1.15; }
 html[data-cielo="noche"] .nh-corona { stroke: #3c9a58; }
@@ -4946,7 +4969,6 @@ html:not([data-cielo="noche"]):not([data-cielo="atardecer"]) .nb-foco { stroke-o
 .yo-nav { transform-box: fill-box; transform-origin: center; }
 @keyframes nav-gira { to { transform: rotate(90deg); } }
 html[data-efectos="todos"] .yo-nav { animation: nav-gira 9s linear infinite; }
-html[data-efectos="todos"] .yo-nav-1 { animation-delay: -1s; } html[data-efectos="todos"] .yo-nav-2 { animation-delay: -2s; }
 @media (max-width: 899px) {
   html[data-efectos="todos"] .yo-nav { animation-timing-function: steps(36); }
 }
@@ -5291,7 +5313,8 @@ html[data-efectos="todos"][data-mueve="teleferico"] .tele-cabina { animation: te
 @keyframes tele-va { 0%, 55% { transform: translate(var(--ax), var(--ay)); } 72%, 83% { transform: translate(var(--bx), var(--by)); } 100% { transform: translate(var(--ax), var(--ay)); } }
 .tele-cabina .tc-cabina { fill: color-mix(in oklab, #c62f2b 86%, var(--monte-sombra)); }
 .tele-cabina .tc-techo { fill: color-mix(in oklab, #25365f 86%, var(--monte-sombra)); }
-.tele-cabina .tc-ventana { fill: color-mix(in oklab, #bcd7ea 70%, var(--monte)); }
+.tele-cabina .tc-ventana { fill: #245465; }
+.tele-cabina .tc-franja { fill: #ffcf71; }
 .tele-cabina .tc-caras { fill: color-mix(in oklab, #fffdf8 88%, var(--monte)); }
 .tele-cabina .tc-colgador { fill: color-mix(in oklab, #2a2a33 80%, var(--monte)); }
 
@@ -5606,7 +5629,7 @@ html[data-tv] :is(.estrella, .lago-reflejo, .pp-bandera) { animation: none !impo
 /* A distancia, un movimiento para cada conjunto de luces y un primer
    plano de brisa. Se conservan el tren con su vapor, la corriente,
    el sendero, la familia y las acciones del director. */
-html[data-tv] #montana :is(.aurora-cinta, .yo-nav, .v-pf-0, .v-pf-1,
+html[data-tv] #montana :is(.aurora-cinta, .v-pf-0, .v-pf-1,
     .v-pp-zacate, .v-pp-zacate-l, .brisa-0, .brisa-2, .brisa-hojas path, .v-fronda-sol,
     .cuerno-destello, .collado-vapor, .vapor + .vapor, .niebla-b, .sombra-viajera) { animation: none !important; }
 html[data-tv][data-efectos="todos"][data-cielo="noche"] .aurora {
@@ -6465,6 +6488,9 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-suelta
    - La lista de movimientos: la fila bajo el puntero se marca con un velo (se entiende que se puede tocar).
    ============================================================================================================================ */
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) :is(.secundario, .guardar, .dh-vistas button) { transition: transform 0.11s ease-out, background-color 0.18s ease-out, box-shadow 0.18s ease-out; }
+/* La acción deja de ser una pista al completar la hoja. La tinta
+   oscura necesita el fondo naranja desde el primer fotograma. */
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) #guardar { transition-property:transform, box-shadow; }
 :is(.secundario, .guardar, .dh-vistas button):active { transform: scale(0.97); }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .secundario.sigue::after { transition: translate 0.18s ease-out; }
 @media (hover: hover) and (pointer: fine) {
@@ -8861,6 +8887,101 @@ html[data-eclipse] :is(#pu-fase,#re-fase) .astro { fill:#ef9968; }
   html[data-efectos="todos"] #d-pueblo[open] .pu-nubes { animation: pu-nube 32s ease-in-out -14s infinite alternate; }
   html[data-efectos="todos"]:not([data-ligero]) #d-pueblo[open] .pu-copa { animation: brisa-comun 11s ease-in-out infinite; }
 }
+/* 235 · Navidad a pie de calle. La decoración se conserva con la luz
+   apagada. Los destellos comparten el control de la campana. */
+.pu-destello { display:none; }
+#pu-paisaje[data-luces="si"] .pu-destello,
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"],[data-cielo="noche"]) #pu-paisaje:not([data-luces]) .pu-destello { display:inline; }
+html[data-cielo="noche"] #pu-paisaje > svg[data-fiesta] .pu-sombra { opacity:.17; }
+#pu-paisaje[data-luces="no"] .pu-bombillas { stroke:#ebba60; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero],[data-discreto]) #d-pueblo[open] {
+    & .pu-pino .pu-destello { animation:pu-guia 3.6s ease-in-out infinite alternate; }
+    & .pu-pino .pu-destello:is(circle) { animation-delay:-2.4s; }
+    & .pu-madera { animation:pu-madera 8.8s ease-in-out infinite; }
+  }
+}
+@keyframes pu-guia { 0%,15% { opacity:.31; } 75%,100% { opacity:.78; } }
+@keyframes pu-madera {
+  0%,20%,100% { transform:translateX(-8px); }
+  44%,66% { transform:translateX(7px); }
+}
+/* 233 · Acciones de los vecinos. Los puntos de apoyo son locales al
+   cuerpo (nuca, codo, muñeca), en unidades del dibujo. */
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero],[data-discreto]) #d-pueblo[open] .pu-oficio {
+    & .pu-cabeza { transform-origin:0 -24px; animation:pu-asiente 6.8s ease-in-out infinite; }
+    & .pu-redoble { transform-origin:-16px -18px; animation:pu-redoble 1.6s ease-in-out infinite; }
+    & .pu-contra { animation-delay:-.2s; }
+    & .pu-rasgueo { transform-origin:16px -20px; animation:pu-rasgueo 2.4s ease-in-out infinite; }
+    & .pu-carta { transform-origin:-11px -16px; animation:pu-carta 6s ease-in-out infinite; }
+    & .pu-riega { transform-origin:-6px -15px; animation:pu-riega 4.4s ease-in-out infinite; }
+    & .pu-gotas { animation:pu-gotas 4.4s ease-in infinite; }
+    & .pu-pompas { animation:pu-pompas 5.2s ease-out infinite; }
+    & .pu-espatula { transform-origin:20px -11px; animation:pu-espatula 4.6s ease-in-out infinite; }
+    & .pu-pupusa { animation:pu-vuelta 4.6s linear infinite; }
+    & .pu-mango { transform-origin:12px -14px; animation:pu-mango 4.9s ease-in-out infinite; }
+  }
+}
+@keyframes pu-asiente {
+  0%,28%,66%,100% { transform:rotate(0); }
+  13% { transform:rotate(5deg) translateY(1px); }
+  47% { transform:rotate(-4deg); }
+}
+@keyframes pu-redoble {
+  0%,24%,49%,73%,100% { transform:rotate(0); }
+  12%,37%,62% { transform:rotate(-30deg); }
+  83% { transform:rotate(-16deg); }
+}
+@keyframes pu-rasgueo {
+  0%,24%,50%,100% { transform:rotate(-26deg); }
+  13%,39%,67%,88% { transform:rotate(24deg); }
+  79% { transform:rotate(-14deg); }
+}
+@keyframes pu-carta {
+  0%,18%,84%,100% { transform:translate(0,0); }
+  37%,65% { transform:translate(-4px,-7px) rotate(18deg); }
+  51% { transform:translate(-4px,-8px) rotate(9deg); }
+}
+@keyframes pu-riega {
+  0%,15%,93%,100% { transform:rotate(-7deg); }
+  36%,70% { transform:rotate(-31deg); }
+}
+@keyframes pu-gotas {
+  0%,24%,36%,49%,62%,75%,100% { transform:translate(1px,9px); opacity:0; }
+  25%,38%,51%,64% { transform:translate(1px,9px); opacity:1; }
+  35%,48%,61%,74% { transform:translate(-6px,17px); opacity:.15; }
+}
+@keyframes pu-pompas {
+  0%,92%,100% { transform:translate(-6px,4px) scale(.8); opacity:0; }
+  15% { opacity:.91; }
+  54% { transform:translate(13px,-24px); opacity:.78; }
+  87% { transform:translate(8px,-54px) scale(1.1); opacity:0; }
+}
+@keyframes pu-espatula {
+  0%,8%,34%,50%,75%,100% { transform:rotate(0); }
+  14% { transform:rotate(-7deg); }
+  19%,60% { transform:rotate(22deg); }
+  27%,70% { transform:rotate(7deg); }
+}
+@keyframes pu-vuelta {
+  0%,8% { transform:translate(0,0) rotate(0); }
+  14% { transform:translate(0,2px) rotate(-7deg); }
+  19% { transform:translate(-4px,-11px) rotate(28deg); }
+  23% { transform:translate(-7px,-15px) rotate(94deg); }
+  25% { transform:translate(-8px,-15.5px) rotate(125deg); }
+  28% { transform:translate(-6px,-13px) rotate(166deg); }
+  33% { transform:translate(0,0) rotate(180deg); }
+  55% { transform:translate(0,0) rotate(180deg); }
+  60% { transform:translate(-4px,-11px) rotate(152deg); }
+  65% { transform:translate(-8px,-15.5px) rotate(81deg); }
+  69% { transform:translate(-6px,-13px) rotate(31deg); }
+  74%,100% { transform:translate(0,0) rotate(0); }
+}
+@keyframes pu-mango {
+  0%,20%,80%,100% { transform:rotate(10deg); }
+  39%,55% { transform:translateY(-3px) rotate(-28deg); }
+}
 @keyframes pu-giro { to { transform: rotate(360deg); } }
 @keyframes pu-cariño { from { transform: rotate(-14deg); } to { transform: rotate(24deg); } }
 @keyframes pu-agua { to { transform: scaleY(.83); } }
@@ -9902,7 +10023,13 @@ html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87c
 @keyframes pu-responde { 24%,71% { rotate:-22deg; } 47% { rotate:var(--hola); } }
 @keyframes pu-camino { 0%,13% { translate:0 0; } 55% { translate:95px 9px; } 100% { translate:196px 0; } }
 @keyframes pu-dejar { 0%,70% { translate:-14px -10px; opacity:0; } 100% { translate:0 0; opacity:1; } }
-@keyframes pu-reparto { from { translate:-108px 12px; } to { translate:0 0; } }
+/* El panadero rodea el puesto en primer plano y frena junto a la familia. */
+.pu-fiesta + g .pu-entrega { --pu-entrada:23px; --pu-curva:20px; }
+@keyframes pu-reparto {
+  from { translate:-108px var(--pu-entrada,12px); }
+  43% { translate:-44px var(--pu-curva,5px); }
+  to { translate:0 0; }
+}
 @keyframes pu-estacion { from { translate:-298px 0; } to { translate:0 0; } }
 @keyframes pu-escampa { 0% { translate:-46px 0; } 50% { translate:-23px 7px; } 100% { translate:0 0; } }
 

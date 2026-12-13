@@ -237,6 +237,7 @@ jobs:
               node tests/travesia_estacion.mjs
               node tests/calendario_red.mjs
               node tests/cielo_pueblo.mjs
+              node tests/vida_plaza.mjs
               ;;
             2/3)
               node tests/travesia_viaducto.mjs

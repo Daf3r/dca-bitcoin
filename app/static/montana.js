@@ -539,15 +539,19 @@ function yoTu(ec, cumple, extra = {}) {
 
 /**
  * (Campamento 32) El teleférico del valle, solo en pantallas anchas (desde 1100 px; en el teléfono el cable cruzaría el sendero): un
- * cable de la torre de la iglesia a la loma de detrás del pueblo, con sus dos torres, quietos en el dibujo grande (en el valle); y la
+ * cable sobre la loma de detrás del pueblo, con sus dos apoyos, quietos en el dibujo grande (en el valle); y la
  * cabina roja con los tres asomados en su propia capa pequeña (un <svg> encima del dibujo grande y debajo del frente), que solo se mueve
  * con «todos» y en su franja de `data-mueve` (10:00–13:00): cruza en 40 s, espera y vuelve; si no, quieta en la estación del pueblo.
  * Si el cable pasara a menos de 10 px del sendero, no se pone. Devuelve si se puso.
  */
-function telefericoValle(host, W, u, camino, L) {
-  const torre = host.querySelector('.v-ig-torre');
-  if (W < 1100 || !torre || !camino) return false;
-  const t = torre.getBBox(), A = [t.x + t.width / 2, t.y + 2], B = [A[0] + 55 * u, A[1] - 17 * u];
+function telefericoValle(host, W, pueblo, camino, L) {
+  const { iglesia, u0: u, yg, sol } = pueblo;
+  if (W < 1100 || !iglesia || !camino) return false;
+  // 232 · Ambas pilonas descansan en la loma. El viaje parte a la derecha
+  // del campanario, incluso cuando la fachada se refleja al cambiar la luz.
+  const escala = pueblo.u * iglesia.s;
+  const A = [iglesia.x + (sol > 0 ? 14 : 31.8) * escala, yg - (sol > 0 ? 35.6 : 38.6) * pueblo.u];
+  const B = [A[0] + 46 * u, A[1] - 8.6 * u];
   const [dx, dy] = [B[0] - A[0], B[1] - A[1]], dd = dx * dx + dy * dy;
   for (let l = 0; l <= L; l += 4) {
     const q = camino.getPointAtLength(l), k = Math.max(0, Math.min(1, ((q.x - A[0]) * dx + (q.y - A[1]) * dy) / dd));
@@ -555,17 +559,28 @@ function telefericoValle(host, W, u, camino, L) {
   }
   const pie = host.querySelector('#m-v-pie');
   if (!pie) return false;
-  const torres = [A, B].map(([x, y]) => `M${f1(x - 0.9)} ${f1(y)}L${f1(x + 0.9)} ${f1(y)}L${f1(x + 1.6)} ${f1(y + 6 * u)}L${f1(x - 1.6)} ${f1(y + 6 * u)}Z`).join('');
+  const torres = [A, B].map(([x, y]) => {
+    const p = (a, b) => `${f1(x + a * u)} ${f1(y + b * u)}`;
+    return `M${p(-.42, 0)}L${p(-1.9, 6.7)}L${p(-1.02, 6.7)}L${p(0, 1.8)}L${p(1.02, 6.7)}L${p(1.9, 6.7)}L${p(.42, 0)}Z`
+      + `M${p(-1.45, -.44)}L${p(1.45, -.44)}L${p(1.45, .46)}L${p(-1.45, .46)}Z`
+      + `M${p(-1.2, 4.25)}L${p(1.2, 4.25)}L${p(1.2, 4.8)}L${p(-1.2, 4.8)}Z`
+      + `M${p(-2.48, 6.5)}L${p(2.48, 6.5)}L${p(2.85, 7.28)}L${p(-2.85, 7.28)}Z`;
+  }).join('');
   pie.insertAdjacentHTML('beforeend', `<path class="v-tele-cable" d="M${f1(A[0])} ${f1(A[1])}L${f1(B[0])} ${f1(B[1])}"/><path class="v-tele-torre" d="${torres}"/>`);
   // La cabina, en sus unidades (el colgador arriba, en el 0,0 del cable): 18 de ancho, del tamaño de la gente del pueblo.
-  const k = u / 3.2, w = 18 * k, h = 16 * k;
+  const k = u / 2.8, w = 18 * k, h = 16 * k;
   const cab = document.createElementNS(NS, 'svg');
   for (const [a, v] of [['class', 'tele-cabina'], ['viewBox', '-9 -1 18 16'], ['width', f1(w)], ['height', f1(h)], ['aria-hidden', 'true'], ['focusable', 'false']]) cab.setAttribute(a, v);
-  cab.innerHTML = '<path class="tc-colgador" d="M-0.4 -1H0.4V4H-0.4Z"/><path class="tc-techo" d="M-8.4 5.4L-6.2 3.6H6.2L8.4 5.4Z"/><path class="tc-ventana" d="M-7 5.6H7V10H-7Z"/>'
-    + '<path class="tc-caras" d="M-5.4 9.2a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0M-1.6 8.8a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0M2.6 9.4a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0"/>'
-    + '<path class="tc-cabina" d="M-8 5.6H-7V10H7V5.6H8V14.6H-8Z"/>';
+  // Los tres pasajeros comparten trazos y la cabina sigue siendo una sola capa.
+  const caras = [-4.45, 0, 4.45].map(x => `M${x - 1.76} 10V8.4a1.76 1.76 0 0 1 3.52 0V10ZM${x - 2.05} 7a.65 .65 0 1 1 1.3 0a.65 .65 0 1 1 -1.3 0M${x + .75} 7a.65 .65 0 1 1 1.3 0a.65 .65 0 1 1 -1.3 0`).join('');
+  cab.innerHTML = '<path class="tc-colgador" d="M-.55 0H.55V4H-.55ZM-1.6-.7H1.6V.5H-1.6Z"/>'
+    + '<path class="tc-techo" d="M-8.6 5.6Q-7 3.1-5.9 3.1H5.9Q7 3.1 8.6 5.6Z"/>'
+    + '<path class="tc-ventana" d="M-7 5.4H7V10H-7Z"/>'
+    + `<path class="tc-caras" d="${caras}"/>`
+    + '<path class="tc-cabina" d="M-8.4 5.4H-6.9V9.5H6.9V5.4H8.4V11Q8.4 14.6 4.8 14.6H-4.8Q-8.4 14.6-8.4 11Z"/>'
+    + '<path class="tc-franja" d="M-7.9 10.45H7.9L7.68 11.4H-7.68ZM-1 12.8L0 11.8L1 12.8L0 13.8Z"/>';
   // Las dos estaciones, en px del anfitrión (el svg de la escena mide W×H px: 1 unidad = 1 px), para el CSS del viaje.
-  const pos = ([x, y]) => [`${f1(x - w / 2)}px`, `${f1(y)}px`];
+  const pos = ([x, y]) => [`${f1(x - w / 2)}px`, `${f1(y - k)}px`];
   const [ax, ay] = pos([A[0] + dx * 0.08, A[1] + dy * 0.08]), [bx, by] = pos([A[0] + dx * 0.92, A[1] + dy * 0.92]);
   for (const [n, v] of [['--ax', ax], ['--ay', ay], ['--bx', bx], ['--by', by]]) cab.style.setProperty(n, v);
   cab.style.width = `${f1(w)}px`; cab.style.height = `${f1(h)}px`; // (`.montana svg` las estira al anfitrión entero)
@@ -1445,7 +1460,7 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
   // (Campamento 22C) Navidad en la subida: luminarias a los dos lados del camino que se encienden hasta donde llegaste (las de más
   // arriba esperan apagadas) y, en «Tú», una corona de foquitos. Solo del 1 de diciembre al 6 de enero (el CSS las enseña).
   s += '<g class="v-navidad nav-sendero" id="m-nav-sendero"><path class="ns-off"/><path class="ns-glow"/><path class="ns-on ns-0"/><path class="ns-on ns-1"/><path class="ns-on ns-2"/></g>';
-  s += `<g id="m-osos"></g><g id="m-etapas"></g><g id="m-campos"></g><g class="efecto-ambiente huellas" id="m-huellas"></g><g class="eco" id="m-eco"></g><g class="yo" id="m-yo"><circle class="efecto-ambiente linterna" r="38" fill="url(#m-luz)"/><ellipse class="yo-halo" rx="13" ry="4.6" cy="0.5"/><g class="v-navidad yo-guirnalda"><circle class="v-navidad yo-nav yo-nav-0" r="12.8"/><circle class="v-navidad yo-nav yo-nav-1" r="12.8"/><circle class="v-navidad yo-nav yo-nav-2" r="12.8"/></g>${yoTu(ec, cumples.length > 0, { poses: true, noche: document.documentElement.dataset.nocheTu, ...(tocable && !pelicula ? { ...lleva, banderines: globalThis.window?.libroCielo?.costumbres?.banderines === false ? 0 : lleva.banderines ?? 0 } : {}) })}</g><g id="m-etiquetas"></g><g class="fx" id="m-fx"></g>`;
+  s += `<g id="m-osos"></g><g id="m-etapas"></g><g id="m-campos"></g><g class="efecto-ambiente huellas" id="m-huellas"></g><g class="eco" id="m-eco"></g><g class="yo" id="m-yo"><circle class="efecto-ambiente linterna" r="38" fill="url(#m-luz)"/><ellipse class="yo-halo" rx="13" ry="4.6" cy="0.5"/><g class="v-navidad yo-guirnalda yo-nav"><circle class="yo-nav-0" r="12.8"/><circle class="yo-nav-1" r="12.8"/><circle class="yo-nav-2" r="12.8"/></g>${yoTu(ec, cumples.length > 0, { poses: true, noche: document.documentElement.dataset.nocheTu, ...(tocable && !pelicula ? { ...lleva, banderines: globalThis.window?.libroCielo?.costumbres?.banderines === false ? 0 : lleva.banderines ?? 0 } : {}) })}</g><g id="m-etiquetas"></g><g class="fx" id="m-fx"></g>`;
   // Reloj de sol (16A): sobre los pinos de adorno, pero detrás de los árboles de honor (antes sus piedras quedaban encima de las copas).
   const suelo = W < 1100 ? by - 4 : H * 0.93;
   s += relojDeSol(c.sx, suelo, W, Math.abs(suelo - pb.yg) < 10 * pb.u ? [pb.caja[0] - 6 * pb.u, pb.caja[2] + 6 * pb.u] : null); // 16A (y, desde el pulido, sin pisar la calle del pueblo)
@@ -1646,7 +1661,7 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
       Object.assign(tablon.style,{left:`${x}px`,top:`${y}px`,width:`${ancho}px`,height:`${alto}px`});
     }
   }
-  if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb.u0, camino, L); // (32)
+  if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb, camino, L); // (32)
   if ((tocable || ambiente) && !pelicula) capasDelPueblo(host); // (34), (51, F3) y (49, 25)
   if (tocable || pelicula || ambiente) vigilarTurno(host, infoV); // (35) los vecinos cambian de turno con la página abierta
   if (host === estado?.host || caminando?.host === host) pararCamino(); // (49) una escena nueva no hereda un vecino a medio camino

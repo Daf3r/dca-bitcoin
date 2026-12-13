@@ -28,17 +28,22 @@ const luna = (cx, cy, rx, ry, hondo = 0.42) => ['p', [...arco(cx, cy, rx, ry, 10
 
 // ------------------------------------------------------------------------------------------------ el oso de pie, de frente
 const CAB = { y: -6.15, rx: 2.3, ry: 1.95 };
-const cabeza = (dx = 0, dy = 0, ojos = true) => [
+// La expresión se resuelve al trazar. No añade capas de ojos a la multitud.
+const gesto = (x, y, sonrisa) => sonrisa
+  ? p([x-.45,y+.17],[x-.35,y-.16],[x-.09,y-.33],[x+.14,y-.31],[x+.37,y-.12],[x+.43,y+.17],[x+.13,y-.01],[x-.07,y-.05])
+  : ojo(x, y, .37, .44);
+const cabeza = (dx = 0, dy = 0, ojos = true, emocion = '') => [
   ['pelo', e(dx, CAB.y + dy, CAB.rx, CAB.ry)], ['pelo', e(dx - 1.85, CAB.y + dy - 1.6, 0.74)], ['pelo', e(dx + 1.85, CAB.y + dy - 1.6, 0.74)],
   ['som', luna(dx, CAB.y + dy, CAB.rx, CAB.ry)], ['som', e(dx - 1.85, CAB.y + dy - 1.6, 0.74)],
   ['palma', e(dx - 1.85, CAB.y + dy - 1.6, 0.43)], ['palma', e(dx + 1.85, CAB.y + dy - 1.6, 0.43)],
   // Bajo las orejas, los mechones y el hocico se leen a escala de pueblo.
   ['pelo2', p([dx - 1, dy - 7.82], [dx - 0.46, dy - 8.03], [dx - 0.7, dy - 8.26], [dx - 0.16, dy - 8.14], [dx + 0.15, dy - 8.37], [dx + 0.27, dy - 8.15], [dx + 0.81, dy - 8.23], [dx + 0.62, dy - 7.84])],
-  ['palma', e(dx + 0.25, CAB.y + dy + 0.63, 1.04, 0.82)],
+  ['palma', e(dx + 0.25, CAB.y + dy + 0.63, 1.05, 0.84)],
+  ['pelo2', e(dx + 0.24, CAB.y + dy + 0.56, .99, .75)],
   ['palma', e(dx - 1.23, CAB.y + dy + 0.27, 0.35, 0.16)], ['palma', e(dx + 1.71, CAB.y + dy + 0.27, 0.35, 0.16)],
-  ['rasgo', p([dx - 0.32, dy - 5.41], [dx + 0.02, dy - 5.15], [dx + 0.28, dy - 5.35], [dx + 0.54, dy - 5.15], [dx + 0.92, dy - 5.41], [dx + 0.63, dy - 4.99], [dx + 0.28, dy - 5.08], [dx - 0.02, dy - 4.99])],
+  ['rasgo', emocion === 'canta' ? e(dx + .28, dy - 5.02, .29, .28) : p([dx - 0.32, dy - 5.41], [dx + 0.02, dy - 5.15], [dx + 0.28, dy - 5.35], [dx + 0.54, dy - 5.15], [dx + 0.92, dy - 5.41], [dx + 0.63, dy - 4.99], [dx + 0.28, dy - 5.08], [dx - 0.02, dy - 4.99])],
   ['rasgo', ojo(dx + 0.28, CAB.y + dy + 0.36, 0.53, 0.4)],
-  ...(ojos ? [['rasgo', ojo(dx - 0.83, CAB.y + dy - 0.41, 0.37, 0.44)], ['rasgo', ojo(dx + 1.32, CAB.y + dy - 0.41, 0.37, 0.44)]] : []),
+  ...(ojos ? [['rasgo', gesto(dx - .83, CAB.y + dy - .41, emocion)], ['rasgo', gesto(dx + 1.32, CAB.y + dy - .41, emocion && emocion !== 'guino')]] : []),
 ];
 // (67b, Fable) La cabeza del osezno: la de siempre y sus dos ojitos, más grandes que los de un adulto para que a su talla (0.62) midan lo
 // mismo en pantalla (sin ellos, junto al disfrazado de diciembre, que sí tiene cara, los demás se veían a medio dibujar). 0 nodos.
@@ -84,7 +89,9 @@ const sombrero = (dy = 0) => [ // de palma: ala ancha y copa baja; las orejas as
   ['rasgo', p([-1.05, -8.72 + dy], [1.05, -8.72 + dy], [1.12, -8.43 + dy], [0, -8.34 + dy], [-1.12, -8.43 + dy])],
 ];
 const canasto = (r) => [ // el canasto en la cabeza, con lo que lleva
-  ['palma', p([-1.75, -8.15], [1.75, -8.15], [1.4, -9.4], [-1.4, -9.4])], [r, e(0, -9.45, 1.3, 0.55)],
+  ['palma', p([-1.75, -8.15], [1.75, -8.15], [1.4, -9.4], [-1.4, -9.4])], [r, e(-.78, -9.43, .55, .45)], [r, e(.04, -9.52, .58, .48)], [r, e(.8, -9.47, .54, .44)],
+  ['pelo2', p([-1.46,-9.11],[1.44,-9.11],[1.49,-8.94],[-1.49,-8.94])],
+  ...[-1, 0, 1].map(i=>['pelo2', p([i*.78-.24,-8.77],[i*.78+.08,-8.77],[i*.78+.24,-8.51],[i*.78-.08,-8.51])]),
 ];
 
 /** (Campamento 41) Las piezas de un oso movidas (`dx`, `dy`): para los que van de dos en dos (el abrazo) o en alto (la escalera, en hombros). */
@@ -128,7 +135,7 @@ const TIPOS = {
   abanderado: (r) => [...cuerpo(), ...brazos(0, 1), ...camisa(r), ...cabeza(),
     ['rasgo', p([2.45, -11.6], [2.75, -11.6], [2.75, -3.3], [2.45, -3.3])], ['azul', p([2.75, -11.5], [6.6, -11.3], [6.6, -8.5], [2.75, -8.7])], ['pelo2', p([2.75, -10.55], [6.6, -10.35], [6.6, -9.45], [2.75, -9.65])]],
   // (36) el del bombo de la banda de paz
-  bombo: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ...cabeza(), ['azul', e(0, -2.3, 1.95, 1.95)], ['pelo2', e(0, -2.3, 1.45, 1.45)], ['rasgo', p([-2.6, -3.3], [-0.9, -2.6], [-1.0, -2.3], [-2.7, -3.0])]],
+  bombo: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ...cabeza(0,0,true,'guino'), ['azul', e(0, -2.3, 1.95, 1.95)], ['pelo2', e(0, -2.3, 1.45, 1.45)], ['rasgo', p([-2.6,-3.48],[-.98,-2.47],[-1.11,-2.23],[-2.7,-3.23])], ['rasgo', e(-.97,-2.3,.31)], ['rasgo', p([2.46,-3.11],[.69,-2.06],[.78,-1.8],[2.56,-2.83])], ['rasgo',e(.74,-1.95,.31)]],
   // (36, idea 113) en Nochebuena y el 31, el osezno con su estrellita encendida (quieta: no titila)
   oseznoLuz: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabezaCh(), ['rasgo', p([2.15, -7.4], [2.35, -7.4], [2.35, -5.6], [2.15, -5.6])], ['brasa', e(2.25, -7.9, 0.7)]],
   // la pupusera detrás de su plancha (la plancha y su mesa, en negro; las pupusas, de masa; la brasa, encendida)
@@ -147,6 +154,10 @@ const TIPOS = {
     ['pelo2', p([-1.54, -4.47], [1.47, -4.47], [1.46, -4.18], [-1.61, -4.18])],
     ['rasgo', p([1.93, -7.41], [2.32, -7.29], [2.82, -7.38], [2.49, -7.06], [2.13, -7.11])],
     ['palma', p([-4.6, -4.4], [-1.9, -4.4], [-2.2, -2.9], [-4.3, -2.9])], ['palma', e(-3.25, -4.5, 1.25, 0.6)],
+    ['pelo2', p([-4.48,-4.08],[-2,-4.08],[-2.08,-3.88],[-4.47,-3.88])],
+    ['pelo2', p([-1.18,-6.12],[.57,-6.19],[1.11,-5.77],[-.56,-5.48])],
+    ['palma', aro(-2.6, -1.35, .34, .21)], ['palma', aro(2.9, -1.35, .34, .21)],
+    ['rasgo', p([2.08,-3.39],[1.8,-4.2],[2.46,-4.35],[2.53,-4.16],[2.08,-4.04],[2.35,-3.37])],
     ['pelo2', p([-3.94, -4.77], [-3.69, -5.05], [-3.32, -4.48])],
     ['pelo2', p([-3.28, -4.95], [-2.99, -5.05], [-2.6, -4.51])],
     [r, p([-2.5, -6.28], [-1.37, -6.64], [1.04, -6.35], [1.08, -6.03], [-1.28, -6.2], [-2.23, -5.87], [-2.02, -6.25])],
@@ -172,10 +183,17 @@ const TIPOS = {
   matate: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ...cabeza(), ...sombrero(), ['palma', p([1.2, -3.4], [3.4, -3.4], [3.2, -1.0], [1.4, -1.0])], ['r2', e(1.8, -3.5, 0.5, 0.8)], ['r2', e(2.8, -3.6, 0.5, 0.8)], ['rasgo', p([-1.3, -4.3], [-0.9, -4.3], [1.9, -3.2], [1.5, -3.0])]],
   tendedero: () => [['rasgo', p([-7.2, 0], [-6.85, 0], [-6.85, -6.7], [-7.2, -6.7])], ['rasgo', p([6.85, 0], [7.2, 0], [7.2, -6.7], [6.85, -6.7])], ['rasgo', p([-7, -6.45], [7, -6.25], [7, -6.1], [-7, -6.3])],
     ['r1', p([-5.6, -6.25], [-3.7, -6.2], [-3.9, -3.6], [-5.4, -3.6])], ['pelo2', p([-3.0, -6.2], [0.4, -6.15], [0.4, -2.8], [-3.0, -2.8])], ['r2', p([1.2, -6.15], [2.9, -6.1], [3.3, -4.0], [0.9, -4.0])], ['r0', p([3.9, -6.1], [5.7, -6.05], [5.5, -3.3], [4.1, -3.3])]],
-  abrazo: (r) => [...mv([...cuerpo(), ...vestido(r), ...cabeza(0.35, 0)], -1.9), ...mv([...cuerpo(), ...camisa('r2'), ...cabeza(-0.35, 0)], 1.9), ['pelo2', e(0, -3.5, 1.7, 0.55)]],
+  abrazo: (r) => [
+    ...mv([...cuerpo(), ...vestido(r)], -1.83),
+    ...mv([...cuerpo(), ...camisa('r2')], 1.83),
+    ...cabeza(-2.15, 0, true, 'sonrie'), ...cabeza(2.15, 0, true, 'sonrie'),
+    ['pelo2', p([-2.16,-3.06],[-.25,-2.75],[1.27,-2.69],[.91,-3.33],[-2.45,-3.83])],
+    ['pelo2', p([-1.22,-2.74],[-1.25,-2.25],[2.18,-2.99],[2.47,-3.74])],
+    ['pelo2', e(1.11, -3.12, .55, .49)], ['pelo2', e(-1.26, -2.45, .53, .48)],
+    ['palma', e(1.12,-3.07,.25,.18)], ['palma', e(-1.23,-2.43,.25,.17)]],
   mesa: () => [['rasgo', p([-7.6, 0], [-7.2, 0], [-7.2, -2.4], [7.2, -2.4], [7.2, 0], [7.6, 0], [7.6, -2.9], [-7.6, -2.9])], ['pelo2', p([-7.9, -3.4], [7.9, -3.4], [7.9, -2.3], [-7.9, -2.3])],
     ['r1', e(-5.2, -3.7, 0.9, 0.35)], ['r2', e(-2.2, -3.7, 0.9, 0.35)], ['r0', e(0.8, -3.7, 0.9, 0.35)], ['r2', e(3.6, -3.7, 0.9, 0.35)], ['palma', p([5.2, -5.2], [6.4, -5.2], [6.6, -3.5], [5.0, -3.5])], ['brasa', e(-0.7, -4.6, 0.3, 0.55)]],
-  brindis: (r) => [...cuerpo(), ...brazos(0, 1), ...camisa(r), ...cabeza(), ['palma', p([1.9, -6.9], [2.7, -6.9], [2.55, -5.9], [2.05, -5.9])]],
+  brindis: (r) => [...cuerpo(), ...brazos(0, 1), ...camisa(r), ...cabeza(0,0,true,'sonrie'), ['pelo2', e(2.34,-6.91,.41,.12)], ['palma', p([1.9, -6.9], [2.7, -6.9], [2.55, -5.9], [2.05, -5.9])]],
   regalo: (r) => [...cuerpo(), ...brazos(), ...vestido(r), ...cabeza(), ['r1', p([0.2, -3.9], [2.6, -3.9], [2.6, -1.9], [0.2, -1.9])], ['r2', p([1.2, -3.9], [1.6, -3.9], [1.6, -1.9], [1.2, -1.9])], ['r2', p([0.6, -4.5], [1.4, -3.9], [2.2, -4.5], [1.4, -4.1])], ['pelo2', e(0.2, -2.6, 0.5, 0.45)]],
   oseznoJuguete: (r) => [...cuerpo(), ...brazos(), ...pantaloncito(r), ...cabezaCh(), ['rasgo', p([2.2, -2.6], [2.35, -2.6], [4.0, -0.9], [3.85, -0.9])], ['r1', p([3.4, -1.9], [6.4, -1.9], [6.4, -0.7], [3.4, -0.7])], ['rasgo', e(4.1, -0.45, 0.5)], ['rasgo', e(5.8, -0.45, 0.5)]],
   volcancito: () => [['r1', p([-0.7, 0], [0.7, 0], [0.25, -1.5], [-0.25, -1.5])], ['brasa', p([-0.2, -1.5], [0.2, -1.5], [1.3, -4.2], [0.3, -2.8], [0, -4.9], [-0.3, -2.8], [-1.3, -4.2])]],
@@ -219,9 +237,9 @@ const TIPOS = {
   // ---- (Campamento 52) Vecinos con oficio: cada uno con su prenda (idea 230), con los mismos tonos de siempre (0 nodos).
   // La tortillera sin su comal: su vestido y su delantal (de noche es la pupusera); con el brazo arriba, saluda.
   delantal: (r) => [...cuerpo(), ...brazos(), ...vestido(r), ...delantal(), ...cabeza()],
-  delantalSaluda: (r) => [...cuerpo(), ...brazos(0, 1), ...vestido(r), ...delantal(), ...cabeza()],
+  delantalSaluda: (r) => [...cuerpo(), ...brazos(0, 1), ...vestido(r), ...delantal(), ...cabeza(0,0,true,'sonrie')],
   // La de la tienda (su canasto en la cabeza), saludando.
-  vendedoraSaluda: (r) => [...cuerpo(), ...brazos(0, 1), ...vestido(r), ...delantal(), ...cabeza(), ...canasto('r1')],
+  vendedoraSaluda: (r) => [...cuerpo(), ...brazos(0, 1), ...vestido(r), ...delantal(), ...cabeza(0,0,true,'guino'), ...canasto('r1')],
   // La maestra: su libro bajo el brazo (tapa oscura y el canto de las hojas); el viernes, con el ramo que le dieron los oseznos.
   maestra: (r) => [...cuerpo(), ...brazos(), ...vestido(r), ...cabeza(), ['rasgo', p([1.3, -4.1], [3.1, -3.7], [2.85, -1.9], [1.05, -2.3])], ['pelo2', p([2.95, -3.6], [3.25, -3.55], [3.0, -1.9], [2.8, -1.95])], ['pelo2', e(2.15, -2.75, 0.6, 0.5)]],
   maestraRamo: (r) => [...cuerpo(), ...brazos(), ...vestido(r), ...cabeza(), ['r0', p([0.9, -4.6], [1.15, -4.6], [1.5, -2.6], [1.25, -2.6])], ['r0', p([1.75, -4.4], [2.0, -4.4], [1.6, -2.6], [1.35, -2.6])], ['r1', e(0.85, -5.0, 0.55)], ['r2', e(1.75, -4.8, 0.5)], ['r1', e(2.3, -5.3, 0.45)], ['pelo2', e(1.45, -2.65, 0.6, 0.5)]],
@@ -231,13 +249,13 @@ const TIPOS = {
   pescador: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ...cabeza(), ...sombrero()],
   pescadorSarta: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ...cabeza(), ...sombrero(), ['rasgo', p([2.3, -2.0], [2.5, -2.0], [2.5, -0.6], [2.3, -0.6])],
     ['pelo2', p([1.9, -1.7], [2.4, -1.5], [2.0, -0.3], [1.7, -0.6])], ['pelo2', p([2.45, -1.5], [2.95, -1.6], [3.1, -0.4], [2.7, -0.2])], ['pelo2', p([2.2, -0.9], [2.65, -0.8], [2.55, 0.2], [2.2, 0.1])]],
-  pescadorSaluda: (r) => [...cuerpo(), ...brazos(0, 1), ...camisa(r), ...cabeza(), ...sombrero()],
+  pescadorSaluda: (r) => [...cuerpo(), ...brazos(0, 1), ...camisa(r), ...cabeza(0,0,true,'sonrie'), ...sombrero()],
   remienda: (r) => [...TIPOS.sentado(r), ...sombrero(0.55), ['palma', p([-0.6, -2.9], [3.4, -2.6], [3.9, -0.2], [0.1, -0.5])], ['rasgo', p([0.6, -2.8], [0.8, -2.8], [1.4, -0.4], [1.2, -0.4])], ['rasgo', p([2.0, -2.7], [2.2, -2.7], [2.7, -0.3], [2.5, -0.3])], ['rasgo', p([-0.3, -1.7], [3.6, -1.5], [3.6, -1.3], [-0.3, -1.5])]],
   // El sacristán (de oscuro: su ropa va con `r: 'rasgo'`) con su manojo de llaves en la mano.
   sacristan: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ...pantaloncito(r), ...cabeza(), ['pelo2', aro(2.35, -1.75, 0.5, 0.17)], ['pelo2', p([2.25, -1.3], [2.45, -1.3], [2.45, -0.75], [2.25, -0.75])]],
   // El milpero: camisa, sombrero y su chuzo (el palo de sembrar), más alto que él.
   milpero: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ...cabeza(), ...sombrero(), ['rasgo', p([2.45, -10.2], [2.7, -10.2], [2.75, 0], [2.5, 0])], ['pelo2', e(2.15, -2.9, 0.6, 0.55)]],
-  milperoSaluda: (r) => [...cuerpo(), ...brazos(0, 1), ...camisa(r), ...cabeza(), ...sombrero(), ['rasgo', p([-2.7, -9.6], [-2.45, -9.6], [-2.5, 0], [-2.75, 0])], ['pelo2', e(-2.15, -2.9, 0.6, 0.55)]],
+  milperoSaluda: (r) => [...cuerpo(), ...brazos(0, 1), ...camisa(r), ...cabeza(0,0,true,'guino'), ...sombrero(), ['rasgo', p([-2.7, -9.6], [-2.45, -9.6], [-2.5, 0], [-2.75, 0])], ['pelo2', e(-2.15, -2.9, 0.6, 0.55)]],
   // (236) El recado del día: un osezno con algo en las manos (un huacal tapado, unas flores, un pollito en su caja) o de vuelta con un dulce.
   oseznoHuacal: (r) => [...cuerpo(), ...brazos(), ...pantaloncito(r), ...cabezaCh(), ['palma', p([0.6, -3.6], [3.0, -3.6], [2.7, -1.7], [0.9, -1.7])], ['pelo2', p([0.4, -3.9], [3.2, -3.9], [3.0, -3.3], [0.6, -3.3])]],
   oseznoFlores: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabezaCh(), ['r0', p([2.12, -7.4], [2.32, -7.4], [2.32, -5.6], [2.12, -5.6])], ['r1', e(2.22, -7.8, 0.75)], ['r2', e(2.22, -7.8, 0.3)]],
@@ -270,7 +288,9 @@ const TIPOS = {
   ramos: (r) => [...cuerpo(), ...brazos(0, 1), ...vestido(r), ...cabeza(), // (149) con su palma
     ['palma', p([2.0, -5.2], [2.4, -5.2], [3.9, -11.6], [3.0, -12.2], [2.5, -9.2], [1.4, -12.0], [0.7, -11.3], [1.9, -8.2])], ['r0', p([2.3, -9.0], [4.6, -10.4], [4.3, -9.6])]],
   oseznoLlanta: () => [...cuerpo(), ...brazos(1, 1), ...cabezaCh(), ['rasgo', aro(0, -2.4, 3.1, 1.05)]], // (151) al lago con su llanta
-  guitarra: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ...cabeza(), ...sombrero(), ['palma', e(0.6, -2.4, 1.5, 1.2)], ['palma', e(-0.4, -3.1, 1.0, 0.85)], ['rasgo', e(0.5, -2.5, 0.42)], ['rasgo', p([-0.6, -3.5], [-0.3, -3.8], [-3.9, -5.6], [-4.1, -5.2])], ['pelo2', e(1.6, -2.4, 0.55, 0.45)]], // (153) las mañanitas
+  guitarra: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ...cabeza(0,0,true,'canta'), ...sombrero(), ['palma', e(0.6, -2.4, 1.5, 1.2)], ['palma', e(-0.4, -3.1, 1.0, 0.85)], ['pelo2', e(.42, -2.54, .64)], ['rasgo', e(0.42, -2.54, 0.42)],
+    ['rasgo', p([-4.05,-5.29],[-3.36,-4.96],[-3.08,-5.34],[-3.86,-5.82],[-4.1,-5.57])],
+    ['pelo2', e(-2.29,-4.28,.4,.48)], ['rasgo', p([-0.6, -3.5], [-0.3, -3.8], [-3.9, -5.6], [-4.1, -5.2])], ['pelo2', e(1.6, -2.4, 0.55, 0.45)]], // (153) las mañanitas
   flores: (r) => [...cuerpo(), ...brazos(), ...vestido(r), ...cabeza(), // (153, 159) con su ramo
     ['r0', p([0.5, -3.7], [1.2, -3.7], [1.5, -1.9], [1.1, -1.9])], ['r1', e(0.25, -4.15, 0.62)], ['r2', e(1.35, -4.3, 0.62)], ['r1', e(0.85, -4.85, 0.5)], ['pelo2', e(1.0, -3.2, 0.6, 0.45)]],
   corona: (r) => [...cuerpo(), ...brazos(), ...camisa(r), ...cabeza(), ['r2', aro(0, -2.3, 1.9, 0.6)], ['r1', e(-1.6, -2.3, 0.45)], ['r1', e(1.6, -2.3, 0.45)], ['r1', e(0, -3.9, 0.45)], ['r1', e(0, -0.7, 0.45)]], // (159) la corona de papel

@@ -132,3 +132,5 @@ Prueba de laboratorio con dos núcleos y renderizado por software. Los resultado
 
 - `node tests/travesia_estacion.mjs` comprueba seis tamaños entre 320 y 2,560 px, el paso por el mercado, la lluvia, las preferencias de efectos y el regreso a la montaña.
 - `PIXI=1 node tests/travesia_estacion.mjs` verifica el mismo recorrido con WebGL por software. Se comprueban el reloj detenido de la sierra, el avance de la fuente y el regreso del tren al cerrar. Los fps no condicionan la prueba.
+
+El recorrido continúa en [Vida en la plaza](232-vida-en-la-plaza.md).

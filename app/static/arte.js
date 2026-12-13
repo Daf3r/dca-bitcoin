@@ -618,7 +618,14 @@ export function relojDeSol(sx, gy, W, evitar = null) {
 /** La monedita que queda brillando en el fondo del lago por cada venta (idea 40; hasta 5). */
 export function monedasDelLago(cx, cy, rx, ry, n) {
   const sitios = [[-0.35, 0.12], [0.12, 0.3], [0.4, 0.02], [-0.08, 0.34], [0.26, 0.2]];
-  return sitios.slice(0, Math.min(5, n)).map(([x, y], i) => `<g class="lago-moneda" transform="translate(${f1(cx + rx * x)} ${f1(cy + ry * y)})"><ellipse class="lm-brillo" rx="5.6" ry="2.8"/><ellipse class="lm-disco" rx="2.9" ry="1.5"/><path class="lm-raya" d="M-1.7 -0.4q1.7 -1 3.4 0"/></g>`.replace('class="lago-moneda"', `class="lago-moneda m${i}"`)).join('');
+  if (!n) return '';
+  const disco = '<ellipse class="lm-brillo" rx="5.6" ry="2.8"/><ellipse class="lm-disco" rx="2.9" ry="1.5"/><path class="lm-raya" d="M-1.7 -0.4q1.7 -1 3.4 0"/>';
+  const pos = ([x,y]) => `translate(${f1(cx+rx*x)} ${f1(cy+ry*y)})`;
+  if (n === 1) return `<g class="lago-moneda m0" transform="${pos(sitios[0])}">${disco}</g>`;
+  // El brillo y el canto son iguales. Cada moneda conserva posición
+  // propia y solo la última se hunde al guardar una salida.
+  return `<defs><g id="m-disco-lago">${disco}</g></defs>`
+    + sitios.slice(0,n).map((p,i)=>`<use class="lago-moneda m${i}" transform="${pos(p)}" href="#m-disco-lago"/>`).join('');
 }
 
 // ---------------------------------------------------------------- (Campamento 46) el cielo de aquí
