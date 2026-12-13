@@ -32,6 +32,7 @@ try {
       await p.click('#pestanas [data-pestana=graficos]');
       await p.click('#rangos [data-r="182"]');
       const anio=p.locator('#anios details').first();
+      assert.equal(await p.locator('#anios details:not([open]) dd').count(),0);
       await anio.locator('summary').press('Enter');
       const mes=anio.locator('button[data-periodo]').last();
       const valor=await mes.getAttribute('data-periodo');
@@ -50,6 +51,8 @@ try {
       await p.waitForFunction(v=>document.activeElement.dataset.periodo===v,valor);
       assert.equal(await p.getAttribute('#rangos [aria-pressed=true]','data-r'),'182');
       assert.equal(await p.inputValue('#l-desde'),'');
+      await anio.locator('summary').press('Enter');
+      await anio.locator('dl').waitFor({state:'detached'});
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       console.log('OK · Semana y mes',width,valor);
     }finally{await cerrar()}

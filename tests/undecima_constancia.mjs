@@ -37,6 +37,11 @@ try {
       })).violations.map(v=>[v.id,v.nodes[0]?.target,v.nodes[0]?.failureSummary]));
       assert.deepEqual(errores, []);
       if(width === 320) assert.equal(await p.locator('.cs-bandera').evaluate(el=>el.getAnimations().length),0);
+      await semanas.focus();
+      for(const id of ['sem-ant','sem-sig','sem-abrir']){
+        await p.keyboard.press('Tab');
+        assert.equal(await p.evaluate(()=>document.activeElement.id),id);
+      }
       await semanas.press('Home');
       assert.equal(await semanas.getAttribute('aria-valuenow'),'1');
       await semanas.press('ArrowRight');

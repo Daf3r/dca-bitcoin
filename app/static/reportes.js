@@ -30,6 +30,26 @@ $('hitos').addEventListener('click', (e) => {
   const boton = e.target.closest('[data-explorar]');
   if (boton) abrirRuta(Number(boton.dataset.explorar));
 });
+// El libro puede tener muchos años. Crear los doce importes y sus controles
+// solo cuando se expande el año, también al restaurar el foco tras un repintado.
+function mesesDelAnio(a) {
+  const importes = a.meses.map((v, i) => {
+    const mes = `${a.anio}-${String(i+1).padStart(2,'0')}`;
+    const ir = v ? `<button type="button" data-periodo="${mes}" aria-label="Ver compras de ${MESES[i]} de ${a.anio} por ${usd(v)}">${usd(v)}</button>` : '—';
+    return `<div><dt>${MESES[i]}</dt><dd>${ir}</dd></div>`;
+  }).join('');
+  return `<dl aria-label="Dólares invertidos por mes">${importes}</dl>`;
+}
+
+$('anios').addEventListener('toggle', e => {
+  const fila = e.target;
+  if (!fila.matches('details[data-anio]')) return;
+  const tabla = fila.querySelector('dl');
+  if (!fila.open) { tabla?.remove(); return; }
+  const a = R.anios.find(a => String(a.anio) === fila.dataset.anio);
+  if (a && !tabla) fila.insertAdjacentHTML('beforeend', mesesDelAnio(a));
+}, true);
+
 export function pintarReportes() {
   // Con menos de tres compras los reportes serían casi vacíos: su lugar lo ocupa «Siguiente paso».
   $('reportes').hidden = R.nCompras < 3;
@@ -56,16 +76,12 @@ export function pintarReportes() {
   const mesActivo = anios.contains(document.activeElement) && document.activeElement.dataset.periodo;
   const foco = anios.contains(document.activeElement) && document.activeElement.closest('details')?.dataset.anio;
   anios.innerHTML = [...R.anios].reverse().map(a => {
-    const importes = a.meses.map((v,i)=>{
-      const mes = `${a.anio}-${String(i+1).padStart(2,'0')}`;
-      const ir = v ? `<button type="button" data-periodo="${mes}" aria-label="Ver compras de ${MESES[i]} de ${a.anio} por ${usd(v)}">${usd(v)}</button>` : '—';
-      return `<div><dt>${MESES[i]}</dt><dd>${ir}</dd></div>`;
-    }).join('');
+    const abierto = abiertos.has(String(a.anio));
     return `<div class="anio"><b class="an-y">${a.anio}</b><div class="an-barras" aria-hidden="true">` +
       a.meses.map((v,i)=>`<i class="${v?'':'vacio'}" data-h="${v / maxMes}" data-mes="${MESES[i][0]}" title="${MESES[i]} · ${usd(v)}"></i>`).join('') +
-      `</div><details data-anio="${a.anio}"${abiertos.has(String(a.anio))?' open':''}>
+      `</div><details data-anio="${a.anio}"${abierto?' open':''}>
         <summary><span class="sr">Detalle mensual de ${a.anio}. </span><b>+${satsCorto(a.sats)}</b><span>${usd0(a.usd)} · ${a.n} ${a.n===1?'compra':'compras'}</span></summary>
-        <dl aria-label="Dólares invertidos por mes">${importes}</dl></details></div>`;
+        ${abierto ? mesesDelAnio(a) : ''}</details></div>`;
   }).join('');
   if (foco) (mesActivo && anios.querySelector(`[data-periodo="${mesActivo}"]`) || anios.querySelector(`details[data-anio="${foco}"] summary`))?.focus({preventScroll:true});
   $('anios').querySelectorAll('[data-h]').forEach((i) => { i.style.height = `${Math.max(Number(i.dataset.h) * 100, 6)}%`; });

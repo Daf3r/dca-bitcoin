@@ -39,6 +39,7 @@ try {
       }
       const fila=p.locator('#anios .anio').first();
       await fila.locator('summary').press('Enter');
+      await fila.locator('dd').last().waitFor({state:'visible'});
       assert.equal(await fila.locator('dd:visible').count(),12);
       assert.match(await fila.innerText(),/Enero/);
       await foto('meses-'+width);
