@@ -16,7 +16,7 @@ La rama `rediseno/novena-expedicion` parte de la [octava expedición](octava-exp
 | 186 | Hecho | Dar vida al interior de cada refugio al abrirlo. Parar al salir y respetar el movimiento reducido. |
 | 187 | Pendiente | Variar la fauna por hora y temporada. Comprobar apariciones y pausas al ocultar la escena. |
 | 188 | Pendiente | Reflejos de agua coordinados con las luces, con un dibujo legible también en reposo. |
-| 189 | Pendiente | Reflejar metas alcanzadas en el camino. Distinguir el progreso actual del recuerdo de una llegada. |
+| 189 | Hecho | Reflejar metas alcanzadas en el camino. Distinguir el progreso actual del recuerdo de una llegada. |
 | 153 | Pendiente | Cambiar la luz del lago con el mando desde el álbum, volver al mismo punto y conservar el reloj real. |
 | 163 | Pendiente | Recorrer la constelación elegida en la tele sin cifras. Comprobar ampliación, pausa, salida y descarte del trazo. |
 | 192 | Pendiente | Paseo automático de TV con pausa y salida manual. Sin importes, sonidos imprevistos ni relojes duplicados. |
@@ -78,6 +78,12 @@ Pulsa una bandera y **Entrar al refugio**. Por debajo de un millón de sats abre
 Cuando se conoce una primera llegada anterior a hoy, los dos botones cambian el paisaje de la ventana manteniendo la misma hora. Las fechas proceden del libro. El dibujo representa la época seca o lluviosa según el calendario de El Salvador. No se guardan condiciones meteorológicas pasadas.
 
 `node tests/novena_refugios.mjs` comprueba tres alturas, tres anchos, navegación, regreso a la bandera, pausas al salir, movimiento reducido y reglas automáticas de accesibilidad. La escucha de lectores de pantalla sigue en el 149.
+
+### 189 · La vuelta a una meta
+
+El tramo naranja marca el saldo actual. En el mapa de cumbres, las rayas señalan la distancia ya recorrida por encima del saldo, hasta el máximo de la meta. El banderín usa el diseño elegido. En la montaña, una bandera verde agua con insignia recuerda una llegada anterior cuando el saldo ha bajado. Su ficha conserva la primera fecha y explica cuánto falta hoy. El saldo y el caminante siguen en su posición actual.
+
+`node tests/novena_metas.mjs` crea una meta de un millón en un libro ficticio, registra una salida, consulta la llegada desde la bandera y anula la salida. Al regresar del mapa se conserva la tarjeta abierta incluso si se vuelve a dibujar la montaña.
 
 ## Ideas para la siguiente salida
 

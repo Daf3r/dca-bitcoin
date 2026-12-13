@@ -2344,6 +2344,13 @@ function sitioPapel(W, H, by, pts, cajas) {
 // dentro de una imagen no podrían tener nombre ni foco. La tarjeta y los botones se rehacen con cada dibujo.
 const TOQUE = 48;
 let abierta = null;
+// La ruta y la luz naranja siguen al saldo actual. La fecha corresponde
+// a la primera llegada, incluso si el libro ya bajó de ese campamento.
+function detalleCampamento(m, sats, fecha, cima) {
+  const t = textoCampamento(m, sats, fecha, cima, estado.libro);
+  if (!t.alcanzado && fecha) t.texto = `Primera llegada el ${fechaLarga(fecha)}. ${t.texto}`;
+  return t;
+}
 function banderas(host, campos, W, H) {
   const { sats, fechas } = estado;
   const caja = host.parentElement?.querySelector('#m-banderas');
@@ -2351,7 +2358,8 @@ function banderas(host, campos, W, H) {
   estado.caja = caja;
   // De arriba abajo: el orden de tabulación es el visual.
   const botones = [...campos].sort((a, b) => a.p.y - b.p.y).map(({ m, p, cima, lado }) => {
-    const t = textoCampamento(m, sats, fechas[m] ?? null, cima, estado.libro);
+    const t = detalleCampamento(m, sats, fechas[m] ?? null, cima);
+    if (fechas[m]) host.querySelector(`.campo[data-m="${m}"]`)?.classList.add('visitado');
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'm-bandera';
@@ -2365,6 +2373,17 @@ function banderas(host, campos, W, H) {
     b.addEventListener('click', () => (abierta === m ? cerrarTarjeta() : abrirTarjeta(m)));
     return b;
   });
+  // Si cambia el tamaño al volver del mapa, conservar el botón que tiene
+  // foco y el diálogo anidado. Recalcular la posición con el nuevo relieve.
+  const anterior = caja.querySelector('#m-tarjeta:not([hidden])');
+  if (anterior && abierta !== null && campos.some(c => c.m === abierta)) {
+    const y = anterior.scrollTop;
+    for (const b of caja.querySelectorAll('.m-bandera')) b.remove();
+    anterior.before(...botones);
+    abrirTarjeta(abierta);
+    anterior.scrollTop = y;
+    return;
+  }
   const tarjeta = document.createElement('div');
   tarjeta.className = 'm-tarjeta';
   tarjeta.id = 'm-tarjeta';
@@ -2429,10 +2448,10 @@ function abrirTarjeta(m) {
   const tarjeta = caja?.querySelector('#m-tarjeta');
   if (!campo || !tarjeta) return;
   if (!tarjeta.firstElementChild) prepararTarjeta(tarjeta,caja);
-  const t = textoCampamento(m, sats, fechas[m] ?? null, campo.cima, estado.libro);
+  const t = detalleCampamento(m, sats, fechas[m] ?? null, campo.cima);
   tarjeta.querySelector('#m-tarjeta-t').textContent = t.titulo;
   tarjeta.querySelector('#m-tarjeta-p').textContent = t.texto;
-  tarjeta.dataset.estado = t.alcanzado ? 'alcanzado' : 'futuro';
+  tarjeta.dataset.estado = t.alcanzado ? 'alcanzado' : fechas[m] ? 'regreso' : 'futuro';
   // Un campamento alcanzado, con su fecha conocida, se «talla» en piedra (campamento 13C); el texto de siempre queda para los lectores.
   const fecha = fechas[m] ?? null, piedra = Boolean(t.alcanzado && fecha);
   tarjeta.querySelector('.m-pet').innerHTML = piedra ? petroglifo({ cifra: nombreHito(m), titulo: t.titulo, fecha: fechaLarga(fecha), cima: campo.cima }) : '';

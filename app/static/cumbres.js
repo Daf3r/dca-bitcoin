@@ -109,10 +109,10 @@ function tarjeta(tipo) {
   caja.setAttribute('aria-label', `Cumbre ${tipos[tipo].toLowerCase()}`);
   caja.innerHTML = `<div></div><div class="cm-ficha">
     <span class="cm-clase"></span><h3></h3><p class="cm-saldo"></p>
-    <div class="cm-progreso" aria-hidden="true"><i></i></div>
+    <div class="cm-progreso" aria-hidden="true"><i></i><span></span></div>
     <p class="cm-obra"></p><div class="cm-botones"></div></div>`;
   const ficha = caja.querySelector('.cm-ficha'), botones = ficha.querySelector('.cm-botones');
-  const { fase, llegada } = meta ? campamentoMeta(R.items, meta.sats) : { fase: 0 };
+  const { fase, llegada, pico } = meta ? campamentoMeta(R.items, meta.sats) : { fase: 0 };
   ilustrar(caja.firstElementChild, tipo, meta?.bandera ?? (tipo === 'personal' ? 'luna' : 'sol'), fase);
   ficha.querySelector('.cm-clase').textContent = tipos[tipo];
   ficha.querySelector('h3').textContent = meta?.nombre ?? (tipo === 'personal' ? 'El observatorio' : 'La cabaña');
@@ -121,7 +121,10 @@ function tarjeta(tipo) {
   if (meta) {
     const avance = Math.min(1, Math.max(0, R.sats / meta.sats));
     saldo.textContent = `${entero(R.sats)} de ${entero(meta.sats)} sats`;
+    progreso.dataset.estado = avance === 1 ? 'alcanzada' : llegada ? 'regreso' : 'subida';
+    progreso.style.setProperty('--cm-pico',`${Math.min(1,pico / meta.sats) * 100}%`);
     progreso.firstElementChild.style.width = `${avance * 100}%`;
+    progreso.lastElementChild.innerHTML = bandera(meta.bandera);
     const obras = ['Tienda base', 'Cerca de madera', tipo === 'personal' ? 'Observatorio' : 'Cabaña', 'Faroles', 'Monumento'];
     if (R.items.length) ficha.insertBefore(archivo(tipo,meta,obras),botones);
     const falta = meta.sats - R.sats;
