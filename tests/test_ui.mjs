@@ -9489,7 +9489,11 @@ try {
           // (Método de compra) Una ayuda más, la del método elegido: un renglón y como mucho 8 palabras.
           ok(h.renglones.length === 6 && h.renglones.every((x) => x <= 2) && h.renglones.reduce((x, y) => x + y) <= 8 && h.palabras <= 68, `63·305 a 390 px, las ayudas son ${h.palabras} palabras (antes 88) en ${h.renglones.reduce((x, y) => x + y)} renglones (antes 9): ${h.renglones}`);
           eq(await r.p.evaluate(() => [...document.querySelectorAll('#h-avanzado .h-nota')].filter((e) => e.checkVisibility()).map((e) => e.innerText)),
-            ['Escribe uno y el otro se calcula. Vacíos: el precio de ese día.', 'Para comprobarla en la cadena. Lightning o dentro del exchange: no hay.', 'Va aparte: no cuenta para el ritmo ni cubre la semana.', 'Hasta 5, con comas. Filtran la lista.'], '63·305 las ayudas de «Más detalles», con las frases decididas');
+            ['Escribe uno y el otro se calcula. Vacíos: el precio de ese día.', 'Son 64 caracteres. Solo para movimientos en la cadena.', 'Va aparte: no cuenta para el ritmo ni cubre la semana.', 'Hasta 5, con comas. Filtran la lista.'], '63·305 las ayudas de «Más detalles», con las frases decididas');
+          eq(await r.p.evaluate(() => {
+            const txid = document.getElementById('h-txid');
+            return [txid.placeholder, txid.getAttribute('aria-describedby'), document.getElementById('h-comision').getAttribute('aria-describedby')];
+          }), ['ID o enlace de la transacción', 'h-txid-ay', 'h-comision-ay hc-uno'], '226 · el TXID y la comisión tienen sus propias ayudas enlazadas');
           // 306 · traslado a una wallet nueva: lo que falta, por partes
           await r.p.click('#h-tipo button[data-tipo="traslado"]'); await r.p.fill('#h-sats', ''); await r.p.waitForTimeout(200);
           await r.p.click('#h-a [data-v="nueva"]'); // (70) «+ Nueva wallet», una ficha más
