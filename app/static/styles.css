@@ -9589,6 +9589,12 @@ html[data-efectos="todos"] #d-bosques[open] #db-oso { animation: db-saludo .62s 
 }
 #me-ritmo > div:first-child { --barra-fps: var(--naranja); }
 #me-info { margin-top: 8px; }
+#me-mapa { padding: 12px; margin: 10px 0; border-radius: 16px; background: var(--s2); }
+#me-mapa p { margin: 0 0 8px; color: var(--txt); font-weight: 650; }
+#me-mapa dl { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit,minmax(min(100%,7.5rem),1fr)); margin: 0; }
+#me-mapa dl div { display: flex; gap: 6px; align-items: center; justify-content: space-between; padding: 4px 8px; border-left: 3px solid var(--naranja-txt); }
+#me-mapa dt { color: var(--txt2); font-size: .9rem; }
+#me-mapa dd { margin: 0; font-weight: 700; color: var(--txt); font-variant-numeric: tabular-nums; }
 #me-copiar { padding-block: 10px; min-height: var(--toque); text-align: left; }
 #me-texto { width: 100%; box-sizing: border-box; margin: 4px 0 12px; }
 #me-copiado:empty { margin: 0; }
@@ -10534,6 +10540,24 @@ html[data-lluvia] #montana .lago-espectro { opacity:.48; }
 #proyeccion button:focus-visible { outline:3px solid #ffdd98; outline-offset:3px; }
 #proyeccion #proy-pausa { background:#ffab55; color:#25160a; }
 #proyeccion #proy-salir { padding-inline:1em; }
+/* 195. A distancia se lee el mando por su contorno, incluso con el álbum en pausa. */
+html[data-tv] :is(#tv-mando,#proyeccion) button:focus-visible {
+  position:relative; z-index:1; outline:4px solid #ffe496; outline-offset:2px;
+  box-shadow:0 0 0 7px #081624;
+}
+html[data-tv][data-sala-contraste] #tv-marco:not([hidden]),
+html[data-tv][data-sala-contraste] #proyeccion[open] { background:#000; color:#fff; }
+html[data-tv][data-sala-contraste] #tv-marco .tvm-txt {
+  --txt:#fff; --txt2:#fff; --fondo:#000; --s2:#000; --naranja-txt:#ffe18d; --naranja:#ffe18d;
+  isolation:isolate; background:#000; border-radius:1rem; box-shadow:0 0 0 .6rem #000;
+}
+html[data-tv][data-sala-contraste] :is(#tv-mando,#proyeccion) button { border:2px solid currentColor; }
+html[data-tv] #tv-mando #tvm-contraste[aria-pressed="true"] { color:#000; background:#ffe18d; }
+html[data-tv][data-sala-contraste] #proyeccion h2 { color:#fff; }
+@media (forced-colors:active) {
+  html[data-tv] :is(#tv-mando,#proyeccion) button:focus-visible { outline-color:Highlight; }
+  #tv-mando #tvm-contraste[aria-pressed="true"] { text-decoration:underline; }
+}
 #proyeccion[data-pausa] figure * { animation-play-state:paused !important; }
 body:has(#proyeccion[open]) #dv-taller * { animation-play-state:paused !important; }
 @media (max-width:530px) {

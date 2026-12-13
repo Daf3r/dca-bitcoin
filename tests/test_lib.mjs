@@ -1428,6 +1428,10 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   [0, 16, 33, 50, 100, 116].forEach((x, i) => { t[i] = x; });
   eq(L.intervalosDe(t, 6), [16, 17, 17, 50, 16], 'intervalos: solo los `n` primeros instantes');
   eq(L.intervalosDe(t, 6, (i) => i >= 4), [50, 16], 'intervalos: `incluir` elige por el índice del fotograma que cierra');
+  eq(L.mapaPausas([51,52,53,54,50,Infinity,NaN,0], new Int32Array([0,5,10,20,9,70,5,30,2,4]), 10),
+    {valle:1,salida:1,fuera:1,entrada:1}, '197 · una pausa por tramo, umbral estricto y borde fuera');
+  eq(L.mapaPausas([100,160], [0,0,0], 100), {valle:2,salida:0,fuera:0,entrada:0}, '197 · página corta');
+  eq(L.mapaPausas([], [], 0), {valle:0,salida:0,fuera:0,entrada:0}, '197 · sin muestras');
   // La pantalla en reposo: la mediana, que un tirón suelto no mueve
   eq(L.hzReposo([16.7, 16.6, 16.7, 16.7, 120, 16.6, 16.7]), 60, 'hz en reposo: 60 aunque haya un tirón');
   for (const hz of [30,60,120,240]) {

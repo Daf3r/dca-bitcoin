@@ -270,6 +270,7 @@
         <button type="button" id="tvm-next" aria-label="Página siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
         <button type="button" id="tvm-explorar" hidden>Explorar</button>
         <button type="button" id="tvm-paseo">Paseo</button>
+        <button type="button" id="tvm-contraste" aria-pressed="false">Contraste</button>
         <button type="button" id="tvm-volver">Volver</button>
         <small id="tvm-ayuda"><span><kbd>←</kbd> <kbd>→</kbd> Páginas</span><span><kbd>Intro</kbd> Pausa</span><span id="tvm-elegir" hidden><kbd>↑</kbd> Explorar</span><span><kbd>↓</kbd> Paseo</span><span><kbd>Esc</kbd> Valle</span></small>
         <small id="tvm-ayuda-obra" hidden><span><kbd>←</kbd> <kbd>→</kbd> Recorrer</span><span><kbd>Esc</kbd> Álbum</span></small>
@@ -2263,6 +2264,15 @@
   <details id="me-info">
     <summary id="me-info-t">Sobre este aparato</summary>
     <p class="me-nota me-aparato" id="me-aparato"></p>
+    <div id="me-mapa" hidden>
+      <p>Pausas de más de 50 ms</p>
+      <dl>
+        <div><dt>En el valle</dt><dd id="me-p-valle"></dd></div>
+        <div><dt>Al salir</dt><dd id="me-p-salida"></dd></div>
+        <div><dt>Fuera</dt><dd id="me-p-fuera"></dd></div>
+        <div><dt>Al volver</dt><dd id="me-p-entrada"></dd></div>
+      </dl>
+    </div>
     <p class="me-nota" id="me-explica" hidden>La cifra principal es la menor entre el recorrido y el tramo con la montaña visible. Un tirón supera una vez y media el intervalo de referencia. Las pausas de más de 50 ms se cuentan aparte y pueden coincidir. Los Hz estiman el ritmo del navegador.</p>
     <button type="button" class="enlace" id="me-copiar" hidden>Copiar informe sin cifras del libro</button>
     <p class="me-nota" id="me-copiado" role="status"></p>

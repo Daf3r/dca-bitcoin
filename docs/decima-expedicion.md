@@ -8,9 +8,9 @@ La base es la novena expedición integrada en el PR 160. El 13 de diciembre se c
 | --- | --- | --- |
 | 193 · Láminas de bolsillo | En curso | Fondos en formato de teléfono y escritorio con composición propia y sin datos del libro. |
 | 194 · Cuaderno del naturalista | Implementado | Conservar la primera visita, la hora y la estación del valle solo en este aparato. |
-| 195 · El mando desde el sofá | En curso | Alto contraste y foco visible en la sala y la proyección con teclado, mando y movimiento reducido. |
+| 195 · El mando desde el sofá | Implementado | Alto contraste y foco visible en la sala y la proyección con teclado, mando y movimiento reducido. |
 | 196 · Cartas de luz | En curso | Reunir las seis vistas del Paseo y guardar el arte sin mandos ni metadatos personales. |
-| 197 · Mapa de pausas | En curso | Separar entrada, salida y tramos del valle en el diagnóstico. Comprobar el coste sin tocar el uso cotidiano. |
+| 197 · Mapa de pausas | Implementado | Separar entrada, salida y tramos del valle en el diagnóstico. Comprobar el coste sin tocar el uso cotidiano. |
 | 198 · Primera vista | En curso | Medir el saludo, la altura y los rótulos del valle. Exigir que se conserven el primer toque, el giro y la letra grande. |
 | 199 · Pulso de la red | Implementado | Dar prioridad al bloque, las comisiones y la cola. Consultar emisión e hitos sin desplazar una fila lateral. |
 | 200 · Gráficos | Implementado | Aclarar el periodo, contrastar la línea y hacer legibles los importes mensuales de cada año. |
@@ -28,6 +28,16 @@ Prueba con datos ficticios mediante `node tests/decima_graficos.mjs`. Cubre 320 
 ## 194 · Cuaderno del naturalista
 
 La época se calcula con la fecha anotada y el calendario del valle. El cuaderno conserva el minuto únicamente cuando se anota una visita. Las fechas antiguas siguen siendo válidas y se muestran sin hora. El pequeño paisaje de la ficha cambia entre sol y luna. Probar con `node tests/decima_cuaderno.mjs`, que también cubre un almacenamiento bloqueado y la retirada del apunte.
+
+## 195 · El mando desde el sofá
+
+Desde Pausa, ↓ lleva al Paseo y un segundo ↓ a Contraste. ↑ regresa. La elección se recuerda en el aparato y también se aplica a la proyección. Los contornos distinguen selección y foco. `node tests/novena_sala.mjs` recorre el álbum y el Paseo a 1280 y 1920 px, con teclado simulado, pausa, cambio de luz, comprobación de privacidad y axe. El mando físico se sigue por separado.
+
+## 197 · Mapa de pausas
+
+En Medir, desplegar el detalle del aparato para ver los cuatro recuentos. Se clasifican los intervalos superiores a 50 ms por sus dos extremos, con el borde inferior del valle como límite. Una salida cuenta en el valle y un regreso fuera en el formato anterior, que agrupa por la posición inicial. El mapa describe dónde ocurrió la pausa. Identificar su causa requiere otras pruebas.
+
+Se reutilizan las alturas ya recogidas. La clasificación se hace una vez al terminar y sustituye al filtro que contaba las pausas visibles. Se conservan el envío al servidor y el informe copiable de siete líneas. `node tests/tercera_medidas.mjs` valida la suma, el envío y la accesibilidad a 320, 430 y 1440 px. Los casos sintéticos están en `tests/test_lib.mjs`.
 
 ## Siguientes campamentos propuestos · Resumen y Anotar
 

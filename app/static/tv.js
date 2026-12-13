@@ -497,6 +497,17 @@ function pintarLamina() {
   const indicador = caja.querySelector('.tvm-tiempo');
   indicador.getAnimations().forEach(a=>{ a.currentTime=0; });
 }
+// Se lee al abrir la sala, sin cambiar el tema general ni los colores de la obra.
+const contrasteSala = 'libro.sala.contraste';
+function aplicarContraste(alto) {
+  raiz.toggleAttribute('data-sala-contraste',alto);
+  $('tvm-contraste').setAttribute('aria-pressed',String(alto));
+}
+$('tvm-contraste').addEventListener('click',()=>{
+  const alto=!raiz.hasAttribute('data-sala-contraste');
+  aplicarContraste(alto);
+  try { localStorage.setItem(contrasteSala,alto?'1':'0'); } catch { /* solo esta sesión */ }
+});
 function abrirSala(sentido,automatica=false) {
   if (dormida || !$('tv-fiesta').hidden || !enTV() || ritualEnCurso) return;
   if (sala || !S.cargado) return;
@@ -507,6 +518,12 @@ function abrirSala(sentido,automatica=false) {
     (activa + sentido + paginas.length) % paginas.length;
   sala = { paginas, indice, automatica, compras:S.compras, pausa:false, resta:PASO, fin:Date.now()+PASO };
   raiz.dataset.sala = automatica ? 'plaza' : 'album';
+  let alto=raiz.dataset.contraste==='alto';
+  try {
+    const guardado=localStorage.getItem(contrasteSala);
+    if(guardado!==null) alto=guardado==='1';
+  } catch { alto ||= raiz.hasAttribute('data-sala-contraste'); }
+  aplicarContraste(alto);
   pintarLamina();
   if (!automatica) $('tvm-pausa').focus({ preventScroll:true });
   programarPaso();
@@ -578,7 +595,7 @@ function controlesObra(dentro) {
   raiz.toggleAttribute('data-sala-pieza',dentro);
   $('tvm-explorar').textContent = sala?.obra?.tipo==='lago' ? 'Cambiar luz' : 'Explorar';
   $('tvm-explorar').hidden = dentro || !sala?.obra?.lista.length;
-  $('tvm-pausa').hidden = $('tvm-paseo').hidden = dentro;
+  $('tvm-pausa').hidden = $('tvm-paseo').hidden = $('tvm-contraste').hidden = dentro;
   $('tvm-volver').textContent = dentro ? 'Álbum' : 'Volver';
   $('tvm-prev').setAttribute('aria-label', dentro ? 'Elemento anterior' : 'Página anterior');
   $('tvm-next').setAttribute('aria-label', dentro ? 'Elemento siguiente' : 'Página siguiente');
@@ -621,9 +638,10 @@ function mando(e) {
   }
   if (sala && !sala.automatica && sala.pieza == null && ['ArrowUp','ArrowDown'].includes(e.key)) {
     e.preventDefault();
-    const arriba=e.key==='ArrowUp';
-    const pausa=arriba ? e.target===$('tvm-paseo') || $('tvm-explorar').hidden : e.target===$('tvm-explorar');
-    $(pausa?'tvm-pausa':arriba?'tvm-explorar':'tvm-paseo').focus({preventScroll:true});
+    const orden=['tvm-explorar','tvm-pausa','tvm-paseo','tvm-contraste'].filter(id=>!$(id).hidden);
+    const actual=orden.indexOf(e.target.id);
+    const i=actual<0?orden.indexOf('tvm-pausa'):actual;
+    $(orden[Math.max(0,Math.min(orden.length-1,i+(e.key==='ArrowUp'?-1:1)))]).focus({preventScroll:true});
     return;
   }
   if (e.key==='Enter' && e.target.closest?.('button,a,input,select,textarea')) return;
