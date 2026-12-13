@@ -40,6 +40,10 @@ En Chromium local se alternaron dos aperturas por variante y tamaño. El navegad
 
 En la apertura se pasó de 14 a 12 lecturas y en el giro de 32 a 28. La primera lectura costó 72,40 y 57,55 ms en el dibujo actual. La búsqueda de sitio para los osos costó 67,40 y 91 ms. Las muestras son pequeñas y la carga del entorno varía. La diferencia al girar no es consistente. El experimento queda en las pruebas. No se ha reducido la calidad de la escena ni se atribuyen estas cifras a un dispositivo físico.
 
+## Navegación entre columnas
+
+En un escritorio de 1280 px, el calendario mensual cambia de columna cuando llega la respuesta del nodo. Antes de la corrección, si se elegía un mes justo antes de recibirla, el foco terminaba en el cuerpo de la página y pulsar Intro dejaba de abrir los movimientos. Ahora el cambio de columna devuelve el foco al mismo control. `node tests/undecima_periodos.mjs` retiene la respuesta hasta enfocar diciembre y pulsa Intro sin volver a seleccionar el mes.
+
 ## Apertura de la montaña y llegada a Constancia
 
 Al reemplazar el paisaje, las capas pedían de nuevo la altura de la escena. Ahora el observador de tamaño aporta la altura y el desplazamiento se actualiza al desplazarse la ventana. El dibujo nuevo recibe su transformación aunque la altura sea idéntica. Si el navegador no ofrece la medida, se mantiene la lectura directa.

@@ -11,6 +11,13 @@ try {
       config:lector?{letra:'muy-grande'}:{}});
     p.setDefaultTimeout(30000);
     try{
+      // En escritorio las compras mensuales cambian de columna al llegar el nodo.
+      // Reproducir una lectura tardía con el teclado ya en el mes.
+      let entregar;
+      if(width===1280){
+        const espera=new Promise(fin=>{entregar=fin;});
+        await p.route('**/api/red',async ruta=>{await espera;await ruta.continue();});
+      }
       await abrir();
       if(!lector){
         assert.match(await p.innerText('#prox'),/38,231/);
@@ -43,7 +50,13 @@ try {
       await p.evaluate(axe.source);
       const problemas=await p.evaluate(async()=> (await axe.run('#rep-anios',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes[0]?.target]));
       assert.deepEqual(problemas,[]);
-      await mes.press('Enter');await volver.waitFor({state:'visible'});
+      if(entregar){
+        assert.equal(await p.locator('.col-lateral > #rep-anios').count(),1);
+        entregar();
+        await p.waitForSelector('.col-principal > #rep-anios');
+        assert.ok(await mes.evaluate(e=>e===document.activeElement));
+      }
+      await p.keyboard.press('Enter');await volver.waitFor({state:'visible'});
       assert.equal(await p.inputValue('#l-desde'),desde);
       assert.equal(await p.inputValue('#l-hasta'),hasta);
       assert.equal(await p.getAttribute('#l-chips [aria-pressed=true]','data-f'),'compra');

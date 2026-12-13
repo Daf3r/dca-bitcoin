@@ -10380,7 +10380,8 @@ try {
         await cerrar(pa.p);
         await pa.p.keyboard.press('Control+k');
         await pa.p.waitForSelector('#d-paleta[open]', { timeout: 5000 });
-        await pa.p.waitForTimeout(500); // la entrada del diálogo (escala) ya acabó
+        // La traslación inicial puede dejar una altura fraccionaria durante un fotograma.
+        await pa.p.locator('#d-paleta').evaluate(el => Promise.allSettled(el.getAnimations().map(a => a.finished)));
         const p1 = await pa.p.evaluate(() => ({ foco: document.activeElement?.id, ops: [...document.querySelectorAll('#pl-lista li')].map((x) => x.innerText.replace(/\s+/g, ' ').trim()), sel: document.querySelector('#pl-lista li[aria-selected="true"]')?.id, act: document.getElementById('pl-campo').getAttribute('aria-activedescendant'), alto: Math.min(...[...document.querySelectorAll('#pl-lista li')].map((x) => x.getBoundingClientRect().height)) }));
         ok(p1.foco === 'pl-campo' && p1.ops[0] === 'Anotar compra A' && p1.ops.includes('Ir a Historia') && p1.ops.includes('Cambiar el tema T') && p1.ops.includes('Qué hay de nuevo') && p1.sel === 'pl-o0' && p1.act === 'pl-o0' && p1.alto >= 48, `69·paleta: Ctrl+K la abre con el foco en el campo y los comandos con su atajo (${JSON.stringify(p1)})`);
         await pa.p.keyboard.type('graf');
@@ -11759,6 +11760,9 @@ try {
         await ir(sn.p, 'graficos');
         await sn.p.waitForSelector('#rep-anios:not([hidden])', { timeout: 20_000 });
         await sn.p.waitForSelector('#vistas:not([hidden])', { timeout: 20_000 });
+        // Las animaciones de entrada de las dos columnas tienen desfases distintos.
+        // sinTransiciones espera las transiciones CSS, pero no esos fotogramas clave.
+        await sn.p.waitForSelector('#principal:not(.entra):not([data-entra])');
         await sinTransiciones(sn.p);
         const sr = await sn.p.evaluate(() => { const a = document.getElementById('rep-anios'), r = document.getElementById('red'); return { anios: a.parentElement.className, visto: a.checkVisibility(), red: r.checkVisibility(), arriba: Math.abs(a.getBoundingClientRect().top - document.getElementById('vistas').getBoundingClientRect().top) <= 2 }; });
         eq(sr, { anios: 'col-lateral', visto: true, red: false, arriba: true }, '71·gráficos 1440 sin nodo: «Año por año» sigue en la columna derecha, a la altura de las vistas');
