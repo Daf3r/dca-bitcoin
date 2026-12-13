@@ -2160,6 +2160,32 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
 
 /** (Campamento 41) Los turnos de la Navidad entera (cielo.js: turnoFiesta). */
 const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa', 'nb-doce', 'n25-polvora', 'n25-estrena', 'n25-recalentado', 'n25-paseo', 'n25-fresca', 'f31-limpia', 'f31-estreno', 'f31-cena', 'f31-espera', 'f31-doce', 'e1-polvora', 'e1-barre', 'e1-visitas', 'e1-fresca', 'e6-guarda'];
+// 233 · Los oficios de la calle siguen el calendario del valle. El turno
+// de la mañana puede cambiar sin interrumpir una escena que sigue igual.
+{
+  const V = await import('../app/static/arte-vecinos.js');
+  const cara = (t) => V.vecinos([{ t, x: 0, y: 0, k: 6 }]).tonos.rasgo;
+  ok(cara('delantal') !== cara('delantalSaluda'), '233 · los ojos sonríen al saludar');
+  const dos = V.cajaVecino({t:'abrazo', x:0, y:0, k:1/V.E});
+  ok(dos.x1 > 4.6 && dos.x0 < -4.6, '233 · hay sitio para dos caras dentro del abrazo');
+  for (const t of ['panadero','maestra','vendedoraSaluda','pescadorSaluda','bombo','guitarra','brindis','abrazo']) {
+    const elenco = [-1, 1].map(f=>({t, x:f*80, y:40, k:5, f}));
+    const arte = V.svgVecinos(elenco);
+    ok(!/NaN|undefined|Infinity/.test(arte) && (arte.match(/<path/g) || []).length <= V.TONOS.length + 1, `233 · ${t} comparte los trazos de la calle`);
+  }
+  const { oficioDeCalle } = await import('../app/static/arte-oficios.js');
+  const calle = (i,t,h,lluvia=false) => oficioDeCalle(i,t,h,lluvia);
+  eq([6.5,7.25].map(h=>calle(0, h<7?'amanece':'manana', h)), ['flores','flores'], '233 · el saludo de la plaza no se reinicia a las siete');
+  eq([0,1,2,3].map(i=>calle(i,'manana',10)), ['flores','fruta','maestra','correo'], '233 · a media mañana las cuatro calles tienen sus propios oficios');
+  eq([0,1,2,3].map(i=>calle(i,'duerme',2)), ['','','',''], '233 · los vecinos descansan de madrugada');
+  eq([0,1,2,3].map(i=>calle(i,'ss-silencio',12)), ['','','',''], '233 · se respeta el silencio');
+  eq([0,1,2,3].map(i=>calle(i,'tp-lluvia',16,true)), ['','comal','',''], '233 · con lluvia solo se trabaja bajo techo');
+  eq(calle(0,'desfile',8),'banda','233 · la banda toca en septiembre');
+  eq(calle(0,'ag-plaza',17),'musica','233 · serenata de feria');
+  eq(calle(1,'pupusas',19),'comal','233 · por la tarde, pupusas');
+  eq(calle(2,'tp-cuentos',20),'cuentos','233 · cuentos a la luz de la luna');
+}
+
 // Campamento 35 · El Pueblo de los Osos: los turnos (cielo.js), el reparto y el dibujo de los vecinos (arte-vecinos.js).
 {
   const almacen = {};

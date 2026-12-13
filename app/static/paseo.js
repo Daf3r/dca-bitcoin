@@ -4,6 +4,7 @@ import { mesesDelLibro } from './lib.js';
 import { puebloEnPrimerPlano, trenEnPlaza } from './motor.js';
 import { dibujarLunaDelValle } from './montana.js';
 import { conAmbiente } from './movimiento.js';
+import { oficioDeCalle, relatoDeOficio } from './arte-oficios.js';
 import { calle, repartoDelDia } from './arte-paseo.js';
 import { resumenTiempo } from './tiempo.js';
 import { fiestaDePlaza } from './almanaque.js';
@@ -16,7 +17,7 @@ const temas = {
   amigo: ['Mascota', { gato: 'Gato', perro: 'Perro' }],
 };
 const paradas = [
-  ['La plaza de la ceiba', 'Los osos te saludan junto a la fuente. Toca la torre para cambiar las luces.'],
+  ['La plaza de la ceiba', 'Los osos te saludan junto a la fuente.'],
   ['Café recién hecho', 'Ya está caliente el comal de la pupusería. El oso de la mochila va por fruta a la tienda y hace una parada para tomar café.'],
   ['Libros bajo el molino', 'A la salida de la escuela, el pequeño abre la biblioteca del patio. Las aspas del molino dan vueltas mientras lee.'],
   ['La casa del correo', 'Pinta la primera casa de la calle.'],
@@ -122,7 +123,8 @@ function ilustrar(conservar = false) {
     paisaje.style.setProperty('--pu-minuto', `${hora%1*360}deg`);
   }
   const hito = indice === 0 ? fiestasConfirmadas(S.red).find(f => f.dia === dia)?.id : '';
-  const escena = [dia, indice, carga, reparto, hito, indice === 0 && noche, geminidas, llueve, html.dataset.suelo === 'saltos', html.dataset.flor].join('|');
+  const oficio = oficioDeCalle(indice, html.dataset.turno, hora, llueve);
+  const escena = [dia, indice, carga, reparto, hito, oficio, indice === 0 && noche, geminidas, llueve, html.dataset.suelo === 'saltos', html.dataset.flor].join('|');
   if (conservar && escenaActual === escena) {
     // Otra media hora puede cambiar la fase sin reiniciar el tren ni los gestos.
     if (noche) dibujarLunaDelValle($('pu-fase'));
@@ -131,15 +133,19 @@ function ilustrar(conservar = false) {
   }
   escenaActual = escena;
   prepararEstacion(carga, dia, hora);
+  const relato = relatoDeOficio(oficio);
   let texto = paradas[indice][1];
   if (indice === 0) {
-    if (llueve) texto = 'La lluvia salpica la fuente. La abuela y los pequeños se reúnen bajo el alero rojo, junto a la plaza.';
-    else if (turno === 'entrega') texto = 'La familia recibe el pan junto a la fuente.';
-    else if (noche) texto = 'Los tres osos te dan las buenas noches. Toca la torre para cambiar las luces.';
-  } else if (indice === 1) {
-    if (turno === 'horno') texto = 'El panadero enciende el horno y carga la bicicleta.';
-    if (turno === 'reparto') texto = 'El pan de la mañana sale rumbo a la plaza.';
-  }
+    if (llueve) texto = 'La lluvia salpica la fuente. La abuela y los pequeños se reúnen bajo el alero rojo.';
+    else {
+      if (turno === 'entrega') texto = 'La familia recibe el pan junto a la fuente.';
+      else if (noche) texto = 'Los tres osos te dan las buenas noches.';
+      if (relato) texto += ' ' + relato;
+      if (turno !== 'entrega') texto += ' Toca la torre para cambiar las luces.';
+    }
+  } else if (indice === 1 && turno === 'horno') texto = 'El panadero enciende el horno y carga la bicicleta.';
+  else if (indice === 1 && turno === 'reparto') texto = 'El pan de la mañana sale rumbo a la plaza.';
+  else if (relato) texto = indice === 3 ? relato + ' ' + texto : relato;
   if (hito === 'millon') texto += ' El globo del millón sobrevuela la plaza.';
   if (hito === 'halving') texto += ' Ocho faroles rodean la luna del halving.';
   if (geminidas) texto += ' Las Gemínidas cruzan el cielo.';
@@ -153,7 +159,7 @@ function ilustrar(conservar = false) {
   delete paisaje.dataset.luces;
   delete paisaje.dataset.alumbrado;
   paisaje.toggleAttribute('data-geminidas', geminidas);
-  paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id, turno, carga, hito);
+  paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id, turno, carga, hito, oficio);
   if (noche) dibujarLunaDelValle($('pu-fase'));
   if (indice === 0) {
     const boton = document.createElement('button');

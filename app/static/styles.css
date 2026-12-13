@@ -8876,6 +8876,82 @@ html[data-eclipse] :is(#pu-fase,#re-fase) .astro { fill:#ef9968; }
   html[data-efectos="todos"] #d-pueblo[open] .pu-nubes { animation: pu-nube 32s ease-in-out -14s infinite alternate; }
   html[data-efectos="todos"]:not([data-ligero]) #d-pueblo[open] .pu-copa { animation: brisa-comun 11s ease-in-out infinite; }
 }
+/* 233 · Acciones de los vecinos. Los puntos de apoyo son locales al
+   cuerpo (nuca, codo, muñeca), en unidades del dibujo. */
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero],[data-discreto]) #d-pueblo[open] .pu-vecino {
+    & .pu-cabeza { transform-origin:0 -24px; animation:pu-asiente 6.8s ease-in-out infinite; }
+    & .pu-redoble { transform-origin:-16px -18px; animation:pu-redoble 1.6s ease-in-out infinite; }
+    & .pu-contra { animation-delay:-.2s; }
+    & .pu-rasgueo { transform-origin:16px -20px; animation:pu-rasgueo 2.4s ease-in-out infinite; }
+    & .pu-carta { transform-origin:-11px -16px; animation:pu-carta 6s ease-in-out infinite; }
+    & .pu-riega { transform-origin:-6px -15px; animation:pu-riega 4.4s ease-in-out infinite; }
+    & .pu-gotas { animation:pu-gotas 4.4s ease-in infinite; }
+    & .pu-pompas { animation:pu-pompas 5.2s ease-out infinite; }
+    & .pu-espatula { transform-origin:20px -11px; animation:pu-espatula 4.6s ease-in-out infinite; }
+    & .pu-pupusa { animation:pu-vuelta 4.6s linear infinite; }
+    & .pu-mango { transform-origin:12px -14px; animation:pu-mango 4.9s ease-in-out infinite; }
+  }
+}
+@keyframes pu-asiente {
+  0%,28%,66%,100% { transform:rotate(0); }
+  13% { transform:rotate(5deg) translateY(1px); }
+  47% { transform:rotate(-4deg); }
+}
+@keyframes pu-redoble {
+  0%,24%,49%,73%,100% { transform:rotate(0); }
+  12%,37%,62% { transform:rotate(-30deg); }
+  83% { transform:rotate(-16deg); }
+}
+@keyframes pu-rasgueo {
+  0%,24%,50%,100% { transform:rotate(-26deg); }
+  13%,39%,67%,88% { transform:rotate(24deg); }
+  79% { transform:rotate(-14deg); }
+}
+@keyframes pu-carta {
+  0%,18%,84%,100% { transform:translate(0,0); }
+  37%,65% { transform:translate(-4px,-7px) rotate(18deg); }
+  51% { transform:translate(-4px,-8px) rotate(9deg); }
+}
+@keyframes pu-riega {
+  0%,15%,93%,100% { transform:rotate(-7deg); }
+  36%,70% { transform:rotate(-31deg); }
+}
+@keyframes pu-gotas {
+  0%,24%,36%,49%,62%,75%,100% { transform:translate(1px,9px); opacity:0; }
+  25%,38%,51%,64% { transform:translate(1px,9px); opacity:1; }
+  35%,48%,61%,74% { transform:translate(-6px,17px); opacity:.15; }
+}
+@keyframes pu-pompas {
+  0%,92%,100% { transform:translate(-6px,4px) scale(.8); opacity:0; }
+  15% { opacity:.91; }
+  54% { transform:translate(13px,-24px); opacity:.78; }
+  87% { transform:translate(8px,-54px) scale(1.1); opacity:0; }
+}
+@keyframes pu-espatula {
+  0%,8%,34%,50%,75%,100% { transform:rotate(0); }
+  14% { transform:rotate(-7deg); }
+  19%,60% { transform:rotate(22deg); }
+  27%,70% { transform:rotate(7deg); }
+}
+@keyframes pu-vuelta {
+  0%,8% { transform:translate(0,0) rotate(0); }
+  14% { transform:translate(0,2px) rotate(-7deg); }
+  19% { transform:translate(-4px,-11px) rotate(28deg); }
+  23% { transform:translate(-7px,-15px) rotate(94deg); }
+  25% { transform:translate(-8px,-15.5px) rotate(125deg); }
+  28% { transform:translate(-6px,-13px) rotate(166deg); }
+  33% { transform:translate(0,0) rotate(180deg); }
+  55% { transform:translate(0,0) rotate(180deg); }
+  60% { transform:translate(-4px,-11px) rotate(152deg); }
+  65% { transform:translate(-8px,-15.5px) rotate(81deg); }
+  69% { transform:translate(-6px,-13px) rotate(31deg); }
+  74%,100% { transform:translate(0,0) rotate(0); }
+}
+@keyframes pu-mango {
+  0%,20%,80%,100% { transform:rotate(10deg); }
+  39%,55% { transform:translateY(-3px) rotate(-28deg); }
+}
 @keyframes pu-giro { to { transform: rotate(360deg); } }
 @keyframes pu-cariño { from { transform: rotate(-14deg); } to { transform: rotate(24deg); } }
 @keyframes pu-agua { to { transform: scaleY(.83); } }

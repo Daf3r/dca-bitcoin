@@ -2,6 +2,7 @@
 // mismos del primer tejado y fachada del pueblo en la portada.
 import { FIGURAS_CIELO } from './arte.js';
 import { pose, paseoFamiliar } from './arte-osos-poses.js';
+import { juntoAlBuzon, oficioPlaza, patio, puesto } from './arte-oficios.js';
 import { svgVecinos } from './arte-vecinos.js';
 import { hitoEnPlaza, motivo } from './arte-almanaque.js';
 
@@ -110,16 +111,31 @@ export function repartoDelDia(dia,hora,lluvia) {
   return hora<6 ? 'horno' : hora<7.5 ? 'reparto' : 'entrega';
 }
 
+function panadero(cargando) {
+  const silueta = svgVecinos([{t:'panadero',r:1,k:5,x:0,y:0}]);
+  const radios = [-10.7,11.9].map(cx=>`M${cx}-10v9m-4.5-4.5h9m-7.5-3 6 6m0-6-6 6`).join('');
+  return `<path fill="none" stroke="#e9ce91" stroke-width=".7" d="${radios}"/>
+    ${silueta}
+    <path fill="#fff7e9" stroke="#a3634d" stroke-width=".8" d="M-4-38q-4-4-1-6 2-2 4-1 3-6 7-2 6-1 6 4l-3 4v2Z"/>
+    <path fill="#ce4339" d="M-5-38L9-39v3H-5Z"/>
+    <path fill="#fff0cc" d="M-4-16h-16l2 4H-9Z"/>
+    <path fill="#a85b33" stroke="#7f442f" stroke-width=".5" d="M-19-18H-7l-1 6H-18Z"/>
+    <path fill="#ffc766" d="M-19-18H-7v1H-19Zm2 2H-9v1H-17Z"/>
+    <path stroke="#b36a37" stroke-width="1" fill="#ffd288" d="M-19-18q1-9 7-1 3-5 5 1Z"/>
+    <path fill="#fff7de" d="M-17-21l3 2-1-2Zm6 0 2 2-1-2Z"/>
+    ${cargando?'':'<path fill="#ffd370" d="M10-21h5v3h-5Z"/>'}`;
+}
+
 function panaderia(turno) {
   if (!turno) return '';
-  const ciclista = svgVecinos([{t:'panadero',r:1,k:5.3,x:0,y:0}]);
+
   return `<g class="pu-pan" data-reparto="${turno}">
     <path fill="#b0563e" d="M98 177V151a22 22 0 0 1 44 0v26Z"/>
     <path fill="#733c35" d="M96 177h48v5H96ZM103 167v-10a17 17 0 0 1 34 0v10Z"/>
     <path fill="#392333" d="M107 164v-8a13 13 0 0 1 26 0v8Z"/>
     <path fill="#ff9539" class="pu-llama" d="M108 163q3-12 6-9l2 4 5-13q7 5 5 13l4-5 2 10Z"/>
     <path fill="#ffd687" d="M98 164h45v4H98Zm9-4q6-9 13 0zm14 0q6-9 12 0Z"/>
-    ${turno!=='entrega' ? `<g transform="translate(110 212)"><g class="pu-bici">${ciclista}<path fill="#fff5df" d="M-5-37q3-8 7-4 3-5 8 1l-2 3H-4Z"/><path fill="#cf5336" d="M-5-37H9v2H-5Z"/></g></g>` : ''}
+    ${turno!=='entrega' ? `<g transform="translate(110 212)"><g class="pu-bici">${panadero(true)}</g></g>` : ''}
   </g>`;
 }
 
@@ -258,7 +274,7 @@ function estacion(lluvia, servicio) {
   </g>`;
 }
 
-function plaza(turno, carga) {
+function plaza(turno, carga, oficio) {
   const lluvia = document.documentElement.matches('[data-lluvia][data-tarde]');
   return `<g class="pu-edificios">
     <g transform="translate(-13 150) scale(.96)">${casa('#ffcc80','#cf5835')}</g>
@@ -286,12 +302,34 @@ function plaza(turno, carga) {
       <path d="M106 116C82 84 65 107 67 151M106 116C129 86 144 105 145 153M106 115V96"/>
       <path class="pu-chorro" d="M50 159l-3-4m14 4l2-5m81 7l-3-7m12 4l4-6"/>
     </g>
-    ${turno==='entrega' ? `<g transform="translate(185 198)"><g class="pu-entrega">${svgVecinos([{t:'panadero',r:1,k:5,x:0,y:0}])}</g>
-      <g class="pu-canasta"><path fill="#9a552a" d="M14-12h18l-3 10H17Z"/><path fill="#ffdb8e" d="M15-12q3-11 7 0l5-9q5 0 2 9Z"/></g></g>` : ''}
+    ${oficioPlaza(oficio)}
+    ${turno==='entrega' ? `<g transform="translate(185 198)"><g class="pu-entrega">${panadero(false)}</g>
+      <g class="pu-canasta"><ellipse fill="#592f31" opacity=".3" cx="26" rx="12" ry="2"/>
+        <path fill="#8d4528" d="M17-11h17l-3 11H20Z"/><path fill="#e49845" d="M17-9h17v2H17Zm2 4h13v2H19Z"/>
+        <path fill="#ffdb8e" stroke="#bf6c36" stroke-width=".8" d="M18-11q3-11 7 0l4-9q6-1 3 9Z"/>
+        <path fill="#fff3cc" d="M20-15l2 3 1-2Zm10-3 3 2h-3Zm-2 3 3 2h-4Z"/></g></g>` : ''}
     ${lluvia ? '<g transform="translate(325 157) scale(1.65)"><g class="pu-alero">' : '<g transform="translate(290 207) scale(2.7)"><g>'}${paseoFamiliar()}</g></g>`;
 }
 
-function mercado(turno) {
+// Cada fruta tiene panza, hoja y brillo. Se agrupan por pigmento para que
+// el número de trazos se mantenga al llenar el puesto.
+function frutero() {
+  return `<ellipse fill="#5d3232" opacity=".28" cx="316" cy="183" rx="72" ry="4"/>
+    <path fill="#63362b" d="M252 150h130v31H252Z"/>
+    ${['#e95144','#fcad2c','#87bb54'].map((color, fila)=>{
+      const capa = (d) => repetir(5,i=>`M${i<3?i*12:6+12*(i-3)} ${i<3?0:-9}${d}`);
+      return `<g transform="translate(${264+42*fila} 149)">
+        <path fill="${color}" stroke="#905133" stroke-width=".6" d="${capa('m0-5c10-3 7 12-2 11-6-1-7-12 2-11Z')}"/>
+        <path fill="#237058" d="${capa('m0-4q1-6 6-5-2 5-6 5Z')}"/>
+        <path fill="#fff5b8" opacity=".8" d="${capa('m-4 0q0-4 3-3l-2 3Z')}"/>
+      </g>`;
+    }).join('')}
+    <path fill="#db8850" d="M249 150h136v8H249Zm4 11h128v7H253Zm0 10h128v8H253Z"/>
+    <path fill="#ffce83" d="M249 150h136v2H249Zm5 8h5v25h-5Zm40 0h5v25h-5Zm42 0h5v25h-5Zm41 0h5v25h-5Z"/>
+    <path stroke="#6e3d2e" stroke-linecap="round" stroke-width="2.2" d="M256 162v.1m40 0v.1m42 0v.1m41 0v.1"/>`;
+}
+
+function mercado(turno, oficio) {
   return `<g class="pu-edificios">
     ${['#ef9461','#6bc2ab','#ffcf7d'].map((c,i)=>`<g transform="translate(${i*134-3} 159) scale(1.32 1.15)">${casa(c,'#ae4933')}</g>`).join('')}
     ${[0,134,268].map((x,i)=>`<g transform="translate(${x} 85)">
@@ -299,33 +337,45 @@ function mercado(turno) {
       <text text-anchor="middle" fill="#ffe8aa" font-size="13" font-weight="700" x="56" y="-7">${['PUPUSAS','CAFÉ','TIENDA'][i]}</text>
       <path fill="${['#df503e','#157473','#da8035'][i]}" d="M2 0H111L119 20H-5Z"/>
       <path fill="#ffedba" d="${repetir(5,j=>`M${5+j*22} 0h11l${j*3-5} 20h-12Z`)}"/>
+      <path fill="#482943" opacity=".18" d="M-5 20h124v4q-6 7-12 0${repetir(9,()=>'t-12 0')}Z"/>
+      <path fill="${['#c03931','#166059','#bf612a'][i]}" d="${repetir(5,j=>`M${7+j*25} 20h12q-5 9-12 0Z`)}"/>
+      <path fill="#ffe4a0" d="${repetir(5,j=>`M${-5+j*25} 20h12q-5 9-12 0Z`)}"/>
     </g>`).join('')}</g>
+    ${puesto(oficio)}
     <g transform="translate(22 132)">
-      <path fill="#854635" d="M0 14H74V50H0Z"/>
-      <path fill="#322a31" d="M-6 8H80V19H-6Z"/>
-      ${repetir(3,i=>`<ellipse fill="#ffd798" cx="${i*23+14}" cy="7" rx="10" ry="4"/><path fill="#b16532" d="M${i*23+7} 6l4-1 2 2-3 1Zm9 1h3l-1 2h-3Z"/>`)}
-      <path class="pu-vapor" fill="none" stroke="#ffffdb" stroke-width="3" stroke-linecap="round" d="M16 0q8-7 0-12t2-10M41-2q8-7 0-13M60-4q8-5 0-11"/>
+      <ellipse cx="37" cy="50" rx="43" ry="3.7" fill="#5d3433" opacity=".24"/>
+      <path fill="#954d34" d="M0 14H74V50H0Z"/>
+      <path fill="#4b2d32" d="M17 48V34a20 12 0 0 1 40 0V48Z"/>
+      <path fill="#ea7539" d="M23 46q0-8 5-10l4 3 6-11q4 1 6 11l5-5 4 12Z"/>
+      <path fill="#ffcf69" d="M29 46q1-4 6-5l3-5 3 6 5 4Z"/>
+      <path fill="#d98d55" d="M2 22H15V28H2Zm2 9h8v6H4ZM2 40h12v6H2Zm57-18h13v6H59Zm3 9h8v6h-8Zm-2 9h12v6H60Z"/>
+      <path fill="#322a31" d="M-6 8H80V16Q76 19 72 19H2Q-6 19-6 13Z"/><path fill="#835951" d="M-5 10H79v2H-5Z"/>
+      ${repetir(3,i=>oficio==='comal' && i===1?'':`<ellipse fill="#ffd798" cx="${i*23+14}" cy="7" rx="10" ry="4"/><path fill="#b16532" d="M${i*23+7} 6l4-1 2 2-3 1Zm9 1h3l-1 2h-3Z"/>`)}
+      <path class="pu-vapor" fill="none" stroke="#ffffdb" stroke-width="3" stroke-linecap="round" d="M16 0q8-7 0-12t2-10M60-4q8-5 0-11"/>
     </g>
     ${panaderia(turno)}
     ${turno && turno!=='entrega' ? oso(159,103,74,'mochila') : oso(148,111,90,'mochila')}
-    <path fill="#74362a" d="M253 151H385V183H253Z"/>
-    <path fill="#ef9a52" d="M249 149H389V159H249ZM254 164H384V171H254Z"/>
-    ${repetir(13,i=>`<circle fill="${['#f5513d','#ffbf44','#78bd52'][i%3]}" r="7" cx="${261+(i%9)*14}" cy="${i<9?147:134}"/>`)}
-    <path fill="#863c27" d="M86 170H146V176H86ZM94 175H99V190H94ZM135 175H140V190H135Z"/>
+    ${frutero()}
+    ${turno?'':`<path fill="#863c27" d="M86 170H146V176H86ZM94 175H99V190H94ZM135 175H140V190H135Z"/>
     <g transform="translate(103 154) scale(.78)">
       <path fill="#f6deb7" d="M0 0H28V9Q28 22 14 22T0 11ZM26 0Q44 8 26 15V11Q36 8 26 4Z"/>
       <ellipse cx="14" rx="14" ry="4" fill="#57291f" stroke="#ffe0ad" stroke-width="2"/>
       <path class="pu-vapor" d="M14-5Q25-12 14-19T16-35" stroke="#fff7e5" stroke-width="3" fill="none"/>
-    </g>`;
+    </g>`}`;
 }
 
-function escuela() {
+function escuela(oficio) {
   return `<g class="pu-edificios">
     <g transform="translate(5 155) scale(1.6 1.32)">${casa('#ffe59d','#ba4636')}</g>
     <path fill="#f7d8a8" d="M79 47L104 33L126 47V73H79Z"/>
     <path fill="#8d322b" d="M71 49L104 27L136 49L129 52L104 36L76 52Z"/>
     <path fill="#23535a" d="M91 72V58A12 12 0 0 1 115 58V72ZM14 74H129V94H14Z"/>
     <text x="71" y="88" fill="#fff2c8" text-anchor="middle" font-size="14" font-weight="700">ESCUELA</text>
+    <g transform="translate(9 141)">    <path fill="#5f382e" d="M9 0H23V10H9ZM64 0H78V10H64Z"/>
+    <path fill="#459567" d="M13 3Q1-11 13-4l5-7 2 8q8-6 3 5Zm53 0Q52-4 65-3q0-14 6-1 11-9 4 4Z"/>
+    <path fill="#efac48" d="M9 2H24L22 11H11ZM63 1H79L77 11H65Z"/>
+    <path fill="#fff3b0" d="M10 4H23V6H10ZM64 3H78V5H64Z"/>
+</g>
     <path class="pu-campana" fill="#ffb74d" d="M93 68L96 59Q102 49 110 59L113 68Z"/>
     <path fill="#f1d6ab" d="M273 144L288 65H331L346 144Z"/>
     <path fill="#9c5133" d="M309 36L278 72H340ZM300 144V125A9 9 0 0 1 318 125V144Z"/>
@@ -340,7 +390,10 @@ function escuela() {
     <path fill="#aa6b3e" d="M211 116L242 91L274 116ZM219 144H267V148H219ZM225 166H230V189H225ZM255 166H260V189H255Z"/>
     ${repetir(2,j=>repetir(7,i=>`<path fill="${['#ffd071','#71cdbb','#f39984','#d0dec2'][(i+j)%4]}" d="M${223+i*5.7} ${142+j*24}v-${14+(i*i+j)%6}h4v${14+(i*i+j)%6}Z"/>`))}
     </g>
-    ${oso(125,124,84,'lee')}`;
+    <path opacity=".77" stroke="#fff9e6" stroke-linejoin="round" stroke-width="1.45" fill="none" d="M289 222l24-56h14l-9 56ZM295 208h-19l9-14h16m20 0h15l-1 14h-16m-19-14h22m-17-12h19m-29 26h24"/>
+    <path fill="#ec8863" d="M292 219l4-9h21l-1 9Z"/><path fill="#69afb4" d="M289 196h9l-4 10h-12Zm18-13h15l-1 9h-18Z"/>
+    <path d="M313 163q10-16 15-8 5 3 0 8Z" fill="#ffcf64"/>
+    ${patio(oficio)}${oso(125,124,84,'lee')}`;
 }
 
 function mascota(cual) {
@@ -349,16 +402,23 @@ function mascota(cual) {
     <ellipse fill="#3c2639" opacity=".32" rx="24" ry="4"/>
     <path class="pu-cola" stroke="${color}" stroke-width="7" stroke-linecap="round" fill="none" d="M7-4Q29-5 24-22"/>
     <path fill="${color}" d="M-14 0Q-7-5-9-24L6-26Q24 3 8 0Z"/>
-    <path fill="#ffe2b2" d="M-7-17L0-2H-6Z"/>
-    <path fill="${color}" d="${gato?'M-20-29V-44L-9-37H1L12-44V-27':'M-18-31Q-10-41 0-35L10-29'}Q12-18-4-17Q-20-16-20-29Z"/>
-    ${gato?'':'<path fill="#7e4030" d="M-15-36Q-31-36-25-17Q-16-13-15-36ZM0-35Q12-43 14-20Q5-16 0-35Z"/>'}
-    <path fill="#361f2b" d="M-8-25H-3L-5-22Z"/>
-    <path stroke="#2f2a32" stroke-linecap="round" stroke-width="3" d="M-12-28v1M0-28v1"/>
-    <path stroke="#138785" stroke-width="4" d="M-12-16L7-17"/>
+    <path fill="#ffe2b2" d="M-9-17Q-1-24 2-8L1 0h-7ZM-15 0q0-5 5-4l5 4ZM0 0q0-4 5-4t5 4Z"/>
+    <path fill="${color}" stroke="#a35436" stroke-width=".9" d="${gato?'M-19-28Q-23-34-20-44l11 7q5-1 9 0L12-44Q15-35 12-28':'M-20-28Q-17-41-5-40q14-1 17 12'}Q12-16-4-16Q-20-16-19-28Z"/>
+    ${gato?`<path fill="#d6694c" d="M-18-40l6 5-6 3ZM9-40l-5 5 6 3ZM-12-36l3 5 1-6Zm6-1 2 7 2-7Zm6 1 1 5 3-5Z"/>
+      <path fill="none" stroke="#784032" stroke-width="1" d="M-24-26l10 2m-9 4 8-2m21-2 11-2M6-22l10 2"/>`:
+      `<path fill="#7e4030" d="M-14-37Q-31-36-25-17Q-16-13-14-37ZM2-37Q17-44 17-21Q8-15 2-37Z"/>
+      <path fill="#ef8070" d="M-8-23h7q-1 12-7 0Z"/>`}
+    <path fill="#fff0cc" d="M-12-23q0-5 7-5t8 5q-3 4-8 2-6 2-7-2Z"/>
+    <path fill="#361f2b" d="M-8-25h6l-3 3Z"/>
+    <path stroke="#743b35" fill="none" stroke-width="1" d="M-5-23q-1 3-4 1m4-1q1 3 4 1"/>
+    <path stroke="#322838" stroke-linecap="round" stroke-width="4.5" d="M-12-29v1M2-29v1"/>
+    <path stroke="#fff" stroke-linecap="round" stroke-width="1.5" d="M-13-29.5v.1M1-29.5v.1"/>
+    <path stroke="#138785" stroke-width="4" d="M-11-16L7-17"/>
+    <circle cx="-4" cy="-12" r="3" fill="#ffe073" stroke="#b97335" stroke-width=".8"/>
   </g>`;
 }
 
-function hogar(o, crece, familia) {
+function hogar(o, crece, familia, oficio) {
   return `<g class="pu-edificios">
     ${arbol(28,135,1)}${arbol(352,162,1.11,true)}
     <g transform="translate(86 161) scale(2.12 1.4)">${casa('var(--pu-pared)','var(--pu-teja)')}</g>
@@ -376,14 +436,15 @@ function hogar(o, crece, familia) {
     </g>`)}
     ${familia?'<path fill="#8d302d" d="M162 137Q149 129 162 125Q174 128 162 137Z"/><path fill="#ffcb4e" d="M197 137Q182 129 197 125Q211 128 197 137Z"/>':''}
     </g>
-    ${mascota(o.amigo)}${oso(259,119,87,'sobre')}`;
+    ${juntoAlBuzon(oficio)}${mascota(o.amigo)}${oso(259,119,87,'sobre')}`;
 }
 
 // En el turno de entrega, la canasta y el panadero ocupan el centro.
 // Llevar el motivo al otro lado de la fuente deja también libre la llegada.
-function puestoDeFiesta(acto, turno) {
+function puestoDeFiesta(acto, turno, oficio) {
   if (!acto) return '';
-  const posicion = turno === 'entrega' ? 'translate(33 182) scale(.54)' : 'translate(178 188) scale(.62)';
+  const posicion = turno !== 'entrega' ? 'translate(178 188) scale(.62)'
+    : oficio ? 'translate(111 181) scale(.54)' : 'translate(33 182) scale(.54)';
   const base = acto === 'millon' || acto === 'halving' ? `
     <ellipse cy="53" rx="47" ry="6" fill="#4a242c" opacity=".28"/>
     <path fill="#813a2a" d="M-32 44h64l9 10h-82Z"/>
@@ -392,13 +453,13 @@ function puestoDeFiesta(acto, turno) {
   return `<g class="pu-fiesta" transform="${posicion}">${base}${motivo(acto)}</g>`;
 }
 
-export function calle(pagina, o, crece, familia, acto, turno, carga = '', hito = '') {
-  const escena = [plaza, mercado, escuela, hogar][pagina];
+export function calle(pagina, o, crece, familia, acto, turno, carga = '', hito = '', oficio = '') {
+  const escena = [() => plaza(turno,carga,oficio), () => mercado(turno,oficio), () => escuela(oficio), () => hogar(o,crece,familia,oficio)][pagina];
   return `<svg viewBox="0 0 400 230" aria-hidden="true" focusable="false">
     ${cielo(crece, pagina)}
-    ${pagina<2 ? escena(turno, carga) : escena(o, crece, familia)}
+    ${escena()}
     ${pagina===0 ? hitoEnPlaza(hito) : ''}
-    ${puestoDeFiesta(acto, turno)}
+    ${puestoDeFiesta(acto, turno, oficio)}
     ${document.documentElement.dataset.suelo==='saltos' ? `<g class="pu-chubasco">
       <path fill="#22395d" opacity=".24" d="M0 0H400V230H0Z"/>
       <path stroke="#daf6ff" stroke-linecap="round" stroke-width="1.5" opacity=".76" d="${repetir(66,i=>`M${(13+i*103)%400} ${(i*i*3+i*43)%222}l-3 7`)}"/>
