@@ -48,9 +48,16 @@ Constancia reserva su espacio y ofrece las semanas, cifras y controles desde el 
 
 En una comparación local con Chromium a 412 × 823 px y un año ficticio, antes de bajar había 99 elementos en el mirador y se habían iniciado 52 animaciones de huellas. Al diferir el dibujo quedó un solo elemento de reserva y ninguna huella había empezado a animarse. En pantalla se conservaron los 99 elementos, las 52 entradas y los 453 px de altura de la tarjeta. El tiempo de aplicar las capas al sustituir el paisaje pasó de 23,9 a 0,2 ms en ese par de aperturas. Es una observación aislada con otras pruebas en paralelo. El control reproducible comprueba posiciones, contenido y animaciones, sin fijar un tiempo de CPU.
 
-Para repetir las comprobaciones del mirador y del movimiento del fondo se pueden ejecutar estas pruebas.
+Al abrir una ficha se sigue pausando la escena que queda detrás. Las reglas que empezaban por `body:has(...)` y terminaban en `*` provocaban recálculos de estilo en casi toda la página al añadir dibujos. Ahora la pausa se indica en la raíz de cada escena afectada. También se evita medir la barra de navegación para la invitación a anotar cuando el libro ya tiene compras.
+
+En seis aperturas de la rama de Pulso con el año ficticio, alternando solo los estilos, se contaron los eventos `UpdateLayoutTree` de Chromium a partir de `libro:saldo` con `args.elementCount` de al menos 1,000. Hubo 8, 7 y 6 con los estilos anteriores y 0, 0 y 0 con el ajuste. La traza se tomó con `devtools.timeline`, 412 × 823 px, escala 1.75, efectos completos a las 9 y sin GPU. La carga de la máquina varió entre aperturas. Esta medida describe el tamaño de los recálculos y no permite deducir una tasa de fotogramas.
+
+Para comprobar las pausas de la plaza, la laguna y el taller, la entrada del mirador y el movimiento del fondo se pueden ejecutar estas pruebas.
 
 ```sh
+node tests/undecima_plaza.mjs
+node tests/segunda_valle.mjs
+node tests/novena_cielo.mjs
 node tests/undecima_constancia.mjs
 BLOQUE='atmósfera: parallax' node tests/test_ui.mjs
 ```
