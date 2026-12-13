@@ -35,6 +35,11 @@ try{
         return r.alto;
       };
       const alto=await medir();
+      const arboleda=await p.locator('#red-sierra svg').evaluate(svg=>{
+        const area=svg.viewBox.baseVal, dibujo=svg.getBBox();
+        return dibujo.x>=area.x && dibujo.x+dibujo.width<=area.width;
+      });
+      assert.ok(arboleda,'Los pinos caben en el dibujo incluso al estirarlo a todo el ancho');
       const puentes=p.locator('#red-hora');
       assert.equal(await puentes.locator('.re-puente').count(),1);
       assert.equal(await puentes.locator('use').count(),8);
