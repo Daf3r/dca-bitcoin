@@ -58,6 +58,9 @@ export function pintarOdometro(el, desde, hasta, fmt, { ms = 1200 } = {}) {
       i.textContent = String((viejo - inicio + f + 10) % 10);
       col.append(i);
     }
+    // Un porcentaje sigue la altura real de las filas al girar el teléfono.
+    // Una distancia en em disparaba otra transición con cada cambio de letra.
+    col.style.setProperty('--filas', String(col.childElementCount));
     col.style.setProperty('--fila', String(inicio));
     col.classList.add('od-quieta');
     col.style.setProperty('--od-ms', `${ms}ms`);

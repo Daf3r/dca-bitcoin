@@ -432,12 +432,12 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .saldo[data-bonito]
 }
 .cifra-grande { --od-lh: 0.95; }
 /* Odómetro (odometro.js): cada dígito es una caja del ancho de su cifra final (invisible, en flujo normal) con una columna de
-   30 filas (0–9 tres veces) que se desliza con transform. El recorte no cambia la línea base, así que «sats» sigue alineado. */
+   hasta diez filas que se desliza con transform. El recorte no cambia la línea base, así que «sats» sigue alineado. */
 .od-num { display: inline-flex; }
 .od { position: relative; display: inline-block; line-height: var(--od-lh, 1.5); clip-path: inset(0 -0.05em); }
 .od-r { visibility: hidden; }
 .od-col { position: absolute; left: 0; top: 0; display: flex; flex-direction: column;
-  transform: translateY(calc(var(--fila, 10) * var(--od-lh, 1.5) * -1em));
+  transform: translateY(calc(-100% * var(--fila) / var(--filas)));
   transition: transform var(--od-ms, 1.2s) cubic-bezier(0.16, 0.84, 0.3, 1) var(--od-retraso, 0ms); }
 .od-col.od-quieta { transition: none; }
 .od-col > i { display: block; height: calc(var(--od-lh, 1.5) * 1em); font-style: normal; line-height: var(--od-lh, 1.5); }
@@ -8466,7 +8466,7 @@ body:has(#d-tiempo[open]) #pu-paisaje * { animation-play-state: paused !importan
 
 /* 82 · Almanaque. En pantallas anchas el índice queda junto al dibujo. */
 #pu-escuchar { margin-inline-end: 12px; min-height: var(--toque); }
-#pu-fiestas { text-align: start; min-height: 44px; margin: 2px 0 -10px; }
+#pu-fiestas, #pu-retrato { text-align: start; min-height: 44px; margin: 2px 0 -10px; }
 #d-almanaque { padding: 0; width: min(54rem, calc(100vw - 16px)); max-height: 94dvh; overflow: hidden; }
 #d-almanaque[open] { display: flex; flex-direction: column; }
 #d-almanaque::backdrop { backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2); }
@@ -10123,3 +10123,89 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
   html[data-efectos="todos"] .dh-peli[data-visible] .oso-pose-teleferico { animation:ed-cabina 5s ease-in-out infinite alternate; }
 }
 @keyframes ed-cabina { from {transform:translate(-4px,1px) rotate(-1deg)} to {transform:translate(4px,-1px) rotate(1.4deg)} }
+
+/* 185 · Dos estampas en la vereda. Las miniaturas también sirven de acceso
+   en Historia. Los originales se piden al abrir la colección. */
+/* @apertura */
+.lamina-polar { background: #527c9c url("/observatorio-polar-mini.webp") center / cover; }
+.lamina-pardo { background: #185c53 url("/latveria-mini.webp") center / cover; }
+#m-retrato { position:absolute; min-height:48px; cursor:pointer; padding:0; border:0; background:none; touch-action:manipulation; }
+#m-retrato > svg { width:100%; display:block; }
+#m-retrato i { position:absolute; top:29%; left:12%; width:33%; aspect-ratio:1; box-shadow:0 0 0 1px #573521,0 0 0 2px #ffc66b; }
+#m-retrato i + i { left:55%; }
+#m-retrato:focus-visible { outline:3px solid var(--naranja); box-shadow:0 0 0 5px #102c32; border-radius:8px; }
+html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { display:none; }
+/* @fin-apertura */
+#dh-retrato { margin-left:auto; display:inline-flex; align-items:center; border:1px solid var(--marco-galeria);
+  min-height:var(--toque); padding:5px 11px; border-radius:15px; background:var(--s1); color:var(--txt); font:620 .87rem/1.15 var(--sans); cursor:pointer; }
+#dh-retrato i { width:26px; aspect-ratio:1; border-radius:6px; border:1px solid #ffe1a2; transform:rotate(-10deg); }
+#dh-retrato i + i { margin-left:-7px; transform:rotate(9deg); }
+#dh-retrato span { margin-left:10px; }
+#d-retrato {
+  --oro-retrato:#ffda8b; --filo-retrato:#ba9758;
+  width:min(1040px,calc(100vw - 24px), 158dvh); max-width:none; max-height:94dvh; padding:clamp(14px,2.3vw,28px);
+  border-radius:24px; border:1px solid #987548; color:#fff4db; animation:none;
+  background:radial-gradient(ellipse at 0 90%,#153356,transparent 65%),radial-gradient(ellipse at 92% 22%,#124a40,transparent 62%),#081d29;
+  box-shadow:inset 0 0 0 5px #0d2028,inset 0 0 0 6px #d3b37550,0 28px 90px #010d1ac9;
+}
+#d-retrato::backdrop { background:#03141ee0; backdrop-filter:none; }
+#d-retrato :is(header,figcaption) { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#d-retrato header { margin-bottom:clamp(12px,2.1vw,22px); }
+#d-retrato :is(h2,h3) { margin:.12em 0 0; font:580 clamp(1.25rem,2.4vw,2rem)/1.12 var(--serif); color:inherit; letter-spacing:-.025em; overflow-wrap:anywhere; }
+#d-retrato h3 { font-size:clamp(1.13rem,2.2vw,1.68rem); }
+#d-retrato span { font:700 .73rem/1.4 var(--sans); text-transform:uppercase; color:var(--oro-retrato); letter-spacing:.12em; }
+#d-retrato :is(a,#retratos-cerrar,#retratos-volver) { flex:none; display:grid; place-items:center; min-width:48px; min-height:48px; border:1px solid #ffe39b50; border-radius:50%; color:var(--oro-retrato); background:#09172755; cursor:pointer; }
+#d-retrato :is(a,button):focus-visible { outline:3px solid var(--oro-retrato); outline-offset:3px; }
+.retratos-par { display:flex; justify-content:center; gap:clamp(12px,2vw,28px); }
+.retratos-par figure { margin:0; min-width:0; flex:1 1 0; }
+.retratos-par button { display:block; padding:4px; margin:0; width:100%; border:1px solid var(--filo-retrato); background:#07151c; border-radius:14px; cursor:zoom-in; }
+.retratos-par img { display:block; width:100%; height:auto; border-radius:10px; aspect-ratio:1; color:#f3e3c4; }
+.retratos-par figcaption { margin-top:12px; }
+#d-retrato figure:first-child span { color:#a6dfff; }
+.retratos-par figure:first-child button { --filo-retrato:#7cabd5; }
+.retratos-par [aria-pressed=true] { cursor:zoom-out; }
+#d-retrato:has(figure [aria-pressed=true]) { width:min(880px, calc(100vw - 20px), max(23rem, 94dvh - 215px)); }
+#d-retrato #retratos-volver { margin:0; flex:1 1 auto; border-radius:24px; padding:0 1.5em; font-weight:630; }
+@media (max-width:700px) {
+  #dh-retrato span { display:none; }
+  #dh-retrato { padding:4px 8px; }
+}
+@media (max-width:580px) {
+  #dh-galeria-t { flex:1 1 100%; }
+  #dh-retrato { margin:0; padding-inline:10px; }
+  #dh-retrato span { display:inline; }
+  #dh-cert, #dh-retrato { justify-content:center; flex:1 1 auto; }
+  .retratos-par { display:grid; grid-template-columns:minmax(0,1fr); }
+  #d-retrato:not(:has(figure [aria-pressed=true])) { width:min(calc(100vw - 24px),max(18rem,46dvh - 120px)); }
+  .retratos-par figcaption { margin-top:5px; }
+}
+
+/* Las estampas no se animan. Solo la luz de ambos edificios sigue el ritmo del valle. */
+.retratos-par figure:first-child img { background: #19466c url("/observatorio-polar-mini.webp") center / cover; }
+.retratos-par figure:last-child img { background: #10453d url("/latveria-mini.webp") center / cover; }
+.retratos-pie { display:flex; justify-content:center; align-items:center; gap:10px; margin-top:14px; flex-wrap:wrap; }
+#retratos-incursion { font:620 1rem/1.16 var(--sans); display:flex; align-items:center; gap:10px; justify-content:center;
+  border-radius:24px; padding:8px 18px; min-height:48px; border:1px solid #60d7bc; background:linear-gradient(120deg,#1c385d,#126353);
+  color:#fafff6; cursor:pointer; box-shadow:inset 0 1px 0 #aeffe76e; }
+#retratos-incursion svg { flex:none; }
+#retratos-incursion[aria-pressed="true"] { background:#103532; }
+@media(max-width:580px){
+  #d-retrato .retratos-pie { margin-top:8px; }
+  #retratos-incursion { width:100%; }
+}
+.escena:has(#montana[data-incursion]) {
+  --c0:#060d26; --c1:#112847; --c2:#285771; --c3:#488e92; --c4:#ecc981;
+  --cielo-txt:#fff9e9; --cielo-txt2:#e5f5ff; --cielo-marca:#ffc167; --cielo-sombra:#031426;
+}
+#montana[data-incursion] {
+  --halo:#7deac9; --astro:#fbe9a4; --lejos:#34556b; --medio:#204450;
+  --monte:#335172; --monte-sombra:#11213b; --luz-roca:#5dffd9;
+}
+#montana[data-incursion] :is(.sol,.luna) { opacity:.7; }
+#montana[data-incursion] .nube { opacity:.32; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero]) .in-electron { transform-origin:0 0; animation:in-orbita 6s linear infinite; }
+  html[data-efectos="todos"]:not([data-ligero]) .in-ventana { animation:in-faro 3.6s ease-in-out infinite alternate; }
+}
+@keyframes in-orbita { to { transform:rotate(1turn); } }
+@keyframes in-faro { from {opacity:.25} to {opacity:1} }

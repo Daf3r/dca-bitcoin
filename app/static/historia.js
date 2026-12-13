@@ -14,6 +14,7 @@ import { cumpleDeHoy } from './pintar.js';
 import { $, R, S, esAdmin, reducido, vozLibro } from './estado.js';
 import { abrirPelicula, hayPelicula } from './pelicula.js';
 import { verComprasEntre } from './lista.js';
+import { prepararIncursion } from './incursion.js';
 import { irAPestana } from './pestanas.js';
 
 // «Tu historia» (ideas 37 y 38): en «Tu cuenta», las medallas de constancia y la línea de tiempo de cómo llegaste hasta aquí.
@@ -534,6 +535,55 @@ $('dh-lienzo').addEventListener('keydown', (e) => {
   if (sig == null) return;
   e.preventDefault();
   elegir(porIndice(datos, Math.max(0, Math.min(ult, sig))));
+});
+
+// 185 · El tablero de la vereda y la galería comparten las dos láminas.
+// Las descargas son los originales de la ilustración, sin datos del libro.
+const retratos = $('d-retrato');
+const laminas = [...retratos.querySelectorAll('figure')];
+function enmarcar(elegida) {
+  for (const lamina of laminas) {
+    lamina.hidden = Boolean(elegida && elegida !== lamina);
+    lamina.querySelector('button').setAttribute('aria-pressed', String(lamina === elegida));
+  }
+  $('retratos-volver').hidden = !elegida;
+  retratos.scrollTop = 0;
+}
+function abrirRetratos() {
+  parar();
+  for (const lamina of laminas) lamina.querySelector('img').src = lamina.querySelector('a').href;
+  enmarcar(null);
+  retratos.showModal();
+}
+for (const lamina of laminas) {
+  lamina.querySelector('button').addEventListener('click', () => {
+    enmarcar($('retratos-volver').hidden ? lamina : null);
+  });
+}
+function volverAlPar() {
+  const boton = retratos.querySelector('[aria-pressed="true"]');
+  enmarcar(null);
+  boton?.focus({ preventScroll:true });
+}
+$('retratos-volver').addEventListener('click', volverAlPar);
+retratos.addEventListener('cancel', e => {
+  if ($('retratos-volver').hidden) return;
+  e.preventDefault();
+  volverAlPar();
+});
+retratos.addEventListener('close', () => {
+  if (!retratos.open) for (const img of retratos.querySelectorAll('img')) img.removeAttribute('src');
+});
+$('retratos-cerrar').addEventListener('click', () => retratos.close());
+$('dh-retrato').addEventListener('click', abrirRetratos);
+$('m-retrato').addEventListener('click', abrirRetratos);
+$('pu-retrato').addEventListener('click', abrirRetratos);
+prepararIncursion($('montana'), $('retratos-incursion'), () => {
+  retratos.close();
+  if ($('d-pueblo').open) $('d-pueblo').close();
+  irAPestana('resumen');
+  window.scrollTo({top:0,behavior:'instant'});
+  ($('m-retrato').hidden ? $('s-ocultar') : $('m-retrato')).focus({preventScroll:true});
 });
 
 // El certificado de altitud (campamento 13B): un diálogo con el grabado y su descripción.

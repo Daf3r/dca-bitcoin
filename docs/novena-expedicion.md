@@ -1,0 +1,48 @@
+# Novena expedición · Las luces del valle
+
+La rama `rediseno/novena-expedicion` parte de la [octava expedición](octava-expedicion.md). Son veinte campamentos. El estado **En equipo** necesita una observación en hardware o con un lector de pantalla real. Las pruebas de Chromium sirven para detectar errores antes de esa visita.
+
+## Ruta de trabajo
+
+| N.º | Estado | Para darlo por terminado |
+| --- | --- | --- |
+| 185 | Hecho | Dar a cada cronista su gesto y oficio. Visitar a Reed Richards y Victor von Doom desde el valle y desde Historia. Activar y quitar el cielo de Doomsday sin cambiar la hora ni las metas. Los retratos completos solo se descargan al abrir las estampas. |
+| 180 | Pendiente | Vista previa privada del certificado. Imprimir una hoja en A4 y carta con opción de omitir nombres y cantidades. |
+| 181 | Pendiente | Recorrer los sellos por trimestre, abrir un comprobante y conservar la semana al volver. |
+| 182 | Pendiente | Consultar el archivo del Diario por fechas con registros, sin fabricar noticias ni cotizaciones. |
+| 190 | Pendiente | Organizar las medallas por colección, con fecha y acceso al reverso de las ganadas. |
+| 191 | Pendiente | Visitar el álbum de la familia sin exportar nombres, iniciales ni cifras. |
+| 164 | Pendiente | Desde la bandera, comparar la estación de la llegada con la de hoy, distinguiendo el paisaje ilustrado de los datos del libro. |
+| 186 | Pendiente | Dar vida al interior de cada refugio al abrirlo. Parar al salir y respetar el movimiento reducido. |
+| 187 | Pendiente | Variar la fauna por hora y temporada. Comprobar apariciones y pausas al ocultar la escena. |
+| 188 | Pendiente | Reflejos de agua coordinados con las luces, con un dibujo legible también en reposo. |
+| 189 | Pendiente | Reflejar metas alcanzadas en el camino. Distinguir el progreso actual del recuerdo de una llegada. |
+| 153 | Pendiente | Cambiar la luz del lago con el mando desde el álbum, volver al mismo punto y conservar el reloj real. |
+| 163 | Pendiente | Recorrer la constelación elegida en la tele sin cifras. Comprobar ampliación, pausa, salida y descarte del trazo. |
+| 192 | Pendiente | Paseo automático de TV con pausa y salida manual. Sin importes, sonidos imprevistos ni relojes duplicados. |
+| 183 | Pendiente | Distinguir motores de inicio y fin, separar pausas del valle y del resto, comparar a igual cadencia. |
+| 151 | En equipo | Contrastar los picos de pintura de Historia en GPU física, con las siete vistas y sus animaciones. |
+| 152 | En equipo | Medir en Android de poca memoria el coste de reconstruir la tabla, el regreso del foco y las recargas. |
+| 117 | En equipo | Repetir el [recorrido de aparatos](pruebas-aparatos.md) en iPhone, Android, PC de alta frecuencia y tele con mando. |
+| 145 | En equipo | Comparar tres pasadas con y sin ahorro en iPhone, con iguales datos, clima y efectos. |
+| 149 | En equipo | Escuchar con VoiceOver y NVDA la tabla de 600 filas, encabezados, notas y regreso tras editar. |
+
+## Cómo se prueba
+
+Solo con libros ficticios. Separar comprobación de código, captura en navegador y resultado en dispositivo. Las mediciones de versiones anteriores se conservan como referencia histórica. No contar una comprobación en otro motor o aparato como validación de esta revisión.
+
+### 185 · Dos mentes, un cielo
+
+El tablón está entre el pueblo y el lago. Si no cabe, las estampas pasan a la plaza del pueblo. En Historia también están en la Galería del valle. Las dos láminas son estáticas. Se pueden ampliar, guardar o visitar con teclado. Escape cierra primero la ampliación. Se cargan dos miniaturas de 108 px y las ilustraciones de 1254 px se piden al abrir.
+
+**Activar Doomsday** ilumina el observatorio de la torre Baxter, el castillo de Latveria y una grieta en el cielo. Se guarda solo la preferencia `libro.incursion` en el dispositivo. **Volver al valle habitual** la borra. Las luces usan las pausas del paisaje y respetan el movimiento reducido. En el selector del anuario, los tres cronistas tienen accesorios distintos.
+
+- `node tests/novena_retrato.mjs` comprueba la apertura, la descarga, el foco, la navegación y la vuelta al mismo sendero en tres tamaños.
+- `node tests/novena_orillas.mjs` y `WEBGL=1 node tests/novena_orillas.mjs` prueban giro, áreas de toque y composición en cinco encuadres. Chromium usó SwiftShader en la pasada con Pixi. La prueba también detectó y permitió corregir que las cifras giraran al redimensionar la pantalla.
+- En pantallas bajas se revisa desde la plaza. Al abrir por ese camino se debe cerrar tanto la lámina como la plaza al aplicar el cambio.
+
+## Ideas para la siguiente salida
+
+- **193. Láminas de bolsillo.** Ofrecer las ilustraciones del álbum como fondos de pantalla, sin texto de cuenta ni metadatos del libro.
+- **194. Cuaderno del naturalista.** Fichas ilustradas de los animales observados, con la estación y la hora del valle. Conservar las visitas solo en el dispositivo.
+- **195. Señales de accesibilidad.** Probar un recorrido de TV con alto contraste y foco ampliado a distancia de sofá.

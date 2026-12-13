@@ -1615,6 +1615,22 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
     const sitio = sitioFauna(W, H, lg, Math.max(pb.xFin, pb.x0 + 48));
     dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1);
     visitaFauna(host, sitio);
+    // El tablón queda en el llano, fuera de las zonas de toque de la plaza,
+    // el lago y la fauna. No se monta dentro de la película ni en la tele.
+    const tablon = host.parentElement?.querySelector('#m-retrato');
+    if (tablon && tocable) {
+      host.dispatchEvent(new CustomEvent('libro:relieve', {detail:{
+        W, H, sy:c.sy, by, techo, ladoV, acostado:valle.forma === 'acostado',
+        via:hayVia ? via.via : Math.min(by-15,c.sy+H*.3), trenK:hayVia ? via.k : 0,
+      }}));
+      const ancho = Math.round(Math.min(108, Math.max(68, W * .085)));
+      const alto = Math.ceil(ancho * .72);
+      const fin = Math.min(lg.cx - lg.rx, sitio.x) - 6;
+      const x = Math.round(ladoV ? fin - ancho - 16 : fin - ancho);
+      const y = Math.round(ladoV ? Math.min(H - alto - 6, pb.yg + 19 - alto) : pb.yg - 52 - alto);
+      tablon.hidden = x < (ladoV ? Math.max(pb.xFin, bx) + 10 : bx + 18) || y < (valle.forma === 'esc' ? 0 : by + (ladoV ? -16 : 4));
+      Object.assign(tablon.style,{left:`${x}px`,top:`${y}px`,width:`${ancho}px`,height:`${alto}px`});
+    }
   }
   if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb.u0, camino, L); // (32)
   if ((tocable || ambiente) && !pelicula) capasDelPueblo(host); // (34), (51, F3) y (49, 25)

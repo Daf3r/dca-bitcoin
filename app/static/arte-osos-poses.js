@@ -288,7 +288,39 @@ export function cronista(navidad, quien = 'grande') {
 }
 
 export function retratoCronista(quien) {
-  return `<svg class="oso-ilu an-retrato" viewBox="77 52 142 132" aria-hidden="true" focusable="false">${cronista(false, quien)}</svg>`;
+  const mayor=quien==='grande', pequeno=quien==='chico';
+  const fondo= mayor?'#084651':pequeno?'#2e6857':'#233768';
+  const adorno=mayor
+    ? `<g stroke="#563324" stroke-width="3.5" fill="none">
+        <circle cx="124" cy="106" r="15"/><circle cx="181" cy="105" r="15"/>
+        <path d="M139 105Q152 99 166 105M109 104 99 100M196 103 205 100"/>
+        <path stroke="#ffdc86" stroke-width="1.8" d="M112 105a12 12 0 0 1 13-11M169 104a12 12 0 0 1 13-11"/>
+      </g>
+      <g transform="rotate(22 183 168)"><path fill="#975034" d="M181 182v-31h5v31Z"/><path fill="#e7933a" d="M183 169q-12-16 6-29 12 15-6 29Z"/><path stroke="#ffe4a5" stroke-width="2" d="m182 172 7-27"/></g>`
+    : pequeno
+      ? `<g transform="translate(182 84) rotate(15)">
+          <path fill="#4e9766" d="M-4 3Q10-21 24-12 19 5-4 3ZM1 0Q25-4 21 12 12 15 1 0Z"/>
+          <path fill="#ff8367" d="M-4-6a7 7 0 1 1 12 3 7 7 0 1 1-2 12 7 7 0 1 1-13-3 7 7 0 1 1 3-12"/>
+          <circle r="5" fill="#ffe287"/>
+        </g>
+        <path stroke="#cf7559" stroke-width="3.5" stroke-linecap="round" d="M109 120h7m63 0h7"/>`
+      : `<path fill="#225b88" d="M97 90Q126 26 192 81L188 87Q143 69 98 94Z"/>
+        <path fill="#498ec8" d="M103 82Q130 46 177 71L150 65Q126 64 103 82Z"/>
+        <path fill="#9ae1ef" d="M95 88Q132 66 193 79L194 88Q141 74 98 97Z"/>
+        <path fill="#ffc058" d="M144 65l4 8 9 1-7 6 2 9-8-4-8 4 1-9-6-6 9-1Z"/>
+        <circle cx="142" cy="58" r="7" fill="#ffcf75"/>`;
+  const pl=oso(quien,{ojos:pequeno?'feliz':'abiertos', mirada:mayor?0:-.4, sueno:false, manitas:false, orejas:true});
+  pl.bufanda=BUFANDA;
+  delete pl['gorro-nav'];
+  delete pl.pompon;
+  delete pl.gala;
+  return `<svg class="oso-ilu an-retrato" viewBox="77 45 142 139" aria-hidden="true" focusable="false">
+    <rect x="77" y="45" width="142" height="139" rx="20" fill="${fondo}"/>
+    <path fill="#ffdf91" d="M98 51l2 6 5 2-5 2-2 6-2-6-5-2 5-2ZM207 129l1 5 5 2-5 1-1 5-2-5-5-1 5-2Z"/>
+    <path fill="#ffc97f" opacity=".28" d="M77 157 100 112 148 162 187 123 219 159V184H77Z"/>
+    ${grupo(quien,pl,148,216,8.45).svg}
+    <g class="an-oficio">${adorno}</g>
+  </svg>`;
 }
 
 /**
