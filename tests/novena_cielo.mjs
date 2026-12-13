@@ -20,9 +20,12 @@ try {
       const origen=await p.getAttribute('#dv-escena .dv-hebra','points');
       const almacen=()=>p.evaluate(()=>Object.entries(localStorage).filter(([k])=>/constela|trazo|proyeccion|estrella/i.test(k)));
       const antes=await almacen();
+      const estrellas=()=>p.locator('#dv-taller .dv-estrellas').evaluate(e=>getComputedStyle(e).animationPlayState);
+      assert.equal(await estrellas(),'running');
       await p.click('#dv-tv');
       const d=p.locator('#proyeccion');
       await d.waitFor();
+      assert.equal(await estrellas(),'paused');
       const leyenda=await d.innerText();
       assert.doesNotMatch(leyenda,/[\d$@]|sats|btc|compra|Luna|Ana\b/i);
       assert.equal(await d.locator('.dv-hebra').getAttribute('points'),origen);
@@ -49,6 +52,7 @@ try {
       assert.deepEqual(v,[]);
       await tecla('Escape');
       assert.equal(await d.count(),0);
+      assert.equal(await estrellas(),'running');
       assert.equal(await p.evaluate(()=>document.activeElement.id),'dv-tv');
       await tecla('Escape');
       assert.equal(await p.locator('.dv-hebra').count(),0);

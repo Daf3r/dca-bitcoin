@@ -7314,7 +7314,16 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
 :is(#d-anuario, #d-cronista, #d-medalla, #d-carta)::backdrop {
   backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2);
 }
-body:has(> dialog[open]) .dh-postal * { animation-play-state: paused !important; }
+/* Con :has() en body y un * al final, insertar una sola figura podía
+   recalcular los estilos de todo el libro. La pausa se hereda únicamente
+   desde la escena cubierta. :where mantiene la prioridad de las demás pausas. */
+body:has(> dialog[open]) .dh-postal,
+body:has(#d-fauna[open]) #m-laguna,
+body:has(:is(#d-fauna, #d-tiempo, #d-almanaque)[open]) #pu-paisaje,
+body:has(#proyeccion[open]) #dv-taller { --bajo-dialogo: paused; }
+:where(.dh-postal, #m-laguna, #pu-paisaje, #dv-taller) * {
+  animation-play-state: var(--bajo-dialogo, running) !important;
+}
 @media screen {
   #d-anuario[open] { display: flex; flex-direction: column; height: min(93dvh, 68rem); overflow: hidden; }
   #an-papel { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scroll-padding-top: 5.5rem; }
@@ -8489,7 +8498,7 @@ html[data-cielo="noche"] #fa-ficha { background: linear-gradient(135deg, #2f4c67
   }
   html[data-efectos="todos"]:not([data-ligero]) :is(#m-fauna[data-anima],#d-fauna[open] #fa-animal) .fa-luz { animation: fa-luz 3.8s ease-in-out infinite alternate; }
 }
-.escena[data-desliza] #m-fauna *, body:has(#d-fauna[open]) #pu-paisaje * { animation-play-state: paused !important; }
+.escena[data-desliza] #m-fauna * { animation-play-state: paused !important; }
 @keyframes fa-vuelo {
   0%,100% { translate: 0 0; } 30% { translate: -8px 2px; } 64% { translate: -2px -9px; } 81% { translate: 2px -3px; }
 }
@@ -8600,7 +8609,6 @@ html[data-escena-fuera] .huella-tiempo *, .escena[data-desliza] .huella-tiempo *
 }
 @keyframes mt-caen { from { transform: translate(4px,-10px); opacity: .23; } 40% { opacity: .79; } to { transform: translate(-5px,14px); opacity: .23; } }
 @keyframes mt-cruzan { to { transform: translateX(-22px); } }
-body:has(#d-tiempo[open]) #pu-paisaje * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   #d-tiempo, #d-tiempo::backdrop, #d-tiempo * { animation: none !important; transition: none !important; }
 }
@@ -8668,7 +8676,7 @@ html[data-cohetes] .agua-cohetes { display: inline; }
 @keyframes ca-vela { 40% { transform: scaleY(.93) rotate(5deg); } 90% { transform: scaleY(1.04) rotate(-4deg); } }
 @keyframes ca-flor { from { transform: scale(.22); opacity: 0; } 27% { opacity: 1; } 65%,100% { opacity: 0; transform: scale(1.2); } }
 @keyframes ca-onda { from { opacity: .12; } to { transform: translate(1px,1px); opacity: .97; } }
-body:has(#d-almanaque[open]) #pu-paisaje *, :is(html[data-escena-fuera], .escena[data-desliza], .pe-montana[data-corre]) .agua-cohetes path { animation-play-state: paused !important; }
+:is(html[data-escena-fuera], .escena[data-desliza], .pe-montana[data-corre]) .agua-cohetes path { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   #d-almanaque, #d-almanaque::backdrop, #d-almanaque * { animation: none !important; transition: none !important; }
 }
@@ -9258,8 +9266,7 @@ html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87c
 }
 @keyframes fa-huye { 0%,35%,100% { translate:0; } 48%,65% { translate:var(--huir,-14px) 1px; } }
 @keyframes fa-polen { from { translate:0; opacity:0; } 30% { opacity:1; } to { translate:14px -22px; opacity:0; } }
-html:is([data-escena-fuera],[data-reposo]) #m-laguna *,
-body:has(#d-fauna[open]) #m-laguna * { animation-play-state:paused !important; }
+html:is([data-escena-fuera],[data-reposo]) #m-laguna * { animation-play-state:paused !important; }
 
 /* 98 · El viento llega primero al café, luego a la ropa y al final
    al espejo del agua. El aguacero deja un brillo hasta secar el tejado. */
@@ -10658,7 +10665,6 @@ html[data-tv][data-sala-contraste] #proyeccion h2 { color:#fff; }
   #tv-mando #tvm-contraste[aria-pressed="true"] { text-decoration:underline; }
 }
 #proyeccion[data-pausa] figure * { animation-play-state:paused !important; }
-body:has(#proyeccion[open]) #dv-taller * { animation-play-state:paused !important; }
 @media (max-width:530px) {
   #proyeccion[open] { grid-template-rows:minmax(auto,1fr) auto minmax(auto,1fr); align-content:center; }
   #proyeccion h2 { align-self:end; }

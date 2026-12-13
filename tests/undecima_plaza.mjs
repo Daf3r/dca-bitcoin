@@ -20,6 +20,23 @@ try{
       const noche=hora===20;
       assert.equal(await luz.getAttribute('aria-pressed'),String(noche));
       assert.equal(await plaza.locator('.pu-barquito').count(),1);
+      if(width===390){
+        const barco=plaza.locator('.pu-barquito');
+        const estado=()=>barco.evaluate(e=>getComputedStyle(e).animationPlayState);
+        assert.equal(await estado(),'running');
+        for(const [abrirFicha,id] of [['pu-fauna','d-fauna'],['pu-clima','d-tiempo'],['pu-fiestas','d-almanaque']]){
+          await p.click('#'+abrirFicha);
+          await p.waitForSelector('#'+id+'[open]');
+          assert.equal(await estado(),'paused',id);
+          if(id==='d-fauna'){
+            const lago=p.locator('#m-laguna');
+            assert.ok(await lago.evaluate(e=>e.getAnimations({subtree:true}).every(a=>a.playState!=='running')));
+          }
+          await p.keyboard.press('Escape');
+          await p.waitForSelector('#'+id+'[open]',{state:'detached'});
+          assert.equal(await estado(),'running',id);
+        }
+      }
       await luz.press('Enter');
       assert.equal(await luz.getAttribute('aria-pressed'),String(!noche));
       assert.equal(await plaza.locator('.pu-guirnalda').isVisible(),!noche);
