@@ -1,5 +1,4 @@
 // La montaña de la cabecera: el saldo en sats es la altitud y los hitos son campamentos.
-import { pose } from './arte-osos-poses.js';
 import { dibujarLaguna, luzSobreAgua } from './laguna.js';
 import { sitioFauna, visitaFauna } from './arte-fauna.js';
 import { montarSierra } from './motor.js';
@@ -1142,7 +1141,7 @@ export function dibujarMontana(host, opciones) {
   while (!planos.next().done) { /* completar en este turno */ }
 }
 
-function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantas = [], plantar = false, tocable = false, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {}, ambiente = false }) {
+function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantas = [], plantar = false, tocable = false, dibujarGuia = null, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {}, ambiente = false }) {
   const W = Math.round(host.clientWidth), H = Math.round(host.clientHeight);
   if (!W || !H) return;
   const estilos = getComputedStyle(host);
@@ -1577,7 +1576,7 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
   // del último yield puede intentar encenderse en la generación anterior.
   montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, quebrada: ladera.quebrada });
   instalarMoneda(host);
-  estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, primera, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
+  estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, primera, dibujarGuia, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
   estado.franjaTren = hayVia ? { x: 0, y: via.via - 48 * via.k, w: via.tunel + 16 * via.k, h: 56 * via.k } : null;
   estado.sendero = elementosSendero(host, L);
   if (tocable) { banderas(host, campos, W, H); instalarCierre(); }
@@ -2416,7 +2415,7 @@ function abrirTarjeta(m) {
   const {dibujo,izquierda,abajo} = refugioBandera(t.alcanzado,campo.cima,Math.min(1,Math.max(0,sats/m)));
   tarjeta.querySelector('.m-cerro').innerHTML = dibujo;
   const guia = tarjeta.querySelector('.m-viajero');
-  guia.innerHTML = pose(t.alcanzado?'celebra':'mochila',{tam:68,plantar:false});
+  guia.innerHTML = estado.dibujarGuia?.(t.alcanzado) ?? '';
   guia.style.left = izquierda+'%';
   guia.style.bottom = abajo+'%';
   const puestos = campos.map(x=>x.m).sort((a,b)=>a-b);

@@ -165,7 +165,13 @@ function camino(altitud) {
   return '';
 }
 
-export function portada(altitud) {
+export function portada(altitud, completa = true) {
+  // La silueta ya muestra el avance y reserva el alto exacto de la ilustración.
+  if (!completa) return `<svg viewBox="0 0 320 204" aria-hidden="true" focusable="false">
+    <path fill="#eab088" d="M0 0h320v204H0Z"/><circle fill="#fff0a5" cx="80" cy="78" r="38"/>
+    <path fill="#537886" d="m0 112 69-39 39 33 100-73 56 61 56-22v132H0Z"/>
+    <g stroke-linecap="round" stroke-linejoin="round" fill="none">${camino(altitud)}</g>
+  </svg>`;
   return `<svg viewBox="0 0 320 204" aria-hidden="true" focusable="false">${tintas('diario')}
     <path fill="url(#diario-aire)" d="M0 0h320v196H0Z"/>
     <g fill="#ffe78c"><circle cx="80" cy="78" r="68" opacity=".16"/><circle cx="80" cy="78" r="52" opacity=".38"/><circle cx="80" cy="78" r="38" fill="#fff0a5"/></g>

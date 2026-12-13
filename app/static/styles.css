@@ -10097,7 +10097,7 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 }
 #dia-tiempo { display:none; }
 @container (min-width:30rem) {
-  #dia-hace-b[hidden] ~ .dia-bloque #dia-tiempo { display:block; margin-top:14px; }
+  #dia-hace-b[hidden] ~ .dia-bloque #dia-tiempo { display:block; aspect-ratio:230/82; margin-top:14px; }
   #dia-tiempo svg { display:block; width:100%; border-radius:12px; }
 }
 .oso-pose-teleferico .tele-sol { fill:#ffc163; }

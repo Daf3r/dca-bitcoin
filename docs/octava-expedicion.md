@@ -34,6 +34,8 @@ En Chromium sobre Linux, con el libro ficticio de portafolio, 430 × 873 a densi
 
 Estas cifras cuentan operaciones en un navegador de prueba. Faltan mediciones de fotogramas y consumo en iOS. El ahorro de batería puede limitar la cadencia de la página incluso en reposo. Comparar pasadas con el mismo modo de energía y copiar también la frase de tirones del detalle, si aparece. Un intervalo puede contar como tirón y como pausa de más de 50 ms, por lo que no se suman.
 
+En la entrada, el dibujo de montaña ya no importa las poses que solo se usan al abrir una bandera dentro del libro. El Diario conserva el punto de avance y el tamaño de la lámina mientras está plegado. El resto del dibujo se monta una sola vez al acercarse y se actualiza si cambian la altitud o el clima.
+
 - `node tests/octava_imprenta.mjs` recorre las tres piezas, las seis obras y los atajos a 320, 430 y 1240 píxeles. Usa los dos temas, el ajuste de letra muy grande y la opción sin animaciones. Con `CAPTURAS` guarda imágenes de la muestra.
 - `node tests/septima_galeria.mjs` cubre los talleres, la salida con teclado, las banderas y el mismo día entre obras con libros de una compra y de miles.
 - `node tests/octava_desplazamiento.mjs`, `node tests/tercera_medidas.mjs` y `node tests/sexta_lector.mjs` comprueban las capas, el detalle local de tirones y el ciclo de la tabla.

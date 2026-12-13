@@ -13,8 +13,14 @@ try {
     p.on('console',msg=>{if(msg.type()==='error') errores.push(msg.text().slice(0,140))});
     await abrir();
     const cabe=async id=>assert.ok(await p.locator(id).evaluate(el=>el.scrollWidth<=el.clientWidth+1),id+' · '+width);
-    if(await p.isVisible('#dia-abrir[aria-expanded=false]')) await p.click('#dia-abrir');
+    if(await p.isVisible('#dia-abrir[aria-expanded=false]')) {
+      // Mientras está plegado, el Diario solo necesita el perfil y el punto de altitud.
+      assert.equal(await p.locator('#dia-grabado .dm-yo').count(),1);
+      assert.equal(await p.locator('#dia-grabado .ed-oso').count(),0);
+      await p.click('#dia-abrir');
+    }
     await p.locator('#diario').scrollIntoViewIfNeeded();
+    await p.waitForSelector('#dia-grabado .ed-oso',{state:'attached'});
     assert.equal(await p.locator('#dia-grabado svg .dm-yo').count(),1);
     assert.equal(await p.locator('#dia-grabado .ed-oso').count(),1);
     await cabe('#diario');

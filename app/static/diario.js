@@ -53,6 +53,32 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 window.addEventListener('pagehide', () => callar());
 for (const ev of ['libro:pestana', 'libro:tv']) document.addEventListener(ev, () => callar());
 
+// En móvil la portada suele quedar plegada toda la visita. Montar los detalles al
+// acercarse por primera vez, con la edición vigente y sin rehacerlos en cada scroll.
+let completa = !('IntersectionObserver' in window);
+if (!completa) {
+  const cerca = new IntersectionObserver(entradas => {
+    if (!entradas.some(e => e.isIntersecting)) return;
+    cerca.disconnect();
+    completa = true;
+    if (ultimo) pintarLaminas(ultimo);
+  }, { rootMargin: '240px 0px' });
+  cerca.observe($('dia-grabado'));
+}
+function pintarLaminas(d) {
+  const grab = $('dia-grabado');
+  const clave = String(d.altitud) + (completa ? '' : '-perfil');
+  if (grab.dataset.altitud !== clave) {
+    grab.dataset.altitud = clave;
+    grab.innerHTML = portada(d.altitud, completa);
+  }
+  const tiempo = $('dia-tiempo');
+  if (completa && tiempo.dataset.clima !== d.clima) {
+    tiempo.innerHTML = vineta(d.clima);
+    tiempo.dataset.clima = d.clima;
+  }
+}
+
 export function pintarDiario() {
   const caja = $('diario');
   const d = S.cargado && R?.items && R.nCompras ? diario(R) : null;
@@ -71,13 +97,8 @@ export function pintarDiario() {
   pintarPliegue();
   $('t-diario').textContent = d.titular;
   pegado($('dia-sub'), d.sub); // la cifra y su unidad, en un renglón (campamento 20)
-  const grab = $('dia-grabado');
-  // El precio puede refrescarse cada pocos segundos sin cambiar el punto del Diario.
-  if (grab.dataset.altitud !== String(d.altitud)) {
-    grab.dataset.altitud = String(d.altitud);
-    grab.innerHTML = portada(d.altitud);
-  }
-  grab.setAttribute('aria-label', `Grabado de la montaña: ${vozLibro() ? 'el libro va' : 'vas'} al ${Math.round(d.altitud * 100)} % de la altura de la cima.`);
+  pintarLaminas(d);
+  $('dia-grabado').setAttribute('aria-label', `Grabado de la montaña: ${vozLibro() ? 'el libro va' : 'vas'} al ${Math.round(d.altitud * 100)} % de la altura de la cima.`);
   $('dia-hace-b').hidden = !d.haceUnAnio && !d.notaAnio && !d.talDia;
   // Tal día como hoy (campamento 23): el campamento o la etapa a la que el libro llegó un día como hoy, encabeza «Hace un año».
   $('dia-tal').hidden = !d.talDia;
@@ -96,11 +117,6 @@ export function pintarDiario() {
     lista.append(li);
   }
   $('dia-pron').textContent = d.pronostico;
-  const tiempo=$('dia-tiempo');
-  if (tiempo.dataset.clima !== d.clima) {
-    tiempo.innerHTML = vineta(d.clima);
-    tiempo.dataset.clima = d.clima;
-  }
   caja.setAttribute('aria-description', textoDiario(d));
   pintarOir();
 }
