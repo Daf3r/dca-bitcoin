@@ -21,7 +21,7 @@ try {
         }}});
         document.execCommand=()=>false;
       },width===320);
-      await p.goto(srv.url + '/medir?motor=svg');
+      await p.goto(srv.url + '/medir?motor=svg&v=ffffffffffff&texto=NO_COPIAR');
       await p.waitForSelector('#me-empezar');
       assert.ok(await p.isHidden('#me-ritmo'));
       assert.equal(await p.locator('#me-ritmo dd').count(), 0);
@@ -50,10 +50,13 @@ try {
       await p.click('#me-copiar');
       await p.waitForSelector('#me-copiado:not(:empty)');
       const informe=await p.inputValue('#me-texto');
+      const revision=await p.locator('link[href^="/medir.js"]').evaluate(el=>new URL(el.href).searchParams.get('v'));
+      assert.ok(informe.split('\n')[0].endsWith(' · Archivos '+revision));
+      assert.doesNotMatch(informe,/ffffffffffff|NO_COPIAR/);
       const desglose = informe.match(/50 ms (\d+) · valle (\d+) · resto (\d+)/);
       assert.equal(+desglose[1],+desglose[2] + +desglose[3]);
       assert.match(informe,/SVG al empezar · SVG al terminar/);
-      for(const k of ['motorFinal','pausasValle','pausasResto','incursion']) assert.ok(!Object.hasOwn(medida,k));
+      for(const k of ['motorFinal','pausasValle','pausasResto','incursion','archivos','version']) assert.ok(!Object.hasOwn(medida,k));
       assert.doesNotMatch(informe,/Luna|Daf3r|sats|BTC|USD|http|Mozilla|@|\$/i);
       assert.match(informe,/Montaña .* · recorrido .* · peor medio segundo/);
       assert.equal(await p.isVisible('#me-texto'),width===320);

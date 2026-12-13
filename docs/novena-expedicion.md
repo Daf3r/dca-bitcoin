@@ -93,9 +93,9 @@ El tramo naranja marca el saldo actual. En el mapa de cumbres, las rayas señala
 
 ### 183 · Dónde se detuvo el recorrido
 
-El informe copiado identifica el motor al empezar y al terminar, señala si estaba activo Doomsday y separa las pausas de más de 50 ms. Cada intervalo se atribuye a lo que se veía al comienzo del mismo. Una pausa con la montaña a la vista no demuestra qué la causó. El servidor sigue recibiendo los mismos campos.
+Desde la revisión `337fbc230647`, el informe copiado identifica también la versión de los archivos en uso. Lee los doce caracteres hexadecimales del módulo de medición. No incluye la URL del libro ni los parámetros de la página. El informe identifica el motor al empezar y al terminar, señala si estaba activo Doomsday y separa las pausas de más de 50 ms. Cada intervalo se atribuye a lo que se veía al comienzo del mismo. Una pausa con la montaña a la vista no demuestra qué la causó. El servidor sigue recibiendo los mismos campos.
 
-El [comparador local](comparar-medidas.html) admite también informes anteriores. Descarta cambios de motor, sumas incoherentes y ambientes mezclados. Conserva las medianas y evita restar resultados de fluidez con frecuencias distintas o inciertas. La tolerancia es de un hercio o el 3.5 % del mínimo, lo que sea mayor. Es un criterio de comparación, sin inferir el estado de la batería.
+El [comparador local](comparar-medidas.html) admite también informes anteriores y avisa si faltan datos de versión. «Antes y después» admite una revisión distinta por grupo. Las comparaciones de ahorro o de motor requieren los mismos archivos cuando se conoce su versión. Descarta cambios de motor, sumas incoherentes y ambientes mezclados. Conserva las medianas y evita restar resultados de fluidez con frecuencias distintas o inciertas. La tolerancia es de un hercio o el 3.5 % del mínimo, lo que sea mayor. Es un criterio de comparación, sin inferir el estado de la batería.
 
 Pruebas con libros de muestra en `node tests/quinta_comparador.mjs` y `node tests/tercera_medidas.mjs`. Las mediciones de equipos reales siguen aparte.
 
@@ -130,6 +130,12 @@ En **TV → Álbum**, lleva el foco a **Paseo** con ↓ y pulsa Intro. Verás cu
 El paseo se carga al pedirlo y sustituye el avance del álbum. Cambia de lámina cada doce segundos. Con movimiento reducido empieza en pausa. La pantalla se puede detener, recorrer a mano y cerrar con Escape. La llegada de una compra durante la proyección conserva el paseo y silencia la celebración. Al salir de una página que ya ha cambiado, se vuelve al mirador para evitar mostrar el dato anterior. Fuera del paseo, el álbum normal sí puede contener cifras.
 
 `node tests/novena_sala.mjs` contrasta cinco y seis láminas, adelanta el reloj de prueba y simula una actualización en pausa a 1280 y 1920 px. `node tests/quinta_sala.mjs` recorre las seis obras del álbum y comprueba el acceso con flechas y el modo discreto.
+
+### Preparación de los campamentos 117, 145, 149, 151 y 152
+
+Con los archivos `337fbc230647` se comprobó el informe de rendimiento en tres tamaños de pantalla y el comparador en dos. El escenario de lectura incluye una nota larga en la primera fila, disponible también al abrirlo fuera de Playwright. Las pruebas con teclado pasaron en edición y lectura. Queda escuchar los dos lectores de pantalla.
+
+En una sesión local con 5,000 compras ficticias y composición por software, el diagnóstico recorrió las siete vistas de Historia dos veces. La primera apertura tardó 780 ms y la vuelta 155 ms hasta dos cuadros tras mostrar la portada. Al ocultar la página de prueba con la tabla cerrada, Chromium dejó de retener entre 9,040 y 9,042 nodos en cada uno de tres ciclos. Se simuló `pagehide` y se solicitó recolección de memoria. Los números describen este entorno. La velocidad en una GPU física y la memoria del proceso de Android siguen pendientes. El [protocolo](pruebas-aparatos.md) explica cómo repetir la prueba sin registrar contenido del libro.
 
 ## Ideas para la siguiente salida
 

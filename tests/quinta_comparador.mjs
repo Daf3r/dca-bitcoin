@@ -22,6 +22,10 @@ try{
   await app.p.waitForSelector('#me-otra');
   const informe=await app.p.inputValue('#me-texto');
   assert.match(informe,/^Libro DCA · Rendimiento/);
+  const archivos=await app.p.locator('link[href^="/medir.js"]').evaluate(e=>new URL(e.href).searchParams.get('v'));
+  assert.match(archivos,/^[0-9a-f]{12}$/);
+  assert.equal(informe.split('\n')[0],'Libro DCA · Rendimiento · Archivos '+archivos);
+  assert.equal(informe.split('\n').length,7);
   await app.cerrar();
   for(const width of [320,1100]){
     const p=await b.newPage({viewport:{width,height:840}});
@@ -39,9 +43,39 @@ try{
     assert.equal(await p.locator('#resultados article').count(),8);
     assert.match(informe,/SVG al empezar · SVG al terminar/);
     assert.match(informe,/pausas de más de 50 ms (\d+) · valle (\d+) · resto (\d+)/);
+    assert.ok((await p.innerText('#info')).includes('Archivos '+archivos));
+    const otra=archivos==='0123456789ab'?'0123456789ac':'0123456789ab';
+    const cambio=informe.replace(archivos,otra);
+    await comparar(informe,cambio);
+    assert.ok(await p.isEnabled('#exportar'));
+    const info=await p.innerText('#info');
+    assert.ok(info.includes(archivos)&&info.includes(otra));
+    const exportada=p.waitForEvent('download');
+    await p.click('#exportar');
+    const fichero=await readFile(await (await exportada).path(),'utf8');
+    assert.ok(fichero.includes(archivos)&&fichero.includes(otra));
+    assert.doesNotMatch(fichero,/http|@|Luna|sats|BTC/i);
+    await comparar(informe+'\n'+cambio,informe);
+    assert.match(await p.innerText('#estado'),/versiones/i);
+    assert.ok(await p.isDisabled('#exportar'));
+    await p.selectOption('#tipo',{index:1});
+    await comparar(informe,cambio);
+    assert.ok(await p.isDisabled('#exportar'));
+    assert.match(await p.innerText('#estado'),/versión/i);
+    await comparar(informe,informe);
+    assert.ok(await p.isEnabled('#exportar'));
+    await p.selectOption('#tipo',{index:2});
+    await comparar(informe,cambio.replaceAll('SVG','WebGL'));
+    assert.ok(await p.isDisabled('#exportar'));
+    await p.selectOption('#tipo',{index:0});
+    for(const v of ['a'.repeat(13),'=12345678901','abc123','usuario@ejemplo','./privado']){
+      await comparar(informe,informe.replace(archivos,v));
+      assert.ok(await p.isDisabled('#exportar'));
+    }
     const ampliado=control(225).replace('al empezar','al empezar · SVG al terminar')
       .replace('50 ms 0','50 ms 3 · valle 2 · resto 1');
     await comparar(ampliado,ampliado.replace('60 Hz','59 Hz'));
+    assert.match(await p.innerText('#aviso'),/sin versión/i);
     assert.match(await p.innerText('#resultados'),/Valle 2 · Resto 1/);
     await comparar(ampliado,ampliado.replace('60 Hz','30 Hz'));
     assert.match(await p.innerText('#aviso'),/cadencias distintas/i);

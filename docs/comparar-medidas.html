@@ -134,7 +134,7 @@ function informes(id){
     return m;
   }
   for(let i=0;i<lineas.length;i+=7){
-    if(lineas[i]!=='Libro DCA · Rendimiento')fallo();
+    const [,archivos]=capturar(i,/^Libro DCA · Rendimiento(?: · Archivos ([a-f0-9]{12}))?$/);
     const [,modo,w,h,dpr,tema]=capturar(i+1,/^(Instalada|Pestaña) · (\d{1,5}) × (\d{1,5}) px · ×(\d{1,2}(?:\.\d{1,2})?) · (claro|oscuro)$/);
     const [,motor,fin,efectos,ligero,parcial,incursion]=capturar(i+2,/^(SVG|WebGL) al empezar(?: · (SVG|WebGL) al terminar)? · efectos (todos|esenciales|ninguno)( · ligero)?( · prueba parcial)?( · Doomsday)?$/);
     const [,saldo,servidor]=capturar(i+3,/^Hasta el saldo (\d{1,9}|null) ms(?: · respuesta (\d{1,9}) ms)?$/);
@@ -145,12 +145,14 @@ function informes(id){
     if((fin==null)!==(valle==null) || (valle!=null && Number(valle)+Number(resto)!==Number(pausas)))fallo();
     if(parcial)throw Error('Grupo '+id+' · El informe indica «prueba parcial». Repite la prueba con la escena completa.');
     if(el('tipo').selectedIndex===2 && motor!==(id==='A'?'SVG':'WebGL'))throw Error('Grupo '+id+' · El motor del informe no coincide con la comparación.');
-    const m={grupo:id,condicion:nombres[el('tipo').selectedIndex][id==='A'?0:1],escena:el('escena').value,
+    const m={grupo:id,archivos:archivos??'sin dato',condicion:nombres[el('tipo').selectedIndex][id==='A'?0:1],escena:el('escena').value,
       modo,ancho:+w,alto:+h,dpr:+dpr,tema,motor,motorFinal:fin??'sin dato',ambiente:incursion?'Doomsday':'Valle',efectos,ligero:ligero?'sí':'no',incierta:duda?'sí':'no'};
     const valores={montana,recorrido,peor,saldo,servidor,reposo,tirones,pausas,valle,resto};
     for(const [k,v] of Object.entries(valores))m[k]=v==null||v==='null'?null:Number(v);
     muestras.push(m);
   }
+  if(new Set(muestras.map(m=>m.archivos)).size>1)
+    throw Error('Grupo '+id+' · Hay versiones mezcladas. Separa las pasadas de cada revisión.');
   return muestras;
 }
 function mediana(ms,k){
@@ -172,6 +174,12 @@ function mostrar(){
   const distintos=campos.filter(k=>new Set(todo.map(m=>m[k])).size>1);
   if(distintos.length)throw Error('Hay condiciones distintas en los informes ('+distintos.join(', ')+'). Agrupa solo pasadas comparables.');
   const avisos=[];
+  const anterior=a[0].archivos, posterior=b[0].archivos;
+  const igual=anterior===posterior;
+  if(el('tipo').selectedIndex!==0&&!igual)
+    throw Error('Usa la misma versión de archivos para comparar la batería o el motor.');
+  if([anterior,posterior].includes('sin dato'))avisos.push('Hay informes sin versión. Comprueba los archivos usados en cada grupo.');
+  const versiones=igual?'Archivos '+anterior:'Archivos A '+anterior+' · B '+posterior;
   const hz=todo.map(m=>m.reposo).filter(n=>n>0);
   const distinta=hz.length>0 && Math.max(...hz)-Math.min(...hz)>Math.max(1,Math.min(...hz)*.035);
   const comparable=!distinta && hz.length===todo.length && todo.every(m=>m.incierta!=='sí');
@@ -184,7 +192,7 @@ function mostrar(){
   const m=a[0];
   el('titulo').textContent='Medianas · '+m.escena;
   el('estado').textContent='A · '+a.length+' '+(a.length===1?'prueba':'pruebas')+'   /   B · '+b.length+' '+(b.length===1?'prueba':'pruebas');
-  el('info').textContent=`${m.modo} · ${m.ancho} × ${m.alto} px · ×${m.dpr} · ${m.tema} · efectos ${m.efectos} · ${el('tipo').selectedIndex===2?'SVG y WebGL':m.motor} · ${m.ambiente}`;
+  el('info').textContent=`${m.modo} · ${m.ancho} × ${m.alto} px · ×${m.dpr} · ${m.tema} · efectos ${m.efectos} · ${el('tipo').selectedIndex===2?'SVG y WebGL':m.motor} · ${m.ambiente} · ${versiones}`;
   el('aviso').textContent=avisos.join(' ');
   for(const [k,nombre,u] of metricas){
     const av=mediana(a,k),bv=mediana(b,k),max=Math.max(1,av??0,bv??0);

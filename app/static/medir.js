@@ -59,9 +59,13 @@ function textoAparato(a) {
 // 117 · Datos técnicos para comparar dos aparatos. La lista es explícita.
 // No se copia el DOM, la URL, la cuenta, las cantidades ni el agente de usuario.
 function informeLocal(m, motor, ref) {
+  // La versión del módulo ejecutado puede diferir de la del servidor si
+  // se actualiza el libro con esta pestaña abierta. Solo se admite su hash.
+  const v = new URL(import.meta.url).searchParams.get('v');
+  const archivos = /^[0-9a-f]{12}$/.test(v) ? ' · Archivos ' + v : '';
   const fps = n => n == null ? 'sin muestra' : Math.round(n) + ' fps';
   return [
-    'Libro DCA · Rendimiento',
+    'Libro DCA · Rendimiento' + archivos,
     `${m.instalada ? 'Instalada' : 'Pestaña'} · ${m.ancho} × ${m.alto} px · ×${m.dpr} · ${m.tema}`,
     `${motor} al empezar · ${ref.motorFinal} al terminar · efectos ${m.efectos}${m.ligero ? ' · ligero' : ''}${raiz.dataset.sin ? ' · prueba parcial' : ''}${ref.incursion ? ' · Doomsday' : ''}`,
     `Hasta el saldo ${m.saldo_ms} ms${m.red_ms == null ? '' : ' · respuesta ' + m.red_ms + ' ms'}`,
