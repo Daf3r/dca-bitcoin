@@ -625,7 +625,7 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 .rangos { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--s2); }
 .rangos button {
   min-width: 52px; min-height: var(--toque); padding: 0 12px; border: 0; border-radius: 999px; background: none;
-  color: var(--txt2); font-weight: 650; cursor: pointer; transition: background-color 0.2s, color 0.2s;
+  color: var(--txt2); font-weight: 650; cursor: pointer;
 }
 .rangos button[aria-pressed="true"] { background: var(--txt); color: var(--fondo); }
 .lectura { min-height: 3em; color: var(--txt2); font-size: 0.9375rem; }
@@ -1091,7 +1091,6 @@ html[data-efectos="todos"] .semanas.entra i { animation: sem-entra 0.45s ease-ou
 .h-ficha {
   display: inline-flex; align-items: center; gap: 6px; min-height: var(--toque); max-width: 100%; padding: 4px 14px; border: 0; border-radius: 999px;
   background: var(--s2); color: var(--txt); font: 650 0.9375rem/1.2 var(--sans); text-align: left; cursor: pointer; touch-action: manipulation;
-  transition: background-color 0.2s, color 0.2s;
 }
 .h-ficha-n { overflow-wrap: anywhere; }
 .h-ficha-s { font-size: 0.75rem; font-weight: 500; color: var(--txt2); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1616,7 +1615,7 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
 /* ------------------------------------------------------------ ventas y gastos */
 .g-ventas { fill: var(--fondo); stroke: var(--txt); stroke-width: 1.8; }
 .h-tipo { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--s2); }
-.h-tipo button { min-height: var(--toque); padding: 0 4px; border: 0; border-radius: 999px; background: none; color: var(--txt2); font-size: 0.875rem; font-weight: 650; cursor: pointer; touch-action: manipulation; transition: background-color 0.2s, color 0.2s; }
+.h-tipo button { min-height: var(--toque); padding: 0 4px; border: 0; border-radius: 999px; background: none; color: var(--txt2); font-size: 0.875rem; font-weight: 650; cursor: pointer; touch-action: manipulation; }
 .h-tipo button[aria-pressed="true"] { background: var(--txt); color: var(--fondo); box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.5); }
 .h-nota-campo { display: grid; gap: 4px; font-size: 0.875rem; color: var(--txt2); font-weight: 600; }
 .h-nota-campo input { min-height: var(--toque); padding: 0 12px; border: 0; border-radius: 12px; background: var(--s2); color: var(--txt); font: 400 1rem var(--sans); }
@@ -8952,7 +8951,7 @@ html[data-entrada="usuario"] #l-oso .op-cabeza { transform: rotate(-6deg) transl
   html[data-efectos="todos"] #f-codigo:not([hidden]) { animation: op-pagina .21s ease-out; }
 }
 @keyframes op-parpado { 0%, 60%, 64%, 68%, 100% { transform: scaleY(1); } 62%, 66% { transform: scaleY(.1); } }
-@keyframes op-pagina { from { opacity: .35; transform: translateY(5px); } }
+@keyframes op-pagina { from { transform: translateY(5px); } }
 @media (max-height: 520px) and (min-aspect-ratio: 3/2) { .login-error:empty { display: none; } }
 .login-caja .l-otro { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .l-otro svg { flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.8; width: 22px; height: 22px; }
@@ -9210,9 +9209,16 @@ html[data-tema="oscuro"] :is(#d-cuenta, .hoja-panel, #d-anuario, #d-paseo, #d-ob
 #d-tabla::backdrop { backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2); }
 @media (prefers-reduced-motion: no-preference) {
   html[data-efectos="todos"] #d-cuenta > :not([hidden],.dc-cab,#dc-menu) { animation: op-pagina .2s ease-out; }
-  html[data-efectos="todos"] .hoja-panel :is(.h-ficha,#h-tipo button,.h-habitual) {
-    transition: background-color .17s, color .17s, box-shadow .17s;
+  /* Al invertir la tinta, ambos colores cambian juntos. El relieve y el
+     pequeño recorrido de la tecla conservan el gesto de selección. */
+  html:is([data-efectos="todos"],[data-efectos="esenciales"]) :is(.h-ficha,.h-tipo button,.rangos button) {
+    transition: transform .15s ease-out, box-shadow .17s ease-out;
   }
+  html:is([data-efectos="todos"],[data-efectos="esenciales"]) :is(.h-ficha,.h-tipo button,.rangos button):not([aria-disabled="true"]):active {
+    transform: translateY(1px) scale(.97);
+    transition-duration: .07s;
+  }
+  html[data-efectos="todos"] .hoja-panel .h-habitual { transition: background-color .17s, color .17s, box-shadow .17s; }
   html[data-efectos="todos"] .hoja.abierta :is(.h-destino-caja, .h-sentido, .h-avanzado[open] > label) { animation: op-pagina .18s ease-out; }
 }
 @media (prefers-reduced-motion: reduce) {

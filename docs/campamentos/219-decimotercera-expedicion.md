@@ -46,6 +46,14 @@ Los accesos de escritorio abren Costo promedio, Constancia y Movimientos filtrad
 
 La ida y el regreso comprueban una vez en el siguiente fotograma si queda un movimiento pendiente de la pestaña anterior. El regreso conserva también una posición intermedia. La prueba de lectura parte de 83 px y simula un último salto de 204 px al entrar y al salir. Se comprueban el foco, el ancho y la distancia después del regreso.
 
+### Contraste al cambiar de opción
+
+La auditoría de la hoja encontró un fallo en «Entre mis wallets» en tema claro. A los 60 ms de una transición de 200 ms, el texto y el fondo llegaban a tener un contraste de 1.22:1. Al cambiar de compra a traslado en el tema oscuro se midió 1.05:1.
+
+La tinta y el fondo de cada selector ahora cambian en el mismo cuadro. La pulsación hunde la tecla un píxel y la sombra recupera el relieve al soltarla. También se aplica a las fechas, las fichas de wallet y los periodos de Gráficos. Con movimiento reducido se conserva la respuesta inmediata.
+
+La prueba de la hoja congela cada transición al 30 % y pasa axe sobre el tipo de operación, el sentido del traslado y el día. Así comprueba el instante en que se perdía el contraste. Con los colores corregidos, el mínimo medido para los botones de dirección fue 6.85:1 en tema claro a 1,440 px y 8.10:1 en oscuro a 390 px.
+
 ## Cómo comprobarlo
 
 Desde la raíz del proyecto, con las dependencias de pruebas y Chromium instalados. `CAPTURAS` permite guardar las vistas del servidor de prueba en una carpeta local.
@@ -54,6 +62,7 @@ Desde la raíz del proyecto, con las dependencias de pruebas y Chromium instalad
 RONDAS=3 MUESTRAS=1 node tests/diagnostico_graficos.mjs
 node tests/travesia_saltos.mjs
 node tests/travesia_viaducto.mjs
+node tests/undecima_hoja.mjs
 node tests/pulso_valle.mjs
 node tests/pulso_resumen.mjs
 node tests/test_lib.mjs
