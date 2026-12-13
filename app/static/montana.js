@@ -452,7 +452,9 @@ function lago(c, W, H, ventas = 0, kv = 1) {
   // (Campamento 22) El lago de época: en la seca el agua baja (`.lago-nivel` encoge en el CSS) y deja ver su playa; en la lluviosa la
   // cubre. Tule en la orilla, una garza quieta y el cayuco del pescador.
   const pozo = W >= 1100 && !c.lago ? pradera(cx, cy, rx, ry, H, W) : { fondo: '', salida: '' };
-  return pozo.fondo + `<g class="lago" data-gz="${f1(2 * cx)}" aria-hidden="true">${cauce}<path class="lago-playa" d="${orilla}"/>${pozo.salida}<g class="lago-nivel"><path class="lago-agua" d="${orilla}" fill="url(#m-lago)"/><g class="ribera-espejo" clip-path="path('${orilla}')">${reflejos}${luzSobreAgua(p, c.sx < cx)}<g class="lago-luz">${sol}</g><g class="lago-luna">${reflejo}${estrellas}</g></g>${monedasDelLago(cx, cy, rx, ry, ventas)}<ellipse class="efecto-ambiente lago-onda" cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx * 0.6)}" ry="${f1(ry * 0.6)}"/><path class="lago-borde" d="${fondo}"/>${vidaLago({ cx, cy, rx, ry, k: kv })}</g>${tule({ cx, cy, rx, ry, k: kv })}${orilla50}<!--v-vacas--></g>`; // (22B) las vacas, en la orilla (se ponen con el valle)
+  // El contorno viene en coordenadas del valle. El recorte CSS path() sobre
+  // el grupo podía situarse fuera del lago y ocultar todos los reflejos.
+  return pozo.fondo + `<g class="lago" data-gz="${f1(2 * cx)}" aria-hidden="true">${cauce}<path class="lago-playa" d="${orilla}"/>${pozo.salida}<g class="lago-nivel"><path class="lago-agua" d="${orilla}" fill="url(#m-lago)"/><clipPath id="m-orilla"><path d="${orilla}"/></clipPath><g class="ribera-espejo" clip-path="url(#m-orilla)">${reflejos}${luzSobreAgua(p, c.sx < cx)}<g class="lago-luz">${sol}</g><g class="lago-luna">${reflejo}${estrellas}</g></g>${monedasDelLago(cx, cy, rx, ry, ventas)}<ellipse class="efecto-ambiente lago-onda" cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx * 0.6)}" ry="${f1(ry * 0.6)}"/><path class="lago-borde" d="${fondo}"/>${vidaLago({ cx, cy, rx, ry, k: kv })}</g>${tule({ cx, cy, rx, ry, k: kv })}${orilla50}<!--v-vacas--></g>`; // (22B) las vacas, en la orilla (se ponen con el valle)
 }
 
 /**

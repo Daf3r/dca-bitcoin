@@ -15,7 +15,7 @@ La rama `rediseno/novena-expedicion` parte de la [octava expedición](octava-exp
 | 164 | Hecho | Desde la bandera, comparar la estación de la llegada con la de hoy, distinguiendo el paisaje ilustrado de los datos del libro. |
 | 186 | Hecho | Dar vida al interior de cada refugio al abrirlo. Parar al salir y respetar el movimiento reducido. |
 | 187 | Hecho | Variar la fauna por hora y temporada. Comprobar apariciones y pausas al ocultar la escena. |
-| 188 | Pendiente | Reflejos de agua coordinados con las luces, con un dibujo legible también en reposo. |
+| 188 | Hecho | Reflejos de agua coordinados con las luces, con un dibujo legible también en reposo. |
 | 189 | Hecho | Reflejar metas alcanzadas en el camino. Distinguir el progreso actual del recuerdo de una llegada. |
 | 153 | Pendiente | Cambiar la luz del lago con el mando desde el álbum, volver al mismo punto y conservar el reloj real. |
 | 163 | Pendiente | Recorrer la constelación elegida en la tele sin cifras. Comprobar ampliación, pausa, salida y descarte del trazo. |
@@ -98,6 +98,12 @@ Pruebas con libros de muestra en `node tests/quinta_comparador.mjs` y `node test
 El cortés florece durante la época seca. Al llegar las lluvias aparecen hojas de bijao con gotas. El turno de la mañana cambia y en las tardes húmedas la rana llega antes. El cuaderno conserva las quince especies y las observaciones locales. Las fiestas de silencio y la lluvia tienen prioridad.
 
 `node tests/novena_ribera.mjs` verifica las quince visitas en ambas épocas, la ficha del animal, el reposo fuera de la pantalla y el movimiento reducido en SVG y WebGL de software.
+
+### 188 · Los reflejos vuelven al agua
+
+El recorte en CSS podía dejar los reflejos fuera del lago aunque el inspector mostrara colores y tamaños correctos. El recorte SVG comparte ahora el contorno exacto del agua, incluida la bajada de nivel en la seca. Al amanecer se ven tonos de durazno, al atardecer coral y en la noche plata y ámbar. En Doomsday quedan dos estelas de luz, azul y esmeralda. Usan el viento de la ribera, se atenúan con lluvia y se mantienen visibles con movimiento reducido.
+
+`node tests/novena_ribera.mjs` compara dos capturas del mismo recorte, con y sin reflejos. `node tests/segunda_paisaje.mjs` contrasta el contorno, la posición del oso y las marcas en cinco situaciones, tanto en SVG como en WebGL de software.
 
 ## Ideas para la siguiente salida
 
