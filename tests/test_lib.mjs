@@ -3973,6 +3973,16 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   for (const c of FORMAS50) for (const sol of [1, -1]) {
     const sit = P.sitiosPueblo({ ...c, sol }), pz = sit.plaza, nom = `${c.W} ${c.forma} sol ${sol}`;
     const g = P.geoKiosko(sit, pz), k = sit.u * pz.s, svg = P.pueblo(sit, { ventanas: 2 });
+    // 232 · Toda la nave y el vuelo del kiosco, no sólo el centro de los dos edificios.
+    const ig = P.cajaIglesia(sit.iglesia.x, sit.iglesia.s, sit.u, sit.yg, sol);
+    const izq = g.kx - g.a * g.k, der = g.kx + g.a * g.k;
+    ok(ig.x0 >= sit.x0 && izq - ig.x1 >= k * 0.9 && der < pz.xr, `232 (${nom}): nave entera y paso de luz entre iglesia y kiosco`);
+    // Medir el dibujo, no confiar sólo en las reservas del trazado.
+    const xs = clase => [...svg.split(`class="${clase}" d="`)[1].split('"')[0].matchAll(/[MLQ](-?\d+\.\d+) /g)].map(m => Number(m[1]));
+    const nave = xs('v-ig-lado'), cubierta = [...xs('v-ki-techo'), ...xs('v-ki-techo-s')];
+    ok(Math.min(...nave) >= ig.x0 - .06 && Math.max(...nave) <= ig.x1 + .06 && Math.min(...cubierta) >= izq - .06 && Math.max(...cubierta) <= der + .06, `232 (${nom}): cada silueta cabe en su sitio`);
+    ok(xs('v-cordel').every(x => x > ig.x1), `232 (${nom}): las guirnaldas respetan la fachada`);
+    ok(['v-ig-vitrales', 'v-ig-dorado', 'v-ki-fondo'].every(c => svg.includes(`class="${c}"`)), `232 (${nom}): rosetón, remates y fondo propio del kiosco`);
     // 205 · el kiosko: en su sitio (entre el atrio y el núcleo de la plaza), con sus tres trazos, y la ceiba en el sitio del árbol.
     ok(['v-ki-techo', 'v-ki-techo-s', 'v-ki-madera', 'v-ceiba-tronco v-sin-navidad', 'copa v-ceiba v-sin-navidad'].every((cl) => svg.includes(`class="${cl}"`)), `plaza 50 (${nom}): el kiosko (tres trazos) y la ceiba (cinco, con su tronco)`);
     ok(Math.abs(pz.xr - pz.x - pz.kU * k) < 0.01 && pz.kU <= P.anchoKiosko(c.forma) && pz.kU >= 10 && g.kx - g.a * g.k >= pz.x && g.kx + g.a * g.k <= pz.xr + 0.01, `plaza 50 (${nom}): el kiosko cabe entero en su sitio, antes del núcleo de la plaza`);

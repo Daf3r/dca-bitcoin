@@ -4825,10 +4825,24 @@ html[data-mueve="relampagos"] .v-rayo { animation: v-rayo 31s linear 6s infinite
 .v-ig-lado { fill: color-mix(in oklab, color-mix(in oklab, var(--v-cal) 88%, var(--luz-roca)) calc(var(--v-luz) + 8%), var(--monte)); }
 .v-ig-torre { fill: color-mix(in oklab, color-mix(in oklab, var(--v-cal) 90%, var(--monte-sombra)) calc(var(--v-luz) + 4%), var(--monte)); }
 .v-ig-torre-s { fill: color-mix(in oklab, var(--v-adobe-s) var(--v-som), var(--monte-sombra)); }
-.v-ig-cupula { fill: color-mix(in oklab, #c9774b var(--v-luz), var(--monte)); }
+.v-ig-cupula { fill: color-mix(in oklab, #d97141 var(--v-luz), var(--monte)); }
 .v-ig-moldura { fill: none; stroke: color-mix(in oklab, #b9a68a var(--v-som), var(--monte-sombra)); }
 .v-ig-cruz { fill: none; stroke: color-mix(in oklab, #3a2c22 70%, var(--monte-sombra)); stroke-linecap: round; }
 .v-ig-hueco, .v-ig-portal, .v-ig-ventana { fill: color-mix(in oklab, #2e2219 60%, var(--monte-sombra)); }
+/* 232 · Rosetón de azulejo, hojas de cedro y luz bajo la glorieta. */
+.v-ig-vitrales { fill: color-mix(in oklab, #137e89 var(--v-luz), #173544); }
+.v-ig-dorado { fill: color-mix(in oklab, #f9bb5e var(--v-luz), #ac6034); }
+.v-ig-tablas { display: none; fill: none; stroke: #281e23; }
+html[data-puerta="cerrada"] .v-ig-tablas { display: inline; }
+.v-ki-fondo { fill: color-mix(in oklab, #416268 var(--v-luz), #0a2731); }
+/* La cal recoge el tono del cielo. La teja y el metal aún se distinguen al anochecer. */
+html[data-cielo="noche"] .v-ig-cupula { fill: #a75f49; }
+html[data-cielo="noche"] .v-ki-fondo { fill: #533f34; }
+html[data-cielo="noche"] .v-ki-madera { stroke: #dec69b; }
+html[data-cielo="noche"] .v-ki-techo { fill: #297b75; }
+html[data-cielo="noche"] .v-ki-techo-s { fill: #11484d; }
+html[data-cielo="noche"] .v-ig-cruz { stroke: #dcb576; }
+html:is([data-cielo="noche"],[data-cielo="atardecer"]) .v-ig-dorado { fill: #ffe095; }
 .v-ig-campana { fill: color-mix(in oklab, #b48a3a var(--v-luz), var(--monte-sombra)); }
 /* (Pulido de la iglesia) El relieve (zócalo y pilastras), un tono más hondo que la cal; el atrio de piedra (su piso al frente y la
    grada en sombra). De noche el relieve sigue a la fachada encendida. Las chimeneas de las casas con fogón, de ladrillo. */
@@ -5291,7 +5305,8 @@ html[data-efectos="todos"][data-mueve="teleferico"] .tele-cabina { animation: te
 @keyframes tele-va { 0%, 55% { transform: translate(var(--ax), var(--ay)); } 72%, 83% { transform: translate(var(--bx), var(--by)); } 100% { transform: translate(var(--ax), var(--ay)); } }
 .tele-cabina .tc-cabina { fill: color-mix(in oklab, #c62f2b 86%, var(--monte-sombra)); }
 .tele-cabina .tc-techo { fill: color-mix(in oklab, #25365f 86%, var(--monte-sombra)); }
-.tele-cabina .tc-ventana { fill: color-mix(in oklab, #bcd7ea 70%, var(--monte)); }
+.tele-cabina .tc-ventana { fill: #245465; }
+.tele-cabina .tc-franja { fill: #ffcf71; }
 .tele-cabina .tc-caras { fill: color-mix(in oklab, #fffdf8 88%, var(--monte)); }
 .tele-cabina .tc-colgador { fill: color-mix(in oklab, #2a2a33 80%, var(--monte)); }
 

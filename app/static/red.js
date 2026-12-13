@@ -699,7 +699,7 @@ function capa(host, clase, [x, y, w, h], html, debajoDe = null) {
   for (const [a, v] of [['class', `red-capa efecto-ambiente ${clase}`], ['viewBox', `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`], ['aria-hidden', 'true'], ['focusable', 'false']]) s.setAttribute(a, v);
   Object.assign(s.style, { left: `${x.toFixed(1)}px`, top: `${y.toFixed(1)}px`, width: `${w.toFixed(1)}px`, height: `${h.toFixed(1)}px` });
   s.innerHTML = html;
-  // Debajo de la cabina del teleférico (con la cabina parada junto a la torre, el arco derecho pasa por detrás de ella).
+  // Las ondas quedan en el plano del campanario, antes de la capa móvil del teleférico.
   const antes = (debajoDe && host.querySelector(`:scope > ${debajoDe}`)) || host.querySelector(':scope > svg.frente');
   if (antes) antes.before(s); else host.append(s);
   return s;
