@@ -212,6 +212,7 @@ function aplicar() {
 export function irAPestana(cual, { desplazar = true } = {}) {
   if (!PESTANAS.includes(cual)) return;
   if (porPestanas && cual !== actual) { entrar(actual, cual); cambio = true; }
+  if (!porPestanas && cual === 'historia') historiaPedida = true;
   actual = cual;
   guardar(CLAVE_PESTANA, cual === 'resumen' ? null : cual);
   aplicar();

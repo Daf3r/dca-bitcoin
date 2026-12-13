@@ -608,7 +608,9 @@ try {
       // Lector: ve el libro pero no puede escribir; la primera vez recibe «Así va el libro».
       {
         const { ctx, p, consola } = await entrar(navegador, anio, LECTOR);
-        ok(await p.locator('#d-novedades[open]').count() === 1, 'el lector ve la bienvenida');
+        // La bienvenida requiere el precio, que puede llegar después de la animación del saldo.
+        await p.locator('#d-novedades[open]').waitFor({state:'visible',timeout:15000});
+        ok(await p.locator('#d-novedades[open]').count() === 1 && await p.innerText('#nov-titulo') === 'Así va el libro', 'el lector ve la bienvenida');
         await p.click('#nov-ok');
         await p.waitForTimeout(400);
         ok(!(await p.locator('#anotar').isVisible()), 'el lector no ve «Anotar compra»');
@@ -9487,7 +9489,11 @@ try {
           // (Método de compra) Una ayuda más, la del método elegido: un renglón y como mucho 8 palabras.
           ok(h.renglones.length === 6 && h.renglones.every((x) => x <= 2) && h.renglones.reduce((x, y) => x + y) <= 8 && h.palabras <= 68, `63·305 a 390 px, las ayudas son ${h.palabras} palabras (antes 88) en ${h.renglones.reduce((x, y) => x + y)} renglones (antes 9): ${h.renglones}`);
           eq(await r.p.evaluate(() => [...document.querySelectorAll('#h-avanzado .h-nota')].filter((e) => e.checkVisibility()).map((e) => e.innerText)),
-            ['Escribe uno y el otro se calcula. Vacíos: el precio de ese día.', 'Para comprobarla en la cadena. Lightning o dentro del exchange: no hay.', 'Va aparte: no cuenta para el ritmo ni cubre la semana.', 'Hasta 5, con comas. Filtran la lista.'], '63·305 las ayudas de «Más detalles», con las frases decididas');
+            ['Escribe uno y el otro se calcula. Vacíos: el precio de ese día.', 'Son 64 caracteres. Solo para movimientos en la cadena.', 'Va aparte: no cuenta para el ritmo ni cubre la semana.', 'Hasta 5, con comas. Filtran la lista.'], '63·305 las ayudas de «Más detalles», con las frases decididas');
+          eq(await r.p.evaluate(() => {
+            const txid = document.getElementById('h-txid');
+            return [txid.placeholder, txid.getAttribute('aria-describedby'), document.getElementById('h-comision').getAttribute('aria-describedby')];
+          }), ['ID o enlace de la transacción', 'h-txid-ay', 'h-comision-ay hc-uno'], '226 · el TXID y la comisión tienen sus propias ayudas enlazadas');
           // 306 · traslado a una wallet nueva: lo que falta, por partes
           await r.p.click('#h-tipo button[data-tipo="traslado"]'); await r.p.fill('#h-sats', ''); await r.p.waitForTimeout(200);
           await r.p.click('#h-a [data-v="nueva"]'); // (70) «+ Nueva wallet», una ficha más
@@ -9792,7 +9798,7 @@ try {
       await a.p.evaluate(() => { window.__salta = false; new MutationObserver(() => { if (document.querySelector('#m-osos.salta')) window.__salta = true; }).observe(document.getElementById('montana'), { subtree: true, attributes: true }); });
       await a.p.click('[data-previa="halving"]');
       await a.p.waitForFunction(() => document.documentElement.dataset.fiestaHito === 'halving', null, { timeout: 5000 });
-      eq((await estado(a.p)).tarjeta, 'Hoy, en la red de Bitcoin · El halving', '59: el halving lo dice la tarjeta (solo informa)');
+      eq((await estado(a.p)).tarjeta, 'Vista previa · No se guarda · El halving', '59: el halving lo dice la tarjeta (solo informa)');
       await a.p.waitForFunction(() => window.__piezas['svg.fiesta-palma'] > 0, null, { timeout: 10_000 });
       ok(await a.p.evaluate(() => !window.__festeja && !window.__salta), '59: el halving es del pueblo: «Tú» no levanta los brazos ni la cumbre salta');
       await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(800);
@@ -9851,7 +9857,7 @@ try {
       const a = await ent(srv, ADMIN, { hora: 10, viewport: { width: 390, height: 844 } });
       await tarjeta(a.p);
       // Consultar todos los hitos sin sacar de pantalla el valle que debe tocar la campana.
-      await a.p.locator('#red-ciclos summary').evaluate(s => s.click());
+      await a.p.locator('#red-ciclos > summary').evaluate(s => s.click());
       const t = await a.p.innerText('#red');
       ok(/^Pulso de la red\s+desde tu nodo\s+al día\s+Último bloque\s+978,409\s+llegó hace 4 min/i.test(t), `60: la tarjeta al día, con su estado, su altura y «hace» (${t.slice(0, 90)})`);
       ok(/hace 1 h\s+8 bloques en la última hora\s+ahora/.test(t) && /Comisiones ahora \(sat\/vB\)\s+próximo bloque\s+2\s+en unos 30 min\s+1\s+en 1 h o más\s+1\s/i.test(t), '60: la última hora y las tres comisiones, iguales');
@@ -9911,8 +9917,22 @@ try {
       for (const [w, hh, pares] of [[320, 640, [['libro.letra', 'grande']]], [390, 844, [['libro.contraste', 'alto']]], [768, 1024, []], [1440, 900, [['libro.tema', 'claro']]], [2560, 1300, []]]) {
         const r = await ent(srv, ADMIN, { hora: 10, viewport: { width: w, height: hh }, ...(w > 1000 ? { isMobile: false, hasTouch: false } : {}) }, pares);
         await tarjeta(r.p);
-        const m = await r.p.evaluate(() => { const s = document.getElementById('red'), b = s.getBoundingClientRect(); const dentro = /* el relieve de la esquina, decorativo, lo recorta la tarjeta */ [...s.querySelectorAll('*:not(.red-relieve, .red-relieve *, .red-lista *)')] /* (68) las fechas, en el teléfono, van en una fila que se desliza dentro de la tarjeta */.every((e) => { const q = e.getBoundingClientRect(); return !q.width || (q.left >= b.left - 1 && q.right <= b.right + 1); }); return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, dentro, ancho: b.width }; });
-        ok(m.sw <= m.cw && m.dentro && m.ancho > 200, `60: a ${w} px la tarjeta cabe, sin desbordar (${JSON.stringify(m)})`);
+        const m = await r.p.evaluate(() => {
+          const s = document.getElementById('red'), b = s.getBoundingClientRect();
+          // El paisaje de los vagones usa «slice». Sus montañas salen del
+          // viewBox a propósito. Se miden el marco y la parte que se pinta.
+          const marco = s.querySelector('#red-carga'), recorta = getComputedStyle(marco).overflowX === 'hidden';
+          const limite = marco.getBoundingClientRect(), fuera = [];
+          for (const e of s.querySelectorAll('*')) {
+            const q = e.getBoundingClientRect();
+            if (!q.width || (q.left >= b.left - 1 && q.right <= b.right + 1)) continue;
+            if (recorta && marco.contains(e) && e !== marco &&
+                Math.max(q.left,limite.left) >= b.left - 1 && Math.min(q.right,limite.right) <= b.right + 1) continue;
+            fuera.push(e.id || e.getAttribute('class') || e.localName);
+          }
+          return { sw:document.documentElement.scrollWidth, cw:document.documentElement.clientWidth, fuera, ancho:b.width };
+        });
+        ok(m.sw <= m.cw && !m.fuera.length && m.ancho > 200, `60: a ${w} px la tarjeta cabe, sin desbordar (${JSON.stringify(m)})`);
         await r.ctx.close();
       }
       // ---- «Probar la celebración» → «El bloque un millón»: la noche del millón, sin «Tú» ni la cumbre, con su tarjeta de bronce
@@ -9925,7 +9945,7 @@ try {
       await pr.p.evaluate(() => { window.__festeja = false; new MutationObserver(() => { if (document.querySelector('#m-yo.festeja')) window.__festeja = true; }).observe(document.getElementById('montana'), { subtree: true, attributes: true }); });
       await pr.p.click('[data-previa="millon"]');
       await pr.p.waitForFunction(() => document.documentElement.dataset.fiestaHito === 'millon', null, { timeout: 6000 });
-      ok((await pr.p.innerText('#hito-cel')).replace(/\s+/g, ' ').trim() === 'Hoy, en la red de Bitcoin El bloque 1,000,000 una sola vez' && await pr.p.evaluate(() => document.getElementById('hito-cel').classList.contains('red')), '60: la tarjeta de la noche del millón, con el filo de bronce');
+      ok((await pr.p.innerText('#hito-cel')).replace(/\s+/g, ' ').trim() === 'Vista previa · No se guarda El bloque 1,000,000 una sola vez' && await pr.p.evaluate(() => document.getElementById('hito-cel').classList.contains('hito-red')), '60: la tarjeta de la noche del millón, con el filo de bronce');
       await pr.p.waitForFunction(() => window.__piezas['svg.fiesta-faroles'] > 0, null, { timeout: 8000 });
       ok(await pr.p.evaluate(() => { const f = document.querySelector('#montana > svg.fiesta-faroles'); return Boolean(f?.querySelector('.fi-oro')) && !window.__festeja; }), '60: diez farolitos en hilera (el décimo de oro) y «Tú» no levanta los brazos');
       await pr.p.keyboard.press('Escape'); await pr.p.waitForTimeout(800);
@@ -10076,7 +10096,7 @@ try {
       eq(orb, ['block', 'red-orbita', '60s', true], '68·nodo: el segundero da la vuelta al aro cada minuto, puesto en el segundo que toca (solo con «todos»)');
       ok(n.tramos === Math.min(10, mins) && mins >= 0, `68·nodo: el reloj del bloque enciende un tramo por minuto (${n.tramos} tramos, «${n.t}»)`);
       eq(n.estado, 'al día', '68·nodo: el estado, tal cual lo dice el servidor');
-      ok(n.varas.every((v, i) => Math.abs(v - Math.max(0.12, n.cifras[i] / Math.max(...n.cifras))) < 0.002), `68·nodo: cada vara, a escala con las otras (${JSON.stringify(n.varas)} de ${JSON.stringify(n.cifras)})`);
+      ok(n.varas.every((v, i) => Math.abs(v - n.cifras[i] / Math.max(...n.cifras)) < 0.002), `68·nodo: cada vara, a escala con las otras (${JSON.stringify(n.varas)} de ${JSON.stringify(n.cifras)})`);
       ok(Math.abs(n.arco - parseFloat(n.pct)) < 0.11 && n.arco > 90 && n.arco < 100, `68·nodo: el arco de la emisión dice lo mismo que su cifra (${n.arco} / ${n.pct})`);
       ok(n.aros.length === 3 && n.aros.every(([t, v]) => /^\d+ %$/.test(t) && Math.abs(parseInt(t, 10) - v) <= 1), `68·nodo: cada fecha de la red, su aro con la cifra dentro (${JSON.stringify(n.aros)})`);
       ok(n.estilo === 0 && n.bronce, '68·nodo: sin `style` en los dibujos y todo en el mismo bronce');
@@ -10292,9 +10312,9 @@ try {
       // (Campamento 71) Ahí va solo: «Año por año», que iba encima, pasa al final de la columna de los gráficos.
       const r4 = await de.p.evaluate(() => { const r = document.getElementById('red'), b = r.getBoundingClientRect(), an = document.getElementById('rep-anios'); return { lado: r.parentElement.classList.contains('col-lateral'), solo: an.parentElement.classList.contains('col-principal') && b.left >= an.getBoundingClientRect().right, ancho: Math.round(b.width), sinDesborde: document.documentElement.scrollWidth <= innerWidth && [...r.querySelectorAll(".red-v, .red-k, .red-lista li, .red-pie")].every((e) => e.getBoundingClientRect().right <= b.right + 1) }; });
       ok(r4.lado && r4.solo && r4.ancho >= 360 && r4.sinDesborde, `69·rareza R4: a 1440 px el nodo va en la columna derecha (desde el 71, solo: «Año por año» a su izquierda), sin desbordes (${JSON.stringify(r4)})`);
-      // ---- (55 y 59) Lo que espera: los próximos bloques del nodo como cubos que se llenan, con su comisión mediana, y la cola dicha en una frase
-      const cola = await de.p.evaluate(() => ({ visto: !document.getElementById('red-cola').hidden, cubos: [...document.querySelectorAll('#red-cubos li')].map((li) => [li.querySelector('i').style.getPropertyValue('--lleno'), li.innerText.trim()]), t: document.getElementById('red-cola-t').innerText, oculto: document.getElementById('red-cubos').getAttribute('aria-hidden'), cabe: document.getElementById('red-cubos').getBoundingClientRect().right <= document.getElementById('red').getBoundingClientRect().right }));
-      ok(cola.visto && JSON.stringify(cola.cubos) === JSON.stringify([['1', '2.4 sat/vB'], ['1', '1.2'], ['0.41', '1']]) && /^En la cola hay para unos 3 bloques\. El próximo va lleno, con 3,120 transacciones;/.test(cola.t) && cola.oculto === 'true' && cola.cabe, `69·cola: tres cubos (el próximo lleno, el último al 41 %) con su comisión mediana y la frase que lo dice todo (${JSON.stringify(cola)})`);
+      // ---- (55 y 59) Lo que espera: los próximos bloques son vagones seleccionables, cada uno con su comisión y su ocupación
+      const cola = await de.p.evaluate(() => ({ visto: !document.getElementById('red-cola').hidden, cubos: [...document.querySelectorAll('#red-cubos li')].map((li) => [li.querySelector('i').style.getPropertyValue('--lleno'), li.innerText.trim()]), t: document.getElementById('red-cola-t').innerText, total: document.getElementById('red-cola-n').textContent, opciones: document.querySelectorAll('#red-cubos input[type=radio][aria-label]').length, elegido: document.querySelector('#red-cubos input:checked')?.getAttribute('aria-label'), cabe: document.getElementById('red-cubos').getBoundingClientRect().right <= document.getElementById('red').getBoundingClientRect().right }));
+      ok(cola.visto && JSON.stringify(cola.cubos) === JSON.stringify([['1', '2.4'], ['1', '1.2'], ['0.41', '1']]) && cola.total === '3 bloques en espera' && /Próximo bloque\s*100 % lleno\s*3,120 transacciones/.test(cola.t) && cola.opciones === 3 && /3,120 transacciones.*2\.4 sat\/vB/.test(cola.elegido) && cola.cabe, `69·cola: tres vagones seleccionables con ocupación, transacciones y comisión mediana (${JSON.stringify(cola)})`);
       await de.p.setViewportSize({ width: 1700, height: 900 });
       await de.p.waitForTimeout(500);
       ok(await de.p.evaluate(() => document.getElementById('red').parentElement.classList.contains('col-principal') && document.getElementById('red').nextElementSibling.id === 'red-vacia'), '69·rareza R4: desde 1600 px vuelve a su sitio de siempre, con su renglón detrás');

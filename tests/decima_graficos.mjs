@@ -20,7 +20,7 @@ try {
       if(width===390)assert.ok(alto<900,alto);
       await p.locator('#red').scrollIntoViewIfNeeded();
       await foto('red-'+width);
-      const boton=p.locator('#red-ciclos summary');
+      const boton=p.locator('#red-ciclos > summary');
       if(width<720){await boton.focus();await boton.press('Enter')}
       await p.waitForSelector('#red-lista li:visible');
       assert.equal(await p.locator('#red-lista li').count(),3);

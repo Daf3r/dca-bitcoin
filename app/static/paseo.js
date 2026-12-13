@@ -1,9 +1,13 @@
 import { $, S } from './estado.js';
 import { alCambiarVoces, callar, leer, vozEspanol } from './escuchar.js';
 import { mesesDelLibro } from './lib.js';
+import { puebloEnPrimerPlano, trenEnPlaza } from './motor.js';
+import { dibujarLunaDelValle } from './montana.js';
+import { conAmbiente } from './movimiento.js';
 import { calle, repartoDelDia } from './arte-paseo.js';
 import { resumenTiempo } from './tiempo.js';
 import { fiestaDePlaza } from './almanaque.js';
+import { fiestasConfirmadas } from './dias-del-valle.js';
 
 const temas = {
   pared: ['Fachada', { mango: 'Mango', jade: 'Jade', coral: 'Coral', lago: 'Lago' }],
@@ -77,22 +81,56 @@ function cargaDelDia(dia, hora, lluvia, turno) {
   return window.libroCielo.epoca(dia) === 'lluviosa' ? 'milpa' : 'cafe';
 }
 
+// La parada es la misma si se sale un momento a otra calle o cambia el
+// tiempo. El reloj de la estación avanza con el de las luces, sin intervalos.
+let viaje;
+function prepararEstacion(carga, dia, hora) {
+  const avance = trenEnPlaza(Boolean(carga));
+  if (!carga) return;
+  const clave = [dia, Math.floor(hora * 2), carga].join('|');
+  const ahora = performance.now();
+  if (viaje?.clave !== clave || (avance != null && avance < 1)) {
+    const espera = conAmbiente() ? Math.round(360 * (1 - (avance ?? 1))) : -6000;
+    viaje = { clave, llega:ahora + espera };
+  }
+  // Las pausas negativas retoman el mismo saludo y terminan en el andén.
+  paisaje.style.setProperty('--pu-espera', `${Math.max(-6000, Math.round(viaje.llega - ahora))}ms`);
+}
+
+window.addEventListener('efectos', () => {
+  // Con los efectos reducidos ya se ha presentado la parada completa.
+  // Recuperar el ambiente no debe mandar el tren otra vez al principio.
+  if (!ventana.open || !viaje || !paisaje.querySelector('.pu-linea')) return;
+  viaje.llega = performance.now() - 6000;
+  paisaje.style.setProperty('--pu-espera', '-6000ms');
+});
+
 function ilustrar(conservar = false) {
   resumenTiempo();
   const dia = window.libroCielo.dia();
   const llueve = html.matches('[data-lluvia][data-tarde]');
   const noche = html.dataset.cielo === 'noche';
-  const turno = indice < 2 ? repartoDelDia(dia, window.libroCielo.hora(), llueve) : '';
+  const hora = window.libroCielo.hora();
+  const geminidas = noche && !llueve && window.libroCielo.geminidas(dia, hora);
+  const turno = indice < 2 ? repartoDelDia(dia, hora, llueve) : '';
   // La plaza solo ve al panadero en la entrega. Conservar el SVG mantiene
   // la caminata en curso y evita mover el texto que la familia está leyendo.
   const reparto = indice === 0 ? turno === 'entrega' : turno;
-  const carga = indice === 0 ? cargaDelDia(dia,window.libroCielo.hora(),llueve,turno) : '';
-  const escena = [dia, indice, carga, reparto, indice === 0 && noche, llueve, html.dataset.suelo === 'saltos', html.dataset.flor].join('|');
+  const carga = indice === 0 ? cargaDelDia(dia,hora,llueve,turno) : '';
+  if (indice === 0) {
+    paisaje.style.setProperty('--pu-hora', `${hora%12*30}deg`);
+    paisaje.style.setProperty('--pu-minuto', `${hora%1*360}deg`);
+  }
+  const hito = indice === 0 ? fiestasConfirmadas(S.red).find(f => f.dia === dia)?.id : '';
+  const escena = [dia, indice, carga, reparto, hito, indice === 0 && noche, geminidas, llueve, html.dataset.suelo === 'saltos', html.dataset.flor].join('|');
   if (conservar && escenaActual === escena) {
+    // Otra media hora puede cambiar la fase sin reiniciar el tren ni los gestos.
+    if (noche) dibujarLunaDelValle($('pu-fase'));
     if ($('pu-luces')) iluminar($('pu-luces'));
     return;
   }
   escenaActual = escena;
+  prepararEstacion(carga, dia, hora);
   let texto = paradas[indice][1];
   if (indice === 0) {
     if (llueve) texto = 'La lluvia salpica la fuente. La abuela y los pequeños se reúnen bajo el alero rojo, junto a la plaza.';
@@ -102,6 +140,9 @@ function ilustrar(conservar = false) {
     if (turno === 'horno') texto = 'El panadero enciende el horno y carga la bicicleta.';
     if (turno === 'reparto') texto = 'El pan de la mañana sale rumbo a la plaza.';
   }
+  if (hito === 'millon') texto += ' El globo del millón sobrevuela la plaza.';
+  if (hito === 'halving') texto += ' Ocho faroles rodean la luna del halving.';
+  if (geminidas) texto += ' Las Gemínidas cruzan el cielo.';
   $('pu-texto').textContent = texto;
   mostrar(opciones, paisaje);
   const acto = indice === 0 ? fiestaDePlaza() : null;
@@ -111,7 +152,9 @@ function ilustrar(conservar = false) {
   const enfocado = document.activeElement?.id === 'pu-luces';
   delete paisaje.dataset.luces;
   delete paisaje.dataset.alumbrado;
-  paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id, turno, carga);
+  paisaje.toggleAttribute('data-geminidas', geminidas);
+  paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id, turno, carga, hito);
+  if (noche) dibujarLunaDelValle($('pu-fase'));
   if (indice === 0) {
     const boton = document.createElement('button');
     boton.id = 'pu-luces';
@@ -146,6 +189,11 @@ guia.addEventListener('click', () => {
   if (!ventana.open || document.hidden) return;
   const relato = [$('pu-titulo').textContent, $('pu-texto').textContent];
   if (indice === 0) {
+    const carga = paisaje.querySelector('.pu-linea')?.dataset.carga;
+    if (carga) {
+      const bultos = {flor:'flores', cafe:'sacos de café', milpa:'maíz', regalos:'regalos'};
+      relato.push(`El tren trae ${bultos[carga]}. Un osezno saluda desde la ventanilla y la familia le devuelve el saludo.`);
+    }
     const fiesta = fiestaDePlaza();
     if (fiesta) relato.push('En la plaza se celebra ' + fiesta.titulo + '.');
   }
@@ -200,6 +248,7 @@ export function abrirPueblo() {
   elegir();
   visitar(0);
   ventana.showModal();
+  puebloEnPrimerPlano(true);
   reloj.observe(html, { attributeFilter: ['data-media-hora', 'data-cielo', 'data-suelo', 'data-lluvia', 'data-tarde', 'data-flor', 'data-luces', 'data-turno', 'data-navidad'] });
 }
 
@@ -210,6 +259,7 @@ function retomar() {
 const reloj = new MutationObserver(retomar);
 document.addEventListener('visibilitychange', retomar);
 window.addEventListener('libro:clima', retomar);
+document.addEventListener('libro:fiesta-red', retomar);
 window.addEventListener('libro:dia', () => {
   if (ventana.open) queueMicrotask(retomar);
 });
@@ -221,6 +271,8 @@ ventana.addEventListener('close', () => {
   if (ventana.open) return;
   detenerGuia();
   reloj.disconnect();
+  trenEnPlaza(false);
+  puebloEnPrimerPlano(false);
   delete paisaje.dataset.luces;
   delete paisaje.dataset.alumbrado;
   paisaje.replaceChildren();

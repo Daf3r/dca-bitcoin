@@ -762,6 +762,19 @@ server.init_db()
 check({r[0] for r in sql("SELECT cambios_visto FROM usuarios")} == {"0"}, "la migración no se repite")
 
 # --- Migraciones versionadas (idea 94): una base de cualquier edad llega al mismo estado y no se repite nada
+# Un libro previo puede tener traslados y comisiones independientes. Jamás
+# se reconstruyen enlaces ni recibos comparando cifras en la migración.
+with sqlite3.connect(":memory:") as copia, server.connect() as original:
+    original.backup(copia)
+    copia.row_factory = sqlite3.Row
+    copia.execute("DROP TABLE recibos_retiro")
+    copia.execute("DROP TABLE consultas_envio")
+    copia.execute("DELETE FROM esquema WHERE version >= 25")
+    copia.commit()
+    check(server.migrar(copia) == [25, 26], "migran solo la consulta y el recibo de retiro desde la versión 24")
+    check(server.migrar(copia) == [], "las migraciones de recibos son idempotentes")
+    check(not copia.execute("SELECT * FROM consultas_envio").fetchall() and not copia.execute("SELECT * FROM recibos_retiro").fetchall(),
+          "la actualización no fabrica recibos para envíos anteriores")
 check(server.version_esquema(server.connect()) == server.VERSION_ESQUEMA, "la base de las pruebas está en la última versión")
 check([r[0] for r in sql("SELECT version FROM esquema ORDER BY version")] == [n for n, _x, _f in server.MIGRACIONES_ESQUEMA], "una fila por migración")
 check([n for n, _x, _f in server.MIGRACIONES_ESQUEMA] == list(range(1, server.VERSION_ESQUEMA + 1)), "los números de migración son 1, 2, 3… sin huecos")

@@ -1580,6 +1580,23 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
     { ...red, hoy: [{ ...red.hoy[0], altura: 1049999 }] }, { ...red, hoy: [{ ...red.hoy[0], ts: ts + 60 }] }]) {
     ok(!calendario(r).some((e) => e.id === 'halving'), '82 · sin bloque confirmado, no se celebra una predicción');
   }
+  const millon = {tipo:'millon', altura:1_000_000, ts};
+  const llegada = {...red,hoy:[millon,millon],bloque:{altura:1_000_002}};
+  eq(elDia('2026-05-22',calendario(llegada)),['pizza','cumple','libro','millon'],'229 · una sola entrada del millón entre otras fiestas');
+  eq(elDia('2026-05-21',calendario({...llegada,hoy:[{...millon,ts:ts-1}]})),['millon'],'229 · el globo se fecha en El Salvador');
+  for (const mala of [{estado:'cargando'},{estado:'sin-conexion'},{bloque:{altura:999999}},
+    {hoy:[{...millon,altura:1_000_001}]},{hoy:[{...millon,ts:ts+16}]},{hoy:[],millon}]) {
+    const sinConfirmar = {...llegada,...mala};
+    ok(!calendario(sinConfirmar).some(e=>e.id==='millon'),'229 · una proyección nunca enciende la plaza');
+    eq(L69.redPorVer(sinConfirmar,'',12),null,'229 · la montaña espera al mismo bloque que la plaza');
+    ok(!L69.farolDeLaRed(sinConfirmar,'red#1000000'),'229 · una marca guardada no enciende por sí sola el farol de la red');
+  }
+  const conHora = segundos => ({...llegada,hoy:[{...millon,ts:ts+segundos}]});
+  eq(L69.hitosDeRed(llegada),[millon],'229 · deduplicar sin repetir el anuncio');
+  eq(L69.hitosDeRed(conHora(-6*3600-1)),[],'229 · a las 17:59:59 de ayer el recuerdo ya caducó');
+  eq(L69.hitosDeRed(conHora(-6*3600)).length,1,'229 · a las seis en punto se conserva el recuerdo de anoche');
+  eq(L69.hitosDeRed({...llegada,hoy:[{...millon,ts:ts+16},millon]}),[millon],'229 · la copia adelantada no tapa a la confirmada');
+  eq(L69.hitosDeRed({...llegada,hoy:[{...millon,tipo:'mil'}]}),[],'229 · la altura debe corresponder al hito');
   const leap = diasDelValle(2026, C.pascua(2026), [{ fecha: '2024-02-29' }], [{ cumple: '02-29' }]);
   eq(elDia('2026-02-28', leap), ['cumple', 'libro', 'flor'], '82 · cumpleaños y primera compra del 29 de febrero');
   eq(diasDelValle(2026, C.pascua(2026)).length, 12, '82 · sin libro ni datos personales, las fechas de todos');
@@ -3830,6 +3847,11 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   eq([-300, 0, 59, 60, 240, 89 * 60, 90 * 60, 47 * 3600, 48 * 3600, 5 * 86400, Number.NaN].map(L.haceRato),
     ['hace un momento', 'hace un momento', 'hace un momento', 'hace 1 min', 'hace 4 min', 'hace 89 min', 'hace 2 h', 'hace 47 h', 'hace 2 días', 'hace 5 días', 'hace un momento'], 'nodo 60: «hace», nunca negativo (una hora adelantada es «hace un momento»)');
   // Las fechas, en cada tramo; nunca un día exacto a más de 60 días; el mes, el de El Salvador
+  const medianocheSV = Date.parse('2027-01-01T06:00:00Z') / 1000;
+  const anoche = {tipo:'millon', altura:1_000_000, ts:medianocheSV - 1};
+  eq([L.fechaAprox(anoche.ts, medianocheSV, 0), L.fechaAprox(medianocheSV, medianocheSV+30, 0)], ['ayer','hoy'], '229 · dos bloques a ambos lados de la medianoche de El Salvador');
+  eq(L.lineaHoyRed(anoche,medianocheSV).join(''), 'Ayer la red llegó al bloque 1,000,000.', '229 · la portada conserva la fecha del millón de anoche');
+  eq(L.lineaHoyRed({...anoche,tipo:'halving',altura:1_050_000},medianocheSV).join(''), 'Ayer fue el halving (bloque 1,050,000).', '229 · ayer en la tele y en el calendario, incluso al cambiar de año');
   const A = 1_796_181_241; // 2 dic 2026
   eq([L.fechaAprox(A + 3000, A, 5), L.fechaAprox(A + 3000, A, 8), L.fechaAprox(A + 5 * 3600, A, 30), L.fechaAprox(A + 5 * 86400, A, 720), L.fechaAprox(A + 10 * 86400, A, 1440), L.fechaAprox(A + 30 * 86400, A, 4320),
     L.fechaAprox(A + 160 * 86400, A, 21_591), L.fechaAprox(1_839_186_040, A, 71_579), L.fechaAprox(null, A, 21_591), L.fechaAprox(A, A, 0)],
@@ -3872,11 +3894,13 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     'nodo 60: el eco al abrir (un bloque de hace 30 s sí; de 5 min no; con la hora 40 s adelantada, no)');
   ok(!L.ecoAlAbrir({ estado: 'cargando', ahora: A, bloque: { ts: A - 10 } }) && !L.ecoAlAbrir(null) && !L.ecoAlAbrir({ estado: 'al-dia', ahora: A, bloque: { ts: null } }), 'nodo 60: sin dato al día, sin eco');
   // Lo raro por ver al abrir (lo más raro primero; el ajuste no; el mil solo de 5 a 22; una vez por aparato)
-  const red = { hoy: [{ tipo: 'mil', altura: 979_000 }, { tipo: 'ajuste', altura: 979_776 }] };
+  const conHitos = (...alturas) => ({configurado:true, estado:'al-dia', ahora:A, bloque:{altura:Math.max(...alturas)},
+    hoy:alturas.map(altura => ({tipo:L.tipoBloque(altura), altura, ts:A-30}))});
+  const red = conHitos(979_000,979_776);
   eq(L.redPorVer(red, '', 10), { tipo: 'mil', altura: 979_000, marca: 'red#979000' }, 'nodo 60: el mil, al abrir ese día');
-  ok(L.redPorVer(red, 'red#979000', 10) === null && L.redPorVer(red, '', 23) === null && L.redPorVer(red, '', 4.9) === null && L.redPorVer({ hoy: [{ tipo: 'ajuste', altura: 979_776 }] }, '', 10) === null && L.redPorVer(null, '', 10) === null,
+  ok(L.redPorVer(red, 'red#979000', 10) === null && L.redPorVer(red, '', 23) === null && L.redPorVer(red, '', 4.9) === null && L.redPorVer(conHitos(979_776), '', 10) === null && L.redPorVer(null, '', 10) === null,
     'nodo 60: una vez por aparato; de 22 a 5 no (el pueblo duerme); el ajuste no se ve al abrir');
-  eq(L.redPorVer({ hoy: [{ tipo: 'mil', altura: 1_000_000 }, { tipo: 'millon', altura: 1_000_000 }, { tipo: 'halving', altura: 1_050_000 }] }, '', 23).tipo, 'millon', 'nodo 60: lo más raro primero (y la fiesta también de noche)');
+  eq(L.redPorVer(conHitos(979_000,1_050_000,1_000_000), '', 23).tipo, 'millon', 'nodo 60: lo más raro primero (y la fiesta también de noche)');
   ok(!/\d{4,}/.test('red#979000'.replace(/^red#\d+$/, '')) && L.redPorVer(red, '', 10).marca.startsWith('red#'), 'nodo 60: la marca del aparato es opaca (la altura del bloque: nada del libro)');
   // Las marcas: las de hoy y las de la red (ocho como mucho); otro día, las de la red siguen (el halving de anoche se ve hoy una vez)
   let v = L.marcasFiesta('', 'red#979000', '2026-12-02');
@@ -3886,7 +3910,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   let w = '';
   for (let i = 0; i < 12; i++) w = L.marcasFiesta(w, `red#${979_000 + i * 1000}`, '2026-12-02');
   ok(w.split(' ').length === 8 && w.endsWith('red#990000') && !w.includes('red#979000'), 'nodo 60: de la red, las ocho últimas');
-  ok(L.farolDeLaRed({ hoy: [{ tipo: 'halving', altura: 1_050_000 }] }, 'red#1050000') && !L.farolDeLaRed({ hoy: [{ tipo: 'halving', altura: 1_050_000 }] }, '') && !L.farolDeLaRed({ hoy: [{ tipo: 'mil', altura: 979_000 }] }, 'red#979000'),
+  ok(L.farolDeLaRed(conHitos(1_050_000), 'red#1050000') && !L.farolDeLaRed(conHitos(1_050_000), '') && !L.farolDeLaRed(red, 'red#979000'),
     'nodo 60: el farol de la red (el halving o el millón ya vistos; el mil no deja farol)');
   // El guion del millón: 18 s, sin «Tú» ni la cumbre, diez farolitos en hilera; el halving en sus cuatro versiones
   const mi = L.guionFiesta('millon', { conTu: true }), q = (g) => g.pasos.map((p) => p.que);
@@ -4032,7 +4056,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   // Los textos nuevos de la tarjeta siguen la regla del nodo: informan, sin adjetivos ni «tú».
   const html = fs.readFileSync(new URL('../app/static/index.html', import.meta.url), 'utf8'), js = fs.readFileSync(new URL('../app/static/red.js', import.meta.url), 'utf8');
   const nuevos = ['de media, en la red llega un bloque cada 10 min', 'de 21 millones de BTC', 'La emisión'];
-  ok(nuevos.every((t) => html.includes(t)) && /BTC nuevos por bloque/.test(js) && /En cada era la recompensa es la mitad de la anterior\./.test(js), 'nodo pulido: el minutero y la emisión están en la tarjeta');
+  ok(nuevos.every((t) => html.includes(t)) && /BTC nuevos por bloque/.test(js) && /El subsidio por bloque se reduce a la mitad en cada era\./.test(js), 'nodo pulido: el minutero y la emisión están en la tarjeta');
   ok(!/\b(tu|tus|tú)\b/i.test(nuevos.join(' ')) && !/(barat|car[oa]\b|lent|rápid|atrasad|conviene|aprovecha)/i.test(nuevos.join(' ')), 'nodo pulido: sin «tú» y sin opinar');
   const css = fs.readFileSync(new URL('../app/static/styles.css', import.meta.url), 'utf8');
   ok(/html\[data-efectos="todos"\] \.rh-vivo \{ animation: red-late 2\.4s/.test(css) && /@keyframes red-late \{[^}]*transform[^}]*opacity/.test(css) && !/(width|height|left|top|stroke-dash)/.test(css.slice(css.indexOf('@keyframes red-late'), css.indexOf('\n', css.indexOf('@keyframes red-late')))), 'nodo pulido: el punto vivo late solo con «todos», y solo con transform y opacity');

@@ -109,6 +109,9 @@ function sincronizar() {
   }
   try {
     const { cielo, epoca, flor, navidad, lluvia, turno } = raiz.dataset;
+    const enPlaza = host.hasAttribute('data-tren-plaza');
+    const cambiaTren = enPlaza !== motor.enPlaza;
+    motor.enPlaza = enPlaza;
     motor.silencio = turno === 'ss-silencio' || turno === 'd-velitas';
     motor.lluvia = lluvia != null && raiz.dataset.suelo === 'saltos';
     motor.viento = raiz.dataset.viento;
@@ -124,7 +127,7 @@ function sincronizar() {
     const clave = [W, H, techo, escala, cielo, epoca, flor, navidad != null, geo.silueta, geo.quebrada?.pts, horizonte, geo.trazado.via, geo.hayVia].join('/');
     // Un aviso de turno o visibilidad puede coincidir con un fotograma ya
     // programado. La animación toma las preferencias en ese mismo cuadro.
-    if (clave === motor.firma && siguiente && motor.canvas.isConnected && host.dataset.motor === 'pixi') return;
+    if (!cambiaTren && clave === motor.firma && siguiente && motor.canvas.isConnected && host.dataset.motor === 'pixi') return;
     if (clave !== motor.firma) {
       if (W !== motor.ancho || alto !== motor.alto || escala !== motor.escala) {
         motor.canvas.style.height = `${alto}px`;
@@ -143,7 +146,9 @@ function sincronizar() {
     // Conserva las capas SVG hasta tener un fotograma válido de esta vista.
     if (motor.renderer.gl.isContextLost()) { perdido(); return; }
     host.dataset.motor = 'pixi';
-    if (!siguiente) siguiente = requestAnimationFrame(avanzar);
+    // Las variaciones del cielo, los efectos y la llegada del tren pintan
+    // su cuadro también en segundo plano. El bucle espera al salir del pueblo.
+    if (!siguiente && !host.hasAttribute('data-en-pueblo')) siguiente = requestAnimationFrame(avanzar);
   } catch (e) { respaldo(e); }
 }
 
@@ -170,11 +175,38 @@ export function puntoDelTren() {
   return { x: tunel * .5, y: via - 7 * k };
 }
 
+// 231 · Conservar el reloj, el lienzo y las texturas durante la visita.
+// La plaza mantiene su propio movimiento. Al cerrar vuelve el único bucle.
+export function puebloEnPrimerPlano(abierto) {
+  if (!vista) return;
+  vista.host.toggleAttribute('data-en-pueblo', abierto);
+  if (abierto) parar();
+  else if (motor && !siguiente && visible()) siguiente = requestAnimationFrame(avanzar);
+}
+
+// 222 · La estación y el paisaje se reparten el mismo tren. Al entrar
+// se toma el punto del trayecto y al salir se deja el convoy en el túnel.
+// El resto del valle no cambia de reloj. No se programa otro bucle.
+export function trenEnPlaza(enPlaza) {
+  if (!vista) return null;
+  const {host} = vista;
+  if (host.hasAttribute('data-tren-plaza') === enPlaza) return null;
+  const anim = host.querySelector('.via-convoy')?.getAnimations().find(a => a.animationName === 'via-tren');
+  const t = anim?.effect.getComputedTiming();
+  const avance = motor?.escena?.avance() ?? (t ? Math.min(1,t.progress/.6) : null);
+  // Un milisegundo dentro del túnel. Al pausar justo en el límite, el
+  // navegador puede devolver 0.5999999999999999 y simular otra llegada.
+  if (!enPlaza && t) anim.currentTime += (.6 - t.progress) * t.duration + 1;
+  host.toggleAttribute('data-tren-plaza', enPlaza);
+  if (motor) sincronizar();
+  return avance;
+}
+
 // 96 · Si el tren está a mitad del puente se deja terminar el cruce.
 // Adelantamos sólo la espera entre convoyes. Se conserva el reloj del
 // agua, el bosque y el viento. Sin nodo se mantiene el horario de siempre.
 document.addEventListener('libro:salida-tren', () => {
-  if (!vista || !visible() || !conAmbiente()) return;
+  if (!vista || !visible() || !conAmbiente() || vista.host.hasAttribute('data-tren-plaza')) return;
   if (motor?.escena) { motor.escena.salida(); return; }
   const tren = vista.host.querySelector('.via-convoy');
   const viaje = tren?.getAnimations().find(a => a.animationName === 'via-tren');

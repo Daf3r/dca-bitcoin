@@ -31,7 +31,11 @@ function mostrar(i, enfocar = false) {
   hoja.scrollTop = 0;
 }
 
-function preparar() {
+function preparar(conservar = false) {
+  const enLista = conservar && lista.contains(document.activeElement);
+  const foco = enLista ? dias[Number(document.activeElement.dataset.acto)] : null;
+  const anterior = conservar ? dias[actual] : null;
+  const desplazamiento = hoja.scrollTop;
   hoy = cielo.dia();
   anio = modo === 'album' ? Number($('dh-anio').textContent) || Number(hoy.slice(0,4)) : Number(hoy.slice(0,4));
   dias = leer(anio);
@@ -54,7 +58,11 @@ function preparar() {
     b.append(rotulo);
     return b;
   }));
-  mostrar(cerca);
+  const buscar = e => e ? dias.findIndex(d => d.id === e.id && d.desde === e.desde) : -1;
+  const previa = buscar(anterior);
+  mostrar(previa < 0 ? cerca : previa);
+  if (previa >= 0) hoja.scrollTop = desplazamiento;
+  if (enLista) (lista.children[buscar(foco)] ?? lista.children[actual]).focus({preventScroll:true});
 }
 
 function abrir(desde) {
@@ -75,6 +83,7 @@ lista.addEventListener('click', (e) => {
   const b = e.target.closest('[data-acto]');
   if (b) mostrar(Number(b.dataset.acto), true);
 });
+document.addEventListener('libro:fiesta-red', () => { if (ventana.open) preparar(true); });
 window.addEventListener('libro:dia', () => { if (ventana.open) preparar(); });
 ventana.addEventListener('close', () => {
   dias = null;

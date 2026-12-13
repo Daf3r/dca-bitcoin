@@ -3629,17 +3629,27 @@ export function haceRato(s) {
   return `hace ${Math.round(h / 24)} días`;
 }
 /**
+ * /api/red conserva los hitos de anoche para ofrecer la celebración una vez.
+ * Comparamos días de El Salvador, aunque el aparato esté en otra zona.
+ * @param {number | null | undefined} ts
+ * @param {number} [ahora]
+ */
+export function diaHitoRed(ts, ahora) {
+  return typeof ts === 'number' && ts > 0 && typeof ahora === 'number' && ts < ahora && ahora <= 864e10 &&
+    dfHoy.format(ts * 1000) === dfHoy.format((ahora - 86400) * 1000) ? 'Ayer' : 'Hoy';
+}
+/**
  * La fecha aproximada de un bloque de la red (el ajuste, el bloque 1,000,000, el halving): nunca un día exacto mientras esté lejos, y el
  * porcentaje o el «adelantado/atrasado» no se dicen (se leerían como pronóstico). «en la próxima hora» (menos de 6 bloques), «en unas N
  * horas» (menos de 48 h), «en unos N días» (2 a 13), «en unas N semanas» (14 a 60 días), «aprox. mayo de 2027» (más de 60 días); «hoy»
- * el día que pasa (`faltan` 0). `ts` y `ahora`, en segundos.
+ * el día que pasa (`faltan` 0) o «ayer» si el nodo conserva el hito de anoche. `ts` y `ahora`, en segundos.
  * @param {number | null | undefined} ts
  * @param {number} ahora
  * @param {number} faltan
  * @returns {string}
  */
 export function fechaAprox(ts, ahora, faltan) {
-  if (faltan === 0) return 'hoy';
+  if (faltan === 0) return diaHitoRed(ts, ahora).toLowerCase();
   if (Number.isFinite(faltan) && faltan < 6) return 'en la próxima hora';
   const t = Number.isFinite(ts) && /** @type {number} */ (ts) > ahora ? /** @type {number} */ (ts) : ahora + Math.max(0, faltan) * 600;
   const h = (t - ahora) / 3600, d = h / 24;
@@ -3684,16 +3694,17 @@ export const textoUltimaHora = (/** @type {number} */ n) => (n ? `${entero(n)} $
 /** Una comisión (sat/vB) como texto: entera, o con un decimal si la trae. */
 export const textoComision = (/** @type {number} */ x) => (Number.isInteger(x) ? entero(x) : x.toLocaleString('en-US', { maximumFractionDigits: 1 }));
 /**
- * La línea del día raro de la tarjeta (solo ese día), en tres trozos: lo de antes, lo que va en negrita y lo de después.
- * @param {{ tipo: string, altura: number }} r
+ * La línea del día raro en tres trozos para destacar el bloque.
+ * @param {{ tipo: string, altura: number, ts?: number }} r
+ * @param {number} [ahora]
  * @returns {[string, string, string]}
  */
-export function lineaHoyRed(r) {
-  const b = `bloque ${entero(r.altura)}`;
-  if (r.tipo === 'millon') return ['Hoy la red llegó al ', b, '.'];
-  if (r.tipo === 'halving') return ['Hoy fue el halving (', b, ').'];
-  if (r.tipo === 'ajuste') return ['Hoy la red ajustó su dificultad (', b, ').'];
-  return ['Hoy la red pasó el ', b, '.'];
+export function lineaHoyRed(r, ahora) {
+  const b = `bloque ${entero(r.altura)}`, dia = diaHitoRed(r.ts, ahora);
+  if (r.tipo === 'millon') return [`${dia} la red llegó al `, b, '.'];
+  if (r.tipo === 'halving') return [`${dia} fue el halving (`, b, ').'];
+  if (r.tipo === 'ajuste') return [`${dia} la red ajustó su dificultad (`, b, ').'];
+  return [`${dia} la red pasó el `, b, '.'];
 }
 /**
  * Dos respuestas de `/api/red` en distintos procesos del servidor pueden traer alturas distintas: la que se enseña nunca va hacia atrás.
@@ -3735,25 +3746,51 @@ export function ecoAlAbrir(red) {
   return red?.estado === 'al-dia' && typeof t === 'number' && typeof a === 'number' && a - t >= 0 && a - t < 90;
 }
 /**
+ * @typedef {{tipo:string, altura:number, ts:number}} HitoDelNodo
+ * @typedef {{configurado?:boolean, estado?:string, bloque?:{altura:number}, ahora?:number, hoy?:HitoDelNodo[]}} RedConHitos
+ */
+/**
+ * Una sola lectura de los hitos válidos para Gráficos, la montaña, el farol, la
+ * tele y la plaza. Una hora adelantada se revisa con el siguiente dato del nodo.
+ * Como en `_raros_de_hoy`, el millón y el halving desde las 18 h pueden seguir
+ * en la respuesta al día siguiente, con su fecha original.
+ * @param {RedConHitos | null | undefined} red
+ * @returns {HitoDelNodo[]}
+ */
+export function hitosDeRed(red) {
+  if (!red?.configurado || red.estado !== 'al-dia' || !red.bloque || !Number.isSafeInteger(red.bloque.altura) ||
+      typeof red.ahora !== 'number' || !(red.ahora > 0 && red.ahora <= 864e10) || !Array.isArray(red.hoy) || !red.hoy.length) return [];
+  const dia = dfHoy.format(red.ahora * 1000);
+  /** @type {HitoDelNodo[]} */
+  const validos = [];
+  for (const b of red.hoy) {
+    if (!Number.isSafeInteger(b?.altura) || b.altura > red.bloque.altura || !b.tipo || tipoBloque(b.altura) !== b.tipo ||
+        !Number.isSafeInteger(b.ts) || b.ts <= 0 || b.ts > red.ahora) continue;
+    const fiesta = b.tipo === 'millon' || b.tipo === 'halving';
+    if (dfHoy.format(b.ts * 1000) !== dia &&
+        !(fiesta && b.ts + 21600 <= 864e10 && dfHoy.format((b.ts + 21600) * 1000) === dia)) continue;
+    if (!validos.some(e => e.altura === b.altura)) validos.push(b);
+  }
+  return validos.sort((a, b) => RAREZA_BLOQUE.indexOf(b.tipo) - RAREZA_BLOQUE.indexOf(a.tipo));
+}
+/**
  * Lo raro de la red que este aparato aún no vio hoy (de `/api/red`: `hoy`), lo más raro primero: el millón y el halving (la fiesta del
  * pueblo) y el múltiplo de 1,000 (dos toques y tres farolitos; solo de 5:00 a 22:00, el pueblo duerme). El ajuste no se ve al abrir (es
  * técnico: quien no estaba lo lee en la tarjeta). La marca, opaca: `red#<altura>`. null si no hay nada.
- * @param {{ hoy?: Array<{ tipo: string, altura: number }> } | null | undefined} red
+ * @param {RedConHitos | null | undefined} red
  * @param {string} vista las marcas del aparato (`libro.fiestas`)
  * @param {number} hora la hora del día (0–24)
  * @returns {{ tipo: 'millon' | 'halving' | 'mil', altura: number, marca: string } | null}
  */
 export function redPorVer(red, vista, hora) {
   const visto = (vista || '').split(' ');
-  const lista = (red?.hoy ?? []).filter((r) => ['millon', 'halving', 'mil'].includes(r.tipo) && Number.isInteger(r.altura) && !visto.includes(`red#${r.altura}`))
-    .filter((r) => r.tipo !== 'mil' || (hora >= 5 && hora < 22))
-    .sort((a, b) => RAREZA_BLOQUE.indexOf(b.tipo) - RAREZA_BLOQUE.indexOf(a.tipo));
-  const r = lista[0];
+  const r = hitosDeRed(red).find(b => b.tipo !== 'ajuste' && !visto.includes(`red#${b.altura}`) &&
+    (b.tipo !== 'mil' || (hora >= 5 && hora < 22)));
   return r ? { tipo: /** @type {'millon' | 'halving' | 'mil'} */ (r.tipo), altura: r.altura, marca: `red#${r.altura}` } : null;
 }
 /**
  * Si queda encendido el farol del hito por la red: el halving o el millón de hoy, ya vistos en este aparato.
- * @param {{ hoy?: Array<{ tipo: string, altura: number }> } | null | undefined} red
+ * @param {RedConHitos | null | undefined} red
  * @param {string} vista
  */
-export const farolDeLaRed = (red, vista) => (red?.hoy ?? []).some((r) => (r.tipo === 'halving' || r.tipo === 'millon') && (vista || '').split(' ').includes(`red#${r.altura}`));
+export const farolDeLaRed = (red, vista) => hitosDeRed(red).some((r) => (r.tipo === 'halving' || r.tipo === 'millon') && (vista || '').split(' ').includes(`red#${r.altura}`));

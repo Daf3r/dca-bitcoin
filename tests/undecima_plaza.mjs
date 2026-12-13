@@ -3,6 +3,18 @@ import {chromium} from 'playwright';
 import axe from 'axe-core';
 import {pagina,servidor} from './segunda_base.mjs';
 
+async function comprobarTarjeta(p) {
+  const datos=await p.locator('#hito-cel:not([hidden]) p').evaluate(t=>{
+    const titulo=t.querySelector('#hc-txt').getBoundingClientRect(), sello=t.querySelector('.fi-medalla').getBoundingClientRect();
+    const r=t.getBoundingClientRect();
+    return {posicion:getComputedStyle(t.parentElement).position,
+      cabe:t.scrollWidth<=t.clientWidth+1 && titulo.left>sello.right && r.left>=0 && r.right<=innerWidth+1,
+      visible:r.top>=document.querySelector('.saldo').getBoundingClientRect().bottom-1 &&
+        r.bottom<=document.querySelector('#pestanas').getBoundingClientRect().top+1};
+  });
+  assert.deepEqual(datos,{posicion:'fixed',cabe:true,visible:true},'la tarjeta completa se ve sobre la montaña');
+}
+
 const b=await chromium.launch(),s=await servidor('portafolio');
 try{
   for (const [width,hora,efectos] of [[390,12,'todos'],[1280,20,'todos'],[320,12,'ninguno']]){
@@ -52,6 +64,7 @@ try{
         await p.click('#cuenta-btn');await p.click('#dc-sistema-btn');
         await p.click('[data-previa="halving"]');
         await p.waitForSelector('#hito-cel .fi-medalla');
+        await comprobarTarjeta(p);
         await foto('halving-'+width);
         await p.waitForSelector('svg.fiesta-faroles.apaga');
         await p.waitForSelector('svg.fiesta-eclipse');
@@ -59,8 +72,19 @@ try{
         await p.keyboard.press('Escape');
         await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-fiesta-hito') && !document.querySelector('.fiesta-capa'));
         await p.click('#pestanas [data-pestana=graficos]');
-        await p.click('#red-ciclos summary');
+        await p.click('#red-ciclos > summary');
         await p.waitForFunction(()=>document.querySelector('#red-lista').textContent.includes('3.125 → 1.5625 BTC'));
+      }
+      if(width<=390){
+        await p.click('#cuenta-btn');await p.click('#dc-sistema-btn');
+        const vistas=await p.evaluate(()=>localStorage.getItem('libro.fiestas'));
+        await p.click('[data-previa="millon"]');
+        await p.waitForSelector('#hito-cel .fi-millon');
+        await comprobarTarjeta(p);
+        await foto('millon-'+width);
+        await p.keyboard.press('Escape');
+        await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-fiesta-hito') && !document.querySelector('.fiesta-capa'));
+        assert.equal(await p.evaluate(()=>localStorage.getItem('libro.fiestas')),vistas);
       }
       console.log('OK · Plaza',width,hora,efectos);
     }finally{await cerrar()}
