@@ -3,7 +3,7 @@ import { dibujarLaguna, luzSobreAgua } from './laguna.js';
 import { sitioFauna, visitaFauna } from './arte-fauna.js';
 import { montarSierra } from './motor.js';
 import { trazado, trenDeLaSierra } from './sierra.js';
-import { hoyISO, MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, satsEnAltitud, descripcionMontana, nombreHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
+import { hoyISO, MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, satsEnAltitud, descripcionMontana, nombreHito, nombreRefugio, refugioDeHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
 import { sinMovimiento, conAmbiente } from './movimiento.js';
 import { refugioBandera, volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, nubeDeLluvia, arcoiris, huellaClima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
@@ -2061,7 +2061,7 @@ function campamento(m, p, cima, i, lado, ec = 1, sol = 1) {
   // 112 · El bordado del pico se conserva en el farol de la cima anterior.
   if (!cima) dentro += '<use class="insignia" href="#i-cima-alcanzada" x="13" y="-34" width="19" height="22"/>';
   const brillo = cima ? `<ellipse class="brillo-cima" cx="2" cy="${f1(RELLANO_CIMA - 6 / ec - 12)}" rx="24" ry="15" fill="url(#m-luz)"/>` : '';
-  return `<g class="campo${cima ? ' es-cima' : ''}" data-m="${m}" transform="translate(${f1(p.x)} ${f1(p.y)})${ec !== 1 || lado < 0 ? ` scale(${lado*ec} ${ec})` : ''}">${brillo}${dentro}</g>`;
+  return `<g class="campo${cima ? ' es-cima' : ''}" data-m="${m}" data-refugio="${refugioDeHito(m)}" transform="translate(${f1(p.x)} ${f1(p.y)})${ec !== 1 || lado < 0 ? ` scale(${lado*ec} ${ec})` : ''}">${brillo}${dentro}</g>`;
 }
 
 /**
@@ -2378,9 +2378,10 @@ function banderas(host, campos, W, H) {
     b.type = 'button';
     b.className = 'm-bandera';
     b.dataset.m = String(m);
+    b.dataset.refugio = refugioDeHito(m);
     b.setAttribute('aria-expanded', 'false');
     b.setAttribute('aria-controls', 'm-tarjeta');
-    b.setAttribute('aria-label', `${t.titulo}. ${t.texto}`);
+    b.setAttribute('aria-label', `${t.titulo}. ${nombreRefugio(b.dataset.refugio)}. ${t.texto}`);
     const e = estado.ec || 1;
     b.style.left = `${f1(Math.min(Math.max(p.x + (cima ? 3 : DH * lado) * e - TOQUE / 2, 0), W - TOQUE))}px`;
     b.style.top = `${f1(Math.min(Math.max(p.y - TOQUE / 2 - (cima ? 5 : 11) * e, 0), H - TOQUE))}px`;
@@ -2422,7 +2423,7 @@ function prepararTarjeta(tarjeta,caja) {
   <b id="m-tarjeta-t"></b><p id="m-tarjeta-p"></p>
   <button type="button" id="m-interior" aria-haspopup="dialog">
     <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 12 12 3l10 9M5 10v11h14V10M10 21v-8h4v8"/></svg>
-    Entrar al refugio
+    <span></span>
   </button>
   <button type="button" id="m-revivir" hidden><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 2 16 9 4 16Z"/></svg>Revivir la llegada</button>
   <p class="m-mensaje" id="m-mensaje" hidden></p><small class="m-mensaje-nota" id="m-mensaje-nota" hidden></small><button type="button" class="m-firmas" id="m-firmas" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-libro"/></svg><span class="m-firmas-t"><span class="m-firmas-k">Libro de cumbre</span><span class="m-firmas-r" id="m-firmas-r"></span></span></button><button type="button" class="m-tarjeta-escribir" id="m-escribir" hidden></button>`;
@@ -2463,6 +2464,9 @@ function abrirTarjeta(m) {
   if (!campo || !tarjeta) return;
   if (!tarjeta.firstElementChild) prepararTarjeta(tarjeta,caja);
   const t = detalleCampamento(m, sats, fechas[m] ?? null, campo.cima);
+  const refugio = refugioDeHito(m);
+  tarjeta.dataset.refugio = refugio;
+  tarjeta.querySelector('#m-interior span').textContent = 'Visitar ' + nombreRefugio(refugio).toLowerCase();
   tarjeta.querySelector('#m-tarjeta-t').textContent = t.titulo;
   tarjeta.querySelector('#m-tarjeta-p').textContent = t.texto;
   tarjeta.dataset.estado = t.alcanzado ? 'alcanzado' : fechas[m] ? 'regreso' : 'futuro';

@@ -1,11 +1,12 @@
 // Campamentos 78 y 83. El mismo valle en una franja de 80–110 px.
 // El fondo llena la tarjeta, la familia y el albergue conservan su escala.
+import { refugioDeHito } from './lib.js';
 import { campistas } from './arte-osos-poses.js';
 
 // Un almácigo de cuatro días. La fecha del cielo sigue al almanaque del libro.
 // Alternar lector y corredor entre floraciones deja ver ambos sin cambiar de etapa.
 export function paradaTramo(desde, hechas, cielo, lluvia, fiesta = '', fecha = '') {
-  const refugio = desde < 1e6 ? 'cabana' : desde < 1e7 ? 'mirador' : 'observatorio';
+  const refugio = refugioDeHito(desde);
   if (cielo === 'noche') return { refugio, actividad: 'fogata' };
   if (cielo === 'amanecer') return { refugio, actividad: 'cafe' };
   if (lluvia) return { refugio, actividad: 'lluvia' };

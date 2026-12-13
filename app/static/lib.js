@@ -98,6 +98,17 @@ export const metaSiguiente = (sats) => {
 const num = (n) => (Number.isInteger(n) ? entero(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, ''));
 export const nombreHito = (m) => (m >= 1e8 ? `${num(m / 1e8)} BTC` : m >= 1e6 ? `${num(m / 1e6)}M` : `${num(m / 1e3)}k`);
 
+// 237 · El mapa muestra tres o cuatro banderas y las va desplazando al
+// subir de década. El lugar pertenece a la cota, aunque cambie de posición.
+const REFUGIOS = [
+  [1e7, 'observatorio', 'El observatorio'],
+  [1e6, 'mirador', 'El mirador del lago'],
+  [0, 'cabana', 'La cabaña del bosque'],
+];
+const TITULOS_REFUGIO = Object.fromEntries(REFUGIOS.map(([,id,titulo])=>[id,titulo]));
+export const refugioDeHito = m => REFUGIOS.find(([base])=>m>=base)?.[1] ?? 'cabana';
+export const nombreRefugio = id => TITULOS_REFUGIO[id];
+
 /**
  * Lo que dice la tarjeta al tocar la bandera de un campamento (idea 72): alcanzado (con su fecha, si se conoce)
  * o cuánto falta. `cima` es la meta de la montaña. Solo informa.

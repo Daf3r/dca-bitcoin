@@ -122,6 +122,24 @@ const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
 eq(metaSiguiente(36578), 1e5, 'meta con una compra');
 eq(metaSiguiente(1e5), 1e6, 'al cruzar 100k la meta pasa a 1M');
 // Cimas progresivas: la cumbre es la siguiente potencia de 10, no siempre 1 BTC.
+// 237 · El mismo lugar antes y después de mover el límite del mapa.
+// Ningún índice de pantalla participa en la elección de la casa.
+{
+  const { refugioDeHito, nombreRefugio } = await import('../app/static/lib.js');
+  const { paradaTramo } = await import('../app/static/arte-refugio.js');
+  for(const [meta,lugar] of [[1e5,'cabana'],[1e6,'mirador'],[1e7,'observatorio']]) {
+    eq(refugioDeHito(meta),lugar,`237 · lugar de ${meta}`);
+    ok(nombreRefugio(lugar).length>5,`237 · nombre al entrar en ${lugar}`);
+    for(const inicio of [meta, (meta*3)/2,meta*10-1]){
+      eq(paradaTramo(inicio,1,'dia',false).refugio,lugar,`237 · la parada en ${inicio} conserva su casa`);
+    }
+    for(const ancho of [3,4])for(const sats of [meta-1,meta,meta*100]){
+      const paradas=escalaMontana(sats,ancho).campos;
+      if(paradas.includes(meta))eq(paradas.map(refugioDeHito)[paradas.indexOf(meta)],lugar,`237 · ${meta} con ${ancho} paradas a ${sats}`);
+    }
+  }
+}
+
 eq([escalaMontana(36578).cima, escalaMontana(36578).campos], [1e5, [1e5]], 'con 36,578 sats la cima es 100k');
 eq(escalaMontana(36578, 3).campos, [1e5], 'con 36,578 sats en móvil: solo la cima');
 eq([escalaMontana(1_058_553, 3).cima, escalaMontana(1_058_553, 3).campos], [1e7, [1e5, 1e6, 1e7]], '1M: la cima es 10M y se ven los campamentos de abajo');

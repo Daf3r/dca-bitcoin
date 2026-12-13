@@ -1,14 +1,14 @@
 // 164 y 186 · Cada refugio tiene una ventana a la misma hora para ambas
 // fechas. La visita solo cambia el contenido del diálogo, nunca el reloj.
 import { $ } from './estado.js';
-import { fechaLarga, hoyISO, nombreHito } from './lib.js';
+import { fechaLarga, hoyISO, nombreHito, nombreRefugio, refugioDeHito } from './lib.js';
 import { paisajeDeFecha } from './sala.js';
 import { pose } from './arte-osos-poses.js';
 
 const refugios = {
-  cabana: {titulo:'La cabaña del bosque', hora: 7, guia:'lee', detalle:'Un oso lee junto a la chimenea.'},
-  mirador: {titulo:'El mirador del lago', hora: 17.5, guia:'mochila', detalle:'Un oso con mochila descansa junto a las plantas.'},
-  observatorio: {titulo:'El observatorio', hora: 21, guia:'sobre', detalle:'Un oso con una carta espera junto al telescopio.'},
+  cabana: {hora: 7, guia:'lee', detalle:'Un oso lee junto a la chimenea.'},
+  mirador: {hora: 17.5, guia:'mochila', detalle:'Un oso con mochila descansa junto a las plantas.'},
+  observatorio: {hora: 21, guia:'sobre', detalle:'Un oso con una carta espera junto al telescopio.'},
 };
 const casa = $('d-refugio');
 let entrada;
@@ -106,11 +106,11 @@ function mirar(primera) {
   $('rf-lamina').setAttribute('aria-label', `${info.detalle} Al fondo, el lago en época ${epoca}.`);
 }
 document.addEventListener('libro:refugio', ({ detail:{m,fecha} }) => {
-  const tipo = m < 1e6 ? 'cabana' : m < 1e7 ? 'mirador' : 'observatorio';
+  const tipo = refugioDeHito(m);
   entrada = { tipo, fecha };
   casa.dataset.estancia = tipo;
   $('rf-cota').textContent = `Campamento · ${nombreHito(m)}${m < 1e8 ? ' sats' : ''}`;
-  $('rf-t').textContent = refugios[tipo].titulo;
+  $('rf-t').textContent = nombreRefugio(tipo);
   $('rf-lamina').innerHTML = interior(tipo);
   $('rf-dias').hidden = !fecha || fecha === hoyISO();
   mirar(false);
