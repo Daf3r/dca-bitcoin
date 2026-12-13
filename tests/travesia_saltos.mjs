@@ -123,6 +123,31 @@ try{
         assert.equal(await volver.isVisible(),false);
         assert.ok(await p.locator('#lienzo').isVisible());
       }
+      // Probar el rebote entre extremos aunque el navegador salte
+      // directamente al cuadro final en una máquina con mucha carga.
+      if(!junto){
+        const rebote=await p.evaluate(()=>{
+          const nav=document.querySelector('#pestanas');
+          const entrar=id=>nav.querySelector('[data-pestana="'+id+'"]').click();
+          const ancho=()=>document.documentElement.scrollWidth-innerWidth;
+          entrar('resumen');
+          for(const a of nav.getAnimations({subtree:true}))a.finish();
+          nav.getBoundingClientRect();
+          entrar('movimientos');
+          const marcas=nav.getAnimations({subtree:true}).filter(a=>a.transitionProperty==='transform');
+          if(!marcas.some(a=>a.effect.pseudoElement==='::before'))throw new Error('Sin indicador animado');
+          let exceso=0;
+          for(const t of [0,.2,.3,.35,.4,.5,.62,.7,.8,.9,1]){
+            for(const a of marcas){a.pause();a.currentTime=t*a.effect.getTiming().duration}
+            exceso=Math.max(exceso,ancho());
+          }
+          for(const a of marcas)a.finish();
+          entrar('resumen');
+          return exceso;
+        });
+        assert.ok(rebote<=1,'El indicador desplaza la página '+rebote+' px a '+width+' px');
+        await p.waitForFunction(()=>!document.querySelector('#principal[data-entra]'));
+      }
       console.log('OK · Atajos',width);
     }finally{await cerrar();}
   }

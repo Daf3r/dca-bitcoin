@@ -144,8 +144,9 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   const piezas = [];
   // Cada pieza ocupa [xa, xb]: se busca, desde el cursor, el primer sitio donde cabe (o se encoge hasta un 70 %).
   let cursor = x0;
-  const colocar = (anchoU, altoU, extra = {}) => {
-    for (const s of [1, 0.86, 0.72]) {
+  const colocar = (anchoU, altoU, extra = {}, maximo = 1) => {
+    for (const s of [maximo, 0.86, 0.72]) {
+      if (s > maximo) continue;
       for (let x = cursor; x + anchoU * u * s <= xMax; x += 3) {
         if (cabe(x, x + anchoU * u * s, altoU * u * s)) { cursor = x + anchoU * u * s; return { x, s, ...extra }; }
       }
@@ -153,7 +154,10 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
     return null;
   };
   // El ancho incluye la nave lateral. El kiosco empieza después del último contrafuerte.
-  const iglesia = colocar(ANCHO_IGLESIA, ALTO_IGLESIA, { tipo: 'iglesia' });
+  // En una franja de valle baja, incluso la punta de la cruz queda
+  // bajo el inicio del recorrido. En escritorio el pueblo está al lado.
+  const altoTorre = esc ? 1 : Math.max(.72,Math.min(1,(yg-by-3)/(37*u)));
+  const iglesia = colocar(ANCHO_IGLESIA, ALTO_IGLESIA, { tipo: 'iglesia' }, altoTorre);
   if (iglesia) piezas.push(iglesia);
   // La plaza: un hueco de 26 unidades (el pino de Navidad y, en otras fechas, su árbol), con los faroles en sus esquinas.
   // (50) Antes del núcleo, el sitio del kiosko (con la ceiba detrás): la plaza mide el núcleo más ese sitio.
@@ -197,8 +201,20 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   // terraza y el sendero deja sitio encima.
   let maqui = null;
   if (atras.length) {
-    const r = 5.2 * u, fin = Math.max(...atras.map((a) => a.x + (CASAS[a.i][0] + CASAS[a.i][2] * 0.62) * u * a.s)), xm = Math.min(fin + 5 * u, xMax - r * 0.6); // donde no cabe después de la fila, se arrima a su última casa
-    if (xm >= fin - r * 0.2 && yAtras - 2.2 * r >= limite(xm - r, xm + r)) maqui = { x: xm, y: yAtras + 0.9 * u, r };
+    const borde = a => a.x + (CASAS[a.i][0] + CASAS[a.i][2] * .62) * u * a.s;
+    const espacio = (x,r) => yAtras - 2.2 * r >= limite(x-r,x+r);
+    const radio = 5.2*u, fin = borde(atras.at(-1)), xm = Math.min(fin+5*u,xMax-radio*.6);
+    if (xm >= fin - radio*.2 && espacio(xm,radio)) {
+      maqui = {x:xm, y:yAtras+.9*u, r:radio};
+    } else {
+      // Al dejar libre el kiosco, a veces la fila llega hasta el lago.
+      // Usar el hueco mayor entre dos tejados. Reservamos el borde de
+      // las facetas y volvemos a comprobar el sendero a esa altura.
+      for (let i=1;i<atras.length;i++) {
+        const a=borde(atras[i-1]), b=atras[i].x, r=Math.min(radio,(b-a)*.44), x=(a+b)/2;
+        if (r>=3.4*u && r>(maqui?.r??0) && espacio(x,r)) maqui={x,y:yAtras+.9*u,r};
+      }
+    }
   }
   // Los niños de la plaza (de octubre a noviembre sostienen el hilo de las piscuchas).
   // (Campamento 35) Entre la esquina del perro y las gallinas (a 0.78 del ancho de la plaza): nadie encima de ellos.

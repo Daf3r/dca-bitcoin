@@ -3057,7 +3057,11 @@ html[data-tema="claro"] .pestanas button::after { background: var(--naranja-txt)
     transform: translate(calc(var(--ix) * (100% + var(--pe-gap))), calc(var(--iy) * (100% + var(--pe-gap))));
   }
   .pestanas button[aria-current="true"] { background: none; box-shadow: none; }
-  html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas::before { transition: transform 0.42s var(--resorte, ease-out); }
+  /* De Resumen a Movimientos el indicador recorre hasta tres columnas.
+     El resorte de los iconos lo sacaba de la barra en pantallas anchas. */
+  html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas::before {
+    transition: transform .42s cubic-bezier(.22,.72,.32,1.052);
+  }
   /* 2 × 2: dos filas; historia y movimientos van abajo. */
   @media (max-width: 359px) {
     .pestanas::before { height: calc((100% - 2 * var(--pe-pad) - var(--pe-gap)) / 2); }
@@ -4949,9 +4953,9 @@ html[data-cielo="noche"] .v-charco-c { fill-opacity: 0.26; }
 .ns-glow { stroke: #ffcb78; stroke-width: 10; display: none; }
 html:is([data-cielo="noche"], [data-cielo="atardecer"]) .ns-glow { display: inline; stroke-opacity: 0.2; }
 html:not([data-cielo="noche"]) .ns-on { stroke-width: 3; }
-/* La corona de «Tú»: un aro de foquitos alrededor del punto (tres colores a destiempo). */
+/* Un giro para los tres colores. Los desfases del trazo equivalen a los antiguos retardos de 10 y 20 grados. */
 .yo-nav { fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-dasharray: 0 6.7; }
-.yo-nav-0 { stroke: #ffd76e; } .yo-nav-1 { stroke: #ff6f62; stroke-dashoffset: -2.23; } .yo-nav-2 { stroke: #86eaa0; stroke-dashoffset: -4.46; }
+.yo-nav-0 { stroke: #ffd76e; } .yo-nav-1 { stroke: #ff6f62; stroke-dashoffset: -4.46; } .yo-nav-2 { stroke: #86eaa0; stroke-dashoffset: -2.23; }
 /* La corona de cada hito y de la meta. */
 .nh-corona { fill: none; stroke: #2f7d45; stroke-width: 1.15; }
 html[data-cielo="noche"] .nh-corona { stroke: #3c9a58; }
@@ -4965,7 +4969,6 @@ html:not([data-cielo="noche"]):not([data-cielo="atardecer"]) .nb-foco { stroke-o
 .yo-nav { transform-box: fill-box; transform-origin: center; }
 @keyframes nav-gira { to { transform: rotate(90deg); } }
 html[data-efectos="todos"] .yo-nav { animation: nav-gira 9s linear infinite; }
-html[data-efectos="todos"] .yo-nav-1 { animation-delay: -1s; } html[data-efectos="todos"] .yo-nav-2 { animation-delay: -2s; }
 @media (max-width: 899px) {
   html[data-efectos="todos"] .yo-nav { animation-timing-function: steps(36); }
 }
@@ -5626,7 +5629,7 @@ html[data-tv] :is(.estrella, .lago-reflejo, .pp-bandera) { animation: none !impo
 /* A distancia, un movimiento para cada conjunto de luces y un primer
    plano de brisa. Se conservan el tren con su vapor, la corriente,
    el sendero, la familia y las acciones del director. */
-html[data-tv] #montana :is(.aurora-cinta, .yo-nav, .v-pf-0, .v-pf-1,
+html[data-tv] #montana :is(.aurora-cinta, .v-pf-0, .v-pf-1,
     .v-pp-zacate, .v-pp-zacate-l, .brisa-0, .brisa-2, .brisa-hojas path, .v-fronda-sol,
     .cuerno-destello, .collado-vapor, .vapor + .vapor, .niebla-b, .sombra-viajera) { animation: none !important; }
 html[data-tv][data-efectos="todos"][data-cielo="noche"] .aurora {
@@ -6485,6 +6488,9 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-suelta
    - La lista de movimientos: la fila bajo el puntero se marca con un velo (se entiende que se puede tocar).
    ============================================================================================================================ */
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) :is(.secundario, .guardar, .dh-vistas button) { transition: transform 0.11s ease-out, background-color 0.18s ease-out, box-shadow 0.18s ease-out; }
+/* La acción deja de ser una pista al completar la hoja. La tinta
+   oscura necesita el fondo naranja desde el primer fotograma. */
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) #guardar { transition-property:transform, box-shadow; }
 :is(.secundario, .guardar, .dh-vistas button):active { transform: scale(0.97); }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .secundario.sigue::after { transition: translate 0.18s ease-out; }
 @media (hover: hover) and (pointer: fine) {

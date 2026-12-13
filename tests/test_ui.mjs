@@ -3886,6 +3886,12 @@ try {
       ok(!sn.visible && sn.d === '', '16A reloj de sol: de noche no hay sombra');
       // ---- El lago guarda lo vendido: una monedita por venta (hasta 5)
       eq(await n22.p.locator('.lago-moneda').count(), 5, '16A lago: mil tiene ventas de sobra: cinco monedas');
+      const discos=await n22.p.locator('#montana .lago-moneda').evaluateAll(ms=>({
+        unMolde:document.querySelectorAll('#montana .lm-disco').length,
+        distintos:new Set(ms.map(e=>e.getBoundingClientRect().x)).size,
+        visibles:ms.every(e=>e.getBoundingClientRect().width>5 && e.getBoundingClientRect().height>2)
+      }));
+      eq(discos,{unMolde:1,distintos:5,visibles:true},'16A · cinco posiciones independientes con un único molde del disco');
       await n22.ctx.close();
       // ---- «Tú» fantasma en la hoja
       const h = await entrar(navegador, sMil, ADMIN, { hora: 15 }, con('2026-08-20')); await cerrar(h.p);
@@ -6705,6 +6711,10 @@ try {
       t = await entrar(navegador, srv, ADMIN, { hora: 21 }, conDia('2026-12-24', { 'libro.efectos': 'todos' })); await cerrar(t.p);
       e = await escena(t.p);
       const nsAnim = await t.p.evaluate(() => getComputedStyle(document.querySelector('#montana .ns-on')).animationName);
+      const giro = await t.p.locator('#montana .yo-guirnalda').evaluate(g=>[
+        g.querySelectorAll('circle').length, g.getAnimations({subtree:true}).filter(a=>a.animationName==='nav-gira').length
+      ]);
+      eq(giro,[3,1],'22C Navidad · los tres colores del aro comparten el giro');
       ok(e.anilloAnim === 'nav-gira' && nsAnim === 'none', `22C Navidad con «todos»: la corona de «Tú» gira y las luminarias del sendero no se animan (${e.anilloAnim}, ${nsAnim})`);
       // El 7 de enero ya no queda nada de Navidad; el 3 de enero, todavía sí.
       await t.p.evaluate(() => { localStorage.setItem('libro.dia', '2027-01-07'); window.libroCielo.aplicar(); });

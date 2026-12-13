@@ -71,13 +71,27 @@ try{
       await p.fill('#h-usd','0.00');
       assert.ok(await p.isDisabled('#guardar'));
       assert.match(await p.innerText('#guardar'),/dólares/);
-      await p.fill('#h-usd','24.82');
+      // La tinta y el fondo de «Guardar» cambian al mismo tiempo al
+      // pasar de una pista a una acción. Medir desde el primer fotograma.
+      await p.evaluate(axe.source);
+      const primerPlano=await p.locator('#h-usd').evaluate(async input=>{
+        const b=document.querySelector('#guardar');
+        for(const a of b.getAnimations())a.finish();
+        b.getBoundingClientRect();
+        input.value='24.82';
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+        const mov=b.getAnimations();
+        for(const a of mov){a.pause();a.currentTime=0}
+        const r=await axe.run(b,{runOnly:{type:'rule',values:['color-contrast']}});
+        for(const a of mov)a.finish();
+        return [b.disabled,...r.violations.map(v=>v.nodes[0]?.any[0]?.data?.contrastRatio)];
+      });
+      assert.deepEqual(primerPlano,[false],'Guardar recién activo · '+width+' '+JSON.stringify(primerPlano));
       assert.equal(await p.getAttribute('#h-sats','data-estimado'),'');
       assert.match(await p.innerText('#h-recibo'),/24.82/);
       await p.locator('#h-sats').focus();
       await p.locator('.hoja-panel').evaluate(el=>el.scrollTop=0);
       await foto('hoja-importe-'+width);
-      await p.evaluate(axe.source);
       const fallos=await p.evaluate(async()=> (await axe.run('#hoja',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes[0]?.target]));
       assert.deepEqual(fallos,[]);
       assert.ok(await p.locator('.hoja-panel').evaluate(el=>el.scrollWidth<=el.clientWidth+1));

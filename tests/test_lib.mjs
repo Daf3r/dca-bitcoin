@@ -4009,6 +4009,19 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   const A = await import('../app/static/arte-valle.js');
   const V = await import('../app/static/arte-vecinos.js');
   const nodos = (t) => (t.match(/<(?!\/)[a-zA-Z]/g) || []).length;
+  // 232 · La cuarta casa llega casi hasta el borde del lago.
+  // La copa cabe entre las dos últimas sin invadir la calle ni el sendero.
+  for (const sol of [-1,1]) {
+    const t = P.sitiosPueblo({ W:390,H:764,forma:'tel',by:600,bx:55,techo:252,sol,
+      pts:[[55,560],[232,477],[120,398],[242,310]], lago:{cx:312,cy:598,rx:62.4,ry:12} });
+    const a=t.maqui;
+    ok(t.atras.length===4 && a && a.x-a.r>t.atras.at(-2).x && a.x+a.r<t.atras.at(-1).x
+      && P.pueblo(t).includes('class="copa v-maqui"'), '232 · el maquilishuat conserva su terraza en 390 px, sol '+sol);
+    const baja=P.sitiosPueblo({W:390,H:664,forma:'tel',by:560,bx:55,techo:252,sol,
+      pts:[[55,560],[232,477],[120,398],[242,310]],lago:{cx:312,cy:598,rx:62.4,ry:12}});
+    const torre=P.cajaIglesia(baja.iglesia.x,baja.iglesia.s,baja.u,baja.yg,sol);
+    ok(torre.y0>=563 && baja.maqui,'232 · ni la cruz alcanza el arranque del sendero, sol '+sol);
+  }
   const FORMAS50 = [
     { W: 390, H: 764, forma: 'tel', by: 600, bx: 55, pts: [[55, 600], [232, 540], [120, 470], [242, 327]], lago: { cx: 320, cy: 680, rx: 62, ry: 12 }, techo: 270 },
     { W: 768, H: 944, forma: 'tab', by: 780, bx: 150, pts: [[150, 780], [460, 700], [330, 620], [520, 300]], lago: null, techo: 300 },
