@@ -9218,13 +9218,13 @@ html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87c
   html[data-efectos="todos"] #d-pueblo[open] .pu-pan[data-reparto="reparto"] .pu-bici { animation: pu-camino 6s ease-in-out both; }
   html[data-efectos="todos"] #d-pueblo[open] .pu-entrega { animation: pu-reparto 2.2s ease-out both; }
   html[data-efectos="todos"] #d-pueblo[open] .pu-canasta { animation: pu-dejar 2.9s ease-out both; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-vagon { animation: pu-estacion 1.3s ease-out both; }
+  html[data-efectos="todos"] #d-pueblo[open] .pu-vagon { animation: pu-estacion 4.8s cubic-bezier(.16,.35,.28,1) both; }
   html[data-efectos="todos"] #d-pueblo[open] .pu-alero { animation: pu-escampa 2.2s .8s ease-in-out both; }
 }
 @keyframes pu-camino { 0%,13% { translate:0 0; } 55% { translate:95px 9px; } 100% { translate:196px 0; } }
 @keyframes pu-dejar { 0%,70% { translate:-14px -10px; opacity:0; } 100% { translate:0 0; opacity:1; } }
 @keyframes pu-reparto { from { translate:-108px 12px; } to { translate:0 0; } }
-@keyframes pu-estacion { from { translate:-155px 0; } to { translate:0 0; } }
+@keyframes pu-estacion { from { translate:-298px 0; } to { translate:0 0; } }
 @keyframes pu-escampa { 0% { translate:-46px 0; } 50% { translate:-23px 7px; } 100% { translate:0 0; } }
 
 /* 97 · Un vuelo sustituye al anillo. Las dos siluetas nadan en un
@@ -10798,7 +10798,21 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
   to { opacity:0; transform:translateY(-12px) scale(1.05) }
 }
 
-/* 209 · Las luces de la plaza solo viven dentro del paseo. */
+/* 215 · La torre, el rosetón y los faroles comparten el turno de la
+   montaña. La elección manual afecta solo a la plaza y no cambia la hora. */
+#montana[data-plaza="si"] .v-pueblo .v-farol-luz { display:inline; stroke:#ffdc7e; }
+#montana[data-plaza="si"] .v-pueblo :is(.v-ig-ventana,.v-ig-hueco,.v-ig-campana) { fill:#ffe18b; }
+#montana[data-plaza="no"] .v-pueblo .v-farol-luz { display:none; }
+#montana[data-plaza="no"] .v-pueblo :is(.v-ig-ventana,.v-ig-hueco,.v-farol-lampara) { fill:#302b32; }
+#pu-paisaje:is([data-alumbrado="ninguna"],[data-alumbrado="templo"],[data-alumbrado="horno"]) .pu-farol { display:none; }
+#pu-paisaje:is([data-alumbrado="ninguna"],[data-alumbrado="templo"],[data-alumbrado="horno"]) .pu-lampara,
+#pu-paisaje[data-luces="no"] .pu-roseton { fill:#24465a; }
+#pu-paisaje:is([data-alumbrado="iglesia"],[data-alumbrado="faroles"],[data-alumbrado="todas"]) .pu-farol { display:inline; }
+#pu-paisaje:is([data-alumbrado="iglesia"],[data-alumbrado="faroles"],[data-alumbrado="todas"]) .pu-lampara,
+#pu-paisaje[data-luces="si"] .pu-roseton { fill:#ffe099; }
+html #pu-paisaje[data-alumbrado]:not([data-alumbrado="todas"]) { --pu-ventana:#24465a; }
+html #pu-paisaje[data-alumbrado="todas"] { --pu-ventana:#ffdf80; }
+/* 209 · Encender desde la torre. */
 #pu-luces {
   position:absolute; left:33.5%; top:29.13%; transform:translate(-50%,-50%); width:max(44px,9%); aspect-ratio:1;
   border:none; border-radius:50%; padding:0; cursor:pointer; background:transparent; touch-action:manipulation;
@@ -10806,7 +10820,6 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
 #pu-luces:focus-visible { outline:3px solid #112937; box-shadow:0 0 0 6px #fff5bb; }
 #pu-paisaje[data-luces="no"] .pu-guirnalda { display:none; }
 #pu-paisaje[data-luces="si"] .pu-campana { fill:#fff2ac; }
-#pu-paisaje[data-luces="si"] { --pu-ventana:#ffdf80; }
 @media(prefers-reduced-motion:no-preference) {
   html[data-efectos="todos"] #d-pueblo[open] .pu-barquito { animation:pu-navega 6.4s ease-in-out -2s infinite; }
   html[data-efectos="todos"] #d-pueblo[open] .pu-ondas { animation:pu-rizos 3.1s ease-in-out infinite alternate; }
