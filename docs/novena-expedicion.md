@@ -19,7 +19,7 @@ La rama `rediseno/novena-expedicion` parte de la [octava expedición](octava-exp
 | 189 | Hecho | Reflejar metas alcanzadas en el camino. Distinguir el progreso actual del recuerdo de una llegada. |
 | 153 | Hecho | Cambiar la luz del lago con el mando desde el álbum, volver al mismo punto y conservar el reloj real. |
 | 163 | Hecho | Recorrer la constelación elegida en la tele sin cifras. Comprobar ampliación, pausa, salida y descarte del trazo. |
-| 192 | Pendiente | Paseo automático de TV con pausa y salida manual. Sin importes, sonidos imprevistos ni relojes duplicados. |
+| 192 | Hecho | Paseo automático de TV con pausa y salida manual. Sin importes, sonidos imprevistos ni relojes duplicados. |
 | 183 | Hecho | Distinguir motores de inicio y fin, separar pausas del valle y del resto, comparar a igual cadencia. |
 | 151 | En equipo | Contrastar los picos de pintura de Historia en GPU física, con las siete vistas y sus animaciones. |
 | 152 | En equipo | Medir en Android de poca memoria el coste de reconstruir la tabla, el regreso del foco y las recargas. |
@@ -116,6 +116,14 @@ En el álbum, al llegar al **Mirador del lago**, pulsa ↑ y acepta **Cambiar lu
 Desde **Historia → Constelación → Dibujar una constelación**, une varias estrellas y pulsa **Ver en TV**. La proyección ocupa la pantalla del navegador actual. El mando usa ← y → para recorrer el trazo, ↑ y ↓ para acercar y alejar e Intro sobre el control central para pausar. Escape regresa al taller. Cerrar el taller descarta el dibujo.
 
 La proyección recibe solo los puntos elegidos con el mismo brillo. Se sigue viendo la forma y cuántos puntos tiene. No se transmite a otro dispositivo. La vista y su temporizador se retiran al salir. `node tests/novena_cielo.mjs` comprueba el trazo exacto, el aumento, la pausa, los controles, el foco y el descarte a 320, 844 y 1280 px.
+
+### 192 · Paseo del valle y horizonte de Doomsday
+
+En **TV → Álbum**, lleva el foco a **Paseo** con ↓ y pulsa Intro. Verás cuatro luces del lago y el cierre del kiosco. Si has activado Doomsday en el valle, hay una sexta lámina panorámica con la torre Baxter, el castillo de Latveria y el puente de los faroles. La flecha izquierda desde el amanecer lleva directo al final. Una vuelta completa vuelve al amanecer.
+
+El paseo se carga al pedirlo y sustituye el avance del álbum. Cambia de lámina cada doce segundos. Con movimiento reducido empieza en pausa. La pantalla se puede detener, recorrer a mano y cerrar con Escape. La llegada de una compra durante la proyección conserva el paseo y silencia la celebración. Al salir de una página que ya ha cambiado, se vuelve al mirador para evitar mostrar el dato anterior. Fuera del paseo, el álbum normal sí puede contener cifras.
+
+`node tests/novena_sala.mjs` contrasta cinco y seis láminas, adelanta el reloj de prueba y simula una actualización en pausa a 1280 y 1920 px. `node tests/quinta_sala.mjs` recorre las seis obras del álbum y comprueba el acceso con flechas y el modo discreto.
 
 ## Ideas para la siguiente salida
 

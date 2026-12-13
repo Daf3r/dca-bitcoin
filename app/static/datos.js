@@ -5,7 +5,7 @@ import { actualizarGraficos } from './mercado.js';
 import { pintar, pintarEntrada, pintarLinea, pintarPrecio } from './pintar.js';
 import { entradaTarjetas } from './entrada.js';
 import { pintarCaida } from './reportes.js';
-import { enTV, fiestaTV, teleDormida } from './tv.js';
+import { enTV, fiestaTV, teleEnSilencio } from './tv.js';
 import { actualizarFirmas, ponerAnimo } from './montana.js';
 import { animoDelValle, hoyISO } from './lib.js';
 import { revisarFiesta } from './celebracion.js';
@@ -51,19 +51,19 @@ export async function actualizarSuave({ regreso = false } = {}) {
     }
     // Una compra nueva con la tele a la vista (idea 5): se celebra entera, como al anotarla.
     const antesSats = R.sats;
-    const conocidas = enTV() && !teleDormida() ? new Set(S.compras.map(x => x.id)) : null;
+    const conocidas = enTV() && !teleEnSilencio() ? new Set(S.compras.map(x => x.id)) : null;
     const nuevas = conocidas ? compras.filter(c => c.tipo === 'compra' && !conocidas.has(c.id)) : [];
     S.compras = compras;
     S.traslados = traslados;
     S.wallets = wallets;
     S.mensajes = mensajes;
     S.capsulas = capsulas;
-    if (enTV() && nuevas.length && !teleDormida()) { // (dormida, la tele no hace fiesta: al despertar ya está al día)
+    if (enTV() && nuevas.length && !teleEnSilencio()) { // (dormida, la tele no hace fiesta: al despertar ya está al día)
       const delta = nuevas.reduce((a, c) => a + c.sats, 0);
       pintar({ montana: true, desde: antesSats, festejo: { antes: antesSats, delta } });
       fiestaTV(antesSats, R.sats, delta);
       revisarFiesta(MS_SUBIDA); // (59) y la fiesta del hito, cuando la montaña llega
-    } else { pintar({ montana: true }); if (!(enTV() && teleDormida())) revisarFiesta(); }
+    } else { pintar({ montana: true }); if (!(enTV() && teleEnSilencio())) revisarFiesta(); }
   } catch { /* en silencio */ }
 }
 
@@ -107,7 +107,7 @@ export async function cargarCompras() {
   else pintar({ montana: true });
   if (primeraVez) { entradaTarjetas(); cargarHistorico(); }
   // (59) La fiesta de hoy que este aparato no vio (la familia al abrir): cuando «Tú» termina de subir (2.4 s al abrir).
-  if (!S.errorCarga && !(enTV() && teleDormida())) revisarFiesta(primeraVez ? 2600 : 0);
+  if (!S.errorCarga && !(enTV() && teleEnSilencio())) revisarFiesta(primeraVez ? 2600 : 0);
 }
 
 /** Desde la primera compra (o un año, si es más reciente), con el tope de 10 años del servidor. */

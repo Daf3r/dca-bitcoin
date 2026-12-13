@@ -153,6 +153,15 @@ function cielo(W,H,sy,techo,ancho,via) {
   </g>`;
 }
 
+// La lámina de TV amplía los mismos edificios. Los gradientes de la
+// pantalla grande no comparten identificadores con la montaña de fondo.
+export function horizonteIncursion() {
+  return {
+    cielo:cielo(960,540,100,0,true,0).replaceAll('id="in-','id="tv-in-').replaceAll('url(#in-','url(#tv-in-'),
+    torre:baxter(),castillo:latveria(),
+  };
+}
+
 function pintar(host, plano) {
   for (const g of host.querySelectorAll('.in-cosmos,.in-orillas')) g.remove();
   if (!plano || !host.hasAttribute('data-incursion')) return;

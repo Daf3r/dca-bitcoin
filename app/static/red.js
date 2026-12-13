@@ -15,7 +15,7 @@ import { ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, latidoUltimaHora,
 import { nivelEfectos } from './movimiento.js';
 import { caminoDeBloques, farolitos, luzDelArco, toqueBloque } from './arte-fiesta.js';
 import { ponerFarolHito, sitiosFiesta } from './montana.js';
-import { enTV, teleDormida } from './tv.js';
+import { enTV, teleDormida, teleEnSilencio } from './tv.js';
 import { enFiesta } from './fiesta.js';
 import { reproduciendo } from './pelicula.js';
 import { farolDeLaRedEncendido, fiestaVista, marcasVistas, revisarFiesta } from './celebracion.js';
@@ -72,7 +72,7 @@ export async function cargarRed() {
 function puedeTocar() {
   const C = window.libroCielo;
   return nivelEfectos() === 'todos' && document.visibilityState === 'visible' && !raiz.hasAttribute('data-escena-fuera') && !enFiesta() && !reproduciendo()
-    && !raiz.hasAttribute('data-midiendo') && !$('montana')?.hasAttribute('data-camina') && !(enTV() && teleDormida())
+    && !raiz.hasAttribute('data-midiendo') && !$('montana')?.hasAttribute('data-camina') && !(enTV() && teleEnSilencio())
     && Boolean(C?.tocaElBloque?.(C.dia(), C.hora())) && Boolean($('montana')?.querySelector(':scope > svg.v-capa-campana'));
 }
 /** Espera a que la escena esté pintada y «Tú» haya llegado (2.6 s desde que se abrió la página), sin diálogos abiertos. */

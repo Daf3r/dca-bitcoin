@@ -7,7 +7,7 @@ const b=await chromium.launch(),s=await servidor('portafolio');
 try {
   for (const width of [1280,1920]) {
     const {p,abrir,cerrar,foto}=await pagina(b,s.url,{width,height:width*9/16,lector:width===1280,
-      muestra:true,hora:12,dia:'2026-08-11',tema:'oscuro'});
+      muestra:true,hora:12,dia:'2026-08-11',tema:'oscuro',config:{incursion:width===1920?1:0}});
     const tecla=k=>p.keyboard.press(k);
     const hora=()=>p.evaluate(()=>[window.libroCielo.hora(),localStorage.getItem('libro.hora')]);
     const foco=()=>p.evaluate(()=>document.activeElement.id);
@@ -22,6 +22,7 @@ try {
       assert.deepEqual(v,[]);
     };
     try{
+      await p.clock.install({time:new Date('2026-08-11T18:00:00Z')});
       await abrir('/?motor=svg#tv');
       await p.evaluate(axe.source);
       const real=await hora();
@@ -46,6 +47,49 @@ try {
       await tecla('Escape');
       assert.equal(await p.innerText('#tvm-cuenta'),lugar);
       assert.equal(await p.innerHTML('#tvm-lienzo'),original);
+      await tecla('ArrowDown');
+      if(await foco()==='tvm-pausa')await tecla('ArrowDown');
+      assert.equal(await foco(),'tvm-paseo');
+      await tecla('Enter');
+      const proy=p.locator('#proyeccion');
+      await proy.waitFor();
+      const vista=()=>proy.locator('h2').innerText();
+      const primera=await vista();
+      await p.clock.fastForward(13000);
+      assert.notEqual(await vista(),primera);
+      await tecla('Enter');
+      const segunda=await vista();
+      await p.clock.fastForward(42000);
+      assert.equal(await vista(),segunda);
+      const vistas=new Set();
+      for(let j=0;j<6;j++){
+        const t=await vista();
+        vistas.add(t);
+        assert.doesNotMatch(await proy.innerText(),/sats|USD|BTC|compras?|[$@]|\d{4}/i);
+        if(t==='Doomsday'){
+          assert.equal(await proy.locator('.in-torre,.in-castillo').count(),2);
+          assert.equal(await proy.locator('image,img,audio').count(),0);
+          await foto('incursion-tv-'+width);
+        }
+        await tecla('ArrowRight');
+      }
+      assert.equal(vistas.size,width===1920?6:5);
+      assert.equal(vistas.has('Doomsday'),width===1920);
+      // Una actualización mientras se proyecta no debe desvelar un saldo.
+      await p.evaluate(async()=>{
+        const {S}=await import(document.querySelector('link[href^="/estado.js"]').href);
+        const tv=await import(document.querySelector('link[href^="/tv.js"]').href);
+        S.compras=[...S.compras];
+        tv.pintarTV();
+        tv.fiestaTV(30,50,20);
+      });
+      assert.ok(await proy.isVisible());
+      assert.ok(await p.isHidden('#tv-fiesta'));
+      await tecla('Escape');
+      assert.ok(!await proy.count());
+      assert.equal(await foco(),'tvm-paseo');
+      assert.equal(await p.innerText('#tvm-cuenta'),lugar);
+      assert.deepEqual(await hora(),real);
       assert.ok(await p.locator('html[data-sala-pausa]').count());
       await tecla('Escape');
       assert.equal(await foco(),'tv-album');
