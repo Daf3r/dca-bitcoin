@@ -2,6 +2,7 @@
 // mismos del primer tejado y fachada del pueblo en la portada.
 import { FIGURAS_CIELO } from './arte.js';
 import { pose, paseoFamiliar } from './arte-osos-poses.js';
+import { adornosDeCalle, mesaDePlaza, pinoDePlaza, puestoNavideno } from './arte-navidad.js';
 import { juntoAlBuzon, oficioPlaza, patio, puesto } from './arte-oficios.js';
 import { svgVecinos } from './arte-vecinos.js';
 import { hitoEnPlaza, motivo } from './arte-almanaque.js';
@@ -157,7 +158,7 @@ function ambientePlaza(lluvia) {
       <path fill="#ffc044" opacity=".18" d="M289 106l-29 72q74 11 145-3l-22-70Z"/>
       <path fill="#ffb844" d="M169 141v-19a13 13 0 0 1 26 0v19Z"/>
       <path fill="#fff9ab" d="M175 141v-18a7 7 0 1 1 14 0v18Z"/>
-      <path fill="none" stroke="#ffbd54" stroke-width="4" opacity=".62" d="M118 55h32M115 81h38M158 86l23-23 24 23"/>
+      <path fill="none" stroke="#ffbd54" stroke-width="2.5" opacity=".68" d="M118 50h32M117 79h34M148 81h7q0-5 8-8t10-11q8-9 16 0 2 9 11 11t10 8h6"/>
     </g>
     <g transform="translate(134 67)">
       <circle r="14" fill="#fbbc43" opacity=".27"/>
@@ -274,26 +275,53 @@ function estacion(lluvia, servicio) {
   </g>`;
 }
 
-function plaza(turno, carga, oficio) {
+// 235 · En el paseo se acerca la misma iglesia de la ladera. El eje de
+// la campana sigue en (134,67), justo debajo del botón de las luces.
+function iglesiaDePlaza() {
+  return `<g class="pu-iglesia">
+    <path fill="#a97652" d="M151 84l32-30 52 21v57l-20 12h-67Z"/>
+    <path fill="#b44931" stroke="#743531" stroke-width="1.6" d="M180 58l28-6 30 23-21 9Z"/>
+    <path stroke="#df7640" fill="none" stroke-width="2.4" d="M187 58l31 24m-24-26 30 23m-22-24 29 22"/>
+    <path fill="#fff0cb" d="M147 144V81h6q0-6 9-8t11-11q8-9 16 0 2 9 11 11t10 8h6v63Z"/>
+    <path fill="none" stroke="#bb8961" stroke-width="3" d="M149 85h8q0-6 8-8 9-2 11-12 5-6 10 0 2 10 11 12t9 8h9"/>
+    <path fill="#dfb579" d="M146 143V86h5v50h59V86h4v58h-68ZM162 144v-22a20 20 0 0 1 40 0v22Z"/>
+    <path fill="#754439" d="M166 144v-22a16 16 0 0 1 32 0v22Z"/>
+    <path fill="#482e36" d="M170 144v-21a12 12 0 0 1 24 0v21Z"/>
+    <path fill="none" stroke="#9e6946" stroke-width="2" d="M182 111v32m-12-20h24m-24 14h24"/>
+    <path fill="var(--pu-ventana)" stroke="#a67758" stroke-width="1.5" d="M154 113v-10a3 3 0 0 1 6 0v10Zm50 0v-10a3 3 0 0 1 6 0v10Zm16-3V96q3-8 6-3v14Z"/>
+    <circle class="pu-roseton" fill="var(--pu-ventana)" cx="181" cy="89" r="8.5" stroke="#9a614b" stroke-width="2"/>
+    <path d="M181 84v.3m0 9v.3m-5-4.6h.2m9 0h.2" stroke="#ce8640" stroke-width="2.9" stroke-linecap="round"/>
+    <circle fill="#efbd56" cx="181" cy="89" r="2.2"/>
+    <path fill="#a17957" d="M146 47l12 6v23l-12 8Z"/>
+    <path fill="#ffe8bc" d="M120 142V50h28v92Z"/>
+    <path fill="#dab47b" d="M120 52h5v88h-5Zm23 0h5v88h-5Zm-25-6h32v6h-32Zm-1 31h34v6h-34Zm0 34h34v4h-34Z"/>
+    <path fill="#442f35" d="M125 76V66a9 9 0 0 1 18 0v10Z"/>
+    <path fill="var(--pu-ventana)" d="M130 104V93a4 4 0 0 1 8 0v11Z"/>
+    <path fill="#ba5135" stroke="#854131" stroke-width="1.4" d="M120 48q1-15 14-15t14 15Z"/>
+    <path stroke="#ffbe70" stroke-width="2" fill="none" d="M125 48q1-12 9-15 9 5 9 15M134 33v15"/>
+    <path fill="#a85639" d="M131 34v-6h6v6Z"/>
+    <path fill="#f7d68e" d="M118 47h32v3h-32Zm-1 30h34v2h-34Zm1 34h32v2h-32Z"/>
+    <path fill="#ffc34d" class="pu-campana" d="M126 73Q129 70 129 66a5 5 0 1 1 10 0q0 5 3 7h-6q-2 6-4 0Z"/>
+    <path fill="none" stroke="#492e32" stroke-width="2.2" stroke-linecap="round" d="M134 29V17m-5 5h10m42 36V44m-5 5h10"/>
+    <path fill="#925844" d="M115 139h43v5h-43Zm39 4h62v4h-62Zm5 4h48v4h-48Z"/>
+    <path fill="#f3d9a2" d="M116 139h42v2h-42Zm38 4h62v2h-62Zm5 4h48v2h-48Z"/>
+  </g>`;
+}
+
+function plaza(vista) {
+  const {turno,carga,oficio,fase} = vista;
   const lluvia = document.documentElement.matches('[data-lluvia][data-tarde]');
   return `<g class="pu-edificios">
     <g transform="translate(-13 150) scale(.96)">${casa('#ffcc80','#cf5835')}</g>
     <g transform="translate(299 154) scale(.85)">${casa('#74bcac','#e77c48')}</g>
-    <path fill="#e9cf9e" d="M123 144V50H159V144Z"/>
-    <path fill="#956849" d="M145 144V52H159V144Z"/>
-    <path fill="#f5e9cb" d="M130 144V84H151Q165 80 170 66L181 58L193 66Q200 80 211 84H223V144Z"/>
-    <path fill="#266479" d="M119 53L128 39L134 35L140 40L147 53Z"/>
-    <path fill="#f5e9cb" d="M119 50H151V55H119ZM114 80H155V85H114Z"/>
-    <path fill="#15303c" d="M125 75V66A9 9 0 0 1 143 66V75ZM166 144V123A16 16 0 0 1 198 123V144Z"/>
-    <circle class="pu-roseton" fill="var(--pu-ventana)" cx="181" cy="89" r="7"/>
-    <path fill="#ffc34d" class="pu-campana" d="M126 73L129 64Q134 56 139 64L142 73H136L134 76L132 73Z"/>
-    <path fill="none" stroke="#492e32" stroke-width="2" d="M134 38V25M128 30H140M181 62V46M175 52H187"/>
-    ${arbol(263,149,.85,true)}
+    ${iglesiaDePlaza()}
+    ${fase?pinoDePlaza():`${arbol(263,149,.85,true)}
     <path fill="#4b302a" d="M219 153H310V157H219ZM220 135H308V147H220ZM226 143H231V166H226ZM295 144H301V166H295Z"/>
-    <path fill="#d19555" d="M216 151H309L312 154H218ZM219 134H309V138H219Z"/>
+    <path fill="#d19555" d="M216 151H309L312 154H218ZM219 134H309V138H219Z"/>`}
     ${estacion(lluvia, Boolean(carga))}
     </g>
     ${ambientePlaza(lluvia)}
+    ${adornosDeCalle(0,fase)}
     ${trenDePlaza(carga)}
     ${aguaPlaza()}
     <path fill="#98583c" d="M89 163L101 146V127L83 119H130L112 128V147L124 163Z"/>
@@ -302,7 +330,8 @@ function plaza(turno, carga, oficio) {
       <path d="M106 116C82 84 65 107 67 151M106 116C129 86 144 105 145 153M106 115V96"/>
       <path class="pu-chorro" d="M50 159l-3-4m14 4l2-5m81 7l-3-7m12 4l4-6"/>
     </g>
-    ${oficioPlaza(oficio)}
+    ${oficioPlaza(oficio,fase)}
+    ${puestoDeFiesta(vista)}
     ${turno==='entrega' ? `<g transform="translate(185 198)"><g class="pu-entrega">${panadero(false)}</g>
       <g class="pu-canasta"><ellipse fill="#592f31" opacity=".3" cx="26" rx="12" ry="2"/>
         <path fill="#8d4528" d="M17-11h17l-3 11H20Z"/><path fill="#e49845" d="M17-9h17v2H17Zm2 4h13v2H19Z"/>
@@ -329,7 +358,7 @@ function frutero() {
     <path stroke="#6e3d2e" stroke-linecap="round" stroke-width="2.2" d="M256 162v.1m40 0v.1m42 0v.1m41 0v.1"/>`;
 }
 
-function mercado(turno, oficio) {
+function mercado({turno,oficio,fase}) {
   return `<g class="pu-edificios">
     ${['#ef9461','#6bc2ab','#ffcf7d'].map((c,i)=>`<g transform="translate(${i*134-3} 159) scale(1.32 1.15)">${casa(c,'#ae4933')}</g>`).join('')}
     ${[0,134,268].map((x,i)=>`<g transform="translate(${x} 85)">
@@ -341,6 +370,7 @@ function mercado(turno, oficio) {
       <path fill="${['#c03931','#166059','#bf612a'][i]}" d="${repetir(5,j=>`M${7+j*25} 20h12q-5 9-12 0Z`)}"/>
       <path fill="#ffe4a0" d="${repetir(5,j=>`M${-5+j*25} 20h12q-5 9-12 0Z`)}"/>
     </g>`).join('')}</g>
+    ${adornosDeCalle(1,fase)}
     ${puesto(oficio)}
     <g transform="translate(22 132)">
       <ellipse cx="37" cy="50" rx="43" ry="3.7" fill="#5d3433" opacity=".24"/>
@@ -364,7 +394,7 @@ function mercado(turno, oficio) {
     </g>`}`;
 }
 
-function escuela(oficio) {
+function escuela({oficio,fase}) {
   return `<g class="pu-edificios">
     <g transform="translate(5 155) scale(1.6 1.32)">${casa('#ffe59d','#ba4636')}</g>
     <path fill="#f7d8a8" d="M79 47L104 33L126 47V73H79Z"/>
@@ -393,6 +423,7 @@ function escuela(oficio) {
     <path opacity=".77" stroke="#fff9e6" stroke-linejoin="round" stroke-width="1.45" fill="none" d="M289 222l24-56h14l-9 56ZM295 208h-19l9-14h16m20 0h15l-1 14h-16m-19-14h22m-17-12h19m-29 26h24"/>
     <path fill="#ec8863" d="M292 219l4-9h21l-1 9Z"/><path fill="#69afb4" d="M289 196h9l-4 10h-12Zm18-13h15l-1 9h-18Z"/>
     <path d="M313 163q10-16 15-8 5 3 0 8Z" fill="#ffcf64"/>
+    ${adornosDeCalle(2,fase)}
     ${patio(oficio)}${oso(125,124,84,'lee')}`;
 }
 
@@ -418,7 +449,7 @@ function mascota(cual) {
   </g>`;
 }
 
-function hogar(o, crece, familia, oficio) {
+function hogar({o,crece,familia,oficio,fase}) {
   return `<g class="pu-edificios">
     ${arbol(28,135,1)}${arbol(352,162,1.11,true)}
     <g transform="translate(86 161) scale(2.12 1.4)">${casa('var(--pu-pared)','var(--pu-teja)')}</g>
@@ -436,12 +467,14 @@ function hogar(o, crece, familia, oficio) {
     </g>`)}
     ${familia?'<path fill="#8d302d" d="M162 137Q149 129 162 125Q174 128 162 137Z"/><path fill="#ffcb4e" d="M197 137Q182 129 197 125Q211 128 197 137Z"/>':''}
     </g>
+    ${adornosDeCalle(3,fase)}
     ${juntoAlBuzon(oficio)}${mascota(o.amigo)}${oso(259,119,87,'sobre')}`;
 }
 
 // En el turno de entrega, la canasta y el panadero ocupan el centro.
 // Llevar el motivo al otro lado de la fuente deja también libre la llegada.
-function puestoDeFiesta(acto, turno, oficio) {
+function puestoDeFiesta({acto,turno,oficio,fase}) {
+  if (mesaDePlaza(fase,acto)) return puestoNavideno(fase,turno==='entrega');
   if (!acto) return '';
   const posicion = turno !== 'entrega' ? 'translate(178 188) scale(.62)'
     : oficio ? 'translate(111 181) scale(.54)' : 'translate(33 182) scale(.54)';
@@ -453,13 +486,13 @@ function puestoDeFiesta(acto, turno, oficio) {
   return `<g class="pu-fiesta" transform="${posicion}">${base}${motivo(acto)}</g>`;
 }
 
-export function calle(pagina, o, crece, familia, acto, turno, carga = '', hito = '', oficio = '') {
-  const escena = [() => plaza(turno,carga,oficio), () => mercado(turno,oficio), () => escuela(oficio), () => hogar(o,crece,familia,oficio)][pagina];
-  return `<svg viewBox="0 0 400 230" aria-hidden="true" focusable="false">
+export function calle(pagina, vista) {
+  const {crece,hito,fase} = vista;
+  const escena = [plaza,mercado,escuela,hogar][pagina];
+  return `<svg viewBox="0 0 400 230" aria-hidden="true" focusable="false"${fase?` data-fiesta="${fase}"`:''}>
     ${cielo(crece, pagina)}
-    ${escena()}
+    ${escena(vista)}
     ${pagina===0 ? hitoEnPlaza(hito) : ''}
-    ${puestoDeFiesta(acto, turno, oficio)}
     ${document.documentElement.dataset.suelo==='saltos' ? `<g class="pu-chubasco">
       <path fill="#22395d" opacity=".24" d="M0 0H400V230H0Z"/>
       <path stroke="#daf6ff" stroke-linecap="round" stroke-width="1.5" opacity=".76" d="${repetir(66,i=>`M${(13+i*103)%400} ${(i*i*3+i*43)%222}l-3 7`)}"/>

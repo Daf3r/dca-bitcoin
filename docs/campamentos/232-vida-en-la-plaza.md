@@ -45,3 +45,20 @@ La temporada comparte `data-navidad` con el valle. Se ve entera del 1 de diciemb
 - El pino tiene cuatro pisos de ramas curvas, lazos, guirnaldas y regalos. Cabe en la silueta anterior. La luz del portal sale del pesebre y recorta las figuras bajo la cubierta de palma.
 - La primera lámpara se aparta de las ramas en el teléfono. La segunda sube por encima del techo de palma. Los postes, las luces y los cordeles pasan por detrás del nacimiento y del pino.
 - La corona respeta el rosetón. Las cintas y los adornos de la torre, el kiosco y ambas hileras de casas comparten los tres trazos de las luces de la plaza. Se mantiene el límite de 120 elementos en el teléfono de referencia.
+
+## 235 · Junto a la fuente
+
+El mismo reloj de la portada decide lo que sucede al entrar al pueblo. Las costumbres desactivadas se respetan. La hora local y el día llegan de `cielo.js`. Las luces de la torre también encienden los adornos de la plaza.
+
+| Cuándo | Detalle en la plaza |
+| --- | --- |
+| 1 de diciembre a 6 de enero | Pino con regalos, guirnaldas, corona y un puesto de chocolate. El tren trae paquetes. |
+| Del 16 al 23 de diciembre, 18:30 a 20:00 | Un vecino lleva un farol. Otros cinco se reflejan en el pilón. |
+| 24 de diciembre, 11:30, 17:45 y 21:00 | De las hojas de los tamales a la cena y a las velas del atrio. |
+| Desde las 23:40 del 24 hasta la 1:00 del 25 | Dos osos se dan el abrazo de Navidad. Por la mañana estrenan el tren de madera. |
+| 31 de diciembre y 1 de enero | El brindis, la espera junto al reloj, la medianoche y las visitas. |
+| 6 de enero | Tres coronas y una estrella. El 7 vuelven el banco y el árbol de todos los días. |
+
+También hay chocolate junto al café, estrellas de papel en el patio y juguetes en casa. El tren pequeño rueda junto al buzón. El panadero toma la curva por delante de la mesa de la plaza. Otra fiesta puntual puede ocupar el puesto del chocolate. La guía de voz cuenta la escena que se ve y el almanaque conserva las fechas que coinciden.
+
+No se han añadido temporizadores. Los destellos y el juguete obedecen a la pausa del diálogo, el modo ligero, la discreción, la preferencia de movimiento reducido y los niveles de efectos. La decoración completa sigue dibujada cuando no hay movimiento.

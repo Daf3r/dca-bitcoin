@@ -4,6 +4,7 @@ import { mesesDelLibro } from './lib.js';
 import { puebloEnPrimerPlano, trenEnPlaza } from './motor.js';
 import { dibujarLunaDelValle } from './montana.js';
 import { conAmbiente } from './movimiento.js';
+import { detalleNavideno, escenaNavidena } from './arte-navidad.js';
 import { oficioDeCalle, relatoDeOficio } from './arte-oficios.js';
 import { calle, repartoDelDia } from './arte-paseo.js';
 import { resumenTiempo } from './tiempo.js';
@@ -123,8 +124,9 @@ function ilustrar(conservar = false) {
     paisaje.style.setProperty('--pu-minuto', `${hora%1*360}deg`);
   }
   const hito = indice === 0 ? fiestasConfirmadas(S.red).find(f => f.dia === dia)?.id : '';
-  const oficio = oficioDeCalle(indice, html.dataset.turno, hora, llueve);
-  const escena = [dia, indice, carga, reparto, hito, oficio, indice === 0 && noche, geminidas, llueve, html.dataset.suelo === 'saltos', html.dataset.flor].join('|');
+  const fase = escenaNavidena(html.dataset.turno,dia.slice(5),html.hasAttribute('data-navidad'));
+  const oficio = oficioDeCalle(indice, html.dataset.turno, hora, llueve, fase);
+  const escena = [dia, indice, carga, reparto, hito, oficio, fase, indice === 0 && noche, geminidas, llueve, html.dataset.suelo === 'saltos', html.dataset.flor].join('|');
   if (conservar && escenaActual === escena) {
     // Otra media hora puede cambiar la fase sin reiniciar el tren ni los gestos.
     if (noche) dibujarLunaDelValle($('pu-fase'));
@@ -133,14 +135,15 @@ function ilustrar(conservar = false) {
   }
   escenaActual = escena;
   prepararEstacion(carga, dia, hora);
-  const relato = relatoDeOficio(oficio);
+  const acto = indice === 0 ? fiestaDePlaza() : null;
+  const relato = detalleNavideno(fase,indice,acto) || relatoDeOficio(oficio);
   let texto = paradas[indice][1];
   if (indice === 0) {
     if (llueve) texto = 'La lluvia salpica la fuente. La abuela y los pequeños se reúnen bajo el alero rojo.';
     else {
       if (turno === 'entrega') texto = 'La familia recibe el pan junto a la fuente.';
       else if (noche) texto = 'Los tres osos te dan las buenas noches.';
-      if (relato) texto += ' ' + relato;
+      if (relato) texto = fase && turno !== 'entrega' ? relato : texto + ' ' + relato;
       if (turno !== 'entrega') texto += ' Toca la torre para cambiar las luces.';
     }
   } else if (indice === 1 && turno === 'horno') texto = 'El panadero enciende el horno y carga la bicicleta.';
@@ -151,7 +154,6 @@ function ilustrar(conservar = false) {
   if (geminidas) texto += ' Las Gemínidas cruzan el cielo.';
   $('pu-texto').textContent = texto;
   mostrar(opciones, paisaje);
-  const acto = indice === 0 ? fiestaDePlaza() : null;
   $('pu-fiestas').hidden = indice !== 0;
   $('pu-retrato').hidden = indice !== 0 || !$('m-retrato').hidden;
   $('pu-fiestas').textContent = acto ? `Hoy · ${acto.titulo}` : 'Almanaque del valle';
@@ -159,7 +161,7 @@ function ilustrar(conservar = false) {
   delete paisaje.dataset.luces;
   delete paisaje.dataset.alumbrado;
   paisaje.toggleAttribute('data-geminidas', geminidas);
-  paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id, turno, carga, hito, oficio);
+  paisaje.innerHTML = calle(indice, {o:opciones, crece, familia, acto:acto?.id, turno, carga, hito, oficio, fase});
   if (noche) dibujarLunaDelValle($('pu-fase'));
   if (indice === 0) {
     const boton = document.createElement('button');

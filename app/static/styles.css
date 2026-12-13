@@ -8881,10 +8881,29 @@ html[data-eclipse] :is(#pu-fase,#re-fase) .astro { fill:#ef9968; }
   html[data-efectos="todos"] #d-pueblo[open] .pu-nubes { animation: pu-nube 32s ease-in-out -14s infinite alternate; }
   html[data-efectos="todos"]:not([data-ligero]) #d-pueblo[open] .pu-copa { animation: brisa-comun 11s ease-in-out infinite; }
 }
+/* 235 · Navidad a pie de calle. La decoración se conserva con la luz
+   apagada. Los destellos comparten el control de la campana. */
+.pu-destello { display:none; }
+#pu-paisaje[data-luces="si"] .pu-destello,
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"],[data-cielo="noche"]) #pu-paisaje:not([data-luces]) .pu-destello { display:inline; }
+html[data-cielo="noche"] #pu-paisaje > svg[data-fiesta] .pu-sombra { opacity:.17; }
+#pu-paisaje[data-luces="no"] .pu-bombillas { stroke:#ebba60; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-ligero],[data-discreto]) #d-pueblo[open] {
+    & .pu-pino .pu-destello { animation:pu-guia 3.6s ease-in-out infinite alternate; }
+    & .pu-pino .pu-destello:is(circle) { animation-delay:-2.4s; }
+    & .pu-madera { animation:pu-madera 8.8s ease-in-out infinite; }
+  }
+}
+@keyframes pu-guia { 0%,15% { opacity:.31; } 75%,100% { opacity:.78; } }
+@keyframes pu-madera {
+  0%,20%,100% { transform:translateX(-8px); }
+  44%,66% { transform:translateX(7px); }
+}
 /* 233 · Acciones de los vecinos. Los puntos de apoyo son locales al
    cuerpo (nuca, codo, muñeca), en unidades del dibujo. */
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"]:not([data-ligero],[data-discreto]) #d-pueblo[open] .pu-vecino {
+  html[data-efectos="todos"]:not([data-ligero],[data-discreto]) #d-pueblo[open] .pu-oficio {
     & .pu-cabeza { transform-origin:0 -24px; animation:pu-asiente 6.8s ease-in-out infinite; }
     & .pu-redoble { transform-origin:-16px -18px; animation:pu-redoble 1.6s ease-in-out infinite; }
     & .pu-contra { animation-delay:-.2s; }
@@ -9998,7 +10017,13 @@ html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87c
 @keyframes pu-responde { 24%,71% { rotate:-22deg; } 47% { rotate:var(--hola); } }
 @keyframes pu-camino { 0%,13% { translate:0 0; } 55% { translate:95px 9px; } 100% { translate:196px 0; } }
 @keyframes pu-dejar { 0%,70% { translate:-14px -10px; opacity:0; } 100% { translate:0 0; opacity:1; } }
-@keyframes pu-reparto { from { translate:-108px 12px; } to { translate:0 0; } }
+/* El panadero rodea el puesto en primer plano y frena junto a la familia. */
+.pu-fiesta + g .pu-entrega { --pu-entrada:23px; --pu-curva:20px; }
+@keyframes pu-reparto {
+  from { translate:-108px var(--pu-entrada,12px); }
+  43% { translate:-44px var(--pu-curva,5px); }
+  to { translate:0 0; }
+}
 @keyframes pu-estacion { from { translate:-298px 0; } to { translate:0 0; } }
 @keyframes pu-escampa { 0% { translate:-46px 0; } 50% { translate:-23px 7px; } 100% { translate:0 0; } }
 

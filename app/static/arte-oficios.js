@@ -1,9 +1,10 @@
 // 233 · El reparto de la vista a pie de calle. El reloj y las costumbres
 // se leen del valle. La clave solo cambia si entra alguien distinto.
-export function oficioDeCalle(calle, turno, hora, lluvia) {
+export function oficioDeCalle(calle, turno, hora, lluvia, fase = '') {
   if (['duerme','ss-silencio','d-vacio','d-velitas'].includes(turno)) return '';
   if (lluvia) return calle === 1 && hora >= 6 && hora < 20 ? 'comal' : '';
   if (calle === 0) {
+    if (fase && fase !== 'mercado' && (fase !== 'reyes' || hora >= 6)) return fase;
     if (turno === 'desfile') return 'banda';
     if (['ag-plaza','ag-elotes','n1-plaza','n1-pinata'].includes(turno)) return 'musica';
     if (['misa','ag-misa','d-flores'].includes(turno)) return 'ramo';
@@ -59,7 +60,7 @@ function vecino(ropa, manos, adorno='', mirada='', delantal=false) {
   const ojos = mirada === 'feliz' || mirada === 'canta'
     ? '<path d="M-12-39q3-5 6 0M6-39q3-5 6 0" stroke-width="2.4" stroke="#45272d" fill="none" stroke-linecap="round"/>'
     : '<path fill="#37232a" d="M-12-40a3.1 3.6 0 1 0 6.2 0 3.1 3.6 0 1 0-6.2 0M6-40a3.1 3.6 0 1 0 6.2 0 3.1 3.6 0 1 0-6.2 0"/><path d="M-10-41h.2m17.9 0h.2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>';
-  return `<g class="pu-vecino">
+  return `<g class="pu-oficio">
     <path fill="#e7b795" d="M-14-3a7 5 0 1 0 14 0 7 5 0 1 0-14 0m15 0a7 5 0 1 0 14 0 7 5 0 1 0-14 0"/>
     <path fill="#fff0dc" d="M-13-4a6.5 4 0 1 0 13 0 6.5 4 0 1 0-13 0m15 0a6.5 4 0 1 0 13 0 6.5 4 0 1 0-13 0"/>
     <path fill="${borde}" d="M-15-7q0-12 6-19H9q6 7 6 19Q0-3-15-7Z"/>
@@ -117,7 +118,8 @@ const burbujas = `<path d="M10-15l5-12m0-5a3 3 0 1 0 1 0Z" stroke="#d65c41" fill
     <path d="M23-38l1-2m7-10 2-4m15 11 1-2" stroke-width="2.3"/>
   </g>`;
 
-export function oficioPlaza(oficio) {
+export function oficioPlaza(oficio, fase) {
+  if (oficio && oficio === fase) return vecinoDeFiesta(fase);
   if (oficio === 'banda') return en(42,201,.94,vecino('azul',tambor,gorra,'feliz'));
   if (oficio === 'musica') return en(45,204,.98,vecino('barro',guitarra,boina('#e5902f'),'canta'));
   if (oficio === 'pintor') return en(41,203,.88,vecino('verde',pincel,boina('#b74036'))) + en(76,205,.92,lienzo);
@@ -176,4 +178,32 @@ export function juntoAlBuzon(oficio) {
   if (oficio === 'correo') return en(141,189,.93,vecino('azul',correspondencia,boina('#205491')));
   if (oficio === 'riego') return en(144,191,.94,vecino('verde',regadera,panuelo('#e85c40'),'feliz',true));
   return '';
+}
+
+// La muñeca se apoya en el asa, el paquete o las manos de quien recibe
+// el abrazo. Las luces usan el mismo interruptor de la torre.
+function vecinoDeFiesta(fase) {
+  const gorro = `<path fill="#b22238" stroke="#9f3042" d="M-15-53Q-5-76 9-65l12 9-8-1 3 4Z"/>
+    <path fill="#fff5dc" stroke="#d9a87f" d="M-16-54q12-5 30 0 4 3 0 5-14-4-29 0-4-1-1-5Z"/>
+    <circle fill="#fff6d9" cx="20" cy="-54" r="4.2"/>`;
+  const manos = patita(-8,-13)+patita(8,-13);
+  if (fase==='posada'||fase==='misa') {
+    const farol = `<path stroke="#613035" stroke-width="1.6" fill="none" d="M-7-23q7-11 14 0"/>
+      <path fill="#aa3935" d="M-9-23H9L6-5H-6Z"/><path fill="#ffbd41" d="M-6-21H6L4-8H-4Z"/>
+      <path fill="#fff4ba" d="M0-19q7 10 0 10t0-10Z"/>
+      <circle class="pu-destello" cy="-15" r="20" fill="url(#pu-oro)" opacity=".69"/>`;
+    return en(44,205,.95,vecino('verde',farol+manos,fase==='posada'?gorro:panuelo('#c33140'),'feliz'));
+  }
+  if (fase==='abrazo'||fase==='nuevo') {
+    return en(35,205,.96,vecino('barro',patita(-11,-12),gorro,'feliz'))
+      + en(61,210,.7,vecino('verde',patita(14,-15)+patita(-10,-14),panuelo('#e89949'),'feliz'),-1)
+      + `<path stroke="#dcad90" stroke-width="1" fill="#fff3de" d="M43 191q6 5 13 1 5 1 1 6-11 4-16-2-2-4 2-5Z"/>`;
+  }
+  if (fase==='cena'||fase==='tamales') return en(41,205,.98,
+    vecino('barro',`<path fill="#36764b" d="M-12-12l2-7 20-2 3 8Z"/><path d="M-5-19l1 7m8-7 1 6" stroke="#ffdf79" stroke-width="2"/>${manos}`,panuelo('#228060'),'feliz',true));
+  if (fase==='fiesta'||fase==='espera') return en(42,204,.94,vecino('uva',guitarra,gorro,'canta'));
+  const regalo = `<path fill="#cb3240" d="M-10-20h20V-6h-20Z"/>
+    <path fill="#ffdb75" d="M-2-20h4V-6h-4ZM-11-19h22v3h-22ZM0-21q-7 1-5-4 2-1 5 4 4-6 6-2 1 3-6 2Z"/>`;
+  const corona = '<path fill="#f6b538" stroke="#b46430" d="M-11-63l6 4 5-8 5 8 6-4-2 11H-9Z"/><path fill="#cc393f" d="M0-61l3 3-3 4-3-4Z"/>';
+  return en(42,205,.94,vecino('verde',regalo+manos,fase==='reyes'?corona:gorro,'feliz'));
 }

@@ -2186,6 +2186,25 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   eq(calle(2,'tp-cuentos',20),'cuentos','233 · cuentos a la luz de la luna');
 }
 
+// 235 · Una sola temporada y varias escenas, según el turno que ya
+// eligió el calendario. Las posadas respetan la preferencia del pueblo.
+{
+  const N = await import('../app/static/arte-navidad.js');
+  const fase = (turno,md='12-01',activo=true) => N.escenaNavidena(turno,md,activo);
+  eq(['11-30','12-01','12-14','12-15','01-06','01-07'].map(md=>fase('manana',md,md>='12' || md<='01-06')),
+    ['','mercado','mercado','mercado','reyes',''], '235 · todo desde el día 1, sin segundo encendido');
+  eq(['posada','tp-posada','nb-tamales','nb-cena','nb-misa','nb-doce','n25-estrena','f31-cena','f31-espera','f31-doce','e1-visitas','e6-guarda']
+    .map(t=>fase(t)), ['mercado','posada','tamales','cena','misa','abrazo','regalos','fiesta','espera','nuevo','visitas','reyes'],
+    '235 · la fiesta cambia con las horas, del primer farol al día de Reyes');
+  eq(fase('posada','12-18'),'mercado','235 · con las posadas desactivadas se mantiene la decoración');
+  ok(!N.mesaDePlaza('cena','cumple') && !N.mesaDePlaza('regalos','millon') && N.mesaDePlaza('cena','mercado'),
+    '235 · la mesa cede su sitio a un cumpleaños o a un bloque confirmado');
+  const cumple = {id:'cumple', titulo:'Cumpleaños en el valle'};
+  ok(N.detalleNavideno('cena',0,cumple).includes(cumple.titulo) && N.detalleNavideno('cena',0).includes('tamales'),
+    '235 · se narra la fiesta que se ve en primer plano');
+  ok(!N.escenaNavidena('tp-posada','12-18',false),'235 · sin temporada no se construyen adornos');
+}
+
 // Campamento 35 · El Pueblo de los Osos: los turnos (cielo.js), el reparto y el dibujo de los vecinos (arte-vecinos.js).
 {
   const almacen = {};
