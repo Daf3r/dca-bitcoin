@@ -23,6 +23,11 @@ try {
         if(process.env.CAPTURAS)await el.screenshot({path:process.env.CAPTURAS+'/'+nombre+'-'+width+'.png'});
       };
       await foto(p.locator('.rep-const'),'mirador');
+      // Esperar al final del desplazamiento y la transición de la tarjeta.
+      // El área de diseño es entera. El navegador puede devolver 47,99997
+      // en un rectángulo transformado aunque el botón mida exactamente 48.
+      await boton.click({trial:true});
+      assert.ok(await boton.evaluate(el=>el.offsetWidth>=48 && el.offsetHeight>=48));
       const posiciones=await boton.evaluate(el=>{
         const r=el.getBoundingClientRect(),oso=document.querySelector('.cs-cara').getBoundingClientRect();
         return [r.toJSON(),oso.toJSON()];
