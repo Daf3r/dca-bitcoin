@@ -233,7 +233,10 @@ jobs:
       - name: Decimotercera expedición · Estación, billetes, confirmación, mirador y regreso al saldo
         run: |
           case "${{ matrix.parte }}" in
-            1/3) node tests/travesia_estacion.mjs ;;
+            1/3)
+              node tests/travesia_estacion.mjs
+              node tests/calendario_red.mjs
+              ;;
             2/3)
               node tests/travesia_viaducto.mjs
               node tests/travesia_confirmacion.mjs

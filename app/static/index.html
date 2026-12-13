@@ -690,25 +690,60 @@
       </div>
     </div>
     <details id="red-ciclos">
-      <summary>Emisión y próximas fechas</summary>
-      <!-- La emisión: un arco de los 21 millones con una muesca por cada halving; sale de la altura (lib.js: emisionRed). -->
-      <div class="red-emi" id="red-emi">
-        <p class="red-k">La emisión</p>
-        <div class="red-arco">
-          <svg viewBox="0 0 200 106" aria-hidden="true" focusable="false">
-            <path class="ra-pista" d="M16 100A84 84 0 0 1 184 100" pathLength="100"/>
-            <path class="ra-va" id="red-e-i" d="M16 100A84 84 0 0 1 184 100" pathLength="100" stroke-dasharray="0 100"/>
-            <path class="ra-era" id="red-e-a" d="M16 100A84 84 0 0 1 184 100" pathLength="100" stroke-dasharray="0 100"/><path class="ra-eras" d="M100 24V8M153.7 46.3 165.1 34.9M170.2 70.9 185 64.8M174.5 85.2 190.2 82.1"/><circle class="ra-hoy" id="red-e-hoy" cx="16" cy="100" r="5.5"/>
-          </svg>
-          <p class="red-emi-v"><b id="red-e-n"></b> <span>de 21 millones de BTC</span></p>
+      <summary>
+        <svg class="red-insignia" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+          <circle cx="18" cy="19" r="15.5" fill="#ae5b2d"/>
+          <circle cx="18" cy="17" r="14.5" fill="#f9b349" stroke="#ffe18a" stroke-width="2"/>
+          <circle cx="18" cy="17" r="11.5" stroke="#ca7838" fill="none" stroke-dasharray="1.3 1.8"/>
+          <g transform="rotate(13 18 17)" stroke="#663118" stroke-width="2.4" fill="none">
+            <path d="M12 11h8a3 3 0 0 1 0 6h-5 6a3 3 0 0 1 0 6h-9m3-12v12M16 8v3m4-3v3m-4 12v3m4-3v3"/>
+          </g>
+        </svg>
+        <span>Emisión y próximas fechas</span>
+      </summary>
+      <div class="red-mapa">
+        <div class="red-emi" id="red-emi" role="group" aria-label="La emisión">
+          <div class="red-arco">
+            <svg viewBox="0 0 200 112" aria-hidden="true" focusable="false">
+              <g id="red-fondo">
+                <circle fill="#ffd785" cx="94" cy="52" r="12"/>
+                <path fill="#568894" d="m30 97 32-38 13 15 16-10 24 15 19-24 37 42Z"/>
+                <path fill="#ffedae" d="m52 71 10-12 11 13-10-4zm70-1 12-15 12 14-11-4z"/>
+                <path fill="#21465e" d="m30 97 44-12 22 5 42-12 33 19Z"/>
+              </g>
+              <path class="ra-pista" d="M16 100A84 84 0 0 1 184 100" pathLength="100"/>
+              <path class="ra-va" id="red-e-i" d="M16 100A84 84 0 0 1 184 100" pathLength="100" stroke-dasharray="0 100"/>
+              <path class="ra-era" id="red-e-a" d="M16 100A84 84 0 0 1 184 100" pathLength="100" stroke-dasharray="0 100"/>
+              <path class="ra-eras" d="M100 24V8M153.7 46.3 165.1 34.9M170.2 70.9 185 64.8M174.5 85.2 190.2 82.1"/>
+              <circle class="ra-hoy" id="red-e-hoy" cx="16" cy="100" r="6.1"/>
+            </svg>
+          </div>
+          <p class="red-emi-v">
+            <b id="red-e-n"></b>
+            <span>de 21 millones de BTC</span>
+            <strong id="red-e-p"></strong>
+          </p>
+          <p class="red-leyenda" aria-hidden="true"><span class="rl-a">Eras pasadas</span><span class="rl-b">Actual</span><span class="rl-c">Por emitir</span><span class="rl-h">Hoy</span></p>
+          <details id="red-eras">
+            <summary>
+              <span class="red-emi-pie">
+                <span id="red-e-era"></span>
+                <b id="red-e-r"></b>
+              </span>
+              <span class="sr">Historial de las eras</span>
+            </summary>
+            <p class="red-exp" id="red-mitad"></p>
+            <table>
+              <caption class="sr">Subsidio por bloque desde la primera era hasta la siguiente</caption>
+              <thead><tr><th scope="col">Era</th><th scope="col">Bloque inicial</th><th scope="col">BTC por bloque</th></tr></thead>
+              <tbody id="red-historial"></tbody>
+            </table>
+          </details>
         </div>
-        <p class="red-leyenda" aria-hidden="true"><span class="rl-a">pasadas</span><span class="rl-b">esta era</span><span class="rl-c">por emitir</span><span class="rl-h">hoy</span></p>
-        <p class="red-emi-pie"><span id="red-e-p"></span><span id="red-e-r"></span></p>
-        <p class="red-emi-nota" id="red-e-era"></p>
-      </div>
-      <div class="red-fechas" id="red-fechas">
-        <p class="red-k">Fechas de la red</p>
-        <ul class="red-lista" id="red-lista" role="list" aria-label="Fechas de la red"></ul>
+        <div class="red-fechas" id="red-fechas">
+          <div class="red-cal-cab"><p class="red-k">Fechas estimadas</p><span>Avance</span></div>
+          <ul class="red-lista" id="red-lista" role="list" aria-label="Fechas estimadas y avance de cada tramo"></ul>
+        </div>
       </div>
     </details>
     <p class="red-hoy" id="red-hoy" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-campanario"/></svg><span id="red-hoy-t"></span></p>

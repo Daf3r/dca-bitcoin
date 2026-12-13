@@ -59,7 +59,7 @@ try{
         await p.keyboard.press('Escape');
         await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-fiesta-hito') && !document.querySelector('.fiesta-capa'));
         await p.click('#pestanas [data-pestana=graficos]');
-        await p.click('#red-ciclos summary');
+        await p.click('#red-ciclos > summary');
         await p.waitForFunction(()=>document.querySelector('#red-lista').textContent.includes('3.125 → 1.5625 BTC'));
       }
       console.log('OK · Plaza',width,hora,efectos);

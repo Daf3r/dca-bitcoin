@@ -1,5 +1,95 @@
 // 216 · El tren que cruza el viaducto, visto desde el andén. La rueda motriz
 // es el reloj de red. Los colores del cielo vienen del reloj del valle.
+
+// 227 · En el reloj de la emisión la aguja es el sol. El paisaje se
+// carga con la locomotora. La cifra y el arco funcionan sin esta lámina.
+export const observatorio = `
+<defs>
+  <linearGradient id="re-bruma" x2="0" y2="1">
+    <stop stop-color="var(--obs-alto,#193866)"/><stop offset=".54" stop-color="var(--obs-bajo,#47788f)"/>
+    <stop offset=".9" stop-color="#f6ab76"/><stop offset="1" stop-color="#ffe7ac"/>
+  </linearGradient>
+  <linearGradient id="re-latones" x2="0" y2="1">
+    <stop stop-color="#fff2b4"/><stop offset=".3" stop-color="#ffce76"/>
+    <stop offset=".76" stop-color="#cc7745"/><stop offset="1" stop-color="#8b4828"/>
+  </linearGradient>
+  <clipPath id="re-ventana"><path d="M26 100a74 74 0 0 1 148 0v5H26Z"/></clipPath>
+  <path id="re-abetos" d="M0 22 6 4l6 18 5-12 5 12 8-22 8 22 5-10 5 10v5H0Z"/>
+  <path id="re-astro" d="M0-6 1-1 5 0 1 1 0 6-1 1-5 0-1-1Z"/>
+  <symbol id="re-cal-ajuste" viewBox="0 0 60 62">
+    <path fill="#456876" d="M10 51 28 20h6l17 31h-7L31 29 18 51Z"/>
+    <path fill="#6ea29d" d="m15 53 27-15 3 4-23 12zm0-12 3-4 26 14-5 2z"/>
+    <path fill="#754730" d="M5 51h50v6H5z"/><path fill="#bd8350" d="M9 48h42v5H9z"/>
+    <g transform="translate(30 23)">
+      <path fill="#965134" d="M-5-20H5l1 5 6 3 5-2 5 9-5 3v6l4 4-6 8-5-2-5 3-1 5h-9l-2-6-5-2-5 2-5-8 4-4v-6l-4-4 5-8 5 2 6-3Z"/>
+      <circle r="17" fill="#ffc261"/><circle r="13" fill="#274451"/>
+      <path fill="none" stroke="#ffcf6a" stroke-width="3.3" d="M-13 0h26M0-13v26m-9-22L9 9M9-9-9 9"/>
+      <circle r="6" fill="#b96033"/><circle r="3.8" fill="#fff2ba"/>
+    </g>
+  </symbol>
+  <symbol id="re-cal-millon" viewBox="0 0 60 62">
+    <path fill="#245968" d="m1 54 21-33 9 9 8-7 19 31Z"/>
+    <path fill="#5f9396" d="m4 54 24-39 13 39Z"/><path fill="#31505c" d="m28 15 6 22-5-5-2 22h28Z"/>
+    <path fill="#ffedcd" d="m17 33 11-18 11 15-7-3-2 7-5-6Z"/>
+    <path stroke="#9b5939" stroke-width="3" d="M28 19V2"/>
+    <path fill="#ff833d" d="M27 3Q41-1 53 7l-7 3 3 6-22-3Z"/>
+    <path fill="#ffe7a7" d="M35 6h4v6h-2V8h-2Z"/>
+    <path fill="#df9748" d="M1 51h57v4H1z"/><path fill="#8c5030" d="M7 55h46v3H7z"/>
+  </symbol>
+  <symbol id="re-cal-halving" viewBox="0 0 60 62">
+    <g transform="rotate(18 30 31)">
+      <path fill="#ae6432" d="M27 7a25 25 0 0 0 0 50ZM33 7a25 25 0 0 1 0 50Z"/>
+      <path fill="#ffbd59" d="M27 4a25 25 0 0 0 0 50Z"/>
+      <path fill="#5da3a3" d="M33 4a25 25 0 0 1 0 50Z"/>
+      <path d="M23 10a19 19 0 0 0 0 38ZM37 10a19 19 0 0 1 0 38Z" fill="none" stroke="#ffe6a0" stroke-width="2"/>
+      <path fill="#fff2b6" d="M11 29 16 19 21 29 16 39ZM39 27l4-7 4 7-4 7Z"/>
+    </g>
+    <use href="#re-astro" fill="#fff0a6" transform="translate(51 9) scale(1.5)"/>
+  </symbol>
+</defs>
+<g class="re-observatorio" clip-path="url(#re-ventana)">
+  <path fill="url(#re-bruma)" d="M22 22h156v90H22Z"/>
+  <path fill="#ffedbf" opacity=".5" d="M30 66q8-6 22-3l5-1q9-2 13 2h8l7 3H30Zm96 5q6-4 15-3 5-4 18-1l8 4Z"/>
+  <g fill="#ffefbd" class="re-astros">
+    <use href="#re-astro" transform="translate(73 44) scale(.75)"/>
+    <use href="#re-astro" transform="translate(138 52) scale(.9)"/>
+    <path d="M50 55h2v2h-2zm11-7h2v2h-2zm22-15h2v2h-2zm29-2h2v2h-2zm13 8h2v2h-2zm-6 10h2v2h-2zm36 13h2v2h-2z"/>
+  </g>
+  <path fill="#4d6682" d="m24 90 23-30 11 14 11-12 18 19 21-10 16 13 20-16 12 10 10-6 15 22v15H24Z"/>
+  <path fill="#ffdec3" d="M39 71 47 60l11 14-8-4-3 3-2-5Zm94 6 11-9 12 10-11-4-4 3-3-2Z"/>
+  <path fill="#225566" d="m20 80 34 8 12-7 27 12 22-8 14 5 22-10 39 14v14H20Z"/>
+  <g fill="#103643"><use href="#re-abetos" x="20" y="79"/><use href="#re-abetos" x="136" y="82"/></g>
+  <g transform="translate(88 73)">
+    <path fill="#0c6c77" d="M-22 32q0-22 22-22t24 22Z"/>
+    <g fill="#ffdcaf" stroke="#af683b" stroke-width="1.5">
+      <circle cx="-17" cy="-11" r="7.5"/><circle cx="17" cy="-11" r="7.5"/>
+      <path d="M-21-1Q-20-18 1-18T22 0Q23 16 1 17T-21-1"/>
+    </g>
+    <path fill="#ff8048" d="M-18 10q19 9 37 0l1 7q-14 7-39 0zM-13 16l-3 13 10 2-1-14z"/>
+    <path fill="#347a84" d="M-19-13Q-12-35 6-28q11 3 12 16Z"/>
+    <circle cx="-5" cy="-29" r="4.6" fill="#ffc655"/>
+    <rect x="-21" y="-16" width="41" height="6.6" rx="3" fill="#ffc15d"/>
+    <ellipse cx="4" cy="6" rx="10" ry="7.5" fill="#fff5d8"/>
+    <g fill="#41282a"><circle cx="-6" cy="-2" r="2.3"/><path d="M-1 3q4-2 9 0-3 7-9 0"/></g>
+    <path d="M-1 8q4 3 7 0" fill="none" stroke="#522833" stroke-linecap="round" stroke-width="1.4"/>
+    <path d="M-16 3h5" stroke="#fa8d67" stroke-width="3.5" stroke-linecap="round"/>
+    <g transform="translate(10 -3) rotate(-17)"><g class="re-lente">
+      <path fill="#213752" d="M0-4h10v8H0z"/><path fill="url(#re-latones)" d="M6-6h17v12H6Z"/>
+      <rect x="20" y="-9" width="27" height="18" rx="2" fill="url(#re-latones)"/>
+      <path stroke="#87432b" stroke-width="2" d="M12-6V6m11-14V8M42-9V9"/>
+      <ellipse cx="47" rx="4.4" ry="10" fill="#ffe6a5"/>
+      <ellipse cx="48" rx="3.2" ry="8.8" fill="#235168"/>
+      <ellipse cx="49" cy="-3" rx="1.5" ry="3" fill="#b6edf0"/>
+    </g></g>
+    <path stroke="#b47846" stroke-width="4" fill="none" d="m27 36 9-38 8 38"/>
+    <path stroke="#1c6074" stroke-width="10" stroke-linecap="round" d="m13 26 9-16"/>
+    <ellipse cx="22" cy="4" rx="6.5" ry="6" fill="#ffe3ba" stroke="#b2663c"/>
+  </g>
+  <path fill="#a55435" d="M21 96h160v12H21Z"/>
+  <path fill="#ffc077" d="M21 96h160v3H21Z"/>
+  <path stroke="#693837" stroke-width="4" stroke-dasharray="4 13" d="M25 104h150"/>
+</g>`;
+
 export const sierra=`<svg viewBox="0 0 360 170" preserveAspectRatio="none" aria-hidden="true">
   <defs>
     <linearGradient id="re-cielo" x2="0" y2="1">

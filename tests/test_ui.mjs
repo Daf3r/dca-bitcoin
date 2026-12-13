@@ -9853,7 +9853,7 @@ try {
       const a = await ent(srv, ADMIN, { hora: 10, viewport: { width: 390, height: 844 } });
       await tarjeta(a.p);
       // Consultar todos los hitos sin sacar de pantalla el valle que debe tocar la campana.
-      await a.p.locator('#red-ciclos summary').evaluate(s => s.click());
+      await a.p.locator('#red-ciclos > summary').evaluate(s => s.click());
       const t = await a.p.innerText('#red');
       ok(/^Pulso de la red\s+desde tu nodo\s+al día\s+Último bloque\s+978,409\s+llegó hace 4 min/i.test(t), `60: la tarjeta al día, con su estado, su altura y «hace» (${t.slice(0, 90)})`);
       ok(/hace 1 h\s+8 bloques en la última hora\s+ahora/.test(t) && /Comisiones ahora \(sat\/vB\)\s+próximo bloque\s+2\s+en unos 30 min\s+1\s+en 1 h o más\s+1\s/i.test(t), '60: la última hora y las tres comisiones, iguales');
