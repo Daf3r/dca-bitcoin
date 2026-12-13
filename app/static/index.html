@@ -561,6 +561,18 @@
         <p class="const-cifra"><b id="const-racha"></b><span id="const-unidad"></span></p>
         <div id="const-mirador" aria-hidden="true"></div>
       </div>
+      <button type="button" id="const-estrella" aria-controls="dh-galeria" aria-label="Ver esta semana en Constelación">
+          <svg viewBox="0 0 48 48" aria-hidden="true" fill="none">
+            <circle cx="24" cy="24" r="19.5" fill="#13254d" fill-opacity=".86" stroke="#94c3d7" stroke-width="1.3"/>
+            <path stroke="#ffe3a0" stroke-width="1.7" stroke-linecap="round" d="M24 3v4m0 34v4M3 24h4m34 0h4"/>
+            <g>
+              <circle cx="24" cy="24" r="13" fill="#ffba73" opacity=".16"/>
+              <path fill="#ffad47" d="m13 13 11 6 11-6-6 11 6 11-11-6-11 6 6-11Z"/>
+              <path fill="#fff2ae" d="M24 7q1 16 16 17-15 1-16 17-1-16-16-17 15-1 16-17"/>
+              <path fill="#fffef4" d="m24 14 2.8 7.2L34 24l-7.2 2.8L24 34l-2.8-7.2L14 24l7.2-2.8Z"/>
+            </g>
+          </svg>
+      </button>
       <button type="button" id="const-postal" title="Guardar postal del mirador" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/>
@@ -918,6 +930,14 @@
         <button type="button" data-vh="estratos" aria-pressed="false">Estratos</button>
         <button type="button" data-vh="partitura" aria-pressed="false">Partitura</button>
       </div>
+      <button type="button" class="secundario" id="dh-volver-constancia" aria-describedby="dh-detalle" hidden>
+        <svg viewBox="0 0 34 26" width="34" height="26" fill="none" aria-hidden="true">
+          <path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8 8-5 5 5 5m-5-5h8"/>
+          <path fill="#437e87" d="m10 23 9-16 6 9 3-4 5 11Z"/><path fill="#ffe1ac" d="m15 14 4-7 4 6-4-2Z"/>
+          <path fill="#f89438" d="m27 0 1.5 4.5L33 6l-4.5 1.5L27 12l-1.5-4.5L21 6l4.5-1.5Z"/>
+        </svg>
+        Volver a Constancia
+      </button>
       <!-- La línea en secciones plegadas, cada una con su cuenta (campamento 20). Se recuerda cuáles abriste (por dispositivo). -->
       <div id="dh-v-linea">
         <details class="dh-sec" id="dh-sec-medallas" data-sec="medallas">

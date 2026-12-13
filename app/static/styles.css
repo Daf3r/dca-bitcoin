@@ -827,12 +827,37 @@ html[data-ganancia="color"] .f-var .ico { color: inherit; }
 #const-postal {
   position:absolute; display:grid; place-items:center; z-index:1;
   top:0; right:1px;
-  width:44px; height:44px; padding:0; background:none; border:0; border-radius:50%; color:#fff8e9; cursor:pointer;
+  width:48px; height:48px; padding:0; background:none; border:0; border-radius:50%; color:#fff8e9; cursor:pointer;
 }
 #const-postal svg { width:34px; height:34px; padding:7px; background:#08262ee0; border-radius:50%; }
 #const-postal:is(:focus-visible,:hover) svg { color:#132634; background:#ffbf74; }
 #const-postal:focus-visible { outline:2px solid #fff8e9; outline-offset:-5px; box-shadow:inset 0 0 0 6px #102538; }
 html:is([data-discreto],[data-tv]) #const-postal { display:none; }
+/* 223 · El lucero está fuera del paisaje enmascarado. Así se conserva
+   su contraste y su área de toque aunque el dibujo llegue después. */
+#const-estrella {
+  display:none; position:absolute; top:0; right:51px; z-index:2;
+  width:48px; height:48px; padding:0; color:#fff; background:none; border:none; border-radius:50%; cursor:pointer;
+}
+#const-estrella svg { display:block; width:39px; height:39px; }
+html[data-cielo=noche]:not([data-discreto],[data-tv]) #const-estrella { display:grid; place-items:center; }
+#const-estrella:is(:hover,:focus-visible) circle:first-child { fill:#332855; stroke:#ffcc70; }
+#const-estrella:focus-visible { outline:2px solid #fff2bc; outline-offset:-2px; box-shadow:0 0 0 2px #102538; }
+#dh-volver-constancia { align-self:start; margin:0 0 12px; min-height:var(--toque); text-align:left; }
+#dh-volver-constancia svg { flex:none; }
+.cs-carta { display:none; }
+html[data-cielo=noche] #const-mirador svg { padding-top:20px; }
+html[data-cielo=noche] .cs-carta { display:inline; }
+html[data-cielo=noche] .cs-nubes { opacity:.14; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-cielo=noche][data-efectos=todos]:not([data-discreto],[data-tv],[data-oculta]) .const-cab:has(#const-mirador.activo) + #const-estrella g {
+    transform-origin:24px 24px; animation:cs-lucero 4.8s ease-in-out infinite;
+  }
+}
+@keyframes cs-lucero {
+  0%,48%,100% { transform:scale(.9); }
+  25% { transform:scale(1.06) rotate(9deg); }
+}
 .const-cifra { position:relative; z-index:1; display:grid; gap:3px; width:51%; padding:5px 0 12px; }
 .const-cifra b { font:550 clamp(2.6rem,18cqi,4.35rem)/1 var(--serif); font-variant-numeric:tabular-nums; color:var(--naranja-txt); }
 .const-cifra b[data-larga] { font-size:clamp(1.85rem,13cqi,3.8rem); }
@@ -843,6 +868,7 @@ html:is([data-discreto],[data-tv]) #const-postal { display:none; }
   top:calc(-1 * var(--tarjeta-relleno) - 2.1rem); bottom:0;
   mask-image:linear-gradient(90deg,transparent 0%,#0001 20%,#000 55%);
 }
+#salto-volver ~ .const-cab #const-mirador { top:calc(-2.1rem - var(--tarjeta-relleno) - var(--toque) - 14px); }
 #const-mirador svg { display:block; width:100%; height:100%; overflow:visible; }
 html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) #const-mirador { --cs-cielo:#8375a2; --cs-bruma:#ffba84; }
 html[data-cielo="noche"] #const-mirador { --cs-cielo:#293c6a; --cs-bruma:#877ba5; }
@@ -10094,6 +10120,17 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 @media (min-width: 900px) {
   :is(#dh-galeria,#d-pauta) .dh-objeto:not([hidden]) { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "obra titulo" "obra anios" "obra leer"; column-gap: clamp(22px,3vw,52px); }
 }
+/* El modo apaisado deja el dibujo al lado de los controles, incluso
+   al entrar desde la estrella. La partitura ampliada conserva su atril. */
+@media (min-width:720px) and (max-width:899px) and (max-height:540px) {
+  #dh-galeria .dh-objeto:not([hidden]) {
+    grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); grid-template-rows:auto auto 1fr;
+    grid-template-areas:"obra titulo" "obra anios" "obra leer"; column-gap:20px;
+  }
+  #dh-galeria #dh-objeto .dh-obra { align-self:start; }
+  #dh-galeria #dh-objeto[data-arte=constelacion] #dh-lienzo svg { max-height:clamp(152px,100svh - 222px,57svh); }
+  #dh-interprete { width:min(24%,100px); }
+}
 @media (max-width: 899px) {
   #dh-lienzo svg { max-height: min(26rem,57svh); }
   :is(#dh-galeria,#d-pauta) .dh-obra { margin-bottom: 1rem; }
@@ -11079,7 +11116,7 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
 #toca-ultima { display:block; margin-top:3px; font-size:.9rem; font-weight:450; }
 #salto-volver { margin-bottom:10px; font-size:.92rem; border-color:var(--s3); padding-inline:14px 18px; }
 #salto-volver svg { flex:none; color:var(--naranja-txt); }
-.rep-const #salto-volver { position:relative; z-index:1; max-width:calc(100% - 44px); }
+.rep-const #salto-volver { position:relative; z-index:1; max-width:calc(100% - 84px); }
 #salto-volver, #periodo-volver { align-self:start; min-height:var(--toque); justify-self:start; text-align:left; }
 .anio dl div:has(button) { position:relative; background:var(--s2); padding-right:22px; }
 .anio button[data-periodo] { display:block; font:inherit; padding:0; color:var(--txt); border:none; background:none; text-align:left; cursor:pointer; }

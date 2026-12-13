@@ -8,7 +8,7 @@ La expedición retoma tres propuestas de [Pulso del valle](../pulso-del-valle.md
 | 220 | Billetes del viaducto en Pulso de la red | Probado con teclado y emulación de puntero táctil. Quedan el mando y la lectura en voz alta en equipo real. |
 | 221 | Vuelta desde Costo, Racha y Compras | Probado con pestañas, vista continua y cambio de ancho. |
 | 222 | El tren de la sierra y la estación de la plaza | Probado en SVG y en WebGL por software |
-| 223 | La estrella del mirador y la constelación del libro | Siguiente tramo |
+| 223 | La estrella del mirador y la constelación del libro | Probado en seis tamaños y en dos tamaños de libro |
 | 224 | Apoyos en la nieve con geometría idéntica | Siguiente tramo |
 | 225 | Consulta después de una anotación sin respuesta | Tramo de confirmación |
 
@@ -53,6 +53,14 @@ Los accesos de escritorio abren Costo promedio, Constancia y Movimientos filtrad
 
 La comprobación cubre seis anchos de 320 a 2560 px en SVG y una pasada local con Pixi en Chromium y SwiftShader. La última inspecciona el estado del tren y del humo del lienzo. No mide la velocidad de una GPU física.
 
+## 223 · La estrella del mirador
+
+Al anochecer, junto a la cámara de Constancia se enciende una estrella de 48 px. Abre la constelación con la última compra de la semana elegida. Si son varias el mismo día se respeta el orden del libro. A partir de 601 compras las estrellas representan semanas. En una semana sin compras el nombre del botón indica que abre la última compra del libro. El mapa destaca la estrella y su cabecera indica la fecha o el intervalo.
+
+«Volver a Constancia» recupera la semana, la posición y la estrella. Si ya amaneció, el foco vuelve al control de semanas. También se puede ir a los movimientos de la estrella, volver al dibujo, regresar a Constancia y desde ahí volver al saldo. «Todo junto» muestra Historia cuando se pide. La obra recordada se mantiene salvo que se elija otra.
+
+El lucero no responde en la cubierta discreta ni en televisión. Solo pulsa con todos los efectos y a la vista. La postal se sigue componiendo por separado, sin la fecha, las compras ni los controles. Se verificaron las seis descargas de día, ocaso y noche en sus dos formatos. La galería usa dos columnas también en pantallas bajas de 720 a 899 px para mantener a la vista la fecha y el mapa.
+
 ## Cómo comprobarlo
 
 Desde la raíz del proyecto, con las dependencias de pruebas y Chromium instalados. `CAPTURAS` permite guardar las vistas del servidor de prueba en una carpeta local.
@@ -64,10 +72,13 @@ node tests/travesia_viaducto.mjs
 node tests/travesia_estacion.mjs
 PIXI=1 node tests/travesia_estacion.mjs
 node tests/duodecima_plaza.mjs
+node tests/travesia_estrella.mjs
+node tests/undecima_constancia.mjs
+node tests/duodecima_postal.mjs
 node tests/pulso_valle.mjs
 node tests/pulso_resumen.mjs
 node tests/test_lib.mjs
 python tests/test_api.py
 ```
 
-Los recorridos de los accesos y el puente forman parte de las comprobaciones de cada PR. El diagnóstico se ejecuta aparte para no mezclar las mediciones con el trabajo de los demás procesos.
+Los recorridos de los accesos, el puente, la plaza en SVG y la estrella forman parte de las comprobaciones de cada PR. El diagnóstico se ejecuta aparte para no mezclar las mediciones con el trabajo de los demás procesos.

@@ -9,6 +9,7 @@ import { plazo } from './pintar.js';
 import { verComprasEntre } from './lista.js';
 import { irAPestana } from './pestanas.js';
 import { abrirRuta } from './ruta.js';
+import { visitarEstrella } from './historia.js';
 
 // --------------------------------------------------------------- reportes
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -213,6 +214,9 @@ function marcarSemana(i, anunciar, elegida = true) {
   $('sem-ant').setAttribute('aria-disabled', String(!i));
   $('sem-sig').setAttribute('aria-disabled', String(i === detalleSemanas.length - 1));
   $('sem-abrir').hidden = !n;
+  const lucero = $('const-estrella');
+  lucero.title = n ? 'Ver esta semana en Constelación' : 'Ver la última compra en Constelación';
+  lucero.setAttribute('aria-label', lucero.title);
   const det = $('sem-det');
   det.setAttribute('aria-live', anunciar && document.activeElement !== tira ? 'polite' : 'off');
   const separador = '<i aria-hidden="true">· </i>';
@@ -284,6 +288,11 @@ volverPeriodo.addEventListener('click',()=>{
     scrollTo({top:v.y,behavior:'instant'});
     destino?.focus({preventScroll:true});
   });
+});
+$('const-estrella').addEventListener('click', () => {
+  if (!document.documentElement.matches('[data-cielo=noche]:not([data-discreto],[data-tv])')) return;
+  const compra = detalleSemanas[semSel]?.compras.at(-1) ?? R.items.findLast(c => c.tipo !== 'venta');
+  if (compra) visitarEstrella(compra.fecha);
 });
 $('sem-abrir').addEventListener('click',()=>{
   const s=detalleSemanas[semSel];
