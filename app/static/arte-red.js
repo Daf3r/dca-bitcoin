@@ -134,8 +134,13 @@ export const mercancias = `
     </g>
   </defs>
   <path fill="url(#re-aura)" d="M0 0H360V100H0Z"/>
-  <circle fill="#fff1a8" cx="199" cy="24" r="23" opacity=".22"/>
-  <circle fill="#fff1b2" cx="199" cy="24" r="14"/>
+  <g class="re-sol" transform="translate(199 24)" fill="#fff1b2">
+    <circle r="23" opacity=".22"/><circle r="14"/>
+  </g>
+  <g class="re-luna">
+    <path class="re-estrellas" fill="#fff3d3" d="M39 11h2v2h-2ZM177 6l1 3 3 1-3 1-1 3-1-3-3-1 3-1ZM221 11h2v2h-2ZM292 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1ZM330 8h2v2h-2Z"/>
+    <use href="#re-fase" transform="translate(199 18) scale(.67)"/>
+  </g>
   <path fill="#fff2ce" opacity=".73" d="M109 23q4-6 14-6 7-7 18-1 8-2 11 4l13 3ZM214 32q12-7 19-7 8-8 17-2l8 1 5 6Z"/>
   <path fill="#5a7686" d="m0 27 24 17 23-16 15 9 33-29 43 27 21-14 40 31 20-12 17 4 27-30 50 25 21-5 26-12v75H0Z"/>
   <path fill="#ffd7a7" d="M76 25 95 8l18 11-13-2-5 6-7-6Zm176 1 11-12 20 10-14-2-5 3-4-4Z"/>
@@ -187,14 +192,20 @@ export const mercancias = `
 
 export const sierra=`<svg viewBox="0 0 360 170" preserveAspectRatio="none" aria-hidden="true">
   <defs>
+    <g id="re-fase">
+      <path fill="#fff5ca" d="M6 -18A19 19 0 1 0 17 9A18 18 0 0 1 6 -18Z"/>
+    </g>
     <linearGradient id="re-cielo" x2="0" y2="1">
       <stop stop-color="var(--re-alto)"/><stop offset=".69" stop-color="var(--re-bajo)"/>
     </linearGradient>
     <linearGradient id="re-lado"><stop stop-color="#092334"/><stop offset=".37" stop-color="#103247" stop-opacity=".97"/><stop offset=".7" stop-color="#103247" stop-opacity="0"/></linearGradient>
   </defs>
   <path fill="url(#re-cielo)" d="M0 0H360V170H0Z"/>
-  <path class="re-estrellas" fill="#fff2c2" d="M164 16h2v2h-2Zm28 13h2v2h-2Zm59-17h2v2h-2Zm-19 10 1 4 4 1-4 1-1 4-1-4-4-1 4-1Zm97-4 1 4 4 1-4 1-1 4-1-4-4-1 4-1Zm12 30h2v2h-2Z"/>
-  <g fill="#fff4c5" transform="translate(274 39)"><circle r="58" opacity=".12"/><circle r="42" opacity=".22"/><circle r="26"/></g>
+  <path class="re-estrellas" fill="#fff2c2" d="M164 16h2v2h-2Zm28 13h2v2h-2Zm108-17h2v2h-2Zm-68 10 1 4 4 1-4 1-1 4-1-4-4-1 4-1Zm97-4 1 4 4 1-4 1-1 4-1-4-4-1 4-1Zm12 30h2v2h-2Z"/>
+  <g class="re-sol" fill="#fff4c5" transform="translate(274 39)"><circle r="58" opacity=".12"/><circle r="42" opacity=".22"/><circle r="26"/></g>
+  <g class="re-luna" transform="translate(263 24)">
+    <circle r="32" fill="#ffe8aa" opacity=".08"/><use href="#re-fase"/>
+  </g>
   <path fill="#fff2d9" opacity=".62" d="M137 49q3-9 19-8 12-23 31-8 12-6 18 6 17-1 21 10ZM258 70q3-10 24-9 8-17 24-9 18-24 39-3 10-1 15 4v17Z"/>
   <path fill="#73859c" d="M95 109 168 55 199 84 250 42 307 90 348 52 360 61V170H95Z"/>
   <path fill="#405773" d="M250 42 278 65 302 84 326 99 217 100Z"/>

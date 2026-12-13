@@ -1,3 +1,6 @@
+import { explicacionRed, ilustracionDia } from './arte-almanaque.js';
+import { locomotora, observatorio, sierra, viaducto } from './arte-red.js';
+import { latidoUltimaHora } from './lib.js';
 import { medallaMillon } from './arte-fiesta.js';
 import { ICONOS, avatar, ico, ilustracion, medalla } from './iconos.js';
 import { NOMBRES_OSITOS, NOMBRES_POSES, huella, osito, pose } from './arte-osos-poses.js';
@@ -191,6 +194,47 @@ function pintarAlmanaque() {
   }
 }
 
+// 229 · Los mismos dibujos que en Gráficos. La hora de muestra se
+// queda en la guía. No se consulta el nodo ni se cambia la luz del libro.
+function pintarEstacion() {
+  const red=$('red'), luz=$('guia-luz'), postal=$('guia-postal');
+  $('red-sierra').innerHTML=sierra;
+  $('red-motor').innerHTML=locomotora;
+  $('red-fondo').innerHTML=observatorio;
+  const puntos=[4,18,27,39,53].map(min=>({x:1-min/60,ultimo:min===4}));
+  $('red-hora').innerHTML=viaducto(puntos,latidoUltimaHora(puntos,324,12));
+
+  const escenas={
+    dia:['ajuste','Ajuste de dificultad'],
+    ocre:['millon','Bloque 1,000,000'],
+    noche:['halving','Halving'],
+  };
+  function mostrar(momento) {
+    const [id,titulo]=escenas[momento];
+    red.dataset.luz=momento;
+    for(const b of luz.children) b.setAttribute('aria-pressed', String(b.dataset.luz===momento));
+    postal.querySelector('svg')?.remove();
+    postal.insertAdjacentHTML('afterbegin',ilustracionDia(id,'guia-red'));
+    $('guia-fecha').textContent=titulo;
+    $('guia-razon').textContent=explicacionRed[id];
+  }
+  mostrar(red.dataset.luz);
+  luz.addEventListener('click', e=>{
+    const b=e.target.closest('button');
+    if (b && b.dataset.luz!==red.dataset.luz) mostrar(b.dataset.luz);
+  });
+
+  if (!('IntersectionObserver' in window)) return;
+  // Pausar cada dibujo cuando se lee otra parte de la guía.
+  const ve=new IntersectionObserver(entradas=>{
+    for(const {target,isIntersecting} of entradas) target.toggleAttribute('data-vista',isIntersecting);
+    actualizar();
+  });
+  const actualizar=()=>red.toggleAttribute('data-anden',red.hasAttribute('data-vista')&&!document.hidden);
+  for(const el of [red,$('red-emi'),postal]) ve.observe(el);
+  document.addEventListener('visibilitychange',actualizar);
+}
+
 // --- (Campamento 60) «Probar el toque del bloque»: deja `libro.toque` y abre la montaña; la app lo toca una vez con la escena pintada.
 $('guia-toque')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-toque]');
@@ -200,6 +244,7 @@ $('guia-toque')?.addEventListener('click', (e) => {
 });
 
 pintarControles();
+pintarEstacion();
 pintarAlmanaque();
 pintarColores();
 pintarIconos();

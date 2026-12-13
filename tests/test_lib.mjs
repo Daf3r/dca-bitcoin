@@ -4056,7 +4056,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   // Los textos nuevos de la tarjeta siguen la regla del nodo: informan, sin adjetivos ni «tú».
   const html = fs.readFileSync(new URL('../app/static/index.html', import.meta.url), 'utf8'), js = fs.readFileSync(new URL('../app/static/red.js', import.meta.url), 'utf8');
   const nuevos = ['de media, en la red llega un bloque cada 10 min', 'de 21 millones de BTC', 'La emisión'];
-  ok(nuevos.every((t) => html.includes(t)) && /BTC nuevos por bloque/.test(js) && /En cada era la recompensa es la mitad de la anterior\./.test(js), 'nodo pulido: el minutero y la emisión están en la tarjeta');
+  ok(nuevos.every((t) => html.includes(t)) && /BTC nuevos por bloque/.test(js) && /El subsidio por bloque se reduce a la mitad en cada era\./.test(js), 'nodo pulido: el minutero y la emisión están en la tarjeta');
   ok(!/\b(tu|tus|tú)\b/i.test(nuevos.join(' ')) && !/(barat|car[oa]\b|lent|rápid|atrasad|conviene|aprovecha)/i.test(nuevos.join(' ')), 'nodo pulido: sin «tú» y sin opinar');
   const css = fs.readFileSync(new URL('../app/static/styles.css', import.meta.url), 'utf8');
   ok(/html\[data-efectos="todos"\] \.rh-vivo \{ animation: red-late 2\.4s/.test(css) && /@keyframes red-late \{[^}]*transform[^}]*opacity/.test(css) && !/(width|height|left|top|stroke-dash)/.test(css.slice(css.indexOf('@keyframes red-late'), css.indexOf('\n', css.indexOf('@keyframes red-late')))), 'nodo pulido: el punto vivo late solo con «todos», y solo con transform y opacity');

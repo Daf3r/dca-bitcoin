@@ -166,6 +166,32 @@ try{
         assert.ok(await p.locator('#hito-cel').isHidden());
       }
       assert.equal(await eventos(),antes);
+      if (width===390 || width===1440 || width===320) {
+        const lectora=width===320;
+        const respuesta=await p.goto(s.url+'/guia',{waitUntil:'networkidle'});
+        assert.equal(respuesta.status(),lectora?404:200);
+        if (!lectora) {
+          const guiado=p.locator('#red');
+          await guiado.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+          for (const [luz,titulo] of [['dia','Ajuste de dificultad'],['ocre','Bloque 1,000,000'],['noche','Halving']]) {
+            const boton=p.locator('#guia-luz [data-luz="'+luz+'"]');
+            await boton.press('Enter');
+            assert.equal(await boton.getAttribute('aria-pressed'),'true');
+            assert.equal(await guiado.getAttribute('data-luz'),luz);
+            assert.equal(await p.innerText('#guia-fecha'),titulo);
+            assert.equal(await p.locator('#guia-postal > svg').count(),1);
+          }
+          assert.ok(await guiado.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && e.offsetHeight<1050 &&
+            e.querySelector('.re-conductor') && e.querySelector('#red-fondo .re-observatorio')));
+          const pidioDatos=await p.evaluate(()=>performance.getEntriesByType('resource')
+            .some(r=>new URL(r.name).pathname.startsWith('/api/')));
+          assert.equal(pidioDatos,false,'las escenas de la guía se dibujan sin API');
+          await p.evaluate(axe.source);
+          assert.deepEqual(await p.evaluate(async()=> (await axe.run('section[aria-labelledby="g-nodo"]',{
+            runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}
+          })).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])),[]);
+        }
+      }
       console.log('OK · Fiestas',width);
     }finally{await cerrar();}
   }

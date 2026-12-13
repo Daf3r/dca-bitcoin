@@ -86,6 +86,8 @@ En el calendario, cambiar de postal cierra la anterior y mantiene el título de 
 
 ### Comprobaciones con datos de muestra
 
+- `node tests/pulso_valle.mjs` cambia la hora al mediodía, al ocaso y de noche. Comprueba la fase lunar de la montaña en el andén y la vía de carga. Al volver a Gráficos, la estación recupera la luz actual. Aprovecha el reloj del valle, sin temporizadores propios.
 - `node tests/fiestas_red.mjs` comprueba las tres postales, el enfoque al cambiar la información, el acceso a la plaza, las marcas de lectura y la coincidencia con el panadero y el tren de Navidad. Incluye 320, 390, 768 y 1,440 px, los tres niveles de movimiento y axe.
+- En la guía de estilo, **Día**, **Ocaso** y **Noche** recorren la estación y una postal diferente por turno. Cada dibujo usa los mismos módulos del libro, con cifras de ejemplo y sin consultas a la API. La guía solo está disponible para quien administra el libro.
 - `node tests/test_lib.mjs` comprueba la fecha local, la medianoche de Año Nuevo, las alturas, los duplicados y la coincidencia con otras fiestas del calendario.
 - `node tests/undecima_plaza.mjs` recorre la plaza y las celebraciones de muestra. Comprueba la posición del mensaje respecto al saldo y al menú, y la separación entre la medalla y el texto. Se puede repetir la experiencia desde **Tu cuenta → Estado del sistema → Probar la celebración**.

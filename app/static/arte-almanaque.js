@@ -3,6 +3,12 @@
 import { cintaMillon, monograma } from './arte-fiesta.js';
 import { aHombros, pose } from './arte-osos-poses.js';
 
+export const explicacionRed = {
+  ajuste:'Cada 2,016 bloques la red ajusta la dificultad para mantener una media de 10 minutos por bloque.',
+  millon:'El bloque génesis es el 0. El globo celebra el primer millón de bloques desde aquel día.',
+  halving:'Cada 210,000 bloques, el subsidio se reduce a la mitad. Las comisiones van aparte.',
+};
+
 const veces = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
 const color = (i) => ['#fc7a62','#ffe779','#53dfbd','#ffa0b8','#62cbf8'][i%5];
 const trazo = (c, d) => `<path fill="${c}" d="${d}"/>`;

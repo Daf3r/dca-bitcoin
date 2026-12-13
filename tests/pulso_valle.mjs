@@ -25,6 +25,30 @@ try{
         if(process.env.CAPTURAS)await tarjeta.screenshot({path:process.env.CAPTURAS+'/pulso-'+nombre+'-'+width+'.png'});
       };
       await foto('vista');
+      if (width===390) {
+        const sol=tarjeta.locator('#red-sierra .re-sol');
+        const luna=tarjeta.locator('#red-sierra .re-luna');
+        assert.ok(await sol.isVisible());
+        const cambiarHora=h=>p.evaluate(h=>window.libroCielo.fijarHora(h),h);
+        await cambiarHora(21);
+        await p.waitForSelector('#red[data-luz="noche"] #re-fase .astro',{state:'attached',timeout:4000});
+        assert.ok(await luna.isVisible() && !await sol.isVisible());
+        assert.ok(await tarjeta.locator('#red-carga .re-luna').isVisible());
+        const fase=await tarjeta.evaluate(async el=>{
+          const {luna}=await import(document.querySelector('link[href^="/montana.js"]').href);
+          const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+          g.innerHTML=luna(0,0,19,window.libroCielo.faseLunar());
+          return g.querySelector('.astro').getAttribute('d')===el.querySelector('#re-fase .astro').getAttribute('d');
+        });
+        assert.ok(fase,'el andén usa la misma fase que la montaña');
+        await foto('noche');
+        await cambiarHora(17.5);
+        await p.waitForSelector('#red[data-luz="ocre"] #red-sierra .re-sol');
+        assert.ok(!await luna.isVisible());
+        await cambiarHora(null);
+        await p.waitForSelector('#red[data-luz="dia"] #red-sierra .re-sol');
+      }
+
       const medir=async()=>{
         const r=await tarjeta.evaluate(e=>{
           const rect=s=>e.querySelector(s).getBoundingClientRect();
@@ -101,6 +125,13 @@ try{
       }
       await p.click('#pestanas [data-pestana=resumen]');
       await p.waitForFunction(()=>!document.querySelector('#red').hasAttribute('data-anden'));
+      if(width===1440){
+        await p.evaluate(()=>window.libroCielo.fijarHora(12));
+        assert.equal(await tarjeta.getAttribute('data-luz'),'noche','no redibujar la estación oculta');
+        await p.click('#pestanas [data-pestana=graficos]');
+        await p.waitForSelector('#red[data-luz="dia"] #red-sierra .re-sol');
+        assert.ok(await p.isHidden('#red-carga .re-luna'));
+      }
       console.log('OK · Pulso',width,alto);
     }finally{await cerrar()}
   }

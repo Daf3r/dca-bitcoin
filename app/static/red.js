@@ -8,9 +8,9 @@ import { HALVING_CADA, ZONA, ecoAlAbrir, emisionRed, entero, fechaAprox, haceRat
 import { nivelEfectos } from './movimiento.js';
 import { fiestasConfirmadas } from './dias-del-valle.js';
 import { abrirPueblo } from './paseo.js';
-import { ilustracionDia } from './arte-almanaque.js';
+import { explicacionRed, ilustracionDia } from './arte-almanaque.js';
 import { caminoDeBloques, farolitos, luzDelArco, toqueBloque } from './arte-fiesta.js';
-import { ponerFarolHito, sitiosFiesta } from './montana.js';
+import { luna, ponerFarolHito, sitiosFiesta } from './montana.js';
 import { enTV, teleDormida, teleEnSilencio } from './tv.js';
 import { enFiesta } from './fiesta.js';
 import { reproduciendo } from './pelicula.js';
@@ -214,12 +214,29 @@ function prepararHorario() {
 
 // 216 · Una sola conexión con el reloj de la escena. El dibujo viaja aparte y el
 // aro y la lectura del nodo siguen disponibles si no se puede descargar el arte.
+// El andén y los vagones comparten la luna de la montaña y su reloj.
+function luzDelAnden(sec) {
+  const h = window.libroCielo?.hora?.() ?? 12;
+  const luz = h < 5 || h >= 19 ? 'noche' : h < 7 || h >= 17 ? 'ocre' : 'dia';
+  if (sec.dataset.luz !== luz) sec.dataset.luz = luz;
+  if (luz !== 'noche') return;
+  const dibujo = $('re-fase'), fase = window.libroCielo?.faseLunar?.();
+  if (!dibujo || !Number.isFinite(fase) || dibujo.dataset.fase === fase.toFixed(4)) return;
+  dibujo.dataset.fase = fase.toFixed(4);
+  dibujo.innerHTML = luna(0,0,19,fase);
+}
+
 function prepararAnden(sec) {
   if (!andenPreparado) {
     andenPreparado = true;
+    new MutationObserver(() => {
+      if (sec.hidden) return;
+      if (graficosVisible()) luzDelAnden(sec);
+      else tarjetaPendiente = true;
+    }).observe(document.documentElement, { attributes:true, attributeFilter:['data-media-hora'] });
     prepararHorario();
     prepararCarga();
-    $('red-mitad').textContent = 'En cada era la recompensa es la mitad de la anterior.';
+    $('red-mitad').textContent = 'El subsidio por bloque se reduce a la mitad en cada era.';
     $('red-eras').addEventListener('toggle', historialDeEras);
     $('red-ciclos').open = matchMedia('(min-width:720px)').matches;
     $('red-vb').addEventListener('input', calcularCoste);
@@ -239,8 +256,7 @@ function prepararAnden(sec) {
       document.addEventListener('visibilitychange', mostrar);
     }
   }
-  const h = window.libroCielo?.hora?.() ?? 12;
-  sec.dataset.luz = h < 5 || h >= 19 ? 'noche' : h < 7 || h >= 17 ? 'ocre' : 'dia';
+  luzDelAnden(sec);
   if (ilustrando || $('red-motor').hasChildNodes()) return;
   ilustrando = true;
   const url = new URL('./arte-red.js', import.meta.url);
@@ -249,6 +265,7 @@ function prepararAnden(sec) {
     dibujarPuente = viaducto;
     actualizarPuente();
     $('red-sierra').innerHTML = sierra;
+    luzDelAnden(sec);
     $('red-fondo').innerHTML = observatorio;
     $('red-carga').innerHTML = mercancias;
     ultimaCarga = undefined;
@@ -392,11 +409,6 @@ function historialDeEras() {
 
 // Cada postal es una explicación local. Abrirla no activa la fiesta real,
 // no escribe en el calendario y no marca nada como visto.
-const razones = {
-  ajuste:'Cada 2,016 bloques la red ajusta la dificultad para mantener una media de 10 minutos por bloque.',
-  millon:'El bloque génesis es el 0. El globo celebra el primer millón de bloques desde aquel día.',
-  halving:'Cada 210,000 bloques, el subsidio se reduce a la mitad. Las comisiones van aparte.',
-};
 function nuevaFecha(nombre) {
   const li = document.createElement('li'), ficha = document.createElement('details');
   li.dataset.hito = nombre;
@@ -410,7 +422,7 @@ function nuevaFecha(nombre) {
       if (otra !== ficha) otra.open = false;
     }
     postal.innerHTML = ilustracionDia(nombre,'re-'+nombre);
-    postal.append(Object.assign(document.createElement('p'),{textContent:razones[nombre]}));
+    postal.append(Object.assign(document.createElement('p'),{textContent:explicacionRed[nombre]}));
     // Al cerrarse una postal anterior, la nueva puede quedar por encima
     // de la cabecera. Respetar el espacio que la página reserva al menú.
     const estilo = getComputedStyle(document.documentElement);
