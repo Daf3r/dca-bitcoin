@@ -18,9 +18,11 @@ try {
     const antes=await compras(),envios=[];
     let soltar,guardado;
     const espera=new Promise(r=>soltar=r), escrito=new Promise(r=>guardado=r);
+    p.on('request',r=>{
+      if(r.method()==='POST' && r.url()===s.url+'/api/compras')envios.push(r.headers()['idempotency-key']);
+    });
     await p.route('**/api/compras',async ruta=>{
       if(ruta.request().method()!=='POST')return ruta.continue();
-      envios.push(ruta.request().headers()['idempotency-key']);
       if(envios.length===1){
         const r=await ruta.fetch();
         guardado(r.status());
@@ -40,6 +42,7 @@ try {
       await p.waitForSelector('#hoja',{state:'hidden'});
     } finally { soltar(); }
     await p.waitForFunction(()=>document.querySelector('#guardar').getAttribute('aria-busy')!=='true');
+    await p.unroute('**/api/compras');
     assert.equal((await compras()).length,antes.length+1);
     assert.equal(envios.length,1);
     assert.ok(envios[0] && !JSON.stringify(await borrador()).includes(envios[0]));
@@ -48,15 +51,18 @@ try {
     const cambiar=async usuario=>{
       await p.click('#hoja .cerrar');
       await p.waitForSelector('#hoja',{state:'hidden'});
-      await p.evaluate(async usuario=>{
-        const post=async(ruta,data)=>{
-          const r=await fetch(ruta,{method:'POST',headers:{'Content-Type':'application/json','X-Libro':'1'},body:JSON.stringify(data)});
-          if(!r.ok)throw Error(ruta+' '+r.status);
-        };
-        await post('/api/logout',{});
-        await post('/api/login',{usuario,clave:'clave-de-prueba-12'});
-      },usuario);
-      await abrir();
+      // Esperar a la pantalla de acceso. Si la sesión cambia entre dos lecturas
+      // de la página anterior, la redirección puede interrumpir el segundo inicio.
+      await p.click('#cuenta-btn');
+      await p.click('#d-cuenta [data-cuenta="salir"]');
+      await p.fill('#l-usuario',usuario);
+      await p.fill('#l-clave','clave-de-prueba-12');
+      await p.click('#l-entrar');
+      await p.waitForURL(s.url+'/');
+      await p.waitForSelector('#m-yo');
+      await p.waitForSelector('#cuenta-btn');
+      assert.ok((await p.innerText('#cuenta-btn')).includes(usuario));
+      for(let i=0;i<6 && await p.locator('dialog[open]').count();i++)await p.keyboard.press('Escape');
       await p.click('#anotar');
     };
     await cambiar('Sol');
