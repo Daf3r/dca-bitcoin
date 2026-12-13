@@ -9015,6 +9015,31 @@ html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(-
   html:not([data-tv]) .cot-meta { overflow-wrap:anywhere; }
   html:not([data-tv]) .cot-24 { white-space:normal; text-wrap:balance; }
 }
+/* El saldo no debe ocupar la repisa de los osos en teléfonos bajos.
+   Reservar los dos renglones del valor antes de que llegue el precio. */
+@media (max-height:680px) and (max-width:699px) {
+  html:not([data-tv]) .saldo-v { padding-top:3px; }
+  html:not([data-tv]) .cifra-grande { font-size:min(17.8vw, 4.2rem, var(--cg-cabe)); }
+  html:not([data-tv]) .saldo-d { min-height:4em; line-height:1.35; row-gap:4px; }
+  html:not([data-tv]) .sd-gan { margin-top:2px; padding-block:2px; }
+  html:not([data-tv]) .prox button { vertical-align:top; }
+}
+/* En horizontal la barra comparte la columna del saldo. Reservar el ancho
+   completo de la unidad, incluidos el borde y la flecha, aun con letra grande. */
+@media (max-height:520px) and (max-width:1099px) and (min-aspect-ratio:3/2) {
+  html:not([data-tv]) .saldo-v { --u-tam:1rem; column-gap:7px; }
+  html:not([data-tv]) .cifra-grande {
+    --cg-cabe:calc((100cqi - var(--u-tam) * (var(--u-em,3.4) + 1.7) - 12px) / (var(--a,4.4) * 1.085));
+    font-size:min(14vh, max(2.25rem, 40cqi / (var(--n,7) * .575)), var(--cg-cabe));
+  }
+  html:not([data-tv]) .saldo-d { min-height:0; line-height:1.22; row-gap:3px; }
+  html:not([data-tv]) .sd-gan { margin-top:0; padding-block:2px; }
+}
+@media (max-height:370px) and (max-width:1099px) and (min-aspect-ratio:3/2) {
+  html:not([data-tv]) #saludo { display:none; }
+  html:not([data-tv]) .saldo { top:60px; }
+  html:not([data-tv]) .saldo .prox { margin-top:5px; }
+}
 @media (min-width:1100px) {
   html:not([data-tv]) .escena .cima { justify-content:flex-start; align-items:flex-start; }
   html:not([data-tv]) .cima-izq { flex:0 0 clamp(280px,27vw,350px); }

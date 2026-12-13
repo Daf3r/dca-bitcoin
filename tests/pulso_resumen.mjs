@@ -61,6 +61,25 @@ try{
       assert.deepEqual(await p.evaluate(async()=>(await axe.run({include:['.cima','.saldo']},{
         runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}
       })).violations.map(v=>[v.id,v.nodes[0]?.target,v.nodes[0]?.failureSummary])),[]);
+      if(grande){
+        await p.setViewportSize({width:568,height:320});
+        await p.waitForFunction(()=>innerWidth===568 && innerHeight===320);
+        for(const unidad of ['sats','BTC','USD']){
+          assert.equal(await p.innerText('#s-unidad'),unidad);
+          const espacio=await p.evaluate(()=>{
+            const rect=sel=>document.querySelector(sel).getBoundingClientRect();
+            const cifra=rect('#s-sats'),unidad=rect('#s-unidad');
+            const abajo=Math.min(rect('#pestanas').top,rect('#anotar').top);
+            return {mismaLinea:cifra.bottom>unidad.top && unidad.bottom>cifra.top,
+              margen:abajo-rect('#prox button').bottom,ancho:document.documentElement.scrollWidth};
+          });
+          assert.ok(espacio.mismaLinea && espacio.margen>=0 && espacio.ancho<=568,JSON.stringify(espacio));
+          await cifra.press('Enter');
+        }
+        await p.setViewportSize({width,height:873});
+        await p.waitForFunction(()=>innerWidth===320 && innerHeight===873);
+        await revisar();
+      }
       if(width===390 || grande){
         await p.evaluate(async()=>{
           const modulo=n=>import(document.querySelector('link[href^="/'+n+'.js"]').href);
