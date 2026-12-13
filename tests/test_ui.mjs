@@ -97,6 +97,11 @@ const verVista = async (p, v) => { await p.click(`#vistas button[data-vista="${v
 /** (Campamento 61) Espera a que acaben las transiciones de CSS en curso (un cambio de tema…), en vez de una espera fija que con la
  * máquina cargada se queda corta. Las animaciones de ambiente (infinitas) no cuentan. */
 const sinTransiciones = (p, timeout = 8000) => p.waitForFunction(() => document.getAnimations().every((a) => !(a instanceof CSSTransition) || a.playState !== 'running'), null, { timeout, polling: 'raf' });
+// La entrada dibuja por planos después de cargar la red. El SVG se inserta completo al final.
+const entradaConMontana = async (p, srv) => {
+  await p.goto(`${srv.url}/login`);
+  await p.locator('#montana > svg[role="img"][viewBox]').waitFor({ state: 'visible', timeout: 8000 });
+};
 const datos = (p, ruta) => p.evaluate((r) => fetch(r).then((x) => x.json()), ruta);
 const saldo = (p) => p.evaluate(() => {
   const el = document.querySelector('#s-sats .od-num');
@@ -1939,7 +1944,7 @@ try {
     try {
       const ctx = await navegador.newContext();
       const p = await ctx.newPage();
-      await p.goto(`${entrada.url}/login`, { waitUntil: 'networkidle' });
+      await entradaConMontana(p, entrada);
       eq(await p.evaluate(() => [document.querySelectorAll('.m-bandera').length, document.querySelectorAll('#m-bosque').length]), [0, 0], 'la entrada no tiene banderas tocables ni bosque (sin dato personal)');
       await ctx.close();
     } finally {
@@ -2043,7 +2048,7 @@ try {
       await r.ctx.close();
       const ctx = await navegador.newContext();
       const p = await ctx.newPage();
-      await p.goto(`${hoy.url}/login`, { waitUntil: 'networkidle' });
+      await entradaConMontana(p, hoy);
       eq(await p.evaluate(() => [document.querySelectorAll('.aurora-cinta').length, !!document.querySelector('.lago-agua'), document.documentElement.dataset.acento ?? null]), [0, true, null], 'la entrada: lago sí, sin aurora ni acento dorado (sin dato personal)');
       await ctx.close();
     } finally {
@@ -2164,7 +2169,7 @@ try {
       await p.addInitScript(() => { try { localStorage.setItem('libro.hora', '22'); localStorage.setItem('libro.pestanas', 'todo'); localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
       const consola = [];
       p.on('console', (m) => ['error', 'warning'].includes(m.type()) && consola.push(m.text()));
-      await p.goto(`${ent.url}/login`, { waitUntil: 'networkidle' });
+      await entradaConMontana(p, ent);
       const estado = () => p.evaluate(() => ({ marca: document.documentElement.dataset.entrada ?? '', halo: new DOMMatrix(getComputedStyle(document.querySelector('.luna .halo')).transform).a, banderin: getComputedStyle(document.querySelector('.campo .banderin')).fill }));
       const reposo = await estado();
       await p.focus('#l-usuario');
@@ -2239,11 +2244,14 @@ try {
       // La entrada también sigue a su caja
       const ctxL = await navegador.newContext({ viewport: { width: 1280, height: 900 } });
       const pl = await ctxL.newPage();
-      await pl.goto(`${srv.url}/login`, { waitUntil: 'networkidle' });
-      const h0 = await pl.evaluate(() => Number(document.querySelector('#montana > svg').getAttribute('viewBox').split(' ')[3]));
+      await entradaConMontana(pl, srv);
+      const h0 = await pl.locator('#montana > svg[role="img"]').evaluate((svg) => svg.viewBox.baseVal.height);
       await pl.setViewportSize({ width: 1280, height: 700 });
-      await pl.waitForFunction((h) => Number(document.querySelector('#montana > svg').getAttribute('viewBox').split(' ')[3]) !== h, h0, { timeout: 4000 });
-      ok(true, 'entrada: la montaña también se redibuja si cambia solo el alto');
+      await pl.waitForFunction((h) => {
+        const svg = document.querySelector('#montana > svg[role="img"]');
+        return svg && svg.viewBox.baseVal.height > 0 && svg.viewBox.baseVal.height !== h && Math.abs(svg.viewBox.baseVal.height - svg.parentElement.clientHeight) <= 2;
+      }, h0, { timeout: 4000 });
+      ok(h0 > 0, 'entrada: la montaña se redibuja y se ajusta a la caja si cambia solo el alto');
       await ctxL.close();
     } finally {
       srv.parar();
@@ -3416,8 +3424,11 @@ try {
       ok(/^Tus estratos tienen \d+ capas, una por mes/.test(await p.textContent('#dh-desc')), 'estratos: el dibujo tiene su descripción');
       await p.focus('#dh-lienzo'); await p.keyboard.press('Home'); await p.waitForTimeout(150);
       ok(/^[a-záéíóú]+ \d{4}: /.test(await p.textContent('#dh-detalle')) && await p.locator('#dh-lienzo .pieza.sel').count() === 1, `estratos: las flechas leen un mes y lo marcan (${(await p.textContent('#dh-detalle')).slice(0, 50)})`);
-      await p.locator('#dh-lienzo .pieza').nth(Math.min(5, meses.length - 1)).click({ force: true }); await p.waitForTimeout(150);
-      ok(await p.locator('#dh-lienzo .pieza.sel').count() === 1, 'estratos: tocar una capa la elige');
+      // Home deja elegida la primera. Una capa puede tener pocos píxeles de alto.
+      // Esperar a que reciba el puntero y comprobar el mes, no solo que haya una selección.
+      const capa = Math.min(5, meses.length - 1);
+      await p.locator('#dh-lienzo .he-capa').nth(capa).click();
+      eq(await p.locator('#dh-lienzo .pieza.sel').evaluateAll(ps => ps.map(el => Number(el.dataset.i))), [capa], 'estratos: tocar una capa elige exactamente ese mes');
       // ---- Partitura
       await p.click('#dh-vistas [data-vh="partitura"]'); await p.waitForTimeout(300);
       const pautas = L.partitura(todos);

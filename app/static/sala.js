@@ -4,6 +4,7 @@ import { celebracionesDe, diasDelValle } from './dias-del-valle.js';
 import { ilustracionDia } from './arte-almanaque.js';
 import { aniosTronco, entero, fechaCorta, hoyISO } from './lib.js';
 import { postal } from './arte-postal.js';
+import { luna } from './montana.js';
 import { pose } from './arte-osos-poses.js';
 
 export function paginasSala(items, dibujos) {
@@ -114,10 +115,39 @@ function kiosco() {
 
 // Panorámica del muelle. El astro recorre el arco según la hora del valle.
 // Las texturas del pinar, las estrellas y las ondas usan un solo trazado por plano.
-function mirador({h,franja,colores:v}) {
+// La hora es de El Salvador. La lámina no cambia el reloj, el clima o el saldo del libro.
+export function paisajeDeFecha(dia, h, cielo = window.libroCielo) {
+  const epoca = cielo.epoca(dia), franja = cielo.franja(h);
+  const fase = cielo.faseLunar(new Date(Date.parse(`${dia}T06:00:00Z`) + h * 36e5));
+  const tintas = cielo.colores(h);
+  const html = mirador({h,franja,colores:tintas,recuerdo:{epoca, fase, mes:dia.slice(5,7)}});
+  return {epoca, html};
+}
+
+// En verano, los maquilíshuats en flor. En invierno, los brotes y la niebla
+// de la serranía. En diciembre, guirnaldas de luces sobre el embarcadero.
+function ribera({epoca,mes},noche) {
+  const lluvia = epoca === 'lluviosa', fiesta = mes === '12';
+  const copa = lluvia ? ['#164c48','#408868','#9ccb78'] : fiesta ? ['#184043','#30705e','#ebaa56'] : ['#792f4b','#d45469','#ff9d92'];
+  const rama = `<path fill="#412f3a" d="M0 30Q85 0 164 64L100 39L142 99L81 36L15 65L0 196Z"/>
+    ${repetir(3,j=>`<path fill="${copa[j]}" d="${repetir(27,i=>{
+      const x=(i*53+17*j)%182-16,y=19+(i*i*13+19*j)%45-x*.13-j*14;
+      const r=35-j*8-(i*7)%10;
+      return `M${x-r} ${Math.round(y)}a${r} ${r} 0 1 0 ${r*2} 0a${r} ${r} 0 1 0 ${-r*2} 0Z`;
+    })}"/>`)}`;
+  const luces = fiesta ? `<path fill="none" stroke="#542e35" stroke-width="3" d="M-5 76Q98 161 190 34"/>
+    <path fill="#ffe7a3" class="dr-luces" d="${repetir(9,i=>{
+      const t=(i+1)/10;
+      return `M${Math.round(-5+206*t-11*t*t)} ${Math.round(77+170*t-212*t*t)}l4 7-5 5-5-6Z`;
+    })}"/>` : '';
+  const hojas = `<path class="dr-hojas" fill="${noche?'#ffe8a7':copa[2]}" d="${repetir(12,i=>`M${i*61+8} ${98+(i*43)%207}q2-8 10-6-3 7-10 6Z`)}"/>`;
+  return `<g opacity="${noche?.7:1}">${rama}<g transform="translate(720 0) scale(-.71 .71)">${rama}</g></g>${luces}${hojas}`;
+}
+
+function mirador({h,franja,colores:v,recuerdo=null}) {
   const noche = franja==='noche', luz = franja==='dia'?'#c8f3de':'#ffe18a';
   const t = noche ? ((h+6)%24)/12 : Math.min(1,Math.max(0,(h-5)/14));
-  const x = Math.round(70+t*580), y = Math.round(138-88*Math.sin(Math.PI*t));
+  const x = Math.round(70+t*580), y = noche && recuerdo ? 43 : Math.round(138-88*Math.sin(Math.PI*t));
   const bosque = repetir(68,i=>`M${11*i-8} 225v-12h-8l6-10h-4l8-${10+i*13%17} 8 ${10+i*13%17}h-4l6 10h-8v12Z`);
   const reflejo = repetir(15,i=>`M${x-12+(i*29)%32-i*1.5} ${235+i*6}h${7+i*3}l-8 2h-${8+i*3}Z`);
   const casas = repetir(7,i=>`<g transform="translate(${414+i*39} ${196+i*19%10})">
@@ -135,12 +165,13 @@ function mirador({h,franja,colores:v}) {
     <path fill="url(#sl-hora)" d="M0 0H720V408H0Z"/>
     <path fill="white" opacity="${v['--estrellas']}" d="${repetir(60,i=>`M${(i*199)%720} ${(i*i*3+17*i)%147}l1-2 1 2-1 2Z`)}"/>
     <circle fill="${v['--halo']}" cx="${x}" cy="${y}" r="55"/>
-    <circle fill="${v['--astro']}" cx="${x}" cy="${y}" r="31"/>
+    ${noche && recuerdo ? luna(x,y,31,recuerdo.fase) : `<circle fill="${v['--astro']}" cx="${x}" cy="${y}" r="31"/>`}
     <path class="sl-bruma" fill="${v['--nube']}" d="M45 79q30-8 44-5 23-22 50-2 50-3 68 7ZM390 119q30-8 64-7 34-28 69-2 40-2 85 9Z"/>
     <path fill="${v['--lejos']}" d="M0 76 127 148 202 103 311 160 409 92 493 162 638 93 720 151V223H0Z"/>
     <path fill="${v['--medio']}" d="M0 118 84 149 235 61 377 175 470 139 552 170 720 97V224H0Z"/>
     <path fill="${v['--monte']}" d="M0 85 112 173 235 61 219 124 331 208 484 176 556 198 614 172 720 145V225H0Z"/>
     <path fill="${v['--nieve']}" d="M172 118 235 61 295 109 243 88 233 103 211 95 205 107ZM365 122 409 92 434 113 411 105 404 111 398 107Z"/>
+    ${recuerdo?.epoca==='lluviosa' ? '<path fill="#caecef" opacity=".34" d="M0 164Q145 172 236 146T421 162T720 168V201Q606 185 449 203T173 192T0 210Z"/>' : ''}
     <path fill="${v['--pino0']}" d="${bosque}"/>
     ${casas}
     <path fill="${v['--pino1']}" d="M0 206 93 223 180 227 325 214 550 223 720 207V226L583 232 510 226 367 231 290 225 209 232 110 230 0 237Z"/>
@@ -156,6 +187,7 @@ function mirador({h,franja,colores:v}) {
     <path fill="#b8754c" d="M55 316H344L362 329H28ZM23 332H366L382 344H0ZM0 347H386L405 359H0Z"/>
     <g transform="translate(145 216)">${pose(noche?'lee':'mochila',{tam:126,plantar:false})}</g>
     <path fill="${v['--pino1']}" d="M0 129 49 215 30 209 77 282 51 269 108 347 78 335 96 371 160 364 292 408H0ZM313 408Q482 356 501 375L531 337 550 367 613 291 589 301 652 222 626 235 720 74V408Z"/>
+    ${recuerdo ? ribera(recuerdo,noche) : ''}
     <path fill="#ffc36e" d="${repetir(23,i=>`M${(i*131)%716} ${381+i*23%26}l-5-9 6 4 6-5 -4 10Z`)}"/>
   </svg>`;
 }

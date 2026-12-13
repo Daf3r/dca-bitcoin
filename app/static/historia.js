@@ -1,7 +1,8 @@
 import { fechasDeMes, tituloMes, aniosTronco, bosqueDelAnio, refugiosPorAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
-import { fondoGaleria, emblemaHistoria, osoGaleria, constelacion, estratos, manta, mantaPrimer, partitura as dibujarPartitura, torre, tronco } from './arte-historia.js';
+import { recortePauta, fondoGaleria, emblemaHistoria, osoGaleria, constelacion, estratos, manta, mantaPrimer, partitura as dibujarPartitura, torre, tronco } from './arte-historia.js';
 import { claroDelBosque, panoramaBosque, postal } from './arte-postal.js';
 import { cuatroEstaciones, dosBosques } from './postal-llegada.js';
+import { paisajeDeFecha } from './sala.js';
 import { abrirCarta } from './capsulas.js';
 import { abrirAnuario, elegirCronista, preferenciaCronista } from './anuario.js';
 import { certificado, lacre, selloSemana } from './arte-sellos.js';
@@ -35,7 +36,7 @@ const parar = () => { pararMusica?.(); pararMusica = null; };
  * (Campamentos 57 y 58) La partitura dibuja figuras (`lib.figurasPartitura`: por días hasta 60 notas, si no por semanas; con
  * `anio: 'todos'`, `lib.figurasTodos`): `lista` son esas figuras, las que se tocan, se leen y suenan.
  */
-export function dibujoDe(vh, sel = null, { libro = vozLibro(), anio = anioPartitura } = {}) {
+export function dibujoDe(vh, sel = null, { libro = vozLibro(), anio = anioPartitura, tejido } = {}) {
   const hoy = hoyISO(), items = R.items, lb = libro;
   // Al recorrer la misma obra solo cambia la marca de selección. Conservar
   // sus agrupaciones hasta cambiar de vista, de año o de libro.
@@ -61,8 +62,8 @@ export function dibujoDe(vh, sel = null, { libro = vozLibro(), anio = anioPartit
     return obra({ tipo: vh, lista: fig.figuras, anios: as, anio: y, todos: false, fig, desc: textoPartitura(as, lb) }, sel => y ? dibujarPartitura(fig, { sel }) : '');
   }
   if (vh === 'manta') {
-    if (primerAnio(items, hoy)) { const m = mantaPrimerAnio(items, hoy); return obra({ tipo: 'manta', cols: m.cols, lista: m.celdas, desc: textoMantaPrimer(m, lb) }, sel => mantaPrimer(m, { sel })); }
-    const m = semanasManta(items, hoy);
+    if (primerAnio(items, hoy)) { const m = mantaPrimerAnio(items, hoy, tejido); return obra({ tipo: 'manta', cols: m.cols, lista: m.celdas, desc: textoMantaPrimer(m, lb) }, sel => mantaPrimer(m, { sel })); }
+    const m = tejido ?? semanasManta(items, hoy);
     return obra({ tipo: 'manta', cols: 52, lista: m.celdas, desc: textoManta(m, lb) }, sel => manta(m, { sel }));
   }
   const p = piedrasTorre(items);
@@ -101,6 +102,7 @@ const porIndice = (d, i) => i < 0 ? null : d.tipo === 'tronco' ? d.lista[i]?.ani
 function mostrarPosicion(i, sonando = false) {
   const campo = $('dh-recorrer'), n = datos.lista.length;
   const posicion = i < 0 ? 'Inicio' : `${i+1} / ${n}`;
+  enfocarPauta(i);
   $('dh-posicion').textContent = posicion;
   campo.value = String(i+1);
   campo.setAttribute('aria-valuetext', i < 0 || sonando ? posicion : $('dh-detalle').textContent || posicion);
@@ -121,6 +123,8 @@ function controlesGaleria(d) {
   $('dh-pieza-k').textContent = d.tipo === 'partitura' ? 'Partitura' : pieza;
   $('dh-recorrer').setAttribute('aria-label', 'Recorrer ' + plural);
   $('dh-ruta').hidden = !n;
+  $('dh-ampliar').hidden = d.tipo !== 'partitura' || !n;
+  if (d.tipo === 'partitura') $('dh-tocar').textContent = tocarTexto();
   $('dh-pasos').hidden = !n;
   $('dh-ant').setAttribute('aria-label',pieza + ' anterior');
   $('dh-sig').setAttribute('aria-label',pieza + ' siguiente');
@@ -160,7 +164,7 @@ function periodoElegido(d, i) {
 }
 
 /** El dibujo de la vista elegida con su texto, y el detalle de lo seleccionado. */
-function pintarObjeto(recorrer = false) {
+function pintarObjeto(recorrer = false, tejido) {
   parar();
   const anios = $('dh-anios');
   const lb = vozLibro();
@@ -183,7 +187,7 @@ function pintarObjeto(recorrer = false) {
     fig.hidden = esLinea;
     for (const b of $('dh-vistas').children) b.setAttribute('aria-pressed', String(b.dataset.vh === vista));
     if (esLinea) { datos = null; return; }
-    const d = dibujoDe(vista, seleccion);
+    const d = dibujoDe(vista, seleccion, {tejido});
     datos = d;
     $('dh-lienzo').innerHTML = d.svg;
     $('dh-desc').textContent = d.desc;
@@ -209,28 +213,38 @@ function pintarObjeto(recorrer = false) {
     }
   }
   const d = datos;
-  const s = seleccion != null ? d.lista[seleccion] : null;
-  if (d.tipo === 'tronco') {
-    $('dh-detalle').textContent = seleccion != null ? textoAnio(d.lista.find((y) => y.anio === seleccion), lb) : 'Toca un anillo o un año para ver cómo fue.';
-  } else if (d.tipo === 'tronco-mes') {
-    $('dh-detalle').textContent = s ? textoMesTronco(s, lb) : 'Toca una banda (o usa las flechas) para ver ese mes.';
-  } else if (d.tipo === 'constelacion') {
-    $('dh-detalle').textContent = s ? textoEstrella(s) : `Toca una estrella (o usa las flechas) para ver esa ${d.lista[0]?.semanal ? 'semana' : 'compra'}.`;
-  } else if (d.tipo === 'estratos') {
-    $('dh-detalle').textContent = s ? textoEstrato(s, lb) : 'Toca una capa (o usa las flechas) para ver ese mes.';
+  const i = indiceEn(d), s = d.lista[i];
+  if (s) {
+    $('dh-detalle').textContent = detalleDe(d,i,lb);
+    if (d.tipo === 'partitura') $('dh-ver').textContent = s.n === 1 ? 'Ver esta compra' : 'Ver estas compras';
   } else if (d.tipo === 'partitura') {
-    const modo = d.fig.modo;
-    const pista = { dia: 'Toca una nota para ver esa compra.', semana: 'Toca una semana para verla de cerca.', todos: 'Toca un mes para ver cómo fue.' }[modo];
-    $('dh-detalle').textContent = !d.lista.length ? '' : s ? textoFigura(s) : `${d.todos ? textoTodos(d.anios, lb) : textoAnioPartitura(d.anio, lb, d.fig)}. ${pista}`;
-    // (Campamento 57) «Ver estas compras»: lleva a «Movimientos» con solo las compras de esa figura (su día, su semana o su mes).
-    $('dh-ver').hidden = !s;
-    if (s) $('dh-ver').textContent = s.n === 1 ? 'Ver esta compra' : 'Ver estas compras';
-  } else if (d.tipo === 'manta') {
-    $('dh-detalle').textContent = s ? textoSemanaManta(s) : 'Toca una semana (o usa las flechas) para ver qué pasó.';
+    const pista = { dia: 'Toca una nota para ver esa compra.', semana: 'Toca una semana para verla de cerca.', todos: 'Toca un mes para ver cómo fue.' }[d.fig.modo];
+    $('dh-detalle').textContent = !d.lista.length ? '' : `${d.todos ? textoTodos(d.anios, lb) : textoAnioPartitura(d.anio, lb, d.fig)}. ${pista}`;
   } else {
-    $('dh-detalle').textContent = s ? textoPiedra(s) : 'Toca una piedra (o usa las flechas) para ver esa compra.';
+    $('dh-detalle').textContent = {
+      tronco:'Toca un anillo o un año para ver cómo fue.',
+      'tronco-mes':'Toca una banda (o usa las flechas) para ver ese mes.',
+      constelacion:`Toca una estrella (o usa las flechas) para ver esa ${d.lista[0]?.semanal ? 'semana' : 'compra'}.`,
+      estratos:'Toca una capa (o usa las flechas) para ver ese mes.',
+      manta:'Toca una semana (o usa las flechas) para ver qué pasó.',
+      torre:'Toca una piedra (o usa las flechas) para ver esa compra.',
+    }[d.tipo];
   }
   controlesGaleria(d);
+}
+// 140 · La sala de TV y la galería describen exactamente la misma figura.
+export function detalleDe(obra, i, libro) {
+  const s = obra.lista[i];
+  if (!s) return '';
+  switch (obra.tipo) {
+    case 'tronco': return textoAnio(s,libro);
+    case 'tronco-mes': return textoMesTronco(s,libro);
+    case 'constelacion': return textoEstrella(s);
+    case 'estratos': return textoEstrato(s,libro);
+    case 'manta': return textoSemanaManta(s);
+    case 'partitura': return textoFigura(s);
+    default: return textoPiedra(s);
+  }
 }
 function elegir(valor) {
   seleccion = valor;
@@ -273,9 +287,63 @@ $('dh-vistas').addEventListener('keydown', e => {
   b.focus({preventScroll:true});
   b.click();
 });
+// 138 · Un solo lienzo. Cambiar la caja de visión mantiene el detalle
+// al girar la pantalla, sin clonar identificadores ni crear otro audio.
+const atril = $('d-pauta');
+let posicionPagina = 0;
+function enfocarPauta(i) {
+  if (!atril.open || datos?.tipo !== 'partitura') return;
+  const p = recortePauta(datos.fig,i), svg = $('dh-lienzo').firstElementChild;
+  if (!p || !svg) return;
+  const caja = `0 ${p.y} 320 ${p.alto}`;
+  if (svg.getAttribute('viewBox') === caja) return;
+  svg.setAttribute('viewBox',caja);
+  $('dp-pagina').textContent = `Pauta ${p.j+1} de ${p.n}`;
+}
+// 146 · Usar la misma tira de años en la cabecera del atril apaisado.
+const apaisado = matchMedia('(min-width:600px) and (max-height:520px) and (orientation:landscape)');
+function colocarAnios() {
+  const lista = $('dh-anios'), arriba = atril.open && apaisado.matches;
+  if (arriba === lista.parentElement.classList.contains('dp-barra')) return;
+  const foco = lista.contains(document.activeElement) ? document.activeElement : null;
+  if (arriba) $('dp-cerrar').before(lista);
+  else $('dh-objeto').querySelector('.dh-obra').before(lista);
+  if (foco && atril.open) foco.focus({preventScroll:true});
+}
+apaisado.addEventListener('change', () => { if (atril.open) colocarAnios(); });
+function ampliarPauta() {
+  if (atril.open || datos?.tipo !== 'partitura') return;
+  posicionPagina = scrollY;
+  const figura = $('dh-objeto');
+  $('dh-nombre').setAttribute('aria-level','3');
+  atril.append(figura);
+  atril.showModal();
+  colocarAnios();
+  enfocarPauta(Number($('dh-recorrer').value)-1);
+  $('dh-recorrer').focus({preventScroll:true});
+}
+function guardarPauta() {
+  const figura = $('dh-objeto');
+  if (!atril.contains(figura)) return;
+  parar();
+  if (atril.open) atril.close();
+  colocarAnios();
+  $('dh-nombre').removeAttribute('aria-level');
+  $('dh-galeria').append(figura);
+  if (datos?.tipo === 'partitura') {
+    $('dh-lienzo').innerHTML = datos.dibujar(seleccion);
+    scrollTo({top:posicionPagina,behavior:'instant'});
+    $('dh-ampliar').focus({preventScroll:true});
+  }
+}
+$('dh-ampliar').addEventListener('click', ampliarPauta);
+$('dp-cerrar').addEventListener('click', guardarPauta);
+atril.addEventListener('cancel', e => { e.preventDefault(); guardarPauta(); });
+atril.addEventListener('close', () => { if (!atril.open) guardarPauta(); });
+
 // «Tocar este año» (campamento 13C): suena como respuesta a este toque aunque el sonido al guardar esté apagado. Suena una nota por
 // figura (campamento 57): con un año por semanas, 54 como mucho, no una por compra (con miles, duraría minutos).
-const tocarTexto = () => (datos?.todos ? 'Tocar todos los años' : 'Tocar este año');
+const tocarTexto = () => seleccion > 0 ? 'Tocar desde aquí' : datos?.todos ? 'Tocar todos los años' : 'Tocar este año';
 $('dh-tocar').addEventListener('click', () => {
   if (pararMusica) { parar(); return; }
   if (datos?.tipo !== 'partitura' || !datos.lista.length) return;
@@ -284,6 +352,7 @@ $('dh-tocar').addEventListener('click', () => {
   fig.dataset.suena = '1';
   let previa = null, terminada = false;
   const fin = tocarPasos(datos.lista.map((n) => n.paso), {
+    desde: Math.max(0, indiceEn(datos)),
     alNota: (k) => {
       previa?.classList.remove('sonando');
       previa = $('dh-lienzo').querySelector(`.pieza[data-i="${k}"]`);
@@ -322,11 +391,13 @@ const moverSel = (d) => {
 $('dh-ver').addEventListener('click', () => {
   const s = periodoElegido(datos,indiceEn(datos));
   if (!s) return;
-  origenMes = { usuario:S.usuario, galeria:true, y:scrollY };
+  const ampliada = atril.open;
+  if (ampliada) guardarPauta();
+  origenMes = { usuario:S.usuario, galeria:true, ampliada, y:scrollY };
   volverBosques.textContent = '← Volver a la galería';
   volverBosques.removeAttribute('aria-haspopup');
   volverBosques.hidden = false;
-  verComprasEntre(s.desde, s.hasta);
+  origenMes.restaurar = verComprasEntre(s.desde, s.hasta);
   irAPestana('movimientos', {desplazar:false});
   const t = $('t-compras');
   requestAnimationFrame(() => { t.scrollIntoView({ block: 'start', behavior: reducido() ? 'auto' : 'smooth' }); t.focus({ preventScroll: true }); });
@@ -374,8 +445,8 @@ $('cert-ok').addEventListener('click', () => $('d-cert').close());
 const PAS_PASO = 24;
 let pasVisibles = PAS_PASO;
 let pasSellos = [];
-function pintarPasaporte() {
-  pasSellos = sellosSemana(R.items, hoyISO()).reverse();
+function pintarPasaporte(tejido) {
+  pasSellos = sellosSemana(R.items, hoyISO(), tejido).reverse();
   pasVisibles = PAS_PASO;
   $('dh-pas-caja').hidden = !pasSellos.length;
   cuenta('pasaporte', `${pasSellos.length} ${pasSellos.length === 1 ? 'semana' : 'semanas'}`);
@@ -520,11 +591,11 @@ export function verMedallas() {
 
 // (Campamento 20, 5a) El dibujo de hoy: una portada arriba de la historia con uno de los dibujos, el mismo todo el día, entre los que ya se
 // ven bien con los datos (`lib.objetoDeHoy`). Sin datos para ninguno, no sale. El dibujo aquí no se toca: «Verlo de cerca» lo abre abajo.
-function pintarHoy() {
+function pintarHoy(tejido) {
   const o = R.nCompras ? objetoDeHoy(R.items, hoyISO()) : null;
   $('dh-hoy').hidden = !o;
   if (!o) return;
-  const d = dibujoDe(o.vh);
+  const d = dibujoDe(o.vh, null, {tejido});
   // La misma obra puede estar abierta en la galería. Aislar sus
   // gradientes y recortes, incluso si la portada se pinta primero.
   $('dh-hoy-lienzo').innerHTML = d.svg.replaceAll('id="h-','id="hoy-h-').replaceAll('url(#h-', 'url(#hoy-h-');
@@ -849,7 +920,9 @@ const volverBosques = $('db-volver');
 let origenMes;
 function olvidarOrigen() {
   volverBosques.hidden = true;
+  const restaurar = origenMes?.restaurar;
   origenMes = null;
+  restaurar?.();
 }
 $('db-filas').addEventListener('click', e => {
   const mes = e.target.closest('.db-mes')?.dataset.mes;
@@ -860,7 +933,7 @@ $('db-filas').addEventListener('click', e => {
     posicion:regla.value, desplazamiento:bosques.scrollTop, pagina:album[pagina]?.anio, y:scrollY };
   bosques.close();
   const {desde,hasta} = fechasDeMes(mes);
-  verComprasEntre(desde, hasta);
+  origenMes.restaurar = verComprasEntre(desde, hasta);
   volverBosques.hidden = false;
   irAPestana('movimientos', {desplazar:false});
   requestAnimationFrame(() => {
@@ -875,6 +948,7 @@ volverBosques.addEventListener('click', () => {
   irAPestana('historia', {desplazar:false});
   if (o.galeria) {
     scrollTo({top:o.y,behavior:'instant'});
+    if (o.ampliada && !$('dh-ver').hidden) ampliarPauta();
     const destino = $('dh-ver').hidden ? $('dh-lienzo') : $('dh-ver');
     destino.focus({preventScroll:true});
     return;
@@ -1006,6 +1080,72 @@ const familias = [
   ['extra', 'Compras extra', ['extra']],
   ['carta', 'Cartas abiertas', ['carta']],
 ];
+// Campamento 141. Solo construir la postal y las fechas del filtro al abrir.
+const recuerdo = $('d-recuerdo'), diaRecuerdo = $('dr-dia'), luces = $('dr-luces');
+function pintarRecuerdo(luz) {
+  const {epoca,html} = paisajeDeFecha(diaRecuerdo.value,Number(luz.value));
+  for (const b of luces.children) b.setAttribute('aria-pressed', String(b===luz));
+  $('dr-arte').innerHTML = html;
+  $('dr-nota').textContent = `${luz.textContent} · Época ${epoca}. Recreación sin cotización.`;
+}
+// 148 · Los botones de fecha solo existen al desplegar la Línea. El
+// selector conserva un día por fecha y el nombre del recuerdo pulsado.
+function activarFechas() {
+  if (!$('dh-sec-linea').open) return;
+  const lago = $('dh-recuerdo');
+  if (!lago.querySelector('svg')) {
+    lago.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 173 70" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">
+      <circle cx="128" cy="24" r="18" fill="#ffcf86"/>
+      <path fill="#5b948e" d="M0 54 51 16 80 38 103 27 133 36 173 11V70H0Z"/>
+      <path fill="#154359" d="M0 42 60 28 106 37 147 23 173 32V70H0Z"/>
+      <path fill="#2d7882" d="M0 44 173 40V70H0Z"/>
+      <path fill="#ffdf9c" d="M108 46h34l-12 2H98Zm3 6h19l11 2h-41Zm3 8h26l-7 2h-23Z"/>
+      <path fill="#0a323b" d="M0 70 60 56 99 70H0ZM129 70 153 53 148 56 161 31 157 32 173 4V70Z"/>
+      <path fill="#d58254" d="M34 57H94L107 64H20Z"/>
+      <g transform="translate(46 13)">${pose('mochila',{tam:49,plantar:false})}</g>
+      <path fill="#ffe4a0" d="M113 47h-13l13-15Zm3 0h7l-7-10Z"/><path fill="#c95347" d="M96 49h30l-6 4h-17Z"/>
+    </svg>`);
+  }
+  for (const t of $('dh-linea').querySelectorAll('time')) {
+    if (t.firstElementChild) continue;
+    const b = nodo('button','h-fecha-valle',t.textContent);
+    b.type='button';
+    b.setAttribute('aria-haspopup','dialog');
+    b.setAttribute('aria-label', t.textContent+' · Ver el valle');
+    t.replaceChildren(b);
+  }
+}
+$('dh-sec-linea').addEventListener('toggle',activarFechas);
+$('dh-linea').addEventListener('click',e=>{
+  const boton=e.target.closest('.h-fecha-valle');
+  if (boton) abrirRecuerdo(boton.closest('time'));
+});
+$('dh-recuerdo').addEventListener('click',()=>abrirRecuerdo());
+function abrirRecuerdo(origen) {
+  const momentos = new Map();
+  for (const li of $('dh-linea').querySelectorAll('.h-ev:not([hidden])')) {
+    for (const tiempo of li.querySelectorAll('time')) {
+      const fecha=tiempo.dateTime;
+      if (momentos.has(fecha) && tiempo !== origen) continue;
+      const titulo = tiempo.closest('li').querySelector('strong, summary span, b')?.textContent;
+      momentos.set(fecha, titulo ? `${tiempo.textContent} · ${titulo}` : tiempo.textContent);
+    }
+  }
+  if (!momentos.size) return;
+  diaRecuerdo.replaceChildren(...Array.from(momentos,([f,t])=>new Option(t,f)));
+  if (origen) diaRecuerdo.value=origen.dateTime;
+  pintarRecuerdo(luces.querySelector('[value="17.6"]'));
+  recuerdo.showModal();
+  diaRecuerdo.focus();
+}
+diaRecuerdo.addEventListener('change',()=>pintarRecuerdo(luces.querySelector('[aria-pressed="true"]')));
+for (const b of luces.children) b.addEventListener('click',()=>pintarRecuerdo(b));
+$('dr-cerrar').addEventListener('click',()=>recuerdo.close());
+recuerdo.addEventListener('close',()=>{
+  if (recuerdo.open) return;
+  diaRecuerdo.replaceChildren();
+  $('dr-arte').replaceChildren();
+});
 const filtroMomentos = $('dh-momentos');
 function filtrarMomentos() {
   const grupos = familias.find(([id]) => id === filtroMomentos.value)?.[2];
@@ -1021,11 +1161,13 @@ function filtrarMomentos() {
     anio = li.dataset.anio;
     n++;
   }
+  $('dh-encontrados').classList.toggle('sr', !grupos);
   $('dh-encontrados').textContent = `${n} ${n === 1 ? 'momento' : 'momentos'}`;
 }
 filtroMomentos.addEventListener('change', filtrarMomentos);
 
 function prepararMomentos(eventos) {
+  if (recuerdo.open) recuerdo.close();
   const anterior = filtroMomentos.value;
   const tipos = new Set(eventos.map((e) => e.clase));
   const opciones = familias.filter(([, , clases]) => clases.some((c) => tipos.has(c)));
@@ -1036,6 +1178,7 @@ function prepararMomentos(eventos) {
 }
 
 export function pintarHistoria() {
+  if (atril.open) guardarPauta();
   const lista = $('dh-linea'), med = $('dh-medallas');
   lista.textContent = '';
   med.textContent = '';
@@ -1045,9 +1188,12 @@ export function pintarHistoria() {
   if (!R.nCompras) { parar(); datos = null; abrirAlbum([]); pintarCordillera([]); prepararMomentos([]); return; }
   prepararGaleria();
   seleccion = null;
-  pintarObjeto();
+  // 147 · Portada, galería y pasaporte comparten las semanas de este
+  // dibujo. Al cambiar de usuario, día o movimientos se calculan de nuevo.
+  const tejido = semanasManta(R.items, hoyISO());
+  pintarObjeto(false, tejido);
   requestAnimationFrame(centrarVista);
-  pintarHoy();
+  pintarHoy(tejido);
   const peli = hayPelicula();
   $('dh-peli').hidden = !peli;
   // (Campamento 29) La cabina del teleférico con los tres asomados: la película es «subir». Decorativa; el botón no cambia.
@@ -1073,7 +1219,7 @@ export function pintarHistoria() {
     li.title = textoSello(x);
     caja.append(li);
   }
-  pintarPasaporte();
+  pintarPasaporte(tejido);
   const { eventos, extrasOcultas } = historia(R, undefined, { libro: vozLibro(), cartas: S.capsulas });
   pintarCifras(eventos.find((e) => e.clase === 'primera')?.fecha, ganadas, ss.length);
   cuenta('linea', `${eventos.length} ${eventos.length === 1 ? 'momento' : 'momentos'}`);
@@ -1133,4 +1279,5 @@ export function pintarHistoria() {
   }
   if (extrasOcultas) lista.insertBefore(nodo('li', 'h-mas', `Y ${extrasOcultas} compras extra más, más antiguas.`), lista.lastElementChild);
   prepararMomentos(eventos);
+  activarFechas();
 }

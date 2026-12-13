@@ -7064,7 +7064,7 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
   color: var(--txt2); font-size: 0.875rem;
 }
 #dh-filtros label { font-weight: 650; color: var(--txt); }
-#dh-momentos {
+#dh-momentos, #dr-dia {
   color: var(--txt); background-color: var(--s1); border-radius: 12px; border: 1px solid var(--txt3);
   flex: 1 1 auto; font: 560 1rem var(--sans); min-height: var(--toque); min-width: 0; max-width: 100%; padding-inline: 10px;
 }
@@ -9451,10 +9451,10 @@ html[data-contraste="alto"] :is(#dh-fecha, #dh-hojear, #dh-revivir, .dh-acciones
 }
 html body #d-bosques::backdrop { backdrop-filter: none; background: rgb(4 19 27 / .85); }
 html body #d-bosques:has(#db-sin[aria-pressed="true"])::backdrop { background: #081e27; }
-#d-bosques header, #db-detalle {
+#d-bosques .db-cab, #db-detalle {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px;
 }
-#d-bosques header {
+#d-bosques .db-cab {
   position: sticky; top: 0; z-index: 4; background: var(--s1);
   padding: 6px 18px; border-bottom: 1px solid var(--s3);
 }
@@ -9549,7 +9549,7 @@ html[data-efectos="todos"] #d-bosques[open] #db-oso { animation: db-saludo .62s 
 #d-grabado { width: min(calc(100% - 24px), 520px); padding: 0; background: var(--s1); overflow: hidden; }
 #d-grabado[open] { display: flex; flex-direction: column; max-height: 90dvh; }
 html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
-#d-grabado header, #d-grabado footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+#d-grabado .gb-cab, #d-grabado .gb-acciones { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
   gap: 6px 14px; padding: 8px 16px; }
 #gb-t { font-size: clamp(1.08rem, 5vw, 1.4rem); margin: 0; }
 #gb-cerrar, #db-postal, #dh-estaciones { min-height: var(--toque); }
@@ -9557,7 +9557,7 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 #gb-vista canvas { display: block; width: 100%; height: auto; }
 #gb-nota { font-size: .88rem; color: var(--txt2); margin: 0; flex: 1 1 12rem; }
 #gb-guardar { flex: 1 0 auto; width: auto; margin: 0; }
-#d-grabado footer { padding-block: 14px; }
+#d-grabado .gb-acciones { padding-block: 14px; }
 
 /* 137 · Galería del valle. La viñeta, la obra y el control táctil comparten
    una sola página. El diploma permanece a mano en las siete vistas. */
@@ -9569,18 +9569,18 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 #dh-vistas { position: relative; gap: 4px; margin: 0 0 12px; padding: 5px; border-radius: 19px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--marco-galeria); scroll-margin-block-start: 8rem; }
 #dh-vistas button { min-width: 0; padding-inline: 4px; }
 #dh-vistas button:focus-visible { outline-offset: 1px; }
-#dh-galeria .dh-sec-t { display: flex; align-items: center; gap: 12px; }
-#dh-galeria .dh-sec-t > span { min-width: 0; }
+:is(#dh-galeria,#d-pauta) .dh-sec-t { display: flex; align-items: center; gap: 12px; }
+:is(#dh-galeria,#d-pauta) .dh-sec-t > span { min-width: 0; }
 .dh-sec-t .dh-emblema { width: 32px; height: 29px; }
-#dh-galeria .dh-sec > summary { min-height: 70px; }
-#dh-galeria .dh-sec { margin: 0; border: 1px solid var(--marco-galeria); }
+:is(#dh-galeria,#d-pauta) .dh-sec > summary { min-height: 70px; }
+:is(#dh-galeria,#d-pauta) .dh-sec { margin: 0; border: 1px solid var(--marco-galeria); }
 #dh-v-linea:not([hidden]) { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
 #dh-v-linea > .dh-sec { grid-column: auto; grid-row: auto; min-width: 0; }
 @media (min-width: 850px) {
   #dh-v-linea:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
   #dh-v-linea:has(.dh-sec[open]) { grid-template-columns: minmax(0,1fr); }
 }
-#dh-galeria .dh-objeto:not([hidden]) {
+:is(#dh-galeria,#d-pauta) .dh-objeto:not([hidden]) {
   display: grid; grid-template-columns: minmax(0,1fr); grid-template-areas: "titulo" "anios" "obra" "leer";
   align-items: start; padding: clamp(14px, 1.8vw, 26px);
   border: 1px solid var(--marco-galeria); border-radius: 24px;
@@ -9589,18 +9589,18 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 #dh-objeto[data-arte="partitura"] { --acento-obra:#e9a15c; }
 #dh-objeto[data-arte="constelacion"], #dh-objeto[data-arte="manta"] { --acento-obra: #9d93ea; }
 #dh-objeto[data-arte="tronco"], #dh-objeto[data-arte="estratos"] { --acento-obra: #99c67e; }
-#dh-galeria .dh-presenta { grid-area: titulo; display: flex; align-items: center; gap: 4px; justify-content: space-between; min-width: 0; margin-bottom: 12px; }
+:is(#dh-galeria,#d-pauta) .dh-presenta { grid-area: titulo; display: flex; align-items: center; gap: 4px; justify-content: space-between; min-width: 0; margin-bottom: 12px; }
 .dh-tema { flex: 1; min-width: 0; }
 #dh-nombre { font: 580 clamp(1.45rem,2.4vw,2.15rem)/1.06 var(--serif); letter-spacing: -.035em; margin: 5px 0 9px; text-wrap: balance; color: var(--txt); }
 #dh-guia { color: var(--txt2); font-size: .91rem; line-height: 1.42; max-width: 36ch; text-wrap: pretty; margin: 0; }
 #dh-unidad { font: 720 .74rem/1.3 var(--sans); text-transform: uppercase; letter-spacing: .1em; color: var(--naranja-txt); }
 #dh-interprete { width: clamp(90px,31%,168px); flex: none; pointer-events: none; }
 #dh-interprete svg { display: block; width: 100%; overflow: visible; }
-#dh-galeria .dh-anios:not([hidden]) { grid-area: anios; gap: 6px; margin: 0 0 14px; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding: 4px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+:is(#dh-galeria,#d-pauta) .dh-anios:not([hidden]) { grid-area: anios; gap: 6px; margin: 0 0 14px; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding: 4px; scroll-snap-type: x proximity; scrollbar-width: thin; }
 #dh-anios li { flex: none; scroll-snap-align: start; }
 #dh-anios button { background: transparent; min-width: 4.1rem; padding: 0 13px; border: 1px solid var(--marco-galeria); border-radius: 14px; color: var(--txt2); }
 #dh-anios button[aria-pressed="true"] { background: var(--txt); color: var(--fondo); border-color: transparent; }
-#dh-galeria .dh-obra {
+:is(#dh-galeria,#d-pauta) .dh-obra {
   grid-area: obra; display: grid; place-items: center; align-self: stretch; min-width: 0; overflow: visible;
   padding: clamp(10px,1.5vw,22px); border-radius: 17px; isolation: isolate; position: relative;
   background: radial-gradient(ellipse at 34% 0%, #225058,transparent 76%),linear-gradient(165deg,#14333c,#081f2b);
@@ -9620,7 +9620,7 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 #dh-lienzo :is(.hp-linea,.hp-barra) { opacity: .48; }
 #dh-lienzo .hp-clave { fill: #276960; }
 #dh-lienzo .hp-clave-nieve { fill: white; }
-#dh-galeria .dh-controles { grid-area: leer; min-width: 0; align-self: start; }
+:is(#dh-galeria,#d-pauta) .dh-controles { grid-area: leer; min-width: 0; align-self: start; }
 #dh-ruta { padding-block: 17px 6px; border-top: 1px solid var(--marco-galeria); }
 .dh-indice { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 610 .85rem/1.2 var(--sans); color: var(--txt); }
 #dh-posicion { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--txt2); }
@@ -9645,11 +9645,11 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 #dh-objeto[data-elegida] #dh-detalle { color: var(--txt); border-left: 3px solid var(--naranja-txt); padding-left: 12px; }
 #dh-objeto .sr { margin: 0; }
 @media (min-width: 900px) {
-  #dh-galeria .dh-objeto:not([hidden]) { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "obra titulo" "obra anios" "obra leer"; column-gap: clamp(22px,3vw,52px); }
+  :is(#dh-galeria,#d-pauta) .dh-objeto:not([hidden]) { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "obra titulo" "obra anios" "obra leer"; column-gap: clamp(22px,3vw,52px); }
 }
 @media (max-width: 899px) {
   #dh-lienzo svg { max-height: min(26rem,57svh); }
-  #dh-galeria .dh-obra { margin-bottom: 1rem; }
+  :is(#dh-galeria,#d-pauta) .dh-obra { margin-bottom: 1rem; }
   #dh-ruta { padding-top: 0; border-top: none; }
 }
 @media (max-width: 699px) {
@@ -9661,8 +9661,8 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
   #dh-cert { font-size: .82rem; padding: 4px 9px; gap: 6px; }
   #dh-cert svg { width: 22px; }
   .dh-cert-largo { display: none; }
-  #dh-galeria .dh-sec > summary { padding-left: 14px; }
-  #dh-galeria .dh-sec-t { gap: 8px; }
+  :is(#dh-galeria,#d-pauta) .dh-sec > summary { padding-left: 14px; }
+  :is(#dh-galeria,#d-pauta) .dh-sec-t { gap: 8px; }
   .dh-sec-t .dh-emblema { width: 26px; height: 24px; }
   #dh-interprete { width: min(30%,112px); }
   #dh-guia { font-size: .85rem; }
@@ -9698,3 +9698,133 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 #dh-hoy-lienzo .he-lado-sombra { fill: url(#hoy-h-e-lado); }
 #dh-hoy-lienzo .he-luz { fill: url(#hoy-h-e-luz); }
 #dh-hoy-lienzo .hp-papel { fill: url(#hoy-h-p-papel); }
+
+/* 138 · Atril de lectura. Comparte el papel, los mandos y la selección. */
+#dh-ampliar { margin-inline-start:auto; display:inline-flex; align-items:center; gap:6px; padding:0 12px;
+  min-height:var(--toque); border-radius:14px; font:620 .86rem var(--sans);
+  border:1px solid var(--marco-galeria); color:var(--txt); background:var(--s2); }
+#dh-ampliar[hidden], #d-pauta #dh-ampliar { display:none; }
+#dh-ampliar svg { width:18px; height:18px; }
+#dh-objeto[data-arte="partitura"] #dh-ruta { padding-top:8px; }
+#d-pauta {
+  --marco-galeria: color-mix(in srgb, var(--txt) 16%, transparent);
+  margin:0; width:100%; max-width:100%; height:100dvh; max-height:100dvh;
+  border-radius:0; background:var(--fondo); padding:0 max(14px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  overscroll-behavior:contain; overflow:auto;
+}
+#d-pauta .dp-barra { max-width:1480px; margin:auto; padding:max(.55rem,env(safe-area-inset-top)) 0 .55rem; display:flex; align-items:center; gap:12px; position:sticky; top:0; background:var(--fondo); z-index:5; }
+#dp-t { font:580 clamp(1.2rem,3vw,1.95rem)/1.2 var(--serif); letter-spacing:-.025em; margin:0; }
+#dp-pagina { margin-right:auto; font:570 .91rem/1.3 var(--sans); color:var(--txt2); font-variant-numeric:tabular-nums; }
+#dp-cerrar { margin-left:auto; }
+#d-pauta #dh-objeto:not([hidden]) { max-width:1480px; margin:auto; padding:clamp(10px,2vw,28px);
+  grid-template-areas:"obra obra" "titulo leer" "anios leer"; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);
+  grid-template-rows:auto auto 1fr; column-gap:clamp(18px,3.4vw,60px); }
+#d-pauta .dh-obra { margin:0 0 15px; padding:clamp(10px,2vh,21px) 4px; }
+#d-pauta #dh-lienzo svg { max-height:56dvh; overflow:hidden; }
+#d-pauta #dh-ruta { padding:0 0 5px; border:none; }
+#d-pauta #dh-detalle { margin:9px 0 0; min-height:0; }
+#d-pauta #dh-nombre { font-size:clamp(1.2rem,2vw,1.75rem); }
+#d-pauta #dh-interprete { width:30%; max-width:132px; }
+@media (max-width:760px) {
+  #d-pauta #dh-objeto:not([hidden]) { grid-template-areas:"titulo" "obra" "leer" "anios"; grid-template-columns:minmax(0,1fr); grid-template-rows:auto; }
+  #d-pauta #dh-guia { display:none; }
+  #d-pauta .dh-presenta { margin-bottom:5px; }
+  #d-pauta .dh-obra { margin-bottom:12px; }
+  #d-pauta #dh-anios:not([hidden]) { margin:12px 0 0; }
+}
+@media (max-height:520px) and (orientation:landscape) {
+  #d-pauta .dp-barra { padding-block:2px; }
+  #d-pauta #dh-objeto:not([hidden]) { grid-template-areas:"obra" "leer" "anios" "titulo"; grid-template-columns:minmax(0,1fr); padding:7px 11px; }
+  #d-pauta .dh-obra { padding:5px; margin-bottom:4px; }
+  #d-pauta #dh-lienzo svg { max-height:51dvh; }
+  #d-pauta .dh-controles { display:grid; grid-template-columns:minmax(0,1fr) minmax(260px,.8fr); align-items:center; column-gap:16px; }
+  #d-pauta .dh-acciones,#d-pauta #dh-detalle { grid-column:1/-1; }
+  #d-pauta .dh-presenta { display:none; }
+  #d-pauta .dh-pista { min-height:40px; }
+}
+@media (max-width:358px) {
+  #dp-t { font-size:1.05rem; }
+  #dp-pagina { font-size:.79rem; }
+  #dh-ampliar { padding-inline:7px; }
+  #dh-ampliar svg { display:none; }
+  .dh-indice { flex-wrap:wrap; }
+}
+
+/* 140 · Al recorrer una pieza no pasa la página del álbum. */
+#tv-mando [hidden] { display:none; }
+#tv-mando #tvm-explorar, html[data-sala-pieza] #tv-mando #tvm-volver { background:var(--naranja); color:#2f1d09; }
+html[data-sala-pieza] #tvm-desc { padding-left:.7em; border-left:3px solid var(--naranja-txt); }
+html[data-sala-pieza] #tv-marco > .dh-horizonte { opacity:.68; }
+html[data-sala-pieza] #tvm-lienzo[data-vh="partitura"] { overflow:hidden; border-radius:1.2rem; box-shadow:0 .8em 2em #06192740; }
+html[data-sala-pieza] .tvm-tiempo { display:none; }
+.tvm-oso { position:absolute; width:min(12vw,20vh); left:33%; bottom:10svh; }
+.tvm-oso svg { display:block; width:100%; overflow:visible; }
+@media (max-width:900px), (max-height:460px), (min-aspect-ratio:22/9) { .tvm-oso { display:none; } }
+html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
+
+/* 141 · El mirador sigue la luz elegida en el diálogo, incluso con otro cielo en Resumen. */
+#dh-recuerdo {
+  display:flex; align-items:center; justify-content:space-between; overflow:hidden;
+  width:calc(100% - 36px); margin:0 18px 16px; padding:0 0 0 16px;
+  min-height:70px; text-align:left; text-decoration:none; border:1px solid #437376;
+  border-radius:15px; background:linear-gradient(105deg,#10313b 37%,#246268); color:#fff6e2;
+  font:610 clamp(1rem,4.4vw,1.25rem)/1.2 var(--serif);
+}
+#dh-recuerdo > svg { width:min(48%,173px); height:70px; flex:none; mask-image:linear-gradient(to right,transparent,#000 12%); }
+#dh-recuerdo:focus-visible { outline:3px solid var(--naranja-txt); outline-offset:3px; }
+#dh-recuerdo:hover { border-color:var(--naranja-txt); }
+#d-recuerdo { width:min(39rem,calc(100vw - 26px)); padding:clamp(12px,3vw,23px); }
+#d-recuerdo .dt-cab { flex-wrap:wrap; }
+#dr-dia { width:100%; margin:14px 0; text-overflow:ellipsis; }
+#dr-arte { border-radius:16px; overflow:hidden; }
+#dr-arte svg { display:block; width:100%; }
+#dr-arte .luna-sombra { fill:#aac6ff; opacity:.16; }
+#dr-arte .astro { fill:#fff4d9; }
+#dr-arte .luna-mares { fill:#2e4c76; opacity:.27; }
+#dr-arte .luna-limbo { stroke:#2e4c76; }
+#d-recuerdo { container-type:inline-size; }
+#dr-luces { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:14px auto 0; }
+@container (min-width:25em) { #dr-luces { grid-template-columns:1.25fr 1fr 1fr 1fr; } }
+#dr-luces button { overflow-wrap:anywhere; background:var(--s2); min-height:var(--toque); color:var(--txt); padding:6px 3px; border:1px solid var(--filo); border-radius:12px; font:650 .92em var(--sans); }
+#dr-luces [aria-pressed="true"] { color:#271605; background:#ffae58; }
+#dr-nota { margin:14px 0 0; font-size:.9em; text-align:center; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] #dr-arte .dr-hojas { animation:dr-brisa 9s ease-in-out both; }
+  html[data-efectos="todos"] #dr-arte .dr-luces { animation:dr-brillo 2s ease 2; }
+}
+@keyframes dr-brisa { from { transform:translate(-50px,-95px); opacity:.1; } to { transform:translate(16px,45px); opacity:.82; } }
+@keyframes dr-brillo { 50% { opacity:.48; } }
+
+/* 143 · Desglose local del primer cierre afectado. */
+.hc-cierre { margin:4px 0 10px; color:var(--txt); overflow-wrap:anywhere; text-align:start; }
+.hc-cierre summary { color:var(--naranja-txt); }
+.hc-cierre dl { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,auto); margin:8px 0; gap:4px 12px; font-variant-numeric:tabular-nums; }
+.hc-cierre dd { margin:0; text-align:end; }
+.hc-cierre :is(dd,dt):nth-last-child(-n+4) { color:var(--txt2); }
+.hc-cierre dd:nth-last-child(3), .hc-cierre dt:nth-last-child(4) { border-top:1px solid var(--filo); padding-top:6px; color:var(--txt); font-weight:700; }
+
+/* 146 · Atril apaisado. El papel cede altura antes que los botones. */
+@media (min-width:600px) and (max-height:520px) and (orientation:landscape) {
+  #d-pauta { padding-bottom:max(3px,env(safe-area-inset-bottom)); }
+  #d-pauta .dp-barra { padding-top:max(2px,env(safe-area-inset-top)); gap:clamp(6px,1.3vw,18px); }
+  #d-pauta #dh-anios:not([hidden]) { margin:0; min-width:0; padding:3px; position:relative; }
+  #d-pauta #dh-anios button { min-height:var(--toque); font-size:.86rem; min-width:3.5em; padding-inline:10px; }
+  #dp-pagina { flex-shrink:0; font-size:.83rem; }
+  #d-pauta #dh-objeto:not([hidden]) { padding:5px 8px 7px; }
+  #d-pauta #dh-lienzo svg { max-height:clamp(102px,calc(100dvh - 85px - 8rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)),310px); }
+  #d-pauta .dh-controles { grid-template-columns:minmax(0,1.15fr) minmax(17rem,1fr); gap:4px 15px; }
+  #d-pauta #dh-detalle { grid-column:1; margin-top:0; }
+  #d-pauta .dh-acciones { grid-column:2; gap:6px; flex-wrap:nowrap; margin:0; }
+  #d-pauta .dh-acciones button { padding:3px 5px; font-size:.85rem; }
+  #d-pauta #dh-objeto #dh-ruta { padding:0; }
+}
+
+/* 148 · El propio día abre la postal. Tiene la misma zona de toque que el resto de controles. */
+#dh-linea .h-fecha-valle { background:transparent; border:0; cursor:pointer; padding:0; text-align:start; min-height:var(--toque); font:inherit; font-weight:650; font-variant-numeric:tabular-nums; color:inherit; text-decoration:underline; text-underline-offset:.28em; text-decoration-color:var(--naranja-txt); }
+#dh-linea .h-ev > time { align-self:start; }
+#dh-linea .h-ev > time .h-fecha-valle { margin-top:-.76rem; }
+#dh-linea .h-fecha-valle:hover { color:var(--naranja-txt); }
+#dh-linea .h-fecha-valle:focus-visible { outline:3px solid var(--naranja-txt); border-radius:5px; outline-offset:1px; }
+@container (max-width:24rem) {
+  #dh-linea .h-ev > time .h-fecha-valle { margin-bottom:-.28rem; }
+}

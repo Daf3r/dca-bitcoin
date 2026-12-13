@@ -1,6 +1,6 @@
 # Verificación en aparatos · Libro DCA
 
-**Estado al 12 de diciembre de 2026** — El campamento 117 está abierto. Los tamaños, límites de memoria, modos de presentación y eventos de regreso de Chromium son emulados. El 145 comparará el ahorro de batería en los mismos equipos.
+**Estado al 12 de diciembre de 2026** — El campamento 117 está abierto. Los tamaños, límites de memoria, modos de presentación y eventos de regreso de Chromium son emulados. El 145 comparará el ahorro de batería en los mismos equipos. El 149 está pendiente de una prueba de escucha con VoiceOver y NVDA.
 
 ## Antes de medir
 
@@ -27,3 +27,28 @@ En Historia elegir Partitura, escuchar, cambiar de vista y volver. Detener la se
 | Pendiente | | | | | | | |
 
 Los antecedentes comunicados antes de esta rama fueron 0.33 s hasta el saldo, 0.11 s de respuesta, 59 fps en la montaña, 60 durante el recorrido, 57 en el peor medio segundo y dos tirones en un móvil de 430 × 873 con densidad 3. En PC se comunicaron 232 fps. Falta repetir el protocolo sobre la revisión de este lote para atribuirle resultados. Un único valor no permite comparar consumo de batería, cambios de motor o el efecto de una frecuencia variable.
+
+## 145 · Ahorro de batería y continuidad
+
+1. Usar el mismo móvil, libro de muestra, brillo, motor y efectos. Registrar por separado la app instalada y la pestaña. En el entorno de prueba elegir las fechas y horas de [las tres escenas](quinta-expedicion.md#animaciones-del-valle). Mantener la misma escena en cada par.
+2. Hacer tres pasadas normales y tres con el ahorro de batería del sistema. Alternar el orden. Anotar si cambia la frecuencia de pantalla o si el dispositivo está caliente. Iniciar con el valle visible y dejar terminar el ensayo automático antes de tocar.
+3. Entre pasadas, observar el ascenso del oso, tocar una bandera y comprobar que se abre su ficha. Ir a Historia, volver arriba, suspender treinta segundos y comprobar que regresa un solo oso y que la escena se mueve.
+4. Descargar [Comparar medidas](comparar-medidas.html) y abrirlo en el navegador. Elegir «Consumo normal y ahorro de batería» y la escena. Pegar en cada grupo los informes de «Copiar informe sin cifras del libro». Comparar y guardar el CSV si hace falta. El archivo funciona sin conexión. El CSV no incluye nombres, fechas de compras, notas ni importes.
+5. Guardar junto a las cifras la revisión probada, modelo y versión del sistema. Las condiciones de energía y la escena se indican a mano. Registrar cualquier cambio de frecuencia. El comparador no determina el gasto de la batería.
+
+En el televisor, repetir el recorrido del 117 y probar flecha arriba, «Explorar», las dos direcciones y «Álbum» con la sala pausada y con avance automático.
+
+## 149 · Tabla con VoiceOver y NVDA
+
+**Pendiente.** Las comprobaciones automáticas de la [sexta expedición](sexta-expedicion.md) cubren los encabezados y el foco en Chromium. Hace falta comprobar lo que se escucha. Usar la tabla de escritorio de Movimientos a partir de 1100 px, un libro de prueba de al menos 600 movimientos y una nota larga sin datos personales.
+
+1. Hacer una pasada en Safari con VoiceOver en macOS y otra en Windows con NVDA. Registrar versión de sistema, navegador y lector. En cada entorno repetir con permisos de edición y de lectura.
+2. Desde «Ver como tabla», abrir con el teclado. Comprobar el anuncio del diálogo y el foco en «Cerrar». Ir a la tabla con el lector. Verificar que da su nombre y que los ocho encabezados de columna se asocian con las celdas.
+3. Con los comandos de navegación de tablas, ir de la primera a la siguiente fila, pasar a «Nota», leer el texto largo y avanzar a «TXID». Confirmar que se distinguen la fecha de la fila, la columna y el valor, sin que se anuncie otra fila al cambiar de columna.
+4. Con permisos de edición, abrir una compra y cancelar sin guardar. Verificar el regreso al botón que abrió la tabla. Reabrir, recorrer la última fila y cerrar con Escape. La tabla cerrada debe desaparecer del recorrido del lector.
+5. En lectura, comprobar que el nombre de la tabla corresponde al libro y que no se anuncian botones para editar. Cambiar de perfil con la tabla cerrada y comprobar que no se escucha la nota del perfil anterior cuando el libro cambia.
+
+| Equipo y lector | Versión y navegador | Permisos | Nombre y encabezados | Nota y última fila | Apertura y regreso |
+| --- | --- | --- | --- | --- | --- |
+| macOS · VoiceOver | Pendiente | Edición y lectura | | | |
+| Windows · NVDA | Pendiente | Edición y lectura | | | |

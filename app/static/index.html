@@ -247,8 +247,10 @@
         <button type="button" id="tvm-prev" aria-label="Página anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
         <button type="button" id="tvm-pausa">Pausa</button>
         <button type="button" id="tvm-next" aria-label="Página siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        <button type="button" id="tvm-explorar" hidden>Explorar</button>
         <button type="button" id="tvm-volver">Volver</button>
-        <small><span><kbd>←</kbd> <kbd>→</kbd> Páginas</span><span><kbd>Intro</kbd> Pausa</span><span><kbd>Esc</kbd> Valle</span></small>
+        <small id="tvm-ayuda"><span><kbd>←</kbd> <kbd>→</kbd> Páginas</span><span><kbd>Intro</kbd> Pausa</span><span id="tvm-elegir" hidden><kbd>↑</kbd> Explorar</span><span><kbd>Esc</kbd> Valle</span></small>
+        <small id="tvm-ayuda-obra" hidden><span><kbd>←</kbd> <kbd>→</kbd> Recorrer</span><span><kbd>Esc</kbd> Álbum</span></small>
       </div>
     </div>
   </section>
@@ -818,6 +820,7 @@
             <select id="dh-momentos"></select>
             <span id="dh-encontrados" role="status"></span>
           </div>
+          <button type="button" class="enlace" id="dh-recuerdo" aria-haspopup="dialog">Visitar el lago</button>
           <ol class="historia" id="dh-linea"></ol>
         </details>
       </div>
@@ -836,7 +839,12 @@
         </div>
         <div class="dh-controles">
         <div id="dh-ruta" hidden>
-          <div class="dh-indice"><span id="dh-pieza-k"></span><span id="dh-posicion" aria-hidden="true"></span></div>
+          <div class="dh-indice"><span id="dh-pieza-k"></span><span id="dh-posicion" aria-hidden="true"></span>
+            <button type="button" id="dh-ampliar" aria-haspopup="dialog" hidden>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>
+              Ampliar
+            </button>
+          </div>
           <div class="dh-pista">
             <span id="dh-compases" aria-hidden="true"></span>
             <input type="range" id="dh-recorrer" min="0" max="1" step="1" value="0">
@@ -1617,18 +1625,18 @@
 </dialog>
 
 <dialog id="d-grabado" aria-labelledby="gb-t">
-  <header><h2 id="gb-t"></h2><button type="button" id="gb-cerrar" class="enlace" autofocus>Cerrar</button></header>
+  <div class="gb-cab"><h2 id="gb-t"></h2><button type="button" id="gb-cerrar" class="enlace" autofocus>Cerrar</button></div>
   <div id="gb-vista" role="region" aria-label="Vista previa" tabindex="0"></div>
-  <footer>
+  <div class="gb-acciones">
     <p id="gb-nota" role="status"></p>
     <button type="button" id="gb-guardar" class="guardar">Guardar PNG</button>
-  </footer>
+  </div>
 </dialog>
 <dialog id="d-bosques" aria-labelledby="db-t">
-  <header>
+  <div class="db-cab">
     <h2 id="db-t">Dos años en el valle</h2>
     <button class="enlace" type="button" id="db-cerrar" autofocus>Cerrar</button>
-  </header>
+  </div>
   <div class="db-dentro">
     <div id="db-opciones">
       <label>Antes <select id="db-antes"></select></label>
@@ -1950,7 +1958,7 @@
 <dialog id="d-pelicula" class="d-pelicula" aria-labelledby="pe-t" aria-describedby="pe-cap">
   <div class="pe-escena" id="pe-escena">
     <div class="montana pe-montana" id="pe-montana" aria-hidden="true"></div>
-    <header class="pe-cab"><h2 id="pe-t">La película del ascenso</h2><button type="button" class="pe-cerrar" id="pe-cerrar">Cerrar</button></header>
+    <div class="pe-cab"><h2 id="pe-t">La película del ascenso</h2><button type="button" class="pe-cerrar" id="pe-cerrar">Cerrar</button></div>
     <div class="pe-cap" id="pe-cap">
       <p class="pe-k" id="pe-fecha"></p>
       <p class="pe-v"><span class="pe-cifra" id="pe-sats"></span> <em>sats</em></p>
@@ -1968,6 +1976,26 @@
   <p class="sr" id="pe-sr" aria-live="polite"></p>
 </dialog>
 
+<dialog id="d-recuerdo" aria-labelledby="dr-t">
+  <div class="dt-cab"><h2 id="dr-t">A orillas del lago</h2><button type="button" class="cerrar" id="dr-cerrar">Cerrar</button></div>
+  <label for="dr-dia" class="sr">Día de la Línea</label>
+  <select id="dr-dia"></select>
+  <div id="dr-arte"></div>
+  <div id="dr-luces" role="group" aria-label="Luz del valle">
+    <button type="button" value="6">Amanecer</button>
+    <button type="button" value="12">Día</button>
+    <button type="button" value="17.6">Ocaso</button>
+    <button type="button" value="22">Noche</button>
+  </div>
+  <p id="dr-nota" role="status"></p>
+</dialog>
+<dialog id="d-pauta" aria-labelledby="dp-t">
+  <div class="dp-barra">
+    <h2 id="dp-t">Partitura</h2>
+    <span id="dp-pagina"></span>
+    <button type="button" id="dp-cerrar" class="cerrar">Cerrar</button>
+  </div>
+</dialog>
 <!-- La lista como tabla (solo en pantallas anchas): los mismos movimientos, con los filtros y el orden de ahora. -->
 <dialog id="d-tabla" class="d-tabla" aria-labelledby="dt-t">
   <div class="dt-cab"><h2 id="dt-t" data-libro="Movimientos">Tus movimientos</h2><button type="button" class="cerrar" id="dt-cerrar">Cerrar</button></div>

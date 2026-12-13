@@ -10,8 +10,15 @@ const SECCIONES = {
 };
 const enlaces = () => [...document.querySelectorAll('#indice a[data-s]')];
 
+// Misma condición que .indice en el CSS. Una pestaña inactiva no necesita
+// medir sus gráficos para un índice que tampoco se ve.
+const lateral = matchMedia('(min-width: 1500px)');
+lateral.addEventListener('change', actualizarIndice);
+document.addEventListener('libro:pestana', actualizarIndice);
+
 /** Esconde los enlaces cuya sección no se ve ahora; la llama `pintar()`. */
 export function actualizarIndice() {
+  if (document.documentElement.hasAttribute('data-pestanas') || !lateral.matches) return;
   for (const a of enlaces()) {
     const el = SECCIONES[a.dataset.s]();
     a.hidden = !el || el.hidden;

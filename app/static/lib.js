@@ -1003,6 +1003,17 @@ export function revisarUbicacion(traslados, saldo, wallets = []) {
  * @param {{id:number,nombre:string}[]} wallets
  */
 export function avisoDeUbicacion(compras, traslados, id, cambio, wallets) {
+  return revisionDeUbicacion(compras, traslados, id, cambio, wallets)?.aviso ?? null;
+}
+
+/**
+ * (143) El primer cierre afectado y cómo se llega a él. El detalle se calcula
+ * bajo demanda, con los mismos movimientos vigentes que usa el aviso.
+ * @param {Movimiento[]} compras @param {Traslado[]} traslados
+ * @param {number|null} id @param {Movimiento|null} cambio
+ * @param {{id:number,nombre:string}[]} wallets
+ */
+export function revisionDeUbicacion(compras, traslados, id, cambio, wallets) {
   const vigentes = compras.filter(c => !c.anulada_ts);
   const reales = traslados.filter(t => !t.anulada_ts);
   if (!reales.length && cambio?.destino !== 'billetera' && !vigentes.some(c => c.destino === 'billetera')) return null;
@@ -1027,18 +1038,63 @@ export function avisoDeUbicacion(compras, traslados, id, cambio, wallets) {
       }
       return Math.max(0, repartido - saldo);
     }
-    return { fechas: [...saldos.keys(), ...dias.keys()], avanzar, netos };
+    return { fechas: [...saldos.keys(), ...dias.keys()], avanzar, netos, dias, disponible: () => saldo - repartido };
   }
   const a = recorrido(vigentes), b = recorrido(despues);
+  // null indica el exchange. El id 0 corresponde a «Mi wallet».
+  /** @param {string} fecha @param {number|null} w @param {number} faltan */
+  function cierre(fecha, w, faltan) {
+    const nombre = n => nombreWallet(wallets, n);
+    const cuenta = w === null ? 'Exchange' : nombre(w);
+    const previo = w === null ? a.disponible() : a.netos.get(w) ?? 0;
+    const aviso = {fecha, nombre: w !== null ? cuenta : [...b.netos].filter(([, n]) => n > 0).map(([id]) => nombre(id)).join(' · '),
+      faltan, negativa: w !== null};
+    function desglose() {
+      /** @type {{concepto:string, sats:number}[]} */
+      const lineas = [];
+      const delDia = b.dias.get(fecha) ?? [];
+      // Entre wallets, la venta ligada y la comisión reducen por igual el saldo
+      // global y lo repartido. En el exchange se cancelan entre sí.
+      if (w === null) {
+        const comisiones = new Map(delDia.filter(t=>t.comision_id).map(t=>[t.comision_id,t]));
+        for (const c of despues) {
+          if (c.fecha !== fecha || c.destino === 'billetera') continue;
+          const t = comisiones.get(c.id);
+          if (t && c.tipo === 'venta' && t.comision === c.sats) {
+            comisiones.delete(c.id);
+            continue;
+          }
+          lineas.push({concepto:c.tipo==='venta'?'Venta o gasto':'Compra', sats:c.tipo==='venta'?-c.sats:c.sats});
+        }
+        for (const t of comisiones.values()) {
+          if (t.comision) lineas.push({concepto:'Ajuste por comisión sin gasto vinculado',sats:t.comision});
+        }
+      }
+      for (const t of delDia) {
+        const origen = t.wallet_id ?? 0, destino = t.wallet_destino_id ?? 0;
+        if (t.sentido === 'entre_wallets') {
+          if (w === origen) {
+            lineas.push({concepto:'A '+nombre(destino),sats:-t.sats});
+            if (t.comision) lineas.push({concepto:'Comisión de red',sats:-t.comision});
+          }
+          if (w === destino) lineas.push({concepto:'De '+nombre(origen),sats:t.sats});
+        } else if (t.virtual) {
+          if (w === origen) lineas.push({concepto:t.venta?'Venta o gasto':'Compra',sats:t.venta?-t.sats:t.sats});
+        } else if (w === origen || w === null) {
+          const entra = (t.sentido === 'a_wallet') === (w !== null);
+          lineas.push({concepto:(entra?'De ':'A ')+(w===null?nombre(origen):'Exchange'),sats:entra?t.sats:-t.sats});
+        }
+      }
+      return {cuenta, previo, apertura:-faltan-lineas.reduce((s,l)=>s+l.sats,0), lineas, cierre:-faltan};
+    }
+    return {aviso,desglose};
+  }
   for (const fecha of [...new Set([...a.fechas, ...b.fechas])].sort()) {
     const previo = a.avanzar(fecha), exceso = b.avanzar(fecha);
     for (const [w, neto] of b.netos) {
-      if (neto < Math.min(0, a.netos.get(w) ?? 0)) return { fecha, nombre: nombreWallet(wallets, w), faltan: -neto, negativa: true };
+      if (neto < Math.min(0, a.netos.get(w) ?? 0)) return cierre(fecha, w, -neto);
     }
-    if (exceso > previo) {
-      const nombres = [...b.netos].filter(([, n]) => n > 0).map(([w]) => nombreWallet(wallets, w));
-      if (nombres.length) return { fecha, nombre: nombres.join(' · '), faltan: exceso, negativa: false };
-    }
+    if (exceso > previo && [...b.netos.values()].some(n=>n>0)) return cierre(fecha, null, exceso);
   }
   return null;
 }
@@ -1830,8 +1886,9 @@ export function semanasManta(items, hoy = hoyISO()) {
   const primera = semana(compras.reduce((m, c) => (c.fecha < m ? c.fecha : m), compras[0].fecha));
   const actual = semana(hoy);
   const porSemana = new Map();
+  let dia = '', s = 0;
   for (const c of compras) {
-    const s = semana(c.fecha);
+    if (dia !== c.fecha) { dia = c.fecha; s = semana(dia); }
     const o = porSemana.get(s) ?? { sats: 0, n: 0, extra: false, nExtra: 0 };
     o.sats += c.sats; o.n++; if (c.extra) { o.extra = true; o.nExtra++; }
     porSemana.set(s, o);
@@ -2040,9 +2097,9 @@ export function nombreSemana(desde, hasta) {
  * El pasaporte: un sello por cada semana en que compraste algo (de la más vieja a la más nueva), con tu saldo y tu altitud (0 a 1) al
  * cerrar esa semana. `numero` es el lugar del sello en el pasaporte. Una semana sin sello no es una falta: no se enseña ni se cuenta.
  */
-export function sellosSemana(items, hoy = hoyISO()) {
+export function sellosSemana(items, hoy = hoyISO(), tejido = semanasManta(items, hoy)) {
   const cierre = cierresEnOrden(items);
-  return semanasManta(items, hoy).celdas.filter((c) => c.n).map((c, k) => {
+  return tejido.celdas.filter((c) => c.n).map((c, k) => {
     const saldo = cierre(c.hasta < hoy ? c.hasta : hoy);
     return { idx: c.idx, numero: k + 1, desde: c.desde, hasta: c.hasta, nombre: nombreSemana(c.desde, c.hasta), sats: c.sats, n: c.n, extra: c.extra, saldo, altitud: altitud(saldo, escalaMontana(saldo)) };
   });
@@ -2496,17 +2553,33 @@ export const DIBUJOS = [
  * y la partitura con 4 notas en su año.
  */
 export function dibujosListos(items, hoy = hoyISO()) {
-  const compras = (items ?? []).filter((c) => c.tipo !== 'venta');
-  if (!compras.length) return [];
-  const meses = new Set(compras.map((c) => c.fecha.slice(0, 7))).size;
-  const semanas = new Set(compras.map((c) => semana(c.fecha))).size;
+  // 147 · Para elegir la portada bastan los umbrales de cada obra.
+  // No construir todos los estratos ni calcular cada frecuencia musical.
+  const semanas = new Set();
+  let n = 0, primero = '', ultimo = '', anioNotas = '', notas = 0;
+  for (const c of items ?? []) {
+    if (c.tipo === 'venta') continue;
+    n++;
+    const mes = c.fecha.slice(0,7);
+    if (!primero || mes < primero) primero = mes;
+    if (mes > ultimo) ultimo = mes;
+    if (semanas.size < 4) semanas.add(semana(c.fecha));
+    if (c.precio > 0) {
+      const anio = c.fecha.slice(0,4);
+      if (anio > anioNotas) { anioNotas = anio; notas = 0; }
+      if (anio === anioNotas) notas++;
+    }
+  }
+  if (!n) return [];
+  // Los estratos incluyen los meses sin compras entre el primero y hoy.
+  const mesOrdinal = f => Number(f.slice(0,4))*12 + Number(f.slice(5,7));
   const listo = {
-    tronco: compras.length >= 3 && meses >= 2,
-    constelacion: compras.length >= 12,
-    torre: compras.length >= 3,
-    manta: semanas >= 4,
-    estratos: estratosMes(items, hoy).length >= 3,
-    partitura: (partitura(items).at(-1)?.notas.length ?? 0) >= 4,
+    tronco: n >= 3 && primero !== ultimo,
+    constelacion: n >= 12,
+    torre: n >= 3,
+    manta: semanas.size >= 4,
+    estratos: mesOrdinal(hoy) - mesOrdinal(primero) >= 2,
+    partitura: notas >= 4,
   };
   return DIBUJOS.filter((d) => listo[d.vh]);
 }
@@ -2582,8 +2655,7 @@ export function textoMesTronco(y, libro = false) {
  * a la del aniversario. Lo tejido son las semanas reales (las mismas celdas que `semanasManta`, con su tono); lo que falta es la
  * urdimbre aún sin tejer. `cols` es 13 (14 si el año del libro abarca 53 semanas).
  */
-export function mantaPrimerAnio(items, hoy = hoyISO()) {
-  const m = semanasManta(items, hoy);
+export function mantaPrimerAnio(items, hoy = hoyISO(), m = semanasManta(items, hoy)) {
   const total = Math.max(52, m.celdas.length);
   const cols = Math.ceil(total / 4);
   return { primer: true, cols, filas: 4, total: cols * 4, celdas: m.celdas, semanasConCompra: m.semanasConCompra, futuras: cols * 4 - m.celdas.length };

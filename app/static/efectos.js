@@ -102,9 +102,14 @@
   document.addEventListener('DOMContentLoaded', () => {
     const escena = document.querySelector('.escena');
     if (!escena || !('IntersectionObserver' in window)) return;
-    new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) delete raiz.dataset.escenaFuera; else raiz.dataset.escenaFuera = '1';
-    }).observe(escena);
+    // 145 · En el dock, subirAlInicio deja 56 px del valle bajo la
+    // minicabecera opaca. Usar el mismo margen que scroll-padding-top
+    // evita animar toda la ladera por esa rendija. El mirador de visitas
+    // no lleva cabecera. Sin medir el layout al desplazar.
+    const margen = document.getElementById('minicab') ? '-60px 0px 0px' : '0px';
+    new IntersectionObserver((entradas) => {
+      if (entradas.at(-1).isIntersecting) delete raiz.dataset.escenaFuera; else raiz.dataset.escenaFuera = '1';
+    }, {rootMargin:margen}).observe(escena);
     // Entrada única por tarjeta. El contenido sigue visible sin JavaScript.
     const tarjetas = new IntersectionObserver((entradas) => {
       for (const { target, isIntersecting } of entradas) {

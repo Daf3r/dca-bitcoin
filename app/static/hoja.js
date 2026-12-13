@@ -1,6 +1,6 @@
 import { archivo } from './arte-archivo.js';
 import { hundirMoneda } from './montana.js';
-import { avisoDeUbicacion, avanceEnTexto, comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, etapaAnterior, etapaSiguiente, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
+import { revisionDeUbicacion, avanceEnTexto, comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, etapaAnterior, etapaSiguiente, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
 import { avisar } from './avisar.js';
 import { celebrar, destello, fiestaVista } from './celebracion.js';
 import { cargarHistorico, desdeHistorico } from './datos.js';
@@ -659,10 +659,40 @@ function pintarHojaTraslado() {
     : nuevaAbierta && sinNombre ? 'Escribe el nombre de la wallet' : falla ? 'Revisa los sats para guardar' : '';
   pintarGuardar(!d || falla || H.guardando || (nuevaAbierta && sinNombre), falta || (H.guardando ? 'Guardando…' : confirmando() ? 'Sí, guardar así' : 'Guardar traslado'), falta);
 }
-function avisoSaldo(id, cambio) {
-  const aviso = avisoDeUbicacion(S.compras, S.traslados, id, cambio, S.wallets);
-  if (!aviso) return '';
-  const cantidad = entero(aviso.faltan) + (aviso.faltan === 1 ? ' sat' : ' sats');
+// Campamento 143. Cada hoja usa su propio detalle, también cuando se
+// superpone la confirmación de anular. Las etiquetas de wallets son texto.
+function quitarDetalle(ancla) {
+  if (ancla.nextElementSibling?.classList.contains('hc-cierre')) ancla.nextElementSibling.remove();
+}
+function avisoSaldo(id, cambio, ancla) {
+  const revision = revisionDeUbicacion(S.compras, S.traslados, id, cambio, S.wallets);
+  if (!revision) return '';
+  const {aviso} = revision;
+  const detalle = document.createElement('details'), titulo = document.createElement('summary');
+  detalle.className = 'h-avanzado hc-cierre';
+  titulo.textContent = 'Ver el cierre de ese día';
+  detalle.append(titulo);
+  detalle.addEventListener('toggle',()=>{
+    if (!detalle.open || detalle.childElementCount > 1) return;
+    const {cuenta,previo,apertura,lineas,cierre} = revision.desglose();
+    const encabezado = document.createElement('strong');
+    encabezado.textContent = cuenta+' · '+fechaLarga(aviso.fecha);
+    const lista = document.createElement('dl');
+    const agregar = (concepto,sats,signo=false)=>{
+      const k = document.createElement('dt'), valor = document.createElement('dd');
+      k.textContent = concepto;
+      valor.textContent = (sats<0?'−':signo && sats>0?'+':'')+entero(Math.abs(sats))+' sats';
+      lista.append(k,valor);
+    };
+    agregar('Al abrir',apertura);
+    for (const l of lineas) agregar(l.concepto,l.sats,true);
+    agregar('Con el cambio',cierre);
+    agregar('Sin el cambio',previo);
+    detalle.append(encabezado,lista);
+  });
+  ancla.after(detalle);
+  const {faltan} = aviso;
+  const cantidad = entero(faltan) + (faltan === 1 ? ' sat' : ' sats');
   return fechaLarga(aviso.fecha) + ' · ' + aviso.nombre + (aviso.negativa
     ? ' quedaría con un faltante de ' + cantidad + '.'
     : ' · Los traslados superarían el saldo en ' + cantidad + '.');
@@ -679,6 +709,7 @@ function pintarHoja() {
   if (u) $('h-repetir').textContent = `Repetir la última: ${usd0(u.usd)} ≈ ${entero(u.sats)} sats${u.etq.length ? ` · ${u.etq.join(', ')}` : ''}${u.extra ? ' · extra' : ''}`;
   $('h-sats').dataset.estimado = H.estimado ? '1' : '';
   const revision = $('hc-revision');
+  quitarDetalle(revision);
   revision.hidden = true;
   if (H.tipo === 'traslado') return pintarHojaTraslado();
   pintarDinero(d);
@@ -699,7 +730,7 @@ function pintarHoja() {
   const fecha = $('h-fecha').value;
   const aviso = resp && !nueva && fecha && !esComisionDeTraslado(H.editando)
     ? avisoSaldo(H.editando, { id: H.editando || Number.MAX_SAFE_INTEGER, fecha, sats: d.sats, tipo: H.tipo,
-      destino: H.lugar === 'q' ? 'exchange' : 'billetera', wallet_id: Number(H.lugar) || null }) : '';
+      destino: H.lugar === 'q' ? 'exchange' : 'billetera', wallet_id: Number(H.lugar) || null }, revision) : '';
   if (revision.textContent !== aviso) revision.textContent = aviso;
   revision.hidden = !aviso;
   const uno = $('hc-uno');
@@ -1135,8 +1166,9 @@ $('h-borrar').addEventListener('click', () => {
   if (!c) return;
   $('d-titulo').textContent = c.tipo === 'venta' ? '¿Anular esta venta?' : '¿Anular esta compra?';
   $('d-texto').textContent = `${fechaLarga(c.fecha)} · ${usd(c.monto)} · ${entero(c.sats)} sats`;
-  const aviso = avisoSaldo(c.id, null);
-  if (aviso) $('d-texto').textContent += '. ' + aviso;
+  quitarDetalle($('d-texto'));
+  const aviso = avisoSaldo(c.id, null, $('d-texto'));
+  if (aviso) $('d-texto').append(document.createElement('br'), aviso);
   dialogo.returnValue = '';
   dialogo.showModal();
 });
@@ -1154,6 +1186,7 @@ export function abrirAnularTraslado(id) {
   dialogo.showModal();
 }
 dialogo.addEventListener('close', async () => {
+  quitarDetalle($('d-texto'));
   const tid = Number(dialogo.dataset.tras || 0);
   delete dialogo.dataset.tras;
   if (tid) {
