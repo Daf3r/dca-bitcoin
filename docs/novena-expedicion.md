@@ -177,3 +177,6 @@ En una sesión local con 5,000 compras ficticias y composición por software, el
 - **195. Señales de accesibilidad.** Probar un recorrido de TV con alto contraste y foco ampliado a distancia de sofá.
 - **196. Cartas de luz.** Elegir una de las seis vistas del paseo y guardarla sin botones, fecha, posición ni cifras del libro. Conservar la versión de noche y la de amanecer.
 - **197. Mapa de pausas.** Separar los intervalos que ocurren al entrar o salir de la montaña para identificar cambios de capa en pantallas de frecuencia variable. Validar primero que el propio registro no altere los tiempos del iPhone.
+- **198. Primera vista del valle.** Medir por separado el encaje del saludo, el cálculo de la altura de la escena y la posición de los rótulos junto a los osos. Verificar el primer toque, el giro de pantalla y la letra grande antes de cambiar el orden de dibujo.
+
+En una prueba local del campamento 198 se aplazó la primera medición del saludo y se reutilizó la altura de la escena. Frente a los archivos `2076a194848d`, con doce aperturas alternadas por versión en Chromium a 412 × 823 px, la mediana del exceso de las tareas de más de 50 ms durante los primeros cinco segundos bajó de 230 a 208 ms. El tiempo hasta el saldo pasó de 549 a 589,5 ms y el de pintura del contenido principal de 600 a 634 ms. Se descartó ese cambio conjunto.

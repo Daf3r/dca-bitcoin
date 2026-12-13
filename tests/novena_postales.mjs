@@ -36,7 +36,9 @@ try {
     assert.equal(new Set(guardadas).size,3);
     await p.keyboard.press('Escape');
     await p.waitForSelector('#an-postales:focus');
-    assert.equal(await p.locator('#po-arte svg').count(),0);
+    // El foco vuelve antes del evento close que libera el SVG y su URL.
+    await p.waitForSelector('#po-arte svg',{state:'detached'});
+    assert.equal(await p.getAttribute('#po-guardar','href'),null);
     await p.click('#an-cerrar');
     await cerrar();
     console.log('OK · postales',width);

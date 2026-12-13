@@ -37,8 +37,9 @@ try {
     assert.equal(await p.inputValue('#ar-mes'),inicial);
     await p.keyboard.press('Escape');
     await p.waitForSelector('#dia-archivo:focus');
+    await p.waitForSelector('#ar-dias button',{state:'detached'});
+    assert.equal(await p.getAttribute('#ar-fecha','datetime'),null);
     assert.equal(await p.innerText('#t-diario'),actual);
-    assert.equal(await p.locator('#ar-dias button').count(),0);
     await cerrar();
     console.log('OK · archivo',width);
   }

@@ -82,7 +82,7 @@ try {
     await p.keyboard.press('Escape');
     await p.waitForSelector('#dh-retrato:focus');
     assert.equal(await p.getAttribute('[data-vh=tronco]','aria-pressed'),'true');
-    assert.equal(await p.locator('#d-retrato img[src]').count(),0);
+    await p.waitForSelector('#d-retrato img[src]',{state:'detached'});
     await p.click('#dh-cambiar-oso');
     assert.equal(await p.locator('#cr-osos .an-oficio').count(),3);
     await foto('cronistas-'+width);
