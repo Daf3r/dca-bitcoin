@@ -13,6 +13,27 @@ try {
     p.on('console',msg=>{if(msg.type()==='error') errores.push(msg.text().slice(0,140))});
     await abrir();
     const cabe=async id=>assert.ok(await p.locator(id).evaluate(el=>el.scrollWidth<=el.clientWidth+1),id+' · '+width);
+    if(width===1240) {
+      // Sin ventas ni traslados, la columna de las cartas tiene sitio para las medallas.
+      const boton=p.locator('#res-historia');
+      const medallas=p.locator('#res-medallas');
+      const lado=()=>medallas.evaluate(e=>e.parentElement.classList.contains('col-lateral'));
+      assert.ok(await lado(),'medallas junto al Diario sin ventas ni traslados');
+      await boton.focus();
+      for(const ancho of [900,1100,1440,1240]){
+        await p.setViewportSize({width:ancho,height:873});
+        await p.waitForFunction(a=>document.querySelector('#res-medallas').parentElement.classList.contains('col-lateral')===(a>=1100),ancho);
+        await p.waitForSelector('#res-historia:focus');
+        await cabe('#res-medallas');
+        if(ancho>=1100){
+          const diferencia=await p.evaluate(()=>{
+            const fin=id=>document.getElementById(id).getBoundingClientRect().bottom;
+            return Math.abs(fin('diario')-fin('res-medallas'));
+          });
+          assert.ok(diferencia<320,'columnas a '+ancho+' px, diferencia de '+diferencia+' px');
+        }
+      }
+    }
     if(await p.isVisible('#dia-abrir[aria-expanded=false]')) {
       // Mientras está plegado, el Diario solo necesita el perfil y el punto de altitud.
       assert.equal(await p.locator('#dia-grabado .dm-yo').count(),1);

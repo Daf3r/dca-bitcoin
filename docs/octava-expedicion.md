@@ -1,6 +1,6 @@
 # Octava expedición · La imprenta y el bosque
 
-12 de diciembre de 2026 · La rama `rediseno/octava-expedicion` reúne los [talleres de la séptima](septima-expedicion.md) y 15 campamentos nuevos sobre la sexta. Comparar con la versión que se instaló desde el PR 158. La rama no cambia las cuentas, las reglas del saldo ni la base de datos.
+12 de diciembre de 2026 · La rama `rediseno/octava-expedicion` reúne los [talleres de la séptima](septima-expedicion.md) y 16 campamentos nuevos sobre la sexta. Comparar con la versión que se instaló desde el PR 158. La rama no cambia las cuentas, las reglas del saldo ni la base de datos.
 
 ## Recorrido por la app
 
@@ -27,6 +27,7 @@ En **Historia**, abre **Certificado de altitud** y prueba **Leer en texto**. Ent
 | 177 | Primera y última pieza | Dos viñetas con fecha saltan directamente a los extremos de una obra. Desaparecen si solo hay una pieza. El teclado y la barra se mantienen sincronizados. |
 | 178 | Película del ascenso | La familia tiene una cabina nueva con una ventana más alta. Conserva las expresiones de madrugada. |
 | 179 | Pasaporte | El sello de la semana lleva una miniatura con cielo estacional, pinos y la altitud de esa semana. Se comparte con la celebración y el comprobante. |
+| 184 | Diario y medallas | En escritorio, si hay constancia y faltan los paneles de ganancia y distribución, las medallas ocupan el espacio libre junto al Diario. El botón conserva el foco al pasar de una columna a otra. En móvil y «Todo junto» conservan su sitio. |
 
 ## Rendimiento y pruebas
 
@@ -36,7 +37,7 @@ Estas cifras cuentan operaciones en un navegador de prueba. Faltan mediciones de
 
 En la entrada, el dibujo de montaña ya no importa las poses que solo se usan al abrir una bandera dentro del libro. El Diario conserva el punto de avance y el tamaño de la lámina mientras está plegado. El resto del dibujo se monta una sola vez al acercarse y se actualiza si cambian la altitud o el clima.
 
-- `node tests/octava_imprenta.mjs` recorre las tres piezas, las seis obras y los atajos a 320, 430 y 1240 píxeles. Usa los dos temas, el ajuste de letra muy grande y la opción sin animaciones. Con `CAPTURAS` guarda imágenes de la muestra.
+- `node tests/octava_imprenta.mjs` cambia entre 900, 1100, 1440 y 1240 píxeles para comprobar la posición de las medallas y el foco. También recorre las tres piezas, las seis obras y los atajos a 320, 430 y 1240 píxeles. Usa los dos temas, el ajuste de letra muy grande y la opción sin animaciones. Con `CAPTURAS` guarda imágenes de la muestra.
 - `node tests/septima_galeria.mjs` cubre los talleres, la salida con teclado, las banderas y el mismo día entre obras con libros de una compra y de miles.
 - `node tests/octava_desplazamiento.mjs`, `node tests/tercera_medidas.mjs` y `node tests/sexta_lector.mjs` comprueban las capas, el detalle local de tirones y el ciclo de la tabla.
 

@@ -86,10 +86,24 @@ function mudar(el, si, poner) {
     poner(el);
   } else { const m = marcas.get(el); m.after(el); m.remove(); }
 }
+// 184 · En Resumen, cuando faltan las tarjetas de ganancia y distribución,
+// el último tramo de la columna derecha queda libre junto al Diario.
+// Aprovecharlo sin medir la página ni duplicar las medallas o su botón.
+export function colocarMedallas() {
+  const medallas = $('res-medallas'), ubicacion = $('ubicacion');
+  const alLado = porPestanas && MEDIA_ESCRITORIO.matches && !$('reportes').hidden &&
+    $('rep-ganancia').hidden && (ubicacion.hidden || ubicacion.classList.contains('vacia'));
+  if (alLado === medallas.parentElement.classList.contains('col-lateral')) return;
+  const foco = document.activeElement;
+  const restaurar = medallas.contains(foco);
+  mudar(medallas, alLado, el => $('capsulas').after(el));
+  if (restaurar && foco instanceof HTMLElement) foco.focus({preventScroll:true});
+}
 function colocarTarjetas() {
   const constLado = porPestanas && MEDIA_ESCRITORIO.matches;
   mudar(document.querySelector('.rep-const'), constLado, (el) => $('ubicacion').after(el));
   document.documentElement.toggleAttribute('data-const-lado', constLado);
+  colocarMedallas();
   const red = $('red'), conNodo = Boolean(red && !red.hidden);
   mudar($('rep-anios'), porPestanas && !MEDIA_ANCHA.matches && (conNodo || !MEDIA_ESCRITORIO.matches), (el) => $('reportes').after(el));
 }

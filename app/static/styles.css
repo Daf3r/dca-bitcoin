@@ -6119,6 +6119,10 @@ html[data-const-lado] .cuerpo[data-pestana="resumen"] .col-principal > .reportes
 html[data-const-lado] .cuerpo[data-pestana="resumen"] .col-principal > .res-medallas { grid-column: 1 / -1; }
 html[data-const-lado] .cuerpo[data-pestana="resumen"] .med-rejilla { grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); }
 html[data-const-lado] .col-lateral > .rep-const { align-self: auto; }
+html[data-const-lado] .cuerpo[data-pestana="resumen"] .col-lateral .med-rejilla {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow-wrap: anywhere;
+}
 .cuerpo:has(#reportes[hidden]) .col-lateral > .rep-const { display: none; }
 /* «Año por año» en la columna de los gráficos (por debajo de 1600 px): su tarjeta de siempre, con el aire de sus vecinas. */
 .col-principal > .rep-anios { min-width: 0; }

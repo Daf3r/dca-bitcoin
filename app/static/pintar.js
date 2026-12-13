@@ -26,7 +26,7 @@ import { pintarNovedades } from './novedades.js';
 import { pintarMedallasResumen, refrescarHistoria } from './historia.js';
 import { pintarDiario } from './diario.js';
 import { pintarCapsulas } from './capsulas.js';
-import { historiaVisible, invitarAnotar } from './pestanas.js';
+import { colocarMedallas, historiaVisible, invitarAnotar } from './pestanas.js';
 import { pintarCaida, pintarComienzo, pintarEquilibrio, pintarReportes, pintarToca, pintarUbicacion } from './reportes.js';
 
 // ---------------------------------------------------------------- pintar
@@ -97,6 +97,7 @@ function pintarTarjetas() {
   pintarReportes();
   pintarComienzo();
   pintarMedallasResumen();
+  colocarMedallas();
   pintarDiario();
   pintarCapsulas();
   if (historiaVisible()) refrescarHistoria();
