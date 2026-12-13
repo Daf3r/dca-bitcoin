@@ -10,7 +10,7 @@ La expedición retoma tres propuestas de [Pulso del valle](../pulso-del-valle.md
 | 222 | El tren de la sierra y la estación de la plaza | Probado en SVG y en WebGL por software |
 | 223 | La estrella del mirador y la constelación del libro | Probado en seis tamaños y en dos tamaños de libro |
 | 224 | Apoyos en la nieve con geometría idéntica | 196 comparaciones y comprobación en Chromium al rotar |
-| 225 | Consulta después de una anotación sin respuesta | Tramo de confirmación |
+| 225 | Consulta después de una anotación sin respuesta | Consulta por cuenta y prueba de desconexión en cuatro pantallas |
 
 ## 219 · Primer dibujo de Gráficos
 
@@ -90,6 +90,19 @@ Medianas locales con Node 24, 15 tandas de ocho búsquedas por versión y escena
 | 844 × 390 | 2508 | 501 | 3,735 | 1,438 |
 | 1440 × 900 | 9936 | 2182 | 6,916 | 3,241 |
 
+## 225 · La estafeta
+
+Cuando se pierde la respuesta, «Comprobar envío» abre el recibo del movimiento original. El sello de la carta y el texto cambian según la respuesta. Funciona en la hoja abierta y al recuperar el borrador, incluso después de recargar. Una consulta hace una sola lectura, sin reenvío automático.
+
+- **Confirmado** bloquea Guardar. El borrador se conserva por si hay correcciones posteriores. Para registrar otro movimiento se requiere marcar esa intención. La cifra editada aparece en el resumen inferior solo después de elegirlo.
+- **Anulado** significa que se guardó y alguien lo anuló después.
+- **Sin confirmar** puede indicar que la escritura todavía está en curso. Un recibo vencido, un borrador antiguo o una conexión caída permiten revisar Movimientos sin dar por fallido el envío.
+- «Ver Movimientos» abre la lista, pide una actualización y coloca el foco en el título. Cambiar de ficha, cerrar o descartar invalida la respuesta en curso. En la misma hoja todavía se puede reintentar la petición idéntica con su clave original.
+
+El cliente genera dos valores aleatorios independientes. La clave de reintento y el cuerpo de la solicitud solo viven en memoria. El borrador de esa cuenta conserva el código de consulta y su vencimiento hasta siete días. Editar el borrador no prolonga el recibo. Ni la URL, ni el texto del error ni el dibujo contienen los códigos. El servidor solo conoce la huella SHA-256 del código de lectura. La [migración 25](../operacion.md#modelo-de-datos) no reconstruye ni modifica los envíos de la 24.
+
+La prueba de navegador corta la respuesta después de una escritura real en un libro temporal. Incluye una venta con letra grande, un traslado anulado, dos compras iguales en el mismo día, una consulta sin red y otra que responde cuando ya se cambió de ficha. En la API se comprueban dos autores, una cuenta lectora, concurrencia, vencimiento y restauración.
+
 ## Cómo comprobarlo
 
 Desde la raíz del proyecto, con las dependencias de pruebas y Chromium instalados. `CAPTURAS` permite guardar las vistas del servidor de prueba en una carpeta local.
@@ -102,6 +115,11 @@ node tests/travesia_estacion.mjs
 PIXI=1 node tests/travesia_estacion.mjs
 node tests/duodecima_plaza.mjs
 node tests/travesia_estrella.mjs
+node tests/travesia_confirmacion.mjs
+node tests/cuarta_envios.mjs
+node tests/undecima_confirmacion.mjs
+node tests/duodecima_confirmacion.mjs
+python tests/test_envios.py
 node tests/undecima_constancia.mjs
 node tests/duodecima_postal.mjs
 NIEVE_MEDIR=1 node tests/travesia_nieve.mjs
@@ -112,4 +130,4 @@ node tests/test_lib.mjs
 python tests/test_api.py
 ```
 
-Los recorridos de los accesos, el puente, la plaza en SVG y la estrella forman parte de las comprobaciones de cada PR. El diagnóstico se ejecuta aparte para no mezclar las mediciones con el trabajo de los demás procesos.
+Los recorridos de los accesos, el puente, la plaza en SVG, la estrella y la confirmación del envío forman parte de las comprobaciones de cada PR. El diagnóstico se ejecuta aparte para no mezclar las mediciones con el trabajo de los demás procesos.

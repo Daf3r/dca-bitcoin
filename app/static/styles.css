@@ -1836,6 +1836,33 @@ html[data-ganancia="color"] .dt [data-tono="baja"] { color: var(--baja); }
 /* Borrador de la hoja y copiar el saldo. */
 .h-borrador { font-size: 0.875rem; color: var(--naranja-txt); }
 .h-borrador[hidden] { display: none; }
+/* 225 · La estafeta distingue los estados en texto y en el sello de la carta. */
+#h-incierto:not([hidden]) {
+  padding: 12px; color: var(--txt); border-radius: 20px;
+  background: linear-gradient(122deg, color-mix(in srgb, var(--naranja) 9%, transparent), transparent 68%), var(--s2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--naranja-txt) 32%, transparent);
+}
+.h-correo { display: flex; align-items: center; gap: 10px; }
+.h-correo svg { flex: none; width: clamp(54px,16vw,78px); }
+.h-correo strong { display: block; font: 650 1.1rem/1.15 var(--serif); margin-bottom: 3px; color: var(--txt); }
+#h-alerta-envio { color: var(--txt2); line-height: 1.32; overflow-wrap: anywhere; }
+.h-correo :is(.h-entregado,.h-anulado),
+#h-incierto:is([data-estado="confirmado"],[data-estado="anulado"]) .h-sin-respuesta { display: none; }
+#h-incierto[data-estado="confirmado"] .h-entregado, #h-incierto[data-estado="anulado"] .h-anulado { display: inline; }
+#h-incierto[data-estado="confirmado"] .h-correo strong { color: var(--sube); }
+#h-incierto[data-estado="anulado"] .h-sello circle { fill: #963f2d; }
+html[data-efectos="todos"] #h-incierto[data-estado="confirmado"] .h-sello {
+  transform-origin: 69px 50px; animation: sello-entregado .46s cubic-bezier(.2,.8,.35,1.35);
+}
+@keyframes sello-entregado { from { transform: rotate(22deg) scale(1.35); opacity: .1; } }
+.h-acciones-envio { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; }
+.h-acciones-envio button { flex: 1 1 auto; min-width: 0; padding: 4px 7px; font-size: .9rem; justify-content: center; line-height: 1.25; }
+#h-consultar[hidden] { display: none; }
+#h-consultar { background: var(--s1); }
+#h-incierto .h-extra { border-top: 1px solid var(--velo-borde); margin: 5px 0 -4px; padding-top: 5px; font-size: .9rem; }
+#h-borrador-no { margin-inline: 4px; }
+#hoja .hoja-panel:has(#h-incierto:not([hidden])) .hoja-bot { background: var(--s1); border-top: 1px solid var(--s3); }
+
 .copia-tmp { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .saldo-v[role="button"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 

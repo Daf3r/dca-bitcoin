@@ -3,7 +3,8 @@ import { hundirMoneda } from './montana.js';
 import { revisionDeUbicacion, avanceEnTexto, comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, etapaAnterior, etapaSiguiente, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
 import { avisar } from './avisar.js';
 import { celebrar, destello, fiestaVista } from './celebracion.js';
-import { cargarHistorico, desdeHistorico } from './datos.js';
+import { actualizarSuave, cargarHistorico, desdeHistorico } from './datos.js';
+import { irAPestana } from './pestanas.js';
 import { $, R, S, api, normalizar, reducido } from './estado.js';
 import { MS_SUBIDA, pintar } from './pintar.js';
 import { resaltar } from './lista.js';
@@ -113,20 +114,42 @@ function lugarDelBorrador(b) {
   if (typeof b.lugar === 'string') return b.lugar === 'q' || b.lugar === '' || walletsActivas().some((w) => String(w.id) === b.lugar) ? b.lugar : '';
   return b.destino === 'billetera' ? '' : b.destino === 'exchange' ? 'q' : lugarDeSiempre(b.tipo);
 }
+function olvidarIntento() {
+  const codigo = borradores.get(H.tipo)?.consulta?.codigo;
+  for (const [datos, previo] of pendientes) if (previo.consulta.codigo === codigo) pendientes.delete(datos);
+  reintento = null;
+}
 function borrarBorrador() {
   if (H.editando) return;
+  olvidarIntento();
   borradores.delete(H.tipo);
   persistirBorradores();
+}
+// 225 · El código de lectura nunca sirve para repetir la escritura.
+// Su fecha límite no cambia si el borrador sigue recibiendo retoques.
+function consultaVigente(b) {
+  const c = b?.consulta;
+  if (!b?.sinConfirmar || typeof c?.codigo !== 'string' || !/^[a-f0-9]{32}$/.test(c.codigo) ||
+      !Number.isSafeInteger(c.vence) || c.vence <= Date.now() || c.vence > Date.now() + SEMANA_MS) return undefined;
+  return { codigo: c.codigo, vence: c.vence };
 }
 function guardarBorrador() {
   if (H.editando || hoja.hidden || H.guardando) return;
   const { tipo, sats, nota, etq, txid, extra, lugar, sentido, comision, manda, wallet, walletDe, estimado } = H;
   const usd = manda === 'usd' ? H.usd : '', precio = manda === 'precio' ? H.precio : '';
-  const sinConfirmar = borradores.get(tipo)?.sinConfirmar;
+  // Tras el primer cambio vuelve la revisión manual. La comprobación de
+  // identidad definitiva sigue siendo la petición íntegra en anotarUnaVez.
+  if (reintento) {
+    reintento = null;
+    $('h-revisado').parentElement.hidden = false;
+    pintarHoja();
+  }
+  const previo = borradores.get(tipo);
+  const sinConfirmar = previo?.sinConfirmar;
   borradores.delete(tipo);
-  if (sats || usd || precio || nota || etq || txid || comision || extra || (tipo === 'traslado' && H.walletNueva) || $('h-fecha').value !== hoyISO()) {
+  if (sinConfirmar || sats || usd || precio || nota || etq || txid || comision || extra || (tipo === 'traslado' && H.walletNueva) || $('h-fecha').value !== hoyISO()) {
     borradores.set(tipo, { t: Date.now(), tipo, sats, usd, precio, nota, etq, txid, extra, lugar, sentido, comision,
-      fecha: $('h-fecha').value, wallet, walletDe, estimado, sinConfirmar });
+      fecha: $('h-fecha').value, wallet, walletDe, estimado, sinConfirmar, consulta: consultaVigente(previo) });
   }
   persistirBorradores();
 }
@@ -150,25 +173,100 @@ function precioEnHoja(fecha, sats) {
   }
   return precioDelDia(fecha, S.historico, S.precio);
 }
+// 225 · Se consulta solo a petición de la persona. Cambiar de ficha,
+// restablecer, salir o cambiar de cuenta invalida la respuesta en curso.
+let consultaActiva = null, reintento = null;
+function dejarConsulta() {
+  consultaActiva?.abort();
+  consultaActiva = null;
+  $('h-consultar').removeAttribute('aria-busy');
+}
+function mostrarRecibo(estado) {
+  const [titulo, texto] = {
+    'pendiente': ['Falta la confirmación', 'Puedes comprobar el envío sin repetirlo.'],
+    'sin-recibo': ['Falta la confirmación', 'Revisa Movimientos antes de repetirlo.'],
+    'consultando': ['Buscando el recibo…', 'Solo se consulta el envío original.'],
+    'confirmado': ['Envío confirmado', 'Se guardó el movimiento original.'],
+    'anulado': ['Envío anulado', 'Se guardó y después se anuló.'],
+    'sin-confirmar': ['Sin confirmar', 'Todavía no hay recibo. Revisa Movimientos.'],
+    'error': ['Consulta pendiente', 'No se pudo comprobar. Inténtalo más tarde.'],
+  }[estado];
+  if (estado === 'confirmado' || estado === 'anulado') olvidarIntento();
+  $('h-incierto').dataset.estado = estado;
+  $('h-borrador-no').textContent = 'Descartar borrador';
+  $('h-alerta-envio').replaceChildren(Object.assign(document.createElement('strong'), { textContent: titulo }), texto);
+  $('h-consultar').hidden = estado === 'sin-recibo';
+  $('h-revisado').parentElement.hidden = !!reintento;
+  $('h-revisado').checked = false;
+  $('h-revisado').disabled = estado === 'consultando';
+  $('h-revisado-t').textContent = estado === 'confirmado' ? 'Quiero anotar otro movimiento' : 'Ya revisé y falta anotarlo';
+}
+$('h-consultar').addEventListener('click', async () => {
+  if (H.guardando || consultaActiva || $('h-incierto').hidden) return;
+  const c = consultaVigente(borradores.get(H.tipo));
+  if (!c) {
+    mostrarRecibo('sin-recibo');
+    pintarHoja();
+    $('h-movimientos').focus();
+    return;
+  }
+  const espacio = S.borradores?.espacio;
+  const controlador = new AbortController();
+  consultaActiva = controlador;
+  $('h-consultar').setAttribute('aria-busy', 'true');
+  limpiarError();
+  mostrarRecibo('consultando');
+  pintarHoja();
+  const limite = setTimeout(() => controlador.abort(), 12000);
+  let estado = 'error';
+  try {
+    const r = await api('/api/envios/estado', { recibo: c.codigo, signal: controlador.signal });
+    if (['confirmado','anulado','sin-confirmar'].includes(r?.estado)) estado = r.estado;
+  } catch { /* La ausencia de respuesta tampoco descarta un guardado. */ }
+  finally { clearTimeout(limite); }
+  if (controlador !== consultaActiva) return;
+  dejarConsulta();
+  const vigente = consultaVigente(borradores.get(H.tipo));
+  mostrarRecibo(espacio === S.borradores?.espacio && vigente?.codigo === c.codigo ? estado : 'sin-recibo');
+  pintarHoja();
+});
+$('h-revisado').addEventListener('change', pintarHoja);
+$('h-movimientos').addEventListener('click', () => {
+  if (H.guardando) return;
+  H.origen = $('t-compras');
+  cerrarHoja();
+  irAPestana('movimientos', { desplazar: false });
+  $('t-compras').scrollIntoView({ behavior: 'instant', block: 'center' });
+  void actualizarSuave({ regreso: true });
+});
+
+const aleatorio = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
 async function anotarUnaVez(ruta, cuerpo) {
   const datos = JSON.stringify([ruta,cuerpo]);
   let intento = pendientes.get(datos);
+  if (reintento && intento !== reintento) {
+    reintento = null;
+    mostrarRecibo('pendiente');
+    throw new Error('Los datos cambiaron. Comprueba primero el envío original.');
+  }
   if (!intento) {
-    const envio = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
+    const envio = aleatorio();
     const sats = ruta === '/api/traslados' ? cuerpo.comision : !H.manda && cuerpo.sats;
     intento = sats ? { envio, clave: claveEstimacion(cuerpo.fecha, sats), precio: precioEnHoja(cuerpo.fecha, sats) } : { envio };
+    intento.consulta = { codigo: aleatorio(), vence: Date.now() + SEMANA_MS };
     pendientes.set(datos, intento);
   }
   // 214 · Si se cierra incluso durante el envío, el próximo borrador advierte
   // del posible guardado. Ni la clave de reintento ni la petición salen de memoria.
   const borrador = borradores.get(H.tipo);
-  const yaDudoso = borrador?.sinConfirmar;
-  if (borrador && !yaDudoso) {
+  const anterior = borrador?.sinConfirmar, consulta = consultaVigente(borrador);
+  if (borrador) {
     borrador.sinConfirmar = true;
+    borrador.consulta = intento.consulta;
     persistirBorradores();
   }
   try {
-    const resultado = await api(ruta, { metodo: 'POST', cuerpo, envio: intento.envio });
+    const resultado = await api(ruta, { metodo: 'POST', cuerpo, envio: intento.envio, recibo: intento.consulta.codigo });
     // Un 201 puede preceder al corte del cuerpo de la respuesta.
     if (!Number.isSafeInteger(resultado?.id) || resultado.id < 1) throw new Error('Respuesta incompleta');
     pendientes.delete(datos);
@@ -176,19 +274,22 @@ async function anotarUnaVez(ruta, cuerpo) {
   } catch (err) {
     if (err.status >= 400 && err.status < 500 && err.status !== 409) {
       pendientes.delete(datos);
-      if (borrador && !yaDudoso) {
-        delete borrador.sinConfirmar;
+      if (borrador) {
+        borrador.sinConfirmar = anterior;
+        borrador.consulta = consulta;
         persistirBorradores();
       }
     }
     if (!err.status || err.status >= 500) {
-      throw new Error('No llegó la confirmación. Vuelve a guardar sin cambiar los datos para recuperar el mismo envío.');
+      throw Object.assign(new Error('No llegó la confirmación. Puedes reintentar con los mismos datos.'), { intento });
     }
     throw err;
   }
 }
+let cierre;
 export function abrirHoja(id = null, tipoInicial = 'compra') {
   if (H.guardando) { avisar('Se está guardando el movimiento.'); return; }
+  clearTimeout(cierre);
   pendientes.clear();
   $('h-fecha').removeAttribute('aria-invalid');
   const c = id ? S.compras.find((x) => x.id === id) : null;
@@ -201,7 +302,8 @@ export function abrirHoja(id = null, tipoInicial = 'compra') {
   hoja.querySelector('.hoja-panel').scrollTop = 0;
   requestAnimationFrame(() => hoja.classList.add('abierta'));
   // El foco sigue dentro del gesto que abre el teclado del teléfono.
-  $('h-sats').focus({ preventScroll: true });
+  const foco = $('h-incierto').hidden ? 'h-sats' : $('h-consultar').hidden ? 'h-movimientos' : 'h-consultar';
+  $(foco).focus({ preventScroll: true });
   ajustarTeclado();
 }
 // El nombre de una wallet sin crear solo se conserva al cambiar de ficha en la misma hoja.
@@ -231,10 +333,13 @@ function prepararFicha(c, tipoInicial, cambio = false) {
     H.estimado = !!b.estimado;
     Object.assign(H, { tipo: b.tipo, sats: b.sats ?? '', usd: b.usd ?? '', precio: b.precio ?? '', manda: b.precio ? 'precio' : b.usd ? 'usd' : '', nota: b.nota ?? '', etq: b.etq ?? '', txid: b.txid ?? '', extra: !!b.extra, lugar: lugarDelBorrador(b), sentido: b.sentido ?? 'a_wallet', comision: b.comision ?? '' });
   }
+  dejarConsulta();
+  reintento = null;
   $('h-borrador').hidden = !b;
   $('h-recuperado').hidden = !!b?.sinConfirmar;
   $('h-incierto').hidden = !b?.sinConfirmar;
-  $('h-revisado').checked = false;
+  if (b?.sinConfirmar) mostrarRecibo(consultaVigente(b) ? 'pendiente' : 'sin-recibo');
+  else $('h-borrador-no').textContent = 'Empezar de cero';
   $('h-destino').dataset.clave = ''; // las fichas se rehacen al abrir (y el foco no se queda en una de la vez anterior)
   $('h-comision').value = $('h-com-e-in').value = H.comision ? entero(Number(H.comision)) : '';
   $('h-wallet-nueva').value = H.tipo === 'traslado' ? H.walletNueva : '';
@@ -257,10 +362,13 @@ function prepararFicha(c, tipoInicial, cambio = false) {
   pintarHoja();
 }
 function cerrarHoja() {
+  dejarConsulta();
+  reintento = null;
+  clearTimeout(cierre);
   pendientes.clear();
   hoja.classList.remove('abierta');
   document.activeElement?.blur?.();
-  setTimeout(() => { hoja.hidden = true; hoja.style.removeProperty('--kb'); H.origen?.focus?.({ preventScroll: true }); }, reducido() ? 0 : 260);
+  cierre = setTimeout(() => { hoja.hidden = true; hoja.style.removeProperty('--kb'); H.origen?.focus?.({ preventScroll: true }); }, reducido() ? 0 : 260);
 }
 // En iPhone el teclado tapa lo de abajo sin cambiar el viewport de maquetación: se sube la hoja la altura del teclado.
 function ajustarTeclado() {
@@ -779,7 +887,9 @@ function avisoSaldo(id, cambio, ancla) {
 // Resumen junto a Guardar. Los nombres de las wallets solo se insertan como texto.
 function pintarRecibo(d) {
   const caja = $('h-recibo');
-  caja.hidden = !d || !!d.precioMal || !!d.sinPrecio;
+  // Si se editó el borrador antes de comprobarlo, sus importes podrían
+  // diferir de los confirmados. Solo se resumen al elegir un nuevo envío.
+  caja.hidden = !d || !!d.precioMal || !!d.sinPrecio || (!$('h-incierto').hidden && !$('h-revisado').checked && !reintento);
   if (caja.hidden) { caja.textContent = ''; return; }
   const wallet = id => id === 'nueva' ? H.walletNueva.trim() || 'Nueva wallet' : nombreWallet(S.wallets, Number(id));
   if (d.traslado) {
@@ -880,9 +990,13 @@ function pintarHoja() {
 /** «Guardar»: encendido, el naranja de la acción; apagado porque falta algo, un contorno que dice qué (`data-falta`). */
 function pintarGuardar(apagado, texto, falta) {
   const g = $('guardar');
-  g.disabled = apagado;
-  g.textContent = texto;
-  g.dataset.falta = falta ? '1' : '';
+  const revisar = !$('h-incierto').hidden && !H.guardando && !$('h-revisado').checked;
+  const confirmado = revisar && $('h-incierto').dataset.estado === 'confirmado';
+  g.disabled = apagado || !!consultaActiva || confirmado;
+  g.textContent = consultaActiva ? 'Comprobando…' : confirmado ? 'Original guardado' :
+    !apagado && revisar && !reintento ? 'Revisar antes de guardar' :
+    !apagado && reintento && !$('hoja-error').classList.contains('hoja-aviso') ? 'Reintentar el envío' : texto;
+  g.dataset.falta = falta || confirmado || consultaActiva ? '1' : '';
 }
 // «Qué cambia con esta compra»: se abre con un toque y el dispositivo recuerda cómo lo dejaste; si nunca lo tocaste, va cerrado en el
 // teléfono (lo que importa es el renglón de arriba y que «Guardar» quede a la vista) y abierto donde sobra sitio.
@@ -1071,6 +1185,23 @@ function guardando(si) {
   $('guardar').setAttribute('aria-busy', String(si));
   for (const el of hoja.querySelectorAll('.hoja-panel > :not(.hoja-cab,.hoja-bot,.hoja-asa,#hoja-error), #h-borrar')) el.inert = si;
 }
+function errorAlGuardar(err) {
+  guardando(false);
+  $('hoja-error').classList.remove('hoja-aviso');
+  $('hoja-error').textContent = err.message;
+  if (err.intento && hoja.classList.contains('abierta')) {
+    reintento = err.intento;
+    $('h-borrador').hidden = $('h-incierto').hidden = false;
+    $('h-recuperado').hidden = true;
+    mostrarRecibo('pendiente');
+    pintarHoja();
+    hoja.querySelector('.hoja-panel').scrollTop = 0;
+    $('h-consultar').focus({ preventScroll: true });
+    return;
+  }
+  pintarHoja();
+  verAviso();
+}
 function verAviso() {
   if (hoja.classList.contains('abierta')) $('hoja-error').scrollIntoView({block:'nearest',behavior:'instant'});
 }
@@ -1133,19 +1264,15 @@ async function guardarTraslado(d, fecha) {
       repintarTrasDeshacer('Deshecho: el traslado quedó anulado. Queda en el historial.');
     }, 0, true);
   } catch (err) {
-    guardando(false);
-    $('hoja-error').classList.remove('hoja-aviso');
-    $('hoja-error').textContent = err.message;
-    pintarHoja();
-    verAviso();
+    errorAlGuardar(err);
   }
 }
 
 $('guardar').addEventListener('click', async () => {
   const d = datosHoja();
   const fecha = $('h-fecha').value;
-  if (!d || d.precioMal || H.guardando) return;
-  if (!$('h-incierto').hidden && !$('h-revisado').checked) {
+  if (!d || d.precioMal || H.guardando || consultaActiva) return;
+  if (!$('h-incierto').hidden && !reintento && !$('h-revisado').checked) {
     $('h-revisado').focus({preventScroll:true});
     $('h-borrador').scrollIntoView({block:'center',behavior:'instant'});
     return;
@@ -1253,11 +1380,7 @@ $('guardar').addEventListener('click', async () => {
     // Si es la primera compra de su semana, nace el sello de esa semana (campamento 13C).
     celebrar(antes, constancia, festejo ? selloNuevo(R.items, g.fecha) : null, fiesta);
   } catch (err) {
-    guardando(false);
-    $('hoja-error').classList.remove('hoja-aviso');
-    $('hoja-error').textContent = err.message;
-    pintarHoja();
-    verAviso();
+    errorAlGuardar(err);
   }
 });
 

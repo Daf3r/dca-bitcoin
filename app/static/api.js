@@ -14,10 +14,16 @@ const caido = (r) => [502, 503, 504].includes(r.status) && !(r.headers.get('cont
  * Único punto de salida hacia el servidor. Si algún día la app tiene login propio,
  * aquí se trata el 401 (redirigir o pedir la contraseña) para toda la app.
  */
-export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/json', descarga = false, envio = null } = {}) {
+export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/json', descarga = false, envio = null, recibo = null, signal = undefined } = {}) {
   // X-Libro obliga a un preflight CORS: otra web no puede escribir aquí aunque tengas sesión.
   const opt = { method: metodo, headers: { Accept: descarga ? 'application/zip' : 'application/json', 'X-Libro': '1' }, cache: 'no-store' };
   if (envio && metodo === 'POST') opt.headers['Idempotency-Key'] = envio;
+  if (recibo) {
+    if (ruta !== '/api/envios/estado' && ruta !== '/api/compras' && ruta !== '/api/traslados') throw new Error('Ruta de recibo inválida.');
+    opt.headers['X-Recibo'] = recibo;
+    opt.redirect = 'error';
+    opt.signal = signal;
+  }
   if (cuerpo !== undefined) {
     opt.headers['Content-Type'] = tipo;
     opt.body = tipo === 'application/json' ? JSON.stringify(cuerpo) : cuerpo;
@@ -35,7 +41,7 @@ export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/js
       cayo = true;
     }
     if (!cayo) { if (i > 0) avisarRed('ok'); break; }
-    if (!leyendo || i >= ESPERAS_MS.length) {
+    if (!leyendo || recibo || i >= ESPERAS_MS.length) {
       if (i > 0) avisarRed('fallo');
       throw Object.assign(new Error('No hay conexión con el servidor. Revisa el internet y vuelve a intentarlo.'), { status: 0 });
     }

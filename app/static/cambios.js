@@ -10,8 +10,9 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
-    id: '2026-12-viaje',
+    id: '2026-12-vuelta',
     items: [
+      'Si se corta la conexión, comprueba el envío desde el borrador.',
       'Vuelve al saldo desde Costo, Racha o Compras.',
       'En Gráficos, toca el puente para ver el billete de cada bloque.',
       'De noche, toca la estrella de Constancia para ver esa semana en el cielo.',

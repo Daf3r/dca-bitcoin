@@ -433,6 +433,15 @@ def _m_envios(conn: sqlite3.Connection) -> None:
         PRIMARY KEY(usuario_id, clave))""")
 
 
+def _m_consultas_envio(conn: sqlite3.Connection) -> None:
+    # 225 · La consulta es independiente del reintento. Al caducar este
+    # índice se conserva la protección contra duplicados de la versión 24.
+    conn.execute("""CREATE TABLE IF NOT EXISTS consultas_envio (
+        usuario_id INTEGER NOT NULL, consulta TEXT NOT NULL, traslado INTEGER NOT NULL CHECK (traslado IN (0, 1)),
+        fila_id INTEGER NOT NULL, vence_ts INTEGER NOT NULL, PRIMARY KEY(usuario_id, consulta))""")
+    conn.execute("CREATE INDEX IF NOT EXISTS consultas_envio_vence ON consultas_envio(vence_ts)")
+
+
 MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]], ...] = (
     (1, "tablas base (compras, precios, traslados, cuentas, avisos)", _m_tablas_base),
     (2, "columnas de compras (sats, anulación, txid, tipo, nota, extra) e índice de TXID", _m_columnas_compras),
@@ -458,6 +467,7 @@ MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]]
     (22, "traslados entre wallets (sentido entre_wallets, wallet_destino_id y su comisión)", _m_traslados_entre_wallets),
     (23, "compras.wallet_id (compras y ventas con su wallet)", _m_compras_wallet),
     (24, "envios (recuperar una anotación tras una desconexión)", _m_envios),
+    (25, "consultas_envio (confirmación de un alta sin repetirla)", _m_consultas_envio),
 )
 VERSION_ESQUEMA = MIGRACIONES_ESQUEMA[-1][0]
 
@@ -2179,11 +2189,43 @@ def listar() -> Response:
     return jsonify([fila(r) for r in rows])
 
 
+DURACION_RECIBO = 7 * 86400
+
+
+def _consulta_envio(codigo: str) -> str:
+    return hashlib.sha256(("consulta-envio:" + codigo).encode()).hexdigest()
+
+
+@app.get("/api/envios/estado")
+def estado_envio() -> Any:
+    """Un comprobante de esta cuenta. Una ausencia no descarta un envío en curso."""
+    if g.usuario["rol"] != "admin" or request.headers.get("X-Libro") != "1":
+        return jsonify(error="Consulta no permitida."), 403
+    codigo = request.headers.get("X-Recibo", "")
+    if not re.fullmatch(r"[a-f0-9]{32}", codigo):
+        return jsonify(error="Recibo inválido."), 400
+    # Una sola lectura también distingue una anulación posterior. Compras
+    # y traslados tienen contadores de filas independientes y pueden coincidir.
+    fila = db().execute("""
+        SELECT COALESCE(c.id, t.id) AS existe, COALESCE(c.anulada_ts, t.anulada_ts) AS anulada
+        FROM consultas_envio q
+        LEFT JOIN compras c ON q.traslado = 0 AND c.id = q.fila_id
+        LEFT JOIN traslados t ON q.traslado = 1 AND t.id = q.fila_id
+        WHERE q.usuario_id = ? AND q.consulta = ? AND q.vence_ts > ?
+    """, (g.usuario["id"], _consulta_envio(codigo), int(time.time()))).fetchone()
+    if not fila or fila["existe"] is None:
+        return jsonify(estado="sin-confirmar")
+    return jsonify(estado="anulado" if fila["anulada"] is not None else "confirmado")
+
+
 def _recuperar_envio(conn: sqlite3.Connection, cuerpo: Any, traslado: bool = False) -> Any:
     """Una misma intención de la misma cuenta. La reserva y el alta comparten transacción.
     Los clientes sin clave mantienen la API anterior. Una respuesta repetida no
     dispara otra vez avisos ni celebraciones. Se lee la fila vigente del libro."""
     clave = request.headers.get("Idempotency-Key")
+    codigo = request.headers.get("X-Recibo")
+    if codigo is not None and (not clave or not re.fullmatch(r"[a-f0-9]{32}", codigo) or clave == codigo):
+        return jsonify(error="Recibo inválido."), 400
     if clave is None:
         return None
     if not re.fullmatch(r"[a-f0-9]{32}", clave):
@@ -2194,6 +2236,11 @@ def _recuperar_envio(conn: sqlite3.Connection, cuerpo: Any, traslado: bool = Fal
     conn.execute("BEGIN IMMEDIATE")
     recibo = conn.execute("SELECT huella, fila_id FROM envios WHERE usuario_id = ? AND clave = ?", (usuario, clave)).fetchone()
     if not recibo:
+        if codigo:
+            consulta = _consulta_envio(codigo)
+            if conn.execute("SELECT 1 FROM consultas_envio WHERE usuario_id = ? AND consulta = ?", (usuario, consulta)).fetchone():
+                return jsonify(error="Este recibo ya se usó. Revisa Movimientos."), 409
+            g.consulta_envio = (usuario, consulta, int(traslado))
         g.envio = (usuario, clave, huella)
         return None
     if recibo["huella"] != huella:
@@ -2215,6 +2262,11 @@ def _recuperar_envio(conn: sqlite3.Connection, cuerpo: Any, traslado: bool = Fal
 def _guardar_envio(conn: sqlite3.Connection, identificador: int) -> None:
     if g.get("envio"):
         conn.execute("INSERT INTO envios(usuario_id, clave, huella, fila_id) VALUES (?,?,?,?)", (*g.envio, identificador))
+    if g.get("consulta_envio"):
+        ahora = int(time.time())
+        conn.execute("DELETE FROM consultas_envio WHERE vence_ts <= ?", (ahora,))
+        conn.execute("INSERT INTO consultas_envio(usuario_id, consulta, traslado, fila_id, vence_ts) VALUES (?,?,?,?,?)",
+                     (*g.consulta_envio, identificador, ahora + DURACION_RECIBO))
 
 
 @app.post("/api/compras")
