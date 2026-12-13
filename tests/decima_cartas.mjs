@@ -33,11 +33,15 @@ try {
         assert.equal(await d.locator('#cl-luces [aria-pressed=true]').count(),1);
       };
       await comprobar();
+      // La entrada del diálogo parte de opacidad cero. Medir el estado de lectura
+      // también cuando CAPTURAS está desactivado y foto() vuelve de inmediato.
+      await d.evaluate(el=>Promise.allSettled(el.getAnimations().map(a=>a.finished)));
+      assert.equal(await d.evaluate(el=>getComputedStyle(el).opacity),'1');
       await foto('fondos-'+width);
       await p.evaluate(axe.source);
       const errores=await p.evaluate(async()=>(await axe.run(document.querySelector('#d-cartas'),{
         runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']},resultTypes:['violations']
-      })).violations.map(v=>[v.id,v.nodes[0]?.target]));
+      })).violations.map(v=>[v.id,v.nodes[0]?.target,v.nodes[0]?.failureSummary]));
       assert.deepEqual(errores,[]);
       const nombres=new Set();
       if(width!==320)for(let i=0;i<6;i++){

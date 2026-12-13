@@ -10596,6 +10596,8 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
 #d-cartas[data-bolsillo] { width:min(47rem,calc(100vw - 24px)); }
 #d-cartas::backdrop { background:#020e19dc; backdrop-filter:none; }
 #d-cartas .dt-cab { flex-wrap:wrap; margin-bottom:14px; }
+#d-cartas .cerrar { color:var(--txt); background:var(--s2); }
+#d-cartas .cerrar:focus-visible { outline:2px solid var(--txt); outline-offset:2px; }
 #cl-cab { margin:0; font:620 1.4rem/1.1 var(--serif); }
 .cl-mesa { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); align-items:center; gap:clamp(15px,2vw,28px); }
 [data-bolsillo] .cl-mesa { grid-template-columns:minmax(0,.9fr) minmax(0,1fr); }
