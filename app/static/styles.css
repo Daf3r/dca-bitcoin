@@ -822,6 +822,15 @@ html[data-ganancia="color"] .f-var .ico { color: inherit; }
 .rep-const { position:relative; isolation:isolate; overflow:clip; container-type:inline-size; }
 .rep-const > h3 { position:relative; z-index:1; width:fit-content; }
 .const-cab { display:flex; position:relative; align-items:center; min-height:105px; }
+#const-postal {
+  position:absolute; display:grid; place-items:center; z-index:1;
+  top:0; right:1px;
+  width:44px; height:44px; padding:0; background:none; border:0; border-radius:50%; color:#fff8e9; cursor:pointer;
+}
+#const-postal svg { width:34px; height:34px; padding:7px; background:#08262ee0; border-radius:50%; }
+#const-postal:is(:focus-visible,:hover) svg { color:#132634; background:#ffbf74; }
+#const-postal:focus-visible { outline:2px solid #fff8e9; outline-offset:-5px; box-shadow:inset 0 0 0 6px #102538; }
+html:is([data-discreto],[data-tv]) #const-postal { display:none; }
 .const-cifra { position:relative; z-index:1; display:grid; gap:3px; width:51%; padding:5px 0 12px; }
 .const-cifra b { font:550 clamp(2.6rem,18cqi,4.35rem)/1 var(--serif); font-variant-numeric:tabular-nums; color:var(--naranja-txt); }
 .const-cifra b[data-larga] { font-size:clamp(1.85rem,13cqi,3.8rem); }
@@ -10695,6 +10704,7 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
 [data-bolsillo] .cl-mesa { grid-template-columns:minmax(0,.9fr) minmax(0,1fr); }
 #cl-arte { border-radius:15px; aspect-ratio:16/9; overflow:hidden; background:#102538; width:100%; margin:auto; }
 [data-bolsillo] #cl-arte { aspect-ratio:1/2; max-width:min(18rem,32dvh); }
+#d-cartas[data-mirador][data-bolsillo] #cl-arte { aspect-ratio:1; max-width:min(22rem,37dvh); }
 #cl-arte > svg { width:100%; height:100%; display:block; }
 #cl-arte svg svg { width:revert; height:revert; }
 #cl-arte .luna-sombra { fill:#aac6ff; opacity:.16; }
