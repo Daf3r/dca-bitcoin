@@ -9746,7 +9746,8 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 @media (max-height:520px) and (orientation:landscape) {
   #d-pauta .dp-barra { padding-block:2px; }
   #d-pauta #dh-objeto:not([hidden]) { grid-template-areas:"obra" "leer" "anios" "titulo"; grid-template-columns:minmax(0,1fr); padding:7px 11px; }
-  #d-pauta .dh-obra { padding:5px; margin-bottom:4px; }
+  /* Al girar, el margen ilustrado de la galería deja sitio a los controles de reproducción. */
+  #d-pauta #dh-objeto .dh-obra { padding:5px; margin-bottom:4px; }
   #d-pauta #dh-lienzo svg { max-height:51dvh; }
   #d-pauta .dh-controles { display:grid; grid-template-columns:minmax(0,1fr) minmax(260px,.8fr); align-items:center; column-gap:16px; }
   #d-pauta .dh-acciones,#d-pauta #dh-detalle { grid-column:1/-1; }
@@ -10098,6 +10099,15 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
   html[data-letra="muy-grande"] #dh-extremos:not([hidden]) { grid-template-columns:1fr; }
   html[data-letra="muy-grande"] #dh-extremos svg { display:none; }
   html[data-letra="muy-grande"] #dh-extremos button { padding-top:12px; }
+}
+@media (max-height:520px) and (orientation:landscape) {
+  #d-pauta #dh-extremos { grid-column:1/-1; margin-top:8px; }
+  #d-pauta #dh-extremos button {
+    grid-template-columns:minmax(0,32%) minmax(0,1fr); padding:6px;
+    align-content:center; align-items:center;
+  }
+  #d-pauta #dh-extremos svg { grid-row:1/3; margin:0; border-radius:8px; }
+  #d-pauta #dh-extremos :is(span,strong) { padding-inline:10px 3px; }
 }
 #dia-tiempo { display:none; }
 @container (min-width:30rem) {

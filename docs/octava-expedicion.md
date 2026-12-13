@@ -38,6 +38,7 @@ Estas cifras cuentan operaciones en un navegador de prueba. Faltan mediciones de
 En la entrada, el dibujo de montaña ya no importa las poses que solo se usan al abrir una bandera dentro del libro. El Diario conserva el punto de avance y el tamaño de la lámina mientras está plegado. El resto del dibujo se monta una sola vez al acercarse y se actualiza si cambian la altitud o el clima.
 
 - `node tests/octava_imprenta.mjs` cambia entre 900, 1100, 1440 y 1240 píxeles para comprobar la posición de las medallas y el foco. También recorre las tres piezas, las seis obras y los atajos a 320, 430 y 1240 píxeles. Usa los dos temas, el ajuste de letra muy grande y la opción sin animaciones. Con `CAPTURAS` guarda imágenes de la muestra.
+- `node tests/quinta_pauta.mjs` comprueba el atril ampliado en 873 × 430 y 667 × 375, con letra normal y muy grande. El margen de la ilustración se reduce al girar para dejar visibles las acciones de la nota. Las dos viñetas de fechas ocupan una fila propia debajo.
 - `node tests/septima_galeria.mjs` cubre los talleres, la salida con teclado, las banderas y el mismo día entre obras con libros de una compra y de miles.
 - `node tests/octava_desplazamiento.mjs`, `node tests/tercera_medidas.mjs` y `node tests/sexta_lector.mjs` comprueban las capas, el detalle local de tirones y el ciclo de la tabla.
 
