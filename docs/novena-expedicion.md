@@ -47,6 +47,20 @@ El tablón está entre el pueblo y el lago. Si no cabe, las estampas pasan a la 
 - `node tests/novena_orillas.mjs` y `WEBGL=1 node tests/novena_orillas.mjs` prueban giro, áreas de toque y composición en cinco encuadres. Chromium usó SwiftShader en la pasada con Pixi. La prueba también detectó y permitió corregir que las cifras giraran al redimensionar la pantalla.
 - En pantallas bajas se revisa desde la plaza. Al abrir por ese camino se debe cerrar tanto la lámina como la plaza al aplicar el cambio.
 
+#### Coste de Doomsday en fechas con muchos elementos
+
+La torre, el castillo y el portal comparten `orillas.svg` entre la montaña y la TV. El navegador lo pide con la versión de los archivos al activar la ambientación. Las seis agujas usan el mismo dibujo y los ocho pisos de la torre se agrupan por color. El andén se sigue ajustando a la vía. La órbita, las ventanas y los reflejos siguen animados.
+
+En el escenario de 1,000 compras, el primer dibujo superaba el límite de 1,100 elementos en Nochebuena. Con los archivos `275a5c6f6c19` se repitió el recorrido local con todos los efectos. El banco cuenta los elementos dentro de la montaña. La memoria del navegador, el consumo de batería y los fotogramas en un aparato real se miden por separado.
+
+| Pantalla | Antes a las 20 h | Ahora a las 20 h | Ahora con fuegos artificiales |
+| --- | ---: | ---: | ---: |
+| 1440 × 900 | 1,194 | 1,012 | 1,042 |
+| 1920 × 1080 | 1,201 | 1,019 | 1,057 |
+| 2560 × 1440 | 1,190 | 1,016 | 1,046 |
+
+Para repetir los seis casos en Bash, ejecuta `SOLO=Doomsday node tests/banco_rendimiento.mjs --rapido`. Las pruebas de las estampas y el Paseo verifican que el navegador dibuja las tres piezas. En una comprobación local del arte a tres escalas, las diferencias frente al dibujo anterior quedaron por debajo de 11 niveles por canal de color sobre 255.
+
 ### 180 · Un diploma para compartir
 
 En Historia, abre **Certificado de altitud** y pulsa **Preparar impresión**. El papel se genera sin nombre personal, montaña personalizada, saldo, racha ni recuento de compras. También cambian el lacre, el marco y el rosetón para que sus trazos no revelen el progreso. El título del PDF solo identifica el documento. El lector puede incluir las cifras. Quien administra el libro también puede incluir nombres.

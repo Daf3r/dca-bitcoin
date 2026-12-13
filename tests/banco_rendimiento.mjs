@@ -216,6 +216,8 @@ const CASOS = [
 /** (Campamento 39, idea 131) Las pantallas anchas (escritorio 1440×900 y tele 2560×1440): solo los nodos, frente a `TOPES_ANCHO`. */
 const ANCHOS = [[1440, 900], [1920, 1080], [2560, 1440]].flatMap(([w, h]) => [
   { caso: `Nochebuena ${w}`, dia: '2026-12-24', hora: 21, w, h },
+  { caso: `Doomsday en Nochebuena ${w}`, dia: '2026-12-24', hora: 20, w, h, incursion: true },
+  { caso: `Doomsday con cohetes ${w}`, dia: '2026-12-24', hora: 23.92, w, h, incursion: true },
   { caso: `31 dic ${w}`, dia: '2026-12-31', hora: 23.92, w, h },
   // (42) los farolitos del 14 de septiembre y las velitas del 2 de noviembre, de noche
   { caso: `14 sept ${w}`, dia: '2026-09-14', hora: 19, w, h },
@@ -432,8 +434,11 @@ try {
     if (t.ambientales !== (fiesta ? 0 : ambientalesDeclarados(dia, hora))) fallos.push(`${nombre}: se mueven ${t.ambientales} ambientales y el mapa del día declara ${ambientalesDeclarados(dia, hora)}`);
     if (total > PRESUPUESTO.total) fallos.push(`${nombre}: ${total} animaciones a la vista > ${PRESUPUESTO.total}`);
   }
-  for (const { caso: nombre, dia, hora, w, h, animo } of ANCHOS.filter(elegido)) {
-    const { ctx, p } = await abrir(navegador, srv, dia, hora, 'esenciales', [w, h], false, animo);
+  for (const { caso: nombre, dia, hora, w, h, animo, incursion } of ANCHOS.filter(elegido)) {
+    const ls = incursion ? { 'libro.incursion': '1' } : {};
+    const { ctx, p } = await abrir(navegador, srv, dia, hora, incursion ? 'todos' : 'esenciales', [w, h], false, animo, ls);
+    if (incursion) await p.waitForFunction(() => ['.in-castillo', '.in-torre', '.in-cosmos'].every(sel =>
+      document.querySelector('#montana ' + sel + ' use')?.getBBox().width > 100));
     const n = await medir(p);
     await ctx.close();
     filas.push({ caso: nombre, escena: n.escena, valle: n.valle, osos: n.osos, animaciones: {}, total: 0, ancho: true });

@@ -9,7 +9,8 @@ try {
     const {p,abrir,cerrar,foto} = await pagina(b,s.url,{width, height:width===320?640:860,
       tema:width===430?'claro':'oscuro', muestra:true, dia:'2026-12-12',
       efectos:width===320?'ninguno':'todos', config:width===320?{letra:'muy-grande'}:{}});
-    const cargas = [];
+    const cargas = [], orillas = [];
+    p.on('request',r=>{ if (new URL(r.url()).pathname==='/orillas.svg') orillas.push(r.url()); });
     p.on('request',r=>{ if (/(latveria|observatorio-polar)\.webp/.test(r.url())) cargas.push(r.url()); });
     await abrir();
     const medirValle=()=>p.evaluate(()=>{
@@ -33,8 +34,13 @@ try {
       });
       assert.ok(libre,'toques independientes');
       await tablero.click();
+      assert.deepEqual(orillas,[], 'el valle habitual y las estampas no descargan los edificios');
       await p.click('#retratos-incursion');
       await p.waitForSelector('#montana[data-incursion] .in-castillo');
+      await p.waitForFunction(()=>['.in-castillo','.in-torre','.in-cosmos'].every(sel=>
+        document.querySelector('#montana '+sel+' use')?.getBBox().width>100));
+      assert.equal(orillas.length,1,'el cielo y las dos orillas comparten una sola descarga');
+      assert.match(orillas[0],/\/orillas\.svg\?v=[a-f0-9]{12}$/);
       assert.equal(await p.locator('#montana .in-torre').count(),1);
       assert.deepEqual(await medirValle(),antes);
       await foto('incursion-'+width);
