@@ -1,10 +1,12 @@
-import { aFecha, caminoParaLeer, semanasDetalle, caidaGrande, entero, satsCorto, equilibrio, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, nombreHitoMeses, nombreWallet, pct, reposicion, textoMeses, tocaComprar, trasladosEfectivos, revisarUbicacion, ubicacionSats, usd, usd0, usdSigno } from './lib.js';
+import { aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, entero, satsCorto, equilibrio, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, nombreHitoMeses, nombreWallet, pct, reposicion, textoMeses, tocaComprar, trasladosEfectivos, revisarUbicacion, ubicacionSats, usd, usd0, usdSigno } from './lib.js';
 import { pintarAnillo } from './anillo.js';
 import { dual, pegado, pegarHtml } from './cifras.js';
 import { $, R, S, esAdmin, vozLibro } from './estado.js';
 import { abrirComprobante } from './comprobante.js';
 import { abrirHoja } from './hoja.js';
 import { plazo } from './pintar.js';
+import { verComprasEntre } from './lista.js';
+import { irAPestana } from './pestanas.js';
 import { abrirRuta } from './ruta.js';
 
 // --------------------------------------------------------------- reportes
@@ -50,16 +52,21 @@ export function pintarReportes() {
   const anios = $('anios');
   // Una actualización del precio no cierra un año que se está leyendo.
   const abiertos = new Set([...anios.querySelectorAll('details[open]')].map(d=>d.dataset.anio));
+  const mesActivo = anios.contains(document.activeElement) && document.activeElement.dataset.periodo;
   const foco = anios.contains(document.activeElement) && document.activeElement.closest('details')?.dataset.anio;
   anios.innerHTML = [...R.anios].reverse().map(a => {
-    const importes = a.meses.map((v,i)=>`<div><dt>${MESES[i]}</dt><dd>${v?usd(v):'—'}</dd></div>`).join('');
+    const importes = a.meses.map((v,i)=>{
+      const mes = `${a.anio}-${String(i+1).padStart(2,'0')}`;
+      const ir = v ? `<button type="button" data-periodo="${mes}" aria-label="Ver compras de ${MESES[i]} de ${a.anio} por ${usd(v)}">${usd(v)}</button>` : '—';
+      return `<div><dt>${MESES[i]}</dt><dd>${ir}</dd></div>`;
+    }).join('');
     return `<div class="anio"><b class="an-y">${a.anio}</b><div class="an-barras" aria-hidden="true">` +
       a.meses.map((v,i)=>`<i class="${v?'':'vacio'}" data-h="${v / maxMes}" data-mes="${MESES[i][0]}" title="${MESES[i]} · ${usd(v)}"></i>`).join('') +
       `</div><details data-anio="${a.anio}"${abiertos.has(String(a.anio))?' open':''}>
         <summary><span class="sr">Detalle mensual de ${a.anio}. </span><b>+${satsCorto(a.sats)}</b><span>${usd0(a.usd)} · ${a.n} ${a.n===1?'compra':'compras'}</span></summary>
         <dl aria-label="Dólares invertidos por mes">${importes}</dl></details></div>`;
   }).join('');
-  if (foco) anios.querySelector(`details[data-anio="${foco}"] summary`)?.focus({preventScroll:true});
+  if (foco) (mesActivo && anios.querySelector(`[data-periodo="${mesActivo}"]`) || anios.querySelector(`details[data-anio="${foco}"] summary`))?.focus({preventScroll:true});
   $('anios').querySelectorAll('[data-h]').forEach((i) => { i.style.height = `${Math.max(Number(i.dataset.h) * 100, 6)}%`; });
 
   // Ventana de 52 semanas desde la primera compra si es más reciente: sin huellas vacías antes de empezar.
@@ -125,6 +132,7 @@ function marcarSemana(i, anunciar) {
   for (const h of hijos) h.classList.remove('sel');
   semSel = i;
   const det = $('sem-det');
+  $('sem-abrir').hidden = !detalleSemanas[i]?.compras.length;
   det.setAttribute('aria-live', anunciar ? 'polite' : 'off');
   if (i == null || !detalleSemanas[i] || !hijos[i]) { semSel = null; det.textContent = 'Toca una semana para ver sus compras.'; return; }
   hijos[i].classList.add('sel');
@@ -148,14 +156,63 @@ $('semanas').addEventListener('keydown', (e) => {
   marcarSemana(Math.max(0, Math.min(ult, sig)), true);
 });
 
+// 202 y 207 · Visitar los movimientos con los mismos filtros temporales
+// que usa Historia. Guardamos el selector porque el precio puede redibujar el año.
+let visitaPeriodo;
+const volverPeriodo = $('periodo-volver');
+function terminarPeriodo() {
+  const v = visitaPeriodo;
+  visitaPeriodo = null;
+  volverPeriodo.hidden = true;
+  v?.restaurar();
+  return v;
+}
+function abrirPeriodo({desde,hasta}, mes) {
+  document.dispatchEvent(new Event('libro:otro-periodo'));
+  const v = { mes, usuario:S.usuario, rol:S.rol, y:scrollY, restaurar:verComprasEntre(desde,hasta) };
+  visitaPeriodo = v;
+  volverPeriodo.textContent = mes ? '← Volver a Gráficos' : '← Volver a Constancia';
+  volverPeriodo.hidden = false;
+  irAPestana('movimientos',{desplazar:false});
+  requestAnimationFrame(()=>{
+    if (visitaPeriodo !== v) return;
+    volverPeriodo.scrollIntoView({block:'center',behavior:'instant'});
+    volverPeriodo.focus({preventScroll:true});
+  });
+}
+document.addEventListener('libro:otro-periodo', terminarPeriodo);
+document.addEventListener('libro:pestana', e=>{
+  if(e.detail.pestana !== 'movimientos' && visitaPeriodo) terminarPeriodo();
+});
+volverPeriodo.addEventListener('click',()=>{
+  const v=terminarPeriodo();
+  if (!v || v.usuario!==S.usuario || v.rol!==S.rol) return;
+  irAPestana(v.mes?'graficos':'resumen',{desplazar:false});
+  requestAnimationFrame(()=>{
+    const destino=v.mes ? $('anios').querySelector(`[data-periodo="${v.mes}"]`) ?? $('anios').querySelector('summary')
+      : $('sem-abrir').hidden ? $('semanas') : $('sem-abrir');
+    const anio=destino?.closest('details');
+    if (anio) anio.open=true;
+    scrollTo({top:v.y,behavior:'instant'});
+    destino?.focus({preventScroll:true});
+  });
+});
+$('sem-abrir').addEventListener('click',()=>{
+  const s=detalleSemanas[semSel];
+  if (s?.compras.length) abrirPeriodo(s,null);
+});
+$('anios').addEventListener('click',e=>{
+  const mes=e.target.closest('button[data-periodo]')?.dataset.periodo;
+  if (mes) abrirPeriodo(fechasDeMes(mes),mes);
+});
+
 // ------------------------------------------------------------- te toca comprar
 function textoToca(t) {
   const conRacha = t.racha >= 2;
-  if (t.estado === 'hecho') return R.paso === 2 ? `Al día: ya compraste esta semana. La próxima, antes del ${domingo(t.vence)}.` : 'Al día: ya compraste esta semana.';
-  if (t.estado === 'aldia') return `Vas al día. Tu próxima compra, antes del ${domingo(t.vence)}, mantiene la racha.`;
-  if (t.estado === 'toca') return `Te toca comprar esta semana${conRacha ? ` (hasta el ${domingo(0)}) para mantener tu racha de ${rachaTxt(t.racha)}` : ''}.`;
-  if (t.estado === 'ultimo') return `Hoy es el último día${conRacha ? ` para mantener tu racha de ${rachaTxt(t.racha)}` : ' para comprar esta semana'}.`;
-  return 'Tu racha se reinició. Tu próxima compra empieza una nueva.';
+  if (t.estado === 'hecho' || t.estado === 'aldia') return R.racha ? `Al día · ${rachaTxt(R.racha)}` : 'Al día';
+  if (t.estado === 'toca') return conRacha ? `Hasta el ${domingo(0)} para mantener ${rachaTxt(t.racha)}` : 'Semana pendiente';
+  if (t.estado === 'ultimo') return conRacha ? `Último día para mantener ${rachaTxt(t.racha)}` : 'La semana termina hoy';
+  return 'La próxima compra inicia una racha';
 }
 /** Recordatorio según tu ritmo; solo lo ve el admin (los lectores no compran). */
 export function pintarToca() {
@@ -164,6 +221,9 @@ export function pintarToca() {
   if (!t) return;
   $('toca').dataset.estado = t.estado;
   pegado($('toca-txt'), textoToca(t));
+  const ultima = R.items.findLast(c=>c.tipo !== 'venta');
+  const proxima = ['hecho','aldia'].includes(t.estado) ? ` · Plazo hasta el ${domingo(t.vence)}` : '';
+  $('toca-ultima').textContent = ultima ? `Última compra · ${diaCorto(ultima.fecha)}${proxima}` : '';
 }
 
 // ------------------------------------------------------ dónde están tus sats

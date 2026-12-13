@@ -6,7 +6,7 @@
 // queda el estado final: los vecinos del turno de ahora y, si toca, el farol del hito hasta la medianoche.
 import { guionFiesta, palmasFiesta } from './lib.js';
 import { nivelEfectos } from './movimiento.js';
-import { farolitos, ondasCampana, palma } from './arte-fiesta.js';
+import { eclipsePlaza, farolitos, ondasCampana, palma } from './arte-fiesta.js';
 import { gestoCumbre, marcarFiesta, ponerFarolHito, sitiosFiesta, vecinosFiesta } from './montana.js';
 import { ocuparEscena } from './pintar.js';
 import { callarCampana } from './red.js';
@@ -86,6 +86,12 @@ export function fiestaDelHito({ escala, conTu = false, tv = false }) {
             s.style.animationDuration = `${p.dura}ms`;
           }
         } else if (p.que === 'cohetes') {
+          if (escala === 'halving' && nivelEfectos() === 'todos') {
+            const margen = 64;
+            const x = Math.max(margen, Math.min(sit.W - margen, sit.plaza.x));
+            const y = sit.plaza.alto - 58 * Math.min(2, sit.k);
+            if (y > techoDe(sit.host, sit.techo) + margen) pon('fiesta-eclipse', eclipsePlaza(x, y, sit.k), 3800);
+          }
           const lista = palmasFiesta({ W: sit.W, H: sit.H, n: p.n ?? 1, tu: sit.tu, cumbre: sit.cumbre, techo: techoDe(sit.host, sit.techo), k: sit.k * 0.35, tv }); // (la escala de los cohetes: la de la plaza, en su ancho)
           lista.forEach((q, i) => { const s = pon(`fiesta-palma fi-p${i}`, palma(q.x, q.y, q.r, q.c), 2600 + i * 500); s.style.animationDelay = `${i * 500}ms`; });
         } else if (p.que === 'cumbre') {

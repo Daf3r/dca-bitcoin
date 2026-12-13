@@ -84,6 +84,56 @@ function panaderia(turno) {
   </g>`;
 }
 
+// 209 · Los cordeles cuelgan de la torre y del alero de la plaza.
+// En la lluvia se refugian las aves. Las luces quedan bajo los tejados.
+function ambientePlaza(lluvia) {
+  const noche = document.documentElement.dataset.cielo === 'noche';
+  const faroles = repetir(8,i=>{
+    const x=9+i*13,y=61+Math.round(9*Math.sin(i*.42));
+    return `<path transform="translate(${x} ${y})" d="M-3 0h6l1 5-4 3-4-3Z" fill="${['#ff754f','#ffd356','#42af99'][i%3]}"/>`;
+  });
+  return `<g class="pu-tendido">
+    <path fill="none" stroke="#674143" stroke-width="1.6" d="M-6 57Q57 82 124 57M278 101Q340 127 404 101"/>
+    <g class="pu-banderines">${faroles}</g>
+    <path stroke="#ffe09c" stroke-linecap="round" stroke-width="3.5" d="${repetir(9,i=>`M${289+i*13} ${107+Math.round(8*Math.sin(i*Math.PI/8))}v1`)}"/>
+    <g class="pu-guirnalda">
+      <path stroke="#ffad39" stroke-linecap="round" stroke-width="12" opacity=".38" d="${repetir(8,i=>`M${9+i*13} ${65+Math.round(9*Math.sin(i*.42))}v1`)}"/>
+      <path stroke="#fffbb6" stroke-linecap="round" stroke-width="4" d="${repetir(8,i=>`M${9+i*13} ${64+Math.round(9*Math.sin(i*.42))}v1`)}"/>
+      <path fill="#ffc044" opacity=".18" d="M289 106l-29 72q74 11 145-3l-22-70Z"/>
+      <path fill="#ffb844" d="M169 141v-19a13 13 0 0 1 26 0v19Z"/>
+      <path fill="#fff9ab" d="M175 141v-18a7 7 0 1 1 14 0v18Z"/>
+      <path fill="none" stroke="#ffbd54" stroke-width="4" opacity=".62" d="M118 55h32M115 81h38M158 86l23-23 24 23"/>
+    </g>
+    <g transform="translate(134 67)">
+      <circle r="14" fill="#fbbc43" opacity=".27"/>
+      <circle r="14" fill="none" stroke="#fff8d5" stroke-width="1.35" stroke-dasharray="2 3"/>
+      <path fill="#fff3b3" d="M11-16l1.5 4 4 1.5-4 1.5L11-5 9-9l-4-1.5 4-1.5Z"/>
+    </g>
+    ${lluvia ? '' : noche ? `<path class="pu-chispas" fill="#ffe99c" d="${repetir(13,i=>`M${210+(i*71)%161} ${92+(i*17)%74}l1-2 1 2-1 2Z`)}"/>` : `<g class="pu-golondrinas" fill="#17414e"><path d="M14 21q5-2 9 2 3-6 10-6-7 4-9 10-4-5-10-6ZM37 30q4-1 7 2 3-5 8-4-5 2-7 7-3-4-8-5ZM53 13q5-1 7 2 4-5 9-4-6 2-8 8-3-4-8-6Z"/></g>`}
+  </g>`;
+}
+
+function aguaPlaza() {
+  return `<g>
+    <path fill="#814f3b" d="M34 161q11 15 74 16 60 0 71-16v7q-4 17-70 19-68 1-75-18Z"/>
+    <path fill="#cb8551" d="M34 162q12 14 74 15 49 0 70-13v5q-12 12-71 13-56 0-73-14Z"/>
+    <path fill="#ffdf9b" d="${repetir(14,i=>`M${41+10*i} ${172+Math.round(9*Math.sin(i*Math.PI/13))}l1.6-2 2 2-2 2Z`)}"/>
+    <ellipse cx="107" cy="162" rx="74" ry="16" fill="#ffe1a0"/>
+    <ellipse cx="107" cy="162" rx="66" ry="12" fill="#227584"/>
+    <ellipse cx="107" cy="164" rx="64" ry="10" fill="#36b4b2"/>
+    <path class="pu-ondas" fill="none" stroke="#a9f8e2" stroke-linecap="round" stroke-width="1.5"
+      d="M47 164q12-4 30-1m-19 3q11 2 21 0m40-9q19-2 34 2m-13 4q13 2 25-1m-74 8q13 2 24 0"/>
+    <g transform="translate(137 165)"><g class="pu-barquito">
+      <ellipse cx="0" cy="1" rx="11" ry="1.5" fill="#166976"/>
+      <path d="M-11-4h22l-6 5H-6Z" fill="#ff663e"/>
+      <path d="M-11-4H1L-5 0Z" fill="#ffbb60"/>
+      <path d="M-1-5v-14L-9-5Z" fill="#fff5ce"/>
+      <path d="M1-5v-11l7 11Z" fill="#ffcc58"/>
+      <path fill="#f44b42" d="M0-19l7 1-7 3Z"/>
+    </g></g>
+  </g>`;
+}
+
 function plaza(turno) {
   const lluvia = document.documentElement.matches('[data-lluvia][data-tarde]');
   return `<g class="pu-edificios">
@@ -105,8 +155,8 @@ function plaza(turno) {
     <path fill="#cb5431" d="M273 100L303 79H381L405 100Z"/>
     <path fill="#ffb265" d="M275 99H400V103H275Z"/>
     </g>
-    <path fill="#695554" d="M34 161Q20 187 110 187Q188 187 179 161Z"/>
-    <ellipse cx="107" cy="162" rx="74" ry="16" fill="#ffe1a0"/><ellipse cx="107" cy="162" rx="66" ry="12" fill="#318f97"/>
+    ${ambientePlaza(lluvia)}
+    ${aguaPlaza()}
     <path fill="#98583c" d="M89 163L101 146V127L83 119H130L112 128V147L124 163Z"/>
     <path fill="#f6c176" d="M96 159L103 146V128H110V146L116 159ZM80 117H132V122H80Z"/>
     <g class="pu-fuente" fill="none" stroke="#bcfffa" stroke-width="3" stroke-linecap="round">

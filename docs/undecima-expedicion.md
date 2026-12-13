@@ -1,0 +1,48 @@
+# Undécima expedición · Del sendero al libro
+
+Continuación de la [décima expedición](decima-expedicion.md). La revisión se hizo con compras inventadas, un servidor desechable y sesiones de administración y lectura. La única escritura en GitHub se dirige a las ramas de la expedición. La decisión de integrar y desplegar queda aparte.
+
+## Recorrido
+
+| Campamento | Entrega | Cómo comprobarlo |
+| --- | --- | --- |
+| 201 · Meta junto al saldo | El espacio bajo el saldo indica cuánto queda para la etapa. Abre el detalle sin ocultar más paisaje. La lectura familiar conserva la atribución del libro. | En la muestra faltan 38,231 sats. Al pulsar se abre Progreso y el foco pasa a Ritmo. |
+| 202 · Semana | La última compra acompaña al próximo plazo. Desde Constancia se llega a los movimientos de la semana. El aviso de efemérides se retira al dejar atrás la montaña. | Probar la vuelta con teclado y el aviso de una acción que se puede deshacer. Solo la efeméride depende de la visibilidad. |
+| 203 · Sats y dólares | Los dos importes abren la ficha. El precio, TXID y otros detalles siguen disponibles. El resumen sobre Guardar muestra lo que va a cambiar. | En 390 × 852 el campo de sats pasó de unos 304 a 179 px desde el borde superior con el libro de muestra. En traslados se ven origen, destino y comisión. |
+| 204 · Fecha y precisión | Repetir convierte los dólares al precio de la fecha elegida y marca los sats como estimación. El usuario puede corregirlos. | Elegir Ayer, repetir y revisar la fecha. Comprobar el aviso antes de aceptar una estimación y los centavos al escribir la cifra real. |
+| 205 · Borradores | Compra, venta y traslado conservan sus datos por separado. Se mantiene la lectura del formato anterior, con caducidad individual de siete días. El nombre de una wallet nueva solo se conserva con la hoja abierta. | Alternar las tres fichas, volver a abrir y descartar una. Probar una respuesta atrasada y una confirmación perdida. |
+| 206 · Rótulos y nieve | Comparación de dos formas de medir los rótulos. Se conserva el dibujo actual del valle. | Véase el experimento de geometría. |
+| 207 · Del mes a las compras | Un mes con compras enlaza a la lista filtrada. Volver recupera posición, foco, año y rango. Los meses sin compras quedan sin enlace. | Abrir un mes con teclado, verificar ambos límites y volver. Incluye rol lector y letra muy grande. |
+| 208 · Halving | Un medallón partido y los faroles acompañan la reducción a la mitad. En Gráficos, el cambio de subsidio se calcula a partir de la altura. | Vista previa desde Estado del sistema, salida con Escape y comprobación de 3.125 → 1.5625 BTC por bloque para el siguiente halving de la muestra. |
+| 209 · Plaza de la ceiba | Luces en la torre, guirnaldas, barquito en la fuente y movimiento según la hora y la lluvia. La elección se conserva durante el paseo. | Probar de día, al anochecer, con teclado y sin animación. Al salir se retiran los controles y la escena. |
+
+## Una corrección que desaparecía al volver al comprobante
+
+Una actualización iniciada antes de editar podía devolver la versión anterior cuando el servidor ya había confirmado la nueva. Ahora la lectura comprueba que siguen vigentes el usuario, su rol y las colecciones con las que comenzó. La próxima sincronización vuelve a pedir el libro. La prueba retiene la lectura antigua hasta guardar una corrección de $25.13 y verifica el comprobante al liberarla.
+
+También se simula una compra aceptada por el servidor cuya respuesta se pierde. Reintentar en la misma hoja reutiliza la clave del primer envío y deja una sola compra. Cerrar la hoja termina esa intención. Las claves permanecen solo en memoria.
+
+## Experimento de geometría
+
+En Chromium local se alternaron dos aperturas por variante y tamaño. El navegador de la prueba inyecta un mapa de cajas de texto por dibujo. Se comparan los rótulos, sus fondos, las banderas, la placa y los osos. La prueba mide el tiempo acumulado al etiquetar en milisegundos, con los efectos desactivados para comparar la posición final.
+
+| Ancho | Inicio actual | Inicio con mapa | Giro actual | Giro con mapa |
+| --- | ---: | ---: | ---: | ---: |
+| 412 px | 122,55 | 82,60 | 389,20 | 424,70 |
+| 320 px y letra muy grande | 122,90 | 79,95 | 432,30 | 349,20 |
+
+En la apertura se pasó de 14 a 12 lecturas y en el giro de 32 a 28. La primera lectura costó 72,40 y 57,55 ms en el dibujo actual. La búsqueda de sitio para los osos costó 67,40 y 91 ms. Las muestras son pequeñas y la carga del entorno varía. La diferencia al girar no es consistente. El experimento queda en las pruebas. No se ha reducido la calidad de la escena ni se atribuyen estas cifras a un dispositivo físico.
+
+## Reproducción
+
+Con las dependencias de pruebas y Chromium instalados, desde la raíz del repositorio.
+
+```sh
+node tests/undecima_periodos.mjs
+node tests/undecima_hoja.mjs
+node tests/undecima_confirmacion.mjs
+node tests/undecima_plaza.mjs
+RONDAS=2 node tests/diagnostico_undecima.mjs
+```
+
+`CAPTURAS` permite indicar un directorio privado para inspeccionar las pantallas del libro de muestra. La comparación de tiempos es manual. Las pruebas funcionales se ejecutan en la integración continua. Los resultados que requieren equipos reales siguen en [el registro de los campamentos 117, 145, 149, 151 y 152](pruebas-aparatos.md).

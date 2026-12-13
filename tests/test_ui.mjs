@@ -421,7 +421,8 @@ try {
           const cur = (await p.innerText('#curiosas')).replace(/\s+/g, ' ');
           ok(cur.includes(`${dias.toLocaleString('en-US')} días desde tu primera compra`) && /Tu saldo suma en promedio [\d,]+ sats por día/.test(cur), `cifras curiosas: «${cur.slice(0, 80)}»`);
           const prox = (await p.textContent('#prox')).trim();
-          ok(/^Última compra: (hoy|ayer|hace \d+ días)( · próxima(, en \d+ días|: (hoy|mañana) es el último día))?$/.test(prox), `línea de próxima compra: «${prox}»`);
+          ok(/^Falta(n)? [\d,]+ sats? para /.test(prox), `distancia a la próxima etapa: «${prox}»`);
+          ok((await p.textContent('#toca-ultima')).startsWith('Última compra'), 'última compra junto a la constancia');
           const altoProx = await p.evaluate(() => document.getElementById('prox').getBoundingClientRect().height);
           ok(altoProx < 26, `la línea de próxima compra cabe en una línea (${altoProx.toFixed(0)} px)`);
           const an = await p.evaluate(() => ({ n: document.getElementById('const-n').textContent, de: document.getElementById('const-de').textContent, label: document.getElementById('const-anillo').getAttribute('aria-label') }));
@@ -4089,7 +4090,7 @@ try {
         const a = await ent(s17, ADMIN, { viewport: { width: 390, height: 844 }, ...fijo });
         const v = await voz(a.p);
         eq([v.saldo, v.punto, v.marca, v.medallas], ['Tu saldo', 'Tú', 'yo', 'Tus medallas'], '17·2 dueño: «Tu saldo» y «Tú», como siempre');
-        ok(v.prox.startsWith('Última compra') && v.desc.startsWith('Estás a ') && v.ayuda.startsWith('Tu saldo.'), '17·2 dueño: sus textos no cambian');
+        ok(v.prox.startsWith('Falta') && v.desc.startsWith('Estás a ') && v.ayuda.startsWith('Tu saldo.'), '17·2 dueño: sus textos no cambian');
         await a.ctx.close();
       }
     } finally {
@@ -4382,8 +4383,9 @@ try {
         await p.click('#h-dia [data-dia="ayer"]'); await p.waitForTimeout(300);
         h = await hoja();
         ok(/^1 BTC a \$[\d,]+ \(cierre del \d+ [a-z]+\)$/.test(h.pie ?? '') && !h.lineas.some((x) => x.startsWith('hc-precio')), `18·respuesta: con otro día, el precio usado queda a la vista («${h.pie}»)`);
-        // Venta: una respuesta y el precio; nada plegado.
-        await p.click('#h-tipo button[data-tipo="venta"]'); await p.waitForTimeout(300);
+        // La venta empieza vacía. Escribimos el importe de la salida.
+        await p.click('#h-tipo button[data-tipo="venta"]');
+        await p.fill('#h-sats','12345'); await p.waitForTimeout(300);
         h = await hoja();
         ok(/^≈ \$[\d,.]+ por la venta · quedas en [\d,]+ sats$/.test(h.uno) && !h.mas && /^1 BTC a /.test(h.pie ?? ''), `18·respuesta: una venta dice lo que queda y su precio («${h.uno}»)`);
         await p.click('#h-tipo button[data-tipo="compra"]'); await p.waitForTimeout(200); // el borrador recuerda el tipo: se deja en compra
@@ -4594,7 +4596,7 @@ try {
       const campo = await p.evaluate(() => { const i = document.getElementById('h-precio'); const r = i.getBoundingClientRect(); return { modo: i.inputMode, alto: Math.round(r.height), etiqueta: i.labels[0]?.innerText.replace(/\s+/g, ' ').trim(), ayuda: i.getAttribute('aria-describedby') }; });
       ok(await p.locator('#h-precio').isVisible() && campo.modo === 'decimal' && campo.alto >= 47.5 && campo.etiqueta === 'Precio de BTC al que compraste' && campo.ayuda === 'h-dinero-ay', `precio: el campo está en «Más detalles», con su rótulo, teclado decimal y 48 px (${JSON.stringify(campo)})`);
       let h = await campos(p);
-      ok(h.resumen === 'Más detalles (todo opcional): dólares o precio, TXID y compra extra' && h.ay === 'Escribe uno y el otro se calcula. Vacíos: el precio de ese día.' && h.usd === '' && h.precio === '' && /^≈ \$/.test(h.uno), `precio: vacíos, como siempre: se estima con el precio del día («${h.uno}»)`);
+      ok(h.resumen === 'Más detalles (todo opcional): precio, TXID y compra extra' && h.ay === 'Escribe uno y el otro se calcula. Vacíos: el precio de ese día.' && h.usd === '' && h.precio === '' && /^≈ \$/.test(h.uno), `precio: vacíos, como siempre: se estima con el precio del día («${h.uno}»)`);
       // ---- Escribir el precio (con «$» y coma de miles, tecla por tecla) calcula los dólares
       await p.click('#h-precio'); await p.keyboard.type('$62,500'); await p.waitForTimeout(200);
       h = await campos(p);
@@ -4652,13 +4654,13 @@ try {
       const intacto = p.waitForRequest((r) => r.url().endsWith(`/api/compras/${nueva.id}`) && r.method() === 'PUT');
       await p.click('#guardar');
       eq(JSON.parse((await intacto).postData()).monto, 48.325, 'precio: guardar sin tocarlo manda el monto de siempre (no se pierde nada)');
-      await p.waitForTimeout(1500);
+      await p.waitForSelector('#hoja', { state: 'hidden' });
       // ---- Corregir el precio: escribir encima del calculado lo reemplaza y recalcula los dólares
       await comp(nueva.id); await p.click('#cp-editar'); await p.waitForTimeout(500);
       await p.click('#h-precio'); await p.keyboard.type('61000'); await p.waitForTimeout(200);
       h = await campos(p);
       eq([h.precio, h.usd, h.dUsd, h.ay], ['61000', '47.17', '1', 'Los dólares salen del precio que escribiste.'], 'precio: corregir el precio de una compra recalcula sus dólares');
-      await p.click('#guardar'); await p.waitForTimeout(1500);
+      await p.click('#guardar'); await p.waitForSelector('#hoja', { state: 'hidden' });
       const corregida = (await datos(p, '/api/compras')).find((c) => c.id === nueva.id);
       ok(Math.abs(corregida.precio - 61000) < 1e-6 && corregida.monto === 47.1652, `precio: la compra queda con $61,000 (${corregida.precio}, ${corregida.monto})`);
       cp = await comp(nueva.id);
@@ -4698,8 +4700,9 @@ try {
       await p.fill('#h-precio', String(Math.round((mediana * 1e8) / 30000))); await p.waitForTimeout(150);
       // ---- En una venta el rótulo dice «al que vendiste»; en un traslado no hay precio
       await p.click('#h-tipo button[data-tipo="venta"]'); await p.waitForTimeout(200);
+      await p.fill('#h-sats','30000');
       h = await campos(p);
-      ok(h.tPrecio === 'Precio de BTC al que vendiste' && h.resumen === 'Más detalles (todo opcional): dólares o precio y TXID' && /por la venta/.test(h.uno), `precio: en una venta, «al que vendiste» («${h.uno}»)`);
+      ok(h.tPrecio === 'Precio de BTC al que vendiste' && h.resumen === 'Más detalles (todo opcional): precio y TXID' && /por la venta/.test(h.uno), `precio: en una venta, «al que vendiste» («${h.uno}»)`);
       await p.click('#h-tipo button[data-tipo="traslado"]'); await p.waitForTimeout(200);
       ok(!(await p.locator('#h-precio').isVisible()) && !(await p.locator('#h-usd').isVisible()), 'precio: un traslado no lleva dólares ni precio');
       await p.click('#h-tipo button[data-tipo="compra"]'); await p.waitForTimeout(200);
@@ -9480,7 +9483,7 @@ try {
               palabras: vis.reduce((n, e) => n + e.innerText.split(/\s+/).filter(Boolean).length, 0),
             };
           });
-          ok(h.resumen === 'Más detalles (todo opcional): dólares o precio, TXID y compra extra' && h.opc === 0, `63·305 «(opcional)» se dice una vez, en el plegado (${h.resumen})`);
+          ok(h.resumen === 'Más detalles (todo opcional): precio, TXID y compra extra' && h.opc === 0, `63·305 «(opcional)» se dice una vez, en el plegado (${h.resumen})`);
           // (Método de compra) Una ayuda más, la del método elegido: un renglón y como mucho 8 palabras.
           ok(h.renglones.length === 6 && h.renglones.every((x) => x <= 2) && h.renglones.reduce((x, y) => x + y) <= 8 && h.palabras <= 68, `63·305 a 390 px, las ayudas son ${h.palabras} palabras (antes 88) en ${h.renglones.reduce((x, y) => x + y)} renglones (antes 9): ${h.renglones}`);
           eq(await r.p.evaluate(() => [...document.querySelectorAll('#h-avanzado .h-nota')].filter((e) => e.checkVisibility()).map((e) => e.innerText)),
@@ -9506,7 +9509,7 @@ try {
         await r.p.click('#anotar'); await r.p.waitForTimeout(500);
         await r.p.fill('#h-sats', '30000'); await r.p.waitForTimeout(200);
         const s = await r.p.evaluate(() => ({ uno: document.getElementById('hc-uno').innerText, resumen: document.getElementById('h-av-t').innerText, guardar: document.getElementById('guardar').innerText }));
-        eq(s, { uno: 'Sin precio disponible ahora: abre «Más detalles» y escribe los dólares o el precio.', resumen: 'Más detalles: dólares o precio, TXID y compra extra', guardar: 'Escribe los dólares o el precio' }, '63·305 sin precio, «Más detalles» no dice «todo opcional» y «Guardar» pide los dólares o el precio');
+        eq(s, { uno: 'Sin precio disponible. Escribe los dólares o abre «Más detalles» para indicar el precio.', resumen: 'Más detalles: precio, TXID y compra extra', guardar: 'Escribe los dólares o el precio' }, '63·305 sin precio, «Más detalles» no dice «todo opcional» y «Guardar» pide los dólares o el precio');
         await r.ctx.close();
       }
       // 306 · a 320 px con letra muy grande, el texto cabe en la píldora, también junto a «Anular»

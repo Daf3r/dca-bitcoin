@@ -501,6 +501,7 @@ $('dh-ver').addEventListener('click', () => {
   if (!s) return;
   const ampliada = atril.open;
   if (ampliada) guardarPauta();
+  document.dispatchEvent(new Event('libro:otro-periodo'));
   origenMes = { usuario:S.usuario, galeria:true, ampliada, y:scrollY };
   volverBosques.textContent = '← Volver a la galería';
   volverBosques.removeAttribute('aria-haspopup');
@@ -1242,6 +1243,7 @@ $('db-lista').addEventListener('click', () => {
 // separador y el foco se recuperan aun si la lista actualiza el libro.
 const volverBosques = $('db-volver');
 let origenMes;
+document.addEventListener('libro:otro-periodo', olvidarOrigen);
 function olvidarOrigen() {
   volverBosques.hidden = true;
   const restaurar = origenMes?.restaurar;
@@ -1251,6 +1253,7 @@ function olvidarOrigen() {
 $('db-filas').addEventListener('click', e => {
   const mes = e.target.closest('.db-mes')?.dataset.mes;
   if (!mes || sinValores()) return;
+  document.dispatchEvent(new Event('libro:otro-periodo'));
   volverBosques.textContent = '← Volver a los bosques';
   volverBosques.setAttribute('aria-haspopup','dialog');
   origenMes = { mes, usuario:S.usuario, izq:Number(antes.value), der:Number(despues.value),

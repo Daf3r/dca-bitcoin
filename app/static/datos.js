@@ -20,6 +20,9 @@ export async function actualizarSuave({ regreso = false } = {}) {
   // La consulta periódica espera a que termine la fiesta. Al volver a la
   // app se revalida ya, sin repintar la escena si nada ha cambiado.
   if (!S.cargado || S.errorCarga || (!regreso && enFiesta())) return;
+  // Si se confirma un movimiento mientras llegan las lecturas, ya no
+  // representan el mismo libro. La próxima vuelta pedirá el conjunto entero.
+  const { compras: inicio, traslados: retiros, wallets: lugares, usuario, rol } = S;
   try {
     // (Las lecturas salen a la vez: ver `cargarCompras`.)
     const [crudas, traslados, wallets, mensajes, capsulas, piedritas, cumples, firmas, montana, fiesta] = await Promise.all([
@@ -34,6 +37,7 @@ export async function actualizarSuave({ regreso = false } = {}) {
       api('/api/montana').then((r) => r?.nombre ?? null).catch(() => S.montana),
       api('/api/fiesta').catch(() => S.fiesta),
     ]);
+    if (inicio !== S.compras || retiros !== S.traslados || lugares !== S.wallets || usuario !== S.usuario || rol !== S.rol) return;
     const compras = crudas.map(normalizar);
     // (59) La fiesta de hoy (de un campamento, una etapa principal o el halving): si cambió, el farol se dibuja o se quita con la montaña.
     const otraFiesta = JSON.stringify(fiesta) !== JSON.stringify(S.fiesta);
