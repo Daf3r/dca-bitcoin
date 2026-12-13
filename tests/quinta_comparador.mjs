@@ -37,6 +37,20 @@ try{
     await comparar(informe,informe);
     assert.ok(await p.isEnabled('#exportar'),await p.innerText('#estado'));
     assert.equal(await p.locator('#resultados article').count(),8);
+    assert.match(informe,/SVG al empezar · SVG al terminar/);
+    assert.match(informe,/pausas de más de 50 ms (\d+) · valle (\d+) · resto (\d+)/);
+    const ampliado=control(225).replace('al empezar','al empezar · SVG al terminar')
+      .replace('50 ms 0','50 ms 3 · valle 2 · resto 1');
+    await comparar(ampliado,ampliado.replace('60 Hz','59 Hz'));
+    assert.match(await p.innerText('#resultados'),/Valle 2 · Resto 1/);
+    await comparar(ampliado,ampliado.replace('60 Hz','30 Hz'));
+    assert.match(await p.innerText('#aviso'),/cadencias distintas/i);
+    assert.doesNotMatch(await p.locator('article').first().innerText(),/B − A|Sin cambio/);
+    for(const invalido of [ampliado.replace('SVG al terminar','WebGL al terminar'),
+      ampliado.replace('valle 2','valle 4'),ampliado.replace('efectos todos','efectos todos · Doomsday')]){
+      await comparar(ampliado,invalido);
+      assert.ok(await p.isDisabled('#exportar'));
+    }
     await comparar([273,371,363].map(control).join('\n\n'),[302,305,311].map(control).join('\r\n'));
     const saldo=p.locator('article').filter({hasText:'Hasta ver el saldo'});
     assert.deepEqual(await saldo.locator('.numero').allTextContents(),['363 ms','305 ms']);

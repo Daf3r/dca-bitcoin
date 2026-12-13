@@ -50,6 +50,10 @@ try {
       await p.click('#me-copiar');
       await p.waitForSelector('#me-copiado:not(:empty)');
       const informe=await p.inputValue('#me-texto');
+      const desglose = informe.match(/50 ms (\d+) · valle (\d+) · resto (\d+)/);
+      assert.equal(+desglose[1],+desglose[2] + +desglose[3]);
+      assert.match(informe,/SVG al empezar · SVG al terminar/);
+      for(const k of ['motorFinal','pausasValle','pausasResto','incursion']) assert.ok(!Object.hasOwn(medida,k));
       assert.doesNotMatch(informe,/Luna|Daf3r|sats|BTC|USD|http|Mozilla|@|\$/i);
       assert.match(informe,/Montaña .* · recorrido .* · peor medio segundo/);
       assert.equal(await p.isVisible('#me-texto'),width===320);

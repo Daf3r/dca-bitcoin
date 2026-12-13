@@ -8,6 +8,7 @@
 2. Comparar la misma hora del valle, datos, red, orientación, tamaño de letra y nivel de efectos. Anotar la frecuencia real que permita el modelo. Con una pantalla variable, indicar si el sistema limita la frecuencia.
 3. En **Estado del sistema → Medir este aparato**, elegir **Empezar la prueba** y dejar que termine sin desplazar la página. Usar **Copiar informe sin cifras del libro**. Si el sistema bloquea el portapapeles, se puede seleccionar el texto. Verificar si indica prueba parcial o estimación incierta.
 4. Mantener separadas tres aperturas en frío y tres reaperturas. Repetir con ahorro de batería cuando exista, sin cambiar el nivel de efectos. Conservar los valores de cada pasada y la mediana. Las pausas mayores de 50 ms también pueden contar como tirones. Sumar ambos valores duplicaría algunas pausas.
+5. En la novena expedición, anotar el motor al inicio y al final, la ambientación y las pausas con el valle a la vista y fuera de pantalla. El [comparador](comparar-medidas.html) conserva las medianas cuando cambia la cadencia y omite las diferencias de fluidez que podrían inducir a error. Repetir la pasada si cambia el motor.
 
 ## Recorrido de comprobación
 

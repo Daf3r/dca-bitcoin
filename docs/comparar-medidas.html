@@ -136,16 +136,18 @@ function informes(id){
   for(let i=0;i<lineas.length;i+=7){
     if(lineas[i]!=='Libro DCA · Rendimiento')fallo();
     const [,modo,w,h,dpr,tema]=capturar(i+1,/^(Instalada|Pestaña) · (\d{1,5}) × (\d{1,5}) px · ×(\d{1,2}(?:\.\d{1,2})?) · (claro|oscuro)$/);
-    const [,motor,efectos,ligero,parcial]=capturar(i+2,/^(SVG|WebGL) al empezar · efectos (todos|esenciales|ninguno)( · ligero)?( · prueba parcial)?$/);
+    const [,motor,fin,efectos,ligero,parcial,incursion]=capturar(i+2,/^(SVG|WebGL) al empezar(?: · (SVG|WebGL) al terminar)? · efectos (todos|esenciales|ninguno)( · ligero)?( · prueba parcial)?( · Doomsday)?$/);
     const [,saldo,servidor]=capturar(i+3,/^Hasta el saldo (\d{1,9}|null) ms(?: · respuesta (\d{1,9}) ms)?$/);
     const [,montana,recorrido,peor]=capturar(i+4,/^Montaña (?:(\d{1,4}) fps|sin muestra) · recorrido (?:(\d{1,4}) fps|sin muestra) · peor medio segundo (?:(\d{1,4}) fps|sin muestra)$/);
     const [,reposo,duda]=capturar(i+5,/^Reposo (?:(\d{1,4}(?:\.\d+)?) Hz|sin muestra)( · estimación incierta)?$/);
-    const [,tirones,pausas]=capturar(i+6,/^Tirones (\d{1,6}) · pausas de más de 50 ms (\d{1,6})$/);
+    const [,tirones,pausas,valle,resto]=capturar(i+6,/^Tirones (\d{1,6}) · pausas de más de 50 ms (\d{1,6})(?: · valle (\d{1,6}) · resto (\d{1,6}))?$/);
+    if(fin&&motor!==fin)throw Error('Grupo '+id+' · Cambió el motor durante la medida. Repite la prueba.');
+    if((fin==null)!==(valle==null) || (valle!=null && Number(valle)+Number(resto)!==Number(pausas)))fallo();
     if(parcial)throw Error('Grupo '+id+' · El informe indica «prueba parcial». Repite la prueba con la escena completa.');
     if(el('tipo').selectedIndex===2 && motor!==(id==='A'?'SVG':'WebGL'))throw Error('Grupo '+id+' · El motor del informe no coincide con la comparación.');
     const m={grupo:id,condicion:nombres[el('tipo').selectedIndex][id==='A'?0:1],escena:el('escena').value,
-      modo,ancho:+w,alto:+h,dpr:+dpr,tema,motor,efectos,ligero:ligero?'sí':'no',incierta:duda?'sí':'no'};
-    const valores={montana,recorrido,peor,saldo,servidor,reposo,tirones,pausas};
+      modo,ancho:+w,alto:+h,dpr:+dpr,tema,motor,motorFinal:fin??'sin dato',ambiente:incursion?'Doomsday':'Valle',efectos,ligero:ligero?'sí':'no',incierta:duda?'sí':'no'};
+    const valores={montana,recorrido,peor,saldo,servidor,reposo,tirones,pausas,valle,resto};
     for(const [k,v] of Object.entries(valores))m[k]=v==null||v==='null'?null:Number(v);
     muestras.push(m);
   }
@@ -165,18 +167,24 @@ function nodo(tipo,clase,txt){
 function mostrar(){
   limpiar();
   const a=informes('A'),b=informes('B'),todo=[...a,...b];
-  const campos=['modo','ancho','alto','dpr','tema','efectos','ligero'];
+  const campos=['modo','ancho','alto','dpr','tema','efectos','ligero','ambiente'];
   if(el('tipo').selectedIndex!==2)campos.push('motor');
   const distintos=campos.filter(k=>new Set(todo.map(m=>m[k])).size>1);
   if(distintos.length)throw Error('Hay condiciones distintas en los informes ('+distintos.join(', ')+'). Agrupa solo pasadas comparables.');
   const avisos=[];
+  const hz=todo.map(m=>m.reposo).filter(n=>n>0);
+  const distinta=hz.length>0 && Math.max(...hz)-Math.min(...hz)>Math.max(1,Math.min(...hz)*.035);
+  const comparable=!distinta && hz.length===todo.length && todo.every(m=>m.incierta!=='sí');
+  if(distinta)avisos.push('Se observaron cadencias distintas en reposo.');
+  if(!comparable)avisos.push('Compara la fluidez solo a igual ritmo de pantalla.');
+  if(todo.some(m=>m.motorFinal==='sin dato'))avisos.push('Hay informes antiguos sin motor final ni reparto de pausas.');
   if(Math.min(a.length,b.length)<3)avisos.push('Hay menos de tres pasadas en algún grupo.');
   if(todo.some(m=>m.incierta==='sí'))avisos.push('La frecuencia de pantalla incluye una estimación incierta.');
   if(todo.some(m=>metricas.some(([k])=>m[k]===null)))avisos.push('Las medianas omiten los valores sin muestra.');
   const m=a[0];
   el('titulo').textContent='Medianas · '+m.escena;
   el('estado').textContent='A · '+a.length+' '+(a.length===1?'prueba':'pruebas')+'   /   B · '+b.length+' '+(b.length===1?'prueba':'pruebas');
-  el('info').textContent=`${m.modo} · ${m.ancho} × ${m.alto} px · ×${m.dpr} · ${m.tema} · efectos ${m.efectos} · ${el('tipo').selectedIndex===2?'SVG y WebGL':m.motor}`;
+  el('info').textContent=`${m.modo} · ${m.ancho} × ${m.alto} px · ×${m.dpr} · ${m.tema} · efectos ${m.efectos} · ${el('tipo').selectedIndex===2?'SVG y WebGL':m.motor} · ${m.ambiente}`;
   el('aviso').textContent=avisos.join(' ');
   for(const [k,nombre,u] of metricas){
     const av=mediana(a,k),bv=mediana(b,k),max=Math.max(1,av??0,bv??0);
@@ -189,7 +197,14 @@ function mostrar(){
       fila.append(nodo('b','',g),barra,nodo('span','numero',n===null?'Sin muestra':fmt.format(n)+' '+u));
       caja.append(fila);
     }
-    const d=av===null||bv===null?null:bv-av;
+    if(k==='pausas'&&todo.some(m=>m.valle!==null)){
+      for(const [g,ms] of [['A',a],['B',b]]){
+        const parte=k=>mediana(ms,k)??'Sin muestra';
+        caja.append(nodo('p','',g+' · Valle '+parte('valle')+' · Resto '+parte('resto')));
+      }
+    }
+    const sinBase=!comparable && ['montana','recorrido','peor','pausas','tirones'].includes(k);
+    const d=sinBase||av===null||bv===null?null:bv-av;
     caja.append(nodo('p','',d===null?'Sin diferencia calculable':d===0?'Sin cambio':'B − A   '+(d>0?'+':'')+fmt.format(d)+' '+u));
     el('resultados').append(caja);
   }

@@ -20,7 +20,7 @@ La rama `rediseno/novena-expedicion` parte de la [octava expedición](octava-exp
 | 153 | Pendiente | Cambiar la luz del lago con el mando desde el álbum, volver al mismo punto y conservar el reloj real. |
 | 163 | Pendiente | Recorrer la constelación elegida en la tele sin cifras. Comprobar ampliación, pausa, salida y descarte del trazo. |
 | 192 | Pendiente | Paseo automático de TV con pausa y salida manual. Sin importes, sonidos imprevistos ni relojes duplicados. |
-| 183 | Pendiente | Distinguir motores de inicio y fin, separar pausas del valle y del resto, comparar a igual cadencia. |
+| 183 | Hecho | Distinguir motores de inicio y fin, separar pausas del valle y del resto, comparar a igual cadencia. |
 | 151 | En equipo | Contrastar los picos de pintura de Historia en GPU física, con las siete vistas y sus animaciones. |
 | 152 | En equipo | Medir en Android de poca memoria el coste de reconstruir la tabla, el regreso del foco y las recargas. |
 | 117 | En equipo | Repetir el [recorrido de aparatos](pruebas-aparatos.md) en iPhone, Android, PC de alta frecuencia y tele con mando. |
@@ -84,6 +84,14 @@ Cuando se conoce una primera llegada anterior a hoy, los dos botones cambian el 
 El tramo naranja marca el saldo actual. En el mapa de cumbres, las rayas señalan la distancia ya recorrida por encima del saldo, hasta el máximo de la meta. El banderín usa el diseño elegido. En la montaña, una bandera verde agua con insignia recuerda una llegada anterior cuando el saldo ha bajado. Su ficha conserva la primera fecha y explica cuánto falta hoy. El saldo y el caminante siguen en su posición actual.
 
 `node tests/novena_metas.mjs` crea una meta de un millón en un libro ficticio, registra una salida, consulta la llegada desde la bandera y anula la salida. Al regresar del mapa se conserva la tarjeta abierta incluso si se vuelve a dibujar la montaña.
+
+### 183 · Dónde se detuvo el recorrido
+
+El informe copiado identifica el motor al empezar y al terminar, señala si estaba activo Doomsday y separa las pausas de más de 50 ms. Cada intervalo se atribuye a lo que se veía al comienzo del mismo. Una pausa con la montaña a la vista no demuestra qué la causó. El servidor sigue recibiendo los mismos campos.
+
+El [comparador local](comparar-medidas.html) admite también informes anteriores. Descarta cambios de motor, sumas incoherentes y ambientes mezclados. Conserva las medianas y evita restar resultados de fluidez con frecuencias distintas o inciertas. La tolerancia es de un hercio o el 3.5 % del mínimo, lo que sea mayor. Es un criterio de comparación, sin inferir el estado de la batería.
+
+Pruebas con libros de muestra en `node tests/quinta_comparador.mjs` y `node tests/tercera_medidas.mjs`. Las mediciones de equipos reales siguen aparte.
 
 ## Ideas para la siguiente salida
 
