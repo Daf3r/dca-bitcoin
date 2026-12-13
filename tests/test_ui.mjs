@@ -10713,7 +10713,10 @@ try {
       eq([s.on, s.ayuda, await p.evaluate(() => localStorage.getItem('libro.metodo'))], [[['Quantfury', 'false'], ['Mi wallet', 'true']], 'Billetera: cuenta en tu wallet desde hoy.', 'billetera'],
         'método: al elegir «Mi wallet», su ayuda y el aparato lo recuerda');
       await p.fill('#h-sats', '50000'); await p.waitForTimeout(200);
-      ok((await p.evaluate(() => JSON.parse(localStorage.getItem('libro.borrador') ?? '{}').lugar)) === '', 'método: entra en el borrador');
+      ok((await p.evaluate(async () => {
+        const {borradores} = await (await fetch('/api/yo')).json();
+        return JSON.parse(localStorage.getItem('libro.borrador.' + borradores.espacio) ?? '{}').lugar;
+      })) === '', 'método: entra en el borrador');
       await guardar(p);
       const c1 = await ultima(p);
       eq([c1.sats, c1.destino], [50000, 'billetera'], 'método: la compra se guarda con destino billetera');
@@ -10850,7 +10853,11 @@ try {
       s = await est();
       eq([s.marcadas, s.sats.replace(/,/g, '')], [3, String(s3)], 'Quantfury: tres seleccionadas (una con Espacio) ponen su suma en los sats');
       ok(s.uno.startsWith(`Seleccionaste 3 compras: ${s3.toLocaleString('en-US')} sats. Quedarán `), `Quantfury: la ayuda dice la suma (${s.uno})`);
-      const borrador = await p.evaluate(() => localStorage.getItem('libro.borrador') ?? '');
+      const borrador = await p.evaluate(async () => {
+        const {borradores} = await (await fetch('/api/yo')).json();
+        return localStorage.getItem('libro.borrador.' + borradores.espacio);
+      });
+      ok(!!borrador, 'Quantfury: se conserva el borrador en la cuenta que anota');
       ok(!/qf|marcad|selecc/i.test(borrador), 'Quantfury: la selección no entra en el borrador');
       // Enter en una casilla no guarda.
       await cajas.nth(2).focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(300);

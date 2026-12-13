@@ -501,6 +501,8 @@ sc = r.headers["Set-Cookie"]
 check(r.status_code == 200 and r.get_json() == {"usuario": "Daf3r", "rol": "admin", "compartido": False}, "login sin distinguir mayúsculas")
 check(sc.startswith("__Host-sesion=") and "Secure" in sc and "HttpOnly" in sc and "SameSite=Lax" in sc and "Path=/" in sc and "Domain" not in sc, sc)
 check(c1.get("/api/yo").get_json()["rol"] == "admin", "yo")
+_espacio = c1.get("/api/yo").get_json()["borradores"]["espacio"]
+check(len(_espacio) == 24 and _espacio == c1.get("/api/yo").get_json()["borradores"]["espacio"], "borradores: mismo espacio durante la sesión")
 r = c1.get("/api/compras"); check(r.headers["Cache-Control"] == "no-store" and "Cookie" in r.headers["Vary"], "no-store y Vary")
 # Sin X-Libro la escritura se rechaza
 sin = server.app.test_client(); sin.set_cookie("__Host-sesion", TOKEN)
@@ -543,6 +545,7 @@ check(lec.get("/api/yo").status_code == 200 and otra.get("/api/yo").status_code 
 # Campamento 22 · el valle vivo: /api/yo trae lo mínimo del valle (cuántas cuentas activas y sus iniciales), sin nombres y solo con sesión
 _c = server.connect(); _act = [r["nombre"] for r in _c.execute("SELECT nombre FROM usuarios WHERE activo = 1").fetchall()]; _c.close()
 _fam = lec.get("/api/yo").get_json()["familia"]
+check(lec.get("/api/yo").get_json()["borradores"] is None, "borradores: el lector no recibe espacio de escritura")
 check(_fam == {"personas": len(_act), "iniciales": "".join(sorted(x.strip()[:1].upper() for x in _act))} and _fam["personas"] >= 2, f"valle: /api/yo trae cuántas cuentas activas hay y sus iniciales ({_fam})")
 check(not any(x in str(_fam) for x in _act if len(x) > 1), "valle: sin nombres")
 check(cliente().get("/api/yo").get_json()["familia"] == _fam, "valle: lo mismo para quien anota")

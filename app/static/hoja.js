@@ -52,28 +52,43 @@ const SEMANA_MS = 7 * 864e5;
 // 205 · La última ficha conserva el formato anterior. Las otras conservan
 // su propia caducidad. Si el aparato bloquea el guardado solo viven en memoria.
 const borradores = new Map();
-let soloMemoria = false;
+let soloMemoria = false, claveActual = '';
 function recuperarBorradores() {
-  if (soloMemoria) {
+  const espacio = S.borradores?.espacio;
+  const clave = espacio ? CLAVE_BORRADOR + '.' + espacio : '';
+  if (claveActual !== clave) {
+    borradores.clear();
+    soloMemoria = false;
+    claveActual = clave;
+  }
+  if (!clave || soloMemoria) {
     for (const [tipo, b] of borradores) if (Date.now() - b.t >= SEMANA_MS) borradores.delete(tipo);
     return;
   }
   try {
-    const ultimo = JSON.parse(localStorage.getItem(CLAVE_BORRADOR) ?? 'null');
+    const guardado = localStorage.getItem(clave);
+    // Con varios autores, el borrador anterior sin dueño permanece sin abrir.
+    const anterior = !guardado && S.borradores.unico ? localStorage.getItem(CLAVE_BORRADOR) : null;
+    const ultimo = JSON.parse(guardado ?? anterior ?? 'null');
     borradores.clear();
     for (const b of [...(Array.isArray(ultimo?.otros) ? ultimo.otros : []), ultimo]) {
       if (!b || !['compra','venta','traslado'].includes(b.tipo) || !(Date.now() - b.t < SEMANA_MS)) continue;
       delete b.otros;
       borradores.set(b.tipo, b);
     }
+    if (anterior) {
+      persistirBorradores();
+      if (!soloMemoria) localStorage.removeItem(CLAVE_BORRADOR);
+    }
   } catch { /* memoria de esta pestaña */ }
 }
 function persistirBorradores() {
+  if (!claveActual) return;
   const otros = Array.from(borradores.values());
   const ultimo = otros.pop();
   try {
-    if (ultimo) localStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ ...ultimo, otros }));
-    else localStorage.removeItem(CLAVE_BORRADOR);
+    if (ultimo) localStorage.setItem(claveActual, JSON.stringify({ ...ultimo, otros }));
+    else localStorage.removeItem(claveActual);
     soloMemoria = false;
   } catch { soloMemoria = true; }
 }

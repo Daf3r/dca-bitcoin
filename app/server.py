@@ -1562,8 +1562,16 @@ def logout() -> Any:
 
 @app.get("/api/yo")
 def yo() -> Response:
-    fila = db().execute("SELECT visto_ts, cambios_visto, cumple FROM usuarios WHERE id = ?", (g.usuario["id"],)).fetchone()
-    return jsonify(usuario=g.usuario["nombre"], rol=g.usuario["rol"], visto=fila["visto_ts"] if fila else None,
+    fila = db().execute("SELECT visto_ts, cambios_visto, cumple, creado FROM usuarios WHERE id = ?", (g.usuario["id"],)).fetchone()
+    # 214 · Espacio local por autor. No es una credencial ni concede acceso.
+    borradores = None
+    if fila and g.usuario["rol"] == "admin":
+        autor = f"borrador:{g.usuario['id']}:{fila['creado']}"
+        # Se cuentan también las cuentas desactivadas. Un borrador sin autor
+        # de versiones anteriores solo se puede atribuir si hubo un único autor.
+        otro = db().execute("SELECT 1 FROM usuarios WHERE rol = 'admin' AND id <> ? LIMIT 1", (g.usuario["id"],)).fetchone()
+        borradores = {"espacio": hashlib.sha256(autor.encode()).hexdigest()[:24], "unico": otro is None}
+    return jsonify(usuario=g.usuario["nombre"], rol=g.usuario["rol"], borradores=borradores, visto=fila["visto_ts"] if fila else None,
                    cambios=fila["cambios_visto"] if fila else None, cumple=fila["cumple"] if fila else None, mantenimiento=SOLO_LECTURA,
                    familia=familia_valle())
 
