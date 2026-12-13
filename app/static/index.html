@@ -974,7 +974,13 @@
       <h2 id="hoja-t">Anotar compra</h2>
       <button type="button" class="cerrar" data-cerrar>Cerrar</button>
     </div>
-    <p class="h-borrador" id="h-borrador" hidden>Borrador recuperado. <button type="button" class="enlace" id="h-borrador-no">Empezar de cero</button></p>
+    <p class="h-borrador" id="h-borrador" hidden>
+      <span id="h-recuperado">Borrador recuperado.</span>
+      <span id="h-incierto" hidden>
+        <span id="h-alerta-envio">Este movimiento pudo guardarse. Actualiza el libro y revisa Movimientos antes de repetirlo.</span>
+        <label class="h-extra"><input type="checkbox" id="h-revisado" aria-describedby="h-alerta-envio">Ya revisé y falta anotarlo</label>
+      </span>
+      <button type="button" class="enlace" id="h-borrador-no">Empezar de cero</button></p>
     <div class="h-tipo" id="h-tipo" role="group" aria-label="Tipo de movimiento">
       <button type="button" data-tipo="compra" aria-pressed="true">Compra</button>
       <button type="button" data-tipo="venta" aria-pressed="false">Venta o gasto</button>
