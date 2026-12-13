@@ -71,6 +71,13 @@ try{
       if(await p.isVisible('#l-filtros'))await p.click('#l-filtros');
       await p.click('#l-chips [data-f="extra"]');
       await p.fill('#l-buscar','semana');
+      // Reproducir el último desplazamiento de la navegación anterior. En
+      // Chromium llegó a sumar 204 px entre el atajo y el cuadro siguiente.
+      if(lector)await p.evaluate(()=>{
+        document.getElementById('esc-datos').addEventListener('click',()=>{
+          window.scrollBy({top:204,behavior:'instant'});
+        },{once:true});
+      });
       await ir('compras','t-compras');
       assert.equal(await p.inputValue('#l-buscar'),'');
       assert.equal(await p.getAttribute('#l-chips [data-f="compra"]','aria-pressed'),'true');

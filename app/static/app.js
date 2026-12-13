@@ -89,11 +89,22 @@ $('esc-datos').addEventListener('click', e => {
   else if (atajo === 'racha') $('t-constancia').before(volver);
   else $('compras').prepend(volver);
   irAPestana(pestana, {desplazar:false});
-  $(destino).focus({preventScroll:true});
-  // La cabecera compacta aparece después de bajar. Reservar su alto y el
-  // de la barra evita que oculten el regreso al centrar una curva grande.
-  const margen = $('minicab').offsetHeight + $('barra').offsetHeight + 18;
-  window.scrollTo({top:scrollY + volver.getBoundingClientRect().top - margen, behavior:'instant'});
+  const foco = $(destino);
+  foco.focus({preventScroll:true});
+  // La cabecera compacta aparece después de bajar. La última actualización
+  // de un desplazamiento anterior puede llegar incluso tras scrollTo instant.
+  // Comprobar una vez antes de pintar, solo si seguimos en este atajo.
+  const colocar = (inicial) => {
+    const margen = $('minicab').offsetHeight + $('barra').offsetHeight + 18;
+    const r = volver.getBoundingClientRect();
+    if (inicial || r.top < margen - 1 || r.bottom > innerHeight) {
+      window.scrollTo({top:scrollY + r.top - margen, behavior:'instant'});
+    }
+  };
+  colocar(true);
+  requestAnimationFrame(() => {
+    if (visitaSaldo?.volver === volver && document.activeElement === foco) colocar(false);
+  });
 });
 $('esc-datos').inert = false;
 cargarYo();

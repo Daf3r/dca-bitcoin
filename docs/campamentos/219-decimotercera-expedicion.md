@@ -56,7 +56,7 @@ El puente sigue ocupando una hora. Al desplegarlo aparece el billete con su sell
 
 ## 221 · Volver al saldo
 
-Los accesos de escritorio abren Costo promedio, Constancia y Movimientos filtrado por Compras. «Volver al saldo» restaura la pestaña, la posición, el control y la vista anterior. Las preferencias que se cambien expresamente se respetan. Una semana de Constancia permite ir a sus compras, volver a la semana y después al saldo. Si al girar ya no cabe el acceso, recibe el foco la cifra. La barra fija y la cabecera compacta tienen espacio reservado sobre el regreso.
+Los accesos de escritorio abren Costo promedio, Constancia y Movimientos filtrado por Compras. «Volver al saldo» restaura la pestaña, la posición, el control y la vista anterior. Las preferencias que se cambien expresamente se respetan. Una semana de Constancia permite ir a sus compras, volver a la semana y después al saldo. Si al girar ya no cabe el acceso, recibe el foco la cifra. La barra fija y la cabecera compacta tienen espacio reservado sobre el regreso. Si el desplazamiento anterior termina entre el salto y el siguiente cuadro, la app comprueba una vez que «Volver al saldo» permanezca visible. Solo corrige la posición si el mismo destino conserva el foco. La prueba a 1100 px reproduce una desviación de 204 px observada en Chromium.
 
 ## 222 · Una vía hasta la plaza
 
