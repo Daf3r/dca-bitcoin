@@ -11010,7 +11010,10 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
 .prox button:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
 #toca-txt { display:block; color:var(--txt); font-weight:700; }
 #toca-ultima { display:block; margin-top:3px; font-size:.9rem; font-weight:450; }
-#periodo-volver { align-self:start; min-height:var(--toque); justify-self:start; text-align:left; }
+#salto-volver { margin-bottom:10px; font-size:.92rem; border-color:var(--s3); padding-inline:14px 18px; }
+#salto-volver svg { flex:none; color:var(--naranja-txt); }
+.rep-const #salto-volver { position:relative; z-index:1; max-width:calc(100% - 44px); }
+#salto-volver, #periodo-volver { align-self:start; min-height:var(--toque); justify-self:start; text-align:left; }
 .anio dl div:has(button) { position:relative; background:var(--s2); padding-right:22px; }
 .anio button[data-periodo] { display:block; font:inherit; padding:0; color:var(--txt); border:none; background:none; text-align:left; cursor:pointer; }
 .anio button[data-periodo]::before { content:""; position:absolute; inset:0; border-radius:10px; }

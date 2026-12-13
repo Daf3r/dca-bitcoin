@@ -1,0 +1,105 @@
+// 219 y 221 · Con el gráfico en frío, el atajo solo dibuja Costo. La vuelta
+// recupera el botón inicial aunque el mercado haya actualizado las cifras.
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import axe from 'axe-core';
+import {pagina,servidor} from './segunda_base.mjs';
+
+const b=await chromium.launch(),s=await servidor('portafolio');
+try{
+  for(const [width,lector,junto] of [[1440,false,false],[1100,true,false],[2560,false,true]]){
+    const {p,abrir,cerrar,foto}=await pagina(b,s.url,{width,height:900,hora:lector?21:10,muestra:true,lector,
+      tema:lector?'claro':'oscuro',config:junto?{pestanas:'todo'}:{}});
+    try{
+      p.setDefaultTimeout(35000);
+      const grafico=p.locator('#pestanas [data-pestana="graficos"]');
+      const salto=k=>p.locator('#esc-datos button[data-salto="'+k+'"]');
+      const volver=p.locator('#salto-volver');
+      const arriba=()=>p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      const ir=async(k,id)=>{
+        await arriba();
+        await salto(k).press('Enter');
+        await p.waitForFunction(id=>document.activeElement.id===id && !!document.activeElement.offsetWidth,id);
+        await p.waitForFunction(()=>!document.querySelector('#principal[data-entra]'));
+        await p.waitForFunction(()=>{
+          const el=document.getElementById('salto-volver'),r=el.getBoundingClientRect();
+          return r.height>=48 && r.top>=0 && r.bottom<=innerHeight &&
+            el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+        },null,{timeout:5000}); // libre de la barra fija incluso después de la transición
+      };
+      const regresar=async k=>{
+        assert.equal(await volver.count(),1);
+        await volver.press('Enter');
+        await p.waitForFunction(k=>document.activeElement?.dataset.salto===k,k);
+        assert.equal(await volver.isVisible(),false);
+        assert.ok(await p.evaluate(()=>scrollY<4&&document.documentElement.scrollWidth<=innerWidth+1));
+      };
+      await abrir();
+      await p.waitForFunction(()=>!document.querySelector('#red').hidden);
+      await ir('costo','c-lienzo');
+      assert.ok(await p.locator('#c-lienzo svg').isVisible());
+      if(!junto)assert.equal(await p.locator('#lienzo svg').count(),0,'no dibujar Precio para abrir Costo');
+      assert.equal(await p.evaluate(()=>localStorage.getItem('libro.grafico.vista')),null);
+      await foto('costo-'+width);
+      await regresar('costo');
+      if(!junto){
+        assert.equal(await p.locator('#lienzo svg').count(),0,'no dibujar Precio al salir de Gráficos');
+        // Un clic real desde la portada debe enseñar las curvas, aunque el
+        // navegador no haya desplazado la página antes de hacer clic.
+        const r=await grafico.boundingBox();
+        await p.mouse.click(r.x+r.width/2,r.y+r.height/2);
+        await p.waitForFunction(()=>{
+          const r=document.querySelector('#lienzo').getBoundingClientRect();
+          return r.width>0 && r.bottom<=innerHeight+1 && r.top>=0;
+        },null,{timeout:7000});
+      }
+      await p.click('#rangos [data-r="182"]');
+      await p.click('#vistas [data-vista="sats"]');
+      await p.waitForSelector('#s-lienzo svg:visible');
+      await ir('costo','c-lienzo');
+      await p.evaluate(axe.source);
+      assert.deepEqual(await p.evaluate(async()=>(await axe.run('#salto-volver',{
+        runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}
+      })).violations.map(v=>v.id)),[]);
+      await regresar('costo');
+      assert.equal(await p.getAttribute('#principal','data-vista'),'sats');
+      assert.equal(await p.evaluate(()=>localStorage.getItem('libro.grafico.vista')),'sats');
+      await p.click('#vistas [data-vista="precio"]');
+      await p.waitForSelector('#lienzo svg:visible');
+      assert.equal(await p.getAttribute('#rangos [data-r="182"]','aria-pressed'),'true');
+      if(!junto)await p.click('#pestanas [data-pestana="movimientos"]');
+      if(await p.isVisible('#l-filtros'))await p.click('#l-filtros');
+      await p.click('#l-chips [data-f="extra"]');
+      await p.fill('#l-buscar','semana');
+      await ir('compras','t-compras');
+      assert.equal(await p.inputValue('#l-buscar'),'');
+      assert.equal(await p.getAttribute('#l-chips [data-f="compra"]','aria-pressed'),'true');
+      await foto('compras-'+width);
+      await regresar('compras');
+      assert.equal(await p.inputValue('#l-buscar'),'semana');
+      assert.equal(await p.getAttribute('#l-chips [data-f="extra"]','aria-pressed'),'true');
+      await ir('racha','t-constancia');
+      await foto('racha-'+width);
+      if(junto)await regresar('racha');
+      else{
+        await p.locator('#semanas').press('Home');
+        await p.locator('#sem-abrir').press('Enter');
+        await p.locator('#periodo-volver').press('Enter');
+        await p.waitForFunction(()=>document.activeElement.id==='sem-abrir');
+        await regresar('racha');
+        await ir('costo','c-lienzo');
+        await p.setViewportSize({width:390,height:844});
+        await volver.press('Enter');
+        await p.waitForFunction(()=>document.activeElement.id==='s-saldo-v');
+        assert.ok(await p.evaluate(()=>scrollY<4 && document.documentElement.scrollWidth<=innerWidth+1));
+        await p.setViewportSize({width,height:900});
+        await ir('costo','c-lienzo');
+        await p.click('#pestanas [data-pestana="resumen"]');
+        await grafico.click();
+        assert.equal(await volver.isVisible(),false);
+        assert.ok(await p.locator('#lienzo').isVisible());
+      }
+      console.log('OK · Atajos',width);
+    }finally{await cerrar();}
+  }
+}finally{await b.close();s.parar();}

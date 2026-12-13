@@ -505,7 +505,7 @@ export function verComprasEntre(desde, hasta) {
   Object.assign(F, { filtro: 'compra', desde, hasta });
   $('l-desde').value = desde; $('l-hasta').value = hasta;
   document.querySelectorAll('#l-chips button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === 'compra')));
-  fechasAbiertas = true;
+  fechasAbiertas = Boolean(desde || hasta);
   pintarControles();
   reiniciar();
   // 142 · Conservar las preferencias solo en memoria y durante esta visita.

@@ -7,8 +7,8 @@ import './cuaderno.js';
 import './observatorio.js';
 import './privacidad.js';
 import { pintarMontana, pintarPrecio } from './pintar.js';
-import { seleccionarVista } from './mercado.js';
-import { pintarLista } from './lista.js';
+import { visitarCosto } from './mercado.js';
+import { pintarLista, verComprasEntre } from './lista.js';
 import { abrirHoja, hoja } from './hoja.js';
 import './reportes.js';
 import './celebracion.js';
@@ -36,18 +36,62 @@ import { enTV } from './tv.js';
 instalarParallax();
 pintarLista(); // Una sola vez en carga, para que el farolero acompañe incluso si la cuenta tarda.
 $('principal').inert = false; // Los controles del libro ya tienen sus manejadores.
-// Los destinos están en el libro completo. La apertura solo pinta las cifras.
+// 221 · Visitas desde el saldo. El regreso guarda la posición y el botón
+// concreto, no los importes. Una semana o un mes pueden anidar otra visita.
+let visitaSaldo;
+function dejarSaldo() {
+  const v = visitaSaldo;
+  visitaSaldo = null;
+  v?.volver.remove();
+  v?.restaurar?.();
+}
+function regresarAlSaldo() {
+  const v = visitaSaldo;
+  if (!v || S.usuario !== v.usuario || S.rol !== v.rol) { dejarSaldo(); return; }
+  // Al volver a Resumen, salir antes de restaurar Precio para no dibujarlo a escondidas.
+  if (v.origen && v.origen !== v.pestana) irAPestana(v.origen, {desplazar:false});
+  if (visitaSaldo === v) dejarSaldo();
+  const destino = v.boton.offsetWidth ? v.boton : $('s-saldo-v');
+  destino.focus({preventScroll:true});
+  window.scrollTo({top:destino === v.boton ? v.y : 0, behavior:'instant'});
+}
+document.addEventListener('libro:pestana', ({detail}) => {
+  if (!visitaSaldo || detail.pestana === visitaSaldo.pestana) return;
+  if (detail.pestana === 'movimientos' && !$('periodo-volver').hidden) return;
+  dejarSaldo();
+});
+document.addEventListener('libro:otro-periodo', () => {
+  if (visitaSaldo?.pestana === 'movimientos') dejarSaldo();
+});
 $('esc-datos').addEventListener('click', e => {
-  const atajo = e.target.closest('button')?.dataset.salto;
-  if (!atajo) return;
+  const boton = e.target.closest('button[data-salto]');
+  if (!boton) return;
+  const atajo = boton.dataset.salto;
   const [pestana, destino] = {
-    costo: ['graficos', 'c-lienzo'], racha: ['resumen', 't-constancia'], compras: ['movimientos', 't-compras'],
+    costo:['graficos','c-lienzo'], racha:['resumen','t-constancia'], compras:['movimientos','t-compras'],
   }[atajo];
-  if (atajo === 'compras') document.dispatchEvent(new Event('libro:otro-periodo'));
+  const origen = $('principal').dataset.pestana, y = scrollY;
+  dejarSaldo();
+  document.dispatchEvent(new Event('libro:otro-periodo'));
+  const volver = document.createElement('button');
+  volver.type = 'button';
+  volver.id = 'salto-volver';
+  volver.className = 'secundario';
+  volver.dataset.p = pestana;
+  volver.innerHTML = '<svg viewBox="0 0 30 24" width="30" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 20 7-9 3 4 7-11 9 16Z"/><path d="m16 10 3 2 3-2M9 7V2M6 5l3-3 3 3"/></svg>Volver al saldo';
+  volver.addEventListener('click', regresarAlSaldo);
+  const restaurar = atajo === 'costo' ? visitarCosto()
+    : atajo === 'compras' ? verComprasEntre('', '') : null;
+  visitaSaldo = {origen, pestana, boton, y, volver, restaurar, usuario:S.usuario, rol:S.rol};
+  if (atajo === 'costo') $('vistas').before(volver);
+  else if (atajo === 'racha') $('t-constancia').before(volver);
+  else $('compras').prepend(volver);
   irAPestana(pestana, {desplazar:false});
-  if (atajo === 'costo') seleccionarVista('costo', false);
   $(destino).focus({preventScroll:true});
-  $(destino).scrollIntoView({block:'center', behavior:'instant'});
+  // La cabecera compacta aparece después de bajar. Reservar su alto y el
+  // de la barra evita que oculten el regreso al centrar una curva grande.
+  const margen = $('minicab').offsetHeight + $('barra').offsetHeight + 18;
+  window.scrollTo({top:scrollY + volver.getBoundingClientRect().top - margen, behavior:'instant'});
 });
 $('esc-datos').inert = false;
 cargarYo();

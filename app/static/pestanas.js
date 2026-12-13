@@ -205,7 +205,7 @@ function aplicar() {
   if (historiaVisible()) refrescarHistoria();
 }
 
-/** Cambia de pestaña. `desplazar`: sube hasta la barra si el contenido anterior era largo (no con el scroll arriba del todo). */
+/** Cambia de pestaña. Con `desplazar` trae la sección elegida hasta la barra. */
 export function irAPestana(cual, { desplazar = true } = {}) {
   if (!PESTANAS.includes(cual)) return;
   if (porPestanas && cual !== actual) { entrar(actual, cual); cambio = true; }
@@ -251,7 +251,8 @@ function subirAlInicio() {
   }
   // Se deja un margen arriba: al bajar sale la mini-cabecera y la barra (pegajosa) se coloca bajo ella; sin ese margen la barra
   // quedaba unos píxeles encima del primer título de la pestaña.
-  if (arriba < 0) window.scrollTo({ top: window.scrollY + arriba - 36, behavior: reducido() ? 'auto' : 'smooth' });
+  // También desde la portada, donde solo asoma la barra y la curva queda fuera de la pantalla.
+  if (arriba < 0 || arriba > 72) window.scrollTo({ top: window.scrollY + arriba - 36, behavior: reducido() ? 'auto' : 'smooth' });
 }
 
 /** «Tu historia y medallas» de «Tu cuenta»: lleva a la pestaña (o, en «Todo junto», baja hasta la sección). */

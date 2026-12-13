@@ -256,18 +256,32 @@ export function pintarVistas() {
   if (!d[vista]) vista = 'precio';
   document.querySelector('.cuerpo').dataset.vista = vista;
   document.querySelectorAll('#vistas button[data-vista]').forEach((b) => { b.hidden = !d[b.dataset.vista]; b.setAttribute('aria-pressed', String(b.dataset.vista === vista)); });
-  if (vista === 'costo') pintarCosto();
-  if (vista === 'sats') pintarSatsAcum();
   $('costo-prom').hidden = !d.costo;
   $('sats-acum').hidden = !d.sats;
+  if (vista === 'costo') pintarCosto();
+  if (vista === 'sats') pintarSatsAcum();
 }
 $('vistas').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-vista]');
   if (!b) return;
   seleccionarVista(b.dataset.vista);
 });
+// Elegir la curva antes de abrir la pestaña evita dibujar primero Precio.
+// La visita no modifica la preferencia. Una elección explícita sí se conserva.
+let eleccion = 0;
+export function visitarCosto() {
+  const anterior = vista, alEntrar = eleccion;
+  vista = 'costo';
+  pendiente = true;
+  return () => {
+    if (eleccion !== alEntrar || vista === anterior) return;
+    vista = anterior;
+    actualizarGraficos();
+  };
+}
 export function seleccionarVista(nombre, animar = true) {
   if (!disponibles()[nombre]) return;
+  eleccion++;
   vista = nombre;
   guardar(CLAVE_VISTA, vista === 'precio' ? '' : vista);
   const pintar = () => { pintarVistas(); pintarCurvasVisibles(); };
