@@ -1,4 +1,4 @@
-import { diario, diarioParaOir, fechaLarga, textoDiario } from './lib.js';
+import { altitud, archivoDiario, diario, diarioParaOir, entero, escalaMontana, fechaHablada, fechaLarga, nombreHito, textoDiario, tituloMes } from './lib.js';
 import { portada, vineta } from './arte-editorial.js';
 import { pegado } from './cifras.js';
 import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js';
@@ -78,6 +78,82 @@ function pintarLaminas(d) {
     tiempo.dataset.clima = d.clima;
   }
 }
+
+// 182 · Archivo reconstruido al abrirlo. Nunca guarda notas, simula un
+// precio antiguo ni reutiliza el balance actual para una fecha del pasado.
+const archivo = $('d-archivo'), meses = $('ar-mes');
+const ejemplares = new Map();
+function mostrarJornada(d, dia) {
+  for (const b of $('ar-dias').children) b.setAttribute('aria-pressed', String(b === dia));
+  const f = $('ar-fecha');
+  f.dateTime = d.fecha;
+  f.textContent = fechaHablada(d.fecha);
+  $('ar-titular').textContent = d.hito ? `Primera llegada a ${nombreHito(d.hito)}${d.hito < 1e8 ? ' sats' : ''}` :
+    d.entradas && d.salidas ? 'Compras y salidas' : d.entradas ? 'Día de compra' : 'Día de salida';
+  const dl = $('ar-datos');
+  dl.replaceChildren();
+  for (const [nombre, n] of [['Compras',d.entradas],['Salidas',d.salidas],['Cierre',d.cierre]]) {
+    if (!n && nombre !== 'Cierre') continue;
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = nombre;
+    dd.textContent = `${entero(n)} sats`;
+    dl.append(dt,dd);
+  }
+  const cima = altitud(d.cierre, escalaMontana(d.cierre));
+  // Ambos grabados pueden estar montados a la vez. Cada uno tiene sus tintas.
+  const grabado = $('ar-grabado');
+  grabado.innerHTML = portada(cima).replaceAll('diario-', 'archivo-');
+  grabado.firstElementChild.setAttribute('preserveAspectRatio','xMidYMid slice');
+}
+function abrirMes(paso = 0) {
+  if (paso) {
+    meses.selectedIndex += paso;
+    meses.focus({preventScroll:true});
+  }
+  $('ar-antes').disabled = meses.selectedIndex === meses.options.length - 1;
+  $('ar-despues').disabled = meses.selectedIndex === 0;
+  const jornadas = ejemplares.get(meses.value);
+  const dias = $('ar-dias');
+  dias.replaceChildren();
+  for (const d of jornadas) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = String(Number(d.fecha.slice(-2)));
+    b.setAttribute('aria-label',fechaHablada(d.fecha));
+    b.addEventListener('click', () => mostrarJornada(d,b));
+    dias.prepend(b);
+  }
+  mostrarJornada(jornadas[0],dias.lastElementChild);
+}
+meses.addEventListener('change', () => abrirMes());
+$('ar-antes').addEventListener('click', () => abrirMes(1));
+$('ar-despues').addEventListener('click', () => abrirMes(-1));
+$('dia-archivo').addEventListener('click', () => {
+  const dias = archivoDiario(R.items);
+  if (!dias.length) return;
+  callar();
+  ejemplares.clear();
+  meses.replaceChildren();
+  for (const d of dias) {
+    const mes = d.fecha.slice(0,7);
+    if (!ejemplares.has(mes)) {
+      meses.add(new Option(tituloMes(mes), mes));
+      ejemplares.set(mes, []);
+    }
+    ejemplares.get(mes).push(d);
+  }
+  abrirMes();
+  $('dia-archivo').focus({preventScroll:true});
+  archivo.showModal();
+  archivo.scrollTop = 0;
+});
+$('ar-cerrar').addEventListener('click', () => archivo.close());
+archivo.addEventListener('close', () => {
+  if (archivo.open) return;
+  ejemplares.clear();
+  for (const id of ['ar-mes','ar-dias','ar-fecha','ar-titular','ar-grabado','ar-datos']) $(id).replaceChildren();
+  $('ar-fecha').removeAttribute('datetime');
+});
 
 export function pintarDiario() {
   const caja = $('diario');

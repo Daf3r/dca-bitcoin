@@ -4,7 +4,7 @@ import { $, R, S } from './estado.js';
 import { abrirComprobante } from './comprobante.js';
 import { entero, fechaCorta, fechaHablada, libroAnual, medallas, semillero, ZONA } from './lib.js';
 import { retratoCronista } from './arte-osos-poses.js';
-import { arbolFamiliar, brote, relieveAnual } from './arte-postal.js';
+import { arbolFamiliar, brote, postalFamiliar, relieveAnual } from './arte-postal.js';
 import { abrirCarta } from './capsulas.js';
 import { cartaAbierta, insigniaPiedra, insigniaCumbre } from './arte-sellos.js';
 import { primeraVisita } from './cuaderno.js';
@@ -207,6 +207,43 @@ function museo(anio,abiertas) {
   sel.addEventListener('change',cambiar);
   cambiar();
 }
+
+// El archivo se construye con la ilustración original y nunca desde el DOM
+// del anuario, que puede contener fotografías de la montaña e iniciales.
+const postales = $('d-postales'), enlacePostal = $('po-guardar');
+let urlPostal;
+function soltarPostal() {
+  if (urlPostal) URL.revokeObjectURL(urlPostal);
+  urlPostal = null;
+  enlacePostal.removeAttribute('href');
+}
+function elegirPostal(boton) {
+  for (const b of $('po-motivos').children) b.setAttribute('aria-pressed',String(b === boton));
+  const motivo = boton.dataset.paisaje;
+  const svg = postalFamiliar(motivo);
+  const arte = $('po-arte');
+  arte.innerHTML = svg;
+  arte.setAttribute('aria-label', `${boton.textContent}. Tres osos saludan a la orilla del lago, bajo la montaña.`);
+  soltarPostal();
+  urlPostal = URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+  enlacePostal.href = urlPostal;
+  enlacePostal.download = `valle-${motivo}.svg`;
+}
+for (const b of $('po-motivos').children) b.onclick = () => elegirPostal(b);
+$('an-postales').onclick = () => {
+  elegirPostal($('po-motivos').firstElementChild);
+  $('an-postales').focus({preventScroll:true});
+  postales.showModal();
+  postales.scrollTop = 0;
+  pintarTitulo();
+};
+$('po-cerrar').onclick = () => postales.close();
+postales.addEventListener('close', () => {
+  if (postales.open) return;
+  soltarPostal();
+  $('po-arte').replaceChildren();
+  pintarTitulo();
+});
 
 function pintarFamilia(anio) {
   const personas = S.familia?.personas ?? 0;

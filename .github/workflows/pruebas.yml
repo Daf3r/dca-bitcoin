@@ -166,6 +166,32 @@ jobs:
         run: |
           node tests/septima_galeria.mjs
           node tests/octava_imprenta.mjs
+      - name: Novena expedición · Valle y refugios
+        if: matrix.parte == '1/3'
+        run: |
+          node tests/novena_retrato.mjs
+          node tests/novena_orillas.mjs
+          WEBGL=1 node tests/novena_orillas.mjs
+          node tests/novena_ribera.mjs
+          node tests/novena_refugios.mjs
+      - name: Novena expedición · Proyección, álbum y metas
+        if: matrix.parte == '2/3'
+        run: |
+          node tests/novena_sala.mjs
+          node tests/novena_cielo.mjs
+          node tests/novena_metas.mjs
+          node tests/novena_colecciones.mjs
+          node tests/novena_postales.mjs
+      - name: Novena expedición · Archivo, pasaporte e impresión
+        if: matrix.parte == '3/3'
+        run: |
+          if ! command -v pdfinfo || ! command -v pdftotext; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+          node tests/novena_archivo.mjs
+          node tests/novena_pasaporte.mjs
+          node tests/novena_diploma.mjs
       - name: Subir los registros de cada sexta parte
         if: always()
         uses: actions/upload-artifact@v4

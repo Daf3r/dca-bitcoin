@@ -2104,6 +2104,23 @@ export function sellosSemana(items, hoy = hoyISO(), tejido = semanasManta(items,
     return { idx: c.idx, numero: k + 1, desde: c.desde, hasta: c.hasta, nombre: nombreSemana(c.desde, c.hasta), sats: c.sats, n: c.n, extra: c.extra, saldo, altitud: altitud(saldo, escalaMontana(saldo)) };
   });
 }
+/** La primera compra fecha el sello de toda la semana, incluso al cruzar
+ * de trimestre o año. Se respeta el mismo lunes que usa la manta. */
+export function archivarSellos(sellos, items) {
+  const porSemana = new Map();
+  for (const c of items) {
+    if (c.tipo === 'venta') continue;
+    const idx = semana(c.fecha);
+    if (!porSemana.has(idx)) porSemana.set(idx, []);
+    porSemana.get(idx).push(c);
+  }
+  return sellos.map(s => {
+    const compras = porSemana.get(s.idx) ?? [];
+    const fecha = compras[0]?.fecha ?? s.desde;
+    const periodo = `${fecha.slice(0,4)}-${Math.ceil(Number(fecha.slice(5,7)) / 3)}`;
+    return { ...s, compras, periodo };
+  });
+}
 /** El sello que nace al guardar una compra: solo si es la primera de su semana (si no, esa semana ya tenía su sello); si no, null. */
 export function selloNuevo(items, fecha, hoy = hoyISO()) {
   const s = sellosSemana(items, hoy).find((x) => x.desde <= fecha && fecha <= x.hasta);
@@ -2319,6 +2336,24 @@ export function diario(R, hoy = hoyISO()) {
   return { fecha: hoy, edicion: fechaLarga(hoy), numero: Math.max(1, sem - semana(primera) + 1), titular, sub, clase, aviso: AVISO_DIARIO[clase], haceUnAnio: haceAnio, notaAnio: notaDeHaceUnAnio(R.items, hoy),
     talDia: tal ? { ...tal, texto: textoTalDia(tal) } : null, clasificados, pronostico, clima,
     altitud: altitud(R.sats, esc), sats: R.sats, valor: R.valor ?? null };
+}
+/** Una hoja por día anotado, a partir del libro en orden. El saldo al cierre
+ * puede ser inferior al hito si hubo otra operación esa misma tarde. */
+export function archivoDiario(items, hoy = hoyISO()) {
+  const dias = [];
+  const hitos = new Map(primerasLlegadas(items).map(d => [d.fecha, etapaDestacada(d.etapas)]));
+  for (const c of items) {
+    if (c.fecha > hoy) continue;
+    let d = dias.at(-1);
+    if (!d || d.fecha !== c.fecha) {
+      d = { fecha: c.fecha, cierre: 0, entradas: 0, salidas: 0, hito: hitos.get(c.fecha) ?? null };
+      dias.push(d);
+    }
+    if (c.tipo === 'venta') d.salidas += c.sats;
+    else d.entradas += c.sats;
+    d.cierre = c.satsAcum;
+  }
+  return dias.reverse();
 }
 export const textoDiario = (d) => `El Diario del Libro, edición del ${d.edicion}. ${d.titular}. ${d.sub}`;
 

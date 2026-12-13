@@ -452,7 +452,9 @@ function lago(c, W, H, ventas = 0, kv = 1) {
   // (Campamento 22) El lago de época: en la seca el agua baja (`.lago-nivel` encoge en el CSS) y deja ver su playa; en la lluviosa la
   // cubre. Tule en la orilla, una garza quieta y el cayuco del pescador.
   const pozo = W >= 1100 && !c.lago ? pradera(cx, cy, rx, ry, H, W) : { fondo: '', salida: '' };
-  return pozo.fondo + `<g class="lago" data-gz="${f1(2 * cx)}" aria-hidden="true">${cauce}<path class="lago-playa" d="${orilla}"/>${pozo.salida}<g class="lago-nivel"><path class="lago-agua" d="${orilla}" fill="url(#m-lago)"/><g class="ribera-espejo" clip-path="path('${orilla}')">${reflejos}${luzSobreAgua(p, c.sx < cx)}<g class="lago-luz">${sol}</g><g class="lago-luna">${reflejo}${estrellas}</g></g>${monedasDelLago(cx, cy, rx, ry, ventas)}<ellipse class="efecto-ambiente lago-onda" cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx * 0.6)}" ry="${f1(ry * 0.6)}"/><path class="lago-borde" d="${fondo}"/>${vidaLago({ cx, cy, rx, ry, k: kv })}</g>${tule({ cx, cy, rx, ry, k: kv })}${orilla50}<!--v-vacas--></g>`; // (22B) las vacas, en la orilla (se ponen con el valle)
+  // El contorno viene en coordenadas del valle. El recorte CSS path() sobre
+  // el grupo podía situarse fuera del lago y ocultar todos los reflejos.
+  return pozo.fondo + `<g class="lago" data-gz="${f1(2 * cx)}" aria-hidden="true">${cauce}<path class="lago-playa" d="${orilla}"/>${pozo.salida}<g class="lago-nivel"><path class="lago-agua" d="${orilla}" fill="url(#m-lago)"/><clipPath id="m-orilla"><path d="${orilla}"/></clipPath><g class="ribera-espejo" clip-path="url(#m-orilla)">${reflejos}${luzSobreAgua(p, c.sx < cx)}<g class="lago-luz">${sol}</g><g class="lago-luna">${reflejo}${estrellas}</g></g>${monedasDelLago(cx, cy, rx, ry, ventas)}<ellipse class="efecto-ambiente lago-onda" cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx * 0.6)}" ry="${f1(ry * 0.6)}"/><path class="lago-borde" d="${fondo}"/>${vidaLago({ cx, cy, rx, ry, k: kv })}</g>${tule({ cx, cy, rx, ry, k: kv })}${orilla50}<!--v-vacas--></g>`; // (22B) las vacas, en la orilla (se ponen con el valle)
 }
 
 /**
@@ -1615,6 +1617,22 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
     const sitio = sitioFauna(W, H, lg, Math.max(pb.xFin, pb.x0 + 48));
     dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1);
     visitaFauna(host, sitio);
+    // El tablón queda en el llano, fuera de las zonas de toque de la plaza,
+    // el lago y la fauna. No se monta dentro de la película ni en la tele.
+    const tablon = host.parentElement?.querySelector('#m-retrato');
+    if (tablon && tocable) {
+      host.dispatchEvent(new CustomEvent('libro:relieve', {detail:{
+        W, H, sy:c.sy, by, techo, ladoV, acostado:valle.forma === 'acostado',
+        via:hayVia ? via.via : Math.min(by-15,c.sy+H*.3), trenK:hayVia ? via.k : 0,
+      }}));
+      const ancho = Math.round(Math.min(108, Math.max(68, W * .085)));
+      const alto = Math.ceil(ancho * .72);
+      const fin = Math.min(lg.cx - lg.rx, sitio.x) - 6;
+      const x = Math.round(ladoV ? fin - ancho - 16 : fin - ancho);
+      const y = Math.round(ladoV ? Math.min(H - alto - 6, pb.yg + 19 - alto) : pb.yg - 52 - alto);
+      tablon.hidden = x < (ladoV ? Math.max(pb.xFin, bx) + 10 : bx + 18) || y < (valle.forma === 'esc' ? 0 : by + (ladoV ? -16 : 4));
+      Object.assign(tablon.style,{left:`${x}px`,top:`${y}px`,width:`${ancho}px`,height:`${alto}px`});
+    }
   }
   if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb.u0, camino, L); // (32)
   if ((tocable || ambiente) && !pelicula) capasDelPueblo(host); // (34), (51, F3) y (49, 25)
@@ -2328,6 +2346,13 @@ function sitioPapel(W, H, by, pts, cajas) {
 // dentro de una imagen no podrían tener nombre ni foco. La tarjeta y los botones se rehacen con cada dibujo.
 const TOQUE = 48;
 let abierta = null;
+// La ruta y la luz naranja siguen al saldo actual. La fecha corresponde
+// a la primera llegada, incluso si el libro ya bajó de ese campamento.
+function detalleCampamento(m, sats, fecha, cima) {
+  const t = textoCampamento(m, sats, fecha, cima, estado.libro);
+  if (!t.alcanzado && fecha) t.texto = `Primera llegada el ${fechaLarga(fecha)}. ${t.texto}`;
+  return t;
+}
 function banderas(host, campos, W, H) {
   const { sats, fechas } = estado;
   const caja = host.parentElement?.querySelector('#m-banderas');
@@ -2335,7 +2360,8 @@ function banderas(host, campos, W, H) {
   estado.caja = caja;
   // De arriba abajo: el orden de tabulación es el visual.
   const botones = [...campos].sort((a, b) => a.p.y - b.p.y).map(({ m, p, cima, lado }) => {
-    const t = textoCampamento(m, sats, fechas[m] ?? null, cima, estado.libro);
+    const t = detalleCampamento(m, sats, fechas[m] ?? null, cima);
+    if (fechas[m]) host.querySelector(`.campo[data-m="${m}"]`)?.classList.add('visitado');
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'm-bandera';
@@ -2349,6 +2375,17 @@ function banderas(host, campos, W, H) {
     b.addEventListener('click', () => (abierta === m ? cerrarTarjeta() : abrirTarjeta(m)));
     return b;
   });
+  // Si cambia el tamaño al volver del mapa, conservar el botón que tiene
+  // foco y el diálogo anidado. Recalcular la posición con el nuevo relieve.
+  const anterior = caja.querySelector('#m-tarjeta:not([hidden])');
+  if (anterior && abierta !== null && campos.some(c => c.m === abierta)) {
+    const y = anterior.scrollTop;
+    for (const b of caja.querySelectorAll('.m-bandera')) b.remove();
+    anterior.before(...botones);
+    abrirTarjeta(abierta);
+    anterior.scrollTop = y;
+    return;
+  }
   const tarjeta = document.createElement('div');
   tarjeta.className = 'm-tarjeta';
   tarjeta.id = 'm-tarjeta';
@@ -2371,6 +2408,10 @@ function prepararTarjeta(tarjeta,caja) {
   </div>
   <div class="m-refugio" aria-hidden="true"><div class="m-cerro"></div><div class="m-pet"></div><div class="m-viajero"></div></div>
   <b id="m-tarjeta-t"></b><p id="m-tarjeta-p"></p>
+  <button type="button" id="m-interior" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 12 12 3l10 9M5 10v11h14V10M10 21v-8h4v8"/></svg>
+    Entrar al refugio
+  </button>
   <button type="button" id="m-revivir" hidden><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 2 16 9 4 16Z"/></svg>Revivir la llegada</button>
   <p class="m-mensaje" id="m-mensaje" hidden></p><small class="m-mensaje-nota" id="m-mensaje-nota" hidden></small><button type="button" class="m-firmas" id="m-firmas" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-libro"/></svg><span class="m-firmas-t"><span class="m-firmas-k">Libro de cumbre</span><span class="m-firmas-r" id="m-firmas-r"></span></span></button><button type="button" class="m-tarjeta-escribir" id="m-escribir" hidden></button>`;
   for (const b of tarjeta.querySelectorAll('.m-salto-hito')) {
@@ -2381,6 +2422,11 @@ function prepararTarjeta(tarjeta,caja) {
       (b.disabled ? tarjeta.querySelector(b.id==='m-subir'?'#m-bajar':'#m-subir') : b).focus({preventScroll:true});
     });
   }
+  tarjeta.querySelector('#m-interior').addEventListener('click', e => {
+    if (abierta === null) return;
+    e.currentTarget.focus({preventScroll:true});
+    document.dispatchEvent(new CustomEvent('libro:refugio', {detail:{ m:abierta, fecha:estado.fechas[abierta] }}));
+  });
   tarjeta.querySelector('#m-revivir').addEventListener('click',()=>{
     const m = abierta;
     if (m===null || !estado.fechas[m] || estado.sats<m) return;
@@ -2404,10 +2450,10 @@ function abrirTarjeta(m) {
   const tarjeta = caja?.querySelector('#m-tarjeta');
   if (!campo || !tarjeta) return;
   if (!tarjeta.firstElementChild) prepararTarjeta(tarjeta,caja);
-  const t = textoCampamento(m, sats, fechas[m] ?? null, campo.cima, estado.libro);
+  const t = detalleCampamento(m, sats, fechas[m] ?? null, campo.cima);
   tarjeta.querySelector('#m-tarjeta-t').textContent = t.titulo;
   tarjeta.querySelector('#m-tarjeta-p').textContent = t.texto;
-  tarjeta.dataset.estado = t.alcanzado ? 'alcanzado' : 'futuro';
+  tarjeta.dataset.estado = t.alcanzado ? 'alcanzado' : fechas[m] ? 'regreso' : 'futuro';
   // Un campamento alcanzado, con su fecha conocida, se «talla» en piedra (campamento 13C); el texto de siempre queda para los lectores.
   const fecha = fechas[m] ?? null, piedra = Boolean(t.alcanzado && fecha);
   tarjeta.querySelector('.m-pet').innerHTML = piedra ? petroglifo({ cifra: nombreHito(m), titulo: t.titulo, fecha: fechaLarga(fecha), cima: campo.cima }) : '';

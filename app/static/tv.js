@@ -8,7 +8,7 @@ import { pintarMontana } from './pintar.js';
 import { franjaDelTren } from './montana.js';
 import { dibujoDe, detalleDe } from './historia.js';
 import { preferenciaCronista } from './anuario.js';
-import { paginasSala, laminaSala, escenaDeSala } from './sala.js';
+import { paginasSala, laminaSala, escenaDeSala, lucesDeSala } from './sala.js';
 import { caminoTV, cargarRed, girarFechaTV, pintarRed } from './red.js';
 
 import { CLAVE_DUERME, horaReloj, teleDuermeActiva } from './reloj-tv.js';
@@ -49,6 +49,7 @@ function pintarSismo() {
 /** La fiesta de la tele (idea 5): al anotarse una compra, una tarjeta grande en la escena unos segundos (la montaña sube con su celebración). */
 let fiestaTimer = 0;
 export function fiestaTV(antes, despues, sats) {
+  if (cerrarPaseo) return;
   const t = tarjetaFiesta(antes, despues, sats);
   dejarSala();
   ocultarMarco(true); // una compra nueva siempre gana al marco de la historia
@@ -86,7 +87,15 @@ export function pintarTV() {
   if (sala && sala.compras !== S.compras) {
     // También una edición, una venta o una anulación puede cambiar el año
     // expuesto. Retirar las cifras antiguas incluso con el mando en pausa.
-    dejarSala();
+    if (cerrarPaseo) {
+      // Reemplazar la página caducada bajo la proyección opaca. Al volver
+      // se verá el mirador y no el saldo anterior ni la nueva compra.
+      sala.compras = S.compras;
+      sala.paginas = paginasSala(R.items,listosTele());
+      sala.indice = sala.paginas.findIndex(p=>p.escena==='lago');
+      sala.resta = PASO;
+      pintarLamina();
+    } else dejarSala();
   }
   pintarSismo();
   pintarReloj();
@@ -420,10 +429,13 @@ function listosTele() {
 // Mando del álbum. Solo se dibuja la página a la vista.
 // El reposo y la llegada de una compra conservan la prioridad.
 const PASO = 18000;
+let cerrarPaseo;
+export const teleEnSilencio = () => dormida || Boolean(cerrarPaseo);
 let sala = null, silencioHasta = 0, cierreVisto = '';
 function dejarSala() {
   if (!sala) return;
   sala = null;
+  cerrarPaseo?.();
   controlesObra(false);
   delete raiz.dataset.sala;
   delete raiz.dataset.salaPausa;
@@ -465,7 +477,8 @@ function pintarLamina() {
   if (ilustrada) {
     const { quien,color } = preferenciaCronista();
     lienzo.dataset.panuelo = color;
-    lienzo.innerHTML = laminaSala(pagina,quien);
+    if (pagina.franja) sala.obra = lucesDeSala(pagina,sala.dia);
+    lienzo.innerHTML = sala.obra?.svg ?? laminaSala(pagina,quien);
     $('tvm-desc').textContent = pagina.texto;
   } else {
     const d = dibujoDe(pagina.vh,null,{ libro:true,anio:null });
@@ -542,13 +555,17 @@ function recorrerObra(paso) {
     $('tvm-lienzo').firstElementChild.setAttribute('viewBox',`0 ${p.y} 320 ${p.alto}`);
     $('tv-marco').querySelector('.tvm-k').textContent = `Pauta ${p.j+1} de ${p.n}`;
   }
-  $('tvm-desc').textContent = detalleDe(obra,i,true);
+  if (obra.tipo==='lago') {
+    $('tv-marco').querySelector('.tvm-k').textContent = 'Luces del lago';
+    $('tvm-t').textContent = obra.lista[i].nombre;
+    $('tvm-desc').textContent = obra.lista[i].texto;
+  } else $('tvm-desc').textContent = detalleDe(obra,i,true);
   $('tvm-cuenta').textContent = `${i+1} / ${n}`;
 }
 
 function controlesObra(dentro) {
   const marco = $('tv-marco');
-  if (dentro) {
+  if (dentro && sala.obra.tipo!=='lago') {
     marco.insertAdjacentHTML('afterbegin', fondoGaleria(sala.obra.tipo,true));
     if (sala.obra.tipo === 'partitura') {
       marco.insertAdjacentHTML('beforeend','<div class="tvm-oso" aria-hidden="true">'+osoGaleria('partitura')+'</div>');
@@ -559,8 +576,9 @@ function controlesObra(dentro) {
     marco.querySelector('.dh-horizonte')?.remove();
   }
   raiz.toggleAttribute('data-sala-pieza',dentro);
+  $('tvm-explorar').textContent = sala?.obra?.tipo==='lago' ? 'Cambiar luz' : 'Explorar';
   $('tvm-explorar').hidden = dentro || !sala?.obra?.lista.length;
-  $('tvm-pausa').hidden = dentro;
+  $('tvm-pausa').hidden = $('tvm-paseo').hidden = dentro;
   $('tvm-volver').textContent = dentro ? 'Álbum' : 'Volver';
   $('tvm-prev').setAttribute('aria-label', dentro ? 'Elemento anterior' : 'Página anterior');
   $('tvm-next').setAttribute('aria-label', dentro ? 'Elemento siguiente' : 'Página siguiente');
@@ -572,7 +590,7 @@ function explorarSala() {
   if (!sala?.obra?.lista.length || sala.pieza != null || raiz.hasAttribute('data-discreto')) return;
   sala.continuar = !sala.pausa;
   if (!sala.pausa) pausarSala();
-  sala.pieza = sala.obra.lista.length-1;
+  sala.pieza = sala.obra.inicio ?? sala.obra.lista.length-1;
   controlesObra(true);
   recorrerObra(0);
   $('tvm-volver').focus({preventScroll:true});
@@ -581,6 +599,10 @@ function retrocederSala() {
   if (sala?.pieza == null) { salirDelAlbum(); return; }
   sala.pieza = null;
   controlesObra(false);
+  if (sala.obra.origen) {
+    $('tvm-t').textContent = sala.obra.origen.nombre;
+    $('tv-marco').querySelector('.tvm-k').textContent = sala.obra.origen.rotulo;
+  }
   $('tvm-lienzo').innerHTML = sala.obra.svg;
   $('tvm-desc').textContent = sala.obra.desc;
   if (sala.continuar) pausarSala(); else estadoMando();
@@ -597,9 +619,11 @@ function mando(e) {
     if (!e.repeat) retrocederSala();
     return;
   }
-  if (sala && !sala.automatica && sala.pieza == null && !$('tvm-explorar').hidden && ['ArrowUp','ArrowDown'].includes(e.key)) {
+  if (sala && !sala.automatica && sala.pieza == null && ['ArrowUp','ArrowDown'].includes(e.key)) {
     e.preventDefault();
-    $(e.key==='ArrowUp'?'tvm-explorar':'tvm-pausa').focus({preventScroll:true});
+    const arriba=e.key==='ArrowUp';
+    const pausa=arriba ? e.target===$('tvm-paseo') || $('tvm-explorar').hidden : e.target===$('tvm-explorar');
+    $(pausa?'tvm-pausa':arriba?'tvm-explorar':'tvm-paseo').focus({preventScroll:true});
     return;
   }
   if (e.key==='Enter' && e.target.closest?.('button,a,input,select,textarea')) return;
@@ -620,6 +644,33 @@ $('tvm-next').addEventListener('click',()=>moverMando(1));
 $('tvm-pausa').addEventListener('click',pausarSala);
 $('tvm-explorar').addEventListener('click',explorarSala);
 $('tvm-volver').addEventListener('click',retrocederSala);
+// El paseo toma prestado el mando del álbum. Su único avance automático
+// sustituye al del álbum hasta que se cierra la proyección.
+$('tvm-paseo').addEventListener('click',async()=>{
+  const boton=$('tvm-paseo');
+  if (!sala || sala.pieza!=null || cerrarPaseo || boton.hasAttribute('aria-busy')) return;
+  const origen=sala, continuar=!sala.pausa;
+  if (continuar) pausarSala();
+  const volver=()=>{
+    cerrarPaseo=undefined;
+    if (sala!==origen || sala.pieza!=null) return;
+    if (continuar && sala.pausa) pausarSala();
+    boton.focus({preventScroll:true});
+  };
+  boton.setAttribute('aria-busy','true');
+  const url=new URL('./viaje-tv.js',import.meta.url);
+  url.search=new URL(import.meta.url).search;
+  try {
+    const { pasear }=await import(url.href);
+    if (sala!==origen || !sala.pausa || sala.pieza!=null || document.hidden) { volver(); return; }
+    cerrarPaseo=pasear($('montana').hasAttribute('data-incursion'),volver);
+    if (!cerrarPaseo) volver();
+    boton.textContent='Paseo';
+  } catch {
+    volver();
+    boton.textContent='Reintentar paseo';
+  } finally { boton.removeAttribute('aria-busy'); }
+});
 new MutationObserver(()=>{
   if (sala && raiz.hasAttribute('data-discreto')) dejarSala();
 }).observe(raiz,{attributes:true,attributeFilter:['data-discreto']});
@@ -785,7 +836,7 @@ export function atardecerAcelerado() {
   return true;
 }
 function vigilarAtardecer() {
-  if (!enTV() || ritualEnCurso || document.visibilityState !== 'visible') return;
+  if (!enTV() || ritualEnCurso || cerrarPaseo || document.visibilityState !== 'visible') return;
   const nivel = raiz.dataset.efectos;
   if (nivel === 'ninguno') return;
   const h = window.libroCielo?.hora();

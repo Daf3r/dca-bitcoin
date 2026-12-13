@@ -707,6 +707,14 @@ export function llano(geo) {
     + `<path class="v-llano" d="${borde}L${f1(W + 10)} ${f1(H + 10)}L-10 ${f1(H + 10)}Z" fill="url(#m-v-llano)"/><path class="v-llano-filo" d="${borde}"/></g>`;
 }
 
+// Una parcela baja no admite cafetos y una orilla estrecha puede quedar
+// sin árboles. No crear trazos vacíos ni animaciones para esas plantas.
+function trazoValle(clase, d, ancho) {
+  if (!d) return '';
+  const grosor = ancho == null ? '' : ` stroke-width="${f1(ancho)}"`;
+  return `<path class="${clase}" d="${d}"${grosor}/>`;
+}
+
 /**
  * Los campos del llano: parcelas en perspectiva (verde tierno, verde hondo y la del color de la época), separadas por setos de matas,
  * entre el bosque del pie de la montaña y el pueblo. Una de ellas es la milpa (devuelve su sitio). De `x0` a `x1`.
@@ -849,13 +857,14 @@ export function campos({ borde, yAbajo, x0 = -6, x1, k = 1, vx, evitar = null, a
   }
   // (Campamento 53A) Aquí no hay neblina: los velos del 22B (y el montículo que se probó en su lugar) quedaban montados sobre el pueblo.
   // La del valle va detrás de la montaña (arte-valle.js: marDeNiebla) y el pueblo se ve limpio delante de ella.
-  const svg = tono.map((d, i) => `<path class="v-parc v-parc-${i}" d="${d}"/>`).join('') + `<path class="v-surco" d="${surco}" stroke-width="${f1(0.8 * k)}"/><path class="v-loma-campo" d="${loma}" stroke-width="${f1(1.1 * k)}"/>`
-    + `<path class="v-ribazo" d="${ribazos}"/><path class="v-ribazo-sol" d="${reflejos}"/>`
-    + `<path class="v-cafetal" d="${cafeto}"/><path class="v-brote" d="${brotes}"/><path class="v-cerezas" d="${cerezas}"/>`
-    + `<path class="v-vereda" d="${loma}" stroke-width="${f1(k * 3.1)}"/><path class="v-vereda-sol" d="${loma}" stroke-width="${f1(k * 1.3)}"/>`
-    + `<path class="v-espigas" d="${espigas}"/><path class="v-floracion" d="${flores}"/>`
-    + `<path class="v-arbolito-tronco" d="${tronco}" stroke-width="${f1(0.9 * k)}"/><path class="v-arbolito" d="${copa}"/><path class="v-arbolito-l" d="${copaL}"/>`
-    + `<path class="v-mango" d="${mangos}"/><path class="v-mango-sol" d="${mangoSol}"/><path class="v-mango-fruta" d="${fruta}"/>`;
+  const svg = tono.map((d, i) => trazoValle(`v-parc v-parc-${i}`, d)).join('')
+    + trazoValle('v-surco', surco, 0.8 * k) + trazoValle('v-loma-campo', loma, 1.1 * k)
+    + trazoValle('v-ribazo', ribazos) + trazoValle('v-ribazo-sol', reflejos)
+    + trazoValle('v-cafetal', cafeto) + trazoValle('v-brote', brotes) + trazoValle('v-cerezas', cerezas)
+    + trazoValle('v-vereda', loma, k * 3.1) + trazoValle('v-vereda-sol', loma, k * 1.3)
+    + trazoValle('v-espigas', espigas) + trazoValle('v-floracion', flores)
+    + trazoValle('v-arbolito-tronco', tronco, 0.9 * k) + trazoValle('v-arbolito', copa) + trazoValle('v-arbolito-l', copaL)
+    + trazoValle('v-mango', mangos) + trazoValle('v-mango-sol', mangoSol) + trazoValle('v-mango-fruta', fruta);
   return { svg, milpa: evitar && mejor < 0 ? null : milpa };
 }
 
@@ -971,9 +980,12 @@ export function primerPlano({ W, H, sitios = [], huecos = [], k = 1, forma = 'te
       arbol += poli([[x - 1 * k, y], [x + 1 * k, y], [x + 0.8 * k, y - h * 0.2], [x - 0.8 * k, y - h * 0.2]]);
     }
   }
-  return `<g class="v-primer" aria-hidden="true"><path class="v-pp-arbol" d="${arbol}"/><path class="v-pp-arbol-l" d="${arbolL}"/><path class="v-pp-mata" d="${mata}"/><path class="v-pp-mata-l" d="${mataL}"/>`
-    + `<path class="v-pp-maguey" d="${maguey}"/><path class="v-pp-zacate" d="${zacate}"/><path class="v-pp-zacate-l" d="${zacateL}"/><path class="v-pp-flor v-sin-navidad" d="${flor}" stroke-width="${f1(2 * k)}"/>`
-    + `<path class="v-navidad v-pascua" d="${pascua}"/><path class="v-navidad v-pascua-c" d="${pascuaC}" stroke-width="${f1(1.3 * k)}"/></g>`;
+  return '<g class="v-primer" aria-hidden="true">'
+    + trazoValle('v-pp-arbol', arbol) + trazoValle('v-pp-arbol-l', arbolL)
+    + trazoValle('v-pp-mata', mata) + trazoValle('v-pp-mata-l', mataL) + trazoValle('v-pp-maguey', maguey)
+    + trazoValle('v-pp-zacate', zacate) + trazoValle('v-pp-zacate-l', zacateL)
+    + trazoValle('v-pp-flor v-sin-navidad', flor, 2 * k)
+    + trazoValle('v-navidad v-pascua', pascua) + trazoValle('v-navidad v-pascua-c', pascuaC, 1.3 * k) + '</g>';
 }
 
 // 73 y 75 · Agrupar las dos orillas por material. Un solo trazo por tono,

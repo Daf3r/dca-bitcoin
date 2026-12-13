@@ -28,7 +28,7 @@ try{
         const paso=q('#m-yo').getAttribute('transform');
         const marcas=[...document.querySelectorAll('#montana .etapa')].map(e=>e.getAttribute('transform'));
         const recorte=getComputedStyle(q('.ribera-espejo')).clipPath;
-        return {paso,marcas,roca:!!q('.v-q-islote'),recorte:recorte.startsWith('path('),motor:q('canvas.sierra-gl')?'pixi':'svg',
+        return {paso,marcas,roca:!!q('.v-q-islote'),recorte:recorte.includes('#m-orilla') && q('#m-orilla path')?.getAttribute('d')===q('.lago-agua').getAttribute('d'),motor:q('canvas.sierra-gl')?'pixi':'svg',
           desborde:document.documentElement.scrollWidth>innerWidth+1,
           invalido:!!document.querySelector('#montana [d*="NaN"]')};
       });

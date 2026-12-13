@@ -1753,6 +1753,10 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   const pinosLadera = [...(lb.match(/class="lb-pino-s" d="([^"]*)"/)?.[1] ?? '').matchAll(/M([\d.]+) ([\d.]+)L/g)].map((m) => [Number(m[1]), Number(m[2])]);
   ok(pinosLadera.length > 20 && pinosLadera.every(([x, y]) => muestras.every(([a, b]) => Math.hypot(a - x, b - y) > 6)), `ladera baja: ${pinosLadera.length} pinos y ninguno sobre el sendero`);
   const pp = P.primerPlano({ W: 390, H: 764, sitios: [10, 40, 80, 120, 160, 200, 240, 280, 320, 360, 380], huecos: [[0, 260]], k: 1.3, forma: 'tel' });
+  const estrecho = P.campos({ borde, yAbajo: 609, x0: -6, x1: 396, k: 1, vx: 242 }).svg;
+  const sinSitios = P.primerPlano({ W: 390, H: 764, sitios: [], k: 1.3 });
+  ok(!/ d=""/.test(estrecho + sinSitios + pp + cm.svg), 'el valle omite los trazos vacíos de campos y orillas');
+  ok(estrecho.includes('v-parc') && sinSitios.includes('v-pp-zacate') && !sinSitios.includes('v-pp-arbol'), 'en el espacio estrecho quedan parcelas y zacate');
   const todo = [P.llano(geo), cm.svg, svg, pp, lb].join('');
   ok(!/style=|<script|on[a-z]+=|NaN/i.test(todo) && (todo.match(/class="([^"]+)"/g) || []).every((x) => /class="(efecto-ambiente |copa|v-|vll-|lb-)/.test(x)), 'valle 22C: todo sin estilos ni scripts en línea ni NaN, con clases propias');
   // El presupuesto del valle en el teléfono (campamento 22C): el pueblo, sus campos y el primer plano, más lo de arte-valle (con seis

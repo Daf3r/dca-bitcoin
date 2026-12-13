@@ -1,4 +1,4 @@
-import { fechasDeMes, tituloMes, aniosTronco, bosqueDelAnio, refugiosPorAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
+import { archivarSellos, fechasDeMes, tituloMes, aniosTronco, bosqueDelAnio, refugiosPorAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
 import { recortePauta, fondoGaleria, emblemaHistoria, osoGaleria, constelacion, estratos, manta, mantaPrimer, partitura as dibujarPartitura, torre, tronco } from './arte-historia.js';
 import { claroDelBosque, panoramaBosque, postal } from './arte-postal.js';
 import { cuatroEstaciones, dosBosques } from './postal-llegada.js';
@@ -10,10 +10,13 @@ import { certificado, lacre, selloSemana } from './arte-sellos.js';
 import { tocarPasos } from './sonido.js';
 import { ico, medalla } from './iconos.js';
 import { pose, retratoCronista, teleferico } from './arte-osos-poses.js';
-import { cumpleDeHoy } from './pintar.js';
+import { cumpleDeHoy, pintarTitulo } from './pintar.js';
 import { $, R, S, esAdmin, reducido, vozLibro } from './estado.js';
 import { abrirPelicula, hayPelicula } from './pelicula.js';
+import { abrirComprobante } from './comprobante.js';
 import { verComprasEntre } from './lista.js';
+import './interiores.js';
+import { prepararIncursion } from './incursion.js';
 import { irAPestana } from './pestanas.js';
 
 // «Tu historia» (ideas 37 y 38): en «Tu cuenta», las medallas de constancia y la línea de tiempo de cómo llegaste hasta aquí.
@@ -536,21 +539,74 @@ $('dh-lienzo').addEventListener('keydown', (e) => {
   elegir(porIndice(datos, Math.max(0, Math.min(ult, sig))));
 });
 
-// El certificado de altitud (campamento 13B): un diálogo con el grabado y su descripción.
-$('dh-cert').addEventListener('click', () => {
+// 185 · El tablero de la vereda y la galería comparten las dos láminas.
+// Las descargas son los originales de la ilustración, sin datos del libro.
+const retratos = $('d-retrato');
+const laminas = [...retratos.querySelectorAll('figure')];
+function enmarcar(elegida) {
+  for (const lamina of laminas) {
+    lamina.hidden = Boolean(elegida && elegida !== lamina);
+    lamina.querySelector('button').setAttribute('aria-pressed', String(lamina === elegida));
+  }
+  $('retratos-volver').hidden = !elegida;
+  retratos.scrollTop = 0;
+}
+function abrirRetratos() {
   parar();
-  const d = datosCertificado(R, esAdmin() ? S.usuario : null, hoyISO(), { montana: S.montana });
-  $('cert-lienzo').innerHTML = certificado(d);
-  $('cert-desc').textContent = textoCertificado(d);
-  $('cert-valores').textContent = `${entero(d.sats)} sats · ${d.btc} BTC${d.racha > 1 ? ` · Racha de ${d.racha}` : ''}`;
-  textoVisible(false);
-  const dialogo = $('d-cert');
-  dialogo.showModal();
-  dialogo.scrollTop = 0;
+  for (const lamina of laminas) lamina.querySelector('img').src = lamina.querySelector('a').href;
+  enmarcar(null);
+  retratos.showModal();
+}
+for (const lamina of laminas) {
+  lamina.querySelector('button').addEventListener('click', () => {
+    enmarcar($('retratos-volver').hidden ? lamina : null);
+  });
+}
+function volverAlPar() {
+  const boton = retratos.querySelector('[aria-pressed="true"]');
+  enmarcar(null);
+  boton?.focus({ preventScroll:true });
+}
+$('retratos-volver').addEventListener('click', volverAlPar);
+retratos.addEventListener('cancel', e => {
+  if ($('retratos-volver').hidden) return;
+  e.preventDefault();
+  volverAlPar();
+});
+retratos.addEventListener('close', () => {
+  if (!retratos.open) for (const img of retratos.querySelectorAll('img')) img.removeAttribute('src');
+});
+$('retratos-cerrar').addEventListener('click', () => retratos.close());
+$('dh-retrato').addEventListener('click', abrirRetratos);
+$('m-retrato').addEventListener('click', abrirRetratos);
+$('pu-retrato').addEventListener('click', abrirRetratos);
+prepararIncursion($('montana'), $('retratos-incursion'), () => {
+  retratos.close();
+  if ($('d-pueblo').open) $('d-pueblo').close();
+  irAPestana('resumen');
+  window.scrollTo({top:0,behavior:'instant'});
+  ($('m-retrato').hidden ? $('s-ocultar') : $('m-retrato')).focus({preventScroll:true});
+});
+
+// 180 · La impresión parte siempre de una copia sin nombres ni cantidades.
+const dialogoCert = $('d-cert');
+const opcionesCert = $('cert-opciones');
+function dibujarDiploma(copia) {
+  const permisos = !opcionesCert.hidden && !document.documentElement.hasAttribute('data-discreto');
+  const nombres = !copia || (permisos && esAdmin() && $('cert-nombres').checked);
+  const reservado = copia && !(permisos && $('cert-cifras').checked);
+  const d = datosCertificado(reservado ? {} : R, nombres && esAdmin() ? S.usuario : null,
+    hoyISO(), { montana: nombres ? S.montana : null });
+  $('cert-lienzo').innerHTML = certificado(d, { reservado });
+  $('cert-desc').textContent = reservado
+    ? `Certificado de altitud${d.nombre ? ` de ${d.nombre}` : ''}${d.montana ? ` en «${d.montana}»` : ''}. Huella en el valle de los osos. ${d.fecha}.`
+    : textoCertificado(d);
+  $('cert-valores').textContent = reservado ? '' : `${entero(d.sats)} sats · ${d.btc} BTC${d.racha > 1 ? ` · Racha de ${d.racha}` : ''}`;
+  dialogoCert.toggleAttribute('data-papel', copia);
   // Ajustar con la fuente real, también si el nombre consta de letras anchas o emojis.
-  const textos = [...dialogo.querySelectorAll('[data-ancho]')];
+  const textos = [...dialogoCert.querySelectorAll('[data-ancho]')];
   const ajustar = () => {
-    if (!dialogo.open) return;
+    if (!dialogoCert.open) return;
     const anchos = textos.map(t => t.getComputedTextLength());
     textos.forEach((t, i) => {
       if (anchos[i] > Number(t.dataset.ancho)) {
@@ -559,7 +615,45 @@ $('dh-cert').addEventListener('click', () => {
       }
     });
   };
-  document.fonts.ready.then(ajustar);
+  ajustar();
+  if (document.fonts.status !== 'loaded') document.fonts.ready.then(ajustar);
+}
+function prepararDiploma(copia) {
+  $('cert-nombres').checked = false;
+  $('cert-cifras').checked = false;
+  $('cert-nombres').parentElement.hidden = !esAdmin();
+  $('cert-preparar').setAttribute('aria-expanded', String(copia));
+  $('cert-preparar').textContent = copia ? 'Ver original' : 'Preparar impresión';
+  opcionesCert.hidden = !copia;
+  dibujarDiploma(copia);
+  dialogoCert.scrollTop = 0;
+}
+$('dh-cert').addEventListener('click', () => {
+  parar();
+  textoVisible(false);
+  dialogoCert.showModal();
+  pintarTitulo();
+  prepararDiploma(false);
+});
+$('cert-preparar').addEventListener('click', () => {
+  prepararDiploma(opcionesCert.hidden);
+  if (!opcionesCert.hidden) opcionesCert.querySelector(esAdmin() ? '#cert-nombres' : '#cert-cifras').focus();
+});
+opcionesCert.addEventListener('change', () => dibujarDiploma(true));
+$('cert-imprimir').addEventListener('click', () => window.print());
+// Ctrl+P también pasa por la copia. Fuera de la vista previa no hay permisos
+// de impresión activos, ni siquiera si se habían marcado en una visita previa.
+window.addEventListener('beforeprint', () => {
+  if (dialogoCert.open) dibujarDiploma(true);
+});
+window.addEventListener('afterprint', () => {
+  if (dialogoCert.open) dibujarDiploma(!opcionesCert.hidden);
+});
+dialogoCert.addEventListener('close', () => {
+  if (dialogoCert.open) return;
+  $('cert-lienzo').replaceChildren();
+  $('cert-desc').textContent = $('cert-valores').textContent = '';
+  pintarTitulo();
 });
 function textoVisible(si) {
   $('cert-texto').hidden = !si;
@@ -574,8 +668,18 @@ const PAS_PASO = 24;
 let pasVisibles = PAS_PASO;
 let pasSellos = [];
 function pintarPasaporte(tejido) {
-  pasSellos = sellosSemana(R.items, hoyISO(), tejido).reverse();
-  pasVisibles = PAS_PASO;
+  pasSellos = archivarSellos(sellosSemana(R.items, hoyISO(), tejido), R.items).reverse();
+  const periodo = $('pas-periodo'), previo = periodo.value;
+  periodo.replaceChildren(new Option('Todos los sellos', ''));
+  const rangos = ['Ene – Mar', 'Abr – Jun', 'Jul – Sep', 'Oct – Dic'];
+  for (const clave of new Set(pasSellos.map(s => s.periodo))) {
+    const [anio, trimestre] = clave.split('-');
+    periodo.add(new Option(`${rangos[trimestre - 1]} ${anio}`, clave));
+  }
+  periodo.value = previo;
+  if (periodo.selectedIndex < 0) periodo.selectedIndex = 0;
+  $('pas-nav').hidden = periodo.options.length < 3;
+  $('dh-pas-txt').classList.toggle('sr', !$('pas-nav').hidden);
   $('dh-pas-caja').hidden = !pasSellos.length;
   cuenta('pasaporte', `${pasSellos.length} ${pasSellos.length === 1 ? 'semana' : 'semanas'}`);
   $('dh-pas-txt').textContent = textoPasaporte(pasSellos, vozLibro());
@@ -583,19 +687,81 @@ function pintarPasaporte(tejido) {
 }
 function dibujarPasaporte(foco = false) {
   const lista = $('dh-pasaporte'), antes = lista.children.length;
-  lista.textContent = '';
-  for (const s of pasSellos.slice(0, pasVisibles)) {
-    const li = nodo('li', 'sello-sem');
-    li.insertAdjacentHTML('beforeend', selloSemana(s));
-    li.append(nodo('b', null, s.nombre), nodo('small', null, `+${entero(s.sats)} sats`));
+  const select = $('pas-periodo');
+  const ss = select.value ? pasSellos.filter(s => s.periodo === select.value) : pasSellos;
+  $('pas-ant').disabled = select.selectedIndex === select.options.length - 1;
+  $('pas-sig').disabled = select.selectedIndex < 2;
+  $('pas-cuenta').textContent = `${ss.length} ${ss.length === 1 ? 'semana' : 'semanas'}`;
+  if (!foco) lista.replaceChildren();
+  for (const s of ss.slice(foco ? antes : 0, pasVisibles)) {
+    const li = nodo('li', 'sello-sem'), abrir = nodo('button');
+    abrir.type = 'button';
+    abrir.setAttribute('aria-haspopup', 'dialog');
+    // Fecha e importe, en el mismo orden que se ven, dan nombre al botón.
+    // La descripción añade el contexto sin interrumpir ni repetir la etiqueta.
+    const detalle = nodo('span', null, `Sello n.º ${s.numero}. ${s.n} ${s.n === 1 ? 'compra' : 'compras'}. Saldo al cierre de ${entero(s.saldo)} sats.`);
+    detalle.hidden = true;
+    detalle.id = 'pas-detalle-' + s.desde;
+    abrir.setAttribute('aria-describedby', detalle.id);
+    abrir.dataset.semana = s.desde;
+    abrir.innerHTML = selloSemana(s);
+    abrir.append(nodo('b', null, s.nombre), nodo('small', null, `+${entero(s.sats)} sats`));
+    abrir.addEventListener('click', () => {
+      abrir.focus({preventScroll:true});
+      abrirSemana(s);
+    });
     li.title = textoSelloSemana(s, vozLibro());
+    li.append(abrir, detalle);
     lista.append(li);
   }
   const mas = $('dh-pas-mas');
-  mas.hidden = pasVisibles >= pasSellos.length;
-  mas.textContent = `Ver ${Math.min(PAS_PASO, pasSellos.length - pasVisibles)} más`;
-  if (foco && lista.children[antes]) { lista.children[antes].tabIndex = -1; lista.children[antes].focus(); }
+  mas.hidden = pasVisibles >= ss.length;
+  mas.textContent = `Ver ${Math.min(PAS_PASO, Math.max(0, ss.length - pasVisibles))} más`;
+  if (foco) lista.children[antes]?.querySelector('button').focus();
 }
+function cambiarTrimestre(paso) {
+  const select = $('pas-periodo');
+  if (paso) {
+    select.selectedIndex += paso;
+    select.focus({preventScroll:true});
+  }
+  pasVisibles = PAS_PASO;
+  dibujarPasaporte();
+}
+$('pas-periodo').addEventListener('change', () => cambiarTrimestre(0));
+$('pas-ant').addEventListener('click', () => cambiarTrimestre(1));
+$('pas-sig').addEventListener('click', () => cambiarTrimestre(-1));
+
+function abrirSemana(s) {
+  const motivo = ['dia','lluvia','tarde','noche'][Number(s.periodo.at(-1)) - 1];
+  $('pas-postal').innerHTML = vineta(motivo) + selloSemana(s, { grande:true });
+  $('pas-numero').textContent = `Pasaporte · Sello ${s.numero}`;
+  $('pas-fecha').textContent = s.nombre;
+  $('pas-total').textContent = `+${entero(s.sats)} sats · ${s.n} ${s.n === 1 ? 'compra' : 'compras'}`;
+  const lista = $('pas-compras');
+  lista.replaceChildren();
+  for (const c of s.compras) {
+    const fila = nodo('li'), ver = nodo('button');
+    ver.type = 'button';
+    ver.setAttribute('aria-haspopup','dialog');
+    ver.setAttribute('aria-label', `Comprobante del ${fechaHablada(c.fecha)}, ${entero(c.sats)} sats`);
+    ver.append(nodo('span', null, fechaCorta(c.fecha)), nodo('b', null, `+${entero(c.sats)} sats`));
+    ver.addEventListener('click', () => {
+      ver.focus({preventScroll:true});
+      abrirComprobante(`c${c.id}`);
+    });
+    fila.append(ver);
+    lista.append(fila);
+  }
+  $('d-semana').showModal();
+  $('d-semana').scrollTop = 0;
+}
+$('pas-cerrar').addEventListener('click', () => $('d-semana').close());
+$('d-semana').addEventListener('close', () => {
+  if ($('d-semana').open) return;
+  $('pas-compras').replaceChildren();
+  $('pas-postal').replaceChildren();
+});
 $('dh-pas-mas').addEventListener('click', () => { pasVisibles += PAS_PASO; dibujarPasaporte(true); });
 
 /** Un nombre para lo que se pintó, para no rehacer la historia (y perder lo que se está leyendo) en cada refresco del precio. */
@@ -637,6 +803,7 @@ function insignia(m, pendiente) {
 
 const dialogoMedalla = $('d-medalla');
 function abrirInsignia(m, boton) {
+  boton.focus({preventScroll:true});
   const dia = m.fecha, saldo = entero(satsEn(R.items, dia));
   const compras = R.items.filter((c) => c.tipo !== 'venta' && c.fecha <= dia);
   const motivo = m.tipo === 'compras'
@@ -653,9 +820,11 @@ function abrirInsignia(m, boton) {
     dialogoMedalla.close();
     abrirPelicula({ fecha: dia, desde: boton });
   };
+  girar.setAttribute('aria-pressed', 'false');
   girar.lastElementChild.textContent = 'Ver reverso';
   girar.onclick = () => {
     const vuelta = escena.classList.toggle('med-vuelta');
+    girar.setAttribute('aria-pressed',String(vuelta));
     girar.lastElementChild.textContent = vuelta ? 'Ver anverso' : 'Ver reverso';
   };
   dialogoMedalla.showModal();
@@ -1330,9 +1499,18 @@ export function pintarHistoria() {
   $('dh-peli-d').textContent = `Cómo subió ${vozLibro() ? 'el libro' : 'tu libro'}, de la primera compra a hoy, sobre la montaña de hoy.`;
   const ms = medallas(R), ganadas = ms.filter((m) => m.ganada).length;
   cuenta('medallas', ganadas ? `${ganadas} ${ganadas === 1 ? 'ganada' : 'ganadas'}` : 'aún ninguna');
-  for (const m of ms) {
-    const unidad = m.tipo === 'compras' ? (m.falta === 1 ? 'compra' : 'compras') : (m.falta === 1 ? 'mes' : 'meses');
-    med.append(insignia(m, `Próxima: ${vozLibro() ? '' : 'te '}${m.falta === 1 ? 'falta' : 'faltan'} ${m.falta} ${unidad}`));
+  for (const [tipo, titulo] of [['compras','Compras'],['tiempo','Tiempo en el valle']]) {
+    const serie = nodo('section'), cab = nodo('h4',null,titulo), estuche = nodo('ul','medallas');
+    serie.dataset.serie = tipo;
+    const piezas = ms.filter(m => m.tipo === tipo);
+    const n = piezas.filter(m => m.ganada).length;
+    cab.append(nodo('span',null,`${n} ${n === 1 ? 'ganada' : 'ganadas'}`));
+    serie.append(cab,estuche);
+    med.append(serie);
+    for (const m of piezas) {
+      const unidad = m.tipo === 'compras' ? (m.falta === 1 ? 'compra' : 'compras') : (m.falta === 1 ? 'mes' : 'meses');
+      estuche.append(insignia(m, `Próxima: ${vozLibro() ? '' : 'te '}${m.falta === 1 ? 'falta' : 'faltan'} ${m.falta} ${unidad}`));
+    }
   }
   // Sellos de lacre (13B): uno por cada etapa que ya cruzaste.
   const ss = sellos(R), caja = $('dh-sellos');

@@ -70,6 +70,7 @@ function ilustrar(conservar = false) {
   mostrar(opciones, paisaje);
   const acto = indice === 0 ? fiestaDePlaza() : null;
   $('pu-fiestas').hidden = indice !== 0;
+  $('pu-retrato').hidden = indice !== 0 || !$('m-retrato').hidden;
   $('pu-fiestas').textContent = acto ? `Hoy · ${acto.titulo}` : 'Almanaque del valle';
   paisaje.innerHTML = calle(indice, opciones, crece, familia, acto?.id, turno);
 }

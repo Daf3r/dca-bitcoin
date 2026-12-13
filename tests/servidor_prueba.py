@@ -5,7 +5,7 @@ Escenarios: hoy (1 compra), bonito (saldo capicúa), cero (vendió todo), aniv (
 milbtc (como ballena, con una compra de 600 BTC: más de 1,000 BTC, para probar las cifras más largas),
 mil (1,000 compras en casi seis años, con extras, ventas y traslados), miles o milesN (N compras realistas, 5,000 por defecto: rachas,
 huecos y más de la mitad extra amontonadas en las caídas, varias el mismo día; campamentos 57 y 58), vacio (sin compras), sinprecio,
-sinhist (sin histórico de precios), portafolio (como anio, con Luna y Ana).
+sinhist (sin histórico de precios), portafolio (como anio, con Luna y Ana), lectura600 (tabla completa y nota de lectura con Luna y Ana).
 Cuentas: Daf3r / clave-de-prueba-12 (admin) y Ana / lectora-de-prueba (lector).
 (Campamento 60) El nodo de la casa, simulado en una base ficticia (`MEMPOOL_URL` = http://nodo.prueba/api): `RED` fija cómo está al
 arrancar: `al-dia` (por defecto: tranquilo, el último bloque de hace 4 min y nada raro hoy), `sin` (sin nodo: sin `MEMPOOL_URL`), `caido`
@@ -34,21 +34,25 @@ os.environ.setdefault("LIMITE_ESCRITURAS", "1000000")  # estas pruebas escriben 
 os.environ.setdefault("LOG_PETICIONES", "0")
 # «Hoy» como en producción (America/El_Salvador): si no, entre las 18:00 y las 24:00 allí el día UTC ya es el siguiente.
 os.environ["TZ"] = "America/El_Salvador"
-time.tzset()
+if hasattr(time, "tzset"):  # En Windows no existe. El cuadro de lectura también se prueba con NVDA.
+    time.tzset()
 sys.path.insert(0, APP)
 import auth  # noqa: E402
 import server  # noqa: E402
 
 puerto = int(sys.argv[1])
 esc = sys.argv[2] if len(sys.argv) > 2 else "anio"
-# Solo para las fotos del portafolio. Reutiliza los datos de un año, nunca una cuenta real.
+LECTURA = esc == "lectura600"
 ADMIN_MUESTRA = "Luna" if esc == "portafolio" else "Daf3r"
+if LECTURA:
+    ADMIN_MUESTRA = "Luna"
+    esc = "miles1000"
 if esc == "portafolio":
     esc = "anio"
 PRECIO = 77598.24
 # `FECHA_PRUEBA` (AAAA-MM-DD) fija el «hoy» de los datos del escenario: un bloque cuyo resultado depende de la cifra exacta del saldo
 # (p. ej. si caben o no los osos a 320×568) no cambia con el día de la semana en que corre. Sin ella, el día real.
-HOY = date.fromisoformat(os.environ["FECHA_PRUEBA"]) if os.environ.get("FECHA_PRUEBA") else date.today()
+HOY = date.fromisoformat(os.environ["FECHA_PRUEBA"]) if os.environ.get("FECHA_PRUEBA") else datetime.now(timezone(timedelta(hours=-6))).date()
 # Precio diario simulado: interpola (en logaritmo) entre unas anclas de seis años y le añade ruido suave.
 ANCLAS = [(-2192, 13800), (-2026, 63000), (-1929, 30000), (-1817, 67000), (-1597, 19000), (-1441, 15800),
           (-1209, 31000), (-1040, 42500), (-964, 71000), (-788, 54000), (-686, 106000), (-574, 77000),
@@ -266,6 +270,11 @@ elif esc.startswith("miles"):
             conn.execute("UPDATE compras SET extra = 1" + (", nota = 'Caída'" if i % 23 == 0 else "") + " WHERE id = (SELECT MAX(id) FROM compras)")
         elif i % 57 == 5:
             conn.execute("UPDATE compras SET etiquetas = ? WHERE id = (SELECT MAX(id) FROM compras)", ("cumpleaños,bono" if i % 114 == 5 else "bono",))
+    if LECTURA:
+        # Una fecha propia evita empates al ordenar las filas de la tabla.
+        comprar(HOY - timedelta(days=1), 25.0)
+        nota = "Prueba de lectura del movimiento. El sendero sigue junto al lago hasta la puerta del refugio. Fin de la nota."
+        conn.execute("UPDATE compras SET nota = ? WHERE id = (SELECT id FROM compras ORDER BY fecha DESC, id DESC LIMIT 1)", (nota,))
     for k in range(max(2, N // 250)):
         server.insertar(conn, ((HOY - timedelta(days=40 + k * (dias - 80) // max(2, N // 250))).isoformat(), 40.0, 60000.0, 60000), None, "venta", "Gasto", 0)
     for k in range(6):

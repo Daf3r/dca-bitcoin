@@ -2,6 +2,13 @@
 // Va dentro de lago-nivel para que los reflejos bajen con el agua en verano.
 export function luzSobreAgua(p, izquierda) {
   const q = (x, y) => p(izquierda ? x : -x, y);
+  // Dos trazos quebrados por la ondulación. La orilla los recorta al
+  // bajar el nivel del agua y el viento usa el mismo pulso que la sierra.
+  const estela = (x, signo) => [.128,.066,.09,.044,.06,.022].map((ancho,i)=>{
+    const centro = x + signo * (i%2 ? .045 : -.018) - signo * .018*i;
+    const y = -.58 + i*.19;
+    return `M${p(centro-ancho,y)}L${p(centro+ancho,y)}`;
+  }).join('');
   const faroles = [-.56, -.49, -.32, -.26, .38].map((x, i) => {
     const y = i % 2 ? -.37 : -.22;
     return [0, 1, 2].map((n) => `M${p(x - .02, y + n * .21)}l${n === 1 ? 4 : 2} 0`).join('');
@@ -9,6 +16,9 @@ export function luzSobreAgua(p, izquierda) {
   return `<path class="lago-pico" d="M${q(-.65,-.31)}L${q(-.32,.4)} ${q(-.26,.21)} ${q(-.21,.27)} ${q(.09,-.49)} ${q(-.34,-.6)}Z"/>
     <path class="lago-celaje" d="M${q(.13,-.32)}Q${q(.19,-.16)} ${q(.26,-.21)}Q${q(.34,.18)} ${q(.47,-.18)}Q${q(.53,-.06)} ${q(.59,-.31)}Z
       M${q(-.62,-.24)}Q${q(-.57,.01)} ${q(-.48,-.13)}Q${q(-.39,.02)} ${q(-.32,-.25)}Z"/>
+    <g class="lago-espectro ribera-reflejo" stroke-linecap="round">
+      <path d="${estela(-.47,-1)}"/><path d="${estela(.5,1)}"/>
+    </g>
     <path class="lago-luces" d="${faroles}"/>`;
 }
 

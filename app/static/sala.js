@@ -27,8 +27,8 @@ export function paginasSala(items, dibujos) {
 }
 
 // La luz y la fiesta se resuelven al pasar la página, también después de dormir la tele.
-export function escenaDeSala(tipo, cielo = window.libroCielo) {
-  const dia = cielo.dia(), h = cielo.hora(), franja = cielo.franja(h);
+export function escenaDeSala(tipo, cielo = window.libroCielo, h = cielo.hora()) {
+  const dia = cielo.dia(), franja = cielo.franja(h);
   if (tipo === 'lago') {
     const [nombre,texto] = {
       amanecer:['Primeras luces','La familia llega al mirador. El sol asoma por detrás de la sierra.'],
@@ -43,6 +43,17 @@ export function escenaDeSala(tipo, cielo = window.libroCielo) {
   const fiestas = calendario(a), ahora = celebracionesDe(fiestas,dia)[0];
   const e = ahora ?? fiestas.find(f=>f.desde>dia) ?? calendario(a+1)[0];
   return {nombre:e.titulo,texto:e.relato,fiesta:e.id,rotulo:ahora?'Hoy en el valle':'Próxima fiesta · '+fechaCorta(e.desde)};
+}
+
+// Las cuatro luces se resuelven en la fecha de apertura. Solo se genera
+// el SVG a la vista. Ninguna de estas horas se aplica al reloj de la app.
+export function lucesDeSala(pagina, dia, cielo = window.libroCielo) {
+  const lista = [6,12,17.7,21].map(h => escenaDeSala('lago',cielo,h));
+  return {
+    tipo:'lago', lista, inicio:lista.findIndex(p=>p.franja===pagina.franja),
+    origen:pagina, desc:pagina.texto, svg:laminaSala(pagina),
+    dibujar:i=>paisajeDeFecha(dia,lista[i].h,cielo).html,
+  };
 }
 
 export function laminaSala(pagina,quien) {

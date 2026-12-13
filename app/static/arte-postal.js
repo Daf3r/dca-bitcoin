@@ -1,6 +1,6 @@
 // El álbum de Historia. La ilustración recibe únicamente año y mes. No se
 // inyectan en ella importes, comentarios, identificadores ni nombres.
-import { cronista } from './arte-osos-poses.js';
+import { cronista, paseoFamiliar } from './arte-osos-poses.js';
 
 // La paleta cambia con la época de la postal. Cada edición tiene su propia
 // tinta de fondo, reflejo, roca iluminada y ladera en sombra.
@@ -144,6 +144,54 @@ export function postal(anio, mes, quien = 'grande') {
       <path class="po-astros" fill="#ffcf60" d="M14 25a4 5 0 1 0 8 0a4 5 0 1 0-8 0M58 36a4 5 0 1 0 8 0a4 5 0 1 0-8 0M101 35a4 5 0 1 0 8 0a4 5 0 1 0-8 0M144 26a4 5 0 1 0 8 0a4 5 0 1 0-8 0M186 11a4 5 0 1 0 8 0a4 5 0 1 0-8 0"/>` : ''}
     ${cronista(epoca === 'noche', quien)}
     ${escritorio()}
+  </svg>`;
+}
+
+// 191 · El dibujo y su descarga nacen de la misma función. Las tres
+// ediciones son fijas, independientes del año, las iniciales y los saldos.
+export function postalFamiliar(motivo) {
+  const noche = motivo === 'luz', lluvia = motivo === 'lluvia';
+  const epoca = noche ? 'noche' : lluvia ? 'lluvia' : 'tarde';
+  const [alto, medio, bajo, agua, fondo, sombra, luz] = tintas[epoca];
+  const color = (luz, medio, sombra, cinta) => ({
+    luz, medio, sombra, cinta, parche:'#ffb454', marino:'#164968', celeste:'#6cc3dc',
+    hocico:'#fff5de', rasgos:'#392429', ojos:'#2c2025',
+  });
+  const osos = paseoFamiliar({
+    grande:color('#ffe8c5','#efbb93','#c58061','#0e9685'),
+    mameluco:color('#e59e6c','#c57653','#984f3e','#f6ad34'),
+    chico:color('#fff9ea','#cbdee0','#95b2c1','#e6645d'),
+  });
+  const reflejos = Array.from({length:27}, (_,i) => {
+    const x = 12 + (i*89)%395, y = 92 + (i*31)%114;
+    return noche ? `<g transform="translate(${x} ${y})"><circle r="5" fill="#eeff86" opacity=".16"/><circle r="1.3" fill="#fff397"/></g>`
+      : `<path fill="${i%2 ? '#ffc065' : '#ff9581'}" d="M${x} ${y}q4-5 6-2-3 4-6 2Z"/>`;
+  }).join('');
+  const arco = ['#fa837b','#ffc161','#fff1a5','#8cdbb2','#80c8e1'].map((c,i) =>
+    `<path fill="none" stroke="${c}" stroke-width="5" d="M-15 135A${150-i*5} ${115-i*5} 0 0 1 ${285-10*i} 135"/>`).join('');
+  const copa = `<path fill="#713c36" d="M0 159 37 67 17 37 44 54 72 22 59 53 94 43 52 68 16 172Z"/>
+    <path fill="#bb515c" d="M-1-8H144Q181 37 106 37Q103 59 76 49Q52 69 26 56Q11 80-8 85Z"/>
+    <path fill="#fa847e" d="M-3-3H143Q154 28 119 23Q100 37 86 31Q74 55 55 40Q15 55 15 45L0 53Z"/>
+    <path fill="#ffb199" d="M-10-5H118Q102 22 66 12Q44 34 23 22Q13 35-2 31Z"/>`;
+  const loma = noche ? '#174253' : lluvia ? '#2c7c66' : '#48845c';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 224" width="1680" height="896">
+    <defs>
+      <linearGradient id="pf-cielo" x2="0" y2="1"><stop stop-color="${alto}"/><stop offset=".64" stop-color="${medio}"/><stop offset="1" stop-color="${bajo}"/></linearGradient>
+      <linearGradient id="pf-roca" x2="0" y2="1"><stop stop-color="${luz}"/><stop offset="1" stop-color="${sombra}"/></linearGradient>
+      <linearGradient id="pf-agua" x2="0" y2="1"><stop stop-color="${agua}"/><stop offset="1" stop-color="${fondo}"/></linearGradient>
+    </defs>
+    <path fill="url(#pf-cielo)" d="M0 0H420V154H0Z"/>
+    ${lluvia ? `<g opacity=".75">${arco}</g>` : ''}
+    ${cielo(epoca,350)}${montes(noche ? 4 : 6).replaceAll('#po-','#pf-')}${orilla(epoca)}
+    <path fill="${loma}" d="M0 172Q46 149 146 167T313 174L420 149V224H0Z"/>
+    <path fill="#f5b467" opacity=".82" d="M38 224Q104 195 164 189T309 191L255 197 331 224Z"/>
+    <path fill="#103743" opacity=".46" d="M0 195Q130 186 153 206T420 184V224H0Z"/>
+    ${motivo === 'flor' ? copa : ''}
+    <g transform="translate(${noche ? 197 : 173} 193) scale(4.8)">${osos}</g>
+    <path fill="#0c343e" d="M0 168Q27 218 98 222H0ZM362 224Q397 206 420 166V224Z"/>
+    <g class="pf-brisa">${lluvia ? '' : reflejos}</g>
+    <rect x="6" y="6" width="408" height="212" rx="7" fill="none" stroke="#ffe6a9" stroke-width=".8"/>
+    <path fill="#ffdb85" d="M210 2l2 3 6 1-6 1-2 4-2-4-6-1 6-1ZM210 213l2 4 6 1-6 1-2 3-2-3-6-1 6-1Z"/>
   </svg>`;
 }
 

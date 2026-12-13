@@ -1115,7 +1115,7 @@ def importar_traslados_csv(conn: sqlite3.Connection, texto: str, usuario: str = 
 ESCRITURA = ("POST", "PUT", "DELETE", "PATCH")
 PUBLICAS = {"/healthz", "/login", "/api/login", "/api/login/codigo", "/api/estado"}  # entrar con un código es entrar (campamento 21B)
 # El código de la página no es secreto: módulos, estilos, fuentes e icono se sirven sin sesión.
-RECURSO_PUBLICO = re.compile(r"/(?:[\w-]+\.js|(?:inicio|styles)\.css|icon\.svg|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|arranque-\d+x\d+|grano)\.png|icon-(?:luna|oro)-\d\.svg|curvas\.svg|fonts/[\w.-]+)")
+RECURSO_PUBLICO = re.compile(r"/(?:[\w-]+\.js|(?:inicio|styles)\.css|icon\.svg|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|arranque-\d+x\d+|grano)\.png|icon-(?:luna|oro)-\d\.svg|(?:curvas|orillas)\.svg|(?:latveria|observatorio-polar)(?:-mini)?\.webp|fonts/[\w.-]+)")
 
 
 # ------------------------------------------- registros estructurados, métricas y errores del navegador (ideas 95, 96, 74)
@@ -1350,11 +1350,11 @@ def exigir_sesion() -> Any:
 # Y salen sin sus comentarios (recorte.py): en el código se quedan, porque son su documentación.
 ESTATICOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 _REF_JS = re.compile(r"""((?:from|import)\s*['"]\./[\w-]+\.js)(['"])""")
-_REF_HTML = re.compile(r"""((?:href|src)="/(?:[\w-]+\.(?:js|css)|fonts/[\w-]+\.woff2))(")""")
+_REF_HTML = re.compile(r"""((?:href|src)="/(?:[\w-]+\.(?:js|css|webp)|fonts/[\w-]+\.woff2))(")""")
 # En el CSS, las fuentes y las imágenes de fondo (`/grano.png`, `curvas.svg`): con la versión vigente van `immutable` (ver `cabeceras`).
-_REF_CSS = re.compile(r"""(url\("(?:/fonts/[\w-]+\.woff2|/?[\w-]+\.(?:png|svg)))("\))""")
+_REF_CSS = re.compile(r"""(url\("(?:/fonts/[\w-]+\.woff2|/?[\w-]+\.(?:png|svg|webp)))("\))""")
 # Lo que, pedido con `?v=` de la versión vigente, no puede cambiar: la versión es el hash de todos los estáticos.
-_VERSIONADO = re.compile(r"/(?:fonts/[\w.-]+|[\w-]+\.(?:png|svg))")
+_VERSIONADO = re.compile(r"/(?:fonts/[\w.-]+|[\w-]+\.(?:png|svg|webp))")
 
 
 def _version() -> str:

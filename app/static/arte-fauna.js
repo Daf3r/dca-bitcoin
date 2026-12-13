@@ -24,10 +24,14 @@ const horas = [
   'rana', 'luciernagas', 'luciernagas', 'buho', 'buho', 'buho',
 ];
 
-export function faunaAhora(h, lluvia, turno) {
+// En la época verde cambia el turno de las flores y la rana se adelanta
+// al crepúsculo. Las quince visitas siguen teniendo lugar cada día sin lluvia.
+const horasVerdes = { 2:'venado', 6:'ardilla', 7:'colibri', 9:'mariposa', 10:'abeja', 15:'colibri', 17:'rana', 18:'luciernagas', 20:'buho' };
+export function faunaAhora(h, lluvia, turno, epoca) {
   if (['ss-silencio', 'd-velitas', 'nb-doce', 'f31-doce'].includes(turno)) return null;
   if (lluvia && h >= 14 && h < 18) return 'rana';
-  return horas[Math.floor(h)] ?? null;
+  const hora = Math.floor(h);
+  return (epoca === 'lluviosa' ? horasVerdes[hora] : null) ?? horas[hora] ?? null;
 }
 
 const miel = '#feb748', cola = '#743d34', azul = '#153448', leche = '#fff0c7';
@@ -113,13 +117,31 @@ function rastro(id) {
     <circle cx="19" cy="47" r="1.7"/><circle cx="24" cy="50" r="1.4"/><circle cx="29" cy="45" r="1.6"/></g>`;
   return '';
 }
-export function paraje(id, detalle=false) {
+function flora(epoca) {
+  // Cortés en flor o dos hojas de bijao con gotas. Un único grupo sin reloj.
+  if (epoca === 'lluviosa') return `<g class="fa-gotas">
+    <path fill="#258462" d="M78 71Q63 54 72 42Q88 48 78 71M80 68Q75 37 98 33Q96 56 80 68"/>
+    <path fill="none" stroke="#79d799" stroke-width="2" d="M76 68L73 49M79 72Q84 52 93 40"/>
+    <path fill="#bdf8ff" d="M93 53q-6 8 0 8t0-8M67 58q-4 6 0 6t0-6"/>
+    <path fill="#ffd98e" d="M8 69l-4-5 6 2 4-6 1 6 7-1-6 5z"/>
+  </g>`;
+  if (epoca !== 'seca') return '';
+  return `<g class="fa-cortez">
+    <path stroke="#825037" stroke-width="2" fill="none" d="M76 71l9-20 9-7M82 58l-8-10M83 56l11 3"/>
+    <path fill="#ffd151" d="M87 49q-11-3-5-9-1-10 6-6 8-6 8 3 9 2 1 8 1 8-10 4M72 53q-8-3-3-8-1-7 6-3 7-4 6 4 5 7-9 7M89 62q-4-9 3-6 5-6 6 2t-9 4"/>
+    <path fill="#db7728" d="M85 41l6-3 2 5-5 2zM72 45l5 1-1 4-4-1zM91 59l3-2 2 3-4 1z"/>
+    <path fill="#ffd151" d="M7 67q4-2 8 1l-2 3-7-2M19 72l6-3 4 3-8 2M69 73l6-4 4 2-7 4"/>
+  </g>`;
+}
+
+export function paraje(id, detalle=false, epoca) {
   const aleteo = ['colibri','mariposa','abeja','bandada','luciernagas'].includes(id);
   const agua = ['rana','luciernagas'].includes(id);
   const rama = id === 'buho' || id === 'torogoz';
   return `<svg viewBox="0 0 100 80" aria-hidden="true" focusable="false">
     ${oval(agua?'#256c7d':'#163e3dbd',50,69,44,8)}
     ${p('#305f3f','M2 68L0 55L7 61L12 50L13 65L24 58L20 72ZM76 72L78 60L84 67L88 46L91 57L100 51L97 70Z')}
+    ${flora(epoca)}
     ${rama?p('#784932','M8 71L24 64L25 48L30 62L89 58L72 65L29 69Z'):''}
     ${aleteo ? p('#e86d63','M13 61L4 46L16 50L22 37L24 50L32 45L29 58Z')+oval(miel,20,52,5):''}
     ${detalle?rastro(id):''}
@@ -148,13 +170,13 @@ export function visitaFauna(host, { lado, alto, x, y }) {
   b.dataset.instalado = '1';
   // El anfitrión es persistente. No se crea otro observador al redibujar.
   new MutationObserver(() => actualizarVisita(b)).observe(document.documentElement, {
-    attributeFilter: ['data-cielo','data-hora-valle','data-lluvia','data-turno','data-mueve','data-ambiente'],
+    attributeFilter: ['data-cielo','data-hora-valle','data-epoca','data-lluvia','data-turno','data-mueve','data-ambiente'],
   });
 }
 
 function actualizarVisita(b) {
   const d = document.documentElement.dataset;
-  const id = d.mueve === 'fiesta-hito' ? null : faunaAhora(Number(d.horaValle), d.lluvia != null, d.turno);
+  const id = d.mueve === 'fiesta-hito' ? null : faunaAhora(Number(d.horaValle), d.lluvia != null, d.turno, d.epoca);
   const libres = 3 - (d.ambiente?.split(' ').length ?? 0);
   b.toggleAttribute('data-anima', libres > 0);
   // Reutilizar los dos movimientos de la laguna. Una fiesta, una
@@ -163,10 +185,11 @@ function actualizarVisita(b) {
     id==='bandada' && d.lluvia==null && libres>0);
   b.hidden = !id;
   const noche = d.cielo === 'noche';
-  if ((b.dataset.visita ?? '') === (id ?? '') && b.hasAttribute('data-noche') === noche) return;
+  if ((b.dataset.visita ?? '') === (id ?? '') && b.hasAttribute('data-noche') === noche && b.dataset.epoca === d.epoca) return;
+  b.dataset.epoca = d.epoca ?? '';
   b.toggleAttribute('data-noche',noche);
   b.dataset.visita = id ?? '';
-  b.innerHTML = id ? paraje(id) : '';
+  b.innerHTML = id ? paraje(id,false,d.epoca) : '';
   if (id && b.tagName === 'BUTTON') {
     b.setAttribute('aria-label', `${especies[id][0]}. Abrir el cuaderno de campo${noche ? ' y el paseo nocturno' : ''}`);
     b.title = especies[id][0];

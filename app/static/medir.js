@@ -59,15 +59,19 @@ function textoAparato(a) {
 // 117 · Datos técnicos para comparar dos aparatos. La lista es explícita.
 // No se copia el DOM, la URL, la cuenta, las cantidades ni el agente de usuario.
 function informeLocal(m, motor, ref) {
+  // La versión del módulo ejecutado puede diferir de la del servidor si
+  // se actualiza el libro con esta pestaña abierta. Solo se admite su hash.
+  const v = new URL(import.meta.url).searchParams.get('v');
+  const archivos = /^[0-9a-f]{12}$/.test(v) ? ' · Archivos ' + v : '';
   const fps = n => n == null ? 'sin muestra' : Math.round(n) + ' fps';
   return [
-    'Libro DCA · Rendimiento',
+    'Libro DCA · Rendimiento' + archivos,
     `${m.instalada ? 'Instalada' : 'Pestaña'} · ${m.ancho} × ${m.alto} px · ×${m.dpr} · ${m.tema}`,
-    `${motor} al empezar · efectos ${m.efectos}${m.ligero ? ' · ligero' : ''}${raiz.dataset.sin ? ' · prueba parcial' : ''}`,
+    `${motor} al empezar · ${ref.motorFinal} al terminar · efectos ${m.efectos}${m.ligero ? ' · ligero' : ''}${raiz.dataset.sin ? ' · prueba parcial' : ''}${ref.incursion ? ' · Doomsday' : ''}`,
     `Hasta el saldo ${m.saldo_ms} ms${m.red_ms == null ? '' : ' · respuesta ' + m.red_ms + ' ms'}`,
     `Montaña ${fps(m.fps_escena)} · recorrido ${fps(m.fps)} · peor medio segundo ${fps(m.fps_peor)}`,
     `Reposo ${ref.hz == null ? 'sin muestra' : ref.hz + ' Hz'}${ref.probable ? '' : ' · estimación incierta'}`,
-    `Tirones ${m.tirones} · pausas de más de 50 ms ${ref.pausas}`,
+    `Tirones ${m.tirones} · pausas de más de 50 ms ${ref.pausas} · valle ${ref.pausasValle} · resto ${ref.pausasResto}`,
   ].join('\n');
 }
 $('me-copiar').addEventListener('click', async () => {
@@ -100,7 +104,7 @@ function pintarDialogo(fase, medida = null, guardada = null, motor = '', referen
   $('me-ver-t').textContent = v ? PALABRA_FPS[v.estado] : 'por medir';
   $('me-intro').hidden = !!medida;
   $('me-info').open = !!raiz.dataset.sin;
-  $('me-info-t').textContent = medida ? `${motor} al empezar · ${a.ancho} × ${a.alto} px` : 'Sobre este aparato';
+  $('me-info-t').textContent = medida ? `${motor} al empezar · ${referencia.motorFinal} al terminar · ${a.ancho} × ${a.alto} px` : 'Sobre este aparato';
   $('me-explica').hidden = !medida;
   $('me-copiar').hidden = !medida;
   $('me-copiado').textContent = '';
@@ -157,6 +161,7 @@ function detalleFps(m, v, referencia) {
   let t = `${reposo}. ${m.tirones} ${m.tirones === 1 ? 'tirón' : 'tirones'} · ${pausas} ${pausas === 1 ? 'pausa' : 'pausas'} de más de 50 ms.`;
   // El informe copiable conserva sus siete líneas para el comparador sin conexión.
   if (m.tirones) t += ` Con la montaña visible hubo ${referencia.enEscena} de ${m.tirones}.`;
+  if (pausas) t += ` Pausas con el valle a la vista ${referencia.pausasValle} · Resto ${referencia.pausasResto}.`;
   if (m.recorrido < m.alto) t += ` La página era corta: solo bajó ${m.recorrido} px.`;
   if (v.limitada) t += ' El reposo ya era lento. Repite la prueba sin ahorro de batería.';
   return t;
@@ -191,6 +196,7 @@ const alTocar = () => { parar ??= 'toque'; };
 const alOcultar = () => { if (document.visibilityState === 'hidden') parar ??= 'oculta'; };
 const ESCUCHAS = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
 
+const motorActual = () => $('montana').dataset.motor === 'pixi' ? 'WebGL' : 'SVG';
 function correr() {
   return new Promise((fin) => {
     let motor = '';
@@ -208,7 +214,7 @@ function correr() {
           D = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, PRUEBA_PANTALLAS * innerHeight));
           alto = (document.querySelector('.escena')?.getBoundingClientRect().bottom ?? 0) + scrollY;
           // Solo se muestra en este diálogo, sin tocar el registro del servidor.
-          motor = $('montana').dataset.motor === 'pixi' ? 'WebGL' : 'SVG';
+          motor = motorActual();
           fase = 'mide'; t0 = ts; s = -1;
           anunciar(`Midiendo durante ${PRUEBA_MS / 1000} segundos.`);
         }
@@ -220,7 +226,10 @@ function correr() {
       if (n < MAX) { tiempos[n] = ts; alturas[n] = y; n++; }
       const quedan = Math.max(0, Math.ceil((PRUEBA_MS - e) / 1000));
       if (quedan !== s) { s = quedan; textoPildora('mide', `Midiendo · ${quedan} s`, 'Toca la pantalla para detenerla', 1 - (Math.max(0, quedan - 1) * 1000) / PRUEBA_MS); }
-      if (e >= PRUEBA_MS) { fin({ n, nR, D, alto, motor }); return; }
+      if (e >= PRUEBA_MS) {
+        fin({ n, nR, D, alto, motor, motorFinal: motorActual(), incursion: $('montana').hasAttribute('data-incursion') });
+        return;
+      }
       requestAnimationFrame(paso);
     };
     requestAnimationFrame(paso);
@@ -257,6 +266,7 @@ async function empezar() {
   const hz = referencia.hz ?? 60;
   const todo = resumenFotogramas(recorrido, { intervalo: referencia.intervalo });
   const visibles = intervalosDe(tiempos, r.n, i => alturas[i - 1] < r.alto);
+  const pausasValle = visibles.filter(ms => Number.isFinite(ms) && ms > 50).length;
   const escena = resumenFotogramas(visibles, { intervalo: referencia.intervalo });
   // También cuenta un tirón aislado cuando no hubo dos muestras para calcular fps.
   const enEscena = escena?.tirones ?? visibles.filter(ms => ms > 1.5 * referencia.intervalo).length;
@@ -269,7 +279,10 @@ async function empezar() {
   let guardada = true;
   try { await api('/api/medidas', { metodo: 'POST', cuerpo: medida }); } catch (e) { guardada = e.message; }
   anunciar('');
-  pintarDialogo('hecha', medida, guardada, r.motor, { ...referencia, enEscena });
+  pintarDialogo('hecha', medida, guardada, r.motor, {
+    ...referencia, enEscena, motorFinal: r.motorFinal, incursion: r.incursion,
+    pausasValle, pausasResto: referencia.pausas - pausasValle,
+  });
   abrir();
 }
 

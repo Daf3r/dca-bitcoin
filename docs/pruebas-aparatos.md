@@ -8,6 +8,7 @@
 2. Comparar la misma hora del valle, datos, red, orientación, tamaño de letra y nivel de efectos. Anotar la frecuencia real que permita el modelo. Con una pantalla variable, indicar si el sistema limita la frecuencia.
 3. En **Estado del sistema → Medir este aparato**, elegir **Empezar la prueba** y dejar que termine sin desplazar la página. Usar **Copiar informe sin cifras del libro**. Si el sistema bloquea el portapapeles, se puede seleccionar el texto. Verificar si indica prueba parcial o estimación incierta.
 4. Mantener separadas tres aperturas en frío y tres reaperturas. Repetir con ahorro de batería cuando exista, sin cambiar el nivel de efectos. Conservar los valores de cada pasada y la mediana. Las pausas mayores de 50 ms también pueden contar como tirones. Sumar ambos valores duplicaría algunas pausas.
+5. En la novena expedición, el informe identifica la versión de los archivos cargados, los motores al inicio y al final, la ambientación y las pausas con el valle a la vista y fuera de pantalla. El [comparador](comparar-medidas.html) conserva las medianas cuando cambia la cadencia y omite las diferencias de fluidez que podrían inducir a error. Repetir la pasada si cambia el motor.
 
 ## Recorrido de comprobación
 
@@ -38,7 +39,7 @@ Con la misma revisión de archivos, las mediciones comunicadas fueron 59 fps en 
 2. Hacer tres pasadas normales y tres con el ahorro de batería del sistema. Alternar el orden. Anotar si cambia la frecuencia de pantalla o si el dispositivo está caliente. Iniciar con el valle visible y dejar terminar el ensayo automático antes de tocar.
 3. Entre pasadas, observar el ascenso del oso, tocar una bandera y comprobar que se abre su ficha. Ir a Historia, volver arriba, suspender treinta segundos y comprobar que regresa un solo oso y que la escena se mueve.
 4. Descargar [Comparar medidas](comparar-medidas.html) y abrirlo en el navegador. Elegir «Consumo normal y ahorro de batería» y la escena. Pegar en cada grupo los informes de «Copiar informe sin cifras del libro». Comparar y guardar el CSV si hace falta. El archivo funciona sin conexión. El CSV no incluye nombres, fechas de compras, notas ni importes.
-5. Guardar junto a las cifras la revisión probada, modelo y versión del sistema. Las condiciones de energía y la escena se indican a mano. Registrar cualquier cambio de frecuencia. El comparador no determina el gasto de la batería.
+5. El comparador admite informes anteriores y avisa si falta la versión. Para comparar la batería o los motores, usar los mismos archivos en los dos grupos. «Antes y después» acepta una revisión diferente por grupo. Guardar junto a las cifras el modelo y la versión del sistema. Las condiciones de energía y la escena se indican a mano. Registrar cualquier cambio de frecuencia. El comparador no determina el gasto de la batería.
 
 En el televisor, repetir el recorrido del 117 y probar flecha arriba, «Explorar», las dos direcciones y «Álbum» con la sala pausada y con avance automático.
 
@@ -56,3 +57,30 @@ En el televisor, repetir el recorrido del 117 y probar flecha arriba, «Explorar
 | --- | --- | --- | --- | --- | --- |
 | macOS · VoiceOver | Pendiente | Edición y lectura | | | |
 | Windows · NVDA | Pendiente | Edición y lectura | | | |
+
+## Novena expedición · Cinco recorridos en equipo
+
+Estos recorridos necesitan una instalación de la novena. En **Estado del sistema → Versión**, copia el identificador de **Archivos** antes de empezar. Usa un libro ficticio y registra solo lo que se observó. No hace falta grabar la pantalla ni enviar cifras, notas, nombres ni direcciones. Toda anotación se conserva aparte del repositorio.
+
+| Campamento | Con qué probar | Qué comprobar | Qué anotar |
+| --- | --- | --- | --- |
+| 117 | iPhone, Android, PC y TV | Repetir el recorrido general. Alternar el valle habitual y Doomsday, girar, ampliar una estampa y volver. En la tele abrir el álbum, usar **Cambiar luz** y encender **Paseo**. | Versión, aparato, rotación, foco, posición de las banderas, pausa y regreso con el mando. |
+| 145 | iPhone | Repetir tres pasadas por modo según el apartado de ahorro. Mantener una misma ambientación. | Los informes sin cifras con batería normal y con ahorro. Separar las dos cadencias y los motores. |
+| 149 | VoiceOver en macOS y NVDA en Windows | Recorrer las ocho columnas y las 600 filas según el apartado de lectores. | Encabezados que se oyen, foco y diferencias entre edición y lectura. |
+| 151 | PC con GPU física | Con aceleración activa, grabar en el panel de rendimiento una apertura en frío de Historia y otra en caliente. Activar las siete vistas en el mismo orden y abrir el taller de cada obra. | Tiempo de apertura, vista y acción de cada pausa larga, motor y aceleración. Conservar las trazas en el equipo. |
+| 152 | Android de poca memoria | Entrar a Movimientos, abrir la tabla si el ancho lo permite, recorrerla, cerrar y volver a la montaña tres veces. Si la vista estrecha solo ofrece tarjetas, registrar ese límite. | Memoria al inicio y tras cada cierre si el equipo permite medirla, pérdida de foco, recarga y regreso a la montaña. |
+
+Para 117, en la tele deben verse cinco láminas con el valle habitual y seis con Doomsday. Pausa y espera más de doce segundos. Cambia de lámina con el mando y sal con Atrás. No se deben ver importes durante la proyección. El álbum normal sí muestra información del libro. Para 151 y 152, separar la primera carga de las repeticiones. Una simulación de pantalla o de CPU no mide la GPU ni la memoria física del equipo.
+
+### Libro temporal para la escucha
+
+Desde la raíz del proyecto, con las dependencias de Python de la app instaladas, ejecuta `python tests/servidor_prueba.py 5055 lectura600`. Abre `http://127.0.0.1:5055` en ese mismo equipo. El servidor crea un libro ficticio. Mantenlo en la interfaz local y ciérralo con Ctrl+C al terminar.
+
+Entra primero con Luna (edición) y luego con Ana (lectura). Usa las claves de prueba de cada rol indicadas al principio de `tests/servidor_prueba.py`. Abre **Movimientos → Tabla** con al menos 1100 px de ancho. La primera nota empieza por «Prueba de lectura del movimiento» y termina con «Fin de la nota». Sigue el recorrido del campamento 149 y comprueba de oído que se anuncian ambos extremos. La prueba de teclado `node tests/sexta_lector.mjs` prepara ese mismo caso.
+
+### Diagnóstico local de Historia y la tabla
+
+Con las dependencias de Playwright y su Chromium instalados, ejecuta `node tests/diagnostico_novena.mjs`. Para tres rondas con ventana, en una terminal compatible con Bash, usa `VENTANA=1 RONDAS=3 node tests/diagnostico_novena.mjs`. Cada ronda abre un contexto nuevo con 5,000 compras ficticias, cuenta de lectura y pantalla de 1440 × 900. Produce una línea JSON por ronda. Las trazas se procesan en memoria.
+
+- En `historia`, compara la apertura y las siete vistas de la primera vuelta con las de la segunda. El total en milisegundos llega hasta dos llamadas de animación tras aparecer la vista. El momento en que se enciende cada píxel depende de la pantalla. Los tiempos de pintura, rasterizado y composición pueden coincidir, así que evita sumarlos. Comprueba qué aceleración detectó Chromium antes de interpretar los resultados.
+- En `memoria.ciclos`, compara `cerrada` (tabla cerrada) con `apartada` (tras simular que se abandona la página). Los nodos y los MiB de memoria de JavaScript se miden después de solicitar la recolección de basura. Para 152 sigue haciendo falta medir el proceso completo y el regreso en Android.
