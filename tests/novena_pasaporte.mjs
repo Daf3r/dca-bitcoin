@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import axe from 'axe-core';
 import { pagina, servidor } from './segunda_base.mjs';
 import { archivarSellos, sellosSemana } from '../app/static/lib.js';
 
@@ -26,6 +27,20 @@ try {
     await p.click('#dh-pas-caja summary');
     const sellos=p.locator('#dh-pasaporte button');
     assert.equal(await sellos.count(),24);
+    await p.evaluate(axe.source);
+    const revisarNombres=async()=>{
+      const problemas=await p.evaluate(async()=>(await axe.run(document.querySelector('#dh-pas-caja'),{
+        runOnly:{type:'rule',values:['label-content-name-mismatch','button-name','aria-valid-attr-value']},
+        resultTypes:['violations'],
+      })).violations.map(v=>[v.id,v.nodes[0].target]));
+      assert.deepEqual(problemas,[]);
+      const primero=sellos.first();
+      const texto=(await primero.locator('b,small').allTextContents()).join(' ');
+      assert.equal(await p.getByRole('button',{name:texto,exact:true}).count(),1);
+      const detalle=await primero.evaluate(e=>document.getElementById(e.getAttribute('aria-describedby'))?.textContent);
+      assert.match(detalle,/Sello n.º \d+.*\d+ compras?.*Saldo al cierre.*sats/);
+    };
+    await revisarNombres();
     await p.click('#dh-pas-mas');
     assert.equal(await sellos.count(),48);
     assert.equal(await sellos.nth(24).evaluate(e=>e===document.activeElement),true);
@@ -33,6 +48,7 @@ try {
     const periodo=await p.inputValue('#pas-periodo');
     assert.ok(periodo);
     assert.ok(await sellos.count()<=14);
+    await revisarNombres();
     await p.locator('#dh-pas-caja').evaluate(e=>e.scrollIntoView({block:'center'}));
     await foto('calendario-'+width);
     const sello=sellos.nth(1);

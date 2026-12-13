@@ -73,6 +73,8 @@ En Historia, abre **Línea → Pasaporte de semanas**. La vista inicial conserva
 
 La primera compra de la semana determina el trimestre. Una semana que cruza de año conserva un único sello. Las ventas quedan fuera. `node tests/novena_pasaporte.mjs` cubre ese límite, la paginación, el teclado y el acceso de lectura a 320, 390 y 1180 px.
 
+Con los archivos `e4366096f4a4`, el nombre accesible del botón coincide con el texto visible de la semana y los sats. La descripción incluye el número de sello, el número de compras y el saldo de cierre. La prueba comprueba ambos al abrir el pasaporte y al cambiar de trimestre. Se auditó Historia con las secciones abiertas en claro y oscuro con ambas clases de cuenta en Chromium. La escucha en equipos reales sigue pendiente.
+
 ### 182 · Archivo del Diario
 
 En Resumen, abre el Diario y toca **Archivo**. Solo aparecen meses y días con compras o salidas. La ficha se reconstruye desde los movimientos en orden y muestra las entradas, salidas y el saldo de cierre. Si ese día se llegó por primera vez a una etapa, figura en el titular. La ilustración representa la altitud de cierre. La ficha no conserva copias de los movimientos al cerrar.

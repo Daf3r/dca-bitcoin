@@ -697,7 +697,12 @@ function dibujarPasaporte(foco = false) {
     const li = nodo('li', 'sello-sem'), abrir = nodo('button');
     abrir.type = 'button';
     abrir.setAttribute('aria-haspopup', 'dialog');
-    abrir.setAttribute('aria-label', textoSelloSemana(s, vozLibro()));
+    // Fecha e importe, en el mismo orden que se ven, dan nombre al botón.
+    // La descripción añade el contexto sin interrumpir ni repetir la etiqueta.
+    const detalle = nodo('span', null, `Sello n.º ${s.numero}. ${s.n} ${s.n === 1 ? 'compra' : 'compras'}. Saldo al cierre de ${entero(s.saldo)} sats.`);
+    detalle.hidden = true;
+    detalle.id = 'pas-detalle-' + s.desde;
+    abrir.setAttribute('aria-describedby', detalle.id);
     abrir.dataset.semana = s.desde;
     abrir.innerHTML = selloSemana(s);
     abrir.append(nodo('b', null, s.nombre), nodo('small', null, `+${entero(s.sats)} sats`));
@@ -706,7 +711,7 @@ function dibujarPasaporte(foco = false) {
       abrirSemana(s);
     });
     li.title = textoSelloSemana(s, vozLibro());
-    li.append(abrir);
+    li.append(abrir, detalle);
     lista.append(li);
   }
   const mas = $('dh-pas-mas');
