@@ -43,10 +43,32 @@ try {
     // Tras medir la campana y el cayuco queda resuelta la calle. Leer el
     // lugar de la parada en el mismo lote evita recalcular la escena.
     const bbox=SVGGraphicsElement.prototype.getBBox, rect=Element.prototype.getBoundingClientRect;
+    // El primer farol aprovecha las medidas de la propia entrega de tamaños.
+    const Observador=window.ResizeObserver;
+    let enBarra=false;
+    window.ResizeObserver=class extends Observador{
+      constructor(fn){
+        super((entradas,observador)=>{
+          enBarra=entradas.some(e=>e.target.id==='pestanas');
+          try {fn(entradas,observador);}
+          finally {enBarra=false;}
+        });
+      }
+    };
+    window.primerFarol=null;
     const escrituras=new MutationObserver(()=>{});
+    const cima=new MutationObserver(()=>{});
+    let placaPendiente=false;
     let esperando=false, entre=null;
+    window.antesDeOsos=null;
     SVGGraphicsElement.prototype.getBBox=function(...args){
       const bb=bbox.apply(this,args);
+      // El rótulo de Tú y las reservas de los osos comparten el cálculo
+      // de la escena. La placa se imprime cuando terminan de medir.
+      if(this.matches('#m-etiquetas .yo-txt')&&window.antesDeOsos==null&&!placaPendiente){
+        placaPendiente=true;
+        cima.observe(document.querySelector('#montana'),{subtree:true,childList:true,attributes:true});
+      }
       if(this.closest('#m-v-pie')&&new Error().stack.includes('medirPueblo')){
         esperando=true;
         escrituras.observe(document.querySelector('.escena'),{childList:true,subtree:true,attributes:true});
@@ -55,6 +77,15 @@ try {
       return bb;
     };
     Element.prototype.getBoundingClientRect=function(){
+      if(this.id==='pestanas'&&window.primerFarol==null&&new Error().stack.includes('colocarIndicador')){
+        window.primerFarol=enBarra;
+        window.ResizeObserver=Observador;
+      }
+      if(placaPendiente&&this.id==='montana'&&new Error().stack.includes('colocarOsos')){
+        window.antesDeOsos=cima.takeRecords().length;
+        cima.disconnect();
+        placaPendiente=false;
+      }
       if(esperando&&this.id==='montana'&&new Error().stack.includes('ponerPoste')){
         entre=escrituras.takeRecords().length;
         escrituras.disconnect();
@@ -76,6 +107,14 @@ try {
   assert.deepEqual(cambios,[],'se mantienen las cifras del primer fotograma al montar el libro');
   assert.deepEqual(await p.evaluate(()=>window.medidas()),[],'la entrada no mide el libro tras cada actualización');
   assert.equal(await p.evaluate(()=>window.entreMedidas()),0,'la plaza y la parada comparten el cálculo de estilo');
+  assert.equal(await p.evaluate(()=>window.primerFarol),true,'el primer farol utiliza la maquetación de la propia barra');
+  assert.equal(await p.evaluate(()=>window.antesDeOsos),0,'el rótulo y los osos no fuerzan dos maquetaciones');
+  await p.waitForSelector('#m-etiquetas .eti-yo',{state:'attached'});
+  const encaje=await p.evaluate(()=>{
+    const a=document.querySelector('#m-etiquetas .yo-txt').getBBox(),b=document.querySelector('#m-etiquetas .eti-yo').getBBox();
+    return Math.abs(b.x-a.x+6)<.11&&Math.abs(b.y-a.y+1.5)<.11&&Math.abs(b.width-a.width-12)<.11&&Math.abs(b.height-a.height-3)<.11;
+  });
+  assert.ok(encaje,'la placa se ajusta al nombre después de la subida');
   const tarjeta=await p.locator('#toca').evaluate(el=>{
     const quien=el.querySelector('strong');
     return {

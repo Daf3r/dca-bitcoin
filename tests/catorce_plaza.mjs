@@ -12,6 +12,19 @@ try{
     await pista.waitFor({timeout:6500});
     assert.equal(await pista.count(),1);
     const ver=()=>pista.evaluate(c=>c.toDataURL());
+    // El reloj de Node puede avanzar sin que Chromium llegue a pintar
+    // otro cuadro. Muestrear tiempo en pantalla incluso con CPU ocupada.
+    const esperarCuadros=ms=>p.evaluate(duracion=>new Promise((resolver,rechazar)=>{
+      const limite=setTimeout(()=>rechazar(new Error('la vista dejó de entregar cuadros')),8500);
+      let comienzo,cuadros=0;
+      function siguiente(t){
+        comienzo??=t;
+        if(++cuadros>=4&&t-comienzo>=duracion){clearTimeout(limite);resolver();}
+        else requestAnimationFrame(siguiente);
+      }
+      requestAnimationFrame(siguiente);
+    }),ms);
+    await p.waitForSelector(escenario+'[data-escena]');
     const primera=await ver();
     const a=await pista.evaluate(c=>{
       const {y,height,x,width}=c.getBoundingClientRect(), aviso=document.querySelector('#aviso[data-efemeride]:not([hidden])')?.getBoundingClientRect();
@@ -51,7 +64,7 @@ try{
     });
     assert.equal(await p.locator('#montana .v-portada[href$="#portada-aula"]').count(),1);
     await foto('309-'+width+'-uno');
-    await p.waitForTimeout(740);
+    await esperarCuadros(740);
     assert.notEqual(primera===await ver(),true,'la plaza se mueve sin tener que entrar');
     if(dia.startsWith('2026-12')) {
       const coronas=await p.locator('#montana .campo').evaluateAll(campos=>campos.map(c=>{
@@ -65,10 +78,10 @@ try{
     await p.locator('#m-pueblo').evaluate(e=>e.click());
     await p.waitForTimeout(160);
     const quieto=await ver();
-    await p.waitForTimeout(530);
+    await esperarCuadros(530);
     assert.ok(quieto===await ver(),'detener los fotogramas tras el paseo ampliado');
     await p.click('#pu-cerrar');
-    await p.waitForTimeout(910);
+    await esperarCuadros(910);
     assert.ok(quieto!==await ver());
     await foto('309-'+width+'-dos');
     await p.evaluate(()=>window.libroEfectos.fijar('ninguno'));
@@ -76,9 +89,15 @@ try{
     assert.equal(await p.locator('#montana .v-tiendita:not([href])').count(),1,'el sitio del puesto sigue en la fachada aun en reposo');
     await p.evaluate(()=>window.libroEfectos.fijar('todos'));
     await pista.waitFor();
+    const anterior=await pista.elementHandle();
     await p.setViewportSize({width:width+15,height});
-    await p.waitForFunction(ancho=>Math.round(document.querySelector('#montana')?.clientWidth)===ancho &&
-      document.querySelector('#montana > .v-paseantes')?.width>1,width+15);
+    // El contenedor cambia de tamaño antes del aviso de ResizeObserver.
+    // Esperar al dibujo de ese ancho y a su propio lienzo, no al saliente.
+    await p.waitForFunction(({ancho,viejo})=>!viejo.isConnected&&
+      document.querySelector('#montana > svg[role=img]')?.viewBox.baseVal.width===ancho&&
+      document.querySelector('#montana > .v-paseantes')?.width>1,{ancho:width+15,viejo:anterior});
+    assert.equal(await anterior.evaluate(c=>c.width*c.height),1,'el giro suelta el lienzo anterior');
+    await anterior.dispose();
     assert.equal(await pista.count(),1);
     await cerrar();
     console.log('309 · plaza en el resumen, descanso al entrar y vuelta',width,dia);
