@@ -87,6 +87,20 @@ async function compartir(p,url,width) {
   await qr.press('Enter');
   assert.equal(await qr.getAttribute('aria-expanded'),'false');
   assert.equal(await p.locator('#pv-matriz canvas').count(),0);
+  if(width===390){
+    const tono=p.locator('#pv-ocaso');
+    assert.equal(await tono.getAttribute('aria-pressed'),'false');
+    await tono.click();
+    assert.ok(await p.isVisible('#pv-juntos'));
+    await p.click('#pv-copiar');
+    assert.ok(await p.evaluate(original=>window.copiaPrueba===original+'.ocaso',link),'el momento viaja solo en el fragmento');
+    await qr.click();
+    await p.waitForSelector('#pv-matriz canvas');
+    await tono.click();
+    assert.equal(await p.locator('#pv-matriz canvas').count(),0,'sin código obsoleto al cambiar de luz');
+    await p.click('#pv-copiar');
+    assert.ok(await p.evaluate(original=>window.copiaPrueba===original,link));
+  }
   if(width===320) await alternativas(p,link);
   else {
     await qr.click();

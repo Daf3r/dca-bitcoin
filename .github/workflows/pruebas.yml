@@ -80,6 +80,7 @@ jobs:
           node tests/catorce_plan.mjs
           node tests/catorce_intervalos.mjs
           node tests/catorce_qr.mjs
+          node tests/catorce_ocaso.mjs
       - name: Apoyo de los osos · Igualdad de coordenadas antes y después del filtro
         run: node tests/travesia_nieve.mjs
 
@@ -204,6 +205,7 @@ jobs:
           node tests/catorce_osos.mjs
           node tests/catorce_grafico.mjs
           node tests/catorce_anuario.mjs
+          node tests/catorce_ocaso_ui.mjs
           node tests/catorce_portada.mjs
       - name: Novena expedición · Valle y refugios
         if: matrix.parte == '1/3'

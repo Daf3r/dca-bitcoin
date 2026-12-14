@@ -10,6 +10,28 @@ const aviso=t=>{ $('pv-estado').textContent=t; };
 const abierta=()=>cuenta.open && !panel.hidden;
 let turno=0, enlace='', referencia='', caduca=0, vencimiento=0;
 
+// El fragmento opcional elige una luz, no crea una segunda invitación.
+const puesta=$('pv-ocaso');
+const enPareja=()=>puesta.getAttribute('aria-pressed')==='true';
+const destino=()=>enlace+(enPareja()?'.ocaso':'');
+function seleccionarOcaso(si){
+  puesta.setAttribute('aria-pressed',String(si));
+  $('pv-compania').hidden=!si;
+  $('pv-url').value='';
+  $('pv-manual').hidden=true;
+  borrarQR();
+}
+puesta.addEventListener('click',()=>{
+  if(!vigente())return;
+  turno++;
+  seleccionarOcaso(!enPareja());
+  aviso('');
+});
+$('pv-juntos').addEventListener('click',()=>{
+  if(!vigente()||!enPareja())return;
+  window.open(destino(),'_blank','noopener,noreferrer');
+});
+
 const verQR=$('pv-qr'), matriz=$('pv-matriz');
 let revisarCodigo=0;
 
@@ -54,7 +76,7 @@ verQR.addEventListener('click',async()=>{
     url.search=new URL(import.meta.url).search;
     const {qrVisita}=await import(url.href);
     if(n!==turno||!abierta()||document.hidden||$('pv-acciones').hidden||!vigente())return;
-    const filas=qrVisita(enlace);
+    const filas=qrVisita(destino());
     if(!filas)throw new Error();
     const lienzo=document.createElement('canvas');
     // Zona de silencio de cuatro módulos en cada lado, con independencia
@@ -84,7 +106,7 @@ verQR.addEventListener('click',async()=>{
 });
 
 function limpiar() {
-  borrarQR();
+  seleccionarOcaso(false);
   clearTimeout(vencimiento);
   enlace='';
   referencia='';
@@ -156,8 +178,8 @@ function presentar(r) {
   $('pv-hasta').textContent='Hasta el '+fecha.format(hora);
   $('pv-hasta').dateTime=hora.toISOString();
   const ms=Math.max(1,fin-r.ahora)*1000;
-  caduca=Date.now()+ms;
-  vencimiento=setTimeout(()=>{if (abierta() && id===referencia) revisar('El enlace venció.');},ms);
+  caduca=performance.now()+ms;
+  vencimiento=setTimeout(()=>{if (abierta() && id===referencia) retirarPase();},ms);
 }
 async function solicitar(metodo,texto) {
   if(panel.hasAttribute('aria-busy') || !abierta()) return;
@@ -209,17 +231,24 @@ $('pv-cancelar').addEventListener('click',()=>{
   enfocar('pv-anular');
 });
 $('pv-confirmar').addEventListener('click',()=>solicitar('DELETE','Enlace anulado. Las visitas se cerrarán en un minuto.'));
+// No conservar el pase en la pantalla mientras responde el servidor.
+function retirarPase(){
+  seleccionarOcaso(false);
+  enlace='';
+  $('pv-entrega').hidden=true;
+  revisar('El enlace venció.');
+}
 function vigente() {
-  if (!enlace || Date.now()>=caduca) { revisar('El enlace venció.'); return false; }
+  if (!enlace || performance.now()>=caduca) { retirarPase(); return false; }
   return true;
 }
 $('pv-copiar').addEventListener('click',async()=>{
   if(!vigente())return;
-  const n=turno, ok=await copiarTexto(enlace);
+  const n=turno, ok=await copiarTexto(destino());
   if (n!==turno||!abierta()) return;
   if(ok) { aviso('Enlace copiado.'); return; }
   $('pv-manual').hidden=false;
-  $('pv-url').value=enlace;
+  $('pv-url').value=destino();
   enfocar('pv-url');
   $('pv-url').select();
   aviso('Selecciona y copia el enlace.');
@@ -229,7 +258,7 @@ $('pv-enviar').addEventListener('click',async()=>{
   const n=turno;
   aviso('');
   try {
-    await navigator.share({title:'Una visita al valle',text:'Te invito a conocer el valle.',url:enlace});
+    await navigator.share({title:'Una visita al valle',text:enPareja()?'Veamos el atardecer en el valle.':'Te invito a conocer el valle.',url:destino()});
   } catch(e) {
     if (n===turno && abierta() && e.name!=='AbortError') aviso('Puedes copiar el enlace y enviarlo desde otra aplicación.');
   }
