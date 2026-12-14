@@ -12465,3 +12465,22 @@ html #pu-paisaje[data-alumbrado="todas"] { --pu-ventana:#ffdf80; }
 @keyframes pu-vuelo { from { transform:translate(-78px,8px) } 34% { transform:translate(106px,-8px) } 68% { transform:translate(277px,16px) } 93%,to { transform:translate(405px,0) } }
 @keyframes pu-brillo { from { opacity:.32; transform:translate(-3px,2px) } to { opacity:.98; transform:translate(5px,-8px) } }
 @keyframes pu-encender { from { opacity:.05 } to { opacity:1 } }
+
+/* La cámara completa solo se descarga al salir de paseo. */
+#pu-lente {
+  width:100%; min-height:var(--toque); margin:12px 0 0; padding:9px 14px; display:flex;
+  gap:10px; align-items:center; justify-content:center; border:1px solid var(--s3);
+  border-radius:14px; font-weight:720; background:var(--s2); color:var(--txt);
+}
+#pu-lente svg { width:24px; fill:none; stroke:var(--naranja-txt); stroke-width:1.9; stroke-linejoin:round; }
+#pu-lente:hover { border-color:var(--naranja-txt); }
+#am-mando #am-lente { min-width:48px; min-height:48px; color:#ffce83; }
+@media (max-width:465px) {
+  #am-mando { gap:1px; padding:4px; }
+  #am-mando #am-luz { min-width:46px; }
+  #am-franja { position:absolute; height:1px; width:1px; overflow:hidden; clip-path:inset(50%); }
+  #am-mando #am-salir { padding-inline:8px; }
+}
+@media (min-width:560px) and (max-height:520px) {
+  #pu-lente { grid-area:5/2; }
+}

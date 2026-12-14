@@ -1,0 +1,196 @@
+/* El visor tiene tintas propias. Los controles nunca se confunden con el fondo. */
+html[data-lente] { overflow:hidden; }
+html[data-lente] :is(#montana,#pu-paisaje,#am-prado,#m-laguna,#am-juegos,#eq-vista) * { animation-play-state:paused!important; }
+#d-lente {
+  --lv-tinta:#fdf2dd; --lv-suave:#bfdad9; --lv-superficie:#153740; --lv-fondo:#0b222d;
+  --lv-borde:#476874; --lv-oro:#ffb460; --lv-crema:#fff0cf;
+  color-scheme:dark; padding:0; background:var(--lv-fondo); color:var(--lv-tinta);
+  width:min(960px,calc(100vw - 24px),max(740px,115dvh)); max-width:none;
+  max-height:95vh; max-height:95dvh; border:1px solid var(--lv-borde); border-radius:26px;
+  overflow:hidden; box-shadow:0 32px 96px #02101980; overscroll-behavior:contain; font:500 1rem/1.38 var(--sans);
+}
+#d-lente[open] { display:flex; flex-direction:column; animation-name:lv-abrir; }
+@keyframes lv-abrir { from {opacity:0; transform:translateY(min(1.8dvh,14px))} }
+html:not([data-ligero]) #d-lente::backdrop,#d-lente::backdrop { backdrop-filter:none; background:#020e17df; }
+#d-lente button {
+  display:inline-flex; align-items:center; justify-content:center; color:inherit; background:transparent;
+  min-height:48px; min-width:48px; line-height:1.22; font-size:.94rem; font-weight:660;
+  border:1px solid transparent; border-radius:15px; padding:6px 12px; gap:7px; cursor:pointer;
+}
+#d-lente :is(input,button,[tabindex]):focus-visible { outline:3px solid var(--lv-oro); outline-offset:-3px; }
+#d-lente [hidden] { display:none!important; }
+#d-lente button:disabled { opacity:.44; cursor:default; }
+#d-lente button svg { width:22px; height:22px; fill:none; flex:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; }
+#lv-cab { display:flex; gap:6px; padding:13px 19px; align-items:center; border-bottom:1px solid #294652; }
+#lv-cab > div { margin-right:auto; min-width:0; }
+#lv-cab p { color:var(--lv-oro); font-weight:700; font-size:.8rem; letter-spacing:.025em; margin:0; }
+#lv-cab h2 { color:inherit; font:650 clamp(1.35rem,3.3vw,1.84rem)/1.1 var(--serif); margin:3px 0; overflow-wrap:anywhere; }
+#lv-cab button { border-color:var(--lv-borde); border-radius:50%; padding:7px; }
+#lv-cab [aria-pressed=true], #lv-cab [aria-expanded=true] { background:var(--lv-crema); color:#13323b; }
+#lv-cuerpo { overflow:auto; overflow-x:hidden; min-height:0; overscroll-behavior:contain; scroll-padding:10px; }
+#lv-visor { position:relative; background:#245464; isolation:isolate; }
+#lv-foto { width:100%; user-select:none; touch-action:pan-y pinch-zoom; cursor:grab; position:relative; }
+#lv-foto:not([data-zoom="1"]) { touch-action:pinch-zoom; }
+#lv-foto[data-pan] { cursor:grabbing; }
+#d-lente:not([data-plan=""]) #lv-foto { cursor:auto; touch-action:auto; }
+#lv-foto::after { content:''; position:absolute; pointer-events:none; inset:0; background:url("/grano.png") repeat; background-size:114px; opacity:.044; }
+html[data-ligero] #lv-foto::after { content:none; background:none; }
+#lv-papel { display:block; width:100%; height:100%; overflow:hidden; pointer-events:none; }
+#lv-planos { transform-origin:0 0; }
+#lv-zoom {
+  position:absolute; bottom:12px; right:14px; display:flex; align-items:center; border-radius:22px;
+  background:#082331e8; border:1px solid #fff4cb70; box-shadow:0 3px 18px #11212d4d;
+}
+#lv-zoom button { color:#fff9ee; min-width:48px; padding:4px; }
+#lv-panel { padding:15px 22px 18px; }
+#lv-mapa { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; background:#061923; border:1px solid #305260; padding:4px; border-radius:19px; }
+#lv-mapa button { color:var(--lv-suave); min-width:0; flex-wrap:wrap; padding:8px; font-weight:720; }
+#lv-mapa [aria-pressed=true] { background:var(--lv-superficie); color:var(--lv-tinta); border-color:var(--lv-borde); box-shadow:inset 0 -3px var(--lv-oro); }
+#lv-mapa [aria-pressed=true] svg, #lv-planes svg { color:var(--lv-oro); }
+#lv-panel .lv-opciones,#lv-epoca .lv-opciones { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+#lv-planes,#lv-estrellas { margin-top:12px; }
+#lv-planes button { flex:auto; justify-content:space-between; }
+#lv-planes button svg { width:16px; height:16px; }
+#lv-planes button:last-child:first-child { justify-content:center; }
+#d-lente .lv-opciones button { background:var(--lv-superficie); border-color:var(--lv-borde); }
+#d-lente .lv-opciones button[aria-pressed=true] { background:var(--lv-crema); color:#0c2c37; }
+#lv-panel p,#lv-reforma { color:var(--lv-suave); font-size:.98rem; margin:12px 0; text-wrap:pretty; }
+#lv-panel p:empty { display:none; }
+#lv-panel .lv-primario,#lv-epoca #lv-ahora { background:var(--lv-oro); color:#24180d; font-weight:740; width:100%; }
+#d-lente .lv-hilera { display:flex; align-items:center; gap:12px; justify-content:space-between; flex-wrap:wrap; }
+#lv-turno { color:var(--lv-suave); font-size:.94rem; }
+#lv-turno button { padding:8px; background:var(--lv-superficie); border:1px solid var(--lv-borde); }
+#lv-turno button:not(:disabled):last-child { background:var(--lv-oro); color:#231910; }
+#lv-epoca { padding:14px 22px 16px; background:#0b1c28; }
+#lv-epoca .lv-opciones { margin-top:10px; }
+#lv-epoca label { display:flex; gap:8px; flex:auto; font-weight:670; align-items:center; color:var(--lv-suave); }
+#lv-epoca input { max-width:100%; min-width:120px; padding:8px; flex:auto; border-radius:11px; background:#173743; color:var(--lv-tinta); border:1px solid var(--lv-borde); min-height:48px; font:inherit; }
+@media (hover:hover) {
+  #d-lente button:not(:disabled):hover { border-color:var(--lv-oro); }
+  #d-lente .lv-primario:hover { background:var(--lv-crema); }
+}
+@media (max-width:600px) {
+  #d-lente { width:calc(100vw - 16px); border-radius:20px; }
+  #lv-cab { padding:10px; gap:4px; }
+  #lv-cab h2 { font-size:1.25rem; }
+  #lv-cab p { font-size:.75rem; }
+  #lv-panel,#lv-epoca { padding:10px; }
+  #lv-mapa button { flex-direction:column; font-size:.84rem; gap:3px; padding:6px 0; }
+  #lv-panel .lv-opciones,#lv-epoca .lv-opciones { gap:6px; }
+  #lv-panel .lv-opciones button,#lv-epoca .lv-opciones button { font-size:.87rem; padding:6px 9px; }
+  #lv-panel #lv-planes { display:grid; grid-template-columns:1fr 1fr; margin-top:9px; }
+  #lv-planes > :last-child:nth-child(odd) { grid-column:1/-1; }
+  #lv-zoom { bottom:6px; right:6px; }
+}
+@media (max-width:360px) {
+  #lv-cab h2 { font-size:1.17rem; }
+  #lv-cab p { font-size:.7rem; }
+  #lv-mapa button { font-size:.76rem; overflow-wrap:anywhere; }
+}
+@media (max-height:600px) and (min-width:640px) {
+  #d-lente { width:min(960px,98vw); }
+  #lv-cab { padding:6px 12px; }
+  #lv-cab h2 { font-size:1.2rem; }
+  #lv-cuerpo { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(286px,1fr); }
+  #lv-visor { align-self:start; position:sticky; top:0; }
+  #lv-epoca { grid-column:1/-1; }
+  #lv-panel { padding:8px; }
+  #lv-mapa button { padding:2px; font-size:.75rem; gap:4px; flex-direction:column; }
+  #lv-panel .lv-opciones button { font-size:.85rem; padding:7px; }
+}
+@media (prefers-contrast:more) {
+  #d-lente { --lv-borde:#cee8e6; --lv-suave:white; }
+}
+
+/* La pintura se mueve por planos. Los grupos de pose cuelgan siempre
+   del grupo que sitúa a cada personaje en el suelo. */
+html[data-efectos=todos] #lv-foto:not([data-pan]) #lv-planos {
+  transition:transform .66s cubic-bezier(.21,.69,.22,1);
+}
+html[data-efectos=todos] #lv-papel {
+  .lv-celaje { animation:lv-nubes 37s ease-in-out infinite alternate; }
+  .lv-bruma { animation:lv-nubes 16s ease-in-out infinite alternate-reverse; }
+  .lv-aspas { animation:lv-molino 27s linear infinite; }
+  .lv-agua { animation:lv-reflejo 4s ease-in-out infinite alternate; }
+  .lv-chorro { animation:lv-fuente 1.5s ease-in-out infinite alternate; }
+  .lv-tren { animation:lv-por-la-via 39s ease-in-out -18s infinite; }
+  .lv-vecino { animation:lv-paseante 20s ease-in-out infinite alternate; }
+  .lv-bandera { animation:lv-viento 3.5s ease-in-out infinite alternate; }
+  .lv-fugaz { animation:lv-meteoro 13s linear infinite both; }
+  .lv-fugaz-1 { animation-delay:-7s; }
+  .lv-fugaz-2 { animation-delay:-5s; }
+  .lv-fugaz-3 { animation-delay:-11s; }
+  .lv-lluvia { animation:lv-llueve 1.3s linear infinite; }
+  .lv-fuego { animation:lv-llama .9s ease-in-out infinite alternate; }
+  .lv-humo, .lv-vapor { animation:lv-vaho 4.1s ease-out infinite; }
+  .lv-vapor { animation-delay:-1.5s; animation-duration:2.9s; }
+  .lv-ala { animation:lv-aleteo .75s ease-in-out infinite alternate; }
+  .lv-cola { animation:lv-ardilla 4s ease-in-out infinite; }
+  .lv-orejas { animation:lv-escucha 3s ease-in-out infinite; }
+  .lv-conejo { animation:lv-salto 12s ease-in-out infinite alternate; }
+  .lv-olfatea { animation:lv-pasto 11s ease-in-out infinite alternate; }
+  .lv-ave { animation:lv-vuelo 13s ease-in-out infinite alternate; }
+  .lv-cometa { animation:lv-cometa 10s ease-in-out infinite alternate; }
+}
+html[data-efectos=todos] #lv-foto[data-nido] {
+  .lv-ave { animation:lv-fuente 5s ease-in-out infinite alternate; }
+  .lv-ala { animation:none; }
+}
+html[data-efectos=todos] #d-lente[data-hecho] {
+  .lv-balanceo { animation:lv-campana 2.8s ease-in-out; }
+  .lv-badajo { animation:lv-campana 1.4s ease-in-out 2 reverse; }
+  .lv-expreso { animation:lv-salida 6s ease-in forwards; }
+}
+#lv-planos :is([data-lejos],[data-lejos] *),
+html[data-oculta] #lv-papel *, #d-lente[data-fuera] #lv-papel * { animation-play-state:paused!important; }
+@keyframes lv-nubes { from {transform:translateX(-38px)} to {transform:translateX(32px)} }
+@keyframes lv-molino { to {transform:rotate(360deg)} }
+@keyframes lv-reflejo { to {transform:translateX(9px);opacity:.6} }
+@keyframes lv-fuente { to {transform:translateY(-3px)} }
+@keyframes lv-por-la-via {
+  0% {transform:translateX(-530px)}
+  31%,67% {transform:translateX(0)}
+  100% {transform:translateX(756px)}
+}
+@keyframes lv-paseante {
+  0%,14% {transform:translateX(-15px)}
+  78%,100% {transform:translateX(74px)}
+}
+@keyframes lv-viento { to {transform:skewY(-6deg)} }
+@keyframes lv-meteoro {
+  0% {opacity:0}
+  3% {opacity:.94}
+  12%,100% {opacity:0;transform:translate(-150px,100px)}
+}
+@keyframes lv-llueve { to {transform:translate(-34px,95px)} }
+@keyframes lv-llama { to {transform:scaleY(1.2)} }
+@keyframes lv-vaho {
+  0% {opacity:0;transform:scale(.5)}
+  23% {opacity:.55}
+  100% {opacity:0;transform:translate(-24px,-46px) scale(1.6)}
+}
+@keyframes lv-aleteo { to {transform:scaleY(-.45)} }
+@keyframes lv-ardilla { 16%,39% {transform:rotate(-18deg)} 24% {transform:rotate(5deg)} }
+@keyframes lv-escucha { 0%,46%,100% {transform:rotate(0)} 57%,75% {transform:rotate(15deg)} }
+@keyframes lv-salto {
+  0%,18% {transform:translate(0)}
+  24% {transform:translate(11px,-18px)}
+  29% {transform:translate(24px,0)}
+  33% {transform:translate(34px,-9px)}
+  37%,100% {transform:translate(42px,0)}
+}
+@keyframes lv-pasto { 0%,18% {transform:rotate(0)} 45%,100% {transform:rotate(34deg)} }
+@keyframes lv-vuelo { 50% {transform:translate(166px,-54px)} 100% {transform:translate(353px,5px)} }
+@keyframes lv-cometa { to {transform:translate(-32px,14px)} }
+@keyframes lv-campana { 13% {transform:rotate(16deg)} 34% {transform:rotate(-16deg)} 58% {transform:rotate(8deg)} 78% {transform:rotate(-5deg)} }
+@keyframes lv-salida { to {transform:translateX(1070px)} }
+/* En una ampliación, el vuelo se acorta para que el torogoz no se
+   salga de la viñeta. El movimiento de las alas sigue siendo el mismo. */
+html[data-efectos=todos] #d-lente[data-plan=fauna] #lv-foto:not([data-nido]) .lv-ave {
+  animation:lv-sobre-el-puente 10s ease-in-out infinite alternate;
+}
+@keyframes lv-sobre-el-puente {
+  from { transform:translate(48px,12px); }
+  48% { transform:translate(100px,-20px); }
+  to { transform:translate(166px,28px); }
+}
