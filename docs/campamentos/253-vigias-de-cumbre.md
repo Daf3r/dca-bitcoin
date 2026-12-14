@@ -48,3 +48,18 @@ La postal toma su hora del valle. El sombrero de palma, la lluvia bajo la lona, 
 - La ilustración ampliada se pide al entrar en Cima. Los dibujos y el observador de la luz se retiran al salir. Al apagar los efectos o pedir movimiento reducido, una respuesta estática y un mensaje breve conservan la interacción.
 - La visita usa tres botones sobre la ilustración. Se pueden enfocar y activar con espacio o Intro. En un teléfono acostado los mandos se sitúan a la derecha para ver el saludo completo.
 - Las pruebas de dibujo recorren 1.440 minutos y diez escenas. En navegador se verifica que el recurso se descargue al entrar, que los tres botones respondan, que la hora actualice el dibujo y que Escape devuelva el foco. El diálogo también se revisó con letra ampliada.
+
+## 257 · La expedición completa
+
+Pruebas de integración con los refugios y gráficos ya incorporados y con el itinerario de las compras, sin desplegar.
+
+| Comprobación | Resultado local |
+| --- | --- |
+| `node tests/trajes_del_valle.mjs` | Siete cortes, escala, relevo, calendario y escenas |
+| `node tests/vigias_de_cumbre.mjs` | 390 y 1360 px con administración, 320 px con lector y letra grande. Teclado, axe, foco, cierre y vuelta al vestuario |
+| Banco de rendimiento · selección de siete escenas | Dentro de los límites de elementos y animaciones en día normal, Nochebuena, cena, cohetes, dos días con las tazas y la tele |
+| Día normal en la integración | 836 elementos en la escena y 31 en el grupo de los osos |
+| Tele de Nochebuena | 11 animaciones a la vista de un máximo de 24 |
+| Revisión visual | Retrato, ventana apaisada, mediodía, dos luces, Navidad, medianoche, lluvia de estrellas, sueño, fiesta patria y respuesta de los tres |
+
+Se grabaron seis escenas en el navegador con datos de ejemplo. Se recorrió el tiempo de las animaciones de la lámina a 24 fotogramas por segundo para la película de 18 segundos. Esta cadencia es de exportación, no una medición de rendimiento. Quedan para los aparatos reales el tacto, el ahorro de batería y los lectores de pantalla.
