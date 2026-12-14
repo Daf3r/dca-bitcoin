@@ -248,7 +248,13 @@ function solicitarIndicador(){
   });
 }
 if ('ResizeObserver' in window) {
-  const ro = new ResizeObserver(solicitarIndicador);
+  // Al resolver los tamaños ya están calculados el centro de la pestaña
+  // y el hueco de Anotar. Aprovechar ese cuadro antes de que cambie la
+  // escena. El farol es absoluto y no altera las cajas que se observan.
+  const ro = new ResizeObserver(() => {
+    if (solicitudIndicador) return;
+    colocarIndicador();
+  });
   for (const e of [$('pestanas'), ...$('pestanas').children]) ro.observe(e);
 }
 

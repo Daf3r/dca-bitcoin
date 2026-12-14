@@ -76,9 +76,15 @@ try{
     assert.equal(await p.locator('#montana .v-tiendita:not([href])').count(),1,'el sitio del puesto sigue en la fachada aun en reposo');
     await p.evaluate(()=>window.libroEfectos.fijar('todos'));
     await pista.waitFor();
+    const anterior=await pista.elementHandle();
     await p.setViewportSize({width:width+15,height});
-    await p.waitForFunction(ancho=>Math.round(document.querySelector('#montana')?.clientWidth)===ancho &&
-      document.querySelector('#montana > .v-paseantes')?.width>1,width+15);
+    // El contenedor cambia de tamaño antes del aviso de ResizeObserver.
+    // Esperar al dibujo de ese ancho y a su propio lienzo, no al saliente.
+    await p.waitForFunction(({ancho,viejo})=>!viejo.isConnected&&
+      document.querySelector('#montana > svg[role=img]')?.viewBox.baseVal.width===ancho&&
+      document.querySelector('#montana > .v-paseantes')?.width>1,{ancho:width+15,viejo:anterior});
+    assert.equal(await anterior.evaluate(c=>c.width*c.height),1,'el giro suelta el lienzo anterior');
+    await anterior.dispose();
     assert.equal(await pista.count(),1);
     await cerrar();
     console.log('309 · plaza en el resumen, descanso al entrar y vuelta',width,dia);
