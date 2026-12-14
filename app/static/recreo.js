@@ -16,15 +16,18 @@ export function temporada(p,prenda,eclipse=false){
   const episodio=capitulo(dia);
   const silencio=hora<5.5||hora>=21;
   const fiesta=['posada','tamales','iglesia','doce','regalos','patrias'].includes(p.motivo);
+  // No perder la cuenta de medianoche ni cortar el cortejo de una casa.
+  const continuo=p.motivo==='posada'||p.motivo==='doce'&&(hora<1||hora>=23+40/60);
   const taller=partitura(p,eclipse);
   const relevo=Math.floor(hora*60+.00001)%5;
   // La mesa, los encargos y las posadas siempre llegan a su destino.
   // Un minuto especial abre con la familia o con el capítulo de hoy.
   const desde=fiesta?0:relevo===2&&taller?(silencio?86:102):relevo===3?64:relevo===4&&!silencio?84:3.55;
-  return {actividad,episodio,taller,capa:elegirCapa(s,prenda),silencio,desde,
+  return {actividad,episodio,taller,continuo,capa:elegirCapa(s,prenda),silencio,desde,
     velocidad:p.motivo==='ronda'?.57:lluvia?1.22:1};
 }
 export function recreo(plan,tiempo){
+  if(plan.continuo)return {escena:'calle',t:(tiempo*plan.velocidad+plan.desde)%62,luz:1};
   const inicio=plan.silencio?82:98;
   const duracion=plan.taller?inicio+18:inicio;
   const t=(tiempo*plan.velocidad+plan.desde)%duracion;

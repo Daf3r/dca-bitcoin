@@ -68,6 +68,22 @@ El paisaje tiene su propio calendario de El Salvador. Una visita puede disfrutar
 | 284 | Navidad. Abrir regalos, salir a jugar, visitar la plaza en familia. |
 | 285 | Cuenta atrás de Año Nuevo a la hora salvadoreña, fuegos, amanecer de enero y despedida en Reyes. |
 
+### Cómo se ve la plaza en Resumen
+
+El turno arranca con una de las actividades de esa hora. A lo largo del ciclo aparecen los vecinos, la familia, el capítulo del día y, cuando corresponde, un oficio en primer plano. El minuto de entrada varía cuál se ve primero. En condiciones normales el ciclo completo dura hasta 116 segundos. Con lluvia los paseos se acortan. Las posadas y el abrazo de medianoche se ven sin interrupción.
+
+| Momento en El Salvador | En la propia calle |
+| --- | --- |
+| Amanecer y mañana | Pan de yema, pájaros que salen del campanario, señal del tren, desayuno y pesca entre semana. |
+| Clase y mediodía | La Osa Mayor y la sierra en la pizarra, pupusas al comal y café. |
+| Tarde | Fútbol, salidas de fin de semana, nieve en temporada y relatos que avanzan de lunes a domingo. |
+| Noche | Carta de estrellas, telescopio y meteoros en sus fechas. Cuando llueve, se sirve café. |
+| Días de recogimiento | Faroles quietos. La plaza queda libre durante la pausa del día de difuntos. |
+
+El modo de movimiento reducido usa una estampa del momento y conserva la descripción en el botón del pueblo. No solicita los dibujos animados de la calle al arrancar. En el modo completo el reloj se para al salir de pantalla. La música, los juegos de exploración y la elección de ropa o de una fecha se mantienen a voluntad. El paseo ampliado permite repetir una escena.
+
+La prueba `catorce_sin_tocar.mjs` admite `SEMANA=toda` para recorrer los 28 capítulos. `catorce_al_aire.mjs` prueba las cinco escenas de la plaza. `catorce_continuidad.mjs` comprueba el giro durante la pesca, el reloj y la memoria de los disfraces. `catorce_quieto.mjs` comprueba los cambios de nivel de efectos sin volver a entrar. Las capturas con `CAPTURAS` van a la carpeta indicada, con libros ficticios.
+
 ## 5. Las cuentas que ayudan a entender el libro
 
 | N.º | Qué comprobar |

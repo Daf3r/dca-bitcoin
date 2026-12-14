@@ -119,5 +119,138 @@
       <path fill="none" stroke="#ffe3a6" stroke-width=".54" stroke-linecap="round" d="M-1.42-11.57l.66 1.01M-.18-12.06l.81 1.16M1.37-12.07l.57.9"/>
       <path stroke="#ffe380" stroke-width=".51" stroke-linecap="round" d="M-4.78-8.79H4.78"/>
     </g>
+    <!-- El mismo patio en calma. Todas las patas apoyadas en y = 0. -->
+    <g id="cuerpo">
+      <ellipse fill="#20213c" opacity=".35" cy="-.19" rx="3.45" ry=".54"/>
+      <path fill="#6b3630" d="M-2.5-.18q-.2-.95.95-1.03v-1.15h1.22v1.7L-.8 0h-1.36ZM2.5-.18q.2-.95-.95-1.03v-1.15H.33v1.7L.8 0h1.36Z"/>
+      <path fill="#293b51" d="M-2-3.49h4v2.14l-1.65.04L0-1.86l-.35.55H-2Z"/>
+      <path fill="currentColor" d="M-2-4.94Q-3.3-4.43-3.16-2.37l1.11-.06v.72q2 .47 4 0v-.72l1.21.06Q3.3-4.72 2-5Z"/>
+      <path fill="#ffd477" d="M-2-4.44Q0-3.35 2-4.44v-.85h-4Z"/>
+      <circle fill="#f7c689" cx="-2.71" cy="-2.72" r=".81"/>
+      <circle fill="#f7c689" cx="2.71" cy="-2.72" r=".81"/>
+      <path fill="#f7c689" d="M-2-8Q-3.14-10-3.51-8.6Q-4-7.3-2-7M2-8Q3.14-10 3.51-8.6Q4-7.3 2-7"/>
+      <ellipse cy="-6.86" rx="3.16" ry="2.77" fill="#e29464"/>
+      <ellipse cy="-6.99" rx="2.97" ry="2.49" fill="#fff5db"/>
+      <path fill="#ff9b79" d="M-2.48-6.32q.88-.61 1.27 0-.4.71-1.27 0M2.48-6.32q-.88-.61-1.27 0 .4.71 1.27 0"/>
+      <ellipse cy="-6.04" rx="1.18" ry=".86" fill="#fff"/>
+      <path fill="#2f2234" d="M-.54-6.46q.5-.43 1.1 0Q0-5.38-.54-6.46"/>
+      <path stroke="#482631" d="M0-6.32v.45q-.36.62-.73.14M0-5.87q.49.62.75.14" stroke-width=".22" fill="none"/>
+    </g>
+    <g id="vecino">
+      <use href="#cuerpo"/>
+      <circle cx="-1.42" cy="-7.33" r=".48" fill="#412831"/>
+      <circle cx="1.42" cy="-7.33" r=".48" fill="#412831"/>
+      <path fill="#fff" d="M-1.63-7.6h.26v.25h-.26ZM1.22-7.6h.25v.25h-.25Z"/>
+    </g>
+    <g id="guia">
+      <use href="#vecino" color="#c94a31"/>
+      <path fill="#804030" d="M-2.36-9.21q.3-2.67 1.59-2l.94.25L1.62-11l.93 2.2 1.16.4Q0-7.9-3.64-8.5Z"/>
+      <path fill="#c98238" d="M-2.09-9.2q.28-2.12 1.9-1.32l1.5-.19.66 1.5Zm-1.31.36h6.8q-2.59.82-6.8 0"/>
+      <circle fill="#10876b" cx=".96" cy="-9.56" r=".61"/>
+      <circle fill="#ffe046" cx=".93" cy="-9.62" r=".3"/>
+    </g>
+    <g id="chico">
+      <use href="#vecino" color="#9a3c9f"/>
+      <path fill="#8d3f97" d="M-2.93-8.4Q-1.88-11.7 1.84-10.5L3-11l-.33 2.74Z"/>
+      <path fill="#ffbc55" d="M-2.8-8.5q2.66-.35 5.6 0v.4h-5.6Z"/>
+      <circle fill="#ffb746" cx="3.04" cy="-10.84" r=".76"/>
+    </g>
+    <g id="par">
+      <use href="#guia" x="-5.28"/>
+      <use href="#chico" transform="translate(5.31 0) scale(.87)"/>
+    </g>
+    <g id="pausa-futbol">
+      <use href="#par"/>
+      <circle cy="-1.8" r="1.8" fill="#293349"/>
+      <circle cy="-1.9" r="1.61" fill="#fff"/>
+      <path fill="#1b3440" d="M-.76-1.95L0-2.74l.87.63-.38.92-.95.08Zm-.65-1 .91-.64-.28.85ZM1.54-2.54l.13 1.35-.77-.25ZM-.78-.39l.32-.62.75.84Z"/>
+    </g>
+    <g id="pausa-pesca">
+      <use href="#guia" x="-5.8"/>
+      <use href="#vecino" transform="translate(5.83 0) scale(.92)" color="#108278"/>
+      <path d="M-4-3.2L.9-10.15" stroke="#562635" stroke-width=".61"/>
+      <path d="M-4-3.36L.9-10.3" stroke="#ffd35f" stroke-width=".28"/>
+      <path d="M.98-10.19L.85-6.37" stroke="#fffce2" stroke-width=".22"/>
+      <circle cx=".95" cy="-6.35" r=".56" fill="#ef483a"/>
+      <path fill="#296883" d="M-.87-2.44H3.38L2.83-.22H-.33Z"/>
+      <ellipse cx="1.27" cy="-2.55" rx="2.26" ry=".58" fill="#ffd058"/>
+      <ellipse cx="1.26" cy="-2.5" rx="1.94" ry=".31" fill="#45d5dc"/>
+      <ellipse cx="1.29" cy="-3.02" rx="1.44" ry=".79" fill="#ff9932"/>
+      <path fill="#f26032" d="M2.2-3.22l1.44-.77-.09 1.74Z"/>
+      <circle cx=".67" cy="-3.13" r=".23" fill="#31253a"/>
+    </g>
+    <g id="pausa-paseo">
+      <use href="#par"/>
+      <path fill="#194d52" d="M-7.99-5.19h-.8q-1.53 1.17-.49 3.2l1.26-.3ZM7.64-4.17q1.5-1.33 1.67 1.46l-.37 1.01-1.44-.64Z"/>
+      <path d="M-2.01-5.52L-2.56-.03M2.51-5.11L1.75-.44" stroke="#984530" stroke-width=".46"/>
+      <path fill="#ffb847" d="M-2.05-5.41l.37-2.04L2.26-6.2-.31-5.83Z"/>
+    </g>
+    <g id="pausa-mapa">
+      <use href="#par"/>
+      <path fill="#ffce83" stroke="#844231" stroke-width=".23" d="M-3.56-4.48l2-.43 2.42.57 2.34-.39.17 3-2.65.77-2.06-.78L-3.35-1Z"/>
+      <path fill="none" stroke="#118465" stroke-width=".41" d="M-2.91-2.2L-1.58-3.7.27-2.19l1.96-1.44"/>
+      <circle fill="#e8463a" cx="2.2" cy="-3.61" r=".49"/>
+    </g>
+    <g id="pausa-pan">
+      <use href="#vecino" x="-3.9" color="#d52e31"/>
+      <use href="#chico" transform="translate(4.6 0) scale(.83)"/>
+      <path fill="#fff5db" d="M-5.96-9.05v-1q-1.8-.93-.56-2.03l1.2-.14q1.29-1.81 2.8 0 2.51-.53 1.26 1.89l-.44.16v1.4Z"/>
+      <path fill="#dd3e31" d="M-6.16-9.58h4.55v.7h-4.55Z"/>
+      <path fill="#953625" d="M-4.13-3.53L1-3.62.12-1.4h-3.5Z"/>
+      <ellipse fill="#ffba54" cx="-1.57" cy="-3.71" rx="2.44" ry=".94"/>
+      <path stroke="#ffefd9" fill="none" stroke-width=".38" d="M-2.85-4.4l.47.8m.78-.89.43.81m.49-.71.39.62"/>
+      <path fill="#fff5d3" d="M-4-3.36h4.8l-2.31 1.54Z"/>
+    </g>
+    <g id="pausa-comal">
+      <use href="#par"/>
+      <path fill="#a94831" d="M-2.97-2.24h5.86v1.99h-5.86Z"/>
+      <path fill="#ffb53d" d="M-1.24-.27l.49-1.23L0-.91l.54-.84.64 1.48Z"/>
+      <ellipse cy="-2.66" rx="3.01" ry=".83" fill="#30354b"/>
+      <ellipse cy="-2.99" rx="2.1" ry=".61" fill="#ee9235"/>
+      <ellipse cy="-3.24" rx="1.87" ry=".44" fill="#ffe09b"/>
+      <path stroke="#fff8df" stroke-width=".31" fill="none" d="M-.97-4q.7-.45 0-1t.22-1M.41-4.17q-.8-.76-.08-1.53t.21-1.51"/>
+    </g>
+    <g id="pausa-siesta">
+      <use href="#cuerpo" x="-2.39" color="#8850aa"/>
+      <use href="#cuerpo" transform="translate(2.42 0) scale(.82)" color="#195f7c"/>
+      <path d="M-4.33-7.27q.58.64 1.14 0m1.63 0q.58.64 1.14 0M.76-5.99q.51.59.96 0m1.43 0q.46.52.96 0" stroke="#362c46" stroke-width=".32" fill="none"/>
+      <path fill="#494388" d="M-7.25-2.52L-5.28-4.1 6.97-3.34 6.1-.01H-6.63Z"/>
+      <path fill="#9e98df" d="M-6.56-2.74Q0-5.2 6.64-2.73L4.88-.79H-5.4Z"/>
+    </g>
+    <g id="pausa-chocolate">
+      <use href="#chico"/>
+      <circle cx="2.14" cy="-3.26" r=".96" fill="#d23832"/>
+      <circle cx="2.14" cy="-3.26" r=".55" fill="#fff4ca"/>
+      <path fill="#de3435" d="M-1.99-4.44h4l-.44 2.67h-3.21Z"/>
+      <ellipse cy="-4.46" rx="2.03" ry=".55" fill="#ffdd9f"/>
+      <ellipse cy="-4.39" rx="1.72" ry=".32" fill="#6e3c2d"/>
+      <path fill="#fff5db" d="M-.61-3.07L0-3.7l.61.63L0-2.43Z"/>
+    </g>
+    <g id="pausa-nieve">
+      <use href="#guia" x="-4.95"/>
+      <circle cx="3.28" cy="-3.61" r="3.64" fill="#a2ddee"/>
+      <circle cx="3.04" cy="-3.7" r="3.33" fill="#fffcf2"/>
+      <circle cx="3.34" cy="-7.81" r="2.72" fill="#ffffeb"/>
+      <path fill="#2e354b" d="M.18-9.88h6.65v-.83H5.14V-12.6H1.5v1.96H.18Z"/>
+      <circle cx="1.86" cy="-8.05" r=".34" fill="#29324a"/>
+      <circle cx="4.11" cy="-8.05" r=".34" fill="#29324a"/>
+      <circle cx="2.97" cy="-4.12" r=".46" fill="#29324a"/>
+      <circle cx="2.97" cy="-2.31" r=".46" fill="#29324a"/>
+      <path fill="#ed6422" d="M3.07-7.81l-3.3.81 3.52.22Z"/>
+    </g>
+    <g id="pausa-farol">
+      <use href="#par"/>
+      <circle cy="-3.85" r="4.46" fill="#ffce62" opacity=".24"/>
+      <path fill="#763228" d="M-2-5.57L0-7.11l2 1.54L1.52-.73h-3.09Z"/>
+      <path fill="#fca83b" d="M-1.46-5.46h2.92v4.09h-2.92Z"/>
+      <path fill="#ffffda" d="M-.96-1.96L-.77-3.83 0-5.01l.81 1.09.26 1.94Z"/>
+    </g>
+    <g id="pausa-regalo">
+      <use href="#vecino" x="-4.75" color="#148977"/><use href="#chico" transform="translate(4.75 0) scale(.91)"/>
+      <path fill="#ef3a41" d="M-7.2-8.9l2.4-3.03L-1-10l-1 1H-7Z"/>
+      <path stroke="#fff" stroke-linecap="round" d="M-7.18-9h4.96M-.98-9.7l.01.19"/>
+      <path fill="#d72d34" d="M-2.26-4.72h4.57v3.98h-4.57Z"/>
+      <path fill="#ffd05a" d="M-.48-4.8h.92v4.09h-.92Zm-2 .49h5v.68h-5ZM0-4.87q-3.22-.78-1.67-1.57.92-.41 1.67 1.57m0 0q3.15-.59 1.55-1.57Q.42-6.7 0-4.87"/>
+    </g>
   </defs>
 </svg>

@@ -979,12 +979,14 @@ function vigilarNoches() {
     for (const g of document.querySelectorAll('g.cohetes')) if (puestos !== Boolean(g.firstElementChild)) rehacerCohetes(g, puestos);
   });
 }
-// Una sola calle en movimiento. Solo se pide su taller si hay pueblo y
-// se han elegido todos los efectos. La portada no espera al pintor.
-let escenarioCalle,turnoCalle=0,pararCalle,tallerCalle;
+// Un solo taller por escena. Con movimiento reducido se monta una
+// postura de la lámina de fachadas, sin descargar el motor de la calle.
+let escenarioCalle,turnoCalle=0,pararCalle;
+const talleresCalle=new Map();
+const quietudCalle=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
 function prepararCalle(host,sit,lug,W,H,vecinos,lago) {
   if(host.id!=='montana')return;
-  const previa=pararCalle?.();
+  let previa=pararCalle?.();
   pararCalle=null;
   const n=++turnoCalle;
   escenarioCalle=null;
@@ -995,26 +997,42 @@ function prepararCalle(host,sit,lug,W,H,vecinos,lago) {
     umbrales:lug.umbrales??[],fuente:lug.fuente,escuela:lug.escuela?.lado,portal:lug.nacimiento,
     limites:lug.borde,pino:(lug.pino.x1-lug.pino.x0)/18.8,
   };
+  let actual='';
   const abrir=async()=>{
-    if(turnoCalle!==n||!host.isConnected||!conAmbiente()||document.hidden)return;
-    const url=new URL('./calle-viva.js',import.meta.url);
+    if(turnoCalle!==n||!host.isConnected||document.hidden)return;
+    const raiz=document.documentElement;
+    const {turno}=raiz.dataset;
+    const descansa=raiz.hasAttribute('data-reposo')||turno==='ss-silencio'||turno==='d-velitas';
+    const modo=turno==='d-vacio'||descansa&&host.closest('[hidden]')?'fuera':
+      conAmbiente()&&!quietudCalle?.matches&&!descansa?'calle-viva':'calle-quieta';
+    if(modo===actual)return;
+    actual=modo;
+    previa=pararCalle?.()??previa;
+    pararCalle=null;
+    if(modo==='fuera')return;
+    const url=new URL('./'+modo+'.js',import.meta.url);
     url.search=new URL(import.meta.url).search;
     try {
-      tallerCalle??=await import(url.href);
-      if(turnoCalle===n&&host.isConnected&&!pararCalle&&conAmbiente()){
-        pararCalle=tallerCalle.montarCalle(host,calle,previa);
+      const modulo=talleresCalle.get(modo)??await import(url.href);
+      talleresCalle.set(modo,modulo);
+      if(turnoCalle===n&&actual===modo&&host.isConnected&&!pararCalle){
+        pararCalle=modulo.montarCalle(host,calle,previa);
       }
-    } catch { /* Los vecinos del turno siguen en el SVG sin conexión. */ }
+    } catch {
+      // Los vecinos del turno siguen en el SVG sin conexión.
+      if(actual===modo)actual='';
+    }
   };
   escenarioCalle=abrir;
-  if(tallerCalle)abrir();
+  if(talleresCalle.size)abrir();
   else if(window.requestIdleCallback)window.requestIdleCallback(abrir,{timeout:1150});
   else setTimeout(abrir,360);
 }
 if(typeof document!=='undefined'&&typeof MutationObserver!=='undefined'){
-  const arrancar=()=>{if(!pararCalle&&escenarioCalle&&conAmbiente()&&!document.hidden)escenarioCalle();};
-  new MutationObserver(arrancar).observe(document.documentElement,{attributeFilter:['data-efectos']});
+  const arrancar=()=>escenarioCalle?.();
+  new MutationObserver(arrancar).observe(document.documentElement,{attributeFilter:['data-efectos','data-reposo','data-turno']});
   document.addEventListener('visibilitychange',arrancar);
+  quietudCalle?.addEventListener('change',arrancar);
 }
 
 const vecinosVivos = new Map(); // escena → { lug, sol, cometas, turno, conCapa }
@@ -1457,7 +1475,8 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // (Campamento D) `--pueblo-k` (styles.css): en la pantalla grande a 1080p el pueblo va más grande; el llano, el primer plano y el
   // teleférico siguen a su escala de siempre (`pb.u0`).
   yield;
-  const pb = sitiosPueblo({ W, H, forma: valle.forma, by, bx, pts, lago: lg, techo, sol: solV, alza: veloFino, escala: escalaPueblo });
+  const pb = sitiosPueblo({ W, H, forma: valle.forma, by, bx, pts, lago: lg, techo, sol: solV, alza: veloFino, escala: escalaPueblo,
+    patio: (tocable || ambiente) && !pelicula && host.id === 'montana' });
   if (pb.plaza) { const pzx = (pb.plaza.xr ?? pb.plaza.x) + 12 * pb.u; valle.camino = { ...valle.camino, ini: [pzx, pb.yg + 1.5 * pb.u], ctrl: [(pzx + bx) / 2, Math.max(by, pb.yg - 4 * pb.u)], ancho: [5 * pb.u, 3 * pb.u] }; }
   // (Pulido del paisaje bajo) En escritorio y acostado la calle del pueblo ya lleva a la salida: el camino real pasaba por debajo de ella
   // y su cerca asomaba entre las casas. Ahí no se pone (sus cajas siguen apartando los árboles de honor y el papel picado).

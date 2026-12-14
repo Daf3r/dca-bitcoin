@@ -50,6 +50,10 @@ assert.equal(partitura(programaCalle('2026-03-10',13,'aguacero')).id,'cafe');
 assert.equal(partitura(programaCalle('2026-03-10',3)),null);
 assert.equal(partitura(programaCalle('2026-03-10',3),true).cielo,'eclipse');
 assert.equal(partitura(programaCalle('2026-12-21',19)),null,'una posada no cede el paso');
+for(const [dia,h] of [['2026-12-21',19],['2026-12-24',23.98],['2026-12-31',23.999],['2027-01-01',.001]]){
+  const fiesta=temporada(programaCalle(dia,h));
+  for(let i=0;i<245;i++)assert.equal(recreo(fiesta,i).escena,'calle','no se interrumpe la posada ni la cuenta atrás');
+}
 const patio={x:133,y:768,k:2.67,u:2.4,iz:103,der:259};
 const presentes=[[167,.5],[185,.5],[196,.5],[132,2.6],[114,2.6],[243,3.4],[71,1.6],[161,3.9]]
   .map(([x,y])=>({x,y:748+2.4*y,k:2.4}));

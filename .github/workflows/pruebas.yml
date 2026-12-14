@@ -210,6 +210,7 @@ jobs:
           node tests/catorce_claro.mjs
           node tests/catorce_continuidad.mjs
           node tests/catorce_al_aire.mjs
+          node tests/catorce_quieto.mjs
           node tests/refugios_de_altura.mjs
       - name: Novena expedición · Proyección, álbum y metas
         if: matrix.parte == '2/3'

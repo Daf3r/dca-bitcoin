@@ -12591,6 +12591,8 @@ html[data-abrigo=lluvia] #m-yo .oso-tu .oso-capote { display:inline; fill:var(--
 
 /* Una banda de calle, en coordenadas del pueblo. No altera la altura del
    resumen ni los botones que ya reciben los toques sobre las fachadas. */
+html:is([data-discreto],[data-mueve="fiesta-hito"]) .v-lamina { display:none; }
+html[data-cielo="noche"] .v-lamina { opacity:.85; }
 .montana > .v-paseantes { position:absolute; pointer-events:none; user-select:none; }
 /* Los patos y los nenúfares viven en un SVG hermano de la montaña.
    Durante la pesca, solo los actores de la orilla pasan delante del

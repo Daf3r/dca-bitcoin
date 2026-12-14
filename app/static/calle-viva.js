@@ -1,6 +1,7 @@
 // 309 · Un mandado de una acera a otra y alguien que se detiene a saludar.
 // Coordenadas y reloj del propio pueblo. No intervienen el saldo, el
 // precio ni las compras. La animación arranca sin abrir el paseo.
+import {describirCalle} from './calle-quieta.js';
 import {telar,aguaDeLaPila} from './arte-calle-viva.js';
 import {escenaDiciembre,serieDeCasas} from './diciembre.js';
 import {relatoEnCalle} from './costumbres-calle.js';
@@ -315,6 +316,7 @@ export function montarCalle(host,calle,previa) {
   const escala=Math.min(devicePixelRatio||1,3,Math.sqrt(369000/(w*h)));
   let obra,material,relato,clave='',activo=false,aLaVista=false,bajo=false;
   let programado,cuadro,tiempo=0,anterior=0,plan,juegos,comprobar=0;
+  const boton=host.parentElement?.querySelector('#m-pueblo');
   const bronce=host.querySelector('.v-capa-campana');
   const centro=bronce?.viewBox.baseVal;
   const avisos={campana:centro?[centro.x+centro.width/2,centro.y+centro.width*.18]:null,paso:false};
@@ -340,7 +342,7 @@ export function montarCalle(host,calle,previa) {
     const C=window.libroCielo,dia=C.dia(),hora=C.hora();
     const p=programaCalle(dia,hora,C.tiempo(dia,hora)?.estado,raiz.dataset.turno);
     const siguiente=temporada(p,raiz.dataset.abrigo,raiz.hasAttribute('data-eclipse'));
-    const id=[dia,p.motivo,p.mojado,p.noche,p.claro,p.turno,p.relato,p.tormenta,siguiente.actividad,siguiente.capa,
+    const id=[dia,p.motivo,p.mojado,p.noche,p.claro,p.turno,p.relato,p.tormenta,siguiente.actividad,siguiente.capa,siguiente.continuo,
       siguiente.taller?.id,siguiente.taller?.cielo].join('/');
     if(id===clave)return;
     // Al redimensionar se conserva el paso. El calendario o un turno nuevo
@@ -349,6 +351,7 @@ export function montarCalle(host,calle,previa) {
     tiempo=continua?previa.tiempo:0;
     plan=continua?previa.plan:siguiente;
     p.capa=plan.capa;
+    delete l.dataset.escena;
     l.dataset.actividad=plan.actividad;
     l.dataset.taller=plan.taller?.id??'';
     l.dataset.carta=plan.taller?.cielo??'';
@@ -383,7 +386,10 @@ export function montarCalle(host,calle,previa) {
     material.fachada(ctx,tiempo);
     ambiente(ctx,obra,tiempo);
     const q=recreo(plan,tiempo);
-    if(l.dataset.escena!==q.escena)l.dataset.escena=q.escena;
+    if(l.dataset.escena!==q.escena){
+      l.dataset.escena=q.escena;
+      boton?.setAttribute('aria-description',describirCalle(obra.programa,plan,q.escena));
+    }
     senales(q.escena==='taller'?plan.taller.id:'',q.t,ahora);
     const pesca=q.escena==='familia'&&plan.actividad==='pesca'&&!!calle.lago;
     if(escena&&escena.hasAttribute('data-pesca')!==pesca)escena.toggleAttribute('data-pesca',pesca);
@@ -433,6 +439,7 @@ export function montarCalle(host,calle,previa) {
   function liberar(){
     parar();
     escena?.removeAttribute('data-pesca');
+    boton?.removeAttribute('aria-description');
     l.remove();
     l.width=l.height=1;
     material?.liberar();
