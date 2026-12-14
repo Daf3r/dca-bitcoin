@@ -117,13 +117,7 @@ function panadero(cargando) {
   const radios = [-10.7,11.9].map(cx=>`M${cx}-10v9m-4.5-4.5h9m-7.5-3 6 6m0-6-6 6`).join('');
   return `<path fill="none" stroke="#e9ce91" stroke-width=".7" d="${radios}"/>
     ${silueta}
-    <path fill="#fff7e9" stroke="#a3634d" stroke-width=".8" d="M-4-38q-4-4-1-6 2-2 4-1 3-6 7-2 6-1 6 4l-3 4v2Z"/>
-    <path fill="#ce4339" d="M-5-38L9-39v3H-5Z"/>
-    <path fill="#fff0cc" d="M-4-16h-16l2 4H-9Z"/>
-    <path fill="#a85b33" stroke="#7f442f" stroke-width=".5" d="M-19-18H-7l-1 6H-18Z"/>
-    <path fill="#ffc766" d="M-19-18H-7v1H-19Zm2 2H-9v1H-17Z"/>
-    <path stroke="#b36a37" stroke-width="1" fill="#ffd288" d="M-19-18q1-9 7-1 3-5 5 1Z"/>
-    <path fill="#fff7de" d="M-17-21l3 2-1-2Zm6 0 2 2-1-2Z"/>
+    <!-- La bici ya trae su gorro, su pañuelo y el canasto con pan. -->
     ${cargando?'':'<path fill="#ffd370" d="M10-21h5v3h-5Z"/>'}`;
 }
 

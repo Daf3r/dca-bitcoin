@@ -69,6 +69,7 @@ jobs:
           node tests/catorce_plazuela.mjs
           node tests/catorce_relato.mjs
           node tests/catorce_navidad.mjs
+          node tests/catorce_oficios.mjs
       - name: Apoyo de los osos · Igualdad de coordenadas antes y después del filtro
         run: node tests/travesia_nieve.mjs
 

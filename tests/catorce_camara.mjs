@@ -53,7 +53,15 @@ try {
     }
     await p.click('#lv-mapa [data-sitio="plaza"]');
     await p.click('[data-plan="canasta"]');
-    for(let i=1;i<4;i++)await p.click('#lv-siguiente');
+    for(let i=0;i<4;i++){
+      if(i)await p.click('#lv-siguiente');
+      assert.equal(await p.locator('#lv-de-calle .lv-oficio').count(),3);
+      assert.equal(await p.locator('#lv-de-calle .lv-pan').count(),1);
+      if(process.env.CAPTURAS&&width===390){
+        await p.locator('#lv-planos').evaluate(n=>Promise.allSettled(n.getAnimations().map(a=>a.finished)));
+        await foto('314-pan-'+i);
+      }
+    }
     assert.match(await p.innerText('#lv-leyenda'),/entrega|recibe|escuela/i);
     await p.click('#lv-regreso');
     for(const destino of ['iglesia','cafe','escuela','estacion']){

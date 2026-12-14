@@ -1,6 +1,6 @@
 # Decimocuarta expedición · El valle de cerca
 
-50 campamentos. El 309 y los tres siguientes nacieron al ver el resumen a las seis de la mañana. La base es `0a511f8`. Del 247 al 252 se retoman las seis propuestas de [Refugios de altura](campamentos/237-refugios-de-altura.md). Del 253 al 268 ya se hicieron en la expedición anterior.
+53 campamentos. Del 309 al 315 recogen los ajustes de la plaza, el cartel y los personajes al ver el resumen a las seis de la mañana. La base es `0a511f8`. Del 247 al 252 se retoman las seis propuestas de [Refugios de altura](campamentos/237-refugios-de-altura.md). Del 253 al 268 ya se hicieron en la expedición anterior.
 
 El paisaje tiene su propio calendario de El Salvador. Una visita puede disfrutar de él sin conocer el libro, sus personas, el ritmo de las compras o los logros de la familia. Las decisiones sobre dinero siempre las toma la persona que usa la app.
 
@@ -47,6 +47,9 @@ El paisaje tiene su propio calendario de El Salvador. Una visita puede disfrutar
 | 310 | Acercar la plaza a la ilustración del paseo. Fuente de agua y barquito, fachadas, faroles, merienda y mercado en las calles del resumen. |
 | 311 | Acercar los vecinos de los turnos originales a las expresiones, el pelaje y la ropa de los paseantes. Mantener las señas de los oficios. |
 | 312 | Llevar los relatos al terreno. El encargo del día, música, lecciones en la escuela, los animales y los juegos suceden allí mismo, sin tocar el pueblo. |
+| 313 | Renovar la estampa del oso pardo y su miniatura. Reconocer al osezno de capa por sus orejas y su hocico aun a la escala de la calle. |
+| 314 | Hacer legibles los oficios del barrio. Comparar al panadero a pie y en bici, sus canastas, los instrumentos, la ropa y las expresiones. |
+| 315 | Afinar el atrio, el kiosco, el empedrado y los bordes de la plaza. Dar sitio a las luces, los letreros y las figuras en las pantallas más pequeñas. |
 | 282 | Encendido y quince días de Adviento. Las escenas se suceden en la plaza. Poder recuperar otra fecha al hacer una postal. |
 | 248 | Posadas en ocho casas del 16 al 23. Cada anfitrión añade su propio detalle al nacimiento. |
 | 249 | Seguir el tren de madera de los oseznos desde el primer eje hasta la entrega en la escuela en Reyes. |
