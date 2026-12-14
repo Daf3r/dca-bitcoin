@@ -2567,6 +2567,30 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
   font: 600 1.25rem/1.25 var(--serif); letter-spacing: -0.01em; color: var(--txt);
 }
 
+
+/* Un oficio por sección. Se reserva el espacio desde el primer dibujo,
+   incluso antes de que el navegador tenga la lámina de los cuatro osos. */
+:is(#t-tramo, #t-mercado, #t-historia, #t-compras) {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 2vw, 12px);
+  min-width: 0;
+}
+#t-tramo { --insignia: 0%; --medida-insignia: 36px; }
+#t-mercado { --insignia: 33.333333%; }
+#t-historia { --insignia: 66.666667%; }
+#t-compras { --insignia: 100%; }
+:is(#t-tramo, #t-mercado, #t-historia, #t-compras)::before {
+  content: "";
+  flex: none;
+  width: var(--medida-insignia, clamp(38px, 2.8rem, 52px));
+  aspect-ratio: 1;
+  background: url("/insignias.svg") var(--insignia) center / 400% 100% no-repeat;
+}
+@media (max-width: 379px) {
+  #t-tramo { --medida-insignia: 30px; }
+}
+
 /* ------------------------------------------------------------- material de las tarjetas (pulido visual) */
 /* Todas las tarjetas comparten el mismo material: superficie con un velo de luz arriba, filo de luz y sombra en capas. */
 :is(.toca, .caida, .spd, .rep-const, .rep-curiosas, .rep-ganancia, .ubicacion, .tramo, .comienzo, .res-medallas, .pestanas, .dh-hoy, .dh-sec, .red) {
@@ -6700,6 +6724,18 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico {
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-entra] [data-p] { animation: pe-entra 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 html[data-efectos="todos"] .cuerpo[data-entra="izq"] [data-p] { --pe-dx: -16px; }
 html[data-efectos="esenciales"] .cuerpo[data-entra] [data-p] { --pe-dx: 0px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] .cuerpo[data-entra] :is(#t-tramo, #t-mercado, #t-historia, #t-compras)::before {
+    transform-origin: 50% 85%;
+    animation: pe-saludo .42s ease-out backwards;
+  }
+}
+@keyframes pe-saludo {
+  from { transform: rotate(-12deg) scale(.89); }
+  58% { transform: rotate(6deg); }
+}
+
 @keyframes pe-entra { from { opacity: 0; transform: translate3d(var(--pe-dx, 16px), 0, 0); } }
 /* (Campamento 69 · 29) Deslizar entre pestañas con el dedo: lo que hay a la vista acompaña al dedo con resistencia (`--arr`, que pone
    pestanas.js mientras dura el gesto) y, si no llega a cambiar, vuelve a su sitio. Solo `transform`; al acabar no queda nada. */
@@ -12897,7 +12933,7 @@ button.cierre-libro svg {
 @media (hover:hover) {
   html :is(dialog, .hoja-panel) button.cierre-libro:hover { background:var(--s2); border-color:var(--txt2); }
 }
-#caida:not([hidden]) {
+.caida:not([hidden]) {
   display:grid; grid-template-columns:minmax(0,1fr) auto;
   gap:0 14px; align-items:center; padding:10px 16px;
 }
@@ -12905,6 +12941,6 @@ button.cierre-libro svg {
 #caida #caida-ocultar { margin:0; }
 #caida-ejemplo { grid-column:1/-1; text-wrap:pretty; }
 @media (max-width:369px) {
-  #caida:not([hidden]) { padding:10px 12px; column-gap:8px; }
+  .caida:not([hidden]) { padding:10px 12px; column-gap:8px; }
   html[data-letra] #caida #caida-ocultar { max-width:5.5em; white-space:normal; }
 }

@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 128">
+  <title>La guía, el observador, la cronista y el cartero del valle</title>
+  <defs>
+    <linearGradient id="sol" x2="0" y2="1">
+      <stop stop-color="#5cd0ce"/><stop offset=".68" stop-color="#ffdf89"/>
+    </linearGradient>
+    <linearGradient id="azul" x2=".25" y2="1">
+      <stop stop-color="#1d315e"/><stop offset=".8" stop-color="#49769b"/>
+    </linearGradient>
+    <linearGradient id="miel" x2="0" y2="1">
+      <stop stop-color="#e87949"/><stop offset=".68" stop-color="#ffe5a2"/>
+    </linearGradient>
+    <linearGradient id="menta" x2="0" y2="1">
+      <stop stop-color="#248b81"/><stop offset=".65" stop-color="#9ece94"/>
+    </linearGradient>
+    <linearGradient id="oro" x2=".25" y2="1">
+      <stop stop-color="#fff9cc"/><stop offset=".46" stop-color="#ffdc6d"/><stop offset="1" stop-color="#ee7427"/>
+    </linearGradient>
+    <g id="marco">
+      <circle cx="62" cy="66" r="51" stroke="#e39a51" stroke-width="4"/>
+      <circle cx="62" cy="66" r="50" fill="none" stroke="#ffe5a3" stroke-width="2"/>
+    </g>
+    <path id="chispa" fill="#ffef9b" d="M0-12Q2-2 10 0 2 1 0 12-2 1-10 0-2-2 0-12Z"/>
+    <path id="pino" fill="#164f53" d="M-6 1v-5h-9L-6-21h-6l8-13h-5L0-54l9 20H5l8 13H8L16-4H6v5Z"/>
+    <g id="oreja">
+      <circle r="12" fill="currentColor" stroke="#a45135" stroke-width="2"/>
+      <circle r="7" fill="#af5b41"/><path fill="#ec9476" d="M-6 4Q-1-6 6 1A7 7 0 0 1-6 4"/>
+    </g>
+    <g id="ojo">
+      <ellipse fill="#322034" rx="4.65" ry="5.35"/><circle r="1.65" cx="1.5" cy="-1.6" fill="white"/>
+    </g>
+    <g id="oso">
+      <use href="#oreja" x="-28" y="-21"/><use href="#oreja" x="28" y="-21"/>
+      <path d="M-36 4C-37-17-20-31 0-31S39-17 36 6C34 23 18 31-1 31S-35 22-36 4" fill="#cd804c"/>
+      <path d="M-36 2C-34-20-19-29-5-29l-4-5 11 4 8-2-2 4C25-24 36-13 36 2 36 16 23 26 1 26S-36 17-36 2" fill="currentColor"/>
+      <ellipse fill="#fff5d9" rx="16" ry="12" cy="12"/>
+      <path fill="#ff8966" d="M-29 9a6 3 0 1 0 12 0 6 3 0 1 0-12 0M17 9a6 3 0 1 0 12 0 6 3 0 1 0-12 0"/>
+      <path d="M0 12v1c-2 4-6 5-9 1m9-1q6 7 9 1" fill="none" stroke="#362031" stroke-width="2.8" stroke-linecap="round"/>
+      <path fill="#382336" d="M-6 7Q-6 4 0 4T6 7Q6 10 0 13-6 10-6 7"/>
+      <path d="M-2 6h2" stroke="#bf8b84" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+    <g id="mira">
+      <use href="#ojo" x="-16"/><use href="#ojo" x="16"/>
+    </g>
+    <g id="rie">
+      <path stroke="#382336" fill="none" stroke-linecap="round" stroke-width="4.5" d="M-22 2q6-10 12 0M10 2q6-10 12 0"/>
+    </g>
+    <g id="pata">
+      <circle r="11.5" fill="#c97c47"/>
+      <circle cy="-2.6" r="10.5" fill="currentColor"/>
+    </g>
+    <g id="base">
+      <path fill="#162b38" d="M12 103Q15 90 60 90t55 14l-5 7q-45 18-91-1Z"/>
+      <path d="M22 98q5-30 39-30t38 31l-7 12q-35 11-64-3Z"/>
+    </g>
+  </defs>
+  <g id="guia" color="#ffe4b8">
+    <use href="#marco" fill="url(#sol)"/>
+    <circle cx="91" cy="43" r="17" fill="#fff3bc"/>
+    <path fill="#4d8186" d="M11 69 31 42l20 29 24 5 18-20 19 16-2 11-49 8-46-9Z"/>
+    <path d="m82 69 11-13 9 11-8-4-2 5-4-3Z" fill="#fff2da"/>
+    <use href="#pino" transform="translate(17 98)scale(.8)"/>
+    <use href="#pino" transform="translate(103 103)scale(.63)"/>
+    <use href="#base" fill="#e9592c"/>
+    <path fill="#ff9631" d="m29 98 6-12 42-3 4 28-45-2Z"/>
+    <path d="m38 82 3 29m30-28-3 29" stroke="#83412a" stroke-width="6"/>
+    <path d="m19 81 72-14 2 11-32 19-36-9Z" fill="#287c6f"/>
+    <path d="m30 83 28 9 17-9" fill="none" stroke="#ffd751" stroke-width="3"/>
+    <g transform="translate(51 58)rotate(-7)">
+      <use href="#oso"/><use href="#mira"/>
+      <path d="M-26-22C-22-35-25-45-13-45Q-3-41 7-45 20-48 23-24Z" fill="#bb652f"/>
+      <path d="M-18-38q4-6 11-2t15-2l8 5 4 14h-44Z" fill="#f29a49"/>
+      <path d="M-24-33q23 7 46 0v12h-46" fill="#944323"/>
+      <path d="M-42-30q40 12 84-1l-3 7q-43 13-78 0Z" fill="url(#oro)"/>
+      <circle cx="3" cy="-29" r="8" fill="#155d62"/>
+      <path fill="#fff9d6" d="M-3-27 1-33 4-29 6-31 9-26Z"/>
+    </g>
+    <use href="#pata" x="31" y="100"/>
+    <path d="M83 113 96 28" stroke="#6d392b" stroke-width="6" stroke-linecap="round"/>
+    <path d="M82 111 94 30" stroke="#ffd792" stroke-width="2"/>
+    <path d="M96 31q14-4 30 5l-11 8 6 9q-10-5-28-1Z" fill="#f34d32"/>
+    <path d="m96 31 19 4-5 3-15-1Z" fill="#ffad44"/>
+    <circle fill="#ffde78" cx="97" cy="26" r="5"/>
+    <use href="#pata" x="83" y="97"/><use href="#chispa" x="13" y="24"/>
+  </g>
+  <g id="observador" transform="translate(128)" color="#fff5db">
+    <use href="#marco" fill="url(#azul)"/>
+    <path d="m16 52 13-12 34 9 19-21 21 5" stroke="#b0d4f7" fill="none" stroke-width="2"/>
+    <use href="#chispa" transform="translate(95 21) scale(.98)"/>
+    <circle cx="14" cy="43" r="3" fill="#fff6a1"/>
+    <path d="M14 78 44 52l54 9 11 22-10 14-70 1Z" fill="#397098"/>
+    <use href="#base" fill="#2d798a"/>
+    <path d="M62 111 48 92 52 82l30 4 6 26" fill="#fa6f3b"/>
+    <g transform="translate(49 57) rotate(7)">
+      <use href="#oso"/><use href="#mira"/>
+      <path fill="#aa451f" d="M-35-15Q-13-31 33-24L31-14Q13-23-34-5Z"/>
+      <g transform="rotate(-7)">
+        <g id="lente">
+          <circle cx="-16" cy="-23" r="15" fill="#693821"/><circle cx="-16" cy="-24" r="12" fill="url(#oro)"/>
+          <circle cx="-16" cy="-24" r="9" fill="#0a395a"/>
+          <path d="m-22-20 9-11m-3 13 6-7" stroke="#6bcde8" stroke-width="3.4" stroke-linecap="round"/>
+          <circle cx="-21" cy="-27" r="2" fill="white"/>
+        </g>
+        <use href="#lente" x="31"/>
+      </g>
+    </g>
+    <path d="m88 77-19 39m17-40 13 37" stroke="#f4cd7e" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(83 68) rotate(-31)">
+      <path d="M-31-6h35v12h-35Z" fill="#193455"/>
+      <path d="M-19-11h19V11h-19Z" fill="#ffaf42"/>
+      <path d="M-6-15h38V15H-6Z" fill="#b86223"/>
+      <path d="M-6-15h38V8H-6Z" fill="url(#oro)"/>
+      <path d="M-2-9h31" stroke="#fffae4" stroke-width="5"/>
+      <ellipse rx="11" ry="19" cx="30" fill="#d27a2f"/>
+      <ellipse rx="9" ry="16" cx="33" fill="#092a49"/>
+      <path fill="#65dbea" d="M33-10q8 7 1 18L29 4Z"/>
+      <circle cx="36" cy="-8" r="3" fill="#fbfaff"/>
+    </g>
+    <use href="#pata" x="40" y="100"/><use href="#pata" x="72" y="88"/>
+    <use href="#chispa" x="16" y="77"/>
+  </g>
+  <g id="cronista" transform="translate(256)" color="#ffcc91">
+    <use href="#marco" fill="url(#miel)"/>
+    <circle fill="#fff1be" cx="86" cy="44" r="20"/>
+    <path d="M11 65 27 53l21 18 24 1 19-19 12 7 4 19-25 18-58-4Z" fill="#b1554d"/>
+    <use href="#pino" transform="translate(16 91) scale(.73)"/>
+    <use href="#base" fill="#875189"/>
+    <g transform="translate(56 55) rotate(-5)">
+      <use href="#oso"/><use href="#rie"/>
+      <path fill="#873049" d="M-31-23C-26-39-14-44 6-42S35-29 28-22Q7-14-31-17Z"/>
+      <path fill="#dd4849" d="M-30-23Q-22-43 4-39 20-36 25-26L0-23Z"/>
+      <path d="M-24-21 19-22" fill="none" stroke="#ffb649" stroke-width="5" stroke-linecap="round"/>
+      <path d="m4-39 5-5" stroke="#923b43" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="7" cy="-39" r="3" fill="#ffbe69"/>
+    </g>
+    <path fill="#9e3744" stroke="#823535" stroke-width="3" d="M18 78Q38 74 60 84Q78 74 101 78V114Q71 110 60 120L18 114Z"/>
+    <path fill="#fff1ce" d="M23 74Q46 73 60 84V114Q42 106 23 108ZM96 74Q73 73 60 84V114Q77 106 96 108Z"/>
+    <path d="M60 85v28M31 84l20 4m-20 4 15 3m25-6 16-4m-15 11 8-2" stroke="#be794c" fill="none" stroke-width="3.7" stroke-linecap="round"/>
+    <use href="#pata" x="22" y="98"/><use href="#pata" x="96" y="97"/>
+    <path d="m80 93 24-59" stroke="#604030" stroke-width="4" stroke-linecap="round"/>
+    <path d="M88 75C81 48 96 35 117 22 116 39 115 48 110 53l-10 3h7Q103 68 88 75" fill="#138777"/>
+    <path d="M87 77C91 64 101 43 113 31" stroke="#ffd761" stroke-width="3" fill="none"/>
+    <use href="#chispa" x="19" y="27"/>
+  </g>
+  <g id="cartero" transform="translate(384)" color="#f5ede0">
+    <use href="#marco" fill="url(#menta)"/>
+    <path d="M17 78 27 52l30 5 12-13 37 10 5 22-6 9-78 10" fill="#12695e"/>
+    <path d="M12 57Q4 39 21 33l21 2 5 58-33-5Z" fill="#f97e36"/>
+    <path d="M9 50Q8 38 18 35l26 3 4 11-34 4Z" fill="#ffbf51"/>
+    <path d="m7 54 25 1-1 18H8" fill="#d85c2f"/>
+    <path d="m11 55 17 1" stroke="#ffd457" stroke-width="6"/>
+    <use href="#base" fill="#16877b"/>
+    <g transform="translate(64 56) rotate(5)">
+      <use href="#oso"/><use href="#ojo" x="-16"/>
+      <path d="M10 1q6-8 12 0" stroke="#402839" fill="none" stroke-width="4.3" stroke-linecap="round"/>
+      <path d="M-30-22Q-25-42 7-42 31-40 35-25L29-18-29-16Z" fill="#23639a"/>
+      <path d="M-25-28Q-13-43 6-41T31-30L0-28Z" fill="#539bb9"/>
+      <path d="M-24-23Q6-23 32-27L44-22Q40-13 30-13L3-16Z" fill="#163654"/>
+      <path d="M-21-23 30-26" stroke="#ffbc42" stroke-width="4.6" stroke-linecap="round"/>
+      <circle cx="7" cy="-29" r="7.7" fill="url(#oro)"/>
+      <path d="M3-29h8" stroke="#ba552e" stroke-width="3"/>
+    </g>
+    <g transform="translate(66 94) rotate(-12)">
+      <rect x="-33" y="-18" width="63" height="42" rx="6" fill="#d5883e"/>
+      <rect x="-30" y="-15" width="58" height="35" rx="4" fill="#ffe7ae"/>
+      <path d="M-28-13 0 6l26-19Z" fill="#fffdef"/>
+      <path d="M-28-13 0 6l26-19" stroke="#b26337" stroke-width="3" fill="none"/>
+      <circle cx="-2" cy="5" r="9" fill="#bf2c36"/>
+      <circle cx="-2" cy="3" r="7" fill="#e75035"/>
+      <use href="#chispa" transform="translate(-2 3)scale(.45)"/>
+    </g>
+    <use href="#pata" x="33" y="101"/><use href="#pata" x="95" y="94"/>
+    <use href="#chispa" x="109" y="35"/>
+  </g>
+</svg>

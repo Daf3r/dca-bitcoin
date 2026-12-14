@@ -45,8 +45,30 @@ try{
       await p.locator('#hoja-cerrar').click();
       await p.waitForSelector('#hoja',{state:'hidden'});
     }
+    // Los cuatro motivos del valle comparten un único recurso versionado.
+    // No deben sustituir el nombre accesible ni empujar el contenido fuera.
+    const fondos=[];
+    for (const [vista,id] of [['resumen','t-tramo'],['graficos','t-mercado'],['historia','t-historia'],['movimientos','t-compras']]){
+      if(vista!=='resumen')await p.locator('#pestanas [data-pestana="'+vista+'"]').click();
+      await p.waitForSelector('#'+id);
+      const ajenos=await p.evaluate(nombre=>[...document.querySelectorAll('#principal [data-p]')]
+        .filter(el=>el.dataset.p!==nombre&&el.getClientRects().length)
+        .map(el=>el.id||el.className),vista);
+      assert.deepEqual(ajenos,[],'cada vista contiene solo sus propias tarjetas en '+vista);
+      const dibujo=await p.locator('#'+id).evaluate(el=>{
+        const estilo=getComputedStyle(el,'::before');
+        const r=el.getBoundingClientRect();
+        return [estilo.backgroundImage,estilo.backgroundPositionX,parseFloat(estilo.width),
+          r.right<=innerWidth+1&&r.left>=-1&&el.scrollWidth<=el.clientWidth+1];
+      });
+      assert.match(dibujo[0],/insignias\.svg\?v=/);
+      assert.ok(dibujo[2]>=30&&dibujo[3],vista+' conserva el título');
+      fondos.push(dibujo[1]);
+    }
+    assert.equal(new Set(fondos).size,4);
+    assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/insignias.svg?')).length),1);
     assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
     await cerrar();
-    console.log('295 · aviso de precio y cierre común',width,lector?'lectura':'administración');
+    console.log('295–296 · aviso de precio, cierres e insignias',width,lector?'lectura':'administración');
   }
 }finally{await b.close();s.parar()}

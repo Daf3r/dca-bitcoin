@@ -341,7 +341,7 @@ check(r.status_code == 200 and r.mimetype == "font/woff2" and "immutable" in r.h
 # Las imágenes de fondo del CSS también van con su versión (antes se revalidaban en cada carga) y, con ella, no cambian nunca
 _css0 = cl.get("/styles.css").get_data(as_text=True)
 check(f'url("/grano.png?v={V}")' in _css0 and f'url("curvas.svg?v={V}")' in _css0 and not re.search(r'url\("[^"#]*\.(?:png|svg|woff2)"\)', _css0), "las imágenes del CSS van versionadas (y nada sin versión)")
-for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml"), ("/tiendas.svg", "image/svg+xml")):
+for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml"), ("/tiendas.svg", "image/svg+xml"), ("/insignias.svg", "image/svg+xml")):
     r = cl.get(f"{_img}?v={V}")
     check(r.status_code == 200 and r.mimetype == _tipo and r.headers["Cache-Control"] == "public, max-age=31536000, immutable", f"{_img} con la versión vigente: inmutable")
     check(cl.get(_img).headers["Cache-Control"] == "no-cache" and cl.get(f"{_img}?v=vieja").headers["Cache-Control"] == "no-cache", f"{_img} sin versión o con otra: se revalida")
@@ -381,6 +381,7 @@ check(all(anon.get(f"/icon-{t}-{k}.svg").status_code == 200 for t in ("luna", "o
 check(anon.get("/curvas.svg").status_code == 200, "curvas.svg (fondo del tema claro) es público")
 check(anon.get("/tiendas.svg").status_code == 200, "los toldos del valle son públicos")
 check(anon.get("/orillas.svg").status_code == 200, "el dibujo compartido de las orillas es público")
+check(anon.get("/insignias.svg").status_code == 200, "las insignias de los cuatro oficios son públicas")
 # --- Tema claro/oscuro: tema.js público (lo piden también la entrada y el HTML), bloqueante en <head> y sin inline
 r = anon.get("/tema.js")
 check(r.status_code == 200 and r.mimetype == "text/javascript" and "libro.tema" in r.get_data(as_text=True), "tema.js público")
