@@ -43,8 +43,14 @@ function observar(filas, actual, huboRitmo) {
   const cada = Math.min(4,Math.max(1,Math.round(mediana(intervalos))));
   if (actual-ultima > Math.max(3,2*cada)) return sin('pausa');
   const semanas = Math.max(actual+1,ultima+cada)-normales[0].semana;
-  const aporteSats = mediana(normales.map(f=>f.compras));
-  const centavos = mediana(normales.map(f=>f.centavos));
+  // Tres de las cinco últimas semanas activas con menos de dos tercios
+  // del aporte típico bastan para acortar un tramo. Una o dos distintas
+  // no bastan. Conservar el intervalo y todas las salidas del semestre.
+  const habitual = mediana(normales.map(f=>f.compras));
+  const ultimas = normales.slice(-5);
+  const reciente = normales.length>=6 && ultimas.filter(f=>3*f.compras<2*habitual).length>=3;
+  const aporteSats = reciente ? mediana(ultimas.map(f=>f.compras)) : habitual;
+  const centavos = mediana((reciente?ultimas:normales).map(f=>f.centavos));
   // Un ingreso aislado no se convierte en la nueva cuota. Si el total
   // observado es menor se usa ese total. Restar las salidas una sola vez.
   const compras = normales.reduce((a,f)=>a+f.compras,0);
@@ -52,7 +58,7 @@ function observar(filas, actual, huboRitmo) {
   const neto = Math.min(compras,aporteSats*normales.length) - salidas;
   if (neto<=0) return sin('salidas');
   return { motivo:'', ritmo:{
-    porSemana:neto/semanas, semanas, activas:normales.length, salidas,
+    porSemana:neto/semanas, reciente, semanas, activas:normales.length, salidas,
     aporteSats:Math.max(1,Math.floor(aporteSats)), aporteUSD:Math.round(centavos)/100,
     frecuencia:cada>2 ? 'mes' : cada===2 ? 'dos-semanas' : 'semana',
   } };
@@ -170,7 +176,7 @@ export function rumboDelLibro(libro,hoy=hoyISO()) {
       // Si ya no queda ninguna semana del ciclo anterior, las tres
       // nuevas bastan para acortar el camino tras la pausa.
       const falta=paradas[0].m-saldo;
-      if (reanudar && falta>3*ritmo.porSemana) aprendiendo=3;
+      if ((reanudar || ritmo.reciente) && falta>3*ritmo.porSemana) aprendiendo=3;
       else aprendiendo = falta>6*ritmo.porSemana ? aprendiendo+1 : 0;
       if (aprendiendo<3) continue;
     }

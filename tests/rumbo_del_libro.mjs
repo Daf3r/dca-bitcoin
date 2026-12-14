@@ -226,3 +226,34 @@ console.log('OK · plazos en semanas y metas exactas del mapa y las cartas');
   assert.equal(plan([mov(0,1350),mov(1,8650)]).ultima.m,10000);
 }
 console.log('OK · solo estrena una parada una compra nueva que la alcanza por primera vez');
+
+// 262 · Un presupuesto menor se debe notar en semanas, no en semestres.
+{
+  const base=[compra(-1,3060000,{extra:true}),...habitual(20,76923).map(x=>({...x,monto:50}))];
+  const pequenas=Array.from({length:17},(_,i)=>compra(20+i,7692,{monto:5}));
+  const primera=plan(base);
+  for (let i=1;i<=2;i++){
+    const p=plan([...base,...pequenas.slice(0,i)]);
+    assert.equal(p.ritmo.aporteUSD,50,'Un par de semanas no sustituye el presupuesto habitual');
+    assert.equal(p.paradas[0].m,primera.paradas[0].m);
+  }
+  for (let i=3;i<=pequenas.length;i++){
+    const xs=[...base,...pequenas.slice(0,i)];
+    const saldo=4598460+i*7692;
+    const p=plan(xs);
+    assert.equal(p.ritmo.aporteUSD,5);
+    assert.equal(p.ritmo.porSemana,7692);
+    assert.ok(p.paradas[0].m-saldo<=3*7692);
+    assert.equal(plan([...xs,mov((i+19)*7+1,150000,{extra:true})]).ritmo.aporteUSD,5);
+    valida(p,saldo);
+  }
+  const nuevas=[...base,...pequenas.slice(0,4)];
+  const partida=plan([...nuevas,compra(24,3000,{monto:2}),mov(169,4692,{monto:3})]);
+  assert.equal(partida.ritmo.aporteUSD,5);
+  const salida=plan([...nuevas,mov(162,2400,{tipo:'venta'})]);
+  assert.equal(salida.ritmo.porSemana,7592,'La ventana de salidas no se reinicia al reducir el aporte');
+  const sube=plan([...base,...habitual(3,153846).map((_,i)=>compra(20+i,153846,{monto:100,extra:true}))]);
+  assert.equal(sube.ritmo.aporteUSD,50);
+  assert.equal(sube.ritmo.porSemana,76923*20/23,'Una semana con solo extras sigue siendo una semana sin compra habitual');
+}
+console.log('OK · el recorrido se acerca si baja el presupuesto y las extras no se convierten en una cuota');

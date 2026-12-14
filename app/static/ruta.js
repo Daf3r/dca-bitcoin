@@ -114,7 +114,8 @@ comparar.addEventListener('click',e=>{
 
 function explicarRitmo(falta,salida) {
   const {ritmo,motivo}=rutaCercana();
-  const base='Hasta 26 semanas (182 días). Se agrupan las compras habituales por semana, se limita el peso de las grandes y se restan ventas y gastos. Las extras solo suman al saldo.';
+  const base='Hasta 26 semanas (182 días). Se agrupan las compras habituales por semana, se limita el peso de las grandes y se restan ventas y gastos. Las extras solo suman al saldo.'
+    +(ritmo?.reciente?' Se acortó el paso porque bajaron los aportes en al menos tres de las últimas cinco semanas con compras.':'');
   pintarParadas();
   if (!ritmo) {
     const [titulo,detalle]={
