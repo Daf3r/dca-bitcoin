@@ -62,4 +62,5 @@ La primera prueba del mes dejó la primera fila demasiado abajo en el teléfono.
 - `node tests/undecima_periodos.mjs`, `node tests/decima_graficos.mjs` y `node tests/recibo_retiro.mjs` comprueban los recorridos anteriores.
 - `node tests/quinta_tabla.mjs` abre y cierra tres veces una tabla de 600 filas y verifica que los editores no sobreviven al cierre ni aparecen al consultar como lector.
 - `node tests/sexta_lector.mjs` comprueba en ambos perfiles la nota de lectura y los ocho encabezados con sus unidades actuales. Las compras muestran el cambio de precio en porcentaje, las salidas el resultado realizado en dólares y los traslados no muestran resultado. Se comprobó también el valor de la columna en cada tipo de fila.
+- La entrada del mirador puede medir 47.9999847 px durante un fotograma, aun con botón de 48 px. `travesia_estrella.mjs` comprueba sus dimensiones de diseño y su área táctil real al quedar estable. Pasaron los seis tamaños, incluido 844 × 390 con el libro largo.
 - GitHub ejecuta las pruebas de lectura y las de iconos en partes distintas. Los recortes visuales en el navegador no comprueban el tiempo de actualización de una instalación física.
