@@ -6554,6 +6554,12 @@ try {
       const cs = (s) => { const e = document.querySelector(`#montana ${s}`); return e ? getComputedStyle(e) : null; };
       const vis = (s) => [...document.querySelectorAll(`#montana ${s}`)].some(visto);
       // Cuánto tira a rojo (positivo) o a verde (negativo) un color: el eje «a» de oklab (lo que devuelve `color-mix`), o rojo menos verde.
+      // La misma tinta sirve a los giros del teléfono. Comprobar tanto
+      // que la cara visible la usa como el color de su última parada.
+      const cara = document.querySelector('#montana .monte-sombra[fill="url(#m-cara)"]');
+      const ladera = document.querySelector('#m-tintas #m-cara .cr-3');
+      const falda = cara && ladera && getComputedStyle(cara).fill.includes('#m-cara')
+        ? getComputedStyle(ladera).stopColor : '';
       const rojez = (c) => { const n = (c.match(/-?[\d.]+/g) || []).map(Number); return /^oklab/.test(c) ? n[1] : (n[0] - n[1]) / 255; };
       const caja = (s) => { const r = document.querySelector(`#montana ${s}`)?.getBoundingClientRect(); return r && { x: r.x, y: r.y, r: r.right, b: r.bottom }; };
       const camino = document.querySelector('#montana #m-sendero'), m = camino.getScreenCTM(), L = camino.getTotalLength(), sendero = [];
@@ -6568,7 +6574,7 @@ try {
         // El mar de niebla va detrás de la montaña (dentro de la capa del fondo, que se dibuja antes que ella).
         marDetras: !!fondo && !!monte && fondo.contains(document.querySelector('.v-mar')) && !!(fondo.compareDocumentPosition(monte) & Node.DOCUMENT_POSITION_FOLLOWING),
         marTop: Math.min(...[...document.querySelectorAll('#montana .v-mar')].map((e) => e.getBoundingClientRect().top)), saldoAbajo: document.querySelector('.saldo').getBoundingClientRect().bottom,
-        verde: Number(getComputedStyle(document.documentElement).getPropertyValue('--v-verde')), falda: rojez(cs('.cr-3')?.stopColor ?? ''),
+        verde: Number(getComputedStyle(document.documentElement).getPropertyValue('--v-verde')), falda: rojez(falda),
         maqui: rojez(cs('.copa.v-maqui')?.fill ?? ''), fuego: rojez(cs('.copa.v-fuego')?.fill ?? ''), flores: ['.v-flores-maqui', '.v-flores-fuego'].filter(vis).length,
         vacaPie: vis('.v-vaca-pie'), vacaEchada: vis('.v-vaca-echada'), garcitas: vis('.v-garcita'), vacas: ((document.querySelector('.v-vaca-sombra')?.getAttribute('d') || '').match(/M/g) || []).length,
         vacaSobreSendero: !!vaca && sendero.some(([x, y]) => x > vaca.x - 4 && x < vaca.r + 4 && y > vaca.y - 4 && y < vaca.b + 4),
