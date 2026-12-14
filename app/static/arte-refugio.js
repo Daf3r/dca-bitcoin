@@ -1,11 +1,13 @@
 // Campamentos 78 y 83. El mismo valle en una franja de 80–110 px.
 // El fondo llena la tarjeta, la familia y el albergue conservan su escala.
+import { casaEnColor, perfil } from './arte-altura.js';
+import { refugioDeHito } from './lib.js';
 import { campistas } from './arte-osos-poses.js';
 
 // Un almácigo de cuatro días. La fecha del cielo sigue al almanaque del libro.
 // Alternar lector y corredor entre floraciones deja ver ambos sin cambiar de etapa.
 export function paradaTramo(desde, hechas, cielo, lluvia, fiesta = '', fecha = '') {
-  const refugio = desde < 1e6 ? 'cabana' : desde < 1e7 ? 'mirador' : 'observatorio';
+  const refugio = refugioDeHito(desde);
   if (cielo === 'noche') return { refugio, actividad: 'fogata' };
   if (cielo === 'amanecer') return { refugio, actividad: 'cafe' };
   if (lluvia) return { refugio, actividad: 'lluvia' };
@@ -111,7 +113,8 @@ export function escenaCampistas(actividad) {
 }
 
 export function pintarRefugio({ refugio, actividad }) {
-  const centro = { cabana: 102, mirador: 110, observatorio: 109 }[refugio];
+  const centro = { cabana: 102, mirador: 110, observatorio: 109 }[refugio] ?? 109;
+  const casa = casas[refugio] ?? `<g transform="translate(${centro} 65) scale(${Math.min(2.45,48/perfil(refugio).alto).toFixed(2)})">${casaEnColor(refugio)}</g>`;
   const puerta = actividad === 'siembra' ? `<g transform="translate(${centro - 102} 0)"><path class="tr-puerta" fill="#402a28" d="M96 64V47a6 6 0 0 1 12 0V64Z"/>
     <path class="tr-hoja-puerta" fill="#bc6940" d="M96 64V47a6 6 0 0 1 12 0V64Z"/></g>` : '';
   const suelo = actividad === 'mariposa' ? `<path class="tr-huella tr-h1" d="M42 69q-5-4-4 1t4-1ZM38 65q-5-4-4 1t4-1Z"/>
@@ -121,7 +124,7 @@ export function pintarRefugio({ refugio, actividad }) {
     : actividad === 'nieve' ? `<path fill="#e1eff5" d="M1 68Q9 59 42 64T77 65Q62 74 3 71Z"/>` : '';
   return `<svg viewBox="0 0 152 76" class="tr-escena oso-ilu" focusable="false" aria-hidden="true">
     <path class="tr-suelo" d="M2 68q2-6 45-8t66-1q39 1 37 6-2 6-68 5Q6 74 2 68Z"/>
-    ${casas[refugio]}
+    ${casa}
     ${puerta}
     <path class="v-navidad tr-guirnalda" d="M80 35q22 9 31 8t29-7"/>
     <path class="tr-baranda" d="M73 67V55m7 12V54m-10 6 14-1m50 6V54m8 11V53m-11 6 16-2"/>

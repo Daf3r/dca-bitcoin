@@ -95,6 +95,7 @@
 <link rel="modulepreload" href="/sierra.js">
 <link rel="modulepreload" href="/macizo.js">
 <link rel="modulepreload" href="/arte.js">
+<link rel="modulepreload" href="/arte-altura.js">
 <link rel="modulepreload" href="/arte-valle.js">
 <link rel="modulepreload" href="/arte-pueblo.js">
 <link rel="modulepreload" href="/arte-vecinos.js">
@@ -163,8 +164,8 @@
 <button type="button" class="minicab" id="minicab"><b id="minicab-saldo"></b> <i class="mc-alt" id="minicab-alt" aria-hidden="true" hidden><i class="mc-punto"></i></i> <span id="minicab-precio"></span><span class="sr"> Volver arriba</span></button>
 <!-- Sprite de iconos (iconos.js): un solo trazo para todo. -->
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
-  <symbol id="i-cima-alcanzada" viewBox="13 -34 19 22">
-    <path stroke="#ffe6b1" stroke-width="1.5" stroke-linecap="round" d="M15 -14V-31"/>
+  <symbol id="i-cima-alcanzada" viewBox="13 -34 19 32">
+    <path stroke="#ffe6b1" stroke-width="1.5" stroke-linecap="round" d="M15 -3V-31"/>
     <path fill="#ff852d" d="M15 -31C20 -34 24 -29 30 -31L27 -27L30 -23C24 -21 21 -26 15 -23Z"/>
     <path fill="#fff4cb" d="M16 -25L20 -30L23 -27L25 -28L27 -25L24 -26L22 -25L20 -28Z"/>
   </symbol>
@@ -1754,7 +1755,16 @@
     <button id="rf-hoy" type="button">Hoy</button>
   </div>
   <p id="rf-fecha" role="status"></p>
-  <small>Ilustración de la época del año según el calendario del valle.</small>
+  <div class="rf-tiempo">
+    <label for="rf-instante">Hora del paisaje</label>
+    <span id="rf-reloj" aria-hidden="true"></span>
+    <input id="rf-instante" class="pe-rango" type="range" min="0" max="95" step="1">
+    <button type="button" id="rf-restablecer" aria-label="Volver a la hora de la visita" title="Volver a la hora de la visita">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l4 2"/>
+      </svg>
+    </button>
+  </div>
 </dialog>
 
 <dialog id="d-pueblo" aria-labelledby="pu-t">

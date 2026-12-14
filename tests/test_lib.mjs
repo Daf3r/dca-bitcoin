@@ -122,6 +122,68 @@ const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
 eq(metaSiguiente(36578), 1e5, 'meta con una compra');
 eq(metaSiguiente(1e5), 1e6, 'al cruzar 100k la meta pasa a 1M');
 // Cimas progresivas: la cumbre es la siguiente potencia de 10, no siempre 1 BTC.
+// 237 · El mismo lugar antes y después de mover el límite del mapa.
+// Ningún índice de pantalla participa en la elección de la casa.
+{
+  const { refugioDeHito, nombreRefugio } = await import('../app/static/lib.js');
+  const { paradaTramo } = await import('../app/static/arte-refugio.js');
+  for(const [meta,lugar] of [[1e5,'cabana'],[1e6,'mirador'],[1e7,'observatorio']]) {
+    eq(refugioDeHito(meta),lugar,`237 · lugar de ${meta}`);
+    ok(nombreRefugio(lugar).length>5,`237 · nombre al entrar en ${lugar}`);
+    for(const inicio of [meta, (meta*3)/2,meta*10-1]){
+      eq(paradaTramo(inicio,1,'dia',false).refugio,lugar,`237 · la parada en ${inicio} conserva su casa`);
+    }
+    for(const ancho of [3,4])for(const sats of [meta-1,meta,meta*100]){
+      const paradas=escalaMontana(sats,ancho).campos;
+      if(paradas.includes(meta))eq(paradas.map(refugioDeHito)[paradas.indexOf(meta)],lugar,`237 · ${meta} con ${ancho} paradas a ${sats}`);
+    }
+  }
+}
+
+// 238 · Una matriz de dibujos estable para la repisa, la placa y la visita.
+{
+  const { perfil, fachada } = await import('../app/static/arte-altura.js');
+  const { refugioDeHito, rotuloHito } = await import('../app/static/lib.js');
+  eq([1e5,1e6,1.25e7,1e8,1e11,1.25e12,1.25e14,1e16].map(rotuloHito),
+    ['100k','1M','12.5M','1 BTC','1k BTC','12.5k BTC','1.25M BTC','100M BTC'],'239 · caben las cotas largas sin redondear sus etapas');
+  // 239 · Las escalas siguen por décadas después del primer BTC.
+  const { paradaTramo, pintarRefugio } = await import('../app/static/arte-refugio.js');
+  const cumbres = [[1e8,'faro'],[1e9,'estacion'],[1e10,'jardin'],[1e11,'biblioteca'],[1e12,'molino'],[1e13,'reloj'],[1e14,'puente'],[1e15,'planetario'],[1e16,'sol']];
+  for(const [m,tipo] of cumbres) {
+    eq(refugioDeHito(m),tipo,`239 · alcanzar la cota ${m}`);
+    eq(refugioDeHito(m*1.5),tipo,`239 · detenerse tras la cota ${m}`);
+    const d=perfil(tipo);
+    ok(d.frente>0 && d.frente<=d.alto && d.alto/d.frente<1.2, `239 · techo bajo el paño en ${tipo}`);
+    for(const actividad of ['merienda','cafe','siembra','riego','pesca','mariposa','lectura','lluvia','nieve','fogata']){
+      const svg=pintarRefugio({...paradaTramo(m,3,'dia',false),actividad});
+      ok(svg.includes(d.techo) && !/NaN|undefined|Infinity|style=/.test(svg) && (svg.match(/<path/g)||[]).length<48,`239 · ${actividad} en ${tipo}`);
+    }
+  }
+  const casas = [1e5,1e6,1e7,...cumbres.map(([m])=>m)].map(refugioDeHito);
+  const paredes = casas.map(perfil);
+  eq(new Set(paredes.map(p=>p.techo)).size,casas.length,'238 · cada hito tiene su propio perfil');
+  for(const [i,p] of paredes.entries()) {
+    const frente=fachada(p);
+    ok(!/NaN|undefined|Infinity|style=/.test(frente) && (frente.match(/<path/g)||[]).length===5,`238 · cinco trazos para ${casas[i]}`);
+    ok(p.farol<0 && p.farol>-p.alto && p.alto<=21 && p.vidrio && p.lado,`238 · el farol de ${casas[i]} vive en la fachada`);
+  }
+  const { casaEnColor } = await import('../app/static/arte-altura.js');
+  const { guiaDeAltura } = await import('../app/static/arte-osos-poses.js');
+  const { petroglifo, refugioBandera } = await import('../app/static/arte.js');
+  for (const estado of ['futuro','alcanzado','regreso']) {
+    const guias = casas.map(tipo => guiaDeAltura(estado,tipo));
+    ok(new Set(guias).size === casas.length && guias.every(g=>g.includes('oso-ilu') && !/undefined|NaN|Infinity|style=/.test(g)),`238 · guías de cada lugar en `+estado);
+  }
+  for(const tipo of casas) {
+    const dibujo=casaEnColor(tipo);
+    const pendiente=refugioBandera(false,true,.4,tipo);
+    const vuelta=refugioBandera(false,true,.4,tipo,true);
+    const llegada=petroglifo({cifra:'1M',titulo:'Campamento',fecha:'5 oct 2026',refugio:tipo});
+    ok([dibujo,pendiente.dibujo,vuelta.dibujo,llegada].every(s=>s.includes(perfil(tipo).techo) && !/NaN|undefined/.test(s)),`238 · la misma silueta al ir, al volver y en el recuerdo de ${tipo}`);
+    ok(pendiente.dibujo!==vuelta.dibujo && pendiente.izquierda===vuelta.izquierda,`238 · el recuerdo no mueve al caminante de ${tipo}`);
+  }
+}
+
 eq([escalaMontana(36578).cima, escalaMontana(36578).campos], [1e5, [1e5]], 'con 36,578 sats la cima es 100k');
 eq(escalaMontana(36578, 3).campos, [1e5], 'con 36,578 sats en móvil: solo la cima');
 eq([escalaMontana(1_058_553, 3).cima, escalaMontana(1_058_553, 3).campos], [1e7, [1e5, 1e6, 1e7]], '1M: la cima es 10M y se ven los campamentos de abajo');

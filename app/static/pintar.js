@@ -13,7 +13,7 @@ import { peliculaAbierta } from './pelicula.js';
 import { pintarTV } from './tv.js';
 import { dual, pegado } from './cifras.js';
 import { abrirMontana, dibujarMontana, subir } from './montana.js';
-import { pose } from './arte-osos-poses.js';
+import { pose, guiaDeAltura as dibujarGuia } from './arte-osos-poses.js';
 import { paradaTramo, pintarRefugio } from './arte-refugio.js';
 import { enFiesta, terminarFiesta } from './fiesta.js';
 import { chocolateHoy, farolEncendido } from './celebracion.js';
@@ -179,7 +179,6 @@ export const esHito = (m) => m >= 1e6 && Math.abs(Math.log10(m) - Math.round(Mat
 export const MS_SUBIDA = 1400;
 
 // La página de entrada y el mirador comparten la montaña sin abrir fichas.
-const dibujarGuia = alcanzado => pose(alcanzado ? 'celebra' : 'mochila', { tam: 68, plantar: false });
 
 export function pintarMontana(animar, desde, festejo = null) {
   // (Campamento 23) Con la película del ascenso abierta, la escena de la página está vacía (una sola escena en el documento: ver

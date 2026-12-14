@@ -176,6 +176,7 @@ jobs:
           WEBGL=1 node tests/novena_orillas.mjs
           node tests/novena_ribera.mjs
           node tests/novena_refugios.mjs
+          node tests/refugios_de_altura.mjs
       - name: Novena expedición · Proyección, álbum y metas
         if: matrix.parte == '2/3'
         run: |

@@ -3,6 +3,8 @@
 // pone el CSS (siguen a la hora y al tema); la visibilidad de lo de temporada la deciden los atributos que deja cielo.js en
 // <html> (`data-fiesta`, `data-epoca`, `data-cohetes`): la escena lo dibuja siempre y el CSS lo muestra solo cuando toca.
 
+import { casaEnColor, medallon, perfil } from './arte-altura.js';
+
 const f1 = (n) => n.toFixed(1);
 const lin = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${f1(x)} ${f1(y)}`).join('');
 
@@ -400,7 +402,7 @@ function glifo(cima) {
 }
 
 /** La laja tallada de la tarjeta de un campamento alcanzado: `cifra` («1M», «1 BTC»), `titulo` y `fecha` ya escrita («4 sept 2026»). */
-export function petroglifo({ cifra, titulo, fecha, cima = false }) {
+export function petroglifo({ cifra, titulo, fecha, cima = false, refugio }) {
   const forma = `${lin(LAJA)}Z`;
   const t = tallarLaja(LAJA, 120, 60, 114, 54);
   // El grosor de la laja (su canto, visto abajo a la izquierda) y su sombra.
@@ -418,7 +420,7 @@ export function petroglifo({ cifra, titulo, fecha, cima = false }) {
   const textos = `<text class="pt-titular" x="160" y="33" text-anchor="middle">${escT(titular)}</text>`
     + `<text class="pt-cifra" x="160" y="${f1(58 + fs * 0.36)}" text-anchor="middle" font-size="${f1(fs)}">${escT(c)}</text>`
     + `<text class="pt-fecha" x="160" y="99" text-anchor="middle">${escT(fecha)}</text>`;
-  const g = glifo(cima);
+  const g = refugio ? 'M49 27a34 34 0 1 1-.1 0Z' : glifo(cima);
   // Las astillas que saltan al tallar: siete lascas pequeñas (el CSS les da su rumbo con `.a0`…`.a6`).
   const astillas = [[50, 40], [58, 62], [40, 80], [64, 92], [130, 70], [186, 52], [168, 96]]
     .map(([x, y], k) => `<path class="pt-astilla a${k}" d="M${x} ${y}l${f1(2 + (k % 3))} ${f1(-1.2 - (k % 2))}l${f1(0.6 + (k % 2))} ${f1(2.4)}Z"/>`).join('');
@@ -433,6 +435,7 @@ export function petroglifo({ cifra, titulo, fecha, cima = false }) {
     // El surco del glifo: la pared que mira a la luz (clara, abajo a la izquierda), la que no (oscura) y el fondo.
     + `<g class="pt-glifo"><path class="pt-surco-luz" pathLength="1" transform="translate(-0.7 0.8)" d="${g}"/>`
     + `<path class="pt-surco-osc" pathLength="1" transform="translate(0.6 -0.7)" d="${g}"/><path class="pt-surco" pathLength="1" d="${g}"/></g>`
+    + (refugio ? medallon(refugio) : '')
     + '<path class="pt-surco-osc pt-raya" pathLength="1" d="M92 26V100"/>'
     // El relieve: cada texto tres veces.
     + `<g class="pt-texto"><g class="pt-rel-osc" transform="translate(-0.9 1.1)">${textos}</g><g class="pt-rel-luz" transform="translate(0.7 -0.7)">${textos}</g><g class="pt-rel">${textos}</g></g>`
@@ -678,37 +681,47 @@ export function luceroD(x, y, l) {
 
 // 161 · Un refugio en miniatura. El viajero pisa la pendiente a la
 // altura de la fracción real de la meta. La laja original va delante.
-export function refugioBandera(alLlegar, cima, avance) {
-  const cielo = alLlegar ? ['#152749','#b87176','#605478','#263653','#173347'] :
-    cima ? ['#326496','#ffc77d','#787d96','#3b6378','#1a444c'] :
-      ['#4a93a9','#ffda94','#68968d','#3f756d','#133d46'];
-  const [a,b,c,d,e] = cielo;
-  const x = 32+190*avance;
-  const y = 100-29*avance;
+export function refugioBandera(alLlegar, cima, avance, tipo = 'cabana', vuelta = false) {
+  const [cenit,luz,piedra,valle,lago,orilla,prado,sombra] = alLlegar
+    ? ['#132343','#aa6b80','#645374','#283953','#608696','#213447','#384755','#122636']
+    : vuelta
+      ? ['#363d70','#e68575','#9e5f68','#533d61','#e79c6c','#492e41','#a35140','#44273c']
+      : cima
+        ? ['#2b689a','#ffcc83','#85859c','#445f75','#83c7c2','#214955','#73a061','#193b48']
+        : ['#4d97ab','#ffda94','#739994','#397a74','#7ecebd','#215356','#95b064','#183942'];
+  const x = 32+180*avance, y = 101-24*avance;
+  const p = perfil(tipo), k = Math.min(3,47/p.alto);
+  // El paseo deja sitio al viajero incluso a un sat del objetivo.
+  const abetos = [[5,79,35],[16,78,19],[25,79,12],[143,76,15],[152,75,23],[161,76,12],[228,72,16],[236,73,25],[303,68,31],[315,73,48]];
+  const bosque = abetos.map(([u,v,h])=>`M${u} ${v-h}l${-h*.19} ${h*.52}h${h*.09}L${u-h*.28} ${v}H${u+h*.28}L${u+h*.1} ${v-h*.48}h${h*.09}Z`).join('');
   const dibujo = `<svg viewBox="0 0 320 116" class="m-paisaje" aria-hidden="true" focusable="false">
-    <defs><linearGradient id="m-tarde" x2="0" y2="1"><stop stop-color="${a}"/><stop offset=".85" stop-color="${b}"/></linearGradient></defs>
+    <defs><linearGradient id="m-tarde" x2="0" y2="1"><stop stop-color="${cenit}"/><stop offset=".64" stop-color="${luz}"/></linearGradient></defs>
     <path fill="url(#m-tarde)" d="M0 0H320V116H0Z"/>
-    ${alLlegar ? `<path fill="#fff3bf" d="M216 9a13 13 0 1 0 14 18q-17 1-14-18"/>
-      <path fill="#ffdfa8" d="M177 9l1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM283 17l1 5 5 1-5 1-1 5-1-5-5-1 5-1Z"/>
+    ${alLlegar ? `<path fill="#fff3bf" d="M219 7a13 13 0 1 0 14 18q-17 1-14-18"/>
+      <path fill="#ffdfa8" d="M177 9l1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM294 17l1 5 5 1-5 1-1 5-1-5-5-1 5-1Z"/>
       <path fill="none" stroke="#ffe1ad" stroke-width="2" stroke-linecap="round" d="M18 10h.2M65 7h.1M104 17h.2M151 7h.2M194 25h.2M257 12h.1M302 34h.1"/>` :
-      `<circle cx="110" cy="38" r="23" fill="#fff1a8" opacity=".25"/><circle cx="110" cy="38" r="17" fill="#ffedb6"/>
-      <path fill="#fff1c6" opacity=".7" d="M6 23q13-4 21-3c9-15 27-9 29-2l23 5ZM73 46q12-5 27-5 10-8 20 0l23 4Z"/>
-      <path stroke="${d}" stroke-width="1.6" fill="none" d="M132 22q4-2 8 2 3-5 7-4m5-8q3-1 6 2 2-3 6-3"/>`}
-    <path fill="${c}" d="M0 58l59-29 46 32 37-17 42 7 43-29 62 31 31-23v86H0Z"/>
-    <path fill="${d}" d="M0 75 57 45 80 57 106 52 160 68 205 36 211 40 227 22 210 54 291 48 320 66V116H0Z"/>
+      `<circle cx="109" cy="41" r="28" fill="#fff1a8" opacity=".22"/><circle cx="109" cy="41" r="19" fill="#ffedb6"/>
+      <path fill="#fff1c6" opacity=".64" d="M6 23q13-4 21-3c9-15 27-9 29-2l23 5ZM73 46q12-5 27-5 10-8 20 0l23 4ZM198 15q7-7 13-4 8-12 21 0l8 2Z"/>
+      <path stroke="${valle}" stroke-width="1.6" fill="none" stroke-linecap="round" d="M132 22q4-2 8 2 3-5 7-4m5-8q3-1 6 2 2-3 6-3"/>`}
+    <path fill="${piedra}" d="M0 58l59-29 46 32 37-17 42 7 43-29 62 31 31-23v86H0Z"/>
+    <path fill="${valle}" d="M0 75 57 45 80 57 106 52 160 68 205 36 211 40 227 22 210 54 291 48 320 66V116H0Z"/>
     <path fill="#ffe7c8" d="M35 40 59 29 79 43 64 37 61 42 53 36ZM192 46 227 22 250 33 233 30 221 44 222 35 210 44 207 39Z"/>
-    <path fill="${e}" d="M0 57 9 46 18 68 29 44 38 65 43 52 53 76 73 67 98 78 110 64 120 76 138 62 150 70 174 53 184 69 219 58 260 62 279 41 288 57 300 24 307 46 317 24 320 38V116H0Z"/>
-    <path fill="${alLlegar?'#324658':'#678859'}" d="M0 90Q123 81 201 64T320 57V116H0Z"/>
-    <path fill="${e}" d="M0 86q65 3 128 26 132-16 192-46v50H0Z"/>
-    ${alLlegar ? '' : `<path d="M32 100 222 71 268 69" fill="none" stroke="#ffe6b8" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>
-      <path d="M32 100 222 71" fill="none" stroke="#ffad46" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${avance*100} 101"/>
+    <path fill="${orilla}" d="M0 43Q86 73 138 64T220 47L320 55V96H0Z"/>
+    <path fill="${lago}" d="M0 65H208l-38 12L0 89Z"/>
+    <path fill="#ffebad" opacity=".75" d="M90 65h43l-9 1H92ZM99 68h18l4 1H88ZM86 72h23v1H82ZM20 68h42l9 1H18Z"/>
+    <path fill="${orilla}" d="${bosque}M0 79Q99 73 164 75T320 49V116H0Z"/>
+    <path fill="${prado}" d="M0 93Q101 87 206 68T320 65V116H0Z"/>
+    <path fill="${luz}" opacity=".34" d="M0 94Q125 89 228 65L29 99L0 104ZM231 71l69-7 11 4-66 7Z"/>
+    <path fill="${sombra}" d="M0 85q65 3 128 27 132-16 192-46v50H0Z"/>
+    ${alLlegar ? '' : `<path d="M32 101 212 77 265 71" fill="none" stroke="#ffe6b8" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>
+      <path d="M32 101 212 77" fill="none" stroke="#ffad46" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${avance*100} 101"/>
       <ellipse cx="${x}" cy="${y+3}" rx="27" ry="4" fill="#102431" opacity=".45"/>
-      <path stroke="#502e2a" stroke-width="3" d="M257 10v46"/><path class="m-viento" fill="#ffd161" d="M258 10q6-3 14 0t13 0l-6 6 4 6q-5 3-12 0t-13 0Z"/>
-      <ellipse fill="#142f33" cx="266" cy="69" rx="35" ry="4"/>
-      <path fill="#ba5231" d="M236 68 257 35 278 35 299 68Z"/><path fill="#ff9c44" d="M236 68 257 35 277 68Z"/>
-      <path fill="#ffdc87" d="M246 68 257 45 269 68Z"/><path fill="#6d352e" d="M254 68 257 45 266 68Z"/>
-      <path stroke="#ffe498" stroke-width="2" d="M233 70 259 33M255 33 278 70M279 35 301 69"/>`}
+      <path stroke="#482d31" stroke-width="2.6" d="M249 11v58"/>
+      <path class="m-viento" fill="${vuelta?'#ff8029':'#ffda70'}" d="M250 10q6-3 14 0t13 0l-6 6 4 6q-5 3-12 0t-13 0Z"/>
+      <ellipse fill="#142f33" cx="266" cy="71" rx="34" ry="4"/>
+      <g transform="translate(267 71) scale(${k.toFixed(2)})">${casaEnColor(tipo,vuelta)}</g>`}
     <path stroke="#ffcd7f" stroke-linecap="round" stroke-width="2" d="M10 106l-2-3m7 4 1-2M276 92l-1-4m5 3 4-3M238 111v-4m4 1 4-5M297 104l2-4"/>
+    <path fill="#ff8b54" d="M24 107a2 2 0 1 1 .1 0M284 89a2 2 0 1 1 .1 0M232 102a1.6 1.6 0 1 1 .1 0"/>
   </svg>`;
   return {dibujo,izquierda:alLlegar?81:100*x/320,abajo:alLlegar?8:100*(113-y)/116};
 }

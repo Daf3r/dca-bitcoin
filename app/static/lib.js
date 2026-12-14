@@ -98,6 +98,30 @@ export const metaSiguiente = (sats) => {
 const num = (n) => (Number.isInteger(n) ? entero(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, ''));
 export const nombreHito = (m) => (m >= 1e8 ? `${num(m / 1e8)} BTC` : m >= 1e6 ? `${num(m / 1e6)}M` : `${num(m / 1e3)}k`);
 
+// En el mapa y su navegador se abrevian las cifras largas. Las
+// descripciones para voz y el título de la visita conservan el valor entero.
+export const rotuloHito = m => m >= 1e14 ? `${num(m/1e14)}M BTC` : m >= 1e11 ? `${num(m/1e11)}k BTC` : nombreHito(m);
+
+// 237 · El mapa muestra tres o cuatro banderas y las va desplazando al
+// subir de década. El lugar pertenece a la cota, aunque cambie de posición.
+const REFUGIOS = [
+  [1e16, 'sol', 'La casa del sol'],
+  [1e15, 'planetario', 'El planetario'],
+  [1e14, 'puente', 'El puente de las nubes'],
+  [1e13, 'reloj', 'La torre del reloj'],
+  [1e12, 'molino', 'El molino de viento'],
+  [1e11, 'biblioteca', 'La biblioteca'],
+  [1e10, 'jardin', 'El jardín de cristal'],
+  [1e9, 'estacion', 'La estación aérea'],
+  [1e8, 'faro', 'El faro de ámbar'],
+  [1e7, 'observatorio', 'El observatorio'],
+  [1e6, 'mirador', 'El mirador del lago'],
+  [0, 'cabana', 'La cabaña del bosque'],
+];
+const TITULOS_REFUGIO = Object.fromEntries(REFUGIOS.map(([,id,titulo])=>[id,titulo]));
+export const refugioDeHito = m => REFUGIOS.find(([base])=>m>=base)?.[1] ?? 'cabana';
+export const nombreRefugio = id => TITULOS_REFUGIO[id];
+
 /**
  * Lo que dice la tarjeta al tocar la bandera de un campamento (idea 72): alcanzado (con su fecha, si se conoce)
  * o cuánto falta. `cima` es la meta de la montaña. Solo informa.

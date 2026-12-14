@@ -4810,7 +4810,15 @@ try {
               brota: monte.getAttribute('d').includes(`L${labio}`), rocaLadera: roca.getAttribute('fill') };
           })(),
           rotulos: [...document.querySelectorAll('#m-etiquetas .campo-txt:not(.etapa-txt)')].map((t) => { const r = t.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }),
-          etapas: [...document.querySelectorAll('#m-etapas .etapa')].map((g) => { const l = g.querySelector('.etapa-tick'); return [g.classList.contains('menor') && !g.classList.contains('sig'), Math.hypot(l.x2.baseVal.value - l.x1.baseVal.value, l.y2.baseVal.value - l.y1.baseVal.value), getComputedStyle(g.querySelector('.etapa-sombra')).display]; }), camino: [document.querySelectorAll('.sendero-corte path').length, document.querySelectorAll('.sendero-talud path').length, document.querySelectorAll('.sendero-tierra path').length],
+          // Las principales comparten sombra y la siguiente lleva la suya.
+          // Comprobar la tinta en el centro de la muesca en ambos casos.
+          etapas: [...document.querySelectorAll('#m-etapas .etapa')].map((g) => {
+            const l = g.querySelector('.etapa-tick'), centro = l.getPointAtLength(l.getTotalLength()/2);
+            const sombras = document.querySelectorAll('#m-etapas .etapa-sombra');
+            const sombra = [...sombras].some(t => getComputedStyle(t).display !== 'none' && getComputedStyle(t).stroke !== 'none' && t.isPointInStroke(centro));
+            return [g.classList.contains('menor') && !g.classList.contains('sig'), l.getTotalLength(), sombra];
+          }),
+          camino: [document.querySelectorAll('.sendero-corte path').length, document.querySelectorAll('.sendero-talud path').length, document.querySelectorAll('.sendero-tierra path').length],
           bandera2: (() => { const svg = document.querySelector('.montana svg'), inv = svg.getScreenCTM().inverse(), b = cima.querySelector('.banderin').getBoundingClientRect(), monte = document.querySelector('.monte');
             return [[b.left + 1, b.top + b.height / 2], [b.right - 2.5, b.top + b.height / 2], [b.left + b.width / 2, b.top + 2]].every(([x, y]) => monte.isPointInFill(new DOMPoint(x, y).matrixTransform(inv))); })() };
       });
@@ -4839,7 +4847,7 @@ try {
       ok(a.terrazas.repisas, 'montaña asentada: la repisa se alarga bajo el rótulo que se apoya en ella');
       ok(a.bandera2, 'montaña asentada: la bandera de la meta tiene montaña detrás (no asoma contra el cielo)');
       { const menores = a.etapas.filter((x) => x[0]), mayores = a.etapas.filter((x) => !x[0]);
-        ok(a.etapas.length > 0 && menores.every((x) => x[2] === 'none' && x[1] < 12) && mayores.every((x) => x[2] !== 'none'), `montaña asentada: las marcas intermedias son una muesca sin sombra; las principales llevan la suya (${menores.length} y ${mayores.length})`); }
+        ok(a.etapas.length > 0 && menores.every((x) => !x[2] && x[1] < 12) && mayores.every((x) => x[2]), `montaña asentada: las marcas intermedias son una muesca sin sombra; las principales llevan la suya (${menores.length} y ${mayores.length})`); }
       ok(a.camino[0] === a.camino[2] && a.camino[1] === a.camino[2] && a.camino[2] >= 5, `montaña asentada: el camino está tallado (corte arriba y talud abajo en cada tramo: ${a.camino})`);
       ok(hitos[0].alto < hitos[1].alto && hitos[1].alto < hitos[2].alto, `arte: cada campamento es más alto que el anterior (${hitos.map((c) => c.alto)})`);
       ok(hitos.every((c) => c.vidrio === 'rgb(255, 231, 174)' && c.halo > 0.8 && c.suelo > 0.4 && c.bano > 0.6), `arte: alcanzado = farol encendido, con halo, luz en el suelo y luz bajando por la piedra (${hitos[0].halo}, ${hitos[0].suelo})`);
@@ -6996,7 +7004,7 @@ try {
       const camino = svg.querySelector('#m-sendero'), m = camino.getScreenCTM(), L = camino.getTotalLength(), sendero = [];
       for (let l = 0; l <= L; l += 3) { const q = camino.getPointAtLength(l); sendero.push([m.a * q.x + m.c * q.y + m.e, m.b * q.x + m.d * q.y + m.f]); }
       const cruza = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-      const marcas = [...host.querySelectorAll('#m-etiquetas > *, #m-yo .yo-anillo, .es-cima .banderin, .es-cima .campo-ico')].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
+      const marcas = [...host.querySelectorAll('#m-etiquetas > *, #m-yo .yo-anillo, .es-cima .banderin, #m-campos .campo-ico, #m-campos .hito-sombra, #m-campos .insignia')].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
       const cont = host.closest('.escena, .pe-escena');
       const textos = [...cont.querySelectorAll(':scope > .saldo, :scope > .cima, :scope > .pe-cab, :scope > .pe-cap')].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
       const fallos = [];
@@ -7016,7 +7024,9 @@ try {
 
     // ---- Su sitio, en tamaños, escenarios y cuentas (por pestañas, como se abre la app: la escena acaba donde empieza el dock). Donde
     // caben, los tres; si no, la pareja o el grande; si no, ninguno. Nunca tocan nada.
-    const MATRIZ = { anio: [[390, 844, 3], [430, 873, 3], [390, 664, 3], [320, 568, 1], [844, 390, 1], [768, 1024, 3], [1440, 900, 3], [2560, 1440, 3]], mil: [[390, 844, 3], [1440, 900, 3], [320, 568, 0]], ballena: [[390, 844, 3], [1440, 900, 3], [844, 390, 0]], hoy: [[390, 844, 3], [844, 390, 2]] };
+    // 240 · El rótulo se apoya bajo la repisa. En horizontal caben
+    // los dos peluches del libro grande sin tocar la marca ni el sendero.
+    const MATRIZ = { anio: [[390, 844, 3], [430, 873, 3], [390, 664, 3], [320, 568, 1], [844, 390, 1], [768, 1024, 3], [1440, 900, 3], [2560, 1440, 3]], mil: [[390, 844, 3], [1440, 900, 3], [320, 568, 0]], ballena: [[390, 844, 3], [1440, 900, 3], [844, 390, 2]], hoy: [[390, 844, 3], [844, 390, 2]] };
     for (const [esc, tams] of Object.entries(MATRIZ)) {
       // Los datos del escenario se fijan a un miércoles: a 320×568 que quepa o no el oso depende de la cifra del saldo, que cambia con el día de la semana (un jueves salía 0).
       const srv = await servidor(esc, { FECHA_PRUEBA: '2026-11-18' });
@@ -7027,6 +7037,9 @@ try {
           const o = await osos(t.p);
           ok(o.n === esperados && o.fallos.length === 0, `25·sitio ${esc} ${w}×${h}: ${esperados} oso${esperados === 1 ? '' : 's'} y nada tocado (${resumen(o)})`);
           if (o.n) ok(!o.toque, `25·sitio ${esc} ${w}×${h}: no se tocan (un toque pasa a la escena)`);
+          if (esc === 'ballena' && w === 844 && h === 390) {
+            eq([...o.quienes].sort(), ['chico','grande'], '240 · la pareja ocupa el hueco junto a la curva corta de la cima');
+          }
           if (esc === 'anio' && w === 390 && h === 844) {
             eq([...o.quienes].sort(), ['chico', 'grande', 'mameluco'], '25·sitio: los tres: el grande, el chico y el del mameluco');
             const desc = await t.p.textContent('#m-desc');
