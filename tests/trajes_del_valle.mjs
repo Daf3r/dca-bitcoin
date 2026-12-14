@@ -1,0 +1,61 @@
+// 253 · El guía solo recibe equipo por llegadas registradas en el libro.
+import assert from 'node:assert/strict';
+import { CAJA_TU, osoTu } from '../app/static/arte-osos.js';
+import { trajeDeRuta } from '../app/static/arte-paradas.js';
+import { resumen } from '../app/static/lib.js';
+import { lugares, rumboDelLibro } from '../app/static/rumbo.js';
+
+const dia = i=>new Date(Date.UTC(2026,0,5+7*i)).toISOString().slice(0,10);
+const mov = (i,sats,tipo='compra')=>({id:i+1,tipo,sats,monto:sats/2000,precio:50000,fecha:dia(i)});
+const ruta = xs=>rumboDelLibro(resumen(xs,50000,dia(xs.length)),dia(xs.length));
+assert.equal(trajeDeRuta(ruta([])),'senda');
+const inicio=[mov(0,8000)];
+assert.equal(trajeDeRuta(ruta(inicio)),'senda','un letrero por visitar aún no viste al guía');
+inicio.push(mov(1,4000));
+assert.equal(trajeDeRuta(ruta(inicio)),'faro');
+inicio.push(mov(2,5000,'venta'));
+assert.equal(trajeDeRuta(ruta(inicio)),'faro','una salida no le quita la gorra');
+const marcha=[];
+const visto=new Set();
+for(let i=0;i<38;i++) {
+  marcha.push(mov(i,20000));
+  const r=ruta(marcha);
+  if (!r.ultima) continue;
+  const lugar=lugares[r.ultima.orden%lugares.length][0];
+  assert.equal(trajeDeRuta(r),lugar);
+  visto.add(lugar);
+}
+assert.equal(visto.size,lugares.length);
+assert.doesNotMatch(osoTu(),/data-traje|oso-ribete/,'el eco y las películas conservan su silueta');
+assert.doesNotMatch(osoTu({traje:'desconocido'}),/data-traje|oso-ribete/);
+
+const prendas=['senda',...visto];
+const cortes = new Set();
+const caminos=s=>[...s.matchAll(/<path class="([^"]+)" d="([^"]+)"/g)];
+for(const traje of prendas) {
+  const svg=osoTu({traje,k:10});
+  assert.ok(svg.includes(`data-traje="${traje}"`));
+  assert.match(svg,/class="oso-ribete"/);
+  const trazos=caminos(svg);
+  assert.ok(trazos.length<=caminos(osoTu()).length+1);
+  cortes.add(trazos.find(p=>p[1]==='oso-correa')[2]);
+  for (const k of [1,1.8,10]) {
+    const dibujo=osoTu({traje,k,poses:true,equipo:2,parches:8,tecomate:true,flor:true});
+    assert.doesNotMatch(dibujo,/NaN|undefined|Infinity/);
+    for (const z of ['piolet','cuerda','parches','flor','mochila','mochila-espalda','capote','tecomate','bufanda'])
+      assert.ok(dibujo.includes('oso-'+z),z);
+    for(const [,clase,d] of caminos(dibujo)) {
+      if(!['oso-correa','oso-ribete'].includes(clase)) continue;
+      const {x0,x1,y0,y1}=CAJA_TU;
+      const puntos=d.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g);
+      for(const [,x,y] of puntos) {
+        assert.ok(+x>=x0*k-.051&&+x<=x1*k+.051&&+y>=y0*k-.051&&+y<=y1*k+.051,`${traje} ${clase} ${x},${y}`);
+      }
+    }
+  }
+  const fiesta=osoTu({traje,cumple:true});
+  assert.match(fiesta,/oso-gorro/);
+  assert.doesNotMatch(caminos(fiesta).find(p=>p[1]==='oso-correa')[2],/ -1[4-8]\./,'el gorro de cumpleaños ocupa la frente');
+}
+assert.equal(cortes.size,prendas.length);
+console.log('253 · Siete siluetas, seis llegadas, salida, cumpleaños, equipo y espacio de los rótulos.');

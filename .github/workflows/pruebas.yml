@@ -59,6 +59,7 @@ jobs:
         run: |
           node tests/test_lib.mjs
           node tests/rumbo_del_libro.mjs
+          node tests/trajes_del_valle.mjs
       - name: Apoyo de los osos · Igualdad de coordenadas antes y después del filtro
         run: node tests/travesia_nieve.mjs
 

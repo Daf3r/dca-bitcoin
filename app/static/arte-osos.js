@@ -367,6 +367,90 @@ const TECOMATE_TAPON = elipse(4.4, -7.3, 0.55, 0.45, 6);
 /** (48) Todos los puntos de las piezas nuevas (para comprobar que caben en CAJA_TU). */
 export const PIEZAS_TU48 = [CARPA, CARPA_PUERTA, CARPA_LUZ, MOCHILA_ESPALDA, CARPA_COSTURA, VENTANA, ...ADORNOS, ...BOTAS, ...SUELAS, ...LAZOS, ...BANDERINES, ...EMPUÑADURA, ...HEBILLAS, ...CAPOTE, ...CUERDA, ...PIOLET, ...FLOR, ...TECOMATE, TECOMATE_TAPON, ...PARCHES.map(([x, y]) => elipse(x, y, 0.62, 0.62, 6))];
 
+// 253 · Siete cortes en la caja del guía. Cada tocado tiene silueta
+// propia a 24 px. Al ampliar aparecen las costuras y el emblema de latón.
+// Los colores de la ropa usan la correa y un único trazo más, el ribete.
+const COSTADOS = prenda(-2.29);
+const TIRANTES = [-1,1].map(l=>[[4.55,-7.93],[3.14,-7.14],[1.51,-5.85],[1.24,-2.35],[2.44,-2.51],[2.74,-5.38]].map(([x,y])=>[l*x,y]));
+const PETO = [[-2.39,-5.34],[2.41,-5.34],[2.81,-2.23],[0,-1.88],[-2.78,-2.24]];
+const CRUCE = [[-4.91,-7.46],[-2.19,-6.65],[0,-6.22],[3.51,-7.15],[5.05,-7.42],[3.18,-5.7],[.23,-4.03],[-1.99,-5]];
+const CIERRE = [[-.26,-6.36],[.26,-6.36],[.26,-2],[-.26,-2]];
+const CORTE = {
+  // Sombrero de fieltro, cinta de cuero y un botón de brújula.
+  senda:{
+    copa:[[-4.45,-15.53],[-3.55,-17.63],[-2.65,-18.1],[-.34,-17.74],[2.51,-18.14],[3.43,-17.8],[4.49,-15.46],[6.32,-14.76],[4.63,-14.32],[.88,-14.68],[-4.12,-14.4],[-6.08,-14.89]],
+    cinta:[[[-4.21,-16.29],[-.9,-16.63],[3.99,-16.45],[4.38,-15.52],[-.68,-15.71],[-4.52,-15.34]]],
+    insignia:[elipse(1.55,-16.05,.61,.61,10)],
+    vivo:[...TIRANTES,CIERRE],
+  },
+  // Gorro marinero con faro, cuello de impermeable y doble botonadura.
+  faro:{
+    copa:[[-5.06,-14.39],[-4.51,-16.4],[-2.61,-17.59],[.14,-18.17],[2.97,-17.46],[4.43,-16.28],[5.27,-14.47],[.03,-14.95]],
+    cinta:[[[-5.33,-15.43],[-.12,-16.05],[5.34,-15.41],[5.51,-14.05],[.31,-14.66],[-5.52,-14.01]]],
+    insignia:[[[-.68,-14.79],[-.32,-16.57],[.34,-16.57],[.78,-14.79]],[[-.69,-16.79],[0,-17.38],[.71,-16.79]]],
+    vivo:[CRUCE,[[-5.48,-3.09],[0,-2.87],[5.46,-3.1],[5.43,-2.31],[0,-1.99],[-5.42,-2.54]]],
+  },
+  // Pañuelo anudado junto a la oreja y delantal del molino.
+  molino:{
+    copa:[[-5.69,-14.28],[-4.95,-16.11],[-2.71,-17.4],[.33,-18.16],[2.68,-17.69],[4.82,-16.2],[5.77,-13.77],[1.94,-15.1],[-1.52,-15.31]],
+    cinta:[[[-5.48,-15.71],[-.51,-16.13],[5.46,-15.01],[5.71,-13.88],[-.36,-15.25],[-5.71,-14.45]],
+      [[-4.2,-15],[-7.73,-17.58],[-7.56,-15.52],[-5.03,-14.39],[-7.9,-14.21],[-6.92,-12.64]]],
+    insignia:[-2.4,-.34,1.69,3.66].map(x=>elipse(x,-16.98+x*x*.083,.32,.32,7)),
+    vivo:[...TIRANTES,PETO],
+  },
+  // Gorra de estación, visera inclinada y pañuelo anudado.
+  tren:{
+    copa:[[-4.31,-14.81],[-5.36,-16.72],[-3.07,-17.97],[2.48,-18.18],[5.24,-16.99],[4.6,-15.78],[3.24,-14.71],[-.58,-14.95]],
+    cinta:[[[-4.16,-15.61],[3.91,-16.32],[6.05,-14.95],[5.49,-14.31],[1.47,-14.87],[-4.25,-14.42]]],
+    insignia:[[[-1.23,-16.74],[.03,-17.68],[1.37,-16.89],[.34,-15.96]]],
+    vivo:[CRUCE,[[.1,-4.79],[1.76,-5.4],[2.87,-3.11],[1.72,-3.47],[1.13,-2.64]]],
+  },
+  // Ala de paja y una flor del jardín prendida en un costado.
+  cristal:{
+    copa:[[-6.94,-14.2],[-4.02,-15.42],[-3.51,-16.94],[-1.97,-17.91],[.63,-18.15],[3.19,-17.62],[4.41,-15.57],[6.82,-14.09],[4.91,-13.85],[.18,-14.55],[-5.17,-13.95]],
+    cinta:[[[-4.02,-16.14],[-.16,-16.53],[3.58,-16.69],[4.39,-15.41],[-.34,-15.19],[-4.31,-14.99]],
+      ...Array.from({length:5},(_,i)=>elipse(3.4+.92*Math.cos(i*72*RAD),-16+.93*Math.sin(i*72*RAD),.76,.76,9))],
+    insignia:[elipse(3.4,-16,.65,.65,9)],
+    vivo:[...TIRANTES,PETO],
+  },
+  // Boina ladeada, pluma y solapa de observación.
+  nido:{
+    copa:[[-5.4,-14.41],[-6.04,-16.17],[-4.21,-17.67],[-1.26,-18.16],[2.21,-17.83],[4.84,-16.32],[4.21,-15.67],[.31,-15.21]],
+    cinta:[[[-5.22,-14.98],[-.66,-15.95],[4.71,-16.43],[4.42,-15.41],[-1.16,-14.81],[-4.84,-13.8]],
+      [[2.02,-15.11],[2.75,-17.46],[4.54,-18.17],[4.06,-17.19],[5.12,-17.76],[4.64,-16.37]]],
+    insignia:[[[2,-15.22],[4.4,-17.53],[2.82,-15.3]]],
+    vivo:[[[4.51,-7.41],[2.77,-7.01],[-3.54,-2.25],[-1.76,-2.09]]],
+  },
+  // Gafas de nieve sobre la frente y parka con canesú en V.
+  cabina:{
+    copa:[[-5.32,-15.34],[-3.86,-16.63],[-1.72,-17.66],[.43,-18.16],[3.01,-17.54],[4.95,-16.1],[5.73,-14.23],[.08,-14.81],[-5.8,-14.07]],
+    cinta:[[[-5.94,-16.6],[-3.33,-17.38],[3.76,-17.28],[5.96,-16.2],[5.19,-14.86],[3.94,-13.97],[1.44,-14.11],[0,-15],[-1.58,-14.1],[-4.77,-14.19]]],
+    insignia:[-3.92,.85].map(x=>[[x,-14.86],[x+.92,-16.74],[x+2.12,-16.68],[x+1.19,-14.82]]),
+    vivo:[CRUCE,CIERRE],
+  },
+};
+const BOTONES = [-1,1].map(x=>elipse(.96*x,-3.75,.32,.32,7));
+// Unir polígonos en el mismo sentido evita huecos cuando se
+// superponen dos piezas de la misma tinta, por ejemplo pétalo y cinta.
+function coser(add, traje, cumple) {
+  const prenda = CORTE[traje];
+  const pieza = (tono, puntos) => {
+    let area = 0;
+    for (const [i,[x,y]] of puntos.entries()) {
+      const [u,v] = puntos[(i+1)%puntos.length];
+      area+=x*v-u*y;
+    }
+    add(tono,area<0?[...puntos].reverse():puntos);
+  };
+  pieza('correa',COSTADOS);
+  for(const p of prenda.vivo) pieza('ribete',p);
+  for(const p of BOTONES) pieza('hocico',p);
+  if(cumple) return;
+  pieza('correa',prenda.copa);
+  for(const p of prenda.cinta) pieza('ribete',p);
+  for(const p of prenda.insignia) pieza('hocico',p);
+}
+
 /**
  * El oso de «Tú» (decorativo; la descripción de la montaña dice dónde vas). `k`: unidades → px. Un trazo por tono; los brazos alzados
  * de la celebración van dibujados y escondidos (`tu-festeja`: los enseña la clase `festeja` de #m-yo); la bufanda de Navidad
@@ -375,7 +459,8 @@ export const PIEZAS_TU48 = [CARPA, CARPA_PUERTA, CARPA_LUZ, MOCHILA_ESPALDA, CAR
  * escondidos; `equipo` (0, 1: la cuerda, 2: y el piolet), `parches` (cuántos), `flor` y `tecomate`, solo si tocan. El eco no los lleva.
  * (269) Los banderines comparten el trazo de la luz y se cuentan también en `data-banderines`.
  */
-export function osoTu({ k = 1, cumple = false, bajo = '', poses = false, equipo = 0, parches = 0, flor = false, tecomate = false, banderines = 0, noche = '' } = {}) {
+export function osoTu({ k = 1, cumple = false, bajo = '', poses = false, equipo = 0, parches = 0, flor = false, tecomate = false, banderines = 0, noche = '', traje = '' } = {}) {
+  const vestido = Object.hasOwn(CORTE,traje);
   const T = (pts) => d(pts.map(([x, y]) => [x * k, y * k]));
   const pl = {};
   const add = (tono, pts) => { pl[tono] = (pl[tono] || '') + T(pts); };
@@ -386,7 +471,8 @@ export function osoTu({ k = 1, cumple = false, bajo = '', poses = false, equipo 
   if (flor) for (const pts of FLOR) add('flor', pts);
   for (const [tono, pts] of PIEZAS) add(tono, pts);
   if (poses) add('mochila-espalda', MOCHILA_ESPALDA);
-  for (const pts of CORREAS) add('correa', pts);
+  if (vestido) coser(add,traje,cumple);
+  else for (const pts of [...CORREAS,...HEBILLAS]) add('correa', pts);
   if (poses) for (const pts of [...CAPOTE, ...BOTAS]) add('capote', pts);
   for (const pts of BUFANDA) add('bufanda', pts);
   if (!tecomate) add('luz', ANTEBRAZO);
@@ -395,14 +481,13 @@ export function osoTu({ k = 1, cumple = false, bajo = '', poses = false, equipo 
   for (const pts of [...CARA.boca, ...CARA.pupilas]) add('rasgos', pts);
   if (tecomate) { for (const pts of TECOMATE) add('tecomate', pts); add('tecomate-tapon', TECOMATE_TAPON); }
   if (cumple) add('gorro', GORRO);
-  for (const pts of HEBILLAS) add('correa', pts);
   for (const pts of [PALO, ...EMPUÑADURA]) add('palo', pts);
-  const orden = ['piolet', 'mochila', 'cuerda', 'parches', 'flor', 'sombra', 'luz', 'medio', 'mochila-espalda', 'correa', 'capote', 'bufanda', 'palo', 'hocico', 'rasgos', 'tecomate', 'tecomate-tapon', 'gorro'];
+  const orden = ['piolet', 'mochila', 'cuerda', 'parches', 'flor', 'sombra', 'luz', 'medio', 'mochila-espalda', 'correa', 'ribete', 'capote', 'bufanda', 'palo', 'hocico', 'rasgos', 'tecomate', 'tecomate-tapon', 'gorro'];
   const clase = (t) => `oso-${t}${t === 'bufanda' ? ' v-navidad' : t === 'capote' ? ' tu-lluvia' : ''}`;
   const festeja = `<g class="tu-festeja">${['luz', 'medio'].map((t) => `<path class="oso-${t}" d="${T(BRAZOS_ARRIBA[t])}"/>`).join('')}<path class="oso-hocico" d="${BRAZOS_ARRIBA.hocico.map(T).join('')}"/></g>`;
   const ban = Math.max(0, Math.min(12, Math.floor(Number(banderines) || 0)));
   const carpa = poses ? `<g class="tu-carpa"${ban ? ` data-banderines="${ban}"` : ''} data-escala="${k}">${planosCarpa(k, ban, noche)}</g>` : '';
-  return `<path class="oso-pie" d="${T(PIE)}"/>${bajo}${carpa}<g class="oso oso-tu">${orden.filter((t) => pl[t]).map((t) => `<path class="${clase(t)}" d="${pl[t]}"/>`).join('')}${festeja}</g>`;
+  return `<path class="oso-pie" d="${T(PIE)}"/>${bajo}${carpa}<g class="oso oso-tu"${vestido?` data-traje="${traje}"`:''}>${orden.filter((t) => pl[t]).map((t) => `<path class="${clase(t)}" d="${pl[t]}"/>`).join('')}${festeja}</g>`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------- el sitio

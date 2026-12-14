@@ -9,6 +9,11 @@ export function lugarDeParada(p) {
   return {id,nombre};
 }
 
+// Las visitas son las únicas que visten al guía. El cartel indica el futuro.
+export function trajeDeRuta(ruta) {
+  return ruta.ultima ? lugarDeParada(ruta.ultima).id : 'senda';
+}
+
 const pino=`<path fill="#144e50" d="M0 3 11-13H7L14-24 20-13H17L26 3ZM13-18 13-30 7-17Z"/>
   <path fill="#52a87a" d="M13-31 6-17H10L3-7H7L0 3 11-1 14-9Z"/>`;
 const isla=`<ellipse cx="60" cy="75" rx="54" ry="7" fill="#122c3c" opacity=".46"/>

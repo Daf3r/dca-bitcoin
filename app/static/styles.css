@@ -5321,6 +5321,18 @@ html[data-lluvia][data-tarde] .oso-ilu .v-lluvia, html[data-fiesta="patrias"] .o
    subida y a la etapa: también con «esenciales». */
 html[data-efectos="todos"] .oso-tu { animation: tu-respira calc(var(--t-ambiente) * 0.3) var(--t-suave) infinite; }
 .oso-tu :is(.oso-mochila, .oso-correa) { fill: var(--naranja); }
+/* 253 · La mochila naranja sigue siendo la referencia al buscar al guía.
+   El corte y el ribete cambian con la última llegada del libro. */
+.oso-tu[data-traje="senda"]   { --tu-tela:#ec7335; --tu-vivo:#724038; }
+.oso-tu[data-traje="faro"]    { --tu-tela:#ffd14b; --tu-vivo:#145078; }
+.oso-tu[data-traje="molino"]  { --tu-tela:#e65b3a; --tu-vivo:#194e65; }
+.oso-tu[data-traje="tren"]    { --tu-tela:#175174; --tu-vivo:#e8553b; }
+.oso-tu[data-traje="cristal"] { --tu-tela:#77b66f; --tu-vivo:#b84455; }
+.oso-tu[data-traje="nido"]    { --tu-tela:#98432d; --tu-vivo:#ffbf49; }
+.oso-tu[data-traje="cabina"]  { --tu-tela:#358bcc; --tu-vivo:#203458; }
+.oso-ilu .oso-pie { fill:color-mix(in oklab, var(--ilu-sombra) 40%, transparent); }
+.oso-tu[data-traje] .oso-correa { fill:var(--tu-tela); }
+.oso-tu .oso-ribete { fill:var(--tu-vivo); }
 .oso-tu .oso-palo { fill: color-mix(in oklab, #8a5a34 88%, var(--monte-sombra)); }
 @keyframes tu-respira { 50% { transform: scale(1.03); } }
 html:not([data-efectos="ninguno"]) #m-yo.anda .oso-tu { animation: tu-anda .32s ease-in-out infinite alternate; }
@@ -5548,7 +5560,7 @@ html[data-cumbre="duermen"] .c-semana { display: none; }
 html[data-tu~="carpa"] #m-yo:not(.anda, .festeja, .estira) .tu-carpa { display: inline; }
 html[data-tu~="carpa"] #m-yo:not(.anda, .festeja, .estira) .oso-tu > :not(.oso-palo) { display: none; }
 html[data-tu~="carpa"] #m-yo:not(.anda, .festeja, .estira) .oso-tu { animation: none; }
-html[data-tu~="espaldas"] #m-yo:not(.anda, .festeja, .estira) .oso-tu > :is(.oso-hocico, .oso-rasgos, .oso-correa, .oso-tecomate, .oso-tecomate-tapon) { display: none; }
+html[data-tu~="espaldas"] #m-yo:not(.anda, .festeja, .estira) .oso-tu > :is(.oso-hocico, .oso-rasgos, .oso-correa, .oso-ribete, .oso-tecomate, .oso-tecomate-tapon) { display: none; }
 html[data-tu~="espaldas"] #m-yo:not(.anda, .festeja, .estira) .oso-mochila-espalda { display: inline; }
 .oso-tu .oso-mochila-espalda { fill: var(--naranja); }
 html[data-tu~="capote"] #m-yo .tu-lluvia { display: inline; }
