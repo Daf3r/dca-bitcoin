@@ -71,4 +71,6 @@ En Chromium se alternaron 26 saldos de prueba a 320, 390, 430, 768, 844, 1,100, 
 - Si la meta está en BTC, la distancia indica la unidad, incluso por debajo del bitcoin. En el caso extremo de prueba, el teléfono de 320 px muestra «73M sats» hasta la parada y «209 BTC» hasta la etapa. A 390 px se leen los sats completos.
 - El farol aprovecha el grupo de la fachada y la nieve se recorta sobre su trazo. Con la misma animación y sin subir topes, la escena de día pasó de 843 a 839 elementos en la prueba local. Se verificaron siete escenas con las tazas, la cena, los cohetes y la TV.
 
+- En la muestra anual del bloque 17 (390 × 844), al incluir los destinos la página medía 3.348 px en local. Reducir los huecos entre tarjetas y aprovechar los márgenes de teléfono la dejó en 3.222 px. Las tres señales, el plazo, los atajos y el recibo siguen a la vista y conservan objetivos de al menos 44 px.
+
 Las pruebas de software no miden la respuesta táctil de un teléfono físico. Queda para la revisión en equipos reales la fluidez con el modo de ahorro, el mando de TV y la lectura de los destinos con VoiceOver y NVDA.
