@@ -48,7 +48,7 @@ function dejarPintar() {
   });
 }
 
-let abriendo = false;
+let abriendo = false, revisionEntrada = 0;
 export async function pintarEntrada() {
   abriendo = true;
   try {
@@ -57,17 +57,21 @@ export async function pintarEntrada() {
     if (!abriendo) return;
     await pintarMontana(true);
     await dejarPintar();
-    if (abriendo) {
-      pintarResumen();
-      // La escena y las primeras tarjetas ya responden. Dar paso a un
-      // toque antes de maquetar los reportes largos. Una compra durante
-      // la espera cancela este turno y ya ha pintado el libro completo.
-      for (const paso of resto) {
-        if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
-        else await new Promise(fin => setTimeout(fin, 0));
-        if (!abriendo) return;
-        paso();
-      }
+    if (!abriendo) return;
+    let revision=revisionEntrada;
+    pintarResumen();
+    // Entre dos turnos pueden llegar la cuenta, su plan o una cotización.
+    // En ese caso hay que renovar también lo que ya llegó a pantalla.
+    // Una edición manda sobre esta apertura y ya ha pintado todo el libro.
+    for(let i=0;i<resto.length;){
+      if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
+      else await new Promise(fin=>setTimeout(fin,0));
+      if(!abriendo)return;
+      if(revision!==revisionEntrada){
+        revision=revisionEntrada;
+        pintarResumen();
+        i=0;
+      }else resto[i++]();
     }
   } finally {
     abriendo = false;
@@ -95,7 +99,8 @@ export function pintar({ montana = false, desde = null, festejo = null } = {}) {
     pintarMontana(false, desde, festejo);
   }
   if (!acentoRetenido) pintarAcento();
-  if (!abriendo) {
+  if(abriendo)revisionEntrada++;
+  else {
     pintarResumen();
     for (const paso of resto) paso();
   }
