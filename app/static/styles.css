@@ -9672,6 +9672,77 @@ html[data-cielo="noche"] #fa-ficha { background: linear-gradient(135deg, #2f4c67
   }
   html[data-efectos="todos"]:not([data-ligero]) :is(#m-fauna[data-anima],#d-fauna[open] #fa-animal) .fa-luz { animation: fa-luz 3.8s ease-in-out infinite alternate; }
 }
+
+/* 322 · El salto se queda dentro del claro exterior de 100 × 80.
+   El pico, las orejas y las alas pueden salir del molde de 80 × 64. */
+:is(#m-fauna,#fa-animal) .fa-pie > svg,
+:is(#m-fauna,#fa-animal) .fa-vuela > svg { overflow:visible; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"]:not([data-ligero]) :is(#m-fauna[data-anima], #d-fauna[open] #fa-animal) :is(.fa-otea,.fa-cola-bosque,.fa-bellota,.fa-pendulo,.fa-pluma,.fa-brinco,.fa-escucha,.fa-pica,.fa-canta,.fa-escarba) {
+    animation:var(--fa-accion) ease-in-out infinite;
+    transform-box:fill-box;
+  }
+  .fa-escucha { --fa-accion:fa-escucha 7.5s; transform-origin:50% 85%; }
+  .fa-pica { --fa-accion:fa-pica 6s; transform-origin:95% 85%; }
+  .fa-canta { --fa-accion:fa-canta 3.4s; transform-origin:50% top; }
+  .fa-escarba { --fa-accion:fa-escarba 5.3s; transform-origin:92% 63%; }
+  .fa-luz:nth-child(4n) { animation-delay:-1.8s; }
+  .fa-luz:nth-child(3n) { animation-delay:-3s; }
+  .fa-otea { --fa-accion:fa-otea 8.4s; transform-origin:60% 90%; }
+  .fa-brinco { --fa-accion:fa-brinco 8.7s; transform-origin:52% bottom; }
+  .fa-bellota { --fa-accion:fa-bellota 4.6s; transform-origin:center; }
+  .fa-cola-bosque { --fa-accion:fa-menea 5.1s; transform-origin:10% 89%; }
+  .fa-pluma { --fa-accion:fa-pluma 6.65s; transform-origin:95% 8%; }
+  .fa-pendulo { --fa-accion:fa-pendulo 4.3s; transform-origin:89% 21%; }
+}
+@keyframes fa-escucha {
+  0%,31%,70%,100% { transform:none; }
+  8%,25% { transform:translateX(-1px) rotate(-15deg); }
+  47%,64% { transform:translateX(1px) rotate(12deg); }
+}
+@keyframes fa-pica {
+  0%,32%,55%,83%,100% { transform:none; }
+  7%,18%,62%,72% { transform:rotate(-52deg); }
+  12%,23%,68%,77% { transform:rotate(-23deg); }
+}
+@keyframes fa-canta {
+  0%,44%,61%,100% { transform:none; }
+  14%,32%,52% { transform:scale(1.08,1.2); }
+  22% { transform:scale(.97,.94); }
+}
+@keyframes fa-escarba {
+  0%,60%,100% { transform:none; }
+  11%,25%,38% { transform:translate(-2px,2px) rotate(-9deg); }
+  17%,31%,45%,86% { transform:rotate(6deg); }
+}
+@keyframes fa-otea {
+  0%,42%,100% { transform:none; }
+  11%,28% { transform:translate(1px,3px) rotate(-16deg); }
+  37%,70% { transform:translateY(-1px) rotate(6deg); }
+  57%,89% { transform:rotate(-3deg); }
+}
+@keyframes fa-brinco {
+  0%,10%,35%,64%,94%,100% { transform:none; }
+  8%,23%,62%,84% { transform:scale(1.04,.9); }
+  16% { transform:translate(-3px,-6px) rotate(3deg); }
+  27%,69% { transform:translate(-4px,0) scale(1.03,.97); }
+  77% { transform:translate(0,-6px) rotate(-4deg); }
+}
+@keyframes fa-bellota {
+  0%,14%,61%,100% { transform:none; }
+  28%,40%,52% { transform:translateY(-3.7px) rotate(6deg); }
+  34%,46% { transform:translateY(-2.1px) rotate(-4deg); }
+}
+@keyframes fa-pendulo {
+  0%,31%,65%,100% { transform:none; }
+  13%,48% { transform:rotate(-13deg); }
+  24%,56% { transform:rotate(4deg); }
+}
+@keyframes fa-pluma {
+  0%,37%,63%,100% { transform:none; }
+  43%,54% { transform:rotate(16deg); }
+  49%,59% { transform:rotate(-4deg); }
+}
 .escena[data-desliza] #m-fauna * { animation-play-state: paused !important; }
 @keyframes fa-vuelo {
   0%,100% { translate: 0 0; } 30% { translate: -8px 2px; } 64% { translate: -2px -9px; } 81% { translate: 2px -3px; }
