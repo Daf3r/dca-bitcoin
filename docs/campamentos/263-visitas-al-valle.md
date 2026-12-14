@@ -33,3 +33,11 @@ La migración 27 añade `pases_valle`, con una fila por administrador. El alta u
 La comprobación recibe la clave solo en la cabecera `X-Visita` y entrega los segundos restantes. Se ignoran las cookies en esa ruta y se conserva la política de no almacenar la respuesta. Anular, desactivar o cambiar la clave de la cuenta invalida la invitación. Volver a activar una cuenta no recupera el pase anterior. La auditoría indica la creación y la anulación, sin revelar ni la huella ni la clave.
 
 Prueba reproducible con `python tests/test_visitas_valle.py`. Incluye dos altas simultáneas, dos personas administradoras, un lector, un navegador sin sesión, una clave caducada, la renovación, la migración desde la versión 26 y el intento de usar el pase como acceso al libro.
+
+## 265 · La postal en Tu cuenta
+
+En **Tu cuenta → El libro → Compartir el valle**, la persona administradora puede crear el enlace de 24 horas. La postal muestra qué comparte y avisa de que cualquiera que reciba el enlace puede reenviarlo. La vigencia se expresa en hora de El Salvador. Solo en esta pantalla y al crearlo se puede copiar o compartir con el menú del teléfono. Si falla el portapapeles, se ofrece seleccionar la dirección. Las áreas de texto temporales se retiran incluso ante una excepción del navegador.
+
+Al volver al menú, cerrar el diálogo o dejar la página se borra la dirección del panel. El servidor conserva el estado para poder anular. Al volver desde otra aplicación se comprueba si alguien ya lo anuló. Tras perder la respuesta de una creación, «Comprobar el enlace» consulta el estado sin intentar crear otro. La anulación requiere confirmación y se refiere únicamente a la invitación que se estaba viendo.
+
+`node tests/visitas_valle.mjs` comprueba los controles a 320 px con letra muy grande, a 390 px y en escritorio. Cubre teclado, axe, copia automática y manual, compartir simulado, lector, cambios en otra pestaña, anulación y respuesta perdida. Todos los datos son ficticios. Nunca se envía un mensaje real.

@@ -5,6 +5,7 @@ import { cambiosPendientes, mostrarCambios } from './cambios.js';
 import { fijarSonido, sonar, sonidoActivo } from './sonido.js';
 import { enTV, entrarTV, fijarTeleDuerme, teleDuermeActiva } from './tv.js';
 import { pintarSesiones } from './sesiones.js';
+import { abrirInvitacion, guardarInvitacion } from './invitar.js';
 import { pintarEnlaces } from './enlaces.js';
 import { pintarWallets } from './wallets.js';
 import { pintarSistema } from './sistema.js';
@@ -57,6 +58,8 @@ function vistaCuenta(cual) {
   $('dc-sistema').hidden = cual !== 'sistema';
   $('dc-sesiones').hidden = cual !== 'sesiones';
   $('dc-enlaces').hidden = cual !== 'enlaces';
+  $('dc-invitar').hidden = cual !== 'invitar';
+  if (cual !== 'invitar') guardarInvitacion();
 }
 /** Cambia de vista dentro de «Tu cuenta» con la transición nativa; `despues` corre cuando la vista ya está a la vista. */
 // (Campamento 62) Al entrar en una vista sin un campo que pida el foco, el foco va a «‹ Tu cuenta» (la fila que se tocó ya no se ve).
@@ -113,6 +116,7 @@ export async function cargarYo() {
     $('dc-datos-btn').hidden = yo.rol !== 'admin';
     $('dc-sistema-btn').hidden = yo.rol !== 'admin';
     $('dc-enlaces-btn').hidden = yo.rol !== 'admin';
+    $('dc-invitar-btn').hidden = yo.rol !== 'admin';
     $('dc-montana').hidden = yo.rol !== 'admin'; // bautizar la montaña: solo quien anota
     $('fc-usuario').value = yo.usuario;
     pintar();
@@ -304,6 +308,7 @@ function textoAuditoria(a) {
     clave_cambiada: `cambió la contraseña de ${d.nombre}`,
     cuenta_creada: `creó la cuenta ${d.nombre} (${d.rol})`,
     cuenta_activada: `activó la cuenta ${d.nombre}`, cuenta_desactivada: `desactivó la cuenta ${d.nombre}`,
+    valle_invitado: 'creó una invitación al paisaje de 24 horas', valle_anulado: 'anuló la invitación al paisaje',
     token_creado: `creó el enlace de solo lectura «${d.nombre}»`, token_revocado: `revocó el enlace de solo lectura «${d.nombre}»`,
     sesion_cerrada: 'cerró una de sus sesiones abiertas',
     tele_codigo: `creó un código para conectar una tele con la cuenta de ${d.usuario}`, tele_entro: 'entró en una tele con un código',
@@ -409,6 +414,7 @@ dCuenta.addEventListener('click', async (e) => {
   else if (accion === 'datos') irA('datos', pintarWallets);
   else if (accion === 'sistema') irA('sistema', pintarSistema);
   else if (accion === 'sesiones') irA('sesiones', pintarSesiones);
+  else if (accion === 'invitar') irA('invitar', abrirInvitacion);
   else if (accion === 'enlaces') irA('enlaces', () => { $('en-nuevo').hidden = true; pintarEnlaces(); });
   else if (accion === 'avisos') irA('avisos', () => { avisosUI.refrescar(); pintarBandeja(); });
   else if (accion === 'salir' || accion === 'salir-todas') {

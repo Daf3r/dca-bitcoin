@@ -9823,6 +9823,53 @@ html[data-discreto] body > :not(#d-privado), html[data-discreto] body > :not(#d-
 }
 
 /* 86 · Ventanas del libro. Las vistas interiores repiten el símbolo del acceso. */
+
+/* 265 · El pase del paisaje. La dirección solo aparece como texto si
+   no se puede usar el portapapeles. */
+.pv-paisaje { display:block; width:100%; height:auto; overflow:hidden; }
+html[data-cielo=noche] .pv-paisaje { --pv-cenit:#101839; --pv-luz:#769baf; }
+html:is([data-cielo=atardecer],[data-cielo=amanecer]) .pv-paisaje { --pv-cenit:#a06887; --pv-luz:#ffc37c; }
+#dc-invitar h2 { text-wrap:balance; }
+#pv-postal { margin:14px auto; border-radius:18px; overflow:hidden; }
+#dc-invitar p { color:var(--txt2); line-height:1.45; font-size:.96rem; text-wrap:pretty; margin:12px 0; }
+#dc-invitar .pv-privacidad { font-size:1.04rem; }
+#dc-invitar strong { color:var(--txt); }
+#dc-invitar .pv-vigencia {
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:6px 12px;
+  border-top:1px solid var(--s3); padding-top:14px; font-size:.88rem; font-variant-numeric:tabular-nums;
+}
+.pv-vigencia span { display:flex; align-items:center; gap:.42rem; color:var(--txt); font-weight:720; }
+.pv-vigencia span::before { content:""; width:.68rem; height:.68rem; border-radius:50%; background:var(--naranja); }
+.pv-botones { display:flex; flex-wrap:wrap; gap:9px; margin-block:14px 0; }
+#dc-invitar button:not(.enlace) {
+  display:flex; align-items:center; justify-content:center; gap:.48em; border-radius:15px; min-height:var(--toque);
+  font-weight:700; font-size:.96rem; padding:10px 12px; border:1px solid var(--campo-filo); background:var(--s2);
+  color:var(--txt); width:100%; line-height:1.3;
+}
+#dc-invitar .pv-botones button:not(.enlace) {
+  width:auto; flex:1 1 max-content; max-width:100%; padding-inline:10px;
+}
+#dc-invitar button.pv-principal:not(.enlace) { background:var(--naranja); color:var(--naranja-osc); border-color:transparent; }
+#dc-invitar #pv-confirmar { border-color:currentColor; color:var(--naranja-txt); }
+#pv-anular { display:flex; align-items:center; margin:7px auto 0; min-height:var(--toque); }
+#pv-manual { display:block; font-size:.9rem; margin:14px 0; }
+#pv-url { display:block; font:400 1rem/1.4 var(--sans); width:100%; padding:10px; border-radius:10px; background:var(--s2); color:var(--txt); border:1px solid var(--campo-filo); }
+#dc-invitar #pv-estado { text-align:center; font-weight:650; margin-bottom:0; }
+#pv-estado:empty { display:none; }
+@media (hover:hover) {
+  #dc-invitar button:not(.enlace):hover { filter:brightness(1.08); border-color:currentColor; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-ligero],[data-reposo],[data-oculta]) {
+    #d-cuenta[open] .pv-estela { animation:pv-aterriza .84s ease-out; }
+    #dc-invitar[data-vigente] .pv-estela { animation:pv-vuela 1.1s ease-in-out; }
+    #d-cuenta[open] .pv-humo { animation:pv-humo 3.2s ease-in-out 2; }
+  }
+}
+@keyframes pv-aterriza { from { transform:translate(-123px,12px); opacity:0; } }
+@keyframes pv-vuela { 43% { transform:translate(90px,-18px); opacity:0; } 44% { transform:translate(-108px,22px); opacity:0; } }
+@keyframes pv-humo { 54% { transform:translate(-6px,-11px); opacity:.22; } }
+
 #d-cuenta > :not(#dc-menu) > h2:has(.dc-trazo) {
   display: flex; align-items: center; gap: 10px; line-height: 1.12; padding-block: 8px; text-wrap: balance;
 }

@@ -13,11 +13,11 @@ export async function copiarTexto(texto) {
     t.value = texto;
     t.readOnly = true;
     t.className = 'copia-tmp';
-    document.body.append(t);
-    t.select();
-    const ok = document.execCommand('copy');
-    t.remove();
-    return ok;
+    (document.querySelector('dialog[open]') || document.body).append(t);
+    try {
+      t.select();
+      return document.execCommand('copy');
+    } finally { t.remove(); }
   } catch {
     return false;
   }
