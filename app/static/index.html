@@ -486,28 +486,36 @@
   </section>
 
   <section class="bm" id="balance-mes" data-p="resumen" aria-labelledby="bm-titulo" hidden>
-    <div class="bm-hoja">
-      <header class="bm-cab">
-        <div><p class="bm-tinta" id="bm-periodo">Cierre del mes</p><h2 id="bm-titulo"></h2></div>
+    <header class="bm-cab">
+      <h2>
+        <button type="button" id="bm-abrir" aria-controls="bm-hoja" aria-expanded="false">
+          <span aria-hidden="true" id="bm-sello"></span>
+          <span class="bm-indice">
+            <span id="bm-titulo"></span>
+            <span class="bm-cifra">Cambio de valor <strong id="bm-valor"></strong></span>
+            <span class="sr" id="bm-accion">Cierre del mes</span>
+          </span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+        </button>
+      </h2>
+      <button type="button" id="bm-calendario" aria-haspopup="dialog" aria-label="Ver calendario del mes">
+        <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/>
+        </svg><span>Calendario</span>
+      </button>
+    </header>
+    <div class="bm-hoja" id="bm-hoja" hidden>
+      <div class="bm-recuerdo">
+        <div>
+          <p class="bm-tinta" id="bm-periodo">Cierre del mes</p>
+          <p id="bm-recuento"></p>
+        </div>
         <div class="bm-meses">
           <button type="button" id="bm-antes" aria-label="Mes anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
           <button type="button" id="bm-despues" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
         </div>
-      </header>
-      <div class="bm-recuerdo">
-        <div>
-          <p class="bm-concepto">Cambio de valor</p>
-          <strong id="bm-valor"></strong>
-          <p id="bm-recuento"></p>
-        </div>
-        <div aria-hidden="true" id="bm-sello"></div>
       </div>
       <div id="bm-cuentas" class="bm-cuentas"></div>
-      <button type="button" id="bm-calendario" class="secundario" aria-haspopup="dialog">
-        <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-          <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/>
-        </svg>Ver calendario
-      </button>
       <div id="bp-plan" hidden>
         <header class="bp-titulo">
           <div><h3>Presupuesto</h3><strong id="bp-total"></strong></div>

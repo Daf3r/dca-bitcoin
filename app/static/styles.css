@@ -12662,18 +12662,56 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { di
 /* 286–288 · Cierre mensual. La misma tinta que el Observatorio. */
 .bm {
   grid-column:1/-1; min-width:0; container-type:inline-size; overflow-wrap:anywhere;
-  border-radius:var(--tarjeta-radio); padding:var(--tarjeta-relleno);
+  border-radius:var(--tarjeta-radio); padding:8px 12px;
   background:radial-gradient(ellipse at top right, color-mix(in srgb,var(--naranja) 8%,transparent),transparent 58%),var(--s1);
   box-shadow:inset 0 1px var(--filo),var(--sombra);
 }
-.bm-hoja { display:grid; gap:12px; }
+/* El sello y la variación son la portada, también al pasar de mes.
+   El calendario tiene su propio acceso con el cierre plegado. */
+.bm-hoja:not([hidden]) { display:grid; gap:12px; padding:10px 3px 5px; }
 .bm-cab,.bm-meses,.bm-recuerdo,.bm-extremos,#bm-calendario { display:flex; align-items:center; gap:8px; }
-.bm-cab,.bm-recuerdo,.bm-extremos { justify-content:space-between; }
+.bm-recuerdo,.bm-extremos { justify-content:space-between; }
 .bm-cab { display:grid; grid-template-columns:minmax(0,1fr) auto; }
-@container(max-width:233px){ .bm-cab { grid-template-columns:1fr; } }
 .bm p,.bm h2 { margin:0; }
-.bm .bm-tinta { text-transform:uppercase; letter-spacing:.08em; font-size:.72rem; font-weight:720; color:var(--naranja-txt); }
-.bm h2 { margin-top:4px; font:620 1.23rem/1.1 var(--serif); }
+.bm .bm-tinta { text-transform:uppercase; letter-spacing:.065em; font-size:.72rem; font-weight:720; color:var(--naranja-txt); }
+#bm-abrir {
+  display:grid; grid-template-columns:auto minmax(0,1fr) 22px; gap:8px;
+  align-items:center; background:none; color:var(--txt); width:100%;
+  padding:0; border:0; border-radius:15px; text-align:left;
+  min-height:var(--toque,48px); overflow-wrap:anywhere;
+}
+#bm-abrir > svg {
+  width:20px; stroke:var(--naranja-txt); fill:none;
+  stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;
+}
+#bm-abrir[aria-expanded=true] > svg { transform:rotate(.5turn); }
+#bm-abrir:is(:hover,:focus-visible) #bm-titulo { color:var(--naranja-txt); }
+.bm-indice { display:grid; gap:2px; align-items:baseline; }
+#bm-titulo { font:620 1.07rem/1.2 var(--serif); }
+.bm-cifra { color:var(--txt2); font:510 .8rem/1.3 var(--sans); }
+.bm-cifra strong { color:var(--txt); font-weight:700; font-variant-numeric:tabular-nums; }
+#bm-sello { width:clamp(38px,16cqi,74px); aspect-ratio:16/13; }
+#bm-valor[data-signo=positivo] { color:var(--sube); }
+#bm-valor[data-signo=negativo] { color:var(--baja); }
+#bm-sello svg { width:100%; display:block; }
+#bm-calendario {
+  justify-content:center; height:var(--toque,48px); min-width:var(--toque,48px);
+  border-radius:16px; border:1px solid var(--s3); color:var(--txt);
+  background:var(--s2); font-weight:650; font-size:.88rem; padding:0 8px;
+}
+#bm-calendario:is(:hover,:focus-visible) { border-color:var(--naranja-txt); }
+@container (max-width:449px) { #bm-calendario span { display:none; } }
+@container (min-width:450px) {
+  #bm-calendario { padding-inline:16px; }
+  #bm-abrir { gap:14px; padding-right:12px; }
+  #bm-titulo { font-size:1.25rem; }
+  .bm-cifra { font-size:.91rem; }
+}
+@container (max-width:288px) {
+  #bm-abrir { grid-template-columns:auto minmax(0,1fr) 15px; gap:5px; }
+  #bm-titulo { font-size:1rem; }
+}
+@container(max-width:233px){ .bm-recuerdo { flex-wrap:wrap; } }
 .bm-meses { gap:5px; }
 .bm-meses button {
   border:1px solid var(--s3); background:var(--s2); color:var(--txt); border-radius:50%;
@@ -12682,15 +12720,11 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { di
 .bm-meses svg { width:20px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:2; }
 .bm-meses [aria-disabled=true] { color:var(--txt3); background:transparent; cursor:default; }
 .bm-meses button:enabled:not([aria-disabled=true]):is(:hover,:active) { border-color:var(--naranja-txt); }
-.bm-recuerdo { gap:3px; min-height:99px; }
-.bm-recuerdo > div:first-child { flex:1; }
-.bm-concepto,#bm-recuento,.bm-cuentas details p { color:var(--txt2); font-size:.88rem; line-height:1.4; }
-#bm-valor,#ob-cuentas > strong {
+#bm-recuento,.bm-cuentas details p { color:var(--txt2); font-size:.88rem; line-height:1.4; }
+#ob-cuentas > strong {
   display:block; line-height:1.12; font-size:clamp(1.54rem,8.8cqi,2.34rem); font-weight:640;
   letter-spacing:-.035em; margin:3px 0 5px; font-variant-numeric:tabular-nums;
 }
-#bm-sello { flex:0 0 min(37%,148px); }
-#bm-sello svg { width:100%; display:block; }
 .bm-cuentas { min-width:0; overflow-wrap:anywhere; }
 .bm-cuentas dl,#ob-hoja .bm-cuentas dl {
   display:grid; gap:2px; grid-template-columns:repeat(2,minmax(0,1fr)); margin:0;
@@ -12708,19 +12742,13 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { di
 .bm-cuentas .bm-huecos,#ob-hoja .bm-huecos { margin-top:9px; font-size:.88rem; color:var(--naranja-txt); }
 .bm-cuentas summary { padding:12px 0; cursor:pointer; font-size:.89rem; width:fit-content; color:var(--txt); }
 .bm-cuentas summary::marker { color:var(--naranja-txt); }
-#bm-calendario { justify-content:center; margin-top:-6px; min-height:48px; }
 @container (min-width:490px) {
   .bm-cuentas dl { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  #bm-calendario { justify-self:start; }
 }
-@container (min-width:600px) {
-  .bm-hoja { grid-template-columns:minmax(0,.85fr) minmax(0,1.2fr); gap:14px 28px; }
-  .bm-cab { grid-column:1/-1; }
-  .bm-recuerdo { grid-row:2/3; align-items:center; }
-  .bm-cuentas { grid-column:2; grid-row:2/4; align-self:center; }
-  .bm-cuentas dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  #bm-calendario { justify-self:stretch; }
-  #bm-valor { font-size:clamp(1.7rem,3.8cqi,2.34rem); }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos] #bm-abrir > svg { transition:transform 220ms ease-out; }
+  html[data-efectos=todos] .bm-hoja:not([hidden]) { animation:bm-hoja .22s ease-out; }
+  @keyframes bm-hoja { from { opacity:0; transform:translateY(-4px); } }
 }
 @media(prefers-reduced-motion:no-preference){
   html[data-efectos=todos] #bm-sello svg { animation:bm-estampa .34s ease-out; }

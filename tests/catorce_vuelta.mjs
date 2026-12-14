@@ -59,6 +59,7 @@ try{
   await abrir();
   await p.click('#pestanas [data-pestana=resumen]');
   await p.locator('#balance-mes').scrollIntoViewIfNeeded();
+  await p.click('#bm-abrir');
   await p.waitForSelector('#bm-cuentas .bm-incompleto');
   assert.match(await p.innerText('#bm-cuentas'),/traslados/i);
   assert.equal(await p.locator('#bm-cuentas dd').count(),0);

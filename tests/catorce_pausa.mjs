@@ -8,6 +8,7 @@ try{
   await p.clock.setFixedTime(new Date(dia+'T18:00:00Z'));
   await abrir();
   await p.locator('#balance-mes').scrollIntoViewIfNeeded();
+  await p.click('#bm-abrir');
   const numero=await p.textContent('#t-cantidad');
   await p.click('#bp-abrir');
   const diaSemana=p.locator('#bp-dia'),semanal=p.locator('#bp-semanal');
@@ -43,6 +44,7 @@ try{
   await p.reload();
   await p.waitForSelector('#toca[data-estado=pausa]');
   await p.locator('#balance-mes').scrollIntoViewIfNeeded();
+  await p.click('#bm-abrir');
   await p.click('#bp-abrir');
   assert.equal(await semanal.inputValue(),'50.00');
   const revision=await p.evaluate(async()=>{

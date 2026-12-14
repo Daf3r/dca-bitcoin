@@ -14,6 +14,14 @@ try {
     await cierre.waitFor();
     await p.waitForFunction(()=>document.querySelector('#bm-valor')?.textContent.includes('$'));
     assert.match(await cierre.innerText(),/Diciembre 2026/);
+    const portada=p.locator('#bm-abrir');
+    assert.ok((await cierre.boundingBox()).height<=110,'el cierre ocupa un renglón de la página antes de entrar');
+    assert.ok(await p.locator('#bm-calendario').isVisible(),'se puede entrar directo al calendario');
+    assert.ok(await p.locator('#bm-cuentas').isHidden());
+    assert.ok(await p.locator('#bm-sello svg').isVisible());
+    await portada.press('Enter');
+    assert.equal(await portada.getAttribute('aria-expanded'),'true');
+    assert.ok(await p.locator('#bm-cuentas').isVisible());
     assert.equal(await p.getAttribute('#bm-despues','aria-disabled'),'true');
     await p.click('#bm-antes');
     await p.waitForFunction(()=>document.getElementById('bm-titulo').textContent==='Noviembre 2026');
@@ -25,6 +33,10 @@ try {
     assert.ok(await cierre.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     await foto('288-'+width);
     await p.click('#bm-despues');
+    await portada.press('Space');
+    assert.equal(await portada.getAttribute('aria-expanded'),'false');
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'bm-abrir');
+    assert.ok(await p.locator('#bm-cuentas').isHidden());
     if(width===390){
       await p.click('#t-recibo');
       await p.waitForSelector('#cp-ref-est:not(:empty)');

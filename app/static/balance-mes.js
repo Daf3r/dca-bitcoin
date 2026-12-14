@@ -105,13 +105,17 @@ function dibujar(anunciar=false){
   $('bm-despues').setAttribute('aria-disabled',String(mes===ultimo));
   $('bm-titulo').textContent=tituloMes(mes);
   $('bm-periodo').textContent=actual?'Hasta el '+fechaLarga(hoy):'Cierre del mes';
-  $('bm-valor').textContent=valor(c.cambio);
+  const cargando=S.histEstado==='cargando'||S.histPendiente;
+  const cifra=c.cambio==null&&cargando?'…':valor(c.cambio);
+  $('bm-valor').textContent=cifra;
+  $('bm-valor').dataset.signo=c.cambio>0?'positivo':c.cambio<0?'negativo':'';
   const hito=c.etapa?' · '+nombreHito(c.etapa)+(c.etapa<1e8?' sats':''):'';
   $('bm-recuento').textContent=(c.compras===1?'1 compra':entero(c.compras)+' compras')+hito;
   if(impreso!==mes){$('bm-sello').innerHTML=estampa(mes);impreso=mes;}
-  pintarCambio($('bm-cuentas'),c,{actual,cargando:S.histEstado==='cargando'||S.histPendiente});
+  pintarCambio($('bm-cuentas'),c,{actual,cargando});
   pintarPlan(mes);
-  if(anunciar)$('bm-anuncio').textContent=tituloMes(mes)+' · Cambio de valor '+valor(c.cambio);
+  $('bm-accion').textContent=$('bp-plan').hidden?'Cierre del mes':'Cierre y presupuesto';
+  if(anunciar)$('bm-anuncio').textContent=tituloMes(mes)+' · Cambio de valor '+cifra;
 }
 
 export function pintarBalance(){
@@ -126,6 +130,15 @@ export function pintarBalance(){
   pendiente=true;
   if(visible)dibujar();
 }
+
+// El sello y el calendario quedan a la vista. Abrir solo lo que se
+// quiere leer. El precio al actualizarse no cambia esta decisión.
+$('bm-abrir').addEventListener('click',()=>{
+  if(pendiente)dibujar();
+  const hoja=$('bm-hoja');
+  hoja.hidden=!hoja.hidden;
+  $('bm-abrir').setAttribute('aria-expanded',String(!hoja.hidden));
+});
 
 function paso(k){
   if(!mes)return;

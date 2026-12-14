@@ -102,6 +102,8 @@ La prueba `catorce_sin_tocar.mjs` admite `SEMANA=toda` para recorrer los 28 cap�
 
 ### Cómo leer el cierre
 
+En Resumen, la estampa de cada mes acompaña al cambio de valor. El botón del calendario lleva directamente a las fechas de ese mes. Al abrir la estampa con un toque, Intro o la barra espaciadora, quedan a la vista los meses anterior y siguiente, el desglose y, en el mes actual, el presupuesto de la cuenta que anota. Al llegar una cotización nueva, la tarjeta mantiene su estado y el foco del lector.
+
 - La tarjeta de Resumen y el Observatorio comparan el valor inicial y final en centavos. El inicio usa el cierre UTC de la víspera. Para hoy se toma solo una cotización vigente. Con saldo cero el valor es cero incluso si falta el precio.
 - Los aportes suman. Las salidas y los gastos restan. Las comisiones de traslado se identifican por la salida asociada y se restan una vez. La columna Precio recoge la variación restante y los redondeos. Si faltan los traslados, se reserva el desglose. Si falta una cotización necesaria, se muestra qué extremo falta.
 - El comprobante compara los sats recibidos con una referencia diaria. La diferencia puede incluir hora, precio de ejecución, redondeo y comisión. No se infiere una tarifa. En la wallet, el saldo escrito se compara con el historial completo y se borra al salir.
