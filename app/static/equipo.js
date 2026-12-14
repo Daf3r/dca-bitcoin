@@ -133,12 +133,20 @@ $('eq-prendas').addEventListener('click',e=>abrirLente(e.currentTarget,{zona:'mo
 $('eq-familia').addEventListener('click',e=>abrirLente(e.currentTarget,{zona:'monte',iniciar:'familia'}));
 $('eq-auto').addEventListener('click',()=>aplicar(null));
 $('eq-cerrar').addEventListener('click',()=>ventana.close());
-ventana.addEventListener('close',()=>{
-  if (ventana.open) return;
+function recogerEquipo(){
+  if (!prueba) return;
   perchas.replaceChildren();
   retrato.replaceChildren();
   dejarCima();
   prueba='';
+}
+// El evento close puede llegar un cuadro después de devolver el foco.
+// Si se vuelve a abrir enseguida, el turno anterior ya quedó recogido.
+ventana.addEventListener('beforetoggle',e=>{
+  if (e.newState==='closed') recogerEquipo();
+});
+ventana.addEventListener('close',()=>{
+  if (!ventana.open) recogerEquipo();
 });
 
 // 256 · La visita empieza desde el vestuario. El dibujo no pesa en
