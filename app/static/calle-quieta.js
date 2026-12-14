@@ -43,6 +43,8 @@ const quietos={
 };
 
 export function describirCalle(programa,plan,escena){
+  if(escena==='pan')return 'Se vuela la gorra de Lino. '+(plan.remate?'El gato se la prueba.':'Alba sale tras los panes.');
+  if(escena==='globo')return 'El globo de pan levanta la canasta. '+(plan.remate?'El gato toma el mando.':'Lino sujeta la cuerda.');
   if(escena==='familia')return actividades.find(a=>a.id===plan.actividad)?.texto;
   if(escena==='cuento')return plan.episodio.texto;
   if(escena==='taller'&&plan.taller){

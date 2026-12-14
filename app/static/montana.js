@@ -823,11 +823,25 @@ export function ponerAnimo(a = animoCalculado) {
     if (v.conCapa) capaVecino(h, v, v.turno);
   }
 }
+// La portada, la visita pública y las postales no consultan precios.
+// Una señal que caduca mientras la pantalla descansa no se reproduce.
+let soplo = 0, vence = 0;
+export function ponerViento(nivel, ts) {
+  const avisa = nivel !== soplo || (nivel && Date.now() >= vence);
+  soplo = nivel;
+  vence = nivel ? ts + 90000 : 0;
+  if (avisa) window.dispatchEvent(new Event('libro:viento'));
+}
+function vientoEnPlaza() {
+  if (!document.getElementById('cotizacion') || !valleSiguePrecio()) return null;
+  return Date.now() < vence ? soplo : 0;
+}
 /** (E) El interruptor de «Tu cuenta» (por aparato). */
 export function fijarValleSiguePrecio(si) {
   sigueEstaVisita = Boolean(si);
   try { if (si) localStorage.removeItem(CLAVE_ANIMO); else localStorage.setItem(CLAVE_ANIMO, '0'); } catch { /* vale esta visita */ }
   ponerAnimo();
+  window.dispatchEvent(new Event('libro:viento'));
 }
 /**
  * (Campamento 49) Lo que va al dibujo grande de cada vecino cuando hay capas: el actor (o su parte quieta, `quedaT`: los postes de la
@@ -992,7 +1006,7 @@ function prepararCalle(host,sit,lug,W,H,vecinos,lago) {
   escenarioCalle=null;
   if(!lug.pino||!lug.kiosko)return;
   const calle={
-    W,H,lago,yg:sit.yg,pasaTren:()=>pasoDelTren(host),presentes:()=>vecinos.lista,u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
+    W,H,lago,yg:sit.yg,viento:vientoEnPlaza,pasaTren:()=>pasoDelTren(host),presentes:()=>vecinos.lista,u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
     iglesia:lug.atrio[3]?.[0],kiosko:lug.kiosko,puertas:(lug.umbrales??[]).map(c=>c.puerta[0]),
     umbrales:lug.umbrales??[],fuente:lug.fuente,escuela:lug.escuela?.lado,portal:lug.nacimiento,
     limites:lug.borde,pino:(lug.pino.x1-lug.pino.x0)/18.8,

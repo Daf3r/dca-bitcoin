@@ -1331,6 +1331,23 @@ export function variacionAyer(historico, vivo, hoyUtc = new Date().toISOString()
   return { pct: (vivo / cierre - 1) * 100, cierre, fecha };
 }
 
+
+/**
+ * Solo el signo y el nivel del viento llegan al pueblo. La misma referencia
+ * de la cabecera, pero aquí se exige el cierre UTC de ayer, sin huecos.
+ * @param {Array<[string,number]>} historico @param {number} precio
+ * @param {number} ts @param {number} [ahora]
+ */
+export function vientoDeHoy(historico, precio, ts, ahora = Date.now()) {
+  if (!Number.isFinite(precio) || precio <= 0 || !Number.isFinite(ts) || ahora - ts >= 90000 || ts > ahora + 5000) return 0;
+  const v = variacionAyer(historico, precio, new Date(ahora).toISOString().slice(0, 10));
+  if (!v || !Number.isFinite(v.cierre) || v.fecha !== new Date(ahora - 864e5).toISOString().slice(0, 10)) return 0;
+  // Comparar enteros relativos para que 90/100 no dé −9.999999999 %.
+  const movimiento = (precio - v.cierre) * 100;
+  if (Math.abs(movimiento) < v.cierre * 5) return 0;
+  return Math.sign(movimiento) * (Math.abs(movimiento) >= v.cierre * 10 ? 2 : 1);
+}
+
 /** Cuántos sats compra un dólar a ese precio. */
 export const satsPorDolar = (precio) => (precio > 0 ? 1e8 / precio : null);
 

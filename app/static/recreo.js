@@ -179,3 +179,28 @@ export function enLaMesa(episodio,base,t){
       x:limitar(x-lado*dx*k,base.iz,base.der),y:y-(grupo&&dx>10?1.25:0)*k};
   });
 }
+
+// 327 · Velocidad y sentido son públicos. La llegada de una cotización
+// no interrumpe una entrega, una misa ni el abrazo de medianoche.
+export function brisa(p,hoy,animo){
+  if(p.tormenta||['posada','tamales','iglesia','doce','regalos','patrias'].includes(p.motivo)||
+     /^(ss-|d-|vi-)/.test(p.turno))return 0;
+  const semana=({fresco:-1,abrigo:-2,aire:1,plaza:2})[animo]??0;
+  return hoy*semana>0&&Math.abs(semana)>Math.abs(hoy)?semana:hoy||semana;
+}
+
+// reloj marca solo segundos a la vista. La pausa se cuenta desde el
+// final y se espera una transición natural para volver a salir.
+export function programarBrisa(reloj,nivel,ahora,cambio){
+  if(!nivel){reloj.acto=null;return null;}
+  if(!reloj.acto&&cambio&&ahora>=(reloj.despues??0)){
+    const duracion=nivel<0?12:14;
+    reloj.acto={duracion,nivel,t:0,inicio:ahora,escena:nivel<0?'pan':'globo'};
+    reloj.despues=ahora+duracion+120;
+  }
+  const a=reloj.acto;
+  if(!a)return null;
+  a.t=ahora-a.inicio;
+  if(a.t>=a.duracion){reloj.acto=null;return null;}
+  return a;
+}
