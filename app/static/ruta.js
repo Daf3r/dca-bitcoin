@@ -1,7 +1,8 @@
 // El mapa solo consulta el libro. Un ensayo vive en el diálogo y se
 // descarta al cerrarlo. Escribir una carta usa el flujo habitual de sellado.
-import { $, R, S, esAdmin } from './estado.js';
-import { avanceEnTexto, distanciaMeta, entero, etapasFuturas, fechaHablada, fechaLarga, haceCuanto, nombreHito, primerasLlegadas, rangoEtapa, simularAportes, usd } from './lib.js';
+import { compararAportes } from './rumbo.js';
+import { $, R, S, esAdmin, rutaCercana } from './estado.js';
+import { avanceEnTexto, distanciaMeta, entero, etapasFuturas, fechaHablada, fechaLarga, haceCuanto, nombreHito, primerasLlegadas, rangoEtapa, usd } from './lib.js';
 import { panoramaRuta } from './arte-ruta.js';
 import { escribirCarta } from './capsulas.js';
 import { dibujarPostal } from './postal-llegada.js';
@@ -9,7 +10,7 @@ import { abrirPelicula, hayPelicula } from './pelicula.js';
 import { abrirCumbres, cerrarCumbres, repintarCumbres } from './cumbres.js';
 
 const ventana = $('d-ruta'), destino = $('ru-destino'), escena = $('ru-paisaje');
-const aporte = $('ru-aporte'), unidad = $('ru-unidad'), cada = $('ru-cada');
+const extra = $('ru-extra'), aporte = $('ru-aporte'), unidad = $('ru-unidad'), cada = $('ru-cada');
 const maximo = 21_000_000 * 1e8;
 const textoMeta = (m) => m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`;
 let simulando = false, objetivos = [], clave = '';
@@ -67,21 +68,51 @@ function ritmo(falta) {
     return;
   }
   const dolares = unidad.value === 'usd';
-  const supuesto = `Primer aporte dentro de un periodo. ${dolares ? 'Precio fijo de BTC y sats redondeados hacia abajo. ' : ''}Sin ventas ni comisiones. La simulación no se guarda.`;
+  const antigua = S.viejo || S.errorPrecio;
+  const base = dolares ? `Precio fijo${antigua ? ' sin actualizar' : ''}, sats redondeados hacia abajo. ` : '';
+  const supuesto=`${base}Primer aporte dentro de un periodo. Sin ventas ni comisiones. No se guarda.`;
+  const x=valorExtra();
+  atajos(x);
   if (dolares && !S.precio) {
-    salida('Dólares sin cotización', 'Para simular sin precio, elige sats.', supuesto);
+    salida('Dólares sin cotización', 'Para simular sin precio, elige sats.', 'La simulación no se guarda.');
     return;
   }
-  const plan = simularAportes(falta, aporte.valueAsNumber, unidad.value, S.precio, cada.value);
+  const datos={importe:aporte.valueAsNumber, unidad:unidad.value, cada:cada.value};
+  const plan = compararAportes(falta,{...datos,adicional:x},S.precio);
   if (!plan) {
-    salida('Elige un aporte', dolares ? 'Usa como máximo dos decimales y el equivalente de al menos un sat.' : 'El aporte debe ser un número entero de sats mayor que cero.', supuesto);
+    const revisarExtra = x!==0 && compararAportes(falta,datos,S.precio);
+    const detalle = dolares ? 'Usa como máximo dos decimales y el equivalente de al menos un sat.' : 'El aporte debe ser un número entero de sats mayor que cero.';
+    salida(revisarExtra ? 'Revisa la extra' : 'Elige un aporte', revisarExtra ? (dolares ? 'Usa un importe positivo con hasta dos decimales o deja el campo vacío.' : 'Usa sats enteros o deja el campo vacío.') : detalle, supuesto);
     return;
   }
-  const cuando = plan.fecha ? `Hacia el ${fechaHablada(plan.fecha)}` : 'Más de cinco años';
-  const veces = plan.n === 1 ? '1 aporte' : `${entero(plan.n)} aportes`;
+  const {n,fecha,aporte:porVez}=plan.conExtra;
+  const cuando = n===0 ? 'La extra de hoy bastaría' : fecha ? `Hacia el ${fechaHablada(fecha)}` : 'Más de cinco años';
+  const veces = n===1 ? '1 aporte' : `${entero(n)} aportes`;
   const frecuencia = { 'dos-semanas': 'cada 14 días', mes: 'al mes', semana: 'por semana' }[cada.value];
-  salida(cuando, `${entero(plan.aporte)} sats ${frecuencia} · ${veces} en total.`, supuesto);
+  const habitual=`${entero(porVez)} sats ${frecuencia}`;
+  const razon = !plan.extra ? `${habitual} · ${veces} en total.`
+    : n===0 ? `${entero(plan.extra)} sats en un solo aporte.`
+    : `${entero(plan.extra)} sats hoy y ${veces} de ${habitual}.`;
+  salida(cuando,razon,supuesto);
 }
+
+const valorExtra=()=>extra.value==='' && !extra.validity.badInput ? 0 : extra.valueAsNumber;
+function atajos(x) {
+  const usdActiva=unidad.value==='usd';
+  const monto=aporte.valueAsNumber;
+  const paso = usdActiva ? 100 : 1;
+  const valido=Number.isFinite(monto) && monto>0 && aporte.validity.valid;
+  for (const [i,id] of ['ru-sin-extra','ru-igual','ru-doble'].entries()) {
+    const boton=$(id);
+    const valor=i===0 ? 0 : Math.round(monto*paso)*i/paso;
+    boton.disabled=!!i && (!valido || !Number.isSafeInteger(Math.round(valor*paso)));
+    const texto=boton.disabled ? '' : usdActiva ? usd(valor).replace(/\.00$/,'') : `${entero(valor)} sats`;
+    boton.setAttribute('aria-pressed',String(!boton.disabled && valor===x));
+    if (i) boton.textContent=boton.disabled ? (i===1 ? 'Igual' : 'Doble') : texto;
+    boton.value=boton.disabled ? '' : String(valor);
+  }
+}
+
 
 export function actualizarRuta() {
   if (!ventana.open) return;
@@ -109,6 +140,7 @@ export function actualizarRuta() {
 
 function modo(simular) {
   simulando = simular;
+  $('ru-plan').toggleAttribute('data-simula',simular);
   $('ru-ajustes').hidden = !simular;
   $('ru-probar').setAttribute('aria-pressed', String(simular));
   $('ru-real').setAttribute('aria-pressed', String(!simular));
@@ -117,18 +149,20 @@ function modo(simular) {
 
 function prepararAporte() {
   const dolares = unidad.value === 'usd';
-  aporte.min = aporte.step = dolares ? '0.01' : '1';
-  aporte.inputMode = dolares ? 'decimal' : 'numeric';
-  aporte.value = '';
+  extra.step = aporte.min = aporte.step = dolares ? '0.01' : '1';
+  extra.inputMode = aporte.inputMode = dolares ? 'decimal' : 'numeric';
+  extra.value = aporte.value = '';
   aporte.placeholder = dolares ? '0.00' : '0';
 }
 
 export function abrirRuta(meta = null) {
   desdeHito = meta == null ? '' : String(meta);
-  unidad.value = 'sats';
-  cada.value = 'mes';
+  const {ritmo}=rutaCercana();
+  const enDolares=ritmo?.aporteUSD>0 && S.precio && !S.viejo && !S.errorPrecio;
+  unidad.value=enDolares ? 'usd' : 'sats';
+  cada.value=ritmo?.frecuencia ?? 'semana';
   prepararAporte();
-  if (R.satsMes) aporte.value = String(Math.max(1, Math.round(R.satsMes)));
+  if (ritmo) aporte.value=String(enDolares ? ritmo.aporteUSD : ritmo.aporteSats);
   ventana.showModal();
   modo(false);
   if (objetivos.includes(meta)) {
@@ -149,8 +183,9 @@ ventana.addEventListener('close', () => {
   destino.replaceChildren();
   objetivos = [];
   clave = '';
-  aporte.value = '';
-  for (const id of ['ru-llegada', 'ru-razon', 'ru-precio', 'ru-saldo', 'ru-pct', 'ru-cantidad', 'ru-btc', 'ru-usd']) $(id).textContent = '';
+  aporte.value = extra.value = '';
+  atajos(0);
+  for (const id of ['ru-supuesto','ru-llegada', 'ru-razon', 'ru-precio', 'ru-saldo', 'ru-pct', 'ru-cantidad', 'ru-btc', 'ru-usd']) $(id).textContent = '';
 });
 destino.addEventListener('change', actualizarRuta);
 for (const [id, paso] of [['ru-prev', -1], ['ru-sig', 1]]) {
@@ -161,11 +196,25 @@ for (const [id, paso] of [['ru-prev', -1], ['ru-sig', 1]]) {
   });
 }
 $('ru-real').addEventListener('click', () => modo(false));
-$('ru-probar').addEventListener('click', () => modo(true));
+$('ru-probar').addEventListener('click', () => {
+  modo(true);
+  // Acercar el resultado sin perder el selector de modo ni desplazar la página.
+  const vista=contenido.getBoundingClientRect();
+  const inicio=$('ru-modos').getBoundingClientRect().top-vista.top-8;
+  const fin=$('ru-supuesto').getBoundingClientRect().bottom-vista.bottom+8;
+  contenido.scrollTop+=Math.max(0,Math.min(inicio,fin));
+});
 const recalcular = () => ritmo(Math.max(0, Number(destino.value) - R.sats));
 unidad.addEventListener('change', () => { prepararAporte(); recalcular(); });
 cada.addEventListener('change', recalcular);
 aporte.addEventListener('input', recalcular);
+extra.addEventListener('input', recalcular);
+$('ru-atajos').addEventListener('click',e=>{
+  const boton=e.target.closest('button');
+  if(!boton || boton.disabled) return;
+  extra.value=boton.id==='ru-sin-extra' ? '' : boton.value;
+  recalcular();
+});
 $('ru-carta').addEventListener('click', () => {
   if (esAdmin() && Number(destino.value) > R.sats) escribirCarta(Number(destino.value));
 });

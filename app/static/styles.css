@@ -8110,11 +8110,27 @@ html[data-tema="oscuro"] #an-menu button[aria-selected="true"] svg, html:not([da
 }
 #ru-modos button[aria-pressed="true"] { background: #205956; color: #fffde8; }
 html:not([data-tema="claro"]) #ru-modos button[aria-pressed="true"] { color: #17302b; background: #a5e2c6; }
-#ru-ajustes { display: grid; grid-template-columns: 1.5fr .8fr 1.25fr; gap: 10px; margin-top: 15px; }
-#ru-ajustes label { min-width: 0; display: block; color: var(--txt2); font-size: .9rem; font-weight: 580; }
+#ru-ajustes { display: grid; align-items: end; grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1.15fr) minmax(0,1.1fr); gap: 10px; margin-top: 15px; }
+#ru-ajustes label { min-width: 0; display: block; color: var(--txt2); font-size: .9rem; font-weight: 580; overflow-wrap: anywhere; }
 #ru-ajustes :is(input,select) {
   min-width: 0; width: 100%; margin-top: 6px; min-height: 46px; background: var(--s1); border: 1px solid var(--txt3);
   padding: 8px 9px; color: var(--txt); border-radius: 12px; font-size: 1rem; font-weight: 550;
+}
+#ru-ajustes input { font-variant-numeric: tabular-nums; appearance: textfield; }
+#ru-ajustes input::-webkit-inner-spin-button { appearance: none; }
+#ru-atajos { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#ru-atajos span { font-size: .83rem; color: var(--txt2); margin-right: auto; }
+#ru-atajos button {
+  max-width: 100%; min-width: 0; min-height: 44px; border-radius: 24px; padding: 6px 13px; color: var(--txt);
+  background: var(--s2); border: 1px solid transparent; font: 670 .9rem/1.26 var(--sans); overflow-wrap: anywhere;
+}
+#ru-atajos button:disabled { opacity: .6; }
+#ru-atajos button[aria-pressed="true"] { border-color: currentColor; color: var(--naranja-txt); background: var(--s1); }
+@media (max-width: 645px) {
+  #ru-ajustes { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  #ru-ajustes select { padding-inline: 5px; }
+  #ru-atajos span { width: 100%; }
+  #ru-atajos button { flex: auto; padding-inline: 8px; }
 }
 #ru-estimacion { margin: 18px 0 9px; padding-left: 14px; border-left: 3px solid var(--naranja); }
 #ru-llegada { font: 595 1.24rem/1.25 var(--serif); }
@@ -8124,8 +8140,6 @@ html:not([data-tema="claro"]) #ru-modos button[aria-pressed="true"] { color: #17
 }
 @media (max-width: 560px) {
   #d-ruta { width: 100%; max-width: 100%; max-height: 96dvh; }
-  #ru-ajustes { grid-template-columns: minmax(0, 1fr) minmax(6rem, .75fr); }
-  #ru-ajustes label:last-child { grid-column: 1/-1; }
   #ru-destino { font-size: clamp(1.12rem, 5.5vw, 1.56rem); }
   #ru-cantidad { font-size: 1.36rem; }
   .ru-avance { font-size: .85rem; padding: 10px; }

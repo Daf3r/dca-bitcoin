@@ -1,7 +1,7 @@
 // 258 · Las banderas de la montaña y las primeras llegadas del libro son
 // permanentes. Entre ellas caben paradas cortas que dependen de las compras.
 // Solo se lee el libro ya ordenado. Nada de cotizaciones, red o almacenamiento.
-import { etapasHasta, hoyISO, semana } from './lib.js';
+import { etapasHasta, hoyISO, semana, simularAportes } from './lib.js';
 
 export const TOPE_SATS = 21_000_000 * 1e8;
 // La misma escala del libro en una tabla acotada. No recorrer todas
@@ -183,4 +183,20 @@ export function rumboDelLibro(libro,hoy=hoyISO()) {
   }
   if (!huboRitmo) paradas=primeras(libro.sats);
   return { ...lectura,paradas,ultima };
+}
+
+// 259 · El simulado no se mezcla con el recorrido real. El aporte único
+// ocurre hoy. El primero de los periódicos ocurre al final del periodo.
+// Se redondea cada compra a sats enteros por separado.
+export function compararAportes(falta,{importe,unidad,cada,adicional=0},precio,hoy=hoyISO()) {
+  if (falta>TOPE_SATS || !Number.isFinite(adicional) || adicional<0) return null;
+  const simular = (faltan,monto) => simularAportes(faltan,monto,unidad,precio,cada,hoy);
+  const habitual=simular(falta,importe);
+  if (!habitual || habitual.aporte>TOPE_SATS) return null;
+  const extra=adicional===0 ? 0 : simular(0,adicional)?.aporte;
+  if (extra==null || extra>TOPE_SATS) return null;
+  const resta=Math.max(0,falta-extra);
+  const conExtra=extra ? simular(resta,importe) : habitual;
+  if (!conExtra) return null;
+  return {habitual,extra,resta,conExtra,ahorra:habitual.n-conExtra.n};
 }

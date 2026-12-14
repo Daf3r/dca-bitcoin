@@ -19,3 +19,12 @@ El cálculo es una orientación en sats. La cotización de mañana, los gastos y
 - `node tests/rumbo_del_libro.mjs` cubre compras divididas, semanas sin actividad, frecuencias, extras, cambios de presupuesto, salida y regreso, saldos en ambos extremos, recálculo y 220 operaciones reproducibles. La prueba usa datos ficticios.
 - La ruta se comparte entre las vistas del libro. La caché se invalida al cambiar fecha, sats, importe, tipo u origen habitual de una fila y al cambiar de día. Un nuevo precio no obliga a reconstruir el recorrido.
 - Las reglas se comprueban en las pruebas de cálculos y de tipos en GitHub. Las cartas, avisos y la cronología de hitos permanentes conservan su propio calendario.
+
+## 259 · Una extra, una vez
+
+El simulador propone el importe habitual de una semana activa y la frecuencia del libro. Con precio de BTC vigente comienza en dólares si se conoce ese importe. Si el precio falta o está atrasado, propone sats. Sin suficientes compras, deja el importe libre. La extra empieza en cero. Puede escribirse cualquier importe válido, usar el mismo del aporte o el doble. Al cambiar de unidad se vacían ambos campos.
+
+- El ensayo suma la extra una sola vez hoy y sitúa el primer aporte regular al final del periodo elegido. En dólares mantiene la cotización indicada, avisa si quedó desactualizada y trunca cada operación por separado a sats enteros. No presupone comisiones ni ventas futuras.
+- El resultado muestra si la extra cubriría la distancia por sí sola. Un plazo de más de cinco años se presenta sin una fecha precisa. No se compra, guarda ni programa nada al simular.
+- Prueba ficticia con 2,972,307 sats y BTC fijo en $65,000. Para llegar a 3.5 millones hacen falta siete aportes semanales de $50. Si se ensaya una extra de $100 hoy, quedarían cinco. El cálculo en sats funciona con el precio ausente.
+- `node tests/paradas_del_valle.mjs` comprueba la lectura y la administración a 320, 390 y 1,360 px, cierre y reapertura, controles de teclado, contraste y anchos del diálogo, cambios de precio y ausencia de escrituras.

@@ -151,3 +151,39 @@ const valida = (r,saldo)=>{
   assert.equal(rutaCercana().paradas.length,0);
 }
 console.log('OK · ruta cercana, neto semanal, cruces, pausas, cumbres y límites');
+
+// 259 · Una sola extra hoy, seguida de aportes al cierre de cada periodo.
+{
+  const { compararAportes }=await import('../app/static/rumbo.js');
+  const probar=(falta,adicional,importe=50,precio=65000,unidad='usd',cada='semana',hoy='2028-01-31')=>
+    compararAportes(falta,{importe,unidad,cada,adicional},precio,hoy);
+  const a=probar(250000,100);
+  assert.deepEqual(a.habitual,{aporte:76923,n:4,fecha:'2028-02-28'});
+  assert.deepEqual(a.conExtra,{aporte:76923,n:2,fecha:'2028-02-14'});
+  assert.equal(a.extra,153846);
+  assert.equal(a.resta,96154);
+  assert.equal(a.ahorra,2);
+  const b=probar(153846,100);
+  assert.equal(b.resta,0);
+  assert.equal(b.conExtra.fecha,'2028-01-31');
+  assert.equal(b.conExtra.n,0);
+  assert.equal(probar(153847,100).conExtra.n,1,'No se redondea hacia abajo el último aporte');
+  assert.deepEqual(probar(200000,0).habitual,probar(200000,0).conExtra);
+  assert.deepEqual(probar(200000,200000,100000,null,'sats','mes').habitual,{aporte:100000,n:2,fecha:'2028-03-31'});
+  assert.equal(probar(150001,50001,100000,null,'sats','mes').conExtra.fecha,'2028-02-29');
+  assert.equal(probar(150001,50001,100000,null,'sats','dos-semanas').conExtra.fecha,'2028-02-14');
+  assert.equal(probar(300000,100000,1,null,'sats').conExtra.fecha,null);
+  assert.equal(probar(999999,0,0.01,1000000).habitual.aporte,1);
+  assert.equal(probar(333333,100,50,30000).extra,333333,'Cada aporte en USD trunca su propia fracción de sat');
+  for(const valor of [-1,.001,Number.NaN,Infinity,1e22])assert.equal(probar(300000,valor),null);
+  for(const valor of [null,0,-1,Number.NaN,Infinity])assert.equal(probar(300000,50,30,valor),null);
+  assert.equal(probar(100,0,0),null);
+  assert.equal(probar(101,5.5,10,null,'sats'),null);
+  assert.equal(probar(101,0,10.1,null,'sats'),null);
+  assert.equal(probar(10,0.01,10,2000000),null);
+  assert.equal(probar(10,0,10,30000,'btc'),null);
+  assert.equal(probar(10,0,10,30000,'usd','hora'),null);
+  assert.equal(probar(-10,0),null);
+  assert.equal(probar(100,21e14+1,1,null,'sats'),null);
+}
+console.log('OK · simulador con una sola compra adicional y plazos independientes');

@@ -1879,7 +1879,7 @@
       <button type="button" id="ru-probar" aria-pressed="false">Simular aportes</button>
     </div>
     <div id="ru-ajustes" hidden>
-      <label for="ru-aporte">Aporte
+      <label for="ru-aporte">Aporte habitual
         <input type="number" inputmode="numeric" min="1" step="1" id="ru-aporte" autocomplete="off">
       </label>
       <label for="ru-unidad">Unidad
@@ -1888,6 +1888,15 @@
       <label for="ru-cada">Frecuencia
         <select id="ru-cada"><option value="mes">Mensual</option><option value="semana">Semanal</option><option value="dos-semanas">Cada 14 días</option></select>
       </label>
+      <label for="ru-extra">Extra de hoy
+        <input type="number" inputmode="numeric" min="0" step="1" id="ru-extra" autocomplete="off" placeholder="0" aria-describedby="ru-extra-nota">
+      </label>
+      <div id="ru-atajos" role="group" aria-labelledby="ru-extra-nota">
+        <span id="ru-extra-nota">Una sola vez</span>
+        <button type="button" id="ru-sin-extra" aria-pressed="true">Sin extra</button>
+        <button type="button" id="ru-igual" aria-pressed="false">Igual</button>
+        <button type="button" id="ru-doble" aria-pressed="false">Doble</button>
+      </div>
     </div>
     <div id="ru-estimacion" role="status" aria-atomic="true">
       <strong id="ru-llegada"></strong><p id="ru-razon"></p>

@@ -11947,6 +11947,7 @@ try {
       ok(await p.isVisible('#d-ruta') && await p.evaluate(() => document.activeElement?.id === 'ru-carta'), '83 · cancelar la carta vuelve al mapa');
       await p.selectOption('#ru-destino', '750000');
       await p.click('#ru-probar');
+      await p.selectOption('#ru-unidad', 'sats');
       await p.fill('#ru-aporte', '100000');
       await p.selectOption('#ru-cada', 'dos-semanas');
       eq(await p.textContent('#ru-razon'), '100,000 sats cada 14 días · 3 aportes en total.', '83 · no redondea hacia abajo el último aporte');

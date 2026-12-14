@@ -185,6 +185,7 @@ jobs:
           node tests/novena_sala.mjs
           node tests/novena_cielo.mjs
           node tests/novena_metas.mjs
+          node tests/paradas_del_valle.mjs
           node tests/novena_colecciones.mjs
           node tests/novena_postales.mjs
       - name: Novena expedición · Archivo, pasaporte e impresión
