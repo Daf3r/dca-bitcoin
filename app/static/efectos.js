@@ -102,6 +102,25 @@
   alVisibilidad();
   document.addEventListener('DOMContentLoaded', () => {
     const escena = document.querySelector('.escena');
+    // Solo los cambios de hojas pueden cubrir o destapar otra ilustración.
+    // Los cambios de texto, dibujos y animaciones del libro no intervienen.
+    if (document.getElementById('dh-postal')) {
+      const pausarTapados=()=>{
+        const tapa=(id,selector)=>document.getElementById(id)?.toggleAttribute('data-tras-dialogo',!!document.querySelector(selector));
+        tapa('dh-postal','body > dialog[open]');
+        tapa('m-laguna','#d-fauna[open]');
+        tapa('pu-paisaje','#d-fauna[open],#d-tiempo[open],#d-almanaque[open]');
+        tapa('dv-taller','#proyeccion[open]');
+      };
+      new MutationObserver(cambios=>{
+        if(cambios.some(c=>c.target.localName==='dialog'))pausarTapados();
+      }).observe(document.body,{attributeFilter:['open'],subtree:true});
+      // La proyección y el paseo crean y quitan su propio dialog.
+      new MutationObserver(cambios=>{
+        if(cambios.some(c=>[...c.addedNodes,...c.removedNodes].some(e=>e.localName==='dialog')))pausarTapados();
+      }).observe(document.body,{childList:true});
+      pausarTapados();
+    }
     if (!escena || !('IntersectionObserver' in window)) return;
     // 145 · En el dock, subirAlInicio deja 56 px del valle bajo la
     // minicabecera opaca. Usar el mismo margen que scroll-padding-top

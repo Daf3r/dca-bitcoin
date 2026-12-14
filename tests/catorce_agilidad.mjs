@@ -60,6 +60,29 @@ try {
     return {lecturas,giros,texto,estable:titulo.firstChild===anterior};
   });
   assert.deepEqual(estado,{lecturas:0,giros:2,texto:'89',estable:true});
+  const pausas=await p.evaluate(async()=>{
+    const ver=async()=>{
+      await Promise.resolve();
+      return ['dh-postal','m-laguna','pu-paisaje'].map(id=>
+        getComputedStyle(document.getElementById(id)).getPropertyValue('--bajo-dialogo').trim()==='paused');
+    };
+    // Una hoja que se crea al entrar y otra fija que cubre dos escenas.
+    const d=document.createElement('dialog'),estatico=document.getElementById('d-fauna');
+    document.body.append(d);
+    d.show();
+    const a=await ver();
+    estatico.show();
+    const b=await ver();
+    estatico.close();
+    const c=await ver();
+    d.remove();
+    return [a,b,c,await ver()];
+  });
+  assert.deepEqual(pausas,[[true,false,false],[true,true,true],[true,false,false],[false,false,false]]);
+  const {readFile}=await import('node:fs/promises');
+  const css=await readFile(new URL('../app/static/styles.css',import.meta.url),'utf8');
+  assert.ok(!/body:has\(> dialog\[open\]\)|\.escena:has\(#m-yo\.anda\)/.test(css),
+    'un paso del escalador no invalida la búsqueda de diálogos en todo el libro');
   await cerrar();
   console.log('305 · Odómetro sin forzar medidas y consulta sin rehacer la portada');
 } finally {await b.close();s.parar();}

@@ -1733,6 +1733,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   } else describir(sats, etapa);
   if (tocable && !pelicula && !ambiente) {
     const boton=host.parentElement?.querySelector('#m-parada');
+    boton?.removeAttribute('data-subiendo');
     if (boton && parada) {
       const l = enAltura(altitud(parada.datos.m,esc));
       parada.dibujar(boton,parada.datos,{
@@ -3077,6 +3078,8 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
   const l0 = estela ? enAltura(a0) : 0;
   if (estela) estela.classList.add('viva');
   const yo = host.querySelector('#m-yo');
+  const poste=host.parentElement?.querySelector('#m-parada');
+  poste?.setAttribute('data-subiendo','');
   yo.classList.add('anda'); // (31) el osito anda mientras sube; al llegar, quieto
   yo.classList.toggle('sola', sola);
   // (Campamento 48, idea 41) Andando por su cuenta (al abrir), se para un instante en cada campamento que cruza, como para mirar el
@@ -3110,6 +3113,7 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
     if (k < 1) requestAnimationFrame(paso);
     else {
       yo.classList.remove('anda', 'sola', 'para');
+      poste?.removeAttribute('data-subiendo');
       if (festejo) llegar(festejo, p, hasta);
       else if (sola && hasta>desde) saludarGuia(host.querySelector('#m-osos.osos'));
     }

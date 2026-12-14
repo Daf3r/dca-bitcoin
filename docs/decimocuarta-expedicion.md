@@ -12,7 +12,7 @@ El paisaje tiene su propio calendario de El Salvador. Una visita puede disfrutar
 | --- | --- |
 | 305 | Saldo y escena. Medir la entrada antes y después, separar trabajo costoso, evitar cálculos y dibujos repetidos. |
 | 306 | En pantallas lentas, adaptar el coste de animar y conservar los personajes y sus rutinas. El trabajo fuera de vista se detiene. |
-| 317 | Dar sitio propio al cierre de la semana, quitar ilustraciones de otras secciones del camino crítico y aprovechar las medidas del navegador. Volver a comprobar la apertura con el pueblo integrado. |
+| 317 | Dar sitio propio al cierre de la semana, quitar ilustraciones de otras secciones del camino crítico y aprovechar las medidas del navegador. Limitar la pausa al dibujo cubierto por un diálogo y el cambio del cartel al principio y al final de la subida. Volver a comprobar la apertura con el pueblo integrado. |
 | 307 | Los recursos gráficos se comparten. Entrar y salir muchas veces de la tele, el pueblo y los paseos libera animaciones, referencias y sonidos. |
 
 ## 2. Una cámara en el pueblo

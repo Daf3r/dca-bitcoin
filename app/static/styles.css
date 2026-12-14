@@ -2229,7 +2229,7 @@ html:not([data-efectos="ninguno"]) .pino-nuevo { transform-box: fill-box; transf
 @media(hover:hover) { #m-parada:hover b { background:#174f50; } }
 @media(prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-ligero],[data-reposo],[data-escena-fuera]) #m-parada:focus-visible svg { animation:pa-entrada .5s ease-in-out; }
-  .escena:has(#m-yo.anda) #m-parada:not(:focus-visible) { opacity:0; pointer-events:none; }
+  #m-parada[data-subiendo]:not(:focus-visible) { opacity:0; pointer-events:none; }
 }
 @keyframes pa-entrada { 50% {transform:translateY(-3px)} }
 html[data-tv] #m-parada { display:none; }
@@ -8033,13 +8033,9 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
 :is(#d-anuario, #d-cronista, #d-medalla, #d-carta)::backdrop {
   backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2);
 }
-/* Con :has() en body y un * al final, insertar una sola figura podía
-   recalcular los estilos de todo el libro. La pausa se hereda únicamente
-   desde la escena cubierta. :where mantiene la prioridad de las demás pausas. */
-body:has(> dialog[open]) .dh-postal,
-body:has(#d-fauna[open]) #m-laguna,
-body:has(:is(#d-fauna, #d-tiempo, #d-almanaque)[open]) #pu-paisaje,
-body:has(#proyeccion[open]) #dv-taller { --bajo-dialogo: paused; }
+/* La pausa se hereda de la ilustración cubierta. efectos.js la cambia
+   cuando se abre o se retira una hoja, sin recorrer el libro en cada paso. */
+[data-tras-dialogo] { --bajo-dialogo: paused; }
 :where(.dh-postal, #m-laguna, #pu-paisaje, #dv-taller) * {
   animation-play-state: var(--bajo-dialogo, running) !important;
 }
@@ -11904,7 +11900,7 @@ html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { d
   #d-retrato .retratos-pie { margin-top:8px; }
   #retratos-incursion { width:100%; }
 }
-.escena:has(#montana[data-incursion]) {
+.escena[data-cielo-incursion] {
   --c0:#060d26; --c1:#112847; --c2:#285771; --c3:#488e92; --c4:#ecc981;
   --cielo-txt:#fff9e9; --cielo-txt2:#e5f5ff; --cielo-marca:#ffc167; --cielo-sombra:#031426;
 }
