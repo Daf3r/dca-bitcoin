@@ -1,11 +1,11 @@
 // La cubierta y el cambio de unidad deben funcionar desde la primera cifra.
 import './privacidad.js';
-import { resumen, nombreHito, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, haceCuanto, hoyISO, hora, pct, serieValor, usd, usd0, usdSigno, usdSignoCorto, variacionAyer } from './lib.js';
+import { resumen, textoMeta, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, haceCuanto, hoyISO, hora, pct, serieValor, usd, usd0, usdSigno, usdSignoCorto, variacionAyer } from './lib.js';
 import { avisar } from './avisar.js';
 import { ico } from './iconos.js';
 import { dual, miniLinea } from './cifras.js';
 import { pintarOdometro } from './odometro.js';
-import { $, R, S, esAdmin, fijarR, quienAnota, vozLibro } from './estado.js';
+import { $, R, S, esAdmin, fijarR, quienAnota, vozLibro, rutaCercana } from './estado.js';
 import { primerasLecturas } from './apertura.js';
 
 /**
@@ -256,7 +256,9 @@ function pintarProx() {
     el.textContent = R.n ? `Lo anota ${quienAnota() ?? 'quien lleva el libro'}` : '';
     return;
   }
-  const faltan = R.etapa - R.sats;
+  const parada=rutaCercana().paradas[0];
+  const hasta=parada?.m ?? R.etapa, desde=parada?.desde ?? R.etapaPrev;
+  const faltan=hasta-R.sats;
   if (!esAdmin() || !R.nCompras || !(faltan > 0)) { el.textContent = ''; return; }
   let boton = el.querySelector('button');
   if (!boton) {
@@ -264,15 +266,16 @@ function pintarProx() {
     boton.type = 'button';
     boton.setAttribute('aria-controls','t-progreso');
     boton.addEventListener('click', () => {
+      if (rutaCercana().paradas.length && !$('tramo').hasAttribute('data-paradas')) $('t-intercambiar').click();
       $('t-progreso').open = true;
       $('t-ritmo').focus({preventScroll:true});
       $('tramo').scrollIntoView({block:'center',behavior:'instant'});
     });
     el.replaceChildren(boton);
   }
-  const txt = `${faltan === 1 ? 'Falta' : 'Faltan'} ${entero(faltan)} ${faltan === 1 ? 'sat' : 'sats'} para ${nombreHito(R.etapa)}`;
+  const txt = `${faltan === 1 ? 'Falta' : 'Faltan'} ${entero(faltan)} ${faltan === 1 ? 'sat' : 'sats'} para ${textoMeta(hasta,false)}`;
   if (boton.textContent !== txt) boton.textContent = txt;
-  const tramo = (R.sats - R.etapaPrev) / (R.etapa - R.etapaPrev);
+  const tramo = (R.sats-desde)/(hasta-desde);
   boton.style.setProperty('--tramo', String(Math.max(0, Math.min(1, tramo))));
 }
 

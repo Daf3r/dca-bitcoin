@@ -1,5 +1,5 @@
 import { leerCuenta } from './apertura.js';
-import { cumpleHoy, entero, fechaLarga, haceRato, nombreHito, nombreWallet, primeraCompra, saludoTalDia, talDiaComoHoy, textoCumple, usd, usd0 } from './lib.js';
+import { cumpleHoy, entero, fechaLarga, haceRato, nombreHito, nombreWallet, primeraCompra, saludoTalDia, talDiaComoHoy, textoCumple, textoMeta, usd, usd0 } from './lib.js';
 import { montarAvisos } from './avisos.js';
 import { cambiosPendientes, mostrarCambios } from './cambios.js';
 import { fijarSonido, sonar, sonidoActivo } from './sonido.js';
@@ -277,7 +277,7 @@ function textoAuditoria(a) {
   const d = a.despues || a.antes || {};
   // Mensajes y cartas (campamento 15A): se arman aparte porque el diccionario de abajo evalúa todas sus líneas con cada fila.
   if (a.accion === 'mensaje_bandera') return a.despues ? `dejó un mensaje en el campamento ${nombreHito(a.entidad_id)}` : `quitó el mensaje del campamento ${nombreHito(a.entidad_id)}`;
-  if (a.accion === 'capsula_sellada') return `selló una carta para ${d.abre_fecha ? `el ${fechaLarga(d.abre_fecha)}` : `cuando llegue a ${nombreHito(d.abre_sats)}`}`;
+  if (a.accion === 'capsula_sellada') return `selló una carta para ${d.abre_fecha ? `el ${fechaLarga(d.abre_fecha)}` : `cuando llegue a ${textoMeta(d.abre_sats)}`}`;
   if (a.accion === 'capsula_anulada') return 'anuló una carta aún sellada';
   // El libro de cumbre (campamento 19)
   if (a.accion === 'firma') return a.antes ? `cambió su firma en el campamento ${nombreHito(a.entidad_id)}: «${a.despues?.texto ?? ''}»` : `firmó el libro de cumbre del campamento ${nombreHito(a.entidad_id)}: «${a.despues?.texto ?? ''}»`;

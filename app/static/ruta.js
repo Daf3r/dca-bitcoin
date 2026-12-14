@@ -1,7 +1,9 @@
 // El mapa solo consulta el libro. Un ensayo vive en el diálogo y se
 // descarta al cerrarlo. Escribir una carta usa el flujo habitual de sellado.
-import { $, R, S, esAdmin } from './estado.js';
-import { avanceEnTexto, distanciaMeta, entero, etapasFuturas, fechaHablada, fechaLarga, haceCuanto, nombreHito, primerasLlegadas, rangoEtapa, simularAportes, usd } from './lib.js';
+import { compararAportes, lugares, plazoCercano } from './rumbo.js';
+import { $, R, S, esAdmin, rutaCercana } from './estado.js';
+import { avanceEnTexto, distanciaMeta, entero, etapasFuturas, fechaHablada, fechaLarga, haceCuanto, primerasLlegadas, rangoEtapa, textoMeta, usd } from './lib.js';
+import { lugarDeParada, postalParada } from './arte-paradas.js';
 import { panoramaRuta } from './arte-ruta.js';
 import { escribirCarta } from './capsulas.js';
 import { dibujarPostal } from './postal-llegada.js';
@@ -9,11 +11,11 @@ import { abrirPelicula, hayPelicula } from './pelicula.js';
 import { abrirCumbres, cerrarCumbres, repintarCumbres } from './cumbres.js';
 
 const ventana = $('d-ruta'), destino = $('ru-destino'), escena = $('ru-paisaje');
-const aporte = $('ru-aporte'), unidad = $('ru-unidad'), cada = $('ru-cada');
+const extra = $('ru-extra'), aporte = $('ru-aporte'), unidad = $('ru-unidad'), cada = $('ru-cada');
 const maximo = 21_000_000 * 1e8;
-const textoMeta = (m) => m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`;
 let simulando = false, objetivos = [], clave = '';
 let personalizada = null;
+let hitos = [], visitas = [], enLugares=false;
 let jornadas = [], indice = 0, registro = '', movimientos = null;
 const enVista = new IntersectionObserver(([e]) => {
   escena.toggleAttribute('data-visible', e.isIntersecting && ventana.open);
@@ -23,7 +25,7 @@ function metas() {
   // Mantener al alcance la cumbre y su primera etapa siguiente. Al cruzar
   // 1 BTC, R.meta salta a la próxima potencia sin reiniciar la escala.
   const cima = Math.max(1e8, R.meta);
-  const lista = [...new Set([...etapasFuturas(R.sats, 9), R.meta, cima, cima * 1.25, Number(desdeHito), personalizada?.sats])]
+  const lista = [...new Set([...rutaCercana().paradas.map(p=>p.m), ...etapasFuturas(R.sats, 9), R.meta, cima, cima * 1.25, Number(desdeHito), personalizada?.sats])]
     .filter((m) => m > R.sats && m <= maximo).sort((a, b) => a - b);
   if (lista.join() === objetivos.join()) return;
   const previo = Number(destino.value);
@@ -32,15 +34,17 @@ function metas() {
   if (lista.includes(previo)) destino.value = String(previo);
 }
 
-function dibujar(meta, avance) {
+function dibujar(meta, avance, parada) {
   const nivel = meta >= 1e8 ? 'cima' : meta >= 1e6 ? 'sierra' : 'bosque';
   const emblema = meta === personalizada?.sats ? personalizada.bandera : '';
-  const id = `${meta}-${avance}-${emblema}`;
+  const lugar=parada ? lugarDeParada(parada).id : '';
+  const id = `${meta}-${avance}-${emblema}-${lugar}`;
   if (clave === id) return;
-  if (escena.dataset.nivel !== nivel || escena.dataset.bandera !== emblema || !escena.firstChild) {
+  if (escena.dataset.lugar !== lugar || escena.dataset.nivel !== nivel || escena.dataset.bandera !== emblema || !escena.firstChild) {
+    escena.dataset.lugar=lugar;
     escena.dataset.nivel = nivel;
     escena.dataset.bandera = emblema;
-    escena.innerHTML = panoramaRuta(nivel, emblema);
+    escena.innerHTML = panoramaRuta(nivel, emblema, parada);
   }
   clave = id;
   const trazo = escena.querySelector('.ru-trazo');
@@ -49,39 +53,142 @@ function dibujar(meta, avance) {
   escena.querySelector('.ru-pos').setAttribute('transform', `translate(${punto.x} ${punto.y})`);
 }
 
+// La distancia de cada columna se mide siempre desde el saldo presente.
+// La extra aparece en los tres escenarios alternativos, una vez en cada uno.
+const comparar=$('ru-comparar');
+let rutaDibujada='';
+function pintarParadas(escenario=null) {
+  const {paradas,ritmo}=rutaCercana();
+  const clave=paradas.map(p=>p.m+'/'+p.orden).join();
+  $('ru-proximas').hidden=!paradas.length;
+  comparar.toggleAttribute('data-largo', paradas.some(p=>textoMeta(p.m,false).length>9));
+  if (clave!==rutaDibujada) {
+    const foco=document.activeElement;
+    const anterior=comparar.contains(foco)?foco.value:null;
+    rutaDibujada=clave;
+    comparar.replaceChildren(...paradas.map(p=>{
+      const b=document.createElement('button');
+      b.type='button';
+      b.value=String(p.m);
+      b.innerHTML=postalParada(p)+'<b></b> <span class="ru-plazo"></span>';
+      b.querySelector('b').textContent=textoMeta(p.m,false);
+      return b;
+    }));
+    if(anterior) ([...comparar.children].find(b=>b.value===anterior)??comparar.firstChild??destino).focus({preventScroll:true});
+  }
+  if (!paradas.length) return;
+  const conExtra=escenario?.adicional>0;
+  const titulo=escenario ? (conExtra ? 'Aportes · sin extra → con extra' : 'Aportes desde hoy') :
+    ritmo ? 'Plazo desde hoy' : 'Sats que faltan';
+  $('ru-tiempos').textContent=titulo;
+  for(const [i,p] of paradas.entries()) {
+    const b=comparar.children[i];
+    const {nombre}=lugarDeParada(p);
+    const falta=p.m-R.sats;
+    const proyeccion=escenario && compararAportes(falta,escenario,S.precio);
+    const cantidad=n=>n===1?'1 aporte':`${entero(n)} aportes`;
+    let texto, hablado='';
+    if(proyeccion) {
+      const {habitual,conExtra:con}=proyeccion;
+      texto=conExtra ? `${entero(habitual.n)} → ${entero(con.n)}` : cantidad(habitual.n);
+      hablado=conExtra ? `Sin extra, ${cantidad(habitual.n)}. Con la extra de hoy, ${con.n?cantidad(con.n):'se alcanzaría hoy'}` : texto;
+    } else if (ritmo && !simulando) {
+      texto=plazoCercano(falta,ritmo);
+    } else {
+      texto=entero(falta);
+    }
+    if (simulando&&!proyeccion) $('ru-tiempos').textContent='Sats que faltan';
+    b.setAttribute('aria-pressed',String(destino.value===b.value));
+    const adicional=proyeccion && conExtra ? ` ${hablado}.` : '';
+    b.setAttribute('aria-label',`${textoMeta(p.m,false)} ${texto}. ${nombre}. ${entero(p.m)} sats.${adicional}`);
+    b.title=nombre;
+    const plazo=b.querySelector('.ru-plazo');
+    if (plazo.textContent!==texto) plazo.textContent=texto;
+  }
+}
+comparar.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if (!b || !objetivos.includes(Number(b.value))) return;
+  destino.value=b.value;
+  actualizarRuta();
+});
+
+function explicarRitmo(falta,salida) {
+  const {ritmo,motivo}=rutaCercana();
+  const base='Hasta 26 semanas (182 días). Se agrupan las compras habituales por semana, se limita el peso de las grandes y se restan ventas y gastos. Las extras solo suman al saldo.'
+    +(ritmo?.reciente?' Se acortó el paso porque bajaron los aportes en al menos tres de las últimas cinco semanas con compras.':'');
+  pintarParadas();
+  if (!ritmo) {
+    const [titulo,detalle]={
+      historial:['Aprendiendo el ritmo','Se necesitan compras habituales en tres semanas distintas.'],
+      pausa:['Ritmo en pausa','Hace tiempo que no hay compras habituales. Se puede ensayar un aporte.'],
+      salidas:['Sin avance neto','Las salidas igualan o superan el ritmo habitual.'],
+    }[motivo];
+    salida(titulo,detalle,base);
+    return;
+  }
+  const neto=ritmo.porSemana<1?'<1':entero(ritmo.porSemana);
+  const plazo=plazoCercano(falta,ritmo);
+  salida(plazo.replace(/^≈ 1 semana$/, 'Alrededor de una semana').replace(/^≈ (.+) semanas$/, 'Unas $1 semanas').replace(/^≈ (.+) meses$/, 'Unos $1 meses'),
+    `${neto} sats netos por semana · ${ritmo.activas} de ${ritmo.semanas} semanas con compras habituales.`,base);
+}
+
 function ritmo(falta) {
   const salida = (llegada, razon, supuesto) => {
     if ($('ru-llegada').textContent !== llegada) $('ru-llegada').textContent = llegada;
     if ($('ru-razon').textContent !== razon) $('ru-razon').textContent = razon;
     $('ru-supuesto').textContent = supuesto;
   };
-  if (!simulando) {
-    const base = 'El ritmo usa los últimos 182 días. Resta ventas y gastos y excluye compras extra.';
-    if (!R.satsMes) {
-      salida('Aún sin ritmo estable', 'El cálculo necesita al menos tres compras habituales y un saldo neto positivo en ese periodo.', base);
-      return;
-    }
-    const t = falta / R.satsMes;
-    const plazo = t < 1 ? 'Menos de un mes' : t > 60 ? 'Más de cinco años' : `Unos ${Math.round(t)} meses`;
-    salida(t >= 1 && Math.round(t) === 1 ? 'Alrededor de un mes' : plazo, `Si se mantienen ${entero(R.satsMes)} sats netos al mes.`, base);
-    return;
-  }
+  if (!simulando) return explicarRitmo(falta,salida);
   const dolares = unidad.value === 'usd';
-  const supuesto = `Primer aporte dentro de un periodo. ${dolares ? 'Precio fijo de BTC y sats redondeados hacia abajo. ' : ''}Sin ventas ni comisiones. La simulación no se guarda.`;
+  const antigua = S.viejo || S.errorPrecio;
+  const base = dolares ? `Precio fijo${antigua ? ' sin actualizar' : ''}, sats redondeados hacia abajo. ` : '';
+  const supuesto=`${base}Primer aporte dentro de un periodo. Sin ventas ni comisiones. No se guarda.`;
+  const x=valorExtra();
+  atajos(x);
   if (dolares && !S.precio) {
-    salida('Dólares sin cotización', 'Para simular sin precio, elige sats.', supuesto);
+    pintarParadas();
+    salida('Dólares sin cotización', 'Para simular sin precio, elige sats.', 'La simulación no se guarda.');
     return;
   }
-  const plan = simularAportes(falta, aporte.valueAsNumber, unidad.value, S.precio, cada.value);
+  const datos={importe:aporte.valueAsNumber, unidad:unidad.value, cada:cada.value};
+  const escenario={...datos,adicional:x};
+  const plan = compararAportes(falta,escenario,S.precio);
+  pintarParadas(plan?escenario:null);
   if (!plan) {
-    salida('Elige un aporte', dolares ? 'Usa como máximo dos decimales y el equivalente de al menos un sat.' : 'El aporte debe ser un número entero de sats mayor que cero.', supuesto);
+    const revisarExtra = x!==0 && compararAportes(falta,datos,S.precio);
+    const detalle = dolares ? 'Usa como máximo dos decimales y el equivalente de al menos un sat.' : 'El aporte debe ser un número entero de sats mayor que cero.';
+    salida(revisarExtra ? 'Revisa la extra' : 'Elige un aporte', revisarExtra ? (dolares ? 'Usa un importe positivo con hasta dos decimales o deja el campo vacío.' : 'Usa sats enteros o deja el campo vacío.') : detalle, supuesto);
     return;
   }
-  const cuando = plan.fecha ? `Hacia el ${fechaHablada(plan.fecha)}` : 'Más de cinco años';
-  const veces = plan.n === 1 ? '1 aporte' : `${entero(plan.n)} aportes`;
+  const {n,fecha,aporte:porVez}=plan.conExtra;
+  const cuando = n===0 ? 'La extra de hoy bastaría' : fecha ? `Hacia el ${fechaHablada(fecha)}` : 'Más de cinco años';
+  const veces = n===1 ? '1 aporte' : `${entero(n)} aportes`;
   const frecuencia = { 'dos-semanas': 'cada 14 días', mes: 'al mes', semana: 'por semana' }[cada.value];
-  salida(cuando, `${entero(plan.aporte)} sats ${frecuencia} · ${veces} en total.`, supuesto);
+  const habitual=`${entero(porVez)} sats ${frecuencia}`;
+  const razon = !plan.extra ? `${habitual} · ${veces} en total.`
+    : n===0 ? `${entero(plan.extra)} sats en un solo aporte.`
+    : `${entero(plan.extra)} sats hoy y ${veces} de ${habitual}.`;
+  salida(cuando,razon,supuesto);
 }
+
+const valorExtra=()=>extra.value==='' && !extra.validity.badInput ? 0 : extra.valueAsNumber;
+function atajos(x) {
+  const usdActiva=unidad.value==='usd';
+  const monto=aporte.valueAsNumber;
+  const paso = usdActiva ? 100 : 1;
+  const valido=Number.isFinite(monto) && monto>0 && aporte.validity.valid;
+  for (const [i,id] of ['ru-sin-extra','ru-igual','ru-doble'].entries()) {
+    const boton=$(id);
+    const valor=i===0 ? 0 : Math.round(monto*paso)*i/paso;
+    boton.disabled=!!i && (!valido || !Number.isSafeInteger(Math.round(valor*paso)));
+    const texto=boton.disabled ? '' : usdActiva ? usd(valor).replace(/\.00$/,'') : `${entero(valor)} sats`;
+    boton.setAttribute('aria-pressed',String(!boton.disabled && valor===x));
+    if (i) boton.textContent=boton.disabled ? (i===1 ? 'Igual' : 'Doble') : texto;
+    boton.value=boton.disabled ? '' : String(valor);
+  }
+}
+
 
 export function actualizarRuta() {
   if (!ventana.open) return;
@@ -91,11 +198,23 @@ export function actualizarRuta() {
   if (!objetivos.length) { ventana.close(); return; }
   const m = Number(destino.value);
   const d = distanciaMeta(R.sats, m, S.precio);
+  destino.toggleAttribute('data-largo',destino.selectedOptions[0].textContent.length>13);
   $('ru-prev').disabled = destino.selectedIndex === 0;
   $('ru-sig').disabled = destino.selectedIndex === objetivos.length - 1;
-  $('ru-rango').textContent = m === personalizada?.sats ? personalizada.nombre : m === R.etapa ? 'Próxima etapa' : rangoEtapa(m) === 'campamento' ? 'Cumbre' : 'Etapa futura';
+  const {paradas}=rutaCercana();
+  const propia=m===personalizada?.sats;
+  const parada=propia ? null : paradas.find(p=>p.m===m);
+  const primera=paradas[0];
+  const nombre=parada ? lugarDeParada(parada).nombre : '';
+  const clase=m===R.etapa?'Próxima etapa':rangoEtapa(m)==='campamento'?'Cumbre':'Etapa futura';
+  $('ru-rango').textContent = propia ? personalizada.nombre : parada ? `${nombre} · ${parada===primera?'Próxima parada':`Parada ${paradas.indexOf(parada)+1}`}` : clase;
   $('ru-saldo').textContent = `${entero(R.sats)} de ${entero(m)} sats`;
-  $('ru-pct').textContent = `${avanceEnTexto(R.sats, m)} de la meta`;
+  // Las paradas comparten la salida del tramo actual. Para cumbres
+  // manuales y etapas permanentes se conserva la medición desde cero.
+  const desde=parada && !parada.permanente ? primera.desde : 0;
+  $('ru-pct').textContent = `${avanceEnTexto(R.sats, m,desde)} ${desde?'del tramo':'de la meta'}`;
+  $('ru-inicio').hidden = !desde;
+  $('ru-inicio').textContent = desde?`Desde ${entero(desde)} sats`:'';
   $('ru-cantidad').textContent = d.falta === 1 ? 'Falta 1 sat' : `Faltan ${entero(d.falta)} sats`;
   $('ru-btc').textContent = `${d.btc} BTC`;
   $('ru-usd').textContent = d.dolares == null ? 'Sin precio en USD' : d.dolares > 0 && d.dolares < .01 ? '< $0.01' : `≈ ${usd(d.dolares)}`;
@@ -103,13 +222,15 @@ export function actualizarRuta() {
   const edad = haceCuanto(S.precioTs).replace(/(\d) (\S+)$/, '$1\u00a0$2');
   $('ru-precio').textContent = d.dolares == null ? 'La ruta en sats sigue disponible sin cotización.' : `${aviso}1 BTC ≈ ${usd(S.precio)} · ${S.fuente} · ${edad}`;
   $('ru-carta').hidden = !esAdmin() || m === personalizada?.sats;
-  dibujar(m, d.avance);
+  dibujar(m, (R.sats-desde)/(m-desde), parada);
   ritmo(d.falta);
 }
 
 function modo(simular) {
   simulando = simular;
+  $('ru-plan').toggleAttribute('data-simula',simular);
   $('ru-ajustes').hidden = !simular;
+  $('ru-detalle').querySelector('summary').textContent=simular ? 'Cómo se calcula · No se guarda' : 'Cómo se calcula';
   $('ru-probar').setAttribute('aria-pressed', String(simular));
   $('ru-real').setAttribute('aria-pressed', String(!simular));
   actualizarRuta();
@@ -117,18 +238,22 @@ function modo(simular) {
 
 function prepararAporte() {
   const dolares = unidad.value === 'usd';
-  aporte.min = aporte.step = dolares ? '0.01' : '1';
-  aporte.inputMode = dolares ? 'decimal' : 'numeric';
-  aporte.value = '';
+  extra.step = aporte.min = aporte.step = dolares ? '0.01' : '1';
+  extra.inputMode = aporte.inputMode = dolares ? 'decimal' : 'numeric';
+  extra.value = aporte.value = '';
   aporte.placeholder = dolares ? '0.00' : '0';
 }
 
-export function abrirRuta(meta = null) {
-  desdeHito = meta == null ? '' : String(meta);
-  unidad.value = 'sats';
-  cada.value = 'mes';
+let desdeParada=null;
+export function abrirRuta(meta = null,origen=null) {
+  desdeParada=origen;
+  desdeHito = meta == null || origen ? '' : String(meta);
+  const {ritmo}=rutaCercana();
+  const enDolares=ritmo?.aporteUSD>0 && S.precio && !S.viejo && !S.errorPrecio;
+  unidad.value=enDolares ? 'usd' : 'sats';
+  cada.value=ritmo?.frecuencia ?? 'semana';
   prepararAporte();
-  if (R.satsMes) aporte.value = String(Math.max(1, Math.round(R.satsMes)));
+  if (ritmo) aporte.value=String(enDolares ? ritmo.aporteUSD : ritmo.aporteSats);
   ventana.showModal();
   modo(false);
   if (objetivos.includes(meta)) {
@@ -138,6 +263,10 @@ export function abrirRuta(meta = null) {
   $('ru-contenido').scrollTop = 0;
   enVista.observe(escena);
 }
+$('m-parada').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  if(!b.hidden && Number(b.value)===rutaCercana().paradas[0]?.m) abrirRuta(Number(b.value),b);
+});
 $('t-ruta').addEventListener('click', () => abrirRuta());
 $('ru-cerrar').addEventListener('click', () => ventana.close());
 ventana.addEventListener('close', () => {
@@ -147,10 +276,18 @@ ventana.addEventListener('close', () => {
   escena.removeAttribute('data-visible');
   escena.replaceChildren();
   destino.replaceChildren();
+  comparar.replaceChildren();
+  rutaDibujada='';
+  $('ru-detalle').open=false;
   objetivos = [];
   clave = '';
-  aporte.value = '';
-  for (const id of ['ru-llegada', 'ru-razon', 'ru-precio', 'ru-saldo', 'ru-pct', 'ru-cantidad', 'ru-btc', 'ru-usd']) $(id).textContent = '';
+  aporte.value = extra.value = '';
+  atajos(0);
+  if (desdeParada) {
+    (desdeParada.isConnected && !desdeParada.closest('[hidden]') ? desdeParada : $('t-ruta')).focus({preventScroll:true});
+    desdeParada=null;
+  }
+  for (const id of ['ru-inicio','ru-tiempos','ru-rango','ru-supuesto','ru-llegada', 'ru-razon', 'ru-precio', 'ru-saldo', 'ru-pct', 'ru-cantidad', 'ru-btc', 'ru-usd']) $(id).textContent = '';
 });
 destino.addEventListener('change', actualizarRuta);
 for (const [id, paso] of [['ru-prev', -1], ['ru-sig', 1]]) {
@@ -161,11 +298,25 @@ for (const [id, paso] of [['ru-prev', -1], ['ru-sig', 1]]) {
   });
 }
 $('ru-real').addEventListener('click', () => modo(false));
-$('ru-probar').addEventListener('click', () => modo(true));
+$('ru-probar').addEventListener('click', () => {
+  modo(true);
+  // Acercar el resultado sin perder el selector de modo ni desplazar la página.
+  const vista=contenido.getBoundingClientRect();
+  const inicio=$('ru-modos').getBoundingClientRect().top-vista.top-8;
+  const fin=$('ru-estimacion').getBoundingClientRect().bottom-vista.bottom+8;
+  contenido.scrollTop+=Math.max(0,Math.min(inicio,fin));
+});
 const recalcular = () => ritmo(Math.max(0, Number(destino.value) - R.sats));
 unidad.addEventListener('change', () => { prepararAporte(); recalcular(); });
 cada.addEventListener('change', recalcular);
 aporte.addEventListener('input', recalcular);
+extra.addEventListener('input', recalcular);
+$('ru-atajos').addEventListener('click',e=>{
+  const boton=e.target.closest('button');
+  if(!boton || boton.disabled) return;
+  extra.value=boton.id==='ru-sin-extra' ? '' : boton.value;
+  recalcular();
+});
 $('ru-carta').addEventListener('click', () => {
   if (esAdmin() && Number(destino.value) > R.sats) escribirCarta(Number(destino.value));
 });
@@ -180,29 +331,45 @@ function actualizarLlegadas() {
   if (movimientos === R.items) return;
   movimientos = R.items;
   const dias = primerasLlegadas(R.items);
-  const marca = JSON.stringify(dias);
+  const sellos = rutaCercana().visitas;
+  const marca = JSON.stringify([dias,sellos]);
   if (marca === registro) return;
   registro = marca;
-  const previa = jornadas[indice]?.fecha;
-  jornadas = dias;
-  memoria.hidden = !dias.length;
+  hitos = dias;
+  visitas = sellos.map(parada=>({fecha:parada.fecha,etapas:[parada.m],parada}));
+  memoria.hidden = !dias.length && !visitas.length;
+  $('ru-series').hidden = !dias.length || !visitas.length;
+  if (memoria.hidden && !recuerdos.hidden) mostrarRecuerdos(false);
+  elegirSerie(enLugares);
+}
+
+function elegirSerie(preferirLugares) {
+  const previa=jornadas[indice];
+  if (enLugares!==preferirLugares) incluir.checked=false;
+  enLugares=!!visitas.length && (preferirLugares || !hitos.length);
+  jornadas=enLugares ? visitas : hitos;
+  const j=jornadas.findIndex(d=>d.fecha===previa?.fecha && d.parada?.m===previa?.parada?.m);
+  indice=j<0 ? Math.max(0,jornadas.length-1) : j;
   huellas.replaceChildren();
-  if (!dias.length) {
-    if (!recuerdos.hidden) mostrarRecuerdos(false);
-    return;
-  }
-  const j = dias.findIndex((dia) => dia.fecha === previa);
-  indice = j < 0 ? dias.length - 1 : j;
   if (!recuerdos.hidden) cargarRecuerdos();
 }
 
+$('ru-cotas').addEventListener('click',()=>elegirSerie(false));
+$('ru-lugares').addEventListener('click',()=>elegirSerie(true));
+
 function cargarRecuerdos() {
+  $('ru-cotas').setAttribute('aria-pressed',String(!enLugares));
+  $('ru-lugares').setAttribute('aria-pressed',String(enLugares));
+  $('ru-lugares').textContent=`Lugares · ${visitas.length} de ${lugares.length}`;
+  $('ru-coleccion').textContent=enLugares ? 'Última llegada a cada lugar' : 'Primeras llegadas';
+  huellas.toggleAttribute('data-sellos',enLugares);
   huellas.replaceChildren(...jornadas.map((dia, i) => {
     const li = document.createElement('li');
     const boton = document.createElement('button');
     boton.type = 'button';
     const nombre = document.createElement('b'), fecha = document.createElement('span');
-    nombre.textContent = metaDelDia(dia);
+    if (dia.parada) boton.innerHTML=postalParada(dia.parada,false);
+    nombre.textContent = dia.parada ? lugarDeParada(dia.parada).nombre : metaDelDia(dia);
     fecha.textContent = fechaLarga(dia.fecha);
     boton.append(nombre, fecha);
     boton.addEventListener('click', () => {
@@ -241,10 +408,13 @@ function verPostal(i) {
   $('ru-fecha').textContent = fechaHablada(dia.fecha);
   $('ru-ant-dia').disabled = !i;
   $('ru-sig-dia').disabled = i === jornadas.length - 1;
-  const metas = dia.etapas.map(textoMeta);
-  const detalle = metas.length === 1 ? 'Una etapa nueva.' : `${metas.length} etapas nuevas · ${metas.join(' · ')}.`;
-  $('ru-cruces').textContent = `${detalle} Saldo al cierre de ese día · ${entero(dia.cierre)} sats.`;
-  $('ru-volver').textContent = `Ver cuánto falta para ${textoMeta(R.etapa)}`;
+  $('ru-cruces').hidden=!!dia.parada;
+  if (!dia.parada) {
+    const metas = dia.etapas.map(m=>textoMeta(m));
+    const detalle = metas.length === 1 ? 'Una etapa nueva.' : `${metas.length} etapas nuevas · ${metas.join(' · ')}.`;
+    $('ru-cruces').textContent = `${detalle} Saldo al cierre de ese día · ${entero(dia.cierre)} sats.`;
+  }
+  $('ru-volver').textContent = `Ver cuánto falta para ${textoMeta(rutaCercana().paradas[0]?.m ?? R.etapa)}`;
   for (const [k, li] of [...huellas.children].entries()) {
     if (k === i) li.firstChild.setAttribute('aria-current', 'step');
     else li.firstChild.removeAttribute('aria-current');
@@ -259,8 +429,9 @@ function pintarEstampa() {
   const etiqueta = incluir.checked ? metaDelDia(dia) : '';
   const fecha = incluir.checked ? fechaHablada(dia.fecha) : '';
   lienzo.setAttribute('role', 'img');
-  lienzo.setAttribute('aria-label', `Postal con los tres osos saludando desde el lago de la sierra. ${etiqueta} ${fecha}`.trim());
-  dibujarPostal(lienzo, indice, etiqueta, fecha);
+  const lugar = dia.parada ? {nombre:lugarDeParada(dia.parada).nombre,figura:postalParada(dia.parada,false)} : null;
+  lienzo.setAttribute('aria-label', `Postal con los tres osos saludando desde el lago de la sierra. ${lugar?.nombre ?? ''} ${etiqueta} ${fecha}`.trim());
+  dibujarPostal(lienzo, dia.parada?.orden ?? indice, etiqueta, fecha, lugar);
   if (!lienzo.isConnected) lamina.append(lienzo);
   $('ru-error').hidden = true;
 }
@@ -268,6 +439,10 @@ function pintarEstampa() {
 function vaciarLlegadas() {
   mostrarRecuerdos(false);
   movimientos = null;
+  hitos = [];
+  visitas = [];
+  enLugares = false;
+  $('ru-lugares').textContent = 'Lugares';
   jornadas = [];
   indice = 0;
   registro = '';

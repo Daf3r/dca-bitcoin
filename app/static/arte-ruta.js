@@ -2,6 +2,7 @@
 // expedición. Las cifras, las fechas y la fracción recorrida viven en HTML.
 import { cronista } from './arte-osos-poses.js';
 import { bandera } from './arte-cumbres.js';
+import { dibujoParada } from './arte-paradas.js';
 
 function pinar(x0, x1, paso, alto, y) {
   let d = '';
@@ -35,7 +36,7 @@ function vigia() {
   </g>`;
 }
 
-export function panoramaRuta(nivel, emblema = '') {
+export function panoramaRuta(nivel, emblema = '', parada = null) {
   const sendero = 'M237 224C280 241 450 207 469 191S386 187 409 164S517 146 519 127S469 112 488 90L505 53';
   const bosque = pinar(0, 216, 8, 48, (x) => 135 + x * .39)
     + pinar(405, 695, 7, 26, (x) => 159 - (x - 405) * .17);
@@ -44,6 +45,7 @@ export function panoramaRuta(nivel, emblema = '') {
   return `<svg viewBox="0 0 700 246" class="oso-ilu ru-panorama" aria-hidden="true" focusable="false">
     <circle cx="${sol}" cy="72" r="64" fill="#ffebaa" opacity=".18"/><circle cx="${sol}" cy="72" r="43" fill="#fff6bf" opacity=".3"/>
     <circle cx="${sol}" cy="72" r="31" fill="#fff0ae"/>
+    <path fill="#ffefaf" class="ru-noche" d="M38 25l3 9 8 3-8 2-3 10-2-9-10-3 9-3ZM217 31l2 9 7 2-7 2-2 8-2-8-9-2 9-2ZM423 8l3 9 7 3-7 2-3 11-3-11-7-2 7-3ZM609 13l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/>
     <path class="ru-brisa" fill="#fff4d1" opacity=".78" d="M-51 54Q-40 39 27 38Q51 5 93 33Q136 25 153 42L190 46 160 54ZM296 41Q311 38 330 39Q345 23 363 34Q386 30 414 41ZM559 80Q607 64 629 72Q654 54 672 62Q696 43 738 80Z"/>
     <path fill="var(--ru-lejos)" d="M0 97L89 63 151 95 216 52 255 96 304 79 343 94 397 53 463 96 513 85 585 96 623 65 700 102V232H0Z"/>
     <path fill="var(--ru-roca)" d="M0 168L103 104 129 111 182 83 217 103 244 121 309 71 322 78 344 54 382 97 400 87 440 118 534 89 584 115 647 98 700 127V193H0Z"/>
@@ -67,6 +69,7 @@ export function panoramaRuta(nivel, emblema = '') {
     <path fill="#623837" d="M503 50V9H508V51Z"/>
     <g class="ru-lienzo">${emblema ? bandera(emblema, 'x="507" y="2" width="56" height="38"') : `<path fill="var(--ru-bandera)" d="M508 10C526 0 540 20 563 9L555 21 562 32Q546 39 533 31Q521 25 508 32Z"/>
       <path fill="#fff3cf" d="M521 12L525 17 533 20 527 24 523 28 519 22 514 19 519 17Z"/>`}</g>
+    ${parada ? `<g transform="translate(517 47) scale(1.06)">${dibujoParada(parada)}</g>` : ''}
     ${vigia()}
     <g fill="none" stroke-linecap="round">
       <path d="${sendero}" stroke="#122f3e" opacity=".62" stroke-width="12"/>

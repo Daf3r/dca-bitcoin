@@ -1,5 +1,5 @@
 {
-  "//": "Solo para el CI y para ti (idea 79): comprueba con `tsc` los tipos escritos en comentarios JSDoc de app/static/lib.js. No emite nada ni llega al navegador ni a la imagen. Para ampliarlo, añade el archivo a «include» y anota sus funciones.",
+  "//": "Solo para el CI y para ti (idea 79): comprueba con `tsc` los tipos escritos en comentarios JSDoc de los cálculos del libro. No emite nada ni llega al navegador ni a la imagen. Para ampliarlo, añade el archivo a «include» y anota sus funciones.",
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
@@ -13,5 +13,5 @@
     "lib": ["ES2023", "DOM"],
     "skipLibCheck": true
   },
-  "include": ["../app/static/lib.js", "../app/static/analisis.js"]
+  "include": ["../app/static/lib.js", "../app/static/analisis.js", "../app/static/rumbo.js"]
 }

@@ -1,4 +1,5 @@
-import { resumen } from './lib.js';
+import { resumen, hoyISO } from './lib.js';
+import { rumboDelLibro } from './rumbo.js';
 import { sinMovimiento } from './movimiento.js';
 
 export const $ = (id) => document.getElementById(id);
@@ -23,8 +24,26 @@ export const S = {
   familia: null, // el valle (22): { personas, iniciales } de las cuentas activas (llega con /api/yo)
 };
 export let R = resumen([], null);
+// La portada y el mapa comparten el mismo recorrido. Solo se calcula
+// si se va a mostrar. Una cotización actualizada no cambia las paradas.
+let recorrido=null, fechaRuta='';
+export function rutaCercana() {
+  const hoy=hoyISO();
+  if (!recorrido || fechaRuta!==hoy) {
+    recorrido=rumboDelLibro(R,hoy);
+    fechaRuta=hoy;
+  }
+  return recorrido;
+}
+
 /** R se reasigna solo desde aquí: los demás módulos la leen (enlace vivo) pero no la pueden asignar. */
-export function fijarR(nuevo) { R = nuevo; }
+export function fijarR(nuevo) {
+  if (recorrido && (R.sats!==nuevo.sats || R.n!==nuevo.n || R.items.some((c,i)=>{
+    const o=nuevo.items[i];
+    return !o || c.fecha!==o.fecha || c.sats!==o.sats || c.tipo!==o.tipo || c.extra!==o.extra || c.monto!==o.monto;
+  }))) recorrido=null;
+  R=nuevo;
+}
 
 export { api, normalizar } from './api.js';
 

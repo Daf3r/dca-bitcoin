@@ -3899,7 +3899,7 @@ try {
       ok(await h.p.locator('#h-ruta').isHidden(), '16B fantasma: sin sats escritos no hay regla');
       await h.p.fill('#h-sats', '2500000'); await h.p.waitForTimeout(600);
       await h.p.evaluate(() => { document.getElementById('h-cambia').open = true; }); // en el teléfono va plegado bajo «Qué cambia con esta compra» (campamento 18)
-      ok(await h.p.locator('#h-ruta').isVisible() && /Etapa de .+ · quedarías al <?\d+%\.|Llegarías a /.test(await h.p.textContent('#hoja-calc')), '16B fantasma: con sats escritos sale la regla y la frase');
+      ok(await h.p.locator('#h-ruta').isVisible() && /(?:Etapa|Parada) de .+ · quedarías al <?\d+%\.|Llegarías a /.test(await h.p.textContent('#hoja-calc')), '16B fantasma: con sats escritos sale la regla y la frase');
       const pq = await h.p.evaluate(() => { const r = document.getElementById('h-ruta'); return [Number(r.style.getPropertyValue('--p')), Number(r.style.getPropertyValue('--q'))]; });
       ok(pq[1] > pq[0], '16B fantasma: el fantasma queda más adelante que tú');
       await h.p.click('#h-tipo button[data-tipo="venta"]'); await h.p.waitForTimeout(400);
@@ -5234,8 +5234,14 @@ try {
       }
       // Forma corta (< 360 px): por encima de 1 BTC habla en BTC, con comas
       const a = await ent(sMb, ADMIN, { viewport: { width: 320, height: 568 }, ...fijo });
-      const corta = await a.p.evaluate(() => { const c = document.querySelector('#t-falta .c-c'); return getComputedStyle(c).display === 'none' ? '' : `faltan ${c.textContent}`; }); // la forma visible (< 360 px)
-      ok(/^faltan [\d,.]+ BTC$/.test(corta), `20·cifras: a 320 px lo que falta va en BTC (${corta})`);
+      const corta = () => a.p.evaluate(() => { const c = document.querySelector('#t-falta .c-c'); return getComputedStyle(c).display === 'none' ? '' : `faltan ${c.textContent}`; });
+      const proxima = await corta();
+      const faltan = Number((await a.p.locator('#t-falta .c-l').textContent()).replace(/\D/g,''));
+      ok(faltan>0 && (faltan<1e8 ? /^faltan [\d.]+[KM]? sats?$/.test(proxima) : /^faltan [\d,.]+ BTC$/.test(proxima)),
+        `20·cifras: la parada a 320 px indica la unidad que corresponde a ${faltan} sats (${proxima})`);
+      await a.p.locator('#t-intercambiar').click();
+      const etapa = await corta();
+      ok(/^faltan [\d,.]+ BTC$/.test(etapa), `20·cifras: a 320 px lo que falta para la etapa va en BTC (${etapa})`);
       await a.ctx.close();
     } finally { sMb.parar(); }
 
@@ -5474,6 +5480,7 @@ try {
       // ---- «Próxima etapa»: la meta cercana y la escalerita del tramo
       const a = await ent(sAnio, ADMIN, { hora: 22, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, conLocal([['libro.efectos', 'todos']]));
       const tr = () => a.p.evaluate(() => ({ meta: document.getElementById('t-meta').textContent, aria: document.getElementById('t-anillo').getAttribute('aria-label'), pasos: !document.getElementById('t-pasos').hidden, n: document.querySelectorAll('#t-esc i').length, hechas: document.querySelectorAll('#t-esc i.hecha').length, sig: document.querySelectorAll('#t-esc i.sig').length, txt: document.getElementById('t-pasos-t').textContent, escAria: document.getElementById('t-esc').getAttribute('aria-hidden') }));
+      if (await a.p.isVisible('#t-intercambiar')) await a.p.click('#t-intercambiar');
       let t = await tr();
       eq([t.meta, t.pasos, t.n, t.hechas, t.sig, t.txt, t.escAria], ['1.25M sats', true, 6, 0, 1, 'Etapa 1 de 6 · 1M a 2.5M sats', 'true'], `21·próxima: la meta cercana y su tramo (${JSON.stringify(t)})`);
       const viajero = () => a.p.evaluate(() => {
@@ -5546,6 +5553,7 @@ try {
       await cr.ctx.close();
       // ---- La escalerita para quien solo mira, sin tuteo; y en 320 px con letra muy grande, sin desbordes
       const l = await ent(sAnio, LECTOR, { hora: 15, viewport: { width: 320, height: 640 } }, conLocal([['libro.letra', 'muy-grande']]));
+      if (await l.p.isVisible('#t-intercambiar')) await l.p.click('#t-intercambiar');
       await l.p.locator('.tr-valle').scrollIntoViewIfNeeded();
       await l.p.waitForSelector('.tr-valle[data-visible] .tr-escena');
       const margen = await l.p.evaluate(() => {
@@ -5563,7 +5571,9 @@ try {
     const sHoy = await servidor('hoy');
     try {
       const h = await ent(sHoy, ADMIN, { hora: 15 });
-      ok(!(await ver(h.p, '#t-pasos')) && (await h.p.textContent('#t-meta')) === '100k sats', '21·próxima: al empezar no hay escalerita y la meta es 100k');
+      eq([await h.p.textContent('#t-meta'),await h.p.locator('#t-paradas button').count()],['50k sats',3],'261 · el primer tramo ofrece paradas en 50, 75 y 100 mil');
+      await h.p.click('#t-intercambiar');
+      ok(!(await ver(h.p, '#t-esc')) && (await h.p.textContent('#t-meta')) === '100k sats', '21·próxima: al empezar no hay escalerita de etapas y la primera sigue en 100k');
       await h.ctx.close();
     } finally { sHoy.parar(); }
     // ---- «Tu historia» y el reporte de etapas con un libro largo
@@ -8882,6 +8892,7 @@ try {
       ['.escena', 'escena-fundido', '0.9s'],
       ['.eco-fantasma', 'eco-respira', '8s'], ['.campo.alcanzado .banderin', 'ondea', '5.2s'], ['.pag-login .campo .banderin', 'ondea', '5.2s'],
       ['.hito-cel.va p', 'hito', '3.5s'], ['.hito-cel.grande.va p', '', '4.5s'], ['.hito-cel.ligera.va p', '', '2.6s'],
+      ['.hito-parada.va .hc-lacre svg', 'lacre-cae', '0.96s'],
       ['.hc-lacre .lacre', 'lacre-cae', '1.1s'], ['.hc-lacre .lc-destello', 'lacre-destello', '1.4s'], ['.sello-sem-ico.nuevo', 'ss-estampa', '0.9s'], ['.sello-sem-ico.nuevo .ss-golpe', 'ss-golpe', '1s'],
       ['.estela.apaga', 'estela-apaga', '1.5s'], ['.brasa', 'brasa', '2s'], ['.flota', 'flota', '2.6s'], ['.campo.iza line', 'iza-mastil', '1.2s'], ['.campo.iza .banderin', 'iza-banderin', '1.6s'],
       ['.plantada', 'plantada-sale', '5s'], ['.anillo', 'anillo', '2.4s'], ['.alba.respira', 'cielo-respira', '4s'], ['.alba.amanece', 'cielo-amanece', '4.5s'], ['.luz-cima', 'luz-cima', '4.5s'],
@@ -9643,7 +9654,11 @@ try {
         });
         eq(t.tarjetas, [`24px ${w < 380 ? '16px 16px' : '20px 20px'}`], `64·310 ${w}: todas las tarjetas del Resumen con el mismo radio y relleno`);
         ok(t.titulos.length === 1 && /^20px /.test(t.titulos[0]) && /Fraunces/i.test(t.titulos[0]), `64·310 ${w}: y el mismo título, Fraunces de 20 px (${JSON.stringify(t.titulos)})`);
-        eq(t.tramo, 'H2:Próxima etapa', `64·310 ${w}: «Próxima etapa» es el título a la vista de su tarjeta`);
+        eq(t.tramo, 'H2:Próxima parada', `64·310 ${w}: con ritmo, «Próxima parada» es el título a la vista de su tarjeta`);
+        await r.p.locator('#t-intercambiar').click();
+        eq(await r.p.locator('#t-tramo').innerText(), 'Próxima etapa', `64·310 ${w}: al ver la montaña reaparece la etapa`);
+        await r.p.locator('#t-intercambiar').click();
+        await r.p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
         // 312 · sin traslados, «Dónde están tus sats» es un renglón con su h2 para el índice
         const u = await r.p.evaluate(() => { const e = document.getElementById('ubicacion'), h = document.getElementById('t-ubic'); return { vacia: e.classList.contains('vacia'), alto: e.getBoundingClientRect().height, h2: h.textContent, h2Escondido: h.getBoundingClientRect().height <= 1, pista: document.getElementById('ub-pista').innerText, ilu: !!e.querySelector('.ilu') }; });
         ok(u.vacia && u.alto <= (w < 380 ? 110 : 80) && u.h2 === 'Dónde están tus sats' && u.h2Escondido && u.pista === '¿Ya sacaste sats del exchange?' && !u.ilu, `64·312 ${w}: sin traslados, un renglón con la pregunta y el enlace; el h2 sigue para el índice (${JSON.stringify(u)})`);
@@ -11948,7 +11963,9 @@ try {
       const antes = await libro();
       eq(antes.slice(0, 2), [532702, 750000], '83 · usa los mismos sats y etapa del libro');
       eq(await p.evaluate(() => ['t-pct', 't-desde', 't-pct-etapa', 't-hasta', 't-pct-total'].map((id) => document.getElementById(id).textContent)),
-        ['13%', 'Desde 500,000 sats', '13%', 'Total hacia 750,000 sats', '71%'], '83 · el anillo mide la etapa y el mapa cuenta desde cero');
+        ['39%', 'Desde 500,000 sats', '39%', 'Total hacia 582,500 sats', '91%'], '83 · el anillo mide el tramo de la parada y el total cuenta desde cero');
+      eq([await p.inputValue('#ru-destino'),await p.textContent('#ru-cantidad')], ['582500', 'Faltan 49,798 sats'], '260 · la parada personal se antepone a la etapa grande');
+      await p.selectOption('#ru-destino', '750000');
       eq(await p.textContent('#ru-cantidad'), 'Faltan 217,298 sats', '83 · distancia exacta de la próxima etapa');
       eq(await p.textContent('#ru-btc'), '0.00217298 BTC', '83 · ocho decimales para BTC');
       eq(await p.textContent('#ru-pct'), '71% de la meta', '83 · fracción sobre el total elegido');
@@ -11964,6 +11981,7 @@ try {
       ok(await p.isVisible('#d-ruta') && await p.evaluate(() => document.activeElement?.id === 'ru-carta'), '83 · cancelar la carta vuelve al mapa');
       await p.selectOption('#ru-destino', '750000');
       await p.click('#ru-probar');
+      await p.selectOption('#ru-unidad', 'sats');
       await p.fill('#ru-aporte', '100000');
       await p.selectOption('#ru-cada', 'dos-semanas');
       eq(await p.textContent('#ru-razon'), '100,000 sats cada 14 días · 3 aportes en total.', '83 · no redondea hacia abajo el último aporte');
@@ -11996,12 +12014,15 @@ try {
       await p.click('#pe-cerrar');
       await p.waitForFunction(() => document.activeElement?.id === 'ru-ver');
       await p.click('#ru-volver');
-      eq([await p.locator('#ru-lamina canvas').count(), await p.inputValue('#ru-destino')], [0, '750000'], '83 · el regreso libera el lienzo y muestra la siguiente etapa');
+      eq([await p.locator('#ru-lamina canvas').count(), await p.inputValue('#ru-destino')], [0, '582500'], '83 · el regreso libera el lienzo y muestra la siguiente parada');
       await p.click('#ru-memoria');
       ok(!await p.isChecked('#ru-incluir'), '83 · la inclusión de los datos se reinicia');
       await p.keyboard.press('Escape');
       await p.waitForFunction(() => document.activeElement?.id === 't-ruta' && !document.querySelector('#ru-paisaje svg'));
       eq(await libro(), antes, '83 · la simulación y la carta cancelada dejan intactos compras, saldo, etapa y cartas');
+      await p.click('#t-intercambiar');
+      eq(await p.evaluate(() => ['t-pct', 't-desde', 't-pct-etapa', 't-hasta', 't-pct-total'].map((id) => document.getElementById(id).textContent)),
+        ['13%', 'Desde 500,000 sats', '13%', 'Total hacia 750,000 sats', '71%'], '83 · la montaña conserva su etapa y el total original');
       await p.evaluate(async () => {
         const pestanas = await import(document.querySelector('link[rel=modulepreload][href^="/pestanas.js"]').href);
         pestanas.fijarModoPestanas(false);

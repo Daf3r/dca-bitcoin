@@ -1,5 +1,5 @@
 import { avisar } from './avisar.js';
-import { etapasFuturas, fechaLarga, mananaISO, nombreHito, textoApertura } from './lib.js';
+import { etapasFuturas, fechaLarga, mananaISO, textoApertura, textoMeta } from './lib.js';
 import { cartaAbierta, cartaSellada } from './arte-sellos.js';
 import { pose } from './arte-osos-poses.js';
 import { cumpleDeHoy } from './pintar.js';
@@ -116,7 +116,7 @@ export function escribirCarta(etapa = null) {
   sel.textContent = '';
   const opciones = etapasFuturas(R.sats);
   if (etapa != null && !opciones.includes(etapa)) opciones.push(etapa);
-  for (const m of opciones) { const o = document.createElement('option'); o.value = String(m); o.textContent = m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`; sel.append(o); }
+  for (const m of opciones) { const o = document.createElement('option'); o.value = String(m); o.textContent = textoMeta(m); sel.append(o); }
   if (etapa != null) sel.value = String(etapa);
   document.querySelector(etapa == null ? 'input[name="cap-cuando"][value="fecha"]' : 'input[name="cap-cuando"][value="etapa"]').checked = true;
   alternarCuando();
