@@ -1,5 +1,5 @@
-import { aFecha, costoVsPromedio, muestrear, etapaSiguiente, etapasHasta, entero, rangoEtapa, fechaCorta, fechaLarga, hoyISO, masMovieron, numCorto, pct, perfilDolar, serieCostoPromedio, serieGrafico, serieSatsAcum, serieSatsPorDolar, serieValor, usd0, usdSigno } from './lib.js';
-import { encuadrar, periodoAnterior, rangoInicial } from './intervalos.js';
+import { aFecha, costoVsPromedio, etapaSiguiente, etapasHasta, entero, rangoEtapa, fechaCorta, fechaLarga, hoyISO, masMovieron, numCorto, pct, perfilDolar, serieCostoPromedio, serieGrafico, serieSatsAcum, serieSatsPorDolar, serieValor, usd0, usdSigno } from './lib.js';
+import { encuadrar, periodoAnterior, rangoInicial, tramosDePrecio } from './intervalos.js';
 import { dibujarGrafico, instalarLectura, soltarGrafico } from './grafico.js';
 import { dibujarValor, instalarLecturaValor } from './valor.js';
 import { dibujarEscalera, instalarEscalera } from './escalera.js';
@@ -90,14 +90,16 @@ function periodoDe(serie, i, j) {
 function pintarMini(serie) {
   const camino = $('dg-mini');
   if (ocultas.includes('precio') || serie.length < 2) { camino.removeAttribute('d'); return; }
-  const puntos = muestrear(serie, 112);
+  const tramos = tramosDePrecio(serie, 112);
+  const cortes = new Set(tramos.map(t => t[0]));
+  const puntos = tramos.flat();
   const escala = datos.log ? Math.log : n => n;
   const valores = puntos.map(p => escala(p.p));
   const lo = Math.min(...valores), alto = Math.max(...valores) - lo || 1;
   let pos = 0;
   camino.setAttribute('d', puntos.map((p,i) => {
     while (pos < serie.length - 1 && serie[pos] !== p) pos++;
-    return (i ? 'L' : 'M') + (300*pos/(serie.length-1)).toFixed(1) + ' ' + (37-34*(valores[i]-lo)/alto).toFixed(1);
+    return (cortes.has(p) ? 'M' : 'L') + (300*pos/(serie.length-1)).toFixed(1) + ' ' + (37-34*(valores[i]-lo)/alto).toFixed(1);
   }).join(''));
 }
 function pintarCompleto() {
@@ -123,7 +125,8 @@ function pintarEncuadre() {
   const sinPrecio = ocultas.includes('precio');
   const comparacion = !sinPrecio && par ? periodoAnterior(serie, encuadre) : null;
   const lectura = $('dg-par');
-  const txt = comparacion ? 'Anterior · ' + periodoDe(comparacion.anterior, 0, comparacion.dias) + ' · ' + pct(comparacion.variacion) :
+  const txt = comparacion ? 'Anterior · ' + periodoDe(comparacion.anterior, 0, comparacion.anterior.length - 1) + ' · ' + pct(comparacion.variacion) +
+    (comparacion.huecos ? ' · Días sin cierre' : '') :
     'Faltan cierres anteriores. Prueba un periodo más corto.';
   lectura.hidden = !encuadre || !par || sinPrecio;
   lectura.classList.toggle('con-datos', !!comparacion);

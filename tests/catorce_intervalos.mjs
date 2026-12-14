@@ -1,7 +1,7 @@
 // Calendario UTC de los cierres. Un periodo compara cierres separados
 // por el mismo número de días, incluso en febrero de un año bisiesto.
 import assert from 'node:assert/strict';
-import { encuadrar, periodoAnterior, rangoInicial } from '../app/static/intervalos.js';
+import { encuadrar, periodoAnterior, rangoInicial, tramosDePrecio } from '../app/static/intervalos.js';
 
 const serie=Array.from({length:141},(_,i)=>({
   fecha:new Date(Date.UTC(2024,0,1+i)).toISOString().slice(0,10),
@@ -22,8 +22,18 @@ assert.equal(igual.anterior.length,31);
 assert.equal(igual.variacion,(serie[60].p/serie[30].p-1)*100);
 assert.equal(igual.variacionActual,(serie[90].p/serie[60].p-1)*100);
 assert.equal(periodoAnterior(serie,{desde:10,hasta:90}),null,'no inventa cierres');
-assert.equal(periodoAnterior(serie.toSpliced(49,1),{desde:59,hasta:89}),null,'hueco en el anterior');
-assert.equal(periodoAnterior(serie.toSpliced(69,1),{desde:60,hasta:89}),null,'hueco en el elegido');
+const interrumpida=serie.filter((_,i)=>i!==49&&i!==69);
+const conHuecos=periodoAnterior(interrumpida,{desde:59,hasta:88});
+assert.ok(conHuecos,'un día intermedio sin cierre no borra los dos periodos');
+assert.equal(conHuecos.dias,30);
+assert.equal(conHuecos.anterior[0].fecha,igual.anterior[0].fecha);
+assert.equal(conHuecos.anterior.at(-1).fecha,igual.anterior.at(-1).fecha);
+assert.equal(conHuecos.variacion,igual.variacion);
+assert.equal(conHuecos.variacionActual,igual.variacionActual);
+assert.equal(conHuecos.anterior.length,30);
+assert.equal(conHuecos.huecos,true);
+assert.equal(periodoAnterior(serie.toSpliced(30,1),{desde:59,hasta:89}),null,'falta el extremo anterior');
+
 assert.equal(periodoAnterior(serie.toSpliced(41,1,{...serie[41],p:0}),seleccion),null);
 assert.equal(periodoAnterior(serie,null),null);
 assert.equal(periodoAnterior(serie,{desde:3,hasta:3}),null);
@@ -42,4 +52,21 @@ for(const n of [2,5,10,140,803,3001]) {
     v=nuevo;
   }
 }
+
+// Cada segmento conserva sus bordes incluso al reducir muchos días.
+for(const tam of [2,8,100]){
+  const tramos=tramosDePrecio(interrumpida,tam);
+  assert.deepEqual(tramos.map(t=>[t[0].fecha,t.at(-1).fecha]),
+    [[0,48],[50,68],[70,140]].map(([i,j])=>[serie[i].fecha,serie[j].fecha]));
+}
+assert.deepEqual(tramosDePrecio([],20),[]);
+assert.equal(tramosDePrecio(serie,5).length,1);
+assert.equal(tramosDePrecio(serie.toSpliced(33,1),5).length,2);
+
+const aislada=serie.slice(0,3).toSpliced(1,1);
+assert.deepEqual(tramosDePrecio(aislada,1),[[aislada[0]],[aislada[1]]]);
+assert.equal(igual.huecos,false);
+assert.equal(periodoAnterior(serie.toSpliced(80,1,serie[79]),seleccion),null,'fechas repetidas');
+assert.equal(periodoAnterior(serie.toSpliced(37,1,{...serie[37],p:NaN}),seleccion),null);
+assert.equal(periodoAnterior(serie,{desde:-1,hasta:90}),null);
 console.log('300 · Intervalos, cierres ausentes y 2100 cambios de encuadre');

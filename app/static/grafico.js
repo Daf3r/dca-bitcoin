@@ -1,5 +1,6 @@
 // Gráfico del precio de BTC con tus compras encima y tu costo promedio.
-import { usd, usd0, usdSigno, entero, pct, fechaLarga, fechaCorta, ubicar, muestrear, aFecha, tramosCaida, ticksPrecio, comprasPorMes, UMBRAL_POR_MES } from './lib.js';
+import { usd, usd0, usdSigno, entero, pct, fechaLarga, fechaCorta, aFecha, tramosCaida, ticksPrecio, comprasPorMes, UMBRAL_POR_MES } from './lib.js';
+import { tramosDePrecio } from './intervalos.js';
 import { sinMovimiento } from './movimiento.js';
 import { ilustracion } from './iconos.js';
 import { pegarHtml } from './cifras.js';
@@ -41,12 +42,10 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   const bandas = tramosCaida(serie);
   // Con años de datos diarios, ~2 puntos por cada 3 px bastan y el móvil va fluido.
   const tope = Math.min(300, Math.round(W / 3));
-  const pts = muestrear(visible, tope);
-  if (pts[0] !== visible[0]) pts.unshift(visible[0]);
-  const anterior = comparacion ? muestrear(comparacion.anterior, tope) : null;
-  if (anterior && anterior[0] !== comparacion.anterior[0]) anterior.unshift(comparacion.anterior[0]);
-  // ubicar solo descarta las fechas previas al primer cierre. Buscar la
-  // coordenada exacta más tarde, para los puntos que sí se van a dibujar.
+  const tramos = tramosDePrecio(visible, tope), pts = tramos.flat();
+  const anterior = comparacion ? tramosDePrecio(comparacion.anterior, tope) : null;
+  // Los movimientos se mantienen en su fecha, incluso si ese día
+  // falta el cierre. Un movimiento en vivo puede ir más allá del último.
   const dentro = c => c.fecha >= visible[0].fecha && (!pasado || c.fecha <= visible.at(-1).fecha);
   const enRango = compras.filter(dentro);
   const ventasRango = ventas.filter(dentro);
@@ -56,7 +55,7 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   const porMes = enRango.length > UMBRAL_POR_MES;
   const dibujadas = porMes ? [...comprasPorMes(enRango.filter((c) => !c.extra)), ...enRango.filter((c) => c.extra)] : enRango;
   const ps = pts.map((x) => x.p).concat(dibujadas.map((c) => c.precio), ventasRango.map((c) => c.precio));
-  if (anterior) for (const punto of anterior) ps.push(punto.p);
+  if (anterior) for (const tramo of anterior) for (const punto of tramo) ps.push(punto.p);
   let lo = Math.min(...ps), hi = Math.max(...ps);
   const promDentro = promedio && promedio > lo * 0.7 && promedio < hi * 1.3;
   if (promDentro) { lo = Math.min(lo, promedio); hi = Math.max(hi, promedio); }
@@ -78,7 +77,14 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   const t0 = Date.parse(pts[0].fecha), t1 = Date.parse(pts.at(-1).fecha);
   const x = (f) => m.l + ((Date.parse(f) - t0) / Math.max(1, t1 - t0)) * (W - m.l - m.r);
   const y = (p) => m.t + (1 - (f(p) - lo) / (hi - lo)) * (H - m.t - m.b);
-  const linea = pts.map((s, i) => `${i ? 'L' : 'M'}${f1(x(s.fecha))} ${f1(y(s.p))}`).join('');
+  // Cada relleno vuelve a su propia línea de base antes del hueco.
+  // Una cotización aislada conserva un punto con su fecha.
+  const dibujarTramo = (tramo, proyectar) => tramo.map((s, i) =>
+    `${i ? 'L' : 'M'}${f1(proyectar(s.fecha))} ${f1(y(s.p))}`).join('') + (tramo.length === 1 ? 'h.1' : '');
+  const trazos = tramos.map(t => dibujarTramo(t, x));
+  const linea = trazos.join('');
+  const cerrarEn = alto => tramos.map((t, i) => trazos[i] +
+    `L${f1(x(t.at(-1).fecha))} ${alto}L${f1(x(t[0].fecha))} ${alto}Z`).join('');
 
   // Al cambiar de rango (no en cada repintado) el dibujo anterior se desvanece mientras entra el nuevo.
   const viejo = host.querySelector('svg');
@@ -118,17 +124,17 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
     .map((v) => ({ v, yy: y(v) }))
     .filter(({ yy }) => yy > m.t + 12 && yy < H - m.b - 8 && evita.every((e) => Math.abs(yy - e) > 17));
   for (const { yy } of ticksP) s += `<line class="v-rej g-rej" x1="${m.l}" x2="${W - m.r}" y1="${f1(yy)}" y2="${f1(yy)}"/>`;
-  s += `<path class="g-area" d="${linea}L${f1(x(pts.at(-1).fecha))} ${H - m.b}L${f1(x(pts[0].fecha))} ${H - m.b}Z"/>`;
+  s += `<path class="g-area" d="${cerrarEn(H - m.b)}"/>`;
   // Entre el precio y tu costo promedio: sombra lisa por encima de tu costo (vas ganando) y rayas por debajo (vas perdiendo).
   if (promDentro) {
-    const cerrada = `${linea}L${f1(xf)} ${f1(yPromedio)}L${f1(xi)} ${f1(yPromedio)}Z`;
+    const cerrada = cerrarEn(f1(yPromedio));
     s += `<path class="g-zona-g" clip-path="url(#g-clip-g)" d="${cerrada}"/><path class="g-zona-p" clip-path="url(#g-clip-p)" d="${cerrada}"/>`;
   }
   if (anterior) {
     // Los dos trazos comparten escala de precio y distancia en días.
-    const base = Date.parse(anterior[0].fecha);
+    const base = Date.parse(anterior[0][0].fecha);
     const previoX = f => xi + (xf - xi) * (Date.parse(f) - base) / (t1 - t0);
-    const d = anterior.map((p, i) => `${i ? 'L' : 'M'}${f1(previoX(p.fecha))} ${f1(y(p.p))}`).join('');
+    const d = anterior.map(t => dibujarTramo(t, previoX)).join('');
     s += `<path class="g-anterior" d="${d}"/>`;
   }
   s += `<path class="g-linea" d="${linea}"/>`;
@@ -152,7 +158,8 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   // Las compras van a su propio precio: un único path de círculos, ligero aunque sean cientos.
   // (69 · rareza) En un lienzo estrecho con muchos puntos, algo más pequeños: no se amontonan sobre la línea del costo.
   const r = (dibujadas.length > 120 ? 2.6 : dibujadas.length > 30 ? 3.6 : 5.5) * (W < 480 && dibujadas.length > 30 ? 0.78 : 1);
-  const cxy = dibujadas.map((c) => [x(visible[ubicar(c.fecha, visible)].fecha), y(c.precio)]);
+  const posicion = fecha => Math.max(xi, Math.min(xf, x(fecha)));
+  const cxy = dibujadas.map((c) => [posicion(c.fecha), y(c.precio)]);
   // El tamaño de cada punto sigue a los sats de esa compra (raíz cuadrada: el área, no el radio, es proporcional), entre 0.75 y 1.45 veces el normal.
   const mediana = (() => { const v = dibujadas.map((c) => c.sats).filter((q) => q > 0).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : 1; })();
   const rs = dibujadas.map((c) => r * Math.min(1.45, Math.max(0.75, Math.sqrt((c.sats || mediana) / mediana))));
@@ -161,7 +168,7 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   const extras = cxy.map((p, i) => [p, rs[i] + 3.2, dibujadas[i].extra]).filter((q) => q[2]);
   if (extras.length) s += `<path class="g-extras" d="${extras.map(([[cx, cy], re]) => `M${f1(cx - re)} ${f1(cy)}a${f1(re)} ${f1(re)} 0 1 0 ${f1(2 * re)} 0a${f1(re)} ${f1(re)} 0 1 0 ${f1(-2 * re)} 0`).join('')}"/>`;
   // Las ventas van como rombos huecos a su precio de venta.
-  const vxy = ventasRango.map((c) => [x(visible[ubicar(c.fecha, visible)].fecha), y(c.precio)]);
+  const vxy = ventasRango.map((c) => [posicion(c.fecha), y(c.precio)]);
   const rv = r + 1.5;
   const puntos = [...dibujadas.map((c, i) => ({ c, x: cxy[i][0], y: cxy[i][1] })), ...ventasRango.map((c, i) => ({ c, x: vxy[i][0], y: vxy[i][1] }))];
   if (vxy.length) s += `<path class="g-ventas" d="${vxy.map(([cx, cy]) => `M${f1(cx)} ${f1(cy - rv)}L${f1(cx + rv)} ${f1(cy)}L${f1(cx)} ${f1(cy + rv)}L${f1(cx - rv)} ${f1(cy)}Z`).join('')}"/>`;
@@ -217,7 +224,7 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   const operaciones = enRango.length ? ` ${entero(enRango.length)} ${cantidad} aquí${porMes ? ', un punto por mes' : ''}.` : '';
   // Una sola frase en el árbol de accesibilidad. Solo el texto de la vista
   // ampliada necesita estilo y cifras pegadas a su unidad.
-  const frase = `BTC ${usd0(u.p)} hoy, ${pct(cambio)} ${periodo}.${operaciones}`;
+  const frase = `BTC ${usd0(u.p)} hoy, ${pct(cambio)} ${periodo}.${operaciones}${tramos.length > 1 ? ' Hay días sin cierre.' : ''}`;
   const plazo = { 30: '30 días', 182: '6 meses', 365: '1 año' }[rango] ?? `Desde ${mes(pts[0].fecha)}`;
   const defecto = lectura.id === 'g-lectura' ? `<span class="sr">${frase}</span>
     <span class="g-resumen" aria-hidden="true">

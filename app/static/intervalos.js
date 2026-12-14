@@ -1,3 +1,5 @@
+import { muestrear } from './lib.js';
+
 // Una ventana apunta a los cierres existentes. El último puede ser la
 // cotización viva. Los días se calculan en UTC como el eje de la curva.
 const DIA = 864e5;
@@ -22,21 +24,51 @@ export function encuadrar(n, v, factor, origen = .5, destino = origen) {
   return { desde, hasta: desde + ancho };
 }
 
+// Separar antes de muestrear. Tras reducir la curva, dos puntos seguidos
+// pueden representar días lejanos aunque haya cierres para todo el periodo.
+export function tramosDePrecio(serie, tope) {
+  if (!serie.length) return [];
+  const tramos = [];
+  let inicio = 0, anterior = Date.parse(serie[0].fecha);
+  for (let i = 1; i <= serie.length; i++) {
+    if (i < serie.length) {
+      const fecha = Date.parse(serie[i].fecha);
+      const seguido = fecha === anterior + DIA;
+      anterior = fecha;
+      if (seguido) continue;
+    }
+    const tramo = i - inicio === serie.length ? serie : serie.slice(inicio, i);
+    const cantidad = Math.max(1, Math.round(tope * tramo.length / serie.length));
+    const muestra = muestrear(tramo, cantidad);
+    // muestrear conserva el último cierre. Aquí también interesa el primero.
+    if (muestra[0] !== tramo[0]) muestra.unshift(tramo[0]);
+    tramos.push(muestra);
+    inicio = i;
+  }
+  return tramos;
+}
+
 export function periodoAnterior(serie, v) {
-  if (!v) return null;
-  const dias = v.hasta - v.desde;
-  const inicio = v.desde - dias;
-  if (dias < 1 || inicio < 0 || v.hasta >= serie.length) return null;
-  const base = Date.parse(serie[inicio].fecha);
+  if (!v || !serie[v.desde] || !serie[v.hasta] || v.desde >= v.hasta) return null;
+  const limite = Date.parse(serie[v.desde].fecha);
+  const dias = (Date.parse(serie[v.hasta].fecha) - limite) / DIA;
+  if (!Number.isInteger(dias) || dias < 1) return null;
+  // La misma duración real aunque falten cierres entre los extremos.
+  // Nunca tomar el precio del día vecino como referencia.
+  const base = limite - dias * DIA;
+  const inicio = serie.findIndex(p => Date.parse(p.fecha) === base);
+  if (inicio < 0 || inicio >= v.desde) return null;
+  let ultimo = base - DIA;
   for (let i = inicio; i <= v.hasta; i++) {
     const { fecha, p } = serie[i];
-    if (!(p > 0) || !Number.isFinite(p) || Date.parse(fecha) !== base + (i - inicio) * DIA) return null;
+    const t = Date.parse(fecha);
+    if (!(p > 0) || !Number.isFinite(p) || !(t > ultimo) || (t - base) % DIA !== 0) return null;
+    ultimo = t;
   }
-  // El precio del límite común es el cierre de la primera variación y
-  // el punto de partida de la segunda. Aquí no se cuentan operaciones.
   return {
     dias,
     anterior: serie.slice(inicio, v.desde + 1),
+    huecos: v.hasta - inicio < 2 * dias,
     variacion: (serie[v.desde].p / serie[inicio].p - 1) * 100,
     variacionActual: (serie[v.hasta].p / serie[v.desde].p - 1) * 100,
   };

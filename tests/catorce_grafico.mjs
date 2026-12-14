@@ -79,4 +79,33 @@ try{
     await cerrar();
     console.log('300 · Fechas, escala, comparación y regreso',width);
   }
+  // Un día ausente en cada periodo conserva la escala temporal, separa
+  // los dos trazos y las áreas sombreadas y mantiene la fecha del extremo.
+  const huecos=await pagina(b,s.url,{width:390,height:844,muestra:true,dia:hoy,efectos:'ninguno',tema:'oscuro'});
+  const p=huecos.p;
+  p.setDefaultTimeout(40000);
+  try{
+    const incompletos=precios.filter((_,i)=>i!==106&&i!==135);
+    await p.route('**/api/historico?*',r=>r.fulfill({json:{precios:incompletos}}));
+    await huecos.abrir();
+    await p.click('#pestanas [data-pestana="graficos"]');
+    await p.waitForSelector('#lienzo .g-linea');
+    await p.click('#rangos [data-r="30"]');
+    await p.click('#g-ampliar');
+    await p.waitForSelector('#dg-lienzo .g-linea');
+    await p.locator('#dg-comparar').press('Enter');
+    const texto=await p.textContent('#dg-par');
+    assert.match(texto,/Anterior .*%/);
+    assert.match(texto,/sin cierre/i);
+    for(const [sel,n] of [['.g-linea',2],['.g-anterior',2],['.g-area',2],['#dg-mini',3]]){
+      const ruta=await p.getAttribute(sel==='#dg-mini'?sel:'#dg-lienzo '+sel,'d');
+      assert.equal((ruta.match(/M/g)||[]).length,n,sel);
+      assert.doesNotMatch(ruta,/NaN|undefined/);
+      if(sel==='.g-area')assert.equal((ruta.match(/Z/g)||[]).length,n);
+    }
+    assert.ok(await p.locator('#dg-cerrar').isVisible());
+    await huecos.foto('300-huecos');
+    console.log('308 · dos tramos por periodo y tres en la vista general, sin unir días ausentes');
+  }finally{await huecos.cerrar();}
+
 }finally{await b.close();s.parar();}
