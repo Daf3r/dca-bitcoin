@@ -136,9 +136,11 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   }
   const techoMin = techo + (esc ? 30 : 14);
   const limite = (xa, xb) => {
-    let y = Infinity;
-    for (const [x, yy] of muestras) if (x > xa - 10 && x < xb + 10) y = Math.min(y, yy);
-    return y === Infinity ? techoMin : Math.max(techoMin, y - 11);
+    // Un mismo edificio puede quedar bajo dos tramos del zigzag.
+    // Lo limita el de más abajo en la pantalla, incluidas las luces.
+    let y = -Infinity;
+    for (const [x, yy] of muestras) if (x > xa - 7 && x < xb + 7) y = Math.max(y, yy);
+    return Math.max(techoMin, y + 7);
   };
   const cabe = (xa, xb, alto) => yg - alto >= limite(xa, xb) && xa >= 0 && xb <= W;
   const piezas = [];
@@ -156,7 +158,7 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   // El ancho incluye la nave lateral. El kiosco empieza después del último contrafuerte.
   // En una franja de valle baja, incluso la punta de la cruz queda
   // bajo el inicio del recorrido. En escritorio el pueblo está al lado.
-  const altoTorre = esc ? 1 : Math.max(.72,Math.min(1,(yg-by-3)/(37*u)));
+  const altoTorre = esc ? 1 : Math.max(.72,Math.min(1,(yg-by-7.5)/(ALTO_IGLESIA*u)));
   const iglesia = colocar(ANCHO_IGLESIA, ALTO_IGLESIA, { tipo: 'iglesia' }, altoTorre);
   if (iglesia) piezas.push(iglesia);
   // La plaza: un hueco de 26 unidades (el pino de Navidad y, en otras fechas, su árbol), con los faroles en sus esquinas.
@@ -268,6 +270,7 @@ export function lugaresPueblo(sit) {
       // (Campamento 45, idea 173) La rama baja del árbol de la plaza, del lado del astro y dentro de su copa: donde se posa el tecolote.
       lug.rama.push(geo.ceiba.rama); // (50) ahora, en la copa de la ceiba
       // (36) Frente al nacimiento de Navidad, del lado contrario al astro y con aire (no lo tapan).
+      lug.nacimiento = [cx + w * .62, yg + .4*k, .9*k];
       lug.portal.push([cx + w * 0.62 - sol * 14 * k, yg + 2.4 * k, k]);
       lug.poste.push([xr + 3.6 * k, yg - 5.1 * k, k], [xr + w - 1 * k, yg - 5.1 * k, k]);
       // (Pulido) Lo que ya ocupa la plaza y nadie pisa: el perro echado y las gallinas (ver `pueblo`). Delante de la cruz de mayo sí
@@ -447,17 +450,28 @@ function fuenteDePlaza(s) {
   return [q.x-2.3*z,s.yg+Math.min(6.22*z,espacio-3.7*z),z];
 }
 
-function pila(q) {
-  if(!q)return '';
-  const [x,y,k]=q;
-  return `<g class="v-pila" transform="translate(${f1(x)} ${f1(y)}) scale(${k.toFixed(3)})">
-    <path class="v-pila-arcilla" d="M-8.9-.9v1.5C-8.9 4.4 8.9 4.4 8.9.6V-.9Z"/>
-    <path class="v-pila-cal" d="M-9.2-1a9.2 2.55 0 1 0 18.4 0 9.2 2.55 0 1 0-18.4 0M-7.8.6v1.2h.45V.6M-5.7 1v1.55h.5V1M-3 1.45v1.63h.55V1.45M.25 1.55V3.2h.6V1.55M3.34 1.35v1.62h.6V1.35M6 1v1.4h.53V1M8 .3v1.3h.4V.3"/>
-    <path class="v-pila-agua" d="M-8.1-1.1a8.1 1.85 0 1 0 16.2 0 8.1 1.85 0 1 0-16.2 0"/>
-    <path class="v-pila-arcilla" d="M-2.3-1Q-.2-1.4-.8-5Q-3-5.4-3.6-7H3.6Q3-5.4.8-5Q.2-1.4 2.3-1Q0-.26-2.3-1"/>
-    <path class="v-pila-cal" d="M-3.8-7a3.8.83 0 1 0 7.6 0 3.8.83 0 1 0-7.6 0M-1.8-1l1.4-.5V-4.8l-.45 2.6ZM-.8-8a.8.8 0 1 0 1.6 0 .8.8 0 1 0-1.6 0"/>
-    <path class="v-pila-salto" d="M0-8Q-1.8-13-2.6-7M0-8Q1.8-13 2.6-7M-2.9-7Q-5.8-6.9-5.8-1.4M2.9-7Q5.8-6.9 5.8-1.4M-4.1-1.36h-2.4M4.1-1.36h2.4M1.6-.1h2"/>
-  </g>`;
+// La arcilla comparte tinta con la teja, el agua con el vidrio azul,
+// los remates con los bronces y la espuma con los calados. La pila se
+// pinta en los cuatro trazos que ya existen, también sin animación.
+function pila(q,add) {
+  if(!q)return;
+  const [x,y,k]=q,m=(a,b)=>[x+a*k,y+b*k];
+  const {p,pol,disco,caja}=trazos(m,k);
+  add('techo-s',`M${p(-8.96,-1)}V${f1(y+.66*k)}C${p(-8.96,4.4)} ${p(8.96,4.4)} ${p(8.96,.66)}L${p(8.96,-1)}Z`
+    +elipse(...m(0,-1),9.27*k,2.57*k));
+  add('ig-vitrales',elipse(...m(0,-1.1),8.15*k,1.97*k));
+  add('ig-dorado',pol([-2.25,-1],[-.66,-2],[-.66,-5.1],[-3.69,-7],[3.69,-7],[.66,-5.1],[.66,-2],[2.25,-1])
+    +disco(0,-7.91,.82));
+  let luz=elipse(...m(0,-7),3.71*k,.67*k);
+  for(const l of [-1,1]){
+    luz+=`M${p(0,-8)}Q${p(1.8*l,-13.7)} ${p(2.79*l,-7)}Q${p(1.71*l,-12)} ${p(0,-7.25)}Z`
+      +`M${p(2.73*l,-7)}Q${p(6*l,-6.9)} ${p(6*l,-1.43)}L${p(5.56*l,-1.43)}Q${p(5.56*l,-6.4)} ${p(2.73*l,-6.45)}Z`
+      +elipse(...m(l*5.8,-1.41),1.22*k,.26*k)
+      +`M${p(0,.96)}Q${p(8.05*l,.84)} ${p(9.21*l,-1.33)}Q${p(8.95*l,1.42)} ${p(0,1.61)}Z`
+      +`M${p(-9.2*l,-1.05)}Q${p(-8.61*l,-3.5)} ${p(0,-3.6)}Q${p(-8.09*l,-3.01)} ${p(-8.19*l,-1.05)}Z`;
+  }
+  for(let i=-3;i<=3;i++)luz+=caja(i*2.53-.23,1.38-i*i*.096,.48,1.5);
+  add('calado',luz);
 }
 
 /**
@@ -730,6 +744,7 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   const humo = humos.slice(0, sit.forma === 'esc' ? 2 : 1).map(([hx, hy], i) => [0, 1, 2].map((j) => `<circle class="efecto-ambiente v-humos v-hu v-hu-${j}${i ? ' v-hu-b' : ''}" cx="${f1(hx)}" cy="${f1(hy)}" r="${f1((1.4 + j * 0.45) * u)}"/>`).join('')).join('');
   const sw = (n) => ` stroke-width="${f1(n * u)}"`;
   const p = (clase, k, extra = '', X = A) => (X[k] ? `<path class="${clase}" d="${X[k]}"${extra}/>` : '');
+  pila(fuenteDePlaza(sit),add);
   const frentes = COLORES.map((c) => p(`v-frente v-c-${c}`, `frente-${c}`)).join('') + p('v-hogar', 'hogar') + (colorObra ? p(`v-frente v-c-${colorObra} v-obra`, 'obra') : '') + COLORES.map((c) => p(`v-pared-l v-c-${c}`, `lado-${c}`)).join('')
     + Object.entries(mural).map(([k, d]) => (d ? `<path class="v-mural v-mural-${k}" d="${d}"/>` : '')).join('');
   // La fila de atrás, entera y en su orden (sombra, muro de la terraza, paredes, tejados, puertas y ventanas), antes que la iglesia.
@@ -768,7 +783,7 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
     + `<path class="v-cordel" d="${cuerda}"${sw(.3)}/>${[1,0,2].map(j=>`<path class="v-navidad v-foco v-foco-${j}" d="${foco[j]}"/>`).join('')}`
     + `${p('v-farol-poste', 'farol-poste', sw(.55))}${p('v-farol-lampara', 'farol-lampara')}${p('v-farol-luz', 'farol-luz', sw(1.1))}`
     + `${navidad}${bandera.map((d, j) => `<path class="v-fiesta v-band v-band-${j}" d="${d}"/>`).join('')}`
-    + `${patrias}${cruzMayo}<g class="v-vecinos">${vecinos}</g>${p('v-animal', 'animal')}${p('v-gallina', 'gallina')}${pila(fuenteDePlaza(sit))}${humo}</g>`;
+    + `${patrias}${cruzMayo}<g class="v-vecinos">${vecinos}</g>${p('v-animal', 'animal')}${p('v-gallina', 'gallina')}${humo}</g>`;
 }
 
 /** 234 · Ramas que se solapan, guirnaldas en dos senos y adornos que

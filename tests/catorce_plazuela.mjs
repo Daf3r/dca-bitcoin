@@ -16,14 +16,17 @@ for(const [forma,W,H,by,bx] of [['tel',390,764,600,55],['tel',320,606,514,50],
     assert.ok(x-8*k>lug.atrio[3][0]+2*k,forma+' atrio');
     assert.ok(x+8*k<lug.pino.x0);
     const svg=pueblo(s);
-    assert.match(svg,/v-pila-agua/);
-    assert.match(svg,/v-pila-cal/);
+    const agua=svg.split('class="v-ig-vitrales" d="')[1].split('"')[0];
+    const espuma=svg.split('class="v-calado" d="')[1].split('"')[0];
+    assert.ok(agua.includes(`M${(x-8.15*k).toFixed(1)} ${(y-1.1*k).toFixed(1)}`));
+    assert.ok(espuma.includes(`M${x.toFixed(1)} ${(y-8*k).toFixed(1)}`));
     assert.doesNotMatch(svg,/NaN|undefined|Infinity|<script|style=/);
   }
 }
 const fila=['vecino','osezno','delantal','campesino'].map((t,i)=>({t,x:i*14,y:65,k:2,r:i}));
 const retrato=svgVecinos(fila);
-assert.match(retrato,/v-vo-chapa/);
-assert.equal(retrato.match(/class="v-vo-chapa"/g).length,1);
-assert.ok((retrato.match(/<path/g)||[]).length<=11,'tinta compartida por toda la calle');
+const sombra=retrato.split('class="v-vo-som" d="')[1].split('"')[0];
+assert.ok((sombra.match(/a0.8 0.4/g)||[]).length>=8,'dos mejillas por retrato');
+assert.equal(retrato.match(/class="v-vo-som"/g).length,1);
+assert.ok((retrato.match(/<path/g)||[]).length<=10,'tinta compartida por toda la calle');
 console.log('310–311 · pila entre iglesia y kiosco, puerta libre y colores compartidos');

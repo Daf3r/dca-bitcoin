@@ -7,7 +7,7 @@
 // Quién está dónde depende del turno (cielo.js: `turno`, por la hora y el día de El Salvador) y nunca de las cuentas ni de las compras.
 const f1 = (n) => n.toFixed(1);
 const RAD = Math.PI / 180;
-export const TONOS = ['perro', 'pelo', 'som', 'capa', 'r0', 'r1', 'r2', 'azul', 'palma', 'metal', 'pelo2', 'chapa', 'rasgo', 'brasa']; // ('azul', solo el 15 de septiembre; 'perro', el perro escondido de la Navidad: campamento 41; 'metal', la máscara del disfraz de diciembre: campamento 57; 'capa', el verde oscuro de su capa por detrás, antes que la ropa: 67a)
+export const TONOS = ['perro', 'pelo', 'som', 'capa', 'r0', 'r1', 'r2', 'azul', 'palma', 'metal', 'pelo2', 'rasgo', 'brasa']; // ('azul', solo el 15 de septiembre; 'perro', el perro escondido de la Navidad: campamento 41; 'metal', la máscara del disfraz de diciembre: campamento 57; 'capa', el verde oscuro de su capa por detrás, antes que la ropa: 67a)
 /** Cuánto mide una unidad del dibujo frente a la unidad del pueblo (`u`): el adulto queda en unas 6.7 u (una persona de antes, 7). */
 export const E = 0.82;
 /** La talla de un osezno frente a un adulto. */
@@ -518,7 +518,9 @@ export function vecinos(lista, { sol = 1, articulaciones = null } = {}) {
       if (articulaciones && pieza === PATA_I) articulaciones.i = d;
       else if (articulaciones && pieza === PATA_D) articulaciones.d = d;
       else if (articulaciones && pieza === PEDAL) articulaciones.pedal = d;
-      else tonos[tono] += d;
+      // El rubor comparte el tono del contorno del pelaje, pero se
+      // refleja con la mirada (la sombra se orienta según el sol).
+      else tonos[tono==='chapa'?'som':tono] += d;
     }
     if (!COSAS.has(t) && !SIN_PIE.has(t)) {
       const q = (u, v) => `${f1(x + sol * u * kk)} ${f1(y + v * kk)}`;

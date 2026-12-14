@@ -12525,10 +12525,8 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-paseantes { d
 
 /* 310 · Las tejas reflejan el alba y la plaza recoge el color de las
    lámparas. Las fachadas siguen las pinturas reales de cada hogar. */
-.v-pila-arcilla { fill:color-mix(in oklab, #aa5537 calc(var(--v-luz) + 10%), var(--monte-sombra)); }
-.v-pila-cal { fill:color-mix(in oklab, #ffe7ae calc(var(--v-luz) + 28%), var(--monte)); }
-.v-pila-agua { fill:color-mix(in oklab, #139caa calc(var(--v-luz) + 26%), #16517f); }
-.v-pila-salto { fill:none; stroke:#acffff; stroke-width:.43; stroke-linecap:round; }
+.v-pueblo .v-ig-vitrales { fill:color-mix(in oklab, #169fad calc(var(--v-luz) + 22%), #174166); }
+.v-pueblo .v-calado { fill:color-mix(in oklab,#ffedc2 calc(var(--v-luz) + 24%), var(--monte)); }
 .montana .v-pueblo { --v-cal:#ffedd1; --v-teja:#d45735; --v-teja-s:#86302c; }
 html:is([data-cielo=amanecer],[data-cielo=atardecer]) .v-pueblo {
   --v-luz:70%; --v-som:56%; --v-teja:#c94b32; --v-blanco:83%;
@@ -12542,10 +12540,12 @@ html[data-navidad] .v-pueblo .v-foco { stroke-width:.16; stroke:#ffd974; }
 
 /* La ropa varía con el oficio. La cara conserva contraste al amanecer,
    también cuando todos los vecinos se pintan en una misma pasada. */
-.montana .v-vo-chapa { fill:color-mix(in oklab,#ff8961 calc(var(--v-blanco) + 13%),#673645); }
 .montana .v-vo-rasgo { fill:#402634; }
-.montana .v-vo-som { fill:color-mix(in oklab,#f1b57d calc(var(--v-blanco) + 12%),var(--monte-sombra)); }
+.montana .v-vo-som { fill:color-mix(in oklab,#f29972 calc(var(--v-blanco) + 12%),var(--monte-sombra)); }
 .montana :is(.v-vo-pelo,.v-vo-pelo2) { fill:color-mix(in oklab,#fff6dd calc(var(--v-blanco) + 16%),var(--monte)); }
 html[data-cielo=noche] .montana :is(.v-vo-pelo,.v-vo-pelo2) { fill:#c8c9cd; }
-html[data-cielo=noche] .montana .v-vo-som { fill:#947e83; }
+html[data-cielo=noche] .montana .v-vo-som { fill:#b58280; }
 .montana .v-vecinos { --vo-verde:#119782; --vo-palma:#ffbd56; --vo-rojo:#e64138; --vo-maiz:#fc8c34; }
+html:is([data-cielo=amanecer],[data-cielo=atardecer]) .v-tiendita { opacity:.92; }
+html[data-cielo=noche] .v-tiendita { opacity:.78; }
+html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { display:none; }

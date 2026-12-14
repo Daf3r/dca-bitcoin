@@ -21,6 +21,30 @@ try{
     assert.equal(a.ciego,'none');
     assert.equal(a.teg,false,'el aviso del día deja ver la calle');
     assert.ok(a.area<440000);
+    if(dia.includes('-12-')){
+      const despeje=await p.evaluate(()=>{
+        const camino=document.querySelector('#m-sendero');
+        const cierres=[...document.querySelectorAll('.v-pueblo :is(.v-ig-torre,.v-ig-cupula,.v-pino-nav,.v-ig-frente)')].map(el=>el.getBBox());
+        const L=camino.getTotalLength();
+        let margen=Infinity;
+        for(let i=0;i<L;i+=2){
+          const {x,y}=camino.getPointAtLength(i);
+          for(const r of cierres)if(r.width&&x>r.x-3&&x<r.x+r.width+3)margen=Math.min(margen,r.y-y);
+        }
+        return margen;
+      });
+      assert.ok(despeje>6,'el camino despeja la copa y el campanario a '+width+' px ('+despeje+')');
+    }
+    if(width===320){
+      const etiquetas=await p.evaluate(()=>{
+        const r=document.querySelector('#montana .papel-picado')?.getBoundingClientRect();
+        return !!r&&[...document.querySelectorAll('#m-etiquetas text')].every(t=>{
+          const s=t.getBoundingClientRect();
+          return r.left>=s.right||r.right<=s.left||r.top>=s.bottom||r.bottom<=s.top;
+        });
+      });
+      assert.ok(etiquetas,'las banderitas y los números de las metas tienen su espacio');
+    }
     await foto('309-'+width+'-uno');
     await p.waitForTimeout(740);
     assert.notEqual(primera===await ver(),true,'la plaza se mueve sin tener que entrar');

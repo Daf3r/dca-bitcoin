@@ -2,27 +2,41 @@
 // Coordenadas y reloj del propio pueblo. No intervienen el saldo, el
 // precio ni las compras. La animación arranca sin abrir el paseo.
 import {telar,aguaDeLaPila} from './arte-calle-viva.js';
-
+import {escenaDiciembre,serieDeCasas} from './diciembre.js';
+import {relatoEnCalle} from './costumbres-calle.js';
 const cap=(x,a,b)=>Math.max(a,Math.min(b,x));
-export function programaCalle(dia,h,tiempo='despejado') {
-  const md=dia.slice(5),navidad=md>='12-01'||md<='01-06';
+
+const costumbre={
+  'tp-mejenga':'partido','tp-cuentos':'cuento','tp-mangos':'cosecha',
+  'tp-atolada':'comal','tp-charcos':'charcos','tp-lluvia':'lluvia',
+  'vi-globos':'globos',misa:'iglesia',mercado:'mercado',desfile:'patrias',salida:'escuela',
+};
+export function programaCalle(dia,h,tiempo='despejado',turno='') {
+  const md=dia.slice(5),escena=escenaDiciembre(dia,h),navidad=!!escena;
   const noche=h>=18.5||h<5.5;
   const mojado=['lluvia','aguacero','llovizna'].includes(tiempo);
-  const fiesta=(['12-24','12-31'].includes(md)&&h>=23.5||['01-01','12-25'].includes(md)&&h<1)?'doce':
-    md>='12-16'&&md<='12-23'&&h>=17.5&&h<21?'posada':
+  const relato=escena?.id??'',domingo=new Date(dia+'T12:00Z').getUTCDay()===0;
+  const especial=relato==='nuevo'||relato==='abrazo'?'doce':
+    relato==='posada'&&h>=17.5&&h<21?'posada':
     (md==='12-25'||md==='01-06')&&h>=7&&h<19?'regalos':
-    md==='12-24'&&h>=11&&h<23.5?'tamales':
-    md==='12-31'&&h>=17.5?'doce':
-    md==='09-15'&&h>=6&&h<18?'patrias':'';
-  const motivo=fiesta||(h<4.8||h>=22?'ronda':mojado?'lluvia':
-    h<9?'horno':h<11.5?'mercado':h<14?'comal':h<17?'escuela':h<18.6?'fresca':navidad?'faroles':'serenata');
+    md==='12-24'&&h>=11?relato==='misa'?'iglesia':'tamales':
+    md==='12-31'&&h>=17.5?'doce':md==='09-15'&&h>=6&&h<18?'patrias':'';
+  const motivo=especial||costumbre[turno]||(h<4.8||h>=22?'ronda':mojado?'lluvia':
+    h<9?'horno':h<11.5?'mercado':h<14?'comal':h<17?domingo?'cometas':'escuela':h<18.6?'fresca':navidad?'faroles':'serenata');
   const puesto=({horno:'pan',mercado:'fruta',comal:'comal',escuela:'aula',fresca:'cafe',serenata:'cafe',
-    lluvia:'cafe',posada:'farol',tamales:'tamales',patrias:'fruta',regalos:'tren',doce:'farol',faroles:'farol'})[motivo]??'';
-  return {motivo,navidad,noche,mojado,claro:h>=5.3&&h<17.7,puesto};
+    lluvia:'cafe',posada:'farol',tamales:'tamales',patrias:'fruta',regalos:'tren',doce:'farol',faroles:'farol',
+    cometas:'fruta',partido:'fruta',cuento:'aula',iglesia:'farol',globos:'fruta',charcos:'cafe',cosecha:'fruta'})[motivo]??'';
+  const casa=escena?.casa??-1;
+  const adorno=motivo!=='ronda'&&escena?.pieza||'';
+  return {motivo,navidad,noche,mojado,claro:h>=5.3&&h<17.7,puesto,adorno,casa,
+    color:serieDeCasas[casa]?.color??'',piezas:escena?.piezas??0,relato,fecha:dia,
+    turno,aportes:escena?.aportes?.length??0};
 }
 const libretos={
+  partido:['pelota','pelota','agua'],cuento:['libro','farol','cesta'],iglesia:['farol','musica','farol'],
+  cosecha:['fruto','cesta','agua'],globos:['globo','globo','fruto'],charcos:['paraguas','paraguas','agua'],
   horno:['pan','cesta','correo'], mercado:['cesta','flores','correo'], comal:['plato','pan','agua'],
-  escuela:['libro','cometa','correo'],fresca:['flores','cesta','agua'],serenata:['musica','farol','pan'],
+  cometas:['cometa','flores','correo'],escuela:['libro','cometa','correo'],fresca:['flores','cesta','agua'],serenata:['musica','farol','pan'],
   lluvia:['paraguas','paraguas','correo'],ronda:['farol','gato','gato'],patrias:['bandera','musica','correo'],
   posada:['farol','musica','farol'],tamales:['plato','farol','cesta'],regalos:['regalo','estrella','juguete'],
   doce:['estrella','musica','farol'],faroles:['farol','regalo','estrella'],
@@ -32,7 +46,17 @@ export function coreografia(calle,programa) {
   const desde=Math.max(5*k,calle.limites[0]+3.6*k),hasta=Math.min(W-5*k,calle.limites[1]-2.9*k);
   const puerta=puertas[0]??hasta;
   const a=cap(iglesia??c-30*k,desde,c-12*k),b=cap(puerta,c+13*k,hasta);
-  const centro=cap(c-2*k,a+7*k,b-6*k);
+  // Dejar los primeros planos de los vecinos que ya ocupan el banco,
+  // el picnic o el coro. Los dos que se saludan eligen un claro cercano.
+  const fijos=(calle.presentes?.()??[]).filter(v=>v.y>=yg-k&&v.y<yg+6*k&&v.x>=desde&&v.x<=hasta);
+  let centro=cap(c-2*k,a+7*k,b-6*k),costo=Infinity;
+  for(const paso of [-2,0,2,-4,4,-6,6]){
+    const sitio=cap(c+paso*k,a+8*k,b-7*k);
+    if(calle.fuente&&sitio<calle.fuente[0]+12*k)continue;
+    const solape=fijos.reduce((s,v)=>s+Math.max(0,5.2-Math.abs(Math.abs(v.x-sitio)/k-3.75)),0);
+    const carga=solape+Math.abs(paso+2)*.29;
+    if(carga<costo){costo=carga;centro=sitio;}
+  }
   const alto=Math.max(0,Math.min(5.8,(H-yg)/k-1));
   const sitio=(x,y)=>[cap(x,desde,hasta),yg+Math.min(alto,y)*k];
   const [iz,der,otro]=libretos[programa.motivo];
@@ -43,20 +67,45 @@ export function coreografia(calle,programa) {
   const puertaA=sitio(a,.7),puertaB=sitio(b,.8),izq=sitio(centro-3.8*k,5.18),dcha=sitio(centro+3.7*k,4.8);
   const atrio=sitio(a+3*k,3.5),mercado=sitio(b-2.5*k,4.4);
   const banco=sitio(calle.kiosko?.[0]??c-13*k,1.5);
-  const callejon=sitio(puertas.at(-1)??hasta,2.8);
-  const dos=programa.navidad&&otro==='correo'?'regalo':otro;
+  const callejon=sitio(Math.max(b+6*k,puertas[1]??hasta),2.8);
+  const dos=programa.relato==='paseo'?'camara':programa.navidad&&otro==='correo'?'regalo':otro;
+  const portal=calle.portal??sitio(c+14*k,.4);
+  const reyes=programa.relato==='reyes';
+  const casa=puertas.length?puertas[programa.casa%puertas.length]:b;
+  const destino=reyes&&calle.escuela?calle.escuela:sitio(grupo?casa:b,1.2);
   const actores=[
     {tipo:iz,rol:0,k:1,guion:[[0,puertaA,1],[1.4,atrio,1],[7,izq,1],[11,izq,1,'saludo'],[17,banco,-1],[24,banco,1,'espera'],[32,dcha,1],[39,mercado,1],[41,puertaB,1],[46,puertaB,-1],[48,mercado,-1],[56,atrio,-1],[58,puertaA,-1],[62,puertaA,1]]},
     {tipo:der,rol:1,k:.9,guion:[[0,puertaB,-1],[1.4,mercado,-1],[7,dcha,-1],[11,dcha,-1,'saludo'],[19,mercado,1],[23,mercado,-1],[30,callejon,1],[39,callejon,-1,'espera'],[45,dcha,-1],[47,dcha,-1,'saludo'],[55,mercado,1],[57,puertaB,1],[62,puertaB,-1]]},
   ];
   if(!duerme)actores.push({tipo:dos,rol:2,k:.79,guion:[
-    [0,banco,1,'espera'],[11,banco,1,'espera'],[17,callejon,1],[22,callejon,-1],
+    [0,banco,1],[5.2,banco,1],[6.5,sitio(banco[0]+.84*k,2.4),1],[11,sitio(banco[0]+.84*k,2.4),1,'espera'],[17,callejon,1],[22,callejon,-1],
     [32,atrio,-1],[36,puertaA,-1],[43,puertaA,1],[49,banco,1],[62,banco,1,'espera'],
   ]});
   if(grupo)actores.push({tipo:'estrella',rol:3,k:.74,guion:[
     [0,puertaA,1],[4,atrio,1],[9,sitio(centro-11*k,4),1],[12,sitio(centro-11*k,4),1,'saludo'],
     [18,atrio,-1],[23,puertaA,-1],[32,puertaA,1],[42,banco,1],[50,puertaA,-1],[62,puertaA,-1],
   ]});
+  // La posada sale del atrio. Los cuatro faroles toman el mismo
+  // camino, con un pequeño desfase. La casa anfitriona va rotando.
+  if(grupo){
+    const ancho=Math.min(6.85,(destino[0]-a)/k/4.2);
+    // El primero espera a que salgan los demás. Mantienen su orden
+    // tanto de ida como de vuelta, incluso en las calles más estrechas.
+    for(const [fila,j] of [1,0,3,2].entries()){
+      const v=actores[j],s=fila*.36;
+      const y=4.25+(fila%2)*1.2;
+      const aLaPar=x=>sitio(x-k*ancho*fila,y);
+      const partida=aLaPar(centro+3.7*k);
+      const meta=aLaPar(destino[0]);
+      const belen=aLaPar(portal[0]);
+      const regreso=sitio(a+(3.4-fila)*k*ancho,y);
+      v.guion=v.guion.filter(([t])=>t<=11);
+      if(j===3)v.guion.push([11,sitio(centro-11*k,4),1,'saludo']);
+      v.guion.push([12.5+s,partida,1,'espera'],[21+s,meta,1],[27,meta,1,'saludo'],
+        [34,belen,-1],[38,belen,1,'espera'],[45,regreso,-1],[50-s,regreso,-1,'saludo'],
+        [53+(3-fila)*.87,puertaA,-1],[62,puertaA,1]);
+    }
+  }
   if(!grupo&&!duerme&&!programa.mojado)actores.push({tipo:'gato',rol:4,k:.81,guion:[
     [0,callejon,-1],[8,callejon,-1],[15,atrio,-1],[19,atrio,1],[28,banco,1],[34,banco,-1,'espera'],[41,atrio,-1],[52,atrio,1],[60,callejon,1],[62,callejon,-1],
   ]});
@@ -64,11 +113,12 @@ export function coreografia(calle,programa) {
   // ni tapar la escuela cuando está abierta.
   const local=programa.puesto==='aula'?calle.umbrales?.find(c=>c.aula):calle.umbrales?.at(-1);
   const puesto=programa.puesto?(local??calle.umbrales?.at(-1))?.puerta:null;
-  return {actores,calle,programa,puesto};
+  return {actores,calle,programa,puesto,portal,destino,fijos};
 }
 
-export function instante({actores,programa,calle},segundos) {
-  const t=(segundos*(programa.motivo==='ronda'?.57:programa.mojado?1.22:1)+3.55)%62;
+export const compas=(p,t)=>(t*(p.motivo==='ronda'?.57:p.mojado?1.22:1)+3.55)%62;
+export function instante({actores,programa,calle,fijos},segundos) {
+  const t=compas(programa,segundos);
   const resultado=[];
   for(const {tipo,rol,k,guion:g} of actores) {
     let i=1;
@@ -81,15 +131,27 @@ export function instante({actores,programa,calle},segundos) {
     const oculta=i+1<g.length&&!g[i+1][3]&&g[i+1][1]===g[i][1];
     const luz=tipo==='gato'?1:cap(Math.min(aparece?p*5:1,oculta?(1-p)*5:1),0,1);
     const fase=(t*(tipo==='gato'?2.5:1.36+rol*.1)+rol*.3)*Math.PI*2;
-    const x=x0+(x1-x0)*f;
+    const abrazo=programa.relato==='abrazo'&&rol<2&&t>7&&t<11?Math.sin((t-7)*Math.PI/4)**2:0;
+    const x=x0+(x1-x0)*f+abrazo*(rol===0?1:-1)*1.65*calle.u;
     let y=y0+(y1-y0)*f;
+    if(tipo!=='gato'&&fijos.length){
+      // Al pasar delante de alguien baja un escalón hacia la cámara.
+      // Un arco continuo, sin mover al vecino de su lugar.
+      let borde=y;
+      for(const v of fijos){
+        const d=Math.abs(v.x-x)/calle.u;
+        if(d<6)borde=Math.max(borde,v.y+4.3*calle.u-d*d*.23*calle.u);
+      }
+      const max=calle.yg+calle.u*(programa.piezas>=8||programa.motivo==='tamales'?5.9:8.15);
+      y=Math.min(calle.H-calle.u,max,borde);
+    }
     if(calle.fuente){
       const [cx,,z]=calle.fuente;
       const paso=cap((Math.abs(x-cx)/z-3.45)/5,0,1);
       const atras=calle.yg+.76*z;
       y=Math.min(y,atras+paso*paso*(3-2*paso)*6*calle.u);
     }
-    resultado.push({tipo,rol,k:k*.9,lado,marcha,gesto,luz,fase,intercambio:t>=7&&t<=11?(t-7)/4:-1,x,y});
+    resultado.push({tipo,rol,k:k*.9,lado,marcha,gesto,luz,fase,abrazo,intercambio:t>=7&&t<=11?(t-7)/4:-1,x,y});
   }
   return resultado.sort((m,n)=>m.y-n.y);
 }
@@ -146,8 +208,13 @@ function ambiente(ctx,{calle,programa:p},t) {
 }
 function acento(ctx,actor,k,t){
   const {tipo,lado,x,y}=actor;
+  if(actor.abrazo||!actor.luz)return;
   if(tipo==='farol')destello(ctx,x+lado*4.3*k,y-4.81*k,5.5*k,.71+.16*Math.sin(t*3.9));
   if(tipo==='estrella')destello(ctx,x+lado*3.84*k,y-9*k,4.2*k,.7+.21*Math.sin(t*2.6));
+  if(tipo==='camara'&&actor.intercambio>.2){
+    const q=cap((actor.intercambio-.2)/.6,0,1);
+    destello(ctx,x+lado*2.61*k,y-3.46*k,5.12*k,Math.sin(Math.PI*q)*.88);
+  }
   if(tipo==='pan'||tipo==='plato'||tipo==='musica'){
     const m=tipo==='musica';
     ctx.save();
@@ -176,7 +243,7 @@ function entrega(ctx,vecinos,obra) {
   const a=vecinos.find(v=>v.rol===0);
   if(!a||a.intercambio<0||obra.programa.motivo==='ronda'||obra.programa.mojado)return;
   const b=vecinos.find(v=>v.rol===1);
-  if(!b)return;
+  if(!b||['partido','charcos'].includes(obra.programa.motivo)||obra.programa.relato==='juegos')return;
   const k=obra.calle.u;
   const t=cap((a.intercambio-.18)/.62,0,1);
   const s=t*t*(3-2*t);
@@ -188,7 +255,14 @@ function entrega(ctx,vecinos,obra) {
   ctx.translate(x,y);
   ctx.scale(k,k);
   ctx.globalAlpha=cap(Math.min(a.intercambio,1-a.intercambio)*7,0,1);
-  if(accion==='posada'||accion==='doce'||accion==='serenata'){
+  if(obra.programa.relato==='abrazo'){
+    ctx.translate(((a.x+b.x)/2-x)/k,-7.68);
+    ctx.scale(.74+.37*curva,.74+.37*curva);
+    ctx.fillStyle='#ff4c59';ctx.beginPath();ctx.moveTo(0,1.7);
+    ctx.bezierCurveTo(-5,-1,-2,-3.8,0,-2);
+    ctx.bezierCurveTo(2,-3.8,5,-1,0,1.7);
+    ctx.fill();
+  }else if(accion==='posada'||accion==='doce'||accion==='serenata'){
     const h=curva*4.5;
     ctx.fillStyle='#ffdb54';
     for(let i=0;i<2;i++){
@@ -223,22 +297,27 @@ export function montarCalle(host,calle,inicio=0) {
   const ctx=l.getContext('2d');
   if(!ctx)return ()=>{};
   const escala=Math.max(.5,Math.min(devicePixelRatio||1,3,Math.sqrt(369000/(w*h))));
-  let obra,material,clave='',activo=false,aLaVista=false,bajo=false;
+  let obra,material,relato,clave='',activo=false,aLaVista=false,bajo=false;
   let programado,cuadro,tiempo=inicio,anterior=0;
   const baja=new AbortController();
   const oir=(el,tipo,fn)=>el.addEventListener(tipo,fn,{signal:baja.signal});
   const reducido=matchMedia('(prefers-reduced-motion: reduce)');
   function turno(){
     const C=window.libroCielo,dia=C.dia(),hora=C.hora();
-    const p=programaCalle(dia,hora,C.tiempo(dia,hora)?.estado);
-    const id=[dia,p.motivo,p.mojado,p.noche,p.claro].join('/');
+    const p=programaCalle(dia,hora,C.tiempo(dia,hora)?.estado,raiz.dataset.turno);
+    const id=[dia,p.motivo,p.mojado,p.noche,p.claro,p.turno,p.relato].join('/');
     if(id===clave)return;
+    if(obra&&obra.programa.relato!==p.relato)tiempo=0;
     clave=id;
     l.dataset.hora=p.motivo;
     l.dataset.puesto=p.puesto;
+    l.dataset.relato=p.relato;
+    l.dataset.adorno=p.adorno;
     material?.liberar();
+    relato?.liberar();
     obra=coreografia(calle,p);
-    material=telar(obra,escala);
+    material=telar(obra,escala,host);
+    relato=relatoEnCalle(obra,escala);
   }
   function dibujar(ahora) {
     if(!activo)return;
@@ -248,6 +327,8 @@ export function montarCalle(host,calle,inicio=0) {
     ctx.clearRect(x,y,w+1,h+1);
     material.fachada(ctx,tiempo);
     ambiente(ctx,obra,tiempo);
+    const tramo=compas(obra.programa,tiempo);
+    relato.fondo(ctx,tiempo,tramo,destello);
     const vecinos=instante(obra,tiempo);
     if(calle.fuente) {
       const [cx,cy,k]=calle.fuente;
@@ -270,6 +351,7 @@ export function montarCalle(host,calle,inicio=0) {
       ctx.restore();
       aguaDeLaPila(ctx,calle.fuente,tiempo,obra.programa);
     }
+    relato.frente(ctx,tiempo,tramo,vecinos,material.pintar);
     // La pantalla puede refrescar a 240 Hz. Solo hace falta otro cuadro
     // cuando se pueda distinguir el siguiente apoyo de las patas.
     programado=setTimeout(()=>{if(activo)cuadro=requestAnimationFrame(dibujar);},bajo?72:44);
@@ -285,7 +367,9 @@ export function montarCalle(host,calle,inicio=0) {
     l.remove();
     l.width=l.height=1;
     material?.liberar();
+    relato?.liberar();
     material=null;
+    relato=null;
     clave='';
   }
   function revisar(){
