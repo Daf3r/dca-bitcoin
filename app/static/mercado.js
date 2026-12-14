@@ -12,7 +12,19 @@ import { ilustracion } from './iconos.js';
 // Los observadores de tamaño no repintan dentro de su notificación: el dibujo cambia el alto del lienzo y, si eso pasa mientras el
 // navegador reparte las notificaciones, lanza «ResizeObserver loop completed with undelivered notifications» (benigno, pero llegaba a
 // «Estado del sistema» cada vez que alguien abría Gráficos). Se repinta en el cuadro siguiente, una vez aunque lleguen varias.
-const alCuadro = (fn) => { let pendiente = 0; return () => { if (!pendiente) pendiente = requestAnimationFrame(() => { pendiente = 0; fn(); }); }; };
+// La primera notificación llega también en Resumen, donde las cuatro
+// curvas están ocultas. Aprovechar el ancho que ya midió el navegador.
+const alCuadro = fn => {
+  let pendiente=0;
+  return ([entrada])=>{
+    if(!entrada.contentRect.width){
+      if(pendiente)cancelAnimationFrame(pendiente);
+      pendiente=0;
+      return;
+    }
+    if(!pendiente)pendiente=requestAnimationFrame(()=>{pendiente=0;fn();});
+  };
+};
 
 // --------------------------------------------------------------- gráfico
 const RANGOS = [30, 182, 365, 0];
@@ -141,7 +153,7 @@ function textoVs(c) {
     : `${base} está un ${p}% por encima del ${prom}. Pasa según en qué momentos coincidieron ${lb ? 'las compras' : 'tus compras'} con las subidas y bajadas del precio.`;
 }
 instalarLecturaValor($('v-lienzo'));
-const ajustarValor = () => { if ($('v-lienzo').clientWidth && $('v-lienzo').clientWidth !== anchoValor) pintarValor(); };
+const ajustarValor = () => { const w = $('v-lienzo').clientWidth; if (w && w !== anchoValor) pintarValor(); };
 new ResizeObserver(alCuadro(ajustarValor)).observe($('v-lienzo'));
 for (const id of ['rangos', 'dg-rangos']) {
   $(id).addEventListener('click', (e) => {
@@ -149,7 +161,7 @@ for (const id of ['rangos', 'dg-rangos']) {
     if (b) { S.rango = Number(b.dataset.r); pintarMercado(); }
   });
 }
-const ajustarMercado = () => { if ($('lienzo').clientWidth && $('lienzo').clientWidth !== anchoGrafico) pintarMercado(); };
+const ajustarMercado = () => { const w = $('lienzo').clientWidth; if (w && w !== anchoGrafico) pintarMercado(); };
 new ResizeObserver(alCuadro(ajustarMercado)).observe($('lienzo'));
 
 // ----------------------------------------------------- sats por dólar
@@ -333,8 +345,8 @@ export function seleccionarVista(nombre, animar = true) {
 }
 instalarEscalera($('c-lienzo'));
 instalarEscalera($('s-lienzo'));
-const ajustarCosto = () => { if ($('c-lienzo').clientWidth && $('c-lienzo').clientWidth !== anchoCosto) pintarCosto(); };
-const ajustarSats = () => { if ($('s-lienzo').clientWidth && $('s-lienzo').clientWidth !== anchoSats) pintarSatsAcum(); };
+const ajustarCosto = () => { const w = $('c-lienzo').clientWidth; if (w && w !== anchoCosto) pintarCosto(); };
+const ajustarSats = () => { const w = $('s-lienzo').clientWidth; if (w && w !== anchoSats) pintarSatsAcum(); };
 new ResizeObserver(alCuadro(ajustarCosto)).observe($('c-lienzo'));
 new ResizeObserver(alCuadro(ajustarSats)).observe($('s-lienzo'));
 // Ajustar la curva elegida antes del primer cuadro. Cuando se acaba de
