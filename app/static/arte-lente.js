@@ -78,7 +78,7 @@ export function panorama(s,{ancho=800,paso,taller='',viajeros=excursion(s),fiest
       ${s.charcos?reflejos(p):''}
       ${mostrarFauna(s)}
       ${s.navidad?pinoFiesta(1631,332,.88):''}
-      <g id="lv-de-calle">${vecinos(p,s,paso)}</g>
+      <g id="lv-de-calle">${vecinos(s,paso)}</g>
       ${taller}${viajeros}${fiesta}
       ${orilla(p)}
     </g>

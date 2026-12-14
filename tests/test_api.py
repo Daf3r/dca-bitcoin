@@ -341,7 +341,7 @@ check(r.status_code == 200 and r.mimetype == "font/woff2" and "immutable" in r.h
 # Las imágenes de fondo del CSS también van con su versión (antes se revalidaban en cada carga) y, con ella, no cambian nunca
 _css0 = cl.get("/styles.css").get_data(as_text=True)
 check(f'url("/grano.png?v={V}")' in _css0 and f'url("curvas.svg?v={V}")' in _css0 and not re.search(r'url\("[^"#]*\.(?:png|svg|woff2)"\)', _css0), "las imágenes del CSS van versionadas (y nada sin versión)")
-for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml")):
+for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml"), ("/tiendas.svg", "image/svg+xml")):
     r = cl.get(f"{_img}?v={V}")
     check(r.status_code == 200 and r.mimetype == _tipo and r.headers["Cache-Control"] == "public, max-age=31536000, immutable", f"{_img} con la versión vigente: inmutable")
     check(cl.get(_img).headers["Cache-Control"] == "no-cache" and cl.get(f"{_img}?v=vieja").headers["Cache-Control"] == "no-cache", f"{_img} sin versión o con otra: se revalida")
@@ -379,6 +379,7 @@ check(r.status_code == 200 and "prefers-color-scheme:light" in r.get_data(as_tex
 # Iconos de pestaña con la luna del día (ocho fases, normal y dorada) y curvas de nivel: públicos, como icon.svg
 check(all(anon.get(f"/icon-{t}-{k}.svg").status_code == 200 for t in ("luna", "oro") for k in range(8)), "los 16 iconos de pestaña con luna son públicos")
 check(anon.get("/curvas.svg").status_code == 200, "curvas.svg (fondo del tema claro) es público")
+check(anon.get("/tiendas.svg").status_code == 200, "los toldos del valle son públicos")
 check(anon.get("/orillas.svg").status_code == 200, "el dibujo compartido de las orillas es público")
 # --- Tema claro/oscuro: tema.js público (lo piden también la entrada y el HTML), bloqueante en <head> y sin inline
 r = anon.get("/tema.js")
@@ -1739,7 +1740,7 @@ check("showNotification" in cuerpo_sw and "'push'" in cuerpo_sw and "notificatio
 check("addEventListener('fetch'" not in cuerpo_sw and "caches." not in cuerpo_sw, "sin fetch ni caché: no puede servir JS viejo")
 check("./avisos.js?v=" in adm.get("/cuenta.js").get_data(as_text=True), "cuenta.js importa avisos.js con su versión")
 _app_js = adm.get("/app.js").get_data(as_text=True)
-check("import './avisar.js?v=" in _app_js and "from './estado.js?v=" in _app_js, "app.js (la entrada) versiona también las importaciones sin nombres")
+check("import './cuaderno.js?v=" in _app_js and "from './avisar.js?v=" in _app_js and "from './estado.js?v=" in _app_js, "app.js (la entrada) versiona también las importaciones sin nombres")
 import glob as _glob
 for _f in sorted(_glob.glob(os.path.join(server.ESTATICOS, "*.js"))):
     _n = os.path.basename(_f)

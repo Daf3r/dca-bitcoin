@@ -105,6 +105,7 @@ export function prepararIncursion(host, boton, mostrar) {
   try { enCurso = localStorage.getItem(CLAVE)==='1'; } catch { /* Esta sesión. */ }
   const aplicar=()=>{
     host.toggleAttribute('data-incursion',enCurso);
+    host.closest('.escena')?.toggleAttribute('data-cielo-incursion',enCurso);
     boton.setAttribute('aria-pressed',String(enCurso));
     boton.querySelector('b').textContent=enCurso?'Volver al valle habitual':'Activar Doomsday';
     pintar(host,plano);

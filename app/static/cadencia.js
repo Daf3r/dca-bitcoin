@@ -1,7 +1,7 @@
 // La semana del libro ya está en el resumen. No la hacemos depender de
 // la lista, los diálogos o las ilustraciones de los reportes.
 import { $, R, esAdmin } from './estado.js';
-import { hoyISO, aFecha, tocaComprar } from './lib.js';
+import { hoyISO, aFecha, sumarDias, tocaComprar } from './lib.js';
 import { pegado } from './cifras.js';
 
 export const semanas = (n) => `${n} ${n === 1 ? 'semana' : 'semanas'}`;
@@ -9,20 +9,18 @@ export const semanas = (n) => `${n} ${n === 1 ? 'semana' : 'semanas'}`;
 export const rachaTxt = (n) => (R.paso === 2 ? `${n} ${n === 1 ? 'quincena' : 'quincenas'}` : semanas(n));
 const dfSem = new Intl.DateTimeFormat('es-SV', { day: 'numeric', month: 'short' });
 export const diaCorto = (f) => dfSem.format(aFecha(f)).replace('.', '');
+const diaLimite = (semanasMas=0, hoy=hoyISO()) => sumarDias(hoy,(7-aFecha(hoy).getDay())%7+7*semanasMas);
 const dfDomingo = new Intl.DateTimeFormat('es-SV', { weekday: 'long', day: 'numeric', month: 'short' });
 /** Domingo que cierra la semana en curso (+7 días por cada semana más). */
 export function domingo(semanasMas = 0) {
-  const d = aFecha(hoyISO());
-  d.setDate(d.getDate() + ((7 - d.getDay()) % 7) + 7 * semanasMas);
-  return dfDomingo.format(d).replace('.', '');
+  return dfDomingo.format(aFecha(diaLimite(semanasMas))).replace('.', '');
 }
 
 // ------------------------------------------------------------- te toca comprar
 function textoToca(t) {
   const conRacha = t.racha >= 2;
   if (t.estado === 'hecho' || t.estado === 'aldia') return R.racha ? `Al día · ${rachaTxt(R.racha)}` : 'Al día';
-  if (t.estado === 'toca') return conRacha ? `${rachaTxt(t.racha)} · Hasta el ${domingo(0)}` : 'Semana pendiente';
-  if (t.estado === 'ultimo') return conRacha ? `${rachaTxt(t.racha)} · Cierre hoy` : 'La semana termina hoy';
+  if (t.estado === 'toca' || t.estado === 'ultimo') return conRacha ? rachaTxt(t.racha) : 'Semana pendiente';
   return 'La próxima compra inicia una racha';
 }
 /** Recordatorio según tu ritmo; solo lo ve el admin (los lectores no compran). */
@@ -34,7 +32,12 @@ export function pintarToca() {
   const texto = textoToca(t);
   if ($('toca-txt').textContent !== texto) pegado($('toca-txt'), texto);
   const ultima = R.items.findLast(c=>c.tipo !== 'venta');
-  const proxima = ['hecho','aldia'].includes(t.estado) ? ` · Plazo hasta el ${domingo(t.vence)}` : '';
-  const pie = ultima ? `Última compra · ${diaCorto(ultima.fecha)}${proxima}` : '';
+  const cuando=diaLimite(t.vence);
+  const fecha=$('toca-fecha');
+  $('toca-plazo').hidden=t.estado==='perdida';
+  const rotulo=cuando===hoyISO()?'Hoy':`Dom ${diaCorto(cuando)}`;
+  if(fecha.dateTime!==cuando)fecha.dateTime=cuando;
+  if(fecha.textContent!==rotulo)fecha.textContent=rotulo;
+  const pie = ultima ? `Última compra · ${diaCorto(ultima.fecha)}` : '';
   if ($('toca-ultima').textContent!==pie) $('toca-ultima').textContent=pie;
 }

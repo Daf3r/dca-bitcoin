@@ -158,8 +158,14 @@ async function vestir(p,lector) {
   assert.equal(await p.inputValue('#ru-destino'),'500000');
   await p.keyboard.press('Escape');
   await p.waitForFunction(()=>document.activeElement.id==='eq-pista');
+  // El evento close puede despacharse en el siguiente cuadro. Al volver
+  // el foco ya no debe quedar ningún retrato, incluso si se reabre enseguida.
+  await p.locator('#t-equipo').evaluate(b=>b.addEventListener('focus',()=>{
+    window.fotosAlSalir=document.querySelectorAll('#eq-retrato svg').length;
+  },{once:true}));
   await p.keyboard.press('Escape');
   await p.waitForFunction(()=>document.activeElement.id==='t-equipo');
+  assert.equal(await p.evaluate(()=>window.fotosAlSalir),0,'el retrato se guarda antes de devolver el foco');
   assert.equal(await p.locator('#eq-retrato svg').count(),0,'al cerrar no se siguen animando los dibujos');
   await cargar(p,24);
   await verificar('cabina');

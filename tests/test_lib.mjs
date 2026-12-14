@@ -3970,11 +3970,11 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     return !pts.length || pts.some(([x, y]) => x < c.x0 - 1e-9 || x > c.x1 + 1e-9 || y < c.y0 - 1e-9 || y > 1e-9);
   });
   eq(malCaja, [], 'disfraz 57: la capucha, la capa, la máscara, los broches y el cinturón caben en la caja de siempre de cada osezno que lo lleva');
-  // (67a) La silueta: la capucha acaba en punta (más alta que la coronilla de un osezno) y el disfrazado va sin orejas, sin hocico y sin pantaloncito a la vista.
+  // (313) La capucha mantiene la punta. Las orejas y el hocico del disfraz usan los tonos de la palma y el metal.
   {
     const d = V.vecinos([{ t: 'osezno', x: 0, y: 0, k: 1 / V.E, r: 1, disfraz: true }]).tonos, n = V.vecinos([{ t: 'osezno', x: 0, y: 0, k: 1 / V.E, r: 1 }]).tonos;
     const sub = (t) => (t.match(/M/g) || []).length, alto = (t) => Math.min(...[...t.matchAll(/(?:M|L)(-?[\d.]+) (-?[\d.]+)/g)].map((m) => Number(m[2])));
-    ok(alto(d.r0) < -8.3 && d.r1 === '' && n.r1 !== '' && d.palma !== '' && sub(d.pelo) === sub(n.pelo) - 5 && d.metal !== '' && d.capa !== '' && sub(d.rasgo) === 3 && sub(d.r2) === 3, `disfraz 57 (67a): capucha en punta (${alto(d.r0)}), sin cabeza, orejas ni brazos de oso (${sub(n.pelo)} → ${sub(d.pelo)} piezas de pelo), sin pantaloncito rojo, con máscara, capa honda, dos rendijas y la boca, y sus broches y hebilla`);
+    ok(alto(d.r0) < -8.3 && d.r1 === '' && n.r1 !== '' && d.palma !== '' && sub(d.pelo) === sub(n.pelo) - 5 && d.metal !== '' && d.capa !== '' && sub(d.rasgo) === 3 && sub(d.r2) === 3, `disfraz 57 (67a): capucha en punta (${alto(d.r0)}), sin duplicar el pelaje bajo el traje (${sub(n.pelo)} → ${sub(d.pelo)} piezas de pelo), sin pantaloncito rojo, con máscara, capa honda, dos rendijas, nariz, broches y hebilla`);
     const e2 = V.vecinos([{ t: 'oseznoEspaldas', x: 0, y: 0, k: 1 / V.E, r: 2, disfraz: true }]).tonos;
     ok(e2.r2 === '' && e2.rasgo === '' && e2.metal !== '' && e2.capa !== '' && alto(e2.r0) < -8.3, 'disfraz 57 (67a): de espaldas, la capucha y la capa entera, los guantes de metal a los lados y ninguna cara');
   }

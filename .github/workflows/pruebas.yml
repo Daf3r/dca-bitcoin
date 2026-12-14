@@ -65,6 +65,16 @@ jobs:
           node tests/catorce_ritmo.mjs
           node tests/catorce_paseo.mjs
           node tests/catorce_familia.mjs
+          node tests/catorce_calle.mjs
+          node tests/catorce_plazuela.mjs
+          node tests/catorce_relato.mjs
+          node tests/catorce_navidad.mjs
+          node tests/catorce_oficios.mjs
+          node tests/catorce_pan.mjs
+          node tests/catorce_fachadas.mjs
+          node tests/catorce_recreo.mjs
+          node tests/catorce_semanas.mjs
+          node tests/catorce_taller.mjs
       - name: Apoyo de los osos · Igualdad de coordenadas antes y después del filtro
         run: node tests/travesia_nieve.mjs
 
@@ -194,6 +204,13 @@ jobs:
           WEBGL=1 node tests/novena_orillas.mjs
           node tests/novena_ribera.mjs
           node tests/novena_refugios.mjs
+          node tests/catorce_plaza.mjs
+          node tests/catorce_costumbres.mjs
+          node tests/catorce_sin_tocar.mjs
+          node tests/catorce_claro.mjs
+          node tests/catorce_continuidad.mjs
+          node tests/catorce_al_aire.mjs
+          node tests/catorce_quieto.mjs
           node tests/refugios_de_altura.mjs
       - name: Novena expedición · Proyección, álbum y metas
         if: matrix.parte == '2/3'

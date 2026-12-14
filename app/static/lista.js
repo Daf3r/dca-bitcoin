@@ -313,8 +313,8 @@ export function pintarLista() {
   document.documentElement.toggleAttribute('data-carga', !S.cargado); // (69 · 4) mientras carga, el farolero del dock da pasitos
   if (host.querySelector('.f-notaed')) return; // se está editando una nota: no se la quitamos de debajo del dedo
   const tab = $('principal').dataset.pestana;
-  pendientes = Boolean(hay && tab && tab !== 'movimientos' && !resalte && !host.querySelector('.fila')
-    && !R.items.some(m => m.txid) && !S.traslados.some(m => m.txid));
+  pendientes = Boolean(tab && tab !== 'movimientos' && !resalte && !host.querySelector('.fila')
+    && (!S.cargado || (hay && !R.items.some(m => m.txid) && !S.traslados.some(m => m.txid))));
   if (pendientes) {
     // El buscador y la paleta conocen el tamaño incluso antes de entrar.
     $('l-ctl').hidden = R.items.length + S.traslados.length <= INICIAL;
