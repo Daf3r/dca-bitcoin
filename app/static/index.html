@@ -1724,8 +1724,15 @@
             <button type="button" class="pv-principal" id="pv-copiar">
               <svg class="ico" aria-hidden="true"><use href="#i-copiar"/></svg> Copiar enlace
             </button>
+            <button type="button" id="pv-qr" aria-controls="pv-matriz" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor">
+                <path fill-rule="evenodd" d="M2 2h9v9H2zm2 2v5h5V4zm9-2h9v9h-9zm2 2v5h5V4zM2 13h9v9H2zm2 2v5h5v-5z"/>
+                <path d="M5.5 5.5h2v2h-2zm11 0h2v2h-2zm-11 11h2v2h-2zM13 13h4v2h-2v3h-2zm6 0h3v5h-2v-3h-1zm-2 4h2v3h3v2h-5zm-4 3h2v2h-2z"/>
+              </svg><span>Mostrar QR</span>
+            </button>
             <button type="button" id="pv-enviar" hidden>Compartir…</button>
           </div>
+          <figure id="pv-matriz" hidden></figure>
           <label id="pv-manual" hidden>Enlace para copiar
             <input id="pv-url" type="text" readonly autocomplete="off" spellcheck="false">
           </label>

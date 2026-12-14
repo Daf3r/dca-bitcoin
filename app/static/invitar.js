@@ -10,7 +10,81 @@ const aviso=t=>{ $('pv-estado').textContent=t; };
 const abierta=()=>cuenta.open && !panel.hidden;
 let turno=0, enlace='', referencia='', caduca=0, vencimiento=0;
 
+const verQR=$('pv-qr'), matriz=$('pv-matriz');
+let revisarCodigo=0;
+
+function borrarQR() {
+  clearTimeout(revisarCodigo);
+  const papel=matriz.querySelector('canvas');
+  if(papel) papel.width=papel.height=1;
+  matriz.replaceChildren();
+  matriz.hidden=true;
+  verQR.setAttribute('aria-expanded','false');
+  verQR.querySelector('span').textContent='Mostrar QR';
+}
+
+async function comprobarCodigo() {
+  const id=referencia, n=turno;
+  if(matriz.hidden || !abierta() || !vigente())return;
+  try {
+    const r=await api(ruta);
+    if(n!==turno||!abierta()||matriz.hidden)return;
+    if(r.activa?.id!==id) {
+      turno++;
+      presentar(r);
+      aviso('La invitación cambió en otra pantalla.');
+      enfocar(r.activa?'pv-anular':'pv-crear');
+    } else revisarCodigo=setTimeout(comprobarCodigo,40000);
+  } catch {
+    if(n===turno&&!matriz.hidden) {
+      borrarQR();
+      aviso('No se pudo comprobar la invitación. Vuelve a mostrar el código cuando tengas conexión.');
+    }
+  }
+}
+
+verQR.addEventListener('click',async()=>{
+  if(!matriz.hidden){borrarQR();return;}
+  if(verQR.hasAttribute('aria-busy')||!vigente())return;
+  const n=turno;
+  verQR.setAttribute('aria-busy','true');
+  aviso('');
+  try {
+    const url=new URL('./qr-visita.js',import.meta.url);
+    url.search=new URL(import.meta.url).search;
+    const {qrVisita}=await import(url.href);
+    if(n!==turno||!abierta()||document.hidden||$('pv-acciones').hidden||!vigente())return;
+    const filas=qrVisita(enlace);
+    if(!filas)throw new Error();
+    const lienzo=document.createElement('canvas');
+    // Zona de silencio de cuatro módulos en cada lado, con independencia
+    // del tema y del contraste del dispositivo.
+    const lado=filas.length+8, paso=12, medida=lado*paso;
+    lienzo.width=lienzo.height=medida;
+    lienzo.style.width=`${Math.floor(252/lado)*lado}px`;
+    lienzo.setAttribute('aria-hidden','true');
+    const ctx=lienzo.getContext('2d',{alpha:false});
+    ctx.fillStyle='#fff';
+    ctx.fillRect(0,0,medida,medida);
+    ctx.fillStyle='#001519';
+    filas.forEach((fila,y)=>fila.forEach((bit,x)=>{
+      if(bit)ctx.fillRect((x+4)*paso,(y+4)*paso,paso,paso);
+    }));
+    const pie=document.createElement('figcaption');
+    pie.textContent='Escanea con la cámara para entrar al valle.';
+    matriz.replaceChildren(lienzo,pie);
+    matriz.hidden=false;
+    verQR.setAttribute('aria-expanded','true');
+    verQR.querySelector('span').textContent='Ocultar QR';
+    matriz.scrollIntoView({block:'nearest',behavior:'instant'});
+    revisarCodigo=setTimeout(comprobarCodigo,40000);
+  } catch {
+    if(n===turno&&abierta())aviso('No se pudo dibujar el código. Puedes copiar el enlace.');
+  } finally { verQR.removeAttribute('aria-busy'); }
+});
+
 function limpiar() {
+  borrarQR();
   clearTimeout(vencimiento);
   enlace='';
   referencia='';
@@ -42,7 +116,8 @@ window.addEventListener('pageshow',e=>{ if (e.persisted && abierta()) abrirInvit
 // Al volver de Mensajes, conserva el enlace recién creado si sigue
 // disponible. Una anulación en otro aparato sí lo retira de esta pantalla.
 document.addEventListener('visibilitychange',async()=>{
-  if (document.hidden || !abierta() || !referencia || panel.hasAttribute('aria-busy')) return;
+  if (document.hidden) { borrarQR(); return; }
+  if (!abierta() || !referencia || panel.hasAttribute('aria-busy')) return;
   const n=turno;
   try {
     const r=await api(ruta);
@@ -122,6 +197,7 @@ export function abrirInvitacion() {
 $('pv-crear').addEventListener('click',()=>solicitar('POST',''));
 $('pv-revisar').addEventListener('click',()=>revisar());
 $('pv-anular').addEventListener('click',()=>{
+  borrarQR();
   $('pv-acciones').hidden=true;
   $('pv-pregunta').hidden=false;
   aviso('');

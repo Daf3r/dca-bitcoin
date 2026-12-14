@@ -10493,6 +10493,11 @@ html:is([data-cielo=atardecer],[data-cielo=amanecer]) .pv-paisaje { --pv-cenit:#
 #pv-url { display:block; font:400 1rem/1.4 var(--sans); width:100%; padding:10px; border-radius:10px; background:var(--s2); color:var(--txt); border:1px solid var(--campo-filo); }
 #dc-invitar #pv-estado { text-align:center; font-weight:650; margin-bottom:0; }
 #pv-estado:empty { display:none; }
+#pv-matriz { margin:12px 0 0; text-align:center; }
+#pv-matriz canvas { display:block; margin:auto; max-width:100%; height:auto; image-rendering:pixelated; forced-color-adjust:none; }
+#pv-matriz figcaption { margin:9px 0; color:var(--txt2); font-size:.9rem; }
+#dc-invitar #pv-qr[aria-expanded="true"] { color:var(--naranja-txt); border-color:currentColor; }
+@media print { #pv-matriz, #pv-manual { display:none !important; } }
 @media (hover:hover) {
   #dc-invitar button:not(.enlace):hover { filter:brightness(1.08); border-color:currentColor; }
 }
