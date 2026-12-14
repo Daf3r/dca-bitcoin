@@ -48,6 +48,13 @@ try{
     await foto('309-'+width+'-uno');
     await p.waitForTimeout(740);
     assert.notEqual(primera===await ver(),true,'la plaza se mueve sin tener que entrar');
+    if(dia.startsWith('2026-12')) {
+      const coronas=await p.locator('#montana .campo').evaluateAll(campos=>campos.map(c=>{
+        const aro=c.querySelector('.nav-hito')?.getBBox();
+        return aro?.width>0&&aro.height>0;
+      }));
+      assert.ok(coronas.length>0&&coronas.every(Boolean),'cada refugio conserva su corona');
+    }
     const escucha=await p.evaluate(()=>document.getElementById('m-pueblo').getAttribute('aria-label'));
     assert.ok(escucha);
     await p.locator('#m-pueblo').evaluate(e=>e.click());
@@ -61,6 +68,7 @@ try{
     await foto('309-'+width+'-dos');
     await p.evaluate(()=>window.libroEfectos.fijar('ninguno'));
     await pista.waitFor({state:'detached'});
+    assert.equal(await p.locator('#montana .v-tiendita:not([href])').count(),1,'el sitio del puesto sigue en la fachada aun en reposo');
     await p.evaluate(()=>window.libroEfectos.fijar('todos'));
     await pista.waitFor();
     await p.setViewportSize({width:width+15,height});

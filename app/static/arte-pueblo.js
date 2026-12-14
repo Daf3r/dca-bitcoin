@@ -549,7 +549,7 @@ function pila(q,add) {
  * banderitas en las fiestas), los vecinos osos y los animales, el humo del fogón. `ventanas`: cuántas se encienden de noche (una por
  * persona). `vecinos`: el SVG de los vecinos del turno de ahora (montana.js), en su grupo `.v-vecinos`, que se rehace al cambiar de turno.
  */
-export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras = null } = {}) {
+export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras = null, tienda = false } = {}) {
   const { u, yg, piezas, atras, sol } = sit;
   // Un acumulador por tono: todo el pueblo en unos pocos trazos. La fila de atrás va en los suyos (B), que se pintan antes que la
   // iglesia y que el frente: así nada de atrás queda encima de lo de delante (pulido del pueblo).
@@ -842,7 +842,8 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
     + `<path class="v-cordel" d="${cuerda}"${sw(.3)}/>${[1,0,2].map(j=>`<path class="v-navidad v-foco v-foco-${j}" d="${foco[j]}"/>`).join('')}`
     + `${p('v-farol-poste', 'farol-poste', sw(.55))}${p('v-farol-lampara', 'farol-lampara')}${p('v-farol-luz', 'farol-luz', sw(1.1))}`
     + `${navidad}${bandera.map((d, j) => `<path class="v-fiesta v-band v-band-${j}" d="${d}"/>`).join('')}`
-    + `${patrias}${cruzMayo}<g class="v-vecinos">${vecinos}</g>${p('v-animal', 'animal')}${p('v-gallina', 'gallina')}${humo}</g>`;
+    // Un lugar estable en la pared. Solo el turno a la vista pide la ilustración del puesto.
+    + `${patrias}${cruzMayo}${tienda ? '<use class="v-tiendita"/>' : ''}<g class="v-vecinos">${vecinos}</g>${p('v-animal', 'animal')}${p('v-gallina', 'gallina')}${humo}</g>`;
 }
 
 /** 234 · Ramas que se solapan, guirnaldas en dos senos y adornos que

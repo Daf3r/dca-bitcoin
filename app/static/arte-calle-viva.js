@@ -346,14 +346,11 @@ export function aguaDeLaPila(ctx,[x,y,k],t,{noche,mojado}) {
 const revision=new URL(import.meta.url).searchParams.get('v');
 const tiendas='/tiendas.svg'+(/^[a-f0-9]{12}$/.test(revision)?'?v='+revision:'');
 function prepararTienda({puesto,programa},host) {
-  const vecinos=host.querySelector('.v-pueblo > .v-vecinos');
-  if(!puesto||!vecinos)return {vapor(){},quitar(){}};
+  const local=host.querySelector('.v-pueblo > .v-tiendita');
+  if(!puesto||!local)return {vapor(){},quitar(){}};
   const [x,y,k]=puesto,t=programa.puesto;
-  const local=document.createElementNS('http://www.w3.org/2000/svg','use');
-  local.setAttribute('class','v-tiendita');
   local.setAttribute('transform',`translate(${x} ${y}) scale(${k})`);
   local.setAttribute('href',tiendas+'#tienda-'+t);
-  vecinos.before(local);
   const vapor=['pan','cafe','comal','tamales'].includes(t);
   function nube(g,reloj){
     if(!vapor)return;
@@ -370,5 +367,5 @@ function prepararTienda({puesto,programa},host) {
     }
     g.restore();
   }
-  return {vapor:nube,quitar(){local.remove();}};
+  return {vapor:nube,quitar(){local.removeAttribute('href');local.removeAttribute('transform');}};
 }

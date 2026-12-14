@@ -10157,6 +10157,12 @@ html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(-
   html:not([data-tv]) .sd-gan { margin-top:2px; padding-block:2px; }
   html:not([data-tv]) .prox button { vertical-align:top; }
 }
+/* En vertical muy corto el cambio de valor acompaña a la cifra si
+   caben juntos. Con importes largos baja entero a su renglón. */
+@media (max-height:600px) and (max-width:420px) and (orientation:portrait) {
+  html:not([data-tv]) .saldo-d { min-height:1.9em; }
+  html:not([data-tv]) .saldo-d > .sd-v { flex-basis:auto; }
+}
 /* En horizontal la barra comparte la columna del saldo. Reservar el ancho
    completo de la unidad, incluidos el borde y la flecha, aun con letra grande. */
 @container paisaje (max-height:520px) and (min-aspect-ratio:3/2) {

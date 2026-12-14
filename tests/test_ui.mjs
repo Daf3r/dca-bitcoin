@@ -1208,7 +1208,7 @@ try {
           primero: `${h.firstElementChild.tagName.toLowerCase()}|${h.firstElementChild.getAttribute('role')}`,
           capas: [...h.querySelectorAll(':scope > svg.capa')].map((s) => `${[...s.classList].find((c) => c.startsWith('par-'))}|${s.getAttribute('aria-hidden')}|${cs(s).zIndex}|${cs(s).willChange}|${cs(s).transform}`),
           grupos: h.querySelector('svg').querySelectorAll('.par').length,
-          frente: (() => { const f = h.querySelector(':scope > svg.frente'); let x = f?.previousElementSibling; while (x?.matches('.tele-cabina, .v-capa-animal, .v-capa-vecino, .v-capa-amb, .v-capa-campana, .v-capa-camina')) x = x.previousElementSibling; // (32, 34, 37, 51) entre los dos, solo las capas pequeñas de la cabina, de los animales, del vecino y de los ambientales
+          frente: (() => { const f = h.querySelector(':scope > svg.frente'); let x = f?.previousElementSibling; while (x?.matches('.tele-cabina, .v-capa-animal, .v-capa-vecino, .v-capa-amb, .v-capa-campana, .v-capa-camina, canvas.v-paseantes[aria-hidden="true"]')) x = x.previousElementSibling; // (32, 34, 37, 51) entre los dos, solo las capas pequeñas de la cabina, de los animales, del vecino y de los ambientales
           return f ? `${x === h.querySelector('svg')}|${cs(f).willChange}|${['#m-hecho', '#m-yo', '#m-campos', '#m-etiquetas', '#m-fx'].every((x) => f.querySelector(x))}|${['#m-hecho', '#m-yo', '#m-fx'].some((x) => h.querySelector('svg').querySelector(x))}` : 'sin frente'; })(),
           alba: document.getElementById('m-alba').ownerSVGElement.classList.contains('par-cielo'),
           aislada: cs(h).isolation, velo: cs(document.querySelector('.escena-velo')).willChange,
@@ -9013,7 +9013,7 @@ try {
       const humo = capas.filter((s) => s.classList.contains('v-amb-humo')), cay = capas.find((s) => s.classList.contains('v-amb-cayuco'));
       // Entre el principal y el frente solo hay capas pequeñas; ninguna capa ambiental lleva estilos o trazos rotos.
       let x = frente?.previousElementSibling, orden = true;
-      while (x && x !== host.querySelector(':scope > svg')) { if (!x.matches('.tele-cabina, .v-capa-animal, .v-capa-vecino, .v-capa-amb, .v-capa-campana, .v-capa-camina')) orden = false; x = x.previousElementSibling; }
+      while (x && x !== host.querySelector(':scope > svg')) { if (!x.matches('.tele-cabina, .v-capa-animal, .v-capa-vecino, .v-capa-amb, .v-capa-campana, .v-capa-camina, canvas.v-paseantes[aria-hidden="true"]')) orden = false; x = x.previousElementSibling; }
       const malos = capas.filter((s) => /NaN|undefined|Infinity/.test(`${s.getAttribute('viewBox')}${s.style.cssText}${s.innerHTML}`)).length;
       return {
         foco: raiz.dataset.foco, ambiente: raiz.dataset.ambiente ?? '', mueve: raiz.dataset.mueve ?? '',
@@ -11483,7 +11483,12 @@ try {
       const usarSVG = async () => {
         await p.waitForSelector(gl, { state: 'detached' });
         await p.waitForSelector(bosque);
-        eq(await p.locator('#montana canvas').count(), 0, 'SVG sin lienzo superpuesto');
+        // La calle usa su propio lienzo 2D con los tres motores. La sierra en SVG
+        // no deja atrás ningún contexto GL, ni siquiera uno sin el marcador.
+        const lienzos = await p.locator('#montana canvas').evaluateAll(lista=>lista.map(l=>
+          l.matches('#montana > canvas.v-paseantes[aria-hidden="true"]') && !!l.getContext('2d') &&
+          getComputedStyle(l).pointerEvents === 'none' && l.width*l.height <= 440000));
+        ok(lienzos.length<=1 && lienzos.every(Boolean), 'sierra SVG sin lienzos de motor y como máximo una calle 2D');
       };
       await p.emulateMedia({ reducedMotion: 'reduce' });
       await ruta('pixi');

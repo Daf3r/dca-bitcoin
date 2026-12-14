@@ -36,7 +36,7 @@ function composicion(W, H, techo, pie = 104) {
   // campanario y del árbol. El primer zigzag no cruza los tejados.
   if (H <= 520 && W >= H * 1.5 && W < 1100) return { sx: W * 0.7, sy: Math.max(H * 0.36, 92), base: [W * 0.5, H - 26], vueltas: 4, ancho: 0.2, campos: 3, sol: [W * 0.92, H * 0.3], rs: H * 0.07, lago: [W * 0.85, W * 0.11], valle: 0 };
   if (W < 700) {
-    const sy = Math.max(H * 0.43, techo + (H<600?54:70));
+    const sy = Math.max(H * 0.43, techo + (H < 530 ? 44 : H < 600 ? 54 : 70));
     const margen = Math.min(42*Math.min(W/168,2.4)+12,(H-sy)*.43);
     const valle = Math.max(0, margen-pie, Math.min(H * 0.19, H - pie - sy - SUBIDA_MIN.tel));
     return { sx: W * 0.62, sy, base: [W * 0.14, H - pie - valle], vueltas: 5, ancho: 0.34, campos: 3, sol: [W * 0.86, Math.max(H * 0.47, techo + W * .12 + 6)], rs: W * 0.1, valle };
@@ -1192,7 +1192,7 @@ function prepararTintas() {
     // degradado para los bancos (rectángulos de los que se ve la mitad de arriba) y los jirones (óvalos enteros): `.v-mar`.
     + '<radialGradient id="m-v-mar"><stop offset="0" class="vm-0"/><stop offset="0.8" class="vm-1"/><stop offset="1" class="vm-2"/></radialGradient>'
     + '<radialGradient id="m-v-rayo" cx="0.48" cy="0.55" r="0.62"><stop offset="0" class="ry-0"/><stop offset="0.45" class="ry-1"/><stop offset="1" class="ry-2"/></radialGradient>';
-  svg.innerHTML = `<defs>${fijas}</defs>`;
+  svg.innerHTML = `<defs>${fijas}${coronaComun()}</defs>`;
   document.body.append(svg);
 }
 
@@ -1327,7 +1327,11 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // La cumbre no es una aguja: el sendero llega a un rellano (la meta) y, a su derecha, el cuerno nevado sube un poco más.
   // Así la bandera de la meta queda por debajo de la cima, dentro de la silueta, y no sobresale contra el cielo.
   // Los campamentos y el detalle de la cumbre crecen con la escena, y encogen si la montaña es baja (teléfono pequeño o acostado).
-  const ec = Math.min(W >= 1100 ? 1.6 : W >= 700 ? 1.25 : 1.1, Math.max(0.74, (piso - c.sy) / 240)), ecC = ec;
+  // En vertical la parte habitable acaba antes del empedrado. Dar a
+  // cada campamento el tamaño del sendero disponible entre ambos.
+  const altoCamino = c.base[1] - c.sy;
+  const maxEscala = W < 700 && H > W ? Math.min(1.1, altoCamino / 177) : 1.6;
+  const ec = Math.max(0.74, Math.min(W >= 1100 ? 1.6 : W >= 700 ? 1.25 : 1.1, maxEscala, (piso - c.sy) / 240)), ecC = ec;
   // El cuerno es la cima: sube en dos tramos desde el rellano (el escalón de la meta, que es parte de la silueta), tiene su pico
   // y baja por la cara derecha en pendiente. Su filo oeste es casi a plomo (ahí la nieve no se sostiene y asoma la roca: ver
   // `cumbre`). Todo son puntos fijos que crecen con la escena (sin `rnd()`).
@@ -1467,7 +1471,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   host.style.setProperty('--v-suelo', `${f1(pb.yg)}px`);
   host.style.setProperty('--v-suelo-atras', `${f1(pb.yg - TERRAZA * pb.u)}px`);
   host.style.setProperty('--v-sol', String(solV));
-  s += `<g id="m-v-pie">${conCamino ? caminoReal(valle.camino) : ''}${pueblo(pb, { ventanas: personas, evitar: arbolV ? [arbolV.x - arbolV.ra, arbolV.x + arbolV.ra] : null, vecinos: htmlVecinos(infoV, infoV.turno), obras: C?.obrasDelPueblo ? C.obrasDelPueblo(C.dia()) : null })}${farolHito ? farolDelPueblo(infoV.lug) : ''}${piscuchas(pisV)}${arbolV ? arbolPrimerDia(arbolV) : ''}${primerPlano({ W, H, sitios: sitiosPP, huecos: huecosPP, k: Math.max(1, pb.u0 * 0.62), forma: valle.forma })}</g>`;
+  s += `<g id="m-v-pie">${conCamino ? caminoReal(valle.camino) : ''}${pueblo(pb, { tienda: host.id === 'montana', ventanas: personas, evitar: arbolV ? [arbolV.x - arbolV.ra, arbolV.x + arbolV.ra] : null, vecinos: htmlVecinos(infoV, infoV.turno), obras: C?.obrasDelPueblo ? C.obrasDelPueblo(C.dia()) : null })}${farolHito ? farolDelPueblo(infoV.lug) : ''}${piscuchas(pisV)}${arbolV ? arbolPrimerDia(arbolV) : ''}${primerPlano({ W, H, sitios: sitiosPP, huecos: huecosPP, k: Math.max(1, pb.u0 * 0.62), forma: valle.forma })}</g>`;
   const { ini: cIni, fin: cFin } = valle.camino; // las cajas [x0, y0, x1, y1] del camino y del árbol: los árboles de honor y el papel picado las esquivan
   const cajasValle = [[Math.min(cIni[0], cFin[0]), Math.min(cIni[1], cFin[1]) - 8, Math.max(cIni[0], cFin[0]), Math.max(cIni[1], cFin[1]) + 4]];
   if (arbolV) cajasValle.push([arbolV.x - arbolV.ra, arbolV.y - arbolV.ra * 1.3, arbolV.x + arbolV.ra, arbolV.y + 4]);
@@ -2192,8 +2196,14 @@ function campamento(m, p, cima, i, lado, ec, sol, corta) {
  * diciembre al 6 de enero (el CSS la enseña). En unidades del hito.
  */
 function corona(x, y, r) {
+  return `<use class="v-navidad nav-hito" href="#m-corona-comun" transform="translate(${f1(x)} ${f1(y)}) scale(${(r/1.8).toFixed(3)})"/>`;
+}
+// Cada casa usa la misma corona, a su escala. Un solo dibujo para el
+// libro, la película y los cambios de tamaño a lo largo de la sesión.
+function coronaComun() {
+  const x = 0, y = 0, r = 1.8;
   const bolas = [-2.4, -0.6, 0.9].map((a) => `M${f1(x + Math.cos(a) * r - 0.55)} ${f1(y + Math.sin(a) * r)}a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0Z`).join('');
-  return `<g class="v-navidad nav-hito"><circle class="nh-corona" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"/><path class="nh-bola" d="${bolas}"/>`
+  return `<g id="m-corona-comun"><circle class="nh-corona" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"/><path class="nh-bola" d="${bolas}"/>`
     + `<path class="nh-lazo" d="M${f1(x)} ${f1(y + r)}l-1.3 -0.8l0.2 1.6ZM${f1(x)} ${f1(y + r)}l1.3 -0.8l-0.2 1.6ZM${f1(x - 0.3)} ${f1(y + r)}l-0.5 1.9h0.5l0.3 -1.9ZM${f1(x + 0.3)} ${f1(y + r)}l0.5 1.9h-0.5l-0.3 -1.9Z"/></g>`;
 }
 /** A cuántas unidades del sendero se planta el hito de un campamento (hacia el lado libre) y a qué altura, bajo la cumbre, queda su rellano. */
@@ -2834,7 +2844,10 @@ function etiquetar(yo, sats = estado.sats) {
     const otro = { x: lado > 0 || cima ? xc - dx - w : xc + dx, y: yt, w, h, anclaje: lado > 0 || cima ? 'end' : 'start', tx: lado > 0 || cima ? xc - dx - 3 : xc + dx + 3 };
     const encima = { x: xc - w / 2, y: p.y - (cima ? 52 : 46) * e - (h - 20), w, h, anclaje: 'middle', tx: xc };
     const abajo = { x: xc - w / 2, y: p.y + 6 * e, w, h, anclaje: 'middle', tx: xc };
-    const opciones = cima ? [otro, encima, fuera] : [fuera, otro, encima, abajo];
+    // Si la segunda terraza queda cerca de la cima, el letrero
+    // debajo del refugio deja libre la cara iluminada de la montaña.
+    const cerca = W < 700 && estado.H > W && p.y - estado.c.sy < 76 * e && estado.c.base[1] - estado.c.sy < 215;
+    const opciones = cima ? [otro, encima, fuera] : cerca ? [abajo, otro, fuera, encima] : [fuera, otro, encima, abajo];
     const b = opciones.find((o) => !choca(o, m));
     if (!b) continue;
     cajas.push(b);
