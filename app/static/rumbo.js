@@ -126,6 +126,15 @@ export function rumboDelLibro(libro,hoy=hoyISO()) {
       }
       continue;
     }
+    // Antes de aprender el ritmo ya se ven las tres señales de la
+    // entrada. Solo recordar la última de las que estaban a la vista.
+    if (!huboRitmo) {
+      const primera=primeras(saldo-c.sats).filter(p=>p.m<=saldo && p.m>maximo).at(-1);
+      if (primera) {
+        ultima={...primera,fecha:c.fecha};
+        orden=primera.orden+1;
+      }
+    }
     let base=saldo, llegada=false;
     // Una extra puede cruzar las tres paradas a la vez. La siguiente
     // ruta se traza desde el nuevo saldo, sin generar miles de visitas.
@@ -183,6 +192,18 @@ export function rumboDelLibro(libro,hoy=hoyISO()) {
   }
   if (!huboRitmo) paradas=primeras(libro.sats);
   return { ...lectura,paradas,ultima };
+}
+
+// 261 · Una sola estampa para el punto más alto recién estrenado.
+// Si el libro cambió en paralelo, la reconstrucción siguiente manda.
+export function paradaEstrenada(antes,despues,id,paradas) {
+  const c=despues.items.at(-1);
+  if (!paradas.length || !c || c.id!==id || c.tipo!=='compra'
+    || despues.items.length!==antes.items.length+1
+    || despues.sats!==antes.sats+c.sats) return null;
+  const maximo=antes.items.reduce((m,x)=>Math.max(m,x.satsAcum),antes.sats);
+  const ultima=paradas.filter(p=>p.m>maximo && p.m<=despues.sats).at(-1);
+  return ultima && !ultima.permanente ? ultima : null;
 }
 
 // 259 · El simulado no se mezcla con el recorrido real. El aporte único

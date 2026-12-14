@@ -2,7 +2,7 @@
 // en el dispositivo a partir de los movimientos ya ordenados del libro.
 import assert from 'node:assert/strict';
 import {textoMeta, textoApertura, resumen,etapaSiguiente,semana} from '../app/static/lib.js';
-import {plazoCercano, rumboDelLibro} from '../app/static/rumbo.js';
+import {paradaEstrenada, plazoCercano, rumboDelLibro} from '../app/static/rumbo.js';
 
 const dia = i=>new Date(Date.UTC(2026,0,5+i)).toISOString().slice(0,10);
 const mov = (d,sats,opts={})=>({id:d+100,fecha:dia(d),tipo:'compra',sats,monto:sats/2000,precio:50000,...opts});
@@ -198,3 +198,31 @@ for(const [falta,texto] of [[1,'≈ 1 semana'],[20000,'≈ 1 semana'],[20001,'�
 }
 assert.equal(plazoCercano(50000,null),'');
 console.log('OK · plazos en semanas y metas exactas del mapa y las cartas');
+
+// 261 · La llegada pertenece a una compra nueva al final del libro.
+// Entrar en una escena, editar, importar o volver a la misma altura no la repite.
+{
+  const antes=[compra(-1,4100000,{extra:true}),...habitual(3)];
+  const r=plan(antes);
+  const entrada=(xs,y,id=y.id,paradas=plan(xs).paradas)=>{
+    const a=resumen(xs,65000,dia(31));
+    const b=resumen([...xs,y],65000,dia(31));
+    return paradaEstrenada(a,b,id,paradas);
+  };
+  const delta=r.paradas[0].m-4160000;
+  const final=mov(15,delta,{extra:true});
+  assert.equal(entrada(antes,mov(15,delta-1)),null);
+  assert.deepEqual(entrada(antes,final),r.paradas[0]);
+  assert.deepEqual(entrada(antes,mov(15,900000)),r.paradas.at(-1));
+  assert.equal(entrada(antes,final,999),null);
+  assert.equal(entrada(antes,mov(8,delta)),null,'Un apunte atrasado deja que la ruta se reconstruya en silencio');
+  assert.equal(entrada(antes,mov(15,delta,{tipo:'venta'})),null);
+  assert.equal(entrada(antes,final,final.id,[{...r.paradas[0],permanente:true}]),null);
+  const ida=[...antes,final,mov(16,delta,{tipo:'venta'})];
+  assert.equal(entrada(ida,mov(17,delta),117,r.paradas),null,'Recuperar la altura de antes no estrena esa parada');
+  const edicion=resumen([...antes.slice(0,-1),{...antes.at(-1),sats:20000+delta}],65000,dia(31));
+  assert.equal(paradaEstrenada(resumen(antes,65000,dia(31)),edicion,edicion.items.at(-1).id,r.paradas),null);
+  assert.equal(entrada([mov(0,1350)],mov(1,8650)).m,10000);
+  assert.equal(plan([mov(0,1350),mov(1,8650)]).ultima.m,10000);
+}
+console.log('OK · solo estrena una parada una compra nueva que la alcanza por primera vez');

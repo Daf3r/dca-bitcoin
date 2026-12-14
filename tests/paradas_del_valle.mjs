@@ -11,7 +11,12 @@ const habitual = Array.from({length:9},(_,i)=>({
 const apertura={...habitual[0],id:10,fecha:'2026-10-05',sats:2280000,monto:1140,precio:50000,extra:true};
 const libro=[apertura,...habitual];
 
+// El servidor actualiza el precio cada 30 s. También los refrescos deben
+// leer la cotización del escenario, aunque una pasada tarde más de 30 s.
+const precios=new WeakMap();
 async function mostrar(p,datos) {
+  const previa=precios.get(p)??{precio:65000,viejo:false};
+  precios.set(p,{precio:'precio' in datos?datos.precio:previa.precio,viejo:datos.viejo??previa.viejo});
   return p.evaluate(async datos=>{
     const modulo=n=>import(document.querySelector('link[href^="/'+n+'.js"]').href);
     const estado=await modulo('estado'),{pintar}=await modulo('pintar');
@@ -32,7 +37,38 @@ async function revisar(p,selector='#d-ruta') {
 }
 
 
-
+async function anotar(p) {
+  const compras=[{...apertura,sats:2363300},...habitual];
+  await mostrar(p,{compras,precio:65000,viejo:false});
+  const post=[];
+  // Al probar el guardado se contesta aquí a la petición de la hoja.
+  // Se observa el flujo completo sin escribir en el servidor.
+  await p.route('**/api/compras',async r=>{
+    if (r.request().method()!=='POST') return r.continue();
+    const datos=r.request().postDataJSON();
+    post.push(datos.sats);
+    await r.fulfill({json:{...datos,id:50,precio:65000,creado:600}});
+  });
+  await p.locator('#anotar').press('Enter');
+  await p.fill('#h-sats','50000');
+  await p.locator('#h-cambia').evaluate(e=>{e.open=true});
+  const texto=p.locator('#hoja-calc .ruta-txt');
+  assert.equal(await texto.textContent(),'Parada de 3.15M sats · quedarías al 70%.');
+  assert.deepEqual(await p.locator('#h-ruta').evaluate(e=>['--p','--q'].map(x=>e.style.getPropertyValue(x))),['0.371','0.704']);
+  await p.fill('#h-sats','100000');
+  await p.fill('#h-usd','65');
+  await p.locator('#h-avanzado').evaluate(e=>{e.open=true});
+  await p.check('#h-extra');
+  assert.equal(await texto.textContent(),'Llegarías a 3.15M sats.');
+  await p.click('#guardar');
+  await p.waitForSelector('#hito-cel.hito-parada:not([hidden])',{timeout:8000});
+  assert.deepEqual(post,[100000]);
+  assert.equal(await p.textContent('#hc-k'),'Jardín de cristal');
+  assert.equal(await p.textContent('#hc-txt'),'3.15M sats');
+  assert.equal(await p.locator('#hc-lacre .pa-cristal').count(),1);
+  assert.equal(await p.textContent('#t-meta'),'3.3M sats');
+  assert.equal(await p.locator('#hito-cel p').evaluate(e=>e.getBoundingClientRect().right<=innerWidth),true);
+}
 
 async function senal(p) {
   const b=p.locator('#m-parada');
@@ -173,6 +209,12 @@ const simular=async(p,lector)=>{
   assert.equal(await extra.inputValue(),'100');
   assert.equal(await p.getAttribute('#ru-doble','aria-pressed'),'true');
   assert.match(await p.innerText('#ru-razon'),/5 aportes/);
+  await mostrar(p,{precio:78000});
+  assert.match(await p.innerText('#ru-razon'),/7 aportes/);
+  assert.equal(await p.inputValue('#ru-destino'),'3500000');
+  assert.equal(await p.textContent('#t-meta'),'3M sats');
+  await mostrar(p,{precio:65000});
+  assert.match(await p.innerText('#ru-razon'),/5 aportes/);
   await p.click('#ru-detalle summary');
   assert.match(await p.innerText('#ru-supuesto'),/no se guarda/i);
   await revisar(p);
@@ -221,6 +263,7 @@ try{
     p.setDefaultTimeout(18000);
     try {
       await p.clock.setFixedTime(new Date('2026-12-13T18:00:00Z'));
+      await p.route('**/api/precio',r=>r.fulfill({json:{precio:65000,viejo:false,ts:Date.UTC(2026,11,13,18),fuente:'Coinbase',...precios.get(p)}}));
       await abrir();
       await p.evaluate(axe.source);
       const peticiones=[];
@@ -236,6 +279,7 @@ try{
         return [R.sats,S.compras,Object.keys(localStorage).filter(k=>/ru-extra|ru-aporte/.test(k))];
       });
       assert.deepEqual(final,[sats,libro,[]]);
+      if (!lector) await anotar(p);
       console.log('OK · mapa y simulación',width,lector?'lectura':'administración');
     }finally{await cerrar()}
   }

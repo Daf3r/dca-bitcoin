@@ -1,4 +1,5 @@
-import { chocolateDelHito, cruzo1Btc, diaHitoRed, entero, escalaFiesta, farolDeLaRed, farolDelHito, etapaAnterior, etapaCelebrada, etapaSiguiente, fiestaPorVer, hoyISO, marcasFiesta, metaSiguiente, MS_FIESTA, nombreHito, nombreHitoMeses, rangoEtapa, redPorVer } from './lib.js';
+import { lugarDeParada, postalParada } from './arte-paradas.js';
+import { textoMeta, chocolateDelHito, cruzo1Btc, diaHitoRed, entero, escalaFiesta, farolDeLaRed, farolDelHito, etapaAnterior, etapaCelebrada, etapaSiguiente, fiestaPorVer, hoyISO, marcasFiesta, metaSiguiente, MS_FIESTA, nombreHito, nombreHitoMeses, rangoEtapa, redPorVer } from './lib.js';
 import { avisar } from './avisar.js';
 import { medallaHalving, medallaMillon } from './arte-fiesta.js';
 import { lacre, selloSemana } from './arte-sellos.js';
@@ -13,7 +14,7 @@ import { enTV } from './tv.js';
  * Solo cuando la acción de esta sesión cruza un hito; breve y sin bloquear nada. Si coinciden una etapa y un
  * hito de constancia (10 compras, 6 meses…), la tarjeta de la etapa sale primero y la de constancia después.
  */
-export function celebrar(antes, constancia = [], sello = null, fiesta = null) {
+export function celebrar(antes, constancia = [], sello = null, fiesta = null, parada = null) {
   const tarjetas = [];
   // Cualquier etapa que se cruce hacia arriba; si son varias, la destacada (campamento, principal, intermedia; campamento 21). Una
   // intermedia lleva una tarjeta ligera y breve, sin lacre: los sellos son de las principales y los campamentos.
@@ -22,6 +23,8 @@ export function celebrar(antes, constancia = [], sello = null, fiesta = null) {
     const hito = esHito(m), ligera = rangoEtapa(m) === 'intermedia';
     if (cruzo1Btc(antes.sats, R.sats)) tarjetas.push({ k: 'Llegaste a la cumbre', txt: '1 BTC', grande: true, larga: true });
     else tarjetas.push({ k: hito ? 'Nuevo hito' : 'Nueva etapa', txt: m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`, grande: hito, ligera, lacre: ligera ? null : m });
+  } else if (parada) {
+    tarjetas.push({ k:lugarDeParada(parada).nombre, txt:textoMeta(parada.m), ligera:true, parada });
   }
   for (const c of constancia.slice(-2)) tarjetas.push({ k: 'Constancia', txt: c.tipo === 'compras' ? `${c.valor} compras` : nombreHitoMeses(c.valor), grande: false });
   if (sello) tarjetas.push({ k: 'Sello de la semana', txt: sello.nombre, grande: false, sello }); // el pasaporte de «Tu historia» (13C)
@@ -57,7 +60,8 @@ function mostrarTarjetas(tarjetas, retraso) {
     const t = tarjetas[i];
     $('hc-k').textContent = t.k;
     $('hc-txt').textContent = t.txt;
-    $('hc-lacre').innerHTML = t.millon ? medallaMillon() : t.halving ? medallaHalving() : t.lacre ? lacre(t.lacre, { grande: true }) : t.sello ? selloSemana(t.sello, { grande: true, nuevo: true }) : ''; // el lacre de la etapa que cruzaste (13B) o el sello de la semana (13C)
+    el.classList.toggle('hito-parada', Boolean(t.parada));
+    $('hc-lacre').innerHTML = t.parada ? postalParada(t.parada) : t.millon ? medallaMillon() : t.halving ? medallaHalving() : t.lacre ? lacre(t.lacre, { grande: true }) : t.sello ? selloSemana(t.sello, { grande: true, nuevo: true }) : ''; // el lacre de la etapa que cruzaste (13B) o el sello de la semana (13C)
     $('hc-sub').textContent = t.sub ?? '';
     $('hc-sub').hidden = !t.sub;
     el.classList.toggle('hito-red', Boolean(t.red)); // .red pertenece al panel de Gráficos y cambiaría la posición fija.

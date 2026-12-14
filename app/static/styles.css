@@ -4293,6 +4293,11 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
 .hito-cel.ligera p { padding: 8px 20px 10px; border-width: 1.5px; border-color: color-mix(in oklab, var(--naranja) 70%, var(--s1)); border-radius: 18px; }
 .hito-cel.ligera small { font-size: 0.75rem; }
 .hito-cel.ligera b { font-size: 1.3rem; }
+.hito-cel.hito-parada p { max-width:calc(100vw - 28px); overflow-wrap:anywhere; }
+.hito-parada .hc-lacre svg { display:block; width:clamp(56px,19vw,80px); margin:-5px 0 -3px -4px; }
+@media(prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos] .hito-parada.va .hc-lacre svg { animation:lacre-cae calc(var(--t-gesto)*.6) var(--t-sale) both; }
+}
 .hito-cel.ligera.va p { animation-duration: calc(var(--t-gesto) * 1.625); }
 
 /* Las marcas de etapa en el sendero: las intermedias más finas que las principales, y la que se alcanza se enciende con suavidad. */
