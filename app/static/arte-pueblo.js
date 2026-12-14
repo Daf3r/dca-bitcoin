@@ -7,6 +7,13 @@
 import { facetas } from './arte.js';
 
 const f1 = (n) => n.toFixed(1);
+const revision=new URL(import.meta.url).searchParams.get('v');
+export const tiendas='/tiendas.svg'+(/^[a-f0-9]{12}$/.test(revision)?'?v='+revision:'');
+function portadas(umbrales) {
+  if(!Array.isArray(umbrales))return '';
+  return umbrales.map(({puerta:[x,y,k],aula,horno})=>aula||horno?
+    `<use class="v-portada" href="${tiendas}#portada-${aula?'aula':'pan'}" transform="translate(${f1(x)} ${f1(y)}) scale(${k.toFixed(3)})"/>`:'').join('');
+}
 const P = ([x, y]) => `${f1(x)} ${f1(y)}`;
 const poli = (pts) => `M${pts.map(P).join('L')}Z`;
 const elipse = (x, y, rx, ry) => `M${f1(x - rx)} ${f1(y)}a${f1(rx)} ${f1(ry)} 0 1 0 ${f1(2 * rx)} 0a${f1(rx)} ${f1(ry)} 0 1 0 ${f1(-2 * rx)} 0Z`;
@@ -298,6 +305,10 @@ export function lugaresPueblo(sit) {
     }
   }
   for (const [x, y] of sit.ninos ?? []) lug.plaza.push([x, y, u]);
+  // La maestra y Alba vuelven a las mismas puertas que se ven desde el valle.
+  const libres=lug.umbrales.filter(q=>!q.aula);
+  const horno=lug.pino&&lug.kiosko&&libres.find(c=>c.puerta[0]>(lug.pino.x0+lug.pino.x1)/2+25*lug.kiosko[2]);
+  if(libres.length)(horno||libres[0]).horno=true;
   lug.fuente = fuenteDePlaza(sit);
   lug.borde = [sit.x0, sit.xFin]; // (40) de dónde a dónde llega la calle: la fila del fin de semana no se sale de ella (ni llega al sendero)
   lug.calle.push(...delante); // primero la calle junto a las casas sin corredor; después, delante de las que lo tienen
@@ -843,7 +854,7 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
     + `${p('v-farol-poste', 'farol-poste', sw(.55))}${p('v-farol-lampara', 'farol-lampara')}${p('v-farol-luz', 'farol-luz', sw(1.1))}`
     + `${navidad}${bandera.map((d, j) => `<path class="v-fiesta v-band v-band-${j}" d="${d}"/>`).join('')}`
     // Un lugar estable en la pared. Solo el turno a la vista pide la ilustración del puesto.
-    + `${patrias}${cruzMayo}${tienda ? '<use class="v-tiendita"/>' : ''}<g class="v-vecinos">${vecinos}</g>${p('v-animal', 'animal')}${p('v-gallina', 'gallina')}${humo}</g>`;
+    + `${patrias}${cruzMayo}${portadas(tienda)}${tienda ? '<use class="v-tiendita"/>' : ''}<g class="v-vecinos">${vecinos}</g>${p('v-animal', 'animal')}${p('v-gallina', 'gallina')}${humo}</g>`;
 }
 
 /** 234 · Ramas que se solapan, guirnaldas en dos senos y adornos que

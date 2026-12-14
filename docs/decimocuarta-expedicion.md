@@ -1,6 +1,6 @@
 # Decimocuarta expedición · El valle de cerca
 
-58 campamentos. Del 309 al 320 recogen los ajustes de la plaza, el cartel y los personajes al ver el resumen a las seis de la mañana. La base es `0a511f8`. Del 247 al 252 se retoman las seis propuestas de [Refugios de altura](campamentos/237-refugios-de-altura.md). Del 253 al 268 ya se hicieron en la expedición anterior.
+64 campamentos. Del 309 al 326 recogen los ajustes de la plaza, el cartel y los personajes al ver el resumen a las seis de la mañana. La base es `0a511f8`. Del 247 al 252 se retoman las seis propuestas de [Refugios de altura](campamentos/237-refugios-de-altura.md). Del 253 al 268 ya se hicieron en la expedición anterior.
 
 El paisaje tiene su propio calendario de El Salvador. Una visita puede disfrutar de él sin conocer el libro, sus personas, el ritmo de las compras o los logros de la familia. Las decisiones sobre dinero siempre las toma la persona que usa la app.
 
@@ -55,6 +55,12 @@ El paisaje tiene su propio calendario de El Salvador. Una visita puede disfrutar
 | 318 | Reservar la terraza superior a los osos en vertical corto, conservar la tienda al volver de la película y compartir la corona de los refugios. |
 | 319 | Reconocer la escuela y el horno durante todo el día y seguir la merienda sin abrir el paseo. |
 | 320 | Llevar al frente las acciones del vecindario según la luz, el clima y la preferencia de movimiento. |
+| 321 | Del lunes al domingo, reconocer en las manos de los osos cada paso del molino, el farol, la foto y el barco. |
+| 322 | Acercar el torogoz, el conejo, el venado y la ardilla a la ribera sin sacarlos de su hábitat. |
+| 323 | Ver el repique, el comal, la pizarra y la salida del tren desde la calle. |
+| 324 | En reposo o con movimiento reducido, conservar una ilustración del momento. Ofrecer también una descripción accesible sin avisos repetidos. |
+| 325 | Sacar el telescopio al anochecer y distinguir el cielo de la estación y los meteoros desde la plaza. |
+| 326 | Revisar la convivencia de las escenas del día, los paseos y las fiestas en pantallas pequeñas y de salón. Probar el regreso a la calle y que el calendario se renueve al pasar la hora. |
 | 282 | Encendido y quince días de Adviento. Las escenas se suceden en la plaza. Poder recuperar otra fecha al hacer una postal. |
 | 248 | Posadas en ocho casas del 16 al 23. Cada anfitrión añade su propio detalle al nacimiento. |
 | 249 | Seguir el tren de madera de los oseznos desde el primer eje hasta la entrega en la escuela en Reyes. |

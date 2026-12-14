@@ -12558,6 +12558,6 @@ html[data-navidad] .v-pueblo .v-foco { stroke-width:.16; stroke:#ffd974; }
 html[data-cielo=noche] .montana :is(.v-vo-pelo,.v-vo-pelo2) { fill:#c8c9cd; }
 html[data-cielo=noche] .montana .v-vo-som { fill:#b58280; }
 .montana .v-vecinos { --vo-verde:#119782; --vo-palma:#ffbd56; --vo-rojo:#e64138; --vo-maiz:#fc8c34; }
-html:is([data-cielo=amanecer],[data-cielo=atardecer]) .v-tiendita { opacity:.92; }
-html[data-cielo=noche] .v-tiendita { opacity:.78; }
+html:is([data-cielo=amanecer],[data-cielo=atardecer]) :is(.v-tiendita,.v-portada) { opacity:.92; }
+html[data-cielo=noche] :is(.v-tiendita,.v-portada) { opacity:.78; }
 html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { display:none; }

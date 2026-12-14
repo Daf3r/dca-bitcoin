@@ -1,5 +1,6 @@
 // Una lámina diminuta por postura reutilizada durante todo el turno.
 // Las coordenadas van en unidades de calle. El suelo de cada figura es 0.
+import {tiendas} from './arte-pueblo.js';
 const crema='#fff6dd',piel='#efba83',tinta='#362135',oro='#ffcb56';
 const verdeHoja='#35854e';
 const chaquetas=['#db443a','#13a495','#4263ac','#86459a'];
@@ -343,8 +344,7 @@ export function aguaDeLaPila(ctx,[x,y,k],t,{noche,mojado}) {
 
 // El mostrador forma parte del edificio. Un único sello vectorial
 // detrás de los vecinos y delante de las fachadas, sin tapar a nadie.
-const revision=new URL(import.meta.url).searchParams.get('v');
-const tiendas='/tiendas.svg'+(/^[a-f0-9]{12}$/.test(revision)?'?v='+revision:'');
+
 function prepararTienda({puesto,programa},host) {
   const local=host.querySelector('.v-pueblo > .v-tiendita');
   if(!puesto||!local)return {vapor(){},quitar(){}};

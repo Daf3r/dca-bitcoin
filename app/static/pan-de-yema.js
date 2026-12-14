@@ -12,7 +12,7 @@ export function hornada(calle,fijos,sitio){
   const puertas=umbrales.filter(u=>u!==escuela);
   // En calles largas usamos la panadería del barrio. En calles con
   // una sola casa, el puesto está en la fachada y la mesa en su patio.
-  const horno=puertas.find(u=>u.puerta[0]>c+25*k)??puertas[0]??escuela;
+  const horno=puertas.find(u=>u.horno)??puertas[0]??escuela;
   const aula=escuela.puerta,puesto=horno.puerta;
   const borde=Math.min(calle.W-5*k,calle.limites[1]-3*k);
   const origen=sitio(puesto[0],.3),fin=sitio(aula[0],.3);

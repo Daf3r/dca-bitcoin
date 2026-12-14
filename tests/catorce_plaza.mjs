@@ -45,6 +45,11 @@ try{
       });
       assert.ok(etiquetas,'las banderitas y los números de las metas tienen su espacio');
     }
+    await p.waitForFunction(()=>{
+      const v=[...document.querySelectorAll('#montana .v-portada')];
+      return v.length&&v.every(u=>u.getBBox().width>0);
+    });
+    assert.equal(await p.locator('#montana .v-portada[href$="#portada-aula"]').count(),1);
     await foto('309-'+width+'-uno');
     await p.waitForTimeout(740);
     assert.notEqual(primera===await ver(),true,'la plaza se mueve sin tener que entrar');
