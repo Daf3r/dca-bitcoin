@@ -420,5 +420,64 @@ const finGesto = (e) => {
 cuerpoG.addEventListener('touchend', finGesto, { passive: true });
 cuerpoG.addEventListener('touchcancel', finGesto, { passive: true });
 
+
+// Solo preferencias del aparato, con lista cerrada. Los nombres salen de
+// los cinco controles, nunca de una respuesta del servidor ni del libro.
+function prepararTarjetas() {
+  const clave = 'libro.tarjetas';
+  const controles = [...$('rt-panel').querySelectorAll('input')];
+  const ocultas = new Set((leer(clave) || '').split(','));
+  for (const c of controles) c.checked = !ocultas.has(c.value);
+  const panel = $('rt-panel'), boton = $('rt-abrir');
+  const enCompacto = c => c.value === 'rep-ganancia';
+  const texto = $('rt-aviso').textContent;
+
+  function reflejar(guardarCambio) {
+    const omitidas = [];
+    for (const c of controles) {
+      $(c.value).toggleAttribute('data-omitida', !c.checked);
+      if (!c.checked) omitidas.push(c.value);
+    }
+    $('rt-todas').setAttribute('aria-pressed', String(!omitidas.length));
+    $('rt-compacto').setAttribute('aria-pressed', String(controles.every(c => c.checked === enCompacto(c))));
+    if (!guardarCambio) return;
+    const valor = omitidas.length ? omitidas.join(',') : null;
+    guardar(clave, valor);
+    $('rt-aviso').textContent = leer(clave) === valor ? texto : 'El cambio solo durará esta visita.';
+    colocarMedallas();
+  }
+  function cambiar(todo) {
+    // El panel está tras las tarjetas. Mantener el mando bajo el dedo,
+    // incluso en los navegadores que no anclan el foco al quitar contenido.
+    const y = panel.getBoundingClientRect().top;
+    if (todo != null) for (const c of controles) c.checked = todo || enCompacto(c);
+    reflejar(true);
+    window.scrollBy({top: panel.getBoundingClientRect().top - y, behavior: 'instant'});
+  }
+  function desplegar(abrir) {
+    panel.hidden = !abrir;
+    boton.setAttribute('aria-expanded', String(abrir));
+    if (abrir) boton.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  boton.addEventListener('click', () => desplegar(panel.hidden));
+  panel.addEventListener('change', () => cambiar(null));
+  $('rt-compacto').addEventListener('click', () => cambiar(false));
+  $('rt-todas').addEventListener('click', () => cambiar(true));
+  boton.closest('footer').addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || panel.hidden) return;
+    e.stopPropagation();
+    desplegar(false);
+    boton.focus({preventScroll:true});
+  });
+  $('rt-volver').addEventListener('click', () => {
+    desplegar(false);
+    const destino = $('tramo').hidden ? $('principal') : $('t-tramo');
+    destino.focus({preventScroll:true});
+    subirAlInicio();
+  });
+  reflejar(false);
+}
+prepararTarjetas();
+
 $('res-historia').addEventListener('click', () => { irAPestana('historia'); verMedallas(); }); // con sus medallas abiertas (campamento 20)
 aplicar();

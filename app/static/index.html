@@ -395,7 +395,7 @@
   </aside>
 
   <section class="tramo" id="tramo" aria-labelledby="t-tramo" hidden data-p="resumen">
-    <h2 class="tr-k" id="t-tramo">Próxima etapa</h2>
+    <h2 class="tr-k" id="t-tramo" tabindex="-1">Próxima etapa</h2>
     <p class="tr-v"><b id="t-meta"></b><span id="t-falta"></span></p>
     <details class="tr-ritmo" id="t-progreso">
       <summary id="t-ritmo"></summary>
@@ -1338,7 +1338,39 @@
     </div>
   </section>
 
-  <footer class="pie"><span data-libro="Los datos del libro viven en el servidor de la familia, con respaldo diario.">Tus datos viven en tu servidor, con respaldo diario.</span> Precios de Coinbase (Kraken de reserva).</footer>
+  <footer class="pie">
+    <p><span data-libro="Respaldo diario en el servidor familiar.">Respaldo diario en tu servidor.</span> Precios de Coinbase (Kraken de reserva).</p>
+    <button id="rt-abrir" type="button" class="secundario" aria-label="Tarjetas del resumen" aria-controls="rt-panel" aria-expanded="false">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2" y="3" width="9" height="12" rx="2" fill="#f79542"/>
+        <rect x="13" y="3" width="9" height="7" rx="2" fill="#85c6ba"/>
+        <rect x="2" y="17" width="9" height="5" rx="2" fill="#45989f"/>
+        <path fill="#ffd589" d="M15 12h5q2 0 2 2v6q0 2-2 2h-5q-2 0-2-2v-6q0-2 2-2Z"/>
+        <path fill="#b05c33" d="M3 13l3-6 1 3 1-1 2 4Z"/><path fill="#fff5db" d="M5 9l1-2 1 3-1-.9-.5.8Z"/>
+      </svg>
+      Tarjetas
+    </button>
+    <section id="rt-panel" aria-labelledby="rt-titulo" hidden>
+      <header>
+        <h2 id="rt-titulo">Tarjetas del resumen</h2>
+        <div class="rt-modos">
+          <button type="button" id="rt-compacto" aria-pressed="false">Compacto</button>
+          <button type="button" id="rt-todas" aria-pressed="true">Mostrar todas</button>
+        </div>
+      </header>
+      <div class="rt-lista" role="group" aria-labelledby="rt-titulo">
+        <label><input type="checkbox" value="diario" checked>Diario</label>
+        <label><input type="checkbox" value="res-medallas" checked>Medallas</label>
+        <label><input type="checkbox" value="ubicacion" checked>Billeteras</label>
+        <label><input type="checkbox" value="capsulas" checked>Cartas</label>
+        <label><input type="checkbox" value="rep-ganancia" checked>Resultado</label>
+      </div>
+      <div class="rt-salida">
+        <p id="rt-aviso" role="status">Solo en este dispositivo. Los avisos y las cartas nuevas siguen visibles.</p>
+        <button type="button" id="rt-volver" class="secundario">Ver resumen</button>
+      </div>
+    </section>
+  </footer>
 </main>
 
 <div class="hoja" id="hoja" hidden>
