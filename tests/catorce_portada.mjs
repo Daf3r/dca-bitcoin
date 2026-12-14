@@ -40,7 +40,10 @@ try{
   await usuario.fill('');
   await usuario.blur();
   await p.evaluate(()=>document.fonts.ready);
-  for(const [width,height] of [[390,844],[320,640],[360,780],[430,873],[768,1024],[900,887],[844,390],[1360,900],[1920,1080]]){
+  for(const [width,height] of [[390,844],[390,664],[320,640],[360,780],[430,873],[768,1024],[900,887],[844,390],[1360,900],[1920,1080]]){
+    // Al enfocar la clave en una pantalla corta el navegador acerca el
+    // formulario. Para medir la siguiente portada se vuelve a su inicio.
+    await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
     await p.setViewportSize({width,height});
     await p.waitForFunction(()=>{
       const m=document.getElementById('montana'), v=m.querySelector(':scope > svg[role=img]')?.viewBox.baseVal;
@@ -65,14 +68,16 @@ try{
       };
     });
     const id=width+'×'+height;
-    if(width===900||width===320) {
+    if(width===900||width===320||height===664) {
       const plaza=await p.evaluate(()=>{
+        const torre=document.querySelector('.v-pueblo .v-ig-torre')?.getBoundingClientRect();
         const calle=document.querySelector('.v-pueblo .v-calle').getBoundingClientRect();
         const caja=document.querySelector('.pag-login .login').getBoundingClientRect();
         const cima=document.getElementById('m-sendero').getBoundingClientRect();
-        return {ancho:Math.round(calle.width),cima:Math.round(cima.top),libre:Math.round(caja.top-calle.y)};
+        return {ancho:Math.round(calle.width),inicio:Math.round(torre?.x),cima:Math.round(cima.top),libre:Math.round(caja.top-calle.y)};
       });
       assert.ok(plaza.ancho>width*.45&&plaza.libre>=14,'el pueblo ocupa la franja y queda a la vista '+id+' '+JSON.stringify(plaza));
+      if(width<400)assert.ok(plaza.inicio<width*.17,'la iglesia deja sitio a la plaza '+id+' '+JSON.stringify(plaza));
       assert.ok(plaza.cima>29,'queda cielo por encima de la cumbre '+id+' '+JSON.stringify(plaza));
     }
     if(capturas)await p.screenshot({type:'jpeg',quality:91,path:`${capturas}/298-${hora}-${width}.jpg`});
