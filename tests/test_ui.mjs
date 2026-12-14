@@ -5228,8 +5228,14 @@ try {
       }
       // Forma corta (< 360 px): por encima de 1 BTC habla en BTC, con comas
       const a = await ent(sMb, ADMIN, { viewport: { width: 320, height: 568 }, ...fijo });
-      const corta = await a.p.evaluate(() => { const c = document.querySelector('#t-falta .c-c'); return getComputedStyle(c).display === 'none' ? '' : `faltan ${c.textContent}`; }); // la forma visible (< 360 px)
-      ok(/^faltan [\d,.]+ BTC$/.test(corta), `20·cifras: a 320 px lo que falta va en BTC (${corta})`);
+      const corta = () => a.p.evaluate(() => { const c = document.querySelector('#t-falta .c-c'); return getComputedStyle(c).display === 'none' ? '' : `faltan ${c.textContent}`; });
+      const proxima = await corta();
+      const faltan = Number((await a.p.locator('#t-falta .c-l').textContent()).replace(/\D/g,''));
+      ok(faltan>0 && (faltan<1e8 ? /^faltan [\d.]+[KM]? sats?$/.test(proxima) : /^faltan [\d,.]+ BTC$/.test(proxima)),
+        `20·cifras: la parada a 320 px indica la unidad que corresponde a ${faltan} sats (${proxima})`);
+      await a.p.locator('#t-intercambiar').click();
+      const etapa = await corta();
+      ok(/^faltan [\d,.]+ BTC$/.test(etapa), `20·cifras: a 320 px lo que falta para la etapa va en BTC (${etapa})`);
       await a.ctx.close();
     } finally { sMb.parar(); }
 

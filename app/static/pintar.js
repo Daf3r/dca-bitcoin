@@ -347,7 +347,10 @@ function pintarTramo() {
   $('t-meta').toggleAttribute('data-largo',meta.length>11);
   const falta = $('t-falta');
   falta.textContent = restante===1?'falta ':'faltan ';
-  dual(falta, entero(restante), restante>=1e8 ? satsCorto(restante) : numCorto(restante));
+  // Si la meta está en BTC, el número que falta puede ser menor que un
+  // bitcoin. Conservar la unidad al cambiar de escala, también a 320 px.
+  const unidad=hasta>=1e8?(restante===1?' sat':' sats'):'';
+  dual(falta, entero(restante)+unidad, restante>=1e8 ? satsCorto(restante) : numCorto(restante)+unidad);
   const p = Math.max(0,Math.min(1,(R.sats-desde)/(hasta-desde)));
   requestAnimationFrame(() => pintarAnillo($('t-anillo-svg'), [{ clase: 'an-naranja', desde: 0, hasta: p }]));
   const etapa=avanceEnTexto(R.sats,hasta,desde);
