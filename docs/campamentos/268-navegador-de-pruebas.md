@@ -15,3 +15,9 @@ Se comprobaron la sintaxis de Bash y 15 escenarios aislados de instalación. Tam
 En esa ejecución, la prueba de Movimientos a 1360 px volvió a abrir la comisión cuando intentaba abrir una venta. Chromium ya había devuelto el foco a la fila de la comisión, pero todavía podía llegar el evento `close` que restaura el foco en la lista. Se reprodujo retrasando ese evento hasta que la prueba enfocó la venta.
 
 Ahora `tests/lectura_del_libro.mjs` escucha el cierre antes de pulsar Escape y espera a que se complete. Comprueba la devolución del foco, el título de la venta y la ausencia de un enlace a otro movimiento. Se mantuvieron los límites de tiempo y las comprobaciones anteriores. No cambia la aplicación ni el servidor de producción.
+
+## Anotar con una conexión lenta
+
+En la ejecución 49204925586, dos pruebas volvían a pulsar Guardar si la hoja seguía visible al cabo de 400 o 700 ms. El botón podía estar desactivado mientras se guardaba la compra o se cerraba la hoja. Playwright se quedaba esperando un botón que desaparecía.
+
+En `tests/test_ui.mjs`, los bloques del farolero y del método de compra solo dan un segundo toque si aparece «Sí, guardar así» en un botón habilitado. Después esperan a que la hoja se oculte. Se reprodujo el problema retrasando 1,150 ms las escrituras de prueba. Al repetir el ensayo de compra, edición y confirmación de un TXID se registraron dos altas y una edición, una petición por operación.

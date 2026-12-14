@@ -94,6 +94,15 @@ const ponerFecha = async (p, f) => { await p.click('#h-dia-otro'); await p.fill(
 const abrirFiltros = async (p) => { if (await p.locator('#l-filtros').isVisible() && (await p.getAttribute('#l-filtros', 'aria-expanded')) !== 'true') await p.click('#l-filtros'); };
 const abrirFechas = async (p) => { await abrirFiltros(p); if ((await p.getAttribute('#l-mas', 'aria-expanded')) !== 'true') await p.click('#l-mas'); };
 const verVista = async (p, v) => { await p.click(`#vistas button[data-vista="${v}"]`); await p.waitForTimeout(400); };
+// El aviso se decide en el propio clic. Una hoja que tarda en cerrarse por
+// la red o la transición no equivale a una petición de confirmación.
+async function guardarYCerrarHoja(p) {
+  await p.click('#guardar');
+  const confirmar = p.locator('#hoja.abierta #guardar:enabled', { hasText: /^Sí, guardar así$/ });
+  if (await confirmar.isVisible()) await confirmar.click();
+  await p.locator('#hoja[hidden]').waitFor({ state: 'attached' });
+}
+
 /** (Campamento 61) Espera a que acaben las transiciones de CSS en curso (un cambio de tema…), en vez de una espera fija que con la
  * máquina cargada se queda corta. Las animaciones de ambiente (infinitas) no cuentan. */
 const sinTransiciones = (p, timeout = 8000) => p.waitForFunction(() => document.getAnimations().every((a) => !(a instanceof CSSTransition) || a.playState !== 'running'), null, { timeout, polling: 'raf' });
@@ -10302,9 +10311,7 @@ try {
       await a.p.click('#anotar');
       await a.p.waitForSelector('#hoja.abierta');
       await a.p.fill('#h-sats', '25000');
-      await a.p.click('#guardar');
-      await a.p.waitForTimeout(400);
-      if (await a.p.locator('#hoja.abierta').count()) await a.p.click('#guardar');
+      await guardarYCerrarHoja(a.p);
       await a.p.waitForSelector('#aviso:not([hidden])', { timeout: 15_000 });
       const se = await a.p.evaluate(() => { const c = document.getElementById('aviso'), s = document.getElementById('aviso-sello'), r = s.getBoundingClientRect(), cr = c.getBoundingClientRect(), b = document.getElementById('aviso-btn').getBoundingClientRect(), t = document.getElementById('aviso-txt').getBoundingClientRect(), pisa = (x) => !(r.right <= x.left || r.left >= x.right || r.bottom <= x.top || r.top >= x.bottom);
         return { visto: !s.hidden && r.width > 30, oculto: s.getAttribute('aria-hidden'), lacre: !!s.querySelector('.osito-lacre .oso-lacre-h'), anim: getComputedStyle(s.querySelector('.osito-lacre')).animationName, dentro: r.left >= cr.left && r.right <= cr.right && r.bottom <= cr.bottom + 1, pisaBoton: pisa(b), pisaTexto: pisa(t), texto: c.innerText, estilo: s.querySelectorAll('[style]').length, sobreDock: cr.bottom < document.querySelector('.pe-oso svg').getBoundingClientRect().top + 8 }; });
@@ -10743,11 +10750,6 @@ try {
         if (await p.locator('#d-cambios[open]').count()) { await p.click('#cam-ok'); await p.waitForTimeout(300); }
       };
       const sinAvisos = () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } };
-      // Guardar: si sale un aviso (cifra rara, misma fecha, TXID de un traslado), el segundo toque guarda.
-      const guardar = async (p) => {
-        for (let i = 0; i < 3 && !(await p.locator('#hoja').isHidden()); i++) { await p.click('#guardar'); await p.waitForTimeout(700); }
-        await p.waitForTimeout(500);
-      };
       const ultima = (p) => p.evaluate(() => fetch('/api/compras').then((r) => r.json()).then((cs) => cs.sort((a, b) => b.id - a.id)[0]));
       const a = await entrar(navegador, srv, ADMIN, { viewport: { width: 390, height: 844 } }, sinAvisos);
       const { p } = a;
@@ -10783,7 +10785,7 @@ try {
         const {borradores} = await (await fetch('/api/yo')).json();
         return JSON.parse(localStorage.getItem('libro.borrador.' + borradores.espacio) ?? '{}').lugar;
       })) === '', 'método: entra en el borrador');
-      await guardar(p);
+      await guardarYCerrarHoja(p);
       const c1 = await ultima(p);
       eq([c1.sats, c1.destino], [50000, 'billetera'], 'método: la compra se guarda con destino billetera');
       await p.waitForTimeout(6000); // la celebración y su aviso
@@ -10798,7 +10800,7 @@ try {
       await p.click('#cp-editar'); await p.waitForTimeout(400);
       eq((await sel()).on, [['Quantfury', 'false'], ['Mi wallet', 'true']], 'método: al editar, el de esa compra');
       await p.click('#h-destino [data-v="q"]'); await p.waitForTimeout(150);
-      await guardar(p);
+      await guardarYCerrarHoja(p);
       eq((await ultima(p)).destino, 'exchange', 'método: al editar se puede pasar a Quantfury');
       ok(await p.evaluate(() => localStorage.getItem('libro.metodo')) === 'billetera', 'método: editar no cambia lo que el aparato recuerda');
       await p.waitForTimeout(1500);
@@ -10819,7 +10821,7 @@ try {
       await p.click('#guardar'); await p.waitForTimeout(400);
       ok((await p.innerText('#hoja-error')).startsWith('Este TXID ya está anotado como traslado entre tu exchange y tu wallet, no como compra.'), `método: avisa que el TXID es de un traslado («${await p.innerText('#hoja-error')}»)`);
       eq([await p.innerText('#guardar'), await p.locator('#hoja').isVisible()], ['Sí, guardar así', true], 'método: pide el segundo toque y no guarda todavía');
-      await guardar(p);
+      await guardarYCerrarHoja(p);
       eq((await ultima(p)).txid, tx, 'método: con el segundo toque, se guarda');
       ok((await p.locator('#lista .fila[data-tras]').count()) >= 1, 'método: el retiro sigue en la lista como traslado');
       // Y al revés: un traslado con el TXID de una compra
