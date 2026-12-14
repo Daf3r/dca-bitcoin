@@ -730,6 +730,11 @@ check(any(x["accion"] == "alta" and '"venta"' in (x["despues"] or "") for x in a
 _c = server.connect(); auth.crear_usuario(_c, "Luz", "clave-de-luz-2026", "lector", "prueba"); _c.close()
 luz = cliente("Luz", "clave-de-luz-2026")
 check({k: v for k, v in luz.get("/api/yo").get_json().items() if k != "familia"} == {"usuario": "Luz", "rol": "lector", "visto": None, "cambios": None, "cumple": None, "mantenimiento": False}, "sin visita ni cambios vistos al principio")
+def _lectura_local(cuenta):
+    return cuenta.get("/api/yo", headers={"X-Libro-Lectura": "1"}).get_json()["espacio_lectura"]
+_espacio_luz = _lectura_local(luz)
+check(_espacio_luz == _lectura_local(luz) and len(_espacio_luz) == 24 and _espacio_luz != _lectura_local(cliente()),
+      "solo el libro que lo pide recibe una referencia opaca distinta por cuenta para la visita local")
 check("visto_ts" in [r[1] for r in sql("PRAGMA table_info(usuarios)")], "columna visto_ts")
 r = luz.post("/api/visto"); v1 = r.get_json()["visto"]
 check(r.status_code == 200 and isinstance(v1, int) and abs(v1 - _tt.time() * 1000) < 5000, f"un lector puede marcar que vio las novedades {r.data}")

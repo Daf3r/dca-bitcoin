@@ -1627,10 +1627,15 @@ def yo() -> Response:
         otro = db().execute("SELECT 1 FROM usuarios WHERE rol = 'admin' AND id <> ? LIMIT 1", (g.usuario["id"],)).fetchone()
         borradores = {"espacio": hashlib.sha256(autor.encode()).hexdigest()[:24], "unico": otro is None}
     plan = _leer_plan(db(), g.usuario["id"]) if borradores else None
-    espacio = hashlib.sha256(f"lectura:{g.usuario['id']}:{fila['creado']}".encode()).hexdigest()[:24] if fila else None
+    # Solo el libro interactivo solicita una clave para separar las huellas
+    # del navegador. No cambia la respuesta de consultas anteriores de /yo.
+    lectura = {}
+    if fila and request.headers.get("X-Libro-Lectura") == "1":
+        autor_local = f"lectura:{g.usuario['id']}:{fila['creado']}"
+        lectura["espacio_lectura"] = hashlib.sha256(autor_local.encode()).hexdigest()[:24]
     return jsonify(usuario=g.usuario["nombre"], rol=g.usuario["rol"], visto=fila["visto_ts"] if fila else None,
                    cambios=fila["cambios_visto"] if fila else None, cumple=fila["cumple"] if fila else None, mantenimiento=SOLO_LECTURA,
-                   espacio_lectura=espacio, familia=familia_valle(), **({"borradores": borradores} if borradores else {}), **({"plan": plan} if plan else {}))
+                   familia=familia_valle(), **lectura, **({"borradores": borradores} if borradores else {}), **({"plan": plan} if plan else {}))
 
 
 def familia_valle() -> dict[str, Any]:

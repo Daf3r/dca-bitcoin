@@ -19,7 +19,7 @@ function primera(consultar) {
   };
 }
 
-const yo = primera(() => api('/api/yo'));
+const yo = primera(() => api('/api/yo',{lecturaLocal:true}));
 const precio = primera(() => api('/api/precio'));
 const compras = primera(async () => (await api('/api/compras')).map(normalizar));
 
