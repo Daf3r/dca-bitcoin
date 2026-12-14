@@ -55,8 +55,9 @@ Un pequeño cayuco marca la entrada al mes. La cabecera muestra el cambio neto e
 
 `node tests/lectura_del_libro.mjs` recorre las tres secciones en Chromium con un libro ficticio. Comprueba el teclado y el foco al volver, los estados sin cotización, los intervalos sin cierres, las dos unidades, las notas con caracteres especiales, las restricciones del lector y la accesibilidad de cada vista con axe. A 320 px se prueba además con la letra muy grande, sin animación y en claro.
 
-La primera prueba del mes dejó la primera fila demasiado abajo en el teléfono. Se redujo el espacio duplicado encima de la búsqueda y se compactó el resumen cerrado. En la prueba de `tercera_meses.mjs` la distancia entre el título y la primera fila pasó a 177 px en 390, 154 px en 320 y 192 px en escritorio. Se mantienen los límites originales de 180 y 200 px. La cuenta de cada tipo queda unida a la palabra que la describe.
+La primera prueba del mes dejó la primera fila demasiado abajo en el teléfono. Se redujo el espacio duplicado encima de la búsqueda y se compactó el resumen cerrado. En la prueba de `tercera_meses.mjs` la distancia entre el título y la primera fila pasó a 177 px en 390, 154 px en 320 y 188 px a 1,440. En el escritorio de 2,560 se corrigió la distancia de 203 px sin reducir el área de toque por debajo de 60 px. Se mantienen los límites originales de 180 y 200 px. La cuenta de cada tipo queda unida a la palabra que la describe.
 
+- Los bloques 39b y 63 de `tests/test_ui.mjs` cubren las dos animaciones del desglose y verifican el espacio hasta la primera fila, también a 2,560 px y con tipografía ampliada. La curva de salida se incluye en la tabla sin cambiar la duración.
 - `node tests/test_lib.mjs` incluye 34 comprobaciones nuevas sobre años, cierres, precios, resultado y filas de entrada y salida.
 - `node tests/undecima_periodos.mjs`, `node tests/decima_graficos.mjs` y `node tests/recibo_retiro.mjs` comprueban los recorridos anteriores.
 - `node tests/quinta_tabla.mjs` abre y cierra tres veces una tabla de 600 filas y verifica que los editores no sobreviven al cierre ni aparecen al consultar como lector.

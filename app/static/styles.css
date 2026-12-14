@@ -10488,7 +10488,7 @@ html[data-contraste="alto"] :is(#t-anuario,#t-ruta,#t-recibo) { border-color: cu
 #lista .mes-cab:not(:first-child)::before { top:-14px; }
 #lista .mes-cab::after { top:1.27rem; bottom:auto; pointer-events:none; }
 #lista .mes-cab h3::before { top:1.05rem; bottom:auto; pointer-events:none; }
-#lista .mes-cab summary { position:relative; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 16px; list-style:none; padding:.9rem 126px .9rem 28px; min-height:64px; cursor:pointer; border-radius:12px; }
+#lista .mes-cab summary { position:relative; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 16px; list-style:none; padding:12px 126px 12px 28px; min-height:60px; cursor:pointer; border-radius:12px; }
 #lista .mes-cab summary::-webkit-details-marker { display:none; }
 #lista .mes-cab h3 { font-size:1.12rem; }
 #lista .mes-cab h3 small { color:var(--txt2); line-height:1.5; }

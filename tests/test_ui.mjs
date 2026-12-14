@@ -8848,6 +8848,8 @@ try {
     });
     // La tabla del tempo (campamento 39b): [un trozo único del selector, la animación, su duración]. Si alguien la vuelve a acortar, esto falla.
     const TABLA = [
+      // La tabla incluye también las curvas --t-suave y --t-sale con duraciones fijas.
+      ['.mes-cab details[open] .mes-peso', 'mes-detalle', '0.32s'],
       // Expedición · el volcán y el paseo, la luz, las tarjetas, el refugio y los osos.
       ['.fumarola', 'vapor-izalco', '32s'], ['.v-q-espuma', 'salto-espuma', '2.1s'], ['.v-actor-cruza .v-paso-pedal', 'vo-pedalea', '40s'],
       ['.v-capa-camina .v-zancada', 'vo-apoya', '0.4s'], ['.v-capa-camina :is(.v-paso-i', 'vo-paso', '0.8s'], ['.v-capa-camina .v-paso-pedal', 'vo-paso', '0.8s'],
@@ -8887,6 +8889,7 @@ try {
     ];
     // Lo que no se alarga: la interfaz, que responde a tu dedo, y el paso de «Tú» al anotar (decisión del dueño: la subida sigue en 1.4 s).
     const INTERFAZ = [
+      ['.mes-cab details[open] .mes-cayuco','mes-remada','1.9s'],
       ['dialog[open]', 'dlg-entra', '0.24s'], ['.m-tarjeta:not([hidden])', 'dlg-entra', '0.22s'], ['.lista li.entra', 'fila-entra', '0.35s'], ['.lista li.sale', 'fila-sale', '0.3s'], ['.lista li.resalte', 'fila-resalte', '2.4s'],
       ['.g-entra', 'g-entra', '0.35s'], ['.g-sale', 'g-sale', '0.35s'], ['::view-transition-group(grafico)', '', '0.28s'], ['.cuerpo.entra >', 'tarjeta-entra', '0.5s'], ['.semanas.entra i', 'sem-entra', '0.45s'],
       ['.campo.agita .banderin', 'agita', '0.42s'], ['.hp-toque.sonando', 'hp-suena', '0.42s'], ['.recarga[data-estado="cargando"] i', 'recarga-late', '0.9s'], ['.lienzo.esqueleto::after', 'esq', '1.4s'],
@@ -8904,7 +8907,7 @@ try {
       eq(mal(TABLA), [], `39b la tabla del tempo: las ${TABLA.length} duraciones de lo ambiental, los personajes, las fiestas y la celebración, como se decidió`);
       eq(mal(INTERFAZ), [], `39b la interfaz conserva su tempo: diálogos, filas, gráfico, pestañas, «cargando», el banderín que se agita y el paso de «Tú» al anotar (${INTERFAZ.length})`);
       const conTempo = r.filter((x) => x.tempo).length;
-      ok(conTempo === TABLA.length && tr.length === 0, `39b los tres tempos (--t-gesto, --t-accion, --t-ambiente) solo en las ${TABLA.length} reglas de la tabla (${conTempo}) y en ninguna transición (${tr.join(', ')})`);
+      ok(conTempo === TABLA.length && tr.length === 0, `39b tempos y curvas (--t-*) solo en las ${TABLA.length} reglas de la tabla (${conTempo}) y ningún tempo en transición (${tr.join(', ')})`);
       ok(r.every((x) => !/NaN/.test(x.dur)) && await t.p.evaluate(() => ![...document.querySelectorAll('#montana [d]')].some((e) => /NaN/.test(e.getAttribute('d')))), '39b ninguna duración ni ningún trazo con NaN');
       // Al abrir, «Tú» anda por su cuenta con el paso tranquilo (`sola`); al anotar, la subida dura lo de siempre (1.4 s) y con el paso de siempre.
       ok(await t.p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--t-gesto').trim() === '1.6s'), '39b --t-gesto es 1.6 s');
