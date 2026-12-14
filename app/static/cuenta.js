@@ -90,6 +90,7 @@ export async function cargarYo() {
     const yo = await leerCuenta();
     Object.assign(S, { usuario: yo.usuario, rol: yo.rol, visto: yo.visto ?? null, cambios: yo.cambios ?? null });
     S.plan = yo.plan ?? null;
+    S.espacioLectura = yo.espacio_lectura ?? null;
     S.borradores = yo.borradores ?? null;
     S.familia = yo.familia ?? null; // el valle (campamento 22): cuántas cuentas hay y sus iniciales, sin nombres
     document.body.dataset.rol = yo.rol;

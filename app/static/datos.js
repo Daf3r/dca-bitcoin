@@ -5,6 +5,7 @@ import { actualizarGraficos } from './mercado.js';
 import { pintar, pintarEntrada, pintarLinea, pintarPrecio } from './pintar.js';
 import { entradaTarjetas } from './entrada.js';
 import { refrescarReferencia } from './comprobante.js';
+import { revisarVisita } from './visita-local.js';
 import { pintarBalance } from './balance-mes.js';
 import { pintarCaida } from './reportes.js';
 import { actualizarRuta } from './ruta.js';
@@ -43,6 +44,9 @@ export async function actualizarSuave({ regreso = false } = {}) {
     if (inicio !== S.compras || retiros !== S.traslados || lugares !== S.wallets || usuario !== S.usuario || rol !== S.rol) return;
     const compras = crudas.map(normalizar);
     // (59) La fiesta de hoy (de un campamento, una etapa principal o el halving): si cambió, el farol se dibuja o se quita con la montaña.
+    const recuperaTraslados=!S.lecturaIntegra;
+    S.lecturaIntegra=true;
+    if(regreso)S.visita++;
     const otraFiesta = JSON.stringify(fiesta) !== JSON.stringify(S.fiesta);
     S.fiesta = fiesta;
     // Actualizar juntos los adornos y los movimientos si llegan a la vez.
@@ -53,6 +57,8 @@ export async function actualizarSuave({ regreso = false } = {}) {
     }
     if (JSON.stringify(compras) === JSON.stringify(S.compras) && JSON.stringify(traslados) === JSON.stringify(S.traslados) && JSON.stringify(wallets) === JSON.stringify(S.wallets)
       && JSON.stringify(mensajes) === JSON.stringify(S.mensajes) && JSON.stringify(capsulas) === JSON.stringify(S.capsulas)) {
+      revisarVisita();
+      if(recuperaTraslados)pintarBalance();
       if (otraFiesta) { pintar({ montana: true }); revisarFiesta(); }
       else if (adornos) pintar();
       return;
@@ -83,7 +89,7 @@ export async function cargarCompras() {
     // demás conserva lo que había si falla (dónde están los sats, frases de las banderas y cartas, apacheta y cumpleaños).
     const [compras, traslados, wallets, mensajes, capsulas, piedritas, cumples, firmas, montana, fiesta] = await Promise.all([
       leerCompras(),
-      api('/api/traslados').catch(() => S.traslados),
+      api('/api/traslados').catch(() => null),
       api('/api/wallets').catch(() => S.wallets),
       api('/api/mensajes').catch(() => S.mensajes),
       api('/api/capsulas').catch(() => S.capsulas),
@@ -95,7 +101,8 @@ export async function cargarCompras() {
     ]);
     S.compras = compras;
     S.fiesta = fiesta;
-    S.traslados = traslados;
+    S.lecturaIntegra=traslados!==null;
+    if(S.lecturaIntegra)S.traslados = traslados;
     S.wallets = wallets;
     S.mensajes = mensajes;
     S.capsulas = capsulas;

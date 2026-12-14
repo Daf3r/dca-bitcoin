@@ -100,6 +100,16 @@ La prueba `catorce_sin_tocar.mjs` admite `SEMANA=toda` para recorrer los 28 cap�
 | 293 | Planear una pausa y retomar sin borrar avances ni inventar compras. |
 | 294 | Saber qué cambió desde la última visita, solo en el dispositivo de cada persona y respetando la privacidad de las cifras. |
 
+### Cómo leer el cierre
+
+- La tarjeta de Resumen y el Observatorio comparan el valor inicial y final en centavos. El inicio usa el cierre UTC de la víspera. Para hoy se toma solo una cotización vigente. Con saldo cero el valor es cero incluso si falta el precio.
+- Los aportes suman. Las salidas y los gastos restan. Las comisiones de traslado se identifican por la salida asociada y se restan una vez. La columna Precio recoge la variación restante y los redondeos. Si faltan los traslados, se reserva el desglose. Si falta una cotización necesaria, se muestra qué extremo falta.
+- El comprobante compara los sats recibidos con una referencia diaria. La diferencia puede incluir hora, precio de ejecución, redondeo y comisión. No se infiere una tarifa. En la wallet, el saldo escrito se compara con el historial completo y se borra al salir.
+- El plan propone el día más frecuente y la mediana redondeada de hasta doce compras habituales. Se guarda únicamente al confirmarlo. El mes en curso suma sus cuatro o cinco fechas, excluye las que caen en pausa y añade la reserva de extras una vez. Todas las compras reales consumen presupuesto. Las ventas nunca lo aumentan.
+- La pausa incluye ambos extremos en El Salvador. Silencia los recordatorios de compra de esa cuenta, incluida la insignia. Las otras alertas siguen sus propios ajustes. La racha sigue dependiendo de las compras reales.
+- El área personal del mapa ofrece Mirador, Lago, Pinar y Estación. La meta familiar sigue siendo compartida dentro del libro. Los lugares son opciones cerradas. El nombre queda en el texto de la ficha.
+- La primera visita completa en cada navegador crea tres huellas locales de actividad, por cuenta. Al volver se muestran las categorías modificadas, incluidas ediciones de fechas pasadas. Las cifras, notas y horas de acceso quedan fuera del almacenamiento de este aviso. El aviso no aparece en modo discreto, en la tele ni en una lectura incompleta. La bienvenida de las cuentas lectoras se conserva.
+
 ## 6. Entrada, navegación y lectura
 
 | N.º | Qué comprobar |

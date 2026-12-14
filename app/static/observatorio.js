@@ -45,7 +45,7 @@ function actualizar() {
   const desde = inicio.value, hasta = fin.value;
   const faltaLibro = !S.cargado || (S.errorCarga && !R.items.length);
   const { precio, fuente, precioTs, viejo, errorPrecio, historico, histEstado, histPendiente, histError, errorCarga, cargado } = S;
-  lectura = { precio, fuente, precioTs, viejo, errorPrecio, historico, histEstado, histPendiente, histError, errorCarga, cargado, hoyUTC: new Date().toISOString().slice(0,10) };
+  lectura = { completo:S.lecturaIntegra, precio, fuente, precioTs, viejo, errorPrecio, historico, histEstado, histPendiente, histError, errorCarga, cargado, hoyUTC: new Date().toISOString().slice(0,10) };
   // Ambos intervalos usan la misma lectura, incluso si se actualiza el precio durante la consulta.
   baseInforme = { items:R.items, traslados:S.traslados, wallets:S.wallets, historico, precio, hoy };
   corte = !faltaLibro || seccion === 'dca' ? informePeriodo({ ...baseInforme, desde, hasta }) : null;
@@ -143,20 +143,21 @@ function informe() {
   const r = corte, u = r.ubicacion;
   const precio=lectura.viejo||lectura.errorPrecio?null:lectura.precio;
   pintarCambio($('ob-cuentas'),cierre({...baseInforme,precio,desde:r.desde,hasta:r.hasta}),
-    {actual:r.hasta===hoy,total:true});
+    {actual:r.hasta===hoy,total:true,completo:lectura.completo});
   $('ob-totales').replaceChildren(...filas([
     ['Saldo inicial', sats(r.inicial)],
     [`Entradas · ${r.compras} ${r.compras === 1?'compra':'compras'}`, sats(r.entradas)],
     ['Salidas y gastos', sats(r.salidas)],
     ['Saldo final', sats(r.saldo)],
     ['Aportes', usd(r.aportado)],
-    ['Comisiones de red', sats(r.comisiones)],
+    ['Comisiones de red', lectura.completo ? sats(r.comisiones) : 'Sin datos'],
   ]));
-  $('ob-aclaracion').textContent = 'Las comisiones entre billeteras ya están incluidas en las salidas. El costo base disminuye en proporción a los sats vendidos.';
-  const partes = [...u.partes, { nombre: 'Exchange', sats: u.exchange }].filter((w) => w.sats > 0);
+  $('ob-aclaracion').textContent = !lectura.completo?'La custodia y las comisiones necesitan los traslados.':'Las comisiones entre billeteras ya están incluidas en las salidas. El costo base disminuye en proporción a los sats vendidos.';
+  const partes = lectura.completo ? [...u.partes, { nombre: 'Exchange', sats: u.exchange }].filter((w) => w.sats > 0) : [];
+  $('ob-descargar').disabled=!lectura.completo;
   const reparto = $('ob-reparto');
   reparto.replaceChildren();
-  if (!partes.length) reparto.append(el('p','Sin saldo en esta fecha.'));
+  if (!partes.length) reparto.append(el('p',lectura.completo?'Sin saldo en esta fecha.':'Reparto pendiente de los traslados.'));
   for (const w of partes) {
     const fila = el('div'), barra = el('progress');
     barra.max = r.saldo;
@@ -165,7 +166,7 @@ function informe() {
     fila.append(el('span',w.nombre),el('strong',sats(w.sats)),barra);
     reparto.append(fila);
   }
-  if (r.diferencias.length) {
+  if (lectura.completo && r.diferencias.length) {
     const nota = el('aside', null, 'ub-revision');
     nota.append(el('strong','Revisar el reparto al cierre'));
     for (const w of r.diferencias) {
@@ -288,7 +289,8 @@ function jornada(a) {
   if(a.etapa)panel.append(el('p','Etapa · '+sats(a.etapa),'ob-hito'));
   if(a.fiesta)panel.append(el('p',a.fiesta,'ob-fiesta-dia'));
   panel.append(cifras);
-  if(a.traslados)panel.append(el('p','Los traslados cambian la ubicación de los sats.'));
+  if(!lectura.completo)panel.append(el('p','Faltan los traslados de este periodo.'));
+  else if(a.traslados)panel.append(el('p','Los traslados cambian la ubicación de los sats.'));
   if(a.extras)panel.append(el('p',a.extras===1?'1 compra extra':a.extras+' compras extra'));
   panel.append(el('p',`${corte.diasActivos} ${corte.diasActivos===1?'día con compra o salida':'días con compras o salidas'} en el periodo.`));
 }

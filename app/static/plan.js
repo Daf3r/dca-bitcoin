@@ -5,7 +5,7 @@ import {enPausa,fechaLarga,hoyISO,sumarDias,tituloMes,usd} from './lib.js';
 import {presupuesto,propuesta} from './cuentas.js';
 import {pintarToca} from './cadencia.js';
 import {pintarInsignia} from './insignia.js';
-import {pintarComienzo} from './reportes.js';
+import {pintarCaida,pintarComienzo} from './reportes.js';
 
 const editor=$('bp-editor'),boton=$('bp-abrir'),pausa=$('bp-pausar');
 const semanal=$('bp-semanal'),extras=$('bp-extras'),dia=$('bp-dia');
@@ -53,6 +53,7 @@ export function actualizarPlan(nuevo){
   pintarPlan(mes);
   if(S.cargado){
     pintarToca();
+    pintarCaida();
     pintarInsignia();
     pintarComienzo();
   }

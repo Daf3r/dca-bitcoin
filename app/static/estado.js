@@ -21,6 +21,7 @@ export const S = {
   fiesta: null, // (59) la fiesta de hoy (`/api/fiesta`): { dia, hito: { meta, rango, id } | null, halving }
   capsulas: [], // las cartas selladas (15A): { id, abre_fecha, abre_sats, abierta, texto (solo si ya se abrió o eres el dueño), … }
   usuario: null, rol: null, borradores: null,
+  espacioLectura:null, lecturaIntegra:false, visita:0,
   familia: null, // el valle (22): { personas, iniciales } de las cuentas activas (llega con /api/yo)
 };
 export let R = resumen([], null);

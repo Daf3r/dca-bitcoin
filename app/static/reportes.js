@@ -688,7 +688,7 @@ export function pintarCaida() {
   const c = caidaVisible();
   $('caida').hidden = !c;
   if (!c) return;
-  const r = reposicion(R, S.precio);
+  const r = enPausa(S.plan?.plan,hoyISO()) ? null : reposicion(R, S.precio);
   pegado($('caida-txt'), `BTC está ${Math.round(c.caida)}% por debajo de su máximo de los últimos ${c.dias} días.` +
     (r ? ` Si decides reponer con una compra como las tuyas (${usd0(r.monto)}), tu costo promedio ${r.despues < r.antes ? 'bajaría' : 'subiría'} de ${usd0(r.antes)} a ${usd0(r.despues)}. Es opcional.` : ''));
 }

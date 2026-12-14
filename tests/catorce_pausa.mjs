@@ -31,6 +31,7 @@ try{
   await p.click('#bp-guardar');
   await p.waitForSelector('#bp-editor',{state:'hidden'});
   await p.waitForSelector('#toca[data-estado=pausa]');
+  assert.doesNotMatch(await p.innerText('#caida-txt'),/reponer/);
   assert.match(await p.innerText('#bp-total'),/\$200\.00/);
   assert.match(await p.innerText('#bp-saldo'),/disponible|exceso/i);
   assert.equal(await p.textContent('#t-cantidad'),numero);

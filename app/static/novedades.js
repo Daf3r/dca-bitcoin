@@ -1,5 +1,6 @@
 import { avanceEnTexto, btc, entero, fechaCorta, novedades, pct, usd, usdSigno } from './lib.js';
 import { ofrecerAvisos } from './cuenta.js';
+import { revisarVisita } from './visita-local.js';
 import { enTV } from './tv.js';
 import { pose } from './arte-osos-poses.js';
 import { $, R, S, api } from './estado.js';
@@ -12,6 +13,7 @@ import { nombreMeta, rachaTxt } from './reportes.js';
 const dNov = $('d-novedades');
 export let novedadesMostradas = false;
 export function pintarNovedades() {
+  revisarVisita();
   // Espera al precio (o a su error) para poder decir cuánto vale; pintar() vuelve a llamar cuando llega.
   if (novedadesMostradas || S.rol !== 'lector' || !S.cargado || S.visto === undefined || !(S.precio || S.errorPrecio) || dNov.open || enTV() || $('d-privado').open) return;
   novedadesMostradas = true;

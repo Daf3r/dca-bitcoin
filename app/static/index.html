@@ -77,6 +77,7 @@
 <link rel="modulepreload" href="/arte-constancia.js">
 <link rel="modulepreload" href="/celebracion.js">
 <link rel="modulepreload" href="/novedades.js">
+<link rel="modulepreload" href="/visita-local.js">
 <link rel="modulepreload" href="/csv.js">
 <link rel="modulepreload" href="/cuenta.js">
 <link rel="modulepreload" href="/arte-cuenta.js">
@@ -370,6 +371,26 @@
     <p id="caida-txt"></p>
     <button type="button" class="enlace" id="caida-ocultar">Ocultar hoy</button>
   </div>
+
+  <aside id="vueltas" aria-labelledby="vu-cambios" data-p="resumen" hidden>
+    <svg viewBox="0 0 64 60" aria-hidden="true">
+      <path fill="#c47444" d="M4 20 29 3q3-2 6 0l25 17v30H4Z"/>
+      <path fill="#ffedc4" d="M11 11h42v36H11z"/>
+      <circle fill="#ffaf4b" cx="40" cy="21" r="6"/>
+      <path fill="#51958b" d="m11 30 13-12 7 9 6-3 16 8v8H11z"/>
+      <path fill="#ffb963" d="m4 20 28 18 28-18v31H4Z"/>
+      <path fill="#f29642" d="m4 51 28-20 28 20z"/>
+      <circle cx="32" cy="36" r="8" fill="#b44136"/>
+      <path fill="#ffdf8a" d="m32 30 1 4 5 2-5 1-1 5-1-5-5-1 5-2z"/>
+    </svg>
+    <div><p>Desde la última visita en este equipo</p><h2 id="vu-cambios"></h2>
+      <button type="button" class="enlace" id="vu-abrir">Ver movimientos</button></div>
+    <button type="button" id="vu-cerrar" aria-label="Cerrar el resumen de cambios">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="m5 5 14 14M5 19 19 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </aside>
 
   <section class="tramo" id="tramo" aria-labelledby="t-tramo" hidden data-p="resumen">
     <h2 class="tr-k" id="t-tramo">Próxima etapa</h2>

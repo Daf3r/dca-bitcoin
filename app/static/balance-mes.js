@@ -14,7 +14,13 @@ function nodo(tipo,texto){
   return n;
 }
 
-export function pintarCambio(panel,c,{actual=false,cargando=false,total=false}={}){
+export function pintarCambio(panel,c,{actual=false,cargando=false,total=false,completo=S.lecturaIntegra}={}){
+  if(!completo){
+    const aviso=nodo('p','Faltan los traslados para separar los gastos y las comisiones de red.');
+    aviso.className='bm-incompleto';
+    panel.replaceChildren(aviso);
+    return;
+  }
   const tabla=nodo('dl');
   for(const [nombre,dato] of [['Aportes',c.aportes],['Salidas',-c.salidas],['Red',-c.red],['Precio',c.mercado]]){
     const fila=nodo('div'),cantidad=nodo('dd',valor(dato));
