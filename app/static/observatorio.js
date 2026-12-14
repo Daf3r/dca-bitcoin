@@ -1,5 +1,8 @@
 import { $, S, R } from './estado.js';
-import { entero, usd, haceCuanto, haceRato, textoComision, sumarDias, sumarMeses, hoyISO, fechaCorta, fechaLarga, fechaHablada } from './lib.js';
+import { agenda, cierre, limitesMes } from './cuentas.js';
+import { mesAbierto, pintarCambio } from './balance-mes.js';
+import { escenaDiciembre } from './diciembre.js';
+import { efemeride, entero, usd, haceCuanto, haceRato, textoComision, sumarDias, sumarMeses, hoyISO, fechaCorta, fechaLarga, fechaHablada } from './lib.js';
 import { informePeriodo, simularDca, csvInforme, csvComparacion } from './analisis.js';
 import { portadaObservatorio, curvaObservatorio } from './arte-observatorio.js';
 
@@ -138,6 +141,9 @@ guia.addEventListener('input',pares);
 
 function informe() {
   const r = corte, u = r.ubicacion;
+  const precio=lectura.viejo||lectura.errorPrecio?null:lectura.precio;
+  pintarCambio($('ob-cuentas'),cierre({...baseInforme,precio,desde:r.desde,hasta:r.hasta}),
+    {actual:r.hasta===hoy,total:true});
   $('ob-totales').replaceChildren(...filas([
     ['Saldo inicial', sats(r.inicial)],
     [`Entradas · ${r.compras} ${r.compras === 1?'compra':'compras'}`, sats(r.entradas)],
@@ -215,23 +221,54 @@ $('ob-series').addEventListener('click', (e) => {
 
 const meses = new Intl.DateTimeFormat('es-SV',{ month:'long', year:'numeric', timeZone:'UTC' });
 const mesDe = (delta) => sumarMeses(`${mes}-01`,delta).slice(0,7);
+const fechasDelValle={
+  ramos:'Domingo de Ramos',jueves:'Jueves Santo',viernes:'Viernes Santo',
+  gloria:'Sábado de Gloria',pascua:'Pascua',madre:'Día de la Madre',padre:'Día del Padre',
+  agosto5:'Fiestas Agostinas',agosto6:'Fiestas Agostinas',antorcha:'La antorcha',
+  patria:'Independencia',nino:'Día de la Niñez',difuntos1:'Todos los Santos',
+  difuntos2:'Día de los Difuntos',inditos:'Día de los Inditos',nochebuena:'Nochebuena',
+  navidad:'Navidad',fin:'Fin de año',anio:'Año Nuevo',reyes:'Día de Reyes',
+};
+function fiestaDelDia(f){
+  const cielo=window.libroCielo;
+  const nombre=fechasDelValle[cielo.festivo(f)||cielo.fiestaDelAnio(f)];
+  const diciembre=escenaDiciembre(f,19);
+  const historia=diciembre?.id==='adviento'?'Adviento · '+diciembre.titulo:
+    diciembre?.id==='posada'?'Posada · '+diciembre.titulo:diciembre?.titulo;
+  return [nombre,historia,efemeride(f)?.texto].filter(Boolean).join(' · ');
+}
 function calendario(m) {
   if (m < corte.desde.slice(0,7) || m > corte.hasta.slice(0,7)) return;
   mes = m;
-  const dias = corte.dias.filter((a) => a.fecha.startsWith(m));
+  const extras=agenda(baseInforme.items,baseInforme.traslados,m);
+  const dias=corte.dias.filter(a=>a.fecha.startsWith(m)).map(a=>({
+    ...a,...extras.get(a.fecha),fiesta:fiestaDelDia(a.fecha),
+  }));
   $('ob-mes').textContent = meses.format(new Date(`${m}-01`));
   $('ob-antes').setAttribute('aria-disabled', String(m === corte.desde.slice(0,7)));
   $('ob-despues').setAttribute('aria-disabled', String(m === corte.hasta.slice(0,7)));
-  const elegida = dias.findLast((a) => a.compras || a.ventas) || dias.at(-1);
+  const elegida = dias.findLast(a=>a.compras||a.ventas||a.traslados) || dias.at(-1);
   const inicio = (new Date(dias[0].fecha).getUTCDay() + 6) % 7;
-  $('ob-dias').replaceChildren(...['L','M','X','J','V','S','D'].map((l)=>el('span',l)), ...dias.map((a,i) => {
+  $('ob-dias').replaceChildren(...['L','M','X','J','V','S','D'].map(l=>el('span',l)), ...dias.map((a,i) => {
     const b = el('button',String(Number(a.fecha.slice(-2))));
     b.type = 'button';
     if (!i) b.style.gridColumnStart = String(inicio + 1);
     b.dataset.fecha = a.fecha;
-    b.toggleAttribute('data-entra',a.entradas > 0);
-    b.toggleAttribute('data-sale',a.salidas > 0);
-    b.setAttribute('aria-label', `${fechaHablada(a.fecha)}, ${sats(a.entradas)} de entrada, ${sats(a.salidas)} de salida`);
+    const marcas=el('i');
+    marcas.setAttribute('aria-hidden','true');
+    for(const [tipo,hay] of [['entra',a.entradas],['sale',a.salidas],['traslado',a.traslados],['etapa',a.etapa],['fiesta',a.fiesta]]){
+      if(!hay)continue;
+      b.toggleAttribute('data-'+tipo,true);
+      marcas.append(el('i',null,'ob-'+tipo));
+    }
+    b.append(marcas);
+    const etiqueta=[fechaHablada(a.fecha),sats(a.entradas)+' de entrada',sats(a.salidas)+' de salida'];
+    if(a.retiros)etiqueta.push('retiro a wallet');
+    if(a.regreso)etiqueta.push('regreso al exchange');
+    if(a.entre)etiqueta.push('traslado entre wallets');
+    if(a.etapa)etiqueta.push('etapa de '+sats(a.etapa));
+    if(a.fiesta)etiqueta.push(a.fiesta);
+    b.setAttribute('aria-label',etiqueta.join(', '));
     b.addEventListener('click', () => jornada(a));
     return b;
   }));
@@ -239,9 +276,21 @@ function calendario(m) {
 }
 function jornada(a) {
   for (const b of $('ob-dias').querySelectorAll('button')) b.setAttribute('aria-pressed', String(a.fecha === b.dataset.fecha));
-  const cifras = el('dl');
-  cifras.append(...filas([['Entradas', sats(a.entradas)], ['Salidas', sats(a.salidas)], ['Saldo al cierre', sats(a.saldo)]]));
-  $('ob-dia').replaceChildren(el('h3',fechaHablada(a.fecha)),cifras,el('p',`${corte.diasActivos} ${corte.diasActivos===1?'día con movimientos':'días con movimientos'} en el periodo.`));
+  const panel=$('ob-dia'),cifras=el('dl');
+  const lineas=[['Entradas',sats(a.entradas)],['Salidas',sats(a.salidas)]];
+  if(a.red)lineas.push(['De ellas, red',sats(a.red)]);
+  if(a.retiros)lineas.push(['Retiro a wallet',sats(a.retiros)]);
+  if(a.regreso)lineas.push(['Regreso al exchange',sats(a.regreso)]);
+  if(a.entre)lineas.push(['Entre wallets',sats(a.entre)]);
+  lineas.push(['Saldo al cierre',sats(a.saldo)]);
+  cifras.append(...filas(lineas));
+  panel.replaceChildren(el('h3',fechaHablada(a.fecha)));
+  if(a.etapa)panel.append(el('p','Etapa · '+sats(a.etapa),'ob-hito'));
+  if(a.fiesta)panel.append(el('p',a.fiesta,'ob-fiesta-dia'));
+  panel.append(cifras);
+  if(a.traslados)panel.append(el('p','Los traslados cambian la ubicación de los sats.'));
+  if(a.extras)panel.append(el('p',a.extras===1?'1 compra extra':a.extras+' compras extra'));
+  panel.append(el('p',`${corte.diasActivos} ${corte.diasActivos===1?'día con compra o salida':'días con compras o salidas'} en el periodo.`));
 }
 $('ob-antes').addEventListener('click', () => calendario(mesDe(-1)));
 $('ob-despues').addEventListener('click', () => calendario(mesDe(1)));
@@ -348,19 +397,28 @@ $('ob-csv-pares').addEventListener('click', () => {
   if (corteB && corte) descargar(csvComparacion(corte,corteB),`comparacion-${corte.desde}-${corteB.desde}.csv`);
 });
 
-function abrir() {
+function abrir(seleccion) {
   if (d.open) return;
   hoy = hoyISO();
   inicio.max = fin.max = desdeB.max = hastaB.max = hoy;
   serie = 'saldo';
-  seccion = 'informe';
-  rango('12');
+  const intervalo=typeof seleccion==='string'&&limitesMes(seleccion,hoy);
+  if(intervalo){
+    seccion='actividad';
+    inicio.value=intervalo.desde<inicio.min?inicio.min:intervalo.desde;
+    fin.value=intervalo.hasta;
+    rango('elegir');
+  }else{
+    seccion='informe';
+    rango('12');
+  }
   d.showModal();
   hoja.scrollTop = 0;
   // La vista se abre con un corte del libro. La hora de las fuentes
   // puede cambiar sin mover la guía mientras se está leyendo.
   muestra = setInterval(fuentes,30000);
 }
+$('bm-calendario').addEventListener('click',()=>abrir(mesAbierto()));
 $('ob-atajo').addEventListener('click',abrir);
 $('ob-abrir').addEventListener('click',abrir);
 $('ob-cerrar').addEventListener('click',() => d.close());
@@ -371,7 +429,7 @@ d.addEventListener('close', () => {
   desdeB.value = hastaB.value = $('ob-fecha-a').textContent = '';
   corte = lectura = graf = corteB = baseInforme = null;
   comparar();
-  for (const id of ['ob-prueba','ob-curva','ob-dias','ob-reparto','ob-dato','ob-dia','ob-totales']) $(id).replaceChildren();
+  for (const id of ['ob-prueba','ob-curva','ob-dias','ob-reparto','ob-dato','ob-dia','ob-totales','ob-cuentas']) $(id).replaceChildren();
 });
 $('ob-menu').addEventListener('click', (e) => {
   if (!e.target.dataset.ob) return;

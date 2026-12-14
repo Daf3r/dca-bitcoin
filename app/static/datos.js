@@ -4,6 +4,8 @@ import { R, S, api, normalizar, vozLibro } from './estado.js';
 import { actualizarGraficos } from './mercado.js';
 import { pintar, pintarEntrada, pintarLinea, pintarPrecio } from './pintar.js';
 import { entradaTarjetas } from './entrada.js';
+import { refrescarReferencia } from './comprobante.js';
+import { pintarBalance } from './balance-mes.js';
 import { pintarCaida } from './reportes.js';
 import { actualizarRuta } from './ruta.js';
 import { enTV, fiestaTV, pintarTV, teleEnSilencio } from './tv.js';
@@ -147,6 +149,8 @@ export async function cargarHistorico(intento = 0) {
   pintarPrecio(); // la variación desde ayer sale del histórico
   if (S.cargado && !(S.errorCarga && !R.n)) pintarLinea(); // y la mini línea del valor
   pintarCaida();
+  pintarBalance();
+  refrescarReferencia();
   // (Campamento E) El ánimo del valle sale de los cierres diarios, cuando están completos (mientras el servidor rellena, espera: así
   // los vecinos no se rehacen varias veces al abrir). Cambia a lo sumo una vez al día (lib.js: `animoDelValle`).
   if (completo && S.histEstado === 'ok') { S.animoDia = hoyISO(); ponerAnimo(animoDelValle(S.historico)); }
@@ -172,5 +176,8 @@ export async function consultarPrecio() {
     pintarPrecio();
     actualizarRuta();
     pintarTV();
-  } else pintar();
+  } else {
+    pintar();
+    refrescarReferencia();
+  }
 }

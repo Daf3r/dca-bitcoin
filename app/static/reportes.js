@@ -1,6 +1,7 @@
 import { aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, ubicacionSats, usd, usd0 } from './lib.js';
 import { diaCorto, domingo, rachaTxt } from './cadencia.js';
 export { rachaTxt, semanas } from './cadencia.js';
+import { cuadrar } from './cuentas.js';
 import { mirador } from './arte-constancia.js';
 import { pintarAnillo } from './anillo.js';
 import { dual, pegado, pegarHtml } from './cifras.js';
@@ -546,6 +547,36 @@ const QUE = {
 };
 const conSigno = (n) => `${n < 0 ? '−' : '+'}${entero(Math.abs(n))}`;
 const nodoW = (etiqueta, clase, texto) => Object.assign(document.createElement(etiqueta), clase ? { className: clase } : {}, texto != null ? { textContent: texto } : {});
+// Se compara con el saldo crudo del historial. El gráfico de reparto
+// recorta saldos negativos, por lo que su total no sirve para cuadrar.
+let totalDeLaLista=0;
+function cotejar(){
+  const campo=$('dw-conteo'),resultado=$('dw-resta');
+  const texto=campo.value.trim();
+  const diferencia=cuadrar(totalDeLaLista,texto);
+  if(texto&&diferencia==null)campo.setAttribute('aria-invalid','true');
+  else campo.removeAttribute('aria-invalid');
+  resultado.toggleAttribute('data-coincide',diferencia===0);
+  if(!texto){resultado.textContent='';return;}
+  if(diferencia==null){
+    resultado.textContent='Solo cantidades enteras de sats, desde cero.';
+    return;
+  }
+  if(diferencia===0){
+    resultado.textContent='Coincide con el libro.';
+    return;
+  }
+  const d=Math.abs(diferencia);
+  const cifra=(diferencia>0?'+':'−')+entero(d)+(d===1?' sat':' sats');
+  resultado.textContent=cifra+' frente al libro. Revisa las entradas, salidas y comisiones de esta lista.';
+}
+function borrarConteo(){
+  $('dw-conteo').value='';
+  cotejar();
+}
+$('dw-conteo').addEventListener('input',cotejar);
+window.addEventListener('pagehide',borrarConteo);
+
 function pintarDetalleWallet(id) {
   const { lineas, total, primeraBajoCero } = movimientosDeWallet(S.traslados, S.compras, id);
   const enTarjeta = ubicacionSats(trasladosEfectivos(S.traslados, S.compras), R.sats, S.wallets).partes.find((p) => p.id === id)?.sats ?? 0;
@@ -573,6 +604,9 @@ function pintarDetalleWallet(id) {
   const tot = $('dw-total');
   tot.replaceChildren(nodoW('span', '', 'Total'), nodoW('b', '', `${total < 0 ? '−' : ''}${entero(Math.abs(total))} sats`));
   tot.hidden = !n;
+  totalDeLaLista=total;
+  $('dw-cotejo').hidden=!n;
+  borrarConteo();
   // La tarjeta recorta (ninguna wallet bajo cero y, entre todas, no más que el saldo): si su cifra es otra, se dice por qué.
   if (n && enTarjeta !== total) {
     tot.append(nodoW('small', 'dw-recorte', `La tarjeta enseña ${entero(enTarjeta)} sats: ahí ninguna wallet baja de cero y, entre todas, no pasan del saldo del libro.`));
@@ -606,6 +640,8 @@ dlgW.addEventListener('click', (e) => {
 // hoja o otro diálogo (el «Editar» del comprobante).
 dlgW.addEventListener('close', () => {
   const id = walletAbierta;
+  totalDeLaLista=0;
+  borrarConteo();
   walletAbierta = null;
   const fila = desdeRevision && document.querySelector(`.ub-revisar[data-wallet="${id}"]`);
   desdeRevision = false;

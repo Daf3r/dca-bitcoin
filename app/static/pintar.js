@@ -31,6 +31,7 @@ import { pintarMedallasResumen, refrescarHistoria } from './historia.js';
 import { pintarDiario } from './diario.js';
 import { pintarCapsulas } from './capsulas.js';
 import { colocarMedallas, historiaVisible, invitarAnotar } from './pestanas.js';
+import { pintarBalance } from './balance-mes.js';
 import { pintarCaida, pintarComienzo, pintarEquilibrio, pintarReportes, pintarUbicacion } from './reportes.js';
 
 // ---------------------------------------------------------------- pintar
@@ -122,6 +123,7 @@ function pintarTarjetas() {
   pintarUbicacion();
   pintarReportes();
   pintarComienzo();
+  pintarBalance();
 }
 function pintarCierre() {
   pintarMedallasResumen();

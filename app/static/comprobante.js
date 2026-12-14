@@ -1,4 +1,5 @@
-import { comisionesDeRed, comprobante, entero, fechaEscrita, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoMinado, textoPiedritas, textoTramo, usd, usd0, usdSigno } from './lib.js';
+import { referencia } from './cuentas.js';
+import { comisionesDeRed, comprobante, entero, fechaEscrita, hoyISO, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoMinado, textoPiedritas, textoTramo, usd, usd0, usdSigno } from './lib.js';
 import { billete } from './arte-editorial.js';
 import { apacheta } from './arte.js';
 import { selloSemana } from './arte-sellos.js';
@@ -100,6 +101,35 @@ function pintarAltitud(c) {
   const meta = (m) => (m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`);
   $('cp-alt-t').textContent = c.etapa ? `Con esta compra ${vozLibro() ? 'el libro llegó' : 'llegaste'} a ${meta(c.etapa)}.`
     : textoTramo(c.p, c.q, meta(c.meta));
+}
+
+// El precio anotado ya incluye la ejecución y los costes de compra.
+// Una comparación diaria no permite deducir una comisión por separado.
+function pintarReferencia(c){
+  const caja=$('cp-referencia');
+  caja.hidden=c?.tipo!=='compra';
+  if(caja.hidden)return;
+  const r=referencia(c,S.historico,S.viejo||S.errorPrecio?null:S.precio,hoyISO());
+  const titulo=$('cp-ref-t'),est=$('cp-ref-est'),dif=$('cp-ref-dif'),nota=$('cp-ref-nota');
+  if(!r){
+    titulo.textContent='Referencia de precio';
+    est.textContent=dif.textContent='';
+    nota.textContent=S.histEstado==='cargando'&&c.fecha<hoyISO()?'Consultando el cierre…':
+      'Falta la cotización de esa fecha para comparar.';
+    return;
+  }
+  titulo.textContent=(r.actual?'Al precio actual':'Al cierre UTC')+' · '+usd(r.precio);
+  est.textContent=entero(r.estimados)+(r.estimados===1?' sat':' sats');
+  const d=Math.abs(r.diferencia);
+  dif.textContent=d===0?'Coincide con la compra.':
+    'La compra dejó '+entero(d)+(d===1?' sat':' sats')+(r.diferencia>0?' más.':' menos.');
+  nota.textContent='La diferencia puede incluir la hora, el precio de ejecución, la comisión y el redondeo.';
+}
+
+export function refrescarReferencia(){
+  if(!dlg.open||!abierto||abierto.clave.startsWith('t'))return;
+  const id=Number(abierto.clave.slice(1));
+  pintarReferencia(comprobante(R.items,id,{precio:S.precio}));
 }
 
 function pintarCompra(c,comision) {
@@ -233,6 +263,7 @@ export function abrirComprobante(clave, origen = null, inicial = clave) {
   vinculo.hidden = !otra;
   vinculo.textContent = otra ? traslado ? 'Ver comisión de red' : 'Ver traslado entre wallets' : '';
   $('cp-arte').innerHTML = billete(traslado ? 'traslado' : registro.tipo);
+  pintarReferencia(traslado?null:registro);
   if (traslado) pintarTraslado(registro);
   else pintarCompra(registro,Boolean(otra));
   dlg.dataset.tipo = traslado ? 'traslado' : 'compra';

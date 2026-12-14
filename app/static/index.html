@@ -63,6 +63,9 @@
 <link rel="modulepreload" href="/arte-osos.js">
 <link rel="modulepreload" href="/arte-osos-poses.js">
 <link rel="modulepreload" href="/comprobante.js">
+<link rel="modulepreload" href="/cuentas.js">
+<link rel="modulepreload" href="/balance-mes.js">
+<link rel="modulepreload" href="/diciembre.js">
 <link rel="modulepreload" href="/datos.js">
 <link rel="modulepreload" href="/pintar.js">
 <link rel="modulepreload" href="/equipo.js">
@@ -458,6 +461,33 @@
       <span><b id="t-tipo"></b><small id="t-fecha"></small></span>
       <strong id="t-cantidad"></strong>
     </button>
+  </section>
+
+  <section class="bm" id="balance-mes" data-p="resumen" aria-labelledby="bm-titulo" hidden>
+    <div class="bm-hoja">
+      <header class="bm-cab">
+        <div><p class="bm-tinta" id="bm-periodo">Cierre del mes</p><h2 id="bm-titulo"></h2></div>
+        <div class="bm-meses">
+          <button type="button" id="bm-antes" aria-label="Mes anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+          <button type="button" id="bm-despues" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+      </header>
+      <div class="bm-recuerdo">
+        <div>
+          <p class="bm-concepto">Cambio de valor</p>
+          <strong id="bm-valor"></strong>
+          <p id="bm-recuento"></p>
+        </div>
+        <div aria-hidden="true" id="bm-sello"></div>
+      </div>
+      <div id="bm-cuentas" class="bm-cuentas"></div>
+      <button type="button" id="bm-calendario" class="secundario" aria-haspopup="dialog">
+        <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/>
+        </svg>Ver calendario
+      </button>
+      <span class="sr" id="bm-anuncio" role="status"></span>
+    </div>
   </section>
 
   <!-- El Diario del Libro (campamento 15A): la portada de lo que pasó, para todos. diario.js la pinta. Va después de «Próxima etapa» (campamento 17). -->
@@ -1837,6 +1867,8 @@
         <h3>Movimientos del periodo</h3>
         <dl id="ob-totales"></dl>
         <p id="ob-aclaracion"></p>
+        <h3>Cambio de valor</h3>
+        <div id="ob-cuentas" class="bm-cuentas"></div>
         <h3>Custodia al cierre</h3>
         <div id="ob-reparto"></div>
         <button class="secundario" id="ob-descargar" type="button">Descargar informe diario (.csv)</button>
@@ -1849,7 +1881,9 @@
         <button id="ob-despues" type="button" aria-label="Mes siguiente"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
       <div id="ob-dias" role="group" aria-labelledby="ob-mes"></div>
-      <div id="ob-ley"><span>Entradas</span><span>Salidas</span></div>
+      <div id="ob-ley">
+        <span>Entradas</span><span>Salidas</span><span>Traslados</span><span>Etapas</span><span>Fiestas</span>
+      </div>
       <div id="ob-dia" role="status"></div>
     </section>
     <section id="ob-dca" aria-labelledby="ob-dca-t" hidden>
@@ -2497,6 +2531,10 @@
     </header>
     <p class="cp-sats"><span id="cp-sats"></span> <b class="cp-extra" id="cp-extra" hidden>Extra</b></p>
     <dl class="cp-datos" id="cp-datos"></dl>
+    <section class="cp-ref" id="cp-referencia" aria-labelledby="cp-ref-t" hidden>
+      <h3 id="cp-ref-t"></h3><strong id="cp-ref-est"></strong>
+      <p id="cp-ref-dif"></p><small id="cp-ref-nota"></small>
+    </section>
     <button type="button" id="cp-vinculo" hidden></button>
     <div class="cp-alt" id="cp-alt" hidden><span class="cp-pista" aria-hidden="true"><i class="cp-antes"></i><i class="cp-despues"></i></span><p id="cp-alt-t"></p></div>
     <p class="cp-nota" id="cp-nota" hidden></p>
@@ -2516,6 +2554,16 @@
   <p class="dw-res" id="dw-res"></p>
   <ol class="dw-lista" id="dw-lista"></ol>
   <p class="dw-total" id="dw-total"></p>
+  <section class="dw-cotejo" id="dw-cotejo" hidden aria-labelledby="dw-etiqueta">
+    <label for="dw-conteo" id="dw-etiqueta">Saldo en la wallet</label>
+    <div class="dw-unidad">
+      <input id="dw-conteo" type="text" inputmode="numeric" maxlength="21" autocomplete="off" autocapitalize="off"
+        spellcheck="false" aria-describedby="dw-pista dw-resta" placeholder="0">
+      <span>sats</span>
+    </div>
+    <small id="dw-pista">Solo en este dispositivo. Se borra al cerrar.</small>
+    <output id="dw-resta" for="dw-conteo"></output>
+  </section>
   <div class="d-bot"><button type="button" id="dw-cerrar" autofocus>Cerrar</button></div>
 </dialog>
 
