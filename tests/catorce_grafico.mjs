@@ -50,6 +50,9 @@ try{
     assert.ok((await p.textContent('#dg-sr')).length>0);
     if(width===390){
       const cliente=await p.context().newCDPSession(p);
+      // La transición nativa puede seguir encima aunque el teclado ya funcione.
+      // CDP envía los dos dedos sin comprobar qué capa recibiría el gesto.
+      await graf.tap({trial:true});
       const caja=await graf.boundingBox();
       const dedos=(type,k)=>cliente.send('Input.dispatchTouchEvent',{type,touchPoints:k?[-1,1].map((lado,i)=>({
         x:caja.x+caja.width*(.5+lado*k),y:caja.y+caja.height*.5,id:i+1})):[]});
