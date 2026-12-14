@@ -104,15 +104,22 @@ try {
       const posicion=()=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
         resolve({y:scrollY,ancho:document.documentElement.scrollWidth,ventana:innerWidth});
       }))));
-      const {y}=await posicion();
-      const mismaPosicion=async()=>{
+      // Al enfocar otra semana, el navegador puede centrarla antes de
+      // la segunda visita. Cada regreso debe respetar su propio origen.
+      const visitar=async()=>{
+        if(width!==390)await estrella.focus();
+        const {y}=await posicion();
+        if(width===390)await estrella.tap();
+        else await estrella.press('Enter');
+        await foco('dh-volver-constancia');
+        return y;
+      };
+      const mismaPosicion=async y=>{
         const r=await posicion();
         assert.ok(Math.abs(r.y-y)<6 && r.ancho<=r.ventana+1,
           `misma posición de lectura en ${width}: ${y} → ${r.y}, ancho ${r.ancho}/${r.ventana}`);
       };
-      if(width===390)await estrella.tap();
-      else await estrella.press('Enter');
-      await foco('dh-volver-constancia');
+      let origen=await visitar();
       assert.ok(await volver.isVisible()&&await galeria.isVisible());
       assert.equal(await vista(),'constelacion');
       assert.equal(await p.evaluate(()=>localStorage.getItem('libro.historia.vista')),'manta');
@@ -147,12 +154,11 @@ try {
       if(width===2560){
         await volver.press('Enter');
         await foco('const-estrella');
-        await mismaPosicion();
+        await mismaPosicion(origen);
         await semanas.press('ArrowRight');
         assert.match(await semanas.getAttribute('aria-valuetext'),/Sin compras/);
         assert.match(await estrella.getAttribute('aria-label'),/última compra/);
-        await estrella.press('Enter');
-        await foco('dh-volver-constancia');
+        origen=await visitar();
         assert.ok(await p.locator('#dh-recorrer').evaluate(el=>el.value===el.max));
         await p.click('#dh-vistas [data-vh="estratos"]');
       }
@@ -161,7 +167,7 @@ try {
       if(width===2560)assert.match(await semanas.getAttribute('aria-valuetext'),/Sin compras/);
       else assert.equal(await semanas.getAttribute('aria-valuetext'),marcada);
       assert.ok(await volver.isHidden());
-      await mismaPosicion();
+      await mismaPosicion(origen);
       if(width===1440){
         await p.locator('#salto-volver').press('Enter');
         await p.waitForFunction(()=>document.activeElement?.dataset.salto==='racha');
