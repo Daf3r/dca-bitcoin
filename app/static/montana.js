@@ -1840,7 +1840,7 @@ function aristaHelada(sx, sy, e) {
  * (`arte-osos.js: sitioOsos`); aquí se le dan el sendero (cada 3 px), la meta (mojón y bandera, con 8 px de aire) y las cajas de lo que
  * se lee encima de la escena (el saldo, la cabecera, la tarjeta de la entrada, los textos de la película).
  */
-function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, camino, L, silueta, cara, aurora, arriba = false, cumple, hola = false, tazas = false }, placa) {
+function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, camino, L, silueta, cara, aurora, arriba = false, cumple, hola = false, tazas = false }, placa, medidas) {
   // (Campamento 46, idea 181) Las noches de las Gemínidas (`arriba`) llevan también la cara que mira al cielo, como con aurora; el CSS la
   // enseña con la pose `estrellas` (cielo.js: CUMBRE). Se colocan como con aurora (la cabeza alzada va dentro de la de siempre).
   const conAurora = aurora;
@@ -1867,6 +1867,7 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
     const q = t.getBBox();
     if (!q.width) continue;
     let [a, b] = [q.x, q.x + q.width];
+    if (t.tagName === 'text') medidas.push(q);
     if (t.tagName === 'text') { const w = Math.max(q.width, t.textContent.length * 8.6 + 8), x = Number(t.getAttribute('x')), an = t.getAttribute('text-anchor'); [a, b] = an === 'end' ? [x - w, x] : an === 'middle' ? [x - w / 2, x + w / 2] : [x, x + w]; }
     const [dx, dy] = t.closest('#m-yo') ? host.querySelector('#m-yo').getAttribute('transform').match(/-?[\d.]+/g).map(Number) : [0, 0]; // «Tú» va trasladado
     textos.push([a + dx - 3, q.y + dy - 3, b + dx + 3, q.y + q.height + dy + 3]);
@@ -2987,10 +2988,10 @@ function ponerPlaca({ t, x, y, w, h, radio }) {
  * (Campamento 25) «El oso cede»: si un rótulo (o la placa de «Tú», o «Tú») cae sobre los osos, se esconden ese rato; un rótulo nunca
  * se pierde por ellos. Se mira cada vez que se ponen los rótulos (al llegar «Tú» a su sitio), no en cada fotograma.
  */
-function ocultarOsos(yo) {
+function ocultarOsos(yo, medidas = null) {
   const g = estado.osos && estado.host.querySelector('#m-osos');
   if (!g) return;
-  const rotulos = [...estado.host.querySelectorAll('#m-etiquetas > text, #m-etiquetas > rect')].map((t) => t.getBBox()).filter((q) => q.width > 0);
+  const rotulos = medidas ?? [...estado.host.querySelectorAll('#m-etiquetas > text, #m-etiquetas > rect')].map((t) => t.getBBox()).filter((q) => q.width > 0);
   const tb = cajaTu(estado.ec || 1); // (31) la caja del osito «Tú», la misma con la que se apartan los rótulos
   rotulos.push({ x: yo.x + tb.x, y: yo.y + tb.y, width: tb.w, height: tb.h });
   const pisa = estado.osos.cajas.some(([a, b, c, d]) => rotulos.some((q) => q.x < c && q.x + q.width > a && q.y < d && q.y + q.height > b));
@@ -3098,7 +3099,11 @@ function colocar(sats, animado, { conHuellas = true, rotulos = true, familia = n
   luminarias(l);
   if (!animado && rotulos) {
     const placa = etiquetar(p, sats);
-    if (familia) estado.osos = colocarOsos(familia, placa);
+    if (familia) {
+      const medidas = placa ? [{ x: placa.x, y: placa.y, width: placa.w, height: placa.h }] : [];
+      estado.osos = colocarOsos(familia, placa, medidas);
+      if (!conHuellas && !estado.pelicula && document.fonts.status === 'loaded') estado.medidasLlegada = medidas;
+    }
     if (placa) ponerPlaca(placa);
     if (conHuellas) huellas(l);
   }
@@ -3129,10 +3134,18 @@ function luminarias(l) {
 export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
   if (!estado) return;
   terminarSaludo(estado.host.querySelector('#m-osos'));
+  const medidas = sola && hasta === estado.sats && !document.documentElement.hasAttribute('data-tv') && estado.medidasLlegada;
+  estado.medidasLlegada = null;
   estado.sats = hasta;
   if (sinMovimiento() || desde === hasta) { colocar(hasta, false); return; }
-  estado.host.querySelector('#m-etiquetas').innerHTML = '';
-  estado.host.querySelectorAll('#m-etapas .etapa[visibility]').forEach((g) => g.removeAttribute('visibility')); // sin rótulos, se ven todas (campamento 21)
+  // Al abrir se calculó la repisa final para la familia. Guardar los
+  // mismos rótulos y sus medidas mientras camina el oso, sin cálculos
+  // síncronos de texto en el último cuadro. El giro cambia de escena.
+  const caja = estado.host.querySelector('#m-etiquetas');
+  const fin = medidas && caja.childElementCount ? [...caja.children] : null;
+  caja.replaceChildren();
+  const ocultas = estado.host.querySelectorAll('#m-etapas .etapa[visibility]');
+  ocultas.forEach((g) => g.removeAttribute('visibility')); // sin rótulos, se ven todas (campamento 21)
   const { esc, enAltura, L, host } = estado;
   host.querySelector('#m-huellas').innerHTML = ''; // se vuelven a poner al llegar
   const a0 = altitud(desde, esc), a1 = altitud(hasta, esc);
@@ -3171,7 +3184,14 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
     ultimoPaso = k;
     const alt = a0 + (a1 - a0) * e;
     const satsAhora = satsEnAltitud(alt, esc);
-    const p = colocar(k < 1 ? satsAhora : hasta, k < 1);
+    const reponer = k === 1 && fin && document.fonts.status === 'loaded' && !document.documentElement.hasAttribute('data-tv');
+    const p = colocar(k < 1 ? satsAhora : hasta, k < 1, { rotulos: !reponer });
+    if (reponer) {
+      caja.replaceChildren(...fin);
+      ocultas.forEach((g) => g.setAttribute('visibility', 'hidden'));
+      ocultarOsos(p, medidas);
+      huellas(enAltura(a1));
+    }
     if (estela) estela.style.strokeDasharray = `0 ${f1(l0)} ${f1(Math.max(0, enAltura(alt) - l0))} ${f1(L)}`;
     if (k < 1) requestAnimationFrame(paso);
     else {

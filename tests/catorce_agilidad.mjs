@@ -58,7 +58,8 @@ try {
     window.primerFarol=null;
     const escrituras=new MutationObserver(()=>{});
     const cima=new MutationObserver(()=>{});
-    let placaPendiente=false;
+    let placaPendiente=false,ventanaInicial;
+    window.placaInicial=()=>ventanaInicial===document.querySelector('#m-etiquetas .yo-txt');
     let esperando=false, entre=null;
     window.antesDeOsos=null;
     SVGGraphicsElement.prototype.getBBox=function(...args){
@@ -66,6 +67,7 @@ try {
       // El rótulo de Tú y las reservas de los osos comparten el cálculo
       // de la escena. La placa se imprime cuando terminan de medir.
       if(this.matches('#m-etiquetas .yo-txt')&&window.antesDeOsos==null&&!placaPendiente){
+        ventanaInicial=this;
         placaPendiente=true;
         cima.observe(document.querySelector('#montana'),{subtree:true,childList:true,attributes:true});
       }
@@ -115,6 +117,7 @@ try {
     return Math.abs(b.x-a.x+6)<.11&&Math.abs(b.y-a.y+1.5)<.11&&Math.abs(b.width-a.width-12)<.11&&Math.abs(b.height-a.height-3)<.11;
   });
   assert.ok(encaje,'la placa se ajusta al nombre después de la subida');
+  assert.ok(await p.evaluate(()=>window.placaInicial()),'al llegar se reutiliza la placa inicial');
   const tarjeta=await p.locator('#toca').evaluate(el=>{
     const quien=el.querySelector('strong');
     return {
