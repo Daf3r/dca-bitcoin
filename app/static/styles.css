@@ -11262,6 +11262,10 @@ html[data-contraste="alto"] :is(#t-anuario,#t-equipo,#t-ruta,#t-recibo) { border
   #lista .mes-cab dl div:nth-child(n+3) { grid-column:1/-1; }
   .f-mide { display:inline; margin-right:5px; font-size:.8rem; }
 }
+@media (max-width:699px) {
+  #t-compras { --medida-insignia:34px; }
+  .compras > .sec-cab { column-gap:8px; margin-bottom:8px; }
+}
 @container movimientos (max-width:42rem) {
   #lista .mes-cab summary { padding:7px 76px 7px 25px; display:grid; justify-content:start; row-gap:2px; min-height:60px; }
   #lista .mes-cab h3 small { line-height:1.2; }
@@ -12563,11 +12567,17 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
   position:relative; font:inherit; font-weight:650; color:var(--cielo-txt); background:none; border:0;
   text-align:start; margin:0; padding:0 1.1em 0 0; border-radius:5px; cursor:pointer; max-width:100%;
 }
-.prox button { display:inline-flex; align-items:center; gap:8px; text-wrap:balance; min-height:var(--toque); padding-block:5px; margin-block:-8px; }
+.prox button {
+  /* El área táctil crece fuera del renglón, incluso si la meta ocupa dos líneas. */
+  --aire-meta:max(5px, (var(--toque) - 1lh) / 2);
+  display:inline-flex; align-items:center; vertical-align:top; gap:8px; text-wrap:balance;
+  min-height:var(--toque); padding-block:var(--aire-meta); margin-block:calc(-1 * var(--aire-meta));
+}
 @media (max-width:359px) { .prox button { font-size:.91em; } }
 /* Al girar un teléfono pequeño, la meta puede caer sobre el campo de maíz. */
 @media (max-height:410px) and (max-width:699px) and (min-aspect-ratio:3/2) {
   .saldo .prox button {
+    --aire-meta:8px;
     border-radius:14px; margin-left:-7px; padding-inline:7px 1.6em;
     background:var(--cielo-sombra); text-shadow:0 0 5px var(--cielo-sombra);
   }
