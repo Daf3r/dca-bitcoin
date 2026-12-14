@@ -315,6 +315,29 @@ function habitantes({ pixi, ramas, pieza, raiz, k, noche, flor }) {
   };
 }
 
+// 306 · Leer el reloj que ya usa la animación. Una pausa, un tirón
+// aislado o la carga inicial no describen la cadencia de la pantalla.
+// Cambiar de escala solo al sostenerla, con margen distinto al volver.
+export function costeDelLienzo() {
+  let escala=1, previo, muestras=0, favor=0, lapso=0;
+  return ahora=>{
+    const delta=ahora-previo;
+    previo=ahora;
+    if (!(delta>0) || delta>150) {
+      muestras=favor=lapso=0;
+      return escala;
+    }
+    muestras++;
+    lapso+=delta;
+    if (escala===1 ? delta>=27 : delta<=21) favor++;
+    if (lapso>=3200 && muestras>=48) {
+      if (favor>=muestras*.8) escala=escala===1 ? .8 : 1;
+      muestras=favor=lapso=0;
+    }
+    return escala;
+  };
+}
+
 export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, navidad }) {
   const { W, H, horizonte } = geo;
   const raiz = new pixi.Container();
@@ -331,6 +354,9 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
   const alto = Math.min(H - horizonte, Math.ceil(via - horizonte + 64 * k));
   const ancho = tunel + 13 * k;
   const rnd = semilla(732);
+  // El humo y las aves comparten láminas. Cada Canvas tiene un único
+  // dueño durante este encuadre y no necesita la caché global de Pixi.
+  const laminas=new Map();
   function textura(w, h, crear, res = escala) {
     const lienzo = document.createElement('canvas');
     lienzo.width = Math.max(1, Math.ceil(w * res));
@@ -338,7 +364,9 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     const ctx = lienzo.getContext('2d', { willReadFrequently: true });
     ctx.scale(lienzo.width / w, lienzo.height / h);
     crear(ctx);
-    return pixi.Texture.from(lienzo);
+    const tex=pixi.Texture.from(lienzo,true);
+    laminas.set(tex,lienzo);
+    return tex;
   }
   function pieza(w, h, crear, res = escala, capa = sierra) {
     const sprite = new pixi.Sprite(textura(w, h, crear, res));
@@ -497,8 +525,16 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     const { geometry, shader } = fondo;
     // Soltar uRibera antes de liberar la textura usada por el programa.
     shader.destroy();
-    raiz.destroy({ children: true, texture: true, textureSource: true });
+    raiz.destroy({children:true});
     geometry.destroy(true);
+    for (const [tex,lienzo] of laminas) {
+      tex.destroy(true);
+      // Safari puede conservar los búferes de píxeles de un lienzo
+      // desconectado hasta el próximo pase del recolector.
+      lienzo.width=0;
+      lienzo.height=0;
+    }
+    laminas.clear();
   }
   return { raiz, mover, destruir, avance:() => avance, salida() { salidaPendiente = true; } };
 }
