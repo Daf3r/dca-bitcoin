@@ -2552,7 +2552,7 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
 #t-tramo { --insignia: 0%; --medida-insignia: 36px; }
 #t-mercado { --insignia: 33.333333%; }
 #t-historia { --insignia: 66.666667%; }
-#t-compras { --insignia: 100%; }
+#t-compras { --insignia: 100%; --medida-insignia:clamp(38px, 2.8rem, 46px); }
 :is(#t-tramo, #t-mercado, #t-historia, #t-compras)::before {
   content: "";
   flex: none;
@@ -11210,7 +11210,7 @@ html[data-contraste="alto"] :is(#t-anuario,#t-equipo,#t-ruta,#t-recibo) { border
 }
 
 /* 122 · Cambiar de mes sin abrir el panel avanzado. */
-.compras > .sec-cab { align-items: center; }
+.compras > .sec-cab { align-items: center; margin-bottom:10px; }
 .compras .csv { align-items: center; flex-wrap: wrap; gap: 6px 16px; }
 #l-periodo {
   position: relative; display: inline-flex; gap: 10px; min-height: var(--toque); align-items: center;
@@ -13054,7 +13054,7 @@ button.cierre-libro svg {
   column-gap: 12px;
 }
 .pie > p { min-width: 0; }
-.pie #rt-abrir { padding: 0 .75em; font-size: .9rem; gap: .45em; border-color: var(--s3); }
+.pie #rt-abrir { padding: 0 .75em; gap: .45em; }
 .pie #rt-abrir[aria-expanded="true"] { border-color: var(--naranja); background: var(--s1); }
 #rt-panel {
   grid-column: 1 / -1; margin-top: 12px; padding: clamp(12px,2vw,24px);
