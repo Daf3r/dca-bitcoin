@@ -12,12 +12,12 @@ export const CAMBIOS = [
   {
     id: '2026-12-pueblo',
     items: [
-      'La plaza cobra vida en Resumen, del primer pan a las luces de Navidad.',
-      'En «Tarjetas» se puede elegir qué aparece bajo la montaña.',
-      'El cierre mensual separa los aportes de los cambios de precio.',
-      'Gráficos compara dos periodos y el Anuario se puede leer de corrido.',
-      'El paseo de la tele recorre un año del valle en un minuto.',
-      'Ahora se puede compartir el atardecer con un QR, sin mostrar el libro.',
+      'Los osos ya animan la plaza.',
+      'Elige las tarjetas de Resumen.',
+      'El cierre separa aportes y cambios de precio.',
+      'Compara dos periodos y lee el Anuario de corrido.',
+      'En la tele, recorre un año del valle en un minuto.',
+      'Comparte el atardecer por QR sin mostrar el libro.',
     ],
   },
   {
