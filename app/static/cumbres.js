@@ -2,10 +2,11 @@
 import { $, R, api, esAdmin, rutaCercana } from './estado.js';
 import { paseoFamiliar } from './arte-osos-poses.js';
 import { campamentoMeta, entero, fechaHablada, refugiosPorAnio } from './lib.js';
-import { BANDERAS, bandera, cumbreIlustrada } from './arte-cumbres.js';
+import { BANDERAS, LUGARES, bandera, cumbreIlustrada } from './arte-cumbres.js';
 
 const panel = $('cm-cumbres'), pareja = $('cm-pareja'), lista = $('cm-lista'), editor = $('cm-editor');
 const aviso = $('cm-aviso'), error = $('cm-error'), muestra = $('cm-muestra');
+const lugares = $('cm-lugares');
 const nombre = $('cm-nombre'), sats = $('cm-sats'), banderas = $('cm-banderas');
 const tipos = { personal: 'Personal', familia: 'Familiar' };
 const maximo = 21_000_000 * 100_000_000;
@@ -14,9 +15,9 @@ const observar = new IntersectionObserver((entradas) => {
 }, { root: $('ru-contenido') });
 let sesion = 0, datos, ir, editando, pendientes = false, firma, terminar, obra = '';
 
-function ilustrar(el, tipo, emblema, fase) {
+function ilustrar(el, tipo, emblema, fase, lugar) {
   el.className = `cm-vista cm-${tipo}`;
-  el.innerHTML = cumbreIlustrada(tipo, emblema, fase);
+  el.innerHTML = cumbreIlustrada(tipo, emblema, fase, lugar);
   observar.observe(el);
 }
 
@@ -77,7 +78,7 @@ function archivo(tipo,meta,obras) {
     const pintar=()=>{
       const info=anios[elegir.selectedIndex];
       if (!info) return;
-      panel.querySelector('.cm-mini').innerHTML=cumbreIlustrada(tipo,meta.bandera,info.fase);
+      panel.querySelector('.cm-mini').innerHTML=cumbreIlustrada(tipo,meta.bandera,info.fase,meta.lugar);
       saldo.textContent=entero(info.saldo)+' sats';
       maximo.textContent=entero(info.maximo)+' sats';
       etapas.replaceChildren();
@@ -113,8 +114,8 @@ function tarjeta(tipo) {
     <p class="cm-obra"></p><div class="cm-botones"></div></div>`;
   const ficha = caja.querySelector('.cm-ficha'), botones = ficha.querySelector('.cm-botones');
   const { fase, llegada, pico } = meta ? campamentoMeta(R.items, meta.sats) : { fase: 0 };
-  ilustrar(caja.firstElementChild, tipo, meta?.bandera ?? (tipo === 'personal' ? 'luna' : 'sol'), fase);
-  ficha.querySelector('.cm-clase').textContent = tipos[tipo];
+  ilustrar(caja.firstElementChild, tipo, meta?.bandera ?? (tipo === 'personal' ? 'luna' : 'sol'), fase, meta?.lugar);
+  ficha.querySelector('.cm-clase').textContent = tipos[tipo] + (meta?.lugar ? ' · ' + LUGARES[meta.lugar] : '');
   ficha.querySelector('h3').textContent = meta?.nombre ?? (tipo === 'personal' ? 'El observatorio' : 'La cabaña');
   const saldo = ficha.querySelector('.cm-saldo'), progreso = ficha.querySelector('.cm-progreso');
   const nota = ficha.querySelector('.cm-obra');
@@ -212,9 +213,10 @@ function cantidad() {
 function vistaPrevia() {
   const n = cantidad(), b = banderas.querySelector('input:checked').value;
   const etapa = n ? campamentoMeta(R.items, n).fase : 0;
-  const clave = `${editando}/${b}/${etapa}`;
+  const lugar=lugares.querySelector('input:checked').value;
+  const clave = `${editando}/${b}/${etapa}/${lugar}`;
   if (obra !== clave) {
-    ilustrar(muestra, editando, b, etapa);
+    ilustrar(muestra, editando, b, etapa, lugar);
     obra = clave;
   }
   $('cm-cuenta').textContent = !n ? 'Escribe una cantidad entera de sats.' :
@@ -243,9 +245,10 @@ function editar(tipo) {
   error.hidden = true;
   ocupado(false);
   $('cm-titulo').textContent = `Cumbre ${tipos[tipo].toLowerCase()}`;
-  $('cm-alcance').textContent = tipo === 'personal' ? 'Solo esta cuenta verá la meta en el mapa.' : 'Toda la familia verá el nombre, los sats y la bandera.';
+  $('cm-alcance').textContent = tipo === 'personal' ? 'Solo esta cuenta verá la meta en el mapa.' : 'Toda la familia verá el nombre, los sats, el lugar y la bandera.';
   nombre.value = meta?.nombre ?? '';
   sats.value = entero(meta?.sats ?? rutaCercana().paradas[0]?.m ?? R.etapa);
+  for(const input of lugares.querySelectorAll('input'))input.checked=input.value===(meta?.lugar??'mirador');
   const elegida = meta?.bandera ?? (tipo === 'personal' ? 'luna' : 'sol');
   for (const input of banderas.querySelectorAll('input')) input.checked = input.value === elegida;
   $('cm-quitar').hidden = !meta;
@@ -280,7 +283,7 @@ async function guardar(borrar) {
     (!nombre.value.trim() ? nombre : sats).focus();
     return;
   }
-  const meta = borrar ? null : { nombre: nombre.value.trim(), sats: n, bandera: banderas.querySelector('input:checked').value };
+  const meta = borrar ? null : { nombre: nombre.value.trim(), sats: n, lugar: lugares.querySelector('input:checked').value, bandera: banderas.querySelector('input:checked').value };
   ocupado(true);
   error.hidden = true;
   try {
@@ -301,6 +304,12 @@ async function guardar(borrar) {
   }
 }
 
+for (const [valor, titulo] of Object.entries(LUGARES)) {
+  const label=document.createElement('label');
+  label.innerHTML=`<input type="radio" name="lugar" value="${valor}"><span>${titulo}</span>`;
+  lugares.append(label);
+}
+lugares.addEventListener('change',vistaPrevia);
 for (const [valor, titulo] of Object.entries(BANDERAS)) {
   const label = document.createElement('label');
   label.innerHTML = `<input type="radio" name="bandera" value="${valor}"><span>${bandera(valor)}${titulo}</span>`;
