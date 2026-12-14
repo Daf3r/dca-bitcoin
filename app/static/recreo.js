@@ -1,0 +1,86 @@
+// El paseo y el valle consultan el mismo calendario. Los tres actos
+// comparten un reloj pausado al salir de la pantalla. La escena al abrir
+// cambia con el minuto local para que también la vea quien entra de paso.
+import {agendaOsa,capitulo,elegirCapa} from './familia-lente.js';
+
+const limitar=(x,a,b)=>Math.max(a,Math.min(b,x));
+const dentro=t=>limitar(t,0,1);
+const suave=t=>{const p=dentro(t);return p*p*(3-2*p);};
+const tramo=(t,a,b)=>suave((t-a)/(b-a));
+
+export function temporada(p,prenda){
+  const {fecha:dia,hora,navidad,noche,mojado:lluvia,tormenta}=p;
+  const s={dia,hora,navidad,noche,lluvia,tormenta,mes:Number(dia.slice(5,7))};
+  const actividad=agendaOsa(s).id;
+  const episodio=capitulo(dia);
+  const silencio=hora<5.5||hora>=21;
+  const fiesta=['posada','tamales','iglesia','doce','regalos','patrias'].includes(p.motivo);
+  const relevo=Math.floor(hora*60+.00001)%5;
+  // La mesa, los encargos y las posadas siempre llegan a su destino.
+  // Un minuto especial abre con la familia o con el capítulo de hoy.
+  const desde=fiesta?0:relevo===3?64:relevo===4&&!silencio?84:3.55;
+  return {actividad,episodio,capa:elegirCapa(s,prenda),silencio,desde,
+    velocidad:p.motivo==='ronda'?.57:lluvia?1.22:1};
+}
+export function recreo(plan,tiempo){
+  const duracion=plan.silencio?82:98;
+  const t=(tiempo*plan.velocidad+plan.desde)%duracion;
+  if(t<62)return {escena:'calle',t,luz:1};
+  if(t<82)return {escena:'familia',t:t-62,luz:suave(t-62)*suave(82-t)};
+  return {escena:'cuento',t:t-82,luz:suave(t-82)*suave(98-t)};
+}
+
+// El agua limita el patio por la izquierda. El sendero limita el paso
+// por la derecha. Se busca un claro entre las caras del coro y la mesa.
+export function patio({calle,fijos}){
+  const {centro:c,W,H,yg:y,u,fuente,limites}=calle;
+  const iz=(fuente?fuente[0]+10.2*fuente[2]:Math.max(0,limites[0]))+3.9*u;
+  const der=Math.min(W,limites[1])-4.2*u;
+  const k=Math.min(u*1.11,(der-iz)/25);
+  const suelo=Math.min(y+8.45*u,H-1.53*u);
+  const a=iz+10.9*k,b=der-10.9*k;
+  let peso=Infinity,x=limitar(c+4*u,a,b);
+  for(let px=a;px<=b;px+=.51*u){
+    const carga=Math.abs(px-c-3*u)/u*.29+fijos.reduce((s,v)=>{
+      const dist=Math.min(Math.abs(v.x-(px-5.9*k)),Math.abs(v.x-(px+5.9*k)))/u;
+      return s+Math.max(0,6-dist)*Math.max(.15,1-(suelo-v.y)/u*.092);
+    },0);
+    if(carga<peso){x=px;peso=carga;}
+  }
+  return {x,iz,der,y:suelo,k,u,fuente,H,lago:calle.lago};
+}
+
+// Delantal, mochila y cámara tienen su propio sitio, con los pies
+// en el adoquín. Cada gesto recibe una respuesta algo más tarde.
+export function elenco(id,base,t){
+  const {x,y,k,u,iz,der}=base;
+  const tipo=id==='futbol'||id==='siesta'||id==='comal'||id==='nieve'?'chico':id==='chocolate'?'grande':'mameluco';
+  function oso(tipo,rol,dx,dy,lado,anda,gesto='',luz=1){
+    const escala=[1.09,.85,.945,.995][rol];
+    return {tipo,rol,k:k/u*escala,lado,gesto,marcha:!!anda,
+      fase:2*Math.PI*(t*(anda?1.47:.64)+rol*.235),
+      luz,x:limitar(x+dx*k,iz,der),y:y+dy*k};
+  }
+  if(id==='paseo'){
+    const dur=(der-iz)/k-20.7;
+    const d=Math.max(0,dur);
+    const q=tramo(t,0,7)+tramo(t,12,19);
+    const paso=(iz-x)/k+q*d*.5;
+    return ['guia','grande','mameluco','chico'].map((nombre,i)=>{
+      const guia=i===0,rol=guia?0:4-i;
+      const saluda=t>7.2+.4*i&&t<10.14+.44*i;
+      return oso(nombre,rol,paso+(3-i)*6.9,i%2?-1.31:-.15,
+        guia&&t>7&&t<11.8?-1:1,t<7||t>12&&t<19,saluda?'saludo':'');
+    });
+  }
+  const pie=tramo(t,1,3)-tramo(t,16,19);
+  const camina=t>1&&t<3||t>16&&t<19;
+  const ancho=id==='futbol'?8.8:id==='siesta'?4.4:6.28;
+  const giro=id==='nieve'?tramo(t,6,9)-tramo(t,11,14):0;
+  const otro=id==='mapa'?'grande':tipo;
+  const segundo=otro==='chico'?1:otro==='mameluco'?2:3;
+  return [
+    oso('guia',0,-ancho-(1-pie)*2+giro*1.68,0,1,camina||giro>0&&giro<1,t>12&&t<14?'saludo':''),
+    oso(otro,segundo,ancho+(1-pie)*1.88,-.46,-1,camina,t>13.1&&t<15.9?'saludo':''),
+  ];
+}

@@ -3,6 +3,13 @@
 import {tiendas} from './arte-pueblo.js';
 const crema='#fff6dd',piel='#efba83',tinta='#362135',oro='#ffcb56';
 const verdeHoja='#35854e';
+// La familia del mirador. El pañuelo se reconoce también al tamaño
+// del sendero. Se conservan los colores y el oficio de cada uno.
+const abrigos={pascua:'#e3373b',flores:'#ee558b',lluvia:'#14afaf',verano:'#fa8031',nieve:'#558cdf'};
+const casa={
+  guia:['#ffe2bb','#e69a6c','#ee6d29'],grande:['#fff5dc','#eeb889','#286378'],
+  chico:['#ffd797','#cb754d','#8b6ab6'],mameluco:['#fff1cc','#e9b279','#249e9c'],
+};
 const chaquetas=['#db443a','#13a495','#4263ac','#86459a'];
 const pi=Math.PI;
 export function puntos(ctx,ps,c,w=0){
@@ -37,7 +44,7 @@ function curva(ctx,d,c){
   ctx.fillStyle=c;
   ctx.fill(moldes.get(d));
 }
-function pintarFigura(ctx,{tipo,rol},q,fase,accion) {
+function pintarFigura(ctx,{tipo,rol,sueno},q,fase,accion) {
   const l=(ps,c,w)=>puntos(ctx,ps,c,w);
   const o=(x,y,r,c,t=r)=>ovalo(ctx,x,y,r,t,c);
   const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
@@ -55,9 +62,10 @@ function pintarFigura(ctx,{tipo,rol},q,fase,accion) {
     return;
   }
   const alba=tipo==='alba',lino=tipo==='lino',docente=tipo==='docente',reparto=alba||lino||docente;
-  const tela=lino?'#2565ad':docente?'#058575':alba?'#db3931':q.navidad?['#d8323d','#11805e','#ca5d2c','#3968af'][rol]:chaquetas[rol];
+  const familia=casa[tipo];
+  const tela=familia?.[2]??(lino?'#2565ad':docente?'#058575':alba?'#db3931':q.navidad?['#d8323d','#11805e','#ca5d2c','#3968af'][rol]:chaquetas[rol]);
   const ribete=lino?'#77e5fa':docente?'#fc6b32':rol%2?oro:'#85ede0';
-  const sombra='#b96c55',perfil='#532e3b',marfil='#fffbeb',harina=alba||tipo==='pan',oficio=harina||tipo==='plato';
+  const sombra=familia?.[1]??'#b96c55',perfil='#532e3b',marfil=familia?.[0]??'#fffbeb',harina=alba||tipo==='pan',oficio=harina||tipo==='plato';
   const saluda=accion==='saluda',regalo=tipo==='regalo'||tipo==='juguete';
   const forma=(d,c)=>curva(ctx,d,c);
   // Patas cortas, un pie apoyado y el otro en el aire. Cada zapato
@@ -76,7 +84,7 @@ function pintarFigura(ctx,{tipo,rol},q,fase,accion) {
     ctx.restore();
   }
   ctx.translate(0,-brinco*.24);
-  if(tipo==='libro'||tipo==='correo'||tipo==='cesta'){
+  if(tipo==='guia'||tipo==='libro'||tipo==='correo'||tipo==='cesta'){
     r(-2.48,-4.37,1.87,2.82,'#833e2c');
     forma('M-2.57-4.35h2.11v.82q-1.1 1.32-2.11 0Z',oro);
     o(-1.92,-3.36,.19,perfil);
@@ -91,7 +99,16 @@ function pintarFigura(ctx,{tipo,rol},q,fase,accion) {
   else{
     o(.35,-3.37,.18,oro);o(.35,-2.62,.18,oro);
   }
-  if(q.navidad||harina) {
+  if(familia){
+    const cinta=abrigos[q.capa]??oro;
+    l([-1.37,-4.27,-2.59,-3.88-.24*paso,-2.86,-3.24-.46*paso],cinta,.79);
+    l([-1.53,-4.2,-.38,-3.96,1.66,-4.19],cinta,.96);
+    l([-1.37,-4.37,-.46,-4.14,1.37,-4.37],crema,.19);
+    if(tipo==='mameluco'){
+      l([-1.46,-3.88,-.83,-2.84,.86,-2.84,1.35,-3.95],'#233f69',.53);
+      o(-.83,-2.95,.23,oro);o(.86,-2.95,.23,oro);
+    }
+  }else if(q.navidad||harina) {
     l([-1.5,-4.19,-2.68,-3.77-.27*paso,-3.19,-4.13-.37*paso],ribete,.66);
     l([-1.7,-4.24,.12,-3.99,1.71,-4.21],tela,.92);
     l([-1.46,-4.04,-.54,-3.89,1.67,-4.11],ribete,.33);
@@ -100,7 +117,7 @@ function pintarFigura(ctx,{tipo,rol},q,fase,accion) {
   // las puntas de las orejas siguen la inclinación de la mirada.
   ctx.save();
   ctx.translate(.11+.1*paso,-6.46);
-  ctx.rotate(accion==='abrazo'?.17:saluda?-.12:.065*paso);
+  ctx.rotate(sueno?.19:accion==='abrazo'?.17:saluda?-.12:.065*paso);
   for(const i of [-1,1]) {
     o(1.94*i,-1.57,.89,sombra);o(1.94*i,-1.68,.81,crema);o(1.94*i,-1.65,.48,'#d6815e');
   }
@@ -111,7 +128,7 @@ function pintarFigura(ctx,{tipo,rol},q,fase,accion) {
   o(2.01,.57,.32,'#fa9272',.21);
   o(.8,.85,1.08,'#ffdfb2',.82);
   for(const i of [-.54,1.64]){
-    if(accion==='abrazo'||saluda){
+    if(sueno||accion==='abrazo'||saluda){
       ctx.strokeStyle=tinta;ctx.lineWidth=.31;ctx.beginPath();ctx.arc(i,.09,.35,3.49,5.98);ctx.stroke();
     }else{
       o(i,-.19,.35,tinta,.43);
@@ -137,6 +154,32 @@ function pintarFigura(ctx,{tipo,rol},q,fase,accion) {
     forma('M-2.05-1.78Q-1.96-3.62-.08-3.55Q1.43-3.46 2.02-2.06Z',tela);
     forma('M-.53-2.01Q.73-2.54 2.31-2.16L3.12-1.54L.11-1.83Z',oro);
     o(-.57,-3.55,.26,oro);
+  }else if(tipo==='guia'){
+    // Sombrero de guardabosques, ala vuelta y escudo de la sierra.
+    forma('M-2.1-2.31L-1.65-3.64Q-1.3-4.21-.43-3.88L1.18-4Q1.77-3.96 2.14-2.05Z','#8b492c');
+    forma('M-1.96-2.44L-1.42-3.52L-.57-3.48L1.26-3.81L1.83-2.47Z','#e69b4c');
+    o(0,-2.12,3.18,'#7a362a',.44);
+    o(.09,-2.3,3.09,'#ffcc76',.36);
+    o(1.03,-2.99,.53,'#0a6a67');
+    l([.72,-2.86,1.03,-3.18,1.31,-2.88],marfil,.15);
+  }else if(tipo==='chico'){
+    forma('M-2-2Q-2.52-4.77-3.38-3.75Q-2.6-5.81.43-4.02Q1.78-3.53 2.09-2.06Z','#784c9c');
+    o(-3.26,-3.58,.76,'#ffa453');o(-3.37,-3.69,.57,oro);
+    l([-2.11,-2.01,0,-2.44,2.01,-2.19],'#ffc4cc',.66);
+    estrella(ctx,-.73,-3.28,.5,'#ffdc6f');
+  }else if(tipo==='mameluco'){
+    l([-2.36,-1.72,-.27,-2.62,2.47,-2.13],'#673d39',.71);
+    for(const lado of [-1,1]){
+      const a=.08+1.1*lado;
+      o(a,-2.58,1.08,'#8d473c');o(a,-2.61,.94,'#ffa244');
+      o(a,-2.68,.75,'#24445a');o(a-.12,-2.78,.53,'#37bec6');
+      o(a+.06,-2.86,.26,marfil);
+    }
+  }else if(tipo==='grande'){
+    forma('M-2.31-2.32C-3.03-3.86-1.02-4.04-.47-3.67C.46-3.84 2.52-3.61 2.13-2.22Z','#184052');
+    forma('M-2.16-2.58Q-1.87-3.82-.52-3.48Q1.57-3.86 1.92-2.48Z','#337177');
+    l([-1.83,-2.25,1.38,-2.19,2.54,-1.82],oro,.38);
+    o(.26,-3.69,.31,'#ee7042');
   }else if(harina){
     forma('M-1.87-2.68Q-2.96-3.71-1.72-4.23Q-1.4-4.39-.93-4.25Q-.19-5.13.63-4.33Q2.68-4.74 1.86-2.78L1.56-1.87L-1.69-1.78Z','#eeb780');
     forma('M-1.84-2.96C-2.72-3.6-1.92-4.56-1.06-4.08C-.75-4.94.53-4.97.71-4.21C1.89-4.78 2.56-3.43 1.47-2.81L1.44-2.1H-1.54Z',marfil);
@@ -168,7 +211,7 @@ function pintarFigura(ctx,{tipo,rol},q,fase,accion) {
   if(accion==='abrazo'){
     l([-1.67,-3.84,-.85,-2.73,1.57,-3.13,2.54,-3.66],tela,1.18);
     o(2.61,-3.72,.72,crema);return;
-  }else if(reparto){
+  }else if(reparto||familia){
     o(2.12,-2.63,.62,piel);o(2.27,-2.76,.57,crema);
     if(alba&&!saluda)o(-1.82,-2.26,.58,crema);
     return;
@@ -265,7 +308,7 @@ export function telar(obra,escala,host) {
     const k=obra.calle.u*actor.k;
     const accion=actor.abrazo>.21?'abrazo':marcha?'anda':gesto==='saludo'?'saluda':'mira';
     const i=Math.round(fase/(2*pi)*(marcha?10:4))%(marcha?10:4);
-    const clave=tipo+'-'+rol+'-'+accion+'-'+i;
+    const clave=tipo+'-'+rol+'-'+accion+'-'+i+(actor.sueno?'s':'');
     let lienzo=cache.get(clave);
     if(!lienzo) {
       lienzo=document.createElement('canvas');
@@ -274,7 +317,7 @@ export function telar(obra,escala,host) {
       const cara=lienzo.getContext('2d');
       if(!cara)return;
       cara.setTransform(d,0,0,d,7*d,13*d);
-      pintarFigura(cara,{tipo,rol},obra.programa,2*pi*i/(marcha?10:4),accion);
+      pintarFigura(cara,actor,obra.programa,2*pi*i/(marcha?10:4),accion);
       const {noche,mojado,claro}=obra.programa;
       cara.globalCompositeOperation='source-atop';
       cara.fillStyle=noche?'#24366050':mojado?'#3a576e37':claro?'#723a2013':'#8c472e21';
@@ -284,9 +327,10 @@ export function telar(obra,escala,host) {
     ctx.save();
     ctx.translate(Math.round(actor.x*escala)/escala,Math.round(actor.y*escala)/escala);
     ctx.scale(actor.lado*k,k);
-    ctx.globalAlpha=actor.luz;
+    ctx.globalAlpha*=actor.luz;
     ovalo(ctx,0,0,tipo==='gato'?3.1:2.68,.57,'#18203266');
     if(actor.abrazo)ctx.rotate(.094*actor.abrazo);
+    if(actor.inclina)ctx.rotate(actor.inclina);
     // Copia 1:1. El segundo suavizado borraba los ojos y la línea
     // del gorro en pantallas con tres píxeles por punto.
     if(k*escala<=12){

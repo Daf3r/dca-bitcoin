@@ -5,6 +5,8 @@ import {telar,aguaDeLaPila} from './arte-calle-viva.js';
 import {escenaDiciembre,serieDeCasas} from './diciembre.js';
 import {relatoEnCalle} from './costumbres-calle.js';
 import {hornada} from './pan-de-yema.js';
+import {recreo,temporada} from './recreo.js';
+import {prepararRecreo} from './arte-recreo.js';
 const cap=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 const costumbre={
@@ -30,7 +32,7 @@ export function programaCalle(dia,h,tiempo='despejado',turno='') {
   const casa=escena?.casa??-1;
   const adorno=motivo!=='ronda'&&escena?.pieza||'';
   return {motivo,navidad,noche,mojado,claro:h>=5.3&&h<17.7,puesto,adorno,casa,
-    color:serieDeCasas[casa]?.color??'',piezas:escena?.piezas??0,relato,fecha:dia,
+    color:serieDeCasas[casa]?.color??'',piezas:escena?.piezas??0,relato,fecha:dia,hora:h,tormenta:tiempo==='aguacero',
     turno,aportes:escena?.aportes?.length??0};
 }
 const libretos={
@@ -127,8 +129,7 @@ export function coreografia(calle,programa) {
 }
 
 export const compas=(p,t)=>(t*(p.motivo==='ronda'?.57:p.mojado?1.22:1)+3.55)%62;
-export function instante({actores,programa,calle,fijos},segundos) {
-  const t=compas(programa,segundos);
+export function instante({actores,programa,calle,fijos},segundos,t=compas(programa,segundos)) {
   const resultado=[];
   for(const {tipo,rol,k,guion:g} of actores) {
     let i=1;
@@ -299,11 +300,11 @@ function entrega(ctx,vecinos,obra) {
 }
 export function montarCalle(host,calle,inicio=0) {
   const raiz=document.documentElement,escena=host.closest('.escena');
-  const {W,H,u,yg,limites}=calle;
+  const {W,H,u,yg,limites,lago}=calle;
   const x=Math.max(0,Math.floor(limites[0]-5*u));
-  const y=Math.max(0,Math.floor(yg-34*u));
-  const w=Math.min(W-x,Math.ceil(limites[1]-x+6*u));
-  const h=Math.min(H-y,Math.ceil(46*u));
+  const y=Math.max(0,Math.floor(Math.min(yg-34*u,lago?lago.cy-22*u:H)));
+  const w=Math.min(W-x,Math.ceil(Math.max(limites[1]+6*u,lago?lago.cx+lago.rx:0)-x));
+  const h=Math.min(H-y,Math.ceil(Math.max(yg+12*u,lago?lago.cy+lago.ry+8*u:0)-y));
   if(![x,y,w,h].every(Number.isFinite)||w<50||h<20)return ()=>{};
   const l=document.createElement('canvas');
   l.className='v-paseantes';
@@ -311,18 +312,22 @@ export function montarCalle(host,calle,inicio=0) {
   Object.assign(l.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
   const ctx=l.getContext('2d');
   if(!ctx)return ()=>{};
-  const escala=Math.max(.5,Math.min(devicePixelRatio||1,3,Math.sqrt(369000/(w*h))));
+  const escala=Math.min(devicePixelRatio||1,3,Math.sqrt(369000/(w*h)));
   let obra,material,relato,clave='',activo=false,aLaVista=false,bajo=false;
-  let programado,cuadro,tiempo=inicio,anterior=0;
+  let programado,cuadro,tiempo=inicio,anterior=0,plan,juegos;
   const baja=new AbortController();
   const oir=(el,tipo,fn)=>el.addEventListener(tipo,fn,{signal:baja.signal});
   const reducido=matchMedia('(prefers-reduced-motion: reduce)');
   function turno(){
     const C=window.libroCielo,dia=C.dia(),hora=C.hora();
     const p=programaCalle(dia,hora,C.tiempo(dia,hora)?.estado,raiz.dataset.turno);
-    const id=[dia,p.motivo,p.mojado,p.noche,p.claro,p.turno,p.relato].join('/');
+    const siguiente=temporada(p,raiz.dataset.abrigo);
+    const id=[dia,p.motivo,p.mojado,p.noche,p.claro,p.turno,p.relato,siguiente.actividad,siguiente.capa].join('/');
     if(id===clave)return;
-    if(obra&&obra.programa.relato!==p.relato)tiempo=0;
+    if(obra)tiempo=0;
+    plan=siguiente;
+    p.capa=plan.capa;
+    l.dataset.actividad=plan.actividad;
     clave=id;
     l.dataset.hora=p.motivo;
     l.dataset.puesto=p.puesto;
@@ -334,6 +339,7 @@ export function montarCalle(host,calle,inicio=0) {
     l.toggleAttribute('data-hornada',!!obra.pan);
     material=telar(obra,escala,host);
     relato=relatoEnCalle(obra,escala);
+    juegos=prepararRecreo(obra,plan,ctx);
   }
   function dibujar(ahora) {
     if(!activo)return;
@@ -343,9 +349,20 @@ export function montarCalle(host,calle,inicio=0) {
     ctx.clearRect(x,y,w+1,h+1);
     material.fachada(ctx,tiempo);
     ambiente(ctx,obra,tiempo);
-    const tramo=compas(obra.programa,tiempo);
+    const q=recreo(plan,tiempo);
+    if(l.dataset.escena!==q.escena)l.dataset.escena=q.escena;
+    if(q.escena==='calle')barrio(q.t);
+    else {
+      if(calle.fuente)aguaDeLaPila(ctx,calle.fuente,tiempo,obra.programa);
+      juegos(q,material.pintar);
+    }
+    // La pantalla puede refrescar a 240 Hz. Solo hace falta otro cuadro
+    // cuando se pueda distinguir el siguiente apoyo de las patas.
+    programado=setTimeout(()=>{if(activo)cuadro=requestAnimationFrame(dibujar);},bajo?72:44);
+  }
+  function barrio(tramo){
     relato.fondo(ctx,tiempo,tramo,destello);
-    const vecinos=instante(obra,tiempo);
+    const vecinos=instante(obra,tiempo,tramo);
     if(calle.fuente) {
       const [cx,cy,k]=calle.fuente;
       ctx.save();
@@ -368,9 +385,6 @@ export function montarCalle(host,calle,inicio=0) {
       aguaDeLaPila(ctx,calle.fuente,tiempo,obra.programa);
     }
     relato.frente(ctx,tiempo,tramo,vecinos,material.pintar);
-    // La pantalla puede refrescar a 240 Hz. Solo hace falta otro cuadro
-    // cuando se pueda distinguir el siguiente apoyo de las patas.
-    programado=setTimeout(()=>{if(activo)cuadro=requestAnimationFrame(dibujar);},bajo?72:44);
   }
   function parar(){
     clearTimeout(programado);
@@ -386,6 +400,7 @@ export function montarCalle(host,calle,inicio=0) {
     relato?.liberar();
     material=null;
     relato=null;
+    juegos=null;
     clave='';
   }
   function revisar(){
@@ -411,7 +426,7 @@ export function montarCalle(host,calle,inicio=0) {
   const vista=new IntersectionObserver(([item])=>{aLaVista=item.isIntersecting;revisar();});
   vista.observe(host.querySelector('.v-pueblo')??host);
   const cambios=new MutationObserver(revisar);
-  cambios.observe(raiz,{attributeFilter:['data-dia','data-efectos','data-escena-fuera','data-mueve','data-reposo','data-lente','data-discreto','data-sin','data-cielo','data-lluvia','data-ligero','data-turno']});
+  cambios.observe(raiz,{attributeFilter:['data-dia','data-efectos','data-escena-fuera','data-mueve','data-reposo','data-lente','data-discreto','data-sin','data-cielo','data-lluvia','data-ligero','data-turno','data-abrigo']});
   cambios.observe(host,{attributeFilter:['data-en-pueblo']});
   if(escena)cambios.observe(escena,{attributeFilter:['data-desliza','hidden']});
   const suceso=()=>revisar();
