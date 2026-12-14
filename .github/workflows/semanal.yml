@@ -29,7 +29,7 @@ jobs:
           cache: npm
           cache-dependency-path: tests/package-lock.json
       - run: npm ci --prefix tests
-      - run: npx --prefix tests playwright install --with-deps chromium
+      - run: bash scripts/instalar-pruebas.sh chromium
       - name: Barrido de los diez escenarios, varios tamaños, claro y oscuro
         run: node tests/barrido_ui.mjs
       - name: Subir las capturas de lo que falló

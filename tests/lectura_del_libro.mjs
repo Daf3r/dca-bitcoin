@@ -30,6 +30,20 @@ const libro=[
   compra(3,'2026-03-09',140,400000),compra(4,'2026-04-07',42,80000,'venta'),
   compra(5,'2026-10-10',.01,20),compra(6,'2026-12-11',175,302000),
 ];
+async function cerrarComprobante(p){
+  // El navegador devuelve el foco antes del evento close. El comprobante
+  // también lo devuelve al recibirlo, incluso si se repintó la lista.
+  const cierre=await p.locator('#d-comp[open]').evaluateHandle(d=>{
+    const estado={listo:false};
+    d.addEventListener('close',()=>{estado.listo=true},{once:true});
+    return estado;
+  });
+  try{
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(c=>c.listo,cierre);
+  }finally{await cierre.dispose()}
+}
+
 async function anual(p){
   const anio=p.locator('#anios details[data-anio="2026"]');
   const bars=anio.locator('.an-barras i');
@@ -120,7 +134,7 @@ async function precios(p){
   await bajo.press('Enter');
   await p.waitForSelector('#d-comp[open]');
   await cargar(p,{precio:72100});
-  await p.keyboard.press('Escape');
+  await cerrarComprobante(p);
   await p.waitForFunction(()=>document.activeElement.dataset.recibo==='3');
   await revisar(p,'#rep-ext');
   await cargar(p,{viejo:true});
@@ -225,11 +239,13 @@ async function movimientos(p,lector) {
   await p.locator('#cp-vinculo').press('Enter');
   assert.equal(await p.textContent('#cp-t'),'Comisión de red');
   await revisar(p,'#d-comp');
-  await p.keyboard.press('Escape');
+  await cerrarComprobante(p);
   await p.waitForFunction(()=>document.activeElement.dataset.id==='17');
   await ordinaria.press('Enter');
+  await p.waitForSelector('#d-comp[open]');
+  assert.match(await p.textContent('#cp-t'),/^Venta o gasto n.º /);
   assert.equal(await p.isVisible('#cp-vinculo'),false);
-  await p.keyboard.press('Escape');
+  await cerrarComprobante(p);
   await p.fill('#l-buscar','Una nota');
   await p.waitForFunction(()=>document.querySelectorAll('#lista .fila').length===1);
   assert.match(await primerMes.innerText(),/Cambio del filtro/);
