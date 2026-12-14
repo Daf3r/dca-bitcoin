@@ -2434,7 +2434,10 @@ function banderas(host, campos, W, H) {
   tarjeta.id = 'm-tarjeta';
   tarjeta.setAttribute('role', 'group');
   tarjeta.hidden = true;
-  caja.replaceChildren(...botones, tarjeta);
+  // El letrero cercano puede compartir esta caja. Mantener su nodo
+  // conserva su listener y permite volver del mapa al cambiar de tamaño.
+  for (const viejo of caja.querySelectorAll(':scope > :is(.m-bandera,.m-tarjeta)')) viejo.remove();
+  caja.append(...botones, tarjeta);
   abierta = null;
 }
 

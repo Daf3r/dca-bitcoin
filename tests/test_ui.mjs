@@ -9631,7 +9631,11 @@ try {
         });
         eq(t.tarjetas, [`24px ${w < 380 ? '16px 16px' : '20px 20px'}`], `64·310 ${w}: todas las tarjetas del Resumen con el mismo radio y relleno`);
         ok(t.titulos.length === 1 && /^20px /.test(t.titulos[0]) && /Fraunces/i.test(t.titulos[0]), `64·310 ${w}: y el mismo título, Fraunces de 20 px (${JSON.stringify(t.titulos)})`);
-        eq(t.tramo, 'H2:Próxima etapa', `64·310 ${w}: «Próxima etapa» es el título a la vista de su tarjeta`);
+        eq(t.tramo, 'H2:Próxima parada', `64·310 ${w}: con ritmo, «Próxima parada» es el título a la vista de su tarjeta`);
+        await r.p.locator('#t-intercambiar').click();
+        eq(await r.p.locator('#t-tramo').innerText(), 'Próxima etapa', `64·310 ${w}: al ver la montaña reaparece la etapa`);
+        await r.p.locator('#t-intercambiar').click();
+        await r.p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
         // 312 · sin traslados, «Dónde están tus sats» es un renglón con su h2 para el índice
         const u = await r.p.evaluate(() => { const e = document.getElementById('ubicacion'), h = document.getElementById('t-ubic'); return { vacia: e.classList.contains('vacia'), alto: e.getBoundingClientRect().height, h2: h.textContent, h2Escondido: h.getBoundingClientRect().height <= 1, pista: document.getElementById('ub-pista').innerText, ilu: !!e.querySelector('.ilu') }; });
         ok(u.vacia && u.alto <= (w < 380 ? 110 : 80) && u.h2 === 'Dónde están tus sats' && u.h2Escondido && u.pista === '¿Ya sacaste sats del exchange?' && !u.ilu, `64·312 ${w}: sin traslados, un renglón con la pregunta y el enlace; el h2 sigue para el índice (${JSON.stringify(u)})`);

@@ -208,4 +208,17 @@ export function ponerPoste(b,parada,{host,W,H,p,yo,k,by,osos,camino,L,l}) {
   linea.style.width=largo+'px';
   linea.style.transform=`rotate(${angulo}rad)`;
   b.hidden=false;
+  // La señal puede quedar por encima o por debajo de una bandera.
+  // Insertarla a su altura real mantiene Tab en el sentido de lectura
+  // y la tarjeta que abre una bandera queda después de las señales.
+  const caja=escena.querySelector('#m-banderas');
+  if (caja) {
+    const despues=[...caja.querySelectorAll('.m-bandera')].find(e=>parseFloat(e.style.top)>y)
+      ?? caja.querySelector('#m-tarjeta');
+    if (b.parentNode!==caja || b.nextElementSibling!==despues) {
+      const foco=b===document.activeElement;
+      caja.insertBefore(b,despues);
+      if (foco) b.focus({preventScroll:true});
+    }
+  }
 }
