@@ -1,0 +1,186 @@
+// 258 · Las banderas de la montaña y las primeras llegadas del libro son
+// permanentes. Entre ellas caben paradas cortas que dependen de las compras.
+// Solo se lee el libro ya ordenado. Nada de cotizaciones, red o almacenamiento.
+import { etapasHasta, hoyISO, semana } from './lib.js';
+
+export const TOPE_SATS = 21_000_000 * 1e8;
+// La misma escala del libro en una tabla acotada. No recorrer todas
+// las banderas por cada paso de un historial largo.
+const hitos = etapasHasta(TOPE_SATS);
+function siguienteHito(saldo) {
+  let a=0,b=hitos.length;
+  while (a<b) {
+    const m=(a+b)>>1;
+    if (hitos[m]<=saldo) a=m+1;
+    else b=m;
+  }
+  return hitos[a] ?? TOPE_SATS;
+}
+const VENTANA = 26;
+const bosque = [0,10_000,25_000,50_000,75_000,100_000];
+function primeras(saldo) {
+  if (!saldo || saldo>=bosque[bosque.length-1]) return [];
+  const i=bosque.findIndex(n=>n>saldo);
+  return bosque.slice(i,i+3).map((m,j)=>({
+    desde:bosque[i+j-1],m,orden:i+j-1,permanente:m===100_000,
+  }));
+}
+const mediana = (valores) => {
+  valores.sort((a,b)=>a-b);
+  const i = valores.length >> 1;
+  return valores.length % 2 ? valores[i] : (valores[i-1] + valores[i]) / 2;
+};
+
+// Una compra dividida en varios pagos cuenta como una sola semana.
+// Para dos compras quincenales o mensuales se deja espacio también
+// al último periodo. Las semanas vacías no desaparecen del divisor.
+function observar(filas, actual, huboRitmo) {
+  const normales = filas.filter(f=>f.compras>0);
+  const sin = motivo => ({ritmo:null,motivo});
+  if (normales.length < 3) return sin(huboRitmo ? 'pausa' : 'historial');
+  const ultima = normales.at(-1).semana;
+  const intervalos = normales.slice(1).map((f,i)=>f.semana-normales[i].semana);
+  const cada = Math.min(4,Math.max(1,Math.round(mediana(intervalos))));
+  if (actual-ultima > Math.max(3,2*cada)) return sin('pausa');
+  const semanas = Math.max(actual+1,ultima+cada)-normales[0].semana;
+  const aporteSats = mediana(normales.map(f=>f.compras));
+  const centavos = mediana(normales.map(f=>f.centavos));
+  // Un ingreso aislado no se convierte en la nueva cuota. Si el total
+  // observado es menor se usa ese total. Restar las salidas una sola vez.
+  const compras = normales.reduce((a,f)=>a+f.compras,0);
+  const salidas = filas.reduce((a,f)=>a+f.salidas,0);
+  const neto = Math.min(compras,aporteSats*normales.length) - salidas;
+  if (neto<=0) return sin('salidas');
+  return { motivo:'', ritmo:{
+    porSemana:neto/semanas, semanas, activas:normales.length, salidas,
+    aporteSats:Math.max(1,Math.floor(aporteSats)), aporteUSD:Math.round(centavos)/100,
+    frecuencia:cada>2 ? 'mes' : cada===2 ? 'dos-semanas' : 'semana',
+  } };
+}
+
+function agregar(filas,c,s) {
+  if (c.tipo!=='venta' && c.extra) return;
+  if (filas.at(-1)?.semana!==s) filas.push({semana:s,compras:0,centavos:0,salidas:0});
+  const f=filas.at(-1);
+  if (c.tipo==='venta') f.salidas+=c.sats;
+  else {
+    f.compras+=c.sats;
+    f.centavos+=Math.round(100*c.monto);
+  }
+}
+
+function recortar(filas,s) {
+  while (filas.length && filas[0].semana<=s-VENTANA) filas.shift();
+}
+
+// Alrededor de dos semanas netas. Si el hito permanente está a tres
+// semanas o menos, se llega a él sin interponer una segunda bandera.
+// La cuadrícula se calcula sobre el paso, nunca sobre todo el saldo.
+function escala(desde,porSemana,hito=siguienteHito(desde)) {
+  if (hito-desde<=porSemana*3) return hito;
+  const paso = Math.max(1,2*porSemana);
+  const unidad = Math.max(1,Math.round(10**Math.floor(Math.log10(paso))/4));
+  return Math.min(hito,Math.max(desde+1,Math.round((desde+paso)/unidad)*unidad));
+}
+
+function siguientes(desde,porSemana,orden) {
+  const paradas = [];
+  while (paradas.length < 3 && desde < TOPE_SATS) {
+    const hito = siguienteHito(desde);
+    const m = escala(desde,porSemana,hito);
+    paradas.push({desde,m,orden:orden++,permanente:m===hito && m!==TOPE_SATS});
+    desde=m;
+  }
+  return paradas;
+}
+
+/**
+ * Reconstruye el tramo desde la llegada anterior, sin correr la meta
+ * cada vez que cambia el precio o se abre el libro otro día.
+ * @param {{items:Array<{fecha:string, tipo:string, extra?:boolean, sats:number, satsAcum:number, monto:number}>, sats:number}} libro
+ * @param {string} [hoy]
+ */
+export function rumboDelLibro(libro,hoy=hoyISO()) {
+  const filas=[];
+  let paradas=[], ultima=null, maximo=0, orden=0, huboRitmo=false;
+  let previa='', s=0, anterior=null, aprendiendo=0, retomado=false;
+  const actual=semana(hoy);
+  for (const c of libro.items) {
+    if (c.fecha>hoy) break;
+    if (c.fecha!==previa) {
+      previa=c.fecha;
+      s=semana(previa);
+      recortar(filas,s);
+    }
+    agregar(filas,c,s);
+    const saldo=c.satsAcum;
+    if (c.tipo==='venta') {
+      // Si se desciende por debajo del inicio, el regreso puede volver
+      // a verse en el mapa. La llegada original sigue siendo la primera.
+      if (paradas.length && saldo<paradas[0].desde) {
+        const p=paradas[0];
+        const hito=siguienteHito(saldo);
+        const m=Math.min(p.m,hito);
+        paradas[0]={...p,desde:saldo,m,permanente:m===hito && m!==TOPE_SATS};
+        if (m<p.m) paradas.splice(1);
+      }
+      continue;
+    }
+    let base=saldo, llegada=false;
+    // Una extra puede cruzar las tres paradas a la vez. La siguiente
+    // ruta se traza desde el nuevo saldo, sin generar miles de visitas.
+    for (const p of paradas) {
+      if (saldo<p.m) break;
+      llegada=true;
+      if (p.m>maximo) {
+        orden=p.orden+1;
+        ultima={...p,fecha:c.fecha};
+      }
+      base=p.m;
+    }
+    maximo=Math.max(maximo,saldo);
+    const nuevaSemana=!c.extra && s!==anterior;
+    if (!c.extra) {
+      if (anterior!==null && s-anterior>=VENTANA) retomado=true;
+      anterior=s;
+    }
+    if (!llegada && !nuevaSemana) continue;
+    const {ritmo}=observar(filas,s,huboRitmo);
+    if (!ritmo) {
+      if (llegada) paradas=paradas.filter(p=>p.m>saldo);
+      continue;
+    }
+    if (llegada) paradas=[];
+    const inicial = huboRitmo ? null : primeras(saldo-c.sats)[0];
+    huboRitmo=true;
+    // Tras un cambio sostenido de presupuesto, cabe una parada antes
+    // de la anterior. Un gasto o una extra por sí solos no la desplazan.
+    const reanudar=retomado;
+    retomado=false;
+    if (paradas.length) {
+      // Si ya no queda ninguna semana del ciclo anterior, las tres
+      // nuevas bastan para acortar el camino tras la pausa.
+      const falta=paradas[0].m-saldo;
+      if (reanudar && falta>3*ritmo.porSemana) aprendiendo=3;
+      else aprendiendo = falta>6*ritmo.porSemana ? aprendiendo+1 : 0;
+      if (aprendiendo<3) continue;
+    }
+    aprendiendo=0;
+    if (base<saldo && escala(base,ritmo.porSemana)<=saldo) base=saldo;
+    paradas=siguientes(base,ritmo.porSemana,orden);
+    // Si se aprende a pocos pasos de la primera señal, no alejarla.
+    if (inicial && inicial.m>saldo && inicial.m<paradas[0]?.m) {
+      paradas=[inicial,...siguientes(inicial.m,ritmo.porSemana,inicial.orden+1).slice(0,2)];
+    }
+  }
+  recortar(filas,actual);
+  const lectura=observar(filas,actual,huboRitmo);
+  // La vista previa de celebraciones puede mostrar un saldo simulado
+  // diferente del libro. Tampoco se extrapolan fechas futuras.
+  const cierre=libro.items.at(-1);
+  if ((cierre && cierre.fecha>hoy) || (cierre?.satsAcum??0)!==libro.sats) {
+    return {paradas:[],ultima:null,ritmo:null,motivo:'historial'};
+  }
+  if (!huboRitmo) paradas=primeras(libro.sats);
+  return { ...lectura,paradas,ultima };
+}

@@ -56,7 +56,9 @@ jobs:
       - name: Reglas del dinero con miles de operaciones aleatorias (y comparadas con lib.js)
         run: python tests/test_aleatorio.py
       - name: Cálculos del frontend
-        run: node tests/test_lib.mjs
+        run: |
+          node tests/test_lib.mjs
+          node tests/rumbo_del_libro.mjs
       - name: Apoyo de los osos · Igualdad de coordenadas antes y después del filtro
         run: node tests/travesia_nieve.mjs
 
