@@ -395,25 +395,55 @@ function pintarPerfil(a, tope) {
   leer(pico === -1 ? meses.length - 1 : pico);
 }
 
-const menu = $('an-menu');
+const menu = $('an-menu'), orden = $('an-orden'), modo = $('an-completo');
+const capitulos = () => [...menu.children].filter((t) => !t.hidden);
+const actual = () => menu.querySelector('[aria-selected="true"]');
+const seguido = () => modo.getAttribute('aria-pressed') === 'true';
+
+function enlace(boton, tab) {
+  boton.hidden = !tab;
+  boton.querySelector('span').textContent = tab?.textContent.trim() ?? '';
+  boton.onclick = tab ? () => irA(tab) : null;
+}
+
 function irA(seccion, enfocar = true) {
-  const papel = $('an-papel');
-  const tapa = papel.querySelector('.an-portada');
-  const inicio = tapa.offsetTop + tapa.offsetHeight + parseFloat(getComputedStyle(menu).marginTop);
-  const anclar = enfocar && (papel.scrollTop >= inicio - 12 || papel.clientHeight < 480);
+  const papel = $('an-papel'), tabs = capitulos(), i = tabs.indexOf(seccion);
+  const continuo = seguido();
+  const inicio = enfocar && !continuo ? orden.offsetTop + orden.offsetHeight + parseFloat(getComputedStyle(menu).marginTop) : 0;
+  const anclar = enfocar && !continuo && (papel.scrollTop >= inicio - 12 || papel.clientHeight < 480);
+  menu.hidden = $('an-nav').hidden = continuo;
+  $('an-capitulo').textContent = continuo ? `${tabs.length} capítulos` : `Capítulo ${i+1} de ${tabs.length}`;
   for (const tab of menu.children) {
     const activo = tab === seccion;
+    const panel = $(tab.getAttribute('aria-controls'));
     tab.setAttribute('aria-selected', String(activo));
     tab.tabIndex = activo ? 0 : -1;
-    $(tab.getAttribute('aria-controls')).hidden = !activo;
+    panel.hidden = tab.hidden || (!continuo && !activo);
+    panel.setAttribute('role', continuo ? 'region' : 'tabpanel');
+    panel.setAttribute('aria-labelledby', continuo ? panel.querySelector('.an-guarda').id : tab.id);
   }
+  enlace($('an-previo'), tabs[i - 1]);
+  enlace($('an-siguiente'), tabs[i + 1]);
   if (anclar) papel.scrollTop = inicio;
-  if (enfocar) seccion.focus({ preventScroll: true });
+  if (enfocar && !continuo) seccion.focus({ preventScroll: true });
 }
+
+modo.addEventListener('click', () => {
+  const continuo = !seguido(), papel = $('an-papel');
+  // Al soltar la cabecera fija se vuelve al capítulo que se estaba leyendo.
+  const desdeAbajo = !continuo && papel.scrollTop > 0;
+  const capitulo = desdeAbajo ? capitulos().find((tab) => {
+    const panel = $(tab.getAttribute('aria-controls'));
+    return panel.offsetTop + panel.offsetHeight > papel.scrollTop + orden.offsetHeight;
+  }) ?? capitulos().at(-1) : actual();
+  modo.setAttribute('aria-pressed', String(continuo));
+  irA(capitulo, false);
+  if (desdeAbajo) papel.scrollTop = Math.min(papel.scrollTop, orden.offsetTop);
+});
 for (const tab of menu.children) {
   tab.addEventListener('click', () => irA(tab));
   tab.addEventListener('keydown', (e) => {
-    const tabs = [...menu.children].filter((t) => !t.hidden);
+    const tabs = capitulos();
     const n = tabs.length, i = tabs.indexOf(tab);
     const j = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
     if (j == null) return;
@@ -448,6 +478,7 @@ export function abrirAnuario(anio) {
   $('an-inicio').append(cambio);
   const tope = Math.max(1, ...a.meses.map((m) => m.sats));
   pintarPerfil(a, tope);
+  modo.setAttribute('aria-pressed', 'false');
   irA($('an-tab-balance'), false);
   const campos = [...anuario.querySelectorAll('thead th')].slice(1);
   $('an-meses').replaceChildren(...a.meses.map((m,i) => {

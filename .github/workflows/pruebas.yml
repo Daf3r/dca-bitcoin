@@ -202,6 +202,7 @@ jobs:
           node tests/catorce_camara.mjs
           node tests/catorce_osos.mjs
           node tests/catorce_grafico.mjs
+          node tests/catorce_anuario.mjs
           node tests/catorce_portada.mjs
       - name: Novena expedición · Valle y refugios
         if: matrix.parte == '1/3'

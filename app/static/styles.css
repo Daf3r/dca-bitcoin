@@ -8139,7 +8139,64 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
   position: sticky; top: 0; z-index: 2; isolation: isolate;
   display: flex; padding: 5px; margin: 15px 0 22px; background: var(--s2); border-radius: 16px;
 }
-#an-menu { box-shadow: 0 0 0 12px var(--s1); }
+#an-menu { box-shadow: 0 0 0 5px var(--s1); }
+/* Anuario. Cada separador conserva su dibujo en la lectura continua. */
+#an-orden, #an-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 10px; font-size: .84rem; font-weight: 620; color: var(--txt2);
+}
+#an-orden button, #an-nav button {
+  min-height: var(--toque); max-width: 100%; min-width: 0; margin: 0; padding: 6px 12px;
+  background: var(--s2); color: var(--txt); border-radius: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: inherit; line-height: 1.2; overflow-wrap: anywhere;
+}
+#an-orden button[aria-pressed="true"] { color: var(--naranja-txt); border-color: currentColor; }
+#an-nav #an-siguiente { margin-left: auto; }
+@media screen and (min-height: 521px) {
+  #an-orden:has([aria-pressed="true"]) {
+    position: sticky; top: 0; z-index: 2; padding-block: 7px; background: var(--s1);
+    box-shadow: 0 1px var(--s3);
+  }
+}
+#an-orden svg, #an-nav svg {
+  flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+#an-nav { border-top: 1px solid var(--s3); margin-top: 20px; }
+#an-papel #an-menu { margin-top: 6px; }
+#an-menu button { min-height: var(--toque); }
+.an-guarda { display: none; }
+#an-papel [role="region"] > .an-guarda {
+  display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--txt);
+  font: 620 1.42rem/1.18 var(--serif);
+}
+.an-guarda::after { content: ""; height: 1px; flex: 1; background: var(--s3); }
+.an-lamina {
+  flex: none; display: block; width: 48px; aspect-ratio: 8 / 5;
+  background: url("/capitulos.svg") var(--cap, 0%) center / 300% 100% no-repeat;
+}
+#an-tab-familia, #an-t-familia { --cap: 50%; }
+#an-tab-listado, #an-t-listado { --cap: 100%; }
+.an-guarda .an-lamina { width: 80px; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] #an-papel > [role="tabpanel"]:not([hidden]) {
+    animation: an-pagina .32s ease-out;
+  }
+  @keyframes an-pagina { from { transform: translateY(5px); opacity: .86; } }
+}
+@media screen and (max-width: 570px) {
+  #an-papel { scroll-padding-top: 6rem; }
+  #an-menu button { flex-direction: column; }
+  #an-orden button, #an-nav button { padding-inline: 8px; }
+}
+@media screen and (max-height: 520px) {
+  #an-papel { scroll-padding-top: 8px; }
+}
+@media print {
+  #an-orden, #an-nav, #an-papel .an-guarda, .an-lamina { display: none !important; }
+}
+
 #an-menu button { flex: 1 1 0; min-width: 0; color: var(--txt2); padding: 7px 3px; overflow-wrap: anywhere; }
 #an-menu button[aria-selected="true"] { background: #195957; color: #fffced; box-shadow: 0 2px 5px #06272124; }
 #an-menu button[aria-selected="true"] svg { color: #ffdf9c; }
@@ -8302,7 +8359,7 @@ html[data-tema="oscuro"] #an-menu button[aria-selected="true"] svg, html:not([da
   #an-cifras dd { font-size: 1.24rem; }
   #an-cifras div:first-child dd { font-size: 2rem; }
   #an-cifras dd:has(.mini) { padding-right: 30%; }
-  #an-cifras dd .mini { display: block; position: absolute; right: 4px; top: 26%; width: 26%; height: 42%; margin: 0; }
+  #an-cifras dd .mini { display: block; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 26%; height: auto; aspect-ratio: 100/22; margin: 0; }
   #an-cifras .mini polyline { stroke: var(--sube); stroke-width: 2; }
   #an-cifras .mini circle { fill: var(--sube); }
 }
