@@ -130,7 +130,13 @@ const TIPOS = {
   // el osezno con el brazo arriba: sostiene el hilo de su piscucha (o saluda)
   oseznoArriba: (r) => [...cuerpo(), ...brazos(0, 1), ...pantaloncito(r), ...cabezaCh()],
   // la pelota de los oseznos
-  pelota: () => [['r1', e(0, -0.75, 0.75)]],
+  pelota: () => [
+    ['pelo', e(0, -.75, .75)],
+    ['rasgo', p([-.35,-.83],[-.04,-1.1],[.32,-.92],[.23,-.5],[-.2,-.47])],
+    ['rasgo', p([-.6,-1.2],[-.15,-1.49],[-.22,-1.26])],
+    ['rasgo', p([.57,-1.23],[.74,-.68],[.49,-.8])],
+    ['rasgo', p([-.46,-.16],[.03,-.02],[-.09,-.27])],
+  ],
   // (Campamento 36) de espaldas, de camino a misa o mirando el nacimiento (sin cara: la nuca y las orejas)
   espaldas: (r) => [...cuerpo(), ...brazos(), ...vestido(r), ['pelo', e(0, CAB.y, CAB.rx, CAB.ry)], ['pelo', e(-1.85, CAB.y - 1.6, 0.74)], ['pelo', e(1.85, CAB.y - 1.6, 0.74)], ['som', luna(0, CAB.y, CAB.rx, CAB.ry)], ['pelo', e(0, -0.9, 0.5, 0.42)]],
   // (36, idea 109) el padre a la puerta de la iglesia, el domingo: sotana negra y alzacuellos

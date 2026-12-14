@@ -197,6 +197,15 @@ export function puebloEnPrimerPlano(abierto) {
   else if (motor && !siguiente && visible()) siguiente = requestAnimationFrame(avanzar);
 }
 
+// Leer el convoy que ya cruza la sierra. El semáforo del pueblo
+// también sigue las salidas adelantadas por la llegada de un bloque.
+export function pasoDelTren(host) {
+  if (!vista || host !== vista.host || !vista.geo.hayVia || host.hasAttribute('data-tren-plaza')) return false;
+  if (motor?.escena) return motor.escena.avance() < 1;
+  const viaje = host.querySelector('.via-convoy')?.getAnimations().find(a => a.animationName === 'via-tren');
+  return viaje?.playState === 'running' && viaje.effect.getComputedTiming().progress < .6;
+}
+
 // 222 · La estación y el paisaje se reparten el mismo tren. Al entrar
 // se toma el punto del trayecto y al salir se deja el convoy en el túnel.
 // El resto del valle no cambia de reloj. No se programa otro bucle.

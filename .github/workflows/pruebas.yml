@@ -74,6 +74,7 @@ jobs:
           node tests/catorce_fachadas.mjs
           node tests/catorce_recreo.mjs
           node tests/catorce_semanas.mjs
+          node tests/catorce_taller.mjs
       - name: Apoyo de los osos · Igualdad de coordenadas antes y después del filtro
         run: node tests/travesia_nieve.mjs
 
@@ -208,6 +209,7 @@ jobs:
           node tests/catorce_sin_tocar.mjs
           node tests/catorce_claro.mjs
           node tests/catorce_continuidad.mjs
+          node tests/catorce_al_aire.mjs
           node tests/refugios_de_altura.mjs
       - name: Novena expedición · Proyección, álbum y metas
         if: matrix.parte == '2/3'

@@ -1,6 +1,7 @@
-// El paseo y el valle consultan el mismo calendario. Los tres actos
+// El paseo y el valle consultan el mismo calendario. Los cuatro actos
 // comparten un reloj pausado al salir de la pantalla. La escena al abrir
 // cambia con el minuto local para que también la vea quien entra de paso.
+import {partitura} from './taller-calle.js';
 import {agendaOsa,capitulo,elegirCapa} from './familia-lente.js';
 
 const limitar=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -8,23 +9,26 @@ const dentro=t=>limitar(t,0,1);
 const suave=t=>{const p=dentro(t);return p*p*(3-2*p);};
 const tramo=(t,a,b)=>suave((t-a)/(b-a));
 
-export function temporada(p,prenda){
+export function temporada(p,prenda,eclipse=false){
   const {fecha:dia,hora,navidad,noche,mojado:lluvia,tormenta}=p;
   const s={dia,hora,navidad,noche,lluvia,tormenta,mes:Number(dia.slice(5,7))};
   const actividad=agendaOsa(s).id;
   const episodio=capitulo(dia);
   const silencio=hora<5.5||hora>=21;
   const fiesta=['posada','tamales','iglesia','doce','regalos','patrias'].includes(p.motivo);
+  const taller=partitura(p,eclipse);
   const relevo=Math.floor(hora*60+.00001)%5;
   // La mesa, los encargos y las posadas siempre llegan a su destino.
   // Un minuto especial abre con la familia o con el capítulo de hoy.
-  const desde=fiesta?0:relevo===3?64:relevo===4&&!silencio?84:3.55;
-  return {actividad,episodio,capa:elegirCapa(s,prenda),silencio,desde,
+  const desde=fiesta?0:relevo===2&&taller?(silencio?86:102):relevo===3?64:relevo===4&&!silencio?84:3.55;
+  return {actividad,episodio,taller,capa:elegirCapa(s,prenda),silencio,desde,
     velocidad:p.motivo==='ronda'?.57:lluvia?1.22:1};
 }
 export function recreo(plan,tiempo){
-  const duracion=plan.silencio?82:98;
+  const inicio=plan.silencio?82:98;
+  const duracion=plan.taller?inicio+18:inicio;
   const t=(tiempo*plan.velocidad+plan.desde)%duracion;
+  if(t>=inicio)return {escena:'taller',t:t-inicio,luz:suave(t-inicio)*suave(duracion-t)};
   if(t<62)return {escena:'calle',t,luz:1};
   if(t<82)return {escena:'familia',t:t-62,luz:suave(t-62)*suave(82-t)};
   return {escena:'cuento',t:t-82,luz:suave(t-82)*suave(98-t)};

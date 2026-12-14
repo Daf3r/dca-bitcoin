@@ -3,7 +3,7 @@ import { situarVigias, saludarGuia, terminarSaludo, turnoVigias, pasoDelGuia, ll
 import { perfil, fachada, casaEnColor } from './arte-altura.js';
 import { dibujarLaguna, luzSobreAgua } from './laguna.js';
 import { sitioFauna, visitaFauna } from './arte-fauna.js';
-import { montarSierra } from './motor.js';
+import { montarSierra, pasoDelTren } from './motor.js';
 import { trazado, trenDeLaSierra } from './sierra.js';
 import { hoyISO, MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, satsEnAltitud, descripcionMontana, nombreHito, rotuloHito, nombreRefugio, refugioDeHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
 import { sinMovimiento, conAmbiente } from './movimiento.js';
@@ -990,7 +990,7 @@ function prepararCalle(host,sit,lug,W,H,vecinos,lago) {
   escenarioCalle=null;
   if(!lug.pino||!lug.kiosko)return;
   const calle={
-    W,H,lago,yg:sit.yg,presentes:()=>vecinos.lista,u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
+    W,H,lago,yg:sit.yg,pasaTren:()=>pasoDelTren(host),presentes:()=>vecinos.lista,u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
     iglesia:lug.atrio[3]?.[0],kiosko:lug.kiosko,puertas:(lug.umbrales??[]).map(c=>c.puerta[0]),
     umbrales:lug.umbrales??[],fuente:lug.fuente,escuela:lug.escuela?.lado,portal:lug.nacimiento,
     limites:lug.borde,pino:(lug.pino.x1-lug.pino.x0)/18.8,

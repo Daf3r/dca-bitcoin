@@ -315,14 +315,33 @@ export function montarCalle(host,calle,previa) {
   const escala=Math.min(devicePixelRatio||1,3,Math.sqrt(369000/(w*h)));
   let obra,material,relato,clave='',activo=false,aLaVista=false,bajo=false;
   let programado,cuadro,tiempo=0,anterior=0,plan,juegos,comprobar=0;
+  const bronce=host.querySelector('.v-capa-campana');
+  const centro=bronce?.viewBox.baseVal;
+  const avisos={campana:centro?[centro.x+centro.width/2,centro.y+centro.width*.18]:null,paso:false};
+  let salio=false,leer=0;
+  function senales(id,t,ahora){
+    const repica=id==='campana'&&t>.65&&t<16;
+    if(bronce&&bronce.hasAttribute('data-repique')!==repica)bronce.toggleAttribute('data-repique',repica);
+    if(id!=='anden'){salio=false;avisos.paso=false;return;}
+    if(t>=1.18&&!salio){
+      salio=true;
+      document.dispatchEvent(new Event('libro:salida-tren'));
+      leer=0;
+    }
+    if(ahora>=leer){
+      avisos.paso=salio&&calle.pasaTren?.();
+      leer=ahora+240;
+    }
+  }
   const baja=new AbortController();
   const oir=(el,tipo,fn)=>el.addEventListener(tipo,fn,{signal:baja.signal});
   const reducido=matchMedia('(prefers-reduced-motion: reduce)');
   function turno(){
     const C=window.libroCielo,dia=C.dia(),hora=C.hora();
     const p=programaCalle(dia,hora,C.tiempo(dia,hora)?.estado,raiz.dataset.turno);
-    const siguiente=temporada(p,raiz.dataset.abrigo);
-    const id=[dia,p.motivo,p.mojado,p.noche,p.claro,p.turno,p.relato,p.tormenta,siguiente.actividad,siguiente.capa].join('/');
+    const siguiente=temporada(p,raiz.dataset.abrigo,raiz.hasAttribute('data-eclipse'));
+    const id=[dia,p.motivo,p.mojado,p.noche,p.claro,p.turno,p.relato,p.tormenta,siguiente.actividad,siguiente.capa,
+      siguiente.taller?.id,siguiente.taller?.cielo].join('/');
     if(id===clave)return;
     // Al redimensionar se conserva el paso. El calendario o un turno nuevo
     // empiezan por su propio inicio, aunque se reconstruya toda la montaña.
@@ -331,6 +350,9 @@ export function montarCalle(host,calle,previa) {
     plan=continua?previa.plan:siguiente;
     p.capa=plan.capa;
     l.dataset.actividad=plan.actividad;
+    l.dataset.taller=plan.taller?.id??'';
+    l.dataset.carta=plan.taller?.cielo??'';
+    l.dataset.lluviaEstrellas=plan.taller?.meteoros??'';
     l.dataset.cuento=plan.episodio.pieza;
     l.dataset.capitulo=String(plan.episodio.i+1);
     clave=id;
@@ -362,13 +384,14 @@ export function montarCalle(host,calle,previa) {
     ambiente(ctx,obra,tiempo);
     const q=recreo(plan,tiempo);
     if(l.dataset.escena!==q.escena)l.dataset.escena=q.escena;
+    senales(q.escena==='taller'?plan.taller.id:'',q.t,ahora);
     const pesca=q.escena==='familia'&&plan.actividad==='pesca'&&!!calle.lago;
     if(escena&&escena.hasAttribute('data-pesca')!==pesca)escena.toggleAttribute('data-pesca',pesca);
     if(q.escena==='calle')barrio(q.t);
     else {
       const barco=q.escena==='cuento'&&plan.episodio.pieza==='barco';
       if(calle.fuente)aguaDeLaPila(ctx,calle.fuente,tiempo,obra.programa,!barco);
-      juegos(q,material.pintar,destello);
+      juegos(q,material.pintar,destello,avisos);
     }
     // La pantalla puede refrescar a 240 Hz. Solo hace falta otro cuadro
     // cuando se pueda distinguir el siguiente apoyo de las patas.
@@ -404,6 +427,7 @@ export function montarCalle(host,calle,previa) {
     clearTimeout(programado);
     cancelAnimationFrame(cuadro);
     anterior=0;
+    bronce?.removeAttribute('data-repique');
     activo=false;
   }
   function liberar(){
@@ -442,7 +466,7 @@ export function montarCalle(host,calle,previa) {
   const vista=new IntersectionObserver(([item])=>{aLaVista=item.isIntersecting;revisar();});
   vista.observe(host.querySelector('.v-pueblo')??host);
   const cambios=new MutationObserver(revisar);
-  cambios.observe(raiz,{attributeFilter:['data-dia','data-efectos','data-escena-fuera','data-mueve','data-reposo','data-lente','data-discreto','data-sin','data-cielo','data-lluvia','data-ligero','data-turno','data-abrigo']});
+  cambios.observe(raiz,{attributeFilter:['data-dia','data-efectos','data-escena-fuera','data-mueve','data-reposo','data-lente','data-discreto','data-sin','data-cielo','data-lluvia','data-ligero','data-turno','data-abrigo','data-eclipse']});
   cambios.observe(host,{attributeFilter:['data-en-pueblo']});
   if(escena)cambios.observe(escena,{attributeFilter:['data-desliza','hidden']});
   const suceso=()=>revisar();

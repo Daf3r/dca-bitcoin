@@ -10,6 +10,7 @@ for(const [forma,W,H,by,bx] of [['tel',390,764,600,55],['tel',320,606,514,50],
     ['tab',768,826,670,88],['esc',1360,768,697,412],['acostado',844,378,283,350]]){
   for(const sol of [-1,1]){
     const s=sitiosPueblo({W,H,forma,by,bx,pts:forma==='tel'?pts:[],techo:156,sol,alza:true});
+    if(forma==='tel'&&H<=640)assert.ok(H-s.yg>=29,'plaza por encima de la franja del menú');
     const lug=lugaresPueblo(s);
     if(!lug.umbrales.length||!lug.kiosko||!lug.fuente)continue;
     const calle={

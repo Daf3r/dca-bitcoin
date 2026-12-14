@@ -5906,6 +5906,7 @@ html[data-efectos="todos"][data-mueve="cruza"] .montana:not([data-camina]) .v-ac
 }
 html[data-efectos="todos"][data-mueve="palmea"] .montana svg.v-actor-palmea { animation: vo-palmea calc(var(--t-gesto) * 0.625) steps(1) infinite; }
 @keyframes vo-palmea { 0%, 100% { transform: none; } 50% { transform: translateY(calc(var(--bote) * 0.45)); } }
+html[data-efectos="todos"] .montana svg.v-capa-campana[data-repique],
 html[data-efectos="todos"][data-mueve="campana"] .montana svg.v-capa-campana { animation: vo-campana calc(var(--t-gesto) * 1.25) ease-in-out infinite alternate; }
 @keyframes vo-campana { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
 html[data-efectos="todos"][data-mueve="hamaca"] .montana svg.v-actor-hamaca { animation: vo-hamaca calc(var(--t-gesto) * 1.875) steps(1) infinite; }
@@ -12597,6 +12598,13 @@ html[data-abrigo=lluvia] #m-yo .oso-tu .oso-capote { display:inline; fill:var(--
 .escena[data-pesca] { isolation:isolate; }
 .escena[data-pesca] > #montana { isolation:auto; }
 .escena[data-pesca] > #montana > .v-paseantes { z-index:1; }
+/* La altura reservada para los botones ya se descuenta del valle.
+   Un fundido más corto deja ver los zapatos y el borde de la pila. */
+@media (max-width:699px) and (max-height:735px) {
+  html[data-pestanas]:not([data-tv],[data-escena-fuera]) body::after {
+    height:calc(var(--dock-total) + 7px);
+  }
+}
 html:not([data-efectos=todos]) .v-paseantes,
 html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-paseantes { display:none; }
 @media (max-width:699px) and (orientation:portrait) {

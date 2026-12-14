@@ -4,6 +4,8 @@ import {vecinos,cajaVecino,piezasDisfraz,DISFRAZABLES,E,svgVecinos} from '../app
 
 const n=s=>(s.match(/M/g)??[]).length;
 function oso(t,disfraz=false,f=1){return {t,x:0,y:0,k:1/E,r:1,f,disfraz};}
+const balon=vecinos([oso('pelota')]).tonos;
+assert.ok(balon.rasgo&&balon.pelo,'los gajos distinguen la pelota de un punto de luz');
 const cara=vecinos([oso('osezno',true)]).tonos;
 const nuca=vecinos([oso('oseznoEspaldas',true)]).tonos;
 for(const t of DISFRAZABLES){

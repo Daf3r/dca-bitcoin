@@ -131,7 +131,10 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   const k = esc ? escala : 1, u = (tel ? Math.max(1.4, Math.min(2.4, W / 168)) : forma === 'tab' ? 2.5 : esc ? Math.max(2.4, Math.min(3.6, H / 225)) : 1.3) * k;
   // La calle: en el teléfono y la tablet, a media franja del valle (delante va el primer plano); en escritorio, en el valle de la izquierda.
   // (Campamento 50, idea 207) `alza`: con el velo fino (por pestañas, sin franja de valle) la calle sube para quedar entera por encima de él.
-  const yg = esc ? H * 0.925 : acostado ? H - (alza ? 21 : 12) : Math.min(H - (alza ? 22 : 14), by + (H - by) * 0.75);
+  // La última fila se adelanta para dar clase. Reservar además el
+  // borde de los botones en los teléfonos con menos sitio vertical.
+  const pie = tel && H <= 665 ? 29 : alza ? 22 : 14;
+  const yg = esc ? H * 0.925 : acostado ? H - (alza ? 21 : 12) : Math.min(H - pie, by + (H - by) * 0.75);
   // (50) En escritorio el pueblo gana hacia la izquierda el ancho del kiosko (antes empezaba a 30 px o más del borde; ahora, a 14).
   const x0 = esc ? Math.max(14, bx - (ancho ?? Math.min(560 * k + (kiosko ?? anchoKiosko(forma)) * u, bx - 14))) : 4;
   const xMax = esc ? bx - 26 : acostado ? Math.min(bx - 18, W * 0.5) : lago ? Math.min(W - 4, lago.cx - lago.rx * 0.95) : W - 4;
