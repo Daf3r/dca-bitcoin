@@ -33,6 +33,8 @@ try{
   await p.waitForSelector('#bp-editor',{state:'hidden'});
   await p.waitForSelector('#toca[data-estado=pausa]');
   assert.doesNotMatch(await p.innerText('#caida-txt'),/reponer/);
+  assert.ok(await p.locator('#caida-ejemplo').isHidden());
+  assert.equal(await p.textContent('#caida-ejemplo'),'');
   assert.match(await p.innerText('#bp-total'),/\$200\.00/);
   assert.match(await p.innerText('#bp-saldo'),/disponible|exceso/i);
   assert.equal(await p.textContent('#t-cantidad'),numero);

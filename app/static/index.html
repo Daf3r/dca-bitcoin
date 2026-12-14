@@ -185,6 +185,7 @@
   <symbol id="i-columnas" viewBox="0 0 24 24"><rect x="2.5" y="12" width="4" height="8" rx="1.5"/><rect x="10" y="8" width="4" height="12" rx="1.5" fill="var(--pe-relleno, none)"/><rect x="17.5" y="3.5" width="4" height="16.5" rx="1.5" stroke="var(--pe-luz, currentColor)" fill="var(--pe-relleno, none)"/></symbol>
   <symbol id="i-bitacora" viewBox="0 0 24 24"><path d="M12 6Q8.3 3.2 2 4.5V18q5-.9 10 1.8 5-2.7 10-1.8V4.5Q15.7 3.2 12 6Z" fill="var(--pe-relleno, none)"/><path d="M12 6v13.5"/><path d="M16 4h3v7l-1.5-1.2L16 11Z" fill="var(--pe-luz, currentColor)" stroke="none"/></symbol>
   <symbol id="i-flujos" viewBox="0 0 24 24"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/><path d="M3 7h2m14 10h2" stroke-width="3" stroke="var(--pe-luz, currentColor)"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-sumar" viewBox="0 0 24 24"><path d="M4.5 12h15M12 4.5v15" stroke-width="2.9"/></symbol>
   <symbol id="i-traslado" viewBox="0 0 24 24"><path d="M4 8h14m-4-4 4 4-4 4M20 16H6m4-4-4 4 4 4"/></symbol>
   <symbol id="i-externo" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
@@ -370,6 +371,7 @@
   <div class="caida" id="caida" role="status" hidden data-p="resumen">
     <p id="caida-txt"></p>
     <button type="button" class="enlace" id="caida-ocultar">Ocultar hoy</button>
+    <p id="caida-ejemplo" hidden></p>
   </div>
 
   <aside id="vueltas" aria-labelledby="vu-cambios" data-p="resumen" hidden>
@@ -1344,7 +1346,7 @@
     <i class="hoja-asa" id="hoja-asa" aria-hidden="true"></i>
     <div class="hoja-cab">
       <h2 id="hoja-t">Anotar compra</h2>
-      <button type="button" class="cerrar" data-cerrar>Cerrar</button>
+      <button type="button" class="cerrar cierre-libro" data-cerrar id="hoja-cerrar"><span class="sr">Cerrar</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button>
     </div>
     <div class="h-borrador" id="h-borrador" hidden>
       <span id="h-recuperado">Borrador recuperado.</span>
@@ -1519,7 +1521,7 @@
   <div class="dc-cab" id="dc-cab">
     <h2 id="dc-t">Tu cuenta</h2>
     <button type="button" class="dc-volver" data-cuenta="volver" id="dc-volver" hidden><span aria-hidden="true">‹ </span><span class="sr">Volver a </span>Tu cuenta</button>
-    <button type="button" class="cerrar" data-cuenta="cerrar" id="dc-cerrar">Cerrar</button>
+    <button type="button" class="cerrar cierre-libro" data-cuenta="cerrar" id="dc-cerrar"><span class="sr">Cerrar</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button>
   </div>
   <div class="dc-menu" id="dc-menu">
     <p class="dc-quien" id="dc-quien"></p>
@@ -1558,14 +1560,14 @@
       </div>
       <div class="dc-sec" id="dc-sec-disp">
         <h3 class="dc-grupo" id="dc-g-disp">Este dispositivo</h3>
-        <button type="button" data-cuenta="avisos" id="dc-avisos-btn"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-campana"/></svg> Avisos en este dispositivo</button>
+        <button type="button" data-cuenta="avisos" id="dc-avisos-btn"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-campana"/></svg> Avisos<span class="sr"> en este dispositivo</span></button>
         <button type="button" data-cuenta="tema" id="dc-tema">Tema: automático</button>
         <button type="button" data-cuenta="letra" id="dc-letra">Tamaño de letra: normal</button>
         <button type="button" data-cuenta="efectos" id="dc-efectos">Efectos: automático</button>
         <button type="button" data-cuenta="pestanas" id="dc-pestanas">Pantalla: por pestañas</button>
         <button type="button" data-cuenta="atajos" id="dc-atajos">Atajos de teclado: activados</button>
         <details class="dc-mas" id="dc-mas">
-          <summary id="dc-mas-t">Más ajustes de este aparato <small aria-hidden="true">9</small></summary>
+          <summary id="dc-mas-t">Más ajustes<span class="sr"> de este aparato</span> <small aria-hidden="true">9</small></summary>
           <div class="dc-mas-lista">
             <button type="button" data-cuenta="contraste" id="dc-contraste">Contraste: automático</button>
             <button type="button" data-cuenta="ganancia" id="dc-ganancia">Colores de ganancia: neutros</button>
@@ -2285,7 +2287,7 @@
 </dialog>
 
 <dialog id="d-grabado" aria-labelledby="gb-t">
-  <div class="gb-cab"><h2 id="gb-t"></h2><button type="button" id="gb-cerrar" class="enlace" autofocus>Cerrar</button></div>
+  <div class="gb-cab"><h2 id="gb-t"></h2><button type="button" id="gb-cerrar" class="enlace cierre-libro" autofocus><span class="sr">Cerrar</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button></div>
   <div id="gb-vista" role="region" aria-label="Vista previa" tabindex="0"></div>
   <div class="gb-acciones">
     <p id="gb-nota" role="status"></p>
@@ -2295,7 +2297,7 @@
 <dialog id="d-bosques" aria-labelledby="db-t">
   <div class="db-cab">
     <h2 id="db-t">Dos años en el valle</h2>
-    <button class="enlace" type="button" id="db-cerrar" autofocus>Cerrar</button>
+    <button class="enlace cierre-libro" type="button" id="db-cerrar" autofocus><span class="sr">Cerrar</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button>
   </div>
   <div class="db-dentro">
     <div id="db-opciones">
@@ -2735,7 +2737,7 @@
     <div class="rangos" id="dg-rangos" role="group" aria-label="Rango del gráfico">
       <button type="button" data-r="30">1M</button><button type="button" data-r="182">6M</button><button type="button" data-r="365">1A</button><button type="button" data-r="0">Todo</button>
     </div>
-    <button type="button" class="dg-cerrar" id="dg-cerrar">Cerrar</button>
+    <button type="button" class="dg-cerrar cierre-libro" id="dg-cerrar"><span class="sr">Cerrar</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button>
   </div>
   <p class="lectura" id="dg-lectura"></p>
   <p class="sr" id="dg-sr" aria-live="polite"></p>
@@ -2754,7 +2756,7 @@
 <dialog id="d-pelicula" class="d-pelicula" aria-labelledby="pe-t" aria-describedby="pe-cap">
   <div class="pe-escena" id="pe-escena">
     <div class="montana pe-montana" id="pe-montana" aria-hidden="true"></div>
-    <div class="pe-cab"><h2 id="pe-t">La película del ascenso</h2><button type="button" class="pe-cerrar" id="pe-cerrar">Cerrar</button></div>
+    <div class="pe-cab"><h2 id="pe-t">La película del ascenso</h2><button type="button" class="pe-cerrar cierre-libro" id="pe-cerrar"><span class="sr">Cerrar</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button></div>
     <div class="pe-cap" id="pe-cap">
       <p class="pe-k" id="pe-fecha"></p>
       <p class="pe-v"><span class="pe-cifra" id="pe-sats"></span> <em>sats</em></p>
@@ -2773,7 +2775,7 @@
 </dialog>
 
 <dialog id="d-recuerdo" aria-labelledby="dr-t">
-  <div class="dt-cab"><h2 id="dr-t">A orillas del lago</h2><button type="button" class="cerrar" id="dr-cerrar">Cerrar</button></div>
+  <div class="dt-cab"><h2 id="dr-t">A orillas del lago</h2><button type="button" class="cerrar cierre-libro" id="dr-cerrar"><span class="sr">Cerrar</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button></div>
   <label for="dr-dia" class="sr">Día de la Línea</label>
   <select id="dr-dia"></select>
   <div id="dr-arte"></div>
@@ -2790,12 +2792,12 @@
   <div class="dp-barra">
     <h2 id="dp-t">Partitura</h2>
     <span id="dp-pagina"></span>
-    <button type="button" id="dp-cerrar" class="cerrar">Cerrar</button>
+    <button type="button" id="dp-cerrar" class="cerrar cierre-libro"><span class="sr">Cerrar</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button>
   </div>
 </dialog>
 <!-- La lista como tabla (solo en pantallas anchas): los mismos movimientos, con los filtros y el orden de ahora. -->
 <dialog id="d-tabla" class="d-tabla" aria-labelledby="dt-t" aria-describedby="dt-nota">
-  <div class="dt-cab"><h2 id="dt-t" data-libro="Movimientos">Tus movimientos</h2><button type="button" class="cerrar" id="dt-cerrar">Cerrar</button></div>
+  <div class="dt-cab"><h2 id="dt-t" data-libro="Movimientos">Tus movimientos</h2><button type="button" class="cerrar cierre-libro" id="dt-cerrar"><span class="sr">Cerrar</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button></div>
   <p class="dt-nota" id="dt-nota"></p>
   <div class="dt-caja"><table class="dt" id="dt"></table></div>
 </dialog>

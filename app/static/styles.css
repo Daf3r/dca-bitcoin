@@ -12881,3 +12881,30 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { di
   :where(#vueltas):not([hidden]) { grid-template-columns:minmax(0,1fr) auto; }
   #vueltas > svg { display:none; }
 }
+
+/* El mismo cierre en las hojas de la cuenta, los gráficos y la historia.
+   El texto sigue disponible al navegar con teclado o lector de pantalla. */
+html :is(dialog, .hoja-panel) button.cierre-libro {
+  display:inline-grid; place-items:center; flex:none;
+  min-width:var(--toque); width:var(--toque); height:var(--toque); padding:0;
+  border:1px solid var(--s3); border-radius:50%; box-shadow:none;
+  color:var(--txt); background:transparent; text-decoration:none;
+}
+button.cierre-libro svg {
+  width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.9;
+  stroke-linecap:round; stroke-linejoin:round; pointer-events:none;
+}
+@media (hover:hover) {
+  html :is(dialog, .hoja-panel) button.cierre-libro:hover { background:var(--s2); border-color:var(--txt2); }
+}
+#caida:not([hidden]) {
+  display:grid; grid-template-columns:minmax(0,1fr) auto;
+  gap:0 14px; align-items:center; padding:10px 16px;
+}
+#caida-txt { color:var(--txt); font-weight:650; text-wrap:pretty; }
+#caida #caida-ocultar { margin:0; }
+#caida-ejemplo { grid-column:1/-1; text-wrap:pretty; }
+@media (max-width:369px) {
+  #caida:not([hidden]) { padding:10px 12px; column-gap:8px; }
+  html[data-letra] #caida #caida-ocultar { max-width:5.5em; white-space:normal; }
+}
