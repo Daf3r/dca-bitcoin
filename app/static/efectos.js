@@ -30,8 +30,9 @@
   // `data-boton`: en este dispositivo flota el botón «Anotar» (la última cuenta que entró aquí era la de quien anota; lo guarda
   // cuenta.js en `libro.rol`). Es solo una pista para el alto de la escena; quién puede escribir lo decide siempre el servidor.
   try {
-    if (localStorage.getItem('libro.pestanas') === 'todo') raiz.removeAttribute('data-pestanas');
-    const rol = localStorage.getItem('libro.rol');
+    const visita = raiz.hasAttribute('data-visita');
+    if (!visita && localStorage.getItem('libro.pestanas') === 'todo') raiz.removeAttribute('data-pestanas');
+    const rol = visita ? null : localStorage.getItem('libro.rol');
     if (rol === 'admin') raiz.setAttribute('data-boton', '');
     // `data-lector`: aquí entró por última vez alguien que solo mira; la página le habla «del libro» desde el primer pintado.
     if (rol === 'lector') raiz.setAttribute('data-lector', '');

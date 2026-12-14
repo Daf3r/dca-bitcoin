@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es" data-visita>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0a1322" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbe8cc" media="(prefers-color-scheme: light)">
+<script src="/tema.js"></script>
+<script src="/accesibilidad.js"></script>
+<script src="/efectos.js"></script>
+<script src="/cielo.js"></script>
+<meta name="robots" content="noindex,nofollow">
+<title>Una visita al valle</title>
+<link rel="icon" href="/icon.svg">
+<link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="modulepreload" href="/postal-valle.js">
+<link rel="modulepreload" href="/arte-osos-poses.js">
+<link rel="modulepreload" href="/arte-osos.js">
+<script type="module" src="/visita.js"></script>
+</head>
+<body class="pag-visita">
+<main id="vv-portada" aria-labelledby="vv-titulo">
+  <div class="vv-carta">
+    <div id="vv-arte" aria-hidden="true"></div>
+    <div class="vv-mensaje">
+      <svg aria-hidden="true" width="50" height="16" viewBox="0 0 50 16" fill="currentColor">
+        <path d="M0 9h14v1H0zm36 0h14v1H36zM15 14l6-10 2.8 4L28 1l7 13H15zm9-3 4-1 4 1-4-7z" fill-rule="evenodd"/>
+      </svg>
+      <div role="status" aria-atomic="true">
+        <h1 id="vv-titulo" tabindex="-1">Una visita al valle</h1>
+        <p id="vv-texto">Comprobando la invitación…</p>
+      </div>
+      <button id="vv-accion" type="button" hidden></button>
+      <noscript>Activa JavaScript en tu navegador para ver el paisaje.</noscript>
+    </div>
+  </div>
+</main>
+<main class="escena" id="vv-escena" hidden aria-label="El valle">
+  <div class="montana" id="montana" aria-hidden="true"></div>
+  <svg id="m-laguna" aria-hidden="true" focusable="false"></svg>
+  <span id="m-fauna" aria-hidden="true" hidden></span>
+  <h1 class="sr">Visita al valle</h1>
+  <div id="am-reloj">
+    <time><b id="am-hora"></b> <small id="am-ap"></small></time>
+    <span id="am-fecha"></span>
+  </div>
+  <nav id="am-mando" aria-label="Controles del paisaje">
+    <button id="am-luz" type="button" title="Cambiar la luz del paisaje">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2"/></svg>
+      <span class="sr">Cambiar la luz del paisaje. </span><span id="am-franja" aria-live="polite">Ahora</span>
+    </button>
+    <button id="am-sonido" type="button" aria-label="Sonidos del valle" aria-pressed="false" title="Sonidos del valle">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="am-no" d="M16 10l5 5M21 10l-5 5"/><path class="am-si" d="M16 9Q19 12 16 15M19 6Q24 12 19 18"/></svg>
+    </button>
+    <button id="am-hora-btn" type="button" aria-label="Mostrar el reloj" title="Reloj" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
+    </button>
+    <button id="am-pantalla" type="button" aria-label="Pantalla completa" title="Pantalla completa" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg>
+    </button>
+    <button id="am-salir" type="button" aria-label="Salir de la visita">Salir</button>
+  </nav>
+  <div id="am-prado" class="tr-refugio" aria-hidden="true"></div>
+  <div id="am-juegos" role="group" aria-label="Explorar el valle"></div>
+  <p id="am-aviso" role="status"></p>
+</main>
+</body>
+</html>

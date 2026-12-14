@@ -450,6 +450,26 @@ def _m_recibos_retiro(conn: sqlite3.Connection) -> None:
         gasto_id INTEGER NOT NULL UNIQUE REFERENCES compras(id))""")
 
 
+def _m_pases_valle(conn: sqlite3.Connection) -> None:
+    # La dirección de la visita solo contiene una clave aleatoria. La
+    # referencia de gestión es otra, independiente de la que recibe la visita.
+    conn.execute("""CREATE TABLE IF NOT EXISTS pases_valle (
+        usuario_id INTEGER PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+        referencia TEXT NOT NULL UNIQUE,
+        huella TEXT NOT NULL UNIQUE,
+        creado INTEGER NOT NULL,
+        caduca INTEGER NOT NULL CHECK (caduca > creado)
+    )""")
+    # También cubre los cambios de clave y de estado hechos desde usuarios.py.
+    # Reactivar una cuenta no resucita el enlace que tenía.
+    conn.execute("""CREATE TRIGGER IF NOT EXISTS invalidar_pase_valle
+        AFTER UPDATE OF activo, rol, hash ON usuarios
+        WHEN NEW.activo = 0 OR NEW.rol <> 'admin' OR NEW.hash <> OLD.hash
+        BEGIN
+            DELETE FROM pases_valle WHERE usuario_id = OLD.id;
+        END""")
+
+
 MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]], ...] = (
     (1, "tablas base (compras, precios, traslados, cuentas, avisos)", _m_tablas_base),
     (2, "columnas de compras (sats, anulación, txid, tipo, nota, extra) e índice de TXID", _m_columnas_compras),
@@ -477,6 +497,7 @@ MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]]
     (24, "envios (recuperar una anotación tras una desconexión)", _m_envios),
     (25, "consultas_envio (confirmación de un alta sin repetirla)", _m_consultas_envio),
     (26, "recibos_retiro (retiro y gasto en una transacción)", _m_recibos_retiro),
+    (27, "pases_valle (invitaciones temporales al paisaje)", _m_pases_valle),
 )
 VERSION_ESQUEMA = MIGRACIONES_ESQUEMA[-1][0]
 
@@ -1342,6 +1363,8 @@ def exigir_sesion() -> Any:
     ruta = request.path
     if ruta in PUBLICAS or (request.method in ("GET", "HEAD") and RECURSO_PUBLICO.fullmatch(ruta)):
         return None
+    if request.method in ("GET", "HEAD") and ruta in ("/visita", "/api/valle/visita"):
+        return None  # solo la portada y la validación del pase. /ambiente conserva su sesión
     if request.method in ("GET", "HEAD") and ruta.startswith("/api/token/"):
         return None  # el enlace de solo lectura se autentica con su propio token (ver `leer_con_token`), no con la cookie
     api = ruta.startswith("/api/")
@@ -1472,6 +1495,14 @@ def pantalla_login() -> Any:
     if auth.sesion(db(), request.cookies.get(COOKIE)):
         return redirect("/")
     return _servir_versionado("login.html", "text/html", _REF_HTML, "no-store")
+
+
+@app.get("/visita")
+def visita_valle() -> Any:
+    """Portada del paisaje sin sesión. La dirección solicitada nunca necesita la clave."""
+    resp = _servir_versionado("visita.html", "text/html", _REF_HTML, "no-store")
+    resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return resp
 
 
 @app.get("/ambiente")
@@ -1607,6 +1638,80 @@ def familia_valle() -> dict[str, Any]:
 def bandeja_avisos() -> Response:
     """(Campamento 69) Los últimos avisos enviados a quien pregunta (también un lector): solo los suyos, del más nuevo al más viejo."""
     return jsonify({"avisos": push.bandeja(db(), g.usuario["id"])})
+
+
+# 264 · El pase del valle no inicia sesión. Solo se usa en una ruta
+# pública de lectura que responde cuánto tiempo de paisaje le queda.
+VIDA_VISITA = 24 * 3600
+
+
+def _ahora_visita() -> int:
+    return int(time.time())
+
+
+def _huella_visita(pase: str) -> str:
+    return hashlib.sha256(("valle:" + pase).encode("ascii")).hexdigest()
+
+
+@app.get("/api/valle/invitacion")
+def invitacion_valle() -> Any:
+    if g.usuario["rol"] != "admin":
+        return jsonify(error="Solo quien administra puede compartir el valle."), 403
+    ahora = _ahora_visita()
+    f = db().execute("SELECT referencia, caduca FROM pases_valle WHERE usuario_id = ? AND caduca > ?",
+                     (g.usuario["id"], ahora)).fetchone()
+    activa = {"id": f["referencia"], "caduca": f["caduca"]} if f else None
+    return jsonify(ahora=ahora, activa=activa)
+
+
+@app.post("/api/valle/invitacion")
+def crear_invitacion_valle() -> Any:
+    # El permiso de escritura y el origen ya se verificaron en before_request.
+    conn = db()
+    uid = g.usuario["id"]
+    ahora = _ahora_visita()
+    caduca = ahora + VIDA_VISITA
+    pase = secrets.token_urlsafe(32)
+    referencia = secrets.token_hex(16)
+    # La condición se aplica dentro de la escritura. No hay intervalo entre
+    # leer y crear en el que dos pestañas puedan llevarse dos claves distintas.
+    with conn:
+        cur = conn.execute("""INSERT INTO pases_valle(usuario_id, referencia, huella, creado, caduca)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(usuario_id) DO UPDATE SET referencia=excluded.referencia, huella=excluded.huella,
+                creado=excluded.creado, caduca=excluded.caduca
+            WHERE pases_valle.caduca <= excluded.creado""",
+                           (uid, referencia, _huella_visita(pase), ahora, caduca))
+        if not cur.rowcount:
+            return jsonify(error="Ya hay una invitación activa. Anúlala antes de crear otra."), 409
+        auth.auditar(conn, quien(), "valle_invitado", "usuario", uid, None, {"caduca": caduca}, auth.ip_resumida(ip_real()))
+    return jsonify(ahora=ahora, activa={"id": referencia, "caduca": caduca}, pase=pase), 201
+
+
+@app.delete("/api/valle/invitacion/<referencia>")
+def anular_invitacion_valle(referencia: str) -> Any:
+    uid = g.usuario["id"]
+    conn = db()
+    with conn:
+        cur = conn.execute("DELETE FROM pases_valle WHERE usuario_id = ? AND referencia = ?", (uid, referencia))
+        if not cur.rowcount:
+            return jsonify(error="Esa invitación ya no está activa."), 404
+        auth.auditar(conn, quien(), "valle_anulado", "usuario", uid, ip=auth.ip_resumida(ip_real()))
+    return jsonify(ok=True)
+
+
+@app.get("/api/valle/visita")
+def comprobar_visita_valle() -> Any:
+    """Nunca recibe la clave en la ruta. Ignora por completo las sesiones."""
+    pase = request.headers.get("X-Visita", "")
+    if re.fullmatch(r"[a-zA-Z0-9_-]{43}", pase):
+        ahora = _ahora_visita()
+        fila = db().execute("""SELECT p.caduca FROM pases_valle p JOIN usuarios u ON p.usuario_id = u.id
+            WHERE p.huella = ? AND p.creado <= ? AND p.caduca > ? AND u.activo = 1 AND u.rol = 'admin'""",
+                            (_huella_visita(pase), ahora, ahora)).fetchone()
+        if fila:
+            return jsonify(segundos=fila["caduca"] - ahora)
+    return jsonify(error="La invitación no está disponible."), 404
 
 
 @app.get("/api/sesiones")

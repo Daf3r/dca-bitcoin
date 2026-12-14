@@ -70,6 +70,15 @@ async function anual(p){
 }
 
 async function precios(p){
+  // El primer sondeo puede devolver cierres parciales. Esperar al último
+  // evita que su respuesta sustituya la serie de 18 días a mitad de la prueba.
+  const estado=await p.evaluateHandle(async()=>{
+    const {S}=await import(document.querySelector('link[href^="/estado.js"]').href);
+    return S;
+  });
+  try{
+    await p.waitForFunction(s=>s.histEstado==='ok' && !s.histPendiente && !s.histError,estado,{timeout:40000});
+  }finally{await estado.dispose()}
   const fecha=await p.evaluate(()=>new Date().toISOString().slice(0,10));
   const desde=Date.parse(fecha)-18*864e5;
   const historico=Array.from({length:18},(_,i)=>[new Date(desde+i*864e5).toISOString().slice(0,10),50000])

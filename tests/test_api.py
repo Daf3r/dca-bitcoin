@@ -771,7 +771,7 @@ with sqlite3.connect(":memory:") as copia, server.connect() as original:
     copia.execute("DROP TABLE consultas_envio")
     copia.execute("DELETE FROM esquema WHERE version >= 25")
     copia.commit()
-    check(server.migrar(copia) == [25, 26], "migran solo la consulta y el recibo de retiro desde la versión 24")
+    check(server.migrar(copia) == [25, 26, 27], "desde la versión 24 migran consulta, recibo de retiro y pases del valle")
     check(server.migrar(copia) == [], "las migraciones de recibos son idempotentes")
     check(not copia.execute("SELECT * FROM consultas_envio").fetchall() and not copia.execute("SELECT * FROM recibos_retiro").fetchall(),
           "la actualización no fabrica recibos para envíos anteriores")
@@ -2402,10 +2402,11 @@ def _grafo_js(raiz):
 check(anon.get("/ambiente").status_code == 302, "la pantalla de visitas respeta la sesión")
 _amb = adm.get("/ambiente")
 check(_amb.status_code == 200 and "no-store" in _amb.headers["Cache-Control"], "el paisaje se sirve con sesión y sin caché")
-check(not set(_grafo_js("ambiente.js")).intersection({"app.js", "estado.js", "cuenta.js", "tv.js", "datos.js"}),
-      "la pantalla de visitas no importa el libro")
-for _pag, _raiz in (("/", "app.js"), ("/login", "login.js"), ("/ambiente", "ambiente.js")):
-    _cl = anon if _pag == "/login" else adm
+for _pantalla in ("ambiente.js", "visita.js"):
+    check(not set(_grafo_js(_pantalla)).intersection({"app.js", "estado.js", "cuenta.js", "tv.js", "datos.js"}),
+          f"{_pantalla} no importa el libro")
+for _pag, _raiz in (("/", "app.js"), ("/login", "login.js"), ("/ambiente", "ambiente.js"), ("/visita", "visita.js")):
+    _cl = anon if _pag in ("/login", "/visita") else adm
     _html = _cl.get(_pag).get_data(as_text=True)
     _pre = _re2.findall(r'<link rel="modulepreload" href="/([\w-]+\.js)\?v=[0-9a-f]+">', _html)
     check(sorted(_pre) == sorted(m for m in _grafo_js(_raiz) if m != _raiz), f"{_pag}: modulepreload de todos los módulos con su versión ({len(_pre)})")

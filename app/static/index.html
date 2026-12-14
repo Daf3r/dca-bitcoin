@@ -113,6 +113,8 @@
 <link rel="modulepreload" href="/cambios.js">
 <link rel="modulepreload" href="/sesiones.js">
 <link rel="modulepreload" href="/enlaces.js">
+<link rel="modulepreload" href="/invitar.js">
+<link rel="modulepreload" href="/postal-valle.js">
 <link rel="modulepreload" href="/wallets.js">
 <link rel="modulepreload" href="/sistema.js">
 <link rel="modulepreload" href="/historia.js">
@@ -1445,7 +1447,8 @@
         <h3 class="dc-grupo" id="dc-g-libro">El libro</h3>
         <button type="button" data-cuenta="historia" id="dc-historia-btn" data-libro="Historia y medallas del libro">Tu historia y medallas</button>
         <button type="button" data-cuenta="retomar" id="dc-retomar" hidden>Volver al álbum de <span></span></button>
-        <button type="button" data-cuenta="pueblo" id="dc-pueblo" aria-haspopup="dialog">El pueblo y mi casa</button>
+        <button type="button" data-cuenta="pueblo" id="dc-pueblo" aria-haspopup="dialog">Pueblo y casa</button>
+        <button type="button" data-cuenta="invitar" id="dc-invitar-btn" hidden>Compartir el valle</button>
         <button type="button" data-cuenta="montana" id="dc-montana" hidden>Nombre de la montaña: sin nombre</button>
         <button type="button" data-cuenta="cumple" id="dc-cumple">Mi cumpleaños</button>
         <button type="button" data-cuenta="novedades" id="dc-novedades">Qué hay de nuevo</button>
@@ -1563,6 +1566,43 @@
         <button type="submit" class="secundario" id="dd-wallet-crear">Crear wallet</button>
       </form>
     </div>
+  </div>
+  <div class="dc-invitar" id="dc-invitar" hidden>
+    <h2>Compartir el valle</h2>
+    <div id="pv-postal" aria-hidden="true"></div>
+    <p class="pv-privacidad"><strong>Solo el paisaje animado.</strong> Sin nombres, saldo ni movimientos.</p>
+    <div id="pv-libre" hidden>
+      <p>Quien tenga el enlace podrá entrar sin cuenta y reenviarlo. Puedes anularlo cuando quieras.</p>
+      <button type="button" class="pv-principal" id="pv-crear">Crear enlace de 24 h</button>
+    </div>
+    <div id="pv-activa" hidden>
+      <p class="pv-vigencia"><span>Invitación activa</span><time id="pv-hasta"></time></p>
+      <div id="pv-acciones">
+        <div id="pv-entrega" hidden>
+          <p>Copia el enlace antes de salir. Solo se muestra esta vez.</p>
+          <div class="pv-botones">
+            <button type="button" class="pv-principal" id="pv-copiar">
+              <svg class="ico" aria-hidden="true"><use href="#i-copiar"/></svg> Copiar enlace
+            </button>
+            <button type="button" id="pv-enviar" hidden>Compartir…</button>
+          </div>
+          <label id="pv-manual" hidden>Enlace para copiar
+            <input id="pv-url" type="text" readonly autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+        <p id="pv-perdido" hidden>Para generar otro enlace, anula primero el anterior.</p>
+        <button type="button" class="enlace" id="pv-anular" aria-controls="pv-pregunta">Anular enlace</button>
+      </div>
+      <div id="pv-pregunta" role="group" aria-labelledby="pv-fin" hidden>
+        <p id="pv-fin">¿Anular el enlace? Todas las visitas se cerrarán en un minuto como máximo.</p>
+        <div class="pv-botones">
+          <button type="button" id="pv-cancelar">Cancelar</button>
+          <button type="button" id="pv-confirmar">Sí, anular</button>
+        </div>
+      </div>
+    </div>
+    <p id="pv-estado" role="status"></p>
+    <button type="button" id="pv-revisar" hidden>Comprobar el enlace</button>
   </div>
   <div class="dc-enlaces" id="dc-enlaces" hidden>
     <h2>Enlace para tu hoja de cálculo</h2>

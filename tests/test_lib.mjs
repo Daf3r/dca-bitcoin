@@ -4500,6 +4500,20 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   eventos.notificationclick({ notification: { data: aviso.data, close() {} }, waitUntil: (p) => { espera = p; } });
   await espera;
   eq(frente, 'cubierta', '86 · el aviso vuelve al libro cubierto');
+  ventanas.pop();
+  ventanas.push({ url:'https://libro.test/visita#pase-de-prueba',focus:()=>{frente='paisaje';} });
+  await enviar();
+  eq([aviso.titulo,aviso.body,aviso.silent,aviso.actions,aviso.data.url],['Libro DCA',undefined,true,undefined,'/visita'],'266 · con el paisaje en primer plano se ocultan las compras y la clave');
+  const pulsar=async()=>{
+    eventos.notificationclick({ action:'anotar',notification:{data:aviso.data,close(){}},waitUntil:p=>{espera=p;} });
+    await espera;
+  };
+  await pulsar();
+  eq(frente,'paisaje','266 · ni una acción pendiente lleva de la invitación al libro');
+  ventanas.pop();
+  self.clients.openWindow=(url)=>{frente=url;};
+  await pulsar();
+  eq(frente,'/visita','266 · con la visita cerrada solo se abre la portada sin invitación');
 }
 
 console.log(`OK ${n} comprobaciones`);

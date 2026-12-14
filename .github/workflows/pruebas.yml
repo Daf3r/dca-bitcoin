@@ -42,6 +42,8 @@ jobs:
         run: coverage run --source=app tests/test_api.py
       - name: Reintentos tras una escritura sin respuesta
         run: python tests/test_envios.py
+      - name: Invitaciones temporales al paisaje
+        run: python tests/test_visitas_valle.py
       - name: Cobertura de las pruebas de API
         run: |
           {
@@ -148,6 +150,9 @@ jobs:
           node tests/quinta_sala.mjs
           node tests/quinta_recuerdo.mjs
           node tests/quinta_energia.mjs
+      - name: Visita desde otro aparato · Solo el paisaje
+        if: matrix.parte == '1/3'
+        run: node tests/visitas_valle.mjs
       - name: Quinta expedición · Atril y reproducción
         if: matrix.parte == '2/3'
         run: node tests/quinta_pauta.mjs

@@ -5181,7 +5181,7 @@ try {
         });
         const m = await menu();
         eq(m.map((g) => g.grupo), ['El libro', 'Este dispositivo', 'Administrar'], '20·cuenta: tres grupos, en orden');
-        eq(m[0].items, ['historia', 'pueblo', 'montana', 'cumple', 'novedades'], '20·cuenta: «El libro» reúne historia, pueblo, nombre de la montaña, cumpleaños y novedades');
+        eq(m[0].items, ['historia', 'pueblo', 'invitar', 'montana', 'cumple', 'novedades'], '20·cuenta: «El libro» reúne historia, pueblo, invitaciones, nombre de la montaña, cumpleaños y novedades');
         ok(m[1].items[0] === 'avisos' && ['tema', 'letra', 'contraste', 'ganancia', 'efectos', 'madrugada', 'pestanas', 'tv', 'titulo', 'sonido'].every((x) => m[1].items.includes(x)), `20·cuenta: «Este dispositivo» (${m[1].items.join(', ')})`);
         eq(m[2].items, ['clave', 'sesiones', 'historial', 'datos', 'enlaces', 'sistema', 'salir', 'salir-todas'], '20·cuenta: «Administrar» y, al final, salir («Cerrar» va arriba desde el campamento 62)');
         ok(await a.p.locator('#dc-menu [data-previa]').count() === 0, '20·cuenta: la vista previa ya no está en el menú');
