@@ -72,6 +72,18 @@ assert.equal(referencia({...extra,fecha:'2026-12-04'},historico,precio,hoy),null
 assert.equal(referencia({...extra,tipo:'venta'},historico,precio,hoy),null);
 assert.equal(referencia({...extra,fecha:hoy},historico,null,hoy),null);
 assert.equal(referencia({...extra,monto:.01},[['2026-12-01',.25]],null,hoy).estimados,4000000);
+// El monto guardado tiene ocho decimales. Redondear antes del cotejo
+// inventaría una diferencia incluso con idéntica cotización.
+for(const [sats,monto,cierreDia] of [[77320,48.325,62500],[1,.000625,62500],[1,1e-8,1],[1e8,999999999.99,999999999.99],[1e8,52000.125,52000.125]]){
+  const r=referencia({...extra,sats,monto},[[extra.fecha,cierreDia]],null,hoy);
+  assert.deepEqual(r,{estimados:sats,diferencia:0,precio:cierreDia,actual:false});
+}
+const partes=[1,2].map(id=>({id,fecha:datos.desde,monto:.625,sats:1000,extra:true}));
+const preciso=cierre({...datos,items:resumen(partes,62500,hoy).items,traslados:[],precio:62500});
+assert.deepEqual([preciso.aportes,preciso.extras,preciso.final,preciso.mercado],[125,125,125,0]);
+const salidasFinas=partes.map(p=>({...p,id:2+p.id,fecha:hoy,tipo:'venta'}));
+const gastado=cierre({...datos,items:resumen([...partes,...salidasFinas],62500,hoy).items,traslados:[],precio:62500});
+assert.deepEqual([gastado.aportes,gastado.salidas,gastado.final,gastado.mercado],[125,125,0,0]);
 for(const [dato,delta] of [['0',-123400],['123,400',0],['123 400',0],['123401',1]])assert.equal(cuadrar(123400,dato),delta);
 for(const texto of ['','123,4','2.99','-21','3x','2e3','  ','2100000000000001','correo@ejemplo.net'])assert.equal(cuadrar(12,texto),null);
 assert.equal(cuadrar(-2,'3'),5);
