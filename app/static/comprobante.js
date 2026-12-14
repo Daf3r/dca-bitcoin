@@ -1,4 +1,4 @@
-import { comprobante, entero, fechaEscrita, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoMinado, textoPiedritas, textoTramo, usd, usd0, usdSigno } from './lib.js';
+import { comisionesDeRed, comprobante, entero, fechaEscrita, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoMinado, textoPiedritas, textoTramo, usd, usd0, usdSigno } from './lib.js';
 import { billete } from './arte-editorial.js';
 import { apacheta } from './arte.js';
 import { selloSemana } from './arte-sellos.js';
@@ -13,7 +13,7 @@ import { datoDeTx, estadoDeTx, seguirTx } from './lista.js';
 // semana, nota, TXID y piedritas); no calcula nada nuevo ni recomienda nada. Editar (o anular un traslado) queda a un toque más,
 // dentro del comprobante. Todo lo que escribió una persona (nota, etiquetas, nombre de la wallet) entra con `textContent`.
 const dlg = $('d-comp');
-let abierto = null; // { clave } del movimiento a la vista
+let abierto = null; // { clave, origen, inicial } del movimiento a la vista
 
 const nodo = (etiqueta, clase, texto) => {
   const el = document.createElement(etiqueta);
@@ -102,10 +102,10 @@ function pintarAltitud(c) {
     : textoTramo(c.p, c.q, meta(c.meta));
 }
 
-function pintarCompra(c) {
+function pintarCompra(c,comision) {
   const venta = c.tipo === 'venta';
   const libro = vozLibro();
-  $('cp-t').textContent = venta ? `Venta o gasto n.º ${c.numero}` : `Compra n.º ${c.numero}`;
+  $('cp-t').textContent = comision ? 'Comisión de red' : venta ? `Venta o gasto n.º ${c.numero}` : `Compra n.º ${c.numero}`;
   $('cp-fecha').textContent = fechaEscrita(c.fecha, ''); // sin «hoy» con que comparar: siempre con su año
   const sats = $('cp-sats');
   sats.textContent = '';
@@ -113,18 +113,18 @@ function pintarCompra(c) {
   $('cp-extra').hidden = !c.extra;
   const dl = $('cp-datos');
   dl.textContent = '';
-  fila(dl, venta ? (libro ? 'Se recibió' : 'Recibiste') : libro ? 'Se pagó' : 'Pagaste', usd(c.monto));
+  fila(dl, comision ? 'Valor de la comisión' : venta ? (libro ? 'Se recibió' : 'Recibiste') : libro ? 'Se pagó' : 'Pagaste', usd(c.monto));
   // El precio con que quedó guardado (dólares ÷ sats): el que se escribió o el estimado con el del día. No se guarda cuál fue, así que el
   // renglón no dice «ese día» (sonaba al precio de mercado) sino de qué movimiento es.
-  fila(dl, venta ? 'Precio de BTC en la venta' : 'Precio de BTC en la compra', usd0(c.precio));
+  fila(dl, comision ? 'Precio de BTC al trasladar' : venta ? 'Precio de BTC en la venta' : 'Precio de BTC en la compra', usd0(c.precio));
   // Método de compra: dónde quedaron los sats al comprar (lo que pasó después lo dicen los traslados); en una venta o gasto (23), de dónde
   // salieron. La comisión de un traslado entre wallets sale de su wallet por el traslado: no lleva este renglón.
   const enW = c.destino === 'billetera' ? `«${nombreWallet(S.wallets, c.wallet_id ?? 0)}»` : '';
   if (!venta) fila(dl, 'Dónde quedó', enW ? `En ${enW}` : 'En Quantfury (el exchange)');
-  else if (!(S.traslados ?? []).some((t) => t.comision_id === c.id && !t.anulada_ts)) fila(dl, 'De dónde salió', enW ? `De ${enW}` : 'De Quantfury (el exchange)');
+  else if (!comision) fila(dl, 'De dónde salió', enW ? `De ${enW}` : 'De Quantfury (el exchange)');
   fila(dl, 'Altitud antes', `${entero(c.antes)} sats`);
   fila(dl, 'Altitud después', `${entero(c.despues)} sats`);
-  if (venta && c.realizada != null) fila(dl, 'Ganancia realizada', usdSigno(c.realizada));
+  if (venta && c.realizada != null) fila(dl, comision ? 'Resultado realizado' : 'Ganancia realizada', usdSigno(Math.abs(c.realizada)<.005 ? 0 : c.realizada));
   if (c.hoy) {
     // Tinta neutra con flecha y signo, como en la lista (campamento 17): informa, no alarma.
     const v = nodo('span', 'cp-hoy');
@@ -134,7 +134,7 @@ function pintarCompra(c) {
   }
   pintarAltitud(c);
   const nota = $('cp-nota');
-  nota.hidden = !c.nota;
+  nota.hidden = !c.nota || (comision && c.nota==='Comisión de red');
   nota.textContent = c.nota ? `«${c.nota}»` : '';
   const etq = $('cp-etq');
   etq.hidden = !c.etiquetas.length;
@@ -195,23 +195,47 @@ function pintarTraslado(t) {
   ed.textContent = 'Anular';
 }
 
-/** Abre el comprobante de un movimiento de la lista: `c<id>` (compra o venta) o `t<id>` (traslado). */
-export function abrirComprobante(clave, origen = null) {
-  const id = Number(clave.slice(1));
-  $('cp-aviso').textContent = '';
-  abierto = { clave, origen };
-  if (clave[0] === 't') {
-    const t = S.traslados.find((x) => x.id === id);
-    if (!t) return;
-    $('cp-arte').innerHTML = billete('traslado');
-    pintarTraslado(t);
+// Al pasar del gasto al traslado y de vuelta se sigue en el mismo
+// diálogo. Solo un vínculo explícito y vigente une los comprobantes.
+function relacionado(clave) {
+  const id = Number(clave.slice(1)), traslados = S.traslados ?? [];
+  if (clave[0] === 'c') {
+    const t = comisionesDeRed(traslados).get(id);
+    if (t && R.items.some(c=>c.id===id && c.tipo==='venta')) return `t${t.id}`;
   } else {
-    const c = comprobante(R.items, id, { precio: S.precio });
-    if (!c) return;
-    $('cp-arte').innerHTML = billete(c.tipo);
-    pintarCompra(c);
+    const t = traslados.find(t=>t.id===id);
+    if (t?.comision_id && comisionesDeRed([t]).size && R.items.some(c=>c.id===t.comision_id && c.tipo==='venta')) return `c${t.comision_id}`;
   }
-  dlg.dataset.tipo = clave[0] === 't' ? 'traslado' : 'compra';
+  return null;
+}
+
+$('cp-vinculo').addEventListener('click',()=>{
+  if (!abierto) return;
+  const otra = relacionado(abierto.clave);
+  if (!otra) {
+    $('cp-aviso').textContent = 'El otro movimiento ya no está disponible.';
+    return;
+  }
+  abrirComprobante(otra, abierto.origen, abierto.inicial);
+  $('cp-t').focus({ preventScroll:true });
+});
+
+/** Abre el comprobante de un movimiento de la lista: `c<id>` (compra o venta) o `t<id>` (traslado). */
+export function abrirComprobante(clave, origen = null, inicial = clave) {
+  const id = Number(clave.slice(1));
+  const traslado = clave[0] === 't';
+  const registro = traslado ? S.traslados.find(t => t.id === id) : comprobante(R.items, id, { precio: S.precio });
+  if (!registro) return;
+  soltarTx?.(); soltarTx = null;
+  $('cp-aviso').textContent = '';
+  abierto = { clave, origen, inicial };
+  const vinculo = $('cp-vinculo'), otra = relacionado(clave);
+  vinculo.hidden = !otra;
+  vinculo.textContent = otra ? traslado ? 'Ver comisión de red' : 'Ver traslado entre wallets' : '';
+  $('cp-arte').innerHTML = billete(traslado ? 'traslado' : registro.tipo);
+  if (traslado) pintarTraslado(registro);
+  else pintarCompra(registro,Boolean(otra));
+  dlg.dataset.tipo = traslado ? 'traslado' : 'compra';
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
 }
@@ -221,7 +245,7 @@ function filaDe(clave) {
 }
 dlg.addEventListener('close', () => {
   soltarTx?.(); soltarTx = null;
-  const clave = abierto?.clave, origen = abierto?.origen;
+  const clave = abierto?.inicial, origen = abierto?.origen;
   abierto = null;
   if (clave && !document.querySelector('dialog[open]') && $('hoja').hidden) (origen?.isConnected ? origen : filaDe(clave))?.focus({ preventScroll: true });
 });

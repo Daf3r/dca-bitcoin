@@ -85,6 +85,24 @@ const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
   eq(f.total.texto,'+$1.01','243 · el total usa el cálculo y no la suma de etiquetas redondeadas');
 }
 
+// 244 · El cambio en el saldo lo explican las entradas y salidas,
+// también con filtros. Un traslado y su gasto son dos asientos distintos.
+{
+  const t={id:9,fecha:'2026-03-04',sentido:'entre_wallets',comision:123,comision_id:7,sats:120000};
+  const t2={...t,id:10,comision_id:8,anulada_ts:1763};
+  const enlaces=L69.comisionesDeRed([t,t2,{...t,comision_id:5,sentido:'a_wallet'}]);
+  eq([...enlaces.keys()],[7],'244 · el vínculo exige un traslado entre wallets vigente');
+  const m=Array.from({length:5},(_,i)=>({tipo:'compra',id:i+1,fecha:'2026-03-04',sats:30000,monto:25}));
+  const salida={tipo:'venta',id:6,fecha:t.fecha,sats:1000,monto:1,nota:'Comisión de red'};
+  const lista=movimientosLista([...m,salida,{...salida,id:7,sats:123,monto:.09}],[t]);
+  const [marzo]=agruparPorMes(lista,2);
+  const total=L69.cuentaDelMes(marzo.movs,enlaces);
+  eq(total,{entradas:150000,salidas:1123,comisiones:123,traslados:120000,cambio:148877},'244 · se incluye el mes completo, el título de una nota no identifica un gasto');
+  eq(L69.cuentaDelMes(lista.filter(x=>x.tipo==='traslado'),enlaces).cambio,0,'244 · un traslado no cambia el saldo');
+  eq(L69.cuentaDelMes(lista.filter(x=>x.tipo==='venta'),enlaces).cambio,-1123,'244 · la comisión se cuenta solo al salir');
+  eq(L69.cuentaDelMes(lista.filter(x=>x.tipo==='compra'),enlaces).cambio,150000,'244 · la suma respeta filtros');
+}
+
 // 246 · Fin de la lectura
 // 134 · Cierres inclusivos en orden inverso, con importes repetidos, una
 // venta mayor que el acumulado de un mes y dos compras en el mismo día.

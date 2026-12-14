@@ -827,7 +827,8 @@ html[data-ganancia="color"] .f-var .ico { color: inherit; }
 .l-col { display: flex; justify-content: space-between; margin: 0; padding: 0 2px 3px; border-bottom: 1px solid var(--s3); font: 650 0.75rem/1.4 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--txt2); }
 .l-col::before { content: "Movimiento"; }
 @media (min-width: 1100px) { .l-col { margin: 0 0 -4px; padding-bottom: 0; border-bottom: 0; line-height: 1.3; } } /* en escritorio, más ceñida: la primera fila no baja */
-.l-col[hidden] { display: none; }
+.l-col:has([hidden]) { display:none; }
+@media (max-width:369px) { .l-col { display:none; } }
 /* «Ver 25 más · quedan 44»: un secundario en bloque (no flex: el « · » entre sus piezas guarda sus espacios y puede partirse). */
 .ver-todas { display: inline-block; margin-top: 8px; padding: 12px 20px; line-height: 1.4; }
 
@@ -10475,27 +10476,77 @@ html[data-contraste="alto"] :is(#t-anuario,#t-ruta,#t-recibo) { border-color: cu
 #l-buscar { border-radius: 15px; }
 #l-filtros { border-radius: 15px; }
 #l-ctl[data-filtros="1"] #l-filtros { background-color: var(--s2); border-color: var(--naranja-txt); }
+/* 244 · Cada mes abre su balance sobre el mismo sendero. El título
+   y el cambio siguen a la vista con el desglose abierto. */
+#lista { container:movimientos / inline-size; }
 #lista .mes-cab {
-  padding-right: 108px; padding-block: 7px; margin-top: 12px;
-  background: linear-gradient(90deg, transparent, var(--s2) 75%); border-radius: 0 13px 13px 0;
+  display:block; padding:0; margin-top:14px;
+  background:linear-gradient(95deg,transparent,var(--s2) 86%); border-radius:0 16px 16px 0;
 }
-#lista .mes-cab:first-child { margin-top: 0; padding-block: 4px; }
-#lista .mes-cab:not(:first-child)::before { top: -12px; }
-#lista .mes-sierra {
-  position: absolute; right: 0; bottom: 0; max-height: 100%; width: 104px; border-radius: 0 12px 12px 0;
-  pointer-events: none;
+#lista .mes-cab:first-child { margin-top:0; padding-block:0; }
+#lista .mes-cab:not(:first-child)::before { top:-14px; }
+#lista .mes-cab::after { top:1.27rem; bottom:auto; pointer-events:none; }
+#lista .mes-cab h3::before { top:1.05rem; bottom:auto; pointer-events:none; }
+#lista .mes-cab summary { position:relative; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 16px; list-style:none; padding:.9rem 126px .9rem 28px; min-height:64px; cursor:pointer; border-radius:12px; }
+#lista .mes-cab summary::-webkit-details-marker { display:none; }
+#lista .mes-cab h3 { font-size:1.12rem; }
+#lista .mes-cab h3 small { color:var(--txt2); line-height:1.5; }
+#lista .mes-sierra { position:absolute; right:0; bottom:0; width:118px; max-height:100%; pointer-events:none; border-radius:0 12px 12px 0; }
+#lista .mes-cota { display:flex; align-items:center; flex-wrap:wrap; gap:3px 7px; font-size:.8rem; color:var(--txt2); }
+#lista .mes-cota b { color:var(--naranja-txt); font-size:.97rem; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+#lista .mes-cota b::after { content:""; display:inline-block; width:.56rem; height:.56rem; margin:0 4px .22rem 9px; border:solid var(--naranja-txt); border-width:0 2px 2px 0; transform:rotate(45deg); }
+#lista details[open] .mes-cota b::after { transform:rotate(225deg); margin-bottom:0; }
+#lista .mes-cab dl { display:grid; gap:.52rem; margin:0 0 .3rem 24px; padding:14px; background:color-mix(in srgb,var(--s2) 85%,var(--fondo)); border-radius:14px; font-size:.88rem; color:var(--txt2); }
+#lista .mes-cab dl div { display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:2px 8px; }
+#lista .mes-cab dd { margin:0; font-weight:650; font-variant-numeric:tabular-nums; color:var(--txt); }
+.mes-peso { width:100%; }
+.mes-entradas { --peso:var(--naranja-txt); }
+.mes-salidas { --peso:var(--txt2); }
+.mes-peso meter { display:block; appearance:none; width:100%; height:6px; margin:4px 0; border:0; background:var(--s3); border-radius:12px; overflow:hidden; }
+.mes-peso meter::-webkit-meter-bar { height:6px; border:0; background:var(--s3); border-radius:12px; }
+.mes-peso meter::-webkit-meter-optimum-value { background:var(--peso); border-radius:12px; }
+.mes-peso meter::-moz-meter-bar { background:var(--peso); border-radius:12px; }
+.f-cambio { grid-area:v; text-align:right; min-width:0; }
+.f-mide { color:var(--txt2); font-size:.77rem; font-weight:550; display:block; }
+.fila .f-det { overflow-wrap:anywhere; }
+#lista .fila[data-comision]::before { transform:none; border-radius:3px; background:var(--txt2); box-shadow:inset 0 0 0 1px var(--fondo),0 0 0 3px var(--fondo); }
+#cp-vinculo { color:var(--cp-acento); background:none; min-height:44px; border:0; font-size:.9rem; font-weight:650; padding:6px 0; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
+#cp-vinculo:focus-visible { outline-color:var(--cp-acento); }
+@container movimientos (min-width:45rem) {
+  #lista .mes-cab dl { margin-inline:28px; grid-template-columns:1fr 1fr; column-gap:2rem; }
+  #lista .mes-cab dl div:nth-child(n+3) { grid-column:1/-1; }
+  .f-mide { display:inline; margin-right:5px; font-size:.8rem; }
 }
-#lista .mes-cota { color: var(--txt2); white-space: normal; }
-@media (max-width: 549px) {
-  #lista .mes-cab { padding-right: 88px; }
-  #lista .mes-sierra { width: 82px; }
-  #lista .mes-cab h3 { font-size: 1.07rem; }
+@container movimientos (max-width:42rem) {
+  #lista .mes-cab summary { padding-right:88px; display:grid; justify-content:start; row-gap:5px; }
+  #lista .mes-cab h3 small { display:block; margin-top:3px; }
+  #lista .mes-punto { position:absolute; width:1px; clip-path:inset(50%); }
+  #lista .mes-sierra { width:86px; }
 }
-@media (max-width: 369px) {
-  #lista .mes-cab { padding-right: 4px; }
-  #lista .mes-cota { margin-right: 60px; }
-  #lista .mes-sierra { width: 56px; }
-  #lista .mes-cab h3 { font-size: 1rem; }
+@container movimientos (max-width:20rem) {
+  #lista .mes-cab summary { padding-right:6px; padding-left:21px; }
+  #lista .mes-cab h3 { font-size:1rem; margin-right:55px; }
+  #lista .mes-cab h3 small { margin-right:-55px; }
+  #lista .mes-sierra { width:55px; bottom:auto; top:.8rem; }
+  #lista .mes-cab dl { margin-left:20px; padding:12px; }
+  #lista .fila { grid-template-columns:var(--f-fecha) minmax(0,1fr); grid-template-areas:"f s" "f d" "f v"; gap:3px 8px; }
+  #lista .f-cambio { text-align:left; }
+  #lista .f-mide { display:inline; margin-right:5px; }
+}
+@container movimientos (max-width:15rem) {
+  #lista .mes-cab h3 { margin-right:48px; }
+  #lista .mes-cab h3 small { margin-right:-48px; }
+  #lista .mes-sierra { width:48px; }
+  #lista .f-var { white-space:normal; overflow-wrap:anywhere; }
+}
+@media(hover:hover) {
+  #lista .mes-cab summary:hover { background:color-mix(in srgb,var(--txt) 5%,transparent); }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] .mes-cab details[open] .mes-peso { transform-origin:left; animation:mes-detalle .32s var(--t-sale) both; }
+  html[data-efectos="todos"]:not([data-ligero],[data-discreto]) .mes-cab details[open] .mes-cayuco { animation:mes-remada 1.9s ease-in-out; transform-origin:46px 36px; }
+  @keyframes mes-remada { 30% { transform:translate(7px,1px) rotate(4deg); } 64% { transform:translate(12px,-1px) rotate(-5deg); } }
+  @keyframes mes-detalle { from { transform:scaleX(.08); } }
 }
 html[data-efectos="todos"] .cuerpo[data-entra] #lista .mes-sierra { animation: pe-entra .4s ease-out backwards; }
 

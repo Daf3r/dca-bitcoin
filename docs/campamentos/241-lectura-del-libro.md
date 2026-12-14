@@ -33,3 +33,12 @@ El libro nombra el resultado según el signo de su total. Las ventas y los gasto
 - El texto de lectura compartida conserva la voz del libro. Se comprueban los dos signos, el cero, los importes largos, el teclado y el caso de un libro sin ventas.
 
 La prueba de escritorio con seis años señaló una diferencia de altura entre las columnas de Gráficos. Cuando hay varios años y al menos 35 rem disponibles, el año y sus totales se colocan ahora a la izquierda de la sierra, en la misma línea. Las barras de cada mes se alinean con las de los otros años.
+
+## 244 · Los movimientos del mes
+
+Un pequeño cayuco marca la entrada al mes. La cabecera muestra el cambio neto en sats e incluye todas las filas del mes aunque todavía no se hayan desplegado. Al abrirla se ven las entradas y salidas a la misma escala, las comisiones ya incluidas, los traslados y el saldo al cierre. La vista filtrada rotula expresamente el cambio de la selección y retira el saldo del mes completo.
+
+- La lista y la tabla comparten el cálculo de la última columna. BTC indica variación del precio desde una compra. Realizado es el resultado en dólares de una salida.
+- Una comisión se distingue por el identificador de gasto de un traslado vigente entre wallets. El importe del traslado no cambia el saldo, su comisión cuenta una vez como salida. No se infieren vínculos a partir de la nota o el precio. Una comisión de retiro anotada aparte continúa siendo una salida independiente.
+- Se puede ir del traslado al comprobante del gasto y volver en el mismo diálogo. Al cerrar se vuelve a la primera fila. La lectura no habilita ni edición ni anulación.
+- En un libro de prueba coinciden dos salidas con la misma fecha, anotación e importe. Solo una lleva al traslado. Se prueba además que el saldo del mes no se acorta al paginar, que el subtotal sigue al buscador, que las notas se tratan como texto y que actualizar la cotización conserva el desglose abierto y el foco.

@@ -178,6 +178,62 @@ async function resultado(p) {
   await cargar(p,{compras:libro,precio:48000});
 }
 
+async function movimientos(p,lector) {
+  const fecha='2026-12-12';
+  const traslado={id:21,sentido:'entre_wallets',wallet_id:0,wallet_destino_id:2,sats:100000,comision:302,comision_id:17,fecha,creado:7};
+  const gasto={...compra(17,fecha,.12,302,'venta'),nota:'Comisión de red',creado:6};
+  const venta={...compra(18,fecha,.12,302,'venta'),nota:'Comisión de red',creado:5};
+  const nota={...compra(19,fecha,1,2000),nota:'<b>Una nota</b>'};
+  await cargar(p,{compras:[...libro,gasto,venta,nota],traslados:[traslado],wallets:[{id:2,nombre:'Caja <b>nueva</b>'}]});
+  await p.click('#pestanas [data-pestana="movimientos"]');
+  const primerMes=p.locator('#lista details[data-balance="2026-12"]');
+  const titulo=primerMes.locator('summary');
+  assert.match(await titulo.innerText(),/303,396 sats/);
+  await titulo.press('Enter');
+  assert.match(await primerMes.innerText(),/304,000 sats/);
+  assert.match(await primerMes.innerText(),/604 sats/);
+  assert.match(await primerMes.innerText(),/302 sats/);
+  assert.match(await primerMes.innerText(),/100,000 sats/);
+  await cargar(p,{precio:45000});
+  assert.ok(await titulo.evaluate(e=>e===document.activeElement&&e.parentElement.open));
+  const comision=p.locator('#lista .fila[data-id="17"]');
+  const ordinaria=p.locator('#lista .fila[data-id="18"]');
+  assert.equal(await p.locator('#lista [data-comision]').count(),1);
+  assert.match(await comision.innerText(),/Comisión de red/);
+  assert.match(await ordinaria.innerText(),/Venta o gasto/);
+  assert.match(await p.innerText('#lista'),/<b>Una nota<\/b>/);
+  assert.match(await p.innerText('#lista'),/Caja <b>nueva<\/b>/);
+  await revisar(p,'#compras');
+  await comision.press('Enter');
+  await p.waitForSelector('#d-comp[open]');
+  assert.equal(await p.textContent('#cp-t'),'Comisión de red');
+  assert.doesNotMatch(await p.innerText('#cp-datos'),/Recibiste|Se recibió/);
+  assert.equal(await p.isVisible('#cp-editar'),!lector);
+  await p.click('#cp-vinculo');
+  assert.equal(await p.textContent('#cp-t'),'Traslado');
+  assert.match(await p.innerText('#cp-datos'),/100,000 sats/);
+  await p.locator('#cp-vinculo').press('Enter');
+  assert.equal(await p.textContent('#cp-t'),'Comisión de red');
+  await revisar(p,'#d-comp');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>document.activeElement.dataset.id==='17');
+  await ordinaria.press('Enter');
+  assert.equal(await p.isVisible('#cp-vinculo'),false);
+  await p.keyboard.press('Escape');
+  await p.fill('#l-buscar','Una nota');
+  await p.waitForFunction(()=>document.querySelectorAll('#lista .fila').length===1);
+  assert.match(await primerMes.innerText(),/Cambio del filtro/);
+  assert.match(await primerMes.innerText(),/2,000 sats/);
+  assert.doesNotMatch(await primerMes.innerText(),/Saldo del libro|Saldo al cierre/);
+  await revisar(p,'#compras');
+  await p.click('#l-limpiar');
+  assert.equal(await p.isVisible('#l-tabla'),p.viewportSize().width>=1100);
+  if (p.viewportSize().width<1100) return;
+  await p.click('#l-tabla');
+  assert.match(await p.innerText('#dt tbody tr:nth-child(2) td:first-of-type'),/Comisión de red/);
+  await p.keyboard.press('Escape');
+}
+
 const browser=await chromium.launch(),s=await servidor('portafolio');
 try {
   for(const width of [390,1360,320]){
@@ -194,6 +250,7 @@ try {
       await precios(p);
       await p.click('#pestanas [data-pestana="resumen"]');
       await resultado(p);
+      await movimientos(p,width===320);
       console.log('OK · lectura del libro',width,entero(libro.length),usd(datos.inv),usdSigno(datos.total));
     }finally{await cerrar()}
   }

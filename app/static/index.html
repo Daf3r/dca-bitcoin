@@ -871,7 +871,7 @@
       <p class="l-res" id="l-res" role="status"></p>
       <button type="button" class="enlace" id="l-limpiar" hidden>Quitar filtros</button>
     </div>
-    <p class="l-col" id="l-col" aria-hidden="true" hidden>desde entonces</p>
+    <p class="l-col" aria-hidden="true"><span>BTC <span id="l-col" aria-hidden="true" hidden>desde entonces</span></span></p>
     <ul class="lista" id="lista"><li class="vacio">Cargando compras…</li></ul>
     <button type="button" class="secundario ver-todas" id="ver-todas" hidden></button>
   </section>
@@ -2351,11 +2351,12 @@
     <div id="cp-arte" aria-hidden="true"></div>
     <header class="cp-cab">
       <p class="cp-marca">Libro DCA · comprobante</p>
-      <h2 id="cp-t"></h2>
+      <h2 id="cp-t" tabindex="-1"></h2>
       <p class="cp-fecha" id="cp-fecha"></p>
     </header>
     <p class="cp-sats"><span id="cp-sats"></span> <b class="cp-extra" id="cp-extra" hidden>Extra</b></p>
     <dl class="cp-datos" id="cp-datos"></dl>
+    <button type="button" id="cp-vinculo" hidden></button>
     <div class="cp-alt" id="cp-alt" hidden><span class="cp-pista" aria-hidden="true"><i class="cp-antes"></i><i class="cp-despues"></i></span><p id="cp-alt-t"></p></div>
     <p class="cp-nota" id="cp-nota" hidden></p>
     <ul class="cp-etq" id="cp-etq" aria-label="Etiquetas" hidden></ul>

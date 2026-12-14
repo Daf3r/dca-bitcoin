@@ -1473,6 +1473,34 @@ export function fechasDeMes(mes) {
   const [anio, numero] = mes.split('-').map(Number);
   return { desde: mes + '-01', hasta: new Date(Date.UTC(anio, numero, 0)).toISOString().slice(0, 10) };
 }
+/** Una comisión se reconoce por su vínculo. Las notas son editables y
+ * varios movimientos pueden coincidir en fecha o en importe.
+ * @param {Traslado[]} traslados
+ */
+export function comisionesDeRed(traslados) {
+  const mapa = new Map();
+  for (const t of traslados) {
+    if (t.sentido === 'entre_wallets' && t.comision_id && !t.anulada_ts) mapa.set(t.comision_id,t);
+  }
+  return mapa;
+}
+
+/** El cambio incluye los gastos de red por su salida real, nunca por
+ * segunda vez al encontrar el traslado. La entrada es la lista filtrada.
+ */
+export function cuentaDelMes(movs,comisionesPorId) {
+  let entradas = 0, salidas = 0, traslados = 0, comisiones = 0;
+  for (const m of movs) {
+    if (m.tipo === 'traslado') traslados += m.sats;
+    else if (m.tipo === 'compra') entradas += m.sats;
+    else if (m.tipo === 'venta') {
+      salidas += m.sats;
+      if (comisionesPorId.has(m.id)) comisiones += m.sats;
+    }
+  }
+  return {entradas,salidas,comisiones,traslados,cambio:entradas-salidas};
+}
+
 /** Encabezados por mes, en el orden que ya traen los movimientos: [{ mes: '2026-11', etiqueta: 'Noviembre 2026', resumen: '4 compras · 1 venta', movs }]. */
 export function agruparPorMes(movs, limite = movs.length) {
   const grupos = [];
