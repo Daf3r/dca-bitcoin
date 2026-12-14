@@ -5,7 +5,7 @@ export { pintarLinea, pintarMinicab, pintarPrecio, anchoCifra } from './saldo.js
 import { avanceEnTexto, bosqueFamiliar, escalaFiesta, MS_FIESTA, acentoDe, aniosDelLibro, aniversario, cumpleHoy, eco, efemeride, lluviaEstrellas, cruzo1Btc, entero, etapaCelebrada, hayAurora, hoyISO, llevaTu, mesesDelLibro, nombreHito, primeraCompra, rangoEtapa, resumen, numCorto, tramoEtapas, satsCorto, textoMeta } from './lib.js';
 import { pintarAnillo } from './anillo.js';
 import { actualizarRuta, abrirRuta } from './ruta.js';
-import { lugarDeParada, postalParada } from './arte-paradas.js';
+import { lugarDeParada, ponerPoste, postalParada } from './arte-paradas.js';
 import { plazoCercano } from './rumbo.js';
 import { avisar } from './avisar.js';
 import { pintarFavicon } from './favicon.js';
@@ -199,7 +199,9 @@ export function pintarMontana(animar, desde, festejo = null) {
   const pie = Number.parseFloat(getComputedStyle(host).getPropertyValue('--pie')) || 104;
   vozMontana = vozLibro();
   familiaMontana = firmaFamilia();
-  const opciones = { pie, libro: vozMontana, sats: R.sats, meta: R.meta, etapa: R.etapa, inicio, techo, fechas, compras: R.nCompras, plantas: bosqueFamiliar(R.items, R.nCompras), ventas: R.nVentas, plantar: Boolean(festejo), tocable: true, dibujarGuia, mensajes: S.mensajes, puedeEscribir: esAdmin(), firmas: S.firmas, cumples: cumpleHoy(S.cumples, diaVista()), aurora: hayAurora(R.racha), eco: eco(S.compras, R.sats), aniv: Boolean(aniversario(S.compras, diaVista())), lluvia: lluviaEstrellas(diaVista())?.fuerza ?? 0, memoria: R.sats <= 0 ? Math.max(0, ...R.items.map((c) => c.satsAcum ?? 0)) : 0, personas: S.familia?.personas ?? 0, iniciales: S.familia?.iniciales ?? '', primera: primeraCompra(S.compras), meses: mesesDelLibro(S.compras, diaVista()), anios: aniosDelLibro(S.compras, diaVista()), farolHito: farolEncendido(), tazas: chocolateHoy(), lleva: llevaTu(R, diaVista(), { libro: vozMontana }) };
+  const cercana=rutaCercana().paradas[0];
+  const parada=cercana?{datos:cercana,dibujar:ponerPoste}:null;
+  const opciones = { pie, parada, libro: vozMontana, sats: R.sats, meta: R.meta, etapa: R.etapa, inicio, techo, fechas, compras: R.nCompras, plantas: bosqueFamiliar(R.items, R.nCompras), ventas: R.nVentas, plantar: Boolean(festejo), tocable: true, dibujarGuia, mensajes: S.mensajes, puedeEscribir: esAdmin(), firmas: S.firmas, cumples: cumpleHoy(S.cumples, diaVista()), aurora: hayAurora(R.racha), eco: eco(S.compras, R.sats), aniv: Boolean(aniversario(S.compras, diaVista())), lluvia: lluviaEstrellas(diaVista())?.fuerza ?? 0, memoria: R.sats <= 0 ? Math.max(0, ...R.items.map((c) => c.satsAcum ?? 0)) : 0, personas: S.familia?.personas ?? 0, iniciales: S.familia?.iniciales ?? '', primera: primeraCompra(S.compras), meses: mesesDelLibro(S.compras, diaVista()), anios: aniosDelLibro(S.compras, diaVista()), farolHito: farolEncendido(), tazas: chocolateHoy(), lleva: llevaTu(R, diaVista(), { libro: vozMontana }) };
   if (animar) {
     return abrirMontana(host, opciones).then(vigente => {
       if (vigente && abriendo) iniciarSubida(inicio, true, festejo);

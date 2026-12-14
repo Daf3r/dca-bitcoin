@@ -1,6 +1,8 @@
 // Seis escalas pequeñas del camino. La ilustración conserva su identidad
 // cuando pasa de tercera a segunda y a primera. Sin datos ni identificadores
 // en el dibujo, que se comparte entre el sendero y el mapa.
+import { entero, textoMeta } from './lib.js';
+
 const lugares = [
   ['faro','Faro del lago'], ['molino','Molino del río'],
   ['tren','Paso del pinar'], ['cristal','Jardín de cristal'],
@@ -116,4 +118,79 @@ export function dibujoParada(p) {
 
 export function postalParada(p) {
   return `<svg viewBox="0 0 120 84" aria-hidden="true" focusable="false">${dibujoParada(p)}</svg>`;
+}
+
+// El botón ocupa su propia repisa. No mueve al escalador, la familia,
+// la cumbre ni sus áreas táctiles. Se coloca al componer el relieve, nunca
+// durante los fotogramas de la subida, del tiempo o de la cotización.
+const fuera=(x,y,w,h,[l,t,r,b],gap=4)=>x+w+gap<=l || x>=r+gap || y+h+gap<=t || y>=b+gap;
+function repisa({W,H,p,base,cajas,senda},w,h) {
+  let mejor=null;
+  for(const lado of [-1,1]) {
+    for(let alto=0;alto<=126;alto+=9) for(const dy of alto?[-alto,alto]:[0]) {
+      const y=Math.round(p.y-h+dy);
+      if(y<5 || y+h>Math.min(H-6,base+8)) continue;
+      for(let dx=12;dx<=160;dx+=9) {
+        const x=Math.round(p.x+(lado>0?dx:-w-dx));
+        if (x<6||x+w>W-6) break;
+        const costo=dx+Math.abs(dy)*1.09+(dy>24?9:0);
+        if(mejor&&mejor.costo<=costo) break;
+        if(cajas.some(q=>!fuera(x,y,w,h,q))) continue;
+        if(senda.some(q=>!fuera(x,y,w,h,q,7))) continue;
+        mejor={x,y,w,h,lado,costo};
+        break;
+      }
+    }
+  }
+  return mejor;
+}
+
+export function ponerPoste(b,parada,{host,W,H,p,yo,k,by,osos,camino,L,l}) {
+  const escena=host.parentElement;
+  const {left,top}=host.getBoundingClientRect();
+  const cajas=[[yo.x-24*k,yo.y-43*k,yo.x+24*k,yo.y+8*k],...osos];
+  const reserva='.cima,.saldo,.m-bandera,#m-agua,#m-retrato,#m-fauna,#m-pueblo,#m-etiquetas text,#m-etiquetas rect,#m-eco .eco-anillo,#m-campos .campo-ico,#m-campos .banderin';
+  for (const el of escena.querySelectorAll(reserva)) {
+    const r=el.getBoundingClientRect();
+    if (r.width && r.height) cajas.push([r.left-left,r.top-top,r.right-left,r.bottom-top]);
+  }
+  const senda=[];
+  for (let i=Math.max(0,l-220);i<=Math.min(L,l+220);i+=10) {
+    const {x,y}=camino.getPointAtLength(i);
+    senda.push([x,y,x,y]);
+  }
+  const cifra=textoMeta(parada.m,false);
+  const geo={W,H,p,base:by,cajas,senda};
+  const ancho=Math.max(68,Math.ceil(cifra.length*8.7)+26);
+  const sitio=repisa(geo,ancho,62)??repisa(geo,ancho,48);
+  if(!sitio) { b.hidden=true; return; }
+  const {id,nombre}=lugarDeParada(parada);
+  const {x,y,w,h,lado}=sitio;
+  b.value=String(parada.m);
+  b.title=nombre;
+  b.setAttribute('aria-label',`${cifra}. Próxima parada, ${nombre}. ${entero(parada.m)} sats. Abrir mapa.`);
+  b.dataset.lugar=id;
+  b.toggleAttribute('data-corto',h<60);
+  b.toggleAttribute('data-derecha',lado<0);
+  b.style.left=x+'px'; b.style.top=y+'px'; b.style.width=w+'px';
+  const palo=b.querySelector('b');
+  if (!palo || palo.textContent!==cifra || b.querySelector('.pa-'+id)===null) {
+    b.innerHTML=`<i aria-hidden="true"></i>${postalParada(parada)}<b></b>`;
+    b.querySelector('b').textContent=cifra;
+  }
+  // Un cordel corto hasta la cota. Si la cota cae justo detrás de
+  // una figura, se llega hasta el borde y se deja su silueta intacta.
+  const sx=w/2,sy=h-15;
+  const angulo=Math.atan2(p.y-y-sy,p.x-x-sx);
+  const distancia=Math.hypot(p.x-x-sx,p.y-y-sy);
+  let largo=0;
+  for (;largo<distancia;largo+=2) {
+    const a=x+sx+largo*Math.cos(angulo),c=y+sy+largo*Math.sin(angulo);
+    if (cajas.some(q=>!fuera(a,c,1,1,q,2))) break;
+  }
+  const linea=b.querySelector('i');
+  linea.hidden=largo<20 || distancia>155;
+  linea.style.width=largo+'px';
+  linea.style.transform=`rotate(${angulo}rad)`;
+  b.hidden=false;
 }

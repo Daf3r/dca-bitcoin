@@ -33,6 +33,29 @@ async function revisar(p,selector='#d-ruta') {
 
 
 
+
+async function senal(p) {
+  const b=p.locator('#m-parada');
+  await p.waitForSelector('#m-parada:visible',{timeout:4500});
+  const problema=await b.evaluate(e=>{
+    const r=e.getBoundingClientRect();
+    const pisa=q=>r.left<q.right&&r.right>q.left&&r.top<q.bottom&&r.bottom>q.top;
+    const cruce=[...document.querySelectorAll('.cima,.saldo,.m-bandera,#m-etiquetas text,#m-osos .oso,#m-yo .oso-tu')]
+      .find(el=>pisa(el.getBoundingClientRect()));
+    if (cruce) return cruce.getAttribute('class');
+    if (r.width<44||r.height<44||r.left<0||r.right>innerWidth) return 'tamaño de la señal';
+    if (!e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))) return 'tapada';
+    return null;
+  });
+  assert.equal(problema,null);
+  assert.match(await b.getAttribute('aria-label'),/Jardín de cristal/);
+  assert.match(await b.innerText(),/3\.15M/);
+  await b.click();
+  assert.equal(await p.inputValue('#ru-destino'),'3150000');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>document.activeElement.id==='m-parada');
+}
+
 async function sendero(p,lector) {
   const actual=async()=>p.evaluate(()=>['t-meta','t-pct','t-desde','t-pct-total'].map(id=>document.getElementById(id).textContent));
   const cercanas=p.locator('#t-paradas button');
@@ -40,6 +63,7 @@ async function sendero(p,lector) {
   const muestra=[{...apertura,sats:2363300},...habitual];
   const pintar=async(compras=muestra)=>mostrar(p,{compras,precio:65000,viejo:false});
   await pintar();
+  await senal(p);
   assert.deepEqual(await actual(),['3.15M sats','37%','Desde 3,000,000 sats','97%']);
   if(!lector)assert.match(await p.innerText('#prox'),/94,393 sats para 3.15M/);
   assert.match(await p.innerText('#t-ritmo'),/2 semanas/);
@@ -72,6 +96,7 @@ async function sendero(p,lector) {
   await pintar([{...habitual[0],sats:270000}]);
   assert.equal(await p.innerText('#t-meta'),'500k sats');
   assert.equal(await cambiar.isVisible(),false);
+  assert.equal(await p.isVisible('#m-parada'),false);
   await pintar(libro);
 }
 

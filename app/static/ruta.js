@@ -261,6 +261,10 @@ export function abrirRuta(meta = null,origen=null) {
   $('ru-contenido').scrollTop = 0;
   enVista.observe(escena);
 }
+$('m-parada').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  if(!b.hidden && Number(b.value)===rutaCercana().paradas[0]?.m) abrirRuta(Number(b.value),b);
+});
 $('t-ruta').addEventListener('click', () => abrirRuta());
 $('ru-cerrar').addEventListener('click', () => ventana.close());
 ventana.addEventListener('close', () => {

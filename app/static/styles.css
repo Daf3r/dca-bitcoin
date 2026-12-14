@@ -2054,6 +2054,39 @@ html[data-efectos="todos"] .campo.alcanzado:nth-of-type(2n) .humo { animation-de
 @keyframes planta { from { transform: scale(0); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } to { transform: scale(1); opacity: 1; } }
 html:not([data-efectos="ninguno"]) .pino-nuevo { transform-box: fill-box; transform-origin: 50% 100%; animation: planta calc(var(--t-gesto) * 0.9375) 0.8s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
 /* Zonas de toque de las banderas (fuera del SVG, que es una imagen) y su tarjeta. */
+/* Letrero de la siguiente parada junto a su cota. La punta indica la
+   dirección del sendero y el hilo termina antes de tocar al escalador. */
+#m-parada {
+  position:absolute; display:grid; justify-items:center; align-content:end; isolation:isolate;
+  height:62px; background:none; border:0; padding:0; border-radius:10px;
+  color:#fff5d1; cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent;
+  filter:drop-shadow(0 2px 1px #16273661);
+}
+#m-parada svg { display:block; width:64px; height:43px; margin-bottom:-5px; }
+#m-parada[data-corto] { height:48px; }
+#m-parada[data-corto] svg { width:45px; height:30px; }
+#m-parada b {
+  width:100%; margin-bottom:4px; font:780 13px/20px var(--sans); letter-spacing:-.025em; white-space:nowrap;
+  border-block:1.5px solid #ffc271; background:linear-gradient(#683e2e,#482b2d); padding:0 4px 0 11px;
+  clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);
+}
+#m-parada[data-derecha] b { clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%); padding:0 11px 0 4px; }
+#m-parada::before, #m-parada::after { content:""; position:absolute; bottom:0; height:9px; width:5px; background:#61372d; border-radius:1px; z-index:-1; }
+#m-parada::before { left:24%; }
+#m-parada::after { right:24%; }
+#m-parada i {
+  z-index:-1; position:absolute; bottom:14px; left:50%; height:2px; transform-origin:0 50%; pointer-events:none;
+  background:repeating-linear-gradient(90deg,#fff0b9 0 4px,transparent 4px 7px); filter:drop-shadow(0 1px 1px #272333);
+}
+#m-parada i::after { content:""; position:absolute; width:6px; height:6px; border-radius:50%; background:#ffc05b; top:-2px; right:0; }
+#m-parada:focus-visible { outline:3px solid #fff1c5; box-shadow:0 0 0 6px #102932; }
+@media(hover:hover) { #m-parada:hover b { background:#174f50; } }
+@media(prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-ligero],[data-reposo],[data-escena-fuera]) #m-parada:focus-visible svg { animation:pa-entrada .5s ease-in-out; }
+  .escena:has(#m-yo.anda) #m-parada:not(:focus-visible) { opacity:0; pointer-events:none; }
+}
+@keyframes pa-entrada { 50% {transform:translateY(-3px)} }
+html[data-tv] #m-parada { display:none; }
 .m-banderas { position: absolute; inset: 0; pointer-events: none; }
 .m-bandera { position: absolute; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: inherit; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
 .m-bandera:focus-visible { outline: 3px solid var(--naranja); outline-offset: 0; }

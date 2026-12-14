@@ -1156,7 +1156,7 @@ export function dibujarMontana(host, opciones) {
   while (!planos.next().done) { /* completar en este turno */ }
 }
 
-function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantas = [], plantar = false, tocable = false, dibujarGuia = null, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {}, ambiente = false }) {
+function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantas = [], plantar = false, tocable = false, dibujarGuia = null, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {}, ambiente = false }) {
   const W = Math.round(host.clientWidth), H = Math.round(host.clientHeight);
   if (!W || !H) return;
   const estilos = getComputedStyle(host);
@@ -1656,6 +1656,24 @@ function* componerMontana(host, { sats, meta, etapa = meta, inicio = sats, techo
     host.querySelector('#m-etiquetas')?.replaceChildren();
     host.querySelector('#m-desc').textContent = 'Los osos en la sierra, el pueblo y el lago.';
   } else describir(sats, etapa);
+  if (tocable && !pelicula && !ambiente) {
+    const boton=host.parentElement?.querySelector('#m-parada');
+    if (boton && parada) {
+      const l = enAltura(altitud(parada.datos.m,esc));
+      parada.dibujar(boton,parada.datos,{
+        host,W,H,by,camino,L,l,k:ec,p:camino.getPointAtLength(l),
+        yo:camino.getPointAtLength(enAltura(altitud(sats,esc))),
+        osos:estado.osos?.cajas ?? [],
+      });
+    } else if(boton) {
+      boton.hidden=true;
+      boton.replaceChildren();
+      boton.value='';
+      boton.removeAttribute('aria-label');
+      boton.removeAttribute('title');
+      delete boton.dataset.lugar;
+    }
+  }
 }
 
 // Tres estratos de roca bajo el asiento de la familia. La capa superior
