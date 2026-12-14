@@ -10,6 +10,13 @@ try {
   // Observar las incorporaciones al head sin cambiar la red del navegador.
   await p.addInitScript(()=>{
     window.grupos=[];
+    window.relevo=[];
+    // La fase de captura ocurre antes del manejador que retira inicio.css.
+    // Aplicar la hoja grande antes de ese punto recalcula la cabecera dos veces.
+    document.addEventListener('load',e=>{
+      if(!e.target.matches?.('link[rel="stylesheet"][href^="/styles.css"]'))return;
+      window.relevo.push([!!document.getElementById('estilos-inicio'),matchMedia(e.target.media||'all').matches]);
+    },true);
     new MutationObserver(rs=>{
       const n=rs.reduce((s,r)=>s+(r.target===document.head
         ?Array.from(r.addedNodes).filter(n=>n.rel==='modulepreload').length:0),0);
@@ -134,6 +141,12 @@ try {
   await completa;
   assert.deepEqual(metaInicial,await medirMeta(),'la meta se reconoce y se puede tocar desde el primer saldo');
   assert.ok(metaInicial.alto>=47.5);
+  assert.deepEqual(await p.evaluate(()=>window.relevo),[[true,false]],'un solo relevo entre la cubierta y el libro');
+  assert.equal(await p.evaluate(()=>{
+    const hoja=document.querySelector('link[rel="stylesheet"][href^="/styles.css"]');
+    return !!hoja.sheet&&matchMedia(hoja.media||'all').matches;
+  }),true,'estilos completos activos al entrar');
+  assert.equal(solicitudes.get('/styles.css'),1);
   assert.equal(cssInicial,null,'los estilos de las visitas y de las ilustraciones interiores esperan su turno');
   assert.deepEqual(temprano,{tarjeta:true,otros:true,montana:false});
   const grupos=await p.evaluate(()=>window.grupos);
