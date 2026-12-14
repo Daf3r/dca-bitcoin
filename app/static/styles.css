@@ -12837,7 +12837,7 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { di
 }
 
 /* 294 · Sobre de la visita local. Solo categorías, sin cifras. */
-#vueltas:not([hidden]) {
+:where(#vueltas):not([hidden]) {
   grid-column:1/-1; display:grid; grid-template-columns:min(16%,64px) minmax(0,1fr) auto; gap:12px; align-items:center;
   background:var(--s1); border:1px solid var(--s3); padding:14px 8px 6px 14px; border-radius:var(--tarjeta-radio);
 }
@@ -12846,6 +12846,6 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { di
 #vu-abrir { font-size:.94rem; min-height:var(--toque); text-align:start; }
 #vu-cerrar { display:grid; place-items:center; min-width:var(--toque); min-height:var(--toque); border:none; background:none; color:var(--txt); border-radius:50%; align-self:start; }
 @media(max-width:360px) {
-  #vueltas:not([hidden]) { grid-template-columns:minmax(0,1fr) auto; }
+  :where(#vueltas):not([hidden]) { grid-template-columns:minmax(0,1fr) auto; }
   #vueltas > svg { display:none; }
 }

@@ -37,6 +37,10 @@ try{
   assert.doesNotMatch(await p.innerText('#vueltas'),/nota|sats|\$|salidas|traslados/i);
   await p.locator('#vueltas').scrollIntoViewIfNeeded();
   await foto('294-visita');
+  await p.locator('#pestanas [data-pestana=historia]').click();
+  await sinAviso();
+  await p.locator('#pestanas [data-pestana=resumen]').click();
+  assert.ok(await p.locator('#vueltas').isVisible(),'la tarjeta queda para el regreso a Resumen');
   await p.click('#vu-cerrar');
   await sinAviso();
   const segunda=await leer();
