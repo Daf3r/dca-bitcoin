@@ -12,6 +12,11 @@ for (const lugar of lugaresLente) for (const ancho of [480,675,864]) for (const 
 assert.equal(reparto.length,4);
 assert.equal(new Set(reparto.map(r=>r.x)).size,4);
 assert.equal(reparto.at(-1).carga,'entregada');
+for(const paso of reparto){
+  const escena=panorama(paraje(deDia),{paso});
+  assert.equal((escena.match(/class="lv-oficio"/g)??[]).length,3);
+  assert.equal((escena.match(/class="lv-pan"/g)??[]).length,1);
+}
 assert.ok(calleSonora(1370,'campana').volumen>calleSonora(400,'campana').volumen);
 assert.ok(calleSonora(1400,'comal').lado>0 && calleSonora(2000,'comal').lado<0);
 const vistos=[];

@@ -6,6 +6,11 @@ import { pagina, servidor } from './segunda_base.mjs';
 const b=await chromium.launch(), s=await servidor('portafolio');
 try {
   const {p,abrir,cerrar}=await pagina(b,s.url,{muestra:true,efectos:'todos',dia:'2026-12-14',hora:21});
+  const solicitudes=new Map();
+  p.on('request',r=>{
+    const ruta=new URL(r.url()).pathname;
+    solicitudes.set(ruta,(solicitudes.get(ruta)??0)+1);
+  });
   let soltar;
   const espera=new Promise(ok=>{soltar=ok;});
   await p.route('**/styles.css*',async ruta=>{await espera;await ruta.continue();},{times:1});
@@ -16,9 +21,109 @@ try {
     otros:document.querySelector('#principal').inert,
     montana:!!document.querySelector('#m-yo'),
   }));
+  await p.evaluate(()=>{
+    const op=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'offsetParent');
+    const lecturas=[];
+    const ancho=Object.getOwnPropertyDescriptor(Element.prototype,'clientWidth');
+    Object.defineProperty(Element.prototype,'clientWidth',{...ancho,get(){
+      if(['v-lienzo','lienzo','s-lienzo','c-lienzo'].includes(this.id)&&new Error().stack.includes('/mercado.js'))
+        lecturas.push(this.id);
+      return ancho.get.call(this);
+    }});
+    window.medidas=()=>{
+      Object.defineProperty(Element.prototype,'clientWidth',ancho);
+      Object.defineProperty(HTMLElement.prototype,'offsetParent',op);
+      return lecturas;
+    };
+    Object.defineProperty(HTMLElement.prototype,'offsetParent',{...op,get(){
+      if(this.matches('#toca, #diario, #tramo, #reportes, #res-medallas')&&new Error().stack.includes('/entrada.js'))
+        lecturas.push(this.id);
+      return op.get.call(this);
+    }});
+    // Tras medir la campana y el cayuco queda resuelta la calle. Leer el
+    // lugar de la parada en el mismo lote evita recalcular la escena.
+    const bbox=SVGGraphicsElement.prototype.getBBox, rect=Element.prototype.getBoundingClientRect;
+    // El primer farol aprovecha las medidas de la propia entrega de tamaños.
+    const Observador=window.ResizeObserver;
+    let enBarra=false;
+    window.ResizeObserver=class extends Observador{
+      constructor(fn){
+        super((entradas,observador)=>{
+          enBarra=entradas.some(e=>e.target.id==='pestanas');
+          try {fn(entradas,observador);}
+          finally {enBarra=false;}
+        });
+      }
+    };
+    window.primerFarol=null;
+    const escrituras=new MutationObserver(()=>{});
+    const cima=new MutationObserver(()=>{});
+    let placaPendiente=false;
+    let esperando=false, entre=null;
+    window.antesDeOsos=null;
+    SVGGraphicsElement.prototype.getBBox=function(...args){
+      const bb=bbox.apply(this,args);
+      // El rótulo de Tú y las reservas de los osos comparten el cálculo
+      // de la escena. La placa se imprime cuando terminan de medir.
+      if(this.matches('#m-etiquetas .yo-txt')&&window.antesDeOsos==null&&!placaPendiente){
+        placaPendiente=true;
+        cima.observe(document.querySelector('#montana'),{subtree:true,childList:true,attributes:true});
+      }
+      if(this.closest('#m-v-pie')&&new Error().stack.includes('medirPueblo')){
+        esperando=true;
+        escrituras.observe(document.querySelector('.escena'),{childList:true,subtree:true,attributes:true});
+        escrituras.takeRecords();
+      }
+      return bb;
+    };
+    Element.prototype.getBoundingClientRect=function(){
+      if(this.id==='pestanas'&&window.primerFarol==null&&new Error().stack.includes('colocarIndicador')){
+        window.primerFarol=enBarra;
+        window.ResizeObserver=Observador;
+      }
+      if(placaPendiente&&this.id==='montana'&&new Error().stack.includes('colocarOsos')){
+        window.antesDeOsos=cima.takeRecords().length;
+        cima.disconnect();
+        placaPendiente=false;
+      }
+      if(esperando&&this.id==='montana'&&new Error().stack.includes('ponerPoste')){
+        entre=escrituras.takeRecords().length;
+        escrituras.disconnect();
+        SVGGraphicsElement.prototype.getBBox=bbox;
+        Element.prototype.getBoundingClientRect=rect;
+      }
+      return rect.call(this);
+    };
+    window.entreMedidas=()=>entre;
+    window.cabeceraTemprana=['#precio','#s-unidad','#s-valor .sd-gan [data-tono]','#s-valor .sd-v b','#toca-txt']
+      .map(s=>[s,document.querySelector(s)?.firstChild]);
+  });
   soltar();
   await completa;
   assert.deepEqual(temprano,{tarjeta:true,otros:true,montana:false});
+  for(const ruta of ['/api/yo','/api/precio','/api/compras'])assert.equal(solicitudes.get(ruta),1,ruta);
+  const cambios=await p.evaluate(()=>window.cabeceraTemprana
+    .filter(([s,n])=>!n||n!==document.querySelector(s)?.firstChild).map(([s])=>s));
+  assert.deepEqual(cambios,[],'se mantienen las cifras del primer fotograma al montar el libro');
+  assert.deepEqual(await p.evaluate(()=>window.medidas()),[],'la entrada no mide el libro tras cada actualización');
+  assert.equal(await p.evaluate(()=>window.entreMedidas()),0,'la plaza y la parada comparten el cálculo de estilo');
+  assert.equal(await p.evaluate(()=>window.primerFarol),true,'el primer farol utiliza la maquetación de la propia barra');
+  assert.equal(await p.evaluate(()=>window.antesDeOsos),0,'el rótulo y los osos no fuerzan dos maquetaciones');
+  await p.waitForSelector('#m-etiquetas .eti-yo',{state:'attached'});
+  const encaje=await p.evaluate(()=>{
+    const a=document.querySelector('#m-etiquetas .yo-txt').getBBox(),b=document.querySelector('#m-etiquetas .eti-yo').getBBox();
+    return Math.abs(b.x-a.x+6)<.11&&Math.abs(b.y-a.y+1.5)<.11&&Math.abs(b.width-a.width-12)<.11&&Math.abs(b.height-a.height-3)<.11;
+  });
+  assert.ok(encaje,'la placa se ajusta al nombre después de la subida');
+  const tarjeta=await p.locator('#toca').evaluate(el=>{
+    const quien=el.querySelector('strong');
+    return {
+      lineas: Math.round(quien.getBoundingClientRect().height/parseFloat(getComputedStyle(quien).lineHeight)),
+      fecha:el.querySelector('time')?.dateTime,
+    };
+  });
+  assert.equal(tarjeta.lineas,1,'la racha conserva su propio renglón');
+  assert.match(tarjeta.fecha,/^\d{4}-\d\d-\d\d$/);
   const estado=await p.evaluate(async()=>{
     const modulo=n=>import(document.querySelector(`link[rel=modulepreload][href^="/${n}.js"]`).href);
     const {pintarOdometro}=await modulo('odometro');
@@ -45,6 +150,61 @@ try {
     return {lecturas,giros,texto,estable:titulo.firstChild===anterior};
   });
   assert.deepEqual(estado,{lecturas:0,giros:2,texto:'89',estable:true});
+  const precio=await p.evaluate(async()=>{
+    const modulo=n=>import(document.querySelector(`link[rel=modulepreload][href^="/${n}.js"]`).href);
+    const {pintarPrecio}=await modulo('saldo');
+    const {S}=await modulo('estado');
+    const valor=S.precio,el=document.getElementById('precio');
+    const muestra=()=>[el.textContent,!!el.querySelector('svg'),document.getElementById('cotizacion').dataset.estado];
+    const antes=muestra();
+    S.precio=null;
+    S.errorPrecio=true;
+    pintarPrecio();
+    const error=muestra();
+    S.errorPrecio=false;
+    pintarPrecio();
+    const espera=muestra();
+    S.precio=valor;
+    pintarPrecio();
+    return {antes,error,espera,despues:muestra()};
+  });
+  assert.deepEqual(precio.error,['—',true,'error']);
+  assert.deepEqual(precio.espera,['—',false,'cargando']);
+  assert.deepEqual(precio.antes,precio.despues);
+  const pausas=await p.evaluate(async()=>{
+    const ver=async()=>{
+      await Promise.resolve();
+      return ['dh-postal','m-laguna','pu-paisaje'].map(id=>
+        getComputedStyle(document.getElementById(id)).getPropertyValue('--bajo-dialogo').trim()==='paused');
+    };
+    // Una hoja que se crea al entrar y otra fija que cubre dos escenas.
+    const d=document.createElement('dialog'),estatico=document.getElementById('d-fauna');
+    document.body.append(d);
+    d.show();
+    const a=await ver();
+    estatico.show();
+    const b=await ver();
+    estatico.close();
+    const c=await ver();
+    d.remove();
+    return [a,b,c,await ver()];
+  });
+  assert.deepEqual(pausas,[[true,false,false],[true,true,true],[true,false,false],[false,false,false]]);
+  // La geometría sigue el nuevo encuadre sin clonar las tintas de las
+  // laderas cada vez que se gira el teléfono.
+  const escala=await p.evaluate(()=>{
+    window.laderas=['m-lejos','m-medio','m-ladera','m-cara'].map(id=>document.getElementById(id));
+    return document.getElementById('m-cara').getAttribute('x2');
+  });
+  await p.setViewportSize({width:1032,height:620});
+  await p.waitForFunction(a=>document.getElementById('m-cara')?.getAttribute('x2')!==a,escala);
+  const unica=await p.evaluate(()=>window.laderas.every(el=>
+    el.isConnected&&el.closest('#m-tintas')&&document.querySelectorAll('#'+el.id).length===1));
+  assert.ok(unica,'un solo juego de colores para las cuatro siluetas');
+  const {readFile}=await import('node:fs/promises');
+  const css=await readFile(new URL('../app/static/styles.css',import.meta.url),'utf8');
+  assert.ok(!/body:has\(> dialog\[open\]\)|\.escena:has\(#m-yo\.anda\)/.test(css),
+    'un paso del escalador no invalida la búsqueda de diálogos en todo el libro');
   await cerrar();
   console.log('305 · Odómetro sin forzar medidas y consulta sin rehacer la portada');
 } finally {await b.close();s.parar();}

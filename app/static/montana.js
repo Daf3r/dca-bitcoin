@@ -31,14 +31,19 @@ function composicion(W, H, techo, pie = 104) {
   // Teléfono acostado (idea 64): la escena mide lo que la pantalla (poca altura), el saldo va a la izquierda y la montaña a la
   // derecha, a lo ancho; el botón «Anotar» va abajo a la izquierda, así que el sendero puede bajar hasta casi el borde.
   // (Campamento 22C) En el teléfono y la tablet el valle va delante, al pie: si sobra alto, el sendero arranca más arriba y deja una
-  // franja de valle (`valle`, px) para el pueblo y el lago. Nunca a costa de la subida: el sendero conserva al menos `SUBIDA_MIN` px.
+  // franja de valle (`valle`, px) para el pueblo y el lago. En pantallas
+  // cortas la prioridad es poder leer la subida Y ver las puntas del
+  // campanario y del árbol. El primer zigzag no cruza los tejados.
   if (H <= 520 && W >= H * 1.5 && W < 1100) return { sx: W * 0.7, sy: Math.max(H * 0.36, 92), base: [W * 0.5, H - 26], vueltas: 4, ancho: 0.2, campos: 3, sol: [W * 0.92, H * 0.3], rs: H * 0.07, lago: [W * 0.85, W * 0.11], valle: 0 };
   if (W < 700) {
-    const sy = Math.max(H * 0.43, techo + 70), valle = Math.max(0, Math.min(H * 0.19, H - pie - sy - SUBIDA_MIN.tel));
+    const sy = Math.max(H * 0.43, techo + (H < 530 ? 44 : H < 600 ? 54 : 70));
+    const margen = Math.min(42*Math.min(W/168,2.4)+12,(H-sy)*.43);
+    const valle = Math.max(0, margen-pie, Math.min(H * 0.19, H - pie - sy - SUBIDA_MIN.tel));
     return { sx: W * 0.62, sy, base: [W * 0.14, H - pie - valle], vueltas: 5, ancho: 0.34, campos: 3, sol: [W * 0.86, Math.max(H * 0.47, techo + W * .12 + 6)], rs: W * 0.1, valle };
   }
   if (W < 1100) {
-    const sy = Math.max(H * 0.3, techo + 70), valle = Math.max(0, Math.min(H * 0.18, H - pie - sy - SUBIDA_MIN.tab));
+    const sy = Math.max(H * 0.3, techo + 70);
+    const valle = Math.max(0, Math.min((H-sy)*.4,120)-pie, Math.min(H * 0.18, H - pie - sy - SUBIDA_MIN.tab));
     return { sx: W * 0.64, sy, base: [W * 0.2, H - pie - valle], vueltas: 6, ancho: 0.27, campos: 4, sol: [W * 0.87, H * 0.3], rs: W * 0.07, valle };
   }
   // Escritorio: el pico se dimensiona por la altura y se compone en un marco centrado de hasta
@@ -48,7 +53,7 @@ function composicion(W, H, techo, pie = 104) {
   const mw = Math.min(marco, H * 1.7);
   return { sx: dcha - mw * 0.42, sy: H * 0.16, base: [dcha - mw * 0.74, H * 0.915], vueltas: 7, ancho: mw * 0.26 / W, campos: 4, sol: [dcha - mw * 0.12, H * 0.24], rs: H * 0.08, valle: 0 };
 }
-/** (22C) Lo mínimo que mide la subida (de la salida a la cumbre) antes de dejar sitio al valle delante. */
+/** (22C) A partir de aquí la altura adicional se reparte con el llano. */
 const SUBIDA_MIN = { tel: 252, tab: 430 };
 
 /**
@@ -624,8 +629,8 @@ function medirPueblo(host) {
   if (cam?.getAttribute('d')) {
     try { caja = cam.getBBox(); } catch { /* queda en su dibujo original */ }
   }
-  for (const t of trazos) t.remove();
   return () => {
+    for (const t of trazos) t.remove();
     animalesDelPueblo(host,gallinas,perro,cajas);
     ambientalesDelValle(host,barca);
     if (caja) campanaDelPueblo(host,cam,caja);
@@ -974,6 +979,44 @@ function vigilarNoches() {
     for (const g of document.querySelectorAll('g.cohetes')) if (puestos !== Boolean(g.firstElementChild)) rehacerCohetes(g, puestos);
   });
 }
+// Una sola calle en movimiento. Solo se pide su taller si hay pueblo y
+// se han elegido todos los efectos. La portada no espera al pintor.
+let escenarioCalle,turnoCalle=0,pararCalle,tallerCalle;
+function prepararCalle(host,sit,lug,W,H,vecinos) {
+  if(host.id!=='montana')return;
+  const tiempo=pararCalle?.()??0;
+  pararCalle=null;
+  const n=++turnoCalle;
+  escenarioCalle=null;
+  if(!lug.pino||!lug.kiosko)return;
+  const calle={
+    W,H,yg:sit.yg,presentes:()=>vecinos.lista,u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
+    iglesia:lug.atrio[3]?.[0],kiosko:lug.kiosko,puertas:(lug.umbrales??[]).map(c=>c.puerta[0]),
+    umbrales:lug.umbrales??[],fuente:lug.fuente,escuela:lug.escuela?.lado,portal:lug.nacimiento,
+    limites:lug.borde,pino:(lug.pino.x1-lug.pino.x0)/18.8,
+  };
+  const abrir=async()=>{
+    if(turnoCalle!==n||!host.isConnected||!conAmbiente()||document.hidden)return;
+    const url=new URL('./calle-viva.js',import.meta.url);
+    url.search=new URL(import.meta.url).search;
+    try {
+      tallerCalle??=await import(url.href);
+      if(turnoCalle===n&&host.isConnected&&!pararCalle&&conAmbiente()){
+        pararCalle=tallerCalle.montarCalle(host,calle,tiempo);
+      }
+    } catch { /* Los vecinos del turno siguen en el SVG sin conexión. */ }
+  };
+  escenarioCalle=abrir;
+  if(tallerCalle)abrir();
+  else if(window.requestIdleCallback)window.requestIdleCallback(abrir,{timeout:1150});
+  else setTimeout(abrir,360);
+}
+if(typeof document!=='undefined'&&typeof MutationObserver!=='undefined'){
+  const arrancar=()=>{if(!pararCalle&&escenarioCalle&&conAmbiente()&&!document.hidden)escenarioCalle();};
+  new MutationObserver(arrancar).observe(document.documentElement,{attributeFilter:['data-efectos']});
+  document.addEventListener('visibilitychange',arrancar);
+}
+
 const vecinosVivos = new Map(); // escena → { lug, sol, cometas, turno, conCapa }
 let oyeTurno = false;
 function vigilarTurno(host, info) {
@@ -1123,6 +1166,16 @@ function enCapas(host, W, H) {
 // Una sola paleta por documento. Se conserva al girar, cambiar de estación
 // y pasar de la portada a la película. La geometría variable sigue en la escena.
 const grad = (id, attrs, paradas) => `<linearGradient id="${id}" ${attrs}>${paradas.map(([o, k]) => `<stop offset="${o}" class="${k}"/>`).join('')}</linearGradient>`;
+// Las paradas y sus clases nunca cambian. Al girar el teléfono solo
+// se mueven los extremos de cada vector. La película y el libro usan
+// la misma paleta y nunca se muestran simultáneamente.
+function orientarTinta(id, x1, y1, x2, y2) {
+  const tinta = document.getElementById(id);
+  for (const [eje, n] of Object.entries({x1, y1, x2, y2})) {
+    const valor = f1(n);
+    if (tinta.getAttribute(eje) !== valor) tinta.setAttribute(eje, valor);
+  }
+}
 function prepararTintas() {
   if (document.getElementById('m-tintas')) return;
   const svg = document.createElementNS(NS, 'svg');
@@ -1134,6 +1187,12 @@ function prepararTintas() {
   const fijas = `<radialGradient id="m-luz"><stop offset="0" class="luz-0"/><stop offset="1" class="luz-1"/></radialGradient><radialGradient id="m-lu"><stop offset="0" class="lu-g0"/><stop offset="0.193" class="lu-g0"/><stop offset="0.193" class="lu-g1"/><stop offset="1" class="lu-g2"/></radialGradient><radialGradient id="m-farol"><stop offset="0" class="fa-0"/><stop offset="0.42" class="fa-1"/><stop offset="1" class="fa-2"/></radialGradient><linearGradient id="m-bano" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ba-0"/><stop offset="1" class="ba-1"/></linearGradient><linearGradient id="m-aurora" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="au-0"/><stop offset="0.55" class="au-1"/><stop offset="1" class="au-2"/></linearGradient><filter id="m-bruma" x="-2%" y="-5%" width="104%" height="110%"><feGaussianBlur stdDeviation="1.6"/></filter>`
     + '<radialGradient id="m-sol"><stop offset="0" class="so-0"/><stop offset="0.72" class="so-1"/><stop offset="1" class="so-2"/></radialGradient>'
     + `<radialGradient id="m-halo"><stop offset="0" class="h-0"/><stop offset="0.3" class="h-1"/><stop offset="0.55" class="h-2"/><stop offset="1" class="h-3"/></radialGradient>`
+    + grad('m-lejos', 'gradientUnits="userSpaceOnUse"', [[0, 'lj-0'], [1, 'lj-1']])
+    + grad('m-medio', 'gradientUnits="userSpaceOnUse"', [[0, 'md-0'], [1, 'md-1']])
+    + grad('m-ladera', 'gradientUnits="userSpaceOnUse"', [[0, 'ld-0'], [0.55, 'ld-1'], [1, 'ld-2']])
+    // (Campamento 22B) La cara iluminada: el mismo degradado de siempre, con el vector alargado hasta el pie (las paradas de antes
+    // quedan en el mismo sitio: 0.45 × 0.55 y 1 × 0.55) y una parada más, la falda baja, que toma el verde o el dorado de la época.
+    + grad('m-cara', 'gradientUnits="userSpaceOnUse"', [[0, 'cr-0'], [0.2475, 'cr-1'], [0.55, 'cr-2'], [1, 'cr-3']])
     + grad('m-nube', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'nb-0'], [1, 'nb-1']])
     + grad('m-brisa', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'nl-0'], [.29, 'nb-1'], [.67, 'nb-0'], [1, 'nl-0']])
     + grad('m-niebla', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'nl-0'], [0.5, 'nl-1'], [1, 'nl-0']])
@@ -1149,7 +1208,7 @@ function prepararTintas() {
     // degradado para los bancos (rectángulos de los que se ve la mitad de arriba) y los jirones (óvalos enteros): `.v-mar`.
     + '<radialGradient id="m-v-mar"><stop offset="0" class="vm-0"/><stop offset="0.8" class="vm-1"/><stop offset="1" class="vm-2"/></radialGradient>'
     + '<radialGradient id="m-v-rayo" cx="0.48" cy="0.55" r="0.62"><stop offset="0" class="ry-0"/><stop offset="0.45" class="ry-1"/><stop offset="1" class="ry-2"/></radialGradient>';
-  svg.innerHTML = `<defs>${fijas}</defs>`;
+  svg.innerHTML = `<defs>${fijas}${coronaComun()}</defs>`;
   document.body.append(svg);
 }
 
@@ -1203,12 +1262,6 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // común necesita un contenedor de definiciones.
   const defs = grad('m-cielo', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'g-c0'], [horizonte * 0.27, 'g-c1'], [horizonte * 0.56, 'g-c2'], [horizonte * 0.82, 'g-c3'], [horizonte, 'g-c4']])
     + `<radialGradient id="m-resplandor" gradientUnits="userSpaceOnUse" cx="${f1(c.sol[0])}" cy="${f1(yH * H)}" r="${f1(Math.max(W, H) * 0.75)}" gradientTransform="translate(${f1(c.sol[0])} ${f1(yH * H)}) scale(1 0.55) translate(${f1(-c.sol[0])} ${f1(-yH * H)})"><stop offset="0" class="r-0"/><stop offset="0.45" class="r-1"/><stop offset="1" class="r-2"/></radialGradient>`
-    + grad('m-lejos', `gradientUnits="userSpaceOnUse" x1="0" y1="${f1((yH - 0.12) * H)}" x2="0" y2="${f1((yH + 0.12) * H)}"`, [[0, 'lj-0'], [1, 'lj-1']])
-    + grad('m-medio', `gradientUnits="userSpaceOnUse" x1="0" y1="${f1((yH + 0.02) * H)}" x2="0" y2="${f1((yH + 0.26) * H)}"`, [[0, 'md-0'], [1, 'md-1']])
-    + grad('m-ladera', `gradientUnits="userSpaceOnUse" x1="${f1(c.sx)}" y1="${f1(c.sy)}" x2="${f1(c.sx - W * 0.25 * lado)}" y2="${f1(H)}"`, [[0, 'ld-0'], [0.55, 'ld-1'], [1, 'ld-2']])
-    // (Campamento 22B) La cara iluminada: el mismo degradado de siempre, con el vector alargado hasta el pie (las paradas de antes
-    // quedan en el mismo sitio: 0.45 × 0.55 y 1 × 0.55) y una parada más, la falda baja, que toma el verde o el dorado de la época.
-    + grad('m-cara', `gradientUnits="userSpaceOnUse" x1="${f1(c.sx)}" y1="${f1(c.sy)}" x2="${f1(c.sx + ((derX0 - c.sx) * 0.35) / 0.55)}" y2="${f1(H)}"`, [[0, 'cr-0'], [0.2475, 'cr-1'], [0.55, 'cr-2'], [1, 'cr-3']])
     // Los jirones (solo en escritorio: arte-valle.js y arte-pueblo.js) se deshacen desde el centro, sin meseta: más blandos que un banco.
     + (jirones ? '<radialGradient id="m-v-jiron"><stop offset="0" class="vj-0"/><stop offset="1" class="vm-2"/></radialGradient>' : '');
   prepararTintas();
@@ -1284,7 +1337,11 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // La cumbre no es una aguja: el sendero llega a un rellano (la meta) y, a su derecha, el cuerno nevado sube un poco más.
   // Así la bandera de la meta queda por debajo de la cima, dentro de la silueta, y no sobresale contra el cielo.
   // Los campamentos y el detalle de la cumbre crecen con la escena, y encogen si la montaña es baja (teléfono pequeño o acostado).
-  const ec = Math.min(W >= 1100 ? 1.6 : W >= 700 ? 1.25 : 1.1, Math.max(0.74, (piso - c.sy) / 240)), ecC = ec;
+  // En vertical la parte habitable acaba antes del empedrado. Dar a
+  // cada campamento el tamaño del sendero disponible entre ambos.
+  const altoCamino = c.base[1] - c.sy;
+  const maxEscala = W < 700 && H > W ? Math.min(1.1, altoCamino / 177) : 1.6;
+  const ec = Math.max(0.74, Math.min(W >= 1100 ? 1.6 : W >= 700 ? 1.25 : 1.1, maxEscala, (piso - c.sy) / 240)), ecC = ec;
   // El cuerno es la cima: sube en dos tramos desde el rellano (el escalón de la meta, que es parte de la silueta), tiene su pico
   // y baja por la cara derecha en pendiente. Su filo oeste es casi a plomo (ahí la nieve no se sostiene y asoma la roca: ver
   // `cumbre`). Todo son puntos fijos que crecen con la escena (sin `rnd()`).
@@ -1424,7 +1481,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   host.style.setProperty('--v-suelo', `${f1(pb.yg)}px`);
   host.style.setProperty('--v-suelo-atras', `${f1(pb.yg - TERRAZA * pb.u)}px`);
   host.style.setProperty('--v-sol', String(solV));
-  s += `<g id="m-v-pie">${conCamino ? caminoReal(valle.camino) : ''}${pueblo(pb, { ventanas: personas, evitar: arbolV ? [arbolV.x - arbolV.ra, arbolV.x + arbolV.ra] : null, vecinos: htmlVecinos(infoV, infoV.turno), obras: C?.obrasDelPueblo ? C.obrasDelPueblo(C.dia()) : null })}${farolHito ? farolDelPueblo(infoV.lug) : ''}${piscuchas(pisV)}${arbolV ? arbolPrimerDia(arbolV) : ''}${primerPlano({ W, H, sitios: sitiosPP, huecos: huecosPP, k: Math.max(1, pb.u0 * 0.62), forma: valle.forma })}</g>`;
+  s += `<g id="m-v-pie">${conCamino ? caminoReal(valle.camino) : ''}${pueblo(pb, { tienda: host.id === 'montana', ventanas: personas, evitar: arbolV ? [arbolV.x - arbolV.ra, arbolV.x + arbolV.ra] : null, vecinos: htmlVecinos(infoV, infoV.turno), obras: C?.obrasDelPueblo ? C.obrasDelPueblo(C.dia()) : null })}${farolHito ? farolDelPueblo(infoV.lug) : ''}${piscuchas(pisV)}${arbolV ? arbolPrimerDia(arbolV) : ''}${primerPlano({ W, H, sitios: sitiosPP, huecos: huecosPP, k: Math.max(1, pb.u0 * 0.62), forma: valle.forma })}</g>`;
   const { ini: cIni, fin: cFin } = valle.camino; // las cajas [x0, y0, x1, y1] del camino y del árbol: los árboles de honor y el papel picado las esquivan
   const cajasValle = [[Math.min(cIni[0], cFin[0]), Math.min(cIni[1], cFin[1]) - 8, Math.max(cIni[0], cFin[0]), Math.max(cIni[1], cFin[1]) + 4]];
   if (arbolV) cajasValle.push([arbolV.x - arbolV.ra, arbolV.y - arbolV.ra * 1.3, arbolV.x + arbolV.ra, arbolV.y + 4]);
@@ -1475,8 +1532,8 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   const bordeHonor = c.valle > 30 ? borde : null;
   const evitarHonor = bordeHonor ? cajasValle : [...cajasValle, pb.caja, [lg.cx - lg.rx, lg.cy - lg.ry * 4, lg.cx + lg.rx, lg.cy + lg.ry]];
   const honor = arbolesHonor(W, H, bx, compras, plantar, pts, c.sol[0], evitarHonor, bordeHonor);
-  { const alto = veloFino ? Math.max(9, H * 0.02) : H * 0.035; s += `<rect class="suelo" x="0" y="${f1(H - alto)}" width="${W}" height="${f1(alto + 1)}" fill="url(#m-suelo)"/>`; }
-  s += lindero({ W, H, huecos: huecosPP, k: Math.max(1, pb.u0 * .62), forma: valle.forma });
+  { const alto = veloFino || vertical && H - pb.yg < H*.056 ? Math.max(7, Math.min(H*.02,(H-pb.yg)*.36)) : H * 0.035; s += `<rect class="suelo" x="0" y="${f1(H - alto)}" width="${W}" height="${f1(alto + 1)}" fill="url(#m-suelo)"/>`; }
+  s += lindero({ W, H, huecos: huecosPP, calle:lugV.fuente?[pb.xFin,pb.yg+pb.fondoCalle]:null, k: Math.max(1, pb.u0 * .62), forma: valle.forma });
   s += honor.svg; // por delante del suelo que funde el pie de la escena: sus troncos se ven
   // De temporada (el CSS los muestra solo cuando toca): papel picado en las fiestas y cohetes la noche de fin de año.
   const anio = (window.libroCielo?.dia?.() ?? '').slice(0, 4) || String(new Date().getFullYear());
@@ -1504,6 +1561,12 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // La ladera y los refugios también se pueden preparar fuera del documento.
   // Si el motor exige conectar el camino para medirlo, se monta de una vez.
   function montar() {
+    // Hasta aquí se puede cancelar el dibujo. Mantener los vectores de
+    // la vista anterior intactos hasta que llegue el relevo completo.
+    orientarTinta('m-lejos', 0, (yH - 0.12) * H, 0, (yH + 0.12) * H);
+    orientarTinta('m-medio', 0, (yH + 0.02) * H, 0, (yH + 0.26) * H);
+    orientarTinta('m-ladera', c.sx, c.sy, c.sx - W * 0.25 * lado, H);
+    orientarTinta('m-cara', c.sx, c.sy, c.sx + (derX0 - c.sx) * 0.35 / 0.55, H);
     host.replaceChildren(plantilla.content);
     if (!document.documentElement.dataset.sin?.includes('capas')) enCapas(host, W, H); // (rendimiento iPhone) el cielo y las dos sierras del parallax, cada una en su <svg>: ver `enCapas` (`/medir?sin=capas`: como antes, para comparar)
     colocarReloj(host);
@@ -1614,6 +1677,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, quebrada: ladera.quebrada });
   instalarMoneda(host);
   estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, primera, dibujarGuia, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
+  estado.papel = sitioPapelV && host.querySelector('.papel-picado') ? sitioPapelV : null;
   estado.franjaTren = hayVia ? { x: 0, y: via.via - 48 * via.k, w: via.tunel + 16 * via.k, h: 56 * via.k } : null;
   estado.sendero = elementosSendero(host, L);
   if (tocable) { banderas(host, campos, W, H); instalarCierre(); }
@@ -1635,55 +1699,51 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   let colocarPueblo;
   host.dataset.colocando = '';
   try {
-    // Para ubicar a la familia solo hacen falta los rótulos del destino.
-    // Las huellas visibles se trazan al colocar al caminante en su sitio.
-    colocar(sats, false, { conHuellas: inicio === sats });
-    estado.osos = colocarOsos({ host, W, H, c, ec, esc, inicio: pelicula || inicio <= 0 ? sats : Math.min(inicio, sats), campos, nieveMedidas, camino, L, silueta: [...cimaPts, [derX + W, H], [izqX - W, H]], cara: [[c.sx, c.sy], ...cuerno.slice(N_CARA), ...der.filter((p) => p[0] > c.sx + 48 * ecC), [derX + W, H], ...[...quiebre].reverse()], aurora, arriba: Boolean(hoyC && (Cc.geminidas?.(hoyC, 23) || Cc.geminidas?.(hoyC, 1))), cumple: cumples.length > 0, hola: tocable && !pelicula && ultimoTramo(sats), tazas: tocable && !pelicula && tazas });
+    // Medir juntos el nombre y los asientos. La placa de Tú se reserva
+    // en el plano antes de insertarla para no recalcular todo el dibujo.
+    const familia = {
+      host, W, H, c, ec, esc, inicio: pelicula || inicio <= 0 ? sats : Math.min(inicio, sats), campos, nieveMedidas, camino, L,
+      silueta: [...cimaPts, [derX + W, H], [izqX - W, H]],
+      cara: [[c.sx, c.sy], ...cuerno.slice(N_CARA), ...der.filter((p) => p[0] > c.sx + 48 * ecC), [derX + W, H], ...[...quiebre].reverse()],
+      aurora, arriba: Boolean(hoyC && (Cc.geminidas?.(hoyC, 23) || Cc.geminidas?.(hoyC, 1))),
+      cumple: cumples.length > 0, hola: tocable && !pelicula && ultimoTramo(sats), tazas: tocable && !pelicula && tazas,
+    };
+    colocar(sats, false, { conHuellas: inicio === sats, familia });
     // En la app subir() borra los rótulos y las huellas al empezar.
     // Conservar las repisas finales y evitar otra medición de texto y
     // colisiones. La película sí necesita el fotograma inicial completo.
     if (inicio !== sats) colocar(inicio, false, { rotulos: !tocable });
-    // Leer las siluetas en el mismo cálculo que fija los estilos de
-    // inicio. Las capas del pueblo se colocan después, en su orden.
+    podar(host); // (30, idea 19) lo que se puso después (los campamentos, la ladera y los osos) también va podado
+    // (45, idea 175) La otra orilla de la garza: el doble del centro del lago, como variable (CSSOM: sin estilos en línea en el SVG).
+    const lagoG = host.querySelector('.lago[data-gz]');
+    if (lagoG) lagoG.style.setProperty('--gz-x', lagoG.dataset.gz);
+    if ((tocable || ambiente) && !pelicula) {
+      const sitio = sitioFauna(W, H, lg, Math.max(pb.xFin, pb.x0 + 48));
+      dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1);
+      visitaFauna(host, sitio);
+      // El tablón queda en el llano, fuera de las zonas de toque de la plaza,
+      // el lago y la fauna. No se monta dentro de la película ni en la tele.
+      const tablon = host.parentElement?.querySelector('#m-retrato');
+      if (tablon && tocable) {
+        host.dispatchEvent(new CustomEvent('libro:relieve', {detail:{
+          W, H, sy:c.sy, by, techo, ladoV, acostado:valle.forma === 'acostado',
+          via:hayVia ? via.via : Math.min(by-15,c.sy+H*.3), trenK:hayVia ? via.k : 0,
+        }}));
+        const ancho = Math.round(Math.min(108, Math.max(68, W * .085)));
+        const alto = Math.ceil(ancho * .72);
+        const fin = Math.min(lg.cx - lg.rx, sitio.x) - 6;
+        const x = Math.round(ladoV ? fin - ancho - 16 : fin - ancho);
+        const y = Math.round(ladoV ? Math.min(H - alto - 6, pb.yg + 19 - alto) : pb.yg - 52 - alto);
+        tablon.hidden = x < (ladoV ? Math.max(pb.xFin, bx) + 10 : bx + 18) || y < (valle.forma === 'esc' ? 0 : by + (ladoV ? -16 : 4));
+        Object.assign(tablon.style,{left:`${x}px`,top:`${y}px`,width:`${ancho}px`,height:`${alto}px`});
+      }
+    }
+    // Las zonas de toque están en su sitio. Leer el contorno de los
+    // vecinos y las reservas del poste antes de mover ninguna capa.
+    const boton=tocable&&!pelicula&&!ambiente?host.parentElement?.querySelector('#m-parada'):null;
+    boton?.removeAttribute('data-subiendo');
     if ((tocable || ambiente) && !pelicula) colocarPueblo = medirPueblo(host);
     if (!colocarPueblo) host.getBoundingClientRect();
-  } finally { delete host.dataset.colocando; }
-  podar(host); // (30, idea 19) lo que se puso después (los campamentos, la ladera y los osos) también va podado
-  // (45, idea 175) La otra orilla de la garza: el doble del centro del lago, como variable (CSSOM: sin estilos en línea en el SVG).
-  const lagoG = host.querySelector('.lago[data-gz]');
-  if (lagoG) lagoG.style.setProperty('--gz-x', lagoG.dataset.gz);
-  if ((tocable || ambiente) && !pelicula) {
-    const sitio = sitioFauna(W, H, lg, Math.max(pb.xFin, pb.x0 + 48));
-    dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1);
-    visitaFauna(host, sitio);
-    // El tablón queda en el llano, fuera de las zonas de toque de la plaza,
-    // el lago y la fauna. No se monta dentro de la película ni en la tele.
-    const tablon = host.parentElement?.querySelector('#m-retrato');
-    if (tablon && tocable) {
-      host.dispatchEvent(new CustomEvent('libro:relieve', {detail:{
-        W, H, sy:c.sy, by, techo, ladoV, acostado:valle.forma === 'acostado',
-        via:hayVia ? via.via : Math.min(by-15,c.sy+H*.3), trenK:hayVia ? via.k : 0,
-      }}));
-      const ancho = Math.round(Math.min(108, Math.max(68, W * .085)));
-      const alto = Math.ceil(ancho * .72);
-      const fin = Math.min(lg.cx - lg.rx, sitio.x) - 6;
-      const x = Math.round(ladoV ? fin - ancho - 16 : fin - ancho);
-      const y = Math.round(ladoV ? Math.min(H - alto - 6, pb.yg + 19 - alto) : pb.yg - 52 - alto);
-      tablon.hidden = x < (ladoV ? Math.max(pb.xFin, bx) + 10 : bx + 18) || y < (valle.forma === 'esc' ? 0 : by + (ladoV ? -16 : 4));
-      Object.assign(tablon.style,{left:`${x}px`,top:`${y}px`,width:`${ancho}px`,height:`${alto}px`});
-    }
-  }
-  if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb, camino, L); // (32)
-  colocarPueblo?.(); // (34), (51, F3) y (49, 25)
-  if (tocable || pelicula || ambiente) vigilarTurno(host, infoV); // (35) los vecinos cambian de turno con la página abierta
-  if (host === estado?.host || caminando?.host === host) pararCamino(); // (49) una escena nueva no hereda un vecino a medio camino
-  if (infoV.conCapa) capaVecino(host, infoV, infoV.turno); // (37) el vecino que se mueve, en su capa
-  if (ambiente) {
-    host.querySelector('#m-etiquetas')?.replaceChildren();
-    host.querySelector('#m-desc').textContent = 'Los osos en la sierra, el pueblo y el lago.';
-  } else describir(sats, etapa);
-  if (tocable && !pelicula && !ambiente) {
-    const boton=host.parentElement?.querySelector('#m-parada');
     if (boton && parada) {
       const l = enAltura(altitud(parada.datos.m,esc));
       parada.dibujar(boton,parada.datos,{
@@ -1699,7 +1759,17 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
       boton.removeAttribute('title');
       delete boton.dataset.lugar;
     }
-  }
+  } finally { delete host.dataset.colocando; }
+  if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb, camino, L); // (32)
+  colocarPueblo?.(); // (34), (51, F3) y (49, 25)
+  if (tocable || pelicula || ambiente) vigilarTurno(host, infoV); // (35) los vecinos cambian de turno con la página abierta
+  if (host === estado?.host || caminando?.host === host) pararCamino(); // (49) una escena nueva no hereda un vecino a medio camino
+  if (infoV.conCapa) capaVecino(host, infoV, infoV.turno); // (37) el vecino que se mueve, en su capa
+  if ((tocable || ambiente) && !pelicula) prepararCalle(host,pb,lugV,W,H,infoV);
+  if (ambiente) {
+    host.querySelector('#m-etiquetas')?.replaceChildren();
+    host.querySelector('#m-desc').textContent = 'Los osos en la sierra, el pueblo y el lago.';
+  } else describir(sats, etapa);
 }
 
 // Tres estratos de roca bajo el asiento de la familia. La capa superior
@@ -1735,7 +1805,7 @@ function aristaHelada(sx, sy, e) {
  * (`arte-osos.js: sitioOsos`); aquí se le dan el sendero (cada 3 px), la meta (mojón y bandera, con 8 px de aire) y las cajas de lo que
  * se lee encima de la escena (el saldo, la cabecera, la tarjeta de la entrada, los textos de la película).
  */
-function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, camino, L, silueta, cara, aurora, arriba = false, cumple, hola = false, tazas = false }) {
+function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, camino, L, silueta, cara, aurora, arriba = false, cumple, hola = false, tazas = false }, placa) {
   // (Campamento 46, idea 181) Las noches de las Gemínidas (`arriba`) llevan también la cara que mira al cielo, como con aurora; el CSS la
   // enseña con la pose `estrellas` (cielo.js: CUMBRE). Se colocan como con aurora (la cabeza alzada va dentro de la de siempre).
   const conAurora = aurora;
@@ -1757,7 +1827,8 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
     .map((r) => [r.left - hr.left - 6, r.top - hr.top - 6, r.right - hr.left + 6, r.bottom - hr.top + 6]);
   // Los rótulos que ya están puestos (y «Tú»): los osos los esquivan, con 3 px de aire. El ancho de un rótulo es el que le da `etiquetar`
   // (8.2 px por letra, y algo más), no el medido: si la letra todavía no llegó, el texto mide menos y luego crecería sobre los osos.
-  for (const t of host.querySelectorAll('#m-etiquetas > text, #m-etiquetas > rect, #m-yo .yo-anillo')) {
+  if (placa) textos.push([placa.x - 3, placa.y - 3, placa.x + placa.w + 3, placa.y + placa.h + 3]);
+  for (const t of host.querySelectorAll('#m-etiquetas > text, #m-yo .yo-anillo')) {
     const q = t.getBBox();
     if (!q.width) continue;
     let [a, b] = [q.x, q.x + q.width];
@@ -2147,8 +2218,14 @@ function campamento(m, p, cima, i, lado, ec, sol, corta) {
  * diciembre al 6 de enero (el CSS la enseña). En unidades del hito.
  */
 function corona(x, y, r) {
+  return `<use class="v-navidad nav-hito" href="#m-corona-comun" transform="translate(${f1(x)} ${f1(y)}) scale(${(r/1.8).toFixed(3)})"/>`;
+}
+// Cada casa usa la misma corona, a su escala. Un solo dibujo para el
+// libro, la película y los cambios de tamaño a lo largo de la sesión.
+function coronaComun() {
+  const x = 0, y = 0, r = 1.8;
   const bolas = [-2.4, -0.6, 0.9].map((a) => `M${f1(x + Math.cos(a) * r - 0.55)} ${f1(y + Math.sin(a) * r)}a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0Z`).join('');
-  return `<g class="v-navidad nav-hito"><circle class="nh-corona" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"/><path class="nh-bola" d="${bolas}"/>`
+  return `<g id="m-corona-comun"><circle class="nh-corona" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"/><path class="nh-bola" d="${bolas}"/>`
     + `<path class="nh-lazo" d="M${f1(x)} ${f1(y + r)}l-1.3 -0.8l0.2 1.6ZM${f1(x)} ${f1(y + r)}l1.3 -0.8l-0.2 1.6ZM${f1(x - 0.3)} ${f1(y + r)}l-0.5 1.9h0.5l0.3 -1.9ZM${f1(x + 0.3)} ${f1(y + r)}l0.5 1.9h-0.5l-0.3 -1.9Z"/></g>`;
 }
 /** A cuántas unidades del sendero se planta el hito de un campamento (hacia el lado libre) y a qué altura, bajo la cumbre, queda su rellano. */
@@ -2403,6 +2480,9 @@ function sitioPapel(W, H, by, pts, cajas) {
     }));
     return !camino && cajas.every(([a, b, top]) => b < x1 - 6 || a > x2 + 6 || top > y2);
   };
+  // En vertical, por encima del lago y bajo el primer número.
+  // Evita que la cinta cruce un rótulo en las subidas cortas.
+  if(!acostado&&W<700)opciones.unshift([.71,.98,by-36,.8]);
   const o = opciones.find(libre);
   if (o) return [W * o[0], W * o[1], o[2], o[3], true];
   // Sin un sitio libre (muchos árboles de honor): el cordel va de la copa de un árbol a la del siguiente, sin estacas.
@@ -2713,6 +2793,10 @@ function etiquetar(yo, sats = estado.sats) {
   // Cada campamento (mástil, banderín y tienda) y el punto de «Tú» ocupan su sitio: ninguna etiqueta se les encima.
   const e = estado.ec || 1;
   const cajas = campos.map(campo => cajaCampamento(campo, e));
+  if(estado.papel&&W<700){
+    const [x,y,x1,y1]=estado.papel;
+    cajas.push({x,y,w:x1-x,h:y1-y});
+  }
   // (Campamento 31) «Tú» es un osito: ocupa su caja, de la mochila al palito y de las orejas a los pies (más 2 px de aire).
   const tb = cajaTu(estado.ec || 1);
   cajas.push({ x: yo.x + tb.x - 2, y: yo.y + tb.y - 2, w: tb.w + 4, h: tb.h + 4 });
@@ -2782,7 +2866,10 @@ function etiquetar(yo, sats = estado.sats) {
     const otro = { x: lado > 0 || cima ? xc - dx - w : xc + dx, y: yt, w, h, anclaje: lado > 0 || cima ? 'end' : 'start', tx: lado > 0 || cima ? xc - dx - 3 : xc + dx + 3 };
     const encima = { x: xc - w / 2, y: p.y - (cima ? 52 : 46) * e - (h - 20), w, h, anclaje: 'middle', tx: xc };
     const abajo = { x: xc - w / 2, y: p.y + 6 * e, w, h, anclaje: 'middle', tx: xc };
-    const opciones = cima ? [otro, encima, fuera] : [fuera, otro, encima, abajo];
+    // Si la segunda terraza queda cerca de la cima, el letrero
+    // debajo del refugio deja libre la cara iluminada de la montaña.
+    const cerca = W < 700 && estado.H > W && p.y - estado.c.sy < 76 * e && estado.c.base[1] - estado.c.sy < 215;
+    const opciones = cima ? [otro, encima, fuera] : cerca ? [abajo, otro, fuera, encima] : [fuera, otro, encima, abajo];
     const b = opciones.find((o) => !choca(o, m));
     if (!b) continue;
     cajas.push(b);
@@ -2846,17 +2933,19 @@ function etiquetar(yo, sats = estado.sats) {
   host.querySelector('#m-repisa')?.setAttribute('d', repisa);
   host.querySelector('#m-repisa-m')?.setAttribute('d', repisaM);
   ocultarOsos(yo);
-  // Cada etiqueta lleva detrás una placa redondeada (se mide el texto ya dibujado: legible sobre cualquier cielo o ladera).
-  for (const t of caja.querySelectorAll('text.yo-txt')) {
-    const bb = t.getBBox();
-    if (!bb.width) continue;
-    const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    r.setAttribute('class', 'eti-yo');
-    r.setAttribute('x', f1(bb.x - 6)); r.setAttribute('y', f1(bb.y - 1.5));
-    r.setAttribute('width', f1(bb.width + 12)); r.setAttribute('height', f1(bb.height + 3));
-    r.setAttribute('rx', f1((bb.height + 3) / 2));
-    caja.insertBefore(r, t);
-  }
+  const t = caja.querySelector('text.yo-txt');
+  const bb = t?.getBBox();
+  if (!bb?.width) return null;
+  return { t, x: +f1(bb.x - 6), y: +f1(bb.y - 1.5), w: +f1(bb.width + 12), h: +f1(bb.height + 3), radio: f1((bb.height + 3) / 2) };
+}
+
+function ponerPlaca({ t, x, y, w, h, radio }) {
+  const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  r.setAttribute('class', 'eti-yo');
+  r.setAttribute('x', f1(x)); r.setAttribute('y', f1(y));
+  r.setAttribute('width', f1(w)); r.setAttribute('height', f1(h));
+  r.setAttribute('rx', radio);
+  t.before(r);
 }
 
 /**
@@ -2926,7 +3015,7 @@ function elementosSendero(host, largo) {
     yo: host.querySelector('#m-yo'), campos: marcas('.campo'), pintarEtapas: prepararEtapas(host.querySelector('#m-etapas')) };
 }
 
-function colocar(sats, animado, { conHuellas = true, rotulos = true } = {}) {
+function colocar(sats, animado, { conHuellas = true, rotulos = true, familia = null } = {}) {
   const { L, camino, enAltura, esc } = estado;
   const altN = altitud(sats, esc);
   const l = enAltura(altN);
@@ -2972,7 +3061,12 @@ function colocar(sats, animado, { conHuellas = true, rotulos = true } = {}) {
     }
   }
   luminarias(l);
-  if (!animado && rotulos) { etiquetar(p, sats); if (conHuellas) huellas(l); }
+  if (!animado && rotulos) {
+    const placa = etiquetar(p, sats);
+    if (familia) estado.osos = colocarOsos(familia, placa);
+    if (placa) ponerPlaca(placa);
+    if (conHuellas) huellas(l);
+  }
   return p;
 }
 
@@ -3012,6 +3106,8 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
   const l0 = estela ? enAltura(a0) : 0;
   if (estela) estela.classList.add('viva');
   const yo = host.querySelector('#m-yo');
+  const poste=host.parentElement?.querySelector('#m-parada');
+  poste?.setAttribute('data-subiendo','');
   yo.classList.add('anda'); // (31) el osito anda mientras sube; al llegar, quieto
   yo.classList.toggle('sola', sola);
   // (Campamento 48, idea 41) Andando por su cuenta (al abrir), se para un instante en cada campamento que cruza, como para mirar el
@@ -3045,6 +3141,7 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
     if (k < 1) requestAnimationFrame(paso);
     else {
       yo.classList.remove('anda', 'sola', 'para');
+      poste?.removeAttribute('data-subiendo');
       if (festejo) llegar(festejo, p, hasta);
       else if (sola && hasta>desde) saludarGuia(host.querySelector('#m-osos.osos'));
     }

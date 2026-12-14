@@ -2,7 +2,8 @@
 import { $, S, esAdmin, api } from './estado.js';
 import { actualizarSuave, cargarCompras, cargarHistorico, consultarPrecio } from './datos.js';
 import { hoyISO } from './lib.js';
-import './avisar.js';
+import { ilustrarAvisos } from './avisar.js';
+import { osito } from './arte-osos-poses.js';
 import './cuaderno.js';
 import './observatorio.js';
 import './privacidad.js';
@@ -33,6 +34,7 @@ import { reproduciendo } from './pelicula.js';
 import { cargarRed } from './red.js';
 import { enTV } from './tv.js';
 
+ilustrarAvisos(osito);
 instalarParallax();
 pintarLista(); // Una sola vez en carga, para que el farolero acompañe incluso si la cuenta tarda.
 $('principal').inert = false; // Los controles del libro ya tienen sus manejadores.

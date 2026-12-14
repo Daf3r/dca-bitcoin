@@ -1,7 +1,22 @@
-import { osito } from './arte-osos-poses.js';
 import { $ } from './estado.js';
 
 // --------------------------------------------------------------- avisos
+// La primera cifra y los avisos de red pueden llegar antes del ilustrador del libro.
+let dibujarOso;
+export function ilustrarAvisos(osito) {
+  dibujarOso = osito;
+  const se = $('aviso-sello');
+  if (!se.hidden && se.dataset.pendiente) {
+    ponerSello(se, se.dataset.pendiente);
+    situarAviso();
+  }
+}
+function ponerSello(se, cual) {
+  if (!dibujarOso) { se.dataset.pendiente = cual; return; }
+  delete se.dataset.pendiente;
+  se.innerHTML = dibujarOso(cual, { tam: cual === 'sella' ? 50 : 46 }).svg;
+  se.dataset.osito = cual;
+}
 let avisoTimer = 0;
 export const TIEMPO_AVISO = 3500;
 let reconectando = false;
@@ -54,7 +69,8 @@ export function avisar(texto, accion = null, temporal = false, { etiqueta = null
   se.hidden = !(sello && texto);
   delete caja.dataset.sello;
   const cual = sello === true ? 'sella' : sello || '';
-  if (!se.hidden && se.dataset.osito !== cual) { se.innerHTML = osito(cual, { tam: cual === 'sella' ? 50 : 46 }).svg; se.dataset.osito = cual; }
+  delete se.dataset.pendiente;
+  if (!se.hidden && se.dataset.osito !== cual) ponerSello(se, cual);
   // Un solo guía a la vez: mientras espera arropado en el aviso, el del dock no está (es el mismo osito).
   document.documentElement.toggleAttribute('data-guia-fuera', !se.hidden && cual === 'cobija');
   caja.style.setProperty('--aviso-ms', `${ms}ms`);

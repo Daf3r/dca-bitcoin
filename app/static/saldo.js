@@ -19,11 +19,13 @@ export function pintarTextos(libro) {
   vozPintada = libro;
   for (const el of document.querySelectorAll('[data-libro]')) {
     el.dataset.yo ??= el.textContent;
-    el.textContent = libro ? el.dataset.libro : el.dataset.yo;
+    const texto = libro ? el.dataset.libro : el.dataset.yo;
+    if (el.textContent !== texto) el.textContent = texto;
   }
   for (const el of document.querySelectorAll('[data-libro-aria]')) {
     el.dataset.yoAria ??= el.getAttribute('aria-label') ?? '';
-    el.setAttribute('aria-label', libro ? el.dataset.libroAria : el.dataset.yoAria);
+    const etiqueta = libro ? el.dataset.libroAria : el.dataset.yoAria;
+    if (el.getAttribute('aria-label') !== etiqueta) el.setAttribute('aria-label', etiqueta);
   }
   document.documentElement.dataset.voz = libro ? 'libro' : 'yo';
   return true;
@@ -48,25 +50,33 @@ export function pintarMinicab() {
 
 export function pintarPrecio() {
   const estado = S.precio ? (S.viejo || S.errorPrecio ? 'viejo' : 'vivo') : S.errorPrecio ? 'error' : 'cargando';
-  $('cotizacion').dataset.estado = estado;
-  $('precio').textContent = S.precio ? usd0(S.precio) : '—';
-  $('precio-meta').textContent = {
-    vivo: `${S.fuente} · ${haceCuanto(S.precioTs)}`,
-    viejo: `sin actualizar desde las ${hora(S.precioTs)}`,
-    error: 'El mensajero no ha llegado',
-    cargando: 'consultando…',
-  }[estado];
-  // «Coinbase · hace 12 s»: el separador y la hora en sus piezas (el texto no cambia) para que en 320 px vaya «Coinbase» arriba y la
-  // hora abajo, sin un «·» colgando al final de la línea.
-  if (estado === 'vivo') {
-    const fuente = document.createElement('span'), sep = document.createElement('span'), hace = document.createElement('span');
-    fuente.className = 'cot-fuente'; fuente.textContent = S.fuente;
-    sep.className = 'cot-sep'; sep.textContent = ' · ';
-    hace.className = 'cot-hace'; hace.textContent = haceCuanto(S.precioTs);
-    $('precio-meta').replaceChildren(fuente, sep, hace);
+  const tarjeta = $('cotizacion'), precio = $('precio'), meta = $('precio-meta');
+  const cambio = tarjeta.dataset.estado !== estado;
+  if (cambio) tarjeta.dataset.estado = estado;
+  // Conservar la cifra de apertura. Si solo cambia el tiempo transcurrido,
+  // no volver a formar la etiqueta, su fuente ni el separador.
+  if (estado === 'error') {
+    if (cambio) precio.innerHTML = `${ico('zopilote')}<span class="sr">—</span>`;
+  } else {
+    const cifra = S.precio ? usd0(S.precio) : '—';
+    if (cambio || precio.textContent !== cifra) precio.textContent = cifra;
   }
-  // Sin precio, en el hueco de la cifra planea el mensajero (un zopilote): decorativo; el texto de abajo lo dice todo y el «—» sigue ahí para los lectores.
-  if (estado === 'error') $('precio').innerHTML = `${ico('zopilote')}<span class="sr">—</span>`;
+  if (estado === 'vivo') {
+    if (cambio || !meta.querySelector('.cot-hace')) {
+      const fuente = document.createElement('span'), sep = document.createElement('span'), hace = document.createElement('span');
+      fuente.className = 'cot-fuente';
+      sep.className = 'cot-sep'; sep.textContent = ' · ';
+      hace.className = 'cot-hace';
+      meta.replaceChildren(fuente, sep, hace);
+    }
+    const tiempo = haceCuanto(S.precioTs);
+    if (meta.firstChild.textContent !== S.fuente) meta.firstChild.textContent = S.fuente;
+    if (meta.lastChild.textContent !== tiempo) meta.lastChild.textContent = tiempo;
+  } else {
+    const texto = estado === 'viejo' ? `sin actualizar desde las ${hora(S.precioTs)}` :
+      estado === 'error' ? 'El mensajero no ha llegado' : 'consultando…';
+    if (meta.textContent !== texto) meta.textContent = texto;
+  }
   // Cuánto subió o bajó desde el cierre de ayer (con menos de 3 días de histórico, no se muestra).
   const v = S.precio && estado !== 'error' ? variacionAyer(S.historico, S.precio) : null;
   const el24 = $('precio-24');
@@ -114,10 +124,11 @@ let unidadPintada = null;
 let valorMostrado = null; // el valor en dólares de la línea de abajo
 function etiquetaUnidad() {
   const u = unidadVista();
-  $('s-unidad').textContent = ETIQUETA_UNIDAD[u];
+  if ($('s-unidad').textContent !== ETIQUETA_UNIDAD[u]) $('s-unidad').textContent = ETIQUETA_UNIDAD[u];
   $('s-unidad').dataset.vivo = u === 'usd' ? '1' : ''; // el punto «en vivo»: el valor sigue al precio
   $('s-saldo-v').style.setProperty('--u-em', String(ANCHO_UNIDAD[u]));
-  $('s-saldo-ayuda').textContent = `${vozLibro() ? 'Saldo del libro' : 'Tu saldo'}${u === 'usd' ? ' en dólares, al precio en vivo' : ''}. Toca para verlo en ${NOMBRE_SIGUIENTE[u]}.`;
+  const ayuda = `${vozLibro() ? 'Saldo del libro' : 'Tu saldo'}${u === 'usd' ? ' en dólares, al precio en vivo' : ''}. Toca para verlo en ${NOMBRE_SIGUIENTE[u]}.`;
+  if ($('s-saldo-ayuda').textContent !== ayuda) $('s-saldo-ayuda').textContent = ayuda;
 }
 // Huevo de pascua (idea 28): siete toques seguidos en el saldo y el libro dice cuántas pupusas son (a $0.75, solo es una cuenta curiosa).
 let toquesSeguidos = 0, ultimoToque = 0;
@@ -194,6 +205,7 @@ function pintarBonito() {
 }
 
 /** La línea bajo el saldo: lo que valen tus sats (con su propio odómetro) y la ganancia, con formas cortas en pantallas muy pequeñas. */
+let resumenMostrado;
 export function pintarLinea() {
   const linea = $('s-valor');
   const libro = vozLibro(); // a quien solo mira se le habla del libro, no de «ti» (campamento 17)
@@ -204,6 +216,15 @@ export function pintarLinea() {
   // (Campamento 20) El renglón va en piezas que no se parten por dentro: «valen $X», «· píldora» y «· ya realizaste $Y». El CSS
   // (`.saldo-d:has(> .sd-v)`) las acomoda en una fila que se envuelve y esconde el «·» de la pieza que empieza un renglón: nada queda
   // colgando y el monto nunca se separa de su texto. El `textContent` de `#s-valor` es el mismo de siempre.
+  // El histórico puede llegar después de la cotización y cambiar la
+  // gráfica aunque ni un dígito de la ganancia haya cambiado.
+  const clave = [unidadVista(), R.sats, R.valor, R.gan, R.pct, R.nVentas, R.realizada, libro].join('/');
+  const anterior = linea.querySelector('.sd-gan');
+  if (anterior && clave === resumenMostrado) {
+    actualizarMini(anterior, libro);
+    return;
+  }
+  resumenMostrado = clave;
   const pieza = (clase) => { const e = document.createElement('span'); e.className = clase; return e; };
   const sep = () => { const i = document.createElement('i'); i.className = 'sd-sep'; i.textContent = ' · '; return i; };
   const v = pieza('sd-v');
@@ -241,12 +262,22 @@ export function pintarLinea() {
     r.append(sep(), t);
     linea.append(r);
   }
+  actualizarMini(grupo, libro);
+}
+
+function actualizarMini(grupo, libro) {
+  const anterior = grupo.querySelector('.mini');
   // Mini línea del valor de tu saldo en los últimos 30 días (solo con histórico; en pantallas muy pequeñas se oculta).
   if (R.nCompras >= 3 && S.histEstado === 'ok' && S.precio) {
     const serie = serieValor(R.items, S.historico, S.precio, hoyISO()).slice(-30);
     const mini = miniLinea(serie.map((d) => d.valor), serie.length ? `Valor ${libro ? 'del saldo' : 'de tu saldo'} en los últimos ${serie.length} días: de ${usd0(serie[0].valor)} a ${usd0(serie.at(-1).valor)}` : '');
-    if (mini) grupo.append(mini);
+    if (mini) {
+      if (!anterior) grupo.append(mini);
+      else if (!anterior.isEqualNode(mini)) anterior.replaceWith(mini);
+      return;
+    }
   }
+  anterior?.remove();
 }
 
 // 201 · El siguiente tramo cabe en el mismo renglón. El botón se conserva
@@ -338,7 +369,11 @@ function abrirLibro(plantilla) {
     pintarPrecio();
     pintarSaldo(null);
     pintarToca();
-    requestAnimationFrame(() => setTimeout(continuar, 0));
+    clearTimeout(limite);
+    // El límite de red deja de ser necesario. No dejar que se cuele
+    // entre el saldo completo y su primer fotograma.
+    const oculto = setTimeout(continuar, 100);
+    requestAnimationFrame(() => { clearTimeout(oculto); setTimeout(continuar, 0); });
   }, continuar);
 }
 abrirLibro($('modulos'));

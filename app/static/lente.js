@@ -2,7 +2,6 @@
 // cambia la hora de la app, las preferencias del libro ni el URL del pase.
 import {cartasDelCielo,encuadre,estacionesDelCielo,limitar,lugaresLente,paraje,poblado,reparto} from './ruta-lente.js';
 import {panorama} from './arte-lente.js';
-import {pigmentos} from './piezas-lente.js';
 import {vecinos} from './habitantes-lente.js';
 import {faunaDeCerca,interiorLente,planesLente} from './salas-lente.js';
 import {calles} from './sonido-lente.js';
@@ -234,7 +233,7 @@ export function abrir(origen,{zona='plaza',ambiente=false,iniciar=''}={}) {
     }
     if(tipo==='valle'){
       const n=plan==='canasta'?String(accion):'normal';
-      if(n!==frente && (frente||plan==='canasta'))$('de-calle').innerHTML=vecinos(pigmentos(pase),pase,reparto[plan==='canasta'?accion:-1]);
+      if(n!==frente && (frente||plan==='canasta'))$('de-calle').innerHTML=vecinos(pase,reparto[plan==='canasta'?accion:-1]);
       frente=n;
       encuadrar();
     } else {

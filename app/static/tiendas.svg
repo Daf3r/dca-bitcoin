@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Fachadas a escala del pueblo. El origen es el centro del umbral.
+       Se estampan en la fila de casas, detrás de quienes salen a la calle. -->
+  <defs>
+    <g id="umbral">
+      <path fill="#722f21" d="M-4.76-6.2h9.52V0h-9.52Z"/>
+      <path fill="#b86434" d="M-4-6h8v3.9h-8Z"/>
+      <path fill="#753b2d" d="M-3.62-6h1v3.9h-1ZM2.62-6h1v3.9h-1Z"/>
+      <path fill="currentColor" d="M-4.89-2.21h9.78v2.14h-9.78Z"/>
+      <path fill="#ffcc66" d="M-5.32-2.61H5.32v.64H-5.32ZM-4.12-1.62h.37v1.3h-.37Zm7.86 0h.37v1.3h-.37Z"/>
+    </g>
+    <g id="toldo">
+      <path fill="#6e332f" d="M-5-8.97H5L6.21-6.3H-6.21Z"/>
+      <path fill="#fff1c1" d="M-4.75-8.55h9.5L6-6.63v.43l-.87.72L4.3-6l-.86.52L2.61-6l-.9.52L.87-6 0-5.48-.84-6l-.87.52-.9-.52-.83.52-.86-.52-.83.52L-6-6.2v-.43Z"/>
+      <path fill="currentColor" d="M-4.75-8.55h1.41l-.96 2.42q-.85 1.3-1.7-.04v-.46ZM-2-8.55h1.36l-.2 2.5q-.9 1.24-1.76-.03v-.55ZM.64-8.55H2l.59 1.92v.55q-.86 1.27-1.75.04ZM3.36-8.55h1.39L6-6.63v.46q-.85 1.34-1.7.04Z"/>
+      <path d="M-5.7-6.6H5.7" stroke="#943927" stroke-width=".18" fill="none"/>
+    </g>
+    <g id="hogaza">
+      <ellipse rx=".8" ry="1.46" fill="#ffc14d"/>
+      <path stroke="#fff0ae" stroke-width=".27" stroke-linecap="round" d="M-.57-.38l.77-.3M-.35.4.48.1"/>
+    </g>
+    <g id="tienda-pan" color="#ef6e2e">
+      <use href="#umbral"/>
+      <use href="#hogaza" transform="translate(-2.65 -3.11) rotate(21)"/>
+      <use href="#hogaza" transform="translate(-1.35 -3.67) rotate(21)"/>
+      <use href="#hogaza" transform="translate(0 -3.34) rotate(21)"/>
+      <use href="#hogaza" transform="translate(1.33 -3.58) rotate(21)"/>
+      <use href="#hogaza" transform="translate(2.68 -3.17) rotate(21)"/>
+      <use href="#toldo"/>
+    </g>
+    <g id="tienda-aula" color="#0d7673">
+      <use href="#umbral"/>
+      <path fill="#11575d" d="M-4.28-6.3h8.56V-.55h-8.56Z"/>
+      <path d="M-3.01-4.87-.33-4.5 0-4v2.36l-3.02-.6Z" fill="#fff5d9"/>
+      <path d="M.1-4.04 1.2-4.76 3-4.92v2.39l-2.9.88Z" fill="#ffbc4a"/>
+      <path fill="none" stroke="#965137" stroke-width=".2" d="M-2.3-3.82l1.7.37M-2.3-3.29l1.65.35"/>
+      <path fill="none" stroke="#fffcda" stroke-width=".38" d="M.7-2.98l.89-1.14.71.88"/>
+      <use href="#toldo"/>
+    </g>
+    <g id="tienda-fruta" color="#df4439">
+      <use href="#umbral"/>
+      <path d="M-3-3.4l-.56-1.67q1.63-.19 1.83 1.85L.3-5.24l.55 1.27 1.06-1.04 1.68-.03-1.47 1.82Z" fill="#217d4c"/>
+      <circle cx="-2.71" cy="-3.32" r=".97" fill="#ffb32a"/><circle cx="-1.4" cy="-3.88" r=".91" fill="#9bda5d"/>
+      <circle cy="-3.26" r=".94" fill="#f34e2a"/><circle cx="1.24" cy="-3.8" r=".95" fill="#ffbc31"/><circle cx="2.37" cy="-3.28" r=".79" fill="#8ad76e"/>
+      <use href="#toldo"/>
+    </g>
+    <g id="tienda-tamales" color="#167061">
+      <use href="#umbral"/>
+      <path d="M-1.8-4.39-2.67-5.63-.97-4.81 0-5.61.44-4.93 1.9-5.8 1.21-4.11Z" fill="#8bcb41"/>
+      <path d="M-2.48-4.46h4.96v.87q0 1.38-1.44 1.38h-2.32q-1.2 0-1.2-1.38Z" fill="#352b3b"/>
+      <path d="M-2.96-4.38h5.92" fill="none" stroke-width=".45" stroke="#ffcf77"/>
+      <use href="#toldo"/>
+    </g>
+    <g id="tienda-comal" color="#c34127">
+      <use href="#umbral"/>
+      <ellipse cy="-3.01" rx="3.45" ry=".81" fill="#332435"/>
+      <path fill="none" stroke="#ffeeaf" stroke-linecap="round" stroke-width=".86" d="M-2.23-3.5h.67M-.44-3.42h.9M1.46-3.51h.75"/>
+      <use href="#toldo"/>
+    </g>
+    <g id="tienda-cafe" color="#248467">
+      <use href="#umbral"/>
+      <path d="M1.67-4.44q2.1-.51 1.41 1.21-.25.51-1.41.51" stroke="#fff8c6" stroke-width=".48" fill="none"/>
+      <path d="M-2.6-4.88h4.66q0 2.73-1.83 2.73h-1.01q-1.82 0-1.82-2.73" fill="#fff8c6"/>
+      <ellipse cx="-.29" cy="-4.68" rx="1.91" ry=".39" fill="#512b2b"/>
+      <use href="#toldo"/>
+    </g>
+    <g id="lucero">
+      <path fill="#ffd95a" d="M0-11.3l.43 1.36h1.45L.79-9.2l.33 1.41L0-8.6l-1.11.81.35-1.41-1.12-.74h1.46Z"/>
+    </g>
+    <g id="tienda-farol" color="#c92336">
+      <use href="#umbral"/>
+      <path fill="#ffef99" d="M-3.1-5.32h1.31v2.31H-3.1ZM1.79-5.32H3.1v2.31H1.79Z"/>
+      <use href="#lucero" transform="translate(0 5.46)"/>
+      <use href="#toldo"/><use href="#lucero"/>
+    </g>
+    <g id="tienda-tren" color="#18674c">
+      <use href="#umbral"/>
+      <path fill="#e32734" d="M-2.9-5.2h2.2v.94H2.7v1.43h-5.6Z"/>
+      <path stroke="#ffeea0" stroke-linecap="round" stroke-width=".82" d="M-2-2.83h.18m3.52 0h.18M-1.9-4.52h.16M1.7-5v.7"/>
+      <use href="#toldo"/><use href="#lucero"/>
+    </g>
+  </defs>
+</svg>

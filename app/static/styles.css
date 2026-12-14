@@ -548,7 +548,7 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
   #principal[inert] > :not(.col-principal), #principal[inert] .col-principal > :not(#toca) { display:none; }
 }
 .toca {
-  display:flex; gap:15px; align-items:center; padding:14px 18px; margin:0;
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center; padding:13px 16px; margin:0;
   background:linear-gradient(110deg,color-mix(in srgb,var(--senal) 9%,var(--s1)),var(--s1));
   border:1px solid color-mix(in srgb,var(--senal) 28%,var(--s3));
   border-radius:20px; color:var(--txt2); font-size:1rem; --senal:var(--sube);
@@ -557,9 +557,14 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 .toca:is([data-estado="toca"],[data-estado="ultimo"]) { --senal:var(--naranja); }
 .toca[data-estado="perdida"] { --senal:var(--txt3); }
 .toca svg { width:48px; height:48px; flex:none; color:var(--senal); }
-#toca-txt { display:block; color:var(--txt); font-weight:700; }
-#toca-ultima { display:block; margin-top:3px; font-size:.9rem; font-weight:450; }
-@media (max-width:359px) { .toca { padding:12px; gap:10px; } .toca svg { width:36px; height:36px; } }
+#toca-txt { display:block; color:var(--txt); font:700 1.09rem/1.3 var(--serif); overflow-wrap:anywhere; }
+.to-plazo { display:grid; justify-items:end; padding-inline-start:13px; border-inline-start:1px solid var(--s3); color:var(--txt); }
+.to-plazo small { color:var(--txt2); font-size:.8rem; }
+.to-plazo time { font-size:.96rem; font-weight:720; }
+.to-plazo[hidden] { display:none; }
+#toca-ultima { display:block; margin-top:3px; font-size:.85rem; font-weight:450; }
+@media(max-width:369px) { html[data-letra] .toca { grid-template-columns:auto minmax(0,1fr); } html[data-letra] .to-plazo { grid-column:2; display:flex; gap:5px; flex-wrap:wrap; padding:0; border:0; } html[data-letra] .to-plazo[hidden] { display:none; } }
+@media (max-width:359px) { .toca { padding:11px; gap:9px; } .toca svg { width:33px; height:33px; } .to-plazo { padding-inline-start:9px; } }
 /* @fin-apertura */
 /* Gran caída (opcional): informativa y neutra, con «Ocultar hoy». */
 .caida { display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 16px; background: var(--s1); border: 1px solid var(--s3); color: var(--txt2); font-size: 0.9375rem; line-height: 1.4; }
@@ -2224,7 +2229,7 @@ html:not([data-efectos="ninguno"]) .pino-nuevo { transform-box: fill-box; transf
 @media(hover:hover) { #m-parada:hover b { background:#174f50; } }
 @media(prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-ligero],[data-reposo],[data-escena-fuera]) #m-parada:focus-visible svg { animation:pa-entrada .5s ease-in-out; }
-  .escena:has(#m-yo.anda) #m-parada:not(:focus-visible) { opacity:0; pointer-events:none; }
+  #m-parada[data-subiendo]:not(:focus-visible) { opacity:0; pointer-events:none; }
 }
 @keyframes pa-entrada { 50% {transform:translateY(-3px)} }
 html[data-tv] #m-parada { display:none; }
@@ -8028,13 +8033,9 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
 :is(#d-anuario, #d-cronista, #d-medalla, #d-carta)::backdrop {
   backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2);
 }
-/* Con :has() en body y un * al final, insertar una sola figura podía
-   recalcular los estilos de todo el libro. La pausa se hereda únicamente
-   desde la escena cubierta. :where mantiene la prioridad de las demás pausas. */
-body:has(> dialog[open]) .dh-postal,
-body:has(#d-fauna[open]) #m-laguna,
-body:has(:is(#d-fauna, #d-tiempo, #d-almanaque)[open]) #pu-paisaje,
-body:has(#proyeccion[open]) #dv-taller { --bajo-dialogo: paused; }
+/* La pausa se hereda de la ilustración cubierta. efectos.js la cambia
+   cuando se abre o se retira una hoja, sin recorrer el libro en cada paso. */
+[data-tras-dialogo] { --bajo-dialogo: paused; }
 :where(.dh-postal, #m-laguna, #pu-paisaje, #dv-taller) * {
   animation-play-state: var(--bajo-dialogo, running) !important;
 }
@@ -10152,6 +10153,12 @@ html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(-
   html:not([data-tv]) .sd-gan { margin-top:2px; padding-block:2px; }
   html:not([data-tv]) .prox button { vertical-align:top; }
 }
+/* En vertical muy corto el cambio de valor acompaña a la cifra si
+   caben juntos. Con importes largos baja entero a su renglón. */
+@media (max-height:600px) and (max-width:420px) and (orientation:portrait) {
+  html:not([data-tv]) .saldo-d { min-height:1.9em; }
+  html:not([data-tv]) .saldo-d > .sd-v { flex-basis:auto; }
+}
 /* En horizontal la barra comparte la columna del saldo. Reservar el ancho
    completo de la unidad, incluidos el borde y la flecha, aun con letra grande. */
 @container paisaje (max-height:520px) and (min-aspect-ratio:3/2) {
@@ -11893,7 +11900,7 @@ html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { d
   #d-retrato .retratos-pie { margin-top:8px; }
   #retratos-incursion { width:100%; }
 }
-.escena:has(#montana[data-incursion]) {
+.escena[data-cielo-incursion] {
   --c0:#060d26; --c1:#112847; --c2:#285771; --c3:#488e92; --c4:#ecc981;
   --cielo-txt:#fff9e9; --cielo-txt2:#e5f5ff; --cielo-marca:#ffc167; --cielo-sombra:#031426;
 }
@@ -12509,3 +12516,48 @@ html[data-abrigo=lluvia] #m-yo .oso-tu .oso-capote { display:inline; fill:var(--
 #m-yo .oso-tu[data-pausa=chocolate] .oso-palo { fill:#db4d34; stroke:#fff3c6; }
 #m-yo .oso-tu[data-pausa=siesta] .oso-palo { fill:none; stroke:#fff3c6; stroke-width:.9px; }
 #m-yo .oso-tu[data-pausa=siesta] { rotate:-6deg; }
+
+/* Una banda de calle, en coordenadas del pueblo. No altera la altura del
+   resumen ni los botones que ya reciben los toques sobre las fachadas. */
+.montana > .v-paseantes { position:absolute; pointer-events:none; user-select:none; }
+html:not([data-efectos=todos]) .v-paseantes,
+html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-paseantes { display:none; }
+@media (max-width:699px) and (orientation:portrait) {
+  html[data-pestanas]:not([data-tv]) .aviso[data-efemeride] {
+    bottom:calc(var(--dock-abajo) + var(--dock-h) + clamp(120px,21dvh,194px));
+    width:max-content; max-width:calc(100vw - 48px); padding:8px 13px 12px;
+    font-size:.826rem; line-height:1.32; border-radius:16px; text-wrap:balance;
+  }
+}
+
+/* 310 · Las tejas reflejan el alba y la plaza recoge el color de las
+   lámparas. Las fachadas siguen las pinturas reales de cada hogar. */
+.v-pueblo .v-ig-vitrales { fill:color-mix(in oklab, #169fad calc(var(--v-luz) + 22%), #174166); }
+.v-pueblo .v-calado { fill:color-mix(in oklab,#ffedc2 calc(var(--v-luz) + 24%), var(--monte)); }
+.montana .v-pueblo { --v-cal:#ffedd1; --v-teja:#d45735; --v-teja-s:#86302c; }
+html:is([data-cielo=amanecer],[data-cielo=atardecer]) .v-pueblo {
+  --v-luz:70%; --v-som:56%; --v-teja:#c94b32; --v-blanco:83%;
+}
+html[data-cielo=noche] .v-pueblo { --v-luz:38%; --v-som:33%; --v-cal:#eab37a; }
+.v-pueblo .v-calle { fill:color-mix(in oklab, #edb67b calc(var(--v-luz) + 10%), var(--monte-sombra)); }
+.v-pueblo .v-plaza { fill:color-mix(in oklab, #ffe3ae calc(var(--v-luz) + 7%), var(--monte-sombra)); }
+.v-pueblo .v-plaza-borde { stroke:color-mix(in oklab,#bd8457 var(--v-luz),var(--monte-sombra)); stroke-linecap:round; opacity:.6; }
+.v-pueblo .v-ig-moldura { stroke:color-mix(in oklab,#c28051 calc(var(--v-luz) + 5%),var(--monte-sombra)); stroke-linecap:round; }
+.v-pueblo .v-ig-campana { fill:color-mix(in oklab,#ffbd4b calc(var(--v-luz) + 18%),#ac4421); }
+.v-pueblo .v-ki-madera { stroke:color-mix(in oklab,#ffdfaa calc(var(--v-blanco) - 4%),#7c3828); }
+.v-pueblo .v-ki-techo { fill:color-mix(in oklab,#14a298 calc(var(--v-luz) + 14%),#184260); }
+.v-pueblo .v-ig-frente { fill:color-mix(in oklab, #fff2d9 calc(var(--v-luz) + 12%), var(--monte)); }
+html[data-navidad][data-cielo=noche] .v-pueblo .v-ig-frente { fill:color-mix(in oklab,#ffd799 62%, var(--monte)); }
+html[data-navidad] .v-pueblo .v-foco { stroke-width:.16; stroke:#ffd974; }
+
+/* La ropa varía con el oficio. La cara conserva contraste al amanecer,
+   también cuando todos los vecinos se pintan en una misma pasada. */
+.montana .v-vo-rasgo { fill:#402634; }
+.montana .v-vo-som { fill:color-mix(in oklab,#f29972 calc(var(--v-blanco) + 12%),var(--monte-sombra)); }
+.montana :is(.v-vo-pelo,.v-vo-pelo2) { fill:color-mix(in oklab,#fff6dd calc(var(--v-blanco) + 16%),var(--monte)); }
+html[data-cielo=noche] .montana :is(.v-vo-pelo,.v-vo-pelo2) { fill:#c8c9cd; }
+html[data-cielo=noche] .montana .v-vo-som { fill:#b58280; }
+.montana .v-vecinos { --vo-verde:#119782; --vo-palma:#ffbd56; --vo-rojo:#e64138; --vo-maiz:#fc8c34; }
+html:is([data-cielo=amanecer],[data-cielo=atardecer]) .v-tiendita { opacity:.92; }
+html[data-cielo=noche] .v-tiendita { opacity:.78; }
+html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { display:none; }
