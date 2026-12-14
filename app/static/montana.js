@@ -1908,8 +1908,9 @@ function tazasCumbre(g, sitio, { e, sendero, textos, nieve, conAire, telefono },
   // (67a, Fable) Cada taza, con su base en (x, y): en la maqueta iban en fila y medían 2 a 3 px en el teléfono (tres motitas). Ahora, más
   // grandes (`K_TAZA`), con su asa y en racimo: la roja detrás, en medio, y la azul y la amarilla delante, con el asa hacia fuera.
   const tazas = (ax, ay) => [[0, -1.05], [-1.3, 0], [1.3, 0]].map(([dx, dy]) => [ax + dx * E, ay + dy * E]);
-  const alto = { libro: 2.6, cartas: 3.7, binoculares: 3.6 }[semana] ?? 5.6; // (67b) lo de la semana es más bajo que las tazas con su vapor: se arrima más
-  const cajaDe = (ax, ay) => [ax - 3.2 * E, ay - alto * E, ax + 3.2 * E, ay + 0.6 * E]; // con sus asas y su vapor
+  // La taza trasera sube 1.05 y el vapor otros 4.7, más el trazo.
+  const alto = { libro: 2.6, cartas: 3.7, binoculares: 3.6 }[semana] ?? 6; // (67b) lo de la semana es más bajo que las tazas con su vapor: se arrima más
+  const cajaDe = (ax, ay) => [ax - 3.8 * E, ay - alto * E, ax + 3.3 * E, ay + 0.7 * E]; // incluye la sombra a la izquierda
   const toca = (b, c, aire = 0) => b[0] < c[2] + aire && b[2] > c[0] - aire && b[1] < c[3] + aire && b[3] > c[1] - aire;
   // El cuerpo de cada oso (su caja sin la sombra de delante: hasta sus pies).
   const cuerpos = sitio.cajas.map((c, i) => [c[0], c[1], c[2], Math.min(c[3], sitio.lista[i]?.y ?? c[3])]);
@@ -1919,7 +1920,13 @@ function tazasCumbre(g, sitio, { e, sendero, textos, nieve, conAire, telefono },
   // Pegadas a ellos: a la altura de los pies de alguno (o un poco más abajo), lo más cerca posible del centro del grupo (en el teléfono,
   // primero delante); pueden pisar su sombra, pero ni las tazas ni su vapor tocan el cuerpo de ningún oso.
   const pegadas = [];
-  for (let x = x0 - 8 * E; x <= x1 + 8 * E; x += E) for (const y of [...new Set([...sitio.lista.map((o) => o.y), ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((k) => pie + k * u)])]) pegadas.push([x, y, true]);
+  // Con la repisa nueva la nieve a veces queda bajo el oso de un
+  // extremo. Buscar también justo por debajo de sus pies, dejando
+  // sitio para el vapor. Las alturas son las mismas en cada x.
+  const alturas = new Set([...sitio.lista.map((o) => o.y),
+    ...Array.from({ length: 13 }, (_, k) => pie + k * u),
+    pie + alto * E + 2, pie + alto * E + 2 + 2 * u]);
+  for (let x = x0 - 8 * E; x <= x1 + 8 * E; x += E) for (const y of alturas) pegadas.push([x, y, true]);
   const lejos = ([x, y]) => Math.abs(x - cx) + (telefono ? 2 : 1) * Math.abs(y - (pie + 1.5 * u)) + (!telefono && x < cx ? 3 * E : 0);
   pegadas.sort((p, q) => lejos(p) - lejos(q));
   // (67a, Fable) Primero al pie de los osos: delante de ellos, sobre la nieve limpia, a un paso de sus sombras (a un lado quedaban lejos,
@@ -1928,7 +1935,7 @@ function tazasCumbre(g, sitio, { e, sendero, textos, nieve, conAire, telefono },
   for (const [ax, ay, pegada] of telefono ? [...alPie, ...delante, ...lados, ...pegadas] : [...alPie, ...lados, ...delante, ...pegadas]) {
     const b = cajaDe(ax, ay);
     if (![b[0], b[1], b[2], b[3]].every(Number.isFinite)) continue;
-    if (pegada ? cuerpos.some((c) => toca(b, c, 1)) : sitio.cajas.some((c) => toca(b, c, 2))) continue;
+    if (pegada ? cuerpos.some((c) => toca(b, c, 2)) : sitio.cajas.some((c) => toca(b, c, 2))) continue;
     if (textos.some((c) => toca(b, c))) continue;
     if (sendero.some(([sx, sy]) => Math.max(b[0] - sx, 0, sx - b[2]) ** 2 + Math.max(b[1] - sy, 0, sy - b[3]) ** 2 < 64)) continue;
     if (![[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].every(([px, py]) => conAire(px, py))) continue;
@@ -2702,6 +2709,13 @@ function etiquetar(yo, sats = estado.sats) {
     }
   }
   const pisaSenda = (b) => senda.some((o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
+  // Si el tramo final es corto y la izquierda está ocupada por un
+  // refugio, probar su techo antes de poner la placa sobre los osos.
+  const cumbre = campos.find(c => c.cima);
+  if (cumbre && e < .9 && yo.y > cumbre.p.y && yo.y - cumbre.p.y < 65 * e
+      && Math.abs(yo.x - cumbre.p.x) < 30 * e) {
+    yoOpc.splice(1, 0, { ...yoOpc[0], y: arriba - 6 - hYo });
+  }
   const yb = yoOpc.find((o) => !choca(o) && !pisaSenda(o)) ?? yoOpc.find((o) => !choca(o)) ?? yoOpc[0];
   cajas.push(yb);
   const prioridad = (m) => (m === estado.esc.cima ? 0 : m === estado.meta ? 1 : 2);
@@ -2759,9 +2773,11 @@ function etiquetar(yo, sats = estado.sats) {
     // Al salir de la curva bajo el refugio, la etiqueta lateral puede
     // ocupar el único asiento nevado. Probar la esquina inferior junto
     // a la misma marca antes de ceder ese espacio, con idénticos límites.
-    const cumbre = campos.find(c => c.cima);
     if (cumbre && Math.abs(p.x - cumbre.p.x) < 36 * e && p.y > cumbre.p.y && p.y - cumbre.p.y < 52 * e) {
-      opciones.unshift({ ...opciones[0], y: p.y + h / 10 });
+      // En una ladera corta la marca puede caer casi a la altura de
+      // la bandera. Dejar la repisa de los osos entre ambas cotas.
+      const bajo = e < .85 ? Math.min(cumbre.p.y + 46 * e, p.y + 26) : p.y;
+      opciones.unshift({ ...opciones[0], y: Math.max(p.y + h / 10, bajo) });
     }
     // El rótulo de la etapa puede ir sobre una marca fina (intermedia), que entonces se esconde: el rótulo manda.
     const sinFinas = cajas.filter((o) => !o.fina || o.m === eSig.m);

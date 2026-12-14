@@ -81,6 +81,8 @@ SOLO='día normal|Nochebuena|cumbre: las tazas' node tests/banco_rendimiento.mjs
 - Las siluetas de las fachadas y sus banderas se comprueban también contra los tres osos. Hay un banderín corto en las repisas muy cercanas a la cima. Donde cabe el largo se respeta la altura del símbolo. El asiento en la nieve vuelve a quedar libre.
 - Pasaron las 114 comprobaciones de los osos, incluida la película. En los ocho fondos de noviembre y diciembre la legibilidad del contorno va del 98 al 100 %. El límite se mantiene en 95 %.
 
+La ampliación de los refugios también cambió el sitio libre junto a la cima. Se ensayaron 26 saldos en cuatro tamaños de pantalla. En 320 px la cifra de la etapa baja para ceder la nieve a los tres osos. En apaisado se ensaya otra posición para la placa del escalador. En las celebraciones se comprueba el contorno completo del vapor y de la sombra antes de apoyar las tazas, incluidos los escritorios de 1440, 1920 y 2560 px. Pasaron las 13 comprobaciones del macizo y las 25 del baúl de la cumbre sin cambiar sus umbrales.
+
 ## Para la siguiente expedición
 
 Estas ideas quedan abiertas. El orden permite reutilizar los dibujos y horarios del pueblo.
