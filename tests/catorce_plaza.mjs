@@ -12,6 +12,19 @@ try{
     await pista.waitFor({timeout:6500});
     assert.equal(await pista.count(),1);
     const ver=()=>pista.evaluate(c=>c.toDataURL());
+    // El reloj de Node puede avanzar sin que Chromium llegue a pintar
+    // otro cuadro. Muestrear tiempo en pantalla incluso con CPU ocupada.
+    const esperarCuadros=ms=>p.evaluate(duracion=>new Promise((resolver,rechazar)=>{
+      const limite=setTimeout(()=>rechazar(new Error('la vista dejó de entregar cuadros')),8500);
+      let comienzo,cuadros=0;
+      function siguiente(t){
+        comienzo??=t;
+        if(++cuadros>=4&&t-comienzo>=duracion){clearTimeout(limite);resolver();}
+        else requestAnimationFrame(siguiente);
+      }
+      requestAnimationFrame(siguiente);
+    }),ms);
+    await p.waitForSelector(escenario+'[data-escena]');
     const primera=await ver();
     const a=await pista.evaluate(c=>{
       const {y,height,x,width}=c.getBoundingClientRect(), aviso=document.querySelector('#aviso[data-efemeride]:not([hidden])')?.getBoundingClientRect();
@@ -51,7 +64,7 @@ try{
     });
     assert.equal(await p.locator('#montana .v-portada[href$="#portada-aula"]').count(),1);
     await foto('309-'+width+'-uno');
-    await p.waitForTimeout(740);
+    await esperarCuadros(740);
     assert.notEqual(primera===await ver(),true,'la plaza se mueve sin tener que entrar');
     if(dia.startsWith('2026-12')) {
       const coronas=await p.locator('#montana .campo').evaluateAll(campos=>campos.map(c=>{
@@ -65,10 +78,10 @@ try{
     await p.locator('#m-pueblo').evaluate(e=>e.click());
     await p.waitForTimeout(160);
     const quieto=await ver();
-    await p.waitForTimeout(530);
+    await esperarCuadros(530);
     assert.ok(quieto===await ver(),'detener los fotogramas tras el paseo ampliado');
     await p.click('#pu-cerrar');
-    await p.waitForTimeout(910);
+    await esperarCuadros(910);
     assert.ok(quieto!==await ver());
     await foto('309-'+width+'-dos');
     await p.evaluate(()=>window.libroEfectos.fijar('ninguno'));
