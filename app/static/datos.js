@@ -7,7 +7,8 @@ import { entradaTarjetas } from './entrada.js';
 import { refrescarReferencia } from './comprobante.js';
 import { revisarVisita } from './visita-local.js';
 import { pintarBalance } from './balance-mes.js';
-import { pintarCaida } from './reportes.js';
+import { pintarCaida, pintarUbicacion } from './reportes.js';
+import { completarInforme } from './observatorio.js';
 import { actualizarRuta } from './ruta.js';
 import { enTV, fiestaTV, pintarTV, teleEnSilencio } from './tv.js';
 import { actualizarFirmas, ponerAnimo } from './montana.js';
@@ -58,7 +59,7 @@ export async function actualizarSuave({ regreso = false } = {}) {
     if (JSON.stringify(compras) === JSON.stringify(S.compras) && JSON.stringify(traslados) === JSON.stringify(S.traslados) && JSON.stringify(wallets) === JSON.stringify(S.wallets)
       && JSON.stringify(mensajes) === JSON.stringify(S.mensajes) && JSON.stringify(capsulas) === JSON.stringify(S.capsulas)) {
       revisarVisita();
-      if(recuperaTraslados)pintarBalance();
+      if(recuperaTraslados){pintarBalance();pintarUbicacion();completarInforme();}
       if (otraFiesta) { pintar({ montana: true }); revisarFiesta(); }
       else if (adornos) pintar();
       return;
@@ -78,6 +79,7 @@ export async function actualizarSuave({ regreso = false } = {}) {
       fiestaTV(antesSats, R.sats, delta);
       revisarFiesta(MS_SUBIDA); // (59) y la fiesta del hito, cuando la montaña llega
     } else { pintar({ montana: true }); if (!(enTV() && teleEnSilencio())) revisarFiesta(); }
+    if(recuperaTraslados)completarInforme();
   } catch { /* en silencio */ }
 }
 
@@ -120,6 +122,7 @@ export async function cargarCompras() {
   S.cargado = true;
   if (primeraVez && !document.hidden && !S.errorCarga) await pintarEntrada();
   else pintar({ montana: true });
+  if(!S.errorCarga)completarInforme();
   if (primeraVez) { entradaTarjetas(); cargarHistorico(); }
   // (59) La fiesta de hoy que este aparato no vio (la familia al abrir): cuando «Tú» termina de subir (2.4 s al abrir).
   if (!S.errorCarga && !(enTV() && teleEnSilencio())) revisarFiesta(primeraVez ? 2600 : 0);

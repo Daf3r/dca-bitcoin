@@ -7,8 +7,23 @@ import {comisionesDeRed,etapaCelebrada,etapaDestacada,enPausa,montoHabitual,prec
  * @typedef {import('./lib.js').Traslado} Traslado
  * @typedef {{items:Item[],traslados:Traslado[],precio:number|null,historico:[string,number][],hoy:string,desde:string,hasta:string}} Corte
  */
-const centavos=v=>Math.round(v*100);
 const positivo=v=>Number.isFinite(v)&&v>0;
+// Los importes se guardan con ocho decimales. Al sumar se conserva la
+// fracción del centavo, incluso si el número usa notación científica.
+const unidad=100_000_000n;
+function fracciones(v){
+  if(!positivo(v))return 0n;
+  const escalado=v*1e8;
+  if(Number.isSafeInteger(escalado))return BigInt(escalado);
+  const [mantisa,exponente='0']=String(v).split('e');
+  const [entero,decimales='']=mantisa.split('.');
+  const n=BigInt(entero+decimales);
+  const lugares=8+Number(exponente)-decimales.length;
+  if(lugares>=0)return n*10n**BigInt(lugares);
+  const divisor=10n**BigInt(-lugares);
+  return (n+divisor/2n)/divisor;
+}
+const centavos=n=>Number((n+500_000n)/1_000_000n);
 
 /** @param {string} mes @param {string} hoy */
 export function limitesMes(mes,hoy){
@@ -22,9 +37,11 @@ export function limitesMes(mes,hoy){
 function valorar(sats,precio){
   if(sats===0)return 0;
   if(!positivo(precio))return null;
-  const centimos=centavos(precio);
-  if(!Number.isSafeInteger(centimos)||centimos===0)return null;
-  const valor=Number((BigInt(sats)*BigInt(centimos)+50_000_000n)/100_000_000n);
+  const precioExacto=fracciones(precio);
+  if(!precioExacto||!Number.isSafeInteger(sats))return null;
+  // De sats por precio a centavos, con un único redondeo en el extremo.
+  const divisor=unidad*1_000_000n;
+  const valor=Number((BigInt(sats)*precioExacto+(sats<0?-divisor:divisor)/2n)/divisor);
   return Number.isSafeInteger(valor)?valor:null;
 }
 
@@ -38,24 +55,27 @@ export function cierre({items,traslados,precio,historico,hoy,desde,hasta}){
   const precios=new Map(historico);
   const comisiones=comisionesDeRed(traslados);
   let inicial=0,saldo=0,maximo=0;
-  let aportes=0,extras=0,compras=0,salidas=0,red=0,redSats=0,salidaSats=0;
+  let entradas=0n,adicionales=0n,compras=0,egresos=0n,comision=0n,redSats=0,salidaSats=0;
   const etapas=[];
   for(const m of items){
     if(m.fecha>hasta)break;
     saldo=m.satsAcum;
     if(m.fecha<desde)inicial=saldo;
     else if(m.tipo==='venta'){
-      if(comisiones.has(m.id)){red+=centavos(m.monto);redSats+=m.sats;}
-      else {salidas+=centavos(m.monto);salidaSats+=m.sats;}
+      if(comisiones.has(m.id)){comision+=fracciones(m.monto);redSats+=m.sats;}
+      else {egresos+=fracciones(m.monto);salidaSats+=m.sats;}
     }else{
       compras++;
-      aportes+=centavos(m.monto);
-      if(m.extra)extras+=centavos(m.monto);
+      const monto=fracciones(m.monto);
+      entradas+=monto;
+      if(m.extra)adicionales+=monto;
       const hito=etapaCelebrada(maximo,saldo);
       if(hito)etapas.push(hito);
     }
     maximo=Math.max(maximo,saldo);
   }
+  const aportes=centavos(entradas),extras=centavos(adicionales);
+  const salidas=centavos(egresos),red=centavos(comision);
   const principio=valorar(inicial,precios.get(sumarDias(desde,-1)));
   const final=valorar(saldo,hasta===hoy?precio:precios.get(hasta));
   const cambio=principio==null||final==null?null:final-principio;
@@ -116,11 +136,11 @@ export function referencia(c,historico,precio,hoy){
   const dato=precioDelDia(c.fecha,historico,precio,hoy);
   const actual=c.fecha===hoy;
   if(!dato||(!actual&&dato.dia!==c.fecha))return null;
-  const usd=centavos(dato.precio),monto=centavos(c.monto);
-  if(![usd,monto].every(n=>Number.isSafeInteger(n)&&n>0))return null;
-  const estimados=Number(BigInt(monto)*100_000_000n/BigInt(usd));
+  const usd=fracciones(dato.precio),monto=fracciones(c.monto);
+  if(!usd||!monto)return null;
+  const estimados=Number(monto*unidad/usd);
   if(!Number.isSafeInteger(estimados))return null;
-  return {estimados,diferencia:c.sats-estimados,precio:usd/100,actual};
+  return {estimados,diferencia:c.sats-estimados,precio:dato.precio,actual};
 }
 
 /** @param {number} saldo @param {string} texto */
@@ -148,7 +168,7 @@ export function propuesta(items){
   const mas=Math.max(...dias);
   const dia=recientes.map(c=>new Date(c.fecha).getUTCDay()).find(d=>dias[d]===mas)??1;
   const habitual=montoHabitual(items);
-  return {dia,semanal:habitual==null?null:centavos(habitual),extras:0,pausa:null};
+  return {dia,semanal:habitual==null?null:centavos(fracciones(habitual)),extras:0,pausa:null};
 }
 
 /** @param {Plan} plan @param {Item[]} items @param {string} periodo */
@@ -159,13 +179,14 @@ export function presupuesto(plan,items,periodo){
   for(let f=sumarDias(inicio,(plan.dia-primerDia+7)%7);f.startsWith(periodo);f=sumarDias(f,7)){
     (enPausa(plan,f)?omitidas:fechas).push(f);
   }
-  let anotado=0,extras=0;
+  let suma=0n,adicionales=0n;
   for(const c of items){
     if(c.tipo==='venta'||!c.fecha.startsWith(periodo))continue;
-    const pagado=centavos(c.monto);
-    anotado+=pagado;
-    if(c.extra)extras+=pagado;
+    const pagado=fracciones(c.monto);
+    suma+=pagado;
+    if(c.extra)adicionales+=pagado;
   }
+  const anotado=centavos(suma),extras=centavos(adicionales);
   const mes=fechas.length*plan.semanal+plan.extras;
   return {mes,fechas,omitidas,anotado,extras,disponible:mes-anotado};
 }

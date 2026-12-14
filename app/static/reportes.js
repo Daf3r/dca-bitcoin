@@ -445,6 +445,18 @@ $('anios').addEventListener('click',e=>{
  * (Campamento 64) Sin traslados, la tarjeta es un renglón (`.vacia`): la pregunta y «Anotar un traslado»; el título se queda para el
  * índice de títulos, escondido a la vista. Con el primer traslado vuelve la tarjeta con su rueda. */
 export function pintarUbicacion() {
+  if(dlgW.open&&walletAbierta!=null&&!detalleVigente())pintarDetalleWallet(walletAbierta,true);
+  const parcial=S.cargado&&!S.errorCarga&&R.n>0&&!S.lecturaIntegra;
+  $('ub-incompleta').hidden=!parcial;
+  if(!S.lecturaIntegra||S.errorCarga){
+    // Una compra anotada directamente en la wallet no dice lo que se
+    // movió después. Sin el historial completo, ni rueda ni conciliación.
+    $('ubicacion').hidden=!parcial;
+    $('ubicacion').classList.remove('vacia');
+    $('ub-datos').hidden=$('ub-pista').hidden=$('ub-anotar').hidden=true;
+    mostrarDiferencias([]);
+    return;
+  }
   // (Método de compra) Las compras anotadas en una wallet cuentan en ella desde su fecha, como un traslado que no se anota; las ventas
   // que salieron de una wallet (23), igual pero restando.
   const { ubicacion:u, diferencias } = revisarUbicacion(trasladosEfectivos(S.traslados, S.compras), R.sats, S.wallets);
@@ -549,10 +561,14 @@ const conSigno = (n) => `${n < 0 ? '−' : '+'}${entero(Math.abs(n))}`;
 const nodoW = (etiqueta, clase, texto) => Object.assign(document.createElement(etiqueta), clase ? { className: clase } : {}, texto != null ? { textContent: texto } : {});
 // Se compara con el saldo crudo del historial. El gráfico de reparto
 // recorta saldos negativos, por lo que su total no sirve para cuadrar.
-let totalDeLaLista=0;
+let totalDeLaLista=0,fuenteDetalle=null;
+function detalleVigente(){
+  return fuenteDetalle&&S.lecturaIntegra&&!S.errorCarga&&fuenteDetalle.compras===S.compras&&
+    fuenteDetalle.traslados===S.traslados&&fuenteDetalle.wallets===S.wallets;
+}
 function cotejar(){
   const campo=$('dw-conteo'),resultado=$('dw-resta');
-  const texto=campo.value.trim();
+  const texto=detalleVigente()?campo.value.trim():'';
   const diferencia=cuadrar(totalDeLaLista,texto);
   if(texto&&diferencia==null)campo.setAttribute('aria-invalid','true');
   else campo.removeAttribute('aria-invalid');
@@ -577,7 +593,19 @@ function borrarConteo(){
 $('dw-conteo').addEventListener('input',cotejar);
 window.addEventListener('pagehide',borrarConteo);
 
-function pintarDetalleWallet(id) {
+function pintarDetalleWallet(id,actualizando=false) {
+  const foco=dlgW.querySelector('.dw-linea:focus')?.dataset.clave;
+  if(!S.lecturaIntegra||S.errorCarga){
+    fuenteDetalle=null;
+    $('dw-res').textContent=$('ub-incompleta').textContent;
+    $('dw-t').textContent=nombreWallet(S.wallets,id);
+    $('dw-lista').replaceChildren();
+    $('dw-total').hidden=$('dw-cotejo').hidden=true;
+    borrarConteo();
+    if(dlgW.open)$('dw-cerrar').focus({preventScroll:true});
+    return;
+  }
+  fuenteDetalle={compras:S.compras,traslados:S.traslados,wallets:S.wallets};
   const { lineas, total, primeraBajoCero } = movimientosDeWallet(S.traslados, S.compras, id);
   const enTarjeta = ubicacionSats(trasladosEfectivos(S.traslados, S.compras), R.sats, S.wallets).partes.find((p) => p.id === id)?.sats ?? 0;
   $('dw-t').textContent = nombreWallet(S.wallets, id);
@@ -606,7 +634,11 @@ function pintarDetalleWallet(id) {
   tot.hidden = !n;
   totalDeLaLista=total;
   $('dw-cotejo').hidden=!n;
-  borrarConteo();
+  if(actualizando&&n)cotejar();else borrarConteo();
+  if(actualizando&&(foco||!n)){
+    const destino=foco&&Array.from($('dw-lista').querySelectorAll('button')).find(b=>b.dataset.clave===foco);
+    (destino||$('dw-cerrar')).focus({preventScroll:true});
+  }
   // La tarjeta recorta (ninguna wallet bajo cero y, entre todas, no más que el saldo): si su cifra es otra, se dice por qué.
   if (n && enTarjeta !== total) {
     tot.append(nodoW('small', 'dw-recorte', `La tarjeta enseña ${entero(enTarjeta)} sats: ahí ninguna wallet baja de cero y, entre todas, no pasan del saldo del libro.`));
@@ -641,6 +673,7 @@ dlgW.addEventListener('click', (e) => {
 dlgW.addEventListener('close', () => {
   const id = walletAbierta;
   totalDeLaLista=0;
+  fuenteDetalle=null;
   borrarConteo();
   walletAbierta = null;
   const fila = desdeRevision && document.querySelector(`.ub-revisar[data-wallet="${id}"]`);
