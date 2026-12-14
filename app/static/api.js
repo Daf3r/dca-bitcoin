@@ -14,10 +14,11 @@ const caido = (r) => [502, 503, 504].includes(r.status) && !(r.headers.get('cont
  * Único punto de salida hacia el servidor. Si algún día la app tiene login propio,
  * aquí se trata el 401 (redirigir o pedir la contraseña) para toda la app.
  */
-export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/json', descarga = false, envio = null, recibo = null, signal = undefined } = {}) {
+export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/json', descarga = false, envio = null, recibo = null, lecturaLocal = false, signal = undefined } = {}) {
   // X-Libro obliga a un preflight CORS: otra web no puede escribir aquí aunque tengas sesión.
   const opt = { method: metodo, headers: { Accept: descarga ? 'application/zip' : 'application/json', 'X-Libro': '1' }, cache: 'no-store' };
   if (envio && metodo === 'POST') opt.headers['Idempotency-Key'] = envio;
+  if (lecturaLocal && ruta === '/api/yo' && metodo === 'GET') opt.headers['X-Libro-Lectura']='1';
   if (recibo) {
     if (ruta !== '/api/envios/estado' && ruta !== '/api/compras' && ruta !== '/api/traslados') throw new Error('Ruta de recibo inválida.');
     opt.headers['X-Recibo'] = recibo;

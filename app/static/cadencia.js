@@ -1,7 +1,7 @@
 // La semana del libro ya está en el resumen. No la hacemos depender de
 // la lista, los diálogos o las ilustraciones de los reportes.
-import { $, R, esAdmin } from './estado.js';
-import { hoyISO, aFecha, sumarDias, tocaComprar } from './lib.js';
+import { $, R, S, esAdmin } from './estado.js';
+import { enPausa, hoyISO, aFecha, sumarDias, tocaComprar } from './lib.js';
 import { pegado } from './cifras.js';
 
 export const semanas = (n) => `${n} ${n === 1 ? 'semana' : 'semanas'}`;
@@ -25,7 +25,17 @@ function textoToca(t) {
 }
 /** Recordatorio según tu ritmo; solo lo ve el admin (los lectores no compran). */
 export function pintarToca() {
+  const plan=S.plan?.plan;
+  if(esAdmin()&&enPausa(plan,hoyISO())){
+    $('toca').hidden=false;
+    $('toca').dataset.estado='pausa';
+    $('toca-plazo').hidden=true;
+    $('toca-txt').textContent='Recordatorios en pausa';
+    $('toca-ultima').textContent='Vuelven el '+diaCorto(sumarDias(plan.pausa.hasta,1));
+    return;
+  }
   const t = esAdmin() ? tocaComprar(R) : null;
+  if(!t)$('toca').removeAttribute('data-estado');
   $('toca').hidden = !t;
   if (!t) return;
   $('toca').dataset.estado = t.estado;

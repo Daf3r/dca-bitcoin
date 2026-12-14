@@ -1,6 +1,7 @@
 import { aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, ubicacionSats, usd, usd0 } from './lib.js';
 import { diaCorto, domingo, rachaTxt } from './cadencia.js';
 export { rachaTxt, semanas } from './cadencia.js';
+import { cuadrar,enPausa } from './cuentas.js';
 import { mirador } from './arte-constancia.js';
 import { pintarAnillo } from './anillo.js';
 import { dual, pegado, pegarHtml } from './cifras.js';
@@ -444,6 +445,18 @@ $('anios').addEventListener('click',e=>{
  * (Campamento 64) Sin traslados, la tarjeta es un renglón (`.vacia`): la pregunta y «Anotar un traslado»; el título se queda para el
  * índice de títulos, escondido a la vista. Con el primer traslado vuelve la tarjeta con su rueda. */
 export function pintarUbicacion() {
+  if(dlgW.open&&walletAbierta!=null&&!detalleVigente())pintarDetalleWallet(walletAbierta,true);
+  const parcial=S.cargado&&!S.errorCarga&&R.n>0&&!S.lecturaIntegra;
+  $('ub-incompleta').hidden=!parcial;
+  if(!S.lecturaIntegra||S.errorCarga){
+    // Una compra anotada directamente en la wallet no dice lo que se
+    // movió después. Sin el historial completo, ni rueda ni conciliación.
+    $('ubicacion').hidden=!parcial;
+    $('ubicacion').classList.remove('vacia');
+    $('ub-datos').hidden=$('ub-pista').hidden=$('ub-anotar').hidden=true;
+    mostrarDiferencias([]);
+    return;
+  }
   // (Método de compra) Las compras anotadas en una wallet cuentan en ella desde su fecha, como un traslado que no se anota; las ventas
   // que salieron de una wallet (23), igual pero restando.
   const { ubicacion:u, diferencias } = revisarUbicacion(trasladosEfectivos(S.traslados, S.compras), R.sats, S.wallets);
@@ -546,7 +559,53 @@ const QUE = {
 };
 const conSigno = (n) => `${n < 0 ? '−' : '+'}${entero(Math.abs(n))}`;
 const nodoW = (etiqueta, clase, texto) => Object.assign(document.createElement(etiqueta), clase ? { className: clase } : {}, texto != null ? { textContent: texto } : {});
-function pintarDetalleWallet(id) {
+// Se compara con el saldo crudo del historial. El gráfico de reparto
+// recorta saldos negativos, por lo que su total no sirve para cuadrar.
+let totalDeLaLista=0,fuenteDetalle=null;
+function detalleVigente(){
+  return fuenteDetalle&&S.lecturaIntegra&&!S.errorCarga&&fuenteDetalle.compras===S.compras&&
+    fuenteDetalle.traslados===S.traslados&&fuenteDetalle.wallets===S.wallets;
+}
+function cotejar(){
+  const campo=$('dw-conteo'),resultado=$('dw-resta');
+  const texto=detalleVigente()?campo.value.trim():'';
+  const diferencia=cuadrar(totalDeLaLista,texto);
+  if(texto&&diferencia==null)campo.setAttribute('aria-invalid','true');
+  else campo.removeAttribute('aria-invalid');
+  resultado.toggleAttribute('data-coincide',diferencia===0);
+  if(!texto){resultado.textContent='';return;}
+  if(diferencia==null){
+    resultado.textContent='Solo cantidades enteras de sats, desde cero.';
+    return;
+  }
+  if(diferencia===0){
+    resultado.textContent='Coincide con el libro.';
+    return;
+  }
+  const d=Math.abs(diferencia);
+  const cifra=(diferencia>0?'+':'−')+entero(d)+(d===1?' sat':' sats');
+  resultado.textContent=cifra+' frente al libro. Revisa las entradas, salidas y comisiones de esta lista.';
+}
+function borrarConteo(){
+  $('dw-conteo').value='';
+  cotejar();
+}
+$('dw-conteo').addEventListener('input',cotejar);
+window.addEventListener('pagehide',borrarConteo);
+
+function pintarDetalleWallet(id,actualizando=false) {
+  const foco=dlgW.querySelector('.dw-linea:focus')?.dataset.clave;
+  if(!S.lecturaIntegra||S.errorCarga){
+    fuenteDetalle=null;
+    $('dw-res').textContent=$('ub-incompleta').textContent;
+    $('dw-t').textContent=nombreWallet(S.wallets,id);
+    $('dw-lista').replaceChildren();
+    $('dw-total').hidden=$('dw-cotejo').hidden=true;
+    borrarConteo();
+    if(dlgW.open)$('dw-cerrar').focus({preventScroll:true});
+    return;
+  }
+  fuenteDetalle={compras:S.compras,traslados:S.traslados,wallets:S.wallets};
   const { lineas, total, primeraBajoCero } = movimientosDeWallet(S.traslados, S.compras, id);
   const enTarjeta = ubicacionSats(trasladosEfectivos(S.traslados, S.compras), R.sats, S.wallets).partes.find((p) => p.id === id)?.sats ?? 0;
   $('dw-t').textContent = nombreWallet(S.wallets, id);
@@ -573,6 +632,13 @@ function pintarDetalleWallet(id) {
   const tot = $('dw-total');
   tot.replaceChildren(nodoW('span', '', 'Total'), nodoW('b', '', `${total < 0 ? '−' : ''}${entero(Math.abs(total))} sats`));
   tot.hidden = !n;
+  totalDeLaLista=total;
+  $('dw-cotejo').hidden=!n;
+  if(actualizando&&n)cotejar();else borrarConteo();
+  if(actualizando&&(foco||!n)){
+    const destino=foco&&Array.from($('dw-lista').querySelectorAll('button')).find(b=>b.dataset.clave===foco);
+    (destino||$('dw-cerrar')).focus({preventScroll:true});
+  }
   // La tarjeta recorta (ninguna wallet bajo cero y, entre todas, no más que el saldo): si su cifra es otra, se dice por qué.
   if (n && enTarjeta !== total) {
     tot.append(nodoW('small', 'dw-recorte', `La tarjeta enseña ${entero(enTarjeta)} sats: ahí ninguna wallet baja de cero y, entre todas, no pasan del saldo del libro.`));
@@ -606,6 +672,9 @@ dlgW.addEventListener('click', (e) => {
 // hoja o otro diálogo (el «Editar» del comprobante).
 dlgW.addEventListener('close', () => {
   const id = walletAbierta;
+  totalDeLaLista=0;
+  fuenteDetalle=null;
+  borrarConteo();
   walletAbierta = null;
   const fila = desdeRevision && document.querySelector(`.ub-revisar[data-wallet="${id}"]`);
   desdeRevision = false;
@@ -652,7 +721,7 @@ export function pintarCaida() {
   const c = caidaVisible();
   $('caida').hidden = !c;
   if (!c) return;
-  const r = reposicion(R, S.precio);
+  const r = enPausa(S.plan?.plan,hoyISO()) ? null : reposicion(R, S.precio);
   pegado($('caida-txt'), `BTC está ${Math.round(c.caida)}% por debajo de su máximo de los últimos ${c.dias} días.` +
     (r ? ` Si decides reponer con una compra como las tuyas (${usd0(r.monto)}), tu costo promedio ${r.despues < r.antes ? 'bajaría' : 'subiría'} de ${usd0(r.antes)} a ${usd0(r.despues)}. Es opcional.` : ''));
 }
@@ -673,7 +742,7 @@ export function pintarComienzo() {
   $('t-comienzo').textContent = `${compras === 1 ? 'Una compra más' : `${compras} compras más`} para ${R.etapa === 1e5 ? (lb ? 'la primera etapa' : 'tu primera etapa') : `los ${nombreMeta(R.etapa)}`}`;
   pegado($('com-txt'), lb ? `Faltan ${entero(falta)} sats para ${nombreMeta(R.etapa)}. Las compras rondan ${entero(porCompra)} sats cada una.` : `Te faltan ${entero(falta)} sats para ${nombreMeta(R.etapa)}. Tus compras rondan ${entero(porCompra)} sats cada una.`);
   $('com-racha').textContent = rachaTxt(R.racha);
-  $('com-racha-sub').textContent = R.racha
+  $('com-racha-sub').textContent = !lb&&enPausa(S.plan?.plan,hoyISO()) ? 'Recordatorios en pausa' : R.racha
     ? (lb ? `sigue con una compra antes del ${domingo(R.venceSemanas)}` : `sigue si vuelves a comprar antes del ${domingo(R.venceSemanas)}`)
     : (lb ? 'empieza de nuevo con la próxima compra' : 'empieza de nuevo con tu próxima compra');
   const despues = R.hitos.filter((h) => !h.fecha && h.m > R.meta && h.m <= 1e8).map((h) => nombreHito(h.m));

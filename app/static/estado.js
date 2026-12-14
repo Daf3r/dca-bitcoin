@@ -6,7 +6,7 @@ export const $ = (id) => document.getElementById(id);
 export const reducido = sinMovimiento; // sin animación (nivel «ninguno» de efectos.js, que también atiende el ajuste del sistema)
 
 export const S = {
-  compras: [], cargado: false, errorCarga: false,
+  compras: [], cargado: false, errorCarga: false, plan: null,
   redRecibida: 0, // cuándo llegó la respuesta vigente del nodo
   precio: null, precioTs: 0, fuente: '', viejo: false, errorPrecio: false,
   historico: [], histEstado: 'cargando', histDesde: null, histPendiente: false, histError: false, animoDia: null, rango: null,
@@ -21,6 +21,7 @@ export const S = {
   fiesta: null, // (59) la fiesta de hoy (`/api/fiesta`): { dia, hito: { meta, rango, id } | null, halving }
   capsulas: [], // las cartas selladas (15A): { id, abre_fecha, abre_sats, abierta, texto (solo si ya se abrió o eres el dueño), … }
   usuario: null, rol: null, borradores: null,
+  espacioLectura:null, lecturaIntegra:false, visita:0,
   familia: null, // el valle (22): { personas, iniciales } de las cuentas activas (llega con /api/yo)
 };
 export let R = resumen([], null);

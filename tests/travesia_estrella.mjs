@@ -98,7 +98,18 @@ try {
       await ficha.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       if(grande)await estrella.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       else await foto(ficha,'mirador');
-      const y=await p.evaluate(()=>scrollY);
+      // scrollIntoView puede coincidir con la entrada de una tarjeta.
+      // Comprobar las dos vueltas con el layout ya pintado, también si
+      // la semana elegida entre ellas no tiene compras.
+      const posicion=()=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        resolve({y:scrollY,ancho:document.documentElement.scrollWidth,ventana:innerWidth});
+      }))));
+      const {y}=await posicion();
+      const mismaPosicion=async()=>{
+        const r=await posicion();
+        assert.ok(Math.abs(r.y-y)<6 && r.ancho<=r.ventana+1,
+          `misma posición de lectura en ${width}: ${y} → ${r.y}, ancho ${r.ancho}/${r.ventana}`);
+      };
       if(width===390)await estrella.tap();
       else await estrella.press('Enter');
       await foco('dh-volver-constancia');
@@ -136,6 +147,7 @@ try {
       if(width===2560){
         await volver.press('Enter');
         await foco('const-estrella');
+        await mismaPosicion();
         await semanas.press('ArrowRight');
         assert.match(await semanas.getAttribute('aria-valuetext'),/Sin compras/);
         assert.match(await estrella.getAttribute('aria-label'),/última compra/);
@@ -149,7 +161,7 @@ try {
       if(width===2560)assert.match(await semanas.getAttribute('aria-valuetext'),/Sin compras/);
       else assert.equal(await semanas.getAttribute('aria-valuetext'),marcada);
       assert.ok(await volver.isHidden());
-      assert.ok(await p.evaluate(y=>Math.abs(scrollY-y)<6 && document.documentElement.scrollWidth<=innerWidth+1,y),'misma posición de lectura');
+      await mismaPosicion();
       if(width===1440){
         await p.locator('#salto-volver').press('Enter');
         await p.waitForFunction(()=>document.activeElement?.dataset.salto==='racha');

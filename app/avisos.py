@@ -69,6 +69,7 @@ def _recordatorio(conn: sqlite3.Connection) -> bool:
         return False  # marca de antes de los horarios propios: ya se avisó hoy
     pendientes = [d for d in push.destinatarios(conn, "recordatorio")
                   if push.en_horario(d["horario"], ahora.hour) and ahora.hour >= d["horario"]["recordatorio"]
+                  and not server.en_pausa(conn, d["usuario_id"], hoy)
                   and server._meta(conn, f"aviso_recordatorio_dia:{d['id']}") != hoy.isoformat()]
     if not pendientes:
         return False

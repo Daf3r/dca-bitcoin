@@ -4,7 +4,11 @@ import { R, S, api, normalizar, vozLibro } from './estado.js';
 import { actualizarGraficos } from './mercado.js';
 import { pintar, pintarEntrada, pintarLinea, pintarPrecio } from './pintar.js';
 import { entradaTarjetas } from './entrada.js';
-import { pintarCaida } from './reportes.js';
+import { refrescarReferencia } from './comprobante.js';
+import { revisarVisita } from './visita-local.js';
+import { pintarBalance } from './balance-mes.js';
+import { pintarCaida, pintarUbicacion } from './reportes.js';
+import { completarInforme } from './observatorio.js';
 import { actualizarRuta } from './ruta.js';
 import { enTV, fiestaTV, pintarTV, teleEnSilencio } from './tv.js';
 import { actualizarFirmas, ponerAnimo } from './montana.js';
@@ -41,6 +45,9 @@ export async function actualizarSuave({ regreso = false } = {}) {
     if (inicio !== S.compras || retiros !== S.traslados || lugares !== S.wallets || usuario !== S.usuario || rol !== S.rol) return;
     const compras = crudas.map(normalizar);
     // (59) La fiesta de hoy (de un campamento, una etapa principal o el halving): si cambió, el farol se dibuja o se quita con la montaña.
+    const recuperaTraslados=!S.lecturaIntegra;
+    S.lecturaIntegra=true;
+    if(regreso)S.visita++;
     const otraFiesta = JSON.stringify(fiesta) !== JSON.stringify(S.fiesta);
     S.fiesta = fiesta;
     // Actualizar juntos los adornos y los movimientos si llegan a la vez.
@@ -51,6 +58,8 @@ export async function actualizarSuave({ regreso = false } = {}) {
     }
     if (JSON.stringify(compras) === JSON.stringify(S.compras) && JSON.stringify(traslados) === JSON.stringify(S.traslados) && JSON.stringify(wallets) === JSON.stringify(S.wallets)
       && JSON.stringify(mensajes) === JSON.stringify(S.mensajes) && JSON.stringify(capsulas) === JSON.stringify(S.capsulas)) {
+      revisarVisita();
+      if(recuperaTraslados){pintarBalance();pintarUbicacion();completarInforme();}
       if (otraFiesta) { pintar({ montana: true }); revisarFiesta(); }
       else if (adornos) pintar();
       return;
@@ -70,6 +79,7 @@ export async function actualizarSuave({ regreso = false } = {}) {
       fiestaTV(antesSats, R.sats, delta);
       revisarFiesta(MS_SUBIDA); // (59) y la fiesta del hito, cuando la montaña llega
     } else { pintar({ montana: true }); if (!(enTV() && teleEnSilencio())) revisarFiesta(); }
+    if(recuperaTraslados)completarInforme();
   } catch { /* en silencio */ }
 }
 
@@ -81,7 +91,7 @@ export async function cargarCompras() {
     // demás conserva lo que había si falla (dónde están los sats, frases de las banderas y cartas, apacheta y cumpleaños).
     const [compras, traslados, wallets, mensajes, capsulas, piedritas, cumples, firmas, montana, fiesta] = await Promise.all([
       leerCompras(),
-      api('/api/traslados').catch(() => S.traslados),
+      api('/api/traslados').catch(() => null),
       api('/api/wallets').catch(() => S.wallets),
       api('/api/mensajes').catch(() => S.mensajes),
       api('/api/capsulas').catch(() => S.capsulas),
@@ -93,7 +103,8 @@ export async function cargarCompras() {
     ]);
     S.compras = compras;
     S.fiesta = fiesta;
-    S.traslados = traslados;
+    S.lecturaIntegra=traslados!==null;
+    if(S.lecturaIntegra)S.traslados = traslados;
     S.wallets = wallets;
     S.mensajes = mensajes;
     S.capsulas = capsulas;
@@ -111,6 +122,7 @@ export async function cargarCompras() {
   S.cargado = true;
   if (primeraVez && !document.hidden && !S.errorCarga) await pintarEntrada();
   else pintar({ montana: true });
+  if(!S.errorCarga)completarInforme();
   if (primeraVez) { entradaTarjetas(); cargarHistorico(); }
   // (59) La fiesta de hoy que este aparato no vio (la familia al abrir): cuando «Tú» termina de subir (2.4 s al abrir).
   if (!S.errorCarga && !(enTV() && teleEnSilencio())) revisarFiesta(primeraVez ? 2600 : 0);
@@ -147,6 +159,8 @@ export async function cargarHistorico(intento = 0) {
   pintarPrecio(); // la variación desde ayer sale del histórico
   if (S.cargado && !(S.errorCarga && !R.n)) pintarLinea(); // y la mini línea del valor
   pintarCaida();
+  pintarBalance();
+  refrescarReferencia();
   // (Campamento E) El ánimo del valle sale de los cierres diarios, cuando están completos (mientras el servidor rellena, espera: así
   // los vecinos no se rehacen varias veces al abrir). Cambia a lo sumo una vez al día (lib.js: `animoDelValle`).
   if (completo && S.histEstado === 'ok') { S.animoDia = hoyISO(); ponerAnimo(animoDelValle(S.historico)); }
@@ -172,5 +186,8 @@ export async function consultarPrecio() {
     pintarPrecio();
     actualizarRuta();
     pintarTV();
-  } else pintar();
+  } else {
+    pintar();
+    refrescarReferencia();
+  }
 }

@@ -63,6 +63,10 @@
 <link rel="modulepreload" href="/arte-osos.js">
 <link rel="modulepreload" href="/arte-osos-poses.js">
 <link rel="modulepreload" href="/comprobante.js">
+<link rel="modulepreload" href="/cuentas.js">
+<link rel="modulepreload" href="/balance-mes.js">
+<link rel="modulepreload" href="/plan.js">
+<link rel="modulepreload" href="/diciembre.js">
 <link rel="modulepreload" href="/datos.js">
 <link rel="modulepreload" href="/pintar.js">
 <link rel="modulepreload" href="/equipo.js">
@@ -73,6 +77,7 @@
 <link rel="modulepreload" href="/arte-constancia.js">
 <link rel="modulepreload" href="/celebracion.js">
 <link rel="modulepreload" href="/novedades.js">
+<link rel="modulepreload" href="/visita-local.js">
 <link rel="modulepreload" href="/csv.js">
 <link rel="modulepreload" href="/cuenta.js">
 <link rel="modulepreload" href="/arte-cuenta.js">
@@ -367,6 +372,26 @@
     <button type="button" class="enlace" id="caida-ocultar">Ocultar hoy</button>
   </div>
 
+  <aside id="vueltas" aria-labelledby="vu-cambios" data-p="resumen" hidden>
+    <svg viewBox="0 0 64 60" aria-hidden="true">
+      <path fill="#c47444" d="M4 20 29 3q3-2 6 0l25 17v30H4Z"/>
+      <path fill="#ffedc4" d="M11 11h42v36H11z"/>
+      <circle fill="#ffaf4b" cx="40" cy="21" r="6"/>
+      <path fill="#51958b" d="m11 30 13-12 7 9 6-3 16 8v8H11z"/>
+      <path fill="#ffb963" d="m4 20 28 18 28-18v31H4Z"/>
+      <path fill="#f29642" d="m4 51 28-20 28 20z"/>
+      <circle cx="32" cy="36" r="8" fill="#b44136"/>
+      <path fill="#ffdf8a" d="m32 30 1 4 5 2-5 1-1 5-1-5-5-1 5-2z"/>
+    </svg>
+    <div><p>Desde la última visita en este equipo</p><h2 id="vu-cambios"></h2>
+      <button type="button" class="enlace" id="vu-abrir">Ver movimientos</button></div>
+    <button type="button" id="vu-cerrar" aria-label="Cerrar el resumen de cambios">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="m5 5 14 14M5 19 19 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </aside>
+
   <section class="tramo" id="tramo" aria-labelledby="t-tramo" hidden data-p="resumen">
     <h2 class="tr-k" id="t-tramo">Próxima etapa</h2>
     <p class="tr-v"><b id="t-meta"></b><span id="t-falta"></span></p>
@@ -458,6 +483,83 @@
       <span><b id="t-tipo"></b><small id="t-fecha"></small></span>
       <strong id="t-cantidad"></strong>
     </button>
+  </section>
+
+  <section class="bm" id="balance-mes" data-p="resumen" aria-labelledby="bm-titulo" hidden>
+    <header class="bm-cab">
+      <h2>
+        <button type="button" id="bm-abrir" aria-controls="bm-hoja" aria-expanded="false">
+          <span aria-hidden="true" id="bm-sello"></span>
+          <span class="bm-indice">
+            <span id="bm-titulo"></span>
+            <span class="bm-cifra">Cambio de valor <strong id="bm-valor"></strong></span>
+            <span class="sr" id="bm-accion">Cierre del mes</span>
+          </span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+        </button>
+      </h2>
+      <button type="button" id="bm-calendario" aria-haspopup="dialog" aria-label="Ver calendario del mes">
+        <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/>
+        </svg><span>Calendario</span>
+      </button>
+    </header>
+    <div class="bm-hoja" id="bm-hoja" hidden>
+      <div class="bm-recuerdo">
+        <div>
+          <p class="bm-tinta" id="bm-periodo">Cierre del mes</p>
+          <p id="bm-recuento"></p>
+        </div>
+        <div class="bm-meses">
+          <button type="button" id="bm-antes" aria-label="Mes anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+          <button type="button" id="bm-despues" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div id="bm-cuentas" class="bm-cuentas"></div>
+      <div id="bp-plan" hidden>
+        <header class="bp-titulo">
+          <div><h3>Presupuesto</h3><strong id="bp-total"></strong></div>
+          <button id="bp-abrir" class="secundario" type="button" aria-expanded="false" aria-controls="bp-editor">Planificar</button>
+        </header>
+        <div id="bp-avance" hidden>
+          <p id="bp-dias"></p>
+          <progress id="bp-barra" aria-label="Parte del presupuesto anotada"></progress>
+          <p id="bp-saldo"></p>
+          <p id="bp-pausa"></p>
+        </div>
+        <form id="bp-editor" aria-label="Presupuesto semanal" autocomplete="off" hidden>
+          <label>Por semana en USD<input id="bp-semanal" type="number" step=".01" min=".01" max="1000000" inputmode="decimal" required></label>
+          <label>Día habitual<select id="bp-dia">
+            <option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option>
+            <option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option>
+          </select></label>
+          <label class="bp-ancho">Extras del mes en USD <small>Opcional</small><input id="bp-extras" type="number" step=".01" min="0" max="1000000" inputmode="decimal" placeholder="0.00"></label>
+          <label class="bp-ancho bp-descanse"><input type="checkbox" id="bp-pausar" aria-controls="bp-fechas">Pausar recordatorios</label>
+          <div id="bp-fechas" class="bp-ancho" hidden>
+            <label>Desde<input id="bp-desde" type="date" min="2009-01-03" max="9998-12-31"></label>
+            <label>Hasta<input id="bp-hasta" type="date" min="2009-01-03" max="9998-12-31"></label>
+          </div>
+          <p id="bp-prevision" class="bp-ancho"></p>
+          <p class="bp-ancho" id="bp-ayuda">Plan privado y mensual. No mueve dinero ni modifica la racha.</p>
+          <p class="bp-ancho" id="bp-error" role="alert" hidden></p>
+          <button class="secundario bp-ancho" id="bp-cargar" type="button" hidden>Revisar el plan actual</button>
+          <div class="bp-acciones bp-ancho">
+            <button class="secundario" type="button" id="bp-cancelar">Cancelar</button>
+            <button class="primario" id="bp-guardar" type="submit">Guardar</button>
+          </div>
+          <button type="button" class="bp-borrar bp-ancho" id="bp-borrar" hidden>Eliminar presupuesto</button>
+          <div id="bp-pregunta" class="bp-ancho" hidden>
+            <p>¿Eliminar el presupuesto y su pausa?</p>
+            <div class="bp-acciones">
+              <button type="button" id="bp-conservar" class="secundario">Conservar</button>
+              <button type="button" id="bp-confirmar" class="secundario">Eliminar</button>
+            </div>
+          </div>
+        </form>
+        <p role="status" id="bp-aviso" class="sr"></p>
+      </div>
+      <span class="sr" id="bm-anuncio" role="status"></span>
+    </div>
   </section>
 
   <!-- El Diario del Libro (campamento 15A): la portada de lo que pasó, para todos. diario.js la pinta. Va después de «Próxima etapa» (campamento 17). -->
@@ -909,6 +1011,7 @@
        el admin, además, ve una pista para anotar el primero. -->
   <section class="ubicacion" id="ubicacion" aria-labelledby="t-ubic" hidden data-p="resumen">
     <h2 id="t-ubic" data-libro="Dónde están los sats">Dónde están tus sats</h2>
+    <p class="ub-pista" id="ub-incompleta" role="status" hidden>Faltan los traslados para calcular el saldo de cada wallet.</p>
     <div id="ub-datos" hidden>
       <div class="rueda ub-dona" id="ub-dona" role="img" aria-label=""><svg id="ub-dona-svg"></svg><span class="an-centro"><b id="ub-pct"></b><small>wallet</small></span></div>
       <dl class="ub-lista">
@@ -1837,6 +1940,8 @@
         <h3>Movimientos del periodo</h3>
         <dl id="ob-totales"></dl>
         <p id="ob-aclaracion"></p>
+        <h3>Cambio de valor</h3>
+        <div id="ob-cuentas" class="bm-cuentas"></div>
         <h3>Custodia al cierre</h3>
         <div id="ob-reparto"></div>
         <button class="secundario" id="ob-descargar" type="button">Descargar informe diario (.csv)</button>
@@ -1849,7 +1954,9 @@
         <button id="ob-despues" type="button" aria-label="Mes siguiente"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
       <div id="ob-dias" role="group" aria-labelledby="ob-mes"></div>
-      <div id="ob-ley"><span>Entradas</span><span>Salidas</span></div>
+      <div id="ob-ley">
+        <span>Entradas</span><span>Salidas</span><span>Traslados</span><span>Etapas</span><span>Fiestas</span>
+      </div>
       <div id="ob-dia" role="status"></div>
     </section>
     <section id="ob-dca" aria-labelledby="ob-dca-t" hidden>
@@ -2081,6 +2188,7 @@
           <label>Meta en sats<input type="text" id="cm-sats" inputmode="numeric" autocomplete="off" maxlength="21" required></label>
         </div>
         <p class="cm-nota" id="cm-cuenta" aria-live="polite"></p>
+        <fieldset id="cm-lugares"><legend>Lugar del valle</legend></fieldset>
         <fieldset id="cm-banderas"><legend>Bandera</legend></fieldset>
         <p id="cm-error" role="alert" hidden></p>
         <div id="cm-controles" class="cm-botones">
@@ -2497,6 +2605,10 @@
     </header>
     <p class="cp-sats"><span id="cp-sats"></span> <b class="cp-extra" id="cp-extra" hidden>Extra</b></p>
     <dl class="cp-datos" id="cp-datos"></dl>
+    <section class="cp-ref" id="cp-referencia" aria-labelledby="cp-ref-t" hidden>
+      <h3 id="cp-ref-t"></h3><strong id="cp-ref-est"></strong>
+      <p id="cp-ref-dif"></p><small id="cp-ref-nota"></small>
+    </section>
     <button type="button" id="cp-vinculo" hidden></button>
     <div class="cp-alt" id="cp-alt" hidden><span class="cp-pista" aria-hidden="true"><i class="cp-antes"></i><i class="cp-despues"></i></span><p id="cp-alt-t"></p></div>
     <p class="cp-nota" id="cp-nota" hidden></p>
@@ -2516,6 +2628,16 @@
   <p class="dw-res" id="dw-res"></p>
   <ol class="dw-lista" id="dw-lista"></ol>
   <p class="dw-total" id="dw-total"></p>
+  <section class="dw-cotejo" id="dw-cotejo" hidden aria-labelledby="dw-etiqueta">
+    <label for="dw-conteo" id="dw-etiqueta">Saldo en la wallet</label>
+    <div class="dw-unidad">
+      <input id="dw-conteo" type="text" inputmode="numeric" maxlength="21" autocomplete="off" autocapitalize="off"
+        spellcheck="false" aria-describedby="dw-pista dw-resta" placeholder="0">
+      <span>sats</span>
+    </div>
+    <small id="dw-pista">Solo en este dispositivo. Se borra al cerrar.</small>
+    <output id="dw-resta" for="dw-conteo"></output>
+  </section>
   <div class="d-bot"><button type="button" id="dw-cerrar" autofocus>Cerrar</button></div>
 </dialog>
 

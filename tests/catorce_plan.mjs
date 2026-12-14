@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {presupuesto,enPausa,propuesta} from '../app/static/cuentas.js';
+
+const plan={semanal:5000,dia:1,extras:10000,pausa:null};
+const pagos=['2026-11-16','2026-11-23','2026-11-30','2026-12-07'].map(fecha=>({fecha,tipo:'compra',monto:50.10}));
+pagos.push({fecha:'2026-12-12',tipo:'compra',monto:99.99,extra:true},
+  {fecha:'2026-12-12',tipo:'venta',monto:300.50});
+assert.deepEqual(propuesta(pagos),{semanal:5000,dia:1,extras:0,pausa:null});
+assert.equal(propuesta(pagos.slice(-4)).semanal,null);
+const nov=presupuesto(plan,pagos,'2026-11');
+assert.equal(nov.fechas.length,5);
+assert.equal(nov.mes,35000);
+assert.equal(nov.disponible,35000-15030);
+const dic=presupuesto(plan,pagos,'2026-12');
+assert.deepEqual(dic.fechas,['2026-12-07','2026-12-14','2026-12-21','2026-12-28']);
+assert.equal(dic.mes,30000);
+assert.equal(dic.anotado,15009);
+assert.equal(dic.extras,9999);
+const descanso={...plan,pausa:{desde:'2026-12-14',hasta:'2027-01-04'}};
+assert.equal(enPausa(descanso,'2026-12-13'),false);
+assert.equal(enPausa(descanso,'2026-12-14'),true);
+assert.equal(enPausa(descanso,'2027-01-04'),true);
+assert.equal(enPausa(descanso,'2027-01-05'),false);
+assert.equal(enPausa(null,'2026-12-14'),false);
+const pausa=presupuesto(descanso,pagos,'2026-12');
+assert.deepEqual(pausa.fechas,['2026-12-07']);
+assert.equal(pausa.mes,15000);
+assert.equal(pausa.disponible,-9);
+assert.deepEqual(presupuesto(descanso,pagos,'2027-01').fechas,['2027-01-11','2027-01-18','2027-01-25']);
+assert.deepEqual(presupuesto({...plan,dia:4},[],'2024-02').fechas.at(-1),'2024-02-29');
+assert.equal(presupuesto({...plan,dia:0},[],'2026-02').fechas.length,4);
+const pagosExactos=[1,2].map(id=>({id,fecha:'2026-12-02',monto:.625,sats:1000,extra:true,tipo:'compra'}));
+const exacto=presupuesto(plan,pagosExactos,'2026-12');
+assert.deepEqual([exacto.anotado,exacto.extras,exacto.disponible],[125,125,29875]);
+console.log('287 y 293 · 4 y 5 semanas, extras, bisiesto, gasto real, exceso y pausa entre dos años');
