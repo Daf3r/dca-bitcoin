@@ -303,16 +303,33 @@ function pintarFigura(ctx,{tipo,rol,sueno},q,fase,accion) {
 // siluetas a la densidad efectiva de la calle, incluso en un iPhone ×3.
 export function telar(obra,escala,host) {
   const cache=new Map();
+  // Evitar que el vestuario de todos los relatos permanezca en memoria.
+  // Mantener los últimos moldes dentro de 5 MB de píxeles RGBA en total.
+  let area=0;
+  function guardar(clave,foto){
+    area+=foto.width*foto.height;
+    while(cache.size&&(area>1250000||cache.size>=96)){
+      const [id,c]=cache.entries().next().value;
+      area-=c.width*c.height;
+      c.width=c.height=1;
+      cache.delete(id);
+    }
+    cache.set(clave,foto);
+  }
   function pintar(ctx,actor) {
     const {rol,tipo,marcha,fase,gesto}=actor;
     const k=obra.calle.u*actor.k;
+    if(!(k>0))return;
+    const d=Math.min(12,k*escala);
     const accion=actor.abrazo>.21?'abrazo':marcha?'anda':gesto==='saludo'?'saluda':'mira';
     const i=Math.round(fase/(2*pi)*(marcha?10:4))%(marcha?10:4);
-    const clave=tipo+'-'+rol+'-'+accion+'-'+i+(actor.sueno?'s':'');
+    const clave=tipo+'-'+rol+'-'+accion+'-'+i+(actor.sueno?'s':'')+'-'+d;
     let lienzo=cache.get(clave);
-    if(!lienzo) {
+    if(lienzo){
+      cache.delete(clave);
+      cache.set(clave,lienzo);
+    }else {
       lienzo=document.createElement('canvas');
-      const d=Math.min(12,k*escala);
       lienzo.width=Math.ceil(16*d);lienzo.height=Math.ceil(14*d);
       const cara=lienzo.getContext('2d');
       if(!cara)return;
@@ -322,7 +339,7 @@ export function telar(obra,escala,host) {
       cara.globalCompositeOperation='source-atop';
       cara.fillStyle=noche?'#24366050':mojado?'#3a576e37':claro?'#723a2013':'#8c472e21';
       cara.fillRect(-7,-13,16,14);
-      cache.set(clave,lienzo);
+      guardar(clave,lienzo);
     }
     ctx.save();
     ctx.translate(Math.round(actor.x*escala)/escala,Math.round(actor.y*escala)/escala);
@@ -343,7 +360,7 @@ export function telar(obra,escala,host) {
   return {pintar,fachada:tienda.vapor,liberar:()=>{
     tienda.quitar();
     for (const c of cache.values())c.width=c.height=1;
-    cache.clear();
+    cache.clear();area=0;
   }};
 }
 

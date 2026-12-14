@@ -314,7 +314,7 @@ export function montarCalle(host,calle,previa) {
   if(!ctx)return ()=>{};
   const escala=Math.min(devicePixelRatio||1,3,Math.sqrt(369000/(w*h)));
   let obra,material,relato,clave='',activo=false,aLaVista=false,bajo=false;
-  let programado,cuadro,tiempo=0,anterior=0,plan,juegos;
+  let programado,cuadro,tiempo=0,anterior=0,plan,juegos,comprobar=0;
   const baja=new AbortController();
   const oir=(el,tipo,fn)=>el.addEventListener(tipo,fn,{signal:baja.signal});
   const reducido=matchMedia('(prefers-reduced-motion: reduce)');
@@ -322,7 +322,7 @@ export function montarCalle(host,calle,previa) {
     const C=window.libroCielo,dia=C.dia(),hora=C.hora();
     const p=programaCalle(dia,hora,C.tiempo(dia,hora)?.estado,raiz.dataset.turno);
     const siguiente=temporada(p,raiz.dataset.abrigo);
-    const id=[dia,p.motivo,p.mojado,p.noche,p.claro,p.turno,p.relato,siguiente.actividad,siguiente.capa].join('/');
+    const id=[dia,p.motivo,p.mojado,p.noche,p.claro,p.turno,p.relato,p.tormenta,siguiente.actividad,siguiente.capa].join('/');
     if(id===clave)return;
     // Al redimensionar se conserva el paso. El calendario o un turno nuevo
     // empiezan por su propio inicio, aunque se reconstruya toda la montaña.
@@ -349,6 +349,12 @@ export function montarCalle(host,calle,previa) {
   function dibujar(ahora) {
     if(!activo)return;
     if(!l.isConnected||!host.isConnected){salir();return;}
+    // Algunas pausas de la familia (p. ej. a las 12:45) caen entre
+    // dos cambios del cielo. Compartir el reloj visible del fotograma.
+    if(ahora>=comprobar){
+      comprobar=ahora+7500;
+      turno();
+    }
     if(anterior)tiempo+=Math.min(.2,(ahora-anterior)/1000);
     anterior=ahora;
     ctx.clearRect(x,y,w+1,h+1);
@@ -427,6 +433,7 @@ export function montarCalle(host,calle,previa) {
     turno();
     bajo=raiz.hasAttribute('data-ligero');
     if(activo)return;
+    comprobar=performance.now()+7500;
     activo=true;
     cuadro=requestAnimationFrame(dibujar);
   }
@@ -447,8 +454,9 @@ export function montarCalle(host,calle,previa) {
     baja.abort();
     vista.disconnect();
     cambios.disconnect();
+    const pausa=clave?{clave,tiempo,plan}:previa;
     liberar();
-    return {clave,tiempo,plan};
+    return pausa;
   }
   return salir;
 }
