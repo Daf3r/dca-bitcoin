@@ -1,6 +1,6 @@
 # Decimocuarta expedición · El valle de cerca
 
-54 campamentos. Del 309 al 316 recogen los ajustes de la plaza, el cartel y los personajes al ver el resumen a las seis de la mañana. La base es `0a511f8`. Del 247 al 252 se retoman las seis propuestas de [Refugios de altura](campamentos/237-refugios-de-altura.md). Del 253 al 268 ya se hicieron en la expedición anterior.
+55 campamentos. Del 309 al 316 recogen los ajustes de la plaza, el cartel y los personajes al ver el resumen a las seis de la mañana. La base es `0a511f8`. Del 247 al 252 se retoman las seis propuestas de [Refugios de altura](campamentos/237-refugios-de-altura.md). Del 253 al 268 ya se hicieron en la expedición anterior.
 
 El paisaje tiene su propio calendario de El Salvador. Una visita puede disfrutar de él sin conocer el libro, sus personas, el ritmo de las compras o los logros de la familia. Las decisiones sobre dinero siempre las toma la persona que usa la app.
 
@@ -12,6 +12,7 @@ El paisaje tiene su propio calendario de El Salvador. Una visita puede disfrutar
 | --- | --- |
 | 305 | Saldo y escena. Medir la entrada antes y después, separar trabajo costoso, evitar cálculos y dibujos repetidos. |
 | 306 | En pantallas lentas, adaptar el coste de animar y conservar los personajes y sus rutinas. El trabajo fuera de vista se detiene. |
+| 317 | Dar sitio propio al cierre de la semana, quitar ilustraciones de otras secciones del camino crítico y aprovechar las medidas del navegador. Volver a comprobar la apertura con el pueblo integrado. |
 | 307 | Los recursos gráficos se comparten. Entrar y salir muchas veces de la tele, el pueblo y los paseos libera animaciones, referencias y sonidos. |
 
 ## 2. Una cámara en el pueblo

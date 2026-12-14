@@ -19,11 +19,13 @@ export function pintarTextos(libro) {
   vozPintada = libro;
   for (const el of document.querySelectorAll('[data-libro]')) {
     el.dataset.yo ??= el.textContent;
-    el.textContent = libro ? el.dataset.libro : el.dataset.yo;
+    const texto = libro ? el.dataset.libro : el.dataset.yo;
+    if (el.textContent !== texto) el.textContent = texto;
   }
   for (const el of document.querySelectorAll('[data-libro-aria]')) {
     el.dataset.yoAria ??= el.getAttribute('aria-label') ?? '';
-    el.setAttribute('aria-label', libro ? el.dataset.libroAria : el.dataset.yoAria);
+    const etiqueta = libro ? el.dataset.libroAria : el.dataset.yoAria;
+    if (el.getAttribute('aria-label') !== etiqueta) el.setAttribute('aria-label', etiqueta);
   }
   document.documentElement.dataset.voz = libro ? 'libro' : 'yo';
   return true;

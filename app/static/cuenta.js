@@ -129,7 +129,7 @@ export async function cargarYo() {
  * (`lib.talDiaComoHoy`). El cumpleaños gana; el día de la primera compra ya tiene su aviso (`pintarDelDia`). `pintar()` lo llama al
  * llegar las compras con `forzar: false`: así no mide nada en cada repintado del precio si el saludo no cambió.
  */
-let nombreSaludo = '', formasSaludo = [], claveSaludo = '';
+let nombreSaludo = '', formasSaludo = [], claveSaludo = '', primeraMedida = 'ResizeObserver' in window;
 export function pintarSaludo(nombre = nombreSaludo, { forzar = true } = {}) {
   nombreSaludo = nombre;
   const cielo = window.libroCielo;
@@ -142,7 +142,13 @@ export function pintarSaludo(nombre = nombreSaludo, { forzar = true } = {}) {
   if (!forzar && clave === claveSaludo) return;
   claveSaludo = clave;
   formasSaludo = formas;
-  encajarSaludo();
+  // Antes de la primera medida, el observador de la cabecera ya va a
+  // comprobar el encaje. Escribir el saludo no requiere forzar todo el
+  // diseño del libro entre la cabecera y el resto de la cuenta.
+  if (primeraMedida) {
+    $('saludo').textContent = formas[0];
+    $('saludo').hidden = false;
+  } else encajarSaludo();
 }
 /**
  * Si la marca y el botón de la cuenta no caben en un renglón (teléfonos de 360 px, letra grande, un nombre largo), el saludo baja
@@ -165,7 +171,10 @@ function encajarSaludo() {
   if (s.textContent !== corto) s.textContent = corto;
   if (s.textContent && s.getBoundingClientRect().bottom > k.getBoundingClientRect().top + 2) s.hidden = true;
 }
-if ('ResizeObserver' in window) new ResizeObserver(() => encajarSaludo()).observe(document.querySelector('.cima'));
+if ('ResizeObserver' in window) new ResizeObserver(() => {
+  primeraMedida=false;
+  if(formasSaludo.length)encajarSaludo();
+}).observe(document.querySelector('.cima'));
 setInterval(() => document.visibilityState === 'visible' && pintarSaludo(), 300_000);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && pintarSaludo());
 

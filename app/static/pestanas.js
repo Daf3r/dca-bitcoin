@@ -202,7 +202,8 @@ function aplicar() {
   colocarAnotar();
   colocarRed();
   colocarTarjetas();
-  requestAnimationFrame(colocarIndicador);
+  if (enDock()) ponerFarolero($('pestanas'));
+  if (!$('principal').inert || !('ResizeObserver' in window)) solicitarIndicador();
   if (graficosVisible()) document.dispatchEvent(new Event('libro:mostrar-graficos'));
   if (!porPestanas || actual === 'movimientos') document.dispatchEvent(new Event('libro:mostrar-movimientos'));
   if (historiaVisible()) refrescarHistoria();
@@ -238,8 +239,16 @@ MEDIA_ESCRITORIO.addEventListener('change', colocarTarjetas);
 MEDIA_ANCHA.addEventListener('change', colocarTarjetas);
 // El farol sigue a su pestaña si la barra o sus casillas cambian de ancho (girar el teléfono, la letra, el hueco de «Anotar» que
 // llega con la cuenta, la fuente que termina de cargar): se miran la barra y cada pestaña.
+let solicitudIndicador=0;
+function solicitarIndicador(){
+  if(solicitudIndicador)return;
+  solicitudIndicador=requestAnimationFrame(()=>{
+    solicitudIndicador=0;
+    colocarIndicador();
+  });
+}
 if ('ResizeObserver' in window) {
-  const ro = new ResizeObserver(() => requestAnimationFrame(colocarIndicador));
+  const ro = new ResizeObserver(solicitarIndicador);
   for (const e of [$('pestanas'), ...$('pestanas').children]) ro.observe(e);
 }
 

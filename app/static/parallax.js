@@ -31,7 +31,7 @@ export function instalarParallax() {
   // Solo cambia la geometría al redimensionar y la lista al sustituir el dibujo.
   // No forzar layout ni rastrear el SVG desde el evento de desplazamiento.
   let alto = 0, capas = [], ultimoY = -1, ultimoX = NaN;
-  let medir = true, buscar = true, desplazamiento;
+  let medir = !('ResizeObserver' in window), buscar = true, desplazamiento;
   const aplicar = () => {
     pendiente = false;
     if (buscar) {
@@ -49,6 +49,9 @@ export function instalarParallax() {
       velo.style.removeProperty('opacity');
       return;
     }
+    // Al abrir, la primera notificación incluye la altura. Evitamos
+    // una lectura síncrona del SVG antes de que llegue esa notificación.
+    if(!medir && !alto)return;
     if (medir) {
       alto = escena.offsetHeight || 1;
       medir = false;
