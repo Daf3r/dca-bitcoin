@@ -1,8 +1,10 @@
 # Decimocuarta expedición · El valle de cerca
 
-47 campamentos. El 309 se añadió durante el paseo para dar movimiento a la plaza en el propio resumen. La base es `0a511f8`. Del 247 al 252 se retoman las seis propuestas de [Refugios de altura](campamentos/237-refugios-de-altura.md). Del 253 al 268 ya se hicieron en la expedición anterior.
+50 campamentos. El 309 y los tres siguientes nacieron al ver el resumen a las seis de la mañana. La base es `0a511f8`. Del 247 al 252 se retoman las seis propuestas de [Refugios de altura](campamentos/237-refugios-de-altura.md). Del 253 al 268 ya se hicieron en la expedición anterior.
 
 El paisaje tiene su propio calendario de El Salvador. Una visita puede disfrutar de él sin conocer el libro, sus personas, el ritmo de las compras o los logros de la familia. Las decisiones sobre dinero siempre las toma la persona que usa la app.
+
+**En el propio valle.** Al abrir, la vida de la plaza, los osos, la fauna y las fiestas se ven en el paisaje. Los mandos son para explorar a voluntad, repetir otra fecha o cambiar una preferencia. Las cifras principales de cada sección se leen sin abrir otras pantallas.
 
 ## 1. Tiempo de apertura y fluidez
 
@@ -42,7 +44,10 @@ El paisaje tiene su propio calendario de El Salvador. Una visita puede disfrutar
 | N.º | Qué comprobar |
 | --- | --- |
 | 309 | Sin tocar la pantalla, ver vecinos con recorridos, encuentros y encargos en la plaza del resumen. Alternar la actividad con la hora, el tiempo y las fechas. Pausar fuera de vista y con movimiento reducido. |
-| 282 | Encendido y quince días de Adviento. Poder visitar cada escena sin obligación de entrar a diario. |
+| 310 | Acercar la plaza a la ilustración del paseo. Fuente de agua y barquito, fachadas, faroles, merienda y mercado en las calles del resumen. |
+| 311 | Acercar los vecinos de los turnos originales a las expresiones, el pelaje y la ropa de los paseantes. Mantener las señas de los oficios. |
+| 312 | Llevar los relatos al terreno. El encargo del día, música, lecciones en la escuela, los animales y los juegos suceden allí mismo, sin tocar el pueblo. |
+| 282 | Encendido y quince días de Adviento. Las escenas se suceden en la plaza. Poder recuperar otra fecha al hacer una postal. |
 | 248 | Posadas en ocho casas del 16 al 23. Cada anfitrión añade su propio detalle al nacimiento. |
 | 249 | Seguir el tren de madera de los oseznos desde el primer eje hasta la entrega en la escuela en Reyes. |
 | 283 | Nochebuena. Preparar los tamales, reunir a la familia, celebrar la medianoche. |

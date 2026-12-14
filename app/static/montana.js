@@ -987,7 +987,7 @@ function prepararCalle(host,sit,lug,W,H) {
   const calle={
     W,H,yg:sit.yg,u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
     iglesia:lug.atrio[3]?.[0],kiosko:lug.kiosko,puertas:(lug.umbrales??[]).map(c=>c.puerta[0]),
-    umbrales:lug.umbrales??[],
+    umbrales:lug.umbrales??[],fuente:lug.fuente,escuela:lug.escuela?.lado,
     limites:lug.borde,pino:(lug.pino.x1-lug.pino.x0)/18.8,
   };
   const abrir=async()=>{
@@ -1514,7 +1514,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   const evitarHonor = bordeHonor ? cajasValle : [...cajasValle, pb.caja, [lg.cx - lg.rx, lg.cy - lg.ry * 4, lg.cx + lg.rx, lg.cy + lg.ry]];
   const honor = arbolesHonor(W, H, bx, compras, plantar, pts, c.sol[0], evitarHonor, bordeHonor);
   { const alto = veloFino ? Math.max(9, H * 0.02) : H * 0.035; s += `<rect class="suelo" x="0" y="${f1(H - alto)}" width="${W}" height="${f1(alto + 1)}" fill="url(#m-suelo)"/>`; }
-  s += lindero({ W, H, huecos: huecosPP, k: Math.max(1, pb.u0 * .62), forma: valle.forma });
+  s += lindero({ W, H, huecos: huecosPP, calle:lugV.fuente?[pb.xFin,pb.yg+pb.fondoCalle]:null, k: Math.max(1, pb.u0 * .62), forma: valle.forma });
   s += honor.svg; // por delante del suelo que funde el pie de la escena: sus troncos se ven
   // De temporada (el CSS los muestra solo cuando toca): papel picado en las fiestas y cohetes la noche de fin de año.
   const anio = (window.libroCielo?.dia?.() ?? '').slice(0, 4) || String(new Date().getFullYear());

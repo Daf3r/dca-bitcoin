@@ -1,7 +1,7 @@
 // 309 · Un mandado de una acera a otra y alguien que se detiene a saludar.
 // Coordenadas y reloj del propio pueblo. No intervienen el saldo, el
 // precio ni las compras. La animación arranca sin abrir el paseo.
-import {telar} from './arte-calle-viva.js';
+import {telar,aguaDeLaPila} from './arte-calle-viva.js';
 
 const cap=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function programaCalle(dia,h,tiempo='despejado') {
@@ -16,7 +16,9 @@ export function programaCalle(dia,h,tiempo='despejado') {
     md==='09-15'&&h>=6&&h<18?'patrias':'';
   const motivo=fiesta||(h<4.8||h>=22?'ronda':mojado?'lluvia':
     h<9?'horno':h<11.5?'mercado':h<14?'comal':h<17?'escuela':h<18.6?'fresca':navidad?'faroles':'serenata');
-  return {motivo,navidad,noche,mojado,claro:h>=5.3&&h<17.7};
+  const puesto=({horno:'pan',mercado:'fruta',comal:'comal',escuela:'aula',fresca:'cafe',serenata:'cafe',
+    lluvia:'cafe',posada:'farol',tamales:'tamales',patrias:'fruta',regalos:'tren',doce:'farol',faroles:'farol'})[motivo]??'';
+  return {motivo,navidad,noche,mojado,claro:h>=5.3&&h<17.7,puesto};
 }
 const libretos={
   horno:['pan','cesta','correo'], mercado:['cesta','flores','correo'], comal:['plato','pan','agua'],
@@ -58,11 +60,15 @@ export function coreografia(calle,programa) {
   if(!grupo&&!duerme&&!programa.mojado)actores.push({tipo:'gato',rol:4,k:.81,guion:[
     [0,callejon,-1],[8,callejon,-1],[15,atrio,-1],[19,atrio,1],[28,banco,1],[34,banco,-1,'espera'],[41,atrio,-1],[52,atrio,1],[60,callejon,1],[62,callejon,-1],
   ]});
-  return {actores,calle,programa};
+  // La tiendita ocupa el vano de una fachada, sin agrandar las casas
+  // ni tapar la escuela cuando está abierta.
+  const local=programa.puesto==='aula'?calle.umbrales?.find(c=>c.aula):calle.umbrales?.at(-1);
+  const puesto=programa.puesto?(local??calle.umbrales?.at(-1))?.puerta:null;
+  return {actores,calle,programa,puesto};
 }
 
-export function instante({actores,programa},segundos) {
-  const t=(segundos*(programa.motivo==='ronda'?.57:programa.mojado?1.22:1)+2.6)%62;
+export function instante({actores,programa,calle},segundos) {
+  const t=(segundos*(programa.motivo==='ronda'?.57:programa.mojado?1.22:1)+3.55)%62;
   const resultado=[];
   for(const {tipo,rol,k,guion:g} of actores) {
     let i=1;
@@ -75,7 +81,15 @@ export function instante({actores,programa},segundos) {
     const oculta=i+1<g.length&&!g[i+1][3]&&g[i+1][1]===g[i][1];
     const luz=tipo==='gato'?1:cap(Math.min(aparece?p*5:1,oculta?(1-p)*5:1),0,1);
     const fase=(t*(tipo==='gato'?2.5:1.36+rol*.1)+rol*.3)*Math.PI*2;
-    resultado.push({tipo,rol,k:k*.9,lado,marcha,gesto,luz,fase,intercambio:t>=7&&t<=11?(t-7)/4:-1,x:x0+(x1-x0)*f,y:y0+(y1-y0)*f});
+    const x=x0+(x1-x0)*f;
+    let y=y0+(y1-y0)*f;
+    if(calle.fuente){
+      const [cx,,z]=calle.fuente;
+      const paso=cap((Math.abs(x-cx)/z-3.45)/5,0,1);
+      const atras=calle.yg+.76*z;
+      y=Math.min(y,atras+paso*paso*(3-2*paso)*6*calle.u);
+    }
+    resultado.push({tipo,rol,k:k*.9,lado,marcha,gesto,luz,fase,intercambio:t>=7&&t<=11?(t-7)/4:-1,x,y});
   }
   return resultado.sort((m,n)=>m.y-n.y);
 }
@@ -200,7 +214,7 @@ export function montarCalle(host,calle,inicio=0) {
   const x=Math.max(0,Math.floor(limites[0]-5*u));
   const y=Math.max(0,Math.floor(yg-34*u));
   const w=Math.min(W-x,Math.ceil(limites[1]-x+6*u));
-  const h=Math.min(H-y,Math.ceil(42*u));
+  const h=Math.min(H-y,Math.ceil(46*u));
   if(![x,y,w,h].every(Number.isFinite)||w<50||h<20)return ()=>{};
   const l=document.createElement('canvas');
   l.className='v-paseantes';
@@ -217,10 +231,11 @@ export function montarCalle(host,calle,inicio=0) {
   function turno(){
     const C=window.libroCielo,dia=C.dia(),hora=C.hora();
     const p=programaCalle(dia,hora,C.tiempo(dia,hora)?.estado);
-    const id=dia+'/'+p.motivo+'/'+p.mojado+'/'+p.noche;
+    const id=[dia,p.motivo,p.mojado,p.noche,p.claro].join('/');
     if(id===clave)return;
     clave=id;
     l.dataset.hora=p.motivo;
+    l.dataset.puesto=p.puesto;
     material?.liberar();
     obra=coreografia(calle,p);
     material=telar(obra,escala);
@@ -231,13 +246,30 @@ export function montarCalle(host,calle,inicio=0) {
     if(anterior)tiempo+=Math.min(.2,(ahora-anterior)/1000);
     anterior=ahora;
     ctx.clearRect(x,y,w+1,h+1);
+    material.fachada(ctx,tiempo);
     ambiente(ctx,obra,tiempo);
     const vecinos=instante(obra,tiempo);
+    if(calle.fuente) {
+      const [cx,cy,k]=calle.fuente;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x-1,y-1,w+2,h+2);
+      // El camino pasa por detrás del vaso y del surtidor.
+      ctx.moveTo(cx-8.92*k,cy-k);
+      ctx.ellipse(cx,cy-k,8.92*k,2.4*k,0,Math.PI,Math.PI*2);
+      ctx.lineTo(cx+8.92*k,cy+1.6*k);ctx.lineTo(cx-8.92*k,cy+1.6*k);
+      ctx.closePath();
+      ctx.clip('evenodd');
+    }
     for(const vecino of vecinos){
       material.pintar(ctx,vecino);
       acento(ctx,vecino,u*vecino.k,tiempo);
     }
     entrega(ctx,vecinos,obra);
+    if(calle.fuente){
+      ctx.restore();
+      aguaDeLaPila(ctx,calle.fuente,tiempo,obra.programa);
+    }
     // La pantalla puede refrescar a 240 Hz. Solo hace falta otro cuadro
     // cuando se pueda distinguir el siguiente apoyo de las patas.
     programado=setTimeout(()=>{if(activo)cuadro=requestAnimationFrame(dibujar);},bajo?72:44);

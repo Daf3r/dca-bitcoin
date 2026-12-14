@@ -1,13 +1,13 @@
 // Campamento 35 · El Pueblo de los Osos: los vecinos del valle son osos polares (los de la cumbre son los peluches de la familia; estos,
 // los vecinos: mismo pelo blanco, otra talla, otra ropa, otra vida). Funciones puras que devuelven SVG como texto (sin DOM ni el
 // `rnd()` de la montaña). «Talla pueblo»: de pie, cabezota redonda, dos orejitas, hocico de palma y nariz oscura, con su sombra propia
-// del lado contrario al astro; sin contornos. Todo el pueblo sale en UN trazo por tono (nueve como mucho) y sin estilos en línea.
+// del lado contrario al astro; sin contornos. Todo el pueblo sale en UN trazo por tono (un solo rubor para todas las caras) y sin estilos en línea.
 // Orden de pintado de los tonos: pelo → sombra propia → ropa (tres colores) → palma (sombrero, canasto, escoba, delantal) → pelo de
 // encima (orejas que asoman, manitas sobre lo que cargan) → rasgos (nariz, ojos, lo negro) → brasa (la plancha de la pupusera).
 // Quién está dónde depende del turno (cielo.js: `turno`, por la hora y el día de El Salvador) y nunca de las cuentas ni de las compras.
 const f1 = (n) => n.toFixed(1);
 const RAD = Math.PI / 180;
-export const TONOS = ['perro', 'pelo', 'som', 'capa', 'r0', 'r1', 'r2', 'azul', 'palma', 'metal', 'pelo2', 'rasgo', 'brasa']; // ('azul', solo el 15 de septiembre; 'perro', el perro escondido de la Navidad: campamento 41; 'metal', la máscara del disfraz de diciembre: campamento 57; 'capa', el verde oscuro de su capa por detrás, antes que la ropa: 67a)
+export const TONOS = ['perro', 'pelo', 'som', 'capa', 'r0', 'r1', 'r2', 'azul', 'palma', 'metal', 'pelo2', 'chapa', 'rasgo', 'brasa']; // ('azul', solo el 15 de septiembre; 'perro', el perro escondido de la Navidad: campamento 41; 'metal', la máscara del disfraz de diciembre: campamento 57; 'capa', el verde oscuro de su capa por detrás, antes que la ropa: 67a)
 /** Cuánto mide una unidad del dibujo frente a la unidad del pueblo (`u`): el adulto queda en unas 6.7 u (una persona de antes, 7). */
 export const E = 0.82;
 /** La talla de un osezno frente a un adulto. */
@@ -27,27 +27,28 @@ const aro = (cx, cy, r, g) => ['a', cx, cy, r, g];
 const luna = (cx, cy, rx, ry, hondo = 0.42) => ['p', [...arco(cx, cy, rx, ry, 105, 255, 6), ...arco(cx - rx * hondo, cy, rx * 0.62, ry * 0.9, 250, 110, 4)]];
 
 // ------------------------------------------------------------------------------------------------ el oso de pie, de frente
-const CAB = { y: -6.15, rx: 2.3, ry: 1.95 };
+// 311 · El mismo pelaje crema y las mejillas de los paseantes. Los
+// perfiles se mantienen dentro de las orejas para no cambiar el reparto.
+const CAB = { y: -6.15, rx: 2.54, ry: 2.12 };
 // La expresión se resuelve al trazar. No añade capas de ojos a la multitud.
 const gesto = (x, y, sonrisa) => sonrisa
   ? p([x-.45,y+.17],[x-.35,y-.16],[x-.09,y-.33],[x+.14,y-.31],[x+.37,y-.12],[x+.43,y+.17],[x+.13,y-.01],[x-.07,y-.05])
-  : ojo(x, y, .37, .44);
+  : ojo(x, y, .335, .397);
 const cabeza = (dx = 0, dy = 0, ojos = true, emocion = '') => [
   ['pelo', e(dx, CAB.y + dy, CAB.rx, CAB.ry)], ['pelo', e(dx - 1.85, CAB.y + dy - 1.6, 0.74)], ['pelo', e(dx + 1.85, CAB.y + dy - 1.6, 0.74)],
-  ['som', luna(dx, CAB.y + dy, CAB.rx, CAB.ry)], ['som', e(dx - 1.85, CAB.y + dy - 1.6, 0.74)],
-  ['palma', e(dx - 1.85, CAB.y + dy - 1.6, 0.43)], ['palma', e(dx + 1.85, CAB.y + dy - 1.6, 0.43)],
+  ['som', luna(dx, CAB.y + dy, CAB.rx, CAB.ry)], ['som', e(dx - 1.85, CAB.y + dy - 1.6, 0.55)],
+  ['chapa', e(dx - 1.85, CAB.y + dy - 1.6, .4)], ['chapa', e(dx + 1.85, CAB.y + dy - 1.6, .4)],
   // Bajo las orejas, los mechones y el hocico se leen a escala de pueblo.
   ['pelo2', p([dx - 1, dy - 7.82], [dx - 0.46, dy - 8.03], [dx - 0.7, dy - 8.26], [dx - 0.16, dy - 8.14], [dx + 0.15, dy - 8.37], [dx + 0.27, dy - 8.15], [dx + 0.81, dy - 8.23], [dx + 0.62, dy - 7.84])],
-  ['palma', e(dx + 0.25, CAB.y + dy + 0.63, 1.05, 0.84)],
-  ['pelo2', e(dx + 0.24, CAB.y + dy + 0.56, .99, .75)],
-  ['palma', e(dx - 1.23, CAB.y + dy + 0.27, 0.35, 0.16)], ['palma', e(dx + 1.71, CAB.y + dy + 0.27, 0.35, 0.16)],
+  ['pelo2', e(dx + 0.24, CAB.y + dy + 0.6, 1.02, .76)],
+  ['chapa', e(dx - 1.29, CAB.y + dy + .46, .51, .24)], ['chapa', e(dx + 1.74, CAB.y + dy + .46, .47, .24)],
   ['rasgo', emocion === 'canta' ? e(dx + .28, dy - 5.02, .29, .28) : p([dx - 0.32, dy - 5.41], [dx + 0.02, dy - 5.15], [dx + 0.28, dy - 5.35], [dx + 0.54, dy - 5.15], [dx + 0.92, dy - 5.41], [dx + 0.63, dy - 4.99], [dx + 0.28, dy - 5.08], [dx - 0.02, dy - 4.99])],
-  ['rasgo', ojo(dx + 0.28, CAB.y + dy + 0.36, 0.53, 0.4)],
-  ...(ojos ? [['rasgo', gesto(dx - .83, CAB.y + dy - .41, emocion)], ['rasgo', gesto(dx + 1.32, CAB.y + dy - .41, emocion && emocion !== 'guino')]] : []),
+  ['rasgo', ojo(dx + .28, CAB.y + dy + .36, .41, .33)],
+  ...(ojos ? [['rasgo', gesto(dx - .88, CAB.y + dy - .26, emocion)], ['rasgo', gesto(dx + 1.38, CAB.y + dy - .26, emocion && emocion !== 'guino')]] : []),
 ];
 // (67b, Fable) La cabeza del osezno: la de siempre y sus dos ojitos, más grandes que los de un adulto para que a su talla (0.62) midan lo
 // mismo en pantalla (sin ellos, junto al disfrazado de diciembre, que sí tiene cara, los demás se veían a medio dibujar). 0 nodos.
-const cabezaCh = () => [...cabeza(0, 0, false), ['rasgo', ojo(-0.81, CAB.y - 0.45, 0.48, 0.56)], ['rasgo', ojo(1.32, CAB.y - 0.45, 0.48, 0.56)]];
+const cabezaCh = () => [...cabeza(0, 0, false), ['rasgo', ojo(-.88, CAB.y - .29, .42, .48)], ['rasgo', ojo(1.38, CAB.y - .29, .42, .48)]];
 // El caminante separa las patas del pelaje solo mientras cruza la calle.
 // Los demás siguen en un trazo por tono, incluidas las fotos del ascenso.
 const PATA_I = e(-1.02, -0.3, 0.9, 0.52), PATA_D = e(1.02, -0.3, 0.9, 0.52);
@@ -66,7 +67,8 @@ const brazos = (izq = 0, der = 0) => [ // 0 = caído; 1 = arriba
 // ni el mameluco celeste): verde, rojo teja y maíz.
 const camisa = (r) => [[r, p([-1.1, -4.4], [1.1, -4.4], [2.6, -3.75], [2.62, -2.75], [1.95, -2.85], [1.98, -1.75], [-1.98, -1.75], [-1.95, -2.85], [-2.62, -2.75], [-2.6, -3.75])],
   ['pelo2', p([-1.22, -4.03], [0, -3.68], [1.22, -4.03], [0.85, -3.21], [0, -3.55], [-0.85, -3.21])],
-  ['palma', p([0, -2.95], [0.26, -2.68], [0, -2.43], [-0.26, -2.68])]];
+  ['palma', p([-1.96, -2.21], [0, -2.08], [1.96, -2.21], [1.96, -1.82], [0, -1.7], [-1.96, -1.82])],
+  ['palma', p([0,-3.12],[.25,-2.89],[0,-2.65],[-.25,-2.89])]];
 const vestido = (r) => [
   [r, p([-1.1, -4.4], [1.1, -4.4], [2.12, -3.64], [2, -2.71], [2.55, -0.98], [1.04, -0.72], [-0.44, -0.68], [-1.78, -0.76], [-2.55, -0.98], [-2, -2.71], [-2.12, -3.64])],
   ['pelo2', p([-1.16, -4.14], [0, -3.82], [1.16, -4.14], [0.61, -3.52], [0, -3.59], [-0.61, -3.52])],
@@ -149,7 +151,7 @@ const TIPOS = {
     ['pelo', e(-0.3, -4.9, 1.6, 1.9)], ['som', luna(-0.3, -4.9, 1.6, 1.9, 0.36)], ['pelo', PEDAL],
     [r, p([-1.5, -6.3], [0.9, -6.3], [1.6, -5.4], [1.4, -3.9], [-1.7, -3.9])], ['pelo', e(1.6, -4.6, 1.2, 0.5)],
     ['pelo', e(0.5, -8.0, 2.0, 1.75)], ['pelo', e(-0.5, -9.55, 0.7)], ['som', luna(0.5, -8.0, 2.0, 1.75)], ['pelo', e(2.3, -7.6, 0.95, 0.75)],
-    ['rasgo', e(3.05, -7.75, 0.42, 0.36)], ['rasgo', ojo(1.35, -8.45, 0.34, 0.39)],
+    ['chapa', e(.43,-7.47,.57,.28)], ['rasgo', e(3.05,-7.75,.42,.36)], ['rasgo', ojo(1.35, -8.45, 0.34, 0.39)],
     ['palma', e(-0.54, -9.56, 0.4)], ['palma', e(1.17, -7.85, 0.33, 0.17)],
     ['pelo2', p([-1.54, -4.47], [1.47, -4.47], [1.46, -4.18], [-1.61, -4.18])],
     ['rasgo', p([1.93, -7.41], [2.32, -7.29], [2.82, -7.38], [2.49, -7.06], [2.13, -7.11])],

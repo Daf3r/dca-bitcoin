@@ -32,3 +32,11 @@ for(const [x,k,W] of [[147,1.91,320],[124,2.4,430],[221,3.3,1360],[156,4.4,1920]
   }
 }
 console.log('309 · recorridos, oficios, temporal, posadas, madrugada y Reyes');
+
+for(const [md,h,pieza] of [['04-05',6.2,'pan'],['09-16',9,'fruta'],['03-07',12,'comal'],['07-08',15,'aula'],['12-24',12,'tamales'],['12-25',10,'tren'],['11-12',2,'']]){
+  assert.equal(lib(md,h).puesto,pieza);
+}
+const calle={W:430,H:793,yg:749,limites:[4,269],u:2.4,kiosko:[88,745,2.4],fuente:[70,764,2.4],centro:124,iglesia:43,puertas:[178,234]};
+for(let t=0;t<=62;t+=.1)for(const v of instante(coreografia(calle,lib('12-14',6)),t)){
+  if(v.tipo!=='gato'&&Math.abs(v.x-70)<8)assert.ok(v.y<=753,'la cara queda detrás del arco de agua, en la zona alta');
+}

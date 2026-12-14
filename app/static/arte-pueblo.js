@@ -221,7 +221,8 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   const paso = (nucleoU * 0.78 - 6.6) / 5;
   const ninos = plaza ? [0, 1, 2, 3, 4, 5].map((j) => [plaza.xr + (4 + j * paso) * u * plaza.s, yg + (2.6 + (j % 2) * 1.2) * u]) : [];
   // Los vecinos (osos, campamento 35) y los animales: en la calle, delante de las casas y en la plaza (`lugaresPueblo`).
-  return { u, u0: u / k, yg, x0, xFin, xMaxArbol: xMax - 6 * u, piezas, atras, plaza, iglesia, maqui, sol, forma, ninos, xTope: esc ? xMax : Infinity, caja: [x0 - 4, Math.min(yg - ALTO_IGLESIA * u, yAtras - 12 * u), xFin + 4, yg + 4 * u] };
+  const fondoCalle = Math.min(11.6*u, (H-yg)*.78);
+  return { u, u0: u / k, yg, fondoCalle, x0, xFin, xMaxArbol: xMax - 6 * u, piezas, atras, plaza, iglesia, maqui, sol, forma, ninos, xTope: esc ? xMax : Infinity, caja: [x0 - 4, Math.min(yg - ALTO_IGLESIA * u, yAtras - 12 * u), xFin + 4, yg + 4 * u] };
 }
 
 // ------------------------------------------------------------------------------------------------ los sitios de los vecinos
@@ -289,11 +290,12 @@ export function lugaresPueblo(sit) {
       lug.casas.push({ i: q.i, pie: m(w * 0.5, corredor ? 0.7 : 1.2) });
       // Centros de las aberturas de piezasCasa. La ronda pasa de un
       // umbral al siguiente y se ven las luces desde el empedrado.
-      lug.umbrales.push({puerta:m(w*.42+1.3,0),ventanas:[.14,.76].map(t=>m(w*t+1,-4.3))});
+      lug.umbrales.push({aula:q===escuela,puerta:m(w*.42+1.3,0),ventanas:[.14,.76].map(t=>m(w*t+1,-4.3))});
       if (q === escuela) lug.escuela = { i: q.i, lado: m(w + d * 0.31, 2.2) };
     }
   }
   for (const [x, y] of sit.ninos ?? []) lug.plaza.push([x, y, u]);
+  lug.fuente = fuenteDePlaza(sit);
   lug.borde = [sit.x0, sit.xFin]; // (40) de dónde a dónde llega la calle: la fila del fin de semana no se sale de ella (ni llega al sendero)
   lug.calle.push(...delante); // primero la calle junto a las casas sin corredor; después, delante de las que lo tienen
   return lug;
@@ -434,6 +436,30 @@ function kioskoDelValle(add, geo, sol) {
   return `<path class="v-ki-fondo" d="${fondo}"/><path class="v-ki-techo" d="${faldon}"/><path class="v-ki-techo-s" d="${sombra}"/><path class="v-ki-madera" d="${madera}" stroke-width="${f1(.62 * k)}"/>`;
 }
 
+// La pileta queda junto a la grada, más cerca de la cámara que los
+// vecinos. También en el paisaje quieto se ve el agua. El barquito y
+// las gotas usan estas mismas coordenadas en la franja animada.
+function fuenteDePlaza(s) {
+  const q=s.plaza;
+  if(!q||!s.iglesia)return null;
+  const k=s.u*Math.min(q.s,s.iglesia.s), espacio=s.fondoCalle??11*s.u;
+  const z=Math.min(k,espacio/10.2);
+  return [q.x-2.3*z,s.yg+Math.min(6.22*z,espacio-3.7*z),z];
+}
+
+function pila(q) {
+  if(!q)return '';
+  const [x,y,k]=q;
+  return `<g class="v-pila" transform="translate(${f1(x)} ${f1(y)}) scale(${k.toFixed(3)})">
+    <path class="v-pila-arcilla" d="M-8.9-.9v1.5C-8.9 4.4 8.9 4.4 8.9.6V-.9Z"/>
+    <path class="v-pila-cal" d="M-9.2-1a9.2 2.55 0 1 0 18.4 0 9.2 2.55 0 1 0-18.4 0M-7.8.6v1.2h.45V.6M-5.7 1v1.55h.5V1M-3 1.45v1.63h.55V1.45M.25 1.55V3.2h.6V1.55M3.34 1.35v1.62h.6V1.35M6 1v1.4h.53V1M8 .3v1.3h.4V.3"/>
+    <path class="v-pila-agua" d="M-8.1-1.1a8.1 1.85 0 1 0 16.2 0 8.1 1.85 0 1 0-16.2 0"/>
+    <path class="v-pila-arcilla" d="M-2.3-1Q-.2-1.4-.8-5Q-3-5.4-3.6-7H3.6Q3-5.4.8-5Q.2-1.4 2.3-1Q0-.26-2.3-1"/>
+    <path class="v-pila-cal" d="M-3.8-7a3.8.83 0 1 0 7.6 0 3.8.83 0 1 0-7.6 0M-1.8-1l1.4-.5V-4.8l-.45 2.6ZM-.8-8a.8.8 0 1 0 1.6 0 .8.8 0 1 0-1.6 0"/>
+    <path class="v-pila-salto" d="M0-8Q-1.8-13-2.6-7M0-8Q1.8-13 2.6-7M-2.9-7Q-5.8-6.9-5.8-1.4M2.9-7Q5.8-6.9 5.8-1.4M-4.1-1.36h-2.4M4.1-1.36h2.4M1.6-.1h2"/>
+  </g>`;
+}
+
 /**
  * El pueblo. Devuelve un solo SVG (en orden de atrás adelante): la calle y la plaza, las casas de atrás, la iglesia, las casas del
  * frente, los árboles, el pino de Navidad y el portal del nacimiento (Navidad), los faroles, los cordeles (foquitos en Navidad,
@@ -454,12 +480,14 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   const foco = ['', '', ''];
   const charcos = []; // charcos de luz en el suelo (de noche): [x, y, radio]
   // La calle: tierra apisonada delante de las casas, de la iglesia al final del pueblo.
-  add('calle', poli([[sit.x0 - 2 * u, yg + 0.4 * u], [sit.xFin + 2 * u, yg + 0.4 * u], [sit.xFin + 6 * u, yg + 5.6 * u], [sit.x0 - 6 * u, yg + 5.6 * u]]));
+  const fondo = sit.fondoCalle ?? 5.6*u;
+  add('calle', poli([[sit.x0 - 2 * u, yg + 0.4 * u], [sit.xFin + 2 * u, yg + 0.4 * u], [sit.xFin + 6 * u, yg + fondo], [sit.x0 - 6 * u, yg + fondo]]));
   // Adoquines sueltos en el borde de tierra, entre las puertas y
   // los peatones. No cambian las posiciones de los vecinos ni las casas.
   const piedras = azar(609);
   for (let x = sit.x0; x < sit.xFin - 3 * u; x += (4 + piedras() * 7) * u) {
-    const y = yg + (0.91 + piedras() * 4.4) * u;
+    const y = yg + .91*u + piedras() * (fondo-1.25*u);
+    if (y>yg+5.5*u) add('plaza-borde',poli([[x,y+.32*u],[x+2.6*u,y+.22*u],[x+2.92*u,y]]));
     add('plaza', poli([[x, y], [x + 0.48 * u, y - 0.37 * u], [x + 2.5 * u, y - 0.4 * u], [x + 2.92 * u, y], [x + 1.3 * u, y + 0.14 * u]]));
   }
   // ---- una casa: frente (la pared larga, de cara), su hastial (al lado del astro), el tejado de teja, el alero y la puerta.
@@ -740,7 +768,7 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
     + `<path class="v-cordel" d="${cuerda}"${sw(.3)}/>${[1,0,2].map(j=>`<path class="v-navidad v-foco v-foco-${j}" d="${foco[j]}"/>`).join('')}`
     + `${p('v-farol-poste', 'farol-poste', sw(.55))}${p('v-farol-lampara', 'farol-lampara')}${p('v-farol-luz', 'farol-luz', sw(1.1))}`
     + `${navidad}${bandera.map((d, j) => `<path class="v-fiesta v-band v-band-${j}" d="${d}"/>`).join('')}`
-    + `${patrias}${cruzMayo}<g class="v-vecinos">${vecinos}</g>${p('v-animal', 'animal')}${p('v-gallina', 'gallina')}${humo}</g>`;
+    + `${patrias}${cruzMayo}<g class="v-vecinos">${vecinos}</g>${p('v-animal', 'animal')}${p('v-gallina', 'gallina')}${pila(fuenteDePlaza(sit))}${humo}</g>`;
 }
 
 /** 234 · Ramas que se solapan, guirnaldas en dos senos y adornos que
@@ -1133,7 +1161,7 @@ export function primerPlano({ W, H, sitios = [], huecos = [], k = 1, forma = 'te
 
 // 73 y 75 · Agrupar las dos orillas por material. Un solo trazo por tono,
 // aunque haya helechos en ambas esquinas. Troncos y hojas ceden ante la plaza.
-export function lindero({ W, H, huecos, k, forma }) {
+export function lindero({ W, H, huecos, k, forma, calle = null }) {
   const s = Math.min(2.7, k * (forma === 'esc' ? 1.22 : 1.06), W / 287, H / 404);
   const d = new Map();
   for (const l of [1, -1]) {
@@ -1141,7 +1169,16 @@ export function lindero({ W, H, huecos, k, forma }) {
     const bajo = (u) => huecos.some(([a, b]) => a <= x(u) && x(u) <= b) ? .56 : 1;
     const a = bajo(40), b = bajo(82);
     const pinta = (c, p, dx = 0, dy = 0, kx = 1, ky = kx) => {
-      const puntos = p.map(([u, v]) => [x(dx + u * kx), H - (dy + v * ky) * s]);
+      // La peña deja ver el pilón. En el teléfono pequeño el borde
+      // de las plantas acompaña al pavimento hasta el final del pueblo.
+      const puntos = p.map(([u, v]) => {
+        const px=x(dx+u*kx), h=(dy+v*ky)*s;
+        if(!calle||l<0||px<8*s||h<0)return [px,H-h];
+        const [hasta,suelo]=calle;
+        const peso=Math.min(1,(px/s-8)/17,Math.max(0,(hasta+19*s-px)/(19*s)));
+        const factor=Math.max(.18,Math.min(1,(H-suelo)/(23*s)));
+        return [px,H-h*(1-peso*(1-factor))];
+      });
       d.set(c, (d.get(c) ?? '') + poli(puntos));
     };
     pinta('borde-oscuro', [[-5,20],[31,12],[58,8],[75,11],[98,5],[138,-1],[-5,-1]]);
