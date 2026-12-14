@@ -139,8 +139,8 @@
 <link rel="modulepreload" href="/almanaque.js">
 <link rel="modulepreload" href="/arte-almanaque.js">
 <link rel="modulepreload" href="/arte-paseo.js">
-<link rel="modulepreload" href="/arte-paradas.js">
 <link rel="modulepreload" href="/arte-ruta.js">
+<link rel="modulepreload" href="/arte-paradas.js">
 <link rel="modulepreload" href="/cumbres.js">
 <link rel="modulepreload" href="/arte-cumbres.js">
 <link rel="modulepreload" href="/postal-llegada.js">
@@ -1924,6 +1924,10 @@
     </button>
     </div>
     <section id="ru-recuerdos" aria-labelledby="ru-t" hidden>
+      <div id="ru-series" role="group" aria-label="Álbum de llegadas" hidden>
+        <button id="ru-cotas" aria-pressed="true" type="button">Etapas</button>
+        <button id="ru-lugares" aria-pressed="false" type="button">Lugares</button>
+      </div>
       <div class="ru-controles">
         <button type="button" id="ru-ant-dia" aria-label="Llegada anterior"></button>
         <div id="ru-jornada" tabindex="-1" aria-live="polite" aria-atomic="true">
@@ -1940,7 +1944,7 @@
       <p id="ru-cruces"></p>
       <button type="button" id="ru-ver" class="enlace" hidden>Ver ese día en la película</button>
       <button type="button" id="ru-volver" class="secundario"></button>
-      <h3>Primeras llegadas</h3>
+      <h3 id="ru-coleccion">Primeras llegadas</h3>
       <ol id="ru-huellas"></ol>
     </section>
   </div>

@@ -1,6 +1,6 @@
 // El mapa solo consulta el libro. Un ensayo vive en el diálogo y se
 // descarta al cerrarlo. Escribir una carta usa el flujo habitual de sellado.
-import { compararAportes, plazoCercano } from './rumbo.js';
+import { compararAportes, lugares, plazoCercano } from './rumbo.js';
 import { $, R, S, esAdmin, rutaCercana } from './estado.js';
 import { avanceEnTexto, distanciaMeta, entero, etapasFuturas, fechaHablada, fechaLarga, haceCuanto, primerasLlegadas, rangoEtapa, textoMeta, usd } from './lib.js';
 import { lugarDeParada, postalParada } from './arte-paradas.js';
@@ -15,6 +15,7 @@ const extra = $('ru-extra'), aporte = $('ru-aporte'), unidad = $('ru-unidad'), c
 const maximo = 21_000_000 * 1e8;
 let simulando = false, objetivos = [], clave = '';
 let personalizada = null;
+let hitos = [], visitas = [], enLugares=false;
 let jornadas = [], indice = 0, registro = '', movimientos = null;
 const enVista = new IntersectionObserver(([e]) => {
   escena.toggleAttribute('data-visible', e.isIntersecting && ventana.open);
@@ -330,29 +331,45 @@ function actualizarLlegadas() {
   if (movimientos === R.items) return;
   movimientos = R.items;
   const dias = primerasLlegadas(R.items);
-  const marca = JSON.stringify(dias);
+  const sellos = rutaCercana().visitas;
+  const marca = JSON.stringify([dias,sellos]);
   if (marca === registro) return;
   registro = marca;
-  const previa = jornadas[indice]?.fecha;
-  jornadas = dias;
-  memoria.hidden = !dias.length;
+  hitos = dias;
+  visitas = sellos.map(parada=>({fecha:parada.fecha,etapas:[parada.m],parada}));
+  memoria.hidden = !dias.length && !visitas.length;
+  $('ru-series').hidden = !dias.length || !visitas.length;
+  if (memoria.hidden && !recuerdos.hidden) mostrarRecuerdos(false);
+  elegirSerie(enLugares);
+}
+
+function elegirSerie(preferirLugares) {
+  const previa=jornadas[indice];
+  if (enLugares!==preferirLugares) incluir.checked=false;
+  enLugares=!!visitas.length && (preferirLugares || !hitos.length);
+  jornadas=enLugares ? visitas : hitos;
+  const j=jornadas.findIndex(d=>d.fecha===previa?.fecha && d.parada?.m===previa?.parada?.m);
+  indice=j<0 ? Math.max(0,jornadas.length-1) : j;
   huellas.replaceChildren();
-  if (!dias.length) {
-    if (!recuerdos.hidden) mostrarRecuerdos(false);
-    return;
-  }
-  const j = dias.findIndex((dia) => dia.fecha === previa);
-  indice = j < 0 ? dias.length - 1 : j;
   if (!recuerdos.hidden) cargarRecuerdos();
 }
 
+$('ru-cotas').addEventListener('click',()=>elegirSerie(false));
+$('ru-lugares').addEventListener('click',()=>elegirSerie(true));
+
 function cargarRecuerdos() {
+  $('ru-cotas').setAttribute('aria-pressed',String(!enLugares));
+  $('ru-lugares').setAttribute('aria-pressed',String(enLugares));
+  $('ru-lugares').textContent=`Lugares · ${visitas.length} de ${lugares.length}`;
+  $('ru-coleccion').textContent=enLugares ? 'Última llegada a cada lugar' : 'Primeras llegadas';
+  huellas.toggleAttribute('data-sellos',enLugares);
   huellas.replaceChildren(...jornadas.map((dia, i) => {
     const li = document.createElement('li');
     const boton = document.createElement('button');
     boton.type = 'button';
     const nombre = document.createElement('b'), fecha = document.createElement('span');
-    nombre.textContent = metaDelDia(dia);
+    if (dia.parada) boton.innerHTML=postalParada(dia.parada,false);
+    nombre.textContent = dia.parada ? lugarDeParada(dia.parada).nombre : metaDelDia(dia);
     fecha.textContent = fechaLarga(dia.fecha);
     boton.append(nombre, fecha);
     boton.addEventListener('click', () => {
@@ -391,9 +408,12 @@ function verPostal(i) {
   $('ru-fecha').textContent = fechaHablada(dia.fecha);
   $('ru-ant-dia').disabled = !i;
   $('ru-sig-dia').disabled = i === jornadas.length - 1;
-  const metas = dia.etapas.map(textoMeta);
-  const detalle = metas.length === 1 ? 'Una etapa nueva.' : `${metas.length} etapas nuevas · ${metas.join(' · ')}.`;
-  $('ru-cruces').textContent = `${detalle} Saldo al cierre de ese día · ${entero(dia.cierre)} sats.`;
+  $('ru-cruces').hidden=!!dia.parada;
+  if (!dia.parada) {
+    const metas = dia.etapas.map(m=>textoMeta(m));
+    const detalle = metas.length === 1 ? 'Una etapa nueva.' : `${metas.length} etapas nuevas · ${metas.join(' · ')}.`;
+    $('ru-cruces').textContent = `${detalle} Saldo al cierre de ese día · ${entero(dia.cierre)} sats.`;
+  }
   $('ru-volver').textContent = `Ver cuánto falta para ${textoMeta(rutaCercana().paradas[0]?.m ?? R.etapa)}`;
   for (const [k, li] of [...huellas.children].entries()) {
     if (k === i) li.firstChild.setAttribute('aria-current', 'step');
@@ -409,8 +429,9 @@ function pintarEstampa() {
   const etiqueta = incluir.checked ? metaDelDia(dia) : '';
   const fecha = incluir.checked ? fechaHablada(dia.fecha) : '';
   lienzo.setAttribute('role', 'img');
-  lienzo.setAttribute('aria-label', `Postal con los tres osos saludando desde el lago de la sierra. ${etiqueta} ${fecha}`.trim());
-  dibujarPostal(lienzo, indice, etiqueta, fecha);
+  const lugar = dia.parada ? {nombre:lugarDeParada(dia.parada).nombre,figura:postalParada(dia.parada,false)} : null;
+  lienzo.setAttribute('aria-label', `Postal con los tres osos saludando desde el lago de la sierra. ${lugar?.nombre ?? ''} ${etiqueta} ${fecha}`.trim());
+  dibujarPostal(lienzo, dia.parada?.orden ?? indice, etiqueta, fecha, lugar);
   if (!lienzo.isConnected) lamina.append(lienzo);
   $('ru-error').hidden = true;
 }
@@ -418,6 +439,10 @@ function pintarEstampa() {
 function vaciarLlegadas() {
   mostrarRecuerdos(false);
   movimientos = null;
+  hitos = [];
+  visitas = [];
+  enLugares = false;
+  $('ru-lugares').textContent = 'Lugares';
   jornadas = [];
   indice = 0;
   registro = '';

@@ -15,11 +15,11 @@ const pelaje = {
   rasgos: '#382522', ojos: '#30221c', 'ojos-cerrados': '#30221c',
 };
 
-export function dibujarPostal(lienzo, edicion, meta = '', fecha = '') {
-  pintarGrabado(lienzo, edicion, meta, fecha);
+export function dibujarPostal(lienzo, edicion, meta = '', fecha = '', lugar = null) {
+  pintarGrabado(lienzo, edicion, meta, fecha, -1, lugar);
 }
 
-function pintarGrabado(lienzo, edicion, meta, fecha, estacion = -1) {
+function pintarGrabado(lienzo, edicion, meta, fecha, estacion = -1, lugar = null) {
   // La misma resolución en móvil y escritorio. El PNG es exactamente
   // el lienzo que se ve antes de pulsar Guardar.
   lienzo.width = 1600;
@@ -140,13 +140,39 @@ function pintarGrabado(lienzo, edicion, meta, fecha, estacion = -1) {
       }
     }
   }
+  // En las llegadas personales, la orilla queda al lado del trío.
+  // La figura se traza con las mismas curvas que se ven en el mapa.
+  if (lugar) {
+    forma('#183c47','M26 343Q145 265 286 317L330 345 236 390 114 365Z');
+    forma('#598951','M38 338Q131 288 289 315L326 339 247 359 126 343Z');
+    forma('#efb661','M138 328Q321 303 232 349T261 409H342Q174 384 268 353T138 328Z');
+    c.save();
+    c.translate(34,143);
+    c.scale(2.46,2.46);
+    estampar(c,lugar.figura);
+    c.restore();
+    // Flores del borde y huellas que continúan hasta el pie de la postal.
+    forma('#1d5754','M19 352Q36 330 65 348Q72 322 95 333Q120 312 126 341Q174 325 183 361L101 353 125 366Z');
+    for (let i=0;i<22;i++) {
+      const x=32+(i*19)%136, y=329+Math.abs(93-x)*.26+6*Math.sin(i*3.7);
+      forma('#83ad62',`M${x} ${y}l-5 12-5-6 2 9 8 3 10-15-6 3 2-7Z`);
+      if (i%3) {
+        forma(i%2?'#fa8c60':'#ffda71',`M${x} ${y}q-9-2-6 4q0 5 6 3q7 4 5-2q8-5 0-6q-3-5-5 1Z`);
+        punto('#fff4ad',x,y+2,1.9);
+      }
+    }
+    for (const [x,y] of [[243,399],[225,394],[221,377],[204,372],[225,357]]) {
+      punto('#bc7a48',x,y,3.4);
+      for (let j=-1;j<=1;j++) punto('#bc7a48',x+j*3.4,y-5+Math.abs(j),1.4);
+    }
+  }
   trio(c, estacion === 2 ? 280 : estacion === 1 ? 525 : 557, 335, 9);
   if (estacion >= 0) { c.restore(); return; }
   sello(c, papel);
   c.restore();
 
   texto('EXPEDICIÓN    /    VALLE BITCOIN', 28, 440, '680 17px Bricolage, sans-serif', '#79543c', 362);
-  texto('Un paso más', 26, 479, '620 39px Fraunces, serif', '#153e40', 350);
+  texto(lugar?.nombre ?? 'Un paso más', 26, 479, '620 39px Fraunces, serif', '#153e40', 350);
   c.textAlign = 'right';
   texto(meta || 'Recuerdo de la sierra', 772, 450, '680 28px Bricolage, sans-serif', '#153e40', 356);
   texto(fecha || 'El Salvador', 772, 479, '530 20px Bricolage, sans-serif', '#79543c', 356);
@@ -199,7 +225,7 @@ export function cuatroEstaciones(lienzo) {
   panel.width = panel.height = 0;
 }
 
-// 127 · Solo la geometría generada por panoramaBosque. Ni capturas del
+// 127 y 262 · Solo la geometría propia de bosques y paradas. Ni capturas del
 // documento ni imágenes remotas. Los dos bosques usan la misma escala.
 function estampar(c, dibujo) {
   const molde = document.createElement('template');
@@ -207,7 +233,7 @@ function estampar(c, dibujo) {
   const svg = molde.content.firstElementChild;
   const cielo = c.createLinearGradient(0,0,0,171);
   for (const stop of svg.querySelectorAll('stop')) cielo.addColorStop(Number(stop.getAttribute('offset')),stop.getAttribute('stop-color'));
-  function trazar(padre) {
+  function trazar(padre, trazo=null) {
     for (const n of padre.children) {
       if (n.tagName === 'defs') continue;
       c.save();
@@ -216,7 +242,15 @@ function estampar(c, dibujo) {
         c.transform(m.a,m.b,m.c,m.d,m.e,m.f);
       }
       if (n.hasAttribute('opacity')) c.globalAlpha *= Number(n.getAttribute('opacity'));
-      if (n.tagName === 'g') trazar(n);
+      const color=n.getAttribute('stroke') || trazo;
+      if (color) {
+        c.strokeStyle=color;
+        if (n.hasAttribute('stroke-width')) c.lineWidth=Number(n.getAttribute('stroke-width'));
+        if (n.hasAttribute('stroke-dasharray')) c.setLineDash(n.getAttribute('stroke-dasharray').split(' ').map(Number));
+        if (n.hasAttribute('stroke-dashoffset')) c.lineDashOffset=Number(n.getAttribute('stroke-dashoffset'));
+        if (n.getAttribute('stroke-linecap')==='round') c.lineCap='round';
+      }
+      if (n.tagName === 'g') trazar(n,color);
       else {
         const valor = k => Number(n.getAttribute(k));
         const d = new Path2D(n.getAttribute('d') ?? '');
@@ -228,11 +262,7 @@ function estampar(c, dibujo) {
           c.fillStyle = tinta.startsWith('url(') ? cielo : tinta;
           c.fill(d);
         }
-        if (n.hasAttribute('stroke')) {
-          c.strokeStyle = n.getAttribute('stroke');
-          c.lineWidth = valor('stroke-width') || 1;
-          c.stroke(d);
-        }
+        if (color && color!=='none') c.stroke(d);
       }
       c.restore();
     }

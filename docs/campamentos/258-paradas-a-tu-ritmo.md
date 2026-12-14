@@ -46,3 +46,17 @@ La línea bajo el saldo de administración y la tarjeta de Resumen usan la misma
 - **Ver montaña** conserva las etapas entre refugios con su escena, su actividad a cada hora y su mochila sobre el segmento correspondiente. **Ver paradas** vuelve al recorrido corto. El cambio de precio conserva la elección mientras se está leyendo.
 - La señal con el edificio de la próxima parada marca su altura real. Se coloca al trazar el relieve y deja espacio para las banderas, la familia, el caminante y la cabecera. Si no encuentra sitio se conserva el acceso desde Resumen y Metas. El cartel responde a toque y a teclado. Se oculta durante la subida, salvo al navegar hasta él con teclado, y en TV.
 - La regla de **Anotar compra** usa el mismo origen y destino. Al guardar, el aviso se refiere al tramo que queda. La primera compra nueva que alcanza la parada recibe una estampa del lugar. Si el salto cruza más de una, sale la más alta. La celebración de una etapa permanente tiene prioridad. No reaparece la estampa al recuperar un saldo, reclasificar una entrada o registrar una fecha antigua.
+
+### Los recuerdos del recorrido corto
+
+En **Metas → Llegadas** se pueden alternar las primeras etapas y las visitas a los seis lugares. Al abrir el mapa se reconstruye la última altura estrenada en cada uno. Una bajada no lo borra y recuperar la misma altura tampoco da un sello nuevo. Se conserva como máximo una visita por lugar en memoria. Los datos de origen siguen siendo los movimientos del libro. Si una compra se corrige o anula, se vuelve a calcular el álbum.
+
+Las postales de 1600 × 1000 dibujan el lugar visitado junto al trío del valle. No llevan datos financieros ni fecha de forma predeterminada. Cambiar de colección o cerrar la vista desmarca la casilla de inclusión. La descarga no necesita enviar imágenes ni cantidades a un servidor.
+
+## 262 · Pruebas con libros ficticios
+
+- `node tests/rumbo_del_libro.mjs` cubre compras divididas, altas y bajas de presupuesto, aportes semanales y espaciados, gastos, pausas, entradas atrasadas, límites, fechas y la reconstrucción de los recuerdos. Incluye 220 pasos de un recorrido reproducible.
+- En la prueba de nueve semanas a $50 con BTC a $65,000, se agregan 76,923 sats por semana. Con un saldo de 3,055,607 faltan 94,393 para 3,150,000 y los siguientes destinos están en 3,300,000 y 3,500,000. Al probar una extra única de $100 se suman 153,846 sats solo al escenario. Al empezar otra simulación la extra queda vacía.
+- Se ensayó un cambio de veinte semanas de $50 a compras de $5. A la tercera semana de menor aporte, la primera parada pasó de 4,650,000 a 4,637,500 sats. Se mantuvo un destino a tres aportes o menos en las siguientes catorce semanas.
+- `node tests/paradas_del_valle.mjs` recorre el cartel, Resumen, la previsión de la hoja, las tres visitas, las cartas, el simulador y el álbum. El caso de guardado intercepta el envío en el navegador y comprueba la estampa. Los recorridos de consulta y simulación comprueban que no hay escrituras.
+- Los bloques 16, 21 y 83 de `tests/test_ui.mjs` verifican la regla de la compra, las etapas permanentes, las cartas, las cumbres personales y familiares y el mapa. `node tests/undecima_periodos.mjs` comprueba los dos destinos y el regreso desde el saldo.

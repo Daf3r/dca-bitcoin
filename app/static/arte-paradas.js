@@ -2,12 +2,8 @@
 // cuando pasa de tercera a segunda y a primera. Sin datos ni identificadores
 // en el dibujo, que se comparte entre el sendero y el mapa.
 import { entero, textoMeta } from './lib.js';
+import { lugares } from './rumbo.js';
 
-const lugares = [
-  ['faro','Faro del lago'], ['molino','Molino del río'],
-  ['tren','Paso del pinar'], ['cristal','Jardín de cristal'],
-  ['nido','Nido de nubes'], ['cabina','Teleférico'],
-];
 export function lugarDeParada(p) {
   const [id,nombre]=lugares[p.orden%lugares.length];
   return {id,nombre};
@@ -111,13 +107,13 @@ const vistas = {
     </g>${cedros(79,69,.71)}`,
 };
 
-export function dibujoParada(p) {
+export function dibujoParada(p,conLuces=true) {
   const {id}=lugarDeParada(p);
-  return `<g class="ru-lugar pa-${id}">${vistas[id]}${luceros}</g>`;
+  return `<g class="ru-lugar pa-${id}">${vistas[id]}${conLuces?luceros:''}</g>`;
 }
 
-export function postalParada(p) {
-  return `<svg viewBox="0 0 120 84" aria-hidden="true" focusable="false">${dibujoParada(p)}</svg>`;
+export function postalParada(p,conLuces=true) {
+  return `<svg viewBox="0 0 120 84" aria-hidden="true" focusable="false">${dibujoParada(p,conLuces)}</svg>`;
 }
 
 // El botón ocupa su propia repisa. No mueve al escalador, la familia,

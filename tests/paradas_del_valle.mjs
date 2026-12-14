@@ -1,5 +1,6 @@
 // 258–262 · Pruebas de la ruta personal con movimientos solo en memoria.
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import axe from 'axe-core';
 import {pagina,servidor} from './segunda_base.mjs';
@@ -36,6 +37,72 @@ async function revisar(p,selector='#d-ruta') {
   assert.deepEqual(errores,{infracciones:[],desbordes:[]});
 }
 
+
+async function album(p) {
+  const ciento=Array.from({length:100},(_,i)=>({...habitual[0],id:i+1,sats:3200,monto:2,
+    fecha:new Date(Date.UTC(2026,11,12-7*(99-i))).toISOString().slice(0,10)}));
+  await mostrar(p,{compras:ciento});
+  await p.locator('#t-ruta').press('Enter');
+  await p.click('#ru-memoria');
+  await p.locator('#ru-lugares').press('Enter');
+  const lugares=p.locator('#ru-huellas button'),canvas=p.locator('#ru-lamina canvas');
+  assert.equal(await lugares.count(),6);
+  const leer=()=>canvas.getAttribute('aria-label');
+  const firma=()=>canvas.evaluate(c=>[c.width,c.height,c.toDataURL().length]);
+  const dibujo=await firma();
+  assert.deepEqual(dibujo.slice(0,2),[1600,1000]);
+  assert.doesNotMatch(await leer(),/sats|BTC|20\d\d/);
+  await p.check('#ru-incluir');
+  assert.match(await leer(),/sats/);
+  assert.notDeepEqual(await firma(),dibujo);
+  await p.uncheck('#ru-incluir');
+  const nombres=new Set(), impresos=new Set();
+  for(let i=0;i<6;i++){
+    await lugares.nth(i).press('Enter');
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'ru-jornada');
+    assert.equal(await lugares.nth(i).getAttribute('aria-current'),'step');
+    const lugar=await lugares.nth(i).locator('b').textContent();
+    nombres.add(lugar);
+    assert.ok((await leer()).includes(lugar));
+    impresos.add((await firma())[2]);
+  }
+  assert.equal(nombres.size,6);
+  assert.equal(impresos.size,6);
+  await revisar(p);
+  const [png]=await Promise.all([p.waitForEvent('download'),p.click('#ru-guardar')]);
+  assert.equal(png.suggestedFilename(),'postal-del-valle.png');
+  const bytes=await readFile(await png.path());
+  assert.equal(bytes.readUInt32BE(16),1600);
+  assert.equal(bytes.readUInt32BE(20),1000);
+  const igual=await canvas.evaluate(async(c,base64)=>{
+    const datos=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
+    const img=await createImageBitmap(new Blob([datos],{type:'image/png'}));
+    const copia=document.createElement('canvas');
+    copia.width=c.width;copia.height=c.height;
+    copia.getContext('2d').drawImage(img,0,0);
+    img.close();
+    return copia.toDataURL()===c.toDataURL();
+  },bytes.toString('base64'));
+  assert.ok(igual,'La descarga coincide con el dibujo sin meta ni fecha');
+  await p.check('#ru-incluir');
+  await p.click('#ru-cotas');
+  assert.equal(await p.isChecked('#ru-incluir'),false,'Cambiar de serie vuelve a proteger la postal');
+  assert.equal(await p.getAttribute('#ru-cotas','aria-pressed'),'true');
+  assert.equal(await p.locator('#ru-huellas svg').count(),0);
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>!document.querySelector('#ru-lamina canvas'));
+  const pocas=[{...habitual[0],sats:1500},{...habitual[1],sats:8500}];
+  await mostrar(p,{compras:pocas});
+  await p.locator('#t-ruta').press('Enter');
+  await p.click('#ru-memoria');
+  assert.equal(await lugares.count(),1,'También hay un recuerdo sin llegar a 100k');
+  assert.equal(await p.isVisible('#ru-cotas'),false);
+  assert.match(await leer(),/Faro del lago/);
+  assert.equal(await p.isChecked('#ru-incluir'),false);
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>!document.querySelector('#ru-lamina canvas'));
+  await mostrar(p,{compras:libro});
+}
 
 async function anotar(p) {
   const compras=[{...apertura,sats:2363300},...habitual];
@@ -273,6 +340,7 @@ try{
       await sendero(p,lector);
       await visitar(p,lector);
       await simular(p,lector);
+      await album(p);
       assert.deepEqual(peticiones,[],'La prueba de aportes no escribe en el servidor');
       const final=await p.evaluate(async()=>{
         const {R,S}=await import(document.querySelector('link[href^="/estado.js"]').href);

@@ -257,3 +257,22 @@ console.log('OK · solo estrena una parada una compra nueva que la alcanza por p
   assert.equal(sube.ritmo.porSemana,76923*20/23,'Una semana con solo extras sigue siendo una semana sin compra habitual');
 }
 console.log('OK · el recorrido se acerca si baja el presupuesto y las extras no se convierten en una cuota');
+
+// Cada lugar conserva la llegada más reciente que estrenó su altura.
+// Un saldo menor o recuperar terreno no reescriben el álbum.
+{
+  const x=[mov(0,1350),mov(1,8650),mov(2,15000)];
+  const a=plan(x);
+  assert.deepEqual(a.visitas.map(p=>[p.m,p.fecha]),[[10000,dia(1)],[25000,dia(2)]]);
+  const y=[...x,mov(3,16000,{tipo:'venta'}),mov(4,16000)];
+  assert.deepEqual(plan(y).visitas,a.visitas);
+  assert.equal(plan([]).visitas.length,0);
+  assert.equal(plan(habitual(7),dia(2)).visitas.length,0);
+  const repetidas=plan(habitual(100,3200)).visitas;
+  assert.equal(repetidas.length,6);
+  assert.equal(new Set(repetidas.map(p=>p.orden%6)).size,6);
+  assert.equal(repetidas.at(-1).m,plan(habitual(100,3200)).ultima.m);
+  assert.equal(repetidas.every((p,i)=>i===0||p.m>repetidas[i-1].m),true);
+  assert.deepEqual(plan(habitual(100,3200),dia(850),13000).visitas,repetidas);
+}
+console.log('OK · seis recuerdos independientes de las etapas históricas y de la cotización');

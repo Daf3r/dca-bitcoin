@@ -3,6 +3,12 @@
 // Solo se lee el libro ya ordenado. Nada de cotizaciones, red o almacenamiento.
 import { etapasHasta, hoyISO, semana, simularAportes } from './lib.js';
 
+// El orden de los lugares también sirve de índice en Llegadas.
+export const lugares = [
+  ['faro','Faro del lago'], ['molino','Molino del río'],
+  ['tren','Paso del pinar'], ['cristal','Jardín de cristal'],
+  ['nido','Nido de nubes'], ['cabina','Teleférico'],
+];
 export const TOPE_SATS = 21_000_000 * 1e8;
 // La misma escala del libro en una tabla acotada. No recorrer todas
 // las banderas por cada paso de un historial largo.
@@ -109,6 +115,15 @@ function siguientes(desde,porSemana,orden) {
 export function rumboDelLibro(libro,hoy=hoyISO()) {
   const filas=[];
   let paradas=[], ultima=null, maximo=0, orden=0, huboRitmo=false;
+  // Una postal por lugar. Solo las alturas alcanzadas por primera vez
+  // dejan recuerdo. Las etapas históricas conservan su propio registro.
+  const album = new Map();
+  const recordar=(p,fecha)=>{
+    ultima={...p,fecha};
+    const lugar=p.orden%lugares.length;
+    album.delete(lugar);
+    album.set(lugar,ultima);
+  };
   let previa='', s=0, anterior=null, aprendiendo=0, retomado=false;
   const actual=semana(hoy);
   for (const c of libro.items) {
@@ -137,7 +152,7 @@ export function rumboDelLibro(libro,hoy=hoyISO()) {
     if (!huboRitmo) {
       const primera=primeras(saldo-c.sats).filter(p=>p.m<=saldo && p.m>maximo).at(-1);
       if (primera) {
-        ultima={...primera,fecha:c.fecha};
+        recordar(primera,c.fecha);
         orden=primera.orden+1;
       }
     }
@@ -149,7 +164,7 @@ export function rumboDelLibro(libro,hoy=hoyISO()) {
       llegada=true;
       if (p.m>maximo) {
         orden=p.orden+1;
-        ultima={...p,fecha:c.fecha};
+        recordar(p,c.fecha);
       }
       base=p.m;
     }
@@ -194,10 +209,10 @@ export function rumboDelLibro(libro,hoy=hoyISO()) {
   // diferente del libro. Tampoco se extrapolan fechas futuras.
   const cierre=libro.items.at(-1);
   if ((cierre && cierre.fecha>hoy) || (cierre?.satsAcum??0)!==libro.sats) {
-    return {paradas:[],ultima:null,ritmo:null,motivo:'historial'};
+    return {paradas:[],visitas:[],ultima:null,ritmo:null,motivo:'historial'};
   }
   if (!huboRitmo) paradas=primeras(libro.sats);
-  return { ...lectura,paradas,ultima };
+  return { ...lectura,paradas,ultima,visitas:[...album.values()] };
 }
 
 // 261 · Una sola estampa para el punto más alto recién estrenado.
