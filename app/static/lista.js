@@ -664,6 +664,7 @@ function pintarTabla() {
   const { vistos } = movimientosVisibles();
   const filas = vistos.slice(0, MAX_TABLA);
   $('dt-nota').textContent = `${entero(vistos.length)} ${vistos.length === 1 ? 'movimiento' : 'movimientos'}${hayFiltros() ? ' con los filtros de la lista' : ''}${vistos.length > MAX_TABLA ? `; aquí van los primeros ${entero(MAX_TABLA)}` : ''}.`;
+  $('dt-nota').textContent += ' El porcentaje indica el cambio de BTC desde la compra. Las salidas muestran el resultado en dólares.';
   const enlaces = comisionesDeRed(S.traslados);
   const cuerpo = filas.map((m) => {
     const c = m.ref;

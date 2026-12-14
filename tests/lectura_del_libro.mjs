@@ -232,6 +232,11 @@ async function movimientos(p,lector) {
   if (p.viewportSize().width<1100) return;
   await p.click('#l-tabla');
   assert.match(await p.innerText('#dt tbody tr:nth-child(2) td:first-of-type'),/Comisión de red/);
+  const resultado=p.locator('#dt tbody tr td:nth-child(6)');
+  assert.equal(await resultado.first().textContent(),'','Un traslado no realiza un resultado');
+  assert.match(await resultado.nth(1).textContent(),/\$/,'Comisión expresada en dólares');
+  assert.match(await resultado.nth(2).textContent(),/\$/,'Salida expresada en dólares');
+  assert.match(await resultado.nth(3).textContent(),/%$/,'Cambio del precio desde la compra');
   await p.keyboard.press('Escape');
 }
 

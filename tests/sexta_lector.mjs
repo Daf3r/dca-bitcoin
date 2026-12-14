@@ -22,7 +22,8 @@ try{
       else assert.ok(await p.evaluate(()=>window.primeraFila!==document.querySelector('#dt tbody tr')));
       const tabla=p.getByRole('table',{name:/compras, ventas y traslados/i});
       assert.deepEqual(await tabla.getByRole('columnheader').allTextContents(),
-        ['Fecha','Tipo','Sats','Dólares','Precio de BTC','Hoy / ganancia','Nota','TXID']);
+        ['Fecha','Tipo','Sats','Dólares','Precio de BTC','BTC % / Realizado USD','Nota','TXID']);
+      assert.match(await p.textContent('#dt-nota'),/BTC desde la compra.*resultado en dólares/);
       assert.equal(await tabla.getByRole('rowheader').count(),600);
       const nota=tabla.getByRole('cell',{name:/Prueba de lectura del movimiento/});
       assert.equal(await nota.count(),1);
