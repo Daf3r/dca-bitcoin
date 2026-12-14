@@ -547,13 +547,66 @@
   <!-- Sats por dólar: cuántos sats compra $1 hoy y cómo ha cambiado en el último mes. Solo informa. Va después de los gráficos, junto a
        «Mejor y peor precio» (campamento 20: en la pestaña Gráficos lo primero es el selector y el gráfico). -->
   <section class="spd" id="spd" aria-labelledby="t-spd" hidden data-p="graficos">
-    <h2 class="sr" id="t-spd">Sats por dólar</h2>
-    <div class="spd-txt">
-      <p class="spd-k" data-libro="Hoy, $1 compra">Hoy, $1 te compra</p>
-      <p class="spd-v"><b id="spd-v">—</b> <span>sats</span></p>
-      <p class="spd-t" id="spd-t"></p>
+    <div class="spd-cab">
+      <div>
+        <h2 class="spd-k" id="t-spd">Sats por dólar</h2>
+        <p class="spd-v"><b id="spd-v">—</b> <span>sats</span></p>
+      </div>
+      <div class="spd-dato"><b id="spd-dato"></b><span id="spd-cuando"></span></div>
     </div>
-    <svg class="spd-l" id="spd-l" viewBox="0 0 120 40" role="img" aria-label="" preserveAspectRatio="none"></svg>
+    <p class="sr" id="spd-t"></p>
+    <div class="spd-via">
+      <svg class="spd-valle" viewBox="0 0 336 122" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#376175" d="M0 60 34 47 66 65 119 52 160 73 208 59 260 80 308 47 336 61V122H0Z"/>
+        <path fill="#477887" d="M0 73 16 68 40 79 58 75 86 59 93 62 113 48 140 75 197 91 247 62 263 65 303 43 336 67V122H0Z"/>
+        <path fill="#2c5367" d="m113 48 27 27 57 16 41-22-15 27 35 7H58l30-16 9-21Zm190-5 33 24v44h-86l34-34-8 3Z"/>
+        <path fill="#97b9c3" d="m95 61 18-13 16 16-12-7 1 5-6-8-9 9 2-5Zm189-7 19-11 12 9-9-3-5 5 2-6-14 11 3-6Z"/>
+        <path fill="#23465c" d="M0 63q41 7 81 23t67 9q69-18 99-5t89-19v51H0Z"/>
+        <path fill="#1a394c" d="M0 89q36-18 118 12h48q30-13 62-5t108-29v55H0Z"/>
+        <path fill="#81b8b5" d="M111 100h104l-41 4 38 4-53 4 12-5-10-3Z"/>
+        <path fill="#102d3c" d="M0 75 11 83 19 68 27 85 23 85 34 95 46 86 42 86 49 72 56 86 53 86 62 96 92 103 122 112 165 122 223 106 244 101 253 89 257 100 270 92 267 92 276 78 287 94 294 78 298 85 308 70 318 83 336 65V122H0Z"/>
+        <path stroke="#a3ccd6" d="M22 31h1M78 14h1M161 24h1M228 10h1M40 18h1M274 31h1M201 48h1M312 19h1"/>
+        <path fill="#ffe5ae" d="m142 9 1 3 3 1-3 1-1 3-1-3-3-1 3-1Zm104 23 1 2 2 1-2 1-1 2-1-2-2-1 2-1Z"/>
+      </svg>
+      <div class="spd-pista">
+        <svg class="spd-l" id="spd-l" viewBox="0 0 300 70" role="img" aria-label="Sats por dólar" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="spd-luz" x1="0" x2="0" y1="0" y2="1">
+              <stop stop-color="#ffba57" stop-opacity=".4"/>
+              <stop offset="1" stop-color="#ffba57" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <g id="spd-trazo"></g>
+        </svg>
+        <span id="spd-guia" aria-hidden="true"></span>
+        <svg id="spd-cabina" aria-hidden="true" viewBox="0 0 48 57" fill="none">
+          <path stroke="#fff4cf" stroke-width="2.6" d="M24 6v8"/>
+          <circle cx="24" cy="6" r="4.8" fill="#ffac50" stroke="#102838" stroke-width="2.4"/>
+          <circle cx="24" cy="6" r="1.9" fill="#fff3c7"/>
+          <g>
+            <path fill="#fa7740" stroke="#172e39" stroke-width="1.8" d="M11 16h26q5 1 7 12v14q0 9-10 10H14Q4 51 4 42V28q2-11 7-12Z"/>
+            <path fill="#132f3d" d="M12 20h24q4 2 5 11v6H7v-6q1-9 5-11Z"/>
+            <path fill="#48a5ad" d="M11 22h4l-5 12H8Zm22 0h4q3 4 3 9Z"/>
+            <path fill="#ffd177" d="M9 15q1-3 5-3h20q4 0 5 3l1 3H8Z"/>
+            <path fill="#c4412a" d="M7 44q2 6 9 6h16q7 0 9-6Z"/>
+            <g fill="#fff0d1" stroke="#be8056" stroke-width="1.4">
+              <circle cx="16.5" cy="24" r="3.5"/><circle cx="31.5" cy="24" r="3.5"/>
+              <path d="M14 32q0-10 10-10t10 10q0 7-10 7t-10-7Z"/>
+            </g>
+            <path stroke="#321e19" stroke-width="2.5" stroke-linecap="round" d="M19.3 29h.2m9 0h.2M23.4 31h1.2"/>
+            <path fill="#f69272" d="M15 31h4v2h-4Zm14 0h4v2h-4Z"/>
+            <path stroke="#321e19" stroke-linecap="round" d="M21.5 33q1 1.5 2.5-.5 1.5 2 2.5.5"/>
+            <path stroke="#ffe587" stroke-width="2" d="M5 40h38"/>
+            <path stroke="#fff1d1" stroke-width="5.5" stroke-linecap="round" d="M16 37h.6m14.8 0h.6"/>
+          </g>
+        </svg>
+        <input id="spd-dia" type="range" min="0" step="1" aria-label="Sats por dólar según la fecha">
+      </div>
+    </div>
+    <div class="spd-pie">
+      <span id="spd-inicio"></span>
+      <button id="spd-hoy" type="button"></button>
+    </div>
   </section>
 
   <section class="reportes" id="reportes" aria-labelledby="t-rep" hidden>
@@ -605,8 +658,12 @@
       <h3>Etapas</h3>
       <ol class="hitos" id="hitos"></ol>
     </article>
-    <article class="rep rep-ext" id="rep-ext" data-p="graficos">
-      <h3 data-libro="El mejor y el peor precio">Tu mejor y tu peor precio</h3>
+    <article class="rep rep-ext" id="rep-ext" aria-labelledby="ext-titulo" data-p="graficos">
+      <h3 id="ext-titulo">Precio de BTC al comprar</h3>
+      <div id="ext-escala" hidden>
+        <div class="ext-ley"><b id="ext-cotizacion"></b><span id="ext-lugar"></span></div>
+        <div class="ext-regla" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
       <div class="extremos" id="extremos"></div>
     </article>
   </section>
@@ -815,7 +872,7 @@
       <p class="l-res" id="l-res" role="status"></p>
       <button type="button" class="enlace" id="l-limpiar" hidden>Quitar filtros</button>
     </div>
-    <p class="l-col" id="l-col" aria-hidden="true" hidden>desde entonces</p>
+    <p class="l-col" aria-hidden="true"><span>BTC <span id="l-col" aria-hidden="true" hidden>desde entonces</span></span></p>
     <ul class="lista" id="lista"><li class="vacio">Cargando compras…</li></ul>
     <button type="button" class="secundario ver-todas" id="ver-todas" hidden></button>
   </section>
@@ -867,18 +924,85 @@
   </section>
 
     <article class="rep rep-ganancia" id="rep-ganancia" aria-labelledby="t-ganancia" hidden data-p="resumen">
-      <h3 id="t-ganancia">Ganancia</h3>
+      <h3 id="t-ganancia">Resultado</h3>
       <dl class="gan-lista">
-        <div><dt>Realizada <small data-libro="(lo que ya se vendió)">(lo que ya vendiste)</small></dt><dd id="gan-real"></dd></div>
-        <div><dt>No realizada <small data-libro="(lo que el libro aún tiene)">(lo que aún tienes)</small></dt><dd id="gan-noreal"></dd></div>
-        <div class="gan-total"><dt>Total</dt><dd id="gan-total"></dd></div>
-        <div><dt>Invertido neto</dt><dd id="gan-inv"></dd></div>
+        <div class="gan-total"><dt><span id="gan-tipo"></span>
+          <svg class="gan-escriba" viewBox="0 0 114 86" aria-hidden="true">
+            <ellipse fill="#061820" opacity=".18" cx="56" cy="78" rx="50" ry="6"/>
+            <path fill="#f4b74d" d="m5 29 2.1-6L13 21l-6-1.8L5 13l-2 6-3 2 3 1.5Zm98-14 1.5-5L110 9l-5.5-1-1.5-5-1.5 5-5 1 5 1.4Z"/>
+            <path fill="#cb895d" d="M23 26A12 12 0 1 1 39 9L67 8a12 12 0 1 1 16 17Z"/>
+            <path fill="#ffdfad" d="M22 20a8 8 0 1 1 13-9l-9 13Zm48-9a8 8 0 1 1 12 11Z"/>
+            <path fill="#f1b67f" d="M28 47Q13 38 25 19Q35 1 56 4C76 4 88 20 86 36Q84 46 76 48L86 68 21 69Z"/>
+            <path fill="#176a70" d="M21 69Q21 51 34 45H72Q81 47 85 67Z"/>
+            <path fill="#f78a36" d="M28 44Q49 53 78 43L77 52Q54 61 30 53Z"/>
+            <g class="gan-cabeza">
+              <path fill="#ffebcb" d="M27 20C33 9 46 5 59 6Q80 9 83 30C86 46 68 51 52 51C31 51 14 41 27 20Z"/>
+              <path fill="#fff8e8" d="M38 37Q40 29 52 29Q69 30 65 41Q63 48 52 48Q36 47 38 37Z"/>
+              <path fill="#f88d62" d="M25 35q2-2 8 1t-3 3q-5-1-5-4m54 0q-2-2-8 1t3 3q5-1 5-4"/>
+              <g fill="none" stroke="#623d2e" stroke-width="1.8">
+                <circle cx="36" cy="28" r="9"/><circle cx="68" cy="28" r="9"/>
+                <path d="M45 27q7-4 14 0M28 24l-5-3m54 3 5-3M52 36v3q-4 5-7 0m7 0q4 5 7 0"/>
+              </g>
+              <path fill="#392327" d="M47 33q5-3 10 0 0 3-5 5-5-2-5-5"/>
+              <g fill="#382927"><circle cx="38" cy="29" r="3.1"/><circle cx="66" cy="29" r="3.1"/></g>
+              <path stroke="white" d="M37 28h1m27 0h1M30 26q1-3 5-4m27 4q1-3 5-4" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+            </g>
+            <path fill="#955333" d="M7 59Q36 54 54 64Q79 56 98 59L95 78Q77 76 56 82Q28 77 10 78Z"/>
+            <path fill="#e6af68" d="M10 56Q36 51 54 62Q72 52 96 56L93 74Q77 73 55 79Q27 73 13 75Z"/>
+            <path fill="#fff5db" d="M12 52Q38 50 54 60Q71 50 94 53L91 70Q71 69 55 77Q32 68 15 71Z"/>
+            <path stroke="#c88c5d" stroke-width="1.6" fill="none" d="m54 60 1 17M24 59q11 0 22 4m-21 1q11 0 19 3m18-2 9-3m-9 7 6-2"/>
+            <path fill="#ffc689" d="M23 57q6 4 2 11t-11 3q-7-3-4-10 2-9 13-4"/>
+            <path fill="#ffe3be" d="M22 56q6 5 1 11t-11 0q-3-6 1-10 4-3 9-1"/>
+            <g class="gan-lapiz">
+              <path fill="#f7a026" d="m73 67 22-32 7 5-24 30-7 2Z"/>
+              <path stroke="#e05b27" stroke-width="2" d="m99 40-22 29"/>
+              <path fill="#ffdeb0" d="m95 37 2-3q3-2 7 4l-2 3ZM73 66l5 4-7 2Z"/>
+              <path fill="#2e3e4b" d="m72 69 3 2-5 2Z"/>
+              <path fill="#da884b" d="M86 51c10-4 17 9 9 15-10 8-20-8-9-15"/>
+              <path fill="#ffdfb2" d="M86 50c9-3 15 8 8 13-9 6-19-8-8-13"/>
+            </g>
+          </svg>
+        </dt><dd id="gan-total"></dd></div>
+        <div class="gan-parte"><dt>Ventas y gastos <small data-libro="lo que ya se vendió">lo que ya vendiste</small></dt><dd id="gan-real"></dd></div>
+        <div class="gan-parte"><dt>Cambio de valor <small data-libro="lo que el libro aún tiene">lo que aún tienes</small></dt><dd id="gan-noreal"></dd></div>
       </dl>
-      <p class="h-nota">Costo promedio ponderado, sin impuestos. Un gasto cuenta como venta.</p>
+      <dl class="gan-base">
+        <div><dt>Costo del saldo</dt><dd id="gan-inv"></dd></div>
+        <div><dt>Valor actual</dt><dd id="gan-valor"></dd></div>
+      </dl>
+      <p class="gan-aviso" id="gan-aviso" hidden></p>
+      <details class="gan-ayuda">
+        <summary>Cómo se calcula</summary>
+        <p>El resultado suma dos partes. La realizada resta el costo de los sats vendidos al importe recibido. Un gasto cuenta como venta.</p>
+        <p>La parte sin realizar compara el valor del saldo con su costo promedio ponderado. Las dos barras parten del centro y usan la misma escala.</p>
+        <p>Sin impuestos. El redondeo se hace al mostrar cada cifra.</p>
+      </details>
     </article>
 
     <article class="rep rep-anios" id="rep-anios" aria-labelledby="t-anios" hidden data-p="graficos">
-      <h3 id="t-anios">Año por año</h3>
+      <div class="an-unidad">
+        <h3 id="t-anios">Año por año</h3>
+        <div role="group" aria-label="Unidad de las barras mensuales">
+          <button type="button" id="an-usd" aria-pressed="true">USD</button>
+          <button type="button" id="an-sats" aria-pressed="false">Sats</button>
+        </div>
+      </div>
+      <svg width="0" height="0" class="sr" aria-hidden="true">
+        <defs>
+          <g id="an-sierra">
+            <path fill="#355967" d="M0 58 32 34 52 44 73 38 95 46 130 26 145 35 161 28 217 57 260 37 276 40 320 21V92H0Z"/>
+            <path fill="#427380" d="m112 37 18-11 15 9-9-2-4 3-7-4Zm153 10 26-23 29 20v48H80L0 78V40L44 56 83 25 119 54 143 49 183 65 205 53 214 57 232 43Z"/>
+            <path fill="#90b6ba" d="m64 40 19-15 19 15-11-4 2 5-10-9-5 6-4-2Zm209 0 18-16 14 10-9-3 2 5-8-6-5 7-2-3Z"/>
+            <path fill="#285564" d="m83 25 36 29-6 11 5 6-41 3 12-18-8-1 6-13-4-10-5 6Zm208-1 29 20v48h-40l11-31-5-3 12-16-8-12Z"/>
+            <path fill="#1b4650" d="M0 47Q48 50 95 67T193 70Q263 44 320 55V92H0Z"/>
+            <path fill="#143644" d="M0 64Q107 88 171 76T320 45V92H0Z"/>
+            <path fill="#76b5be" d="m164 71 32 2-27 4 44 2-89 3 47-3-14-2 28-4Z"/>
+            <path fill="#0e2b36" d="M0 60 7 67 5 67 12 54 19 67 16 67 22 75 32 69 28 69 36 55 44 69 41 69 47 77 58 70 63 77 99 81 127 88 224 79 251 70 262 61 267 68 280 60 278 60 283 48 289 60 286 60 291 67 299 58 296 58 305 42 313 58 310 58 320 48V92H0Z"/>
+            <path stroke="#a3d4d1" stroke-linecap="round" opacity=".72" d="M15 17h.5M58 9h.5M31 27h.5M119 13h.5M150 19h.5M184 30h.5M250 14h.5M274 21h.5M310 10h.5"/>
+            <path fill="#ffe2a4" d="m97 11 1 3 3 1-3 1-1 3-1-3-3-1 3-1Zm110 8 1 2 2 1-2 1-1 2-1-2-2-1 2-1Z"/>
+          </g>
+        </defs>
+      </svg>
       <div id="anios"></div>
     </article>
   </div>
@@ -2237,11 +2361,12 @@
     <div id="cp-arte" aria-hidden="true"></div>
     <header class="cp-cab">
       <p class="cp-marca">Libro DCA · comprobante</p>
-      <h2 id="cp-t"></h2>
+      <h2 id="cp-t" tabindex="-1"></h2>
       <p class="cp-fecha" id="cp-fecha"></p>
     </header>
     <p class="cp-sats"><span id="cp-sats"></span> <b class="cp-extra" id="cp-extra" hidden>Extra</b></p>
     <dl class="cp-datos" id="cp-datos"></dl>
+    <button type="button" id="cp-vinculo" hidden></button>
     <div class="cp-alt" id="cp-alt" hidden><span class="cp-pista" aria-hidden="true"><i class="cp-antes"></i><i class="cp-despues"></i></span><p id="cp-alt-t"></p></div>
     <p class="cp-nota" id="cp-nota" hidden></p>
     <ul class="cp-etq" id="cp-etq" aria-label="Etiquetas" hidden></ul>

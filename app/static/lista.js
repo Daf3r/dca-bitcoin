@@ -1,8 +1,8 @@
 import { archivo, sierraDelMes } from './arte-archivo.js';
-import { agruparPorMes, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, ultimoMovimiento, entero, etiquetasUsadas, tituloMes, fechasDeMes, fechaCorta, fechaLarga, filtrarMovimientos, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, usd, usd0, usdSigno } from './lib.js';
+import { agruparPorMes, comisionesDeRed, cuentaDelMes, hoyISO, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, ultimoMovimiento, entero, etiquetasUsadas, tituloMes, fechasDeMes, fechaCorta, fechaLarga, filtrarMovimientos, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, usd, usd0, usdSigno } from './lib.js';
 import { avisar } from './avisar.js';
 import { cargarCompras } from './datos.js';
-import { pegado, pegarHtml } from './cifras.js';
+import { pegado } from './cifras.js';
 import { apacheta, piedrita } from './arte.js';
 import { copiarTexto } from './copiar.js';
 import { ico } from './iconos.js';
@@ -100,7 +100,7 @@ function textoTraslado(t, aW) {
     const et = (id) => `<span class="f-wal">${esc(nombreWallet(S.wallets, id ?? 0))}</span>`;
     return `Entre wallets · ${et(t.wallet_id)}<span aria-hidden="true"> → </span><span class="sr"> a </span>${et(t.wallet_destino_id)}${t.comision ? ` · ${entero(t.comision)} sats de comisión` : ''}`;
   }
-  const w = !S.wallets.length && !t.wallet_id ? 'tu wallet' : (t.wallet_id ? `«${esc(nombreWallet(S.wallets, t.wallet_id))}»` : 'Mi wallet');
+  const w = !S.wallets.length && !t.wallet_id ? (vozLibro() ? 'la wallet' : 'tu wallet') : (t.wallet_id ? `«${esc(nombreWallet(S.wallets, t.wallet_id))}»` : 'Mi wallet');
   return aW ? `Traslado a ${w}` : `Traslado de ${w} al exchange`;
 }
 /** Una fila de traslado: no es compra ni venta, solo mueve sats entre el exchange y tu wallet. */
@@ -113,22 +113,67 @@ function htmlTraslado(m) {
     `<span class="f-det">${textoTraslado(t, aW)}${t.nota ? ` · ${esc(t.nota)}` : ''}</span>` +
     `<span class="f-var"></span></button>${htmlExtras(m)}</li>`;
 }
-function htmlFila(m, porCompra) {
+// Precios en porcentaje para las compras y resultado realizado en
+// dólares para las salidas. La tabla y la lista comparten el redondeo.
+function comparacion(m) {
+  const c=m.ref, venta=m.tipo==='venta';
+  const n=venta ? c.realizada : S.precio && c.precio ? (S.precio/c.precio-1)*100 : null;
+  if (n == null || m.tipo==='traslado') return {texto:'',tono:''};
+  const v=Math.abs(n)<(venta ? .005 : .05) ? 0 : n;
+  return {texto:venta?usdSigno(v):pct(v),tono:!v?'':v>0?'sube':'baja'};
+}
+
+function htmlFila(m, porCompra, enlaces) {
   if (m.tipo === 'traslado') return htmlTraslado(m);
   const c = m.ref;
   const venta = c.tipo === 'venta';
-  // Compra: cómo va frente al precio de hoy. Venta: la ganancia que realizó.
-  const v = venta ? c.realizada : S.precio ? (S.precio / c.precio - 1) * 100 : null;
-  // Tinta neutra con signo y flechita (campamento 17). Qué mide lo dice el rótulo de arriba («desde entonces», `#l-col`) y, para
-  // lectores de pantalla, cada fila: «baja −3.1% desde entonces» o, en una venta, «+$3.20 de ganancia realizada».
-  const plano = v == null || Math.abs(v) < (venta ? 0.005 : 0.05);
-  const textoV = v == null ? '' : `${plano ? '' : `${ico(v > 0 ? 'sube' : 'baja')}<span class="sr">${v > 0 ? 'sube' : 'baja'} </span>`}${venta ? usdSigno(v) : pct(v)}<span class="sr">${venta ? ' de ganancia realizada' : ' desde entonces'}</span>`;
-  // La fila es un botón para todos (campamento 18): abre el comprobante de ese movimiento; editar queda dentro, para quien anota.
-  return `<li data-clave="${m.clave}"><button type="button" class="fila" data-id="${c.id}" data-tipo="${venta ? 'venta' : 'compra'}"${c.extra ? ' data-extra="1"' : ''}>` +
-    `<span class="sr">Ver la ${venta ? 'venta' : 'compra'} del </span>` + htmlFecha(c.fecha) +
+  const comision = venta && enlaces.has(c.id);
+  const {texto,tono} = comparacion(m);
+  const origen = comision ? 'comisión de red' : venta ? 'venta o gasto' : 'compra';
+  const marca = comision ? 'Comisión de red · ' : venta ? 'Venta o gasto · ' : '';
+  const nombre = venta ? 'Realizado' : S.viejo || S.errorPrecio ? 'BTC anterior' : 'BTC';
+  const etiqueta = texto ? `<small class="f-mide"${venta?' aria-hidden="true"':''}>${nombre} </small>` : '';
+  const flecha = tono ? `${ico(tono)}<span class="sr">${tono} </span>` : '';
+  const textoV = texto ? `${flecha}${texto}<span class="sr">${venta ? ' de ganancia realizada' : ' desde entonces'}</span>` : '';
+  const concepto = c.nota && !(comision && c.nota === 'Comisión de red') ? ` · ${esc(c.nota)}` : '';
+  // Todos pueden consultar el comprobante. Editar queda dentro para quien anota.
+  return `<li data-clave="${m.clave}"><button type="button" class="fila" data-id="${c.id}" data-tipo="${venta ? 'venta' : 'compra'}"${comision?' data-comision=""':''}${c.extra ? ' data-extra="1"' : ''}>` +
+    `<span class="sr">Ver la ${origen} del </span>` + htmlFecha(c.fecha) +
     `<span class="f-sats">${venta ? '−' : '+'}${entero(c.sats)} <small>sats</small></span>` +
-    `<span class="f-det">${venta ? 'Venta · ' : ''}${c.extra ? `<b class="f-extra">${ico('rayo')} Extra</b> · ` : ''}${c.destino === 'billetera' ? `<b class="f-bill">${venta ? 'Desde' : 'En'} «${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))}»</b> · ` : ''}${usd(c.monto)} a ${usd0(c.precio)}${c.nota ? ` · ${esc(c.nota)}` : ''}${c.etiquetas?.length ? ` · ${c.etiquetas.map((e) => `<span class="f-et">${esc(e)}</span>`).join(' ')}` : ''}</span>` +
-    `<span class="f-var"${v == null ? '' : ` data-tono="${v >= 0 ? 'sube' : 'baja'}"`}>${textoV}</span></button>${htmlExtras(m, porCompra)}</li>`;
+    `<span class="f-det">${marca}${c.extra ? `<b class="f-extra">${ico('rayo')} Extra</b> · ` : ''}${c.destino === 'billetera' ? `<b class="f-bill">${venta ? 'Desde' : 'En'} «${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))}»</b> · ` : ''}${usd(c.monto)} a ${usd0(c.precio)}${concepto}${c.etiquetas?.length ? ` · ${c.etiquetas.map((e) => `<span class="f-et">${esc(e)}</span>`).join(' ')}` : ''}</span>` +
+    `<span class="f-cambio">${etiqueta}<span class="f-var"${tono ? ` data-tono="${tono}"` : ''}>${textoV}</span></span></button>${htmlExtras(m, porCompra)}</li>`;
+}
+
+// 244 · Una cabecera por mes. Se suma el grupo completo que pasó los
+// filtros, aunque todavía queden filas por mostrar con «Ver más».
+function cabeceraMes(g, enlaces, cota, abierto) {
+  const {entradas,salidas,traslados,comisiones,cambio} = cuentaDelMes(g.movs,enlaces);
+  const suma = n => `${entero(n)} sats`;
+  const acotado = hayFiltros();
+  const rotulo = acotado ? 'Cambio del filtro' : 'Cambio del mes';
+  const balance = (cambio > 0 ? '+' : cambio < 0 ? '−' : '') + suma(Math.abs(cambio));
+  const tope = Math.max(entradas,salidas,1);
+  const dato = (nombre,n,clase) => `<div class="mes-${clase}"><dt>${nombre}</dt><dd>${suma(n)}</dd>
+    <dd class="mes-peso" aria-hidden="true"><meter min="0" max="${tope}" value="${n}"></meter></dd></div>`;
+  const extra = (nombre,n) => `<div><dt>${nombre}</dt><dd>${suma(n)}</dd></div>`;
+  const nombres = g.resumen.replace('venta','salida').split(' · ')
+    .map((parte,i) => `<span class="nw">${i ? '· ' : ''}${esc(parte)}</span>`).join(' ');
+  return `<li class="mes-cab">
+    <details data-balance="${g.mes}"${abierto?' open':''}>
+      <summary>
+        ${sierraDelMes(g.mes)}
+        <h3>${g.etiqueta} <small><span class="mes-punto">· </span>${nombres}</small></h3>
+        <span class="mes-cota"><span>${rotulo}</span> <b>${balance}</b></span>
+      </summary>
+      <dl>
+        ${dato('Entradas',entradas,'entradas')}
+        ${dato('Salidas',salidas,'salidas')}
+        ${comisiones ? extra('Comisión incluida en salidas',comisiones) : ''}
+        ${traslados ? extra('Traslados sin cambio de saldo',traslados) : ''}
+        ${!acotado && cota != null ? extra(g.mes === hoyISO().slice(0,7) ? 'Saldo del libro' : 'Saldo al cierre',cota) : ''}
+      </dl>
+    </details>
+  </li>`;
 }
 
 // Resalte de lo recién guardado: cuando la fila se ve por primera vez, brilla un momento (aunque se guarde con la vista arriba).
@@ -242,7 +287,8 @@ export function pintarRecibo() {
   }
   const { clave, fecha, sats, tipo } = ultimo;
   recibo.dataset.clave = clave;
-  $('t-tipo').textContent = { compra: 'Última compra', venta: 'Última venta', traslado: 'Último traslado' }[tipo];
+  const salida = tipo === 'venta' && comisionesDeRed(S.traslados).has(Number(clave.slice(1)));
+  $('t-tipo').textContent = { compra:'Última compra', venta:salida ? 'Comisión de red' : 'Última salida', traslado:'Último traslado' }[tipo];
   $('t-fecha').textContent = fechaLarga(fecha);
   const signo = tipo === 'venta' ? '−' : tipo === 'compra' ? '+' : '';
   $('t-cantidad').textContent = signo + entero(sats) + ' sats';
@@ -308,6 +354,7 @@ export function pintarLista() {
     if (i >= F.limite) F.limite = i + 1;
   }
   if (controles) prepararMeses(todos);
+  const resumenEnFoco = document.activeElement?.closest?.('#lista details[data-balance]')?.dataset.balance;
   const enFoco = document.activeElement?.closest?.('#lista .fila');
   const foco = enFoco && (enFoco.dataset.id ? `[data-id="${enFoco.dataset.id}"]` : `[data-tras="${enFoco.dataset.tras}"]`);
   const viejos = new Map();
@@ -322,20 +369,22 @@ export function pintarLista() {
   const filas = vistos.slice(0, F.limite);
   $('l-col').hidden = !(S.precio && filas.some((m) => m.tipo === 'compra')); // «desde entonces»: solo si alguna fila lleva su porcentaje
   const porCompra = piedritasPorCompra(S.piedritas);
+  const enlaces = comisionesDeRed(S.traslados);
   const html = [];
   if (!filas.length) html.push(`<li class="vacio con-ilu primera-pagina">${archivo('buscar')}<strong>Nada coincide con esos filtros.</strong><button class="secundario" id="l-sin-filtros" type="button">Ver todos los movimientos</button></li>`);
   else if (F.orden === 'recientes' || F.orden === 'antiguas') {
     // Encabezado de cada mes con el resumen del mes entero (no solo de lo que cabe en este tramo).
     // Bitácora (rediseño Fable): cada mes lleva su cota, la altitud (el saldo) con que cerró.
     let pintadas = 0;
+    const abiertas = new Set([...host.querySelectorAll('details[open][data-balance]')].map(e=>e.dataset.balance));
     const cotas = cotasPorMes();
     for (const g of agruparPorMes(vistos, filas.length)) {
       if (pintadas >= filas.length) break;
       const cota = cotaDe(cotas, g.mes);
-      html.push(`<li class="mes-cab">${sierraDelMes(g.mes)}<h3>${g.etiqueta} <small>· ${pegarHtml(g.resumen)}</small></h3>${cota == null ? '' : `<p class="mes-cota"><span class="sr">Altitud al terminar el mes: </span><span aria-hidden="true">altitud </span><b>${entero(cota)}</b> sats</p>`}</li>`);
-      for (const m of g.movs) { if (pintadas >= filas.length) break; html.push(htmlFila(m, porCompra)); pintadas++; }
+      html.push(cabeceraMes(g,enlaces,cota,abiertas.has(g.mes)));
+      for (const m of g.movs) { if (pintadas >= filas.length) break; html.push(htmlFila(m, porCompra, enlaces)); pintadas++; }
     }
-  } else for (const m of filas) html.push(htmlFila(m, porCompra));
+  } else for (const m of filas) html.push(htmlFila(m, porCompra, enlaces));
   host.innerHTML = html.join('');
   reordenarAnimado(host, viejos, filas, JSON.stringify([F.texto, F.filtro, F.desde, F.hasta, F.etiqueta, F.orden, F.limite]));
   // Resumen y botones
@@ -350,7 +399,8 @@ export function pintarLista() {
   // «Ver 25 más · quedan 44» (antes «Ver más (44 más)», que repetía «más»): cada pieza en un renglón, nunca partida por dentro.
   const piezas = textoVerMas(faltan, PASO).map((t) => Object.assign(document.createElement('span'), { className: 'nw', textContent: t }));
   vt.replaceChildren(...piezas.flatMap((s, i) => (i ? [' · ', s] : [s])));
-  if (foco) host.querySelector(`.fila${foco}`)?.focus();
+  if (foco) host.querySelector(`.fila${foco}`)?.focus({preventScroll:true});
+  if (resumenEnFoco) host.querySelector(`details[data-balance="${resumenEnFoco}"] summary`)?.focus({preventScroll:true});
   aplicarResalte(host);
   pintarEstadoTx();
   verificarTx();
@@ -614,20 +664,22 @@ function pintarTabla() {
   const { vistos } = movimientosVisibles();
   const filas = vistos.slice(0, MAX_TABLA);
   $('dt-nota').textContent = `${entero(vistos.length)} ${vistos.length === 1 ? 'movimiento' : 'movimientos'}${hayFiltros() ? ' con los filtros de la lista' : ''}${vistos.length > MAX_TABLA ? `; aquí van los primeros ${entero(MAX_TABLA)}` : ''}.`;
+  $('dt-nota').textContent += ' El porcentaje indica el cambio de BTC desde la compra. Las salidas muestran el resultado en dólares.';
+  const enlaces = comisionesDeRed(S.traslados);
   const cuerpo = filas.map((m) => {
     const c = m.ref;
     const trasl = m.tipo === 'traslado';
     const venta = m.tipo === 'venta';
-    const v = trasl ? null : venta ? c.realizada : S.precio ? (S.precio / c.precio - 1) * 100 : null;
+    const {texto,tono} = comparacion(m);
     const fecha = esAdmin() && !trasl ? `<button type="button" class="enlace dt-edit" data-id="${c.id}">${fechaLarga(m.fecha)}<span class="sr"> (editar)</span></button>` : fechaLarga(m.fecha);
-    const tipo = trasl ? (c.sentido === 'a_wallet' ? 'Traslado a wallet' : c.sentido === 'entre_wallets' ? `Entre wallets: ${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))} → ${esc(nombreWallet(S.wallets, c.wallet_destino_id ?? 0))}` : 'Traslado al exchange') : `${venta ? 'Venta o gasto' : c.extra ? 'Compra extra' : 'Compra'}${c.destino === 'billetera' ? ` ${venta ? 'desde' : 'en'} «${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))}»` : ''}`;
+    const tipo = trasl ? (c.sentido === 'a_wallet' ? 'Traslado a wallet' : c.sentido === 'entre_wallets' ? `Entre wallets: ${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))} → ${esc(nombreWallet(S.wallets, c.wallet_destino_id ?? 0))}` : 'Traslado al exchange') : `${venta ? (enlaces.has(c.id) ? 'Comisión de red' : 'Venta o gasto') : c.extra ? 'Compra extra' : 'Compra'}${c.destino === 'billetera' ? ` ${venta ? 'desde' : 'en'} «${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))}»` : ''}`;
     return `<tr><th scope="row">${fecha}</th><td>${tipo}</td><td class="num">${venta ? '−' : trasl ? `${ico('traslado')} ` : '+'}${entero(m.sats)}</td>` +
       `<td class="num">${trasl ? '' : usd(m.monto)}</td><td class="num">${trasl ? '' : usd0(c.precio)}</td>` +
-      `<td class="num"${v == null ? '' : ` data-tono="${v >= 0 ? 'sube' : 'baja'}"`}>${v == null ? '' : venta ? usdSigno(v) : pct(v)}</td>` +
+      `<td class="num"${tono ? ` data-tono="${tono}"` : ''}>${texto}</td>` +
       `<td>${esc(m.nota)}</td><td>${mempoolUrl(m.txid) ? `<a href="${mempoolUrl(m.txid)}" target="_blank" rel="noopener noreferrer">${txCorto(m.txid)}<span class="sr"> (se abre en otra pestaña)</span></a>` : ''}</td></tr>`;
   }).join('');
   $('dt').innerHTML = `<caption class="sr">${vozLibro() ? 'Las compras, ventas y traslados del libro' : 'Tus compras, ventas y traslados'}</caption>` + '<thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col" class="num">Sats</th><th scope="col" class="num">Dólares</th>' +
-    '<th scope="col" class="num">Precio de BTC</th><th scope="col" class="num">Hoy / ganancia</th><th scope="col">Nota</th><th scope="col">TXID</th></tr></thead><tbody>' + cuerpo + '</tbody>';
+    '<th scope="col" class="num">Precio de BTC</th><th scope="col" class="num">BTC % / Realizado USD</th><th scope="col">Nota</th><th scope="col">TXID</th></tr></thead><tbody>' + cuerpo + '</tbody>';
   fuenteTabla = { libro: claveTabla(), filtros: JSON.stringify(F) };
 }
 $('l-tabla').addEventListener('click', () => { pintarTabla(); dTabla.showModal(); });

@@ -225,6 +225,12 @@ jobs:
             2/3) node tests/duodecima_plaza.mjs ;;
             3/3) node tests/duodecima_confirmacion.mjs ;;
           esac
+      - name: Lectura del libro · Gráficos, resultado, movimientos e iconos
+        run: |
+          case "${{ matrix.parte }}" in
+            2/3) node tests/lectura_del_libro.mjs ;;
+            3/3) node tests/iconos_del_valle.mjs ;;
+          esac
       - name: Pulso del valle · Viaducto y accesos del saldo
         run: |
           case "${{ matrix.parte }}" in

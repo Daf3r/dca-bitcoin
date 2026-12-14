@@ -55,6 +55,23 @@ const signo = (n) => (n > 0 ? '+' : n < 0 ? '−' : '');
 export const usd = (n) => nfUSD.format(n);
 export const usd0 = (n) => nfUSD0.format(n);
 export const usdSigno = (n) => signo(n) + nfUSD.format(Math.abs(n));
+/** 243 · Distancias al cero, en una sola escala para ambas partes.
+ * Ningún importe del libro se recalcula a partir de lo que se muestra.
+ * @param {{realizada:number,gan:number|null,total:number|null}} r
+ */
+export function trazosResultado(r) {
+  const visible = n => n == null ? null : Math.abs(n) < .005 ? 0 : n;
+  const a = visible(r.realizada), b = visible(r.gan);
+  const max = Math.max(Math.abs(a ?? 0), Math.abs(b ?? 0));
+  const parte = n => ({
+    texto: n == null ? '—' : usdSigno(n),
+    tono: !n ? '' : n < 0 ? 'baja' : 'sube',
+    peso: n == null ? null : max ? n/max : 0,
+  });
+  const { texto, tono } = parte(visible(r.total));
+  return { realizada: parte(a), gan: parte(b), total: { texto, tono } };
+}
+
 export const pct = (n) => signo(n) + Math.abs(n).toFixed(1) + '%';
 export const entero = (n) => nfInt.format(Math.round(n));
 const nfComp = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
@@ -739,8 +756,13 @@ export function resumen(compras, precio, hoy = hoyISO()) {
   const anios = new Map();
   for (const c of comprasItems) {
     const y = c.fecha.slice(0, 4);
-    const a = anios.get(y) ?? { anio: y, usd: 0, sats: 0, n: 0, meses: Array(12).fill(0) };
-    a.usd += c.monto; a.sats += c.sats; a.n++; a.meses[Number(c.fecha.slice(5, 7)) - 1] += c.monto;
+    const a = anios.get(y) ?? {
+      anio: y, usd: 0, sats: 0, n: 0, meses: Array(12).fill(0),
+      satsMes: Array(12).fill(0), nMes: Array(12).fill(0),
+    };
+    const mes = Number(c.fecha.slice(5, 7)) - 1;
+    a.usd += c.monto; a.sats += c.sats; a.n++;
+    a.meses[mes] += c.monto; a.satsMes[mes] += c.sats; a.nMes[mes]++;
     anios.set(y, a);
   }
 
@@ -1303,12 +1325,36 @@ export const satsPorDolar = (precio) => (precio > 0 ? 1e8 / precio : null);
  * Con menos de 14 cierres no hay serie (null): una línea de pocos días no dice nada.
  */
 export function serieSatsPorDolar(historico, vivo, dias = 30, hoyUtc = new Date().toISOString().slice(0, 10)) {
-  if (!vivo || !historico) return null;
-  const previos = historico.filter(([f, c]) => f < hoyUtc && c > 0).slice(-dias);
+  if (!Number.isFinite(vivo) || vivo <= 0 || !historico) return null;
+  const previos = historico.filter(([f, c]) => f < hoyUtc && Number.isFinite(c) && c > 0).slice(-dias);
   if (previos.length < 14) return null;
   const serie = previos.map(([fecha, c]) => ({ fecha, spd: 1e8 / c }));
   serie.push({ fecha: hoyUtc, spd: 1e8 / vivo });
   return serie;
+}
+
+/** Perfil en unidades de 0 a 1 para conservar el calendario incluso
+ * con huecos entre dos cierres. Las fechas del histórico se dan en UTC.
+ * @param {{fecha:string, spd:number}[]} serie De serieSatsPorDolar. */
+export function perfilDolar(serie) {
+  const desde = Date.parse(serie[0].fecha);
+  const dias = Math.round((Date.parse(serie[serie.length-1].fecha) - desde) / 864e5);
+  const valores = serie.map(p => p.spd);
+  const minimo = Math.min(...valores), maximo = Math.max(...valores);
+  const puntos = serie.map(({fecha,spd}, i) => {
+    const dia = Math.round((Date.parse(fecha) - desde) / 864e5);
+    const corte = i > 0 && Date.parse(fecha) - Date.parse(serie[i-1].fecha) > 864e5;
+    return {dia, fecha, spd, corte, x:dia / dias, y:maximo === minimo ? .5 : (maximo - spd) / (maximo - minimo)};
+  });
+  return {dias,puntos};
+}
+
+/** Posiciones de las compras y la cotización en la misma regla. Si esta
+ * queda fuera de las compras, la regla se amplía por el lado adecuado. */
+export function escalaCompras(bajo, alto, precio) {
+  if (!Number.isFinite(precio) || precio <= 0) return null;
+  const inicio = Math.min(bajo, precio), fin = Math.max(alto, precio);
+  return [bajo,alto,precio].map(v => inicio === fin ? .5 : (v - inicio) / (fin - inicio));
 }
 
 // ------------------------------------------------------- vistas del gráfico: costo promedio, sats y semanas
@@ -1451,6 +1497,34 @@ export function fechasDeMes(mes) {
   const [anio, numero] = mes.split('-').map(Number);
   return { desde: mes + '-01', hasta: new Date(Date.UTC(anio, numero, 0)).toISOString().slice(0, 10) };
 }
+/** Una comisión se reconoce por su vínculo. Las notas son editables y
+ * varios movimientos pueden coincidir en fecha o en importe.
+ * @param {Traslado[]} traslados
+ */
+export function comisionesDeRed(traslados) {
+  const mapa = new Map();
+  for (const t of traslados) {
+    if (t.sentido === 'entre_wallets' && t.comision_id && !t.anulada_ts) mapa.set(t.comision_id,t);
+  }
+  return mapa;
+}
+
+/** El cambio incluye los gastos de red por su salida real, nunca por
+ * segunda vez al encontrar el traslado. La entrada es la lista filtrada.
+ */
+export function cuentaDelMes(movs,comisionesPorId) {
+  let entradas = 0, salidas = 0, traslados = 0, comisiones = 0;
+  for (const m of movs) {
+    if (m.tipo === 'traslado') traslados += m.sats;
+    else if (m.tipo === 'compra') entradas += m.sats;
+    else if (m.tipo === 'venta') {
+      salidas += m.sats;
+      if (comisionesPorId.has(m.id)) comisiones += m.sats;
+    }
+  }
+  return {entradas,salidas,comisiones,traslados,cambio:entradas-salidas};
+}
+
 /** Encabezados por mes, en el orden que ya traen los movimientos: [{ mes: '2026-11', etiqueta: 'Noviembre 2026', resumen: '4 compras · 1 venta', movs }]. */
 export function agruparPorMes(movs, limite = movs.length) {
   const grupos = [];

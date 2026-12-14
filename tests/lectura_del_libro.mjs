@@ -1,0 +1,263 @@
+// 241 a 246 · Lectura comparada con un libro ficticio, solo en memoria.
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import axe from 'axe-core';
+import {pagina,servidor} from './segunda_base.mjs';
+import {usd,usdSigno,entero} from '../app/static/lib.js';
+
+async function cargar(p,datos) {
+  return p.evaluate(async datos=>{
+    const modulo=n=>import(document.querySelector('link[href^="/'+n+'.js"]').href);
+    const {S}=await modulo('estado'),{pintar}=await modulo('pintar');
+    Object.assign(S,datos);
+    pintar({montana:true});
+    const {R}=await modulo('estado');
+    return {total:R.total,realizada:R.realizada,gan:R.gan,inv:R.inv};
+  },datos);
+}
+async function revisar(p,selector){
+  assert.ok(await p.locator(selector).isVisible(),selector);
+  const estado=await p.locator(selector).evaluate(async e=>{
+    const errores=await axe.run(e,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});
+    return {axe:errores.violations.map(r=>[r.id,r.nodes.map(n=>n.target)]),pagina:document.documentElement.scrollWidth>innerWidth+1,
+      seccion:e.scrollWidth>e.clientWidth+1,datos:/NaN|Infinity|undefined/.test(e.textContent)};
+  });
+  assert.deepEqual(estado,{axe:[],pagina:false,seccion:false,datos:false},selector);
+}
+const compra=(id,fecha,monto,sats,tipo='compra')=>({id,fecha,tipo,monto,sats,precio:1e8*monto/sats,destino:'exchange',extra:0,nota:''});
+const libro=[
+  compra(1,'2025-12-17',480,960000),compra(2,'2026-01-12',210,350000),
+  compra(3,'2026-03-09',140,400000),compra(4,'2026-04-07',42,80000,'venta'),
+  compra(5,'2026-10-10',.01,20),compra(6,'2026-12-11',175,302000),
+];
+async function anual(p){
+  const anio=p.locator('#anios details[data-anio="2026"]');
+  const bars=anio.locator('.an-barras i');
+  const alto=i=>bars.nth(i).evaluate(e=>Number(e.dataset.h));
+  assert.equal(await bars.count(),12);
+  assert.equal(await p.locator('#anios dd').count(),0);
+  assert.equal(await p.getAttribute('#an-usd','aria-pressed'),'true');
+  assert.equal(await alto(0),210/480);
+  assert.equal(await alto(3),0);
+  assert.equal(await p.locator('#anios .an-tope').count(),1);
+  assert.equal(await p.locator('#anios .an-tope').getAttribute('data-mes'),'Dic');
+  assert.ok(await bars.evaluateAll(es=>es.every(e=>{
+    const r=e.getBoundingClientRect(),c=e.parentElement.getBoundingClientRect();
+    return r.left>=c.left && r.right<=c.right;
+  })));
+  assert.ok(await alto(9)>0);
+  assert.equal(await bars.nth(9).getAttribute('data-mes'),'Oct');
+  assert.notEqual(await bars.nth(9).getAttribute('class'),await bars.nth(3).getAttribute('class'));
+  await anio.locator('summary').press('Enter');
+  await anio.locator('dd').last().waitFor();
+  assert.equal(await anio.locator('dd').count(),12);
+  assert.equal(await anio.locator('button[data-periodo="2026-04"]').count(),0);
+  const oct=anio.locator('button[data-periodo="2026-10"]');
+  assert.match(await oct.innerText(),/0.01/);
+  assert.match(await oct.innerText(),/20 sats/);
+  await p.locator('#an-sats').press('Space');
+  assert.equal(await p.getAttribute('#an-sats','aria-pressed'),'true');
+  assert.equal(await alto(0),350000/960000);
+  assert.equal(await alto(2),400000/960000);
+  assert.equal(await anio.evaluate(e=>e.open),true);
+  await oct.focus();
+  await cargar(p,{precio:52800});
+  assert.ok(await oct.evaluate(e=>e===document.activeElement));
+  assert.equal(await anio.evaluate(e=>e.open),true);
+  await revisar(p,'#rep-anios');
+  await anio.locator('summary').press('Enter');
+  await anio.locator('dd').last().waitFor({state:'detached'});
+}
+
+async function precios(p){
+  const fecha=await p.evaluate(()=>new Date().toISOString().slice(0,10));
+  const desde=Date.parse(fecha)-18*864e5;
+  const historico=Array.from({length:18},(_,i)=>[new Date(desde+i*864e5).toISOString().slice(0,10),50000])
+    .filter((_,i)=>i!==1 && i!==2);
+  await cargar(p,{historico,precio:40000,viejo:false,errorPrecio:false});
+  const dia=p.locator('#spd-dia');
+  assert.equal(await dia.getAttribute('max'),'18');
+  assert.equal(await dia.inputValue(),'18');
+  assert.equal(await p.textContent('#spd-v'),entero(2500));
+  assert.match(await p.getAttribute('#spd-l','aria-label'),/18 días/);
+  const r=await dia.boundingBox();
+  await dia.click({position:{x:r.width/2,y:r.height/2}});
+  assert.equal(await dia.inputValue(),'9');
+  const punto=await p.locator('#spd-cabina').boundingBox();
+  assert.ok(Math.abs(punto.x+punto.width/2 - (r.x+r.width/2))<1);
+  await dia.press('Home');
+  assert.equal(await p.textContent('#spd-v'),entero(2000));
+  await dia.press('ArrowRight');
+  assert.match(await dia.getAttribute('aria-valuetext'),/sin cierre/i);
+  assert.equal(await p.textContent('#spd-v'),'—');
+  assert.equal(await p.locator('#spd-cabina').isVisible(),false);
+  await dia.press('ArrowRight');
+  await dia.press('ArrowRight');
+  assert.equal(await p.textContent('#spd-v'),entero(2000));
+  await cargar(p,{precio:48000});
+  assert.equal(await dia.inputValue(),'3');
+  assert.equal(await p.textContent('#spd-v'),entero(2000));
+  assert.ok(await dia.evaluate(e=>e===document.activeElement));
+  await revisar(p,'#spd');
+  await p.locator('#spd-hoy').press('Enter');
+  assert.equal(await dia.inputValue(),'18');
+  assert.equal(await p.textContent('#spd-v'),entero(1e8/48000));
+  await revisar(p,'#spd');
+
+  const bajo=p.locator('#extremos [data-recibo="3"]');
+  assert.equal(await p.locator('#extremos .ext').count(),2);
+  assert.match(await bajo.innerText(),/35,000/);
+  await revisar(p,'#rep-ext');
+  await bajo.press('Enter');
+  await p.waitForSelector('#d-comp[open]');
+  await cargar(p,{precio:72100});
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>document.activeElement.dataset.recibo==='3');
+  await revisar(p,'#rep-ext');
+  await cargar(p,{viejo:true});
+  assert.match(await p.innerText('#spd'),/sin actualizar/i);
+  assert.match(await p.innerText('#rep-ext'),/sin actualizar/i);
+  await cargar(p,{precio:null,viejo:false});
+  assert.equal(await p.isVisible('#spd'),false);
+  assert.equal(await p.isVisible('#ext-escala'),false);
+  assert.equal(await p.locator('#extremos .ext').count(),2);
+  const iguales=libro.map(r=>({...r,precio:50000}));
+  await cargar(p,{compras:iguales,precio:50000});
+  assert.equal(await p.locator('#extremos .ext').count(),1);
+  assert.match(await p.innerText('#rep-ext'),/mismo precio/i);
+  await revisar(p,'#rep-ext');
+  await cargar(p,{compras:libro,precio:48000,historico:historico.slice(0,10)});
+  assert.equal(await p.isVisible('#spd'),false);
+}
+
+async function resultado(p) {
+  const t=p.locator('#rep-ganancia');
+  const ver=async()=>{
+    await revisar(p,'#rep-ganancia');
+    assert.ok(await t.evaluate(e=>[...e.querySelectorAll('dd')].every(v=>{
+      const r=v.getBoundingClientRect(),c=e.getBoundingClientRect();
+      return r.width>0&&r.left>=c.left&&r.right<=c.right&&v.scrollWidth<=v.clientWidth+1;
+    })));
+  };
+  const f=await cargar(p,{compras:libro,precio:40000});
+  assert.equal(await p.textContent('#t-ganancia'),'Resultado');
+  assert.equal(await p.textContent('#gan-tipo'),'Pérdida total');
+  assert.equal(await p.textContent('#gan-total'),usdSigno(f.total));
+  assert.equal(await p.textContent('#gan-real'),usdSigno(f.realizada));
+  assert.equal(await p.textContent('#gan-noreal'),usdSigno(f.gan));
+  assert.equal(await p.textContent('#gan-inv'),usd(f.inv));
+  assert.equal(await p.textContent('#gan-valor'),usd(f.gan+f.inv));
+  const partes=t.locator('.gan-parte');
+  const medir=()=>partes.evaluateAll(es=>es.map(e=>[e.dataset.lado,e.style.getPropertyValue('--trazo')]));
+  assert.deepEqual((await medir()).map(([lado])=>lado),['sube','baja']);
+  await ver();
+  await t.locator('summary').press('Enter');
+  await cargar(p,{precio:110000,viejo:true});
+  assert.equal(await p.textContent('#gan-tipo'),'Ganancia total');
+  assert.match(await t.innerText(),/sin actualizar/i);
+  assert.ok(await t.locator('details').evaluate(e=>e.open));
+  assert.match(await t.innerText(),/promedio ponderado/);
+  await ver();
+  await cargar(p,{precio:null,viejo:false});
+  assert.equal(await p.textContent('#gan-valor'),'—');
+  assert.equal(await p.textContent('#gan-noreal'),'—');
+  assert.equal(await p.textContent('#gan-total'),'—');
+  assert.equal(await p.textContent('#gan-real'),usdSigno(f.realizada));
+  assert.equal((await medir())[1][0],'ausente');
+  await ver();
+  const simples=[1,2,3].map(i=>compra(i,'2026-05-0'+i,10,10000));
+  await cargar(p,{compras:simples.concat(compra(4,'2026-05-04',10,10000,'venta')),precio:100000});
+  assert.equal(await p.textContent('#gan-total'),'$0.00');
+  assert.deepEqual((await medir()).map(([lado])=>lado),['cero','cero']);
+  await ver();
+  await cargar(p,{compras:libro,precio:240000000});
+  await ver();
+  await t.locator('summary').press('Enter');
+  await cargar(p,{compras:simples,precio:43000});
+  assert.ok(await t.isHidden());
+  await cargar(p,{compras:libro,precio:48000});
+}
+
+async function movimientos(p,lector) {
+  const fecha='2026-12-12';
+  const traslado={id:21,sentido:'entre_wallets',wallet_id:0,wallet_destino_id:2,sats:100000,comision:302,comision_id:17,fecha,creado:7};
+  const gasto={...compra(17,fecha,.12,302,'venta'),nota:'Comisión de red',creado:6};
+  const venta={...compra(18,fecha,.12,302,'venta'),nota:'Comisión de red',creado:5};
+  const nota={...compra(19,fecha,1,2000),nota:'<b>Una nota</b>'};
+  await cargar(p,{compras:[...libro,gasto,venta,nota],traslados:[traslado],wallets:[{id:2,nombre:'Caja <b>nueva</b>'}]});
+  await p.click('#pestanas [data-pestana="movimientos"]');
+  const primerMes=p.locator('#lista details[data-balance="2026-12"]');
+  const titulo=primerMes.locator('summary');
+  assert.match(await titulo.innerText(),/303,396 sats/);
+  assert.deepEqual(await titulo.locator('h3 small .nw').evaluateAll(a=>a.map(e=>e.getClientRects().length)),[1,1,1]);
+  await titulo.press('Enter');
+  assert.match(await primerMes.innerText(),/304,000 sats/);
+  assert.match(await primerMes.innerText(),/604 sats/);
+  assert.match(await primerMes.innerText(),/302 sats/);
+  assert.match(await primerMes.innerText(),/100,000 sats/);
+  await cargar(p,{precio:45000});
+  assert.ok(await titulo.evaluate(e=>e===document.activeElement&&e.parentElement.open));
+  const comision=p.locator('#lista .fila[data-id="17"]');
+  const ordinaria=p.locator('#lista .fila[data-id="18"]');
+  assert.equal(await p.locator('#lista [data-comision]').count(),1);
+  assert.match(await comision.innerText(),/Comisión de red/);
+  assert.match(await ordinaria.innerText(),/Venta o gasto/);
+  assert.match(await p.innerText('#lista'),/<b>Una nota<\/b>/);
+  assert.match(await p.innerText('#lista'),/Caja <b>nueva<\/b>/);
+  await revisar(p,'#compras');
+  await comision.press('Enter');
+  await p.waitForSelector('#d-comp[open]');
+  assert.equal(await p.textContent('#cp-t'),'Comisión de red');
+  assert.doesNotMatch(await p.innerText('#cp-datos'),/Recibiste|Se recibió/);
+  assert.equal(await p.isVisible('#cp-editar'),!lector);
+  await p.click('#cp-vinculo');
+  assert.equal(await p.textContent('#cp-t'),'Traslado');
+  assert.match(await p.innerText('#cp-datos'),/100,000 sats/);
+  await p.locator('#cp-vinculo').press('Enter');
+  assert.equal(await p.textContent('#cp-t'),'Comisión de red');
+  await revisar(p,'#d-comp');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>document.activeElement.dataset.id==='17');
+  await ordinaria.press('Enter');
+  assert.equal(await p.isVisible('#cp-vinculo'),false);
+  await p.keyboard.press('Escape');
+  await p.fill('#l-buscar','Una nota');
+  await p.waitForFunction(()=>document.querySelectorAll('#lista .fila').length===1);
+  assert.match(await primerMes.innerText(),/Cambio del filtro/);
+  assert.match(await primerMes.innerText(),/2,000 sats/);
+  assert.doesNotMatch(await primerMes.innerText(),/Saldo del libro|Saldo al cierre/);
+  await revisar(p,'#compras');
+  await p.click('#l-limpiar');
+  assert.equal(await p.isVisible('#l-tabla'),p.viewportSize().width>=1100);
+  if (p.viewportSize().width<1100) return;
+  await p.click('#l-tabla');
+  assert.match(await p.innerText('#dt tbody tr:nth-child(2) td:first-of-type'),/Comisión de red/);
+  const resultado=p.locator('#dt tbody tr td:nth-child(6)');
+  assert.equal(await resultado.first().textContent(),'','Un traslado no realiza un resultado');
+  assert.match(await resultado.nth(1).textContent(),/\$/,'Comisión expresada en dólares');
+  assert.match(await resultado.nth(2).textContent(),/\$/,'Salida expresada en dólares');
+  assert.match(await resultado.nth(3).textContent(),/%$/,'Cambio del precio desde la compra');
+  await p.keyboard.press('Escape');
+}
+
+const browser=await chromium.launch(),s=await servidor('portafolio');
+try {
+  for(const width of [390,1360,320]){
+    const {p,abrir,cerrar}=await pagina(browser,s.url,{width,height:width===320?665:914,muestra:true,
+      tema:width===320?'claro':'oscuro',dia:'2026-12-13',lector:width===320,
+      efectos:width===390?'todos':'ninguno',config:width===320?{letra:'muy-grande'}:{}});
+    p.setDefaultTimeout(23000);
+    try{
+      await abrir();
+      await p.evaluate(axe.source);
+      const datos=await cargar(p,{compras:libro,traslados:[],precio:48000});
+      await p.click('#pestanas [data-pestana="graficos"]');
+      await anual(p);
+      await precios(p);
+      await p.click('#pestanas [data-pestana="resumen"]');
+      await resultado(p);
+      await movimientos(p,width===320);
+      console.log('OK · lectura del libro',width,entero(libro.length),usd(datos.inv),usdSigno(datos.total));
+    }finally{await cerrar()}
+  }
+}finally{await browser.close();s.parar()}

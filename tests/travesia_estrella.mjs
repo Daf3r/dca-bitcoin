@@ -51,6 +51,11 @@ try {
       assert.ok(await estrella.isVisible());
       assert.match(await estrella.getAttribute('aria-label'),/Constelación/);
       assert.equal(await estrella.locator('xpath=ancestor::*[@aria-hidden="true"]').count(),0);
+      // La traslación de entrada puede devolver 47.9999847 px durante
+      // un fotograma. Comprobar el tamaño de diseño y, al estabilizarse,
+      // el rectángulo pintado, el punto de toque y las separaciones.
+      assert.ok(await estrella.evaluate(el=>el.offsetWidth>=48 && el.offsetHeight>=48));
+      await estrella.click({trial:true});
       assert.ok(await estrella.evaluate(el=>{
         const r=el.getBoundingClientRect();
         const cara=document.querySelector('#const-mirador .cs-cara').getBoundingClientRect();
