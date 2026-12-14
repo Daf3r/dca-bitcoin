@@ -10,6 +10,17 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-pueblo',
+    items: [
+      'La plaza cobra vida en Resumen, del primer pan a las luces de Navidad.',
+      'En «Tarjetas» se puede elegir qué aparece bajo la montaña.',
+      'El cierre mensual separa los aportes de los cambios de precio.',
+      'Gráficos compara dos periodos y el Anuario se puede leer de corrido.',
+      'El paseo de la tele recorre un año del valle en un minuto.',
+      'Ahora se puede compartir el atardecer con un QR, sin mostrar el libro.',
+    ],
+  },
+  {
     id: '2026-12-calendario',
     items: [
       'En Gráficos, toca una fecha de la red para abrir su postal.',

@@ -5,7 +5,7 @@ import {calendarioDeLuces,escenaDiciembre,horasDeFiesta,inicioDelInvierno} from 
 import {estrella,en,punto,base,trazo,mancha,repetir,azar,tono} from './piezas-lente.js';
 import {encuentro} from './arte-familia.js';
 import {panorama} from './arte-lente.js';
-import {veladaDeFiesta} from './arte-diciembre.js';
+import {paradaDelTren,veladaDeFiesta} from './arte-diciembre.js';
 
 const meses=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const ruta=[
@@ -84,8 +84,8 @@ function escena(dia,w,r,op={}) {
   const s=paraje({dia,hora,ano:2026,tiempo:{estado:r.estado,arcos:r.arcos}});
   let dibujo,titulo=r.nombre;
   if(fiesta){
-    titulo=fiesta.titulo;
-    dibujo=veladaDeFiesta(s,w,fiesta);
+    titulo=paradaDelTren(fiesta)?.nombre??fiesta.titulo;
+    dibujo=veladaDeFiesta(s,w,{...fiesta,anual:op.mes});
   }else {
     if(r.centro){
       const origen=Math.max(0,Math.min(2620-w,r.centro-w/2));

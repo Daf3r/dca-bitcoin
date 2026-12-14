@@ -16,9 +16,11 @@ assert.equal(programasDelValle('2026-05-31')[1].inicio,0);
 assert.equal(new Set(serie[1].vistas.map(f=>f(732).dia)).size,37);
 assert.equal(new Set(serie[0].vistas.map(f=>f(732).dia.slice(5,7))).size,12);
 for(const ancho of [572,816]){
+  const ilustraciones=new Set();
   for(const p of serie) for(const dibujar of p.vistas){
     const estampa=dibujar(ancho);
     assert.ok(estampa.titulo.length>3);
+    ilustraciones.add(estampa.svg);
     assert.doesNotMatch(estampa.titulo,/sats|USD|BTC|compras?|[$@]|\d{4}/i);
     assert.match(estampa.svg,new RegExp('viewBox="0 0 '+ancho+' 460"'));
     assert.doesNotMatch(estampa.svg,/<style|<text\b|<script|<image|<foreignObject|onload|undefined|NaN|Infinity|href="(?!#)/i);
@@ -27,6 +29,7 @@ for(const ancho of [572,816]){
     for(const ref of estampa.svg.matchAll(/(?:href="|url\()#([-\w]+)/g))
       assert.ok(ids.includes(ref[1]),'referencia '+ref[1]+' · '+estampa.titulo);
   }
+  assert.equal(ilustraciones.size,59,'cada parada tiene su propia ilustración');
 }
 for(const invalida of ['2026-02-29','2026-11-31','2026-00-01','2026-13-15','2026-12-32','hoy','2026-12-31<svg/>','2026-12-31\n','',null,undefined,{}]){
   assert.equal(fechaDePostal(invalida),false);

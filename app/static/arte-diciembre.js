@@ -189,7 +189,7 @@ function trenDeMadera(n,viaja) {
     +(n>=9?par(j=>invitado(i===1?j===-1?'grande':'chico':j===1?'guia':'mameluco',j*19,-1,.27,{mini:true,saludo:true}))
       :velocidad?cajaDeRegalo(-14,-7,.67,pino)+cajaDeRegalo(14,-9,.58,rojo):'')
     +caja(-39,-17,78,30,i===1?'#318a9a':rojo,4)+caja(-43,-20,86,7,oro,3)
-    +trazo('M-31-7h62',luz,2)+par(j=>rueda(j*22,25,15))+(n>=10?en(0,-11,.54,lazo()):''));
+    +trazo('M-31-7h62',luz,2)+par(j=>rueda(j*22,25,15))+(n>=10?en(0,-11,.54,lazo(pino)):''));
   const juguete=locomotora(n)
     +(n>4&&!viaja?mover('vapor',punto(22,-49,4,crema)+punto(14,-60,6,luz)+punto(7,-68,7,crema)):'')
     +(remolque?vagon(-98,1):'')+(n>=9?vagon(-190,2):'')
@@ -206,6 +206,43 @@ function mesa(verde=false){
     +trazo('M-205 304h410M-205 349h410',oro,4)+trazo('M-205 355h410',crema,2)
     +repetir(19,i=>en(22*(i-9),327,.76,i%2?estrella(0,0,.81):mancha('M-9 0L0-15 9 0 0 15Z',crema)));
 }
+// El tren ya tiene dos vagones en enero. Las cuatro maquetas se montan
+// con las mismas piezas que recibe la escuela en Reyes.
+const paradas={
+  '01-02':{nombre:'La estación del reloj',muro:'#c44835',techo:'#20576a',motivo:'reloj',equipaje:'campana'},
+  '01-03':{nombre:'El correo de la sierra',muro:'#22697a',techo:'#ab3239',motivo:'carta',equipaje:'carta'},
+  '01-04':{nombre:'Los faroles del andén',muro:'#177e69',techo:'#804157',motivo:'farol',equipaje:'farol'},
+  '01-05':{nombre:'La víspera de Reyes',muro:'#53569a',techo:'#215563',motivo:'estrella',equipaje:'moña'},
+};
+export const paradaDelTren=fiesta=>fiesta.id==='taller'?paradas[fiesta.dia.slice(5)]:undefined;
+
+function maqueta(n,{muro,techo,motivo,equipaje}) {
+  const reloj=punto(0,0,39,oro)+punto(0,0,33,crema)
+    +repetir(12,i=>girar(i*30,trazo('M0-25v-4',vino,3)))
+    +trazo('M-11-9L0 0V-21',techo,5)+punto(0,0,4,rojo);
+  const puerta=mancha('M-31 0V-55A31 31 0 0 1 31-55V0Z',cafe)
+    +mancha('M-24-3V-55A24 24 0 0 1 24-55V-3Z',tono('hogar'))
+    +trazo('M-21-56H21M0-77v72',cafe,4);
+  const kiosco=caja(-147,158,294,132,muro,4)
+    +caja(-137,167,274,120,crema)
+    +par(j=>en(97*j,228,1,caja(-26,-30,52,60,techo,9)+caja(-19,-24,38,47,oro,6)
+      +trazo('M0-24v47M-19-2h38',techo,5)))
+    +mancha('M-171 163L-125 106H126L171 163Z',techo)
+    +repetir(15,i=>trazo(`M${(i-7)*17} 111L${(i-7)*22} 160`,crema,4,'opacity=".21"'))
+    +trazo('M-172 165h344',oro,9)+trazo('M-168 173h336',cafe,5)
+    +mancha('M-55 286V124L0 76 55 124V286Z',muro)
+    +trazo('M-65 129L0 75 65 129',cafe,16)+trazo('M-65 125L0 71 65 125',oro,7)
+    +en(0,147,.88,motivo==='reloj'?reloj:adorno(motivo))
+    +en(0,287,1,puerta)+caja(-173,282,346,16,cafe,5)+caja(-179,278,358,8,oro,3);
+  return kiosco+par(j=>en(j*216,229,.84,
+    trazo('M0-56v126M-21 71h42',cafe,10)+punto(0,-61,10,oro)
+    +en(0,-23,1.02,adorno(equipaje))))
+    +invitado(motivo==='reloj'||motivo==='farol'?'guia':'grande',-108,309,.79,{mini:true,saludo:true})
+    +invitado(motivo==='carta'||motivo==='farol'?'chico':'mameluco',109,302,.8,{mini:true,saludo:true})
+    +repetir(17,i=>caja((i-8)*32-8,424,16,24,tono('cedro'),3))
+    +doble('M-326 436H326',cafe,9,oro)+en(0,383,1,trenDeMadera(n,false));
+}
+
 function taller(n) {
   return pinoFiesta(0,284,1.54)
     +invitado('guia',-125,293,.98,{mini:true})+invitado('mameluco',133,296,1.06,{saludo:true,mini:true})
@@ -216,12 +253,15 @@ function taller(n) {
     +en(0,n<6?369:n<9?375:381,1,trenDeMadera(n,false));
 }
 
-function banquete(hojas) {
+function banquete(hojas,anual) {
   const tamal=(x,y,k=1)=>en(x,y,k,
     mancha('M-40-17L-33-11Q-7-22 34-13L39-17V15L34 12Q3 19-32 11L-40 14Z','#225f42')
     +mancha('M-34-9Q-4-18 34-11L30 6-32 7Z','#65ad47')
     +trazo('M-22-13v26M19-15v27M-32-2h60',crema,2.5));
-  return pinoFiesta(0,265,1.38)
+  // En la portada de diciembre dos campanas dan entrada a la cena.
+  const portada=anual?par(j=>en(223*j,0,1,
+    trazo('M0 0v73',oro,3)+en(0,95,1.03,adorno('campana')))):'';
+  return portada+pinoFiesta(0,265,1.38)
     +invitado('guia',-99,300,1.01,{actividad:'chocolate'})
     +invitado('mameluco',85,291,.92,{mini:true})
     +mesa()
@@ -293,13 +333,16 @@ function reunion(id,n){
 
 function acto(fiesta,tren) {
   const {id,pieza,piezas:n}=fiesta;
-  if(tren||id==='taller')return taller(n);
+  if(tren)return taller(n);
+  const parada=paradaDelTren(fiesta);
+  if(parada)return maqueta(n,parada);
+  if(id==='taller')return taller(n);
   if(id==='adviento')return esfera(pieza)
     +invitado('guia',-174,402,1.04,{saludo:true})
     +invitado('chico',175,405,.91,{elegido:true})
     +par(i=>en(i*85,411,.84,flor(rojo,'#ff9775')));
   if(id==='posada')return portal(fiesta);
-  if(id==='tamales'||id==='cena')return banquete(id==='tamales');
+  if(id==='tamales'||id==='cena')return banquete(id==='tamales',fiesta.anual);
   if(id==='misa')return atrio();
   if(id==='cuenta'||id==='nuevo')return campanadas(id);
   return reunion(id,n);
