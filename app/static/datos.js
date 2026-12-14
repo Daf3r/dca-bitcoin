@@ -11,8 +11,8 @@ import { pintarCaida, pintarUbicacion } from './reportes.js';
 import { completarInforme } from './observatorio.js';
 import { actualizarRuta } from './ruta.js';
 import { enTV, fiestaTV, pintarTV, teleEnSilencio } from './tv.js';
-import { actualizarFirmas, ponerAnimo } from './montana.js';
-import { animoDelValle, hoyISO } from './lib.js';
+import { actualizarFirmas, ponerAnimo, ponerViento } from './montana.js';
+import { animoDelValle, hoyISO, vientoDeHoy } from './lib.js';
 import { revisarFiesta } from './celebracion.js';
 import { enFiesta } from './fiesta.js';
 import { MS_SUBIDA } from './pintar.js';
@@ -156,6 +156,7 @@ export async function cargarHistorico(intento = 0) {
     S.histEstado = S.historico.length > 1 ? 'ok' : 'error';
   }
   actualizarGraficos();
+  mirarViento();
   pintarPrecio(); // la variación desde ayer sale del histórico
   if (S.cargado && !(S.errorCarga && !R.n)) pintarLinea(); // y la mini línea del valor
   pintarCaida();
@@ -164,6 +165,11 @@ export async function cargarHistorico(intento = 0) {
   // (Campamento E) El ánimo del valle sale de los cierres diarios, cuando están completos (mientras el servidor rellena, espera: así
   // los vecinos no se rehacen varias veces al abrir). Cambia a lo sumo una vez al día (lib.js: `animoDelValle`).
   if (completo && S.histEstado === 'ok') { S.animoDia = hoyISO(); ponerAnimo(animoDelValle(S.historico)); }
+}
+
+function mirarViento() {
+  const vigente = !S.viejo && !S.errorPrecio && !S.histError && !S.histPendiente;
+  ponerViento(vigente ? vientoDeHoy(S.historico, S.precio, S.precioTs) : 0, S.precioTs);
 }
 
 let diaDelPrecio;
@@ -180,6 +186,7 @@ export async function consultarPrecio() {
     igual=mismoDia && S.errorPrecio;
     S.errorPrecio = true;
   }
+  mirarViento();
   // Una nueva muestra al mismo precio cambia la edad de la cotización
   // y la gráfica de la TV. Mantener el foco y los nodos de las tarjetas.
   if (igual && S.cargado && !S.errorCarga) {

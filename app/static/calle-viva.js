@@ -1,12 +1,12 @@
 // 309 · Un mandado de una acera a otra y alguien que se detiene a saludar.
-// Coordenadas y reloj del propio pueblo. No intervienen el saldo, el
-// precio ni las compras. La animación arranca sin abrir el paseo.
+// Un solo reloj para la calle, la familia y la ráfaga. El precio, si se
+// sigue en este aparato, solo aporta la dirección e intensidad del viento.
 import {describirCalle} from './calle-quieta.js';
 import {telar,aguaDeLaPila} from './arte-calle-viva.js';
 import {escenaDiciembre,serieDeCasas} from './diciembre.js';
 import {relatoEnCalle} from './costumbres-calle.js';
 import {hornada} from './pan-de-yema.js';
-import {recreo,temporada} from './recreo.js';
+import {recreo,temporada,brisa,programarBrisa,patio,primerPlano} from './recreo.js';
 import {prepararRecreo} from './arte-recreo.js';
 const cap=(x,a,b)=>Math.max(a,Math.min(b,x));
 
@@ -299,6 +299,15 @@ function entrega(ctx,vecinos,obra) {
   }
   ctx.restore();
 }
+// El arte adicional se pide solo si hay una ráfaga. Un fallo de red
+// deja el turno normal en pantalla. No se añade otro bucle de dibujo.
+let broma,pendiente;
+function pedirBrisa(){
+  if(broma||pendiente)return;
+  const url=new URL('./rafaga.js',import.meta.url);
+  url.search=new URL(import.meta.url).search;
+  pendiente=import(url.href).then(m=>{broma=m.dibujarBroma;},()=>{pendiente=null;});
+}
 export function montarCalle(host,calle,previa) {
   const raiz=document.documentElement,escena=host.closest('.escena');
   const {W,H,u,yg,limites,lago}=calle;
@@ -328,6 +337,8 @@ export function montarCalle(host,calle,previa) {
     ctx.setTransform(escala,0,0,escala,-Math.round(x*escala),-Math.round(y*escala));
     return escala;
   }
+  let nivel=0,patioJuego;
+  const reloj=previa?.reloj??{ahora:0};
   let obra,material,relato,clave='',activo=false,aLaVista=false,bajo=false;
   let programado,cuadro,tiempo=0,anterior=0,plan,juegos,comprobar=0;
   const boton=host.parentElement?.querySelector('#m-pueblo');
@@ -355,6 +366,9 @@ export function montarCalle(host,calle,previa) {
   function turno(){
     const C=window.libroCielo,dia=C.dia(),hora=C.hora();
     const p=programaCalle(dia,hora,C.tiempo(dia,hora)?.estado,raiz.dataset.turno);
+    const hoy=calle.viento?.();
+    nivel=hoy==null?0:brisa(p,hoy,raiz.dataset.animo);
+    if(nivel)pedirBrisa();
     const siguiente=temporada(p,raiz.dataset.abrigo,raiz.hasAttribute('data-eclipse'));
     const id=[dia,p.motivo,p.mojado,p.noche,p.claro,p.turno,p.relato,p.tormenta,siguiente.actividad,siguiente.capa,siguiente.continuo,
       siguiente.taller?.id,siguiente.taller?.cielo].join('/');
@@ -362,6 +376,10 @@ export function montarCalle(host,calle,previa) {
     // Al redimensionar se conserva el paso. El calendario o un turno nuevo
     // empiezan por su propio inicio, aunque se reconstruya toda la montaña.
     const continua=!obra&&previa?.clave===id;
+    if(!continua) {
+      reloj.acto=null;
+      reloj.ultima='';
+    }
     tiempo=continua?previa.tiempo:0;
     plan=continua?previa.plan:siguiente;
     p.capa=plan.capa;
@@ -380,6 +398,7 @@ export function montarCalle(host,calle,previa) {
     material?.liberar();
     relato?.liberar();
     obra=coreografia(calle,p);
+    patioJuego=primerPlano(patio(obra));
     l.toggleAttribute('data-hornada',!!obra.pan);
     const escala=encuadrar(plan.actividad==='pesca');
     material=telar(obra,escala,host);
@@ -395,15 +414,23 @@ export function montarCalle(host,calle,previa) {
       comprobar=ahora+7500;
       turno();
     }
-    if(anterior)tiempo+=Math.min(.2,(ahora-anterior)/1000);
+    const dt=anterior?Math.min(.2,(ahora-anterior)/1000):0;
+    reloj.ahora+=dt;
+    if(!reloj.acto)tiempo+=dt;
     anterior=ahora;
     ctx.clearRect(x-1,y-1,w+2,h+2);
-    material.fachada(ctx,tiempo);
-    ambiente(ctx,obra,tiempo);
-    const q=recreo(plan,tiempo);
+    material.fachada(ctx,reloj.ahora);
+    ambiente(ctx,obra,reloj.ahora);
+    const curso=recreo(plan,tiempo);
+    const cambio=tiempo<2.5||curso.escena!==reloj.ultima||curso.t<reloj.ultimoPaso;
+    const viento=programarBrisa(reloj,broma&&patioJuego.k>0?nivel:0,reloj.ahora,cambio);
+    reloj.ultima=curso.escena;
+    reloj.ultimoPaso=curso.t;
+    const q=viento??curso;
     if(l.dataset.escena!==q.escena){
       l.dataset.escena=q.escena;
-      boton?.setAttribute('aria-description',describirCalle(obra.programa,plan,q.escena));
+      const detalle=viento?{remate:Math.abs(viento.nivel)>1}:plan;
+      boton?.setAttribute('aria-description',describirCalle(obra.programa,detalle,q.escena));
     }
     senales(q.escena==='taller'?plan.taller.id:'',q.t,ahora);
     const pesca=q.escena==='familia'&&plan.actividad==='pesca'&&!!calle.lago;
@@ -411,8 +438,9 @@ export function montarCalle(host,calle,previa) {
     if(q.escena==='calle')barrio(q.t);
     else {
       const barco=q.escena==='cuento'&&plan.episodio.pieza==='barco';
-      if(calle.fuente)aguaDeLaPila(ctx,calle.fuente,tiempo,obra.programa,!barco);
-      juegos(q,material.pintar,destello,avisos);
+      if(calle.fuente)aguaDeLaPila(ctx,calle.fuente,reloj.ahora,obra.programa,!barco);
+      if(viento)broma(ctx,patioJuego,viento,material.pintar);
+      else juegos(q,material.pintar,destello,avisos);
     }
     // La pantalla puede refrescar a 240 Hz. Solo hace falta otro cuadro
     // cuando se pueda distinguir el siguiente apoyo de las patas.
@@ -440,7 +468,7 @@ export function montarCalle(host,calle,previa) {
     entrega(ctx,vecinos,obra);
     if(calle.fuente){
       ctx.restore();
-      aguaDeLaPila(ctx,calle.fuente,tiempo,obra.programa);
+      aguaDeLaPila(ctx,calle.fuente,reloj.ahora,obra.programa);
     }
     relato.frente(ctx,tiempo,tramo,vecinos,material.pintar);
   }
@@ -468,7 +496,7 @@ export function montarCalle(host,calle,previa) {
     if(raiz.dataset.efectos!=='todos'||reducido.matches||raiz.hasAttribute('data-reposo')){liberar();return;}
     const seVe=aLaVista&&!document.hidden&&host.isConnected&&!host.hasAttribute('data-en-pueblo')
       &&!escena?.hasAttribute('data-desliza')&&!host.closest('[hidden]')
-      &&!raiz.matches('[data-reposo],[data-discreto],[data-escena-fuera],[data-lente],[data-mueve=fiesta-hito],[data-sin]');
+      &&!raiz.matches('[data-reposo],[data-discreto],[data-escena-fuera],[data-lente],[data-sala],[data-mueve=fiesta-hito],[data-sin]');
     if(!seVe){parar();return;}
     turno();
     if(!l.isConnected)host.insertBefore(l,host.querySelector(':scope > svg.frente'));
@@ -483,11 +511,11 @@ export function montarCalle(host,calle,previa) {
   const vista=new IntersectionObserver(([item])=>{aLaVista=item.isIntersecting;revisar();});
   vista.observe(host.querySelector('.v-pueblo')??host);
   const cambios=new MutationObserver(revisar);
-  cambios.observe(raiz,{attributeFilter:['data-dia','data-efectos','data-escena-fuera','data-mueve','data-reposo','data-lente','data-discreto','data-sin','data-cielo','data-lluvia','data-ligero','data-turno','data-abrigo','data-eclipse']});
+  cambios.observe(raiz,{attributeFilter:['data-dia','data-efectos','data-escena-fuera','data-mueve','data-reposo','data-lente','data-sala','data-discreto','data-sin','data-cielo','data-lluvia','data-ligero','data-turno','data-abrigo','data-eclipse','data-animo']});
   cambios.observe(host,{attributeFilter:['data-en-pueblo']});
   if(escena)cambios.observe(escena,{attributeFilter:['data-desliza','hidden']});
   const suceso=()=>revisar();
-  for(const tipo of ['libro:clima','libro:turno','libro:dia','pageshow'])oir(window,tipo,suceso);
+  for(const tipo of ['libro:clima','libro:turno','libro:dia','libro:viento','pageshow'])oir(window,tipo,suceso);
   oir(reducido,'change',suceso);
   oir(document,'visibilitychange',suceso);
   oir(window,'pagehide',parar);
@@ -495,7 +523,7 @@ export function montarCalle(host,calle,previa) {
     baja.abort();
     vista.disconnect();
     cambios.disconnect();
-    const pausa=clave?{clave,tiempo,plan}:previa;
+    const pausa=clave?{clave,tiempo,plan,reloj}:previa;
     liberar();
     return pausa;
   }

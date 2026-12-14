@@ -75,6 +75,7 @@ jobs:
           node tests/catorce_recreo.mjs
           node tests/catorce_semanas.mjs
           node tests/catorce_taller.mjs
+          node tests/catorce_viento.mjs
           node tests/catorce_cuentas.mjs
           node tests/catorce_plan.mjs
       - name: Apoyo de los osos · Igualdad de coordenadas antes y después del filtro
@@ -238,6 +239,7 @@ jobs:
           fi
           node tests/novena_archivo.mjs
           node tests/novena_pasaporte.mjs
+          node tests/catorce_vendaval.mjs
           node tests/novena_diploma.mjs
       - name: Décima expedición · Cuaderno, cartas y gráficos
         run: |

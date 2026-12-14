@@ -6,6 +6,16 @@ import { pagina, servidor } from './segunda_base.mjs';
 const b=await chromium.launch(), s=await servidor('portafolio');
 try {
   const {p,abrir,cerrar}=await pagina(b,s.url,{muestra:true,efectos:'todos',dia:'2026-12-14',hora:21});
+  // Los enlaces de la plantilla se insertan después del saldo.
+  // Observar las incorporaciones al head sin cambiar la red del navegador.
+  await p.addInitScript(()=>{
+    window.grupos=[];
+    new MutationObserver(rs=>{
+      const n=rs.reduce((s,r)=>s+(r.target===document.head
+        ?Array.from(r.addedNodes).filter(n=>n.rel==='modulepreload').length:0),0);
+      if(n)window.grupos.push(n);
+    }).observe(document,{childList:true,subtree:true});
+  });
   const solicitudes=new Map();
   p.on('request',r=>{
     const ruta=new URL(r.url()).pathname;
@@ -58,7 +68,8 @@ try {
     window.primerFarol=null;
     const escrituras=new MutationObserver(()=>{});
     const cima=new MutationObserver(()=>{});
-    let placaPendiente=false;
+    let placaPendiente=false,ventanaInicial;
+    window.placaInicial=()=>ventanaInicial===document.querySelector('#m-etiquetas .yo-txt');
     let esperando=false, entre=null;
     window.antesDeOsos=null;
     SVGGraphicsElement.prototype.getBBox=function(...args){
@@ -66,6 +77,7 @@ try {
       // El rótulo de Tú y las reservas de los osos comparten el cálculo
       // de la escena. La placa se imprime cuando terminan de medir.
       if(this.matches('#m-etiquetas .yo-txt')&&window.antesDeOsos==null&&!placaPendiente){
+        ventanaInicial=this;
         placaPendiente=true;
         cima.observe(document.querySelector('#montana'),{subtree:true,childList:true,attributes:true});
       }
@@ -101,6 +113,10 @@ try {
   soltar();
   await completa;
   assert.deepEqual(temprano,{tarjeta:true,otros:true,montana:false});
+  const grupos=await p.evaluate(()=>window.grupos);
+  assert.ok(grupos.length>1&&Math.max(...grupos)<=32,`Las precargas se reparten entre turnos: ${grupos}`);
+  assert.equal(await p.locator('script[src^="/app.js"]').count(),1);
+  assert.equal(await p.locator('#modulos, #estilos-inicio').count(),0);
   for(const ruta of ['/api/yo','/api/precio','/api/compras'])assert.equal(solicitudes.get(ruta),1,ruta);
   const cambios=await p.evaluate(()=>window.cabeceraTemprana
     .filter(([s,n])=>!n||n!==document.querySelector(s)?.firstChild).map(([s])=>s));
@@ -115,6 +131,7 @@ try {
     return Math.abs(b.x-a.x+6)<.11&&Math.abs(b.y-a.y+1.5)<.11&&Math.abs(b.width-a.width-12)<.11&&Math.abs(b.height-a.height-3)<.11;
   });
   assert.ok(encaje,'la placa se ajusta al nombre después de la subida');
+  assert.ok(await p.evaluate(()=>window.placaInicial()),'al llegar se reutiliza la placa inicial');
   const tarjeta=await p.locator('#toca').evaluate(el=>{
     const quien=el.querySelector('strong');
     return {

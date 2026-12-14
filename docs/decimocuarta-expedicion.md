@@ -1,6 +1,6 @@
 # Decimocuarta expedición · El valle de cerca
 
-64 campamentos. Del 309 al 326 recogen los ajustes de la plaza, el cartel y los personajes al ver el resumen a las seis de la mañana. La base es `0a511f8`. Del 247 al 252 se retoman las seis propuestas de [Refugios de altura](campamentos/237-refugios-de-altura.md). Del 253 al 268 ya se hicieron en la expedición anterior.
+65 campamentos. Del 309 al 326 recogen los ajustes de la plaza, el cartel y los personajes al ver el resumen a las seis de la mañana. La base es `0a511f8`. Del 247 al 252 se retoman las seis propuestas de [Refugios de altura](campamentos/237-refugios-de-altura.md). Del 253 al 268 ya se hicieron en la expedición anterior.
 
 El paisaje tiene su propio calendario de El Salvador. Una visita puede disfrutar de él sin conocer el libro, sus personas, el ritmo de las compras o los logros de la familia. Las decisiones sobre dinero siempre las toma la persona que usa la app.
 
@@ -61,6 +61,7 @@ El paisaje tiene su propio calendario de El Salvador. Una visita puede disfrutar
 | 324 | En reposo o con movimiento reducido, conservar una ilustración del momento. Ofrecer también una descripción accesible sin avisos repetidos. |
 | 325 | Sacar el telescopio al anochecer y distinguir el cielo de la estación y los meteoros desde la plaza. |
 | 326 | Revisar la convivencia de las escenas del día, los paseos y las fiestas en pantallas pequeñas y de salón. Probar el regreso a la calle y que el calendario se renueve al pasar la hora. |
+| 327 | Darle al precio dos pequeñas comedias, con remates distintos en movimientos grandes. Dar prioridad a las fiestas del pueblo. |
 | 282 | Encendido y quince días de Adviento. Las escenas se suceden en la plaza. Poder recuperar otra fecha al hacer una postal. |
 | 248 | Posadas en ocho casas del 16 al 23. Cada anfitrión añade su propio detalle al nacimiento. |
 | 249 | Seguir el tren de madera de los oseznos desde el primer eje hasta la entrega en la escuela en Reyes. |
@@ -85,6 +86,19 @@ El modo de movimiento reducido usa una estampa del momento y conserva la descrip
 El pescador y su ayudante esperan a los lados de la boya, delante del agua. La caña se tensa fuera de las caras. Al guardar la caña, el lienzo se limita a la calle para dedicar esos mismos píxeles a los personajes. La familia cruza por los adoquines de delante, con espacio entre las cámaras y los saludos. El fondo disponible determina su escala.
 
 La prueba `catorce_sin_tocar.mjs` admite `SEMANA=toda` para recorrer los 28 capítulos. `catorce_al_aire.mjs` prueba las cinco escenas de la plaza. `catorce_continuidad.mjs` comprueba el giro durante la pesca, el reloj, la resolución de la plaza y la memoria de los disfraces. `catorce_recreo.mjs` sigue el arco del sedal y la posición de las cuatro gorras durante el paseo en siete tamaños. `catorce_quieto.mjs` comprueba los cambios de nivel de efectos sin volver a entrar. Las capturas con `CAPTURAS` van a la carpeta indicada, con libros ficticios.
+
+### El viento de la plaza
+
+Al activar «El valle sigue al precio», la calle puede abrir con una de dos escenas. El interruptor se guarda en cada dispositivo. Solo la animación del Resumen con efectos completos pide este arte. Las visitas al paisaje siguen usando únicamente el calendario del valle.
+
+| Cambio frente al cierre UTC de ayer | Qué pasa en la plaza | Duración |
+| --- | --- | --- |
+| Desde −5 % | A Lino se le escapan los panes y Alba los recoge en su bandeja. Desde −10 % el gato se lleva la gorra y a Lino le queda un bollo de sombrero. | 12 s |
+| Desde +5 % | El pan con orejas se vuelve globo. Desde +10 % el gato pilota la canasta con gafas de aviador. | 14 s |
+
+Se usa la cotización de la cabecera, con menos de 90 segundos y el cierre de ayer disponible. La previsión semanal conserva los cinco estados de [El precio, a su ritmo](campamentos/E-el-precio-a-su-ritmo.md). Fresco y Abrigo pueden traer la persecución, Aire y Plaza el globo. En un cambio de sentido manda el movimiento del día. Sin precio vigente solo cuenta el ánimo semanal. Las compras y el saldo quedan fuera de estas cuentas.
+
+El reloj de los paseantes avanza solo a la vista. Una vez terminada la escena deja al menos dos minutos a los vecinos y espera al siguiente cambio de escena. La misa, los cortejos, los aguaceros y los días de recogimiento conservan el turno. El modo discreto, el movimiento reducido y el interruptor del precio se respetan también tras girar la pantalla.
 
 ## 5. Las cuentas que ayudan a entender el libro
 
