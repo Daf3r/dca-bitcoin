@@ -2088,13 +2088,11 @@ function campamento(m, p, cima, i, lado, ec, sol, corta) {
   const kx = Math.min(1.22,Math.max(1.04,ky));
   const y=casa.farol;
   const luz=`<path class="hito-bano" d="M-1 ${y}H3L6 .4H-2Z" fill="url(#m-bano)"/>
-    <g class="farol">
       <circle class="farol-halo" cy="${y}" r="18" fill="url(#m-farol)"/>
       <circle class="efecto-ambiente humo" cy="${y}" r="11" fill="url(#m-farol)"/>
       <path class="farol-lado" d="${casa.lado}"/>
       <path class="farol-cuerpo" d="${casa.vidrio}"/>
-      <path class="efecto-ambiente fogata llama" d="M1 ${y+1.1}q-1.6-1 .2-2.7.2 1.3.8 1.5.1 1-.95 1.2Z"/>
-    </g>`;
+      <path class="efecto-ambiente fogata llama" d="M1 ${y+1.1}q-1.6-1 .2-2.7.2 1.3.8 1.5.1 1-.95 1.2Z"/>`;
   // El mástil se planta al lado de la puerta. La misma insignia de la
   // coronación viaja con el edificio hasta su repisa en la nueva escala.
   const bandera=cima?`<ellipse class="brillo-cima" cx="${dx}" cy="${f1(suelo-14)}" rx="24" ry="15" fill="url(#m-luz)"/>
@@ -2110,7 +2108,7 @@ function campamento(m, p, cima, i, lado, ec, sol, corta) {
     : '<use class="insignia" href="#i-cima-alcanzada" x="14" y="-36" width="19" height="32"/>';
   return `<g class="campo${cima?' es-cima':''}" data-m="${m}" data-refugio="${tipo}" transform="translate(${f1(p.x)} ${f1(p.y)}) scale(${lado*ec} ${ec})">
     ${bandera}
-    <g class="fachada" transform="translate(${dx} ${f1(suelo)}) scale(${f1(lado*sol*kx)} ${ky.toFixed(3)})">
+    <g class="fachada farol" transform="translate(${dx} ${f1(suelo)}) scale(${f1(lado*sol*kx)} ${ky.toFixed(3)})">
       <ellipse class="${cima?'cima-brasa':'luz-suelo'}" cx="-1" cy=".3" rx="15" ry="3.5" fill="url(#m-farol)"/>
       ${fachada(casa)}${luz}${corona(...casa.corona)}
     </g>
@@ -2202,7 +2200,7 @@ function terrazas(campos, e, sol, [sx, sy]) {
   }
   return `<path class="tz-sombra" d="${t.sombra}"/><path class="tz-corte" d="${t.corte}"/><path class="tz-corte-luz" d="${t.corteLuz}"/><path class="tz-muro" d="${t.muro}"/>`
     + `<path class="tz-muro" id="m-repisa-m"/><path class="tz-suelo" d="${t.suelo}"/><path class="tz-suelo" id="m-repisa"/>`
-    + `<path class="tz-nieve cn-rellano" d="${t.nieve}"/><g clip-path="url(#m-nieve-c)"><path class="tz-nieve" d="${t.suelo}"/></g><path class="tz-pie" d="${t.pie}"/>`;
+    + `<path class="tz-nieve cn-rellano" d="${t.nieve}"/><path class="tz-nieve" clip-path="url(#m-nieve-c)" d="${t.suelo}"/><path class="tz-pie" d="${t.pie}"/>`;
 }
 
 /**
