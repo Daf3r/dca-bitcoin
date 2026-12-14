@@ -111,7 +111,10 @@ function pintarResumen() {
 
 // El orden es idéntico tras editar. Solo la primera apertura cede
 // turnos de ejecución entre las partes que pueden leerse por separado.
-const resto = [pintarMovimientos, pintarTarjetas, pintarCierre];
+// El informe anual y las medallas tienen cada uno sus dibujos. En la
+// primera entrada dejamos atender gestos entre ellos. Las actualizaciones
+// posteriores recorren los mismos pasos sin ceder el turno.
+const resto = [pintarMovimientos, pintarUbicacion, pintarReportes, pintarTarjetas, pintarRecuerdos, pintarCierre];
 function pintarMovimientos() {
   actualizarGraficos();
   pintarEquilibrio();
@@ -120,18 +123,18 @@ function pintarMovimientos() {
   pintarUltimaPiedrita();
 }
 function pintarTarjetas() {
-  pintarUbicacion();
-  pintarReportes();
   pintarComienzo();
   pintarBalance();
 }
-function pintarCierre() {
+function pintarRecuerdos() {
   pintarMedallasResumen();
   colocarMedallas();
   pintarDiario();
   pintarCapsulas();
   if (historiaVisible()) refrescarHistoria();
   pintarNovedades();
+}
+function pintarCierre() {
   pintarSaludo(undefined, { forzar: false }); // (campamento 23) un día como hoy, el saludo lo recuerda: solo mide si cambió
   pintarDelDia();
   ofrecerAvisos();

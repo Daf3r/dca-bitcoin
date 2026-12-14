@@ -332,25 +332,34 @@ function pintarDatosEscena() {
 function abrirLibro(plantilla) {
   if (!plantilla) return;
   pintarTextos(vozLibro()); // La pista local cubre también una red lenta.
-  function continuar() {
+  async function continuar() {
     if (!plantilla.isConnected) return;
     clearTimeout(limite);
-    // Las precargas avanzan mientras llega el resto del CSS. El primer
-    // dibujo necesita las medidas definitivas del sendero y del pueblo.
-    const contenido = plantilla.content.cloneNode(true);
-    const app = contenido.querySelector('script');
+    // Pedir primero los estilos. El resto de las precargas puede compartir
+    // la cola con el primer gesto sin clonar ni insertar cien enlaces juntos.
+    const contenido = plantilla.content;
+    const app = contenido.querySelector('script').cloneNode(true);
     const estilos = contenido.querySelector('link[rel="stylesheet"]');
-    app.remove();
-    const activar = (evento) => {
-      // La hoja completa ya contiene todas las reglas de apertura.
-      // Mantener ambas duplica animaciones en la CSSOM y retiene memoria.
-      if (evento.type === 'load') $('estilos-inicio')?.remove();
-      document.head.append(app);
-    };
-    estilos.addEventListener('load', activar, { once: true });
-    estilos.addEventListener('error', activar, { once: true });
-    document.head.append(contenido);
     plantilla.remove();
+    const lista = new Promise((fin) => {
+      estilos.addEventListener('load', () => {
+        $('estilos-inicio')?.remove(); // la hoja completa contiene la apertura
+        fin();
+      }, { once: true });
+      estilos.addEventListener('error', () => fin(), { once: true });
+    });
+    document.head.append(estilos);
+    const enlaces = [...contenido.querySelectorAll('link[rel="modulepreload"]')];
+    for (let i = 0; i < enlaces.length; i += 20) {
+      if (i) {
+        if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
+        else await new Promise(fin => setTimeout(fin, 0));
+      }
+      document.head.append(...enlaces.slice(i, i + 20));
+    }
+    // La montaña se mide con la hoja definitiva, también si ya estaba en caché.
+    await lista;
+    document.head.append(app);
   }
   const limite = setTimeout(continuar, 350);
   primerasLecturas().then(([yo, cotizacion, compras]) => {
