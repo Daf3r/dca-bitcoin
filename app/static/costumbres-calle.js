@@ -2,6 +2,7 @@
 // plano. No hay ninguna suma del libro ni otra cámara en este programa.
 import {puntos,ovalo,estrella} from './arte-calle-viva.js';
 import {relojDeFiesta} from './diciembre.js';
+import {lugarDeLaCanasta} from './pan-de-yema.js';
 const oro='#ffbd45',rojo='#f2373d',verde='#17826e',luz='#fff2c5',tinta='#422736',pan='#e68133';
 const borde=n=>Math.max(0,Math.min(1,n));
 const paso=n=>{const a=borde(n);return a*a*(3-2*a);};
@@ -332,6 +333,79 @@ function piscucha(g,a,t,k){
   g.restore();
 }
 
+function panDeYema(g){
+  const {o,l}=pinceles(g);
+  // Cuatro bollos en una cesta de mimbre, con el paño de cuadros
+  // doblado hacia fuera. La misma silueta que en la cámara cercana.
+  for(let i=0;i<4;i++){
+    const x=i*1.23-1.82,y=-.53-(i%2)*.29;
+    o(x,y,.86,'#a04422',.82);o(x-.05,y-.17,.78,i%2?oro:'#ffd784',.72);
+    l([x-.43,y-.54,x-.14,y-.21],luz,.25);
+  }
+  l([-2.71,-.49,2.65,-.49,1.96,1.51,-2,1.51],'#78331e');
+  l([-2.56,-.25,2.54,-.25],oro,.38);
+  l([-2.15,.48,2.15,.48],pan,.32);
+  l([-1.95,1.09,1.96,1.09],'#f2a84d',.3);
+  l([-2.52,-.41,1.56,-.41,-.52,1.23],'#fffee3');
+  l([-1.66,-.29,-.57,.68,.54,-.29],rojo,.28);
+  l([-1.35,.24,.23,.24],rojo,.21);
+}
+function gorrion(g,tramo,v,k){
+  const lino=v.find(a=>a.tipo==='lino');
+  if(!lino||tramo<16.4||tramo>24.6)return;
+  const vuelo=paso((18.72-tramo)/2.32)+paso((tramo-21.31)/3.29);
+  const ala=Math.sin(tramo*22)*vuelo,q=paso((tramo-18.88)/.83);
+  const y=-1.2-12*vuelo-Math.abs(Math.sin(tramo*6.42))*.5;
+  g.save();g.translate(lino.x,lino.y);g.scale(k,k);
+  const {o,l}=pinceles(g);
+  g.globalAlpha=paso((tramo-16.4)*1.62)*paso((24.6-tramo)*1.52);
+  if(tramo>=18.8&&tramo<20.7){
+    o(-2-2.15*q,-3.92+3.39*q*q,.39,oro);
+    o(-2.62-1.82*q,-3.64+3.03*q*q,.26,luz);
+  }
+  g.translate(-6.97+q*.79-11*vuelo,y);
+  g.rotate(.28*q*Math.sin(tramo*9));
+  l([-1,.09,-2.89,-.66,-2,-.01,-2.62,.13,-1,.62],tinta);
+  o(-.38,0,1.6,tinta,1.05);
+  o(.04,.27,1.1,'#fff4d9',.78);
+  o(.74,-.46,.93,'#7e3c29');
+  o(.99,-.37,.58,'#ffeac3',.52);
+  l([1.43,-.54,2.38,-.17,1.38,.06],oro);
+  o(1.15,-.49,.23,tinta);
+  l([-.21,.34,-1.32,.28,-1.71,-.51+ala*2.08,-.94,-.6+ala*1.09,-.22,-.43],'#bb683c');
+  g.restore();
+}
+function desayuno(g,obra,tramo,vecinos,cesta){
+  const {u:k}=obra.calle;
+  const pan=lugarDeLaCanasta(vecinos,tramo,k);
+  if(!pan)return;
+  gorrion(g,tramo,vecinos,k);
+  const {x,y,op,baja}=pan;
+  g.save();
+  g.translate(x,y);g.scale(k,k);
+  const {o,l,r}=pinceles(g);
+  g.globalAlpha=op;
+  if(tramo>=33.42){
+    // La mesa queda en su sitio al salir la maestra por la puerta.
+    const dx=-3.98*(1-baja);
+    g.save();g.translate(dx,-.3*(1-baja));
+    g.globalAlpha*=paso((tramo-33.5)/1.03);
+    for(const i of par)r(i*3.17-.26,1.64,.58,2.27,'#6a3024');
+    r(-4.1,1.38,8.2,.74,'#a84324');r(-4.21,1.38,8.42,.33,oro);
+    l([-1.88,1.63,.01,2.88,1.82,1.63],rojo);
+    g.restore();
+  }
+  cesta.ver(g);
+  if(tramo<7.9||tramo>9.11&&tramo<31.3||tramo>32.9){
+    g.globalAlpha*=1-baja;
+    for(const i of par){
+      o(2.18*i,.39,.66,'#c26a48');
+      o(2.18*i,.28,.57,'#fff8dd');
+    }
+  }
+  g.restore();
+}
+
 function abrirRegalo(g,{calle:{centro:x,u:k,yg:y}},tramo){
   if(tramo>13)return;
   const f=paso((tramo-4.9)/2.25),op=paso(tramo/1.8)*paso((13-tramo)/2.4);
@@ -395,6 +469,7 @@ function golondrinas(g,{calle,programa:p},t) {
 export function relatoEnCalle(obra,escala) {
   const {calle,programa:p}=obra;
   const d=Math.min(10,Math.max(2,calle.u*escala));
+  const cesta=obra.pan?figura(d,3,2,6,4,panDeYema):null;
   const adorno=p.adorno?figura(d,4,4,8,8,g=>pendiente(g,p.adorno)):null;
   const trabaja=p.piezas&&p.motivo!=='ronda'&&!['posada','abrazo','nuevo','cuenta','cena','misa','tamales'].includes(p.relato);
   const juguete=trabaja?figura(d,23,12,30,13,g=>tren(g,p.piezas)):null;
@@ -413,10 +488,15 @@ export function relatoEnCalle(obra,escala) {
   }
   function frente(g,t,tramo,vecinos,pintar){
     if(p.relato==='regalos'&&p.motivo==='regalos')abrirRegalo(g,obra,tramo);
-    if(juguete)taller(g,obra,juguete,tramo,t,pintar);
+    if(cesta)desayuno(g,obra,tramo,vecinos,cesta);
+    // La mesa y la carpintería se turnan en el primer plano.
+    if(juguete&&(!obra.pan||tramo>=43)){
+      const reloj=obra.pan?(tramo-43)*(p.piezas>=8?1.33:.65)+(p.piezas>=8?0:16):tramo;
+      taller(g,obra,juguete,reloj,t,pintar);
+    }
     if(p.relato==='cena'||p.relato==='tamales'&&p.motivo==='tamales')sobremesa(g,obra,t);
     jugar(g,p,vecinos,t,calle.u);
     if(!p.navidad)golondrinas(g,obra,t);
   }
-  return {fondo,frente,liberar(){adorno?.soltar();juguete?.soltar();}};
+  return {fondo,frente,liberar(){adorno?.soltar();juguete?.soltar();cesta?.soltar();}};
 }

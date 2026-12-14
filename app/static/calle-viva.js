@@ -4,6 +4,7 @@
 import {telar,aguaDeLaPila} from './arte-calle-viva.js';
 import {escenaDiciembre,serieDeCasas} from './diciembre.js';
 import {relatoEnCalle} from './costumbres-calle.js';
+import {hornada} from './pan-de-yema.js';
 const cap=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 const costumbre={
@@ -22,7 +23,7 @@ export function programaCalle(dia,h,tiempo='despejado',turno='') {
     md==='12-24'&&h>=11?relato==='misa'?'iglesia':'tamales':
     md==='12-31'&&h>=17.5?'doce':md==='09-15'&&h>=6&&h<18?'patrias':'';
   const motivo=especial||costumbre[turno]||(h<4.8||h>=22?'ronda':mojado?'lluvia':
-    h<9?'horno':h<11.5?'mercado':h<14?'comal':h<17?domingo?'cometas':'escuela':h<18.6?'fresca':navidad?'faroles':'serenata');
+    h<9||h>=10&&h<11&&!domingo?'horno':h<11.5?'mercado':h<14?'comal':h<17?domingo?'cometas':'escuela':h<18.6?'fresca':navidad?'faroles':'serenata');
   const puesto=({horno:'pan',mercado:'fruta',comal:'comal',escuela:'aula',fresca:'cafe',serenata:'cafe',
     lluvia:'cafe',posada:'farol',tamales:'tamales',patrias:'fruta',regalos:'tren',doce:'farol',faroles:'farol',
     cometas:'fruta',partido:'fruta',cuento:'aula',iglesia:'farol',globos:'fruta',charcos:'cafe',cosecha:'fruta'})[motivo]??'';
@@ -59,6 +60,9 @@ export function coreografia(calle,programa) {
   }
   const alto=Math.max(0,Math.min(5.8,(H-yg)/k-1));
   const sitio=(x,y)=>[cap(x,desde,hasta),yg+Math.min(alto,y)*k];
+  const pan=programa.motivo==='horno'&&hornada(calle,fijos,sitio);
+  if(pan)return {actores:pan.actores,calle,programa,puesto:pan.puesto,fijos,pan,
+    destino:pan.mesa,portal:calle.portal??sitio(c+14*k,.4)};
   const [iz,der,otro]=libretos[programa.motivo];
   // Al detenerse, se miran y saludan. En la madrugada la plaza queda
   // para el farolero y un gato. Los pasos siguen su propio ritmo.
@@ -250,6 +254,7 @@ function acento(ctx,actor,k,t){
 // En el primer encuentro se pasan el encargo de mano a mano. Los dos
 // extremos se calculan sobre las patas actuales, sin cruzar las caras.
 function entrega(ctx,vecinos,obra) {
+  if(obra.pan)return;
   const a=vecinos.find(v=>v.rol===0);
   if(!a||a.intercambio<0||obra.programa.motivo==='ronda'||obra.programa.mojado)return;
   const b=vecinos.find(v=>v.rol===1);
@@ -326,6 +331,7 @@ export function montarCalle(host,calle,inicio=0) {
     material?.liberar();
     relato?.liberar();
     obra=coreografia(calle,p);
+    l.toggleAttribute('data-hornada',!!obra.pan);
     material=telar(obra,escala,host);
     relato=relatoEnCalle(obra,escala);
   }

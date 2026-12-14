@@ -35,6 +35,7 @@ try {
       throw new Error([md,h,evento,puesto,await pista.evaluate(el=>JSON.stringify(el.dataset)),e].join(' '));
     });
     if(md==='12-14')assert.equal(await pista.getAttribute('data-adorno'),'estrella');
+    assert.equal(await pista.evaluate(e=>e.hasAttribute('data-hornada')),puesto==='pan','Alba aparece a su hora en el resumen');
     await p.waitForFunction(t=>{
       const sello=document.querySelector('#montana .v-pueblo .v-tiendita');
       return sello?.getAttribute('href')?.endsWith('#tienda-'+t)&&sello.getBBox().width>0;

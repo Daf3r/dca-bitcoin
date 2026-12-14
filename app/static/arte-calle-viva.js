@@ -53,9 +53,10 @@ function pintarFigura(ctx,{tipo,rol},q,fase,accion) {
     o(1.94,-1.71,.65,crema,.31);
     return;
   }
-  const tela=q.navidad?['#d8323d','#11805e','#ca5d2c','#3968af'][rol]:chaquetas[rol];
-  const ribete=rol%2?oro:'#85ede0';
-  const sombra='#b96c55',perfil='#532e3b',marfil='#fffbeb',harina=tipo==='pan',oficio=harina||tipo==='plato';
+  const alba=tipo==='alba',lino=tipo==='lino',docente=tipo==='docente',reparto=alba||lino||docente;
+  const tela=lino?'#2565ad':docente?'#058575':alba?'#db3931':q.navidad?['#d8323d','#11805e','#ca5d2c','#3968af'][rol]:chaquetas[rol];
+  const ribete=lino?'#77e5fa':docente?'#fc6b32':rol%2?oro:'#85ede0';
+  const sombra='#b96c55',perfil='#532e3b',marfil='#fffbeb',harina=alba||tipo==='pan',oficio=harina||tipo==='plato';
   const saluda=accion==='saluda',regalo=tipo==='regalo'||tipo==='juguete';
   const forma=(d,c)=>curva(ctx,d,c);
   // Patas cortas, un pie apoyado y el otro en el aire. Cada zapato
@@ -121,7 +122,21 @@ function pintarFigura(ctx,{tipo,rol},q,fase,accion) {
   ctx.beginPath();ctx.moveTo(.8,.66);ctx.lineTo(.8,.87);
   ctx.quadraticCurveTo(.34,1.39,.09,.92);ctx.moveTo(.8,.87);ctx.quadraticCurveTo(1.21,1.34,1.42,.88);ctx.stroke();
   if(tipo==='musica'&&saluda)o(.82,1.2,.34,perfil,.28);
-  if(harina){
+  if(docente){
+    // Lentes de carey y flor de la maestra de la escuela.
+    ctx.strokeStyle=perfil;ctx.lineWidth=.22;
+    for(const x of [-.54,1.64]){
+      ctx.beginPath();ctx.arc(x,-.18,.86,0,pi*2);ctx.stroke();
+    }
+    l([.29,-.26,.83,-.26],perfil,.22);
+    l([-1.38,-.21,-2.24,-.53],perfil,.21);
+    for(let i=0;i<5;i++)o(-1.47+.55*Math.sin(i*1.257),-2.03+.55*Math.cos(i*1.257),.46,'#ee3d49');
+    o(-1.47,-2.03,.44,oro);
+  }else if(lino){
+    forma('M-2.05-1.78Q-1.96-3.62-.08-3.55Q1.43-3.46 2.02-2.06Z',tela);
+    forma('M-.53-2.01Q.73-2.54 2.31-2.16L3.12-1.54L.11-1.83Z',oro);
+    o(-.57,-3.55,.26,oro);
+  }else if(harina){
     forma('M-1.87-2.68Q-2.96-3.71-1.72-4.23Q-1.4-4.39-.93-4.25Q-.19-5.13.63-4.33Q2.68-4.74 1.86-2.78L1.56-1.87L-1.69-1.78Z','#eeb780');
     forma('M-1.84-2.96C-2.72-3.6-1.92-4.56-1.06-4.08C-.75-4.94.53-4.97.71-4.21C1.89-4.78 2.56-3.43 1.47-2.81L1.44-2.1H-1.54Z',marfil);
     l([-1.63,-2.12,-.12,-2.04,1.65,-2.27],tela,.42);
@@ -152,6 +167,10 @@ function pintarFigura(ctx,{tipo,rol},q,fase,accion) {
   if(accion==='abrazo'){
     l([-1.67,-3.84,-.85,-2.73,1.57,-3.13,2.54,-3.66],tela,1.18);
     o(2.61,-3.72,.72,crema);return;
+  }else if(reparto){
+    o(2.12,-2.63,.62,piel);o(2.27,-2.76,.57,crema);
+    if(alba&&!saluda)o(-1.82,-2.26,.58,crema);
+    return;
   }else if(q.mojado||tipo==='paraguas'){
     l([2.15,-2.74,2.18,-10.3],tinta,.38);
     o(.57,-9.61,5.25,tela,2.07);
@@ -245,7 +264,7 @@ export function telar(obra,escala,host) {
     const k=obra.calle.u*actor.k;
     const accion=actor.abrazo>.21?'abrazo':marcha?'anda':gesto==='saludo'?'saluda':'mira';
     const i=Math.round(fase/(2*pi)*(marcha?10:4))%(marcha?10:4);
-    const clave=rol+'-'+accion+'-'+i;
+    const clave=tipo+'-'+rol+'-'+accion+'-'+i;
     let lienzo=cache.get(clave);
     if(!lienzo) {
       lienzo=document.createElement('canvas');
