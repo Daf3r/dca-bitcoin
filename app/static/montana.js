@@ -1,5 +1,5 @@
 // La montaña de la cabecera: el saldo en sats es la altitud y los hitos son campamentos.
-import { situarVigias, saludarGuia, terminarSaludo } from './vigias.js';
+import { situarVigias, saludarGuia, terminarSaludo, turnoVigias } from './vigias.js';
 import { perfil, fachada, casaEnColor } from './arte-altura.js';
 import { dibujarLaguna, luzSobreAgua } from './laguna.js';
 import { sitioFauna, visitaFauna } from './arte-fauna.js';
@@ -3223,12 +3223,15 @@ export function colocarReloj(host = document.querySelector('.montana')) {
 setInterval(() => { if (document.visibilityState === 'visible') colocarReloj(); }, 300_000);
 // (Campamento 33) De 7:00 a 8:00, cada cinco minutos, los osos de la cumbre se estiran: la clase `estira` seis segundos (39b; antes 2.6; el CSS
 // los enseña uno tras otro, solo con «todos»). Un cambio a saltos, no una animación que corra siempre.
-let estirados = -1, gestoHecho = -1;
+let estirados = -1, gestoHecho = -1, ultimaRonda = -1;
 setInterval(() => {
   const C = globalThis.window?.libroCielo, h = C?.hora?.() ?? 0, slot = Math.floor(h * 12);
   // (Campamento 47) De 8:05 a 17:25, cada diez minutos, un gesto a saltos de seis segundos (cielo.js: gestoDeLosOsos): uno mira hacia
   // el pueblo, los otros se recuestan en el grande o el grande se estira. Solo un cambio al empezar y otro al acabar; el CSS lo enseña con «todos».
   const ge = document.visibilityState === 'visible' ? C?.gestoDeLosOsos?.(C.dia(), h) : null, q = Math.floor(h * 6 + 1e-9);
+  const ronda = turnoVigias(h);
+  if (ronda !== -1 && ronda !== ultimaRonda && document.visibilityState === 'visible'
+      && saludarGuia(estado?.host?.querySelector('#m-osos.osos'))) ultimaRonda = ronda;
   if (ge && q !== gestoHecho) {
     gestoHecho = q;
     const os = estado?.host?.querySelector('#m-osos.osos'), cls = ge === 'estira' ? 'estira-1' : ge;

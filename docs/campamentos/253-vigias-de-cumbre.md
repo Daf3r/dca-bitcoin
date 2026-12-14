@@ -38,3 +38,13 @@ Al acabar la subida inicial, el mayor avista al guía con un catalejo. El del ma
 La señal de cada vigía usa el mismo trazo de brazos durante poco más de un segundo. Se restaura al cambiar de turno, al volver a subir o al interrumpir el gesto. La montaña conserva su número de nodos, sin bucle de dibujo ni mediciones de posición. Solo se activa con todos los efectos, sin movimiento reducido y con la montaña a la vista. Respeta el descanso, las Gemínidas, la puesta de sol y los actos de medianoche.
 
 Además de los contornos que revisa `tests/trajes_del_valle.mjs`, `tests/vigias_de_cumbre.mjs` observa los tres cambios al simular una subida con compra. Verifica las patas del guía, el recuento de elementos, la restauración de los trazos, una cancelación y el caso sin efectos. Se miraron las tres fases a 320, 390, 844 y 1440 px con datos de prueba.
+
+## 256 · Encuentro en el puesto de señales
+
+En **Resumen → Equipo → Cima** se puede saludar a los tres juntos o tocar cada peluche por separado. El mayor mueve el catalejo, el del mameluco agita la bandera y el pequeño ofrece un corazón. Las patas sujetan cada objeto en su posición. De vuelta a Equipo se mantiene el traje que se estaba probando.
+
+La postal toma su hora del valle. El sombrero de palma, la lluvia bajo la lona, las fiestas, los faroles al ocaso, las mantas para el sueño y las Gemínidas tienen dibujos propios. Del 1 de diciembre al 6 de enero hay guirnaldas. La lluvia de estrellas y el sueño conviven con ellas. Las doce en Nochebuena y fin de año llevan flores de luz. En la montaña también hay un relevo de día, a los minutos 02, 12, 22, 32, 42 y 52. Comparte el reloj del valle y deja libres los gestos que empiezan tres minutos después.
+
+- La ilustración ampliada se pide al entrar en Cima. Los dibujos y el observador de la luz se retiran al salir. Al apagar los efectos o pedir movimiento reducido, una respuesta estática y un mensaje breve conservan la interacción.
+- La visita usa tres botones sobre la ilustración. Se pueden enfocar y activar con espacio o Intro. En un teléfono acostado los mandos se sitúan a la derecha para ver el saludo completo.
+- Las pruebas de dibujo recorren 1.440 minutos y diez escenas. En navegador se verifica que el recurso se descargue al entrar, que los tres botones respondan, que la hora actualice el dibujo y que Escape devuelva el foco. El diálogo también se revisó con letra ampliada.

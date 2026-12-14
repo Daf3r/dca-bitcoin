@@ -1839,8 +1839,15 @@
 </dialog>
 <dialog id="d-equipo" aria-labelledby="eq-t">
   <div class="an-cab">
-    <h2 id="eq-t">Equipo del guía</h2>
-    <button type="button" id="eq-cerrar" aria-label="Cerrar vestuario" autofocus>
+    <h2 id="eq-t">Equipo<span> del guía</span></h2>
+    <button type="button" id="eq-cima" aria-controls="eq-cumbre eq-taller">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g class="eq-binoculares"><circle cx="6" cy="15" r="4.5"/><circle cx="18" cy="15" r="4.5"/><path d="M2 13 5 5Q7 3 10 5L10.5 15M22 13 19 5Q17 3 14 5L13.5 15M10.5 9H13.5M10.5 12H13.5"/></g>
+        <path class="eq-volver" d="m15 6-6 6 6 6M9 12h12"/>
+      </svg>
+      <span>Cima</span>
+    </button>
+    <button type="button" id="eq-cerrar" aria-label="Cerrar equipo" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
     </button>
   </div>
@@ -1858,6 +1865,22 @@
       <button type="button" id="eq-auto" hidden>Automático</button>
     </div>
   </div>
+  <div id="eq-cumbre" hidden>
+    <div id="eq-mirador" role="group" aria-label="Los tres vigías">
+      <div id="eq-vista" aria-hidden="true"></div>
+      <button type="button" value="0" aria-label="El pequeño"></button>
+      <button type="button" value="1" aria-label="El mayor"></button>
+      <button type="button" value="2" aria-label="El del mameluco"></button>
+    </div>
+    <div id="eq-noticia" aria-live="polite" aria-atomic="true">
+      <h3 id="eq-turno"></h3>
+      <p id="eq-respuesta"></p>
+    </div>
+    <div class="eq-opciones">
+      <button type="button" id="eq-saludar"></button>
+    </div>
+  </div>
+  <p id="eq-aviso" role="status"></p>
 </dialog>
 <dialog id="d-ruta" aria-labelledby="ru-t">
   <div class="an-cab">

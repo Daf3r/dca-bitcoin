@@ -2,6 +2,13 @@
 // cada actor presta su trazo de brazos, sin más capas ni bucles por frame.
 import { K_OSO } from './arte-osos.js';
 
+// La ronda ocurre tres minutos antes de los gestos de las y cinco.
+// Comparte el pulso de 20 s del valle. Cada turno se interpreta una vez.
+export function turnoVigias(h) {
+  const minuto=Math.floor(h*60+1e-9);
+  return h>=8 && h<17.5 && minuto%10===2 ? Math.floor(minuto/10) : -1;
+}
+
 export function relevoCumbre(lista) {
   const puesto=id=>lista.find(o=>o.quien===id);
   if (!lista.length) return [];

@@ -206,7 +206,7 @@ const d = (pts) => `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}Z`;
  * los que no son el grande saben hacia qué lado queda él (`oso-hacia-i` o `-d`: hacia ahí se acomodan).
  * Devuelve el contenido del grupo de los osos (decorativo: la descripción de la montaña lo dice).
  */
-export function osos(lista, { k = 1, aurora = false, cumple = false, sombrero = false, hola = false, asoma = null, gala = false, escarcha = false } = {}) {
+export function osos(lista, { k = 1, aurora = false, cumple = false, sombrero = false, hola = false, asoma = null, gala = false, escarcha = false, sujetan = {} } = {}) {
   let pie = '', cuerpos = '';
   const gx = lista.find((o) => o.quien === 'grande')?.x ?? 0;
   for (const { x, y, s = 1, quien = 'grande' } of [...lista].sort((a, b) => a.y - b.y)) {
@@ -224,7 +224,10 @@ export function osos(lista, { k = 1, aurora = false, cumple = false, sombrero = 
     if (escarcha && !(quien === 'grande' && (cumple || sombrero))) {
       for (const pts of familia[quien].escarcha) add('escarcha', pts);
     }
-    for (const pts of [...orejas, ...manos, ...detalles]) add('patas', pts);
+    // Al sujetar objetos en el primer plano de Equipo, cada mano
+    // ocupada se dibuja con su objeto en vez de seguir en el regazo.
+    const reposo = sujetan[quien] ? manos.slice(0, 2 - sujetan[quien]) : manos;
+    for (const pts of [...orejas, ...reposo, ...detalles]) add('patas', pts);
     if (quien !== 'grande') for (const pts of BUFANDA) add('bufanda', pts);
     // El pequeño y el del mameluco se orientan hacia el mayor. Al
     // asomarse o mirar el cielo recuperan el eje completo de la cara.

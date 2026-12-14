@@ -1,6 +1,7 @@
 // 253 · El guía solo recibe equipo por llegadas registradas en el libro.
 import assert from 'node:assert/strict';
-import { relevoCumbre, insigniaVigia } from '../app/static/vigias.js';
+import { postalCumbre } from '../app/static/arte-vigias.js';
+import { relevoCumbre, insigniaVigia, turnoVigias } from '../app/static/vigias.js';
 import { CAJA_TU, osoTu } from '../app/static/arte-osos.js';
 import { trajeDeRuta } from '../app/static/arte-paradas.js';
 import { resumen } from '../app/static/lib.js';
@@ -83,3 +84,34 @@ for(const nombres of [[],['grande'],['chico','grande'],['mameluco','grande','chi
   }
 }
 console.log('255 · Catalejo, bandera y respuesta dentro del contorno con uno, dos o tres vigías.');
+
+// 256 · El observatorio usa el mismo estado que el cielo del valle.
+for(let min=0;min<1440;min++) {
+  const turno=turnoVigias(min/60);
+  assert.equal(turno,min>=480 && min<1050 && min%10===2?Math.floor(min/10):-1);
+}
+const casos=[
+  [{},'turno'],[{cielo:'noche'},'turno'],[{cumbre:'sol'},'sol'],[{lluvia:'',tu:'capote'},'lluvia'],
+  [{lluvia:''},'turno'],[{navidad:''},'navidad'],[{fiesta:'patrias'},'fiesta'],
+  [{navidad:'',cumbre:'duermen',cielo:'noche'},'duermen'],
+  [{navidad:'',cumbre:'estrellas',cielo:'noche'},'estrellas'],
+  [{navidad:'',cumbre:'espaldas',cielo:'atardecer'},'espaldas'],
+  [{turno:'f31-doce',navidad:'',cielo:'noche'},'doce'],
+  [{cielo:'noche',turno:'nb-doce',navidad:''},'doce'],
+];
+const vistas=new Set();
+for(const [datos,prevista] of casos) {
+  const {escena,accion,lamina,avisos,frase}=postalCumbre(datos);
+  assert.equal(escena,prevista);
+  assert.ok(accion && frase);
+  assert.equal(avisos.length,3);
+  assert.match(lamina,/viewBox="0 0 520 276"/);
+  assert.equal(lamina.match(/class="oso oso-/gu)?.length,3);
+  assert.doesNotMatch(lamina,/NaN|Infinity|undefined|http:|https:|<image|<text |<script|onload=|onerror=/u);
+  assert.equal(lamina.includes('vg-ramas'),Object.hasOwn(datos,'navidad'));
+  assert.equal(lamina.includes('vg-catalejo'),!['duermen','espaldas'].includes(prevista));
+  if(datos.lluvia!==undefined && prevista==='turno') assert.equal(lamina,postalCumbre({}).lamina);
+  vistas.add(lamina);
+}
+assert.equal(vistas.size,casos.length-2,'mismas fiestas de medianoche y cielo despejado hasta la tarde');
+console.log('256 · Calendario del puesto, diez estampas, descanso, lluvia, Navidad y medianoche.');

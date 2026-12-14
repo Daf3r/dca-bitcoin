@@ -77,6 +77,46 @@ async function relevo(p,lector) {
   ],limpio:true});
 }
 
+async function puesto(p,lector) {
+  const b=p.locator('#eq-cima'), cartel=p.locator('#eq-turno');
+  const mirar=()=>b.press('Enter');
+  await p.locator('#t-equipo').click();
+  const prenda=await p.locator('#eq-perchas [aria-pressed=true]').getAttribute('value');
+  assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/arte-vigias.js')).length),0);
+  await mirar();
+  await p.waitForSelector('#eq-vista [data-escena=navidad]');
+  assert.equal((await b.innerText()).trim(),'Equipo');
+  assert.equal(await p.locator('#eq-vista .oso').count(),3);
+  assert.equal(await p.locator('#eq-taller').isVisible(),false);
+  await comprobar(p);
+  for(const [n,mensaje] of ['corazón','catalejo','bandera'].entries()) {
+    await p.locator('#eq-mirador button').nth(n).press('Space');
+    assert.ok((await p.locator('#eq-respuesta').innerText()).includes(mensaje));
+    assert.equal(await p.locator('#eq-vista .vg-actua').count(),1);
+  }
+  await p.locator('#eq-saludar').click();
+  assert.equal(await p.locator('#eq-vista .vg-actua').count(),3);
+  const animaciones=()=>p.locator('#eq-vista').evaluate(e=>e.getAnimations({subtree:true}).map(a=>a.effect.getTiming().iterations));
+  if(lector) assert.deepEqual(await animaciones(),[]);
+  else assert.ok((await animaciones()).every(n=>n===1));
+  await p.evaluate(()=>window.libroCielo.fijarHora(21));
+  await p.waitForSelector('#eq-vista [data-escena=estrellas]');
+  assert.ok((await cartel.innerText()).includes('Gemínidas'));
+  assert.equal(await p.locator('#eq-vista .vg-cometa').count(),3);
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await p.locator('#eq-saludar').click();
+  assert.deepEqual(await animaciones(),[]);
+  await mirar();
+  assert.equal(await p.locator('#eq-vista svg').count(),0);
+  assert.equal(await p.locator('#eq-perchas [aria-pressed=true]').getAttribute('value'),prenda);
+  await mirar();
+  await p.waitForSelector('#eq-vista svg');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>document.activeElement.id==='t-equipo'&&!document.querySelector('#eq-vista svg'));
+  await p.evaluate(()=>window.libroCielo.fijarHora(13));
+  assert.equal(await p.locator('#eq-vista svg').count(),0,'sin observador ni ilustración al cerrar');
+}
+
 async function vestir(p,lector) {
   const guia=p.locator('#m-yo .oso-tu');
   const prendas=()=>p.locator('#eq-perchas button');
@@ -163,6 +203,7 @@ try {
       p.on('request',r=>{if(r.method()!=='GET')cambios.push(r.method())});
       await relevo(p,lector);
       await vestir(p,lector);
+      await puesto(p,lector);
       assert.deepEqual(cambios,[]);
       console.log('OK · equipo',width,lector?'lectura':'administración');
     } finally { await cerrar() }

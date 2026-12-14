@@ -134,8 +134,83 @@ ventana.addEventListener('close',()=>{
   if (ventana.open) return;
   perchas.replaceChildren();
   retrato.replaceChildren();
+  dejarCima();
   prueba='';
 });
+
+// 256 · La visita empieza desde el vestuario. El dibujo no pesa en
+// la portada ni sigue vivo cuando se vuelve a las perchas.
+const cima=$('eq-cima'), puesto=$('eq-cumbre'), vista=$('eq-vista');
+let peticion=0, postal=null, observar=null;
+function mostrarCima(mostrar) {
+  $('eq-taller').hidden=mostrar;
+  puesto.hidden=!mostrar;
+  ventana.toggleAttribute('data-cima',mostrar);
+  cima.querySelector('span').textContent=mostrar?'Equipo':'Cima';
+  $('eq-t').firstChild.textContent=mostrar?'Vigías':'Equipo';
+  $('eq-t').querySelector('span').textContent=mostrar?' de la cima':' del guía';
+  $('eq-cerrar').setAttribute('aria-label',mostrar?'Cerrar vigías':'Cerrar equipo');
+  $('eq-aviso').textContent='';
+  cima.removeAttribute('aria-busy');
+}
+function dejarCima() {
+  peticion++;
+  observar?.disconnect();
+  observar=null;
+  postal=null;
+  mostrarCima(false);
+  vista.replaceChildren();
+}
+cima.addEventListener('click',async()=>{
+  if (postal) { dejarCima(); return; }
+  if (cima.hasAttribute('aria-busy')) return;
+  const turno=++peticion;
+  cima.setAttribute('aria-busy','true');
+  $('eq-aviso').textContent='Subiendo a la cima…';
+  const url=new URL('./arte-vigias.js',import.meta.url);
+  url.search=new URL(import.meta.url).search;
+  let modulo;
+  try { modulo=await import(url.href); }
+  catch {
+    if (turno===peticion) {
+      cima.removeAttribute('aria-busy');
+      $('eq-aviso').textContent='No se pudo cargar la cima. Toca Cima para volver a intentarlo.';
+    }
+    return;
+  }
+  if (turno!==peticion || !ventana.open) return;
+  const raiz=document.documentElement;
+  const escena=()=>{
+    postal=modulo.postalCumbre(raiz.dataset);
+    vista.innerHTML=postal.lamina;
+    $('eq-turno').textContent=postal.titulo;
+    $('eq-respuesta').textContent=postal.frase;
+    $('eq-saludar').textContent=postal.accion;
+  };
+  escena();
+  mostrarCima(true);
+  puesto.scrollTop=0;
+  // La luz, las fiestas y los turnos ya cambian con el reloj del
+  // valle. Solo actualizamos la lámina si cambia el momento.
+  observar=new MutationObserver(cambios=>{
+    if (cambios.some(c=>c.oldValue!==raiz.getAttribute(c.attributeName))) escena();
+  });
+  observar.observe(raiz,{attributes:true,attributeOldValue:true,
+    attributeFilter:['data-cielo','data-cumbre','data-turno','data-tu','data-navidad','data-fiesta']});
+});
+function respuesta(i) {
+  if (!postal) return;
+  $('eq-respuesta').textContent=i===-1?postal.juntos:postal.avisos[i];
+  const svg=vista.firstElementChild;
+  svg.classList.toggle('vg-juntos',i===-1);
+  svg.querySelectorAll('.vg-turno').forEach((g,j)=>g.classList.toggle('vg-actua',i===-1||i===j));
+  for(const a of svg.getAnimations({subtree:true})) a.currentTime=0;
+}
+$('eq-mirador').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if (b) respuesta(Number(b.value));
+});
+$('eq-saludar').addEventListener('click',()=>respuesta(-1));
 
 // El mismo muelle en cada estación. La luz y las fiestas se toman del
 // calendario de la portada. Nada de relojes ni de consultas al servidor.
