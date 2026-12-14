@@ -233,7 +233,7 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   const paso = (nucleoU * 0.78 - 6.6) / 5;
   const ninos = plaza ? [0, 1, 2, 3, 4, 5].map((j) => [plaza.xr + (4 + j * paso) * u * plaza.s, yg + (2.6 + (j % 2) * 1.2) * u]) : [];
   // Los vecinos (osos, campamento 35) y los animales: en la calle, delante de las casas y en la plaza (`lugaresPueblo`).
-  const fondoCalle = Math.min(11.6*u, (H-yg)*.78);
+  const fondoCalle = Math.min(15.6*u, (H-yg)*.91);
   return { u, u0: u / k, yg, fondoCalle, x0, xFin, xMaxArbol: xMax - 6 * u, piezas, atras, plaza, iglesia, maqui, sol, forma, ninos, xTope: esc ? xMax : Infinity, caja: [x0 - 4, Math.min(yg - ALTO_IGLESIA * u, yAtras - 12 * u), xFin + 4, yg + 4 * u] };
 }
 

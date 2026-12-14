@@ -1,7 +1,7 @@
 // Los juguetes y los útiles se dibujan donde los sostienen las patas.
 // Todas las figuras se reutilizan desde el telar de la calle.
 import {puntos,ovalo,estrella} from './arte-calle-viva.js';
-import {elenco,patio,escenificar,orilla,lance} from './recreo.js';
+import {elenco,patio,primerPlano,escenificar,orilla,lance} from './recreo.js';
 import {lugarTaller} from './taller-calle.js';
 import {taller} from './arte-taller-calle.js';
 import {dibujarCuento} from './cuentos-calle.js';
@@ -259,6 +259,7 @@ function escenaDeFamilia(g,base,t,id,pintar) {
 
 export function prepararRecreo(obra,plan,ctx){
   const base=patio(obra),g=dibujo(ctx);
+  const familia=plan.actividad==='pesca'&&base.lago?base:primerPlano(base);
   const episodio=escenificar(plan.episodio);
   const sala=lugarTaller(plan.taller,base,obra.fijos);
   function pintarTurno(q,pintar,foco,senales){
@@ -268,7 +269,7 @@ export function prepararRecreo(obra,plan,ctx){
     ctx.lineCap=ctx.lineJoin='round';
     if(q.escena==='taller')taller(g,sala,plan.taller,q.t,pintar,senales);
     else if(q.escena==='cuento')dibujarCuento(g,base,episodio,q.t,pintar,foco);
-    else escenaDeFamilia(g,base,q.t,plan.actividad,pintar);
+    else escenaDeFamilia(g,familia,q.t,plan.actividad,pintar);
     ctx.restore();
   }
   return pintarTurno;

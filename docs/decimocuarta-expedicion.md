@@ -82,7 +82,9 @@ El turno arranca con una de las actividades de esa hora. A lo largo del ciclo ap
 
 El modo de movimiento reducido usa una estampa del momento y conserva la descripción en el botón del pueblo. No solicita los dibujos animados de la calle al arrancar. En el modo completo el reloj se para al salir de pantalla. La música, los juegos de exploración y la elección de ropa o de una fecha se mantienen a voluntad. El paseo ampliado permite repetir una escena.
 
-La prueba `catorce_sin_tocar.mjs` admite `SEMANA=toda` para recorrer los 28 capítulos. `catorce_al_aire.mjs` prueba las cinco escenas de la plaza. `catorce_continuidad.mjs` comprueba el giro durante la pesca, el reloj y la memoria de los disfraces. `catorce_quieto.mjs` comprueba los cambios de nivel de efectos sin volver a entrar. Las capturas con `CAPTURAS` van a la carpeta indicada, con libros ficticios.
+El pescador y su ayudante esperan a los lados de la boya, delante del agua. La caña se tensa fuera de las caras. Al guardar la caña, el lienzo se limita a la calle para dedicar esos mismos píxeles a los personajes. La familia cruza por los adoquines de delante, con espacio entre las cámaras y los saludos. El fondo disponible determina su escala.
+
+La prueba `catorce_sin_tocar.mjs` admite `SEMANA=toda` para recorrer los 28 capítulos. `catorce_al_aire.mjs` prueba las cinco escenas de la plaza. `catorce_continuidad.mjs` comprueba el giro durante la pesca, el reloj, la resolución de la plaza y la memoria de los disfraces. `catorce_recreo.mjs` sigue el arco del sedal y la posición de las cuatro gorras durante el paseo en siete tamaños. `catorce_quieto.mjs` comprueba los cambios de nivel de efectos sin volver a entrar. Las capturas con `CAPTURAS` van a la carpeta indicada, con libros ficticios.
 
 ## 5. Las cuentas que ayudan a entender el libro
 

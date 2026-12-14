@@ -57,6 +57,16 @@ export function patio({calle,fijos}){
   return {x,iz,der,y:suelo,k,u,fuente,H,lago:calle.lago};
 }
 
+// En el recreo la familia camina por la fila de adoquines más cercana.
+// El último escalón se queda libre. Cuando hay menos fondo (p. ej. en
+// tableta), el tamaño de la gorra lo limita la puerta de la escuela.
+export function primerPlano(base){
+  const {H,u}=base;
+  const y=Math.min(base.y+5.5*u,H-2.6*u);
+  const k=Math.min(base.k,Math.max(.78*u,(y-base.y+8.45*u)/11.9));
+  return {...base,y,k};
+}
+
 // Delantal, mochila y cámara tienen su propio sitio, con los pies
 // en el adoquín. Cada gesto recibe una respuesta algo más tarde.
 export function elenco(id,base,t){
@@ -69,14 +79,14 @@ export function elenco(id,base,t){
       luz,x:limitar(x+dx*k,iz,der),y:y+dy*k};
   }
   if(id==='paseo'){
-    const dur=(der-iz)/k-20.7;
-    const d=Math.max(0,dur);
+    const ancho=Math.min(8.64,(der-iz)/k/3.2);
+    const d=(der-iz)/k-ancho*3;
     const q=tramo(t,0,7)+tramo(t,12,19);
     const paso=(iz-x)/k+q*d*.5;
     return ['guia','grande','mameluco','chico'].map((nombre,i)=>{
       const guia=i===0,rol=guia?0:4-i;
       const saluda=t>7.2+.4*i&&t<10.14+.44*i;
-      return oso(nombre,rol,paso+(3-i)*6.9,i%2?-1.31:-.15,
+      return oso(nombre,rol,paso+(3-i)*ancho,i%2?-.81:-.07,
         guia&&t>7&&t<11.8?-1:1,t<7||t>12&&t<19,saluda?'saludo':'');
     });
   }

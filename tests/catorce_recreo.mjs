@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {programaCalle,coreografia} from '../app/static/calle-viva.js';
 import {actividades,agendaOsa,capitulo} from '../app/static/familia-lente.js';
 import {paraje} from '../app/static/ruta-lente.js';
-import {recreo,temporada,patio,elenco,orilla,lance} from '../app/static/recreo.js';
+import {recreo,temporada,patio,primerPlano,elenco,orilla,lance} from '../app/static/recreo.js';
 
 const casos=[
   ['2026-03-10',4,'siesta'],['2026-03-10',6,'chocolate'],['2026-03-10',8,'pesca'],
@@ -53,6 +53,21 @@ for(const [W,u,c,x,fin] of [[320,1.9,88,47,203],[430,2.4,124,70,269],[1360,3.4,2
     }
     assert.ok(miembros.size>0);
     if(id==='paseo')assert.deepEqual(miembros,new Set(['guia','grande','mameluco','chico']));
+  }
+}
+// Los cuatro se adelantan a la puerta de la escuela: se distinguen las
+// gorras, la fila del fondo y el borde de la plaza en una vuelta completa.
+for(const [W,u,hueco] of [[320,1.9,29],[390,2.32,39],[430,2.4,44.4],[768,2.5,30],[1024,1.3,21],[1440,3.44,58],[1920,4.32,66]]){
+  const H=800,yg=H-hueco;
+  const base=patio({calle:{W,u,H,yg,centro:53*u,limites:[0,106*u],fuente:[24*u,yg+6*u,u]},fijos:[]});
+  const grupo=primerPlano(base);
+  for(let i=0;i<400;i++){
+    const fila=elenco('paseo',grupo,i/20);
+    for(const [j,v] of fila.entries()){
+      assert.ok(v.y+1.6*u<H,'la sombra delante del fundido a '+W);
+      assert.ok(v.y-10.1*v.k*u>=yg+.3*u,'la gorra deja ver a quienes esperan a '+W);
+      if(j)assert.ok(fila[j-1].x-v.x>=7.7*grupo.k,'las cámaras y los saludos no se pisan a '+W);
+    }
   }
 }
 // La punta y el sedal quedan fuera del hocico incluso al tensar la

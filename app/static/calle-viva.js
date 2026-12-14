@@ -303,17 +303,31 @@ export function montarCalle(host,calle,previa) {
   const raiz=document.documentElement,escena=host.closest('.escena');
   const {W,H,u,yg,limites,lago}=calle;
   const x=Math.max(0,Math.floor(limites[0]-5*u));
-  const y=Math.max(0,Math.floor(Math.min(yg-34*u,lago?lago.cy-22*u:H)));
-  const w=Math.min(W-x,Math.ceil(Math.max(limites[1]+6*u,lago?lago.cx+lago.rx:0)-x));
-  const h=Math.min(H-y,Math.ceil(Math.max(yg+12*u,lago?lago.cy+lago.ry+8*u:0)-y));
-  if(![x,y,w,h].every(Number.isFinite)||w<50||h<20)return ()=>{};
+  const frente=Math.min(W-x,Math.ceil(limites[1]+6*u-x));
+  const tejado=Math.max(0,Math.floor(yg-34*u));
+  if(![x,tejado,frente,H].every(Number.isFinite)||frente<50||H-tejado<20)return ()=>{};
   const l=document.createElement('canvas');
   l.className='v-paseantes';
   l.setAttribute('aria-hidden','true');
-  Object.assign(l.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
   const ctx=l.getContext('2d');
   if(!ctx)return ()=>{};
-  const escala=Math.min(devicePixelRatio||1,3,Math.sqrt(369000/(w*h)));
+  // Solo la pesca necesita llegar al agua. En el resto de turnos los
+  // mismos píxeles alcanzan para el detalle de las caras a escala nativa.
+  let y=0,w=0,h=0;
+  function encuadrar(pesca){
+    const agua=pesca&&lago;
+    y=agua?Math.max(0,Math.floor(Math.min(tejado,lago.cy-22*u))):tejado;
+    w=agua?Math.min(W-x,Math.max(frente,Math.ceil(lago.cx+lago.rx-x))):frente;
+    h=Math.min(H-y,Math.ceil(Math.max(yg+16.5*u,agua?lago.cy+lago.ry+8*u:0)-y));
+    const escala=Math.min(devicePixelRatio||1,3,Math.sqrt(369000/(w*h)));
+    const ancho=Math.ceil(w*escala),alto=Math.ceil(h*escala);
+    if(l.width!==ancho)l.width=ancho;
+    if(l.height!==alto)l.height=alto;
+    Object.assign(l.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+    // El molde y su origen deben compartir la misma cuadrícula de píxeles.
+    ctx.setTransform(escala,0,0,escala,-Math.round(x*escala),-Math.round(y*escala));
+    return escala;
+  }
   let obra,material,relato,clave='',activo=false,aLaVista=false,bajo=false;
   let programado,cuadro,tiempo=0,anterior=0,plan,juegos,comprobar=0;
   const boton=host.parentElement?.querySelector('#m-pueblo');
@@ -367,6 +381,7 @@ export function montarCalle(host,calle,previa) {
     relato?.liberar();
     obra=coreografia(calle,p);
     l.toggleAttribute('data-hornada',!!obra.pan);
+    const escala=encuadrar(plan.actividad==='pesca');
     material=telar(obra,escala,host);
     relato=relatoEnCalle(obra,escala);
     juegos=prepararRecreo(obra,plan,ctx);
@@ -382,7 +397,7 @@ export function montarCalle(host,calle,previa) {
     }
     if(anterior)tiempo+=Math.min(.2,(ahora-anterior)/1000);
     anterior=ahora;
-    ctx.clearRect(x,y,w+1,h+1);
+    ctx.clearRect(x-1,y-1,w+2,h+2);
     material.fachada(ctx,tiempo);
     ambiente(ctx,obra,tiempo);
     const q=recreo(plan,tiempo);
@@ -455,13 +470,8 @@ export function montarCalle(host,calle,previa) {
       &&!escena?.hasAttribute('data-desliza')&&!host.closest('[hidden]')
       &&!raiz.matches('[data-reposo],[data-discreto],[data-escena-fuera],[data-lente],[data-mueve=fiesta-hito],[data-sin]');
     if(!seVe){parar();return;}
-    if(!l.isConnected){
-      l.width=Math.ceil(w*escala);
-      l.height=Math.ceil(h*escala);
-      ctx.setTransform(escala,0,0,escala,-x*escala,-y*escala);
-      host.insertBefore(l,host.querySelector(':scope > svg.frente'));
-    }
     turno();
+    if(!l.isConnected)host.insertBefore(l,host.querySelector(':scope > svg.frente'));
     bajo=raiz.hasAttribute('data-ligero');
     if(activo)return;
     comprobar=performance.now()+7500;

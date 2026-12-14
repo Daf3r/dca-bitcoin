@@ -7,7 +7,7 @@ import {servidor,pagina} from './segunda_base.mjs';
 const s=await servidor('portafolio'),b=await chromium.launch();
 try{
   const dia='2026-03-10';
-  const {p,abrir,cerrar}=await pagina(b,s.url,{width:430,height:873,escala:2,dia,hora:8.05,
+  const {p,abrir,cerrar}=await pagina(b,s.url,{width:430,height:873,escala:3,dia,hora:8.05,
     muestra:true,tema:'oscuro',config:{delDia:dia}});
   const errores=[];
   p.on('pageerror',e=>errores.push(e.message));
@@ -15,6 +15,9 @@ try{
   const calle=p.locator(selector);
   await abrir();
   await p.waitForSelector(selector+'[data-escena="familia"][data-actividad="pesca"]');
+  const superficie=async()=>calle.evaluate(c=>({ancho:c.clientWidth,anchoReal:c.width,area:c.width*c.height}));
+  const primera=await superficie();
+  assert.ok(primera.area<372000);
   const previa=await calle.elementHandle();
   await p.evaluate(()=>localStorage.setItem('libro.hora','8.1'));
   await p.setViewportSize({width:398,height:873});
@@ -26,6 +29,10 @@ try{
   await p.waitForFunction(s=>document.querySelector(s)?.dataset.actividad==='mapa',selector,{timeout:12000});
   assert.equal(await calle.getAttribute('data-escena'),'calle');
   assert.equal(await p.locator('.escena[data-pesca]').count(),0);
+  const paseo=await superficie();
+  assert.ok(paseo.ancho<primera.ancho-50,'al guardar la caña se dejan de repintar los juncos');
+  assert.ok(paseo.area<372000);
+  assert.equal(paseo.anchoReal,3*paseo.ancho,'mantener el detalle de las caras a tres píxeles por punto');
   const medidas=await p.evaluate(async()=>{
     const recurso=performance.getEntriesByType('resource').find(e=>e.name.includes('/arte-calle-viva.js'));
     const {telar}=await import(recurso.name);
