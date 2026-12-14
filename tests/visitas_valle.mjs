@@ -225,6 +225,13 @@ async function visitante(b,url,enlace,width) {
     await p.locator('#am-hora-btn').press('Enter');
     assert.equal(await p.isVisible('#am-reloj'),false);
     await auditoria(p,'#vv-escena');
+    await p.locator('#am-lente').press('Enter');
+    await p.waitForSelector('#d-lente[open] #lv-iglesia');
+    await p.locator('#lv-mapa [data-sitio=rio]').press('Enter');
+    await p.locator('#lv-planes [data-plan=fauna]').press('Enter');
+    await p.locator('#lv-fauna [data-especie=ave]').press('Enter');
+    await p.locator('#lv-cerrar').press('Enter');
+    await p.waitForSelector('#d-lente',{state:'detached'});
     await p.locator('#am-juegos [data-sitio="familia"]').press('Enter');
     assert.ok(await p.textContent('#am-aviso'));
     if(chico)assert.equal(await p.locator('#am-juegos button svg').count(),0);
@@ -233,8 +240,11 @@ async function visitante(b,url,enlace,width) {
     assert.equal(libro.status(),401);
     assert.equal((await ctx.request.get(url+'/ambiente',{maxRedirects:0})).status(),302);
     if(width===390) {
+      await p.locator('#am-lente').press('Enter');
+      await p.waitForSelector('#d-lente[open] #lv-iglesia');
       await ctx.setOffline(true);
       await titulo('El valle está en pausa');
+      await p.waitForSelector('#d-lente',{state:'detached'});
       assert.equal(await p.isVisible('#montana'),false);
       assert.equal(await p.getAttribute('#am-sonido','aria-pressed'),'false');
       await p.keyboard.press('ArrowRight');

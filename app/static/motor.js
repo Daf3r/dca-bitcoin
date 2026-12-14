@@ -1,7 +1,7 @@
 // Campamento 72. Una sola sierra para la portada. El SVG sigue debajo hasta
 // que tenemos el primer fotograma, también tras redimensionar la escena.
 import { conAmbiente } from './movimiento.js';
-import { pintarSierra } from './sierra.js';
+import { costeDelLienzo, pintarSierra } from './sierra.js';
 
 const raiz = document.documentElement;
 const modo = new URLSearchParams(location.search).get('motor');
@@ -15,11 +15,12 @@ export function desplazarSierra(x) {
 const permitido = () => modo !== 'svg' && conAmbiente() && !error && !navigator.connection?.saveData
   && !raiz.hasAttribute('data-sin') && !raiz.hasAttribute('data-tv');
 const visible = () => !document.hidden && !raiz.hasAttribute('data-escena-fuera') && !raiz.hasAttribute('data-reposo') && !raiz.hasAttribute('data-discreto')
-  && !vista.host.closest('[data-desliza]');
+  && !raiz.hasAttribute('data-lente') && !vista.host.closest('[data-desliza]');
 
 function parar() {
   cancelAnimationFrame(siguiente);
   siguiente = previo = 0;
+  motor?.coste(0);
 }
 
 // Pixi también emite contextlost al liberar el renderer deliberadamente.
@@ -36,6 +37,7 @@ function retirar() {
   // Pixi 8 intenta perder el contexto al destruirse incluso si ya se perdió.
   if (renderer.gl.isContextLost()) renderer.context.extensions.loseContext = null;
   renderer.destroy();
+  canvas.width=canvas.height=0;
 }
 function perdido() {
   error = true;
@@ -48,10 +50,19 @@ function respaldo(e) {
 
 function avanzar(ahora) {
   siguiente = 0;
-  if (!motor?.canvas.isConnected || !visible()) { previo = 0; return; }
+  if (!motor?.canvas.isConnected || !visible() || vista.host.hasAttribute('data-en-pueblo')) { parar(); return; }
   if (motor.renderer.gl.isContextLost()) { perdido(); return; }
   try {
+    const factor=motor.coste(ahora);
     if (ahora - previo >= 1000 / 30 - 1) {
+      // Solo cambia el búfer de salida. Los sprites, los textos en SVG
+      // y la velocidad del reloj son los mismos. Nunca bajar de 1×
+      // salvo si ya lo exigía el límite de píxeles de la pantalla.
+      const res=Math.min(motor.escala,Math.max(1,motor.escala*factor));
+      if (res!==motor.resolucion) {
+        motor.renderer.resize(motor.ancho,motor.alto,res);
+        motor.resolucion=res;
+      }
       if (previo) reloj += Math.min(100, ahora - previo) / 1000;
       previo = ahora;
       motor.escena.mover(reloj, deriva, motor);
@@ -88,7 +99,7 @@ async function iniciar() {
     }
     const renderer = new pixi.WebGLRenderer();
     await renderer.init({ canvas, context: gl, width: 1, height: 1, backgroundAlpha: 0, autoDensity: false, manageImports: false });
-    motor = { canvas, renderer, pixi };
+    motor = { canvas, renderer, pixi, coste: costeDelLienzo() };
     canvas.addEventListener('webglcontextlost', perdido, { once: true });
     if (gl.isContextLost()) perdido();
   } catch (e) {
@@ -132,7 +143,7 @@ function sincronizar() {
       if (W !== motor.ancho || alto !== motor.alto || escala !== motor.escala) {
         motor.canvas.style.height = `${alto}px`;
         motor.renderer.resize(W, alto, escala);
-        Object.assign(motor, { ancho: W, alto, escala });
+        Object.assign(motor, { ancho: W, alto, escala, resolucion: escala });
       }
       motor.escena?.destruir();
       motor.escena = null;
@@ -156,10 +167,12 @@ export function montarSierra(host, geo) {
   if (host.id !== 'montana') return;
   if (!vista) {
     const observador = new MutationObserver(sincronizar);
-    observador.observe(raiz, { attributeFilter: ['data-efectos', 'data-ligero', 'data-cielo', 'data-flor', 'data-lluvia', 'data-suelo', 'data-viento', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-reposo', 'data-discreto', 'data-tv'] });
+    observador.observe(raiz, { attributeFilter: ['data-efectos', 'data-ligero', 'data-cielo', 'data-flor', 'data-lluvia', 'data-suelo', 'data-viento', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-reposo', 'data-discreto', 'data-tv', 'data-lente'] });
     const escena = host.closest('.escena');
     if (escena) observador.observe(escena, { attributeFilter: ['data-desliza'] });
     document.addEventListener('visibilitychange', sincronizar);
+    window.addEventListener('pagehide', parar);
+    window.addEventListener('pageshow', sincronizar);
   }
   host.removeAttribute('data-motor');
   vista = { host, geo };

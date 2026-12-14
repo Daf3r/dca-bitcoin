@@ -1,5 +1,5 @@
-// Odómetro: un número como columnas de dígitos que ruedan hasta el valor nuevo. Todo el movimiento es CSS (transform en
-// una columna con los dígitos del recorrido). Las cifras que no cambian no necesitan columna.
+// Odómetro: un número como columnas de dígitos que ruedan hasta el valor nuevo. Solo se anima la traslación de
+// la columna de dígitos. Las cifras que no cambian no necesitan columna.
 // Cada dígito reserva su ancho con la cifra final invisible (en una celda en flujo normal), así el ancho es siempre el
 // correcto y el saldo no puede quedar invisible. Los separadores (coma, punto, $) son texto normal.
 import { sinMovimiento } from './movimiento.js';
@@ -24,7 +24,6 @@ export function pintarOdometro(el, desde, hasta, fmt, { ms = 1200 } = {}) {
   const num = document.createElement('span');
   num.className = 'od-num';
   num.setAttribute('aria-hidden', 'true');
-  const columnas = [];
   let k = nuevos.length; // posición contando desde la derecha
   for (const c of final) {
     if (c < '0' || c > '9') {
@@ -61,19 +60,16 @@ export function pintarOdometro(el, desde, hasta, fmt, { ms = 1200 } = {}) {
     // Un porcentaje sigue la altura real de las filas al girar el teléfono.
     // Una distancia en em disparaba otra transición con cada cambio de letra.
     col.style.setProperty('--filas', String(col.childElementCount));
-    col.style.setProperty('--fila', String(inicio));
-    col.classList.add('od-quieta');
-    col.style.setProperty('--od-ms', `${ms}ms`);
-    columnas.push([col, inicio + salto, k]);
+    const destino = inicio + salto;
+    col.style.setProperty('--fila', String(destino));
+    // La columna ya reserva su tamaño. La animación explícita evita
+    // forzar un layout de la página y sobrevive al relevo de inicio.css.
+    const paso = n => ({ transform: `translateY(${-100 * n / col.childElementCount}%)` });
+    col.animate([paso(inicio), paso(destino)], {
+      duration: ms, delay: k * 45, fill: 'backwards', easing: 'cubic-bezier(.16,.84,.3,1)',
+    });
     od.append(reserva, col);
     num.append(od);
   }
   el.append(sr, num);
-  if (!columnas.length) return;
-  void num.offsetWidth; // el estado de partida se pinta antes de soltar la transición
-  for (const [col, fila, pos] of columnas) {
-    col.style.setProperty('--od-retraso', `${pos * 45}ms`); // las unidades arrancan primero
-    col.classList.remove('od-quieta');
-    col.style.setProperty('--fila', String(fila));
-  }
 }

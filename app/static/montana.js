@@ -1,5 +1,5 @@
 // La montaña de la cabecera: el saldo en sats es la altitud y los hitos son campamentos.
-import { situarVigias, saludarGuia, terminarSaludo, turnoVigias } from './vigias.js';
+import { situarVigias, saludarGuia, terminarSaludo, turnoVigias, pasoDelGuia, llegarAlCamino } from './vigias.js';
 import { perfil, fachada, casaEnColor } from './arte-altura.js';
 import { dibujarLaguna, luzSobreAgua } from './laguna.js';
 import { sitioFauna, visitaFauna } from './arte-fauna.js';
@@ -598,7 +598,7 @@ function telefericoValle(host, W, pueblo, camino, L) {
  * `efecto-ambiente` y se ven solo en su franja de data-mueve (gallinas 7:00–10:00, perro 14:00–16:30); mientras, las del dibujo grande
  * se esconden. Fuera de su franja, quietos como siempre. El perro cruza una sola vez (al abrir o al empezar su franja) y se queda echado.
  */
-function capasDelPueblo(host) {
+function medirPueblo(host) {
   const pie = host.querySelector('#m-v-pie');
   const svg = host.querySelector(':scope > svg');
   if (!pie || !svg) return;
@@ -625,9 +625,11 @@ function capasDelPueblo(host) {
     try { caja = cam.getBBox(); } catch { /* queda en su dibujo original */ }
   }
   for (const t of trazos) t.remove();
-  animalesDelPueblo(host,gallinas,perro,cajas);
-  ambientalesDelValle(host,barca);
-  if (caja) campanaDelPueblo(host,cam,caja);
+  return () => {
+    animalesDelPueblo(host,gallinas,perro,cajas);
+    ambientalesDelValle(host,barca);
+    if (caja) campanaDelPueblo(host,cam,caja);
+  };
 }
 
 function animalesDelPueblo(host,gallinas,perro,cajas) {
@@ -1630,6 +1632,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // no los cubre, esperan escondidos y llegan con ella (`colocar`). Si un rótulo les cae encima, ceden: se esconden (`ocultarOsos`).
   // Ese momento en el estado final no se ve, pero lo medido fija estilos: sin transiciones hasta volver a `inicio` (si no, las marcas de
   // etapa y los faroles se apagarían con su fundido al abrir la app o al empezar una subida). El CSS las quita con `data-colocando`.
+  let colocarPueblo;
   host.dataset.colocando = '';
   try {
     // Para ubicar a la familia solo hacen falta los rótulos del destino.
@@ -1640,7 +1643,10 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
     // Conservar las repisas finales y evitar otra medición de texto y
     // colisiones. La película sí necesita el fotograma inicial completo.
     if (inicio !== sats) colocar(inicio, false, { rotulos: !tocable });
-    host.getBoundingClientRect(); // (el estado de `inicio`, ya calculado sin transiciones)
+    // Leer las siluetas en el mismo cálculo que fija los estilos de
+    // inicio. Las capas del pueblo se colocan después, en su orden.
+    if ((tocable || ambiente) && !pelicula) colocarPueblo = medirPueblo(host);
+    if (!colocarPueblo) host.getBoundingClientRect();
   } finally { delete host.dataset.colocando; }
   podar(host); // (30, idea 19) lo que se puso después (los campamentos, la ladera y los osos) también va podado
   // (45, idea 175) La otra orilla de la garza: el doble del centro del lago, como variable (CSSOM: sin estilos en línea en el SVG).
@@ -1668,7 +1674,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
     }
   }
   if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb, camino, L); // (32)
-  if ((tocable || ambiente) && !pelicula) capasDelPueblo(host); // (34), (51, F3) y (49, 25)
+  colocarPueblo?.(); // (34), (51, F3) y (49, 25)
   if (tocable || pelicula || ambiente) vigilarTurno(host, infoV); // (35) los vecinos cambian de turno con la página abierta
   if (host === estado?.host || caminando?.host === host) pararCamino(); // (49) una escena nueva no hereda un vecino a medio camino
   if (infoV.conCapa) capaVecino(host, infoV, infoV.turno); // (37) el vecino que se mueve, en su capa
@@ -1745,6 +1751,7 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
   const pie = Math.max(y, y - 6 + (RELLANO_CIMA + 1.7) * ec);
   const meta = [x + 10 * ec - 8, y - 31 * ec - 8, x + 38 * ec + 8, pie + 8];
   const hr = host.getBoundingClientRect(), cont = host.closest('.escena, .pe-escena') ?? host.parentElement;
+  const pr = host.querySelector('.v-pueblo')?.getBoundingClientRect(), px = pr?.width ? pr.left + pr.width / 2 - hr.left : -1e9;
   const textos = [...cont.querySelectorAll(':scope > .cima, :scope > .saldo, :scope > .pe-cab, :scope > .pe-cap'), ...document.querySelectorAll('.login-caja')]
     .map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height)
     .map((r) => [r.left - hr.left - 6, r.top - hr.top - 6, r.right - hr.left + 6, r.bottom - hr.top + 6]);
@@ -1802,7 +1809,6 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
   // más raro). `null`: sin cielo.js o con `COSTUMBRES.baul` en false, la cumbre de antes (lo plantado del día, todo a la vez).
   const Cb = window.libroCielo, baul = Cb?.baulDeLaCumbre && Cb.costumbres?.baul !== false ? Cb.baulDeLaCumbre(dia, { tazas }) : null;
   const sombrero = (baul === null ? ['03', '04'].includes(dia.slice(5, 7)) : baul === 'sombrero') && !cumple && Boolean(grande) && puntas(grande, PUNTAS_SOMBRERO, SALTO_PX);
-  const pr = host.querySelector('.v-pueblo')?.getBoundingClientRect(), px = pr?.width ? pr.left + pr.width / 2 - hr.left : -1e9;
   const mira = px < (grande?.x ?? 0) ? 'i' : 'd';
   const asoma = [...sitio.lista].sort((a, b) => (mira === 'i' ? a.x - b.x : b.x - a.x))[0];
   const giro = (o, gr) => { const r = (gr * Math.PI) / 180, e = ec * 1.1 * (o.s ?? 1) * K_OSO; return [[-7.3, -12.2], [7.3, -12.2], [0, -17.9], [-5, -16.4], [5, -16.4]].every(([u, v]) => conAire(o.x + (u * Math.cos(r) - v * Math.sin(r)) * e, o.y + (u * Math.sin(r) + v * Math.cos(r)) * e)); };
@@ -2689,6 +2695,7 @@ function huellas(l) {
     dd += circ(x - ux * 0.5, y - uy * 0.5, 1) + [-0.9, 0, 0.9].map((t) => circ(x + ux * 1.2 - uy * t, y + uy * 1.2 + ux * t, 0.42)).join('');
     n++;
   }
+  caja.dataset.desde=String(performance.now());
   caja.innerHTML = n ? `<path class="huellas-oso" data-n="${n}" d="${dd}"/>` : '';
 }
 
@@ -2927,6 +2934,7 @@ function colocar(sats, animado, { conHuellas = true, rotulos = true } = {}) {
   // de todo el SVG a mitad de cada paso.
   const p = camino.getPointAtLength(l);
   const { hecho, luz, yo, campos, pintarEtapas } = estado.sendero;
+  llegarAlCamino(estado.host);
   estado.sendero.refugio?.classList.toggle('abierto', sats >= 10000);
   const recorrido = f1(L - l);
   hecho.style.strokeDashoffset = recorrido;
@@ -3245,6 +3253,7 @@ setInterval(() => {
   // el pueblo, los otros se recuestan en el grande o el grande se estira. Solo un cambio al empezar y otro al acabar; el CSS lo enseña con «todos».
   const ge = document.visibilityState === 'visible' ? C?.gestoDeLosOsos?.(C.dia(), h) : null, q = Math.floor(h * 6 + 1e-9);
   const ronda = turnoVigias(h);
+  pasoDelGuia(estado?.host,h);
   if (ronda !== -1 && ronda !== ultimaRonda && document.visibilityState === 'visible'
       && saludarGuia(estado?.host?.querySelector('#m-osos.osos'))) ultimaRonda = ronda;
   if (ge && q !== gestoHecho) {

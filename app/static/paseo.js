@@ -3,7 +3,7 @@ import { alCambiarVoces, callar, leer, vozEspanol } from './escuchar.js';
 import { mesesDelLibro } from './lib.js';
 import { puebloEnPrimerPlano, trenEnPlaza } from './motor.js';
 import { dibujarLunaDelValle } from './montana.js';
-import { conAmbiente } from './movimiento.js';
+import { abrirLente, conAmbiente } from './movimiento.js';
 import { detalleNavideno, escenaNavidena } from './arte-navidad.js';
 import { oficioDeCalle, relatoDeOficio } from './arte-oficios.js';
 import { calle, repartoDelDia, vecinoDeCalle } from './arte-paseo.js';
@@ -270,6 +270,10 @@ export function abrirPueblo() {
 }
 
 $('m-pueblo').addEventListener('click', abrirPueblo);
+$('pu-lente').addEventListener('click',e=>{
+  detenerGuia();
+  abrirLente(e.currentTarget,{zona:'plaza'});
+});
 function retomar() {
   if (!document.hidden && ventana.open) ilustrar(true);
 }
@@ -288,6 +292,7 @@ ventana.addEventListener('close', () => {
   if (ventana.open) return;
   detenerGuia();
   reloj.disconnect();
+  document.querySelector('#d-lente[open]')?.close();
   trenEnPlaza(false);
   puebloEnPrimerPlano(false);
   delete paisaje.dataset.luces;

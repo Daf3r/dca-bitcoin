@@ -17,3 +17,42 @@ export function conTransicion(fn) {
   // No repetir fn (puede guardar) ni ocultar errores de la actualización.
   cambio.ready.catch(error => { if (error.name !== 'AbortError') throw error; });
 }
+
+// Viajar al mismo paisaje desde el libro o desde una invitación. El módulo
+// diferido y la hoja no conocen la URL de la página ni sus datos.
+let cargaLente;
+export async function abrirLente(boton, opciones={}) {
+  if (boton.hasAttribute('aria-busy') || document.querySelector('#d-lente[open]')) return;
+  boton.setAttribute('aria-busy','true');
+  if (!cargaLente) {
+    const recurso=nombre=>{
+      const url=new URL(nombre,import.meta.url);
+      url.search=new URL(import.meta.url).search;
+      return url.href;
+    };
+    const estilo=document.createElement('link');
+    estilo.rel='stylesheet';
+    estilo.href=recurso('./lente.css');
+    const hoja=new Promise((ok,fallo)=>{
+      estilo.onload=ok;
+      estilo.onerror=fallo;
+      document.head.append(estilo);
+    });
+    cargaLente=Promise.all([import(recurso('./lente.js')),hoja]).catch(e=>{
+      estilo.remove();
+      cargaLente=null;
+      throw e;
+    });
+  }
+  try {
+    const [camara]=await cargaLente;
+    if (!document.hidden && boton.isConnected && !boton.closest('[hidden],dialog:not([open])') &&
+        !document.documentElement.matches('[data-discreto],[data-reposo]')) camara.abrir(boton,opciones);
+  } catch {
+    const aviso=document.createElement('span');
+    aviso.setAttribute('role','status');
+    aviso.textContent='No se pudo abrir la cámara. Vuelve a intentarlo.';
+    boton.after(aviso);
+    setTimeout(()=>aviso.remove(),4800);
+  } finally {boton.removeAttribute('aria-busy');}
+}

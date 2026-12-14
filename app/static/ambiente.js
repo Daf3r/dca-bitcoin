@@ -2,6 +2,7 @@
 import { corrimientoReloj, fechaEscrita, modoTele, textoReloj } from './lib.js';
 import { horaReloj, teleDuermeActiva } from './reloj-tv.js';
 import { dibujarMontana } from './montana.js';
+import { abrirLente } from './movimiento.js';
 import { instalarParallax } from './parallax.js';
 import { dibujarMirador } from './mirador.js';
 import { sonidoValle } from './sonidos-valle.js';
@@ -48,7 +49,7 @@ function actualizar() {
   if (reposo !== noche) {
     reposo = noche;
     raiz.toggleAttribute('data-reposo', noche);
-    if (reposo) silenciar();
+    if (reposo) { silenciar(); document.querySelector('#d-lente[open]')?.close(); }
   }
   const dia = cielo.dia();
   const t = textoReloj(h, m);
@@ -104,6 +105,10 @@ async function mantenerPantalla() {
 }
 
 $('am-luz').addEventListener('click', () => iluminar(1));
+$('am-lente').addEventListener('click',e=>{
+  silenciar();
+  abrirLente(e.currentTarget,{zona:'monte',ambiente:true});
+});
 $('am-hora-btn').addEventListener('click', (e) => {
   $('am-reloj').hidden = !$('am-reloj').hidden;
   e.currentTarget.setAttribute('aria-pressed', String(!$('am-reloj').hidden));
@@ -125,7 +130,7 @@ $('am-pantalla').addEventListener('click', async () => {
 });
 document.addEventListener('fullscreenchange', () => $('am-pantalla').setAttribute('aria-pressed', String(Boolean(document.fullscreenElement))));
 document.addEventListener('keydown', (e) => {
-  if (enPortada() || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+  if (enPortada() || document.querySelector('#d-lente[open]') || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
   despertar();
   if (e.key === 'Escape') $('am-salir').click();
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -158,6 +163,7 @@ export function abrirPaisaje() {
   if (!reloj) reloj = setInterval(actualizar, 5000);
 }
 export function cerrarPaisaje() {
+  document.querySelector('#d-lente[open]')?.close();
   suspender();
   clearTimeout(aviso);
   clearTimeout(inactivo);

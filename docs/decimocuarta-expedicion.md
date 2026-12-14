@@ -1,0 +1,90 @@
+# Decimocuarta expedición · El valle de cerca
+
+46 campamentos. La base es `0a511f8`. Del 247 al 252 se retoman las seis propuestas de [Refugios de altura](campamentos/237-refugios-de-altura.md). Del 253 al 268 ya se hicieron en la expedición anterior.
+
+El paisaje tiene su propio calendario de El Salvador. Una visita puede disfrutar de él sin conocer el libro, sus personas, el ritmo de las compras o los logros de la familia. Las decisiones sobre dinero siempre las toma la persona que usa la app.
+
+## 1. Tiempo de apertura y fluidez
+
+| N.º | Qué comprobar |
+| --- | --- |
+| 305 | Saldo y escena. Medir la entrada antes y después, separar trabajo costoso, evitar cálculos y dibujos repetidos. |
+| 306 | En pantallas lentas, adaptar el coste de animar y conservar los personajes y sus rutinas. El trabajo fuera de vista se detiene. |
+| 307 | Los recursos gráficos se comparten. Entrar y salir muchas veces de la tele, el pueblo y los paseos libera animaciones, referencias y sonidos. |
+
+## 2. Una cámara en el pueblo
+
+| N.º | Qué comprobar |
+| --- | --- |
+| 269 | Recorrer la montaña, el río y la plaza desde una cámara que se controla con toques, teclas y mando. Volver al encuadre anterior. |
+| 247 | Seguir una canasta desde el horno, acompañar a quien la entrega y volver a la hora real. |
+| 270 | Visitar la iglesia, escuela, cafetería y estación. Cada interior tiene una acción propia. |
+| 271 | Tormenta, reflejos, niebla y arcoíris después de llover, sin destellos bruscos. |
+| 272 | Venados, ardillas, conejos y aves. Cada especie se mueve de una forma y aparece en su hábitat. |
+| 273 | Observatorio. Ver las constelaciones, eclipses, cometas y lluvias de estrellas del calendario del valle. |
+| 274 | Volver a distintos años y distinguir qué ha cambiado en la arquitectura. |
+| 251 | Escuchar las calles. Campana, comal, tren y lluvia según la distancia. Arranca en silencio y se apaga al salir. |
+
+## 3. El escalador y la familia
+
+| N.º | Qué comprobar |
+| --- | --- |
+| 275 | Reconocer a los cuatro osos por sus gestos, objetos y personalidad de aventurero, dormilón, inventor y fotógrafo. |
+| 276 | Las huellas se apoyan en la nieve y se borran al pasar el tiempo. |
+| 277 | El guía puede descansar, beber chocolate y consultar el mapa. |
+| 278 | Pesca, fútbol, muñeco de nieve y pupusas, por hora y temporada. |
+| 279 | Ver una salida en familia el fin de semana y seguir historias de varios días hasta el desenlace. |
+| 280 | Probar prendas de temporada en un guardarropa ilustrado, respetar el equipo de cada cota y poder volver al automático. |
+| 281 | Afinar miradas, expresiones, articulaciones, apoyos y los gestos que se contestan los personajes. |
+
+## 4. Del 1 de diciembre al 6 de enero
+
+| N.º | Qué comprobar |
+| --- | --- |
+| 282 | Encendido y quince días de Adviento. Poder visitar cada escena sin obligación de entrar a diario. |
+| 248 | Posadas en ocho casas del 16 al 23. Cada anfitrión añade su propio detalle al nacimiento. |
+| 249 | Seguir el tren de madera de los oseznos desde el primer eje hasta la entrega en la escuela en Reyes. |
+| 283 | Nochebuena. Preparar los tamales, reunir a la familia, celebrar la medianoche. |
+| 284 | Navidad. Abrir regalos, salir a jugar, visitar la plaza en familia. |
+| 285 | Cuenta atrás de Año Nuevo a la hora salvadoreña, fuegos, amanecer de enero y despedida en Reyes. |
+
+## 5. Las cuentas que ayudan a entender el libro
+
+| N.º | Qué comprobar |
+| --- | --- |
+| 286 | Explicar el cambio de valor con aportes, salidas, comisiones y variación de precio. Indicar los huecos de datos. |
+| 287 | Presupuesto por mes con el calendario semanal, extras opcionales, lo anotado y lo que queda. |
+| 288 | Cierre mensual ilustrado con resultados y recuerdos de la montaña. |
+| 289 | Contrastar los sats recibidos con una referencia de precio y la comisión sin contarla dos veces. |
+| 290 | Cuadrar una cartera a mano. Indicar la diferencia y cómo revisar los movimientos. Nunca pedir claves ni conectarla. |
+| 291 | Explorar el calendario financiero por días, meses, compras, retiros, metas y celebraciones. |
+| 292 | Nombrar una meta y asociarla a un lugar del valle. Respetar metas anteriores y ocultar los nombres al compartir. |
+| 293 | Planear una pausa y retomar sin borrar avances ni inventar compras. |
+| 294 | Saber qué cambió desde la última visita, solo en el dispositivo de cada persona y respetando la privacidad de las cifras. |
+
+## 6. Entrada, navegación y lectura
+
+| N.º | Qué comprobar |
+| --- | --- |
+| 295 | Recortar textos repetidos y unificar las hojas, botones, menús, iconos y acciones de cierre. |
+| 296 | Dar ilustración propia a las secciones del libro con el mismo lenguaje visual del pueblo. |
+| 297 | Afinar transiciones entre las cuatro vistas sin perder foco, posición o movimiento reducido. |
+| 298 | Una entrada cinematográfica con el acceso siempre a mano y sin detalles privados. |
+| 299 | Poder ver un resumen compacto, escoger tarjetas y recuperar la disposición original. |
+| 300 | Comparar y ampliar periodos de gráficos con gestos y controles equivalentes para teclado. |
+| 301 | Recorrer el anuario por páginas ilustradas y capítulos. Mantener accesible la lectura completa. |
+
+## 7. La sala y las visitas
+
+| N.º | Qué comprobar |
+| --- | --- |
+| 250 | Un año en un minuto, con pausa, paso manual y sin cifras del libro. |
+| 252 | Exportar una postal animada por fecha sin información del libro, direcciones ni datos de cuenta. |
+| 302 | Paseo automático y escenas largas de salvapantallas, con programa de Navidad para la tele. |
+| 303 | Leer un QR temporal que respeta la vigencia, la revocación y los permisos de la invitación original. |
+| 304 | Compartir el mismo atardecer sincronizado a distancia sin identificar a quienes entran. |
+| 308 | Verificar dispositivos simulados, red, teclado, efectos, memoria, acceso de lectura y administración, privacidad, integración y pruebas de GitHub. |
+
+## Entrega
+
+Las pruebas usan datos ficticios. Las mediciones en Chromium no sustituyen las de un iPhone físico, una tele o un lector de pantalla real. Cada entrega indica qué se ensayó y qué límites quedan.

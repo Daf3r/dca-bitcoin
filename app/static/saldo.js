@@ -4,6 +4,7 @@ import { resumen, textoMeta, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero,
 import { avisar } from './avisar.js';
 import { ico } from './iconos.js';
 import { dual, miniLinea } from './cifras.js';
+import { pintarToca } from './cadencia.js';
 import { pintarOdometro } from './odometro.js';
 import { $, R, S, esAdmin, fijarR, quienAnota, vozLibro, rutaCercana } from './estado.js';
 import { primerasLecturas } from './apertura.js';
@@ -336,6 +337,7 @@ function abrirLibro(plantilla) {
     fijarR(resumen(compras, S.precio));
     pintarPrecio();
     pintarSaldo(null);
+    pintarToca();
     requestAnimationFrame(() => setTimeout(continuar, 0));
   }, continuar);
 }
