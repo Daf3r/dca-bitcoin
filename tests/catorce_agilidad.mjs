@@ -26,6 +26,8 @@ try {
   await p.route('**/styles.css*',async ruta=>{await espera;await ruta.continue();},{times:1});
   const completa=abrir();
   await p.waitForFunction(()=>performance.getEntriesByName('libro:saldo').length>0);
+  const cssInicial=await p.evaluate(()=>[...document.getElementById('estilos-inicio').sheet.cssRules]
+    .map(r=>r.cssText).join(' ').match(/#pv-postal|#vv-accion|\.pt-astilla|#m-retrato|insignias\.svg/g));
   const temprano=await p.evaluate(()=>({
     tarjeta:document.querySelector('#toca-txt').getBoundingClientRect().width>0,
     otros:document.querySelector('#principal').inert,
@@ -112,6 +114,7 @@ try {
   });
   soltar();
   await completa;
+  assert.equal(cssInicial,null,'los estilos de las visitas y de las ilustraciones interiores esperan su turno');
   assert.deepEqual(temprano,{tarjeta:true,otros:true,montana:false});
   const grupos=await p.evaluate(()=>window.grupos);
   assert.ok(grupos.length>1&&Math.max(...grupos)<=32,`Las precargas se reparten entre turnos: ${grupos}`);
@@ -222,6 +225,13 @@ try {
   const css=await readFile(new URL('../app/static/styles.css',import.meta.url),'utf8');
   assert.ok(!/body:has\(> dialog\[open\]\)|\.escena:has\(#m-yo\.anda\)/.test(css),
     'un paso del escalador no invalida la búsqueda de diálogos en todo el libro');
+  const detalles = () => p.evaluate(()=>[
+    document.querySelectorAll('#anios details').length,
+    document.querySelectorAll('#extremos [data-recibo]').length,
+  ]);
+  assert.deepEqual(await detalles(),[0,0],'Resumen deja el detalle anual y las postales hasta abrir Gráficos');
+  await p.click('#pestanas [data-pestana=graficos]');
+  assert.ok((await detalles()).every(n=>n>0),'el detalle aparece al entrar con los datos actuales');
   await cerrar();
   console.log('305 · Odómetro sin forzar medidas y consulta sin rehacer la portada');
 } finally {await b.close();s.parar();}

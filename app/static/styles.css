@@ -1405,6 +1405,7 @@ html[data-efectos="todos"] .aviso[data-sello] .osito-sella > .oso { animation: s
 @keyframes sello-cae { 0% { opacity: 0; transform: scale(2) rotate(-22deg); } 55% { opacity: 1; transform: scale(0.9) rotate(3deg); } 100% { transform: none; } }
 @keyframes sello-aprieta { 40% { transform: translate(1px, 1.5px); } }
 
+/* @fin-apertura */
 /* Celebración: breve, arriba y sin bloquear nada. */
 .hito-cel { position: fixed; z-index: 11; top: 14px; left: 0; right: 0; display: grid; justify-items: center; pointer-events: none; }
 .hito-cel p { display: grid; justify-items: center; padding: 12px 26px 14px; border-radius: 22px; background: var(--s1); border: 2px solid var(--naranja); color: var(--txt); text-align: center; box-shadow: var(--sombra-alta); }
@@ -1417,6 +1418,7 @@ html[data-efectos="todos"] .aviso[data-sello] .osito-sella > .oso { animation: s
 .hito-cel.grande.va p { animation-duration: calc(var(--t-gesto) * 2.8125); }
 @keyframes hito { 0% { transform: translateY(-14px) scale(0.92); opacity: 0; } 14%, 84% { transform: none; opacity: 1; } 100% { transform: translateY(-8px); opacity: 0; } }
 
+/* @apertura */
 /* Pantallas bajas (320×568 y similares): el saldo encoge para que la montaña respire. */
 @media (max-height: 680px) and (max-width: 699px) {
   .saldo { top: 80px; } /* el saludo termina hacia los 76 px */
@@ -2562,6 +2564,7 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
 /* @apertura */
 :root { --tarjeta-radio: 20px; --tarjeta-relleno: 20px; }
 @media (max-width: 379px) { :root { --tarjeta-relleno: 16px; } }
+/* @fin-apertura */
 :is(.tramo, .ubicacion, .res-medallas, .capsulas, .rep-const, .rep-curiosas, .rep-ganancia, .spd, .comienzo, .red) { padding: var(--tarjeta-relleno); border-radius: var(--tarjeta-radio); }
 :is(.tramo > .tr-k, .ubicacion > h2, .res-medallas > h2, .capsulas > .sec-cab > h2, .rep-const > h3, .rep-curiosas > h3, .rep-ganancia > h3, .red-cab h2) {
   font: 600 1.25rem/1.25 var(--serif); letter-spacing: -0.01em; color: var(--txt);
@@ -2591,6 +2594,7 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
   #t-tramo { --medida-insignia: 30px; }
 }
 
+/* @apertura */
 /* ------------------------------------------------------------- material de las tarjetas (pulido visual) */
 /* Todas las tarjetas comparten el mismo material: superficie con un velo de luz arriba, filo de luz y sombra en capas. */
 :is(.toca, .caida, .spd, .rep-const, .rep-curiosas, .rep-ganancia, .ubicacion, .tramo, .comienzo, .res-medallas, .pestanas, .dh-hoy, .dh-sec, .red) {
@@ -3164,7 +3168,7 @@ html:not([data-efectos="ninguno"]) .sello-sem-ico.nuevo .ss-golpe { animation: s
 .pt-laja {
   --pt-piedra: #6c645c; --pt-canto: #3b3530; --pt-luz: #b4a998; --pt-sombra: #25201c; --pt-surco: #2a2420; --pt-cara: #b3a894; --pt-liquen: #8f9a6a;
 }
-/* @apertura */
+
 :root[data-tema="claro"] .pt-laja { --pt-piedra: #847b70; --pt-canto: #4d453e; --pt-luz: #d8cfbf; --pt-cara: #c2b7a3; }
 .pt-suelo { fill: rgb(0 0 0 / 0.3); }
 .pt-canto { fill: var(--pt-canto); }
@@ -3205,6 +3209,7 @@ html:not([data-efectos="ninguno"]) .m-tarjeta:not([hidden]) .pt-astilla { animat
    Campamento 14 · pestañas (Resumen · Gráficos · Historia · Movimientos). Una vista a la vez: cada bloque de la página lleva `data-p`
    con su pestaña y `.cuerpo[data-pestana]` esconde los demás. Sin `data-pestana` («Todo junto») nada de esto se aplica.
    ============================================================================================================================ */
+/* @apertura */
 /* --- La barra de pestañas (rediseño Fable): una barra de navegación de una sola fila, con dibujo y palabra. Es navegación, no una
    acción: por eso ya no es una píldora naranja rellena (competía con «Anotar compra», que sí es la acción). La activa se nota por
    cuatro cosas (no solo el color): una píldora tintada con borde que se desliza, la letra más gruesa y con tinta plena, el dibujo
@@ -4499,7 +4504,7 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
 .h-pasos::before { left: -19px; top: 13px; width: 8px; height: 8px; border-color: var(--txt3); background: var(--s2); }
 .h-pasos details { min-width: 0; }
 .h-pasos summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: var(--toque); margin-top: -12px; cursor: pointer; list-style: none; font-size: 0.875rem; font-weight: 600; color: var(--txt); }
-/* @apertura */
+
 .h-pasos summary::-webkit-details-marker { display: none; }
 .h-pasos summary::after { content: ""; flex: none; width: 7px; height: 7px; margin-left: 2px; border-right: 2px solid var(--txt3); border-bottom: 2px solid var(--txt3); transform: translateY(-2px) rotate(45deg); transition: transform 0.2s; }
 .h-pasos details[open] summary::after { transform: translateY(1px) rotate(-135deg); }
@@ -4517,6 +4522,7 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
    Campamento 21B · La tele de la sala: un reloj, ninguna tarjeta sobre el sendero, la tele que duerme y el marco de la historia.
    Solo con `html[data-tv]` (fuera de la tele nada de esto existe). Lo animado, en `transform`/`translate`/`opacity`.
    ============================================================================================================================ */
+/* @apertura */
 .tv-reloj { display: none; }
 /* (15) Las tarjetas se colocan desde tv.js (`translate`, medido para no tapar el sendero, «Tú», los rótulos ni el saldo): aquí solo su
    punto de partida. Hasta que tienen sitio no se ven, y si no cabe en ninguno (`data-sitio="0"`) tampoco. */
@@ -10469,6 +10475,7 @@ html[data-discreto] body > :not(#d-privado), html[data-discreto] body > :not(#d-
   html[data-discreto] body > :not(#d-privado) { display: none !important; }
 }
 
+/* @fin-apertura */
 /* 86 · Ventanas del libro. Las vistas interiores repiten el símbolo del acceso. */
 
 /* 265 · El pase del paisaje. La dirección solo aparece como texto si
@@ -10579,7 +10586,7 @@ html:is([data-cielo=atardecer],[data-cielo=amanecer]) .pv-paisaje { --pv-cenit:#
   flex: none; width: 40px; height: 40px; padding: 8px; border-radius: 14px;
   background: color-mix(in srgb,var(--naranja) 18%, var(--s1)); color: var(--naranja-txt);
 }
-/* @fin-apertura */
+
 #dc-datos .dd-archivos { display: grid; gap: 14px; margin-block: 16px; }
 .dd-par { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
 .dd-par h3 { flex-basis: 100%; color: var(--txt2); font: 650 .93rem/1.4 var(--sans); }
@@ -12051,7 +12058,7 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 
 /* 185 · Dos estampas en la vereda. Las miniaturas también sirven de acceso
    en Historia. Los originales se piden al abrir la colección. */
-/* @apertura */
+
 .lamina-polar { background: #527c9c url("/observatorio-polar-mini.webp") center / cover; }
 .lamina-pardo { background: #185c53 url("/latveria-mini.webp") center / cover; }
 #m-retrato { position:absolute; min-height:48px; cursor:pointer; padding:0; border:0; background:none; touch-action:manipulation; }
@@ -12060,7 +12067,7 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 #m-retrato i + i { left:55%; }
 #m-retrato:focus-visible { outline:3px solid var(--naranja); box-shadow:0 0 0 5px #102c32; border-radius:8px; }
 html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { display:none; }
-/* @fin-apertura */
+
 #dh-retrato { margin-left:auto; display:inline-flex; align-items:center; border:1px solid var(--marco-galeria);
   min-height:var(--toque); padding:5px 11px; border-radius:15px; background:var(--s1); color:var(--txt); font:620 .87rem/1.15 var(--sans); cursor:pointer; }
 #dh-retrato i { width:26px; aspect-ratio:1; border-radius:6px; border:1px solid #ffe1a2; transform:rotate(-10deg); }

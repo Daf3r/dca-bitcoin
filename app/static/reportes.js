@@ -132,10 +132,23 @@ $('anios').addEventListener('toggle', e => {
   if (a && !tabla) fila.insertAdjacentHTML('beforeend', mesesDelAnio(a));
 }, true);
 
+// La portada no necesita las doce barras de cada año ni las dos
+// ilustraciones de precios. Mientras estén ocultas solo se invalida la
+// vista. Al entrar se usa R, también si se corrigió el libro entretanto.
+let graficosPendientes = false;
+function pintarDetallePrecios() {
+  graficosPendientes = false;
+  pintarAnios();
+  pintarExtremos();
+}
+document.addEventListener('libro:mostrar-graficos', () => {
+  if (graficosPendientes && R.nCompras >= 3) pintarDetallePrecios();
+});
+
 export function pintarReportes() {
   // Con menos de tres compras los reportes serían casi vacíos: su lugar lo ocupa «Siguiente paso».
   $('reportes').hidden = R.nCompras < 3;
-  if (R.nCompras < 3) { $('rep-anios').hidden = true; $('rep-ganancia').hidden = true; return; }
+  if (R.nCompras < 3) { graficosPendientes = false; $('rep-anios').hidden = true; $('rep-ganancia').hidden = true; return; }
   pintarGanancia();
   const lb = vozLibro(); // a quien solo mira se le habla del libro, no de «ti» (campamento 17; segunda pasada en el 20)
   // Campamentos y etapas principales, más las intermedias del tramo en curso (campamento 21: así la lista no crece sin fin).
@@ -148,15 +161,15 @@ export function pintarReportes() {
     return `<li data-estado="${estado}"><b>${nombreMeta(h.m)}</b><span>${pegarHtml(detalle)}</span>${ruta}</li>`;
   }).join('');
 
-  pintarAnios();
+  const vista = $('principal').dataset.pestana;
+  graficosPendientes = Boolean(vista && vista !== 'graficos');
+  if (!graficosPendientes) pintarDetallePrecios();
   pintarConstancia(R, lb);
 
   // Cifras curiosas: pocas y bien elegidas.
   const dias = Math.max(1, Math.round((aFecha(hoyISO()) - aFecha(R.items[0].fecha)) / 864e5));
   $('curiosas').innerHTML = pegarHtml(`<li><b>${entero(dias)} días</b> desde ${lb ? 'la primera compra del libro' : 'tu primera compra'}.</li>` +
     (R.sats > 0 ? `<li>${lb ? 'El saldo del libro' : 'Tu saldo'} suma en promedio <b>${entero(R.sats / dias)} sats</b> por día.</li>` : ''));
-
-  pintarExtremos();
 }
 
 // 242 · El cambio es del precio de BTC, incluso si esos sats ya se
