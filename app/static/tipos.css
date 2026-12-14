@@ -1,0 +1,29 @@
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/fraunces.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+/* Cifras: Bricolage Grotesque, con cifras tabulares y lining de verdad (tnum, lnum).
+   Fraunces queda para títulos y palabras; no tiene cifras tabulares. */
+@font-face {
+  font-family: "Bricolage";
+  src: url("/fonts/bricolage.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+/* Reservas con métricas parecidas (Windows: Georgia y Segoe UI) para que el cambio no salte. */
+@font-face {
+  font-family: "Fraunces reserva";
+  src: local("Georgia"), local("Times New Roman");
+  size-adjust: 104%;
+  ascent-override: 92%;
+  descent-override: 24%;
+}
+@font-face {
+  font-family: "Bricolage reserva";
+  src: local("Segoe UI"), local("Arial"), local("Helvetica");
+  size-adjust: 103%;
+  ascent-override: 94%;
+  descent-override: 26%;
+}

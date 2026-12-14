@@ -26,6 +26,9 @@ try {
   await p.route('**/styles.css*',async ruta=>{await espera;await ruta.continue();},{times:1});
   const completa=abrir();
   await p.waitForFunction(()=>performance.getEntriesByName('libro:saldo').length>0);
+  // Al cambiar la hoja siguen las mismas caras activas. Repetir las
+  // declaraciones puede requerir dos maquetaciones aunque se use caché.
+  await p.evaluate(()=>{window.tipos=[...document.fonts].filter(f=>/^(Bricolage|Fraunces)$/.test(f.family));});
   const cssInicial=await p.evaluate(()=>[...document.getElementById('estilos-inicio').sheet.cssRules]
     .map(r=>r.cssText).join(' ').match(/#pv-postal|#vv-accion|\.pt-astilla|#m-retrato|insignias\.svg/g));
   const temprano=await p.evaluate(()=>({
@@ -131,6 +134,9 @@ try {
   assert.equal(await p.locator('script[src^="/app.js"]').count(),1);
   assert.equal(await p.locator('#modulos, #estilos-inicio').count(),0);
   for(const ruta of ['/api/yo','/api/precio','/api/compras'])assert.equal(solicitudes.get(ruta),1,ruta);
+  await p.evaluate(async()=>{ await document.fonts.ready; });
+  assert.deepEqual(await p.evaluate(()=>window.tipos.map(f=>document.fonts.has(f)&&f.status==='loaded')),[true,true],
+    'la hoja completa conserva las fuentes que ya pintaron el saldo');
   const cambios=await p.evaluate(()=>window.cabeceraTemprana
     .filter(([s,n])=>!n||n!==document.querySelector(s)?.firstChild).map(([s])=>s));
   assert.deepEqual(cambios,[],'se mantienen las cifras del primer fotograma al montar el libro');
