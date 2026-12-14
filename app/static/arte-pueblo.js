@@ -248,7 +248,7 @@ export function casaEscuela(sit) {
 export const colorCasa = (i, obras) => (obras?.casas ?? []).reduce((c, [j, paso]) => (j === i ? (c + paso) % COLORES.length : c), CASAS[i % CASAS.length][4]);
 export function lugaresPueblo(sit) {
   const { u, yg, piezas, sol } = sit;
-  const lug = { atrio: [], corredor: [], calle: [], plaza: [], banca: [], poste: [], portal: [], ocupado: [], perro: [], farol: [], rama: [], casas: [], escuela: null, forma: sit.forma }, delante = []; // (41) `forma`: en el teléfono, la mesa corta
+  const lug = { atrio: [], umbrales: [], corredor: [], calle: [], plaza: [], banca: [], poste: [], portal: [], ocupado: [], perro: [], farol: [], rama: [], casas: [], escuela: null, forma: sit.forma }, delante = []; // (41) `forma`: en el teléfono, la mesa corta
   const escuela = casaEscuela(sit); // (53C) la pared del mural
   for (const q of piezas) {
     const k = u * q.s;
@@ -287,6 +287,9 @@ export function lugaresPueblo(sit) {
       if (corredor) { lug.corredor.push(m(w * 0.7, 0.5), m(w * 0.22, 0.5)); delante.push(m(w * 0.3, 4.2)); } else { const c = m(w + 3.2, 3.4); c[0] = Math.min(c[0], (sit.xTope ?? Infinity) - 14.5 * k); lug.calle.push(c); }
       // (53C) Delante de su pared (la escalera de la que se pinta, 243) y, la de la escuela, delante de su pared lateral (el mural, 247).
       lug.casas.push({ i: q.i, pie: m(w * 0.5, corredor ? 0.7 : 1.2) });
+      // Centros de las aberturas de piezasCasa. La ronda pasa de un
+      // umbral al siguiente y se ven las luces desde el empedrado.
+      lug.umbrales.push({puerta:m(w*.42+1.3,0),ventanas:[.14,.76].map(t=>m(w*t+1,-4.3))});
       if (q === escuela) lug.escuela = { i: q.i, lado: m(w + d * 0.31, 2.2) };
     }
   }

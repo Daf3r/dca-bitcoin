@@ -12509,3 +12509,16 @@ html[data-abrigo=lluvia] #m-yo .oso-tu .oso-capote { display:inline; fill:var(--
 #m-yo .oso-tu[data-pausa=chocolate] .oso-palo { fill:#db4d34; stroke:#fff3c6; }
 #m-yo .oso-tu[data-pausa=siesta] .oso-palo { fill:none; stroke:#fff3c6; stroke-width:.9px; }
 #m-yo .oso-tu[data-pausa=siesta] { rotate:-6deg; }
+
+/* Una banda de calle, en coordenadas del pueblo. No altera la altura del
+   resumen ni los botones que ya reciben los toques sobre las fachadas. */
+.montana > .v-paseantes { position:absolute; pointer-events:none; user-select:none; }
+html:not([data-efectos=todos]) .v-paseantes,
+html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-paseantes { display:none; }
+@media (max-width:699px) and (orientation:portrait) {
+  html[data-pestanas]:not([data-tv]) .aviso[data-efemeride] {
+    bottom:calc(var(--dock-abajo) + var(--dock-h) + clamp(120px,21dvh,194px));
+    width:max-content; max-width:calc(100vw - 48px); padding:8px 13px 12px;
+    font-size:.826rem; line-height:1.32; border-radius:16px; text-wrap:balance;
+  }
+}

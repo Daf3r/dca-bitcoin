@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {servidor,pagina} from './segunda_base.mjs';
+
+const b=await chromium.launch(),s=await servidor('portafolio');
+try{
+  for(const [width,height,hora,dia,tema] of [[430,873,6.166,'2026-12-14','oscuro'],[320,630,19,'2026-12-20','claro'],[1360,890,10,'2026-03-03','claro']]){
+    const {p,abrir,cerrar,foto}=await pagina(b,s.url,{width,height,hora,dia,escala:width===430?2:1,muestra:true,tema});
+    await abrir();
+    const escenario='#montana > canvas.v-paseantes';
+    const pista=p.locator(escenario);
+    await pista.waitFor({timeout:6500});
+    assert.equal(await pista.count(),1);
+    const ver=()=>pista.evaluate(c=>c.toDataURL());
+    const primera=await ver();
+    const a=await pista.evaluate(c=>{
+      const {y,height,x,width}=c.getBoundingClientRect(), aviso=document.querySelector('#aviso[data-efemeride]:not([hidden])')?.getBoundingClientRect();
+      return {visible:x>=-1&&x+width<=innerWidth+1&&y<innerHeight,ciego:getComputedStyle(c).pointerEvents,teg:!!aviso&&aviso.bottom>y+height*.67&&aviso.top<y+height,area:c.width*c.height};
+    });
+    assert.ok(a.visible);
+    assert.equal(a.ciego,'none');
+    assert.equal(a.teg,false,'el aviso del día deja ver la calle');
+    assert.ok(a.area<440000);
+    await foto('309-'+width+'-uno');
+    await p.waitForTimeout(740);
+    assert.notEqual(primera===await ver(),true,'la plaza se mueve sin tener que entrar');
+    const escucha=await p.evaluate(()=>document.getElementById('m-pueblo').getAttribute('aria-label'));
+    assert.ok(escucha);
+    await p.locator('#m-pueblo').evaluate(e=>e.click());
+    await p.waitForTimeout(160);
+    const quieto=await ver();
+    await p.waitForTimeout(530);
+    assert.ok(quieto===await ver(),'detener los fotogramas tras el paseo ampliado');
+    await p.click('#pu-cerrar');
+    await p.waitForTimeout(910);
+    assert.ok(quieto!==await ver());
+    await foto('309-'+width+'-dos');
+    await p.evaluate(()=>window.libroEfectos.fijar('ninguno'));
+    await pista.waitFor({state:'detached'});
+    await p.evaluate(()=>window.libroEfectos.fijar('todos'));
+    await pista.waitFor();
+    await p.setViewportSize({width:width+15,height});
+    await p.waitForFunction(ancho=>Math.round(document.querySelector('#montana')?.clientWidth)===ancho &&
+      document.querySelector('#montana > .v-paseantes')?.width>1,width+15);
+    assert.equal(await pista.count(),1);
+    await cerrar();
+    console.log('309 · plaza en el resumen, descanso al entrar y vuelta',width,dia);
+  }
+}finally{await b.close();s.parar();}

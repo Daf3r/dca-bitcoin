@@ -974,6 +974,44 @@ function vigilarNoches() {
     for (const g of document.querySelectorAll('g.cohetes')) if (puestos !== Boolean(g.firstElementChild)) rehacerCohetes(g, puestos);
   });
 }
+// Una sola calle en movimiento. Solo se pide su taller si hay pueblo y
+// se han elegido todos los efectos. La portada no espera al pintor.
+let escenarioCalle,turnoCalle=0,pararCalle,tallerCalle;
+function prepararCalle(host,sit,lug,W,H) {
+  if(host.id!=='montana')return;
+  const tiempo=pararCalle?.()??0;
+  pararCalle=null;
+  const n=++turnoCalle;
+  escenarioCalle=null;
+  if(!lug.pino||!lug.kiosko)return;
+  const calle={
+    W,H,yg:sit.yg,u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
+    iglesia:lug.atrio[3]?.[0],kiosko:lug.kiosko,puertas:(lug.umbrales??[]).map(c=>c.puerta[0]),
+    umbrales:lug.umbrales??[],
+    limites:lug.borde,pino:(lug.pino.x1-lug.pino.x0)/18.8,
+  };
+  const abrir=async()=>{
+    if(turnoCalle!==n||!host.isConnected||!conAmbiente()||document.hidden)return;
+    const url=new URL('./calle-viva.js',import.meta.url);
+    url.search=new URL(import.meta.url).search;
+    try {
+      tallerCalle??=await import(url.href);
+      if(turnoCalle===n&&host.isConnected&&!pararCalle&&conAmbiente()){
+        pararCalle=tallerCalle.montarCalle(host,calle,tiempo);
+      }
+    } catch { /* Los vecinos del turno siguen en el SVG sin conexión. */ }
+  };
+  escenarioCalle=abrir;
+  if(tallerCalle)abrir();
+  else if(window.requestIdleCallback)window.requestIdleCallback(abrir,{timeout:1150});
+  else setTimeout(abrir,360);
+}
+if(typeof document!=='undefined'&&typeof MutationObserver!=='undefined'){
+  const arrancar=()=>{if(!pararCalle&&escenarioCalle&&conAmbiente()&&!document.hidden)escenarioCalle();};
+  new MutationObserver(arrancar).observe(document.documentElement,{attributeFilter:['data-efectos']});
+  document.addEventListener('visibilitychange',arrancar);
+}
+
 const vecinosVivos = new Map(); // escena → { lug, sol, cometas, turno, conCapa }
 let oyeTurno = false;
 function vigilarTurno(host, info) {
@@ -1678,6 +1716,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   if (tocable || pelicula || ambiente) vigilarTurno(host, infoV); // (35) los vecinos cambian de turno con la página abierta
   if (host === estado?.host || caminando?.host === host) pararCamino(); // (49) una escena nueva no hereda un vecino a medio camino
   if (infoV.conCapa) capaVecino(host, infoV, infoV.turno); // (37) el vecino que se mueve, en su capa
+  if ((tocable || ambiente) && !pelicula) prepararCalle(host,pb,lugV,W,H);
   if (ambiente) {
     host.querySelector('#m-etiquetas')?.replaceChildren();
     host.querySelector('#m-desc').textContent = 'Los osos en la sierra, el pueblo y el lago.';

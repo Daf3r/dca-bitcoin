@@ -1,0 +1,298 @@
+// 309 · Un mandado de una acera a otra y alguien que se detiene a saludar.
+// Coordenadas y reloj del propio pueblo. No intervienen el saldo, el
+// precio ni las compras. La animación arranca sin abrir el paseo.
+import {telar} from './arte-calle-viva.js';
+
+const cap=(x,a,b)=>Math.max(a,Math.min(b,x));
+export function programaCalle(dia,h,tiempo='despejado') {
+  const md=dia.slice(5),navidad=md>='12-01'||md<='01-06';
+  const noche=h>=18.5||h<5.5;
+  const mojado=['lluvia','aguacero','llovizna'].includes(tiempo);
+  const fiesta=(['12-24','12-31'].includes(md)&&h>=23.5||['01-01','12-25'].includes(md)&&h<1)?'doce':
+    md>='12-16'&&md<='12-23'&&h>=17.5&&h<21?'posada':
+    (md==='12-25'||md==='01-06')&&h>=7&&h<19?'regalos':
+    md==='12-24'&&h>=11&&h<23.5?'tamales':
+    md==='12-31'&&h>=17.5?'doce':
+    md==='09-15'&&h>=6&&h<18?'patrias':'';
+  const motivo=fiesta||(h<4.8||h>=22?'ronda':mojado?'lluvia':
+    h<9?'horno':h<11.5?'mercado':h<14?'comal':h<17?'escuela':h<18.6?'fresca':navidad?'faroles':'serenata');
+  return {motivo,navidad,noche,mojado,claro:h>=5.3&&h<17.7};
+}
+const libretos={
+  horno:['pan','cesta','correo'], mercado:['cesta','flores','correo'], comal:['plato','pan','agua'],
+  escuela:['libro','cometa','correo'],fresca:['flores','cesta','agua'],serenata:['musica','farol','pan'],
+  lluvia:['paraguas','paraguas','correo'],ronda:['farol','gato','gato'],patrias:['bandera','musica','correo'],
+  posada:['farol','musica','farol'],tamales:['plato','farol','cesta'],regalos:['regalo','estrella','juguete'],
+  doce:['estrella','musica','farol'],faroles:['farol','regalo','estrella'],
+};
+export function coreografia(calle,programa) {
+  const {u:k,centro:c,iglesia,puertas,yg,H,W}=calle;
+  const desde=Math.max(5*k,calle.limites[0]+3.6*k),hasta=Math.min(W-5*k,calle.limites[1]-2.9*k);
+  const puerta=puertas[0]??hasta;
+  const a=cap(iglesia??c-30*k,desde,c-12*k),b=cap(puerta,c+13*k,hasta);
+  const centro=cap(c-2*k,a+7*k,b-6*k);
+  const alto=Math.max(0,Math.min(5.8,(H-yg)/k-1));
+  const sitio=(x,y)=>[cap(x,desde,hasta),yg+Math.min(alto,y)*k];
+  const [iz,der,otro]=libretos[programa.motivo];
+  // Al detenerse, se miran y saludan. En la madrugada la plaza queda
+  // para el farolero y un gato. Los pasos siguen su propio ritmo.
+  const duerme=programa.motivo==='ronda';
+  const grupo=programa.motivo==='posada';
+  const puertaA=sitio(a,.7),puertaB=sitio(b,.8),izq=sitio(centro-3.8*k,5.18),dcha=sitio(centro+3.7*k,4.8);
+  const atrio=sitio(a+3*k,3.5),mercado=sitio(b-2.5*k,4.4);
+  const banco=sitio(calle.kiosko?.[0]??c-13*k,1.5);
+  const callejon=sitio(puertas.at(-1)??hasta,2.8);
+  const dos=programa.navidad&&otro==='correo'?'regalo':otro;
+  const actores=[
+    {tipo:iz,rol:0,k:1,guion:[[0,puertaA,1],[1.4,atrio,1],[7,izq,1],[11,izq,1,'saludo'],[17,banco,-1],[24,banco,1,'espera'],[32,dcha,1],[39,mercado,1],[41,puertaB,1],[46,puertaB,-1],[48,mercado,-1],[56,atrio,-1],[58,puertaA,-1],[62,puertaA,1]]},
+    {tipo:der,rol:1,k:.9,guion:[[0,puertaB,-1],[1.4,mercado,-1],[7,dcha,-1],[11,dcha,-1,'saludo'],[19,mercado,1],[23,mercado,-1],[30,callejon,1],[39,callejon,-1,'espera'],[45,dcha,-1],[47,dcha,-1,'saludo'],[55,mercado,1],[57,puertaB,1],[62,puertaB,-1]]},
+  ];
+  if(!duerme)actores.push({tipo:dos,rol:2,k:.79,guion:[
+    [0,banco,1,'espera'],[11,banco,1,'espera'],[17,callejon,1],[22,callejon,-1],
+    [32,atrio,-1],[36,puertaA,-1],[43,puertaA,1],[49,banco,1],[62,banco,1,'espera'],
+  ]});
+  if(grupo)actores.push({tipo:'estrella',rol:3,k:.74,guion:[
+    [0,puertaA,1],[4,atrio,1],[9,sitio(centro-11*k,4),1],[12,sitio(centro-11*k,4),1,'saludo'],
+    [18,atrio,-1],[23,puertaA,-1],[32,puertaA,1],[42,banco,1],[50,puertaA,-1],[62,puertaA,-1],
+  ]});
+  if(!grupo&&!duerme&&!programa.mojado)actores.push({tipo:'gato',rol:4,k:.81,guion:[
+    [0,callejon,-1],[8,callejon,-1],[15,atrio,-1],[19,atrio,1],[28,banco,1],[34,banco,-1,'espera'],[41,atrio,-1],[52,atrio,1],[60,callejon,1],[62,callejon,-1],
+  ]});
+  return {actores,calle,programa};
+}
+
+export function instante({actores,programa},segundos) {
+  const t=(segundos*(programa.motivo==='ronda'?.57:programa.mojado?1.22:1)+2.6)%62;
+  const resultado=[];
+  for(const {tipo,rol,k,guion:g} of actores) {
+    let i=1;
+    while(i<g.length-1 && g[i][0]<t)i++;
+    const [t0,[x0,y0]]=g[i-1], [t1,[x1,y1],lado,gesto]=g[i];
+    const p=(t-t0)/(t1-t0),f=p*.68+.32*(p*p*(3-2*p));
+    const marcha=Math.abs(x1-x0)+Math.abs(y1-y0)>.3;
+    if(!marcha&&!gesto&&tipo!=='gato')continue;
+    const aparece=i>1&&!g[i-1][3]&&g[i-2][1]===g[i-1][1]||t0===0;
+    const oculta=i+1<g.length&&!g[i+1][3]&&g[i+1][1]===g[i][1];
+    const luz=tipo==='gato'?1:cap(Math.min(aparece?p*5:1,oculta?(1-p)*5:1),0,1);
+    const fase=(t*(tipo==='gato'?2.5:1.36+rol*.1)+rol*.3)*Math.PI*2;
+    resultado.push({tipo,rol,k:k*.9,lado,marcha,gesto,luz,fase,intercambio:t>=7&&t<=11?(t-7)/4:-1,x:x0+(x1-x0)*f,y:y0+(y1-y0)*f});
+  }
+  return resultado.sort((m,n)=>m.y-n.y);
+}
+
+function destello(ctx,x,y,r,luz){
+  ctx.globalAlpha=luz;
+  ctx.drawImage(resplandor(),x-r,y-r,r*2,r*2);
+  ctx.globalAlpha=1;
+}
+let halo;
+function resplandor(){
+  if(!halo) {
+    halo=document.createElement('canvas');
+    halo.width=halo.height=32;
+    const l=halo.getContext('2d');
+    const g=l.createRadialGradient(16,16,0,16,16,16);
+    g.addColorStop(0,'#fffddd');g.addColorStop(.15,'#fffaa2');g.addColorStop(.29,'#ffb63c9c');g.addColorStop(1,'#ff982000');
+    l.fillStyle=g;l.fillRect(0,0,32,32);
+  }
+  return halo;
+}
+function ambiente(ctx,{calle,programa:p},t) {
+  const {centro:x,yg:y,u:k,pino}=calle;
+  for(const [i,casa] of calle.umbrales.entries()){
+    const fase=(t+9.7*i)%27;
+    if(fase>16)continue;
+    const nivel=Math.min(1,fase/2,(16-fase)/1.8);
+    const [px,py,r]=casa.ventanas[i%2];
+    if(!p.claro||p.motivo==='horno'||p.mojado){
+      destello(ctx,px,py,r*4.1,nivel*.83);
+      if(fase>7&&fase<13){
+        const [a,b]=casa.puerta;
+        destello(ctx,a,b-3*r,r*5,nivel*.62*Math.sin((fase-7)/6*Math.PI));
+      }
+    }
+  }
+  if(p.navidad) {
+    // Misma copa que pinoPlaza, de la base al lazo. El brillo avanza
+    // despacio por la guirnalda y deja ver las bolas que ya están pintadas.
+    for(let i=0;i<4;i++) {
+      const a=pino*(5.9-1.16*i),b=y-.6*k-pino*[5.2,12.4,19,24.9][i];
+      for(const lado of [-1,1]){
+        const luz=(.52+.43*Math.sin(t*1.49-i*1.3+lado*.84))*(p.noche?.93:.69);
+        destello(ctx,x+a*lado,b,3.3*pino,luz);
+      }
+    }
+  }
+  if(!p.claro&&!p.mojado) {
+    for(let i=0;i<5;i++) {
+      const fase=t*(.41+.09*i)+i*1.7;
+      destello(ctx,x+Math.cos(fase)*k*(15+i*2.3),y-k*(3+i*1.6+2*Math.sin(fase)),1.69*k,.47+.34*Math.sin(fase*3));
+    }
+  }
+}
+function acento(ctx,actor,k,t){
+  const {tipo,lado,x,y}=actor;
+  if(tipo==='farol')destello(ctx,x+lado*4.3*k,y-4.81*k,5.5*k,.71+.16*Math.sin(t*3.9));
+  if(tipo==='estrella')destello(ctx,x+lado*3.84*k,y-9*k,4.2*k,.7+.21*Math.sin(t*2.6));
+  if(tipo==='pan'||tipo==='plato'||tipo==='musica'){
+    const m=tipo==='musica';
+    ctx.save();
+    ctx.translate(x+lado*3*k,y-(m?6:5)*k);
+    ctx.scale(lado*k,k);
+    ctx.lineWidth=m?.46:.34;
+    ctx.lineCap='round';
+    ctx.strokeStyle=m?'#ffe477':'#fff7db';
+    for(let i=0;i<2;i++){
+      const q=(t*.55+i*.5)%1;
+      ctx.globalAlpha=.78*Math.sin(q*Math.PI)*actor.luz;
+      const dx=1+q*1.9,dy=-3.8*q;
+      ctx.beginPath();
+      ctx.moveTo(dx,dy);
+      if(m){ctx.lineTo(dx,dy-1.6);ctx.lineTo(dx+.88,dy-1.4);ctx.moveTo(dx,dy);ctx.lineTo(dx-.45,dy);}
+      else ctx.quadraticCurveTo(dx+.85,dy-.81,dx-.14,dy-1.8);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+// En el primer encuentro se pasan el encargo de mano a mano. Los dos
+// extremos se calculan sobre las patas actuales, sin cruzar las caras.
+function entrega(ctx,vecinos,obra) {
+  const a=vecinos.find(v=>v.rol===0);
+  if(!a||a.intercambio<0||obra.programa.motivo==='ronda'||obra.programa.mojado)return;
+  const b=vecinos.find(v=>v.rol===1);
+  if(!b)return;
+  const k=obra.calle.u;
+  const t=cap((a.intercambio-.18)/.62,0,1);
+  const s=t*t*(3-2*t);
+  const curva=Math.sin(t*Math.PI);
+  const x=(a.x+1.8*k)*(1-s)+(b.x-1.7*k)*s;
+  const y=(a.y-2.8*k)*(1-s)+(b.y-2.6*k)*s-2.75*k*curva;
+  const accion=obra.programa.motivo;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(k,k);
+  ctx.globalAlpha=cap(Math.min(a.intercambio,1-a.intercambio)*7,0,1);
+  if(accion==='posada'||accion==='doce'||accion==='serenata'){
+    const h=curva*4.5;
+    ctx.fillStyle='#ffdb54';
+    for(let i=0;i<2;i++){
+      ctx.fillRect(i*1.6,-h-1-i*.6,.36,2.23);
+      ctx.beginPath();ctx.arc(i*1.6-.3,1-h-i*.6,.63,0,Math.PI*2);ctx.fill();
+    }
+    ctx.fillRect(.32,-h-1.57,1.45,.55);
+  }else if(accion==='horno'||accion==='comal'){
+    ctx.rotate(curva*.5);
+    ctx.fillStyle='#e88731';
+    ctx.beginPath();ctx.ellipse(0,0,1.64,1.03,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#ffe5a2';ctx.fillRect(-.63,-.8,.4,1);ctx.fillRect(.21,-.86,.44,1.15);
+  }else{
+    ctx.fillStyle=obra.programa.navidad?'#e63839':'#297989';
+    ctx.fillRect(-1.42,-1.1,2.84,2.46);
+    ctx.fillStyle='#ffcf5c';ctx.fillRect(-.22,-1.3,.54,2.72);ctx.fillRect(-1.65,-.82,3.3,.43);
+  }
+  ctx.restore();
+}
+export function montarCalle(host,calle,inicio=0) {
+  const raiz=document.documentElement,escena=host.closest('.escena');
+  const {W,H,u,yg,limites}=calle;
+  const x=Math.max(0,Math.floor(limites[0]-5*u));
+  const y=Math.max(0,Math.floor(yg-34*u));
+  const w=Math.min(W-x,Math.ceil(limites[1]-x+6*u));
+  const h=Math.min(H-y,Math.ceil(42*u));
+  if(![x,y,w,h].every(Number.isFinite)||w<50||h<20)return ()=>{};
+  const l=document.createElement('canvas');
+  l.className='v-paseantes';
+  l.setAttribute('aria-hidden','true');
+  Object.assign(l.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+  const ctx=l.getContext('2d');
+  if(!ctx)return ()=>{};
+  const escala=Math.max(.5,Math.min(devicePixelRatio||1,3,Math.sqrt(369000/(w*h))));
+  let obra,material,clave='',activo=false,aLaVista=false,bajo=false;
+  let programado,cuadro,tiempo=inicio,anterior=0;
+  const baja=new AbortController();
+  const oir=(el,tipo,fn)=>el.addEventListener(tipo,fn,{signal:baja.signal});
+  const reducido=matchMedia('(prefers-reduced-motion: reduce)');
+  function turno(){
+    const C=window.libroCielo,dia=C.dia(),hora=C.hora();
+    const p=programaCalle(dia,hora,C.tiempo(dia,hora)?.estado);
+    const id=dia+'/'+p.motivo+'/'+p.mojado+'/'+p.noche;
+    if(id===clave)return;
+    clave=id;
+    l.dataset.hora=p.motivo;
+    material?.liberar();
+    obra=coreografia(calle,p);
+    material=telar(obra,escala);
+  }
+  function dibujar(ahora) {
+    if(!activo)return;
+    if(!l.isConnected||!host.isConnected){salir();return;}
+    if(anterior)tiempo+=Math.min(.2,(ahora-anterior)/1000);
+    anterior=ahora;
+    ctx.clearRect(x,y,w+1,h+1);
+    ambiente(ctx,obra,tiempo);
+    const vecinos=instante(obra,tiempo);
+    for(const vecino of vecinos){
+      material.pintar(ctx,vecino);
+      acento(ctx,vecino,u*vecino.k,tiempo);
+    }
+    entrega(ctx,vecinos,obra);
+    // La pantalla puede refrescar a 240 Hz. Solo hace falta otro cuadro
+    // cuando se pueda distinguir el siguiente apoyo de las patas.
+    programado=setTimeout(()=>{if(activo)cuadro=requestAnimationFrame(dibujar);},bajo?72:44);
+  }
+  function parar(){
+    clearTimeout(programado);
+    cancelAnimationFrame(cuadro);
+    anterior=0;
+    activo=false;
+  }
+  function liberar(){
+    parar();
+    l.remove();
+    l.width=l.height=1;
+    material?.liberar();
+    material=null;
+    clave='';
+  }
+  function revisar(){
+    if(raiz.dataset.efectos!=='todos'||reducido.matches||raiz.hasAttribute('data-reposo')){liberar();return;}
+    const seVe=aLaVista&&!document.hidden&&host.isConnected&&!host.hasAttribute('data-en-pueblo')
+      &&!escena?.hasAttribute('data-desliza')&&!host.closest('[hidden]')
+      &&!raiz.matches('[data-reposo],[data-discreto],[data-escena-fuera],[data-lente],[data-mueve=fiesta-hito],[data-sin]');
+    if(!seVe){parar();return;}
+    if(!l.isConnected){
+      l.width=Math.ceil(w*escala);
+      l.height=Math.ceil(h*escala);
+      ctx.setTransform(escala,0,0,escala,-x*escala,-y*escala);
+      host.insertBefore(l,host.querySelector(':scope > svg.frente'));
+    }
+    turno();
+    bajo=raiz.hasAttribute('data-ligero');
+    if(activo)return;
+    activo=true;
+    cuadro=requestAnimationFrame(dibujar);
+  }
+  // El área visible es la del pueblo. Una vez que se ha pasado la
+  // montaña no queda ningún temporizador ni ningún frame programado.
+  const vista=new IntersectionObserver(([item])=>{aLaVista=item.isIntersecting;revisar();});
+  vista.observe(host.querySelector('.v-pueblo')??host);
+  const cambios=new MutationObserver(revisar);
+  cambios.observe(raiz,{attributeFilter:['data-dia','data-efectos','data-escena-fuera','data-mueve','data-reposo','data-lente','data-discreto','data-sin','data-cielo','data-lluvia','data-ligero','data-turno']});
+  cambios.observe(host,{attributeFilter:['data-en-pueblo']});
+  if(escena)cambios.observe(escena,{attributeFilter:['data-desliza','hidden']});
+  const suceso=()=>revisar();
+  for(const tipo of ['libro:clima','libro:turno','libro:dia','pageshow'])oir(window,tipo,suceso);
+  oir(reducido,'change',suceso);
+  oir(document,'visibilitychange',suceso);
+  oir(window,'pagehide',parar);
+  function salir(){
+    baja.abort();
+    vista.disconnect();
+    cambios.disconnect();
+    liberar();
+    return tiempo;
+  }
+  return salir;
+}

@@ -1,6 +1,6 @@
 # Decimocuarta expedición · El valle de cerca
 
-46 campamentos. La base es `0a511f8`. Del 247 al 252 se retoman las seis propuestas de [Refugios de altura](campamentos/237-refugios-de-altura.md). Del 253 al 268 ya se hicieron en la expedición anterior.
+47 campamentos. El 309 se añadió durante el paseo para dar movimiento a la plaza en el propio resumen. La base es `0a511f8`. Del 247 al 252 se retoman las seis propuestas de [Refugios de altura](campamentos/237-refugios-de-altura.md). Del 253 al 268 ya se hicieron en la expedición anterior.
 
 El paisaje tiene su propio calendario de El Salvador. Una visita puede disfrutar de él sin conocer el libro, sus personas, el ritmo de las compras o los logros de la familia. Las decisiones sobre dinero siempre las toma la persona que usa la app.
 
@@ -41,6 +41,7 @@ El paisaje tiene su propio calendario de El Salvador. Una visita puede disfrutar
 
 | N.º | Qué comprobar |
 | --- | --- |
+| 309 | Sin tocar la pantalla, ver vecinos con recorridos, encuentros y encargos en la plaza del resumen. Alternar la actividad con la hora, el tiempo y las fechas. Pausar fuera de vista y con movimiento reducido. |
 | 282 | Encendido y quince días de Adviento. Poder visitar cada escena sin obligación de entrar a diario. |
 | 248 | Posadas en ocho casas del 16 al 23. Cada anfitrión añade su propio detalle al nacimiento. |
 | 249 | Seguir el tren de madera de los oseznos desde el primer eje hasta la entrega en la escuela en Reyes. |
