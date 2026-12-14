@@ -1720,13 +1720,35 @@
       <p class="pv-vigencia"><span>Invitación activa</span><time id="pv-hasta"></time></p>
       <div id="pv-acciones">
         <div id="pv-entrega" hidden>
-          <p>Copia el enlace antes de salir. Solo se muestra esta vez.</p>
+          <p>Guarda el enlace antes de salir. Solo se muestra esta vez.</p>
+          <button type="button" id="pv-ocaso" aria-pressed="false" aria-controls="pv-compania">
+            <svg viewBox="0 0 48 32" width="42" height="28" aria-hidden="true">
+              <path fill="#594582" d="M0 8q0-8 8-8h32q8 0 8 8v16H0Z"/>
+              <path fill="#e7806b" d="M0 13q20-11 48 0v11H0Z"/>
+              <circle cx="24" cy="18" r="10" fill="#ffdf82"/>
+              <path d="M0 16 7 10 19 21 35 17 41 12 48 16v8q0 8-8 8H8q-8 0-8-8Z" fill="#183d59"/>
+              <path d="M12 22h24m-19 3h14m-8 3h4" stroke="#ffd072" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Atardecer compartido
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="9" stroke="currentColor" fill="none"/><path d="m5 10 3 3 7-7" stroke-width="2" stroke="currentColor" fill="none"/></svg>
+          </button>
+          <div id="pv-compania" hidden>
+            <p>Todos verán el mismo ocaso cada cuatro minutos. Cada quien puede cambiar la luz.</p>
+            <button type="button" id="pv-juntos" class="enlace">Verlo en otra pestaña</button>
+          </div>
           <div class="pv-botones">
             <button type="button" class="pv-principal" id="pv-copiar">
               <svg class="ico" aria-hidden="true"><use href="#i-copiar"/></svg> Copiar enlace
             </button>
+            <button type="button" id="pv-qr" aria-controls="pv-matriz" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor">
+                <path fill-rule="evenodd" d="M2 2h9v9H2zm2 2v5h5V4zm9-2h9v9h-9zm2 2v5h5V4zM2 13h9v9H2zm2 2v5h5v-5z"/>
+                <path d="M5.5 5.5h2v2h-2zm11 0h2v2h-2zm-11 11h2v2h-2zM13 13h4v2h-2v3h-2zm6 0h3v5h-2v-3h-1zm-2 4h2v3h3v2h-5zm-4 3h2v2h-2z"/>
+              </svg><span>Mostrar QR</span>
+            </button>
             <button type="button" id="pv-enviar" hidden>Compartir…</button>
           </div>
+          <figure id="pv-matriz" hidden></figure>
           <label id="pv-manual" hidden>Enlace para copiar
             <input id="pv-url" type="text" readonly autocomplete="off" spellcheck="false">
           </label>
@@ -2589,6 +2611,13 @@
     <button type="button" data-paisaje="flor">Floración</button>
     <button type="button" data-paisaje="lluvia">Arcoíris</button>
     <button type="button" data-paisaje="luz">Luciérnagas</button>
+    <button type="button" data-paisaje="fecha">Por fecha</button>
+  </div>
+  <div id="po-calendario" hidden>
+    <p id="po-escena" role="status"></p>
+    <label for="po-fecha">Día del valle</label>
+    <input id="po-fecha" type="date" min="1000-01-01" max="9999-12-31" required aria-describedby="po-escena">
+    <button type="button" id="po-pausa" hidden>Pausar</button>
   </div>
   <footer><span>Solo la ilustración, sin datos del libro.</span>
     <a id="po-guardar" download>Guardar SVG</a>

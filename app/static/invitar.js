@@ -10,7 +10,103 @@ const aviso=t=>{ $('pv-estado').textContent=t; };
 const abierta=()=>cuenta.open && !panel.hidden;
 let turno=0, enlace='', referencia='', caduca=0, vencimiento=0;
 
+// El fragmento opcional elige una luz, no crea una segunda invitación.
+const puesta=$('pv-ocaso');
+const enPareja=()=>puesta.getAttribute('aria-pressed')==='true';
+const destino=()=>enlace+(enPareja()?'.ocaso':'');
+function seleccionarOcaso(si){
+  puesta.setAttribute('aria-pressed',String(si));
+  $('pv-compania').hidden=!si;
+  $('pv-url').value='';
+  $('pv-manual').hidden=true;
+  borrarQR();
+}
+puesta.addEventListener('click',()=>{
+  if(!vigente())return;
+  turno++;
+  seleccionarOcaso(!enPareja());
+  aviso('');
+});
+$('pv-juntos').addEventListener('click',()=>{
+  if(!vigente()||!enPareja())return;
+  window.open(destino(),'_blank','noopener,noreferrer');
+});
+
+const verQR=$('pv-qr'), matriz=$('pv-matriz');
+let revisarCodigo=0;
+
+function borrarQR() {
+  clearTimeout(revisarCodigo);
+  const papel=matriz.querySelector('canvas');
+  if(papel) papel.width=papel.height=1;
+  matriz.replaceChildren();
+  matriz.hidden=true;
+  verQR.setAttribute('aria-expanded','false');
+  verQR.querySelector('span').textContent='Mostrar QR';
+}
+
+async function comprobarCodigo() {
+  const id=referencia, n=turno;
+  if(matriz.hidden || !abierta() || !vigente())return;
+  try {
+    const r=await api(ruta);
+    if(n!==turno||!abierta()||matriz.hidden)return;
+    if(r.activa?.id!==id) {
+      turno++;
+      presentar(r);
+      aviso('La invitación cambió en otra pantalla.');
+      enfocar(r.activa?'pv-anular':'pv-crear');
+    } else revisarCodigo=setTimeout(comprobarCodigo,40000);
+  } catch {
+    if(n===turno&&!matriz.hidden) {
+      borrarQR();
+      aviso('No se pudo comprobar la invitación. Vuelve a mostrar el código cuando tengas conexión.');
+    }
+  }
+}
+
+verQR.addEventListener('click',async()=>{
+  if(!matriz.hidden){borrarQR();return;}
+  if(verQR.hasAttribute('aria-busy')||!vigente())return;
+  const n=turno;
+  verQR.setAttribute('aria-busy','true');
+  aviso('');
+  try {
+    const url=new URL('./qr-visita.js',import.meta.url);
+    url.search=new URL(import.meta.url).search;
+    const {qrVisita}=await import(url.href);
+    if(n!==turno||!abierta()||document.hidden||$('pv-acciones').hidden||!vigente())return;
+    const filas=qrVisita(destino());
+    if(!filas)throw new Error();
+    const lienzo=document.createElement('canvas');
+    // Zona de silencio de cuatro módulos en cada lado, con independencia
+    // del tema y del contraste del dispositivo.
+    const lado=filas.length+8, paso=12, medida=lado*paso;
+    lienzo.width=lienzo.height=medida;
+    lienzo.style.width=`${Math.floor(252/lado)*lado}px`;
+    lienzo.setAttribute('aria-hidden','true');
+    const ctx=lienzo.getContext('2d',{alpha:false});
+    ctx.fillStyle='#fff';
+    ctx.fillRect(0,0,medida,medida);
+    ctx.fillStyle='#001519';
+    filas.forEach((fila,y)=>fila.forEach((bit,x)=>{
+      if(bit)ctx.fillRect((x+4)*paso,(y+4)*paso,paso,paso);
+    }));
+    const pie=document.createElement('figcaption');
+    pie.textContent='Escanea con la cámara para entrar al valle.';
+    matriz.replaceChildren(lienzo,pie);
+    matriz.hidden=false;
+    verQR.setAttribute('aria-expanded','true');
+    verQR.querySelector('span').textContent='Ocultar QR';
+    matriz.scrollIntoView({block:'nearest',behavior:'instant'});
+    revisarCodigo=setTimeout(comprobarCodigo,40000);
+  } catch {
+    if(n===turno&&abierta())aviso('No se pudo dibujar el código. Puedes copiar el enlace.');
+  } finally { verQR.removeAttribute('aria-busy'); }
+});
+
 function limpiar() {
+  seleccionarOcaso(false);
   clearTimeout(vencimiento);
   enlace='';
   referencia='';
@@ -42,7 +138,8 @@ window.addEventListener('pageshow',e=>{ if (e.persisted && abierta()) abrirInvit
 // Al volver de Mensajes, conserva el enlace recién creado si sigue
 // disponible. Una anulación en otro aparato sí lo retira de esta pantalla.
 document.addEventListener('visibilitychange',async()=>{
-  if (document.hidden || !abierta() || !referencia || panel.hasAttribute('aria-busy')) return;
+  if (document.hidden) { borrarQR(); return; }
+  if (!abierta() || !referencia || panel.hasAttribute('aria-busy')) return;
   const n=turno;
   try {
     const r=await api(ruta);
@@ -81,8 +178,8 @@ function presentar(r) {
   $('pv-hasta').textContent='Hasta el '+fecha.format(hora);
   $('pv-hasta').dateTime=hora.toISOString();
   const ms=Math.max(1,fin-r.ahora)*1000;
-  caduca=Date.now()+ms;
-  vencimiento=setTimeout(()=>{if (abierta() && id===referencia) revisar('El enlace venció.');},ms);
+  caduca=performance.now()+ms;
+  vencimiento=setTimeout(()=>{if (abierta() && id===referencia) retirarPase();},ms);
 }
 async function solicitar(metodo,texto) {
   if(panel.hasAttribute('aria-busy') || !abierta()) return;
@@ -122,6 +219,7 @@ export function abrirInvitacion() {
 $('pv-crear').addEventListener('click',()=>solicitar('POST',''));
 $('pv-revisar').addEventListener('click',()=>revisar());
 $('pv-anular').addEventListener('click',()=>{
+  borrarQR();
   $('pv-acciones').hidden=true;
   $('pv-pregunta').hidden=false;
   aviso('');
@@ -133,17 +231,24 @@ $('pv-cancelar').addEventListener('click',()=>{
   enfocar('pv-anular');
 });
 $('pv-confirmar').addEventListener('click',()=>solicitar('DELETE','Enlace anulado. Las visitas se cerrarán en un minuto.'));
+// No conservar el pase en la pantalla mientras responde el servidor.
+function retirarPase(){
+  seleccionarOcaso(false);
+  enlace='';
+  $('pv-entrega').hidden=true;
+  revisar('El enlace venció.');
+}
 function vigente() {
-  if (!enlace || Date.now()>=caduca) { revisar('El enlace venció.'); return false; }
+  if (!enlace || performance.now()>=caduca) { retirarPase(); return false; }
   return true;
 }
 $('pv-copiar').addEventListener('click',async()=>{
   if(!vigente())return;
-  const n=turno, ok=await copiarTexto(enlace);
+  const n=turno, ok=await copiarTexto(destino());
   if (n!==turno||!abierta()) return;
   if(ok) { aviso('Enlace copiado.'); return; }
   $('pv-manual').hidden=false;
-  $('pv-url').value=enlace;
+  $('pv-url').value=destino();
   enfocar('pv-url');
   $('pv-url').select();
   aviso('Selecciona y copia el enlace.');
@@ -153,7 +258,7 @@ $('pv-enviar').addEventListener('click',async()=>{
   const n=turno;
   aviso('');
   try {
-    await navigator.share({title:'Una visita al valle',text:'Te invito a conocer el valle.',url:enlace});
+    await navigator.share({title:'Una visita al valle',text:enPareja()?'Veamos el atardecer en el valle.':'Te invito a conocer el valle.',url:destino()});
   } catch(e) {
     if (n===turno && abierta() && e.name!=='AbortError') aviso('Puedes copiar el enlace y enviarlo desde otra aplicación.');
   }

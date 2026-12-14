@@ -79,6 +79,10 @@ jobs:
           node tests/catorce_cuentas.mjs
           node tests/catorce_plan.mjs
           node tests/catorce_intervalos.mjs
+          node tests/catorce_qr.mjs
+          node tests/catorce_ocaso.mjs
+          node tests/catorce_velada.mjs
+          node tests/catorce_estaciones.mjs
       - name: Apoyo de los osos · Igualdad de coordenadas antes y después del filtro
         run: node tests/travesia_nieve.mjs
 
@@ -193,6 +197,11 @@ jobs:
         run: |
           node tests/septima_galeria.mjs
           node tests/octava_imprenta.mjs
+      - name: Decimocuarta expedición · Sala, estaciones y postales sin cifras
+        if: matrix.parte == '1/3'
+        run: |
+          node tests/catorce_sala.mjs
+          node tests/catorce_postal.mjs
       - name: Decimocuarta expedición · Apertura y lienzos
         if: matrix.parte == '2/3'
         run: |
@@ -203,6 +212,7 @@ jobs:
           node tests/catorce_osos.mjs
           node tests/catorce_grafico.mjs
           node tests/catorce_anuario.mjs
+          node tests/catorce_ocaso_ui.mjs
           node tests/catorce_portada.mjs
       - name: Novena expedición · Valle y refugios
         if: matrix.parte == '1/3'

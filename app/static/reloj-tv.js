@@ -15,3 +15,14 @@ export function horaReloj(ms = Date.now()) {
 export const CLAVE_DUERME = 'libro.tv.duerme';
 /** ¿Duerme la tele de noche en este dispositivo? Sí, salvo que se apagara (`libro.tv.duerme` = `0`). */
 export const teleDuermeActiva = () => { try { return localStorage.getItem(CLAVE_DUERME) !== '0'; } catch { return true; } };
+
+/**
+ * Un ocaso cada cuatro minutos. La visita solo conoce la vigencia del
+ * enlace. El tramo de ida ocupa 3 minutos y medio, el de vuelta 30 s.
+ * La curva tiene velocidad cero en ambos extremos para enlazar los ciclos.
+ */
+export function luzCompartida(restanMs) {
+  const t=(240000-restanMs%240000)%240000;
+  const f=t<210000?t/210000:(240000-t)/30000;
+  return 17+2.5*f*f*(3-2*f);
+}

@@ -1,6 +1,6 @@
 # Decimocuarta expedición · El valle de cerca
 
-65 campamentos. Del 309 al 326 recogen los ajustes de la plaza, el cartel y los personajes al ver el resumen a las seis de la mañana. La base es `0a511f8`. Del 247 al 252 se retoman las seis propuestas de [Refugios de altura](campamentos/237-refugios-de-altura.md). Del 253 al 268 ya se hicieron en la expedición anterior.
+65 campamentos. Del 309 al 326 se afinan la plaza, el cartel y los personajes tras revisar Resumen al amanecer. El 327 añade las dos escenas del precio. La base es `0a511f8`. Del 247 al 252 se retoman las seis propuestas de [Refugios de altura](campamentos/237-refugios-de-altura.md). Del 253 al 268 ya se hicieron en la expedición anterior.
 
 El paisaje tiene su propio calendario de El Salvador. Una visita puede disfrutar de él sin conocer el libro, sus personas, el ritmo de las compras o los logros de la familia. Las decisiones sobre dinero siempre las toma la persona que usa la app.
 
@@ -158,6 +158,44 @@ En Resumen, la estampa de cada mes acompaña al cambio de valor. El botón del c
 | 304 | Compartir el mismo atardecer sincronizado a distancia sin identificar a quienes entran. |
 | 308 | Verificar dispositivos simulados, red, teclado, efectos, memoria, acceso de lectura y administración, privacidad, integración y pruebas de GitHub. |
 
+### Ver una estación o llevarse la postal
+
+- El paseo de la tele abre con sus vistas habituales. Arriba y abajo eligen el programa. Izquierda y derecha cambian la escena. Inicio y Fin llevan a los extremos. Pausa conserva los segundos restantes y Volver devuelve el foco al mando.
+- «Un año en 1 min» muestra doce meses de cinco segundos. «Navidad» recorre 43 escenas de doce segundos, del 1 de diciembre al 6 de enero. En temporada empieza en el día del valle. El taller culmina con cuatro estaciones de juguete antes de entregar el tren a la escuela.
+- «Sin prisa» dedica 45 segundos a cada uno de los cuatro panoramas. El mando se aparta a los 6,5 segundos. Una tecla, el puntero o un toque lo traen de vuelta. Con el movimiento desactivado se empieza en pausa. Al cambiar de pestaña se detienen tanto el pase como los movimientos.
+- El Anuario ofrece «Postales de familia → Por fecha». El día elige una ilustración de temporada, independiente del historial y del clima registrado. También se puede guardar la imagen desde cada programa nuevo de la tele. El SVG funciona sin conexión, sin scripts, fuentes externas, importes ni enlaces al libro. La animación se adapta a la preferencia de movimiento de quien abra el archivo.
+
+### El atardecer de la visita
+
+En «Compartir el valle» se genera un pase de 24 horas. El QR se dibuja en el aparato y solo aparece a petición mientras se tiene el enlace. El código es otra forma de entregar la invitación. Quien tenga una copia puede reenviarla hasta su anulación o vencimiento. Al pasar al fondo se retira la imagen. El libro permite anular el pase aunque ya no se tenga el enlace.
+
+«Atardecer compartido» cambia la dirección que se entrega. Se puede abrir en otra pestaña para acompañar a la visita. El ciclo de cuatro minutos avanza desde las cinco hasta las siete y media de la tarde y vuelve al inicio en los últimos 30 segundos. Los aparatos usan el tiempo restante del pase. Puede haber una pequeña diferencia al recibir la respuesta de red. El reloj, el saldo y las preferencias de la persona que invita quedan fuera de la visita.
+
 ## Entrega
 
-Las pruebas usan datos ficticios. Las mediciones en Chromium no sustituyen las de un iPhone físico, una tele o un lector de pantalla real. Cada entrega indica qué se ensayó y qué límites quedan.
+| Orden | Alcance | Prueba principal |
+| --- | --- | --- |
+| 1 | Apertura, cámara y familia | Saldo, entrada al valle y salida de los paseos |
+| 2 y 3 | Plaza a la vista | Resumen sin interacción, pesca, escuela, horno, fiestas y reposo |
+| 4 | Cuentas | Cierres, límites, metas y envío de avisos |
+| 5 | El viento del precio | Caídas, subidas, duración, reposo y privacidad |
+| 6 | Navegación y lectura | Entrada, tarjetas, intervalos y capítulos con teclado |
+| 7 | Sala y visitas | Invitación, caducidad, sincronía, mando y postales sin cifras |
+
+### Comprobaciones de integración del campamento 308
+
+| Caso | Qué se comprueba | Prueba en `tests/` |
+| --- | --- | --- |
+| Conexión lenta | Desde el primer saldo, el botón de meta conserva el aro, la tipografía y un alto mínimo de 48 px. | `catorce_agilidad.mjs` |
+| Pantalla baja | La torre deja espacio para la plaza, las casas y los vecinos. El globo cede si no cabe entre la marca y el tren. | `catorce_portada.mjs` y bloque 35 de `test_ui.mjs` |
+| Datos que llegan tarde | Si faltan traslados se espera para cotejar. Al volver la conexión se conserva la cifra introducida. El perfil y las pausas se aplican incluso durante la primera pintura. | `catorce_cartera.mjs` y `catorce_pausa.mjs` |
+| Días sin precio | La comparación usa días de calendario. Un cierre ausente interrumpe las líneas y sus áreas. Las compras conservan su fecha. | `catorce_intervalos.mjs` y `catorce_grafico.mjs` |
+| Televisión | El lienzo de los paseantes deja de dibujar tras el álbum y vuelve a moverse al salir. | `catorce_al_aire.mjs` |
+
+Para revisar los botones de las cuatro pestañas se puede ejecutar `SOLO=hoy PESTANAS=1 node tests/barrido_ui.mjs rapido`. Incluye cuatro tamaños, dos temas y la variante de letra muy grande con alto contraste. La prueba de `node tests/pulso_resumen.mjs` también gira la pantalla a 568 × 320 y cambia entre sats, BTC y dólares.
+
+La entrada mantiene las fuentes al cargar el resto del libro. El gráfico anual y las postales de los precios extremos se preparan al abrir Gráficos. El control de Lighthouse usa la mediana de tres pasadas con el libro anual de prueba y un mínimo de 70. Cada resultado corresponde al equipo y al código de esa ejecución.
+
+Las pruebas de la sala y las visitas se repiten con `node tests/catorce_sala.mjs`, `node tests/catorce_postal.mjs`, `node tests/catorce_ocaso_ui.mjs` y `node tests/visitas_valle.mjs`. Las pruebas de ilustración recorren un año bisiesto, el límite del 6 de enero y todas las vistas en dos anchos. En diez entradas y salidas locales de la sala, Chromium liberó las 30 escenas observadas tras recoger la memoria. El foco regresó al mando y el recuento de manejadores se mantuvo en 693 en esa sesión.
+
+Las pruebas usan datos ficticios. Queda para equipos físicos la comprobación del ahorro de batería en iOS, los mandos de TV, la lectura del QR con cámara y los lectores de pantalla.

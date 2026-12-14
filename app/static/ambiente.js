@@ -1,6 +1,6 @@
 // El paisaje de visitas es una página independiente. No importa estado.js ni consulta la API.
 import { corrimientoReloj, fechaEscrita, modoTele, textoReloj } from './lib.js';
-import { horaReloj, teleDuermeActiva } from './reloj-tv.js';
+import { horaReloj, luzCompartida, teleDuermeActiva } from './reloj-tv.js';
 import { dibujarMontana } from './montana.js';
 import { abrirLente } from './movimiento.js';
 import { instalarParallax } from './parallax.js';
@@ -14,6 +14,20 @@ const luces = [['Ahora', null], ['Alba', 5.8], ['Día', 11], ['Ocaso', 17.85], [
 const ambiente = sonidoValle();
 let franja = 0, reposo = false, despertarHasta = 0, clave = '', aviso = 0, inactivo = 0;
 let candado, solicitando = false, llovia = false;
+
+// El servidor ya informa de los segundos restantes al validar el pase.
+// La fase no depende ni del reloj local ni de la hora a la que se entró.
+const juntos=luces.length;
+let finOcaso=0;
+export function ajustarOcaso(fin) {
+  finOcaso=fin;
+  if(franja===juntos) actualizarOcaso();
+}
+function actualizarOcaso() {
+  if(!finOcaso||franja!==juntos||document.hidden||enPortada())return;
+  const h=raiz.dataset.efectos==='ninguno'?17.85:luzCompartida(Math.max(0,finOcaso-performance.now()));
+  if(Math.abs(cielo.hora()-h)>.001)cielo.fijarHora(h);
+}
 
 function pintar() {
   if (document.hidden || reposo || enPortada()) return;
@@ -44,6 +58,7 @@ function avisar(t) {
 
 function actualizar() {
   if (document.hidden || enPortada()) return;
+  actualizarOcaso();
   const ahoraMs = Date.now(), { h, m } = horaReloj(ahoraMs);
   const noche = !invitacion && modoTele({ hora: h + m / 60, ahoraMs, duerme: teleDuermeActiva(), despiertaHasta: despertarHasta }).modo === 'duerme';
   if (reposo !== noche) {
@@ -66,10 +81,10 @@ function actualizar() {
 }
 
 function iluminar(paso) {
-  franja = (franja + paso + luces.length) % luces.length;
-  const [etiqueta, hora] = luces[franja];
-  cielo.fijarHora(hora);
-  $('am-franja').textContent = etiqueta;
+  const total = luces.length + Number(Boolean(finOcaso));
+  franja = (franja + paso + total) % total;
+  if (franja !== juntos) cielo.fijarHora(luces[franja][1]);
+  $('am-franja').textContent = franja === juntos ? 'Juntos' : luces[franja][0];
   actualizar();
   ambiente.cambiar();
 }
@@ -156,11 +171,28 @@ new MutationObserver(pintar).observe(raiz, { attributeFilter: ['data-efectos', '
 // El aparato propio entra al cargar. En la visita remota la portada
 // controla cuándo se puede pintar y cuándo se corta el sonido y el reloj.
 let reloj;
-export function abrirPaisaje() {
+export function abrirPaisaje(fin = 0) {
   if (enPortada()) return;
+  if (invitacion) {
+    if (fin && !finOcaso) franja = juntos;
+    if (!fin && finOcaso) {
+      franja = 0;
+      cielo.fijarHora(null);
+    }
+    finOcaso = fin;
+    $('am-franja').textContent = franja === juntos ? 'Juntos' : luces[franja][0];
+  }
   actualizar();
   controles();
-  if (!reloj) reloj = setInterval(actualizar, 5000);
+  if (!reloj) {
+    // Se puede cambiar de luz en la misma visita. El reloj, la fauna y el
+    // pueblo mantienen su frecuencia habitual durante el atardecer.
+    let pulso=0;
+    reloj=fin ? setInterval(()=>{
+      if(++pulso%5) actualizarOcaso();
+      else actualizar();
+    },1000) : setInterval(actualizar,5000);
+  }
 }
 export function cerrarPaisaje() {
   document.querySelector('#d-lente[open]')?.close();

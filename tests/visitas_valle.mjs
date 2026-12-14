@@ -68,11 +68,50 @@ async function compartir(p,url,width) {
     await p.click('#pv-enviar');
     await p.waitForFunction(()=>window.compartidoPrueba===window.copiaPrueba);
   } else assert.equal(await p.isVisible('#pv-enviar'),false);
+  const qr=p.locator('#pv-qr');
+  assert.ok(await qr.isVisible(),'QR solo con un pase que acaba de crearse');
+  assert.equal(await p.locator('#pv-matriz canvas').count(),0);
+  await qr.press('Enter');
+  await p.waitForSelector('#pv-matriz canvas');
+  assert.equal(await qr.getAttribute('aria-expanded'),'true');
+  assert.ok(await p.evaluate(()=>{
+    const c=document.querySelector('#pv-matriz canvas');
+    const ancho=c.width, ctx=c.getContext('2d');
+    const modulo=ancho/45;
+    const oscuro=(x,y)=>ctx.getImageData(Math.floor((x+.5)*modulo),Math.floor((y+.5)*modulo),1,1).data[0]<64;
+    return c.width===c.height && c.clientWidth>=152 && !oscuro(3,7) && oscuro(4,7)
+      && !oscuro(5,7) && oscuro(7,7) && !document.querySelector('#pv-matriz img')
+      && !document.getElementById('dc-invitar').innerHTML.includes(window.copiaPrueba.split('#')[1]);
+  }),'lienzo local, margen de cuatro módulos y localizador');
+  if(width===320)await auditoria(p,'#d-cuenta');
+  await qr.press('Enter');
+  assert.equal(await qr.getAttribute('aria-expanded'),'false');
+  assert.equal(await p.locator('#pv-matriz canvas').count(),0);
+  if(width===390){
+    const tono=p.locator('#pv-ocaso');
+    assert.equal(await tono.getAttribute('aria-pressed'),'false');
+    await tono.click();
+    assert.ok(await p.isVisible('#pv-juntos'));
+    await p.click('#pv-copiar');
+    assert.ok(await p.evaluate(original=>window.copiaPrueba===original+'.ocaso',link),'el momento viaja solo en el fragmento');
+    await qr.click();
+    await p.waitForSelector('#pv-matriz canvas');
+    await tono.click();
+    assert.equal(await p.locator('#pv-matriz canvas').count(),0,'sin código obsoleto al cambiar de luz');
+    await p.click('#pv-copiar');
+    assert.ok(await p.evaluate(original=>window.copiaPrueba===original,link));
+  }
   if(width===320) await alternativas(p,link);
+  else {
+    await qr.click();
+    await p.waitForSelector('#pv-matriz canvas');
+  }
   await p.locator('#dc-volver').press('Enter');
   await p.waitForFunction(()=>document.activeElement.id==='dc-invitar-btn');
   await p.click('#dc-invitar-btn');
   await p.waitForSelector('#pv-anular');
+  assert.equal(await p.locator('#pv-matriz canvas').count(),0,'no se conserva el QR');
+  assert.equal(await p.isVisible('#pv-qr'),false);
   assert.equal(await p.isVisible('#pv-crear'),false);
   assert.equal(await p.isVisible('#pv-copiar'),false,'al salir del panel se borra la dirección');
   await p.click('#pv-anular');
