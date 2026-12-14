@@ -34,7 +34,22 @@ async function compartir(p,url,width) {
     await p.waitForSelector('#dc-invitar:not([hidden])');
     await p.waitForSelector('#dc-invitar:not([aria-busy=true])');
   };
+  // El enlace ya se puede enfocar mientras entra la hoja. Comprobar
+  // también su contraste en ese instante, sin depender de la carga del CI.
+  const hoja=p.locator('#d-cuenta');
+  if(width===390)await hoja.evaluate(d=>{d.style.animationPlayState='paused';});
   await abrir();
+  if(width===390){
+    await hoja.evaluate(d=>{
+      const entrada=d.getAnimations().find(a=>a.animationName==='dlg-entra');
+      if(entrada)entrada.currentTime=18;
+    });
+    await auditoria(p,'#d-cuenta');
+    await hoja.evaluate(async d=>{
+      d.style.removeProperty('animation-play-state');
+      await Promise.allSettled(d.getAnimations().map(a=>a.finished));
+    });
+  }
   await auditoria(p,'#d-cuenta');
   assert.ok(await p.isVisible('#pv-crear'));
   await p.locator('#pv-crear').press('Enter');

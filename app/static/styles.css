@@ -1880,7 +1880,11 @@ html[data-efectos="ninguno"] .aviso::after { display: none; }
 html[data-efectos="todos"] dialog[open], html[data-efectos="esenciales"] dialog[open] { animation: dlg-entra 0.24s cubic-bezier(0.2, 0.9, 0.2, 1); }
 html[data-efectos="todos"] dialog[open]::backdrop, html[data-efectos="esenciales"] dialog[open]::backdrop { animation: dlg-fondo 0.24s ease-out; }
 /* Se mantiene el tamaño de los controles desde el primer fotograma. */
-@keyframes dlg-entra { from { opacity: 0; transform: translateY(14px); } }
+/* La cuenta admite atajos de teclado desde su primer cuadro. Mantener
+   el contraste de los mandos también sobre un cielo claro. El fondo
+   sigue oscureciéndose y la hoja conserva su recorrido completo. */
+#d-cuenta { --opacidad-inicial: .96; }
+@keyframes dlg-entra { from { opacity: var(--opacidad-inicial, 0); transform: translateY(14px); } }
 @keyframes dlg-fondo { from { opacity: 0; } }
 
 /* Transiciones nativas (View Transitions): el gráfico que cambia de vista y el cuerpo de «Tu cuenta» se funden y se acomodan. */
