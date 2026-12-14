@@ -2,7 +2,7 @@ import { archivo, sierraDelMes } from './arte-archivo.js';
 import { agruparPorMes, comisionesDeRed, cuentaDelMes, hoyISO, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, ultimoMovimiento, entero, etiquetasUsadas, tituloMes, fechasDeMes, fechaCorta, fechaLarga, filtrarMovimientos, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, usd, usd0, usdSigno } from './lib.js';
 import { avisar } from './avisar.js';
 import { cargarCompras } from './datos.js';
-import { pegado, pegarHtml } from './cifras.js';
+import { pegado } from './cifras.js';
 import { apacheta, piedrita } from './arte.js';
 import { copiarTexto } from './copiar.js';
 import { ico } from './iconos.js';
@@ -156,12 +156,13 @@ function cabeceraMes(g, enlaces, cota, abierto) {
   const dato = (nombre,n,clase) => `<div class="mes-${clase}"><dt>${nombre}</dt><dd>${suma(n)}</dd>
     <dd class="mes-peso" aria-hidden="true"><meter min="0" max="${tope}" value="${n}"></meter></dd></div>`;
   const extra = (nombre,n) => `<div><dt>${nombre}</dt><dd>${suma(n)}</dd></div>`;
-  const nombres = g.resumen.replace('venta','salida');
+  const nombres = g.resumen.replace('venta','salida').split(' · ')
+    .map((parte,i) => `<span class="nw">${i ? '· ' : ''}${esc(parte)}</span>`).join(' ');
   return `<li class="mes-cab">
     <details data-balance="${g.mes}"${abierto?' open':''}>
       <summary>
         ${sierraDelMes(g.mes)}
-        <h3>${g.etiqueta} <small><span class="mes-punto">· </span>${pegarHtml(nombres)}</small></h3>
+        <h3>${g.etiqueta} <small><span class="mes-punto">· </span>${nombres}</small></h3>
         <span class="mes-cota"><span>${rotulo}</span> <b>${balance}</b></span>
       </summary>
       <dl>

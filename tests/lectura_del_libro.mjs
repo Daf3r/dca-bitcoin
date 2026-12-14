@@ -189,6 +189,7 @@ async function movimientos(p,lector) {
   const primerMes=p.locator('#lista details[data-balance="2026-12"]');
   const titulo=primerMes.locator('summary');
   assert.match(await titulo.innerText(),/303,396 sats/);
+  assert.deepEqual(await titulo.locator('h3 small .nw').evaluateAll(a=>a.map(e=>e.getClientRects().length)),[1,1,1]);
   await titulo.press('Enter');
   assert.match(await primerMes.innerText(),/304,000 sats/);
   assert.match(await primerMes.innerText(),/604 sats/);

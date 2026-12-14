@@ -103,7 +103,6 @@ const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
   eq(L69.cuentaDelMes(lista.filter(x=>x.tipo==='compra'),enlaces).cambio,150000,'244 · la suma respeta filtros');
 }
 
-// 246 · Fin de la lectura
 // 134 · Cierres inclusivos en orden inverso, con importes repetidos, una
 // venta mayor que el acumulado de un mes y dos compras en el mismo día.
 {

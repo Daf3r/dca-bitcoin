@@ -10472,7 +10472,8 @@ html[data-contraste="alto"] :is(#t-anuario,#t-ruta,#t-recibo) { border-color: cu
 }
 #l-periodo:focus-within { outline: 2px solid var(--naranja-txt); outline-offset: 1px; }
 #l-mes { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 1; font-size: 1rem; }
-#l-ctl { margin-bottom: 6px; }
+#l-ctl { margin-bottom: 5px; }
+#l-ctl .l-fila { margin-top:0; }
 #l-buscar { border-radius: 15px; }
 #l-filtros { border-radius: 15px; }
 #l-ctl[data-filtros="1"] #l-filtros { background-color: var(--s2); border-color: var(--naranja-txt); }
@@ -10518,16 +10519,19 @@ html[data-contraste="alto"] :is(#t-anuario,#t-ruta,#t-recibo) { border-color: cu
   .f-mide { display:inline; margin-right:5px; font-size:.8rem; }
 }
 @container movimientos (max-width:42rem) {
-  #lista .mes-cab summary { padding-right:88px; display:grid; justify-content:start; row-gap:5px; }
-  #lista .mes-cab h3 small { display:block; margin-top:3px; }
-  #lista .mes-punto { position:absolute; width:1px; clip-path:inset(50%); }
-  #lista .mes-sierra { width:86px; }
+  #lista .mes-cab summary { padding:7px 76px 7px 25px; display:grid; justify-content:start; row-gap:2px; min-height:60px; }
+  #lista .mes-cab h3 small { line-height:1.2; }
+  #lista .mes-cab h3 small:has(.nw + .nw) { display:block; margin-top:3px; }
+  #lista .mes-cab h3 small:has(.nw + .nw) .mes-punto { position:absolute; width:1px; height:1px; clip-path:inset(50%); }
+  #lista .mes-sierra { width:74px; }
 }
 @container movimientos (max-width:20rem) {
   #lista .mes-cab summary { padding-right:6px; padding-left:21px; }
-  #lista .mes-cab h3 { font-size:1rem; margin-right:55px; }
-  #lista .mes-cab h3 small { margin-right:-55px; }
-  #lista .mes-sierra { width:55px; bottom:auto; top:.8rem; }
+  #lista .mes-cab h3 { font-size:1rem; margin-right:46px; }
+  #lista .mes-cab h3 small { display:block; margin-right:-46px; }
+  #lista .mes-cab:not(:has(details[open])) h3 small,
+  #lista .mes-punto { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  #lista .mes-sierra { width:46px; bottom:auto; top:.25rem; }
   #lista .mes-cab dl { margin-left:20px; padding:12px; }
   #lista .fila { grid-template-columns:var(--f-fecha) minmax(0,1fr); grid-template-areas:"f s" "f d" "f v"; gap:3px 8px; }
   #lista .f-cambio { text-align:left; }
