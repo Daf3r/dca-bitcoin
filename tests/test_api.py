@@ -771,7 +771,7 @@ with sqlite3.connect(":memory:") as copia, server.connect() as original:
     copia.execute("DROP TABLE consultas_envio")
     copia.execute("DELETE FROM esquema WHERE version >= 25")
     copia.commit()
-    check(server.migrar(copia) == [25, 26], "migran solo la consulta y el recibo de retiro desde la versión 24")
+    check(server.migrar(copia) == [25, 26, 27], "desde la versión 24 migran consulta, recibo de retiro y pases del valle")
     check(server.migrar(copia) == [], "las migraciones de recibos son idempotentes")
     check(not copia.execute("SELECT * FROM consultas_envio").fetchall() and not copia.execute("SELECT * FROM recibos_retiro").fetchall(),
           "la actualización no fabrica recibos para envíos anteriores")

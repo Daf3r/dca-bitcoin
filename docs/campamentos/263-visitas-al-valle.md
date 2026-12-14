@@ -25,3 +25,11 @@ Una persona quiere enviar el valle a otro teléfono sin dar acceso al libro. En 
 ## Itinerario de pruebas
 
 264 cubre servidor, caducidad, acceso y concurrencia. 265 incorpora el control de la invitación en Tu cuenta. 266 lleva al visitante al valle desde otro navegador. 267 recorre el flujo con dispositivos de prueba separados, revisión de red, accesibilidad, revocación y pruebas del modo ambiental de siempre.
+
+## 264 · La llave del paisaje
+
+La migración 27 añade `pases_valle`, con una fila por administrador. El alta utiliza una operación atómica de SQLite. Si ya hay un enlace vigente, el segundo intento recibe 409 y la primera invitación sigue en vigor. La referencia que se usa para administrar es distinta de la clave. El servidor devuelve la clave solo al crearla. Conserva la huella SHA-256 de 32 bytes aleatorios con un prefijo exclusivo del paisaje, la referencia, la cuenta de origen y las fechas de creación y vencimiento.
+
+La comprobación recibe la clave solo en la cabecera `X-Visita` y entrega los segundos restantes. Se ignoran las cookies en esa ruta y se conserva la política de no almacenar la respuesta. Anular, desactivar o cambiar la clave de la cuenta invalida la invitación. Volver a activar una cuenta no recupera el pase anterior. La auditoría indica la creación y la anulación, sin revelar ni la huella ni la clave.
+
+Prueba reproducible con `python tests/test_visitas_valle.py`. Incluye dos altas simultáneas, dos personas administradoras, un lector, un navegador sin sesión, una clave caducada, la renovación, la migración desde la versión 26 y el intento de usar el pase como acceso al libro.
