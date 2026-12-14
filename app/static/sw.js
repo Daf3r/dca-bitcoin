@@ -28,7 +28,7 @@ async function notificar(d) {
     body: typeof d.cuerpo === 'string' ? d.cuerpo : '',
     tag: typeof d.etiqueta === 'string' ? d.etiqueta : undefined, // la misma etiqueta reemplaza el aviso anterior
     icon: '/icon-192.png',
-    badge: '/icon-192.png',
+    badge: '/icon-insignia.png',
     data: { url: '/' },
     // El recordatorio trae «Anotar compra» (Android y computadora; iPhone no muestra botones en las notificaciones).
     actions: Array.isArray(d.acciones) && d.acciones.includes('anotar') ? [{ action: 'anotar', title: 'Anotar compra' }] : [],

@@ -42,3 +42,11 @@ Un pequeño cayuco marca la entrada al mes. La cabecera muestra el cambio neto e
 - Una comisión se distingue por el identificador de gasto de un traslado vigente entre wallets. El importe del traslado no cambia el saldo, su comisión cuenta una vez como salida. No se infieren vínculos a partir de la nota o el precio. Una comisión de retiro anotada aparte continúa siendo una salida independiente.
 - Se puede ir del traslado al comprobante del gasto y volver en el mismo diálogo. Al cerrar se vuelve a la primera fila. La lectura no habilita ni edición ni anulación.
 - En un libro de prueba coinciden dos salidas con la misma fecha, anotación e importe. Solo una lleva al traslado. Se prueba además que el saldo del mes no se acorta al paginar, que el subtotal sigue al buscador, que las notas se tratan como texto y que actualizar la cotización conserva el desglose abierto y el foco.
+
+## 245 · La brújula de la bufanda
+
+- Dos dibujos con la misma silueta. El de la pestaña se reconoce a 16 px y conserva las ocho fases de la luna. La cumbre y la bufanda doradas vuelven al color habitual al ocultar el saldo.
+- El dibujo instalado lleva un amanecer en el bosque, el pañuelo de la ruta y una brújula. El recorte adaptable de Android y el icono de iOS son opacos hasta las esquinas. Las notificaciones tienen su propia silueta monocroma, sin datos del libro.
+- Anotar, Historia y La red llevan lápiz, libro y nodos. Se conservan las rutas de inicio y de los atajos.
+- La fuente de los 17 SVG y ocho PNG está en `scripts/generar-favicons.mjs`. Para regenerar desde la raíz se usa `node scripts/generar-favicons.mjs` con las dependencias y Chromium de las pruebas. Ninguna generación se ejecuta al abrir la aplicación.
+- `node tests/iconos_del_valle.mjs` pide los PNG al servidor sin iniciar sesión y comprueba tipo, píxeles, dimensiones, transparencia, la zona segura circular al 80 % del ancho y las variantes de la luna con ambos temas. La actualización de un icono ya instalado depende del sistema y su caché.
