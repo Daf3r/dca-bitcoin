@@ -51,3 +51,25 @@ Solo al pulsar **Entrar al valle** se vuelve a comprobar la vigencia y se import
 En primer plano se consulta la vigencia del pase cada 40 segundos mientras se recorre el valle. Una petición sin respuesta se corta a los 8 segundos. Hay además un temporizador de caducidad según los segundos del servidor. Una interrupción detiene el sonido, el reloj y el dibujo. Las pestañas en segundo plano vuelven a validar antes de enseñar la escena. **Salir** olvida la clave de esta pestaña. Para volver se abre el enlace de nuevo. No se vuelve al libro ni se carga un formulario de acceso.
 
 Si el aparato también recibía notificaciones de la aplicación, el servicio de avisos muestra solo el título genérico mientras se visita el valle. Tocar un aviso con la visita abierta vuelve a ella. Al cerrarla, el aviso genérico solo puede llevar a la portada neutra. Nunca se guarda el fragmento en los datos de una notificación.
+
+## 267 · Dos navegadores y un solo paisaje
+
+Con los permisos de administración se puede fijar **Invitar** desde el lápiz de los accesos rápidos. El acceso abre la postal y necesita confirmación para crear el enlace. Al entrar como lector en el mismo aparato el acceso desaparece. En el menú normal, **Pueblo y casa** y **Compartir el valle** aprovechan una fila compartida. En pantallas estrechas o con la letra ampliada se muestran en filas separadas.
+
+| Comprobación | Resultado local con datos ficticios |
+| --- | --- |
+| `python tests/test_api.py` | 1,795 comprobaciones. La página pública solo precarga los módulos de la postal. La pantalla ambiental y el libro mantienen sus permisos. |
+| `python tests/test_visitas_valle.py` | Migración desde la versión 26, una sola alta simultánea por cuenta, dos administradores, un lector, caducidad, cambios de clave y anulación. |
+| `node tests/visitas_valle.mjs` | Dos perfiles separados en 320, 390 y 1360 px. La visita no tiene cookies. Su única petición de API es la comprobación de vigencia. |
+| Interacción | Entrada, campamento, luz, reloj, desconexión, vuelta, salida, clave inválida y anulación. A 320 px se prueba letra muy grande con movimiento reducido. |
+| Menús y acceso | Pruebas con axe, teclado y botones de al menos 44 px. Los controles quedan dentro de la pantalla, con margen independiente para el paralaje. El menú de 390 px conserva sus 1328 px de altura con la invitación. |
+| Modo ambiental de siempre | 37 comprobaciones del bloque 87. Al abrir `/ambiente` sin sesión se vuelve a la entrada. Los menús del bloque 62 pasan sus 22 comprobaciones. |
+
+### Volver a medir la anulación
+
+1. Con el servidor de pruebas en el escenario `portafolio`, crea un pase desde un navegador de administración y ábrelo en otro perfil sin sesión.
+2. En el segundo, pulsa **Entrar al valle**, toca el sonido y deja esa pestaña en primer plano.
+3. En el primero, anula el enlace. Comprueba de inmediato que el mismo enlace en otro navegador ya no da entrada.
+4. En la visita abierta, mide el tiempo hasta que se apaga el sonido y aparece «Esta visita terminó». Sin recargar, forzar un cambio de visibilidad ni adelantar el reloj.
+
+En Chromium en Linux a 390 × 844 se midieron 39.2 segundos desde la anulación. La consulta de vigencia se repitió 40.009 segundos después de la anterior. El tiempo depende de cuándo se anula durante el intervalo y de la conexión. Esta prueba local deja pendientes el menú de compartir nativo y el comportamiento al bloquear un iPhone o Android físicos.

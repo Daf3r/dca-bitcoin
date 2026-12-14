@@ -9829,6 +9829,19 @@ html[data-discreto] body > :not(#d-privado), html[data-discreto] body > :not(#d-
 .pv-paisaje { display:block; width:100%; height:auto; overflow:hidden; }
 html[data-cielo=noche] .pv-paisaje { --pv-cenit:#101839; --pv-luz:#769baf; }
 html:is([data-cielo=atardecer],[data-cielo=amanecer]) .pv-paisaje { --pv-cenit:#a06887; --pv-luz:#ffc37c; }
+/* En la misma fila, el pueblo propio y la invitación al paisaje.
+   Con letra ampliada cada uno vuelve a disponer de todo el ancho. */
+@media (min-width:370px) {
+  html:not([data-letra]) #dc-sec-libro:has(#dc-invitar-btn:not([hidden])) {
+    grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);
+    & > :not(#dc-pueblo,#dc-invitar-btn) { grid-column:1 / -1; }
+    & :is(#dc-pueblo,#dc-invitar-btn) { font-size:.925rem; gap:7px; padding-inline:10px; }
+    & #dc-invitar-btn { border-left:1px solid var(--s3); color:var(--naranja-txt); }
+    @media (max-width:389px) {
+      & :is(#dc-pueblo,#dc-invitar-btn) { gap:5px; padding-inline:7px; }
+    }
+  }
+}
 #dc-invitar h2 { text-wrap:balance; }
 #pv-postal { margin:14px auto; border-radius:18px; overflow:hidden; }
 #dc-invitar p { color:var(--txt2); line-height:1.45; font-size:.96rem; text-wrap:pretty; margin:12px 0; }

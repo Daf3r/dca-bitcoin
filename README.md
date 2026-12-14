@@ -201,6 +201,19 @@ Cada compra puede llevar su **TXID** (64 caracteres hexadecimales, o pega el enl
 ## Ventas y gastos
 Además de compras, puedes registrar **ventas o gastos** (un gasto cuenta como venta): en la hoja de anotar, elige «Venta o gasto», escribe los sats que salieron y, si quieres, una nota («gasté en renta»). Los dólares se estiman con el precio de ese momento (o los escribes exactos en «Más detalles»). El saldo nunca puede quedar negativo: el servidor rechaza una venta de más sats de los que tenías a esa fecha, y también anular o editar una compra si eso dejara sin sats a una venta posterior. La cuenta usa el **costo promedio ponderado**: al vender, el costo de lo que te queda baja en proporción y la ganancia realizada es lo recibido menos ese costo (sin impuestos). La tarjeta «Ganancia» muestra la realizada, la no realizada, el total y el invertido neto. El CSV exporta `tipo` y `nota`; un CSV viejo sin esas columnas se sigue importando como compras. Todos, también los lectores, ven las ventas.
 
+## Compartir solo el paisaje
+
+Para enseñar el valle en el aparato donde ya entraste, abre **Tu cuenta → Este dispositivo → Más ajustes de este aparato → Modo ambiental**. En la pantalla de la tele aparece como **Modo visitas**. La ruta `/ambiente` requiere sesión.
+
+Para invitar a alguien desde otro teléfono, usa una cuenta administradora.
+
+1. Abre **Tu cuenta → El libro → Compartir el valle**.
+2. Pulsa **Crear enlace de 24 h**. Cópialo o compártelo antes de salir del panel.
+3. La persona abre el mensaje y pulsa **Entrar al valle**. Para volver a entrar después de cerrar o recargar, debe abrir el enlace original.
+4. Puedes elegir **Anular enlace** desde el mismo menú en cualquier momento. Impide nuevas entradas y cierra las visitas en primer plano en menos de un minuto. Si perdiste el enlace, anúlalo para poder crear otro.
+
+La invitación permite ver un paisaje animado común con reloj, fiestas y juegos sin iniciar sesión. Sin nombres, cifras, progreso personal ni acceso a saldos o movimientos. Una cuenta de lector y un enlace de hoja de cálculo sí permiten consultar cifras. Quien recibe una invitación al paisaje puede reenviarla mientras esté vigente. Evita publicar el enlace o incluirlo en capturas. El [recorrido de la invitación](docs/campamentos/263-visitas-al-valle.md) describe el alcance y las pruebas.
+
 ## Metas intermedias
 Además de los campamentos grandes de la montaña (100k, 1M, 10M, 1 BTC), la tarjeta «Próxima etapa» y la tarjeta «Siguiente paso» usan etapas intermedias, más juntas desde el campamento 21: 100k, después cada 250k hasta 2.5M, cada 500k hasta 5M, cada 1M hasta 10M, y así ×10 (cada 2.5M hasta 25M…). Las «de siempre» (250k, 500k, 2.5M, 5M…) llevan sello de lacre y la celebración completa; las demás se celebran en ligero. Al guardar una compra, el aviso dice cuánto avanzaste hacia la siguiente etapa («+32,500 sats · 69 % del camino a 250k»). La misma escalera está en `app/static/lib.js` y en `app/ritmo.py` (avisos), y `tests/test_api.py` comprueba que coinciden.
 

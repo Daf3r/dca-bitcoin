@@ -1,5 +1,7 @@
 # Campamento 87 · Sonidos y visitas al valle
 
+Para enviar el paisaje a otro teléfono sin dar acceso al libro, consulta [Compartir el valle](263-visitas-al-valle.md). El modo ambiental que se explica aquí funciona en la pantalla donde ya has iniciado sesión.
+
 ## Una tarde en la sala
 
 Desde «Tu cuenta», abrir «Más ajustes de este aparato» y elegir «Modo ambiental». Se puede fijar como acceso rápido con el nombre «Paisaje». En modo TV, el botón «Modo visitas» aparece al tocar la pantalla o usar el mando. La dirección es `/ambiente` y requiere una sesión de la app.
