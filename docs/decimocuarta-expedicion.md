@@ -182,8 +182,20 @@ En «Compartir el valle» se genera un pase de 24 horas. El QR se dibuja en el a
 | 6 | Navegación y lectura | Entrada, tarjetas, intervalos y capítulos con teclado |
 | 7 | Sala y visitas | Invitación, caducidad, sincronía, mando y postales sin cifras |
 
-En la sexta entrega se separaron las fuentes de la hoja que se sustituye al terminar la entrada. Con el libro anual de prueba, la mediana de rendimiento de Lighthouse de esa rama fue 79 en GitHub (84, 77 y 79). El límite sigue en 70. Es una medición de esa ejecución. Las actualizaciones de precio conservan la cabecera, y el gráfico anual y las postales de extremos se preparan al abrir Gráficos.
+### Comprobaciones de integración del campamento 308
 
-Para repetir la comprobación del cierre se pueden ejecutar `node tests/catorce_sala.mjs`, `node tests/catorce_postal.mjs`, `node tests/catorce_ocaso_ui.mjs` y `node tests/visitas_valle.mjs`. Las pruebas de ilustración recorren un año bisiesto, el límite del 6 de enero y todas las vistas en dos anchos. En una comprobación local de diez entradas y salidas de la sala, Chromium liberó las 30 escenas observadas tras recoger la memoria. El foco regresó al mando y el recuento de manejadores se mantuvo en 693. El recuento es una referencia de esa sesión, no un umbral para otros equipos.
+| Caso | Qué se comprueba | Prueba en `tests/` |
+| --- | --- | --- |
+| Conexión lenta | Desde el primer saldo, el botón de meta conserva el aro, la tipografía y un alto mínimo de 48 px. | `catorce_agilidad.mjs` |
+| Pantalla baja | La torre deja espacio para la plaza, las casas y los vecinos. El globo cede si no cabe entre la marca y el tren. | `catorce_portada.mjs` y bloque 35 de `test_ui.mjs` |
+| Datos que llegan tarde | Si faltan traslados se espera para cotejar. Al volver la conexión se conserva la cifra introducida. El perfil y las pausas se aplican incluso durante la primera pintura. | `catorce_cartera.mjs` y `catorce_pausa.mjs` |
+| Días sin precio | La comparación usa días de calendario. Un cierre ausente interrumpe las líneas y sus áreas. Las compras conservan su fecha. | `catorce_intervalos.mjs` y `catorce_grafico.mjs` |
+| Televisión | El lienzo de los paseantes deja de dibujar tras el álbum y vuelve a moverse al salir. | `catorce_al_aire.mjs` |
 
-Las pruebas usan datos ficticios. Las mediciones en Chromium no sustituyen las de un iPhone físico, una tele o un lector de pantalla real. Cada entrega indica qué se ensayó y qué límites quedan.
+Para revisar los botones de las cuatro pestañas se puede ejecutar `SOLO=hoy PESTANAS=1 node tests/barrido_ui.mjs rapido`. Incluye cuatro tamaños, dos temas y la variante de letra muy grande con alto contraste. La prueba de `node tests/pulso_resumen.mjs` también gira la pantalla a 568 × 320 y cambia entre sats, BTC y dólares.
+
+La entrada mantiene las fuentes al cargar el resto del libro. El gráfico anual y las postales de los precios extremos se preparan al abrir Gráficos. El control de Lighthouse usa la mediana de tres pasadas con el libro anual de prueba y un mínimo de 70. Cada resultado corresponde al equipo y al código de esa ejecución.
+
+Las pruebas de la sala y las visitas se repiten con `node tests/catorce_sala.mjs`, `node tests/catorce_postal.mjs`, `node tests/catorce_ocaso_ui.mjs` y `node tests/visitas_valle.mjs`. Las pruebas de ilustración recorren un año bisiesto, el límite del 6 de enero y todas las vistas en dos anchos. En diez entradas y salidas locales de la sala, Chromium liberó las 30 escenas observadas tras recoger la memoria. El foco regresó al mando y el recuento de manejadores se mantuvo en 693 en esa sesión.
+
+Las pruebas usan datos ficticios. Queda para equipos físicos la comprobación del ahorro de batería en iOS, los mandos de TV, la lectura del QR con cámara y los lectores de pantalla.
