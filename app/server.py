@@ -1497,6 +1497,14 @@ def pantalla_login() -> Any:
     return _servir_versionado("login.html", "text/html", _REF_HTML, "no-store")
 
 
+@app.get("/visita")
+def visita_valle() -> Any:
+    """Portada del paisaje sin sesión. La dirección solicitada nunca necesita la clave."""
+    resp = _servir_versionado("visita.html", "text/html", _REF_HTML, "no-store")
+    resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return resp
+
+
 @app.get("/ambiente")
 def pantalla_ambiente() -> Response:
     """Paisaje para visitas. No carga el libro, incluso al recargar o durante el descanso."""

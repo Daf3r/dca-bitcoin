@@ -35,6 +35,20 @@ def ver(c, pase):
 
 
 a, b, lector, invitado = cliente("Mora"), cliente("Sol"), cliente("Rio"), cliente()
+for navegador in (invitado, a, lector):
+    pagina = navegador.get("/visita")
+    assert pagina.status_code == 200
+    assert pagina.headers["Cache-Control"] == "no-store"
+    assert "noindex" in pagina.headers["X-Robots-Tag"]
+    assert pagina.headers["Referrer-Policy"] == "no-referrer"
+    assert pagina.headers["X-Frame-Options"] == "DENY"
+    assert "Set-Cookie" not in pagina.headers
+    assert 'src="/visita.js?v=' in pagina.text and 'id="vv-escena" hidden' in pagina.text
+    for privado in ('href="/"', 'src="/app.js', 'href="/estado.js', '/api/login', '/api/compras', 'id="s-saldo"'):
+        assert privado not in pagina.text
+assert invitado.head("/visita").status_code == 200
+assert invitado.post("/visita").status_code != 200
+
 for metodo in ["get", "post", "delete"]:
     ruta = administrar + ("/anterior" if metodo == "delete" else "")
     assert getattr(invitado, metodo)(ruta).status_code == 401

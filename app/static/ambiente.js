@@ -8,13 +8,14 @@ import { sonidoValle } from './sonidos-valle.js';
 
 const $ = (id) => document.getElementById(id);
 const raiz = document.documentElement, cielo = window.libroCielo, host = $('montana');
+const invitacion = $('vv-escena'), enPortada = () => Boolean(invitacion?.hidden);
 const luces = [['Ahora', null], ['Alba', 5.8], ['Día', 11], ['Ocaso', 17.85], ['Noche', 20.5]];
 const ambiente = sonidoValle();
 let franja = 0, reposo = false, despertarHasta = 0, clave = '', aviso = 0, inactivo = 0;
 let candado, solicitando = false, llovia = false;
 
 function pintar() {
-  if (document.hidden || reposo) return;
+  if (document.hidden || reposo || enPortada()) return;
   const w = host.clientWidth, h = host.clientHeight;
   const firma = [w, h, cielo.dia(), franja, raiz.dataset.cielo, raiz.dataset.efectos].join('-');
   if (!w || !h) return;
@@ -41,9 +42,9 @@ function avisar(t) {
 }
 
 function actualizar() {
-  if (document.hidden) return;
+  if (document.hidden || enPortada()) return;
   const ahoraMs = Date.now(), { h, m } = horaReloj(ahoraMs);
-  const noche = modoTele({ hora: h + m / 60, ahoraMs, duerme: teleDuermeActiva(), despiertaHasta: despertarHasta }).modo === 'duerme';
+  const noche = !invitacion && modoTele({ hora: h + m / 60, ahoraMs, duerme: teleDuermeActiva(), despiertaHasta: despertarHasta }).modo === 'duerme';
   if (reposo !== noche) {
     reposo = noche;
     raiz.toggleAttribute('data-reposo', noche);
@@ -78,6 +79,7 @@ function silenciar() {
 }
 
 function controles() {
+  if (enPortada()) return;
   raiz.removeAttribute('data-sin-mando');
   clearTimeout(inactivo);
   inactivo = setTimeout(() => raiz.toggleAttribute('data-sin-mando', true), 4900);
@@ -92,7 +94,7 @@ function despertar() {
 }
 
 async function mantenerPantalla() {
-  if (solicitando || candado && !candado.released || document.hidden) return;
+  if (invitacion || solicitando || candado && !candado.released || document.hidden) return;
   solicitando = true;
   try {
     candado = await navigator.wakeLock?.request('screen');
@@ -110,7 +112,7 @@ $('am-sonido').addEventListener('click', async () => {
   if (ambiente.activo()) { silenciar(); avisar('Valle en silencio'); return; }
   try {
     await ambiente.empezar();
-    if (!ambiente.activo() || document.hidden || reposo) { silenciar(); return; }
+    if (!ambiente.activo() || document.hidden || reposo || enPortada()) { silenciar(); return; }
     $('am-sonido').setAttribute('aria-pressed', 'true');
     avisar('Sonidos del valle activados');
   } catch { silenciar(); avisar('El sonido no está disponible'); }
@@ -123,7 +125,7 @@ $('am-pantalla').addEventListener('click', async () => {
 });
 document.addEventListener('fullscreenchange', () => $('am-pantalla').setAttribute('aria-pressed', String(Boolean(document.fullscreenElement))));
 document.addEventListener('keydown', (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+  if (enPortada() || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
   despertar();
   if (e.key === 'Escape') $('am-salir').click();
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -146,7 +148,23 @@ window.addEventListener('pageshow', () => { actualizar(); mantenerPantalla(); })
 window.addEventListener('libro:dia', () => queueMicrotask(actualizar));
 new ResizeObserver(pintar).observe(host);
 new MutationObserver(pintar).observe(raiz, { attributeFilter: ['data-efectos', 'data-cielo', 'data-fase-lluvia'] });
-actualizar();
+// El aparato propio entra al cargar. En la visita remota la portada
+// controla cuándo se puede pintar y cuándo se corta el sonido y el reloj.
+let reloj;
+export function abrirPaisaje() {
+  if (enPortada()) return;
+  actualizar();
+  controles();
+  if (!reloj) reloj = setInterval(actualizar, 5000);
+}
+export function cerrarPaisaje() {
+  suspender();
+  clearTimeout(aviso);
+  clearTimeout(inactivo);
+  clearInterval(reloj);
+  reloj = undefined;
+  $('am-aviso').textContent = '';
+  raiz.removeAttribute('data-sin-mando');
+}
+abrirPaisaje();
 instalarParallax();
-controles();
-setInterval(actualizar, 5000);

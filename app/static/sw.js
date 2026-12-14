@@ -13,10 +13,11 @@ async function notificar(d) {
   // El navegador exige una notificación visible por cada push. Con visitas,
   // hasta un recordatorio se reduce al nombre de la app, sin acciones ni detalle.
   const ventanas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const invitado = ventanas.some((v) => new URL(v.url).pathname === '/visita');
   const ambiente = ventanas.some((v) => new URL(v.url).pathname === '/ambiente');
-  if (ambiente || ventanas.some((v) => new URL(v.url).hash === '#discreto')) {
+  if (invitado || ambiente || ventanas.some((v) => new URL(v.url).hash === '#discreto')) {
     await self.registration.showNotification('Libro DCA', {
-      tag: 'visitas', icon: '/icon-192.png', silent: true, data: { url: ambiente ? '/ambiente' : '/#discreto' },
+      tag: 'visitas', icon: '/icon-192.png', silent: true, data: { url: invitado ? '/visita' : ambiente ? '/ambiente' : '/#discreto' },
     });
     return;
   }
@@ -40,6 +41,9 @@ self.addEventListener('notificationclick', (e) => {
   const anotar = e.action === 'anotar';
   e.waitUntil((async () => {
     const abiertas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const invitado = abiertas.find((c) => new URL(c.url).pathname === '/visita');
+    if (invitado) return invitado.focus();
+    if (e.notification.data?.url === '/visita') return self.clients.openWindow('/visita');
     const visitas = abiertas.find((c) => new URL(c.url).pathname === '/ambiente');
     if (visitas) return visitas.focus();
     if (e.notification.data?.url === '/ambiente') return self.clients.openWindow('/ambiente');

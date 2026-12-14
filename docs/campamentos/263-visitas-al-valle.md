@@ -41,3 +41,13 @@ En **Tu cuenta → El libro → Compartir el valle**, la persona administradora 
 Al volver al menú, cerrar el diálogo o dejar la página se borra la dirección del panel. El servidor conserva el estado para poder anular. Al volver desde otra aplicación se comprueba si alguien ya lo anuló. Tras perder la respuesta de una creación, «Comprobar el enlace» consulta el estado sin intentar crear otro. La anulación requiere confirmación y se refiere únicamente a la invitación que se estaba viendo.
 
 `node tests/visitas_valle.mjs` comprueba los controles a 320 px con letra muy grande, a 390 px y en escritorio. Cubre teclado, axe, copia automática y manual, compartir simulado, lector, cambios en otra pestaña, anulación y respuesta perdida. Todos los datos son ficticios. Nunca se envía un mensaje real.
+
+## 266 · La llegada al valle
+
+El enlace abre `/visita`. La portada recibe la clave después de `#` y retira el fragmento de la barra con `replaceState`. No se lee el rol guardado ni se crea una cookie. El navegador solicita la vigencia sin credenciales, caché, redirecciones ni referente. Para recargar hay que volver al enlace original. La clave puede existir fuera de la aplicación donde se haya pegado o en el historial del dispositivo. Conviene tratarla como una invitación reenviable.
+
+Solo al pulsar **Entrar al valle** se vuelve a comprobar la vigencia y se importa el módulo de la montaña. El paisaje usa la misma escena independiente que el modo ambiental. Tiene estaciones, lluvia, Navidad, la hora de El Salvador, cambio de luz, reloj, juegos, pantalla completa y sonido opcional. El invitado no activa el bloqueo de pantalla encendida ni la programación nocturna de la tele. En el propio aparato se mantienen las dos funciones originales.
+
+En primer plano se consulta la vigencia del pase cada 40 segundos mientras se recorre el valle. Una petición sin respuesta se corta a los 8 segundos. Hay además un temporizador de caducidad según los segundos del servidor. Una interrupción detiene el sonido, el reloj y el dibujo. Las pestañas en segundo plano vuelven a validar antes de enseñar la escena. **Salir** olvida la clave de esta pestaña. Para volver se abre el enlace de nuevo. No se vuelve al libro ni se carga un formulario de acceso.
+
+Si el aparato también recibía notificaciones de la aplicación, el servicio de avisos muestra solo el título genérico mientras se visita el valle. Tocar un aviso con la visita abierta vuelve a ella. Al cerrarla, el aviso genérico solo puede llevar a la portada neutra. Nunca se guarda el fragmento en los datos de una notificación.
