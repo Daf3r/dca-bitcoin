@@ -24,7 +24,14 @@ try {
   await p.evaluate(()=>{
     const op=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'offsetParent');
     const lecturas=[];
+    const ancho=Object.getOwnPropertyDescriptor(Element.prototype,'clientWidth');
+    Object.defineProperty(Element.prototype,'clientWidth',{...ancho,get(){
+      if(['v-lienzo','lienzo','s-lienzo','c-lienzo'].includes(this.id)&&new Error().stack.includes('/mercado.js'))
+        lecturas.push(this.id);
+      return ancho.get.call(this);
+    }});
     window.medidas=()=>{
+      Object.defineProperty(Element.prototype,'clientWidth',ancho);
       Object.defineProperty(HTMLElement.prototype,'offsetParent',op);
       return lecturas;
     };
@@ -33,6 +40,30 @@ try {
         lecturas.push(this.id);
       return op.get.call(this);
     }});
+    // Tras medir la campana y el cayuco queda resuelta la calle. Leer el
+    // lugar de la parada en el mismo lote evita recalcular la escena.
+    const bbox=SVGGraphicsElement.prototype.getBBox, rect=Element.prototype.getBoundingClientRect;
+    const escrituras=new MutationObserver(()=>{});
+    let esperando=false, entre=null;
+    SVGGraphicsElement.prototype.getBBox=function(...args){
+      const bb=bbox.apply(this,args);
+      if(this.closest('#m-v-pie')&&new Error().stack.includes('medirPueblo')){
+        esperando=true;
+        escrituras.observe(document.querySelector('.escena'),{childList:true,subtree:true,attributes:true});
+        escrituras.takeRecords();
+      }
+      return bb;
+    };
+    Element.prototype.getBoundingClientRect=function(){
+      if(esperando&&this.id==='montana'&&new Error().stack.includes('ponerPoste')){
+        entre=escrituras.takeRecords().length;
+        escrituras.disconnect();
+        SVGGraphicsElement.prototype.getBBox=bbox;
+        Element.prototype.getBoundingClientRect=rect;
+      }
+      return rect.call(this);
+    };
+    window.entreMedidas=()=>entre;
     window.cabeceraTemprana=['#precio','#s-unidad','#s-valor .sd-gan [data-tono]','#s-valor .sd-v b','#toca-txt']
       .map(s=>[s,document.querySelector(s)?.firstChild]);
   });
@@ -44,6 +75,7 @@ try {
     .filter(([s,n])=>!n||n!==document.querySelector(s)?.firstChild).map(([s])=>s));
   assert.deepEqual(cambios,[],'se mantienen las cifras del primer fotograma al montar el libro');
   assert.deepEqual(await p.evaluate(()=>window.medidas()),[],'la entrada no mide el libro tras cada actualización');
+  assert.equal(await p.evaluate(()=>window.entreMedidas()),0,'la plaza y la parada comparten el cálculo de estilo');
   const tarjeta=await p.locator('#toca').evaluate(el=>{
     const quien=el.querySelector('strong');
     return {
