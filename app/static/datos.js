@@ -5,7 +5,8 @@ import { actualizarGraficos } from './mercado.js';
 import { pintar, pintarEntrada, pintarLinea, pintarPrecio } from './pintar.js';
 import { entradaTarjetas } from './entrada.js';
 import { pintarCaida } from './reportes.js';
-import { enTV, fiestaTV, teleEnSilencio } from './tv.js';
+import { actualizarRuta } from './ruta.js';
+import { enTV, fiestaTV, pintarTV, teleEnSilencio } from './tv.js';
 import { actualizarFirmas, ponerAnimo } from './montana.js';
 import { animoDelValle, hoyISO } from './lib.js';
 import { revisarFiesta } from './celebracion.js';
@@ -42,15 +43,16 @@ export async function actualizarSuave({ regreso = false } = {}) {
     // (59) La fiesta de hoy (de un campamento, una etapa principal o el halving): si cambió, el farol se dibuja o se quita con la montaña.
     const otraFiesta = JSON.stringify(fiesta) !== JSON.stringify(S.fiesta);
     S.fiesta = fiesta;
-    // Piedritas, cumpleaños, firmas del libro de cumbre y el nombre de la montaña: se repinta lo que los enseña, sin redibujar la montaña.
-    if (JSON.stringify(piedritas) !== JSON.stringify(S.piedritas) || JSON.stringify(cumples) !== JSON.stringify(S.cumples) || JSON.stringify(firmas) !== JSON.stringify(S.firmas) || montana !== S.montana) {
+    // Actualizar juntos los adornos y los movimientos si llegan a la vez.
+    const adornos = JSON.stringify(piedritas) !== JSON.stringify(S.piedritas) || JSON.stringify(cumples) !== JSON.stringify(S.cumples) || JSON.stringify(firmas) !== JSON.stringify(S.firmas) || montana !== S.montana;
+    if (adornos) {
       S.piedritas = piedritas; S.cumples = cumples; S.firmas = firmas; S.montana = montana;
       actualizarFirmas(firmas);
-      pintar();
     }
     if (JSON.stringify(compras) === JSON.stringify(S.compras) && JSON.stringify(traslados) === JSON.stringify(S.traslados) && JSON.stringify(wallets) === JSON.stringify(S.wallets)
       && JSON.stringify(mensajes) === JSON.stringify(S.mensajes) && JSON.stringify(capsulas) === JSON.stringify(S.capsulas)) {
       if (otraFiesta) { pintar({ montana: true }); revisarFiesta(); }
+      else if (adornos) pintar();
       return;
     }
     // Una compra nueva con la tele a la vista (idea 5): se celebra entera, como al anotarla.
@@ -150,12 +152,25 @@ export async function cargarHistorico(intento = 0) {
   if (completo && S.histEstado === 'ok') { S.animoDia = hoyISO(); ponerAnimo(animoDelValle(S.historico)); }
 }
 
+let diaDelPrecio;
 export async function consultarPrecio() {
+  const hoy=hoyISO();
+  const mismoDia=diaDelPrecio===hoy;
+  diaDelPrecio=hoy;
+  let igual=false;
   try {
     const j = await leerPrecio();
+    igual=mismoDia && !S.errorPrecio && S.precio===j.precio && S.viejo===j.viejo;
     Object.assign(S, { precio: j.precio, precioTs: j.ts, fuente: j.fuente, viejo: j.viejo, errorPrecio: false });
   } catch {
+    igual=mismoDia && S.errorPrecio;
     S.errorPrecio = true;
   }
-  pintar();
+  // Una nueva muestra al mismo precio cambia la edad de la cotización
+  // y la gráfica de la TV. Mantener el foco y los nodos de las tarjetas.
+  if (igual && S.cargado && !S.errorCarga) {
+    pintarPrecio();
+    actualizarRuta();
+    pintarTV();
+  } else pintar();
 }

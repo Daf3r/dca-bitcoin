@@ -1,3 +1,4 @@
+import { pintarToca } from './cadencia.js';
 import { pintarTitulo } from './privacidad.js';
 export { tituloConSaldo, fijarTituloConSaldo, pintarTitulo } from './privacidad.js';
 import { pintarSaldo, pintarMinicab, pintarPrecio, pintarTextos } from './saldo.js';
@@ -30,7 +31,7 @@ import { pintarMedallasResumen, refrescarHistoria } from './historia.js';
 import { pintarDiario } from './diario.js';
 import { pintarCapsulas } from './capsulas.js';
 import { colocarMedallas, historiaVisible, invitarAnotar } from './pestanas.js';
-import { pintarCaida, pintarComienzo, pintarEquilibrio, pintarReportes, pintarToca, pintarUbicacion } from './reportes.js';
+import { pintarCaida, pintarComienzo, pintarEquilibrio, pintarReportes, pintarUbicacion } from './reportes.js';
 
 // ---------------------------------------------------------------- pintar
 // En la primera carga, dejar que el navegador presente el saldo antes
@@ -55,7 +56,14 @@ export async function pintarEntrada() {
     if (!abriendo) return;
     await pintarMontana(true);
     await dejarPintar();
-    if (abriendo) pintarTarjetas();
+    if (abriendo) {
+      pintarResumen();
+      // La escena y las primeras tarjetas ya responden. Dar paso a un
+      // toque antes de maquetar los reportes largos. Una compra durante
+      // la espera cancela este turno y ya ha pintado el libro completo.
+      if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
+      if (abriendo) pintarResto();
+    }
   } finally {
     abriendo = false;
   }
@@ -82,15 +90,18 @@ export function pintar({ montana = false, desde = null, festejo = null } = {}) {
     pintarMontana(false, desde, festejo);
   }
   if (!acentoRetenido) pintarAcento();
-  if (!abriendo) pintarTarjetas();
+  if (!abriendo) { pintarResumen(); pintarResto(); }
 }
 
-function pintarTarjetas() {
+function pintarResumen() {
   $('sk-cards').hidden = true;
   pintarFavicon(R?.sats ?? 0);
   pintarToca();
   pintarCaida();
   pintarTramo();
+}
+
+function pintarResto() {
   actualizarGraficos();
   pintarEquilibrio();
   pintarLista();
@@ -136,7 +147,7 @@ function pintarDelDia() {
     txt = esAdmin() ? `Hoy hace ${cuanto} que empezaste a subir.` : `Hoy se cumple ${an.anios === 1 ? 'un año' : `${an.anios} años`} de la primera compra del libro.`;
   } else {
     const lluvia = lluviaEstrellas(hoy);
-    txt = efemeride(hoy)?.texto ?? (lluvia ? `Noche de ${lluvia.nombre}: hoy se ven más estrellas fugaces.` : null);
+    txt = efemeride(hoy)?.texto ?? (lluvia ? `Noche de ${lluvia.nombre}` : null);
   }
   // (Campamento 51, idea 228) Si lo del día no tiene nada que decir, puede contar el foco del valle, solo si es raro (cielo.js:
   // `fraseDelFoco`: una fiesta, el primer día de los zompopos o de los azacuanes, la luna llena). Los días de rutina, nada: lo común es

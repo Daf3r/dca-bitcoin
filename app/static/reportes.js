@@ -1,4 +1,6 @@
-import { aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, tocaComprar, trasladosEfectivos, revisarUbicacion, ubicacionSats, usd, usd0 } from './lib.js';
+import { aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, ubicacionSats, usd, usd0 } from './lib.js';
+import { diaCorto, domingo, rachaTxt } from './cadencia.js';
+export { rachaTxt, semanas } from './cadencia.js';
 import { mirador } from './arte-constancia.js';
 import { pintarAnillo } from './anillo.js';
 import { dual, pegado, pegarHtml } from './cifras.js';
@@ -14,9 +16,7 @@ import { visitarEstrella } from './historia.js';
 // --------------------------------------------------------------- reportes
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 export const nombreMeta = (m) => (m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`);
-export const semanas = (n) => `${n} ${n === 1 ? 'semana' : 'semanas'}`;
-// La racha cuenta semanas o quincenas según tu ritmo (`R.paso`).
-export const rachaTxt = (n) => (R.paso === 2 ? `${n} ${n === 1 ? 'quincena' : 'quincenas'}` : semanas(n));
+
 
 function pintarGanancia() {
   const ver = R.nVentas > 0;
@@ -247,9 +247,6 @@ $('extremos').addEventListener('click', e=>{
 let detalleSemanas = [];
 let semSel = null;
 let semanaElegida = false;
-const dfSem = new Intl.DateTimeFormat('es-SV', { day: 'numeric', month: 'short' });
-const diaCorto = (f) => dfSem.format(aFecha(f)).replace('.', '');
-
 // La ilustración y las pisadas se preparan cuando la tarjeta se acerca.
 // Sus medidas y sus datos están desde el primer dibujo, incluso al imprimir.
 function prepararMirador(tira) {
@@ -441,26 +438,6 @@ $('anios').addEventListener('click',e=>{
   const mes=e.target.closest('button[data-periodo]')?.dataset.periodo;
   if (mes) abrirPeriodo(fechasDeMes(mes),mes);
 });
-
-// ------------------------------------------------------------- te toca comprar
-function textoToca(t) {
-  const conRacha = t.racha >= 2;
-  if (t.estado === 'hecho' || t.estado === 'aldia') return R.racha ? `Al día · ${rachaTxt(R.racha)}` : 'Al día';
-  if (t.estado === 'toca') return conRacha ? `Hasta el ${domingo(0)} para mantener ${rachaTxt(t.racha)}` : 'Semana pendiente';
-  if (t.estado === 'ultimo') return conRacha ? `Último día para mantener ${rachaTxt(t.racha)}` : 'La semana termina hoy';
-  return 'La próxima compra inicia una racha';
-}
-/** Recordatorio según tu ritmo; solo lo ve el admin (los lectores no compran). */
-export function pintarToca() {
-  const t = esAdmin() ? tocaComprar(R) : null;
-  $('toca').hidden = !t;
-  if (!t) return;
-  $('toca').dataset.estado = t.estado;
-  pegado($('toca-txt'), textoToca(t));
-  const ultima = R.items.findLast(c=>c.tipo !== 'venta');
-  const proxima = ['hecho','aldia'].includes(t.estado) ? ` · Plazo hasta el ${domingo(t.vence)}` : '';
-  $('toca-ultima').textContent = ultima ? `Última compra · ${diaCorto(ultima.fecha)}${proxima}` : '';
-}
 
 // ------------------------------------------------------ dónde están tus sats
 /** Wallet frente a exchange, según los traslados. Todos la ven cuando hay traslados; el admin ve además la pista inicial.
@@ -685,14 +662,6 @@ $('caida-ocultar').addEventListener('click', () => {
 });
 
 // ------------------------------------------------------------ siguiente paso
-const dfDomingo = new Intl.DateTimeFormat('es-SV', { weekday: 'long', day: 'numeric', month: 'short' });
-/** Domingo que cierra la semana en curso (+7 días por cada semana más). */
-function domingo(semanasMas = 0) {
-  const d = aFecha(hoyISO());
-  d.setDate(d.getDate() + ((7 - d.getDay()) % 7) + 7 * semanasMas);
-  return dfDomingo.format(d).replace('.', '');
-}
-
 export function pintarComienzo() {
   const ver = R.nCompras > 0 && R.nCompras < 3;
   $('comienzo').hidden = !ver;

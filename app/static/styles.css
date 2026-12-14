@@ -448,9 +448,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .saldo[data-bonito]
 .od { position: relative; display: inline-block; line-height: var(--od-lh, 1.5); clip-path: inset(0 -0.05em); }
 .od-r { visibility: hidden; }
 .od-col { position: absolute; left: 0; top: 0; display: flex; flex-direction: column;
-  transform: translateY(calc(-100% * var(--fila) / var(--filas)));
-  transition: transform var(--od-ms, 1.2s) cubic-bezier(0.16, 0.84, 0.3, 1) var(--od-retraso, 0ms); }
-.od-col.od-quieta { transition: none; }
+  transform: translateY(calc(-100% * var(--fila) / var(--filas))); }
 .od-col > i { display: block; height: calc(var(--od-lh, 1.5) * 1em); font-style: normal; line-height: var(--od-lh, 1.5); }
 /* Tocar el saldo alterna entre sats y BTC. */
 .saldo-v[role="button"] { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 12px; }
@@ -542,13 +540,27 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 .secundario.sigue::after { content: ""; flex: none; width: 7px; height: 7px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .csv { display: flex; gap: 20px; }
 
-/* Recordatorio «te toca comprar» (solo admin). Calmo cuando vas al día; naranja cuando toca; gris si la racha se reinició. */
-.toca { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 16px; background: var(--s1); border: 1px solid var(--s3); color: var(--txt2); font-size: 0.9375rem; line-height: 1.35; }
-.toca[hidden] { display: none; }
-.toca i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--sube); }
-.toca[data-estado="toca"], .toca[data-estado="ultimo"] { background: color-mix(in srgb, var(--naranja) 13%, var(--fondo)); border-color: var(--naranja); color: var(--txt); font-weight: 600; }
-.toca[data-estado="toca"] i, .toca[data-estado="ultimo"] i { background: var(--naranja); }
-.toca[data-estado="perdida"] i { background: var(--txt3); }
+/* @apertura */
+/* El estado semanal se puede leer en cuanto hay saldo y permiso, sin
+   descargar todavía gráficos o Historia. Los controles siguen inertes. */
+@media (max-width:1099px) {
+  #principal[inert]:has(#toca:not([hidden])) { visibility:visible; content-visibility:visible; min-height:100vh; align-content:start; }
+  #principal[inert] > :not(.col-principal), #principal[inert] .col-principal > :not(#toca) { display:none; }
+}
+.toca {
+  display:flex; gap:15px; align-items:center; padding:14px 18px; margin:0;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--senal) 9%,var(--s1)),var(--s1));
+  border:1px solid color-mix(in srgb,var(--senal) 28%,var(--s3));
+  border-radius:20px; color:var(--txt2); font-size:1rem; --senal:var(--sube);
+}
+.toca[hidden] { display:none; }
+.toca:is([data-estado="toca"],[data-estado="ultimo"]) { --senal:var(--naranja); }
+.toca[data-estado="perdida"] { --senal:var(--txt3); }
+.toca svg { width:48px; height:48px; flex:none; color:var(--senal); }
+#toca-txt { display:block; color:var(--txt); font-weight:700; }
+#toca-ultima { display:block; margin-top:3px; font-size:.9rem; font-weight:450; }
+@media (max-width:359px) { .toca { padding:12px; gap:10px; } .toca svg { width:36px; height:36px; } }
+/* @fin-apertura */
 /* Gran caída (opcional): informativa y neutra, con «Ocultar hoy». */
 .caida { display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 16px; background: var(--s1); border: 1px solid var(--s3); color: var(--txt2); font-size: 0.9375rem; line-height: 1.4; }
 .caida[hidden] { display: none; }
@@ -1363,7 +1375,15 @@ dialog p { margin: 8px 0 18px; color: var(--txt2); font-variant-numeric: tabular
   background: var(--txt); color: var(--fondo); font-weight: 600;
 }
 .aviso .enlace { color: inherit; min-height: var(--toque); }
-.aviso[data-efemeride] { pointer-events: none; }
+.aviso[data-efemeride] {
+  pointer-events: none; width: fit-content; gap: 10px; flex-wrap: nowrap;
+  color: #fff4d9; background: #112e39f5; border: 1px solid #dcb26d85;
+  padding: 9px 16px 12px; font-size: .875rem;
+}
+.aviso[data-efemeride]::before {
+  content: ""; flex: none; width: 17px; height: 19px; background: #ffcc73;
+  clip-path: polygon(49% 0,62% 36%,100% 51%,62% 63%,49% 100%,37% 63%,0 51%,37% 36%);
+}
 /* (Campamento 69) Lo recién anotado llega sellado: el oso del libro, a la izquierda del aviso, con su sello de lacre y la huella. El
    lacre cae y se asienta (una vez, solo `transform` y `opacity`); con «ninguno», ya puesto. Decorativo. */
 .aviso-sello:not([hidden]) { display: block; flex: none; align-self: flex-end; margin: -18px 0 -4px -8px; pointer-events: none; }
@@ -3279,8 +3299,6 @@ html[data-pestanas] .indice { display: none; }
 /* @fin-apertura */
 
 /* Resumen: lo primero y más grande, «te toca» y la próxima etapa; la gran caída, discreta. Constancia ocupa su ancho (sola). */
-.cuerpo[data-pestana="resumen"] .toca { padding: 16px 18px; font-size: 1.0625rem; border-radius: 20px; }
-.cuerpo[data-pestana="resumen"] .toca i { width: 12px; height: 12px; }
 .cuerpo[data-pestana="resumen"] .caida { font-size: 0.875rem; }
 .cuerpo[data-pestana="resumen"] .reportes { grid-template-columns: minmax(0, 1fr); }
 .cuerpo[data-pestana="resumen"] .rep-const { grid-row: auto; }
@@ -7699,7 +7717,7 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
 @keyframes tr-leer { 0%, 72%, 100% { transform: none; } 38% { transform: rotate(3deg); } 80% { transform: scaleY(0.98); } }
 @keyframes tr-curioso { 0%, 18%, 72%, 100% { transform: none; } 27%, 56% { transform: rotate(-5deg); } }
 @media (max-width: 540px) {
-  .aviso[data-temporal]:has(#aviso-btn[hidden]):has(#aviso-sello[hidden]):not([data-sello]) {
+  .aviso[data-temporal]:has(#aviso-btn[hidden]):has(#aviso-sello[hidden]):not([data-sello],[data-efemeride]) {
     max-width: calc(100vw - 20px); padding: 8px 12px 11px;
     font-size: 0.875rem; line-height: 1.33; border-radius: 14px;
   }
@@ -12359,8 +12377,6 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
   mask:radial-gradient(closest-side,transparent 57%,#000 61%);
 }
 .prox button:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
-#toca-txt { display:block; color:var(--txt); font-weight:700; }
-#toca-ultima { display:block; margin-top:3px; font-size:.9rem; font-weight:450; }
 #salto-volver { margin-bottom:10px; font-size:.92rem; border-color:var(--s3); padding-inline:14px 18px; }
 #salto-volver svg { flex:none; color:var(--naranja-txt); }
 .rep-const #salto-volver { position:relative; z-index:1; max-width:calc(100% - 84px); }
