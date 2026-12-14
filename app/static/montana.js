@@ -2777,7 +2777,12 @@ function etiquetar(yo, sats = estado.sats) {
       // En una ladera corta la marca puede caer casi a la altura de
       // la bandera. Dejar la repisa de los osos entre ambas cotas.
       const bajo = e < .85 ? Math.min(cumbre.p.y + 46 * e, p.y + 26) : p.y;
-      opciones.unshift({ ...opciones[0], y: Math.max(p.y + h / 10, bajo) });
+      // Con «Tú» debajo, la opción más baja puede tocar la placa por
+      // una fracción de píxel. Antes de subir hasta el asiento, probar
+      // también el borde de la marca. Se comprueban ambas cajas completas.
+      const borde = p.y + h / 10;
+      if (bajo > borde) opciones.unshift({ ...opciones[0], y: borde });
+      opciones.unshift({ ...opciones[0], y: Math.max(borde, bajo) });
     }
     // El rótulo de la etapa puede ir sobre una marca fina (intermedia), que entonces se esconde: el rótulo manda.
     const sinFinas = cajas.filter((o) => !o.fina || o.m === eSig.m);
