@@ -60,3 +60,9 @@ Las postales de 1600 × 1000 dibujan el lugar visitado junto al trío del valle.
 - Se ensayó un cambio de veinte semanas de $50 a compras de $5. A la tercera semana de menor aporte, la primera parada pasó de 4,650,000 a 4,637,500 sats. Se mantuvo un destino a tres aportes o menos en las siguientes catorce semanas.
 - `node tests/paradas_del_valle.mjs` recorre el cartel, Resumen, la previsión de la hoja, las tres visitas, las cartas, el simulador y el álbum. El caso de guardado intercepta el envío en el navegador y comprueba la estampa. Los recorridos de consulta y simulación comprueban que no hay escrituras.
 - Los bloques 16, 21 y 83 de `tests/test_ui.mjs` verifican la regla de la compra, las etapas permanentes, las cartas, las cumbres personales y familiares y el mapa. `node tests/undecima_periodos.mjs` comprueba los dos destinos y el regreso desde el saldo.
+
+### Prueba de la señal
+
+En Chromium se alternaron 26 saldos de prueba a 320, 390, 430, 768, 844, 1,100, 1,440 y 2,560 px de ancho. La comprobación recorrió los puntos del sendero y los límites de los rótulos, la cabecera y los osos. En la primera pasada, a 320 px, la cifra más larga no cabía. La etiqueta corta usa el nombre del lugar y conserva el dato exacto en el nombre accesible y el destino. Se repitieron los seis saldos mayores en los ocho tamaños. También se comprobaron los accesos de escritorio, los tiempos de las animaciones y la tarjeta con letra ampliada.
+
+Las pruebas de software no miden la respuesta táctil de un teléfono físico. Queda para la revisión en equipos reales la fluidez con el modo de ahorro, el mando de TV y la lectura de los destinos con VoiceOver y NVDA.

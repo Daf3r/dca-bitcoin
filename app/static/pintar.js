@@ -304,7 +304,7 @@ function prepararPueblos(lista,lectura) {
   if (vistaDePueblos!==clave) {
     vistaDePueblos=clave;
     const foco=zona.contains(document.activeElement) && document.activeElement.value;
-    dibujo.innerHTML=lista.map(postalParada).join('');
+    dibujo.innerHTML=lista.map(p=>postalParada(p)).join('');
     zona.replaceChildren(...lista.map(p=>{
       const b=document.createElement('button');
       b.type='button';

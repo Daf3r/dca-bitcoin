@@ -157,22 +157,41 @@ export function ponerPoste(b,parada,{host,W,H,p,yo,k,by,osos,camino,L,l}) {
   }
   const cifra=textoMeta(parada.m,false);
   const geo={W,H,p,base:by,cajas,senda};
-  const ancho=Math.max(68,Math.ceil(cifra.length*8.7)+26);
-  const sitio=repisa(geo,ancho,62)??repisa(geo,ancho,48);
-  if(!sitio) { b.hidden=true; return; }
   const {id,nombre}=lugarDeParada(parada);
+  // Una cota con ocho decimales de BTC ocuparía casi todo el cielo
+  // en móvil. El nombre del lugar cabe sin redondear una llegada.
+  const corto=nombre.split(' ')[0];
+  const buscar=texto=>{
+    const w=Math.max(68,Math.ceil(texto.length*8.7)+26);
+    return repisa(geo,w,62)??repisa(geo,w,48);
+  };
+  let rotulo=cifra.length>11?corto:cifra;
+  let sitio=buscar(rotulo);
+  if (!sitio && corto.length<rotulo.length) {
+    rotulo=corto;
+    sitio=buscar(rotulo);
+  }
+  if(!sitio) {
+    b.hidden=true;
+    b.replaceChildren();
+    b.value='';
+    b.removeAttribute('aria-label');
+    b.removeAttribute('title');
+    delete b.dataset.lugar;
+    return;
+  }
   const {x,y,w,h,lado}=sitio;
   b.value=String(parada.m);
-  b.title=nombre;
+  b.title=rotulo===cifra ? nombre : `${nombre} · ${entero(parada.m)} sats`;
   b.setAttribute('aria-label',`${cifra}. Próxima parada, ${nombre}. ${entero(parada.m)} sats. Abrir mapa.`);
   b.dataset.lugar=id;
   b.toggleAttribute('data-corto',h<60);
   b.toggleAttribute('data-derecha',lado<0);
   b.style.left=x+'px'; b.style.top=y+'px'; b.style.width=w+'px';
   const palo=b.querySelector('b');
-  if (!palo || palo.textContent!==cifra || b.querySelector('.pa-'+id)===null) {
+  if (!palo || palo.textContent!==rotulo || b.querySelector('.pa-'+id)===null) {
     b.innerHTML=`<i aria-hidden="true"></i>${postalParada(parada)}<b></b>`;
-    b.querySelector('b').textContent=cifra;
+    b.querySelector('b').textContent=rotulo;
   }
   // Un cordel corto hasta la cota. Si la cota cae justo detrás de
   // una figura, se llega hasta el borde y se deja su silueta intacta.

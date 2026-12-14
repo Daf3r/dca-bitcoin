@@ -172,6 +172,7 @@ async function sendero(p,lector) {
   assert.match(await p.innerText('#t-ritmo'),/2 semanas/);
   assert.match(await p.innerText('#t-pasos-t'),/Jardín de cristal/);
   assert.equal(await p.locator('#t-pueblos .ru-lugar').count(),3);
+  assert.equal(await p.locator('#t-pueblos .pa-fiesta').count(),3,'Hay luces para las tres paradas, incluida la primera');
   assert.equal(await cercanas.count(),3);
   await p.locator('#tramo').scrollIntoViewIfNeeded();
   await revisar(p,'#tramo');
@@ -200,6 +201,17 @@ async function sendero(p,lector) {
   assert.equal(await p.innerText('#t-meta'),'500k sats');
   assert.equal(await cambiar.isVisible(),false);
   assert.equal(await p.isVisible('#m-parada'),false);
+  const gigante=await pintar([{...apertura,sats:2134567080003-9*76923},...habitual]);
+  const m=String(gigante.paradas[0].m);
+  const poste=p.locator('#m-parada');
+  assert.equal(await poste.evaluate(el=>el.value),m);
+  assert.match(await poste.innerText(),/^(Faro|Molino|Paso|Jardín|Nido|Teleférico)$/);
+  assert.ok((await poste.getAttribute('aria-label')).includes(Number(m).toLocaleString('en-US')));
+  await poste.press('Enter');
+  assert.equal(await p.inputValue('#ru-destino'),m,'Incluso con la etiqueta abreviada se elige el valor exacto');
+  await revisar(p);
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>!document.querySelector('#ru-comparar button'));
   await pintar(libro);
 }
 
