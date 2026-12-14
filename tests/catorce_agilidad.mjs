@@ -34,6 +34,16 @@ try {
     montana:!!document.querySelector('#m-yo'),
   }));
   await p.evaluate(()=>{
+    // La división entre sierra y frente se hace en la plantilla, antes
+    // de exponer los nodos al árbol de estilos de la página.
+    const montana=document.querySelector('#montana');
+    let reubicadas=0;
+    const traslados=new MutationObserver(lote=>{
+      for(const m of lote) for(const nodo of m.removedNodes)
+        if(nodo.id==='m-luzhecha'||nodo.classList?.contains('par')) reubicadas++;
+    });
+    traslados.observe(montana,{subtree:true,childList:true});
+    window.reubicadas=()=>{traslados.disconnect();return reubicadas;};
     const op=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'offsetParent');
     const lecturas=[];
     const ancho=Object.getOwnPropertyDescriptor(Element.prototype,'clientWidth');
@@ -125,6 +135,8 @@ try {
     .filter(([s,n])=>!n||n!==document.querySelector(s)?.firstChild).map(([s])=>s));
   assert.deepEqual(cambios,[],'se mantienen las cifras del primer fotograma al montar el libro');
   assert.deepEqual(await p.evaluate(()=>window.medidas()),[],'la entrada no mide el libro tras cada actualización');
+  assert.equal(await p.locator('#montana > svg.frente #m-luzhecha').count(),1);
+  assert.equal(await p.evaluate(()=>window.reubicadas()),0,'el frente y el paralaje se montan una vez en su capa');
   assert.equal(await p.evaluate(()=>window.entreMedidas()),0,'la plaza y la parada comparten el cálculo de estilo');
   assert.equal(await p.evaluate(()=>window.primerFarol),true,'el primer farol utiliza la maquetación de la propia barra');
   assert.equal(await p.evaluate(()=>window.antesDeOsos),0,'el rótulo y los osos no fuerzan dos maquetaciones');

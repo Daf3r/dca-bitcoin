@@ -1167,13 +1167,10 @@ function podar(raiz) {
   for (const sel of fueraDeTemporada(globalThis.window?.libroCielo?.dia?.() ?? '')) for (const e of raiz.querySelectorAll(sel)) e.remove();
 }
 
-function enCapas(host, W, H) {
-  const svg = host.querySelector('svg');
-  // En el libro y el mirador la clase .montana ya aísla los planos.
-  // Dejar a la hoja de estilos situar el agua detrás de los pescadores.
-  if(!host.classList.contains('montana'))host.style.isolation = 'isolate';
+function enCapas(fragmento, W, H) {
+  const svg = fragmento.querySelector('svg');
   const capas = [...svg.querySelectorAll('.par')].map((g) => {
-    const capa = document.createElementNS(NS, 'svg');
+    const capa = svg.ownerDocument.createElementNS(NS, 'svg');
     for (const [k, v] of [['viewBox', `0 0 ${W} ${H}`], ['width', W], ['height', H], ['aria-hidden', 'true'], ['focusable', 'false'], ['class', `capa ${g.getAttribute('class')}`]]) capa.setAttribute(k, v);
     capa.append(...g.childNodes); // (30, idea 20) sin el grupo de antes, que ya no llevaba nada: un nodo menos por capa
     g.remove();
@@ -1188,14 +1185,14 @@ function enCapas(host, W, H) {
   // El orden de pintado es el mismo de siempre: el frente va justo después del principal y por encima.
   const desde = svg.querySelector('#m-luzhecha');
   if (desde) {
-    const frente = document.createElementNS(NS, 'svg');
+    const frente = svg.ownerDocument.createElementNS(NS, 'svg');
     for (const [k, v] of [['viewBox', `0 0 ${W} ${H}`], ['width', W], ['height', H], ['aria-hidden', 'true'], ['focusable', 'false'], ['class', 'frente']]) frente.setAttribute(k, v);
     const mover = [];
     for (let n = desde; n; n = n.nextSibling) mover.push(n);
     frente.append(...mover);
     svg.after(frente);
   }
-  host.append(...capas);
+  fragmento.append(...capas);
 }
 
 // Los degradados con coordenadas relativas sirven a los dos encuadres.
@@ -1590,6 +1587,10 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   const plantilla = document.createElement('template');
   plantilla.innerHTML = s + '</g></svg>';
   podar(plantilla.content);
+  // El frente de la subida y los cielos del paralaje entran juntos.
+  // Cambiar de padre un <use> conectado vuelve a crear su dibujo interno.
+  const separar = !document.documentElement.dataset.sin?.includes('capas');
+  if (separar) enCapas(plantilla.content, W, H);
   // La geometría sale del atributo d. Medir el trazo antes de insertar el
   // paisaje evita calcular todos sus estilos a medio montar. Si el navegador
   // necesita que esté en el documento, se mide en su sitio como antes.
@@ -1606,8 +1607,9 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
     orientarTinta('m-medio', 0, (yH + 0.02) * H, 0, (yH + 0.26) * H);
     orientarTinta('m-ladera', c.sx, c.sy, c.sx - W * 0.25 * lado, H);
     orientarTinta('m-cara', c.sx, c.sy, c.sx + (derX0 - c.sx) * 0.35 / 0.55, H);
+    // El libro y el mirador aíslan los planos en CSS. El agua queda detrás de la pesca.
+    if (separar && !host.classList.contains('montana')) host.style.isolation = 'isolate';
     host.replaceChildren(plantilla.content);
-    if (!document.documentElement.dataset.sin?.includes('capas')) enCapas(host, W, H); // (rendimiento iPhone) el cielo y las dos sierras del parallax, cada una en su <svg>: ver `enCapas` (`/medir?sin=capas`: como antes, para comparar)
     colocarReloj(host);
     host.style.setProperty('--luna-ilum', f1(iluminacionLunar(window.libroCielo?.faseLunar() ?? 0.5)));
   }
