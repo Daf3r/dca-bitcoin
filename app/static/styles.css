@@ -610,7 +610,7 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 #spd-dia::-moz-range-thumb { width:32px; height:38px; border:none; }
 .spd-via:has(:focus-visible) { outline:2px solid var(--naranja-txt); outline-offset:3px; }
 .spd-pie { margin-bottom:-8px; font-weight:520; }
-#spd-hoy { min-height:44px; min-width:44px; cursor:pointer; background:none; color:var(--txt); border:none; font-weight:650; padding:0; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--naranja-txt); }
+#spd-hoy { min-height:var(--toque); min-width:var(--toque); cursor:pointer; background:none; color:var(--txt); border:none; font-weight:650; padding:0; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--naranja-txt); }
 .spd[data-consulta] #spd-hoy { color:var(--naranja-txt); }
 @container dolar (max-width:15.5rem) {
   .spd-dato { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px; text-align:left; }
@@ -8722,7 +8722,7 @@ html[data-efectos] #eq-perchas .oso-tu { animation:none; }
    de 44 px y su zona táctil se extiende hasta las ilustraciones. */
 .tr-pie { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:4px 12px; }
 #t-intercambiar {
-  background:none; border:0; padding:5px 2px 5px 9px; min-height:44px; flex:none; color:var(--naranja-txt);
+  background:none; border:0; padding:5px 2px 5px 9px; min-height:var(--toque); flex:none; color:var(--naranja-txt);
   font:650 .89rem/1.2 var(--sans); text-decoration:underline; text-underline-offset:4px;
 }
 #t-meta[data-largo] { white-space:normal; font-size:clamp(1.14rem,100cqi / (var(--n, 7) * .59),2.7rem); overflow-wrap:anywhere; }
@@ -8742,7 +8742,7 @@ html[data-efectos] #eq-perchas .oso-tu { animation:none; }
 .tr-bancal { display:none; }
 #tramo[data-paradas] .tr-bancal { display:inline; }
 #t-paradas button {
-  position:relative; min-width:0; background:var(--s2); color:var(--txt); min-height:44px;
+  position:relative; min-width:0; background:var(--s2); color:var(--txt); min-height:var(--toque);
   font:660 .92rem/1.2 var(--sans); border:1px solid transparent; padding:6px 3px;
   border-radius:12px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
 }
@@ -12558,11 +12558,12 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
 }
 
 /* 201, 202 y 207 · Dos entradas al libro desde el paisaje y el calendario. */
+/* @apertura */
 .prox button {
   position:relative; font:inherit; font-weight:650; color:var(--cielo-txt); background:none; border:0;
   text-align:start; margin:0; padding:0 1.1em 0 0; border-radius:5px; cursor:pointer; max-width:100%;
 }
-.prox button { display:inline-flex; align-items:center; gap:8px; text-wrap:balance; padding-block:5px; margin-block:-5px; }
+.prox button { display:inline-flex; align-items:center; gap:8px; text-wrap:balance; min-height:var(--toque); padding-block:5px; margin-block:-8px; }
 @media (max-width:359px) { .prox button { font-size:.91em; } }
 /* Al girar un teléfono pequeño, la meta puede caer sobre el campo de maíz. */
 @media (max-height:410px) and (max-width:699px) and (min-aspect-ratio:3/2) {
@@ -12579,6 +12580,7 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
   mask:radial-gradient(closest-side,transparent 57%,#000 61%);
 }
 .prox button:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+/* @fin-apertura */
 #salto-volver { margin-bottom:10px; font-size:.92rem; border-color:var(--s3); padding-inline:14px 18px; }
 #salto-volver svg { flex:none; color:var(--naranja-txt); }
 .rep-const #salto-volver { position:relative; z-index:1; max-width:calc(100% - 84px); }
@@ -13106,7 +13108,7 @@ html[data-tv] :is(#rt-abrir,#rt-panel),
 #dg-desplazar::-moz-range-thumb { box-sizing:border-box; width:max(24px,var(--ventana)); height:44px; border:2px solid var(--naranja-txt); border-radius:11px; background:color-mix(in srgb,var(--naranja-txt) 19%,transparent); cursor:grab; }
 #dg-desplazar:disabled { opacity:.72; }
 #d-grafico .g-anterior { fill:none; stroke:var(--txt2); stroke-width:2; stroke-linecap:round; stroke-dasharray:5 6; }
-#dg-par { padding-top:3px; font-weight:600; color:var(--txt2); margin:0; font-size:.88rem; }
+#dg-par { padding-top:3px; text-wrap:balance; font-weight:600; color:var(--txt2); margin:0; font-size:.88rem; }
 #dg-par.con-datos { display:flex; gap:6px; align-items:center; }
 #dg-par.con-datos::before { content:''; display:inline-block; width:24px; flex:none; border-top:2px dashed currentColor; vertical-align:middle; }
 #dg-lectura { min-height:0; display:flex; gap:4px 12px; flex-wrap:wrap; align-items:baseline; color:var(--txt2); }
