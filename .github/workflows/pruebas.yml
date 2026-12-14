@@ -115,7 +115,7 @@ jobs:
           cache: npm
           cache-dependency-path: tests/package-lock.json
       - run: npm ci --prefix tests
-      - run: npx --prefix tests playwright install --with-deps chromium
+      - run: bash scripts/instalar-pruebas.sh chromium
       - name: Pruebas de navegador contra el servidor de pruebas (parte ${{ matrix.parte }}, en dos sextas partes a la vez)
         # (por debajo del límite del trabajo: si algo se cuelga, el paso siguiente aún sube los registros de cada sexta)
         timeout-minutes: 34
@@ -192,8 +192,7 @@ jobs:
         if: matrix.parte == '3/3'
         run: |
           if ! command -v pdfinfo || ! command -v pdftotext; then
-            sudo apt-get update
-            sudo apt-get install -y poppler-utils
+            bash scripts/instalar-pruebas.sh pdf
           fi
           node tests/novena_archivo.mjs
           node tests/novena_pasaporte.mjs
@@ -287,7 +286,7 @@ jobs:
           cache: npm
           cache-dependency-path: tests/package-lock.json
       - run: npm ci --prefix tests
-      - run: npx --prefix tests playwright install --with-deps chromium
+      - run: bash scripts/instalar-pruebas.sh chromium
       # (Campamento 61) Claro y oscuro a la vez, cada uno en su proceso (ESQUEMA): los mismos estados que en uno solo, en la mitad del tiempo.
       - name: Auditoría con axe-core en los estados principales, en claro y oscuro
         timeout-minutes: 25
@@ -330,7 +329,7 @@ jobs:
           cache: npm
           cache-dependency-path: tests/package-lock.json
       - run: npm ci --prefix tests
-      - run: npx --prefix tests playwright install --with-deps chromium
+      - run: bash scripts/instalar-pruebas.sh chromium
       - name: Lighthouse en la entrada y en la app (umbrales holgados)
         if: matrix.parte == ''
         run: node tests/rendimiento_lighthouse.mjs
@@ -432,7 +431,7 @@ jobs:
           cache: npm
           cache-dependency-path: tests/package-lock.json
       - run: npm ci --prefix tests
-      - run: npx --prefix tests playwright install --with-deps chromium
+      - run: bash scripts/instalar-pruebas.sh chromium
       - name: Recuperar la referencia de main
         id: ref
         uses: actions/cache/restore@v4
