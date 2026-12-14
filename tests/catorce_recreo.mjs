@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {programaCalle,coreografia} from '../app/static/calle-viva.js';
 import {actividades,agendaOsa,capitulo} from '../app/static/familia-lente.js';
 import {paraje} from '../app/static/ruta-lente.js';
-import {recreo,temporada,patio,elenco} from '../app/static/recreo.js';
+import {recreo,temporada,patio,elenco,orilla,lance} from '../app/static/recreo.js';
 
 const casos=[
   ['2026-03-10',4,'siesta'],['2026-03-10',6,'chocolate'],['2026-03-10',8,'pesca'],
@@ -53,6 +53,21 @@ for(const [W,u,c,x,fin] of [[320,1.9,88,47,203],[430,2.4,124,70,269],[1360,3.4,2
     }
     assert.ok(miembros.size>0);
     if(id==='paseo')assert.deepEqual(miembros,new Set(['guia','grande','mameluco','chico']));
+  }
+}
+// La punta y el sedal quedan fuera del hocico incluso al tensar la
+// cuerda. El banco de peces no cabe debajo de las gafas del inventor.
+for(const [rx,ry,ancho,k] of [[51,14,false,2.5],[69,17,false,2.74],[158,13,true,3],[230,18,true,4.4],[98,12,false,4.1]]){
+  const base={lago:{cx:525,cy:590,ry,rx,ancho},H:664,k,u:k/1.1,x:260,iz:102,der:405,y:643};
+  for(let i=0;i<400;i++){
+    const t=i/20;
+    const [guia,ayudante]=orilla(base,t);
+    const {inicio,punta,alto,mano,x}=lance(base,guia,t);
+    const borde=guia.x+4*guia.unidad;
+    const aLaCara=inicio+(punta-inicio)*(guia.y-4.9*guia.unidad-mano)/(alto-mano);
+    assert.ok(aLaCara>guia.x+3.12*guia.unidad,'la caña no pasa por la cara ni al subirla');
+    assert.ok(punta>borde&&x>borde&&x<ayudante.x-4*ayudante.unidad,'boya fuera de las caras');
+    assert.ok(Math.abs(x-base.lago.cx)<rx*.66,'boya en el lago');
   }
 }
 console.log('320 · Ocho actividades espontáneas, cuatro osos, calendario común y espacio de 320 a 1920');

@@ -43,6 +43,21 @@ try {
         const {left,right,top,bottom}=l.getBoundingClientRect();
         return lago&&lago.right>left&&lago.left<right&&lago.bottom>top&&lago.top<bottom;
       }),'la pesca cae en el lago del valle');
+      if(id==='pesca')assert.ok(await calle.evaluate(el=>{
+        // Ver el orden de pintura en la propia lámina. Solo durante la
+        // consulta, dar participación en el hit test al agua y al lienzo.
+        const lago=document.getElementById('m-laguna');
+        const {x,y,width,height}=lago.getBoundingClientRect();
+        const [a,b]=[el.style.pointerEvents,lago.style.pointerEvents];
+        try{
+          el.style.pointerEvents=lago.style.pointerEvents='auto';
+          const capas=document.elementsFromPoint(x+width*.34,y+height*.74);
+          return capas.includes(el)&&capas.indexOf(lago)>capas.indexOf(el);
+        }finally{
+          el.style.pointerEvents=a;
+          lago.style.pointerEvents=b;
+        }
+      }),'los patos, los nenúfares y las ondas quedan detrás de las caras');
       const geometria=await calle.evaluate(el=>{
         const {left,right,top,bottom}=el.getBoundingClientRect();
         return left>=-1&&right<=innerWidth+1&&bottom>0&&top<innerHeight&&el.width*el.height<=440000;

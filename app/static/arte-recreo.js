@@ -1,7 +1,7 @@
 // Los juguetes y los útiles se dibujan donde los sostienen las patas.
 // Todas las figuras se reutilizan desde el telar de la calle.
 import {puntos,ovalo,estrella} from './arte-calle-viva.js';
-import {elenco,patio,escenificar} from './recreo.js';
+import {elenco,patio,escenificar,orilla,lance} from './recreo.js';
 import {dibujarCuento} from './cuentos-calle.js';
 const tinta='#382633',cuero='#84442c',teja='#bc5838',oro='#ffbb42',rojo='#ef3544',hoja='#12836c';
 const azul='#286090',hielo='#91e5fa',luz='#fff6d6',leche='#fffef2',mar='#18bcca';
@@ -9,7 +9,6 @@ const par=[-1,1],pi=Math.PI;
 const onda=t=>.5-.5*Math.cos(pi*t);
 const suave=t=>{const u=Math.max(0,Math.min(1,t));return u*u*(3-2*u);};
 const animar=(t,a,b)=>suave((t-a)/(b-a));
-const combinar=(a,b,t)=>a+(b-a)*t;
 function dibujo(ctx){
   const o=(x,y,r,c,h=r)=>ovalo(ctx,x,y,r,h,c);
   const l=(p,c,w)=>puntos(ctx,p,c,w);
@@ -150,16 +149,13 @@ function fogon(g,t){
 }
 function pescar(g,base,guia,t){
   const {l,o,ctx,en}=g;
-  const {lago:{cx,cy,ry,rx},k}=base;
-  const inicio=guia.x+1.57*k,mano=guia.y-2.81*k;
-  const x=cx+(base.lago.ancho?.26:.02)*rx+1.31*k*Math.sin(t*1.2),y=cy+ry*.36+.3*k*Math.sin(t*2.9);
-  const nado=(t%8)/8;
-  const lanza=animar(nado,.28,.47)-animar(nado,.7,.92);
-  const salto=Math.sin(pi*animar(nado,.41,.8));
-  const punta=combinar(x,inicio,.11+lanza*.35);
-  const alto=mano-k*(7.4+4.8*lanza);
+  const {k}=base;
+  const {inicio,mano,x,y,nado,lanza,salto,punta,alto}=lance(base,guia,t);
   l([inicio-1.36*k,mano+1.5*k,inicio,mano,punta,alto],tinta,k*.57);
   l([inicio,mano,punta,alto],oro,k*.28);
+  o(inicio,mano,.55*k,luz);
+  o(inicio-.61*k,mano+.82*k,.62*k,tinta);
+  o(inicio-.61*k,mano+.82*k,.39*k,oro);
   l([punta,alto,x,y-k*(1.36+lanza*2)],leche,k*.18);
   en(x,y,k,()=>{
     for(let i=0;i<2;i++){
@@ -174,7 +170,7 @@ function pescar(g,base,guia,t){
     if(salto>0){
       ctx.save();
       ctx.globalAlpha*=Math.min(1,5*salto);
-      ctx.translate(-6.46+12.24*animar(nado,.41,.8),1.01-6.4*salto);
+      ctx.translate(-4.64+9.28*animar(nado,.41,.8),1.01-6.1*salto);
       ctx.rotate((nado-.59)*8);
       l([-1.4,0,-3.28,-1.24,-3.34,1.1],rojo);
       o(0,0,2.04,oro,1.13);o(.85,-.21,.34,tinta);
@@ -183,6 +179,20 @@ function pescar(g,base,guia,t){
       ctx.restore();
     }
   });
+}
+function cubeta(g,t){
+  const {ctx,o,l}=g;
+  ctx.rotate(.065*Math.sin(2.1*t));
+  l([-1.81,1.14,-.94,-.06,.96,-.06,1.82,1.14],cuero,.33);
+  l([-1.96,.94,1.96,.94,1.47,3.24,.41,3.41,-1.49,3.24],tinta);
+  l([-1.77,1.13,1.74,1.13,1.34,3.02,-1.32,3.02],'#2380ac');
+  o(0,.99,2,oro,.5);
+  o(0,1,1.61,'#225579',.31);
+  o(.46*Math.sin(t*2),1,.78,hielo,.17);
+  l([-.88,1.74,-.69,2.73],hielo,.34);
+  o(.59,2.23,.41,oro,.27);
+  l([.92,2.25,1.2,1.91,1.2,2.62],oro);
+  o(0,-.07,.6,leche);
 }
 function cuerpo(g,oso,t,id){
   const {en,mano,o,l}=g;
@@ -194,7 +204,8 @@ function cuerpo(g,oso,t,id){
       if(id==='chocolate')en(1.93,-3.18-.56*onda(t),.92,()=>taza(g,t));
       if(paseo)en(1.64,-2.83,.85,()=>brujula(g,t));
     }
-    if(objeto==='mameluco'&&(paseo||id==='pesca'))en(2.76,-2.19,.81,()=>veleta(g,2.04*t));
+    if(objeto==='mameluco'&&id==='pesca')en(2.36,-2.97,.78,()=>cubeta(g,t));
+    if(objeto==='mameluco'&&paseo)en(2.27,-1.21,.49,()=>veleta(g,2.04*t));
     if(objeto==='grande')en(1.8,-2.68-.42*onda(t),.97,()=>lente(g,onda(t*.56)**8));
     if(id==='siesta'||paseo&&objeto==='chico')en(.85,-2.96,.94,()=>cojin(g));
     if(objeto==='chico'&&id==='comal'&&t>10){
@@ -208,23 +219,12 @@ function cuerpo(g,oso,t,id){
 function escenaDeFamilia(g,base,t,id,pintar) {
   const {ctx,en,o}=g;
   const {k,x,y,u}=base;
-  const osos=elenco(id,base,t);
   const cama=id==='siesta',pesca=id==='pesca'&&base.lago;
+  const osos=pesca?orilla(base,t):elenco(id,base,t);
   if(cama){
     en(x,y,k,()=>{
       o(0,0,11.72,cuero,1.93);o(0,-.27,11.45,'#884774',1.79);o(0,-.28,10.24,'#ee816f',1.36);
     });
-  }
-  if(pesca){
-    const {cx,cy,rx,ry}=base.lago;
-    // En los lagos grandes el osezno de la caña ya ocupa el muelle
-    // a la izquierda (-.30 o -.44 radios). El guía pesca a su derecha.
-    const centro=cx+(base.lago.ancho?.26*rx:0);
-    const lado=Math.min(rx*(base.lago.ancho?.285:.45),10.5*k);
-    for(const [i,v] of osos.entries()){
-      v.x=centro+lado*par[i]+(v.x-x)*.19;
-      v.y=Math.min(base.H-2*k,cy+ry+.89*k+1.68*k*animar(t,0,3));
-    }
   }
   for(const v of osos){
     v.unidad=v.k*u;

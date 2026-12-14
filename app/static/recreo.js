@@ -85,6 +85,32 @@ export function elenco(id,base,t){
   ];
 }
 
+// En la orilla grande ya hay un pescador a la izquierda del muelle.
+// La pareja baja al primer plano, fuera de las ondas. La separación
+// reserva sitio para la boya y el arco del pez en la zona central.
+export function orilla(base,t){
+  const {cx,cy,rx,ry,ancho}=base.lago;
+  const {k,u,x,H}=base;
+  const centro=cx+(ancho?.26*rx:0);
+  const lado=Math.min(rx*(ancho?.285:.45),10.5*k);
+  return elenco('pesca',base,t).map((v,i)=>({...v,unidad:v.k*u,
+    x:centro+lado*(i?1:-1)+(v.x-x)*.19,
+    y:Math.min(H-2*k,cy+ry+2.5*k+1.43*k*tramo(t,0,3)),
+  }));
+}
+export function lance(base,guia,t){
+  const {cx,cy,rx,ry,ancho}=base.lago;
+  const {k}=base;
+  const inicio=guia.x+2.31*guia.unidad,mano=guia.y-2.76*guia.unidad;
+  const x=cx+(ancho?.26:.02)*rx+1.19*k*Math.sin(t*1.2),y=cy+ry*.36+.3*k*Math.sin(t*2.9);
+  const nado=(t%8)/8;
+  const lanza=tramo(nado,.28,.47)-tramo(nado,.7,.92);
+  const salto=Math.sin(Math.PI*tramo(nado,.41,.8));
+  const punta=Math.max(inicio+guia.unidad*5.54,x+(inicio-x)*(.12+lanza*.26));
+  const alto=Math.min(y-3.7*k,mano-k*(7.4+4.8*lanza));
+  return {inicio,mano,x,y,nado,lanza,salto,punta,alto};
+}
+
 const detalles={
   molino:['rueda','agujeros','hojas','eje','brisa','velas','giro'],
   farol:['niebla','plano','tablas','vidrios','luz','comitiva','reflejo'],

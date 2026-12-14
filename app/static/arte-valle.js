@@ -651,7 +651,10 @@ export function tule({ cx, cy, rx, ry, k = 1 }) {
  * amanecer el pescador rema (ambiente, solo con «todos»).
  */
 export function vidaLago({ cx, cy, rx, ry, k = 1 }) {
-  const gx = cx - rx * 0.62, gy = cy - ry * 0.05, s = k;
+  // En la laguna angosta, dejar libre la silueta del sombrero del
+  // pescador. La garza queda más atrás, en el remanso junto al río.
+  const chica = rx <= 120;
+  const gx = cx - rx * (chica ? 0.24 : 0.62), gy = cy - ry * (chica ? 0.49 : 0.05), s = k;
   const cuerpo = `M${f1(gx - 3.6 * s)} ${f1(gy - 6.4 * s)}Q${f1(gx - 0.4 * s)} ${f1(gy - 8.6 * s)} ${f1(gx + 2.6 * s)} ${f1(gy - 6.6 * s)}Q${f1(gx + 1.4 * s)} ${f1(gy - 4.2 * s)} ${f1(gx - 1.2 * s)} ${f1(gy - 4.4 * s)}Z`;
   const sombraG = `M${f1(gx - 3.6 * s)} ${f1(gy - 6.4 * s)}Q${f1(gx - 0.6 * s)} ${f1(gy - 5.2 * s)} ${f1(gx + 2.6 * s)} ${f1(gy - 6.6 * s)}Q${f1(gx + 1.4 * s)} ${f1(gy - 4.2 * s)} ${f1(gx - 1.2 * s)} ${f1(gy - 4.4 * s)}Z`;
   const cuello = `M${f1(gx + 2 * s)} ${f1(gy - 7 * s)}Q${f1(gx + 3.6 * s)} ${f1(gy - 9.4 * s)} ${f1(gx + 2.4 * s)} ${f1(gy - 11.6 * s)}Q${f1(gx + 2.2 * s)} ${f1(gy - 12.8 * s)} ${f1(gx + 3.4 * s)} ${f1(gy - 12.8 * s)}`;

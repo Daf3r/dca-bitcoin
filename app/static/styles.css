@@ -12520,6 +12520,12 @@ html[data-abrigo=lluvia] #m-yo .oso-tu .oso-capote { display:inline; fill:var(--
 /* Una banda de calle, en coordenadas del pueblo. No altera la altura del
    resumen ni los botones que ya reciben los toques sobre las fachadas. */
 .montana > .v-paseantes { position:absolute; pointer-events:none; user-select:none; }
+/* Los patos y los nenúfares viven en un SVG hermano de la montaña.
+   Durante la pesca, solo los actores de la orilla pasan delante del
+   agua. Se conserva el botón de la laguna y su respuesta al tocar. */
+.escena[data-pesca] { isolation:isolate; }
+.escena[data-pesca] > #montana { isolation:auto; }
+.escena[data-pesca] > #montana > .v-paseantes { z-index:1; }
 html:not([data-efectos=todos]) .v-paseantes,
 html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-paseantes { display:none; }
 @media (max-width:699px) and (orientation:portrait) {

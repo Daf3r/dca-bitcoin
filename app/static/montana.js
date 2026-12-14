@@ -1135,7 +1135,9 @@ function podar(raiz) {
 
 function enCapas(host, W, H) {
   const svg = host.querySelector('svg');
-  host.style.isolation = 'isolate';
+  // En el libro y el mirador la clase .montana ya aísla los planos.
+  // Dejar a la hoja de estilos situar el agua detrás de los pescadores.
+  if(!host.classList.contains('montana'))host.style.isolation = 'isolate';
   const capas = [...svg.querySelectorAll('.par')].map((g) => {
     const capa = document.createElementNS(NS, 'svg');
     for (const [k, v] of [['viewBox', `0 0 ${W} ${H}`], ['width', W], ['height', H], ['aria-hidden', 'true'], ['focusable', 'false'], ['class', `capa ${g.getAttribute('class')}`]]) capa.setAttribute(k, v);

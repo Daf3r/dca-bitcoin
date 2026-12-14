@@ -356,6 +356,8 @@ export function montarCalle(host,calle,previa) {
     ambiente(ctx,obra,tiempo);
     const q=recreo(plan,tiempo);
     if(l.dataset.escena!==q.escena)l.dataset.escena=q.escena;
+    const pesca=q.escena==='familia'&&plan.actividad==='pesca'&&!!calle.lago;
+    if(escena&&escena.hasAttribute('data-pesca')!==pesca)escena.toggleAttribute('data-pesca',pesca);
     if(q.escena==='calle')barrio(q.t);
     else {
       const barco=q.escena==='cuento'&&plan.episodio.pieza==='barco';
@@ -400,6 +402,7 @@ export function montarCalle(host,calle,previa) {
   }
   function liberar(){
     parar();
+    escena?.removeAttribute('data-pesca');
     l.remove();
     l.width=l.height=1;
     material?.liberar();
