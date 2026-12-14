@@ -363,6 +363,7 @@ function abrirLibro(plantilla) {
     }
     // S.cargado solo cambia cuando datos.js tiene el libro completo.
     S.rol = yo.rol;
+    S.plan = yo.plan ?? null;
     pintarTextos(vozLibro()); // Con la respuesta del servidor, antes de enseñar la cifra.
     Object.assign(S, { precio: cotizacion.precio, precioTs: cotizacion.ts, fuente: cotizacion.fuente, viejo: cotizacion.viejo });
     fijarR(resumen(compras, S.precio));

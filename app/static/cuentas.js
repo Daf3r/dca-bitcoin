@@ -1,7 +1,7 @@
 // El cierre concilia valores en centavos. Una comisión entre wallets
 // se reconoce por el id de la salida. La transferencia nunca se suma
 // como ingreso ni se vuelve a descontar de la posición.
-import {comisionesDeRed,etapaCelebrada,etapaDestacada,precioDelDia,sumarDias,sumarMeses} from './lib.js';
+import {comisionesDeRed,etapaCelebrada,etapaDestacada,enPausa,montoHabitual,precioDelDia,sumarDias,sumarMeses} from './lib.js';
 
 /** @typedef {import('./lib.js').MovimientoAcumulado} Item
  * @typedef {import('./lib.js').Traslado} Traslado
@@ -130,4 +130,42 @@ export function cuadrar(saldo,texto){
   const cantidad=Number(s.replace(/[, ]/g,''));
   if(cantidad>2_100_000_000_000_000||!Number.isSafeInteger(cantidad-saldo))return null;
   return cantidad-saldo;
+}
+
+/**
+ * @typedef {{desde:string,hasta:string}} Pausa
+ * @typedef {{semanal:number,dia:number,extras:number,pausa:Pausa|null}} Plan
+ */
+export {enPausa};
+
+// Estimación para rellenar el formulario, nunca una suscripción automática.
+// Los empates de día se resuelven a favor de la costumbre más reciente.
+/** @param {Item[]} items */
+export function propuesta(items){
+  const dias=[0,0,0,0,0,0,0];
+  const recientes=items.filter(c=>c.tipo!=='venta'&&!c.extra).slice(-12).reverse();
+  for(const c of recientes)dias[new Date(c.fecha).getUTCDay()]++;
+  const mas=Math.max(...dias);
+  const dia=recientes.map(c=>new Date(c.fecha).getUTCDay()).find(d=>dias[d]===mas)??1;
+  const habitual=montoHabitual(items);
+  return {dia,semanal:habitual==null?null:centavos(habitual),extras:0,pausa:null};
+}
+
+/** @param {Plan} plan @param {Item[]} items @param {string} periodo */
+export function presupuesto(plan,items,periodo){
+  const inicio=periodo+'-01';
+  const primerDia=new Date(inicio).getUTCDay();
+  const fechas=[],omitidas=[];
+  for(let f=sumarDias(inicio,(plan.dia-primerDia+7)%7);f.startsWith(periodo);f=sumarDias(f,7)){
+    (enPausa(plan,f)?omitidas:fechas).push(f);
+  }
+  let anotado=0,extras=0;
+  for(const c of items){
+    if(c.tipo==='venta'||!c.fecha.startsWith(periodo))continue;
+    const pagado=centavos(c.monto);
+    anotado+=pagado;
+    if(c.extra)extras+=pagado;
+  }
+  const mes=fechas.length*plan.semanal+plan.extras;
+  return {mes,fechas,omitidas,anotado,extras,disponible:mes-anotado};
 }

@@ -65,6 +65,7 @@
 <link rel="modulepreload" href="/comprobante.js">
 <link rel="modulepreload" href="/cuentas.js">
 <link rel="modulepreload" href="/balance-mes.js">
+<link rel="modulepreload" href="/plan.js">
 <link rel="modulepreload" href="/diciembre.js">
 <link rel="modulepreload" href="/datos.js">
 <link rel="modulepreload" href="/pintar.js">
@@ -486,6 +487,48 @@
           <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/>
         </svg>Ver calendario
       </button>
+      <div id="bp-plan" hidden>
+        <header class="bp-titulo">
+          <div><h3>Presupuesto</h3><strong id="bp-total"></strong></div>
+          <button id="bp-abrir" class="secundario" type="button" aria-expanded="false" aria-controls="bp-editor">Planificar</button>
+        </header>
+        <div id="bp-avance" hidden>
+          <p id="bp-dias"></p>
+          <progress id="bp-barra" aria-label="Parte del presupuesto anotada"></progress>
+          <p id="bp-saldo"></p>
+          <p id="bp-pausa"></p>
+        </div>
+        <form id="bp-editor" aria-label="Presupuesto semanal" autocomplete="off" hidden>
+          <label>Por semana en USD<input id="bp-semanal" type="number" step=".01" min=".01" max="1000000" inputmode="decimal" required></label>
+          <label>Día habitual<select id="bp-dia">
+            <option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option>
+            <option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option>
+          </select></label>
+          <label class="bp-ancho">Extras del mes en USD <small>Opcional</small><input id="bp-extras" type="number" step=".01" min="0" max="1000000" inputmode="decimal" placeholder="0.00"></label>
+          <label class="bp-ancho bp-descanse"><input type="checkbox" id="bp-pausar" aria-controls="bp-fechas">Pausar recordatorios</label>
+          <div id="bp-fechas" class="bp-ancho" hidden>
+            <label>Desde<input id="bp-desde" type="date" min="2009-01-03" max="9998-12-31"></label>
+            <label>Hasta<input id="bp-hasta" type="date" min="2009-01-03" max="9998-12-31"></label>
+          </div>
+          <p id="bp-prevision" class="bp-ancho"></p>
+          <p class="bp-ancho" id="bp-ayuda">Plan privado y mensual. No mueve dinero ni modifica la racha.</p>
+          <p class="bp-ancho" id="bp-error" role="alert" hidden></p>
+          <button class="secundario bp-ancho" id="bp-cargar" type="button" hidden>Revisar el plan actual</button>
+          <div class="bp-acciones bp-ancho">
+            <button class="secundario" type="button" id="bp-cancelar">Cancelar</button>
+            <button class="primario" id="bp-guardar" type="submit">Guardar</button>
+          </div>
+          <button type="button" class="bp-borrar bp-ancho" id="bp-borrar" hidden>Eliminar presupuesto</button>
+          <div id="bp-pregunta" class="bp-ancho" hidden>
+            <p>¿Eliminar el presupuesto y su pausa?</p>
+            <div class="bp-acciones">
+              <button type="button" id="bp-conservar" class="secundario">Conservar</button>
+              <button type="button" id="bp-confirmar" class="secundario">Eliminar</button>
+            </div>
+          </div>
+        </form>
+        <p role="status" id="bp-aviso" class="sr"></p>
+      </div>
       <span class="sr" id="bm-anuncio" role="status"></span>
     </div>
   </section>

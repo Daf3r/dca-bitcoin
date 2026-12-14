@@ -6,7 +6,7 @@ export const $ = (id) => document.getElementById(id);
 export const reducido = sinMovimiento; // sin animación (nivel «ninguno» de efectos.js, que también atiende el ajuste del sistema)
 
 export const S = {
-  compras: [], cargado: false, errorCarga: false,
+  compras: [], cargado: false, errorCarga: false, plan: null,
   redRecibida: 0, // cuándo llegó la respuesta vigente del nodo
   precio: null, precioTs: 0, fuente: '', viejo: false, errorPrecio: false,
   historico: [], histEstado: 'cargando', histDesde: null, histPendiente: false, histError: false, animoDia: null, rango: null,

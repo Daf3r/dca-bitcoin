@@ -3,6 +3,7 @@
 import {$,R,S} from './estado.js';
 import {entero,fechaLarga,hoyISO,nombreHito,sumarMeses,tituloMes,usd,usdSigno} from './lib.js';
 import {cierre,limitesMes} from './cuentas.js';
+import {pintarPlan} from './plan.js';
 import {dibujoParada} from './arte-paradas.js';
 
 const monto=n=>n==null?'Sin precio':usd(n/100);
@@ -103,6 +104,7 @@ function dibujar(anunciar=false){
   $('bm-recuento').textContent=(c.compras===1?'1 compra':entero(c.compras)+' compras')+hito;
   if(impreso!==mes){$('bm-sello').innerHTML=estampa(mes);impreso=mes;}
   pintarCambio($('bm-cuentas'),c,{actual,cargando:S.histEstado==='cargando'||S.histPendiente});
+  pintarPlan(mes);
   if(anunciar)$('bm-anuncio').textContent=tituloMes(mes)+' · Cambio de valor '+valor(c.cambio);
 }
 
@@ -114,6 +116,7 @@ export function pintarBalance(){
   if(!mes||mes===ultimo||mes>hoy)mes=hoy;
   if(mes<primero)mes=primero;
   ultimo=hoy;
+  if(!visible)$('bm-titulo').textContent=tituloMes(mes);
   pendiente=true;
   if(visible)dibujar();
 }
@@ -128,6 +131,7 @@ function paso(k){
 $('bm-antes').addEventListener('click',()=>paso(-1));
 $('bm-despues').addEventListener('click',()=>paso(1));
 export function mesAbierto(){return mes;}
+tarjeta.addEventListener('focusin',()=>{if(pendiente)dibujar();});
 new IntersectionObserver(([v])=>{
   visible=v.isIntersecting;
   if(visible&&pendiente)dibujar();

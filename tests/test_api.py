@@ -1430,6 +1430,36 @@ enviados.clear()
 push.ahora = lambda: _dtm(2026, 11, 9, 6, 30, tzinfo=ritmo.ZONA)
 check(avisos._recordatorio(cxh) is False and not enviados, "6:30: ninguno de los dos quiere aún el recordatorio")
 push.ahora = lambda: _dtm(2026, 11, 9, 7, 5, tzinfo=ritmo.ZONA)
+
+# 287 y 293. El plan no crea compras y no silencia recordatorios de otra cuenta.
+_plan_url = "/api/plan"
+_pausa = {"desde": "2026-11-09", "hasta": "2026-11-10"}
+_semana = {"semanal": 5000, "extras": 10000, "dia": 1, "pausa": _pausa}
+_ajuste = {"revision": "", "plan": _semana}
+check("plan" not in adm.get("/api/yo").get_json(), "una cuenta sin plan conserva el contrato")
+check(luz.put(_plan_url, json=_ajuste).status_code == 403, "lectura no puede guardar un plan")
+for _mal in (None, {}, {**_ajuste, "de": 2}, {**_ajuste, "revision": None}, *(
+        {**_ajuste, "plan": {**_semana, **d}} for d in (
+            {"semanal": False}, {"semanal": 0}, {"semanal": 1.2}, {"extras": -1}, {"extras": 10**16},
+            {"dia": 7}, {"dia": True}, {"usuario": "ana"}, {"pausa": []}, {"pausa": {"desde": "2026-10-25"}},
+            {"pausa": {**_pausa, "desde": "2026-02-29"}}, {"pausa": {**_pausa, "hasta": None}},
+            {"pausa": {**_pausa, "hasta": "2026-11-08"}}, {"pausa": {**_pausa, "hasta": "20261115"}}))):
+    check(adm.put(_plan_url, json=_mal).status_code == 400, "rechaza importes, días, pausas o usuarios no válidos")
+def _guardar_plan(cambio):
+    _respuesta = adm.put(_plan_url, json=cambio)
+    check(_respuesta.status_code == 200, "guardar el plan de esta cuenta")
+    return _respuesta.get_json()
+_pa = _guardar_plan(_ajuste)
+check(_pa["plan"] == _semana and _pa["revision"] and adm.get("/api/yo").get_json()["plan"] == _pa, "solo el titular recupera el plan")
+check(all("plan" not in u.get("/api/yo").get_json() for u in (ana, luz)), "el plan es personal")
+check(adm.put(_plan_url, json=_ajuste).status_code == 409 and _guardar_plan(_pa) == _pa, "no pisar otro plan ni duplicar el guardado")
+check(not avisos._recordatorio(cxh) and not enviados, "en pausa, no envía ni marca el día")
+_reanudar = _guardar_plan({**_pa, "plan": {**_semana, "pausa": None}})
+check(_reanudar["revision"] != _pa["revision"], "reanudar actualiza la revisión")
+_borrado = _guardar_plan({**_reanudar, "plan": None})
+check(_borrado["plan"] is None and _borrado["revision"] and adm.get("/api/yo").get_json()["plan"] == _borrado,
+      "borrar el presupuesto sin dejar una revisión obsoleta")
+
 check(avisos._recordatorio(cxh) is True and _a_quien() == [EP_ADM], f"7:05: llega al que lo quiere a las 7:00 (aunque el horario de siempre empiece a las 8:00) {_a_quien()}")
 check(avisos._recordatorio(cxh) is False and len(enviados) == 1, "7:10: una vez al día por dispositivo")
 push.ahora = lambda: _dtm(2026, 11, 9, 9, 5, tzinfo=ritmo.ZONA)
@@ -2678,6 +2708,11 @@ for _dato in (None, {}, {"revision": ""}, {**_crear, "usuario": 2}, {**_crear, "
 _privada = luz.put(_personal, json=_crear).get_json()
 check(_privada["meta"]["nombre"] == "Jardín de Ana" and luz.get(_cumbres).get_json()["personal"] == _privada, "una cuenta lectora conserva su propia cumbre")
 check(all(_c.get(_cumbres).get_json()["personal"]["meta"] is None for _c in (adm, ana)), "no se expone la meta a las demás cuentas")
+for _lugar in ("torre-de-otra-cuenta", True, None, ["tren"]):
+    check(ana.put(_personal, json={"revision": "", "meta": {**_plan, "lugar": _lugar}}).status_code == 400, "el lugar de una cumbre es del valle")
+_sitio = ana.put(_personal, json={"revision": "", "meta": {**_plan, "lugar": "lago"}}).get_json()
+check(_sitio.get("meta", {}).get("lugar") == "lago" and ana.get(_cumbres).get_json()["personal"] == _sitio, "el lago se guarda en la meta")
+check(ana.put(_personal, json={"revision": _sitio["revision"], "meta": None}).status_code == 200, "se retira la meta y el lugar")
 _conjunta = adm.put(_compartida, json={"revision": "", "meta": {**_plan, "nombre": "Los tres"}}).get_json()
 check(luz.get(_cumbres).get_json() == {"personal": _privada, "familia": _conjunta}, "personal y familiar se mantienen separadas")
 check(adm.put(_compartida, json=_crear).status_code == 409 and luz.put(_personal, json=_crear).status_code == 409, "una revisión antigua no sobrescribe la meta")

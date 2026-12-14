@@ -1626,9 +1626,10 @@ def yo() -> Response:
         # de versiones anteriores solo se puede atribuir si hubo un único autor.
         otro = db().execute("SELECT 1 FROM usuarios WHERE rol = 'admin' AND id <> ? LIMIT 1", (g.usuario["id"],)).fetchone()
         borradores = {"espacio": hashlib.sha256(autor.encode()).hexdigest()[:24], "unico": otro is None}
+    plan = _leer_plan(db(), g.usuario["id"]) if borradores else None
     return jsonify(usuario=g.usuario["nombre"], rol=g.usuario["rol"], visto=fila["visto_ts"] if fila else None,
                    cambios=fila["cambios_visto"] if fila else None, cumple=fila["cumple"] if fila else None, mantenimiento=SOLO_LECTURA,
-                   familia=familia_valle(), **({"borradores": borradores} if borradores else {}))
+                   familia=familia_valle(), **({"borradores": borradores} if borradores else {}), **({"plan": plan} if plan else {}))
 
 
 def familia_valle() -> dict[str, Any]:
@@ -2971,6 +2972,64 @@ def fiesta_de_hoy() -> Response:
     return jsonify(dia=hoy, hito=hito, halving=halving, **({"halving_altura": _altura_halving()} if halving else {}))
 
 
+# El plan de compras pertenece a una cuenta que anota. No se copia a los
+# movimientos, a la familia, a la exportación ni a los avisos.
+def _leer_plan(conn: sqlite3.Connection, usuario: int) -> dict[str, Any] | None:
+    valor = _meta(conn, f"plan_personal:{usuario}")
+    return json.loads(valor) if valor else None
+
+
+def en_pausa(conn: sqlite3.Connection, usuario: int, dia: date) -> bool:
+    dato = _leer_plan(conn, usuario)
+    if not dato or not dato["plan"]:
+        return False
+    pausa = dato["plan"]["pausa"]
+    return bool(pausa and pausa["desde"] <= dia.isoformat() <= pausa["hasta"])
+
+
+def _plan_valido(plan: Any) -> bool:
+    if not isinstance(plan, dict) or set(plan) != {"semanal", "dia", "extras", "pausa"}:
+        return False
+    if any(type(plan[k]) is not int for k in ("semanal", "dia", "extras")):
+        return False
+    # Centavos enteros, incluidos los extras reservados para todo el mes.
+    if not (0 <= plan["dia"] <= 6 and 1 <= plan["semanal"] <= 100_000_000 and 0 <= plan["extras"] <= 100_000_000):
+        return False
+    pausa = plan["pausa"]
+    if pausa is None:
+        return True
+    if not isinstance(pausa, dict) or set(pausa) != {"desde", "hasta"}:
+        return False
+    try:
+        desde, hasta = date.fromisoformat(pausa["desde"]), date.fromisoformat(pausa["hasta"])
+    except (TypeError, ValueError):
+        return False
+    return (GENESIS <= desde <= hasta <= date(9998, 12, 31)
+            and desde.isoformat() == pausa["desde"] and hasta.isoformat() == pausa["hasta"])
+
+
+@app.put("/api/plan")
+def guardar_plan() -> Any:
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or set(body) != {"revision", "plan"} or not isinstance(body["revision"], str):
+        return jsonify(error="Revisa la versión del presupuesto."), 400
+    plan = body["plan"]
+    if plan is not None and not _plan_valido(plan):
+        return jsonify(error="Revisa las cantidades, el día y las fechas de la pausa."), 400
+    conn, usuario = db(), g.usuario["id"]
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+        actual = _leer_plan(conn, usuario) or {"revision": "", "plan": None}
+        if body["revision"] != actual["revision"]:
+            return jsonify(error="El presupuesto cambió en otra sesión. Revísalo antes de guardar."), 409
+        if actual["plan"] == plan:
+            return jsonify(actual)
+        # Conservar la revisión al borrar evita que otra pestaña lo restaure.
+        nuevo = {"revision": secrets.token_hex(12), "plan": plan}
+        _meta_poner(conn, f"plan_personal:{usuario}", json.dumps(nuevo))
+    return jsonify(nuevo)
+
+
 # Dos cumbres del mapa, independientes de la escala financiera y de la cotización.
 # Los identificadores de usuario son AUTOINCREMENT y la clave se deriva de la sesión.
 def _clave_cumbre(familia: bool) -> str:
@@ -2994,9 +3053,12 @@ def _guardar_cumbre(familia: bool) -> Any:
         return jsonify(error="Revisa la versión y la meta."), 400
     meta = body["meta"]
     if meta is not None:
-        if not isinstance(meta, dict) or set(meta) != {"nombre", "sats", "bandera"}:
+        campos = {"nombre", "sats", "bandera"}
+        if not isinstance(meta, dict) or set(meta) not in (campos, campos | {"lugar"}):
             return jsonify(error="Faltan el nombre, los sats o la bandera."), 400
         try:
+            if "lugar" in meta and meta["lugar"] not in ("mirador", "lago", "pinar", "estacion"):
+                return jsonify(error="Elige un lugar del valle."), 400
             nombre = parse_nombre_montana(meta["nombre"])
         except ValueError as err:
             return jsonify(error=str(err)), 400

@@ -1,7 +1,7 @@
 import { aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, ubicacionSats, usd, usd0 } from './lib.js';
 import { diaCorto, domingo, rachaTxt } from './cadencia.js';
 export { rachaTxt, semanas } from './cadencia.js';
-import { cuadrar } from './cuentas.js';
+import { cuadrar,enPausa } from './cuentas.js';
 import { mirador } from './arte-constancia.js';
 import { pintarAnillo } from './anillo.js';
 import { dual, pegado, pegarHtml } from './cifras.js';
@@ -709,7 +709,7 @@ export function pintarComienzo() {
   $('t-comienzo').textContent = `${compras === 1 ? 'Una compra más' : `${compras} compras más`} para ${R.etapa === 1e5 ? (lb ? 'la primera etapa' : 'tu primera etapa') : `los ${nombreMeta(R.etapa)}`}`;
   pegado($('com-txt'), lb ? `Faltan ${entero(falta)} sats para ${nombreMeta(R.etapa)}. Las compras rondan ${entero(porCompra)} sats cada una.` : `Te faltan ${entero(falta)} sats para ${nombreMeta(R.etapa)}. Tus compras rondan ${entero(porCompra)} sats cada una.`);
   $('com-racha').textContent = rachaTxt(R.racha);
-  $('com-racha-sub').textContent = R.racha
+  $('com-racha-sub').textContent = !lb&&enPausa(S.plan?.plan,hoyISO()) ? 'Recordatorios en pausa' : R.racha
     ? (lb ? `sigue con una compra antes del ${domingo(R.venceSemanas)}` : `sigue si vuelves a comprar antes del ${domingo(R.venceSemanas)}`)
     : (lb ? 'empieza de nuevo con la próxima compra' : 'empieza de nuevo con tu próxima compra');
   const despues = R.hitos.filter((h) => !h.fecha && h.m > R.meta && h.m <= 1e8).map((h) => nombreHito(h.m));

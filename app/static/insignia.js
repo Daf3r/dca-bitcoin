@@ -2,12 +2,12 @@
 // `tocaComprar` dice «toca» o «último día»; se quita al comprar o cuando vas al día. Es un recordatorio discreto, sin cifra que
 // presione. Donde no hay soporte (casi todo fuera de una PWA instalada) no hace nada. El servicio de avisos la enciende con el
 // recordatorio (sw.js) y esta función la corrige cada vez que se pinta la app.
-import { tocaComprar } from './lib.js';
+import { enPausa, hoyISO, tocaComprar } from './lib.js';
 import { R, S, esAdmin } from './estado.js';
 
 export const hayInsignia = () => typeof navigator !== 'undefined' && typeof navigator.setAppBadge === 'function';
 export function debeLlevarInsignia() {
-  if (!S.cargado || !esAdmin() || R.nCompras < 3) return false;
+  if (!S.cargado || !esAdmin() || R.nCompras < 3 || enPausa(S.plan?.plan,hoyISO())) return false;
   const t = tocaComprar(R);
   return !!t && (t.estado === 'toca' || t.estado === 'ultimo');
 }

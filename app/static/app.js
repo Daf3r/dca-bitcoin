@@ -7,6 +7,7 @@ import { osito } from './arte-osos-poses.js';
 import './cuaderno.js';
 import './observatorio.js';
 import './privacidad.js';
+import { actualizarPlan } from './plan.js';
 import { pintarMontana, pintarPrecio } from './pintar.js';
 import { visitarCosto } from './mercado.js';
 import { pintarLista, verComprasEntre } from './lista.js';
@@ -186,12 +187,14 @@ function alVolver() {
 async function refrescarAlVolver() {
   if (S.usuario) {
     let yo;
+    const revision=S.plan?.revision;
     try { yo = await api('/api/yo'); } catch { return; }
     if (!aLaVista()) return;
     if (yo.usuario !== S.usuario || yo.rol !== S.rol || Boolean(yo.mantenimiento) !== (document.body.dataset.mant === '1')) {
       location.reload();
       return;
     }
+    if(revision===S.plan?.revision&&revision!==yo.plan?.revision)actualizarPlan(yo.plan??null);
   }
   // Una cotización en reintento no debe retener la siguiente validación
   // del libro. La misma respuesta sirve a los regresos que coincidan.

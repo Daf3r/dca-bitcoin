@@ -89,6 +89,11 @@ export const satsCorto = (s) => (s >= 1e8 ? `${s >= 1e10 ? entero(s / 1e8) : (s 
 export const ZONA = 'America/El_Salvador';
 const dfHoy = new Intl.DateTimeFormat('en-CA', { timeZone: ZONA, year: 'numeric', month: '2-digit', day: '2-digit' });
 export const hoyISO = () => dfHoy.format(new Date());
+
+/** @param {{pausa:{desde:string,hasta:string}|null}|null|undefined} plan @param {string} fecha */
+export function enPausa(plan,fecha){
+  return !!plan?.pausa&&plan.pausa.desde<=fecha&&fecha<=plan.pausa.hasta;
+}
 export const aFecha = (s) => {
   const [y, m, d] = s.split('-').map(Number);
   return new Date(y, m - 1, d);
