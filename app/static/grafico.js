@@ -22,12 +22,14 @@ let primeraVez = true;
  * flotante y la zona que anuncia a los lectores de pantalla (fuera del contenedor, que es `role="img"`). `editar(id)`: abrir una
  * compra para editarla (solo el admin).
  */
-export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], promedio, rango, hoy, maximo30 = null, log = false, alto = null, tarjeta = null, sr = null, editar = null, libro = false }) {
+export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], promedio, rango, hoy, maximo30 = null, log = false, alto = null, tarjeta = null, sr = null, editar = null, libro = false, ventana = null, comparacion = null, fechas = '' }) {
   const W = Math.max(280, host.clientWidth);
   const previo = EST.get(host) ?? null;
   const corte = rango ? new Date(Date.parse(hoy) - rango * 864e5).toISOString().slice(0, 10) : null;
   const desde = corte ? serie.findIndex(x => x.fecha >= corte) : 0;
-  const visible = desde === 0 ? serie : desde < 0 ? [] : serie.slice(desde);
+  const visible = ventana ? serie.slice(ventana.desde, ventana.hasta + 1) : desde === 0 ? serie : desde < 0 ? [] : serie.slice(desde);
+  const pasado = ventana && ventana.hasta < serie.length - 1;
+  if (pasado) maximo30 = null;
   if (visible.length < 2) {
     host.innerHTML = `<p class="g-vacio">${ilustracion('grafico')}Aún no hay suficiente histórico para este rango.</p>`;
     EST.delete(host);
@@ -38,17 +40,23 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   }
   const bandas = tramosCaida(serie);
   // Con años de datos diarios, ~2 puntos por cada 3 px bastan y el móvil va fluido.
-  const pts = muestrear(visible, Math.min(300, Math.round(W / 3)));
+  const tope = Math.min(300, Math.round(W / 3));
+  const pts = muestrear(visible, tope);
+  if (pts[0] !== visible[0]) pts.unshift(visible[0]);
+  const anterior = comparacion ? muestrear(comparacion.anterior, tope) : null;
+  if (anterior && anterior[0] !== comparacion.anterior[0]) anterior.unshift(comparacion.anterior[0]);
   // ubicar solo descarta las fechas previas al primer cierre. Buscar la
   // coordenada exacta más tarde, para los puntos que sí se van a dibujar.
-  const enRango = compras.filter(c => c.fecha >= visible[0].fecha);
-  const ventasRango = ventas.filter(c => c.fecha >= visible[0].fecha);
+  const dentro = c => c.fecha >= visible[0].fecha && (!pasado || c.fecha <= visible.at(-1).fecha);
+  const enRango = compras.filter(dentro);
+  const ventasRango = ventas.filter(dentro);
   // (Campamento 20, idea 9) Con más de 150 compras a la vista, un punto por mes: al precio que se pagó en promedio ese mes y del tamaño de
   // sus sats (lib.comprasPorMes). No es un atajo que esconda nada: las compras extra y las ventas siguen una por una, la etiqueta del
   // gráfico lo dice y tocar un punto dice cuántas compras junta. Con 150 o menos, nada cambia.
   const porMes = enRango.length > UMBRAL_POR_MES;
   const dibujadas = porMes ? [...comprasPorMes(enRango.filter((c) => !c.extra)), ...enRango.filter((c) => c.extra)] : enRango;
   const ps = pts.map((x) => x.p).concat(dibujadas.map((c) => c.precio), ventasRango.map((c) => c.precio));
+  if (anterior) for (const punto of anterior) ps.push(punto.p);
   let lo = Math.min(...ps), hi = Math.max(...ps);
   const promDentro = promedio && promedio > lo * 0.7 && promedio < hi * 1.3;
   if (promDentro) { lo = Math.min(lo, promedio); hi = Math.max(hi, promedio); }
@@ -99,10 +107,10 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   // (69 · rareza) Una caída que en este rango mide menos de 4 px era una raya gris suelta (parecía un fallo del dibujo): no se pinta.
   for (const [d, h] of bandasVis) if (bandasVis.length <= 3 || x(h) - x(d) >= 4 || h >= ultima) s += `<rect class="g-banda" x="${f1(x(d))}" y="${m.t}" width="${f1(Math.max(2, x(h) - x(d)))}" height="${H - m.t - m.b}" rx="3"/>`;
   if (etiqueta) s += `<text class="g-escala" x="${m.l}" y="${m.t - 8}">${etiqueta}</text>`;
-  const n = W < 560 ? 3 : 5;
+  const n = Math.min(W < 560 ? 3 : 5, pts.length);
   for (let k = 0; k < n; k++) {
     const p = pts[Math.round((k / (n - 1)) * (pts.length - 1))];
-    s += `<text class="g-t" x="${f1(x(p.fecha))}" y="${H - 8}" text-anchor="${k === 0 ? 'start' : k === n - 1 ? 'end' : 'middle'}">${rango && rango <= 182 ? fechaCorta(p.fecha) : mes(p.fecha)}</text>`;
+    s += `<text class="g-t" x="${f1(x(p.fecha))}" y="${H - 8}" text-anchor="${k === 0 ? 'start' : k === n - 1 ? 'end' : 'middle'}">${t1 - t0 <= 182 * 864e5 ? fechaCorta(p.fecha) : mes(p.fecha)}</text>`;
   }
   // Escala de precios: líneas de referencia suaves con cifra redonda al borde derecho (no estorban a «Tu costo» ni al máximo).
   const evita = [promDentro ? y(promedio) : null, maximo30 ? y(maximo30.max) : null].filter((v) => v != null);
@@ -115,6 +123,13 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   if (promDentro) {
     const cerrada = `${linea}L${f1(xf)} ${f1(yPromedio)}L${f1(xi)} ${f1(yPromedio)}Z`;
     s += `<path class="g-zona-g" clip-path="url(#g-clip-g)" d="${cerrada}"/><path class="g-zona-p" clip-path="url(#g-clip-p)" d="${cerrada}"/>`;
+  }
+  if (anterior) {
+    // Los dos trazos comparten escala de precio y distancia en días.
+    const base = Date.parse(anterior[0].fecha);
+    const previoX = f => xi + (xf - xi) * (Date.parse(f) - base) / (t1 - t0);
+    const d = anterior.map((p, i) => `${i ? 'L' : 'M'}${f1(previoX(p.fecha))} ${f1(y(p.p))}`).join('');
+    s += `<path class="g-anterior" d="${d}"/>`;
   }
   s += `<path class="g-linea" d="${linea}"/>`;
   // (69 · rareza) Las cifras del eje van encima de los puntos (se pintan después, con su halo): un punto ya no tapa «$100,000».
@@ -156,7 +171,7 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   s += etiquetaMax;
   if (enRango.length && enRango.length <= 2) {
     const c = enRango.at(-1), [cx, cy] = cxy.at(-1);
-    const k = compras.length === 1 ? (libro ? 'La primera compra' : 'Tu primera compra') : libro ? 'La última compra' : 'Tu última compra';
+    const k = pasado ? 'Compra del periodo' : compras.length === 1 ? (libro ? 'La primera compra' : 'Tu primera compra') : libro ? 'La última compra' : 'Tu última compra';
     const l2 = `a ${usd0(c.precio)} · ${fechaCorta(c.fecha)}`;
     const ancho = Math.max(k.length * 7.6, l2.length * 7.2) + 8;
     // Se prueban varias posiciones (a cada lado y a distintas alturas, incluida la pegada al fondo o al techo) y gana la que
@@ -176,9 +191,11 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
       `<tspan x="${f1(tx)}" dy="17">${l2}</tspan></text></g>`;
   }
   const u = pts.at(-1);
-  s += `<circle class="g-pulso" cx="${f1(x(u.fecha))}" cy="${f1(y(u.p))}" r="5"/><circle class="g-hoy" cx="${f1(x(u.fecha))}" cy="${f1(y(u.p))}" r="5"/>`;
+  if (!pasado) s += `<circle class="g-pulso" cx="${f1(x(u.fecha))}" cy="${f1(y(u.p))}" r="5"/><circle class="g-hoy" cx="${f1(x(u.fecha))}" cy="${f1(y(u.p))}" r="5"/>`;
   s += `<g class="g-cursor" visibility="hidden"><line y1="${m.t}" y2="${H - m.b}"/><circle class="gc-p" r="6"/><circle class="gc-c" r="5" visibility="hidden"/></g></svg>`;
-  host.innerHTML = s;
+  // La curva ampliada puede tener una escala distinta a la que queda
+  // debajo. Sus degradados y recortes pertenecen a este SVG.
+  host.innerHTML = host.id === 'dg-lienzo' ? s.replaceAll('id="g-', 'id="dg-').replaceAll('url(#g-', 'url(#dg-') : s;
   if (fantasma) {
     fantasma.classList.add('g-sale');
     fantasma.classList.remove('g-entra');
@@ -207,9 +224,9 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
       <span>BTC hoy<b>${usd0(u.p)}</b></span>
       <span>${rango ? 'BTC · ' : ''}${plazo}<b data-tono="${cambio >= 0 ? 'sube' : 'baja'}">${pct(cambio)}</b></span>
       <span>${enRango.length === 1 ? 'Compra' : 'Compras'}<b>${entero(enRango.length)}</b></span>
-    </span>` : pegarHtml(`BTC <b>${usd0(u.p)}</b> hoy, <b data-tono="${cambio >= 0 ? 'sube' : 'baja'}">${pct(cambio)}</b> ${periodo}.` +
-    (operaciones ? `<span class="lec-tuya">${operaciones}</span>` : ''));
-  const est = { host, lectura, pts, x, y, W, H, visible, enRango: dibujadas, defecto, sel: null, rango, puntos, tarjeta, sr, editar, fijada: null, libro };
+    </span>` : pegarHtml(`<strong>BTC ${usd0(u.p)}</strong><b data-tono="${cambio >= 0 ? 'sube' : 'baja'}">${pct(cambio)}</b>` +
+    `<small>${fechas}${enRango.length ? ' · ' + entero(enRango.length) + (enRango.length === 1 ? ' compra' : ' compras') : ''}${porMes ? ' · un punto por mes' : ''}</small>`);
+  const est = { precioHoy: serie.at(-1).p, host, lectura, pts, x, y, W, H, visible, enRango: dibujadas, defecto, sel: null, rango, puntos, tarjeta, sr, editar, fijada: null, libro };
   EST.set(host, est);
   lectura.innerHTML = defecto;
   // Si había una compra fijada y sigue ahí tras repintar (el precio se refresca cada 30 s), se conserva su tarjeta.
@@ -269,7 +286,7 @@ function fijar(g, punto, anunciar = true) {
   // Un punto de mes dice cuántas compras junta y a qué precio salieron en promedio (no se edita: son varias).
   tx(t, '.gt-fecha', c.grupo ? `${c.nombre.replace(/^./, (l) => l.toUpperCase())} · ${c.n} ${c.n === 1 ? 'compra' : 'compras'}` : `${venta ? 'Venta o gasto' : c.extra ? 'Compra extra' : 'Compra'} · ${fechaLarga(c.fecha)}`);
   tx(t, '.gt-precio', `${venta ? '−' : '+'}${entero(c.sats)} sats`);
-  const hoy = g.pts.at(-1).p;
+  const hoy = g.precioHoy;
   const valorHoy = (c.sats / 1e8) * hoy;
   tx(t, '.gt-sub', c.grupo ? `${usd(c.monto)} a ${usd0(c.precio)} de promedio` : `${usd(c.monto)} a ${usd0(c.precio)}`);
   tx(t, '.gt-nota', [venta ? '' : `Hoy ${usdSigno(valorHoy - c.monto)} (${pct((valorHoy / c.monto - 1) * 100)})`, c.nota ? `«${c.nota}»` : ''].filter(Boolean).join(' · '));
@@ -308,11 +325,11 @@ function marcar(host, i, teclado = false) {
   const compra = g.enRango.filter((c) => c.fecha > ini && c.fecha < fin || c.fecha === p.fecha).at(-1);
   cc.setAttribute('visibility', compra ? 'visible' : 'hidden');
   if (compra) { cc.setAttribute('cx', f1(px)); cc.setAttribute('cy', f1(g.y(compra.precio))); }
-  const desde = (g.pts.at(-1).p / p.p - 1) * 100;
+  const desde = (g.precioHoy / p.p - 1) * 100;
   // El dato va en la tarjeta y se anuncia a los lectores de pantalla; el texto de arriba NO cambia (si cambiara de alto, el gráfico
   // y la leyenda se correrían bajo el dedo y el toque caería en otro sitio). Sin tarjeta, se escribe ahí como antes.
   const texto = `${p.vivo ? 'Ahora' : fechaLarga(p.fecha)} · BTC ${usd0(p.p)}${p.vivo ? '' : ` · desde entonces ${pct(desde)}`}` +
-    (compra ? `. ${textoCompra(g, compra)}${compra.grupo ? '' : ` el ${fechaCorta(compra.fecha)}`} (hoy ${usdSigno((compra.sats / 1e8) * g.pts.at(-1).p - compra.monto)})` : '');
+    (compra ? `. ${textoCompra(g, compra)}${compra.grupo ? '' : ` el ${fechaCorta(compra.fecha)}`} (hoy ${usdSigno((compra.sats / 1e8) * g.precioHoy - compra.monto)})` : '');
   if (!g.tarjeta) g.lectura.textContent = texto;
   tarjetaLectura(g, p, compra, desde);
   if (teclado && g.sr) g.sr.textContent = texto;
