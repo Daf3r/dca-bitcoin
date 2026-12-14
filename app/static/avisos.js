@@ -64,7 +64,7 @@ export function montarAvisos(api) {
       fila.className = 'av-fila';
       const cb = document.createElement('input');
       cb.type = 'checkbox';
-      cb.checked = c.activo;
+      cb.defaultChecked = c.activo;
       cb.dataset.cat = c.id;
       const txt = document.createElement('span');
       const b = document.createElement('b');
@@ -103,28 +103,56 @@ export function montarAvisos(api) {
   // «Retirar a tu wallet» (idea 146): el monto de este dispositivo; solo se muestra con esa categoría encendida (solo la tiene el admin).
   let umbral = 0;
   const conComas = (n) => (n > 0 ? n.toLocaleString('en-US') : '');
+  function mostrarImporte() {
+    $('av-wallet').hidden = !$('av-lista').querySelector('input[data-cat="wallet"]:checked');
+  }
   function pintarWallet(estado, activo) {
-    const enc = !!activo && estado.categorias.some((c) => c.id === 'wallet' && c.activo);
-    $('av-wallet').hidden = !enc;
-    if (!enc) return;
+    mostrarImporte();
+    if (!activo || !estado.categorias.some(c => c.id === 'wallet')) return;
     umbral = estado.umbral_wallet ?? 0;
     $('av-w-monto').value = conComas(umbral);
     $('av-w-ayuda').textContent = umbral > 0 ? `Te aviso cuando el exchange pase de ${conComas(umbral)} sats.` : 'Elige un monto para que el aviso funcione.';
   }
 
+  // El orden de las peticiones debe coincidir con el de los toques.
+  // Se puede volver a tocar mientras llega una confirmación anterior.
+  let cola = Promise.resolve();
+  const pendientes = new WeakMap();
+  function preferencia(control, cambio) {
+    const cuerpo = { endpoint: sub.endpoint, ...cambio };
+    const envio = cola.then(() => api('/api/push/prefs', { metodo: 'PUT', cuerpo }));
+    cola = envio.then(() => {}, () => {});
+    control.setAttribute('aria-busy', 'true');
+    pendientes.set(control, envio);
+    return envio;
+  }
+  function terminar(control, envio) {
+    if (pendientes.get(control) !== envio) return;
+    pendientes.delete(control);
+    control.removeAttribute('aria-busy');
+  }
+
+  let consulta = 0;
   async function refrescar() {
+    const n = ++consulta;
     error();
     const motivo = motivoNoDisponible();
     $('av-motivo').textContent = motivo ?? '';
     $('av-motivo').hidden = !motivo;
     sub = null;
+    pintarCategorias([]);
+    mostrarImporte();
     let estado = null;
     if (soporta()) {
       try {
-        sub = await suscripcionActual();
+        await cola;
+        const actual = await suscripcionActual();
+        if (n !== consulta) return;
+        sub = actual;
         if (sub) estado = await api('/api/push/estado', { metodo: 'POST', cuerpo: { endpoint: sub.endpoint } });
       } catch { /* sin red: se muestra como apagado */ }
     }
+    if (n !== consulta) return;
     const activo = !!estado?.suscrito;
     $('av-interruptor').hidden = !soporta() || Notification.permission === 'denied';
     $('av-interruptor').textContent = activo ? 'Desactivar los avisos en este dispositivo' : 'Activar los avisos en este dispositivo';
@@ -208,12 +236,21 @@ export function montarAvisos(api) {
     const cb = e.target.closest('input[data-cat]');
     if (!cb || !sub) return;
     error();
+    const cat = cb.dataset.cat, valor = cb.checked;
+    if (cat === 'wallet') mostrarImporte();
+    const envio = preferencia(cb, { prefs: { [cat]: valor } });
     try {
-      const r = await api('/api/push/prefs', { metodo: 'PUT', cuerpo: { endpoint: sub.endpoint, prefs: { [cb.dataset.cat]: cb.checked } } });
-      if (cb.dataset.cat === 'wallet') pintarWallet(r, true);
+      const r = await envio;
+      // defaultChecked conserva la última decisión aceptada. Modificarla
+      // no mueve la casilla que el usuario ya ha vuelto a pulsar.
+      cb.defaultChecked = r.categorias.find(c => c.id === cat)?.activo ?? valor;
     } catch (err) {
-      cb.checked = !cb.checked;
+      if (!cb.isConnected || pendientes.get(cb) !== envio) return;
+      cb.checked = cb.defaultChecked;
+      if (cat === 'wallet') mostrarImporte();
       error(err.message || 'No se pudo guardar.');
+    } finally {
+      terminar(cb, envio);
     }
   });
 
@@ -223,12 +260,19 @@ export function montarAvisos(api) {
     const texto = $('av-w-monto').value.replace(/[,\s]/g, '');
     const n = texto === '' ? 0 : Number(texto);
     if (!/^\d*$/.test(texto) || !Number.isSafeInteger(n)) { $('av-w-monto').value = conComas(umbral); error('Escribe solo números (sats), por ejemplo 1,000,000.'); return; }
+    const campo = $('av-w-monto'), vista = consulta;
+    const envio = preferencia(campo, { umbral_wallet: n });
     try {
-      const r = await api('/api/push/prefs', { metodo: 'PUT', cuerpo: { endpoint: sub.endpoint, umbral_wallet: n } });
-      pintarWallet(r, true);
+      const r = await envio;
+      if (consulta !== vista) return;
+      umbral = r.umbral_wallet ?? 0;
+      if (pendientes.get(campo) === envio) pintarWallet(r, true);
     } catch (err) {
-      $('av-w-monto').value = conComas(umbral); // se vuelve a lo guardado
+      if (consulta !== vista || pendientes.get(campo) !== envio) return;
+      campo.value = conComas(umbral);
       error(err.message || 'No se pudo guardar el monto.');
+    } finally {
+      terminar(campo, envio);
     }
   });
 

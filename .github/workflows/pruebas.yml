@@ -195,6 +195,7 @@ jobs:
         if: matrix.parte == '2/3'
         run: |
           node tests/catorce_agilidad.mjs
+          node tests/catorce_avisos.mjs
           node tests/catorce_lienzo.mjs
           node tests/catorce_camara.mjs
           node tests/catorce_osos.mjs
