@@ -258,6 +258,52 @@ if ('ResizeObserver' in window) {
   for (const e of [$('pestanas'), ...$('pestanas').children]) ro.observe(e);
 }
 
+// Cuatro marcapáginas en memoria. Solo la barra y el gesto los usan.
+// Los atajos a una compra o a una medalla tienen su propio destino.
+const lecturas = new Map();
+function recordarLectura() {
+  const margen = enDock() ? 56 : 132;
+  const principal = $('principal');
+  const desde = margen - principal.getBoundingClientRect().top;
+  if (desde <= 88) {
+    lecturas.delete(actual);
+    return;
+  }
+  // Al girar el teléfono una tarjeta puede cambiar de columna o crecer.
+  // Preferir la que se estaba leyendo. La distancia al comienzo sirve
+  // de respaldo si desapareció o si se ha movido el contenido.
+  let punto = null, distancia = Infinity;
+  for (const el of principal.querySelectorAll(`[data-p="${actual}"]`)) {
+    const r = el.getBoundingClientRect();
+    if (r.height < 8 || r.bottom < margen || r.top > innerHeight) continue;
+    const diferencia = Math.abs(r.top - margen);
+    if (diferencia < distancia) {
+      punto = { el, desplazamiento: r.top - margen };
+      distancia = diferencia;
+    }
+  }
+  lecturas.set(actual, { desde, punto });
+}
+
+function cambiarVista(cual, gesto = false) {
+  recordarLectura();
+  const marca = lecturas.get(cual);
+  const foco = document.activeElement;
+  const darFoco = gesto && (foco?.closest('[data-p]') || $('pestanas').contains(foco));
+  irAPestana(cual, { desplazar: !marca });
+  if (darFoco) $('pestanas').querySelector('[aria-current]')?.focus({preventScroll:true});
+  if (!marca || actual !== cual) return;
+  const margen = enDock() ? 56 : 132;
+  const { punto, desde } = marca;
+  const r = punto?.el.getBoundingClientRect();
+  const recorrido = r?.height && punto.el.dataset.p === actual
+    ? r.top - Math.max(punto.desplazamiento, 8 - r.height)
+    : $('principal').getBoundingClientRect().top + desde;
+  // Recolocar antes de que se dibuje la nueva página. La animación de
+  // entrada sigue la dirección del cambio y respeta el nivel de efectos.
+  window.scrollBy({top:recorrido - margen, behavior:'instant'});
+}
+
 /** La barra puede ser pegajosa (no sirve para saber hasta dónde se bajó): se compara con el inicio natural del cuerpo. */
 function subirAlInicio() {
   const arriba = $('principal').getBoundingClientRect().top;
@@ -289,6 +335,7 @@ export function verHistoria() {
 }
 
 export function fijarModoPestanas(si) {
+  if (si !== porPestanas) lecturas.clear();
   porPestanas = si;
   guardar(CLAVE_MODO, si ? null : 'todo');
   aplicar();
@@ -298,18 +345,21 @@ export const etiquetaModo = () => `Pantalla: ${porPestanas ? 'por pestañas' : '
 
 $('pestanas').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-pestana]');
-  if (b && b.dataset.pestana !== actual) irAPestana(b.dataset.pestana);
+  if (b && b.dataset.pestana !== actual) cambiarVista(b.dataset.pestana);
   // En el dock, tocar la pestaña en la que ya estás sube hasta arriba del todo (la escena), como en las apps.
   else if (b && enDock() && window.scrollY > 0) window.scrollTo({ top: 0, behavior: reducido() ? 'auto' : 'smooth' });
 });
-// Flechas izquierda y derecha entre las pestañas (además de Tab), como una barra de pestañas.
+// El menú es fijo en el móvil y pegajoso en escritorio. Al mover solo
+// el foco debe quedarse en su lugar, sin centrar el botón en la página.
 $('pestanas').addEventListener('keydown', (e) => {
-  const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-  if (!d) return;
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
   const i = PESTANAS.indexOf(document.activeElement?.dataset?.pestana);
   if (i < 0) return;
+  const n = PESTANAS.length;
+  const destino = { ArrowLeft:(i+n-1)%n, ArrowRight:(i+1)%n, Home:0, End:n-1 }[e.key];
+  if (!Number.isInteger(destino)) return;
   e.preventDefault();
-  $('pestanas').querySelectorAll('button')[(i + d + PESTANAS.length) % PESTANAS.length].focus();
+  $('pestanas').querySelectorAll('button[data-pestana]')[destino].focus({preventScroll:true});
 });
 /**
  * (Campamento 69 · 29) Deslizar entre pestañas con el dedo, en el dock. Escuchas pasivas (el desplazamiento vertical sigue siendo el
@@ -365,7 +415,7 @@ const finGesto = (e) => {
   soltarArrastre();
   if (e.type === 'touchcancel') return;
   const i = PESTANAS.indexOf(actual), a = i + (g.dx < 0 ? 1 : -1), rapido = Math.abs(g.dx) / Math.max(1, e.timeStamp - g.t) > 0.45;
-  if (a >= 0 && a < PESTANAS.length && (Math.abs(g.dx) > 64 || (rapido && Math.abs(g.dx) > 28))) irAPestana(PESTANAS[a]);
+  if (a >= 0 && a < PESTANAS.length && (Math.abs(g.dx) > 64 || (rapido && Math.abs(g.dx) > 28))) cambiarVista(PESTANAS[a], true);
 };
 cuerpoG.addEventListener('touchend', finGesto, { passive: true });
 cuerpoG.addEventListener('touchcancel', finGesto, { passive: true });
