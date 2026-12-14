@@ -398,15 +398,25 @@
           <path class="tr-llovizna" d="M14 -20l-3 9M44 -8l-4 12M74 -19l-5 9M104 -7l-3 12M123 -18l-4 9M153 -6l-5 12M183 -17l-3 9M213 -5l-4 12M232 -16l-5 9M262 -4l-3 12M292 -15l-4 9M311 -3l-5 12M341 -14l-3 9M371 -2l-4 12M401 -13l-5 9M420 -1l-3 12M450 -12l-4 9M480 0l-5 12M18 19l-4 9M48 31l-5 13M78 20l-3 11M97 32l-4 9M127 21l-5 13M157 33l-3 11M176 22l-4 9M206 34l-5 13M236 23l-3 11M266 12l-4 9M285 24l-5 13M315 13l-3 11M345 25l-4 9M375 14l-5 13M394 26l-3 11M424 15l-4 9M454 27l-5 13M473 16l-3 11M22 58l-5 9M41 47l-3 14M71 59l-4 13M101 48l-5 12M131 60l-3 11M150 49l-4 10M180 61l-5 9M210 50l-3 14M240 62l-4 13M259 51l-5 12M289 63l-3 11M319 52l-4 10M338 64l-5 9M368 53l-3 14M398 65l-4 13M428 54l-5 12M447 66l-3 11M477 55l-4 10"/>
           <path class="tr-isla" d="M0 49L79 54 124 66 181 79 0 87ZM256 77L296 70 311 63 325 62 334 58 351 58 378 49 433 44 480 46V88Z"/>
           <path class="tr-cerca" d="M0 61L38 62 72 71Q138 84 202 82T338 72Q395 74 480 57V96H0Z"/>
+          <g class="tr-bancal">
+            <path class="tr-cerca" d="M35 78Q84 53 130 69L101 76L35 77ZM170 81Q201 62 245 63L316 70L378 58L469 69V89H160Z"/>
+            <path fill="#e7b966" d="M71 82L88 65H95L91 74L102 82ZM223 85 254 70 261 71 244 82ZM404 81 387 67 395 66 430 81Z"/>
+          </g>
           <path class="tr-pinar" d="M15 70l11-18h-5l8-15-3 1 8-17 8 17-4-1 9 15h-5l13 21ZM47 71l8-16h-3l7-14 8 14h-4l11 19ZM86 76l8-11h-4l7-13 6 13h-3l8 13ZM320 78l8-13h-4l9-19 9 19h-4l10 13ZM346 78l9-12h-4l7-12 7 12h-4l8 12ZM408 74l12-17h-5l10-16h-4l9-17 10 17h-4l11 16h-6l10 14ZM437 67l10-11h-4l9-16 8 16h-4l9 12Z"/>
           <path class="tr-vereda" d="M0 84Q55 77 140 87T333 83Q437 75 480 79V97H0Z"/>
           <path class="tr-hierba" d="M3 77l6-9v6l6-3-3 7Zm26 0 2-6 5 5 4-4 1 7Zm47 2 9-5-3 5 6-2 2 4Zm55 5 7-8-2 6 7-2-4 5Zm46 3 6-5 6 5Zm125-3 4-6v6l5-3-1 4Zm61-5 6-6-1 5 8-2-4 5Zm43 1 3-9 4 6 7-6-3 9Zm46-3 2-9 4 7 6-3-2 6Z"/>
           <path class="tr-flores" d="M17 83l2-7 2 7Zm62 1 1-6 2 6Zm36 2 2-4 1 4Zm43 2 1-7 2 7Zm192-6 2-5 2 4Zm70-2 3-6 1 6Zm48-1 2-8 2 8Z"/>
         </svg>
         <span class="tr-refugio" id="t-refugio"></span>
+        <span id="t-pueblos" hidden></span>
         <span class="tr-viajero" id="t-viajero"></span>
       </div>
-      <span class="tr-esc" id="t-esc" aria-hidden="true"></span><p class="tr-pasos-t" id="t-pasos-t"></p></div>
+      <span class="tr-esc" id="t-esc" aria-hidden="true"></span>
+      <div id="t-paradas" role="group" aria-label="Visitar las próximas paradas" hidden></div>
+      <div class="tr-pie"><p class="tr-pasos-t" id="t-pasos-t"></p>
+        <button type="button" id="t-intercambiar" hidden>Ver montaña</button>
+      </div>
+    </div>
     <div class="tr-atajos">
       <button id="t-ruta" type="button" aria-haspopup="dialog" aria-label="Explorar metas">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="3"/><path d="M9 18h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h2m4 2V2l7 3-7 3Z"/></svg>

@@ -2,9 +2,11 @@ import { pintarTitulo } from './privacidad.js';
 export { tituloConSaldo, fijarTituloConSaldo, pintarTitulo } from './privacidad.js';
 import { pintarSaldo, pintarMinicab, pintarPrecio, pintarTextos } from './saldo.js';
 export { pintarLinea, pintarMinicab, pintarPrecio, anchoCifra } from './saldo.js';
-import { avanceEnTexto, bosqueFamiliar, escalaFiesta, MS_FIESTA, acentoDe, aniosDelLibro, aniversario, cumpleHoy, eco, efemeride, lluviaEstrellas, cruzo1Btc, entero, etapaCelebrada, hayAurora, hoyISO, llevaTu, mesesDelLibro, nombreHito, primeraCompra, rangoEtapa, resumen, numCorto, tramoEtapas, satsCorto, } from './lib.js';
+import { avanceEnTexto, bosqueFamiliar, escalaFiesta, MS_FIESTA, acentoDe, aniosDelLibro, aniversario, cumpleHoy, eco, efemeride, lluviaEstrellas, cruzo1Btc, entero, etapaCelebrada, hayAurora, hoyISO, llevaTu, mesesDelLibro, nombreHito, primeraCompra, rangoEtapa, resumen, numCorto, tramoEtapas, satsCorto, textoMeta } from './lib.js';
 import { pintarAnillo } from './anillo.js';
-import { actualizarRuta } from './ruta.js';
+import { actualizarRuta, abrirRuta } from './ruta.js';
+import { lugarDeParada, postalParada } from './arte-paradas.js';
+import { plazoCercano } from './rumbo.js';
 import { avisar } from './avisar.js';
 import { pintarFavicon } from './favicon.js';
 import { pintarInsignia } from './insignia.js';
@@ -18,7 +20,7 @@ import { paradaTramo, pintarRefugio } from './arte-refugio.js';
 import { enFiesta, terminarFiesta } from './fiesta.js';
 import { chocolateHoy, farolEncendido } from './celebracion.js';
 import { ofrecerAvisos, pintarSaludo } from './cuenta.js';
-import { $, R, S, esAdmin, fijarR, reducido, vozLibro } from './estado.js';
+import { $, R, S, esAdmin, fijarR, reducido, vozLibro, rutaCercana } from './estado.js';
 import { actualizarIndice } from './indice.js';
 import { pintarLista, pintarRecibo, pintarUltimaPiedrita } from './lista.js';
 import { actualizarGraficos } from './mercado.js';
@@ -278,59 +280,120 @@ new IntersectionObserver(([entrada]) => {
   } else tiempoValle.disconnect();
 }).observe(valle);
 
+// 261 · El sendero cercano y la escalera permanente comparten el valle.
+// Cambiar la vista no modifica el libro ni la meta de otra cuenta.
+let etapasGrandes=false;
+let vistaDePueblos='';
+$('t-intercambiar').addEventListener('click',()=>{
+  etapasGrandes=!etapasGrandes;
+  pintarTramo();
+});
+$('t-paradas').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if (!b || b.closest('[hidden]')) return;
+  abrirRuta(Number(b.value),b);
+});
+
+function prepararPueblos(lista,lectura) {
+  const zona=$('t-paradas'), dibujo=$('t-pueblos');
+  dibujo.hidden=zona.hidden=!lista.length;
+  refugio.hidden=!!lista.length;
+  const clave=lista.map(p=>p.m+'/'+p.orden).join();
+  if (vistaDePueblos!==clave) {
+    vistaDePueblos=clave;
+    const foco=zona.contains(document.activeElement) && document.activeElement.value;
+    dibujo.innerHTML=lista.map(postalParada).join('');
+    zona.replaceChildren(...lista.map(p=>{
+      const b=document.createElement('button');
+      b.type='button';
+      b.setAttribute('aria-haspopup','dialog');
+      b.value=String(p.m);
+      b.textContent=textoMeta(p.m,false);
+      b.title=lugarDeParada(p).nombre;
+      return b;
+    }));
+    if (foco) ([...zona.children].find(b=>b.value===foco)??zona.firstChild??$('t-ruta')).focus({preventScroll:true});
+  }
+  for (const [i,p] of lista.entries()) {
+    const b=zona.children[i];
+    const plazo=plazoCercano(p.m-R.sats,lectura.ritmo).replace('≈','Aproximadamente');
+    const distancia=p.m-R.sats;
+    const resto=distancia===1?'Falta 1 sat':`Faltan ${entero(distancia)} sats`;
+    b.setAttribute('aria-label',`${b.textContent}. ${b.title}. ${entero(p.m)} sats. ${resto}. ${plazo}`.trim());
+  }
+}
+
 function pintarTramo() {
   actualizarRuta();
   $('t-anuario').hidden = !R.nCompras;
   $('tramo').hidden = !S.cargado || (S.errorCarga && !R.n);
-  const prog = progresoEtapa();
-  const meta = R.etapa >= 1e8 ? nombreHito(R.etapa) : `${nombreHito(R.etapa)} sats`;
+  const lectura=rutaCercana();
+  const paradas=lectura.paradas;
+  if (!paradas.length) etapasGrandes=false;
+  const parada=etapasGrandes ? null : paradas[0];
+  const cerca=!!parada;
+  const desde=parada?.desde ?? R.etapaPrev;
+  const hasta=parada?.m ?? R.etapa;
+  const restante=hasta-R.sats;
+  $('t-tramo').textContent=cerca?'Próxima parada':'Próxima etapa';
+  $('tramo').toggleAttribute('data-paradas',cerca);
+  $('t-intercambiar').hidden=!paradas.length;
+  $('t-intercambiar').textContent=cerca?'Ver montaña':'Ver paradas';
+  const meta=textoMeta(hasta);
   $('t-meta').textContent = meta;
-  $('t-meta').style.setProperty('--n', String(meta.length)); // la meta va en un renglón: con muchos caracteres, la letra baja (CSS)
+  $('t-meta').style.setProperty('--n', String(meta.length));
+  $('t-meta').toggleAttribute('data-largo',meta.length>11);
   const falta = $('t-falta');
-  falta.textContent = R.etapa - R.sats === 1 ? 'falta ' : 'faltan ';
-  dual(falta, entero(R.etapa - R.sats), R.etapa - R.sats >= 1e8 ? satsCorto(R.etapa - R.sats) : numCorto(R.etapa - R.sats)); // «6.5B» sería ambiguo: en BTC
-  const p = Math.max(0, Math.min(1, prog));
+  falta.textContent = restante===1?'falta ':'faltan ';
+  dual(falta, entero(restante), restante>=1e8 ? satsCorto(restante) : numCorto(restante));
+  const p = Math.max(0,Math.min(1,(R.sats-desde)/(hasta-desde)));
   requestAnimationFrame(() => pintarAnillo($('t-anillo-svg'), [{ clase: 'an-naranja', desde: 0, hasta: p }]));
-  const etapa = avanceEnTexto(R.sats, R.etapa, R.etapaPrev);
-  $('t-pct').textContent = etapa;
-  $('t-anillo').title = `Avance desde ${entero(R.etapaPrev)} sats hasta ${meta}`;
-  $('t-anillo').setAttribute('aria-label', `${vozLibro() ? 'El libro va' : 'Vas'} en ${etapa.replace('<', 'menos del ')} de la etapa de ${entero(R.etapaPrev)} sats a ${meta}`);
-  // La escalerita del tramo (campamento 21): las etapas entre la última con sello y la siguiente; la que sigue se llena con el avance.
-  const tr = tramoEtapas(R.sats), esc = $('t-esc');
-  $('t-pasos').hidden = !R.n || tr.pasos.length < 2;
-  tramoVisible = $('t-pasos').hidden ? null : tr;
-  if (tramoVisible) {
-    if (esc.children.length !== tr.pasos.length) esc.replaceChildren(...tr.pasos.map(() => document.createElement('i')));
-    esc.style.setProperty('--n', String(tr.pasos.length));
-    const viajero = $('t-viajero');
-    if (!viajero.firstChild) viajero.innerHTML = pose('mochila', { tam: 46, plantar: false });
-    // La escala reparte el espacio entre etapas por igual. El hueco de
-    // separación cuenta solo al terminar una etapa, nunca dentro de ella.
-    const posicion = (tr.hechas + p) / tr.pasos.length;
-    viajero.style.setProperty('--pos', String(posicion));
-    valle.toggleAttribute('data-izquierda', posicion > 0.5);
+  const etapa=avanceEnTexto(R.sats,hasta,desde);
+  $('t-pct').textContent=etapa;
+  $('t-anillo').title=`Avance desde ${entero(desde)} sats hasta ${meta}`;
+  $('t-anillo').setAttribute('aria-label', `${vozLibro()?'El libro va':'Vas'} en ${etapa.replace('<','menos del ')} de la etapa de ${entero(desde)} sats a ${meta}`);
+  const tr=cerca ? {pasos:paradas.map(p=>p.m),hechas:0} : tramoEtapas(R.sats);
+  const mapa=!!R.n && (cerca || tr.pasos.length>=2);
+  $('t-pasos').hidden=!mapa&&!paradas.length;
+  valle.hidden=$('t-esc').hidden=!mapa;
+  const esc=$('t-esc');
+  tramoVisible=mapa && !cerca ? tr : null;
+  prepararPueblos(cerca?paradas:[],lectura);
+  if (mapa) {
+    if(esc.children.length!==tr.pasos.length) esc.replaceChildren(...tr.pasos.map(()=>document.createElement('i')));
+    $('t-pasos').style.setProperty('--n',String(tr.pasos.length));
+    const viajero=$('t-viajero');
+    if (!viajero.firstChild) viajero.innerHTML=pose('mochila',{tam:46,plantar:false});
+    // El hueco entre segmentos solo cuenta al terminar una etapa.
+    const posicion=(tr.hechas+p)/tr.pasos.length;
+    viajero.style.setProperty('--pos',String(posicion));
+    valle.toggleAttribute('data-izquierda',posicion>.5);
     actualizarParada();
-    viajero.style.setProperty('--fraccion', String(p));
-    [...esc.children].forEach((el, i) => { el.className = i < tr.hechas ? 'hecha' : i === tr.hechas ? 'sig' : ''; el.style.setProperty('--p', i === tr.hechas ? p.toFixed(3) : '0'); });
-    pegado($('t-pasos-t'), `Etapa ${tr.hechas + 1} de ${tr.pasos.length} · ${nombreHito(tr.desde)} a ${nombreHito(tr.hasta)}${tr.hasta >= 1e8 ? '' : ' sats'}`);
+    viajero.style.setProperty('--fraccion',String(p));
+    [...esc.children].forEach((el,i)=>{
+      el.className=i<tr.hechas?'hecha':i===tr.hechas?'sig':'';
+      el.style.setProperty('--p',i===tr.hechas?p.toFixed(3):'0');
+    });
   }
-  // El anillo reinicia al cruzar una etapa. El mapa cuenta desde cero.
-  // Al empezar ambas distancias coinciden y basta con una sola barra.
-  $('t-ritmo').textContent = R.proyeccion ? `A este ritmo · ${plazo(R.proyeccion)}` : 'Ver avance en la montaña';
-  $('t-parcial').hidden = !R.etapaPrev;
-  $('t-desde').textContent = `Desde ${entero(R.etapaPrev)} sats`;
-  $('t-pct-etapa').textContent = etapa;
-  $('t-parcial').querySelector('progress').value = p;
-  const total = R.sats / R.etapa;
-  $('t-hasta').textContent = `Total hacia ${entero(R.etapa)} sats`;
-  $('t-pct-total').textContent = avanceEnTexto(R.sats, R.etapa);
-  $('t-total').querySelector('progress').value = total;
-  const cumbre = R.meta >= 1e8 ? nombreHito(R.meta) : `${nombreHito(R.meta)} sats`;
-  $('t-altura').textContent = R.sats < 10000
-    ? 'El sendero empieza en 10,000 sats. El anillo cuenta desde el primer sat.'
-    : `Cumbre de ${cumbre}. Al alcanzarla, la montaña se amplía hasta la siguiente bandera.`;
-  $('t-media').hidden = !R.proyeccion;
-  $('t-media').textContent = R.proyeccion
-    ? `Promedio de 6 meses · ${entero(R.satsMes)} sats/mes${R.nExtra ? ', sin compras extra' : ''}.` : '';
+  const actual=cerca ? lugarDeParada(parada).nombre :
+    mapa ? `Etapa ${tr.hechas+1} de ${tr.pasos.length} · ${nombreHito(tr.desde)} a ${textoMeta(tr.hasta)}` : 'Primera etapa';
+  pegado($('t-pasos-t'),actual);
+  const plazoActual=plazoCercano(restante,lectura.ritmo);
+  $('t-ritmo').textContent=plazoActual ? `A este ritmo · ${plazoActual}` : 'Ver avance en la montaña';
+  $('t-parcial').hidden=!desde;
+  $('t-desde').textContent=`Desde ${entero(desde)} sats`;
+  $('t-pct-etapa').textContent=etapa;
+  $('t-parcial').querySelector('progress').value=p;
+  $('t-hasta').textContent=`Total hacia ${entero(hasta)} sats`;
+  $('t-pct-total').textContent=avanceEnTexto(R.sats,hasta);
+  $('t-total').querySelector('progress').value=R.sats/hasta;
+  $('t-altura').textContent=cerca && !parada.permanente ?
+    `Siguiente etapa de la montaña · ${textoMeta(R.etapa)}` : R.sats<10000 ?
+    'El sendero empieza en 10,000 sats. El anillo cuenta desde el primer sat.' :
+    `Cumbre de ${textoMeta(R.meta)}. Al alcanzarla, la montaña se amplía hasta la siguiente bandera.`;
+  const ritmo=lectura.ritmo;
+  $('t-media').hidden=!ritmo;
+  $('t-media').textContent=ritmo ?
+    `${ritmo.porSemana<1?'<1':entero(ritmo.porSemana)} sats netos por semana, sin contar extras.` : '';
 }
 export const plazo = (m) => (m < 1 ? 'menos de un mes' : `${Math.round(m)} ${Math.round(m) === 1 ? 'mes' : 'meses'}`);

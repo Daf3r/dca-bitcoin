@@ -37,3 +37,10 @@ En Metas se puede elegir una de las próximas paradas o seguir hasta una de las 
 - Al simular, cada botón indica los aportes necesarios desde el saldo actual. Una extra cambia los tres cálculos, siempre como una sola compra de hoy para cada destino. Las columnas son alternativas, no se suman. La frecuencia y la unidad se conservan al pasar de una a otra.
 - Una nueva cumbre personal o familiar propone el primer destino. Las cumbres ya guardadas conservan su nombre e importe. La carta voluntaria recuerda los sats elegidos aunque la ruta cambie después. Su selector, la carta y el registro usan el mismo formato sin redondear a otra cota. Se conservan los permisos existentes.
 - Se probaron los tres tamaños, los seis lugares, día y noche, el tema claro, teclado, cuenta de lectura con letra ampliada y el regreso desde las postales. Los bloques de mapa y cumbres de `tests/test_ui.mjs` conservan las comprobaciones de accesos, distancias, cartas, creación de metas y corrección del libro.
+
+## 261 · Del saldo a la montaña
+
+La línea bajo el saldo de administración y la tarjeta de Resumen usan la misma parada cercana. El anillo mide el tramo desde la salida. Al desplegarlo, las dos barras distinguen ese avance del porcentaje sobre la meta completa y se conserva como referencia la etapa permanente. La voz de lectura y la privacidad se mantienen.
+
+- Las tres estampas de la orilla se pueden tocar, igual que los importes de debajo. Se abre el mapa en esa parada y al cerrar se vuelve al botón que la abrió. La primera tiene una actividad propia con todos los efectos. Se detiene fuera de pantalla y se respeta la reducción de movimiento.
+- **Ver montaña** conserva las etapas entre refugios con su escena, su actividad a cada hora y su mochila sobre el segmento correspondiente. **Ver paradas** vuelve al recorrido corto. El cambio de precio conserva la elección mientras se está leyendo.

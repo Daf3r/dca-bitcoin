@@ -242,8 +242,10 @@ function prepararAporte() {
   aporte.placeholder = dolares ? '0.00' : '0';
 }
 
-export function abrirRuta(meta = null) {
-  desdeHito = meta == null ? '' : String(meta);
+let desdeParada=null;
+export function abrirRuta(meta = null,origen=null) {
+  desdeParada=origen;
+  desdeHito = meta == null || origen ? '' : String(meta);
   const {ritmo}=rutaCercana();
   const enDolares=ritmo?.aporteUSD>0 && S.precio && !S.viejo && !S.errorPrecio;
   unidad.value=enDolares ? 'usd' : 'sats';
@@ -275,6 +277,10 @@ ventana.addEventListener('close', () => {
   clave = '';
   aporte.value = extra.value = '';
   atajos(0);
+  if (desdeParada) {
+    (desdeParada.isConnected && !desdeParada.closest('[hidden]') ? desdeParada : $('t-ruta')).focus({preventScroll:true});
+    desdeParada=null;
+  }
   for (const id of ['ru-inicio','ru-tiempos','ru-rango','ru-supuesto','ru-llegada', 'ru-razon', 'ru-precio', 'ru-saldo', 'ru-pct', 'ru-cantidad', 'ru-btc', 'ru-usd']) $(id).textContent = '';
 });
 destino.addEventListener('change', actualizarRuta);

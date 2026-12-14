@@ -32,6 +32,49 @@ async function revisar(p,selector='#d-ruta') {
 }
 
 
+
+async function sendero(p,lector) {
+  const actual=async()=>p.evaluate(()=>['t-meta','t-pct','t-desde','t-pct-total'].map(id=>document.getElementById(id).textContent));
+  const cercanas=p.locator('#t-paradas button');
+  const cambiar=p.locator('#t-intercambiar');
+  const muestra=[{...apertura,sats:2363300},...habitual];
+  const pintar=async(compras=muestra)=>mostrar(p,{compras,precio:65000,viejo:false});
+  await pintar();
+  assert.deepEqual(await actual(),['3.15M sats','37%','Desde 3,000,000 sats','97%']);
+  if(!lector)assert.match(await p.innerText('#prox'),/94,393 sats para 3.15M/);
+  assert.match(await p.innerText('#t-ritmo'),/2 semanas/);
+  assert.match(await p.innerText('#t-pasos-t'),/Jardín de cristal/);
+  assert.equal(await p.locator('#t-pueblos .ru-lugar').count(),3);
+  assert.equal(await cercanas.count(),3);
+  await p.locator('#tramo').scrollIntoViewIfNeeded();
+  await revisar(p,'#tramo');
+  await cercanas.last().press('Enter');
+  assert.equal(await p.inputValue('#ru-destino'),'3500000');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>document.activeElement===document.querySelector('#t-paradas button:last-child'));
+  await cambiar.press('Enter');
+  assert.equal(await cercanas.first().isVisible(),false);
+  assert.deepEqual(await actual(),['3.5M sats','11%','Desde 3,000,000 sats','87%']);
+  assert.equal(await p.locator('#t-esc i').count(),5);
+  await mostrar(p,{precio:61000});
+  assert.deepEqual(await actual(),['3.5M sats','11%','Desde 3,000,000 sats','87%']);
+  if(!lector) {
+    await p.click('#prox button');
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'t-ritmo');
+    assert.equal(await p.locator('#t-progreso').evaluate(e=>e.open),true);
+    await p.locator('#t-ritmo').press('Enter');
+  } else await cambiar.press('Enter');
+  assert.equal(await p.innerText('#t-meta'),'3.15M sats');
+  await pintar([{...habitual[0],sats:3600}]);
+  assert.equal(await p.innerText('#t-meta'),'10k sats');
+  assert.equal(await p.innerText('#t-pct'),'36%');
+  assert.doesNotMatch(await p.innerText('#t-ritmo'),/semanas/);
+  await pintar([{...habitual[0],sats:270000}]);
+  assert.equal(await p.innerText('#t-meta'),'500k sats');
+  assert.equal(await cambiar.isVisible(),false);
+  await pintar(libro);
+}
+
 async function visitar(p,lector) {
   await p.locator('#t-ruta').press('Enter');
   const botones=p.locator('#ru-comparar button'), destino=p.locator('#ru-destino');
@@ -159,6 +202,7 @@ try{
       p.on('request',r=>{if (r.method()!=='GET')peticiones.push(r.method())});
       const {sats}=await mostrar(p,{compras:libro,traslados:[],precio:65000,viejo:false,errorPrecio:false});
       assert.equal(sats,2972307);
+      await sendero(p,lector);
       await visitar(p,lector);
       await simular(p,lector);
       assert.deepEqual(peticiones,[],'La prueba de aportes no escribe en el servidor');

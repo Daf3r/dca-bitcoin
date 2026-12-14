@@ -5468,6 +5468,7 @@ try {
       // ---- «Próxima etapa»: la meta cercana y la escalerita del tramo
       const a = await ent(sAnio, ADMIN, { hora: 22, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, conLocal([['libro.efectos', 'todos']]));
       const tr = () => a.p.evaluate(() => ({ meta: document.getElementById('t-meta').textContent, aria: document.getElementById('t-anillo').getAttribute('aria-label'), pasos: !document.getElementById('t-pasos').hidden, n: document.querySelectorAll('#t-esc i').length, hechas: document.querySelectorAll('#t-esc i.hecha').length, sig: document.querySelectorAll('#t-esc i.sig').length, txt: document.getElementById('t-pasos-t').textContent, escAria: document.getElementById('t-esc').getAttribute('aria-hidden') }));
+      if (await a.p.isVisible('#t-intercambiar')) await a.p.click('#t-intercambiar');
       let t = await tr();
       eq([t.meta, t.pasos, t.n, t.hechas, t.sig, t.txt, t.escAria], ['1.25M sats', true, 6, 0, 1, 'Etapa 1 de 6 · 1M a 2.5M sats', 'true'], `21·próxima: la meta cercana y su tramo (${JSON.stringify(t)})`);
       const viajero = () => a.p.evaluate(() => {
@@ -5540,6 +5541,7 @@ try {
       await cr.ctx.close();
       // ---- La escalerita para quien solo mira, sin tuteo; y en 320 px con letra muy grande, sin desbordes
       const l = await ent(sAnio, LECTOR, { hora: 15, viewport: { width: 320, height: 640 } }, conLocal([['libro.letra', 'muy-grande']]));
+      if (await l.p.isVisible('#t-intercambiar')) await l.p.click('#t-intercambiar');
       await l.p.locator('.tr-valle').scrollIntoViewIfNeeded();
       await l.p.waitForSelector('.tr-valle[data-visible] .tr-escena');
       const margen = await l.p.evaluate(() => {
@@ -5557,7 +5559,9 @@ try {
     const sHoy = await servidor('hoy');
     try {
       const h = await ent(sHoy, ADMIN, { hora: 15 });
-      ok(!(await ver(h.p, '#t-pasos')) && (await h.p.textContent('#t-meta')) === '100k sats', '21·próxima: al empezar no hay escalerita y la meta es 100k');
+      eq([await h.p.textContent('#t-meta'),await h.p.locator('#t-paradas button').count()],['50k sats',3],'261 · el primer tramo ofrece paradas en 50, 75 y 100 mil');
+      await h.p.click('#t-intercambiar');
+      ok(!(await ver(h.p, '#t-esc')) && (await h.p.textContent('#t-meta')) === '100k sats', '21·próxima: al empezar no hay escalerita de etapas y la primera sigue en 100k');
       await h.ctx.close();
     } finally { sHoy.parar(); }
     // ---- «Tu historia» y el reporte de etapas con un libro largo
@@ -11931,7 +11935,7 @@ try {
       const antes = await libro();
       eq(antes.slice(0, 2), [532702, 750000], '83 · usa los mismos sats y etapa del libro');
       eq(await p.evaluate(() => ['t-pct', 't-desde', 't-pct-etapa', 't-hasta', 't-pct-total'].map((id) => document.getElementById(id).textContent)),
-        ['13%', 'Desde 500,000 sats', '13%', 'Total hacia 750,000 sats', '71%'], '83 · el anillo mide la etapa y el mapa cuenta desde cero');
+        ['39%', 'Desde 500,000 sats', '39%', 'Total hacia 582,500 sats', '91%'], '83 · el anillo mide el tramo de la parada y el total cuenta desde cero');
       eq([await p.inputValue('#ru-destino'),await p.textContent('#ru-cantidad')], ['582500', 'Faltan 49,798 sats'], '260 · la parada personal se antepone a la etapa grande');
       await p.selectOption('#ru-destino', '750000');
       eq(await p.textContent('#ru-cantidad'), 'Faltan 217,298 sats', '83 · distancia exacta de la próxima etapa');
@@ -11988,6 +11992,9 @@ try {
       await p.keyboard.press('Escape');
       await p.waitForFunction(() => document.activeElement?.id === 't-ruta' && !document.querySelector('#ru-paisaje svg'));
       eq(await libro(), antes, '83 · la simulación y la carta cancelada dejan intactos compras, saldo, etapa y cartas');
+      await p.click('#t-intercambiar');
+      eq(await p.evaluate(() => ['t-pct', 't-desde', 't-pct-etapa', 't-hasta', 't-pct-total'].map((id) => document.getElementById(id).textContent)),
+        ['13%', 'Desde 500,000 sats', '13%', 'Total hacia 750,000 sats', '71%'], '83 · la montaña conserva su etapa y el total original');
       await p.evaluate(async () => {
         const pestanas = await import(document.querySelector('link[rel=modulepreload][href^="/pestanas.js"]').href);
         pestanas.fijarModoPestanas(false);
