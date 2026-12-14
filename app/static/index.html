@@ -64,6 +64,7 @@
 <link rel="modulepreload" href="/comprobante.js">
 <link rel="modulepreload" href="/datos.js">
 <link rel="modulepreload" href="/pintar.js">
+<link rel="modulepreload" href="/equipo.js">
 <link rel="modulepreload" href="/mercado.js">
 <link rel="modulepreload" href="/lista.js">
 <link rel="modulepreload" href="/hoja.js">
@@ -91,6 +92,7 @@
 <link rel="modulepreload" href="/sala.js">
 <link rel="modulepreload" href="/arte-archivo.js">
 <link rel="modulepreload" href="/montana.js">
+<link rel="modulepreload" href="/vigias.js">
 <link rel="modulepreload" href="/laguna.js">
 <link rel="modulepreload" href="/motor.js">
 <link rel="modulepreload" href="/sierra.js">
@@ -424,6 +426,16 @@
       <button id="t-ruta" type="button" aria-haspopup="dialog" aria-label="Explorar metas">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="3"/><path d="M9 18h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h2m4 2V2l7 3-7 3Z"/></svg>
         Metas
+      </button>
+      <button id="t-equipo" type="button" aria-haspopup="dialog" aria-controls="d-equipo">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#a74924" d="M2 13h20v7H2Z"/>
+          <path fill="#fd9c40" d="M4 9a8 7 0 0 1 16 0v10q0 3-3 3H7q-3 0-3-3Z"/>
+          <path fill="#ffd683" d="M4 8a8 6 0 0 1 16 0v2l-8 2-8-2Z"/>
+          <path fill="#71332a" d="M7 8h2v6H7zm8 0h2v6h-2zM7 16h10v4H7Z"/>
+          <path fill="#fdda77" d="M7 16h10v1.6H7Z"/>
+        </svg>
+        Equipo
       </button>
       <button id="t-anuario" type="button" aria-haspopup="dialog" hidden>
         <svg class="ico" aria-hidden="true"><use href="#i-libro"/></svg>
@@ -1950,6 +1962,51 @@
       <p id="pu-nota" role="status"></p>
     </form>
   </div>
+</dialog>
+<dialog id="d-equipo" aria-labelledby="eq-t">
+  <div class="an-cab">
+    <h2 id="eq-t">Equipo<span> del guía</span></h2>
+    <button type="button" id="eq-cima" aria-controls="eq-cumbre eq-taller">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g class="eq-binoculares"><circle cx="6" cy="15" r="4.5"/><circle cx="18" cy="15" r="4.5"/><path d="M2 13 5 5Q7 3 10 5L10.5 15M22 13 19 5Q17 3 14 5L13.5 15M10.5 9H13.5M10.5 12H13.5"/></g>
+        <path class="eq-volver" d="m15 6-6 6 6 6M9 12h12"/>
+      </svg>
+      <span>Cima</span>
+    </button>
+    <button type="button" id="eq-cerrar" aria-label="Cerrar equipo" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div id="eq-taller">
+    <div id="eq-retrato" aria-hidden="true"></div>
+    <div id="eq-ficha" aria-live="polite" aria-atomic="true">
+      <p id="eq-lugar"></p>
+      <h3 id="eq-nombre"></h3>
+      <p id="eq-uso"></p>
+    </div>
+    <div id="eq-perchas" role="group" aria-label="Probar trajes"></div>
+    <div class="eq-opciones">
+      <button type="button" id="eq-usar" hidden>Vestir al guía</button>
+      <button type="button" id="eq-pista" hidden></button>
+      <button type="button" id="eq-auto" hidden>Automático</button>
+    </div>
+  </div>
+  <div id="eq-cumbre" hidden>
+    <div id="eq-mirador" role="group" aria-label="Los tres vigías">
+      <div id="eq-vista" aria-hidden="true"></div>
+      <button type="button" value="0" aria-label="El pequeño"></button>
+      <button type="button" value="1" aria-label="El mayor"></button>
+      <button type="button" value="2" aria-label="El del mameluco"></button>
+    </div>
+    <div id="eq-noticia" aria-live="polite" aria-atomic="true">
+      <h3 id="eq-turno"></h3>
+      <p id="eq-respuesta"></p>
+    </div>
+    <div class="eq-opciones">
+      <button type="button" id="eq-saludar"></button>
+    </div>
+  </div>
+  <p id="eq-aviso" role="status"></p>
 </dialog>
 <dialog id="d-ruta" aria-labelledby="ru-t">
   <div class="an-cab">

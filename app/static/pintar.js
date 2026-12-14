@@ -15,7 +15,8 @@ import { peliculaAbierta } from './pelicula.js';
 import { pintarTV } from './tv.js';
 import { dual, pegado } from './cifras.js';
 import { abrirMontana, dibujarMontana, subir } from './montana.js';
-import { pose, guiaDeAltura as dibujarGuia } from './arte-osos-poses.js';
+import { trajeActual, vestirViajero } from './equipo.js';
+import { guiaDeAltura as dibujarGuia } from './arte-osos-poses.js';
 import { paradaTramo, pintarRefugio } from './arte-refugio.js';
 import { enFiesta, terminarFiesta } from './fiesta.js';
 import { chocolateHoy, farolEncendido } from './celebracion.js';
@@ -199,9 +200,10 @@ export function pintarMontana(animar, desde, festejo = null) {
   const pie = Number.parseFloat(getComputedStyle(host).getPropertyValue('--pie')) || 104;
   vozMontana = vozLibro();
   familiaMontana = firmaFamilia();
-  const cercana=rutaCercana().paradas[0];
+  const ruta=rutaCercana();
+  const cercana=ruta.paradas[0];
   const parada=cercana?{datos:cercana,dibujar:ponerPoste}:null;
-  const opciones = { pie, parada, libro: vozMontana, sats: R.sats, meta: R.meta, etapa: R.etapa, inicio, techo, fechas, compras: R.nCompras, plantas: bosqueFamiliar(R.items, R.nCompras), ventas: R.nVentas, plantar: Boolean(festejo), tocable: true, dibujarGuia, mensajes: S.mensajes, puedeEscribir: esAdmin(), firmas: S.firmas, cumples: cumpleHoy(S.cumples, diaVista()), aurora: hayAurora(R.racha), eco: eco(S.compras, R.sats), aniv: Boolean(aniversario(S.compras, diaVista())), lluvia: lluviaEstrellas(diaVista())?.fuerza ?? 0, memoria: R.sats <= 0 ? Math.max(0, ...R.items.map((c) => c.satsAcum ?? 0)) : 0, personas: S.familia?.personas ?? 0, iniciales: S.familia?.iniciales ?? '', primera: primeraCompra(S.compras), meses: mesesDelLibro(S.compras, diaVista()), anios: aniosDelLibro(S.compras, diaVista()), farolHito: farolEncendido(), tazas: chocolateHoy(), lleva: llevaTu(R, diaVista(), { libro: vozMontana }) };
+  const opciones = { pie, parada, libro: vozMontana, sats: R.sats, meta: R.meta, etapa: R.etapa, inicio, techo, fechas, compras: R.nCompras, plantas: bosqueFamiliar(R.items, R.nCompras), ventas: R.nVentas, plantar: Boolean(festejo), tocable: true, dibujarGuia, mensajes: S.mensajes, puedeEscribir: esAdmin(), firmas: S.firmas, cumples: cumpleHoy(S.cumples, diaVista()), aurora: hayAurora(R.racha), eco: eco(S.compras, R.sats), aniv: Boolean(aniversario(S.compras, diaVista())), lluvia: lluviaEstrellas(diaVista())?.fuerza ?? 0, memoria: R.sats <= 0 ? Math.max(0, ...R.items.map((c) => c.satsAcum ?? 0)) : 0, personas: S.familia?.personas ?? 0, iniciales: S.familia?.iniciales ?? '', primera: primeraCompra(S.compras), meses: mesesDelLibro(S.compras, diaVista()), anios: aniosDelLibro(S.compras, diaVista()), farolHito: farolEncendido(), tazas: chocolateHoy(), lleva: { ...llevaTu(R, diaVista(), { libro: vozMontana }), traje:trajeActual(ruta) } };
   if (animar) {
     return abrirMontana(host, opciones).then(vigente => {
       if (vigente && abriendo) iniciarSubida(inicio, true, festejo);
@@ -368,7 +370,7 @@ function pintarTramo() {
     if(esc.children.length!==tr.pasos.length) esc.replaceChildren(...tr.pasos.map(()=>document.createElement('i')));
     $('t-pasos').style.setProperty('--n',String(tr.pasos.length));
     const viajero=$('t-viajero');
-    if (!viajero.firstChild) viajero.innerHTML=pose('mochila',{tam:46,plantar:false});
+    vestirViajero(lectura);
     // El hueco entre segmentos solo cuenta al terminar una etapa.
     const posicion=(tr.hechas+p)/tr.pasos.length;
     viajero.style.setProperty('--pos',String(posicion));

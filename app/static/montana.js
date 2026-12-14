@@ -1,4 +1,5 @@
 // La montaña de la cabecera: el saldo en sats es la altitud y los hitos son campamentos.
+import { situarVigias, saludarGuia, terminarSaludo, turnoVigias } from './vigias.js';
 import { perfil, fachada, casaEnColor } from './arte-altura.js';
 import { dibujarLaguna, luzSobreAgua } from './laguna.js';
 import { sitioFauna, visitaFauna } from './arte-fauna.js';
@@ -1061,14 +1062,18 @@ export function ponerFarolHito() {
  * solo el saltito, el saltito con los brazos arriba (si caben; si no, mirando arriba) o el saltito mirando al cielo. Dura lo mismo.
  */
 let festejoFin = 0;
-function festejoCumbre(os) {
+function festejoCumbre(os, recibir = false) {
   if (!os) return;
+  terminarSaludo(os);
   const dia = window.libroCielo?.dia?.() ?? '', n = Math.round(Date.parse(`${dia}T12:00:00Z`) / 864e5) % 3;
   const extra = n === 1 && !os.hasAttribute('data-sin-estirar') ? 'festeja-brazos' : n >= 1 ? 'festeja-arriba' : '';
   clearTimeout(festejoFin);
   if (['salta', 'festeja-brazos', 'festeja-arriba'].some((c) => os.classList.contains(c))) { os.classList.remove('salta', 'festeja-brazos', 'festeja-arriba'); os.getBoundingClientRect(); } // otro saltito seguido: que empiece de nuevo
   os.classList.add('salta', ...(extra ? [extra] : []));
-  festejoFin = setTimeout(() => os.classList.remove('salta', 'festeja-brazos', 'festeja-arriba'), 2000);
+  festejoFin = setTimeout(() => {
+    os.classList.remove('salta', 'festeja-brazos', 'festeja-arriba');
+    if (recibir) saludarGuia(os);
+  }, 2000);
 }
 /** (59) El clímax en la cumbre: los osos de arriba dan su saltito y, si toca, «Tú» levanta los brazos (los mismos gestos del 25 y el 31). */
 export function gestoCumbre(conTu) {
@@ -1809,6 +1814,7 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
   const navidad = Boolean(Cb?.navidad?.(dia));
   const gala = cumple || navidad || Boolean(Cb?.fiesta?.(dia));
   const escarcha = navidad && sitio.zona !== 'cumbre';
+  situarVigias(g,sitio.lista,ec*1.1);
   g.innerHTML = osos(sitio.lista, { k: ec * 1.1, aurora, cumple, sombrero, gala, escarcha, hola: hola && caben, asoma: asoma.quien });
   // (47, idea 24) Las zetas del sueño, junto a la cabeza del grande (o del que haya), del lado que quepan dentro de la montaña.
   const cab = grande ?? sitio.lista[0], ez = ec * 1.1 * (cab.s ?? 1) * K_OSO;
@@ -2985,6 +2991,7 @@ function luminarias(l) {
  */
 export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
   if (!estado) return;
+  terminarSaludo(estado.host.querySelector('#m-osos'));
   estado.sats = hasta;
   if (sinMovimiento() || desde === hasta) { colocar(hasta, false); return; }
   estado.host.querySelector('#m-etiquetas').innerHTML = '';
@@ -3028,7 +3035,11 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
     const p = colocar(k < 1 ? satsAhora : hasta, k < 1);
     if (estela) estela.style.strokeDasharray = `0 ${f1(l0)} ${f1(Math.max(0, enAltura(alt) - l0))} ${f1(L)}`;
     if (k < 1) requestAnimationFrame(paso);
-    else { yo.classList.remove('anda', 'sola', 'para'); if (festejo) llegar(festejo, p, hasta); }
+    else {
+      yo.classList.remove('anda', 'sola', 'para');
+      if (festejo) llegar(festejo, p, hasta);
+      else if (sola && hasta>desde) saludarGuia(host.querySelector('#m-osos.osos'));
+    }
   };
   requestAnimationFrame(paso);
 }
@@ -3124,7 +3135,7 @@ function llegar({ nivel, etapa, delta }, p, hasta) {
   // (Campamento 31) Al cruzar una etapa o un campamento, el osito de «Tú» levanta los brazos un momento (un cambio a saltos, no una animación).
   if (nivel !== 'compra') { const yo = host.querySelector('#m-yo'); yo?.classList.add('festeja'); setTimeout(() => yo?.classList.remove('festeja'), 2000); }
   // (Campamento 25) Y los osos de la cumbre dan un saltito (1.8 s desde el 39b, solo transform; el CSS lo apaga con efectos «ninguno»).
-  festejoCumbre(host.querySelector('#m-osos.osos'));
+  festejoCumbre(host.querySelector('#m-osos.osos'), true);
   // «+N sats» donde no choque con las etiquetas (banderas y «Tú»): se prueban varios sitios.
   const t = nodo('text', { class: 'flota' }, fx);
   t.textContent = `+${entero(delta)} sats`;
@@ -3227,21 +3238,25 @@ export function colocarReloj(host = document.querySelector('.montana')) {
 setInterval(() => { if (document.visibilityState === 'visible') colocarReloj(); }, 300_000);
 // (Campamento 33) De 7:00 a 8:00, cada cinco minutos, los osos de la cumbre se estiran: la clase `estira` seis segundos (39b; antes 2.6; el CSS
 // los enseña uno tras otro, solo con «todos»). Un cambio a saltos, no una animación que corra siempre.
-let estirados = -1, gestoHecho = -1;
+let estirados = -1, gestoHecho = -1, ultimaRonda = -1;
 setInterval(() => {
   const C = globalThis.window?.libroCielo, h = C?.hora?.() ?? 0, slot = Math.floor(h * 12);
   // (Campamento 47) De 8:05 a 17:25, cada diez minutos, un gesto a saltos de seis segundos (cielo.js: gestoDeLosOsos): uno mira hacia
   // el pueblo, los otros se recuestan en el grande o el grande se estira. Solo un cambio al empezar y otro al acabar; el CSS lo enseña con «todos».
   const ge = document.visibilityState === 'visible' ? C?.gestoDeLosOsos?.(C.dia(), h) : null, q = Math.floor(h * 6 + 1e-9);
+  const ronda = turnoVigias(h);
+  if (ronda !== -1 && ronda !== ultimaRonda && document.visibilityState === 'visible'
+      && saludarGuia(estado?.host?.querySelector('#m-osos.osos'))) ultimaRonda = ronda;
   if (ge && q !== gestoHecho) {
     gestoHecho = q;
     const os = estado?.host?.querySelector('#m-osos.osos'), cls = ge === 'estira' ? 'estira-1' : ge;
-    if (os) { os.classList.add(cls); setTimeout(() => os.classList.remove(cls), 6000); }
+    if (os) { terminarSaludo(os); os.classList.add(cls); setTimeout(() => os.classList.remove(cls), 6000); }
   }
   if (document.visibilityState !== 'visible' || !estiranLosOsos(h) || slot === estirados) return;
   estirados = slot;
   const os = estado?.host?.querySelector('#m-osos.osos');
   if (!os) return;
+  terminarSaludo(os);
   // Uno tras otro: el grande, el chico y el del mameluco, con 0.3 s entre cada uno; a los 2.6 s, todos quietos.
   [1, 2, 3].forEach((i) => setTimeout(() => os.classList.add(`estira-${i}`), (i - 1) * 600));
   setTimeout(() => os.classList.remove('estira-1', 'estira-2', 'estira-3'), 6000); // (39b) se estiran en 6 s, no en 2.6
