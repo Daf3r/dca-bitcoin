@@ -65,4 +65,10 @@ Las postales de 1600 × 1000 dibujan el lugar visitado junto al trío del valle.
 
 En Chromium se alternaron 26 saldos de prueba a 320, 390, 430, 768, 844, 1,100, 1,440 y 2,560 px de ancho. La comprobación recorrió los puntos del sendero y los límites de los rótulos, la cabecera y los osos. En la primera pasada, a 320 px, la cifra más larga no cabía. La etiqueta corta usa el nombre del lugar y conserva el dato exacto en el nombre accesible y el destino. Se repitieron los seis saldos mayores en los ocho tamaños. También se comprobaron los accesos de escritorio, los tiempos de las animaciones y la tarjeta con letra ampliada.
 
+### Foco, unidades y presupuesto de escena
+
+- La tecla Tab pasa por la parada y las banderas según su altura en pantalla. El regreso del diálogo conserva el foco en el cartel. En la tarjeta del itinerario, «Ver montaña» vuelve a mostrar la próxima etapa.
+- Si la meta está en BTC, la distancia indica la unidad, incluso por debajo del bitcoin. En el caso extremo de prueba, el teléfono de 320 px muestra «73M sats» hasta la parada y «209 BTC» hasta la etapa. A 390 px se leen los sats completos.
+- El farol aprovecha el grupo de la fachada y la nieve se recorta sobre su trazo. Con la misma animación y sin subir topes, la escena de día pasó de 843 a 839 elementos en la prueba local. Se verificaron siete escenas con las tazas, la cena, los cohetes y la TV.
+
 Las pruebas de software no miden la respuesta táctil de un teléfono físico. Queda para la revisión en equipos reales la fluidez con el modo de ahorro, el mando de TV y la lectura de los destinos con VoiceOver y NVDA.
