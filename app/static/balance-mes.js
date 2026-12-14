@@ -37,6 +37,7 @@ export function pintarCambio(panel,c,{actual=false,cargando=false,total=false,co
     panel.querySelector('.bm-huecos')?.remove();
     if(total)panel.querySelector('strong').textContent=valor(c.cambio);
   }else{
+    panel.replaceChildren(); // También retira el aviso de una lectura incompleta.
     if(total)panel.append(nodo('strong',valor(c.cambio)));
     panel.append(tabla,franja);
   }

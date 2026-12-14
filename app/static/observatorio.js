@@ -41,6 +41,11 @@ function rango(tipo) {
   opciones('ob-rangos','plazo',tipo);
   actualizar();
 }
+// La lectura normal permanece fija, incluso si llega otra cotización.
+// Si se abrió sin traslados, completar ambos intervalos en cuanto lleguen.
+export function completarInforme(){
+  if(d.open&&lectura&&!lectura.completo&&S.lecturaIntegra)actualizar();
+}
 function actualizar() {
   const desde = inicio.value, hasta = fin.value;
   const faltaLibro = !S.cargado || (S.errorCarga && !R.items.length);

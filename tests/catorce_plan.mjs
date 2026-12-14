@@ -29,4 +29,7 @@ assert.equal(pausa.disponible,-9);
 assert.deepEqual(presupuesto(descanso,pagos,'2027-01').fechas,['2027-01-11','2027-01-18','2027-01-25']);
 assert.deepEqual(presupuesto({...plan,dia:4},[],'2024-02').fechas.at(-1),'2024-02-29');
 assert.equal(presupuesto({...plan,dia:0},[],'2026-02').fechas.length,4);
+const pagosExactos=[1,2].map(id=>({id,fecha:'2026-12-02',monto:.625,sats:1000,extra:true,tipo:'compra'}));
+const exacto=presupuesto(plan,pagosExactos,'2026-12');
+assert.deepEqual([exacto.anotado,exacto.extras,exacto.disponible],[125,125,29875]);
 console.log('287 y 293 · 4 y 5 semanas, extras, bisiesto, gasto real, exceso y pausa entre dos años');
