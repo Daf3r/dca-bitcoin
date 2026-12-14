@@ -21,10 +21,29 @@ try {
     otros:document.querySelector('#principal').inert,
     montana:!!document.querySelector('#m-yo'),
   }));
+  await p.evaluate(()=>{
+    const op=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'offsetParent');
+    const lecturas=[];
+    window.medidas=()=>{
+      Object.defineProperty(HTMLElement.prototype,'offsetParent',op);
+      return lecturas;
+    };
+    Object.defineProperty(HTMLElement.prototype,'offsetParent',{...op,get(){
+      if(this.matches('#toca, #diario, #tramo, #reportes, #res-medallas')&&new Error().stack.includes('/entrada.js'))
+        lecturas.push(this.id);
+      return op.get.call(this);
+    }});
+    window.cabeceraTemprana=['#precio','#s-unidad','#s-valor .sd-gan [data-tono]','#s-valor .sd-v b','#toca-txt']
+      .map(s=>[s,document.querySelector(s)?.firstChild]);
+  });
   soltar();
   await completa;
   assert.deepEqual(temprano,{tarjeta:true,otros:true,montana:false});
   for(const ruta of ['/api/yo','/api/precio','/api/compras'])assert.equal(solicitudes.get(ruta),1,ruta);
+  const cambios=await p.evaluate(()=>window.cabeceraTemprana
+    .filter(([s,n])=>!n||n!==document.querySelector(s)?.firstChild).map(([s])=>s));
+  assert.deepEqual(cambios,[],'se mantienen las cifras del primer fotograma al montar el libro');
+  assert.deepEqual(await p.evaluate(()=>window.medidas()),[],'la entrada no mide el libro tras cada actualización');
   const tarjeta=await p.locator('#toca').evaluate(el=>{
     const quien=el.querySelector('strong');
     return {
@@ -60,6 +79,27 @@ try {
     return {lecturas,giros,texto,estable:titulo.firstChild===anterior};
   });
   assert.deepEqual(estado,{lecturas:0,giros:2,texto:'89',estable:true});
+  const precio=await p.evaluate(async()=>{
+    const modulo=n=>import(document.querySelector(`link[rel=modulepreload][href^="/${n}.js"]`).href);
+    const {pintarPrecio}=await modulo('saldo');
+    const {S}=await modulo('estado');
+    const valor=S.precio,el=document.getElementById('precio');
+    const muestra=()=>[el.textContent,!!el.querySelector('svg'),document.getElementById('cotizacion').dataset.estado];
+    const antes=muestra();
+    S.precio=null;
+    S.errorPrecio=true;
+    pintarPrecio();
+    const error=muestra();
+    S.errorPrecio=false;
+    pintarPrecio();
+    const espera=muestra();
+    S.precio=valor;
+    pintarPrecio();
+    return {antes,error,espera,despues:muestra()};
+  });
+  assert.deepEqual(precio.error,['—',true,'error']);
+  assert.deepEqual(precio.espera,['—',false,'cargando']);
+  assert.deepEqual(precio.antes,precio.despues);
   const pausas=await p.evaluate(async()=>{
     const ver=async()=>{
       await Promise.resolve();

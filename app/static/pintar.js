@@ -61,8 +61,12 @@ export async function pintarEntrada() {
       // La escena y las primeras tarjetas ya responden. Dar paso a un
       // toque antes de maquetar los reportes largos. Una compra durante
       // la espera cancela este turno y ya ha pintado el libro completo.
-      if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
-      if (abriendo) pintarResto();
+      for (const paso of resto) {
+        if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
+        else await new Promise(fin => setTimeout(fin, 0));
+        if (!abriendo) return;
+        paso();
+      }
     }
   } finally {
     abriendo = false;
@@ -90,7 +94,10 @@ export function pintar({ montana = false, desde = null, festejo = null } = {}) {
     pintarMontana(false, desde, festejo);
   }
   if (!acentoRetenido) pintarAcento();
-  if (!abriendo) { pintarResumen(); pintarResto(); }
+  if (!abriendo) {
+    pintarResumen();
+    for (const paso of resto) paso();
+  }
 }
 
 function pintarResumen() {
@@ -101,15 +108,22 @@ function pintarResumen() {
   pintarTramo();
 }
 
-function pintarResto() {
+// El orden es idéntico tras editar. Solo la primera apertura cede
+// turnos de ejecución entre las partes que pueden leerse por separado.
+const resto = [pintarMovimientos, pintarTarjetas, pintarCierre];
+function pintarMovimientos() {
   actualizarGraficos();
   pintarEquilibrio();
   pintarLista();
   pintarRecibo();
   pintarUltimaPiedrita();
+}
+function pintarTarjetas() {
   pintarUbicacion();
   pintarReportes();
   pintarComienzo();
+}
+function pintarCierre() {
   pintarMedallasResumen();
   colocarMedallas();
   pintarDiario();
