@@ -2,6 +2,7 @@ import {FIGURAS_CIELO} from './arte.js';
 import {azar,base,caja,en,estrella,mancha,punto,repetir,tono,trazo,definiciones,pigmentos} from './piezas-lente.js';
 import {horizonte,sierra,rio,orilla} from './arte-monte.js';
 import {plaza,pinoFiesta} from './arte-calle.js';
+import {viajeros as excursion} from './arte-familia.js';
 import {mostrarFauna,vecinos} from './habitantes-lente.js';
 
 // Cada plano se puede reencuadrar de forma independiente sin recrear los
@@ -64,7 +65,7 @@ function reflejos(p) {
   return [344,802,1176,1466,1635,2167].map((x,i)=>en(x,389+i%3*15,.96,base(0,0,61,6,p.agua,'opacity=".62"')+trazo('M-24-4h27m5 2h10m-19 4h29',p.astro,1.7,'class="lv-agua"'))).join('');
 }
 
-export function panorama(s,{ancho=800,paso,taller='',viajeros='',fiesta=''}={}) {
+export function panorama(s,{ancho=800,paso,taller='',viajeros=excursion(s),fiesta=''}={}) {
   const p=pigmentos(s);
   // El mismo prefijo se usa una sola vez en el documento. Las postales
   // se serializan directamente y no se insertan bajo el SVG del libro.

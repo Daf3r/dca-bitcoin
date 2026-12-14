@@ -5,6 +5,7 @@ import { osoTu, patronDeTraje } from './arte-osos.js';
 import { dibujoParada, lugarDeParada, trajeDeRuta } from './arte-paradas.js';
 import { lugares } from './rumbo.js';
 import { abrirRuta } from './ruta.js';
+import { abrirLente } from './movimiento.js';
 
 const prendas={
   senda:'Sombrero de camino', faro:'Impermeable de farero', molino:'Delantal del molino',
@@ -128,6 +129,8 @@ $('eq-pista').addEventListener('click',()=>{
   perchas.querySelector('[aria-pressed="true"]').focus();
 });
 $('eq-usar').addEventListener('click',()=>aplicar(prueba));
+$('eq-prendas').addEventListener('click',e=>abrirLente(e.currentTarget,{zona:'monte',iniciar:'armario'}));
+$('eq-familia').addEventListener('click',e=>abrirLente(e.currentTarget,{zona:'monte',iniciar:'familia'}));
 $('eq-auto').addEventListener('click',()=>aplicar(null));
 $('eq-cerrar').addEventListener('click',()=>ventana.close());
 ventana.addEventListener('close',()=>{

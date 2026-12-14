@@ -1,5 +1,5 @@
 // La montaña de la cabecera: el saldo en sats es la altitud y los hitos son campamentos.
-import { situarVigias, saludarGuia, terminarSaludo, turnoVigias } from './vigias.js';
+import { situarVigias, saludarGuia, terminarSaludo, turnoVigias, pasoDelGuia, llegarAlCamino } from './vigias.js';
 import { perfil, fachada, casaEnColor } from './arte-altura.js';
 import { dibujarLaguna, luzSobreAgua } from './laguna.js';
 import { sitioFauna, visitaFauna } from './arte-fauna.js';
@@ -2695,6 +2695,7 @@ function huellas(l) {
     dd += circ(x - ux * 0.5, y - uy * 0.5, 1) + [-0.9, 0, 0.9].map((t) => circ(x + ux * 1.2 - uy * t, y + uy * 1.2 + ux * t, 0.42)).join('');
     n++;
   }
+  caja.dataset.desde=String(performance.now());
   caja.innerHTML = n ? `<path class="huellas-oso" data-n="${n}" d="${dd}"/>` : '';
 }
 
@@ -2933,6 +2934,7 @@ function colocar(sats, animado, { conHuellas = true, rotulos = true } = {}) {
   // de todo el SVG a mitad de cada paso.
   const p = camino.getPointAtLength(l);
   const { hecho, luz, yo, campos, pintarEtapas } = estado.sendero;
+  llegarAlCamino(estado.host);
   estado.sendero.refugio?.classList.toggle('abierto', sats >= 10000);
   const recorrido = f1(L - l);
   hecho.style.strokeDashoffset = recorrido;
@@ -3251,6 +3253,7 @@ setInterval(() => {
   // el pueblo, los otros se recuestan en el grande o el grande se estira. Solo un cambio al empezar y otro al acabar; el CSS lo enseña con «todos».
   const ge = document.visibilityState === 'visible' ? C?.gestoDeLosOsos?.(C.dia(), h) : null, q = Math.floor(h * 6 + 1e-9);
   const ronda = turnoVigias(h);
+  pasoDelGuia(estado?.host,h);
   if (ronda !== -1 && ronda !== ultimaRonda && document.visibilityState === 'visible'
       && saludarGuia(estado?.host?.querySelector('#m-osos.osos'))) ultimaRonda = ronda;
   if (ge && q !== gestoHecho) {

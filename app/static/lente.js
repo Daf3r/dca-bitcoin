@@ -6,6 +6,7 @@ import {pigmentos} from './piezas-lente.js';
 import {vecinos} from './habitantes-lente.js';
 import {faunaDeCerca,interiorLente,planesLente} from './salas-lente.js';
 import {calles} from './sonido-lente.js';
+import {deFamilia,menuFamiliar,velada} from './velada-lente.js';
 
 const iconos={
   cerrar:'M6 6l12 12M6 18 18 6',
@@ -77,6 +78,7 @@ function carcasa() {
         <div id="lv-fauna" class="lv-opciones" role="group" aria-label="Fauna" hidden>
           ${faunaDeCerca.map(c=>dedo('especie',c.id,c.nombre)).join('')}
         </div>
+        ${menuFamiliar()}
         <p id="lv-leyenda" role="status"></p>
         <div class="lv-hilera" id="lv-turno" hidden>
           ${control('anterior','Paso anterior','izquierda')}
@@ -89,7 +91,7 @@ function carcasa() {
     </div>`;
 }
 
-export function abrir(origen,{zona='plaza',ambiente=false}={}) {
+export function abrir(origen,{zona='plaza',ambiente=false,iniciar=''}={}) {
   if(document.getElementById('d-lente'))return;
   const d=document.createElement('dialog');
   d.id='d-lente';
@@ -120,6 +122,11 @@ export function abrir(origen,{zona='plaza',ambiente=false}={}) {
   const marcar=(k,n)=>{
     for(const b of d.querySelectorAll(`[data-${k}]`))b.setAttribute('aria-pressed',String(b.dataset[k]===String(n)));
   };
+  const familia=velada({$,marcar,texto,ambiente,
+    montura:ambiente?'':document.querySelector('#m-yo .oso-tu')?.dataset.traje,
+    abrigo:ambiente?'auto':raiz.dataset.abrigo,
+    alUsar:id=>{if(id==='auto')delete raiz.dataset.abrigo;else raiz.dataset.abrigo=id;},
+  });
   function recordar() {return {x,y,zoom,lugar};}
   function encuadrar() {
     if(!exterior(plan))return;
@@ -134,6 +141,7 @@ export function abrir(origen,{zona='plaza',ambiente=false}={}) {
   }
 
   function leyenda() {
+    if(deFamilia(plan))return familia.mensaje(plan,pase);
     if(plan==='canasta') {
       const r=reparto[accion];
       texto('paso',`${accion+1} de ${reparto.length}`);
@@ -166,14 +174,15 @@ export function abrir(origen,{zona='plaza',ambiente=false}={}) {
     d.dataset.zona=lugar.id;
     d.dataset.plan=plan;
     d.toggleAttribute('data-hecho',accion>0);
-    const titulo=plan==='canasta'?reparto[accion].titulo:plan?planesLente[plan].titulo:lugar.titulo;
+    const titulo=deFamilia(plan)?familia.titulo(plan,pase.dia):plan==='canasta'?reparto[accion].titulo:plan?planesLente[plan].titulo:lugar.titulo;
     texto('titulo',titulo);
-    texto('fecha',`${fecha(pase.dia)} · ${reloj(pase.hora)}`);
+    texto('fecha',`${fecha(plan==='cuento'?familia.fecha(pase.dia):pase.dia)} · ${reloj(pase.hora)}`);
     $('regreso').hidden=hogar;
     $('tiempo').hidden=!hogar;
     $('mapa').hidden=$('planes').hidden=!hogar;
     $('zoom').hidden=!hogar;
-    $('turno').hidden=plan!=='canasta';
+    familia.controles(plan);
+    $('turno').hidden=plan!=='canasta'&&plan!=='cuento';
     $('cartas').hidden=plan!=='observatorio';
     $('estrellas').hidden=plan!=='observatorio'||carta!=='lluvia';
     $('fauna').hidden=plan!=='fauna';
@@ -212,12 +221,13 @@ export function abrir(origen,{zona='plaza',ambiente=false}={}) {
     vista.toggleAttribute('data-nido',pase.noche||pase.tormenta);
     const tipo=exterior(plan)?'valle':plan;
     const id=[tipo,ancho,pase.dia,Math.floor(pase.hora*60),pase.epoca,climaFijo,pase.lluvia,pase.arcos,pase.niebla,
-      tipo==='valle'?'':accion,plan==='observatorio'?carta:''].join('/');
+      tipo==='valle'?'':accion,plan==='observatorio'?carta:deFamilia(plan)?familia.firma():''].join('/');
     if(id!==firma) {
       firma=id;
       svg.setAttribute('viewBox',`0 0 ${ancho} 460`);
       vista.style.aspectRatio=`${ancho} / 460`;
-      svg.innerHTML=tipo==='valle'?panorama(pase,{ancho}):interiorLente(pase,ancho,plan,plan==='observatorio'?carta:accion);
+      svg.innerHTML=tipo==='valle'?panorama(pase,{ancho}):
+        deFamilia(plan)?familia.escena(pase,ancho):interiorLente(pase,ancho,plan,plan==='observatorio'?carta:accion);
       regiones.disconnect();
       for(const zona of svg.querySelectorAll('#lv-cauce, #lv-cafe, #lv-escuela, #lv-fuente, #lv-tren, #lv-de-calle, .lv-conejo, .lv-venado, .lv-ardilla, .lv-aspas, #lv-excursion'))regiones.observe(zona);
       frente='';
@@ -229,7 +239,7 @@ export function abrir(origen,{zona='plaza',ambiente=false}={}) {
       encuadrar();
     } else {
       const puntos={iglesia:1350,cafe:1490,escuela:1725,estacion:2190,observatorio:330};
-      sonidos.mover(puntos[plan],pase.lluvia);
+      sonidos.mover(puntos[plan]??inicio.x,pase.lluvia);
     }
     controles();
   }
@@ -246,6 +256,12 @@ export function abrir(origen,{zona='plaza',ambiente=false}={}) {
   }
   function avanzar(i) {
     const boton=document.activeElement;
+    if(plan==='cuento'){
+      familia.avanzar(i);
+      pintar();
+      if(boton.disabled && boton.closest('#lv-turno'))(i>0?$('anterior'):$('siguiente')).focus();
+      return;
+    }
     accion=limitar(i,0,reparto.length-1);
     centrar(reparto[accion],2.12);
     pintar();
@@ -266,6 +282,7 @@ export function abrir(origen,{zona='plaza',ambiente=false}={}) {
     if(plan==='canasta')avanzar(0);
     else if(plan==='fauna')mirarFauna(1);
     else {
+      if(deFamilia(plan))familia.iniciar(pase,plan);
       if(plan==='observatorio'){
         carta=pase.eclipse?'eclipse':pase.meteoros?'lluvia':pase.figura||'orion';
         lluvia=Math.max(0,estacionesDelCielo.findIndex(([n])=>n===pase.meteoros));
@@ -331,13 +348,22 @@ export function abrir(origen,{zona='plaza',ambiente=false}={}) {
   const acciones={
     cerrar:()=>d.close(),regreso:regresar,sonido:oirCalles,tiempo:()=>recordarHora($('epoca').hidden),
     ahora,restaurar:()=>cambiarLugar(lugar),mas:()=>acercar(.4),menos:()=>acercar(-.4),
+    usar:()=>{
+      familia.elegir('usar');
+      pintar();
+      d.querySelector('#lv-prendas [aria-pressed=true]')?.focus();
+    },
     anterior:()=>avanzar(accion-1),siguiente:()=>avanzar(accion+1),accion:actuar,
   };
   oir(d,'click',e=>{
+    const oso=e.target.closest('[data-oso]');
+    if(oso && plan==='familia'){familia.elegir('actor',oso.dataset.oso);pintar();return;}
     const b=e.target.closest('button');
     if(!b||b.disabled)return;
     const a=b.dataset;
-    if(a.sitio)cambiarLugar(lugaresLente.find(l=>l.id===a.sitio));
+    const opcion=['juego','actor','ropa','cap'].find(k=>a[k]!==undefined);
+    if(opcion){familia.elegir(opcion,a[opcion]);pintar();}
+    else if(a.sitio)cambiarLugar(lugaresLente.find(l=>l.id===a.sitio));
     else if(a.plan)entrar(a.plan,b);
     else if(a.carta){carta=a.carta;pintar();}
     else if(a.lluvia){lluvia=Number(a.lluvia);pintar();}
@@ -354,7 +380,8 @@ export function abrir(origen,{zona='plaza',ambiente=false}={}) {
   oir($('hora'),'change',()=>{horaFija=$('hora').value?hora($('hora').value):null;pintar();});
 
   function ir(n) {
-    if(plan==='canasta')avanzar(accion+n);
+    if(plan==='cuento')avanzar(n);
+    else if(plan==='canasta')avanzar(accion+n);
     else if(plan==='fauna')mirarFauna((especie+n+faunaDeCerca.length)%faunaDeCerca.length);
     else if(plan==='observatorio'){
       const i=cartasDelCielo.findIndex(c=>c.id===carta);
@@ -417,7 +444,7 @@ export function abrir(origen,{zona='plaza',ambiente=false}={}) {
       const f=encuadre(x,y,ancho,zoom);
       const px=f.x+(e.clientX-r.left)*f.w/r.width,py=f.y+(e.clientY-r.top)*f.h/r.height;
       const puerta=[
-        ['iglesia',1357,253,75,78],['cafe',1502,264,65,57],['escuela',1736,263,80,62],
+        ['familia',404,361,57,27],['iglesia',1357,253,75,78],['cafe',1502,264,65,57],['escuela',1736,263,80,62],
         ['estacion',2182,263,166,80],['observatorio',320,235,64,48],
       ].find(([id,a,b,w,h])=>Math.abs(px-a)<=w&&Math.abs(py-b)<=h && (id==='observatorio'?pase.epoca>=2026:!['escuela','estacion'].includes(id)||pase.epoca>=2001));
       if(puerta)entrar(puerta[0],vista);
@@ -479,5 +506,6 @@ export function abrir(origen,{zona='plaza',ambiente=false}={}) {
   tamanos.observe(vista);
   observador.observe(raiz,{attributeFilter:['data-media-hora','data-cielo','data-reposo','data-discreto','data-fase-lluvia']});
   reanudar();
-  enfocar(vista);
+  if(iniciar&&planesLente[iniciar])entrar(iniciar,d.querySelector('#lv-planes [data-plan="'+iniciar+'"]'));
+  else enfocar(vista);
 }

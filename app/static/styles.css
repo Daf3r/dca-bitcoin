@@ -12484,3 +12484,28 @@ html #pu-paisaje[data-alumbrado="todas"] { --pu-ventana:#ffdf80; }
 @media (min-width:560px) and (max-height:520px) {
   #pu-lente { grid-area:5/2; }
 }
+
+.eq-paseo {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  width:100%; min-height:var(--toque); margin:8px 0 12px; border:1px solid var(--s3);
+  padding:9px 14px; border-radius:14px; font-weight:700; background:var(--s2); color:var(--txt);
+}
+.eq-paseo::after { content:''; width:8px; height:8px; border:solid var(--naranja-txt); border-width:2px 2px 0 0; transform:rotate(45deg); }
+html[data-abrigo=lluvia] { --guia-capa:#1ca6a9; --guia-vivo:#163b5a; }
+html[data-abrigo=verano] { --guia-capa:#f68423; --guia-vivo:#7c2816; }
+html[data-abrigo=flores] { --guia-capa:#e45a8c; --guia-vivo:#812450; }
+html[data-abrigo=nieve] { --guia-capa:#387ddd; --guia-vivo:#cfe5f7; }
+html[data-abrigo=pascua] { --guia-capa:#c93138; --guia-vivo:#ffda8d; }
+html[data-abrigo] :is(#m-yo,#t-viajero,#eq-retrato) .oso-tu[data-traje] {
+  --tu-tela:var(--guia-capa); --tu-vivo:var(--guia-vivo);
+}
+html[data-abrigo=pascua] :is(#m-yo,#t-viajero,#eq-retrato) .oso-tu .oso-bufanda { display:inline; fill:#a8202d; }
+html[data-abrigo=lluvia] #m-yo .oso-tu .oso-capote { display:inline; fill:var(--guia-capa); }
+
+/* El alto del guía presta el mismo trazo del bastón. */
+#m-yo .oso-tu[data-pausa] .oso-palo {
+  fill:#ffde91; stroke:#744331; stroke-width:.45px; stroke-linecap:round; stroke-linejoin:round;
+}
+#m-yo .oso-tu[data-pausa=chocolate] .oso-palo { fill:#db4d34; stroke:#fff3c6; }
+#m-yo .oso-tu[data-pausa=siesta] .oso-palo { fill:none; stroke:#fff3c6; stroke-width:.9px; }
+#m-yo .oso-tu[data-pausa=siesta] { rotate:-6deg; }

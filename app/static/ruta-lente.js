@@ -4,7 +4,7 @@
 import { lluviaEstrellas } from './lib.js';
 
 export const lugaresLente = [
-  {id:'monte',titulo:'La sierra',x:438,y:216,planes:['observatorio']},
+  {id:'monte',titulo:'La sierra',x:438,y:216,planes:['familia','cuento','armario','observatorio']},
   {id:'rio',titulo:'El río',x:963,y:302,planes:['fauna']},
   {id:'plaza',titulo:'La plaza',x:1540,y:288,planes:['iglesia','cafe','escuela','canasta']},
   {id:'estacion',titulo:'La estación',x:2182,y:295,planes:['estacion']},

@@ -76,6 +76,11 @@ export function definiciones(s,p) {
   const madera=s.noche?'#633e48':'#95553a';
   return `<defs>
     ${degradado('cielo',[p.cenit,p.cielo,p.nube])}
+    <radialGradient id="lv-mejilla" cx=".39" cy=".25" r=".76">
+      <stop stop-color="#fffce4" stop-opacity=".65"/>
+      <stop offset=".65" stop-color="#fff4c3" stop-opacity="0"/>
+      <stop offset="1" stop-color="#e79472" stop-opacity=".33"/>
+    </radialGradient>
     ${degradado('pasto',[p.prado,p.pasto,p.monte])}
     ${degradado('agua',[p.rio,p.agua,p.fondo])}
     ${degradado('roca',[p.ladera,p.pinos,p.bosque])}

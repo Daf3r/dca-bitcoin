@@ -4,6 +4,9 @@ import {faunaLente} from './habitantes-lente.js';
 import {cartasDelCielo} from './ruta-lente.js';
 
 export const planesLente={
+  familia:{nombre:'Los cuatro osos',titulo:'En familia'},
+  cuento:{nombre:'Cuento semanal',titulo:'El cuento'},
+  armario:{nombre:'Guardarropa',titulo:'Guardarropa'},
   iglesia:{nombre:'Iglesia',titulo:'El campanario',accion:['Tirar de la cuerda','Dejarla descansar'],texto:['El bronce guarda el silencio de la torre.','La campana repica y los pájaros salen del alero.']},
   cafe:{nombre:'Café',titulo:'Junto al comal',accion:['Dar la vuelta','Servir la mesa','Otra tanda'],texto:['La masa de maíz ya se infló.','La segunda cara se dora al calor de la leña.','Dos pupusas, curtido y una taza de café de altura.']},
   escuela:{nombre:'Escuela',titulo:'El aula del molino',accion:['Unir las estrellas','Pintar la sierra','Borrar la pizarra'],texto:['La clase de hoy empieza con siete puntos de tiza.','El cucharón de la Osa Mayor aparece sobre el pizarrón.','Una noche de estrellas en la montaña, firmada por toda la clase.']},

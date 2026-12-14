@@ -68,6 +68,7 @@ export function saludarGuia(g) {
   if (!sitio || !libres(g) || activos.has(g)) return false;
   const guia=g.closest('.montana')?.querySelector('#m-yo .oso-tu[data-traje]');
   if (!guia || guia.closest('.anda,.estira,.festeja')) return false;
+  llegarAlCamino(g.closest('.montana'));
   const fases=relevoCumbre(sitio.lista);
   let pendiente=0,actual=null;
   const soltar=()=>{
@@ -101,4 +102,65 @@ export function saludarGuia(g) {
   activos.set(g,fin);
   turno();
   return true;
+}
+
+// 276–277 · La ronda de 20 s que ya observa las señales de la cima
+// desgasta las pisadas y da tiempo al guía para hacer un alto.
+export function paradaDelGuia(h,ms,mojado=false) {
+  const edad=Math.max(0,ms)/(mojado?30000:60000);
+  const huellas=edad>=1?0:edad>=.65?.23:edad>=.33?.48:.7;
+  const vuelta=ms%140000;
+  const accion=vuelta<11000||vuelta>=35000||h<5||h>=22?'':
+    h>=17||h<7?'chocolate':h>=11.5&&h<14.5?'siesta':'mapa';
+  return {huellas,accion};
+}
+export function trazoGuia(accion,k) {
+  const lineas={
+    mapa:[
+      [[-4.7,-7],[-1.5,-7.8],[1.2,-6.8],[4.5,-7.6],[4.4,-3.6],[1.4,-2.6],[-1.5,-3.4],[-4.7,-2.7],[-4.7,-7]],
+      [[-1.5,-7.6],[-1.5,-3.5]],[[1.2,-6.8],[1.4,-2.8]],
+    ],
+    chocolate:[
+      [[-2.3,-8.2],[2.3,-8.2],[2.1,-4.8],[1.1,-4],[-1.3,-4],[-2.2,-4.8],[-2.3,-8.2]],
+      [[2.2,-7.5],[3.6,-7.5],[3.8,-6.4],[3.1,-5.7],[2.2,-5.7]],
+      [[-.8,-8.8],[-1.2,-9.6],[-.7,-10.5]],
+    ],
+    siesta:[[[5.5,-13.6],[7.7,-13.6],[5.6,-11.6],[7.8,-11.6]],[[6.8,-16.7],[8.9,-16.7],[6.9,-14.8],[9,-14.8]]],
+  };
+  return lineas[accion].map(pts=>'M'+pts.map(([x,y])=>`${(k*x).toFixed(2)} ${(k*y).toFixed(2)}`).join('L')).join('');
+}
+const paradas=new WeakMap();
+export function llegarAlCamino(host) {
+  const p=paradas.get(host);
+  if (!p)return;
+  p.palo.setAttribute('d',p.d);
+  delete p.guia.dataset.pausa;
+  paradas.delete(host);
+}
+export function pasoDelGuia(host,h,ahora=performance.now()) {
+  if(!host)return;
+  const raiz=document.documentElement;
+  if(document.hidden||raiz.dataset.efectos!=='todos'||raiz.matches('[data-lente],[data-tv],[data-discreto],[data-reposo],[data-escena-fuera]')){
+    llegarAlCamino(host);
+    return;
+  }
+  const g=host.querySelector('#m-huellas');
+  if(!g?.dataset.desde)return;
+  const {huellas,accion}=paradaDelGuia(h,ahora-Number(g.dataset.desde),raiz.hasAttribute('data-lluvia'));
+  if(g.firstElementChild && g.firstElementChild.style.opacity!==String(huellas))g.firstElementChild.style.opacity=String(huellas);
+  const yo=host.querySelector('#m-yo');
+  const guia=yo?.querySelector('.oso-tu[data-traje]');
+  if(!accion||!guia||!libres(guia)||guia.hasAttribute('data-responde')||
+      yo.matches('.anda,.estira,.festeja')||raiz.matches('[data-tu~="carpa"],[data-tu~="espaldas"]')) {
+    llegarAlCamino(host);
+    return;
+  }
+  if(accion===guia.dataset.pausa)return;
+  llegarAlCamino(host);
+  const k=Number(yo.querySelector('.tu-carpa')?.dataset.escala);
+  const palo=guia.querySelector('.oso-palo');
+  if(!(k>0)||!palo)return;
+  paradas.set(host,{guia,palo,d:palo.getAttribute('d')});
+  palo.setAttribute('d',trazoGuia(accion,k));
+  guia.dataset.pausa=accion;
 }

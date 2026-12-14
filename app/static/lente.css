@@ -194,3 +194,56 @@ html[data-efectos=todos] #d-lente[data-plan=fauna] #lv-foto:not([data-nido]) .lv
   48% { transform:translate(100px,-20px); }
   to { transform:translate(166px,28px); }
 }
+
+/* Los personajes se pueden tocar y tienen un botón gemelo en el panel. */
+#d-lente[data-plan=familia] #lv-papel [data-oso] { cursor:pointer; pointer-events:all; }
+#lv-reparto button,#lv-actividades button,#lv-dias button,#lv-prendas button { flex:1 auto; }
+#lv-reparto,#lv-actividades,#lv-dias,#lv-prendas { margin-bottom:10px; }
+#d-lente #lv-dias { flex-wrap:nowrap; gap:4px; }
+#d-lente #lv-dias button { padding:5px; min-width:28px; min-height:46px; flex:1; font-variant-numeric:tabular-nums; }
+#d-lente #lv-prendas button svg { stroke:none; flex:none; }
+#d-lente #lv-usar:disabled { opacity:1; background:var(--lv-superficie); color:var(--lv-suave); }
+@media (max-width:540px) {
+  #lv-panel #lv-prendas { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #lv-panel #lv-prendas button { padding:8px; gap:6px; justify-content:start; text-align:left; }
+  #lv-panel #lv-reparto button { padding:6px; }
+}
+html[data-efectos=todos] #lv-papel {
+  .lv-cara { transform-origin:0 42px; animation:lv-atiende 11s ease-in-out infinite; }
+  .lv-ojos { animation:lv-parpadeo 6.6s ease-in-out infinite; }
+  [data-oso=grande] :is(.lv-cara,.lv-ojos) { animation-delay:-1.67s; }
+  [data-oso=chico] :is(.lv-cara,.lv-ojos) { animation-delay:-3.73s; }
+  [data-oso=mameluco] :is(.lv-cara,.lv-ojos) { animation-delay:-5.4s; }
+  .lv-dormido .lv-cara { animation:lv-respira 4.8s ease-in-out infinite alternate; }
+  .lv-dormido .lv-ojos { animation:none; }
+  .lv-prota .lv-cara { animation:lv-sonrie .9s ease-in-out; }
+  .lv-saludo { transform-origin:0 -64px; animation:lv-responde 1.4s .8s ease-in-out; }
+  .lv-prota .lv-saludo { animation-delay:0s; }
+  .lv-prota .lv-retrato { animation:lv-enfoca 2.8s ease-in-out; }
+  .lv-beber { animation:lv-sorbo 9s ease-in-out infinite; }
+  .lv-camina .lv-izda { animation:lv-patita .9s ease-in-out infinite alternate; }
+  .lv-camina .lv-dcha { animation:lv-patita .9s ease-in-out infinite alternate-reverse; }
+  .lv-pelota { animation:lv-pase 5s ease-in-out infinite alternate; }
+  .lv-pez { animation:lv-estanque 9s ease-in-out infinite; }
+  .lv-huellas { animation:lv-desaparece 24s ease-in-out infinite; }
+  .lv-rastro-1 { animation-delay:-3s; }
+  .lv-rastro-2 { animation-delay:-6s; }
+  .lv-rastro-3 { animation-delay:-9s; }
+}
+@keyframes lv-parpadeo { 0%,47%,53%,100% {transform:scaleY(1)} 50% {transform:scaleY(.1)} }
+@keyframes lv-atiende { 0%,35%,96%,100% {transform:rotate(0)} 45%,78% {transform:rotate(-4deg) translateY(2px)} }
+@keyframes lv-sonrie { 35% {transform:rotate(-4deg) translateY(-6px)} 68% {transform:rotate(3deg)} }
+@keyframes lv-respira { to {transform:translateY(5px) rotate(3deg)} }
+@keyframes lv-responde { 0%,100% {transform:rotate(0)} 20%,62% {transform:rotate(11deg)} 40%,82% {transform:rotate(-8deg)} }
+@keyframes lv-enfoca { 34%,69% {transform:translate(-12px,-69px) rotate(-5deg)} }
+@keyframes lv-sorbo { 0%,30%,65%,100% {transform:translate(0)} 48%,53% {transform:translateY(-46px) rotate(-12deg)} }
+@keyframes lv-patita { to {transform:translate(1px,-5px) rotate(9deg)} }
+@keyframes lv-pase {
+  0%,16% {transform:translate(0)}
+  41% {transform:translate(55px,-21px) rotate(105deg)}
+  62% {transform:translate(121px,1px) rotate(205deg)}
+  72% {transform:translate(143px,-6px) rotate(251deg)}
+  90%,100% {transform:translate(192px) rotate(354deg)}
+}
+@keyframes lv-estanque { 0%,100% {transform:translate(0)} 20% {transform:translate(19px,-9px) rotate(-12deg)} 52% {transform:translate(64px,12px) rotate(12deg)} }
+@keyframes lv-desaparece { 0%,84%,100% {opacity:0} 12%,46% {opacity:.85} }
