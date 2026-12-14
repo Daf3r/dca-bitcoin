@@ -43,7 +43,30 @@ try{
   await p.click('#bm-antes');
   assert.ok(await p.locator('#bp-plan').isHidden());
   await p.click('#bm-despues');
-  await p.reload();
+  // La cuenta puede llegar después de la primera tarjeta, entre dos
+  // turnos de apertura. El precio fijo no va a provocar otro repintado.
+  await p.addInitScript(()=>{
+    const original=globalThis.scheduler.yield.bind(globalThis.scheduler);
+    globalThis.scheduler.yield=()=>{
+      if(!globalThis.reanudarTarjetas&&document.querySelector('#sk-cards')?.hidden){
+        return new Promise(fin=>{globalThis.reanudarTarjetas=fin;});
+      }
+      return original();
+    };
+  });
+  let entregar;
+  const espera=new Promise(fin=>{entregar=fin;});
+  await p.route('**/api/yo',async r=>{await espera;await r.continue();},{times:1});
+  try{
+    await p.reload({waitUntil:'domcontentloaded'});
+    await p.waitForFunction(()=>!!globalThis.reanudarTarjetas,null,{timeout:30000});
+    assert.ok(await p.locator('#toca').isHidden());
+    entregar();
+    await p.waitForSelector('#cuenta-btn');
+    await p.evaluate(()=>globalThis.reanudarTarjetas());
+    await p.waitForSelector('#balance-mes');
+    assert.equal(await p.getAttribute('#toca','data-estado'),'pausa','la primera tarjeta incorpora el plan tardío');
+  } finally {entregar();}
   await p.waitForSelector('#toca[data-estado=pausa]');
   await p.locator('#balance-mes').scrollIntoViewIfNeeded();
   await p.click('#bm-abrir');

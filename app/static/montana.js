@@ -10,7 +10,7 @@ import { sinMovimiento, conAmbiente } from './movimiento.js';
 import { refugioBandera, volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, nubeDeLluvia, arcoiris, huellaClima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
-import { sitiosPueblo, lugaresPueblo, TERRAZA, ANCHO_PERRO, COLA_PERRO, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
+import { sitiosPueblo, lugaresPueblo, altoAtrio, TERRAZA, ANCHO_PERRO, COLA_PERRO, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
 import { OSOS, osos, sitioOsos, piesOsos, dentroDe, osoTu, planosCarpa, CAJA_TU, K_OSO, PUNTAS_ESTIRA, PUNTAS_SOMBRERO, zetas, CAJA_ZETAS, plantado, etapaOsoNieve } from './arte-osos.js';
 import { escalaValle, formaValle, sitiosValle, sitiosLadera, sitiosDeRoca, roquedo, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, quebrada, pasoDelAgua, tule, vidaLago, orillaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
 const f1 = (n) => n.toFixed(1);
@@ -23,7 +23,7 @@ function azar(s) {
 }
 
 /** Composición según el tamaño: en móvil la cumbre baja para dejar el cielo al saldo. */
-function composicion(W, H, techo, pie, forma) {
+function composicion(W, H, techo, pie, forma, portada) {
   // techo: dónde acaba el texto del saldo; la cumbre y su etiqueta quedan por debajo.
   // En móvil y tablet el botón fijo «Anotar compra» ocupa los últimos ~90 px: el sendero empieza por encima (`pie`, 104 px).
   // Cuando la escena deja libre la franja de abajo para que se asomen las pestañas (campamento 17), el botón ya no flota sobre
@@ -39,7 +39,11 @@ function composicion(W, H, techo, pie, forma) {
   if (forma === 'acostado') return { sx: W * 0.7, sy: Math.max(H * 0.36, 92), base: [W * 0.5, H - 26], vueltas: 4, ancho: 0.2, campos: 3, sol: [W * 0.92, H * 0.3], rs: H * 0.07, lago: [W * 0.85, W * 0.11], valle: 0 };
   if (W < 700) {
     const sy = Math.max(H * 0.43, techo + (H < 530 ? 44 : H < 600 ? 54 : 70));
-    const margen = Math.min(42*Math.min(W/168,2.4)+12,(H-sy)*.43);
+    // En la entrada corta, si la torre no cabe al principio de la fila
+    // salta al centro y se lleva el kiosco y la escuela por delante.
+    const u = Math.min(W / 168, 2.4);
+    const normal = Math.min(42 * u + 12, (H - sy) * .43);
+    const margen = portada ? Math.max(normal, Math.min(altoAtrio(u), (H - sy) * .62)) : normal;
     const valle = Math.max(0, margen-pie, Math.min(H * 0.19, H - pie - sy - SUBIDA_MIN.tel));
     return { sx: W * 0.62, sy, base: [W * 0.14, H - pie - valle], vueltas: 5, ancho: 0.34, campos: 3, sol: [W * 0.86, Math.max(H * 0.47, techo + W * .12 + 6)], rs: W * 0.1, valle };
   }
@@ -1278,7 +1282,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   const escalaTexto = Number.parseFloat(estilos.getPropertyValue('--rotulo-k')) || 1;
   const textosCielo = cajasDeTexto(host); // (46) antes de escribir nada en la página
   const forma = formaValle(W, H, !!portada);
-  const c = composicion(W, H, techo, pie, forma);
+  const c = composicion(W, H, techo, pie, forma, !!portada);
   const esc = escalaMontana(sats, c.campos);
   const rnd = azar(42);
   // Degradados de la escena (dirección «Hora dorada»): el cielo es continuo (sin franjas), la luz del astro se difumina y cada

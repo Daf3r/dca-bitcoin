@@ -31,6 +31,11 @@ try {
   await p.evaluate(()=>{window.tipos=[...document.fonts].filter(f=>/^(Bricolage|Fraunces)$/.test(f.family));});
   const cssInicial=await p.evaluate(()=>[...document.getElementById('estilos-inicio').sheet.cssRules]
     .map(r=>r.cssText).join(' ').match(/#pv-postal|#vv-accion|\.pt-astilla|#m-retrato|insignias\.svg/g));
+  const medirMeta=()=>p.locator('#prox button').evaluate(b=>({
+    alto:b.getBoundingClientRect().height, estilo:getComputedStyle(b).display,
+    rueda:getComputedStyle(b,'::before').content, letra:getComputedStyle(b).fontSize,
+  }));
+  const metaInicial=await medirMeta();
   const temprano=await p.evaluate(()=>({
     tarjeta:document.querySelector('#toca-txt').getBoundingClientRect().width>0,
     otros:document.querySelector('#principal').inert,
@@ -127,6 +132,8 @@ try {
   });
   soltar();
   await completa;
+  assert.deepEqual(metaInicial,await medirMeta(),'la meta se reconoce y se puede tocar desde el primer saldo');
+  assert.ok(metaInicial.alto>=47.5);
   assert.equal(cssInicial,null,'los estilos de las visitas y de las ilustraciones interiores esperan su turno');
   assert.deepEqual(temprano,{tarjeta:true,otros:true,montana:false});
   const grupos=await p.evaluate(()=>window.grupos);

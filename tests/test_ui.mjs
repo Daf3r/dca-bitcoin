@@ -8886,6 +8886,8 @@ try {
     });
     // La tabla del tempo (campamento 39b): [un trozo único del selector, la animación, su duración]. Si alguien la vuelve a acortar, esto falla.
     const TABLA = [
+      // El correo vuela al ritmo del paisaje y la bufanda al del saludo.
+      ['#l-correo:not([hidden])', 'l-vuela', '16s'], ['#l-correo:not([hidden]) .l-fajin', 'l-sopla', '1.6s'],
       // La tabla incluye también las curvas --t-suave y --t-sale con duraciones fijas.
       ['.mes-cab details[open] .mes-peso', 'mes-detalle', '0.32s'],
       // Expedición · el volcán y el paseo, la luz, las tarjetas, el refugio y los osos.

@@ -72,4 +72,32 @@ try{
     await cerrar();
     console.log('323 y 325 · Cinco escenas a simple vista',width);
   }
+  // La intersección con la ventana no delata que el álbum de la TV
+  // cubre la plaza. Contar dibujos reales antes, durante y después.
+  const tv=await pagina(b,s.url,{width:1280,height:720,dia:'2026-03-10',hora:9,muestra:true,efectos:'todos'});
+  const p=tv.p;
+  p.setDefaultTimeout(30000);
+  try{
+    await p.addInitScript(()=>{
+      window.pinturasDePlaza=0;
+      const borrar=CanvasRenderingContext2D.prototype.clearRect;
+      CanvasRenderingContext2D.prototype.clearRect=function(...args){
+        if(this.canvas.classList?.contains('v-paseantes'))window.pinturasDePlaza++;
+        return borrar.apply(this,args);
+      };
+    });
+    await tv.abrir('/?motor=svg#tv');
+    await p.waitForFunction(()=>window.pinturasDePlaza>3);
+    await p.keyboard.press('ArrowLeft');
+    await p.waitForSelector('html[data-sala]');
+    await p.keyboard.press('Enter');
+    await p.waitForSelector('html[data-sala-pausa]');
+    await p.waitForTimeout(250);
+    const ocultas=await p.evaluate(()=>window.pinturasDePlaza);
+    await p.waitForTimeout(700);
+    assert.equal(await p.evaluate(()=>window.pinturasDePlaza),ocultas,'la plaza se detiene detrás del álbum');
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(n=>!document.documentElement.hasAttribute('data-sala')&&window.pinturasDePlaza>n+2,ocultas);
+    console.log('308 · La plaza deja de gastar cuadros al abrir el álbum y vuelve al salir');
+  }finally{await tv.cerrar();}
 }finally{await b.close();s.parar();}
