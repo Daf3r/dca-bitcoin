@@ -23,7 +23,7 @@ function azar(s) {
 }
 
 /** Composición según el tamaño: en móvil la cumbre baja para dejar el cielo al saldo. */
-function composicion(W, H, techo, pie = 104) {
+function composicion(W, H, techo, pie, forma) {
   // techo: dónde acaba el texto del saldo; la cumbre y su etiqueta quedan por debajo.
   // En móvil y tablet el botón fijo «Anotar compra» ocupa los últimos ~90 px: el sendero empieza por encima (`pie`, 104 px).
   // Cuando la escena deja libre la franja de abajo para que se asomen las pestañas (campamento 17), el botón ya no flota sobre
@@ -34,7 +34,9 @@ function composicion(W, H, techo, pie = 104) {
   // franja de valle (`valle`, px) para el pueblo y el lago. En pantallas
   // cortas la prioridad es poder leer la subida Y ver las puntas del
   // campanario y del árbol. El primer zigzag no cruza los tejados.
-  if (H <= 520 && W >= H * 1.5 && W < 1100) return { sx: W * 0.7, sy: Math.max(H * 0.36, 92), base: [W * 0.5, H - 26], vueltas: 4, ancho: 0.2, campos: 3, sol: [W * 0.92, H * 0.3], rs: H * 0.07, lago: [W * 0.85, W * 0.11], valle: 0 };
+  // Una franja corta sobre el formulario también puede ser ancha.
+  // Solo trasladar la cumbre al costado si hay contenido a su izquierda.
+  if (forma === 'acostado') return { sx: W * 0.7, sy: Math.max(H * 0.36, 92), base: [W * 0.5, H - 26], vueltas: 4, ancho: 0.2, campos: 3, sol: [W * 0.92, H * 0.3], rs: H * 0.07, lago: [W * 0.85, W * 0.11], valle: 0 };
   if (W < 700) {
     const sy = Math.max(H * 0.43, techo + (H < 530 ? 44 : H < 600 ? 54 : 70));
     const margen = Math.min(42*Math.min(W/168,2.4)+12,(H-sy)*.43);
@@ -1271,14 +1273,15 @@ export function dibujarMontana(host, opciones) {
   while (!planos.next().done) { /* completar en este turno */ }
 }
 
-function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantas = [], plantar = false, tocable = false, dibujarGuia = null, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {}, ambiente = false }) {
+function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantas = [], plantar = false, tocable = false, dibujarGuia = null, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {}, ambiente = false, portada = null }) {
   const W = Math.round(host.clientWidth), H = Math.round(host.clientHeight);
   if (!W || !H) return;
   const estilos = getComputedStyle(host);
   const escalaPueblo = Number.parseFloat(estilos.getPropertyValue('--pueblo-k')) || 1;
   const escalaTexto = Number.parseFloat(estilos.getPropertyValue('--rotulo-k')) || 1;
   const textosCielo = cajasDeTexto(host); // (46) antes de escribir nada en la página
-  const c = composicion(W, H, techo, pie);
+  const forma = formaValle(W, H, !!portada);
+  const c = composicion(W, H, techo, pie, forma);
   const esc = escalaMontana(sats, c.campos);
   const rnd = azar(42);
   // Degradados de la escena (dirección «Hora dorada»): el cielo es continuo (sin franjas), la luz del astro se difumina y cada
@@ -1287,7 +1290,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   const yH = c.sy / H + 0.2; // altura aproximada del horizonte (la sierra lejana)
   const lado = c.sol[0] >= c.sx ? 1 : -1; // de qué lado está el astro: esa cara de la montaña recibe la luz
   const derX0 = c.sx + (c.sx - (c.base[0] - W * 0.2)) * 0.95;
-  const jirones = formaValle(W, H) === 'esc'; // (53B) los jirones de la neblina y la bruma del pueblo (arte-pueblo.js: misma condición): solo en escritorio
+  const jirones = forma === 'esc'; // (53B) los jirones de la neblina y la bruma del pueblo (arte-pueblo.js: misma condición): solo en escritorio
   // En formato ancho el horizonte puede quedar por encima del 31 %.
   // Repartir las paradas evita que dos colores coincidan en una línea dura.
   const horizonte = Math.min(0.9, yH * 1.18);
@@ -1340,7 +1343,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // La sierra lejana es la cadena volcánica de Occidente (puntos fijos). Se consumen igual los números de `rnd()` que gastaba
   // la sierra genérica de antes: así la montaña principal, que viene después, conserva su forma.
   for (let x = 0, paso = Math.max(24, W / 18); x <= W + paso; x += paso) rnd();
-  s += relampago(sitioRayo(W, H, (c.sy / H + 0.2) * H + H * 0.02)); // (22B) la tormenta lejana: detrás de los volcanes
+  s += relampago(sitioRayo(W, H, (c.sy / H + 0.2) * H + H * 0.02, forma)); // (22B) la tormenta lejana: detrás de los volcanes
   s += volcanes(W, H, (c.sy / H + 0.2) * H + H * 0.02, lado);
   // Bancos de vapor a ambos lados de la cordillera, bajo las nubes viajeras.
   const banco = (x, y, k) => `<g class="vapor"><path d="${cumulo(x - 52 * k, y, k * 0.6)}${cumulo(x, y, k)}${cumulo(x + 58 * k, y, k * 0.77)}"/><path d="${cumulo(x + 22 * k, y + 4 * k, k * 0.75)}${cumulo(x - 26 * k, y + 4 * k, k * 0.52)}"/></g>`;
@@ -1437,11 +1440,11 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // (Campamento 22C) El llano del valle, donde vive el pueblo, y en su borde (al pie de la montaña) el bosque de tus compras: el
   // pueblo y el lago van delante; el sendero, por encima de los pinos.
   yield;
-  const geoLlano = { W, H, forma: formaValle(W, H), by, bx };
+  const geoLlano = { W, H, forma, by, bx };
   const borde = bordeLlano(geoLlano);
   s += llano(geoLlano);
   s += '<!--v-campos-->'; // los campos del llano y la milpa (se ponen con el pueblo, que dice hasta dónde llegan)
-  s += lago(c, W, H, ventas, escalaValle(W, H));
+  s += lago(c, W, H, ventas, escalaValle(W, H, forma));
   s += huellaClima(geoLago(c, W, H));
   if (['12-31','01-01','12-24','12-25'].includes(hoyC.slice(5))) {
     const { cx, cy, rx, ry } = geoLago(c,W,H);
@@ -1467,13 +1470,14 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // (Campamento 22) El valle vivo: dónde va cada cosa (su propia versión en el teléfono). El camino real y el árbol del primer día van
   // al pie, por delante de la falda y por detrás del sendero; el cantón, su milpa, las piscuchas y las luces, detrás de la montaña.
   const lg = geoLago(c, W, H);
-  const valle = sitiosValle({ W, H, techo, izq, der: [[c.sx, c.sy], ...der], cresta: crestaMedia, bx, by, pts, lago: lg, personas, meses: lucesDelValle(meses), anios, primera, astro: c.sol, volcanes: (c.sy / H + 0.2) * H + H * 0.02 - alturaVolcanes(W, H) });
+  const valle = sitiosValle({ W, H, forma, techo, izq, der: [[c.sx, c.sy], ...der], cresta: crestaMedia, bx, by, pts, lago: lg, personas, meses: lucesDelValle(meses), anios, primera, astro: c.sol, volcanes: (c.sy / H + 0.2) * H + H * 0.02 - alturaVolcanes(W, H) });
   // Dejar la vía por encima del cantón también en vertical, incluida la
   // reserva de escala del paralaje. La sierra y el SVG comparten coordenadas.
   const vertical = valle.forma === 'tel';
   const horizonteVia = Math.floor(vertical ? Math.min(yH * H, Math.max(c.sy + 8, valle.canton.y - 60)) : yH * H);
   const via = trazado(W, H, horizonteVia, izq, techo, valle.canton.y);
   const hayVia = H - horizonteVia >= 72 && via.via - 48 * via.k >= techo && via.via + 4 < valle.canton.y;
+  portada?.(W, H, textosCielo[0]?.[3] ?? techo, via.via - 32 * via.k);
   if (hayVia) {
     s = s.replace('<!--via-->', trenDeLaSierra(via, H));
     const ancho = Math.round(via.tunel / via.k);

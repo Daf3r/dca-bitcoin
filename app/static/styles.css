@@ -7144,6 +7144,34 @@ html[data-cielo="dia"] .rayos { display: inline; opacity: 0.72; }
 :root { --oso-celeste: #60b9d6; --oso-marino: #123454; --oso-parche: #ff8a20; --oso-crema: #ffdfa9; --oso-cinta: #db4022; }
 
 /* Portada panorámica. El mismo SVG y el mismo reloj que dentro del libro. */
+/* El correo cruza el claro del viaducto. El formulario y la marca
+   quedan fuera de su recorrido, incluso con el teclado abierto. */
+#l-correo {
+  position: absolute; left: 12%; height: 0; bottom: 100%;
+  width: auto; aspect-ratio: 152 / 206; pointer-events: none; transform-origin: 50% 44%;
+  filter: drop-shadow(0 3px 2px #41383830);
+}
+.l-lumbre { opacity: .2; }
+html[data-cielo="noche"] .l-lumbre { opacity: .88; }
+@media (max-height: 520px) and (min-aspect-ratio: 3/2) {
+  #l-correo { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"]:not([data-ligero],[data-escena-fuera],[data-reposo]) #l-correo:not([hidden]) {
+    animation: l-vuela var(--t-ambiente) ease-in-out infinite alternate;
+  }
+  html[data-efectos="todos"]:not([data-ligero],[data-escena-fuera],[data-reposo]) #l-correo:not([hidden]) .l-fajin {
+    transform-origin: 65px 165px;
+    animation: l-sopla var(--t-gesto) ease-in-out infinite alternate;
+  }
+}
+@keyframes l-vuela {
+  from { transform: translate(-1vw, 2%) rotate(-3deg); }
+  37% { transform: translate(2vw, -5%) rotate(2deg); }
+  68% { transform: translate(4vw, 1%) rotate(-2deg); }
+  to { transform: translate(6vw, -4%) rotate(3deg); }
+}
+@keyframes l-sopla { from { transform: rotate(-6deg); } to { transform: rotate(9deg); } }
 .pag-login .marca { font-size: 1.55rem; }
 .login-caja h1 { font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -0.055em; }
 .login-lema { font: 450 1.08rem/1.45 var(--serif); margin-block: 6px 16px; }
@@ -10178,8 +10206,8 @@ html[data-entrada="usuario"] #l-oso .op-cabeza { transform: rotate(-6deg) transl
 .l-otro svg { flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.8; width: 22px; height: 22px; }
 @media (max-width: 919px), (max-height: 599px) {
   @media (min-height: 521px), (max-aspect-ratio: 149/100) {
-    .pag-login .escena { height: clamp(178px, calc(100svh - 506px), min(49svh,520px)); min-height: 0; }
-    .pag-login .login { position: relative; margin-top: -19px; border-radius: 24px 24px 0 0; background: var(--s1);
+    .pag-login .escena { height: clamp(192px, calc(100svh - 525px), min(49svh,520px)); min-height: 0; }
+    .pag-login .login { position: relative; background: var(--s1);
       padding-top: 10px; box-shadow: 0 -5px 24px #162c3229; }
     .pag-login .login-caja { grid-template-columns: minmax(0,1fr); }
     .pag-login .login-pie { margin-top: 5px; }
@@ -10187,8 +10215,8 @@ html[data-entrada="usuario"] #l-oso .op-cabeza { transform: rotate(-6deg) transl
   }
 }
 @media (max-height: 720px) and (max-width: 919px) and (max-aspect-ratio: 149/100) {
-  .pag-login .escena { height: max(176px,calc(100svh - 413px)); }
-  .pag-login .montana { top: auto; bottom: 0; height: max(135%, 365px); }
+  .pag-login .escena { height: max(184px,calc(100svh - 432px)); }
+  .pag-login .montana { top: auto; bottom: 0; height: min(calc(175% - 64px), max(135%, 365px)); }
   .pag-login .marca { font-size: 1.12rem; }
   .pag-login .cima { padding-block: 12px; }
   .l-portada { margin-bottom: 0; }

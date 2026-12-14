@@ -4,7 +4,16 @@ import { instalarParallax } from './parallax.js';
 
 const $ = (id) => document.getElementById(id);
 const host = $('montana');
-const opciones = { sats: 0, meta: 1e5, inicio: 0, techo: 40 };
+const correo = $('l-correo');
+// La montaña ya conoce las cajas de la marca y de la vía. Medir de
+// nuevo aquí desplazaría el formulario en mitad de la primera pintura.
+function situarCorreo(w, h, marca, via) {
+  const arriba = Math.max(marca + 3, h * .19);
+  const alto = Math.floor(Math.min((via - arriba) * .9, h * .2, w * .22, 202));
+  correo.toggleAttribute('hidden', alto < 28);
+  correo.style.height = Math.max(alto, 0) + 'px';
+  correo.style.bottom = Math.round(h - arriba - alto) + 'px';
+}
 // El formulario funciona desde el primer cuadro. La portada recibe las
 // medidas del observador sin provocar otro cálculo del diseño al arrancar.
 let ancho = 0, alto = 0;
@@ -14,6 +23,10 @@ new ResizeObserver(([entrada]) => {
   const primera = !ancho;
   ancho = w;
   alto = h;
+  // Aquí no hay barra de Anotar. Dejar suelo al lago incluso cuando
+  // la portada es muy corta y comparte pantalla con el formulario.
+  const lateral = matchMedia('(max-height: 520px) and (min-aspect-ratio: 3/2)').matches;
+  const opciones = { sats: 0, meta: 1e5, inicio: 0, techo: 40, pie: 20, portada: lateral ? null : situarCorreo };
   if (!primera) dibujarMontana(host,opciones);
   else abrirMontana(host,opciones).then(instalarParallax);
 }).observe(host);
