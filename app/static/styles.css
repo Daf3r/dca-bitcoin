@@ -3360,7 +3360,19 @@ html[data-pestanas] .indice { display: none; }
 /* --- Tus medallas (Resumen): una tarjeta con una rejilla visible que se envuelve (nada que deslizar) y un botón claro a la historia. */
 .res-medallas { background-color: var(--s1); }
 .res-medallas[hidden] { display: none; }
-.res-med-n { margin: 4px 0 14px; color: var(--txt2); font-size: 0.9375rem; }
+.res-medallas:not([hidden]) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  column-gap:8px;
+}
+.res-med-total {
+  align-self:center; text-align:center; min-width:2rem; padding:3px 8px;
+  font-weight:720; font-size:.92rem; border-radius:20px;
+  background:color-mix(in srgb,var(--naranja) 13%,transparent); color:var(--naranja-txt);
+}
+.res-medallas .med-rejilla { grid-column:1/-1; margin-top:12px; }
+.res-medallas .secundario { grid-column:1/-1; justify-self:start; }
 .med-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(7rem, calc(50% - 6px)), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .med-rejilla .medalla { align-content: start; gap: 3px; min-width: 0; padding: 12px 8px 14px; border-radius: 18px; background: var(--s2); }
 .med-rejilla .medalla.bloq { background: none; border: 1.5px dashed var(--s3); }

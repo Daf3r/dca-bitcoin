@@ -959,6 +959,7 @@ export function pintarMedallasResumen() {
   lista.textContent = '';
   if (!ganadas.length) return;
   const ya = vozLibro() ? 'El libro ya tiene' : 'Ya tienes'; // a quien solo mira se le habla del libro (campamento 17)
+  $('res-med-total').textContent = String(ganadas.length);
   $('res-med-n').textContent = ganadas.length === 1 ? `${ya} 1 medalla.`
     : ganadas.length > MED_RESUMEN ? `${ya} ${ganadas.length} medallas. Aquí, las más recientes.` : `${ya} ${ganadas.length} medallas.`;
   const siguiente = ms.find((m) => !m.ganada && m.tipo === 'compras') ?? ms.find((m) => !m.ganada);

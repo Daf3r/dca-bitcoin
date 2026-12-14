@@ -12,6 +12,19 @@ try{
       tema:lector?'claro':'oscuro',efectos:lector?'ninguno':'todos',config:{delDia:dia,letra:lector?'muy-grande':''}});
     p.setDefaultTimeout(30000);
     await abrir();
+    const medallas=p.locator('#res-medallas');
+    await medallas.waitFor();
+    const cuenta=await medallas.evaluate(e=>{
+      const nota=e.querySelector('#res-med-n');
+      const numero=e.querySelector('.res-med-total');
+      return {
+        leida:nota.textContent.match(/\d+/)?.[0], dibujada:numero?.textContent,
+        oculta:numero?.getAttribute('aria-hidden'),alto:nota.getBoundingClientRect().height,
+        cabe:e.scrollWidth<=e.clientWidth+1,
+      };
+    });
+    assert.equal(cuenta.dibujada,cuenta.leida,'una sola cifra visible junto al título');
+    assert.ok(cuenta.oculta==='true'&&cuenta.cabe&&cuenta.alto<=1,'el total también se anuncia en palabras una vez');
     const aviso=p.locator('#caida');
     if(lector)assert.ok(!await aviso.isVisible());
     else{
