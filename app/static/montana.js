@@ -629,8 +629,8 @@ function medirPueblo(host) {
   if (cam?.getAttribute('d')) {
     try { caja = cam.getBBox(); } catch { /* queda en su dibujo original */ }
   }
-  for (const t of trazos) t.remove();
   return () => {
+    for (const t of trazos) t.remove();
     animalesDelPueblo(host,gallinas,perro,cajas);
     ambientalesDelValle(host,barca);
     if (caja) campanaDelPueblo(host,cam,caja);
@@ -1728,49 +1728,37 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
     // Conservar las repisas finales y evitar otra medición de texto y
     // colisiones. La película sí necesita el fotograma inicial completo.
     if (inicio !== sats) colocar(inicio, false, { rotulos: !tocable });
-    // Leer las siluetas en el mismo cálculo que fija los estilos de
-    // inicio. Las capas del pueblo se colocan después, en su orden.
+    podar(host); // (30, idea 19) lo que se puso después (los campamentos, la ladera y los osos) también va podado
+    // (45, idea 175) La otra orilla de la garza: el doble del centro del lago, como variable (CSSOM: sin estilos en línea en el SVG).
+    const lagoG = host.querySelector('.lago[data-gz]');
+    if (lagoG) lagoG.style.setProperty('--gz-x', lagoG.dataset.gz);
+    if ((tocable || ambiente) && !pelicula) {
+      const sitio = sitioFauna(W, H, lg, Math.max(pb.xFin, pb.x0 + 48));
+      dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1);
+      visitaFauna(host, sitio);
+      // El tablón queda en el llano, fuera de las zonas de toque de la plaza,
+      // el lago y la fauna. No se monta dentro de la película ni en la tele.
+      const tablon = host.parentElement?.querySelector('#m-retrato');
+      if (tablon && tocable) {
+        host.dispatchEvent(new CustomEvent('libro:relieve', {detail:{
+          W, H, sy:c.sy, by, techo, ladoV, acostado:valle.forma === 'acostado',
+          via:hayVia ? via.via : Math.min(by-15,c.sy+H*.3), trenK:hayVia ? via.k : 0,
+        }}));
+        const ancho = Math.round(Math.min(108, Math.max(68, W * .085)));
+        const alto = Math.ceil(ancho * .72);
+        const fin = Math.min(lg.cx - lg.rx, sitio.x) - 6;
+        const x = Math.round(ladoV ? fin - ancho - 16 : fin - ancho);
+        const y = Math.round(ladoV ? Math.min(H - alto - 6, pb.yg + 19 - alto) : pb.yg - 52 - alto);
+        tablon.hidden = x < (ladoV ? Math.max(pb.xFin, bx) + 10 : bx + 18) || y < (valle.forma === 'esc' ? 0 : by + (ladoV ? -16 : 4));
+        Object.assign(tablon.style,{left:`${x}px`,top:`${y}px`,width:`${ancho}px`,height:`${alto}px`});
+      }
+    }
+    // Las zonas de toque están en su sitio. Leer el contorno de los
+    // vecinos y las reservas del poste antes de mover ninguna capa.
+    const boton=tocable&&!pelicula&&!ambiente?host.parentElement?.querySelector('#m-parada'):null;
+    boton?.removeAttribute('data-subiendo');
     if ((tocable || ambiente) && !pelicula) colocarPueblo = medirPueblo(host);
     if (!colocarPueblo) host.getBoundingClientRect();
-  } finally { delete host.dataset.colocando; }
-  podar(host); // (30, idea 19) lo que se puso después (los campamentos, la ladera y los osos) también va podado
-  // (45, idea 175) La otra orilla de la garza: el doble del centro del lago, como variable (CSSOM: sin estilos en línea en el SVG).
-  const lagoG = host.querySelector('.lago[data-gz]');
-  if (lagoG) lagoG.style.setProperty('--gz-x', lagoG.dataset.gz);
-  if ((tocable || ambiente) && !pelicula) {
-    const sitio = sitioFauna(W, H, lg, Math.max(pb.xFin, pb.x0 + 48));
-    dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1);
-    visitaFauna(host, sitio);
-    // El tablón queda en el llano, fuera de las zonas de toque de la plaza,
-    // el lago y la fauna. No se monta dentro de la película ni en la tele.
-    const tablon = host.parentElement?.querySelector('#m-retrato');
-    if (tablon && tocable) {
-      host.dispatchEvent(new CustomEvent('libro:relieve', {detail:{
-        W, H, sy:c.sy, by, techo, ladoV, acostado:valle.forma === 'acostado',
-        via:hayVia ? via.via : Math.min(by-15,c.sy+H*.3), trenK:hayVia ? via.k : 0,
-      }}));
-      const ancho = Math.round(Math.min(108, Math.max(68, W * .085)));
-      const alto = Math.ceil(ancho * .72);
-      const fin = Math.min(lg.cx - lg.rx, sitio.x) - 6;
-      const x = Math.round(ladoV ? fin - ancho - 16 : fin - ancho);
-      const y = Math.round(ladoV ? Math.min(H - alto - 6, pb.yg + 19 - alto) : pb.yg - 52 - alto);
-      tablon.hidden = x < (ladoV ? Math.max(pb.xFin, bx) + 10 : bx + 18) || y < (valle.forma === 'esc' ? 0 : by + (ladoV ? -16 : 4));
-      Object.assign(tablon.style,{left:`${x}px`,top:`${y}px`,width:`${ancho}px`,height:`${alto}px`});
-    }
-  }
-  if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb, camino, L); // (32)
-  colocarPueblo?.(); // (34), (51, F3) y (49, 25)
-  if (tocable || pelicula || ambiente) vigilarTurno(host, infoV); // (35) los vecinos cambian de turno con la página abierta
-  if (host === estado?.host || caminando?.host === host) pararCamino(); // (49) una escena nueva no hereda un vecino a medio camino
-  if (infoV.conCapa) capaVecino(host, infoV, infoV.turno); // (37) el vecino que se mueve, en su capa
-  if ((tocable || ambiente) && !pelicula) prepararCalle(host,pb,lugV,W,H,infoV,lg);
-  if (ambiente) {
-    host.querySelector('#m-etiquetas')?.replaceChildren();
-    host.querySelector('#m-desc').textContent = 'Los osos en la sierra, el pueblo y el lago.';
-  } else describir(sats, etapa);
-  if (tocable && !pelicula && !ambiente) {
-    const boton=host.parentElement?.querySelector('#m-parada');
-    boton?.removeAttribute('data-subiendo');
     if (boton && parada) {
       const l = enAltura(altitud(parada.datos.m,esc));
       parada.dibujar(boton,parada.datos,{
@@ -1786,7 +1774,17 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
       boton.removeAttribute('title');
       delete boton.dataset.lugar;
     }
-  }
+  } finally { delete host.dataset.colocando; }
+  if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb, camino, L); // (32)
+  colocarPueblo?.(); // (34), (51, F3) y (49, 25)
+  if (tocable || pelicula || ambiente) vigilarTurno(host, infoV); // (35) los vecinos cambian de turno con la página abierta
+  if (host === estado?.host || caminando?.host === host) pararCamino(); // (49) una escena nueva no hereda un vecino a medio camino
+  if (infoV.conCapa) capaVecino(host, infoV, infoV.turno); // (37) el vecino que se mueve, en su capa
+  if ((tocable || ambiente) && !pelicula) prepararCalle(host,pb,lugV,W,H,infoV,lg);
+  if (ambiente) {
+    host.querySelector('#m-etiquetas')?.replaceChildren();
+    host.querySelector('#m-desc').textContent = 'Los osos en la sierra, el pueblo y el lago.';
+  } else describir(sats, etapa);
 }
 
 // Tres estratos de roca bajo el asiento de la familia. La capa superior
