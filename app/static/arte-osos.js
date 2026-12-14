@@ -451,6 +451,19 @@ function coser(add, traje, cumple) {
   for(const p of prenda.insignia) pieza('hocico',p);
 }
 
+// Las piezas compartidas con el vestuario se pueden actualizar sin
+// volver a construir el guía, sus poses ni el resto de la montaña.
+const trazar=(pts,k)=>d(pts.map(([x,y])=>[x*k,y*k]));
+export function patronDeTraje(k,traje,cumple,tecomate) {
+  const pl={};
+  const add=(tono,puntos)=>{pl[tono]=(pl[tono]||'')+trazar(puntos,k)};
+  if (Object.hasOwn(CORTE,traje)) coser(add,traje,cumple);
+  else for (const pts of [...CORREAS,...HEBILLAS]) add('correa',pts);
+  const agarre = tecomate ? manos[1] : elipse(7.56, -5.27, 1.61, 1.52, 15);
+  for (const pts of [CARA.hocico, ...CARA.mejillas, manos[0], agarre, ...interior, ...detalles]) add('hocico',pts);
+  return pl;
+}
+
 /**
  * El oso de «Tú» (decorativo; la descripción de la montaña dice dónde vas). `k`: unidades → px. Un trazo por tono; los brazos alzados
  * de la celebración van dibujados y escondidos (`tu-festeja`: los enseña la clase `festeja` de #m-yo); la bufanda de Navidad
@@ -461,8 +474,8 @@ function coser(add, traje, cumple) {
  */
 export function osoTu({ k = 1, cumple = false, bajo = '', poses = false, equipo = 0, parches = 0, flor = false, tecomate = false, banderines = 0, noche = '', traje = '' } = {}) {
   const vestido = Object.hasOwn(CORTE,traje);
-  const T = (pts) => d(pts.map(([x, y]) => [x * k, y * k]));
-  const pl = {};
+  const T = (pts) => trazar(pts,k);
+  const pl = patronDeTraje(k,traje,cumple,tecomate);
   const add = (tono, pts) => { pl[tono] = (pl[tono] || '') + T(pts); };
   if (equipo >= 2) for (const pts of PIOLET) add('piolet', pts);
   add('mochila', MOCHILA);
@@ -471,13 +484,9 @@ export function osoTu({ k = 1, cumple = false, bajo = '', poses = false, equipo 
   if (flor) for (const pts of FLOR) add('flor', pts);
   for (const [tono, pts] of PIEZAS) add(tono, pts);
   if (poses) add('mochila-espalda', MOCHILA_ESPALDA);
-  if (vestido) coser(add,traje,cumple);
-  else for (const pts of [...CORREAS,...HEBILLAS]) add('correa', pts);
   if (poses) for (const pts of [...CAPOTE, ...BOTAS]) add('capote', pts);
   for (const pts of BUFANDA) add('bufanda', pts);
   if (!tecomate) add('luz', ANTEBRAZO);
-  const agarre = tecomate ? manos[1] : elipse(7.56, -5.27, 1.61, 1.52, 15);
-  for (const pts of [CARA.hocico, ...CARA.mejillas, manos[0], agarre, ...interior, ...detalles]) add('hocico', pts);
   for (const pts of [...CARA.boca, ...CARA.pupilas]) add('rasgos', pts);
   if (tecomate) { for (const pts of TECOMATE) add('tecomate', pts); add('tecomate-tapon', TECOMATE_TAPON); }
   if (cumple) add('gorro', GORRO);
