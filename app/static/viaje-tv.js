@@ -2,6 +2,8 @@
 import { horizonteIncursion } from './incursion.js';
 import { paisajeDeFecha, laminaSala } from './sala.js';
 import { proyectar } from './proyeccion.js';
+import { programasDelValle } from './estaciones-tv.js';
+import { animarPostal, archivoAnimado } from './ritmo-postal.js';
 
 const serie=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 function mural() {
@@ -88,6 +90,16 @@ export function laminasPaseo(incursion, dia=window.libroCielo.dia()) {
 }
 
 export function pasear(incursion,alSalir) {
-  const vistas=laminasPaseo(incursion);
-  return proyectar({n:vistas.length,dibujar:i=>vistas[i](),demora:12000,alSalir});
+  const dia=window.libroCielo.dia(),vistas=laminasPaseo(incursion,dia);
+  const programas=[{id:'paseo',nombre:'Paseo',demora:12000,vistas},...programasDelValle(dia)];
+  function guardar(escena){
+    if(!escena?.postal)return;
+    const url=URL.createObjectURL(new Blob([archivoAnimado(escena)],{type:'image/svg+xml'}));
+    const enlace=document.createElement('a');
+    enlace.download=`valle-${escena.dia}.svg`;
+    enlace.href=url;
+    enlace.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  return proyectar({n:vistas.length,alSalir,sala:{programas,guardar,animar:animarPostal}});
 }

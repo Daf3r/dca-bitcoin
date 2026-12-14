@@ -2,7 +2,7 @@
 // Solo la elección de oso y pañuelo se recuerda en el dispositivo.
 import { $, R, S } from './estado.js';
 import { abrirComprobante } from './comprobante.js';
-import { entero, fechaCorta, fechaHablada, libroAnual, medallas, semillero, ZONA } from './lib.js';
+import { entero, fechaCorta, fechaHablada, hoyISO, libroAnual, medallas, semillero, ZONA } from './lib.js';
 import { retratoCronista } from './arte-osos-poses.js';
 import { arbolFamiliar, brote, postalFamiliar, relieveAnual } from './arte-postal.js';
 import { abrirCarta } from './capsulas.js';
@@ -210,38 +210,127 @@ function museo(anio,abiertas) {
 
 // El archivo se construye con la ilustración original y nunca desde el DOM
 // del anuario, que puede contener fotografías de la montaña e iniciales.
-const postales = $('d-postales'), enlacePostal = $('po-guardar');
-let urlPostal;
-function soltarPostal() {
-  if (urlPostal) URL.revokeObjectURL(urlPostal);
-  urlPostal = null;
+const postales=$('d-postales'),enlacePostal=$('po-guardar'),artePostal=$('po-arte');
+const diaPostal=$('po-fecha'),panelFecha=$('po-calendario'),pausaPostal=$('po-pausa');
+let urlPostal,autorPostal,postalActiva,movimientoPostal;
+let intentoPostal=0,detenida=false;
+function soltarPostal(){
+  movimientoPostal?.soltar();
+  movimientoPostal=null;
+  postalActiva=null;
+  if(urlPostal)URL.revokeObjectURL(urlPostal);
+  urlPostal=null;
   enlacePostal.removeAttribute('href');
+  enlacePostal.removeAttribute('download');
+  enlacePostal.hidden=true;
+  artePostal.replaceChildren();
+  artePostal.removeAttribute('aria-label');
+  artePostal.removeAttribute('aria-busy');
+  pausaPostal.hidden=true;
 }
-function elegirPostal(boton) {
-  for (const b of $('po-motivos').children) b.setAttribute('aria-pressed',String(b === boton));
-  const motivo = boton.dataset.paisaje;
-  const svg = postalFamiliar(motivo);
-  const arte = $('po-arte');
-  arte.innerHTML = svg;
-  arte.setAttribute('aria-label', `${boton.textContent}. Tres osos saludan a la orilla del lago, bajo la montaña.`);
+function prepararArchivo(svg,nombre){
+  urlPostal=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+  enlacePostal.href=urlPostal;
+  enlacePostal.download=`valle-${nombre}.svg`;
+  enlacePostal.hidden=false;
+}
+function reproducirPostal(){
+  movimientoPostal?.soltar();
+  movimientoPostal=null;
+  pausaPostal.hidden=true;
+  if(!postalActiva||!postales.open||document.documentElement.dataset.efectos!=='todos')return;
+  movimientoPostal=autorPostal.animarPostal(artePostal,postalActiva);
+  movimientoPostal.pausar(detenida||document.hidden);
+  pausaPostal.hidden=false;
+  pausaPostal.textContent=detenida?'Continuar':'Pausar';
+}
+function revelarFecha(){
+  if(!autorPostal||panelFecha.hidden||!postales.open)return;
   soltarPostal();
-  urlPostal = URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
-  enlacePostal.href = urlPostal;
-  enlacePostal.download = `valle-${motivo}.svg`;
+  const estampa=autorPostal.postalDelDia(diaPostal.value);
+  diaPostal.setAttribute('aria-invalid',String(!estampa));
+  if(!estampa){
+    $('po-escena').textContent='Elige una fecha válida para ver la postal.';
+    artePostal.hidden=true;
+    return;
+  }
+  $('po-escena').textContent=estampa.titulo;
+  postalActiva=estampa;
+  artePostal.hidden=false;
+  artePostal.innerHTML=estampa.svg;
+  artePostal.setAttribute('aria-label',estampa.titulo);
+  prepararArchivo(autorPostal.archivoAnimado(estampa),estampa.dia);
+  reproducirPostal();
 }
-for (const b of $('po-motivos').children) b.onclick = () => elegirPostal(b);
-$('an-postales').onclick = () => {
+async function buscarPostal(turno){
+  if(!diaPostal.value)diaPostal.value=window.libroCielo?.dia()??hoyISO();
+  if(!autorPostal){
+    $('po-escena').textContent='Preparando el paisaje…';
+    artePostal.setAttribute('aria-busy','true');
+    const traer=nombre=>{
+      const url=new URL('./'+nombre+'.js',import.meta.url);
+      url.search=new URL(import.meta.url).search;
+      return import(url.href);
+    };
+    try{
+      const [escenas,ritmo]=await Promise.all([traer('estaciones-tv'),traer('ritmo-postal')]);
+      autorPostal={...escenas,...ritmo};
+    }catch{
+      if(turno!==intentoPostal||!postales.open)return;
+      artePostal.removeAttribute('aria-busy');
+      $('po-escena').textContent='Sin conexión. Vuelve a elegir «Por fecha» para reintentar.';
+      return;
+    }
+  }
+  if(turno===intentoPostal)revelarFecha();
+}
+function elegirPostal(boton){
+  const turno=++intentoPostal;
+  soltarPostal();
+  for(const b of $('po-motivos').children)b.setAttribute('aria-pressed',String(b===boton));
+  const motivo=boton.dataset.paisaje;
+  panelFecha.hidden=motivo!=='fecha';
+  postales.toggleAttribute('data-fecha',!panelFecha.hidden);
+  artePostal.hidden=false;
+  detenida=false;
+  if(!panelFecha.hidden){
+    enlacePostal.textContent='Guardar SVG animado';
+    buscarPostal(turno);
+    return;
+  }
+  enlacePostal.textContent='Guardar SVG';
+  const svg=postalFamiliar(motivo);
+  artePostal.innerHTML=svg;
+  artePostal.setAttribute('aria-label',`${boton.textContent}. Tres osos saludan a la orilla del lago, bajo la montaña.`);
+  prepararArchivo(svg,motivo);
+}
+for(const b of $('po-motivos').children)b.onclick=()=>elegirPostal(b);
+diaPostal.addEventListener('input',revelarFecha);
+pausaPostal.onclick=()=>{
+  detenida=!detenida;
+  movimientoPostal?.pausar(detenida);
+  pausaPostal.textContent=detenida?'Continuar':'Pausar';
+};
+const nivelPostal=new MutationObserver(reproducirPostal);
+document.addEventListener('visibilitychange',()=>movimientoPostal?.pausar(detenida||document.hidden));
+$('an-postales').onclick=()=>{
+  diaPostal.value='';
   elegirPostal($('po-motivos').firstElementChild);
   $('an-postales').focus({preventScroll:true});
   postales.showModal();
-  postales.scrollTop = 0;
+  postales.scrollTop=0;
+  nivelPostal.observe(document.documentElement,{attributeFilter:['data-efectos']});
   pintarTitulo();
 };
-$('po-cerrar').onclick = () => postales.close();
-postales.addEventListener('close', () => {
-  if (postales.open) return;
+$('po-cerrar').onclick=()=>postales.close();
+postales.addEventListener('close',()=>{
+  if(postales.open)return;
+  intentoPostal++;
+  nivelPostal.disconnect();
   soltarPostal();
-  $('po-arte').replaceChildren();
+  diaPostal.value='';
+  diaPostal.removeAttribute('aria-invalid');
+  $('po-escena').textContent='';
   pintarTitulo();
 });
 

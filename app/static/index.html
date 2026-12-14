@@ -2610,6 +2610,13 @@
     <button type="button" data-paisaje="flor">Floración</button>
     <button type="button" data-paisaje="lluvia">Arcoíris</button>
     <button type="button" data-paisaje="luz">Luciérnagas</button>
+    <button type="button" data-paisaje="fecha">Por fecha</button>
+  </div>
+  <div id="po-calendario" hidden>
+    <p id="po-escena" role="status"></p>
+    <label for="po-fecha">Día del valle</label>
+    <input id="po-fecha" type="date" min="1000-01-01" max="9999-12-31" required aria-describedby="po-escena">
+    <button type="button" id="po-pausa" hidden>Pausar</button>
   </div>
   <footer><span>Solo la ilustración, sin datos del libro.</span>
     <a id="po-guardar" download>Guardar SVG</a>
