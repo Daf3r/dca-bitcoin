@@ -45,9 +45,17 @@ try{
         console.error(width,id,await el.evaluateAll(ls=>ls.map(l=>({...l.dataset}))),errores);
         throw e;
       });
-      const frame=await el.evaluate(e=>e.toDataURL());
-      await p.waitForTimeout(Number(process.env.PASO||310));
-      assert.ok(frame!==await el.evaluate(e=>e.toDataURL()),id+' se mueve en la calle');
+      // Dos muestras del mismo turno en el reloj del navegador. Un cambio
+      // de fecha puede mantener el hilo ocupado durante toda la espera de
+      // Node sin haberle dado a Chromium un solo cuadro para pintar.
+      const movimiento=await el.evaluate(async(e,paso)=>{
+        const inicio=e.toDataURL();
+        const cuadro=()=>new Promise(r=>requestAnimationFrame(r));
+        const desde=await cuadro();
+        while(await cuadro()-desde<paso){ /* esperar el tiempo de la escena */ }
+        return e.isConnected&&e.dataset.escena==='taller'&&inicio!==e.toDataURL();
+      },Number(process.env.PASO||310));
+      assert.ok(movimiento,id+' se mueve en la calle');
       if(id==='campana')assert.ok(await p.locator('#montana .v-capa-campana[data-repique]').count());
       else assert.equal(await p.locator('#montana [data-repique]').count(),0);
       if(id==='anden')assert.ok(await p.evaluate(()=>window.salidas>=1));
