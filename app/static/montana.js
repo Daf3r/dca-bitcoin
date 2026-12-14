@@ -984,7 +984,7 @@ function vigilarNoches() {
 let escenarioCalle,turnoCalle=0,pararCalle,tallerCalle;
 function prepararCalle(host,sit,lug,W,H,vecinos,lago) {
   if(host.id!=='montana')return;
-  const tiempo=pararCalle?.()??0;
+  const previa=pararCalle?.();
   pararCalle=null;
   const n=++turnoCalle;
   escenarioCalle=null;
@@ -1002,7 +1002,7 @@ function prepararCalle(host,sit,lug,W,H,vecinos,lago) {
     try {
       tallerCalle??=await import(url.href);
       if(turnoCalle===n&&host.isConnected&&!pararCalle&&conAmbiente()){
-        pararCalle=tallerCalle.montarCalle(host,calle,tiempo);
+        pararCalle=tallerCalle.montarCalle(host,calle,previa);
       }
     } catch { /* Los vecinos del turno siguen en el SVG sin conexión. */ }
   };

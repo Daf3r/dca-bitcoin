@@ -1,7 +1,8 @@
 // Los juguetes y los útiles se dibujan donde los sostienen las patas.
 // Todas las figuras se reutilizan desde el telar de la calle.
 import {puntos,ovalo,estrella} from './arte-calle-viva.js';
-import {elenco,patio} from './recreo.js';
+import {elenco,patio,escenificar} from './recreo.js';
+import {dibujarCuento} from './cuentos-calle.js';
 const tinta='#382633',cuero='#84442c',teja='#bc5838',oro='#ffbb42',rojo='#ef3544',hoja='#12836c';
 const azul='#286090',hielo='#91e5fa',luz='#fff6d6',leche='#fffef2',mar='#18bcca';
 const par=[-1,1],pi=Math.PI;
@@ -18,7 +19,7 @@ function dibujo(ctx){
   };
   const sombra=(x,w)=>o(x,-.1,w,'#16203d55',.7);
   const mano=(v,fn)=>en(v.x,v.y,v.unidad,fn,v.lado);
-  const g={ctx,o,l,a,en,sombra,mano};
+  const g={ctx,o,l,a,en,sombra,mano,mapa,lente};
   const destello=(x,y,r)=>estrella(ctx,x,y,r,leche);
   g.destello=destello;
   return g;
@@ -256,12 +257,14 @@ function escenaDeFamilia(g,base,t,id,pintar) {
 
 export function prepararRecreo(obra,plan,ctx){
   const base=patio(obra),g=dibujo(ctx);
-  function pintarTurno(q,pintar){
+  const episodio=escenificar(plan.episodio);
+  function pintarTurno(q,pintar,foco){
     if(q.luz<=0||base.k<=0)return;
     ctx.save();
     ctx.globalAlpha=q.luz;
     ctx.lineCap=ctx.lineJoin='round';
-    escenaDeFamilia(g,base,q.t,plan.actividad,pintar);
+    if(q.escena==='cuento')dibujarCuento(g,base,episodio,q.t,pintar,foco);
+    else escenaDeFamilia(g,base,q.t,plan.actividad,pintar);
     ctx.restore();
   }
   return pintarTurno;

@@ -104,7 +104,7 @@ export function viajeDelAdorno(p){
   };
   return {px,py,pico};
 }
-function torogoz(g,tiempo){
+export function torogoz(g,tiempo){
   const {o,l}=pinceles(g);
   const ala=Math.sin(tiempo*13.9),cola=Math.sin(tiempo*1.73)*.61;
   // Dos raquetas turquesas al final de la cola.

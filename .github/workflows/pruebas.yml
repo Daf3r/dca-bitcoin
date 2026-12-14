@@ -73,6 +73,7 @@ jobs:
           node tests/catorce_pan.mjs
           node tests/catorce_fachadas.mjs
           node tests/catorce_recreo.mjs
+          node tests/catorce_semanas.mjs
       - name: Apoyo de los osos · Igualdad de coordenadas antes y después del filtro
         run: node tests/travesia_nieve.mjs
 

@@ -84,3 +84,55 @@ export function elenco(id,base,t){
     oso(otro,segundo,ancho+(1-pie)*1.88,-.46,-1,camina,t>13.1&&t<15.9?'saludo':''),
   ];
 }
+
+const detalles={
+  molino:['rueda','agujeros','hojas','eje','brisa','velas','giro'],
+  farol:['niebla','plano','tablas','vidrios','luz','comitiva','reflejo'],
+  retrato:['pruebas','pluma','rama','tripode','espera','canto','torogoz'],
+  barco:['mapa','pliegue','proa','ventanas','vela','remanso','viaje'],
+};
+const parejas={
+  molino:[[2,0],[2,3],[0,2],[1,2],[2,1],[0,1,2,3],[2,1]],
+  farol:[[0,1],[0,2],[2,0],[1,2],[3,1],[0,1,2,3],[1,0]],
+  retrato:[[3,2],[1,3],[0,3],[2,3],[3,1],[0,1,2,3],[0,1,2,3]],
+  barco:[[0,1],[1,2],[2,0],[3,2],[0,1],[0,1,2,3],[1,0]],
+};
+const reparto=['guia','chico','mameluco','grande'];
+export function escenificar({pieza,i,fin}){
+  return {pieza,dia:i,fin,detalle:detalles[pieza][i],pareja:parejas[pieza][i].map(n=>reparto[n])};
+}
+
+export function viajeDePapel({fuente,k},chico,t){
+  const agua=tramo(t,5.6,7.66);
+  const a=chico.x-2.33*k,b=chico.y-2.76*k;
+  const x=fuente[0]+3.78*fuente[2]*Math.cos((t-7.66)*.81);
+  const y=fuente[1]+.27*fuente[2]*Math.sin(t*2.47);
+  return {x:a+agua*(x-a),y:b+agua*(y-b),k:k*.63*(1-.28*agua)};
+}
+
+export function enLaMesa(episodio,base,t){
+  const {x,y,k,u}=base;
+  const {pareja}=episodio;
+  const grupo=pareja.length>2,inicio=tramo(t,0,3),salida=tramo(t,13,16);
+  return pareja.map((tipo,i)=>{
+    const lado=i<pareja.length/2?1:-1,rol=reparto.indexOf(tipo);
+    const dx=(grupo?(i===0||i===3?11.78:5.04):6.35)+1.19*(1-inicio+salida);
+    const escala=[1.08,.85,.95,1][rol];
+    if(episodio.pieza==='barco'&&episodio.fin&&base.fuente){
+      // El menor se acerca con el barco orientado hacia la pila. El guía
+      // se queda un paso detrás para acompañarlo hasta la orilla.
+      const parte=tramo(t,1.24,5.62),vuelve=tramo(t,12.12,16);
+      const paso=parte-vuelve;
+      const meta=base.fuente[0]+10.2*base.fuente[2]+(i===0?1.7:10.35)*k;
+      const inicial=x-lado*6.35*k;
+      return {tipo,rol,lado:vuelve>0?1:-1,gesto:i===1&&t>7&&t<10.5?'saludo':'',
+        k:escala*k/u,unidad:escala*k,marcha:paso>0&&paso<1,luz:1,
+        fase:2*Math.PI*(t*(paso>0&&paso<1?1.73:.65)+i*.39),
+        x:inicial+(meta-inicial)*paso,y:y-i*1.36*k};
+    }
+    return {tipo,rol,lado,gesto:t>10.4+i*.32&&t<12.48+i*.32?'saludo':'',
+      k:escala*k/u,unidad:escala*k,marcha:t<3||t>13,luz:1,
+      fase:2*Math.PI*(t*(t<3||t>13?1.4:.54)+i*.39),
+      x:limitar(x-lado*dx*k,base.iz,base.der),y:y-(grupo&&dx>10?1.25:0)*k};
+  });
+}

@@ -298,7 +298,7 @@ function entrega(ctx,vecinos,obra) {
   }
   ctx.restore();
 }
-export function montarCalle(host,calle,inicio=0) {
+export function montarCalle(host,calle,previa) {
   const raiz=document.documentElement,escena=host.closest('.escena');
   const {W,H,u,yg,limites,lago}=calle;
   const x=Math.max(0,Math.floor(limites[0]-5*u));
@@ -314,7 +314,7 @@ export function montarCalle(host,calle,inicio=0) {
   if(!ctx)return ()=>{};
   const escala=Math.min(devicePixelRatio||1,3,Math.sqrt(369000/(w*h)));
   let obra,material,relato,clave='',activo=false,aLaVista=false,bajo=false;
-  let programado,cuadro,tiempo=inicio,anterior=0,plan,juegos;
+  let programado,cuadro,tiempo=0,anterior=0,plan,juegos;
   const baja=new AbortController();
   const oir=(el,tipo,fn)=>el.addEventListener(tipo,fn,{signal:baja.signal});
   const reducido=matchMedia('(prefers-reduced-motion: reduce)');
@@ -324,10 +324,15 @@ export function montarCalle(host,calle,inicio=0) {
     const siguiente=temporada(p,raiz.dataset.abrigo);
     const id=[dia,p.motivo,p.mojado,p.noche,p.claro,p.turno,p.relato,siguiente.actividad,siguiente.capa].join('/');
     if(id===clave)return;
-    if(obra)tiempo=0;
-    plan=siguiente;
+    // Al redimensionar se conserva el paso. El calendario o un turno nuevo
+    // empiezan por su propio inicio, aunque se reconstruya toda la montaña.
+    const continua=!obra&&previa?.clave===id;
+    tiempo=continua?previa.tiempo:0;
+    plan=continua?previa.plan:siguiente;
     p.capa=plan.capa;
     l.dataset.actividad=plan.actividad;
+    l.dataset.cuento=plan.episodio.pieza;
+    l.dataset.capitulo=String(plan.episodio.i+1);
     clave=id;
     l.dataset.hora=p.motivo;
     l.dataset.puesto=p.puesto;
@@ -353,8 +358,9 @@ export function montarCalle(host,calle,inicio=0) {
     if(l.dataset.escena!==q.escena)l.dataset.escena=q.escena;
     if(q.escena==='calle')barrio(q.t);
     else {
-      if(calle.fuente)aguaDeLaPila(ctx,calle.fuente,tiempo,obra.programa);
-      juegos(q,material.pintar);
+      const barco=q.escena==='cuento'&&plan.episodio.pieza==='barco';
+      if(calle.fuente)aguaDeLaPila(ctx,calle.fuente,tiempo,obra.programa,!barco);
+      juegos(q,material.pintar,destello);
     }
     // La pantalla puede refrescar a 240 Hz. Solo hace falta otro cuadro
     // cuando se pueda distinguir el siguiente apoyo de las patas.
@@ -439,7 +445,7 @@ export function montarCalle(host,calle,inicio=0) {
     vista.disconnect();
     cambios.disconnect();
     liberar();
-    return tiempo;
+    return {clave,tiempo,plan};
   }
   return salir;
 }

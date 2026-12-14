@@ -349,7 +349,7 @@ export function telar(obra,escala,host) {
 
 // Dos arcos de agua y un barquito de papel con una vela doblada. Todas
 // las luces y los objetos de la calle comparten un único fotograma.
-export function aguaDeLaPila(ctx,[x,y,k],t,{noche,mojado}) {
+export function aguaDeLaPila(ctx,[x,y,k],t,{noche,mojado},barquito=true) {
   ctx.save();
   ctx.translate(x,y);
   ctx.scale(k,k);
@@ -376,7 +376,7 @@ export function aguaDeLaPila(ctx,[x,y,k],t,{noche,mojado}) {
     ctx.ellipse(5.9*lado,-1.33,.24+1.26*q,.16+q*.34,0,0,2*pi);ctx.stroke();
     ctx.globalAlpha=1;
   }
-  if(!mojado) {
+  if(!mojado&&barquito) {
     ctx.translate(3.24*Math.cos(t*.51),.28*Math.sin(t*2.47));
     ctx.rotate(.16*Math.sin(t*2.85));
     puntos(ctx,[-1.92,-.55,-.8,.32,1,.32,1.76,-.55],'#ff6937');
