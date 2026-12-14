@@ -34,6 +34,7 @@
 <meta name="apple-mobile-web-app-title" content="Libro DCA">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/tipos.css">
 <link rel="stylesheet" href="/styles.css">
 <!-- Los módulos se piden todos a la vez (en vez de descubrirlos uno tras otro al ejecutar el anterior): la app abre antes, sobre todo en el teléfono. -->
 <link rel="modulepreload" href="/arte-portada.js">
@@ -59,6 +60,70 @@
 <body class="pag-login">
 <section class="escena" aria-label="Libro DCA">
   <div class="montana" id="montana" aria-hidden="true"></div>
+  <!-- El correo del valle va por el cielo. Solo acompaña a la entrada. -->
+  <svg id="l-correo" viewBox="0 0 152 206" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="l-seda" x1=".17" y1=".04" x2=".82" y2=".98">
+        <stop stop-color="#fff6c9"/><stop offset=".5" stop-color="#ffdd8a"/><stop offset="1" stop-color="#e58850"/>
+      </linearGradient>
+      <linearGradient id="l-brasa" x1=".7" y1=".18" x2=".34" y2=".86">
+        <stop stop-color="#ff9748"/><stop offset=".62" stop-color="#ed5730"/><stop offset="1" stop-color="#a13431"/>
+      </linearGradient>
+      <linearGradient id="l-lona" x2="0" y2="1">
+        <stop stop-color="#29878a"/><stop offset="1" stop-color="#143852"/>
+      </linearGradient>
+      <radialGradient id="l-lumbre" cx=".5" cy=".99" r=".64">
+        <stop stop-color="#fff5af"/><stop offset=".6" stop-color="#ffb225" stop-opacity=".6"/>
+        <stop offset="1" stop-color="#ff8a00" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <path fill="none" stroke="#532d27" stroke-width="2.2" d="m34 105 25 81m58-81-24 81M58 128l8 54m27-54-7 54"/>
+    <path fill="#76342b" d="M10 62C10 24 36 4 76 4s66 21 66 58c0 29-23 45-44 69l-8 6H62l-7-6C37 109 10 91 10 62"/>
+    <path fill="url(#l-seda)" d="M11 58C11 25 36 4 76 4s65 22 65 54c0 27-26 44-43 69l-6 7H60l-6-7C37 102 11 87 11 58"/>
+    <path fill="url(#l-brasa)" d="M64 5C23 19 21 54 29 77c7 20 22 38 33 55l-8-5C39 105 12 88 12 58 12 25 37 6 64 5m25 0c41 13 43 49 34 72-7 20-22 38-33 55l8-5c15-22 42-39 42-69 0-32-25-51-51-53"/>
+    <path fill="url(#l-brasa)" d="M74 4C46 5 39 36 47 76c4 18 15 40 21 57h16c7-17 19-39 22-57C114 37 106 2 74 4"/>
+    <path fill="#ff9861" opacity=".74" d="M77 8q17 20 6 63l-9 46q-1-29-6-49C63 39 67 16 77 8"/>
+    <path fill="#fff4cd" opacity=".64" d="M118 19c14 9 18 27 15 37q-3-21-21-32l-5-9zM42 15Q16 29 20 57q3-26 22-42"/>
+    <path fill="#83332c" opacity=".4" d="M12 65q9 32 65 32 51 0 64-34-5 28-43 64l-9 8H61l-7-8Q16 88 12 65"/>
+    <path fill="#ffdc84" d="M12 52c25 20 105 19 128 0l1 9q-1 11-7 21c-26 19-91 19-116 0q-7-11-6-30"/>
+    <path fill="url(#l-lona)" d="M12 56c24 20 104 19 128 0q0 13-7 23c-26 19-90 19-115 0q-6-10-6-23"/>
+    <path fill="none" stroke="#ffdc8b" stroke-width="2" d="M17 66Q26 90 41 73q10 23 34 4 22 15 36-4 17 15 24-7"/>
+    <path fill="#fff7ba" d="m41 71 4 6-4 7-4-7zm70 0 4 6-4 7-4-7z"/>
+    <circle fill="#93372f" stroke="#ffcd66" stroke-width="4" cx="76" cy="79" r="21"/>
+    <path fill="#fff4c8" d="m59 88 12-21 7 12 6-7 10 16zm10-4 4-4-3-5-6 10z" fill-rule="evenodd"/>
+    <circle fill="#ffca54" cx="81" cy="68" r="3.7"/>
+    <path fill="#f5b052" d="m50 120 26 6 26-6-5 8q-15 6-43 0"/>
+    <path class="l-lumbre" fill="url(#l-lumbre)" d="M24 85q58 14 105 0l-37 50H60Z"/>
+    <rect x="57" y="128" width="38" height="7" rx="3" fill="#62382b"/>
+    <rect x="60" y="128" width="31" height="2.2" rx="1" fill="#ffe395"/>
+    <path class="l-fajin" fill="#ed5028" d="M65 164q-10 18-28 6l-12 1 10-7-10-7 15 5q9-4 25 2"/>
+    <path fill="#1f666b" d="M53 180q-1-20 24-20 22 0 22 20"/>
+    <g stroke="#b66444" stroke-width="1.4">
+      <circle cx="60" cy="143" r="7.7" fill="#ffe8be"/>
+      <circle cx="92" cy="143" r="7.7" fill="#ffe8be"/>
+      <ellipse cx="76" cy="153" rx="20.3" ry="17.6" fill="#fff2d5"/>
+    </g>
+    <path fill="#21666c" d="M58 146c0-6 6-13 15-13s17 4 21 13Z"/>
+    <path fill="#ffac40" d="M57 146q19-7 40-2l3 4-39 1z"/>
+    <g fill="#38232a">
+      <circle cx="68" cy="155" r="2.45"/><circle cx="85" cy="155" r="2.45"/>
+      <path d="M73 158q3-2 7 0-2 5-4 3z"/>
+      <path d="M72 161q2 4 4 0 3 4 5 0" fill="none" stroke="#38232a" stroke-linecap="round" stroke-width="1.35"/>
+    </g>
+    <path stroke="#f68562" stroke-width="2.9" stroke-linecap="round" d="M63 159h3m21 0h3"/>
+    <path fill="#9a4928" d="M49 176h55l-6 25H55Z"/>
+    <path fill="#e99145" d="M56 180h43l-5 17H60Z"/>
+    <path fill="none" stroke="#823f28" stroke-width="2.1" d="M53 186h46m-44 6h44m-36-13 2 20m24-20-2 20"/>
+    <rect x="47" y="173" width="59" height="7" rx="3" fill="#ffba59" stroke="#98452e" stroke-width="2"/>
+    <g transform="rotate(6 76 188)">
+      <rect x="63" y="179" width="27" height="18" fill="#fff6d4" rx="2"/>
+      <path fill="none" stroke="#bc7244" stroke-width="1.9" d="m64 181 12 8 13-8"/>
+      <circle cx="76" cy="188" r="3.4" fill="#c33c2f"/>
+    </g>
+    <g fill="#fff0cb" stroke="#c87c50" stroke-width="1.3">
+      <circle cx="60" cy="174" r="6.4"/><circle cx="94" cy="174" r="6.4"/>
+    </g>
+  </svg>
   <div class="cima"><p class="marca"><svg class="marca-ico" viewBox="0 0 30 24" aria-hidden="true"><path pathLength="1" d="M2 16 10 4 17 14 21 9 28 17M2 20Q10 18 15 22Q21 18 28 21M7 9 10 10 12 7"/><circle cx="21" cy="5" r="3" fill="currentColor" stroke="none"/></svg>Libro <b>DCA</b></p></div>
 </section>
 <main class="login">

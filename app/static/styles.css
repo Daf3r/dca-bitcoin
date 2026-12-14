@@ -1,36 +1,6 @@
 /* Libro DCA. Tu saldo en sats es la altitud en una montaña de noche (de amanecer en
    modo claro); los hitos son campamentos. El naranja marca lo tuyo: tu camino y tus compras. */
 /* @apertura */
-@font-face {
-  font-family: "Fraunces";
-  src: url("/fonts/fraunces.woff2") format("woff2");
-  font-weight: 300 700;
-  font-display: swap;
-}
-/* Cifras: Bricolage Grotesque, con cifras tabulares y lining de verdad (tnum, lnum).
-   Fraunces queda para títulos y palabras; no tiene cifras tabulares. */
-@font-face {
-  font-family: "Bricolage";
-  src: url("/fonts/bricolage.woff2") format("woff2");
-  font-weight: 300 700;
-  font-display: swap;
-}
-/* Reservas con métricas parecidas (Windows: Georgia y Segoe UI) para que el cambio no salte. */
-@font-face {
-  font-family: "Fraunces reserva";
-  src: local("Georgia"), local("Times New Roman");
-  size-adjust: 104%;
-  ascent-override: 92%;
-  descent-override: 24%;
-}
-@font-face {
-  font-family: "Bricolage reserva";
-  src: local("Segoe UI"), local("Arial"), local("Helvetica");
-  size-adjust: 103%;
-  ascent-override: 94%;
-  descent-override: 26%;
-}
-
 :root {
   color-scheme: dark;
   --c0: #0a1322; --c1: #0e1a2e; --c2: #12213a; --c3: #172946; --c4: #1c3152;
@@ -640,7 +610,7 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 #spd-dia::-moz-range-thumb { width:32px; height:38px; border:none; }
 .spd-via:has(:focus-visible) { outline:2px solid var(--naranja-txt); outline-offset:3px; }
 .spd-pie { margin-bottom:-8px; font-weight:520; }
-#spd-hoy { min-height:44px; min-width:44px; cursor:pointer; background:none; color:var(--txt); border:none; font-weight:650; padding:0; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--naranja-txt); }
+#spd-hoy { min-height:var(--toque); min-width:var(--toque); cursor:pointer; background:none; color:var(--txt); border:none; font-weight:650; padding:0; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--naranja-txt); }
 .spd[data-consulta] #spd-hoy { color:var(--naranja-txt); }
 @container dolar (max-width:15.5rem) {
   .spd-dato { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px; text-align:left; }
@@ -1405,6 +1375,7 @@ html[data-efectos="todos"] .aviso[data-sello] .osito-sella > .oso { animation: s
 @keyframes sello-cae { 0% { opacity: 0; transform: scale(2) rotate(-22deg); } 55% { opacity: 1; transform: scale(0.9) rotate(3deg); } 100% { transform: none; } }
 @keyframes sello-aprieta { 40% { transform: translate(1px, 1.5px); } }
 
+/* @fin-apertura */
 /* Celebración: breve, arriba y sin bloquear nada. */
 .hito-cel { position: fixed; z-index: 11; top: 14px; left: 0; right: 0; display: grid; justify-items: center; pointer-events: none; }
 .hito-cel p { display: grid; justify-items: center; padding: 12px 26px 14px; border-radius: 22px; background: var(--s1); border: 2px solid var(--naranja); color: var(--txt); text-align: center; box-shadow: var(--sombra-alta); }
@@ -1417,6 +1388,7 @@ html[data-efectos="todos"] .aviso[data-sello] .osito-sella > .oso { animation: s
 .hito-cel.grande.va p { animation-duration: calc(var(--t-gesto) * 2.8125); }
 @keyframes hito { 0% { transform: translateY(-14px) scale(0.92); opacity: 0; } 14%, 84% { transform: none; opacity: 1; } 100% { transform: translateY(-8px); opacity: 0; } }
 
+/* @apertura */
 /* Pantallas bajas (320×568 y similares): el saldo encoge para que la montaña respire. */
 @media (max-height: 680px) and (max-width: 699px) {
   .saldo { top: 80px; } /* el saludo termina hacia los 76 px */
@@ -2562,11 +2534,37 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
 /* @apertura */
 :root { --tarjeta-radio: 20px; --tarjeta-relleno: 20px; }
 @media (max-width: 379px) { :root { --tarjeta-relleno: 16px; } }
+/* @fin-apertura */
 :is(.tramo, .ubicacion, .res-medallas, .capsulas, .rep-const, .rep-curiosas, .rep-ganancia, .spd, .comienzo, .red) { padding: var(--tarjeta-relleno); border-radius: var(--tarjeta-radio); }
 :is(.tramo > .tr-k, .ubicacion > h2, .res-medallas > h2, .capsulas > .sec-cab > h2, .rep-const > h3, .rep-curiosas > h3, .rep-ganancia > h3, .red-cab h2) {
   font: 600 1.25rem/1.25 var(--serif); letter-spacing: -0.01em; color: var(--txt);
 }
 
+
+/* Un oficio por sección. Se reserva el espacio desde el primer dibujo,
+   incluso antes de que el navegador tenga la lámina de los cuatro osos. */
+:is(#t-tramo, #t-mercado, #t-historia, #t-compras) {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 2vw, 12px);
+  min-width: 0;
+}
+#t-tramo { --insignia: 0%; --medida-insignia: 36px; }
+#t-mercado { --insignia: 33.333333%; }
+#t-historia { --insignia: 66.666667%; }
+#t-compras { --insignia: 100%; --medida-insignia:clamp(38px, 2.8rem, 46px); }
+:is(#t-tramo, #t-mercado, #t-historia, #t-compras)::before {
+  content: "";
+  flex: none;
+  width: var(--medida-insignia, clamp(38px, 2.8rem, 52px));
+  aspect-ratio: 1;
+  background: url("/insignias.svg") var(--insignia) center / 400% 100% no-repeat;
+}
+@media (max-width: 379px) {
+  #t-tramo { --medida-insignia: 30px; }
+}
+
+/* @apertura */
 /* ------------------------------------------------------------- material de las tarjetas (pulido visual) */
 /* Todas las tarjetas comparten el mismo material: superficie con un velo de luz arriba, filo de luz y sombra en capas. */
 :is(.toca, .caida, .spd, .rep-const, .rep-curiosas, .rep-ganancia, .ubicacion, .tramo, .comienzo, .res-medallas, .pestanas, .dh-hoy, .dh-sec, .red) {
@@ -3140,7 +3138,7 @@ html:not([data-efectos="ninguno"]) .sello-sem-ico.nuevo .ss-golpe { animation: s
 .pt-laja {
   --pt-piedra: #6c645c; --pt-canto: #3b3530; --pt-luz: #b4a998; --pt-sombra: #25201c; --pt-surco: #2a2420; --pt-cara: #b3a894; --pt-liquen: #8f9a6a;
 }
-/* @apertura */
+
 :root[data-tema="claro"] .pt-laja { --pt-piedra: #847b70; --pt-canto: #4d453e; --pt-luz: #d8cfbf; --pt-cara: #c2b7a3; }
 .pt-suelo { fill: rgb(0 0 0 / 0.3); }
 .pt-canto { fill: var(--pt-canto); }
@@ -3181,6 +3179,7 @@ html:not([data-efectos="ninguno"]) .m-tarjeta:not([hidden]) .pt-astilla { animat
    Campamento 14 · pestañas (Resumen · Gráficos · Historia · Movimientos). Una vista a la vez: cada bloque de la página lleva `data-p`
    con su pestaña y `.cuerpo[data-pestana]` esconde los demás. Sin `data-pestana` («Todo junto») nada de esto se aplica.
    ============================================================================================================================ */
+/* @apertura */
 /* --- La barra de pestañas (rediseño Fable): una barra de navegación de una sola fila, con dibujo y palabra. Es navegación, no una
    acción: por eso ya no es una píldora naranja rellena (competía con «Anotar compra», que sí es la acción). La activa se nota por
    cuatro cosas (no solo el color): una píldora tintada con borde que se desliza, la letra más gruesa y con tinta plena, el dibujo
@@ -3336,7 +3335,19 @@ html[data-pestanas] .indice { display: none; }
 /* --- Tus medallas (Resumen): una tarjeta con una rejilla visible que se envuelve (nada que deslizar) y un botón claro a la historia. */
 .res-medallas { background-color: var(--s1); }
 .res-medallas[hidden] { display: none; }
-.res-med-n { margin: 4px 0 14px; color: var(--txt2); font-size: 0.9375rem; }
+.res-medallas:not([hidden]) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  column-gap:8px;
+}
+.res-med-total {
+  align-self:center; text-align:center; min-width:2rem; padding:3px 8px;
+  font-weight:720; font-size:.92rem; border-radius:20px;
+  background:color-mix(in srgb,var(--naranja) 13%,transparent); color:var(--naranja-txt);
+}
+.res-medallas .med-rejilla { grid-column:1/-1; margin-top:12px; }
+.res-medallas .secundario { grid-column:1/-1; justify-self:start; }
 .med-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(7rem, calc(50% - 6px)), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .med-rejilla .medalla { align-content: start; gap: 3px; min-width: 0; padding: 12px 8px 14px; border-radius: 18px; background: var(--s2); }
 .med-rejilla .medalla.bloq { background: none; border: 1.5px dashed var(--s3); }
@@ -4463,7 +4474,7 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
 .h-pasos::before { left: -19px; top: 13px; width: 8px; height: 8px; border-color: var(--txt3); background: var(--s2); }
 .h-pasos details { min-width: 0; }
 .h-pasos summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: var(--toque); margin-top: -12px; cursor: pointer; list-style: none; font-size: 0.875rem; font-weight: 600; color: var(--txt); }
-/* @apertura */
+
 .h-pasos summary::-webkit-details-marker { display: none; }
 .h-pasos summary::after { content: ""; flex: none; width: 7px; height: 7px; margin-left: 2px; border-right: 2px solid var(--txt3); border-bottom: 2px solid var(--txt3); transform: translateY(-2px) rotate(45deg); transition: transform 0.2s; }
 .h-pasos details[open] summary::after { transform: translateY(1px) rotate(-135deg); }
@@ -4481,6 +4492,7 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
    Campamento 21B · La tele de la sala: un reloj, ninguna tarjeta sobre el sendero, la tele que duerme y el marco de la historia.
    Solo con `html[data-tv]` (fuera de la tele nada de esto existe). Lo animado, en `transform`/`translate`/`opacity`.
    ============================================================================================================================ */
+/* @apertura */
 .tv-reloj { display: none; }
 /* (15) Las tarjetas se colocan desde tv.js (`translate`, medido para no tapar el sendero, «Tú», los rótulos ni el saldo): aquí solo su
    punto de partida. Hasta que tienen sitio no se ven, y si no cabe en ninguno (`data-sitio="0"`) tampoco. */
@@ -6700,6 +6712,18 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico {
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-entra] [data-p] { animation: pe-entra 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 html[data-efectos="todos"] .cuerpo[data-entra="izq"] [data-p] { --pe-dx: -16px; }
 html[data-efectos="esenciales"] .cuerpo[data-entra] [data-p] { --pe-dx: 0px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] .cuerpo[data-entra] :is(#t-tramo, #t-mercado, #t-historia, #t-compras)::before {
+    transform-origin: 50% 85%;
+    animation: pe-saludo .42s ease-out backwards;
+  }
+}
+@keyframes pe-saludo {
+  from { transform: rotate(-12deg) scale(.89); }
+  58% { transform: rotate(6deg); }
+}
+
 @keyframes pe-entra { from { opacity: 0; transform: translate3d(var(--pe-dx, 16px), 0, 0); } }
 /* (Campamento 69 · 29) Deslizar entre pestañas con el dedo: lo que hay a la vista acompaña al dedo con resistencia (`--arr`, que pone
    pestanas.js mientras dura el gesto) y, si no llega a cambiar, vuelve a su sitio. Solo `transform`; al acabar no queda nada. */
@@ -7096,6 +7120,34 @@ html[data-cielo="dia"] .rayos { display: inline; opacity: 0.72; }
 :root { --oso-celeste: #60b9d6; --oso-marino: #123454; --oso-parche: #ff8a20; --oso-crema: #ffdfa9; --oso-cinta: #db4022; }
 
 /* Portada panorámica. El mismo SVG y el mismo reloj que dentro del libro. */
+/* El correo cruza el claro del viaducto. El formulario y la marca
+   quedan fuera de su recorrido, incluso con el teclado abierto. */
+#l-correo {
+  position: absolute; left: 12%; height: 0; bottom: 100%;
+  width: auto; aspect-ratio: 152 / 206; pointer-events: none; transform-origin: 50% 44%;
+  filter: drop-shadow(0 3px 2px #41383830);
+}
+.l-lumbre { opacity: .2; }
+html[data-cielo="noche"] .l-lumbre { opacity: .88; }
+@media (max-height: 520px) and (min-aspect-ratio: 3/2) {
+  #l-correo { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"]:not([data-ligero],[data-escena-fuera],[data-reposo]) #l-correo:not([hidden]) {
+    animation: l-vuela var(--t-ambiente) ease-in-out infinite alternate;
+  }
+  html[data-efectos="todos"]:not([data-ligero],[data-escena-fuera],[data-reposo]) #l-correo:not([hidden]) .l-fajin {
+    transform-origin: 65px 165px;
+    animation: l-sopla var(--t-gesto) ease-in-out infinite alternate;
+  }
+}
+@keyframes l-vuela {
+  from { transform: translate(-1vw, 2%) rotate(-3deg); }
+  37% { transform: translate(2vw, -5%) rotate(2deg); }
+  68% { transform: translate(4vw, 1%) rotate(-2deg); }
+  to { transform: translate(6vw, -4%) rotate(3deg); }
+}
+@keyframes l-sopla { from { transform: rotate(-6deg); } to { transform: rotate(9deg); } }
 .pag-login .marca { font-size: 1.55rem; }
 .login-caja h1 { font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -0.055em; }
 .login-lema { font: 450 1.08rem/1.45 var(--serif); margin-block: 6px 16px; }
@@ -8063,7 +8115,64 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
   position: sticky; top: 0; z-index: 2; isolation: isolate;
   display: flex; padding: 5px; margin: 15px 0 22px; background: var(--s2); border-radius: 16px;
 }
-#an-menu { box-shadow: 0 0 0 12px var(--s1); }
+#an-menu { box-shadow: 0 0 0 5px var(--s1); }
+/* Anuario. Cada separador conserva su dibujo en la lectura continua. */
+#an-orden, #an-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 10px; font-size: .84rem; font-weight: 620; color: var(--txt2);
+}
+#an-orden button, #an-nav button {
+  min-height: var(--toque); max-width: 100%; min-width: 0; margin: 0; padding: 6px 12px;
+  background: var(--s2); color: var(--txt); border-radius: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: inherit; line-height: 1.2; overflow-wrap: anywhere;
+}
+#an-orden button[aria-pressed="true"] { color: var(--naranja-txt); border-color: currentColor; }
+#an-nav #an-siguiente { margin-left: auto; }
+@media screen and (min-height: 521px) {
+  #an-orden:has([aria-pressed="true"]) {
+    position: sticky; top: 0; z-index: 2; padding-block: 7px; background: var(--s1);
+    box-shadow: 0 1px var(--s3);
+  }
+}
+#an-orden svg, #an-nav svg {
+  flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+#an-nav { border-top: 1px solid var(--s3); margin-top: 20px; }
+#an-papel #an-menu { margin-top: 6px; }
+#an-menu button { min-height: var(--toque); }
+.an-guarda { display: none; }
+#an-papel [role="region"] > .an-guarda {
+  display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--txt);
+  font: 620 1.42rem/1.18 var(--serif);
+}
+.an-guarda::after { content: ""; height: 1px; flex: 1; background: var(--s3); }
+.an-lamina {
+  flex: none; display: block; width: 48px; aspect-ratio: 8 / 5;
+  background: url("/capitulos.svg") var(--cap, 0%) center / 300% 100% no-repeat;
+}
+#an-tab-familia, #an-t-familia { --cap: 50%; }
+#an-tab-listado, #an-t-listado { --cap: 100%; }
+.an-guarda .an-lamina { width: 80px; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] #an-papel > [role="tabpanel"]:not([hidden]) {
+    animation: an-pagina .32s ease-out;
+  }
+  @keyframes an-pagina { from { transform: translateY(5px); opacity: .86; } }
+}
+@media screen and (max-width: 570px) {
+  #an-papel { scroll-padding-top: 6rem; }
+  #an-menu button { flex-direction: column; }
+  #an-orden button, #an-nav button { padding-inline: 8px; }
+}
+@media screen and (max-height: 520px) {
+  #an-papel { scroll-padding-top: 8px; }
+}
+@media print {
+  #an-orden, #an-nav, #an-papel .an-guarda, .an-lamina { display: none !important; }
+}
+
 #an-menu button { flex: 1 1 0; min-width: 0; color: var(--txt2); padding: 7px 3px; overflow-wrap: anywhere; }
 #an-menu button[aria-selected="true"] { background: #195957; color: #fffced; box-shadow: 0 2px 5px #06272124; }
 #an-menu button[aria-selected="true"] svg { color: #ffdf9c; }
@@ -8226,7 +8335,7 @@ html[data-tema="oscuro"] #an-menu button[aria-selected="true"] svg, html:not([da
   #an-cifras dd { font-size: 1.24rem; }
   #an-cifras div:first-child dd { font-size: 2rem; }
   #an-cifras dd:has(.mini) { padding-right: 30%; }
-  #an-cifras dd .mini { display: block; position: absolute; right: 4px; top: 26%; width: 26%; height: 42%; margin: 0; }
+  #an-cifras dd .mini { display: block; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 26%; height: auto; aspect-ratio: 100/22; margin: 0; }
   #an-cifras .mini polyline { stroke: var(--sube); stroke-width: 2; }
   #an-cifras .mini circle { fill: var(--sube); }
 }
@@ -8613,7 +8722,7 @@ html[data-efectos] #eq-perchas .oso-tu { animation:none; }
    de 44 px y su zona táctil se extiende hasta las ilustraciones. */
 .tr-pie { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:4px 12px; }
 #t-intercambiar {
-  background:none; border:0; padding:5px 2px 5px 9px; min-height:44px; flex:none; color:var(--naranja-txt);
+  background:none; border:0; padding:5px 2px 5px 9px; min-height:var(--toque); flex:none; color:var(--naranja-txt);
   font:650 .89rem/1.2 var(--sans); text-decoration:underline; text-underline-offset:4px;
 }
 #t-meta[data-largo] { white-space:normal; font-size:clamp(1.14rem,100cqi / (var(--n, 7) * .59),2.7rem); overflow-wrap:anywhere; }
@@ -8633,7 +8742,7 @@ html[data-efectos] #eq-perchas .oso-tu { animation:none; }
 .tr-bancal { display:none; }
 #tramo[data-paradas] .tr-bancal { display:inline; }
 #t-paradas button {
-  position:relative; min-width:0; background:var(--s2); color:var(--txt); min-height:44px;
+  position:relative; min-width:0; background:var(--s2); color:var(--txt); min-height:var(--toque);
   font:660 .92rem/1.2 var(--sans); border:1px solid transparent; padding:6px 3px;
   border-radius:12px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
 }
@@ -10130,8 +10239,8 @@ html[data-entrada="usuario"] #l-oso .op-cabeza { transform: rotate(-6deg) transl
 .l-otro svg { flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.8; width: 22px; height: 22px; }
 @media (max-width: 919px), (max-height: 599px) {
   @media (min-height: 521px), (max-aspect-ratio: 149/100) {
-    .pag-login .escena { height: clamp(178px, calc(100svh - 506px), min(49svh,520px)); min-height: 0; }
-    .pag-login .login { position: relative; margin-top: -19px; border-radius: 24px 24px 0 0; background: var(--s1);
+    .pag-login .escena { height: clamp(192px, calc(100svh - 525px), min(49svh,520px)); min-height: 0; }
+    .pag-login .login { position: relative; background: var(--s1);
       padding-top: 10px; box-shadow: 0 -5px 24px #162c3229; }
     .pag-login .login-caja { grid-template-columns: minmax(0,1fr); }
     .pag-login .login-pie { margin-top: 5px; }
@@ -10139,8 +10248,8 @@ html[data-entrada="usuario"] #l-oso .op-cabeza { transform: rotate(-6deg) transl
   }
 }
 @media (max-height: 720px) and (max-width: 919px) and (max-aspect-ratio: 149/100) {
-  .pag-login .escena { height: max(176px,calc(100svh - 413px)); }
-  .pag-login .montana { top: auto; bottom: 0; height: max(135%, 365px); }
+  .pag-login .escena { height: max(184px,calc(100svh - 432px)); }
+  .pag-login .montana { top: auto; bottom: 0; height: min(calc(175% - 64px), max(135%, 365px)); }
   .pag-login .marca { font-size: 1.12rem; }
   .pag-login .cima { padding-block: 12px; }
   .l-portada { margin-bottom: 0; }
@@ -10336,6 +10445,7 @@ html[data-discreto] body > :not(#d-privado), html[data-discreto] body > :not(#d-
   html[data-discreto] body > :not(#d-privado) { display: none !important; }
 }
 
+/* @fin-apertura */
 /* 86 · Ventanas del libro. Las vistas interiores repiten el símbolo del acceso. */
 
 /* 265 · El pase del paisaje. La dirección solo aparece como texto si
@@ -10446,7 +10556,7 @@ html:is([data-cielo=atardecer],[data-cielo=amanecer]) .pv-paisaje { --pv-cenit:#
   flex: none; width: 40px; height: 40px; padding: 8px; border-radius: 14px;
   background: color-mix(in srgb,var(--naranja) 18%, var(--s1)); color: var(--naranja-txt);
 }
-/* @fin-apertura */
+
 #dc-datos .dd-archivos { display: grid; gap: 14px; margin-block: 16px; }
 .dd-par { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
 .dd-par h3 { flex-basis: 100%; color: var(--txt2); font: 650 .93rem/1.4 var(--sans); }
@@ -11087,7 +11197,7 @@ html[data-contraste="alto"] :is(#t-anuario,#t-equipo,#t-ruta,#t-recibo) { border
 }
 
 /* 122 · Cambiar de mes sin abrir el panel avanzado. */
-.compras > .sec-cab { align-items: center; }
+.compras > .sec-cab { align-items: center; margin-bottom:10px; }
 .compras .csv { align-items: center; flex-wrap: wrap; gap: 6px 16px; }
 #l-periodo {
   position: relative; display: inline-flex; gap: 10px; min-height: var(--toque); align-items: center;
@@ -11151,6 +11261,10 @@ html[data-contraste="alto"] :is(#t-anuario,#t-equipo,#t-ruta,#t-recibo) { border
   #lista .mes-cab dl { margin-inline:28px; grid-template-columns:1fr 1fr; column-gap:2rem; }
   #lista .mes-cab dl div:nth-child(n+3) { grid-column:1/-1; }
   .f-mide { display:inline; margin-right:5px; font-size:.8rem; }
+}
+@media (max-width:699px) {
+  #t-compras { --medida-insignia:34px; }
+  .compras > .sec-cab { column-gap:8px; margin-bottom:8px; }
 }
 @container movimientos (max-width:42rem) {
   #lista .mes-cab summary { padding:7px 76px 7px 25px; display:grid; justify-content:start; row-gap:2px; min-height:60px; }
@@ -11918,7 +12032,7 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 
 /* 185 · Dos estampas en la vereda. Las miniaturas también sirven de acceso
    en Historia. Los originales se piden al abrir la colección. */
-/* @apertura */
+
 .lamina-polar { background: #527c9c url("/observatorio-polar-mini.webp") center / cover; }
 .lamina-pardo { background: #185c53 url("/latveria-mini.webp") center / cover; }
 #m-retrato { position:absolute; min-height:48px; cursor:pointer; padding:0; border:0; background:none; touch-action:manipulation; }
@@ -11927,7 +12041,7 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 #m-retrato i + i { left:55%; }
 #m-retrato:focus-visible { outline:3px solid var(--naranja); box-shadow:0 0 0 5px #102c32; border-radius:8px; }
 html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { display:none; }
-/* @fin-apertura */
+
 #dh-retrato { margin-left:auto; display:inline-flex; align-items:center; border:1px solid var(--marco-galeria);
   min-height:var(--toque); padding:5px 11px; border-radius:15px; background:var(--s1); color:var(--txt); font:620 .87rem/1.15 var(--sans); cursor:pointer; }
 #dh-retrato i { width:26px; aspect-ratio:1; border-radius:6px; border:1px solid #ffe1a2; transform:rotate(-10deg); }
@@ -12448,15 +12562,22 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
 }
 
 /* 201, 202 y 207 · Dos entradas al libro desde el paisaje y el calendario. */
+/* @apertura */
 .prox button {
   position:relative; font:inherit; font-weight:650; color:var(--cielo-txt); background:none; border:0;
   text-align:start; margin:0; padding:0 1.1em 0 0; border-radius:5px; cursor:pointer; max-width:100%;
 }
-.prox button { display:inline-flex; align-items:center; gap:8px; text-wrap:balance; padding-block:5px; margin-block:-5px; }
+.prox button {
+  /* El área táctil crece fuera del renglón, incluso si la meta ocupa dos líneas. */
+  --aire-meta:max(5px, (var(--toque) - 1lh) / 2);
+  display:inline-flex; align-items:center; vertical-align:top; gap:8px; text-wrap:balance;
+  min-height:var(--toque); padding-block:var(--aire-meta); margin-block:calc(-1 * var(--aire-meta));
+}
 @media (max-width:359px) { .prox button { font-size:.91em; } }
 /* Al girar un teléfono pequeño, la meta puede caer sobre el campo de maíz. */
 @media (max-height:410px) and (max-width:699px) and (min-aspect-ratio:3/2) {
   .saldo .prox button {
+    --aire-meta:8px;
     border-radius:14px; margin-left:-7px; padding-inline:7px 1.6em;
     background:var(--cielo-sombra); text-shadow:0 0 5px var(--cielo-sombra);
   }
@@ -12469,6 +12590,7 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
   mask:radial-gradient(closest-side,transparent 57%,#000 61%);
 }
 .prox button:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+/* @fin-apertura */
 #salto-volver { margin-bottom:10px; font-size:.92rem; border-color:var(--s3); padding-inline:14px 18px; }
 #salto-volver svg { flex:none; color:var(--naranja-txt); }
 .rep-const #salto-volver { position:relative; z-index:1; max-width:calc(100% - 84px); }
@@ -12880,4 +13002,146 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { di
 @media(max-width:360px) {
   :where(#vueltas):not([hidden]) { grid-template-columns:minmax(0,1fr) auto; }
   #vueltas > svg { display:none; }
+}
+
+/* El mismo cierre en las hojas de la cuenta, los gráficos y la historia.
+   El texto sigue disponible al navegar con teclado o lector de pantalla. */
+html :is(dialog, .hoja-panel) button.cierre-libro {
+  display:inline-grid; place-items:center; flex:none;
+  min-width:var(--toque); width:var(--toque); height:var(--toque); padding:0;
+  border:1px solid var(--s3); border-radius:50%; box-shadow:none;
+  color:var(--txt); background:transparent; text-decoration:none;
+}
+button.cierre-libro svg {
+  width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.9;
+  stroke-linecap:round; stroke-linejoin:round; pointer-events:none;
+}
+@media (hover:hover) {
+  html :is(dialog, .hoja-panel) button.cierre-libro:hover { background:var(--s2); border-color:var(--txt2); }
+}
+.caida:not([hidden]) {
+  display:grid; grid-template-columns:minmax(0,1fr) auto;
+  gap:0 14px; align-items:center; padding:10px 16px;
+}
+#caida-txt { color:var(--txt); font-weight:650; text-wrap:pretty; }
+#caida #caida-ocultar { margin:0; }
+#caida-ejemplo { grid-column:1/-1; text-wrap:pretty; }
+@media (max-width:369px) {
+  .caida:not([hidden]) { padding:10px 12px; column-gap:8px; }
+  html[data-letra] #caida #caida-ocultar { max-width:5.5em; white-space:normal; }
+}
+
+/* 299 · Las excepciones urgentes no dependen del ajuste visual. Tampoco
+   se cambia [hidden], que pertenece a quien pinta cada tarjeta. */
+@media screen {
+  .cuerpo [data-omitida]:not(:has(#ub-revision:not([hidden]), .cap-nueva)) { display: none !important; }
+}
+.pie {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center;
+  column-gap: 12px;
+}
+.pie > p { min-width: 0; }
+.pie #rt-abrir { padding: 0 .75em; gap: .45em; }
+.pie #rt-abrir[aria-expanded="true"] { border-color: var(--naranja); background: var(--s1); }
+#rt-panel {
+  grid-column: 1 / -1; margin-top: 12px; padding: clamp(12px,2vw,24px);
+  border: 1px solid var(--s3); border-radius: var(--tarjeta-radio);
+  color: var(--txt); background: var(--s1); font-size: 1rem;
+}
+.pie :is(button,input) { scroll-margin-block: 150px 32px; }
+#rt-panel header, .rt-salida { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+#rt-titulo { font: 640 1.27rem/1.2 var(--serif); }
+.rt-modos { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 16px; background: var(--s2); }
+.rt-modos button {
+  flex: 1 1 auto; min-height: var(--toque); padding: 6px .72em; font: 690 .91rem/1.25 var(--sans);
+  border: 0; border-radius: 12px; background: none; cursor: pointer; color: var(--txt);
+}
+.rt-modos button[aria-pressed="true"] { color: var(--s1); background: var(--txt); }
+.rt-lista { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,8.4rem),1fr)); gap: 8px; margin: 16px 0; }
+.rt-lista label {
+  display: flex; align-items: center; gap: 8px; padding: 6px 9px;
+  min-height: var(--toque); border: 1px solid var(--s3); border-radius: 12px;
+  font-weight: 630; font-size: .91rem; cursor: pointer;
+}
+.rt-lista input {
+  flex: none; width: 1.25em; height: 1.25em; margin: 0; cursor: pointer;
+  display: grid; place-items: center; appearance: none; border-radius: 6px;
+  border: 1.5px solid var(--txt3); background: none;
+}
+.rt-lista input:checked { border-color: var(--naranja-txt); background: var(--naranja-txt); }
+.rt-lista input:checked::before {
+  content: ""; width: .68em; height: .35em; border: solid var(--s1); border-width: 0 0 .16em .16em;
+  transform: translateY(-.09em) rotate(-45deg);
+}
+@media (forced-colors: active) {
+  .rt-lista input { appearance: auto; }
+  .rt-lista input:checked::before { content: none; }
+}
+.rt-lista label:has(:checked) { border-color: var(--naranja-txt); background: color-mix(in srgb,var(--naranja) 8%,var(--s1)); }
+.rt-lista label:has(:focus-visible) { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
+#rt-aviso { flex: 1 1 17rem; font-size: .88rem; color: var(--txt2); }
+@media (max-width: 1099px) {
+  .pie :is(button,input) { scroll-margin-block: 78px 132px; }
+}
+@media (max-width: 640px) {
+  .rt-modos, #rt-volver { width: 100%; }
+}
+@media print {
+  #rt-abrir, #rt-panel { display: none; }
+}
+html[data-tv] :is(#rt-abrir,#rt-panel),
+.cuerpo[data-pestana]:not([data-pestana="resumen"]) :is(#rt-abrir,#rt-panel) { display: none; }
+
+/* 300 · La ventana del histórico es el pulgar del propio control. */
+#dg-lienzo { touch-action:none; }
+#dg-lienzo .g-area { fill:url(#dg-area); }
+#dg-lienzo .g-zona-p { fill:url(#dg-rayas); }
+#dg-lienzo .g-linea { stroke:url(#dg-trend) var(--linea); stroke-width:2.35; stroke-linecap:round; }
+.dg-explora { display:flex; align-items:center; gap:8px; }
+#dg-panel { padding:7px; border-radius:20px; border:1px solid color-mix(in srgb,var(--txt) 16%,transparent); background:var(--s1); }
+.dg-explora button {
+  flex:none; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-width:48px; min-height:48px; padding:0; border-radius:14px;
+  border:1px solid var(--campo-filo); background:var(--s2); color:var(--txt); font:700 1.36rem/1 var(--sans);
+}
+.dg-explora button:disabled { opacity:.5; }
+#dg-comparar { font:700 .88rem/1.2 var(--sans); padding-inline:12px; }
+#dg-comparar svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.3; stroke-linecap:round; }
+#dg-comparar[aria-pressed=true] { color:var(--fondo); background:var(--txt); }
+.dg-minimapa { position:relative; flex:1; min-width:48px; height:48px; }
+.dg-minimapa svg { position:absolute; inset:6px 0; width:100%; height:36px; pointer-events:none; }
+#dg-mini { fill:none; vector-effect:non-scaling-stroke; stroke:var(--txt2); stroke-width:1.5; }
+#dg-desplazar { appearance:none; background:transparent; width:100%; height:48px; margin:0; position:relative; touch-action:pan-y; }
+#dg-desplazar::-webkit-slider-runnable-track { background:transparent; height:44px; }
+#dg-desplazar::-moz-range-track { background:transparent; height:44px; }
+#dg-desplazar::-webkit-slider-thumb { appearance:none; width:max(24px,var(--ventana)); height:44px; border:2px solid var(--naranja-txt); border-radius:11px; background:color-mix(in srgb,var(--naranja-txt) 19%,transparent); margin:0; cursor:grab; }
+#dg-desplazar::-moz-range-thumb { box-sizing:border-box; width:max(24px,var(--ventana)); height:44px; border:2px solid var(--naranja-txt); border-radius:11px; background:color-mix(in srgb,var(--naranja-txt) 19%,transparent); cursor:grab; }
+#dg-desplazar:disabled { opacity:.72; }
+#d-grafico .g-anterior { fill:none; stroke:var(--txt2); stroke-width:2; stroke-linecap:round; stroke-dasharray:5 6; }
+#dg-par { padding-top:3px; text-wrap:balance; font-weight:600; color:var(--txt2); margin:0; font-size:.88rem; }
+#dg-par.con-datos { display:flex; gap:6px; align-items:center; }
+#dg-par.con-datos::before { content:''; display:inline-block; width:24px; flex:none; border-top:2px dashed currentColor; vertical-align:middle; }
+#dg-lectura { min-height:0; display:flex; gap:4px 12px; flex-wrap:wrap; align-items:baseline; color:var(--txt2); }
+#dg-lectura strong { font:400 clamp(1.32rem,3vw,2rem)/1.2 var(--serif); color:var(--txt); }
+#dg-lectura small { font-size:.9rem; }
+#dg-lectura b { font-size:1rem; }
+@media(max-width:560px) {
+  .dg-cab h2 { flex:1; min-width:0; }
+  #dg-rangos { order:3; flex:1 0 100%; }
+  #dg-rangos button { flex:1; }
+  #dg-comparar span { display:none; }
+  #dg-comparar { padding:0; }
+  .dg-explora { gap:5px; }
+  #dg-par.con-datos::before { width:16px; }
+}
+@media(max-height:520px) and (min-width:620px) {
+  .d-grafico[open] { display:grid; grid-template-columns:minmax(0,1fr) 224px; grid-template-rows:auto 1fr auto; align-items:stretch; }
+  .dg-cab { grid-column:1/-1; flex-wrap:nowrap; }
+  .dg-cab h2 { min-width:0; }
+  .dg-caja { grid-column:1; grid-row:2/4; }
+  .dg-leyenda { grid-column:2; grid-row:2; align-self:center; }
+  #dg-lectura { align-content:start; }
+  #dg-panel { grid-column:2; grid-row:3; }
+  .dg-explora { display:grid; grid-template-columns:48px auto 48px; gap:5px; }
+  #dg-comparar { grid-column:1/-1; }
 }

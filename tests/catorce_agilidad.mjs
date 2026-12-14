@@ -10,6 +10,13 @@ try {
   // Observar las incorporaciones al head sin cambiar la red del navegador.
   await p.addInitScript(()=>{
     window.grupos=[];
+    window.relevo=[];
+    // La fase de captura ocurre antes del manejador que retira inicio.css.
+    // Aplicar la hoja grande antes de ese punto recalcula la cabecera dos veces.
+    document.addEventListener('load',e=>{
+      if(!e.target.matches?.('link[rel="stylesheet"][href^="/styles.css"]'))return;
+      window.relevo.push([!!document.getElementById('estilos-inicio'),matchMedia(e.target.media||'all').matches]);
+    },true);
     new MutationObserver(rs=>{
       const n=rs.reduce((s,r)=>s+(r.target===document.head
         ?Array.from(r.addedNodes).filter(n=>n.rel==='modulepreload').length:0),0);
@@ -26,12 +33,32 @@ try {
   await p.route('**/styles.css*',async ruta=>{await espera;await ruta.continue();},{times:1});
   const completa=abrir();
   await p.waitForFunction(()=>performance.getEntriesByName('libro:saldo').length>0);
+  // Al cambiar la hoja siguen las mismas caras activas. Repetir las
+  // declaraciones puede requerir dos maquetaciones aunque se use caché.
+  await p.evaluate(()=>{window.tipos=[...document.fonts].filter(f=>/^(Bricolage|Fraunces)$/.test(f.family));});
+  const cssInicial=await p.evaluate(()=>[...document.getElementById('estilos-inicio').sheet.cssRules]
+    .map(r=>r.cssText).join(' ').match(/#pv-postal|#vv-accion|\.pt-astilla|#m-retrato|insignias\.svg/g));
+  const medirMeta=()=>p.locator('#prox button').evaluate(b=>({
+    alto:b.getBoundingClientRect().height, estilo:getComputedStyle(b).display,
+    rueda:getComputedStyle(b,'::before').content, letra:getComputedStyle(b).fontSize,
+  }));
+  const metaInicial=await medirMeta();
   const temprano=await p.evaluate(()=>({
     tarjeta:document.querySelector('#toca-txt').getBoundingClientRect().width>0,
     otros:document.querySelector('#principal').inert,
     montana:!!document.querySelector('#m-yo'),
   }));
   await p.evaluate(()=>{
+    // La división entre sierra y frente se hace en la plantilla, antes
+    // de exponer los nodos al árbol de estilos de la página.
+    const montana=document.querySelector('#montana');
+    let reubicadas=0;
+    const traslados=new MutationObserver(lote=>{
+      for(const m of lote) for(const nodo of m.removedNodes)
+        if(nodo.id==='m-luzhecha'||nodo.classList?.contains('par')) reubicadas++;
+    });
+    traslados.observe(montana,{subtree:true,childList:true});
+    window.reubicadas=()=>{traslados.disconnect();return reubicadas;};
     const op=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'offsetParent');
     const lecturas=[];
     const ancho=Object.getOwnPropertyDescriptor(Element.prototype,'clientWidth');
@@ -112,16 +139,30 @@ try {
   });
   soltar();
   await completa;
+  assert.deepEqual(metaInicial,await medirMeta(),'la meta se reconoce y se puede tocar desde el primer saldo');
+  assert.ok(metaInicial.alto>=47.5);
+  assert.deepEqual(await p.evaluate(()=>window.relevo),[[true,false]],'un solo relevo entre la cubierta y el libro');
+  assert.equal(await p.evaluate(()=>{
+    const hoja=document.querySelector('link[rel="stylesheet"][href^="/styles.css"]');
+    return !!hoja.sheet&&matchMedia(hoja.media||'all').matches;
+  }),true,'estilos completos activos al entrar');
+  assert.equal(solicitudes.get('/styles.css'),1);
+  assert.equal(cssInicial,null,'los estilos de las visitas y de las ilustraciones interiores esperan su turno');
   assert.deepEqual(temprano,{tarjeta:true,otros:true,montana:false});
   const grupos=await p.evaluate(()=>window.grupos);
   assert.ok(grupos.length>1&&Math.max(...grupos)<=32,`Las precargas se reparten entre turnos: ${grupos}`);
   assert.equal(await p.locator('script[src^="/app.js"]').count(),1);
   assert.equal(await p.locator('#modulos, #estilos-inicio').count(),0);
   for(const ruta of ['/api/yo','/api/precio','/api/compras'])assert.equal(solicitudes.get(ruta),1,ruta);
+  await p.evaluate(async()=>{ await document.fonts.ready; });
+  assert.deepEqual(await p.evaluate(()=>window.tipos.map(f=>document.fonts.has(f)&&f.status==='loaded')),[true,true],
+    'la hoja completa conserva las fuentes que ya pintaron el saldo');
   const cambios=await p.evaluate(()=>window.cabeceraTemprana
     .filter(([s,n])=>!n||n!==document.querySelector(s)?.firstChild).map(([s])=>s));
   assert.deepEqual(cambios,[],'se mantienen las cifras del primer fotograma al montar el libro');
   assert.deepEqual(await p.evaluate(()=>window.medidas()),[],'la entrada no mide el libro tras cada actualización');
+  assert.equal(await p.locator('#montana > svg.frente #m-luzhecha').count(),1);
+  assert.equal(await p.evaluate(()=>window.reubicadas()),0,'el frente y el paralaje se montan una vez en su capa');
   assert.equal(await p.evaluate(()=>window.entreMedidas()),0,'la plaza y la parada comparten el cálculo de estilo');
   assert.equal(await p.evaluate(()=>window.primerFarol),true,'el primer farol utiliza la maquetación de la propia barra');
   assert.equal(await p.evaluate(()=>window.antesDeOsos),0,'el rótulo y los osos no fuerzan dos maquetaciones');
@@ -222,6 +263,13 @@ try {
   const css=await readFile(new URL('../app/static/styles.css',import.meta.url),'utf8');
   assert.ok(!/body:has\(> dialog\[open\]\)|\.escena:has\(#m-yo\.anda\)/.test(css),
     'un paso del escalador no invalida la búsqueda de diálogos en todo el libro');
+  const detalles = () => p.evaluate(()=>[
+    document.querySelectorAll('#anios details').length,
+    document.querySelectorAll('#extremos [data-recibo]').length,
+  ]);
+  assert.deepEqual(await detalles(),[0,0],'Resumen deja el detalle anual y las postales hasta abrir Gráficos');
+  await p.click('#pestanas [data-pestana=graficos]');
+  assert.ok((await detalles()).every(n=>n>0),'el detalle aparece al entrar con los datos actuales');
   await cerrar();
   console.log('305 · Odómetro sin forzar medidas y consulta sin rehacer la portada');
 } finally {await b.close();s.parar();}

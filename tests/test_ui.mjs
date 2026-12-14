@@ -7009,7 +7009,15 @@ try {
   // ---------------------------------------------------------------- campamento 25: los osos polares de peluche (su sitio en la nieve al sol, ceden a los rótulos, bufanda, saltito, aurora, gorrito, entrada, tele, película y sello de 1 BTC)
   await bloque(async () => {
     const conLs = (x = {}) => [(o) => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.madrugada', '0'); for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } }, { 'libro.dia': '2026-11-25', ...x }];
-    const cerrar = async (p) => { for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } };
+    const cerrar = async (p) => {
+      // En una apertura lenta tampoco hay subida mientras el SVG aún no existe.
+      // Esperar al escalador, incluso cuando por espacio no deba haber osos.
+      await p.locator('#montana #m-yo:not(.anda)').waitFor({ state: 'attached', timeout: 10_000 });
+      for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) {
+        await p.keyboard.press('Escape');
+        await p.waitForTimeout(300);
+      }
+    };
     /**
      * Los osos que se ven (en `sel`: la escena de la página o la de la película) y lo que tocarían. Se calcula aparte de la regla que los
      * coloca: cada oso es la caja de su grupo; ninguno puede tocar un rótulo, «Tú», la bandera o el mojón de la meta, el saldo ni la
@@ -8886,6 +8894,8 @@ try {
     });
     // La tabla del tempo (campamento 39b): [un trozo único del selector, la animación, su duración]. Si alguien la vuelve a acortar, esto falla.
     const TABLA = [
+      // El correo vuela al ritmo del paisaje y la bufanda al del saludo.
+      ['#l-correo:not([hidden])', 'l-vuela', '16s'], ['#l-correo:not([hidden]) .l-fajin', 'l-sopla', '1.6s'],
       // La tabla incluye también las curvas --t-suave y --t-sale con duraciones fijas.
       ['.mes-cab details[open] .mes-peso', 'mes-detalle', '0.32s'],
       // Expedición · el volcán y el paseo, la luz, las tarjetas, el refugio y los osos.

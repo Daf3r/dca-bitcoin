@@ -1,4 +1,5 @@
 import { aFecha, costoVsPromedio, etapaSiguiente, etapasHasta, entero, rangoEtapa, fechaCorta, fechaLarga, hoyISO, masMovieron, numCorto, pct, perfilDolar, serieCostoPromedio, serieGrafico, serieSatsAcum, serieSatsPorDolar, serieValor, usd0, usdSigno } from './lib.js';
+import { encuadrar, periodoAnterior, rangoInicial, tramosDePrecio } from './intervalos.js';
 import { dibujarGrafico, instalarLectura, soltarGrafico } from './grafico.js';
 import { dibujarValor, instalarLecturaValor } from './valor.js';
 import { dibujarEscalera, instalarEscalera } from './escalera.js';
@@ -76,13 +77,159 @@ export function pintarMercado() {
 instalarLectura($('lienzo'));
 instalarLectura($('dg-lienzo'));
 
-/** El gráfico a pantalla completa: el mismo dibujo con todo el alto de la pantalla (también en horizontal). */
+// 300 · El encuadre es local al diálogo. Las fechas de sus bordes
+// sirven también al ampliar el histórico o actualizar la cotización.
+const deslizar = $('dg-desplazar'), comparar = $('dg-comparar'), lienzoGrande = $('dg-lienzo');
+const dedos = new Map();
+let encuadre, datos, recorte, par = false, gesto, bloquearClick = false, pendienteG = 0;
+function periodoDe(serie, i, j) {
+  const a = serie[i].fecha, b = serie[j].fecha;
+  const fecha = f => fechaCorta(f) + ' ' + f.slice(0,4);
+  return (a.slice(0,4) === b.slice(0,4) ? fechaCorta(a) : fecha(a)) + ' – ' + fecha(b);
+}
+function pintarMini(serie) {
+  const camino = $('dg-mini');
+  if (ocultas.includes('precio') || serie.length < 2) { camino.removeAttribute('d'); return; }
+  const tramos = tramosDePrecio(serie, 112);
+  const cortes = new Set(tramos.map(t => t[0]));
+  const puntos = tramos.flat();
+  const escala = datos.log ? Math.log : n => n;
+  const valores = puntos.map(p => escala(p.p));
+  const lo = Math.min(...valores), alto = Math.max(...valores) - lo || 1;
+  let pos = 0;
+  camino.setAttribute('d', puntos.map((p,i) => {
+    while (pos < serie.length - 1 && serie[pos] !== p) pos++;
+    return (cortes.has(p) ? 'M' : 'L') + (300*pos/(serie.length-1)).toFixed(1) + ' ' + (37-34*(valores[i]-lo)/alto).toFixed(1);
+  }).join(''));
+}
 function pintarCompleto() {
-  const h = $('dg-lienzo');
-  h.dataset.ocultas = ocultas.join(' ');
-  anchoCompleto = h.clientWidth;
-  altoCompleto = h.clientHeight;
-  dibujarGrafico(h, $('dg-lectura'), { ...datosGrafico(), alto: altoCompleto, tarjeta: $('dg-tarjeta'), sr: $('dg-sr') });
+  const anterior = datos?.serie;
+  datos = datosGrafico();
+  const {serie, hoy, rango} = datos;
+  encuadre = rangoInicial(serie, hoy, rango);
+  if (recorte && anterior) {
+    const a = serie.findIndex(p => p.fecha === anterior[recorte.desde].fecha);
+    const b = serie.findIndex(p => p.fecha === anterior[recorte.hasta].fecha);
+    if (a >= 0 && b > a) encuadre = recorte = {desde:a, hasta:b};
+    else recorte = null;
+  }
+  lienzoGrande.dataset.ocultas = ocultas.join(' ');
+  $('dg-panel').hidden = !encuadre;
+  anchoCompleto = lienzoGrande.clientWidth;
+  altoCompleto = lienzoGrande.clientHeight;
+  pintarMini(serie);
+  pintarEncuadre();
+}
+function pintarEncuadre() {
+  const {serie} = datos;
+  const sinPrecio = ocultas.includes('precio');
+  const comparacion = !sinPrecio && par ? periodoAnterior(serie, encuadre) : null;
+  const lectura = $('dg-par');
+  const txt = comparacion ? 'Anterior · ' + periodoDe(comparacion.anterior, 0, comparacion.anterior.length - 1) + ' · ' + pct(comparacion.variacion) +
+    (comparacion.huecos ? ' · Días sin cierre' : '') :
+    'Faltan cierres anteriores. Prueba un periodo más corto.';
+  lectura.hidden = !encuadre || !par || sinPrecio;
+  lectura.classList.toggle('con-datos', !!comparacion);
+  lectura.textContent = lectura.hidden ? '' : txt;
+  comparar.hidden = sinPrecio;
+  comparar.setAttribute('aria-pressed', String(par && !sinPrecio));
+  let fechas = '';
+  if (encuadre) {
+    const {desde, hasta} = encuadre;
+    fechas = periodoDe(serie, desde, hasta);
+    const ancho = hasta - desde, max = serie.length - 1 - ancho;
+    deslizar.max = String(max);
+    deslizar.value = String(desde);
+    deslizar.disabled = !max;
+    deslizar.style.setProperty('--ventana', 100*ancho/(serie.length-1) + '%');
+    deslizar.setAttribute('aria-valuetext', fechas);
+    $('dg-mas').disabled = ancho <= 7;
+    $('dg-menos').disabled = !max;
+    for (const b of $('dg-rangos').querySelectorAll('button')) {
+      b.setAttribute('aria-pressed', String(!recorte && Number(b.dataset.r) === datos.rango));
+    }
+  }
+  const texto = fechas + (lectura.hidden ? '' : '. ' + txt);
+  if ($('dg-fechas').textContent !== texto) $('dg-fechas').textContent = texto;
+  dibujarGrafico(lienzoGrande, $('dg-lectura'), { ...datos, fechas, ventana:encuadre, comparacion, alto:altoCompleto,
+    tarjeta:$('dg-tarjeta'), sr:$('dg-sr') });
+}
+function elegirVista(v) {
+  if (!v || !encuadre || (encuadre.desde === v.desde && encuadre.hasta === v.hasta)) return;
+  encuadre = recorte = v;
+  pintarEncuadre();
+}
+function zoom(factor) {
+  if (!encuadre) return;
+  const n = datos.serie.length;
+  elegirVista(encuadrar(n, encuadre, factor, encuadre.hasta === n-1 ? 1 : .5));
+}
+$('dg-mas').addEventListener('click', () => zoom(2));
+$('dg-menos').addEventListener('click', () => zoom(.5));
+comparar.addEventListener('click', () => { par = !par; pintarEncuadre(); });
+deslizar.addEventListener('input', () => {
+  const desde = deslizar.valueAsNumber;
+  elegirVista({desde, hasta:desde + encuadre.hasta - encuadre.desde});
+});
+lienzoGrande.addEventListener('keydown', e => {
+  if (e.altKey || e.metaKey || e.ctrlKey || !['+', '=', '-'].includes(e.key)) return;
+  e.preventDefault();
+  zoom(e.key === '-' ? .5 : 2);
+});
+function medirDedos() {
+  const [a,b] = dedos.values();
+  const rect = lienzoGrande.getBoundingClientRect();
+  const x = ((a.x + b.x)*.5 - rect.left - 12) / Math.max(1, rect.width - 24);
+  return { ancho:Math.max(8,Math.hypot(a.x-b.x,a.y-b.y)), x:Math.max(0,Math.min(1,x)) };
+}
+function moverDedos() {
+  pendienteG = 0;
+  if (!gesto || dedos.size !== 2) return;
+  const ahora = medirDedos();
+  elegirVista(encuadrar(datos.serie.length, gesto.encuadre, ahora.ancho / gesto.ancho, gesto.x, ahora.x));
+}
+lienzoGrande.addEventListener('pointerdown', e => {
+  if (!dedos.size) bloquearClick = false;
+  if (e.pointerType !== 'touch' || !encuadre || dedos.size >= 2) return;
+  dedos.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  lienzoGrande.setPointerCapture(e.pointerId);
+  if (dedos.size === 2) {
+    bloquearClick = true;
+    e.stopImmediatePropagation();
+    gesto = {...medirDedos(), encuadre};
+  }
+}, true);
+lienzoGrande.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'touch' || !bloquearClick) return;
+  e.stopImmediatePropagation();
+  if (!gesto || !dedos.has(e.pointerId)) return;
+  dedos.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (!pendienteG) pendienteG = requestAnimationFrame(moverDedos);
+}, true);
+for (const tipo of ['pointerup','pointercancel','lostpointercapture']) {
+  lienzoGrande.addEventListener(tipo, e => {
+    if (!dedos.has(e.pointerId)) return;
+    if (pendienteG) {
+      cancelAnimationFrame(pendienteG);
+      moverDedos();
+    }
+    dedos.delete(e.pointerId);
+    gesto = null;
+  }, true);
+}
+lienzoGrande.addEventListener('click', e => {
+  if (bloquearClick && e.detail) e.stopImmediatePropagation();
+}, true);
+function soltarEncuadre() {
+  cancelAnimationFrame(pendienteG);
+  pendienteG = 0;
+  dedos.clear();
+  gesto = datos = encuadre = recorte = null;
+  par = bloquearClick = false;
+  $('dg-panel').hidden = $('dg-par').hidden = true;
+  $('dg-mini').removeAttribute('d');
+  $('dg-fechas').textContent = $('dg-par').textContent = '';
+  deslizar.removeAttribute('aria-valuetext');
 }
 // (Campamento 69, idea 28) La tarjeta se abre a pantalla completa como una sola pieza: con la transición del navegador (donde existe y hay
 // movimiento), la tarjeta del gráfico crece hasta ocupar la pantalla y vuelve a su sitio al cerrar. `html[data-amplia]` le pasa el nombre
@@ -105,6 +252,7 @@ new ResizeObserver(alCuadro(() => {
 $('d-grafico').addEventListener('close', () => {
   if ($('d-grafico').open) return;
   amplia(false);
+  soltarEncuadre();
   soltarGrafico($('dg-lienzo'));
   $('dg-tarjeta').hidden = true;
   $('dg-lectura').replaceChildren();
@@ -158,7 +306,7 @@ new ResizeObserver(alCuadro(ajustarValor)).observe($('v-lienzo'));
 for (const id of ['rangos', 'dg-rangos']) {
   $(id).addEventListener('click', (e) => {
     const b = e.target.closest('button');
-    if (b) { S.rango = Number(b.dataset.r); pintarMercado(); }
+    if (b) { recorte = null; S.rango = Number(b.dataset.r); pintarMercado(); }
   });
 }
 const ajustarMercado = () => { const w = $('lienzo').clientWidth; if (w && w !== anchoGrafico) pintarMercado(); };

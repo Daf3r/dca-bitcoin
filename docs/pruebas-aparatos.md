@@ -33,6 +33,10 @@ Los antecedentes comunicados antes de esta rama fueron 0.33 s hasta el saldo, 0.
 
 Con la misma revisión de archivos, las mediciones comunicadas fueron 59 fps en iPhone, Pixel 9 y Panasonic, y 240 fps en el PC. En el iPhone con ahorro se observó una pasada a 25 fps con 30 Hz de reposo, 21 fps en el peor medio segundo y 11 pausas de más de 50 ms. Al volver al modo normal se comunicaron 59 fps. Son observaciones previas, sin una serie de pasadas emparejadas. No atribuirlas a la [octava expedición](octava-expedicion.md).
 
+### Referencia de la decimocuarta expedición
+
+Con los archivos `475a0900af6e` del #179 se comunicaron 224 fps en PC y 60 fps en iPhone 15 Pro Max. Al activar el ahorro de batería en el iPhone se comunicaron 25 fps. Son lecturas de referencia previas al #180 y al #181. Faltan los Hz de reposo, el peor medio segundo y las pausas de esta pasada para distinguir un cambio de frecuencia de una caída de fluidez.
+
 ## 145 · Ahorro de batería y continuidad
 
 1. Usar el mismo móvil, libro de muestra, brillo, motor y efectos. Registrar por separado la app instalada y la pestaña. En el entorno de prueba elegir las fechas y horas de [las tres escenas](quinta-expedicion.md#animaciones-del-valle). Mantener la misma escena en cada par.

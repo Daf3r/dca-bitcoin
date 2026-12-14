@@ -40,8 +40,8 @@ function distLinea(px, py, pts) {
 const cruza = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
 /** El tamaño de la escena: teléfono, tablet, escritorio o teléfono acostado (las mismas reglas que `composicion` en montana.js). */
-export function formaValle(W, H) {
-  if (H <= 520 && W >= H * 1.5 && W < 1100) return 'acostado';
+export function formaValle(W, H, portada = false) {
+  if (!portada && H <= 520 && W >= H * 1.5 && W < 1100) return 'acostado';
   return W < 700 ? 'tel' : W < 1100 ? 'tab' : 'esc';
 }
 
@@ -61,13 +61,11 @@ const ANCHO_RANCHO = 26;
  * `izq`: la silueta de la montaña por la izquierda; `cresta`: la de la sierra media; `pts`: los vértices del sendero; `lago`: { cx, cy, rx, ry }.
  */
 /** La escala de las piezas del valle (en el teléfono, más chicas; en escritorio crecen con la altura de la escena). */
-export function escalaValle(W, H) {
-  const forma = formaValle(W, H);
+export function escalaValle(W, H, forma = formaValle(W, H)) {
   return forma === 'tel' ? Math.max(0.78, Math.min(1, W / 390)) : forma === 'tab' ? 1.05 : forma === 'esc' ? Math.max(1.2, Math.min(1.75, H / 620)) : 0.72;
 }
-export function sitiosValle({ W, H, techo = 0, izq, der = [], cresta = [], bx, by, pts = [], lago = null, personas = 0, meses = 0, anios = 0, primera = null, astro = null, volcanes = null }) {
-  const forma = formaValle(W, H);
-  const k = escalaValle(W, H);
+export function sitiosValle({ W, H, forma = formaValle(W, H), techo = 0, izq, der = [], cresta = [], bx, by, pts = [], lago = null, personas = 0, meses = 0, anios = 0, primera = null, astro = null, volcanes = null }) {
+  const k = escalaValle(W, H, forma);
   const L = [...izq].sort((a, b) => a[1] - b[1]);
   const xIzq = (y) => enY(L, y);
   const n = forma === 'tel' ? 2 : 3;
@@ -852,8 +850,8 @@ export function zompopos({ milpa: { x, y, w }, k = 1 }) {
  * silueta se recorta contra la nube encendida. En el teléfono y la tablet, sobre el valle (izquierda); en escritorio y acostado, a la
  * derecha de la cumbre (a la izquierda está el saldo: nunca se enciende el fondo de una cifra).
  */
-export function sitioRayo(W, H, base) {
-  const ancho = formaValle(W, H) === 'esc' || formaValle(W, H) === 'acostado';
+export function sitioRayo(W, H, base, forma = formaValle(W, H)) {
+  const ancho = forma === 'esc' || forma === 'acostado';
   const A = alturaVolcanes(W, H);
   // La base de la nube va a media ladera de los volcanes: el yunque asoma por encima de sus cumbres y lo de abajo queda tapado.
   return { x: W * (ancho ? 0.74 : 0.26), y: base - A * (ancho ? 0.8 : 0.6), ancho: W * (ancho ? 0.14 : 0.42) };

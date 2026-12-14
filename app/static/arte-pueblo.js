@@ -27,6 +27,10 @@ const punto = ([x, y]) => `M${P([x, y])}h0.01`;
 const COLORES = ['cal', 'anil', 'ocre', 'rosa', 'menta'];
 const CASAS = [[15, 8, 9, 5.4, 1, true], [12, 7.4, 8, 5, 2, false], [16, 8.4, 9, 5.6, 0, true], [12.5, 7.6, 8, 5, 3, false], [14, 8, 9, 5.4, 4, true], [12, 7, 8, 4.8, 0, false], [13, 7.6, 8.5, 5, 2, true]];
 const ALTO_IGLESIA = 40; // del suelo a la punta de la cruz (unidades)
+// El pueblo ocupa tres cuartos del llano. Incluso a escala mínima
+// la cruz necesita dejar el camino libre sobre la primera casa.
+const TORRE_MIN = .72;
+export const altoAtrio = u => (ALTO_IGLESIA * u * TORRE_MIN + 8) / .75;
 // (Pulido del pueblo) La terraza de la fila de atrás, sobre la calle: lo más alto de una casa del frente (la cumbrera de la más alta,
 // 8.4 + 5.6 + 1.1) menos 1.3, así su tejado tapa a lo sumo el pie de la fachada de atrás.
 export const TERRAZA = 13.8;
@@ -168,7 +172,7 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   // El ancho incluye la nave lateral. El kiosco empieza después del último contrafuerte.
   // En una franja de valle baja, incluso la punta de la cruz queda
   // bajo el inicio del recorrido. En escritorio el pueblo está al lado.
-  const altoTorre = esc ? 1 : Math.max(.72,Math.min(1,(yg-by-7.5)/(ALTO_IGLESIA*u)));
+  const altoTorre = esc ? 1 : Math.max(TORRE_MIN,Math.min(1,(yg-by-7.5)/(ALTO_IGLESIA*u)));
   const iglesia = colocar(ANCHO_IGLESIA, ALTO_IGLESIA, { tipo: 'iglesia' }, altoTorre);
   if (iglesia) piezas.push(iglesia);
   // La plaza: un hueco de 26 unidades (el pino de Navidad y, en otras fechas, su árbol), con los faroles en sus esquinas.

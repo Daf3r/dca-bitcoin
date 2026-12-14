@@ -139,6 +139,14 @@ En Resumen, la estampa de cada mes acompaña al cambio de valor. El botón del c
 | 300 | Comparar y ampliar periodos de gráficos con gestos y controles equivalentes para teclado. |
 | 301 | Recorrer el anuario por páginas ilustradas y capítulos. Mantener accesible la lectura completa. |
 
+### Entrar y volver
+
+- El primer plano de la entrada mantiene el acceso por delante del correo, el tren y el lago. El acceso se puede usar mientras llega la ilustración o si no carga. La carta del globo no contiene datos del libro.
+- Al salir de una vista, queda marcada en memoria la tarjeta que se estaba leyendo. Flechas e Inicio y Fin cambian la vista con el foco en la barra. El movimiento reducido conserva el mismo destino.
+- «Tarjetas» permite elegir el contenido del Resumen en ese dispositivo. La vista compacta conserva las cartas nuevas y los avisos importantes. «Mostrar todas» devuelve la selección original.
+- El gráfico ampliado admite gestos y botones. Al comparar se alinean días de dos periodos consecutivos de igual duración, con una escala común. El trazo discontinuo corresponde al periodo anterior. Los días sin cotización cortan las líneas, el relleno y la vista pequeña. Si falta el cierre de referencia del periodo anterior, se avisa y se evita comparar con otra fecha.
+- El Anuario se abre por capítulos. Las flechas, Inicio y Fin recorren las pestañas. «Leer seguido» reúne los capítulos disponibles. La tabla de meses vuelve al diario sin salir de ese modo. La impresión incluye el balance y los meses, nunca las iniciales ni los recuerdos de familia.
+
 ## 7. La sala y las visitas
 
 | N.º | Qué comprobar |

@@ -335,13 +335,14 @@ check(r.mimetype == "text/javascript" and f"./lib.js?v={V}'" in t and f"./montan
 check(f"./lib.js?v={V}'" in cl.get("/grafico.js").get_data(as_text=True), "también en los módulos importados")
 check(cl.get(f"/app.js?v={V}").headers["Cache-Control"] == "public, max-age=31536000, immutable", "inmutable con la versión vigente")
 check(cl.get("/app.js?v=vieja").headers["Cache-Control"] == "no-cache", "versión vieja: se revalida")
-check(f'url("/fonts/fraunces.woff2?v={V}")' in cl.get("/styles.css").get_data(as_text=True), "fuentes versionadas en el CSS")
+_tipos = anon.get("/tipos.css").get_data(as_text=True)
+check(all(f'url("/fonts/{nombre}.woff2?v={V}")' in _tipos for nombre in ("fraunces", "bricolage")), "fuentes versionadas en el CSS común")
 r = cl.get(f"/fonts/bricolage.woff2?v={V}")
 check(r.status_code == 200 and r.mimetype == "font/woff2" and "immutable" in r.headers["Cache-Control"], "fuente inmutable")
 # Las imágenes de fondo del CSS también van con su versión (antes se revalidaban en cada carga) y, con ella, no cambian nunca
 _css0 = cl.get("/styles.css").get_data(as_text=True)
 check(f'url("/grano.png?v={V}")' in _css0 and f'url("curvas.svg?v={V}")' in _css0 and not re.search(r'url\("[^"#]*\.(?:png|svg|woff2)"\)', _css0), "las imágenes del CSS van versionadas (y nada sin versión)")
-for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml"), ("/tiendas.svg", "image/svg+xml")):
+for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml"), ("/tiendas.svg", "image/svg+xml"), ("/insignias.svg", "image/svg+xml"), ("/capitulos.svg", "image/svg+xml")):
     r = cl.get(f"{_img}?v={V}")
     check(r.status_code == 200 and r.mimetype == _tipo and r.headers["Cache-Control"] == "public, max-age=31536000, immutable", f"{_img} con la versión vigente: inmutable")
     check(cl.get(_img).headers["Cache-Control"] == "no-cache" and cl.get(f"{_img}?v=vieja").headers["Cache-Control"] == "no-cache", f"{_img} sin versión o con otra: se revalida")
@@ -381,6 +382,7 @@ check(all(anon.get(f"/icon-{t}-{k}.svg").status_code == 200 for t in ("luna", "o
 check(anon.get("/curvas.svg").status_code == 200, "curvas.svg (fondo del tema claro) es público")
 check(anon.get("/tiendas.svg").status_code == 200, "los toldos del valle son públicos")
 check(anon.get("/orillas.svg").status_code == 200, "el dibujo compartido de las orillas es público")
+check(anon.get("/insignias.svg").status_code == 200, "las insignias de los cuatro oficios son públicas")
 # --- Tema claro/oscuro: tema.js público (lo piden también la entrada y el HTML), bloqueante en <head> y sin inline
 r = anon.get("/tema.js")
 check(r.status_code == 200 and r.mimetype == "text/javascript" and "libro.tema" in r.get_data(as_text=True), "tema.js público")
@@ -392,7 +394,7 @@ check("prefers-color-scheme" not in cl.get("/styles.css").get_data(as_text=True)
 check(anon.get("/icon-evil.js").status_code == 404 and anon.get("/api/compras").status_code == 401, "lo público no abre nada más")
 check(cl.get("/app.js", headers={"If-None-Match": f'"{V}-app.js"'}).status_code == 304, "304 con ETag")
 import gzip as _gz
-for _ruta in ("/app.js", "/inicio.css", "/styles.css"):  # los estáticos salen comprimidos si el navegador lo acepta, con la misma versión y su propio ETag
+for _ruta in ("/app.js", "/inicio.css", "/styles.css", "/tipos.css"):  # los estáticos salen comprimidos si el navegador lo acepta, con la misma versión y su propio ETag
     _plano = cl.get(_ruta).get_data(as_text=True)
     _zz = cl.get(_ruta, headers={"Accept-Encoding": "gzip, br"})
     check(_zz.headers.get("Content-Encoding") == "gzip" and "Accept-Encoding" in _zz.headers["Vary"] and _gz.decompress(_zz.get_data()).decode() == _plano and len(_zz.get_data()) < len(_plano) / 2, f"{_ruta}: gzip íntegro y más chico")
@@ -409,7 +411,7 @@ def _fuente(n):
 _m = cl.get("/montana.js").get_data(as_text=True)
 check(not re.search(r"^[ \t]*(//|/\*)", _m, re.M) and f"./lib.js?v={V}'" in _m and len(_m) < len(_fuente("montana.js")) * 0.9, "un módulo servido no trae líneas de comentario y sigue versionado")
 _css = cl.get("/styles.css").get_data(as_text=True)
-check("/*" not in _css and f'url("/fonts/bricolage.woff2?v={V}")' in _css and len(_css) < len(_fuente("styles.css")) * 0.9, "el CSS servido no trae comentarios y sigue versionado")
+check("/*" not in _css + _tipos and f'url("/fonts/bricolage.woff2?v={V}")' in _tipos and len(_css) < len(_fuente("styles.css")) * 0.9, "el CSS servido no trae comentarios y sigue versionado")
 _idx = cl.get("/").get_data(as_text=True)
 check(re.findall(r"<!--[^>]*-->", _idx) == re.findall(r"<!-- arranque:(?:inicio|fin)[^>]*-->", _fuente("index.html")) and f"/app.js?v={V}" in _idx,
       "la página no trae comentarios, salvo los marcadores que lee scripts/generar-arranque.mjs")
@@ -424,7 +426,11 @@ _bloques = re.findall(r"/\* @apertura \*/(.*?)/\* @fin-apertura \*/", _fuente("s
 check(len(_bloques) == _fuente("styles.css").count("/* @apertura */") == _fuente("styles.css").count("/* @fin-apertura */") > 0, "inicio.css: todos los bloques se cierran")
 check(all(b.count("{") == b.count("}") for b in _bloques), "inicio.css: los bloques son reglas completas")
 check(_inicio == server._REF_CSS.sub(rf"\1?v={V}\2", recorte.sin_comentarios("\n".join(_bloques), "inicio.css")), "inicio.css: mismas reglas, orden y versión que en el libro")
-check(len(_inicio) < len(_css) / 5 and all(x in _inicio for x in ("#s-ocultar", "#d-privado", ".pestanas", ".saldo", f"bricolage.woff2?v={V}")), "inicio.css: la cabecera y la cubierta llegan con menos de una quinta parte del CSS")
+for _pagina_fuentes in ("index", "login", "visita", "ambiente", "guia"):
+    check(_fuente(_pagina_fuentes + ".html").count('rel="stylesheet" href="/tipos.css"') == 1, f"{_pagina_fuentes}: una sola declaración de las fuentes")
+check("@font-face" not in _inicio + _css and _tipos.count("@font-face") == 4 and f'/tipos.css?v={V}' in _idx, "la portada conserva las dos fuentes y sus reservas al sustituir inicio.css")
+check(_tipos == server._REF_CSS.sub(rf"\1?v={V}\2", recorte.sin_comentarios(_fuente("tipos.css"), "tipos.css")), "tipos.css: se sirve el recorte con su versión")
+check(len(_inicio) + len(_tipos) < (len(_css) + len(_tipos)) / 5 and all(x in _inicio for x in ("#s-ocultar", "#d-privado", ".pestanas", ".saldo")), "inicio.css: la cabecera y la cubierta llegan con menos de una quinta parte del CSS")
 # La página: el mismo árbol de HTML sin sus comentarios (etiquetas, atributos y texto; los espacios seguidos cuentan como uno)
 class _Arbol(HTMLParser):
     def __init__(self):
