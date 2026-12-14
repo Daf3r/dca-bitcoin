@@ -65,14 +65,15 @@ function reflejos(p) {
   return [344,802,1176,1466,1635,2167].map((x,i)=>en(x,389+i%3*15,.96,base(0,0,61,6,p.agua,'opacity=".62"')+trazo('M-24-4h27m5 2h10m-19 4h29',p.astro,1.7,'class="lv-agua"'))).join('');
 }
 
-export function panorama(s,{ancho=800,paso,taller='',viajeros=excursion(s),fiesta=''}={}) {
+export function panorama(s,{ancho=800,paso,taller='',viajeros=excursion(s),fiesta='',origen=0,lento=false}={}) {
   const p=pigmentos(s);
   // El mismo prefijo se usa una sola vez en el documento. Las postales
   // se serializan directamente y no se insertan bajo el SVG del libro.
   return `${definiciones(s,p)}
     ${caja(-1,-1,1092,462,p.bosque)}
     <g id="lv-firmamento">${cielo(s,p,ancho)}</g>
-    <g id="lv-planos">
+    <g id="lv-planos"${origen?` transform="translate(${-origen} 0)"`:''}>
+      ${lento?'<g class="lv-panoramica">':''}
       ${horizonte(p)}
       ${sierra(p,s)}${rio(p,s)}${plaza(p,s)}
       ${s.charcos?reflejos(p):''}
@@ -81,6 +82,7 @@ export function panorama(s,{ancho=800,paso,taller='',viajeros=excursion(s),fiest
       <g id="lv-de-calle">${vecinos(s,paso)}</g>
       ${taller}${viajeros}${fiesta}
       ${orilla(p)}
+      ${lento?'</g>':''}
     </g>
     ${tiempo(s,p)}`;
 }
