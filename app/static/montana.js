@@ -1699,10 +1699,16 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   let colocarPueblo;
   host.dataset.colocando = '';
   try {
-    // Para ubicar a la familia solo hacen falta los rótulos del destino.
-    // Las huellas visibles se trazan al colocar al caminante en su sitio.
-    colocar(sats, false, { conHuellas: inicio === sats });
-    estado.osos = colocarOsos({ host, W, H, c, ec, esc, inicio: pelicula || inicio <= 0 ? sats : Math.min(inicio, sats), campos, nieveMedidas, camino, L, silueta: [...cimaPts, [derX + W, H], [izqX - W, H]], cara: [[c.sx, c.sy], ...cuerno.slice(N_CARA), ...der.filter((p) => p[0] > c.sx + 48 * ecC), [derX + W, H], ...[...quiebre].reverse()], aurora, arriba: Boolean(hoyC && (Cc.geminidas?.(hoyC, 23) || Cc.geminidas?.(hoyC, 1))), cumple: cumples.length > 0, hola: tocable && !pelicula && ultimoTramo(sats), tazas: tocable && !pelicula && tazas });
+    // Medir juntos el nombre y los asientos. La placa de Tú se reserva
+    // en el plano antes de insertarla para no recalcular todo el dibujo.
+    const familia = {
+      host, W, H, c, ec, esc, inicio: pelicula || inicio <= 0 ? sats : Math.min(inicio, sats), campos, nieveMedidas, camino, L,
+      silueta: [...cimaPts, [derX + W, H], [izqX - W, H]],
+      cara: [[c.sx, c.sy], ...cuerno.slice(N_CARA), ...der.filter((p) => p[0] > c.sx + 48 * ecC), [derX + W, H], ...[...quiebre].reverse()],
+      aurora, arriba: Boolean(hoyC && (Cc.geminidas?.(hoyC, 23) || Cc.geminidas?.(hoyC, 1))),
+      cumple: cumples.length > 0, hola: tocable && !pelicula && ultimoTramo(sats), tazas: tocable && !pelicula && tazas,
+    };
+    colocar(sats, false, { conHuellas: inicio === sats, familia });
     // En la app subir() borra los rótulos y las huellas al empezar.
     // Conservar las repisas finales y evitar otra medición de texto y
     // colisiones. La película sí necesita el fotograma inicial completo.
@@ -1799,7 +1805,7 @@ function aristaHelada(sx, sy, e) {
  * (`arte-osos.js: sitioOsos`); aquí se le dan el sendero (cada 3 px), la meta (mojón y bandera, con 8 px de aire) y las cajas de lo que
  * se lee encima de la escena (el saldo, la cabecera, la tarjeta de la entrada, los textos de la película).
  */
-function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, camino, L, silueta, cara, aurora, arriba = false, cumple, hola = false, tazas = false }) {
+function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, camino, L, silueta, cara, aurora, arriba = false, cumple, hola = false, tazas = false }, placa) {
   // (Campamento 46, idea 181) Las noches de las Gemínidas (`arriba`) llevan también la cara que mira al cielo, como con aurora; el CSS la
   // enseña con la pose `estrellas` (cielo.js: CUMBRE). Se colocan como con aurora (la cabeza alzada va dentro de la de siempre).
   const conAurora = aurora;
@@ -1821,7 +1827,8 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
     .map((r) => [r.left - hr.left - 6, r.top - hr.top - 6, r.right - hr.left + 6, r.bottom - hr.top + 6]);
   // Los rótulos que ya están puestos (y «Tú»): los osos los esquivan, con 3 px de aire. El ancho de un rótulo es el que le da `etiquetar`
   // (8.2 px por letra, y algo más), no el medido: si la letra todavía no llegó, el texto mide menos y luego crecería sobre los osos.
-  for (const t of host.querySelectorAll('#m-etiquetas > text, #m-etiquetas > rect, #m-yo .yo-anillo')) {
+  if (placa) textos.push([placa.x - 3, placa.y - 3, placa.x + placa.w + 3, placa.y + placa.h + 3]);
+  for (const t of host.querySelectorAll('#m-etiquetas > text, #m-yo .yo-anillo')) {
     const q = t.getBBox();
     if (!q.width) continue;
     let [a, b] = [q.x, q.x + q.width];
@@ -2926,17 +2933,19 @@ function etiquetar(yo, sats = estado.sats) {
   host.querySelector('#m-repisa')?.setAttribute('d', repisa);
   host.querySelector('#m-repisa-m')?.setAttribute('d', repisaM);
   ocultarOsos(yo);
-  // Cada etiqueta lleva detrás una placa redondeada (se mide el texto ya dibujado: legible sobre cualquier cielo o ladera).
-  for (const t of caja.querySelectorAll('text.yo-txt')) {
-    const bb = t.getBBox();
-    if (!bb.width) continue;
-    const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    r.setAttribute('class', 'eti-yo');
-    r.setAttribute('x', f1(bb.x - 6)); r.setAttribute('y', f1(bb.y - 1.5));
-    r.setAttribute('width', f1(bb.width + 12)); r.setAttribute('height', f1(bb.height + 3));
-    r.setAttribute('rx', f1((bb.height + 3) / 2));
-    caja.insertBefore(r, t);
-  }
+  const t = caja.querySelector('text.yo-txt');
+  const bb = t?.getBBox();
+  if (!bb?.width) return null;
+  return { t, x: +f1(bb.x - 6), y: +f1(bb.y - 1.5), w: +f1(bb.width + 12), h: +f1(bb.height + 3), radio: f1((bb.height + 3) / 2) };
+}
+
+function ponerPlaca({ t, x, y, w, h, radio }) {
+  const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  r.setAttribute('class', 'eti-yo');
+  r.setAttribute('x', f1(x)); r.setAttribute('y', f1(y));
+  r.setAttribute('width', f1(w)); r.setAttribute('height', f1(h));
+  r.setAttribute('rx', radio);
+  t.before(r);
 }
 
 /**
@@ -3006,7 +3015,7 @@ function elementosSendero(host, largo) {
     yo: host.querySelector('#m-yo'), campos: marcas('.campo'), pintarEtapas: prepararEtapas(host.querySelector('#m-etapas')) };
 }
 
-function colocar(sats, animado, { conHuellas = true, rotulos = true } = {}) {
+function colocar(sats, animado, { conHuellas = true, rotulos = true, familia = null } = {}) {
   const { L, camino, enAltura, esc } = estado;
   const altN = altitud(sats, esc);
   const l = enAltura(altN);
@@ -3052,7 +3061,12 @@ function colocar(sats, animado, { conHuellas = true, rotulos = true } = {}) {
     }
   }
   luminarias(l);
-  if (!animado && rotulos) { etiquetar(p, sats); if (conHuellas) huellas(l); }
+  if (!animado && rotulos) {
+    const placa = etiquetar(p, sats);
+    if (familia) estado.osos = colocarOsos(familia, placa);
+    if (placa) ponerPlaca(placa);
+    if (conHuellas) huellas(l);
+  }
   return p;
 }
 
