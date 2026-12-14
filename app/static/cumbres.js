@@ -1,5 +1,5 @@
 // Las cumbres pertenecen al mapa. No sustituyen las etapas del libro.
-import { $, R, api, esAdmin } from './estado.js';
+import { $, R, api, esAdmin, rutaCercana } from './estado.js';
 import { paseoFamiliar } from './arte-osos-poses.js';
 import { campamentoMeta, entero, fechaHablada, refugiosPorAnio } from './lib.js';
 import { BANDERAS, bandera, cumbreIlustrada } from './arte-cumbres.js';
@@ -245,7 +245,7 @@ function editar(tipo) {
   $('cm-titulo').textContent = `Cumbre ${tipos[tipo].toLowerCase()}`;
   $('cm-alcance').textContent = tipo === 'personal' ? 'Solo esta cuenta verá la meta en el mapa.' : 'Toda la familia verá el nombre, los sats y la bandera.';
   nombre.value = meta?.nombre ?? '';
-  sats.value = entero(meta?.sats ?? R.etapa);
+  sats.value = entero(meta?.sats ?? rutaCercana().paradas[0]?.m ?? R.etapa);
   const elegida = meta?.bandera ?? (tipo === 'personal' ? 'luna' : 'sol');
   for (const input of banderas.querySelectorAll('input')) input.checked = input.value === elegida;
   $('cm-quitar').hidden = !meta;

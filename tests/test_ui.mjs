@@ -11932,6 +11932,8 @@ try {
       eq(antes.slice(0, 2), [532702, 750000], '83 · usa los mismos sats y etapa del libro');
       eq(await p.evaluate(() => ['t-pct', 't-desde', 't-pct-etapa', 't-hasta', 't-pct-total'].map((id) => document.getElementById(id).textContent)),
         ['13%', 'Desde 500,000 sats', '13%', 'Total hacia 750,000 sats', '71%'], '83 · el anillo mide la etapa y el mapa cuenta desde cero');
+      eq([await p.inputValue('#ru-destino'),await p.textContent('#ru-cantidad')], ['582500', 'Faltan 49,798 sats'], '260 · la parada personal se antepone a la etapa grande');
+      await p.selectOption('#ru-destino', '750000');
       eq(await p.textContent('#ru-cantidad'), 'Faltan 217,298 sats', '83 · distancia exacta de la próxima etapa');
       eq(await p.textContent('#ru-btc'), '0.00217298 BTC', '83 · ocho decimales para BTC');
       eq(await p.textContent('#ru-pct'), '71% de la meta', '83 · fracción sobre el total elegido');
@@ -11980,7 +11982,7 @@ try {
       await p.click('#pe-cerrar');
       await p.waitForFunction(() => document.activeElement?.id === 'ru-ver');
       await p.click('#ru-volver');
-      eq([await p.locator('#ru-lamina canvas').count(), await p.inputValue('#ru-destino')], [0, '750000'], '83 · el regreso libera el lienzo y muestra la siguiente etapa');
+      eq([await p.locator('#ru-lamina canvas').count(), await p.inputValue('#ru-destino')], [0, '582500'], '83 · el regreso libera el lienzo y muestra la siguiente parada');
       await p.click('#ru-memoria');
       ok(!await p.isChecked('#ru-incluir'), '83 · la inclusión de los datos se reinicia');
       await p.keyboard.press('Escape');

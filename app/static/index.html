@@ -139,6 +139,7 @@
 <link rel="modulepreload" href="/almanaque.js">
 <link rel="modulepreload" href="/arte-almanaque.js">
 <link rel="modulepreload" href="/arte-paseo.js">
+<link rel="modulepreload" href="/arte-paradas.js">
 <link rel="modulepreload" href="/arte-ruta.js">
 <link rel="modulepreload" href="/cumbres.js">
 <link rel="modulepreload" href="/arte-cumbres.js">
@@ -1866,7 +1867,7 @@
     </div>
     <div id="ru-paisaje" aria-hidden="true"></div>
     <div class="ru-avance">
-      <b id="ru-pct"></b>
+      <span class="ru-fraccion"><b id="ru-pct"></b><small id="ru-inicio" hidden></small></span>
       <span id="ru-saldo"></span>
     </div>
     <section class="ru-distancia" aria-labelledby="ru-cantidad">
@@ -1898,10 +1899,14 @@
         <button type="button" id="ru-doble" aria-pressed="false">Doble</button>
       </div>
     </div>
+    <section id="ru-proximas" aria-labelledby="ru-paradas-t" hidden>
+      <div class="ru-cabecera"><h3 id="ru-paradas-t">Paradas</h3><span id="ru-tiempos"></span></div>
+      <div id="ru-comparar" role="group" aria-labelledby="ru-paradas-t ru-tiempos"></div>
+    </section>
     <div id="ru-estimacion" role="status" aria-atomic="true">
       <strong id="ru-llegada"></strong><p id="ru-razon"></p>
     </div>
-    <p id="ru-supuesto"></p>
+    <details id="ru-detalle"><summary>Cómo se calcula</summary><p id="ru-supuesto"></p></details>
     <button id="ru-carta" type="button" class="secundario" aria-haspopup="dialog" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
       Escribir para esta meta

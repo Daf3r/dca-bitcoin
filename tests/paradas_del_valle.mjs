@@ -31,6 +31,67 @@ async function revisar(p,selector='#d-ruta') {
   assert.deepEqual(errores,{infracciones:[],desbordes:[]});
 }
 
+
+async function visitar(p,lector) {
+  await p.locator('#t-ruta').press('Enter');
+  const botones=p.locator('#ru-comparar button'), destino=p.locator('#ru-destino');
+  const n=()=>botones.evaluateAll(xs=>xs.map(b=>Number(b.value)));
+  const activo=()=>p.locator('#ru-comparar [aria-pressed="true"]').getAttribute('value');
+  const datos=()=>botones.locator('.ru-plazo').allTextContents();
+  assert.deepEqual(await n(),[3000000,3150000,3300000]);
+  assert.deepEqual(await datos(),['≈ 1 semana','≈ 3 semanas','≈ 5 semanas']);
+  assert.equal(await activo(),'3000000');
+  assert.match(await p.innerText('#ru-razon'),/76,923/);
+  const visitar=async i=>{
+    await botones.nth(i).press('Enter');
+    assert.ok(await botones.nth(i).evaluate(b=>document.activeElement===b),'Se conserva el foco al elegir el destino');
+    assert.equal(await activo(),await destino.inputValue());
+    return p.getAttribute('#ru-paisaje','data-lugar');
+  };
+  const sitios=new Set();
+  for (const i of [1,0,2]) sitios.add(await visitar(i));
+  assert.equal(sitios.size,3);
+  assert.equal(await destino.inputValue(),'3300000');
+  assert.match(await p.innerText('#ru-cantidad'),/327,693/);
+  assert.equal(await p.locator('#ru-paisaje .ru-lugar').count(),1);
+  await revisar(p);
+  if(!lector){
+    await p.click('#ru-carta');
+    assert.equal(await p.inputValue('#cap-etapa'),'3300000');
+    await p.click('#cap-cancelar');
+  }
+  await p.click('#ru-probar');
+  await p.click('#ru-doble');
+  assert.deepEqual(await datos(),['1 → 0','3 → 1','5 → 3']);
+  assert.match(await botones.first().getAttribute('aria-label'),/hoy/);
+  await botones.nth(1).press('Enter');
+  assert.match(await p.innerText('#ru-razon'),/1 aporte de 76,923/);
+  assert.equal(await p.inputValue('#ru-extra'),'100');
+  await p.selectOption('#ru-destino','100000000');
+  assert.equal(await p.locator('#ru-comparar [aria-pressed=true]').count(),0);
+  assert.equal(await p.locator('#ru-paisaje .ru-lugar').count(),0);
+  await p.click('#ru-real');
+  assert.deepEqual(await datos(),['≈ 1 semana','≈ 3 semanas','≈ 5 semanas']);
+  const sig={...apertura,sats:2363300};
+  await mostrar(p,{compras:[sig,...habitual]});
+  assert.deepEqual(await n(),[3150000,3300000,3500000]);
+  assert.equal(await destino.inputValue(),'100000000','Un cambio de saldo conserva la meta válida elegida');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>!document.querySelector('#ru-comparar button'));
+  await p.click('#t-ruta');
+  assert.equal(await destino.inputValue(),'3150000','Al volver se ofrece la parada más próxima');
+  assert.match(await p.innerText('#ru-pct'),/37%/);
+  assert.match(await p.innerText('#ru-saldo'),/3,055,607 de 3,150,000/);
+  await p.click('#ru-cumbres');
+  await p.click('[data-editar=personal]');
+  assert.equal(await p.inputValue('#cm-sats'),'3,150,000');
+  await p.click('#cm-cancelar');
+  await p.click('#ru-ruta');
+  await mostrar(p,{compras:libro});
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>!document.querySelector('#ru-comparar button'));
+}
+
 const simular=async(p,lector)=>{
   const boton=p.locator('#t-ruta');
   const importe=p.locator('#ru-aporte'), extra=p.locator('#ru-extra');
@@ -44,6 +105,7 @@ const simular=async(p,lector)=>{
   assert.equal(await extra.inputValue(),'100');
   assert.equal(await p.getAttribute('#ru-doble','aria-pressed'),'true');
   assert.match(await p.innerText('#ru-razon'),/5 aportes/);
+  await p.click('#ru-detalle summary');
   assert.match(await p.innerText('#ru-supuesto'),/no se guarda/i);
   await revisar(p);
   await extra.fill('500');
@@ -97,6 +159,7 @@ try{
       p.on('request',r=>{if (r.method()!=='GET')peticiones.push(r.method())});
       const {sats}=await mostrar(p,{compras:libro,traslados:[],precio:65000,viejo:false,errorPrecio:false});
       assert.equal(sats,2972307);
+      await visitar(p,lector);
       await simular(p,lector);
       assert.deepEqual(peticiones,[],'La prueba de aportes no escribe en el servidor');
       const final=await p.evaluate(async()=>{

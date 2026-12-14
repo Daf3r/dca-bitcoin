@@ -200,3 +200,13 @@ export function compararAportes(falta,{importe,unidad,cada,adicional=0},precio,h
   if (!conExtra) return null;
   return {habitual,extra,resta,conExtra,ahorra:habitual.n-conExtra.n};
 }
+
+// 260 · Redondear hacia arriba. El ritmo proviene del libro en sats,
+// no de una fecha de compra fija ni del precio de la pantalla.
+export function plazoCercano(falta,ritmo) {
+  if (!ritmo || !(ritmo.porSemana>0) || !(falta>0)) return '';
+  const semanas=falta/ritmo.porSemana;
+  const meses=semanas*7*12/365.25;
+  if (meses>60) return 'Más de cinco años';
+  return semanas<=12 ? `≈ ${Math.ceil(semanas)} ${semanas<=1?'semana':'semanas'}` : `≈ ${Math.ceil(meses)} meses`;
+}

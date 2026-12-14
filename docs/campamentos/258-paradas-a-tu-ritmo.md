@@ -28,3 +28,12 @@ El simulador propone el importe habitual de una semana activa y la frecuencia de
 - El resultado muestra si la extra cubriría la distancia por sí sola. Un plazo de más de cinco años se presenta sin una fecha precisa. No se compra, guarda ni programa nada al simular.
 - Prueba ficticia con 2,972,307 sats y BTC fijo en $65,000. Para llegar a 3.5 millones hacen falta siete aportes semanales de $50. Si se ensaya una extra de $100 hoy, quedarían cinco. El cálculo en sats funciona con el precio ausente.
 - `node tests/paradas_del_valle.mjs` comprueba la lectura y la administración a 320, 390 y 1,360 px, cierre y reapertura, controles de teclado, contraste y anchos del diálogo, cambios de precio y ausencia de escrituras.
+
+## 260 · Tres lugares a la vista
+
+En Metas se puede elegir una de las próximas paradas o seguir hasta una de las etapas grandes. Cada parada tiene una estampa y un paisaje animado. Seis destinos se turnan conforme avanza el recorrido. El faro tiene un velero, el molino gira, el tren pasa sobre el río, el invernadero florece, un ave ronda el mirador y una cabina sube al teleférico. De noche cambia la luz y en Navidad se encienden los farolitos.
+
+- El plazo expresa semanas completas aproximadas, redondeadas hacia arriba. Más allá de doce semanas se expresa en meses. Si no hay ritmo fiable se muestra la distancia. La siguiente parada personal se mide desde el inicio del tramo. Las metas permanentes y las elegidas a mano siguen mostrando el total desde cero en el mapa.
+- Al simular, cada botón indica los aportes necesarios desde el saldo actual. Una extra cambia los tres cálculos, siempre como una sola compra de hoy para cada destino. Las columnas son alternativas, no se suman. La frecuencia y la unidad se conservan al pasar de una a otra.
+- Una nueva cumbre personal o familiar propone el primer destino. Las cumbres ya guardadas conservan su nombre e importe. La carta voluntaria recuerda los sats elegidos aunque la ruta cambie después. Su selector, la carta y el registro usan el mismo formato sin redondear a otra cota. Se conservan los permisos existentes.
+- Se probaron los tres tamaños, los seis lugares, día y noche, el tema claro, teclado, cuenta de lectura con letra ampliada y el regreso desde las postales. Los bloques de mapa y cumbres de `tests/test_ui.mjs` conservan las comprobaciones de accesos, distancias, cartas, creación de metas y corrección del libro.

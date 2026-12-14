@@ -1,8 +1,8 @@
 // 258 · Todos los importes son ficticios. El itinerario se reconstruye
 // en el dispositivo a partir de los movimientos ya ordenados del libro.
 import assert from 'node:assert/strict';
-import {resumen,etapaSiguiente,semana} from '../app/static/lib.js';
-import {rumboDelLibro} from '../app/static/rumbo.js';
+import {textoMeta, textoApertura, resumen,etapaSiguiente,semana} from '../app/static/lib.js';
+import {plazoCercano, rumboDelLibro} from '../app/static/rumbo.js';
 
 const dia = i=>new Date(Date.UTC(2026,0,5+i)).toISOString().slice(0,10);
 const mov = (d,sats,opts={})=>({id:d+100,fecha:dia(d),tipo:'compra',sats,monto:sats/2000,precio:50000,...opts});
@@ -187,3 +187,14 @@ console.log('OK · ruta cercana, neto semanal, cruces, pausas, cumbres y límite
   assert.equal(probar(100,21e14+1,1,null,'sats'),null);
 }
 console.log('OK · simulador con una sola compra adicional y plazos independientes');
+
+// 260 · Ni la carta ni el mapa abrevian una cantidad a otra que todavía no se ha alcanzado.
+for(const [m,label] of [[1,'1 sat'],[930,'930 sats'],[8501,'8.501k sats'],[10000,'10k sats'],[3250000,'3.25M sats'],[3275000,'3.275M sats'],[3501251,'3,501,251 sats'],[125000000,'1.25 BTC'],[125000001,'1.25000001 BTC'],[21e14,'21,000,000 BTC']]){
+  assert.equal(textoMeta(m),label);
+  assert.ok(textoApertura({abre_sats:m}).endsWith(label));
+}
+for(const [falta,texto] of [[1,'≈ 1 semana'],[20000,'≈ 1 semana'],[20001,'≈ 2 semanas'],[80000,'≈ 4 semanas'],[200000,'≈ 10 semanas'],[800000,'≈ 10 meses'],[6000000,'Más de cinco años']]){
+  assert.equal(plazoCercano(falta,{porSemana:20000}),texto);
+}
+assert.equal(plazoCercano(50000,null),'');
+console.log('OK · plazos en semanas y metas exactas del mapa y las cartas');

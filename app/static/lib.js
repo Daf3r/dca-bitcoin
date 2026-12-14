@@ -98,6 +98,15 @@ export const metaSiguiente = (sats) => {
 const num = (n) => (Number.isInteger(n) ? entero(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, ''));
 export const nombreHito = (m) => (m >= 1e8 ? `${num(m / 1e8)} BTC` : m >= 1e6 ? `${num(m / 1e6)}M` : `${num(m / 1e3)}k`);
 
+// Las metas de pocas semanas no siempre caen en múltiplos de 10,000.
+// Solo abreviar si al leer el rótulo se recupera el valor exacto.
+export function textoMeta(m, unidad=true) {
+  if (m>=1e8) return m%1e6===0 ? nombreHito(m) : `${btc(m).replace(/0+$/,'')} BTC`;
+  const cifra = m>=1e6 ? (m%1000 ? entero(m) : `${m/1e6}M`) :
+    m>=1e3 ? `${m/1e3}k` : entero(m);
+  return unidad ? `${cifra} ${m===1?'sat':'sats'}` : cifra;
+}
+
 // En el mapa y su navegador se abrevian las cifras largas. Las
 // descripciones para voz y el título de la visita conservan el valor entero.
 export const rotuloHito = m => m >= 1e14 ? `${num(m/1e14)}M BTC` : m >= 1e11 ? `${num(m/1e11)}k BTC` : nombreHito(m);
@@ -2274,7 +2283,7 @@ export const textoTodos = (anios, libro = false) => {
 /** Cuándo se abre una carta sellada, en palabras (sin cuentas de lo que falta: no es una presión). */
 export function textoApertura(c) {
   if (c.abre_fecha) return `Se abre el ${fechaLarga(c.abre_fecha)}`;
-  return `Se abre al llegar a ${c.abre_sats >= 1e8 ? nombreHito(c.abre_sats) : `${nombreHito(c.abre_sats)} sats`}`;
+  return `Se abre al llegar a ${textoMeta(c.abre_sats)}`;
 }
 /**
  * Las próximas etapas por encima de tu saldo (para elegir a cuál se abre una carta): las dos siguientes, sean del rango que sean, y
