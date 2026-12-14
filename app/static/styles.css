@@ -12532,8 +12532,13 @@ html:is([data-cielo=amanecer],[data-cielo=atardecer]) .v-pueblo {
   --v-luz:70%; --v-som:56%; --v-teja:#c94b32; --v-blanco:83%;
 }
 html[data-cielo=noche] .v-pueblo { --v-luz:38%; --v-som:33%; --v-cal:#eab37a; }
-.v-pueblo .v-calle { fill:color-mix(in oklab, #dfa66f calc(var(--v-luz) + 4%), var(--monte-sombra)); }
-.v-pueblo .v-plaza { fill:color-mix(in oklab, #ffe0a5 calc(var(--v-luz) - 2%), var(--monte-sombra)); }
+.v-pueblo .v-calle { fill:color-mix(in oklab, #edb67b calc(var(--v-luz) + 10%), var(--monte-sombra)); }
+.v-pueblo .v-plaza { fill:color-mix(in oklab, #ffe3ae calc(var(--v-luz) + 7%), var(--monte-sombra)); }
+.v-pueblo .v-plaza-borde { stroke:color-mix(in oklab,#bd8457 var(--v-luz),var(--monte-sombra)); stroke-linecap:round; opacity:.6; }
+.v-pueblo .v-ig-moldura { stroke:color-mix(in oklab,#c28051 calc(var(--v-luz) + 5%),var(--monte-sombra)); stroke-linecap:round; }
+.v-pueblo .v-ig-campana { fill:color-mix(in oklab,#ffbd4b calc(var(--v-luz) + 18%),#ac4421); }
+.v-pueblo .v-ki-madera { stroke:color-mix(in oklab,#ffdfaa calc(var(--v-blanco) - 4%),#7c3828); }
+.v-pueblo .v-ki-techo { fill:color-mix(in oklab,#14a298 calc(var(--v-luz) + 14%),#184260); }
 .v-pueblo .v-ig-frente { fill:color-mix(in oklab, #fff2d9 calc(var(--v-luz) + 12%), var(--monte)); }
 html[data-navidad][data-cielo=noche] .v-pueblo .v-ig-frente { fill:color-mix(in oklab,#ffd799 62%, var(--monte)); }
 html[data-navidad] .v-pueblo .v-foco { stroke-width:.16; stroke:#ffd974; }

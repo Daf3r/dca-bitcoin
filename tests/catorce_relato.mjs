@@ -61,9 +61,9 @@ assert.ok(juntos(abrazo,5.45)<4.61*calle.u);
 assert.ok(juntos(abrazo,3.55)>7*calle.u);
 for(let dia=16;dia<=23;dia++){
   const cortejo=ver(dia,19);
-  for(let t=13;t<=39;t+=.2){
-    const fila=instante(cortejo,t).map(v=>v.x).sort((a,b)=>a-b);
-    assert.ok(fila.every((x,i)=>i===0||x-fila[i-1]>4.4*calle.u),'sin choques durante la posada');
+  for(let t=0;t<=39;t+=.1){
+    const fila=instante(cortejo,t).filter(v=>v.luz>.3).map(v=>v.x).sort((a,b)=>a-b);
+    assert.ok(fila.every((x,i)=>i===0||x-fila[i-1]>4.4*calle.u),'sin choques durante la posada en '+t.toFixed(2)+' s · '+fila.join(' '));
   }
 }
 assert.equal(turno(25,17.5).puesto,'tren');

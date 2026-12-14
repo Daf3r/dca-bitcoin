@@ -209,7 +209,7 @@ function proceso(g,{calle,programa:p,portal,destino},t,foco){
 function taller(g,{calle,programa:p,destino},juguete,tramo,t,pintar) {
   const {u:k,centro:x,yg:y,H,limites}=calle;
   const n=p.piezas,f=n>=8;
-  const reloj=f?tramo-(p.relato==='regalos'?4.7:0):tramo-16;
+  const reloj=f?tramo-(p.relato==='regalos'?12.9:0):tramo-16;
   if(!juguete||reloj<0||reloj>=(f?25:12))return;
   const v=paso((reloj-2.1)/14),q=borde((reloj-2.1)/14);
   const op=paso(reloj/1.5)*paso(((f?25:12)-reloj)/2);

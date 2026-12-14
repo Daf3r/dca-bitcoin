@@ -81,10 +81,7 @@ export function coreografia(calle,programa) {
     [0,banco,1],[5.2,banco,1],[6.5,sitio(banco[0]+.84*k,2.4),1],[11,sitio(banco[0]+.84*k,2.4),1,'espera'],[17,callejon,1],[22,callejon,-1],
     [32,atrio,-1],[36,puertaA,-1],[43,puertaA,1],[49,banco,1],[62,banco,1,'espera'],
   ]});
-  if(grupo)actores.push({tipo:'estrella',rol:3,k:.74,guion:[
-    [0,puertaA,1],[4,atrio,1],[9,sitio(centro-11*k,4),1],[12,sitio(centro-11*k,4),1,'saludo'],
-    [18,atrio,-1],[23,puertaA,-1],[32,puertaA,1],[42,banco,1],[50,puertaA,-1],[62,puertaA,-1],
-  ]});
+  if(grupo)actores.push({tipo:'estrella',rol:3,k:.74,guion:[]});
   // La posada sale del atrio. Los cuatro faroles toman el mismo
   // camino, con un pequeño desfase. La casa anfitriona va rotando.
   if(grupo){
@@ -99,8 +96,17 @@ export function coreografia(calle,programa) {
       const meta=aLaPar(destino[0]);
       const belen=aLaPar(portal[0]);
       const regreso=sitio(a+(3.4-fila)*k*ancho,y);
-      v.guion=v.guion.filter(([t])=>t<=11);
-      if(j===3)v.guion.push([11,sitio(centro-11*k,4),1,'saludo']);
+      // Los tres del atrio se incorporan por orden. Antes, la estrella
+      // atravesaba al último farol, que aparecía junto al kiosco.
+      if(!fila)v.guion=v.guion.filter(([t])=>t<=11);
+      else {
+        const retraso=(fila-1)*ancho*k;
+        const salida=7*retraso/Math.max(izq[0]-a,2.3*ancho*k);
+        const espera=fila===1?izq:sitio(izq[0]-retraso,y);
+        v.guion=[[0,puertaA,1]];
+        if(salida)v.guion.push([salida,puertaA,1]);
+        v.guion.push([7,espera,1],[11,espera,1,'saludo']);
+      }
       v.guion.push([12.5+s,partida,1,'espera'],[21+s,meta,1],[27,meta,1,'saludo'],
         [34,belen,-1],[38,belen,1,'espera'],[45,regreso,-1],[50-s,regreso,-1,'saludo'],
         [53+(3-fila)*.87,puertaA,-1],[62,puertaA,1]);
@@ -198,6 +204,10 @@ function ambiente(ctx,{calle,programa:p},t) {
         destello(ctx,x+a*lado,b,3.3*pino,luz);
       }
     }
+  }
+  if(!p.claro&&calle.kiosko) {
+    const [cx,cy,a]=calle.kiosko;
+    destello(ctx,cx,cy-6.67*a,5.13*a,.58+.071*Math.sin(t*1.38));
   }
   if(!p.claro&&!p.mojado) {
     for(let i=0;i<5;i++) {

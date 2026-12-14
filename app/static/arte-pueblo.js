@@ -356,6 +356,49 @@ function navidadAtrio(focos, m, k) {
   }
 }
 
+// 315 · El alfarero y las jardineras usan los mismos pigmentos que
+// persianas, aleros, vitral y calados. No añaden nodos al dibujo.
+function jardinera(add, m, k, pie) {
+  const {p,pol,disco,caja}=trazos(m,k);
+  if(pie) {
+    add('techo-s',pol([-1.37,-1.78],[1.37,-1.78],[.96,-.05],[-.99,-.05]));
+    add('techo-l',caja(-1.58,-1.98,3.16,.5));
+    add('ig-vitrales',pol([-.67,-1.4],[.67,-1.4],[.48,-.39],[-.48,-.39]));
+    add('calado',disco(0,-.95,.28));
+  }
+  const t=pie?-1.86:0;
+  add('persiana',`M${p(-1.08,t+.16)}Q${p(-1.69,t-.14)} ${p(-2.4,t-1.61)}Q${p(-1.56,t-1.55)} ${p(-.88,t-.77)}L${p(-1.29,t-2.57)}L${p(-.38,t-1.21)}Q${p(.14,t-2.75)} ${p(.98,t-2.95)}L${p(.78,t-1.19)}L${p(2.61,t-2.24)}Q${p(2.29,t-.83)} ${p(1.24,t+.07)}Z`);
+  add('ig-dorado',disco(.1,t-2.22,.56)+disco(1.74,t-1.21,.38));
+  add('techo-l',disco(-1.34,t-1.61,.68)+disco(.78,t-.88,.44));
+  add('calado',disco(.05,t-2.43,.21)+disco(-.65,t-.58,.39));
+}
+function empedrado(add,sit){
+  const {u,yg,x0,xFin}=sit;
+  const fondo=sit.fondoCalle??5.6*u;
+  const fin=(xFin-x0)/u,h=fondo/u;
+  const m=(a,b)=>[x0+a*u,yg+b*u],{p,pol}=trazos(m,u);
+  // El borde se estrecha como un camino gastado, se pierde entre
+  // las matas y deja libre la bajada al río por el lado derecho.
+  add('calle',`M${p(-1,.09)}L${p(fin,.09)}Q${p(fin+3.2,.6)} ${p(fin+2.85,h*.43)}L${p(fin+3.69,h*.52)}Q${p(fin+6.37,h*.57)} ${p(fin+5.8,h*.71)}L${p(fin+2.15,h*.78)}Q${p(fin+1.33,h+.75)} ${p(fin-6,h-.11)}C${p(fin*.81,h-1.14)} ${p(fin*.46,h+.28)} ${p(fin*.25,h-.24)}L${p(3,h-.49)}Q${p(-6.45,h-.61)} ${p(-3.87,h*.59)}Q${p(-4.8,.05)} ${p(-1,.09)}Z`);
+  const rnd=azar(609);
+  // Lomos escalonados, con un borde de barro a la sombra y un solo
+  // filo de sol. Se deja lisa la franja que cruza la gente.
+  for(const [j,t] of [.23,.42,.71,.86].entries()){
+    let x=j%2?4:1;
+    while(x<fin-3.7){
+      const y=t*h+.27*rnd(),w=1.36+2.17*rnd();
+      add('plaza-borde',`M${p(x,y)}L${p(x+w,y)}`);
+      add('plaza',pol([x-.23,y],[x+.07,y-.37],[x+w*.74,y-.36],[x+w,y]));
+      x+=w+(rnd()<.59?.84:rnd()*11+4);
+    }
+  }
+  if(h>6) {
+    for(const [a,b,k] of [[fin+2.44,h*.45,1.29],[fin+4.09,h*.72,.8],[fin+.45,h*.96,1.54],[fin-3.42,h*.91,.95],[fin-6.38,h*.96,.56],[2.4,h*.77,.79],[5.87,h*.86,.68]]){
+      jardinera(add,(x,y)=>m(a+x*k,b+y*k),k*u,false);
+    }
+  }
+}
+
 // Cal, teja, cantera y azulejo. La nave se ve en escorzo, entre el frontón
 // y el paso a la plaza. La puerta, los vitrales y la campana se iluminan por separado.
 function iglesiaDelValle(add, x, yg, k, sol) {
@@ -386,12 +429,29 @@ function iglesiaDelValle(add, x, yg, k, sol) {
   const petalo = (x, y) => disco(cx + x, -15.6 + y, .43);
   add('ig-dorado', disco(cx, -15.6, .62) + petalo(0, 1.33) + petalo(0, -1.33) + petalo(1.33, 0) + petalo(-1.33, 0) + caja(7.45, -10.6, 1.1, 1.3));
 
+  // Jambas de piedra, cerradura, orla del vitral y dos macetas
+  // a la altura del escalón. Las hojas nunca cruzan el portal.
+  for(const d of [-1,1]){
+    const a=cx+3.66*d;
+    add('ig-dorado',caja(a-.35,-6.49,.72,.64)+disco(cx+.54*d,-3.1,.24));
+    add('ig-vitrales',caja(a-.24,-5.79,.49,4.72)+caja(a-.59,-1.03,1.18,.85));
+    add('ig-moldura',`M${p(a-.49,-6.67)}L${p(a+.49,-6.67)}`);
+    add('ig-relieve',arco(cx+d*5,-8.17,1.25,4.95));
+    add('ig-dorado',disco(cx+1.01*d,-14.55,.23)+disco(cx+1.01*d,-16.65,.23));
+    jardinera(add,(x,y)=>m(cx+d*5.94+x*.88,.4+y*.88),.88*k,true);
+  }
   // Torre con zócalo y cornisa, campana de bronce y cúpula de gajos.
   add('ig-torre', caja(-7.4, -25.6, 7.4, 25.6));
   add('ig-torre-s', caja(-7.4, -25.6, 1.05, 25.6));
   add('ig-relieve', caja(-7.4, -1.4, 7.4, 1.4) + caja(-7.8, -17.8, 8.2, 1) + caja(-7.9, -26, 8.4, .9));
   add('ig-moldura', `M${p(-8, -25.1)}L${p(.55, -25.1)}M${p(-7.8, -16.8)}L${p(.4, -16.8)}M${p(-7.4, -7)}L${p(0, -7)}`);
   add('ig-ventana', arco(torre, -9.4, .88, 3.95));
+  add('ig-relieve',arco(torre,-18.06,2.71,6.59));
+  add('ig-moldura',arco(torre,-18.11,2.42,6.33));
+  add('ig-dorado',disco(torre,-4.1,1)+caja(-7.36,-16.67,7.19,.31));
+  add('ig-vitrales',disco(torre,-4.1,1.36));
+  add('calado',disco(torre,-4.1,.76));
+  add('persiana',pol([torre,-4.84],[torre+.58,-4.1],[torre,-3.36],[torre-.58,-4.1]));
   add('ig-hueco', arco(torre, -18.2, 2.18, 6));
   add('ig-campana', `M${p(-5.1, -19.55)}Q${p(-4.66, -20)} ${p(-4.65, -21.1)}Q${p(torre, -23.6)} ${p(-2.75, -21.1)}Q${p(-2.74, -20)} ${p(-2.3, -19.55)}Z` + disco(torre, -19.18, .35));
   // Cúpula de teja sobre un tambor ochavado con linterna. Las juntas
@@ -436,6 +496,15 @@ function kioskoDelValle(add, geo, sol) {
     if (i !== 2) madera += `M${p(ant, -4.45)}L${p(x, -4.45)}M${p((x + ant) / 2, -4.45)}L${p((x + ant) / 2, -2.58)}`;
   }
   add('ig-dorado', pol([-.64, -15.35], [.64, -15.35], [.64, -14.1], [-.64, -14.1]) + disco(0, -16.7, .35) + disco(0, -7, .68));
+  // Dos limatesas claras, goterones de cobre bajo el alero y la
+  // lámpara suspendida del centro, que sigue el turno de los faroles.
+  for(const d of [-1,1]){
+    madera+=`M${p(d*.65,-14)}Q${p(d*.92,-11.83)} ${p(d*b,-9.18)}`;
+    add('ig-dorado',disco(d*lado,-9.24,.39)+disco(d*b,-9.03,.39));
+  }
+  add('ig-dorado',pol([-.83,-6.89],[.83,-6.89],[.48,-5.8],[-.48,-5.8]));
+  add('calado',disco(0,-6.67,.42));
+  madera+=`M${p(0,-8.93)}L${p(0,-7.35)}`;
   return `<path class="v-ki-fondo" d="${fondo}"/><path class="v-ki-techo" d="${faldon}"/><path class="v-ki-techo-s" d="${sombra}"/><path class="v-ki-madera" d="${madera}" stroke-width="${f1(.62 * k)}"/>`;
 }
 
@@ -493,17 +562,7 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   const cordeles = [];
   const foco = ['', '', ''];
   const charcos = []; // charcos de luz en el suelo (de noche): [x, y, radio]
-  // La calle: tierra apisonada delante de las casas, de la iglesia al final del pueblo.
-  const fondo = sit.fondoCalle ?? 5.6*u;
-  add('calle', poli([[sit.x0 - 2 * u, yg + 0.4 * u], [sit.xFin + 2 * u, yg + 0.4 * u], [sit.xFin + 6 * u, yg + fondo], [sit.x0 - 6 * u, yg + fondo]]));
-  // Adoquines sueltos en el borde de tierra, entre las puertas y
-  // los peatones. No cambian las posiciones de los vecinos ni las casas.
-  const piedras = azar(609);
-  for (let x = sit.x0; x < sit.xFin - 3 * u; x += (4 + piedras() * 7) * u) {
-    const y = yg + .91*u + piedras() * (fondo-1.25*u);
-    if (y>yg+5.5*u) add('plaza-borde',poli([[x,y+.32*u],[x+2.6*u,y+.22*u],[x+2.92*u,y]]));
-    add('plaza', poli([[x, y], [x + 0.48 * u, y - 0.37 * u], [x + 2.5 * u, y - 0.4 * u], [x + 2.92 * u, y], [x + 1.3 * u, y + 0.14 * u]]));
-  }
+  empedrado(add,sit);
   // ---- una casa: frente (la pared larga, de cara), su hastial (al lado del astro), el tejado de teja, el alero y la puerta.
   // (Campamento 53C) Lo que cada año deja (243, 247 y 248: cielo.js, `obrasDelPueblo`): el color de las casas del frente que se pintaron,
   // la media pared del segundo día de obra (un trazo más, del color nuevo, entre las fachadas y los hastiales) y el mural de la escuela
