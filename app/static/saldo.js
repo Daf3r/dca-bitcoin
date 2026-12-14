@@ -343,11 +343,17 @@ function abrirLibro(plantilla) {
     plantilla.remove();
     const lista = new Promise((fin) => {
       estilos.addEventListener('load', () => {
+        estilos.removeAttribute('media');
         $('estilos-inicio')?.remove(); // la hoja completa contiene la apertura
         fin();
       }, { once: true });
       estilos.addEventListener('error', () => fin(), { once: true });
     });
+    // Mantener la cubierta mientras llega la hoja completa. Si las dos
+    // se aplican a la vez, el navegador calcula toda la cabecera al llegar
+    // styles.css y de nuevo al quitar inicio.css en el siguiente turno.
+    estilos.media = 'not all';
+    estilos.fetchPriority = 'high';
     document.head.append(estilos);
     const enlaces = [...contenido.querySelectorAll('link[rel="modulepreload"]')];
     for (let i = 0; i < enlaces.length; i += 20) {
