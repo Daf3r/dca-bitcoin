@@ -30,3 +30,11 @@ Prueba reproducible con `node tests/trajes_del_valle.mjs`. Recorre 38 aportes fi
 - «Vestir al guía» cambia tres trazos en la montaña y actualiza la miniatura. No reinicia el paisaje. La elección se descarta al recargar o al conseguir otra llegada. «Automático» recupera al instante el traje de la última visita.
 - El diálogo se genera al abrir y al cerrar se desmontan las figuras. Las flechas izquierda y derecha recorren los trajes. Inicio y Fin llevan a los extremos. Escape permite deshacer una prueba.
 - `node tests/vigias_de_cumbre.mjs` recorre el diálogo con datos inventados a 320, 390 y 1360 px. Incluye lector, letra grande, teclado, regreso desde Metas, efectos apagados, auditoría con axe y cambios de historial sin peticiones de escritura ni preferencias nuevas. También se revisó el teléfono acostado a 844 × 390.
+
+## 255 · Tres señales desde la cima
+
+Al acabar la subida inicial, el mayor avista al guía con un catalejo. El del mameluco levanta una banderita y el pequeño alza las patas. El guía les contesta en el sendero. Al anotar una compra, el relevo espera al final del salto. Si solo cabe un oso, hace los tres papeles. Si no caben los brazos, dibuja un corazón contra el pecho.
+
+La señal de cada vigía usa el mismo trazo de brazos durante poco más de un segundo. Se restaura al cambiar de turno, al volver a subir o al interrumpir el gesto. La montaña conserva su número de nodos, sin bucle de dibujo ni mediciones de posición. Solo se activa con todos los efectos, sin movimiento reducido y con la montaña a la vista. Respeta el descanso, las Gemínidas, la puesta de sol y los actos de medianoche.
+
+Además de los contornos que revisa `tests/trajes_del_valle.mjs`, `tests/vigias_de_cumbre.mjs` observa los tres cambios al simular una subida con compra. Verifica las patas del guía, el recuento de elementos, la restauración de los trazos, una cancelación y el caso sin efectos. Se miraron las tres fases a 320, 390, 844 y 1440 px con datos de prueba.

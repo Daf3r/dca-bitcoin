@@ -32,6 +32,51 @@ async function comprobar(p) {
   assert.deepEqual(limites,{infracciones:[],fuera:[],chicos:[]});
 }
 
+// Observamos los cambios del propio SVG. Incluso en un navegador lento
+// comprobamos cada gesto cuando ocurre, sin adivinar el instante de un frame.
+async function relevo(p,lector) {
+  await p.waitForFunction(()=>!document.querySelector('#m-yo.anda'));
+  await cargar(p,24);
+  const resultado=await p.evaluate(async()=>{
+    const modulo=n=>import(document.querySelector('link[href^="/'+n+'.js"]').href);
+    const {terminarSaludo,saludarGuia}=await modulo('vigias');
+    const {subir}=await modulo('montana');
+    const g=document.getElementById('m-osos');
+    terminarSaludo(g);
+    const trazos=()=>[...g.querySelectorAll('.oso-brazos')].map(e=>e.getAttribute('d')).join();
+    const n=g.querySelectorAll('*').length, original=trazos();
+    const limpio=()=>original===trazos()&&!document.querySelector('[data-vigia],[data-relevo],[data-responde]');
+    if(!saludarGuia(g)) return limpio()?'quietos':'mal';
+    terminarSaludo(g);
+    if(!limpio()) return 'quedó la señal al cancelar';
+    const pasos=[];
+    const visto=await new Promise(resolver=>{
+      const limite=setTimeout(()=>{m.disconnect(); resolver('faltó el relevo')},11500);
+      const m=new MutationObserver(()=>{
+        const b=g.querySelector('[data-vigia]');
+        if(!g.dataset.relevo) {
+          if (pasos.length) {
+            m.disconnect();
+            clearTimeout(limite);
+            resolver('ok');
+          }
+          return;
+        }
+        const responde=document.querySelector('#m-yo .oso-tu[data-responde] .tu-festeja');
+        pasos.push([g.dataset.relevo,b&&getComputedStyle(b).display,g.querySelectorAll('*').length===n,
+          !!responde&&getComputedStyle(responde).display!=='none']);
+      });
+      m.observe(g,{attributes:true,attributeFilter:['data-relevo']});
+      subir(23*76923,24*76923,100,{nivel:'compra',delta:76923});
+    });
+    return {visto,pasos,limpio:limpio()};
+  });
+  if (lector) assert.equal(resultado,'quietos');
+  else assert.deepEqual(resultado,{visto:'ok',pasos:[
+    ['catalejo','inline',true,false],['bandera','inline',true,false],['saludo','inline',true,true],
+  ],limpio:true});
+}
+
 async function vestir(p,lector) {
   const guia=p.locator('#m-yo .oso-tu');
   const prendas=()=>p.locator('#eq-perchas button');
@@ -116,6 +161,7 @@ try {
       await p.evaluate(axe.source);
       const cambios=[];
       p.on('request',r=>{if(r.method()!=='GET')cambios.push(r.method())});
+      await relevo(p,lector);
       await vestir(p,lector);
       assert.deepEqual(cambios,[]);
       console.log('OK · equipo',width,lector?'lectura':'administración');

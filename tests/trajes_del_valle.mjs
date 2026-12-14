@@ -1,5 +1,6 @@
 // 253 · El guía solo recibe equipo por llegadas registradas en el libro.
 import assert from 'node:assert/strict';
+import { relevoCumbre, insigniaVigia } from '../app/static/vigias.js';
 import { CAJA_TU, osoTu } from '../app/static/arte-osos.js';
 import { trajeDeRuta } from '../app/static/arte-paradas.js';
 import { resumen } from '../app/static/lib.js';
@@ -59,3 +60,26 @@ for(const traje of prendas) {
 }
 assert.equal(cortes.size,prendas.length);
 console.log('253 · Siete siluetas, seis llegadas, salida, cumpleaños, equipo y espacio de los rótulos.');
+
+// 255 · El relevo se adapta a uno, dos o tres participantes. Los
+// accesorios de la montaña deben caber aun sin espacio para los brazos.
+for(const nombres of [[],['grande'],['chico','grande'],['mameluco','grande','chico']]) {
+  const lista=nombres.map((quien,i)=>({quien,x:i*40,y:50,s:.7+i*.1}));
+  const turnos=relevoCumbre(lista);
+  if (!lista.length) { assert.deepEqual(turnos,[]); continue }
+  assert.deepEqual(turnos.map(t=>t.papel),['catalejo','bandera','saludo']);
+  assert.equal(turnos[0].oso.quien,'grande');
+  assert.equal(turnos[1].oso.quien,nombres.includes('mameluco')?'mameluco':'grande');
+  assert.equal(turnos[2].oso.quien,nombres.includes('chico')?'chico':'grande');
+  for (const {oso,papel} of turnos) {
+    const paso=insigniaVigia(papel,oso,2);
+    assert.doesNotMatch(paso,/NaN|undefined|Infinity/);
+    const puntos=[...paso.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)];
+    assert.ok(puntos.length>=5);
+    for (const [,x,y] of puntos) {
+      const escala=2*oso.s*.9;
+      assert.ok(Math.abs(+x-oso.x)<=7.2*escala && +y<oso.y && +y>=oso.y-17*escala);
+    }
+  }
+}
+console.log('255 · Catalejo, bandera y respuesta dentro del contorno con uno, dos o tres vigías.');
