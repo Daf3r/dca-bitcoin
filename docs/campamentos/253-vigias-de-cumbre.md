@@ -63,3 +63,9 @@ Pruebas de integración con los refugios y gráficos ya incorporados y con el it
 | Revisión visual | Retrato, ventana apaisada, mediodía, dos luces, Navidad, medianoche, lluvia de estrellas, sueño, fiesta patria y respuesta de los tres |
 
 Se grabaron seis escenas en el navegador con datos de ejemplo. Se recorrió el tiempo de las animaciones de la lámina a 24 fotogramas por segundo para la película de 18 segundos. Esta cadencia es de exportación, no una medición de rendimiento. Quedan para los aparatos reales el tacto, el ahorro de batería y los lectores de pantalla.
+
+### Espacio del guía y duración del saludo
+
+La miniatura vestida mide 46 px de ancho. En el mapa de etapas la orilla opuesta reserva media miniatura, los 5 px entre pasos y un píxel para redondeo. El cálculo vale con el refugio en cualquiera de los dos lados. El prado de la pantalla ambiental conserva su escala independiente.
+
+Al abrir Equipo se reproduce un saludo de 0.68 s una sola vez. La respiración de 4.8 s comienza cuando acaba el gesto. El bloque 39b comprueba los dos tiempos, el retraso y las repeticiones. El bloque de etapas comprueba el paso por el centro con 320 px y letra muy grande.
