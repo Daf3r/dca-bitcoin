@@ -8436,6 +8436,16 @@ html[data-efectos] #eq-perchas .oso-tu { animation:none; }
 #t-paradas button::before { content:""; position:absolute; inset:calc(-1 * var(--alto) - 14px) -1px 0; }
 #t-paradas button:first-child { color:var(--naranja-txt); border-color:currentColor; }
 #t-paradas button:focus-visible::before { outline:3px solid var(--txt); outline-offset:-3px; border-radius:14px; }
+/* En teléfono, la ilustración y la fila táctil de las tres paradas
+   comparten el espacio antes reservado entre tarjetas. El ritmo se
+   puede desplegar sin estrecharlo junto al anillo. */
+@media (max-width:600px) {
+  .cuerpo[data-pestana="resumen"] { row-gap:15px; --tarjeta-relleno:16px; padding-top:20px; }
+  #tramo[data-paradas] .tr-ritmo { margin-top:3px; }
+  #tramo[data-paradas] #t-pasos { --alto:100px; margin-top:3px; }
+  #tramo[data-paradas] :is(.tr-atajos,#t-recibo) { margin-top:8px; }
+  #tramo[data-paradas] #t-recibo { padding-top:8px; }
+}
 @media(hover:hover) { #t-paradas button:hover { border-color:var(--naranja-txt); background:var(--s3); } }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-ligero],[data-reposo],[data-discreto]) .tr-valle[data-visible] #t-pueblos svg:first-child {
