@@ -119,6 +119,17 @@ try {
     return [a,b,c,await ver()];
   });
   assert.deepEqual(pausas,[[true,false,false],[true,true,true],[true,false,false],[false,false,false]]);
+  // La geometría sigue el nuevo encuadre sin clonar las tintas de las
+  // laderas cada vez que se gira el teléfono.
+  const escala=await p.evaluate(()=>{
+    window.laderas=['m-lejos','m-medio','m-ladera','m-cara'].map(id=>document.getElementById(id));
+    return document.getElementById('m-cara').getAttribute('x2');
+  });
+  await p.setViewportSize({width:1032,height:620});
+  await p.waitForFunction(a=>document.getElementById('m-cara')?.getAttribute('x2')!==a,escala);
+  const unica=await p.evaluate(()=>window.laderas.every(el=>
+    el.isConnected&&el.closest('#m-tintas')&&document.querySelectorAll('#'+el.id).length===1));
+  assert.ok(unica,'un solo juego de colores para las cuatro siluetas');
   const {readFile}=await import('node:fs/promises');
   const css=await readFile(new URL('../app/static/styles.css',import.meta.url),'utf8');
   assert.ok(!/body:has\(> dialog\[open\]\)|\.escena:has\(#m-yo\.anda\)/.test(css),

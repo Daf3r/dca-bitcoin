@@ -1166,6 +1166,16 @@ function enCapas(host, W, H) {
 // Una sola paleta por documento. Se conserva al girar, cambiar de estación
 // y pasar de la portada a la película. La geometría variable sigue en la escena.
 const grad = (id, attrs, paradas) => `<linearGradient id="${id}" ${attrs}>${paradas.map(([o, k]) => `<stop offset="${o}" class="${k}"/>`).join('')}</linearGradient>`;
+// Las paradas y sus clases nunca cambian. Al girar el teléfono solo
+// se mueven los extremos de cada vector. La película y el libro usan
+// la misma paleta y nunca se muestran simultáneamente.
+function orientarTinta(id, x1, y1, x2, y2) {
+  const tinta = document.getElementById(id);
+  for (const [eje, n] of Object.entries({x1, y1, x2, y2})) {
+    const valor = f1(n);
+    if (tinta.getAttribute(eje) !== valor) tinta.setAttribute(eje, valor);
+  }
+}
 function prepararTintas() {
   if (document.getElementById('m-tintas')) return;
   const svg = document.createElementNS(NS, 'svg');
@@ -1177,6 +1187,12 @@ function prepararTintas() {
   const fijas = `<radialGradient id="m-luz"><stop offset="0" class="luz-0"/><stop offset="1" class="luz-1"/></radialGradient><radialGradient id="m-lu"><stop offset="0" class="lu-g0"/><stop offset="0.193" class="lu-g0"/><stop offset="0.193" class="lu-g1"/><stop offset="1" class="lu-g2"/></radialGradient><radialGradient id="m-farol"><stop offset="0" class="fa-0"/><stop offset="0.42" class="fa-1"/><stop offset="1" class="fa-2"/></radialGradient><linearGradient id="m-bano" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ba-0"/><stop offset="1" class="ba-1"/></linearGradient><linearGradient id="m-aurora" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="au-0"/><stop offset="0.55" class="au-1"/><stop offset="1" class="au-2"/></linearGradient><filter id="m-bruma" x="-2%" y="-5%" width="104%" height="110%"><feGaussianBlur stdDeviation="1.6"/></filter>`
     + '<radialGradient id="m-sol"><stop offset="0" class="so-0"/><stop offset="0.72" class="so-1"/><stop offset="1" class="so-2"/></radialGradient>'
     + `<radialGradient id="m-halo"><stop offset="0" class="h-0"/><stop offset="0.3" class="h-1"/><stop offset="0.55" class="h-2"/><stop offset="1" class="h-3"/></radialGradient>`
+    + grad('m-lejos', 'gradientUnits="userSpaceOnUse"', [[0, 'lj-0'], [1, 'lj-1']])
+    + grad('m-medio', 'gradientUnits="userSpaceOnUse"', [[0, 'md-0'], [1, 'md-1']])
+    + grad('m-ladera', 'gradientUnits="userSpaceOnUse"', [[0, 'ld-0'], [0.55, 'ld-1'], [1, 'ld-2']])
+    // (Campamento 22B) La cara iluminada: el mismo degradado de siempre, con el vector alargado hasta el pie (las paradas de antes
+    // quedan en el mismo sitio: 0.45 × 0.55 y 1 × 0.55) y una parada más, la falda baja, que toma el verde o el dorado de la época.
+    + grad('m-cara', 'gradientUnits="userSpaceOnUse"', [[0, 'cr-0'], [0.2475, 'cr-1'], [0.55, 'cr-2'], [1, 'cr-3']])
     + grad('m-nube', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'nb-0'], [1, 'nb-1']])
     + grad('m-brisa', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'nl-0'], [.29, 'nb-1'], [.67, 'nb-0'], [1, 'nl-0']])
     + grad('m-niebla', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'nl-0'], [0.5, 'nl-1'], [1, 'nl-0']])
@@ -1246,12 +1262,6 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // común necesita un contenedor de definiciones.
   const defs = grad('m-cielo', 'x1="0" y1="0" x2="0" y2="1"', [[0, 'g-c0'], [horizonte * 0.27, 'g-c1'], [horizonte * 0.56, 'g-c2'], [horizonte * 0.82, 'g-c3'], [horizonte, 'g-c4']])
     + `<radialGradient id="m-resplandor" gradientUnits="userSpaceOnUse" cx="${f1(c.sol[0])}" cy="${f1(yH * H)}" r="${f1(Math.max(W, H) * 0.75)}" gradientTransform="translate(${f1(c.sol[0])} ${f1(yH * H)}) scale(1 0.55) translate(${f1(-c.sol[0])} ${f1(-yH * H)})"><stop offset="0" class="r-0"/><stop offset="0.45" class="r-1"/><stop offset="1" class="r-2"/></radialGradient>`
-    + grad('m-lejos', `gradientUnits="userSpaceOnUse" x1="0" y1="${f1((yH - 0.12) * H)}" x2="0" y2="${f1((yH + 0.12) * H)}"`, [[0, 'lj-0'], [1, 'lj-1']])
-    + grad('m-medio', `gradientUnits="userSpaceOnUse" x1="0" y1="${f1((yH + 0.02) * H)}" x2="0" y2="${f1((yH + 0.26) * H)}"`, [[0, 'md-0'], [1, 'md-1']])
-    + grad('m-ladera', `gradientUnits="userSpaceOnUse" x1="${f1(c.sx)}" y1="${f1(c.sy)}" x2="${f1(c.sx - W * 0.25 * lado)}" y2="${f1(H)}"`, [[0, 'ld-0'], [0.55, 'ld-1'], [1, 'ld-2']])
-    // (Campamento 22B) La cara iluminada: el mismo degradado de siempre, con el vector alargado hasta el pie (las paradas de antes
-    // quedan en el mismo sitio: 0.45 × 0.55 y 1 × 0.55) y una parada más, la falda baja, que toma el verde o el dorado de la época.
-    + grad('m-cara', `gradientUnits="userSpaceOnUse" x1="${f1(c.sx)}" y1="${f1(c.sy)}" x2="${f1(c.sx + ((derX0 - c.sx) * 0.35) / 0.55)}" y2="${f1(H)}"`, [[0, 'cr-0'], [0.2475, 'cr-1'], [0.55, 'cr-2'], [1, 'cr-3']])
     // Los jirones (solo en escritorio: arte-valle.js y arte-pueblo.js) se deshacen desde el centro, sin meseta: más blandos que un banco.
     + (jirones ? '<radialGradient id="m-v-jiron"><stop offset="0" class="vj-0"/><stop offset="1" class="vm-2"/></radialGradient>' : '');
   prepararTintas();
@@ -1551,6 +1561,12 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // La ladera y los refugios también se pueden preparar fuera del documento.
   // Si el motor exige conectar el camino para medirlo, se monta de una vez.
   function montar() {
+    // Hasta aquí se puede cancelar el dibujo. Mantener los vectores de
+    // la vista anterior intactos hasta que llegue el relevo completo.
+    orientarTinta('m-lejos', 0, (yH - 0.12) * H, 0, (yH + 0.12) * H);
+    orientarTinta('m-medio', 0, (yH + 0.02) * H, 0, (yH + 0.26) * H);
+    orientarTinta('m-ladera', c.sx, c.sy, c.sx - W * 0.25 * lado, H);
+    orientarTinta('m-cara', c.sx, c.sy, c.sx + (derX0 - c.sx) * 0.35 / 0.55, H);
     host.replaceChildren(plantilla.content);
     if (!document.documentElement.dataset.sin?.includes('capas')) enCapas(host, W, H); // (rendimiento iPhone) el cielo y las dos sierras del parallax, cada una en su <svg>: ver `enCapas` (`/medir?sin=capas`: como antes, para comparar)
     colocarReloj(host);
