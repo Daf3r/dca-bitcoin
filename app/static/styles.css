@@ -2484,6 +2484,7 @@ html[data-tv] :is(#cuenta-btn, #saludo, #prox, .m-banderas, #aviso, .recarga) { 
 html[data-tv] .escena { height: 100vh; height: 100svh; min-height: 0; max-height: none; }
 
 html[data-tv] .tv-salir { position: fixed; z-index: 14; bottom: 16px; right: 16px; display: block; min-height: var(--toque); padding: 0 20px; border: 1.5px solid var(--s3); border-radius: 999px; background: var(--s1); color: var(--txt); font: 600 0.875rem var(--sans); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+html[data-tv] #tv-salir span { pointer-events: none; }
 html[data-tv][data-tv-activo] .tv-salir, html[data-tv] .tv-salir:focus-visible { opacity: 1; pointer-events: auto; }
 html[data-tv]:not([data-tv-activo]) { cursor: none; }
 /* @fin-apertura */

@@ -32,7 +32,14 @@ try {
   for (const [width,height] of [[1280,720],[1024,576],[844,390],[568,320],[320,568]]) {
     await p.setViewportSize({width,height});
     await p.waitForFunction(w=>innerWidth===w,width);
-    for (const id of ['tv-visitas','tv-salir']) assert.ok(await p.isVisible('#'+id),width+' · '+id);
+    await p.mouse.move(width/2,height/2);
+    for (const id of ['tv-visitas','tv-salir']) {
+      const directo=await p.$eval('#'+id,b=>{
+        const r=b.getBoundingClientRect();
+        return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b;
+      });
+      assert.ok(directo,width+' · centro de '+id);
+    }
     const obras=new Set();
     for (let i=0;i<paginas;i++) {
       const foto=await p.evaluate(()=>{
