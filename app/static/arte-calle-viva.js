@@ -66,7 +66,7 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
   const tela=familia?.[2]??(lino?'#2565ad':docente?'#058575':alba?'#db3931':q.navidad?['#d8323d','#11805e','#ca5d2c','#3968af'][rol]:chaquetas[rol]);
   const ribete=lino?'#77e5fa':docente?'#fc6b32':rol%2?oro:'#85ede0';
   const sombra=familia?.[1]??'#b96c55',perfil='#532e3b',marfil=familia?.[0]??'#fffbeb',harina=alba||tipo==='pan',oficio=harina||tipo==='plato';
-  const saluda=accion==='saluda',regalo=tipo==='regalo'||tipo==='juguete';
+  const saluda=accion==='saluda'||accion==='gracias',regalo=tipo==='regalo'||tipo==='juguete';
   const forma=(d,c)=>curva(ctx,d,c);
   // Patas cortas, un pie apoyado y el otro en el aire. Cada zapato
   // cambia de inclinación al despegar y al volver al suelo.
@@ -218,6 +218,17 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
     }
     return;
   }
+  if(accion==='ofrece'||accion==='gracias'){
+    // El codo sostiene el lado de atrás. La pata libre se extiende
+    // y, al agradecer, vuelve al pecho sin invadir la otra cara.
+    const estira=accion==='ofrece';
+    l([-1.39,-3.56,-1.86,-2.39,-.15,-2.1],tela,1.14);
+    o(-.16,-2.03,.55,crema);
+    const x=estira?2.87:1.37;
+    l([1.19,-3.66,2.08,-2.51,x,-2.01],tela,1.05);
+    o(x,-2.02,.7,piel);o(x,-2.08,.65,marfil);
+    return;
+  }
   if(carga&&!saluda){
     l([-1.33,-3.52,-1.88,-2.16,-.18,-2.08],tela,1.13);
   }else{
@@ -317,6 +328,84 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
   o(mx-.12,-2.58,.22,marfil);
 }
 
+// Como las caras, se dibujan a la densidad de los adoquines.
+// El blanco cálido del canto ayuda a leerlos a la luz de los faroles.
+export function pasarRecado(ctx,{x,y,k,lado,pieza,pulso,op}) {
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(lado*k,k);
+  ctx.globalAlpha*=op;
+  ctx.lineCap='round';ctx.lineJoin='round';
+  const l=(ps,c,w)=>puntos(ctx,ps,c,w);
+  const o=(a,b,rx,ry,c)=>ovalo(ctx,a,b,rx,ry,c);
+  const r=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(a,b,w,h);};
+  const f=(d,c)=>curva(ctx,d,c);
+  const azul='#2474b8',hoja='#348357',rojo='#dd333c';
+  switch(pieza){
+    case 'barquito':
+      l([-1.09,.32,-.05,-1.25,1.12,.32],crema);
+      l([-.05,-1.25,.12,.12,1.12,.32],'#90d5ef');
+      l([-1.93,-.18,0,.28,1.93,-.18,1.14,.98,-1.14,.98],rojo);
+      l([-1.93,-.18,0,.28,1.93,-.18],oro,.23);
+      break;
+    case 'libro':
+      f('M-1.88-.62Q-.96-.97 0-.38Q.94-.95 1.88-.62V1Q.76.84 0 1.23Q-.86.79-1.88 1Z',azul);
+      f('M-1.61-1Q-.92-1.27 0-.7Q.92-1.27 1.61-1V.56Q.51.4 0 .84Q-.65.42-1.61.56Z',crema);
+      l([0,-.61,0,.84],'#d48e59',.22);
+      r(.73,-1,.42,1,rojo);
+      break;
+    case 'mango':
+      o(.11,.21,1.35,.99,rojo);o(-.18,.01,1.15,.82,'#ffa62f');
+      o(-.68,-.26,.36,.19,crema);
+      f('M.13-.56Q.27-1.51 1.67-1.09Q1.12-.19.13-.56Z',hoja);
+      break;
+    case 'flor':
+      l([-1.51,.82,.41,-.18],hoja,.38);
+      f('M-.55.24Q-1.81.64-1.55-.97Q-.31-.72-.55.24Z','#73c953');
+      for(const i of [-1,1])for(const j of [-1,1])o(.55+i*.57,j*.52,.61,.59,j<0?'#ff858f':rojo);
+      o(.55,0,.55,.55,oro);
+      break;
+    case 'hogaza':
+    case 'comal':
+      o(0,.41,1.95,.66,azul);o(0,.19,1.88,.55,crema);
+      o(0,-.11,1.53,pieza==='comal'?.55:.89,'#c87630');
+      o(-.07,-.32,1.36,pieza==='comal'?.43:.72,'#ffbc4c');
+      for(const i of [-1,1])l([i*.49,-.61,i*.49-.21,-.11],crema,.22);
+      break;
+    case 'tamal':
+      l([-1.85,-.26,.99,-1.03,1.84,.3,-.93,1.1],hoja);
+      l([-1.85,-.26,1.1,-.41,1.84,.3,-.93,1.1],'#7bb044');
+      l([-.51,-.84,.35,.96],oro,.35);
+      break;
+    case 'escarapela':
+      for(const i of [-1,1])l([.07,-.24,i*1.21,1.12,i*1.58,.48],crema);
+      o(0,-.25,1,1,azul);o(0,-.25,.63,.63,crema);o(0,-.25,.28,.28,oro);
+      break;
+    case 'cancion':
+      l([-.89,.5,-.89,-.72,.96,-1,.96,.23],oro,.46);
+      o(-1.19,.69,.67,.5,crema);o(.63,.48,.66,.51,crema);
+      break;
+    case 'farol':
+      r(-.96,-.86,1.92,1.84,rojo);r(-.61,-.65,1.22,1.41,oro);
+      o(0,.14,.37,.55,'#fffbe0');
+      l([-1.17,-.67,0,-1.3,1.17,-.67],tinta);
+      r(-1.1,.87,2.2,.32,'#7c3942');
+      break;
+    case 'estrella':
+      estrella(ctx,0,0,1.28,oro);estrella(ctx,0,0,.73,crema);
+      break;
+    case 'corazon':
+      ctx.scale(.8+.19*pulso,.8+.19*pulso);
+      f('M0 1.19C-2.86-.35-1.1-1.99 0-.81C1.1-1.99 2.86-.35 0 1.19Z','#fc3b54');
+      o(-.79,-.54,.22,.22,crema);
+      break;
+    default:
+      r(-1.52,-.61,3.04,1.69,rojo);r(-1.7,-.9,3.4,.46,oro);r(-.25,-.96,.5,2.04,crema);
+      for(const i of [-1,1])o(i*.45,-1,.56,.3,oro);
+  }
+  ctx.restore();
+}
+
 // Dibujar la ropa una vez por turno. Cada cuadro reaprovecha las
 // siluetas a la densidad efectiva de la calle, incluso en un iPhone ×3.
 export function telar(obra,escala,host) {
@@ -339,7 +428,7 @@ export function telar(obra,escala,host) {
     const k=obra.calle.u*actor.k;
     if(!(k>0))return;
     const d=Math.min(12,k*escala);
-    const accion=actor.abrazo>.21?'abrazo':marcha?'anda':gesto==='saludo'?'saluda':'mira';
+    const accion=actor.trato??(actor.abrazo>.21?'abrazo':marcha?'anda':gesto==='saludo'?'saluda':'mira');
     const i=Math.round(fase/(2*pi)*(marcha?10:4))%(marcha?10:4);
     const clave=tipo+'-'+rol+'-'+accion+'-'+i+(actor.sueno?'s':'')+(actor.sorpresa?'!':'')+(actor.sinGorra?'g':'')+'-'+d;
     let lienzo=cache.get(clave);

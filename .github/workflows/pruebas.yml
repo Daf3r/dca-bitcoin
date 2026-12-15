@@ -68,6 +68,7 @@ jobs:
           node tests/catorce_calle.mjs
           node tests/quince_calles.mjs
           node tests/quince_planos.mjs
+          node tests/quince_recados.mjs
           node tests/quince_ritmo.mjs
           node tests/catorce_plazuela.mjs
           node tests/catorce_relato.mjs
