@@ -249,3 +249,27 @@ El selector recorre rachas y pausas con su fecha de inicio. El resumen del tramo
 
 - `node tests/dieciseis_hilos.mjs` comprueba cambios de año, semanas entre dos meses, pausas, un domingo, cifras y hasta 5 000 compras. También comprueba que las flechas conserven su posición, que el toque alcance la estrella y que la figura permanezca al recorrer el mes. Pasó en Chromium y WebKit de Linux a 320, 430 y 1280 px, con letra muy grande, alto contraste y movimiento reducido en el ancho menor.
 - Se volvieron a probar los seis talleres, el lector, la imprenta, la estrella guía y el recorrido de libros grandes. Con la misma medición gzip del campamento 369, el conjunto inicial pasa de 884 811 a 888 643 bytes. Las figuras y los hilos se calculan al abrir cada obra.
+
+## 372 · El mercado del valle
+
+En Gráficos, la balanza compara cuánto habrían rendido los mismos dólares en dos meses de compras. En móvil y en «Todo junto» aparece debajo de la serie diaria de sats por dólar. En escritorio con pestañas ocupa la columna lateral, debajo de Pulso de la red o de Año por año. Esta comparación funciona con el libro aunque falte el precio de hoy o el histórico del mercado.
+
+- Arranca con los dos meses de compras más recientes. Elegir el mes del otro platillo intercambia las posiciones. Se puede cambiar el presupuesto entre $1 y $1,000, empezando por $50. No hay ventas simuladas, cambios en el libro ni preferencias guardadas.
+- Se dividen los sats adquiridos en cada mes entre los dólares pagados ese mes. Entran compras habituales y extra. Las ventas y los gastos quedan fuera del cálculo. Las barras y la diferencia usan las tasas antes del redondeo. El segundo mes se compara con el primero. Pasar de 80 000 a 100 000 sats da un 25 % más. En el otro sentido, un 20 % menos.
+- El cálculo reutiliza las fracciones de dólar de los cierres. Para comparar dos meses se llevan ambas tasas al mismo denominador. El redondeo se aplica una vez, a los sats del rótulo y a las décimas de porcentaje. Por ejemplo, comprar 33 374 sats por $17.60 da 94 812,5 sats por cada $50. Se muestran 94 813. Si se pagaron $17.60000001, se muestran 94 812.
+- Con un solo mes, el billete de la izquierda representa el presupuesto y las monedas de la derecha, la estimación. Sin compras se oculta el puesto. Una nueva cuenta vuelve a los valores iniciales.
+- La ilustración se pide al entrar en pantalla. El brazo de la balanza gira y los platillos compensan ese giro para mantenerse horizontales. El panadero saluda y el gorrión picotea. Al salir del encuadre o reducir el movimiento, se detienen los gestos y se mantiene la lectura. El HTML, CSS y los módulos iniciales pasan de 888 643 a 893 292 bytes con la misma compresión gzip. El dibujo del puesto ocupa 5 528 bytes comprimidos y reutiliza el relieve de las postales.
+
+### Comprobación
+
+`node tests/dieciseis_mercado.mjs` verifica los importes, el redondeo y el cambio de mes mientras el dibujo y los cierres están pendientes. También prueba el presupuesto mínimo y máximo, la falta de histórico, el mes único, los cambios de cuenta, el libro vacío y la salida de Gráficos. Pasó en Chromium y WebKit de Linux a 320, 430 y 1280 px. Se revisaron además los diseños a 1024, 1100, 1170 y 1250 px.
+
+En la prueba local se cruzaron los saldos de Río y Cámara y las compras de Constelación, Manta y Mercado en 200 libros ficticios con 56 468 movimientos. Coincidieron 8 848 cierres mensuales y 29 400 comparaciones. Se comprobaron también 8 552 resultados que caen justo a medio sat y sus dos vecinos al variar el pago en una cienmillonésima de dólar. La división anterior daba un sat de menos en 323 de esas mitades. Pasaron los 25 656 casos tras corregirla.
+
+Con los cierres diarios retenidos, el botón de presupuesto bajaba 305 px en una pantalla de 430 px y 403 px en una de 1250 px al llegar los datos. Ahora se compensa solo el movimiento que deja el navegador si el puesto está centrado o tiene el foco. Al repetir la medición en Chromium a 320, 430, 740 y 1250 px el desplazamiento fue menor de un píxel y se mantuvo el foco.
+
+Al probar la primera versión con seis años de compras, la columna de la izquierda acababa 1 533 px más abajo que la derecha en el control de escritorio del CI. Tras pasar el puesto a la derecha, en el libro de mil compras de la prueba local la diferencia entre finales de columna bajó del 40 % al 12 % a 1440 px y del 49 % al 27 % a 1100 px. Con el libro de dos años del portafolio bajó del 30 % al 4 % a 1440 px. El control original sigue exigiendo menos del 35 % en su caso de 1440 px.
+
+Si el nodo llegaba con retraso, el presupuesto saltaba 913 px al recolocar los años. En la prueba de 1280 px ahora se conserva su posición con un margen de un píxel. Se mide después de recolocar las tarjetas y antes de presentar el cuadro. Al cruzar 1100 y 1600 px se mantienen el selector, los meses, el presupuesto y el foco. «Qué hay de nuevo» reúne las postales, Río, Cámara, Constelación, Manta y el puesto en cuatro puntos.
+
+`tests/tren_de_carga.mjs` y `tests/lectura_del_libro.mjs` cubren la lista, los demás gráficos y la lectura. La revisión local con axe de Mercado, Constelación y Manta cubrió 18 estados. Sigue pendiente contrastar el rendimiento de esta entrega en dispositivos reales.

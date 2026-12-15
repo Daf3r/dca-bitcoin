@@ -268,6 +268,7 @@ jobs:
           node tests/dieciseis_recuerdos.mjs
           node tests/dieciseis_viajes.mjs
           node tests/dieciseis_hilos.mjs
+          node tests/dieciseis_mercado.mjs
           node tests/novena_cielo.mjs
           node tests/novena_metas.mjs
           node tests/paradas_del_valle.mjs

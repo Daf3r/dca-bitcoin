@@ -13985,3 +13985,113 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
   from { stroke-dasharray:1; stroke-dashoffset:1; }
   to { stroke-dasharray:1; stroke-dashoffset:0; }
 }
+
+/* 372 · El mercado del valle. La escena y los dos meses se leen en
+   vertical hasta que caben lado a lado, también en la vista continua. */
+.mv {
+  container:puesto / inline-size; grid-column:1/-1; min-width:0; display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center;
+  gap:16px clamp(18px,2.2vw,38px); padding:clamp(12px,3.5vw,24px);
+  border-radius:var(--tarjeta-radio); border:1px solid var(--s3);
+  background:radial-gradient(ellipse at 0 20%,#eb9d3515,transparent 55%),
+    radial-gradient(ellipse at 100% 100%,#33bfa01c,transparent 65%),var(--s1);
+}
+.mv > * { grid-column:1/-1; min-width:0; }
+#mv-titulo { text-align:center; font:660 clamp(1.35rem,8.4cqi,2.2rem)/1.14 var(--serif); letter-spacing:-.022em; }
+.mv-arte {
+  align-self:center; position:relative; isolation:isolate; overflow:hidden; border-radius:16px;
+  aspect-ratio:28/19; width:100%; margin:auto; background:linear-gradient(#ec9262,#ffc274 34%,#295558 66%,#16413f);
+}
+.mv-arte:empty::before {
+  content:""; position:absolute; inset:22% 0 0;
+  background:linear-gradient(140deg,#315c68,#153744);
+  clip-path:polygon(0 37%,18% 9%,30% 32%,51% 5%,75% 46%,91% 17%,100% 28%,100% 100%,0 100%);
+}
+.mv-puesto { display:block; width:100%; height:auto; }
+.mv-monto {
+  display:flex; align-items:center; justify-content:center; gap:clamp(8px,4cqi,26px);
+  padding-bottom:16px; border-bottom:1px solid var(--s3);
+}
+.mv-monto strong { text-align:center; font:610 clamp(1.28rem,6.6cqi,1.94rem)/1.15 var(--serif); letter-spacing:-.025em; }
+.mv-monto button { display:grid; place-items:center; flex:none; padding:0; width:var(--toque); min-width:46px; min-height:var(--toque); background:var(--naranja); color:#241606; border:1px solid transparent; border-radius:13px; }
+.mv-monto svg { display:block; fill:none; stroke:currentColor; stroke-width:3.4; stroke-linecap:round; }
+.mv-monto [aria-disabled=true] { color:var(--txt2); background:var(--s2); border-color:var(--s3); cursor:default; }
+.mv-mes { margin:12px 0 0; display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:8px; }
+.mv-mes select {
+  color:var(--txt); background:var(--s2); border:1px solid var(--s3);
+  min-height:var(--toque); max-width:100%; min-width:0; padding:0 9px; border-radius:13px;
+  font:640 1rem var(--sans); cursor:pointer;
+}
+.mv-mes select:disabled { opacity:1; -webkit-text-fill-color:currentColor; cursor:default; appearance:none; background:none; border-color:transparent; padding:0; }
+.mv-mes strong { font:680 clamp(1rem,4.9cqi,1.32rem)/1.16 var(--sans); overflow-wrap:anywhere; }
+.mv-regla { background:var(--s3); border-radius:8px; flex:0 0 100%; height:9px; }
+.mv-regla i { display:block; height:100%; border-radius:inherit; background:var(--naranja); }
+#mv-barra-b { background:var(--sube); }
+.mv-pie { text-align:center; margin-top:18px; border-top:1px solid var(--s3); padding-top:13px; }
+#mv-diferencia { display:block; font:720 clamp(1.48rem,7.3cqi,2rem)/1.18 var(--sans); letter-spacing:-.025em; overflow-wrap:anywhere; }
+#mv-diferencia[data-signo=sube] { color:var(--sube); }
+#mv-diferencia[data-signo=baja] { color:var(--baja); }
+#mv-diferencia:not([data-signo=igual])::after {
+  content:""; display:inline-block; vertical-align:.09em; width:.52em; height:.52em; margin-left:.35em;
+  border:solid currentColor; border-width:.106em .106em 0 0;
+  background:linear-gradient(135deg,transparent 42%,currentColor 43% 58%,transparent 59%);
+}
+#mv-diferencia[data-signo=baja]::after { transform:scaleY(-1); }
+#mv-leyenda { font-size:.9rem; color:var(--txt2); line-height:1.34; margin-top:6px; text-wrap:balance; }
+.mv :is(select,button):focus-visible { outline:3px solid var(--naranja-txt); outline-offset:3px; }
+html[data-contraste=alto] .mv :is(select,button) { border-color:currentColor; }
+@media (hover:hover) {
+  .mv-monto button[aria-disabled=false]:hover { filter:brightness(1.09); }
+  .mv-mes select:enabled:hover { border-color:var(--naranja-txt); }
+}
+@container puesto (max-width:20rem) {
+  .mv-mes select:enabled { width:100%; }
+  .mv-mes strong { width:100%; text-align:center; }
+}
+@container puesto (min-width:31rem) and (width < 47rem) {
+  .mv:has(.mv-arte:not([hidden])) #mv-titulo { grid-column:1; grid-row:1; align-self:end; font-size:4.6cqi; }
+  .mv-arte { grid-column:1; grid-row:2; align-self:start; }
+  .mv:has(.mv-arte:not([hidden])) .mv-cuenta { grid-column:2; grid-row:1/3; }
+  .mv-monto { gap:12px; padding-bottom:12px; }
+  .mv-monto strong { font-size:3.6cqi; }
+  .mv-mes { gap:6px; }
+  .mv-mes select { padding:0 5px; font-size:.97rem; }
+  .mv-mes strong { font-size:1rem; }
+  #mv-diferencia { font-size:1.58rem; }
+}
+@container puesto (min-width:31rem) and (width < 37rem) {
+  .mv:has(.mv-arte:not([hidden])) .mv-cuenta { display:contents; }
+  .mv-monto { grid-column:2; grid-row:1; gap:8px; padding:0; border:0; }
+  .mv-monto strong { font-size:1.15rem; }
+  .mv-arte { grid-row:2/4; align-self:center; }
+  .mv:has(.mv-arte:not([hidden])) #mv-titulo { align-self:center; }
+  .mv-mes { grid-column:2; margin:0; gap:5px; }
+  .mv-mes select:enabled { width:100%; }
+  .mv-mes strong { width:100%; text-align:center; }
+  .mv-pie { grid-column:1/-1; margin-top:0; }
+}
+@container puesto (min-width:47rem) {
+  .mv-arte { grid-column:1; grid-row:1/3; }
+  .mv:has(.mv-arte:not([hidden])) #mv-titulo { grid-column:2; grid-row:1; align-self:end; }
+  .mv:has(.mv-arte:not([hidden])) .mv-cuenta { grid-column:2; grid-row:2; align-self:start; }
+}
+.mv-inclinar { transform:rotate(var(--mv-giro,0deg)); }
+.mv-vertical { transform:rotate(calc(-1 * var(--mv-giro,0deg))); }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-discreto],[data-oculta],[data-ligero],[data-reposo],[data-tv-duerme]) .mv-arte[data-visible] {
+    & :is(.mv-inclinar,.mv-vertical) { transition:transform .68s cubic-bezier(.32,1.32,.54,1); }
+    & .mv-oscilar { animation:mv-mecer 4s ease-in-out alternate infinite; }
+    & .mv-plato { animation:mv-nivelar 4s ease-in-out alternate infinite; }
+    & .rv-ojos { transform-origin:0 -2px; animation:rv-parpadeo 6.3s infinite; }
+    & .mv-panadero { transform-origin:0 35px; animation:rv-asentir 5s ease-in-out infinite alternate; }
+    & .mv-saludo { transform-origin:177px 246px; animation:mv-saludar 7.2s ease-in-out infinite; }
+    & .mv-pico { transform-origin:0 -10px; animation:mv-picotear 5.7s ease-in-out infinite; }
+    & .mv-rama { transform-origin:72px 0; animation:rv-brisa 4.1s ease-in-out infinite alternate; }
+    & .rv-guinos { animation:rv-encender 2.2s ease-in-out infinite alternate; }
+  }
+  html[data-efectos=todos]:not([data-discreto],[data-oculta],[data-ligero],[data-reposo]) .mv-regla i { transition:width .45s ease-out; }
+}
+@keyframes mv-saludar { 0%,44%,68%,100% {transform:none} 50%,62% {transform:rotate(-9deg)} 56% {transform:rotate(1deg)} }
+@keyframes mv-picotear { 0%,27%,46%,100% {transform:none} 32%,42% {transform:rotate(-26deg)} 37% {transform:rotate(-4deg)} }
+@keyframes mv-mecer { from {transform:rotate(-.45deg)} to {transform:rotate(.45deg)} }
+@keyframes mv-nivelar { from {transform:rotate(.45deg)} to {transform:rotate(-.45deg)} }

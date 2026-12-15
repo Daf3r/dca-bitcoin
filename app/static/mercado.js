@@ -4,6 +4,7 @@ import { dibujarGrafico, instalarLectura, soltarGrafico } from './grafico.js';
 import { dibujarValor, instalarLecturaValor } from './valor.js';
 import { dibujarEscalera, instalarEscalera } from './escalera.js';
 import { caidaVisible } from './reportes.js';
+import { actualizarBalanza, anclarPuesto } from './balanza.js';
 import { conTransicion } from './movimiento.js';
 import { abrirHoja } from './hoja.js';
 import { $, R, S, esAdmin, precioVigente, vozLibro } from './estado.js';
@@ -466,9 +467,12 @@ export function actualizarGraficos() {
   const tab = $('principal').dataset.pestana;
   pendiente = Boolean(tab && tab !== 'graficos' && !$('d-grafico').open);
   if (pendiente) return;
+  const volver=anclarPuesto();
   pintarSatsDolar();
+  actualizarBalanza(R.anios,S.usuario,S.rol);
   pintarVistas();
   pintarCurvasVisibles();
+  volver?.();
 }
 function pintarCurvasVisibles() {
   // En la navegación por pestañas, preparar solo la curva que se va a

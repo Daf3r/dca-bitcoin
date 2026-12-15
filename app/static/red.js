@@ -6,6 +6,7 @@
 import { $, S, api, vozLibro } from './estado.js';
 import { HALVING_CADA, ZONA, ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, hitosDeRed, latidoUltimaHora, lineaHoyRed, marcasDeBloques, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
 import { nivelEfectos } from './movimiento.js';
+import { anclarPuesto } from './balanza.js';
 import { fiestasConfirmadas } from './dias-del-valle.js';
 import { abrirPueblo } from './puertas.js';
 import { explicacionRed, ilustracionDia } from './arte-almanaque.js';
@@ -102,7 +103,11 @@ export function pintarRed() {
   // lista. Corregir solo el salto que el propio navegador no haya compensado.
   const lista = !enPestanas() && !enTV() && window.scrollY > 0 ? $('compras') : null;
   const antes = lista && !document.activeElement?.closest('#red, #red-vacia') ? lista.getBoundingClientRect() : null;
+  const volver = enPestanas() && graficosVisible() && raiz.hasAttribute('data-red-lado') ? anclarPuesto() : null;
   pintarTarjeta(hitos);
+  // El observador de pestañas primero recoloca los años al aparecer o
+  // desaparecer el nodo. Medir la posición definitiva en el mismo cuadro.
+  if (volver) requestAnimationFrame(volver);
   if (antes?.height && antes.top < innerHeight &&
       (antes.top < innerHeight / 2 || lista.contains(document.activeElement))) {
     // Redondear los dos bordes evita que WebKit acumule un píxel en cada reconexión.

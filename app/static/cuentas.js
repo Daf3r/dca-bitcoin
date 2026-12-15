@@ -11,7 +11,7 @@ const positivo=v=>Number.isFinite(v)&&v>0;
 // Los importes se guardan con ocho decimales. Al sumar se conserva la
 // fracción del centavo, incluso si el número usa notación científica.
 const unidad=100_000_000n;
-function fracciones(v){
+export function fracciones(v){
   if(!positivo(v))return 0n;
   const escalado=v*1e8;
   if(Number.isSafeInteger(escalado))return BigInt(escalado);

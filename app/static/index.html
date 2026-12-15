@@ -89,6 +89,7 @@
 <link rel="modulepreload" href="/pintar.js">
 <link rel="modulepreload" href="/equipo.js">
 <link rel="modulepreload" href="/mercado.js">
+<link rel="modulepreload" href="/balanza.js">
 <link rel="modulepreload" href="/lista.js">
 <link rel="modulepreload" href="/hoja.js">
 <link rel="modulepreload" href="/reportes.js">
@@ -792,6 +793,33 @@
     <div class="spd-pie">
       <span id="spd-inicio"></span>
       <button id="spd-hoy" type="button"></button>
+    </div>
+  </section>
+
+  <section class="mv" id="mercado-valle" aria-labelledby="mv-titulo" hidden data-p="graficos">
+    <h2 id="mv-titulo">El mercado del valle</h2>
+    <div class="mv-arte" id="mv-arte" aria-hidden="true"></div>
+    <div class="mv-cuenta">
+      <div class="mv-monto" role="group" aria-label="Presupuesto de comparación">
+        <button type="button" id="mv-menos" aria-label="Bajar presupuesto"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg></button>
+        <strong>Por cada <span id="mv-usd"></span></strong>
+        <button type="button" id="mv-mas" aria-label="Subir presupuesto"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></button>
+      </div>
+      <div class="mv-mes">
+        <select id="mv-a" aria-label="Mes de referencia"></select>
+        <strong id="mv-sats-a"></strong>
+        <div class="mv-regla" aria-hidden="true"><i id="mv-barra-a"></i></div>
+      </div>
+      <div class="mv-mes" id="mv-segundo">
+        <select id="mv-b" aria-label="Mes a comparar"></select>
+        <strong id="mv-sats-b"></strong>
+        <div class="mv-regla" aria-hidden="true"><i id="mv-barra-b"></i></div>
+      </div>
+      <div class="mv-pie">
+        <strong id="mv-diferencia"></strong>
+        <p id="mv-leyenda"></p>
+      </div>
+      <p class="sr" role="status" id="mv-anuncio"></p>
     </div>
   </section>
 
