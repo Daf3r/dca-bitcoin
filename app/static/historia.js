@@ -1006,7 +1006,14 @@ export function pintarMedallasResumen() {
 // abriste (`libro.historia.abiertas`, con try/catch). Por defecto, todas plegadas: la pestaña abre con el dibujo de hoy.
 const CLAVE_ABIERTAS = 'libro.historia.abiertas';
 const abiertas = new Set((() => { try { return (localStorage.getItem(CLAVE_ABIERTAS) ?? '').split(',').filter(Boolean); } catch { return []; } })());
-const cuenta = (sec, txt) => { const el = $(`dh-n-${sec}`); if (el) el.textContent = txt; };
+function cuenta(sec, txt) {
+  const el = $(`dh-n-${sec}`);
+  if (!el) return;
+  const n = txt.match(/^\d+/)?.[0];
+  // El lector de pantalla conserva la unidad completa de cada contador.
+  if (n) el.replaceChildren(n, nodo('span','sr',txt.slice(n.length)));
+  else el.textContent = txt;
+}
 for (const d of document.querySelectorAll('#dh-v-linea details.dh-sec')) {
   d.open = abiertas.has(d.dataset.sec);
   d.addEventListener('toggle', () => {
@@ -1605,7 +1612,64 @@ function filtrarMomentos() {
 }
 filtroMomentos.addEventListener('change', filtrarMomentos);
 
+// La tarjeta se dibuja al acercarse a Línea. Los módulos de las postales
+// no participan en el arranque del saldo ni en el modo TV.
+const portadaLinea=$('dh-memoria');
+const plantillaRecuerdos=document.createElement('template');
+plantillaRecuerdos.content.append(...portadaLinea.childNodes);
+let pendienteLinea=null;
+function mostrarEnLinea(ficha,boton) {
+  if(ficha.id!=null) { abrirComprobante('c'+ficha.id,boton); return; }
+  if(ficha.carta!=null) { abrirCarta(ficha.carta); return; }
+  const fila=$('dh-linea').querySelectorAll(':scope > .h-ev')[ficha.posicion];
+  if(!fila)return;
+  if(fila.hidden) { filtroMomentos.value=''; filtrarMomentos(); }
+  $('dh-sec-linea').open=true;
+  fila.tabIndex=-1;
+  fila.focus({preventScroll:true});
+  fila.scrollIntoView({block:'center',behavior:reducido()?'instant':'smooth'});
+}
+async function dibujarRecuerdos(){
+  const trabajo=pendienteLinea;
+  if(!trabajo||trabajo.enCurso||!portadaLinea.hasAttribute('data-visible'))return;
+  trabajo.enCurso=true;
+  const cargar=nombre=>{
+    const url=new URL('./'+nombre+'.js',import.meta.url);
+    url.search=new URL(import.meta.url).search;
+    return import(url.href);
+  };
+  try {
+    const [{recuerdos,presentar},{postalRecuerdo}]=await Promise.all([cargar('recuerdos'),cargar('arte-recuerdos')]);
+    if(trabajo!==pendienteLinea)return;
+    const lista=recuerdos(R.items,trabajo.eventos);
+    if(lista.length)presentar(portadaLinea,lista,postalRecuerdo,mostrarEnLinea);
+    else portadaLinea.hidden=true;
+  } catch (error) {
+    // La línea completa sigue disponible aunque falle la descarga del dibujo.
+    if(trabajo!==pendienteLinea)return;
+    portadaLinea.hidden=true;
+    console.warn('Recuerdos sin ilustrar.',error.name);
+  }
+  pendienteLinea=null;
+  portadaLinea.removeAttribute('aria-busy');
+}
+new IntersectionObserver(entradas=>{
+  portadaLinea.toggleAttribute('data-visible',entradas.at(-1).isIntersecting);
+  dibujarRecuerdos();
+}).observe(portadaLinea);
+
+function colocarRecuerdos(eventos) {
+  // La plantilla inicial nunca contiene datos. Al cambiar de libro se
+  // retiran tanto el dibujo anterior como sus eventos y controles.
+  portadaLinea.replaceChildren(plantillaRecuerdos.content.cloneNode(true));
+  portadaLinea.hidden=!eventos.length;
+  pendienteLinea=eventos.length?{eventos}:null;
+  portadaLinea.setAttribute('aria-busy',String(!!pendienteLinea));
+  dibujarRecuerdos();
+}
+
 function prepararMomentos(eventos) {
+  colocarRecuerdos(eventos);
   if (recuerdo.open) recuerdo.close();
   const anterior = filtroMomentos.value;
   const tipos = new Set(eventos.map((e) => e.clase));

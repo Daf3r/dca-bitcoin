@@ -198,3 +198,18 @@ Se aisló el cambio de las huellas frente a `3f6cc8d`, antes de corregir el cier
 | Local | 8 | 268 → 200,5 | 1687 → 1643,5 |
 
 Bajó el bloqueo mediano en ambos casos. El tiempo hasta la entrada de las tarjetas varió en sentidos distintos. En diez recorridos por versión en cuatro tamaños móviles, la mediana del percentil 95 de los intervalos entre cuadros fue de 33 y 33,5 ms. Queda por medir en el iPhone instalado según la [guía de aparatos](pruebas-aparatos.md).
+
+### Prueba de carga compartida
+
+En doce aperturas por versión con HTTP/2, 65 ms de latencia y 260 kB/s, se ensayó posponer la precarga de módulos. La montaña apareció antes (mediana de 5195 a 3790 ms) y la plaza también (5428 a 3905 ms). El saldo pasó de 1080 a 1087,5 ms y la navegación de 4996 a 5076 ms. Al concentrar más trabajo, el bloqueo subió de 143 a 228 ms. Se conservó la estrategia de carga actual. Medidas de laboratorio en Linux con datos ficticios.
+
+## 367 · Recuerdos del valle
+
+Línea abre el último acontecimiento del libro. El renglón «Hoy» permanece en la cronología completa. Las postales cuentan las primeras compras, los campamentos, los tramos del camino, la constancia, las compras extra, los aniversarios del bosque y las cartas abiertas. Los osos, la cordillera y la luz se dibujan en SVG. Los gestos, el viento y la lluvia se animan por separado mientras la tarjeta está en pantalla y la configuración permite movimiento.
+
+- Al deslizar la postal, tocar las flechas o mover el selector cambia el recuerdo. Los iconos señalan hasta ocho posiciones del recorrido. El selector permite llegar a todas las demás.
+- El comprobante lleva a la compra que cruzó la meta, incluso si se anotaron dos ese día. Si se lee una carta se abre el lector habitual. En las fechas sin una compra concreta se abre el renglón correspondiente de la cronología.
+- Las cartas cerradas quedan fuera. El módulo de escenas recibe solo el motivo del dibujo. El contenido de las cartas, las notas y los nombres quedan fuera de los SVG.
+- El dibujo se descarga al entrar en pantalla. Si la descarga falla, las medallas, los sellos, el pasaporte y la cronología siguen disponibles.
+
+`node tests/dieciseis_recuerdos.mjs` cubre compra doble, venta, aniversario, lector, carga diferida, fallo de red, teclado, arrastre, regreso del comprobante y movimiento reducido. `node tests/cuarta_galeria.mjs` comprueba accesibilidad y anchura con un historial de mil movimientos.
