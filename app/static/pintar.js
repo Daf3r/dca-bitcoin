@@ -1,3 +1,4 @@
+import { dejarPintar } from './movimiento.js';
 import { pintarToca } from './cadencia.js';
 import { pintarTitulo } from './privacidad.js';
 export { tituloConSaldo, fijarTituloConSaldo, pintarTitulo } from './privacidad.js';
@@ -35,19 +36,6 @@ import { pintarBalance } from './balance-mes.js';
 import { pintarCaida, pintarComienzo, pintarEquilibrio, pintarReportes, pintarUbicacion } from './reportes.js';
 
 // ---------------------------------------------------------------- pintar
-// En la primera carga, dejar que el navegador presente el saldo antes
-// de dibujar el paisaje y las tarjetas. El límite también cubre una
-// pestaña que se oculta antes de llegar al próximo fotograma.
-function dejarPintar() {
-  return new Promise((fin) => {
-    const cuadro = requestAnimationFrame(() => {
-      clearTimeout(limite);
-      setTimeout(fin, 0);
-    });
-    const limite = setTimeout(() => { cancelAnimationFrame(cuadro); fin(); }, 100);
-  });
-}
-
 let abriendo = false, revisionEntrada = 0;
 export async function pintarEntrada() {
   abriendo = true;

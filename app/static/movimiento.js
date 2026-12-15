@@ -18,6 +18,18 @@ export function conTransicion(fn) {
   cambio.ready.catch(error => { if (error.name !== 'AbortError') throw error; });
 }
 
+// Dejar al navegador un fotograma antes de continuar. Si la pestaña
+// pasa a segundo plano, el temporizador evita que se quede esperando.
+export function dejarPintar() {
+  return new Promise((fin) => {
+    const cuadro = requestAnimationFrame(() => {
+      clearTimeout(limite);
+      setTimeout(fin, 0);
+    });
+    const limite = setTimeout(() => { cancelAnimationFrame(cuadro); fin(); }, 100);
+  });
+}
+
 // Viajar al mismo paisaje desde el libro o desde una invitación. El módulo
 // diferido y la hoja no conocen la URL de la página ni sus datos.
 let cargaLente;

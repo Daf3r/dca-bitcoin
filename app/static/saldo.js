@@ -7,7 +7,7 @@ import { dual, miniLinea } from './cifras.js';
 import { pintarToca } from './cadencia.js';
 import { pintarOdometro } from './odometro.js';
 import { $, R, S, esAdmin, precioVigente, adelantarResumen, quienAnota, vozLibro, rutaCercana } from './estado.js';
-import { modoCalle, tallerCalle } from './movimiento.js';
+import { dejarPintar, modoCalle, tallerCalle } from './movimiento.js';
 import { primerasLecturas } from './apertura.js';
 
 /**
@@ -367,7 +367,12 @@ function abrirLibro(plantilla) {
     plantilla.remove();
     const lista = new Promise((fin) => {
       estilos.addEventListener('load', () => {
-        estilos.removeAttribute('media');
+        // Al cambiar el atributo media del enlace, WebKit puede volver a
+        // descargar la hoja y dejar un instante el libro sin estilos.
+        // Activar directamente las reglas que ya llegaron.
+        const medios = estilos.sheet?.media;
+        if (medios) medios.mediaText = 'all';
+        else estilos.removeAttribute('media');
         $('estilos-inicio')?.remove(); // la hoja completa contiene la apertura
         fin();
       }, { once: true });
@@ -379,6 +384,9 @@ function abrirLibro(plantilla) {
     estilos.media = 'not all';
     estilos.fetchPriority = 'high';
     document.head.append(estilos);
+    // La hoja grande ya está en camino. Dejar que se vea la cifra
+    // antes de pedir los módulos del paisaje y del resto del libro.
+    if (saldoMarcado && !document.hidden) await dejarPintar();
     const enlaces = [...contenido.querySelectorAll('link[rel="modulepreload"]')];
     for (let i = 0; i < enlaces.length; i += 20) {
       if (i) {
