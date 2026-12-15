@@ -255,6 +255,14 @@ export function colocarTarjetas() {
     return true;
   };
   // La fiesta va primero (es lo que importa en ese momento; el reloj y el sismógrafo se apartan) y, si no cabe entera, en su versión compacta.
+  // En vertical la vía cabe dentro de la estación y comparte el cielo
+  // con el apunte. Al recibir una compra, el aviso conserva la prioridad.
+  const vertical = W < 900 && H >= W;
+  // Cuando solo hay un hueco, cada quinto turno de la estación
+  // conserva veinte segundos para consultar el último movimiento.
+  const turnoApunte = (vueltaRed - inicioRed) % 5 === 4;
+  const estacionPrimero = vertical && !fiesta && !turnoApunte;
+  if (estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical);
   for (const id of fiesta ? ['tv-fiesta', 'tv-reloj', 'tv-sismo'] : ['tv-ultimo', 'tv-reloj', 'tv-sismo']) {
     if (colocar(id) || id !== 'tv-fiesta') continue;
     // En un hueco muy estrecho el texto exacto se conserva sin el dibujo.
@@ -268,7 +276,7 @@ export function colocarTarjetas() {
       colocar(id);
     }
   }
-  colocarRed(g, base, duros, puestas, suaves);
+  if (!estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical);
   moverTarjetas(puestas, base, duros);
 }
 
@@ -324,11 +332,12 @@ function probarMontana(host, base) {
     return false;
   };
 }
-function colocarRed(g, base, duros, puestas, suaves) {
+function colocarRed(g, base, duros, puestas, suaves, vertical) {
   const host = $('montana'), el = $('tv-red'), cajaEl = (s) => { const e = host.querySelector(s); return e ? cajaDe(e, base) : null; };
   // (Campamento 68) El pueblo, sin sus piscuchas: la caja de `.v-pueblo` llega hasta la piscucha más alta (media pantalla) y, con ellas
   // en el cielo, la altura no encontraba sitio nunca. El techo del pueblo es la cruz de la torre (tres campanas sobre la campana); las
   // piscuchas se esquivan una a una.
+  if (vertical) caminoTV(host, null, true);
   const todo = cajaEl('.v-pueblo'), torre = cajaEl('.v-ig-campana'), lago = cajaEl('.lago'), otras = [...puestas.values()];
   const techo = todo && torre ? Math.max(todo.y, torre.y - 3 * torre.h) : todo?.y;
   const pueblo = todo ? { x: todo.x, y: techo, w: todo.w, h: todo.y + todo.h - techo } : null;
@@ -342,6 +351,10 @@ function colocarRed(g, base, duros, puestas, suaves) {
   if (el.hidden || !pueblo) { el.dataset.sitio = '0'; } else {
     const caja = { w: el.offsetWidth, h: el.offsetHeight };
     const lista = [];
+    if (vertical) {
+      const y = Math.ceil(g.saldoB + 10);
+      for (const x of [g.borde, 8]) lista.push({ x, y });
+    }
     if (apunte) {
       const y = Math.ceil(apunte.y + apunte.h + separacion + 1);
       for (let x = apunte.x; x >= 4; x -= 8) lista.push({ x, y });
@@ -381,7 +394,7 @@ function colocarRed(g, base, duros, puestas, suaves) {
     let s, mejor = Infinity;
     for (const c of lista) {
       const r = { ...c, ...caja };
-      if (!libre(r, MARGEN_RED) || sobreMontana(r)) continue;
+      if (!libre(r, vertical ? 10 : MARGEN_RED) || sobreMontana(r)) continue;
       // Preferir una piscucha en segundo plano a cubrir el tren o el astro.
       const cruces = (tren && chocan(r, tren, 8) ? 4 : 0)
         + (suaves.some(o => chocan(r, o, 5)) ? 2 : 0) + (toca(r) ? 1 : 0);
@@ -395,6 +408,7 @@ function colocarRed(g, base, duros, puestas, suaves) {
       evitar.push(estacion);
     }
   }
+  if (vertical) return;
   // El camino de los bloques: por la franja de suelo de abajo, de la salida del pueblo hacia el lago («ahora» es el extremo del pueblo);
   // su rótulo, sobre el extremo del lago, solo si cabe.
   const t = Math.round(26 * Math.min(1.8, Math.max(0.6, Math.min(g.W / 1920, g.H / 1080))));
@@ -860,7 +874,7 @@ function derivar(ahoraMs) {
 
 // ------------------------------------------------------------------------- el pulso de la tele (cada 5 s, solo en la tele)
 let pulso = 0;
-let vueltaRed = 0;
+let vueltaRed = 0, inicioRed = 0;
 /** Mira la hora y decide qué enseña la tele (escena, marco o reposo). `ahoraMs` se puede pasar para probar. */
 export function latir(ahoraMs = Date.now()) {
   if (!enTV() || document.visibilityState !== 'visible') return;
@@ -917,7 +931,10 @@ function vestirEstacion() {
 /** Lo que corre solo mientras se ve la tele: el pulso del reloj, la pantalla despierta y la primera colocación. */
 function arrancar() {
   vestirEstacion();
-  if (!pulso) pulso = setInterval(latir, 5000);
+  if (!pulso) {
+    inicioRed = Math.floor(Date.now() / 20_000);
+    pulso = setInterval(latir, 5000);
+  }
   vigilar(true);
   latir();
   mantenerDespierta();

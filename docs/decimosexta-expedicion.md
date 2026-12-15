@@ -129,3 +129,11 @@ Los tres dibujos comparten la misma lámina que el tren. Se descarga al entrar e
 
 - `tests/dieciseis_correo.mjs` prueba entrega tardía, tres tipos, cifras, giro, salida y reducción de efectos a seis tamaños entre 320 × 568 y 1920 × 1080.
 - La prueba de accesibilidad activa la celebración por la misma función que una nueva compra y espera a que sea visible. Los ocho estados de esta sección pasaron en claro y oscuro.
+
+## 364 · El tren en vertical
+
+Hasta 899 px en vertical, la vía cabe en el letrero del último bloque. Ambas vistas usan las mismas horas, las mismas marcas y la misma locomotora. Si llegan más de quince bloques en una hora se conserva el total y se limita el número de vehículos. Si el nodo deja de dar datos vigentes se retiran ambos recorridos.
+
+El andén se mide antes de buscar el espacio libre. Cuando solo cabe una tarjeta, el último movimiento recibe uno de cada cinco turnos de veinte segundos. Una celebración siempre tiene prioridad. En una pantalla baja se muestra el número de bloques de la última hora bajo la vía. Con más altura también aparecen las fechas de la red.
+
+`tests/dieciseis_anden.mjs` recorre ocho tamaños verticales, de 320 × 568 a 768 × 1024, y gira a 1280 × 720. Comprueba el camino y sus rótulos, el turno del movimiento, diecinueve llegadas simultáneas, una hora sin bloques, la desconexión y el regreso a una sola vía. Verificado en Chromium y WebKit de Linux.

@@ -6690,7 +6690,7 @@ html[data-tv][data-toque] .montana svg.v-capa-amb { animation-play-state: paused
 
 /* 357 · La altura se lee encima del pueblo. El tamaño del letrero no
    cambia al alternar el ajuste, el millón y el halving. */
-.tv-red { display: none; }
+.tv-red, .tvb-via, .tvb-cuenta { display: none; }
 html[data-tv] .tv-red:not([hidden]) {
   display: grid; grid-template-columns: 31% 1fr; column-gap: 0.64rem; align-items: center;
   padding: 0.5rem var(--tv-pad) 0.45rem; width: min(var(--tv-ancho), calc(100vw - 36px));
@@ -6749,17 +6749,48 @@ html[data-tv]:not([data-tv-grabados]) :is(.tv-pie, .tv-red:not([hidden])) { grid
   .tvu-ico { display: block; width: 1.5em; height: 1.5em; }
   .tvu-k { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-@media (max-width: 540px) and (orientation: portrait) {
-  html[data-tv] .tv-pie { width: min(64vw, 245px); }
-  html[data-tv] .tv-red:not([hidden]) { grid-template-columns: auto; padding: .3rem .48rem; width: min(36vw, 154px); }
-  .tvb-reloj { display: none; }
-  .tvb-k { font-size: .56rem; }
-  .tvb-v { font-size: 1.35rem; }
-  .tvb-f, .tvb-t { font-size: .67rem; }
+@media (max-width: 899px) and (orientation: portrait) {
+  html[data-tv] .tv-pie { width: clamp(132px, 44vw, 248px); font-size: 14px; padding: 7px 9px; }
+  .tvu-k { font-size: 11px; letter-spacing: .055em; }
+  .tvu-v { text-wrap: balance; }
+  /* El andén se apoya en el cielo libre, a la izquierda de la cumbre. */
+  html[data-tv] .tv-red:not([hidden]) {
+    grid-template-columns: 30% minmax(0,1fr); width: clamp(154px, 44vw, 248px);
+    padding: 5px 7px; border-radius: 16px; column-gap: 6px;
+  }
+  .tvb-k { font-size: clamp(10px, 2.8vw, 11px); line-height: 1.15; letter-spacing: .045em; }
+  .tvb-v { font-size: 24px; }
+  .tvb-t, .tvb-f { font-size: 12px; }
+  .tvb-f { align-self: center; margin: 0; padding: 0; border: 0; min-height: 2.3em; display: grid; align-items: center; }
+  .tvb-f:empty { display: none; }
+  html[data-tv] .saldo-d > .sd-v { flex: none; }
+  html[data-tv] .saldo-d { font-size: clamp(15px, 4.5vw, 19px); }
+  .tvb-via:not([hidden]) { display: block; grid-column: 1 / -1; width: 100%; height: auto; }
+  .tvb-via .tc-regla { fill: #3b8688; stroke-width: 1px; }
+  .tvb-via .tc-marcas { stroke-width: 1px; }
   html[data-tv] .tv-reloj { padding: .35rem; }
   .tvr-t b { font-size: .85rem; }
   .tvr-t small { font-size: .55rem; }
   .tvr-f { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (min-width: 541px) and (max-width: 899px) and (orientation: portrait) {
+  .tvb-k { font-size: 13px; }
+  .tvb-v { font-size: 31px; }
+  .tvb-t, .tvb-f { font-size: 15px; }
+}
+@media (max-width: 899px) and (orientation: portrait) and (max-height: 775px) {
+  html[data-tv] .tv-pie { width: clamp(135px, 41vw, 162px); padding: 6px; font-size: 13px; line-height: 1.12; }
+  .tvu-k { font-size: 10px; line-height: 1.12; letter-spacing: normal; }
+  html[data-tv] .saldo-d { line-height: 1.24; }
+  html[data-tv] .sd-gan .mini { display: none; }
+  html[data-tv] .tv-red:not([hidden]) { padding: 2px 5px; width: clamp(135px, 41vw, 162px); column-gap: 4px; border-radius: 12px; }
+  .tvb-k { font-size: 10px; letter-spacing: .04em; }
+  .tvb-v { font-size: 20px; }
+  .tvb-t, .tvb-f { font-size: 11px; }
+  .tvb-via:not([hidden]) { height: 16px; }
+  .tvb-via:not([hidden]) + .tvb-cuenta {
+    display: block; grid-column: 1 / -1; text-align: center; color: var(--tv-papel); font: 550 11px/1.1 var(--sans);
+  }
 }
 @media (max-height: 539px) and (orientation: landscape) {
   html[data-tv] .tv-red:not([hidden]) { width: 200px; padding: 6px 9px; column-gap: 8px; }
@@ -6767,7 +6798,7 @@ html[data-tv]:not([data-tv-grabados]) :is(.tv-pie, .tv-red:not([hidden])) { grid
   .tvb-t, .tvb-f { font-size: 12px; line-height: 1.16; }
   .tvb-v { font-size: 24px; }
 }
-@media (max-height: 539px), (max-width: 540px) {
+@media (max-height: 539px), (max-width: 899px) and (orientation: portrait) and (max-height: 775px) {
   .tvb-f:not(:empty) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 .montana svg.tv-camino { position: absolute; pointer-events: none; overflow: visible; }
