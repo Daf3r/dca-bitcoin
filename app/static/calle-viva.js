@@ -145,6 +145,7 @@ export function coreografia(calle,programa) {
   return {actores,calle,programa,puesto,portal,destino,fijos};
 }
 
+const pasoDelante=calle=>calle.fondo>=17.8*calle.u;
 export const compas=(p,t)=>(t*(p.motivo==='ronda'?.57:p.mojado?1.22:1)+3.55)%62;
 export function instante({actores,programa,calle,fijos},segundos,t=compas(programa,segundos)) {
   const resultado=[];
@@ -162,22 +163,31 @@ export function instante({actores,programa,calle,fijos},segundos,t=compas(progra
     const abrazo=programa.relato==='abrazo'&&rol<2&&t>7&&t<11?Math.sin((t-7)*Math.PI/4)**2:0;
     const x=x0+(x1-x0)*f+abrazo*(rol===0?1:-1)*1.45*calle.u;
     let y=y0+(y1-y0)*f;
-    if(tipo!=='gato'&&fijos.length){
-      // Al pasar delante de alguien baja un escalón hacia la cámara.
-      // Un arco continuo, sin mover al vecino de su lugar.
-      let borde=y;
-      for(const v of fijos){
-        const d=Math.abs(v.x-x)/calle.u;
-        if(d<6)borde=Math.max(borde,v.y+4.3*calle.u-d*d*.23*calle.u);
+    if(pasoDelante(calle)){
+      // Los vecinos saludan desde la acera (0–5). El recado cruza por
+      // los adoquines centrales (12–13) y el gato usa la orilla baja.
+      // La profundidad se decide al componer la plaza, sin esquivar a
+      // cada vecino en cada cuadro ni dar saltos al pasar por la pila.
+      y=calle.yg+(tipo==='gato'?16.92:11.94)*calle.u+(y-calle.yg)*(tipo==='gato'?.061:.22);
+    }else{
+      // En una plaza sin espacio delante, pasar por detrás del agua.
+      if(tipo!=='gato'&&fijos.length){
+        // Al pasar delante de alguien baja un escalón hacia la cámara.
+        // Un arco continuo, sin mover al vecino de su lugar.
+        let borde=y;
+        for(const v of fijos){
+          const d=Math.abs(v.x-x)/calle.u;
+          if(d<6)borde=Math.max(borde,v.y+4.3*calle.u-d*d*.23*calle.u);
+        }
+        const max=calle.yg+calle.u*(programa.piezas>=8||programa.motivo==='tamales'?5.9:8.15);
+        y=Math.min(calle.H-calle.u,max,borde);
       }
-      const max=calle.yg+calle.u*(programa.piezas>=8||programa.motivo==='tamales'?5.9:8.15);
-      y=Math.min(calle.H-calle.u,max,borde);
-    }
-    if(calle.fuente){
-      const [cx,,z]=calle.fuente;
-      const paso=cap((Math.abs(x-cx)/z-3.45)/5,0,1);
-      const atras=calle.yg+.76*z;
-      y=Math.min(y,atras+paso*paso*(3-2*paso)*6*calle.u);
+      if(calle.fuente){
+        const [cx,,z]=calle.fuente;
+        const paso=cap((Math.abs(x-cx)/z-3.45)/5,0,1);
+        const atras=calle.yg+.76*z;
+        y=Math.min(y,atras+paso*paso*(3-2*paso)*6*calle.u);
+      }
     }
     resultado.push({tipo,rol,k:k*.9,lado,marcha,gesto,luz,fase,abrazo,intercambio:t>=7&&t<=11?(t-7)/4:-1,x,y});
   }
@@ -343,7 +353,7 @@ export function montarCalle(host,calle,previa) {
     const agua=pesca&&lago;
     y=agua?Math.max(0,Math.floor(Math.min(tejado,lago.cy-22*u))):tejado;
     w=agua?Math.min(W-x,Math.max(frente,Math.ceil(lago.cx+lago.rx-x))):frente;
-    h=Math.min(H-y,Math.ceil(Math.max(yg+16.5*u,agua?lago.cy+lago.ry+8*u:0)-y));
+    h=Math.min(H-y,Math.ceil(Math.max(yg+Math.max(16.5*u,calle.fondo??0),agua?lago.cy+lago.ry+8*u:0)-y));
     const escala=Math.min(devicePixelRatio||1,3,Math.sqrt(369000/(w*h)));
     const ancho=Math.ceil(w*escala),alto=Math.ceil(h*escala);
     if(l.width!==ancho)l.width=ancho;
@@ -465,7 +475,9 @@ export function montarCalle(host,calle,previa) {
   function barrio(tramo){
     relato.fondo(ctx,tiempo,tramo,destello);
     const vecinos=instante(obra,tiempo,tramo);
-    if(calle.fuente) {
+    const delante=pasoDelante(calle);
+    if(calle.fuente&&delante)aguaDeLaPila(ctx,calle.fuente,reloj.ahora,obra.programa);
+    if(calle.fuente&&!delante) {
       const [cx,cy,k]=calle.fuente;
       ctx.save();
       ctx.beginPath();
@@ -482,7 +494,7 @@ export function montarCalle(host,calle,previa) {
       acento(ctx,vecino,u*vecino.k,tiempo);
     }
     entrega(ctx,vecinos,obra);
-    if(calle.fuente){
+    if(calle.fuente&&!delante){
       ctx.restore();
       aguaDeLaPila(ctx,calle.fuente,reloj.ahora,obra.programa);
     }

@@ -27,10 +27,13 @@ const punto = ([x, y]) => `M${P([x, y])}h0.01`;
 const COLORES = ['cal', 'anil', 'ocre', 'rosa', 'menta'];
 const CASAS = [[15, 8, 9, 5.4, 1, true], [12, 7.4, 8, 5, 2, false], [16, 8.4, 9, 5.6, 0, true], [12.5, 7.6, 8, 5, 3, false], [14, 8, 9, 5.4, 4, true], [12, 7, 8, 4.8, 0, false], [13, 7.6, 8.5, 5, 2, true]];
 const ALTO_IGLESIA = 40; // del suelo a la punta de la cruz (unidades)
-// El pueblo ocupa tres cuartos del llano. Incluso a escala mínima
-// la cruz necesita dejar el camino libre sobre la primera casa.
-const TORRE_MIN = .72;
-export const altoAtrio = u => (ALTO_IGLESIA * u * TORRE_MIN + 8) / .75;
+// Reserva desde la cruz hasta la última fila de adoquines. Si se
+// olvida el patio, la iglesia salta al lugar que ocupa la escuela.
+const TORRE_MIN = .72, PATIO = 20.4;
+export const altoAtrio = (u, patio = false) => {
+  const torre = ALTO_IGLESIA * TORRE_MIN * u + 8;
+  return patio ? torre + PATIO * u : torre / .75;
+};
 // (Pulido del pueblo) La terraza de la fila de atrás, sobre la calle: lo más alto de una casa del frente (la cumbrera de la más alta,
 // 8.4 + 5.6 + 1.1) menos 1.3, así su tejado tapa a lo sumo el pie de la fachada de atrás.
 export const TERRAZA = 13.8;
@@ -126,7 +129,7 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   // (Campamento 50) En escritorio el sitio del kiosko cede antes que una casa: se prueba con 13, 11.5 y 10 unidades y se queda el más
   // ancho que conserva todas las casas del frente (en la pantalla grande, con el pueblo a ×1.35, el de 13 se llevaba la segunda).
   if (kiosko == null && forma === 'esc') {
-    const ops = [13, 11.5, 10].map((kk) => sitiosPueblo({ W, H, forma, by, bx, pts, lago, techo, sol, ancho, escala, alza, kiosko: kk }));
+    const ops = [13, 11.5, 10].map((kk) => sitiosPueblo({ W, H, forma, by, bx, pts, lago, techo, sol, ancho, escala, alza, patio, kiosko: kk }));
     const casas = (o) => o.piezas.filter((q) => q.tipo === 'casa').length, mas = Math.max(...ops.map(casas));
     return ops.find((o) => casas(o) === mas);
   }
@@ -135,10 +138,11 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   const k = esc ? escala : 1, u = (tel ? Math.max(1.4, Math.min(2.4, W / 168)) : forma === 'tab' ? 2.5 : esc ? Math.max(2.4, Math.min(3.6, H / 225)) : 1.3) * k;
   // La calle: en el teléfono y la tablet, a media franja del valle (delante va el primer plano); en escritorio, en el valle de la izquierda.
   // (Campamento 50, idea 207) `alza`: con el velo fino (por pestañas, sin franja de valle) la calle sube para quedar entera por encima de él.
-  // La última fila se adelanta para dar clase. Reservar además el
-  // borde de los botones en los teléfonos con menos sitio vertical.
-  const pie = patio && tel && H <= 665 ? 29 : alza ? 22 : 14;
-  const yg = esc ? H * 0.925 : acostado ? H - (alza ? 21 : 12) : Math.min(H - pie, by + (H - by) * 0.75);
+  // En Resumen, los recados y el gato tienen sitio delante de los vecinos.
+  // Se reserva también el borde de los botones en los teléfonos cortos.
+  const pie = alza ? 22 : 14;
+  const fondo = esc ? H * 0.925 : acostado ? H - (alza ? 21 : 12) : Math.min(H - pie, by + (H - by) * 0.75);
+  const yg = patio ? Math.min(fondo, H - PATIO*u) : fondo;
   // (50) En escritorio el pueblo gana hacia la izquierda el ancho del kiosko (antes empezaba a 30 px o más del borde; ahora, a 14).
   const x0 = esc ? Math.max(14, bx - (ancho ?? Math.min(560 * k + (kiosko ?? anchoKiosko(forma)) * u, bx - 14))) : 4;
   const xMax = esc ? bx - 26 : acostado ? Math.min(bx - 18, W * 0.5) : lago ? Math.min(W - 4, lago.cx - lago.rx * 0.95) : W - 4;
@@ -240,7 +244,7 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   const paso = Math.min(ultimo / 5, Math.max(3.16, (ultimo - 4) / 5));
   const ninos = plaza ? [0, 1, 2, 3, 4, 5].map((j) => [plaza.xr + (ultimo - (5-j) * paso) * u, yg + (2.6 + (j % 2) * 1.2) * u]) : [];
   // Los vecinos (osos, campamento 35) y los animales: en la calle, delante de las casas y en la plaza (`lugaresPueblo`).
-  const fondoCalle = Math.min(15.6*u, (H-yg)*.91);
+  const fondoCalle = Math.min((patio?18.3:15.6)*u, (H-yg)*.91);
   return { u, u0: u / k, yg, fondoCalle, x0, xFin, xMaxArbol: xMax - 6 * u, piezas, atras, plaza, iglesia, maqui, sol, forma, ninos, xTope: esc ? xMax : Infinity, caja: [x0 - 4, Math.min(yg - ALTO_IGLESIA * u, yAtras - 12 * u), xFin + 4, yg + 4 * u] };
 }
 

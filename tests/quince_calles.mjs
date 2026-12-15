@@ -1,8 +1,8 @@
 // Las trayectorias se prueban con las proporciones que usa el paisaje.
 // Un fotograma de muestra no descubre los cruces fugaces al volver a casa.
 import assert from 'node:assert/strict';
-import {reparto,cajaVecino} from '../app/static/arte-vecinos.js';
-import {sitiosPueblo,lugaresPueblo} from '../app/static/arte-pueblo.js';
+import {reparto,cajaVecino,COSAS} from '../app/static/arte-vecinos.js';
+import {sitiosPueblo,lugaresPueblo,altoAtrio} from '../app/static/arte-pueblo.js';
 import {programaCalle,coreografia,instante} from '../app/static/calle-viva.js';
 
 const encuadres=[
@@ -10,6 +10,15 @@ const encuadres=[
   ['tab',768,826,670,88],['acostado',844,378,283,350],['esc',1360,768,697,412],
   ['esc',1920,940,810,560],['esc',2560,1290,1000,610],
 ];
+// Una calle más honda no puede desplazar la iglesia a la parcela del aula.
+for(const W of [320,360,375,390,430]){
+  const u=Math.min(2.4,W/168),H=490,by=H-altoAtrio(u,true),bx=W*.14;
+  const s=sitiosPueblo({W,H,forma:'tel',by,bx,pts:[[bx,by],[.73*W,by-35]],techo:190,
+    sol:1,alza:true,patio:true,lago:{cx:.82*W,rx:.16*W}});
+  const l=lugaresPueblo(s);
+  assert.equal(s.iglesia?.x,4,'campanario a la izquierda a '+W);
+  assert.ok(l.umbrales.some(c=>c.aula)&&l.umbrales.some(c=>c.horno),'aula y horno a '+W);
+}
 const fiestas=Array.from({length:8},(_,i)=>['12-'+(i+16),19]);
 const fechas=[['10-12',10],['12-14',16],...fiestas,['12-24',12],['04-05',14,'lluvia'],['01-01',0],['12-24',23.95]];
 let plazas=0,pares=0;
@@ -32,9 +41,38 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1])for(const patio
       if(pelota.x1>q.x0&&pelota.x0<q.x1)assert.ok(pelota.y0>q.y1,'pelota delante del grupo');
     }
   }
-  const calle={W,H,yg:s.yg,u,centro:(l.pino.x0+l.pino.x1)/2,iglesia:l.atrio[3]?.[0],kiosko:l.kiosko,
+  const calle={W,H,yg:s.yg,u,fondo:s.fondoCalle,centro:(l.pino.x0+l.pino.x1)/2,iglesia:l.atrio[3]?.[0],kiosko:l.kiosko,
     puertas:l.umbrales.map(c=>c.puerta[0]),umbrales:l.umbrales,fuente:l.fuente,escuela:l.escuela?.lado,
     portal:l.nacimiento,limites:l.borde};
+  if(patio){
+    // Delante del mostrador pasa el reparto. El gato usa los adoquines bajos.
+    for(const [turno,md,h] of [['tarde','12-15',15],['tp-posada','12-19',19],['mananaLibre','12-15',8],['salida','03-03',12],['fresca','12-19',20]]){
+      const dia='2026-'+md;
+      const todos=reparto(l,turno,{dia,hora:h,disfraz:true});
+      const estaticos=todos.filter(v=>!COSAS.has(v.t));
+      const obra=coreografia({...calle,presentes:()=>todos},programaCalle(dia,h,'despejado',turno));
+      for(let i=0;i<620;i+=2){
+        const t=i/10;
+        const grupo=instante(obra,t,t).filter(v=>v.luz>.27);
+        for(const a of grupo){
+          const gato=a.tipo==='gato';
+          const frente=a.y+u*.63;
+          assert.ok(frente<=s.yg+s.fondoCalle,'patas en el empedrado');
+          for(const v of estaticos){
+            const k=v.k*(v.s??1);
+            const dx=Math.abs(v.x-a.x);
+            if(dx>2.14*k+3.1*a.k*u)continue;
+            const barbilla=v.y-2.75*k;
+            const frenteOso=a.y-(gato?4.2:9.48)*a.k*u;
+            if(frenteOso<barbilla)assert.fail(`${W} px · ${turno} · ${t} s · ${a.tipo} cubre a ${v.t}`);
+          }
+          if(gato)for(const v of grupo)if(v!==a&&Math.abs(v.x-a.x)<5*u){
+            assert.ok(a.y-4.2*a.k*u>=v.y,'el gato deja paso a '+v.tipo);
+          }
+        }
+      }
+    }
+  }
   for(const [md,h,clima] of fechas){
     const p=programaCalle('2026-'+md,h,clima);
     const obra=coreografia(calle,p);
@@ -61,4 +99,4 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1])for(const patio
   }
 }
 assert.ok(plazas>=18&&pares>100000);
-console.log(`328–329 · ${plazas} plazas, ${pares} pares de caras en 62 segundos por turno`);
+console.log(`328–330 · ${plazas} plazas, ${pares} pares de caras en 62 segundos por turno`);

@@ -23,7 +23,7 @@ function azar(s) {
 }
 
 /** Composición según el tamaño: en móvil la cumbre baja para dejar el cielo al saldo. */
-function composicion(W, H, techo, pie, forma, portada) {
+function composicion(W, H, techo, pie, forma, portada, patio) {
   // techo: dónde acaba el texto del saldo; la cumbre y su etiqueta quedan por debajo.
   // En móvil y tablet el botón fijo «Anotar compra» ocupa los últimos ~90 px: el sendero empieza por encima (`pie`, 104 px).
   // Cuando la escena deja libre la franja de abajo para que se asomen las pestañas (campamento 17), el botón ya no flota sobre
@@ -43,13 +43,14 @@ function composicion(W, H, techo, pie, forma, portada) {
     // salta al centro y se lleva el kiosco y la escuela por delante.
     const u = Math.min(W / 168, 2.4);
     const normal = Math.min(42 * u + 12, (H - sy) * .43);
-    const margen = portada ? Math.max(normal, Math.min(altoAtrio(u), (H - sy) * .62)) : normal;
+    const margen = portada || patio ? Math.max(normal, Math.min(altoAtrio(u, patio), (H - sy) * .62)) : normal;
     const valle = Math.max(0, margen-pie, Math.min(H * 0.19, H - pie - sy - SUBIDA_MIN.tel));
     return { sx: W * 0.62, sy, base: [W * 0.14, H - pie - valle], vueltas: 5, ancho: 0.34, campos: 3, sol: [W * 0.86, Math.max(H * 0.47, techo + W * .12 + 6)], rs: W * 0.1, valle };
   }
   if (W < 1100) {
     const sy = Math.max(H * 0.3, techo + 70);
-    const valle = Math.max(0, Math.min((H-sy)*.4,120)-pie, Math.min(H * 0.18, H - pie - sy - SUBIDA_MIN.tab));
+    const margen = patio ? Math.min((H-sy)*.55,altoAtrio(2.5)) : Math.min((H-sy)*.4,120);
+    const valle = Math.max(0, margen-pie, Math.min(H * 0.18, H - pie - sy - SUBIDA_MIN.tab));
     return { sx: W * 0.64, sy, base: [W * 0.2, H - pie - valle], vueltas: 6, ancho: 0.27, campos: 4, sol: [W * 0.87, H * 0.3], rs: W * 0.07, valle };
   }
   // Escritorio: el pico se dimensiona por la altura y se compone en un marco centrado de hasta
@@ -1012,7 +1013,7 @@ function prepararCalle(host,sit,lug,W,H,vecinos,lago) {
   escenarioCalle=null;
   if(!lug.pino||!lug.kiosko)return;
   const calle={
-    W,H,lago,yg:sit.yg,viento:vientoEnPlaza,pasaTren:()=>pasoDelTren(host),presentes:()=>vecinos.lista,u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
+    W,H,lago,yg:sit.yg,fondo:sit.fondoCalle,viento:vientoEnPlaza,pasaTren:()=>pasoDelTren(host),presentes:()=>vecinos.lista,u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
     iglesia:lug.atrio[3]?.[0],kiosko:lug.kiosko,puertas:(lug.umbrales??[]).map(c=>c.puerta[0]),
     umbrales:lug.umbrales??[],fuente:lug.fuente,escuela:lug.escuela?.lado,portal:lug.nacimiento,
     limites:lug.borde,pino:(lug.pino.x1-lug.pino.x0)/18.8,
@@ -1282,7 +1283,8 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   const escalaTexto = Number.parseFloat(estilos.getPropertyValue('--rotulo-k')) || 1;
   const textosCielo = cajasDeTexto(host); // (46) antes de escribir nada en la página
   const forma = formaValle(W, H, !!portada);
-  const c = composicion(W, H, techo, pie, forma, !!portada);
+  const patio = (tocable || ambiente) && !pelicula && host.id === 'montana';
+  const c = composicion(W, H, techo, pie, forma, !!portada, patio);
   const esc = escalaMontana(sats, c.campos);
   const rnd = azar(42);
   // Degradados de la escena (dirección «Hora dorada»): el cielo es continuo (sin franjas), la luz del astro se difumina y cada
@@ -1495,7 +1497,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // teleférico siguen a su escala de siempre (`pb.u0`).
   yield;
   const pb = sitiosPueblo({ W, H, forma: valle.forma, by, bx, pts, lago: lg, techo, sol: solV, alza: veloFino, escala: escalaPueblo,
-    patio: (tocable || ambiente) && !pelicula && host.id === 'montana' });
+    patio });
   if (pb.plaza) { const pzx = (pb.plaza.xr ?? pb.plaza.x) + 12 * pb.u; valle.camino = { ...valle.camino, ini: [pzx, pb.yg + 1.5 * pb.u], ctrl: [(pzx + bx) / 2, Math.max(by, pb.yg - 4 * pb.u)], ancho: [5 * pb.u, 3 * pb.u] }; }
   // (Pulido del paisaje bajo) En escritorio y acostado la calle del pueblo ya lleva a la salida: el camino real pasaba por debajo de ella
   // y su cerca asomaba entre las casas. Ahí no se pone (sus cajas siguen apartando los árboles de honor y el papel picado).
@@ -1810,7 +1812,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   if (tocable || pelicula || ambiente) vigilarTurno(host, infoV); // (35) los vecinos cambian de turno con la página abierta
   if (host === estado?.host || caminando?.host === host) pararCamino(); // (49) una escena nueva no hereda un vecino a medio camino
   if (infoV.conCapa) capaVecino(host, infoV, infoV.turno); // (37) el vecino que se mueve, en su capa
-  if ((tocable || ambiente) && !pelicula) prepararCalle(host,pb,lugV,W,H,infoV,lg);
+  if (patio) prepararCalle(host,pb,lugV,W,H,infoV,lg);
   if (ambiente) {
     host.querySelector('#m-etiquetas')?.replaceChildren();
     host.querySelector('#m-desc').textContent = 'Los osos en la sierra, el pueblo y el lago.';
