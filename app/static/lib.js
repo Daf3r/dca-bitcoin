@@ -314,7 +314,7 @@ export function historia(R, hoy = hoyISO(), { maxExtras = 8, libro = false, cart
   }
   const p = compras[0];
   // `libro`: para quien solo mira se habla del libro, no de «ti» (campamento 20).
-  ev.push({ fecha: p.fecha, clase: 'primera', orden: 0, titulo: libro ? 'La primera compra' : 'Tu primera compra', detalle: `${entero(p.sats)} sats${p.precio ? ` a ${usd0(p.precio)}` : ''}` });
+  ev.push({ fecha: p.fecha, clase: 'primera', compra: p.id, orden: 0, titulo: libro ? 'La primera compra' : 'Tu primera compra', detalle: `${entero(p.sats)} sats${p.precio ? ` a ${usd0(p.precio)}` : ''}` });
   // Campamentos y etapas principales, cada una en su renglón; las intermedias del tramo en curso también (son lo más reciente) y las
   // de tramos ya terminados se juntan en un renglón plegable por tramo («5 etapas intermedias, entre 1M y 2.5M sats»; campamento 21).
   const { camino: leer, ocultas } = caminoParaLeer(R.camino);
@@ -334,7 +334,7 @@ export function historia(R, hoy = hoyISO(), { maxExtras = 8, libro = false, cart
     do hasta = etapaSiguiente(hasta); while (rangoEtapa(hasta) === 'intermedia');
     ev.push({ m: pasos.at(-1).m, fecha: pasos.at(-1).fecha, clase: 'pasos', orden: 0.9, titulo: `${pasos.length} ${pasos.length === 1 ? 'etapa intermedia' : 'etapas intermedias'}`, detalle: `Entre ${nombreHito(desde)} y ${metaTxt(hasta)}`, pasos, desde, hasta });
   }
-  for (const h of HITOS_COMPRAS) if (h <= compras.length) ev.push({ fecha: compras[h - 1].fecha, clase: 'constancia', orden: 2, titulo: `${h} compras`, detalle: 'Constancia' });
+  for (const h of HITOS_COMPRAS) if (h <= compras.length) ev.push({ fecha: compras[h - 1].fecha, clase: 'constancia', compra: compras[h - 1].id, orden: 2, titulo: `${h} compras`, detalle: 'Constancia' });
   for (const m of HITOS_MESES) {
     const f = sumarMeses(p.fecha, m);
     if (f <= hoy) ev.push({ fecha: f, clase: 'constancia', orden: 3, titulo: `${nombreHitoMeses(m)} comprando`, detalle: 'Constancia' });
@@ -343,7 +343,7 @@ export function historia(R, hoy = hoyISO(), { maxExtras = 8, libro = false, cart
     ev.push({ fecha: R.mejorRachaHasta, clase: 'racha', orden: 4, titulo: `${libro ? 'La mejor racha' : 'Tu mejor racha'}: ${R.mejorRacha} ${R.paso === 2 ? 'quincenas' : 'semanas'}`, detalle: `Del ${fechaCorta(R.mejorRachaDesde)} al ${fechaCorta(R.mejorRachaHasta)}` });
   }
   const extras = compras.filter((c) => c.extra).sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
-  for (const c of extras.slice(0, maxExtras)) ev.push({ fecha: c.fecha, clase: 'extra', orden: 5, titulo: 'Compra extra en una caída', detalle: `${entero(c.sats)} sats${c.precio ? ` a ${usd0(c.precio)}` : ''}${c.nota ? ` · ${c.nota}` : ''}` });
+  for (const c of extras.slice(0, maxExtras)) ev.push({ fecha: c.fecha, clase: 'extra', compra: c.id, orden: 5, titulo: 'Compra extra en una caída', detalle: `${entero(c.sats)} sats${c.precio ? ` a ${usd0(c.precio)}` : ''}${c.nota ? ` · ${c.nota}` : ''}` });
   ev.push({ fecha: hoy, clase: 'hoy', orden: 9, titulo: 'Hoy', detalle: `${entero(R.sats)} sats${R.valor != null ? ` · valen ${usd(R.valor)}` : ''}` });
   ev.sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.orden - b.orden));
   return { eventos: ev, extrasOcultas: Math.max(0, extras.length - maxExtras), etapasAgrupadas: ocultas.length };
