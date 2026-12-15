@@ -458,7 +458,7 @@ export function pasarRecado(ctx,{x,y,k,lado,pieza,pulso,op}) {
 
 // Dibujar la ropa una vez por turno. Cada cuadro reaprovecha las
 // siluetas a la densidad efectiva de la calle, incluso en un iPhone ×3.
-export function telar(obra,escala,host) {
+export function telar(obra,escalaPlaza,host) {
   const cache=new Map();
   // Evitar que el vestuario de todos los relatos permanezca en memoria.
   // Mantener los últimos moldes dentro de 5 MB de píxeles RGBA en total.
@@ -473,7 +473,9 @@ export function telar(obra,escala,host) {
     }
     cache.set(clave,foto);
   }
-  function pintar(ctx,actor) {
+  // En el muelle la misma figura puede pedir otra densidad. La clave
+  // del molde ya incluye su tamaño, también al volver a la plaza.
+  function pintar(ctx,actor,escala=escalaPlaza) {
     const {rol,tipo,marcha,fase,gesto}=actor;
     const k=obra.calle.u*actor.k;
     if(!(k>0))return;

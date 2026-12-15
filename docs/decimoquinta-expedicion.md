@@ -1,6 +1,6 @@
 # Decimoquinta expedición · Una plaza con sitio para todos
 
-22 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
+23 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
 
 ## 1. Sitio para caminar
 
@@ -43,6 +43,7 @@
 | 347 | Recorrer la app con datos de prueba, revisar los cambios y registrar resultados y límites. |
 | 348 | Remodelar las dos filas de casas, integrar los letreros y separar el nacimiento, las puertas y los puestos. |
 | 349 | La gallina y sus pollitos junto al horno. Separar las aves del farol y conservar la visita y la mejenga. |
+| 350 | Devolver a los osos su nitidez al terminar cada lance. Conservar la pesca y un único lienzo. |
 
 **346 · La torre del río.** Se adelantó a petición del usuario. Las mismas piedras se reconocen en la galería, el taller y la sala. El agua, la cascada y el pescador mantienen su ritmo al elegir otra compra. En los accesos de los extremos aparecen las piedras correspondientes. Las vetas doradas identifican compras extra. La estrella de la galería señala la selección y la del taller indica dónde se alcanzó cada porcentaje. El taller permite tocar también una piedra anterior. Sin importes ni nombres en el dibujo.
 
@@ -91,6 +92,9 @@
 - **349.** Las aves se confundían con la base del farol. Una gallina y dos pollitos picotean en direcciones opuestas delante del poste. El perro mira la mejenga un poco más adelante para dejarles espacio. En las fiestas, el portal queda despejado y se conserva la pausa de los cohetes.
   - Las tres aves comparten un único símbolo de `tiendas.svg` cuando están quietas. De 8 a 10, si les toca salir, cada una usa su capa de siempre. El plano de los animales da las posiciones del perro y las aves sin insertar cuatro siluetas temporales para medirlas. La muestra del teléfono mantiene 120 nodos en el pueblo.
   - Se revisaron 50 instantes del picoteo en cada uno de seis anchos entre 320 y 1440 px. En Chromium quedaron al menos 1,46 px entre las aves y el pie del farol. `quince_plaza.mjs` comprueba el relevo de la estampa, el giro y los bordes en el navegador. `cuarta_gestos.mjs` retrasa la llegada del dibujo para comprobar el botón de visita, con los efectos encendidos y apagados. Ambos pasaron en Chromium y WebKit de Linux. `quince_calles.mjs` recorre también el partido con el perro y los encargos.
+- **350.** El lago seguía ocupando el lienzo de los osos durante toda la hora de pesca. Ahora solo entra en el dibujo de los paseantes mientras están en el muelle. El lago del paisaje permanece a la vista. La calle, los cuentos y el taller recuperan su resolución sin cambiar el reloj, la ruta ni la caché de figuras.
+  - Se comparó el mismo turno de las 8 del 10 de marzo con `4d54017` en Chromium de Linux. En 430 × 873 a 3×, el lienzo de la plaza pasó de 1074 × 344 a 852 × 381 píxeles. Cada punto de la pantalla usa 3 píxeles en lugar de 2,55. En 1360 × 768 a 2× pasó de 1,42 a 2. También se probaron anchos de 320, 390, 768 y 1440 px. La superficie dibujada en el teléfono pasó de 369.456 a 324.612 píxeles. Queda por medir la fluidez en un aparato físico.
+  - `catorce_continuidad.mjs` sigue al pescador al girar el teléfono. La prueba pasó en Chromium y WebKit de Linux. El cuento recupera el ancho de la plaza antes del cambio de hora y las figuras reutilizan sus moldes al volver del muelle. Se reduce primero la dimensión que se encoge para respetar el límite de píxeles también entre escrituras.
 
 ## 347 · Del saldo a la plaza
 

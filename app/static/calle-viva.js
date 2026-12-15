@@ -410,22 +410,30 @@ export function montarCalle(host,calle,previa) {
   l.setAttribute('aria-hidden','true');
   const ctx=l.getContext('2d');
   if(!ctx)return ()=>{};
-  // Solo la pesca necesita llegar al agua. En el resto de turnos los
-  // mismos píxeles alcanzan para el detalle de las caras a escala nativa.
-  let y=0,w=0,h=0;
-  function encuadrar(pesca){
-    const agua=pesca&&lago;
-    y=agua?Math.max(0,Math.floor(Math.min(tejado,lago.cy-22*u))):tejado;
-    w=agua?Math.min(W-x,Math.max(frente,Math.ceil(lago.cx+lago.rx-x))):frente;
-    h=Math.min(H-y,Math.ceil(Math.max(yg+Math.max(16.5*u,calle.fondo??0),agua?lago.cy+lago.ry+8*u:0)-y));
+  // 350 · El lago solo entra en el lienzo durante el lance. Mantener
+  // píxeles transparentes hasta el muelle suavizaba los ojos de los
+  // paseantes también en la calle, los cuentos y el taller.
+  function marco(agua){
+    const y=agua?Math.max(0,Math.floor(Math.min(tejado,agua.cy-22*u))):tejado;
+    const w=agua?Math.min(W-x,Math.max(frente,Math.ceil(agua.cx+agua.rx-x))):frente;
+    const h=Math.min(H-y,Math.ceil(Math.max(yg+Math.max(16.5*u,calle.fondo??0),agua?agua.cy+agua.ry+8*u:0)-y));
     const escala=Math.min(devicePixelRatio||1,3,Math.sqrt(369000/(w*h)));
+    return {y,w,h,escala};
+  }
+  let plaza,muelle,franja;
+  function encuadrar(q){
+    const destino=muelle&&q.escena==='familia'?muelle:plaza;
+    if(franja===destino)return;
+    franja=destino;
+    const {y,w,h,escala}=franja;
     const ancho=Math.ceil(w*escala),alto=Math.ceil(h*escala);
-    if(l.width!==ancho)l.width=ancho;
+    // Contraer antes de ampliar mantiene el límite incluso entre escrituras.
+    if(l.width>ancho)l.width=ancho;
     if(l.height!==alto)l.height=alto;
+    if(l.width<ancho)l.width=ancho;
     Object.assign(l.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
     // El molde y su origen deben compartir la misma cuadrícula de píxeles.
     ctx.setTransform(escala,0,0,escala,-Math.round(x*escala),-Math.round(y*escala));
-    return escala;
   }
   let nivel=0,patioJuego;
   const reloj=previa?.reloj??{ahora:0};
@@ -491,10 +499,15 @@ export function montarCalle(host,calle,previa) {
     obra.luces=lucesDelPortal(obra);
     patioJuego=primerPlano(patio(obra));
     l.toggleAttribute('data-hornada',!!obra.pan);
-    const escala=encuadrar(plan.actividad==='pesca');
-    material=telar(obra,escala,host);
-    relato=relatoEnCalle(obra,escala);
+    plaza=marco(null);
+    muelle=lago&&plan.actividad==='pesca'?marco(lago):null;
+    encuadrar(reloj.acto??recreo(plan,tiempo));
+    material=telar(obra,plaza.escala,host);
+    relato=relatoEnCalle(obra,plaza.escala);
     juegos=prepararRecreo(obra,plan,ctx);
+  }
+  function pintarRecreo(g,vecino){
+    material.pintar(g,vecino,franja.escala);
   }
   function dibujar(ahora) {
     if(!activo)return;
@@ -509,35 +522,38 @@ export function montarCalle(host,calle,previa) {
     reloj.ahora+=dt;
     if(!reloj.acto)tiempo+=dt;
     anterior=ahora;
-    ctx.clearRect(x-1,y-1,w+2,h+2);
-    material.fachada(ctx,reloj.ahora);
-    ambiente(ctx,obra,reloj.ahora);
     const curso=recreo(plan,tiempo);
     const cambio=tiempo<2.5||curso.escena!==reloj.ultima||curso.t<reloj.ultimoPaso;
     const viento=programarBrisa(reloj,broma&&patioJuego.k>0?nivel:0,reloj.ahora,cambio);
     reloj.ultima=curso.escena;
     reloj.ultimoPaso=curso.t;
     const q=viento??curso;
+    encuadrar(q);
+    const {y,w,h}=franja;
+    ctx.clearRect(x-1,y-1,w+2,h+2);
+    material.fachada(ctx,reloj.ahora);
+    ambiente(ctx,obra,reloj.ahora);
     if(l.dataset.escena!==q.escena){
       l.dataset.escena=q.escena;
       const detalle=viento?{remate:Math.abs(viento.nivel)>1}:plan;
       boton?.setAttribute('aria-description',describirCalle(obra.programa,detalle,q.escena));
     }
     senales(q.escena==='taller'?plan.taller.id:'',q.t,ahora);
-    const pesca=q.escena==='familia'&&plan.actividad==='pesca'&&!!calle.lago;
+    const pesca=franja===muelle;
     if(escena&&escena.hasAttribute('data-pesca')!==pesca)escena.toggleAttribute('data-pesca',pesca);
     if(q.escena==='calle')barrio(q.t);
     else {
       const barco=q.escena==='cuento'&&plan.episodio.pieza==='barco';
       if(calle.fuente)aguaDeLaPila(ctx,calle.fuente,reloj.ahora,obra.programa,!barco);
       if(viento)broma(ctx,patioJuego,viento,material.pintar);
-      else juegos(q,material.pintar,destello,avisos);
+      else juegos(q,pintarRecreo,destello,avisos);
     }
     // La pantalla puede refrescar a 240 Hz. Solo hace falta otro cuadro
     // cuando se pueda distinguir el siguiente apoyo de las patas.
     programado=setTimeout(()=>{if(activo)cuadro=requestAnimationFrame(dibujar);},bajo?72:44);
   }
   function barrio(tramo){
+    const {y,w,h}=plaza;
     relato.fondo(ctx,tiempo,tramo,destello);
     const vecinos=instante(obra,tiempo,tramo);
     if(tramo>54)respuesta(obra,vecinos,tramo);
@@ -581,6 +597,7 @@ export function montarCalle(host,calle,previa) {
     boton?.removeAttribute('aria-description');
     l.remove();
     l.width=l.height=1;
+    franja=null;
     material?.liberar();
     relato?.liberar();
     material=null;
