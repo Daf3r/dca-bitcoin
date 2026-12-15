@@ -19,6 +19,32 @@ try{
       await escena.waitFor();
       assert.equal(await escena.count(),1);
       assert.equal(await p.locator('dialog[open]').count(),0);
+      // A las ocho la estampa cede el sitio a tres capas pequeñas.
+      // Comprobar el giro completo, incluida la respuesta de los pollitos.
+      const corral=p.locator('#montana .v-gallina');
+      await p.waitForFunction(()=>document.querySelector('#montana .v-gallina')?.getBBox().width>0);
+      const patio=await corral.evaluate(async (g,manana)=>{
+        const farol=g.closest('.v-pueblo').querySelector('.v-farol-poste').getBoundingClientRect();
+        const fija=g.getBoundingClientRect();
+        if(fija.top<=farol.bottom)return 'las aves cruzan el farol';
+        if(!manana)return getComputedStyle(g).visibility==='visible'?'':'falta la estampa';
+        const aves=[...document.querySelectorAll('#montana .v-capa-gallina')];
+        const ciclos=aves.map(a=>a.getAnimations().find(e=>e.animationName==='gallina-pica'));
+        if(ciclos.length!==3||ciclos.some(c=>!c))return 'faltan aves en el turno de la mañana';
+        if(getComputedStyle(g).visibility!=='hidden')return 'se duplican las aves';
+        await Promise.all(ciclos.map(c=>c.ready));
+        for(const c of ciclos)c.pause();
+        try{
+          for(let t=0;t<100;t+=2){
+            for(const c of ciclos)c.currentTime=c.effect.getTiming().duration*t/100;
+            const piezas=aves.map(a=>a.querySelector('use').getBoundingClientRect());
+            if(piezas.some(a=>a.width<=0||a.top<=farol.bottom))return 'ave oculta o bajo el poste';
+            if(piezas.some((a,j)=>j&&a.left<=piezas[j-1].right))return 'se juntan los picos al '+t+' %';
+          }
+          return '';
+        }finally{for(const c of ciclos)c.play();}
+      },pc&&!posada);
+      assert.equal(patio,'',width+' px · '+patio);
       if(!pc||posada){
         // La lona se coloca al abrir cada tienda. Sus cintas deben
         // quedar por encima del toldo, también en las casas más bajas.

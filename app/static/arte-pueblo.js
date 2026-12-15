@@ -72,6 +72,41 @@ const K_PERRO = 0.8;
 export const ANCHO_PERRO = 6.9 * K_PERRO;
 /** Dónde empieza el cuerpo del perro echado (su pie de atrás) desde el borde izquierdo de su caja, en unidades del pueblo. */
 export const COLA_PERRO = 1.0 * K_PERRO;
+
+// (349) La base del farol queda detrás de la gallina. Los pollitos
+// picotean a su derecha, por debajo de las varas del portal.
+function sitioCorral(q, w, yg, k) {
+  const x0 = (q.xr ?? q.x) + .78*w - .65*k;
+  return { x0, x1: x0 + 6.3*k, y0: yg - 1.6*k, y1: yg + 2.9*k };
+}
+
+// Un mismo dibujo en reposo y en las capas animadas. Así no tenemos
+// que insertar cuatro siluetas en la página para medirlas al arrancar.
+export function animalesPlaza({ plaza: q, yg, u, forma, sol }) {
+  if (!q) return { gallinas: [], perro: null, corral: '' };
+  const k = q.s * u;
+  const { x0, x1 } = sitioCorral(q, anchoNucleo(forma)*k, yg, k);
+  // El símbolo mide 63 por 30 puntos, a diez puntos por unidad. Cada
+  // ave ocupa una capa centrada en las patas, en el mismo sistema.
+  const corral = `<use class="v-gallina" href="${tiendas}#corral" x="${f1(x0)}" y="${f1(yg)}" width="${f1(x1 - x0)}" height="${f1(3*k)}"/>`;
+  const ave = (nombre, dx, dy, radio) => {
+    const x = x0 + dx*k, y = yg + dy*k, r = radio*k;
+    const dibujo = `<use href="${tiendas}#corral-${nombre}" transform="translate(${f1(x0)} ${f1(yg)}) scale(${(k/10).toFixed(4)})"/>`;
+    return { dibujo, caja: [x-r, y-2*r, 2*r, 2*r] };
+  };
+  const gallinas = [ave('madre', 1.28, 2.62, 1.26), ave('oro', 3.85, 2.76, .76), ave('miel', 5.58, 2.19, .68)];
+  // El perro se echa en la grada del atrio. La caja incluye la cola
+  // y las orejas incluso cuando el turno oculta el trazo original.
+  const x = q.x - 1.8*k, y = yg + 1.6*k, kd = K_PERRO*k;
+  const perro = {
+    x, y, k,
+    dibujo: poli(PERRO.map(([px, py]) => [x+px*kd, y+py*kd])),
+    sombra: elipse(x+2.4*kd-.6*k*sol, y+.2*k, 3.4*kd, .5*kd),
+    caja: [x-COLA_PERRO*k, y-3.55*kd, ANCHO_PERRO*k, 3.55*kd],
+  };
+  return { gallinas, perro, corral };
+}
+
 // La perspectiva de la salida de humo sirve al dibujo y a los tendederos.
 const conFogon = i => i % 3 === 0;
 const ejeFogon = (w,d) => w * .74 + d * .62 * .4;
@@ -345,12 +380,12 @@ export function lugaresPueblo(sit) {
       for(const x of postes)lug.poste.push([x,yg-5.1*k,k]);
       // (Pulido) Lo que ya ocupa la plaza y nadie pisa: el perro echado y las gallinas (ver `pueblo`). Delante de la cruz de mayo sí
       // se para la gente (así se diseñó en el campamento 34).
-      const xp = q.x - 1.8 * k, kd = K_PERRO * k, xg = cx + w * 0.36;
+      const xp = q.x - 1.8 * k, kd = K_PERRO * k;
       // (Campamento 40, idea 145) El sitio de siempre del perro (cuando el turno lo lleva a otro lado y ahí no cabe, vuelve a este) y,
       // para la fresca (139), junto al pie de cada farol de la plaza.
       lug.perro.push([xp, yg + 1.6 * k, k]);
       for(const x of postes)lug.farol.push([x,yg+1.2*k,k]);
-      lug.ocupado.push({ x0: xp - 1.0 * kd, x1: xp + 5.9 * kd, y0: yg + 1.6 * k - 3.6 * kd, y1: yg + 1.6 * k + 0.3 * k }, { x0: xg - 0.6 * k, x1: xg + 5.2 * k, y0: yg - 1.6 * k, y1: yg + 1.6 * k });
+      lug.ocupado.push({ x0: xp - 1.0 * kd, x1: xp + 5.9 * kd, y0: yg + 1.6 * k - 3.6 * kd, y1: yg + 1.6 * k + 0.3 * k }, sitioCorral(q, w, yg, k));
     } else if (q.tipo === 'casa') {
       const [w, h, d, rh, , corredor] = CASAS[q.i % CASAS.length], ox = sol > 0 ? q.x : q.x + (w + d * 0.62) * k;
       const m = (px, py) => [ox + sol * px * k, yg + py * k, k];
@@ -702,7 +737,7 @@ export function follaje(x, y, rx, ry, sol, ceiba = false) {
  * banderitas en las fiestas), los vecinos osos y los animales, el humo del fogón. `ventanas`: cuántas se encienden de noche (una por
  * persona). `vecinos`: el SVG de los vecinos del turno de ahora (montana.js), en su grupo `.v-vecinos`, que se rehace al cambiar de turno.
  */
-export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos = '', obras = null, tienda = false } = {}) {
+export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos = '', obras = null, tienda = false, animales = animalesPlaza(sit) } = {}) {
   const { u, yg, piezas, atras, sol } = sit;
   // Un acumulador por tono: todo el pueblo en unos pocos trazos. La fila de atrás va en los suyos (B), que se pintan antes que la
   // iglesia y que el frente: así nada de atrás queda encima de lo de delante (pulido del pueblo).
@@ -945,20 +980,9 @@ export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos 
     }
     rnd();
   }
-  // (Campamento 35) La gente del pueblo son los vecinos osos (`vecinos`, de arte-vecinos.js): ya no hay siluetas.
-  // Animales quietos: un perro echado y tres gallinas. (Campamento 35) El perro, de perfil y con la cabeza alzada (el hocico, la oreja,
-  // las patas de delante estiradas y la cola), para que se lea como perro y no como una mancha. (Pulido del paisaje bajo) El perro se
-  // echa en la esquina de la plaza, junto a la grada del atrio (en Navidad quedaba metido en el nacimiento), y las gallinas picotean
-  // donde estaba él, al otro lado de los oseznos (entre ellos parecían coletas; en diciembre, junto al portal). (36) El farol de esa
-  // esquina va un poco más adentro, detrás del perro, para que su poste no le atraviese la cabeza y quepan los vecinos del atrio.
-  if (pz) {
-    const k = pz.k, x = pz.x0 - 1.8 * k, y = yg + 1.6 * k, kd = K_PERRO * k;
-    add('animal', `M${PERRO.map(([px, py]) => P([x + px * kd, y + py * kd])).join('L')}Z`);
-    add('perro-sombra', elipse(x + 2.4 * kd - sol * 0.6 * k, y + 0.2 * k, 3.4 * kd, 0.5 * kd)); // (40) aparte: se esconde con él cuando se va a otro sitio
-    for (const [gx, gy] of [[0.4, 0.8], [2.2, 1.4], [4.0, 0.6]]) {
-      const cx = pz.cx + pz.w * 0.36 + gx * k, cy = yg + gy * k;
-      add('gallina', `M${P([cx - 1 * k, cy])}q${f1(0.2 * k)} ${f1(-1.6 * k)} ${f1(1.4 * k)} ${f1(-1.5 * k)}l${f1(0.5 * k)} ${f1(-0.7 * k)}l${f1(0.3 * k)} ${f1(0.7 * k)}q${f1(0.2 * k)} ${f1(1.2 * k)} ${f1(-1.2 * k)} ${f1(1.5 * k)}Z`);
-    }
+  if (animales.perro) {
+    add('animal', animales.perro.dibujo);
+    add('perro-sombra', animales.perro.sombra);
   }
   // (Campamento 34) El Día de la Cruz (3 de mayo): en la plaza, una cruz de palo adornada con frutas (jocotes y mangos) y una cadena
   // de papel de colores, como se hace aquí para recibir las lluvias. Su palo queda a la izquierda del perro echado (los brazos y las
@@ -1044,7 +1068,7 @@ export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos 
     + `${p('v-farol-poste', 'farol-poste', sw(.55))}${p('v-farol-lampara', 'farol-lampara')}${p('v-farol-luz', 'farol-luz', sw(1.1))}`
     + `${navidad}${bandera.map((d, j) => `<path class="v-fiesta v-band v-band-${j}" d="${d}"/>`).join('')}`
     // Un lugar estable en la pared. Solo el turno a la vista pide la ilustración del puesto.
-    + `${patrias}${cruzMayo}${tienda ? '<use class="v-tiendita"/>' : ''}<g class="v-vecinos">${vecinos}</g>${p('v-animal', 'animal')}${p('v-gallina', 'gallina')}${humo}</g>`;
+    + `${patrias}${cruzMayo}${tienda ? '<use class="v-tiendita"/>' : ''}<g class="v-vecinos">${vecinos}</g>${p('v-animal', 'animal')}${animales.corral}${humo}</g>`;
 }
 
 /** 234 · Ramas que se solapan, guirnaldas en dos senos y adornos que

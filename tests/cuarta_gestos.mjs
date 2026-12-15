@@ -5,8 +5,16 @@ const browser=await chromium.launch(),srv=await servidor();
 try {
   for (const efectos of ['todos','ninguno']) {
     const {p,cerrar}=await pagina(browser,srv.url,{width:1440,height:940,dia:'2026-03-10',hora:'11',efectos});
-    await p.goto(srv.url+'/ambiente?motor=svg');
-    await p.waitForSelector('#am-juegos button');
+    // El mirador debe situar las aves aun antes de recibir la lámina.
+    let liberar;
+    const entrega=new Promise(r=>{liberar=r;});
+    await p.route('**/tiendas.svg*',async r=>{await entrega;await r.continue();});
+    try{
+      await p.goto(srv.url+'/ambiente?motor=svg',{waitUntil:'domcontentloaded'});
+      await p.waitForSelector('#am-juegos button');
+      assert.equal(await p.locator('[data-sitio="gallinas"]').count(),1,'sitio reservado antes de recibir el corral');
+    }finally{liberar();}
+    await p.waitForFunction(()=>document.querySelector('.v-gallina')?.getBBox().width>0);
     console.log(efectos,await p.locator('#am-juegos button').evaluateAll(bs=>bs.map(b=>b.dataset.sitio)));
     for(const sitio of ['tren','torre','perro','gallinas']) {
       const b=p.locator('[data-sitio="'+sitio+'"]');

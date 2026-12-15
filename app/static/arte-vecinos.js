@@ -1162,7 +1162,9 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
     pelota();
     // Las porterías, en los extremos de la plaza (el perro se echa en la calle, lejos de la cancha: `PERRO_TURNOS`); la del
     // otro lado, sin pisar el sitio de las gallinas (`lug.ocupado`): si no, unos pasos adentro.
-    perro('calle', 1, -9);
+    // Deja el borde del farol a los pollitos. El perro sigue
+    // viendo el partido desde la calle, detrás del primer plano.
+    perro('calle', 1, -9, { dy: 1.8 });
     for (const [i, dxs] of [[0, [-3]], [5, [4, 2, 0, -2]]]) {
       const q = lug.plaza?.[i], libre = q && dxs.find((dx) => { const b = cajaVecino({ t: 'porteria', x: q[0] + dx * q[2], y: q[1], k: q[2] }); return i === 0 || !(lug.ocupado ?? []).slice(1).some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0); });
       en('plaza', i, 'porteria', { dx: libre ?? dxs[0] });

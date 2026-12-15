@@ -227,5 +227,31 @@
       <path fill="#d72d34" d="M-2.26-4.72h4.57v3.98h-4.57Z"/>
       <path fill="#ffd05a" d="M-.48-4.8h.92v4.09h-.92Zm-2 .49h5v.68h-5ZM0-4.87q-3.22-.78-1.67-1.57.92-.41 1.67 1.57m0 0q3.15-.59 1.55-1.57Q.42-6.7 0-4.87"/>
     </g>
+    <!-- Las aves de la plaza se apoyan en y=0. La cresta y la cola se
+         recortan sobre la calle incluso en la versión de pocas luces. -->
+    <g id="corral-gallina">
+      <path fill="#593947" opacity=".34" d="M-10 0q0-2 10-2t10 2q0 1-10 1t-10-1"/>
+      <path fill="#d47428" d="M-4-6h2v4h2v2h-5l1-2Zm7 0h2v4h2v2H2l1-2Z"/>
+      <path fill="#803935" d="M-5-9Q-13-9-13-17l5 2q-2-3-1-6 7 2 8 9Z"/>
+      <path fill="#e23a32" d="M2-18q-1-7 3-4 4-7 5 0 4-1 1 5zm6 1 3 6q-4 4-5-1Z"/>
+      <path fill="#cf622d" d="M-11-13Q-5-17 1-17L8-13Q9-4 1-3q-11 1-12-10Z"/>
+      <path fill="#fff4d7" d="M-1-9 0-17Q2-22 7-21q5 0 4 5l-3 2v5l-3-2-2 2-2-2Z"/>
+      <path fill="#ffb325" d="M10-18l4 2-4 1Z"/>
+      <path fill="#332329" d="M6-17a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0"/>
+      <path fill="#ffb765" d="M-10-12Q-4-16 1-12q2 5-3 6-5 1-8-6Z"/>
+    </g>
+    <g id="corral-pollito">
+      <path fill="#593947" opacity=".32" d="M-6 0q0-1.5 6-1.5T6 0Q6 1 0 1t-6-1"/>
+      <path fill="#cc641f" d="M-4-4h2v4h-3l1-2Zm6 0h2v3L1 0Z"/>
+      <path fill="currentColor" d="M-6-8q0-4 4-5l-1-2 4 2q4 1 3 6l3-2q1 6-5 7-8 1-8-6"/>
+      <path fill="#f0812a" d="M-5-10l-3 2 3 1Z"/>
+      <path fill="#fff5cd" d="M0-7q2-1 5 0-1 4-4 3-2 0-1-3"/>
+      <path fill="#41232d" d="M-4-9a1.28 1.28 0 1 0 2.56 0 1.28 1.28 0 1 0-2.56 0"/>
+    </g>
+    <symbol id="corral" viewBox="0 0 63 30" preserveAspectRatio="none">
+      <g id="corral-madre" transform="translate(12.8 26.2) scale(.89)"><use href="#corral-gallina"/></g>
+      <g id="corral-oro" transform="translate(38.5 27.6) scale(.94)"><use href="#corral-pollito" color="#ffca46"/></g>
+      <g id="corral-miel" transform="translate(55.8 21.9) scale(.84)"><use href="#corral-pollito" color="#ffe585"/></g>
+    </symbol>
   </defs>
 </svg>
