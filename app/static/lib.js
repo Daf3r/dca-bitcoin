@@ -55,31 +55,36 @@ const signo = (n) => (n > 0 ? '+' : n < 0 ? '−' : '');
 export const usd = (n) => nfUSD.format(n);
 export const usd0 = (n) => nfUSD0.format(n);
 export const usdSigno = (n) => signo(n) + nfUSD.format(Math.abs(n));
+/** La tinta del resumen y de Gráficos sigue los centavos visibles. */
+export const importeVisible = n => n == null ? null : Math.abs(n) < .005 ? 0 : n;
 /** 243 · Distancias al cero, en una sola escala para ambas partes.
  * Ningún importe del libro se recalcula a partir de lo que se muestra.
  * @param {{realizada:number,gan:number|null,total:number|null}} r
  */
 export function trazosResultado(r) {
-  const visible = n => n == null ? null : Math.abs(n) < .005 ? 0 : n;
-  const a = visible(r.realizada), b = visible(r.gan);
+  const a = importeVisible(r.realizada), b = importeVisible(r.gan);
   const max = Math.max(Math.abs(a ?? 0), Math.abs(b ?? 0));
   const parte = n => ({
     texto: n == null ? '—' : usdSigno(n),
     tono: !n ? '' : n < 0 ? 'baja' : 'sube',
     peso: n == null ? null : max ? n/max : 0,
   });
-  const { texto, tono } = parte(visible(r.total));
+  const { texto, tono } = parte(importeVisible(r.total));
   return { realizada: parte(a), gan: parte(b), total: { texto, tono } };
 }
 
-export const pct = (n) => signo(n) + Math.abs(n).toFixed(1) + '%';
+export const pct = (n) => Math.abs(n) < .05 ? '0.0%' : signo(n) + Math.abs(n).toFixed(1) + '%';
 export const entero = (n) => nfInt.format(Math.round(n));
 const nfComp = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
 export const compacto = (n) => nfComp.format(n).replace(/K$/, 'k'); // «500k», como los hitos («100k»)
 export const btc = (sats) => (sats / 1e8).toFixed(8);
 export const hora = (ts) => dfHora.format(new Date(ts));
 /** Formas compactas (con signo, como usdSigno) para pantallas muy pequeñas (320 px): «+$1.2K», «−$79», «1.2M». Solo para cifras secundarias; el saldo nunca se abrevia. */
-export const usdSignoCorto = (n) => { const a = Math.abs(n); return signo(n) + (a < 1000 ? nfUSD0.format(a) : `$${nfComp.format(a)}`); };
+export const usdSignoCorto = (n) => {
+  const a = Math.abs(n);
+  if (a < .5) return a < .005 ? nfUSD0.format(0) : usdSigno(n);
+  return signo(n) + (a < 1000 ? nfUSD0.format(a) : `$${nfComp.format(a)}`);
+};
 export const numCorto = (n) => nfComp.format(Math.round(n));
 /** Sats en forma corta: por encima de 1 BTC se habla en BTC («65.5 BTC»: «6.5B sats» es ambiguo en español). */
 export const satsCorto = (s) => (s >= 1e8 ? `${s >= 1e10 ? entero(s / 1e8) : (s / 1e8).toFixed(1)} BTC` : `${compacto(s)} sats`);
@@ -1324,24 +1329,32 @@ export function muestrear(serie, n) {
  */
 export function variacionAyer(historico, vivo, hoyUtc = new Date().toISOString().slice(0, 10)) {
   if (!vivo || !historico || historico.length < 3) return null;
-  const previos = historico.filter(([f]) => f < hoyUtc);
-  if (!previos.length) return null;
-  const [fecha, cierre] = previos[previos.length - 1];
-  if (!(cierre > 0)) return null;
-  return { pct: (vivo / cierre - 1) * 100, cierre, fecha };
+  // El histórico viene ordenado. Casi siempre basta leer uno o dos cierres.
+  for (let i = historico.length - 1; i >= 0; i--) {
+    const [fecha, cierre] = historico[i];
+    if (fecha >= hoyUtc) continue;
+    if (!(cierre > 0) || !Number.isFinite(cierre)) return null;
+    return { pct: (vivo / cierre - 1) * 100, cierre, fecha };
+  }
+  return null;
 }
 
 
+/** «Ayer» exige el cierre UTC de ayer. Una laguna en la serie no se rellena con otra fecha. */
+export function variacionDelDia(historico, precio, ahora = Date.now()) {
+  const v = variacionAyer(historico, precio, new Date(ahora).toISOString().slice(0, 10));
+  return v && v.fecha === new Date(ahora - 864e5).toISOString().slice(0, 10) ? v : null;
+}
+
 /**
- * Solo el signo y el nivel del viento llegan al pueblo. La misma referencia
- * de la cabecera, pero aquí se exige el cierre UTC de ayer, sin huecos.
+ * Solo el signo y el nivel del viento llegan al pueblo.
  * @param {Array<[string,number]>} historico @param {number} precio
  * @param {number} ts @param {number} [ahora]
  */
 export function vientoDeHoy(historico, precio, ts, ahora = Date.now()) {
   if (!Number.isFinite(precio) || precio <= 0 || !Number.isFinite(ts) || ahora - ts >= 90000 || ts > ahora + 5000) return 0;
-  const v = variacionAyer(historico, precio, new Date(ahora).toISOString().slice(0, 10));
-  if (!v || !Number.isFinite(v.cierre) || v.fecha !== new Date(ahora - 864e5).toISOString().slice(0, 10)) return 0;
+  const v = variacionDelDia(historico, precio, ahora);
+  if (!v) return 0;
   // Comparar enteros relativos para que 90/100 no dé −9.999999999 %.
   const movimiento = (precio - v.cierre) * 100;
   if (Math.abs(movimiento) < v.cierre * 5) return 0;

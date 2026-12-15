@@ -426,7 +426,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .saldo[data-bonito]
 .od-col > i { display: block; height: calc(var(--od-lh, 1.5) * 1em); font-style: normal; line-height: var(--od-lh, 1.5); }
 /* Tocar el saldo alterna entre sats y BTC. */
 .saldo-v[role="button"] { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 12px; }
-.saldo-v[role="button"]:focus-visible { outline: 2px solid var(--naranja); outline-offset: 6px; }
+.saldo-v[role="button"]:focus-visible { outline: 2px solid var(--naranja); outline-offset: 1px; }
 .saldo-v[role="button"] em::after { content: " ⇄"; font-style: normal; font-size: 0.6em; opacity: 0.55; }
 .equilibrio { margin-top: 10px; color: var(--txt2); font-size: 0.9375rem; } /* bajo el gráfico y su leyenda (campamento 20) */
 .equilibrio[hidden] { display: none; }
@@ -10302,6 +10302,7 @@ html[data-ganancia=color]:not([data-tv]) .cot-24[data-tono=sube] { color:#94ebc1
 html[data-ganancia=color]:not([data-tv]) .cot-24[data-tono=baja] { color:#ffb49e; }
 html:not([data-tv]) .cotizacion:is([data-estado=error],[data-estado=viejo]) .cot-meta { color:#ffdb93; white-space:normal; text-wrap:balance; }
 html:not([data-tv]) .cot-v { font-weight:720; letter-spacing:-.035em; }
+html:not([data-tv]) .cot-v .ico { color:#ffdb93; }
 html:not([data-tv]) .cima-izq { min-width:0; }
 html:not([data-tv]) .saldo-k { color:var(--cielo-txt); }
 html:not([data-tv]) #s-ocultar svg { width:19px; }
@@ -10325,7 +10326,7 @@ html:not([data-tv]) .saldo-v em[data-vivo="1"]::before { margin-right:0; }
 @media (max-width:359px) {
   html:not([data-tv]) .saldo-v { --u-tam:.82rem; }
   html:not([data-tv]) .cotizacion { margin-right:-8px; }
-  html:not([data-tv]) .cima-izq .marca { font-size:.99rem; }
+  html:not([data-tv]) .cima-izq .marca { font-size:min(.99rem,4.75vw); }
 }
 html:not([data-tv]) .sd-v b { letter-spacing:-.025em; font-size:1.14em; font-weight:720; }
 html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cielo-txt) 14%,transparent); }
@@ -10336,13 +10337,16 @@ html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(-
   html:not([data-tv]) .cotizacion { grid-template-columns:1fr auto; justify-items:end; padding:5px 8px; }
   html:not([data-tv]) .cot-v { grid-column:1/-1; }
   html:not([data-tv]) .cot-moneda { width:14px; height:14px; }
+  /* En dos renglones la marca empujaría la cuenta sobre «Tu saldo». */
+  html[data-letra]:not([data-tv]) .cima-izq { row-gap:0; }
+  html[data-letra]:not([data-tv]) .cima-izq .marca { white-space:nowrap; }
 }
 @media (max-width:699px) {
   html:not([data-tv]) .cifra-grande { font-size:min(19vw,var(--cg-cabe)); }
   html:not([data-tv]) .cima { gap:7px; }
   html:not([data-tv]) .cot-v { font-size:1.14rem; }
   html:not([data-tv]) .cotizacion { margin-right:-6px; max-width:9rem; }
-  html:not([data-tv]) .cotizacion:not([data-estado=vivo]) { max-width:8.1rem; }
+  html:not([data-tv]) .cotizacion:not([data-estado=vivo]) { max-width:min(8.1rem,47vw); }
   html:not([data-tv]) .cot-meta { overflow-wrap:anywhere; }
   html:not([data-tv]) .cot-24 { white-space:normal; text-wrap:balance; }
 }
@@ -10445,6 +10449,7 @@ html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(-
 #s-ocultar svg { pointer-events: none; width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.95; }
 html[data-tv] #s-ocultar { display: none; }
 #s-ocultar:is(:focus-visible,:hover) svg { stroke-width: 2.6; }
+#s-ocultar:focus-visible { outline-offset:-6px; }
 html[data-discreto] { overflow: hidden; background: #0a1926; }
 html[data-discreto] body > :not(#d-privado), html[data-discreto] body > :not(#d-privado) * {
   visibility: hidden !important; animation-play-state: paused !important;
