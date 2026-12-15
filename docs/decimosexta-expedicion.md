@@ -107,6 +107,12 @@ En otras doce aperturas con un toque real, la mediana desde el inicio hasta ver 
 
 En la primera serie local (seis aperturas por versión), la plaza tardó 143 ms más. Al repetir en una serie más larga (14 por versión) esa diferencia cambió de signo. La mediana del saldo pasó de 559 a 564 ms, la del escalador de 1522 a 1513 ms, la plaza de 1781 a 1719 ms, la navegación de 1254 a 1262 ms y las tarjetas de 1581 a 1574 ms. La ventaja reproducible es adelantar la primera cifra en una conexión limitada.
 
+### El primer dibujo de los vecinos
+
+En el primer fotograma de la calle, copiar la luz de una ventana al lienzo visible podía forzar el cálculo de estilos y posiciones de toda la escena. Ahora la calle recibe el dibujo completo en ese mismo cuadro, detrás del sendero. Conserva la resolución, las luces y el ritmo de paso. La prueba de apertura valida tanto el momento de la copia como el orden de las capas.
+
+En 24 aperturas alternadas frente a `a3c9330`, el tiempo de la primera llamada a `drawImage` pasó de una mediana de 3 ms con red limitada y 6 ms en local a menos de 0,5 ms en ambos casos. Dos de las seis aperturas locales del control habían tardado 59 y 74 ms en esa llamada. El tiempo de aparición de la plaza pasó de 4282 a 4226 ms en red limitada y de 1796 a 1818 ms en local. La mejora comprobada es evitar la lectura de geometría durante la copia. El tiempo total de apertura sigue variando entre muestras.
+
 ### Si la TV ya está a oscuras
 
 En una apertura directa de noche, el fundido de la pantalla podía terminar antes que el paseo de entrada. La niebla aún tenía un cuadro pendiente, la familia terminaba de aparecer y el lienzo de los paseantes seguía activo. Al apagarse la pantalla se cierra el recorrido en la altura correcta y se paran esas tres fuentes de trabajo. La transición visible conserva sus 2,6 segundos. Al despertar vuelve el movimiento.

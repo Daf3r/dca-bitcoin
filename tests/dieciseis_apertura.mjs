@@ -10,6 +10,19 @@ try {
     const lector=caso==='giro';
     const config=lector?{rol:'admin'}:caso==='completa'?{incursion:1}:{};
     const {p,cerrar}=await pagina(b,s.url,{width:430,height:873,dia:'2026-12-15',hora:15,muestra:true,lector,config});
+    // El primer dibujo debe entrar ya compuesto en la montaña. drawImage
+    // sobre un lienzo conectado provocaba una medición de todo el paisaje.
+    if(caso==='completa')await p.addInitScript(()=>{
+      const pintar=CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage=function(...args){
+        const resultado=pintar.apply(this,args);
+        if(this.canvas.classList.contains('v-paseantes')){
+          window.primerPaseo={lienzo:this.canvas,conectado:this.canvas.isConnected};
+          CanvasRenderingContext2D.prototype.drawImage=pintar;
+        }
+        return resultado;
+      };
+    });
     if(lector)await p.emulateMedia({reducedMotion:'reduce'});
     if(caso==='sin firmas')await p.route('**/api/firmas',r=>r.fulfill({status:503,json:{error:'Firmas no disponibles'}}));
     const peticiones=new Map();
@@ -56,6 +69,9 @@ try {
       await p.waitForSelector('#montana > canvas.v-paseantes[data-escena]');
       const guia=await p.locator('#m-yo').elementHandle();
       const calle=await p.locator('#montana > canvas.v-paseantes').elementHandle();
+      assert.ok(await calle.evaluate(l=>window.primerPaseo?.lienzo===l && !window.primerPaseo.conectado
+        && !!(l.compareDocumentPosition(l.parentElement.querySelector('svg.frente')) & Node.DOCUMENT_POSITION_FOLLOWING)),
+      'el lienzo se coloca ya pintado detrás del sendero');
       assert.equal(await p.locator('#principal').evaluate(e=>e.inert),true,'los interiores siguen cargando');
       assert.equal(await p.locator('#esc-datos').evaluate(e=>e.inert),true);
       assert.equal(await p.locator('#m-parada').evaluate(e=>e.inert),true);

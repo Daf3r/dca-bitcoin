@@ -511,7 +511,7 @@ export function montarCalle(host,calle,previa) {
   }
   function dibujar(ahora) {
     if(!activo)return;
-    if(!l.isConnected||!host.isConnected){salir();return;}
+    if(!host.isConnected||(anterior&&!l.isConnected)){salir();return;}
     // Algunas pausas de la familia (p. ej. a las 12:45) caen entre
     // dos cambios del cielo. Compartir el reloj visible del fotograma.
     if(ahora>=comprobar||ahora<anterior){
@@ -548,6 +548,10 @@ export function montarCalle(host,calle,previa) {
       if(viento)broma(ctx,patioJuego,viento,material.pintar);
       else juegos(q,pintarRecreo,destello,avisos);
     }
+    // El primer drawImage en un lienzo conectado puede obligar al navegador
+    // a medir toda la montaña antes de tiempo. Insertarlo ya pintado, en el
+    // mismo cuadro y detrás del sendero, evita también un lienzo en blanco.
+    if(!l.isConnected)host.insertBefore(l,host.querySelector(':scope > svg.frente'));
     // La pantalla puede refrescar a 240 Hz. Solo hace falta otro cuadro
     // cuando se pueda distinguir el siguiente apoyo de las patas.
     programado=setTimeout(()=>{if(activo)cuadro=requestAnimationFrame(dibujar);},bajo?72:44);
@@ -612,7 +616,6 @@ export function montarCalle(host,calle,previa) {
       &&!raiz.matches('[data-reposo],[data-tv-duerme],[data-discreto],[data-escena-fuera],[data-lente],[data-sala],[data-mueve=fiesta-hito],[data-sin]');
     if(!seVe){parar();return;}
     turno();
-    if(!l.isConnected)host.insertBefore(l,host.querySelector(':scope > svg.frente'));
     bajo=raiz.hasAttribute('data-ligero');
     if(activo)return;
     comprobar=performance.now()+7500;
