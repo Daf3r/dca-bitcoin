@@ -3,7 +3,7 @@ import { pintarTitulo } from './privacidad.js';
 export { tituloConSaldo, fijarTituloConSaldo, pintarTitulo } from './privacidad.js';
 import { pintarSaldo, pintarMinicab, pintarPrecio, pintarTextos } from './saldo.js';
 export { pintarLinea, pintarMinicab, pintarPrecio, anchoCifra } from './saldo.js';
-import { avanceEnTexto, bosqueFamiliar, escalaFiesta, MS_FIESTA, acentoDe, aniosDelLibro, aniversario, cumpleHoy, eco, efemeride, lluviaEstrellas, cruzo1Btc, entero, etapaCelebrada, hayAurora, hoyISO, llevaTu, mesesDelLibro, nombreHito, primeraCompra, rangoEtapa, resumen, numCorto, tramoEtapas, satsCorto, textoMeta } from './lib.js';
+import { avanceEnTexto, bosqueFamiliar, escalaFiesta, MS_FIESTA, acentoDe, aniosDelLibro, aniversario, cumpleHoy, eco, efemeride, lluviaEstrellas, cruzo1Btc, entero, etapaCelebrada, hayAurora, hoyISO, llevaTu, mesesDelLibro, nombreHito, primeraCompra, rangoEtapa, numCorto, tramoEtapas, satsCorto, textoMeta } from './lib.js';
 import { pintarAnillo } from './anillo.js';
 import { actualizarRuta, abrirRuta } from './ruta.js';
 import { lugarDeParada, ponerPoste, postalParada } from './arte-paradas.js';
@@ -22,7 +22,7 @@ import { paradaTramo, pintarRefugio } from './arte-refugio.js';
 import { enFiesta, terminarFiesta } from './fiesta.js';
 import { chocolateHoy, farolEncendido } from './celebracion.js';
 import { ofrecerAvisos, pintarSaludo } from './cuenta.js';
-import { $, R, S, esAdmin, fijarR, reducido, vozLibro, rutaCercana } from './estado.js';
+import { $, R, S, esAdmin, actualizarResumen, reducido, vozLibro, rutaCercana } from './estado.js';
 import { actualizarIndice } from './indice.js';
 import { pintarLista, pintarRecibo, pintarUltimaPiedrita } from './lista.js';
 import { actualizarGraficos } from './mercado.js';
@@ -87,7 +87,7 @@ export function pintar({ montana = false, desde = null, festejo = null } = {}) {
     pintarPrecio();
     return;
   }
-  fijarR(resumen(S.compras, S.precio));
+  actualizarResumen(S.compras, S.precio);
   pintarVoz();
   revisarValle();
   pintarPrecio();

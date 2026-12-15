@@ -1,12 +1,12 @@
 // La cubierta y el cambio de unidad deben funcionar desde la primera cifra.
 import './privacidad.js';
-import { resumen, textoMeta, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, haceCuanto, hoyISO, hora, pct, serieValor, usd, usd0, usdSigno, usdSignoCorto, variacionAyer } from './lib.js';
+import { textoMeta, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, haceCuanto, hoyISO, hora, pct, serieValor, usd, usd0, usdSigno, usdSignoCorto, variacionAyer } from './lib.js';
 import { avisar } from './avisar.js';
 import { ico } from './iconos.js';
 import { dual, miniLinea } from './cifras.js';
 import { pintarToca } from './cadencia.js';
 import { pintarOdometro } from './odometro.js';
-import { $, R, S, esAdmin, fijarR, quienAnota, vozLibro, rutaCercana } from './estado.js';
+import { $, R, S, esAdmin, adelantarResumen, quienAnota, vozLibro, rutaCercana } from './estado.js';
 import { primerasLecturas } from './apertura.js';
 
 /**
@@ -381,7 +381,7 @@ function abrirLibro(plantilla) {
     S.plan = yo.plan ?? null;
     pintarTextos(vozLibro()); // Con la respuesta del servidor, antes de enseñar la cifra.
     Object.assign(S, { precio: cotizacion.precio, precioTs: cotizacion.ts, fuente: cotizacion.fuente, viejo: cotizacion.viejo });
-    fijarR(resumen(compras, S.precio));
+    adelantarResumen(compras, S.precio);
     pintarPrecio();
     pintarSaldo(null);
     pintarToca();
@@ -389,7 +389,12 @@ function abrirLibro(plantilla) {
     // El límite de red deja de ser necesario. No dejar que se cuele
     // entre el saldo completo y su primer fotograma.
     const oculto = setTimeout(continuar, 100);
-    requestAnimationFrame(() => { clearTimeout(oculto); setTimeout(continuar, 0); });
+    // El primer cuadro ya tiene las cifras. Iniciar el resto en el
+    // siguiente evita que su ráfaga de solicitudes compita con ese pintado.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      clearTimeout(oculto);
+      continuar();
+    }));
   }, continuar);
 }
 abrirLibro($('modulos'));
