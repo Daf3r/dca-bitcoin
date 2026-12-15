@@ -4738,14 +4738,20 @@ html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) .v-halo { opacity: 0.
    lo enseña (38b). */
 .v-humos { display: none; }
 html[data-ambiente~="humo"][data-efectos="todos"] .v-humos { display: inline; }
-.v-hu { fill: color-mix(in oklab, #ebe5dc 62%, var(--c3)); opacity: 0; transform-box: fill-box; transform-origin: center; animation: v-humo var(--t-ambiente) var(--t-sale) infinite; }
+.v-hu { fill:url(#m-humo) #f5e8d6; opacity: 0; transform-box: fill-box; transform-origin: center; animation: v-humo var(--t-ambiente) var(--t-sale) infinite; }
 /* Fuera de su hora (o sin «todos») no corre: solo se quita el nombre, para no pisar los retrasos y el ritmo de cada bocanada. */
 html:not([data-ambiente~="humo"]) .v-hu, html:not([data-efectos="todos"]) .v-hu { animation-name: none; }
 .v-hu-1 { animation-delay: -14s; } .v-hu-2 { animation-delay: -12s; }
 .v-hu-b { animation-duration: calc(var(--t-ambiente) * 1.125); }
 /* (39b) La segunda chimenea, con sus bocanadas a 2 s la una de la otra en su ciclo de 18 s. */
 .v-hu-b.v-hu-1 { animation-delay: -15.75s; } .v-hu-b.v-hu-2 { animation-delay: -13.5s; }
-@keyframes v-humo { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 9% { opacity: 0.5; } 50%, 100% { transform: translate(5px, -16px) scale(2.2); opacity: 0; } }
+@keyframes v-humo {
+  0% { transform:translate(0,0) scale(.44,.57); opacity:0; }
+  7% { transform:translate(-.65px,-2px) scale(.62,.91); opacity:.59; }
+  15% { transform:translate(1.4px,-5px) scale(1.15,1.1); opacity:.48; }
+  26% { transform:translate(.7px,-8px) scale(1.4,1.7); opacity:.32; }
+  50%,100% { transform:translate(5px,-16px) scale(2.2,1.85); opacity:0; }
+}
 @media (max-width: 899px) { .v-hu { animation-timing-function: steps(60); } }
 
 /* Navidad en el valle (1 de diciembre al 6 de enero): foquitos en los aleros, el nacimiento en su nicho y el pino con luces. */
@@ -5090,7 +5096,7 @@ html:is([data-cielo="atardecer"], [data-cielo="amanecer"]) .v-ig-ventana { fill:
 .v-plaza { fill: color-mix(in oklab, #d9c6a0 var(--v-luz), var(--monte)); }
 .v-plaza-borde { fill: none; stroke: color-mix(in oklab, #8f7a5c var(--v-som), var(--monte-sombra)); }
 .v-farol-poste { fill: none; stroke: color-mix(in oklab, #2a2725 74%, var(--monte-sombra)); stroke-linecap: round; }
-.v-farol-lampara { fill: color-mix(in oklab, #2a2725 70%, var(--monte-sombra)); }
+.v-farol-lampara { fill: color-mix(in oklab, #2a2725 70%, var(--monte-sombra)); fill-rule:evenodd; }
 .v-farol-luz { fill: none; stroke: var(--v-calida); stroke-linecap: round; display: none; }
 html:is([data-cielo="noche"], [data-cielo="atardecer"]) .v-farol-luz { display: inline; }
 html[data-cielo="noche"] .v-farol-lampara { fill:#66493e; }

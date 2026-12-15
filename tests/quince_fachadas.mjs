@@ -40,6 +40,17 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
           assert.ok(c.y1<=y-6.8*k||c.x0>=x+4.7*k||c.x1<=x-4.7*k,caso+' tendedero fuera de los puestos');
         }
       }
+      // Las dos curvas del humo se desvían hasta +5 px. El tendedero
+      // de la terraza queda fuera incluso cuando el horno está abierto.
+      for(const q of casas){
+        const casa=piezasCasa(q.x,sit.yg,q.s,q.i,sit.u,sol);
+        if(!casa.fogon)continue;
+        for(const [x,,k,largo] of lug.tendales){
+          const radio=(largo?7.2:3.96)*k;
+          const boca=casa.humo[0],humo=2.38*2.2*casa.k;
+          assert.ok(x+radio<boca-humo||x-radio>boca+5+humo,caso+' tendal fuera del humo');
+        }
+      }
       let borde=-Infinity;
       if(navidad&&lug.pino){
         const [x,,k]=lug.nacimiento;
