@@ -7068,7 +7068,7 @@ try {
     // caben, los tres; si no, la pareja o el grande; si no, ninguno. Nunca tocan nada.
     // 240 · El rótulo se apoya bajo la repisa. En horizontal caben
     // los dos peluches del libro grande sin tocar la marca ni el sendero.
-    const MATRIZ = { anio: [[390, 844, 3], [430, 873, 3], [390, 664, 3], [320, 568, 3], [844, 390, 1], [768, 1024, 3], [1440, 900, 3], [2560, 1440, 3]], mil: [[390, 844, 3], [1440, 900, 3], [320, 568, 0]], ballena: [[390, 844, 3], [1440, 900, 3], [844, 390, 2]], hoy: [[390, 844, 3], [844, 390, 2]] };
+    const MATRIZ = { anio: [[390, 844, 3], [430, 873, 3], [390, 664, 3], [320, 568, 3], [844, 390, 1], [768, 1024, 3], [1440, 900, 3], [2560, 1440, 3]], mil: [[390, 844, 3], [1440, 900, 3], [320, 568, 1]], ballena: [[390, 844, 3], [1440, 900, 3], [844, 390, 2]], hoy: [[390, 844, 3], [844, 390, 2]] };
     for (const [esc, tams] of Object.entries(MATRIZ)) {
       // Los datos del escenario se fijan a un miércoles: a 320×568 que quepa o no el oso depende de la cifra del saldo, que cambia con el día de la semana (un jueves salía 0).
       const srv = await servidor(esc, { FECHA_PRUEBA: '2026-11-18' });
@@ -7079,6 +7079,9 @@ try {
           const o = await osos(t.p);
           ok(o.n === esperados && o.fallos.length === 0, `25·sitio ${esc} ${w}×${h}: ${esperados} oso${esperados === 1 ? '' : 's'} y nada tocado (${resumen(o)})`);
           if (o.n) ok(!o.toque, `25·sitio ${esc} ${w}×${h}: no se tocan (un toque pasa a la escena)`);
+          if (esc === 'mil' && w === 320 && h === 568) {
+            eq([...o.quienes], ['grande'], '25·sitio · el rótulo a la derecha deja sitio para el vigía del libro largo');
+          }
           if (esc === 'anio' && w === 320 && h === 568) {
             const seVen = await t.p.evaluate(() => {
               const caras = [...document.querySelectorAll('#m-osos > .oso')].map(o =>
@@ -12669,7 +12672,11 @@ try {
             const alto = altitud(sats, escalaMontana(sats, innerWidth >= 1100 ? 4 : 3));
             const error = Math.abs(q('#m-yo').transform.baseVal.getItem(0).matrix.f - (a + (b - a) * alto));
             const etiquetas = [...host.querySelectorAll('#m-etiquetas text')];
+            const caras = [...host.querySelectorAll('#m-osos > .oso .oso-rasgos')].map(o => o.getBoundingClientRect());
+            const letreros = etiquetas.map(e => e.getBoundingClientRect());
             return {
+              vigias: caras.length > 0 && caras.every(c => c.width && c.height && letreros.every(b =>
+                c.right <= b.left || c.left >= b.right || c.bottom <= b.top || c.top >= b.bottom)),
               error, cima: Number(q('.es-cima').dataset.m) === meta,
               libre: etiquetas.length > 0 && etiquetas.every((e) => q('.frente').contains(e))
                 && Boolean(q('.nieve').ownerSVGElement.compareDocumentPosition(q('.frente')) & Node.DOCUMENT_POSITION_FOLLOWING),
@@ -12681,6 +12688,7 @@ try {
         });
         ok(datos.every((r) => r.error < .2 && r.cima), `74 · ${width} px · la escala coincide antes y después de cada hito`);
         ok(datos.every((r) => r.libre && r.hielo && r.apoyos), `74 · ${width} px · la nieve comparte recorte y queda detrás de los rótulos`);
+        ok(datos.every(r => r.vigias), `74 · ${width} px · la cornisa tiene sitio para los vigías sin rótulos sobre las caras`);
         ok(datos.every((r) => r.gruta && (width === 320 || r.risco)), `74 · ${width} px · gruta y, con sitio, risco de aves`);
       }
       eq(consola, [], '74 · sin errores al cambiar de escala');

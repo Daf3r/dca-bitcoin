@@ -17,9 +17,9 @@ const libro=[apertura,...habitual];
 // La consulta del minuto puede coincidir con el cambio de álbum en una
 // máquina lenta. El servidor de prueba debe devolver el mismo libro de
 // escenario que acaba de pintar la página, incluso para una lista vacía.
-const precios=new WeakMap(), compras=new WeakMap();
+const precios=new WeakMap(), librosDePrueba=new WeakMap();
 async function mostrar(p,datos) {
-  if(datos.compras)compras.set(p,datos.compras);
+  if(datos.compras)librosDePrueba.set(p,datos.compras);
   const previa=precios.get(p)??{precio:65000,viejo:false};
   precios.set(p,{precio:'precio' in datos?datos.precio:previa.precio,viejo:datos.viejo??previa.viejo});
   return p.evaluate(async datos=>{
@@ -115,10 +115,12 @@ async function anotar(p) {
   // Al probar el guardado se contesta aquí a la petición de la hoja.
   // Se observa el flujo completo sin escribir en el servidor.
   await p.route('**/api/compras',async r=>{
-    if (r.request().method()!=='POST') return r.continue();
+    if (r.request().method()!=='POST') return r.fallback();
     const datos=r.request().postDataJSON();
     post.push(datos.sats);
-    await r.fulfill({json:{...datos,id:50,precio:65000,creado:600}});
+    const nueva={...datos,id:50,precio:65000,creado:600};
+    librosDePrueba.set(p,[...compras,nueva]);
+    await r.fulfill({json:nueva});
   });
   await p.locator('#anotar').press('Enter');
   await p.fill('#h-sats','50000');
@@ -138,6 +140,8 @@ async function anotar(p) {
   assert.equal(await p.textContent('#hc-txt'),'3.15M sats');
   assert.equal(await p.locator('#hc-lacre .pa-cristal').count(),1);
   assert.equal(await p.textContent('#t-meta'),'3.3M sats');
+  const lectura=await p.evaluate(async()=>(await fetch('/api/compras')).json());
+  assert.deepEqual(lectura.map(c=>c.sats),[...compras.map(c=>c.sats),...post],'el refresco conserva el movimiento local');
   assert.equal(await p.locator('#hito-cel p').evaluate(e=>e.getBoundingClientRect().right<=innerWidth),true);
 }
 
@@ -346,8 +350,8 @@ try{
     p.setDefaultTimeout(18000);
     try {
       await p.clock.setFixedTime(new Date('2026-12-13T18:00:00Z'));
-      await p.route('**/api/compras',r=>r.request().method()==='GET' && compras.has(p)
-        ?r.fulfill({json:compras.get(p)}):r.continue());
+      await p.route('**/api/compras',r=>r.request().method()==='GET' && librosDePrueba.has(p)
+        ?r.fulfill({json:librosDePrueba.get(p)}):r.continue());
       await p.route('**/api/precio',r=>r.fulfill({json:{precio:65000,viejo:false,ts:Date.UTC(2026,11,13,18),fuente:'Coinbase',...precios.get(p)}}));
       await abrir();
       await p.evaluate(axe.source);

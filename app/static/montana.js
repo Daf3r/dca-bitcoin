@@ -2961,12 +2961,16 @@ function etiquetar(yo, sats = estado.sats) {
     // Si la segunda terraza queda cerca de la cima, el letrero
     // debajo del refugio deja libre la cara iluminada de la montaña.
     const cerca = W < 700 && estado.H > W && p.y - estado.c.sy < 76 * e && estado.c.base[1] - estado.c.sy < 215;
-    const opciones = cima ? [otro, encima, fuera] : cerca ? [abajo, otro, fuera, encima] : [fuera, otro, encima, abajo];
+    // Si el cartel tiene que ir a la derecha de un refugio alto,
+    // dejar entre los dos un asiento en la nieve para los vigías.
+    const hueco = cerca && lado > 0 && !cima ? Math.max(0, Math.min(28 * e, W - 6 - fuera.x - w)) : 0;
+    const lateral = hueco ? { ...fuera, x: fuera.x + hueco, tx: fuera.tx + hueco } : fuera;
+    const opciones = cima ? [otro, encima, fuera] : cerca ? [abajo, otro, lateral, fuera, encima] : [fuera, otro, encima, abajo];
     const b = opciones.find((o) => !choca(o, m));
     if (!b) continue;
     cajas.push(b);
-    if (b === fuera && !cima) { // el rótulo se apoya en la repisa de su campamento: la losa sigue, igual de gruesa, hasta él
-      const fin = (b.w + dx + DH * e) / e + 1.5, q = (pts) => `M${pts.map(([x, y]) => `${f1(p.x + x * lado * e)} ${f1(p.y + y * e)}`).join('L')}Z`;
+    if ((b === fuera || b === lateral) && !cima) { // el rótulo se apoya en la repisa de su campamento: la losa sigue, igual de gruesa, hasta él
+      const fin = (b.w + dx + DH * e + (b === lateral ? hueco : 0)) / e + 1.5, q = (pts) => `M${pts.map(([x, y]) => `${f1(p.x + x * lado * e)} ${f1(p.y + y * e)}`).join('L')}Z`;
       const [arriba, canto] = losa(q, REPISA - 9, fin);
       repisa += arriba; repisaM += canto;
     }
