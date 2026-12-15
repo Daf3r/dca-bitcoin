@@ -103,6 +103,12 @@ Se alternaron doce aperturas, seis por versión, con 52 movimientos ficticios en
 
 El beneficio se concentró en la espera de los paseantes. La diferencia de 19 ms en el saldo y 49 ms en la montaña queda dentro de la variación entre corridas. Esta comparación cuenta la primera llamada a `drawImage` en el lienzo de los paseantes. El seguimiento de la pantalla de un teléfono físico queda aparte.
 
+### El regreso al campamento
+
+Al volver de un interior en 390 px, el navegador llegó a mover el paisaje 10 px de lado. El desplazamiento suave hacia el botón de visita también podía terminar después de cerrar la ficha y dejar la bandera bajo la cabecera. Ahora el paisaje conserva el encuadre y el foco se desplaza al instante mientras se visita la ficha. El recorrido de la página, los gestos de los osos y las animaciones del pueblo se mantienen.
+
+`refugios_de_altura.mjs` recorre los 12 refugios, vuelve con Escape y comprueba el foco, el centro de la zona de toque y la posición del paisaje. La prueba también revalida el libro a mitad del recorrido. En una ejecución larga, el refresco del minuto sustituía las compras ficticias de esa cota por las del escenario inicial. Se corrigió el servidor simulado de la prueba. Comprobado en Chromium y WebKit de Linux a 320, 390 y 1360 px.
+
 ### Recorrido de entrega
 
 - **Resumen y visita.** Comprobar el ascenso, la plaza al aire libre, los recados, la reducción de movimiento, la pausa tras el álbum y el regreso. Revisar en un segundo perfil que la invitación solo muestra el paisaje.
