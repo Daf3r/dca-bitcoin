@@ -995,7 +995,16 @@ function vigilarNoches() {
 // Un solo taller por escena. Con movimiento reducido se monta una
 // postura de la lámina de fachadas, sin descargar el motor de la calle.
 let escenarioCalle,turnoCalle=0,pararCalle;
-function prepararCalle(host,sit,lug,W,H,vecinos,lago) {
+// El encargo solo conoce la geometría de la primera etapa ya ganada.
+// No recibe las compras ni la altura del libro. El modo visita no usa la ruta.
+function primeraRuta({campos,camino,sats,enAltura,esc,ec,W,H}) {
+  const primero=campos[0];
+  if(!primero||primero.cima||sats<primero.m)return null;
+  const final=enAltura(altitud(primero.m,esc));
+  const casa={x:primero.p.x+DH*primero.lado*ec,y:primero.p.y};
+  return {casa,final,punto:l=>camino.getPointAtLength(l),W,H,k:Math.max(.7,ec*.76)};
+}
+function prepararCalle(host,sit,lug,W,H,vecinos,lago,ruta) {
   if(host.id!=='montana')return;
   let previa=pararCalle?.();
   pararCalle=null;
@@ -1003,7 +1012,7 @@ function prepararCalle(host,sit,lug,W,H,vecinos,lago) {
   escenarioCalle=null;
   if(!lug.pino||!lug.kiosko)return;
   const calle={
-    W,H,lago,yg:sit.yg,fondo:sit.fondoCalle,viento:vientoEnPlaza,pasaTren:()=>pasoDelTren(host),presentes:()=>vecinos.lista,u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
+    W,H,lago,ruta,yg:sit.yg,fondo:sit.fondoCalle,viento:vientoEnPlaza,pasaTren:()=>pasoDelTren(host),presentes:()=>vecinos.lista,u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
     iglesia:lug.atrio[3]?.[0],kiosko:lug.kiosko,puertas:(lug.umbrales??[]).map(c=>c.puerta[0]),
     umbrales:lug.umbrales??[],fuente:lug.fuente,escuela:lug.escuela?.lado,portal:lug.nacimiento,
     limites:lug.borde,pino:(lug.pino.x1-lug.pino.x0)/18.8,
@@ -1828,7 +1837,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   if (tocable || pelicula || ambiente) vigilarTurno(host, infoV); // (35) los vecinos cambian de turno con la página abierta
   if (host === estado?.host || caminando?.host === host) pararCamino(); // (49) una escena nueva no hereda un vecino a medio camino
   if (infoV.conCapa) capaVecino(host, infoV, infoV.turno); // (37) el vecino que se mueve, en su capa
-  if (patio) prepararCalle(host,pb,lugV,W,H,infoV,lg);
+  if (patio) prepararCalle(host,pb,lugV,W,H,infoV,lg,ambiente ? null : primeraRuta(estado));
   if (ambiente) {
     host.querySelector('#m-etiquetas')?.replaceChildren();
     host.querySelector('#m-desc').textContent = 'Los osos en la sierra, el pueblo y el lago.';

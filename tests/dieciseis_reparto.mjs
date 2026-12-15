@@ -1,0 +1,87 @@
+// 365 · El vecino comparte reloj con la calle y solo sube por terreno ganado.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { pagina, servidor } from './segunda_base.mjs';
+import { tramoReparto } from '../app/static/reparto.js';
+
+const recta={punto:l=>({x:l,y:120}),final:210,casa:{x:210,y:120},k:1,W:260,H:180};
+const libre=tramoReparto(recta,[]);
+assert.ok(libre.de>10 && libre.hasta<=recta.final && libre.hasta>150);
+const obstaculo={x:170,y:91,w:12,h:11};
+const corto=tramoReparto(recta,[obstaculo]);
+assert.ok(corto.hasta<156 && corto.hasta>125,'deja paso a la etiqueta');
+assert.equal(tramoReparto(recta,[{...obstaculo,x:75}]),null,'sin sitio para acercarse al porche');
+assert.equal(tramoReparto({...recta,final:33},[]),null,'no inventa un camino corto');
+const vuelta={...recta,punto:l=>({x:260-l,y:120}),casa:{x:50,y:120}};
+assert.deepEqual(tramoReparto(vuelta,[]),libre);
+
+const s=await servidor('portafolio'),b=await chromium.launch();
+const oso='#montana .m-reparto',carga='/reparto.js';
+try{
+  for (const [width,height,dia,hora,tele] of [
+    [430,873,'2026-03-10',9,false],[320,568,'2026-12-01',14,false],
+    [390,844,'2026-12-24',20,true],[1280,720,'2027-01-06',21,true],
+  ]){
+    const {p,abrir,cerrar}=await pagina(b,s.url,{width,height,muestra:true,lector:tele,dia,hora,tema:'oscuro',config:{delDia:dia}});
+    const pedidos=[];
+    p.on('request',r=>{const u=new URL(r.url());if(u.pathname===carga)pedidos.push(u.search);});
+    if(width===390)await p.clock.setFixedTime(new Date('2026-12-24T20:12:00-06:00'));
+    await abrir('/?motor=svg'+(tele?'#tv':''));
+    const saldo=()=>p.locator('#s-saldo-v').textContent();
+    const antes=await saldo();
+    await p.waitForSelector(oso+'[data-tramo="ida"] .rep-camina',{timeout:25000});
+    const vecino=p.locator(oso);
+    assert.equal(await vecino.count(),1);
+    assert.ok(await vecino.evaluate(e=>e.parentElement.id==='montana'
+      && [...e.querySelectorAll('svg')].every(s=>s.clientWidth<=57 && s.clientHeight<=50)),
+      'la marcha y el porche se pintan en dos capas pequeñas');
+    assert.equal(await vecino.getAttribute('aria-hidden'),'true');
+    assert.equal(await vecino.evaluate(e=>getComputedStyle(e).pointerEvents),'none');
+    assert.equal(await vecino.locator('.rep-paquete').count(),hora===9?0:1);
+    assert.equal(await vecino.locator('.rep-pan').count(),hora===9?1:0);
+    assert.equal(await vecino.locator('.rep-farol').count(),tele?1:0);
+    assert.equal(pedidos.length,1);
+    assert.match(pedidos[0],/^\?v=[a-f0-9]+$/);
+    if(width===390){
+      // El «hace 1 año» cruza la curva de este libro. Ni su larga estela
+      // debe bloquear la marcha ni el repartidor debe tapar al otro oso.
+      const eco=p.locator('#m-eco .eco-anillo');
+      await eco.waitFor({state:'attached'});
+      await p.waitForSelector(oso+'[data-tramo="entrega"] .rep-camina',{timeout:27000});
+      const [a,b]=await Promise.all([vecino.locator('.rep-camina').boundingBox(),eco.boundingBox()]);
+      assert.ok(a.x+a.width<b.x || a.x>b.x+b.width || a.y+a.height<b.y || a.y>b.y+b.height,JSON.stringify({miel:a,eco:b}));
+      await p.evaluate(async()=>{
+        localStorage.setItem('libro.hora','23.5');
+        const tv=await import(document.querySelector('link[rel=modulepreload][href^="/tv.js"]').href);
+        tv.latir();
+      });
+      await p.waitForSelector('html[data-tv-duerme]',{state:'attached'});
+      await p.waitForSelector(oso,{state:'detached'});
+    }else if(width===430){
+      const inicio=await vecino.locator('.rep-camina').boundingBox();
+      await p.waitForSelector(oso+'[data-tramo="entrega"] .rep-camina',{timeout:27000});
+      const llegada=await vecino.locator('.rep-camina').boundingBox();
+      assert.ok(Math.hypot(llegada.x-inicio.x,llegada.y-inicio.y)>55);
+      await p.waitForFunction(()=>Number(document.querySelector('.rep-porche')?.getAttribute('opacity'))>.6);
+      await p.waitForSelector(oso+'[data-tramo="vuelta"] .rep-camina',{timeout:8000});
+      assert.equal(await vecino.locator('.rep-cesta').getAttribute('opacity'),'0');
+      assert.equal(await saldo(),antes);
+      await p.evaluate(()=>document.documentElement.setAttribute('data-discreto',''));
+      await p.waitForSelector(oso,{state:'detached'});
+    }else{
+      if(width===320){
+        await p.setViewportSize({width:844,height:390});
+        await p.waitForFunction(()=>document.querySelector('#montana > svg')?.viewBox.baseVal.width===844);
+        await p.setViewportSize({width,height});
+        await p.waitForFunction(()=>document.querySelector('#montana > svg')?.viewBox.baseVal.width===320);
+        await p.waitForSelector(oso+' .rep-camina',{timeout:25000});
+        assert.equal(await vecino.count(),1);
+        assert.equal(pedidos.length,1);
+      }
+      await p.emulateMedia({reducedMotion:'reduce'});
+      await p.waitForSelector(oso,{state:'detached'});
+    }
+    await cerrar();
+    console.log('365 ·',width,width===390?'eco de un año y apagado':tele?'regalos y farol en TV':hora===9?'ida, entrega y vuelta':'regalos en la curva pequeña');
+  }
+}finally{await b.close();s.parar();}

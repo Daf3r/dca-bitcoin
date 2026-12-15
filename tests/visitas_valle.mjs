@@ -220,7 +220,7 @@ async function visitante(b,url,enlace,width) {
     if(u.origin!==url) errores.push('origen ajeno');
     if(r.url().includes(clave)) errores.push('clave en la petición');
     if(u.pathname.startsWith('/api/')&&!verificar) errores.push('API privada');
-    if(['/','/login','/ambiente','/estado.js','/app.js','/datos.js','/cuenta.js'].includes(u.pathname)) errores.push('libro');
+    if(['/','/login','/ambiente','/estado.js','/app.js','/datos.js','/cuenta.js','/reparto.js'].includes(u.pathname)) errores.push('libro');
     if(verificar) {
       if(r.method()!=='GET' || r.headers().referer || u.search) errores.push('petición de visita incorrecta');
     } else if(JSON.stringify(r.headers()).includes(clave)) errores.push('clave fuera de la comprobación');
@@ -240,7 +240,7 @@ async function visitante(b,url,enlace,width) {
     assert.ok(p.url()===url+'/visita','se borra el fragmento');
     assert.ok(await p.evaluate(secreto=>{
       const d=document.documentElement, datos=[document.title,d.innerText,...[...d.querySelectorAll('[aria-label]')].map(e=>e.getAttribute('aria-label'))].join(' ');
-      return !document.querySelector('a[href],#s-sats,#cuenta-btn,#m-etiquetas > *,[data-cuenta],[data-boton],[data-lector]')
+      return !document.querySelector('a[href],#s-sats,#cuenta-btn,#m-etiquetas > *,.m-reparto,[data-cuenta],[data-boton],[data-lector]')
         && !/Luna|\bAna\b|\bsats?\b|\bBTC\b|\bsaldo\b|\bcompras?\b/i.test(datos)
         && ![d.outerHTML,JSON.stringify(localStorage),JSON.stringify(sessionStorage),JSON.stringify(history.state)].some(v=>v?.includes(secreto));
     },clave),'sin nombres, cifras, enlaces al libro o clave en pantalla y almacenamiento');
