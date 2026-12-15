@@ -2107,6 +2107,15 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   const L = await import('../app/static/lib.js');
   const GEO = JSON.parse(fs.readFileSync(new URL('./osos_geo.json', import.meta.url), 'utf8'));
   const enPol = (pts, x, y) => { let d = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) d = !d; } return d; };
+  // La rejilla del cielo conserva el mismo borde que la de la nieve,
+  // también en las aristas horizontales y los vértices de la silueta.
+  const cresta = [[-2,18],[2.5,7],[6,9],[9,3],[12,3],[15,9],[18,6],[21,18]];
+  for (const paso of [1,3]) {
+    const filas = O.interiorPorFilas(cresta,-3,25,paso);
+    const coincide = Array.from({length:25}, (_,j) =>
+      Array.from({length:55}, (_,i) => i*.5-3).every(x => filas(x,j) === O.dentroDe(cresta,x,-3+j*paso)));
+    ok(coincide.every(Boolean), '356 · silueta y aristas a paso de '+paso+' px');
+  }
   // Los vértices de cada oso salen del propio dibujo: se dibuja uno solo y se leen sus trazos.
   const puntosDe = (svg) => [...svg.matchAll(/d="([^"]+)"/g)].flatMap((m) => [...m[1].matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((q) => [Number(q[1]), Number(q[2])]));
   for (const [nombre, g] of Object.entries(GEO)) {

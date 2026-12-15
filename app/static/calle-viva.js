@@ -1,6 +1,7 @@
 // 309 · Un mandado de una acera a otra y alguien que se detiene a saludar.
 // Un solo reloj para la calle, la familia y la ráfaga. El precio, si se
 // sigue en este aparato, solo aporta la dirección e intensidad del viento.
+import {tallerCalle} from './movimiento.js';
 import {describirCalle} from './calle-quieta.js';
 import {telar,aguaDeLaPila,pasarRecado} from './arte-calle-viva.js';
 import {escenaDiciembre,serieDeCasas,barcaDeDiciembre} from './diciembre.js';
@@ -437,6 +438,18 @@ export function montarCalle(host,calle,previa) {
   }
   let nivel=0,patioJuego;
   const reloj=previa?.reloj??{ahora:0};
+  // La primera entrega sale después de la subida inicial. Compartir el
+  // reloj evita otro ciclo de animación y una descarga en modo quieto.
+  let reparto,pedido=false;
+  function entregar(dt){
+    if(!calle.ruta||reloj.ahora<4)return;
+    if(reparto){reparto.pasar(dt,obra.programa);return;}
+    if(pedido||document.getElementById('principal')?.inert)return;
+    pedido=true;
+    tallerCalle('reparto').pendiente.then(m=>{
+      if(!baja.signal.aborted)reparto=m.montarReparto(host,calle.ruta,reloj);
+    }).catch(()=>{}); // La calle también funciona sin este detalle opcional.
+  }
   let obra,material,relato,clave='',activo=false,aLaVista=false,bajo=false;
   let programado,cuadro,tiempo=0,anterior=0,plan,juegos,comprobar=0;
   const boton=host.parentElement?.querySelector('#m-pueblo');
@@ -520,6 +533,7 @@ export function montarCalle(host,calle,previa) {
     }
     const dt=pasoCalle(anterior,ahora);
     reloj.ahora+=dt;
+    entregar(dt);
     if(!reloj.acto)tiempo+=dt;
     anterior=ahora;
     const curso=recreo(plan,tiempo);
@@ -589,6 +603,7 @@ export function montarCalle(host,calle,previa) {
     relato.frente(ctx,tiempo,tramo,vecinos,material.pintar);
   }
   function parar(){
+    reparto?.guardar();
     clearTimeout(programado);
     cancelAnimationFrame(cuadro);
     anterior=0;

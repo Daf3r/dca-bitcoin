@@ -166,6 +166,7 @@ jobs:
           node tests/dieciseis_sala.mjs
           node tests/dieciseis_correo.mjs
           node tests/dieciseis_anden.mjs
+          node tests/dieciseis_reparto.mjs
       - name: Cuarta expedición · Galería y partitura
         if: matrix.parte == '2/3'
         run: node tests/cuarta_galeria.mjs

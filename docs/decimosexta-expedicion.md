@@ -27,6 +27,14 @@ Se alternaron la base `e1a418f` y esta versión en Chromium de Linux, con 52 mov
 
 En la red limitada se ve el escalador 1,29 s antes y la plaza 1,62 s antes. El saldo y las tarjetas se mantienen a menos de 10 ms de sus medianas anteriores en ambos perfiles. La navegación se habilitó 321 ms más tarde con la red limitada y 142 ms más tarde en local. La diferencia de la plaza en local fue de 17 ms. Conviene comprobar en un dispositivo real el tiempo hasta el primer toque en «Anotar» y «Movimientos» tras actualizar la app. Estas medidas corresponden a la apertura y son independientes de los fps al deslizar.
 
+### La silueta del cielo
+
+La cumbre y el cielo usan los mismos cruces de la montaña con cada fila. Los osos se sientan con precisión de un píxel y los astros consultan su cuadrícula de tres píxeles. Al separar dos puntos, si un solo eje ya supera el margen, se evita calcular la distancia. Se conserva el orden de búsqueda. Ordenar las casillas por cercanía añadió trabajo sin una ventaja consistente.
+
+En 16 geometrías de 320 a 2560 px se reprodujeron tres cielos por geometría (Orión, el Alacrán y cielo sin figura). Los 48 dibujos coincidieron con los anteriores. El control de la silueta compara 2750 puntos de ambas cuadrículas con la regla original, incluidos vértices y bordes horizontales.
+
+Se alternaron 18 aperturas por versión en Chromium de Linux con seis tamaños entre 320 y 1920 px, distintas fechas y sin reutilizar la caché. La mediana de la búsqueda de posiciones pasó de 70,3 a 66,3 ms. La del primer dibujo de la plaza fue de 1793 y 1823 ms respectivamente. La variación entre aperturas fue grande, así que esta prueba no demuestra una mejora del tiempo total.
+
 ## 357 · La estación del valle
 
 En pantalla grande el último bloque llega a un andén. El jefe de estación enciende el farol al recibir una altura mayor. Los diez pilotos cuentan minutos transcurridos hasta el décimo. La cifra de tiempo sigue avanzando después. El ajuste, el millón y el halving conservan sus estimaciones y su turno cada veinte segundos.
@@ -147,3 +155,21 @@ El andén se mide antes de buscar el espacio libre. Cuando solo cabe una tarjeta
 La deriva para evitar marcas en la pantalla mueve el saldo hasta 12 px. En 320 × 568, tres de sus nueve posiciones dejaban sin sitio al andén y siete podían ocultar el apunte al llegar su turno. Si fallan las ubicaciones habituales, se prueba el espacio entre el saldo y los rótulos con separaciones de 10, 8 y 6 px. Se respetan el tamaño del texto, las demás tarjetas y la silueta. La prueba de la pantalla pequeña recorre las nueve posiciones y seis instantes por posición. En una comprobación adicional de los ocho tamaños, las 72 combinaciones mostraron tanto la estación como el apunte en su turno.
 
 Al usar una fuente de reserva, «Último bloque» podía ocupar dos líneas y dejar sin sitio al tren en 30 de los 54 instantes de la pantalla pequeña. El título ahora dispone de todo el ancho. En 320 × 568 se recuperaron esos 30 turnos y el conjunto pasó de 77 a 67 px de alto con la letra habitual. La prueba repite las nueve posiciones con mayor espaciado, siete dígitos, diecinueve bloques por hora y tres antigüedades.
+
+## 365 · Miel sube al refugio
+
+Cuando alcanzas el primer campamento, Miel sigue la curva naranja hasta el porche. Lleva pan de la plaza y, del 1 de diciembre al 6 de enero, un regalo. Al anochecer enciende el farol. Al llegar saluda, el refugio le responde con una luz y vuelve con la cesta vacía. Se ve directamente en Resumen y en la TV. La visita se mantiene separada de las metas del libro.
+
+El recorrido usa la distancia del sendero ya dibujado. Se detiene antes de los rótulos, del montañista y del eco de hace un año. A escala grande puede probar un tamaño un 10 % menor para pasar bajo un rótulo. El tamaño de los textos se conserva. La fecha del eco elige entre las posiciones legibles la que deja libre más camino. El oso de hace un año y la huella se mantienen en su sitio. Si ese oso ocupa la curva y la puerta queda lejos, Miel se detiene a saludarlo. Un corazón sube desde su manopla y regresa con la cesta. Si tampoco hay espacio para el encuentro, se omite el viaje. El trayecto de ida dura entre 8 y 22 segundos según la distancia, la entrega 2,9 segundos y la vuelta un 15 % menos que la ida. Después descansa 55 segundos sin dejar elementos en la escena.
+
+El módulo espera cuatro segundos del reloj de la calle y la activación de los controles. Solo recibe geometría, tiempo y el turno de la plaza. Sin etapa alcanzada, con movimiento reducido o en el paisaje de visita se evita la descarga. Al ocultar la escena se retiran el personaje y la luz. Al volver o girar la pantalla se conserva la fase y se calcula otra vez el espacio libre.
+
+El primer dibujo sumaba hasta 61 elementos mientras Miel caminaba. Al salir de la plaza se pintan una sola vez las botas, la cesta, el abrigo, la manopla, el farol, la cara, los ojos y la sombra en una tira fuera de pantalla. Se combinan en cada paso con sus propios giros. El árbol de la página gana tres elementos durante el viaje, un contenedor y dos lienzos para la marcha y la luz del porche o el corazón. Si el equipo no puede reservar otro lienzo, el resto de la plaza continúa y se reintenta en el próximo turno.
+
+En dos muestras de 4,5 segundos en Chromium, la superficie móvil midió 38 × 33 px a 430 × 873 con densidad 3 y 56 × 49 px a 1440 × 900 con densidad 1. El frente completo de la montaña registró tres repintados y uno, respectivamente. Los contadores de capas no miden los FPS del dispositivo.
+
+`tests/dieciseis_reparto.mjs` cubre el camino en ambos sentidos, la entrega, el encuentro, los obstáculos, los regalos, el farol, el cambio de orientación y el reposo. Lee la silueta y los colores del lienzo para detectar una capa vacía, una chaqueta de otra temporada o una cesta que falta o reaparece al volver. Con 36 578 sats y la plaza activa no se pidió el reparto. Con el reparto activo, mil compras ficticias y cohetes de Nochebuena, la escena de 1920 × 1080 bajó de 1084 a 1026 elementos sobre un límite de 1100. En TV, el rótulo de 100k impedía el saludo. Con el ajuste de tamaño, 192 muestras desde la salida hasta encender la puerta dejaron al menos 2 px libres frente a los rótulos, las tarjetas y los demás osos del camino. Pasaron también los controles de Navidad, lluvia y verano y el presupuesto de la escena del bloque 1000.
+
+Con dos libros ficticios se recorrieron 18 tamaños por libro, nueve posiciones contra el quemado y seis turnos por posición. En los 1944 casos hubo una ruta y se mantuvieron más de 21 px de separación respecto de las tarjetas de la sala, el precio y el valor del saldo. En el libro de muestra de Nochebuena, 12 tamaños admitían la entrega y los otros seis permitían el encuentro. Antes quedaban siete tamaños sin salida. En el de mil compras se pudo entregar en los 18 tamaños.
+
+Después de integrar la vía compacta se repitió el recorrido en 28 tamaños por libro. En las 3024 combinaciones se encontró un camino libre. La separación más pequeña entre la zona de paso y el valor del saldo fue de 5,9 px en 568 × 320. En Nochebuena hubo catorce tamaños con entrega y catorce con saludo. Con mil compras se pudo llegar al porche en los 28 tamaños. Son mediciones geométricas de Chromium en Linux.
