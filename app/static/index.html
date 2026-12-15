@@ -325,6 +325,7 @@
     <time class="tvr-t" id="tvr-t"><b id="tvr-h"></b> <small id="tvr-ap"></small></time><span class="tvr-f" id="tvr-f"></span></p>
   <!-- El marco de la historia (idea 32): cada 10 minutos, 40 segundos, uno de los dibujos de «Tu historia» a toda la pantalla. -->
   <section class="tv-marco" id="tv-marco" aria-labelledby="tvm-t" hidden>
+    <svg class="tvm-paisaje" aria-hidden="true" focusable="false" viewBox="0 0 1440 220" preserveAspectRatio="none"><use href="#tv-paisaje"/></svg>
     <div class="tvm-lienzo dh-lienzo" id="tvm-lienzo"></div>
     <div class="tvm-txt">
       <p class="tvm-k">De la historia del libro</p>
@@ -332,15 +333,19 @@
       <p class="tvm-desc" id="tvm-desc"></p>
       <i class="tvm-tiempo" aria-hidden="true"></i>
       <div id="tv-mando" role="group" aria-label="Controles del álbum" hidden>
-        <span id="tvm-cuenta" aria-live="polite" aria-atomic="true"></span>
-        <button type="button" id="tvm-prev" aria-label="Página anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-        <button type="button" id="tvm-pausa">Pausa</button>
-        <button type="button" id="tvm-next" aria-label="Página siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-        <button type="button" id="tvm-explorar" hidden>Explorar</button>
-        <button type="button" id="tvm-paseo">Paseo</button>
-        <button type="button" id="tvm-contraste" aria-pressed="false">Contraste</button>
-        <button type="button" id="tvm-volver">Volver</button>
-        <small id="tvm-ayuda"><span><kbd>←</kbd> <kbd>→</kbd> Páginas</span><span><kbd>Intro</kbd> Pausa</span><span id="tvm-elegir" hidden><kbd>↑</kbd> Explorar</span><span><kbd>↓</kbd> Paseo</span><span><kbd>Esc</kbd> Valle</span></small>
+        <div class="tvm-paginas">
+          <span id="tvm-cuenta" aria-live="polite" aria-atomic="true"></span>
+          <button type="button" id="tvm-prev" aria-label="Página anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+          <button type="button" id="tvm-pausa">Pausa</button>
+          <button type="button" id="tvm-next" aria-label="Página siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <div class="tvm-acciones">
+          <button type="button" id="tvm-explorar" hidden>Explorar</button>
+          <button type="button" id="tvm-paseo">Paseo</button>
+          <button type="button" id="tvm-contraste" aria-pressed="false">Contraste</button>
+          <button type="button" id="tvm-volver">Volver</button>
+        </div>
+        <small id="tvm-ayuda"><span><kbd>←</kbd> <kbd>→</kbd> Páginas</span><span><kbd>Intro</kbd> <span id="tvm-intro">Pausa</span></span><span id="tvm-elegir" hidden><kbd>↑</kbd> <span id="tvm-arriba">Explorar</span></span><span><kbd>↓</kbd> Paseo</span><span><kbd>Esc</kbd> Valle</span></small>
         <small id="tvm-ayuda-obra" hidden><span><kbd>←</kbd> <kbd>→</kbd> Recorrer</span><span><kbd>Esc</kbd> Álbum</span></small>
       </div>
     </div>

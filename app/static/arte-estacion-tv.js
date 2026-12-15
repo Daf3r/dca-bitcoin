@@ -91,4 +91,34 @@ export const grabados = `
     <path stroke="#0b2b34" stroke-width="9" stroke-linecap="round" d="M7 107h130"/>
     <path stroke="#d49250" stroke-width="4" stroke-linecap="round" d="M8 104h128"/>
     <path stroke="#ffe1a0" stroke-width="1.6" d="M9 102h126"/>
+  </symbol>
+  <symbol id="tv-paisaje" viewBox="0 0 1440 220" preserveAspectRatio="none">
+    <path fill="#4b9d99" opacity=".2" d="M0 35l50 32 62-34 26 22 30 4 81 73 32-12 35 27 54-55 38 33 21-11 47 43 22-12 50 20 141 9 170-15 44-19 43 7 78-51 30 18 32-15 31 10 46-52 22 18 47-45 72 43 68-62 68 28v183H0Z"/>
+    <path fill="#8bc5b0" opacity=".19" d="M65 58l47-25 26 22 30 4 29 27-42-17-9 9-30-29-3 16-15-9-30 11Zm1125 13 23-14 22 18 47-45 47 28-52-13-4 25-7-8-18 23-16-1-16-12-14 9Zm145 30 37-80 68 28v17l-59-27-5 26-8-6-8 9Z"/>
+    <path fill="#419090" opacity=".22" d="M0 102l60-14 92 38 46-21 104 45 49-7 75 24 133 10 149 22 99-26 114-14 101-27 54 19 110-39 82-17 85 21 87-47v161H0Z"/>
+    <path fill="#0c4855" opacity=".6" d="M0 89q95 33 115 18l88 24 34 22 93 4 62 35 188-14 176 16 119-5 122-21 118-8 113-12 92-41 67 11 53-14v116H0Z"/>
+    <path fill="#0c3340" d="M0 131q38-11 99 10l66-8 150 17 64 20 38 24 211 24-67 2H0ZM1440 124l-137 16-41-9-149 42-158 47h485Z"/>
+    <g fill="#092834">
+      <defs><path id="tv-abeto" d="M0 0l-8 26 4-2-11 23 6-3-12 26 10-5-13 29 21-5v14h6V89l21 5-13-29 10 5-12-26 6 3L4 24l4 2Z"/></defs>
+      <use href="#tv-abeto" transform="translate(6 24) scale(1.26)"/>
+      <use href="#tv-abeto" transform="translate(49 68) scale(.88)"/>
+      <use href="#tv-abeto" transform="translate(80 92) scale(.72)"/>
+      <use href="#tv-abeto" transform="translate(112 46) scale(1.2)"/>
+      <use href="#tv-abeto" transform="translate(157 88) scale(.78)"/>
+      <use href="#tv-abeto" transform="translate(209 104) scale(.68)"/>
+      <use href="#tv-abeto" transform="translate(244 88) scale(.92)"/>
+      <use href="#tv-abeto" transform="translate(276 124) scale(.62)"/>
+      <use href="#tv-abeto" transform="translate(365 128) scale(.54)"/>
+      <use href="#tv-abeto" transform="translate(1096 149) scale(.47)"/>
+      <use href="#tv-abeto" transform="translate(1134 122) scale(.7)"/>
+      <use href="#tv-abeto" transform="translate(1198 92) scale(.84)"/>
+      <use href="#tv-abeto" transform="translate(1232 84) scale(.98)"/>
+      <use href="#tv-abeto" transform="translate(1262 121) scale(.53)"/>
+      <use href="#tv-abeto" transform="translate(1312 48) scale(1.4)"/>
+      <use href="#tv-abeto" transform="translate(1368 63) scale(.98)"/>
+      <use href="#tv-abeto" transform="translate(1426 14) scale(1.56)"/>
+      <path d="M0 146q98-21 214 13l85 5 138 38 162 18H0ZM1440 131l-133 28-128 12-128 22-196 27h585Z"/>
+    </g>
+    <path fill="none" stroke="#eab474" stroke-linecap="round" stroke-width="3" opacity=".65" d="M234 144h.7m28 5h.8m14-2h.8m42 6h.8m9-1h.8m27 6h.8m18-2h.8m12 8h.8m13 2h.8m41 8h.8m610-21h.8m20-2h.8m60-26h.7m10 2h.7m24 12h.7m40-8h.7m103-29h.7m68-14h.7"/>
+    <path fill="#6fa5a4" opacity=".24" d="M566 187h257l61 3-101 2-26 3 137 1-60 4H670l36-4-77-4Zm-1 19h121l19 3h-81Zm200 6h155l-60 3h-88Z"/>
   </symbol>`;

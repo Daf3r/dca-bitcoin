@@ -6,7 +6,7 @@ import { sismografo } from './arte.js';
 import { sinMovimiento } from './movimiento.js';
 import { pintarMontana } from './pintar.js';
 import { franjaDelTren } from './montana.js';
-import { dibujoDe, detalleDe } from './historia.js';
+import { dibujoDe, detalleDe, leyendaDeSala } from './historia.js';
 import { preferenciaCronista } from './anuario.js';
 import { paginasSala, laminaSala, escenaDeSala, lucesDeSala } from './sala.js';
 import { caminoTV, cargarRed, girarFechaTV, pintarRed } from './red.js';
@@ -512,8 +512,20 @@ function salirDelAlbum() {
 function estadoMando() {
   const pausa = sala.pausa;
   raiz.toggleAttribute('data-sala-pausa',pausa);
-  $('tvm-pausa').textContent = pausa ? 'Continuar' : 'Pausa';
+  $('tvm-intro').textContent = $('tvm-pausa').textContent = pausa ? 'Continuar' : 'Pausa';
   $('tvm-cuenta').textContent = `${sala.indice+1} / ${sala.paginas.length}`;
+}
+function rotularObra(obra) {
+  const lienzo = $('tvm-lienzo');
+  if (obra && obra.tipo !== 'lago') {
+    lienzo.setAttribute('role','img');
+    lienzo.setAttribute('aria-label',obra.desc);
+    $('tvm-desc').textContent = leyendaDeSala(obra);
+  } else {
+    lienzo.removeAttribute('role');
+    lienzo.removeAttribute('aria-label');
+    if (obra) $('tvm-desc').textContent = obra.desc;
+  }
 }
 function pintarLamina() {
   const { indice, paginas } = sala;
@@ -533,12 +545,13 @@ function pintarLamina() {
     lienzo.dataset.panuelo = color;
     if (pagina.franja) sala.obra = lucesDeSala(pagina,sala.dia);
     lienzo.innerHTML = sala.obra?.svg ?? laminaSala(pagina,quien);
+    rotularObra(null);
     $('tvm-desc').textContent = pagina.texto;
   } else {
     const d = dibujoDe(pagina.vh,null,{ libro:true,anio:null,tele:true });
     sala.obra = d;
     lienzo.innerHTML = d.svg;
-    $('tvm-desc').textContent = d.desc;
+    rotularObra(d);
   }
   controlesObra(false);
   caja.querySelector('.tvm-k').textContent = pagina.rotulo || (pagina.kiosco ? 'La plaza del valle' : pagina.vh ? 'Historia del libro' : 'Álbum del valle');
@@ -646,8 +659,9 @@ function controlesObra(dentro) {
     marco.querySelector('.tvm-oso')?.remove();
     marco.querySelector('.dh-horizonte')?.remove();
   }
+  if (dentro) rotularObra(null);
   raiz.toggleAttribute('data-sala-pieza',dentro);
-  $('tvm-explorar').textContent = sala?.obra?.tipo==='lago' ? 'Cambiar luz' : 'Explorar';
+  $('tvm-arriba').textContent = $('tvm-explorar').textContent = sala?.obra?.tipo==='lago' ? 'Cambiar luz' : 'Explorar';
   $('tvm-explorar').hidden = dentro || !sala?.obra?.lista.length;
   $('tvm-pausa').hidden = $('tvm-paseo').hidden = $('tvm-contraste').hidden = dentro;
   $('tvm-volver').textContent = dentro ? 'Álbum' : 'Volver';
@@ -675,7 +689,7 @@ function retrocederSala() {
     $('tv-marco').querySelector('.tvm-k').textContent = sala.obra.origen.rotulo;
   }
   $('tvm-lienzo').innerHTML = sala.obra.svg;
-  $('tvm-desc').textContent = sala.obra.desc;
+  rotularObra(sala.obra);
   if (sala.continuar) pausarSala(); else estadoMando();
   $('tvm-explorar').focus({preventScroll:true});
 }
@@ -770,7 +784,7 @@ function mostrarMarco(m) {
   lienzo.innerHTML = d.svg;
   lienzo.dataset.vh = m.dibujo.vh;
   $('tvm-t').textContent = m.dibujo.nombre;
-  $('tvm-desc').textContent = d.desc;
+  rotularObra(d);
   caja.style.setProperty('--tvm-ms', `${Math.max(1000, Math.round(m.faltaMs))}ms`); // la rayita del tiempo dura lo que le queda
   caja.hidden = false;
   void caja.offsetWidth;
@@ -783,7 +797,7 @@ function ocultarMarco(ya = false) {
   marcoVuelta = null;
   caja.classList.remove('vis');
   clearTimeout(fundidoMarco);
-  const quitar = () => { caja.hidden = true; $('tvm-lienzo').textContent = ''; }; // vacío: sus ids h-… no se quedan en la página
+  const quitar = () => { caja.hidden = true; rotularObra(null); $('tvm-lienzo').textContent = ''; }; // vacío: sus ids h-… no se quedan en la página
   if (ya || sinMovimiento()) quitar(); else fundidoMarco = setTimeout(quitar, 1300);
 }
 

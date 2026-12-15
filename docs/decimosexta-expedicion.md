@@ -44,3 +44,13 @@ La gráfica aparece al recibir la segunda cotización. Usa el tiempo entre la pr
 Al reducir una serie larga se mantienen los extremos locales en orden temporal, el primer valor y el último. Los valores mínimo y máximo se calculan sobre las muestras originales. La vista utiliza los precios que ya recibe la app.
 
 `tests/dieciseis_sala.mjs` simula con un libro de muestra el movimiento de la cabecera, las fechas del nodo, diecinueve llegadas simultáneas, una hora vacía, la desconexión, el cambio de día y los efectos desactivados. La prueba se ejecuta en Chromium. También se ha comprobado en WebKit de Linux.
+
+## 359 · El álbum desde el sofá
+
+Las láminas tienen un horizonte de pinos, cumbres y luces en la orilla. En tema claro amanece. Al recorrer una pieza se conserva su paisaje propio y en alto contraste se retira el decorado. El paso automático comparte el fondo y la lectura breve del álbum.
+
+- Una fila para las páginas y la pausa, otra para explorar, dar un paseo, cambiar el contraste y volver. Las pistas del mando indican la acción disponible y se apartan en formatos reducidos.
+- Cada obra muestra un dato y la clave del dibujo. El nombre accesible de la imagen conserva la descripción completa. Al entrar en una pieza se lee su detalle y al salir se recupera la lámina.
+- Al girar un teléfono o una tableta, el mando puede ocupar el ancho disponible. En formatos pequeños se vuelve al valle para usar los accesos de la pantalla principal.
+
+`tests/dieciseis_album.mjs` revisa las once páginas del libro de muestra en 1280 × 720, 1024 × 576, 844 × 390 y 320 × 568. Verifica las seis obras, sus textos accesibles, los márgenes y los cruces con los botones y la ayuda. El barrido local también incluyó formatos casi cuadrados, tema claro y pantallas hasta 3840 × 2160.
