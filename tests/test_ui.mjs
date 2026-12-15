@@ -107,9 +107,10 @@ async function guardarYCerrarHoja(p) {
  * máquina cargada se queda corta. Las animaciones de ambiente (infinitas) no cuentan. */
 const sinTransiciones = (p, timeout = 8000) => p.waitForFunction(() => document.getAnimations().every((a) => !(a instanceof CSSTransition) || a.playState !== 'running'), null, { timeout, polling: 'raf' });
 // La entrada dibuja por planos después de cargar la red. El SVG se inserta completo al final.
+const esperarMontana = p => p.locator('#montana > svg[role="img"][viewBox]').waitFor({ state: 'visible', timeout: 8000 });
 const entradaConMontana = async (p, srv) => {
   await p.goto(`${srv.url}/login`);
-  await p.locator('#montana > svg[role="img"][viewBox]').waitFor({ state: 'visible', timeout: 8000 });
+  await esperarMontana(p);
 };
 const datos = (p, ruta) => p.evaluate((r) => fetch(r).then((x) => x.json()), ruta);
 const saldo = (p) => p.evaluate(() => {
@@ -9144,7 +9145,10 @@ try {
   // ---------------------------------------------------------------- campamento 40: el día entero del pueblo (turnos nuevos, la carta del día, el perro, las sombras, las luces una a una, la descripción y nadie con algo encima)
   await bloque(async () => {
     const conLs = (dia, ef = 'esenciales') => [(o) => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.madrugada', '0'); localStorage.setItem('libro.dia', o.dia); localStorage.setItem('libro.efectos', o.ef); } catch { /* sin almacenamiento */ } }, { dia, ef }];
-    const cerrar = async (p) => { for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } };
+    const cerrar = async (p) => {
+      await esperarMontana(p);
+      for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+    };
     // Lo que se mira: el turno, las luces y las sombras de <html>, los vecinos (uno por subtrazo de su sombra de pie), el perro con ellos o
     // en su sitio, ningún NaN, la descripción y (pedido del dueño) que nada pintado después de los vecinos les quede encima: el árbol del
     // primer día (tronco y copa), las torres del teleférico, el perro y las gallinas de siempre.

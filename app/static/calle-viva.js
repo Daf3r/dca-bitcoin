@@ -135,11 +135,15 @@ export function coreografia(calle,programa) {
         [48+pasos*3.2,puertaA,-1],[62,puertaA,1]);
     }
   }
+  // En Navidad se abre la caja a la izquierda del primer oso. Los
+  // vagones salen por delante de la fuente sin pisar el intercambio.
+  const estacion=Math.max(desde+10*k,Math.min(c-9*k,izq[0]-8*k));
+  const esperaGato=programa.relato==='regalos'?estacion-13.4*k:c-17*k;
   const sombra=sitio((calle.fuente?.[0]??a)+2.3*k,3);
   if(!grupo&&!duerme&&!programa.mojado)actores.push({tipo:'gato',rol:4,k:.81,guion:programa.navidad?[
     // Primero observa el tren desde el atrio. Solo cruza las vías
     // después de la última vuelta, también en la mañana de los regalos.
-    [0,sombra,1],[7,sombra,1],[15,sitio(c-17*k,2.6),1],[29,sitio(c-17*k,2.6),-1],
+    [0,sombra,1],[7,sombra,1],[15,sitio(esperaGato,2.6),1],[29,sitio(esperaGato,2.6),-1],
     [35,sombra,-1],[39,sombra,1],[48,callejon,1],[51,callejon,-1],[61,sombra,-1],[62,sombra,1],
   ]:[
     [0,callejon,-1],[8,callejon,-1],[15,sombra,-1],[19,sombra,1],[28,banco,1],[34,banco,-1,'espera'],[41,sombra,-1],[52,sombra,1],[60,callejon,1],[62,callejon,-1],
@@ -148,12 +152,12 @@ export function coreografia(calle,programa) {
   // ni tapar la escuela cuando está abierta.
   const local=programa.puesto==='aula'?calle.umbrales?.find(c=>c.aula):calle.umbrales?.at(-1);
   const puesto=programa.puesto?(local??calle.umbrales?.at(-1))?.puerta:null;
-  return {actores,calle,programa,puesto,portal,destino,fijos};
+  return {actores,calle,programa,puesto,portal,destino,fijos,estacion};
 }
 
 const pasoDelante=calle=>calle.fondo>=17.8*calle.u;
 export const compas=(p,t)=>(t*(p.motivo==='ronda'?.57:p.mojado?1.22:1)+3.55)%62;
-export function instante({actores,programa,calle,fijos},segundos,t=compas(programa,segundos)) {
+export function instante({actores,programa,calle,fijos,pan},segundos,t=compas(programa,segundos)) {
   const resultado=[];
   for(const {tipo,rol,k,guion:g} of actores) {
     let i=1;
@@ -176,7 +180,10 @@ export function instante({actores,programa,calle,fijos},segundos,t=compas(progra
       // cada vecino en cada cuadro ni dar saltos al pasar por la pila.
       // Cuando llueve el gato se resguarda y los paraguas ocupan
       // la fila siguiente sin cubrir la entrada de la escuela.
-      y=calle.yg+(tipo==='gato'?16.92:programa.mojado?13.57:11.94)*calle.u+(y-calle.yg)*(tipo==='gato'?.061:.22);
+      // La hornada tiene su propio reparto sin gato. El gorro de Alba
+      // y la flor de la maestra pasan por debajo de la fila del aula.
+      const fila=tipo==='gato'?16.92:pan?14.95:programa.mojado?13.57:11.94;
+      y=calle.yg+fila*calle.u+(y-calle.yg)*(tipo==='gato'?.061:.22);
     }else{
       // En una plaza sin espacio delante, pasar por detrás del agua.
       if(tipo!=='gato'&&fijos.length){
