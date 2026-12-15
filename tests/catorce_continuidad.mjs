@@ -20,7 +20,13 @@ try{
   const primera=await superficie();
   assert.ok(primera.area<372000);
   const previa=await calle.elementHandle();
-  await p.evaluate(()=>localStorage.setItem('libro.hora','8.1'));
+  // El saldo espera al fin del festejo. Si la montaña ya cambió de tamaño,
+  // el aviso pendiente no debe volver a montar toda la escena.
+  await p.evaluate(async()=>{
+    const {ocuparEscena}=await import(document.querySelector('link[href^="/pintar.js"]').href);
+    ocuparEscena(5500);
+    localStorage.setItem('libro.hora','8.1');
+  });
   await p.setViewportSize({width:398,height:873});
   await p.waitForFunction(el=>!el.isConnected,previa);
   await p.waitForSelector(selector+'[data-escena]');
