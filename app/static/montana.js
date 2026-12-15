@@ -2883,9 +2883,10 @@ function etiquetar(yo, sats = estado.sats) {
   if (W < 1100 && estado.techo && !estado.c.lago) {
     cajas.push({ x: 0, y: estado.techo, w: 174, h: estado.H < 625 ? 30 : 40 });
   }
-  if(estado.papel&&W<700){
-    const [x,y,x1,y1]=estado.papel;
-    cajas.push({x,y,w:x1-x,h:y1-y});
+  // En horizontal la guirnalda también puede quedar al lado del eco.
+  if (estado.papel) {
+    const [x, y, x1, y1] = estado.papel;
+    cajas.push({ x, y, w: x1 - x, h: y1 - y });
   }
   // (Campamento 31) «Tú» es un osito: ocupa su caja, de la mochila al palito y de las orejas a los pies (más 2 px de aire).
   const tb = cajaTu(estado.ec || 1);

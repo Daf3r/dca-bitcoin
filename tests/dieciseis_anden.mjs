@@ -124,4 +124,51 @@ try {
     assert.equal(await p.locator('#montana > svg.tv-camino').count(),0);
     console.log('364 · Una sola vía al girar y ninguna sin datos vigentes');
   }finally{await cerrar();}
+  await nochebuena();
 }finally{await b.close();s.parar();}
+
+// Las posiciones del papel picado, la luna y la cumbre cambian con la
+// orientación. Medir las figuras pintadas, no solo la caja del SVG.
+async function nochebuena(){
+  const dia='2026-12-24';
+  const {p,abrir,cerrar}=await pagina(b,s.url,{
+    width:1280,height:720,dia,hora:20,tema:'oscuro',lector:true,muestra:true,efectos:'ninguno',config:{delDia:dia},
+  });
+  try{
+    await p.clock.setFixedTime(new Date(dia+'T20:12:00-06:00'));
+    await abrir('/?motor=svg#tv');
+    await p.waitForFunction(()=>document.querySelector('#tvred-v').textContent && !document.querySelector('#m-yo.anda'));
+    await p.evaluate(async()=>{ window.tv=await import(document.querySelector('link[href^="/tv.js"]').href); });
+    for(const [width,height,compacta] of [[1280,720,false],[844,390,true],[568,320,true],[960,540,true],[1024,768,true],[1366,768,false]]){
+      await p.setViewportSize({width,height});
+      await p.waitForFunction(([w,h])=>{
+        const v=document.querySelector('#montana > svg[role="img"]')?.viewBox.baseVal;
+        return v?.width===w && v.height===h && !document.querySelector('#m-yo.anda');
+      },[width,height]);
+      const datos=await p.evaluate(()=>{
+        window.tv.colocarTarjetas();
+        const q=k=>document.querySelector(k), caja=k=>q(k).getBoundingClientRect();
+        const papel=caja('.papel-picado'), cartel=caja('#tv-red');
+        const distancia=(r,b)=>Math.max(b.x-r.right,r.x-b.right,b.y-r.bottom,r.y-b.bottom);
+        const formas=Array.from(document.querySelectorAll('#m-etiquetas > *, .tv-camino :is(path,use,text)'),
+          el=>el.getBoundingClientRect()).filter(r=>r.width);
+        const mini=caja('#tvred-via').width>0;
+        return {
+          sitio:q('#tv-red').dataset.sitio, mini, puente:!!q('#montana > svg.tv-camino'),
+          cuenta:mini && caja('#tvred-cuenta').width>0 && !!q('#tvred-cuenta').textContent,
+          margen:Math.min(...formas.map(r=>distancia(r,papel))),papel:papel.width,
+          luna:distancia(cartel,caja('.luna .luna-sombra')),
+          ancho:q('#tv-red').scrollWidth-q('#tv-red').clientWidth,
+        };
+      });
+      const ver=width+' · '+JSON.stringify(datos);
+      assert.ok(datos.sitio==='1' && datos.ancho<=1,ver);
+      assert.ok(datos.papel>0 && datos.margen>0,ver);
+      assert.equal(datos.mini,compacta,ver);
+      assert.equal(datos.puente,!compacta,ver);
+      assert.equal(datos.cuenta,compacta,ver);
+      if(width===960)assert.ok(datos.luna>0,ver);
+    }
+    console.log('364 · Nochebuena, seis tamaños y una sola vía sin cruzar los banderines');
+  }finally{await cerrar();}
+}
