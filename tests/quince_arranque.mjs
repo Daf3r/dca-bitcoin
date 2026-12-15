@@ -35,7 +35,12 @@ try {
     await p.emulateMedia({reducedMotion:'reduce'});
     await p.waitForSelector(quieto);
     soltarCalle();
-    await p.evaluate(async href=>{await import(href);},peticion.url());
+    // Esperar la misma petición que el libro. Otro import() directo
+    // durante la descarga añadiría una petición en WebKit.
+    await p.evaluate(async()=>{
+      const {tallerCalle}=await import(document.querySelector('link[href^="/movimiento.js"]').href);
+      await tallerCalle('calle-viva').pendiente;
+    });
     assert.equal(await p.locator(vivo).count(),0,'el cambio de preferencia sigue vigente');
     assert.equal(await p.locator(quieto).count(),1);
 

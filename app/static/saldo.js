@@ -7,7 +7,7 @@ import { dual, miniLinea } from './cifras.js';
 import { pintarToca } from './cadencia.js';
 import { pintarOdometro } from './odometro.js';
 import { $, R, S, esAdmin, precioVigente, adelantarResumen, quienAnota, vozLibro, rutaCercana } from './estado.js';
-import { modoCalle, cargarCalle } from './movimiento.js';
+import { modoCalle, tallerCalle } from './movimiento.js';
 import { primerasLecturas } from './apertura.js';
 
 /**
@@ -396,7 +396,7 @@ function abrirLibro(plantilla) {
     const host=$('montana');
     if (host && !document.hidden && !document.documentElement.hasAttribute('data-discreto')) {
       const modo=modoCalle(host);
-      if (modo!=='fuera') cargarCalle(modo).catch(()=>{}); // Quedan los vecinos del SVG.
+      if (modo!=='fuera') tallerCalle(modo).pendiente.catch(()=>{}); // Quedan los vecinos del SVG.
     }
   }
   const limite = setTimeout(continuar, 350);

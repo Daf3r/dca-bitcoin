@@ -7,7 +7,7 @@ import { sitioFauna, visitaFauna } from './arte-fauna.js';
 import { montarSierra, pasoDelTren } from './motor.js';
 import { trazado, trenDeLaSierra } from './sierra.js';
 import { hoyISO, MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, satsEnAltitud, descripcionMontana, nombreHito, rotuloHito, nombreRefugio, refugioDeHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
-import { sinMovimiento, conAmbiente, quietudCalle, modoCalle, cargarCalle } from './movimiento.js';
+import { sinMovimiento, conAmbiente, quietudCalle, modoCalle, tallerCalle } from './movimiento.js';
 import { refugioBandera, volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, nubeDeLluvia, arcoiris, huellaClima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
@@ -1010,7 +1010,6 @@ function vigilarNoches() {
 // Un solo taller por escena. Con movimiento reducido se monta una
 // postura de la lámina de fachadas, sin descargar el motor de la calle.
 let escenarioCalle,turnoCalle=0,pararCalle;
-const talleresCalle=new Map();
 function prepararCalle(host,sit,lug,W,H,vecinos,lago) {
   if(host.id!=='montana')return;
   let previa=pararCalle?.();
@@ -1034,8 +1033,8 @@ function prepararCalle(host,sit,lug,W,H,vecinos,lago) {
     pararCalle=null;
     if(modo==='fuera')return;
     try {
-      const modulo=talleresCalle.get(modo)??await cargarCalle(modo);
-      talleresCalle.set(modo,modulo);
+      const taller=tallerCalle(modo);
+      const modulo=taller.modulo??await taller.pendiente;
       if(turnoCalle===n&&actual===modo&&host.isConnected&&!pararCalle){
         pararCalle=modulo.montarCalle(host,calle,previa);
       }

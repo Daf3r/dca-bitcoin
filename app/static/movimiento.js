@@ -67,8 +67,22 @@ export function modoCalle(host) {
   return turno==='d-vacio'||descansa&&host.closest('[hidden]')?'fuera':
     conAmbiente()&&!quietudCalle?.matches&&!descansa?'calle-viva':'calle-quieta';
 }
-export function cargarCalle(modo) {
+// Si la descarga sigue en curso, WebKit puede repetirla en cada import().
+// Compartir también la espera. Una vez cargado, el montaje vuelve a ser
+// síncrono al girar o al cambiar de turno.
+const talleresCalle=new Map();
+export function tallerCalle(modo) {
+  if(talleresCalle.has(modo))return talleresCalle.get(modo);
   const url=new URL('./'+modo+'.js',import.meta.url);
   url.search=new URL(import.meta.url).search;
-  return import(url.href);
+  const taller={modulo:null,pendiente:null};
+  taller.pendiente=import(url.href).then(modulo=>{
+    taller.modulo=modulo;
+    return modulo;
+  },error=>{
+    talleresCalle.delete(modo);
+    throw error;
+  });
+  talleresCalle.set(modo,taller);
+  return taller;
 }
