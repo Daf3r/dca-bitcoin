@@ -462,7 +462,7 @@ function dormir(si) {
     noche.hidden = false;
     void noche.offsetWidth;
     noche.classList.add('vis');
-    fundidoNoche = setTimeout(() => { raiz.dataset.tvDuerme = '1'; reposarMontana(); }, sinMovimiento() ? 0 : 2600);
+    fundidoNoche = setTimeout(() => { raiz.dataset.tvDuerme = '1'; reposarMontana($('montana')); }, sinMovimiento() ? 0 : 2600);
   } else {
     // Despierta: la escena vuelve a dibujarse (con la montaña al día: lo que llegó de noche, sin fiesta) y la noche se funde.
     delete raiz.dataset.tvDuerme;

@@ -3310,14 +3310,14 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
 
 const tvDormida = () => document.documentElement.hasAttribute('data-tv-duerme');
 
-// CSS no controla las animaciones de Web Animations ni la subida del guía.
-// Acabar en la altitud real incluso si la apertura se solapa con el fundido.
-export function reposarMontana() {
-  if (!estado) return;
-  estado.subida?.(performance.now());
-  estado.fundidoOsos?.cancel();
-  estado.relevo?.forEach(a => a.cancel());
-  terminarSaludo(estado.host.querySelector('#m-osos'));
+// El fundido puede terminar en plena subida. Con content-visibility:hidden
+// el navegador también puede diferir la aplicación de «animation:none».
+// Cerrar solo las animaciones del paisaje, en el mismo turno del apagado.
+// Al despertar se dibuja la montaña de nuevo, con los datos al día.
+export function reposarMontana(host) {
+  if (estado?.host === host) estado.subida?.(performance.now());
+  terminarSaludo(host.querySelector('#m-osos'));
+  for (const a of host.getAnimations({ subtree:true })) a.cancel();
 }
 
 // La bandera naranja viaja hasta su repisa en la nueva escala. La nueva
@@ -3332,9 +3332,9 @@ function relevoDeCima(ms) {
   const dx = (nueva.p.x + CIMA_X*ec - vieja.p.x) * vieja.lado / ec - DH;
   const dy = (nueva.p.y - vieja.p.y) / ec + 6;
   const opciones = { duration: ms * 0.82, easing: 'cubic-bezier(.35,0,.24,1)' };
-  estado.relevo = [insignia.animate([{ transform: `translate(${dx}px,${dy}px)`, opacity: 1 },
-    { transform: 'translate(0px,0px)', opacity: 1 }], opciones),
-    cima.animate([{ opacity: 0 }, { opacity: 0, offset: .26 }, { opacity: 1 }], opciones)];
+  insignia.animate([{ transform: `translate(${dx}px,${dy}px)`, opacity: 1 },
+    { transform: 'translate(0px,0px)', opacity: 1 }], opciones);
+  cima.animate([{ opacity: 0 }, { opacity: 0, offset: .26 }, { opacity: 1 }], opciones);
 }
 
 /** (Campamento 23) La escala de la escena dibujada en `host` (base y cumbre: la película mide la altitud con ella), o null si ya no es la suya. */
