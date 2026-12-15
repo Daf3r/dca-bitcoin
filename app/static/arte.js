@@ -655,16 +655,27 @@ export const FIGURAS_CIELO = {
 export function sitioFigura(pts, { libre, alto = [70, 170], paso = 6, W = 2600, H = 1500, cerca = null }) {
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), h0 = y1 - y0 || 1;
-  const AIRE = [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]];
+  // Buscar sobre la misma cuadrícula sin crear dos funciones por cada
+  // punto candidato. Cada estrella necesita cinco muestras del cielo.
+  function cabe(x, y, s) {
+    for (const p of pts) {
+      const u = x + p[0] * s, v = y + p[1] * s;
+      if (!libre(u, v) || !libre(u + 5, v) || !libre(u - 5, v) ||
+          !libre(u, v + 5) || !libre(u, v - 5)) return false;
+    }
+    return true;
+  }
   for (let a = alto[1]; a >= alto[0]; a *= 0.88) {
     const s = a / h0;
+    const cx = (x0 + x1) * s / 2, cy = (y0 + y1) * s / 2;
     let mejor = null, dm = Infinity;
     for (let y = -y0 * s; y + y1 * s < H; y += paso) {
+      // Distancia al cuadrado. Una fila entera puede quedar fuera.
+      const dy = cerca ? y + cy - cerca[1] : 0;
+      if (dy * dy >= dm) continue;
       for (let x = -x0 * s; x + x1 * s < W; x += paso) {
-        // Con `cerca` ([x, y]), de los sitios de ese tamaño, el que deja el centro de la figura más cerca de ese punto (lo que no
-        // mejora al mejor ya hallado ni se mira).
-        const d = cerca ? Math.hypot(x + ((x0 + x1) / 2) * s - cerca[0], y + ((y0 + y1) / 2) * s - cerca[1]) : 0;
-        if (d >= dm || !pts.every(([px, py]) => AIRE.every(([dx, dy]) => libre(x + px * s + dx, y + py * s + dy)))) continue;
+        const dx = cerca ? x + cx - cerca[0] : 0, d = dx * dx + dy * dy;
+        if (d >= dm || !cabe(x, y, s)) continue;
         if (!cerca) return { x, y, s };
         dm = d; mejor = { x, y, s };
       }

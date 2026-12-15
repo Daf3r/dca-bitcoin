@@ -145,7 +145,7 @@ function estrellasDelCielo(host, { W, H, c, ec, estrellas, pts, dia, textos }) {
   let s = '', lucero = null;
   const lz = dia && C?.lucero ? C.lucero(dia) : '';
   if (lz) {
-    const l = Math.max(3.4, c.rs * 0.11), aire = (x, y) => [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]].every(([dx, dy]) => libre(x + dx, y + dy));
+    const l = Math.max(3.4, c.rs * 0.11), aire = (x, y) => libre(x, y) && libre(x + 8, y) && libre(x - 8, y) && libre(x, y + 8) && libre(x, y - 8);
     for (const k of [2.6, 3.4, 4.4]) {
       lucero = [-125, -55, -150, -30, 180, 0, -90].map((g) => [c.sol[0] + Math.cos((g * Math.PI) / 180) * k * c.rs, c.sol[1] + Math.sin((g * Math.PI) / 180) * k * c.rs]).find(([x, y]) => aire(x, y)) ?? null;
       if (lucero) break;
@@ -170,7 +170,7 @@ function estrellasDelCielo(host, { W, H, c, ec, estrellas, pts, dia, textos }) {
   const puestos = [];
   for (const p of Object.keys(pls)) {
     const fr = Math.min(1, Math.max(0, (elo[p] - 30) / 300)), meta = [W * (0.14 + 0.72 * fr), bajo * 0.34];
-    const lejos = (x, y) => libreF(x, y) && [[7, 0], [-7, 0], [0, 7], [0, -7]].every(([dx, dy]) => libre(x + dx, y + dy))
+    const lejos = (x, y) => libreF(x, y) && libre(x + 7, y) && libre(x - 7, y) && libre(x, y + 7) && libre(x, y - 7)
       && puestos.every(([a, b]) => Math.hypot(x - a, y - b) > 26) && lista.every(([a, b]) => Math.hypot(x - a, y - b) > 9);
     const sp = sitioFigura([[0, 0, 1]], { libre: lejos, alto: [1, 1], paso: 6, W, H: bajo, cerca: meta });
     if (!sp) continue;
@@ -1370,6 +1370,8 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   const cimaPts = [...izq.slice(0, 10), ...cuerno, ...der.filter((p) => p[0] > c.sx + 48 * ecC)];
   const contorno = cimaPts.map((p, i) => `${i ? 'L' : 'M'}${f1(p[0])} ${f1(p[1])}`).join('');
   const silueta = `${contorno}L${f1(derX + W)} ${H}L${f1(izqX - W)} ${H}Z`;
+  // Dar paso a la navegación antes de buscar huecos en la silueta.
+  yield;
   // (Campamento 46, ideas 180 y 182) Las estrellas, ya con la silueta: la figura del cielo de aquí y el lucero, en el cielo libre.
   s = s.replace('<!--estrellas-->', () => estrellasDelCielo(host, { W, H, c, ec, estrellas, pts: [...cimaPts, [derX + W, H], [izqX - W, H]], dia: hoyC, textos: textosCielo }));
   // La arista central baja quebrada (roca), no en línea recta: así la cara iluminada no parece una cascada.

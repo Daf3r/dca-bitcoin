@@ -18,7 +18,7 @@ import { avatar } from './iconos.js';
 import { pose } from './arte-osos-poses.js';
 import { fijarValleSiguePrecio, valleSiguePrecio } from './montana.js';
 import { avisar } from './avisar.js';
-import { $, R, S, api, vozLibro } from './estado.js';
+import { $, R, S, ajustarRol, api, vozLibro } from './estado.js';
 import { portadaCuenta, trazoCuenta } from './arte-cuenta.js';
 import { accionAcceso, prepararAccesos, sincronizarAccesos } from './accesos-cuenta.js';
 import { abrirRuta } from './ruta.js';
@@ -100,8 +100,7 @@ export async function cargarYo() {
     if (yo.mantenimiento && !$('mant').querySelector('.oso-ilu')) $('mant').insertAdjacentHTML('afterbegin', pose('duerme', { tam: 52, cumple: cumpleDeHoy() }));
     // ¿Flota el botón «Anotar» en este dispositivo? El CSS lo usa para el alto de la escena (campamento 17). El rol se recuerda
     // (`libro.rol`) para que la próxima vez la escena salga ya con su alto (efectos.js). Solo es una pista de diseño: no da permisos.
-    document.documentElement.toggleAttribute('data-boton', yo.rol === 'admin' && !yo.mantenimiento);
-    document.documentElement.toggleAttribute('data-lector', yo.rol !== 'admin');
+    ajustarRol(yo);
     try { localStorage.setItem('libro.rol', yo.rol === 'admin' ? 'admin' : 'lector'); } catch { /* vale para esta visita */ }
     conAvatar($('cuenta-btn'), yo.usuario, yo.usuario);
     aclararCuenta();

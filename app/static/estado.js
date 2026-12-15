@@ -68,6 +68,12 @@ export { api, normalizar } from './api.js';
 export const precioVigente = () => S.viejo || S.errorPrecio ? null : S.precio;
 // Hasta saber el rol, la interfaz se muestra como solo lectura.
 export const esAdmin = () => S.rol === 'admin';
+// La altura del valle depende del espacio del botón flotante. Confirmar
+// la pista local antes de medir, también al abrir con otra cuenta.
+export function ajustarRol({ rol, mantenimiento }) {
+  document.documentElement.toggleAttribute('data-boton', rol === 'admin' && !mantenimiento);
+  document.documentElement.toggleAttribute('data-lector', rol !== 'admin');
+}
 /**
  * ¿Se habla «del libro» y no de «ti»? (campamento 17) Sí para quien solo mira: el saldo no es suyo ni el punto del sendero es él.
  * Mientras no llega la cuenta vale la pista del dispositivo (`html[data-lector]`, efectos.js) para que el rótulo no cambie al cargar.

@@ -6,9 +6,9 @@ import { ico } from './iconos.js';
 import { dual, miniLinea } from './cifras.js';
 import { pintarToca } from './cadencia.js';
 import { pintarOdometro } from './odometro.js';
-import { $, R, S, esAdmin, precioVigente, adelantarResumen, quienAnota, vozLibro, rutaCercana } from './estado.js';
+import { $, R, S, ajustarRol, esAdmin, precioVigente, adelantarResumen, quienAnota, vozLibro, rutaCercana } from './estado.js';
 import { dejarPintar, modoCalle, tallerCalle } from './movimiento.js';
-import { primerasLecturas } from './apertura.js';
+import { adelantarDetalles, primerasLecturas } from './apertura.js';
 
 /**
  * La voz de la página (campamento 17): a quien solo mira se le habla «del libro» y no de «tu» saldo. Los textos fijos de la página
@@ -356,6 +356,7 @@ function pintarDatosEscena() {
 function abrirLibro(plantilla) {
   if (!plantilla) return;
   pintarTextos(vozLibro()); // La pista local cubre también una red lenta.
+  let portada;
   async function continuar() {
     if (!plantilla.isConnected) return;
     clearTimeout(limite);
@@ -388,24 +389,40 @@ function abrirLibro(plantilla) {
     // antes de pedir los módulos del paisaje y del resto del libro.
     if (saldoMarcado && !document.hidden) await dejarPintar();
     const enlaces = [...contenido.querySelectorAll('link[rel="modulepreload"]')];
-    for (let i = 0; i < enlaces.length; i += 20) {
-      if (i) {
+    // La calle puede ir llegando mientras entra el libro. Solo se
+    // montará al terminar el paisaje, tras consultar de nuevo el turno.
+    const host = $('montana');
+    if (host && !document.hidden && !document.documentElement.hasAttribute('data-discreto')) {
+      const modo = modoCalle(host);
+      if (modo !== 'fuera') tallerCalle(modo).pendiente.catch(() => {}); // Quedan los vecinos del SVG.
+    }
+    if (portada && !document.hidden && !document.documentElement.matches('[data-tv],[data-discreto]')) {
+      const valle = contenido.querySelector('link[href^="/valle-inicial.js"]');
+      const ultima = enlaces.indexOf(valle);
+      document.head.append(...enlaces.splice(0, ultima + 1));
+      // No detener la descarga del resto si falta algún detalle del paisaje.
+      const relevo = lista.then(dejarPintar);
+      Promise.all([import(valle.href), adelantarDetalles(), relevo]).then(([modulo, detalles]) => {
+        if (!detalles) return;
+        const dibujar = () => modulo.adelantarValle(portada.yo, portada.compras, detalles);
+        if (globalThis.requestIdleCallback) requestIdleCallback(dibujar, { timeout: 280 });
+        else dibujar();
+      }).catch(error => console.warn('Apertura sin anticipo del paisaje.', error.name));
+      // Dejar avanzar los interiores en paralelo sin quitar la prioridad a la calle.
+      for (const enlace of enlaces) enlace.fetchPriority = 'low';
+    }
+    const lote = 20;
+    for (let i = 0; i < enlaces.length; i += lote) {
+      if (i || portada) {
         if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
         else await new Promise(fin => setTimeout(fin, 0));
       }
-      document.head.append(...enlaces.slice(i, i + 20));
+      document.head.append(...enlaces.slice(i, i + lote));
     }
     // La montaña se mide con la hoja definitiva, también si ya estaba en caché.
     await lista;
     app.fetchPriority = 'high';
     document.head.append(app);
-    // La calle puede ir llegando mientras entra el libro. Solo se
-    // montará al terminar el paisaje, tras consultar de nuevo el turno.
-    const host=$('montana');
-    if (host && !document.hidden && !document.documentElement.hasAttribute('data-discreto')) {
-      const modo=modoCalle(host);
-      if (modo!=='fuera') tallerCalle(modo).pendiente.catch(()=>{}); // Quedan los vecinos del SVG.
-    }
   }
   const limite = setTimeout(continuar, 350);
   primerasLecturas().then(([yo, cotizacion, compras]) => {
@@ -418,6 +435,8 @@ function abrirLibro(plantilla) {
     }
     // S.cargado solo cambia cuando datos.js tiene el libro completo.
     S.rol = yo.rol;
+    ajustarRol(yo);
+    if (!new URLSearchParams(location.search).has('ir') && !location.hash) portada = { yo, compras };
     S.plan = yo.plan ?? null;
     pintarTextos(vozLibro()); // Con la respuesta del servidor, antes de enseñar la cifra.
     Object.assign(S, { precio: cotizacion.precio, precioTs: cotizacion.ts, fuente: cotizacion.fuente, viejo: cotizacion.viejo });

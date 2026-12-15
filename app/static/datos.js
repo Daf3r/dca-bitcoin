@@ -1,4 +1,4 @@
-import { leerCompras, leerPrecio } from './apertura.js';
+import { leerCompras, leerDetalles, leerPrecio } from './apertura.js';
 import { avisar } from './avisar.js';
 import { R, S, api, normalizar, vozLibro } from './estado.js';
 import { actualizarGraficos } from './mercado.js';
@@ -90,28 +90,22 @@ export async function cargarCompras() {
     // Rendimiento: las lecturas salen A LA VEZ (antes iban una tras otra: siete viajes de red antes de ver el saldo, lo que en
     // un teléfono con datos móviles es más de un segundo de espera). Si fallan las compras, falla todo, como antes; cada una de las
     // demás conserva lo que había si falla (dónde están los sats, frases de las banderas y cartas, apacheta y cumpleaños).
-    const [compras, traslados, wallets, mensajes, capsulas, piedritas, cumples, firmas, montana, fiesta] = await Promise.all([
+    const [compras, traslados, wallets, detalles, capsulas, piedritas, montana] = await Promise.all([
       leerCompras(),
       api('/api/traslados').catch(() => null),
       api('/api/wallets').catch(() => S.wallets),
-      api('/api/mensajes').catch(() => S.mensajes),
+      leerDetalles(),
       api('/api/capsulas').catch(() => S.capsulas),
       api('/api/piedritas').catch(() => S.piedritas),
-      api('/api/cumples').catch(() => S.cumples),
-      api('/api/firmas').catch(() => S.firmas),
       api('/api/montana').then((r) => r?.nombre ?? null).catch(() => S.montana),
-      api('/api/fiesta').catch(() => S.fiesta),
     ]);
     S.compras = compras;
-    S.fiesta = fiesta;
+    Object.assign(S, detalles);
     S.lecturaIntegra=traslados!==null;
     if(S.lecturaIntegra)S.traslados = traslados;
     S.wallets = wallets;
-    S.mensajes = mensajes;
     S.capsulas = capsulas;
     S.piedritas = piedritas;
-    S.cumples = cumples;
-    S.firmas = firmas;
     S.montana = montana;
     S.errorCarga = false;
     if (teniaError) avisar(''); // solo se quita el aviso de error propio: un «Deshacer» o un «Reconectando…» a la vista se quedan
