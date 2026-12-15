@@ -335,52 +335,56 @@ export function planosDelSaludo() {
   });
 }
 
-// El cronista se sienta detrás del escritorio de la postal. Los antebrazos y
-// el lápiz se dibujan sobre el papel, por delante de este cuerpo.
+// 360 · El mismo rostro en el escritorio, en la foto de perfil y detrás
+// del catalejo. El gorro responde al mes de la postal, incluso al verla
+// en verano. Las dos orejas y los ojos se articulan por separado.
 export function cronista(navidad, quien = 'grande') {
-  const pl = oso(quien, { ojos: 'abajo', sueno: false, manitas: false, orejas: true });
-  pl.bufanda = BUFANDA;
-  if (!navidad) {
-    delete pl['gorro-nav'];
-    delete pl.pompon;
-    delete pl.gala;
-  }
-  return grupo(quien, pl, 148, 216, 8.45).svg;
+  const pequeno=quien==='chico', bebe=quien==='mameluco';
+  const modelo=pequeno?'chico':bebe?'mameluco':'grande';
+  const traje=navidad?'#11756a':pequeno?'#12857d':bebe?'#4286ad':'#21526c';
+  const piel=pequeno?'#ffe3b6':bebe?'#fff3d2':'#fff5e0';
+  const oficio=pequeno
+    ? `<path fill="#358759" d="M189 78Q179 62 191 59L195 72Q203 62 212 67Q207 81 189 78Z"/>
+       <path fill="#ed6447" d="M181 74a6 6 0 1 1 10-5 6 6 0 1 1 4 11 6 6 0 1 1-10 6 6 6 0 1 1-4-12"/>
+       <circle fill="#ffdc66" cx="187" cy="77" r="5"/>`
+    : bebe ? `<path fill="#3171a1" d="M98 81Q109 44 148 50T198 83Q163 62 98 81Z"/>
+       <path fill="#91dbdf" d="M98 77Q145 59 199 77L197 86Q150 70 100 86Z"/>
+       <path fill="#ffc862" d="M148 56l3 7 8 1-6 6 2 8-7-4-7 4 1-8-6-6 8-1Z"/>`
+    : `<path fill="none" stroke="#653f33" stroke-width="3" d="M105 106a17 16 0 1 0 34 0 17 16 0 1 0-34 0M157 106a17 16 0 1 0 34 0 17 16 0 1 0-34 0M139 105q9-6 18 0M106 103l-13-5m97 5 13-5"/>
+       <path stroke="#f8c276" stroke-width="2.5" stroke-linecap="round" fill="none" d="M109 102q3-9 14-9m38 9q3-9 14-9"/>`;
+  const gorro=`<path class="po-gorro" fill="#b82638" d="M96 76Q102 40 144 38Q188 31 218 74L212 81 193 70 107 84Z"/>
+    <path fill="#f04b44" d="M104 66Q119 27 178 45Q159 45 174 67Q139 64 104 76Z"/>
+    <path fill="#fff7df" stroke="#dea376" stroke-width="2" d="M96 71Q141 48 194 66C213 70 202 90 194 85Q142 70 102 89C91 94 86 76 96 71ZM208 88a12 12 0 1 0 24 0 12 12 0 1 0-24 0"/>
+    <path fill="#ffda7e" d="M154 44l2 5 6 2-6 2-2 6-2-6-6-2 6-2Z"/>`;
+  return `<g class="oso oso-${modelo} po-cronista">
+    <path fill="${traje}" stroke="#164759" stroke-width="3" d="M93 192Q88 124 151 132Q212 132 203 195L190 215H102Z"/>
+    <path fill="#f5bf6e" d="M126 163l5 7 5-7-5-6Zm32 3 5 7 5-7-5-6Zm-18 7 6 8 6-8-6-7Z"/>
+    <path class="oso-bufanda" fill="#d24a39" d="M101 136Q149 154 194 136Q202 143 196 153Q185 158 173 158L179 177 165 181 159 161Q124 162 101 154Q96 146 101 136Z"/>
+    <path fill="none" stroke="#ffdf97" stroke-width="2.5" d="M102 150Q146 165 195 148M165 175l13-4"/>
+    <circle class="oso-oreja oso-oreja-i" cx="${navidad?94:103}" cy="${navidad?67:73}" r="14.5" fill="#aa654b" stroke="#f0bb8b" stroke-width="7"/>
+    <circle class="oso-oreja oso-oreja-d" cx="${navidad?202:193}" cy="${navidad?66:73}" r="14.5" fill="#aa654b" stroke="#f0bb8b" stroke-width="7"/>
+    <path fill="${piel}" stroke="#dfaa7c" stroke-width="3" d="M92 112C92 41 202 37 204 111Q207 152 148 152Q90 152 92 112Z"/>
+    <path fill="#f4c998" d="M94 116Q104 147 151 146Q193 145 202 116Q201 152 148 152Q97 151 94 116Z"/>
+    <path fill="#fffbed" d="M112 128Q114 104 148 110Q181 105 184 128Q180 145 148 146T112 128"/>
+    <path fill="#ef986d" d="M101 119a9 4 0 1 0 18 0 9 4 0 1 0-18 0m76 0a9 4 0 1 0 18 0 9 4 0 1 0-18 0"/>
+    <g class="oso-ojos">
+      <path fill="#3c2928" d="M116 106a6 7 0 1 0 12 0 6 7 0 1 0-12 0m52 0a6 7 0 1 0 12 0 6 7 0 1 0-12 0"/>
+      <path stroke="#fff9ee" stroke-width="3.6" stroke-linecap="round" d="M120 104h.2m51.8 0h.2"/>
+    </g>
+    <path fill="#412926" d="M138 117C138 110 158 110 158 117Q157 122 148 125Q139 123 138 117Z"/>
+    <path stroke="#492e27" fill="none" stroke-width="3.3" stroke-linecap="round" d="M148 124v4m-12 2q5 7 12-2 7 9 12 2"/>
+    ${navidad?gorro:''}
+    <g class="an-oficio">${navidad&&bebe?'<path fill="#ffc852" d="M142 62l3 6 8 1-6 5 2 7-7-4-6 4 1-7-5-5 7-1Z"/>':oficio}</g>
+  </g>`;
 }
 
 export function retratoCronista(quien) {
-  const mayor=quien==='grande', pequeno=quien==='chico';
-  const fondo= mayor?'#084651':pequeno?'#2e6857':'#233768';
-  const adorno=mayor
-    ? `<g stroke="#563324" stroke-width="3.5" fill="none">
-        <circle cx="124" cy="106" r="15"/><circle cx="181" cy="105" r="15"/>
-        <path d="M139 105Q152 99 166 105M109 104 99 100M196 103 205 100"/>
-        <path stroke="#ffdc86" stroke-width="1.8" d="M112 105a12 12 0 0 1 13-11M169 104a12 12 0 0 1 13-11"/>
-      </g>
-      <g transform="rotate(22 183 168)"><path fill="#975034" d="M181 182v-31h5v31Z"/><path fill="#e7933a" d="M183 169q-12-16 6-29 12 15-6 29Z"/><path stroke="#ffe4a5" stroke-width="2" d="m182 172 7-27"/></g>`
-    : pequeno
-      ? `<g transform="translate(182 84) rotate(15)">
-          <path fill="#4e9766" d="M-4 3Q10-21 24-12 19 5-4 3ZM1 0Q25-4 21 12 12 15 1 0Z"/>
-          <path fill="#ff8367" d="M-4-6a7 7 0 1 1 12 3 7 7 0 1 1-2 12 7 7 0 1 1-13-3 7 7 0 1 1 3-12"/>
-          <circle r="5" fill="#ffe287"/>
-        </g>
-        <path stroke="#cf7559" stroke-width="3.5" stroke-linecap="round" d="M109 120h7m63 0h7"/>`
-      : `<path fill="#225b88" d="M97 90Q126 26 192 81L188 87Q143 69 98 94Z"/>
-        <path fill="#498ec8" d="M103 82Q130 46 177 71L150 65Q126 64 103 82Z"/>
-        <path fill="#9ae1ef" d="M95 88Q132 66 193 79L194 88Q141 74 98 97Z"/>
-        <path fill="#ffc058" d="M144 65l4 8 9 1-7 6 2 9-8-4-8 4 1-9-6-6 9-1Z"/>
-        <circle cx="142" cy="58" r="7" fill="#ffcf75"/>`;
-  const pl=oso(quien,{ojos:pequeno?'feliz':'abiertos', mirada:mayor?0:-.4, sueno:false, manitas:false, orejas:true});
-  pl.bufanda=BUFANDA;
-  delete pl['gorro-nav'];
-  delete pl.pompon;
-  delete pl.gala;
-  return `<svg class="oso-ilu an-retrato" viewBox="77 45 142 139" aria-hidden="true" focusable="false">
-    <rect x="77" y="45" width="142" height="139" rx="20" fill="${fondo}"/>
+  const fondo=quien==='grande'?'#084651':quien==='chico'?'#2e6857':'#233768';
+  return `<svg class="oso-ilu an-retrato" viewBox="77 43 142 139" aria-hidden="true" focusable="false">
+    <rect x="77" y="43" width="142" height="139" rx="20" fill="${fondo}"/>
     <path fill="#ffdf91" d="M98 51l2 6 5 2-5 2-2 6-2-6-5-2 5-2ZM207 129l1 5 5 2-5 1-1 5-2-5-5-1 5-2Z"/>
     <path fill="#ffc97f" opacity=".28" d="M77 157 100 112 148 162 187 123 219 159V184H77Z"/>
-    ${grupo(quien,pl,148,216,8.45).svg}
-    <g class="an-oficio">${adorno}</g>
+    ${cronista(false,quien)}
   </svg>`;
 }
 

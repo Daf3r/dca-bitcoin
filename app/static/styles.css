@@ -5505,7 +5505,7 @@ html[data-lluvia][data-tarde] .oso-ilu .v-lluvia, html[data-fiesta="patrias"] .o
    La tarjeta de la película: la cabina del teleférico a la derecha del texto; con menos de 380 px, más chica y encima. */
 .d-firmas .fi-papel .fi-marca { display: inline-flex; align-items: center; gap: 6px; }
 .d-firmas .oso-huella .oso-huella-p { fill: var(--fi-tinta2); }
-.tvn-caja .oso-ilu { --ilu-sombra: #6f6a88; --ilu-medio: #8f8274; --s3: #263149; --txt3: #8f9ab0; margin-top: 0.7em; opacity: 0.42; }
+.tvn-caja .oso-ilu { width: min(34vw,39svh); min-width: min(54vw,170px); height: auto; margin-top: .55em; opacity: .42; }
 .oso-ilu .oso-ventana { fill: color-mix(in oklab, #bcd7ea 70%, var(--s1)); }
 .oso-ilu .oso-cabina { fill: var(--oso-cinta); }
 .oso-ilu .oso-techo { fill: var(--oso-marino); }
@@ -7957,9 +7957,6 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
 .dh-postal .po-lamina { display: block; width: 100%; height: 100%; overflow: hidden; }
 /* La lámina pertenece al mes recordado, al margen de la hora y la fiesta
    del aparato en que se abre el álbum. */
-#dh-postal .oso-grande { --oso-marino: #15395c; --oso-cinta: #de4a2f; --oso-parche: #ffac38; }
-#dh-postal [data-epoca="noche"] .oso-grande { --oso-marino: #076659; --oso-cinta: #c73733; }
-#dh-postal .po-lamina :is(.v-navidad, .oso-gala) { display: inline; }
 #dh-postal .oso-oreja { transform-box: fill-box; transform-origin: 50% 90%; }
 .dh-hoja { min-width: 0; }
 .dh-hoja header { display: flex; gap: 6px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
@@ -8210,7 +8207,7 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
 [data-panuelo="azul"] { --tela: #3a4ea3; }
 [data-panuelo="verde"] { --tela: #008569; }
 [data-panuelo="oro"] { --tela: #f0a216; }
-:is(#dh-postal, #dh-cara, #d-cronista, #an-arbol) .oso-ilu .oso-bufanda { display: inline; fill: var(--tela); }
+:is(#dh-postal, #dh-cara, #d-cronista, #an-arbol, #tvm-lienzo) .oso-ilu .oso-bufanda { display: inline; fill: var(--tela, #c93635); }
 :is(#dh-cara, #d-cronista, #an-arbol) .oso-ilu .oso-cinta { fill: var(--tela); }
 #d-cronista { width: min(32rem, calc(100% - 28px)); }
 #d-cronista fieldset { margin: 12px 0 18px; padding: 0; border: 0; min-width: 0; }
@@ -8227,7 +8224,8 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
 }
 #d-cronista label:has(:focus-visible) { outline: 3px solid var(--naranja-txt); outline-offset: 3px; }
 #d-cronista input { grid-row: 3; margin: 0; width: 18px; height: 18px; accent-color: var(--naranja-txt); }
-#d-cronista .an-retrato { width: 100%; max-width: 104px; overflow: hidden; border-radius: 10px; }
+.oso-ilu.an-retrato { overflow: hidden; }
+#d-cronista .an-retrato { width: 100%; max-width: 104px; border-radius: 10px; }
 #d-cronista i { width: 28px; height: 28px; border-radius: 50%; background: var(--tela); }
 #d-anuario { padding: 0; width: min(49rem, calc(100vw - 20px)); max-height: 93dvh; }
 /* Evitar recomponer y desenfocar la página animada en cada fotograma. */
@@ -10916,7 +10914,7 @@ html[data-tv][data-sala] .tvm-k { font-size: clamp(.78rem,1.1vw,1.12rem); }
 }
 #tv-mando { font-size: clamp(.86rem,1.16vw,1.15rem); margin-top: 1.25em; pointer-events: auto; }
 .tvm-paginas { flex-basis: 100%; gap: max(9px,.68em); }
-.tvm-acciones { gap: .42em; }
+.tvm-acciones { gap: .35em; }
 html[data-sala-pieza] .tvm-paginas { flex-basis: auto; }
 #tv-mando button {
   display: inline-flex; align-items: center; justify-content: center; gap: .56em; font: inherit; font-weight: 640;
@@ -10924,6 +10922,7 @@ html[data-sala-pieza] .tvm-paginas { flex-basis: auto; }
   border-radius: 99px; border: 1px solid color-mix(in srgb,var(--txt) 20%,transparent);
   color: var(--txt); background: color-mix(in srgb,var(--s2) 72%,transparent); cursor: pointer;
 }
+#tv-mando .tvm-acciones button { padding-inline: .65em; }
 #tv-mando button:hover { border-color: currentColor; }
 #tv-mando :is(#tvm-prev,#tvm-next) { padding: 0; }
 #tv-mando #tvm-pausa { background: #ffcf81; color: #302012; min-width: 7.6em; }
@@ -10939,9 +10938,9 @@ html[data-sala-pausa] #tvm-pausa::before {
 #tv-mando #tvm-volver:hover { text-decoration: underline; }
 #tv-mando small {
   position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 31rem);
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6em 1.18em;
-  padding: .6em 1.25em; min-height: var(--toque); color: #f0f6f5; background: #08212cef; border-radius: 1.65em;
-  font-size: clamp(.79rem,1.07vw,1.1rem); line-height: 1.35;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6em .92em;
+  padding: .6em 1em; min-height: var(--toque); color: #f0f6f5; background: #08212cef; border-radius: 1.65em;
+  font-size: clamp(.74rem,1.06vw,1.1rem); line-height: 1.35;
 }
 #tv-mando small span { white-space: nowrap; }
 #tv-mando kbd { padding: .08em .35em; border: 1px solid #96babb; border-radius: .38em; color: #ffdf9d; font: inherit; font-weight: 650; }
