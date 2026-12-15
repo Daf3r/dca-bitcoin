@@ -5,6 +5,66 @@ import axe from 'axe-core';
 import {chromium} from 'playwright';
 import {pagina,servidor} from './segunda_base.mjs';
 
+// 355 · En «Todo junto» los movimientos quedan debajo de la tarjeta del
+// nodo. Dejar llegar sus datos y luego el SVG con «Mes» ya bajo el dedo.
+async function mantenerMes(b,s,width) {
+  const {p,abrir,cerrar}=await pagina(b,s.url,{width,height:width===320?640:873,muestra:true,lector:width===320,
+    config:{pestanas:'todo',...(width===320?{letra:'muy-grande',contraste:'alto'}:{})}});
+  p.setDefaultTimeout(45000);
+  const datos=Promise.withResolvers(),arte=Promise.withResolvers();
+  try{
+    await p.route('**/api/red',async r=>{await datos.promise;await r.continue();});
+    await p.route(/\/arte-red\.js\?v=/,async r=>{await arte.promise;await r.continue();});
+    await abrir();
+    await p.waitForSelector('#spd:visible');
+    const mes=p.locator('#l-mes');
+    const medir=()=>mes.evaluate(e=>{
+      const r=e.getBoundingClientRect(),d=document.getElementById('red');
+      return {
+        y:Math.round(r.y),alto:d.offsetHeight,foco:e===document.activeElement,
+        toque:e===document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
+      };
+    });
+    await mes.evaluate(e=>{
+      e.focus({preventScroll:true});
+      e.scrollIntoView({block:'center',behavior:'instant'});
+    });
+    const antes=await medir();
+    assert.ok(antes.foco&&antes.toque&&!antes.alto,JSON.stringify(antes));
+    datos.resolve();
+    await p.waitForSelector('#red-muelle:visible');
+    const base=await medir();
+    arte.resolve();
+    await p.waitForSelector('#red-motor .re-conductor',{state:'attached'});
+    const cargado=await medir();
+    const cambiar=estado=>p.evaluate(async valor=>{
+      const modulo=n=>import(document.querySelector('link[href^="/'+n+'.js"]').href);
+      const {S}=await modulo('estado'),{pintarRed}=await modulo('red');
+      Object.assign(S.red,{estado:valor,edad:valor==='sin-conexion'?600:1});
+      pintarRed();
+    },estado);
+    await cambiar('sin-conexion');
+    const sinRed=await medir();
+    await cambiar('al-dia');
+    const vuelta=await medir();
+    assert.ok(base.alto>0 && base.alto===cargado.alto && !sinRed.alto && vuelta.alto>0);
+    for(const paso of [base,cargado,sinRed,vuelta]){
+      assert.ok(paso.toque && paso.foco && Math.abs(antes.y-paso.y)<=1,JSON.stringify({width,antes,paso}));
+    }
+    // Sin foco también se mantiene la fila que se está leyendo.
+    await mes.evaluate(e=>e.blur());
+    const fila=p.locator('#lista [data-clave]').nth(2);
+    await fila.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+    const posicion=()=>fila.evaluate(e=>e.getBoundingClientRect().top);
+    const y=await posicion();
+    for(const estado of ['sin-conexion','al-dia']){
+      await cambiar(estado);
+      assert.ok(Math.abs(y-await posicion())<=1,'La misma fila al cambiar la conexión');
+    }
+    console.log('OK · El mes, el tren y la lista',width);
+  }finally{datos.resolve();arte.resolve();await cerrar();}
+}
+
 const b=await chromium.launch(),s=await servidor('portafolio');
 try{
   for (const width of [390,1440,320,768,1920]) {
@@ -147,4 +207,5 @@ try{
       console.log('OK · Carga',width);
     }finally{await cerrar();}
   }
+  for (const ancho of [430,320]) await mantenerMes(b,s,ancho);
 }finally{await b.close();s.parar();}
