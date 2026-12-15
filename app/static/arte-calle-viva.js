@@ -633,11 +633,15 @@ export function aguaDeLaPila(ctx,[x,y,k],t,{noche,mojado,barca},barquito=true) {
 // El mostrador forma parte del edificio. Un único sello vectorial
 // detrás de los vecinos y delante de las fachadas, sin tapar a nadie.
 
-function prepararTienda({puesto,programa},host) {
+function prepararTienda({puesto,programa,calle},host) {
   const local=host.querySelector('.v-pueblo > .v-tiendita');
   if(!puesto||!local)return {vapor(){},quitar(){}};
-  // El puesto cabe bajo el alero incluso en las casas bajas.
-  const [x,y,escala]=puesto,t=programa.puesto,k=.75*escala;
+  // La lona de tiendas.svg sube 8,97 unidades desde el umbral.
+  // En Navidad la guirnalda llega a 1,62 bajo la cornisa. Conservar
+  // un poco de aire entre las cintas y el toldo de cada fachada.
+  const [x,y,escala]=puesto,t=programa.puesto;
+  const alto=calle?.umbrales?.find(v=>v.puerta===puesto)?.alto??9;
+  const k=escala*Math.min(.75,(alto-(programa.navidad?2:1.15))/8.97);
   local.setAttribute('transform',`translate(${x} ${y}) scale(${k})`);
   local.setAttribute('href',tiendas+'#tienda-'+t);
   const vapor=['pan','cafe','comal','tamales'].includes(t);

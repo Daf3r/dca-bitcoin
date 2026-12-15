@@ -6,6 +6,27 @@ import {viajePosada} from '../app/static/costumbres-calle.js';
 import {coreografia,programaCalle} from '../app/static/calle-viva.js';
 import {lugaresPueblo,piezasCasa,pueblo,sitiosPueblo} from '../app/static/arte-pueblo.js';
 
+// Se leen los reflejos del SVG terminado. Sus tres vértices deben
+// caber en el mismo faldón, aun al invertir la luz de la tarde.
+let reflejos=0;
+function revisarTejas(escena,casas,sit,caso){
+  const techos=casas.map(q=>piezasCasa(q.x,sit.yg,q.s,q.i,sit.u,sit.sol).techo);
+  const dentro=([a,b,c,d],x,y)=>{
+    const t=(y-a[1])/(d[1]-a[1]);
+    const izq=a[0]+t*(d[0]-a[0]),der=b[0]+t*(c[0]-b[0]);
+    // El trazo relativo y la posición se redondean a una décima.
+    return t>=-.01&&t<=1.01&&x>=Math.min(izq,der)-.15&&x<=Math.max(izq,der)+.15;
+  };
+  const calado=escena.match(/class="v-calado" d="([^"]+)"/)[1];
+  const luces=[...calado.matchAll(/M([-\d.]+) ([-\d.]+)l([-\d.]+) 0L([-\d.]+) ([-\d.]+)Z/g)];
+  assert.ok(luces.length>=casas.length*3,caso+' cada tejado recibe luz');
+  for(const trazo of luces){
+    const [x,y,dx,px,py]=trazo.slice(1).map(Number);
+    assert.ok(techos.some(t=>dentro(t,x,y)&&dentro(t,x+dx,y)&&dentro(t,px,py)),caso+' reflejo fuera de la teja '+trazo[0]);
+    reflejos++;
+  }
+}
+
 const encuadres=[
   ['tel',430,776,611,58],['tel',320,606,514,50],['tel',360,670,570,59],['tel',390,764,600,55],
   ['tab',768,826,670,88],['acostado',844,378,283,350],['esc',1360,768,697,412],
@@ -24,6 +45,7 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
       assert.equal(casas.length,base.piezas.filter(q=>q.tipo==='casa').length,caso+' conserva las viviendas');
       const escena=pueblo(sit,{tienda:lug.umbrales,aportes:8,ventanas:6});
       assert.doesNotMatch(escena,/NaN|undefined|Infinity/);
+      revisarTejas(escena,casas,sit,caso);
       const tarde=lugaresPueblo(sitiosPueblo({...opts,sol:-sol,navidad}));
       const oficios=l=>l.umbrales.map(q=>q.aula?'aula':q.horno?'horno':'');
       assert.deepEqual(oficios(lug),oficios(tarde),caso+' cada oficio conserva su casa');
@@ -112,6 +134,7 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
   }
 }
 assert.ok(portales>=20&&placas>=60&&noches>=144);
+console.log('348 ·',reflejos,'reflejos dentro de la teja');
 console.log('348 ·',portales,'portales y',placas,'distintivos y',noches,'posadas');
 
 // De retoño a árbol grande. El conacaste comparte suelo con el último

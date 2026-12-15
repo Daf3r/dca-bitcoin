@@ -19,6 +19,22 @@ try{
       await escena.waitFor();
       assert.equal(await escena.count(),1);
       assert.equal(await p.locator('dialog[open]').count(),0);
+      if(!pc||posada){
+        // La lona se coloca al abrir cada tienda. Sus cintas deben
+        // quedar por encima del toldo, también en las casas más bajas.
+        await p.waitForFunction(()=>document.querySelector('#montana .v-tiendita')?.getBBox().width>0);
+        const despejado=await p.locator('#montana .v-tiendita').evaluate(tienda=>{
+          const r=tienda.getBoundingClientRect();
+          const luces=[...tienda.parentElement.querySelectorAll('.v-navidad.v-foco')];
+          const local=luces[0].getScreenCTM().inverse();
+          for(let j=1;j<10;j++)for(let i=-1;i<=10;i++){
+            const punto=new DOMPoint(r.x+j*r.width/10,r.y+i*.2).matrixTransform(local);
+            if(luces.some(l=>l.isPointInFill(punto)))return false;
+          }
+          return true;
+        });
+        assert.ok(despejado,`${width} px · guirnalda por encima del toldo`);
+      }
       // Las puertas de la terraza se ven completas por encima de las
       // dos lámparas, también al añadir las guirnaldas de diciembre.
       const margen=await p.locator('#montana .v-pueblo').evaluate(g=>{

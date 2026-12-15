@@ -366,7 +366,7 @@ export function lugaresPueblo(sit) {
       if (conFogon(q.i)) fogones.push(m(ejeFogon(w,d),0));
       const distintivo = m(.44*w + .062*d, -h + (.9-rh-.12*d)/2);
       const [rx,ry]=respiradero(w,h,d);
-      lug.umbrales.push({aula:q===escuela,distintivo,lucero:m(rx,-ry),puerta:m(w*.42+1.3,0),ventanas:[.14,.76].map(t=>m(w*t+1,-4.3))});
+      lug.umbrales.push({aula:q===escuela,alto:h,distintivo,lucero:m(rx,-ry),puerta:m(w*.42+1.3,0),ventanas:[.14,.76].map(t=>m(w*t+1,-4.3))});
       if (q === escuela) lug.escuela = { i: q.i, lado: m(w + d * 0.31, 2.2) };
     }
   }
@@ -470,6 +470,36 @@ function jardinera(add, m, k, pie) {
   add('techo-l',disco(-1.34,t-1.61,.68)+disco(.78,t-.88,.44));
   add('calado',disco(.05,t-2.43,.21)+disco(-.65,t-.58,.39));
 }
+function callejones(add,{piezas,u,yg,sol}){
+  // Los campos llegan por detrás de las casas. En los huecos entre
+  // dos paredes bajas asomaban sus troncos, cortados por la terraza.
+  // Los peldaños del callejón usan la tierra y la piedra de la plaza.
+  let inicio = null, pared = null;
+  for (const q of piezas) {
+    if (q.tipo !== 'casa') continue;
+    inicio ??= q.x;
+    if (pared !== null && q.x > pared) {
+      const medio = (q.x+pared)/2, r = (q.x-pared)/2;
+      const p = (a,h) => P([medio+a*r,yg-h*u]);
+      const n = q.i%2 ? 3 : 4;
+      for (let i=0; i<n; i++) {
+        const h=1.44+(i+.35)*(5.4/n), a=.80-i*.093;
+        add('plaza', `M${p(-a,h)}L${p(a,h)} ${p(a-.05,h+.5)} ${p(.05-a,h+.5)}Z`);
+        add('plaza-borde', `M${p(-a,h-.25)}L${p(a,h-.25)}`);
+      }
+    }
+    const [ancho,,fondo] = CASAS[q.i];
+    pared = q.x+(ancho+.62*fondo)*q.s*u;
+  }
+  if (inicio !== null) {
+    // Redondear la base del hastial que queda al descubierto.
+    const pie=(x,h)=>P([x,yg+h*u]);
+    const izq=sol<0 ? inicio-1.5*u : inicio;
+    const der=sol>0 ? pared+1.5*u : pared;
+    add('calle', `M${pie(izq,.25)}Q${pie(inicio,-.8)} ${pie(inicio,-2.4)}L${pie(inicio,-9)} ${pie(pared,-9)} ${pie(pared,-2.4)}Q${pie(pared,-.8)} ${pie(der,.25)}Z`);
+  }
+}
+
 function empedrado(add,sit){
   const {u,yg,x0,xFin}=sit;
   const fondo=sit.fondoCalle??5.6*u;
@@ -684,6 +714,7 @@ export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos 
   const foco = ['', '', ''];
   const charcos = []; // charcos de luz en el suelo (de noche): [x, y, radio]
   empedrado(add,sit);
+  callejones(add,sit);
   // ---- una casa: frente (la pared larga, de cara), su hastial (al lado del astro), el tejado de teja, el alero y la puerta.
   // (Campamento 53C) Lo que cada año deja (243, 247 y 248: cielo.js, `obrasDelPueblo`): el color de las casas del frente que se pintaron,
   // la media pared del segundo día de obra (un trazo más, del color nuevo, entre las fachadas y los hastiales) y el mural de la escuela
@@ -726,7 +757,8 @@ export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos 
 
     // Teja árabe. Cada canal acaba en una boca curva bajo la cornisa.
     const [izq, der, alta, baja] = c.techo;
-    const entre = (a, b, t) => P(a.map((v, j) => v + (b[j] - v) * t));
+    const interpolar = (a, b, t) => a.map((v, j) => v + (b[j] - v) * t);
+    const entre = (a, b, t) => P(interpolar(a,b,t));
     const canales = Math.round((ancho + 2) / (fila ? 2.25 : 1.82));
     const paso = (der[0] - izq[0]) / canales;
     add('techo-l', poli(c.techo));
@@ -738,8 +770,12 @@ export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos 
       if (j) add('teja', `M${pie}L${entre(baja, alta, t)}`);
       add('techo-s', `M${pie}q${f1(paso/2)} ${f1(k*.94)} ${f1(paso)} 0Z`);
       if (!fila && (i+j)%2) {
-        const luz = entre(baja, alta, t+.16);
-        add('calado', `M${luz}l${f1(paso*.29)} 0L${entre(izq,der,t+.21)}Z`);
+        // El brillo ocupa una fracción del canal. Medirlo sobre todo
+        // el faldón lo sacaba de la casa y cruzaba el respiradero.
+        const punta = (j+.23)/canales;
+        const inicio = interpolar(baja,alta,punta);
+        const fin = entre(inicio,interpolar(izq,der,punta),.33+.13*(j%3));
+        add('calado', `M${P(inicio)}l${f1(paso*.23)} 0L${fin}Z`);
       }
     }
     fiestaEnAleros(foco,(a,b)=>punto(a,alto-.12-b),k,ancho,fila?1:2,fila?.49:.7);
@@ -1273,8 +1309,11 @@ export function campos({ borde, yAbajo, x0 = -6, x1, k = 1, vx, evitar = null, a
             mangoSol += elipse(u + .24 * r, v - r * .34, radioX * .72, radioX * .58);
             fruta += elipse(u + .54 * r, v + r * .22, .2 * r, .32 * r);
           }
-          tronco += poli([[cx - .72 * r, cy + r], [cx - .31 * r, cy - .32 * r], [cx - r, cy - r * 1.83],
-            [cx, cy - 1.26 * r], [cx + .78 * r, cy - 1.83 * r], [cx + .22 * r, cy - .29 * r], [cx + r, cy + r], [cx, cy + .5 * r]]);
+          // El tronco comparte un trazo sin relleno con la arboleda.
+          // Una sola raíz y dos ramas, sin el triángulo hueco al pie.
+          const p = (a, b) => P([cx+lado*a*r, cy+b*r]);
+          tronco += `M${p(0,.82)}Q${p(.14,.27)} ${p(-.04,-.15)}L${p(-.86,-1.23)}M${p(-.04,-.15)}L${p(.73,-1.31)}`;
+          surco += `M${p(-.92,.86)}l${P([lado*r*1.62,-r*.04])}`;
           continue;
         }
         const h = alto ? 2.15 : 1.18, pico = cy - (h - 1.2) * r;
