@@ -470,8 +470,12 @@ try {
       await auditar(p, `mi cumpleaños ${esquema}`);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.evaluate(() => { location.hash = '#tv'; }); await p.waitForTimeout(1200);
-      await p.evaluate(() => { const f = document.getElementById('tv-fiesta'); document.getElementById('tvf-k').textContent = 'Compra nueva'; document.getElementById('tvf-txt').textContent = '+25,000 sats'; document.getElementById('tvf-sub').textContent = 'La montaña sube un paso más'; f.hidden = false; f.classList.add('va'); });
-      await p.waitForTimeout(900);
+      await p.evaluate(async () => {
+        const tv = await import(document.querySelector('link[rel="modulepreload"][href^="/tv.js"]').href);
+        tv.fiestaTV(50000, 75000, 25000);
+      });
+      await p.waitForSelector('#tv-fiesta[data-sitio="1"] #tvf-txt');
+      await p.waitForTimeout(1200);
       await auditar(p, `tele con la fiesta ${esquema}`);
       await ctx.close();
       const a = await nuevo(anio, ADMIN, conPush);

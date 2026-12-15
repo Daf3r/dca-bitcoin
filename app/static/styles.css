@@ -3799,20 +3799,44 @@ html[data-efectos="todos"][data-mueve="luciernagas"]:not([data-epoca="lluviosa"]
 /* --- La tele: la fiesta y el sismógrafo. Fuera del modo pantalla grande no existen. */
 html:not([data-tv]) :is(.tv-fiesta, .tv-sismo) { display: none !important; }
 .tv-fiesta[hidden], .tv-sismo[hidden] { display: none !important; }
-/* La fiesta: una tarjeta grande bajo el saldo, a su izquierda (en pantallas angostas, centrada), que se lee desde el sofá. */
+/* 363 · Una entrega del refugio. Las tres líneas conservan su sitio
+   aunque falte la lámina. La cifra tiene prioridad en la versión compacta. */
 html[data-tv] .tv-fiesta {
-  position: absolute; z-index: 4; left: max(24px, calc(50% - var(--medio-ancho))); top: 41vh; display: grid; justify-items: start; gap: 0.12em;
-  min-width: 13em; max-width: min(44vw, 30em); padding: 0.85em 1.4em 1em 1.3em; overflow: hidden; border-radius: 28px;
-  background: var(--s1); background: linear-gradient(160deg, color-mix(in srgb, var(--naranja) 18%, var(--s1)), var(--s1) 55%);
-  border: 2px solid color-mix(in srgb, var(--naranja) 70%, transparent); color: var(--txt);
-  box-shadow: inset 0 1px 0 var(--filo), 0 0 0 10px color-mix(in srgb, var(--naranja) 8%, transparent), var(--sombra-alta);
+  position: absolute; z-index: 4; overflow: hidden; display: grid; justify-items: start;
+  grid-template-columns: auto minmax(0, 1fr); gap: .16em .74em; align-content: center;
+  padding: .82em 1.34em .9em .76em; max-width: min(43vw, 32em); border-radius: 1.45em;
+  color: #fff7de; background: linear-gradient(127deg, #215556, #12363f 48%, #092831);
+  border: 2px solid #6fb8ac; box-shadow: inset 0 1px 0 #fbeebe40, 0 .4em 1.5em #07192342;
 }
-html[data-tv] .tv-fiesta small { display: inline-flex; align-items: center; gap: 0.5em; color: var(--naranja-txt); font: 700 1rem/1.2 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; }
-html[data-tv] .tv-fiesta small::before { content: ""; width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--naranja); box-shadow: 0 0 0.6em 0.15em color-mix(in srgb, var(--naranja) 70%, transparent); }
-html[data-tv] .tv-fiesta b { font: 700 3.3rem/1.05 var(--sans); letter-spacing: -0.02em; color: var(--txt); font-variant-numeric: tabular-nums lining-nums; }
-html[data-tv] .tv-fiesta span { font: 500 1.2rem/1.35 var(--serif); color: var(--txt2); }
-html[data-tv] .tv-fiesta.grande b { font-size: 4.2rem; color: var(--naranja-txt); }
-html[data-tv] .tv-fiesta.grande { border-width: 3px; border-color: var(--naranja); box-shadow: inset 0 1px 0 var(--filo), 0 0 0 14px color-mix(in srgb, var(--naranja) 14%, transparent), 0 0 80px 10px color-mix(in srgb, var(--naranja) 30%, transparent), var(--sombra-alta); }
+html[data-tv] .tv-fiesta:is([data-sello="bandera"], .grande) { border-color: #ffa84c; }
+html[data-tv] .tv-fiesta.grande {
+  background: linear-gradient(125deg, #764429, #452639 55%, #281e33);
+  border-color: #ffd679; box-shadow: inset 0 1px 0 #ffe99b66, 0 0 0 .38em #ffbe4826, 0 .4em 1.6em #1a162964;
+}
+.tvf-sello { width: min(7.1em, 10.4vw); height: auto; grid-area: 1 / 1 / 4 / 2; align-self: center; transform-origin: 50% 86%; }
+html[data-tv] .tv-fiesta > :is(small, b, #tvf-sub) { grid-column: 2; }
+html[data-tv] .tv-fiesta small {
+  align-self: end; color: #8defcf; font: 750 .98rem/1.25 var(--sans);
+  letter-spacing: .1em; text-transform: uppercase;
+}
+html[data-tv] .tv-fiesta:not([data-sello="carta"]) small { color: #ffd281; }
+html[data-tv] .tv-fiesta b {
+  font: 700 2.9rem/1.07 var(--serif); font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -.025em; text-wrap: balance;
+}
+html[data-tv] .tv-fiesta #tvf-sub { align-self: start; font: 550 1.15rem/1.26 var(--sans); color: #e2f1eb; }
+html[data-tv] .tv-fiesta.grande b { font-size: 3.55rem; color: #ffe6a2; }
+html[data-tv] .tv-fiesta.grande #tvf-sub { color: #fff6e6; }
+html[data-tv]:not([data-tv-grabados]) .tvf-sello { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-tv]:not([data-efectos="ninguno"]) .tv-fiesta.va .tvf-sello { animation: tvf-saluda .92s ease-out .22s both; }
+}
+@keyframes tvf-saluda {
+  from { opacity: 0; transform: translateY(12%) scale(.87); }
+  48% { opacity: 1; transform: translateY(-5%) rotate(-5deg); }
+  74% { transform: rotate(3deg); }
+  to { opacity: 1; transform: none; }
+}
 /* Brasas que suben desde el borde de abajo (solo en la entrada; más en un hito). */
 .tvf-brasas { position: absolute; inset: 0; pointer-events: none; }
 .tvf-brasas i { position: absolute; bottom: -8px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle, #ffe3a3 0 30%, var(--naranja) 60%, transparent 72%); opacity: 0; }
@@ -4549,10 +4573,34 @@ html[data-tv] .cot-v { font-weight: 680; letter-spacing: -0.025em; }
 @media (min-width: 1100px) { html[data-tv] .saldo { width: min(40%, var(--medio-ancho)); } }
 html[data-tv] .saldo-v[role="button"] em::after { content: none; } /* en la tele no hay controles: sin la pista «⇄» */
 /* La fiesta, cuando no cabe entera: la misma tarjeta, más baja. */
-html[data-tv] .tv-fiesta.compacta { min-width: 0; padding: 0.6em 1.1em 0.7em; border-radius: 22px; }
+html[data-tv] .tv-fiesta.compacta { min-width: 0; column-gap: .56em; padding: .6em .9em .7em .6em; border-radius: 22px; }
 html[data-tv] .tv-fiesta.compacta b { font-size: 2.2rem; }
 html[data-tv] .tv-fiesta.compacta.grande b { font-size: 2.6rem; }
-html[data-tv] .tv-fiesta.compacta span:not(.tvf-brasas) { font-size: 1rem; }
+html[data-tv] .tv-fiesta.compacta #tvf-sub { font-size: 1rem; }
+html[data-tv] .tv-fiesta.compacta .tvf-sello { width: 4.4rem; }
+html[data-tv] .tv-fiesta.compacta.breve { column-gap: 0; padding-inline: .9em; }
+html[data-tv] .tv-fiesta.breve .tvf-sello { display: none; }
+/* Una TV vertical o una ventana baja conserva la entrega entre el
+   saldo y el sendero. Reducir primero el marco y al final el sello. */
+@media (max-width: 899px), (max-height: 539px) {
+  html[data-tv] .tv-fiesta {
+    max-width: min(270px, 84vw); border-radius: 17px;
+    padding: 7px 13px 7px 7px; gap: 1px 7px; border-width: 1px;
+  }
+  html[data-tv] .tv-fiesta .tvf-sello { width: 62px; }
+  html[data-tv] .tv-fiesta small { font-size: 12px; line-height: 1.12; letter-spacing: .06em; }
+  html[data-tv] .tv-fiesta b, html[data-tv] .tv-fiesta.grande b { font-size: 25px; }
+  html[data-tv] .tv-fiesta #tvf-sub { font-size: 14px; }
+  html[data-tv] .tv-fiesta.compacta {
+    max-width: 192px; padding: 5px 9px 5px 4px; gap: 0 5px; border-radius: 15px;
+  }
+  html[data-tv] .tv-fiesta.compacta .tvf-sello { width: 49px; }
+  html[data-tv] .tv-fiesta.compacta small { font-size: 11px; }
+  html[data-tv] .tv-fiesta.compacta b, html[data-tv] .tv-fiesta.compacta.grande b { font-size: 20px; }
+  html[data-tv] .tv-fiesta.compacta #tvf-sub { font-size: 13px; }
+  html[data-tv] .tv-fiesta.compacta.breve { max-width: 142px; padding: 4px 8px; column-gap: 0; }
+  html[data-tv] .tv-fiesta.compacta.breve b { font-size: 18px; }
+}
 
 /* (42) La tele duerme: casi negra (siempre oscura, también con el tema claro: es una sala de noche), la hora fina y tenue (≥ 4.5:1 sobre
    ese negro, pero sin brillo), la luna de hoy y una nota. Entra y sale con un fundido de opacidad (sin él con efectos «ninguno»). Ya a

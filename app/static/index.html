@@ -293,7 +293,11 @@
   <button id="m-fauna" type="button" aria-label="Abrir el cuaderno de campo" aria-haspopup="dialog" hidden></button>
   <!-- Modo pantalla grande (tv.js): solo se ve con html[data-tv]. Cada tarjeta se coloca donde no tapa el sendero, «Tú», los rótulos ni el
        saldo (campamento 21B: se mide lo dibujado y se elige el primer sitio libre; si no cabe en ninguno, no sale). -->
-  <div class="tv-fiesta tv-tarjeta" id="tv-fiesta" hidden aria-live="polite"><small id="tvf-k"></small><b id="tvf-txt"></b><span id="tvf-sub"></span><span class="tvf-brasas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+  <div class="tv-fiesta tv-tarjeta" id="tv-fiesta" hidden aria-live="polite" aria-atomic="true">
+    <svg class="tvf-sello" viewBox="0 0 156 150" focusable="false" aria-hidden="true"><use id="tvf-dibujo"/></svg>
+    <small id="tvf-k"></small><b id="tvf-txt"></b><span id="tvf-sub"></span>
+    <span class="tvf-brasas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </div>
   <div class="tv-sismo tv-tarjeta" id="tv-sismo" role="img" aria-label="" hidden></div>
   <p class="tv-pie tv-tarjeta" id="tv-ultimo" aria-live="polite"><svg class="tvu-ico" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#tv-bitacora"/></svg><span class="tvu-k" id="tvu-k"></span><span class="tvu-v" id="tvu-v"></span></p>
   <!-- 357 · El jefe de estación recibe cada bloque. Los diez pilotos del

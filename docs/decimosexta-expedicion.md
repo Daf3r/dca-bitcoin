@@ -108,3 +108,12 @@ En otras doce aperturas con un toque real, la mediana desde el inicio hasta ver 
 En la primera serie local (seis aperturas por versión), la plaza tardó 143 ms más. Al repetir en una serie más larga (14 por versión) esa diferencia cambió de signo. La mediana del saldo pasó de 559 a 564 ms, la del escalador de 1522 a 1513 ms, la plaza de 1781 a 1719 ms, la navegación de 1254 a 1262 ms y las tarjetas de 1581 a 1574 ms. La ventaja reproducible es adelantar la primera cifra en una conexión limitada.
 
 `tests/dieciseis_cifra.mjs` detiene `lib.js` y prueba el primer toque, la voz de lectura, la entrada discreta y el acceso directo a TV. Al reanudar, verifica que sigue seleccionada la unidad, que se reutilizan las funciones y que se consulta una vez cada recurso. Comprobado en Chromium y WebKit de Linux.
+
+## 363 · El correo del refugio
+
+La compra corriente llega en una carta. Al cruzar una etapa el montañista levanta el banderín y, cuando se alcanza un hito grande, alza la medalla. La tarjeta enseña el importe exacto o la etapa con los sats añadidos. Las dos primeras duran 9 segundos y la medalla 12. Otra compra sustituye el aviso y reinicia su plazo. Al salir o al dormirse la sala se cancela el aviso y se retira la cifra.
+
+Los tres dibujos comparten la misma lámina que el tren. Se descarga al entrar en TV. La cifra puede leerse antes de que llegue el dibujo, y sin animación si así se eligió. Si no cabe la tarjeta de tamaño normal se intenta primero el sello pequeño. La versión más estrecha da prioridad al texto. Tras un giro se vuelve a medir el espacio disponible para recuperar la ilustración.
+
+- `tests/dieciseis_correo.mjs` prueba entrega tardía, tres tipos, cifras, giro, salida y reducción de efectos a seis tamaños entre 320 × 568 y 1920 × 1080.
+- La prueba de accesibilidad activa la celebración por la misma función que una nueva compra y espera a que sea visible. Los ocho estados de esta sección pasaron en claro y oscuro.

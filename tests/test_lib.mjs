@@ -1378,8 +1378,9 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ok(comprimida.puntos.length<=24 && comprimida.puntos.every((p,i,a)=>!i||p.x>=a[i-1].x), '358: el perfil no retrocede en el tiempo');
   eq(muestrasSismo(mu, t0, { desdeMs: t0 - 2 * 3600e3 }).puntos.length, 2, 'sismógrafo: a medianoche la tira se arranca (solo cuenta desde ahí)');
   eq([new Date(medianocheSV(Date.UTC(2026, 10, 15, 3, 0))).toISOString(), new Date(medianocheSV(Date.UTC(2026, 10, 15, 5, 59))).toISOString(), new Date(medianocheSV(Date.UTC(2026, 10, 15, 6, 0))).toISOString()], ['2026-11-14T06:00:00.000Z', '2026-11-14T06:00:00.000Z', '2026-11-15T06:00:00.000Z'], 'sismógrafo: la medianoche de El Salvador');
-  eq(tarjetaFiesta(90000, 95000, 5000), { titulo: 'Compra nueva', texto: '+5,000 sats', sub: 'La montaña sube un paso más', grande: false }, 'tele: una compra normal');
-  eq(tarjetaFiesta(90000, 120000, 30000), { titulo: 'Nueva etapa', texto: '100k sats', sub: '+30,000 sats', grande: false }, 'tele: una etapa');
+  eq(tarjetaFiesta(90000, 95000, 5000), { sello: 'carta', titulo: 'Compra nueva', texto: '+5,000 sats', sub: 'Un paso más', grande: false }, 'tele: una compra normal');
+  eq(tarjetaFiesta(90000, 120000, 30000), { sello: 'bandera', titulo: 'Nueva etapa', texto: '100k sats', sub: '+30,000 sats', grande: false }, 'tele: una etapa');
+  eq(tarjetaFiesta(900000, 1100000, 200000).sello, 'medalla', 'tele: el hito lleva la medalla');
   eq(tarjetaFiesta(900000, 1100000, 200000).titulo, 'Nuevo hito', 'tele: un hito grande');
   eq([tarjetaFiesta(2.4e6, 3.1e6, 7e5).texto, tarjetaFiesta(1.2e6, 1.26e6, 6e4).titulo, tarjetaFiesta(1.2e6, 1.26e6, 6e4).texto], ['2.5M sats', 'Nueva etapa', '1.25M sats'], 'tele: la etapa destacada, también una intermedia');
 }
