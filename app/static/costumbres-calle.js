@@ -1,6 +1,7 @@
 // Miniaturas vistas desde el sendero. Una sola pieza o rutina en primer
 // plano. No hay ninguna suma del libro ni otra cámara en este programa.
 import {puntos,ovalo,estrella} from './arte-calle-viva.js';
+import {cajaVecino,COSAS,ESTRUCTURAS} from './arte-vecinos.js';
 import {relojDeFiesta} from './diciembre.js';
 import {lugarDeLaCanasta} from './pan-de-yema.js';
 const oro='#ffbd45',rojo='#f2373d',verde='#17826e',luz='#fff2c5',tinta='#422736',pan='#e68133';
@@ -176,50 +177,24 @@ function proceso(g,{calle,programa:p,portal,destino},t,foco){
       estrella(g,u,v,1.55*k,luz);
     }
   }
-  g.save();
-  g.translate(x,y);g.scale(k,k);
-  const {o,l}=pinceles(g);
-  const nivel=p.aportes;
-  if(nivel>=1)for(let j=-4;j<=4;j++)l([j*1.52,-.1,j*1.52+.63,-.4-(j%2)*.29],oro,.28);
-  if(nivel>=2)l([-6.8,-7.8,0,-11.7,6.8,-7.8],pan,.44);
-  if(nivel>=3)l([-1.72,-2.24,0,-1.8,1.72,-2.24],luz,.62);
-  for(let i=0;i<2;i++){
-    const a=i===0?-8.1:8.1;
-    if(nivel>=4+i){
-      o(a,-2.43,1.39,i?luz:pan,.77);
-      o(a-Math.sign(a),-3.44,.73,i?luz:pan);
-    }
-    if(nivel>=6){
-      const j=i===0?-1:1;
-      l([j*10.2,-.45,j*10.2,-4.9,j*11.14,-5.61],tinta,1.65);
-      o(j*10.2,-5.27,.86,oro);
-    }
-  }
-  if(nivel>=7){
-    l([-5.41,-1,-4.89,-4.28,-3.73,-4.46,-2.82,-1.02],'#326094');
-    l([2.26,-.86,3.34,-5.2,4.24,-5.59,4.53,-.88],verde);
-  }
-  g.restore();
-  if(nivel===8){
+  if(p.aportes===8){
     foco(g,x,y-13.3*k,6.4*k,.74+.16*Math.sin(t*1.5));
     estrella(g,x,y-13.3*k,2.7*k,oro);
     estrella(g,x,y-13.3*k,1.89*k,luz);
   }
 }
 
-function taller(g,{calle,programa:p,destino},juguete,tramo,t,pintar) {
-  const {u:k,centro:x,yg:y,H,limites}=calle;
+function taller(g,obra,juguete,tramo,t,pintar) {
+  const {calle:{u:k,centro:x},programa:p}=obra;
   const n=p.piezas,f=n>=8;
-  const reloj=f?tramo-(p.relato==='regalos'?12.9:0):tramo-16;
+  const reloj=f?tramo-(deRegalo(p)?salidaTren:0):tramo-16;
   if(!juguete||reloj<0||reloj>=(f?25:12))return;
   const v=paso((reloj-2.1)/14),q=borde((reloj-2.1)/14);
-  const op=paso(reloj/1.5)*paso(((f?25:12)-reloj)/2);
-  const fin=Math.min(limites[1]-5*k,p.relato==='reyes'?destino[0]:calle.escuela?.[0]??destino[0]);
-  const px=f?curva(x+3*k,fin-5*k,v*.56+q*.44):x+k*1.26;
+  const entra=paso(reloj/1.5),op=(deRegalo(p)?1:entra)*paso(((f?25:12)-reloj)/2);
+  const {inicio,fin,py,tam}=via(obra);
+  const px=f?curva(inicio,fin-5*k,v*.56+q*.44):x+k*1.26;
   // La vía de madera sigue el borde de los adoquines. La chimenea
   // queda por debajo de las caras y los vagones pasan delante del corro.
-  const py=Math.min(y+(calle.fondo??10.23*k)-1.3*k,H-1.78*k);
-  const tam=Math.min(.57,(fin-x)/(30*k));
   if(tam<=.2)return;
   const z=tam*k;
   g.save();
@@ -236,8 +211,10 @@ function taller(g,{calle,programa:p,destino},juguete,tramo,t,pintar) {
     }
   }else{
     o(n>=6?-6:0,0,n>=6?16:7,'#2713336e',.93);
-    g.translate(0,Math.sin(4.4*t)*.2);
+    g.translate(0,Math.sin(4.4*t)*.2*entra);
+    g.globalAlpha*=entra;
     l([5.3,-2.31,10.21,-2.14,12.55,-3.34],oro,.46);
+    g.globalAlpha=op;
     if(q>0&&q<1)for(let i=0;i<2;i++){
       const nube=(t*.76+i*.5)%1;
       o(2.8-4.1*nube,-8.1-4.96*nube,.38+1.13*nube,'#fff3c596');
@@ -246,7 +223,7 @@ function taller(g,{calle,programa:p,destino},juguete,tramo,t,pintar) {
   juguete.ver(g);
   g.restore();
   if(f)pintar(g,{x:px+12.78*z,y:py,rol:3,k:tam*.95,tipo:'juguete',marcha:q>0&&q<1,
-    fase:t*10.36,luz:op,lado:1,gesto:q>=1?'saludo':'espera'});
+    fase:t*10.36,luz:deRegalo(p)?op*entra:op,lado:1,gesto:q>=1?'saludo':'espera'});
 }
 function doce(g,{calle,programa},t,foco,cifra) {
   const {centro,yg,u:k}=calle;
@@ -314,17 +291,31 @@ export function vueloPiscucha(calle,a,t){
   const aire=lado>0?calle.limites[1]-a.x:a.x-calle.limites[0];
   const x=lado*Math.min(11+Math.cos(.53*t)*3.76,Math.max(4.4,aire/k-4));
   const y=(calle.yg-a.y)/k-21+Math.sin(.94*t)*2.48;
-  return {x,y,k,lado};
+  return {x,y,k,lado,mano:a.lado*2.2};
 }
-function piscucha(g,a,t,calle){
+// Una sola máscara por turno. El hilo se pierde detrás de los vecinos
+// de la acera, dibujados en el SVG que está debajo del lienzo.
+function pasoDelHilo(calle){
+  const vecinos=calle.presentes?.();
+  if(!vecinos?.length||typeof Path2D==='undefined')return null;
+  const paso=new Path2D();
+  paso.rect(0,0,calle.W,calle.H);
+  for(const v of vecinos){
+    if(COSAS.has(v.t)||ESTRUCTURAS.has(v.t))continue;
+    const {x0,y0,x1,y1}=cajaVecino(v);
+    paso.rect(x0,y0,x1-x0,y1-y0);
+  }
+  return paso;
+}
+function piscucha(g,a,t,calle,mascara){
   const {x,y,luz:op}=a;
-  const {x:u,y:v,k,lado}=vueloPiscucha(calle,a,t);
+  const {x:u,y:v,k,mano}=vueloPiscucha(calle,a,t);
   g.save();
+  if(mascara)g.clip(mascara,'evenodd');
   g.globalAlpha=op;g.translate(x,y);g.scale(k,k);
   const {o,l}=pinceles(g);
-  const mano=lado*2.1;
   g.strokeStyle=luz;g.lineWidth=.16;
-  g.beginPath();g.moveTo(mano,-2.78);
+  g.beginPath();g.moveTo(mano,-3.32);
   g.quadraticCurveTo(u*.78,-5.39,u,v);g.stroke();
   // Cintas anudadas a la cola de una piscucha de barrilete.
   g.translate(u,v);
@@ -418,46 +409,112 @@ function desayuno(g,obra,tramo,vecinos,cesta){
   g.restore();
 }
 
-function abrirRegalo(g,{calle:{centro:x,u:k,yg:y,fondo}},tramo){
-  if(tramo>13)return;
-  const f=paso((tramo-4.9)/2.25),op=paso(tramo/1.8)*paso((13-tramo)/2.4);
-  g.save();g.translate(x-k*1.62,y+(fondo??8.82*k)-1.7*k);g.scale(k,k);g.globalAlpha=op;
+// El tren de la mañana del 25 sale de su propia caja. Primero se ve
+// la máquina, luego los vagones y por último la cuerda del maquinista.
+const salidaTren=12.9;
+function deRegalo(p){return p.relato==='regalos'&&p.motivo==='regalos';}
+function via({calle,programa:p,destino,estacion}){
+  const {u:k,centro:x,yg:y,H,limites}=calle;
+  const fin=Math.min(limites[1]-5*k,p.relato==='reyes'?destino[0]:calle.escuela?.[0]??destino[0]);
+  const inicio=deRegalo(p)?estacion:x+3*k;
+  // El tren que sale del regalo avanza entre las botas y el borde
+  // inferior. La copa de su chimenea queda a la altura del empedrado.
+  const regalo=deRegalo(p),margen=regalo?.74:1.3;
+  const py=Math.min(y+(calle.fondo??10.23*k)-margen*k,H-1.78*k);
+  return {inicio,fin,py,tam:Math.min(regalo?.47:.57,(fin-x)/(30*k))};
+}
+export function desenvolver(t){
+  const abre=paso((t-5.68)/1.42),asoma=paso((t-6.7)/1.83),sale=paso((t-10)/2.9);
+  return {abre,asoma,sale,luz:paso(t/1.8)*(1-paso((t-10)/1.9))};
+}
+function abrirRegalo(g,obra,t,juguete){
+  const k=obra.calle.u;
+  const {inicio,py,tam}=via(obra);
+  const {abre,asoma,sale,luz:op}=desenvolver(t);
+  g.save();
+  g.translate(inicio,py);g.scale(k,k);
   const {o,l,r}=pinceles(g);
-  o(0,0,3.59,'#1e192b77',.59);
-  if(f>0)for(let j=-2;j<=2;j++){
-    const h=4.3+(j%2)*1.75;
-    estrella(g,j*(.85+2.28*f),-2.64-f*(h+5.95)+f*f*2.7,1.1*f,j%2?oro:luz);
+  g.globalAlpha=op;
+  o(0,0,4.22,'#1e192b77',.53);
+  // Bisagra en el lado izquierdo de la caja. Las chispas pasan detrás
+  // de las dos caras y se extinguen antes de que el juguete toque la vía.
+  g.save();
+  g.translate(-2.98,-2.88);
+  g.rotate(-2.42*abre);
+  r(-.26,-.91,6.44,1.12,'#9c2641');
+  r(-.26,-1.01,6.44,.85,'#ff7752');r(2.43,-1.02,1.16,1.21,luz);
+  for(const i of par){
+    o(3+1.05*i,-1.62,1.1,oro,.68);o(3+1.1*i,-1.62,.58,'#c45a2b',.29);
   }
-  r(-2.57,-3.4,5.14,3.41,rojo);r(-.49,-3.42,.98,3.4,oro);
-  r(-2.58,-3.6,5.16,.37,tinta);
-  g.translate(-f*3.1,-3.59-f*2.97-Math.sin(f*Math.PI)*2.54);
-  g.rotate(-.75*f);
-  r(-2.89,-.81,5.85,1.08,'#ff7146');r(-.56,-.88,1.12,1.12,luz);
-  l([0,-.77,-1.42,-2.22,-1.62,-1.41,0,-.77,1.28,-2.1,1.77,-1.32,0,-.77],oro,.66);
+  o(3,-1.42,.6,luz);g.restore();
+  if(abre>0&&asoma<1)for(let i=-2;i<=2;i++){
+    const f=abre*(1-asoma);
+    estrella(g,i*(1.46+.83*asoma),-2.31-(abre+asoma)*(4.19-.82*Math.abs(i)),.72*f,i%2?oro:luz);
+  }
+  if(juguete&&asoma>0&&tam>.2){
+    const z=tam*(.66+.34*sale);
+    g.save();
+    g.translate(0,-asoma*(1-sale)*3.24);
+    g.scale(z,z);
+    g.globalAlpha=asoma;
+    g.beginPath();g.rect(-6.32-16.68*sale,-12,13.32+16.68*sale,13);g.clip();
+    juguete.ver(g);
+    g.restore();
+  }
+  l([-2.87,-2.88,2.89,-2.88,2.68,-.18,-2.63,-.18],'#9c2641');
+  l([-2.66,-2.72,2.56,-2.72,2.45,-.38,-2.37,-.38],rojo);
+  r(-.58,-2.86,1.16,2.61,oro);r(-2.84,-2.88,5.67,.26,luz);
+  o(0,-1.41,.86,verde);estrella(g,0,-1.41,.77,luz);
   g.restore();
 }
 
-function jugar(g,p,v,t,calle) {
-  const k=calle.u;
-  const a=v.find(o=>o.rol===0),b=v.find(o=>o.rol===1);
-  if(!p.mojado){
-    const guia=v.find(o=>o.tipo==='cometa');
-    if(guia)piscucha(g,guia,t,calle);
-  }
+// Los pies interiores marcan los límites del pase. La parábola se
+// acorta al acercarse y acompaña el desnivel entre los dos jugadores.
+export function pase(a,b,u,t){
+  const fase=t*2*Math.PI/4.6;
+  const m=.5-.5*Math.cos(fase);
+  const lado=Math.sign(b.x-a.x)||1;
+  const inicio=a.x+lado*2.98*a.k*u,fin=b.x-lado*2.98*b.k*u;
+  const r=.99*u,x=curva(inicio,fin,m),piso=curva(a.y,b.y,m);
+  const bote=4*m*(1-m)*Math.min(u*.96,Math.abs(fin-inicio)*.115);
+  const op=Math.min(a.luz,b.luz);
+  return {x,y:piso-r-bote,r,piso,op,giro:(x-inicio)/r,m};
+}
+function mejenga(g,vecinos,t,u){
+  const a=vecinos.find(o=>o.rol===0),b=vecinos.find(o=>o.rol===1);
   if(!a||!b)return;
-  const s=(t%4.6)/4.6;
-  if(p.motivo==='partido'||p.relato==='juegos'){
-    const m=.5-.5*Math.cos(s*2*Math.PI);
-    const x=curva(a.x,b.x,m),y=curva(a.y,b.y,m)-k*(.99+Math.abs(Math.sin(s*2*Math.PI))*3.1);
-    g.save();g.translate(x,y);g.scale(k,k);g.rotate(t*3);
-    ovalo(g,0,0,1.26,1.26,luz);estrella(g,0,0,.94,tinta);g.restore();
+  const {x,y,r,piso,op,giro,m}=pase(a,b,u,t);
+  if(!op)return;
+  const pie=m<.5?a:b;
+  if(!pie.marcha&&pie.tipo==='pelota'&&(m<.048||m>.952)){
+    pie.trato='patea';
+    pie.inclina=-.06;
   }
-  if(p.motivo==='charcos'||p.mojado){
-    for(const actor of [a,b]){
-      if(!actor.marcha)continue;
-      const q=(t*2.8+actor.rol*.3)%1;
-      for(const i of par)ovalo(g,actor.x+i*(1+q)*k,actor.y-k*1.5*Math.sin(q*Math.PI),.32*k,.18*k,'#c1fcff');
-    }
+  g.save();
+  g.globalAlpha*=op;
+  ovalo(g,x,piso,r*(.64+.38*(y+r-piso)/r),.21*r,'#4422375c');
+  g.translate(x,y);g.scale(r,r);g.rotate(giro);
+  const {o,l}=pinceles(g);
+  o(0,0,1,tinta);o(0,0,.91,luz);
+  l([0,-.46,.44,-.15,.27,.36,-.27,.36,-.44,-.15],'#293558');
+  for(let i=0;i<5;i++){
+    l([0,-.43,0,-.92],tinta,.094);
+    l([-.28,-.87,0,-.72,.28,-.87],tinta);
+    g.rotate(Math.PI*.4);
+  }
+  g.restore();
+}
+function chapoteo(g,vecinos,u){
+  for(const a of vecinos){
+    if(!a.marcha||a.tipo==='gato'||!a.luz)continue;
+    const k=u*a.k,q=(a.fase/Math.PI)%1;
+    g.save();
+    g.translate(a.x,a.y);g.scale(k,k);
+    g.globalAlpha*=a.luz*(1-q);
+    g.strokeStyle='#cafaff';g.lineWidth=.21;
+    g.beginPath();g.ellipse(0,0,1.46+q*2,.15+.63*q,0,0,Math.PI*2);g.stroke();
+    for(const i of par)ovalo(g,i*(1.81+q*1.44),-1.64*Math.sin(q*Math.PI),.28,.39,'#c1fcff');
+    g.restore();
   }
 }
 // Las escenas habituales tienen pausas. Entre dos recorridos pasan
@@ -486,8 +543,19 @@ export function relatoEnCalle(obra,escala) {
   const adorno=p.adorno?figura(d,4,4,8,8,g=>pendiente(g,p.adorno)):null;
   const trabaja=p.piezas&&p.motivo!=='ronda'&&!['posada','abrazo','nuevo','cuenta','cena','misa','tamales'].includes(p.relato);
   const juguete=trabaja?figura(d,23,12,30,13,g=>tren(g,p.piezas)):null;
+  const hayCometa=!p.mojado&&obra.actores.some(v=>v.tipo==='cometa');
+  const mascara=hayCometa?pasoDelHilo(calle):null;
+  function juegos(g,t,vecinos){
+    if(hayCometa){
+      const guia=vecinos.find(o=>o.tipo==='cometa');
+      if(guia)piscucha(g,guia,t,calle,mascara);
+    }
+    if(p.motivo==='partido'||p.relato==='juegos')mejenga(g,vecinos,t,calle.u);
+    if(p.motivo==='charcos'||p.mojado)chapoteo(g,vecinos,calle.u);
+  }
   let segundo=-1,cifra='';
   function fondo(g,t,tramo,foco){
+    if(deRegalo(p)&&tramo<salidaTren)abrirRegalo(g,obra,tramo,juguete);
     if(adorno)deAdviento(g,obra,adorno,tramo,foco);
     if(p.aportes)proceso(g,obra,tramo,foco);
     if(p.relato==='cuenta'&&segundo!==Math.floor(Date.now()/1000)){
@@ -500,7 +568,6 @@ export function relatoEnCalle(obra,escala) {
     if(cifra||p.relato==='nuevo')doce(g,obra,t,foco,cifra);
   }
   function frente(g,t,tramo,vecinos,pintar){
-    if(p.relato==='regalos'&&p.motivo==='regalos')abrirRegalo(g,obra,tramo);
     if(cesta)desayuno(g,obra,tramo,vecinos,cesta);
     // La mesa y la carpintería se turnan en el primer plano.
     if(juguete&&(!obra.pan||tramo>=43)){
@@ -508,8 +575,7 @@ export function relatoEnCalle(obra,escala) {
       taller(g,obra,juguete,reloj,t,pintar);
     }
     if(p.relato==='cena'||p.relato==='tamales'&&p.motivo==='tamales')sobremesa(g,obra,t);
-    jugar(g,p,vecinos,t,calle);
     if(!p.navidad)golondrinas(g,obra,t);
   }
-  return {fondo,frente,liberar(){adorno?.soltar();juguete?.soltar();cesta?.soltar();}};
+  return {fondo,juegos,frente,liberar(){adorno?.soltar();juguete?.soltar();cesta?.soltar();}};
 }

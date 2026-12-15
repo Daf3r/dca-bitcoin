@@ -96,3 +96,16 @@ export function escenaDiciembre(dia,h) {
   const relato=relatos[id]??[titulo,texto];
   return {...base,id,titulo:relato[0],texto:relato[1],aportes};
 }
+
+// La fecha es la del valle, incluida la primera hora del 25, cuando
+// aún dura el abrazo. No se consulta el reloj en cada fotograma.
+export function barcaDeDiciembre(escena){
+  if(!escena)return null;
+  const {id,i,casa}=escena;
+  if(id==='adviento')return {figura:'vela',luces:1+Math.floor(i/2),color:'#168972'};
+  if(id==='posada')return {figura:'farol',luces:casa+1,color:serieDeCasas[casa].color};
+  const figura=i===23||id==='abrazo'?'candela':i===24?'paquete':
+    id==='reyes'?'corona':i===30||i===31?'lucero':'tren';
+  const color=figura==='tren'?'#299f96':figura==='lucero'?'#53becb':'#d82f45';
+  return {figura,luces:8,color};
+}

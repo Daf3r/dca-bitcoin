@@ -4026,7 +4026,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   // (67b) Los oseznos tienen ojos (dos piezas de rasgo más que antes: la nariz y los dos ojitos); el vendado, no (van bajo la venda).
   {
     const sub = (t) => (t.match(/M/g) || []).length, de = (t) => V.vecinos([{ t, x: 0, y: 0, k: 1 / V.E, s: V.OSEZNO, r: 1 }]).tonos.rasgo;
-    eq([sub(de('osezno')), sub(de('oseznoArriba')), sub(de('vendado'))], [4, 4, 2], 'oseznos 67b: sonrisa y nariz en todos, dos ojos salvo bajo la venda');
+    eq([sub(de('osezno')), sub(de('oseznoArriba')), sub(de('oseznoSuelo')), sub(de('vendado'))], [4, 4, 4, 2], 'oseznos 67b: sonrisa y nariz en todos, dos ojos salvo bajo la venda');
   }
   CO.disfrazDiciembre = false;
   ok(!C.disfrazDelDia('2026-12-15'), 'disfraz 57: con la línea en false, ningún día');
@@ -4214,7 +4214,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     ok(g.ceiba.h / k >= 15 && g.ceiba.h / k <= P.ALTO_CEIBA && g.ceiba.h / k < 37, `plaza 50 (${nom}): la ceiba mide entre 15 y ${P.ALTO_CEIBA} unidades (menos que la torre de la iglesia: ${(g.ceiba.h / k).toFixed(1)})`);
     // El núcleo no cambió de sitios: el árbol, los faroles y los oseznos se miden desde `xr`.
     const lug = P.lugaresPueblo(sit), w = P.anchoNucleo(c.forma) * k;
-    ok(Math.abs(lug.farol[0][0] - (pz.xr + 3.6 * k)) < 0.01 && Math.abs(g.ceiba.x - (pz.xr + w * 0.42)) < 0.01 && sit.ninos.every(([x]) => x >= pz.xr), `plaza 50 (${nom}): el núcleo de la plaza se mide desde donde acaba el kiosko`);
+    ok(Math.abs(lug.farol[0][0] - (pz.xr + Math.min(3.6*k,w*.42-9*k))) < 0.01 && lug.poste.every(([x],i)=>x===lug.farol[i][0]) && Math.abs(lug.farol[1][0]-(pz.xr+w-k))<.01 && Math.abs(g.ceiba.x - (pz.xr + w * 0.42)) < 0.01 && sit.ninos.every(([x]) => x >= pz.xr), `plaza 50 (${nom}): el núcleo de la plaza se mide desde donde acaba el kiosko`);
     ok(lug.kiosko?.length === 3 && lug.rama[0][1] < sit.yg - 8 * k, `plaza 50 (${nom}): el suelo del kiosko queda anotado (la banda del domingo) y la rama del tecolote, en la copa de la ceiba`);
     // El maquilishuat, en la terraza de atrás (donde la hay y cabe): todo el año, sin esconderse en Navidad.
     if (sit.maqui) ok(svg.includes('class="copa v-maqui"') && sit.maqui.y < sit.yg - 8 * sit.u && sit.maqui.x > pz.xr, `plaza 50 (${nom}): el maquilishuat, en la terraza de atrás`);
