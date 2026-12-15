@@ -1,6 +1,6 @@
 # Verificación en aparatos · Libro DCA
 
-**Estado al 12 de diciembre de 2026** — El campamento 117 está abierto. Los tamaños, límites de memoria, modos de presentación y eventos de regreso de Chromium son emulados. El 145 comparará el ahorro de batería en los mismos equipos. El 149 está pendiente de una prueba de escucha con VoiceOver y NVDA.
+**Estado al 15 de diciembre de 2026** — El campamento 117 está abierto. Los tamaños, límites de memoria, modos de presentación y eventos de regreso de Chromium son emulados. El 145 comparará el ahorro de batería en los mismos equipos. El 149 está pendiente de una prueba de escucha con VoiceOver y NVDA.
 
 ## Antes de medir
 
@@ -36,6 +36,12 @@ Con la misma revisión de archivos, las mediciones comunicadas fueron 59 fps en 
 ### Referencia de la decimocuarta expedición
 
 Con los archivos `475a0900af6e` del #179 se comunicaron 224 fps en PC y 60 fps en iPhone 15 Pro Max. Al activar el ahorro de batería en el iPhone se comunicaron 25 fps. Son lecturas de referencia previas al #180 y al #181. Faltan los Hz de reposo, el peor medio segundo y las pausas de esta pasada para distinguir un cambio de frecuencia de una caída de fluidez.
+
+### Apertura de la decimosexta expedición
+
+Tras publicar la decimoquinta expedición se comunicaron 227 fps en PC y 60 fps en iPhone. Quedaron sin registrar la versión de archivos en cada equipo y el estado del ahorro de batería. Se observó una demora de varios segundos al abrir por primera vez. Los fps describen la fluidez durante el recorrido, así que falta medir esa demora por separado.
+
+En la [decimosexta expedición](decimosexta-expedicion.md) conviene distinguir cuándo aparece la cifra, cuándo llega el escalador y cuándo se ve la plaza. Anotar «Archivos» y el tiempo hasta el saldo del informe sin cifras. Al deslizar hasta Constancia, comprobar que se ven las huellas, que la primera y la última semana responden y que el contenido de debajo mantiene su sitio al regresar. En TV, comprobar que al girar se conserva una sola vía y que el tren no cruza las banderas del año.
 
 ## 145 · Ahorro de batería y continuidad
 

@@ -47,6 +47,13 @@ try {
         const cajas=[...document.querySelectorAll('#tvm-lienzo, .tvm-k, #tvm-t, #tvm-desc, #tv-mando button, #tvm-cuenta, #tv-mando small, .tv-salir')]
           .map(e=>({id:e.id||e.className,r:e.getBoundingClientRect()})).filter(c=>c.r.width);
         const errores=[];
+        // Recorrer las seis obras en cada tamaño. La prueba del marco
+        // automático por sí sola solo ve la que corresponde a esa hora.
+        if (obra.dataset.vh!=='postal') {
+          const defs=[...obra.querySelectorAll('defs [id]')];
+          if (!defs.length) errores.push('sin definiciones');
+          for (const d of defs) if (document.getElementById(d.id)!==d) errores.push('definición fuera del marco '+d.id);
+        }
         for (const [j,{id,r}] of cajas.entries()) {
           if (r.top<-.5||r.bottom>innerHeight+.5||r.left<-.5||r.right>innerWidth+.5) errores.push(id+' fuera');
           for (const {id:otro,r:t} of cajas.slice(j+1)) {

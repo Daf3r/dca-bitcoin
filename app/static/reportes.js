@@ -306,7 +306,8 @@ function pintarConstancia(r, lb) {
   }
   // Repartir filas completas antes de añadir otra. En libros cortos las
   // huellas mantienen su tamaño y solo cambia el espacio entre ellas.
-  const columnas = Math.ceil(n / Math.ceil(n / 13));
+  const filas = Math.ceil(n / 13), columnas = Math.ceil(n / filas);
+  tira.style.setProperty('--semanas-filas', String(filas));
   tira.style.setProperty('--n', String(columnas));
   tira.classList.toggle('larga', columnas > 8);
   tira.setAttribute('aria-valuemax', String(n));

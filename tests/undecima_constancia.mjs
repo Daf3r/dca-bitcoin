@@ -29,6 +29,26 @@ try {
     try {
       if(width === 320) await p.emulateMedia({reducedMotion:'reduce'});
       await abrir();
+      // La reserva debe medir lo mismo que las huellas al acercarse,
+      // aun con letra ampliada y con una semana que cambia de fila.
+      const comprobarReserva = async () => {
+        const medidas = await semanas.evaluate(el => {
+          if (!CSS.supports('content-visibility','auto') || !CSS.supports('contain-intrinsic-block-size','1px')) return null;
+          const alto = valor => {
+            el.style.contentVisibility = valor;
+            return el.getBoundingClientRect().height;
+          };
+          const modo = getComputedStyle(el).contentVisibility;
+          const reserva = alto('hidden'), visible = alto('visible');
+          el.style.removeProperty('content-visibility');
+          return { modo, reserva, visible, semanas:el.childElementCount };
+        });
+        if (medidas) {
+          assert.ok(Math.abs(medidas.reserva - medidas.visible) < 1, JSON.stringify(medidas));
+          assert.equal(medidas.modo,'auto');
+        }
+      };
+      await comprobarReserva();
       const altura = await tarjeta.evaluate(el=>el.offsetHeight);
       if(width===390) {
         const arranque=await tarjeta.evaluate(el=>({
@@ -81,6 +101,7 @@ try {
         };
         await p.evaluate(simular);
         await p.locator('#semanas').evaluate(el=>el.blur());
+        await comprobarReserva();
         await disparar('constancia-siete');
         assert.equal(await semanas.locator('i.con').count(),7);
         assert.equal(await p.innerText('#const-racha'),'7');
@@ -100,6 +121,7 @@ try {
         assert.equal(await semanas.locator('i.extra').count(),1);
         await semanas.press('End');
         assert.match(await semanas.getAttribute('aria-valuetext'),/compra extra/);
+        await comprobarReserva();
         await disparar('constancia-anual');
         await semanas.locator('i:not(.con,.extra)').first().click();
         assert.match(await p.innerText('#sem-det'),/Sin compras/);

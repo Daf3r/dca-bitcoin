@@ -17,6 +17,25 @@ try {
     await cierre.waitFor();
     await p.waitForFunction(()=>document.querySelector('#bm-valor')?.textContent.includes('$'));
     assert.match(await cierre.innerText(),/Diciembre 2026/);
+    // La cifra del mes llega al acercar la tarjeta. El Diario no debe
+    // cambiar de sitio cuando aparece el importe o falta el precio.
+    const medidas = await cierre.evaluate(el => {
+      const valor = el.querySelector('#bm-valor'), inicial = valor.textContent;
+      const raiz = document.documentElement, letra = raiz.dataset.letra;
+      const medir = () => ['', '…', 'Sin precio', '+$17.33', '−$19,999,987.32', inicial].map(cifra => {
+        valor.textContent = cifra;
+        return el.getBoundingClientRect().height;
+      });
+      const normal = medir();
+      raiz.dataset.letra = 'muy-grande';
+      const grande = medir();
+      if (letra == null) delete raiz.dataset.letra;
+      else raiz.dataset.letra = letra;
+      return [normal, grande];
+    });
+    for (const altos of medidas) {
+      assert.ok(Math.max(...altos) - Math.min(...altos) < 1, `${width} px · alturas del cierre ${altos}`);
+    }
     const portada=p.locator('#bm-abrir');
     assert.ok((await cierre.boundingBox()).height<=110,'el cierre ocupa un renglón de la página antes de entrar');
     assert.ok(await p.locator('#bm-calendario').isVisible(),'se puede entrar directo al calendario');
