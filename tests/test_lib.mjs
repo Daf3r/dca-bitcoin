@@ -869,7 +869,11 @@ eq(ubicacionSats([tr(600)], 1000).partes, [{ id: 0, nombre: 'Mi wallet', sats: 6
   eq(satsPorDolar(0), null, 'sin precio no hay sats por dólar');
   const largo = Array.from({ length: 40 }, (_, i) => [new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10), 100000 + i * 100]);
   const serie = serieSatsPorDolar(largo, 105000, 30, '2026-11-20');
-  eq([serie.length, serie.at(-1).fecha, Math.round(serie.at(-1).spd)], [31, '2026-11-20', Math.round(1e8 / 105000)], '30 días más el precio vivo');
+  eq([serie.length, serie[0].fecha, serie.at(-1).fecha, Math.round(serie.at(-1).spd)], [21, '2026-10-21', '2026-11-20', Math.round(1e8 / 105000)], '344 · los últimos diez días sin cierres ocupan sitio en la ventana de 30 días');
+  const completa = serieSatsPorDolar(largo, 105000, 30, '2026-11-10');
+  eq([completa.length,completa[0].fecha,perfilDolar(completa).dias],[31,'2026-10-11',30],'344 · treinta cierres más el precio vivo');
+  eq(serieSatsPorDolar(largo,105000,30,'2026-11-27'),null,'344 · las velas antiguas no sustituyen a las que faltan este mes');
+  eq(serieSatsPorDolar(largo,105000,30,'2026-11-26').length,15,'344 · con catorce cierres en el mes se puede consultar la serie');
   eq(serieSatsPorDolar(largo.slice(0, 10), 105000, 30, '2026-11-20'), null, 'con menos de 14 cierres no hay serie');
   eq([usdSignoCorto(-78.77), usdSignoCorto(921.4), usdSignoCorto(1234.5), usdSignoCorto(1623456), usdSignoCorto(0)], ['−$79', '+$921', '+$1.2K', '+$1.6M', '$0'], 'dólares compactos con signo');
   eq([numCorto(1187072), numCorto(21500), numCorto(999)], ['1.2M', '21.5K', '999'], 'sats compactos');

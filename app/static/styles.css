@@ -605,9 +605,13 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 .spd-valle { position:absolute; inset:0; width:100%; height:100%; border-radius:inherit; z-index:-1; }
 .spd-pista { position:relative; height:clamp(61px,18cqi,98px); }
 .spd-l { display:block; width:100%; height:100%; overflow:visible; }
-.spd-l :is(polyline,path) { fill:none; stroke:#ffc167; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+.spd-l :is(polyline,path) { fill:none; stroke:#ffd07b; stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+.spd-l .spd-fin { stroke:#ffe3a1; stroke-width:4.6; }
 #spd-guia { position:absolute; left:var(--dia); inset-block:0; border-left:1px dashed #ffe9ad; opacity:.62; }
 .spd:not([data-consulta]) .spd-via:not(:focus-within) #spd-guia { display:none; }
+.spd-pista:has(#spd-cabina[hidden]) #spd-guia {
+  border-color:#fff6e5; opacity:1; box-shadow:0 0 0 3px #17294255;
+}
 #spd-cabina { position:absolute; width:42px; left:var(--dia); top:var(--altura); transform:translate(-50%,-10.53%); overflow:visible; }
 #spd-dia { position:absolute; z-index:1; left:-16px; top:-14px; width:calc(100% + 32px); height:calc(100% + 62px); cursor:ew-resize; opacity:0; margin:0; padding:0; border:none; appearance:none; touch-action:pan-y pinch-zoom; }
 #spd-dia::-webkit-slider-thumb { width:32px; height:38px; appearance:none; }
@@ -621,8 +625,14 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
   .spd-pie { row-gap:0; margin-top:6px; }
 }
 @media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos] .spd-via:focus-within .spd-reflejo { animation:spd-cauce 2.2s ease-in-out 2; }
+  html[data-efectos=todos] .spd-via:focus-within .spd-estrellas { animation:spd-estrella 1.75s ease-in-out 2; }
+  html[data-efectos=todos] .spd-via:focus-within .spd-mano { transform-origin:30px 38px; animation:spd-saludo .72s .22s ease-in-out 2; }
   html[data-efectos=todos] .spd-via:focus-within #spd-cabina > g { transform-origin:24px 8px; animation:spd-balanceo .85s ease-out; }
 }
+@keyframes spd-cauce { 50% { transform:translateX(4px); opacity:.6; } }
+@keyframes spd-estrella { 50% { opacity:.25; } }
+@keyframes spd-saludo { 28% { transform:translateY(-3px) rotate(29deg); } 68% { transform:translateY(-2.5px) rotate(-9deg); } }
 @keyframes spd-balanceo { 20%{transform:rotate(-8deg)} 48%{transform:rotate(4deg)} 72%{transform:rotate(-2deg)} }
 @media (forced-colors:active) {
   .spd-via { background:Canvas; }

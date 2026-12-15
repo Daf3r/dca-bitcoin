@@ -110,10 +110,14 @@ async function precios(p){
   assert.ok(Math.abs(punto.x+punto.width/2 - (r.x+r.width/2))<1);
   await dia.press('Home');
   assert.equal(await p.textContent('#spd-v'),entero(2000));
+  assert.equal(await p.textContent('#spd-cuando'),'Hoy +500 sats');
+  assert.match(await dia.getAttribute('aria-valuetext'),/500 sats más/);
   await dia.press('ArrowRight');
   assert.match(await dia.getAttribute('aria-valuetext'),/sin cierre/i);
   assert.equal(await p.textContent('#spd-v'),'—');
   assert.equal(await p.locator('#spd-cabina').isVisible(),false);
+  assert.equal(await p.locator('#spd-trazo polyline').count(),1);
+  assert.match(await p.getAttribute('#spd-l','aria-label'),/2 días sin cierre/);
   await dia.press('ArrowRight');
   await dia.press('ArrowRight');
   assert.equal(await p.textContent('#spd-v'),entero(2000));
@@ -137,9 +141,42 @@ async function precios(p){
   await cerrarComprobante(p);
   await p.waitForFunction(()=>document.activeElement.dataset.recibo==='3');
   await revisar(p,'#rep-ext');
-  await cargar(p,{viejo:true});
+  const hasta=Date.parse(fecha)-2*864e5;
+  // El refresco de 30 s también recibe la cotización de reserva durante la prueba.
+  const reserva=r=>r.fulfill({json:{precio:72100,ts:hasta,viejo:true,fuente:'Prueba'}});
+  await p.route('**/api/precio',reserva);
+  await cargar(p,{viejo:true,precioTs:hasta});
   assert.match(await p.innerText('#spd'),/sin actualizar/i);
+  assert.equal(await dia.getAttribute('max'),'16');
+  assert.match(await p.getAttribute('#spd-l','aria-label'),/hasta el .*sin actualizar/i);
+  assert.match(await dia.getAttribute('aria-valuetext'),/sin actualizar/i);
+  assert.doesNotMatch(await p.innerText('#spd'),/hoy/i);
+  await dia.press('Home');
+  assert.equal(await p.textContent('#spd-cuando'),'Cierre UTC');
+  await dia.press('End');
+  assert.equal(await p.locator('#lienzo .g-pulso').count(),0);
+  assert.match(await p.textContent('#g-lectura .sr'),/BTC \$50,000 al cierre/);
+  assert.doesNotMatch(await p.textContent('#g-lectura'),/hoy/i);
+  await p.click('#g-ampliar');
+  await p.waitForSelector('#d-grafico[open]');
+  assert.equal(await p.locator('#dg-lienzo .g-pulso').count(),0);
+  assert.match(await p.textContent('#dg-lectura'),/50,000/);
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#d-grafico',{state:'hidden'});
+  if(await p.locator('#vistas [data-vista="valor"]').isVisible()){
+    await p.click('#vistas [data-vista="valor"]');
+    await p.waitForSelector('#valor');
+    assert.match(await p.textContent('#v-lectura'),/Al cierre/);
+    assert.doesNotMatch(await p.textContent('#v-lectura'),/hoy/i);
+    await p.click('#vistas [data-vista="precio"]');
+    await p.waitForSelector('#lienzo');
+  }
+  const recientes=libro.map(c=>({...c,fecha}));
+  await cargar(p,{compras:recientes});
+  assert.ok(await p.locator('#vistas [data-vista="valor"]').isHidden(),'evitar una vista sin ningún cierre desde la primera compra');
+  await cargar(p,{compras:libro});
   assert.match(await p.innerText('#rep-ext'),/sin actualizar/i);
+  await p.unroute('**/api/precio',reserva);
   await cargar(p,{precio:null,viejo:false});
   assert.equal(await p.isVisible('#spd'),false);
   assert.equal(await p.isVisible('#ext-escala'),false);

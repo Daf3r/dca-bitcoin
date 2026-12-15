@@ -45,6 +45,10 @@ try{
     await p.locator('#cuenta-btn').click();
     const cerrarCuenta=p.locator('#dc-cerrar');
     await cerrarCuenta.waitFor();
+    // Durante translateY Chromium llega a devolver 47.999996 px aunque
+    // offsetHeight siga en 48. Comprobar también el tamaño al asentarse.
+    assert.ok(await cerrarCuenta.evaluate(b=>b.offsetWidth>=48&&b.offsetHeight>=48));
+    await p.locator('#d-cuenta').evaluate(d=>Promise.allSettled(d.getAnimations().map(a=>a.finished)));
     const medidas=await cerrarCuenta.boundingBox();
     assert.ok(medidas.width>=48&&medidas.height>=48);
     assert.equal(await p.evaluate(()=>document.activeElement.id),'dc-cerrar');

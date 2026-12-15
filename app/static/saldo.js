@@ -1,12 +1,12 @@
 // La cubierta y el cambio de unidad deben funcionar desde la primera cifra.
 import './privacidad.js';
-import { textoMeta, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, haceCuanto, hoyISO, hora, pct, serieValor, usd, usd0, usdSigno, usdSignoCorto, importeVisible, variacionDelDia } from './lib.js';
+import { textoMeta, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, fechaLarga, haceCuanto, hoyISO, hora, pct, serieValor, usd, usd0, usdSigno, usdSignoCorto, importeVisible, variacionDelDia } from './lib.js';
 import { avisar } from './avisar.js';
 import { ico } from './iconos.js';
 import { dual, miniLinea } from './cifras.js';
 import { pintarToca } from './cadencia.js';
 import { pintarOdometro } from './odometro.js';
-import { $, R, S, esAdmin, adelantarResumen, quienAnota, vozLibro, rutaCercana } from './estado.js';
+import { $, R, S, esAdmin, precioVigente, adelantarResumen, quienAnota, vozLibro, rutaCercana } from './estado.js';
 import { primerasLecturas } from './apertura.js';
 
 /**
@@ -286,8 +286,8 @@ function actualizarMini(grupo, libro) {
   const anterior = grupo.querySelector('.mini');
   // Mini línea del valor de tu saldo en los últimos 30 días (solo con histórico; en pantallas muy pequeñas se oculta).
   if (R.nCompras >= 3 && S.histEstado === 'ok' && S.precio) {
-    const serie = serieValor(R.items, S.historico, S.precio, hoyISO()).slice(-30);
-    const mini = miniLinea(serie.map((d) => d.valor), serie.length ? `Valor ${libro ? 'del saldo' : 'de tu saldo'} en los últimos ${serie.length} días: de ${usd0(serie[0].valor)} a ${usd0(serie.at(-1).valor)}` : '');
+    const serie = serieValor(R.items, S.historico, precioVigente(), hoyISO()).slice(-30);
+    const mini = miniLinea(serie.map((d) => d.valor), serie.length ? `Valor ${libro ? 'del saldo' : 'de tu saldo'} en los últimos ${serie.length} registros, hasta el ${fechaLarga(serie.at(-1).fecha)}: de ${usd0(serie[0].valor)} a ${usd0(serie.at(-1).valor)}` : '');
     if (mini) {
       if (!anterior) grupo.append(mini);
       else if (!anterior.isEqualNode(mini)) anterior.replaceWith(mini);

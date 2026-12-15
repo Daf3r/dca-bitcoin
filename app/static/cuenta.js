@@ -173,9 +173,17 @@ function encajarSaludo() {
   if (s.textContent !== corto) s.textContent = corto;
   if (s.textContent && s.getBoundingClientRect().bottom > k.getBoundingClientRect().top + 2) s.hidden = true;
 }
+// Mostrar u ocultar el saludo cambia la altura de la misma cabecera
+// observada. Dejar el ajuste para el cuadro siguiente evita que WebKit
+// pierda avisos al pasar de Resumen a Gráficos con la letra grande.
+let ajusteSaludo = 0;
 if ('ResizeObserver' in window) new ResizeObserver(() => {
-  primeraMedida=false;
-  if(formasSaludo.length)encajarSaludo();
+  primeraMedida = false;
+  if (!formasSaludo.length || ajusteSaludo) return;
+  ajusteSaludo = requestAnimationFrame(() => {
+    ajusteSaludo = 0;
+    encajarSaludo();
+  });
 }).observe(document.querySelector('.cima'));
 setInterval(() => document.visibilityState === 'visible' && pintarSaludo(), 300_000);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && pintarSaludo());

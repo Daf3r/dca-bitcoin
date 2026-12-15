@@ -1370,7 +1370,9 @@ export const satsPorDolar = (precio) => (precio > 0 ? 1e8 / precio : null);
  */
 export function serieSatsPorDolar(historico, vivo, dias = 30, hoyUtc = new Date().toISOString().slice(0, 10)) {
   if (!Number.isFinite(vivo) || vivo <= 0 || !historico) return null;
-  const previos = historico.filter(([f, c]) => f < hoyUtc && Number.isFinite(c) && c > 0).slice(-dias);
+  // Un cierre ausente deja un hueco, no alarga la ventana a un mes anterior.
+  const desde = restarDias(hoyUtc, dias);
+  const previos = historico.filter(([f, c]) => f >= desde && f < hoyUtc && Number.isFinite(c) && c > 0);
   if (previos.length < 14) return null;
   const serie = previos.map(([fecha, c]) => ({ fecha, spd: 1e8 / c }));
   serie.push({ fecha: hoyUtc, spd: 1e8 / vivo });
