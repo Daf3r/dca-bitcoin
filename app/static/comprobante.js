@@ -5,7 +5,7 @@ import { apacheta } from './arte.js';
 import { selloSemana } from './arte-sellos.js';
 import { copiarTexto } from './copiar.js';
 import { ico } from './iconos.js';
-import { $, R, S, esAdmin, vozLibro } from './estado.js';
+import { $, R, S, esAdmin, precioVigente, vozLibro } from './estado.js';
 import { abrirAnularTraslado, abrirHoja } from './hoja.js';
 import { datoDeTx, estadoDeTx, seguirTx } from './lista.js';
 
@@ -109,11 +109,12 @@ function pintarReferencia(c){
   const caja=$('cp-referencia');
   caja.hidden=c?.tipo!=='compra';
   if(caja.hidden)return;
-  const r=referencia(c,S.historico,S.viejo||S.errorPrecio?null:S.precio,hoyISO());
+  const r=referencia(c,S.historico,precioVigente(),hoyISO());
   const titulo=$('cp-ref-t'),est=$('cp-ref-est'),dif=$('cp-ref-dif'),nota=$('cp-ref-nota');
   if(!r){
     titulo.textContent='Referencia de precio';
     est.textContent=dif.textContent='';
+    dif.removeAttribute('data-igual');
     nota.textContent=S.histEstado==='cargando'&&c.fecha<hoyISO()?'Consultando el cierre…':
       'Falta la cotización de esa fecha para comparar.';
     return;
@@ -121,15 +122,34 @@ function pintarReferencia(c){
   titulo.textContent=(r.actual?'Al precio actual':'Al cierre UTC')+' · '+usd(r.precio);
   est.textContent=entero(r.estimados)+(r.estimados===1?' sat':' sats');
   const d=Math.abs(r.diferencia);
-  dif.textContent=d===0?'Coincide con la compra.':
-    'La compra dejó '+entero(d)+(d===1?' sat':' sats')+(r.diferencia>0?' más.':' menos.');
-  nota.textContent='La diferencia puede incluir la hora, el precio de ejecución, la comisión y el redondeo.';
+  dif.toggleAttribute('data-igual',d===0);
+  dif.textContent=d===0?'Coincide':entero(d)+(d===1?' sat':' sats')+(r.diferencia>0?' más en la compra':' menos en la compra');
+  nota.textContent=d===0?'Referencia sin comisión.':'La hora, el precio, la comisión y el redondeo pueden influir.';
 }
 
+// El papel y sus controles permanecen en su sitio al llegar otra
+// lectura. Solo cambia la valoración, que no forma parte del importe.
+function pintarValor(c) {
+  const dl = $('cp-datos');
+  const anterior = dl.querySelector('.cp-valor');
+  if (!c?.hoy) { anterior?.remove(); return; }
+  const rotulo = precioVigente() ? 'Hoy valen' : 'Valor al último precio';
+  const v = nodo('span', 'cp-hoy');
+  const plano = Math.abs(c.hoy.variacion) < 0.05;
+  v.innerHTML = `${usd(c.hoy.valor)} <span class="cp-var">${plano ? '' : `${ico(c.hoy.variacion > 0 ? 'sube' : 'baja')}<span class="sr">${c.hoy.variacion > 0 ? 'sube' : 'baja'} </span>`}${pct(c.hoy.variacion)}</span>`;
+  if (anterior) {
+    anterior.querySelector('dt').textContent = rotulo;
+    anterior.querySelector('dd').replaceChildren(v);
+  } else {
+    fila(dl, rotulo, v).parentElement.classList.add('cp-valor');
+  }
+}
 export function refrescarReferencia(){
   if(!dlg.open||!abierto||abierto.clave.startsWith('t'))return;
   const id=Number(abierto.clave.slice(1));
-  pintarReferencia(comprobante(R.items,id,{precio:S.precio}));
+  const registro = comprobante(R.items,id,{precio:S.precio});
+  pintarValor(registro);
+  pintarReferencia(registro);
 }
 
 function pintarCompra(c,comision) {
@@ -155,13 +175,7 @@ function pintarCompra(c,comision) {
   fila(dl, 'Altitud antes', `${entero(c.antes)} sats`);
   fila(dl, 'Altitud después', `${entero(c.despues)} sats`);
   if (venta && c.realizada != null) fila(dl, comision ? 'Resultado realizado' : 'Ganancia realizada', usdSigno(Math.abs(c.realizada)<.005 ? 0 : c.realizada));
-  if (c.hoy) {
-    // Tinta neutra con flecha y signo, como en la lista (campamento 17): informa, no alarma.
-    const v = nodo('span', 'cp-hoy');
-    const plano = Math.abs(c.hoy.variacion) < 0.05;
-    v.innerHTML = `${usd(c.hoy.valor)} <span class="cp-var">${plano ? '' : `${ico(c.hoy.variacion > 0 ? 'sube' : 'baja')}<span class="sr">${c.hoy.variacion > 0 ? 'sube' : 'baja'} </span>`}${pct(c.hoy.variacion)}</span>`;
-    fila(dl, 'Hoy valen', v);
-  }
+  pintarValor(c);
   pintarAltitud(c);
   const nota = $('cp-nota');
   nota.hidden = !c.nota || (comision && c.nota==='Comisión de red');
@@ -268,7 +282,7 @@ export function abrirComprobante(clave, origen = null, inicial = clave) {
   else pintarCompra(registro,Boolean(otra));
   dlg.dataset.tipo = traslado ? 'traslado' : 'compra';
   if (!dlg.open) dlg.showModal();
-  dlg.scrollTop = 0;
+  $('cp-rollo').scrollTop = 0;
 }
 /** La fila de la que salió: al cerrar, el foco vuelve ahí aunque la lista se haya repintado entre tanto (el precio llega cada 30 s). */
 function filaDe(clave) {

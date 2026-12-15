@@ -5,6 +5,7 @@ import { actualizarGraficos } from './mercado.js';
 import { pintar, pintarEntrada, pintarLinea, pintarPrecio } from './pintar.js';
 import { entradaTarjetas } from './entrada.js';
 import { refrescarReferencia } from './comprobante.js';
+import { actualizarPrecioHoja } from './hoja.js';
 import { revisarVisita } from './visita-local.js';
 import { pintarBalance } from './balance-mes.js';
 import { pintarCaida, pintarUbicacion } from './reportes.js';
@@ -162,6 +163,7 @@ export async function cargarHistorico(intento = 0) {
   pintarCaida();
   pintarBalance();
   refrescarReferencia();
+  actualizarPrecioHoja();
   // (Campamento E) El ánimo del valle sale de los cierres diarios, cuando están completos (mientras el servidor rellena, espera: así
   // los vecinos no se rehacen varias veces al abrir). Cambia a lo sumo una vez al día (lib.js: `animoDelValle`).
   if (completo && S.histEstado === 'ok') { S.animoDia = hoyISO(); ponerAnimo(animoDelValle(S.historico)); }
@@ -196,5 +198,6 @@ export async function consultarPrecio() {
   } else {
     pintar();
     refrescarReferencia();
+    actualizarPrecioHoja();
   }
 }

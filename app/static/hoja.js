@@ -1,12 +1,12 @@
 import { paradaEstrenada } from './rumbo.js';
-import { archivo } from './arte-archivo.js';
+import { archivo, escribano } from './arte-archivo.js';
 import { hundirMoneda } from './montana.js';
 import { revisionDeUbicacion, avanceEnTexto, comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, textoMeta, etapaAnterior, etapaSiguiente, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
 import { avisar } from './avisar.js';
 import { celebrar, destello, fiestaVista } from './celebracion.js';
 import { actualizarSuave, cargarHistorico, desdeHistorico } from './datos.js';
 import { irAPestana } from './pestanas.js';
-import { $, R, S, api, normalizar, reducido, rutaCercana } from './estado.js';
+import { $, R, S, api, normalizar, precioVigente, reducido, rutaCercana } from './estado.js';
 import { MS_SUBIDA, pintar } from './pintar.js';
 import { resaltar } from './lista.js';
 import { nombreMeta } from './reportes.js';
@@ -137,7 +137,7 @@ function consultaVigente(b) {
 function guardarBorrador() {
   if (H.editando || hoja.hidden || H.guardando) return;
   const { tipo, sats, nota, etq, txid, extra, lugar, sentido, comision, manda, wallet, walletDe, estimado } = H;
-  const usd = manda === 'usd' ? H.usd : '', precio = manda === 'precio' ? H.precio : '';
+  const usd = manda === 'usd' || manda === 'atajo' ? H.usd : '', precio = manda === 'precio' ? H.precio : '';
   // Tras el primer cambio vuelve la revisión manual. La comprobación de
   // identidad definitiva sigue siendo la petición íntegra en anotarUnaVez.
   if (reintento) {
@@ -150,7 +150,7 @@ function guardarBorrador() {
   borradores.delete(tipo);
   if (sinConfirmar || sats || usd || precio || nota || etq || txid || comision || extra || (tipo === 'traslado' && H.walletNueva) || $('h-fecha').value !== hoyISO()) {
     borradores.set(tipo, { t: Date.now(), tipo, sats, usd, precio, nota, etq, txid, extra, lugar, sentido, comision,
-      fecha: $('h-fecha').value, wallet, walletDe, estimado, sinConfirmar, consulta: consultaVigente(previo) });
+      fecha: $('h-fecha').value, wallet, walletDe, estimado, atajo: manda === 'atajo', sinConfirmar, consulta: consultaVigente(previo) });
   }
   persistirBorradores();
 }
@@ -165,14 +165,16 @@ const pendientes = new Map();
 // Una cotización en vivo puede cambiar entre dos toques idénticos.
 // Tanto la vista previa como la petición conservan la del primer intento.
 const claveEstimacion = (fecha, sats) => JSON.stringify([fecha, H.tipo, sats, H.sentido, H.lugar, H.wallet, H.walletDe, H.sats]);
+const cotizacionDeFecha = fecha => precioDelDia(fecha, S.historico, precioVigente());
 function precioEnHoja(fecha, sats) {
   if (pendientes.size) {
     const clave = claveEstimacion(fecha, sats);
     for (const intento of pendientes.values()) {
-      if (intento.clave === clave) return intento.precio;
+      if (intento.clave === clave) return ['vivo','hoy'].includes(intento.precio?.fuente)
+        ? { ...intento.precio, fuente: 'intento' } : intento.precio;
     }
   }
-  return precioDelDia(fecha, S.historico, S.precio);
+  return cotizacionDeFecha(fecha);
 }
 // 225 · Se consulta solo a petición de la persona. Cambiar de ficha,
 // restablecer, salir o cambiar de cuenta invalida la respuesta en curso.
@@ -337,6 +339,7 @@ function prepararFicha(c, tipoInicial, cambio = false) {
     H.estimado = !!b.estimado;
     Object.assign(H, { tipo: b.tipo, sats: b.sats ?? '', usd: b.usd ?? '', precio: b.precio ?? '', manda: b.precio ? 'precio' : b.usd ? 'usd' : '', nota: b.nota ?? '', etq: b.etq ?? '', txid: b.txid ?? '', extra: !!b.extra, lugar: lugarDelBorrador(b), sentido: b.sentido ?? 'a_wallet', comision: b.comision ?? '' });
   }
+  if (b?.atajo && H.estimado && H.manda === 'usd' && !b.sinConfirmar) H.manda = 'atajo';
   dejarConsulta();
   reintento = null;
   $('h-borrador').hidden = !b;
@@ -352,6 +355,7 @@ function prepararFicha(c, tipoInicial, cambio = false) {
   $('h-etq').value = H.etq;
   $('h-etq-lista').replaceChildren(...etiquetasUsadas(S.compras).map(({ nombre }) => Object.assign(document.createElement('option'), { value: nombre })));
   $('h-tipo').hidden = !!c;
+  $('h-emblema').innerHTML = escribano(H.tipo);
   $('h-txid').value = H.txid;
   $('h-sats').value = H.sats ? entero(Number(H.sats)) : '';
   $('h-usd').value = H.usd;
@@ -385,7 +389,7 @@ window.visualViewport?.addEventListener('scroll', ajustarTeclado);
 
 /**
  * Lo que se va a guardar. `origen` dice de dónde salen los dólares y el precio: 'precio' (lo escribió la persona: los dólares van sin
- * redondear, `montoDePrecio`, para que el servidor derive ese mismo precio), 'usd' (dólares escritos: el precio se deriva), 'guardado'
+ * redondear, `montoDePrecio`, para que el servidor derive ese mismo precio), 'usd' (dólares escritos o de un atajo), 'guardado'
  * (al editar sin tocarlos: el monto de esa compra tal cual) o ninguno (estimado con el precio de ese día, `fuente`, a centavos).
  */
 function datosHoja() {
@@ -404,8 +408,13 @@ function datosHoja() {
     return { sats, monto, precio: p, exacto: true, origen: 'precio' };
   }
   const u = Number(H.usd) || 0;
-  if (H.manda === 'usd') {
+  if (H.manda === 'usd' || H.manda === 'atajo') {
     if (!(u > 0 && u < TOPE_DINERO)) return { sats, precioMal: 'dolares' };
+    // En un atajo se repiten los dólares. Solo los sats son una sugerencia.
+    if (H.manda === 'atajo' && $('h-incierto').hidden) {
+      const p = cotizacionDeFecha($('h-fecha').value);
+      if (p) return { sats, monto: u, ...p, exacto: true, origen: 'atajo' };
+    }
     return { sats, monto: u, precio: precioDeMonto(u, sats), exacto: true, origen: 'usd' };
   }
   const p = precioEnHoja($('h-fecha').value, sats);
@@ -422,12 +431,12 @@ const PRECIO_MAL = {
  * Los dólares y el precio en sus campos: el que manda queda como lo escribiste; el otro se calcula y lo dice («· calculado»). Vacíos (ninguno
  * escrito) quedan vacíos: lo estimado ya lo dicen el renglón de la respuesta y su precio.
  */
-function pintarDinero(d) {
+function pintarDinero(d, faltaPrecio) {
   const venta = H.tipo === 'venta';
   const vale = d && !d.sinPrecio && !d.precioMal && !d.traslado;
-  const calc = H.manda === 'precio' ? 'usd' : H.manda === 'usd' || H.manda === 'guardado' ? 'precio' : '';
+  const calc = H.manda === 'precio' ? 'usd' : H.manda ? 'precio' : '';
   if (calc === 'usd') H.usd = vale ? montoCampo(d.monto) : '';
-  if (calc === 'precio' && H.manda === 'usd') H.precio = vale ? precioCampo(d.precio) : '';
+  if (calc === 'precio' && H.manda !== 'guardado') H.precio = vale ? precioCampo(d.precio) : '';
   if (!H.manda) { H.usd = ''; H.precio = ''; }
   for (const [k, campo] of [['usd', 'h-usd'], ['precio', 'h-precio']]) {
     const inp = $(campo);
@@ -437,62 +446,60 @@ function pintarDinero(d) {
   }
   $('h-precio-t').textContent = venta ? 'Precio de BTC al que vendiste' : 'Precio de BTC al que compraste';
   $('h-dinero-ay').textContent = H.manda === 'precio' ? 'Los dólares salen del precio que escribiste.'
+    : H.manda === 'atajo' ? 'El precio sugiere los sats. Confirma la cantidad recibida.'
     : H.manda === 'usd' ? 'El precio sale de los dólares que escribiste.'
       : H.manda === 'guardado' ? `Son los de esta ${venta ? 'venta' : 'compra'}. Si cambias uno, el otro se calcula.`
-        : 'Escribe uno y el otro se calcula. Vacíos: el precio de ese día.';
+        : faltaPrecio ? 'Escribe los dólares o el precio de BTC de tu comprobante.'
+          : 'Escribe uno y el otro se calcula. Vacíos: el precio de ese día.';
 }
-/** «Compra de siempre»: tu monto habitual en dólares convertido a sats al precio de la fecha elegida. Solo una estimación hasta que escribas lo real. */
+// Sin una lectura válida el atajo aún permite copiar dólares, etiquetas
+// y la marca de extra. Los sats reales siempre vienen del comprobante.
+const satsEstimados = (monto, p) => p ? Math.round(monto / p.precio * 1e8) : null;
+function paraLaFecha(monto) {
+  // La misma precisión en el atajo, en el campo y en el envío.
+  const importe = Number(montoCampo(monto));
+  return { usd: importe, sats: satsEstimados(importe, cotizacionDeFecha($('h-fecha').value)) };
+}
 function compraDeSiempre() {
-  const precio = precioDelDia($('h-fecha').value, S.historico, S.precio)?.precio;
-  const usdHabitual = precio ? montoHabitual(R.items) : null;
-  return usdHabitual ? { usd: usdHabitual, sats: Math.round((usdHabitual / precio) * 1e8) } : null;
+  const monto = montoHabitual(R.items);
+  return monto ? paraLaFecha(monto) : null;
 }
-/**
- * (Campamento 69 · 36) «Repetir la última»: los dólares de tu última compra convertidos a sats al precio de la fecha elegida, con sus etiquetas
- * y su marca de «extra». Solo rellena la hoja (una estimación hasta que escribas lo real, como la «compra de siempre»): no sugiere
- * comprar ni cuándo. Sale de las compras del libro, no del aparato.
- */
 function ultimaCompra() {
   let u = null;
   for (const c of S.compras) if (c.tipo === 'compra' && !c.anulada_ts && c.monto > 0 && (!u || c.fecha > u.fecha || (c.fecha === u.fecha && c.id > u.id))) u = c;
-  const precio = precioDelDia($('h-fecha').value, S.historico, S.precio)?.precio;
-  return u && precio ? { usd: u.monto, sats: Math.round((u.monto / precio) * 1e8), etq: u.etiquetas ?? [], extra: !!u.extra } : null;
+  return u && Number(montoCampo(u.monto)) > 0 ? { ...paraLaFecha(u.monto), etq: u.etiquetas ?? [], extra: !!u.extra } : null;
 }
-$('h-repetir').addEventListener('click', () => {
-  const u = ultimaCompra();
-  if (!u) return;
-  Object.assign(H, { sats: String(u.sats), usd: '', precio: '', manda: '', estimado: true, etq: u.etq.join(', '), extra: u.extra });
-  $('h-sats').value = entero(u.sats);
-  $('h-etq').value = H.etq;
-  $('h-extra').checked = H.extra;
-  if (H.etq || H.extra) $('h-avanzado').open = true;
+function aplicarAtajo(valor) {
+  if (!valor) return;
+  if (valor.sats) H.sats = String(valor.sats);
+  else if (H.estimado) H.sats = '';
+  Object.assign(H, { usd: montoCampo(valor.usd), precio: '', manda: valor.sats ? 'atajo' : 'usd', estimado: !!valor.sats });
+  $('h-sats').value = H.sats ? entero(Number(H.sats)) : '';
+  if (valor.etq) {
+    H.etq = valor.etq.join(', ');
+    H.extra = valor.extra;
+    $('h-etq').value = H.etq;
+    $('h-extra').checked = H.extra;
+    if (H.etq || H.extra) $('h-avanzado').open = true;
+  }
   limpiarError();
   pintarHoja();
   guardarBorrador();
   $('h-sats').focus();
   $('h-sats').select();
-});
+}
+$('h-repetir').addEventListener('click', () => aplicarAtajo(ultimaCompra()));
+$('h-habitual').addEventListener('click', () => aplicarAtajo(compraDeSiempre()));
 /** (69 · 38) La wallet del último traslado, si sigue activa: es la que se propone en el siguiente (se puede cambiar). */
 function walletDeSiempre() {
   let u = null;
   for (const t of S.traslados ?? []) if (!t.anulada_ts && (!u || t.fecha > u.fecha || (t.fecha === u.fecha && t.id > u.id))) u = t;
   return u?.wallet_id && walletsActivas().some((w) => w.id === u.wallet_id) ? String(u.wallet_id) : '';
 }
-$('h-habitual').addEventListener('click', () => {
-  const h = compraDeSiempre();
-  if (!h) return;
-  Object.assign(H, { sats: String(h.sats), usd: '', precio: '', manda: '', estimado: true });
-  $('h-sats').value = entero(h.sats);
-  limpiarError();
-  pintarHoja();
-  guardarBorrador();
-  $('h-sats').focus();
-  $('h-sats').select();
-});
 
 /** Lo que se va a guardar, para saber si el aviso ya confirmado sigue valiendo (si cambias algo, vuelve a avisar). */
 // El precio va leído (no como texto): al salir del campo se ordena («62500» → «62,500») y eso no es otra compra.
-const claveHoja = () => `${H.tipo}|${H.sats}|${$('h-fecha').value}|${H.extra}|${H.lugar}|${extraerTxid(H.txid)}|${H.manda}|${H.manda === 'precio' ? leerPrecio(H.precio) : H.manda === 'usd' ? H.usd : ''}`;
+const claveHoja = () => `${H.tipo}|${H.sats}|${$('h-fecha').value}|${H.extra}|${H.lugar}|${extraerTxid(H.txid)}|${H.manda}|${H.manda === 'precio' ? leerPrecio(H.precio) : H.manda === 'usd' ? H.usd : datosHoja()?.monto ?? ''}`;
 const confirmando = () => H.confirmadoPara !== '' && H.confirmadoPara === claveHoja();
 function limpiarError() {
   $('h-fecha').removeAttribute('aria-invalid');
@@ -518,7 +525,7 @@ function textoAvisosLibro(avisos) {
   return `Ojo: ${partes.join(' Además, ')} Si está bien, toca «Sí, guardar así».`;
 }
 /** Qué campos de la hoja valen para cada tipo: compra, venta o gasto, y traslado. `d`: lo que se va a guardar (`datosHoja`). */
-function camposSegunTipo(d) {
+function camposSegunTipo(faltaPrecio) {
   const tras = H.tipo === 'traslado';
   $('h-sentido').hidden = !tras;
   pintarSelectorWallet(tras);
@@ -528,7 +535,7 @@ function camposSegunTipo(d) {
   $('h-nota-t').textContent = compra ? '¿Qué pasó esta semana en casa?' : 'Nota (opcional)';
   $('h-nota-ay').hidden = !compra;
   // (Campamento 63) «(opcional)» se dice una vez, aquí, y no en cada rótulo. Sin precio del día, los dólares o el precio sí hacen falta.
-  const av = d?.sinPrecio ? 'Más detalles' : 'Más detalles (todo opcional)';
+  const av = faltaPrecio ? 'Más detalles' : 'Más detalles (todo opcional)';
   const entre = tras && H.sentido === 'entre_wallets';
   $('h-av-t').textContent = tras && H.sentido !== 'a_wallet' ? `${av}: TXID` : tras ? `${av}: TXID y comisión` : H.tipo === 'venta' ? `${av}: precio y TXID` : `${av}: precio, TXID y compra extra`;
   $('h-com-e').hidden = !entre; // (70) entre wallets, la comisión va a la vista (en uno a tu wallet sigue en «Más detalles»)
@@ -910,24 +917,59 @@ function pintarRecibo(d) {
     caja.textContent = `${H.estimado ? '≈ ' : ''}${entero(d.sats)} sats ${H.tipo === 'venta' ? 'de' : 'en'} ${lugar} · ${d.exacto ? '' : '≈ '}${usd(d.monto)}`;
   }
 }
+// Una cotización puede caducar o volver mientras se escribe. Actualizar
+// los cálculos sin sustituir los campos del usuario ni tocar un envío.
+export function actualizarPrecioHoja() {
+  if (!hoja.classList.contains('abierta') || H.guardando || consultaActiva) return;
+  pintarHoja();
+}
+function pintarAtajo(boton, titulo, valor) {
+  boton.hidden = !valor;
+  if (!valor) { boton.replaceChildren(); return; }
+  const { usd: monto, sats, etq, extra } = valor;
+  const importe = Number.isInteger(monto) ? usd0(monto) : usd(monto);
+  const resto = (sats ? ` ≈ ${entero(sats)} sats` : '') +
+    (etq?.length ? ` · ${etq.join(', ')}` : '') + (extra ? ' · extra' : '');
+  if (boton.textContent === titulo + ' ' + importe + resto) return;
+  const rotulo = document.createElement('span');
+  rotulo.textContent = titulo;
+  const dolares = document.createElement('strong');
+  dolares.textContent = importe;
+  boton.replaceChildren(rotulo, ' ', dolares, resto);
+}
+// Solo sigue a la cotización la cifra propuesta, nunca los sats escritos ni
+// los de un envío que todavía se está comprobando.
+function ajustarAtajo(cotizacion) {
+  if (H.manda !== 'atajo' || H.guardando || !$('h-incierto').hidden || pendientes.size) return;
+  const sats = satsEstimados(Number(H.usd), cotizacion);
+  if (!sats) { H.manda = 'usd'; H.estimado = false; }
+  const texto = sats ? String(sats) : '';
+  if (texto === H.sats) return;
+  H.sats = texto;
+  const campo = $('h-sats');
+  campo.value = sats ? entero(sats) : '';
+  if (document.activeElement === campo) campo.select();
+}
 function pintarHoja() {
+  const fecha = $('h-fecha').value;
+  const cotizacion = H.tipo === 'traslado' ? null : cotizacionDeFecha(fecha);
+  ajustarAtajo(cotizacion);
+  if (H.confirmadoPara && !confirmando()) limpiarError();
   const d = datosHoja();
-  camposSegunTipo(d);
+  const faltaPrecio = H.tipo !== 'traslado' && !H.manda && (d ? d.sinPrecio : !cotizacion);
+  camposSegunTipo(faltaPrecio);
   const h = H.tipo === 'compra' && !H.editando ? compraDeSiempre() : null;
   const u = H.tipo === 'compra' && !H.editando ? ultimaCompra() : null;
-  $('h-habitual').hidden = !h;
-  if (h) $('h-habitual').textContent = `Compra de siempre: ${usd0(h.usd)} ≈ ${entero(h.sats)} sats`;
-  // El cálculo usa el importe original. Dos compras que solo coinciden
-  // al redondear a dólares enteros pueden producir cantidades distintas.
-  $('h-repetir').hidden = !u || (!!h && u.usd === h.usd && !u.etq.length && !u.extra);
-  if (u) $('h-repetir').textContent = `Repetir la última: ${Number.isInteger(u.usd) ? usd0(u.usd) : usd(u.usd)} ≈ ${entero(u.sats)} sats${u.etq.length ? ` · ${u.etq.join(', ')}` : ''}${u.extra ? ' · extra' : ''}`;
+  pintarAtajo($('h-habitual'), 'Compra de siempre:', h);
+  const igual = u && h && u.usd === h.usd && !u.etq.length && !u.extra;
+  pintarAtajo($('h-repetir'), 'Repetir la última:', igual ? null : u);
   $('h-sats').dataset.estimado = H.estimado ? '1' : '';
   const revision = $('hc-revision');
   quitarDetalle(revision);
   revision.hidden = true;
   pintarRecibo(d);
   if (H.tipo === 'traslado') return pintarHojaTraslado();
-  pintarDinero(d);
+  pintarDinero(d, faltaPrecio);
   const venta = H.tipo === 'venta';
   const previa = H.editando ? S.compras.find((x) => x.id === H.editando) : null;
   // Saldo sin el movimiento que se edita (una venta editada devuelve sus sats, una compra editada los quita).
@@ -936,13 +978,13 @@ function pintarHoja() {
   $('hoja-t').textContent = venta ? (H.editando ? 'Editar venta' : 'Anotar venta o gasto') : H.editando ? 'Editar compra' : 'Anotar compra';
   $('h-sats-l').textContent = venta ? 'Sats que salieron' : 'Sats que recibiste';
   const resto = d && !d.sinPrecio && !d.precioMal ? saldo + (venta ? -d.sats : d.sats) : 0;
-  const habitual = !venta && S.precio ? montoHabitual(R.items) : null;
+  const vivo = cotizacion?.precio;
+  const habitual = !venta && vivo ? montoHabitual(R.items) : null;
   // Con «Compra de siempre» a la vista, lo que valen tus dólares de siempre ya lo dice ese botón: aquí queda solo el cambio.
-  const referencia = !habitual ? '' : h ? ` Hoy $1 = ${entero(1e8 / S.precio)} sats.` : ` Hoy ${usd0(habitual)} son ≈ ${entero((habitual / S.precio) * 1e8)} sats ($1 = ${entero(1e8 / S.precio)} sats).`;
+  const referencia = !habitual ? '' : cotizacion.fuente === 'cierre' ? ` Cierre del ${fechaCorta(cotizacion.dia)} · $1 ≈ ${entero(1e8 / vivo)} sats.` : h ? ` Hoy $1 = ${entero(1e8 / vivo)} sats.` : ` Hoy ${usd0(habitual)} son ≈ ${entero((habitual / vivo) * 1e8)} sats ($1 = ${entero(1e8 / vivo)} sats).`;
   // Una respuesta (campamento 18): los dólares y cómo queda el saldo, en un renglón que se lee de un vistazo. Lo demás va debajo, plegado.
   const resp = Boolean(d && !d.sinPrecio && !d.precioMal && !sinSaldo);
   const nueva = resp && !venta && !H.editando;
-  const fecha = $('h-fecha').value;
   const aviso = resp && !nueva && fecha && !esComisionDeTraslado(H.editando)
     ? avisoSaldo(H.editando, { id: H.editando || Number.MAX_SAFE_INTEGER, fecha, sats: d.sats, tipo: H.tipo,
       destino: H.lugar === 'q' ? 'exchange' : 'billetera', wallet_id: Number(H.lugar) || null }, revision) : '';
@@ -950,7 +992,9 @@ function pintarHoja() {
   revision.hidden = !aviso;
   const uno = $('hc-uno');
   uno.dataset.resp = resp ? '1' : '';
-  uno.textContent = !d ? `Dólares al precio del día.${referencia}`
+  $('h-usd').placeholder = faltaPrecio ? 'Importe en dólares' : 'Opcional';
+  uno.textContent = !d ? H.manda ? 'Escribe los sats del comprobante.' : faltaPrecio
+      ? 'Sin cotización. Usa los sats y dólares del comprobante.' : `Dólares al precio del día.${referencia}`
     : d.sinPrecio ? 'Sin precio disponible. Escribe los dólares o abre «Más detalles» para indicar el precio.'
       : d.precioMal ? PRECIO_MAL[d.precioMal]
       : sinSaldo ? `No tienes tantos sats: tu saldo es ${entero(saldo)}.`
@@ -958,16 +1002,16 @@ function pintarHoja() {
   if (H.estimado) {
     const est = document.createElement('span');
     est.className = 'hc-est';
-    est.textContent = 'Estimación' + (fecha === hoyISO() ? ' con el precio de hoy' : '') + '. Comprueba los sats recibidos. ';
+    est.textContent = 'Estimación' + (d?.fuente === 'vivo' ? ' con el precio de hoy' : '') + '. Comprueba los sats recibidos. ';
     uno.prepend(est);
   }
   // El precio con que se hizo la cuenta, y de dónde sale (estimado con el de ahora o con un cierre, o lo que escribiste): a la vista si no
   // es el de ahora (un cierre, o el de hoy porque falta el de ese día) y en ventas y ediciones; en una compra nueva de hoy va con lo plegado.
   const precioTxt = resp ? `1 BTC a ${usd0(d.precio)}` : '';
   const deDonde = !resp ? '' : d.fuente === 'cierre' ? ` (cierre del ${fechaCorta(d.dia)})` : d.fuente === 'hoy' ? ' (sin precio de ese día: uso el de hoy)'
-    : d.fuente === 'vivo' ? ' (precio de ahora)' : d.origen === 'precio' ? ' (el que escribiste)' : d.origen === 'usd' ? ' (según tus dólares)'
+    : d.fuente === 'intento' ? ' (precio del intento anterior)' : d.fuente === 'vivo' ? ' (precio de ahora)' : d.origen === 'precio' ? ' (el que escribiste)' : d.origen === 'usd' ? ' (según tus dólares)'
       : ` (el de esta ${venta ? 'venta' : 'compra'})`;
-  const precioFuera = resp && (!nueva || d.fuente === 'cierre' || d.fuente === 'hoy');
+  const precioFuera = resp && (!nueva || d.fuente === 'cierre' || d.fuente === 'hoy' || d.fuente === 'intento');
   $('hc-pie').hidden = !precioFuera;
   $('hc-pie').textContent = precioFuera ? precioTxt + deDonde : '';
   const lineas = [];
@@ -989,7 +1033,7 @@ function pintarHoja() {
     linea('costo', Math.abs(c.cambio) < 0.05 ? `Tu costo promedio casi no cambia (${usd0(c.antes)}).`
       : `Tu costo promedio ${c.despues < c.antes ? 'baja' : 'sube'} de ${usd0(c.antes)} a ${usd0(c.despues)} (${pct(c.cambio)}).`).dataset.tono = c.despues < c.antes ? 'sube' : '';
   }
-  if (nueva && !precioFuera) linea('hc-precio', `${d.origen === 'precio' ? 'Precio que escribiste' : d.exacto ? 'Precio que pagaste' : 'Precio de ahora'}: ${precioTxt}.`);
+  if (nueva && !precioFuera) linea('hc-precio', `${d.origen === 'precio' ? 'Precio que escribiste' : d.origen === 'atajo' ? 'Precio de referencia' : d.exacto ? 'Precio que pagaste' : 'Precio de ahora'}: ${precioTxt}.`);
   $('hc-lineas').replaceChildren(...lineas);
   $('h-cambia').hidden = !nueva;
   const falta = H.guardando ? '' : !d ? 'Escribe los sats para guardar' : d.precioMal === 'dolares' ? 'Revisa los dólares para guardar' : d.precioMal ? 'Revisa el precio para guardar'
@@ -1065,6 +1109,7 @@ function formatearSats(inp) {
 }
 $('h-sats').addEventListener('input', (e) => {
   formatearSats(e.target);
+  if (H.manda === 'atajo') H.manda = 'usd';
   H.estimado = false;
   // Si corriges los sats de una compra sin tocar los dólares ni el precio, se recalculan con el precio del día (no se sabe si los de
   // antes eran exactos o estimados: se ve el «≈» y se puede escribir el precio).
@@ -1270,7 +1315,7 @@ async function guardarTraslado(d, fecha) {
 $('guardar').addEventListener('click', async () => {
   const d = datosHoja();
   const fecha = $('h-fecha').value;
-  if (!d || d.precioMal || H.guardando || consultaActiva) return;
+  if (!d || d.sinPrecio || d.precioMal || H.guardando || consultaActiva) return;
   if (!$('h-incierto').hidden && !reintento && !$('h-revisado').checked) {
     $('h-revisado').focus({preventScroll:true});
     $('h-borrador').scrollIntoView({block:'center',behavior:'instant'});

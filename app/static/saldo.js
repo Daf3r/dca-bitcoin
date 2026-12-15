@@ -38,7 +38,13 @@ export function pintarMinicab() {
   const saldo = hay ? `${fmtUnidad[u](valorSaldo(u))} ${ETIQUETA_UNIDAD[u]}` : '';
   const precio = S.precio ? usd0(S.precio) : '';
   $('minicab-saldo').textContent = saldo;
-  $('minicab-precio').textContent = precio;
+  const mini = $('minicab-precio');
+  mini.textContent = precio;
+  if (precio && !precioVigente()) {
+    const etiqueta = document.createElement('small');
+    etiqueta.textContent = 'BTC anterior ';
+    mini.prepend(etiqueta);
+  }
   // Altímetro: una regla diminuta entre la etapa anterior y la siguiente, con tu punto (el mismo avance que el anillo de «Próxima etapa»).
   const alt = $('minicab-alt');
   alt.hidden = !hay;

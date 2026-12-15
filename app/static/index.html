@@ -1407,6 +1407,7 @@
   <div class="hoja-panel" role="dialog" aria-modal="true" aria-labelledby="hoja-t">
     <i class="hoja-asa" id="hoja-asa" aria-hidden="true"></i>
     <div class="hoja-cab">
+      <span id="h-emblema" aria-hidden="true"></span>
       <h2 id="hoja-t">Anotar compra</h2>
       <button type="button" class="cerrar cierre-libro" data-cerrar id="hoja-cerrar"><span class="sr">Cerrar</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button>
     </div>
@@ -2706,6 +2707,7 @@
 <!-- Comprobante de un movimiento (campamento 18): tocar una fila de la lista abre su ficha en papel. La ven todos; «Editar» (o «Anular»,
      en un traslado) solo quien anota. El papel es claro en los dos temas, como un ticket. -->
 <dialog id="d-comp" class="d-comp" aria-labelledby="cp-t">
+  <div id="cp-rollo" tabindex="0" role="region" aria-label="Detalle del movimiento">
   <article class="cp-papel">
     <div id="cp-arte" aria-hidden="true"></div>
     <header class="cp-cab">
@@ -2728,6 +2730,7 @@
     <p class="cp-pie" id="cp-pie" hidden><span class="cp-pie-ico" id="cp-pie-ico" aria-hidden="true"></span><span id="cp-pie-t"></span></p>
     <p class="cp-aviso" id="cp-aviso" role="status"></p>
   </article>
+  </div>
   <div class="d-bot"><button type="button" id="cp-editar" hidden>Editar</button><button type="button" id="cp-cerrar" autofocus>Cerrar</button></div>
 </dialog>
 

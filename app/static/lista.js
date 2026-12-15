@@ -7,7 +7,7 @@ import { apacheta, piedrita } from './arte.js';
 import { copiarTexto } from './copiar.js';
 import { ico } from './iconos.js';
 import { osito, pose } from './arte-osos-poses.js';
-import { $, R, S, api, esAdmin, normalizar, reducido, vozLibro } from './estado.js';
+import { $, R, S, api, esAdmin, normalizar, precioVigente, reducido, vozLibro } from './estado.js';
 import { abrirComprobante } from './comprobante.js';
 import { abrirHoja, esc } from './hoja.js';
 import { cumpleDeHoy, pintar } from './pintar.js';
@@ -131,7 +131,7 @@ function htmlFila(m, porCompra, enlaces) {
   const {texto,tono} = comparacion(m);
   const origen = comision ? 'comisión de red' : venta ? 'venta o gasto' : 'compra';
   const marca = comision ? 'Comisión de red · ' : venta ? 'Venta o gasto · ' : '';
-  const nombre = venta ? 'Realizado' : S.viejo || S.errorPrecio ? 'BTC anterior' : 'BTC';
+  const nombre = venta ? 'Realizado' : precioVigente() ? 'BTC' : 'BTC anterior';
   const etiqueta = texto ? `<small class="f-mide"${venta?' aria-hidden="true"':''}>${nombre} </small>` : '';
   const flecha = tono ? `${ico(tono)}<span class="sr">${tono} </span>` : '';
   const textoV = texto ? `${flecha}${texto}<span class="sr">${venta ? ' de ganancia realizada' : ' desde entonces'}</span>` : '';
@@ -304,7 +304,7 @@ export function pintarLista() {
       if (S.cargado && R.n) pintarTabla();
       else dTabla.close();
     }
-  }
+  } else if (fuenteTabla && dTabla.open) actualizarComparaciones();
   const host = $('lista');
   const hay = S.cargado && R.n > 0;
   $('csv-out').hidden = !hay;
@@ -367,6 +367,7 @@ export function pintarLista() {
   }
   if (F.limite < primerTramo()) F.limite = primerTramo();
   const filas = vistos.slice(0, F.limite);
+  $('l-col').textContent = precioVigente() ? 'desde entonces' : 'al último precio';
   $('l-col').hidden = !(S.precio && filas.some((m) => m.tipo === 'compra')); // «desde entonces»: solo si alguna fila lleva su porcentaje
   const porCompra = piedritasPorCompra(S.piedritas);
   const enlaces = comisionesDeRed(S.traslados);
@@ -624,7 +625,7 @@ const txCorto = (t) => `${t.slice(0, 8)}…${t.slice(-6)}`;
 // Solo reutilizamos el DOM del mismo libro, vista y permisos.
 let fuenteTabla = null;
 function claveTabla() {
-  return [S.usuario, esAdmin(), vozLibro(), S.compras, S.traslados, S.wallets, S.precio];
+  return [S.usuario, esAdmin(), vozLibro(), S.compras, S.traslados, S.wallets];
 }
 function mismaTabla(conFiltros = true) {
   return fuenteTabla && claveTabla().every((valor, i) => valor === fuenteTabla.libro[i])
@@ -653,18 +654,43 @@ dTabla.addEventListener('close', () => {
   guardadas.append(...$('dt').children);
   fuenteTabla.guardadas = guardadas;
 });
+// El precio no altera las fechas, el orden o las acciones. Conservar los
+// botones de edición y el desplazamiento aunque la tabla tenga 600 filas.
+function actualizarComparaciones() {
+  const fuente = fuenteTabla;
+  const anterior = !!S.precio && !precioVigente();
+  if (fuente.anterior !== anterior || !!S.precio !== !!fuente.precio) {
+    const n = fuente.total;
+    const total = `${entero(n)} ${n === 1 ? 'movimiento' : 'movimientos'}${hayFiltros() ? ' con los filtros de la lista' : ''}.`;
+    const limite = n > MAX_TABLA ? ` Se muestran los primeros ${entero(MAX_TABLA)}.` : '';
+    const precio = anterior ? ' El porcentaje compara cada compra con el último precio guardado.'
+      : S.precio ? ' El porcentaje indica el cambio de BTC desde la compra.' : ' Sin precio para comparar las compras.';
+    $('dt-nota').textContent = total + limite + precio + ' Las salidas muestran el resultado en dólares.';
+    fuente.anterior = anterior;
+  }
+  if (fuente.precio === S.precio) return;
+  const filas = $('dt').tBodies[0].rows;
+  fuente.filas.forEach((m, i) => {
+    if (m.tipo !== 'compra') return;
+    const celda = filas[i].cells[5];
+    const { texto, tono } = comparacion(m);
+    if (texto === celda.textContent) return;
+    celda.textContent = texto;
+    if (tono) celda.dataset.tono = tono;
+    else delete celda.dataset.tono;
+  });
+  fuente.precio = S.precio;
+}
 function pintarTabla() {
   if (mismaTabla()) {
     if (fuenteTabla.guardadas) {
       $('dt').append(fuenteTabla.guardadas);
       fuenteTabla.guardadas = null;
     }
-    if ($('dt').tBodies.length) return;
+    if ($('dt').tBodies.length) return actualizarComparaciones();
   }
   const { vistos } = movimientosVisibles();
   const filas = vistos.slice(0, MAX_TABLA);
-  $('dt-nota').textContent = `${entero(vistos.length)} ${vistos.length === 1 ? 'movimiento' : 'movimientos'}${hayFiltros() ? ' con los filtros de la lista' : ''}${vistos.length > MAX_TABLA ? `; aquí van los primeros ${entero(MAX_TABLA)}` : ''}.`;
-  $('dt-nota').textContent += ' El porcentaje indica el cambio de BTC desde la compra. Las salidas muestran el resultado en dólares.';
   const enlaces = comisionesDeRed(S.traslados);
   const cuerpo = filas.map((m) => {
     const c = m.ref;
@@ -680,7 +706,8 @@ function pintarTabla() {
   }).join('');
   $('dt').innerHTML = `<caption class="sr">${vozLibro() ? 'Las compras, ventas y traslados del libro' : 'Tus compras, ventas y traslados'}</caption>` + '<thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col" class="num">Sats</th><th scope="col" class="num">Dólares</th>' +
     '<th scope="col" class="num">Precio de BTC</th><th scope="col" class="num">BTC % / Realizado USD</th><th scope="col">Nota</th><th scope="col">TXID</th></tr></thead><tbody>' + cuerpo + '</tbody>';
-  fuenteTabla = { libro: claveTabla(), filtros: JSON.stringify(F) };
+  fuenteTabla = { libro: claveTabla(), filtros: JSON.stringify(F), filas, total: vistos.length, precio: S.precio };
+  actualizarComparaciones();
 }
 $('l-tabla').addEventListener('click', () => { pintarTabla(); dTabla.showModal(); });
 $('dt-cerrar').addEventListener('click', () => dTabla.close());
