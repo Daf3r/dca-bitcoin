@@ -191,7 +191,23 @@ export function colocarTarjetas() {
   const escena = document.querySelector('.escena'), base = escena.getBoundingClientRect();
   const W = base.width, H = base.height;
   if (!W || !H) return;
-  const subiendo = !$('montana').querySelector('#m-etiquetas > *');
+  const host = $('montana');
+  const plano = host.querySelector(':scope > svg[role="img"]')?.viewBox.baseVal;
+  // Al entrar desde Resumen o al girar, la caja puede haber crecido un
+  // fotograma antes que el relieve. Con las dos alturas mezcladas el
+  // andén se iría encima del sol. El observador del dibujo vuelve a
+  // colocar al cambiar el SVG. Misma tolerancia de altura que pintar.js.
+  if (plano && (plano.width !== host.clientWidth || Math.abs(plano.height - host.clientHeight) > 2)) {
+    for (const id of TARJETAS) {
+      const el = $(id);
+      el.dataset.sitio = '0';
+      delete el.dataset.x;
+      delete el.dataset.y;
+    }
+    caminoTV(host, null);
+    return;
+  }
+  const subiendo = !host.querySelector('#m-etiquetas > *');
   // La fiesta ocupa el sitio del último movimiento mientras dura (dice lo mismo, en grande); al acabar, vuelve la tarjeta con el dato nuevo.
   const fiesta = !$('tv-fiesta').hidden;
   const ultimo = $('tv-ultimo');

@@ -33,6 +33,7 @@ En pantalla grande el último bloque llega a un andén. El jefe de estación enc
 
 Un viaducto lleva los bloques de la última hora. La locomotora señala el último. El extremo del pueblo es ahora y los postes dividen la hora en seis tramos. Si coinciden varias llegadas, se separan los vagones y se mantienen las marcas en la hora observada. El contador y las marcas incluyen todas las llegadas aunque solo se dibujen quince vehículos. Una hora vacía deja libre la vía. Si el nodo lleva más de tres minutos desconectado, se retiran el andén y el tren.
 
+- Al entrar desde Resumen o girar la pantalla, las tarjetas esperan a que la montaña tenga las dimensiones de TV. Se reprodujo una transición de 1920 × 880 a 1920 × 1080 en la que la estación tapaba el sol durante un fotograma.
 - El viaducto evita el camino del escalador, la plaza, el lago y los mandos. Si falta espacio para el rótulo, el tablero incluye el total en su rotación. En los formatos más reducidos se da prioridad a la altura y el tiempo transcurrido.
 - Se miden los recorridos del reloj, el apunte, el perfil y la estación juntos. Si un desplazamiento los cruza, pasan directamente al destino. Las piscuchas buscan sitio entre la columna izquierda y la falda.
 - El oso, la bitácora y el tren comparten símbolos SVG descargados al entrar en TV. El farol responde una vez por llegada, con efectos completos y el valle a la vista. El reloj conserva las cifras y mueve las agujas con la hora de la sala.
@@ -51,6 +52,6 @@ Las láminas tienen un horizonte de pinos, cumbres y luces en la orilla. En tema
 
 - Una fila para las páginas y la pausa, otra para explorar, dar un paseo, cambiar el contraste y volver. Las pistas del mando indican la acción disponible y se apartan en formatos reducidos.
 - Cada obra muestra un dato y la clave del dibujo. El nombre accesible de la imagen conserva la descripción completa. Al entrar en una pieza se lee su detalle y al salir se recupera la lámina.
-- Al girar un teléfono o una tableta, el mando puede ocupar el ancho disponible. En formatos pequeños se vuelve al valle para usar los accesos de la pantalla principal.
+- Al girar un teléfono o una tableta, el mando puede ocupar el ancho disponible. «Modo visitas» y «Salir» se mantienen a mano también en el formato más pequeño. La página 10 dispone de margen para el dígito adicional del contador.
 
-`tests/dieciseis_album.mjs` revisa las once páginas del libro de muestra en 1280 × 720, 1024 × 576, 844 × 390 y 320 × 568. Verifica las seis obras, sus textos accesibles, los márgenes y los cruces con los botones y la ayuda. El barrido local también incluyó formatos casi cuadrados, tema claro y pantallas hasta 3840 × 2160.
+`tests/dieciseis_album.mjs` revisa las once páginas del libro de muestra en 1280 × 720, 1024 × 576, 844 × 390, 568 × 320 y 320 × 568. Verifica las seis obras, sus textos accesibles, los márgenes y los cruces con los botones y la ayuda. El barrido local también incluyó formatos casi cuadrados, tema claro y pantallas hasta 3840 × 2160.
