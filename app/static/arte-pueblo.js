@@ -485,7 +485,9 @@ function callejones(add,{piezas,u,yg,sol}){
       for (let i=0; i<n; i++) {
         const h=1.44+(i+.35)*(5.4/n), a=.80-i*.093;
         add('plaza', `M${p(-a,h)}L${p(a,h)} ${p(a-.05,h+.5)} ${p(.05-a,h+.5)}Z`);
-        add('plaza-borde', `M${p(-a,h-.25)}L${p(a,h-.25)}`);
+        // La contrahuella comparte la sombra fija de la casa.
+        // El borde de los adoquines termina al pie de la calle.
+        add('alero', `M${p(-a,h)}L${p(a,h)} ${p(a,h-.43)} ${p(-a,h-.43)}Z`);
       }
     }
     const [ancho,,fondo] = CASAS[q.i];
