@@ -71,9 +71,20 @@ try {
     for(const vista of ['tronco','constelacion','torre','manta','estratos','partitura']) {
       await p.click('#dh-vistas [data-vh='+vista+']');
       await p.waitForSelector('#dh-taller');
-      assert.equal(await p.locator('#dh-objeto .dh-horizonte[data-pieza='+vista+']').count(),1);
+      await p.waitForSelector('#dh-lienzo > svg');
+      assert.equal(await p.locator('#dh-objeto :is(.dh-horizonte,.rv-fondo)[data-pieza='+vista+']').count(),1);
       await cabe('#dh-objeto');
       await foto(vista+'-'+width);
+      if(vista==='tronco') {
+        const corte=p.locator('#dh-recorrer');
+        await corte.press('Home');
+        assert.equal(await p.getAttribute('#dh-lienzo .rv-corte','width'),'0');
+        await corte.press('End');
+        assert.equal(await p.getAttribute('#dh-lienzo .rv-corte','width'),'560');
+        assert.equal(await p.inputValue('#dh-desde'),await p.getAttribute('#dh-desde','min'));
+        assert.equal(await p.inputValue('#dh-hasta'),await p.getAttribute('#dh-hasta','max'));
+        continue;
+      }
       const fin=p.locator('#dh-extremos button').last();
       await fin.click();
       const barra=p.locator('#dh-recorrer');

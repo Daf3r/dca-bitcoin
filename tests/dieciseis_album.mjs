@@ -42,6 +42,10 @@ try {
     }
     const obras=new Set();
     for (let i=0;i<paginas;i++) {
+      // La primera visita al río o a la cámara descarga su ilustración.
+      // Comprobar el SVG terminado, también cuando el cambio de lámina
+      // coincide con la primera petición del módulo.
+      await p.waitForSelector('#tvm-lienzo .rv-reserva',{state:'detached'});
       const foto=await p.evaluate(()=>{
         const obra=document.querySelector('#tvm-lienzo');
         const cajas=[...document.querySelectorAll('#tvm-lienzo, .tvm-k, #tvm-t, #tvm-desc, #tv-mando button, #tvm-cuenta, #tv-mando small, .tv-salir')]

@@ -142,6 +142,7 @@
 <link rel="modulepreload" href="/bautizo.js">
 <link rel="modulepreload" href="/cumple.js">
 <link rel="modulepreload" href="/arte-historia.js">
+<link rel="modulepreload" href="/viajes.js">
 <link rel="modulepreload" href="/arte-piedras.js">
 <link rel="modulepreload" href="/arte-postal.js">
 <link rel="modulepreload" href="/ruta.js">
@@ -1288,11 +1289,11 @@
       </header>
       <div class="dh-vistas" id="dh-vistas" role="group" aria-label="Cómo ver tu historia" data-libro-aria="Cómo ver la historia del libro">
         <button type="button" data-vh="linea" aria-pressed="true">Línea</button>
-        <button type="button" data-vh="tronco" aria-pressed="false">Tronco</button>
+        <button type="button" data-vh="tronco" aria-pressed="false">Cámara</button>
         <button type="button" data-vh="constelacion" aria-pressed="false">Constelación</button>
         <button type="button" data-vh="torre" aria-pressed="false">Piedras</button>
         <button type="button" data-vh="manta" aria-pressed="false">Manta</button>
-        <button type="button" data-vh="estratos" aria-pressed="false">Estratos</button>
+        <button type="button" data-vh="estratos" aria-pressed="false">Río</button>
         <button type="button" data-vh="partitura" aria-pressed="false">Partitura</button>
       </div>
       <button type="button" class="secundario" id="dh-volver-constancia" aria-describedby="dh-detalle" hidden>
@@ -1372,6 +1373,9 @@
         <ul class="dh-anios" id="dh-anios" hidden></ul>
         <div class="dh-obra">
           <div class="dh-lienzo" id="dh-lienzo" role="img" aria-labelledby="dh-desc" tabindex="0"></div>
+          <div id="dh-cortina" hidden>
+            <svg width="32" height="24" viewBox="0 0 32 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"><path d="M11 5l-7 7 7 7M21 5l7 7-7 7"/></svg>
+          </div>
           <button type="button" id="dh-taller" aria-haspopup="dialog" hidden>
             <span id="dh-sello" aria-hidden="true"></span><span id="dh-invitar"></span>
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
@@ -1393,7 +1397,22 @@
         </div>
         <div class="dh-mandos">
           <button type="button" class="enlace dh-tocar" id="dh-tocar" hidden>Tocar este año</button>
-          <div class="dh-pasos" id="dh-pasos" hidden><button type="button" class="dh-paso ant" id="dh-ant" aria-label="Nota anterior"></button><button type="button" class="dh-paso sig" id="dh-sig" aria-label="Nota siguiente"></button></div>
+          <div class="dh-pasos" id="dh-pasos" hidden><button type="button" class="dh-paso ant" id="dh-ant" aria-label="Nota anterior"></button><strong id="dh-mes-rio" hidden></strong><button type="button" class="dh-paso sig" id="dh-sig" aria-label="Nota siguiente"></button></div>
+        </div>
+        <div id="dh-viaje" hidden>
+          <dl id="dh-cauda" hidden>
+            <div><dt>Entraron</dt><dd id="dh-entradas"></dd></div>
+            <div><dt>Salieron</dt><dd id="dh-salidas"></dd></div>
+            <div><dt id="dh-cierre"></dt><dd id="dh-saldo-mes"></dd></div>
+          </dl>
+          <div id="dh-fechas" hidden>
+            <label><span class="rv-elegir"><span aria-hidden="true"></span><input id="dh-desde" type="date" aria-label="Fecha inicial" required></span><strong id="dh-antes"></strong></label>
+            <label><span class="rv-elegir"><span aria-hidden="true"></span><input id="dh-hasta" type="date" aria-label="Fecha final" required></span><strong id="dh-despues"></strong></label>
+            <div id="dh-diferencia">
+              <svg width="42" height="36" viewBox="0 0 42 36" aria-hidden="true" fill="currentColor"><path d="M20 16V2q5-3 11 0t9 2v9q-6 1-10-1t-8 0v5l18 16-20-11L2 34Z"/></svg>
+              <span class="sr">Cambio de saldo</span><strong></strong>
+            </div>
+          </div>
         </div>
         <span class="sr" id="dh-reproduccion" role="status"></span>
         <p class="dh-detalle" id="dh-detalle" aria-live="polite" aria-atomic="true"></p>

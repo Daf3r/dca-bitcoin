@@ -1467,6 +1467,7 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
 {
   const L = await import('../app/static/lib.js');
   const A = await import('../app/static/arte-historia.js');
+  const V = await import('../app/static/arte-viajes.js');
   const c = (id, fecha, sats, extra = false, tipo = 'compra', monto = 25) => ({ id, fecha, sats, monto, precio: (monto * 1e8) / sats, tipo, extra });
   // 13 · cifras largas: la forma corta habla en BTC desde 1 BTC (con comas), y «sats» por debajo
   eq([L.satsCorto(145_948_039_280), L.satsCorto(6_554_000_000), L.satsCorto(250_000_000), L.satsCorto(2_500_000)], ['1,459 BTC', '65.5 BTC', '2.5 BTC', '2.5M sats'], 'cifras: la forma corta es en BTC desde 1 BTC');
@@ -1510,13 +1511,13 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   eq([m.cols, m.filas, m.total, m.celdas.length, m.futuras], [13, 4, 52, 41, 11], 'primer año: la manta es una pieza de 4 hileras de 13 semanas, lo tejido y lo que falta');
   ok(/^Tu manta está en su primer año: 4 hileras de 13 semanas, 41 ya tejidas \(40 con compra\) y 11 en el telar\./.test(L.textoMantaPrimer(m)), 'primer año: lo que dice la manta');
   // Los dibujos del primer año: piezas tocables con su índice, sin estilos en línea
-  const svgT = A.tronco(t.meses, { primer: t, sel: 2 }), svgM = A.mantaPrimer(m, { sel: 3 });
-  eq((svgT.match(/class="pieza h-anillo/g) ?? []).length, 10, 'primer año: una banda tocable por mes');
-  ok(svgT.includes('data-i="2"') && !svgT.includes('data-anio') && svgT.includes('h-tronco-primer') && svgT.includes('ht-falta') && /class="pieza h-anillo ht-\w+ sel" data-i="2"/.test(svgT), 'primer año: las bandas llevan su índice, la elegida y la vuelta que falta');
+  const rio=V.viajeRio(t.meses,{sel:2}), camara=V.camaraTiempo(1), svgM = A.mantaPrimer(m, { sel: 3 });
+  eq((rio.match(/class="pieza rv-embarcadero/g) ?? []).length, 5, 'primer año: cinco muelles del viaje en pantalla');
+  ok(rio.includes('data-i="2" class="pieza rv-embarcadero sel"') && rio.includes('rv-lumbre') && !rio.includes('data-anio'), 'cada muelle corresponde a su mes y el elegido enciende su farol');
   eq((svgM.match(/class="pieza celda/g) ?? []).length, 41, 'primer año: una celda tocable por semana tejida');
   ok(svgM.includes('ha-telar') && /data-i="3"/.test(svgM) && /class="pieza celda tono-\d( extra)? sel" data-i="3"/.test(svgM), 'primer año: la urdimbre del telar y la semana elegida');
-  ok(![svgT, svgM].some((s) => / style=/.test(s)), 'primer año: sin estilos en línea (CSP)');
-  ok(!A.tronco(tro).includes('ht-falta') && A.tronco(tro).includes('data-anio'), 'el tronco de siempre no cambia');
+  ok(![rio,camara,svgM].some((s) => / style=/.test(s)), 'primer año: sin estilos en línea (CSP)');
+  ok(camara.includes('rv-corte') && camara.includes('rv-aurora') && camara.includes('rv-bandera'), 'la cámara reúne el día y la noche en una ladera continua');
   // 9 · un punto por mes
   const mes = L.comprasPorMes([c(1, '2026-01-05', 30_000, false, 'compra', 30), c(2, '2026-01-20', 10_000, false, 'compra', 20), c(3, '2026-01-12', 20_000, false, 'compra', 25), c(4, '2026-02-03', 50_000, false, 'compra', 40)]);
   eq(mes.map((x) => [x.mes, x.n, x.sats, x.monto, x.fecha, x.desde, x.hasta]), [['2026-01', 3, 60_000, 75, '2026-01-12', '2026-01-05', '2026-01-20'], ['2026-02', 1, 50_000, 40, '2026-02-03', '2026-02-03', '2026-02-03']], 'un punto por mes: junta las compras de cada mes (la fecha, la de la compra del medio)');
@@ -3051,6 +3052,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
 {
   const L = await import('../app/static/lib.js');
   const A = await import('../app/static/arte-historia.js');
+  const V = await import('../app/static/arte-viajes.js');
   // Un libro realista y fijo (sin azar): ritmo regular más extras amontonadas en las «caídas», varias el mismo día, en cinco años.
   const fijo = (i) => { const s = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
   const libro = (N, anios = 5) => {
@@ -3099,10 +3101,10 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   ok(pt.every((p) => p.nExtra <= p.n && p.extra === p.nExtra > 0) && /^.+ · \d+ compras · \+[\d,]+ sats · \d+ extra$/.test(L.textoPiedra(pt.find((p) => p.nExtra))), 'torre 57: cada piedra cuenta sus extra y lo dice');
   const svgT = A.torre(pt);
   ok(/hm-veta hm-v[123]/.test(svgT) && (svgT.match(/hm-veta hm-v/g) ?? []).length === pt.filter((p) => p.nExtra).length, 'torre 57: la veta se enciende según la proporción');
-  // El tronco: un nudo por mes con extras, no uno por compra
-  const tro = L.aniosTronco(libro(5000), '2026-12-31');
-  const nudos = (A.tronco(tro).match(/class="ht-nudo" d="([^"]*)"/)?.[1].match(/M/g) ?? []).length;
-  ok(nudos <= tro.length * 12 && nudos >= 1 && L.textoTronco(tro).includes(`Hay ${nudos} nudos, uno por cada mes con compras extra (${tro.reduce((a, x) => a + x.nExtras, 0).toLocaleString('en-US')} en total).`), `tronco 57: un nudo por mes con extras (${nudos}) y el texto cuenta las ${tro.reduce((a, x) => a + x.nExtras, 0)}`);
+  // Un muelle por mes en la ventana, incluso cuando se acumulan miles de movimientos.
+  const larga=L.estratosMes(libro(5000),'2026-12-31');
+  const mesesVisibles=new Set(larga.flatMap((_,i)=>V.muelles(larga.length,i)));
+  ok(mesesVisibles.size===larga.length && larga.every((m,i)=>mesesVisibles.has(i) && m.nExtras<=m.nCompras), 'el recorrido completo permite visitar cada mes y conserva las compras extra');
   // El tope: ningún dibujo pasa de A.TOPE_NODOS con 1, 200, 1,000, 5,000 y 10,000 compras (cinco años), ni trae NaN
   const hoy = '2026-12-31';
   const casos = [['una', [c(1, '2026-06-01', 50_000, 1)]], ['iguales', Array.from({ length: 90 }, (_, k) => c(k + 1, `2026-${String(1 + (k % 12)).padStart(2, '0')}-0${1 + (k % 9)}`, 70_000))],
@@ -3111,8 +3113,8 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   for (const [nombre, items] of casos) {
     const as = L.partitura(items);
     const dib = {
-      tronco: A.tronco(L.aniosTronco(items, hoy)), constelacion: A.constelacion(L.estrellasConstelacion(items)), torre: A.torre(L.piedrasTorre(items)),
-      manta: A.manta(L.semanasManta(items, hoy)), estratos: A.estratos(L.estratosMes(items, hoy)),
+      camara: V.camaraTiempo(1), descenso:V.camaraTiempo(-1), llano:V.camaraTiempo(0), constelacion: A.constelacion(L.estrellasConstelacion(items)), torre: A.torre(L.piedrasTorre(items)),
+      manta: A.manta(L.semanasManta(items, hoy)), rio: V.viajeRio(L.estratosMes(items, hoy)),
       partitura: Math.max(...as.map((a) => nodos(A.partitura(L.figurasPartitura(a))))), semana: Math.max(...as.map((a) => { const f = L.figurasPartitura(a); return nodos(A.partitura(f, { sel: f.figuras.length - 1 })); })),
       todos: nodos(A.partitura(L.figurasTodos(as), { sel: 0 })),
     };

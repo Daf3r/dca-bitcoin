@@ -213,3 +213,24 @@ Línea abre el último acontecimiento del libro. El renglón «Hoy» permanece e
 - El dibujo se descarga al entrar en pantalla. Si la descarga falla, las medallas, los sellos, el pasaporte y la cronología siguen disponibles.
 
 `node tests/dieciseis_recuerdos.mjs` cubre compra doble, venta, aniversario, lector, carga diferida, fallo de red, teclado, arrastre, regreso del comprobante y movimiento reducido. `node tests/cuarta_galeria.mjs` comprueba accesibilidad y anchura con un historial de mil movimientos.
+
+## 368 · El viaje del río
+
+Río ocupa el lugar de Estratos. Cada farol señala un mes, incluso si ese mes solo hubo salidas o no hubo movimientos. La barca recorre el valle y el oso rema mientras se elige un muelle con el dedo, el teclado o el selector. Se ven hasta cinco meses contiguos. Las flechas y el selector dan acceso a todo el libro.
+
+- Entradas, salidas y saldo al cierre se calculan antes de dibujar. En el mes abierto, el saldo llega hasta hoy. El enlace a las compras se ofrece solo cuando las hay.
+- Dos muelles comparten una escala para comparar compras de base, compras extra, salidas o saldo en el taller.
+- Las claves internas de las siete vistas se conservan. Quien tenía guardados Estratos o Tronco abre Río o Cámara, respectivamente.
+
+## 369 · La cámara del tiempo
+
+Cámara permite elegir dos días desde la primera compra. El saldo de cada fecha incluye todos sus movimientos hasta el cierre del día, con las salidas ya normalizadas por el libro. Al comparar una fecha consigo misma la diferencia es cero. La compra inicial ya está incluida en el saldo de partida.
+
+El sendero sube, baja o permanece a la misma altura según la diferencia en sats. El deslizador descubre el amanecer o la noche sobre el mismo relieve y no modifica las fechas ni los importes. El teclado también mueve la división. Una visita a Constelación desde el Resumen conserva la comparación al volver si el libro sigue igual.
+
+### Dibujo y comprobaciones
+
+- El río y la montaña se trazan en SVG con el mismo oso de las postales. El movimiento se limita a las escenas visibles con efectos completos y respeta la preferencia de movimiento reducido. Cada marco de Historia, portada y TV tiene sus propias definiciones.
+- El módulo de ilustraciones se pide cuando hace falta. Cámara y Río comparten una única petición incluso al cambiar de escena con la descarga en curso. La vista anterior descarta el dibujo si ya no le corresponde. Los datos y los controles se pueden utilizar aunque no llegue la ilustración.
+- Con el mismo libro de prueba y compresión gzip, el HTML, el CSS y el grafo de módulos inicial pasaron de 888 365 bytes en el campamento 367 a 884 811 bytes. Hay un módulo estático más. Es una medición de tamaño y queda por medir el tiempo de carga en el teléfono.
+- `node tests/dieciseis_viajes.mjs` comprueba las fechas, el saldo, los meses sin compras, los muelles, la llegada tardía del dibujo, el arrastre, el teclado y el regreso desde Constancia. `node tests/dieciseis_album.mjs` recorre las once láminas de TV en cinco tamaños. `tests/cuarta_galeria.mjs`, `tests/septima_galeria.mjs` y `tests/octava_imprenta.mjs` cubren el lector, los talleres, los libros cortos y los de miles de movimientos.

@@ -45,7 +45,8 @@ try {
           fuera:g.scrollWidth-g.clientWidth,
           texto:g.innerHTML.match(/NaN|undefined|Infinity/)?.[0] ?? '',
           nodos:g.querySelectorAll('#dh-lienzo *').length,
-          toques:[...g.querySelectorAll('#dh-pasos button')].every(b=>b.offsetWidth>=48 && b.offsetHeight>=48),
+          toques:[...g.querySelectorAll(document.getElementById('dh-objeto').dataset.viaje==='camara'
+            ? '#dh-fechas input, #dh-cortina input' : '#dh-pasos button')].every(b=>b.offsetWidth>=48 && b.offsetHeight>=48),
         };
       });
       assert.ok(r.ancho<=1 && r.fuera<=1 && !r.texto && r.nodos<=400 && r.toques, vista+' '+width+' '+JSON.stringify(r));
@@ -57,17 +58,33 @@ try {
     for (const vista of ['tronco','constelacion','torre','manta','estratos','partitura']) {
       await vistas.locator('[data-vh="'+vista+'"]').click();
       assert.equal(await actual(), vista);
+      await p.waitForSelector('#dh-lienzo > svg');
       await contenido(vista);
-      assert.equal(await campo.inputValue(),'0');
-      const antes = await p.locator('#dh-sig').evaluate(b=>b.getBoundingClientRect().top + scrollY);
-      await campo.press('ArrowRight');
-      assert.equal(await campo.inputValue(),'1');
-      assert.equal(await campo.getAttribute('aria-valuetext'),await p.textContent('#dh-detalle'));
-      assert.ok(await p.isDisabled('#dh-ant'));
-      const despues = await p.locator('#dh-sig').evaluate(b=>b.getBoundingClientRect().top + scrollY);
-      assert.ok(Math.abs(antes-despues)<1,vista+' '+width+' '+antes+' → '+despues);
-      await contenido(vista);
-      if (vista==='partitura' || width===320) await accesible();
+      const camara=vista==='tronco',rio=vista==='estratos';
+      const valorInicial=camara?'50':rio?await campo.getAttribute('max'):'0';
+      assert.equal(await campo.inputValue(),valorInicial);
+      if (camara) {
+        assert.equal(await p.locator('#dh-cortina input').count(),1);
+        const lectura=await p.textContent('#dh-detalle');
+        await campo.press('ArrowRight');
+        assert.equal(await campo.inputValue(),'51');
+        assert.match(await campo.getAttribute('aria-valuetext'),/^51% de día, 49% de noche$/);
+        assert.equal(await p.textContent('#dh-detalle'),lectura);
+        await p.fill('#dh-hasta',await p.inputValue('#dh-desde'));
+        assert.equal(await p.innerText('#dh-diferencia strong'),'0 sats');
+        await contenido(vista);
+        await accesible();
+      } else {
+        const antes = await p.locator('#dh-sig').evaluate(b=>b.getBoundingClientRect().top + scrollY);
+        await campo.press(rio?'Home':'ArrowRight');
+        assert.equal(await campo.inputValue(),'1');
+        assert.equal(await campo.getAttribute('aria-valuetext'),await p.textContent('#dh-detalle'));
+        assert.ok(await p.isDisabled('#dh-ant'));
+        const despues = await p.locator('#dh-sig').evaluate(b=>b.getBoundingClientRect().top + scrollY);
+        assert.ok(Math.abs(antes-despues)<1,vista+' '+width+' '+antes+' → '+despues);
+        await contenido(vista);
+        if (vista==='partitura' || width===320 || rio) await accesible();
+      }
       if (width===430 || vista==='partitura') {
         assert.ok(await p.isVisible('#dh-ver'),vista+' '+await p.innerText('#dh-detalle'));
         const detalle = await p.innerText('#dh-detalle');
@@ -82,11 +99,15 @@ try {
         assert.equal(await p.evaluate(()=>document.activeElement?.id),'dh-ver');
         assert.equal(await p.innerText('#dh-detalle'),detalle);
       }
-      await campo.press('End');
-      assert.ok(await p.isDisabled('#dh-sig'));
+      if(!camara) {
+        await campo.press('End');
+        assert.ok(await p.isDisabled('#dh-sig'));
+        if(rio)await campo.press('Home');
+      }
       await p.click('#dh-limpiar');
-      assert.equal(await campo.inputValue(),'0');
-      assert.ok(await p.isHidden('#dh-ver'));
+      assert.equal(await campo.inputValue(),valorInicial);
+      if(rio||camara)assert.ok(await p.isHidden('#dh-limpiar'));
+      else assert.ok(await p.isHidden('#dh-ver'));
     }
     await p.click('#dh-anios [data-anio="todos"]');
     assert.equal(await p.evaluate(()=>document.activeElement.dataset.anio),'todos');

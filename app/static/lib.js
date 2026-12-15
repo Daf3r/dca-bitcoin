@@ -2330,17 +2330,17 @@ export function txidCruzado(txid, { compras = [], traslados = [], tipo }) {
 
 /** Los dibujos de «Tu historia», en el orden del selector, con el nombre que se les da en la portada. */
 export const DIBUJOS = [
-  { vh: 'tronco', nombre: 'El tronco' }, { vh: 'constelacion', nombre: 'La constelación' }, { vh: 'torre', nombre: 'La torre de piedras' },
-  { vh: 'manta', nombre: 'La manta de añil' }, { vh: 'estratos', nombre: 'Los estratos' }, { vh: 'partitura', nombre: 'La partitura' },
+  { vh: 'tronco', nombre: 'La cámara del tiempo' }, { vh: 'constelacion', nombre: 'La constelación' }, { vh: 'torre', nombre: 'La torre de piedras' },
+  { vh: 'manta', nombre: 'La manta de añil' }, { vh: 'estratos', nombre: 'El viaje del río' }, { vh: 'partitura', nombre: 'La partitura' },
 ];
 /**
- * Los dibujos que ya se ven bien con los datos (los mínimos son pocos y a propósito): el tronco con 3 compras en 2 meses, la
- * constelación con 12 estrellas, la torre con 3 piedras, la manta con 4 semanas tejidas con compra, los estratos con 3 capas (meses)
+ * Los dibujos que ya se ven bien con los datos (los mínimos son pocos y a propósito): la cámara con 3 compras en 2 meses, la
+ * constelación con 12 estrellas, la torre con 3 piedras, la manta con 4 semanas tejidas con compra, el río con 3 meses
  * y la partitura con 4 notas en su año.
  */
 export function dibujosListos(items, hoy = hoyISO()) {
   // 147 · Para elegir la portada bastan los umbrales de cada obra.
-  // No construir todos los estratos ni calcular cada frecuencia musical.
+  // No construir todos los cierres ni calcular cada frecuencia musical.
   const semanas = new Set();
   let n = 0, primero = '', ultimo = '', anioNotas = '', notas = 0;
   for (const c of items ?? []) {

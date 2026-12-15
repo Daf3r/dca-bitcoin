@@ -23,7 +23,7 @@ export function paleta(p,momento) {
 }
 
 // Las agujas de cada ladera se agrupan en un solo trazo, incluso en el bosque de la tele.
-export function pinar(x,y,ancho,alto,cantidad,tono,caida=0) {
+export function pinar(x,y,ancho,alto,cantidad,tono,caida=0,fondo=320) {
   const arboles=serie(cantidad,i=>{
     const h=f(alto*(.5+((23*i+7)%19)/34)),w=f(h*.23);
     const u=f(x+ancho*i/cantidad), v=f(y+caida*i/cantidad);
@@ -31,7 +31,7 @@ export function pinar(x,y,ancho,alto,cantidad,tono,caida=0) {
     const mitad=k=>perfil.map(([a,b])=>`${f(u+k*w*a)} ${f(v-h*b)}`);
     return `M${u} ${f(v-h)}L${mitad(1).join(' ')} ${mitad(-1).reverse().join(' ')}Z`;
   });
-  return `<path fill="${tono}" d="${arboles}M${x} ${y-1}l${ancho} ${caida}v320h-${ancho}Z"/>`;
+  return `<path fill="${tono}" d="${arboles}M${x} ${y-1}l${ancho} ${caida}v${fondo}h-${ancho}Z"/>`;
 }
 export function pino(x,y,k,oscuro=false) {
   return `<g transform="translate(${x} ${y}) scale(${k})">
@@ -39,6 +39,7 @@ export function pino(x,y,k,oscuro=false) {
     <path fill="${oscuro?'#142e47':'#123741'}" d="M0-128 17-83 10-86Q13-75 24-65L15-67Q20-51 31-46L21-48Q28-30 37-25L24-27 38-9 5-13 2-9-33-12-23-26-36-24Q-24-36-21-47L-30-46Q-20-55-14-70L-23-65-9-87-15-83Z"/>
     <path fill="${oscuro?'#246079':'#287061'}" d="M0-128-1-94-7-83-1-85-13-62-6-65-22-42-10-45-23-29-15-31-33-12-23-26-36-24Q-24-36-21-47L-30-46-14-70-23-65-9-87-15-83Z"/>
     <path fill="${oscuro?'#96bcd2':'#96b758'}" d="M0-126-5-98-14-85ZM-9-86-13-75-22-66ZM-14-68-19-56-29-46ZM-21-47-24-36-35-25Z"/>
+    ${oscuro?'<path fill="#d4eaff" d="M0-126-1-99 9-89 4-100 16-83 5-88 2-91-3-89-13-83-5-98ZM-10-83-7-78-17-62-9-66-22-62ZM9-77 15-66 10-68 23-64 17-70ZM-20-53-9-52-24-45-16-49-30-43ZM3-47 16-54 29-46 16-49ZM-25-34-14-38-33-24-21-28-24-25-36-23ZM7-33 16-36 34-25 22-30 13-33ZM-23-18-13-19-29-10 0-18-10-17-5-15Z"/>':''}
   </g>`;
 }
 
