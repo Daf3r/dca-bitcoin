@@ -229,6 +229,7 @@ jobs:
           node tests/quince_plaza.mjs
           node tests/quince_cielo.mjs
           node tests/quince_faroles.mjs
+          node tests/quince_llegada.mjs
           node tests/catorce_costumbres.mjs
           node tests/catorce_sin_tocar.mjs
           node tests/catorce_claro.mjs

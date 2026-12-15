@@ -3391,6 +3391,53 @@ function brasas(fx, x, y, n, alcance, retraso = 0) {
   }
 }
 
+// La cifra se coloca una vez, al llegar. Basta medir el texto en el origen
+// y buscar el hueco más cercano entre los bordes de los obstáculos. Se
+// reservan los 8 px de entrada, los 24 de subida y la tinta de la letra.
+function situarCompra(t,p) {
+  const {host,W,H,campos,ec,osos,franjaTren}=estado;
+  const origen=host.getBoundingClientRect(), texto=t.getBBox();
+  const w=texto.width,h=texto.height+34, margen=4;
+  const centroX=p.x-w/2,centroY=p.y-h/2-6;
+  const limites=[];
+  const reservar=(x,y,ancho,alto,peso=1)=>{
+    limites.push({izq:x-w-margen,der:x+ancho+margen,arriba:y-h-margen,abajo:y+alto+margen,peso});
+  };
+  const escena=host.closest('.escena')??host;
+  for(const e of escena.querySelectorAll('.saldo,.cima,#aviso-titular,#m-parada,#m-etiquetas > text,#m-etiquetas > rect,#m-yo .yo-anillo,#m-eco .eco-anillo')) {
+    const b=e.getBoundingClientRect();
+    if(b.width&&b.height)reservar(b.left-origen.left,b.top-origen.top,b.width,b.height,10);
+  }
+  // El salto de bienvenida también ocupa espacio encima de la cornisa.
+  for(const [a,b,c,d] of osos?.cajas??[]) reservar(a,b-6,c-a,d-b+6,10);
+  for(const campo of campos) {
+    const b=cajaCampamento(campo,ec);
+    reservar(b.x,b.y,b.w,b.h);
+  }
+  if(franjaTren)reservar(franjaTren.x,franjaTren.y,franjaTren.w,franjaTren.h);
+  const derecha=Math.max(margen,W-w-margen), pie=Math.max(margen,H-h-margen);
+  const xs=[Math.min(derecha,Math.max(margen,centroX)),margen,derecha];
+  const ys=[Math.min(pie,Math.max(margen,centroY)),margen,pie];
+  for(const o of limites) {
+    xs.push(o.izq,o.der);
+    ys.push(o.arriba,o.abajo);
+  }
+  let mejor=Infinity, izquierda=xs[0], arriba=ys[0];
+  for(const x of xs) {
+    if(x<margen || x>derecha)continue;
+    const columna=limites.filter(o=>x>o.izq && x<o.der);
+    for(const y of ys) {
+      if(y<margen || y>pie)continue;
+      let coste=(centroX-x)**2+(centroY-y)**2;
+      if(coste>=mejor)continue;
+      for(const o of columna)if(y>o.arriba&&y<o.abajo)coste+=o.peso*(W*W+H*H);
+      if(coste<mejor){mejor=coste;izquierda=x;arriba=y}
+    }
+  }
+  t.setAttribute('x',f1(izquierda-texto.x));
+  t.setAttribute('y',f1(arriba+26-texto.y));
+}
+
 function llegar({ nivel, etapa, delta }, p, hasta) {
   const { host, W, c, campos, enAltura, camino, esc } = estado;
   const fx = host.querySelector('#m-fx');
@@ -3406,18 +3453,10 @@ function llegar({ nivel, etapa, delta }, p, hasta) {
   if (nivel !== 'compra') { const yo = host.querySelector('#m-yo'); yo?.classList.add('festeja'); setTimeout(() => yo?.classList.remove('festeja'), 2000); }
   // (Campamento 25) Y los osos de la cumbre dan un saltito (1.8 s desde el 39b, solo transform; el CSS lo apaga con efectos «ninguno»).
   festejoCumbre(host.querySelector('#m-osos.osos'), true);
-  // «+N sats» donde no choque con las etiquetas (banderas y «Tú»): se prueban varios sitios.
+  // La cifra completa viaja en un hueco libre incluso al pasar de etapa.
   const t = nodo('text', { class: 'flota' }, fx);
   t.textContent = `+${entero(delta)} sats`;
-  const ocupadas = [...host.querySelectorAll('#m-etiquetas text')].map((e) => e.getBBox());
-  // La cifra entra 8 px más abajo y sube 24 px mientras se apaga: se reserva todo su recorrido.
-  const choca = (b) => b.x < 4 || b.x + b.width > W - 4 || b.y - 26 < 4
-    || ocupadas.some((o) => b.x < o.x + o.width + 4 && b.x + b.width + 4 > o.x && b.y - 26 < o.y + o.height + 2 && b.y + b.height + 10 > o.y);
-  const sitios = [[18, 22, 'start'], [-18, 22, 'end'], [0, -40, 'middle'], [18, -10, 'start'], [-18, -10, 'end'], [0, -64, 'middle'], [0, 42, 'middle']];
-  for (const [dx, dy, ancla] of sitios) {
-    t.setAttribute('x', f1(p.x + dx)); t.setAttribute('y', f1(p.y + dy)); t.setAttribute('text-anchor', ancla);
-    if (!choca(t.getBBox())) break;
-  }
+  situarCompra(t,p);
   retirar(t, 2800);
   const siguiente = host.querySelector(`.campo[data-m="${campos.find((x) => x.m > hasta)?.m}"]`);
   if (siguiente) { siguiente.classList.add('agita'); setTimeout(() => siguiente.classList.remove('agita'), 1700); }
