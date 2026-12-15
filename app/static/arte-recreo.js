@@ -258,8 +258,8 @@ function escenaDeFamilia(g,base,t,id,pintar) {
 }
 
 export function prepararRecreo(obra,plan,ctx){
-  const base=patio(obra),g=dibujo(ctx);
-  const familia=plan.actividad==='pesca'&&base.lago?base:primerPlano(base);
+  const plaza=patio(obra),base=primerPlano(plaza),g=dibujo(ctx);
+  const familia=plan.actividad==='pesca'&&base.lago?plaza:base;
   const episodio=escenificar(plan.episodio);
   const sala=lugarTaller(plan.taller,base,obra.fijos);
   function pintarTurno(q,pintar,foco,senales){

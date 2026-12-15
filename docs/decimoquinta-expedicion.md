@@ -1,0 +1,54 @@
+# Decimoquinta expedición · Una plaza con sitio para todos
+
+20 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
+
+## 1. Sitio para caminar
+
+| N.º | Comprobación |
+| --- | --- |
+| 328 | Relevos de la escuela y regreso de las ocho posadas. Se distinguen las caras durante todo el ciclo. |
+| 329 | Vecinos de la plaza. Separar al grupo del pino, el banco y la escuela, incluidos los que se quedan quietos. |
+| 330 | Una misma calle para visitantes y vecinos. Dejar espacio a la fuente, los recados y los puestos. |
+| 331 | Familia, animales y oficios. Cuidar la primera fila, los sombreros, la orilla y las ráfagas. |
+| 332 | Volver a observar el pueblo en distintos anchos y horarios, con y sin movimiento, también en visita. |
+
+## 2. Del saldo a la cumbre
+
+| N.º | Comprobación |
+| --- | --- |
+| 333 | Medir y reducir el trabajo al abrir Resumen. Conservar el presupuesto de Lighthouse. |
+| 334 | Comprobar el coste de dibujar con poca batería, el cambio de ritmo y la vuelta a la velocidad normal. |
+| 335 | Separar carteles, hitos, meta próxima y escalador en los tramos estrechos. |
+| 336 | Dar continuidad a la subida, al equipo de cada etapa y a la bienvenida en la cumbre. |
+| 337 | Comparar la apertura, el desplazamiento y el regreso al valle en varias pantallas. |
+
+## 3. Historias que se ven desde casa
+
+| N.º | Comprobación |
+| --- | --- |
+| 338 | Pequeños encuentros espontáneos entre vecinos que se ven directamente en el paisaje. |
+| 339 | Dar señales propias de cada oficio a los osos y hacer que respondan a sus compañeros. |
+| 340 | Desde el 1 de diciembre hasta Reyes, distinguir los preparativos, la fiesta y la despedida. |
+| 341 | Alternar escenas de días de escuela, descanso, celebraciones y lluvia. |
+| 342 | Comprobar todos los turnos, la pausa, la visita y el movimiento reducido. |
+
+## 4. Leer el libro de un vistazo
+
+| N.º | Comprobación |
+| --- | --- |
+| 343 | Resumen. Cifras, unidades, signo y privacidad en espacio reducido. |
+| 344 | Gráficos. Comprender las comparaciones, las fechas y los datos incompletos. |
+| 345 | Anotar y Movimientos. Revisar el recorrido desde la entrada hasta el comprobante y la edición. |
+| 346 | Historia. Revisar la lectura, los controles y los casos de libros cortos y largos. |
+| 347 | Recorrer la app con datos de prueba, revisar los cambios y registrar resultados y límites. |
+
+## Bitácora de pruebas
+
+- **328.** En 320 px el libro y el regalo coincidían al segundo 5,3. El tercer vecino cruza mientras se relevan los otros dos. En la posada, la distancia que queda hasta la puerta determina el orden de llegada. `node tests/quince_calles.mjs` recorre los 62 segundos de cada turno en pasos de una décima, con margen propio para el abrazo. También comprueba que todos aparezcan.
+- **329.** Los seis lugares del corro aprovechan también el extremo del kiosco. Se deja sitio para las manitas alzadas y para la pelota delante de los zapatos. Al comprobar la lona y los demás objetos se cuenta la altura y el avance del bote.
+- **330.** La acera, los adoquines centrales y el borde de la calle se reparten entre vecinos, recados y el gato. El agua queda detrás de la fila próxima. En 320 px se comprobó por separado el sitio de la torre, el aula y el horno. El ensayo superpone el reparto de cada turno a los paseantes e incluye la salida de clases, la venta de pan y la posada.
+- **331.** La familia, los oficios, las historias y las ráfagas comparten el mismo primer plano, también al limitar el movimiento. `node tests/quince_planos.mjs` comprueba la altura de las mesas y el sitio que ocupan manos, pies y cabezas. Las casas priorizan la luz de la ventana libre. El cauce pasa por el costado de la pareja de pescadores.
+- **332.** `node tests/quince_plaza.mjs` abre Resumen en Chromium a 320, 430, 1360 y 1440 px. Revisa la salida de agua, el lienzo único, el orden de las capas y las fachadas. Revisión visual complementaria en seis tamaños, incluido el móvil horizontal, con la escuela, el horno y la posada en marcha. Las pruebas de visita y postura quieta se ejecutan por separado.
+- **Revisión de 332.** La fila de las pupusas del viernes y el brindis caben entre los árboles al mover el grupo completo. El grabado tiene una segunda ubicación en pantallas bajas. Si el eco de hace un año y el escalador están muy cerca, el eco se aparta y deja una línea hasta su huella en la altitud original. Se comprobaron los gestos de medianoche después del estiramiento o del saludo. El álbum de prueba conserva las compras ficticias durante el refresco periódico.
+- **Nochebuena y cumbre.** Comprobados los siete cambios entre noviembre, diciembre y Año Nuevo. La pareja de la misa se aparta junta del árbol. En la escena anual de 320 × 568 caben tres osos sobre la cornisa. Se revisan las tres caras por separado, el pie de cada figura, la distancia al sendero, los rótulos y la zona de toque.
+- **Cambios de escala.** En 320 × 568 la calle más ancha dejaba a la familia sin cornisa al pasar de millón a millón. Cuando el rótulo del refugio ocupa su asiento, la repisa se prolonga hacia fuera. El control del macizo recorre 26 saldos por ancho, incluidos los dos lados de cada salto de escala. El libro de mil movimientos recupera un vigía. La prueba de la compra simulada conserva también el alta nueva al refrescar la lista.

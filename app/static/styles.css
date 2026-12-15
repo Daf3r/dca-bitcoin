@@ -288,11 +288,15 @@ html[data-efectos="todos"] .marca-ico path { stroke-dasharray: 1; animation: ico
 /* Tu eco: un «Tú» fantasma (las mismas capas que «Tú», en el color de la nieve, translúcidas y con el anillo punteado). */
 .montana { --eco: color-mix(in oklab, var(--nieve) 78%, #ffd9a0); }
 .eco-halo { fill: var(--eco); opacity: 0.12; }
-.eco-anillo { fill: none; } /* (31) la caja del eco (el osito de hace un año): no se ve */
+.eco-anillo {
+  fill: var(--monte-sombra); fill-opacity: 0.62; stroke: var(--eco); stroke-opacity: 0.8;
+  stroke-dasharray: 1 3; stroke-linecap: round;
+}
 .eco-sombra { fill: var(--monte-sombra); opacity: 0.4; }
 .eco-punto { fill: var(--eco); opacity: 0.55; }
+.eco-hilo { fill: none; stroke: var(--eco); stroke-width: 1.4; stroke-dasharray: 2 3; stroke-linecap: round; }
 .eco-txt { fill: var(--eco); font: italic 600 12px var(--serif); opacity: 0.92; paint-order: stroke; stroke: var(--monte-sombra); stroke-width: 3px; stroke-linejoin: round; }
-@keyframes eco-respira { 50% { opacity: 0.55; } }
+@keyframes eco-respira { 50% { opacity: 0.78; } }
 html[data-efectos="todos"] .eco-fantasma { animation: eco-respira calc(var(--t-ambiente) * 0.5) var(--t-suave) infinite; }
 .eco-estela { fill: none; stroke: var(--eco); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.2; }
 .pag-login .eco, .pag-login .eco-txt { display: none; }
@@ -5524,7 +5528,7 @@ html:not([data-efectos="ninguno"]) #m-yo.anda.sola .oso-tu { animation-duration:
 .tu-festeja { display: none; }
 html:not([data-efectos="ninguno"]) #m-yo.festeja .tu-festeja { display: inline; }
 /* El eco de hace un año: el mismo osito, translúcido y quieto (respira con el fantasma, como siempre). */
-.eco-fantasma .tu { opacity: 0.5; }
+.eco-fantasma .tu { opacity: 0.65; }
 html[data-efectos] .eco-fantasma .oso-tu { animation: none; }
 
 /* ---------------------------------------------------------------- Campamento 32 · El teleférico del valle (pantallas anchas)
@@ -12741,13 +12745,13 @@ html[data-abrigo=lluvia] #m-yo .oso-tu .oso-capote { display:inline; fill:var(--
    resumen ni los botones que ya reciben los toques sobre las fachadas. */
 html:is([data-discreto],[data-mueve="fiesta-hito"]) .v-lamina { display:none; }
 html[data-cielo="noche"] .v-lamina { opacity:.85; }
-.montana > .v-paseantes { position:absolute; pointer-events:none; user-select:none; }
+/* La calle está delante del fundido y de las flores del primer plano. */
+.montana > .v-paseantes { position:absolute; z-index:1; pointer-events:none; user-select:none; }
 /* Los patos y los nenúfares viven en un SVG hermano de la montaña.
    Durante la pesca, solo los actores de la orilla pasan delante del
    agua. Se conserva el botón de la laguna y su respuesta al tocar. */
 .escena[data-pesca] { isolation:isolate; }
 .escena[data-pesca] > #montana { isolation:auto; }
-.montana > .v-paseantes[data-escena="familia"] { z-index:1; }
 /* La altura reservada para los botones ya se descuenta del valle.
    Un fundido más corto deja ver los zapatos y el borde de la pila. */
 @media (max-width:1099px) {

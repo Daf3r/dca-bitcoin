@@ -23,7 +23,7 @@ function azar(s) {
 }
 
 /** Composición según el tamaño: en móvil la cumbre baja para dejar el cielo al saldo. */
-function composicion(W, H, techo, pie, forma, portada) {
+function composicion(W, H, techo, pie, forma, portada, patio) {
   // techo: dónde acaba el texto del saldo; la cumbre y su etiqueta quedan por debajo.
   // En móvil y tablet el botón fijo «Anotar compra» ocupa los últimos ~90 px: el sendero empieza por encima (`pie`, 104 px).
   // Cuando la escena deja libre la franja de abajo para que se asomen las pestañas (campamento 17), el botón ya no flota sobre
@@ -43,13 +43,14 @@ function composicion(W, H, techo, pie, forma, portada) {
     // salta al centro y se lleva el kiosco y la escuela por delante.
     const u = Math.min(W / 168, 2.4);
     const normal = Math.min(42 * u + 12, (H - sy) * .43);
-    const margen = portada ? Math.max(normal, Math.min(altoAtrio(u), (H - sy) * .62)) : normal;
+    const margen = portada || patio ? Math.max(normal, Math.min(altoAtrio(u, patio), (H - sy) * .62)) : normal;
     const valle = Math.max(0, margen-pie, Math.min(H * 0.19, H - pie - sy - SUBIDA_MIN.tel));
     return { sx: W * 0.62, sy, base: [W * 0.14, H - pie - valle], vueltas: 5, ancho: 0.34, campos: 3, sol: [W * 0.86, Math.max(H * 0.47, techo + W * .12 + 6)], rs: W * 0.1, valle };
   }
   if (W < 1100) {
     const sy = Math.max(H * 0.3, techo + 70);
-    const valle = Math.max(0, Math.min((H-sy)*.4,120)-pie, Math.min(H * 0.18, H - pie - sy - SUBIDA_MIN.tab));
+    const margen = patio ? Math.min((H-sy)*.55,altoAtrio(2.5)) : Math.min((H-sy)*.4,120);
+    const valle = Math.max(0, margen-pie, Math.min(H * 0.18, H - pie - sy - SUBIDA_MIN.tab));
     return { sx: W * 0.64, sy, base: [W * 0.2, H - pie - valle], vueltas: 6, ancho: 0.27, campos: 4, sol: [W * 0.87, H * 0.3], rs: W * 0.07, valle };
   }
   // Escritorio: el pico se dimensiona por la altura y se compone en un marco centrado de hasta
@@ -434,8 +435,10 @@ function pradera(cx, cy, rx, ry, H, W) {
   const lado = cx > W / 2 ? 1 : -1;
   const p = (u, v) => `${f1(cx + rx * lado * u)} ${f1(cy + v * (H - cy))}`;
   const orilla = `M${p(-1.92, 1)}C${p(-1.22, 0.32)} ${p(-1.65, -0.09)} ${p(-0.64, -0.21)}Q${p(-0.24, -0.1)} ${p(0.27, -0.31)}T${p(1.56, -0.1)}L${p(2.4, 1)}Z`;
-  const agua = `M${p(0.34, 0.02)}C${p(1.65, 0.29)} ${p(-0.59, 0.38)} ${p(0.5, 0.58)}S${p(1.07, 0.86)} ${p(0.64, 1)}`;
-  const espuma = [0, 0.06, 0.15].map((v) => `M${p(0.64, 0.58 + v)}l${f1(rx * 0.14)} 0`).join('');
+  // La familia pesca en la playa central. El arroyo sale por el
+  // extremo del lago y se curva entre los juncos, al otro lado de la cesta.
+  const agua = `M${p(.762, .04)}C${p(1.54, .34)} ${p(.53, .42)} ${p(.84, .58)}S${p(1.29, .86)} ${p(.91, 1)}`;
+  const espuma = [[.8,.58],[.917,.64],[1.042,.73]].map(([x,y]) => `M${p(x,y)}h${f1(rx * .08 * lado)}`).join('');
   const rnd = azar(354);
   let juncos = '', flores = '';
   for (let i = 0; i < 75; i++) {
@@ -1012,7 +1015,7 @@ function prepararCalle(host,sit,lug,W,H,vecinos,lago) {
   escenarioCalle=null;
   if(!lug.pino||!lug.kiosko)return;
   const calle={
-    W,H,lago,yg:sit.yg,viento:vientoEnPlaza,pasaTren:()=>pasoDelTren(host),presentes:()=>vecinos.lista,u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
+    W,H,lago,yg:sit.yg,fondo:sit.fondoCalle,viento:vientoEnPlaza,pasaTren:()=>pasoDelTren(host),presentes:()=>vecinos.lista,u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
     iglesia:lug.atrio[3]?.[0],kiosko:lug.kiosko,puertas:(lug.umbrales??[]).map(c=>c.puerta[0]),
     umbrales:lug.umbrales??[],fuente:lug.fuente,escuela:lug.escuela?.lado,portal:lug.nacimiento,
     limites:lug.borde,pino:(lug.pino.x1-lug.pino.x0)/18.8,
@@ -1282,7 +1285,8 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   const escalaTexto = Number.parseFloat(estilos.getPropertyValue('--rotulo-k')) || 1;
   const textosCielo = cajasDeTexto(host); // (46) antes de escribir nada en la página
   const forma = formaValle(W, H, !!portada);
-  const c = composicion(W, H, techo, pie, forma, !!portada);
+  const patio = (tocable || ambiente) && !pelicula && host.id === 'montana';
+  const c = composicion(W, H, techo, pie, forma, !!portada, patio);
   const esc = escalaMontana(sats, c.campos);
   const rnd = azar(42);
   // Degradados de la escena (dirección «Hora dorada»): el cielo es continuo (sin franjas), la luz del astro se difumina y cada
@@ -1495,7 +1499,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // teleférico siguen a su escala de siempre (`pb.u0`).
   yield;
   const pb = sitiosPueblo({ W, H, forma: valle.forma, by, bx, pts, lago: lg, techo, sol: solV, alza: veloFino, escala: escalaPueblo,
-    patio: (tocable || ambiente) && !pelicula && host.id === 'montana' });
+    patio });
   if (pb.plaza) { const pzx = (pb.plaza.xr ?? pb.plaza.x) + 12 * pb.u; valle.camino = { ...valle.camino, ini: [pzx, pb.yg + 1.5 * pb.u], ctrl: [(pzx + bx) / 2, Math.max(by, pb.yg - 4 * pb.u)], ancho: [5 * pb.u, 3 * pb.u] }; }
   // (Pulido del paisaje bajo) En escritorio y acostado la calle del pueblo ya lleva a la salida: el camino real pasaba por debajo de ella
   // y su cerca asomaba entre las casas. Ahí no se pone (sus cajas siguen apartando los árboles de honor y el papel picado).
@@ -1572,7 +1576,9 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   const bordeHonor = c.valle > 30 ? borde : null;
   const evitarHonor = bordeHonor ? cajasValle : [...cajasValle, pb.caja, [lg.cx - lg.rx, lg.cy - lg.ry * 4, lg.cx + lg.rx, lg.cy + lg.ry]];
   const honor = arbolesHonor(W, H, bx, compras, plantar, pts, c.sol[0], evitarHonor, bordeHonor);
-  { const alto = veloFino || vertical && H - pb.yg < H*.056 ? Math.max(7, Math.min(H*.02,(H-pb.yg)*.36)) : H * 0.035; s += `<rect class="suelo" x="0" y="${f1(H - alto)}" width="${W}" height="${f1(alto + 1)}" fill="url(#m-suelo)"/>`; }
+  const fundido = veloFino || vertical && H - pb.yg < H*.056 ? Math.max(7, Math.min(H*.02,(H-pb.yg)*.36)) : H * .035;
+  const altoSuelo = patio ? Math.min(fundido,H-pb.yg-pb.fondoCalle+1.6*pb.u) : fundido;
+  s += `<rect class="suelo" x="0" y="${f1(H - altoSuelo)}" width="${W}" height="${f1(altoSuelo + 1)}" fill="url(#m-suelo)"/>`;
   s += lindero({ W, H, huecos: huecosPP, calle:lugV.fuente?[pb.xFin,pb.yg+pb.fondoCalle]:null, k: Math.max(1, pb.u0 * .62), forma: valle.forma });
   s += honor.svg; // por delante del suelo que funde el pie de la escena: sus troncos se ven
   // De temporada (el CSS los muestra solo cuando toca): papel picado en las fiestas y cohetes la noche de fin de año.
@@ -1712,7 +1718,21 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   const memoriaL = sats <= 0 && memoria > 0 ? enAltura(altitud(memoria, esc)) : 0;
   if (memoriaL > 4) plano.querySelector('#m-eco').innerHTML = `<path class="sendero-memoria" d="${camino.getAttribute('d')}" stroke-dasharray="${f1(memoriaL)} ${f1(L)}"/>`;
   // El eco deja una estela de luz por el tramo que subiste en este año (de su sitio al tuyo).
-  if (ecoP) plano.querySelector('#m-eco').innerHTML = `<path class="eco-estela" d="${camino.getAttribute('d')}" stroke-dasharray="0 ${f1(ecoTramo[0])} ${f1(ecoTramo[1])} ${f1(L)}"/><g transform="translate(${f1(ecoP.x)} ${f1(ecoP.y)})"><g class="eco-fantasma"><ellipse class="eco-halo" rx="12" ry="4.2" cy="0.5"/>${(() => { const c = cajaTu(ec); return `<rect class="eco-anillo" x="${f1(c.x)}" y="${f1(c.y)}" width="${f1(c.w)}" height="${f1(c.h)}"/>`; })()}<ellipse class="eco-punto" rx="5" ry="1.9" cy="0.5"/><g class="tu">${osoTu({ k: kTu(ec) * 0.92 })}</g></g></g>`;
+  let asientoEco;
+  if (ecoP) {
+    // La huella y la estela siempre marcan la cifra de hace un año.
+    // En una curva cerrada solo se aparta la figura, unida a la huella.
+    const llegada = camino.getPointAtLength(enAltura(altitud(sats, esc)));
+    asientoEco = sitioEco(ecoP, llegada, campos, ec, W, by);
+    const a = asientoEco, c = cajaTu(ec);
+    const enlace = a === ecoP ? '' : `<path class="eco-hilo" d="M${f1(ecoP.x)} ${f1(ecoP.y)}L${f1(a.x)} ${f1(a.y)}"/>`;
+    plano.querySelector('#m-eco').innerHTML =
+      `<path class="eco-estela" d="${camino.getAttribute('d')}" stroke-dasharray="0 ${f1(ecoTramo[0])} ${f1(ecoTramo[1])} ${f1(L)}"/>${enlace}`
+      + `<ellipse class="eco-punto" cx="${f1(ecoP.x)}" cy="${f1(ecoP.y)}" rx="5" ry="1.9"/>`
+      + `<g class="eco-fantasma" transform="translate(${f1(a.x)} ${f1(a.y)})"><ellipse class="eco-halo" rx="12" ry="4.2" cy="0.5"/>`
+      + `<rect class="eco-anillo" rx="${f1(c.w / 2)}" x="${f1(c.x)}" y="${f1(c.y)}" width="${f1(c.w)}" height="${f1(c.h)}"/>`
+      + `<g class="tu">${osoTu({ k: kTu(ec) * 0.92 })}</g></g>`;
+  }
   if (plano !== host) {
     yield;
     montar();
@@ -1721,7 +1741,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // del último yield puede intentar encenderse en la generación anterior.
   montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, quebrada: ladera.quebrada });
   instalarMoneda(host);
-  estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, primera, dibujarGuia, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
+  estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, primera, dibujarGuia, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, asiento: asientoEco, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
   estado.papel = sitioPapelV && host.querySelector('.papel-picado') ? sitioPapelV : null;
   estado.franjaTren = hayVia ? { x: 0, y: via.via - 48 * via.k, w: via.tunel + 16 * via.k, h: 56 * via.k } : null;
   estado.sendero = elementosSendero(host, L);
@@ -1810,7 +1830,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   if (tocable || pelicula || ambiente) vigilarTurno(host, infoV); // (35) los vecinos cambian de turno con la página abierta
   if (host === estado?.host || caminando?.host === host) pararCamino(); // (49) una escena nueva no hereda un vecino a medio camino
   if (infoV.conCapa) capaVecino(host, infoV, infoV.turno); // (37) el vecino que se mueve, en su capa
-  if ((tocable || ambiente) && !pelicula) prepararCalle(host,pb,lugV,W,H,infoV,lg);
+  if (patio) prepararCalle(host,pb,lugV,W,H,infoV,lg);
   if (ambiente) {
     host.querySelector('#m-etiquetas')?.replaceChildren();
     host.querySelector('#m-desc').textContent = 'Los osos en la sierra, el pueblo y el lago.';
@@ -2825,6 +2845,28 @@ function huellas(l) {
   caja.innerHTML = n ? `<path class="huellas-oso" data-n="${n}" d="${dd}"/>` : '';
 }
 
+// Un tramo largo del sendero puede volver casi al mismo punto. Contar
+// el abrigo y la mochila de los dos osos, además de los refugios.
+function sitioEco(p, yo, campos, ec, W, base) {
+  const c = cajaTu(ec), margen = 9;
+  const libres = campos.map(campo => cajaCampamento(campo, ec));
+  const cabe = ({x, y}) => {
+    if (Math.abs(x - yo.x) < c.w + margen && Math.abs(y - yo.y) < c.h + margen) return false;
+    const a = x + c.x - 2, b = y + c.y - 2, d = a + c.w + 4, e = b + c.h + 4;
+    return a > 3 && d < W - 3 && e < base + 4 &&
+      !libres.some(t => a < t.x + t.w && d > t.x && b < t.y + t.h && e > t.y);
+  };
+  if (cabe(p)) return p;
+  const lado = p.x < yo.x ? -1 : 1;
+  for (let d = 6; d <= 54; d += 3) {
+    for (const [dx, dy] of [[lado,0],[-lado,0],[.7*lado,.7],[-.7*lado,.7],[0,1]]) {
+      const q = {x:p.x+d*dx, y:p.y+d*dy};
+      if (cabe(q)) return q;
+    }
+  }
+  return p;
+}
+
 function cajaCampamento({ m, p, cima, lado }, e) {
   return cima ? { x: p.x + 8 * e, y: p.y - 33 * e, w: 33 * e, h: 40 * e, m }
     : { x: p.x + (lado < 0 ? -38 : 3) * e, y: p.y - 38 * e, w: 35 * e, h: 42 * e, m };
@@ -2846,7 +2888,11 @@ function etiquetar(yo, sats = estado.sats) {
   // (Campamento 31) «Tú» es un osito: ocupa su caja, de la mochila al palito y de las orejas a los pies (más 2 px de aire).
   const tb = cajaTu(estado.ec || 1);
   cajas.push({ x: yo.x + tb.x - 2, y: yo.y + tb.y - 2, w: tb.w + 4, h: tb.h + 4 });
-  if (estado.eco) cajas.push({ x: estado.eco.p.x - 12, y: estado.eco.p.y - 12, w: 24, h: 24 });
+  if (estado.eco) {
+    const { p, asiento } = estado.eco;
+    cajas.push({ x: asiento.x + tb.x - 1, y: asiento.y + tb.y - 1, w: tb.w + 2, h: tb.h + 2 });
+    if (p !== asiento) cajas.push({ x: p.x - 5, y: p.y - 2, w: 10, h: 4 });
+  }
   // (Campamento D) En la pantalla grande el saldo (la cifra y su unidad) también ocupa su sitio: ningún rótulo se le acerca a menos de
   // 20 px (los 8 de aire de la regla y los 12 que se corre contra el quemado: tv.js, `derivaTele`).
   if (document.documentElement.dataset.tv === '1') {
@@ -2915,12 +2961,16 @@ function etiquetar(yo, sats = estado.sats) {
     // Si la segunda terraza queda cerca de la cima, el letrero
     // debajo del refugio deja libre la cara iluminada de la montaña.
     const cerca = W < 700 && estado.H > W && p.y - estado.c.sy < 76 * e && estado.c.base[1] - estado.c.sy < 215;
-    const opciones = cima ? [otro, encima, fuera] : cerca ? [abajo, otro, fuera, encima] : [fuera, otro, encima, abajo];
+    // Si el cartel tiene que ir a la derecha de un refugio alto,
+    // dejar entre los dos un asiento en la nieve para los vigías.
+    const hueco = cerca && lado > 0 && !cima ? Math.max(0, Math.min(28 * e, W - 6 - fuera.x - w)) : 0;
+    const lateral = hueco ? { ...fuera, x: fuera.x + hueco, tx: fuera.tx + hueco } : fuera;
+    const opciones = cima ? [otro, encima, fuera] : cerca ? [abajo, otro, lateral, fuera, encima] : [fuera, otro, encima, abajo];
     const b = opciones.find((o) => !choca(o, m));
     if (!b) continue;
     cajas.push(b);
-    if (b === fuera && !cima) { // el rótulo se apoya en la repisa de su campamento: la losa sigue, igual de gruesa, hasta él
-      const fin = (b.w + dx + DH * e) / e + 1.5, q = (pts) => `M${pts.map(([x, y]) => `${f1(p.x + x * lado * e)} ${f1(p.y + y * e)}`).join('L')}Z`;
+    if ((b === fuera || b === lateral) && !cima) { // el rótulo se apoya en la repisa de su campamento: la losa sigue, igual de gruesa, hasta él
+      const fin = (b.w + dx + DH * e + (b === lateral ? hueco : 0)) / e + 1.5, q = (pts) => `M${pts.map(([x, y]) => `${f1(p.x + x * lado * e)} ${f1(p.y + y * e)}`).join('L')}Z`;
       const [arriba, canto] = losa(q, REPISA - 9, fin);
       repisa += arriba; repisaM += canto;
     }
@@ -2928,13 +2978,19 @@ function etiquetar(yo, sats = estado.sats) {
   }
   // El rótulo del eco, pequeño y sin placa, donde quepa (si no cabe, el eco queda sin letrero: la descripción de la montaña lo dice).
   if (estado.eco) {
-    const keco = kr > 1 ? (kr * 16) / 12 : 1, q = estado.eco.p, w = 62 * keco, h = 18 * keco; // (D) en la tele, a 26 px como los demás
-    const opc = [
-      { x: q.x + 13, y: q.y - h / 2, w, h, anclaje: 'start', tx: q.x + 15 },
-      { x: q.x - 13 - w, y: q.y - h / 2, w, h, anclaje: 'end', tx: q.x - 15 },
-      { x: q.x - w / 2, y: q.y - 14 - h, w, h, anclaje: 'middle', tx: q.x },
+    const { p, asiento: q } = estado.eco;
+    const keco = kr > 1 ? (kr * 16) / 12 : 1, w = 62 * keco, h = 18 * keco;
+    // Rodear tanto la figura como su marca en la curva, también si están separadas.
+    const inicio = Math.min(p.x - 8, q.x + tb.x - 4), fin = Math.max(p.x + 8, q.x + tb.x + tb.w + 4);
+    const bajoYo = yo.y + tb.y + tb.h + 4 + h / 2;
+    const opc = [p.y, q.y + tb.y + tb.h / 2, q.y + h / 2, q.y + tb.y, ...(Math.abs(bajoYo - p.y) < h ? [bajoYo] : [])].flatMap(cy => [
+      { x: fin, y: cy - h / 2, w, h, anclaje: 'start', tx: fin + 2 * keco },
+      { x: inicio - w, y: cy - h / 2, w, h, anclaje: 'end', tx: inicio - 2 * keco },
+    ]);
+    opc.push(
+      { x: q.x - w / 2, y: q.y + tb.y - 4 - h, w, h, anclaje: 'middle', tx: q.x },
       { x: q.x - w / 2, y: q.y + 12, w, h, anclaje: 'middle', tx: q.x },
-    ];
+    );
     const b = opc.find((o) => !choca(o, 'eco'));
     if (b) { cajas.push(b); s += `<text class="eco-txt" x="${f1(b.tx)}" y="${f1(b.y + 13 * keco)}" text-anchor="${b.anclaje}">hace 1 año</text>`; }
   }

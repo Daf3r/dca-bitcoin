@@ -54,14 +54,19 @@ export function patio({calle,fijos}){
     },0);
     if(carga<peso){x=px;peso=carga;}
   }
-  return {x,iz,der,y:suelo,k,u,fuente,H,lago:calle.lago};
+  return {x,iz,der,y:suelo,k,u,fuente,H,lago:calle.lago,borde:y+(calle.fondo??15.6*u)};
 }
 
 // En el recreo la familia camina por la fila de adoquines más cercana.
 // El último escalón se queda libre. Cuando hay menos fondo (p. ej. en
 // tableta), el tamaño de la gorra lo limita la puerta de la escuela.
 export function primerPlano(base){
-  const {H,u}=base;
+  const {H,u,borde}=base;
+  // La mesa del cuento y los saltos de las ráfagas usan la misma fila.
+  // Dejamos hueco a las gorras y a la sombra del banco de trabajo.
+  if(Number.isFinite(borde)&&borde-base.y>9*u){
+    return {...base,y:borde-2.17*u,k:Math.min(base.k,1.04*u)};
+  }
   const y=Math.min(base.y+5.5*u,H-2.6*u);
   const k=Math.min(base.k,Math.max(.78*u,(y-base.y+8.45*u)/11.9));
   return {...base,y,k};

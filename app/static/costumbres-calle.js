@@ -216,8 +216,10 @@ function taller(g,{calle,programa:p,destino},juguete,tramo,t,pintar) {
   const op=paso(reloj/1.5)*paso(((f?25:12)-reloj)/2);
   const fin=Math.min(limites[1]-5*k,p.relato==='reyes'?destino[0]:calle.escuela?.[0]??destino[0]);
   const px=f?curva(x+3*k,fin-5*k,v*.56+q*.44):x+k*1.26;
-  const py=Math.min(y+k*8.93,H-1.78*k);
-  const tam=Math.min(.68,(fin-x)/(30*k));
+  // La vía de madera sigue el borde de los adoquines. La chimenea
+  // queda por debajo de las caras y los vagones pasan delante del corro.
+  const py=Math.min(y+(calle.fondo??10.23*k)-1.3*k,H-1.78*k);
+  const tam=Math.min(.57,(fin-x)/(30*k));
   if(tam<=.2)return;
   const z=tam*k;
   g.save();
@@ -281,7 +283,7 @@ function doce(g,{calle,programa},t,foco,cifra) {
 
 function sobremesa(g,obra,t) {
   const {programa:p,calle:{centro:x,yg:y,u:k}}=obra;
-  g.save();g.translate(x,y+k*8.69);g.scale(k,k);
+  g.save();g.translate(x,y+(obra.calle.fondo??10.24*k)-1.55*k);g.scale(k,k);
   const {o,l,r}=pinceles(g);
   const cena=p.relato==='cena';
   o(0,.1,8,'#28132166',.82);
@@ -304,18 +306,28 @@ function sobremesa(g,obra,t) {
   }
   g.restore();
 }
-function piscucha(g,a,t,k){
-  const {x,y,lado,luz:op}=a;
-  const u=11+Math.cos(.53*t)*3.76,v=18.15+Math.sin(.94*t)*3.29;
+// La cola se mece por encima de la fila de fondo, también cuando la
+// lleva el más pequeño. El extremo del hilo corresponde a su manita.
+export function vueloPiscucha(calle,a,t){
+  const k=calle.u*a.k;
+  const lado=a.rol===0?-1:1;
+  const aire=lado>0?calle.limites[1]-a.x:a.x-calle.limites[0];
+  const x=lado*Math.min(11+Math.cos(.53*t)*3.76,Math.max(4.4,aire/k-4));
+  const y=(calle.yg-a.y)/k-21+Math.sin(.94*t)*2.48;
+  return {x,y,k,lado};
+}
+function piscucha(g,a,t,calle){
+  const {x,y,luz:op}=a;
+  const {x:u,y:v,k,lado}=vueloPiscucha(calle,a,t);
   g.save();
   g.globalAlpha=op;g.translate(x,y);g.scale(k,k);
   const {o,l}=pinceles(g);
-  const mano=lado*2*a.k;
+  const mano=lado*2.1;
   g.strokeStyle=luz;g.lineWidth=.16;
-  g.beginPath();g.moveTo(mano,-3.3*a.k);
-  g.quadraticCurveTo(-u*.7,-4.81,-u,-v);g.stroke();
+  g.beginPath();g.moveTo(mano,-2.78);
+  g.quadraticCurveTo(u*.78,-5.39,u,v);g.stroke();
   // Cintas anudadas a la cola de una piscucha de barrilete.
-  g.translate(-u,-v);
+  g.translate(u,v);
   g.rotate(.35+.27*Math.sin(t*1.8));
   l([0,-3.74,3.49,-.8,0,4.32,-3.44,-.8],oro);
   l([0,-3.74,0,-.8,-3.44,-.8],rojo);
@@ -406,10 +418,10 @@ function desayuno(g,obra,tramo,vecinos,cesta){
   g.restore();
 }
 
-function abrirRegalo(g,{calle:{centro:x,u:k,yg:y}},tramo){
+function abrirRegalo(g,{calle:{centro:x,u:k,yg:y,fondo}},tramo){
   if(tramo>13)return;
   const f=paso((tramo-4.9)/2.25),op=paso(tramo/1.8)*paso((13-tramo)/2.4);
-  g.save();g.translate(x-k*1.62,y+k*7.12);g.scale(k,k);g.globalAlpha=op;
+  g.save();g.translate(x-k*1.62,y+(fondo??8.82*k)-1.7*k);g.scale(k,k);g.globalAlpha=op;
   const {o,l,r}=pinceles(g);
   o(0,0,3.59,'#1e192b77',.59);
   if(f>0)for(let j=-2;j<=2;j++){
@@ -425,11 +437,12 @@ function abrirRegalo(g,{calle:{centro:x,u:k,yg:y}},tramo){
   g.restore();
 }
 
-function jugar(g,p,v,t,k) {
+function jugar(g,p,v,t,calle) {
+  const k=calle.u;
   const a=v.find(o=>o.rol===0),b=v.find(o=>o.rol===1);
   if(!p.mojado){
     const guia=v.find(o=>o.tipo==='cometa');
-    if(guia)piscucha(g,guia,t,k*guia.k);
+    if(guia)piscucha(g,guia,t,calle);
   }
   if(!a||!b)return;
   const s=(t%4.6)/4.6;
@@ -495,7 +508,7 @@ export function relatoEnCalle(obra,escala) {
       taller(g,obra,juguete,reloj,t,pintar);
     }
     if(p.relato==='cena'||p.relato==='tamales'&&p.motivo==='tamales')sobremesa(g,obra,t);
-    jugar(g,p,vecinos,t,calle.u);
+    jugar(g,p,vecinos,t,calle);
     if(!p.navidad)golondrinas(g,obra,t);
   }
   return {fondo,frente,liberar(){adorno?.soltar();juguete?.soltar();cesta?.soltar();}};
