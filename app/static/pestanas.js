@@ -45,8 +45,8 @@ function colocarAnotar() {
 /**
  * (Campamento 69, pase de rareza R4) En escritorio estrecho (1100–1599 px) y por pestañas, «Pulso de la red» baja a la columna de la
  * derecha: antes era una tarjeta larga en la columna ancha junto a media página vacía. Se muda el nodo (como «Anotar»): su sitio de
- * siempre lo guarda una marca. Desde 1600 px y en «todo junto», donde siempre. (Campamento 71: ahí va solo; «Año por año», que
- * iba encima, pasa a la columna de los gráficos: ver `colocarTarjetas`.)
+ * siempre lo guarda una marca. Desde 1600 px y en «todo junto», donde siempre. Cuando aparece en la columna lateral,
+ * abre la columna por encima del Mercado. «Año por año» pasa a la columna de los gráficos (ver colocarTarjetas).
  */
 const MEDIA_RED = window.matchMedia('(min-width: 1100px) and (max-width: 1599px)');
 let marcaRed = null;
@@ -60,7 +60,9 @@ function colocarRed() {
   if (alLado) {
     marcaRed ??= document.createComment('red');
     red.before(marcaRed);
-    lateral.append(red, vacia);
+    const puesto = lateral.querySelector('#mercado-valle');
+    if (puesto) puesto.before(red, vacia);
+    else lateral.append(red, vacia);
   } else if (marcaRed?.parentNode) marcaRed.after(red, vacia);
   document.documentElement.toggleAttribute('data-red-lado', alLado);
   if (restaurar && document.activeElement !== foco) foco.focus();
@@ -92,7 +94,7 @@ function mudar(el, si, poner) {
     el.before(marcas.get(el));
     poner(el);
   } else { const m = marcas.get(el); m.after(el); m.remove(); }
-  if (restaurar && document.activeElement !== foco) foco.focus({preventScroll:el.id !== 'rep-anios'});
+  if (restaurar && document.activeElement !== foco) foco.focus({preventScroll:el.id !== 'rep-anios' && el.id !== 'mercado-valle'});
 }
 // 184 · En Resumen, cuando faltan las tarjetas de ganancia y distribución,
 // el último tramo de la columna derecha queda libre junto al Diario.
@@ -110,6 +112,10 @@ function colocarTarjetas() {
   document.documentElement.toggleAttribute('data-const-lado', constLado);
   colocarMedallas();
   const red = $('red'), conNodo = Boolean(red && !red.hidden);
+  // 372 · En escritorio el puesto aprovecha el espacio libre bajo el nodo
+  // o los años. Las dos columnas conservan sus cabeceras y el mismo
+  // selector mantiene el mes, el presupuesto y el foco al girar la pantalla.
+  mudar($('mercado-valle'), porPestanas && MEDIA_ESCRITORIO.matches, el => document.querySelector('.col-lateral').append(el));
   mudar($('rep-anios'), porPestanas && !MEDIA_ANCHA.matches && (conNodo || !MEDIA_ESCRITORIO.matches), (el) => $('reportes').after(el));
 }
 if ($('red')) new MutationObserver(colocarTarjetas).observe($('red'), { attributes: true, attributeFilter: ['hidden'] });

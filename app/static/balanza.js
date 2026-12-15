@@ -128,6 +128,27 @@ function instalar() {
   }).observe(caja);
 }
 
+// El histórico puede aparecer encima del puesto y el nodo puede cambiar
+// de columna los años. Conservar la lectura sin desplazar a quien está
+// usando la otra columna, la barra de navegación o un diálogo.
+export function anclarPuesto() {
+  const puesto=document.getElementById('mercado-valle');
+  if(!puesto || puesto.hidden || document.hidden || window.scrollY<=0 || document.querySelector('dialog[open]'))return;
+  const foco=document.activeElement;
+  const activo=puesto.contains(foco);
+  if(!activo && foco?.closest('#principal'))return;
+  const antes=puesto.getBoundingClientRect();
+  if(!antes.height || antes.bottom<=0 || antes.top>=innerHeight ||
+     (!activo && (antes.top>=innerHeight/2 || antes.bottom<=innerHeight/2)))return;
+  return ()=>{
+    if(puesto.hidden || document.activeElement!==foco)return;
+    const despues=puesto.getBoundingClientRect();
+    if(!despues.height)return;
+    const salto=Math.round(despues.top)-Math.round(antes.top);
+    if(salto)window.scrollBy({top:salto,behavior:'instant'});
+  };
+}
+
 export function actualizarBalanza(anios,usuario,papel) {
   const seccion=document.getElementById('mercado-valle');
   const nueva=cuenta!==usuario||rol!==papel;

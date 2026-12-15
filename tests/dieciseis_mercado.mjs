@@ -64,6 +64,8 @@ try {
     const reten=Promise.withResolvers();
     // Cargar el gráfico real después de cambiar el presupuesto. La
     // comparación conserva ambos campos al recibir o perder los cierres.
+    const nodo=Promise.withResolvers();
+    if(width===1280)await p.route('**/api/red',async r=>{await nodo.promise;await r.continue();});
     const cierres=Promise.withResolvers();
     await p.route(/\/api\/historico\?/,async r=>{
       await cierres.promise;
@@ -121,6 +123,26 @@ try {
       assert.equal(await primera.inputValue(),'2026-12');
       assert.equal(await segunda.inputValue(),'2026-11');
       assert.equal(await p.innerText('#mv-usd'),'$100');
+      if(width===1280){
+        // Mientras responde el nodo, los años y el puesto comparten columna.
+        assert.equal(await p.locator('.col-lateral > #rep-anios ~ #mercado-valle').count(),1);
+        nodo.resolve();
+        await p.waitForSelector('.col-principal > #rep-anios');
+        await p.evaluate(()=>new Promise(fin=>requestAnimationFrame(()=>requestAnimationFrame(()=>fin()))));
+        const conNodo=await posicion();
+        assert.ok(conNodo.activo && Math.abs(despues.y-conNodo.y)<=1,JSON.stringify({despues,conNodo}));
+        for(const ancho of [1600,1440,1099,1100,1280]){
+          await p.setViewportSize({width:ancho,height:940});
+          const anterior=ancho<1100?'spd':ancho<1600?'red':'rep-anios';
+          const columna=ancho<1100?'principal':'lateral';
+          await p.waitForSelector('.col-'+columna+' > #'+anterior+' ~ #mercado-valle');
+          assert.ok(await boton.evaluate(e=>document.activeElement===e));
+          assert.equal(await primera.inputValue(),'2026-12');
+          assert.equal(await segunda.inputValue(),'2026-11');
+          assert.equal(await p.innerText('#mv-usd'),'$100');
+          await sinRecorte();
+        }
+      }
       await primera.selectOption('2025-12');
       await p.click('#mv-menos');
       assert.equal(await p.innerText('#mv-sats-a'),'80,000 sats');
@@ -178,6 +200,7 @@ try {
       assert.equal(await svg.evaluate(e=>e.getAnimations({subtree:true}).length),0);
       console.log('372 · Carga diferida, inversión, presupuesto, cuenta, mes único y salida',width);
     } finally {
+      nodo.resolve();
       cierres.resolve();
       reten.resolve();
       await cerrar();

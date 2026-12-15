@@ -10,6 +10,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-postales',
+    items: [
+      'Línea abre las postales del valle.',
+      'Río recorre los meses y Cámara compara el saldo de dos días.',
+      'Constelación une las compras de cada mes. Manta marca rachas y pausas.',
+      'En Gráficos, compara dos meses con el mismo presupuesto.',
+    ],
+  },
+  {
     id: '2026-12-pueblo',
     items: [
       'Los osos ya animan la plaza.',
