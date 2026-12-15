@@ -123,3 +123,10 @@ for (const turno of ['nb-cena','f31-cena']) {
   assert.ok(cajaVecino(brinda).x0>cajaVecino(mesa).x1,'el brazo queda al lado de la mesa');
   assert.ok(cajaVecino(brinda).x1<382,'el brindis no se pierde detrás del árbol');
 }
+
+// Al salir de misa, el adulto y el pequeño caminan juntos incluso
+// cuando la copa del árbol ocupa la esquina de su calle.
+const misa=reparto(puesto,'nb-misa',{dia:'2026-12-24',hora:21,disfraz:true});
+const chico=misa.find(v=>v.t==='osezno'), mayor=misa.find(v=>v.t==='vecino');
+assert.ok(mayor&&chico?.disfraz,'el vecino acompaña al osezno de la misa');
+assert.ok(cajaVecino(chico).x1<cajaVecino(mayor).x0&&cajaVecino(mayor).x1<382,'ambos se ven antes del árbol');
