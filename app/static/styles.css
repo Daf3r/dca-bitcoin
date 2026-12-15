@@ -5994,7 +5994,9 @@ html[data-tv] #montana .etapa-tick { transition: none; }
 html[data-tv][data-mueve="luciernagas"] #montana :is(.v-espigas, .lago-luz, .abanico-sol) { animation: none !important; }
 html[data-tv][data-cohetes] #montana :is(.chispa:nth-child(even), .chispa:first-child, .lu, .lago-onda) { animation: none !important; }
 html[data-tv] :is(.lu:not(.lu-1, .lu-2), .farol .humo, .gota .lluvia-fina) { display: none !important; }
-html[data-tv-duerme] .montana * { animation-play-state: paused !important; }
+/* Al dormir ya se ha fundido a negro. Con «paused» todavía queda un
+   fotograma en ejecución y al despertar la montaña se vuelve a dibujar. */
+html[data-tv-duerme] .montana * { animation: none !important; transition: none !important; }
 /* - La deriva contra el quemado (tv.js: `derivar`, lib.js: `derivaTele`): el saldo y la cabecera se corren hasta 12 px cada 10 minutos,
      a mitad del marco de la historia. Sin transición: el salto no se ve. Los rótulos de la montaña dejan 20 px al saldo (8 + 12). */
 html[data-tv] :is(.cima, .saldo) { translate: var(--tv-dx, 0px) var(--tv-dy, 0px); }
