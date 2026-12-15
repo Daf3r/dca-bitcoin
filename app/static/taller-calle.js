@@ -64,6 +64,7 @@ export function lugarTaller(oficio,base,fijos){
     }
     if(carga<costo){centro=u;costo=carga;}
   }
-  const primerPlano=Math.min(y+2.21*base.u,(base.H??Infinity)-2.02*base.u);
+  const primerPlano=Math.min(y+2.21*base.u,(base.H??Infinity)-2.02*base.u,
+    Number.isFinite(base.borde)?base.borde-1.56*base.u:Infinity);
   return {...base,x:centro,y:Math.max(y,primerPlano)};
 }

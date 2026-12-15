@@ -12741,13 +12741,13 @@ html[data-abrigo=lluvia] #m-yo .oso-tu .oso-capote { display:inline; fill:var(--
    resumen ni los botones que ya reciben los toques sobre las fachadas. */
 html:is([data-discreto],[data-mueve="fiesta-hito"]) .v-lamina { display:none; }
 html[data-cielo="noche"] .v-lamina { opacity:.85; }
-.montana > .v-paseantes { position:absolute; pointer-events:none; user-select:none; }
+/* La calle está delante del fundido y de las flores del primer plano. */
+.montana > .v-paseantes { position:absolute; z-index:1; pointer-events:none; user-select:none; }
 /* Los patos y los nenúfares viven en un SVG hermano de la montaña.
    Durante la pesca, solo los actores de la orilla pasan delante del
    agua. Se conserva el botón de la laguna y su respuesta al tocar. */
 .escena[data-pesca] { isolation:isolate; }
 .escena[data-pesca] > #montana { isolation:auto; }
-.montana > .v-paseantes[data-escena="familia"] { z-index:1; }
 /* La altura reservada para los botones ya se descuenta del valle.
    Un fundido más corto deja ver los zapatos y el borde de la pila. */
 @media (max-width:1099px) {

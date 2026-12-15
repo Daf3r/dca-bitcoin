@@ -135,8 +135,14 @@ export function coreografia(calle,programa) {
         [48+pasos*3.2,puertaA,-1],[62,puertaA,1]);
     }
   }
-  if(!grupo&&!duerme&&!programa.mojado)actores.push({tipo:'gato',rol:4,k:.81,guion:[
-    [0,callejon,-1],[8,callejon,-1],[15,atrio,-1],[19,atrio,1],[28,banco,1],[34,banco,-1,'espera'],[41,atrio,-1],[52,atrio,1],[60,callejon,1],[62,callejon,-1],
+  const sombra=sitio((calle.fuente?.[0]??a)+2.3*k,3);
+  if(!grupo&&!duerme&&!programa.mojado)actores.push({tipo:'gato',rol:4,k:.81,guion:programa.navidad?[
+    // Primero observa el tren desde el atrio. Solo cruza las vías
+    // después de la última vuelta, también en la mañana de los regalos.
+    [0,sombra,1],[7,sombra,1],[15,sitio(c-17*k,2.6),1],[29,sitio(c-17*k,2.6),-1],
+    [35,sombra,-1],[39,sombra,1],[48,callejon,1],[51,callejon,-1],[61,sombra,-1],[62,sombra,1],
+  ]:[
+    [0,callejon,-1],[8,callejon,-1],[15,sombra,-1],[19,sombra,1],[28,banco,1],[34,banco,-1,'espera'],[41,sombra,-1],[52,sombra,1],[60,callejon,1],[62,callejon,-1],
   ]});
   // La tiendita ocupa el vano de una fachada, sin agrandar las casas
   // ni tapar la escuela cuando está abierta.
@@ -211,18 +217,28 @@ function resplandor(){
   }
   return halo;
 }
-function ambiente(ctx,{calle,programa:p},t) {
+// Elegir al cambiar el turno, antes de dibujar. Una ventana junto a
+// una cara pasa el relevo a la otra. Si ambas están ocupadas, baja la luz.
+export function lucesDelPortal({calle,fijos}){
+  const ocupada=([x,,k])=>fijos.some(v=>Math.abs(x-v.x)<3.74*k);
+  return calle.umbrales.map(({ventanas,puerta},i)=>{
+    const lado=i%2;
+    const ventana=ocupada(ventanas[lado])?ventanas[1-lado]:ventanas[lado];
+    return {ventana,puerta,brillo:ocupada(ventana)?.19:.83,entrada:ocupada(puerta)?.15:.62};
+  });
+}
+function ambiente(ctx,{calle,programa:p,luces},t) {
   const {centro:x,yg:y,u:k,pino}=calle;
-  for(const [i,casa] of calle.umbrales.entries()){
+  for(const [i,casa] of luces.entries()){
     const fase=(t+9.7*i)%27;
     if(fase>16)continue;
     const nivel=Math.min(1,fase/2,(16-fase)/1.8);
-    const [px,py,r]=casa.ventanas[i%2];
+    const [px,py,r]=casa.ventana;
     if(!p.claro||p.motivo==='horno'||p.mojado){
-      destello(ctx,px,py,r*4.1,nivel*.83);
+      destello(ctx,px,py,r*4.1,nivel*casa.brillo);
       if(fase>7&&fase<13){
         const [a,b]=casa.puerta;
-        destello(ctx,a,b-3*r,r*5,nivel*.62*Math.sin((fase-7)/6*Math.PI));
+        destello(ctx,a,b-3*r,r*5,nivel*casa.entrada*Math.sin((fase-7)/6*Math.PI));
       }
     }
   }
@@ -251,8 +267,8 @@ function ambiente(ctx,{calle,programa:p},t) {
 function acento(ctx,actor,k,t){
   const {tipo,lado,x,y}=actor;
   if(actor.abrazo||!actor.luz)return;
-  if(tipo==='farol')destello(ctx,x+lado*4.3*k,y-4.81*k,5.5*k,.71+.16*Math.sin(t*3.9));
-  if(tipo==='estrella')destello(ctx,x+lado*3.84*k,y-9*k,4.2*k,.7+.21*Math.sin(t*2.6));
+  if(tipo==='farol')destello(ctx,x+lado*4.3*k,y-4.81*k,3.75*k,actor.luz*(.59+.13*Math.sin(t*3.9)));
+  if(tipo==='estrella')destello(ctx,x+lado*3.84*k,y-9*k,3.17*k,actor.luz*(.61+.15*Math.sin(t*2.6)));
   if(tipo==='camara'&&actor.intercambio>.2){
     const q=cap((actor.intercambio-.2)/.6,0,1);
     destello(ctx,x+lado*2.61*k,y-3.46*k,5.12*k,Math.sin(Math.PI*q)*.88);
@@ -424,6 +440,7 @@ export function montarCalle(host,calle,previa) {
     material?.liberar();
     relato?.liberar();
     obra=coreografia(calle,p);
+    obra.luces=lucesDelPortal(obra);
     patioJuego=primerPlano(patio(obra));
     l.toggleAttribute('data-hornada',!!obra.pan);
     const escala=encuadrar(plan.actividad==='pesca');

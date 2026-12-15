@@ -73,10 +73,12 @@ export function montarCalle(host,calle){
   const boton=host.parentElement?.querySelector('#m-pueblo');
   const {u,centro,limites,fuente,yg,H}=calle;
   const izq=fuente?fuente[0]+10.1*fuente[2]:limites[0];
-  const k=Math.min(u*1.22,(limites[1]-izq)/21);
+  // El cuadro más alto es el muñeco de nieve con chistera (12,6).
+  // También en reposo se distinguen los vecinos del corredor.
+  const k=Math.min(u,(limites[1]-izq)/21);
   if(!(k>0))return ()=>{};
   const x=Math.max(izq+10*k,Math.min(limites[1]-10*k,centro+3.2*u));
-  const y=Math.min(H-4,yg+8.87*u);
+  const y=Math.min(H-4,yg+(calle.fondo??15.6*u)-1.54*u);
   const foto=document.createElementNS('http://www.w3.org/2000/svg','use');
   foto.classList.add('v-lamina');
   foto.setAttribute('aria-hidden','true');

@@ -29,7 +29,7 @@ const CASAS = [[15, 8, 9, 5.4, 1, true], [12, 7.4, 8, 5, 2, false], [16, 8.4, 9,
 const ALTO_IGLESIA = 40; // del suelo a la punta de la cruz (unidades)
 // Reserva desde la cruz hasta la última fila de adoquines. Si se
 // olvida el patio, la iglesia salta al lugar que ocupa la escuela.
-const TORRE_MIN = .72, PATIO = 20.4;
+const TORRE_MIN = .72, PATIO = 22.35;
 export const altoAtrio = (u, patio = false) => {
   const torre = ALTO_IGLESIA * TORRE_MIN * u + 8;
   return patio ? torre + PATIO * u : torre / .75;

@@ -435,8 +435,10 @@ function pradera(cx, cy, rx, ry, H, W) {
   const lado = cx > W / 2 ? 1 : -1;
   const p = (u, v) => `${f1(cx + rx * lado * u)} ${f1(cy + v * (H - cy))}`;
   const orilla = `M${p(-1.92, 1)}C${p(-1.22, 0.32)} ${p(-1.65, -0.09)} ${p(-0.64, -0.21)}Q${p(-0.24, -0.1)} ${p(0.27, -0.31)}T${p(1.56, -0.1)}L${p(2.4, 1)}Z`;
-  const agua = `M${p(0.34, 0.02)}C${p(1.65, 0.29)} ${p(-0.59, 0.38)} ${p(0.5, 0.58)}S${p(1.07, 0.86)} ${p(0.64, 1)}`;
-  const espuma = [0, 0.06, 0.15].map((v) => `M${p(0.64, 0.58 + v)}l${f1(rx * 0.14)} 0`).join('');
+  // La familia pesca en la playa central. El arroyo sale por el
+  // extremo del lago y se curva entre los juncos, al otro lado de la cesta.
+  const agua = `M${p(.762, .04)}C${p(1.54, .34)} ${p(.53, .42)} ${p(.84, .58)}S${p(1.29, .86)} ${p(.91, 1)}`;
+  const espuma = [[.8,.58],[.917,.64],[1.042,.73]].map(([x,y]) => `M${p(x,y)}h${f1(rx * .08 * lado)}`).join('');
   const rnd = azar(354);
   let juncos = '', flores = '';
   for (let i = 0; i < 75; i++) {
@@ -1574,7 +1576,9 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   const bordeHonor = c.valle > 30 ? borde : null;
   const evitarHonor = bordeHonor ? cajasValle : [...cajasValle, pb.caja, [lg.cx - lg.rx, lg.cy - lg.ry * 4, lg.cx + lg.rx, lg.cy + lg.ry]];
   const honor = arbolesHonor(W, H, bx, compras, plantar, pts, c.sol[0], evitarHonor, bordeHonor);
-  { const alto = veloFino || vertical && H - pb.yg < H*.056 ? Math.max(7, Math.min(H*.02,(H-pb.yg)*.36)) : H * 0.035; s += `<rect class="suelo" x="0" y="${f1(H - alto)}" width="${W}" height="${f1(alto + 1)}" fill="url(#m-suelo)"/>`; }
+  const fundido = veloFino || vertical && H - pb.yg < H*.056 ? Math.max(7, Math.min(H*.02,(H-pb.yg)*.36)) : H * .035;
+  const altoSuelo = patio ? Math.min(fundido,H-pb.yg-pb.fondoCalle+1.6*pb.u) : fundido;
+  s += `<rect class="suelo" x="0" y="${f1(H - altoSuelo)}" width="${W}" height="${f1(altoSuelo + 1)}" fill="url(#m-suelo)"/>`;
   s += lindero({ W, H, huecos: huecosPP, calle:lugV.fuente?[pb.xFin,pb.yg+pb.fondoCalle]:null, k: Math.max(1, pb.u0 * .62), forma: valle.forma });
   s += honor.svg; // por delante del suelo que funde el pie de la escena: sus troncos se ven
   // De temporada (el CSS los muestra solo cuando toca): papel picado en las fiestas y cohetes la noche de fin de año.
