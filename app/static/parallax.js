@@ -3,7 +3,8 @@
 // mueven a distinta velocidad; la montaña, el sendero y los campamentos no se mueven (son los datos).
 // Rendimiento: cada capa recibe su `transform` directamente (y el velo su `opacity`), sin pasar por variables CSS. Una variable
 // CSS heredada obliga a recalcular el estilo de todos los nodos de la escena (unos 400) en cada fotograma del desplazamiento,
-// y eso se nota sobre todo en iPhone. Los cambios se agrupan en un solo `requestAnimationFrame`.
+// y eso se nota sobre todo en iPhone. Cuando hay ScrollTimeline el navegador interpola el desplazamiento.
+// En los demás navegadores las escrituras se agrupan en un solo `requestAnimationFrame`.
 // (Rendimiento iPhone) Las capas `.par` son ahora `<svg>` propios, capas de la GPU (montana.js: `enCapas`; styles.css: `svg.capa`), y
 // mover una capa no repinta nada. La escala (1.05) no cambia nunca: si cambiara, la capa se volvería a rasterizar. El velo también es
 // una capa propia (`will-change: opacity`): cambiar su opacidad no repinta la escena que tapa.
@@ -12,6 +13,8 @@ import { conAmbiente } from './movimiento.js';
 
 /** Cuánto se mueve cada capa: [píxeles con el puntero, fracción del desplazamiento]. Cada una va un 5 % más grande desde el centro. */
 const CAPAS = { 'par-cielo': [5, 0.3], 'par-lejos': [9, 0.2], 'par-medio': [15, 0.1] };
+
+const trasladar = (x, y, [dx, dy]) => `translate(${(-x * dx).toFixed(2)}px, ${(y * dy).toFixed(1)}px) scale(1.05)`;
 
 export function instalarParallax() {
   const escena = document.querySelector('.escena');
@@ -32,18 +35,56 @@ export function instalarParallax() {
   // No forzar layout ni rastrear el SVG desde el evento de desplazamiento.
   let alto = 0, capas = [], ultimoY = -1, ultimoX = NaN;
   let medir = !('ResizeObserver' in window), buscar = true, desplazamiento;
+  // Las tres distancias y el fundido comparten el mismo tramo del documento.
+  // El puntero solo modifica el eje horizontal. No se toca el SVG al deslizar.
+  const raiz = document.documentElement;
+  let nativo = typeof window.ScrollTimeline === 'function' && window.Animation &&
+    'rangeEnd' in Animation.prototype && window.CSS?.supports('animation-range', '0px 800px') &&
+    !document.body.matches('.pag-ambiente,.pag-visita') && !raiz.matches('[data-sin~="nativo"],[data-sin~="capas"],[data-sin~="velo"]');
+  const animaciones = [];
+  const cancelar = () => {
+    for (const a of animaciones) a.cancel();
+    animaciones.length = 0;
+    desplazamiento = undefined;
+  };
+  const seguir = () => {
+    if (!nativo || !capas.length || raiz.hasAttribute('data-tv')) return false;
+    try {
+      const cuadros = factor => [0, alto].map(y => ({ transform: trasladar(px, y, factor) }));
+      if (!animaciones.length) {
+        const timeline = new window.ScrollTimeline({ source: document.scrollingElement, axis: 'block' });
+        const opciones = { timeline, rangeEnd: `${alto}px`, fill: 'both' };
+        for (const { nodo, factor } of capas) animaciones.push(nodo.animate(cuadros(factor), opciones));
+        animaciones.push(velo.animate([{ opacity: 0 }, { opacity: 0.7 }], opciones));
+        if (animaciones.some(a => a.timeline !== timeline)) throw new Error('ScrollTimeline sin aplicar');
+      } else if (px !== ultimoX) {
+        capas.forEach(({ factor }, i) => animaciones[i].effect.setKeyframes(cuadros(factor)));
+      }
+      return true;
+    } catch {
+      // También hay motores que aceptan la regla CSS pero no el rango de Web Animations.
+      cancelar();
+      nativo = false;
+      return false;
+    }
+  };
   const aplicar = () => {
     pendiente = false;
     if (buscar) {
-      capas = [];
+      const nuevas = [];
       for (const nodo of host.querySelectorAll('.par')) {
         const clave = Object.keys(CAPAS).find(k => nodo.classList.contains(k));
-        if (clave) capas.push({ nodo, factor: CAPAS[clave] });
+        if (clave) nuevas.push({ nodo, factor: CAPAS[clave] });
       }
       buscar = false;
-      ultimoY = -1;
+      if (nuevas.length !== capas.length || nuevas.some(({ nodo }, i) => nodo !== capas[i].nodo)) {
+        cancelar();
+        capas = nuevas;
+        ultimoY = -1;
+      }
     }
     if (!conAmbiente()) { // fuera de «todos»: sin parallax ni velo
+      cancelar();
       ultimoY = -1;
       for (const { nodo } of capas) nodo.style.removeProperty('transform');
       velo.style.removeProperty('opacity');
@@ -53,19 +94,23 @@ export function instalarParallax() {
     // una lectura síncrona del SVG antes de que llegue esa notificación.
     if(!medir && !alto)return;
     if (medir) {
+      cancelar();
       alto = escena.offsetHeight || 1;
       medir = false;
       ultimoY = -1;
     }
+    if (ultimoY < 0 || px !== ultimoX) desplazarSierra(-px * 12);
+    if (seguir()) {
+      ultimoX = px;
+      ultimoY = 0;
+      return;
+    }
     desplazamiento ??= window.scrollY;
     const y = Math.min(Math.max(desplazamiento, 0), alto);
     if (y === ultimoY && px === ultimoX) return;
-    if (px !== ultimoX || ultimoY < 0) desplazarSierra(-px * 12);
     ultimoX = px;
     ultimoY = y;
-    for (const { nodo: c, factor: [dx, dy] } of capas) {
-      c.style.transform = `translate(${(-px * dx).toFixed(2)}px, ${(y * dy).toFixed(1)}px) scale(1.05)`;
-    }
+    for (const { nodo, factor } of capas) nodo.style.transform = trasladar(px, y, factor);
     velo.style.opacity = ((y / alto) * 0.7).toFixed(3);
   };
   const pedir = () => {
@@ -74,6 +119,7 @@ export function instalarParallax() {
     requestAnimationFrame(aplicar);
   };
   window.addEventListener('scroll', () => {
+    if (animaciones.length) return;
     desplazamiento = window.scrollY;
     if (conAmbiente() && (ultimoY !== alto || desplazamiento < alto)) pedir();
   }, { passive: true });
@@ -84,14 +130,26 @@ export function instalarParallax() {
     const nuevo = e.borderBoxSize?.[0]?.blockSize;
     if (!nuevo) { redimensionar(); return; }
     medir = false;
+    if (alto === Math.round(nuevo)) return;
+    cancelar();
     alto = Math.round(nuevo);
     ultimoY = -1;
     pedir();
   }).observe(escena);
   else window.addEventListener('resize', redimensionar);
   window.addEventListener('efectos', pedir);
+  // La tele no se desplaza. Soltar las líneas de tiempo aunque el tamaño
+  // de la pantalla no haya cambiado al entrar o salir de la sala.
+  if (nativo) new MutationObserver(() => {
+    cancelar();
+    ultimoY = -1;
+    pedir();
+  }).observe(raiz, { attributes: true, attributeFilter: ['data-tv'] });
   // La escena se redibuja (otro ancho o alto): las capas nuevas reciben su transform sin esperar al siguiente desplazamiento.
   new MutationObserver(() => {
+    // El lienzo de los paseantes y el tren llegan como hermanos de las
+    // sierras. Un cambio de esos nodos deja intactas las tres referencias.
+    if (capas.length === 3 && capas.every(c => host.contains(c.nodo))) return;
     buscar = true;
     if (typeof ResizeObserver === 'undefined') medir = true;
     pedir();

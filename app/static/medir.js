@@ -48,6 +48,12 @@ function datosAparato() {
 }
 function textoAparato(a) {
   const partes = [`${a.ancho} × ${a.alto} px`, `densidad ×${a.dpr}`, `efectos ${a.efectos}${a.ligero ? ' (modo ligero)' : ''}`, `tema ${a.tema}`];
+  if (a.efectos === 'todos') {
+    const velo = document.querySelector('.escena-velo');
+    const sigue = velo?.getAnimations?.().some(x => window.ScrollTimeline && x.timeline instanceof ScrollTimeline);
+    if (sigue) partes.push('desplazamiento nativo');
+    else if (velo?.style.opacity) partes.push('desplazamiento por fotograma');
+  }
   if (a.nucleos) partes.push(`${a.nucleos} núcleos`);
   if (a.memoria) partes.push(`${a.memoria} GB de memoria`);
   if (a.instalada) partes.push('app instalada');

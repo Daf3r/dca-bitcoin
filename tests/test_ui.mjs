@@ -1249,6 +1249,13 @@ try {
       const sin = await r.p.evaluate(() => ({ sin: document.documentElement.dataset.sin, capas: document.querySelectorAll('svg.capa').length, grupos: document.querySelectorAll('#montana svg g.par').length, aparato: document.getElementById('me-aparato').textContent }));
       eq([sin.sin, sin.capas, sin.grupos], ['capas pausa', 0, 3], 'medir: /medir?sin=capas,pausa apaga esas técnicas (la escena como antes)');
       ok(sin.aparato.includes('para comparar, sin: capas, pausa'), `medir: el texto del aparato lo dice (${sin.aparato})`);
+      await r.p.goto(`${srv.url}/medir?sin=nativo`);
+      await r.p.waitForSelector('#d-medir[open]', { timeout: 15000 });
+      await r.p.waitForFunction(() => document.querySelector('#montana > .par-cielo')?.style.transform);
+      ok(await r.p.evaluate(() => document.documentElement.dataset.sin === 'nativo' &&
+        !document.getAnimations().some(a => a.effect?.target?.matches('.par,.escena-velo') &&
+          window.ScrollTimeline && a.timeline instanceof ScrollTimeline)),
+      'medir: al comparar sin la línea de tiempo siguen moviéndose las capas por fotograma');
       await r.p.goto(`${srv.url}/`);
       await r.p.waitForTimeout(1500);
       eq(await r.p.evaluate(() => [document.documentElement.dataset.sin ?? null, document.querySelectorAll('#montana > svg.capa').length]), [null, 3], 'medir: fuera de /medir no se lee nunca');
