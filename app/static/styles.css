@@ -6153,7 +6153,14 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 }
 #red-cola-t b { color:var(--txt); }
 .red-cubos[data-largas] small { padding-inline:2px; font-size:min(.86rem,5.1cqi); letter-spacing:-.035em; }
-#red-muelle:has(#red-carga:empty) { --via:55px; }
+/* El tren ocupa la misma vía mientras llega el SVG y si la ilustración falla. */
+#red-carga:empty {
+  background: radial-gradient(circle at 76% 30%, #fff6c9 0 6px, transparent 6.5px), linear-gradient(var(--cg-alto),var(--cg-bajo));
+}
+#red-carga:empty::before {
+  content:""; position:absolute; inset:15% 0 0; background:#204758;
+  clip-path:polygon(0 35%,12% 12%,30% 49%,43% 23%,50% 38%,57% 27%,73% 60%,91% 24%,100% 42%,100% 100%,0 100%);
+}
 #red-cola-t span:last-child { text-align:right; }
 @container (width < 18rem) {
   .red-cubos small { font-size:.8rem; padding-inline:3px; }

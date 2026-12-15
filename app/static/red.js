@@ -15,7 +15,7 @@ import { enTV, teleDormida, teleEnSilencio } from './tv.js';
 import { enFiesta } from './fiesta.js';
 import { reproduciendo } from './pelicula.js';
 import { farolDeLaRedEncendido, fiestaVista, marcasVistas, revisarFiesta } from './celebracion.js';
-import { graficosVisible } from './pestanas.js';
+import { enPestanas, graficosVisible } from './pestanas.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const raiz = document.documentElement;
@@ -98,7 +98,17 @@ let fechasRed = '';
 /** Pinta la tarjeta, el renglón sin conexión y lo de la tele con lo que hay (`S.red`). */
 export function pintarRed() {
   const hitos = fiestasConfirmadas(S.red);
+  // En «Todo junto» el nodo puede responder cuando ya se está leyendo la
+  // lista. Corregir solo el salto que el propio navegador no haya compensado.
+  const lista = !enPestanas() && !enTV() && window.scrollY > 0 ? $('compras') : null;
+  const antes = lista && !document.activeElement?.closest('#red, #red-vacia') ? lista.getBoundingClientRect() : null;
   pintarTarjeta(hitos);
+  if (antes?.height && antes.top < innerHeight &&
+      (antes.top < innerHeight / 2 || lista.contains(document.activeElement))) {
+    // Redondear los dos bordes evita que WebKit acumule un píxel en cada reconexión.
+    const salto = Math.round(lista.getBoundingClientRect().top) - Math.round(antes.top);
+    if (salto) window.scrollBy({top:salto, behavior:'instant'});
+  }
   pintarTV();
   const clave = hitos.map(e => e.id + e.dia + e.altura).join('|');
   if (clave !== fechasRed) {
@@ -503,7 +513,7 @@ function pintarTarjeta(hitos = fiestasConfirmadas(S.red)) {
   const r = S.red, sec = $('red'), vac = $('red-vacia');
   if (!sec || !vac) return;
   const libro = vozLibro(), nodo = libro ? 'el nodo del libro' : 'tu nodo';
-  // Sin nodo, o cargando la primera vez: nada (la sección va al final de «Gráficos»: no empuja nada a la vista).
+  // Sin nodo o durante la primera consulta, dejar libre el sitio del andén.
   const enRed = sec.contains(document.activeElement);
   if (!r?.configurado || !r.bloque) {
     sec.hidden = true;

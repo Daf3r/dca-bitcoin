@@ -1,6 +1,6 @@
 # Decimoquinta expedición · Una plaza con sitio para todos
 
-27 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
+28 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
 
 ## 1. Sitio para caminar
 
@@ -48,6 +48,7 @@
 | 352 | Separar las puertas de la terraza de los tejados y las chimeneas durante todo el año. |
 | 353 | Distinguir las casas de la terraza por sus tejados, sus corredores y sus postigos, sin incorporar más letreros. |
 | 354 | Ampliar los controles táctiles de Resumen, Gráficos y Movimientos. Mantener Anotar a la vista al girar el teléfono. |
+| 355 | Conservar la posición de Movimientos al llegar los datos del nodo y la ilustración del tren. |
 
 **346 · La torre del río.** Se adelantó a petición del usuario. Las mismas piedras se reconocen en la galería, el taller y la sala. El agua, la cascada y el pescador mantienen su ritmo al elegir otra compra. En los accesos de los extremos aparecen las piedras correspondientes. Las vetas doradas identifican compras extra. La estrella de la galería señala la selección y la del taller indica dónde se alcanzó cada porcentaje. El taller permite tocar también una piedra anterior. Sin importes ni nombres en el dibujo.
 
@@ -125,6 +126,14 @@ La revisión semanal de `e04b9ec` señaló zonas de toque pequeñas en 92 de 140
 - En WebKit de Linux, al volver a «Todos los meses» en **Movimientos**, el texto del selector nativo podía extender una página de 430 a 461 px. La etiqueta «Mes» contiene ahora ese texto y conserva el foco exterior y el selector completo. `tercera_meses.mjs` comprueba la anchura al entrar, filtrar y restablecer el mes.
 - La prueba de lectura sirve los mismos movimientos ficticios al actualizar el precio y el libro a los 30 y 60 segundos. Antes, si el recorrido tardaba un minuto, el servidor de demostración podía sustituir las seis operaciones de la prueba por sus 52 compras iniciales. La prueba fuerza también una actualización en equipos rápidos.
 - `pulso_resumen.mjs`, `undecima_constancia.mjs` y `lectura_del_libro.mjs` comprueban los ocho controles. `travesia_saltos.mjs` mide la posición de Anotar desde el primer instante del cambio de tamaño. Para repetir el recorrido semanal completo, ejecutar `node tests/barrido_ui.mjs` con el entorno de pruebas.
+
+## 355 · Que el tren no mueva el libro
+
+En «Todo junto», el Pulso de la red está justo encima de Movimientos. Con el filtro «Mes» enfocado en una pantalla de 430 × 873 px, una respuesta tardía del nodo lo bajaba de 377 a 1.140 px en WebKit. Después, el dibujo de los vagones añadía otros 63 px. El foco seguía en el selector aunque ya no se veía.
+
+- La vía reserva su altura desde el principio. Si tarda la ilustración, se ven la sierra y el riel detrás de los vagones. Las tarifas se pueden consultar durante la espera.
+- Cuando la persona ya está leyendo la lista, se corrige la diferencia que queda tras el ajuste del navegador. Al desconectar y reconectar, se conserva la fila incluso sin foco. El ajuste no interviene en la vista por pestañas, el modo TV ni al abrir el saldo al principio de la página.
+- `node tests/tren_de_carga.mjs` retiene primero los datos y después el dibujo. Comprueba que la altura de la tarjeta se mantenga al llegar el arte, que el filtro reciba el toque y que la desconexión y la vuelta del nodo respeten la lectura. Usa 430 px y 320 px con letra muy grande y alto contraste.
 
 ## 347 · Del saldo a la plaza
 
