@@ -45,6 +45,7 @@ export const TERRAZA = 13.8;
  * plaza es ahora la ceiba (más alta y más ancha que el maquilishuat, que se muda a la terraza de atrás: `sit.maqui`).
  */
 export const anchoNucleo = (forma) => (forma === 'tel' || forma === 'acostado' ? 24 : 30);
+const lamparas=(x,w,k)=>[x+Math.min(3.6*k,w*.42-9*k),x+w-k];
 export const anchoKiosko = (forma) => (forma === 'tel' || forma === 'acostado' ? 10 : 13);
 /** Lo alto de la ceiba (del suelo de la calle a lo más alto de su copa) y del kiosko (hasta la punta de su remate), en unidades de la plaza. */
 export const ALTO_CEIBA = 26, ALTO_KIOSKO = 18.2;
@@ -293,14 +294,15 @@ export function lugaresPueblo(sit) {
       // (36) Frente al nacimiento de Navidad, del lado contrario al astro y con aire (no lo tapan).
       lug.nacimiento = [cx + w * .62, yg + .4*k, .9*k];
       lug.portal.push([cx + w * 0.62 - sol * 14 * k, yg + 2.4 * k, k]);
-      lug.poste.push([xr + 3.6 * k, yg - 5.1 * k, k], [xr + w - 1 * k, yg - 5.1 * k, k]);
+      const postes=lamparas(xr,w,k);
+      for(const x of postes)lug.poste.push([x,yg-5.1*k,k]);
       // (Pulido) Lo que ya ocupa la plaza y nadie pisa: el perro echado y las gallinas (ver `pueblo`). Delante de la cruz de mayo sí
       // se para la gente (así se diseñó en el campamento 34).
       const xp = q.x - 1.8 * k, kd = K_PERRO * k, xg = cx + w * 0.36;
       // (Campamento 40, idea 145) El sitio de siempre del perro (cuando el turno lo lleva a otro lado y ahí no cabe, vuelve a este) y,
       // para la fresca (139), junto al pie de cada farol de la plaza.
       lug.perro.push([xp, yg + 1.6 * k, k]);
-      lug.farol.push([xr + 3.6 * k, yg + 1.2 * k, k], [xr + w - 1 * k, yg + 1.2 * k, k]);
+      for(const x of postes)lug.farol.push([x,yg+1.2*k,k]);
       lug.ocupado.push({ x0: xp - 1.0 * kd, x1: xp + 5.9 * kd, y0: yg + 1.6 * k - 3.6 * kd, y1: yg + 1.6 * k + 0.3 * k }, { x0: xg - 0.6 * k, x1: xg + 5.2 * k, y0: yg - 1.6 * k, y1: yg + 1.6 * k });
     } else if (q.tipo === 'casa') {
       const [w, , d, , , corredor] = CASAS[q.i % CASAS.length], ox = sol > 0 ? q.x : q.x + (w + d * 0.62) * k;
@@ -698,7 +700,7 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
     const k = u * q.s, w = anchoNucleo(sit.forma) * k, x0 = q.x, x = q.xr ?? q.x;
     add('plaza', `M${f1(x0 - 4 * k)} ${f1(yg + 1.6 * k)}L${f1(x + w + 4 * k)} ${f1(yg + 1.6 * k)}L${f1(x + w - 1 * k)} ${f1(yg - 3.2 * k)}L${f1(x0 + 2 * k)} ${f1(yg - 3.2 * k)}Z`);
     add('plaza-borde', `M${f1(x0 + 2 * k)} ${f1(yg - 3.2 * k)}L${f1(x + w - 1 * k)} ${f1(yg - 3.2 * k)}`);
-    for (const fx of [x + Math.min(3.6*k, w*.42 - 9*k), x + w - 1*k]) faroles.push([fx, yg - 0.6 * k, k]);
+    for (const fx of lamparas(x,w,k)) faroles.push([fx, yg - 0.6 * k, k]);
     return { x0, cx: x + w * 0.42, w, k, alto: Math.min(1, (q.alto ?? 40) / 36), geo: geoKiosko(sit, q) };
   };
   // ---- dibujar, de atrás adelante

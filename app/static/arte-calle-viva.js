@@ -66,7 +66,7 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
   const tela=familia?.[2]??(lino?'#2565ad':docente?'#058575':alba?'#db3931':q.navidad?['#d8323d','#11805e','#ca5d2c','#3968af'][rol]:chaquetas[rol]);
   const ribete=lino?'#77e5fa':docente?'#fc6b32':rol%2?oro:'#85ede0';
   const sombra=familia?.[1]??'#b96c55',perfil='#532e3b',marfil=familia?.[0]??'#fffbeb',harina=alba||tipo==='pan',oficio=harina||tipo==='plato';
-  const saluda=accion==='saluda'||accion==='gracias',regalo=tipo==='regalo'||tipo==='juguete';
+  const saluda=accion==='saluda'||accion==='gracias'||accion==='canta'||accion==='prueba',regalo=tipo==='regalo'||tipo==='juguete';
   const forma=(d,c)=>curva(ctx,d,c);
   // Patas cortas, un pie apoyado y el otro en el aire. Cada zapato
   // cambia de inclinación al despegar y al volver al suelo.
@@ -218,6 +218,28 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
     }
     return;
   }
+  if(accion==='palmas'||accion==='prueba'){
+    // Manos a la altura del pecho. El farol queda en el suelo durante
+    // la canción. Las cuatro poses comparten la caché del caminante.
+    const palmas=accion==='palmas', ritmo=.5+.5*Math.cos(fase);
+    const centro=.46, manos=palmas?1.48-.91*ritmo:.93;
+    const y=palmas?-3.14-.23*ritmo:-2.37-1.23*ritmo;
+    if(tipo==='farol'){
+      l([-3.23,-1.3,-2.69,-2.43,-2.11,-1.3],tinta,.29);
+      r(-3.55,-1.62,1.74,1.63,'#c14027');r(-3.31,-1.43,1.27,1.19,'#ffed8f');
+    }
+    if(!palmas){
+      o(centro,y,1.12,'#b45a25',.8);
+      o(centro,y-.13,1,'#ffc662',.63);
+      l([.14,y-.48,.41,y-.21,.78,y-.56],marfil,.21);
+    }
+    for(const i of [-1,1]){
+      const x=centro+i*manos;
+      l([i*1.4,-3.36,i*1.63,-2.23,x,y],tela,1.23);
+      o(x,y,.66,piel);o(x,y-.06,.56,marfil);
+    }
+    return;
+  }
   if(accion==='ofrece'||accion==='gracias'){
     // El codo sostiene el lado de atrás. La pata libre se extiende
     // y, al agradecer, vuelve al pecho sin invadir la otra cara.
@@ -231,7 +253,7 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
   }
   if(carga&&!saluda){
     l([-1.33,-3.52,-1.88,-2.16,-.18,-2.08],tela,1.13);
-  }else{
+  }else if(accion!=='canta'){
     l([-1.33,-3.52,saluda?-2.52:-2.16,-3.23,saluda?-3.33:-2.27,mano],tela,1.07);
     o(saluda?-3.33:-2.27,mano,.64,piel);
     o(saluda?-3.29:-2.23,mano-.09,.59,crema);
@@ -270,9 +292,15 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
     l([1.73,-2.8,5.21,-9.77],crema,.26);
     o(5.29,-10.59,1.74,rol?'#25cdce':'#ef4c46',1.99);o(4.58,-11.13,.43,crema);
   }else if(tipo==='libro'){
-    l([.24,-4.57,2,-4.14,3.69,-4.82,3.78,-2.48,2.08,-1.78,.16,-2.46],oro);
-    l([.2,-4.92,1.97,-4.39,2.01,-2.06,.38,-2.77],crema);
-    l([2.03,-4.46,3.84,-5.04,3.6,-2.85,2,-2.19],'#ffc276');
+    // El libro se abre por debajo de la bufanda, con una hoja suelta.
+    forma('M-.08-4.06Q.84-4.32 1.91-3.71Q2.84-4.29 4-4.12V-1.57Q2.93-1.77 1.91-1.18Q.87-1.79-.08-1.57Z','#205497');
+    forma('M.18-3.97Q1.15-4.04 1.91-3.53Q2.97-4.12 3.74-3.98V-1.89Q2.99-2.1 1.91-1.55Q1.21-2.04.18-1.91Z',marfil);
+    l([1.9,-3.54,1.9,-1.63],'#bd8454',.21);
+    l([.44,-3.12,.98,-3.08,1.37,-2.79],'#3d8c97',.22);
+    if(accion==='lee'){
+      const x=1.88+1.67*Math.cos(fase);
+      l([1.9,-3.45,x,-4.38,x,-2.44,1.9,-1.52],'#ffc56a');
+    }
   }else if(tipo==='pelota'){
     l([-.5,-3.59,1.18,-2.93,1.8,-3.32],oro,.41);
   }else if(regalo){
@@ -286,7 +314,13 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
     o(.76,-2.65,1.4,oro,1.17);o(1.99,-3.1,1.1,'#ef9a3c',.84);
     o(1.38,-2.89,.62,marfil);o(1.38,-2.89,.42,tinta);
     l([.07,-2.31,4.84,-4.52],'#fff3d9',.12);
-    o(2.96,-3.27,.44,crema);return;
+    o(2.96,-3.27,.44,crema);
+    if(accion==='canta'){
+      const y=-2.75+.75*Math.sin(fase);
+      l([-1.35,-3.45,-1.22,-2.48,.65,y],tela,1.02);
+      o(.73,y,.57,marfil);
+    }
+    return;
   }else if(tipo==='agua'){
     o(2.58,-2.95,1.6,'#52b8d8');r(2.03,-5,1.3,1.04,'#2a7882');
   }else if(tipo==='correo'){

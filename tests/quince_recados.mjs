@@ -1,7 +1,7 @@
 // Los intercambios necesitan un sitio real entre los dos osos.
 import assert from 'node:assert/strict';
 import {sitiosPueblo,lugaresPueblo} from '../app/static/arte-pueblo.js';
-import {programaCalle,coreografia,instante,encuentro} from '../app/static/calle-viva.js';
+import {programaCalle,coreografia,instante,encuentro,respuesta} from '../app/static/calle-viva.js';
 const dias=[
   ['03-02',8],['03-02',9.5],['03-02',12],['03-02',15],['03-02',17],['03-02',20],
   ['03-01',16],['09-15',12],['03-10',16,'tp-cuentos'],['03-10',15,'tp-mangos'],['03-10',16,'vi-globos'],
@@ -10,7 +10,7 @@ const dias=[
 ];
 const anchos=[['tel',320,606,514,50],['tel',430,776,611,58],['acostado',844,318,292,422],['tab',768,826,670,88],['esc',1360,768,697,412]];
 let veces=0;
-const piezas=new Set();
+const piezas=new Set(),gestos=new Set();
 for(const [forma,W,H,by,bx] of anchos)for(const patio of [true,false]){
   const s=sitiosPueblo({W,H,forma,by,bx,pts:[],techo:156,sol:1,alza:true,patio});
   const l=lugaresPueblo(s),u=l.kiosko[2];
@@ -19,6 +19,23 @@ for(const [forma,W,H,by,bx] of anchos)for(const patio of [true,false]){
     portal:l.nacimiento,limites:l.borde};
   for(const [md,hora,turno] of dias) {
     const p=programaCalle('2026-'+md,hora,'despejado',turno),obra=coreografia(calle,p);
+    for(let i=0;i<=32;i++){
+      const t=53.9+i*.1,vecinos=instante(obra,t,t);
+      const antes=structuredClone(vecinos);
+      respuesta(obra,vecinos,t);
+      if(t<=54||t>=57||p.mojado||p.motivo==='posada'||p.motivo==='ronda'||p.relato==='juegos'||obra.pan){
+        assert.deepEqual(vecinos,antes);
+      }
+      for(const [j,v] of vecinos.entries()){
+        const z=antes[j];
+        assert.ok(v.x===z.x&&v.y===z.y&&v.k===z.k&&v.luz===z.luz);
+        if(v.trato){
+          assert.ok(!v.marcha&&Number.isFinite(v.fase));
+          assert.ok(Math.abs(v.inclina??0)<.09&&(v.salto??0)<.9);
+          gestos.add(v.trato);
+        }
+      }
+    }
     for(let i=1;i<80;i++) {
       const t=7+i/20,vecinos=instante(obra,t,t);
       const objeto=encuentro(obra,vecinos);
@@ -46,6 +63,7 @@ for(const [forma,W,H,by,bx] of anchos)for(const patio of [true,false]){
   }
 }
 assert.ok(veces>14000);
+assert.deepEqual([...gestos].sort(),['canta','gracias','lee','palmas','prueba']);
 for(const id of ['flor','farol','libro','comal','barquito','tamal','regalo','estrella','escarapela','cancion','mango','corazon']){
   assert.ok(piezas.has(id),id);
 }
@@ -54,4 +72,4 @@ for(const programa of [{motivo:'ronda'},{motivo:'partido'},{motivo:'mercado',moj
   assert.equal(encuentro({calle:{u:2},programa},pareja),null);
 }
 assert.equal(encuentro({calle:{u:2},programa:{motivo:'horno'},pan:{}},pareja),null);
-console.log('338 ·',piezas.size,'encargos y',veces,'instantes con el hocico libre en ambas direcciones');
+console.log('338–339 ·',piezas.size,'encargos,',gestos.size,'gestos y',veces,'instantes con el hocico libre en ambas direcciones');

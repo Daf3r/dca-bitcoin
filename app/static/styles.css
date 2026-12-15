@@ -12896,8 +12896,10 @@ html[data-navidad] .v-pueblo .v-foco { stroke-width:.16; stroke:#ffd974; }
    también cuando todos los vecinos se pintan en una misma pasada. */
 .montana .v-vo-rasgo { fill:#402634; }
 .montana .v-vo-som { fill:color-mix(in oklab,#f29972 calc(var(--v-blanco) + 12%),var(--monte-sombra)); }
-.montana :is(.v-vo-pelo,.v-vo-pelo2) { fill:color-mix(in oklab,#fff6dd calc(var(--v-blanco) + 16%),var(--monte)); }
-html[data-cielo=noche] .montana :is(.v-vo-pelo,.v-vo-pelo2) { fill:#c8c9cd; }
+.montana .v-vo-pelo { fill:color-mix(in oklab,#ffe9c5 calc(var(--v-blanco) + 16%),var(--monte)); }
+.montana .v-vo-pelo2 { fill:color-mix(in oklab,#fff9e5 calc(var(--v-blanco) + 20%),var(--monte)); }
+html[data-cielo=noche] .montana .v-vo-pelo { fill:#dec9bb; }
+html[data-cielo=noche] .montana .v-vo-pelo2 { fill:#ffedd2; }
 html[data-cielo=noche] .montana .v-vo-som { fill:#b58280; }
 .montana .v-vecinos { --vo-verde:#119782; --vo-palma:#ffbd56; --vo-rojo:#e64138; --vo-maiz:#fc8c34; }
 html:is([data-cielo=amanecer],[data-cielo=atardecer]) :is(.v-tiendita,.v-portada) { opacity:.92; }

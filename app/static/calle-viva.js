@@ -284,7 +284,7 @@ function acento(ctx,actor,k,t){
     for(let i=0;i<2;i++){
       const q=(t*.55+i*.5)%1;
       ctx.globalAlpha=.78*Math.sin(q*Math.PI)*actor.luz;
-      const dx=1+q*1.9,dy=-3.8*q;
+      const dx=m?.52+q*.74:1+q*1.9,dy=-3.8*q;
       ctx.beginPath();
       ctx.moveTo(dx,dy);
       if(m){ctx.lineTo(dx,dy-1.6);ctx.lineTo(dx+.88,dy-1.4);ctx.moveTo(dx,dy);ctx.lineTo(dx-.45,dy);}
@@ -332,6 +332,40 @@ export function encuentro({calle,programa:p,pan},vecinos){
     b.inclina=.057*Math.sin(Math.PI*cap((t-.42)/.58,0,1))**2;
   }
   return {pieza,x,y,k:k*u,lado,op,pulso,rx:k*1.96,ry:k*1.3};
+}
+// En el regreso los dos se detienen en el mismo claro. Las poses
+// viven solo durante ese encuentro, nunca alteran la ruta de vuelta.
+export function respuesta({programa:p,pan},vecinos,t) {
+  if(t<=54||t>=57||pan||p.mojado||p.relato==='juegos'||p.turno==='ss-silencio')return;
+  const a=vecinos.find(v=>v.rol===0),b=vecinos.find(v=>v.rol===1);
+  if(!a||!b||a.marcha||b.marcha||a.tipo==='gato'||b.tipo==='gato')return;
+  const compas=(t-54)*Math.PI,peso=Math.sin(compas/3)**2;
+  const musico=a.tipo==='musica'?a:b.tipo==='musica'?b:null;
+  if(musico){
+    // A cada rasgueo le contesta una palmada, con un leve retraso.
+    const publico=musico===a?b:a;
+    musico.trato='canta';
+    musico.fase=compas*3;
+    musico.inclina=.077*peso*Math.sin(musico.fase);
+    publico.trato='palmas';
+    publico.fase=musico.fase-.94;
+    publico.salto=.37*peso*Math.max(0,Math.sin(publico.fase));
+  }else if(a.tipo==='libro'){
+    a.trato='lee';
+    a.fase=compas*2;
+    b.inclina=.068*peso;
+    b.salto=.49*peso*Math.sin(compas)**2;
+  }else if(['mercado','comal','cosecha','fresca','tamales'].includes(p.motivo)){
+    // El primer vecino acerca la canasta. El otro prueba lo que trajo.
+    a.inclina=.086*peso;
+    b.trato='prueba';
+    b.fase=compas*2-.79;
+  }else if(p.motivo==='regalos'||p.motivo==='faroles'){
+    const recibe=a.tipo==='regalo'?b:a;
+    recibe.trato='gracias';
+    recibe.salto=.85*peso*Math.sin(compas)**2;
+    recibe.inclina=-.068*peso;
+  }
 }
 // El arte adicional se pide solo si hay una ráfaga. Un fallo de red
 // deja el turno normal en pantalla. No se añade otro bucle de dibujo.
@@ -484,6 +518,7 @@ export function montarCalle(host,calle,previa) {
   function barrio(tramo){
     relato.fondo(ctx,tiempo,tramo,destello);
     const vecinos=instante(obra,tiempo,tramo);
+    if(tramo>54)respuesta(obra,vecinos,tramo);
     const recado=tramo>7&&tramo<11?encuentro(obra,vecinos):null;
     const delante=pasoDelante(calle);
     if(calle.fuente&&delante)aguaDeLaPila(ctx,calle.fuente,reloj.ahora,obra.programa);
@@ -501,7 +536,7 @@ export function montarCalle(host,calle,previa) {
     }
     for(const vecino of vecinos){
       material.pintar(ctx,vecino);
-      if(!vecino.trato)acento(ctx,vecino,u*vecino.k,tiempo);
+      if(!vecino.trato||vecino.trato==='canta')acento(ctx,vecino,u*vecino.k,tiempo);
     }
     if(recado)pasarRecado(ctx,recado);
     if(calle.fuente&&!delante){
