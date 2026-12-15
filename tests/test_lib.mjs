@@ -1363,6 +1363,13 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   eq(muestrasSismo([{ t: t0, p: 5 }], t0).puntos[0].y, 0.5, 'sismógrafo: con un solo precio la aguja va a la mitad');
   const largo = Array.from({ length: 1000 }, (_, i) => ({ t: t0 - 3600e3 + i * 3.6e3, p: 70000 + (i % 50) }));
   ok(muestrasSismo(largo, t0, { max: 100 }).puntos.length <= 101, 'sismógrafo: nunca más puntos de los que se piden');
+  const corta = muestrasSismo([{t:t0-30000,p:3},{t:t0-6000,p:4},{t:t0,p:3}],t0);
+  eq([corta.ms,corta.n,corta.puntos.map(p=>p.x)], [30000,3,[0,.8,1]], '358: desde las primeras lecturas se usa todo el ancho y se respetan los intervalos');
+  const pico = largo.map((v,i) => ({...v,p:i===453?110001:i===451?999:61000}));
+  const comprimida = muestrasSismo(pico,t0,{max:24});
+  eq([comprimida.min,comprimida.max,comprimida.ultima], [999,110001,61000], '358: el rango abarca las muestras que antes se descartaban');
+  eq(comprimida.puntos.filter(p=>p.p!==61000).map(p=>p.y),[0,1], '358: los extremos dentro de un mismo tramo se dibujan en su orden');
+  ok(comprimida.puntos.length<=24 && comprimida.puntos.every((p,i,a)=>!i||p.x>=a[i-1].x), '358: el perfil no retrocede en el tiempo');
   eq(muestrasSismo(mu, t0, { desdeMs: t0 - 2 * 3600e3 }).puntos.length, 2, 'sismógrafo: a medianoche la tira se arranca (solo cuenta desde ahí)');
   eq([new Date(medianocheSV(Date.UTC(2026, 10, 15, 3, 0))).toISOString(), new Date(medianocheSV(Date.UTC(2026, 10, 15, 5, 59))).toISOString(), new Date(medianocheSV(Date.UTC(2026, 10, 15, 6, 0))).toISOString()], ['2026-11-14T06:00:00.000Z', '2026-11-14T06:00:00.000Z', '2026-11-15T06:00:00.000Z'], 'sismógrafo: la medianoche de El Salvador');
   eq(tarjetaFiesta(90000, 95000, 5000), { titulo: 'Compra nueva', texto: '+5,000 sats', sub: 'La montaña sube un paso más', grande: false }, 'tele: una compra normal');
@@ -4147,6 +4154,16 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   const lleno = F.caminoDeBloques(700, 1440, 1038, 26, Array.from({ length: 20 }, (_, i) => ({ x: 1 - i / 20, ultimo: i === 0 })));
   ok((lleno.svg.match(/<(path|use|ellipse|text)\b/g) || []).length <= 19, 'nodo 60: el camino, como mucho 19 nodos (15 bloques) más su capa');
   ok(!/<text/.test(F.caminoDeBloques(700, 1440, 1038, 26, [], false).svg), 'nodo 60: sin sitio, el camino va sin rótulo');
+  // El horario exacto sigue en el carril, incluso si dos bloques tienen la misma hora.
+  for (const x of [0,.5,1]) {
+    const pista=F.caminoDeBloques(60,460,190,22,Array.from({length:19},(_,i)=>({x,ultimo:i===0})),'ambos');
+    const vagones=[...pista.svg.matchAll(/<use [^>]* x="([.\d-]+)" y="[.\d-]+" width="([.\d-]+)"/g)].map(([,a,b])=>[+a,+b]);
+    eq(vagones.length,15,'357: quince vehículos como máximo');
+    ok(vagones.every(([a,b],i)=>a>=pista.caja[0]&&a+b<=pista.caja[0]+pista.caja[2]&&(!i||vagones[i-1][0]+vagones[i-1][1]<a)), '357: no se montan los vagones aunque todos coincidan');
+    ok(pista.svg.includes('19 bloques')&&pista.svg.includes('Ahora')&&pista.svg.includes('#tv-locomotora'), '357: el rótulo cuenta también los bloques sin vagón');
+  }
+  const solo=F.caminoDeBloques(60,460,190,22,[{x:.5,ultimo:true}]);
+  ok(solo.svg.includes('1 bloque<')&&!solo.svg.includes('#tv-vagon'), '357: una sola locomotora para un bloque');
   // Lo que nunca dice: ni la tarjeta ni la tele (palabras enteras)
   const red60 = fs.readFileSync(new URL('../app/static/red.js', import.meta.url), 'utf8');
   const textos = [...red60.matchAll(/'([^'\n]*)'|`([^`\n]*)`/g)].map((m) => (m[1] ?? m[2]).replace(/\$\{[^}]*\}/g, ' ')).join(' ').toLowerCase(); // los textos, sin el código de dentro de `${…}`
