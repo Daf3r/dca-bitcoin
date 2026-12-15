@@ -173,3 +173,26 @@ En dos muestras de 4,5 segundos en Chromium, la superficie móvil midió 38 × 3
 Con dos libros ficticios se recorrieron 18 tamaños por libro, nueve posiciones contra el quemado y seis turnos por posición. En los 1944 casos hubo una ruta y se mantuvieron más de 21 px de separación respecto de las tarjetas de la sala, el precio y el valor del saldo. En el libro de muestra de Nochebuena, 12 tamaños admitían la entrega y los otros seis permitían el encuentro. Antes quedaban siete tamaños sin salida. En el de mil compras se pudo entregar en los 18 tamaños.
 
 Después de integrar la vía compacta se repitió el recorrido en 28 tamaños por libro. En las 3024 combinaciones se encontró un camino libre. La separación más pequeña entre la zona de paso y el valor del saldo fue de 5,9 px en 568 × 320. En Nochebuena hubo catorce tamaños con entrega y catorce con saludo. Con mil compras se pudo llegar al porche en los 28 tamaños. Son mediciones geométricas de Chromium en Linux.
+
+## 366 · Un sitio para cada cifra
+
+En Resumen, la tarjeta del cierre ya sabe cuánto reservar antes de recibir el importe. La cifra tiene línea propia cuando la columna es estrecha. Con la letra muy grande y poco espacio, la flecha pasa debajo del sello. El calendario conserva su área de toque.
+
+El sendero de Constancia reserva el alto de sus filas antes de dibujar las huellas. La misma medida gobierna la reserva y cada casilla. Los datos, la semana elegida y el control de teclado están disponibles desde el principio. La impresión y los navegadores sin soporte de la reserva conservan el dibujo habitual.
+
+### Comprobación
+
+- En el cierre, el alto variaba hasta 7,8 px con letra normal. Se probaron dos meses, nueve estados del importe y 42 combinaciones de ancho y letra. El alto se mantuvo para cada mes y tamaño, incluso con una variación de ocho cifras enteras a 320 px y letra al 125 %. La reserva puede ocupar una línea más cuando la cifra es corta.
+- En Constancia se probaron entre una y 52 semanas en 11 anchos de 320 a 1920 px. La diferencia máxima entre la reserva y la cuadrícula visible fue de 0,047 px. Las 66 selecciones táctiles simuladas llegaron a la semana esperada.
+- `tests/catorce_cierre.mjs` comprueba el cambio de importe, el calendario y la navegación mensual. `tests/undecima_constancia.mjs` compara las medidas con y sin dibujo, incluidas la letra ampliada y la selección de semana.
+
+### Trabajo al abrir y al deslizar
+
+Se aisló el cambio de las huellas frente a `3f6cc8d`, antes de corregir el cierre. Chromium en Linux, 412 × 823 a escala 1,75, 52 movimientos ficticios y caché vacía. Se alternó el orden de las versiones. La columna de bloqueo suma el exceso sobre 50 ms de cada tarea larga desde la apertura hasta 670 ms después de ver saldo, plaza, navegación y tarjetas. Las cifras son medianas en milisegundos.
+
+| Conexión | Aperturas por versión | Bloqueo antes → después | Entrada de las tarjetas antes → después |
+| --- | ---: | ---: | ---: |
+| Latencia de 65 ms y 260 kB/s | 12 | 100 → 74,5 | 5370 → 5440,5 |
+| Local | 8 | 268 → 200,5 | 1687 → 1643,5 |
+
+Bajó el bloqueo mediano en ambos casos. El tiempo hasta la entrada de las tarjetas varió en sentidos distintos. En diez recorridos por versión en cuatro tamaños móviles, la mediana del percentil 95 de los intervalos entre cuadros fue de 33 y 33,5 ms. Queda por medir en el iPhone instalado según la [guía de aparatos](pruebas-aparatos.md).
