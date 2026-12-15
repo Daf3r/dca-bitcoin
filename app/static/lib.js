@@ -3665,12 +3665,19 @@ export function animosDeSerie(serie) {
   const fechas = [...p.keys()].sort();
   /** @type {Array<{ fecha: string, sem: number, dist: number, medida: number, animo: typeof ANIMOS[number] }>} */
   const out = [];
+  // Un cierre posterior que iguala o supera a otro lo reemplaza hasta
+  // que salga de la ventana. El más alto queda primero. Avanzar también
+  // en los días sin semana anterior conserva los picos tras un hueco.
+  /** @type {Array<[string, number]>} */
+  const maximos = [];
   let cur = 0, racha = 0;
   for (const f of fechas) {
-    const hoy = p.get(f), antes = p.get(diasAntes(f, 7));
+    const hoy = p.get(f), antes = p.get(diasAntes(f, 7)), desde = diasAntes(f, 29);
+    while (maximos.length && maximos[0][0] < desde) maximos.shift();
+    while (maximos.length && maximos[maximos.length - 1][1] <= hoy) maximos.pop();
+    maximos.push([f, hoy]);
     if (!antes) { cur = 0; racha = 0; continue; }
-    let max = hoy;
-    for (let i = 1; i < 30; i++) { const q = p.get(diasAntes(f, i)); if (q && q > max) max = q; }
+    const max = maximos[0][1];
     const sem = (hoy / antes - 1) * 100, dist = (1 - hoy / max) * 100;
     const entra = nivelAnimo(sem, dist, 1);
     let medida = entra;

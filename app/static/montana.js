@@ -612,7 +612,7 @@ function telefericoValle(host, W, pueblo, camino, L) {
  * `efecto-ambiente` y se ven solo en su franja de data-mueve (gallinas 7:00–10:00, perro 14:00–16:30); mientras, las del dibujo grande
  * se esconden. Fuera de su franja, quietos como siempre. El perro cruza una sola vez (al abrir o al empezar su franja) y se queda echado.
  */
-function medirPueblo(host) {
+function prepararPueblo(host) {
   const pie = host.querySelector('#m-v-pie');
   const svg = host.querySelector(':scope > svg');
   if (!pie || !svg) return;
@@ -628,6 +628,10 @@ function medirPueblo(host) {
     return t;
   });
   pie.append(...trazos);
+  return { host, pie, svg, trazos, gallinas, perro };
+}
+
+function medirPueblo({ host, pie, svg, trazos, gallinas, perro }) {
   const cajas = trazos.map((t) => t.getBBox());
   // Leer todas las cajas antes de mover las chimeneas o crear capas.
   // El cayuco aún está en el sistema de coordenadas original del lago.
@@ -1764,21 +1768,6 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   let colocarPueblo;
   host.dataset.colocando = '';
   try {
-    // Medir juntos el nombre y los asientos. La placa de Tú se reserva
-    // en el plano antes de insertarla para no recalcular todo el dibujo.
-    const familia = {
-      host, W, H, c, ec, esc, inicio: pelicula || inicio <= 0 ? sats : Math.min(inicio, sats), campos, nieveMedidas, camino, L,
-      silueta: [...cimaPts, [derX + W, H], [izqX - W, H]],
-      cara: [[c.sx, c.sy], ...cuerno.slice(N_CARA), ...der.filter((p) => p[0] > c.sx + 48 * ecC), [derX + W, H], ...[...quiebre].reverse()],
-      aurora, arriba: Boolean(hoyC && (Cc.geminidas?.(hoyC, 23) || Cc.geminidas?.(hoyC, 1))),
-      cumple: cumples.length > 0, hola: tocable && !pelicula && ultimoTramo(sats), tazas: tocable && !pelicula && tazas,
-    };
-    colocar(sats, false, { conHuellas: inicio === sats, familia });
-    // En la app subir() borra los rótulos y las huellas al empezar.
-    // Conservar las repisas finales y evitar otra medición de texto y
-    // colisiones. La película sí necesita el fotograma inicial completo.
-    if (inicio !== sats) colocar(inicio, false, { rotulos: !tocable });
-    podar(host); // (30, idea 19) lo que se puso después (los campamentos, la ladera y los osos) también va podado
     // (45, idea 175) La otra orilla de la garza: el doble del centro del lago, como variable (CSSOM: sin estilos en línea en el SVG).
     const lagoG = host.querySelector('.lago[data-gz]');
     if (lagoG) lagoG.style.setProperty('--gz-x', lagoG.dataset.gz);
@@ -1803,20 +1792,39 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
         Object.assign(tablon.style,{left:`${x}px`,top:`${y}px`,width:`${ancho}px`,height:`${alto}px`});
       }
     }
-    // Las zonas de toque están en su sitio. Leer el contorno de los
-    // vecinos y las reservas del poste antes de mover ninguna capa.
-    const boton=tocable&&!pelicula&&!ambiente?host.parentElement?.querySelector('#m-parada'):null;
+    // Medir juntos el nombre y los asientos. La placa de Tú se reserva
+    // en el plano antes de insertarla para no recalcular todo el dibujo.
+    const familia = {
+      host, W, H, c, ec, esc, etapaInicial: tocable ? inicio : sats,
+      inicio: pelicula || inicio <= 0 ? sats : Math.min(inicio, sats), campos, nieveMedidas, camino, L,
+      silueta: [...cimaPts, [derX + W, H], [izqX - W, H]],
+      cara: [[c.sx, c.sy], ...cuerno.slice(N_CARA), ...der.filter((p) => p[0] > c.sx + 48 * ecC), [derX + W, H], ...[...quiebre].reverse()],
+      aurora, arriba: Boolean(hoyC && (Cc.geminidas?.(hoyC, 23) || Cc.geminidas?.(hoyC, 1))),
+      cumple: cumples.length > 0, hola: tocable && !pelicula && ultimoTramo(sats), tazas: tocable && !pelicula && tazas,
+    };
+    // El poste lee los obstáculos con la placa aún en memoria.
+    // Los asientos finales de la familia se suman al dibujarlo.
+    const pueblo = (tocable || ambiente) && !pelicula ? prepararPueblo(host) : null;
+    const boton = tocable && !pelicula && !ambiente ? host.parentElement?.querySelector('#m-parada') : null;
     boton?.removeAttribute('data-subiendo');
-    if ((tocable || ambiente) && !pelicula) colocarPueblo = medirPueblo(host);
-    if (!colocarPueblo) host.getBoundingClientRect();
-    if (boton && parada) {
-      const l = enAltura(altitud(parada.datos.m,esc));
-      parada.dibujar(boton,parada.datos,{
-        host,W,H,by,camino,L,l,k:ec,p:camino.getPointAtLength(l),
-        yo:camino.getPointAtLength(enAltura(altitud(sats,esc))),
-        osos:estado.osos?.cajas ?? [],
-      });
-    } else if(boton) {
+    let colocarPoste;
+    const medirFrente = (placa, yo) => {
+      if (pueblo) colocarPueblo = medirPueblo(pueblo);
+      if (boton && parada) {
+        const l = enAltura(altitud(parada.datos.m, esc));
+        colocarPoste = parada.medir(boton, parada.datos, {
+          host, W, H, by, camino, L, l, k: ec, p: camino.getPointAtLength(l), yo, placa,
+        });
+      }
+    };
+    colocar(sats, false, { conHuellas: inicio === sats, familia, medirFrente });
+    // En la app subir() borra los rótulos y las huellas al empezar.
+    // Conservar las repisas finales y evitar otra medición de texto y
+    // colisiones. La película sí necesita el fotograma inicial completo.
+    if (inicio !== sats) colocar(inicio, false, { rotulos: !tocable });
+    podar(host); // (30, idea 19) lo que se puso después (los campamentos, la ladera y los osos) también va podado
+    if (colocarPoste) colocarPoste(estado.osos?.cajas ?? []);
+    else if (boton) {
       boton.hidden=true;
       boton.replaceChildren();
       boton.value='';
@@ -3117,7 +3125,7 @@ function elementosSendero(host, largo) {
     yo: host.querySelector('#m-yo'), campos: marcas('.campo'), pintarEtapas: prepararEtapas(host.querySelector('#m-etapas')) };
 }
 
-function colocar(sats, animado, { conHuellas = true, rotulos = true, familia = null } = {}) {
+function colocar(sats, animado, { conHuellas = true, rotulos = true, familia = null, medirFrente = null } = {}) {
   const { L, camino, enAltura, esc } = estado;
   const altN = altitud(sats, esc);
   const l = enAltura(altN);
@@ -3137,7 +3145,9 @@ function colocar(sats, animado, { conHuellas = true, rotulos = true, familia = n
     g.classList.toggle('alcanzado', m <= sats);
     g.classList.toggle('sig', m === sig);
   }
-  pintarEtapas?.(sats);
+  // La lectura inicial fija los rótulos de llegada. Las muescas ya
+  // arrancan en su sitio para no hacerlas retroceder con una transición.
+  pintarEtapas?.(familia?.etapaInicial ?? sats);
   // Rendimiento: la nieve se usa de máscara y de recorte, así que cada cambio de su trazo obliga a volver a pintar medio monte.
   // Mientras «Tú» sube se actualiza por escalones (16 en toda la montaña, no en cada fotograma) y, si no cambió, no se toca;
   // al llegar (`animado` falso) queda con su valor exacto.
@@ -3165,6 +3175,7 @@ function colocar(sats, animado, { conHuellas = true, rotulos = true, familia = n
   luminarias(l);
   if (!animado && rotulos) {
     const placa = etiquetar(p, sats);
+    medirFrente?.(placa, p);
     if (familia) {
       const medidas = placa ? [{ x: placa.x, y: placa.y, width: placa.w, height: placa.h }] : [];
       estado.osos = colocarOsos(familia, placa, medidas);

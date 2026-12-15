@@ -95,6 +95,8 @@ try {
     window.primerFarol=null;
     const escrituras=new MutationObserver(()=>{});
     const cima=new MutationObserver(()=>{});
+    const calle=new MutationObserver(()=>{});
+    window.entreCimaYCalle=null;
     let placaPendiente=false,ventanaInicial;
     window.placaInicial=()=>ventanaInicial===document.querySelector('#m-etiquetas .yo-txt');
     let esperando=false, entre=null;
@@ -106,9 +108,14 @@ try {
       if(this.matches('#m-etiquetas .yo-txt')&&window.antesDeOsos==null&&!placaPendiente){
         ventanaInicial=this;
         placaPendiente=true;
+        calle.observe(document.querySelector('.escena'),{subtree:true,childList:true,attributes:true});
         cima.observe(document.querySelector('#montana'),{subtree:true,childList:true,attributes:true});
       }
       if(this.closest('#m-v-pie')&&new Error().stack.includes('medirPueblo')){
+        if(window.entreCimaYCalle==null&&ventanaInicial){
+          window.entreCimaYCalle=calle.takeRecords().length;
+          calle.disconnect();
+        }
         esperando=true;
         escrituras.observe(document.querySelector('.escena'),{childList:true,subtree:true,attributes:true});
         escrituras.takeRecords();
@@ -128,6 +135,9 @@ try {
       if(esperando&&this.id==='montana'&&new Error().stack.includes('ponerPoste')){
         entre=escrituras.takeRecords().length;
         escrituras.disconnect();
+        esperando=false;
+      }
+      if(entre!=null&&window.antesDeOsos!=null){
         SVGGraphicsElement.prototype.getBBox=bbox;
         Element.prototype.getBoundingClientRect=rect;
       }
@@ -163,6 +173,7 @@ try {
   assert.deepEqual(await p.evaluate(()=>window.medidas()),[],'la entrada no mide el libro tras cada actualización');
   assert.equal(await p.locator('#montana > svg.frente #m-luzhecha').count(),1);
   assert.equal(await p.evaluate(()=>window.reubicadas()),0,'el frente y el paralaje se montan una vez en su capa');
+  assert.equal(await p.evaluate(()=>window.entreCimaYCalle),0,'333 · la placa y el pueblo comparten la primera medición sin escrituras entre ellas');
   assert.equal(await p.evaluate(()=>window.entreMedidas()),0,'la plaza y la parada comparten el cálculo de estilo');
   assert.equal(await p.evaluate(()=>window.primerFarol),true,'el primer farol utiliza la maquetación de la propia barra');
   assert.equal(await p.evaluate(()=>window.antesDeOsos),0,'el rótulo y los osos no fuerzan dos maquetaciones');

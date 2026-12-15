@@ -237,7 +237,7 @@ export function pintarMontana(animar, desde, festejo = null) {
   familiaMontana = firmaFamilia();
   const ruta=rutaCercana();
   const cercana=ruta.paradas[0];
-  const parada=cercana?{datos:cercana,dibujar:ponerPoste}:null;
+  const parada=cercana?{datos:cercana,medir:ponerPoste}:null;
   const opciones = { pie, parada, libro: vozMontana, sats: R.sats, meta: R.meta, etapa: R.etapa, inicio, techo, fechas, compras: R.nCompras, plantas: bosqueFamiliar(R.items, R.nCompras), ventas: R.nVentas, plantar: Boolean(festejo), tocable: true, dibujarGuia, mensajes: S.mensajes, puedeEscribir: esAdmin(), firmas: S.firmas, cumples: cumpleHoy(S.cumples, diaVista()), aurora: hayAurora(R.racha), eco: eco(S.compras, R.sats), aniv: Boolean(aniversario(S.compras, diaVista())), lluvia: lluviaEstrellas(diaVista())?.fuerza ?? 0, memoria: R.sats <= 0 ? Math.max(0, ...R.items.map((c) => c.satsAcum ?? 0)) : 0, personas: S.familia?.personas ?? 0, iniciales: S.familia?.iniciales ?? '', primera: primeraCompra(S.compras), meses: mesesDelLibro(S.compras, diaVista()), anios: aniosDelLibro(S.compras, diaVista()), farolHito: farolEncendido(), tazas: chocolateHoy(), lleva: { ...llevaTu(R, diaVista(), { libro: vozMontana }), traje:trajeActual(ruta) } };
   if (animar) {
     return abrirMontana(host, opciones).then(vigente => {

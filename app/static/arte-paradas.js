@@ -146,10 +146,13 @@ function repisa({W,H,p,base,cajas,senda},w,h) {
   return mejor;
 }
 
-export function ponerPoste(b,parada,{host,W,H,p,yo,k,by,osos,camino,L,l}) {
+// Medir con la placa y la plaza. Montar solo cuando ya se conoce
+// el espacio exacto de la familia y de sus adornos en la cumbre.
+export function ponerPoste(b,parada,{host,W,H,p,yo,k,by,placa,camino,L,l}) {
   const escena=host.parentElement;
   const {left,top}=host.getBoundingClientRect();
-  const cajas=[[yo.x-24*k,yo.y-43*k,yo.x+24*k,yo.y+8*k],...osos];
+  const cajas=[[yo.x-24*k,yo.y-43*k,yo.x+24*k,yo.y+8*k]];
+  if (placa) cajas.push([placa.x,placa.y,placa.x+placa.w,placa.y+placa.h]);
   const reserva='.cima,.saldo,.m-bandera,#m-agua,#m-retrato,#m-fauna,#m-pueblo,#m-etiquetas text,#m-etiquetas rect,#m-eco .eco-anillo,#m-campos .campo-ico,#m-campos .banderin';
   for (const el of escena.querySelectorAll(reserva)) {
     const r=el.getBoundingClientRect();
@@ -160,8 +163,12 @@ export function ponerPoste(b,parada,{host,W,H,p,yo,k,by,osos,camino,L,l}) {
     const {x,y}=camino.getPointAtLength(i);
     senda.push([x,y,x,y]);
   }
+  return osos=>dibujarPoste(b,parada,escena,{W,H,p,base:by,cajas:[...cajas,...osos],senda});
+}
+
+function dibujarPoste(b,parada,escena,geo) {
+  const {p,cajas}=geo;
   const cifra=textoMeta(parada.m,false);
-  const geo={W,H,p,base:by,cajas,senda};
   const {id,nombre}=lugarDeParada(parada);
   // Una cota con ocho decimales de BTC ocuparía casi todo el cielo
   // en móvil. El nombre del lugar cabe sin redondear una llegada.
