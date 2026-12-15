@@ -62,7 +62,9 @@ try {
     await p.click('#pestanas [data-pestana=historia]');
     const boton = p.locator('#dh-retrato');
     assert.equal(await boton.count(),1);
-    await p.click('[data-vh=tronco]');
+    // La portada también lleva data-vh el día que muestra el tronco.
+    const tronco = p.locator('#dh-vistas button[data-vh="tronco"]');
+    await tronco.click();
     await boton.scrollIntoViewIfNeeded();
     if (width===320) assert.deepEqual(cargas,[]);
     await foto('galeria-'+width);
@@ -89,7 +91,7 @@ try {
     assert.deepEqual(await readFile(await archivo.path()),await readFile(new URL('../app/static/latveria.webp',import.meta.url)));
     await p.keyboard.press('Escape');
     await p.waitForSelector('#dh-retrato:focus');
-    assert.equal(await p.getAttribute('[data-vh=tronco]','aria-pressed'),'true');
+    assert.equal(await tronco.getAttribute('aria-pressed'),'true');
     await p.waitForSelector('#d-retrato img[src]',{state:'detached'});
     await p.click('#dh-cambiar-oso');
     assert.equal(await p.locator('#cr-osos .an-oficio').count(),3);

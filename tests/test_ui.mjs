@@ -8798,7 +8798,9 @@ try {
         return A;
       };
       // De noche, con la racha del año entero (52 semanas: enciende la aurora, la excepción conocida).
-      const t2 = await entrar(navegador, anio, ADMIN, { hora: 21, viewport: { width: 390, height: 844 } }, conLs({ 'libro.efectos': 'todos' }));
+      // Las recargas comparan los mismos dos días aunque en El Salvador
+      // cambie la fecha entre la compra de hoy y la de ayer.
+      const t2 = await entrar(navegador, anio, ADMIN, { hora: 21, viewport: { width: 390, height: 844 } }, conLs({ 'libro.efectos': 'todos', 'libro.dia': hoy }));
       await cerrar(t2.p);
       const sinEtag = (route) => { const hs = { ...route.request().headers() }; delete hs['if-none-match']; return hs; };
       await t2.p.route('**/api/compras*', async (route) => { const r = await route.fetch({ headers: sinEtag(route) }); await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mutar(await r.json())) }); });
@@ -8810,9 +8812,10 @@ try {
       const escena = async (v, quitar = '') => {
         variante = v;
         await t2.p.reload({ waitUntil: 'networkidle' });
-        await t2.p.waitForTimeout(2800);
-        await t2.p.waitForFunction(() => !document.querySelector('#m-yo.anda') && document.querySelector('#montana #m-osos'), null, { timeout: 10_000 });
         await cerrar(t2.p);
+        // El farol, la estrella y el saludo cambian los brazos durante unos
+        // segundos. Comparar todos los trazos al terminar el relevo.
+        await t2.p.waitForFunction(() => document.querySelector('#m-yo:not(.anda)') && document.querySelector('#montana #m-osos:not([data-relevo])'), null, { timeout: 10_000 });
         return t2.p.evaluate((q) => {
           const lista = [], fuera = (h) => Boolean(q) && h.matches(q);
           const valor = (a) => a.value.replace(/--fase:[^;]*;?/g, '').replace(/-?\d+(\.\d+)?(e-?\d+)?/g, '#').replace(q ? /\s*\bcon-aurora\b/ : /^\b$/, '');

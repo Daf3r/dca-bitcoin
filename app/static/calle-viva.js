@@ -386,6 +386,11 @@ function pedirBrisa(){
   url.search=new URL(import.meta.url).search;
   pendiente=import(url.href).then(m=>{broma=m.dibujarBroma;},()=>{pendiente=null;});
 }
+// Mantener el tiempo de la calle al cambiar el origen del reloj.
+// Un salto hacia atrás hacía negativos los radios de las ondas de la pila.
+export function pasoCalle(anterior,ahora) {
+  return anterior && ahora>anterior ? Math.min(.2,(ahora-anterior)/1000) : 0;
+}
 export function montarCalle(host,calle,previa) {
   const raiz=document.documentElement,escena=host.closest('.escena');
   const {W,H,u,yg,limites,lago}=calle;
@@ -489,11 +494,11 @@ export function montarCalle(host,calle,previa) {
     if(!l.isConnected||!host.isConnected){salir();return;}
     // Algunas pausas de la familia (p. ej. a las 12:45) caen entre
     // dos cambios del cielo. Compartir el reloj visible del fotograma.
-    if(ahora>=comprobar){
+    if(ahora>=comprobar||ahora<anterior){
       comprobar=ahora+7500;
       turno();
     }
-    const dt=anterior?Math.min(.2,(ahora-anterior)/1000):0;
+    const dt=pasoCalle(anterior,ahora);
     reloj.ahora+=dt;
     if(!reloj.acto)tiempo+=dt;
     anterior=ahora;

@@ -3,9 +3,12 @@
 import assert from 'node:assert/strict';
 import {calendarioDeLuces,serieDeCasas} from '../app/static/diciembre.js';
 import {sitiosPueblo,pueblo,portal} from '../app/static/arte-pueblo.js';
-import {programaCalle} from '../app/static/calle-viva.js';
+import {pasoCalle,programaCalle} from '../app/static/calle-viva.js';
 import {aguaDeLaPila} from '../app/static/arte-calle-viva.js';
 
+// Primer cuadro, cadencia normal, cambio de origen, reanudación y pausa larga.
+assert.deepEqual([pasoCalle(0,4800),pasoCalle(4800,4816),pasoCalle(4816,4),
+  pasoCalle(4,20),pasoCalle(20,60020)],[0,.016,0,.016,.2]);
 const agenda=calendarioDeLuces(2026);
 for(const dia of ['2026-11-30','2027-01-07'])assert.equal(programaCalle(dia,20).barca,null);
 for(let i=0;i<8;i++){
@@ -30,6 +33,7 @@ for(const dia of agenda)for(const hora of [5,12,18,22,23.94]){
     let nivel=0;
     const puntos=[];
     const g=new Proxy({save(){nivel++;},restore(){nivel--;},ellipse(x,y,rx,ry){
+      assert.ok(rx>=0&&ry>=0,'ondas con radios válidos');
       puntos.push([x,y,rx,ry]);
     }},{get:(o,k)=>o[k]??((...ns)=>{if(ns.length)puntos.push(ns);})});
     aguaDeLaPila(g,[0,0,1],t,p);
