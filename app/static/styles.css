@@ -12863,6 +12863,14 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-paseantes { d
     position:relative; top:auto; margin:-7px 0 -7px 10px; align-self:center;
   }
 }
+@media (max-width:1099px) and (max-height:360px) and (min-aspect-ratio:3/2) {
+  /* El titular comparte la fila de «Tu saldo». Con letra muy grande
+     la barra debe acabar antes de la primera cifra, aun al girar. */
+  html:not([data-tv]) #aviso-titular:not(:empty) {
+    line-height:1.1; padding-block:1px 4px;
+  }
+  #aviso-titular::after { bottom:2px; }
+}
 
 /* 310 · Las tejas reflejan el alba y la plaza recoge el color de las
    lámparas. Las fachadas siguen las pinturas reales de cada hogar. */
