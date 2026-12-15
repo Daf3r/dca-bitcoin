@@ -5568,6 +5568,25 @@ html[data-efectos="todos"][data-mueve="teleferico"] .tele-cabina { animation: te
 }
 #m-osos [data-vigia=catalejo] { fill:#172b42; stroke:#ffbf58; }
 #m-osos [data-vigia=saludo] { fill:#ea4254; stroke:#fff3cc; }
+#m-osos [data-vigia=farol] { fill:#ffe36f; stroke:#a04318; }
+#m-osos [data-vigia=estrella] { fill:#ffffd5; stroke:#79dbfc; }
+/* La señal ya tiene luz y vidrio en el refugio. La misma linterna
+   acompaña al guía en la última respuesta, dentro de su silueta. */
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-ligero],[data-reposo],[data-escena-fuera],[data-discreto]) {
+    #m-campos .campo[data-senal] { --farol-a:1; }
+    #m-campos [data-senal] .farol-cuerpo { fill:#fffbd4; }
+    #m-campos [data-senal] .farol-halo { transform-box:fill-box; transform-origin:center; transform:scale(1.4); }
+    #m-yo .oso-tu[data-responde] .oso-palo {
+      fill:#ffbf53; stroke:#74312a; stroke-width:.58px; stroke-linecap:round; stroke-linejoin:round;
+    }
+    #m-yo .oso-tu[data-responde=faro] .oso-palo { fill:#ffef81; stroke:#b64511; }
+    #m-yo .oso-tu[data-responde=molino] .oso-palo { fill:#ffecca; stroke:#cd3928; }
+    #m-yo .oso-tu:is([data-responde=tren],[data-responde=cabina]) .oso-palo { fill:#e85037; stroke:#fff0ad; }
+    #m-yo .oso-tu[data-responde=cristal] .oso-palo { fill:#a2f7ee; stroke:#045a72; }
+    #m-yo .oso-tu[data-responde=nido] .oso-palo { fill:#fff7c0; stroke:#1e4867; }
+  }
+}
 .oso-brazos { display: none; fill: color-mix(in oklab, var(--pelo) 93%, var(--luz-roca, #fff)); }
 html[data-efectos="todos"] .osos.estira-1:not([data-sin-estirar]) > .oso:nth-of-type(1) .oso-brazos,
 html[data-efectos="todos"] .osos.estira-2:not([data-sin-estirar]) > .oso:nth-of-type(2) .oso-brazos,

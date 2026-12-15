@@ -1,7 +1,7 @@
 // 253 · El guía solo recibe equipo por llegadas registradas en el libro.
 import assert from 'node:assert/strict';
 import { postalCumbre } from '../app/static/arte-vigias.js';
-import { relevoCumbre, insigniaVigia, turnoVigias } from '../app/static/vigias.js';
+import { relevoCumbre, insigniaVigia, turnoVigias, distintivoGuia } from '../app/static/vigias.js';
 import { CAJA_TU, osoTu } from '../app/static/arte-osos.js';
 import { trajeDeRuta } from '../app/static/arte-paradas.js';
 import { resumen } from '../app/static/lib.js';
@@ -85,10 +85,37 @@ for(const nombres of [[],['grande'],['chico','grande'],['mameluco','grande','chi
 }
 console.log('255 · Catalejo, bandera y respuesta dentro del contorno con uno, dos o tres vigías.');
 
+// 336 · Responde con el distintivo del traje. Después del crepúsculo
+// pasan el farol y luego señalan una estrella al caminante.
+const insignias=new Set();
+for (const id of ['senda','faro','molino','tren','cristal','nido','cabina']) {
+  const trazo=distintivoGuia(id,2);
+  assert.doesNotMatch(trazo,/NaN|Infinity|undefined/);
+  const pts=[...trazo.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)];
+  assert.ok(pts.length>=5);
+  for (const [,x,y] of pts) assert.ok(Math.abs(+x)<=10 && +y>=-17 && +y<=-2);
+  insignias.add(trazo);
+}
+assert.equal(insignias.size,7);
+assert.equal(distintivoGuia('constructor',1),distintivoGuia('senda',1));
+for(let n=1;n<=3;n++){
+  const lista=['grande','chico','mameluco'].slice(0,n).map((quien,i)=>({quien,x:40*i,y:54,s:1}));
+  const turnos=relevoCumbre(lista,true);
+  assert.deepEqual(turnos.map(t=>t.papel),['farol','estrella','saludo']);
+  for(const t of turnos) {
+    assert.ok(lista.includes(t.oso));
+    for(const [,x,y] of insigniaVigia(t.papel,t.oso,2).matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)) {
+      assert.ok(Math.abs(+x-t.oso.x)<=7.2*1.8 && +y<t.oso.y && +y>=t.oso.y-17*1.8);
+    }
+  }
+}
+console.log('336 · Siete distintivos y tres señales de noche sin salir del dibujo.');
+
 // 256 · El observatorio usa el mismo estado que el cielo del valle.
 for(let min=0;min<1440;min++) {
   const turno=turnoVigias(min/60);
-  assert.equal(turno,min>=480 && min<1050 && min%10===2?Math.floor(min/10):-1);
+  const enGuardia=(min>=480 && min<1050) || (min>=1140 && min<1320);
+  assert.equal(turno,enGuardia && min%10===2?Math.floor(min/10):-1);
 }
 const casos=[
   [{},'turno'],[{cielo:'noche'},'turno'],[{cumbre:'sol'},'sol'],[{lluvia:'',tu:'capote'},'lluvia'],
