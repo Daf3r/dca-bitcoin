@@ -33,6 +33,7 @@ En pantalla grande el último bloque llega a un andén. El jefe de estación enc
 
 Un viaducto lleva los bloques de la última hora. La locomotora señala el último. El extremo del pueblo es ahora y los postes dividen la hora en seis tramos. Si coinciden varias llegadas, se separan los vagones y se mantienen las marcas en la hora observada. El contador y las marcas incluyen todas las llegadas aunque solo se dibujen quince vehículos. Una hora vacía deja libre la vía. Si el nodo lleva más de tres minutos desconectado, se retiran el andén y el tren.
 
+- Al entrar desde Resumen o girar la pantalla, las tarjetas esperan a que la montaña tenga las dimensiones de TV. Se reprodujo una transición de 1920 × 880 a 1920 × 1080 en la que la estación tapaba el sol durante un fotograma.
 - El viaducto evita el camino del escalador, la plaza, el lago y los mandos. Si falta espacio para el rótulo, el tablero incluye el total en su rotación. En los formatos más reducidos se da prioridad a la altura y el tiempo transcurrido.
 - Se miden los recorridos del reloj, el apunte, el perfil y la estación juntos. Si un desplazamiento los cruza, pasan directamente al destino. Las piscuchas buscan sitio entre la columna izquierda y la falda.
 - El oso, la bitácora y el tren comparten símbolos SVG descargados al entrar en TV. El farol responde una vez por llegada, con efectos completos y el valle a la vista. El reloj conserva las cifras y mueve las agujas con la hora de la sala.

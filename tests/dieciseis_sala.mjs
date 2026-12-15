@@ -17,12 +17,24 @@ try {
     await p.clock.setFixedTime(new Date('2026-10-13T00:12:00Z'));
     await abrir();
     assert.equal(cargas,0);
-    await p.evaluate(async()=>{
+    const inicio=await p.evaluate(async()=>{
       const mod=k=>import(document.querySelector('link[rel=modulepreload][href^="/'+k+'.js"]').href);
       const [tv,red,{S}]=await Promise.all([mod('tv'),mod('red'),mod('estado')]);
       window.salaPrueba={tv,red,S};
+      if (innerWidth===1920) await red.cargarRed();
       await tv.entrarTV({pantallaCompleta:false});
+      // El tamaño de la caja ya cambió, pero el ResizeObserver del
+      // paisaje aún no ha reemplazado la montaña de Resumen.
+      tv.colocarTarjetas();
+      const host=document.getElementById('montana');
+      const alto=host.querySelector(':scope > svg[role="img"]').viewBox.baseVal.height;
+      return {
+        cambio:Math.abs(alto-host.clientHeight)>2,
+        estacion:document.getElementById('tv-red').dataset.sitio==='1',
+        via:!!host.querySelector('.tv-camino'),
+      };
     });
+    if(inicio.cambio)assert.ok(!inicio.estacion&&!inicio.via,'espera el relieve de TV · '+JSON.stringify(inicio));
     await p.waitForSelector('html[data-tv-grabados] #tv-red[data-sitio="1"]');
     await p.waitForSelector('#montana > svg.tv-camino',{state:'attached'});
     await p.waitForFunction(()=>!document.querySelector('#m-yo.anda'));
