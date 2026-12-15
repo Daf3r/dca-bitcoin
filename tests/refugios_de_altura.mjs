@@ -6,20 +6,25 @@ import axe from 'axe-core';
 import {pagina,servidor} from './segunda_base.mjs';
 import {refugioDeHito,nombreRefugio,nombreHito,rotuloHito} from '../app/static/lib.js';
 
+// Al minuto el libro vuelve a pedir las compras. También en una pasada
+// lenta debe leer la cota que se está visitando, sin cambiar de montaña.
+const libros=new WeakMap();
 async function pintarCota(p,sats,{dia='2027-02-03',hora=11,primera=0}={}){
-  const info=await p.evaluate(async({sats,dia,hora,primera})=>{
+  const compra=(x,id,tipo,fecha)=>({id,tipo,sats:x,fecha,monto:x*.0005,precio:50000,extra:0});
+  const total=Math.max(primera,sats);
+  const compras=total?[compra(total,1,'compra','2026-09-02')]:[];
+  if(primera>sats)compras.push(compra(primera-sats,2,'venta','2026-09-12'));
+  libros.set(p,compras);
+  const info=await p.evaluate(async({compras,dia,hora})=>{
     const modulo=n=>import(document.querySelector('link[href^="/'+n+'.js"]').href);
     const {S}=await modulo('estado'),{pintar}=await modulo('pintar');
     localStorage.setItem('libro.dia',dia);
     window.libroCielo.fijarHora(hora);
     window.dispatchEvent(new Event('libro:clima'));
-    const compra=(x,id,tipo,fecha)=>({id,tipo,sats:x,fecha,monto:x*.0005,precio:50000,extra:0});
-    const total=Math.max(primera,sats);
-    S.compras=total?[compra(total,1,'compra','2026-09-02')]:[];
-    if(primera>sats)S.compras.push(compra(primera-sats,2,'venta','2026-09-12'));
+    S.compras=compras;
     pintar({montana:true});
     return Array.from(document.querySelectorAll('#m-campos .campo'),e=>Number(e.dataset.m));
-  },{dia,hora,sats,primera});
+  },{dia,hora,compras});
   await p.waitForFunction(m=>document.querySelectorAll('.m-bandera').length===m.length && m.every(x=>document.querySelector('.m-bandera[data-m="'+x+'"]')),info);
   return info;
 }
@@ -32,7 +37,12 @@ const recorridos = [
 
 async function comprobarInterior(p,m,tipo) {
   const lamina = p.locator('#rf-lamina');
-  await p.locator('#m-interior').click();
+  // Esperar la entrada de la ficha sin parar el humo ni los osos. En el
+  // faro también se prueba volver desde el botón al borde de la pantalla.
+  await p.locator('#m-tarjeta').evaluate(el=>Promise.allSettled(el.getAnimations().map(a=>a.finished)));
+  const visita=p.locator('#m-interior');
+  if (m===1e8) await visita.evaluate(b=>b.scrollIntoView({block:'start',inline:'center'}));
+  await visita.click();
   await p.waitForSelector('#d-refugio[open]');
   assert.equal(await p.getAttribute('#d-refugio','data-estancia'),tipo);
   assert.equal(await p.innerText('#rf-t'),nombreRefugio(tipo));
@@ -63,10 +73,21 @@ try {
     p.setDefaultTimeout(18000);
     try {
       await abrir();
+      await p.route('**/api/compras',r=>r.request().method()==='GET' && libros.has(p)
+        ?r.fulfill({json:libros.get(p)}):r.continue());
       if(width===390)await p.evaluate(axe.source);
       const visitados=new Set();
       for(const [total,hora,primera] of casos) {
         const valores=await pintarCota(p,total,{hora,primera});
+        if (width===390 && total===1e9) {
+          const mismaCota=await p.evaluate(async()=>{
+            const {actualizarSuave}=await import(document.querySelector('link[href^="/datos.js"]').href);
+            const faro=document.querySelector('.m-bandera[data-refugio="faro"]');
+            await actualizarSuave();
+            return faro?.isConnected;
+          });
+          assert.equal(mismaCota,true,'el refresco debe conservar el faro');
+        }
         const etiquetas=await p.locator('#m-etiquetas .campo-txt:not(.etapa-txt)').allTextContents();
         assert.ok(etiquetas.length>=valores.length-(width===320?1:0),`${width} · ${total} · ${etiquetas}`);
         // Los trazos se comparten sin perder ninguna muesca ni duplicar
@@ -118,6 +139,14 @@ try {
           visitados.add(tipo);
           await p.keyboard.press('Escape');
           await p.waitForSelector('.m-bandera:focus');
+          // Al salir del interior y de la ficha, la bandera ha de seguir
+          // bajo el dedo. El relieve y las casas conservan el encuadre.
+          const regreso = await bandera.evaluate(b=>{
+            const marco=b.closest('.escena'), r=b.getBoundingClientRect();
+            const centro=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+            return [marco.scrollLeft,marco.scrollTop,document.activeElement===b,centro===b];
+          });
+          assert.deepEqual(regreso,[0,0,true,true],`regreso a ${rotulo} en ${width} px`);
         }
       }
       if(width===390)assert.equal(visitados.size,12);

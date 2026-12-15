@@ -88,6 +88,9 @@ button, input { font: inherit; color: inherit; }
   /* Pantalla completa en móvil y tablet: bajo el botón fijo solo quedan los pinos. */
   height: 100vh; height: 100svh; min-height: 560px; max-height: 1100px;
 }
+/* Al enfocar los refugios, solo se desplazan la página y el interior
+   de la ficha. Las capas del paisaje sobresalen al hacer parallax. */
+.escena[aria-labelledby="t-saldo"] { overflow: clip; }
 .montana { position: absolute; inset: 0; isolation: isolate; }
 /* Antes del primer dibujo, la luz y la cordillera ya siguen la hora local.
    Al insertar el SVG se retiran ambos planos sin temporizadores ni descargas. */
@@ -2114,9 +2117,10 @@ html[data-contraste="alto"] :is(button, summary, a, input, select, [tabindex="0"
   .indice a[aria-current="true"] { border-left-color: var(--naranja); color: var(--txt); }
 }
 html[data-efectos="todos"], html[data-efectos="esenciales"] { scroll-behavior: smooth; }
-/* Al tabular, el foco debe quedar a la vista en el mismo instante.
-   El desplazamiento animado se quedaba detrás del teclado y la barra lo tapaba. */
-html:has(:focus-visible) { scroll-behavior: auto; }
+/* Al tabular o recorrer una ficha, el foco debe quedar a la vista al
+   instante. Si se cierra el refugio durante el desplazamiento suave,
+   la página aún puede seguir al botón anterior y tapar la bandera. */
+html:has(:focus-visible, .m-tarjeta:not([hidden])) { scroll-behavior: auto; }
 .indice a:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
 .indice a { transition: border-color 0.2s, color 0.2s; }
 
