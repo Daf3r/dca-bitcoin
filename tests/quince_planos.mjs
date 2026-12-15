@@ -1,6 +1,7 @@
 // Espacio libre entre los hombros del grupo de la escuela y la primera
 // fila. Incluye los finales de cuento con la familia entera y el barco.
 import assert from 'node:assert/strict';
+import {sitiosLadera} from '../app/static/arte-valle.js';
 import {patio,primerPlano,enLaMesa,escenificar,elenco} from '../app/static/recreo.js';
 import {vueloPiscucha} from '../app/static/costumbres-calle.js';
 import {programaCalle,coreografia,instante,lucesDelPortal} from '../app/static/calle-viva.js';
@@ -57,3 +58,19 @@ for(const [W,u] of [[320,1.9],[430,2.4],[768,2.5],[844,1.3],[1440,3.44],[1920,4.
   }
 }
 console.log('331 · La primera fila deja sitio al grupo del fondo durante los cuentos, los talleres y la ráfaga');
+
+// En una pantalla de 390 × 664 quedan dos franjas estrechas a ambos
+// lados de la primera curva. La de la izquierda está lejos del lago.
+const curva=[[55,537],[231,495],[142,454],[242,412],[205,370],[242,329]];
+const reservas=[[273,495,386,530],[165,426,281,478],[224,356,339,408],[236,287,351,339]];
+const ladera={W:390,H:664,sx:242,sy:322.5,nv:49.8,pts:curva,grabado:true,k:1,cajas:reservas,
+  lago:{cx:312,cy:513,rx:62.4,ry:12},
+  izq:[[55,549],[84,520],[106,483],[141,456],[159,414],[184,385],[242,322]],
+  der:[[270,389],[302,420],[335,472],[367,514],[400,538]]};
+const {roca}=sitiosLadera(ladera);
+assert.ok(roca,'Nochebuena conserva el grabado en la ladera corta');
+const {x,y,k}=roca;
+assert.ok(x+31*k<ladera.lago.cx-ladera.lago.rx);
+for(const [a,b,c,d] of reservas)assert.ok(x+31*k<a||x-31*k>c||y+13*k<b||y-13*k>d);
+assert.equal(sitiosLadera({...ladera,grabado:false}).roca,null);
+assert.equal(sitiosLadera({...ladera,cajas:[[0,0,390,664]]}).roca,null);

@@ -226,7 +226,7 @@ const PESOS = [
   ['estado del sistema (campamento 8, 2/4)', 17], // 20 comprobaciones
   ['pulido final (cliente): Gráficos sin el', 26], // 10 comprobaciones
   ['sesiones y operación (campamento 8, 3/4)', 20], // 16 comprobaciones
-  ['tu eco y tus números (campamento 11)', 70], // 26 comprobaciones
+  ['tu eco y tus números (campamento 11)', 70], // 27 comprobaciones
   ['campamento 12: El Salvador en la escena', 49], // 25 comprobaciones
   ['Tu historia en objetos: tronco, constela', 35], // 25 comprobaciones
   ['campamento 13C: estratos, partitura, pas', 50], // 42 comprobaciones
@@ -3094,6 +3094,15 @@ try {
       ok(ed.txt === 'hace 1 año' && /Tu eco, una sombra quieta en el sendero, marca dónde estabas hace un año: [\d,]+ sats\./.test(ed.desc), `eco: rótulo y descripción (${ed.txt})`);
       const sep = await p.evaluate(() => { const e = document.querySelector('.eco-anillo').getBoundingClientRect(), y = document.querySelector('.yo-punto').getBoundingClientRect(); return Math.hypot(e.x - y.x, e.y - y.y); });
       ok(sep > 14, `eco: está lejos de «Tú» (${sep.toFixed(0)} px)`);
+      const eco = await p.evaluate(() => {
+        const q=s=>document.querySelector(s);
+        const yo=q('.yo-anillo').getBoundingClientRect(), sombra=q('.eco-anillo').getBoundingClientRect();
+        const camino=q('.eco-estela'), punto=q('.eco-punto').getBBox();
+        const marca=camino.getPointAtLength(Number(camino.getAttribute('stroke-dasharray').split(' ')[1]));
+        return (sombra.right+2<=yo.left || yo.right+2<=sombra.left || sombra.top>=yo.bottom+2 || yo.top>=sombra.bottom+2) &&
+          Math.hypot(marca.x-punto.x-punto.width/2,marca.y-punto.y-punto.height/2)<.2;
+      });
+      ok(eco,'eco: las figuras tienen aire y la huella se queda en la cota histórica');
       eq(consola, [], `consola limpia (eco): ${consola.join(' | ')}`);
       await ctx.close();
     } finally { sEco.parar(); }
@@ -8207,6 +8216,11 @@ try {
     const mira = (p, d, h) => p.evaluate(async ([dd, hh]) => {
       localStorage.setItem('libro.dia', dd); localStorage.setItem('libro.hora', String(hh)); window.libroCielo.aplicar();
       await new Promise((res) => setTimeout(res, 500));
+      // Al saltar de las 7:45 a la cena puede seguir el estiramiento de la mañana.
+      // Esperar el final de ese gesto o del saludo antes de comprobar la postura fija.
+      const limite = performance.now() + 6500;
+      while (document.querySelector('#m-yo.estira, #m-yo .oso-tu[data-responde]') && performance.now() < limite)
+        await new Promise((res) => setTimeout(res, 100));
       const host = document.getElementById('montana'), raiz = document.documentElement, capa = host.querySelector(':scope > svg.v-capa-vecino');
       const malos = [...host.querySelectorAll('[d], [transform], [points]')].filter((e) => /NaN|undefined|Infinity/.test(`${e.getAttribute('d') ?? ''}${e.getAttribute('transform') ?? ''}${e.getAttribute('points') ?? ''}`)).length
         + [...host.querySelectorAll('svg')].filter((x) => /NaN|undefined/.test(`${x.getAttribute('viewBox')}${x.style.cssText}`)).length;

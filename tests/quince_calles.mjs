@@ -100,3 +100,26 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1])for(const patio
 }
 assert.ok(plazas>=18&&pares>100000);
 console.log(`328–330 · ${plazas} plazas, ${pares} pares de caras en 62 segundos por turno`);
+
+// Viernes de pupusas. La copa del árbol de la primera compra ocupa el
+// final de la calle. La fila completa cabe a su izquierda.
+const puesto={calle:[[390,709,3.44]],borde:[14,425],ocupado:[
+  {x0:382,x1:446,y0:658,y1:697},{x0:240,x1:261,y0:691,y1:703},
+]};
+const clientes=reparto(puesto,'pupusas',{dia:'2027-02-12',hora:19}).filter(v=>!COSAS.has(v.t));
+assert.equal(clientes.length,6,'la fila tiene sitio aunque el árbol tape el final de la calle');
+const fila=clientes.map(cajaVecino).sort((a,b)=>a.x0-b.x0);
+for(let i=0;i<fila.length;i++){
+  const b=fila[i];
+  assert.ok(b.x0>261&&b.x1<382,'la fila respeta la copa y los animales');
+  if(i)assert.ok(b.x0>fila[i-1].x1,'hay sitio entre clientes');
+}
+
+for (const turno of ['nb-cena','f31-cena']) {
+  const cena=reparto({...puesto,forma:'esc'},turno);
+  const brinda=cena.find(v=>v.actor==='brinda');
+  const mesa=cena.find(v=>v.t==='mesa');
+  assert.ok(mesa&&brinda,'la familia brinda en '+turno);
+  assert.ok(cajaVecino(brinda).x0>cajaVecino(mesa).x1,'el brazo queda al lado de la mesa');
+  assert.ok(cajaVecino(brinda).x1<382,'el brindis no se pierde detrás del árbol');
+}

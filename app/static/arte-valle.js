@@ -275,6 +275,22 @@ export function sitiosLadera({ W, H = 1e4, sx, sy, izq = [], der, nv, pts = [], 
         if (roca) break;
       }
     }
+    // La orilla solo limita la mitad derecha. En móviles cortos, junto
+    // al primer recodo puede quedar un claro seco al otro lado. Recorrer
+    // solo esa franja adicional y comprobar el cartucho completo.
+    if (!roca && W < 700 && izq.length && pts.length) {
+      const tam = .76 * k, dx = 31 * tam, dy = 13 * tam;
+      for (let y = pts[0][1] - 36 * k; y > Math.max(bajo, alto) && !roca; y -= 2 * k) {
+        const fin = Math.min(sx - 4, lago.cx - lago.rx - 6, xDer(y - dy) - 4) - dx;
+        for (let x = xIzq(y - dy) + dx + 2; x < fin; x += 2 * k) {
+          if (cajas.some(c => cruza([x-dx-4,y-dy-4,x+dx+4,y+dy+4],c))) continue;
+          const puntos = [[x-dx,y-dy],[x+dx,y-dy],[x-dx,y+dy],[x+dx,y+dy],[x,y],[x,y-dy],[x,y+dy]];
+          if (!puntos.every(([px,py]) => libre(px,py,12*k) && (!quebrada || distLinea(px,py,quebrada.pts) >= 6*k))) continue;
+          roca = {x,y,k:tam};
+          break;
+        }
+      }
+    }
   }
   return { quebrada, roca };
 }

@@ -1718,7 +1718,21 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   const memoriaL = sats <= 0 && memoria > 0 ? enAltura(altitud(memoria, esc)) : 0;
   if (memoriaL > 4) plano.querySelector('#m-eco').innerHTML = `<path class="sendero-memoria" d="${camino.getAttribute('d')}" stroke-dasharray="${f1(memoriaL)} ${f1(L)}"/>`;
   // El eco deja una estela de luz por el tramo que subiste en este año (de su sitio al tuyo).
-  if (ecoP) plano.querySelector('#m-eco').innerHTML = `<path class="eco-estela" d="${camino.getAttribute('d')}" stroke-dasharray="0 ${f1(ecoTramo[0])} ${f1(ecoTramo[1])} ${f1(L)}"/><g transform="translate(${f1(ecoP.x)} ${f1(ecoP.y)})"><g class="eco-fantasma"><ellipse class="eco-halo" rx="12" ry="4.2" cy="0.5"/>${(() => { const c = cajaTu(ec); return `<rect class="eco-anillo" x="${f1(c.x)}" y="${f1(c.y)}" width="${f1(c.w)}" height="${f1(c.h)}"/>`; })()}<ellipse class="eco-punto" rx="5" ry="1.9" cy="0.5"/><g class="tu">${osoTu({ k: kTu(ec) * 0.92 })}</g></g></g>`;
+  let asientoEco;
+  if (ecoP) {
+    // La huella y la estela siempre marcan la cifra de hace un año.
+    // En una curva cerrada solo se aparta la figura, unida a la huella.
+    const llegada = camino.getPointAtLength(enAltura(altitud(sats, esc)));
+    asientoEco = sitioEco(ecoP, llegada, campos, ec, W, by);
+    const a = asientoEco, c = cajaTu(ec);
+    const enlace = a === ecoP ? '' : `<path class="eco-hilo" d="M${f1(ecoP.x)} ${f1(ecoP.y)}L${f1(a.x)} ${f1(a.y)}"/>`;
+    plano.querySelector('#m-eco').innerHTML =
+      `<path class="eco-estela" d="${camino.getAttribute('d')}" stroke-dasharray="0 ${f1(ecoTramo[0])} ${f1(ecoTramo[1])} ${f1(L)}"/>${enlace}`
+      + `<ellipse class="eco-punto" cx="${f1(ecoP.x)}" cy="${f1(ecoP.y)}" rx="5" ry="1.9"/>`
+      + `<g class="eco-fantasma" transform="translate(${f1(a.x)} ${f1(a.y)})"><ellipse class="eco-halo" rx="12" ry="4.2" cy="0.5"/>`
+      + `<rect class="eco-anillo" rx="${f1(c.w / 2)}" x="${f1(c.x)}" y="${f1(c.y)}" width="${f1(c.w)}" height="${f1(c.h)}"/>`
+      + `<g class="tu">${osoTu({ k: kTu(ec) * 0.92 })}</g></g>`;
+  }
   if (plano !== host) {
     yield;
     montar();
@@ -1727,7 +1741,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // del último yield puede intentar encenderse en la generación anterior.
   montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, quebrada: ladera.quebrada });
   instalarMoneda(host);
-  estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, primera, dibujarGuia, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
+  estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, primera, dibujarGuia, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, asiento: asientoEco, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
   estado.papel = sitioPapelV && host.querySelector('.papel-picado') ? sitioPapelV : null;
   estado.franjaTren = hayVia ? { x: 0, y: via.via - 48 * via.k, w: via.tunel + 16 * via.k, h: 56 * via.k } : null;
   estado.sendero = elementosSendero(host, L);
@@ -2831,6 +2845,28 @@ function huellas(l) {
   caja.innerHTML = n ? `<path class="huellas-oso" data-n="${n}" d="${dd}"/>` : '';
 }
 
+// Un tramo largo del sendero puede volver casi al mismo punto. Contar
+// el abrigo y la mochila de los dos osos, además de los refugios.
+function sitioEco(p, yo, campos, ec, W, base) {
+  const c = cajaTu(ec), margen = 9;
+  const libres = campos.map(campo => cajaCampamento(campo, ec));
+  const cabe = ({x, y}) => {
+    if (Math.abs(x - yo.x) < c.w + margen && Math.abs(y - yo.y) < c.h + margen) return false;
+    const a = x + c.x - 2, b = y + c.y - 2, d = a + c.w + 4, e = b + c.h + 4;
+    return a > 3 && d < W - 3 && e < base + 4 &&
+      !libres.some(t => a < t.x + t.w && d > t.x && b < t.y + t.h && e > t.y);
+  };
+  if (cabe(p)) return p;
+  const lado = p.x < yo.x ? -1 : 1;
+  for (let d = 6; d <= 54; d += 3) {
+    for (const [dx, dy] of [[lado,0],[-lado,0],[.7*lado,.7],[-.7*lado,.7],[0,1]]) {
+      const q = {x:p.x+d*dx, y:p.y+d*dy};
+      if (cabe(q)) return q;
+    }
+  }
+  return p;
+}
+
 function cajaCampamento({ m, p, cima, lado }, e) {
   return cima ? { x: p.x + 8 * e, y: p.y - 33 * e, w: 33 * e, h: 40 * e, m }
     : { x: p.x + (lado < 0 ? -38 : 3) * e, y: p.y - 38 * e, w: 35 * e, h: 42 * e, m };
@@ -2852,7 +2888,11 @@ function etiquetar(yo, sats = estado.sats) {
   // (Campamento 31) «Tú» es un osito: ocupa su caja, de la mochila al palito y de las orejas a los pies (más 2 px de aire).
   const tb = cajaTu(estado.ec || 1);
   cajas.push({ x: yo.x + tb.x - 2, y: yo.y + tb.y - 2, w: tb.w + 4, h: tb.h + 4 });
-  if (estado.eco) cajas.push({ x: estado.eco.p.x - 12, y: estado.eco.p.y - 12, w: 24, h: 24 });
+  if (estado.eco) {
+    const { p, asiento } = estado.eco;
+    cajas.push({ x: asiento.x + tb.x - 1, y: asiento.y + tb.y - 1, w: tb.w + 2, h: tb.h + 2 });
+    if (p !== asiento) cajas.push({ x: p.x - 5, y: p.y - 2, w: 10, h: 4 });
+  }
   // (Campamento D) En la pantalla grande el saldo (la cifra y su unidad) también ocupa su sitio: ningún rótulo se le acerca a menos de
   // 20 px (los 8 de aire de la regla y los 12 que se corre contra el quemado: tv.js, `derivaTele`).
   if (document.documentElement.dataset.tv === '1') {
@@ -2934,13 +2974,19 @@ function etiquetar(yo, sats = estado.sats) {
   }
   // El rótulo del eco, pequeño y sin placa, donde quepa (si no cabe, el eco queda sin letrero: la descripción de la montaña lo dice).
   if (estado.eco) {
-    const keco = kr > 1 ? (kr * 16) / 12 : 1, q = estado.eco.p, w = 62 * keco, h = 18 * keco; // (D) en la tele, a 26 px como los demás
-    const opc = [
-      { x: q.x + 13, y: q.y - h / 2, w, h, anclaje: 'start', tx: q.x + 15 },
-      { x: q.x - 13 - w, y: q.y - h / 2, w, h, anclaje: 'end', tx: q.x - 15 },
-      { x: q.x - w / 2, y: q.y - 14 - h, w, h, anclaje: 'middle', tx: q.x },
+    const { p, asiento: q } = estado.eco;
+    const keco = kr > 1 ? (kr * 16) / 12 : 1, w = 62 * keco, h = 18 * keco;
+    // Rodear tanto la figura como su marca en la curva, también si están separadas.
+    const inicio = Math.min(p.x - 8, q.x + tb.x - 4), fin = Math.max(p.x + 8, q.x + tb.x + tb.w + 4);
+    const bajoYo = yo.y + tb.y + tb.h + 4 + h / 2;
+    const opc = [p.y, q.y + tb.y + tb.h / 2, q.y + h / 2, q.y + tb.y, ...(Math.abs(bajoYo - p.y) < h ? [bajoYo] : [])].flatMap(cy => [
+      { x: fin, y: cy - h / 2, w, h, anclaje: 'start', tx: fin + 2 * keco },
+      { x: inicio - w, y: cy - h / 2, w, h, anclaje: 'end', tx: inicio - 2 * keco },
+    ]);
+    opc.push(
+      { x: q.x - w / 2, y: q.y + tb.y - 4 - h, w, h, anclaje: 'middle', tx: q.x },
       { x: q.x - w / 2, y: q.y + 12, w, h, anclaje: 'middle', tx: q.x },
-    ];
+    );
     const b = opc.find((o) => !choca(o, 'eco'));
     if (b) { cajas.push(b); s += `<text class="eco-txt" x="${f1(b.tx)}" y="${f1(b.y + 13 * keco)}" text-anchor="${b.anclaje}">hace 1 año</text>`; }
   }

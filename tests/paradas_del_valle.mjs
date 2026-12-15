@@ -14,8 +14,12 @@ const libro=[apertura,...habitual];
 
 // El servidor actualiza el precio cada 30 s. También los refrescos deben
 // leer la cotización del escenario, aunque una pasada tarde más de 30 s.
-const precios=new WeakMap();
+// La consulta del minuto puede coincidir con el cambio de álbum en una
+// máquina lenta. El servidor de prueba debe devolver el mismo libro de
+// escenario que acaba de pintar la página, incluso para una lista vacía.
+const precios=new WeakMap(), compras=new WeakMap();
 async function mostrar(p,datos) {
+  if(datos.compras)compras.set(p,datos.compras);
   const previa=precios.get(p)??{precio:65000,viejo:false};
   precios.set(p,{precio:'precio' in datos?datos.precio:previa.precio,viejo:datos.viejo??previa.viejo});
   return p.evaluate(async datos=>{
@@ -342,6 +346,8 @@ try{
     p.setDefaultTimeout(18000);
     try {
       await p.clock.setFixedTime(new Date('2026-12-13T18:00:00Z'));
+      await p.route('**/api/compras',r=>r.request().method()==='GET' && compras.has(p)
+        ?r.fulfill({json:compras.get(p)}):r.continue());
       await p.route('**/api/precio',r=>r.fulfill({json:{precio:65000,viejo:false,ts:Date.UTC(2026,11,13,18),fuente:'Coinbase',...precios.get(p)}}));
       await abrir();
       await p.evaluate(axe.source);

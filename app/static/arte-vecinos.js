@@ -612,6 +612,34 @@ const DIARIOS = ['alba', 'amanece', 'manana', 'mananaLibre', 'tp-mangos', 'torti
  * a la pupusera), en el corredor de la abuela (a los pies de su taburete, a un lado o al otro) o a un lado del redondel de aserrín.
  */
 const CHUCHO = { puesto: [['calle', 0, -6], ['calle', 0, -9]], abuela: [['corredor', 0, -3.4], ['corredor', 0, 3.4], ['corredor', 0, 0]], aserrin: [] }; // (el aserrín: su sitio de siempre en la plaza ya queda junto al redondel)
+
+// Si un árbol ocupa el extremo de la calle, mover la fila o la mesa hasta
+// el borde libre más cercano. Mantener quién está a cada lado y medir
+// también la cesta y el sombrero. Si el claro es muy pequeño, cada uno
+// prueba los lugares alternativos de siempre.
+function juntarEnCalle(grupo, lug) {
+  if (grupo.length < 2 || !lug.borde) return;
+  const margen = .44 * grupo[0].k;
+  const orden = [...grupo].sort((a, b) => a.x - b.x);
+  const cajas = orden.map(cajaVecino);
+  // El primer elemento es el centro del encuentro, la mesa o la cocinera.
+  const centro = orden.indexOf(grupo[0]);
+  const medir = (suma, c) => suma + c.x1 - c.x0 + margen;
+  const ancho = cajas.reduce(medir, 0) - margen;
+  const base = cajas[centro].x0 - cajas.slice(0, centro).reduce(medir, 0);
+  const alto = Math.min(...cajas.map(c => c.y0)), bajo = Math.max(...cajas.map(c => c.y1));
+  const reservas = (lug.ocupado ?? []).filter(c => c.y0 < bajo && c.y1 > alto);
+  const [min, max] = lug.borde;
+  const sitios = [base, min, max - ancho, ...reservas.flatMap(c => [c.x0 - ancho - margen, c.x1 + margen])];
+  let x = sitios.sort((a,b) => Math.abs(a-base) - Math.abs(b-base))
+    .find(z => z >= min && z + ancho <= max && reservas.every(c => z + ancho < c.x0 || z > c.x1));
+  if (x == null) return;
+  for (const [i, v] of orden.entries()) {
+    v.x += x - cajas[i].x0;
+    x += cajas[i].x1 - cajas[i].x0 + margen;
+  }
+}
+
 export const PERRO_TURNOS = ['alba', 'amanece', 'manana', 'tortillas', 'salida', 'siesta', 'pupusas', 'posada', 'fresca', 'tp-mejenga', 'tp-charcos']; // (43) en la mejenga se echa en la calle: la plaza es la cancha; (44) los charcos son la hora de las pupusas
 /**
  * (Campamento 52, idea 230) Los ocho vecinos de siempre: cada uno con su color de ropa (el mismo en todos los turnos: lo fija la persona,
@@ -880,14 +908,16 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
     if (t === 'posada') { quien('tienda', 'portal', 0, { t: 'espaldas' }); en('portal', 0, 'osezno', { r: 2, s: OSEZNO, dx: 3.2, dy: 0.5 }); }
     const k = c(2);
     // La pupusera es la tortillera; espera el panadero (o la maestra); el sacristán, en el atrio, enciende la iglesia (234, 147).
+    const inicioFila = L.length;
     quien('tortillera', 'calle', 0, { t: 'pupusera' }); quien(k ? 'maestra' : 'panadero', 'calle', 0, { t: k ? 'maestra' : 'vecino', dx: 6.2, f: -1 }); en('calle', 0, 'osezno', { r: 1, s: OSEZNO, dx: 9.6, f: -1 });
     // (40, 142, fundida en la 141) Viernes, sábado y domingo hay más fila donde la pupusera (hasta los ocho de siempre).
     if ([5, 6, 0].includes(sem)) { // del otro lado de la plancha (hacia la plaza) y, si ahí no caben, detrás de los que esperan; sin salirse de la calle
       for (const [id, tipo, dx, dx2, s] of [['pescador', 'pescador', -6.6, 12.6, 1], ['tienda', 'vendedora', -10, 15.8, 1], ['', 'osezno', -13, 19, OSEZNO]]) {
         if (id) quien(id, 'calle', 0, { t: tipo, dx, f: 1, fila: true, otro: dx2 - dx }); else en('calle', 0, tipo, { r: 0, s, dx, f: 1, fila: true, otro: dx2 - dx });
       }
+      if (!nCh && t === 'pupusas') juntarEnCalle(L.slice(inicioFila), lug);
     }
-    quien('abuela', 'corredor', 0); quien('sacristan', 'atrio', 3);
+    quien('abuela', 'corredor', 0, { alt: [['corredor', 1], ['plaza', 4]] }); quien('sacristan', 'atrio', 3);
     perro('calle', 0, -6); // (145) junto a la pupusera, esperando
   }
   // (40, 139) La fresca: de 20:00 a 22:00 los vecinos sacan su silla a la acera (uno junto al farol de la plaza, que de noche se ve); los
@@ -915,8 +945,10 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
   else if (t === 'nb-compras') { en('atrio', 0, 'vendedora', { r: 0 }); en('plaza', 0, 'vendedora', { r: 2, f: -1 }); en('calle', 1, 'escalera', { r: 0 }); en('calle', 0, 'matate', { r: 2 }); en('plaza', 2, 'huacal', { r: 1 }); en('corredor', 1, 'escoba', { r: 1, actor: 'barre' }); en('corredor', 0, 'abuela', { r: 2 }); en('plaza', 4, 'oseznoArriba', { s: OSEZNO, r: 1 }); }
   else if (t === 'nb-tamales') { en('calle', 0, 'tamales', { r: 0 }); en('calle', 0, 'sentado', { r: 2, dx: 6.4, f: -1 }); en('atrio', 1, 'regalo', { r: 0 }); en('calle', 1, 'vecina', { r: 1, f: -1 }); en('corredor', 0, 'abuela', { r: 2 }); oseznos(3); pelota(); }
   else if (t === 'nb-cena' || t === 'f31-cena') {
+    const inicioCena = L.length;
     en('calle', 0, lug.forma === 'tel' || lug.forma === 'acostado' ? 'mesaCorta' : 'mesa', { dx: 3 });
     en('calle', 0, t === 'nb-cena' ? 'sentado' : 'brindis', { r: 0, dx: -6.5 }); en('calle', 0, 'brindis', { r: 1, dx: 12.5, f: -1, actor: 'brinda' });
+    juntarEnCalle(L.slice(inicioCena), lug);
     en('calle', 1, t === 'nb-cena' ? 'brindis' : 'sentado', { r: 2, f: -1 }); en('corredor', 0, 'abuela', { r: 2 }); oseznos(3, 'oseznoLuz');
     if (t === 'nb-cena') en('portal', 0, 'espaldas', { r: 0 }); else en('atrio', 1, 'vecina', { r: 1 });
   }
