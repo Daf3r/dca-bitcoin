@@ -10,6 +10,13 @@ try{
     const dia='2026-12-14';
     const {p,abrir,cerrar,foto}=await pagina(b,s.url,{width,height,lector,dia,hora:10,muestra:true,
       tema:lector?'claro':'oscuro',efectos:lector?'ninguno':'todos',config:{delDia:dia,letra:lector?'muy-grande':''}});
+    // La fecha del valle solo controla el paisaje. El máximo del 14 de
+    // noviembre está justo en el límite de 30 días del aviso financiero.
+    await p.clock.setFixedTime(new Date(dia+'T10:00:00-06:00'));
+    // El reloj de Playwright sustituye performance. Contar las respuestas
+    // reales del navegador para comprobar el recurso compartido.
+    const insignias=[];
+    p.on('response',r=>{if(r.url().includes('/insignias.svg?'))insignias.push(r.status());});
     p.setDefaultTimeout(30000);
     await abrir();
     const medallas=p.locator('#res-medallas');
@@ -83,7 +90,7 @@ try{
       fondos.push(dibujo[1]);
     }
     assert.equal(new Set(fondos).size,4);
-    assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/insignias.svg?')).length),1);
+    assert.deepEqual(insignias,[200]);
     assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
     await cerrar();
     console.log('295–296 · aviso de precio, cierres e insignias',width,lector?'lectura':'administración');

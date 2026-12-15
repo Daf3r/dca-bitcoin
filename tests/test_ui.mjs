@@ -108,6 +108,11 @@ async function guardarYCerrarHoja(p) {
 const sinTransiciones = (p, timeout = 8000) => p.waitForFunction(() => document.getAnimations().every((a) => !(a instanceof CSSTransition) || a.playState !== 'running'), null, { timeout, polling: 'raf' });
 // La entrada dibuja por planos después de cargar la red. El SVG se inserta completo al final.
 const esperarMontana = p => p.locator('#montana > svg[role="img"][viewBox]').waitFor({ state: 'visible', timeout: 8000 });
+// El relevo cambia temporalmente los brazos de los vigías y el vidrio
+// de los refugios. Las tres señales se miden en quince_faroles.mjs.
+const esperarFinRelevo = p => p.waitForFunction(() => document.querySelector('#m-yo:not(.anda)')
+  && document.querySelector('#montana #m-osos:not([data-relevo])')
+  && !document.querySelector('#m-campos [data-senal]'), null, { timeout: 10_000 });
 const entradaConMontana = async (p, srv) => {
   await p.goto(`${srv.url}/login`);
   await esperarMontana(p);
@@ -4856,6 +4861,7 @@ try {
       const efectos = () => { try { localStorage.setItem('libro.efectos', 'todos'); localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } };
       // Escritorio, de noche: tres hitos alcanzados (mojón, pilar y obelisco, cada uno más alto) y la cumbre como siguiente.
       const n = await entrar(navegador, srv, ADMIN, { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, hora: 20 }, efectos); await cerrar(n.p);
+      await esperarFinRelevo(n.p);
       const a = await medir(n.p);
       const hitos = a.campos.filter((c) => !c.cima), cima = a.campos.find((c) => c.cima);
       eq([hitos.length, hitos.every((c) => c.alcanzado), cima.sig], [3, true, true], 'arte: tres hitos alcanzados y la cumbre como siguiente');
@@ -8813,9 +8819,7 @@ try {
         variante = v;
         await t2.p.reload({ waitUntil: 'networkidle' });
         await cerrar(t2.p);
-        // El farol, la estrella y el saludo cambian los brazos durante unos
-        // segundos. Comparar todos los trazos al terminar el relevo.
-        await t2.p.waitForFunction(() => document.querySelector('#m-yo:not(.anda)') && document.querySelector('#montana #m-osos:not([data-relevo])'), null, { timeout: 10_000 });
+        await esperarFinRelevo(t2.p);
         return t2.p.evaluate((q) => {
           const lista = [], fuera = (h) => Boolean(q) && h.matches(q);
           const valor = (a) => a.value.replace(/--fase:[^;]*;?/g, '').replace(/-?\d+(\.\d+)?(e-?\d+)?/g, '#').replace(q ? /\s*\bcon-aurora\b/ : /^\b$/, '');
