@@ -147,6 +147,26 @@ try{
         });
         assert.ok(rebote<=1,'El indicador desplaza la página '+rebote+' px a '+width+' px');
         await p.waitForFunction(()=>!document.querySelector('#principal[data-entra]'));
+      }else{
+        // En «Todo junto», Anotar pasa del centro al borde al girar.
+        // Medir en el propio resize descubre el primer cuadro, antes de que termine la transición.
+        for(const [w,h] of [[390,844],[844,390],[320,568]]){
+          const giro=await p.evaluateHandle(()=>{
+            const medida={};
+            window.addEventListener('resize',()=>{
+              const {left,right}=document.getElementById('anotar').getBoundingClientRect();
+              Object.assign(medida,{left,right,ancho:innerWidth});
+            },{once:true});
+            return medida;
+          });
+          try{
+            await p.setViewportSize({width:w,height:h});
+            await p.waitForFunction(m=>m.ancho,giro);
+            const {left,right,ancho}=await giro.jsonValue();
+            assert.ok(ancho===w && left>=0 && right<=ancho && right-left>=48,
+              `Anotar al girar a ${w} px ocupa de ${left} a ${right}`);
+          }finally{await giro.dispose()}
+        }
       }
       console.log('OK · Atajos',width);
     }finally{await cerrar();}

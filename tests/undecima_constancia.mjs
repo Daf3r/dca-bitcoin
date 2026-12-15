@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import axe from 'axe-core';
-import {pagina, servidor} from './segunda_base.mjs';
+import {comprobarToque, pagina, servidor} from './segunda_base.mjs';
 
 const b = await chromium.launch(), s = await servidor('portafolio');
 try {
@@ -40,6 +40,7 @@ try {
         assert.deepEqual(arranque,{lejos:true,rastro:false,dibujo:false,huellas:52});
       }
       await disparar('constancia');
+      await comprobarToque(p, ['#sem-ant', '#sem-sig']);
       assert.equal(await tarjeta.evaluate(el=>el.offsetHeight),altura);
       assert.ok(await semanas.evaluate(el=>el.classList.contains('entra')));
       assert.equal(await p.locator('#const-mirador .cs-cara').count(),1);
