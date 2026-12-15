@@ -13,7 +13,7 @@ import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, reco
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
 import { sitiosPueblo, lugaresPueblo, cajaCasa, altoAtrio, TERRAZA, ANCHO_PERRO, COLA_PERRO, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
 import { OSOS, osos, sitioOsos, piesOsos, dentroDe, osoTu, planosCarpa, CAJA_TU, K_OSO, PUNTAS_ESTIRA, PUNTAS_SOMBRERO, zetas, CAJA_ZETAS, plantado, etapaOsoNieve } from './arte-osos.js';
-import { escalaValle, formaValle, sitiosValle, sitiosLadera, sitiosDeRoca, roquedo, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, quebrada, pasoDelAgua, tule, vidaLago, orillaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
+import { escalaValle, formaValle, sitiosValle, sitiosLadera, sitiosDeRoca, roquedo, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, alBordeDelPueblo, quebrada, pasoDelAgua, tule, vidaLago, orillaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
 const f1 = (n) => n.toFixed(1);
 /** (Campamento 39) Un círculo como subtrazo, redondeado como el `<circle>` de antes (centro y radio a una décima): para juntar muchos en un trazo. */
 const circuloD = (cx, cy, r) => { const x = Number(f1(cx)), y = Number(f1(cy)), q = Number(f1(r)); return `M${f1(x - q)} ${f1(y)}a${f1(q)} ${f1(q)} 0 1 0 ${f1(2 * q)} 0a${f1(q)} ${f1(q)} 0 1 0 ${f1(-2 * q)} 0Z`; };
@@ -1488,13 +1488,13 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   }
   host.style.setProperty('--v-peri-d', `${f1(valle.aves.dist)}px`); // (22B) cuánto vuelan los pericos
   const solV = c.sol[0] >= c.sx ? 1 : -1;
-  const arbolV = valle.arbol ? { ...valle.arbol, ...arbolDelPrimerDia(anios), sol: solV } : null;
+  const arbolV = valle.arbol ? alBordeDelPueblo({ ...valle.arbol, ...arbolDelPrimerDia(anios), sol: solV }, valle.forma, bx) : null;
   // (Campamento 22C) El pueblo al pie, donde arranca el sendero: la iglesia con su plaza, las casas, la gente; el camino real llega de
   // la plaza a la salida.
   // (Campamento D) `--pueblo-k` (styles.css): en la pantalla grande a 1080p el pueblo va más grande; el llano, el primer plano y el
   // teleférico siguen a su escala de siempre (`pb.u0`).
   yield;
-  const pb = sitiosPueblo({ W, H, forma: valle.forma, by, bx, pts, lago: lg, techo, sol: solV, alza: veloFino, escala: escalaPueblo,
+  const pb = sitiosPueblo({ W, H, forma: valle.forma, by, bx, pts, lago: lg, techo, sol: solV, alza: veloFino, escala: escalaPueblo, linde: arbolV?.linde,
     patio, navidad: Boolean(Cc?.navidad?.(hoyC)) });
   if (pb.plaza) { const pzx = (pb.plaza.xr ?? pb.plaza.x) + 12 * pb.u; valle.camino = { ...valle.camino, ini: [pzx, pb.yg + 1.5 * pb.u], ctrl: [(pzx + bx) / 2, Math.max(by, pb.yg - 4 * pb.u)], ancho: [5 * pb.u, 3 * pb.u] }; }
   // (Pulido del paisaje bajo) En escritorio y acostado la calle del pueblo ya lleva a la salida: el camino real pasaba por debajo de ella

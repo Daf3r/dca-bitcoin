@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {reparto,cajaVecino} from '../app/static/arte-vecinos.js';
+import {alBordeDelPueblo,cajasArbol,escalaValle} from '../app/static/arte-valle.js';
+import {arbolDelPrimerDia} from '../app/static/lib.js';
 import {viajePosada} from '../app/static/costumbres-calle.js';
 import {coreografia,programaCalle} from '../app/static/calle-viva.js';
 import {lugaresPueblo,piezasCasa,pueblo,sitiosPueblo} from '../app/static/arte-pueblo.js';
@@ -111,3 +113,32 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
 }
 assert.ok(portales>=20&&placas>=60&&noches>=144);
 console.log('348 ·',portales,'portales y',placas,'distintivos y',noches,'posadas');
+
+// De retoño a árbol grande. El conacaste comparte suelo con el último
+// puesto en las pantallas anchas. El horno y la escuela deben seguir ahí.
+let copas=0;
+for(const [W,H,bx,escala] of [[1120,757,291,1],[1360,660,530,1],[1440,774,466,1],
+    [1680,880,533,1],[1920,880,653,1.2],[1920,1080,576,1.35],[2560,880,1173,1.2]]){
+  const k=escalaValle(W,H,'esc'),ra=34*k,by=.92*H;
+  for(const sol of [-1,1])for(const navidad of [true,false]){
+    const opts={forma:'esc',W,H,bx,by,escala,sol,navidad,patio:true,techo:H*.42};
+    const fila=sitiosPueblo(opts).piezas.filter(q=>q.tipo==='casa');
+    assert.ok(fila.length>=2,W+' dos fachadas también sin árbol');
+    for(const edad of [0,.99,1,2,4,6]){
+      const arbol=alBordeDelPueblo({x:bx-ra-10,y:by+3,k,ra,...arbolDelPrimerDia(edad)},'esc',bx);
+      const limites=cajasArbol(arbol);
+      const sit=sitiosPueblo({...opts,linde:arbol.linde}),lug=lugaresPueblo(sit);
+      assert.ok(lug.umbrales.some(c=>c.aula)&&lug.umbrales.some(c=>c.horno),W+' conserva ambos oficios');
+      assert.ok(lug.umbrales.length>=fila.length,W+' caben todas las casas');
+      assert.ok(limites.every(c=>c[2]<bx-12),W+' la copa deja ver la salida');
+      const fin=Math.min(...limites.map(c=>c[0]));
+      for(const q of sit.piezas.filter(q=>q.tipo==='casa')){
+        const c=piezasCasa(q.x,sit.yg,q.s,q.i,sit.u,sol);
+        assert.ok([...c.techo,...c.techoS].every(([x])=>x<fin-2),W+' alero libre a los '+edad+' años');
+      }
+      if(navidad)assert.ok(sit.plaza.pesebre,W+' conserva el portal');
+      copas++;
+    }
+  }
+}
+console.log('348 ·',copas,'distribuciones de la calle junto al conacaste');

@@ -6,9 +6,10 @@ import {servidor,pagina} from './segunda_base.mjs';
 
 const s=await servidor('portafolio'),b=await chromium.launch();
 try{
-  for(const [width,height,regalo] of [[1440,900],[1360,768],[320,568],[430,873],[390,844,true]]){
-    const pc=width>1000,dia=pc?'2026-03-10':regalo?'2026-12-25':'2026-12-15';
-    const {p,abrir,cerrar}=await pagina(b,s.url,{width,height,escala:1,dia,hora:pc?8.05:regalo?9:15,muestra:true,tema:'oscuro'});
+  for(const [width,height,regalo] of [[1440,900],[1360,768],[1120,880],[320,568],[430,873],[390,844,true]]){
+    const pc=width>1000,posada=width===1120;
+    const dia=posada?'2026-12-18':pc?'2026-03-10':regalo?'2026-12-25':'2026-12-15';
+    const {p,abrir,cerrar}=await pagina(b,s.url,{width,height,escala:1,dia,hora:posada?19:pc?8.05:regalo?9:15,muestra:true,tema:'oscuro'});
     const errores=[];
     p.on('pageerror',e=>errores.push(e.message));
     try{
@@ -27,6 +28,14 @@ try{
       });
       assert.ok(margen>0,`${width} px · margen del farol bajo la terraza ${margen}`);
       if(pc){
+        const aire=await p.locator('#montana').evaluate(g=>{
+          const copa=g.querySelector('.v-arbol .v-ar-copa').getBoundingClientRect();
+          const tejas=g.querySelector('.v-pueblo .v-teja:not(.v-teja-atras)').getBoundingClientRect();
+          return copa.left-tejas.right;
+        });
+        assert.ok(aire>0,`${width} px · espacio entre la última casa y el conacaste ${aire}`);
+      }
+      if(pc&&!posada){
         await p.waitForSelector('#montana > .v-paseantes[data-escena="familia"][data-actividad="pesca"]');
         const libre=await p.locator('#montana .lago').evaluate(lago=>{
           const cx=Number(lago.dataset.gz)/2;

@@ -4,7 +4,7 @@
 // sigue a la hora; lo de temporada se dibuja siempre y el CSS lo enseña cuando toca (`html[data-milpa]`, `[data-navidad]`, …).
 // `sitiosValle` decide dónde va cada cosa según el tamaño (en el teléfono, su propia versión: dos ranchos y menos piezas); lo coloca
 // montana.js en tres capas: detrás de la montaña (`#m-v-fondo`), sobre su ladera (`#m-v-ladera`) y al pie (`#m-v-pie`).
-import { facetas } from './arte.js';
+import { follaje } from './arte-pueblo.js';
 
 const f1 = (n) => n.toFixed(1);
 const P = ([x, y]) => `${f1(x)} ${f1(y)}`;
@@ -514,7 +514,7 @@ export function caminoReal({ ini, ctrl, fin, ancho: [a0, a1], k }) {
 // ------------------------------------------------------------------------------------------------ el árbol del primer día (idea 50)
 /**
  * Un conacaste junto a la salida, sembrado el día de la primera compra: crece con los años del libro (retoño, joven, árbol, grande) y,
- * en la época seca, bota la hoja (el CSS ralea la copa y enseña sus ramas). Copa de sombrilla, ancha y baja, facetada como la roca.
+ * en la época seca, bota la hoja (el CSS ralea la copa y enseña sus ramas). Copa de sombrilla, ancha y baja, con la misma luz que la ceiba.
  */
 /**
  * (Campamento 40, pedido del dueño) Las cajas del árbol del primer día ([x0, y0, x1, y1]: el tronco con sus ramas bajas y la copa), con
@@ -526,6 +526,15 @@ export function cajasArbol({ x, y, k, ra, etapa, tam }) {
   if (etapa === 'retono') { const h = 14 * k * (0.7 + s), a = 5 * k * (0.8 + s) + 1.2 * k; return [[x - a, y - h - 4.6 * k, x + a, y + 0.6 * k]]; }
   const rx = ra * (0.45 + 0.55 * s), ry = rx * (etapa === 'joven' ? 0.5 : 0.36), alto = rx * (etapa === 'joven' ? 1.1 : 0.86), cy = y - alto, tw = rx * 0.1 + 0.9 * k;
   return [[x - tw - 0.5 * k, cy + ry * 0.7, x + tw + 0.5 * k, y + 1.2 * k], [x - rx * 1.05, cy - ry * 1.3, x + rx * 1.05, cy + ry * 1.2]];
+}
+// En escritorio el conacaste y las fachadas comparten la calle. Reservar
+// la copa que tiene hoy a la izquierda del inicio del sendero. Un retoño
+// necesita menos terreno que un árbol de cinco años.
+export function alBordeDelPueblo(arbol,forma,bx){
+  if(forma!=='esc'||arbol.x>=bx)return arbol;
+  const radio=Math.max(...cajasArbol(arbol).map(c=>c[2]-arbol.x));
+  const x=bx-15-radio;
+  return {...arbol,x,linde:x-radio-3};
 }
 export function arbolPrimerDia({ x, y, k, ra, etapa, tam, sol = 1 }) {
   const s = tam;
@@ -543,15 +552,19 @@ export function arbolPrimerDia({ x, y, k, ra, etapa, tam, sol = 1 }) {
   // más alta) facetadas como la roca: así no es un hongo de un solo plato.
   const rx = ra * (0.45 + 0.55 * s), ry = rx * (etapa === 'joven' ? 0.5 : 0.36), alto = rx * (etapa === 'joven' ? 1.1 : 0.86);
   const cy = y - alto, tw = rx * 0.1 + 0.9 * k;
-  const tronco = poli([[x - tw, y], [x + tw, y], [x + tw * 0.7, cy + ry * 0.7], [x - tw * 0.7, cy + ry * 0.7]]);
-  const luzT = poli([[x + sol * 0.15 * tw, y], [x + sol * tw, y], [x + sol * tw * 0.7, cy + ry * 0.7], [x + sol * 0.1 * tw, cy + ry * 0.7]]);
-  const ramas = [[-0.7, 0.35], [-0.36, -0.05], [0.12, -0.2], [0.5, 0.1], [0.78, 0.38]].map(([u, v]) => `M${f1(x)} ${f1(cy + ry * 1.1)}Q${f1(x + rx * u * 0.35)} ${f1(cy + ry * 0.75)} ${f1(x + rx * u)} ${f1(cy + ry * v)}`).join('');
-  let c = facetas(x - rx * 0.5, cy + ry * 0.32, rx * 0.52, ry * 0.86, [1, 0.94, 1.05, 0.97, 1.02, 0.92, 1.03], sol, 0.4, undefined, 0.5);
-  c = facetas(x + rx * 0.52, cy + ry * 0.26, rx * 0.5, ry * 0.84, [0.96, 1.04, 0.95, 1.02, 0.93, 1.05, 0.98], sol, 0.9, c, 0.5);
-  c = facetas(x + rx * 0.02, cy - ry * 0.12, rx * 0.62, ry, [1, 0.94, 1.03, 0.97, 1.05, 0.92, 1.02, 0.98], sol, 0.15, c, 0.46);
+  const pie=(a,b)=>P([x+sol*a*tw,y-b*alto]);
+  const tronco=`M${pie(-1.1,0)}Q${pie(-.55,.29)} ${pie(-.73,.82)}L${pie(.56,.8)}Q${pie(.53,.21)} ${pie(1.09,.02)}L${pie(.26,.07)} ${pie(.13,-.015)} ${pie(-.26,.04)}Z`;
+  const luzT=`M${pie(.97,.03)}Q${pie(.49,.22)} ${pie(.55,.75)}L${pie(.23,.8)}Q${pie(.12,.27)} ${pie(.58,.08)}Z`;
+  const rama=(a,b)=>P([x+sol*a*rx,cy+b*ry]);
+  const ramas=[[-.72,.27],[-.36,-.05],[.12,-.2],[.51,.1],[.77,.32]].map(([u,v])=>
+    `M${rama(0,1.1)}Q${rama(u*.23,.59)} ${rama(u,v)}`).join('');
+  const c=follaje(x,cy+.44*ry,rx,1.32*ry,sol);
+  // Dos bordes de sol sobre la copa de sombrilla. Los gajos más bajos
+  // aún asoman en la estación seca, cuando el conacaste pierde hojas.
+  const filo=`M${rama(.24,-.69)}Q${rama(.54,-.76)} ${rama(.66,-.29)}M${rama(.76,-.08)}Q${rama(.96,.05)} ${rama(.95,.47)}`;
   return `<g class="v-arbol v-${etapa}" aria-hidden="true"><path class="v-ar-sombra" d="M${f1(x - rx * 0.95)} ${f1(y + 1.2 * k)}Q${f1(x - sol * rx * 0.2)} ${f1(y - 2.4 * k)} ${f1(x + rx * 0.9)} ${f1(y + 1.2 * k)}Q${f1(x)} ${f1(y + 3.4 * k)} ${f1(x - rx * 0.95)} ${f1(y + 1.2 * k)}Z"/>`
     + `<path class="v-ar-tronco" d="${tronco}"/><path class="v-ar-tronco-l" d="${luzT}"/><path class="v-ar-ramas" d="${ramas}" stroke-width="${f1(Math.max(0.8, tw * 0.5))}"/>`
-    + `<g class="v-ar-copa"><path class="copa" d="${c.base}"/><path class="copa-media" d="${c.media}"/><path class="copa-luz" d="${c.luz}"/><path class="copa-sombra" d="${c.sombra}"/><path class="copa-filo" d="${c.filo}"/></g>`
+    + `<g class="v-ar-copa"><path class="copa" d="${c.base}"/><path class="copa-media" d="${c.media}"/><path class="copa-luz" d="${c.luz}"/><path class="copa-sombra" d="${c.sombra}"/><path class="copa-filo" d="${filo}"/></g>`
     + `<path class="v-ar-ramas v-ar-ramas-secas" d="${ramas}" stroke-width="${f1(Math.max(0.7, tw * 0.34))}"/></g>`;
 }
 

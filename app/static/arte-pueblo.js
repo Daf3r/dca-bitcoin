@@ -132,17 +132,29 @@ export function cajaIglesia(x, s, u, yg, sol = 1) {
  * fila delante y, donde cabe, otra detrás, más chica). Lo que no cabe se encoge o no se pone; nunca se pone encima del camino.
  * (Campamento D) `escala`: en escritorio, el pueblo entero más grande (la pantalla grande a 1080p: ×1.5): las mismas piezas, menos casas.
  */
-export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo = 0, sol = 1, ancho = null, escala = 1, alza = false, kiosko = null, patio = false, navidad = false }) {
+export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo = 0, sol = 1, ancho = null, escala = 1, alza = false, kiosko = null, patio = false, navidad = false, linde = Infinity }) {
   // (Campamento 50) En escritorio el sitio del kiosko cede antes que una casa: se prueba con 13, 11.5 y 10 unidades y se queda el más
   // ancho que conserva todas las casas del frente (en la pantalla grande, con el pueblo a ×1.35, el de 13 se llevaba la segunda).
   if (kiosko == null && forma === 'esc') {
-    const ops = [13, 11.5, 10].map((kk) => sitiosPueblo({ W, H, forma, by, bx, pts, lago, techo, sol, ancho, escala, alza, patio, navidad, kiosko: kk }));
+    const ops = [13, 11.5, 10].map((kk) => sitiosPueblo({ W, H, forma, by, bx, pts, lago, techo, sol, ancho, escala, alza, patio, navidad, linde, kiosko: kk }));
     const casas = (o) => o.piezas.filter((q) => q.tipo === 'casa').length, mas = Math.max(...ops.map(casas));
     return ops.find((o) => casas(o) === mas);
   }
   const tel = forma === 'tel', esc = forma === 'esc', acostado = forma === 'acostado';
   // La escala: un rancho del frente mide unos 28 px en el teléfono, 30 en la tablet y 40 en escritorio.
-  const k = esc ? escala : 1, u = (tel ? Math.max(1.4, Math.min(2.4, W / 168)) : forma === 'tab' ? 2.5 : esc ? Math.max(2.4, Math.min(3.6, H / 225)) : 1.3) * k;
+  const base = tel ? Math.max(1.4, Math.min(2.4, W / 168)) : forma === 'tab' ? 2.5 : esc ? Math.max(2.4, Math.min(3.6, H / 225)) : 1.3;
+  const xMax = esc ? Math.min(bx-26,linde) : acostado ? Math.min(bx - 18, W * 0.5) : lago ? Math.min(W - 4, lago.cx - lago.rx * 0.95) : W - 4;
+  let k = esc ? escala : 1;
+  if(esc){
+    // Primero aprovechar el margen izquierdo. Si la copa aún tapa un
+    // puesto, ajustar la calle completa para conservar los oficios.
+    const anchoCalle=Math.min(bx-40,(ancho??(560+kiosko*base)*escala)-26);
+    // Con el kiosco corto caben las dos casas en 110 unidades.
+    // Conservar también esa pareja al entrar sin compras o de visita.
+    const minimo=110*base*escala;
+    k*=Math.min(1,Math.max(1,xMax-14)/Math.max(minimo,anchoCalle));
+  }
+  const u=base*k;
   // La calle: en el teléfono y la tablet, a media franja del valle (delante va el primer plano); en escritorio, en el valle de la izquierda.
   // (Campamento 50, idea 207) `alza`: con el velo fino (por pestañas, sin franja de valle) la calle sube para quedar entera por encima de él.
   // En Resumen, los recados y el gato tienen sitio delante de los vecinos.
@@ -151,8 +163,7 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   const fondo = esc ? H * 0.925 : acostado ? H - (alza ? 21 : 12) : Math.min(H - pie, by + (H - by) * 0.75);
   const yg = patio ? Math.min(fondo, H - PATIO*u) : fondo;
   // (50) En escritorio el pueblo gana hacia la izquierda el ancho del kiosko (antes empezaba a 30 px o más del borde; ahora, a 14).
-  const x0 = esc ? Math.max(14, bx - (ancho ?? Math.min(560 * k + (kiosko ?? anchoKiosko(forma)) * u, bx - 14))) : 4;
-  const xMax = esc ? bx - 26 : acostado ? Math.min(bx - 18, W * 0.5) : lago ? Math.min(W - 4, lago.cx - lago.rx * 0.95) : W - 4;
+  const x0 = esc ? Math.max(14, xMax + 26 - (ancho ?? 560 * k + kiosko * u)) : 4;
   // Los puntos del sendero, cada 4 px (para medir cuánto sitio deja encima).
   const muestras = [];
   for (let i = 1; i < pts.length; i++) {
@@ -641,7 +652,7 @@ function pila(q,add,foco) {
 
 // La ceiba se abre en dos pisos. En los árboles de la loma el follaje
 // es más redondo. Los cuatro tonos comparten la luz de la montaña.
-function follaje(x, y, rx, ry, sol, ceiba = false) {
+export function follaje(x, y, rx, ry, sol, ceiba = false) {
   const p = (a,b) => P([x + sol*a*rx, y + b*ry]);
   const hoja = (a,b,r) => `M${p(a,b)}q${f1(sol*rx*r*.1)} ${f1(-ry*r)} ${f1(sol*rx*r)} ${f1(-ry*r*.65)}q${f1(-sol*rx*r*.08)} ${f1(ry*r*.87)} ${f1(-sol*rx*r)} ${f1(ry*r*.65)}Z`;
   const base = `M${p(-.81,.4)}C${p(-1.1,.38)} ${p(-1.02,-.27)} ${p(-.8,-.3)}Q${p(-.76,-.86)} ${p(-.39,-.71)}C${p(-.22,-1.21)} ${p(.15,-.88)} ${p(.18,-.84)}Q${p(.63,-1)} ${p(.71,-.44)}C${p(1,-.39)} ${p(1.12,.44)} ${p(.81,.39)}Q${p(.56,.58)} ${p(.34,.34)}Q${p(.07,.6)} ${p(-.28,.39)}Q${p(-.47,.51)} ${p(-.81,.4)}Z`;
