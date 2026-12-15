@@ -143,6 +143,7 @@
 <link rel="modulepreload" href="/cumple.js">
 <link rel="modulepreload" href="/arte-historia.js">
 <link rel="modulepreload" href="/viajes.js">
+<link rel="modulepreload" href="/hilos.js">
 <link rel="modulepreload" href="/arte-piedras.js">
 <link rel="modulepreload" href="/arte-postal.js">
 <link rel="modulepreload" href="/ruta.js">
@@ -1383,6 +1384,10 @@
           <span id="dh-aviso" role="status"></span>
         </div>
         <div class="dh-controles">
+        <div id="dh-enfoque" hidden>
+          <select id="dh-grupo" aria-controls="dh-lienzo" aria-describedby="dh-suma"></select>
+          <div id="dh-suma"><span></span><strong></strong></div>
+        </div>
         <div id="dh-ruta" hidden>
           <div class="dh-indice"><span id="dh-pieza-k"></span><span id="dh-posicion" aria-hidden="true"></span>
             <button type="button" id="dh-ampliar" aria-haspopup="dialog" hidden>

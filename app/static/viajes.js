@@ -85,6 +85,8 @@ export function viajeDe(vista,items,hoy,{tele,galeria}) {
 const id=nombre=>document.getElementById('dh-'+nombre);
 export function disponerViaje(tipo) {
   const fig=id('objeto'), camara=tipo==='camara', rio=tipo==='rio';
+  const hilos=tipo==='constelacion'||tipo==='manta';
+  fig.toggleAttribute('data-hilos',hilos);
   if(camara||rio)fig.dataset.viaje=tipo;
   else delete fig.dataset.viaje;
   id('viaje').hidden=!camara&&!rio;
@@ -102,7 +104,7 @@ export function disponerViaje(tipo) {
     fig.querySelector('.dh-pista').append(campo);
   }
   // Primero los datos y los controles, después el taller complementario.
-  if(camara||rio)id('desc').before(id('taller'),id('aviso'));
+  if(camara||rio||hilos)id('desc').before(id('taller'),id('aviso'));
   else if(id('taller').parentElement===fig)fig.querySelector('.dh-obra').append(id('taller'),id('aviso'));
 }
 

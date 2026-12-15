@@ -13762,7 +13762,7 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
 
 /* 368–369 · El viaje del río y la cámara del tiempo. La escena determina
    el encuadre. La división y el recorrido son controles nativos. */
-#dh-galeria #dh-objeto[data-viaje]:not([hidden]) {
+#dh-galeria #dh-objeto:is([data-viaje],[data-hilos]):not([hidden]) {
   --orilla:color-mix(in srgb,var(--txt) 56%,#4bd1c4);
   --hilo:color-mix(in srgb,var(--orilla) 50%,transparent);
   --acento-obra:#49a68a;
@@ -13805,19 +13805,19 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
 #dh-objeto[data-viaje=rio] #dh-recorrer::-moz-range-track { background:linear-gradient(to right,var(--orilla) var(--oido),var(--s3) 0); height:4px; }
 #dh-viaje { order:2; }
 #dh-objeto[data-viaje] .dh-acciones { order:3; margin:0; }
-#dh-objeto[data-viaje] #dh-extremos { order:4; margin:0; }
-#dh-objeto[data-viaje] #dh-extremos svg { display:none; }
-#dh-objeto[data-viaje] #dh-extremos button { display:block; text-align:center; background:transparent; min-height:var(--toque); padding:6px; color:var(--txt); box-shadow:none; border-radius:14px; }
-#dh-objeto[data-viaje] #dh-extremos button[aria-pressed=true] { background:var(--s2); }
-#dh-objeto[data-viaje] #dh-extremos :is(strong,span) { display:block; padding:0; margin:0; }
-#dh-objeto[data-viaje] #dh-extremos span { font:600 .78rem/1.2 var(--sans); color:var(--txt2); text-transform:none; letter-spacing:normal; }
-#dh-objeto[data-viaje] #dh-extremos strong { font:690 .95rem/1.4 var(--sans); color:var(--txt); }
-#dh-objeto[data-viaje] #dh-taller {
+#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos { order:4; margin:0; }
+#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos svg { display:none; }
+#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos button { display:block; text-align:center; background:transparent; min-height:var(--toque); padding:6px; color:var(--txt); box-shadow:none; border-radius:14px; }
+#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos button[aria-pressed=true] { background:var(--s2); }
+#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos :is(strong,span) { display:block; padding:0; margin:0; }
+#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos span { font:600 .78rem/1.2 var(--sans); color:var(--txt2); text-transform:none; letter-spacing:normal; }
+#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos strong { font:690 .95rem/1.4 var(--sans); color:var(--txt); }
+#dh-objeto:is([data-viaje],[data-hilos]) #dh-taller {
   grid-area:taller; width:100%; margin:12px 0 0; gap:10px; padding:5px 14px;
   background:var(--s2); color:var(--txt); box-shadow:none; border:1px solid var(--marco-galeria);
 }
-#dh-objeto[data-viaje] #dh-taller:is(:hover,:focus-visible) { border-color:var(--naranja-txt); }
-#dh-objeto[data-viaje] #dh-aviso { grid-area:aviso; }
+#dh-objeto:is([data-viaje],[data-hilos]) #dh-taller:is(:hover,:focus-visible) { border-color:var(--naranja-txt); }
+#dh-objeto:is([data-viaje],[data-hilos]) #dh-aviso { grid-area:aviso; }
 #dh-cauda { margin:0; font:620 1rem/1.35 var(--sans); }
 #dh-cauda > div { display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:1px 12px; padding-block:6px; }
 #dh-cauda > div+div { border-top:1px solid var(--hilo); }
@@ -13862,22 +13862,27 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
   #dh-diferencia svg { display:none; }
 }
 @media(min-width:800px), (min-width:720px) and (max-height:540px) {
-  #dh-galeria #dh-objeto[data-viaje]:not([hidden]) {
+  #dh-galeria #dh-objeto:is([data-viaje],[data-hilos]):not([hidden]) {
     grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); grid-template-rows:1fr auto auto auto 1fr;
     grid-template-areas:"obra ." "obra titulo" "obra leer" "obra taller" "obra aviso"; gap:0 4%;
   }
-  #dh-objeto[data-viaje] #dh-nombre { font-size:clamp(1.6rem,2.87vw,2.3rem); }
+  #dh-objeto:is([data-viaje],[data-hilos]) #dh-nombre { font-size:clamp(1.6rem,2.87vw,2.3rem); }
+  /* La ficha elegida crece hacia abajo sin cambiar la altura de las flechas. */
+  #dh-galeria #dh-objeto[data-hilos]:not([hidden]) {
+    grid-template-areas:"obra titulo" "obra leer" "obra ." "obra taller" "obra aviso";
+    grid-template-rows:auto auto 1fr auto auto;
+  }
 }
 
-#dh-objeto[data-viaje] .dh-acciones:has(button:not([hidden])) { margin:7px 0 0; gap:8px; }
-#dh-objeto[data-viaje] .dh-acciones .enlace { flex:1 1 9.5rem; padding-inline:.55rem; }
-#dh-objeto[data-viaje] #dh-extremos:not([hidden]) { margin-top:8px; }
-#dh-objeto[data-viaje] #dh-extremos button span {
+#dh-objeto:is([data-viaje],[data-hilos]) .dh-acciones:has(button:not([hidden])) { margin:7px 0 0; gap:8px; }
+#dh-objeto:is([data-viaje],[data-hilos]) .dh-acciones .enlace { flex:1 1 9.5rem; padding-inline:.55rem; }
+#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos:not([hidden]) { margin-top:8px; }
+#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos button span {
   position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden;
 }
-#dh-objeto[data-viaje] #dh-extremos button { border:none; text-decoration:underline; text-underline-offset:.25rem; }
-#dh-objeto[data-viaje] #dh-extremos button[aria-pressed=true] { color:var(--naranja-txt); text-decoration:none; }
-#dh-objeto[data-viaje] #dh-extremos button strong { color:inherit; }
+#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos button { border:none; text-decoration:underline; text-underline-offset:.25rem; }
+#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos button[aria-pressed=true] { color:var(--naranja-txt); text-decoration:none; }
+#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos button strong { color:inherit; }
 #dh-fechas .rv-elegir {
   display:flex; align-items:center; justify-content:center; gap:7px; position:relative;
   min-height:var(--toque); width:calc(100% - 12px); max-width:10.5rem; padding-inline:6px;
@@ -13919,3 +13924,64 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
 @keyframes rv-cielo { from { opacity:.66; transform:skewX(4deg); } to { opacity:1; transform:skewX(-6deg); } }
 
 .rv-reserva { display:grid; place-items:center; aspect-ratio:560/440; width:100%; color:#fff2db; background:linear-gradient(168deg,#25446e,#245b6b 56%,#194849); border-radius:inherit; font-weight:660; }
+
+/* 370–371 · Un mes de estrellas o un tramo del tejido. */
+#dh-enfoque:not([hidden]) {
+  display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; justify-content:space-between;
+  padding:0 0 14px; min-width:0;
+}
+#dh-grupo {
+  flex:1 1 11.5rem; min-width:0; min-height:48px; max-width:100%; cursor:pointer;
+  color:var(--txt); background-color:var(--s2); border:1px solid var(--marco-galeria);
+  font:700 1rem/1.25 var(--sans); border-radius:14px; padding-inline:12px 8px;
+}
+#dh-suma {
+  display:grid; align-content:center; gap:2px; flex:1 1 8rem; min-width:0;
+  text-align:end; font-size:.87rem; color:var(--txt2); text-wrap:balance; overflow-wrap:anywhere;
+}
+#dh-suma strong { font:750 1rem/1.25 var(--sans); color:var(--txt); }
+#dh-lienzo .hv-foco .hc-linea { opacity:.1; }
+#dh-lienzo .hv-foco :is(.hc-tenue,.hc-media,.hc-viva,.hc-halo,.hc-nucleo-c,.hc-destello,.hc-titilan) { opacity:.36; }
+#dh-lienzo .hv-foco .hc-calido { opacity:.1; }
+@container (max-width:21rem) {
+  #dh-suma { text-align:center; line-height:1.25; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-discreto],[data-oculta],[data-ligero],[data-reposo]) #dh-lienzo[data-visible] .hv-foco .hv-trazo {
+    animation:hv-unir .62s ease-out;
+  }
+}
+
+#dh-galeria #dh-objeto[data-hilos] { --acento-obra:#9d93ea; }
+#dh-objeto[data-hilos] .dh-controles {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:16px;
+  container-type:inline-size;
+}
+#dh-objeto[data-hilos] .dh-controles > :not(.dh-mandos,#dh-ruta) { grid-column:1/-1; }
+#dh-objeto[data-hilos] .dh-mandos { align-self:end; margin:0; }
+#dh-objeto[data-hilos] #dh-ruta { padding:0; border:0; }
+#dh-objeto[data-hilos] #dh-pasos { margin:0; gap:6px; }
+#dh-objeto[data-hilos] #dh-detalle { margin:6px 0 0; min-height:0; }
+#dh-objeto[data-hilos]:not([data-elegida]) #dh-detalle { display:none; }
+#dh-objeto[data-hilos] #dh-extremos button span { position:static; clip-path:none; width:auto; height:auto; }
+#dh-objeto[data-hilos] #dh-extremos button { text-decoration:none; }
+#dh-objeto[data-hilos] #dh-extremos strong { text-decoration:underline; text-underline-offset:.22em; }
+#dh-objeto[data-hilos] .dh-obra { align-self:stretch; padding:clamp(10px,1.5vw,22px); }
+#dh-objeto[data-arte=manta] .dh-obra { padding-block:clamp(32px,4.2vw,58px) 24px; }
+@container (max-width:21rem) {
+  #dh-enfoque:not([hidden]) { padding-bottom:10px; }
+  #dh-objeto[data-hilos] #dh-pieza-k { display:none; }
+  #dh-objeto[data-hilos] #dh-posicion { margin-inline:auto; }
+}
+@media (max-width:799px) and (min-height:541px), (max-width:719px) {
+  #dh-objeto[data-hilos] .dh-presenta { margin-bottom:9px; }
+  #dh-objeto[data-hilos] #dh-interprete { max-width:85px; }
+  #dh-objeto[data-hilos] #dh-nombre { margin:3px 0 4px; }
+  #dh-objeto[data-hilos] .dh-obra { margin-bottom:12px; }
+  #dh-galeria #dh-objeto[data-arte=constelacion] #dh-lienzo svg { max-height:min(22rem,40svh); }
+}
+
+@keyframes hv-unir {
+  from { stroke-dasharray:1; stroke-dashoffset:1; }
+  to { stroke-dasharray:1; stroke-dashoffset:0; }
+}

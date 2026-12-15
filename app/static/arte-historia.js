@@ -35,8 +35,63 @@ function polvo() {
 /** Destello de cuatro puntas, relleno: largo `l`, cintura `c`. */
 const destello = (x, y, l, c) => `M${f1(x)} ${f1(y - l)}Q${f1(x + c)} ${f1(y - c)} ${f1(x + l)} ${f1(y)}Q${f1(x + c)} ${f1(y + c)} ${f1(x)} ${f1(y + l)}Q${f1(x - c)} ${f1(y + c)} ${f1(x - l)} ${f1(y)}Q${f1(x - c)} ${f1(y - c)} ${f1(x)} ${f1(y - l)}Z`;
 
-/** Constelación: una estrella por compra, en `x`/`y` (0 a 1) con brillo `mag`. */
-export function constelacion(estrellas, { sel = null } = {}) {
+// El toque y el dibujo comparten las mismas coordenadas, incluido el
+// desplazamiento de cada estrella respecto a la espiral regular.
+export function posicionesCielo(estrellas) {
+  // La espiral de girasol de `lib.js` es muy regular: cada estrella se corre un poco (fijo, por su índice, dentro de su sitio) para
+  // que se lea como un cielo y no como una rejilla.
+  const paso = ESTRELLAS_R * Math.sqrt(Math.PI / Math.max(estrellas.length, 120));
+  return estrellas.map((e) => {
+    const j = paso * 0.36 * Math.sqrt(fijo(e.i, 21)), t = fijo(e.i, 22) * TAU;
+    return [160 + (e.x - 0.5) * 2 * ESTRELLAS_R + Math.cos(t) * j, 160 + (e.y - 0.5) * 2 * ESTRELLAS_R + Math.sin(t) * j];
+  });
+}
+
+export function marcaCielo(pos,sel) {
+  if (sel != null && pos[sel]) {
+    const [x, y] = pos[sel];
+    return `<path class="h-marca-c" d="M${f1(x - 13)} ${f1(y)}h-6M${f1(x + 13)} ${f1(y)}h6M${f1(x)} ${f1(y - 13)}v-6M${f1(x)} ${f1(y + 13)}v6"/>`;
+  }
+
+  return '';
+}
+
+// Árbol de expansión mínima sobre los puntos del mes. Se añade la
+// estrella más cercana a la figura entera. No hay cruces ni saltos
+// arbitrarios entre compras que compartan fecha.
+export function figuraDelMes(pos,indices) {
+  const n=indices.length;
+  if(!n)return '';
+  const puntos=indices.map(i=>pos[i]);
+  const cerca=Array(n).fill(Infinity), origen=Array(n);
+  let trazos='', luces='', rayos='', i=0;
+  const radio=Math.min(6,111/Math.sqrt(pos.length));
+  for(let k=0;k<n;k++) {
+    const [x,y]=puntos[i];
+    luces+=punto(x,y);
+    rayos+=destello(x,y,radio*1.26,radio*.3);
+    if(k)trazos+=lin([puntos[origen[i]],puntos[i]]);
+    cerca[i]=-1;
+    let proximo=-1;
+    for(let j=0;j<n;j++) {
+      if(cerca[j]<0)continue;
+      const [a,b]=puntos[j], d=(a-x)**2+(b-y)**2;
+      if(d<cerca[j]) { cerca[j]=d; origen[j]=i; }
+      if(proximo===-1||cerca[j]<cerca[proximo])proximo=j;
+    }
+    i=proximo;
+  }
+  return `<g fill="none" stroke-linecap="round">
+    ${trazos?`<path d="${trazos}" stroke="#26194e" stroke-width="3" opacity=".72"/>
+    <path class="hv-trazo" d="${trazos}" stroke="#ffce70" stroke-width="1.35" pathLength="1"/>`:''}
+    <path d="${luces}" stroke="#ff9842" stroke-width="${f1(radio*3.7)}" opacity=".27"/>
+    <path d="${luces}" stroke="#ffa92f" stroke-width="${f1(radio*1.72)}"/>
+    <path d="${rayos}" fill="#fff8db"/>
+  </g>`;
+}
+
+/** Constelación: una estrella por compra o por semana en los libros grandes. */
+export function constelacion(estrellas, { sel = null, puntos = null } = {}) {
   let s = `<svg class="h-const${estrellas.length > 300 ? ' densa' : ''}" ${MARCO}><defs>`
     + '<radialGradient id="h-c-cielo" cx="0.42" cy="0.34" r="0.75"><stop class="hc-s0" offset="0"/><stop class="hc-s1" offset="0.55"/><stop class="hc-s2" offset="1"/></radialGradient>'
     + '<radialGradient id="h-c-via" cx="0.5" cy="0.5" r="0.5"><stop class="hc-v0" offset="0"/><stop class="hc-v1" offset="1"/></radialGradient>'
@@ -64,13 +119,7 @@ export function constelacion(estrellas, { sel = null } = {}) {
     <path fill="#ffdf94" d="M93 69a16 16 0 1 0 12 24 19 19 0 0 1-12-24"/>
   </g>`;
   if (!estrellas.length) return `${s}</svg>`;
-  // La espiral de girasol de `lib.js` es muy regular: cada estrella se corre un poco (fijo, por su índice, dentro de su sitio) para
-  // que se lea como un cielo y no como una rejilla.
-  const paso = ESTRELLAS_R * Math.sqrt(Math.PI / Math.max(estrellas.length, 120)), n = estrellas.length;
-  const pos = estrellas.map((e) => {
-    const j = paso * 0.36 * Math.sqrt(fijo(e.i, 21)), t = fijo(e.i, 22) * TAU;
-    return [160 + (e.x - 0.5) * 2 * ESTRELLAS_R + Math.cos(t) * j, 160 + (e.y - 0.5) * 2 * ESTRELLAS_R + Math.sin(t) * j];
-  });
+  const pos = puntos ?? posicionesCielo(estrellas), n = estrellas.length;
 
   // Las figuras: por año, sus estrellas más brillantes (hasta 7) unidas en cadena por cercanía, empezando por la primera del año.
   const porAnio = new Map();
@@ -115,17 +164,13 @@ export function constelacion(estrellas, { sel = null } = {}) {
   s += '<g class="efecto-ambiente hc-titilan">';
   destacadas.slice(0, 12).forEach((e, k) => { const [x, y] = pos[e.i]; s += `<path class="hc-titila tw${k % 4}" d="${destello(x, y, 3 + 5 * e.mag, 0.8)}"/>`; });
   s += '</g>';
-  // Zonas para tocar: un círculo invisible por estrella (radio 9 del dibujo, unos 20 px en un teléfono). Por semanas (campamento 58),
+  // Zonas para tocar: un círculo invisible por estrella. Si el cielo es denso,
   // un solo vigía sobre todo el cielo: `historia.js` elige la estrella más cercana al toque.
   let toques = '<g class="hc-toques">';
-  if (estrellas[0].semanal) toques += `<circle class="hc-vigia" cx="160" cy="160" r="${CIELO_R}"/>`;
+  if (estrellas[0].semanal || n>300) toques += `<circle class="hc-vigia" cx="160" cy="160" r="${CIELO_R}"/>`;
   else for (const e of estrellas) toques += `<circle class="pieza h-estrella${e.i === sel ? ' sel' : ''}" data-i="${e.i}" cx="${f1(pos[e.i][0])}" cy="${f1(pos[e.i][1])}" r="9"/>`;
   s += `${toques}</g>`;
-  if (sel != null && pos[sel]) {
-    const [x, y] = pos[sel];
-    s += `<path class="h-marca-c" d="M${f1(x - 13)} ${f1(y)}h-6M${f1(x + 13)} ${f1(y)}h6M${f1(x)} ${f1(y - 13)}v-6M${f1(x)} ${f1(y + 13)}v6"/>`;
-  }
-  return `${s}</svg>`;
+  s += marcaCielo(pos,sel);  return `${s}</svg>`;
 }
 
 // ================================================================ la torre de piedras
@@ -156,6 +201,54 @@ function bordados(celdas) {
     <path d="${oro}" stroke="#285180" stroke-width="1.2" opacity=".74"/>
     <path d="${flor}" fill="#ffd369" stroke="#24426d" stroke-width=".7"/>
   </g>`;
+}
+
+// En la manta una hebra sigue el borde inferior de cada racha. Al
+// cambiar de fila se reanuda en la siguiente. Las pausas son puntadas
+// cortas y la semana todavía abierta es un aro sin cerrar.
+export function hiloDeSemanas(celdas, tramos, elegido) {
+  let hilo='',nudos='',pausas='',abierto='',sombra='';
+  for(const t of tramos) {
+    const mostrar=!elegido||t===elegido;
+    for(let i=t.a;i<=t.b;i++) {
+      const {x,y,w,h}=celdas[i], cx=x+w/2, cy=y+h/2;
+      if(!mostrar) {
+        sombra+=`M${f1(x)} ${f1(y)}h${f1(w)}v${f1(h)}h-${f1(w)}Z`;
+      } else if(t.tipo==='racha') {
+        const inicio=i===t.a||celdas[i-1].y!==y,fin=i===t.b||celdas[i+1].y!==y;
+        const dy=y+h-Math.min(4,h*.13);
+        if(inicio) {
+          hilo+=`M${f1(x+1)} ${f1(dy)}`;
+          nudos+=punto(x+Math.min(3,w*.37),dy);
+        }
+        if(fin) {
+          hilo+=`H${f1(x+w-1)}`;
+          nudos+=punto(x+w-Math.min(3,w*.37),dy);
+        }
+      } else if(t.tipo==='pausa') {
+        const dx=Math.min(6,w*.24);
+        pausas+=`M${f1(cx-dx)} ${f1(cy)}h${f1(2*dx)}`;
+      } else {
+        const r=f1(Math.min(7,w*.34,h*.26));
+        abierto=`M${f1(cx)} ${f1(cy-Number(r))}a${r} ${r} 0 1 0 ${r} ${r}`;
+      }
+    }
+  }
+  return `<g fill="none" stroke-linecap="round">
+    <path d="${sombra}" fill="#071532" opacity=".56"/>
+    <path d="${hilo}" stroke="#422446" stroke-width="3.7"/>
+    <path d="${hilo}" class="hv-trazo" pathLength="1" stroke="#ffda72" stroke-width="2"/>
+    <path d="${nudos}" stroke="#ffffda" stroke-width="3.6"/>
+    <path d="${pausas}" stroke="#374872" stroke-width="2.4"/>
+    <path d="${abierto}" stroke="#197165" stroke-width="1.9"/>
+  </g>`;
+}
+
+export function marcaDeSemana(celda) {
+  if(!celda)return '';
+  const {x,y,w,h}=celda;
+  const rect=`M${f1(x-1)} ${f1(y-1)}h${f1(w+2)}v${f1(h+2)}h-${f1(w+2)}Z`;
+  return `<path class="ha-sel-fondo" d="${rect}"/><path class="ha-sel" d="${rect}"/>`;
 }
 
 function bastidor() {
