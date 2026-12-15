@@ -83,3 +83,35 @@
   - Las puertas de arco, los tiestos y la escalera del jardín comparten trazos. La ceiba, el maquilishuat y el árbol de fuego conservan sus tonos de temporada. Las casas del fondo se apoyan en la loma y el árbol del final da sombra detrás de la última fachada. La ropa tendida busca primero un hueco entre las casas de arriba.
   - El segundo farol pasaba por delante de la puerta del fondo. Los remates quedan ahora bajo la terraza, con 1 px libre en la muestra de 390 px y 1,05 px en la de 430 px. Se comprobaron los cinco anchos en Chromium y WebKit de Linux. Las tres bocanadas del horno toman la escala de su casa y se disipan con el viento. La ropa deja libre todo el recorrido del humo. El comal tiene pies de barro y la olla, asas y hojas de tamal.
   - `quince_fachadas.mjs` comprueba los límites de 26 nacimientos y 92 placas, las puertas y la ropa. En el navegador, `quince_plaza.mjs` proyecta las cuatro esquinas de cada placa sobre el relleno real del tejado y compara el nacimiento con la primera casa. `quince_turnos.mjs` suma 988 recorridos navideños a los 1.458 originales. Encontró dos oseznos que coincidían en la posada junto al lago. Ahora también ellos reservan sitio en la fila.
+
+## 347 · Del saldo a la plaza
+
+Cuando la cubierta entrega el libro, la aplicación ya sabe si necesita los paseantes o la ilustración fija. La descarga comparte el turno con la entrada del libro y se comprueba otra vez la preferencia al montar el valle. Durante la espera ya se ven los vecinos de las fachadas. La calle conserva el mismo reloj, la misma escala y las mismas animaciones.
+
+En WebKit se reprodujeron dos solicitudes del módulo al empezar el dibujo con la primera petición pendiente. La cubierta y el valle ahora comparten esa petición. `node tests/quince_arranque.mjs` retiene por separado la entrada del libro y el reparto. Comprueba la apertura de la montaña, el cambio a movimiento reducido antes de recibir los paseantes, la vuelta a un único lienzo y una descarga por archivo. Se ejecutó en Chromium y WebKit de Linux.
+
+### Comparación local
+
+Se alternaron doce aperturas, seis por versión, con 52 movimientos ficticios en Chromium de Linux a 412 × 823, con 65 ms de latencia y un límite de 260 kB/s. Se fijó el paisaje al 15 de diciembre a las 15 h. Los tiempos desde la navegación son medianas. El intervalo de la última fila se calculó en cada apertura antes de obtener su mediana.
+
+| Hito | Antes, `4e9f961` | Con la carga compartida |
+| --- | ---: | ---: |
+| Marca del saldo | 1199 ms | 1218 ms |
+| Escalador en la montaña | 5408 ms | 5457 ms |
+| Primer dibujo en el lienzo de la calle | 6391 ms | 5956 ms |
+| De la montaña al primer dibujo | 958 ms | 480 ms |
+
+El beneficio se concentró en la espera de los paseantes. La diferencia de 19 ms en el saldo y 49 ms en la montaña queda dentro de la variación entre corridas. Esta comparación cuenta la primera llamada a `drawImage` en el lienzo de los paseantes. El seguimiento de la pantalla de un teléfono físico queda aparte.
+
+### El regreso al campamento
+
+Al volver de un interior en 390 px, el navegador llegó a mover el paisaje 10 px de lado. El desplazamiento suave hacia el botón de visita también podía terminar después de cerrar la ficha y dejar la bandera bajo la cabecera. Ahora el paisaje conserva el encuadre y el foco se desplaza al instante mientras se visita la ficha. El recorrido de la página, los gestos de los osos y las animaciones del pueblo se mantienen.
+
+`refugios_de_altura.mjs` recorre los 12 refugios, vuelve con Escape y comprueba el foco, el centro de la zona de toque y la posición del paisaje. La prueba también revalida el libro a mitad del recorrido. En una ejecución larga, el refresco del minuto sustituía las compras ficticias de esa cota por las del escenario inicial. Se corrigió el servidor simulado de la prueba. Comprobado en Chromium y WebKit de Linux a 320, 390 y 1360 px.
+
+### Recorrido de entrega
+
+- **Resumen y visita.** Comprobar el ascenso, la plaza al aire libre, los recados, la reducción de movimiento, la pausa tras el álbum y el regreso. Revisar en un segundo perfil que la invitación solo muestra el paisaje.
+- **Gráficos e Historia.** Recorrer los días sin cierre, el precio anterior, la ampliación y la torre del río. Verificar que la piedra elegida y la compra coinciden al pasar al taller.
+- **Anotar y Movimientos.** Probar alta, cambio de cotización, edición y comprobante. Revisar la tabla abierta con letra grande, la lectura sin permiso de edición y la privacidad.
+- **Prueba física pendiente.** Con la versión integrada, repetir el recorrido en iPhone con y sin ahorro y en PC, anotando la versión de Archivos. Las cifras de `475a0900af6e` sirven solo de referencia.

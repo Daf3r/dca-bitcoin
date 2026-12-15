@@ -56,3 +56,33 @@ export async function abrirLente(boton, opciones={}) {
     setTimeout(()=>aviso.remove(),4800);
   } finally {boton.removeAttribute('aria-busy');}
 }
+
+// La cubierta puede pedir el turno al entregar el libro. El valle decide
+// de nuevo cuando ya está en pantalla, también si cambió la preferencia.
+export const quietudCalle=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+export function modoCalle(host) {
+  const raiz=document.documentElement;
+  const {turno}=raiz.dataset;
+  const descansa=raiz.hasAttribute('data-reposo')||turno==='ss-silencio'||turno==='d-velitas';
+  return turno==='d-vacio'||descansa&&host.closest('[hidden]')?'fuera':
+    conAmbiente()&&!quietudCalle?.matches&&!descansa?'calle-viva':'calle-quieta';
+}
+// Si la descarga sigue en curso, WebKit puede repetirla en cada import().
+// Compartir también la espera. Una vez cargado, el montaje vuelve a ser
+// síncrono al girar o al cambiar de turno.
+const talleresCalle=new Map();
+export function tallerCalle(modo) {
+  if(talleresCalle.has(modo))return talleresCalle.get(modo);
+  const url=new URL('./'+modo+'.js',import.meta.url);
+  url.search=new URL(import.meta.url).search;
+  const taller={modulo:null,pendiente:null};
+  taller.pendiente=import(url.href).then(modulo=>{
+    taller.modulo=modulo;
+    return modulo;
+  },error=>{
+    talleresCalle.delete(modo);
+    throw error;
+  });
+  talleresCalle.set(modo,taller);
+  return taller;
+}

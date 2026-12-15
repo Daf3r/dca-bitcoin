@@ -234,6 +234,7 @@ jobs:
           node tests/novena_ribera.mjs
           node tests/novena_refugios.mjs
           node tests/catorce_plaza.mjs
+          node tests/quince_arranque.mjs
           node tests/quince_plaza.mjs
           node tests/quince_cielo.mjs
           node tests/quince_faroles.mjs

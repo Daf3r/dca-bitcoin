@@ -7,7 +7,7 @@ import { sitioFauna, visitaFauna } from './arte-fauna.js';
 import { montarSierra, pasoDelTren } from './motor.js';
 import { trazado, trenDeLaSierra } from './sierra.js';
 import { hoyISO, MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, satsEnAltitud, descripcionMontana, nombreHito, rotuloHito, nombreRefugio, refugioDeHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
-import { sinMovimiento, conAmbiente } from './movimiento.js';
+import { sinMovimiento, conAmbiente, quietudCalle, modoCalle, tallerCalle } from './movimiento.js';
 import { refugioBandera, volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, nubeDeLluvia, arcoiris, huellaClima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
@@ -1010,8 +1010,6 @@ function vigilarNoches() {
 // Un solo taller por escena. Con movimiento reducido se monta una
 // postura de la lámina de fachadas, sin descargar el motor de la calle.
 let escenarioCalle,turnoCalle=0,pararCalle;
-const talleresCalle=new Map();
-const quietudCalle=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
 function prepararCalle(host,sit,lug,W,H,vecinos,lago) {
   if(host.id!=='montana')return;
   let previa=pararCalle?.();
@@ -1028,21 +1026,15 @@ function prepararCalle(host,sit,lug,W,H,vecinos,lago) {
   let actual='';
   const abrir=async()=>{
     if(turnoCalle!==n||!host.isConnected||document.hidden)return;
-    const raiz=document.documentElement;
-    const {turno}=raiz.dataset;
-    const descansa=raiz.hasAttribute('data-reposo')||turno==='ss-silencio'||turno==='d-velitas';
-    const modo=turno==='d-vacio'||descansa&&host.closest('[hidden]')?'fuera':
-      conAmbiente()&&!quietudCalle?.matches&&!descansa?'calle-viva':'calle-quieta';
+    const modo=modoCalle(host);
     if(modo===actual)return;
     actual=modo;
     previa=pararCalle?.()??previa;
     pararCalle=null;
     if(modo==='fuera')return;
-    const url=new URL('./'+modo+'.js',import.meta.url);
-    url.search=new URL(import.meta.url).search;
     try {
-      const modulo=talleresCalle.get(modo)??await import(url.href);
-      talleresCalle.set(modo,modulo);
+      const taller=tallerCalle(modo);
+      const modulo=taller.modulo??await taller.pendiente;
       if(turnoCalle===n&&actual===modo&&host.isConnected&&!pararCalle){
         pararCalle=modulo.montarCalle(host,calle,previa);
       }
@@ -1052,9 +1044,7 @@ function prepararCalle(host,sit,lug,W,H,vecinos,lago) {
     }
   };
   escenarioCalle=abrir;
-  if(talleresCalle.size)abrir();
-  else if(window.requestIdleCallback)window.requestIdleCallback(abrir,{timeout:1150});
-  else setTimeout(abrir,360);
+  abrir();
 }
 if(typeof document!=='undefined'&&typeof MutationObserver!=='undefined'){
   const arrancar=()=>escenarioCalle?.();

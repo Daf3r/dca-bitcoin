@@ -7,6 +7,7 @@ import { dual, miniLinea } from './cifras.js';
 import { pintarToca } from './cadencia.js';
 import { pintarOdometro } from './odometro.js';
 import { $, R, S, esAdmin, precioVigente, adelantarResumen, quienAnota, vozLibro, rutaCercana } from './estado.js';
+import { modoCalle, tallerCalle } from './movimiento.js';
 import { primerasLecturas } from './apertura.js';
 
 /**
@@ -388,7 +389,15 @@ function abrirLibro(plantilla) {
     }
     // La montaña se mide con la hoja definitiva, también si ya estaba en caché.
     await lista;
+    app.fetchPriority = 'high';
     document.head.append(app);
+    // La calle puede ir llegando mientras entra el libro. Solo se
+    // montará al terminar el paisaje, tras consultar de nuevo el turno.
+    const host=$('montana');
+    if (host && !document.hidden && !document.documentElement.hasAttribute('data-discreto')) {
+      const modo=modoCalle(host);
+      if (modo!=='fuera') tallerCalle(modo).pendiente.catch(()=>{}); // Quedan los vecinos del SVG.
+    }
   }
   const limite = setTimeout(continuar, 350);
   primerasLecturas().then(([yo, cotizacion, compras]) => {
