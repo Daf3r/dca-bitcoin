@@ -6690,7 +6690,7 @@ html[data-tv][data-toque] .montana svg.v-capa-amb { animation-play-state: paused
 
 /* 357 · La altura se lee encima del pueblo. El tamaño del letrero no
    cambia al alternar el ajuste, el millón y el halving. */
-.tv-red, .tvb-via, .tvb-cuenta { display: none; }
+.tv-red, .tvb-via, .tvb-cuenta, #tvred-breve { display: none; }
 html[data-tv] .tv-red:not([hidden]) {
   display: grid; grid-template-columns: 31% 1fr; column-gap: 0.64rem; align-items: center;
   padding: 0.5rem var(--tv-pad) 0.45rem; width: min(var(--tv-ancho), calc(100vw - 36px));
@@ -6783,13 +6783,25 @@ html[data-tv]:not([data-tv-grabados]) :is(.tv-pie, .tv-red:not([hidden])) { grid
   .tvu-k { font-size: 10px; line-height: 1.12; letter-spacing: normal; }
   html[data-tv] .saldo-d { line-height: 1.24; }
   html[data-tv] .sd-gan .mini { display: none; }
-  html[data-tv] .tv-red:not([hidden]) { padding: 2px 5px; width: clamp(135px, 41vw, 162px); column-gap: 4px; border-radius: 12px; }
-  .tvb-k { font-size: 10px; letter-spacing: .04em; }
-  .tvb-v { font-size: 20px; }
+  /* Título a todo lo ancho. Si la fuente de reserva es más ancha,
+     no roba al tren una fila del hueco que deja el saldo al desplazarse. */
+  html[data-tv] .tv-red:not([hidden]) {
+    padding: 3px 5px; width: clamp(135px, 41vw, 162px); column-gap: 3px; border-radius: 12px;
+    grid-template-columns: 28% minmax(0,1fr) max-content;
+  }
+  html[data-tv]:not([data-tv-grabados]) .tv-red:not([hidden]) { grid-template-columns: 0 minmax(0,1fr) max-content; }
+  .tv-red > div { display: contents; }
+  .tvb-k { grid-column: 1 / -1; grid-row: 1; text-align: center; font-size: 10px; letter-spacing: .07em; }
+  .tvb-reloj { grid-column: 1; grid-row: 2 / 4; }
+  .tvb-v, .tvb-t { grid-column: 2 / -1; text-align: center; }
+  .tvb-v { grid-row: 2; font-size: 20px; }
+  .tvb-t { grid-row: 3; }
   .tvb-t, .tvb-f { font-size: 11px; }
-  .tvb-via:not([hidden]) { height: 16px; }
+  #tvred-t { display: none; }
+  #tvred-breve { display: inline; }
+  .tvb-via:not([hidden]) { grid-column: 1 / 3; height: 16px; }
   .tvb-via:not([hidden]) + .tvb-cuenta {
-    display: block; grid-column: 1 / -1; text-align: center; color: var(--tv-papel); font: 550 11px/1.1 var(--sans);
+    display: block; grid-column: 3; color: var(--tv-papel); font: 550 11px/1.1 var(--sans);
   }
 }
 @media (max-height: 539px) and (orientation: landscape) {
