@@ -119,6 +119,8 @@ En una apertura directa de noche, el fundido de la pantalla podía terminar ante
 
 `tests/dieciseis_reposo.mjs` comprueba el momento del apagado, fuerza una llegada tardía, cuenta los cuadros del pueblo y despierta la pantalla con el teclado. Antes de la corrección detectó el fundido de los osos a los 450 ms y una actualización del lienzo. Tras el cambio pasó en Chromium y WebKit de Linux.
 
+Con la TV ya encendida, Chromium podía aplazar `animation: none` bajo `content-visibility: hidden` hasta el siguiente fotograma. Un observador vio 20 animaciones activas en el instante del apagado en tres intentos. Al cerrar las del propio paisaje en ese mismo turno quedaron cero en cuatro ciclos seguidos. La prueba cubre tanto la entrada nocturna como la sala ya encendida y comprueba el despertar en ambos casos.
+
 `tests/dieciseis_cifra.mjs` detiene `lib.js` y prueba el primer toque, la voz de lectura, la entrada discreta y el acceso directo a TV. Al reanudar, verifica que sigue seleccionada la unidad, que se reutilizan las funciones y que se consulta una vez cada recurso. Comprobado en Chromium y WebKit de Linux.
 
 ## 363 · El correo del refugio

@@ -4,9 +4,9 @@ import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 
 const b=await chromium.launch(), s=await servidor('milbtc');
-try {
+async function probar(hora){
   const {p,cerrar}=await pagina(b,s.url,{
-    lector:true, width:1920, height:1080, hora:'23.5', tema:'oscuro', dia:'2026-12-12',
+    lector:true, width:1920, height:1080, hora, tema:'oscuro', dia:'2026-12-12',
   });
   await p.addInitScript(()=>{
     const limpiar=CanvasRenderingContext2D.prototype.clearRect;
@@ -26,6 +26,15 @@ try {
     }).observe(document,{subtree:true,attributeFilter:['data-tv-duerme']});
   });
   await p.goto(s.url+'/#tv',{waitUntil:'domcontentloaded'});
+  if(hora==='21'){
+    await p.waitForSelector('#m-etiquetas .eti-yo');
+    await p.waitForFunction(()=>window.cuadros>1 && window.activas().length>0 && !document.querySelector('#m-yo.anda'));
+    await p.evaluate(async()=>{
+      localStorage.setItem('libro.hora','23.5');
+      const tv=await import(document.querySelector('link[rel=modulepreload][href^="/tv.js"]').href);
+      tv.latir();
+    });
+  }
   await p.waitForSelector('html[data-tv-duerme] #m-yo',{state:'attached'});
   await p.waitForFunction(()=>window.alApagar);
   // Simula la llegada de los datos después del fundido. Debe quedar en
@@ -49,5 +58,9 @@ try {
   await p.keyboard.press('Escape');
   await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-tv'));
   await cerrar();
-  console.log('362 · TV sin cuadros bajo el fundido. Al despertar regresan la montaña y los paseantes.');
+  console.log('362 ·',hora,'· TV sin cuadros bajo el fundido. Al despertar regresan la montaña y los paseantes.');
+}
+try {
+  await probar('23.5');
+  await probar('21');
 } finally { await b.close(); s.parar(); }
