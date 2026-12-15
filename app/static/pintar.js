@@ -226,6 +226,10 @@ export function pintarMontana(animar, desde, festejo = null) {
   // (Campamento 23) Con la película del ascenso abierta, la escena de la página está vacía (una sola escena en el documento: ver
   // pelicula.js) y no se dibuja; al cerrarla, la película la vuelve a dibujar a la medida de ahora.
   if (peliculaAbierta()) return;
+  // Un giro también actualiza la voz y el espacio del saldo. Si el saldo
+  // había pedido esperar a la subida, ese segundo dibujo ya sobra.
+  clearTimeout(redibujo);
+  redibujo = 0;
   if (enFiesta()) terminarFiesta(); // (59) redibujar lleva la fiesta en marcha a su estado final (no se corta a medias)
   const host = $('montana');
   anchoMontana = host.clientWidth;
