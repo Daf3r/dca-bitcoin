@@ -506,9 +506,74 @@ export function telar(obra,escala,host) {
   }};
 }
 
+
+// El adorno viaja en el mismo barquito al cambiar de escena. Su forma
+// cabe dentro del vaso. Solo cambian los remates y la carga.
+function barcaDeFiesta(ctx,{figura,color},t){
+  const burdeos='#972c39',blanco='#fff8e4',sol='#ffbf32';
+  const l=(xy,c,w)=>puntos(ctx,xy,c,w);
+  const o=(x,y,r,c)=>ovalo(ctx,x,y,r,r,c);
+  if(figura==='paquete'){
+    ctx.fillStyle='#e53844';ctx.fillRect(-1.11,-2.24,2.22,1.74);
+    for(const d of [-1,1])ovalo(ctx,.49*d,-2.43,.59,.36,sol);
+    l([0,-.57,0,-2.38],sol,.43);
+    l([-1.2,-2,1.2,-2],blanco,.31);
+  }else if(figura==='tren'){
+    // La chimenea y el techo de la locomotora de juguete.
+    l([-1.37,-.48,-1.37,-2.71,.04,-2.71,.04,-1.92,1.47,-1.92,1.47,-.48],color);
+    l([-.96,-2.15,-.51,-2.15],blanco,.52);
+    l([-1.51,-2.65,.18,-2.65],sol,.43);
+    l([1,-2,1,-2.64],burdeos,.51);
+    for(const x of [-.9,.79])o(x,-.69,.45,sol);
+  }else if(figura==='corona'){
+    l([-1.32,-.53,-1.71,-2.45,-.61,-1.78,0,-3.27,.66,-1.78,1.7,-2.46,1.31,-.53],sol);
+    for(const d of [-1,0,1])o(1.58*d,d?-2.45:-3.17,.33,blanco);
+    o(0,-1.25,.42,'#cc3957');
+  }else if(figura==='farol'||figura==='candela'){
+    const farol=figura==='farol';
+    if(farol){
+      l([-.57,-2.64,0,-3.44,.57,-2.64],sol,.25);
+      l([-1.3,-2.41,0,-3.21,1.3,-2.41],color);
+    }
+    ctx.fillStyle=color;ctx.fillRect(-1.04,-2.49,2.08,2.06);
+    ctx.fillStyle=blanco;ctx.fillRect(-.71,-2.27,1.42,1.56);
+    const y=farol?-1.68:-2.94;
+    const brilla=.5+.5*Math.sin(t*5.3);
+    o(0,y,1.85+.46*brilla,'#ffc63853');
+    ovalo(ctx,.12*brilla,y,.4,.65+.28*brilla,farol?sol:'#fff884');
+    o(0,y+.24,.29,blanco);
+  }else if(figura==='lucero'){
+    o(0,-1.94,2.38,'#fdbc3b61');
+    estrella(ctx,0,-1.89,1.78,sol);
+    estrella(ctx,0,-1.89,.74+.14*Math.cos(t*3.9),blanco);
+  }else{
+    l([-.09,-.64,-.09,-3.09,-1.61,-.64],blanco);
+    l([.23,-.64,.23,-2.72,1.42,-.64],color);
+    l([0,-3.29,1.4,-3.02,0,-2.52],sol);
+  }
+  l([-2.33,-.56,-1.23,.41,1.28,.41,2.27,-.56],burdeos);
+  l([-2.28,-.54,2.23,-.54],'#ffcf72',.38);
+}
+
+function rondaDeLuces(ctx,{luces,color},t){
+  // Las luces se encienden al pasar una onda. Durante las posadas se
+  // suma una por cada casa que abrió la puerta, de izquierda a derecha.
+  const paso=(t*1.78)%(luces+3)-1;
+  for(let i=0;i<luces;i++){
+    const x=(i-3.5)*1.93, y=2.19-.0197*x*x;
+    const luz=Math.max(0,1-Math.abs(i-paso));
+    if(luz){
+      ovalo(ctx,x,y,.96+1.26*luz,1+1.37*luz,'#ffbe3955');
+      ovalo(ctx,x,-.66,.47+.93*luz,.13+luz*.14,'#fffabbc4');
+    }
+    ovalo(ctx,x,y,.43+.18*luz,.52+.21*luz,i%2?color:oro);
+    ovalo(ctx,x-.05,y-.07,.26+.14*luz,.3+.19*luz,'#fffbd3');
+  }
+}
+
 // Dos arcos de agua y un barquito de papel con una vela doblada. Todas
 // las luces y los objetos de la calle comparten un único fotograma.
-export function aguaDeLaPila(ctx,[x,y,k],t,{noche,mojado},barquito=true) {
+export function aguaDeLaPila(ctx,[x,y,k],t,{noche,mojado,barca},barquito=true) {
   ctx.save();
   ctx.translate(x,y);
   ctx.scale(k,k);
@@ -535,12 +600,16 @@ export function aguaDeLaPila(ctx,[x,y,k],t,{noche,mojado},barquito=true) {
     ctx.ellipse(5.9*lado,-1.33,.24+1.26*q,.16+q*.34,0,0,2*pi);ctx.stroke();
     ctx.globalAlpha=1;
   }
+  if(barca)rondaDeLuces(ctx,barca,t);
   if(!mojado&&barquito) {
     ctx.translate(3.24*Math.cos(t*.51),.28*Math.sin(t*2.47));
     ctx.rotate(.16*Math.sin(t*2.85));
-    puntos(ctx,[-1.92,-.55,-.8,.32,1,.32,1.76,-.55],'#ff6937');
-    puntos(ctx,[.05,-.62,.05,-2.68,-1.28,-.62],crema);
-    puntos(ctx,[.19,-.62,.19,-2.6,1.02,-.62],oro);
+    if(barca)barcaDeFiesta(ctx,barca,t);
+    else{
+      puntos(ctx,[-1.92,-.55,-.8,.32,1,.32,1.76,-.55],'#ff6937');
+      puntos(ctx,[.05,-.62,.05,-2.68,-1.28,-.62],crema);
+      puntos(ctx,[.19,-.62,.19,-2.6,1.02,-.62],oro);
+    }
   }
   ctx.restore();
 }

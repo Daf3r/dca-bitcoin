@@ -3,7 +3,7 @@
 // sigue en este aparato, solo aporta la dirección e intensidad del viento.
 import {describirCalle} from './calle-quieta.js';
 import {telar,aguaDeLaPila,pasarRecado} from './arte-calle-viva.js';
-import {escenaDiciembre,serieDeCasas} from './diciembre.js';
+import {escenaDiciembre,serieDeCasas,barcaDeDiciembre} from './diciembre.js';
 import {relatoEnCalle} from './costumbres-calle.js';
 import {hornada} from './pan-de-yema.js';
 import {recreo,temporada,brisa,programarBrisa,patio,primerPlano} from './recreo.js';
@@ -32,7 +32,7 @@ export function programaCalle(dia,h,tiempo='despejado',turno='') {
     cometas:'fruta',partido:'fruta',cuento:'aula',iglesia:'farol',globos:'fruta',charcos:'cafe',cosecha:'fruta'})[motivo]??'';
   const casa=escena?.casa??-1;
   const adorno=motivo!=='ronda'&&escena?.pieza||'';
-  return {motivo,navidad,noche,mojado,claro:h>=5.3&&h<17.7,puesto,adorno,casa,
+  return {motivo,navidad,barca:barcaDeDiciembre(escena),noche,mojado,claro:h>=5.3&&h<17.7,puesto,adorno,casa,
     color:serieDeCasas[casa]?.color??'',piezas:escena?.piezas??0,relato,fecha:dia,hora:h,tormenta:tiempo==='aguacero',
     turno,aportes:escena?.aportes?.length??0};
 }

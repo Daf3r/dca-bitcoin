@@ -549,7 +549,7 @@ function fuenteDePlaza(s) {
 // La arcilla comparte tinta con la teja, el agua con el vidrio azul,
 // los remates con los bronces y la espuma con los calados. La pila se
 // pinta en los cuatro trazos que ya existen, también sin animación.
-function pila(q,add) {
+function pila(q,add,foco) {
   if(!q)return;
   const [x,y,k]=q,m=(a,b)=>[x+a*k,y+b*k];
   const {p,pol,disco,caja}=trazos(m,k);
@@ -568,6 +568,15 @@ function pila(q,add) {
   }
   for(let i=-3;i<=3;i++)luz+=caja(i*2.53-.23,1.38-i*i*.096,.48,1.5);
   add('calado',luz);
+  // Se borda en las mismas tres tintas de las fachadas, también
+  // cuando los efectos están en pausa y no se monta el lienzo.
+  foco[1]+='M'+p(-8.8,-.2)+'Q'+p(0,3.11)+' '+p(8.8,-.2)+'L'+p(8.07,1.62)+'Q'+p(0,4.4)+' '+p(-8.07,1.62)+'Z';
+  for(const i of [-1,1]){
+    const a=7.87*i;
+    foco[0]+=pol([a-1.32,.01],[a,.68],[a+1.32,.01],[a+1.3,1.61],[a+.48,1.32],
+      [a+.63,2.41],[a,1.88],[a-.61,2.46],[a-.43,1.39],[a-1.32,1.69]);
+    foco[2]+=disco(a,.92,.38);
+  }
 }
 
 /**
@@ -576,7 +585,7 @@ function pila(q,add) {
  * banderitas en las fiestas), los vecinos osos y los animales, el humo del fogón. `ventanas`: cuántas se encienden de noche (una por
  * persona). `vecinos`: el SVG de los vecinos del turno de ahora (montana.js), en su grupo `.v-vecinos`, que se rehace al cambiar de turno.
  */
-export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras = null, tienda = false } = {}) {
+export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos = '', obras = null, tienda = false } = {}) {
   const { u, yg, piezas, atras, sol } = sit;
   // Un acumulador por tono: todo el pueblo en unos pocos trazos. La fila de atrás va en los suyos (B), que se pintan antes que la
   // iglesia y que el frente: así nada de atrás queda encima de lo de delante (pulido del pueblo).
@@ -811,7 +820,7 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   }
   // El pino de Navidad de la plaza y el portal del nacimiento (solo en Navidad; el CSS lo enseña).
   let navidad = '';
-  if (pz) navidad = pinoPlaza(pz.cx, yg - 0.6 * pz.k, pz.k * 1.05 * pz.alto) + portal(pz.cx + pz.w * 0.62, yg + 0.4 * pz.k, pz.k * 0.9, sol);
+  if (pz) navidad = pinoPlaza(pz.cx, yg - 0.6 * pz.k, pz.k * 1.05 * pz.alto) + portal(pz.cx + pz.w * 0.62, yg + 0.4 * pz.k, pz.k * 0.9, sol, aportes);
   // El árbol de la plaza, un maquilishuat (en febrero, todo rosado); en Navidad deja su sitio al pino.
   // (Pulido) La sombra del árbol de la plaza (o del pino) en el suelo, como la de las casas.
   if (pz) add('sombra', elipse(pz.cx - sol * 1.5 * pz.k, yg - 0.2 * pz.k, 6.4 * pz.k, 1.0 * pz.k));
@@ -830,7 +839,7 @@ export function pueblo(sit, { ventanas = 0, evitar = null, vecinos = '', obras =
   const humo = humos.slice(0, sit.forma === 'esc' ? 2 : 1).map(([hx, hy], i) => [0, 1, 2].map((j) => `<circle class="efecto-ambiente v-humos v-hu v-hu-${j}${i ? ' v-hu-b' : ''}" cx="${f1(hx)}" cy="${f1(hy)}" r="${f1((1.4 + j * 0.45) * u)}"/>`).join('')).join('');
   const sw = (n) => ` stroke-width="${f1(n * u)}"`;
   const p = (clase, k, extra = '', X = A) => (X[k] ? `<path class="${clase}" d="${X[k]}"${extra}/>` : '');
-  pila(fuenteDePlaza(sit),add);
+  pila(fuenteDePlaza(sit),add,foco);
   const frentes = COLORES.map((c) => p(`v-frente v-c-${c}`, `frente-${c}`)).join('') + p('v-hogar', 'hogar') + (colorObra ? p(`v-frente v-c-${colorObra} v-obra`, 'obra') : '') + COLORES.map((c) => p(`v-pared-l v-c-${c}`, `lado-${c}`)).join('')
     + Object.entries(mural).map(([k, d]) => (d ? `<path class="v-mural v-mural-${k}" d="${d}"/>` : '')).join('');
   // La fila de atrás, entera y en su orden (sombra, muro de la terraza, paredes, tejados, puertas y ventanas), antes que la iglesia.
@@ -922,30 +931,58 @@ export function pinoPlaza(x, y, k) {
  * El portal del nacimiento: una champa de palma sobre dos horcones, con la Virgen arrodillada, San José con su vara, el niño en el
  * pesebre (la luz sale de ahí), el buey y el burrito. Siluetas contra su luz cálida; de noche, con su halo.
  */
-export function portal(x, y, k, sol = 1) {
+export function portal(x, y, k, sol = 1, aportes = 0) {
   const m = (px, py) => [x + sol * px * k, y + py * k];
   const { p, pol, caja, disco } = trazos(m,k);
-  const techo = pol([-10,-10],[-9.36,-11.3],[-.75,-14.7],[0,-14.94],[9.1,-11.55],[10,-10],[9.3,-10.2],[8.79,-9.7],[.1,-12.78],[-9.29,-9.4]);
+  let techo = pol([-10,-10],[-9.36,-11.3],[-.75,-14.7],[0,-14.94],[9.1,-11.55],[10,-10],[9.3,-10.2],[8.79,-9.7],[.1,-12.78],[-9.29,-9.4]);
   const palma = Array.from({length:15},(_,i)=>{
     const a=i*1.19-8,b=-14.25+Math.abs(a)*.39;
     return `M${p(a,b)}L${p(a+.45,b+1.76+i%2*.32)}`;
   }).join('');
-  const horcones = caja(-8.3,-10.8,1,10.9)+caja(7.3,-10.8,1,10.9)
+  let horcones = caja(-8.3,-10.8,1,10.9)+caja(7.3,-10.8,1,10.9)
     + pol([-8,-6.31],[-4.24,-11.3],[-5.7,-11.3],[-7.7,-8.5])
     + pol([8,-6.31],[4.24,-11.3],[5.7,-11.3],[7.7,-8.5])
     + caja(-9,-.55,18,.86)+caja(-.6,-14.18,1.2,2.1);
   const fondo = pol([-7.6,0],[7.6,0],[7.6,-10.24],[0,-13.02],[-7.6,-10.24]);
   // Siluetas de madera recortada, a contraluz del pesebre.
-  const figuras = `M${p(-5.73,0)}Q${p(-5.94,-3)} ${p(-4.58,-5.29)}Q${p(-4.33,-7.63)} ${p(-2.91,-6.24)}Q${p(-2.2,-5.52)} ${p(-3.01,-4.7)}L${p(-1.55,-3.2)}Q${p(-2.22,-2.45)} ${p(-3.03,-3.3)}Q${p(-3.67,-1.64)} ${p(-1.87,-.44)}L${p(-1.99,0)}Z`
+  let figuras = `M${p(-5.73,0)}Q${p(-5.94,-3)} ${p(-4.58,-5.29)}Q${p(-4.33,-7.63)} ${p(-2.91,-6.24)}Q${p(-2.2,-5.52)} ${p(-3.01,-4.7)}L${p(-1.55,-3.2)}Q${p(-2.22,-2.45)} ${p(-3.03,-3.3)}Q${p(-3.67,-1.64)} ${p(-1.87,-.44)}L${p(-1.99,0)}Z`
     + disco(3.63,-7.02,1) + `M${p(1.89,0)}L${p(2.76,-3.66)}L${p(1.76,-3.91)}Q${p(3.27,-7.24)} ${p(4.4,-5.99)}L${p(5.18,.07)}Z`
     + caja(5.25,-7.77,.32,7.77) + `M${p(5.25,-7.73)}Q${p(6,-9.43)} ${p(6.48,-7.64)}L${p(6.08,-7.55)}Q${p(5.77,-8.51)} ${p(5.55,-7.46)}Z`
     + pol([-1.9,-2.1],[1.95,-2.1],[1.27,-.8],[1.64,0],[1.05,0],[.4,-.52],[-.39,-.52],[-1,0],[-1.6,0],[-1.3,-.78])
     + pol([-8.94,0],[-9.2,-3.3],[-10.22,-4.05],[-9.89,-4.42],[-8.87,-4.07],[-8.2,-5.27],[-7.67,-4.02],[-6.47,-3.52],[-6.82,-2.71],[-7.63,-2.76],[-7.81,0])
     + pol([7.44,0],[7.87,-2.87],[6.44,-3.31],[6.14,-4.21],[7.5,-4.92],[7.37,-6.38],[8.07,-5.47],[8.93,-6.28],[8.88,-4.65],[9.22,0]);
-  const nino = `M${p(-1.17,-2.86)}Q${p(.86,-2.23)} ${p(1.45,-2.94)}M${p(-1.16,-2.98)}h.01M${p(0,-7.26)}L${p(0,-11.37)}M${p(-1.54,-9.28)}L${p(1.54,-9.28)}M${p(-.91,-10.22)}L${p(.91,-8.34)}M${p(.91,-10.22)}L${p(-.91,-8.34)}`;
+  let nino = `M${p(-1.17,-2.86)}Q${p(.86,-2.23)} ${p(1.45,-2.94)}M${p(-1.16,-2.98)}h.01M${p(0,-7.26)}L${p(0,-11.37)}M${p(-1.54,-9.28)}L${p(1.54,-9.28)}M${p(-.91,-10.22)}L${p(.91,-8.34)}M${p(.91,-10.22)}L${p(-.91,-8.34)}`;
+  // Los ocho aportes van tallados en la fachada. Los vecinos pasan
+  // delante de ellos incluso si el sol invierte la escena. El lienzo
+  // superior solo lleva la luz de la estrella y del recorrido.
+  if(aportes>=1)for(let j=-4;j<=4;j++){
+    const px=j*1.53;
+    techo+=pol([px,.21],[px+.46,-.68],[px+.38,.02],[px+1.24,-.46],[px+.69,.42]);
+  }
+  if(aportes>=2)nino+='M'+p(-6.76,-8.31)+'L'+p(0,-11.99)+' '+p(6.76,-8.31);
+  if(aportes>=3)techo+=pol([-1.95,-2.24],[0,-1.84],[1.95,-2.24],[1.44,-1.51],[-1.47,-1.51]);
+  if(aportes>=4){
+    techo+=pol([-8.82,-3.71],[-7.78,-4.25],[-6.91,-3.35],[-7.23,-3.01],[-8.04,-3.37],[-8.51,-1.89]);
+    nino+='M'+p(-7.98,-3.63)+'h.01';
+  }
+  if(aportes>=5){
+    techo+=pol([7.43,-4.41],[8.23,-4.84],[8.65,-3.46],[8.05,-2.12],[7.43,-3.13],[6.66,-3.58]);
+    nino+='M'+p(7.62,-3.97)+'h.01';
+  }
+  if(aportes>=6)for(const i of [-1,1]){
+    const a=10.37*i;
+    figuras+=disco(a,-4.94,.94)+pol([a-.57,-4.37],[a+.57,-4.37],[a+1.17,-.37],[a-1.17,-.37]);
+    horcones+=caja(a+i*1.41,-5.07,.31,5.07);
+    techo+=disco(a-i*.17,-4.85,.62)+pol([a-.69,-4.03],[a+.73,-4.15],[a+.6,-3.51],[a-.91,-3.28]);
+  }
+  const mantos=aportes>=7?'<path class="v-navidad v-belen-mantos" fill="#328883" d="'
+    +'M'+p(2.38,-.58)+'Q'+p(3.17,-6.77)+' '+p(4.23,-5.73)+'L'+p(4.77,-.59)+'Z'
+    +'M'+p(-5.31,-.71)+'Q'+p(-4.73,-5.58)+' '+p(-3.94,-4.68)+'L'+p(-3.17,-1.48)+' '+p(-2.26,-.74)+'Z"/>':'';
+  if(aportes>=7)techo+=pol([2.68,-3.18],[4.47,-3.61],[4.49,-3.22],[2.61,-2.81]);
+  if(aportes>=8)nino+='M'+p(-1.48,-13.51)+'L'+p(1.48,-13.51)+'M'+p(0,-15.18)+'L'+p(0,-11.85);
   return `<circle class="v-navidad v-belen-halo" cx="${f1(x)}" cy="${f1(y - 4 * k)}" r="${f1(15 * k)}" fill="url(#m-farol)"/>`
     + `<path class="v-navidad v-belen-fondo" d="${fondo}"/><path class="v-navidad v-belen-horcon" d="${horcones}"/><path class="v-navidad v-belen-figuras" d="${figuras}"/>`
-    + `<path class="v-navidad v-belen-nino" d="${nino}" stroke-width="${f1(.74 * k)}"/><path class="v-navidad v-belen-techo" d="${techo}"/><path class="v-navidad v-belen-palma" d="${palma}" stroke-width="${f1(0.4 * k)}"/>`;
+    + mantos + `<path class="v-navidad v-belen-nino" d="${nino}" stroke-width="${f1(.74 * k)}"/><path class="v-navidad v-belen-techo" d="${techo}"/><path class="v-navidad v-belen-palma" d="${palma}" stroke-width="${f1(0.4 * k)}"/>`;
 }
 
 /**

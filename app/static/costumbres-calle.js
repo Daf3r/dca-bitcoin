@@ -176,31 +176,7 @@ function proceso(g,{calle,programa:p,portal,destino},t,foco){
       estrella(g,u,v,1.55*k,luz);
     }
   }
-  g.save();
-  g.translate(x,y);g.scale(k,k);
-  const {o,l}=pinceles(g);
-  const nivel=p.aportes;
-  if(nivel>=1)for(let j=-4;j<=4;j++)l([j*1.52,-.1,j*1.52+.63,-.4-(j%2)*.29],oro,.28);
-  if(nivel>=2)l([-6.8,-7.8,0,-11.7,6.8,-7.8],pan,.44);
-  if(nivel>=3)l([-1.72,-2.24,0,-1.8,1.72,-2.24],luz,.62);
-  for(let i=0;i<2;i++){
-    const a=i===0?-8.1:8.1;
-    if(nivel>=4+i){
-      o(a,-2.43,1.39,i?luz:pan,.77);
-      o(a-Math.sign(a),-3.44,.73,i?luz:pan);
-    }
-    if(nivel>=6){
-      const j=i===0?-1:1;
-      l([j*10.2,-.45,j*10.2,-4.9,j*11.14,-5.61],tinta,1.65);
-      o(j*10.2,-5.27,.86,oro);
-    }
-  }
-  if(nivel>=7){
-    l([-5.41,-1,-4.89,-4.28,-3.73,-4.46,-2.82,-1.02],'#326094');
-    l([2.26,-.86,3.34,-5.2,4.24,-5.59,4.53,-.88],verde);
-  }
-  g.restore();
-  if(nivel===8){
+  if(p.aportes===8){
     foco(g,x,y-13.3*k,6.4*k,.74+.16*Math.sin(t*1.5));
     estrella(g,x,y-13.3*k,2.7*k,oro);
     estrella(g,x,y-13.3*k,1.89*k,luz);
