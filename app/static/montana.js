@@ -1813,7 +1813,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
       if (boton && parada) {
         const l = enAltura(altitud(parada.datos.m, esc));
         colocarPoste = parada.medir(boton, parada.datos, {
-          host, W, H, by, camino, L, l, k: ec, p: camino.getPointAtLength(l), yo, placa,
+          host, W, H, by, camino, L, l, k: ec, p: camino.getPointAtLength(l), yo, placa, tren: estado.franjaTren,
         });
       }
     };
@@ -2889,6 +2889,10 @@ function etiquetar(yo, sats = estado.sats) {
   // Cada campamento (mástil, banderín y tienda) y el punto de «Tú» ocupan su sitio: ninguna etiqueta se les encima.
   const e = estado.ec || 1;
   const cajas = campos.map(campo => cajaCampamento(campo, e));
+  if (estado.franjaTren) cajas.push({ ...estado.franjaTren, w: estado.franjaTren.w + 3 });
+  if (W < 1100 && estado.techo && !estado.c.lago) {
+    cajas.push({ x: 0, y: estado.techo, w: 174, h: estado.H < 625 ? 30 : 40 });
+  }
   if(estado.papel&&W<700){
     const [x,y,x1,y1]=estado.papel;
     cajas.push({x,y,w:x1-x,h:y1-y});
@@ -2917,7 +2921,7 @@ function etiquetar(yo, sats = estado.sats) {
   const techoEt = W < 1100 && !estado.c.lago ? (estado.techo || 0) + 4 : 0;
   // (Campamento 23) En la película «Tú» empieza al pie, junto a la salida: ningún rótulo baja hasta el suelo que funde la escena (no se leería).
   const suelo = estado.pelicula ? estado.H * 0.95 - 2 : Infinity;
-  const choca = (b, propio) => b.x < 4 || b.x + b.w > W - 4 || b.y < Math.max(4, techoEt) || b.y + b.h > suelo || cajas.some((o) => o.m !== propio && b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
+  const choca = (b, propio) => b.x < 4 || b.x + b.w > W - 4 || b.y < Math.max(4, techoEt) || b.y + b.h > suelo || cajas.some((o) => (propio == null || o.m !== propio) && b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
   // «Tú» primero: arriba a la izquierda de tu punto y, si ahí hay un campamento, en otro rincón.
   // El rótulo del punto: «Tú» para quien anota y «Vamos aquí» para quien solo mira (no es esa persona la que sube). La caja mide
   // lo que el texto (36 px para «Tú», como siempre) y se aparta lo mismo del punto.
@@ -2942,10 +2946,28 @@ function etiquetar(yo, sats = estado.sats) {
   const pisaSenda = (b) => senda.some((o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
   // Si el tramo final es corto y la izquierda está ocupada por un
   // refugio, probar su techo antes de poner la placa sobre los osos.
+  const sobreGuia = yoOpc[6];
   const cumbre = campos.find(c => c.cima);
   if (cumbre && e < .9 && yo.y > cumbre.p.y && yo.y - cumbre.p.y < 65 * e
       && Math.abs(yo.x - cumbre.p.x) < 30 * e) {
     yoOpc.splice(1, 0, { ...yoOpc[0], y: arriba - 6 - hYo });
+  }
+  // Entre el vapor del tren y la cumbre puede quedar una sola
+  // franja libre. Deslizar la placa por el lateral antes de cambiar de lado.
+  if (W < 700 && estado.c.base[1] - estado.c.sy < 215) {
+    for (const i of [1, 0]) {
+      const o = yoOpc[i];
+      yoOpc.splice(i + 1, 0, ...[-12, 12, -21, 21].map(dy => ({ ...o, y: o.y + dy })));
+    }
+  }
+  if (estado.franjaTren && W < 700) {
+    const v = estado.franjaTren;
+    // Si una marca fina impide centrarla sobre el gorro, queda
+    // todavía un poco de cielo por encima de esa marca.
+    yoOpc.push({ ...sobreGuia, y: sobreGuia.y - 5 });
+    for (const y of [v.y - 23, v.y + v.h]) {
+      if (Math.abs(y - medio) <= 42) yoOpc.push({ ...yoOpc[0], x: yoOpc[0].x - 6, tx: yoOpc[0].tx - 6, y, h: 23 });
+    }
   }
   const yb = yoOpc.find((o) => !choca(o) && !pisaSenda(o)) ?? yoOpc.find((o) => !choca(o)) ?? yoOpc[0];
   cajas.push(yb);
@@ -3027,6 +3049,17 @@ function etiquetar(yo, sats = estado.sats) {
       const borde = p.y + h / 10;
       if (bajo > borde) opciones.unshift({ ...opciones[0], y: borde });
       opciones.unshift({ ...opciones[0], y: Math.max(borde, bajo) });
+    }
+    // En la primera curva después de cambiar de escala se cruzan las
+    // cotas intermedias y el asiento. Probar justo bajo la cornisa y,
+    // si toca la placa del guía, deslizar hasta su borde más próximo.
+    if (cumbre && W < 700 && e < .85 && Math.abs(p.x - cumbre.p.x) < 36 * e) {
+      const y = cumbre.p.y + 54 * e;
+      if (Math.abs(p.y - y) < h / 2) {
+        const lateral = opciones[0], x = yb.x + yb.w + 3;
+        if (x > lateral.x && x - lateral.x < h) opciones.unshift({ ...lateral, x, y, tx: x + 3 });
+        opciones.unshift({ ...lateral, y });
+      }
     }
     // El rótulo de la etapa puede ir sobre una marca fina (intermedia), que entonces se esconde: el rótulo manda.
     const sinFinas = cajas.filter((o) => !o.fina || o.m === eSig.m);

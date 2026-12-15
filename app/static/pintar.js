@@ -164,24 +164,28 @@ function pintarDelDia() {
   if (delDiaHecho || !S.cargado || S.errorCarga || document.documentElement.hasAttribute('data-tv') || enMedir()) return;
   delDiaHecho = true;
   const hoy = diaVista();
-  let txt = null;
+  let txt = null, titular = null;
   const an = aniversario(S.compras, hoy);
   if (an) {
     const cuanto = an.anios === 1 ? '1 año' : `${an.anios} años`;
+    titular = `${cuanto} de ruta`;
     txt = esAdmin() ? `Hoy hace ${cuanto} que empezaste a subir.` : `Hoy se cumple ${an.anios === 1 ? 'un año' : `${an.anios} años`} de la primera compra del libro.`;
   } else {
     const lluvia = lluviaEstrellas(hoy);
-    txt = efemeride(hoy)?.texto ?? (lluvia ? `Noche de ${lluvia.nombre}` : null);
+    const especial = efemeride(hoy);
+    txt = especial?.texto ?? (lluvia ? `Noche de ${lluvia.nombre}` : null);
+    titular = especial?.titular ?? lluvia?.nombre;
   }
-  // (Campamento 51, idea 228) Si lo del día no tiene nada que decir, puede contar el foco del valle, solo si es raro (cielo.js:
-  // `fraseDelFoco`: una fiesta, el primer día de los zompopos o de los azacuanes, la luna llena). Los días de rutina, nada: lo común es
-  // callado. Tampoco si se entró desde el almanaque de la guía (ya lo dice su aviso). Nunca en la entrada ni en un aviso push.
-  if (!txt && !almanaqueActivo()) txt = window.libroCielo?.fraseDelFoco?.(hoy) ?? null;
-  // (Campamento 69, idea 18) Y si el valle calla, el cielo: el día del solsticio o del equinoccio (calculado: cielo.js, `estacionDelDia`).
-  if (!txt && !almanaqueActivo()) txt = window.libroCielo?.fraseDelCielo?.(hoy) ?? null;
+  // El titular del valle comparte la prioridad del calendario. Una vez
+  // leído el almanaque se omite este segundo aviso.
+  if (!txt && !almanaqueActivo()) {
+    const aviso = window.libroCielo?.avisoValle?.(hoy);
+    txt = aviso?.texto;
+    titular = aviso?.titular;
+  }
   if (!txt) return;
   try { if (localStorage.getItem('libro.delDia') === hoy) return; localStorage.setItem('libro.delDia', hoy); } catch { /* sin almacenamiento: sale en cada visita */ }
-  avisar(txt, null, true, { ms: 6000, efemeride: true });
+  avisar(txt, null, true, { ms: 6000, efemeride: true, titular });
 }
 
 

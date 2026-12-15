@@ -128,7 +128,7 @@ const fuera=(x,y,w,h,[l,t,r,b],gap=4)=>x+w+gap<=l || x>=r+gap || y+h+gap<=t || y
 function repisa({W,H,p,base,cajas,senda},w,h) {
   let mejor=null;
   for(const lado of [-1,1]) {
-    for(let alto=0;alto<=126;alto+=9) for(const dy of alto?[-alto,alto]:[0]) {
+    for(let alto=0;alto<=126;alto+=6) for(const dy of alto?[-alto,alto]:[0]) {
       const y=Math.round(p.y-h+dy);
       if(y<5 || y+h>Math.min(H-6,base+8)) continue;
       for(let dx=12;dx<=160;dx+=9) {
@@ -148,7 +148,7 @@ function repisa({W,H,p,base,cajas,senda},w,h) {
 
 // Medir con la placa y la plaza. Montar solo cuando ya se conoce
 // el espacio exacto de la familia y de sus adornos en la cumbre.
-export function ponerPoste(b,parada,{host,W,H,p,yo,k,by,placa,camino,L,l}) {
+export function ponerPoste(b,parada,{host,W,H,p,yo,k,by,placa,camino,L,l,tren}) {
   const escena=host.parentElement;
   const {left,top}=host.getBoundingClientRect();
   const cajas=[[yo.x-24*k,yo.y-43*k,yo.x+24*k,yo.y+8*k]];
@@ -156,8 +156,14 @@ export function ponerPoste(b,parada,{host,W,H,p,yo,k,by,placa,camino,L,l}) {
   const reserva='.cima,.saldo,.m-bandera,#m-agua,#m-retrato,#m-fauna,#m-pueblo,#m-etiquetas text,#m-etiquetas rect,#m-eco .eco-anillo,#m-campos .campo-ico,#m-campos .banderin';
   for (const el of escena.querySelectorAll(reserva)) {
     const r=el.getBoundingClientRect();
-    if (r.width && r.height) cajas.push([r.left-left,r.top-top,r.right-left,r.bottom-top]);
+    if (!r.width || !r.height) continue;
+    cajas.push([r.left-left,r.top-top,r.right-left,r.bottom-top]);
+    // Un titular bajo el saldo, incluso si el saludo llega más tarde.
+    if (W<1100 && el.classList.contains('saldo'))
+      cajas.push([r.left-left,r.bottom-top,r.left-left+154,r.bottom-top+(H<625?30:40)]);
   }
+  // El tren debe verse también al pasar por detrás de la cota.
+  if (tren) cajas.push([tren.x,tren.y,tren.x+tren.w,tren.y+tren.h]);
   const senda=[];
   for (let i=Math.max(0,l-220);i<=Math.min(L,l+220);i+=10) {
     const {x,y}=camino.getPointAtLength(i);
@@ -175,7 +181,10 @@ function dibujarPoste(b,parada,escena,geo) {
   const corto=nombre.split(' ')[0];
   const buscar=texto=>{
     const w=Math.max(68,Math.ceil(texto.length*8.7)+26);
-    return repisa(geo,w,62)??repisa(geo,w,48);
+    const grande=repisa(geo,w,62);
+    if (grande && grande.costo<=45) return grande;
+    const chica=repisa(geo,w,48);
+    return !grande || (chica && chica.costo+9<grande.costo) ? chica : grande;
   };
   let rotulo=cifra.length>11?corto:cifra;
   let sitio=buscar(rotulo);

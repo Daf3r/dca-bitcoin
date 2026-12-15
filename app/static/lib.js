@@ -1661,14 +1661,14 @@ export const TEXTO_BONITO = { repetido: 'número bonito · todo repetido', escal
 
 /** Calendario bitcoiner (idea 42): un dato del día, solo informativo. */
 const EFEMERIDES = {
-  '01-03': 'Hoy, en 2009, nació la red: el bloque génesis.',
-  '05-22': 'Hoy es el Pizza Day: en 2010 alguien pagó dos pizzas con 10,000 BTC.',
-  '10-31': 'Hoy, en 2008, se publicó el documento de Bitcoin.',
-  '11-17': 'Noche de Leónidas: hoy se ven más estrellas fugaces.',
+  '01-03': ['Bloque génesis', 'Hoy, en 2009, nació la red: el bloque génesis.'],
+  '05-22': ['Pizza Day', 'Hoy es el Pizza Day: en 2010 alguien pagó dos pizzas con 10,000 BTC.'],
+  '10-31': ['Bitcoin · 2008', 'Hoy, en 2008, se publicó el documento de Bitcoin.'],
+  '11-17': ['Leónidas', 'Noche de Leónidas: hoy se ven más estrellas fugaces.'],
 };
 export function efemeride(fecha = hoyISO()) {
   const t = EFEMERIDES[fecha.slice(5)];
-  return t ? { clave: fecha.slice(5), texto: t } : null;
+  return t ? { clave: fecha.slice(5), texto: t[1], titular: t[0] } : null;
 }
 
 /** Lluvias de estrellas reales (idea 43): la noche del máximo y las dos de al lado. `fuerza` 1 es la noche del máximo. */
