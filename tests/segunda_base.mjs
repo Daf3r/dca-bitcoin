@@ -56,3 +56,18 @@ export async function pagina(browser,url,{width=390,height=844,escala=1,lector=f
   async function cerrar(){ await ctx.close();assert.deepEqual(errores,[]); }
   return {p,abrir,foto,cerrar};
 }
+
+/** La superficie del control debe crecer con la letra, también con el móvil estrecho.
+ * Se mide la caja sin el efecto pasajero de pulsación. El barrido semanal mide la vista final. */
+export async function comprobarToque(p, selectores) {
+  const problemas = await p.evaluate(lista => {
+    const minimo = Math.max(48, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--toque')));
+    return lista.flatMap(selector => {
+      const el = document.querySelector(selector);
+      if (!el) return [selector + ' ausente'];
+      return Math.min(el.offsetWidth, el.offsetHeight) >= minimo ? []
+        : [selector + ' ' + el.offsetWidth + '×' + el.offsetHeight + ' de ' + minimo + ' px'];
+    });
+  }, selectores);
+  assert.deepEqual(problemas, []);
+}

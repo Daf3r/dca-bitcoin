@@ -241,29 +241,29 @@
     <p class="saldo-d" id="s-valor"><span class="sk sk-linea" aria-hidden="true"></span><span class="sr" data-libro="Abriendo el libro…">Abriendo tu libro…</span></p>
     <p class="prox" id="prox"></p>
     <!-- Conservar los controles y su foco al refrescar la cotización. -->
-    <dl class="esc-datos" id="esc-datos" hidden inert>
-      <div>
-        <dt><button type="button" data-salto="costo" aria-describedby="esc-prom">
+    <div class="esc-datos" id="esc-datos" role="group" aria-label="Atajos del saldo" hidden inert>
+      <button type="button" data-salto="costo">
+        <span class="esc-nombre">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20V4m0 16h20M5 14l5-5 4 4 7-8m-6 0h6v6"/></svg>
           Costo promedio
-        </button></dt>
-        <dd id="esc-prom"></dd>
-      </div>
-      <div>
-        <dt><button type="button" data-salto="racha" aria-describedby="esc-racha">
+        </span>
+        <span class="esc-valor" id="esc-prom"></span>
+      </button>
+      <button type="button" data-salto="racha">
+        <span class="esc-nombre">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10Q14 6 11 2c6 2 9 7 9 12a8 8 0 1 1-16 0q0-4 3-8 0 3 2 4Z"/><path d="M9 21q-2-4 3-8 5 4 3 8"/></svg>
           Racha
-        </button></dt>
-        <dd id="esc-racha"></dd>
-      </div>
-      <div>
-        <dt><button type="button" data-salto="compras" aria-describedby="esc-compras">
+        </span>
+        <span class="esc-valor" id="esc-racha"></span>
+      </button>
+      <button type="button" data-salto="compras">
+        <span class="esc-nombre">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21ZM9 8h6m-6 5h4"/></svg>
           Compras
-        </button></dt>
-        <dd id="esc-compras"></dd>
-      </div>
-    </dl>
+        </span>
+        <span class="esc-valor" id="esc-compras"></span>
+      </button>
+    </div>
   </div>
   <!-- Banderas tocables de la montaña y su tarjeta (montana.js): van aquí, después del saldo, para que el orden de tabulación siga el visual. -->
   <button id="m-parada" type="button" aria-haspopup="dialog" aria-controls="d-ruta" hidden></button>

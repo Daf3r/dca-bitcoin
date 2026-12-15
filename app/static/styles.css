@@ -951,7 +951,6 @@ html[data-cielo="noche"] .cs-sombra { display:inline; }
 .const-meta progress::-moz-progress-bar { background:currentColor; border-radius:6px; }
 @container (width < 280px) {
   .const-cifra span { font-size:.91rem; }
-  .const-flecha { width:40px; }
   .const-dato { font-size:.81rem; }
   .const-periodo { font-size:.76rem; }
   #sem-det b { font-size:.86rem; }
@@ -1003,7 +1002,7 @@ html[data-cielo="noche"] .cs-sombra { display:inline; }
 .an-unidad, .an-unidad [role=group] { display:flex; align-items:center; justify-content:space-between; gap:4px; }
 .an-unidad { flex-wrap:wrap; gap:8px 12px; }
 .an-unidad [role=group] { padding:3px; background:var(--s2); border-radius:16px; }
-.an-unidad button { color:var(--txt2); border:0; padding:6px 11px; min-width:44px; min-height:42px; border-radius:13px; font:680 .86rem/1 var(--sans); background:none; cursor:pointer; }
+.an-unidad button { color:var(--txt2); border:0; padding:6px 11px; min-width:var(--toque); min-height:var(--toque); border-radius:13px; font:680 .86rem/1 var(--sans); background:none; cursor:pointer; }
 .an-unidad button[aria-pressed=true] { background:var(--txt); color:var(--s1); }
 .anio { padding:16px 0; }
 .anio + .anio { border-top:1px solid var(--s3); }
@@ -1173,14 +1172,15 @@ html[data-efectos="todos"] .semanas.entra i { animation: sem-entra 0.45s ease-ou
 /* ---------------------------------------------------------- acción y hoja */
 /* @apertura */
 .anotar {
-  position: fixed; z-index: 6; left: 50%; transform: translateX(-50%);
+  /* Al girar, la posición cambia junto con el anclaje. Solo se anima la pulsación. */
+  position: fixed; z-index: 6; left: 50%; translate: -50% 0;
   bottom: max(16px, env(safe-area-inset-bottom));
   min-height: 56px; padding: 0 30px; border: 0; border-radius: 999px; white-space: nowrap;
   background: var(--naranja); color: var(--naranja-osc); font-weight: 750; font-size: 1.0625rem; cursor: pointer;
   box-shadow: 0 14px 30px -12px rgb(0 0 0 / 0.6);
   transition: transform 0.15s;
 }
-.anotar:active { transform: translateX(-50%) scale(0.96); }
+.anotar:active { transform: scale(0.96); }
 /* @fin-apertura */
 /* Suelo bajo el botón flotante: un degradado del color del fondo para que el texto que pasa por detrás no se enrede con él
    (solo donde el botón flota: teléfono y tablet, y solo para quien puede anotar). */
@@ -1439,8 +1439,7 @@ html[data-efectos="todos"] .aviso[data-sello] .osito-sella > .oso { animation: s
   .cifra-grande { font-size: clamp(1.25rem, min(max(2.25rem, 40cqi / (var(--n, 7) * 0.575)), var(--cg-cabe)), 4.6rem); }
   .saldo-d { margin-top: 4px; font-size: 0.9375rem; }
   .prox { font-size: 0.8125rem; }
-  .anotar { left: max(24px, env(safe-area-inset-left)); transform: none; bottom: max(14px, env(safe-area-inset-bottom)); min-height: var(--toque); padding: 0 24px; }
-  .anotar:active { transform: scale(0.96); }
+  .anotar { left: max(24px, env(safe-area-inset-left)); translate: none; bottom: max(14px, env(safe-area-inset-bottom)); min-height: var(--toque); padding: 0 24px; }
   .cuerpo { padding-inline: max(24px, env(safe-area-inset-left)); }
 }
 
@@ -1463,11 +1462,6 @@ html[data-efectos="todos"] .aviso[data-sello] .osito-sella > .oso { animation: s
   /* Deja sitio a «sats» en la misma línea sin invadir la montaña. */
   .cifra-grande { font-size: clamp(1.25rem, min(max(2.25rem, 80cqi / (var(--n, 7) * 0.575)), var(--cg-cabe)), 8rem); }
   .cima { padding-inline: max(48px, calc(50vw - var(--medio-ancho))); }
-  /* Tres datos de tu camino bajo el saldo: llenan el hueco del cielo en pantallas anchas. */
-  .esc-datos:not([hidden]) { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-  .esc-datos div { padding: 10px 16px 11px; border-radius: 16px; background: color-mix(in srgb, var(--c0) 62%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cielo-txt) 14%, transparent); text-shadow: none; }
-  .esc-datos dt { font-size: 0.8125rem; color: var(--cielo-txt2); }
-  .esc-datos dd { margin: 0; font: 500 1.25rem/1.25 var(--sans); color: var(--cielo-txt); }
   /* Dos columnas independientes: cada una apila lo suyo y ninguna espera a la otra. */
   .cuerpo { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); column-gap: 48px; padding: 40px 48px 120px; }
   .col-principal, .col-lateral { display: grid; gap: 32px; align-content: start; min-width: 0; }
@@ -1476,8 +1470,7 @@ html[data-efectos="todos"] .aviso[data-sello] .osito-sella > .oso { animation: s
   .reportes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
   .rep-ext { grid-column: span 2; }
   /* En escritorio no flota sobre el contenido: va pegajoso en la columna derecha. */
-  .anotar { position: sticky; top: 16px; left: auto; bottom: auto; transform: none; justify-self: start; z-index: 2; }
-  .anotar:active { transform: scale(0.96); }
+  .anotar { position: sticky; top: 16px; left: auto; bottom: auto; translate: none; justify-self: start; z-index: 2; }
   .aviso { left: auto; right: 32px; transform: none; bottom: var(--aviso-abajo, 32px); } /* (69) `--aviso-abajo`: por encima de la barra si está abajo (avisar.js) */
 }
 
@@ -4361,7 +4354,7 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
   html[data-pestanas]:not([data-tv]) .pestanas button { flex-direction: column; gap: 5px; min-height: calc(var(--dock-h) - 10px); padding: 5px 0; border-radius: 16px; font-size: clamp(10.75px, 3.32vw, .8rem); }
   /* «Anotar», el centro del dock. */
   html[data-pestanas][data-boton]:not([data-tv]) .anotar {
-    position: fixed; z-index: 8; left: 50%; right: auto; top: auto; bottom: calc(var(--dock-abajo) + 7px); transform: translateX(-50%);
+    position: fixed; z-index: 8; left: 50%; right: auto; top: auto; bottom: calc(var(--dock-abajo) + 7px); translate: -50% 0;
     display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px;
     width: var(--dock-hueco); min-height: 0; padding: 0; border-radius: 18px; background: none; box-shadow: none;
     color: var(--naranja-txt); font: 750 0.75rem/1.15 var(--sans); letter-spacing: -0.01em; white-space: nowrap;
@@ -4372,7 +4365,7 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
     box-shadow: inset 0 1px 0 #ffe6b0, inset 0 -2px 0 #de671b, 0 3px 7px #081d2452;
   }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar .an-c { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  html[data-pestanas][data-boton]:not([data-tv]) .anotar:active { transform: translateX(-50%) scale(0.95); }
+  html[data-pestanas][data-boton]:not([data-tv]) .anotar:active { transform: scale(0.95); }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
   /* El suelo: lo que pasa por detrás del dock se funde con el fondo (para todos). Los avisos salen encima del dock. */
   html[data-pestanas]:not([data-tv]) body::after {
@@ -6728,7 +6721,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico {
   html[data-efectos="todos"] .pestanas[data-anda] .pe-oso svg { animation: pe-anda 0.28s ease-in-out 2; transform-origin: 50% 100%; }
   html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"] button[aria-current="true"] .pe-ico { animation: pe-salta 0.42s var(--resorte, ease-out); }
   html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .an-mas { transition: transform 0.3s var(--resorte, ease-out); }
-  html[data-pestanas][data-boton]:not([data-tv]) .anotar:active { transform: translateX(-50%); }
+  html[data-pestanas][data-boton]:not([data-tv]) .anotar:active { transform: none; }
   html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .anotar:active .an-mas { transform: scale(.92) rotate(90deg); }
 }
 @keyframes pe-anda { 0%, 100% { transform: none; } 25% { transform: translateY(-2px) rotate(-5deg); } 75% { transform: translateY(-2px) rotate(5deg); } }
@@ -6743,7 +6736,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico {
   html[data-pestanas]:not([data-tv]) .pestanas .pe-ico { width: 21px; height: 21px; margin-block: 0; }
   html[data-pestanas]:not([data-tv]) .pestanas button::after { display: block; }
   html[data-pestanas]:not([data-tv]) .pestanas button[aria-current="true"] { background: var(--pe-activa); box-shadow: inset 0 0 0 1px var(--pe-filo), inset 0 1px 0 var(--filo); }
-  html[data-pestanas][data-boton]:not([data-tv]) .anotar:active { transform: translateX(-50%) scale(0.95); }
+  html[data-pestanas][data-boton]:not([data-tv]) .anotar:active { transform: scale(0.95); }
   html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .anotar:active .an-mas { transform: none; }
 }
 @media (forced-colors: active) {
@@ -7007,7 +7000,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-fiesta-hito] .
 }
 .gan-aviso { font-size:.88rem; color:var(--txt2); margin:10px 0 0; }
 .gan-ayuda { font-size:.9rem; margin-block:4px -.5rem; }
-.gan-ayuda summary { min-height:44px; padding-block:.73rem; color:var(--naranja-txt); font-weight:650; cursor:pointer; }
+.gan-ayuda summary { min-height:var(--toque); padding-block:.73rem; color:var(--naranja-txt); font-weight:650; cursor:pointer; }
 .gan-ayuda p { color:var(--txt2); margin:0 0 .6em; }
 @media(prefers-reduced-motion:no-preference) {
   html[data-efectos="todos"] .rep-ganancia:has(.gan-ayuda[open]) .gan-lapiz { transform-origin:89px 57px; animation:contar 1.15s ease; }
@@ -7118,18 +7111,16 @@ html[data-red-lado] .col-lateral > .red { margin-top: 0; }
 .marca-ico { stroke-width: 2.2; }
 .cifra-grande { font-weight: 560; letter-spacing: -0.046em; }
 .saldo-k { font-weight: 650; }
-.esc-datos div, .cotizacion {
+.cotizacion {
   background: color-mix(in srgb, var(--s1) 86%, transparent);
   box-shadow: inset 0 0 0 1px var(--filo), 0 5px 18px -10px #082b38aa;
   text-shadow: none; color: var(--txt);
 }
-.esc-datos dd { color: var(--txt); font-weight: 700; }
-.esc-datos dt, .cot-k, .cot-meta, .cot-24 { color: var(--txt2); }
+.cot-k, .cot-meta, .cot-24 { color: var(--txt2); }
 html[data-ganancia="color"] .cot-24[data-tono="sube"] { color: var(--sube); }
 html[data-ganancia="color"] .cot-24[data-tono="baja"] { color: var(--baja); }
 @media (min-width: 1100px) {
   .cima .marca { font-size: 1.55rem; }
-  .esc-datos div { border-radius: 18px; padding: 14px 19px; }
   .cotizacion { padding: 10px 16px; border-radius: 18px; }
 }
 html[data-pestanas]:not([data-tv]) .pestanas {
@@ -7362,10 +7353,14 @@ html[data-efectos="todos"][data-cielo="dia"] .rayos {
   to { opacity: 0.42; transform: rotate(3deg); }
 }
 .escena[data-desliza] .rayos, .pe-montana[data-corre] .rayos { animation-play-state: paused !important; }
-/* La primera vez que un grupo entra en pantalla se abre como una página.
-   Nunca se oculta información si no hay observador o se redujo el movimiento. */
-html[data-efectos="todos"] [data-aparece]:not(:focus-within) { animation: pagina-llega 0.42s var(--t-sale) both; }
-@keyframes pagina-llega { from { transform: translateY(10px); } to { transform: none; } }
+/* Entra la ilustración o el título de cada tarjeta. Si se desplaza también
+   el control, un toque junto al borde puede caer fuera al soltar el dedo. */
+html[data-efectos="todos"] [data-aparece]:not(:focus-within)
+  :is(#t-tramo, .dia-cab, .gan-escriba, #const-mirador, .dh-hoy-lienzo, #t-capsulas, #t-anios) {
+  animation: pagina-llega 0.42s var(--t-sale) both;
+}
+:is(#t-tramo, .dia-cab, #t-capsulas, #t-anios) { --entrada-tarjeta: translateX(-8px); }
+@keyframes pagina-llega { from { transform: var(--entrada-tarjeta, translateY(10px)); } to { transform: none; } }
 @media (hover: hover) and (pointer: fine) {
   html[data-efectos="todos"] :is(.dh-hoy, .tramo, .ext, .rep-ganancia) { transition: translate 220ms var(--t-sale), box-shadow 220ms var(--t-sale); }
   html[data-efectos="todos"] :is(.dh-hoy, .tramo, .ext, .rep-ganancia):hover { translate: 0 -3px; box-shadow: var(--sombra-alta); }
@@ -10467,20 +10462,19 @@ html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(-
     margin-top:22px; background:linear-gradient(118deg,#133944ef,#092532f5);
     border-radius:20px; box-shadow:inset 0 0 0 1px #e2feff42,0 8px 19px -12px #062c39b3;
   }
-  #esc-datos div {
-    position:relative; background:none; padding:10px clamp(14px,1.7vw,26px);
-    box-shadow:none; border-radius:16px; max-width:100%; flex:auto;
+  /* El título y el importe viven en el mismo botón, también para el foco y el toque. */
+  #esc-datos button {
+    display:flex; flex-direction:column; gap:3px; text-align:left; text-shadow:none;
+    position:relative; flex:auto; max-width:100%; min-height:var(--toque);
+    padding:10px clamp(14px,1.7vw,26px); border:0; border-radius:16px; background:none; cursor:pointer;
   }
-  #esc-datos div:not([hidden]) ~ div::before { content:""; position:absolute; left:0; inset-block:11px; width:1px; background:#c0d6db45; }
-  #esc-datos dt { font-size:.84rem; color:#d1e5e7; }
-  #esc-datos dd { margin:3px 0 0; color:#fff9e8; font-size:1.25rem; letter-spacing:-.025em; }
-  #esc-datos button { display:flex; gap:6px; align-items:center; color:inherit; background:none; border:0; padding:0; font:inherit; cursor:pointer; }
-  #esc-datos button::after { content:""; position:absolute; inset:0; border-radius:16px; }
-  #esc-datos button:focus-visible { outline:none; }
-  #esc-datos button:focus-visible::after { outline:2px solid #ffca79; outline-offset:-1px; }
-  #esc-datos button svg { width:17px; height:17px; fill:none; stroke:#ffbc66; stroke-linejoin:round; stroke-linecap:round; stroke-width:1.9; }
-  #esc-datos button:is(:hover,:focus-visible)::after { background:#97dad41e; }
-  #esc-datos button:active::after { background:#97dad438; }
+  #esc-datos button:not([hidden]) ~ button::before { content:""; position:absolute; left:0; inset-block:11px; width:1px; background:#c0d6db45; }
+  .esc-nombre { display:flex; gap:6px; align-items:center; font-size:.84rem; color:#d1e5e7; }
+  .esc-valor { color:#fff9e8; font:700 1.25rem/1.25 var(--sans); letter-spacing:-.025em; }
+  .esc-nombre svg { width:17px; height:17px; flex:none; fill:none; stroke:#ffbc66; stroke-linejoin:round; stroke-linecap:round; stroke-width:1.9; }
+  #esc-datos button:focus-visible { outline:2px solid #ffca79; outline-offset:-1px; }
+  #esc-datos button:is(:hover,:focus-visible) { background:#97dad41e; }
+  #esc-datos button:active { background:#97dad438; }
 }
 /* @fin-apertura */
 
@@ -11292,8 +11286,9 @@ html[data-contraste="alto"] :is(#t-anuario,#t-equipo,#t-ruta,#t-recibo) { border
 /* 122 · Cambiar de mes sin abrir el panel avanzado. */
 .compras > .sec-cab { align-items: center; margin-bottom:10px; }
 .compras .csv { align-items: center; flex-wrap: wrap; gap: 6px 16px; }
+/* En WebKit, contener el texto nativo de «Todos los meses» dentro del botón «Mes». */
 #l-periodo {
-  position: relative; display: inline-flex; gap: 10px; min-height: var(--toque); align-items: center;
+  position: relative; display: inline-flex; overflow: clip; gap: 10px; min-height: var(--toque); align-items: center;
   padding: 0 14px; margin-block: -9px; border-radius: 15px; color: var(--txt);
   font-size: .92rem; font-weight: 640;
 }

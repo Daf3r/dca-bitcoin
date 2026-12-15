@@ -340,13 +340,13 @@ function pintarProx() {
  * Solo datos que ya están en los reportes, para que esa zona del cielo no quede vacía. Desde 3 compras.
  */
 function pintarDatosEscena() {
-  const dl = $('esc-datos');
-  if (!S.cargado || !(R.nCompras >= 3)) { dl.hidden = true; return; }
+  const atajos = $('esc-datos');
+  if (!S.cargado || !(R.nCompras >= 3)) { atajos.hidden = true; return; }
   $('esc-prom').parentElement.hidden = !(R.promedio > 0);
   $('esc-prom').textContent = R.promedio > 0 ? usd0(R.promedio) : '';
   $('esc-racha').textContent = `${entero(R.racha)} ${R.paso === 2 ? (R.racha === 1 ? 'quincena' : 'quincenas') : R.racha === 1 ? 'semana' : 'semanas'}`;
   $('esc-compras').textContent = entero(R.nCompras);
-  dl.hidden = false;
+  atajos.hidden = false;
 }
 
 // El resto de la interfaz es la misma página, con las mismas URL versionadas.

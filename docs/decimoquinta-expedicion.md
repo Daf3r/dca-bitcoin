@@ -1,6 +1,6 @@
 # Decimoquinta expedición · Una plaza con sitio para todos
 
-26 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
+27 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
 
 ## 1. Sitio para caminar
 
@@ -47,6 +47,7 @@
 | 351 | Leer el informe y la custodia sin perder las partes pequeñas. Encuadrar el mapa, el Observatorio y el Anuario completos en el portafolio. |
 | 352 | Separar las puertas de la terraza de los tejados y las chimeneas durante todo el año. |
 | 353 | Distinguir las casas de la terraza por sus tejados, sus corredores y sus postigos, sin incorporar más letreros. |
+| 354 | Ampliar los controles táctiles de Resumen, Gráficos y Movimientos. Mantener Anotar a la vista al girar el teléfono. |
 
 **346 · La torre del río.** Se adelantó a petición del usuario. Las mismas piedras se reconocen en la galería, el taller y la sala. El agua, la cascada y el pescador mantienen su ritmo al elegir otra compra. En los accesos de los extremos aparecen las piedras correspondientes. Las vetas doradas identifican compras extra. La estrella de la galería señala la selección y la del taller indica dónde se alcanzó cada porcentaje. El taller permite tocar también una piedra anterior. Sin importes ni nombres en el dibujo.
 
@@ -112,6 +113,18 @@
   - `node tests/quince_fachadas.mjs` compara los siete modelos al invertir la luz. Verifica las dos uniones del tejado, el hueco de las puertas y los reflejos sobre la teja. Se midieron 476 en la terraza y 752 en la calle.
   - En un barrido adicional de 3.412 distribuciones se conservaron las 13.180 casas del frente y las 22.324 de la terraza, 3.372 árboles y 8.908 tendederos. Se comprobó la separación de los tejados y las chimeneas con respecto a las puertas y al camino.
   - Para esas mismas distribuciones se alternó la construcción del SVG con `ae5f972`. Se mantuvieron el número y las clases de los elementos en cada caso. El dibujo incorporó de media 2.317 caracteres de coordenadas. La mediana de construcción en Node local pasó de 2,55 a 2,63 ms. Es el coste de montar el dibujo. El cambio no añade trabajo por fotograma.
+
+## 354 · Tocar la cifra y girar el teléfono
+
+La revisión semanal de `e04b9ec` señaló zonas de toque pequeñas en 92 de 140 combinaciones. El barrido compara los controles con el mínimo de 48 px del libro.
+
+- En **Constancia**, las flechas se reducían a 40 px en las tarjetas estrechas. En **Año por año**, el selector de USD y sats medía 42 px de alto. En **Resultado**, «Cómo se calcula» se quedaba en 45 px con la letra normal. Los cinco controles respetan ahora el tamaño elegido para el libro, de 48, 52 o 56 px.
+- En **Resumen de escritorio** ya se podía pulsar la tarjeta entera gracias a una capa que sobresalía del botón. El botón en sí solo contenía el título. Ahora el icono, el nombre y la cifra están juntos y el borde de foco rodea la acción completa. Las capturas de los tres atajos a 1.280 px con mil movimientos coincidieron con las anteriores tanto con letra normal como con letra muy grande y alto contraste.
+- Al girar el teléfono en **Todo junto**, Anotar pasaba al nuevo borde mientras seguía desplazándose desde la posición anterior. En una pantalla de 390 px el botón llegaba a 405 px por la derecha. El centrado cambia ahora en el mismo cuadro que el anclaje. Se mantiene la animación al pulsar.
+- Al entrar **Resultado**, un toque a 5 px del borde de «Cómo se calcula» empezó en el control y terminó en el fondo de la tarjeta. La tarjeta se desplazaba 10 px. Las siete entradas conservan sus 420 ms de movimiento en la ilustración o el título. Los botones se mantienen en su sitio.
+- En WebKit de Linux, al volver a «Todos los meses» en **Movimientos**, el texto del selector nativo podía extender una página de 430 a 461 px. La etiqueta «Mes» contiene ahora ese texto y conserva el foco exterior y el selector completo. `tercera_meses.mjs` comprueba la anchura al entrar, filtrar y restablecer el mes.
+- La prueba de lectura sirve los mismos movimientos ficticios al actualizar el precio y el libro a los 30 y 60 segundos. Antes, si el recorrido tardaba un minuto, el servidor de demostración podía sustituir las seis operaciones de la prueba por sus 52 compras iniciales. La prueba fuerza también una actualización en equipos rápidos.
+- `pulso_resumen.mjs`, `undecima_constancia.mjs` y `lectura_del_libro.mjs` comprueban los ocho controles. `travesia_saltos.mjs` mide la posición de Anotar desde el primer instante del cambio de tamaño. Para repetir el recorrido semanal completo, ejecutar `node tests/barrido_ui.mjs` con el entorno de pruebas.
 
 ## 347 · Del saldo a la plaza
 

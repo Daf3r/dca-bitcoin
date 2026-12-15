@@ -2,10 +2,26 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import axe from 'axe-core';
-import {pagina,servidor} from './segunda_base.mjs';
+import {comprobarToque,pagina,servidor} from './segunda_base.mjs';
 import {usd,usdSigno,entero} from '../app/static/lib.js';
 
+// Las lecturas periódicas de 30 y 60 s deben ver el mismo escenario que
+// la prueba. El libro inicial del servidor tiene 52 compras y ninguna venta.
+const muestras=new WeakMap();
 async function cargar(p,datos) {
+  if(!muestras.has(p)){
+    const muestra={};
+    muestras.set(p,muestra);
+    await p.route(/\/api\/(compras|traslados|wallets|precio)$/,r=>{
+      const clave=new URL(r.request().url()).pathname.split('/').at(-1);
+      if(r.request().method()!=='GET' || !(clave in muestra))return r.continue();
+      const json=clave==='precio'
+        ? {precio:muestra.precio,ts:muestra.precioTs??Date.now(),viejo:muestra.viejo??false,fuente:'Prueba'}
+        : muestra[clave];
+      return r.fulfill({json});
+    });
+  }
+  Object.assign(muestras.get(p),datos);
   return p.evaluate(async datos=>{
     const modulo=n=>import(document.querySelector('link[href^="/'+n+'.js"]').href);
     const {S}=await modulo('estado'),{pintar}=await modulo('pintar');
@@ -44,12 +60,39 @@ async function cerrarComprobante(p){
   }finally{await cierre.dispose()}
 }
 
+// Al soltar el dedo, el borde del botón tiene que seguir bajo él, incluso
+// durante la primera entrada de la tarjeta. Recorrer la animación sin esperas.
+async function entradaEstable(p, selector) {
+  await p.waitForSelector('#principal:not(.entra):not([data-entra]) '+selector,{state:'visible'});
+  const estado=await p.locator(selector).evaluate(el=>{
+    const tarjeta=el.closest('article');
+    const estaba=tarjeta.hasAttribute('data-aparece');
+    tarjeta.toggleAttribute('data-aparece',true);
+    try{
+      const entrada=tarjeta.getAnimations({subtree:true}).find(a=>a.animationName==='pagina-llega');
+      if(!entrada)return 'sin animación';
+      const cuadro=t=>{
+        entrada.currentTime=t;
+        const {x,y,width,height}=el.getBoundingClientRect();
+        return [x,y,width,height];
+      };
+      entrada.pause();
+      const inicio=cuadro(0),fin=cuadro(entrada.effect.getTiming().duration);
+      entrada.finish();
+      return {inicio,fin};
+    }finally{tarjeta.toggleAttribute('data-aparece',estaba)}
+  });
+  assert.notEqual(estado,'sin animación',selector);
+  assert.deepEqual(estado.inicio,estado.fin,selector+' conserva su zona de toque durante la entrada');
+}
+
 async function anual(p){
   const anio=p.locator('#anios details[data-anio="2026"]');
   const bars=anio.locator('.an-barras i');
   const alto=i=>bars.nth(i).evaluate(e=>Number(e.dataset.h));
   assert.equal(await bars.count(),12);
   assert.equal(await p.locator('#anios dd').count(),0);
+  await comprobarToque(p,['#an-usd','#an-sats']);
   assert.equal(await p.getAttribute('#an-usd','aria-pressed'),'true');
   assert.equal(await alto(0),210/480);
   assert.equal(await alto(3),0);
@@ -142,9 +185,6 @@ async function precios(p){
   await p.waitForFunction(()=>document.activeElement.dataset.recibo==='3');
   await revisar(p,'#rep-ext');
   const hasta=Date.parse(fecha)-2*864e5;
-  // El refresco de 30 s también recibe la cotización de reserva durante la prueba.
-  const reserva=r=>r.fulfill({json:{precio:72100,ts:hasta,viejo:true,fuente:'Prueba'}});
-  await p.route('**/api/precio',reserva);
   await cargar(p,{viejo:true,precioTs:hasta});
   assert.match(await p.innerText('#spd'),/sin actualizar/i);
   assert.equal(await dia.getAttribute('max'),'16');
@@ -176,7 +216,6 @@ async function precios(p){
   assert.ok(await p.locator('#vistas [data-vista="valor"]').isHidden(),'evitar una vista sin ningún cierre desde la primera compra');
   await cargar(p,{compras:libro});
   assert.match(await p.innerText('#rep-ext'),/sin actualizar/i);
-  await p.unroute('**/api/precio',reserva);
   await cargar(p,{precio:null,viejo:false});
   assert.equal(await p.isVisible('#spd'),false);
   assert.equal(await p.isVisible('#ext-escala'),false);
@@ -200,6 +239,7 @@ async function resultado(p) {
     })));
   };
   const f=await cargar(p,{compras:libro,precio:40000});
+  await comprobarToque(p,['.gan-ayuda summary']);
   assert.equal(await p.textContent('#t-ganancia'),'Resultado');
   assert.equal(await p.textContent('#gan-tipo'),'Pérdida total');
   assert.equal(await p.textContent('#gan-total'),usdSigno(f.total));
@@ -230,7 +270,14 @@ async function resultado(p) {
   assert.equal(await p.textContent('#gan-total'),'$0.00');
   assert.deepEqual((await medir()).map(([lado])=>lado),['cero','cero']);
   await ver();
-  await cargar(p,{compras:libro,precio:240000000});
+  const largo=await cargar(p,{compras:libro,precio:240000000});
+  // Forzar también la relectura en los equipos que terminan en menos de un minuto.
+  await p.evaluate(async()=>{
+    const datos=await import(document.querySelector('link[href^="/datos.js"]').href);
+    await datos.actualizarSuave();
+    await datos.consultarPrecio();
+  });
+  assert.equal(await p.textContent('#gan-total'),usdSigno(largo.total));
   await ver();
   await t.locator('summary').press('Enter');
   await cargar(p,{compras:simples,precio:43000});
@@ -313,7 +360,12 @@ try {
       await abrir();
       await p.evaluate(axe.source);
       const datos=await cargar(p,{compras:libro,traslados:[],precio:48000});
+      if(width===390){
+        await entradaEstable(p,'.gan-ayuda summary');
+        await entradaEstable(p,'#sem-ant');
+      }
       await p.click('#pestanas [data-pestana="graficos"]');
+      if(width===390)await entradaEstable(p,'#an-sats');
       await anual(p);
       await precios(p);
       await p.click('#pestanas [data-pestana="resumen"]');

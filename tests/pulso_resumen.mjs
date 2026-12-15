@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import axe from 'axe-core';
-import {pagina,servidor} from './segunda_base.mjs';
+import {comprobarToque,pagina,servidor} from './segunda_base.mjs';
 
 const b=await chromium.launch(),s=await servidor('portafolio');
 try{
@@ -43,6 +43,12 @@ try{
       if(width>=1100){
         const indicadores=p.locator('#esc-datos button');
         assert.equal(await indicadores.count(),3);
+        await comprobarToque(p,['costo','racha','compras'].map(k=>'#esc-datos [data-salto="'+k+'"]'));
+        assert.ok(await indicadores.evaluateAll(botones=>botones.every(el=>{
+          const valor=el.querySelector('.esc-valor');
+          const r=valor.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+        })),'tocar la cifra también abre el atajo');
         for(const [i,id] of ['c-lienzo','t-constancia','t-compras'].entries()){
           const boton=indicadores.nth(i);
           await boton.focus();
