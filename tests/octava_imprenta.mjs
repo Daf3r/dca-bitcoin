@@ -71,6 +71,7 @@ try {
     for(const vista of ['tronco','constelacion','torre','manta','estratos','partitura']) {
       await p.click('#dh-vistas [data-vh='+vista+']');
       await p.waitForSelector('#dh-taller');
+      await p.waitForSelector('#dh-lienzo > svg');
       assert.equal(await p.locator('#dh-objeto :is(.dh-horizonte,.rv-fondo)[data-pieza='+vista+']').count(),1);
       await cabe('#dh-objeto');
       await foto(vista+'-'+width);

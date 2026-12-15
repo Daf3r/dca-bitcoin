@@ -387,7 +387,7 @@ try {
       await p.click('#cam-ok'); await p.waitForFunction(() => fetch('/api/yo').then((r) => r.json()).then((j) => j.cambios !== '0'), null, { timeout: 5000 }); // queda visto: los demás estados no lo ven
       await ctx.close();
     }
-    { // «Tu historia» en dibujos (13C): pasaporte, estratos, partitura (con una nota elegida) y la piedra de un campamento
+    { // «Tu historia» en dibujos (13C): pasaporte, río, partitura (con una nota elegida) y la piedra de un campamento
       const { ctx, p } = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(p);
       await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(400);
@@ -401,7 +401,7 @@ try {
       for (const v of ['estratos', 'partitura']) {
         await p.click(`#dh-vistas [data-vh="${v}"]`); await p.waitForTimeout(400);
         await p.locator('#dh-lienzo .pieza').nth(2).click({ force: true }); await p.waitForTimeout(250);
-        await auditar(p, `${v} con una pieza elegida ${esquema}`);
+        await auditar(p, `${v==='estratos'?'río':v} con una pieza elegida ${esquema}`);
       }
       await ctx.close();
     }
@@ -414,7 +414,7 @@ try {
       }
       await p.click('#pestanas [data-pestana="historia"]'); await p.waitForTimeout(400);
       await p.click('#dh-vistas [data-vh="estratos"]'); await p.waitForTimeout(400);
-      await auditar(p, `pestaña historia con estratos ${esquema}`);
+      await auditar(p, `pestaña historia con el río ${esquema}`);
       await ctx.close();
     }
     { // el Diario, las cartas y los mensajes de las banderas (15A): dueño con datos sembrados y una lectora
@@ -534,7 +534,7 @@ try {
       await ctx.close();
     }
     { // campamento 20: «Tu cuenta» por grupos y «Probar la celebración»; el dock (dueño, lectora, letra muy grande y acostado); la historia
-      // con el dibujo de hoy y las secciones abiertas; el tronco y la manta del primer año; un punto por mes con un mes fijado
+      // con el dibujo de hoy y las secciones abiertas; la cámara y la manta del primer año; un punto por mes con un mes fijado
       const conPestanas = (extra = []) => [(ex) => { try { localStorage.removeItem('libro.pestanas'); localStorage.setItem('libro.avisos.preguntado', '1'); for (const [k, v] of ex) localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } }, extra];
       const abrir = async (srv, cuenta, init, vp = null) => {
         const ctx = await navegador.newContext({ ...devices['iPhone 13'], ...(vp ? { viewport: vp, isMobile: false } : {}), colorScheme: esquema, bypassCSP: true });
@@ -571,13 +571,18 @@ try {
       ({ ctx, p } = await abrir(anio, ADMIN, conPestanas(), { width: 844, height: 390 }));
       await auditar(p, `el dock acostado ${esquema}`);
       await ctx.close();
-      // El primer año: tronco por meses (con una banda elegida) y la manta en el telar (escenario «nueve»)
+      // El primer año en la cámara con la cortina desplazada y una semana del telar.
       const nueve = await servidor('nueve');
       try {
         ({ ctx, p } = await abrir(nueve, ADMIN, conPestanas([['libro.historia.vista', 'tronco']])));
         await p.click('#pestanas [data-pestana="historia"]'); await p.waitForTimeout(700);
-        await p.locator('#dh-lienzo .pieza').first().click({ force: true }); await p.waitForTimeout(250);
-        await auditar(p, `tronco del primer año ${esquema}`);
+        // La preferencia antigua abre la cámara. Se usan el calendario
+        // y la cortina reales, también si la ilustración llega tarde.
+        await p.waitForSelector('#dh-lienzo .rv-camara');
+        await p.fill('#dh-hasta',await p.inputValue('#dh-desde'));
+        await p.locator('#dh-cortina input').press('ArrowRight');
+        await p.waitForSelector('#dh-cortina [aria-valuetext="51% de día, 49% de noche"]');
+        await auditar(p, `cámara del primer año ${esquema}`);
         await p.click('#dh-vistas [data-vh="manta"]'); await p.waitForTimeout(400);
         await p.locator('#dh-lienzo .pieza').nth(2).click({ force: true }); await p.waitForTimeout(250);
         await auditar(p, `manta del primer año ${esquema}`);

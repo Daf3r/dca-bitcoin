@@ -58,6 +58,7 @@ try {
     for (const vista of ['tronco','constelacion','torre','manta','estratos','partitura']) {
       await vistas.locator('[data-vh="'+vista+'"]').click();
       assert.equal(await actual(), vista);
+      await p.waitForSelector('#dh-lienzo > svg');
       await contenido(vista);
       const camara=vista==='tronco',rio=vista==='estratos';
       const valorInicial=camara?'50':rio?await campo.getAttribute('max'):'0';
