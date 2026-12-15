@@ -5860,11 +5860,14 @@ try {
           const est = await import(document.querySelector('link[rel=modulepreload][href^="/estado.js"]').href);
           const m = document.getElementById('tv-marco'), lienzo = document.getElementById('tvm-lienzo');
           const mt = lib.marcoTele(Date.now(), lib.dibujosListos(est.R.items, lib.hoyISO())), esperado = mt?.visible ? mt.dibujo : undefined;
-          const id = lienzo.querySelector('[id^="h-"]')?.id;
+          // Piedras tiene sus propios colores en TV. Comprobar cada definición,
+          // sea cual sea la obra que tocó en estos diez minutos.
+          const defs = [...lienzo.querySelectorAll('defs [id]')];
           const r = m.getBoundingClientRect();
           return {
             visible: !m.hidden, op: getComputedStyle(m).opacity, vh: lienzo.dataset.vh, esperado: esperado?.vh, nombre: document.getElementById('tvm-t').textContent, nombreEsperado: esperado?.nombre,
-            desc: document.getElementById('tvm-desc').textContent, svg: lienzo.querySelectorAll('svg').length, idDelMarco: id ? document.getElementById(id)?.closest('#tv-marco') === m : null,
+            desc: document.getElementById('tvm-desc').textContent, svg: lienzo.querySelectorAll('svg').length,
+            defsDelMarco: m.contains(lienzo) && defs.length > 0 && defs.every(d => document.getElementById(d.id) === d),
             pantalla: Math.round(r.width) === innerWidth && Math.round(r.height) === innerHeight, animaciones: m.getAnimations({ subtree: true }).length, ids: lienzo.querySelectorAll('[id]').length,
           };
         });
@@ -5873,7 +5876,7 @@ try {
         let m = await marco(t.p);
         ok(m.visible && m.svg === 1 && m.vh === m.esperado && m.nombre === m.nombreEsperado && m.pantalla, `21B·32 a las :05 la tele enseña «${m.nombre}» (el que toca por la vuelta, de los que ya se ven bien) a toda la pantalla`);
         ok(m.desc.length > 40 && !/\b(tu|tus|tienes|llevas)\b/i.test(m.desc), `21B·32 con su texto, en la voz del libro («${m.desc.slice(0, 70)}…»)`);
-        ok(m.idDelMarco === true, '21B·32 las definiciones del dibujo (ids h-…) que valen son las del marco');
+        ok(m.defsDelMarco, `21B·32 las definiciones de ${m.vh} pertenecen al marco`);
         await t.p.mouse.move(600, 400); await t.p.waitForTimeout(400); // un movimiento enseña «Salir»
         const salir = await t.p.evaluate(() => { const b = document.getElementById('tv-salir').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.id; });
         ok(await t.p.evaluate(() => getComputedStyle(document.getElementById('tv-marco')).pointerEvents === 'none') && salir === 'tv-salir', `21B·32 el marco no estorba: «Salir» queda encima y a mano (${salir})`);
@@ -5899,7 +5902,7 @@ try {
         await a.p.waitForFunction(() => !document.getElementById('tv-marco').hidden, null, { timeout: 15000 });
         m = await marco(a.p);
         ok(m.op === '1' && m.animaciones === 0, `21B·32 con efectos «ninguno» aparece sin fundido ni animaciones (${m.op}, ${m.animaciones})`);
-        ok(m.idDelMarco === true && !/\b(tu|tus|tienes|llevas)\b/i.test(m.desc), '21B·32 también con la cuenta del dueño habla del libro, y sus definiciones son las del marco');
+        ok(m.defsDelMarco && !/\b(tu|tus|tienes|llevas)\b/i.test(m.desc), '21B·32 también con la cuenta del dueño habla del libro, y sus definiciones son las del marco');
         await tvMod(a.p, 'tv.salirTV();');
         ok(await a.p.evaluate(() => document.getElementById('tv-marco').hidden && !document.querySelector('#tvm-lienzo [id]')), '21B·32 al salir de la tele el marco se va y se vacía');
         eq(a.consola, [], `21B·32 dueño: consola limpia (${a.consola.join(' | ')})`);

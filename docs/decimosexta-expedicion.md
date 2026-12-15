@@ -182,9 +182,11 @@ El sendero de Constancia reserva el alto de sus filas antes de dibujar las huell
 
 ### Comprobación
 
-- En el cierre, el alto variaba hasta 7,8 px con letra normal. Se probaron dos meses, nueve estados del importe y 42 combinaciones de ancho y letra. El alto se mantuvo para cada mes y tamaño, incluso con una variación de ocho cifras enteras a 320 px y letra al 125 %. La reserva puede ocupar una línea más cuando la cifra es corta.
+- En el cierre, el alto variaba hasta 7,8 px con letra normal. Se probaron dos meses, nueve estados del importe y 42 combinaciones de ancho y letra. El alto se mantuvo para cada mes y tamaño, incluso con una variación de ocho cifras enteras a 320 px y letra al 125 %. En 390 × 844 se recuperaron los 8 px que ocupaba la reserva al principio. El cierre mide 64 px y el Resumen vuelve a medir 3294 px, con el mismo botón de calendario.
 - En Constancia se probaron entre una y 52 semanas en 11 anchos de 320 a 1920 px. La diferencia máxima entre la reserva y la cuadrícula visible fue de 0,047 px. Las 66 selecciones táctiles simuladas llegaron a la semana esperada.
 - `tests/catorce_cierre.mjs` comprueba el cambio de importe, el calendario y la navegación mensual. `tests/undecima_constancia.mjs` compara las medidas con y sin dibujo, incluidas la letra ampliada y la selección de semana.
+
+La prueba del marco automático de TV revisaba el primer identificador que empezaba por `h-`. Al llegar el turno de Piedras, los diez elementos de su paleta usan `tv-rio-`. Ahora se verifica que cada definición del dibujo se resuelve dentro del marco. La prueba del álbum recorre siempre las seis obras en cinco tamaños, independientemente de la hora.
 
 ### Trabajo al abrir y al deslizar
 

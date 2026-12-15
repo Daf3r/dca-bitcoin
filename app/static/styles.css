@@ -13280,6 +13280,12 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { di
 .bm-cab,.bm-meses,.bm-recuerdo,.bm-extremos,#bm-calendario { display:flex; align-items:center; gap:8px; }
 .bm-recuerdo,.bm-extremos { justify-content:space-between; }
 .bm-cab { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+/* En el teléfono, el mes, el concepto y el importe caben en la
+   altura del calendario con su margen. Con letra grande puede crecer. */
+@media (max-width:480px) {
+  .bm { padding-block:4px; }
+  .bm-cab { min-height:calc(var(--toque,48px) + 8px); }
+}
 .bm p,.bm h2 { margin:0; }
 .bm .bm-tinta { text-transform:uppercase; letter-spacing:.065em; font-size:.72rem; font-weight:720; color:var(--naranja-txt); }
 #bm-abrir {
