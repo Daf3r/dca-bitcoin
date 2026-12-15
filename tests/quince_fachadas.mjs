@@ -6,25 +6,49 @@ import {viajePosada} from '../app/static/costumbres-calle.js';
 import {coreografia,programaCalle} from '../app/static/calle-viva.js';
 import {lugaresPueblo,piezasCasa,pueblo,sitiosPueblo} from '../app/static/arte-pueblo.js';
 
+// 353 · En la terraza alternan las casas de corredor, de hastial y
+// de cuatro aguas. La misma parcela y las mismas aberturas que antes.
+const perfiles=new Set();
+for(const sol of [-1,1])for(let i=0;i<7;i++){
+  const args=[30,120,.7,i,2,sol];
+  const calle=piezasCasa(...args),alta=piezasCasa(...args,null,true);
+  for(const parte of ['frente','puerta','ventanas','alerosCordel','sombra'])
+    assert.deepEqual(alta[parte],calle[parte],parte+' en la misma parcela');
+  const [izq,der,a,b]=alta.techo;
+  assert.equal(a[1],calle.techo[2][1],'misma altura bajo el sendero');
+  assert.deepEqual(alta.techoS[0],a,'las dos pendientes se unen en la cumbrera');
+  assert.ok((a[0]-b[0])*sol>0,'cumbrera sin invertir');
+  if(alta.cuatroAguas){
+    assert.equal(alta.lado.length,4,'sin punta de pared en el faldón lateral');
+    assert.deepEqual(alta.techoS.at(-1),der,'el faldón cierra la esquina');
+    assert.ok((b[0]-izq[0])*sol>alta.k&&(der[0]-a[0])*sol>alta.k,'los dos extremos se recogen');
+    assert.equal(alta.fogon,false);
+    perfiles.add('cuatro aguas');
+  }else{
+    assert.equal(alta.lado.length,5);
+    assert.deepEqual(alta.techo,calle.techo);
+    perfiles.add(alta.corredor?'corredor':'hastial');
+  }
+}
+assert.equal(perfiles.size,3,'la terraza tiene tres perfiles distintos con el mismo espacio');
+console.log('353 · 7 viviendas al sol de mañana y de tarde');
+
 // Se leen los reflejos del SVG terminado. Sus tres vértices deben
 // caber en el mismo faldón, aun al invertir la luz de la tarde.
-let reflejos=0;
-function revisarTejas(escena,casas,sit,caso){
-  const techos=casas.map(q=>piezasCasa(q.x,sit.yg,q.s,q.i,sit.u,sit.sol).techo);
+let reflejos=0,reflejosAltos=0;
+function revisarTejas(calado,techos,caso){
   const dentro=([a,b,c,d],x,y)=>{
     const t=(y-a[1])/(d[1]-a[1]);
     const izq=a[0]+t*(d[0]-a[0]),der=b[0]+t*(c[0]-b[0]);
     // El trazo relativo y la posición se redondean a una décima.
     return t>=-.01&&t<=1.01&&x>=Math.min(izq,der)-.15&&x<=Math.max(izq,der)+.15;
   };
-  const calado=escena.match(/class="v-calado" d="([^"]+)"/)[1];
   const luces=[...calado.matchAll(/M([-\d.]+) ([-\d.]+)l([-\d.]+) 0L([-\d.]+) ([-\d.]+)Z/g)];
-  assert.ok(luces.length>=casas.length*3,caso+' cada tejado recibe luz');
   for(const trazo of luces){
     const [x,y,dx,px,py]=trazo.slice(1).map(Number);
     assert.ok(techos.some(t=>dentro(t,x,y)&&dentro(t,x+dx,y)&&dentro(t,px,py)),caso+' reflejo fuera de la teja '+trazo[0]);
-    reflejos++;
   }
+  return luces.length;
 }
 
 // 352 · Una puerta de la terraza quedaba detrás de la chimenea al
@@ -38,7 +62,7 @@ function revisarTerraza(sit,casas,{pts,techo},caso){
   });
   const frente=Math.min(...cimas);
   for(const a of sit.atras){
-    const c=piezasCasa(a.x,a.y,a.s,a.i,u,sol);
+    const c=piezasCasa(a.x,a.y,a.s,a.i,u,sol,null,true);
     assert.ok(c.puerta[0][1]+u<=frente,caso+' puerta entera sobre los fogones');
     const cubierta=c.techo[2][1];
     assert.ok(cubierta>=techo+(forma==='esc'?30:14)-.01,caso+' deja sitio al saldo');
@@ -74,7 +98,15 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
       assert.equal(casas.length,base.piezas.filter(q=>q.tipo==='casa').length,caso+' conserva las viviendas');
       const escena=pueblo(sit,{tienda:lug.umbrales,aportes:8,ventanas:6});
       assert.doesNotMatch(escena,/NaN|undefined|Infinity/);
-      revisarTejas(escena,casas,sit,caso);
+      const tejas=casas.map(q=>piezasCasa(q.x,sit.yg,q.s,q.i,sit.u,sol).techo);
+      const frente=revisarTejas(escena.match(/class="v-calado" d="([^"]+)"/)[1],tejas,caso);
+      assert.ok(frente>=casas.length*3,caso+' cada tejado del frente recibe luz');
+      reflejos+=frente;
+      if(sit.atras.length){
+        const techos=sit.atras.map(a=>piezasCasa(a.x,a.y,a.s,a.i,sit.u,sol,null,true).techo);
+        const calado=escena.match(/class="v-calado v-calado-atras" d="([^"]+)"/)[1];
+        reflejosAltos+=revisarTejas(calado,techos,caso+' terraza');
+      }
       revisarTerraza(sit,casas,opts,caso);
       const tarde=lugaresPueblo(sitiosPueblo({...opts,sol:-sol,navidad}));
       const oficios=l=>l.umbrales.map(q=>q.aula?'aula':q.horno?'horno':'');
@@ -174,12 +206,14 @@ for(const sol of [-1,1])for(const navidad of [true,false]){
   assert.deepEqual(sit.atras.map(a=>a.i),[5,1,4,3,5]);
   assert.ok(sit.maqui&&lugaresPueblo(sit).tendales.length>=2);
   for(const a of sit.atras){
-    const c=piezasCasa(a.x,a.y,a.s,a.i,sit.u,sol);
+    const c=piezasCasa(a.x,a.y,a.s,a.i,sit.u,sol,null,true);
     const xs=[...c.frente,...c.lado].map(p=>p[0]);
     assert.ok(Math.abs(Math.min(...xs)+Math.max(...xs)-a.inicio-a.fin)<.01,'centrada en su solar');
   }
   revisarTerraza(sit,casas,estrecho,'franja estrecha');
 }
+assert.ok(reflejosAltos>0);
+console.log('353 ·',reflejosAltos,'reflejos en la terraza');
 assert.ok(puertasAltas>=336);
 console.log('352 ·',puertasAltas,'puertas por encima de las chimeneas');
 assert.ok(portales>=20&&placas>=60&&noches>=144);
