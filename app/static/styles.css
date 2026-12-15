@@ -2034,6 +2034,7 @@ html[data-efectos="todos"] #h-incierto[data-estado="confirmado"] .h-sello {
 .mc-alt::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); border-radius: 2px; background: var(--naranja); }
 .mc-punto { position: absolute; top: 50%; left: calc(var(--p, 0) * 100%); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--fondo); border: 2.5px solid var(--naranja); }
 .minicab span { color: var(--txt2); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#minicab-precio small { display: block; text-align: right; color: var(--naranja-txt); font-size: min(.75rem,3.5vw); }
 html[data-minicab] .minicab { transform: none; visibility: visible; transition-delay: 0s; }
 html[data-minicab] .minicab:has(#minicab-saldo:empty) { display: none; }
 html[data-efectos="ninguno"] .minicab { transition: none; }
@@ -4105,7 +4106,7 @@ html[data-contraste="alto"] .cp-papel { --cp-tinta: #17100a; --cp-tinta2: #3d322
 .cp-sats small { font-size: 1rem; font-weight: 600; color: var(--cp-tinta2); }
 .cp-sats .cp-extra { align-self: center; padding: 2px 9px; border: 1.5px solid var(--cp-acento); border-radius: 999px; color: var(--cp-acento); font: 700 0.75rem/1.4 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; }
 .cp-extra[hidden] { display: none; }
-.cp-datos { display: grid; gap: 7px; margin: 0; padding: 12px 0; border-top: 1.5px dashed var(--cp-linea); font-size: 0.9375rem; }
+.cp-datos { display: grid; gap: 5px; margin: 0; padding: 10px 0; border-top: 1.5px dashed var(--cp-linea); font-size: 0.9375rem; }
 .cp-fila { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
 .cp-fila dt { flex: 1 1 auto; display: flex; align-items: baseline; gap: 8px; min-width: 0; color: var(--cp-tinta2); }
 .cp-fila dt::after { content: ""; flex: 1 1 12px; min-width: 12px; border-bottom: 1.5px dotted var(--cp-linea); translate: 0 -3px; }
@@ -4149,12 +4150,18 @@ html[data-contraste="alto"] .cp-papel { --cp-tinta: #17100a; --cp-tinta2: #3d322
 .d-comp .cp-papel .cp-aviso { min-height: 1.4em; font-size: 0.8125rem; font-weight: 600; color: var(--cp-acento); text-align: center; }
 .cp-aviso:empty { display: none; }
 .d-comp .d-bot #cp-editar { margin-right: auto; }
-/* En teléfonos bajos el ticket es más alto que la pantalla: los botones se quedan pegados abajo, a mano, sobre el fondo del diálogo. */
-.d-comp { scroll-padding-bottom: 88px; }
-.d-comp .d-bot { position: sticky; bottom: -16px; z-index: 1; margin: -10px -14px -16px; padding: 10px 14px 16px; background: linear-gradient(to top, var(--s2) calc(100% - 10px), color-mix(in srgb, var(--s2) 0%, transparent)); }
+/* 345 · El papel corre en su propia fila sin pasar por debajo de Editar o Cerrar. */
+.d-comp[open] {
+  display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) auto;
+  max-height: calc(100dvh - 24px); overflow: hidden; row-gap: 8px;
+}
+#cp-rollo { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; border-radius: 14px 14px 0 0; }
+#cp-rollo:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
+#cp-rollo .cp-papel { margin-bottom: 9px; }
+.d-comp .d-bot { flex-wrap: wrap; }
 html[data-efectos="todos"] .d-comp[open] .cp-papel, html[data-efectos="esenciales"] .d-comp[open] .cp-papel { transform-origin: 50% 0; animation: cp-sale 0.42s var(--resorte, ease-out) 0.06s both; }
 @keyframes cp-sale { from { opacity: 0; transform: translateY(-12px) scaleY(0.94); } }
-@media (max-width: 359px) { .d-comp { padding: 10px 10px 12px; } .d-comp .d-bot { bottom: -12px; margin: -10px -10px -12px; padding: 10px 10px 12px; } .cp-papel { padding: 16px 12px 10px; } .cp-datos { font-size: 0.875rem; } }
+@media (max-width: 359px) { .d-comp { padding: 10px 10px 12px; } .cp-papel { padding: 16px 12px 10px; } .cp-datos { font-size: 0.875rem; } }
 
 /* ---------------------------------------------------------------------------------------------
    Campamento 19 · La familia
@@ -10683,7 +10690,7 @@ html[data-tema="oscuro"] :is(#d-cuenta, .hoja-panel, #d-anuario, #d-paseo, #d-ob
 
 /* La hoja de anotación. Un importe por ficha y la unidad junto al campo. */
 .hoja-cab { gap: 8px; }
-#hoja .hoja-cab h2 { line-height: 1.1; letter-spacing: -.035em; font-size: clamp(1.28rem,5.8vw,1.58rem); }
+#hoja .hoja-cab h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.1; letter-spacing: -.035em; font-size: clamp(1.28rem,5.8vw,1.58rem); }
 #hoja .h-tipo { border-radius: 17px; grid-auto-columns: minmax(0,1fr); gap: 3px; }
 #hoja .h-tipo button { border-radius: 14px; line-height: 1.16; text-wrap: balance; overflow-wrap: anywhere; padding: 5px 3px; }
 #h-tipo [aria-pressed="true"] { background: var(--naranja); color: var(--naranja-osc); }
@@ -11968,12 +11975,12 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
   --cp-tinta:#173f41; --cp-tinta2:#56513f; --cp-linea:#bdb196; --cp-acento:#993e18;
   --cp-papel:#fff7e6; padding-top:0; border-radius:14px 14px 0 0;
 }
-#cp-arte { margin:0 -18px 11px; border-radius:inherit; overflow:hidden; }
+#cp-arte { margin:0 -18px 8px; border-radius:inherit; overflow:hidden; }
 #cp-arte svg { width:100%; height:auto; display:block; }
-.d-comp .cp-cab { padding-bottom:10px; gap:3px; }
+.d-comp .cp-cab { padding-bottom:8px; gap:3px; }
 .d-comp .cp-cab h2 { font-size:1.55rem; letter-spacing:-.02em; text-wrap:balance; }
 .d-comp .cp-papel .cp-marca { color:var(--cp-acento); letter-spacing:.17em; }
-.d-comp .cp-papel .cp-sats { margin:10px 0; }
+.d-comp .cp-papel .cp-sats { margin:8px 0; }
 .d-comp .cp-sats b:not(.cp-extra) { font:650 clamp(1.7rem,8vw,2.15rem)/1.1 var(--serif); letter-spacing:-.035em; overflow-wrap:anywhere; }
 #cp-sats { min-width:0; }
 .cp-sats .cp-extra { background:#ffdfa4; border-color:#deb15f; color:#7a3310; }
@@ -12631,8 +12638,28 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
 #hoja #h-pago input { border: 1px solid var(--filo); font-weight: 550; border-radius: 14px; }
 #hoja #h-pago input:focus { outline: 2px solid var(--naranja); outline-offset: -1px; }
 #hoja .h-rapidas { grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap: 7px; }
-#hoja .h-rapidas button { align-self: stretch; padding: 9px 19px 9px 10px; border-radius: 14px; font-size: .84rem; }
-#hoja .h-rapidas button::after { right: 10px; width: 6px; height: 6px; }
+/* 345 · El oso del libro ocupa el alto del cierre. La cantidad de cada
+   atajo queda separada del título sin añadir otra fila de controles. */
+#h-emblema .ar-oso { width: clamp(42px,13vw,50px); }
+#hoja input::selection { color: var(--naranja-osc); background: var(--naranja); }
+#hoja .h-rapidas button {
+  display: block; align-self: stretch; padding: 7px 15px 7px 10px; border-radius: 14px;
+  font-size: .84rem; line-height: 1.4; font-weight: 520; font-variant-numeric: tabular-nums;
+  background-image: linear-gradient(104deg,color-mix(in srgb,var(--naranja) 7%,transparent),transparent 85%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--naranja-txt) 24%,transparent);
+}
+#hoja .h-rapidas button[hidden] { display: none; }
+#hoja .h-rapidas span { display: inline-block; width: 100%; font-size: .81rem; color: var(--txt2); }
+#hoja .h-rapidas strong { color: var(--naranja-txt); font-weight: 740; font-size: .96rem; }
+#hoja .h-rapidas button::after { right: 11px; top: 13px; width: 6px; height: 6px; }
+@keyframes ar-firmar {
+  25% { transform: translate(2px,-5px) rotate(-8deg); }
+  50% { transform: translate(5px,0) rotate(6deg); }
+  78% { transform: translate(2px,-3px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"] .hoja.abierta .ar-lapiz { transform-origin: 58px 76px; animation: ar-firmar .76s ease-in-out .27s; }
+}
 #hoja .h-destino-caja { margin-top: 2px; }
 #hoja .hoja-bot { flex-wrap: wrap; row-gap: 6px; }
 #h-recibo { flex: 1 1 100%; margin: 0; line-height: 1.28; font-size: .84rem; font-weight: 600; color: var(--txt); overflow-wrap: anywhere; text-align: center; font-variant-numeric: tabular-nums; }
@@ -13020,15 +13047,21 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { di
 }
 
 /* 289–290 · Referencia de la compra y cotejo local de una wallet. */
-.cp-ref {
-  margin:8px 0 13px; padding:11px 13px; border:1px solid #cbbd9f; border-radius:10px;
+.cp-ref:not([hidden]) {
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 10px;
+  margin:2px 0 10px; padding:9px 12px; border:1px solid #cbbd9f; border-radius:10px;
   background:linear-gradient(120deg,#ffdfa95e,#fff8eb); color:var(--cp-tinta);
   font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
 }
-.cp-ref h3 { color:var(--cp-acento); font-size:.82rem; font-weight:700; line-height:1.4; }
-.cp-ref strong:not(:empty) { display:block; font:600 1.39rem/1.2 var(--serif); margin-top:5px; }
-.cp-ref p { font-size:.925rem; margin:2px 0; }
-.cp-ref small { display:block; font-size:.805rem; color:var(--cp-tinta2); line-height:1.42; }
+.cp-ref h3 { flex-basis:100%; color:var(--cp-acento); font-size:.82rem; font-weight:700; line-height:1.4; }
+.cp-ref strong:not(:empty) { display:block; font:600 1.39rem/1.2 var(--serif); }
+.cp-ref p { font-size:.925rem; }
+.cp-ref p[data-igual] { padding:2px 8px; border-radius:10px; color:#184c3d; background:#d7e6cd; font-weight:650; }
+.cp-ref p[data-igual]::before {
+  content:""; display:inline-block; width:.52em; height:.3em; border:solid currentColor;
+  border-width:0 0 2px 2px; margin:0 .38em .2em 0; transform:rotate(-45deg);
+}
+.cp-ref small { flex-basis:100%; display:block; font-size:.805rem; color:var(--cp-tinta2); line-height:1.42; }
 .dw-cotejo:not([hidden]) {
   display:grid; grid-template-columns:minmax(4.3rem,1fr) minmax(9.6rem,1.35fr);
   gap:5px 10px; align-items:center; padding:12px; margin-top:8px;

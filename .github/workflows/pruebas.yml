@@ -290,7 +290,10 @@ jobs:
               node tests/undecima_confirmacion.mjs
               node tests/undecima_periodos.mjs
               ;;
-            2/3) node tests/undecima_hoja.mjs ;;
+            2/3)
+              node tests/undecima_hoja.mjs
+              node tests/quince_anotar.mjs
+              ;;
             3/3)
               node tests/undecima_plaza.mjs
               node tests/undecima_constancia.mjs

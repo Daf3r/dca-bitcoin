@@ -27,6 +27,59 @@ export function archivo(tarea) {
   </svg>`;
 }
 
+// 345 · Una sola cara para las tres fichas. El objeto que lleva el oso
+// identifica la acción incluso cuando se edita y el selector está oculto.
+export function escribano(tipo) {
+  const cartera = `<rect x="17" y="57" width="60" height="28" rx="7" fill="#883e2a"/>
+    <path fill="#ffd57b" d="m22 58 43-6 4 19-45 5Z"/><rect x="17" y="61" width="61" height="25" rx="6" fill="#d86836"/>
+    <rect x="21" y="64" width="51" height="18" rx="3" stroke="#ffe9af" stroke-width="1.6" stroke-dasharray="4 3" fill="none"/>
+    <rect x="50" y="66" width="25" height="15" rx="6" fill="#80382b"/><circle cx="58" cy="73" r="4" fill="#ffce46"/>`;
+  const carta = `<rect x="16" y="56" width="62" height="31" rx="5" fill="#c5732f"/>
+    <rect x="18" y="57" width="58" height="27" rx="4" fill="#ffde97"/>
+    <path fill="#fff9e8" d="m18 58 29 16 29-16Z"/>
+    <path fill="none" stroke="#bd732c" stroke-width="2.6" d="m18 58 29 16 29-16"/>
+    <circle cx="47" cy="72" r="8" fill="#cb4327"/><path fill="#ffdf72" d="m42 72 7-5v3h4v4h-4v3Z"/>`;
+  const libro = `<path fill="#0a4b47" d="M13 58Q36 52 45 60Q56 53 77 57L79 86Q53 84 45 90Q35 85 15 88Z"/>
+    <path fill="#fff0bd" d="M14 56Q36 52 45 59L45 85Q36 80 16 82Z"/>
+    <path fill="#fffbed" d="M45 59Q57 53 74 55L76 81Q55 79 45 85Z"/>
+    <path stroke="#d2975d" stroke-width="2.3" fill="none" d="M45 59V85M23 63Q34 62 39 65M23 69Q33 68 38 71M52 75H59"/>
+    <path fill="#de5427" d="M30 75H36V88L33 85L30 88Z"/>
+    <g class="ar-lapiz">
+      <path fill="#63352c" d="m57 78 3-13 10 7Z"/>
+      <path fill="#ffce84" d="m59 74 1-9 10 7-8 3Z"/>
+      <path fill="#ce5127" d="m60 65 22-29 10 7-22 29Z"/>
+      <path fill="#ffb528" d="m60 65 22-29 6 4-22 29Z"/>
+      <path fill="#f58372" d="m79 40 6-7q2-3 6-1l3 3q3 2 0 6l-5 6Z"/>
+      <path fill="#c2ece7" d="m78 41 3-4 10 7-3 4Z"/>
+      <circle cx="75" cy="64" r="8" fill="#db8955"/><circle cx="75" cy="62" r="7" fill="#fff0d2"/>
+    </g>`;
+  const escribe = tipo === 'compra';
+  return `<svg class="ar-oso" viewBox="0 0 98 92" aria-hidden="true" focusable="false">
+    <path fill="#ffce58" d="m86 5 2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM6 42l1 4 5 2-5 1-1 5-2-5-4-1 4-2Z"/>
+    <path fill="#19767a" d="M9 81Q7 42 42 42Q82 43 82 81Q44 97 9 81Z"/>
+    <g transform="rotate(-6 44 34)">
+      <g stroke="#c47745" stroke-width="2" fill="#ffedc9"><circle cx="17" cy="22" r="11"/><circle cx="70" cy="22" r="11"/></g>
+      <path fill="#c87558" d="M11 22a6 6 0 1 1 12 0 6 6 0 1 1-12 0M64 22a6 6 0 1 1 12 0 6 6 0 1 1-12 0"/>
+      <path fill="#ea9958" d="M11 39C11 1 78 0 77 39Q76 62 44 63Q12 62 11 39Z"/>
+      <path fill="#ffebc7" d="M12 37C11 0 77 1 76 37Q75 59 44 59Q13 59 12 37Z"/>
+      <ellipse cx="44" cy="45" rx="14" ry="11" fill="#fffaf0"/>
+      <path fill="#ff9877" d="M18 42a5 2.6 0 1 1 10 0 5 2.6 0 1 1-10 0M60 42a5 2.6 0 1 1 10 0 5 2.6 0 1 1-10 0"/>
+      <g fill="#392834"><circle cx="30" cy="35" r="4.4"/><circle cx="58" cy="35" r="4.4"/><path d="M38 41Q38 36 44 37Q50 36 50 41L44 46Z"/></g>
+      <g fill="white"><circle cx="31" cy="34" r="1.5"/><circle cx="59" cy="34" r="1.5"/></g>
+      <path d="M37 47q4 4 7-2 4 6 7 2" stroke="#392834" stroke-width="2.7" stroke-linecap="round" fill="none"/>
+      <path fill="#0a484e" d="M14 24Q13 6 47 5Q69 7 71 21Z"/>
+      <path fill="#218485" d="M15 21Q14 7 41 5Q54 8 56 18Z"/>
+      <path fill="#0b505a" d="M16 21Q48 11 76 19Q77 24 60 24L15 25Z"/>
+      <path fill="none" stroke="#ffad3b" stroke-width="3" d="M18 20Q40 13 68 18"/>
+      <circle fill="#ffcf5a" cx="41" cy="6" r="4"/>
+    </g>
+    ${escribe ? libro : tipo === 'venta' ? cartera : carta}
+    <g fill="#ffedcf" stroke="#da9355" stroke-width="2">
+      <circle cx="15" cy="69" r="8"/>${escribe ? '' : '<circle cx="78" cy="69" r="8"/>'}
+    </g>
+  </svg>`;
+}
+
 /** 122 · Viñetas de la bitácora. La hora y la vegetación cambian con el mes,
  * sin relación con importes, transacciones ni rendimiento. */
 export function sierraDelMes(mes) {
