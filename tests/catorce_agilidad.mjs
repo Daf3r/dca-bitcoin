@@ -11,15 +11,19 @@ try {
   await p.addInitScript(()=>{
     window.grupos=[];
     window.relevo=[];
+    window.retiradas=0;
     // La fase de captura ocurre antes del manejador que retira inicio.css.
     // Aplicar la hoja grande antes de ese punto recalcula la cabecera dos veces.
     document.addEventListener('load',e=>{
       if(!e.target.matches?.('link[rel="stylesheet"][href^="/styles.css"]'))return;
-      window.relevo.push([!!document.getElementById('estilos-inicio'),matchMedia(e.target.media||'all').matches]);
+      window.relevo.push([!!document.getElementById('estilos-inicio'),matchMedia(e.target.sheet.media.mediaText||'all').matches]);
     },true);
     new MutationObserver(rs=>{
-      const n=rs.reduce((s,r)=>s+(r.target===document.head
-        ?Array.from(r.addedNodes).filter(n=>n.rel==='modulepreload').length:0),0);
+      const cabecera=rs.filter(r=>r.target===document.head);
+      for(const r of cabecera)if(Array.from(r.removedNodes).some(a=>a.id==='estilos-inicio'))window.retiradas++;
+      const nuevos=cabecera.flatMap(r=>Array.from(r.addedNodes));
+      const n=nuevos.filter(a=>a.rel==='modulepreload').length;
+      if(nuevos.some(a=>a.matches?.('link[rel="stylesheet"][href^="/styles.css"]')))window.precargasConLaHoja=n;
       if(n)window.grupos.push(n);
     }).observe(document,{childList:true,subtree:true});
   });
@@ -30,7 +34,9 @@ try {
   });
   let soltar;
   const espera=new Promise(ok=>{soltar=ok;});
-  await p.route('**/styles.css*',async ruta=>{await espera;await ruta.continue();},{times:1});
+  // Mantener la interceptación durante todo el arranque deja la caché
+  // desactivada y permite detectar otra descarga al activar la hoja.
+  await p.route('**/styles.css*',async ruta=>{await espera;await ruta.continue();});
   const completa=abrir();
   await p.waitForFunction(()=>performance.getEntriesByName('libro:saldo').length>0);
   // Al cambiar la hoja siguen las mismas caras activas. Repetir las
@@ -152,13 +158,16 @@ try {
   assert.deepEqual(metaInicial,await medirMeta(),'la meta se reconoce y se puede tocar desde el primer saldo');
   assert.ok(metaInicial.alto>=47.5);
   assert.deepEqual(await p.evaluate(()=>window.relevo),[[true,false]],'un solo relevo entre la cubierta y el libro');
+  assert.equal(await p.evaluate(()=>window.retiradas),1,'la cubierta se retira una sola vez');
+  assert.equal(await p.locator('link[rel="stylesheet"][href^="/styles.css"]').count(),1);
   assert.equal(await p.evaluate(()=>{
     const hoja=document.querySelector('link[rel="stylesheet"][href^="/styles.css"]');
-    return !!hoja.sheet&&matchMedia(hoja.media||'all').matches;
+    return !!hoja.sheet&&!hoja.sheet.disabled&&matchMedia(hoja.sheet.media.mediaText||'all').matches;
   }),true,'estilos completos activos al entrar');
   assert.equal(solicitudes.get('/styles.css'),1);
   assert.equal(cssInicial,null,'los estilos de las visitas y de las ilustraciones interiores esperan su turno');
   assert.deepEqual(temprano,{tarjeta:true,otros:true,montana:false});
+  assert.equal(await p.evaluate(()=>window.precargasConLaHoja),0,'primero sale la hoja del libro, luego las precargas');
   const grupos=await p.evaluate(()=>window.grupos);
   assert.ok(grupos.length>1&&Math.max(...grupos)<=32,`Las precargas se reparten entre turnos: ${grupos}`);
   assert.equal(await p.locator('script[src^="/app.js"]').count(),1);

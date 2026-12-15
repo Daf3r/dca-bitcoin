@@ -1,6 +1,6 @@
 # Decimoquinta expedición · Una plaza con sitio para todos
 
-24 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
+25 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
 
 ## 1. Sitio para caminar
 
@@ -45,6 +45,7 @@
 | 349 | La gallina y sus pollitos junto al horno. Separar las aves del farol y conservar la visita y la mejenga. |
 | 350 | Devolver a los osos su nitidez al terminar cada lance. Conservar la pesca y un único lienzo. |
 | 351 | Leer el informe y la custodia sin perder las partes pequeñas. Encuadrar el mapa, el Observatorio y el Anuario completos en el portafolio. |
+| 352 | Separar las puertas de la terraza de los tejados y las chimeneas durante todo el año. |
 
 **346 · La torre del río.** Se adelantó a petición del usuario. Las mismas piedras se reconocen en la galería, el taller y la sala. El agua, la cascada y el pescador mantienen su ritmo al elegir otra compra. En los accesos de los extremos aparecen las piedras correspondientes. Las vetas doradas identifican compras extra. La estrella de la galería señala la selección y la del taller indica dónde se alcanzó cada porcentaje. El taller permite tocar también una piedra anterior. Sin importes ni nombres en el dibujo.
 
@@ -61,7 +62,7 @@
 - **Nochebuena y cumbre.** Comprobados los siete cambios entre noviembre, diciembre y Año Nuevo. La pareja de la misa se aparta junta del árbol. En la escena anual de 320 × 568 caben tres osos sobre la cornisa. Se revisan las tres caras por separado, el pie de cada figura, la distancia al sendero, los rótulos y la zona de toque.
 - **Cambios de escala.** En 320 × 568 la calle más ancha dejaba a la familia sin cornisa al pasar de millón a millón. Cuando el rótulo del refugio ocupa su asiento, la repisa se prolonga hacia fuera. El control del macizo recorre 26 saldos por ancho, incluidos los dos lados de cada salto de escala. El libro de mil movimientos recupera un vigía. La prueba de la compra simulada conserva también el alta nueva al refrescar la lista.
 - **333.** Una ronda de geometría sirve a la montaña y la plaza. En `catorce_agilidad.mjs` se pasó de 66 escrituras en el dibujo entre lecturas a cero. La consulta mensual reutiliza el máximo de las fechas vigentes. `quince_ritmo.mjs` compara 325 cierres con huecos, correcciones y año bisiesto. El trabajo de fechas bajó de 7.575 a 650 operaciones.
-  - Al abrir un año ficticio de 52 movimientos, la cabecera y el libro hacían dos recorridos completos. Ahora se aprovecha el primer informe una vez. Si hay otra lectura, cambia el precio o pasa la medianoche, se vuelve a calcular. La precarga de las demás pantallas comienza en el cuadro siguiente al del saldo y conserva su salida de emergencia al ocultar la pestaña.
+  - Al abrir un año ficticio de 52 movimientos, la cabecera y el libro hacían dos recorridos completos. Ahora se aprovecha el primer informe una vez. Si hay otra lectura, cambia el precio o pasa la medianoche, se vuelve a calcular. La hoja de estilos del libro se pide tras el primer cuadro del saldo. Las precargas de los módulos dejan al navegador presentar esa cifra. Al ocultar la pestaña, un temporizador permite continuar sin esperar al próximo cuadro.
 - **Medidas del reparto.** Antes se construían las piezas de los 121 tipos de personaje y objeto durante la importación para calcular su tamaño. Ahora la primera aparición de cada tipo deja la medida en memoria. En el libro ficticio de 430 px se midieron 10 tipos el 13 de diciembre a mediodía, 7 en la cena de Nochebuena y 8 el 6 de febrero por la mañana. Las 726 cajas del reparto completo coincidieron con las anteriores al probar tres tamaños en ambos sentidos.
 - **Giro con letra muy grande.** A 568 × 320, una meta de dos líneas sumaba dos veces el relleno de un renglón. Pasaba 4,4 px por debajo de la barra de navegación. Conserva sus 56 px de toque y deja espacio tanto a la ganancia como al botón de compra, en sats, BTC y USD. En la columna lateral del escritorio, las medallas crecen de 48 a 72 px para aprovechar la altura del Diario.
 - **334.** En navegadores compatibles el desplazamiento nativo mueve las tres distancias y el velo. La variante por fotograma conserva el mismo trazo. `octava_desplazamiento.mjs` recorre diez posiciones y revisa el giro, la vuelta y los cambios de efectos. En Chromium fueron 24 escrituras de estilo antes y cero con la línea de tiempo. Se probó también en WebKit 26.6 de Linux con un servidor HTTPS local. La prueba de reloj simulado en WebGL pasó de 645 × 659 a 516 × 527 píxeles de salida y volvió al tamaño original. La plaza permaneció animada a su resolución. Es una prueba de funcionamiento. Los 224 fps de PC y 60 o 25 fps del iPhone corresponden a la referencia anterior `475a0900af6e`.
@@ -101,6 +102,11 @@
   - Con 1 sat de 1.211.769 en una billetera, la ficha decía «0%» y atribuía el 100% al exchange. Ahora se ven «<1%» y «>99%». La voz del anillo y las barras del informe los anuncian como «menos del 1%» y «más del 99%». Sin saldo se omiten los porcentajes. Las cantidades, la conciliación y los CSV mantienen sus valores.
   - Se comprobó el informe con dos billeteras, nombre largo y exchange, con el comparador abierto y cerrado. Chromium y WebKit de Linux cubrieron 320, 390, 768, 810 y 1280 px, con letra grande y movimiento reducido a 320 y 810 px. Se revisaron con axe los diálogos a 320, 810 y 1280 px. `catorce_cierre.mjs` comprueba las dos filas y el sat suelto. `test_lib.mjs` cubre las partes pequeñas y el saldo cero.
   - La primera hoja del Anuario aprovecha hasta 76 rem en pantalla alta. `CAPTURAS=/tmp/portafolio node tests/portafolio.mjs` obtiene las cinco imágenes con datos de prueba. Antes de tomar las tres vistas con diálogo, comprueba que el mapa, el informe y el Anuario caben desde el principio de la hoja hasta el pie. El panel sale a 2880 × 1880 px, el móvil a 1170 × 2532, el mapa a 1290 × 3120, el Observatorio a 2800 × 2520 y el Anuario a 2560 × 2640.
+  - La prueba de una compra, un traslado o un cambio de avisos espera la respuesta del servidor y el cambio en la pantalla. Con una demora de 2,6 s, leer el resultado a los 700 o 1.500 ms daba un falso fallo. Al repetir con y sin demora se recibió un único POST por acción. Los dos bloques completos sumaron 266 comprobaciones.
+- **352.** Al guardar el nacimiento crecía la panadería. En marzo la chimenea se confundía con la puerta del vecino. La terraza ahora deja un peldaño sobre la salida de humo más alta y los cuatro modelos más bajos conservan la altura total con una pared más alta. El arco queda debajo de la cornisa.
+  - Si el sendero desciende sobre una casa, esa casa conserva el centro de su solar y ajusta la escala. Los espacios para el maquilishuat y la ropa siguen libres. La sombra y la bruma se apoyan en la altura de la terraza. No se añaden capas, temporizadores ni trabajo por fotograma.
+  - `node tests/quince_fachadas.mjs` comprueba 336 entradas con las dos orientaciones de luz, diciembre y el resto del año. En una franja de solo 24 unidades se mantienen seis casas en la calle y cinco arriba. `node tests/quince_plaza.mjs` mide en el navegador la separación respecto al farol y la chimenea, el origen de la sombra y las placas sobre las tejas.
+  - A 390 × 844 el tablón desaparecía al subir la terraza. En escritorio llegaba a cortar la primera recta del sendero. Ahora la posición se calcula desde el inicio de la curva y deja 16 px libres. En un escritorio muy bajo el tablón y la fauna pueden compartir la orilla con zonas de toque de al menos 68 × 49 y 60 × 48 px. Se comprueban las distancias sobre el trazo de la app y la separación de los botones de las estampas, la fauna y el lago.
 
 ## 347 · Del saldo a la plaza
 
@@ -120,6 +126,25 @@ Se alternaron doce aperturas, seis por versión, con 52 movimientos ficticios en
 | De la montaña al primer dibujo | 958 ms | 480 ms |
 
 El beneficio se concentró en la espera de los paseantes. La diferencia de 19 ms en el saldo y 49 ms en la montaña queda dentro de la variación entre corridas. Esta comparación cuenta la primera llamada a `drawImage` en el lienzo de los paseantes. El seguimiento de la pantalla de un teléfono físico queda aparte.
+
+### El saldo y los primeros módulos
+
+Al revisar el 352 se volvió al 333. La hoja general y los primeros 20 módulos se pedían en el mismo turno. La hoja conserva su prioridad y los módulos esperan un fotograma cuando ya hay un saldo visible. La espera comparte el límite de 100 ms que usa el dibujo de la montaña. Se conservan los módulos, la calidad del dibujo y el movimiento.
+
+Para aislar el cambio de orden de las precargas se alternaron 24 aperturas con 52 movimientos ficticios en Chromium de Linux a 412 × 823 px. Para cada perfil de red se hicieron seis por versión, a las 4 y las 13 h del 15 de diciembre. Estas son las medianas en milisegundos desde la navegación, redondeadas al entero más próximo.
+
+| Red | Versión | Marca del saldo | Ganancia visible | Escalador | Lienzo de la calle |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Local | `4c678ba` | 618 | 706 | 1.723 | 2.120 |
+| Local | Precargas separadas | 594 | 642 | 1.697 | 2.086 |
+| 65 ms y 260 kB/s | `4c678ba` | 1.210 | 1.222 | 5.442 | 6.300 |
+| 65 ms y 260 kB/s | Precargas separadas | 1.204 | 1.216 | 5.440 | 6.296 |
+
+El último elemento grande que detectó el navegador (LCP) fue la ganancia en las 24 aperturas. La mediana de recursos iniciados hasta ese instante pasó de 132 a 33 en la red local y de 56 a 30 con la red limitada. El contador incluye las peticiones de datos. Las diferencias de pocos milisegundos entran en la variación entre aperturas. Las dos últimas columnas registran la aparición de `#m-yo` y de `canvas.v-paseantes[data-escena]` en la página. Son medidas del navegador, independientes de la simulación de Lighthouse y de la prueba de fluidez en un teléfono.
+
+En WebKit de Linux, quitar el atributo `media` del enlace volvía a disparar `load`. Con la caché desactivada se comprobó en el servidor una segunda descarga de 178.715 bytes de `styles.css`. Durante el relevo podía quedar un instante la página sin estilos. Ahora se activa la hoja que ya llegó, mediante `sheet.media.mediaText`, antes de retirar la cubierta.
+
+`node tests/catorce_agilidad.mjs` mantiene la caché desactivada durante la apertura y comprueba una sola solicitud de la hoja completa, un solo relevo, las reglas activas y la primera tanda de módulos por separado. En una prueba adicional con Chromium, WebKit y Firefox de Linux se pasó de 430 × 873 a 873 × 430, 1.360 × 768 y 390 × 844. Se comprobó la hoja durante la impresión simulada y al volver a la pantalla. Al alternar la preferencia de movimiento, la lámina y los paseantes se relevaron sin volver a pedir los estilos. Cada recarga de la página hizo una sola solicitud de la hoja completa.
 
 ### El regreso al campamento
 

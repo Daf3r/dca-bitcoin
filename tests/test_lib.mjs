@@ -2449,6 +2449,8 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     if (!(t.y0 < f.y0)) fallos.push(`${nom}: la cumbrera no queda encima de la pared`);
     if (Math.hypot(c.lado[3][0] - c.techo[2][0], c.lado[3][1] - c.techo[2][1]) > 0.05) fallos.push(`${nom}: el hastial no llega a la cumbrera`);
     if (!(pu.x0 >= f.x0 && pu.x1 <= f.x1 && Math.abs(pu.y1 - f.y1) < 0.05 && pu.y0 > f.y0)) fallos.push(`${nom}: la puerta fuera de su fachada`);
+    // Del borde de la teja a la cornisa hay 0.52. El marco sobresale 0.46 por encima del arco.
+    if (pu.y0 - t.y1 < k) fallos.push(`${nom}: el marco de la puerta corta la cornisa`);
     if ((pu.y1 - pu.y0) / k < 0.85 * 6.7) fallos.push(`${nom}: la puerta mucho más baja que un vecino oso (6.7)`);
     for (const v of c.ventanas.map(caja)) if (!(v.x0 >= f.x0 && v.x1 <= f.x1 && v.y0 > f.y0 && v.y1 < f.y1) || (v.x0 < pu.x1 && v.x1 > pu.x0)) fallos.push(`${nom}: una ventana fuera de la fachada o sobre la puerta`);
     const ch = caja(c.chimenea), pie = [(c.chimenea[0][0] + c.chimenea[1][0]) / 2, (c.chimenea[0][1] + c.chimenea[1][1]) / 2 - 0.5 * k];

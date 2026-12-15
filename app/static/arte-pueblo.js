@@ -24,7 +24,14 @@ const punto = ([x, y]) => `M${P([x, y])}h0.01`;
 // Las casas: [ancho del frente, alto de la pared, fondo, alto del tejado, color, corredor]. Colores de pueblo de aquí: cal, añil,
 // ocre, rosa y verde agua (sin el de nadie: no se asocian a personas).
 const COLORES = ['cal', 'anil', 'ocre', 'rosa', 'menta'];
-const CASAS = [[15, 8, 9, 5.4, 1, true], [12, 7.4, 8, 5, 2, false], [16, 8.4, 9, 5.6, 0, true], [12.5, 7.6, 8, 5, 3, false], [14, 8, 9, 5.4, 4, true], [12, 7, 8, 4.8, 0, false], [13, 7.6, 8.5, 5, 2, true]];
+// La cornisa y el marco del arco necesitan ocho unidades de pared.
+// En las casas bajas cede la pendiente, sin subir la cumbrera.
+const CASAS = [
+  [15, 8, 9, 5.4, 1, true], [12, 8, 8, 4.4, 2, false],
+  [16, 8.4, 9, 5.6, 0, true], [12.5, 8, 8, 4.6, 3, false],
+  [14, 8, 9, 5.4, 4, true], [12, 8, 8, 3.8, 0, false],
+  [13, 8, 8.5, 4.6, 2, true],
+];
 // Centro del respiradero del hastial, también el vitral de la posada.
 const respiradero = (w,h,d) => [w + .31*d,h + .12*d + .62];
 const ALTO_IGLESIA = 40; // del suelo a la punta de la cruz (unidades)
@@ -35,8 +42,7 @@ export const altoAtrio = (u, patio = false) => {
   const torre = ALTO_IGLESIA * TORRE_MIN * u + 8;
   return patio ? torre + PATIO * u : torre / .75;
 };
-// (Pulido del pueblo) La terraza de la fila de atrás, sobre la calle: lo más alto de una casa del frente (la cumbrera de la más alta,
-// 8.4 + 5.6 + 1.1) menos 1.3, así su tejado tapa a lo sumo el pie de la fachada de atrás.
+// Cota mínima de la terraza. La calle puede crecer al retirar el portal.
 export const TERRAZA = 13.8;
 /**
  * (Campamento 50, idea 205) La plaza de verdad. Su núcleo de siempre (`anchoNucleo`: el árbol —el pino en Navidad—, los faroles, los
@@ -109,6 +115,11 @@ export function animalesPlaza({ plaza: q, yg, u, forma, sol }) {
 
 // La perspectiva de la salida de humo sirve al dibujo y a los tendederos.
 const conFogon = i => i % 3 === 0;
+const BOCA_FOGON = 2.6;
+const altoTejado = i => {
+  const [, h, d, rh] = CASAS[i % CASAS.length];
+  return h + rh + d * .12;
+};
 const ejeFogon = (w,d) => w * .74 + d * .62 * .4;
 /**
  * (Pulido de la iglesia y el paisaje bajo) Las piezas de una casa, como polígonos en la escena: el frente, el hastial (al lado del
@@ -138,16 +149,53 @@ export function piezasCasa(x, y0, s, i, u, sol = 1, pintada = null) {
     puerta: [m(w * 0.42, 0), m(w * 0.42 + 2.6, 0), m(w * 0.42 + 2.6, -6), m(w * 0.42, -6)],
     ventanas: [0.14, 0.76].map((t) => [m(w * t, -3), m(w * t + 2, -3), m(w * t + 2, -5.6), m(w * t, -5.6)]),
     chimenea: [m(cx - 0.65, cy + 0.6), m(cx + 0.65, cy + 0.6), m(cx + 0.65, dy / 2 - h - rh - 2.2), m(cx - 0.65, dy / 2 - h - rh - 2.2)],
-    humo: m(cx, dy / 2 - h - rh - 2.6),
+    humo: m(cx, dy / 2 - h - rh - BOCA_FOGON),
     luzPuerta: [...m(w * 0.42 + 1.3, 0.6), 5 * k],
     alerosCordel: [m(-ov, -h + 1), m(w + ov * 0.4, -h + 1)],
   };
 }
 /** La caja de una casa en la escena (pared, tejado y su fondo): [x0, y0, x1, y1]. `y0` es la cumbrera; `ym`, lo alto de la pared. */
 export function cajaCasa(x, y0, s, i, u, sol = 1) {
-  const [w, h, d, rh] = CASAS[i % CASAS.length], k = u * s, ancho = (w + d * 0.62) * k;
-  return { x0: x - 1.4 * k, x1: x + ancho + 1.4 * k, y0: y0 - (h + rh + d * 0.12) * k, ym: y0 - h * k, y1: y0, sol };
+  const [w, h, d] = CASAS[i % CASAS.length], k = u * s, ancho = (w + d * 0.62) * k;
+  return { x0: x - 1.4 * k, x1: x + ancho + 1.4 * k, y0: y0 - altoTejado(i) * k, ym: y0 - h * k, y1: y0, sol };
 }
+// El tablón queda entre la calle y la fauna. La senda sube desde la
+// izquierda hasta el inicio de la primera curva y después solo gana
+// altura. Basta medir esa recta a 16 px del borde del cartel.
+export function sitioTablon(pb, { W, H, bx, by, giro, fin }) {
+  const alLado = pb.forma === 'esc' || pb.forma === 'acostado';
+  const minimo = 68, margenSenda = 16;
+  const derecha = Math.round(fin - 6);
+  const ancho = Math.round(Math.min(108, Math.max(minimo, W * .085)));
+  const [cx, cy] = giro ?? [bx, by];
+  const bajoSenda = x => {
+    const t = Math.min(1, (x - margenSenda - bx) / Math.max(1, cx - bx));
+    return Math.ceil(by + (cy - by) * t + margenSenda);
+  };
+  if (alLado) {
+    // En pantallas anchas y bajas el cartel grande tapaba la subida.
+    // Conservar el mayor tamaño posible y una zona de toque de al menos 68 × 49.
+    for (let w = ancho; w >= minimo; w--) {
+      const x = derecha - w - Math.min(16, w - minimo);
+      if (x < Math.max(pb.xFin + 10, bx + 18)) continue;
+      const alto = Math.ceil(w * .72);
+      const y = Math.max(Math.round(Math.min(H - 16, pb.yg + 19) - alto), bajoSenda(x));
+      if (y + alto <= H - (w === minimo ? 6 : 16)) return { x, y, ancho: w, alto };
+    }
+    return null;
+  }
+  // En vertical los postes se apoyan en la loma, encima de los tejados.
+  const x = derecha - ancho, alto = Math.ceil(ancho * .72);
+  let pie = pb.yg - 52;
+  if (x < bx + 18 || Math.round(pie - alto) < by + 4) return null;
+  for (const q of pb.atras) {
+    const casa = cajaCasa(q.x, q.y, q.s, q.i, pb.u, pb.sol);
+    pie = Math.min(pie, casa.y0 - 2);
+  }
+  const y = Math.round(pie - alto);
+  return y >= bajoSenda(x) ? { x, y, ancho, alto } : null;
+}
+
 // 232 · La cubierta, la torre y los escalones caben en las mismas 30 unidades que
 // se reservan en la calle. Con la luz al otro lado se refleja la pieza completa.
 const ANCHO_IGLESIA = 30;
@@ -290,17 +338,28 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
       break;
     }
   }
-  // La fila de atrás (pulido del pueblo): casas más chicas en una terraza detrás de la calle, con su muro de piedra, a la altura de
-  // los tejados del frente: el tejado de delante tapa a lo sumo el pie de su fachada (se ven enteras, no un tejado montado sobre
-  // otro). La primera casa deja libre la silueta del kiosco. Donde el sendero
-  // no deja sitio encima, no se pone. (Antes iba a 10 unidades de la calle, detrás de los tejados, y desde la mitad de la nave.)
+  // 352 · Dejar un peldaño entre el fogón más alto y las puertas de
+  // atrás. Usar la escala final de cada casa, también en las posadas.
   const atras = [];
-  const yAtras = yg - TERRAZA * u;
+  const pieMinimo = yg - TERRAZA * u;
+  let yAtras = pieMinimo;
+  for (const { s, i } of casasFrente) {
+    const altura = (altoTejado(i) + (conFogon(i) ? BOCA_FOGON : 0)) * s;
+    yAtras = Math.min(yAtras, yg - (altura + 1.25) * u);
+  }
   const desde = plaza?.xr ?? (iglesia ? iglesia.x + ANCHO_IGLESIA * u * iglesia.s + 2 * u : x0);
   for (let x = desde, j = 0; x < cursor - 6 * u; j++) {
     const i = (j * 3 + 2) % CASAS.length, [w, h, d, rh] = CASAS[i], s = 0.7 - (j % 2) * 0.06;
     const xb = x + (w + d * 0.62) * u * s;
-    if (xb < xMax && yAtras - (h + rh + d * 0.24) * u * s >= limite(x, xb)) atras.push({ x, s, i, y: yAtras });
+    const tope = limite(x, xb);
+    // Conservar los solares que ya cabían a la cota mínima. Si el
+    // sendero baja sobre uno de ellos, ajustar solo esa casa, centrada.
+    // El árbol y la ropa siguen en los huecos entre solares.
+    if (xb < xMax && pieMinimo - (h + rh + d * .24) * u * s >= tope) {
+      const escalaCasa = Math.min(s, (yAtras - tope) / (altoTejado(i) * u));
+      const margen = (w + d * .62) * u * (s - escalaCasa) / 2;
+      atras.push({ inicio: x, fin: xb, x: x + margen, s: escalaCasa, i, y: yAtras });
+    }
     x = xb + (2 + (j % 3) * 3) * u;
   }
   const xFin = Math.max(cursor, x0 + 40);
@@ -308,18 +367,20 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   // terraza y el sendero deja sitio encima.
   let maqui = null;
   if (atras.length) {
-    const borde = a => a.x + (CASAS[a.i][0] + CASAS[a.i][2] * .62) * u * a.s;
-    const espacio = (x,r) => yAtras - 2.2 * r >= limite(x-r,x+r);
-    const radio = 5.2*u, fin = borde(atras.at(-1)), xm = Math.min(fin+5*u,xMax-radio*.6);
-    if (xm >= fin - radio*.2 && espacio(xm,radio)) {
-      maqui = {x:xm, y:yAtras+.9*u, r:radio};
-    } else {
+    // Si baja el sendero, el árbol arraiga un poco más abajo en el talud.
+    const plantar = (x,r) => {
+      const pie = Math.max(yAtras, limite(x-r,x+r) + 2.2*r);
+      if (pie <= pieMinimo) maqui = {x, y:pie+.9*u, r};
+    };
+    const radio = 5.2*u, fin = atras.at(-1).fin, xm = Math.min(fin+5*u,xMax-radio*.6);
+    if (xm >= fin - radio*.2) plantar(xm,radio);
+    if (!maqui) {
       // Al dejar libre el kiosco, a veces la fila llega hasta el lago.
       // Usar el hueco mayor entre dos tejados. Reservamos el borde de
       // las facetas y volvemos a comprobar el sendero a esa altura.
       for (let i=1;i<atras.length;i++) {
-        const a=borde(atras[i-1]), b=atras[i].x, r=Math.min(radio,(b-a)*.44), x=(a+b)/2;
-        if (r>=3.4*u && r>(maqui?.r??0) && espacio(x,r)) maqui={x,y:yAtras+.9*u,r};
+        const a=atras[i-1].fin, b=atras[i].inicio, r=Math.min(radio,(b-a)*.44), x=(a+b)/2;
+        if (r>=3.4*u && r>(maqui?.r??0)) plantar(x,r);
       }
     }
   }
@@ -416,9 +477,8 @@ export function lugaresPueblo(sit) {
   lug.tendales = [];
   for (const [i,a] of (sit.atras ?? []).entries()) {
     if (!i) continue;
-    const b = sit.atras[i-1], [w,,d] = CASAS[b.i];
-    const desde = b.x + (w+d*.62)*u*b.s;
-    const sitio = (a.x-desde)/u, x = (a.x+desde)/2;
+    const desde = sit.atras[i-1].fin;
+    const sitio = (a.inicio-desde)/u, x = (a.inicio+desde)/2;
     if (sitio < 4.9 || x < (lug.pino?.x1 ?? 0)+5*u) continue;
     if (sit.maqui && Math.abs(x-sit.maqui.x)<sit.maqui.r+sitio*u/2) continue;
     // La bocanada mayor crece hasta 2,2 veces y deriva 5 px hacia
@@ -801,7 +861,7 @@ export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos 
     add('techo-l', poli(c.techo));
     add('techo-s', poli(c.techoS));
     add('teja', `M${P(izq)}L${P(der)}M${P(baja)}L${P(alta)}`);
-    add(moldura, tabla(-1.15, alto-1.52, ancho+1.51, .23));
+    add(moldura, tabla(-1.15, alto-1.42, ancho+1.51, .23));
     for (let j = 0; j < canales; j++) {
       const t = j / canales, pie = entre(izq, der, t);
       if (j) add('teja', `M${pie}L${entre(baja, alta, t)}`);
@@ -1037,7 +1097,7 @@ export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos 
   // escritorio, donde el pueblo queda a la izquierda de la salida del sendero (en el teléfono y la tablet detrás de las casas están el
   // pie de la montaña y el sendero: ahí no va). Mismo degradado que la neblina del valle (`.v-mar`); su opacidad, `--v-mar`.
   const bruma = sit.forma === 'esc' && atras.length
-    ? `<ellipse class="v-mar v-mar-pueblo" cx="${f1(sit.x0 + (sit.xFin - sit.x0) * 0.44)}" cy="${f1(yg - (TERRAZA + 9.5) * u)}" rx="${f1((sit.xFin - sit.x0) * 0.42)}" ry="${f1(9 * u)}"/>` : '';
+    ? `<ellipse class="v-mar v-mar-pueblo" cx="${f1(sit.x0 + (sit.xFin - sit.x0) * 0.44)}" cy="${f1(atras[0].y - 9.5 * u)}" rx="${f1((sit.xFin - sit.x0) * 0.42)}" ry="${f1(9 * u)}"/>` : '';
   // Los árboles de aquí, detrás de las casas (campamento 22B, idea 56, ahora en el pueblo): un maquilishuat junto a la iglesia (en
   // febrero, todo rosado) y un árbol de fuego al final de la calle (en abril, rojo). Con sus flores caídas cuando florecen.
   const arbolito = (sp, x, y, r) => {
