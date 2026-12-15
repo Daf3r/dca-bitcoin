@@ -13115,7 +13115,7 @@ html[data-cielo="noche"] .v-lamina { opacity:.85; }
 .m-reparto { top:0; left:0; }
 .m-reparto canvas { position:absolute; contain:paint; }
 .m-reparto .rep-camina { will-change:transform; }
-.m-reparto .rep-porche { will-change:opacity; }
+.m-reparto .rep-porche, .m-reparto .rep-corazon { will-change:opacity; }
 /* Los patos y los nenúfares viven en un SVG hermano de la montaña.
    Durante la pesca, solo los actores de la orilla pasan delante del
    agua. Se conserva el botón de la laguna y su respuesta al tocar. */

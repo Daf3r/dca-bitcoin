@@ -1015,6 +1015,26 @@ function primeraRuta({campos,camino,sats,enAltura,esc,ec,W,H}) {
   const casa={x:primero.p.x+DH*primero.lado*ec,y:primero.p.y};
   return {casa,final,punto:l=>camino.getPointAtLength(l),W,H,k:Math.max(.7,ec*.76)};
 }
+// Al lado de la huella puede haber varias posiciones legibles. Preferir
+// la que deja pasar a los caminantes sin mover el oso ni su marca.
+function sitioRotuloEco(libres) {
+  if(libres.length<2 || estado.pelicula)return libres[0];
+  const ruta=primeraRuta(estado);
+  if(!ruta)return libres[0];
+  const {k,final,punto}=ruta;
+  const paso=8,margen=paso/2+2;
+  const pie=7*k+margen,gorra=33*k+margen,lado=23*k+margen;
+  // Si la curva rodea al eco, conservar la alternativa que deja más
+  // camino libre. El orden de la etiqueta desempata.
+  let opciones=libres;
+  for(let d=0;d<=final && opciones.length>1;d+=paso){
+    const {x,y}=punto(d);
+    const quedan=opciones.filter(b=>b.x>x+lado||b.x+b.w<x-lado||b.y>y+pie||b.y+b.h<y-gorra);
+    if(!quedan.length)break;
+    opciones=quedan;
+  }
+  return opciones[0];
+}
 function prepararCalle(host,sit,lug,W,H,vecinos,lago,ruta) {
   if(host.id!=='montana')return;
   let previa=pararCalle?.();
@@ -3031,7 +3051,8 @@ function etiquetar(yo, sats = estado.sats) {
       { x: q.x - w / 2, y: q.y + tb.y - 4 - h, w, h, anclaje: 'middle', tx: q.x },
       { x: q.x - w / 2, y: q.y + 12, w, h, anclaje: 'middle', tx: q.x },
     );
-    const b = opc.find((o) => !choca(o, 'eco'));
+    const libres = opc.filter(o => !choca(o, 'eco'));
+    const b = sitioRotuloEco(libres);
     if (b) { cajas.push(b); s += `<text class="eco-txt" x="${f1(b.tx)}" y="${f1(b.y + 13 * keco)}" text-anchor="${b.anclaje}">hace 1 año</text>`; }
   }
   // La siguiente etapa, si no es un campamento: su rótulo junto a la marca (a la derecha, a la izquierda, encima o debajo). (Campamento 21)

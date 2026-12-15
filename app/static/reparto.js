@@ -23,20 +23,28 @@ function medirTramo({punto,final,casa,W,H},estorbos,k) {
 // En el televisor la gorra puede rozar el «100k» a la salida de la
 // curva. Probar una talla menos sin encoger las etiquetas ni acercar
 // el farol al texto. En móvil se conserva siempre su tamaño legible.
-export function tramoReparto(ruta,estorbos) {
-  const normal=medirTramo(ruta,estorbos,ruta.k);
-  if(normal || ruta.k<1)return normal;
-  return medirTramo(ruta,estorbos,ruta.k*.9);
+export function tramoReparto(ruta,estorbos,eco=null) {
+  const probar=r=>medirTramo(r,estorbos,r.k)??(r.k>=1?medirTramo(r,estorbos,r.k*.9):null);
+  const entrega=probar(ruta);
+  if(entrega||!eco)return entrega;
+  // Si la huella de hace un año está en la primera curva, Miel puede
+  // saludar al otro oso. Mantener las mismas distancias de seguridad.
+  const encuentro=probar({...ruta,casa:eco});
+  return encuentro?{...encuentro,eco}:null;
 }
 
 function reservar(host,ruta) {
   const {casa,k}=ruta;
   const base=host.getBoundingClientRect();
   const cajas=[{x:casa.x-17*k,y:casa.y-42*k,w:34*k,h:42*k}];
+  let eco;
   const ocupar=el=>{
     if(!el)return;
     const r=el.getBoundingClientRect();
-    if(r.width&&r.height)cajas.push({x:r.left-base.left,y:r.top-base.top,w:r.width,h:r.height});
+    if(!r.width||!r.height)return;
+    const caja={x:r.left-base.left,y:r.top-base.top,w:r.width,h:r.height};
+    cajas.push(caja);
+    if(el.classList.contains('eco-anillo'))eco={x:caja.x+r.width/2,y:caja.y+r.height/2};
   };
   // La estela del eco es un trazo con la caja de la montaña entera.
   // Solo ocupan sitio el oso, la huella y el hilo que los une.
@@ -45,7 +53,7 @@ function reservar(host,ruta) {
   if(document.documentElement.hasAttribute('data-tv')){
     document.querySelectorAll('.tv-tarjeta[data-sitio="1"]:not([hidden])').forEach(ocupar);
   }
-  return tramoReparto(ruta,cajas);
+  return tramoReparto(ruta,cajas,eco);
 }
 
 // Preparar una sola tira recortable por viaje. Cada pieza tiene su propio
@@ -173,7 +181,7 @@ function distancia(u){
   if(u>1-a)return 1-distancia(1-u);
   return (u<a?u*u/(2*a):u-a/2)/(1-a);
 }
-function figura(host,casa,k,programa) {
+function figura(host,casa,{k,eco},programa) {
   // Dos superficies pequeñas. Mover una figura dentro del frente obligaría
   // a Safari a pintar el camino entero con cada pisada.
   const grupo=document.createElement('span');
@@ -192,20 +200,32 @@ function figura(host,casa,k,programa) {
     grupo.append(el);
     return el;
   }
-  const porche=lienzo('porche',-17,-14,34,28);
-  porche.style.transform=`translate(${f(casa.x)}px,${f(casa.y-5*k)}px)`;
-  porche.style.opacity='0';
-  const brillo=porche.getContext('2d');
+  const senal=eco?lienzo('corazon',-6,-6,12,12):lienzo('porche',-17,-14,34,28);
+  senal.style.opacity='0';
+  const brillo=senal.getContext('2d');
   if(!brillo)return null;
-  brillo.setTransform(porche.width/34,0,0,porche.height/28,porche.width/2,porche.height/2);
-  brillo.save();
-  brillo.scale(17,14);
-  halo(brillo,0,0,1);
-  brillo.restore();
-  brillo.fillStyle='#fff8ad';
-  brillo.fill(new Path2D('M0-6L1.3-1.5 6 0 1.3 1.1 0 6-1.2 1.2-6 0-1.2-1.1Z'));
-  brillo.fillStyle='white';
-  brillo.fill(ovalo(0,0,1.7));
+  if(eco){
+    brillo.setTransform(senal.width/12,0,0,senal.height/12,senal.width/2,senal.height/2);
+    const corazon=new Path2D('M0 4.7L-4-0.1C-6-4.2-2.4-6 0-3.2C2.4-6 6-4.2 4-.1Z');
+    brillo.lineWidth=1.2;
+    brillo.strokeStyle='#fff1b8';
+    brillo.stroke(corazon);
+    brillo.fillStyle='#f94b41';
+    brillo.fill(corazon);
+    brillo.fillStyle='#ffd38f';
+    brillo.fill(ovalo(-2.4,-2.2,1));
+  }else{
+    senal.style.transform=`translate(${f(casa.x)}px,${f(casa.y-5*k)}px)`;
+    brillo.setTransform(senal.width/34,0,0,senal.height/28,senal.width/2,senal.height/2);
+    brillo.save();
+    brillo.scale(17,14);
+    halo(brillo,0,0,1);
+    brillo.restore();
+    brillo.fillStyle='#fff8ad';
+    brillo.fill(new Path2D('M0-6L1.3-1.5 6 0 1.3 1.1 0 6-1.2 1.2-6 0-1.2-1.1Z'));
+    brillo.fillStyle='white';
+    brillo.fill(ovalo(0,0,1.7));
+  }
 
   const camina=lienzo('camina',-23,-33,46,40);
   const ctx=camina.getContext('2d');
@@ -220,18 +240,19 @@ function figura(host,casa,k,programa) {
     ctx.rotate(a*Math.PI/180);
     ctx.translate(-x,-y);
   }
-  function dibujar(ruta,camino,fase,t) {
+  function dibujar(ruta,camino,viaje,t) {
+    const {fase}=viaje;
     const ida=fase<1,vuelta=fase>=2;
-    const tramo=ida?'ida':vuelta?'vuelta':'entrega';
+    const tramo=ida?'ida':vuelta?'vuelta':eco?'saludo':'entrega';
     if(grupo.dataset.tramo!==tramo){
       grupo.dataset.tramo=tramo;
-      if(vuelta)porche.style.opacity='0';
+      if(vuelta)senal.style.opacity='0';
     }
     const u=ida?fase:vuelta?3-fase:1;
     const l=camino.de+(camino.hasta-camino.de)*distancia(u);
     const p=ruta.punto(l);
     const dx=ruta.punto(Math.min(camino.hasta,l+2)).x-ruta.punto(Math.max(camino.de,l-2)).x;
-    if(!ida&&!vuelta)mirada=Math.sign(casa.x-p.x)||mirada;
+    if(!ida&&!vuelta)mirada=Math.sign((eco??casa).x-p.x)||mirada;
     else if(Math.abs(dx)>.3)mirada=Math.sign(dx)*(vuelta?-1:1);
     const paso=Math.sin((l-camino.de)*.61/k)*acotar((1-u)*18);
     const enPuerta=acotar(fase-1),saludo=Math.sin(enPuerta*Math.PI);
@@ -252,7 +273,9 @@ function figura(host,casa,k,programa) {
     ctx.save();
     ctx.translate(0,vaiven);
     giro(3*paso,0,-9);
-    const carga=acotar(1-(enPuerta-.26)*6);
+    // Al girar la pantalla, no recuperar un paquete que ya se dejó.
+    if(!eco && tramo==='entrega' && enPuerta>.43)viaje.entregado=true;
+    const carga=viaje.entregado?0:(eco||vuelta)?1:acotar(1-(enPuerta-.26)*6);
     if(carga){
       ctx.globalAlpha=carga;
       partes.cesta();
@@ -276,14 +299,20 @@ function figura(host,casa,k,programa) {
     if(t%4.6<.13){ctx.translate(0,-17);ctx.scale(1,.12);}
     partes.ojos();
     ctx.restore();
-    if(tramo==='entrega')porche.style.opacity=f(luz*(.86+.14*Math.cos(enPuerta*15)));
+    if(tramo==='entrega')senal.style.opacity=f(luz*(.86+.14*Math.cos(enPuerta*15)));
+    if(tramo==='saludo'){
+      // El corazón sale de la manopla y se queda dentro de la caja ya
+      // reservada para el farol y la gorra, aunque mire a la izquierda.
+      senal.style.transform=`translate(${f(p.x+15*k*mirada)}px,${f(p.y-(17+9*enPuerta)*k)}px)`;
+      senal.style.opacity=f(luz);
+    }
   }
   return {dibujar,quitar:()=>grupo.remove()};
 }
 
 // La calle pasa su propio dt, ya recortado al volver de segundo plano.
 // La fase sobrevive a un giro sin guardar coordenadas del dibujo viejo.
-// 0–1 subida, 1–2 entrega, 2–3 regreso. Entre viajes no queda ningún nodo.
+// 0–1 subida, 1–2 entrega o saludo, 2–3 regreso. Entre viajes no queda ningún nodo.
 export function montarReparto(host,ruta,reloj) {
   reloj.viaje??={fase:0,proximo:0};
   const viaje=reloj.viaje;
@@ -302,7 +331,7 @@ export function montarReparto(host,ruta,reloj) {
     if(!camino){
       camino=reservar(host,ruta);
       if(!camino){viaje.proximo=reloj.ahora+40;return;}
-      oso=figura(host,ruta.casa,camino.k,programa);
+      oso=figura(host,ruta.casa,camino,programa);
       // Si WebKit alcanza el límite de lienzos, dejar libre el reloj
       // para el resto de la plaza y volver a probar en el próximo turno.
       if(!oso){camino=null;viaje.proximo=reloj.ahora+55;return;}
@@ -312,8 +341,9 @@ export function montarReparto(host,ruta,reloj) {
     if(viaje.fase>=3){
       guardar();
       viaje.fase=0;
+      viaje.entregado=false;
       viaje.proximo=reloj.ahora+55;
-    }else oso.dibujar(ruta,camino,viaje.fase,reloj.ahora);
+    }else oso.dibujar(ruta,camino,viaje,reloj.ahora);
   }
   return {pasar,guardar};
 }

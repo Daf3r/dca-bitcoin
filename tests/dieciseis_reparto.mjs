@@ -12,6 +12,15 @@ const corto=tramoReparto(recta,[obstaculo]);
 assert.ok(corto.hasta<156 && corto.hasta>125,'deja paso a la etiqueta');
 assert.equal(tramoReparto(recta,[{...obstaculo,x:75}]),null,'sin sitio para acercarse al porche');
 assert.equal(tramoReparto({...recta,final:33},[]),null,'no inventa un camino corto');
+// Si el refugio queda lejos, el otro oso puede recibir un saludo.
+// El encuentro no permite atravesar un rótulo para alcanzarlo.
+const eco={x:119,y:102},barrera={x:104,y:81,w:19,h:41};
+assert.equal(tramoReparto(recta,[barrera]),null);
+const saludo=tramoReparto(recta,[barrera],eco);
+assert.deepEqual(saludo?.eco,eco);
+assert.ok(saludo.hasta+23<barrera.x);
+assert.equal(tramoReparto(recta,[barrera],{x:200,y:33}),null);
+assert.deepEqual(tramoReparto(recta,[],eco),libre,'la entrega tiene prioridad');
 const vuelta={...recta,punto:l=>({x:260-l,y:120}),casa:{x:50,y:120}};
 assert.deepEqual(tramoReparto(vuelta,[]),libre);
 // Un rótulo justo encima de la curva de TV corta la ruta a tamaño normal.
@@ -51,11 +60,12 @@ try{
   for (const [width,height,dia,hora,tele] of [
     [430,873,'2026-03-10',9,false],[320,568,'2026-12-01',14,false],
     [390,844,'2026-12-24',20,true],[1280,720,'2027-01-06',21,true],
+    [768,1024,'2026-12-24',20,true],
   ]){
     const {p,abrir,cerrar}=await pagina(b,s.url,{width,height,escala:2,muestra:true,lector:tele,dia,hora,tema:'oscuro',config:{delDia:dia}});
     const pedidos=[];
     p.on('request',r=>{const u=new URL(r.url());if(u.pathname===carga)pedidos.push(u.search);});
-    if(width===390)await p.clock.setFixedTime(new Date('2026-12-24T20:12:00-06:00'));
+    if(hora===20)await p.clock.setFixedTime(new Date('2026-12-24T20:12:00-06:00'));
     await abrir('/?motor=svg'+(tele?'#tv':''));
     const saldo=()=>p.locator('#s-saldo-v').textContent();
     const antes=await saldo();
@@ -73,7 +83,26 @@ try{
     },'la cesta, la chaqueta de temporada y el farol se ven al salir');
     assert.equal(pedidos.length,1);
     assert.match(pedidos[0],/^\?v=[a-f0-9]+$/);
-    if(width===390){
+    if(width===768){
+      await p.waitForSelector(oso+'[data-tramo="saludo"] .rep-camina',{timeout:27000});
+      await p.waitForFunction(()=>Number(document.querySelector('.rep-corazon')?.style.opacity)>.6);
+      assert.equal(await vecino.getAttribute('data-tramo'),'saludo');
+      assert.equal(await vecino.locator('.rep-porche').count(),0);
+      const libre=await vecino.evaluate(el=>{
+        const r=el.querySelector('.rep-camina').getBoundingClientRect();
+        const c=el.querySelector('.rep-corazon').getBoundingClientRect();
+        const ocupado=[...document.querySelectorAll('.eco-anillo,.eco-txt')];
+        return ocupado.length===2 && c.x>=r.x && c.y>=r.y && c.right<=r.right && c.bottom<=r.bottom &&
+          ocupado.every(e=>{
+            const b=e.getBoundingClientRect();
+            return r.right<=b.left||r.left>=b.right||r.bottom<=b.top||r.top>=b.bottom;
+          });
+      });
+      assert.ok(libre,'el corazón deja ver al otro oso y su fecha');
+      await p.waitForSelector(oso+'[data-tramo="vuelta"] .rep-camina',{timeout:8000});
+      assert.equal((await vecino.locator('.rep-camina').evaluate(atuendo)).cesta,true,'después de saludar conserva la cesta');
+      assert.equal(await saldo(),antes);
+    }else if(width===390){
       // El «hace 1 año» cruza la curva de este libro. Ni su larga estela
       // debe bloquear la marcha ni el repartidor debe tapar al otro oso.
       const eco=p.locator('#m-eco .eco-anillo');
@@ -115,7 +144,7 @@ try{
       await p.waitForSelector(oso,{state:'detached'});
     }
     await cerrar();
-    console.log('365 ·',width,width===390?'eco de un año y apagado':tele?'regalos y farol en TV':hora===9?'ida, entrega y vuelta':'regalos en la curva pequeña');
+    console.log('365 ·',width,width===768?'saludo al eco y regreso con la cesta':width===390?'eco de un año y apagado':tele?'regalos y farol en TV':hora===9?'ida, entrega y vuelta':'regalos en la curva pequeña');
   }
   // El pueblo se mueve incluso cuando la primera etapa sigue pendiente.
   // Debe pasar el momento de la salida sin pedir el módulo del reparto.
