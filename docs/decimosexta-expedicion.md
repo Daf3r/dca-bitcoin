@@ -139,3 +139,15 @@ Hasta 899 px en vertical, la vía cabe en el letrero del último bloque. Ambas v
 El andén se mide antes de buscar el espacio libre. Cuando solo cabe una tarjeta, el último movimiento recibe uno de cada cinco turnos de veinte segundos. Una celebración siempre tiene prioridad. En una pantalla baja se muestra el número de bloques de la última hora bajo la vía. Con más altura también aparecen las fechas de la red.
 
 `tests/dieciseis_anden.mjs` recorre ocho tamaños verticales, de 320 × 568 a 768 × 1024, y gira a 1280 × 720. Comprueba el camino y sus rótulos, el turno del movimiento, diecinueve llegadas simultáneas, una hora sin bloques, la desconexión y el regreso a una sola vía. Verificado en Chromium y WebKit de Linux.
+
+## 365 · Miel sube al refugio
+
+Cuando alcanzas el primer campamento, Miel sigue la curva naranja hasta el porche. Lleva pan de la plaza y, del 1 de diciembre al 6 de enero, un regalo. Al anochecer enciende el farol. Al llegar saluda, el refugio le responde con una luz y vuelve con la cesta vacía. Se ve directamente en Resumen y en la TV. La visita se mantiene separada de las metas del libro.
+
+El recorrido usa la distancia del sendero ya dibujado. Se detiene antes de los rótulos, del montañista y del eco de hace un año. A escala grande puede probar un tamaño un 10 % menor para pasar bajo un rótulo. El tamaño de los textos se conserva. Si desde ahí no se alcanza a ver la entrega junto a la puerta, se omite ese viaje. El trayecto de ida dura entre 8 y 22 segundos según la distancia, la entrega 2,9 segundos y la vuelta un 15 % menos que la ida. Después descansa 55 segundos sin dejar elementos en la escena.
+
+El módulo espera cuatro segundos del reloj de la calle y la activación de los controles. Solo recibe geometría, tiempo y el turno de la plaza. Sin etapa alcanzada, con movimiento reducido o en el paisaje de visita se evita la descarga. Al ocultar la escena se retiran el personaje y la luz. Al volver o girar la pantalla se conserva la fase y se calcula otra vez el espacio libre.
+
+En una muestra de 4,5 segundos en Chromium, a 430 × 873 y densidad 3, el navegador repintó 92 veces la capa de Miel de 38 × 33 px y dos veces el frente de la montaña de 430 × 793 px. A 1440 × 900 fueron 39 repintados de 56 × 49 px y dos del frente de 1440 × 774 px. Estos contadores permiten comprobar qué superficie se vuelve a dibujar. Los FPS del dispositivo se miden aparte.
+
+`tests/dieciseis_reparto.mjs` cubre el camino en ambos sentidos, la entrega, los obstáculos, los regalos, el farol, el cambio de orientación y el reposo. Con 36 578 sats y la plaza activa no se pidió el reparto. En el banco de temporada, con mil compras ficticias, Nochebuena y cohetes se contaron hasta 1084 elementos de escena sobre un límite de 1100. En TV de 1920 × 1080, el rótulo de 100k impedía el saludo. Con el ajuste de tamaño, 223 muestras desde la salida hasta encender la puerta dejaron al menos 2 px libres frente a los rótulos, las tarjetas y los demás osos del camino.

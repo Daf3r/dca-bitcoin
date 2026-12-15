@@ -14,6 +14,13 @@ assert.equal(tramoReparto(recta,[{...obstaculo,x:75}]),null,'sin sitio para acer
 assert.equal(tramoReparto({...recta,final:33},[]),null,'no inventa un camino corto');
 const vuelta={...recta,punto:l=>({x:260-l,y:120}),casa:{x:50,y:120}};
 assert.deepEqual(tramoReparto(vuelta,[]),libre);
+// Un rótulo justo encima de la curva de TV corta la ruta a tamaño normal.
+// Con un 10 % menos de altura caben tanto el farol como la gorra.
+const rotulo={x:139,y:70,w:50,h:17};
+const ajustado=tramoReparto(recta,[rotulo]);
+assert.ok(ajustado && ajustado.hasta>=libre.hasta-2 && ajustado.k===.9,'cabe bajo el rótulo');
+assert.ok(120-33*ajustado.k-2>=rotulo.y+rotulo.h);
+assert.equal(tramoReparto(recta,[{...rotulo,h:21}]),null,'nunca atraviesa una placa más baja');
 
 const s=await servidor('portafolio'),b=await chromium.launch();
 const oso='#montana .m-reparto',carga='/reparto.js';
@@ -84,4 +91,20 @@ try{
     await cerrar();
     console.log('365 ·',width,width===390?'eco de un año y apagado':tele?'regalos y farol en TV':hora===9?'ida, entrega y vuelta':'regalos en la curva pequeña');
   }
+  // El pueblo se mueve incluso cuando la primera etapa sigue pendiente.
+  // Debe pasar el momento de la salida sin pedir el módulo del reparto.
+  const comienzo=await servidor('hoy');
+  try{
+    const {p,abrir,cerrar}=await pagina(b,comienzo.url,{width:390,height:844,dia:'2026-12-02',hora:10});
+    let peticiones=0;
+    p.on('request',r=>{if(new URL(r.url()).pathname===carga)peticiones++;});
+    await abrir();
+    await p.waitForSelector('#montana .v-paseantes[data-actividad]',{state:'attached'});
+    await p.waitForTimeout(5500);
+    assert.match(await p.locator('#m-etiquetas').textContent(),/100k/);
+    assert.equal(peticiones,0,'con 36 578 sats todavía no se alcanza el primer campamento');
+    assert.equal(await p.locator(oso).count(),0);
+    await cerrar();
+    console.log('365 · Plaza activa antes del primer campamento, sin descarga del reparto');
+  }finally{comienzo.parar();}
 }finally{await b.close();s.parar();}

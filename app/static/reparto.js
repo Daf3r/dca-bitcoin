@@ -6,7 +6,7 @@ const f=n=>n.toFixed(2);
 // Parar en la curva más próxima al porche, antes de que la caja completa
 // (gorra, panera, farol y pies) alcance una etiqueta o al guía. Si aparece
 // un obstáculo nunca saltamos al otro lado para completar el trayecto.
-export function tramoReparto({punto,final,casa,k,W,H},estorbos) {
+function medirTramo({punto,final,casa,W,H},estorbos,k) {
   // Incluir todo el halo del farol incluso durante el saludo.
   const lado=23*k+2, alto=33*k+2, bajo=7*k+2, de=Math.ceil(lado+2);
   let hasta=de, cerca=Infinity;
@@ -17,7 +17,16 @@ export function tramoReparto({punto,final,casa,k,W,H},estorbos) {
     const distancia=Math.hypot(x-casa.x,y-casa.y);
     if(distancia<cerca){cerca=distancia;hasta=l;}
   }
-  return hasta-de>=48*k && cerca<=88*k ? {de,hasta} : null;
+  return hasta-de>=48*k && cerca<=88*k ? {de,hasta,k} : null;
+}
+
+// En el televisor la gorra puede rozar el «100k» a la salida de la
+// curva. Probar una talla menos sin encoger las etiquetas ni acercar
+// el farol al texto. En móvil se conserva siempre su tamaño legible.
+export function tramoReparto(ruta,estorbos) {
+  const normal=medirTramo(ruta,estorbos,ruta.k);
+  if(normal || ruta.k<1)return normal;
+  return medirTramo(ruta,estorbos,ruta.k*.9);
 }
 
 function reservar(host,ruta) {
@@ -34,7 +43,7 @@ function reservar(host,ruta) {
   host.querySelectorAll('#m-etiquetas > text, #m-etiquetas > rect, #m-yo .yo-anillo, #m-eco :is(.eco-anillo,.eco-punto,.eco-hilo)').forEach(ocupar);
   ocupar(host.parentElement.querySelector('#m-parada'));
   if(document.documentElement.hasAttribute('data-tv')){
-    for(const id of ['tv-ultimo','tv-red','tv-reloj','tv-sismo'])ocupar(document.getElementById(id));
+    document.querySelectorAll('.tv-tarjeta[data-sitio="1"]:not([hidden])').forEach(ocupar);
   }
   return tramoReparto(ruta,cajas);
 }
@@ -211,9 +220,9 @@ export function montarReparto(host,ruta,reloj) {
     if(!camino){
       camino=reservar(host,ruta);
       if(!camino){viaje.proximo=reloj.ahora+40;return;}
-      oso=figura(host,ruta.casa,ruta.k,programa);
+      oso=figura(host,ruta.casa,camino.k,programa);
     }
-    const ida=acotar((camino.hasta-camino.de)/(22*ruta.k),8,22);
+    const ida=acotar((camino.hasta-camino.de)/(22*camino.k),8,22);
     viaje.fase+=dt/(viaje.fase<1?ida:viaje.fase<2?2.9:ida*.85);
     if(viaje.fase>=3){
       guardar();
