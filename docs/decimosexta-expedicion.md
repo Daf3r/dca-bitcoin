@@ -122,3 +122,12 @@ En una apertura directa de noche, el fundido de la pantalla podía terminar ante
 Con la TV ya encendida, Chromium podía aplazar `animation: none` bajo `content-visibility: hidden` hasta el siguiente fotograma. Un observador vio 20 animaciones activas en el instante del apagado en tres intentos. Al cerrar las del propio paisaje en ese mismo turno quedaron cero en cuatro ciclos seguidos. La prueba cubre tanto la entrada nocturna como la sala ya encendida y comprueba el despertar en ambos casos.
 
 `tests/dieciseis_cifra.mjs` detiene `lib.js` y prueba el primer toque, la voz de lectura, la entrada discreta y el acceso directo a TV. Al reanudar, verifica que sigue seleccionada la unidad, que se reutilizan las funciones y que se consulta una vez cada recurso. Comprobado en Chromium y WebKit de Linux.
+
+## 363 · El correo del refugio
+
+La compra corriente llega en una carta. Al cruzar una etapa el montañista levanta el banderín y, cuando se alcanza un hito grande, alza la medalla. La tarjeta enseña el importe exacto o la etapa con los sats añadidos. Las dos primeras duran 9 segundos y la medalla 12. Otra compra sustituye el aviso y reinicia su plazo. Al salir o al dormirse la sala se cancela el aviso y se retira la cifra.
+
+Los tres dibujos comparten la misma lámina que el tren. Se descarga al entrar en TV. La cifra puede leerse antes de que llegue el dibujo, y sin animación si así se eligió. Si no cabe la tarjeta de tamaño normal se intenta primero el sello pequeño. La versión más estrecha da prioridad al texto. Tras un giro se vuelve a medir el espacio disponible para recuperar la ilustración.
+
+- `tests/dieciseis_correo.mjs` prueba entrega tardía, tres tipos, cifras, giro, salida y reducción de efectos a seis tamaños entre 320 × 568 y 1920 × 1080.
+- La prueba de accesibilidad activa la celebración por la misma función que una nueva compra y espera a que sea visible. Los ocho estados de esta sección pasaron en claro y oscuro.

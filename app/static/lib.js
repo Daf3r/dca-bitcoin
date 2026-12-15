@@ -2249,9 +2249,9 @@ export function tarjetaFiesta(antes, despues, sats) {
   const m = etapaCelebrada(antes, despues);
   if (m) {
     const grande = m >= 1e6 && Math.abs(Math.log10(m) - Math.round(Math.log10(m))) < 1e-9;
-    return { titulo: grande ? 'Nuevo hito' : 'Nueva etapa', texto: m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`, sub: `+${entero(sats)} sats`, grande };
+    return { sello: grande ? 'medalla' : 'bandera', titulo: grande ? 'Nuevo hito' : 'Nueva etapa', texto: m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`, sub: `+${entero(sats)} sats`, grande };
   }
-  return { titulo: 'Compra nueva', texto: `+${entero(sats)} sats`, sub: 'La montaña sube un paso más', grande: false };
+  return { sello: 'carta', titulo: 'Compra nueva', texto: `+${entero(sats)} sats`, sub: 'Un paso más', grande: false };
 }
 
 // ---------------------------------------------------------------------------------------------

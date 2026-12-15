@@ -53,23 +53,35 @@ function pintarSismo() {
 
 /** La fiesta de la tele (idea 5): al anotarse una compra, una tarjeta grande en la escena unos segundos (la montaña sube con su celebración). */
 let fiestaTimer = 0;
+function guardarFiesta() {
+  clearTimeout(fiestaTimer);
+  const caja = $('tv-fiesta');
+  caja.hidden = true;
+  caja.classList.remove('va');
+  delete caja.dataset.sitio;
+  // Al regresar de otra pantalla solo importa el último apunte vigente.
+  for (const id of ['tvf-k', 'tvf-txt', 'tvf-sub']) $(id).textContent = '';
+}
+
 export function fiestaTV(antes, despues, sats) {
   if (cerrarPaseo) return;
   const t = tarjetaFiesta(antes, despues, sats);
   dejarSala();
   ocultarMarco(true); // una compra nueva siempre gana al marco de la historia
   const caja = $('tv-fiesta');
+  caja.dataset.sello = t.sello;
+  $('tvf-dibujo').setAttribute('href', '#tvf-' + t.sello);
   $('tvf-k').textContent = t.titulo;
   $('tvf-txt').textContent = t.texto;
   $('tvf-sub').textContent = t.sub;
   caja.classList.toggle('grande', t.grande);
-  caja.classList.remove('compacta');
+  caja.classList.remove('compacta', 'breve');
   delete caja.dataset.sitio; delete caja.dataset.x; delete caja.dataset.y;
   caja.hidden = false;
   colocarTarjetas(); // ya, antes de que se vea: nunca aparece encima del sendero
   caja.classList.remove('va'); void caja.offsetWidth; caja.classList.add('va');
   clearTimeout(fiestaTimer);
-  fiestaTimer = setTimeout(() => { caja.hidden = true; delete caja.dataset.sitio; programarColocar(); }, t.grande ? 12_000 : 9_000);
+  fiestaTimer = setTimeout(() => { guardarFiesta(); programarColocar(); }, t.grande ? 12_000 : 9_000);
 }
 
 // ------------------------------------------------------------------------- el reloj (campamento 21B, idea 15)
@@ -210,7 +222,17 @@ export function colocarTarjetas() {
   // La fiesta ocupa el sitio del último movimiento mientras dura (dice lo mismo, en grande); al acabar, vuelve la tarjeta con el dato nuevo.
   const fiesta = !$('tv-fiesta').hidden;
   const ultimo = $('tv-ultimo');
-  if (fiesta) { ultimo.dataset.sitio = '0'; delete ultimo.dataset.x; delete ultimo.dataset.y; }
+  if (fiesta) {
+    ultimo.dataset.sitio = '0'; delete ultimo.dataset.x; delete ultimo.dataset.y;
+    // Al girar, volver a probar con el sello completo. En los demás
+    // fotogramas conservar la composición para evitar medir tres veces.
+    const aviso = $('tv-fiesta');
+    const espacio = W + 'x' + H;
+    if (aviso.dataset.espacio !== espacio) {
+      aviso.dataset.espacio = espacio;
+      aviso.classList.remove('compacta', 'breve');
+    }
+  }
   const r = (id) => { const e = $(id); return e && !e.hidden && e.getClientRects().length ? cajaDe(e, base) : null; };
   const saldo = ['t-saldo', 's-saldo-v', 's-valor'].map(r).filter(Boolean);
   const cot = r('cotizacion') ?? { x: W - 24, y: 16, w: 0, h: 0 };
@@ -234,7 +256,17 @@ export function colocarTarjetas() {
   };
   // La fiesta va primero (es lo que importa en ese momento; el reloj y el sismógrafo se apartan) y, si no cabe entera, en su versión compacta.
   for (const id of fiesta ? ['tv-fiesta', 'tv-reloj', 'tv-sismo'] : ['tv-ultimo', 'tv-reloj', 'tv-sismo']) {
-    if (!colocar(id) && id === 'tv-fiesta' && !$(id).classList.contains('compacta')) { $(id).classList.add('compacta'); colocar(id); }
+    if (colocar(id) || id !== 'tv-fiesta') continue;
+    // En un hueco muy estrecho el texto exacto se conserva sin el dibujo.
+    const caja = $(id);
+    if (!caja.classList.contains('compacta')) {
+      caja.classList.add('compacta');
+      if (colocar(id)) continue;
+    }
+    if (!caja.classList.contains('breve')) {
+      caja.classList.add('breve');
+      colocar(id);
+    }
   }
   colocarRed(g, base, duros, puestas, suaves);
   moverTarjetas(puestas, base, duros);
@@ -458,7 +490,7 @@ function dormir(si) {
   dormida = si;
   if (si) {
     // Se apaga: la pantalla se funde a negro y, ya a oscuras, la escena deja de dibujarse (no gasta nada mientras duerme).
-    $('tv-fiesta').hidden = true;
+    guardarFiesta();
     noche.hidden = false;
     void noche.offsetWidth;
     noche.classList.add('vis');
@@ -878,6 +910,7 @@ function vestirEstacion() {
   ilustraciones = import(url.href).then(({ grabados }) => {
     $('tv-grabados').innerHTML = grabados;
     raiz.dataset.tvGrabados = '1';
+    if (!$('tv-fiesta').hidden) programarColocar();
   }).catch(() => { ilustraciones = null; });
 }
 
@@ -902,6 +935,7 @@ export async function entrarTV({ pantallaCompleta = true } = {}) {
   arrancar();
 }
 export function salirTV() {
+  guardarFiesta();
   dejarSala();
   comprasTele = undefined;
   listosCache = [];
