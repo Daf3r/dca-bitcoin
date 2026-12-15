@@ -4,6 +4,35 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {servidor,pagina} from './segunda_base.mjs';
 
+// Distancia en pantalla al trazo que ve el usuario. En escritorio el
+// tablón está a la derecha de la calle. En vertical queda sobre las tejas.
+async function revisarTablon(p){
+  const cartel=p.locator('#m-retrato');
+  assert.ok(await cartel.isVisible(),'conservar el tablón en la loma');
+  const espacio=await cartel.evaluate(el=>{
+    const r=el.getBoundingClientRect(),s=document.querySelector('#m-sendero');
+    const libre=[...document.querySelectorAll('#montana .v-pueblo .v-techo-l')].every(teja=>{
+      const t=teja.getBoundingClientRect();
+      return r.left>=t.right||r.right<=t.left||r.bottom+1<=t.top;
+    });
+    const m=s.getScreenCTM(),total=s.getTotalLength();
+    let distancia=Infinity;
+    for(let i=0;i<=total;i+=2){
+      const punto=s.getPointAtLength(i);
+      const {x,y}=new DOMPoint(punto.x,punto.y).matrixTransform(m);
+      distancia=Math.min(distancia,Math.hypot(Math.max(0,r.left-x,x-r.right),Math.max(0,r.top-y,y-r.bottom)));
+    }
+    const fauna=document.querySelector('#m-fauna').getBoundingClientRect();
+    const agua=document.querySelector('#m-agua').getBoundingClientRect();
+    const aparte=(a,b)=>a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom;
+    const accesos=aparte(r,fauna)&&aparte(r,agua)&&aparte(fauna,agua);
+    return {libre,distancia,accesos,ancho:r.width,alto:r.height};
+  });
+  assert.ok(espacio.libre&&espacio.distancia>=16,'el tablón deja libres las tejas y el sendero');
+  assert.ok(espacio.accesos,'tres zonas de toque independientes junto al lago');
+  assert.ok(espacio.ancho>=68&&espacio.alto>=48,'espacio para tocar el tablón');
+}
+
 const s=await servidor('portafolio'),b=await chromium.launch();
 try{
   for(const [width,height,regalo] of [[1440,900],[1360,768],[1120,880],[320,568],[430,873],[390,844,true]]){
@@ -61,14 +90,19 @@ try{
         });
         assert.ok(despejado,`${width} px · guirnalda por encima del toldo`);
       }
-      // Las puertas de la terraza se ven completas por encima de las
-      // dos lámparas, también al añadir las guirnaldas de diciembre.
-      const margen=await p.locator('#montana .v-pueblo').evaluate(g=>{
-        const base=g.querySelector('.v-teja-atras + .v-puerta')?.getBoundingClientRect().bottom;
-        const remate=g.querySelector('.v-farol-lampara').getBoundingClientRect().top;
-        return remate-base;
+      // Las puertas quedan sobre los faroles y las chimeneas, incluso
+      // cuando se retira el nacimiento. Las sombras parten del mismo suelo.
+      const terraza=await p.locator('#montana .v-pueblo').evaluate(g=>{
+        const puertas=g.querySelector('.v-teja-atras + .v-puerta');
+        const base=puertas.getBoundingClientRect().bottom;
+        const margen=sel=>g.querySelector(sel).getBoundingClientRect().top-base;
+        const b=puertas.getBBox(),origen=parseFloat(getComputedStyle(g).getPropertyValue('--v-suelo-atras'));
+        return {farol:margen('.v-farol-lampara'),chimenea:margen('.v-chimenea'),desfase:Math.abs(origen-b.y-b.height)};
       });
-      assert.ok(margen>0,`${width} px · margen del farol bajo la terraza ${margen}`);
+      assert.ok(terraza.farol>0,`${width} px · margen del farol bajo la terraza ${terraza.farol}`);
+      assert.ok(terraza.chimenea>0,`${width} px · chimenea bajo la terraza ${terraza.chimenea}`);
+      assert.ok(terraza.desfase<.2,`${width} px · sombra al pie de las puertas ${terraza.desfase}`);
+      if(width!==320)await revisarTablon(p);
       if(pc){
         const aire=await p.locator('#montana').evaluate(g=>{
           const copa=g.querySelector('.v-arbol .v-ar-copa').getBoundingClientRect();
@@ -124,5 +158,17 @@ try{
       assert.deepEqual(errores,[]);
       console.log('332 · Pueblo a la vista desde Resumen',width);
     }finally{await cerrar();}
+  }
+  // Sin el portal, el tablón desaparecía del teléfono. En pantalla
+  // ancha y baja hay que compartir la franja con la fauna.
+  for(const [width,height] of [[390,844],[1680,705]]){
+    const {p,abrir,cerrar}=await pagina(b,s.url,{
+      width,height,muestra:true,dia:'2026-03-02',hora:10,tema:'claro',
+    });
+    try{
+      await abrir('/?motor=svg');
+      await p.waitForSelector('#montana .v-chimenea');
+      await revisarTablon(p);
+    }finally{await cerrar()}
   }
 }finally{await b.close();s.parar();}

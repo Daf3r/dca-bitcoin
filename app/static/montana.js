@@ -11,7 +11,7 @@ import { sinMovimiento, conAmbiente, quietudCalle, modoCalle, tallerCalle } from
 import { refugioBandera, volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, nubeDeLluvia, arcoiris, huellaClima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
-import { sitiosPueblo, lugaresPueblo, cajaCasa, altoAtrio, TERRAZA, animalesPlaza, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
+import { sitiosPueblo, lugaresPueblo, sitioTablon, altoAtrio, animalesPlaza, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
 import { OSOS, osos, sitioOsos, piesOsos, dentroDe, osoTu, planosCarpa, CAJA_TU, K_OSO, PUNTAS_ESTIRA, PUNTAS_SOMBRERO, zetas, CAJA_ZETAS, plantado, etapaOsoNieve } from './arte-osos.js';
 import { escalaValle, formaValle, sitiosValle, sitiosLadera, sitiosDeRoca, roquedo, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, alBordeDelPueblo, quebrada, pasoDelAgua, tule, vidaLago, orillaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
 const f1 = (n) => n.toFixed(1);
@@ -1498,7 +1498,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // (Campamento 40, idea 146) Las sombras del pueblo se alargan y se acortan desde su base (el suelo de la calle y el de la terraza):
   // el CSS las tuerce y estira según `data-sombra`, sin redibujarlas.
   host.style.setProperty('--v-suelo', `${f1(pb.yg)}px`);
-  host.style.setProperty('--v-suelo-atras', `${f1(pb.yg - TERRAZA * pb.u)}px`);
+  host.style.setProperty('--v-suelo-atras', `${f1(pb.atras[0]?.y ?? pb.yg)}px`);
   host.style.setProperty('--v-sol', String(solV));
   const aportes = hoyC ? escenaDiciembre(hoyC, horaC)?.aportes?.length ?? 0 : 0;
   s += `<g id="m-v-pie">${conCamino ? caminoReal(valle.camino) : ''}${pueblo(pb, { aportes, animales, tienda: host.id === 'montana' && lugV.umbrales, ventanas: personas, evitar: arbolV ? [arbolV.x - arbolV.ra, arbolV.x + arbolV.ra] : null, vecinos: htmlVecinos(infoV, infoV.turno), obras: C?.obrasDelPueblo ? C.obrasDelPueblo(C.dia()) : null })}${farolHito ? farolDelPueblo(infoV.lug) : ''}${piscuchas(pisV)}${arbolV ? arbolPrimerDia(arbolV) : ''}${primerPlano({ W, H, sitios: sitiosPP, huecos: huecosPP, k: Math.max(1, pb.u0 * 0.62), forma: valle.forma })}</g>`;
@@ -1744,35 +1744,32 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
     const lagoG = host.querySelector('.lago[data-gz]');
     if (lagoG) lagoG.style.setProperty('--gz-x', lagoG.dataset.gz);
     if ((tocable || ambiente) && !pelicula) {
-      const sitio = sitioFauna(W, H, lg, Math.max(pb.xFin, pb.x0 + 48));
+      const bordePlaza = Math.max(pb.xFin, pb.x0 + 48);
+      let sitio = sitioFauna(W, H, lg, bordePlaza);
+      const tablon = host.parentElement?.querySelector('#m-retrato');
+      const colocarTablon = x => sitioTablon(pb, { W, H, bx, by, giro: tramos[0], fin: Math.min(lg.cx - lg.rx, x) });
+      let cartel = tablon && tocable ? colocarTablon(sitio.x) : null;
+      // Si la curva baja hasta la orilla, acercar la fauna al agua.
+      // Solo cambia de sitio cuando ambos accesos caben separados.
+      if (tablon && tocable && !cartel && sitio.alLado && pb.forma === 'esc') {
+        const compacto = sitioFauna(W, H, lg, bordePlaza, true);
+        cartel = colocarTablon(compacto.x);
+        if (cartel) sitio = compacto;
+      }
       dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1);
       visitaFauna(host, sitio);
       // El tablón queda en el llano, fuera de las zonas de toque de la plaza,
       // el lago y la fauna. No se monta dentro de la película ni en la tele.
-      const tablon = host.parentElement?.querySelector('#m-retrato');
       if (tablon && tocable) {
         host.dispatchEvent(new CustomEvent('libro:relieve', {detail:{
           W, H, sy:c.sy, by, techo, ladoV, acostado:valle.forma === 'acostado',
           via:hayVia ? via.via : Math.min(by-15,c.sy+H*.3), trenK:hayVia ? via.k : 0,
         }}));
-        const ancho = Math.round(Math.min(108, Math.max(68, W * .085)));
-        const alto = Math.ceil(ancho * .72);
-        const fin = Math.min(lg.cx - lg.rx, sitio.x) - 6;
-        const x = Math.round(ladoV ? fin - ancho - 16 : fin - ancho);
-        // En vertical el tablón mira al barrio desde la colina. Los
-        // postes quedan sobre la cumbrera más alta, también en tablet.
-        let pie = ladoV ? Math.min(H - 6, pb.yg + 19) : pb.yg - 52;
-        if (!ladoV) for (const q of pb.atras) {
-          const casa = cajaCasa(q.x, q.y, q.s, q.i, pb.u, pb.sol);
-          pie = Math.min(pie, casa.y0 - 2);
+        tablon.hidden = !cartel;
+        if (cartel) {
+          const { x, y, ancho, alto } = cartel;
+          Object.assign(tablon.style,{left:`${x}px`,top:`${y}px`,width:`${ancho}px`,height:`${alto}px`});
         }
-        const y = Math.round(pie - alto);
-        // Solo se sube lo necesario en el espacio ya reservado al
-        // tablón. Su extremo izquierdo sigue lejos del primer tramo.
-        const cabeArriba = ladoV ? y >= (valle.forma === 'esc' ? 0 : by - 16)
-          : Math.round(pb.yg - 52 - alto) >= by + 4 && y >= by - 6;
-        tablon.hidden = x < (ladoV ? Math.max(pb.xFin, bx) + 10 : bx + 18) || !cabeArriba;
-        Object.assign(tablon.style,{left:`${x}px`,top:`${y}px`,width:`${ancho}px`,height:`${alto}px`});
       }
     }
     // Medir juntos el nombre y los asientos. La placa de Tú se reserva

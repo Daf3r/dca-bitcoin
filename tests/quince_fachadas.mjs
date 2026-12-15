@@ -27,6 +27,35 @@ function revisarTejas(escena,casas,sit,caso){
   }
 }
 
+// 352 · Una puerta de la terraza quedaba detrás de la chimenea al
+// desmontar el portal. Medir hasta la boca del humo, no solo la pared.
+let puertasAltas=0;
+function revisarTerraza(sit,casas,{pts,techo},caso){
+  const {u,sol,yg,forma}=sit;
+  const cimas=casas.map(q=>{
+    const c=piezasCasa(q.x,yg,q.s,q.i,u,sol);
+    return c.fogon?c.humo[1]:c.techo[2][1];
+  });
+  const frente=Math.min(...cimas);
+  for(const a of sit.atras){
+    const c=piezasCasa(a.x,a.y,a.s,a.i,u,sol);
+    assert.ok(c.puerta[0][1]+u<=frente,caso+' puerta entera sobre los fogones');
+    const cubierta=c.techo[2][1];
+    assert.ok(cubierta>=techo+(forma==='esc'?30:14)-.01,caso+' deja sitio al saldo');
+    const xs=[...c.techo,...c.techoS].map(p=>p[0]),desde=Math.min(...xs),hasta=Math.max(...xs);
+    for(let j=1;j<pts.length;j++){
+      const [x,y]=pts[j-1],[dx,dy]=[pts[j][0]-x,pts[j][1]-y];
+      const n=Math.ceil(Math.hypot(dx,dy)/4);
+      for(let k=0;k<=n;k++){
+        const px=x+dx*k/n;
+        if(px<desde||px>hasta)continue;
+        assert.ok(cubierta>=y+dy*k/n+7-.01,caso+' tejado bajo el sendero');
+      }
+    }
+    puertasAltas++;
+  }
+}
+
 const encuadres=[
   ['tel',430,776,611,58],['tel',320,606,514,50],['tel',360,670,570,59],['tel',390,764,600,55],
   ['tab',768,826,670,88],['acostado',844,378,283,350],['esc',1360,768,697,412],
@@ -46,6 +75,7 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
       const escena=pueblo(sit,{tienda:lug.umbrales,aportes:8,ventanas:6});
       assert.doesNotMatch(escena,/NaN|undefined|Infinity/);
       revisarTejas(escena,casas,sit,caso);
+      revisarTerraza(sit,casas,opts,caso);
       const tarde=lugaresPueblo(sitiosPueblo({...opts,sol:-sol,navidad}));
       const oficios=l=>l.umbrales.map(q=>q.aula?'aula':q.horno?'horno':'');
       assert.deepEqual(oficios(lug),oficios(tarde),caso+' cada oficio conserva su casa');
@@ -133,6 +163,25 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
     }
   }
 }
+// Incluso si el saldo solo deja 24 unidades hasta la calle, conservar
+// las dos filas, el árbol y los tendederos. Cambia el tamaño, no el solar.
+for(const sol of [-1,1])for(const navidad of [true,false]){
+  const opts={W:430,H:667,forma:'tel',bx:60,by:541,sol,navidad,pts:[],alza:true,patio:true};
+  const {u,yg}=sitiosPueblo(opts);
+  const estrecho={...opts,techo:yg-24*u-14};
+  const sit=sitiosPueblo(estrecho),casas=sit.piezas.filter(q=>q.tipo==='casa');
+  assert.equal(casas.length,6);
+  assert.deepEqual(sit.atras.map(a=>a.i),[5,1,4,3,5]);
+  assert.ok(sit.maqui&&lugaresPueblo(sit).tendales.length>=2);
+  for(const a of sit.atras){
+    const c=piezasCasa(a.x,a.y,a.s,a.i,sit.u,sol);
+    const xs=[...c.frente,...c.lado].map(p=>p[0]);
+    assert.ok(Math.abs(Math.min(...xs)+Math.max(...xs)-a.inicio-a.fin)<.01,'centrada en su solar');
+  }
+  revisarTerraza(sit,casas,estrecho,'franja estrecha');
+}
+assert.ok(puertasAltas>=336);
+console.log('352 ·',puertasAltas,'puertas por encima de las chimeneas');
 assert.ok(portales>=20&&placas>=60&&noches>=144);
 console.log('348 ·',reflejos,'reflejos dentro de la teja');
 console.log('348 ·',portales,'portales y',placas,'distintivos y',noches,'posadas');

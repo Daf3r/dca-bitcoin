@@ -1,6 +1,6 @@
 # Decimoquinta expedición · Una plaza con sitio para todos
 
-24 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
+25 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
 
 ## 1. Sitio para caminar
 
@@ -45,6 +45,7 @@
 | 349 | La gallina y sus pollitos junto al horno. Separar las aves del farol y conservar la visita y la mejenga. |
 | 350 | Devolver a los osos su nitidez al terminar cada lance. Conservar la pesca y un único lienzo. |
 | 351 | Leer el informe y la custodia sin perder las partes pequeñas. Encuadrar el mapa, el Observatorio y el Anuario completos en el portafolio. |
+| 352 | Separar las puertas de la terraza de los tejados y las chimeneas durante todo el año. |
 
 **346 · La torre del río.** Se adelantó a petición del usuario. Las mismas piedras se reconocen en la galería, el taller y la sala. El agua, la cascada y el pescador mantienen su ritmo al elegir otra compra. En los accesos de los extremos aparecen las piedras correspondientes. Las vetas doradas identifican compras extra. La estrella de la galería señala la selección y la del taller indica dónde se alcanzó cada porcentaje. El taller permite tocar también una piedra anterior. Sin importes ni nombres en el dibujo.
 
@@ -101,6 +102,11 @@
   - Con 1 sat de 1.211.769 en una billetera, la ficha decía «0%» y atribuía el 100% al exchange. Ahora se ven «<1%» y «>99%». La voz del anillo y las barras del informe los anuncian como «menos del 1%» y «más del 99%». Sin saldo se omiten los porcentajes. Las cantidades, la conciliación y los CSV mantienen sus valores.
   - Se comprobó el informe con dos billeteras, nombre largo y exchange, con el comparador abierto y cerrado. Chromium y WebKit de Linux cubrieron 320, 390, 768, 810 y 1280 px, con letra grande y movimiento reducido a 320 y 810 px. Se revisaron con axe los diálogos a 320, 810 y 1280 px. `catorce_cierre.mjs` comprueba las dos filas y el sat suelto. `test_lib.mjs` cubre las partes pequeñas y el saldo cero.
   - La primera hoja del Anuario aprovecha hasta 76 rem en pantalla alta. `CAPTURAS=/tmp/portafolio node tests/portafolio.mjs` obtiene las cinco imágenes con datos de prueba. Antes de tomar las tres vistas con diálogo, comprueba que el mapa, el informe y el Anuario caben desde el principio de la hoja hasta el pie. El panel sale a 2880 × 1880 px, el móvil a 1170 × 2532, el mapa a 1290 × 3120, el Observatorio a 2800 × 2520 y el Anuario a 2560 × 2640.
+  - La prueba de una compra, un traslado o un cambio de avisos espera la respuesta del servidor y el cambio en la pantalla. Con una demora de 2,6 s, leer el resultado a los 700 o 1.500 ms daba un falso fallo. Al repetir con y sin demora se recibió un único POST por acción. Los dos bloques completos sumaron 266 comprobaciones.
+- **352.** Al guardar el nacimiento crecía la panadería. En marzo la chimenea se confundía con la puerta del vecino. La terraza ahora deja un peldaño sobre la salida de humo más alta y los cuatro modelos más bajos conservan la altura total con una pared más alta. El arco queda debajo de la cornisa.
+  - Si el sendero desciende sobre una casa, esa casa conserva el centro de su solar y ajusta la escala. Los espacios para el maquilishuat y la ropa siguen libres. La sombra y la bruma se apoyan en la altura de la terraza. No se añaden capas, temporizadores ni trabajo por fotograma.
+  - `node tests/quince_fachadas.mjs` comprueba 336 entradas con las dos orientaciones de luz, diciembre y el resto del año. En una franja de solo 24 unidades se mantienen seis casas en la calle y cinco arriba. `node tests/quince_plaza.mjs` mide en el navegador la separación respecto al farol y la chimenea, el origen de la sombra y las placas sobre las tejas.
+  - A 390 × 844 el tablón desaparecía al subir la terraza. En escritorio llegaba a cortar la primera recta del sendero. Ahora la posición se calcula desde el inicio de la curva y deja 16 px libres. En un escritorio muy bajo el tablón y la fauna pueden compartir la orilla con zonas de toque de al menos 68 × 49 y 60 × 48 px. Se comprueban las distancias sobre el trazo de la app y la separación de los botones de las estampas, la fauna y el lago.
 
 ## 347 · Del saldo a la plaza
 
