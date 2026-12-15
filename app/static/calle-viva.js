@@ -150,7 +150,8 @@ export function coreografia(calle,programa) {
   ]});
   // La tiendita ocupa el vano de una fachada, sin agrandar las casas
   // ni tapar la escuela cuando está abierta.
-  const local=programa.puesto==='aula'?calle.umbrales?.find(c=>c.aula):calle.umbrales?.at(-1);
+  const local=programa.puesto==='aula'?calle.umbrales?.find(c=>c.aula):
+    programa.puesto==='pan'?calle.umbrales?.find(c=>c.horno):calle.umbrales?.findLast(c=>!c.aula);
   const puesto=programa.puesto?(local??calle.umbrales?.at(-1))?.puerta:null;
   return {actores,calle,programa,puesto,portal,destino,fijos,estacion};
 }

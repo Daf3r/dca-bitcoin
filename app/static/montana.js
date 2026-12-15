@@ -11,7 +11,7 @@ import { sinMovimiento, conAmbiente } from './movimiento.js';
 import { refugioBandera, volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, nubeDeLluvia, arcoiris, huellaClima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
-import { sitiosPueblo, lugaresPueblo, altoAtrio, TERRAZA, ANCHO_PERRO, COLA_PERRO, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
+import { sitiosPueblo, lugaresPueblo, cajaCasa, altoAtrio, TERRAZA, ANCHO_PERRO, COLA_PERRO, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
 import { OSOS, osos, sitioOsos, piesOsos, dentroDe, osoTu, planosCarpa, CAJA_TU, K_OSO, PUNTAS_ESTIRA, PUNTAS_SOMBRERO, zetas, CAJA_ZETAS, plantado, etapaOsoNieve } from './arte-osos.js';
 import { escalaValle, formaValle, sitiosValle, sitiosLadera, sitiosDeRoca, roquedo, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, quebrada, pasoDelAgua, tule, vidaLago, orillaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
 const f1 = (n) => n.toFixed(1);
@@ -1504,7 +1504,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // teleférico siguen a su escala de siempre (`pb.u0`).
   yield;
   const pb = sitiosPueblo({ W, H, forma: valle.forma, by, bx, pts, lago: lg, techo, sol: solV, alza: veloFino, escala: escalaPueblo,
-    patio });
+    patio, navidad: Boolean(Cc?.navidad?.(hoyC)) });
   if (pb.plaza) { const pzx = (pb.plaza.xr ?? pb.plaza.x) + 12 * pb.u; valle.camino = { ...valle.camino, ini: [pzx, pb.yg + 1.5 * pb.u], ctrl: [(pzx + bx) / 2, Math.max(by, pb.yg - 4 * pb.u)], ancho: [5 * pb.u, 3 * pb.u] }; }
   // (Pulido del paisaje bajo) En escritorio y acostado la calle del pueblo ya lleva a la salida: el camino real pasaba por debajo de ella
   // y su cerca asomaba entre las casas. Ahí no se pone (sus cajas siguen apartando los árboles de honor y el papel picado).
@@ -1789,8 +1789,19 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
         const alto = Math.ceil(ancho * .72);
         const fin = Math.min(lg.cx - lg.rx, sitio.x) - 6;
         const x = Math.round(ladoV ? fin - ancho - 16 : fin - ancho);
-        const y = Math.round(ladoV ? Math.min(H - alto - 6, pb.yg + 19 - alto) : pb.yg - 52 - alto);
-        tablon.hidden = x < (ladoV ? Math.max(pb.xFin, bx) + 10 : bx + 18) || y < (valle.forma === 'esc' ? 0 : by + (ladoV ? -16 : 4));
+        // En vertical el tablón mira al barrio desde la colina. Los
+        // postes quedan sobre la cumbrera más alta, también en tablet.
+        let pie = ladoV ? Math.min(H - 6, pb.yg + 19) : pb.yg - 52;
+        if (!ladoV) for (const q of pb.atras) {
+          const casa = cajaCasa(q.x, q.y, q.s, q.i, pb.u, pb.sol);
+          pie = Math.min(pie, casa.y0 - 2);
+        }
+        const y = Math.round(pie - alto);
+        // Solo se sube lo necesario en el espacio ya reservado al
+        // tablón. Su extremo izquierdo sigue lejos del primer tramo.
+        const cabeArriba = ladoV ? y >= (valle.forma === 'esc' ? 0 : by - 16)
+          : Math.round(pb.yg - 52 - alto) >= by + 4 && y >= by - 6;
+        tablon.hidden = x < (ladoV ? Math.max(pb.xFin, bx) + 10 : bx + 18) || !cabeArriba;
         Object.assign(tablon.style,{left:`${x}px`,top:`${y}px`,width:`${ancho}px`,height:`${alto}px`});
       }
     }

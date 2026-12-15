@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import {reparto,cajaVecino} from '../app/static/arte-vecinos.js';
+import {coreografia,programaCalle} from '../app/static/calle-viva.js';
+import {lugaresPueblo,piezasCasa,pueblo,sitiosPueblo} from '../app/static/arte-pueblo.js';
+
+const encuadres=[
+  ['tel',430,776,611,58],['tel',320,606,514,50],['tel',360,670,570,59],['tel',390,764,600,55],
+  ['tab',768,826,670,88],['acostado',844,378,283,350],['esc',1360,768,697,412],
+  ['esc',1920,940,810,560],['esc',2560,1290,1000,610],
+];
+let portales=0,placas=0;
+for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
+  const pts=forma==='tel'?[[55,by],[232,by-81],[120,by-191],[242,by-304]]:[];
+  for(const lago of forma==='tel'?[{cx:.82*W,rx:.16*W},null]:[null]){
+    const opts={W,H,forma,by,bx,pts,lago,techo:156,sol,alza:true,patio:true};
+    const base=sitiosPueblo(opts);
+    for(const navidad of [true,false]){
+      const sit=sitiosPueblo({...opts,navidad}),lug=lugaresPueblo(sit);
+      const caso=[W,sol,lago?'lago':'llano',navidad?'Navidad':'verano'].join(' ');
+      const casas=sit.piezas.filter(q=>q.tipo==='casa');
+      assert.equal(casas.length,base.piezas.filter(q=>q.tipo==='casa').length,caso+' conserva las viviendas');
+      const escena=pueblo(sit,{tienda:lug.umbrales,aportes:8,ventanas:6});
+      assert.doesNotMatch(escena,/NaN|undefined|Infinity/);
+      const tarde=lugaresPueblo(sitiosPueblo({...opts,sol:-sol,navidad}));
+      const oficios=l=>l.umbrales.map(q=>q.aula?'aula':q.horno?'horno':'');
+      assert.deepEqual(oficios(lug),oficios(tarde),caso+' cada oficio conserva su casa');
+      const horno=lug.umbrales.find(q=>q.horno),aula=lug.umbrales.find(q=>q.aula);
+      if(horno&&lug.fuente&&lug.pino){
+        const calle={W,H,yg:sit.yg,u:lug.kiosko[2],fondo:sit.fondoCalle,centro:(lug.pino.x0+lug.pino.x1)/2,
+          puertas:lug.umbrales.map(q=>q.puerta[0]),umbrales:lug.umbrales,fuente:lug.fuente,kiosko:lug.kiosko,limites:lug.borde};
+        for(const [h,local] of [[8,horno],[12,lug.umbrales.findLast(q=>!q.aula)],[14,aula]]){
+          const obra=coreografia(calle,programaCalle('2026-12-14',h));
+          assert.equal(obra.puesto,local.puerta,caso+' abre en su fachada a las '+h);
+        }
+      }
+      for(const v of reparto(lug,'manana',{dia:navidad?'2026-12-14':'2027-02-08',hora:9})){
+        if(!v.t.startsWith('tendedero'))continue;
+        const c=cajaVecino(v);
+        for(const {puerta:[x,y,k]} of lug.umbrales){
+          assert.ok(c.y1<=y-6.8*k||c.x0>=x+4.7*k||c.x1<=x-4.7*k,caso+' tendedero fuera de los puestos');
+        }
+      }
+      let borde=-Infinity;
+      if(navidad&&lug.pino){
+        const [x,,k]=lug.nacimiento;
+        borde=x+12.1*k;
+        assert.ok(x-12.1*k>lug.pino.x1,caso+' sitio para los regalos');
+        assert.ok(borde<(lago?lago.cx-.95*lago.rx:W),caso+' portal dentro de la plaza');
+        portales++;
+      }
+      for(const [i,q] of casas.entries()){
+        const c=piezasCasa(q.x,sit.yg,q.s,q.i,sit.u,sol);
+        const xs=[...c.techo,...c.techoS].map(([x])=>x);
+        assert.ok(Math.min(...xs)>borde,caso+' el nacimiento no invade el alero de la casa '+i);
+        borde=Math.max(...xs);
+        const umbral=lug.umbrales[i];
+        if(!umbral.aula&&!umbral.horno)continue;
+        const [x,y,k]=umbral.distintivo;
+        const [a,b,f,d]=c.techo;
+        const t=(y-a[1])/(d[1]-a[1]);
+        const dt=2.23*k/(a[1]-d[1]);
+        assert.ok(t>dt&&t+dt<1,caso+' placa entre alero y cumbrera');
+        for(const r of [t-dt,t+dt]){
+          const xs=[a[0]+(d[0]-a[0])*r,b[0]+(f[0]-b[0])*r];
+          assert.ok(x-3.4*k>Math.min(...xs)&&x+3.4*k<Math.max(...xs),caso+' placa en su tejado');
+        }
+        if(c.fogon)assert.ok(Math.abs(c.humo[0]-x)>4.46*k,caso+' chimenea libre');
+        placas++;
+      }
+    }
+  }
+}
+assert.ok(portales>=20&&placas>=60);
+console.log('348 ·',portales,'portales y',placas,'distintivos sobre su propio tejado');

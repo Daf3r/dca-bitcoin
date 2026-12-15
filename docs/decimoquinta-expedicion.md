@@ -1,6 +1,6 @@
 # Decimoquinta expedición · Una plaza con sitio para todos
 
-20 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
+21 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
 
 ## 1. Sitio para caminar
 
@@ -41,6 +41,7 @@
 | 345 | Anotar y Movimientos. Revisar el recorrido desde la entrada hasta el comprobante y la edición. |
 | 346 | Historia. La torre del río, desde la primera piedra hasta las compras agrupadas. Verificar controles, álbum y taller. |
 | 347 | Recorrer la app con datos de prueba, revisar los cambios y registrar resultados y límites. |
+| 348 | Remodelar las dos filas de casas, integrar los letreros y separar el nacimiento, las puertas y los puestos. |
 
 **346 · La torre del río.** Se adelantó a petición del usuario. Las mismas piedras se reconocen en la galería, el taller y la sala. El agua, la cascada y el pescador mantienen su ritmo al elegir otra compra. En los accesos de los extremos aparecen las piedras correspondientes. Las vetas doradas identifican compras extra. La estrella de la galería señala la selección y la del taller indica dónde se alcanzó cada porcentaje. El taller permite tocar también una piedra anterior. Sin importes ni nombres en el dibujo.
 
@@ -74,3 +75,6 @@
 - **344.** El teleférico recorre hasta 30 días de calendario. Antes, con trece huecos, tomar treinta cierres llevaba el inicio 43 días atrás. Ahora se señalan las interrupciones, se puede consultar una fecha sin dato y se leen los sats de diferencia frente a hoy. La cabina saluda en el atardecer del lago. Una cotización de reserva conserva su fecha y las curvas Precio y Valor acaban en los cierres disponibles, sin pulso de directo. La vista Valor requiere dos puntos distintos desde la primera compra.
   - Se comprobaron los huecos y el retorno a hoy con teclado y tacto, la versión ampliada y el precio guardado en Chromium y WebKit de Linux. La suite de cálculo suma 2.203 comprobaciones. En WebKit con letra máxima, el saludo causaba un aviso al cambiar la altura de su propia cabecera. El ajuste se hace ahora al cuadro siguiente.
   - Durante la entrada del diálogo de cuenta, Chromium devolvió 47,999996 px para un botón de 48 px. La prueba comprueba la caja de 48 px de inmediato y la zona visible al terminar la animación. Se conservan el tamaño mínimo y el movimiento.
+- **348.** El alero de la primera casa y el nacimiento se cruzaban en el teléfono. El barrio reserva el espacio de las dos figuras y las varas que llegan con el sexto aporte. El cartel de retratos usa la altura de los tejados del fondo para que sus postes queden libres. Las placas de pan y escuela caben entre alero, cumbrera y chimenea. Los puestos abren bajo la placa del oficio. El colegio y la panadería conservan su lugar al cambiar la luz.
+  - Las puertas de arco, los tiestos y la escalera del jardín comparten trazos. La ceiba, el maquilishuat y el árbol de fuego conservan sus tonos de temporada. Las casas del fondo se apoyan en la loma y el árbol del final da sombra detrás de la última fachada. La ropa tendida busca primero un hueco entre las casas de arriba.
+  - `quince_fachadas.mjs` comprueba los límites de 26 nacimientos y 92 placas, las puertas y la ropa. En el navegador, `quince_plaza.mjs` proyecta las cuatro esquinas de cada placa sobre el relleno real del tejado y compara el nacimiento con la primera casa. `quince_turnos.mjs` suma 988 recorridos navideños a los 1.458 originales. Encontró dos oseznos que coincidían en la posada junto al lago. Ahora también ellos reservan sitio en la fila.

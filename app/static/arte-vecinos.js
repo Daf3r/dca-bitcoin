@@ -922,7 +922,7 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
   // (Campamento 43, idea 152) Los mangos (marzo y abril): un osezno los baja con su vara bajo el árbol de la plaza (su canasto, al lado)
   // (la de la tienda, con su canasto de siempre en el atrio). Las mañanas sin escuela (`tp-mangos`) y el sábado de plaza (`temporada.mangos`).
   const mangos = () => { en('banca', 0, 'oseznoVara', { s: OSEZNO, r: 0, dx: -3 }); };
-  if (t === 'alba') { if (!lunes) quien('panadero', 'calle', 0, { horno: true }); perro('calle', 0, -8.5); } // (140, 231) antes del alba, el panadero carga su canasto con el horno encendido
+  if (t === 'alba') { if (!lunes) quien('panadero', lug.horno ? 'horno' : 'calle', 0, { horno: true }); perro('calle', 0, -8.5); } // (140, 231) antes del alba, el panadero carga su canasto con el horno encendido
   else if (t === 'amanece') {
     // La abuela se estira en su corredor; el sacristán, con sus llaves, abre la iglesia a las 5:30 (234; el domingo barre el atrio
     // antes de misa); el panadero sale en su bicicleta (a las 5:30 ya va por la calle); la de la tienda barre su acera; a las 6:45 la
@@ -1255,13 +1255,13 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
     paseo(1, ['maestra', 'tienda', 'tortillera', 'sacristan']);
     if (animo === 'plaza') paseo(3, ['panadero', 'pescador', 'milpero', 'tienda'].filter((id) => id !== 'milpero' || milpero), -1);
   }
-  // Nadie se monta sobre otro: en el orden del reparto, quien cae encima de alguien ya puesto no sale (como mucho se rozan).
-  // Los oseznos de la plaza van en corro, escalonados (unos un paso más adelante): entre ellos sí se rozan. (Pulido) Tampoco se para
+  // Todos reservan su silueta, incluidos los oseznos. El de la fila
+  // busca un hueco si su sitio ya lo ocupa el del portal. Tampoco se para
   // nadie sobre el perro, las gallinas o la cruz (`lug.ocupado`): un adulto da unos pasos a un lado (3 o 6 unidades) o no sale.
   const puestos = [...(lug.ocupado ?? [])], m = 0.35;
   const dentro = (q) => { if (!lug.borde) return true; const cj = cajaVecino(q); return cj.x0 >= lug.borde[0] && cj.x1 <= lug.borde[1]; };
   let figuras = 0;
-  const choca = (c, roce) => puestos.some((q) => !(c.osezno && q.osezno) && c.x0 < q.x1 - roce && c.x1 > q.x0 + roce && c.y0 < q.y1 - roce && c.y1 > q.y0 + roce);
+  const choca = (c, roce) => puestos.some((q) => c.x0 < q.x1 - roce && c.x1 > q.x0 + roce && c.y0 < q.y1 - roce && c.y1 > q.y0 + roce);
   const fuera = [];
   const levantado = []; // (53C) las cajas de lo que levanta la historia
   const encima = (b) => levantado.some((q) => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0);
@@ -1295,13 +1295,13 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
     // (40) Quien se aparta unos pasos no se sale de la calle (`lug.borde`: en escritorio acaba junto al sendero); la fila del fin de
     // semana (142) prueba primero su lado y, si no cabe, el otro, detrás de los que esperan (también los oseznos).
     // (52, 236) El osezno del recado también da unos pasos a un lado si su sitio está ocupado.
-    const pruebas = (adulto || v.recado ? [0, 3, -3, 6, -6] : [0]).map((dx) => ({ q: { ...v, x: v.x + dx * v.k }, borde: dx !== 0 || v.fila || v.viajero })); // (55) el viajero, en las puntas de la calle: nunca fuera de ella
+    const pruebas = (adulto || v.recado || v.fila ? [0, 3, -3, 6, -6] : [0]).map((dx) => ({ q: { ...v, x: v.x + dx * v.k }, borde: dx !== 0 || v.fila || v.viajero })); // (55) el viajero, en las puntas de la calle: nunca fuera de ella
     if (v.fila) pruebas.push({ q: { ...v, x: v.x + v.otro * v.k, f: -1 }, borde: true });
     // (52) Un vecino con oficio puede traer otros sitios donde estar si el suyo está ocupado (`alt`: [[sitio, i, dx]…]).
     for (const [s2, i2, dx2 = 0] of v.alt ?? []) { const q = lug[s2]?.[i2]; if (q) pruebas.push({ q: { ...v, x: q[0] + dx2 * q[2], y: q[1], k: q[2] }, borde: true }); }
-    const w = pruebas.find(({ q, borde }) => !choca({ ...cajaVecino(q), osezno: !adulto }, roce) && (!borde || dentro(q)))?.q;
+    const w = pruebas.find(({ q, borde }) => !choca(cajaVecino(q), roce) && (!borde || dentro(q)))?.q;
     if (!w) continue;
-    puestos.push({ ...cajaVecino(w), osezno: !adulto });
+    puestos.push(cajaVecino(w));
     fuera.push(w);
     figuras++;
   }
@@ -1345,10 +1345,14 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
     const tipo = sem === 1 ? 'tendedero' : 'tendederoJueves';
     const sitios = [...(lug.corredor ?? []).slice(2), ...[...(lug.calle ?? [])].reverse(), ...(lug.corredor ?? []).slice(0, 2)];
     // Primero el largo, sin moverlo; si no cabe en ningún sitio, el corto, con unos pasos a un lado si hace falta.
-    const prueba = [...sitios.map((q) => [q, tipo, 0]), ...sitios.flatMap((q) => [0, -3, 3, -6, 6].map((dx) => [q, `${tipo}Corto`, dx]))];
+    const patio = (lug.tendales ?? []).map(q => [q, q[3] ? tipo : tipo+'Corto', 0]);
+    const prueba = [...patio, ...sitios.map((q) => [q, tipo, 0]), ...sitios.flatMap((q) => [0, -3, 3, -6, 6].map((dx) => [q, `${tipo}Corto`, dx]))];
     for (const [q, tt, dx] of prueba) {
       const v = { t: tt, x: q[0] + dx * q[2], y: q[1] - 0.4 * q[2], k: q[2] }, cj = cajaVecino(v);
-      if (!choca(cj, m * v.k)) { fuera.push(v); puestos.push(cj); break; }
+      // La ropa se tiende entre las casas o en un hueco de la calle.
+      // El mostrador y el umbral quedan libres aunque abra el puesto.
+      if (lug.umbrales?.some(({puerta:[x,y,k]})=>cj.y1>y-6.8*k&&cj.x0<x+4.7*k&&cj.x1>x-4.7*k)) continue;
+      if (!choca(cj, m * v.k) && !encima(cj) && dentro(v)) { fuera.push(v); puestos.push(cj); break; }
     }
   }
   // (52, 237) Las cosas de cada quien: la casa de cada vecino se reconoce por lo suyo, fuera (nunca en las ventanas), y está cuando su

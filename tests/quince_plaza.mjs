@@ -35,6 +35,21 @@ try{
         for(const id of ['pan','aula']){
           assert.equal(await p.locator(`#montana .v-portada[href$="#portada-${id}"]`).count(),1,'conservar '+id);
         }
+        await p.waitForFunction(()=>[...document.querySelectorAll('#montana .v-portada')].every(u=>u.getBBox().width>0));
+        const fachada=await p.locator('#montana .v-pueblo').evaluate(g=>{
+          const caja=sel=>g.querySelector(sel).getBoundingClientRect();
+          const tejado=[...g.querySelectorAll('.v-techo-l')].at(-1);
+          const portal=Math.max(...['.v-belen-horcon','.v-belen-figuras','.v-belen-techo'].map(s=>caja(s).right));
+          const dentro=[...g.querySelectorAll('.v-portada')].every(v=>{
+            const b=v.getBBox(),m=tejado.getScreenCTM().inverse().multiply(v.getScreenCTM());
+            return [b.x,b.x+b.width].every(x=>[b.y,b.y+b.height].every(y=>
+              tejado.isPointInFill(new DOMPoint(x,y).matrixTransform(m))));
+          });
+          // El relleno de tejas también colorea macetas de la iglesia.
+          // La cubierta personalizable delimita solo la primera casa.
+          return {dentro,libre:portal<Math.min(caja('.v-hogar-cubierta').left,caja('.v-hogar').left)};
+        });
+        assert.deepEqual(fachada,{dentro:true,libre:true},width+' px · placas sobre las tejas y nacimiento a su lado');
         const orden=await escena.evaluate(el=>getComputedStyle(el).zIndex);
         assert.ok(Number(orden)>0,'los zapatos se ven delante del fundido del paisaje');
       }

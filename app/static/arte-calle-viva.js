@@ -636,7 +636,8 @@ export function aguaDeLaPila(ctx,[x,y,k],t,{noche,mojado,barca},barquito=true) {
 function prepararTienda({puesto,programa},host) {
   const local=host.querySelector('.v-pueblo > .v-tiendita');
   if(!puesto||!local)return {vapor(){},quitar(){}};
-  const [x,y,k]=puesto,t=programa.puesto;
+  // El puesto cabe bajo el alero incluso en las casas bajas.
+  const [x,y,escala]=puesto,t=programa.puesto,k=.75*escala;
   local.setAttribute('transform',`translate(${x} ${y}) scale(${k})`);
   local.setAttribute('href',tiendas+'#tienda-'+t);
   const vapor=['pan','cafe','comal','tamales'].includes(t);
@@ -647,7 +648,7 @@ function prepararTienda({puesto,programa},host) {
     g.lineWidth=.39;g.lineCap='round';
     for(let i=0;i<3;i++){
       const q=(reloj*.52+i*.36)%1;
-      const px=i*1.49-1.45+Math.cos(q*5)*.62,py=-8.7-3.1*q;
+      const px=i*1.04-1+Math.cos(q*5)*.51+4.5*q,py=-7.7-2.25*q;
       g.globalAlpha=.88*Math.sin(pi*q);
       g.beginPath();g.moveTo(px,py);
       g.bezierCurveTo(px+.7,py-.36,px-.71,py-1.08,px+.4,py-1.68);

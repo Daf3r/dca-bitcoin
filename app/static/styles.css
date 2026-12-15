@@ -5112,7 +5112,12 @@ html:is([data-fiesta="agostinas"], [data-fiesta="patrias"]) .v-fiesta { display:
 .v-animal { fill: color-mix(in oklab, #b07a45 var(--v-luz), var(--monte-sombra)); }
 .v-gallina { fill: color-mix(in oklab, #b8643a var(--v-luz), var(--monte-sombra)); }
 /* (Pulido del pueblo) El muro de piedra de la terraza de la fila de atrás. */
-.v-terraza { fill: color-mix(in oklab, #9a8f7c var(--v-luz), var(--monte-sombra)); }
+.v-terraza { fill:color-mix(in oklab,var(--copa) 74%,var(--monte)); }
+.v-pueblo :where(.v-fuego,.v-maqui,.v-ceiba) {
+  --copa:color-mix(in oklab,color-mix(in oklab,#167755 calc(65% + var(--v-verde,1)*35%),#85843d) var(--v-luz),var(--pino0));
+}
+.v-pueblo .v-teja-atras { fill:color-mix(in oklab,#145844 var(--v-luz),var(--monte-sombra)); }
+.v-pueblo .v-teja { stroke-linejoin:round; }
 /* El pino de Navidad de la plaza: guirnalda dorada, esferas y su lazo. */
 .v-pn-guirnalda { fill: none; stroke: #e8c25a; stroke-linecap: round; stroke-opacity: 0.9; }
 .v-pe-0 { fill:#fb4745; } .v-pe-1 { fill:#ffcc58; }
@@ -12882,6 +12887,11 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-paseantes { d
    lámparas. Las fachadas siguen las pinturas reales de cada hogar. */
 .v-pueblo .v-ig-vitrales { fill:color-mix(in oklab, #169fad calc(var(--v-luz) + 22%), #174166); }
 .v-pueblo .v-calado { fill:color-mix(in oklab,#ffedc2 calc(var(--v-luz) + 24%), var(--monte)); }
+.v-pueblo .v-calado-atras { fill:color-mix(in oklab,#ffe4a6 var(--v-luz),var(--monte)); }
+.v-pueblo .v-ventana-atras { fill:color-mix(in oklab,#275558 var(--v-luz),var(--monte-sombra)); }
+html:is([data-cielo=noche],[data-cielo=atardecer]) .v-pueblo .v-ventana-atras {
+  fill:color-mix(in oklab,#ffb455 64%,var(--monte-sombra));
+}
 .montana .v-pueblo { --v-cal:#ffedd1; --v-teja:#d45735; --v-teja-s:#86302c; }
 html:is([data-cielo=amanecer],[data-cielo=atardecer]) .v-pueblo {
   --v-luz:70%; --v-som:56%; --v-teja:#c94b32; --v-blanco:83%;
