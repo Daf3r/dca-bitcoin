@@ -8141,7 +8141,7 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
   animation-play-state: var(--bajo-dialogo, running) !important;
 }
 @media screen {
-  #d-anuario[open] { display: flex; flex-direction: column; height: min(93dvh, 68rem); overflow: hidden; }
+  #d-anuario[open] { display: flex; flex-direction: column; height: min(93dvh, 76rem); overflow: hidden; }
   #an-papel { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scroll-padding-top: 5.5rem; }
 }
 .an-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 24px; border-bottom: 1px solid var(--s3); }
@@ -10174,12 +10174,17 @@ html[data-cohetes] .agua-cohetes { display: inline; }
 #ob-hoja dl > div { display: flex; padding: 9px 0; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; border-bottom: 1px solid var(--s3); }
 #ob-hoja dt { font-size: .9rem; color: var(--txt2); }
 #ob-hoja dd { margin: 0 0 0 auto; font-weight: 660; font-variant-numeric: tabular-nums; }
-#ob-reparto > div { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 5px 10px; margin-block: 16px; font-size: .91rem; }
-#ob-reparto span { overflow-wrap: anywhere; }
-#ob-reparto progress { width: 100%; height: 10px; background: var(--s2); color: var(--naranja-txt); border: 0; border-radius: 10px; overflow: hidden; accent-color: var(--naranja-txt); }
-#ob-reparto progress::-webkit-progress-bar { background: var(--s2); }
+#ob-reparto > div {
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px;
+  padding: 12px; margin-block: 8px; border-radius: 14px; background: var(--s2);
+  font-size: .91rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+#ob-reparto strong { margin-inline-start: auto; }
+.ob-cuota { width: 100%; display: flex; align-items: center; gap: 10px; font-size: .84rem; color: var(--naranja-txt); }
+#ob-reparto progress { flex: 1; min-width: 0; height: 9px; background: var(--s3); color: var(--naranja-txt); border: 0; border-radius: 10px; overflow: hidden; accent-color: var(--naranja-txt); }
+#ob-reparto progress::-webkit-progress-bar { background: var(--s3); }
 #ob-reparto progress::-webkit-progress-value { background: var(--naranja-txt); border-radius: 10px; }
-#ob-descargar { width: 100%; font-size: .89rem; }
+#ob-descargar { width: 100%; margin-top: 6px; padding: 8px 12px; font-size: .89rem; }
 #ob-actividad { max-width: 31rem; margin-inline: auto; }
 #ob-control { display: flex; justify-content: space-between; align-items: center; }
 #ob-control button { flex: none; width: 44px; background: var(--s2); display: grid; place-items: center; }
@@ -10224,7 +10229,9 @@ html[data-cohetes] .agua-cohetes { display: inline; }
 #ob-hoja #ob-origen h3 { font-size: 1.06rem; }
 #ob-hoja #ob-aviso { color: var(--txt); }
 @media (min-width: 810px) {
-  #ob-informe, #ob-dca { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 24px; }
+  #ob-balance, #ob-dca { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 24px; }
+  /* La curva acompaña los movimientos sin tapar el cambio de valor al bajar. */
+  .ob-grafica { align-self: stretch; }
   #ob-tendencia { position: sticky; top: 0; }
   #ob-hoja #ob-balance h3:first-child, #ob-hoja #ob-dca h3:first-child { margin-top: 0; }
   #ob-rangos, #ob-fechas { max-width: 38rem; margin-inline: auto; }
@@ -11153,7 +11160,7 @@ html[data-sala] #tvm-lienzo :is(.sl-fiesta,.sl-lago) { width:100%; height:auto; 
 @keyframes form-espera { to { transform:rotate(1turn); } }
 
 /* Dos periodos sobre la misma lectura. La longitud comparte escala por fila. */
-#ob-comparar { grid-column:1/-1; container-type:inline-size; background:var(--s2); border-radius:16px; padding:0 16px; margin-bottom:14px; }
+#ob-comparar { container-type:inline-size; background:var(--s2); border-radius:16px; padding:0 16px; margin-bottom:14px; }
 #ob-comparar summary { cursor:pointer; padding:14px 0; font-weight:650; color:var(--naranja-txt); }
 #ob-comparar[open] { padding-bottom:16px; }
 .ob-intervalo { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; font-size:.91rem; }

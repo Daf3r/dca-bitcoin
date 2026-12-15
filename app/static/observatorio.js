@@ -2,13 +2,13 @@ import { $, S, R } from './estado.js';
 import { agenda, cierre, limitesMes } from './cuentas.js';
 import { mesAbierto, pintarCambio } from './balance-mes.js';
 import { escenaDiciembre } from './diciembre.js';
-import { efemeride, entero, usd, haceCuanto, haceRato, textoComision, sumarDias, sumarMeses, hoyISO, fechaCorta, fechaLarga, fechaHablada } from './lib.js';
+import { efemeride, entero, parteCustodia, usd, haceCuanto, haceRato, textoComision, sumarDias, sumarMeses, hoyISO, fechaCorta, fechaLarga, fechaHablada } from './lib.js';
 import { informePeriodo, simularDca, csvInforme, csvComparacion } from './analisis.js';
 import { portadaObservatorio, curvaObservatorio } from './arte-observatorio.js';
 
 const d = $('d-observatorio'), hoja = $('ob-hoja'), inicio = $('ob-inicio'), fin = $('ob-fin');
 const cursor = $('ob-cursor'), lienzo = $('ob-curva'), plan = $('ob-plan');
-const sats = (n) => `${entero(n)} sats`;
+const sats = (n) => n === 1 ? '1 sat' : `${entero(n)} sats`;
 const monto = (v) => v == null ? 'Sin precio' : usd(v);
 const opciones = (id, marca, valor) => {
   for (const b of $(id).children) b.setAttribute('aria-pressed', String(b.dataset[marca] === valor));
@@ -168,7 +168,11 @@ function informe() {
     barra.max = r.saldo;
     barra.value = w.sats;
     barra.setAttribute('aria-label',w.nombre);
-    fila.append(el('span',w.nombre),el('strong',sats(w.sats)),barra);
+    barra.setAttribute('aria-valuetext',parteCustodia(w.sats,r.saldo,true));
+    const cuota = el('span',null,'ob-cuota'), porcentaje = el('b',parteCustodia(w.sats,r.saldo));
+    porcentaje.setAttribute('aria-hidden','true');
+    cuota.append(barra,porcentaje);
+    fila.append(el('span',w.nombre),el('strong',sats(w.sats)),cuota);
     reparto.append(fila);
   }
   if (lectura.completo && r.diferencias.length) {

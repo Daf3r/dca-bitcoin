@@ -2011,26 +2011,37 @@
           <button class="secundario" id="ob-csv-pares" type="button">Descargar comparación (.csv)</button>
         </div>
       </details>
-      <div id="ob-tendencia">
-        <div id="ob-series" role="group" aria-label="Serie del informe">
-          <button type="button" data-curva="saldo">Sats</button>
-          <button type="button" data-curva="valor">Valor y costo</button>
-          <button type="button" data-curva="promedio">Precio medio</button>
-        </div>
-        <div id="ob-dato"></div>
-        <div id="ob-curva" aria-hidden="true"></div>
-        <input id="ob-cursor" type="range" aria-label="Consultar día del periodo" min="0" step="1">
-        <div id="ob-eje" aria-hidden="true"></div>
-      </div>
       <div id="ob-balance">
-        <h3>Movimientos del periodo</h3>
-        <dl id="ob-totales"></dl>
-        <p id="ob-aclaracion"></p>
-        <h3>Cambio de valor</h3>
-        <div id="ob-cuentas" class="bm-cuentas"></div>
-        <h3>Custodia al cierre</h3>
-        <div id="ob-reparto"></div>
-        <button class="secundario" id="ob-descargar" type="button">Descargar informe diario (.csv)</button>
+        <div class="ob-grafica">
+          <div id="ob-tendencia">
+            <div id="ob-series" role="group" aria-label="Serie del informe">
+              <button type="button" data-curva="saldo">Sats</button>
+              <button type="button" data-curva="valor">Valor y costo</button>
+              <button type="button" data-curva="promedio">Precio medio</button>
+            </div>
+            <div id="ob-dato"></div>
+            <div id="ob-curva" aria-hidden="true"></div>
+            <input id="ob-cursor" type="range" aria-label="Consultar día del periodo" min="0" step="1">
+            <div id="ob-eje" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div>
+          <h3>Movimientos del periodo</h3>
+          <dl id="ob-totales"></dl>
+          <p id="ob-aclaracion"></p>
+        </div>
+        <div>
+          <h3>Cambio de valor</h3>
+          <div id="ob-cuentas" class="bm-cuentas"></div>
+        </div>
+        <div>
+          <h3>Custodia al cierre</h3>
+          <div id="ob-reparto"></div>
+          <button class="secundario" id="ob-descargar" type="button">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+            Descargar informe diario (.csv)
+          </button>
+        </div>
       </div>
     </div>
     <section id="ob-actividad" aria-label="Actividad por día" hidden>

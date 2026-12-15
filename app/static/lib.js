@@ -1018,6 +1018,20 @@ export function ordenTraslados(a, b) {
   const g = (/** @type {Traslado & { venta?: boolean }} */ t) => (t.id < 0 ? (t.venta ? 2 : 0) : 1);
   return g(a) - g(b) || Math.abs(a.id) - Math.abs(b.id);
 }
+/**
+ * Una parte pequeña sigue ahí aunque el porcentaje se redondee a cero.
+ * @param {number} sats @param {number} saldo @param {boolean} [voz]
+ */
+export function parteCustodia(sats, saldo, voz = false) {
+  if (saldo <= 0) return '';
+  if (sats <= 0) return '0%';
+  if (sats >= saldo) return '100%';
+  const porcentaje = sats * 100 / saldo;
+  if (porcentaje < 1) return voz ? 'menos del 1%' : '<1%';
+  if (porcentaje > 99) return voz ? 'más del 99%' : '>99%';
+  return `${Math.round(porcentaje)}%`;
+}
+
 /** El nombre de una wallet: la principal es «Mi wallet»; una que ya no está en la lista, «otra wallet». */
 export const nombreWallet = (wallets, id) => ((id ?? 0) === 0 ? 'Mi wallet' : ((wallets ?? []).find((w) => w.id === id)?.nombre ?? 'otra wallet'));
 /**
