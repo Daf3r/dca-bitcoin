@@ -234,8 +234,11 @@ export function sitiosPueblo({ W, H, forma, by, bx, pts = [], lago = null, techo
   }
   // Los niños de la plaza (de octubre a noviembre sostienen el hilo de las piscuchas).
   // (Campamento 35) Entre la esquina del perro y las gallinas (a 0.78 del ancho de la plaza): nadie encima de ellos.
-  const paso = (nucleoU * 0.78 - 6.6) / 5;
-  const ninos = plaza ? [0, 1, 2, 3, 4, 5].map((j) => [plaza.xr + (4 + j * paso) * u * plaza.s, yg + (2.6 + (j % 2) * 1.2) * u]) : [];
+  // Cada osezno ocupa 2,8 unidades con la mano alzada. En el teléfono
+  // se aprovecha el lado del kiosco sin acercar el último a las gallinas.
+  const ultimo = (nucleoU * .78 - 2.6) * (plaza?.s ?? 1);
+  const paso = Math.min(ultimo / 5, Math.max(3.16, (ultimo - 4) / 5));
+  const ninos = plaza ? [0, 1, 2, 3, 4, 5].map((j) => [plaza.xr + (ultimo - (5-j) * paso) * u, yg + (2.6 + (j % 2) * 1.2) * u]) : [];
   // Los vecinos (osos, campamento 35) y los animales: en la calle, delante de las casas y en la plaza (`lugaresPueblo`).
   const fondoCalle = Math.min(15.6*u, (H-yg)*.91);
   return { u, u0: u / k, yg, fondoCalle, x0, xFin, xMaxArbol: xMax - 6 * u, piezas, atras, plaza, iglesia, maqui, sol, forma, ninos, xTope: esc ? xMax : Infinity, caja: [x0 - 4, Math.min(yg - ALTO_IGLESIA * u, yAtras - 12 * u), xFin + 4, yg + 4 * u] };

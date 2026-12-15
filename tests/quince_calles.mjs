@@ -1,6 +1,7 @@
 // Las trayectorias se prueban con las proporciones que usa el paisaje.
 // Un fotograma de muestra no descubre los cruces fugaces al volver a casa.
 import assert from 'node:assert/strict';
+import {reparto,cajaVecino} from '../app/static/arte-vecinos.js';
 import {sitiosPueblo,lugaresPueblo} from '../app/static/arte-pueblo.js';
 import {programaCalle,coreografia,instante} from '../app/static/calle-viva.js';
 
@@ -19,6 +20,18 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1])for(const patio
   if(!l.kiosko||!l.pino)continue;
   plazas++;
   const u=l.kiosko[2];
+  // El partido se lee con las mochilas, las manos y la pelota enteras.
+  for(const hilos of [0,3,6]){
+    const ronda=reparto(l,'tarde',{hilos});
+    const chicos=ronda.filter(v=>v.t.startsWith('osezno')).map(cajaVecino);
+    const pelota=cajaVecino(ronda.find(v=>v.t==='pelota'));
+    assert.equal(chicos.length,5,'todos los niños juegan en la plaza');
+    for(let j=0;j<chicos.length;j++){
+      const q=chicos[j];
+      if(j)assert.ok(q.x0>=chicos[j-1].x1+.12*u,`${W} px · espacio entre compañeros ${j}`);
+      if(pelota.x1>q.x0&&pelota.x0<q.x1)assert.ok(pelota.y0>q.y1,'pelota delante del grupo');
+    }
+  }
   const calle={W,H,yg:s.yg,u,centro:(l.pino.x0+l.pino.x1)/2,iglesia:l.atrio[3]?.[0],kiosko:l.kiosko,
     puertas:l.umbrales.map(c=>c.puerta[0]),umbrales:l.umbrales,fuente:l.fuente,escuela:l.escuela?.lado,
     portal:l.nacimiento,limites:l.borde};
@@ -48,4 +61,4 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1])for(const patio
   }
 }
 assert.ok(plazas>=18&&pares>100000);
-console.log(`328 · ${plazas} plazas, ${pares} pares de caras en 62 segundos por turno`);
+console.log(`328–329 · ${plazas} plazas, ${pares} pares de caras en 62 segundos por turno`);

@@ -45,3 +45,4 @@
 ## Bitácora de pruebas
 
 - **328.** En 320 px el libro y el regalo coincidían al segundo 5,3. El tercer vecino cruza mientras se relevan los otros dos. En la posada, la distancia que queda hasta la puerta determina el orden de llegada. `node tests/quince_calles.mjs` recorre los 62 segundos de cada turno en pasos de una décima, con margen propio para el abrazo. También comprueba que todos aparezcan.
+- **329.** Los seis lugares del corro aprovechan también el extremo del kiosco. Se deja sitio para las manitas alzadas y para la pelota delante de los zapatos. Al comprobar la lona y los demás objetos se cuenta la altura y el avance del bote.
