@@ -11,45 +11,18 @@ import { resumenTiempo } from './tiempo.js';
 import { fiestaDePlaza } from './almanaque.js';
 import { fiestasConfirmadas } from './dias-del-valle.js';
 
-const temas = {
-  pared: ['Fachada', { mango: 'Mango', jade: 'Jade', coral: 'Coral', lago: 'Lago' }],
-  teja: ['Tejado', { barro: 'Barro', cafe: 'Café', pino: 'Pino' }],
-  jardin: ['Patio', { flores: 'Flores', huerto: 'Huerto' }],
-  amigo: ['Mascota', { gato: 'Gato', perro: 'Perro' }],
-};
+import { temas, mostrar, guardada, guardarCasa, validar } from './casa.js';
+
 const paradas = [
   ['La plaza de la ceiba', 'Los osos te saludan junto a la fuente.'],
   ['Café recién hecho', 'Ya está caliente el comal de la pupusería. El oso de la mochila va por fruta a la tienda y hace una parada para tomar café.'],
   ['Libros bajo el molino', 'A la salida de la escuela, el pequeño abre la biblioteca del patio. Las aspas del molino dan vueltas mientras lee.'],
   ['La casa del correo', 'Pinta la primera casa de la calle.'],
 ];
-const CLAVE = 'libro.pueblo.casa';
 const ventana = $('d-pueblo'), paisaje = $('pu-paisaje'), casa = $('pu-casa');
 const lugares = [...$('pu-menu').querySelectorAll('button')];
 const html = document.documentElement;
 let indice, opciones, crece, familia;
-function validar(obj) {
-  const o = {};
-  for (const [k, [, lista]] of Object.entries(temas)) {
-    const v = obj?.[k];
-    o[k] = typeof v === 'string' && Object.hasOwn(lista, v) ? v : Object.keys(lista)[0];
-  }
-  return o;
-}
-
-function mostrar(o, destino) {
-  destino.dataset.pared = o.pared;
-  destino.dataset.teja = o.teja;
-}
-let guardada;
-try {
-  const previo = JSON.parse(localStorage.getItem(CLAVE));
-  if (previo && typeof previo === 'object') {
-    guardada = validar(previo);
-    mostrar(guardada, $('montana'));
-  }
-} catch { /* el paseo también funciona sin almacenamiento */ }
-
 let escenaActual, oficioActual, lucesElegidas;
 // El modo automático comparte el reloj del pueblo. Una elección manual
 // dura hasta el siguiente turno de luz o hasta salir de la sesión.
@@ -269,7 +242,6 @@ export function abrirPueblo() {
   reloj.observe(html, { attributeFilter: ['data-media-hora', 'data-cielo', 'data-suelo', 'data-lluvia', 'data-tarde', 'data-flor', 'data-luces', 'data-turno', 'data-navidad'] });
 }
 
-$('m-pueblo').addEventListener('click', abrirPueblo);
 $('pu-lente').addEventListener('click',e=>{
   detenerGuia();
   abrirLente(e.currentTarget,{zona:'plaza'});
@@ -306,15 +278,8 @@ casa.addEventListener('change', () => {
   ilustrar();
 });
 function guardar(o) {
-  guardada = o;
-  const escena = $('montana');
-  if (o) mostrar(o, escena);
-  else { delete escena.dataset.pared; delete escena.dataset.teja; }
-  try {
-    if (o) localStorage.setItem(CLAVE, JSON.stringify(o));
-    else localStorage.removeItem(CLAVE);
-    $('pu-nota').textContent = o ? 'Casa guardada en este dispositivo.' : 'El pueblo recuperó sus colores originales.';
-  } catch { $('pu-nota').textContent = 'El cambio solo se conservará durante esta visita.'; }
+  $('pu-nota').textContent = !guardarCasa(o) ? 'El cambio solo se conservará durante esta visita.' :
+    o ? 'Casa guardada en este dispositivo.' : 'El pueblo recuperó sus colores originales.';
 }
 casa.addEventListener('submit', (e) => { e.preventDefault(); guardar(opciones); });
 $('pu-restablecer').addEventListener('click', () => {

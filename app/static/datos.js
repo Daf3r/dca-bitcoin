@@ -9,7 +9,7 @@ import { actualizarPrecioHoja } from './hoja.js';
 import { revisarVisita } from './visita-local.js';
 import { pintarBalance } from './balance-mes.js';
 import { pintarCaida, pintarUbicacion } from './reportes.js';
-import { completarInforme } from './observatorio.js';
+import { completarInforme } from './puertas.js';
 import { actualizarRuta } from './ruta.js';
 import { enTV, fiestaTV, pintarTV, teleEnSilencio } from './tv.js';
 import { actualizarFirmas, ponerAnimo, ponerViento } from './montana.js';

@@ -22,7 +22,7 @@ import { $, R, S, ajustarRol, api, vozLibro } from './estado.js';
 import { portadaCuenta, trazoCuenta } from './arte-cuenta.js';
 import { accionAcceso, prepararAccesos, sincronizarAccesos } from './accesos-cuenta.js';
 import { abrirRuta } from './ruta.js';
-import { abrirPueblo } from './paseo.js';
+import { abrirPueblo } from './puertas.js';
 import { conTransicion, sinMovimiento } from './movimiento.js';
 import { novedadesMostradas } from './novedades.js';
 import { atajosActivos, fijarAtajos } from './atajos.js';

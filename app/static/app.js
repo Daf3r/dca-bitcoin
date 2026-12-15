@@ -5,7 +5,7 @@ import { hoyISO } from './lib.js';
 import { ilustrarAvisos } from './avisar.js';
 import { osito } from './arte-osos-poses.js';
 import './cuaderno.js';
-import './observatorio.js';
+import { prepararVisitas } from './puertas.js';
 import './privacidad.js';
 import { actualizarPlan } from './plan.js';
 import { pintarMontana, pintarPrecio } from './pintar.js';
@@ -117,6 +117,7 @@ $('esc-datos').addEventListener('click', e => {
   });
 });
 $('esc-datos').inert = false;
+requestAnimationFrame(() => setTimeout(prepararVisitas, 0));
 cargarYo();
 consultarPrecio();
 // (Campamento 60) El nodo, cuando la escena ya está quieta: tras el primer pintado, la subida de «Tú» (2.6 s desde que se abre) y un

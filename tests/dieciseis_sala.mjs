@@ -55,6 +55,9 @@ try {
           const cometas=[...document.querySelectorAll('#montana .v-pis-a')].map(e=>e.getBoundingClientRect());
           resultado.push({
             dy,fecha:q('#tvred-f').textContent,
+            cajas:[estacion,ultimo,sol].map(r=>[r.x,r.y,r.width,r.height].map(Math.round)),
+            salida:[q('#tv-red').dataset.x,q('#tv-red').dataset.y],
+            etiquetas:q('#m-etiquetas')?.children.length,
             visible:q('#tv-red').dataset.sitio==='1',
             arriba:estacion.top>ultimo.bottom, libre:estacion.right<sol.left||estacion.top>sol.bottom,
             entero:estacion.left>=0&&estacion.right<=innerWidth&&estacion.bottom<=innerHeight,

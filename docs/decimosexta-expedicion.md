@@ -64,3 +64,26 @@ La hora azul empieza con el pan en el mostrador. Se baja la persiana y se encien
 
 - `tests/dieciseis_album.mjs` comprueba las cuatro fechas que delimitan Navidad, la entrada en reposo y el tamaño de la manta.
 - `tests/test_lib.mjs` prueba las cuatro épocas de cada cronista. Se revisaron las postales, los retratos y las preferencias en Historia, la vista del lector y el paseo de TV.
+
+## 361 · El primer toque
+
+«Anotar» y «Movimientos» se habilitan aunque aún falten el paseo por el pueblo, el interior de los refugios y el Observatorio. La fachada elegida se aplica con la primera montaña. El almanaque tiene su propio acceso desde Historia y la portada del Observatorio se puede dibujar en Gráficos sin abrir el informe.
+
+- La preparación de los interiores queda para después del primer fotograma interactivo. Se omite en la tele, con la cubierta puesta, en segundo plano o si el navegador pide ahorrar datos. El botón siempre puede pedir su interior.
+- La preparación y el botón comparten la misma petición versionada. Una espera larga se identifica en pantalla. Otro toque, una tecla o salir de la página descartan la apertura tardía. Una descarga fallida conserva el resto del libro disponible.
+- `tests/dieciseis_toque.mjs` retiene los tres módulos. Comprueba la fachada, la privacidad, la navegación, el formulario, el foco de regreso al campamento y la apertura del informe. También simula el ahorro de datos con el paseo desconectado.
+
+### Comparación con las postales de la sala
+
+En Chromium de Linux se alternaron doce aperturas por conexión con el mismo libro ficticio de 52 movimientos, caché vacía, 412 × 823 y escala 1,75. Cada celda indica la mediana en milisegundos de seis aperturas. En la red limitada se aplicaron 65 ms de latencia y 260 kB/s de bajada.
+
+| Red | Versión | Saldo | Escalador | Plaza | Navegación | Tarjetas |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Limitada | `c802ae9` | 1182 | 4178 | 4357 | 5378 | 5564 |
+| Limitada | 361 | 1192 | 4119 | 4312 | 5158 | 5335 |
+| Local | `c802ae9` | 612 | 1545 | 1761 | 1347 | 1604 |
+| Local | 361 | 607 | 1590 | 1883 | 1454 | 1696 |
+
+En otras doce aperturas limitadas se tocó la pantalla al habilitarse los controles. La mediana hasta ver la hoja de compra pasó de 5664 a 5588 ms y hasta Movimientos de 5756 a 5625 ms, con tres intentos por destino y versión. Son tiempos desde el comienzo de la navegación, incluido el envío del gesto por Playwright.
+
+La mejora se concentró en la conexión limitada. En local hubo dispersión y la mediana hasta la navegación aumentó 107 ms. Queda pendiente comparar la primera entrada y una reapertura en Safari instalado. Se descartó dar la misma prioridad de descarga a todos los módulos porque el primer dibujo de los vecinos pasó de unos 4,3 s a 5,6 s.

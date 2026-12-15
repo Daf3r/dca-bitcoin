@@ -277,7 +277,7 @@ $('rf-restablecer').onclick = () => {
   ventana();
 };
 
-document.addEventListener('libro:refugio', ({ detail:{m,fecha} }) => {
+export function abrirRefugio({m,fecha}) {
   const tipo = refugioDeHito(m);
   entrada = { tipo, fecha };
   instante.value = String(refugios[tipo].hora * 4);
@@ -289,7 +289,7 @@ document.addEventListener('libro:refugio', ({ detail:{m,fecha} }) => {
   mirar(false);
   casa.showModal();
   casa.scrollTop = 0;
-});
+}
 $('rf-llegada').onclick = () => mirar(true);
 $('rf-hoy').onclick = () => mirar(false);
 $('rf-cerrar').onclick = () => casa.close();

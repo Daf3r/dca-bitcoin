@@ -7,7 +7,7 @@ import { $, S, api, vozLibro } from './estado.js';
 import { HALVING_CADA, ZONA, ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, hitosDeRed, latidoUltimaHora, lineaHoyRed, marcasDeBloques, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
 import { nivelEfectos } from './movimiento.js';
 import { fiestasConfirmadas } from './dias-del-valle.js';
-import { abrirPueblo } from './paseo.js';
+import { abrirPueblo } from './puertas.js';
 import { explicacionRed, ilustracionDia } from './arte-almanaque.js';
 import { caminoDeBloques, farolitos, luzDelArco, toqueBloque } from './arte-fiesta.js';
 import { dibujarLunaDelValle, ponerFarolHito, sitiosFiesta } from './montana.js';
