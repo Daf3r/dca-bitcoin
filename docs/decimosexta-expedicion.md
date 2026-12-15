@@ -140,7 +140,11 @@ Los tres dibujos comparten la misma lámina que el tren. Se descarga al entrar e
 - `tests/dieciseis_correo.mjs` prueba entrega tardía, tres tipos, cifras, giro, salida y reducción de efectos a seis tamaños entre 320 × 568 y 1920 × 1080.
 - La prueba de accesibilidad activa la celebración por la misma función que una nueva compra y espera a que sea visible. Los ocho estados de esta sección pasaron en claro y oscuro.
 
-## 364 · El tren en vertical
+## 364 · Una vía para cada pantalla
+
+En horizontal el tren cruza el viaducto cuando hay sitio entre el pueblo y el lago. Durante las fiestas, el trazado y el texto del recorrido dejan libres los banderines. El rótulo del oso de hace un año también puede cambiar de lado para respetarlos. Si el puente no cabe, el tren y el total de la última hora pasan al cartel de la estación. En el teléfono apaisado se aprovecha el espacio entre la marca y el precio.
+
+En Nochebuena, con un libro ficticio en Chromium, se observaron 22 tamaños entre 568 × 320 y 2560 × 1440. Once mostraron el puente a 8 px o más de la guirnalda y once la vía compacta. La prueba automática alterna seis tamaños, comprueba las figuras que se ven en pantalla y verifica que solo se muestre una vía.
 
 Hasta 899 px en vertical, la vía cabe en el letrero del último bloque. Ambas vistas usan las mismas horas, las mismas marcas y la misma locomotora. Si llegan más de quince bloques en una hora se conserva el total y se limita el número de vehículos. Si el nodo deja de dar datos vigentes se retiran ambos recorridos.
 

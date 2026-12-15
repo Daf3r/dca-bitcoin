@@ -6691,6 +6691,16 @@ html[data-tv][data-toque] .montana svg.v-capa-amb { animation-play-state: paused
 /* 357 · La altura se lee encima del pueblo. El tamaño del letrero no
    cambia al alternar el ajuste, el millón y el halving. */
 .tv-red, .tvb-via, .tvb-cuenta, #tvred-breve { display: none; }
+.tvb-via:not([hidden]) { display: block; grid-column: 1 / -1; width: 100%; height: auto; }
+.tvb-via .tc-regla { fill: #3b8688; stroke-width: 1px; }
+.tvb-via .tc-marcas { stroke-width: 1px; }
+@media (min-width: 900px), (orientation: landscape) {
+  .tvb-via:not([hidden]) { grid-row: 2; width: calc(100% - 4.4rem); max-height: 1.5rem; }
+  .tvb-via:not([hidden]) + .tvb-cuenta {
+    display: block; grid-area: 2 / 1 / 3 / -1; justify-self: end;
+    color: var(--tv-papel); font: 550 .77rem/1.1 var(--sans);
+  }
+}
 html[data-tv] .tv-red:not([hidden]) {
   display: grid; grid-template-columns: 31% 1fr; column-gap: 0.64rem; align-items: center;
   padding: 0.5rem var(--tv-pad) 0.45rem; width: min(var(--tv-ancho), calc(100vw - 36px));
@@ -6765,9 +6775,8 @@ html[data-tv]:not([data-tv-grabados]) :is(.tv-pie, .tv-red:not([hidden])) { grid
   .tvb-f:empty { display: none; }
   html[data-tv] .saldo-d > .sd-v { flex: none; }
   html[data-tv] .saldo-d { font-size: clamp(15px, 4.5vw, 19px); }
-  .tvb-via:not([hidden]) { display: block; grid-column: 1 / -1; width: 100%; height: auto; }
-  .tvb-via .tc-regla { fill: #3b8688; stroke-width: 1px; }
-  .tvb-via .tc-marcas { stroke-width: 1px; }
+}
+@media (max-width: 899px) and (orientation: portrait), (max-width: 839px) and (max-height: 539px) and (orientation: landscape) {
   html[data-tv] .tv-reloj { padding: .35rem; }
   .tvr-t b { font-size: .85rem; }
   .tvr-t small { font-size: .55rem; }
@@ -6804,11 +6813,30 @@ html[data-tv]:not([data-tv-grabados]) :is(.tv-pie, .tv-red:not([hidden])) { grid
     display: block; grid-column: 3; color: var(--tv-papel); font: 550 11px/1.1 var(--sans);
   }
 }
+@media (min-width: 900px) and (max-width: 1099px) and (min-height: 540px) and (max-height: 700px) {
+  /* Medir la tinta y dejar el resto de la fila libre para el andén. */
+  html[data-tv] :is(.saldo-v, .saldo-d) { width: fit-content; }
+  html[data-tv] .tv-red:not([hidden]) { width: 24vw; padding-inline: 9px; }
+  .tvb-k { font-size: 12px; }
+  .tvb-t, .tvb-f { font-size: 14px; }
+}
 @media (max-height: 539px) and (orientation: landscape) {
   html[data-tv] .tv-red:not([hidden]) { width: 200px; padding: 6px 9px; column-gap: 8px; }
   .tvb-k { font-size: 11px; line-height: 1.1; }
   .tvb-t, .tvb-f { font-size: 12px; line-height: 1.16; }
   .tvb-v { font-size: 24px; }
+  .tvb-via:not([hidden]) { width: calc(100% - 58px); height: 20px; }
+  .tvb-via:not([hidden]) + .tvb-cuenta { font-size: 12px; }
+}
+@media (max-width: 839px) and (max-height: 539px) and (orientation: landscape) {
+  html[data-tv] .tv-red:not([hidden]) {
+    width: clamp(160px, 26vw, 198px); padding: 4px 6px; column-gap: 4px; border-radius: 13px;
+  }
+  .tvb-k { font-size: 10px; letter-spacing: .05em; }
+  .tvb-v { font-size: 21px; }
+  .tvb-via:not([hidden]) { height: 18px; }
+  #tvred-t { display: none; }
+  #tvred-breve { display: inline; }
 }
 @media (max-height: 539px), (max-width: 899px) and (orientation: portrait) and (max-height: 775px) {
   .tvb-f:not(:empty) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

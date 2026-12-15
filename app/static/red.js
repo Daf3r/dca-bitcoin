@@ -692,16 +692,16 @@ export const puntosTV = () => (redEnTV() ? puntosUltimaHora(S.red.hora, ahoraRed
  * un bloque, la locomotora encabeza la nueva serie. La marca de cada bloque conserva su hora.
  */
 let alturaCamino = 0;
-export function caminoTV(host, sitio, vertical = false) {
+export function caminoTV(host, sitio, compacta = false) {
   const viejo = host.querySelector(':scope > svg.tv-camino');
   const via = $('tvred-via');
   const activa = redEnTV() && Array.isArray(S.red?.hora) && !$('tv-red')?.hidden;
-  const pts = activa && (sitio || vertical) ? puntosTV() : [];
+  const pts = activa && (sitio || compacta) ? puntosTV() : [];
   const firma = pts.map(p => p.x.toFixed(3)).join(' ');
   // Dos escalas del mismo recorrido. Montar la miniatura antes de medir
   // el andén y cambiarla solo si se movieron las llegadas o cambió la hora.
-  via.toggleAttribute('hidden', !vertical || !activa);
-  if (vertical && activa) {
+  via.toggleAttribute('hidden', !compacta || !activa);
+  if (compacta && activa) {
     if (via.dataset.via !== firma) {
       via.innerHTML = caminoDeBloques(12,168,18,12,pts,false).svg;
       via.setAttribute('aria-label', textoUltimaHora(pts.length));
