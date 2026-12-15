@@ -27,6 +27,14 @@ Se alternaron la base `e1a418f` y esta versión en Chromium de Linux, con 52 mov
 
 En la red limitada se ve el escalador 1,29 s antes y la plaza 1,62 s antes. El saldo y las tarjetas se mantienen a menos de 10 ms de sus medianas anteriores en ambos perfiles. La navegación se habilitó 321 ms más tarde con la red limitada y 142 ms más tarde en local. La diferencia de la plaza en local fue de 17 ms. Conviene comprobar en un dispositivo real el tiempo hasta el primer toque en «Anotar» y «Movimientos» tras actualizar la app. Estas medidas corresponden a la apertura y son independientes de los fps al deslizar.
 
+### La silueta del cielo
+
+La cumbre y el cielo usan los mismos cruces de la montaña con cada fila. Los osos se sientan con precisión de un píxel y los astros consultan su cuadrícula de tres píxeles. Al separar dos puntos, si un solo eje ya supera el margen, se evita calcular la distancia. Se conserva el orden de búsqueda. Ordenar las casillas por cercanía añadió trabajo sin una ventaja consistente.
+
+En 16 geometrías de 320 a 2560 px se reprodujeron tres cielos por geometría (Orión, el Alacrán y cielo sin figura). Los 48 dibujos coincidieron con los anteriores. El control de la silueta compara 2750 puntos de ambas cuadrículas con la regla original, incluidos vértices y bordes horizontales.
+
+Se alternaron 18 aperturas por versión en Chromium de Linux con seis tamaños entre 320 y 1920 px, distintas fechas y sin reutilizar la caché. La mediana de la búsqueda de posiciones pasó de 70,3 a 66,3 ms. La del primer dibujo de la plaza fue de 1793 y 1823 ms respectivamente. La variación entre aperturas fue grande, así que esta prueba no demuestra una mejora del tiempo total.
+
 ## 357 · La estación del valle
 
 En pantalla grande el último bloque llega a un andén. El jefe de estación enciende el farol al recibir una altura mayor. Los diez pilotos cuentan minutos transcurridos hasta el décimo. La cifra de tiempo sigue avanzando después. El ajuste, el millón y el halving conservan sus estimaciones y su turno cada veinte segundos.

@@ -12,7 +12,7 @@ import { refugioBandera, volcanes, torogoz, papelPicado, cohetes, rehacerCohetes
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
 import { sitiosPueblo, lugaresPueblo, sitioTablon, altoAtrio, animalesPlaza, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
-import { OSOS, osos, sitioOsos, piesOsos, dentroDe, osoTu, planosCarpa, CAJA_TU, K_OSO, PUNTAS_ESTIRA, PUNTAS_SOMBRERO, zetas, CAJA_ZETAS, plantado, etapaOsoNieve } from './arte-osos.js';
+import { OSOS, osos, sitioOsos, piesOsos, dentroDe, interiorPorFilas, osoTu, planosCarpa, CAJA_TU, K_OSO, PUNTAS_ESTIRA, PUNTAS_SOMBRERO, zetas, CAJA_ZETAS, plantado, etapaOsoNieve } from './arte-osos.js';
 import { escalaValle, formaValle, sitiosValle, sitiosLadera, sitiosDeRoca, roquedo, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, alBordeDelPueblo, quebrada, pasoDelAgua, tule, vidaLago, orillaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
 const f1 = (n) => n.toFixed(1);
 /** (Campamento 39) Un círculo como subtrazo, redondeado como el `<circle>` de antes (centro y radio a una décima): para juntar muchos en un trazo. */
@@ -129,18 +129,29 @@ function cajasDeTexto(host) {
 function estrellasDelCielo(host, { W, H, c, ec, estrellas, pts, dia, textos }) {
   const C = window.libroCielo;
   const bajo = c.sy + 0.12 * H;
-  const techoMonte = Math.min(...pts.map((q) => q[1])); // por encima de la cima no hace falta mirar la silueta
-  const libreYa = (x, y) => Math.hypot(x - c.sol[0], y - c.sol[1]) > c.rs * 1.7
-    && !(Math.abs(x - c.sx) < 70 * ec && y > c.sy - 70 * ec) && !textos.some(([a, b, d, e]) => x > a && x < d && y > b && y < e) && (y < techoMonte || !dentroDe(pts, x, y));
-  // Lo libre se mira una vez por casilla de 3 px y se recuerda: la búsqueda pregunta muchas veces por los mismos sitios (crear la escena
-  // no debe notarlo).
-  const G = 3, cols = Math.ceil(W / G) + 1, memo = new Uint8Array(cols * (Math.ceil(Math.max(0, bajo) / G) + 1));
+  // Las posiciones de cada astro comparten el cielo a intervalos de 3 px.
+  // Cada fila conserva los cruces con la silueta y cada casilla su respuesta.
+  const G = 3, cols = Math.ceil(W / G) + 1, filas = Math.ceil(Math.max(0, bajo) / G) + 1;
+  const memo = new Uint8Array(cols * filas), enMonte = interiorPorFilas(pts, 0, filas, G);
+  function libreYa(x, y, fila) {
+    if (Math.abs(x - c.sx) < 70 * ec && y > c.sy - 70 * ec) return false;
+    for (const t of textos) if (x > t[0] && x < t[2] && y > t[1] && y < t[3]) return false;
+    return !enMonte(x, fila) && fuera(x, y, c.sol, c.rs * 1.7);
+  }
   const libre = (x, y) => {
     if (!(x > 6 && x < W - 6 && y > 6 && y < bajo)) return false;
-    const i = Math.round(y / G) * cols + Math.round(x / G);
-    if (!memo[i]) memo[i] = libreYa(Math.round(x / G) * G, Math.round(y / G) * G) ? 1 : 2;
+    const fila = Math.round(y / G), col = Math.round(x / G), i = fila * cols + col;
+    if (!memo[i]) memo[i] = libreYa(col * G, fila * G, fila) ? 1 : 2;
     return memo[i] === 1;
   };
+  // Solo hace falta calcular una distancia si los dos ejes están cerca.
+  // En cada sitio de un planeta se comprueban hasta 46 estrellas.
+  const fuera = (x, y, p, r) => Math.abs(x - p[0]) > r || Math.abs(y - p[1]) > r
+    || Math.hypot(x - p[0], y - p[1]) > r;
+  function lejosDe(x, y, grupo, r) {
+    for (const p of grupo) if (!fuera(x, y, p, r)) return false;
+    return true;
+  }
   const lista = estrellas.map((e) => [...e]);
   let s = '', lucero = null;
   const lz = dia && C?.lucero ? C.lucero(dia) : '';
@@ -157,7 +168,7 @@ function estrellasDelCielo(host, { W, H, c, ec, estrellas, pts, dia, textos }) {
   const fig = dia && C?.figuraDelCielo ? C.figuraDelCielo(dia) : '';
   const figura = FIGURAS_CIELO[fig];
   // Cerca del hueco entre la cumbre y el astro (en el teléfono queda a la izquierda, bajo el saldo: es el cielo que hay), sin el lucero.
-  const libreF = (x, y) => libre(x, y) && (!lucero || Math.hypot(x - lucero[0], y - lucero[1]) > 16);
+  const libreF = (x, y) => libre(x, y) && (!lucero || fuera(x, y, lucero, 16));
   const cerca = [(c.sx + c.sol[0]) / 2, Math.min(c.sy, c.sol[1]) - c.rs];
   const sf = figura ? sitioFigura(figura, { libre: libreF, alto: [70, Math.min(190, H * 0.28)], paso: Math.max(6, Math.round(W / 140)), W, H: bajo, cerca }) : null;
   if (sf) figura.forEach(([x, y, r], i) => { lista[i] = [sf.x + x * sf.s, sf.y + y * sf.s, r]; });
@@ -171,7 +182,7 @@ function estrellasDelCielo(host, { W, H, c, ec, estrellas, pts, dia, textos }) {
   for (const p of Object.keys(pls)) {
     const fr = Math.min(1, Math.max(0, (elo[p] - 30) / 300)), meta = [W * (0.14 + 0.72 * fr), bajo * 0.34];
     const lejos = (x, y) => libreF(x, y) && libre(x + 7, y) && libre(x - 7, y) && libre(x, y + 7) && libre(x, y - 7)
-      && puestos.every(([a, b]) => Math.hypot(x - a, y - b) > 26) && lista.every(([a, b]) => Math.hypot(x - a, y - b) > 9);
+      && lejosDe(x, y, puestos, 26) && lejosDe(x, y, lista, 9);
     const sp = sitioFigura([[0, 0, 1]], { libre: lejos, alto: [1, 1], paso: 6, W, H: bajo, cerca: meta });
     if (!sp) continue;
     puestos.push([sp.x, sp.y]);

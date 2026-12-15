@@ -563,6 +563,26 @@ export function dentroDe(pts, x, y) {
   return d;
 }
 
+// Cada arista solo se cruza una vez por fila. Sirve tanto para los
+// asientos de la cumbre (1 px) como para el cielo sobre el valle (3 px).
+export function interiorPorFilas(pts, y0, alto, paso = 1) {
+  const filas = Array.from({ length: alto }, () => []);
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    const a = Math.max(0, Math.ceil((Math.min(yi, yj) - y0) / paso));
+    const b = Math.min(alto - 1, Math.floor((Math.max(yi, yj) - y0) / paso));
+    for (let r = a; r <= b; r++) {
+      const py = y0 + r * paso;
+      if ((yi > py) !== (yj > py)) filas[r].push(((xj - xi) * (py - yi)) / (yj - yi) + xi);
+    }
+  }
+  return (x, fila) => {
+    let dentro = false;
+    for (const corte of filas[fila]) if (x < corte) dentro = !dentro;
+    return dentro;
+  };
+}
+
 /**
  * Dónde se sientan (todo en coordenadas de la escena). Busca cerca de un punto de la nieve al sol bajo la cumbre y prueba, por este
  * orden, la nieve que hay siempre (la de la altitud cero), la nieve de hoy y la roca de la cara al sol justo bajo la cumbre; y los tres
@@ -582,28 +602,13 @@ export function sitioOsos(geo) {
   const ancho = x1 - x0 + 1, alto = y1 - y0 + 1;
   if (ancho <= 0 || alto <= 0) return null;
   const zona = (pts) => {
-    const filas = Array.from({ length: alto }, () => []);
-    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-      const [xi, yi] = pts[i], [xj, yj] = pts[j];
-      const a = Math.max(0, Math.ceil(Math.min(yi, yj) - y0)), b = Math.min(alto - 1, Math.floor(Math.max(yi, yj) - y0));
-      // La coordenada del cruce depende de la fila, no de cada consulta.
-      // Conservar el orden de operaciones y el borde abierto de par e impar.
-      for (let r = a; r <= b; r++) {
-        const py = y0 + r;
-        if ((yi > py) !== (yj > py)) filas[r].push(((xj - xi) * (py - yi)) / (yj - yi) + xi);
-      }
-    }
+    const dentro = interiorPorFilas(pts, y0, alto);
     const g = new Int8Array(ancho * alto).fill(-1);
     return (x, y) => {
       const i = Math.round(x) - x0, j = Math.round(y) - y0;
       if (i < 0 || j < 0 || i >= ancho || j >= alto) return false;
       const n = j * ancho + i;
-      if (g[n] < 0) {
-        const px = x0 + i;
-        let dentro = false;
-        for (const corte of filas[j]) if (px < corte) dentro = !dentro;
-        g[n] = dentro ? 1 : 0;
-      }
+      if (g[n] < 0) g[n] = dentro(x0 + i, j) ? 1 : 0;
       return g[n] === 1;
     };
   };
