@@ -80,13 +80,26 @@ export function coreografia(calle,programa) {
   const reyes=programa.relato==='reyes';
   const casa=puertas.length?puertas[programa.casa%puertas.length]:b;
   const destino=reyes&&calle.escuela?calle.escuela:sitio(grupo?casa:b,1.2);
+  // Los dos vecinos se reúnen al centro y regresan por su lado. El
+  // tercero saluda desde el mercado y cruza durante el relevo, cuando
+  // la primera pareja ya ha dejado libres las dos puertas.
   const actores=[
-    {tipo:iz,rol:0,k:1,guion:[[0,puertaA,1],[1.4,atrio,1],[7,izq,1],[11,izq,1,'saludo'],[17,banco,-1],[24,banco,1,'espera'],[32,dcha,1],[39,mercado,1],[41,puertaB,1],[46,puertaB,-1],[48,mercado,-1],[56,atrio,-1],[58,puertaA,-1],[62,puertaA,1]]},
-    {tipo:der,rol:1,k:.9,guion:[[0,puertaB,-1],[1.4,mercado,-1],[7,dcha,-1],[11,dcha,-1,'saludo'],[19,mercado,1],[23,mercado,-1],[30,callejon,1],[39,callejon,-1,'espera'],[45,dcha,-1],[47,dcha,-1,'saludo'],[55,mercado,1],[57,puertaB,1],[62,puertaB,-1]]},
+    {tipo:iz,rol:0,k:1,guion:[
+      [0,puertaA,1],[1.4,atrio,1],[7,izq,1],[11,izq,1,'saludo'],
+      [17,banco,-1],[22,banco,1,'espera'],[27,atrio,-1],[30,puertaA,-1],
+      [46,puertaA,1],[48,atrio,1],[54,izq,1],[57,izq,1,'saludo'],[62,puertaA,-1],
+    ]},
+    {tipo:der,rol:1,k:.9,guion:[
+      [0,puertaB,-1],[1.4,mercado,-1],[7,dcha,-1],[11,dcha,-1,'saludo'],
+      [19,mercado,1],[22,mercado,-1,'espera'],[25,puertaB,1],
+      [34,puertaB,1],[38,callejon,1],[40,callejon,-1,'saludo'],
+      [49,dcha,-1],[57,dcha,-1,'espera'],[62,puertaB,1],
+    ]},
   ];
   if(!duerme)actores.push({tipo:dos,rol:2,k:.79,guion:[
-    [0,banco,1],[5.2,banco,1],[6.5,sitio(banco[0]+.84*k,2.4),1],[11,sitio(banco[0]+.84*k,2.4),1,'espera'],[17,callejon,1],[22,callejon,-1],
-    [32,atrio,-1],[36,puertaA,-1],[43,puertaA,1],[49,banco,1],[62,banco,1,'espera'],
+    [0,puertaB,-1],[4.8,puertaB,-1],[8,mercado,-1],[10,mercado,-1,'saludo'],[12.8,puertaB,1],
+    [26,puertaB,-1],[31,dcha,-1],[33,dcha,-1,'espera'],
+    [39,banco,-1],[42,atrio,-1],[45,puertaA,-1],[62,puertaA,1],
   ]});
   if(grupo)actores.push({tipo:'estrella',rol:3,k:.74,guion:[]});
   // La posada sale del atrio. Los cuatro faroles toman el mismo
@@ -102,7 +115,10 @@ export function coreografia(calle,programa) {
       const partida=aLaPar(centro+3.7*k);
       const meta=aLaPar(destino[0]);
       const belen=aLaPar(portal[0]);
-      const regreso=sitio(a+(3.4-fila)*k*ancho,y);
+      // Todos recorren el mismo tramo por segundo. El último entra
+      // primero y los demás se van en orden, con aire entre faroles.
+      const pasos=3.8-fila;
+      const regreso=sitio(a+pasos*k*ancho,y);
       // Los tres del atrio se incorporan por orden. Antes, la estrella
       // atravesaba al último farol, que aparecía junto al kiosco.
       if(!fila)v.guion=v.guion.filter(([t])=>t<=11);
@@ -115,8 +131,8 @@ export function coreografia(calle,programa) {
         v.guion.push([7,espera,1],[11,espera,1,'saludo']);
       }
       v.guion.push([12.5+s,partida,1,'espera'],[21+s,meta,1],[27,meta,1,'saludo'],
-        [34,belen,-1],[38,belen,1,'espera'],[45,regreso,-1],[50-s,regreso,-1,'saludo'],
-        [53+(3-fila)*.87,puertaA,-1],[62,puertaA,1]);
+        [34,belen,-1],[38,belen,1,'espera'],[45,regreso,-1],[48,regreso,-1,'saludo'],
+        [48+pasos*3.2,puertaA,-1],[62,puertaA,1]);
     }
   }
   if(!grupo&&!duerme&&!programa.mojado)actores.push({tipo:'gato',rol:4,k:.81,guion:[
@@ -140,11 +156,11 @@ export function instante({actores,programa,calle,fijos},segundos,t=compas(progra
     const marcha=Math.abs(x1-x0)+Math.abs(y1-y0)>.3;
     if(!marcha&&!gesto&&tipo!=='gato')continue;
     const aparece=i>1&&!g[i-1][3]&&g[i-2][1]===g[i-1][1]||t0===0;
-    const oculta=i+1<g.length&&!g[i+1][3]&&g[i+1][1]===g[i][1];
+    const oculta=i===g.length-1||!g[i+1][3]&&g[i+1][1]===g[i][1];
     const luz=tipo==='gato'?1:cap(Math.min(aparece?p*5:1,oculta?(1-p)*5:1),0,1);
     const fase=(t*(tipo==='gato'?2.5:1.36+rol*.1)+rol*.3)*Math.PI*2;
     const abrazo=programa.relato==='abrazo'&&rol<2&&t>7&&t<11?Math.sin((t-7)*Math.PI/4)**2:0;
-    const x=x0+(x1-x0)*f+abrazo*(rol===0?1:-1)*1.65*calle.u;
+    const x=x0+(x1-x0)*f+abrazo*(rol===0?1:-1)*1.45*calle.u;
     let y=y0+(y1-y0)*f;
     if(tipo!=='gato'&&fijos.length){
       // Al pasar delante de alguien baja un escalón hacia la cámara.

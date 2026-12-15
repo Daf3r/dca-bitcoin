@@ -1,0 +1,47 @@
+# Decimoquinta expedición · Una plaza con sitio para todos
+
+20 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
+
+## 1. Sitio para caminar
+
+| N.º | Comprobación |
+| --- | --- |
+| 328 | Relevos de la escuela y regreso de las ocho posadas. Se distinguen las caras durante todo el ciclo. |
+| 329 | Vecinos de la plaza. Separar al grupo del pino, el banco y la escuela, incluidos los que se quedan quietos. |
+| 330 | Una misma calle para visitantes y vecinos. Dejar espacio a la fuente, los recados y los puestos. |
+| 331 | Familia, animales y oficios. Cuidar la primera fila, los sombreros, la orilla y las ráfagas. |
+| 332 | Volver a observar el pueblo en distintos anchos y horarios, con y sin movimiento, también en visita. |
+
+## 2. Del saldo a la cumbre
+
+| N.º | Comprobación |
+| --- | --- |
+| 333 | Medir y reducir el trabajo al abrir Resumen. Conservar el presupuesto de Lighthouse. |
+| 334 | Comprobar el coste de dibujar con poca batería, el cambio de ritmo y la vuelta a la velocidad normal. |
+| 335 | Separar carteles, hitos, meta próxima y escalador en los tramos estrechos. |
+| 336 | Dar continuidad a la subida, al equipo de cada etapa y a la bienvenida en la cumbre. |
+| 337 | Comparar la apertura, el desplazamiento y el regreso al valle en varias pantallas. |
+
+## 3. Historias que se ven desde casa
+
+| N.º | Comprobación |
+| --- | --- |
+| 338 | Pequeños encuentros espontáneos entre vecinos que se ven directamente en el paisaje. |
+| 339 | Dar señales propias de cada oficio a los osos y hacer que respondan a sus compañeros. |
+| 340 | Desde el 1 de diciembre hasta Reyes, distinguir los preparativos, la fiesta y la despedida. |
+| 341 | Alternar escenas de días de escuela, descanso, celebraciones y lluvia. |
+| 342 | Comprobar todos los turnos, la pausa, la visita y el movimiento reducido. |
+
+## 4. Leer el libro de un vistazo
+
+| N.º | Comprobación |
+| --- | --- |
+| 343 | Resumen. Cifras, unidades, signo y privacidad en espacio reducido. |
+| 344 | Gráficos. Comprender las comparaciones, las fechas y los datos incompletos. |
+| 345 | Anotar y Movimientos. Revisar el recorrido desde la entrada hasta el comprobante y la edición. |
+| 346 | Historia. Revisar la lectura, los controles y los casos de libros cortos y largos. |
+| 347 | Recorrer la app con datos de prueba, revisar los cambios y registrar resultados y límites. |
+
+## Bitácora de pruebas
+
+- **328.** En 320 px el libro y el regalo coincidían al segundo 5,3. El tercer vecino cruza mientras se relevan los otros dos. En la posada, la distancia que queda hasta la puerta determina el orden de llegada. `node tests/quince_calles.mjs` recorre los 62 segundos de cada turno en pasos de una décima, con margen propio para el abrazo. También comprueba que todos aparezcan.
