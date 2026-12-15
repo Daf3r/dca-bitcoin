@@ -204,6 +204,7 @@ jobs:
         if: matrix.parte == '1/3'
         run: |
           node tests/septima_galeria.mjs
+          node tests/quince_piedras.mjs
           node tests/octava_imprenta.mjs
       - name: Decimocuarta expedición · Sala, estaciones y postales sin cifras
         if: matrix.parte == '1/3'

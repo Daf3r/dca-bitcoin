@@ -21,6 +21,7 @@
 // media luz y sombra, con un filo de luz en los bordes que miran al astro) y pocas piezas con intención. Lo que no se toca (vetas,
 // luces, sombras, polvo) va en unos pocos `<path>` con `pointer-events: none`, así el toque cae siempre en la pieza de debajo.
 import { fraccionAnio, hoyISO, mayoriaExtra } from './lib.js';
+import { remanso } from './arte-piedras.js';
 
 const f1 = (n) => n.toFixed(1);
 /** (Campamentos 57 y 58) El tope de nodos de cualquier dibujo de «Tu historia» (lo comprueba `test_lib`). */
@@ -33,31 +34,7 @@ const fijo = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7 + 0.5) * 4
 /** Un punto (o varios) como trazo de largo casi cero con puntas redondas: miles de estrellas caben en un solo `<path>`. */
 const punto = (x, y) => `M${f1(x)} ${f1(y)}h0.01`;
 // De dónde viene la luz (como en `arte.js: facetas`): de la derecha, desde arriba y algo de frente.
-const LX = 0.55, LY = -0.62, LZ = 0.56;
-
-/**
- * Triángulos en tres tonos (luz, media luz, sombra) para un polígono convexo: dos anillos de vértices (el de fuera y uno interior,
- * girado medio paso) y un vértice alto desplazado hacia la luz, como una piedra tallada. Mismo criterio que la copa de los árboles.
- */
-function tallar(v, cx, cy, rx, ry, acc) {
-  const n = v.length;
-  const w = v.map((_, i) => { const a = v[i], b = v[(i + 1) % n]; return [cx + ((a[0] + b[0]) / 2 - cx) * 0.6, cy + ((a[1] + b[1]) / 2 - cy) * 0.6]; });
-  const P = [cx + rx * 0.14, cy - ry * 0.2];
-  const tono = (pts, z) => {
-    const mx = (pts[0][0] + pts[1][0] + pts[2][0]) / 3, my = (pts[0][1] + pts[1][1] + pts[2][1]) / 3;
-    const d = ((mx - cx) / rx) * LX + ((my - cy) / ry) * LY + z * LZ;
-    const tri = `M${f1(pts[0][0])} ${f1(pts[0][1])}L${f1(pts[1][0])} ${f1(pts[1][1])}L${f1(pts[2][0])} ${f1(pts[2][1])}Z`;
-    if (d > 0.6) acc.luz += tri; else if (d > 0.38) acc.media += tri; else if (d < 0.02) acc.sombra += tri;
-  };
-  for (let i = 0; i < n; i++) {
-    const j = (i + 1) % n, wp = w[(i + n - 1) % n];
-    tono([wp, v[i], w[i]], 0.15);
-    tono([wp, w[i], P], 0.8);
-    tono([w[i], v[i], v[j]], 0.15);
-    const ex = v[j][0] - v[i][0], ey = v[j][1] - v[i][1], m = Math.hypot(ex, ey) || 1;
-    if ((ey / m) * LX + (-ex / m) * LY > 0.45) acc.filo += `M${f1(v[i][0])} ${f1(v[i][1])}L${f1(v[j][0])} ${f1(v[j][1])}`;
-  }
-}
+const LX = 0.55, LY = -0.62;
 
 // ================================================================ el tronco
 const LADOS = 40; // cada anillo es un polígono de 40 lados: se lee redondo, pero de cerca es tallado como la roca
@@ -317,119 +294,8 @@ export function constelacion(estrellas, { sel = null } = {}) {
 
 // ================================================================ la torre de piedras
 
-/** Una piedra: un polígono de 6 a 8 vértices fijos para su índice, algo más plano abajo (se asienta) y un poco ladeado. */
-function contornoPiedra(i, cx, cy, w, h) {
-  const m = 6 + (i % 3), giro = fijo(i, 1) * 0.9, ladeo = (fijo(i, 2) - 0.5) * 0.16;
-  const v = [];
-  for (let k = 0; k < m; k++) {
-    const t = giro + (k / m) * TAU, r = 0.9 + 0.2 * fijo(i, k + 10);
-    let x = Math.cos(t) * r * w / 2, y = Math.sin(t) * r * h / 2;
-    if (y > 0) y *= 0.82; // la base se aplana
-    v.push([cx + x * Math.cos(ladeo) - y * Math.sin(ladeo), cy + x * Math.sin(ladeo) + y * Math.cos(ladeo)]);
-  }
-  return v;
-}
-
-/**
- * Dónde va cada piedra. Con pocas (hasta 6), una columna en equilibrio, como las torres de piedras de los senderos; con más, un montón en
- * hileras que se angostan hacia arriba (la apacheta), de la más vieja abajo a la izquierda a la más nueva arriba.
- */
-function colocar(piedras) {
-  const n = piedras.length;
-  const caja = piedras.map((p) => { const w = 0.5 + 0.5 * p.tam; return { w, h: w * (0.5 + 0.12 * fijo(p.i, 5)) }; });
-  const out = [];
-  if (n <= 6) {
-    let y = 0;
-    piedras.forEach((p, k) => {
-      const { w, h } = caja[k];
-      const dx = k ? (fijo(p.i, 6) - 0.5) * 0.12 * caja[k - 1].w : 0;
-      out.push({ x: (out[k - 1]?.x ?? 0) * 0.5 + dx, yb: y, w, h });
-      y -= h * 0.84;
-    });
-  } else {
-    // Hileras de arriba abajo: 1, 1, 2, 2, 3, 3… hasta que quepan todas; lo que sobra se quita de las de abajo.
-    const caps = [];
-    for (let c = 1, tot = 0; tot < n; c++) for (let r = 0; r < 2 && tot < n + 0; r++) { caps.push(c); tot += c; }
-    let sobra = caps.reduce((a, b) => a + b, 0) - n;
-    caps.reverse();
-    for (let k = 0; sobra > 0; k = (k + 1) % caps.length) if (caps[k] > 1) { caps[k]--; sobra--; }
-    caps.sort((a, b) => b - a);
-    let idx = 0, yb = 0;
-    caps.forEach((c, fila) => {
-      const grupo = caja.slice(idx, idx + c);
-      const ancho = grupo.reduce((a, g) => a + g.w * 0.86, 0);
-      let x = -ancho / 2 + (fila % 2 ? 0.08 : -0.05);
-      let alto = 0;
-      grupo.forEach((g, j) => {
-        const cxp = x + g.w * 0.43, borde = c > 1 ? Math.abs(j - (c - 1) / 2) / ((c - 1) / 2) : 0;
-        out.push({ x: cxp, yb: yb + borde * borde * g.h * 0.16 + (fijo(idx + j, 9) - 0.5) * g.h * 0.12, w: g.w, h: g.h });
-        x += g.w * 0.86;
-        alto = Math.max(alto, g.h);
-      });
-      idx += c;
-      yb -= alto * 0.68;
-    });
-  }
-  return out;
-}
-
-/** Torre de piedras: una piedra por compra (o por grupo), de la más vieja abajo a la más nueva arriba; `tam` (0.35 a 1) es su tamaño. */
-export function torre(piedras, { sel = null } = {}) {
-  const suelo = 258;
-  // La pila descansa sobre un saliente con musgo. Se ve el atardecer entre las piedras.
-  let s = `<svg class="h-torre" ${MARCO}><defs>
-    <radialGradient id="h-m-sombra"><stop class="hm-o0" offset="0"/><stop class="hm-o1" offset="1"/></radialGradient></defs>
-    <g pointer-events="none">
-      <path fill="#1e3741" d="M17 264 37 254l76-7 117 3 58 6 17 11-12 15-39 18-90 8-116-13Z"/>
-      <path fill="#3a5361" d="M17 264 65 270l31 31-52-8Zm64 9 87 2-38 27-18-2Zm147-1 77-5-12 15-31 15 8-17-36 19-44 5Z"/>
-      <path fill="#639079" d="M17 264q14-15 56-16l83 5 89-4q53-1 60 18l-67 9-67 9-69-10Z"/>
-      <path fill="#b3be74" d="m17 264 18-12 38-4-11 8-31 3 15 8Zm160 12 60-10 20-15 29 4-20 9 23 3-31 7Z"/>
-      <path fill="#164d50" d="M15 275Q-1 258 5 239q15 12 14 27-2-21 9-35 4 27-4 37 13-12 26-11-9 19-35 18Zm272-5q-17-17-22-16 5 21 22 22l22-6q5-15 3-28-12 7-17 25 2-21-10-32-4 18 2 35Z"/>
-      <path fill="#ffb949" d="${destello(15,242,7,2.8)}${destello(38,253,5,2.1)}${destello(284,236,6,2.8)}${destello(309,245,7,3)}"/>
-      <path d="M116 291q53 6 84 0m-64 6h36" fill="none" stroke="#f5c480" stroke-width="1.3"/>
-    </g>`;
-  if (!piedras.length) return `${s}</svg>`;
-
-  // Escala: que la torre de piedras quepa (hasta 210 de alto y 220 de ancho) y que una sola piedra no sea enorme.
-  const lugar = colocar(piedras);
-  const alto = Math.max(...lugar.map((l) => -l.yb + l.h)), ancho = Math.max(...lugar.map((l) => Math.abs(l.x) + l.w / 2)) * 2;
-  const U = Math.min(124, 196 / alto, 220 / ancho);
-  const pos = lugar.map((l) => ({ cx: 160 + l.x * U, cy: suelo + 3 + l.yb * U - l.h * U * 0.44, w: l.w * U, h: l.h * U }));
-  const base = Math.max(...pos.map((p) => Math.abs(p.cx - 160) + p.w / 2));
-  // Sombra de contacto en la loma y un par de guijarros sueltos a los lados (no son compras: no se tocan).
-  s += `<ellipse class="hm-contacto" cx="${f1(164)}" cy="${f1(suelo + 2)}" rx="${f1(base * 1.25 + 8)}" ry="${f1(Math.max(5, base * 0.16))}"/>`;
-  const acc = { luz: '', media: '', sombra: '', filo: '' };
-  let guijarros = '';
-  for (const [k, gx, gw] of [[101, Math.max(48, 160 - base - 20), 13], [102, Math.min(262, 160 + base + 16), 9], [103, Math.min(276, 160 + base + 29), 6]]) {
-    const gy = suelo + 2 + Math.abs(gx - 160) * 0.05;
-    const v = contornoPiedra(k, gx, gy - gw * 0.15, gw, gw * 0.55);
-    guijarros += `${lin(v)}Z`;
-    tallar(v, gx, gy - gw * 0.15, gw / 2, gw * 0.275, acc);
-  }
-  s += `<path class="hm-guijarro" d="${guijarros}"/>`;
-  // Las piedras, de abajo arriba: el contorno es la pieza tocable (con su tono propio) y sus facetas van justo encima (sin recibir
-  // el toque), así la piedra de arriba tapa de verdad a la de abajo.
-  s += `<path class="hm-guijarro-luz" d="${acc.luz}"/><path class="hm-guijarro-sombra" d="${acc.sombra}"/>`;
-  let marca = '';
-  piedras.forEach((p, k) => {
-    const { cx, cy, w, h } = pos[k];
-    const v = contornoPiedra(p.i, cx, cy, w, h);
-    const d = `${lin(v)}Z`;
-    const t = { luz: '', media: '', sombra: '', filo: '' };
-    tallar(v, cx, cy, w / 2, h / 2, t);
-    s += `<path class="pieza h-piedra hp-${p.i % 4}${p.extra ? ' hp-extra' : ''}${p.i === sel ? ' sel' : ''}" data-i="${p.i}" d="${d}"/>`
-      + `<path class="hm-media" d="${t.media}"/><path class="hm-luz" d="${t.luz}"/><path class="hm-sombra" d="${t.sombra}"/><path class="hm-filo" d="${t.filo}"/>`;
-    if (p.extra) {
-      // La compra extra: las caras de arriba de la piedra guardan una luz cálida, como una veta de cobre al sol. (Campamento 57) Con
-      // varias compras en la piedra, la veta se enciende según la parte que fue extra (hasta un tercio, dos tercios o más).
-      const caras = t.luz.split('Z').filter(Boolean).slice(0, 3).map((c) => `${c}Z`).join('');
-      const parte = (p.nExtra ?? 1) / p.n, nivel = parte > 2 / 3 ? 3 : parte > 1 / 3 ? 2 : 1;
-      if (caras) s += `<path class="hm-veta hm-v${nivel}" d="${caras}"/>`;
-    }
-    if (p.i === sel) marca = d;
-  });
-  if (marca) s += `<path class="h-marca" d="${marca}"/>`;
-  return `${s}</svg>`;
+export function torre(piedras, opciones = {}) {
+  return `<svg class="h-torre" ${MARCO}>${remanso(piedras,opciones)}</svg>`;
 }
 
 // ================================================================ la manta de añil (campamento 13B)
@@ -1134,10 +1000,13 @@ const motivos = {
   constelacion: `<circle fill="#263e69" cx="24" cy="20" r="18.8"/><path fill="none" stroke="#9fb9f4" stroke-width="1.6" d="m9 24 9-12 8 9 11-8-9 17"/>
     <path fill="#ffde81" d="m18 4 2 6 5 2-5 2-2 6-2-6-6-2 6-2Zm19 2 1.8 5 5 2-5 1.5L37 20l-1.6-5.5-5-1.5 5-2Z"/>
     <path fill="#fff4df" d="m26 16 1.5 4 4 1-4 1-1.5 4-1.5-4-4-1 4-1Z"/><circle cx="10" cy="24" r="2.4" fill="white"/><circle cx="28" cy="30" r="2.7" fill="white"/>`,
-  torre: `<path fill="#497071" d="M4 33q-1-6 13-8l18-1q10 2 9 8-2 6-17 6L9 37Z"/>
-    <path fill="#8bb9b1" d="M4 33q-1-6 13-8l18-1q5 1 7 4l-13 4-17 2Z"/>
-    <path fill="#ad5d39" d="M11 21q0-9 19-8 11 0 9 7l-4 4-20 2Z"/><path fill="#ec9b67" d="M11 20q3-10 20-7l6 3-11 4-13 2Z"/>
-    <path fill="#f4cd72" d="M15 10q0-9 12-8 10 2 4 9l-13 2Z"/><path fill="#ffebad" d="M15 10q1-9 12-8l3 4Z"/>`,
+  torre: `<path fill="#1c5464" d="M3 32Q4 23 24 24Q42 21 45 31Q46 38 24 38Q2 39 3 32Z"/>
+    <path fill="#5ec1a6" d="M4 31Q7 24 24 24Q43 22 44 30Q37 35 21 34Q4 35 4 31Z"/>
+    <path fill="#635783" d="M8 20Q8 13 22 12Q39 12 40 21Q41 27 22 27Q7 26 8 20Z"/>
+    <path fill="#b5acd9" d="M9 19Q13 10 30 13Q39 16 39 20Q27 25 9 19Z"/>
+    <path fill="#d15c42" d="M15 10Q14 2 24 2Q35 2 35 9Q35 14 24 14Q13 15 15 10Z"/>
+    <path fill="#ffb454" d="M15 9Q15 2 26 2Q34 2 34 8Q29 11 15 9Z"/>
+    <path fill="#ffefb9" d="M11 28Q22 23 33 27Q16 25 11 28M16 15Q30 12 33 17Q25 15 16 15M19 5Q25 1 30 5ZM32 27Q33 30 39 31Q32 33 32 27ZM40 3Q40 9 46 10Q40 10 40 16Q39 10 34 10Q40 9 40 3Z"/>`,
   manta: `<path fill="none" stroke="#f9bb63" stroke-width="2" d="M9 33v5m6-5v6m6-6v5m6-5v6m6-6v5m6-6v6"/>
     <rect x="5" y="4" width="38" height="31" rx="4" fill="#4c6baf"/><path fill="#a4c4ea" d="M5 10h38v7H5zm0 13h38v7H5Z"/>
     <path fill="#203c76" d="M14 4h6v31h-6zm14 0h6v31h-6Z"/>

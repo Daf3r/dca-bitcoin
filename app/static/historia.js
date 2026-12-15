@@ -1,4 +1,5 @@
 import { archivarSellos, fechasDeMes, tituloMes, aniosTronco, bosqueDelAnio, refugiosPorAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, nombreSemana, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
+import { colocarCantos, marcaPiedra, orillaDe } from './arte-piedras.js';
 import { recortePauta, fondoGaleria, emblemaHistoria, osoGaleria, constelacion, estratos, manta, mantaPrimer, partitura as dibujarPartitura, torre, tronco } from './arte-historia.js';
 import { claroDelBosque, panoramaBosque, postal } from './arte-postal.js';
 import { cuatroEstaciones, dosBosques } from './postal-llegada.js';
@@ -40,7 +41,7 @@ const parar = () => { pararMusica?.(); pararMusica = null; };
  * (Campamentos 57 y 58) La partitura dibuja figuras (`lib.figurasPartitura`: por días hasta 60 notas, si no por semanas; con
  * `anio: 'todos'`, `lib.figurasTodos`): `lista` son esas figuras, las que se tocan, se leen y suenan.
  */
-export function dibujoDe(vh, sel = null, { libro = vozLibro(), anio = anioPartitura, tejido } = {}) {
+export function dibujoDe(vh, sel = null, { libro = vozLibro(), anio = anioPartitura, tejido, galeria=false, tele=false } = {}) {
   const hoy = hoyISO(), items = R.items, lb = libro;
   // Al recorrer la misma obra solo cambia la marca de selección. Conservar
   // sus agrupaciones hasta cambiar de vista, de año o de libro.
@@ -70,8 +71,8 @@ export function dibujoDe(vh, sel = null, { libro = vozLibro(), anio = anioPartit
     const m = tejido ?? semanasManta(items, hoy);
     return obra({ tipo: 'manta', cols: 52, lista: m.celdas, desc: textoManta(m, lb) }, sel => manta(m, { sel }));
   }
-  const p = piedrasTorre(items);
-  return obra({ tipo: 'torre', lista: p, desc: textoTorre(p, lb) }, sel => torre(p, { sel }));
+  const p = piedrasTorre(items), sitios=colocarCantos(p);
+  return obra({ tipo: 'torre', lista: p, sitios, desc: textoTorre(p, lb) }, sel => torre(p, { sel, sitios, galeria, tele }));
 }
 
 // 137 · El índice marca la posición cronológica, no la altitud o el
@@ -90,7 +91,10 @@ function rotulosGaleria(d) {
     case 'tronco': return ['El árbol del valle', 'Cada anillo guarda un año. Su ancho refleja los sats comprados.', 'Año', 'años'];
     case 'tronco-mes': return ['El primer anillo', 'El árbol crece una banda por mes. Los nudos señalan compras extra.', 'Mes', 'meses'];
     case 'constelacion': return ['El cielo del valle', d.lista[0]?.semanal ? 'Cada estrella reúne las compras de una semana.' : 'Cada estrella es una compra. Su tamaño refleja los sats.', 'Estrella', 'estrellas'];
-    case 'torre': return ['Piedra a piedra', 'Las primeras compras forman la base y las últimas, la cima.', 'Piedra', 'piedras'];
+    case 'torre': {
+      const guia=d.lista.length===1?'Aquí empieza la torre del río.':'Las primeras compras forman la base y las últimas, la cima.';
+      return ['Piedra a piedra', guia+(d.lista.some(p=>p.extra)?' Las vetas doradas señalan las extras.':''), 'Piedra', 'piedras'];
+    }
     case 'manta': return ['Semanas de añil', 'Cuanto más oscuro el hilo, más sats se compraron esa semana.', 'Semana', 'semanas'];
     case 'estratos': return ['Capas del valle', 'Cada mes forma una capa. Su grosor refleja los sats comprados.', 'Capa', 'capas'];
     default: {
@@ -182,7 +186,8 @@ function extremos(d, unidad) {
       : typeof elemento.mes==='string' && /^\d{4}-\d{2}$/.test(elemento.mes) ? tituloMes(elemento.mes)
         : fechaLarga(elemento.desde ?? elemento.fecha);
     const tipo = i ? (masculino?'Último':'Última') : (masculino?'Primer':'Primera');
-    if (!boton.children.length) boton.innerHTML=vineta(i?'noche':'dia')+'<span></span><strong></strong>';
+    const miniatura=d.tipo==='torre'?orillaDe(elemento,i===1):vineta(i?'noche':'dia');
+    boton.innerHTML=miniatura+'<span></span><strong></strong>';
     boton.querySelector('span').textContent = tipo+' '+unidad.toLowerCase();
     boton.querySelector('strong').textContent = cuando;
   }
@@ -197,8 +202,8 @@ function controlesGaleria(d) {
   const fig = $('dh-objeto'), n = d.lista.length, i = indiceEn(d);
   const [titulo, guia, pieza, plural] = rotulosGaleria(d);
   if (fig.dataset.arte !== vista) {
-    fig.querySelector('.dh-horizonte')?.remove();
-    $('dh-lienzo').insertAdjacentHTML('beforebegin',fondoGaleria(vista));
+    fig.querySelector('.dh-obra > .dh-horizonte')?.remove();
+    if (vista !== 'torre') $('dh-lienzo').insertAdjacentHTML('beforebegin',fondoGaleria(vista));
     fig.dataset.arte = vista;
     $('dh-interprete').innerHTML = osoGaleria(vista);
     $('dh-sello').innerHTML = emblemaHistoria(vista);
@@ -211,6 +216,9 @@ function controlesGaleria(d) {
   $('dh-unidad').textContent = destacada
     ? destacada.semanal ? nombreSemana(destacada.desde, destacada.hasta) : fechaLarga(destacada.fecha)
     : `${entero(n)} ${n === 1 ? pieza.toLowerCase() : plural}`;
+  if (d.tipo==='torre' && d.lista.some(p=>p.n>1)) {
+    $('dh-unidad').textContent+=` · ${entero(d.lista.reduce((total,p)=>total+p.n,0))} compras`;
+  }
   $('dh-pieza-k').textContent = d.tipo === 'partitura' ? 'Partitura' : pieza;
   $('dh-recorrer').setAttribute('aria-label', 'Recorrer ' + plural);
   $('dh-ruta').hidden = !n;
@@ -262,7 +270,13 @@ function pintarObjeto(recorrer = false, tejido, dia = null) {
   const anios = $('dh-anios');
   const lb = vozLibro();
   if (recorrer && datos) {
-    $('dh-lienzo').innerHTML = datos.dibujar(seleccion);
+    const lienzo=$('dh-lienzo');
+    if (datos.tipo==='torre') {
+      // La boya y el pescador siguen a su ritmo mientras se recorre el libro.
+      lienzo.querySelector('.pieza.sel')?.classList.remove('sel');
+      if (seleccion!=null) lienzo.querySelector(`.pieza[data-i="${seleccion}"]`)?.classList.add('sel');
+      lienzo.querySelector('.rio-marca').innerHTML=marcaPiedra(datos.sitios,seleccion);
+    } else lienzo.innerHTML=datos.dibujar(seleccion);
     if (datos.tipo === 'tronco') {
       for (const b of anios.querySelectorAll('button')) {
         const activo = Number(b.dataset.anio) === seleccion;
@@ -280,7 +294,7 @@ function pintarObjeto(recorrer = false, tejido, dia = null) {
     fig.hidden = esLinea;
     for (const b of $('dh-vistas').children) b.setAttribute('aria-pressed', String(b.dataset.vh === vista));
     if (esLinea) { datos = null; return; }
-    const d = dibujoDe(vista, seleccion, {tejido});
+    const d = dibujoDe(vista, seleccion, {tejido, galeria:true});
     datos = d;
     extremos(d,rotulosGaleria(d)[2]);
     if (dia) {
@@ -331,7 +345,7 @@ function pintarObjeto(recorrer = false, tejido, dia = null) {
       constelacion:`Toca una estrella (o usa las flechas) para ver esa ${d.lista[0]?.semanal ? 'semana' : 'compra'}.`,
       estratos:'Toca una capa (o usa las flechas) para ver ese mes.',
       manta:'Toca una semana (o usa las flechas) para ver qué pasó.',
-      torre:'Toca una piedra (o usa las flechas) para ver esa compra.',
+      torre:d.lista.some(p=>p.n>1)?'Elige una piedra para ver sus compras.':'Elige una piedra para ver la compra.',
     }[d.tipo];
   }
   controlesGaleria(d);
@@ -1453,6 +1467,10 @@ new IntersectionObserver(entradas => {
   // y puede seguir activo 260 ms si se sale inmediatamente después de hojear.
   if (!visible) cancelarTransicionPostal();
 }).observe(postalAlbum);
+new IntersectionObserver(entradas => {
+  const {target,isIntersecting}=entradas.at(-1);
+  target.toggleAttribute('data-visible',isIntersecting);
+}).observe($('dh-lienzo'));
 
 // (Campamento 68) El libro en cifras: la cinta después del álbum. Solo datos (sin «tú»: vale para quien anota y para quien mira).
 const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];

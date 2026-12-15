@@ -1,6 +1,7 @@
 // Ilustraciones de la galería. Un solo campo de 360 × 224, sin textos
 // del libro en el SVG. Los controles describen la misma escena en HTML.
 import { osoGaleria } from './arte-historia.js';
+import { remanso } from './arte-piedras.js';
 
 const serie = (n, f) => Array.from({length:n}, (_, i) => f(i)).join('');
 const fija = x => +x.toFixed(2);
@@ -96,35 +97,8 @@ export function cielo(puntos, unidos, cursor, postal = false) {
     ${oso('constelacion',256,144,92)}`;
 }
 
-export function piedras(lista, cantidad, alto) {
-  // Más de diez piedras se reparten en mojones sucesivos a lo largo
-  // de la orilla. Así las piedras de un libro grande conservan volumen.
-  const grupos = Math.ceil(lista.length/10), altoGrupo = Math.ceil(lista.length/grupos);
-  const h = Math.min(26,142/altoGrupo);
-  const centro = i=>Math.round(153+(Math.floor(i/altoGrupo)-(grupos-1)/2)*Math.min(109,227/grupos));
-  const pie = i=>176-6*(Math.floor(i/altoGrupo)%2);
-  const punta = cantidad-1;
-  return horizonte(5,true) + `<path fill="#fce7b5" opacity=".7" d="M0 186q43-4 107 0l31 2-47 2-33-2ZM224 198q51-7 142-4l-63 4-23-1-24 3Z"/>
-    <ellipse cx="149" cy="196" rx="135" ry="8" fill="#123949" opacity=".65"/>
-    <path fill="#334b51" d="M9 190 27 177 133 164 222 168 274 176 300 195 98 196Z"/>
-    <path fill="#99afa1" d="m27 177 106-13 89 4 52 8-87 6-52-3Z"/>
-    <path fill="#294846" d="M240 213q31-45 120-37v48H0v-23l87 11Z"/>
-    ${lista.slice(0,cantidad).map((p,i)=>{
-      const nivel = i%altoGrupo;
-      const ancho = fija(Math.min(78,120/grupos)*(.74+p.tam*.28)*(1-.45*nivel/altoGrupo));
-      const color = p.extra ? ['#a94d33','#f38a47','#ffd691'] : [
-        ['#335252','#80aaa2','#cee3c9'],['#7d5546','#c99167','#ffdc99'],['#46566e','#829aaa','#d5e1db'],
-      ][i%3];
-      return `<g transform="translate(${centro(i)+Math.round(Math.sin(i*5)*3)} ${fija(pie(i)-h*nivel)}) scale(${ancho/60} ${h/24})">
-        <g${i===cantidad-1?' class="dv-cae"':''}>
-          <path fill="${color[0]}" d="M-59-9Q-46-28-8-27T56-16Q72 0 16 1T-59-9"/>
-          <path fill="${color[1]}" d="M-59-9Q-46-28-8-27T56-16Q56-5 8-5T-59-9"/>
-          <path fill="${color[2]}" d="M-45-20Q-9-33 37-22L19-23-6-19-20-22Z"/>
-          <path stroke="${color[0]}" opacity=".6" stroke-linecap="round" stroke-width="2" d="M-34-12h6m2-3h1m45 4h7"/>
-        </g></g>`;
-    }).join('')}
-    ${alto?`<path class="dv-brote" d="${brillo(centro(punta),Math.round(pie(punta)-16-h*(punta%altoGrupo+1)),11)}" fill="#fff6af"/>`:''}
-    ${oso('torre',grupos===4?274:256,grupos===4?149:137,grupos===4?79:94)}`;
+export function piedras(lista, sitios) {
+  return remanso(lista,{sitios,taller:true});
 }
 
 const cols = 9, filas = 5;

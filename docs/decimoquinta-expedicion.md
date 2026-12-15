@@ -39,8 +39,12 @@
 | 343 | Resumen. Cifras, unidades, signo y privacidad en espacio reducido. |
 | 344 | Gráficos. Comprender las comparaciones, las fechas y los datos incompletos. |
 | 345 | Anotar y Movimientos. Revisar el recorrido desde la entrada hasta el comprobante y la edición. |
-| 346 | Historia. Revisar la lectura, los controles y los casos de libros cortos y largos. |
+| 346 | Historia. La torre del río, desde la primera piedra hasta las compras agrupadas. Verificar controles, álbum y taller. |
 | 347 | Recorrer la app con datos de prueba, revisar los cambios y registrar resultados y límites. |
+
+**346 · La torre del río.** Se adelantó a petición del usuario. Las mismas piedras se reconocen en la galería, el taller y la sala. El agua, la cascada y el pescador mantienen su ritmo al elegir otra compra. En los accesos de los extremos aparecen las piedras correspondientes. Las vetas doradas identifican compras extra. La estrella de la galería señala la selección y la del taller indica dónde se alcanzó cada porcentaje. El taller permite tocar también una piedra anterior. Sin importes ni nombres en el dibujo.
+
+`quince_piedras.mjs` comprueba los apoyos, la coincidencia entre las tres vistas y el límite de nodos con hasta 10.000 compras. En el navegador, recorre una sola piedra, el libro de muestra y 5.000 compras con letra grande y movimiento reducido.
 
 ## Bitácora de pruebas
 

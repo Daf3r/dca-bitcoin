@@ -2768,20 +2768,14 @@ html[data-efectos="todos"] .cot-v .ico { animation: zopilote 4s ease-in-out infi
 /* Campamento 13 · los dibujos de «Tu historia» (arte-historia.js): el tronco, la constelación y el torre de piedras. Luz desde arriba a la
    derecha como en la montaña; lo que no es una pieza no recibe el toque (el toque cae en la pieza de debajo). */
 .dh-lienzo .pieza { cursor: pointer; }
-.dh-lienzo :is(.ht-sobre, .ht-suelo, .ht-canto, .ht-corteza, .ht-c-media, .ht-c-luz, .ht-c-sombra, .ht-c-grieta, .ht-medula, .h-marca, .h-marca-c, .hm-luz, .hm-media, .hm-sombra, .hm-filo, .hm-veta, .hm-contacto, .hm-guijarro, .hm-guijarro-luz, .hm-guijarro-sombra, .hm-lejos, .hm-loma, .hc-linea, .hc-halo, .hc-calido, .hc-tenue, .hc-media, .hc-viva, .hc-destello, .hc-nucleo-c, .hc-titilan) { pointer-events: none; }
+.dh-lienzo :is(.ht-sobre, .ht-suelo, .ht-canto, .ht-corteza, .ht-c-media, .ht-c-luz, .ht-c-sombra, .ht-c-grieta, .ht-medula, .h-marca, .h-marca-c, .hc-linea, .hc-halo, .hc-calido, .hc-tenue, .hc-media, .hc-viva, .hc-destello, .hc-nucleo-c, .hc-titilan) { pointer-events: none; }
 .dh-lienzo {
   --ht-dur0: #8c5b34; --ht-dur1: #7b4f2d; --ht-alb0: #c99c68; --ht-alb1: #ba8b58; --ht-vivo: #dccb98;
   --ht-tardia: #4a2b16; --ht-corteza: #3a2718; --ht-corteza-luz: #6f5036; --ht-corteza-media: #4e3624; --ht-corteza-sombra: #1f140c;
   --ht-suelo: rgb(0 0 0 / 0.38);
-  --hm-s0: #1b2846; --hm-s1: #2e3758; --hm-s2: #6a4d4b; --hm-lejos: #2c3a5e; --hm-lejos-luz: #3b4c78; --hm-medio: #222c4a;
-  --hm-loma: #3d3229; --hm-loma-luz: #574735; --hm-contacto: #000; --hm-borde: #221d1a;
-  --hm-p0: #7f8188; --hm-p1: #8d7e6d; --hm-p2: #707b88; --hm-p3: #918367;
 }
 :root[data-tema="claro"] .dh-lienzo {
   --ht-suelo: rgb(90 58 30 / 0.2); --ht-corteza: #4a3220; --ht-corteza-luz: #7d5c3e; --ht-corteza-media: #5c412b;
-  --hm-s0: #eadcc3; --hm-s1: #f4e8d3; --hm-s2: #f6d6b0; --hm-lejos: #dcc8a7; --hm-lejos-luz: #e9dbc2; --hm-medio: #cdb491;
-  --hm-loma: #b49670; --hm-loma-luz: #c8aa80; --hm-contacto: #3a2410; --hm-borde: #3b322b;
-  --hm-p0: #8f9096; --hm-p1: #9c8c79; --hm-p2: #808b98; --hm-p3: #a09173;
 }
 
 /* El tronco */
@@ -2843,26 +2837,8 @@ html[data-efectos="todos"] .hc-titila.tw3 { animation-duration: 8.8s; animation-
 .h-estrella.sel { fill: color-mix(in oklab, var(--naranja) 14%, transparent); stroke: var(--naranja); stroke-width: 1.6; }
 .h-marca-c { fill: none; stroke: var(--naranja); stroke-width: 1.4; stroke-linecap: round; }
 
-/* El torre de piedras */
-.hm-s0 { stop-color: var(--hm-s0); } .hm-s1 { stop-color: var(--hm-s1); } .hm-s2 { stop-color: var(--hm-s2); }
-.hm-cielo { fill: url(#h-m-cielo); }
-.hm-lejos { fill: var(--hm-lejos); } .hm-lejos-luz { fill: var(--hm-lejos-luz); } .hm-medio { fill: var(--hm-medio); }
-.hm-loma { fill: var(--hm-loma); } .hm-loma-filo { fill: none; stroke: var(--hm-loma-luz); stroke-width: 2.5; }
-.hm-aro { fill: none; stroke: var(--s3); stroke-width: 1.5; }
-.hm-o0 { stop-color: var(--hm-contacto); stop-opacity: 0.5; } .hm-o1 { stop-color: var(--hm-contacto); stop-opacity: 0; }
-.hm-contacto { fill: url(#h-m-sombra); }
-.hm-guijarro { fill: var(--hm-p1); stroke: var(--hm-borde); stroke-width: 0.8; stroke-linejoin: round; }
-.h-piedra { stroke: var(--hm-borde); stroke-width: 0.9; stroke-linejoin: round; transition: fill 0.25s ease; }
-.h-piedra.hp-0 { fill: var(--hm-p0); } .h-piedra.hp-1 { fill: var(--hm-p1); } .h-piedra.hp-2 { fill: var(--hm-p2); } .h-piedra.hp-3 { fill: var(--hm-p3); }
-.h-piedra.sel { fill: color-mix(in oklab, var(--naranja) 58%, #ffe3b8); }
-.hm-luz { fill: #fff6e6; opacity: 0.34; } .hm-media { fill: #fff6e6; opacity: 0.13; } .hm-sombra { fill: #120c08; opacity: 0.34; }
-.hm-filo { fill: none; stroke: #fff3dc; stroke-width: 1; stroke-linecap: round; opacity: 0.7; }
-.hm-veta { fill: var(--naranja); opacity: 0.5; }
-/* (Campamento 57) Con varias compras en una piedra, la veta se enciende según la parte extra: hasta un tercio, dos tercios o más. */
-.hm-veta.hm-v1 { opacity: 0.2; } .hm-veta.hm-v2 { opacity: 0.36; }
 /* (Campamento 58) La constelación por semanas: un solo vigía, invisible, recibe el toque de todo el cielo. */
 .hc-vigia { fill: transparent; cursor: pointer; }
-.hm-guijarro-luz { fill: #fff6e6; opacity: 0.3; } .hm-guijarro-sombra { fill: #120c08; opacity: 0.3; }
 
 /* Campamento 13B · sellos de lacre, certificado y manta (el dibujo vive en arte-sellos.js y arte-historia.js). */
 .dh-cert-btn { margin: 0 0 14px; }
@@ -11585,8 +11561,8 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 #dh-objeto[data-arte="constelacion"] .dh-obra { background: radial-gradient(circle,#212b55,#0c1a35 90%); }
 #dh-objeto[data-arte="manta"] .dh-obra { background: linear-gradient(125deg,#283d5e,#13253e); }
 #dh-objeto[data-arte="tronco"] .dh-obra { background: radial-gradient(ellipse at 30% 10%,#385a49,#132f2e 90%); }
-#dh-objeto[data-arte="estratos"] .dh-obra, #dh-objeto[data-arte="torre"] .dh-obra { background: linear-gradient(155deg,#416064,#142c39); }
-.dh-horizonte { display: block; pointer-events: none; z-index: -1; position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+#dh-objeto[data-arte="estratos"] .dh-obra { background: linear-gradient(155deg,#416064,#142c39); }
+svg.dh-horizonte { display: block; pointer-events: none; z-index: -1; position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
 #dh-objeto[data-arte="manta"] .dh-horizonte { opacity: .42; }
 #dh-lienzo { max-width: none; width: 100%; min-width: 0; margin: 0; border-radius: 10px; }
 #dh-lienzo svg { max-height: min(33rem,65svh); overflow: visible; }
@@ -11674,8 +11650,6 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 #dh-hoy-lienzo .ht-luz { fill: url(#hoy-h-t-brillo); }
 #dh-hoy-lienzo .hc-cielo { fill: url(#hoy-h-c-cielo); }
 #dh-hoy-lienzo .hc-via { fill: url(#hoy-h-c-via); }
-#dh-hoy-lienzo .hm-cielo { fill: url(#hoy-h-m-cielo); }
-#dh-hoy-lienzo .hm-contacto { fill: url(#hoy-h-m-sombra); }
 #dh-hoy-lienzo .ha-trama { fill: url(#hoy-h-a-trama); }
 #dh-hoy-lienzo .ha-pliegue { fill: url(#hoy-h-a-pliegue); }
 #dh-hoy-lienzo .ha-luz { fill: url(#hoy-h-a-luz); }
@@ -12023,12 +11997,29 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 .h-const .hc-aro,.h-const .hc-marca { stroke:#ffc66e; opacity:.88; }
 .h-const .hc-linea { stroke:#f4ddff; stroke-width:1; opacity:.75; }
 .h-const .hc-calido { stroke:#ffb451; opacity:.26; }
-.dh-lienzo .h-torre {
-  --hm-p0:#599991; --hm-p1:#cc7755; --hm-p2:#737cb1; --hm-p3:#dca45b; --hm-borde:#422939;
+/* Los cantos del río tienen color propio también en la sala y en el álbum. */
+.rio-canto > path:not(.h-piedra) { pointer-events: none; }
+#dh-lienzo .h-torre { overflow: hidden; border-radius: inherit; }
+#dh-objeto[data-arte="torre"] .dh-obra { background:#143846; padding:0 0 14px; align-self:start; }
+#dh-objeto[data-arte="torre"] #dh-lienzo { border-radius:17px 17px 0 0; }
+#dh-objeto[data-arte="torre"] #dh-taller { width:min(calc(100% - 24px),24rem); }
+@media (hover:hover) {
+  #dh-lienzo .h-piedra:not(.sel):hover { stroke:#ffeaaf; stroke-width:2.5; }
 }
-.dh-lienzo .h-piedra { stroke-width:.65; }
-.h-torre .hm-luz { opacity:.48; }
-.h-torre .hm-sombra { fill:#291b33; opacity:.3; }
+@keyframes rio-flotar { 0%,60%,100% { transform:translateY(0); } 32% { transform:translateY(1.8px); } 74%,88% { transform:translateY(3px); } }
+@keyframes rio-mirar { 64%,94% { transform:rotate(0); } 77%,87% { transform:rotate(-9deg); } }
+@keyframes rio-parpadear { 0%,30%,35%,100% { transform:scaleY(1); } 32%,33% { transform:scaleY(.1); } }
+@keyframes rio-fluir { to { transform:translateX(5px); opacity:.44; } }
+@keyframes rio-espuma { to { transform:translateY(2px); opacity:.6; } }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] :is(#dh-lienzo[data-visible],#dv-taller[open]) .rio-boya { animation:rio-flotar 6s infinite ease-in-out; }
+  html[data-efectos="todos"] :is(#dh-lienzo[data-visible],#dv-taller[open]) .rio-oso { transform-origin:0 0; animation:rio-mirar 6s infinite ease-in-out; }
+  html[data-efectos="todos"] :is(#dh-lienzo[data-visible],#dv-taller[open]) .rio-ojos { transform-box:fill-box; transform-origin:center; animation:rio-parpadear 4.1s infinite; }
+  html[data-efectos="todos"] :is(#dh-lienzo[data-visible],#dv-taller[open]) .rio-agua, html[data-efectos="todos"] :is(#dh-lienzo[data-visible],#dv-taller[open]) .rio-corriente { animation:rio-fluir 2.8s infinite ease-in-out alternate; }
+  html[data-efectos="todos"] :is(#dh-lienzo[data-visible],#dv-taller[open]) .rio-corriente { animation-direction:alternate-reverse; }
+  html[data-efectos="todos"] :is(#dh-lienzo[data-visible],#dv-taller[open]) .rio-luces { animation:dv-luce 2s infinite ease-in-out alternate; }
+  html[data-efectos="todos"] :is(#dh-lienzo[data-visible],#dv-taller[open]) .rio-cascada { animation:rio-espuma .92s infinite alternate; }
+}
 .dh-lienzo .h-manta {
   --ha-t1:#8ebdcc; --ha-t2:#538aaf; --ha-t3:#345996; --ha-t4:#232f6b; --ha-crudo:#fae7bf;
 }
