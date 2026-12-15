@@ -57,14 +57,18 @@ function responder(b, pieza, dibujo, audio, mensaje, ambiente, avisar) {
   if (pieza === 'osos') gestoCumbre(false);
   if (pieza === 'tren') document.dispatchEvent(new Event('libro:salida-tren'));
   let real;
+  const saltos = [];
   if (pieza === 'torre') {
     real = document.querySelector('.v-ig-campana')?.animate(
       [0, -20, 15, -9, 5, 0].map(deg => ({ rotate: deg + 'deg', transformOrigin: '50% 0%', transformBox: 'fill-box' })),
       { duration: 1050, easing: 'ease-in-out' });
   }
   if (pieza === 'gallinas') {
-    const aves = [...document.querySelectorAll('.v-gallina, .v-capa-gallina path')].find(el => el.getBoundingClientRect().width);
-    real = aves?.animate([{ translate:'0 0' },{ translate:'0 -4px' },{ translate:'0 0' }], { duration: 340, iterations: 2 });
+    const aves = [...document.querySelectorAll('.v-gallina, .v-capa-gallina use')]
+      .filter(el => getComputedStyle(el).visibility === 'visible' && el.getBoundingClientRect().width);
+    for (const [i,ave] of aves.entries()) {
+      saltos.push(ave.animate([{ translate:'0 0' },{ translate:'0 -4px' },{ translate:'0 0' }], { duration: 340, iterations: 2, delay: i*70 }));
+    }
   }
   if (pieza === 'perro') {
     const perro = [...document.querySelectorAll('.v-capa-perro-echado path, .v-animal, .v-vo-perro')].find(el => el.getBoundingClientRect().width);
@@ -76,7 +80,7 @@ function responder(b, pieza, dibujo, audio, mensaje, ambiente, avisar) {
     { opacity: 0, transform: 'scale(.45)' }, { opacity: 1, transform: 'translateY(-5px)' },
     { opacity: 0, transform: 'translateY(-30px) scale(1.15)' },
   ], { duration: 1600, easing: 'ease-out' });
-  gestos.set(b, [a, real]);
+  gestos.set(b, [a, real, ...saltos]);
   a.onfinish = () => { if (gestos.get(b)?.[0] === a) cancelarGesto(b); };
 }
 
@@ -106,7 +110,15 @@ export function dibujarMirador(host, ambiente, avisar) {
     }
   };
   function sitio(id, selector, nombre, dibujo, audio, mensaje, u = .5, v = .5) {
-    const punto = id === 'tren' ? puntoDelTren() : null;
+    let punto = id === 'tren' ? puntoDelTren() : null;
+    if (id === 'gallinas') {
+      // La estampa ya ocupa un sitio aunque la lámina siga de camino.
+      const patio = host.querySelector('.v-gallina');
+      if (!patio || getComputedStyle(patio).display === 'none') return;
+      const m = patio.getScreenCTM();
+      if (m) punto = new DOMPoint(patio.x.baseVal.value + patio.width.baseVal.value / 2,
+        patio.y.baseVal.value + patio.height.baseVal.value / 2).matrixTransform(m);
+    }
     const r = punto ? { left: punto.x, top: punto.y, width: 1, height: 1 }
       : [...document.querySelectorAll(selector)].map(el => el.getBoundingClientRect()).find(rect => rect.width && rect.height);
     if (!r) return;
@@ -135,7 +147,7 @@ export function dibujarMirador(host, ambiente, avisar) {
   sitio('fuego', '.am-campistas .tr-fuego', 'Avivar la fogata', 'chispas', 'fogata', 'Saltan chispas de la fogata.');
   if (puntoDelTren()) sitio('tren', '.via-puente', 'Llamar al tren', 'vapor', 'tren', 'El tren saluda desde el puente.');
   sitio('perro', '.v-capa-perro-echado path, .v-animal, .v-vo-perro', 'Saludar al perro', 'huella', 'perro', 'El perro levanta las orejas.');
-  sitio('gallinas', '.v-gallina, .v-capa-gallina path', 'Llamar a las gallinas', 'hojas', 'aves', 'Las gallinas picotean en la plaza.');
+  sitio('gallinas', '.v-gallina, .v-capa-gallina use', 'Llamar a las gallinas', 'hojas', 'aves', 'La gallina reúne a sus pollitos.');
   capa.replaceChildren(...lista);
   if (enFoco) (lista.find((b) => b.dataset.sitio === enFoco) ?? $('am-luz')).focus({ preventScroll: true });
 }

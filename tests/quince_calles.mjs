@@ -29,6 +29,11 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1])for(const patio
   if(!l.kiosko||!l.pino)continue;
   plazas++;
   const u=l.kiosko[2];
+  // Durante la mejenga el perro se aparta del corral sin perder el partido.
+  const perro=reparto(l,'tp-mejenga',{dia:'2027-02-14',hora:15.5,escuela:false}).find(v=>v.t==='perroEchado');
+  assert.ok(perro, W+' px · el perro sigue en la plaza');
+  const caja=cajaVecino(perro),aves=l.ocupado[1];
+  assert.ok(caja.x0>=aves.x1||caja.x1<=aves.x0||caja.y0>=aves.y1||caja.y1<=aves.y0,W+' px · el perro no se echa sobre las aves');
   // El partido se lee con las mochilas, las manos y la pelota enteras.
   for(const hilos of [0,3,6]){
     const ronda=reparto(l,'tarde',{hilos});
@@ -46,7 +51,7 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1])for(const patio
     portal:l.nacimiento,limites:l.borde};
   if(patio){
     // Delante del mostrador pasa el reparto. El gato usa los adoquines bajos.
-    for(const [turno,md,h] of [['tarde','12-15',15],['tp-posada','12-19',19],['mananaLibre','12-15',8],['salida','03-03',12],['fresca','12-19',20]]){
+    for(const [turno,md,h] of [['tarde','12-15',15],['tp-posada','12-19',19],['mananaLibre','12-15',8],['salida','03-03',12],['fresca','12-19',20],['tp-mejenga','03-08',15.5]]){
       const dia='2026-'+md;
       const todos=reparto(l,turno,{dia,hora:h,disfraz:true});
       const estaticos=todos.filter(v=>!COSAS.has(v.t));

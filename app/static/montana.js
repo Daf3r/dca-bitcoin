@@ -11,7 +11,7 @@ import { sinMovimiento, conAmbiente, quietudCalle, modoCalle, tallerCalle } from
 import { refugioBandera, volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, nubeDeLluvia, arcoiris, huellaClima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
-import { sitiosPueblo, lugaresPueblo, cajaCasa, altoAtrio, TERRAZA, ANCHO_PERRO, COLA_PERRO, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
+import { sitiosPueblo, lugaresPueblo, cajaCasa, altoAtrio, TERRAZA, animalesPlaza, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
 import { OSOS, osos, sitioOsos, piesOsos, dentroDe, osoTu, planosCarpa, CAJA_TU, K_OSO, PUNTAS_ESTIRA, PUNTAS_SOMBRERO, zetas, CAJA_ZETAS, plantado, etapaOsoNieve } from './arte-osos.js';
 import { escalaValle, formaValle, sitiosValle, sitiosLadera, sitiosDeRoca, roquedo, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, alBordeDelPueblo, quebrada, pasoDelAgua, tule, vidaLago, orillaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
 const f1 = (n) => n.toFixed(1);
@@ -607,33 +607,16 @@ function telefericoValle(host, W, pueblo, camino, L) {
 }
 
 /**
- * (Campamento 34) El pueblo vive: las tres gallinas de la plaza picotean por la mañana y el perro cruza la plaza por la tarde y se echa
- * en su sitio de siempre. Cada gallina y cada perro es su propia capa pequeña (un <svg> encima del dibujo grande y debajo del frente,
+ * (Campamento 34) El pueblo vive: la gallina y los pollitos de la plaza picotean por la mañana y el perro cruza la plaza por la tarde y se echa
+ * en su sitio de siempre. Cada animal va en su propia capa pequeña (un <svg> encima del dibujo grande y debajo del frente,
  * con las coordenadas de la escena en su viewBox) que se mueve entera: solo transform y opacidad de la capa, nada se repinta. Llevan
- * `efecto-ambiente` y se ven solo en su franja de data-mueve (gallinas 7:00–10:00, perro 14:00–16:30); mientras, las del dibujo grande
+ * `efecto-ambiente` y se ven solo en su franja de data-mueve (gallinas 8:00–10:00, perro 14:00–16:30); mientras, las del dibujo grande
  * se esconden. Fuera de su franja, quietos como siempre. El perro cruza una sola vez (al abrir o al empezar su franja) y se queda echado.
  */
-function prepararPueblo(host) {
-  const pie = host.querySelector('#m-v-pie');
+function medirPueblo(host, animales) {
   const svg = host.querySelector(':scope > svg');
-  if (!pie || !svg) return;
-  // La caja de un trazo suelto: se mide un momento dentro del dibujo y se quita.
-  // Medimos juntas las siluetas sin clase. El perro del dibujo puede estar oculto
-  // en su turno de descanso y cada capa, si se insertara antes, forzaría otro cálculo.
-  const gallinas = pie.querySelector('.v-gallina')?.getAttribute('d')?.split(/(?=M)/).filter(Boolean) ?? [];
-  const perro = pie.querySelector('.v-animal')?.getAttribute('d');
-  const medir = perro ? [...gallinas, perro] : gallinas;
-  const trazos = medir.map((d) => {
-    const t = document.createElementNS(NS, 'path');
-    t.setAttribute('d', d);
-    return t;
-  });
-  pie.append(...trazos);
-  return { host, pie, svg, trazos, gallinas, perro };
-}
-
-function medirPueblo({ host, pie, svg, trazos, gallinas, perro }) {
-  const cajas = trazos.map((t) => t.getBBox());
+  const pie = host.querySelector('#m-v-pie');
+  if (!svg || !pie) return;
   // Leer todas las cajas antes de mover las chimeneas o crear capas.
   // El cayuco aún está en el sistema de coordenadas original del lago.
   const cay = svg.querySelector('.lago .v-cayuco');
@@ -644,14 +627,13 @@ function medirPueblo({ host, pie, svg, trazos, gallinas, perro }) {
     try { caja = cam.getBBox(); } catch { /* queda en su dibujo original */ }
   }
   return () => {
-    for (const t of trazos) t.remove();
-    animalesDelPueblo(host,gallinas,perro,cajas);
+    animalesDelPueblo(host, animales);
     ambientalesDelValle(host,barca);
     if (caja) campanaDelPueblo(host,cam,caja);
   };
 }
 
-function animalesDelPueblo(host,gallinas,perro,cajas) {
+function animalesDelPueblo(host, { gallinas, perro }) {
   const frente = host.querySelector(':scope > svg.frente');
   const capa = (clase, [x, y, w, h], html, vars = {}) => {
     const s = document.createElementNS(NS, 'svg');
@@ -661,18 +643,15 @@ function animalesDelPueblo(host,gallinas,perro,cajas) {
     s.innerHTML = html;
     if (frente) frente.before(s); else host.append(s);
   };
-  gallinas.forEach((d, i) => {
-    const b = cajas[i];
-    capa(`v-capa-gallina g${i + 1}`, [b.x - 0.5, b.y - 0.5, b.width + 1, b.height + 1], `<path d="${d}"/>`);
-  });
+  gallinas.forEach(({ dibujo, caja }, i) => capa(`v-capa-gallina g${i+1}`, caja, dibujo));
   if (perro) {
-    const b = cajas[gallinas.length], k = b.width / ANCHO_PERRO, y = b.y + b.height, x0 = b.x + COLA_PERRO * k - 0.2 * k;
+    const { x, y, k, caja: [izq, arriba, w, h] } = perro, x0 = x - .2*k;
     // De pie, de perfil, mirando a donde va (a la derecha): lomo, cabeza, cola y cuatro patas, en sus unidades k (el echado mide 5.2).
     // Llega andando desde cinco largos a la izquierda hasta donde se echa.
     const q = (px, py) => `${f1(x0 + px * k)} ${f1(y + py * k)}`;
     const anda = `M${q(0, -2.4)}L${q(3.6, -2.4)}L${q(4.4, -3.4)}L${q(5.3, -3.3)}L${q(5.2, -2.6)}L${q(4.4, -1.6)}L${q(4.1, -1.6)}L${q(4.1, 0)}L${q(3.6, 0)}L${q(3.5, -1.3)}L${q(1.1, -1.3)}L${q(1, 0)}L${q(0.5, 0)}L${q(0.5, -1.5)}L${q(-0.1, -1.9)}L${q(-0.9, -3)}L${q(-0.6, -3.1)}L${q(0, -2.4)}Z`;
-    capa('v-capa-perro v-capa-perro-anda', [x0 - 1.4 * k, y - 3.9 * k, 7.2 * k, 4.2 * k], `<path d="${anda}"/>`, { '--dx': `${f1(-5 * b.width)}px` });
-    capa('v-capa-perro v-capa-perro-echado', [b.x - 0.5, b.y - 0.5, b.width + 1, b.height + 1], `<path d="${perro}"/>`);
+    capa('v-capa-perro v-capa-perro-anda', [x0 - 1.4 * k, y - 3.9 * k, 7.2 * k, 4.2 * k], `<path d="${anda}"/>`, { '--dx': `${f1(-5 * w)}px` });
+    capa('v-capa-perro v-capa-perro-echado', [izq-.5, arriba-.5, w+1, h+1], `<path d="${perro.dibujo}"/>`);
   }
 }
 
@@ -1512,7 +1491,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // no hay oseznos en la plaza) y se rehacen con ellos al cambiar de turno (`libro:turno`).
   const pisV = valle.piscuchas.slice(0, piscuchasDelValle(personas)).map((q) => ({ ...q, k: kp, hilo: null }));
   // (Campamento 43, idea 154) La milpa con su gente: dos sitios dentro de la parcela, para los que la trabajan (donde no hay milpa, ninguno).
-  const lugV = lugaresPueblo(pb);
+  const lugV = lugaresPueblo(pb), animales = animalesPlaza(pb);
   lugV.milpa = cm.milpa ? sitiosMilpa(cm.milpa, pb.u * 0.7) : [];
   const C = window.libroCielo, infoV = { lug: conArbol(lugV, arbolV), sol: solV, cometas: C?.piscuchas && !C.piscuchas(C.dia()) ? [] : pisV, turno: turnoDelPueblo(), conCapa: tocable && !pelicula, entrada: !tocable && !pelicula,
     camino: conCamino && pb.plaza ? { ...valle.camino, u: pb.u, pts, arbol: arbolV, caja: [pb.caja[0], pb.yg - 16 * pb.u, pb.caja[2]] } : null };
@@ -1522,7 +1501,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   host.style.setProperty('--v-suelo-atras', `${f1(pb.yg - TERRAZA * pb.u)}px`);
   host.style.setProperty('--v-sol', String(solV));
   const aportes = hoyC ? escenaDiciembre(hoyC, horaC)?.aportes?.length ?? 0 : 0;
-  s += `<g id="m-v-pie">${conCamino ? caminoReal(valle.camino) : ''}${pueblo(pb, { aportes, tienda: host.id === 'montana' && lugV.umbrales, ventanas: personas, evitar: arbolV ? [arbolV.x - arbolV.ra, arbolV.x + arbolV.ra] : null, vecinos: htmlVecinos(infoV, infoV.turno), obras: C?.obrasDelPueblo ? C.obrasDelPueblo(C.dia()) : null })}${farolHito ? farolDelPueblo(infoV.lug) : ''}${piscuchas(pisV)}${arbolV ? arbolPrimerDia(arbolV) : ''}${primerPlano({ W, H, sitios: sitiosPP, huecos: huecosPP, k: Math.max(1, pb.u0 * 0.62), forma: valle.forma })}</g>`;
+  s += `<g id="m-v-pie">${conCamino ? caminoReal(valle.camino) : ''}${pueblo(pb, { aportes, animales, tienda: host.id === 'montana' && lugV.umbrales, ventanas: personas, evitar: arbolV ? [arbolV.x - arbolV.ra, arbolV.x + arbolV.ra] : null, vecinos: htmlVecinos(infoV, infoV.turno), obras: C?.obrasDelPueblo ? C.obrasDelPueblo(C.dia()) : null })}${farolHito ? farolDelPueblo(infoV.lug) : ''}${piscuchas(pisV)}${arbolV ? arbolPrimerDia(arbolV) : ''}${primerPlano({ W, H, sitios: sitiosPP, huecos: huecosPP, k: Math.max(1, pb.u0 * 0.62), forma: valle.forma })}</g>`;
   const { ini: cIni, fin: cFin } = valle.camino; // las cajas [x0, y0, x1, y1] del camino y del árbol: los árboles de honor y el papel picado las esquivan
   const cajasValle = [[Math.min(cIni[0], cFin[0]), Math.min(cIni[1], cFin[1]) - 8, Math.max(cIni[0], cFin[0]), Math.max(cIni[1], cFin[1]) + 4]];
   if (arbolV) cajasValle.push([arbolV.x - arbolV.ra, arbolV.y - arbolV.ra * 1.3, arbolV.x + arbolV.ra, arbolV.y + 4]);
@@ -1808,12 +1787,11 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
     };
     // El poste lee los obstáculos con la placa aún en memoria.
     // Los asientos finales de la familia se suman al dibujarlo.
-    const pueblo = (tocable || ambiente) && !pelicula ? prepararPueblo(host) : null;
     const boton = tocable && !pelicula && !ambiente ? host.parentElement?.querySelector('#m-parada') : null;
     boton?.removeAttribute('data-subiendo');
     let colocarPoste;
     const medirFrente = (placa, yo) => {
-      if (pueblo) colocarPueblo = medirPueblo(pueblo);
+      if ((tocable || ambiente) && !pelicula) colocarPueblo = medirPueblo(host, animales);
       if (boton && parada) {
         const l = enAltura(altitud(parada.datos.m, esc));
         colocarPoste = parada.medir(boton, parada.datos, {

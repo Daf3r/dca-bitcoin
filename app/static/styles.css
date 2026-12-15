@@ -5127,7 +5127,6 @@ html:is([data-fiesta="agostinas"], [data-fiesta="patrias"]) .v-fiesta { display:
 /* La gente y los animales: siluetas quietas. */
 /* (Campamento 35) El perro, de color canela (oscuro se leía como una mancha). */
 .v-animal { fill: color-mix(in oklab, #b07a45 var(--v-luz), var(--monte-sombra)); }
-.v-gallina { fill: color-mix(in oklab, #b8643a var(--v-luz), var(--monte-sombra)); }
 /* (Pulido del pueblo) El muro de piedra de la terraza de la fila de atrás. */
 .v-terraza { fill:color-mix(in oklab,var(--copa) 74%,var(--monte)); }
 .v-pueblo :where(.v-fuego,.v-maqui,.v-ceiba) {
@@ -5624,10 +5623,15 @@ html[data-ambiente~="humo"][data-efectos="todos"] .montana svg.v-amb-humo { disp
 html[data-ambiente~="cayuco"][data-efectos="todos"] .montana svg.v-amb-cayuco { will-change: transform; }
 html[data-efectos="todos"][data-mueve="gallinas"] svg.v-capa-gallina, html[data-efectos="todos"][data-mueve="perro"] svg.v-capa-perro { display: block; }
 html[data-efectos="todos"][data-mueve="gallinas"] #m-v-pie .v-gallina, html[data-efectos="todos"][data-mueve="perro"] #m-v-pie .v-animal { visibility: hidden; }
-.v-capa-gallina path { fill: color-mix(in oklab, #b8643a var(--v-luz), var(--monte-sombra)); }
-.montana svg.v-capa-gallina { transform-origin: 50% 100%; animation: gallina-pica calc(var(--t-accion) * 0.6) steps(1) infinite; }
+.montana svg.v-capa-gallina { transform-origin: 50% 55%; animation: gallina-pica calc(var(--t-accion) * 0.6) steps(1) infinite; }
 .montana svg.v-capa-gallina.g2 { animation-delay: -1.35s; } .montana svg.v-capa-gallina.g3 { animation-delay: -2.55s; }
-@keyframes gallina-pica { 0%, 50%, 92%, 100% { transform: none; } 56%, 70% { transform: rotate(24deg); } 63% { transform: rotate(10deg); } 78% { transform: rotate(-6deg); } }
+.v-capa-gallina:is(.g2,.g3) { --picar:-1; }
+@keyframes gallina-pica {
+  0%, 50%, 92%, 100% { transform: none; }
+  56%, 70% { transform: translateY(7%) rotate(calc(21deg * var(--picar, 1))); }
+  63% { transform: translateY(3%) rotate(calc(10deg * var(--picar, 1))); }
+  78% { transform: rotate(calc(-6deg * var(--picar, 1))); }
+}
 .v-capa-perro path { fill: color-mix(in oklab, #b07a45 calc(var(--v-luz) + var(--vo-noche, 0%)), var(--monte-sombra)); } /* (67b) de noche, con la luz de los vecinos: no se pierde contra la calle */
 .montana svg.v-capa-perro-anda { animation: perro-cruza 22s linear forwards; }
 .montana svg.v-capa-perro-echado { animation: perro-echa 22s linear forwards; }
@@ -12955,8 +12959,8 @@ html[data-cielo=noche] .montana .v-vo-pelo { fill:#dec9bb; }
 html[data-cielo=noche] .montana .v-vo-pelo2 { fill:#ffedd2; }
 html[data-cielo=noche] .montana .v-vo-som { fill:#b58280; }
 .montana .v-vecinos { --vo-verde:#119782; --vo-palma:#ffbd56; --vo-rojo:#e64138; --vo-maiz:#fc8c34; }
-html:is([data-cielo=amanecer],[data-cielo=atardecer]) :is(.v-tiendita,.v-portada) { opacity:.92; }
-html[data-cielo=noche] :is(.v-tiendita,.v-portada) { opacity:.78; }
+html:is([data-cielo=amanecer],[data-cielo=atardecer]) :is(.v-tiendita,.v-portada,.v-gallina,.v-capa-gallina use) { opacity:.92; }
+html[data-cielo=noche] :is(.v-tiendita,.v-portada,.v-gallina,.v-capa-gallina use) { opacity:.78; }
 html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { display:none; }
 
 
