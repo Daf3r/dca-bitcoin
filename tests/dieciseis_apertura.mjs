@@ -8,7 +8,7 @@ const b=await chromium.launch(),s=await servidor('portafolio');
 try {
   for (const caso of ['completa','giro','sin firmas','privacidad']) {
     const lector=caso==='giro';
-    const config=lector?{rol:'admin'}:{};
+    const config=lector?{rol:'admin'}:caso==='completa'?{incursion:1}:{};
     const {p,cerrar}=await pagina(b,s.url,{width:430,height:873,dia:'2026-12-15',hora:15,muestra:true,lector,config});
     if(lector)await p.emulateMedia({reducedMotion:'reduce'});
     if(caso==='sin firmas')await p.route('**/api/firmas',r=>r.fulfill({status:503,json:{error:'Firmas no disponibles'}}));
@@ -67,6 +67,10 @@ try {
       assert.equal(await calle.evaluate(e=>e.isConnected),true,'la plaza se monta una vez');
       assert.equal(await p.locator('#m-parada').evaluate(e=>e.inert),false,'la meta se puede abrir');
       assert.equal(await p.locator('#m-yo').count(),1);
+      // Historia se conecta después del primer relieve. Recupera su plano
+      // sin otro cambio de tamaño, incluso con la preferencia ya guardada.
+      assert.equal(await p.locator('#montana[data-incursion] .in-castillo').count(),1);
+      assert.equal(await p.locator('#montana .in-orillas').count(),1);
       for(const nombre of ['compras','yo','precio','mensajes','firmas','fiesta','cumples']){
         assert.equal(peticiones.get('/api/'+nombre),1,nombre+' se consulta solo una vez');
       }

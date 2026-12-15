@@ -369,6 +369,12 @@ function niebla(W, H, y) {
 }
 let estado = null;
 
+// Historia puede llegar después de la primera pintura. Solo se conserva
+// el plano del dibujo vigente, igual que la franja del tren.
+export function planoDeOrillas(host) {
+  return estado?.host === host ? estado.orillas : null;
+}
+
 // El recorrido completo incluye el vapor de la locomotora. Es el mismo
 // tanto si lo dibuja el SVG como si la sierra está en el lienzo de Pixi.
 export function franjaDelTren(host) {
@@ -1763,10 +1769,11 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
       // El tablón queda en el llano, fuera de las zonas de toque de la plaza,
       // el lago y la fauna. No se monta dentro de la película ni en la tele.
       if (tablon && tocable) {
-        host.dispatchEvent(new CustomEvent('libro:relieve', {detail:{
+        estado.orillas = {
           W, H, sy:c.sy, by, techo, ladoV, acostado:valle.forma === 'acostado',
           via:hayVia ? via.via : Math.min(by-15,c.sy+H*.3), trenK:hayVia ? via.k : 0,
-        }}));
+        };
+        host.dispatchEvent(new CustomEvent('libro:relieve', { detail: estado.orillas }));
         tablon.hidden = !cartel;
         if (cartel) {
           const { x, y, ancho, alto } = cartel;

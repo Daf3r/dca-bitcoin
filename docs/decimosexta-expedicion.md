@@ -7,6 +7,7 @@ La montaña y la plaza pueden aparecer mientras se descargan los interiores. El 
 - La portada confirma el rol al recibir la cuenta y respeta el espacio de «Anotar». Al llegar la hoja completa se mide el escenario y se aprovecha un turno libre si el navegador lo ofrece.
 - El paisaje y el resto del libro comparten las consultas de banderas, cumpleaños, firmas y fiesta. Si falta una, la carga habitual conserva su último valor disponible. No se duplica la consulta.
 - Para reutilizar el dibujo deben coincidir el día, la cuenta, el libro y las medidas. Si cambia la orientación o llega una corrección, manda el dibujo nuevo. Las acciones del paisaje se habilitan cuando ya tienen respuesta.
+- Si Historia termina de cargar después de la montaña, recibe las medidas del relieve actual. Al activar las dos orillas desde el pueblo, la torre y el castillo aparecen aunque el primer dibujo ya haya terminado.
 - La búsqueda de sitio para las estrellas omite las filas que quedan fuera de alcance. Entre el relieve y el cielo queda un turno para atender la entrada.
 
 ### Comprobación
