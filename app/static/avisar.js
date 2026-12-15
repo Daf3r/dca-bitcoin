@@ -47,13 +47,16 @@ function situarAviso() {
  * (Campamento 69) `sello`: lo recién anotado llega con el oso y su sello de lacre con la huella (decorativo; el texto ya lo dice);
  * con el nombre de otro osito de la interfaz (`'cobija'`), ese acompaña al aviso.
  */
-export function avisar(texto, accion = null, temporal = false, { etiqueta = null, ms = TIEMPO_AVISO, sello = false, efemeride = false } = {}) {
+export function avisar(texto, accion = null, temporal = false, { etiqueta = null, ms = TIEMPO_AVISO, sello = false, efemeride = false, titular = null } = {}) {
   // El saludo del calendario cede el sitio a los avisos del libro y de red.
   if (efemeride && !$('aviso').hidden) return;
   clearTimeout(avisoTimer);
   reconectando = false;
   const caja = $('aviso');
   $('aviso-txt').textContent = texto;
+  const breve = $('aviso-titular');
+  breve.textContent = efemeride && texto ? titular || texto : '';
+  if (efemeride) breve.style.setProperty('--aviso-ms', `${ms}ms`);
   caja.hidden = !texto;
   caja.toggleAttribute('data-efemeride', Boolean(efemeride && texto));
   vistaValle?.disconnect();

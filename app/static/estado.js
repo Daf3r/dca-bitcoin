@@ -37,8 +37,24 @@ export function rutaCercana() {
   return recorrido;
 }
 
+// apertura.js entrega el mismo arreglo de la lectura inicial a la
+// cabecera y a cargarCompras. Solo se comparte ese primer informe.
+// Una edición, el cambio de día o una cotización nueva invalidan el pase.
+let anticipo;
+export function adelantarResumen(compras, precio, hoy = hoyISO()) {
+  fijarR(resumen(compras, precio, hoy));
+  anticipo = {compras, precio, hoy};
+}
+export function actualizarResumen(compras, precio, hoy = hoyISO()) {
+  const a = anticipo;
+  anticipo = undefined;
+  if (a && a.compras === compras && a.precio === precio && a.hoy === hoy) return;
+  fijarR(resumen(compras, precio, hoy));
+}
+
 /** R se reasigna solo desde aquí: los demás módulos la leen (enlace vivo) pero no la pueden asignar. */
 export function fijarR(nuevo) {
+  anticipo = undefined;
   if (recorrido && (R.sats!==nuevo.sats || R.n!==nuevo.n || R.items.some((c,i)=>{
     const o=nuevo.items[i];
     return !o || c.fecha!==o.fecha || c.sats!==o.sats || c.tipo!==o.tipo || c.extra!==o.extra || c.monto!==o.monto;

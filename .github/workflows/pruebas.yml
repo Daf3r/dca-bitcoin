@@ -68,6 +68,7 @@ jobs:
           node tests/catorce_calle.mjs
           node tests/quince_calles.mjs
           node tests/quince_planos.mjs
+          node tests/quince_ritmo.mjs
           node tests/catorce_plazuela.mjs
           node tests/catorce_relato.mjs
           node tests/catorce_navidad.mjs
@@ -226,6 +227,9 @@ jobs:
           node tests/novena_refugios.mjs
           node tests/catorce_plaza.mjs
           node tests/quince_plaza.mjs
+          node tests/quince_cielo.mjs
+          node tests/quince_faroles.mjs
+          node tests/quince_llegada.mjs
           node tests/catorce_costumbres.mjs
           node tests/catorce_sin_tocar.mjs
           node tests/catorce_claro.mjs

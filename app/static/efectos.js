@@ -14,14 +14,15 @@
   const raiz = document.documentElement;
   // (Rendimiento iPhone) Para medir en el aparato técnica por técnica: `/medir?sin=capas,velo,pausa,bruma` apaga esas técnicas
   // (`html[data-sin]`): «capas», la escena en capas (montana.js); «velo», el velo como capa propia (CSS); «pausa», el ambiente quieto
-  // al deslizar (abajo); «bruma», devuelve el desenfoque de la sierra lejana en el teléfono (CSS). Solo en /medir y solo en esta
+  // al deslizar (abajo). «Bruma» devuelve el desenfoque de la sierra lejana en el teléfono (CSS).
+  // «Nativo» mantiene las capas pero calcula el movimiento con JavaScript. Solo en /medir y solo en esta
   // pestaña (lo guarda sessionStorage: «Medir otra vez» lo conserva; `/medir?sin=` lo quita). «Medir este aparato» lo dice en el
   // texto del aparato. La app normal nunca lo lee.
   try {
     if (location.pathname === '/medir') {
       const q = new URLSearchParams(location.search);
       if (q.has('sin')) sessionStorage.setItem('libro.sin', q.get('sin') || '');
-      const sin = (sessionStorage.getItem('libro.sin') || '').split(',').map((x) => x.trim()).filter((x) => ['capas', 'velo', 'pausa', 'bruma'].includes(x));
+      const sin = (sessionStorage.getItem('libro.sin') || '').split(',').map((x) => x.trim()).filter((x) => ['capas', 'velo', 'pausa', 'bruma', 'nativo'].includes(x));
       if (sin.length) raiz.dataset.sin = sin.join(' ');
     }
   } catch { /* sin almacenamiento: se mide con todo */ }

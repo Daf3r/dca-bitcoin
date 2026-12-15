@@ -1349,9 +1349,41 @@
    * (Campamento 51, idea 228) La frase del foco para la línea de hoy: solo si ese día tiene algo raro (de mes o más raro), la del
    * primero de la tabla; si no, null (los días de rutina no hay aviso: lo común es callado). Sin «tú» y sin verbos de mandar.
    */
-  function fraseDelFoco(f) {
-    for (const fo of FOCOS) if (RAREZA.indexOf(fo.rareza) >= 2 && fo.frase && fo.delDia(f)) { const t = fo.frase(f); if (t) return t; }
+  // Un titular para el trozo de cielo bajo el saldo. Comparte el orden
+  // del calendario con la frase completa, incluso cuando coinciden dos fiestas.
+  const TITULOS = {
+    nochebuena:'Nochebuena', navidad:'Navidad', fin:'Fin de año', anio:'Año Nuevo', reyes:'Día de Reyes',
+    ramos:'Ramos', jueves:'Jueves Santo', viernes:'Viernes Santo', gloria:'Sábado Santo', pascua:'Pascua',
+    madre:'Día de la Madre', padre:'Día del Padre', agosto5:'Feria de agosto', agosto6:'Divino Salvador', antorcha:'Farolitos',
+    nino:'Día de la Niñez', difuntos1:'Coronas', difuntos2:'Las velitas', inditos:'Los Inditos',
+    desfile:'Independencia', cruz:'Día de la Cruz', circo:'El circo', casa:'Pintura fresca', osezno:'Nuevo osezno',
+    ramada:'La ramada', globo:'Los globos', mural:'Nuevo mural', zompopos:'Zompopos',
+    azacuanes:'Azacuanes', posada:'Primera posada', luna:'Luna llena',
+    '03-01':'Hay mangos', '05-01':'La siembra', '07-15':'La canícula',
+    '08-15':'La dobla', '11-03':'Día de tapisca',
+  };
+  function avisoFoco(f) {
+    for (const fo of FOCOS) {
+      if (!fo.frase || RAREZA.indexOf(fo.rareza) < 2 || !fo.delDia(f)) continue;
+      const texto = fo.frase(f);
+      if (!texto) continue;
+      if (fo.id === 'temporada') return {texto, titular: TITULOS[f.slice(5)] ?? 'Atolada'};
+      let k = fo.id;
+      if (k === 'historia') k = historiaDelDia(f).id;
+      else if (k === 'navidad') k = festivo(f);
+      else if (k === 'fiestas') k = fiestaDelAnio(f);
+      return {texto, titular: TITULOS[k] ?? texto};
+    }
     return null;
+  }
+  const fraseDelFoco = f => avisoFoco(f)?.texto ?? null;
+  function avisoValle(f) {
+    const aviso = avisoFoco(f);
+    if (aviso) return aviso;
+    const mes = estacionDelDia(f);
+    if (!mes || !FRASE_ESTACION[mes]) return null;
+    const titulo = mes === 'marzo' || mes === 'septiembre' ? 'Equinoccio' : 'Solsticio';
+    return {texto: FRASE_ESTACION[mes], titular: titulo};
   }
   /**
    * (Campamento 51, idea 225) Lo que pesa el que se mueve, si va en capas pequeñas (montana.js): cuántas capas y cuántas animaciones en
@@ -1639,6 +1671,6 @@
   if (typeof setTimeout === 'function') siguientePaso();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplicar(); });
   window.libroCielo = { tiempo, climaElegido, elegirClima, dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, verdor, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
-    planetas, planetasAhora, elongaciones, estacionDelDia, fraseDelCielo,
+    planetas, planetasAhora, elongaciones, estacionDelDia, fraseDelCielo, avisoValle,
     director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, disfrazDelDia,llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, baul: BAUL, baulDeLaCumbre, relevoDelBaul, nocheDeTu, animalDelPueblo, poseValle, valle: VALLE, orillaDelLago, orilla: ORILLA, banistas, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, pesoToque: PESO_TOQUE, tocaElBloque, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora };
 })();

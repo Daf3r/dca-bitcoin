@@ -1249,6 +1249,13 @@ try {
       const sin = await r.p.evaluate(() => ({ sin: document.documentElement.dataset.sin, capas: document.querySelectorAll('svg.capa').length, grupos: document.querySelectorAll('#montana svg g.par').length, aparato: document.getElementById('me-aparato').textContent }));
       eq([sin.sin, sin.capas, sin.grupos], ['capas pausa', 0, 3], 'medir: /medir?sin=capas,pausa apaga esas técnicas (la escena como antes)');
       ok(sin.aparato.includes('para comparar, sin: capas, pausa'), `medir: el texto del aparato lo dice (${sin.aparato})`);
+      await r.p.goto(`${srv.url}/medir?sin=nativo`);
+      await r.p.waitForSelector('#d-medir[open]', { timeout: 15000 });
+      await r.p.waitForFunction(() => document.querySelector('#montana > .par-cielo')?.style.transform);
+      ok(await r.p.evaluate(() => document.documentElement.dataset.sin === 'nativo' &&
+        !document.getAnimations().some(a => a.effect?.target?.matches('.par,.escena-velo') &&
+          window.ScrollTimeline && a.timeline instanceof ScrollTimeline)),
+      'medir: al comparar sin la línea de tiempo siguen moviéndose las capas por fotograma');
       await r.p.goto(`${srv.url}/`);
       await r.p.waitForTimeout(1500);
       eq(await r.p.evaluate(() => [document.documentElement.dataset.sin ?? null, document.querySelectorAll('#montana > svg.capa').length]), [null, 3], 'medir: fuera de /medir no se lee nunca');
@@ -2754,15 +2761,19 @@ try {
       // --- Teléfono acostado (idea 64): la escena mide la pantalla, el saldo a la izquierda y la montaña a la derecha.
       for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
         const r = await entrar(navegador, srv, ADMIN, { viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }, sinAvisos);
+        // La primera composición se entrega por partes. La placa falta
+        // mientras el oso todavía está en la base o subiendo.
+        await r.p.waitForSelector('#m-yo:not(.anda) ~ #m-etiquetas .yo-txt');
         const m = await r.p.evaluate(() => {
           const b = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
           const esc = b('.escena'), saldo = b('.saldo'), yo = b('.yo'), btn = b('.anotar'), saludo = b('#saludo'), k = b('.saldo-k'), prox = b('#prox');
-          return { alto: innerHeight, esc: esc.height, saldoR: saldo.right, saldoB: saldo.bottom, yoX: yo ? yo.left : null, btnT: btn.top, btnL: btn.left, btnR: btn.right,
+          return { alto: innerHeight, esc: esc.height, pie: b('#montana').bottom, pueblo: b('.v-pueblo')?.width, saldoR: saldo.right, saldoB: saldo.bottom, yoX: yo ? yo.left : null, btnT: btn.top, btnL: btn.left, btnR: btn.right,
             saludoB: saludo.bottom, kT: k.top, proxB: prox.bottom, scrollX: document.documentElement.scrollWidth > innerWidth };
         });
         ok(Math.abs(m.esc - m.alto) <= 2, `${w}×${h} acostado: la escena mide la pantalla (${m.esc} de ${m.alto})`);
         ok(m.yoX > m.saldoR, `${w}×${h}: «Tú» (x=${Math.round(m.yoX)}) queda a la derecha del saldo (${Math.round(m.saldoR)})`);
         ok(m.btnL < 60 && m.btnR < w * 0.5, `${w}×${h}: «Anotar» baja a la esquina izquierda`);
+        ok(m.pueblo>0 && m.pie+3<=m.btnT, `${w}×${h}: la plaza sigue a la vista encima de Anotar`);
         ok(m.proxB <= m.btnT + 2, `${w}×${h}: el saldo no pisa el botón (${Math.round(m.proxB)} ≤ ${Math.round(m.btnT)})`);
         ok(m.kT >= m.saludoB - 4, `${w}×${h}: el saludo no pisa «Tu saldo»`);
         ok(!m.scrollX, `${w}×${h} acostado: sin scroll horizontal`);

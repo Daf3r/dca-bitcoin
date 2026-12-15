@@ -3359,6 +3359,15 @@ html[data-pestanas] .indice { display: none; }
 .med-rejilla .medalla b { font-size: 0.9375rem; line-height: 1.2; color: var(--txt); }
 .med-rejilla .medalla small { font-size: 0.8125rem; color: var(--txt2); }
 .res-medallas .secundario { margin-top: 16px; }
+/* Junto al Diario hay espacio para leer el relieve y la cinta de cada medalla. */
+@media (min-width:1100px) {
+  .col-lateral .med-rejilla .med { width:72px; height:85px; margin-bottom:8px; }
+  .col-lateral .med-rejilla .medalla { padding-block:18px; }
+  .col-lateral .med-rejilla .medalla:not(.bloq) {
+    background:radial-gradient(ellipse at 50% 8%,color-mix(in srgb,var(--naranja) 13%,transparent),transparent 70%),var(--s2);
+  }
+  .col-lateral .res-medallas .secundario { justify-self:stretch; justify-content:center; }
+}
 @media (min-width: 700px) {
   .med-rejilla { grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); } /* (campamento 20) antes 4 fijas: a media página, «5 años comprando» se salía */
 }
@@ -5568,6 +5577,25 @@ html[data-efectos="todos"][data-mueve="teleferico"] .tele-cabina { animation: te
 }
 #m-osos [data-vigia=catalejo] { fill:#172b42; stroke:#ffbf58; }
 #m-osos [data-vigia=saludo] { fill:#ea4254; stroke:#fff3cc; }
+#m-osos [data-vigia=farol] { fill:#ffe36f; stroke:#a04318; }
+#m-osos [data-vigia=estrella] { fill:#ffffd5; stroke:#79dbfc; }
+/* La señal ya tiene luz y vidrio en el refugio. La misma linterna
+   acompaña al guía en la última respuesta, dentro de su silueta. */
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-ligero],[data-reposo],[data-escena-fuera],[data-discreto]) {
+    #m-campos .campo[data-senal] { --farol-a:1; }
+    #m-campos [data-senal] .farol-cuerpo { fill:#fffbd4; }
+    #m-campos [data-senal] .farol-halo { transform-box:fill-box; transform-origin:center; transform:scale(1.4); }
+    #m-yo .oso-tu[data-responde] .oso-palo {
+      fill:#ffbf53; stroke:#74312a; stroke-width:.58px; stroke-linecap:round; stroke-linejoin:round;
+    }
+    #m-yo .oso-tu[data-responde=faro] .oso-palo { fill:#ffef81; stroke:#b64511; }
+    #m-yo .oso-tu[data-responde=molino] .oso-palo { fill:#ffecca; stroke:#cd3928; }
+    #m-yo .oso-tu:is([data-responde=tren],[data-responde=cabina]) .oso-palo { fill:#e85037; stroke:#fff0ad; }
+    #m-yo .oso-tu[data-responde=cristal] .oso-palo { fill:#a2f7ee; stroke:#045a72; }
+    #m-yo .oso-tu[data-responde=nido] .oso-palo { fill:#fff7c0; stroke:#1e4867; }
+  }
+}
 .oso-brazos { display: none; fill: color-mix(in oklab, var(--pelo) 93%, var(--luz-roca, #fff)); }
 html[data-efectos="todos"] .osos.estira-1:not([data-sin-estirar]) > .oso:nth-of-type(1) .oso-brazos,
 html[data-efectos="todos"] .osos.estira-2:not([data-sin-estirar]) > .oso:nth-of-type(2) .oso-brazos,
@@ -10371,8 +10399,32 @@ html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(-
 @media (max-height:410px) and (max-width:1099px) and (min-aspect-ratio:3/2) {
   /* La cuenta y el saludo comparten un renglón. encajarSaludo comprueba si cabe. */
   html:not([data-tv]) #saludo { flex-basis:auto; margin-top:0; }
-  html:not([data-tv]) .saldo { top:60px; }
-  html:not([data-tv]) .saldo .prox { margin-top:5px; }
+  /* La cotización deja libre el mástil. Con letra grande se puede
+     seguir bajando hasta los adoquines. */
+  html:not([data-tv]) .escena .cima { padding-top:4px; align-items:flex-start; }
+  html:not([data-tv]) .cotizacion { grid-template-columns:auto auto auto; font-size:.72rem; margin-top:4px; padding:3px 8px; line-height:1.12; max-width:11rem; }
+  html:not([data-tv]) .saldo { top:calc(var(--toque) + 10px); }
+  html:not([data-tv]) .cot-v { font-size:1.02rem; }
+  html[data-pestanas]:not([data-tv]) .escena { min-height:min(65vw,calc(106px + 10rem)); }
+  html:not([data-tv]) .saldo-cab { width:max-content; max-width:calc(100vw - 212px); align-items:center; }
+  html:not([data-tv]) .saldo-v { padding-top:7px; }
+  html:not([data-tv]) .saldo-d { row-gap:1px; margin-top:2px; }
+  html:not([data-tv]) .saldo .prox button {
+    --aire-meta:max(5px, (var(--toque) - 1lh) / 2);
+    background:none; text-shadow:0 0 5px var(--cielo-sombra), 0 0 2px var(--cielo-sombra);
+  }
+  html:not([data-tv]) .saldo .prox { margin-top:3px; }
+}
+/* Con letra muy grande la meta ocupa dos renglones. Reservar un solo
+   objetivo táctil completo entre la ganancia y la barra de navegación. */
+@media (max-height:360px) and (max-width:1099px) and (min-aspect-ratio:3/2) {
+  html:not([data-tv]) .saldo .prox button {
+    --aire-meta:2px;
+    background:var(--cielo-sombra);
+    padding-block:0;
+  }
+  html:not([data-tv]) .saldo-v { padding-top:3px; }
+  html:not([data-tv]) .sd-gan { padding-block:0; }
 }
 @media (min-width:1100px) {
   html:not([data-tv]) .escena .cima { justify-content:flex-start; align-items:flex-start; }
@@ -12761,12 +12813,63 @@ html[data-cielo="noche"] .v-lamina { opacity:.85; }
 }
 html:not([data-efectos=todos]) .v-paseantes,
 html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-paseantes { display:none; }
-@media (max-width:699px) and (orientation:portrait) {
-  html[data-pestanas]:not([data-tv]) .aviso[data-efemeride] {
-    bottom:calc(var(--dock-abajo) + var(--dock-h) + clamp(120px,21dvh,194px));
-    width:max-content; max-width:calc(100vw - 48px); padding:8px 13px 12px;
-    font-size:.826rem; line-height:1.32; border-radius:16px; text-wrap:balance;
+/* En «Todo junto» la franja del botón también se descuenta del
+   paisaje. El cielo y la plaza comparten la altura que queda libre. */
+@media (max-width:1099px) and (max-height:520px) and (min-aspect-ratio:3/2) {
+  html:not([data-tv],[data-pestanas]) body[data-rol=admin]:not([data-mant="1"]) {
+    --pie-anotar:calc(var(--toque) + 4px + max(9px,env(safe-area-inset-bottom)));
+    .escena { background:var(--fondo); --pie:46; min-height:calc(var(--pie-anotar) + 67px + 12rem); }
+    .anotar { bottom:max(9px,env(safe-area-inset-bottom)); }
+    .saldo-d { --sd-s:.85em; font-size:.875rem; }
+    .saldo-d > .sd-v { flex-basis:auto; }
+    .sd-gan { padding-inline:6px; }
+    .sd-gan .mini { width:clamp(30px,6vw,48px); }
+    #montana { bottom:var(--pie-anotar); }
+    &::after { height:calc(var(--pie-anotar) + 6px); background:linear-gradient(to top,var(--fondo) var(--pie-anotar),transparent); }
   }
+}
+/* La efeméride viaja con el saldo. Con el teléfono acostado comparte
+   el renglón del título para dejar libres el viaducto y el pueblo.
+   El aviso original conserva la frase completa en la región de estado. */
+#aviso-titular { display:none; }
+@media (max-width:1099px) {
+  #aviso[data-efemeride] {
+    width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+    padding:0; border:0; white-space:nowrap; top:0; bottom:auto;
+  }
+  html:not([data-tv]) #aviso-titular:not(:empty) {
+    position:absolute; top:calc(100% + 4px); left:0; display:flex; align-items:center;
+    gap:5px; padding:4px 9px 7px; background:#10333ff2; color:#fff4d9;
+    border:1px solid #dcb26d85; border-radius:14px; box-shadow:0 2px 6px #08222b24;
+    pointer-events:none; font-size:.8125rem; line-height:1.2; font-weight:600;
+  }
+  #aviso-titular::before {
+    content:""; width:11px; height:13px; background:#ffcc73;
+    clip-path:polygon(49% 0,62% 36%,100% 51%,62% 63%,49% 100%,37% 63%,0 51%,37% 36%);
+  }
+  #aviso-titular::after {
+    content:""; position:absolute; left:12px; right:12px; bottom:3px; height:2px;
+    background:#ffcd7a; transform-origin:left; animation:aviso-barra var(--aviso-ms) linear forwards;
+  }
+  #aviso[data-efemeride]::before, #aviso[data-efemeride]::after { display:none; }
+}
+@media (max-width:1099px) and (max-height:700px) {
+  html:not([data-tv]) #aviso-titular:not(:empty) {
+    top:calc(100% + 2px); font-size:.75rem; padding:2px 7px 5px;
+  }
+}
+@media (max-width:1099px) and (max-height:600px) and (min-aspect-ratio:3/2) {
+  html:not([data-tv]) #aviso-titular:not(:empty) {
+    position:relative; top:auto; margin:-7px 0 -7px 10px; align-self:center;
+  }
+}
+@media (max-width:1099px) and (max-height:360px) and (min-aspect-ratio:3/2) {
+  /* El titular comparte la fila de «Tu saldo». Con letra muy grande
+     la barra debe acabar antes de la primera cifra, aun al girar. */
+  html:not([data-tv]) #aviso-titular:not(:empty) {
+    line-height:1.1; padding-block:1px 4px;
+  }
+  #aviso-titular::after { bottom:2px; }
 }
 
 /* 310 · Las tejas reflejan el alba y la plaza recoge el color de las

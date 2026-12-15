@@ -3,7 +3,7 @@ import { pintarTitulo } from './privacidad.js';
 export { tituloConSaldo, fijarTituloConSaldo, pintarTitulo } from './privacidad.js';
 import { pintarSaldo, pintarMinicab, pintarPrecio, pintarTextos } from './saldo.js';
 export { pintarLinea, pintarMinicab, pintarPrecio, anchoCifra } from './saldo.js';
-import { avanceEnTexto, bosqueFamiliar, escalaFiesta, MS_FIESTA, acentoDe, aniosDelLibro, aniversario, cumpleHoy, eco, efemeride, lluviaEstrellas, cruzo1Btc, entero, etapaCelebrada, hayAurora, hoyISO, llevaTu, mesesDelLibro, nombreHito, primeraCompra, rangoEtapa, resumen, numCorto, tramoEtapas, satsCorto, textoMeta } from './lib.js';
+import { avanceEnTexto, bosqueFamiliar, escalaFiesta, MS_FIESTA, acentoDe, aniosDelLibro, aniversario, cumpleHoy, eco, efemeride, lluviaEstrellas, cruzo1Btc, entero, etapaCelebrada, hayAurora, hoyISO, llevaTu, mesesDelLibro, nombreHito, primeraCompra, rangoEtapa, numCorto, tramoEtapas, satsCorto, textoMeta } from './lib.js';
 import { pintarAnillo } from './anillo.js';
 import { actualizarRuta, abrirRuta } from './ruta.js';
 import { lugarDeParada, ponerPoste, postalParada } from './arte-paradas.js';
@@ -22,7 +22,7 @@ import { paradaTramo, pintarRefugio } from './arte-refugio.js';
 import { enFiesta, terminarFiesta } from './fiesta.js';
 import { chocolateHoy, farolEncendido } from './celebracion.js';
 import { ofrecerAvisos, pintarSaludo } from './cuenta.js';
-import { $, R, S, esAdmin, fijarR, reducido, vozLibro, rutaCercana } from './estado.js';
+import { $, R, S, esAdmin, actualizarResumen, reducido, vozLibro, rutaCercana } from './estado.js';
 import { actualizarIndice } from './indice.js';
 import { pintarLista, pintarRecibo, pintarUltimaPiedrita } from './lista.js';
 import { actualizarGraficos } from './mercado.js';
@@ -87,7 +87,7 @@ export function pintar({ montana = false, desde = null, festejo = null } = {}) {
     pintarPrecio();
     return;
   }
-  fijarR(resumen(S.compras, S.precio));
+  actualizarResumen(S.compras, S.precio);
   pintarVoz();
   revisarValle();
   pintarPrecio();
@@ -164,24 +164,28 @@ function pintarDelDia() {
   if (delDiaHecho || !S.cargado || S.errorCarga || document.documentElement.hasAttribute('data-tv') || enMedir()) return;
   delDiaHecho = true;
   const hoy = diaVista();
-  let txt = null;
+  let txt = null, titular = null;
   const an = aniversario(S.compras, hoy);
   if (an) {
     const cuanto = an.anios === 1 ? '1 año' : `${an.anios} años`;
+    titular = `${cuanto} de ruta`;
     txt = esAdmin() ? `Hoy hace ${cuanto} que empezaste a subir.` : `Hoy se cumple ${an.anios === 1 ? 'un año' : `${an.anios} años`} de la primera compra del libro.`;
   } else {
     const lluvia = lluviaEstrellas(hoy);
-    txt = efemeride(hoy)?.texto ?? (lluvia ? `Noche de ${lluvia.nombre}` : null);
+    const especial = efemeride(hoy);
+    txt = especial?.texto ?? (lluvia ? `Noche de ${lluvia.nombre}` : null);
+    titular = especial?.titular ?? lluvia?.nombre;
   }
-  // (Campamento 51, idea 228) Si lo del día no tiene nada que decir, puede contar el foco del valle, solo si es raro (cielo.js:
-  // `fraseDelFoco`: una fiesta, el primer día de los zompopos o de los azacuanes, la luna llena). Los días de rutina, nada: lo común es
-  // callado. Tampoco si se entró desde el almanaque de la guía (ya lo dice su aviso). Nunca en la entrada ni en un aviso push.
-  if (!txt && !almanaqueActivo()) txt = window.libroCielo?.fraseDelFoco?.(hoy) ?? null;
-  // (Campamento 69, idea 18) Y si el valle calla, el cielo: el día del solsticio o del equinoccio (calculado: cielo.js, `estacionDelDia`).
-  if (!txt && !almanaqueActivo()) txt = window.libroCielo?.fraseDelCielo?.(hoy) ?? null;
+  // El titular del valle comparte la prioridad del calendario. Una vez
+  // leído el almanaque se omite este segundo aviso.
+  if (!txt && !almanaqueActivo()) {
+    const aviso = window.libroCielo?.avisoValle?.(hoy);
+    txt = aviso?.texto;
+    titular = aviso?.titular;
+  }
   if (!txt) return;
   try { if (localStorage.getItem('libro.delDia') === hoy) return; localStorage.setItem('libro.delDia', hoy); } catch { /* sin almacenamiento: sale en cada visita */ }
-  avisar(txt, null, true, { ms: 6000, efemeride: true });
+  avisar(txt, null, true, { ms: 6000, efemeride: true, titular });
 }
 
 
@@ -237,7 +241,7 @@ export function pintarMontana(animar, desde, festejo = null) {
   familiaMontana = firmaFamilia();
   const ruta=rutaCercana();
   const cercana=ruta.paradas[0];
-  const parada=cercana?{datos:cercana,dibujar:ponerPoste}:null;
+  const parada=cercana?{datos:cercana,medir:ponerPoste}:null;
   const opciones = { pie, parada, libro: vozMontana, sats: R.sats, meta: R.meta, etapa: R.etapa, inicio, techo, fechas, compras: R.nCompras, plantas: bosqueFamiliar(R.items, R.nCompras), ventas: R.nVentas, plantar: Boolean(festejo), tocable: true, dibujarGuia, mensajes: S.mensajes, puedeEscribir: esAdmin(), firmas: S.firmas, cumples: cumpleHoy(S.cumples, diaVista()), aurora: hayAurora(R.racha), eco: eco(S.compras, R.sats), aniv: Boolean(aniversario(S.compras, diaVista())), lluvia: lluviaEstrellas(diaVista())?.fuerza ?? 0, memoria: R.sats <= 0 ? Math.max(0, ...R.items.map((c) => c.satsAcum ?? 0)) : 0, personas: S.familia?.personas ?? 0, iniciales: S.familia?.iniciales ?? '', primera: primeraCompra(S.compras), meses: mesesDelLibro(S.compras, diaVista()), anios: aniosDelLibro(S.compras, diaVista()), farolHito: farolEncendido(), tazas: chocolateHoy(), lleva: { ...llevaTu(R, diaVista(), { libro: vozMontana }), traje:trajeActual(ruta) } };
   if (animar) {
     return abrirMontana(host, opciones).then(vigente => {

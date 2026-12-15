@@ -506,17 +506,22 @@ export function piezasDisfraz(t) {
 const bajoDisfraz = (piezas) => piezas.filter(([, q]) => !BAJO_DISFRAZ.has(firma(q)));
 
 // La caja de cada personaje en sus unidades (de todas sus piezas): para que dos vecinos nunca se monten uno sobre otro.
-const CAJAS = Object.fromEntries(Object.entries(TIPOS).map(([t, fn]) => {
+// Al abrir el libro sólo se necesita el reparto de este turno. Conservar
+// las medidas por tipo evita dibujar las 121 figuras al importar el módulo.
+const CAJAS = Object.create(null);
+function medirTipo(tipo) {
   const c = { x0: 0, x1: 0, y0: 0 };
-  for (const [, q] of fn('r0')) {
+  for (const [, q] of TIPOS[tipo]('r0')) {
     const pts = q[0] === 'p' ? q[1] : (q[0] === 'e' || q[0] === 'o') ? [[q[1] - q[3], q[2] - q[4]], [q[1] + q[3], q[2] + q[4]]] : [[q[1] - q[3], q[2] - q[3]], [q[1] + q[3], q[2] + q[3]]];
     for (const [x, y] of pts) { c.x0 = Math.min(c.x0, x); c.x1 = Math.max(c.x1, x); c.y0 = Math.min(c.y0, y); }
   }
-  return [t, c];
-}));
+  return c;
+}
 /** La caja de un vecino puesto en la escena: { x0, x1, y0, y1 }. */
 export function cajaVecino({ t, x, y, k, f = 1, s = 1 }) {
-  const kk = k * s * E, c = CAJAS[t], a = x + f * c.x0 * kk, b = x + f * c.x1 * kk;
+  CAJAS[t] ??= medirTipo(t);
+  const c = CAJAS[t];
+  const kk = k * s * E, a = x + f * c.x0 * kk, b = x + f * c.x1 * kk;
   return { x0: Math.min(a, b), x1: Math.max(a, b), y0: y + c.y0 * kk, y1: y };
 }
 

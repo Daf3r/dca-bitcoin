@@ -1624,6 +1624,15 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ctx.window = ctx;
   vm.runInNewContext(fs.readFileSync(new URL('../app/static/cielo.js', import.meta.url), 'utf8'), ctx);
   const C = ctx.window.libroCielo;
+  // El titular y la frase leída se refieren al mismo acontecimiento.
+  const diasConError = [];
+  for (let i = 0; i < 1461; i++) {
+    const fecha = new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10);
+    const aviso = C.avisoValle(fecha);
+    const frase = C.fraseDelFoco(fecha) ?? C.fraseDelCielo(fecha);
+    if ((aviso?.texto ?? null) !== frase || (aviso && (!aviso.titular || aviso.titular.length > 15))) diasConError.push(fecha);
+  }
+  eq(diasConError, [], 'calendario de 2025 a 2028 con titular breve y frase completa');
   eq(['2026-04-30', '2026-05-01', '2026-06-30', '2026-07-01', '2026-08-14', '2026-08-15', '2026-10-31', '2026-11-01', '2026-11-30', '2026-12-01', '2027-02-10'].map(C.milpa),
     ['rastrojo', 'siembra', 'siembra', 'jilote', 'jilote', 'doblada', 'doblada', 'tapisca', 'tapisca', 'rastrojo', 'rastrojo'], 'valle: la milpa se siembra el 1 de mayo, jilotea en julio, se dobla el 15 de agosto, se tapisca en noviembre y queda el rastrojo');
   eq(['2026-11-30', '2026-12-01', '2026-12-24', '2027-01-06', '2027-01-07'].map(C.navidad), [false, true, true, true, false], 'valle: Navidad del 1 de diciembre al 6 de enero');
