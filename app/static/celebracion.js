@@ -1,5 +1,5 @@
 import { lugarDeParada, postalParada } from './arte-paradas.js';
-import { textoMeta, chocolateDelHito, cruzo1Btc, diaHitoRed, entero, escalaFiesta, farolDeLaRed, farolDelHito, etapaAnterior, etapaCelebrada, etapaSiguiente, fiestaPorVer, hoyISO, marcasFiesta, metaSiguiente, MS_FIESTA, nombreHito, nombreHitoMeses, rangoEtapa, redPorVer } from './lib.js';
+import { textoMeta, cruzo1Btc, diaHitoRed, entero, escalaFiesta, farolDeLaRed, etapaAnterior, etapaCelebrada, etapaSiguiente, fiestaPorVer, hoyISO, marcasFiesta, metaSiguiente, MS_FIESTA, nombreHito, nombreHitoMeses, rangoEtapa, redPorVer } from './lib.js';
 import { avisar } from './avisar.js';
 import { medallaHalving, medallaMillon } from './arte-fiesta.js';
 import { lacre, selloSemana } from './arte-sellos.js';
@@ -8,6 +8,7 @@ import { $, R, S, fijarR, reducido, vozLibro } from './estado.js';
 import { enFiesta, fiestaDelHito } from './fiesta.js';
 import { MS_SUBIDA, esHito, pintar, pintarMontana } from './pintar.js';
 import { enTV } from './tv.js';
+import { CLAVE_VISTAS, vistas } from './valle-inicial.js';
 
 // -------------------------------------------------------------- celebración
 /**
@@ -80,19 +81,12 @@ function mostrarTarjetas(tarjetas, retraso) {
 // Quien abre la app el día de un campamento o de una etapa principal (también quien solo mira y la tele) ve la fiesta una vez en ese
 // aparato; la intermedia, sobria, solo la ve quien anota. El aparato recuerda solo marcas opacas («día#id» de la compra, o «día#halving»)
 // del día de hoy: ni cifras ni quién abrió (al servidor no se le dice nada: `/api/fiesta` solo se lee).
-const CLAVE_VISTAS = 'libro.fiestas';
-const vistas = () => { try { return localStorage.getItem(CLAVE_VISTAS) ?? ''; } catch { return ''; } };
 /** (60) Las marcas de lo ya visto en este aparato (opacas: «día#id» y «red#altura»), para red.js. */
 export const marcasVistas = vistas;
 /** Recuerda en este aparato que la fiesta `marca` ya se vio (las de hoy y, aparte, las de la red: `lib.marcasFiesta`). */
 export function fiestaVista(marca) {
   try { localStorage.setItem(CLAVE_VISTAS, marcasFiesta(vistas(), marca, hoyISO())); } catch { /* sin almacenamiento: a lo sumo se vería otra vez */ }
 }
-/**
- * (59) Si la escena lleva hoy el farol del hito: hubo fiesta hoy y este aparato ya la vio (si no, se enciende al acabar la suya). (60) Y
- * el de la red: el halving o el millón de hoy, ya vistos.
- */
-export const farolEncendido = () => (farolDelHito(S.fiesta, hoyISO()) && !fiestaPorVer(S.fiesta, vistas(), hoyISO())) || farolDeLaRed(S.red, vistas());
 /** (60) Solo el farol de la red (el halving o el millón de hoy, ya vistos): lo que red.js pone si el nodo llega con la escena ya dibujada. */
 export const farolDeLaRedEncendido = () => farolDeLaRed(S.red, vistas());
 /**
@@ -103,14 +97,6 @@ function fiestaDeLaRed() {
   const r = redPorVer(S.red, vistas(), window.libroCielo?.hora?.() ?? 12);
   return r && r.tipo !== 'mil' ? { escala: r.tipo, meta: null, marca: r.marca, altura: r.altura } : null;
 }
-/**
- * (Campamento 56, 268) Si hoy van las tazas de chocolate junto a los osos de la cumbre (`lib.chocolateDelHito`). Para probar sin anotar
- * (como `libro.animo`): `localStorage` `libro.chocolate` = 1.
- */
-export const chocolateHoy = () => {
-  try { if (localStorage.getItem('libro.chocolate') === '1') return true; } catch { /* sin almacenamiento */ }
-  return chocolateDelHito(S.fiesta, vistas(), hoyISO());
-};
 /** Si hay una fiesta de hoy que este aparato no ha visto (`S.fiesta`, de `/api/fiesta`), la enseña con su tarjeta. `retraso`: ms. */
 let porEmpezar = null; // la marca de la fiesta que espera su momento (la subida de «Tú», un diálogo abierto)
 export function revisarFiesta(retraso = 0) {

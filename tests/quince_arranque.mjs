@@ -25,11 +25,13 @@ try {
       p.goto(s.url+'/?motor=svg',{waitUntil:'domcontentloaded'}),
     ]);
     assert.ok(new URL(peticion.url()).searchParams.get('v'));
-    assert.equal(await p.locator('#m-yo,'+vivo).count(),0);
+    await p.waitForSelector('#m-yo');
+    assert.equal(await p.locator(vivo).count(),0,'los vecinos en movimiento esperan a su módulo');
+    assert.equal(await p.locator('#principal').evaluate(e=>e.inert),true,'el valle abre incluso antes que la navegación');
     assert.ok(await p.locator('#s-valor .sd-v b').count(),'la cubierta sigue visible');
 
     soltarLibro();
-    await p.waitForSelector('#m-yo');
+    await p.waitForFunction(()=>document.getElementById('sk-cards').hidden);
     await p.waitForSelector('#montana .v-pueblo .v-vecinos');
     assert.equal(await p.locator(vivo).count(),0,'el valle abre mientras llega el reparto');
     await p.emulateMedia({reducedMotion:'reduce'});

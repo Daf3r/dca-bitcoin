@@ -27,3 +27,27 @@ export const leerCuenta = yo.tomar;
 export const leerPrecio = precio.tomar;
 export const leerCompras = compras.tomar;
 export const primerasLecturas = () => Promise.all([yo.ver(), precio.ver(), compras.ver()]);
+
+// Los detalles que necesita la montaña viajan durante la carga de los
+// interiores. La primera lectura del libro recoge esas mismas promesas.
+const detalles = ['mensajes', 'cumples', 'firmas', 'fiesta'];
+let pendientes;
+async function cargarDetalles() {
+  const pares = await Promise.all(detalles.map(async k => {
+    try { return [k, await api('/api/' + k)]; }
+    catch { return null; } // Conservar el último valor de esa lectura en el libro.
+  }));
+  return Object.fromEntries(pares.filter(Boolean));
+}
+
+export async function adelantarDetalles() {
+  pendientes ??= cargarDetalles();
+  const datos = await pendientes;
+  return detalles.every(k => k in datos) ? datos : null;
+}
+
+export function leerDetalles() {
+  const lecturas = pendientes ?? cargarDetalles();
+  pendientes = null;
+  return lecturas;
+}

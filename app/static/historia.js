@@ -18,6 +18,7 @@ import { abrirComprobante } from './comprobante.js';
 import { verComprasEntre } from './lista.js';
 import './interiores.js';
 import { prepararIncursion } from './incursion.js';
+import { planoDeOrillas } from './montana.js';
 import { irAPestana } from './pestanas.js';
 
 // «Tu historia» (ideas 37 y 38): en «Tu cuenta», las medallas de constancia y la línea de tiempo de cómo llegaste hasta aquí.
@@ -696,7 +697,7 @@ prepararIncursion($('montana'), $('retratos-incursion'), () => {
   irAPestana('resumen');
   window.scrollTo({top:0,behavior:'instant'});
   ($('m-retrato').hidden ? $('s-ocultar') : $('m-retrato')).focus({preventScroll:true});
-});
+}, planoDeOrillas($('montana')));
 
 // 180 · La impresión parte siempre de una copia sin nombres ni cantidades.
 const dialogoCert = $('d-cert');

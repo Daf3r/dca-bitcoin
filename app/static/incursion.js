@@ -99,8 +99,7 @@ function pintar(host, plano) {
   else media.insertAdjacentHTML('beforeend',limites);
 }
 
-export function prepararIncursion(host, boton, mostrar) {
-  let plano;
+export function prepararIncursion(host, boton, mostrar, plano) {
   let enCurso=false;
   try { enCurso = localStorage.getItem(CLAVE)==='1'; } catch { /* Esta sesión. */ }
   const aplicar=()=>{

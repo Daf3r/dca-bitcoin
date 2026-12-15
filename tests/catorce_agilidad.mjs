@@ -143,7 +143,8 @@ try {
         escrituras.disconnect();
         esperando=false;
       }
-      if(entre!=null&&window.antesDeOsos!=null){
+      // El valle y el farol de las pestañas pueden llegar en cualquier orden.
+      if(entre!=null&&window.antesDeOsos!=null&&window.primerFarol!=null){
         SVGGraphicsElement.prototype.getBBox=bbox;
         Element.prototype.getBoundingClientRect=rect;
       }

@@ -4,10 +4,10 @@ import { pintarTitulo } from './privacidad.js';
 export { tituloConSaldo, fijarTituloConSaldo, pintarTitulo } from './privacidad.js';
 import { pintarSaldo, pintarMinicab, pintarPrecio, pintarTextos } from './saldo.js';
 export { pintarLinea, pintarMinicab, pintarPrecio, anchoCifra } from './saldo.js';
-import { avanceEnTexto, bosqueFamiliar, escalaFiesta, MS_FIESTA, acentoDe, aniosDelLibro, aniversario, cumpleHoy, eco, efemeride, lluviaEstrellas, cruzo1Btc, entero, etapaCelebrada, hayAurora, hoyISO, llevaTu, mesesDelLibro, nombreHito, primeraCompra, rangoEtapa, numCorto, tramoEtapas, satsCorto, textoMeta } from './lib.js';
+import { avanceEnTexto, escalaFiesta, MS_FIESTA, acentoDe, aniversario, cumpleHoy, efemeride, lluviaEstrellas, cruzo1Btc, entero, etapaCelebrada, nombreHito, rangoEtapa, numCorto, tramoEtapas, satsCorto, textoMeta } from './lib.js';
 import { pintarAnillo } from './anillo.js';
 import { actualizarRuta, abrirRuta } from './ruta.js';
-import { lugarDeParada, ponerPoste, postalParada } from './arte-paradas.js';
+import { lugarDeParada, postalParada } from './arte-paradas.js';
 import { plazoCercano } from './rumbo.js';
 import { avisar } from './avisar.js';
 import { pintarFavicon } from './favicon.js';
@@ -18,10 +18,9 @@ import { pintarTV } from './tv.js';
 import { dual, pegado } from './cifras.js';
 import { abrirMontana, dibujarMontana, subir } from './montana.js';
 import { trajeActual, vestirViajero } from './equipo.js';
-import { guiaDeAltura as dibujarGuia } from './arte-osos-poses.js';
+import { bajoSaldo, diaVista, medidasValle, MS_ENTRADA, opcionesValle, recibirValle } from './valle-inicial.js';
 import { paradaTramo, pintarRefugio } from './arte-refugio.js';
 import { enFiesta, terminarFiesta } from './fiesta.js';
-import { chocolateHoy, farolEncendido } from './celebracion.js';
 import { ofrecerAvisos, pintarSaludo } from './cuenta.js';
 import { $, R, S, esAdmin, actualizarResumen, reducido, vozLibro, rutaCercana } from './estado.js';
 import { actualizarIndice } from './indice.js';
@@ -145,7 +144,7 @@ function pintarCierre() {
  */
 let delDiaHecho = false;
 const almanaqueActivo = () => { try { return localStorage.getItem('libro.almanaque') === '1'; } catch { return false; } };
-export const diaVista = () => { try { return localStorage.getItem('libro.dia') || hoyISO(); } catch { return hoyISO(); } };
+export { diaVista };
 /** (Campamento 28) Si hoy cumple años alguien de la familia: el grande de los dibujos de la interfaz estrena su gorrito (no dice de quién). */
 export const cumpleDeHoy = () => cumpleHoy(S.cumples ?? [], diaVista()).length > 0;
 function pintarDelDia() {
@@ -220,21 +219,22 @@ export function pintarMontana(animar, desde, festejo = null) {
   redibujo = 0;
   if (enFiesta()) terminarFiesta(); // (59) redibujar lleva la fiesta en marcha a su estado final (no se corta a medias)
   const host = $('montana');
-  anchoMontana = host.clientWidth;
-  altoMontana = host.clientHeight;
-  const inicio = animar ? 0 : desde ?? R.sats;
-  const techo = bajoSaldo() - host.getBoundingClientRect().top;
-  techoDibujado = techo;
-  const fechas = Object.fromEntries(R.camino.map((h) => [h.m, h.fecha]));
-  // Cuánto se reserva al pie para el botón flotante: lo dice el CSS (`--pie` en `.escena`; menos cuando la escena deja la franja
-  // de abajo a las pestañas y el botón ya no flota sobre ella). Una lectura de estilo por dibujo.
-  const pie = Number.parseFloat(getComputedStyle(host).getPropertyValue('--pie')) || 104;
+  const medidas = medidasValle(host);
+  anchoMontana = medidas.ancho;
+  altoMontana = medidas.alto;
+  techoDibujado = medidas.techo;
   vozMontana = vozLibro();
   familiaMontana = firmaFamilia();
-  const ruta=rutaCercana();
-  const cercana=ruta.paradas[0];
-  const parada=cercana?{datos:cercana,medir:ponerPoste}:null;
-  const opciones = { pie, parada, libro: vozMontana, sats: R.sats, meta: R.meta, etapa: R.etapa, inicio, techo, fechas, compras: R.nCompras, plantas: bosqueFamiliar(R.items, R.nCompras), ventas: R.nVentas, plantar: Boolean(festejo), tocable: true, dibujarGuia, mensajes: S.mensajes, puedeEscribir: esAdmin(), firmas: S.firmas, cumples: cumpleHoy(S.cumples, diaVista()), aurora: hayAurora(R.racha), eco: eco(S.compras, R.sats), aniv: Boolean(aniversario(S.compras, diaVista())), lluvia: lluviaEstrellas(diaVista())?.fuerza ?? 0, memoria: R.sats <= 0 ? Math.max(0, ...R.items.map((c) => c.satsAcum ?? 0)) : 0, personas: S.familia?.personas ?? 0, iniciales: S.familia?.iniciales ?? '', primera: primeraCompra(S.compras), meses: mesesDelLibro(S.compras, diaVista()), anios: aniosDelLibro(S.compras, diaVista()), farolHito: farolEncendido(), tazas: chocolateHoy(), lleva: { ...llevaTu(R, diaVista(), { libro: vozMontana }), traje:trajeActual(ruta) } };
+  const previo = recibirValle(medidas, animar);
+  if (previo) {
+    return previo.then(hasta => {
+      if (!abriendo || hasta === null) return; // Otro dibujo tomó el relevo.
+      if (hasta === false) return pintarMontana(true);
+      ocuparEscena(hasta - performance.now());
+    });
+  }
+  const inicio = animar ? 0 : desde ?? R.sats;
+  const opciones = opcionesValle(medidas, inicio, Boolean(festejo), trajeActual);
   if (animar) {
     return abrirMontana(host, opciones).then(vigente => {
       if (vigente && abriendo) iniciarSubida(inicio, true, festejo);
@@ -254,7 +254,7 @@ function iniciarSubida(inicio, animar, festejo) {
     // El acento dorado llega cuando acaba la celebración de 1 BTC, no antes.
     if (f.nivel === 'epico') { acentoRetenido = true; setTimeout(() => { acentoRetenido = false; pintarAcento(); }, reducido() ? 0 : MS_SUBIDA + 3000); }
   }
-  const ms = animar ? 2400 : f ? MS_SUBIDA : 1600;
+  const ms = animar ? MS_ENTRADA : f ? MS_SUBIDA : 1600;
   // La subida y su celebración no se cortan (39b: la de 1 BTC dura unos 9 s después de llegar).
   // (59) Y la fiesta del hito, si la hay (hasta 24 s después de llegar).
   const fiestaMs = festejo?.fiesta && f?.etapa === festejo.fiesta.meta ? MS_FIESTA[escalaFiesta(f.etapa)] : 0;
@@ -267,10 +267,6 @@ function iniciarSubida(inicio, animar, festejo) {
 // o encoger 4 px. El sendero debe acabar en el mismo sitio aunque lleguen
 // en otro orden. Se tolera el redondeo y se respeta la subida en curso.
 let techoDibujado = 0, ocupadaHasta = 0, redibujo = 0;
-/** Dónde acaba el bloque del saldo, sin la deriva de la tele (campamento D: se corre ±12 px y eso no debe redibujar la montaña). */
-function bajoSaldo() {
-  return document.querySelector('.saldo').getBoundingClientRect().bottom - (Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tv-dy')) || 0);
-}
 /** (59) La fiesta del hito ocupa la escena `ms` más: los redibujos que esperan (el saldo que crece, la familia, la voz) esperan también. */
 export function ocuparEscena(ms) { ocupadaHasta = Math.max(ocupadaHasta, performance.now() + ms); }
 new ResizeObserver(() => {
