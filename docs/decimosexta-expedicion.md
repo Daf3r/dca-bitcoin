@@ -140,6 +140,8 @@ El andén se mide antes de buscar el espacio libre. Cuando solo cabe una tarjeta
 
 `tests/dieciseis_anden.mjs` recorre ocho tamaños verticales, de 320 × 568 a 768 × 1024, y gira a 1280 × 720. Comprueba el camino y sus rótulos, el turno del movimiento, diecinueve llegadas simultáneas, una hora sin bloques, la desconexión y el regreso a una sola vía. Verificado en Chromium y WebKit de Linux.
 
+La deriva para evitar marcas en la pantalla mueve el saldo hasta 12 px. En 320 × 568, tres de sus nueve posiciones dejaban sin sitio al andén y siete podían ocultar el apunte al llegar su turno. Si fallan las ubicaciones habituales, se prueba el espacio entre el saldo y los rótulos con separaciones de 10, 8 y 6 px. Se respetan el tamaño del texto, las demás tarjetas y la silueta. La prueba de la pantalla pequeña recorre las nueve posiciones y seis instantes por posición. En una comprobación adicional de los ocho tamaños, las 72 combinaciones mostraron tanto la estación como el apunte en su turno.
+
 ## 365 · Miel sube al refugio
 
 Cuando alcanzas el primer campamento, Miel sigue la curva naranja hasta el porche. Lleva pan de la plaza y, del 1 de diciembre al 6 de enero, un regalo. Al anochecer enciende el farol. Al llegar saluda, el refugio le responde con una luz y vuelve con la cesta vacía. Se ve directamente en Resumen y en la TV. La visita se mantiene separada de las metas del libro.

@@ -242,6 +242,7 @@ export function colocarTarjetas() {
   const { duros, suaves } = obstaculosTV(base);
   const opts = { W, H, margen: MARGEN, borde: 6 }; // del borde de la pantalla basta con no salirse; los rieles ya dejan su margen
   const puestas = new Map();
+  const vertical = W < 900 && H >= W;
   const colocar = (id) => {
     const el = $(id);
     if (el.hidden) { delete el.dataset.sitio; return true; }
@@ -249,7 +250,8 @@ export function colocarTarjetas() {
     const actual = subiendo && el.dataset.x != null ? [{ x: Number(el.dataset.x), y: Number(el.dataset.y), donde: el.dataset.donde }] : [];
     const otras = [...puestas.values()];
     const lista = [...actual, ...candidatos(id, caja, g)];
-    const s = sitioLibre(caja, lista, [...duros, ...suaves, ...otras], opts) ?? sitioLibre(caja, lista, [...duros, ...otras], opts);
+    let s = sitioLibre(caja, lista, [...duros, ...suaves, ...otras], opts) ?? sitioLibre(caja, lista, [...duros, ...otras], opts);
+    if (!s && vertical && id === 'tv-ultimo') s = huecoVertical(g, caja, [...duros, ...otras], probarMontana(host, base));
     if (!s) { el.dataset.sitio = '0'; delete el.dataset.x; delete el.dataset.y; puestas.delete(id); return false; }
     puestas.set(id, { ...s, x: Math.round(s.x), y: Math.round(s.y), ...caja });
     return true;
@@ -257,7 +259,6 @@ export function colocarTarjetas() {
   // La fiesta va primero (es lo que importa en ese momento; el reloj y el sismógrafo se apartan) y, si no cabe entera, en su versión compacta.
   // En vertical la vía cabe dentro de la estación y comparte el cielo
   // con el apunte. Al recibir una compra, el aviso conserva la prioridad.
-  const vertical = W < 900 && H >= W;
   // Cuando solo hay un hueco, cada quinto turno de la estación
   // conserva veinte segundos para consultar el último movimiento.
   const turnoApunte = (vueltaRed - inicioRed) % 5 === 4;
@@ -332,6 +333,21 @@ function probarMontana(host, base) {
     return false;
   };
 }
+// La deriva de la TV mueve el saldo hasta 12 px. En un retrato corto
+// queda un hueco entre la ganancia y «Vamos aquí». Probarlo solo si
+// fallaron los sitios normales, sin encoger el dato ni tapar el sendero.
+function huecoVertical(g, caja, evitar, sobreMontana) {
+  for (const margen of [10, 8, 6]) {
+    const y = Math.ceil(g.saldoB + margen);
+    for (const x of [g.borde, 8]) {
+      const r = { x, y, w:caja.w, h:caja.h };
+      if (x + r.w > g.W - 6 || y + r.h > g.H - 6) continue;
+      if (!evitar.some(o => chocan(r, o, margen)) && !sobreMontana(r)) return { x, y };
+    }
+  }
+  return null;
+}
+
 function colocarRed(g, base, duros, puestas, suaves, vertical) {
   const host = $('montana'), el = $('tv-red'), cajaEl = (s) => { const e = host.querySelector(s); return e ? cajaDe(e, base) : null; };
   // (Campamento 68) El pueblo, sin sus piscuchas: la caja de `.v-pueblo` llega hasta la piscucha más alta (media pantalla) y, con ellas
@@ -401,6 +417,7 @@ function colocarRed(g, base, duros, puestas, suaves, vertical) {
       if (cruces < mejor) { s = c; mejor = cruces; }
       if (!cruces) break;
     }
+    if (!s && vertical) s = huecoVertical(g, caja, evitar, sobreMontana);
     if (!s) el.dataset.sitio = '0';
     else {
       const estacion = { x: Math.round(s.x), y: Math.round(s.y), ...caja };
