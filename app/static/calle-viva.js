@@ -609,7 +609,7 @@ export function montarCalle(host,calle,previa) {
     if(raiz.dataset.efectos!=='todos'||reducido.matches||raiz.hasAttribute('data-reposo')){liberar();return;}
     const seVe=aLaVista&&!document.hidden&&host.isConnected&&!host.hasAttribute('data-en-pueblo')
       &&!escena?.hasAttribute('data-desliza')&&!host.closest('[hidden]')
-      &&!raiz.matches('[data-reposo],[data-discreto],[data-escena-fuera],[data-lente],[data-sala],[data-mueve=fiesta-hito],[data-sin]');
+      &&!raiz.matches('[data-reposo],[data-tv-duerme],[data-discreto],[data-escena-fuera],[data-lente],[data-sala],[data-mueve=fiesta-hito],[data-sin]');
     if(!seVe){parar();return;}
     turno();
     if(!l.isConnected)host.insertBefore(l,host.querySelector(':scope > svg.frente'));
@@ -624,7 +624,7 @@ export function montarCalle(host,calle,previa) {
   const vista=new IntersectionObserver(([item])=>{aLaVista=item.isIntersecting;revisar();});
   vista.observe(host.querySelector('.v-pueblo')??host);
   const cambios=new MutationObserver(revisar);
-  cambios.observe(raiz,{attributeFilter:['data-dia','data-efectos','data-escena-fuera','data-mueve','data-reposo','data-lente','data-sala','data-discreto','data-sin','data-cielo','data-lluvia','data-ligero','data-turno','data-abrigo','data-eclipse','data-animo']});
+  cambios.observe(raiz,{attributeFilter:['data-dia','data-efectos','data-escena-fuera','data-mueve','data-reposo','data-tv-duerme','data-lente','data-sala','data-discreto','data-sin','data-cielo','data-lluvia','data-ligero','data-turno','data-abrigo','data-eclipse','data-animo']});
   cambios.observe(host,{attributeFilter:['data-en-pueblo']});
   if(escena)cambios.observe(escena,{attributeFilter:['data-desliza','hidden']});
   const suceso=()=>revisar();

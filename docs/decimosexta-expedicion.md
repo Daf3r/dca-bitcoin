@@ -107,4 +107,10 @@ En otras doce aperturas con un toque real, la mediana desde el inicio hasta ver 
 
 En la primera serie local (seis aperturas por versión), la plaza tardó 143 ms más. Al repetir en una serie más larga (14 por versión) esa diferencia cambió de signo. La mediana del saldo pasó de 559 a 564 ms, la del escalador de 1522 a 1513 ms, la plaza de 1781 a 1719 ms, la navegación de 1254 a 1262 ms y las tarjetas de 1581 a 1574 ms. La ventaja reproducible es adelantar la primera cifra en una conexión limitada.
 
+### Si la TV ya está a oscuras
+
+En una apertura directa de noche, el fundido de la pantalla podía terminar antes que el paseo de entrada. La niebla aún tenía un cuadro pendiente, la familia terminaba de aparecer y el lienzo de los paseantes seguía activo. Al apagarse la pantalla se cierra el recorrido en la altura correcta y se paran esas tres fuentes de trabajo. La transición visible conserva sus 2,6 segundos. Al despertar vuelve el movimiento.
+
+`tests/dieciseis_reposo.mjs` comprueba el momento del apagado, fuerza una llegada tardía, cuenta los cuadros del pueblo y despierta la pantalla con el teclado. Antes de la corrección detectó el fundido de los osos a los 450 ms y una actualización del lienzo. Tras el cambio pasó en Chromium y WebKit de Linux.
+
 `tests/dieciseis_cifra.mjs` detiene `lib.js` y prueba el primer toque, la voz de lectura, la entrada discreta y el acceso directo a TV. Al reanudar, verifica que sigue seleccionada la unidad, que se reutilizan las funciones y que se consulta una vez cada recurso. Comprobado en Chromium y WebKit de Linux.

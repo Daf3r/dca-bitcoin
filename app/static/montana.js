@@ -3237,7 +3237,7 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
   const medidas = sola && hasta === estado.sats && !document.documentElement.hasAttribute('data-tv') && estado.medidasLlegada;
   estado.medidasLlegada = null;
   estado.sats = hasta;
-  if (sinMovimiento() || desde === hasta) { colocar(hasta, false); return; }
+  if (tvDormida() || sinMovimiento() || desde === hasta) { colocar(hasta, false); return; }
   // Al abrir se calculó la repisa final para la familia. Guardar los
   // mismos rótulos y sus medidas mientras camina el oso, sin cálculos
   // síncronos de texto en el último cuadro. El giro cambia de escena.
@@ -3275,8 +3275,9 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
   let parado = false, ultimoPaso = -1;
   const escena = estado;
   const paso = (t) => {
-    if (estado !== escena || !host.isConnected) return; // la escena se redibujó (resize)
-    const r = Math.min(1, (t - t0) / ms), [kv, quieto] = r < 1 ? virtual(r) : [1, false], k = r < 1 ? Math.min(kv, 0.9999) : 1, e = 1 - (1 - k) ** 3;
+    if (estado !== escena || !host.isConnected || escena.subida !== paso) return;
+    const duerme = tvDormida();
+    const r = duerme ? 1 : Math.min(1, (t - t0) / ms), [kv, quieto] = r < 1 ? virtual(r) : [1, false], k = r < 1 ? Math.min(kv, 0.9999) : 1, e = 1 - (1 - k) ** 3;
     if (quieto !== parado) { parado = quieto; yo.classList.toggle('para', quieto); } // (41) sigue «anda» (las pruebas esperan a que acabe); solo deja de bambolearse
     // El reloj continúa durante la parada. No hace falta reescribir la
     // nieve ni el sendero mientras el oso mira desde el mismo punto.
@@ -3297,11 +3298,26 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
     else {
       yo.classList.remove('anda', 'sola', 'para');
       poste?.removeAttribute('data-subiendo');
+      escena.subida = null;
+      if (duerme) { estela?.classList.remove('viva'); return; }
       if (festejo) llegar(festejo, p, hasta);
       else if (sola && hasta>desde) saludarGuia(host.querySelector('#m-osos.osos'));
     }
   };
+  escena.subida = paso;
   requestAnimationFrame(paso);
+}
+
+const tvDormida = () => document.documentElement.hasAttribute('data-tv-duerme');
+
+// CSS no controla las animaciones de Web Animations ni la subida del guía.
+// Acabar en la altitud real incluso si la apertura se solapa con el fundido.
+export function reposarMontana() {
+  if (!estado) return;
+  estado.subida?.(performance.now());
+  estado.fundidoOsos?.cancel();
+  estado.relevo?.forEach(a => a.cancel());
+  terminarSaludo(estado.host.querySelector('#m-osos'));
 }
 
 // La bandera naranja viaja hasta su repisa en la nueva escala. La nueva
@@ -3316,9 +3332,9 @@ function relevoDeCima(ms) {
   const dx = (nueva.p.x + CIMA_X*ec - vieja.p.x) * vieja.lado / ec - DH;
   const dy = (nueva.p.y - vieja.p.y) / ec + 6;
   const opciones = { duration: ms * 0.82, easing: 'cubic-bezier(.35,0,.24,1)' };
-  insignia.animate([{ transform: `translate(${dx}px,${dy}px)`, opacity: 1 },
-    { transform: 'translate(0px,0px)', opacity: 1 }], opciones);
-  cima.animate([{ opacity: 0 }, { opacity: 0, offset: .26 }, { opacity: 1 }], opciones);
+  estado.relevo = [insignia.animate([{ transform: `translate(${dx}px,${dy}px)`, opacity: 1 },
+    { transform: 'translate(0px,0px)', opacity: 1 }], opciones),
+    cima.animate([{ opacity: 0 }, { opacity: 0, offset: .26 }, { opacity: 1 }], opciones)];
 }
 
 /** (Campamento 23) La escala de la escena dibujada en `host` (base y cumbre: la película mide la altitud con ella), o null si ya no es la suya. */
@@ -3534,11 +3550,12 @@ export function colocarReloj(host = document.querySelector('.montana')) {
   const punta = sx + ((h - 12) / 5) * alcance, ancho = 3.2;
   sombra.setAttribute('d', `M${sx.toFixed(1)} ${(gy - ancho).toFixed(1)}L${punta.toFixed(1)} ${gy.toFixed(1)}L${sx.toFixed(1)} ${(gy + ancho).toFixed(1)}Z`);
 }
-setInterval(() => { if (document.visibilityState === 'visible') colocarReloj(); }, 300_000);
+setInterval(() => { if (document.visibilityState === 'visible' && !tvDormida()) colocarReloj(); }, 300_000);
 // (Campamento 33) De 7:00 a 8:00, cada cinco minutos, los osos de la cumbre se estiran: la clase `estira` seis segundos (39b; antes 2.6; el CSS
 // los enseña uno tras otro, solo con «todos»). Un cambio a saltos, no una animación que corra siempre.
 let estirados = -1, gestoHecho = -1, ultimaRonda = -1;
 setInterval(() => {
+  if (tvDormida()) return;
   const C = globalThis.window?.libroCielo, h = C?.hora?.() ?? 0, slot = Math.floor(h * 12);
   // (Campamento 47) De 8:05 a 17:25, cada diez minutos, un gesto a saltos de seis segundos (cielo.js: gestoDeLosOsos): uno mira hacia
   // el pueblo, los otros se recuestan en el grande o el grande se estira. Solo un cambio al empezar y otro al acabar; el CSS lo enseña con «todos».
