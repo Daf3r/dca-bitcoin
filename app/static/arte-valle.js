@@ -64,7 +64,7 @@ const ANCHO_RANCHO = 26;
 export function escalaValle(W, H, forma = formaValle(W, H)) {
   return forma === 'tel' ? Math.max(0.78, Math.min(1, W / 390)) : forma === 'tab' ? 1.05 : forma === 'esc' ? Math.max(1.2, Math.min(1.75, H / 620)) : 0.72;
 }
-export function sitiosValle({ W, H, forma = formaValle(W, H), techo = 0, izq, der = [], cresta = [], bx, by, pts = [], lago = null, personas = 0, meses = 0, anios = 0, primera = null, astro = null, volcanes = null }) {
+export function sitiosValle({ W, H, forma = formaValle(W, H), techo = 0, izq, der = [], cresta = [], bx, by, pts = [], lago = null, personas = 0, meses = 0, anios = 0, primera = null, astro = null, volcanes = null, columnaTV = 0 }) {
   const k = escalaValle(W, H, forma);
   const L = [...izq].sort((a, b) => a[1] - b[1]);
   const xIzq = (y) => enY(L, y);
@@ -101,7 +101,7 @@ export function sitiosValle({ W, H, forma = formaValle(W, H), techo = 0, izq, de
   const D = [...der].sort((a, b) => a[1] - b[1]), xDer = (y) => (D.length ? enY(D, y) : Infinity);
   const luces = lucesSitios({ W, H, techo, xIzq, xDer, cresta, n: meses, canton: canton.caja, milpa: [milpa.x - 2, milpa.y - 11 * k, milpa.x + milpa.w + 2, milpa.y + milpa.h + milpa.caida + 2], loma: crestaLoma(canton), k, forma });
   // Las piscuchas: en el cielo del valle, a la izquierda de la montaña, por debajo del saldo y de la cumbre.
-  const piscuchas = piscuchasSitios({ W, H, techo, xIzq, n: personas, canton, k, sy: L[0][1] });
+  const piscuchas = piscuchasSitios({ W, H, techo, xIzq, n: personas, canton, k, sy: L[0][1], columnaTV });
   // La vida del lago se coloca con el lago. (Campamento 22B) Las vacas, en la orilla del lago con más sitio.
   const vacas = vacasSitios({ W, lago, pts, k, forma, sx: der[0]?.[0] });
   // Las bandadas (campamento 22B): el remolino de azacuanes y los pericos, en el cielo libre.
@@ -192,12 +192,18 @@ function lucesSitios({ W, H, techo, xIzq, xDer, cresta, n, canton, milpa, loma, 
   return out;
 }
 
-function piscuchasSitios({ W, H, techo, xIzq, n, canton, k, sy }) {
+function piscuchasSitios({ W, H, techo, xIzq, n, canton, k, sy, columnaTV }) {
   if (!n) return [];
   const rnd = azar(29), out = [];
   const arriba = Math.max(techo + 28, sy + 34), abajo = Math.min(canton.y - 40 * k, H * 0.7);
   for (let intento = 0; out.length < n && intento < 600; intento++) {
     const y = arriba + rnd() * Math.max(10, abajo - arriba), x = 14 + rnd() * (W - 28);
+    // En TV, buscar el canal entre las cifras y la ladera. Dejar también
+    // espacio para que el hilo baje en diagonal hacia los niños del pueblo.
+    // Si el cielo es muy estrecho, las tarjetas buscarán otro hueco.
+    if (columnaTV && intento < 450) {
+      if (x < columnaTV || (intento < 300 && (y > H * .58 || x < columnaTV + (H * .60 - y) * .28))) continue;
+    }
     if (x > xIzq(y) - 22 * k) continue; // (vuelan por delante de la sierra: más cerca que ella)
     if (out.some(([a, b]) => Math.hypot(a - x, b - y) < 30 * k)) continue;
     out.push([x, y]);

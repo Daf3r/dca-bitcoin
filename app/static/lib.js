@@ -2632,19 +2632,39 @@ export function textoCumpleFecha(cumple) {
 }
 
 /**
- * El sismógrafo de la tele (idea 55): la tira de papel con el precio en vivo de las últimas horas. `muestras` = [{ t (ms), p }], de la más
- * vieja a la más nueva. Devuelve los puntos ya en 0–1 (x: tiempo dentro de la ventana; y: precio entre el mínimo y el máximo de la tira,
- * 1 arriba), con a lo más `max` puntos. Solo muestra lo que pasó: nunca predice. A medianoche de El Salvador la tira se arranca
- * (`desdeMedianoche`).
+ * Precio de la tele. Los extremos del eje son la primera y la última
+ * lectura disponibles en la ventana. Los huecos conservan su duración.
+ * Para acortar la serie se guardan el mínimo y el máximo de cada tramo
+ * en orden temporal, además de la primera y la última cotización.
  */
 export function muestrasSismo(muestras, ahoraMs, { ventanaMs = 6 * 3600e3, max = 240, desdeMs = 0 } = {}) {
   const desde = Math.max(ahoraMs - ventanaMs, desdeMs);
-  let m = (muestras ?? []).filter((x) => x.t >= desde && x.t <= ahoraMs && x.p > 0);
-  if (m.length > max) { const paso = m.length / max; m = Array.from({ length: max }, (_, i) => m[Math.floor(i * paso)]).concat(m.at(-1)); }
-  if (!m.length) return { puntos: [], min: null, max: null, ultima: null };
-  const lo = Math.min(...m.map((x) => x.p)), hi = Math.max(...m.map((x) => x.p));
-  const ancho = Math.max(1, ahoraMs - desde);
-  return { puntos: m.map((x) => ({ x: (x.t - desde) / ancho, y: hi > lo ? (x.p - lo) / (hi - lo) : 0.5, p: x.p })), min: lo, max: hi, ultima: m.at(-1).p };
+  const m = (muestras ?? []).filter(x => x.t >= desde && x.t <= ahoraMs && x.p > 0);
+  if (!m.length) return { puntos: [], min: null, max: null, ultima: null, ms: 0, n: 0 };
+  const lo = Math.min(...m.map(x => x.p)), hi = Math.max(...m.map(x => x.p));
+  const ms = m.at(-1).t - m[0].t;
+  let serie = m;
+  if (m.length > max && max >= 2) {
+    serie = [m[0]];
+    const tramos = Math.floor((max - 2) / 2);
+    const corte = i => 1 + Math.floor(i * (m.length - 2) / tramos);
+    for (let i = 0; i < tramos; i++) {
+      let bajo = corte(i), alto = bajo;
+      const fin = corte(i + 1);
+      for (let j = bajo + 1; j < fin; j++) {
+        if (m[j].p < m[bajo].p) bajo = j;
+        if (m[j].p > m[alto].p) alto = j;
+      }
+      serie.push(m[Math.min(bajo, alto)]);
+      if (bajo !== alto) serie.push(m[Math.max(bajo, alto)]);
+    }
+    serie.push(m.at(-1));
+  }
+  const puntos = serie.map(({ t, p }, i) => ({
+    x: ms > 0 ? (t - m[0].t) / ms : i / Math.max(1, serie.length - 1),
+    y: hi > lo ? (p - lo) / (hi - lo) : 0.5, p,
+  }));
+  return { puntos, min: lo, max: hi, ultima: m.at(-1).p, ms, n: m.length };
 }
 /** Medianoche de El Salvador (UTC−6, sin horario de verano) más reciente, en ms. */
 export function medianocheSV(ahoraMs) {

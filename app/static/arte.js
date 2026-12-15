@@ -542,53 +542,27 @@ export function luciernagas({ W = 300, H = 400 } = {}) {
   return `<g class="luciernagas efecto-ambiente" transform="scale(${r})" aria-hidden="true">${s}</g>`;
 }
 /**
- * La tira del sismógrafo de la tele (600×120 de referencia): papel cuadriculado que entra por el rodillo, la línea de tinta del precio y
- * la pluma con su gota de tinta en el último punto, montada en un brazo que sale de la caja del aparato. Sin texto ni colores de alarma.
- * `puntos` sale de `lib.muestrasSismo` (x 0–1, y 0–1 con 1 arriba).
+ * 358 · El perfil de la cotización. Solo se unen lecturas consecutivas.
+ * La última está marcada con la misma luz de la estación.
  */
-export function sismografo({ puntos = [], ancho = 600, alto = 120 } = {}) {
-  const x0 = 14, x1 = ancho - 78, y0 = 22, y1 = alto - 20, top = 8, bot = alto - 8, rod = x1 + 8;
-  const X = (p) => x0 + p.x * (x1 - x0), Y = (p) => y1 - p.y * (y1 - y0);
-  const d = puntos.map((p, i) => `${i ? 'L' : 'M'}${f1(X(p))} ${f1(Y(p))}`).join('');
-  const u = puntos.at(-1) ?? { x: 1, y: 0.5 };
-  const tx = X(u), ty = Y(u);
-  // Borde izquierdo rasgado (la tira se arrancó a medianoche): dientes fijos.
-  let roto = '';
-  for (let yy = bot, i = 0; yy > top; yy -= 6, i++) roto += `L${f1(x0 - 6 + (i % 3 === 1 ? 3.2 : i % 3 === 2 ? 1.2 : 0))} ${f1(Math.max(top, yy - 6))}`;
-  const papel = `M${x0 - 6} ${top}H${rod + 4}V${bot}H${x0 - 6}${roto}Z`;
-  let fina = '', gruesa = '', horas = '';
-  for (let x = x0 + 6; x < rod; x += 12) {
-    const raya = `M${x} ${top + 4}V${bot - 4}`;
-    if ((x - x0 - 6) % 60 === 0) gruesa += raya; else fina += raya;
-  }
-  for (let y = top + 6, i = 0; y < bot - 2; y += 12, i++) {
-    const raya = `M${x0 - 2} ${y}H${rod}`;
-    if (i % 4 === 2) gruesa += raya; else fina += raya;
-  }
-  for (let x = x0 + 6; x < rod; x += 60) horas += `M${x} ${top}V${top + 5}M${x} ${bot}V${bot - 5}`;
-  // El brazo: del eje en la caja a la pluma; la pluma es una cápsula a lo largo del brazo, cerca de la punta.
-  const ex = ancho - 30, ey = alto / 2, dx = tx - ex, dy = ty - ey, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
-  const q = (a, b) => `${f1(tx - ux * a + nx * b)} ${f1(ty - uy * a + ny * b)}`;
-  const pluma = `M${q(3.5, 0)}L${q(7, 2.6)}L${q(20, 2.6)}L${q(20, -2.6)}L${q(7, -2.6)}Z`;
-  return `<svg class="sm-svg" viewBox="0 0 ${ancho} ${alto}" aria-hidden="true" focusable="false">`
-    + `<g class="sm-tira"><path class="sm-sombra" d="${papel}" transform="translate(2 4)"/><path class="sm-papel" d="${papel}"/>`
-    + `<path class="sm-fina" d="${fina}"/><path class="sm-gruesa" d="${gruesa}"/><path class="sm-hora" d="${horas}"/>`
-    + `<path class="sm-margen" d="M${x0 - 4} ${top + 4}H${rod}M${x0 - 4} ${bot - 4}H${rod}"/>`
-    + (d ? `<path class="sm-tinta-c" d="${d}"/><path class="sm-tinta" d="${d}"/>` : '')
-    + `<path class="sm-luz" d="M${x0 - 4} ${top + 1}H${rod}"/></g>`
-    // El rodillo por donde entra el papel y la caja del aparato.
-    + `<rect class="sm-rodillo" x="${rod}" y="${top - 6}" width="18" height="${bot - top + 12}" rx="6"/><rect class="sm-rodillo-luz" x="${rod + 10}" y="${top - 3}" width="3" height="${bot - top + 6}" rx="1.5"/>`
-    + `<path class="sm-rodillo-som" d="M${rod + 2} ${top - 2}V${bot + 2}"/>`
-    + `<path class="sm-caja" d="M${rod + 20} ${top - 8}H${ancho - 4}a4 4 0 0 1 4 4V${bot + 4}a4 4 0 0 1 -4 4H${rod + 20}Z"/>`
-    + `<path class="sm-caja-filo" d="M${rod + 22} ${top - 7}H${ancho - 5}"/>`
-    + `<rect class="sm-placa" x="${ancho - 44}" y="${bot - 18}" width="28" height="9" rx="2"/><path class="sm-placa-l" d="M${ancho - 39} ${bot - 13.5}H${ancho - 21}"/>`
-    + `<circle class="sm-tornillo" cx="${ancho - 12}" cy="${top + 2}" r="2"/><circle class="sm-tornillo" cx="${ancho - 12}" cy="${bot - 2}" r="2"/>`
-    + `<path class="sm-brazo-s" d="M${f1(ex)} ${f1(ey + 2)}L${f1(tx - ux * 12)} ${f1(ty - uy * 12 + 2.5)}"/>`
-    + `<path class="sm-brazo" d="M${f1(ex)} ${f1(ey)}L${f1(tx - ux * 12)} ${f1(ty - uy * 12)}"/>`
-    + `<path class="sm-pluma" d="${pluma}"/>`
-    + `<circle class="sm-eje" cx="${ex}" cy="${ey}" r="7"/><circle class="sm-eje-c" cx="${ex}" cy="${ey}" r="2.4"/>`
-    + `<circle class="sm-gota-h" cx="${f1(tx)}" cy="${f1(ty)}" r="6"/><circle class="sm-gota" cx="${f1(tx)}" cy="${f1(ty)}" r="3"/><circle class="sm-gota-b" cx="${f1(tx + 0.9)}" cy="${f1(ty - 1)}" r="0.9"/>`
-    + '</svg>';
+export function sismografo({ puntos }) {
+  if (!puntos.length) return '';
+  const X = p => f1(13 + p.x * 574), Y = p => f1(90 - p.y * 76);
+  const linea = puntos.map((p,i) => `${i ? 'L' : 'M'}${X(p)} ${Y(p)}`).join('');
+  const fin = puntos.at(-1);
+  return `<svg class="sm-svg" viewBox="0 0 600 104" aria-hidden="true">
+    <defs><linearGradient id="sm-reflejo" x2="0" y2="1">
+      <stop stop-color="#75e2cd" stop-opacity=".42"/><stop offset="1" stop-color="#75e2cd" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="M13 14H587M13 52H587M13 90H587" fill="none" stroke="#a5d3d2" stroke-width="2" stroke-dasharray="4 8" opacity=".4"/>
+    <g class="sm-tira">
+      <path d="${linea}V104H13Z" fill="url(#sm-reflejo)"/>
+      <path class="sm-tinta" d="${linea}" fill="none" stroke="#88e5d2" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="13" cy="${Y(puntos[0])}" r="5.5" fill="#d0fff2"/>
+      <circle cx="${X(fin)}" cy="${Y(fin)}" r="12.5" fill="#fca445" opacity=".32"/>
+      <circle cx="${X(fin)}" cy="${Y(fin)}" r="7.5" fill="#ffc360" stroke="#fff5ce" stroke-width="2.4"/>
+    </g>
+  </svg>`;
 }
 
 // ---------------------------------------------------------------- campamento 16A

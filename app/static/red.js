@@ -638,16 +638,17 @@ function pintarTarjeta(hitos = fiestasConfirmadas(S.red)) {
 }
 
 // ------------------------------------------------------------------------------------------- la tele
-// Sin caja: la altura escrita en el cielo sobre la torre (#tv-red; la coloca tv.js como a las tarjetas) y la fecha de la red, que cambia
-// cada 20 s; sin comisiones ni «tu». El camino de los bloques (svg.tv-camino) lo pone tv.js en la escena, en su capa pequeña y quieta.
+// El andén y el viaducto comparten las llegadas del nodo. La luz del farol
+// se enciende una vez por altura nueva, nunca al cambiar de fecha o de vista.
+let alturaAnden = 0;
 let vueltaFecha = 0;
 /** Las fechas de la tele: la de hoy si es un día raro; si no, el ajuste, el bloque 1,000,000 y el halving, una cada 20 s. */
 function fechasTV(r, ahora) {
   const raro = hitosDeRed(r)[0];
   if (raro) return [lineaHoyRed(raro,ahora).join('').replace(/\.$/, '')];
   const f = [];
-  if (r.ajuste) f.push(`Ajuste de dificultad · ${fechaAprox(r.ajuste.ts, ahora, r.ajuste.faltan)}`);
-  if (r.millon?.faltan) f.push(`Bloque 1,000,000 · ${fechaAprox(r.millon.ts, ahora, r.millon.faltan)}`);
+  if (r.ajuste) f.push(`Ajuste · ${fechaAprox(r.ajuste.ts, ahora, r.ajuste.faltan)}`);
+  if (r.millon?.faltan) f.push(`Bloque 1M · ${fechaAprox(r.millon.ts, ahora, r.millon.faltan)}`);
   if (r.halving) f.push(`Halving · ${fechaAprox(r.halving.ts, ahora, r.halving.faltan)}`);
   return f;
 }
@@ -660,11 +661,20 @@ function pintarTV() {
   const r = S.red, vale = redEnTV();
   if (!vale) { if (!caja.hidden) { caja.hidden = true; document.dispatchEvent(new Event('libro:nodo')); } return; }
   const ahora = ahoraRed();
+  if (alturaAnden && r.bloque.altura > alturaAnden && caja.dataset.sitio === '1' && !caja.hidden &&
+      nivelEfectos() === 'todos' && !document.hidden && $('tv-marco').hidden && !raiz.hasAttribute('data-tv-duerme')) {
+    $('tvred-luz').animate?.([{opacity:0}, {opacity:1,offset:.2}, {opacity:0}], {duration:1300,easing:'ease-out'});
+  }
+  alturaAnden = r.bloque.altura;
   $('tvred-v').textContent = entero(r.bloque.altura);
   $('tvred-t').textContent = r.bloque.ts > ahora ? 'Hora adelantada' : r.bloque.ts ? `llegó ${haceRato(ahora - r.bloque.ts)}` : '';
-  // (Campamento 68) El reloj del bloque, también en la tele: un tramo del aro por minuto desde el último bloque.
-  $('tvred-va').setAttribute('stroke-dasharray', `${'8.6 1.4 '.repeat(r.bloque.ts ? Math.min(10, Math.max(0, Math.floor((ahora - r.bloque.ts) / 60))) : 0)}0 100`);
+  // Los diez pilotos muestran el tiempo ya transcurrido, sin predecir la siguiente llegada.
+  $('tvred-va').setAttribute('stroke-dasharray', `${'7.6 2.4 '.repeat(r.bloque.ts ? Math.min(10, Math.max(0, Math.floor((ahora - r.bloque.ts) / 60))) : 0)}0 100`);
   const f = fechasTV(r, ahora);
+  // Si el puente o su rótulo no caben, el total pasa por el tablero.
+  if (Array.isArray(r.hora) && !$('montana').querySelector('.tv-camino .tc-rotulo')) {
+    f.push(textoUltimaHora(puntosUltimaHora(r.hora, ahora).length));
+  }
   $('tvred-f').textContent = f.length ? f[vueltaFecha % f.length] : '';
   caja.hidden = false;
   document.dispatchEvent(new Event('libro:nodo')); // tv.js vuelve a colocar la altura y el camino (con lo nuevo)
@@ -676,13 +686,13 @@ export const puntosTV = () => (redEnTV() ? puntosUltimaHora(S.red.hora, ahoraRed
 /**
  * Dibuja (o quita) el camino de los bloques en la escena de la tele, en su caja (x0 «ahora», x1 «hace 1 h», y el suelo). Solo lo rehace
  * si cambió algo (el sitio o los bloques): así no hay nada que se redibuje cada vez que tv.js vuelve a colocar las tarjetas. Cuando llega
- * un bloque, el de bronce aparece en su sitio (opacidad, 0.5 s) y los demás se corren a saltos.
+ * un bloque, la locomotora encabeza la nueva serie. La marca de cada bloque conserva su hora.
  */
 let alturaCamino = 0;
 export function caminoTV(host, sitio) {
   const viejo = host.querySelector(':scope > svg.tv-camino');
   if (!sitio || !redEnTV() || !Array.isArray(S.red?.hora) || $('tv-red')?.hidden) { viejo?.remove(); return null; }
-  const pts = puntosTV(), clave = `${sitio.x0.toFixed(0)},${sitio.x1.toFixed(0)},${sitio.y.toFixed(0)},${sitio.t},${sitio.rotulo || 0}|${pts.map((p) => p.x.toFixed(3)).join(' ')}`;
+  const pts = puntosTV(), clave = `${S.red.bloque.altura}|${sitio.x0.toFixed(0)},${sitio.x1.toFixed(0)},${sitio.y.toFixed(0)},${sitio.t},${sitio.rotulo || 0}|${pts.map((p) => p.x.toFixed(3)).join(' ')}`;
   if (viejo?.dataset.clave === clave) return viejo;
   viejo?.remove();
   const d = caminoDeBloques(sitio.x0, sitio.x1, sitio.y, sitio.t, pts, sitio.rotulo ?? 'fin');
@@ -690,7 +700,7 @@ export function caminoTV(host, sitio) {
   s.dataset.clave = clave;
   if (alturaCamino && S.red.bloque.altura > alturaCamino) s.classList.add('llega');
   alturaCamino = S.red.bloque.altura;
-  for (const [k, v] of [['viewBox', d.caja.map((n) => n.toFixed(1)).join(' ')], ['aria-hidden', 'true'], ['focusable', 'false']]) s.setAttribute(k, v);
+  for (const [k, v] of [['viewBox', d.caja.map((n) => n.toFixed(1)).join(' ')], ['role','img'], ['aria-label',textoUltimaHora(pts.length)], ['focusable', 'false']]) s.setAttribute(k, v);
   s.classList.add('tv-camino');
   Object.assign(s.style, { left: `${d.caja[0].toFixed(1)}px`, top: `${d.caja[1].toFixed(1)}px`, width: `${d.caja[2].toFixed(1)}px`, height: `${d.caja[3].toFixed(1)}px` });
   s.innerHTML = d.svg;
