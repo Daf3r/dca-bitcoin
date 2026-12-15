@@ -13113,7 +13113,7 @@ html[data-cielo="noche"] .v-lamina { opacity:.85; }
 /* La calle está delante del fundido y de las flores del primer plano. */
 .montana > .v-paseantes, .montana > .m-reparto { position:absolute; z-index:1; pointer-events:none; user-select:none; }
 .m-reparto { top:0; left:0; }
-.m-reparto svg { position:absolute; contain:paint; }
+.m-reparto canvas { position:absolute; contain:paint; }
 .m-reparto .rep-camina { will-change:transform; }
 .m-reparto .rep-porche { will-change:opacity; }
 /* Los patos y los nenúfares viven en un SVG hermano de la montaña.

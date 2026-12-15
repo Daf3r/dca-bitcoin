@@ -22,6 +22,29 @@ assert.ok(ajustado && ajustado.hasta>=libre.hasta-2 && ajustado.k===.9,'cabe baj
 assert.ok(120-33*ajustado.k-2>=rotulo.y+rotulo.h);
 assert.equal(tramoReparto(recta,[{...rotulo,h:21}]),null,'nunca atraviesa una placa más baja');
 
+// Mirar las superficies pintadas. Un lienzo transparente o una tira
+// recortada también tendrían el tamaño y las clases esperadas.
+function atuendo(c){
+  const {width:w,height:h}=c;
+  const rgba=c.getContext('2d').getImageData(0,0,w,h).data;
+  let tela=0,cesta=0,luz=0,opacos=0;
+  for(let i=0;i<rgba.length;i+=4){
+    const x=(i/4%w+.5)*46/w-23,y=(Math.floor(i/4/w)+.5)*40/h-33;
+    const [r,g,b,a]=rgba.subarray(i,i+4);
+    if(x>13&&a>6&&r>170&&g>100&&b<180)luz++;
+    if(a<180)continue;
+    opacos++;
+    if(y>-11&&g>65&&g<145&&r<75&&b>80)tela++;
+    if(x< -11&&y> -14&&y< -5)cesta++;
+  }
+  return {
+    visible:opacos>w*h*.14,
+    chaquetaVerde:tela>opacos*.046,
+    cesta:cesta>opacos*.013,
+    farol:luz>opacos*.05,
+  };
+}
+
 const s=await servidor('portafolio'),b=await chromium.launch();
 const oso='#montana .m-reparto',carga='/reparto.js';
 try{
@@ -29,7 +52,7 @@ try{
     [430,873,'2026-03-10',9,false],[320,568,'2026-12-01',14,false],
     [390,844,'2026-12-24',20,true],[1280,720,'2027-01-06',21,true],
   ]){
-    const {p,abrir,cerrar}=await pagina(b,s.url,{width,height,muestra:true,lector:tele,dia,hora,tema:'oscuro',config:{delDia:dia}});
+    const {p,abrir,cerrar}=await pagina(b,s.url,{width,height,escala:2,muestra:true,lector:tele,dia,hora,tema:'oscuro',config:{delDia:dia}});
     const pedidos=[];
     p.on('request',r=>{const u=new URL(r.url());if(u.pathname===carga)pedidos.push(u.search);});
     if(width===390)await p.clock.setFixedTime(new Date('2026-12-24T20:12:00-06:00'));
@@ -40,13 +63,14 @@ try{
     const vecino=p.locator(oso);
     assert.equal(await vecino.count(),1);
     assert.ok(await vecino.evaluate(e=>e.parentElement.id==='montana'
-      && [...e.querySelectorAll('svg')].every(s=>s.clientWidth<=57 && s.clientHeight<=50)),
+      && e.querySelectorAll('*').length===2
+      && [...e.children].every(s=>s.tagName==='CANVAS' && s.clientWidth<=57 && s.clientHeight<=50)),
       'la marcha y el porche se pintan en dos capas pequeñas');
     assert.equal(await vecino.getAttribute('aria-hidden'),'true');
     assert.equal(await vecino.evaluate(e=>getComputedStyle(e).pointerEvents),'none');
-    assert.equal(await vecino.locator('.rep-paquete').count(),hora===9?0:1);
-    assert.equal(await vecino.locator('.rep-pan').count(),hora===9?1:0);
-    assert.equal(await vecino.locator('.rep-farol').count(),tele?1:0);
+    assert.deepEqual(await vecino.locator('.rep-camina').evaluate(atuendo),{
+      visible:true,chaquetaVerde:hora===9,cesta:true,farol:tele,
+    },'la cesta, la chaqueta de temporada y el farol se ven al salir');
     assert.equal(pedidos.length,1);
     assert.match(pedidos[0],/^\?v=[a-f0-9]+$/);
     if(width===390){
@@ -69,9 +93,11 @@ try{
       await p.waitForSelector(oso+'[data-tramo="entrega"] .rep-camina',{timeout:27000});
       const llegada=await vecino.locator('.rep-camina').boundingBox();
       assert.ok(Math.hypot(llegada.x-inicio.x,llegada.y-inicio.y)>55);
-      await p.waitForFunction(()=>Number(document.querySelector('.rep-porche')?.getAttribute('opacity'))>.6);
+      await p.waitForFunction(()=>Number(document.querySelector('.rep-porche')?.style.opacity)>.6);
       await p.waitForSelector(oso+'[data-tramo="vuelta"] .rep-camina',{timeout:8000});
-      assert.equal(await vecino.locator('.rep-cesta').getAttribute('opacity'),'0');
+      assert.deepEqual(await vecino.locator('.rep-camina').evaluate(atuendo),{
+        visible:true,chaquetaVerde:true,cesta:false,farol:false,
+      },'vuelve sin la cesta');
       assert.equal(await saldo(),antes);
       await p.evaluate(()=>document.documentElement.setAttribute('data-discreto',''));
       await p.waitForSelector(oso,{state:'detached'});
