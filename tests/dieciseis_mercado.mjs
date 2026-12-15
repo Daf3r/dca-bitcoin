@@ -18,11 +18,15 @@ const movimientos=[...compras,{id:6,fecha:'2026-12-08',monto:50,sats:70000}]
   .map(c=>({tipo:'compra',extra:false,destino:'exchange',precio:c.monto*1e8/c.sats,...c})).reverse();
 const tresMeses=resumen(movimientos,null,'2026-12-12').anios;
 const [a,b]=mesesDeMercado(anios);
-assert.deepEqual(mesesDeMercado(anios.toReversed()),[{mes:'2025-12',tasa:1600},{mes:'2026-11',tasa:2000}]);
+assert.deepEqual(mesesDeMercado(anios.toReversed()),[
+  {mes:'2025-12',sats:240000n,pagado:15000000000n},
+  {mes:'2026-11',sats:100000n,pagado:5000000000n},
+]);
 assert.deepEqual(mesesDeMercado([]),[]);
 assert.deepEqual(mesesDeMercado([{anio:'2026',meses:[0,2,0],satsMes:[100,0,0]}]),[]);
 const base=compararMercado(a,b,50);
-assert.deepEqual(base.sats,[80000,100000]);
+assert.deepEqual(base.sats,[80000n,100000n]);
+assert.equal(base.decimas,250n);
 assert.deepEqual(base.barras,[.8,1]);
 assert.equal(base.diferencia,25);
 assert.ok(base.angulo>0);
@@ -31,7 +35,19 @@ assert.equal(vuelta.angulo,-base.angulo);
 assert.equal(Math.round(vuelta.diferencia),-20);
 assert.equal(compararMercado(a,a,50).diferencia,0);
 assert.equal(compararMercado(a,null,50).angulo,0);
-assert.equal(compararMercado({tasa:1.01},{tasa:1.13},1).diferencia,compararMercado({tasa:1.01},{tasa:1.13},1000).diferencia);
+const [c,d]=mesesDeMercado([{anio:'2026',meses:[100,100],satsMes:[101,113]}]);
+assert.equal(compararMercado(c,d,1).diferencia,compararMercado(c,d,1000).diferencia);
+const [mitad,debajo,encima]=mesesDeMercado([{
+  anio:'2026',meses:[17.6,17.60000001,17.59999999],satsMes:[33374,33374,33374],
+}]);
+assert.deepEqual(compararMercado(mitad,debajo,50).sats,[94813n,94812n]);
+assert.deepEqual(compararMercado(mitad,encima,50).sats,[94813n,94813n]);
+assert.ok(compararMercado(mitad,encima,50).angulo>0);
+assert.equal(compararMercado(mitad,mitad,100).sats[0],189625n);
+const [suma,mismo]=mesesDeMercado([{anio:'2026',meses:[.1+.2,.6],satsMes:[715,1430]}]);
+assert.equal(compararMercado(suma,mismo,1000).diferencia,0);
+const [uno,poco]=mesesDeMercado([{anio:'2026',meses:[2,2.00000001],satsMes:[1,1]}]);
+assert.deepEqual(compararMercado(uno,poco,1).sats,[1n,0n]);
 const dibujo=puesto()+monedas(1)+monedas(1);
 assert.ok(dibujo.match(/<[a-z]/gi).length<=400);
 assert.doesNotMatch(dibujo+billete(),/NaN|Infinity|undefined|<image |<script /);
@@ -189,8 +205,15 @@ try {
       assert.doesNotMatch(await caja.textContent(),/80,000|100,000|2025/);
       await actualizar(anios);
       assert.ok(await plato.evaluate(e=>e.isConnected));
+      // 33 374 / 17.60 × 50 es exactamente 94 812.5. El redondeo binario
+      // en dos pasos daba un sat menos en ambos rótulos de la tarjeta.
+      for(const [usd,sats] of [[17.6,'94,813'],[17.60000001,'94,812'],[17.59999999,'94,813']]) {
+        await actualizar([{anio:'2026',meses:[usd,17.6],satsMes:[33374,33374]}]);
+        assert.equal(await p.innerText('#mv-sats-a'),sats+' sats');
+        assert.equal(await p.innerText('#mv-sats-b'),'94,813 sats');
+      }
       const mesPlano=tasa=>({anio:'2026',meses:[100,100],satsMes:[100000,tasa]});
-      for(const [sats,texto] of [[100000,'Los mismos sats'],[99999,'<0.1% menos sats'],[1,'>99.9% menos sats']]) {
+      for(const [sats,texto] of [[100000,'Los mismos sats'],[99999,'<0.1% menos sats'],[1,'>99.9% menos sats'],[101250,'1.3% más sats'],[98750,'1.3% menos sats']]) {
         await actualizar([mesPlano(sats)]);
         assert.equal(await p.innerText('#mv-diferencia'),texto);
       }

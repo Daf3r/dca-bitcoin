@@ -1,21 +1,21 @@
 // 372 · Por cada dólar. El mismo presupuesto en dos meses con compras.
-import {entero, tituloMes, usd0} from './lib.js';
+import {tituloMes, usd0} from './lib.js';
+import {fracciones} from './cuentas.js';
 
 const montos=[1,10,25,50,100,200,500,1000];
 const inicial=montos.indexOf(50);
 // Cada escalón deja sitio en el platillo para la pila mayor de la pareja.
 const pilas=[3,5,7,9,10,11,12,13];
 
-// Año por año ya separó las compras de ventas y gastos. Dividir las dos
-// sumas pondera cada compra por lo pagado, incluidas las compras extra.
+// Año por año ya separó las compras de ventas y gastos. Conservar las
+// dos sumas evita redondear el precio medio antes de aplicar el presupuesto.
 export function mesesDeMercado(anios) {
   const meses=[];
   for(const a of anios) {
     a.meses.forEach((usd,i)=>{
-      if(!(usd>0))return;
-      const tasa=a.satsMes[i]/usd;
-      if(tasa>0 && Number.isFinite(tasa)) {
-        meses.push({mes:a.anio+'-'+String(i+1).padStart(2,'0'),tasa});
+      const sats=a.satsMes[i],pagado=fracciones(usd);
+      if(pagado && Number.isInteger(sats) && sats>0) {
+        meses.push({mes:a.anio+'-'+String(i+1).padStart(2,'0'),sats:BigInt(sats),pagado});
       }
     });
   }
@@ -23,23 +23,29 @@ export function mesesDeMercado(anios) {
 }
 
 export function compararMercado(a,b,monto) {
-  // El redondeo a sats enteros solo afecta al texto. Ni la inclinación
-  // ni el porcentaje deberían cambiar al aumentar el presupuesto.
-  const mayor=Math.max(a.tasa,b?.tasa??0);
-  const cambio=b?(b.tasa/a.tasa-1)*100:0;
-  const diferencia=Math.abs(cambio)<1e-9?0:cambio;
+  // Las compras pueden tener ocho decimales. Solo se redondea al mostrar
+  // los sats y las décimas de porcentaje. La balanza usa la razón completa.
+  const presupuesto=fracciones(monto);
+  const estimar=m=>(m.sats*presupuesto+m.pagado/2n)/m.pagado;
+  // Sats por dólar de ambos meses con un denominador común.
+  const izq=a.sats*(b?.pagado??1n),der=b?b.sats*a.pagado:0n;
+  const mayor=Number(izq>der?izq:der);
+  const cambio=b?der-izq:0n;
+  const distancia=cambio<0n?-cambio:cambio;
+  const diferencia=Number(cambio)*100/Number(izq);
   return {
-    sats:[a.tasa*monto,b?b.tasa*monto:null],
-    barras:[a.tasa/mayor,b?b.tasa/mayor:0],
-    angulo:diferencia?Math.sign(diferencia)*Math.min(6,10*Math.sqrt(Math.abs(b.tasa-a.tasa)/mayor)):0,
+    sats:[estimar(a),b?estimar(b):null],
+    barras:[Number(izq)/mayor,Number(der)/mayor],
+    angulo:Math.sign(diferencia)*Math.min(6,10*Math.sqrt(Number(distancia)/mayor)),
     diferencia,
+    decimas:(distancia*1000n+izq/2n)/izq,
   };
 }
 
-const cantidad=x=>x<.5?'Menos de 1 sat':entero(x)+(Math.round(x)===1?' sat':' sats');
-function contraste(d) {
+const cantidad=x=>x===0n?'Menos de 1 sat':x.toLocaleString('en-US')+(x===1n?' sat':' sats');
+function contraste(d,decimas) {
   if(!d)return 'Los mismos sats';
-  const porcentaje=Math.abs(d)<.05?'<0.1':d<=-99.95?'>99.9':Number(Math.abs(d).toFixed(1)).toLocaleString('en-US');
+  const porcentaje=!decimas?'<0.1':d<0 && decimas>=1000n?'>99.9':(Number(decimas)/10).toLocaleString('en-US');
   return porcentaje+'% '+(d>0?'más':'menos')+' sats';
 }
 
@@ -75,7 +81,7 @@ function comparar(anunciar=false) {
   id('barra-a').style.width=v.barras[0]*100+'%';
   id('barra-b').style.width=v.barras[1]*100+'%';
   const pie=id('diferencia'), d=v.diferencia;
-  const texto=b?contraste(d):'';
+  const texto=b?contraste(d,v.decimas):'';
   pie.hidden=!b;
   pie.textContent=texto;
   pie.dataset.signo=d>0?'sube':d<0?'baja':'igual';
@@ -156,7 +162,7 @@ export function actualizarBalanza(anios,usuario,papel) {
   // Las cotizaciones en vivo no alteran el coste histórico. Evitar cerrar
   // un selector abierto, reiniciar las pilas o interrumpir la lectura.
   if(!nueva && lista.length===meses.length &&
-    lista.every((m,i)=>m.mes===meses[i].mes&&m.tasa===meses[i].tasa))return;
+    lista.every((m,i)=>m.mes===meses[i].mes&&m.sats===meses[i].sats&&m.pagado===meses[i].pagado))return;
   cuenta=usuario;
   rol=papel;
   meses=lista;
