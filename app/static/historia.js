@@ -16,7 +16,7 @@ import { $, R, S, esAdmin, reducido, vozLibro } from './estado.js';
 import { abrirPelicula, hayPelicula } from './pelicula.js';
 import { abrirComprobante } from './comprobante.js';
 import { verComprasEntre } from './lista.js';
-import './interiores.js';
+import './almanaque.js';
 import { prepararIncursion } from './incursion.js';
 import { planoDeOrillas } from './montana.js';
 import { irAPestana } from './pestanas.js';

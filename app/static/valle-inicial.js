@@ -1,6 +1,7 @@
 // La escena de Resumen solo necesita los datos de la portada y cuatro
 // lecturas del libro. El resto de los módulos puede seguir descargándose.
 import { $, R, S, esAdmin, reducido, rutaCercana, vozLibro } from './estado.js';
+import './casa.js';
 import { abrirMontana, subir } from './montana.js';
 import { ponerPoste, trajeDeRuta } from './arte-paradas.js';
 import { guiaDeAltura as dibujarGuia } from './arte-osos-poses.js';

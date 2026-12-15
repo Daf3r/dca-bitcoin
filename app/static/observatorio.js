@@ -1,6 +1,6 @@
 import { $, S, R } from './estado.js';
 import { agenda, cierre, limitesMes } from './cuentas.js';
-import { mesAbierto, pintarCambio } from './balance-mes.js';
+import { pintarCambio } from './balance-mes.js';
 import { escenaDiciembre } from './diciembre.js';
 import { efemeride, entero, parteCustodia, usd, haceCuanto, haceRato, textoComision, sumarDias, sumarMeses, hoyISO, fechaCorta, fechaLarga, fechaHablada } from './lib.js';
 import { informePeriodo, simularDca, csvInforme, csvComparacion } from './analisis.js';
@@ -408,7 +408,7 @@ $('ob-csv-pares').addEventListener('click', () => {
   if (corteB && corte) descargar(csvComparacion(corte,corteB),`comparacion-${corte.desde}-${corteB.desde}.csv`);
 });
 
-function abrir(seleccion) {
+export function abrir(seleccion) {
   if (d.open) return;
   hoy = hoyISO();
   inicio.max = fin.max = desdeB.max = hastaB.max = hoy;
@@ -429,9 +429,6 @@ function abrir(seleccion) {
   // puede cambiar sin mover la guía mientras se está leyendo.
   muestra = setInterval(fuentes,30000);
 }
-$('bm-calendario').addEventListener('click',()=>abrir(mesAbierto()));
-$('ob-atajo').addEventListener('click',abrir);
-$('ob-abrir').addEventListener('click',abrir);
 $('ob-cerrar').addEventListener('click',() => d.close());
 d.addEventListener('close', () => {
   clearInterval(muestra);
@@ -454,8 +451,3 @@ $('ob-rangos').addEventListener('click', (e) => {
 for (const campo of [inicio,fin]) campo.addEventListener('change', () => rango('elegir'));
 window.addEventListener('offline', () => { if (d.open) fuentes(); });
 window.addEventListener('online', () => { if (d.open) fuentes(); });
-const entrada = $('ob-abrir');
-new IntersectionObserver(([v]) => {
-  if (v.isIntersecting && !$('ob-portada').firstChild) $('ob-portada').innerHTML = portadaObservatorio();
-  entrada.toggleAttribute('data-visible', v.isIntersecting);
-}).observe(entrada);

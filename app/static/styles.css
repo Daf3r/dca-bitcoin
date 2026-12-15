@@ -1366,6 +1366,8 @@ dialog p { margin: 8px 0 18px; color: var(--txt2); font-variant-numeric: tabular
   display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; padding: 10px 18px; border-radius: 18px;
   background: var(--txt); color: var(--fondo); font-weight: 600;
 }
+#espera-vista { pointer-events: none; }
+#espera-vista:empty, #aviso:not([hidden]) + #espera-vista { display: none; }
 .aviso .enlace { color: inherit; min-height: var(--toque); }
 .aviso[data-efemeride] {
   pointer-events: none; width: fit-content; gap: 10px; flex-wrap: nowrap;
