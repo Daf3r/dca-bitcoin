@@ -3359,6 +3359,15 @@ html[data-pestanas] .indice { display: none; }
 .med-rejilla .medalla b { font-size: 0.9375rem; line-height: 1.2; color: var(--txt); }
 .med-rejilla .medalla small { font-size: 0.8125rem; color: var(--txt2); }
 .res-medallas .secundario { margin-top: 16px; }
+/* Junto al Diario hay espacio para leer el relieve y la cinta de cada medalla. */
+@media (min-width:1100px) {
+  .col-lateral .med-rejilla .med { width:72px; height:85px; margin-bottom:8px; }
+  .col-lateral .med-rejilla .medalla { padding-block:18px; }
+  .col-lateral .med-rejilla .medalla:not(.bloq) {
+    background:radial-gradient(ellipse at 50% 8%,color-mix(in srgb,var(--naranja) 13%,transparent),transparent 70%),var(--s2);
+  }
+  .col-lateral .res-medallas .secundario { justify-self:stretch; justify-content:center; }
+}
 @media (min-width: 700px) {
   .med-rejilla { grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); } /* (campamento 20) antes 4 fijas: a media página, «5 años comprando» se salía */
 }
@@ -10405,6 +10414,17 @@ html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(-
     background:none; text-shadow:0 0 5px var(--cielo-sombra), 0 0 2px var(--cielo-sombra);
   }
   html:not([data-tv]) .saldo .prox { margin-top:3px; }
+}
+/* Con letra muy grande la meta ocupa dos renglones. Reservar un solo
+   objetivo táctil completo entre la ganancia y la barra de navegación. */
+@media (max-height:360px) and (max-width:1099px) and (min-aspect-ratio:3/2) {
+  html:not([data-tv]) .saldo .prox button {
+    --aire-meta:2px;
+    background:var(--cielo-sombra);
+    padding-block:0;
+  }
+  html:not([data-tv]) .saldo-v { padding-top:3px; }
+  html:not([data-tv]) .sd-gan { padding-block:0; }
 }
 @media (min-width:1100px) {
   html:not([data-tv]) .escena .cima { justify-content:flex-start; align-items:flex-start; }

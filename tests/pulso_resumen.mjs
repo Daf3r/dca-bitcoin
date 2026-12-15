@@ -71,9 +71,10 @@ try{
             const cifra=rect('#s-sats'),unidad=rect('#s-unidad');
             const abajo=Math.min(rect('#pestanas').top,rect('#anotar').top);
             return {mismaLinea:cifra.bottom>unidad.top && unidad.bottom>cifra.top,
-              margen:abajo-rect('#prox button').bottom,ancho:document.documentElement.scrollWidth};
+              margen:abajo-rect('#prox button').bottom,arriba:rect('#prox button').top-rect('.sd-gan').bottom,
+              toque:rect('#prox button').height,ancho:document.documentElement.scrollWidth};
           });
-          assert.ok(espacio.mismaLinea && espacio.margen>=0 && espacio.ancho<=568,JSON.stringify(espacio));
+          assert.ok(espacio.mismaLinea && espacio.margen>=0 && espacio.arriba>=0 && espacio.toque>=48 && espacio.ancho<=568,JSON.stringify(espacio));
           await cifra.press('Enter');
         }
         await p.setViewportSize({width,height:873});
