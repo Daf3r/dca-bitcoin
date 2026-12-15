@@ -150,7 +150,8 @@ export function coreografia(calle,programa) {
   ]});
   // La tiendita ocupa el vano de una fachada, sin agrandar las casas
   // ni tapar la escuela cuando está abierta.
-  const local=programa.puesto==='aula'?calle.umbrales?.find(c=>c.aula):calle.umbrales?.at(-1);
+  const local=programa.puesto==='aula'?calle.umbrales?.find(c=>c.aula):
+    programa.puesto==='pan'?calle.umbrales?.find(c=>c.horno):calle.umbrales?.findLast(c=>!c.aula);
   const puesto=programa.puesto?(local??calle.umbrales?.at(-1))?.puerta:null;
   return {actores,calle,programa,puesto,portal,destino,fijos,estacion};
 }
@@ -385,6 +386,11 @@ function pedirBrisa(){
   url.search=new URL(import.meta.url).search;
   pendiente=import(url.href).then(m=>{broma=m.dibujarBroma;},()=>{pendiente=null;});
 }
+// Mantener el tiempo de la calle al cambiar el origen del reloj.
+// Un salto hacia atrás hacía negativos los radios de las ondas de la pila.
+export function pasoCalle(anterior,ahora) {
+  return anterior && ahora>anterior ? Math.min(.2,(ahora-anterior)/1000) : 0;
+}
 export function montarCalle(host,calle,previa) {
   const raiz=document.documentElement,escena=host.closest('.escena');
   const {W,H,u,yg,limites,lago}=calle;
@@ -488,11 +494,11 @@ export function montarCalle(host,calle,previa) {
     if(!l.isConnected||!host.isConnected){salir();return;}
     // Algunas pausas de la familia (p. ej. a las 12:45) caen entre
     // dos cambios del cielo. Compartir el reloj visible del fotograma.
-    if(ahora>=comprobar){
+    if(ahora>=comprobar||ahora<anterior){
       comprobar=ahora+7500;
       turno();
     }
-    const dt=anterior?Math.min(.2,(ahora-anterior)/1000):0;
+    const dt=pasoCalle(anterior,ahora);
     reloj.ahora+=dt;
     if(!reloj.acto)tiempo+=dt;
     anterior=ahora;

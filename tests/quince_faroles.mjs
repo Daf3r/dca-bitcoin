@@ -14,11 +14,13 @@ try {
       const host=document.getElementById('montana'), g=host.querySelector('#m-osos'), guia=host.querySelector('#m-yo .oso-tu');
       terminarSaludo(g);
       const baston=()=>guia.querySelector('.oso-palo').getAttribute('d');
-      const normal=baston();
+      const vidrio=campo=>getComputedStyle(campo.querySelector('.farol-cuerpo')).fill;
+      const luces=()=>[...host.querySelectorAll('#m-campos .campo')].map(vidrio).join();
+      const normal=baston(),reposo=luces();
       const original=()=>[...host.querySelectorAll('#m-osos .oso-brazos,#m-yo .oso-palo')].map(el=>el.getAttribute('d')).join();
       const piezas=()=>host.querySelectorAll('#m-osos *,#m-yo *,#m-campos *').length;
       const trazos=original(),n=piezas();
-      const despejado=()=>!host.querySelector('[data-responde],[data-vigia],[data-relevo],[data-senal]')&&original()===trazos;
+      const despejado=()=>!host.querySelector('[data-responde],[data-vigia],[data-relevo],[data-senal]')&&original()===trazos&&luces()===reposo;
       if(!saludarGuia(g))return {quietos:despejado()};
       terminarSaludo(g);
       if(!despejado())return 'quedó una luz al cancelar';
@@ -29,7 +31,7 @@ try {
         raiz.removeAttribute('data-'+k);
         if(inicia||!despejado())return k;
       }
-      const instantes=[], t0=performance.now();
+      const instantes=[],avisos=[], t0=performance.now();
       const result=await new Promise(resolver=>{
         const limite=setTimeout(()=>{m.disconnect();resolver(false)},12500);
         const m=new MutationObserver(()=>{
@@ -40,16 +42,18 @@ try {
           const marca=host.querySelector('#m-campos [data-senal]');
           const edad=Number(host.querySelector('#m-huellas')?.dataset.desde);
           if(g.dataset.relevo==='estrella')pasoDelGuia(host,20,edad+21000);
+          avisos.push(marca&&vidrio(marca));
           instantes.push([g.dataset.relevo,!!marca?.classList.contains('alcanzado'),guia.dataset.pausa??'',guia.dataset.responde??'',n===piezas(),baston()!==normal]);
         });
         m.observe(g,{attributes:true,attributeFilter:['data-relevo']});
         saludarGuia(g);
       });
-      return {result,instantes,limpio:despejado(),tiempo:performance.now()-t0};
+      return {result,instantes,avisos,limpio:despejado(),tiempo:performance.now()-t0};
     });
     if(efectos==='todos') {
       assert.equal(prueba.result,true,JSON.stringify(prueba));
       assert.deepEqual(prueba.instantes,[['farol',true,'','',true,false],['estrella',true,'','',true,false],['saludo',true,'','faro',true,true]]);
+      assert.deepEqual(prueba.avisos,Array(3).fill('rgb(255, 251, 212)'),'cada relevo enciende su cristal');
       assert.equal(prueba.limpio,true);
       assert.ok(prueba.tiempo>=3700);
       await foto('cumbre-reposo-'+width);

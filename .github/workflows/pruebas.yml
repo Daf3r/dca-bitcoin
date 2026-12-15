@@ -80,6 +80,7 @@ jobs:
           node tests/catorce_oficios.mjs
           node tests/catorce_pan.mjs
           node tests/catorce_fachadas.mjs
+          node tests/quince_fachadas.mjs
           node tests/catorce_recreo.mjs
           node tests/catorce_semanas.mjs
           node tests/catorce_taller.mjs

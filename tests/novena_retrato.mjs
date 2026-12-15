@@ -5,8 +5,8 @@ import { servidor, pagina } from './segunda_base.mjs';
 
 const b = await chromium.launch(), s = await servidor('portafolio');
 try {
-  for (const width of [1240, 430, 320]) {
-    const {p,abrir,cerrar,foto} = await pagina(b,s.url,{width, height:width===320?640:860,
+  for (const width of [1240, 430, 390, 320]) {
+    const {p,abrir,cerrar,foto} = await pagina(b,s.url,{width, height:width===320?640:width===390?844:860,
       tema:width===430?'claro':'oscuro', muestra:true, dia:'2026-12-12',
       efectos:width===320?'ninguno':'todos', config:width===320?{letra:'muy-grande'}:{}});
     const cargas = [], orillas = [];
@@ -33,6 +33,14 @@ try {
         }));
       });
       assert.ok(libre,'toques independientes');
+      const separado=await tablero.evaluate(e=>{
+        const r=e.getBoundingClientRect();
+        return [...document.querySelectorAll('#montana .v-pueblo .v-techo-l')].every(tejas=>{
+          const t=tejas.getBoundingClientRect();
+          return r.left>=t.right||r.right<=t.left||r.bottom+1<=t.top;
+        });
+      });
+      assert.ok(separado,'los postes del cartel no descansan encima de una casa');
       await tablero.click();
       assert.deepEqual(orillas,[], 'el valle habitual y las estampas no descargan los edificios');
       await p.click('#retratos-incursion');
@@ -54,7 +62,9 @@ try {
     await p.click('#pestanas [data-pestana=historia]');
     const boton = p.locator('#dh-retrato');
     assert.equal(await boton.count(),1);
-    await p.click('[data-vh=tronco]');
+    // La portada también lleva data-vh el día que muestra el tronco.
+    const tronco = p.locator('#dh-vistas button[data-vh="tronco"]');
+    await tronco.click();
     await boton.scrollIntoViewIfNeeded();
     if (width===320) assert.deepEqual(cargas,[]);
     await foto('galeria-'+width);
@@ -81,7 +91,7 @@ try {
     assert.deepEqual(await readFile(await archivo.path()),await readFile(new URL('../app/static/latveria.webp',import.meta.url)));
     await p.keyboard.press('Escape');
     await p.waitForSelector('#dh-retrato:focus');
-    assert.equal(await p.getAttribute('[data-vh=tronco]','aria-pressed'),'true');
+    assert.equal(await tronco.getAttribute('aria-pressed'),'true');
     await p.waitForSelector('#d-retrato img[src]',{state:'detached'});
     await p.click('#dh-cambiar-oso');
     assert.equal(await p.locator('#cr-osos .an-oficio').count(),3);

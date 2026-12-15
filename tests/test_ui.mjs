@@ -108,6 +108,11 @@ async function guardarYCerrarHoja(p) {
 const sinTransiciones = (p, timeout = 8000) => p.waitForFunction(() => document.getAnimations().every((a) => !(a instanceof CSSTransition) || a.playState !== 'running'), null, { timeout, polling: 'raf' });
 // La entrada dibuja por planos después de cargar la red. El SVG se inserta completo al final.
 const esperarMontana = p => p.locator('#montana > svg[role="img"][viewBox]').waitFor({ state: 'visible', timeout: 8000 });
+// El relevo cambia temporalmente los brazos de los vigías y el vidrio
+// de los refugios. Las tres señales se miden en quince_faroles.mjs.
+const esperarFinRelevo = p => p.waitForFunction(() => document.querySelector('#m-yo:not(.anda)')
+  && document.querySelector('#montana #m-osos:not([data-relevo])')
+  && !document.querySelector('#m-campos [data-senal]'), null, { timeout: 10_000 });
 const entradaConMontana = async (p, srv) => {
   await p.goto(`${srv.url}/login`);
   await esperarMontana(p);
@@ -4856,6 +4861,7 @@ try {
       const efectos = () => { try { localStorage.setItem('libro.efectos', 'todos'); localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } };
       // Escritorio, de noche: tres hitos alcanzados (mojón, pilar y obelisco, cada uno más alto) y la cumbre como siguiente.
       const n = await entrar(navegador, srv, ADMIN, { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, hora: 20 }, efectos); await cerrar(n.p);
+      await esperarFinRelevo(n.p);
       const a = await medir(n.p);
       const hitos = a.campos.filter((c) => !c.cima), cima = a.campos.find((c) => c.cima);
       eq([hitos.length, hitos.every((c) => c.alcanzado), cima.sig], [3, true, true], 'arte: tres hitos alcanzados y la cumbre como siguiente');
@@ -8798,7 +8804,9 @@ try {
         return A;
       };
       // De noche, con la racha del año entero (52 semanas: enciende la aurora, la excepción conocida).
-      const t2 = await entrar(navegador, anio, ADMIN, { hora: 21, viewport: { width: 390, height: 844 } }, conLs({ 'libro.efectos': 'todos' }));
+      // Las recargas comparan los mismos dos días aunque en El Salvador
+      // cambie la fecha entre la compra de hoy y la de ayer.
+      const t2 = await entrar(navegador, anio, ADMIN, { hora: 21, viewport: { width: 390, height: 844 } }, conLs({ 'libro.efectos': 'todos', 'libro.dia': hoy }));
       await cerrar(t2.p);
       const sinEtag = (route) => { const hs = { ...route.request().headers() }; delete hs['if-none-match']; return hs; };
       await t2.p.route('**/api/compras*', async (route) => { const r = await route.fetch({ headers: sinEtag(route) }); await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mutar(await r.json())) }); });
@@ -8810,9 +8818,8 @@ try {
       const escena = async (v, quitar = '') => {
         variante = v;
         await t2.p.reload({ waitUntil: 'networkidle' });
-        await t2.p.waitForTimeout(2800);
-        await t2.p.waitForFunction(() => !document.querySelector('#m-yo.anda') && document.querySelector('#montana #m-osos'), null, { timeout: 10_000 });
         await cerrar(t2.p);
+        await esperarFinRelevo(t2.p);
         return t2.p.evaluate((q) => {
           const lista = [], fuera = (h) => Boolean(q) && h.matches(q);
           const valor = (a) => a.value.replace(/--fase:[^;]*;?/g, '').replace(/-?\d+(\.\d+)?(e-?\d+)?/g, '#').replace(q ? /\s*\bcon-aurora\b/ : /^\b$/, '');

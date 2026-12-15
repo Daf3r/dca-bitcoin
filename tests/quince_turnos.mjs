@@ -27,15 +27,20 @@ const casos=[...turnos].map(([turno,[dia,hora]])=>({
   historia:C.historiaAhora(dia,hora),obra:C.obrasDelPueblo(dia).obra,
   conOsezno:C.conElOsezno(dia,hora),visita:C.visitaAhora(dia,hora),disfraz:!!C.disfrazDelDia(dia),
 }));
-let combinaciones=0;
+let combinaciones=0,festivas=0;
 const encuadres=[
   ['tel',320,606,514,50],['tel',360,670,570,59],['tel',390,764,600,55],['tel',430,776,611,58],
   ['tab',768,826,670,88],['acostado',844,378,283,350],['esc',1360,768,697,412],
   ['esc',1920,940,810,560],['esc',2560,1290,1000,610],
 ];
-for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
+// Repetimos las fiestas con la disposición navideña, también junto al lago.
+const barrios=encuadres.flatMap(e=>[
+  [...e,{}],[...e,{navidad:true}],
+  ...(e[0]==='tel'?[[...e,{navidad:true,lago:{cx:.82*e[1],rx:.16*e[1]}}]]:[]),
+]);
+for(const [forma,W,H,by,bx,barrio] of barrios)for(const sol of [-1,1]){
   const pts=forma==='tel'?[[55,by],[232,by-81],[120,by-191],[242,by-304]]:[];
-  const s=sitiosPueblo({W,H,forma,by,bx,pts,techo:156,sol,alza:true,patio:true});
+  const s=sitiosPueblo({W,H,forma,by,bx,pts,techo:156,sol,alza:true,patio:true,...barrio});
   const l=lugaresPueblo(s);
   if(!l.kiosko||!l.pino)continue;
   const u=l.kiosko[2];
@@ -44,9 +49,10 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
     portal:l.nacimiento,limites:l.borde};
   for(const caso of casos){
     const {dia,hora,turno}=caso;
+    if(barrio.navidad&&!C.navidad(dia))continue;
     const todos=reparto(l,turno,caso);
     const os=todos.filter(v=>!COSAS.has(v.t));
-    const donde=`${W} · ${dia} a las ${hora}, ${turno}`;
+    const donde=`${W} · ${dia} a las ${hora}, ${turno}${barrio.navidad?' con nacimiento':''}`;
     const cajas=os.map(cajaVecino);
     for(const [j,v] of os.entries()){
       const a=cajas[j];
@@ -78,7 +84,7 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
         assert.ok(izq.x-obra.estacion>=7.5*u,donde+' · reservar la vía');
       }
     }
-    combinaciones++;
+    if(barrio.navidad)festivas++;else combinaciones++;
     for(let f=0;f<248;f++){
       const t=f/4;
       const grupo=instante(obra,t,t).filter(v=>v.luz>.18&&v.tipo!=='gato');
@@ -101,7 +107,8 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
   }
 }
 assert.equal(combinaciones,(turnos.size-3)*2*encuadres.length);
+assert.ok(festivas>120);
 assert.deepEqual(desenvolver(0),{abre:0,asoma:0,sale:0,luz:0});
 assert.deepEqual(desenvolver(9),{abre:1,asoma:1,sale:0,luz:1});
 assert.deepEqual(desenvolver(12.9),{abre:1,asoma:1,sale:1,luz:0});
-console.log('342 ·',turnos.size,'turnos y',combinaciones,'recorridos con ambas direcciones de luz');
+console.log('342 ·',turnos.size,'turnos y',combinaciones,'recorridos con ambas direcciones de luz y',festivas,'navideños');
