@@ -63,6 +63,8 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
   }
   const alba=tipo==='alba',lino=tipo==='lino',docente=tipo==='docente',reparto=alba||lino||docente;
   const familia=casa[tipo];
+  const paraguas=tipo==='paraguas'||q.mojado&&!reparto&&!familia&&
+    !['posada','doce','tamales','regalos'].includes(q.motivo);
   const tela=familia?.[2]??(lino?'#2565ad':docente?'#058575':alba?'#db3931':q.navidad?['#d8323d','#11805e','#ca5d2c','#3968af'][rol]:chaquetas[rol]);
   const ribete=lino?'#77e5fa':docente?'#fc6b32':rol%2?oro:'#85ede0';
   const sombra=familia?.[1]??'#b96c55',perfil='#532e3b',marfil=familia?.[0]??'#fffbeb',harina=alba||tipo==='pan',oficio=harina||tipo==='plato';
@@ -72,12 +74,13 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
   // cambia de inclinación al despegar y al volver al suelo.
   for(const i of [-1,1]){
     const avance=i*paso;
-    const x=i*.82+avance*.72;
-    const levanta=accion==='anda'?Math.max(0,i*Math.cos(fase)):0;
+    const remate=accion==='patea'&&i>0;
+    const x=remate?1.53:i*.82+avance*.72;
+    const levanta=remate?.75:accion==='anda'?Math.max(0,i*Math.cos(fase)):0;
     l([i*.69,-2.22,x,-.65-levanta*.5],perfil,1.02);
     ctx.save();
     ctx.translate(x,-.41-levanta*.69);
-    ctx.rotate(.26*avance);
+    ctx.rotate(remate?-.32:.26*avance);
     o(.14,0,.85,tinta,.45);
     o(.21,-.16,.77,'#864335',.34);
     l([-.35,-.32,.31,-.27],oro,.17);
@@ -194,6 +197,8 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
     forma('M-1.84-2.96C-2.72-3.6-1.92-4.56-1.06-4.08C-.75-4.94.53-4.97.71-4.21C1.89-4.78 2.56-3.43 1.47-2.81L1.44-2.1H-1.54Z',marfil);
     l([-1.63,-2.12,-.12,-2.04,1.65,-2.27],tela,.42);
     for(const i of [-1,0,1])l([i*.86-.09,-3.34-.3*(1-Math.abs(i)),i*.71,-2.66],'#eacfa7',.21);
+  }else if(paraguas){
+    l([-1.79,-1.96,-.23,-2.22,1.97,-1.76],ribete,.37);
   }else if(q.navidad){
     forma('M-2.11-1.99Q-.71-5.82-3.2-3.31Q-2.77-5.64.35-4.03Q1.58-3.59 2.04-1.9Z',tela);
     o(-3.23,-3.22,.75,piel);o(-3.17,-3.3,.7,marfil);
@@ -266,11 +271,22 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
     o(2.12,-2.63,.62,piel);o(2.27,-2.76,.57,crema);
     if(alba&&!saluda)o(-1.82,-2.26,.58,crema);
     return;
-  }else if(q.mojado||tipo==='paraguas'){
-    l([2.15,-2.74,2.18,-10.3],tinta,.38);
-    o(.57,-9.61,5.25,tela,2.07);
-    o(.62,-9.88,2.64,oro,1.74);
-    l([-4.38,-9.07,5.52,-9.07],crema,.47);
+  }else if(paraguas){
+    // La varilla bordea la oreja. Cuatro paños y un remate a juego
+    // caben incluso cuando las dos sombrillas se dan la cara.
+    const sol=rol===1?'#83edcb':rol===0?'#ffd065':'#91dcff';
+    const ala=rol===1?'#007c89':rol===0?'#d93338':'#2d5ba2';
+    l([1.74,-2.87,1.83,-2.1,2.35,-2.21,2.45,-3.61,3.07,-4.27,3.07,-9.5],perfil,.38);
+    l([2.98,-4.24,2.98,-9.5],oro,.13);
+    o(-.08,-12.09,.34,oro);
+    forma('M-4.04-9.28Q-3.27-11.92 0-12Q3.21-11.93 4.04-9.28Q3.04-8.5 2.02-9.28Q1-8.42 0-9.28Q-1-8.42-2.02-9.28Q-3.04-8.5-4.04-9.28Z',perfil);
+    forma('M-3.94-9.35Q-3.11-11.84 0-11.95Q3.15-11.84 3.94-9.35Q3.04-8.75 2-9.35Q.99-8.64 0-9.35Q-1-8.64-2-9.35Q-3.04-8.75-3.94-9.35Z',ala);
+    forma('M-2-9.35Q-1.91-11.39 0-11.95V-9.35Q-1-8.64-2-9.35ZM0-11.95Q1.88-11.56 2-9.35Q3.04-8.75 3.94-9.35Q3.15-11.84 0-11.95Z',sol);
+    l([-3.06,-10.56,-2.36,-11.08,-1.52,-11.36],marfil,.22);
+    o(1.08,-10.14,.32,marfil);
+    o(3.46,-8.9,.19,'#a3edff',.33);
+    o(2.35,-2.9,.57,crema);
+    return;
   }else if(tipo==='farol'){
     l([2,-3.12,3,-6.3,4.28,-6.16],tinta,.51);
     o(4.3,-4.5,2.64,'#ffc34346');

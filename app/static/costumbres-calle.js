@@ -1,6 +1,7 @@
 // Miniaturas vistas desde el sendero. Una sola pieza o rutina en primer
 // plano. No hay ninguna suma del libro ni otra cámara en este programa.
 import {puntos,ovalo,estrella} from './arte-calle-viva.js';
+import {cajaVecino,COSAS,ESTRUCTURAS} from './arte-vecinos.js';
 import {relojDeFiesta} from './diciembre.js';
 import {lugarDeLaCanasta} from './pan-de-yema.js';
 const oro='#ffbd45',rojo='#f2373d',verde='#17826e',luz='#fff2c5',tinta='#422736',pan='#e68133';
@@ -290,17 +291,31 @@ export function vueloPiscucha(calle,a,t){
   const aire=lado>0?calle.limites[1]-a.x:a.x-calle.limites[0];
   const x=lado*Math.min(11+Math.cos(.53*t)*3.76,Math.max(4.4,aire/k-4));
   const y=(calle.yg-a.y)/k-21+Math.sin(.94*t)*2.48;
-  return {x,y,k,lado};
+  return {x,y,k,lado,mano:a.lado*2.2};
 }
-function piscucha(g,a,t,calle){
+// Una sola máscara por turno. El hilo se pierde detrás de los vecinos
+// de la acera, dibujados en el SVG que está debajo del lienzo.
+function pasoDelHilo(calle){
+  const vecinos=calle.presentes?.();
+  if(!vecinos?.length||typeof Path2D==='undefined')return null;
+  const paso=new Path2D();
+  paso.rect(0,0,calle.W,calle.H);
+  for(const v of vecinos){
+    if(COSAS.has(v.t)||ESTRUCTURAS.has(v.t))continue;
+    const {x0,y0,x1,y1}=cajaVecino(v);
+    paso.rect(x0,y0,x1-x0,y1-y0);
+  }
+  return paso;
+}
+function piscucha(g,a,t,calle,mascara){
   const {x,y,luz:op}=a;
-  const {x:u,y:v,k,lado}=vueloPiscucha(calle,a,t);
+  const {x:u,y:v,k,mano}=vueloPiscucha(calle,a,t);
   g.save();
+  if(mascara)g.clip(mascara,'evenodd');
   g.globalAlpha=op;g.translate(x,y);g.scale(k,k);
   const {o,l}=pinceles(g);
-  const mano=lado*2.1;
   g.strokeStyle=luz;g.lineWidth=.16;
-  g.beginPath();g.moveTo(mano,-2.78);
+  g.beginPath();g.moveTo(mano,-3.32);
   g.quadraticCurveTo(u*.78,-5.39,u,v);g.stroke();
   // Cintas anudadas a la cola de una piscucha de barrilete.
   g.translate(u,v);
@@ -413,27 +428,53 @@ function abrirRegalo(g,{calle:{centro:x,u:k,yg:y,fondo}},tramo){
   g.restore();
 }
 
-function jugar(g,p,v,t,calle) {
-  const k=calle.u;
-  const a=v.find(o=>o.rol===0),b=v.find(o=>o.rol===1);
-  if(!p.mojado){
-    const guia=v.find(o=>o.tipo==='cometa');
-    if(guia)piscucha(g,guia,t,calle);
-  }
+// Los pies interiores marcan los límites del pase. La parábola se
+// acorta al acercarse y acompaña el desnivel entre los dos jugadores.
+export function pase(a,b,u,t){
+  const fase=t*2*Math.PI/4.6;
+  const m=.5-.5*Math.cos(fase);
+  const lado=Math.sign(b.x-a.x)||1;
+  const inicio=a.x+lado*2.98*a.k*u,fin=b.x-lado*2.98*b.k*u;
+  const r=.99*u,x=curva(inicio,fin,m),piso=curva(a.y,b.y,m);
+  const bote=4*m*(1-m)*Math.min(u*.96,Math.abs(fin-inicio)*.115);
+  const op=Math.min(a.luz,b.luz);
+  return {x,y:piso-r-bote,r,piso,op,giro:(x-inicio)/r,m};
+}
+function mejenga(g,vecinos,t,u){
+  const a=vecinos.find(o=>o.rol===0),b=vecinos.find(o=>o.rol===1);
   if(!a||!b)return;
-  const s=(t%4.6)/4.6;
-  if(p.motivo==='partido'||p.relato==='juegos'){
-    const m=.5-.5*Math.cos(s*2*Math.PI);
-    const x=curva(a.x,b.x,m),y=curva(a.y,b.y,m)-k*(.99+Math.abs(Math.sin(s*2*Math.PI))*3.1);
-    g.save();g.translate(x,y);g.scale(k,k);g.rotate(t*3);
-    ovalo(g,0,0,1.26,1.26,luz);estrella(g,0,0,.94,tinta);g.restore();
+  const {x,y,r,piso,op,giro,m}=pase(a,b,u,t);
+  if(!op)return;
+  const pie=m<.5?a:b;
+  if(!pie.marcha&&pie.tipo==='pelota'&&(m<.048||m>.952)){
+    pie.trato='patea';
+    pie.inclina=-.06;
   }
-  if(p.motivo==='charcos'||p.mojado){
-    for(const actor of [a,b]){
-      if(!actor.marcha)continue;
-      const q=(t*2.8+actor.rol*.3)%1;
-      for(const i of par)ovalo(g,actor.x+i*(1+q)*k,actor.y-k*1.5*Math.sin(q*Math.PI),.32*k,.18*k,'#c1fcff');
-    }
+  g.save();
+  g.globalAlpha*=op;
+  ovalo(g,x,piso,r*(.64+.38*(y+r-piso)/r),.21*r,'#4422375c');
+  g.translate(x,y);g.scale(r,r);g.rotate(giro);
+  const {o,l}=pinceles(g);
+  o(0,0,1,tinta);o(0,0,.91,luz);
+  l([0,-.46,.44,-.15,.27,.36,-.27,.36,-.44,-.15],'#293558');
+  for(let i=0;i<5;i++){
+    l([0,-.43,0,-.92],tinta,.094);
+    l([-.28,-.87,0,-.72,.28,-.87],tinta);
+    g.rotate(Math.PI*.4);
+  }
+  g.restore();
+}
+function chapoteo(g,vecinos,t,u){
+  for(const a of vecinos){
+    if(!a.marcha||a.tipo==='gato'||!a.luz)continue;
+    const k=u*a.k,q=(a.fase/Math.PI)%1;
+    g.save();
+    g.translate(a.x,a.y);g.scale(k,k);
+    g.globalAlpha*=a.luz*(1-q);
+    g.strokeStyle='#cafaff';g.lineWidth=.21;
+    g.beginPath();g.ellipse(0,0,1.46+q*2,.15+.63*q,0,0,Math.PI*2);g.stroke();
+    for(const i of par)ovalo(g,i*(1.81+q*1.44),-1.64*Math.sin(q*Math.PI),.28,.39,'#c1fcff');
+    g.restore();
   }
 }
 // Las escenas habituales tienen pausas. Entre dos recorridos pasan
@@ -462,6 +503,16 @@ export function relatoEnCalle(obra,escala) {
   const adorno=p.adorno?figura(d,4,4,8,8,g=>pendiente(g,p.adorno)):null;
   const trabaja=p.piezas&&p.motivo!=='ronda'&&!['posada','abrazo','nuevo','cuenta','cena','misa','tamales'].includes(p.relato);
   const juguete=trabaja?figura(d,23,12,30,13,g=>tren(g,p.piezas)):null;
+  const hayCometa=!p.mojado&&obra.actores.some(v=>v.tipo==='cometa');
+  const mascara=hayCometa?pasoDelHilo(calle):null;
+  function juegos(g,t,vecinos){
+    if(hayCometa){
+      const guia=vecinos.find(o=>o.tipo==='cometa');
+      if(guia)piscucha(g,guia,t,calle,mascara);
+    }
+    if(p.motivo==='partido'||p.relato==='juegos')mejenga(g,vecinos,t,calle.u);
+    if(p.motivo==='charcos'||p.mojado)chapoteo(g,vecinos,t,calle.u);
+  }
   let segundo=-1,cifra='';
   function fondo(g,t,tramo,foco){
     if(adorno)deAdviento(g,obra,adorno,tramo,foco);
@@ -484,8 +535,7 @@ export function relatoEnCalle(obra,escala) {
       taller(g,obra,juguete,reloj,t,pintar);
     }
     if(p.relato==='cena'||p.relato==='tamales'&&p.motivo==='tamales')sobremesa(g,obra,t);
-    jugar(g,p,vecinos,t,calle);
     if(!p.navidad)golondrinas(g,obra,t);
   }
-  return {fondo,frente,liberar(){adorno?.soltar();juguete?.soltar();cesta?.soltar();}};
+  return {fondo,juegos,frente,liberar(){adorno?.soltar();juguete?.soltar();cesta?.soltar();}};
 }

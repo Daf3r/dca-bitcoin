@@ -71,6 +71,7 @@ jobs:
           node tests/quince_recados.mjs
           node tests/quince_banco.mjs
           node tests/quince_fuente.mjs
+          node tests/quince_juegos.mjs
           node tests/quince_ritmo.mjs
           node tests/catorce_plazuela.mjs
           node tests/catorce_relato.mjs

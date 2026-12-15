@@ -174,7 +174,9 @@ export function instante({actores,programa,calle,fijos},segundos,t=compas(progra
       // los adoquines centrales (12–13) y el gato usa la orilla baja.
       // La profundidad se decide al componer la plaza, sin esquivar a
       // cada vecino en cada cuadro ni dar saltos al pasar por la pila.
-      y=calle.yg+(tipo==='gato'?16.92:11.94)*calle.u+(y-calle.yg)*(tipo==='gato'?.061:.22);
+      // Cuando llueve el gato se resguarda y los paraguas ocupan
+      // la fila siguiente sin cubrir la entrada de la escuela.
+      y=calle.yg+(tipo==='gato'?16.92:programa.mojado?13.57:11.94)*calle.u+(y-calle.yg)*(tipo==='gato'?.061:.22);
     }else{
       // En una plaza sin espacio delante, pasar por detrás del agua.
       if(tipo!=='gato'&&fijos.length){
@@ -534,6 +536,7 @@ export function montarCalle(host,calle,previa) {
       ctx.closePath();
       ctx.clip('evenodd');
     }
+    relato.juegos(ctx,tiempo,vecinos);
     for(const vecino of vecinos){
       material.pintar(ctx,vecino);
       if(!vecino.trato||vecino.trato==='canta')acento(ctx,vecino,u*vecino.k,tiempo);
