@@ -42,6 +42,10 @@ export function instalarParallax() {
     'rangeEnd' in Animation.prototype && window.CSS?.supports('animation-range', '0px 800px') &&
     !document.body.matches('.pag-ambiente,.pag-visita') && !raiz.matches('[data-sin~="nativo"],[data-sin~="capas"],[data-sin~="velo"]');
   const animaciones = [];
+  // animation-play-state del CSS solo controla las animaciones CSS. Las
+  // cuatro de ScrollTimeline también descansan detrás de la minicabecera.
+  const tapada = () => raiz.matches('[data-escena-fuera],[data-oculta]');
+  const pausar = () => { for (const a of animaciones) a.pause(); };
   const cancelar = () => {
     for (const a of animaciones) a.cancel();
     animaciones.length = 0;
@@ -57,6 +61,7 @@ export function instalarParallax() {
         for (const { nodo, factor } of capas) animaciones.push(nodo.animate(cuadros(factor), opciones));
         animaciones.push(velo.animate([{ opacity: 0 }, { opacity: 0.7 }], opciones));
         if (animaciones.some(a => a.timeline !== timeline)) throw new Error('ScrollTimeline sin aplicar');
+        if (tapada()) pausar();
       } else if (px !== ultimoX) {
         capas.forEach(({ factor }, i) => animaciones[i].effect.setKeyframes(cuadros(factor)));
       }
@@ -140,11 +145,19 @@ export function instalarParallax() {
   window.addEventListener('efectos', pedir);
   // La tele no se desplaza. Soltar las líneas de tiempo aunque el tamaño
   // de la pantalla no haya cambiado al entrar o salir de la sala.
-  if (nativo) new MutationObserver(() => {
-    cancelar();
-    ultimoY = -1;
-    pedir();
-  }).observe(raiz, { attributes: true, attributeFilter: ['data-tv'] });
+  if (nativo) new MutationObserver(cambios => {
+    if (cambios.some(c => c.attributeName === 'data-tv')) {
+      cancelar();
+      ultimoY = -1;
+      pedir();
+    } else if (tapada()) {
+      pausar();
+    } else {
+      // play() por sí solo seguiría desde el píxel de la pausa. Soltar
+      // ese instante y volver a tomar la posición actual del documento.
+      for (const a of animaciones) { a.cancel(); a.play(); }
+    }
+  }).observe(raiz, { attributeFilter: ['data-tv', 'data-escena-fuera', 'data-oculta'] });
   // La escena se redibuja (otro ancho o alto): las capas nuevas reciben su transform sin esperar al siguiente desplazamiento.
   new MutationObserver(() => {
     // El lienzo de los paseantes y el tren llegan como hermanos de las

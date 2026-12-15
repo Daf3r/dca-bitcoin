@@ -65,6 +65,16 @@ async function recorrer(nativo) {
   await p.setViewportSize({ width:873, height:430 });
   await p.waitForFunction(() => document.querySelector('.escena').offsetHeight < 600);
   await p.evaluate(() => scrollTo({top:900,behavior:'instant'}));
+  await p.waitForSelector('html[data-escena-fuera]',{state:'attached'});
+  if (nativo) {
+    await p.waitForFunction(() => {
+      const pausadas = document.getAnimations().filter(a => a.timeline instanceof ScrollTimeline &&
+        a.effect?.target?.matches('.par,.escena-velo'));
+      return pausadas.length === 4 && pausadas.every(a => a.playState === 'paused');
+    });
+  }
+  await posicion();
+  await p.evaluate(() => scrollTo({top:141,behavior:'instant'}));
   await posicion();
   await p.evaluate(() => scrollTo({top:0,behavior:'instant'}));
   await posicion();
