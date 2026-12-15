@@ -1,6 +1,6 @@
 // Los talleres trabajan sobre un dibujo ya agrupado. No guardan estados
 // en el libro ni en el aparato. Al regresar solo entregan un índice.
-import { estratosMes, entero, fechaCorta, fechasDeMes, hoyISO } from './lib.js';
+import { entero, fechaCorta, fechasDeMes } from './lib.js';
 import { arbol, cielo, piedras, telar, semanaEnTelar, corte, campanas } from './arte-taller.js';
 import { emblemaHistoria } from './arte-historia.js';
 import { destelloRio } from './arte-piedras.js';
@@ -15,7 +15,7 @@ const cuenta = n => entero(n)+(n===1?' compra':' compras');
 const sats = n => entero(n)+' sats';
 const signo = n => (n>0?'+':'')+sats(n);
 const tope = (i,n) => Math.max(0,Math.min(n-1,i));
-const talleres = { tronco:semilla, constelacion:trazar, torre:apilar, manta:tejer, estratos:excavar, partitura:dueto };
+const talleres = { tronco:semilla, constelacion:trazar, torre:apilar, manta:tejer, estratos:compararMeses, partitura:dueto };
 
 export function explorar(vista, obra, elegido, ancla, volver) {
   const d = document.createElement('dialog');
@@ -121,7 +121,7 @@ export function explorar(vista, obra, elegido, ancla, volver) {
     }
     if (!dia) return;
     if (!el('destinos').querySelector('button')) {
-      const nombres = {tronco:'Tronco',constelacion:'Constelación',torre:'Piedras',manta:'Manta',estratos:'Estratos',partitura:'Partitura'};
+      const nombres = {tronco:'Cámara',constelacion:'Constelación',torre:'Piedras',manta:'Manta',estratos:'Río',partitura:'Partitura'};
       for (const [id,nombre] of Object.entries(nombres)) {
         if (id===vista) continue;
         const b=boton('ir-'+id,nombre,()=>salir(destino,id),'destinos');
@@ -191,12 +191,10 @@ function secuencia(ui, nombre, leer, mover, ultimo) {
 }
 
 function semilla(ui) {
-  const {obra,lista,elegido} = ui;
-  const mensual = obra.tipo==='tronco-mes';
-  const meses = mensual ? lista : estratosMes(R.items,hoyISO());
+  const {lista:meses,elegido} = ui;
   let activos = 0;
   const actividad = meses.map(m=>{ if (m.nCompras) activos++; return activos; });
-  let i = elegido<0 ? meses.length-1 : mensual ? elegido : meses.findLastIndex(m=>m.anio===lista[elegido].anio);
+  let i = elegido<0 ? meses.length-1 : elegido;
   if (ui.ancla) {
     const origen = meses.findIndex(m=>m.mes===ui.ancla.slice(0,7));
     if (origen>=0) i=origen;
@@ -213,7 +211,7 @@ function semilla(ui) {
     ui.pintar(arbol(m,(i+1)/meses.length,vivos/activos));
     actualizar(i,m.nombre);
     ui.anunciar(cuenta(m.nCompras)+' en el mes',sats(m.comprados),`${vivos} de ${i+1} meses con compras · ${m.nExtras} extra en este mes`);
-    ui.obraOriginal(mensual?i:lista.findIndex(y=>y.anio===m.anio),mensual?'Ver este anillo':'Ver el anillo de '+m.anio,m);
+    ui.obraOriginal(i,'Ver este mes en la cámara',m);
   }
   ir(i);
 }
@@ -405,19 +403,19 @@ function tejer(ui) {
   ir(elegido<0?mejor.b:elegido);
 }
 
-function excavar(ui) {
+function compararMeses(ui) {
   const {lista,elegido} = ui;
   let b = elegido<0?lista.length-1:elegido, a = b>0?b-1:0, modo = 0;
   if (!b && lista.length>1) a=1;
   const solo = lista.length===1;
   const cero = {nombre:'Inicio',comprados:0,vendidos:0,satsExtra:0,saldoFin:0};
   const variables = ['comprados','vendidos','saldoFin'];
-  ui.titulo(solo?'Bajo la superficie':'Entre dos capas','');
+  ui.titulo(solo?'El primer muelle':'Entre dos muelles','');
   const marcar = ui.opciones('Qué comparar',['Compras','Ventas','Saldo'],j=>{ modo=j; pintar(); });
   const desde = ui.campo('izquierda','Izquierda',lista.length,j=>{ a=j; pintar(); });
   const hasta = ui.campo('derecha','Derecha',lista.length,j=>{ b=j; pintar(); });
   if (!solo) {
-    ui.boton('extremos','Primera y última',()=>{ a=0; b=lista.length-1; pintar(); });
+    ui.boton('extremos','Primer y último mes',()=>{ a=0; b=lista.length-1; pintar(); });
     ui.boton('invertir','Intercambiar',()=>{ [a,b]=[b,a]; pintar(); });
   }
   function pintar() {
@@ -430,7 +428,7 @@ function excavar(ui) {
     hasta(b,der.nombre+' · '+sats(der[campo]));
     ui.anunciar(['Cambio en compras','Cambio en ventas','Cambio en saldo'][modo],signo(diferencia),
       `${der.nombre} frente a ${izq.nombre}${der.enCurso||izq.enCurso?' · mes en curso':''}`);
-    ui.obraOriginal(b,'Ver la capa de '+der.nombre);
+    ui.obraOriginal(b,'Ver '+der.nombre+' en el río');
   }
   pintar();
 }

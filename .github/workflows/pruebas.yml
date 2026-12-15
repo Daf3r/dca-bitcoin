@@ -266,6 +266,7 @@ jobs:
           node tests/novena_sala.mjs
           node tests/dieciseis_album.mjs
           node tests/dieciseis_recuerdos.mjs
+          node tests/dieciseis_viajes.mjs
           node tests/novena_cielo.mjs
           node tests/novena_metas.mjs
           node tests/paradas_del_valle.mjs

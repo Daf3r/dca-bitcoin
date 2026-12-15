@@ -5,7 +5,7 @@ import { sismografo } from './arte.js';
 import { sinMovimiento } from './movimiento.js';
 import { pintarMontana } from './pintar.js';
 import { franjaDelTren, reposarMontana } from './montana.js';
-import { dibujoDe, detalleDe, leyendaDeSala } from './historia.js';
+import { colgarObra, dibujoDe, detalleDe, leyendaDeSala } from './historia.js';
 import { preferenciaCronista } from './anuario.js';
 import { paginasSala, laminaSala, escenaDeSala, lucesDeSala } from './sala.js';
 import { caminoTV, cargarRed, girarFechaTV, pintarRed } from './red.js';
@@ -638,7 +638,7 @@ function pintarLamina() {
   } else {
     const d = dibujoDe(pagina.vh,null,{ libro:true,anio:null,tele:true });
     sala.obra = d;
-    lienzo.innerHTML = d.svg;
+    colgarObra(lienzo,d);
     rotularObra(d);
   }
   controlesObra(false);
@@ -721,7 +721,7 @@ function recorrerObra(paso) {
   const n = obra.lista.length;
   sala.pieza = (sala.pieza + paso + n) % n;
   const i = sala.pieza;
-  $('tvm-lienzo').innerHTML = obra.dibujar(obra.tipo === 'tronco' ? obra.lista[i].anio : i);
+  colgarObra($('tvm-lienzo'),obra,i);
   if (obra.tipo==='partitura') {
     const p = recortePauta(obra.fig,i);
     $('tvm-lienzo').firstElementChild.setAttribute('viewBox',`0 ${p.y} 320 ${p.alto}`);
@@ -745,7 +745,7 @@ function controlesObra(dentro) {
   } else {
     if (marco.querySelector('.tvm-oso')) marco.querySelector('.tvm-k').textContent = 'Historia del libro';
     marco.querySelector('.tvm-oso')?.remove();
-    marco.querySelector('.dh-horizonte')?.remove();
+    marco.querySelector(':scope > .dh-horizonte')?.remove();
   }
   if (dentro) rotularObra(null);
   raiz.toggleAttribute('data-sala-pieza',dentro);
@@ -776,7 +776,7 @@ function retrocederSala() {
     $('tvm-t').textContent = sala.obra.origen.nombre;
     $('tv-marco').querySelector('.tvm-k').textContent = sala.obra.origen.rotulo;
   }
-  $('tvm-lienzo').innerHTML = sala.obra.svg;
+  colgarObra($('tvm-lienzo'),sala.obra);
   rotularObra(sala.obra);
   if (sala.continuar) pausarSala(); else estadoMando();
   $('tvm-explorar').focus({preventScroll:true});
@@ -869,7 +869,7 @@ function mostrarMarco(m) {
   clearTimeout(fundidoMarco);
   const d = dibujoDe(m.dibujo.vh, null, { libro: true, anio: null, tele:true });
   const lienzo = $('tvm-lienzo');
-  lienzo.innerHTML = d.svg;
+  colgarObra(lienzo,d);
   lienzo.dataset.vh = m.dibujo.vh;
   $('tvm-t').textContent = m.dibujo.nombre;
   rotularObra(d);

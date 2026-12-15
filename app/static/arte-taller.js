@@ -152,22 +152,26 @@ export function corte(a, b, modo) {
       <rect width="134" height="112" y="-112" rx="9" fill="#0c2231" opacity=".8"/>
       <path d="M10-32H124M10-57H124M10-82H124" stroke="#bbd1c4" stroke-dasharray="2 4" opacity=".32"/>
       <g class="dv-columna"><g opacity="${modo===1?.4:1}">
-        <rect x="9" y="${-6-base}" width="${w}" height="${base}" fill="url(#dv-mineral)"/>
-        <rect x="9" y="${-6-base-extra}" width="${w}" height="${extra}" fill="url(#dv-cobre)"/>
-        </g><rect x="90" y="${-6-salida}" width="35" height="${salida}" fill="url(#dv-arcilla)"/>
-        ${(base||extra)?`<rect x="9" width="${w}" y="${-6-base-extra}" height="${base+extra}" fill="url(#dv-vetas)"/>`:''}
+        <rect x="9" y="${-6-base}" width="${w}" height="${base}" fill="url(#dv-caudal)"/>
+        <rect x="9" y="${-6-base-extra}" width="${w}" height="${extra}" fill="url(#dv-dorado)"/>
+        </g><rect x="90" y="${-6-salida}" width="35" height="${salida}" fill="url(#dv-salida)"/>
+        ${(base||extra)?`<rect x="9" width="${w}" y="${-6-base-extra}" height="${base+extra}" fill="url(#dv-reflejos)"/>`:''}
       </g>
       <path stroke="#ffedc0" stroke-width="1.5" d="M8-6H126"/>
     </g>`;
   };
-  return horizonte(3) + `<defs>
-    ${gradiente('mineral','#8cebd0','#278782')}${gradiente('cobre','#ffe286','#e89145')}${gradiente('arcilla','#ffa494','#b34e53')}
-    <pattern id="dv-vetas" width="78" height="16" patternUnits="userSpaceOnUse"><path fill="none" stroke="#543246" stroke-opacity=".32" stroke-width="1.6" d="M-3 5Q16 2 36 8T82 3M14 11l7 1m8 1h4m28-9h5"/></pattern></defs>
-    <path fill="#5e3334" d="M0 91 55 80 122 88 190 77 269 89 320 78 360 84V224H0Z"/>
-    <path fill="#e09156" d="M0 91 55 80 122 88 190 77 269 89 320 78 360 84v7l-42-5-48 12-79-12-72 7-64-6L0 100Z"/>
-    <path fill="#364052" d="M0 133Q54 183 189 146T360 154V224H0Z"/>
-    <path stroke="#c95f39" fill="none" stroke-width="9" d="M0 105Q26 146 152 122T360 130M0 214Q48 183 165 208T360 191"/>
-    <path fill="#fff1b7" d="${serie(32,i=>brillo(i*97%360,110+i*47%111,i%3+1))}"/>
+  const muelle = x => `<g transform="translate(${x},204)">
+    <path fill="#072532" opacity=".5" d="M-4 7h139l9 6-29 3H-1Z"/>
+    <path stroke="#713f31" stroke-width="7" d="M9-5v22M125-5v22"/>
+    <rect x="-4" width="142" height="7" rx="2" fill="#824734"/>
+    <path stroke="#f7bb72" stroke-width="3" stroke-linecap="round" d="M-3 0h140M9-4h1m114 0h1"/>
+  </g>`;
+  return horizonte(5,true) + `<defs>
+    ${gradiente('caudal','#8cebd0','#278782')}${gradiente('dorado','#ffe286','#e89145')}${gradiente('salida','#ffa494','#b34e53')}
+    <pattern id="dv-reflejos" width="62" height="16" patternUnits="userSpaceOnUse"><path fill="none" stroke="#fdf8c5" stroke-opacity=".36" stroke-linecap="round" stroke-width="1.6" d="M2 4h10m5 0h4m4 7h22m5 0h5"/></pattern></defs>
+    <path fill="#254f4c" d="M129 84q46-10 103 0l13 9h-128Z"/>
+    <path class="dv-ondas" stroke="#ffedbc" fill="none" opacity=".68" stroke-width="1.7" stroke-linecap="round" d="M171 156h13m-24 9h22m4 0h5m-19 9h23m-31 6h5m-2 9h19m-12 7h5m-9 15h19M135 221h22m-86-2h27m114 0h42m39 3h17"/>
+    ${muelle(20)}${muelle(206)}
     ${oso('estratos',139,20,81)}${muestra(a,20)}${muestra(b,206)}`;
 }
 

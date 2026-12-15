@@ -1,6 +1,7 @@
-import { archivarSellos, fechasDeMes, tituloMes, aniosTronco, bosqueDelAnio, refugiosPorAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, nombreSemana, estratosMes, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, mesesTronco, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnio, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstratos, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoMesTronco, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, textoTronco, textoTroncoPrimer } from './lib.js';
+import { archivarSellos, fechasDeMes, tituloMes, aniosTronco, bosqueDelAnio, refugiosPorAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, nombreSemana, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre } from './lib.js';
+import {disponerViaje,encenderMes,moverCorte,pintarComparacion,pintarMes,viajeDe} from './viajes.js';
 import { colocarCantos, marcaPiedra, orillaDe } from './arte-piedras.js';
-import { recortePauta, fondoGaleria, emblemaHistoria, osoGaleria, constelacion, estratos, manta, mantaPrimer, partitura as dibujarPartitura, torre, tronco } from './arte-historia.js';
+import { recortePauta, fondoGaleria, emblemaHistoria, osoGaleria, constelacion, manta, mantaPrimer, partitura as dibujarPartitura, torre } from './arte-historia.js';
 import { claroDelBosque, panoramaBosque, postal } from './arte-postal.js';
 import { cuatroEstaciones, dosBosques } from './postal-llegada.js';
 import { paisajeDeFecha } from './sala.js';
@@ -28,7 +29,7 @@ const nodo = (tag, clase, texto) => { const e = document.createElement(tag); if 
 const CLAVE_VISTA = 'libro.historia.vista';
 const VISTAS = ['linea', 'tronco', 'constelacion', 'torre', 'manta', 'estratos', 'partitura'];
 let vista = (() => { try { const v = localStorage.getItem(CLAVE_VISTA); return VISTAS.includes(v) ? v : 'linea'; } catch { return 'linea'; } })();
-let seleccion = null; // año (tronco) o índice (constelación y torre) que se está leyendo
+let seleccion = null; // índice de la pieza que se está leyendo
 let datos = null; // lo que se dibujó, para leer una pieza al tocarla o recorrerla con el teclado
 let anioPartitura = null; // el año de la partitura que se ve (null = el último; 'todos' = todos los años, campamento 58)
 let pararMusica = null; // detiene la partitura que está sonando
@@ -36,8 +37,7 @@ const parar = () => { pararMusica?.(); pararMusica = null; };
 
 /**
  * El dibujo de una vista, con su texto (lo usan el selector y la portada del dibujo de hoy). `tipo` y `lista` sirven para leer una
- * pieza al tocarla o con el teclado. (Campamento 20) En el primer año del libro, el tronco y la manta tienen su forma propia
- * (`lib.primerAnio`): el tronco por meses y la manta como una pieza de cuatro hileras.
+ * pieza al tocarla o recorrerla con el teclado. Se conservan las claves locales de las pestañas de Cámara y Río.
  * (Campamento 21B) La tele lo usa para su marco: pide la voz del libro y el último año de la partitura, sin mirar lo elegido aquí.
  * (Campamentos 57 y 58) La partitura dibuja figuras (`lib.figurasPartitura`: por días hasta 60 notas, si no por semanas; con
  * `anio: 'todos'`, `lib.figurasTodos`): `lista` son esas figuras, las que se tocan, se leen y suenan.
@@ -47,16 +47,10 @@ export function dibujoDe(vh, sel = null, { libro = vozLibro(), anio = anioPartit
   // Al recorrer la misma obra solo cambia la marca de selección. Conservar
   // sus agrupaciones hasta cambiar de vista, de año o de libro.
   const obra = (base, dibujar) => ({...base, dibujar, get svg() { return dibujar(sel); }});
-  if (vh === 'tronco') {
-    if (primerAnio(items, hoy)) {
-      const t = mesesTronco(items, hoy);
-      return obra({ tipo: 'tronco-mes', lista: t.meses, desc: textoTroncoPrimer(t, lb) }, sel => tronco(t.meses, { sel, primer: t }));
-    }
-    const t = aniosTronco(items, hoy);
-    return obra({ tipo: 'tronco', lista: t, desc: textoTronco(t, lb) }, sel => tronco(t, { sel }));
+  if (vh === 'tronco'||vh === 'estratos') {
+    return viajeDe(vh,items,hoy,{tele,galeria});
   }
   if (vh === 'constelacion') { const e = estrellasConstelacion(items,12); return obra({ tipo: vh, lista: e, desc: textoConstelacion(e, lb) }, sel => constelacion(e, { sel })); }
-  if (vh === 'estratos') { const e = estratosMes(items, hoy); return obra({ tipo: vh, lista: e, desc: textoEstratos(e, lb) }, sel => estratos(e, { sel })); }
   if (vh === 'partitura') {
     const as = partitura(items);
     if (anio === 'todos' && as.length > 1) {
@@ -76,6 +70,16 @@ export function dibujoDe(vh, sel = null, { libro = vozLibro(), anio = anioPartit
   return obra({ tipo: 'torre', lista: p, sitios, desc: textoTorre(p, lb) }, sel => torre(p, { sel, sitios, galeria, tele }));
 }
 
+// La obra del día, la galería y el álbum usan la misma entrada. Los dos
+// paisajes se descargan al verlos. Las otras piezas ya tienen su SVG.
+export function colgarObra(caja,d,i=null) {
+  if (d.montar) { d.montar(caja,i); return; }
+  const svg=i==null?d.svg:d.dibujar(i);
+  caja.innerHTML=caja.id==='dh-hoy-lienzo'
+    ? svg.replaceAll('id="h-','id="hoy-h-').replaceAll('url(#h-','url(#hoy-h-')
+    : svg;
+}
+
 // 137 · El índice marca la posición cronológica, no la altitud o el
 // precio. El mismo índice gobierna el dibujo, la ficha y la música.
 function prepararGaleria() {
@@ -89,15 +93,14 @@ function prepararGaleria() {
 
 function rotulosGaleria(d) {
   switch (d.tipo) {
-    case 'tronco': return ['El árbol del valle', 'Cada anillo guarda un año. Su ancho refleja los sats comprados.', 'Año', 'años'];
-    case 'tronco-mes': return ['El primer anillo', 'El árbol crece una banda por mes. Los nudos señalan compras extra.', 'Mes', 'meses'];
+    case 'camara': return ['La cámara del tiempo', 'El sendero muestra si el saldo subió, bajó o siguió igual.', 'Mes', 'meses'];
+    case 'rio': return ['El viaje del río', 'Cada farol señala un mes. El más luminoso marca la parada actual.', 'Mes', 'meses'];
     case 'constelacion': return ['El cielo del valle', d.lista[0]?.semanal ? 'Cada estrella reúne las compras de una semana.' : 'Cada estrella es una compra. Su tamaño refleja los sats.', 'Estrella', 'estrellas'];
     case 'torre': {
       const guia=d.lista.length===1?'Aquí empieza la torre del río.':'Las primeras compras forman la base y las últimas, la cima.';
       return ['Piedra a piedra', guia+(d.lista.some(p=>p.extra)?' Las vetas doradas señalan las extras.':''), 'Piedra', 'piedras'];
     }
     case 'manta': return ['Semanas de añil', 'Cuanto más oscuro el hilo, más sats se compraron esa semana.', 'Semana', 'semanas'];
-    case 'estratos': return ['Capas del valle', 'Cada mes forma una capa. Su grosor refleja los sats comprados.', 'Capa', 'capas'];
     default: {
       const titulo = d.todos ? 'La melodía del valle' : d.anio ? `El sonido de ${d.anio.anio}` : 'Partitura';
       const grupo = d.todos ? ['Mes','meses'] : d.fig.modo === 'semana' ? ['Semana','semanas'] : ['Nota','notas'];
@@ -125,8 +128,8 @@ export function leyendaDeSala(d) {
   return `${cantidad}. ${guia}`;
 }
 
-const indiceEn = (d) => seleccion == null ? -1 : d.tipo === 'tronco' ? d.lista.findIndex(y => y.anio === seleccion) : seleccion;
-const porIndice = (d, i) => i < 0 ? null : d.tipo === 'tronco' ? d.lista[i]?.anio ?? null : i;
+const indiceEn = () => seleccion ?? -1;
+const porIndice = (d, i) => d.lista[i] ? i : null;
 function mostrarPosicion(i, sonando = false) {
   const campo = $('dh-recorrer'), n = datos.lista.length;
   const posicion = i < 0 ? 'Inicio' : `${i+1} / ${n}`;
@@ -139,16 +142,17 @@ function mostrarPosicion(i, sonando = false) {
   }
   campo.value = String(i+1);
   campo.setAttribute('aria-valuetext', i < 0 || sonando ? posicion : $('dh-detalle').textContent || posicion);
-  $('dh-ruta').style.setProperty('--oido', `${100*(i+1)/Math.max(1,n)}%`);
+  const fraccion=datos.tipo==='rio'?i/Math.max(1,n-1):(i+1)/Math.max(1,n);
+  $('dh-ruta').style.setProperty('--oido', `${100*fraccion}%`);
 }
 
 // 154–160 · Cargar los talleres solo al pedirlos, con la misma versión
 // de los módulos que el resto del libro. Una respuesta tardía no debe
 // poder abrir la obra de otra cuenta, pestaña o selección.
 const talleres = {
-  tronco: 'Ver crecer el árbol', constelacion: 'Dibujar una constelación',
+  tronco: 'El árbol de las estaciones', constelacion: 'Dibujar una constelación',
   torre: 'Levantar la torre', manta: 'Seguir el hilo de las rachas',
-  estratos: 'Comparar dos capas', partitura: 'Tocar a dos voces',
+  estratos: 'Comparar dos meses', partitura: 'Tocar a dos voces',
 };
 let cerrarTaller = null, peticion = 0, fechaSeguida = null;
 function guardarTaller() {
@@ -176,7 +180,7 @@ $('dh-taller').addEventListener('click', async () => {
   }
   if (turno !== peticion || document.hidden || document.querySelector('dialog[open]')) return;
   parar();
-  cerrarTaller = modulo.explorar(vista, datos, indiceEn(datos), fechaSeguida, (i,otra,dia) => {
+  cerrarTaller = modulo.explorar(vista, datos, indiceEn(), fechaSeguida, (i,otra,dia) => {
     cerrarTaller = null;
     if (i == null) {
       if (turno===peticion) $('dh-taller').focus({preventScroll:true});
@@ -197,13 +201,12 @@ $('dh-taller').addEventListener('click', async () => {
 // No recrear los botones al pasar de una pieza a otra: el foco se conserva.
 function extremos(d, unidad) {
   const caja = $('dh-extremos');
-  caja.hidden = d.lista.length < 2;
+  caja.hidden = d.lista.length < 2 || d.tipo==='camara';
   if (caja.hidden) return;
   const masculino = unidad==='Año' || unidad==='Mes';
   for (const [i, boton] of [...caja.children].entries()) {
     const elemento = i ? d.lista.at(-1) : d.lista[0];
-    const cuando = d.tipo==='tronco' ? String(elemento.anio)
-      : typeof elemento.mes==='string' && /^\d{4}-\d{2}$/.test(elemento.mes) ? tituloMes(elemento.mes)
+    const cuando = typeof elemento.mes==='string' && /^\d{4}-\d{2}$/.test(elemento.mes) ? tituloMes(elemento.mes)
         : fechaLarga(elemento.desde ?? elemento.fecha);
     const tipo = i ? (masculino?'Último':'Última') : (masculino?'Primer':'Primera');
     const miniatura=d.tipo==='torre'?orillaDe(elemento,i===1):vineta(i?'noche':'dia');
@@ -219,17 +222,17 @@ $('dh-extremos').addEventListener('click',e=>{
 });
 
 function controlesGaleria(d) {
-  const fig = $('dh-objeto'), n = d.lista.length, i = indiceEn(d);
+  const fig = $('dh-objeto'), n = d.lista.length, i = indiceEn();
   const [titulo, guia, pieza, plural] = rotulosGaleria(d);
   if (fig.dataset.arte !== vista) {
     fig.querySelector('.dh-obra > .dh-horizonte')?.remove();
-    if (vista !== 'torre') $('dh-lienzo').insertAdjacentHTML('beforebegin',fondoGaleria(vista));
+    if (vista !== 'torre' && !fig.dataset.viaje) $('dh-lienzo').insertAdjacentHTML('beforebegin',fondoGaleria(vista));
     fig.dataset.arte = vista;
-    $('dh-interprete').innerHTML = osoGaleria(vista);
+    $('dh-interprete').innerHTML = fig.dataset.viaje ? '' : osoGaleria(vista);
     $('dh-sello').innerHTML = emblemaHistoria(vista);
   }
   $('dh-taller').hidden = !n;
-  $('dh-invitar').textContent = vista === 'estratos' && n === 1 ? 'Explorar la primera capa' : talleres[vista];
+  $('dh-invitar').textContent = vista === 'estratos' && n === 1 ? 'Explorar el primer mes' : talleres[vista];
   $('dh-nombre').textContent = titulo;
   $('dh-guia').textContent = guia;
   const destacada = d.tipo === 'constelacion' && d.lista[i];
@@ -241,10 +244,12 @@ function controlesGaleria(d) {
   }
   $('dh-pieza-k').textContent = d.tipo === 'partitura' ? 'Partitura' : pieza;
   $('dh-recorrer').setAttribute('aria-label', 'Recorrer ' + plural);
-  $('dh-ruta').hidden = !n;
+  $('dh-ruta').hidden = !n||d.tipo==='camara';
   $('dh-ampliar').hidden = d.tipo !== 'partitura' || !n;
   if (d.tipo === 'partitura') $('dh-tocar').textContent = tocarTexto();
-  $('dh-pasos').hidden = !n;
+  $('dh-pasos').hidden = !n||d.tipo==='camara';
+  // Con un solo mes, min y max coinciden. Conservar el foco al volver del taller.
+  $('dh-recorrer').disabled = !n;
   $('dh-ant').setAttribute('aria-label',pieza + ' anterior');
   $('dh-sig').setAttribute('aria-label',pieza + ' siguiente');
   $('dh-ant').disabled = i === 0;
@@ -264,26 +269,31 @@ function controlesGaleria(d) {
       banda.innerHTML = `<svg viewBox="0 0 ${barras*4} 24" preserveAspectRatio="none"><path d="${forma}"/></svg>`;
     }
   } else banda.replaceChildren();
+  if(d.tipo==='camara') {
+    pintarComparacion(d,R.items);
+    return;
+  }
   mostrarPosicion(i);
+  $('dh-limpiar').textContent='Ver conjunto';
   $('dh-limpiar').hidden = i < 0;
   fig.toggleAttribute('data-elegida',i >= 0);
   const tramo = periodoElegido(d,i);
   $('dh-ver').hidden = !tramo;
   if (tramo && d.tipo !== 'partitura') $('dh-ver').textContent = 'Ver compras del período';
+  if (d.tipo==='rio') pintarMes(d,i);
 }
 
 function periodoElegido(d, i) {
   const s = d?.lista[i];
   if (!s) return null;
-  if (d.tipo === 'tronco') return s.nCompras ? { desde: s.anio+'-01-01', hasta: s.anio+'-12-31' } : null;
-  if (d.tipo === 'tronco-mes' || d.tipo === 'estratos') return s.nCompras ? fechasDeMes(s.mes) : null;
+  if (d.tipo==='camara'||d.tipo==='rio') return s.nCompras ? fechasDeMes(s.mes) : null;
   if (d.tipo === 'manta' && !s.n) return null;
   if (s.desde && s.hasta) return s;
   return s.fecha ? {desde:s.fecha,hasta:s.fecha} : null;
 }
 
 /** El dibujo de la vista elegida con su texto, y el detalle de lo seleccionado. */
-function pintarObjeto(recorrer = false, tejido, dia = null) {
+function pintarObjeto(recorrer = false, tejido, dia = null, camara = null) {
   fechaSeguida = dia;
   guardarTaller();
   parar();
@@ -296,14 +306,8 @@ function pintarObjeto(recorrer = false, tejido, dia = null) {
       lienzo.querySelector('.pieza.sel')?.classList.remove('sel');
       if (seleccion!=null) lienzo.querySelector(`.pieza[data-i="${seleccion}"]`)?.classList.add('sel');
       lienzo.querySelector('.rio-marca').innerHTML=marcaPiedra(datos.sitios,seleccion);
-    } else lienzo.innerHTML=datos.dibujar(seleccion);
-    if (datos.tipo === 'tronco') {
-      for (const b of anios.querySelectorAll('button')) {
-        const activo = Number(b.dataset.anio) === seleccion;
-        b.classList.toggle('sel', activo);
-        b.setAttribute('aria-pressed', String(activo));
-      }
-    }
+    } else if(datos.tipo==='rio')encenderMes(datos,seleccion);
+    else if(datos.tipo!=='camara')lienzo.innerHTML=datos.dibujar(seleccion);
   } else {
     const fig = $('dh-objeto'), esLinea = vista === 'linea';
     $('dh-v-linea').hidden = !esLinea;
@@ -316,6 +320,7 @@ function pintarObjeto(recorrer = false, tejido, dia = null) {
     if (esLinea) { datos = null; return; }
     const d = dibujoDe(vista, seleccion, {tejido, galeria:true});
     datos = d;
+    disponerViaje(d.tipo);
     extremos(d,rotulosGaleria(d)[2]);
     if (dia) {
       // Una semana con varias compras lleva a la última, incluso
@@ -327,9 +332,16 @@ function pintarObjeto(recorrer = false, tejido, dia = null) {
       });
       seleccion = porIndice(d,i);
     }
-    $('dh-lienzo').innerHTML = dia ? d.dibujar(seleccion) : d.svg;
+    if (d.tipo==='rio' || d.tipo==='camara') {
+      seleccion ??= d.lista.length-1;
+      if(d.tipo==='camara') {
+        if(camara)Object.assign(d,camara);
+        else d.hasta=dia??d.lista[seleccion].hasta;
+      }
+    }
+    if(d.tipo!=='camara')colgarObra($('dh-lienzo'),d,seleccion);
     $('dh-desc').textContent = d.desc;
-    anios.hidden = d.tipo !== 'tronco' && (d.tipo !== 'partitura' || d.anios.length <= 1);
+    anios.hidden = d.tipo !== 'partitura' || d.anios.length <= 1;
     anios.textContent = '';
     const boton = (anio, elegido) => {
       const li = nodo('li');
@@ -340,9 +352,7 @@ function pintarObjeto(recorrer = false, tejido, dia = null) {
       li.append(b);
       anios.append(li);
     };
-    if (d.tipo === 'tronco') {
-      for (const y of [...d.lista].reverse()) boton(y.anio, y.anio === seleccion);
-    } else if (d.tipo === 'partitura') {
+    if (d.tipo === 'partitura') {
       anioPartitura = d.todos ? 'todos' : d.anio?.anio ?? null;
       if (d.anios.length > 1) boton('todos', d.todos);
       for (const a of [...d.anios].reverse()) boton(a.anio, a.anio === anioPartitura);
@@ -351,7 +361,8 @@ function pintarObjeto(recorrer = false, tejido, dia = null) {
     }
   }
   const d = datos;
-  const i = indiceEn(d), s = d.lista[i];
+  const i = indiceEn(), s = d.lista[i];
+  if(d.tipo==='camara') { controlesGaleria(d); return; }
   if (s) {
     $('dh-detalle').textContent = detalleDe(d,i,lb);
     if (d.tipo === 'partitura') $('dh-ver').textContent = s.n === 1 ? 'Ver esta compra' : 'Ver estas compras';
@@ -360,10 +371,8 @@ function pintarObjeto(recorrer = false, tejido, dia = null) {
     $('dh-detalle').textContent = !d.lista.length ? '' : `${d.todos ? textoTodos(d.anios, lb) : textoAnioPartitura(d.anio, lb, d.fig)}. ${pista}`;
   } else {
     $('dh-detalle').textContent = {
-      tronco:'Toca un anillo o un año para ver cómo fue.',
-      'tronco-mes':'Toca una banda (o usa las flechas) para ver ese mes.',
       constelacion:`Toca una estrella (o usa las flechas) para ver esa ${d.lista[0]?.semanal ? 'semana' : 'compra'}.`,
-      estratos:'Toca una capa (o usa las flechas) para ver ese mes.',
+
       manta:'Toca una semana (o usa las flechas) para ver qué pasó.',
       torre:d.lista.some(p=>p.n>1)?'Elige una piedra para ver sus compras.':'Elige una piedra para ver la compra.',
     }[d.tipo];
@@ -375,18 +384,35 @@ export function detalleDe(obra, i, libro) {
   const s = obra.lista[i];
   if (!s) return '';
   switch (obra.tipo) {
-    case 'tronco': return textoAnio(s,libro);
-    case 'tronco-mes': return textoMesTronco(s,libro);
+    case 'camara': return obra.detalle(i);
     case 'constelacion': return textoEstrella(s);
-    case 'estratos': return textoEstrato(s,libro);
+    case 'rio': return textoEstrato(s,libro);
     case 'manta': return textoSemanaManta(s);
     case 'partitura': return textoFigura(s);
     default: return textoPiedra(s);
   }
 }
 function elegir(valor) {
-  seleccion = valor;
+  if (datos?.tipo==='camara') {
+    const mes=datos.lista[valor];
+    datos.desde=mes?.desde??datos.lista[0].desde;
+    datos.hasta=mes?.hasta??datos.lista.at(-1).hasta;
+    if(!mes)datos.corte=50;
+  }
+  seleccion=valor??(datos?.tipo==='rio'||datos?.tipo==='camara'?datos.lista.length-1:null);
   pintarObjeto(true);
+}
+for(const campo of ['desde','hasta']) {
+  $('dh-'+campo).addEventListener('blur',e=>{
+    if(datos?.tipo==='camara'&&!e.target.validity.valid)e.target.value=datos[campo];
+  });
+  $('dh-'+campo).addEventListener('change',e=>{
+    if(datos?.tipo!=='camara')return;
+    if(!e.target.validity.valid)return;
+    datos[campo]=e.target.value;
+    seleccion=datos.lista.findIndex(m=>m.mes===datos.hasta.slice(0,7));
+    pintarObjeto(true);
+  });
 }
 $('dh-vistas').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-vh]');
@@ -405,7 +431,7 @@ function salirDelCielo() {
     vista = v.anterior;
     seleccion = v.seleccion;
     if (R.nCompras && S.usuario === v.usuario && S.rol === v.rol) {
-      pintarObjeto(false, undefined, v.fecha);
+      pintarObjeto(false, undefined, v.fecha, v.camara);
       centrarVista();
     }
   }
@@ -416,6 +442,8 @@ export function visitarEstrella(dia) {
   document.dispatchEvent(new Event('libro:otro-periodo'));
   if (visitaEstrella) salirDelCielo();
   const v = {dia, y:scrollY, anterior:vista, seleccion, fecha:fechaSeguida, usuario:S.usuario, rol:S.rol};
+  // El índice del mes no basta si se escogieron dos días concretos.
+  if(datos?.tipo==='camara')v.camara={desde:datos.desde,hasta:datos.hasta,corte:datos.corte};
   visitaEstrella = v;
   regresoMirador.hidden = false;
   regresoMirador.setAttribute('aria-describedby','dh-detalle');
@@ -551,11 +579,11 @@ $('dh-tocar').addEventListener('click', () => {
   b.textContent = 'Detener';
   fig.dataset.suena = '1';
   $('dh-pieza-k').textContent = 'Suena';
-  $('dh-reproduccion').textContent = 'Reproduciendo desde la nota '+(Math.max(0,indiceEn(datos))+1)+'.';
+  $('dh-reproduccion').textContent = 'Reproduciendo desde la nota '+(Math.max(0,indiceEn())+1)+'.';
   if (seleccion != null) $('dh-ver').textContent = `Ver selección · ${seleccion + 1}`;
   let previa = null, terminada = false;
   const fin = tocarPasos(datos.lista.map((n) => n.paso), {
-    desde: Math.max(0, indiceEn(datos)),
+    desde: Math.max(0, indiceEn()),
     alNota: (k) => {
       previa?.classList.remove('sonando');
       previa = $('dh-lienzo').querySelector(`.pieza[data-i="${k}"]`);
@@ -571,7 +599,7 @@ $('dh-tocar').addEventListener('click', () => {
       terminada = true;
       pararMusica = null;
       b.textContent = tocarTexto();
-      mostrarPosicion(indiceEn(datos));
+      mostrarPosicion(indiceEn());
     },
   });
   if (!terminada) pararMusica = fin;
@@ -581,6 +609,10 @@ document.addEventListener('libro:pestana', e => { if (e.detail.pestana !== 'hist
 window.addEventListener('pagehide', () => { guardarTaller(); parar(); });
 $('dh-recorrer').addEventListener('input', e => {
   if (!datos?.lista.length) return;
+  if(datos.tipo==='camara') {
+    moverCorte(datos,e.target.valueAsNumber);
+    return;
+  }
   const valor = Number(e.target.value)-1;
   elegir(porIndice(datos,valor));
 });
@@ -591,11 +623,11 @@ $('dh-limpiar').addEventListener('click', () => {
 // Sin nada elegido, ‹ lleva a la última figura y › a la primera.
 const moverSel = (d) => {
   if (!datos?.lista.length) return;
-  const ult = datos.lista.length - 1, i = indiceEn(datos);
+  const ult = datos.lista.length - 1, i = indiceEn();
   elegir(porIndice(datos, i < 0 ? (d < 0 ? ult : 0) : Math.max(0,Math.min(ult,i+d))));
 };
 $('dh-ver').addEventListener('click', () => {
-  const s = periodoElegido(datos,indiceEn(datos));
+  const s = datos?.tipo==='camara'?datos:periodoElegido(datos,indiceEn());
   if (!s) return;
   const ampliada = atril.open;
   if (ampliada) guardarPauta();
@@ -624,12 +656,13 @@ $('dh-lienzo').addEventListener('click', (e) => {
   if (datos?.tipo === 'constelacion' && e.target.closest?.('.hc-vigia')) { const i = estrellaCercana(e); if (i != null) elegir(i === seleccion ? null : i); return; }
   const p = e.target.closest?.('.pieza');
   if (!p || !datos) return;
-  const v = p.dataset.anio != null ? Number(p.dataset.anio) : Number(p.dataset.i);
+  const v=Number(p.dataset.i);
+  if(datos.tipo==='rio' && v===seleccion)return;
   elegir(v === seleccion ? null : v);
 });
 $('dh-lienzo').addEventListener('keydown', (e) => {
   if (!datos) return;
-  const ult = datos.lista.length - 1, act = seleccion == null ? ult : indiceEn(datos);
+  const ult = datos.lista.length - 1, act = seleccion == null ? ult : indiceEn();
   const paso = datos.tipo === 'manta' ? { ArrowLeft: act - 1, ArrowRight: act + 1, ArrowUp: act - datos.cols, ArrowDown: act + datos.cols } : { ArrowLeft: act - 1, ArrowUp: act + 1, ArrowRight: act + 1, ArrowDown: act - 1 };
   if (!datos.lista.length) return;
   const sig = { ...paso, Home: 0, End: ult }[e.key];
@@ -912,6 +945,7 @@ export function refrescarHistoria({ forzar = false } = {}) {
   if (visitaEstrella && comprasPintadas !== S.compras) {
     visitaEstrella.seleccion = null;
     visitaEstrella.fecha = null;
+    visitaEstrella.camara = null;
   }
   firmaHistoria = f;
   comprasPintadas = S.compras;
@@ -1038,7 +1072,7 @@ function pintarHoy(tejido) {
   const d = dibujoDe(o.vh, null, {tejido});
   // La misma obra puede estar abierta en la galería. Aislar sus
   // gradientes y recortes, incluso si la portada se pinta primero.
-  $('dh-hoy-lienzo').innerHTML = d.svg.replaceAll('id="h-','id="hoy-h-').replaceAll('url(#h-', 'url(#hoy-h-');
+  colgarObra($('dh-hoy-lienzo'),d);
   $('dh-hoy-t').textContent = o.nombre;
   $('dh-hoy-desc').textContent = d.desc;
   $('dh-hoy').dataset.vh = o.vh;
