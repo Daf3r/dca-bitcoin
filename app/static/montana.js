@@ -1264,6 +1264,8 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   const estilos = getComputedStyle(host);
   const escalaPueblo = Number.parseFloat(estilos.getPropertyValue('--pueblo-k')) || 1;
   const escalaTexto = Number.parseFloat(estilos.getPropertyValue('--rotulo-k')) || 1;
+  const columnaTV = host.id === 'montana' && document.documentElement.hasAttribute('data-tv')
+    ? (document.getElementById('tv-ultimo')?.offsetWidth ?? 0) + W * .06 + 20 : 0;
   const textosCielo = cajasDeTexto(host); // (46) antes de escribir nada en la página
   const forma = formaValle(W, H, !!portada);
   const patio = (tocable || ambiente) && !pelicula && host.id === 'montana';
@@ -1458,7 +1460,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // (Campamento 22) El valle vivo: dónde va cada cosa (su propia versión en el teléfono). El camino real y el árbol del primer día van
   // al pie, por delante de la falda y por detrás del sendero; el cantón, su milpa, las piscuchas y las luces, detrás de la montaña.
   const lg = geoLago(c, W, H);
-  const valle = sitiosValle({ W, H, forma, techo, izq, der: [[c.sx, c.sy], ...der], cresta: crestaMedia, bx, by, pts, lago: lg, personas, meses: lucesDelValle(meses), anios, primera, astro: c.sol, volcanes: (c.sy / H + 0.2) * H + H * 0.02 - alturaVolcanes(W, H) });
+  const valle = sitiosValle({ W, H, forma, techo, columnaTV, izq, der: [[c.sx, c.sy], ...der], cresta: crestaMedia, bx, by, pts, lago: lg, personas, meses: lucesDelValle(meses), anios, primera, astro: c.sol, volcanes: (c.sy / H + 0.2) * H + H * 0.02 - alturaVolcanes(W, H) });
   // Dejar la vía por encima del cantón también en vertical, incluida la
   // reserva de escala del paralaje. La sierra y el SVG comparten coordenadas.
   const vertical = valle.forma === 'tel';

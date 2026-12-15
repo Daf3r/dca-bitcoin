@@ -1,0 +1,78 @@
+// 359 · La lámina completa, sus dos grupos de botones y la salida no se
+// pisan durante el paseo. El texto extenso pertenece solo al dibujo activo.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { pagina, servidor } from './segunda_base.mjs';
+
+const b=await chromium.launch(), s=await servidor('portafolio');
+try {
+  const {p,abrir,cerrar}=await pagina(b,s.url,{
+    width:1280,height:720,dia:'2026-12-12',hora:14,muestra:true,lector:true,tema:'oscuro',
+  });
+  await p.clock.setFixedTime(new Date('2026-12-12T20:12:00Z'));
+  await abrir('/?motor=svg#tv');
+  const tecla=k=>p.keyboard.press(k);
+  await tecla('ArrowRight');
+  await p.waitForSelector('#tvm-pausa');
+  await tecla('Enter');
+  await p.waitForSelector('[data-sala-pausa]');
+  assert.equal(await p.innerText('#tvm-intro'),'Continuar');
+  const paginas=Number((await p.innerText('#tvm-cuenta')).split('/')[1]);
+  assert.ok(paginas>=9);
+  for (const [width,height] of [[1280,720],[1024,576],[844,390],[568,320],[320,568]]) {
+    await p.setViewportSize({width,height});
+    await p.waitForFunction(w=>innerWidth===w,width);
+    await p.mouse.move(width/2,height/2);
+    for (const id of ['tv-visitas','tv-salir']) {
+      const directo=await p.$eval('#'+id,b=>{
+        const r=b.getBoundingClientRect();
+        return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b;
+      });
+      assert.ok(directo,width+' · centro de '+id);
+    }
+    const obras=new Set();
+    for (let i=0;i<paginas;i++) {
+      const foto=await p.evaluate(()=>{
+        const obra=document.querySelector('#tvm-lienzo');
+        const cajas=[...document.querySelectorAll('#tvm-lienzo, .tvm-k, #tvm-t, #tvm-desc, #tv-mando button, #tvm-cuenta, #tv-mando small, .tv-salir')]
+          .map(e=>({id:e.id||e.className,r:e.getBoundingClientRect()})).filter(c=>c.r.width);
+        const errores=[];
+        for (const [j,{id,r}] of cajas.entries()) {
+          if (r.top<-.5||r.bottom>innerHeight+.5||r.left<-.5||r.right>innerWidth+.5) errores.push(id+' fuera');
+          for (const {id:otro,r:t} of cajas.slice(j+1)) {
+            if (r.left<t.right-.5 && t.left<r.right-.5 && r.top<t.bottom-.5 && t.top<r.bottom-.5) errores.push(id+' y '+otro);
+          }
+        }
+        return {
+          tipo:obra.dataset.vh, voz:obra.getAttribute('aria-label'), rotulo:document.querySelector('#tvm-desc').textContent,
+          ayuda:cajas.some(c=>c.id==='tvm-ayuda'),errores,
+        };
+      });
+      assert.deepEqual(foto.errores,[],width+' · '+foto.tipo);
+      if (width===1280) assert.ok(foto.ayuda);
+      if (foto.tipo==='postal') {
+        assert.equal(foto.voz,null);
+        if (await p.isVisible('.sl-lago')) assert.equal(await p.textContent('#tvm-arriba'),'Cambiar luz');
+      }
+      else {
+        obras.add(foto.tipo);
+        assert.ok(foto.voz && foto.rotulo.length>40 && foto.rotulo.length<=120, foto.rotulo);
+        if (i===1) {
+          await tecla('ArrowUp');
+          await tecla('Enter');
+          assert.equal(await p.getAttribute('#tvm-lienzo','aria-label'),null);
+          await tecla('Escape');
+          assert.equal(await p.getAttribute('#tvm-lienzo','aria-label'),foto.voz);
+          assert.equal(await p.innerText('#tvm-desc'),foto.rotulo);
+        }
+      }
+      await tecla('ArrowRight');
+    }
+    assert.equal(obras.size,6);
+    console.log('359 ·',width,'·',paginas,'láminas, controles y texto accesible');
+  }
+  await tecla('ArrowRight');
+  await tecla('Escape');
+  assert.equal(await p.getAttribute('#tvm-lienzo','aria-label'),null);
+  await cerrar();
+} finally {await b.close();s.parar();}

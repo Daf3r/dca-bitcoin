@@ -1,12 +1,12 @@
 import { $, R, S } from './estado.js';
 import { fondoGaleria, osoGaleria, recortePauta } from './arte-historia.js';
 import { pose } from './arte-osos-poses.js';
-import { chocan, corrimientoReloj, derivaTele, dibujosListos, entero, fechaCorta, fechaEscrita, hoyISO, medianocheSV, modoTele, muestrasSismo, rejilla, riel, sitioLibre, tarjetaFiesta, textoReloj, usd } from './lib.js';
+import { chocan, corrimientoReloj, derivaTele, dibujosListos, entero, fechaCorta, fechaEscrita, hoyISO, medianocheSV, modoTele, muestrasSismo, rejilla, riel, sitioLibre, tarjetaFiesta, textoReloj, usd, usd0 } from './lib.js';
 import { sismografo } from './arte.js';
 import { sinMovimiento } from './movimiento.js';
 import { pintarMontana } from './pintar.js';
 import { franjaDelTren } from './montana.js';
-import { dibujoDe, detalleDe } from './historia.js';
+import { dibujoDe, detalleDe, leyendaDeSala } from './historia.js';
 import { preferenciaCronista } from './anuario.js';
 import { paginasSala, laminaSala, escenaDeSala, lucesDeSala } from './sala.js';
 import { caminoTV, cargarRed, girarFechaTV, pintarRed } from './red.js';
@@ -23,18 +23,18 @@ const raiz = document.documentElement;
 export const enTV = () => raiz.dataset.tv === '1';
 let bloqueo = null, reposo = null;
 
-// El sismógrafo (campamento 15B, idea 55): una tira de papel con el precio en vivo de las últimas horas (se toma una muestra con cada precio
-// nuevo, cada 30 s). A medianoche de El Salvador la tira se «arranca» y empieza otra. Solo muestra lo que pasó: nunca predice.
-let muestras = [], ultimaMuestra = 0, tiraDesde = 0;
+// Un punto por precio recibido en esta sesión. Se muestra solo el intervalo
+// observado, de hasta seis horas, y se empieza de nuevo a medianoche.
+let muestras = [], ultimaMuestra = 0, tiraDesde = 0, nuevoDia = false;
 function pintarSismo() {
   const caja = $('tv-sismo');
   const antes = caja.hidden;
   if (!S.precio) { caja.hidden = true; if (!antes) programarColocar(); return; }
   const ahora = Date.now();
   const medianoche = medianocheSV(ahora);
-  if (tiraDesde && medianoche > tiraDesde) { // pasó la medianoche: se arranca la tira
+  if (tiraDesde && medianoche > tiraDesde) {
     muestras = [];
-    caja.classList.remove('arranca'); void caja.offsetWidth; caja.classList.add('arranca');
+    nuevoDia = true;
   }
   tiraDesde = medianoche;
   if (S.precioTs && S.precioTs !== ultimaMuestra) { muestras.push({ t: ahora, p: S.precio }); ultimaMuestra = S.precioTs; if (muestras.length > 2000) muestras.shift(); }
@@ -42,8 +42,14 @@ function pintarSismo() {
   caja.hidden = m.puntos.length < 2;
   if (caja.hidden !== antes) programarColocar();
   if (caja.hidden) return;
-  caja.innerHTML = sismografo({ puntos: m.puntos, ancho: 600, alto: 120 });
-  caja.setAttribute('aria-label', `Tira del precio de BTC desde la medianoche: ahora ${usd(m.ultima)}, entre ${usd(m.min)} y ${usd(m.max)}.`);
+  const minutos = Math.floor(m.ms / 60000);
+  const periodo = minutos ? [minutos >= 60 && `${Math.floor(minutos / 60)} h`, minutos % 60 && `${minutos % 60} min`].filter(Boolean).join(' ') : `${m.n} lecturas`;
+  const precio = m.max - m.min < 1 ? usd : usd0;
+  const rango = m.min === m.max ? precio(m.min) : `${precio(m.min)} – ${precio(m.max)}`;
+  caja.innerHTML = `<div class="sm-datos"><b>BTC · ${periodo}</b><span>${rango}</span></div>` + sismografo(m);
+  caja.setAttribute('aria-label', `Tira del precio de BTC desde la medianoche: ahora ${usd(m.ultima)}. En ${periodo}, entre ${usd(m.min)} y ${usd(m.max)}.`);
+  caja.classList.toggle('arranca', nuevoDia);
+  nuevoDia = false;
 }
 
 /** La fiesta de la tele (idea 5): al anotarse una compra, una tarjeta grande en la escena unos segundos (la montaña sube con su celebración). */
@@ -78,6 +84,8 @@ function pintarReloj(ms = Date.now()) {
   const t = textoReloj(h, m);
   $('tvr-h').textContent = t.hora;
   $('tvr-ap').textContent = t.sufijo;
+  $('tvr-hora').setAttribute('transform', `rotate(${(h % 12) * 30 + m / 2} 24 24)`);
+  $('tvr-min').setAttribute('transform', `rotate(${m * 6} 24 24)`);
   $('tvr-f').textContent = fechaEscrita(dia, dia);
   $('tvr-t').setAttribute('datetime', `${dia}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
 }
@@ -106,7 +114,7 @@ export function pintarTV() {
   // El último movimiento: una etiqueta pequeña y el dato. El texto se lee igual que antes («Último movimiento: 13 nov · +31,795 sats…»).
   const u = R.items?.at(-1);
   $('tvu-k').textContent = u ? 'Último movimiento' : 'Todavía no hay movimientos.';
-  $('tvu-k').append(...(u ? [Object.assign(document.createElement('span'), { className: 'sr', textContent: ': ' })] : []));
+  if (u) $('tvu-k').append(Object.assign(document.createElement('span'), { className: 'sr', textContent: ': ' }));
   $('tvu-v').textContent = u ? `${fechaCorta(u.fecha)} · ${u.tipo === 'venta' ? '−' : '+'}${entero(u.sats)} sats (${usd(u.monto)})${u.tipo === 'venta' ? ' · venta' : ''}` : '';
   $('tvu-v').hidden = !u;
   programarColocar();
@@ -163,8 +171,8 @@ function candidatos(id, caja, g) {
   if (id === 'tv-reloj') {
     // Junto al precio, en la misma fila (la barra de arriba: marca … reloj · precio) y con su mismo fondo de cielo; si ahí no cabe (la
     // cumbre sube hasta esa fila), en la esquina de abajo a la derecha, como el reloj de un canal; si tampoco, bajo el precio o donde quepa.
-    const x0 = cot.x - Math.round(gap * 0.6) - caja.w;
-    return [...riel(x0, Math.max(8, cot.y + (cot.h - caja.h) / 2), -16, 0, { x1: Math.max(borde, x0 - caja.w * 0.6) }).map((c) => ({ ...c, donde: 'cielo' })),
+    const x0 = cot.x - Math.max(MARGEN + 2, Math.round(gap * 0.6)) - caja.w;
+    return [...riel(x0, Math.max(8, cot.y + (cot.h - caja.h) / 2), -16, 0, { x1: borde }).map((c) => ({ ...c, donde: 'cielo' })),
       ...riel(Rr - caja.w, yMax, -16, 0, { x1: Math.max(borde, Rr - 2 * caja.w) }), ...bajoPrecio, ...todo(Rr - caja.w, yMax)];
   }
   if (id === 'tv-sismo') return [...bajoPrecio, ...bajoSaldo, ...todo(Rr - caja.w, H / 2)];
@@ -183,7 +191,23 @@ export function colocarTarjetas() {
   const escena = document.querySelector('.escena'), base = escena.getBoundingClientRect();
   const W = base.width, H = base.height;
   if (!W || !H) return;
-  const subiendo = !$('montana').querySelector('#m-etiquetas > *');
+  const host = $('montana');
+  const plano = host.querySelector(':scope > svg[role="img"]')?.viewBox.baseVal;
+  // Al entrar desde Resumen o al girar, la caja puede haber crecido un
+  // fotograma antes que el relieve. Con las dos alturas mezcladas el
+  // andén se iría encima del sol. El observador del dibujo vuelve a
+  // colocar al cambiar el SVG. Misma tolerancia de altura que pintar.js.
+  if (plano && (plano.width !== host.clientWidth || Math.abs(plano.height - host.clientHeight) > 2)) {
+    for (const id of TARJETAS) {
+      const el = $(id);
+      el.dataset.sitio = '0';
+      delete el.dataset.x;
+      delete el.dataset.y;
+    }
+    caminoTV(host, null);
+    return;
+  }
+  const subiendo = !host.querySelector('#m-etiquetas > *');
   // La fiesta ocupa el sitio del último movimiento mientras dura (dice lo mismo, en grande); al acabar, vuelve la tarjeta con el dato nuevo.
   const fiesta = !$('tv-fiesta').hidden;
   const ultimo = $('tv-ultimo');
@@ -193,7 +217,7 @@ export function colocarTarjetas() {
   const cot = r('cotizacion') ?? { x: W - 24, y: 16, w: 0, h: 0 };
   const borde = Math.max(14, Math.round(Math.min(W, H) * 0.025));
   // `L`: donde empieza el texto del saldo («Saldo del libro»; la cifra grande asoma un poco a la izquierda por el dibujo de sus dígitos).
-  const g = { W, H, borde, gap: Math.round(borde * 1.2), cot, L: saldo[0]?.x ?? borde, saldoB: saldo.length ? Math.max(...saldo.map((b) => b.y + b.h)) : H / 3 };
+  const g = { W, H, borde, gap: Math.max(MARGEN + 2, Math.round(borde * 1.1)), cot, L: saldo[0]?.x ?? borde, saldoB: saldo.length ? Math.max(...saldo.map((b) => b.y + b.h)) : H / 3 };
   const { duros, suaves } = obstaculosTV(base);
   const opts = { W, H, margen: MARGEN, borde: 6 }; // del borde de la pantalla basta con no salirse; los rieles ya dejan su margen
   const puestas = new Map();
@@ -206,50 +230,70 @@ export function colocarTarjetas() {
     const lista = [...actual, ...candidatos(id, caja, g)];
     const s = sitioLibre(caja, lista, [...duros, ...suaves, ...otras], opts) ?? sitioLibre(caja, lista, [...duros, ...otras], opts);
     if (!s) { el.dataset.sitio = '0'; delete el.dataset.x; delete el.dataset.y; puestas.delete(id); return false; }
-    // Un cambio de tamaño o precio puede poner la posición anterior bajo la nueva
-    // cotización. Solo deslizar si todo el recorrido queda libre, incluso en la entrada.
-    const anterior = cajaDe(el, base);
-    const recorrido = { x: Math.min(anterior.x, s.x), y: Math.min(anterior.y, s.y),
-      w: caja.w + Math.abs(anterior.x - s.x), h: caja.h + Math.abs(anterior.y - s.y) };
-    const directo = el.dataset.sitio !== '1' || duros.some((o) => chocan(recorrido, o, 2)) || otras.some((o) => chocan(recorrido, o, 2));
-    if (directo) delete el.dataset.asentada;
-    el.style.translate = `${Math.round(s.x)}px ${Math.round(s.y)}px`;
-    el.dataset.x = String(s.x); el.dataset.y = String(s.y); el.dataset.sitio = '1';
-    if (s.donde) el.dataset.donde = s.donde; else delete el.dataset.donde;
-    if (directo) {
-      // Aplicar el destino antes de devolver la transición. Los fotogramas de
-      // animación pueden llegar tarde en una tele con poca potencia.
-      void el.offsetWidth;
-      el.dataset.asentada = '1';
-    }
-    puestas.set(id, { x: s.x, y: s.y, ...caja });
+    puestas.set(id, { ...s, x: Math.round(s.x), y: Math.round(s.y), ...caja });
     return true;
   };
   // La fiesta va primero (es lo que importa en ese momento; el reloj y el sismógrafo se apartan) y, si no cabe entera, en su versión compacta.
   for (const id of fiesta ? ['tv-fiesta', 'tv-reloj', 'tv-sismo'] : ['tv-ultimo', 'tv-reloj', 'tv-sismo']) {
     if (!colocar(id) && id === 'tv-fiesta' && !$(id).classList.contains('compacta')) { $(id).classList.add('compacta'); colocar(id); }
   }
-  colocarRed(g, base, duros, puestas);
+  colocarRed(g, base, duros, puestas, suaves);
+  moverTarjetas(puestas, base, duros);
+}
+
+// Antes de mover nada, medir el recorrido completo de todas las tarjetas.
+// Si llega el bloque mientras el apunte aún se desliza hacia arriba, su
+// destino puede estar libre pero el camino pasa por la estación.
+function moverTarjetas(puestas, base, duros) {
+  const pasos = Array.from(puestas, ([id, s]) => {
+    const el = $(id);
+    const anterior = el.dataset.sitio === '1' ? cajaDe(el, base) : null;
+    const recorrido = anterior ? {
+      x: Math.min(anterior.x, s.x), y: Math.min(anterior.y, s.y),
+      w: s.w + Math.abs(anterior.x - s.x), h: s.h + Math.abs(anterior.y - s.y)
+    } : s;
+    return { el, s, recorrido, entrada: !anterior };
+  });
+  const directas = [];
+  for (const paso of pasos) {
+    const { el, s, recorrido, entrada } = paso;
+    if (entrada || duros.some(o => chocan(recorrido, o, 2))
+        || pasos.some(otro => otro !== paso && chocan(recorrido, otro.recorrido, 2))) {
+      delete el.dataset.asentada;
+      directas.push(el);
+    }
+    el.style.translate = `${s.x}px ${s.y}px`;
+    el.dataset.x = String(s.x); el.dataset.y = String(s.y); el.dataset.sitio = '1';
+    if (s.donde) el.dataset.donde = s.donde; else delete el.dataset.donde;
+  }
+  if (directas.length) {
+    // Aplicar de una vez antes de devolver la transición en teles lentas.
+    void directas[0].offsetWidth;
+    for (const el of directas) el.dataset.asentada = '1';
+  }
 }
 
 // ------------------------------------------------------------------------- el nodo en la escena (campamento 60)
-// Sin caja: la altura escrita en el cielo sobre la torre que toca (#tv-red, con la voz del saldo) y el camino de los bloques por el suelo,
-// de la salida del pueblo hacia el lago (svg.tv-camino). Se mide lo dibujado, como con las tarjetas: si no cabe, no sale. Nunca en la
-// columna del saldo ni sobre la montaña (le deja al saldo sus 20 px: el margen de los rótulos), ni sobre el pueblo, el lago o el sendero.
+// La estación busca hueco bajo el último apunte o en el cielo libre. La
+// vía se comprueba aparte, entre el pueblo y la orilla del lago.
 const MARGEN_RED = 20;
-/** ¿Toca la caja `r` (en píxeles de la escena) la silueta de la montaña? Se miran nueve puntos de la caja con la silueta de verdad. */
-function sobreMontana(r, base) {
-  const monte = $('montana').querySelector(':scope > svg .monte'), m = monte?.getScreenCTM?.();
-  if (!monte || !m) return false;
-  const inv = m.inverse(), svg = monte.ownerSVGElement;
-  for (const fx of [0, 0.5, 1]) for (const fy of [0, 0.5, 1]) {
-    const px = base.left + r.x + r.w * fx, py = base.top + r.y + r.h * fy;
-    const p = svg.createSVGPoint(); p.x = inv.a * px + inv.c * py + inv.e; p.y = inv.b * px + inv.d * py + inv.f;
-    try { if (monte.isPointInFill(p)) return true; } catch { return false; }
-  }
-  return false;
+// La silueta y sus coordenadas no cambian entre candidatos. Una sola
+// consulta al SVG, incluso si una pantalla estrecha requiere muchos intentos.
+function probarMontana(host, base) {
+  const monte = host.querySelector(':scope > svg .monte'), m = monte?.getScreenCTM?.();
+  if (!monte || !m) return () => false;
+  const inv = m.inverse(), p = monte.ownerSVGElement.createSVGPoint();
+  return r => {
+    for (const fx of [0, 0.5, 1]) for (const fy of [0, 0.5, 1]) {
+      const px = base.left + r.x + r.w * fx, py = base.top + r.y + r.h * fy;
+      p.x = inv.a * px + inv.c * py + inv.e;
+      p.y = inv.b * px + inv.d * py + inv.f;
+      try { if (monte.isPointInFill(p)) return true; } catch { return false; }
+    }
+    return false;
+  };
 }
-function colocarRed(g, base, duros, puestas) {
+function colocarRed(g, base, duros, puestas, suaves) {
   const host = $('montana'), el = $('tv-red'), cajaEl = (s) => { const e = host.querySelector(s); return e ? cajaDe(e, base) : null; };
   // (Campamento 68) El pueblo, sin sus piscuchas: la caja de `.v-pueblo` llega hasta la piscucha más alta (media pantalla) y, con ellas
   // en el cielo, la altura no encontraba sitio nunca. El techo del pueblo es la cruz de la torre (tres campanas sobre la campana); las
@@ -259,15 +303,35 @@ function colocarRed(g, base, duros, puestas) {
   const pueblo = todo ? { x: todo.x, y: techo, w: todo.w, h: todo.y + todo.h - techo } : null;
   const piscuchas = [...host.querySelectorAll('.v-pis-a')].map((e) => cajaDe(e, base)).filter((c) => c.w > 0);
   const evitar = [...duros, ...otras, ...[pueblo, lago].filter(Boolean)];
-  const libre = (r, m) => !evitar.some((o) => r.x < o.x + o.w + m && o.x < r.x + r.w + m && r.y < o.y + o.h + m && o.y < r.y + r.h + m) && r.x >= 4 && r.y >= 4 && r.x + r.w <= g.W - 4 && r.y + r.h <= g.H - 4;
-  // La altura, en el cielo sobre el pueblo (desde el borde izquierdo), subiendo si no cabe; nunca sobre la montaña ni en la columna del saldo.
+  const apunte = puestas.get('tv-ultimo');
+  const separacion = g.H < 980 ? 10 : MARGEN_RED;
+  const libre = (r, m) => r.x >= 4 && r.y >= 4 && r.x + r.w <= g.W - 4 && r.y + r.h <= g.H - 4
+    && !evitar.some(o => chocan(r, o, o === apunte ? Math.min(m, separacion) : m));
+  // Primero se intenta mantener la columna de lectura de la portada.
   if (el.hidden || !pueblo) { el.dataset.sitio = '0'; } else {
     const caja = { w: el.offsetWidth, h: el.offsetHeight };
     const lista = [];
+    if (apunte) {
+      const y = Math.ceil(apunte.y + apunte.h + separacion + 1);
+      for (let x = apunte.x; x >= 4; x -= 8) lista.push({ x, y });
+    }
+    // En horizontal baja queda un hueco entre la marca y el reloj.
+    if (g.H < 540 && g.W > g.H) {
+      const marca = document.querySelector('.escena .marca');
+      if (marca) {
+        const m = cajaDe(marca, base);
+        lista.push({ x: Math.ceil(m.x + m.w + MARGEN_RED + 1), y: 8 });
+      }
+    }
     for (let y = pueblo.y - Math.round(g.H * 0.075) - caja.h; y >= g.saldoB + g.gap; y -= 12) for (const x of [g.borde * 1.4, g.borde * 2.6, g.borde * 4, g.borde * 6, g.borde * 8, g.borde * 10, g.borde * 12]) lista.push({ x: Math.round(x), y });
     // (68) Y, por si el cielo del pueblo está tomado por las piscuchas y sus hilos, el cielo del otro lado de la montaña (sobre el lago,
     // bajo el astro), desde el borde derecho: van después en la lista (solo si a la izquierda no hay sitio limpio).
     for (let y = (lago ? lago.y : g.H * 0.85) - Math.round(g.H * 0.075) - caja.h; y >= g.saldoB + g.gap; y -= 12) for (const k of [1.4, 3, 5, 7]) lista.push({ x: Math.round(g.W - g.borde * k - caja.w), y });
+    // En una pantalla baja puede quedar libre un extremo del cielo
+    // incluso a la altura del saldo. Se mide el texto, no la fila entera.
+    for (let y = Math.ceil(g.cot.y + g.cot.h + MARGEN_RED + 1); y + caja.h < g.H * .76; y += 12) {
+      for (const x of [g.cot.x + g.cot.w - caja.w, g.W - g.borde - caja.w, g.borde]) lista.push({ x: Math.round(x), y });
+    }
     // Primero, sin tocar ninguna piscucha ni su hilo; si no hay ningún sitio así, se le permite pasar junto a una (son pequeñas y se mueven).
     // …ni sus hilos (un trazo largo en diagonal: su caja no sirve; se miran puntos a lo largo, cada 14 px, en píxeles de la escena).
     const hilos = [];
@@ -282,36 +346,42 @@ function colocarRed(g, base, duros, puestas) {
     // Reservar la vía aunque el tren esté dentro del túnel. En una
     // pantalla baja se conserva el dato si queda un solo hueco.
     const tren = franjaDelTren(host);
-    let s, sinHilo, primerSitio;
+    const sobreMontana = probarMontana(host, base);
+    let s, mejor = Infinity;
     for (const c of lista) {
       const r = { ...c, ...caja };
-      if (!libre(r, MARGEN_RED) || sobreMontana(r, base)) continue;
-      primerSitio ??= c;
-      if (toca(r)) continue;
-      sinHilo ??= c;
-      if (!tren || !chocan(r, tren, 8)) { s = c; break; }
+      if (!libre(r, MARGEN_RED) || sobreMontana(r)) continue;
+      // Preferir una piscucha en segundo plano a cubrir el tren o el astro.
+      const cruces = (tren && chocan(r, tren, 8) ? 4 : 0)
+        + (suaves.some(o => chocan(r, o, 5)) ? 2 : 0) + (toca(r) ? 1 : 0);
+      if (cruces < mejor) { s = c; mejor = cruces; }
+      if (!cruces) break;
     }
-    s ??= sinHilo ?? primerSitio;
     if (!s) el.dataset.sitio = '0';
-    else { el.style.translate = `${Math.round(s.x)}px ${Math.round(s.y)}px`; el.dataset.sitio = '1'; evitar.push({ x: s.x, y: s.y, ...caja }); }
+    else {
+      const estacion = { x: Math.round(s.x), y: Math.round(s.y), ...caja };
+      puestas.set('tv-red', estacion);
+      evitar.push(estacion);
+    }
   }
   // El camino de los bloques: por la franja de suelo de abajo, de la salida del pueblo hacia el lago («ahora» es el extremo del pueblo);
   // su rótulo, sobre el extremo del lago, solo si cabe.
-  const t = Math.round(26 * Math.min(1.25, Math.max(0.6, g.W / 1920)));
-  const largo = Math.round(Math.min(740, Math.max(300, g.W * 0.36)));
+  const t = Math.round(26 * Math.min(1.8, Math.max(0.6, Math.min(g.W / 1920, g.H / 1080))));
+  const largo = Math.round(Math.min(1210, 28 * t, Math.max(300, g.W * 0.36)));
   const inicio = pueblo ? pueblo.x + pueblo.w + t : g.W * 0.33;
   let sitio = null;
-  for (let y = g.H - Math.round(t * 1.6); !sitio && y > g.H * 0.8; y -= Math.round(t * 0.5)) {
+  for (let y = g.H - Math.round(t * 1.6); !sitio && y > g.H * 0.7; y -= Math.round(t * 0.5)) {
     for (let x0 = inicio; x0 + largo < g.W - g.borde - t && !sitio; x0 += 16) {
-      if (libre({ x: x0 - t * 0.8, y: y - t * 1.5, w: largo + t * 1.6, h: t * 1.9 }, 6)) sitio = { x0, x1: x0 + largo, y, t };
+      if (libre({ x: x0 - t, y: y - t * 1.5, w: largo + 2 * t, h: t * 2.6 }, 6)) sitio = { x0, x1: x0 + largo, y, t };
     }
   }
   // (Campamento 68) El rótulo dice cuántos bloques y no se monta en los árboles de delante: se prueba sobre el extremo del lago y, si
   // ahí hay un árbol, sobre el del pueblo; si tampoco, no sale.
   if (sitio) {
     const arboles = [...host.querySelectorAll(':scope > svg.frente :is(path, polygon)')].map((e) => cajaDe(e, base)).filter((c) => c.w > 0 && c.w < g.W * 0.4); // lo que se pinta por delante del camino
-    const cabe = (x) => { const r = { x, y: sitio.y - t * 2.9, w: t * 9.5, h: t * 1.3 }; return libre(r, 6) && !arboles.some((o) => r.x < o.x + o.w + 6 && o.x < r.x + r.w + 6 && r.y < o.y + o.h && o.y < r.y + r.h); };
-    sitio.rotulo = cabe(sitio.x1 - t * 9.5) ? 'fin' : cabe(sitio.x0) ? 'inicio' : false;
+    const cabe = (x, ancho = 11.4) => { const r = { x, y: sitio.y - t * 3.1, w: t * ancho, h: t * 1.45 }; return libre(r, 6) && !arboles.some((o) => r.x < o.x + o.w + 6 && o.x < r.x + r.w + 6 && r.y < o.y + o.h && o.y < r.y + r.h); };
+    if (cabe(sitio.x1 - t * 11.4)) sitio.rotulo = cabe(sitio.x0, 4) ? 'ambos' : 'fin';
+    else sitio.rotulo = cabe(sitio.x0) ? 'inicio' : false;
   }
   caminoTV(host, sitio); // (solo lo rehace si cambió: si no, cada cambio en #montana volvería a colocar)
 }
@@ -458,8 +528,20 @@ function salirDelAlbum() {
 function estadoMando() {
   const pausa = sala.pausa;
   raiz.toggleAttribute('data-sala-pausa',pausa);
-  $('tvm-pausa').textContent = pausa ? 'Continuar' : 'Pausa';
+  $('tvm-intro').textContent = $('tvm-pausa').textContent = pausa ? 'Continuar' : 'Pausa';
   $('tvm-cuenta').textContent = `${sala.indice+1} / ${sala.paginas.length}`;
+}
+function rotularObra(obra) {
+  const lienzo = $('tvm-lienzo');
+  if (obra && obra.tipo !== 'lago') {
+    lienzo.setAttribute('role','img');
+    lienzo.setAttribute('aria-label',obra.desc);
+    $('tvm-desc').textContent = leyendaDeSala(obra);
+  } else {
+    lienzo.removeAttribute('role');
+    lienzo.removeAttribute('aria-label');
+    if (obra) $('tvm-desc').textContent = obra.desc;
+  }
 }
 function pintarLamina() {
   const { indice, paginas } = sala;
@@ -479,12 +561,13 @@ function pintarLamina() {
     lienzo.dataset.panuelo = color;
     if (pagina.franja) sala.obra = lucesDeSala(pagina,sala.dia);
     lienzo.innerHTML = sala.obra?.svg ?? laminaSala(pagina,quien);
+    rotularObra(null);
     $('tvm-desc').textContent = pagina.texto;
   } else {
     const d = dibujoDe(pagina.vh,null,{ libro:true,anio:null,tele:true });
     sala.obra = d;
     lienzo.innerHTML = d.svg;
-    $('tvm-desc').textContent = d.desc;
+    rotularObra(d);
   }
   controlesObra(false);
   caja.querySelector('.tvm-k').textContent = pagina.rotulo || (pagina.kiosco ? 'La plaza del valle' : pagina.vh ? 'Historia del libro' : 'Álbum del valle');
@@ -592,8 +675,9 @@ function controlesObra(dentro) {
     marco.querySelector('.tvm-oso')?.remove();
     marco.querySelector('.dh-horizonte')?.remove();
   }
+  if (dentro) rotularObra(null);
   raiz.toggleAttribute('data-sala-pieza',dentro);
-  $('tvm-explorar').textContent = sala?.obra?.tipo==='lago' ? 'Cambiar luz' : 'Explorar';
+  $('tvm-arriba').textContent = $('tvm-explorar').textContent = sala?.obra?.tipo==='lago' ? 'Cambiar luz' : 'Explorar';
   $('tvm-explorar').hidden = dentro || !sala?.obra?.lista.length;
   $('tvm-pausa').hidden = $('tvm-paseo').hidden = $('tvm-contraste').hidden = dentro;
   $('tvm-volver').textContent = dentro ? 'Álbum' : 'Volver';
@@ -621,7 +705,7 @@ function retrocederSala() {
     $('tv-marco').querySelector('.tvm-k').textContent = sala.obra.origen.rotulo;
   }
   $('tvm-lienzo').innerHTML = sala.obra.svg;
-  $('tvm-desc').textContent = sala.obra.desc;
+  rotularObra(sala.obra);
   if (sala.continuar) pausarSala(); else estadoMando();
   $('tvm-explorar').focus({preventScroll:true});
 }
@@ -716,7 +800,7 @@ function mostrarMarco(m) {
   lienzo.innerHTML = d.svg;
   lienzo.dataset.vh = m.dibujo.vh;
   $('tvm-t').textContent = m.dibujo.nombre;
-  $('tvm-desc').textContent = d.desc;
+  rotularObra(d);
   caja.style.setProperty('--tvm-ms', `${Math.max(1000, Math.round(m.faltaMs))}ms`); // la rayita del tiempo dura lo que le queda
   caja.hidden = false;
   void caja.offsetWidth;
@@ -729,7 +813,7 @@ function ocultarMarco(ya = false) {
   marcoVuelta = null;
   caja.classList.remove('vis');
   clearTimeout(fundidoMarco);
-  const quitar = () => { caja.hidden = true; $('tvm-lienzo').textContent = ''; }; // vacío: sus ids h-… no se quedan en la página
+  const quitar = () => { caja.hidden = true; rotularObra(null); $('tvm-lienzo').textContent = ''; }; // vacío: sus ids h-… no se quedan en la página
   if (ya || sinMovimiento()) quitar(); else fundidoMarco = setTimeout(quitar, 1300);
 }
 
@@ -788,8 +872,22 @@ function mostrarControles() {
 async function mantenerDespierta() {
   try { bloqueo = await navigator.wakeLock?.request('screen'); } catch { /* sin soporte o sin permiso: la pantalla seguirá su ajuste */ }
 }
+// Una sola descarga por pestaña. La hora, la altura y las marcas de la
+// vía se pueden consultar aunque no se hayan recibido las ilustraciones.
+let ilustraciones;
+function vestirEstacion() {
+  if (ilustraciones) return;
+  const url = new URL('./arte-estacion-tv.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  ilustraciones = import(url.href).then(({ grabados }) => {
+    $('tv-grabados').innerHTML = grabados;
+    raiz.dataset.tvGrabados = '1';
+  }).catch(() => { ilustraciones = null; });
+}
+
 /** Lo que corre solo mientras se ve la tele: el pulso del reloj, la pantalla despierta y la primera colocación. */
 function arrancar() {
+  vestirEstacion();
   if (!pulso) pulso = setInterval(latir, 5000);
   vigilar(true);
   latir();

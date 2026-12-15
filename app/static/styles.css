@@ -2482,8 +2482,9 @@ html[data-tv] body { overflow: hidden; }
 html[data-tv] body > :not(.escena):not(dialog):not(script):not(link):not(style):not(.sprite):not(#m-tintas) { display: none !important; }
 html[data-tv] :is(#cuenta-btn, #saludo, #prox, .m-banderas, #aviso, .recarga) { display: none !important; }
 html[data-tv] .escena { height: 100vh; height: 100svh; min-height: 0; max-height: none; }
-html[data-tv] .tv-pie { position: absolute; z-index: 2; left: 50%; bottom: 3.5vh; transform: translateX(-50%); display: block; width: max-content; max-width: calc(100% - 48px); margin: 0; padding: 0.6em 1.2em; border-radius: 999px; background: var(--s1); background: color-mix(in srgb, var(--s1) 88%, transparent); color: var(--txt); font: 600 1.15rem var(--sans); text-align: center; font-variant-numeric: tabular-nums; }
+
 html[data-tv] .tv-salir { position: fixed; z-index: 14; bottom: 16px; right: 16px; display: block; min-height: var(--toque); padding: 0 20px; border: 1.5px solid var(--s3); border-radius: 999px; background: var(--s1); color: var(--txt); font: 600 0.875rem var(--sans); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+html[data-tv] #tv-salir span { pointer-events: none; }
 html[data-tv][data-tv-activo] .tv-salir, html[data-tv] .tv-salir:focus-visible { opacity: 1; pointer-events: auto; }
 html[data-tv]:not([data-tv-activo]) { cursor: none; }
 /* @fin-apertura */
@@ -3838,49 +3839,15 @@ html[data-tv]:not([data-efectos="ninguno"]) .tv-fiesta.grande.va .tvf-brasas i {
   html[data-tv] .tv-fiesta.grande b { font-size: 2.9rem; }
 }
 
-/* El sismógrafo: a la derecha, bajo el precio, en el hueco del cielo junto a la ladera. Papel claro en los dos temas (como el
-   certificado), tinta de añil, el rodillo y la caja del aparato en metal azul tinta. */
-html[data-tv] .tv-sismo { position: absolute; z-index: 2; right: max(24px, calc(50% - var(--medio-ancho))); top: 47vh; display: block; width: max(280px, calc(var(--medio-ancho) * 0.76)); }
-.sm-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.sm-sombra { fill: rgb(0 0 0 / 0.35); }
-.sm-papel { fill: #f5ebd3; }
-.sm-fina { fill: none; stroke: #c9a46d; stroke-width: 0.5; opacity: 0.45; }
-.sm-gruesa { fill: none; stroke: #b4864a; stroke-width: 0.8; opacity: 0.6; }
-.sm-hora { fill: none; stroke: #7a5226; stroke-width: 1.4; stroke-linecap: round; opacity: 0.8; }
-.sm-margen { fill: none; stroke: #b4864a; stroke-width: 0.9; opacity: 0.7; }
-.sm-luz { fill: none; stroke: #fff; stroke-width: 1; opacity: 0.6; }
-.sm-tinta-c { fill: none; stroke: #2a3a6e; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.12; }
-.sm-tinta { fill: none; stroke: #1f2c58; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.sm-rodillo { fill: #3c445c; stroke: #161b29; stroke-width: 1; }
-.sm-rodillo-luz { fill: #a3acc4; opacity: 0.7; }
-.sm-rodillo-som { fill: none; stroke: #161b29; stroke-width: 2; opacity: 0.5; }
-.sm-caja { fill: #232b40; stroke: #10141f; stroke-width: 1; }
-.sm-caja-filo { fill: none; stroke: #6b7698; stroke-width: 1; stroke-linecap: round; }
-.sm-placa { fill: #b8913f; stroke: #5a4012; stroke-width: 0.7; }
-.sm-placa-l { fill: none; stroke: #5a4012; stroke-width: 1; stroke-dasharray: 2 1.5; opacity: 0.6; }
-.sm-tornillo { fill: #8a93ab; stroke: #10141f; stroke-width: 0.8; }
-.sm-brazo-s { fill: none; stroke: rgb(0 0 0 / 0.3); stroke-width: 3; stroke-linecap: round; }
-.sm-brazo { fill: none; stroke: #c9a04a; stroke-width: 2.4; stroke-linecap: round; }
-.sm-pluma { fill: #e2bf6a; stroke: #5a4012; stroke-width: 0.8; stroke-linejoin: round; }
-.sm-eje { fill: #c9a04a; stroke: #5a4012; stroke-width: 1; }
-.sm-eje-c { fill: #5a4012; }
-.sm-gota-h { fill: #1f2c58; opacity: 0.14; }
-.sm-gota { fill: #1f2c58; }
-.sm-gota-b { fill: #fff; opacity: 0.7; }
-/* La medianoche: la tira se desprende hacia la izquierda y entra papel nuevo por el rodillo. */
-.sm-tira { transform-box: fill-box; transform-origin: 100% 0; }
-html[data-tv]:not([data-efectos="ninguno"]) .tv-sismo.arranca .sm-tira { animation: sm-arranca 2s cubic-bezier(0.4, 0, 0.2, 1) both; }
-@keyframes sm-arranca {
-  0% { opacity: 1; transform: none; }
-  12% { transform: rotate(1.2deg); }
-  42% { opacity: 0; transform: translate(-22%, 14%) rotate(-7deg); }
-  43% { opacity: 0; transform: translateX(14%) scaleX(0.2); }
-  100% { opacity: 1; transform: none; }
+/* 358 · Cotizaciones observadas en la sala. Una sola entrada animada por día. */
+html[data-tv] .tv-sismo { display: block; padding: .42rem var(--tv-pad) .33rem; }
+.sm-datos { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2em; font: 600 .77rem/1.2 var(--sans); }
+.sm-datos b { color: var(--tv-oro); }
+.sm-svg { display: block; width: 100%; height: auto; margin-top: .15rem; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-tv]:not([data-efectos="ninguno"]) .tv-sismo.arranca .sm-tira { animation: sm-arranca 1.2s cubic-bezier(.22,.61,.36,1) both; }
 }
-@media (max-width: 1099px) {
-  html[data-tv] .tv-sismo { right: auto; left: 50%; translate: -50% 0; top: auto; bottom: calc(3.5vh + 4.6em); width: min(calc(100% - 32px), 30rem); }
-  html[data-tv] .tv-fiesta:not([hidden]) ~ .tv-sismo { visibility: hidden; }
-}
+@keyframes sm-arranca { from { opacity: 0; transform: translateY(12px); } }
 
 /* Material de las tarjetas nuevas. */
 .pie-ultima { background-image: var(--velo-tarjeta); box-shadow: inset 0 1px 0 var(--filo), var(--sombra); }
@@ -4501,30 +4468,74 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
    punto de partida. Hasta que tienen sitio no se ven, y si no cabe en ninguno (`data-sitio="0"`) tampoco. */
 html[data-tv] .tv-tarjeta { position: absolute; z-index: 3; left: 0; top: 0; right: auto; bottom: auto; margin: 0; }
 html[data-tv] .tv-fiesta.tv-tarjeta { z-index: 4; }
-html[data-tv] .tv-tarjeta:not([data-sitio="1"]), html[data-tv] .tv-fiesta:not([hidden]) ~ .tv-sismo.tv-tarjeta:not([data-sitio="1"]) { visibility: hidden; }
-html[data-tv] .tv-fiesta:not([hidden]) ~ .tv-sismo.tv-tarjeta[data-sitio="1"] { visibility: visible; } /* antes se escondía en pantallas angostas: ahora tiene su sitio */
-html[data-tv] .tv-tarjeta[data-asentada] { transition: translate 0.7s var(--resorte); }
+html[data-tv] .tv-tarjeta:not([data-sitio="1"]) { visibility: hidden; }
+html[data-tv] .tv-tarjeta[data-asentada] { transition: translate 0.7s ease-in-out; }
 /* El sismógrafo, a la medida de la pantalla (antes, en una pantalla de 1024 px ocupaba 30rem y no cabía junto a la montaña). */
 html[data-tv] .tv-sismo.tv-tarjeta { width: clamp(16rem, 26vw, 28rem); translate: none; }
-/* Las fichas de la tele (el último movimiento y el reloj): el mismo material, opaco casi del todo para leerse sobre cualquier cosa. */
-html[data-tv] :is(.tv-pie, .tv-reloj) {
-  border-radius: 20px; background: var(--s1); background: color-mix(in srgb, var(--s1) 88%, transparent); color: var(--txt);
-  box-shadow: inset 0 1px 0 var(--filo), var(--sombra); text-shadow: none;
+/* 357 · La estación. Tinta constante en el reloj, el último apunte y el
+   precio incluso al cruzar las nubes o pasar de día a noche. */
+html[data-tv] {
+  --tv-oro: #ffcd7d;
+  --tv-papel: #fff6e4;
+  --tv-plata: #c2dedc;
+  --tv-ancho: clamp(330px, 25.5vw, 19.5rem);
+  --tv-pad: clamp(12px, 0.85vw, 26px);
 }
-/* El último movimiento: una etiqueta pequeña encima del dato (se lee desde el sofá y ocupa poco a lo ancho). */
-html[data-tv] .tv-pie { display: grid; gap: 0.08em; transform: none; width: max-content; max-width: min(24em, calc(100vw - 48px)); padding: 0.5em 1em 0.6em; text-align: left; font: 600 1.1rem/1.3 var(--sans); }
-.tvu-k { font: 650 0.62rem/1.2 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--txt2); }
+html[data-tv] :is(.tv-pie, .tv-reloj, .tv-red, .tv-sismo, .cotizacion) {
+  color: var(--tv-papel); text-shadow: none;
+  background: linear-gradient(125deg, rgb(25 64 72 / 96%), rgb(8 34 44 / 95%));
+  box-shadow: inset 0 1px 0 rgb(235 249 237 / 25%), inset 0 0 0 1px rgb(192 231 231 / 11%), 0 4px 12px rgb(3 29 41 / 14%);
+  border: 0; border-radius: clamp(16px, 1.12vw, 30px);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+html[data-tv] .tv-pie {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.55em;
+  transform: none; width: min(var(--tv-ancho), calc(100vw - 36px)); padding: 0.43em var(--tv-pad);
+  text-align: left; font: 620 0.94rem/1.23 var(--sans); letter-spacing: -0.015em;
+}
+.tvu-ico { grid-row: 1 / 3; width: 2.06em; height: 2.06em; }
+.tvu-k, .tvb-k { font: 720 0.63rem/1.3 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--tv-oro); }
 .tvu-v { font-variant-numeric: tabular-nums lining-nums; }
 .tvu-v[hidden] { display: none; }
-/* El reloj: la hora en cifras finas y grandes, «a. m./p. m.» chico y el día debajo, en cursiva. */
-html[data-tv] .tv-reloj { display: grid; justify-items: end; padding: 0.42em 0.95em 0.5em; line-height: 1.05; }
-.tvr-t { display: flex; align-items: baseline; gap: 0.3em; }
-.tvr-t b { font: 300 1.55rem/1 var(--sans); letter-spacing: -0.02em; font-variant-numeric: tabular-nums lining-nums; }
-.tvr-t small { font: 650 0.62rem var(--sans); letter-spacing: 0.06em; color: var(--txt2); }
-.tvr-f { margin-top: 0.2em; font: italic 400 0.75rem/1.2 var(--serif); color: var(--txt2); white-space: nowrap; }
-/* En la fila de arriba, junto al precio, el reloj lleva el mismo fondo de cielo que la cotización y la tinta del cielo (es su barra). */
-html[data-tv] .tv-reloj[data-donde="cielo"] { background: color-mix(in srgb, var(--c0) 46%, transparent); box-shadow: none; color: var(--cielo-txt); text-shadow: 0 0 10px var(--cielo-sombra, transparent); }
-html[data-tv] .tv-reloj[data-donde="cielo"] :is(small, .tvr-f) { color: var(--cielo-txt2); }
+html[data-tv] .tv-reloj {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; justify-items: end;
+  column-gap: 0.58rem; padding: 0.46rem 0.7rem; line-height: 1;
+}
+.tvr-ico { width: 2.05rem; height: 2.05rem; grid-row: 1 / 3; }
+.tvr-t { display: flex; align-items: baseline; gap: 0.27em; }
+.tvr-t b { font: 640 1.35rem/1 var(--sans); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.tvr-t small { font: 650 0.69rem var(--sans); color: var(--tv-oro); }
+.tvr-f { margin-top: 0.1em; font: 470 0.76rem/1.17 var(--sans); color: var(--tv-plata); white-space: nowrap; }
+html[data-tv] .cotizacion { padding: 0.44rem 0.7rem; align-self: flex-start; }
+html[data-tv] .cotizacion :is(.cot-k, .cot-meta) { color: var(--tv-plata); }
+html[data-tv] .cotizacion:is([data-estado="viejo"], [data-estado="error"]) .cot-meta { color: #ffcf94; }
+html[data-tv] .cot-v { font-weight: 680; letter-spacing: -0.025em; }
+@media (min-width: 1100px) {
+  html[data-tv] .escena > .cima { padding: clamp(20px, 2.2vh, 55px) 5.6vw 0; }
+  html[data-tv] .escena > .saldo { left: 5.6vw; }
+  html[data-tv] .cotizacion {
+    grid-template-columns: auto auto auto; min-height: 3.08rem; column-gap: 0.4rem;
+    margin: 0; align-content: center;
+  }
+  html[data-tv] .cotizacion .cot-moneda { display: block; width: 1.7rem; height: 1.7rem; align-self: center; grid-row: 1 / 4; }
+  html[data-tv] .cotizacion > :is(.cot-24, .cot-meta) { grid-column: 2 / -1; }
+}
+@media (max-width: 1099px), (max-height: 650px) {
+  .tvu-ico, .tvr-ico { display: none; }
+  html[data-tv] :is(.tv-pie, .tv-reloj) { grid-template-columns: auto; }
+}
+@media (min-width: 1100px) and (max-width: 1599px) {
+  html[data-tv] .escena > .cima { padding: 13px 4.5vw 0; }
+  html[data-tv] .escena > .saldo { left: 4.5vw; top: 84px; }
+  html[data-tv] .tv-reloj { padding: .32rem .54rem; }
+  html[data-tv] .tvr-ico { grid-row: 1; width: 1.32rem; height: 1.32rem; justify-self: start; }
+  html[data-tv] .tvr-f { grid-column: 1 / -1; font-size: 0.7rem; }
+  html[data-tv] .cotizacion { min-height: 2.87rem; padding: .32rem .54rem; }
+  html[data-tv] .cot-v { font-size: 1.15rem; }
+}
+@media (min-width: 2400px) {
+  html[data-tv] .escena > .saldo { top: max(160px, 9.5vh); }
+}
 /* Con el nombre de la montaña bajo la marca, el saldo baja lo que haga falta para no pisarlo (con la letra de la tele en pantallas grandes
    la fila de arriba mide más que el hueco de siempre). */
 @media (min-width: 1100px) { html[data-tv] .escena:has(.tv-nombre:not([hidden])) .saldo { top: max(110px, calc(18px + 3.3rem)); } }
@@ -4566,25 +4577,34 @@ html[data-tv-duerme] .escena > :not(.tv-noche, .tv-salir, .montana) { visibility
 html[data-tv] .tv-marco:not([hidden]) {
   position: fixed; inset: 0; z-index: 12; display: grid; grid-template-columns: minmax(0, min(62vh, 42vw)) minmax(0, 26rem);
   align-items: center; justify-content: center; gap: 0 5vw; padding: 6vh 6vw; pointer-events: none;
-  background: var(--fondo) radial-gradient(ellipse 60% 70% at 32% 50%, var(--s1), var(--fondo) 70%); /* opaco: la escena no se trasluce detrás del texto */
+  --tvm-cielo: #091928; --tvm-halo: #1c4756; --tvm-agua: #103b43; --tvm-oro: #ffda94;
+  background: radial-gradient(ellipse 51% 74% at 24% 44%, var(--tvm-halo), transparent 80%),
+    linear-gradient(164deg, var(--tvm-cielo) 25%, var(--fondo) 62%, var(--tvm-agua));
   color: var(--txt); opacity: 0; transition: opacity 1.2s ease;
 }
+html[data-tv][data-tema="claro"] .tv-marco {
+  --tvm-cielo: #f8f0df; --tvm-halo: #ffe0b3; --tvm-agua: #b8ded9; --tvm-oro: #904113;
+}
+/* 359 · En las láminas el valle queda al fondo. Al entrar en la obra se usa su propio paisaje. */
+.tvm-paisaje { position: absolute; z-index: -1; inset: auto 0 0; width: 100%; height: min(25vh,17vw); pointer-events: none; }
+html[data-sala-contraste] .tvm-paisaje, html[data-sala-pieza] .tvm-paisaje { display: none; }
+@media (forced-colors: active) { .tvm-paisaje { display: none; } }
 html[data-tv] .tv-marco.vis { opacity: 1; }
 html[data-tv] .tvm-lienzo.dh-lienzo { width: 100%; max-width: none; margin: 0; }
 .tvm-lienzo svg { display: block; width: 100%; height: auto; }
-.tvm-k { margin: 0; font: 650 0.75rem var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--naranja-txt); }
-.tvm-t { margin: 0.25em 0 0.45em; font: 500 2.5rem/1.08 var(--serif); letter-spacing: -0.01em; color: var(--txt); }
+.tvm-k { margin: 0; font: 680 .78rem var(--sans); letter-spacing: .15em; text-transform: uppercase; color: var(--tvm-oro); }
+.tvm-k::before { content: ""; display: inline-block; margin: 0 .86em .08em .12em; width: .59em; height: .59em; background: currentColor; transform: rotate(45deg); }
+.tvm-t { margin: .28em 0 .42em; font: 510 clamp(1.65rem,3.55vw,4rem)/1.06 var(--serif); letter-spacing: -.025em; color: var(--txt); text-wrap: balance; }
 .tvm-desc { margin: 0; font: 400 1.05rem/1.55 var(--sans); color: var(--txt2); text-wrap: pretty; }
-.tvm-tiempo { display: block; height: 3px; margin-top: 1.6em; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--txt) 12%, transparent); }
-.tvm-tiempo::after { content: ""; display: block; height: 100%; background: var(--naranja); transform-origin: left center; transform: scaleX(0); }
+.tvm-tiempo { display: block; height: 4px; margin-top: 1.24em; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--txt) 12%, transparent); }
+.tvm-tiempo::after { content: ""; display: block; height: 100%; background: linear-gradient(90deg,var(--naranja),var(--tvm-oro)); transform-origin: left center; transform: scaleX(0); }
 html[data-tv] .tv-marco.vis .tvm-tiempo::after { animation: tvm-tiempo var(--tvm-ms, 40s) linear both; }
 @keyframes tvm-tiempo { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 html[data-tv][data-efectos="todos"] .tv-marco.vis .tvm-lienzo svg { animation: tvm-respira 40s ease-out both; }
 @keyframes tvm-respira { from { transform: scale(0.985); } to { transform: scale(1.025); } }
 /* Tele vertical o casi cuadrada: el dibujo arriba y el texto debajo, centrados. */
 @media (max-aspect-ratio: 5/4) {
-  html[data-tv] .tv-marco:not([hidden]) { grid-template-columns: minmax(0, min(78vw, 48vh)); grid-auto-rows: auto; align-content: center; justify-items: center; gap: 4vh 0; text-align: center;
-    background: var(--fondo) radial-gradient(ellipse 80% 50% at 50% 35%, var(--s1), var(--fondo) 70%); }
+  html[data-tv] .tv-marco:not([hidden]) { grid-template-columns: minmax(0, min(78vw, 48vh)); grid-auto-rows: auto; align-content: center; justify-items: center; gap: 4vh 0; text-align: center; }
   html[data-tv] .tvm-txt { max-width: 34rem; }
 }
 html[data-efectos="ninguno"] .tvm-tiempo { display: none; } /* sin movimiento, la rayita no corre: mejor no enseñarla */
@@ -6616,25 +6636,103 @@ html[data-tv][data-toque] .montana svg.v-capa-amb { animation-play-state: paused
 .fi-halo.fi-oro { fill: var(--bronce-luz); opacity: 0.4; }
 .fi-cuerpo.fi-oro { fill: var(--bronce-luz); stroke: var(--bronce-sombra); }
 
-/* ---- la pantalla grande: el nodo vive en la escena, sin caja. La altura, escrita en el cielo sobre la torre que toca, con la voz del
-   saldo (texto sobre el cielo, su tinta y su halo) y a la mitad de su tamaño; la fecha de la red debajo, en cursiva, que cambia cada
-   20 s (de golpe, sin animación). El camino de los bloques por el suelo, en su capa pequeña y quieta. */
+/* 357 · La altura se lee encima del pueblo. El tamaño del letrero no
+   cambia al alternar el ajuste, el millón y el halving. */
 .tv-red { display: none; }
-html[data-tv] .tv-red:not([hidden]) { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0.1em 0.7em; color: var(--cielo-txt); text-shadow: 0 0 14px var(--cielo-sombra, transparent), 0 0 3px var(--cielo-sombra, transparent); pointer-events: none; }
-/* (Campamento 68) El reloj del bloque en el cielo de la tele: el aro de diez tramos con el bloque de bronce dentro, junto a la altura. */
-.tvb-reloj { width: 4.4rem; height: 4.4rem; overflow: visible; }
-.tvb-reloj circle { fill: none; stroke-width: 8; }
-.tvb-reloj .rr-pista { stroke: var(--cielo-txt2); opacity: 0.28; }
-.tvb-k { font: 650 0.62rem/1.2 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--cielo-txt2); }
-.tvb-v { font: 500 2.5rem/0.98 var(--serif); letter-spacing: -0.03em; font-variant-numeric: tabular-nums lining-nums; }
-.tvb-t { margin-top: 0.15em; font: 400 1.06rem/1.2 var(--sans); }
-.tvb-f { grid-column: 1 / -1; max-width: 13em; margin-top: 0.35em; font: italic 400 0.985rem/1.25 var(--serif); color: var(--cielo-txt2); text-wrap: balance; }
+html[data-tv] .tv-red:not([hidden]) {
+  display: grid; grid-template-columns: 31% 1fr; column-gap: 0.64rem; align-items: center;
+  padding: 0.5rem var(--tv-pad) 0.45rem; width: min(var(--tv-ancho), calc(100vw - 36px));
+  background: radial-gradient(ellipse at 6% 26%, #23545b, transparent 65%), linear-gradient(125deg, #0f3843fa, #0a2430fa);
+}
+html[data-tv]:not([data-tv-grabados]) :is(.tvu-ico, .tvb-reloj) { display: none; }
+html[data-tv]:not([data-tv-grabados]) :is(.tv-pie, .tv-red:not([hidden])) { grid-template-columns: 1fr; }
+.tvb-reloj { width: 100%; height: auto; overflow: visible; }
+.tvb-reloj path { fill: none; stroke-width: 5; }
+.tvb-reloj .rr-pista { stroke: #71979a; opacity: .58; }
+#tvred-va { stroke: #ffd477; }
+.tvb-v { font: 580 2.23rem/1.05 var(--serif); letter-spacing: -0.046em; font-variant-numeric: tabular-nums lining-nums; }
+.tvb-t { font: 510 1rem/1.15 var(--sans); color: var(--tv-plata); }
+.tvb-f {
+  grid-column: 1 / -1; text-align: center; margin-top: 0.4em; padding-top: 0.34em;
+  border-top: 1px solid rgb(254 221 172 / 28%); color: var(--tv-papel);
+  font: 520 1rem/1.15 var(--sans); text-wrap: balance;
+}
+.tvb-f:empty { display: none; }
+@media (max-width: 1599px), (max-height: 899px) {
+  html[data-tv] .tv-red:not([hidden]) { grid-template-columns: 27% 1fr; padding-block: 8px; }
+  .tvb-v { font-size: 1.86rem; }
+  .tvb-f, .tvb-t { font-size: 0.815rem; }
+  .tvb-f { margin-top: 0.24em; padding-top: 0.26em; }
+}
+@media (min-width: 1100px) and (max-width: 1599px) and (max-height: 799px) {
+  html[data-tv] .tv-pie { padding-block: 0.19em; font-size: 0.88rem; }
+  html[data-tv] .tv-red:not([hidden]) { padding-block: 5px; }
+  .tvb-v { font-size: 1.66rem; }
+  .tvb-t, .tvb-f { font-size: .8rem; }
+  .tvb-k { line-height: 1.14; }
+  .tvb-f { padding-top: 0.17em; margin-top: 0.22em; }
+}
+@media (min-width: 1600px) and (max-width: 1850px) {
+  html[data-tv] { --tv-ancho: 445px; }
+  html[data-tv] .escena > .saldo { top: 88px; }
+  html[data-tv] .tv-pie { padding-block: 0.25em; }
+  html[data-tv] .tv-red:not([hidden]) { grid-template-columns: 27% 1fr; padding-block: .22rem; }
+  .tvb-v { font-size: 1.92rem; }
+  .tvb-f, .tvb-t { font-size: .87rem; }
+}
+@media (min-width: 900px) and (max-width: 1099px) and (orientation: landscape) {
+  html[data-tv] .escena > .saldo { width: 54%; }
+  html[data-tv] .tv-pie { font-size: .82rem; padding-block: .25rem; }
+  html[data-tv] .tv-red:not([hidden]) { grid-template-columns: 25% 1fr; padding-block: 5px; }
+  .tvb-v { font-size: 1.58rem; }
+}
+@media (max-width: 899px) {
+  html[data-tv] .tv-pie { font-size: .76rem; padding-block: 6px; }
+  html[data-tv] .tv-reloj { padding: .37rem .56rem; }
+  .tvr-t b { font-size: 1.05rem; }
+  .tvr-f { font-size: .68rem; }
+}
+@media (max-width: 899px) and (orientation: landscape) {
+  html[data-tv] .tv-pie { grid-template-columns: auto 1fr; width: max-content; max-width: 45%; padding-block: 4px; }
+  .tvu-ico { display: block; width: 1.5em; height: 1.5em; }
+  .tvu-k { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 540px) and (orientation: portrait) {
+  html[data-tv] .tv-pie { width: min(64vw, 245px); }
+  html[data-tv] .tv-red:not([hidden]) { grid-template-columns: auto; padding: .3rem .48rem; width: min(36vw, 154px); }
+  .tvb-reloj { display: none; }
+  .tvb-k { font-size: .56rem; }
+  .tvb-v { font-size: 1.35rem; }
+  .tvb-f, .tvb-t { font-size: .67rem; }
+  html[data-tv] .tv-reloj { padding: .35rem; }
+  .tvr-t b { font-size: .85rem; }
+  .tvr-t small { font-size: .55rem; }
+  .tvr-f { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-height: 539px) and (orientation: landscape) {
+  html[data-tv] .tv-red:not([hidden]) { width: 200px; padding: 6px 9px; column-gap: 8px; }
+  .tvb-k { font-size: 11px; line-height: 1.1; }
+  .tvb-t, .tvb-f { font-size: 12px; line-height: 1.16; }
+  .tvb-v { font-size: 24px; }
+}
+@media (max-height: 539px), (max-width: 540px) {
+  .tvb-f:not(:empty) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 .montana svg.tv-camino { position: absolute; pointer-events: none; overflow: visible; }
-.tc-regla { fill: none; stroke: var(--tc-regla, rgb(255 247 234 / 0.55)); stroke-width: 2.5; stroke-linecap: round; }
-html[data-cielo="noche"] .tc-regla { stroke: rgb(214 220 230 / 0.4); }
-.tc-rotulo { font: italic 500 21px var(--serif); fill: var(--nieve); paint-order: stroke; stroke: color-mix(in oklab, var(--monte-sombra) 80%, transparent); stroke-width: 5px; stroke-linejoin: round; }
-/* En la escena los bloques son de la piedra del valle a esa hora (no del tema de la interfaz). */
-.montana svg.tv-camino { --piedra-luz: color-mix(in oklab, var(--nieve) 85%, var(--monte)); --piedra: color-mix(in oklab, var(--nieve) 55%, var(--monte)); --piedra-sombra: color-mix(in oklab, var(--nieve) 25%, var(--monte-sombra)); }
+@media (min-width: 1100px) and (max-height: 700px), (min-width: 1600px) and (min-aspect-ratio: 2/1) {
+  html[data-tv] { --tv-ancho: clamp(330px, 24vw, 400px); }
+  html[data-tv] .escena > .saldo { top: 68px; }
+  html[data-tv] .tv-red:not([hidden]) { padding-block: .18rem; }
+  .tvb-v { font-size: 1.52rem; }
+  .tvb-t, .tvb-f { font-size: .75rem; }
+}
+.tc-regla { fill: #25606a; stroke: #102d39; stroke-linejoin: round; stroke-width: clamp(2px, 0.15vw, 5px); }
+.tc-marcas { fill: #ffda93; stroke: #ffd681; stroke-linecap: round; stroke-width: clamp(1.4px, 0.1vw, 3px); }
+.tc-ahora { fill: #ffd589; font-weight: 750; }
+.tc-rotulo {
+  font: 650 clamp(17px,1.24vw,35px) var(--sans); fill: #fff5d9; paint-order: stroke;
+  stroke: #0d2a36; stroke-linejoin: round; stroke-width: 0.29em;
+}
 @keyframes tc-aparece { from { opacity: 0; } to { opacity: 1; } }
 html:not([data-efectos="ninguno"]) .montana svg.tv-camino.llega .rh-ultimo { animation: tc-aparece 0.5s var(--t-sale) both; }
 /* /guia · La estación comparte los dibujos y los permisos de movimiento de Gráficos. */
@@ -10809,23 +10907,44 @@ html[data-tv][data-sala] #tvm-lienzo .sl-kiosco { aspect-ratio: 720/420; }
 html[data-tv][data-sala] #tvm-lienzo .oso-oreja { transform-box: fill-box; transform-origin: 50% 90%; }
 html[data-tv][data-sala-arte] #tvm-lienzo { align-self: center; aspect-ratio: auto; border: 0; overflow: hidden; border-radius: 1.4rem; box-shadow: 0 1em 3em #00172336; }
 html[data-sala] #tvm-lienzo > svg svg { width: revert; height: revert; animation: none; }
-html[data-tv][data-sala] .tvm-txt { max-width: 33rem; align-self: center; }
+html[data-tv][data-sala] .tvm-txt { width: 100%; max-width: 34rem; min-width: 0; align-self: center; }
 html[data-tv][data-sala] .tvm-t { font-size: clamp(1.7rem,3.35vw,3.8rem); }
 html[data-tv][data-sala] .tvm-desc { font-size: clamp(1rem,1.48vw,1.46rem); line-height: 1.38; text-wrap: balance; }
 html[data-tv][data-sala] .tvm-k { font-size: clamp(.78rem,1.1vw,1.12rem); }
-#tv-mando {
-  display: flex; flex-wrap: wrap; align-items: center; gap: .45em;
-  font-size: clamp(.89rem,1.13vw,1.25rem); margin-top: 1.5em; pointer-events: auto;
+#tv-mando, .tvm-paginas, .tvm-acciones {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .65em;
 }
+#tv-mando { font-size: clamp(.86rem,1.16vw,1.15rem); margin-top: 1.25em; pointer-events: auto; }
+.tvm-paginas { flex-basis: 100%; gap: max(9px,.68em); }
+.tvm-acciones { gap: .42em; }
+html[data-sala-pieza] .tvm-paginas { flex-basis: auto; }
 #tv-mando button {
-  min-height: var(--toque); min-width: var(--toque); padding: 6px 10px; color: var(--txt);
-  border-radius: 1em; border: 0; background: var(--s2); font-weight: 620; display: grid; place-items: center;
+  display: inline-flex; align-items: center; justify-content: center; gap: .56em; font: inherit; font-weight: 640;
+  min-height: max(var(--toque),2.7em); min-width: max(var(--toque),2.7em); padding: .38em .86em;
+  border-radius: 99px; border: 1px solid color-mix(in srgb,var(--txt) 20%,transparent);
+  color: var(--txt); background: color-mix(in srgb,var(--s2) 72%,transparent); cursor: pointer;
 }
-#tv-mando #tvm-pausa { background: var(--txt); color: var(--fondo); min-width: 6em; }
-#tv-mando #tvm-cuenta { font-variant-numeric: tabular-nums; font-weight: 670; margin-right: .25em; }
-#tv-mando #tvm-volver { background: transparent; color: var(--naranja-txt); }
-#tv-mando small { display: flex; flex-wrap: wrap; gap: .6em 1.15em; color: var(--txt2); flex-basis: 100%; font-size: .9em; line-height: 1.45; margin-top: .65em; }
-#tv-mando kbd { padding: .04em .32em; border: 1px solid currentColor; border-radius: .37em; font: inherit; font-weight: 600; }
+#tv-mando button:hover { border-color: currentColor; }
+#tv-mando :is(#tvm-prev,#tvm-next) { padding: 0; }
+#tv-mando #tvm-pausa { background: #ffcf81; color: #302012; min-width: 7.6em; }
+#tvm-pausa::before { content: ""; height: .87em; width: .63em; border-inline: .21em solid currentColor; box-sizing: border-box; }
+html[data-sala-pausa] #tvm-pausa::before {
+  width: 0; height: 0; border: .48em solid transparent; border-right: 0; border-left: .73em solid currentColor;
+}
+#tv-mando #tvm-cuenta {
+  font: 630 1.06em/1.4 var(--sans); font-variant-numeric: tabular-nums; color: var(--txt2);
+  padding-right: 1em; margin-right: .24em; border-right: 1px solid color-mix(in srgb,var(--txt) 28%,transparent);
+}
+#tv-mando #tvm-volver { background: transparent; color: var(--tvm-oro); border-color: transparent; }
+#tv-mando #tvm-volver:hover { text-decoration: underline; }
+#tv-mando small {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 31rem);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6em 1.18em;
+  padding: .6em 1.25em; min-height: var(--toque); color: #f0f6f5; background: #08212cef; border-radius: 1.65em;
+  font-size: clamp(.79rem,1.07vw,1.1rem); line-height: 1.35;
+}
+#tv-mando small span { white-space: nowrap; }
+#tv-mando kbd { padding: .08em .35em; border: 1px solid #96babb; border-radius: .38em; color: #ffdf9d; font: inherit; font-weight: 650; }
 #tv-mando button:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
 html[data-tv][data-sala] .tvm-lienzo > svg { max-height: 69svh; }
 html[data-sala] #montana *, html[data-sala-pausa] #tv-marco *, html[data-sala-pausa] #tv-marco *::after { animation-play-state: paused !important; }
@@ -10841,23 +10960,60 @@ html[data-sala-pausa] .tvm-tiempo { background: var(--s3); }
 }
 @media (max-width: 840px) {
   html[data-tv] #tv-album { left: 16px; transform: none; bottom: calc(28px + var(--toque)); }
+}
+@media (max-width: 72rem), (max-height: 640px) {
   #tv-mando small { display: none; }
+  #tv-mando { font-size: clamp(.7rem,1.55vw,.83rem); }
+  #tv-mando :is(.tvm-acciones,.tvm-paginas) button { padding-inline: .61em; }
+  .tvm-acciones { gap: .32em; }
+  html[data-tv][data-sala] .tvm-desc { font-size: clamp(.82rem,1.73vw,1rem); }
+  html[data-tv][data-sala] .tvm-t { font-size: clamp(1.4rem,3.45vw,1.7rem); }
+}
+/* Con mando, una tableta apaisada admite dos columnas, incluso casi cuadrada. */
+@media (min-width: 610px) and (min-aspect-ratio: 1/1) and (max-width: 72rem), (max-height: 540px) and (orientation: landscape) {
+  html[data-tv][data-sala] #tv-marco:not([hidden]) {
+    padding: 2.6vw; gap: 3vw; grid-template-columns: minmax(0,1fr) minmax(min(54vw,370px),1fr); text-align: left;
+  }
+}
+@media (max-width: 609px), (max-height: 620px), (max-aspect-ratio: 1/1) {
+  /* Visitas y salida siguen al alcance del mando, también al abrir el álbum con una flecha. */
+  html[data-tv][data-sala] :is(#tv-visitas,#tv-salir) { bottom: 8px; padding-inline: 1em; font-size: .82rem; }
+  html[data-sala] #tv-salir span { display: none; }
+  #tv-mando { margin-top: .85em; gap: .57em; }
+  html[data-sala] .tvm-tiempo { margin-top: .75em; }
 }
 @media (max-width: 540px) {
   html[data-tv] #tv-album { bottom: calc(40px + 2 * var(--toque)); }
-  html[data-tv][data-sala] .tv-salir { display: none; }
-  html[data-tv][data-sala] #tv-marco:not([hidden]) { padding: 18px; gap: 18px; grid-template-columns: 1fr; align-content: center; }
-  html[data-tv][data-sala] .tvm-lienzo > svg { max-height: 35svh; }
-  html[data-tv][data-sala] .tvm-t { margin-bottom: .25em; }
-  html[data-tv][data-sala] .tvm-desc { font-size: .92rem; }
-  #tv-mando { margin-top: .6em; }
 }
-@media (max-height: 540px) {
-  html[data-tv][data-sala] .tv-salir { display: none; }
-  html[data-tv][data-sala] #tv-marco:not([hidden]) { padding: 12px; gap: 14px; grid-template-columns: minmax(0,2fr) minmax(0,3fr); }
-  html[data-tv][data-sala] .tvm-desc { font-size: .92rem; }
-  html[data-tv][data-sala] .tvm-k, #tv-mando small { display: none; }
-  #tv-mando { margin-top: .65em; }
+@media (max-height: 620px) and (orientation: landscape) {
+  html[data-tv][data-sala] #tv-marco:not([hidden]) { padding-block: 8px calc(18px + var(--toque)); }
+  html[data-tv][data-sala] .tvm-lienzo > svg { max-height: 64svh; }
+}
+@media (max-width: 609px) and (min-height: 541px), (max-aspect-ratio: 1/1) {
+  html[data-tv][data-sala] #tv-marco:not([hidden]) {
+    padding: 14px 14px calc(18px + var(--toque)); gap: 2.4svh; grid-template-columns: minmax(0,1fr); text-align: center; align-content: center;
+  }
+  html[data-tv][data-sala] .tvm-lienzo > svg { max-height: 40svh; }
+  html[data-tv][data-sala-arte] #tvm-lienzo { width: min(100%,65svh); }
+  html[data-tv][data-sala] .tvm-t { margin-bottom: .25em; }
+  #tv-mando, .tvm-acciones, .tvm-paginas { justify-content: center; }
+}
+@media (max-height: 540px), (max-width: 609px) and (max-height: 710px) {
+  html[data-tv][data-sala] .tvm-k { display: none; }
+  html[data-tv][data-sala] .tvm-t { margin: 0 0 .25em; font-size: clamp(1.12rem,4vw,1.38rem); }
+  html[data-tv][data-sala] .tvm-desc { font-size: .77rem; line-height: 1.27; }
+  html[data-sala] .tvm-tiempo { margin-top: .5em; }
+  #tv-mando { margin-top: .68em; }
+}
+@media (max-width: 609px) and (max-height: 710px) and (orientation: portrait) {
+  html[data-tv][data-sala] .tvm-lienzo > svg { max-height: 32svh; }
+  html[data-tv][data-sala-arte] #tvm-lienzo { width: min(100%,52svh); }
+}
+@media (max-width: 390px), (max-width: 690px) and (orientation: landscape) {
+  .tvm-paginas { gap: 8px; }
+  #tv-mando #tvm-cuenta { padding-right: .6em; margin: 0; }
+  #tv-mando #tvm-pausa { min-width: 6.7em; gap: .35em; }
+  .tvm-acciones:has(#tvm-explorar:not([hidden])) { display: grid; grid-template-columns: repeat(2,1fr); gap: 6px 10px; }
 }
 
 /* 91 · Marcapáginas y recuerdos del año. El anuario impreso omite Familia. */
@@ -11763,7 +11919,8 @@ svg.dh-horizonte { display: block; pointer-events: none; z-index: -1; position: 
 
 /* 140 · Al recorrer una pieza no pasa la página del álbum. */
 #tv-mando [hidden] { display:none; }
-#tv-mando #tvm-explorar, html[data-sala-pieza] #tv-mando #tvm-volver { background:var(--naranja); color:#2f1d09; }
+#tv-mando #tvm-explorar { background:var(--s2); color:var(--tvm-oro); border-color:currentColor; }
+html[data-sala-pieza] #tv-mando #tvm-volver { background:var(--naranja); color:#2f1d09; }
 html[data-sala-pieza] #tvm-desc { padding-left:.7em; border-left:3px solid var(--naranja-txt); }
 html[data-sala-pieza] #tv-marco > .dh-horizonte { opacity:.68; }
 html[data-sala-pieza] #tvm-lienzo[data-vh="partitura"] { overflow:hidden; border-radius:1.2rem; box-shadow:0 .8em 2em #06192740; }
@@ -12554,9 +12711,10 @@ html[data-tv] :is(#tv-mando,#proyeccion) button:focus-visible {
 html[data-tv][data-sala-contraste] #tv-marco:not([hidden]),
 html[data-tv][data-sala-contraste] #proyeccion[open] { background:#000; color:#fff; }
 html[data-tv][data-sala-contraste] #tv-marco .tvm-txt {
-  --txt:#fff; --txt2:#fff; --fondo:#000; --s2:#000; --naranja-txt:#ffe18d; --naranja:#ffe18d;
+  --txt:#fff; --txt2:#fff; --tvm-oro:#ffe18d; --fondo:#000; --s2:#000; --naranja-txt:#ffe18d; --naranja:#ffe18d;
   isolation:isolate; background:#000; border-radius:1rem; box-shadow:0 0 0 .6rem #000;
 }
+html[data-tv][data-sala-contraste] #tv-mando small { background:#000; color:#fff; }
 html[data-tv][data-sala-contraste] :is(#tv-mando,#proyeccion) button { border:2px solid currentColor; }
 html[data-tv] #tv-mando #tvm-contraste[aria-pressed="true"] { color:#000; background:#ffe18d; }
 html[data-tv][data-sala-contraste] #proyeccion h2 { color:#fff; }

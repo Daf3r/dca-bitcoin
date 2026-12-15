@@ -106,6 +106,25 @@ function rotulosGaleria(d) {
   }
 }
 
+// 359 · Un dato y la clave del dibujo pueden leerse desde el sofá.
+// La descripción completa sigue en el nombre accesible de la lámina.
+export function leyendaDeSala(d) {
+  if (!d.lista.length || d.tipo === 'lago') return d.desc;
+  const [,guia,unidad,plural] = rotulosGaleria(d);
+  if (d.tipo === 'partitura' && d.anio) {
+    const n = d.anio.notas.length;
+    return `${entero(n)} ${n === 1 ? 'nota' : 'notas'} en ${d.anio.anio}. ${guia}`;
+  }
+  const n = d.lista.length;
+  const cantidad = `${entero(n)} ${n === 1 ? unidad.toLowerCase() : plural}`;
+  if (d.tipo === 'torre') {
+    const total = d.lista.reduce((s,p)=>s+p.n,0);
+    if (total > n) return `${cantidad} para ${entero(total)} compras. Las más grandes reúnen más sats.`;
+    if (n === 1) return 'La primera compra forma la base de la torre del río.';
+  }
+  return `${cantidad}. ${guia}`;
+}
+
 const indiceEn = (d) => seleccion == null ? -1 : d.tipo === 'tronco' ? d.lista.findIndex(y => y.anio === seleccion) : seleccion;
 const porIndice = (d, i) => i < 0 ? null : d.tipo === 'tronco' ? d.lista[i]?.anio ?? null : i;
 function mostrarPosicion(i, sonando = false) {

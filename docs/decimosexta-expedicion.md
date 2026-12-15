@@ -26,3 +26,32 @@ Se alternaron la base `e1a418f` y esta versión en Chromium de Linux, con 52 mov
 | Local | 356 | 544 | 1521 | 1812 | 1318 | 1576 |
 
 En la red limitada se ve el escalador 1,29 s antes y la plaza 1,62 s antes. El saldo y las tarjetas se mantienen a menos de 10 ms de sus medianas anteriores en ambos perfiles. La navegación se habilitó 321 ms más tarde con la red limitada y 142 ms más tarde en local. La diferencia de la plaza en local fue de 17 ms. Conviene comprobar en un dispositivo real el tiempo hasta el primer toque en «Anotar» y «Movimientos» tras actualizar la app. Estas medidas corresponden a la apertura y son independientes de los fps al deslizar.
+
+## 357 · La estación del valle
+
+En pantalla grande el último bloque llega a un andén. El jefe de estación enciende el farol al recibir una altura mayor. Los diez pilotos cuentan minutos transcurridos hasta el décimo. La cifra de tiempo sigue avanzando después. El ajuste, el millón y el halving conservan sus estimaciones y su turno cada veinte segundos.
+
+Un viaducto lleva los bloques de la última hora. La locomotora señala el último. El extremo del pueblo es ahora y los postes dividen la hora en seis tramos. Si coinciden varias llegadas, se separan los vagones y se mantienen las marcas en la hora observada. El contador y las marcas incluyen todas las llegadas aunque solo se dibujen quince vehículos. Una hora vacía deja libre la vía. Si el nodo lleva más de tres minutos desconectado, se retiran el andén y el tren.
+
+- Al entrar desde Resumen o girar la pantalla, las tarjetas esperan a que la montaña tenga las dimensiones de TV. Se reprodujo una transición de 1920 × 880 a 1920 × 1080 en la que la estación tapaba el sol durante un fotograma.
+- El viaducto evita el camino del escalador, la plaza, el lago y los mandos. Si falta espacio para el rótulo, el tablero incluye el total en su rotación. En los formatos más reducidos se da prioridad a la altura y el tiempo transcurrido.
+- Se miden los recorridos del reloj, el apunte, el perfil y la estación juntos. Si un desplazamiento los cruza, pasan directamente al destino. Las piscuchas buscan sitio entre la columna izquierda y la falda.
+- El oso, la bitácora y el tren comparten símbolos SVG descargados al entrar en TV. El farol responde una vez por llegada, con efectos completos y el valle a la vista. El reloj conserva las cifras y mueve las agujas con la hora de la sala.
+
+## 358 · El precio durante la sesión
+
+La gráfica aparece al recibir la segunda cotización. Usa el tiempo entre la primera y la última observación disponibles en la sesión, hasta seis horas. Al llegar la medianoche de El Salvador comienza otra serie. La cabecera indica la duración y el rango. Por debajo de un minuto muestra cuántas lecturas hay. Dos cotizaciones iguales dan una línea horizontal.
+
+Al reducir una serie larga se mantienen los extremos locales en orden temporal, el primer valor y el último. Los valores mínimo y máximo se calculan sobre las muestras originales. La vista utiliza los precios que ya recibe la app.
+
+`tests/dieciseis_sala.mjs` simula con un libro de muestra el movimiento de la cabecera, las fechas del nodo, diecinueve llegadas simultáneas, una hora vacía, la desconexión, el cambio de día y los efectos desactivados. La prueba se ejecuta en Chromium. También se ha comprobado en WebKit de Linux.
+
+## 359 · El álbum desde el sofá
+
+Las láminas tienen un horizonte de pinos, cumbres y luces en la orilla. En tema claro amanece. Al recorrer una pieza se conserva su paisaje propio y en alto contraste se retira el decorado. El paso automático comparte el fondo y la lectura breve del álbum.
+
+- Una fila para las páginas y la pausa, otra para explorar, dar un paseo, cambiar el contraste y volver. Las pistas del mando indican la acción disponible y se apartan en formatos reducidos.
+- Cada obra muestra un dato y la clave del dibujo. El nombre accesible de la imagen conserva la descripción completa. Al entrar en una pieza se lee su detalle y al salir se recupera la lámina.
+- Al girar un teléfono o una tableta, el mando puede ocupar el ancho disponible. «Modo visitas» y «Salir» se mantienen a mano también en el formato más pequeño. La página 10 dispone de margen para el dígito adicional del contador.
+
+`tests/dieciseis_album.mjs` revisa las once páginas del libro de muestra en 1280 × 720, 1024 × 576, 844 × 390, 568 × 320 y 320 × 568. Verifica las seis obras, sus textos accesibles, los márgenes y los cruces con los botones y la ayuda. El barrido local también incluyó formatos casi cuadrados, tema claro y pantallas hasta 3840 × 2160.
