@@ -25,6 +25,8 @@ const punto = ([x, y]) => `M${P([x, y])}h0.01`;
 // ocre, rosa y verde agua (sin el de nadie: no se asocian a personas).
 const COLORES = ['cal', 'anil', 'ocre', 'rosa', 'menta'];
 const CASAS = [[15, 8, 9, 5.4, 1, true], [12, 7.4, 8, 5, 2, false], [16, 8.4, 9, 5.6, 0, true], [12.5, 7.6, 8, 5, 3, false], [14, 8, 9, 5.4, 4, true], [12, 7, 8, 4.8, 0, false], [13, 7.6, 8.5, 5, 2, true]];
+// Centro del respiradero del hastial, también el vitral de la posada.
+const respiradero = (w,h,d) => [w + .31*d,h + .12*d + .62];
 const ALTO_IGLESIA = 40; // del suelo a la punta de la cruz (unidades)
 // Reserva desde la cruz hasta la última fila de adoquines. Si se
 // olvida el patio, la iglesia salta al lugar que ocupa la escuela.
@@ -352,7 +354,8 @@ export function lugaresPueblo(sit) {
       // umbral al siguiente y se ven las luces desde el empedrado.
       if (conFogon(q.i)) fogones.push(m(ejeFogon(w,d),0));
       const distintivo = m(.44*w + .062*d, -h + (.9-rh-.12*d)/2);
-      lug.umbrales.push({aula:q===escuela,distintivo,puerta:m(w*.42+1.3,0),ventanas:[.14,.76].map(t=>m(w*t+1,-4.3))});
+      const [rx,ry]=respiradero(w,h,d);
+      lug.umbrales.push({aula:q===escuela,distintivo,lucero:m(rx,-ry),puerta:m(w*.42+1.3,0),ventanas:[.14,.76].map(t=>m(w*t+1,-4.3))});
       if (q === escuela) lug.escuela = { i: q.i, lado: m(w + d * 0.31, 2.2) };
     }
   }
@@ -731,11 +734,12 @@ export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos 
     fiestaEnAleros(foco,(a,b)=>punto(a,alto-.12-b),k,ancho,fila?1:2,fila?.49:.7);
 
     // Zócalo que dobla la esquina y respiradero en el hastial.
-    const dx = d * .62, dy = d * .24, g = ancho + dx/2;
+    const dx = d * .62, dy = d * .24;
+    const centro = punto(...respiradero(ancho,alto,d));
     add('alero', poli(c.alero) + tabla(0,0,ancho,1.16));
     add('alero', poli([punto(ancho,0),punto(ancho+dx,dy),punto(ancho+dx,dy+1.16),punto(ancho,1.16)]));
-    add('techo-s', elipse(...punto(g,alto+dy/2+.62), .78*k, 1.04*k));
-    add(moldura, elipse(...punto(g,alto+dy/2+.62), .39*k, .61*k));
+    add('techo-s', elipse(...centro, .78*k, 1.04*k));
+    add(moldura, elipse(...centro, .39*k, .61*k));
     if (!fila && q !== escuela) {
       const ventana = (a, b) => punto(ancho+a*dx, b+a*dy);
       add('persiana', poli([ventana(.33,2.22),ventana(.68,2.22),ventana(.68,5.12),ventana(.33,5.12)]));

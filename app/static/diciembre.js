@@ -24,9 +24,9 @@ const puertas=[
   ['El último lazo','Cierran los canastos y guardan los faroles. Mañana empieza el recorrido de las posadas.','cesta'],
 ];
 export const serieDeCasas=[
-  {anfitrion:'Alba, la panadera',casa:'El horno',detalle:'el suelo de paja',color:'#dc8558'},
+  {anfitrion:'Alba, la panadera',casa:'El horno',local:'horno',detalle:'el suelo de paja',color:'#dc8558'},
   {anfitrion:'Lino, el cartero',casa:'El corredor azul',detalle:'el portal de madera',color:'#4b84b1'},
-  {anfitrion:'Celia, la maestra',casa:'La casa de las letras',detalle:'la cuna',color:'#3f9d86'},
+  {anfitrion:'Celia, la maestra',casa:'La casa de las letras',local:'aula',detalle:'la cuna',color:'#3f9d86'},
   {anfitrion:'Noé, el alfarero',casa:'El patio de barro',detalle:'el buey de arcilla',color:'#bf5639'},
   {anfitrion:'Sol, la florista',casa:'El jardín',detalle:'la mula',color:'#bd6283'},
   {anfitrion:'Nico, el maquinista',casa:'La casa de la vía',detalle:'dos pastores',color:'#577c99'},

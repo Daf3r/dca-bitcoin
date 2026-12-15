@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {reparto,cajaVecino} from '../app/static/arte-vecinos.js';
+import {viajePosada} from '../app/static/costumbres-calle.js';
 import {coreografia,programaCalle} from '../app/static/calle-viva.js';
 import {lugaresPueblo,piezasCasa,pueblo,sitiosPueblo} from '../app/static/arte-pueblo.js';
 
@@ -8,7 +9,7 @@ const encuadres=[
   ['tab',768,826,670,88],['acostado',844,378,283,350],['esc',1360,768,697,412],
   ['esc',1920,940,810,560],['esc',2560,1290,1000,610],
 ];
-let portales=0,placas=0;
+let portales=0,placas=0,noches=0;
 for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
   const pts=forma==='tel'?[[55,by],[232,by-81],[120,by-191],[242,by-304]]:[];
   for(const lago of forma==='tel'?[{cx:.82*W,rx:.16*W},null]:[null]){
@@ -28,6 +29,33 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
       if(horno&&lug.fuente&&lug.pino){
         const calle={W,H,yg:sit.yg,u:lug.kiosko[2],fondo:sit.fondoCalle,centro:(lug.pino.x0+lug.pino.x1)/2,
           puertas:lug.umbrales.map(q=>q.puerta[0]),umbrales:lug.umbrales,fuente:lug.fuente,kiosko:lug.kiosko,limites:lug.borde};
+        if(navidad){
+          calle.portal=lug.nacimiento;
+          for(let dia=16;dia<=23;dia++){
+            const obra=coreografia(calle,programaCalle('2026-12-'+dia,19));
+            const casa=lug.umbrales.find(c=>c.lucero===obra.lucero);
+            assert.ok(casa,caso+' el vitral pertenece a una casa');
+            if(dia===16)assert.equal(casa,horno,caso+' recibe Alba');
+            if(dia===18&&aula)assert.equal(casa,aula,caso+' recibe Celia');
+            assert.equal(obra.destino[0],casa.puerta[0],caso+' los faroles llegan a esa puerta');
+            const [x,y,k]=casa.lucero;
+            const [a,b,r]=lug.nacimiento;
+            const fuera=([u,v,z])=>{
+              for(const local of [horno,aula]){
+                if(!local)continue;
+                const [px,py,s]=local.distintivo;
+                assert.ok(Math.abs(px-u)>3.4*s+z||Math.abs(py-v)>2.23*s+z,
+                  caso+' el lucero del '+dia+' tapa una placa');
+              }
+            };
+            fuera([x,y,1.94*k]);
+            const inicio=viajePosada(obra,26),fin=viajePosada(obra,33);
+            assert.deepEqual(inicio.slice(0,2),[x,y]);
+            assert.ok(Math.hypot(fin[0]-a,fin[1]-(b-13.3*r))<.001,caso+' llega al portal');
+            for(let i=0;i<=140;i++)fuera(viajePosada(obra,26+i/20));
+            noches++;
+          }
+        }
         for(const [h,local] of [[8,horno],[12,lug.umbrales.findLast(q=>!q.aula)],[14,aula]]){
           const obra=coreografia(calle,programaCalle('2026-12-14',h));
           assert.equal(obra.puesto,local.puerta,caso+' abre en su fachada a las '+h);
@@ -81,5 +109,5 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
     }
   }
 }
-assert.ok(portales>=20&&placas>=60);
-console.log('348 ·',portales,'portales y',placas,'distintivos sobre su propio tejado');
+assert.ok(portales>=20&&placas>=60&&noches>=144);
+console.log('348 ·',portales,'portales y',placas,'distintivos y',noches,'posadas');
