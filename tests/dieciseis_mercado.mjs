@@ -1,0 +1,186 @@
+// 372 · Mismo presupuesto, dos meses. El precio de mercado no interviene.
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {pagina,servidor} from './segunda_base.mjs';
+import {resumen} from '../app/static/calculos-portada.js';
+import {mesesDeMercado,compararMercado} from '../app/static/balanza.js';
+import {puesto,monedas,billete} from '../app/static/arte-mercado.js';
+
+const compras=[
+  {id:1,fecha:'2025-12-17',monto:50,sats:50000},
+  {id:2,fecha:'2025-12-21',monto:100,sats:190000,extra:true},
+  {id:3,fecha:'2026-06-01',monto:40,sats:70000,tipo:'venta'},
+  {id:4,fecha:'2026-11-04',monto:50,sats:100000},
+  {id:5,fecha:'2026-11-06',monto:100,sats:200000,tipo:'venta'},
+];
+const anios=resumen(compras,null,'2026-12-12').anios;
+const movimientos=[...compras,{id:6,fecha:'2026-12-08',monto:50,sats:70000}]
+  .map(c=>({tipo:'compra',extra:false,destino:'exchange',precio:c.monto*1e8/c.sats,...c})).reverse();
+const tresMeses=resumen(movimientos,null,'2026-12-12').anios;
+const [a,b]=mesesDeMercado(anios);
+assert.deepEqual(mesesDeMercado(anios.toReversed()),[{mes:'2025-12',tasa:1600},{mes:'2026-11',tasa:2000}]);
+assert.deepEqual(mesesDeMercado([]),[]);
+assert.deepEqual(mesesDeMercado([{anio:'2026',meses:[0,2,0],satsMes:[100,0,0]}]),[]);
+const base=compararMercado(a,b,50);
+assert.deepEqual(base.sats,[80000,100000]);
+assert.deepEqual(base.barras,[.8,1]);
+assert.equal(base.diferencia,25);
+assert.ok(base.angulo>0);
+const vuelta=compararMercado(b,a,50);
+assert.equal(vuelta.angulo,-base.angulo);
+assert.equal(Math.round(vuelta.diferencia),-20);
+assert.equal(compararMercado(a,a,50).diferencia,0);
+assert.equal(compararMercado(a,null,50).angulo,0);
+assert.equal(compararMercado({tasa:1.01},{tasa:1.13},1).diferencia,compararMercado({tasa:1.01},{tasa:1.13},1000).diferencia);
+const dibujo=puesto()+monedas(1)+monedas(1);
+assert.ok(dibujo.match(/<[a-z]/gi).length<=400);
+assert.doesNotMatch(dibujo+billete(),/NaN|Infinity|undefined|<image |<script /);
+console.log('372 · Ponderación por dólares pagados, año, mes sin compras, sentido y redondeo');
+
+const navegador=await chromium.launch(),s=await servidor('portafolio');
+try {
+  for(const width of [430,320,1280]) {
+    const grande=width===320;
+    const {p,abrir,cerrar}=await pagina(navegador,s.url,{
+      width,height:grande?700:940,muestra:true,lector:grande,
+      tema:grande?'claro':'oscuro',dia:'2026-12-15',
+      config:grande?{letra:'muy-grande',contraste:'alto'}:{},
+    });
+    if(grande)await p.emulateMedia({reducedMotion:'reduce'});
+    const caja=p.locator('#mercado-valle');
+    const primera=p.locator('#mv-a'),segunda=p.locator('#mv-b');
+    const ir=tab=>p.click('#pestanas [data-pestana="'+tab+'"]');
+    const enfocar=async()=>{
+      const arte=p.locator('#mv-arte');
+      await arte.scrollIntoViewIfNeeded();
+      await arte.evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}));
+    };
+    const sinRecorte=async()=>assert.ok(await caja.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&
+      document.documentElement.scrollWidth<=innerWidth+1&&
+      [...e.querySelectorAll('select,button')].every(c=>!c.offsetWidth||c.offsetHeight>=44)));
+    // Mantener la misma fuente de compras en apertura y en cada refresco
+    // de la app, incluso si una petición llega durante la descarga del arte.
+    await p.route('**/api/compras',r=>r.fulfill({json:movimientos}));
+    const reten=Promise.withResolvers();
+    // Cargar el gráfico real después de cambiar el presupuesto. La
+    // comparación conserva ambos campos al recibir o perder los cierres.
+    const cierres=Promise.withResolvers();
+    await p.route(/\/api\/historico\?/,async r=>{
+      await cierres.promise;
+      if(grande)await r.fulfill({json:{precios:[]}});
+      else await r.continue();
+    });
+    let peticiones=0;
+    await p.route(/\/arte-mercado\.js\?v=/,async r=>{
+      peticiones++;
+      await reten.promise;
+      await r.continue();
+    });
+    const actualizar=(datos,usuario)=>p.evaluate(async ({datos,usuario})=>{
+      const enlace=document.querySelector('link[href^="/balanza.js"]').href;
+      const {actualizarBalanza}=await import(enlace);
+      const {S}=await import(document.querySelector('link[href^="/estado.js"]').href);
+      actualizarBalanza(datos,usuario??S.usuario,S.rol);
+    },{datos,usuario});
+    try {
+      await abrir();
+      assert.equal(peticiones,0);
+      await ir('graficos');
+      await caja.waitFor();
+      // El cambio de pestaña desplaza al comienzo de Gráficos.
+      await p.locator('#principal[data-entra]').waitFor({state:'detached'});
+      await enfocar();
+      await p.waitForSelector('#mv-arte[data-visible]');
+      await sinRecorte();
+      assert.equal(await p.innerText('#mv-usd'),'$50');
+      assert.equal(await primera.inputValue(),'2026-11');
+      assert.equal(await segunda.inputValue(),'2026-12');
+      await p.click('#mv-mas');
+      assert.equal(await p.innerText('#mv-usd'),'$100');
+      await primera.selectOption('2026-12');
+      assert.equal(await segunda.inputValue(),'2026-11');
+      const boton=p.locator('#mv-mas');
+      await boton.evaluate(e=>{
+        e.focus({preventScroll:true});
+        e.scrollIntoView({behavior:'instant',block:'center'});
+      });
+      const posicion=()=>boton.evaluate(e=>{
+        const r=e.getBoundingClientRect();
+        const toque=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+        return {y:r.y,activo:e===document.activeElement&&e.contains(toque)};
+      });
+      const antes=await posicion();
+      assert.ok(antes.activo);
+      cierres.resolve();
+      await p.waitForFunction(async()=>{
+        const {S}=await import(document.querySelector('link[href^="/estado.js"]').href);
+        return S.histEstado!=='cargando';
+      });
+      const despues=await posicion();
+      assert.ok(despues.activo && Math.abs(antes.y-despues.y)<=1,JSON.stringify({width,antes,despues}));
+      assert.equal(await primera.inputValue(),'2026-12');
+      assert.equal(await segunda.inputValue(),'2026-11');
+      assert.equal(await p.innerText('#mv-usd'),'$100');
+      await primera.selectOption('2025-12');
+      await p.click('#mv-menos');
+      assert.equal(await p.innerText('#mv-sats-a'),'80,000 sats');
+      assert.equal(await p.innerText('#mv-sats-b'),'100,000 sats');
+      assert.equal(await p.innerText('#mv-diferencia'),'25% más sats');
+      await segunda.selectOption('2025-12');
+      assert.equal(await primera.inputValue(),'2026-11');
+      assert.equal(await p.innerText('#mv-diferencia'),'20% menos sats');
+      assert.match(await p.innerText('#mv-anuncio'),/Por cada \$50.*100,000.*80,000.*20% menos sats/);
+      await enfocar();
+      reten.resolve();
+      await p.locator('#mv-arte svg .mv-monedas use').first().waitFor();
+      assert.equal(peticiones,1);
+      const svg=p.locator('#mv-arte svg');
+      const plato=await svg.elementHandle();
+      assert.ok(await svg.evaluate(e=>parseFloat(getComputedStyle(e).getPropertyValue('--mv-giro'))<0));
+      assert.ok(await svg.evaluate(e=>[...e.querySelectorAll('use')].every(v=>v.getBBox().width>1)));
+      assert.ok(await svg.evaluate(e=>e.querySelectorAll('*').length<=400));
+      if(grande)assert.equal(await svg.evaluate(e=>e.getAnimations({subtree:true}).length),0);
+      await sinRecorte();
+      await actualizar(tresMeses);
+      assert.equal(await primera.inputValue(),'2026-11');
+      await p.locator('#mv-mas').press('Enter');
+      assert.equal(await p.innerText('#mv-sats-b'),'160,000 sats');
+      for(const [boton,tope] of [['mas','$1,000'],['menos','$1']]) {
+        const tecla=p.locator('#mv-'+boton);
+        await tecla.evaluate(e=>{for(let i=0;i<9;i++)e.click()});
+        assert.equal(await tecla.getAttribute('aria-disabled'),'true');
+        assert.equal(await p.innerText('#mv-usd'),tope);
+        assert.equal(await p.innerText('#mv-diferencia'),'20% menos sats');
+        await sinRecorte();
+      }
+      await actualizar(anios,'Otra cuenta');
+      assert.equal(await p.innerText('#mv-usd'),'$50');
+      assert.equal(await primera.inputValue(),'2025-12');
+      await actualizar(anios.slice(0,1));
+      assert.equal(await segunda.isVisible(),false);
+      assert.equal(await p.isVisible('#mv-diferencia'),false);
+      assert.equal(await p.innerText('#mv-sats-a'),'80,000 sats');
+      await sinRecorte();
+      await actualizar([]);
+      assert.equal(await caja.isVisible(),false);
+      assert.equal(await primera.locator('option').count(),0);
+      assert.doesNotMatch(await caja.textContent(),/80,000|100,000|2025/);
+      await actualizar(anios);
+      assert.ok(await plato.evaluate(e=>e.isConnected));
+      const mesPlano=tasa=>({anio:'2026',meses:[100,100],satsMes:[100000,tasa]});
+      for(const [sats,texto] of [[100000,'Los mismos sats'],[99999,'<0.1% menos sats'],[1,'>99.9% menos sats']]) {
+        await actualizar([mesPlano(sats)]);
+        assert.equal(await p.innerText('#mv-diferencia'),texto);
+      }
+      await ir('resumen');
+      await p.waitForSelector('#mv-arte[data-visible]',{state:'detached'});
+      assert.equal(await caja.isVisible(),false);
+      assert.equal(await svg.evaluate(e=>e.getAnimations({subtree:true}).length),0);
+      console.log('372 · Carga diferida, inversión, presupuesto, cuenta, mes único y salida',width);
+    } finally {
+      cierres.resolve();
+      reten.resolve();
+      await cerrar();
+    }
+  }
+}finally{await navegador.close();s.parar()}

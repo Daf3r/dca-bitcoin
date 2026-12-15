@@ -249,3 +249,20 @@ El selector recorre rachas y pausas con su fecha de inicio. El resumen del tramo
 
 - `node tests/dieciseis_hilos.mjs` comprueba cambios de año, semanas entre dos meses, pausas, un domingo, cifras y hasta 5 000 compras. También comprueba que las flechas conserven su posición, que el toque alcance la estrella y que la figura permanezca al recorrer el mes. Pasó en Chromium y WebKit de Linux a 320, 430 y 1280 px, con letra muy grande, alto contraste y movimiento reducido en el ancho menor.
 - Se volvieron a probar los seis talleres, el lector, la imprenta, la estrella guía y el recorrido de libros grandes. Con la misma medición gzip del campamento 369, el conjunto inicial pasa de 884 811 a 888 643 bytes. Las figuras y los hilos se calculan al abrir cada obra.
+
+## 372 · El mercado del valle
+
+En Gráficos, la balanza compara cuánto habrían rendido los mismos dólares en dos meses de compras. Aparece debajo de la serie diaria de sats por dólar. Esta comparación funciona con el libro aunque falte el precio de hoy o el histórico del mercado.
+
+- Arranca con los dos meses de compras más recientes. Elegir el mes del otro platillo intercambia las posiciones. Se puede cambiar el presupuesto entre $1 y $1,000, empezando por $50. No hay ventas simuladas, cambios en el libro ni preferencias guardadas.
+- Se dividen los sats adquiridos en cada mes entre los dólares pagados ese mes. Entran compras habituales y extra. Las ventas y los gastos quedan fuera del cálculo. Las barras y la diferencia usan las tasas antes del redondeo. El segundo mes se compara con el primero. Pasar de 80 000 a 100 000 sats da un 25 % más. En el otro sentido, un 20 % menos.
+- Con un solo mes, el billete de la izquierda representa el presupuesto y las monedas de la derecha, la estimación. Sin compras se oculta el puesto. Una nueva cuenta vuelve a los valores iniciales.
+- La ilustración se pide al entrar en pantalla. El brazo de la balanza gira y los platillos compensan ese giro para mantenerse horizontales. El panadero saluda y el gorrión picotea. Al salir del encuadre o reducir el movimiento, se detienen los gestos y se mantiene la lectura. El HTML, CSS y los módulos iniciales pasan de 888 643 a 892 791 bytes con la misma compresión gzip. El dibujo del puesto ocupa 5 528 bytes comprimidos y reutiliza el relieve de las postales.
+
+### Comprobación
+
+`node tests/dieciseis_mercado.mjs` verifica los importes, el redondeo y el cambio de mes mientras el dibujo y los cierres están pendientes. También prueba el presupuesto mínimo y máximo, la falta de histórico, el mes único, los cambios de cuenta, el libro vacío y la salida de Gráficos. Pasó en Chromium y WebKit de Linux a 320, 430 y 1280 px. Se revisaron además los diseños a 1024, 1100, 1170 y 1250 px.
+
+Con los cierres diarios retenidos, el botón de presupuesto bajaba 305 px en una pantalla de 430 px y 403 px en una de 1250 px al llegar los datos. Ahora se compensa solo el movimiento que deja el navegador si el puesto está centrado o tiene el foco. Al repetir la medición en Chromium a 320, 430, 740 y 1250 px el desplazamiento fue menor de un píxel y se mantuvo el foco.
+
+`tests/tren_de_carga.mjs` y `tests/lectura_del_libro.mjs` cubren la lista, los demás gráficos y la lectura. La revisión local con axe de Mercado, Constelación y Manta cubrió 18 estados. Sigue pendiente contrastar el rendimiento de esta entrega en dispositivos reales.

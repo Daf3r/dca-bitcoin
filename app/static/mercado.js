@@ -4,6 +4,7 @@ import { dibujarGrafico, instalarLectura, soltarGrafico } from './grafico.js';
 import { dibujarValor, instalarLecturaValor } from './valor.js';
 import { dibujarEscalera, instalarEscalera } from './escalera.js';
 import { caidaVisible } from './reportes.js';
+import { actualizarBalanza } from './balanza.js';
 import { conTransicion } from './movimiento.js';
 import { abrirHoja } from './hoja.js';
 import { $, R, S, esAdmin, precioVigente, vozLibro } from './estado.js';
@@ -466,9 +467,21 @@ export function actualizarGraficos() {
   const tab = $('principal').dataset.pestana;
   pendiente = Boolean(tab && tab !== 'graficos' && !$('d-grafico').open);
   if (pendiente) return;
+  // El histórico puede llegar cuando la persona ya está comparando dos
+  // meses. Si está leyendo el puesto, conservar su lugar al aparecer la
+  // curva de precio y la serie diaria. El navegador a veces lo hace solo.
+  const puesto=$('mercado-valle');
+  const antes=!puesto.hidden && window.scrollY>0 && !document.querySelector('dialog[open]')
+    ? puesto.getBoundingClientRect() : null;
   pintarSatsDolar();
+  actualizarBalanza(R.anios,S.usuario,S.rol);
   pintarVistas();
   pintarCurvasVisibles();
+  if(antes?.height && !puesto.hidden && antes.bottom>0 && antes.top<innerHeight &&
+      (puesto.contains(document.activeElement) || (antes.top<innerHeight/2 && antes.bottom>innerHeight/2))) {
+    const salto=Math.round(puesto.getBoundingClientRect().top)-Math.round(antes.top);
+    if(salto)window.scrollBy({top:salto,behavior:'instant'});
+  }
 }
 function pintarCurvasVisibles() {
   // En la navegación por pestañas, preparar solo la curva que se va a
