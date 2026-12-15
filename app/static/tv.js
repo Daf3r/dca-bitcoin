@@ -4,7 +4,7 @@ import { chocan, corrimientoReloj, derivaTele, dibujosListos, entero, fechaCorta
 import { sismografo } from './arte.js';
 import { sinMovimiento } from './movimiento.js';
 import { pintarMontana } from './pintar.js';
-import { franjaDelTren } from './montana.js';
+import { franjaDelTren, reposarMontana } from './montana.js';
 import { dibujoDe, detalleDe, leyendaDeSala } from './historia.js';
 import { preferenciaCronista } from './anuario.js';
 import { paginasSala, laminaSala, escenaDeSala, lucesDeSala } from './sala.js';
@@ -462,7 +462,7 @@ function dormir(si) {
     noche.hidden = false;
     void noche.offsetWidth;
     noche.classList.add('vis');
-    fundidoNoche = setTimeout(() => { raiz.dataset.tvDuerme = '1'; }, sinMovimiento() ? 0 : 2600);
+    fundidoNoche = setTimeout(() => { raiz.dataset.tvDuerme = '1'; reposarMontana($('montana')); }, sinMovimiento() ? 0 : 2600);
   } else {
     // Despierta: la escena vuelve a dibujarse (con la montaña al día: lo que llegó de noche, sin fiesta) y la noche se funde.
     delete raiz.dataset.tvDuerme;

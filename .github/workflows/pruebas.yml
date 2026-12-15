@@ -238,6 +238,8 @@ jobs:
           node tests/quince_arranque.mjs
           node tests/dieciseis_apertura.mjs
           node tests/dieciseis_toque.mjs
+          node tests/dieciseis_cifra.mjs
+          node tests/dieciseis_reposo.mjs
           node tests/quince_plaza.mjs
           node tests/quince_cielo.mjs
           node tests/quince_faroles.mjs

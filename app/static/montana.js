@@ -3237,7 +3237,7 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
   const medidas = sola && hasta === estado.sats && !document.documentElement.hasAttribute('data-tv') && estado.medidasLlegada;
   estado.medidasLlegada = null;
   estado.sats = hasta;
-  if (sinMovimiento() || desde === hasta) { colocar(hasta, false); return; }
+  if (tvDormida() || sinMovimiento() || desde === hasta) { colocar(hasta, false); return; }
   // Al abrir se calculó la repisa final para la familia. Guardar los
   // mismos rótulos y sus medidas mientras camina el oso, sin cálculos
   // síncronos de texto en el último cuadro. El giro cambia de escena.
@@ -3275,8 +3275,9 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
   let parado = false, ultimoPaso = -1;
   const escena = estado;
   const paso = (t) => {
-    if (estado !== escena || !host.isConnected) return; // la escena se redibujó (resize)
-    const r = Math.min(1, (t - t0) / ms), [kv, quieto] = r < 1 ? virtual(r) : [1, false], k = r < 1 ? Math.min(kv, 0.9999) : 1, e = 1 - (1 - k) ** 3;
+    if (estado !== escena || !host.isConnected || escena.subida !== paso) return;
+    const duerme = tvDormida();
+    const r = duerme ? 1 : Math.min(1, (t - t0) / ms), [kv, quieto] = r < 1 ? virtual(r) : [1, false], k = r < 1 ? Math.min(kv, 0.9999) : 1, e = 1 - (1 - k) ** 3;
     if (quieto !== parado) { parado = quieto; yo.classList.toggle('para', quieto); } // (41) sigue «anda» (las pruebas esperan a que acabe); solo deja de bambolearse
     // El reloj continúa durante la parada. No hace falta reescribir la
     // nieve ni el sendero mientras el oso mira desde el mismo punto.
@@ -3297,11 +3298,26 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
     else {
       yo.classList.remove('anda', 'sola', 'para');
       poste?.removeAttribute('data-subiendo');
+      escena.subida = null;
+      if (duerme) { estela?.classList.remove('viva'); return; }
       if (festejo) llegar(festejo, p, hasta);
       else if (sola && hasta>desde) saludarGuia(host.querySelector('#m-osos.osos'));
     }
   };
+  escena.subida = paso;
   requestAnimationFrame(paso);
+}
+
+const tvDormida = () => document.documentElement.hasAttribute('data-tv-duerme');
+
+// El fundido puede terminar en plena subida. Con content-visibility:hidden
+// el navegador también puede diferir la aplicación de «animation:none».
+// Cerrar solo las animaciones del paisaje, en el mismo turno del apagado.
+// Al despertar se dibuja la montaña de nuevo, con los datos al día.
+export function reposarMontana(host) {
+  if (estado?.host === host) estado.subida?.(performance.now());
+  terminarSaludo(host.querySelector('#m-osos'));
+  for (const a of host.getAnimations({ subtree:true })) a.cancel();
 }
 
 // La bandera naranja viaja hasta su repisa en la nueva escala. La nueva
@@ -3534,11 +3550,12 @@ export function colocarReloj(host = document.querySelector('.montana')) {
   const punta = sx + ((h - 12) / 5) * alcance, ancho = 3.2;
   sombra.setAttribute('d', `M${sx.toFixed(1)} ${(gy - ancho).toFixed(1)}L${punta.toFixed(1)} ${gy.toFixed(1)}L${sx.toFixed(1)} ${(gy + ancho).toFixed(1)}Z`);
 }
-setInterval(() => { if (document.visibilityState === 'visible') colocarReloj(); }, 300_000);
+setInterval(() => { if (document.visibilityState === 'visible' && !tvDormida()) colocarReloj(); }, 300_000);
 // (Campamento 33) De 7:00 a 8:00, cada cinco minutos, los osos de la cumbre se estiran: la clase `estira` seis segundos (39b; antes 2.6; el CSS
 // los enseña uno tras otro, solo con «todos»). Un cambio a saltos, no una animación que corra siempre.
 let estirados = -1, gestoHecho = -1, ultimaRonda = -1;
 setInterval(() => {
+  if (tvDormida()) return;
   const C = globalThis.window?.libroCielo, h = C?.hora?.() ?? 0, slot = Math.floor(h * 12);
   // (Campamento 47) De 8:05 a 17:25, cada diez minutos, un gesto a saltos de seis segundos (cielo.js: gestoDeLosOsos): uno mira hacia
   // el pueblo, los otros se recuestan en el grande o el grande se estira. Solo un cambio al empezar y otro al acabar; el CSS lo enseña con «todos».

@@ -1,4 +1,4 @@
-import { resumen, hoyISO } from './lib.js';
+import { resumen, hoyISO } from './calculos-portada.js';
 import { rumboDelLibro } from './rumbo.js';
 import { sinMovimiento } from './movimiento.js';
 

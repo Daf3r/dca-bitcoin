@@ -1,7 +1,7 @@
 // 258 · Las banderas de la montaña y las primeras llegadas del libro son
 // permanentes. Entre ellas caben paradas cortas que dependen de las compras.
 // Solo se lee el libro ya ordenado. Nada de cotizaciones, red o almacenamiento.
-import { etapasHasta, hoyISO, semana, simularAportes } from './lib.js';
+import { etapasHasta, hoyISO, semana, simularAportes } from './calculos-portada.js';
 
 // El orden de los lugares también sirve de índice en Llegadas.
 export const lugares = [
