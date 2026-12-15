@@ -3844,7 +3844,7 @@ html[data-tv] .tv-sismo { display: block; padding: .42rem var(--tv-pad) .33rem; 
 .sm-datos b { color: var(--tv-oro); }
 .sm-svg { display: block; width: 100%; height: auto; margin-top: .15rem; }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-tv]:not([data-efectos="ninguno"]) .tv-sismo.arranca .sm-tira { animation: sm-arranca 1.2s var(--t-sale) both; }
+  html[data-tv]:not([data-efectos="ninguno"]) .tv-sismo.arranca .sm-tira { animation: sm-arranca 1.2s cubic-bezier(.22,.61,.36,1) both; }
 }
 @keyframes sm-arranca { from { opacity: 0; transform: translateY(12px); } }
 
