@@ -30,22 +30,31 @@ try {
       const datos=await p.evaluate(()=>{
         const {tv,red,S,chocan}=window.prueba,q=s=>document.querySelector(s);
         const cartel=q('#tv-red'),via=q('#tvred-via');
-        const recorrido=[];
-        for(const tiempo of [0,20,40,60,80,100]){
-          tv.latir(Date.now()+tiempo*1000);
-          tv.colocarTarjetas();
-          const caja=tiempo===80?q('#tv-ultimo'):cartel;
-          const {x,y,width:w,height:h}=caja.getBoundingClientRect();
-          const libre=!tv.obstaculosTV().duros.some(o=>chocan({x,y,w,h},o,0));
-          recorrido.push([tiempo,caja.dataset.sitio,libre,caja.scrollWidth<=caja.clientWidth+1]);
+        const recorrido=[],derivas=new Set();
+        // En la pantalla más justa, cada posición de la protección contra
+        // el quemado debe conservar los dos turnos sin cubrir los rótulos.
+        for(let paso=0;paso<(innerWidth===320?9:1);paso++){
+          const ahora=Date.now()+paso*600000;
+          for(const tiempo of [0,20,40,60,80,100]){
+            tv.latir(ahora+tiempo*1000);
+            tv.colocarTarjetas();
+            const estilo=document.documentElement.style;
+            const deriva=estilo.getPropertyValue('--tv-dx')+','+estilo.getPropertyValue('--tv-dy');
+            derivas.add(deriva);
+            const caja=tiempo===80?q('#tv-ultimo'):cartel;
+            const {x,y,width:w,height:h}=caja.getBoundingClientRect();
+            const libre=!tv.obstaculosTV().duros.some(o=>chocan({x,y,w,h},o,0));
+            recorrido.push([tiempo,caja.dataset.sitio,libre,caja.scrollWidth<=caja.clientWidth+1,deriva]);
+          }
         }
+        tv.latir(Date.now());
         const ahora=S.red.ahora;
         S.redRecibida=Date.now();
         S.red.hora=Array(19).fill(ahora);
         red.girarFechaTV();
         tv.colocarTarjetas();
         const tren=via.querySelector('use');
-        const datos={recorrido,cantidad:via.getAttribute('aria-label'),iconos:via.querySelectorAll('use').length,
+        const datos={recorrido,derivas:derivas.size,cantidad:via.getAttribute('aria-label'),iconos:via.querySelectorAll('use').length,
           locomotoras:via.querySelectorAll('use[href="#tv-locomotora"]').length,
           doble:!!q('#montana .tv-camino'),ancho:via.getBoundingClientRect().width,
           jefe:q('.tvb-reloj').getBoundingClientRect().width};
@@ -58,6 +67,7 @@ try {
         return datos;
       });
       const ver=width+' · '+JSON.stringify(datos);
+      if(width===320)assert.equal(datos.derivas,9,ver);
       assert.ok(datos.recorrido.every(([,sitio,libre,cabe])=>sitio==='1'&&libre&&cabe),ver);
       assert.ok(datos.ancho>0 && datos.jefe>0 && datos.estable && !datos.doble,ver);
       assert.equal(datos.iconos,15);
