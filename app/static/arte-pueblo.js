@@ -128,23 +128,37 @@ const ejeFogon = (w,d) => w * .74 + d * .62 * .4;
  * (el tejado asienta sobre la pared, la puerta y las ventanas dentro de su fachada, la chimenea sobre el tejado).
  * Escala: la puerta mide 6 unidades (un vecino oso, 6.7) y las ventanas van de 3 a 5.6, a la altura de una persona.
  */
-export function piezasCasa(x, y0, s, i, u, sol = 1, pintada = null) {
-  const [w, h, d, rh, base, corredor] = CASAS[i % CASAS.length], color = pintada ?? base; // (53C) `pintada`: el color de la casa que se pintó
+export function piezasCasa(x, y0, s, i, u, sol = 1, pintada = null, terraza = false) {
+  const modelo = i % CASAS.length;
+  const [w, h, d, rh, base, corredor] = CASAS[modelo], color = pintada ?? base; // (53C) `pintada`: el color de la casa que se pintó
   const k = u * s, ox = sol > 0 ? x : x + (w + d * 0.62) * k;
   const m = (px, py) => [ox + sol * px * k, y0 + py * k];
   const dx = d * 0.62, dy = -d * 0.24, ov = 1.4; // el fondo en perspectiva y el vuelo del alero
-  const cumbrera = [m(dx / 2 - ov * 0.5, dy / 2 - h - rh), m(w + dx / 2, dy / 2 - h - rh)];
+  // 353 · Dos casas de la terraza son de cuatro aguas. La cumbrera
+  // se acorta por los extremos sin mover el alero ni subir hacia el camino.
+  const cuatroAguas = terraza && (modelo === 3 || modelo === 5);
+  const cima = dy / 2 - h - rh;
+  const cumbrera = [m(dx / 2 - ov * .5 + (cuatroAguas ? 2.15 : 0), cima), m(w + dx / 2 - (cuatroAguas ? 4.4 : 0), cima)];
+  const esquina = w + ov * .4, borde = w + dx + ov * .6;
+  const cornisa = -h + (terraza ? .9 : 0), pieSombra = -h + (corredor ? h * .82 : 1.6);
+  const lado = [m(w, 0), m(w + dx, dy), m(w + dx, dy - h + (cuatroAguas ? .9 : 0))];
+  const techoS = [cumbrera[1], m(borde, dy - h + .9), m(borde, dy - h + 1.8)];
+  if (!cuatroAguas) {
+    lado.push(cumbrera[1]);
+    techoS.push(m(w + dx / 2, cima + 1.1));
+  }
+  lado.push(m(w, -h));
+  techoS.push(m(esquina, -h + 1.8), m(esquina, -h + .9));
   // La chimenea: en el faldón, cerca de la cumbrera y hacia el hastial; su pie entra en el tejado y asoma 2.2 por encima de la cumbrera.
   const cx = ejeFogon(w,d), cy = -h + 0.9 + 0.8 * (dy / 2 - rh - 0.9);
   return {
-    k, color: COLORES[color], corredor, fogon: conFogon(i),
+    k, color: COLORES[color], corredor, cuatroAguas, fogon: !terraza && conFogon(i),
     sombra: [m(-1.5, 0.4), m(w + dx + 1, dy + 0.4), m(w + dx - 3, dy + 1.8), m(-4, 1.6)],
     frente: [m(0, 0), m(w, 0), m(w, -h), m(0, -h)],
-    lado: [m(w, 0), m(w + dx, dy), m(w + dx, dy - h), m(w + dx / 2, dy / 2 - h - rh), m(w, -h)],
+    lado, techoS,
     techo: [m(-ov, -h + 0.9), m(w + ov * 0.4, -h + 0.9), cumbrera[1], cumbrera[0]],
-    techoS: [cumbrera[1], m(w + dx + ov * 0.6, dy - h + 0.9), m(w + dx + ov * 0.6, dy - h + 1.8), m(w + dx / 2, dy / 2 - h - rh + 1.1), m(w + ov * 0.4, -h + 1.8), m(w + ov * 0.4, -h + 0.9)],
     teja: [m(-ov, -h + 0.9), m(w + ov * 0.4, -h + 0.9)],
-    alero: [m(0, -h), m(w, -h), m(w, -h + (corredor ? h * 0.82 : 1.6)), m(0, -h + (corredor ? h * 0.82 : 1.6))],
+    alero: [m(0, cornisa), m(w, cornisa), m(w, pieSombra), m(0, pieSombra)],
     postes: corredor ? [0.04, 0.36, 0.68, 0.96].map((t) => [m(w * t, 0), m(w * t, -h + 0.9)]) : [],
     puerta: [m(w * 0.42, 0), m(w * 0.42 + 2.6, 0), m(w * 0.42 + 2.6, -6), m(w * 0.42, -6)],
     ventanas: [0.14, 0.76].map((t) => [m(w * t, -3), m(w * t + 2, -3), m(w * t + 2, -5.6), m(w * t, -5.6)]),
@@ -823,7 +837,7 @@ export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos 
   let colorObra = '';
   const mural = { sol: '', volcan: '', ave: '' };
   const casa = (x, y0, s, i, fila, q = null) => {
-    const c = piezasCasa(x, y0, s, i, u, sol, fila === 0 && obras ? colorCasa(i, obras) : null);
+    const c = piezasCasa(x, y0, s, i, u, sol, fila === 0 && obras ? colorCasa(i, obras) : null, fila === 1);
     add('sombra', poli(c.sombra));
     add(`frente-${c.color}`, poli(c.frente));
     add(`lado-${c.color}`, poli(c.lado));
@@ -840,9 +854,10 @@ export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos 
       if (obras.mural >= 2) mural.volcan = poli([en(0.4, 0.14), en(0.94, 0.14), en(0.76, 0.5), en(0.64, 0.5)]);
       if (obras.mural >= 3) mural.ave = ovalo(0.24, 0.36, 0.1, 0.055) + poli([en(0.17, 0.33), en(0.1, 0.18), en(0.14, 0.17), en(0.22, 0.3)]);
     }
+    const faldon = poli(c.techo);
     if (q && q === hogar) {
       add('hogar', poli(c.frente));
-      add('cubierta', poli(c.techo));
+      add('cubierta', faldon);
     }
     const [X, Y] = c.frente[0], k = c.k;
     const [ancho, alto, d] = CASAS[i % CASAS.length];
@@ -858,7 +873,10 @@ export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos 
     const entre = (a, b, t) => P(interpolar(a,b,t));
     const canales = Math.round((ancho + 2) / (fila ? 2.25 : 1.82));
     const paso = (der[0] - izq[0]) / canales;
-    add('techo-l', poli(c.techo));
+    add('techo-l', faldon);
+    // La sombra de las cornisas tiñe también la teja de barro oscuro.
+    const tostada = fila && (c.cuatroAguas || i === 0);
+    if (tostada) add('alero', faldon);
     add('techo-s', poli(c.techoS));
     add('teja', `M${P(izq)}L${P(der)}M${P(baja)}L${P(alta)}`);
     add(moldura, tabla(-1.15, alto-1.42, ancho+1.51, .23));
@@ -866,41 +884,73 @@ export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos 
       const t = j / canales, pie = entre(izq, der, t);
       if (j) add('teja', `M${pie}L${entre(baja, alta, t)}`);
       add('techo-s', `M${pie}q${f1(paso/2)} ${f1(k*.94)} ${f1(paso)} 0Z`);
-      if (!fila && (i+j)%2) {
-        // El brillo ocupa una fracción del canal. Medirlo sobre todo
-        // el faldón lo sacaba de la casa y cruzaba el respiradero.
+      // Los brillos de la terraza son más espaciados. Cada uno
+      // permanece dentro de su canal, lejos del respiradero.
+      if (fila ? !tostada && (i+j)%3===0 : (i+j)%2) {
         const punta = (j+.23)/canales;
         const inicio = interpolar(baja,alta,punta);
-        const fin = entre(inicio,interpolar(izq,der,punta),.33+.13*(j%3));
-        add('calado', `M${P(inicio)}l${f1(paso*.23)} 0L${fin}Z`);
+        const fin = entre(inicio,interpolar(izq,der,punta),fila ? .56 : .33+.13*(j%3));
+        add(moldura, `M${P(inicio)}l${f1(paso*(fila ? .27 : .23))} 0L${fin}Z`);
       }
     }
     fiestaEnAleros(foco,(a,b)=>punto(a,alto-.12-b),k,ancho,fila?1:2,fila?.49:.7);
 
     // Zócalo que dobla la esquina y respiradero en el hastial.
     const dx = d * .62, dy = d * .24;
-    const centro = punto(...respiradero(ancho,alto,d));
     add('alero', poli(c.alero) + tabla(0,0,ancho,1.16));
     add('alero', poli([punto(ancho,0),punto(ancho+dx,dy),punto(ancho+dx,dy+1.16),punto(ancho,1.16)]));
-    add('techo-s', elipse(...centro, .78*k, 1.04*k));
-    add(moldura, elipse(...centro, .39*k, .61*k));
-    if (!fila && q !== escuela) {
+    if (!c.cuatroAguas) {
+      const centro = punto(...respiradero(ancho,alto,d));
+      add('techo-s', elipse(...centro, .78*k, 1.04*k));
+      add(moldura, elipse(...centro, .39*k, .61*k));
+    }
+    if (fila && i === 1) {
+      // La maceta descansa en el peldaño del muro ocre.
+      const x = ancho + dx * .48, y = dy * .48;
+      const maceta = (a,b) => pt(x+a,y+b);
+      add('techo-l', `M${maceta(-1.48,1.87)}L${maceta(1.48,1.87)}L${maceta(.94,.03)}L${maceta(-.94,.03)}Z`);
+      add('teja', `M${maceta(-1.16,1.85)}Q${maceta(-2.98,4.14)} ${maceta(-.61,3.38)}Q${maceta(-.03,5.92)} ${maceta(.87,3.42)}Q${maceta(3.02,4.26)} ${maceta(1.15,1.85)}Z`);
+      add('moldura', tabla(x-1.52,y+1.54,3.04,.36));
+      for (const [a,b] of [[-.97,2.83],[.09,3.8],[1,2.76]])
+        add('moldura', elipse(...punto(x+a,y+b),.34*k,.34*k));
+    }
+    if (c.cuatroAguas) {
+      // El postigo sigue la profundidad de la pared, bajo la limatesa.
+      const v = (a,b) => punto(ancho+a*dx,b+a*dy);
+      add('teja', poli([v(.22,2.57),v(.76,2.57),v(.76,5.17),v(.22,5.17)]));
+      add('moldura', poli([v(.16,2.1),v(.82,2.1),v(.82,2.55),v(.16,2.55)]) + poli([v(.46,2.55),v(.51,2.55),v(.51,5.17),v(.46,5.17)]));
+      add('teja', `M${P(alta)}L${P(der)}M${P(alta)}L${P(c.techoS[1])}`);
+    } else if (!fila && q !== escuela) {
       const ventana = (a, b) => punto(ancho+a*dx, b+a*dy);
       add('persiana', poli([ventana(.33,2.22),ventana(.68,2.22),ventana(.68,5.12),ventana(.33,5.12)]));
       add('calado', poli([ventana(.26,1.93),ventana(.75,1.93),ventana(.75,2.32),ventana(.26,2.32)]));
     }
 
     // Carpintería de la galería, en los mismos trazos de cada fila.
+    let anterior;
     for (const [a,b] of c.postes) {
       const xPoste = Math.abs(a[0]-X)/k;
-      if (fila) add('puerta', tabla(xPoste-.22,0,.44,alto-1.46));
-      else add('poste', `M${P(a)}L${P(b)}`);
+      if (fila) {
+        // Las tres arcadas de cal descansan en los mismos pilares.
+        add('moldura', tabla(xPoste-.27,1.4,.54,alto-2.65));
+        if (anterior != null) {
+          const l = anterior+.26, r = xPoste-.26;
+          add('moldura', `M${pt(l,alto-1.34)}L${pt(l,4.48)}C${pt(l,7.32)} ${pt(r,7.32)} ${pt(r,4.48)}L${pt(r,alto-1.34)}Z`);
+        }
+        anterior = xPoste;
+      } else add('poste', `M${P(a)}L${P(b)}`);
       add('techo-s', tabla(xPoste-.43,0,.86,1.47));
       add(moldura, tabla(xPoste-.53,1.29,1.06,.37));
     }
     const puerta = ancho * .42 + 1.3;
-    add('techo-s', arco(puerta,1.81,6.46));
-    add('puerta', arco(puerta,1.33,6));
+    if (fila && !c.corredor) {
+      add('techo-s', tabla(puerta-1.73,0,3.46,6.13));
+      add('puerta', tabla(puerta-1.33,0,2.66,5.86));
+      add('moldura', tabla(puerta-1.91,6.04,3.82,.48));
+    } else {
+      add('techo-s', arco(puerta,1.81,6.46));
+      add('puerta', arco(puerta,1.33,6));
+    }
     add(moldura, tabla(puerta-.12,.12,.24,4.58) + tabla(puerta-1.29,4.48,2.58,.24));
     if (!fila) {
       add('calado', elipse(...punto(puerta+.64,2.48),.26*k,.26*k));
@@ -911,6 +961,9 @@ export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos 
       add('techo-s', tabla(a-.22,2.77,2.44,3.08));
       add(moldura, tabla(a-.4,2.54,2.8,.45) + tabla(a+.91,3,.18,2.6));
       if (fila) {
+        if (!c.corredor) {
+          add('teja', tabla(a-.85,2.9,.63,2.85) + tabla(a+2.22,2.9,.63,2.85));
+        }
         add(j === i%2 ? 'ventana' : 'puerta', poli(v));
         continue;
       }
@@ -1091,7 +1144,7 @@ export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos 
     + Object.entries(mural).map(([k, d]) => (d ? `<path class="v-mural v-mural-${k}" d="${d}"/>` : '')).join('');
   // La fila de atrás, entera y en su orden (loma, sombra, paredes, tejados, puertas y ventanas), antes que la iglesia.
   const filaAtras = p('v-terraza', 'terraza', '', B) + p('v-sombra v-sombra-atras', 'sombra', '', B) + COLORES.map((c) => p(`v-frente v-c-${c}`, `frente-${c}`, '', B)).join('') + COLORES.map((c) => p(`v-pared-l v-c-${c}`, `lado-${c}`, '', B)).join('')
-    + p('v-alero', 'alero', '', B) + p('v-techo-l', 'techo-l', '', B) + p('v-techo-s', 'techo-s', '', B) + p('v-teja v-teja-atras', 'teja', sw(.21), B) + p('v-puerta', 'puerta', '', B) + p('v-ventana v-ventana-atras', 'ventana', '', B) + p('v-calado v-calado-atras', 'moldura', '', B);
+    + p('v-techo-l', 'techo-l', '', B) + p('v-alero', 'alero', '', B) + p('v-techo-s', 'techo-s', '', B) + p('v-teja v-teja-atras', 'teja', sw(.21), B) + p('v-puerta', 'puerta', '', B) + p('v-ventana v-ventana-atras', 'ventana', '', B) + p('v-calado v-calado-atras', 'moldura', '', B);
   // (Campamento 53B) La bruma baja del pueblo: un jirón quieto DETRÁS de la fila de atrás (se pinta antes que ella), a la altura de
   // sus tejados: flota sobre la loma, no toca la terraza, la calle ni la plaza, y se deshace antes de los extremos del pueblo. Solo en
   // escritorio, donde el pueblo queda a la izquierda de la salida del sendero (en el teléfono y la tablet detrás de las casas están el

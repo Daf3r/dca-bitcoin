@@ -1,6 +1,6 @@
 # Decimoquinta expedición · Una plaza con sitio para todos
 
-25 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
+26 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
 
 ## 1. Sitio para caminar
 
@@ -46,6 +46,7 @@
 | 350 | Devolver a los osos su nitidez al terminar cada lance. Conservar la pesca y un único lienzo. |
 | 351 | Leer el informe y la custodia sin perder las partes pequeñas. Encuadrar el mapa, el Observatorio y el Anuario completos en el portafolio. |
 | 352 | Separar las puertas de la terraza de los tejados y las chimeneas durante todo el año. |
+| 353 | Distinguir las casas de la terraza por sus tejados, sus corredores y sus postigos, sin incorporar más letreros. |
 
 **346 · La torre del río.** Se adelantó a petición del usuario. Las mismas piedras se reconocen en la galería, el taller y la sala. El agua, la cascada y el pescador mantienen su ritmo al elegir otra compra. En los accesos de los extremos aparecen las piedras correspondientes. Las vetas doradas identifican compras extra. La estrella de la galería señala la selección y la del taller indica dónde se alcanzó cada porcentaje. El taller permite tocar también una piedra anterior. Sin importes ni nombres en el dibujo.
 
@@ -107,6 +108,10 @@
   - Si el sendero desciende sobre una casa, esa casa conserva el centro de su solar y ajusta la escala. Los espacios para el maquilishuat y la ropa siguen libres. La sombra y la bruma se apoyan en la altura de la terraza. No se añaden capas, temporizadores ni trabajo por fotograma.
   - `node tests/quince_fachadas.mjs` comprueba 336 entradas con las dos orientaciones de luz, diciembre y el resto del año. En una franja de solo 24 unidades se mantienen seis casas en la calle y cinco arriba. `node tests/quince_plaza.mjs` mide en el navegador la separación respecto al farol y la chimenea, el origen de la sombra y las placas sobre las tejas.
   - A 390 × 844 el tablón desaparecía al subir la terraza. En escritorio llegaba a cortar la primera recta del sendero. Ahora la posición se calcula desde el inicio de la curva y deja 16 px libres. En un escritorio muy bajo el tablón y la fauna pueden compartir la orilla con zonas de toque de al menos 68 × 49 y 60 × 48 px. Se comprueban las distancias sobre el trazo de la app y la separación de los botones de las estampas, la fauna y el lago.
+- **353.** Las viviendas de la terraza repetían la misma silueta. Ahora se alternan los tejados de cuatro aguas con los de dos, los corredores de arcos de cal y las casas con postigos de madera. La casa ocre tiene una maceta junto al muro. El barro más oscuro, las plantas y los arcos comparten los trazos de la fila. La altura de las cumbreras, las puertas y los apoyos de las guirnaldas se mantienen.
+  - `node tests/quince_fachadas.mjs` compara los siete modelos al invertir la luz. Verifica las dos uniones del tejado, el hueco de las puertas y los reflejos sobre la teja. Se midieron 476 en la terraza y 752 en la calle.
+  - En un barrido adicional de 3.412 distribuciones se conservaron las 13.180 casas del frente y las 22.324 de la terraza, 3.372 árboles y 8.908 tendederos. Se comprobó la separación de los tejados y las chimeneas con respecto a las puertas y al camino.
+  - Para esas mismas distribuciones se alternó la construcción del SVG con `ae5f972`. Se mantuvieron el número y las clases de los elementos en cada caso. El dibujo incorporó de media 2.317 caracteres de coordenadas. La mediana de construcción en Node local pasó de 2,55 a 2,63 ms. Es el coste de montar el dibujo. El cambio no añade trabajo por fotograma.
 
 ## 347 · Del saldo a la plaza
 
