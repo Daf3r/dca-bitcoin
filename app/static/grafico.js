@@ -198,7 +198,8 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
       `<tspan x="${f1(tx)}" dy="17">${l2}</tspan></text></g>`;
   }
   const u = pts.at(-1);
-  if (!pasado) s += `<circle class="g-pulso" cx="${f1(x(u.fecha))}" cy="${f1(y(u.p))}" r="5"/><circle class="g-hoy" cx="${f1(x(u.fecha))}" cy="${f1(y(u.p))}" r="5"/>`;
+  if (!pasado && u.vivo) s += `<circle class="g-pulso" cx="${f1(x(u.fecha))}" cy="${f1(y(u.p))}" r="5"/>`;
+  if (!pasado) s += `<circle class="g-hoy" cx="${f1(x(u.fecha))}" cy="${f1(y(u.p))}" r="5"/>`;
   s += `<g class="g-cursor" visibility="hidden"><line y1="${m.t}" y2="${H - m.b}"/><circle class="gc-p" r="6"/><circle class="gc-c" r="5" visibility="hidden"/></g></svg>`;
   // La curva ampliada puede tener una escala distinta a la que queda
   // debajo. Sus degradados y recortes pertenecen a este SVG.
@@ -224,16 +225,17 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   const operaciones = enRango.length ? ` ${entero(enRango.length)} ${cantidad} aquí${porMes ? ', un punto por mes' : ''}.` : '';
   // Una sola frase en el árbol de accesibilidad. Solo el texto de la vista
   // ampliada necesita estilo y cifras pegadas a su unidad.
-  const frase = `BTC ${usd0(u.p)} hoy, ${pct(cambio)} ${periodo}.${operaciones}${tramos.length > 1 ? ' Hay días sin cierre.' : ''}`;
+  const cuando = u.vivo ? 'hoy' : `al cierre del ${fechaLarga(u.fecha)}`;
+  const frase = `BTC ${usd0(u.p)} ${cuando}, ${pct(cambio)} ${periodo}.${operaciones}${tramos.length > 1 ? ' Hay días sin cierre.' : ''}`;
   const plazo = { 30: '30 días', 182: '6 meses', 365: '1 año' }[rango] ?? `Desde ${mes(pts[0].fecha)}`;
   const defecto = lectura.id === 'g-lectura' ? `<span class="sr">${frase}</span>
     <span class="g-resumen" aria-hidden="true">
-      <span>BTC hoy<b>${usd0(u.p)}</b></span>
+      <span>${u.vivo ? 'BTC hoy' : `BTC · ${fechaCorta(u.fecha)}`}<b>${usd0(u.p)}</b></span>
       <span>${rango ? 'BTC · ' : ''}${plazo}<b data-tono="${cambio >= 0 ? 'sube' : 'baja'}">${pct(cambio)}</b></span>
       <span>${enRango.length === 1 ? 'Compra' : 'Compras'}<b>${entero(enRango.length)}</b></span>
     </span>` : pegarHtml(`<strong>BTC ${usd0(u.p)}</strong><b data-tono="${cambio >= 0 ? 'sube' : 'baja'}">${pct(cambio)}</b>` +
     `<small>${fechas}${enRango.length ? ' · ' + entero(enRango.length) + (enRango.length === 1 ? ' compra' : ' compras') : ''}${porMes ? ' · un punto por mes' : ''}</small>`);
-  const est = { precioHoy: serie.at(-1).p, host, lectura, pts, x, y, W, H, visible, enRango: dibujadas, defecto, sel: null, rango, puntos, tarjeta, sr, editar, fijada: null, libro };
+  const est = { referencia: serie.at(-1), host, lectura, pts, x, y, W, H, visible, enRango: dibujadas, defecto, sel: null, rango, puntos, tarjeta, sr, editar, fijada: null, libro };
   EST.set(host, est);
   lectura.innerHTML = defecto;
   // Si había una compra fijada y sigue ahí tras repintar (el precio se refresca cada 30 s), se conserva su tarjeta.
@@ -268,7 +270,7 @@ function tarjetaLectura(g, p, compra, desde) {
   t.setAttribute('aria-hidden', 'true');
   tx(t, '.gt-fecha', p.vivo ? 'Ahora' : fechaLarga(p.fecha));
   tx(t, '.gt-precio', `BTC ${usd0(p.p)}`);
-  tx(t, '.gt-sub', p.vivo ? '' : `Desde entonces ${pct(desde)}`);
+  tx(t, '.gt-sub', p.vivo ? '' : `${g.referencia.vivo ? 'Desde entonces' : 'Al último cierre'} ${pct(desde)}`);
   tx(t, '.gt-nota', compra ? textoCompra(g, compra) : '');
   posicionar(t, g.x(p.fecha));
   t.hidden = false;
@@ -293,10 +295,9 @@ function fijar(g, punto, anunciar = true) {
   // Un punto de mes dice cuántas compras junta y a qué precio salieron en promedio (no se edita: son varias).
   tx(t, '.gt-fecha', c.grupo ? `${c.nombre.replace(/^./, (l) => l.toUpperCase())} · ${c.n} ${c.n === 1 ? 'compra' : 'compras'}` : `${venta ? 'Venta o gasto' : c.extra ? 'Compra extra' : 'Compra'} · ${fechaLarga(c.fecha)}`);
   tx(t, '.gt-precio', `${venta ? '−' : '+'}${entero(c.sats)} sats`);
-  const hoy = g.precioHoy;
-  const valorHoy = (c.sats / 1e8) * hoy;
+  const valor = (c.sats / 1e8) * g.referencia.p;
   tx(t, '.gt-sub', c.grupo ? `${usd(c.monto)} a ${usd0(c.precio)} de promedio` : `${usd(c.monto)} a ${usd0(c.precio)}`);
-  tx(t, '.gt-nota', [venta ? '' : `Hoy ${usdSigno(valorHoy - c.monto)} (${pct((valorHoy / c.monto - 1) * 100)})`, c.nota ? `«${c.nota}»` : ''].filter(Boolean).join(' · '));
+  tx(t, '.gt-nota', [venta || c.fecha > g.referencia.fecha ? '' : `${g.referencia.vivo ? 'Hoy' : 'Al último cierre'} ${usdSigno(valor - c.monto)} (${pct((valor / c.monto - 1) * 100)})`, c.nota ? `«${c.nota}»` : ''].filter(Boolean).join(' · '));
   const editar = t.querySelector('.gt-editar');
   if (editar) { editar.hidden = !g.editar || Boolean(c.grupo); editar.dataset.id = String(c.id ?? ''); }
   posicionar(t, punto.x);
@@ -332,11 +333,13 @@ function marcar(host, i, teclado = false) {
   const compra = g.enRango.filter((c) => c.fecha > ini && c.fecha < fin || c.fecha === p.fecha).at(-1);
   cc.setAttribute('visibility', compra ? 'visible' : 'hidden');
   if (compra) { cc.setAttribute('cx', f1(px)); cc.setAttribute('cy', f1(g.y(compra.precio))); }
-  const desde = (g.precioHoy / p.p - 1) * 100;
+  const desde = (g.referencia.p / p.p - 1) * 100;
   // El dato va en la tarjeta y se anuncia a los lectores de pantalla; el texto de arriba NO cambia (si cambiara de alto, el gráfico
   // y la leyenda se correrían bajo el dedo y el toque caería en otro sitio). Sin tarjeta, se escribe ahí como antes.
-  const texto = `${p.vivo ? 'Ahora' : fechaLarga(p.fecha)} · BTC ${usd0(p.p)}${p.vivo ? '' : ` · desde entonces ${pct(desde)}`}` +
-    (compra ? `. ${textoCompra(g, compra)}${compra.grupo ? '' : ` el ${fechaCorta(compra.fecha)}`} (hoy ${usdSigno((compra.sats / 1e8) * g.precioHoy - compra.monto)})` : '');
+  const ref = g.referencia.vivo ? 'hoy' : 'al último cierre';
+  const cambio = compra && compra.fecha <= g.referencia.fecha ? ` (${ref} ${usdSigno((compra.sats / 1e8) * g.referencia.p - compra.monto)})` : '';
+  const texto = `${p.vivo ? 'Ahora' : fechaLarga(p.fecha)} · BTC ${usd0(p.p)}${p.vivo ? '' : ` · ${g.referencia.vivo ? 'desde entonces' : ref} ${pct(desde)}`}` +
+    (compra ? `. ${textoCompra(g, compra)}${compra.grupo ? '' : ` el ${fechaCorta(compra.fecha)}`}${cambio}` : '');
   if (!g.tarjeta) g.lectura.textContent = texto;
   tarjetaLectura(g, p, compra, desde);
   if (teclado && g.sr) g.sr.textContent = texto;

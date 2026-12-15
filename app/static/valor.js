@@ -44,7 +44,10 @@ export function dibujarValor(host, lectura, { serie, libro = false }) {
 
   const gan = u.valor - u.inv, p = u.inv ? (gan / u.inv) * 100 : null;
   // A quien solo mira se le habla del libro (campamento 20): «se ha puesto» y «el saldo».
-  const defecto = (libro ? `Hoy se ha puesto <b>${usd0(u.inv)}</b> y el saldo vale <b>${usd0(u.valor)}</b>` : `Hoy pusiste <b>${usd0(u.inv)}</b> y tu saldo vale <b>${usd0(u.valor)}</b>`) +
+  const descripcion = u.vivo
+    ? `Hoy ${libro ? 'se ha puesto' : 'pusiste'} <b>${usd0(u.inv)}</b> y ${libro ? 'el' : 'tu'} saldo vale <b>${usd0(u.valor)}</b>`
+    : `Al cierre del ${fechaLarga(u.fecha)}, ${libro ? 'el' : 'tu'} saldo valía <b>${usd0(u.valor)}</b> con <b>${usd0(u.inv)}</b> de inversión neta`;
+  const defecto = descripcion +
     (p == null ? '.' : ` (<b data-tono="${gan >= 0 ? 'sube' : 'baja'}">${pct(p)}</b>).`);
   V = { host, lectura, pts, x, y, W, defecto, sel: null, libro };
   lectura.innerHTML = defecto;

@@ -64,6 +64,8 @@ export function fijarR(nuevo) {
 
 export { api, normalizar } from './api.js';
 
+/** Los cierres del gráfico no se sustituyen con una cotización de reserva. */
+export const precioVigente = () => S.viejo || S.errorPrecio ? null : S.precio;
 // Hasta saber el rol, la interfaz se muestra como solo lectura.
 export const esAdmin = () => S.rol === 'admin';
 /**

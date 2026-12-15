@@ -3,6 +3,7 @@
 import { estratosMes, entero, fechaCorta, fechasDeMes, hoyISO } from './lib.js';
 import { arbol, cielo, piedras, telar, semanaEnTelar, corte, campanas } from './arte-taller.js';
 import { emblemaHistoria } from './arte-historia.js';
+import { destelloRio } from './arte-piedras.js';
 import { R } from './estado.js';
 import { proyectar } from './proyeccion.js';
 import { tocarPasos } from './sonido.js';
@@ -89,7 +90,7 @@ export function explorar(vista, obra, elegido, ancla, volver) {
     svg.classList.add('dv-tactil');
     svg.addEventListener('click', e=>{
       const matriz = svg.getScreenCTM();
-      if (matriz) f(new DOMPoint(e.clientX,e.clientY).matrixTransform(matriz.inverse()));
+      if (matriz) f(new DOMPoint(e.clientX,e.clientY).matrixTransform(matriz.inverse()),e.target);
     });
   };
   let destino = elegido, pausa = ()=>{}, salio = false;
@@ -286,7 +287,7 @@ function apilar(ui) {
   const avances = lista.map(p=>acumulado+=p.sats);
   const marcas = [25,50,75,100];
   const cruces = marcas.map(m=>avances.findIndex(s=>100*s>=acumulado*m));
-  ui.titulo('La torre del río','Elige un porcentaje para encontrar la piedra que lo alcanzó. Se suman las compras, sin restar las salidas.');
+  ui.titulo('La torre del río','Elige una piedra o un porcentaje. El total suma las compras sin descontar salidas.');
   const marcar = ui.opciones('Porción de los sats comprados',marcas.map(m=>m+'%'),k=>{ parar(); ir(cruces[k],k); });
   ui.el('elecciones').hidden = lista.length===1;
   if (lista.length===1) ui.el('guia').textContent='La primera piedra marca el comienzo de la torre.';
@@ -295,12 +296,35 @@ function apilar(ui) {
   const poner = ui.boton('poner','Añadir piedra',()=>{ parar(); ir(i+1); });
   const quitar = ui.boton('quitar','Quitar piedra',()=>{ parar(); ir(i-1); });
   poner.hidden = quitar.hidden = lista.length===1;
-  ui.toque(()=>{ parar(); ir((i+1)%lista.length); });
+  const {sitios}=ui.obra;
+  ui.pintar(piedras(lista,sitios));
+  const piezas=Array.from(ui.svg.querySelectorAll('.rio-canto'));
+  const reflejos=ui.svg.querySelectorAll('.rio-espejo');
+  const cima=ui.svg.querySelector('.rio-marca');
+  let anterior;
+  ui.toque((_,objetivo)=>{
+    parar();
+    const indice=piezas.indexOf(objetivo.closest('.rio-canto'));
+    ir(indice<0?(i+1)%lista.length:indice);
+  });
   function ir(j,k=cruces.lastIndexOf(j)) {
     i = tope(j,lista.length);
     const p = lista[i];
     marcar(k);
-    ui.pintar(piedras(lista,i+1,k>=0));
+    // Sólo cambia el tramo añadido o retirado. El río conserva su fase.
+    const desde=anterior==null?0:Math.min(i,anterior)+1;
+    const hasta=anterior==null?lista.length-1:Math.max(i,anterior);
+    for(let t=desde;t<=hasta;t++) {
+      for(const parte of [piezas[t],reflejos[t]]) {
+        if (!parte) continue;
+        if (t<=i) parte.removeAttribute('display');
+        else parte.setAttribute('display','none');
+      }
+    }
+    if (anterior!=null) piezas[anterior].firstElementChild.classList.remove('dv-cae');
+    if (anterior==null || i>anterior) piezas[i].firstElementChild.classList.add('dv-cae');
+    anterior=i;
+    cima.innerHTML=k>=0?destelloRio(sitios[i]):'';
     actualizar(i,`${i+1} / ${lista.length} · ${cuando(p)}`);
     ui.anunciar(`${Math.floor(100*avances[i]/acumulado)}% del total comprado`,sats(avances[i]),`Esta piedra · ${cuenta(p.n)} · ${signo(p.sats)}`);
     poner.disabled = i===lista.length-1;

@@ -1,12 +1,12 @@
 // La cubierta y el cambio de unidad deben funcionar desde la primera cifra.
 import './privacidad.js';
-import { textoMeta, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, haceCuanto, hoyISO, hora, pct, serieValor, usd, usd0, usdSigno, usdSignoCorto, variacionAyer } from './lib.js';
+import { textoMeta, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, fechaLarga, haceCuanto, hoyISO, hora, pct, serieValor, usd, usd0, usdSigno, usdSignoCorto, importeVisible, variacionDelDia } from './lib.js';
 import { avisar } from './avisar.js';
 import { ico } from './iconos.js';
 import { dual, miniLinea } from './cifras.js';
 import { pintarToca } from './cadencia.js';
 import { pintarOdometro } from './odometro.js';
-import { $, R, S, esAdmin, adelantarResumen, quienAnota, vozLibro, rutaCercana } from './estado.js';
+import { $, R, S, esAdmin, precioVigente, adelantarResumen, quienAnota, vozLibro, rutaCercana } from './estado.js';
 import { primerasLecturas } from './apertura.js';
 
 /**
@@ -77,15 +77,26 @@ export function pintarPrecio() {
       estado === 'error' ? 'El mensajero no ha llegado' : 'consultando…';
     if (meta.textContent !== texto) meta.textContent = texto;
   }
-  // Cuánto subió o bajó desde el cierre de ayer (con menos de 3 días de histórico, no se muestra).
-  const v = S.precio && estado !== 'error' ? variacionAyer(S.historico, S.precio) : null;
+  // El reloj de la cabecera avanza aunque no haya cambiado el precio.
+  // El indicador de dólares debe seguir también las pérdidas de conexión.
+  if (cambio && unidadPintada === 'usd') etiquetaUnidad();
+  const v = estado === 'vivo' ? variacionDelDia(S.historico, S.precio) : null;
   const el24 = $('precio-24');
-  el24.hidden = !v;
-  if (v) {
-    const plano = Math.abs(v.pct) < 0.05; // casi igual: sin flecha ni color
-    el24.innerHTML = `${plano ? '•' : `${ico(v.pct > 0 ? 'sube' : 'baja')}<span class="sr">${v.pct > 0 ? 'sube' : 'baja'}</span>`} ${pct(v.pct)} vs ayer`;
-    el24.dataset.tono = plano ? '' : v.pct > 0 ? 'sube' : 'baja';
+  if (!v) {
+    if (!el24.hidden) {
+      el24.hidden = true;
+      el24.replaceChildren();
+      delete el24.dataset.tono;
+    }
+    return;
   }
+  const tono = Math.abs(v.pct) < 0.05 ? '' : v.pct > 0 ? 'sube' : 'baja';
+  const texto = ` ${pct(v.pct)} vs ayer`;
+  if (!el24.hidden && el24.dataset.tono === tono && el24.lastChild?.textContent === texto) return;
+  el24.hidden = false;
+  el24.dataset.tono = tono;
+  el24.innerHTML = tono ? `${ico(tono)}<span class="sr">${tono}</span>` : '•';
+  el24.append(texto);
 }
 
 /**
@@ -117,7 +128,7 @@ let unidad = leerUnidad();
 const unidadVista = () => (unidad === 'usd' && R.valor == null ? 'sats' : unidad);
 const fmtUnidad = { sats: entero, btc, usd };
 const valorSaldo = (u) => (u === 'usd' ? R.valor : R.sats);
-const NOMBRE_SIGUIENTE = { sats: 'BTC', btc: 'dólares', usd: 'sats' };
+const siguienteUnidad = (u) => u === 'sats' ? 'btc' : u === 'btc' && R.valor != null ? 'usd' : 'sats';
 const ETIQUETA_UNIDAD = { sats: 'sats', btc: 'BTC', usd: 'USD' };
 let mostrado = null; // lo que muestra la cifra grande, en la unidad `unidadPintada`
 let unidadPintada = null;
@@ -125,9 +136,12 @@ let valorMostrado = null; // el valor en dólares de la línea de abajo
 function etiquetaUnidad() {
   const u = unidadVista();
   if ($('s-unidad').textContent !== ETIQUETA_UNIDAD[u]) $('s-unidad').textContent = ETIQUETA_UNIDAD[u];
-  $('s-unidad').dataset.vivo = u === 'usd' ? '1' : ''; // el punto «en vivo»: el valor sigue al precio
+  const sig = siguienteUnidad(u);
+  const vivo = u === 'usd' && S.precio && !S.viejo && !S.errorPrecio;
+  $('s-unidad').dataset.vivo = vivo ? '1' : '';
   $('s-saldo-v').style.setProperty('--u-em', String(ANCHO_UNIDAD[u]));
-  const ayuda = `${vozLibro() ? 'Saldo del libro' : 'Tu saldo'}${u === 'usd' ? ' en dólares, al precio en vivo' : ''}. Toca para verlo en ${NOMBRE_SIGUIENTE[u]}.`;
+  const precio = u !== 'usd' ? '' : vivo ? ' en dólares, al precio en vivo' : ' en dólares, con el último precio disponible';
+  const ayuda = `${vozLibro() ? 'Saldo del libro' : 'Tu saldo'}${precio}. Toca para verlo en ${sig === 'usd' ? 'dólares' : ETIQUETA_UNIDAD[sig]}.`;
   if ($('s-saldo-ayuda').textContent !== ayuda) $('s-saldo-ayuda').textContent = ayuda;
 }
 // Huevo de pascua (idea 28): siete toques seguidos en el saldo y el libro dice cuántas pupusas son (a $0.75, solo es una cuenta curiosa).
@@ -143,9 +157,7 @@ function contarToque() {
 }
 function alternarUnidad() {
   contarToque();
-  let sig = UNIDADES[(UNIDADES.indexOf(unidad) + 1) % UNIDADES.length];
-  if (sig === 'usd' && R.valor == null) sig = 'sats'; // sin precio no hay dólares
-  unidad = sig;
+  unidad = siguienteUnidad(unidadVista());
   try { localStorage.setItem(CLAVE_UNIDAD, unidad); } catch { /* sin almacenamiento: vale para esta visita */ }
   if ((S.cargado || R.n) && !(S.errorCarga && !R.n)) {
     const u = unidadVista();
@@ -212,7 +224,11 @@ export function pintarLinea() {
   if (!R.n) { linea.textContent = libro ? 'La montaña espera: el libro aún no tiene compras.' : 'Tu montaña te espera. Anota tu primera compra para empezar a subir.'; return; }
   // Saldo en cero tras vender todo (idea 50): estás en el campamento base y el bosque sigue en pie.
   if (R.sats === 0 && R.nCompras) { linea.textContent = libro ? 'El libro volvió al campamento base. Sus pinos siguen aquí.' : 'Volviste al campamento base. Tus pinos siguen aquí.'; return; }
-  if (R.valor == null) { linea.textContent = `${btc(R.sats)} BTC · ${libro ? 'se invirtieron' : 'invertiste'} ${usd(R.inv)}`; return; }
+  if (R.valor == null) {
+    const otra = unidadVista() === 'btc' ? `${entero(R.sats)} sats` : `${btc(R.sats)} BTC`;
+    linea.textContent = `${otra} · ${R.nVentas ? 'inversión neta' : libro ? 'se invirtieron' : 'invertiste'} ${usd(R.inv)}`;
+    return;
+  }
   // (Campamento 20) El renglón va en piezas que no se parten por dentro: «valen $X», «· píldora» y «· ya realizaste $Y». El CSS
   // (`.saldo-d:has(> .sd-v)`) las acomoda en una fila que se envuelve y esconde el «·» de la pieza que empieza un renglón: nada queda
   // colgando y el monto nunca se separa de su texto. El `textContent` de `#s-valor` es el mismo de siempre.
@@ -239,11 +255,12 @@ export function pintarLinea() {
   linea.replaceChildren(v);
   valorMostrado = R.valor;
   const gan = document.createElement('span');
-  gan.dataset.tono = R.gan >= 0 ? 'sube' : 'baja';
-  dual(gan, usdSigno(R.gan), usdSignoCorto(R.gan));
+  const visible = importeVisible(R.gan);
+  gan.dataset.tono = !visible ? '' : visible > 0 ? 'sube' : 'baja';
+  dual(gan, usdSigno(visible), usdSignoCorto(visible));
   if (R.pct != null) gan.append(` (${pct(R.pct)})`);
   // Tinta neutra (campamento 17): la flechita y el signo dicen si va arriba o abajo; el color es opcional («Tu cuenta»).
-  if (Math.abs(R.gan) >= 0.005) gan.insertAdjacentHTML('afterbegin', ico(R.gan > 0 ? 'sube' : 'baja'));
+  if (visible) gan.insertAdjacentHTML('afterbegin', ico(gan.dataset.tono));
   // La ganancia y su mini línea van juntas en una píldora (`.sd-gan`); en el teléfono bajan a su propia línea (el «·» se esconde).
   const grupo = pieza('sd-gan');
   grupo.append(gan);
@@ -269,8 +286,8 @@ function actualizarMini(grupo, libro) {
   const anterior = grupo.querySelector('.mini');
   // Mini línea del valor de tu saldo en los últimos 30 días (solo con histórico; en pantallas muy pequeñas se oculta).
   if (R.nCompras >= 3 && S.histEstado === 'ok' && S.precio) {
-    const serie = serieValor(R.items, S.historico, S.precio, hoyISO()).slice(-30);
-    const mini = miniLinea(serie.map((d) => d.valor), serie.length ? `Valor ${libro ? 'del saldo' : 'de tu saldo'} en los últimos ${serie.length} días: de ${usd0(serie[0].valor)} a ${usd0(serie.at(-1).valor)}` : '');
+    const serie = serieValor(R.items, S.historico, precioVigente(), hoyISO()).slice(-30);
+    const mini = miniLinea(serie.map((d) => d.valor), serie.length ? `Valor ${libro ? 'del saldo' : 'de tu saldo'} en los últimos ${serie.length} registros, hasta el ${fechaLarga(serie.at(-1).fecha)}: de ${usd0(serie[0].valor)} a ${usd0(serie.at(-1).valor)}` : '');
     if (mini) {
       if (!anterior) grupo.append(mini);
       else if (!anterior.isEqualNode(mini)) anterior.replaceWith(mini);

@@ -481,7 +481,7 @@ function pintarLamina() {
     lienzo.innerHTML = sala.obra?.svg ?? laminaSala(pagina,quien);
     $('tvm-desc').textContent = pagina.texto;
   } else {
-    const d = dibujoDe(pagina.vh,null,{ libro:true,anio:null });
+    const d = dibujoDe(pagina.vh,null,{ libro:true,anio:null,tele:true });
     sala.obra = d;
     lienzo.innerHTML = d.svg;
     $('tvm-desc').textContent = d.desc;
@@ -711,7 +711,7 @@ function mostrarMarco(m) {
   if (marcoVuelta === m.vuelta && !caja.hidden && caja.classList.contains('vis')) return;
   marcoVuelta = m.vuelta;
   clearTimeout(fundidoMarco);
-  const d = dibujoDe(m.dibujo.vh, null, { libro: true, anio: null });
+  const d = dibujoDe(m.dibujo.vh, null, { libro: true, anio: null, tele:true });
   const lienzo = $('tvm-lienzo');
   lienzo.innerHTML = d.svg;
   lienzo.dataset.vh = m.dibujo.vh;

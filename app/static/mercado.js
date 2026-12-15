@@ -6,7 +6,7 @@ import { dibujarEscalera, instalarEscalera } from './escalera.js';
 import { caidaVisible } from './reportes.js';
 import { conTransicion } from './movimiento.js';
 import { abrirHoja } from './hoja.js';
-import { $, R, S, esAdmin, vozLibro } from './estado.js';
+import { $, R, S, esAdmin, precioVigente, vozLibro } from './estado.js';
 import { ilustracion } from './iconos.js';
 
 // --------------------------------------------------------------- tamaño de los lienzos
@@ -50,8 +50,8 @@ const editar = (id) => { if (esAdmin()) { if ($('d-grafico').open) $('d-grafico'
 
 /** Lo que el dibujo necesita, igual para el gráfico de la página y el de pantalla completa. */
 const datosGrafico = () => ({
-  serie: serieGrafico(S.historico, S.precio, hoyISO()), compras: R.items.filter((c) => c.tipo !== 'venta'), ventas: R.items.filter((c) => c.tipo === 'venta'),
-  promedio: R.promedio, rango: S.rango, hoy: hoyISO(), maximo30: caidaVisible(), log: S.rango === 0 && escalaLog, editar: esAdmin() ? editar : null,
+  serie: serieGrafico(S.historico, precioVigente(), hoyISO()), compras: R.items.filter((c) => c.tipo !== 'venta'), ventas: R.items.filter((c) => c.tipo === 'venta'),
+  promedio: R.promedio, rango: S.rango, hoy: hoyISO(), maximo30: precioVigente() ? caidaVisible() : null, log: S.rango === 0 && escalaLog, editar: esAdmin() ? editar : null,
   libro: vozLibro(), // a quien solo mira, las lecturas le hablan del libro (campamento 20)
 });
 export function pintarMercado() {
@@ -276,14 +276,22 @@ document.querySelector('.mercado .leyenda').addEventListener('click', (e) => {
 });
 
 // Lo que pusiste y lo que vale: desde 3 compras y con histórico y precio; si falta algo, la sección no sale.
+// La pestaña necesita dos puntos distintos desde la primera operación.
+// Una cotización viva del mismo día sustituye al cierre, no lo duplica.
+function hayCurvaValor() {
+  if (R.nCompras < 3 || !S.cargado || S.histEstado !== 'ok' || !S.precio) return false;
+  const nuevo = precioVigente() && S.historico.at(-1)?.[0] < hoyISO();
+  const penultimo = S.historico.at(nuevo ? -1 : -2);
+  return Boolean(penultimo && penultimo[0] >= R.items[0].fecha);
+}
 let anchoValor = 0;
 export function pintarValor() {
-  const serie = R.nCompras >= 3 && S.cargado && S.histEstado === 'ok' && S.precio ? serieValor(R.items, S.historico, S.precio, hoyISO()) : [];
+  const serie = hayCurvaValor() ? serieValor(R.items, S.historico, precioVigente(), hoyISO()) : [];
   $('valor').hidden = serie.length < 2;
   if (serie.length < 2) return;
   anchoValor = $('v-lienzo').clientWidth;
   dibujarValor($('v-lienzo'), $('v-lectura'), { serie, libro: vozLibro() });
-  const c = costoVsPromedio(R, S.historico, S.precio, hoyISO());
+  const c = precioVigente() && costoVsPromedio(R, S.historico, S.precio, hoyISO());
   $('v-vs').hidden = !c;
   if (c) $('v-vs').textContent = textoVs(c);
 }
@@ -315,19 +323,24 @@ new ResizeObserver(alCuadro(ajustarMercado)).observe($('lienzo'));
 // ----------------------------------------------------- sats por dólar
 // 242 · Cada día del calendario ocupa el mismo tramo de cable. Si falta un
 // cierre se interrumpe la línea y el control sigue permitiendo consultar la fecha.
-let curvaDolar = null, consulta = null;
+let curvaDolar = null, consulta = null, ultimoCable = '';
 function trazarCable(puntos) {
   const tramos = [];
   for (const p of puntos) {
     if (p.corte || !tramos.length) tramos.push([]);
     tramos.at(-1).push([+(300*p.x).toFixed(2), +(70*p.y).toFixed(2)]);
   }
-  $('spd-trazo').innerHTML = tramos.map(tramo => {
+  // Los extremos de cada corte quedan a la vista aunque sean puntos sueltos.
+  const trazo = tramos.map(tramo => {
     const [x,y] = tramo[0], [fin] = tramo.at(-1);
-    if (tramo.length === 1) return `<path d="M${x} ${y}h.01"/>`;
+    if (tramo.length === 1) return `<path class="spd-fin" d="M${x} ${y}h.01"/>`;
     const coords = tramo.join(' ');
-    return `<polygon fill="url(#spd-luz)" points="${coords} ${fin},90 ${x},90"/><polyline points="${coords}"/>`;
+    const marcas = tramos.length > 1 ? `<path class="spd-fin" d="M${x} ${y}h.01M${fin} ${tramo.at(-1)[1]}h.01"/>` : '';
+    return `<polygon fill="url(#spd-luz)" points="${coords} ${fin},90 ${x},90"/><polyline points="${coords}"/>${marcas}`;
   }).join('');
+  if (trazo === ultimoCable) return;
+  $('spd-trazo').innerHTML = trazo;
+  ultimoCable = trazo;
 }
 
 function leerCable() {
@@ -339,15 +352,24 @@ function leerCable() {
   const ahora = i === dias;
   consulta = ahora ? null : fecha;
   const valor = dato ? entero(dato.spd) : '—';
-  const guardada = ahora && (S.viejo || S.errorPrecio);
-  const cuando = ahora ? (guardada ? 'Sin actualizar' : 'Hoy') : fechaCorta(fecha);
+  const viejo = S.viejo || S.errorPrecio;
+  const guardada = ahora && viejo;
+  const cuando = ahora ? (guardada ? `Sin actualizar, ${fechaLarga(fecha)}` : 'Hoy') : fechaCorta(fecha);
   const etiqueta = ahora ? cuando : `${fechaLarga(fecha)}, ${dato ? 'cierre UTC' : 'sin cierre'}`;
-  control.setAttribute('aria-valuetext', dato ? `${etiqueta}, ${valor} sats por dólar` : etiqueta);
+  // La resta compara los dos números enteros que la persona puede leer.
+  const diferencia = !ahora && dato && !viejo ? Math.round(puntos.at(-1).spd) - Math.round(dato.spd) : null;
+  const cuantos = entero(Math.abs(diferencia ?? 0));
+  const unidad = Math.abs(diferencia) === 1 ? 'sat' : 'sats';
+  const voz = diferencia == null ? '' : diferencia === 0 ? '. Hoy la misma cantidad' :
+    `. Hoy ${cuantos} ${unidad} ${diferencia > 0 ? 'más' : 'menos'}`;
+  const comparacion = diferencia == null ? 'Cierre UTC' : diferencia === 0 ? 'Igual que hoy' :
+    `Hoy ${diferencia > 0 ? '+' : '−'}${cuantos} ${unidad}`;
+  control.setAttribute('aria-valuetext', dato ? `${etiqueta}, ${valor} sats por dólar${voz}` : etiqueta);
   $('spd-v').textContent = valor;
   $('spd-v').nextElementSibling.hidden = !dato;
   const cambio = ahora ? (dato.spd/inicio.spd-1)*100 : 0;
-  $('spd-dato').textContent = guardada ? usd0(S.precio) : ahora ? pct(Math.abs(cambio) < .05 ? 0 : cambio) : cuando;
-  $('spd-cuando').textContent = guardada ? 'Sin actualizar' : ahora ? `en ${dias} días` : dato ? 'Cierre UTC' : 'Sin cierre';
+  $('spd-dato').textContent = guardada ? usd0(S.precio) : ahora ? pct(cambio) : cuando;
+  $('spd-cuando').textContent = guardada ? 'Sin actualizar' : ahora ? `en ${dias} días` : dato ? comparacion : 'Sin cierre';
   $('spd').toggleAttribute('data-consulta',!ahora);
   $('spd-cabina').toggleAttribute('hidden', !dato);
   const pista = control.parentElement;
@@ -364,23 +386,27 @@ $('spd-hoy').addEventListener('click', () => {
 });
 
 export function pintarSatsDolar() {
-  const serie = serieSatsPorDolar(S.historico, S.precio);
+  const viejo = S.viejo || S.errorPrecio;
+  const instante = viejo && Number.isFinite(S.precioTs) && S.precioTs > 0 ? Math.min(S.precioTs, Date.now()) : Date.now();
+  const hasta = new Date(instante).toISOString().slice(0,10);
+  const serie = serieSatsPorDolar(S.historico, S.precio, 30, hasta);
   const ver = S.cargado && serie != null;
   $('spd').hidden = !ver;
   if (!ver) { curvaDolar = consulta = null; return; }
   curvaDolar = perfilDolar(serie);
   const {dias,puntos} = curvaDolar, inicio = puntos[0], hoy = puntos.at(-1).spd;
   const cambio = (hoy / inicio.spd - 1) * 100;
-  const viejo = S.viejo || S.errorPrecio;
-  const actual = viejo ? 'Último' : 'Hoy';
+  const actual = viejo ? fechaCorta(hasta) : 'Hoy';
   const resumen = Math.abs(cambio) < 0.5
     ? `Casi igual que hace ${dias} días (${entero(inicio.spd)} sats).`
     : `Hace ${dias} días eran ${entero(inicio.spd)} sats: hoy son un ${Math.abs(cambio).toFixed(1)}% ${cambio > 0 ? 'más' : 'menos'}.`;
-  $('spd-t').textContent = viejo ? 'Última cotización disponible, sin actualizar.' : resumen;
+  $('spd-t').textContent = viejo ? `Última cotización del ${fechaLarga(hasta)}, sin actualizar.` : resumen;
   $('spd-inicio').textContent = `${fechaCorta(inicio.fecha)} · ${entero(inicio.spd)}`;
   $('spd-hoy').textContent = `${actual} · ${entero(hoy)}`;
-  const hueco = puntos.some(p=>p.corte) ? '. Hay días sin cierre.' : '';
-  $('spd-l').setAttribute('aria-label', `Sats por dólar en los últimos ${dias} días: de ${entero(inicio.spd)} a ${entero(hoy)}${hueco}`);
+  const faltan = dias + 1 - puntos.length;
+  const hueco = !faltan ? '' : faltan === 1 ? '. Un día sin cierre.' : `. ${faltan} días sin cierre.`;
+  const periodo = viejo ? `hasta el ${fechaLarga(hasta)}, sin actualizar` : `en los últimos ${dias} días`;
+  $('spd-l').setAttribute('aria-label', `Sats por dólar ${periodo}: de ${entero(inicio.spd)} a ${entero(hoy)}${hueco}`);
   trazarCable(puntos);
   const control = $('spd-dia');
   control.max = String(dias);
@@ -395,7 +421,7 @@ const CLAVE_VISTA = 'libro.grafico.vista';
 let vista = leer(CLAVE_VISTA) ?? 'precio';
 const disponibles = () => ({
   precio: true,
-  valor: R.nCompras >= 3 && S.cargado && S.histEstado === 'ok' && Boolean(S.precio),
+  valor: hayCurvaValor(),
   costo: R.nCompras >= 3,
   sats: R.nCompras >= 2,
 });
