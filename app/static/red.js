@@ -667,7 +667,10 @@ function pintarTV() {
   }
   alturaAnden = r.bloque.altura;
   $('tvred-v').textContent = entero(r.bloque.altura);
-  $('tvred-t').textContent = r.bloque.ts > ahora ? 'Hora adelantada' : r.bloque.ts ? `llegó ${haceRato(ahora - r.bloque.ts)}` : '';
+  const hace = r.bloque.ts ? haceRato(ahora - r.bloque.ts) : '';
+  $('tvred-t').textContent = r.bloque.ts > ahora ? 'Hora adelantada' : hace ? `llegó ${hace}` : '';
+  $('tvred-breve').textContent = r.bloque.ts > ahora ? 'Hora futura' :
+    hace && ahora - r.bloque.ts < 60 ? 'ahora' : hace;
   // Los diez pilotos muestran el tiempo ya transcurrido, sin predecir la siguiente llegada.
   $('tvred-va').setAttribute('stroke-dasharray', `${'7.6 2.4 '.repeat(r.bloque.ts ? Math.min(10, Math.max(0, Math.floor((ahora - r.bloque.ts) / 60))) : 0)}0 100`);
   const f = fechasTV(r, ahora);
@@ -702,7 +705,7 @@ export function caminoTV(host, sitio, vertical = false) {
     if (via.dataset.via !== firma) {
       via.innerHTML = caminoDeBloques(12,168,18,12,pts,false).svg;
       via.setAttribute('aria-label', textoUltimaHora(pts.length));
-      $('tvred-cuenta').textContent = `${entero(pts.length)} ${pts.length === 1 ? 'bloque' : 'bloques'} en 1 h`;
+      $('tvred-cuenta').textContent = `${entero(pts.length)} en 1 h`;
       via.dataset.via = firma;
     }
   }

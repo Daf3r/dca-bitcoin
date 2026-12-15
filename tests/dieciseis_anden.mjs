@@ -74,6 +74,40 @@ try {
       assert.equal(datos.locomotoras,1);
       assert.equal(datos.cantidad,'19 bloques en la última hora');
       assert.equal(datos.vacio,'Ningún bloque en la última hora');
+      if(width===320){
+        // Un tipo de reserva o el espaciado de la TV pueden partir el
+        // título. También cabe la altura de siete dígitos con el tren.
+        const prueba=await p.evaluate(()=>{
+          const {tv,red,S,chocan}=window.prueba,q=s=>document.querySelector(s);
+          const titulo=q('.tvb-k'),letrero=q('#tv-red'),antes=S.red.bloque;
+          const malos=[];
+          try{
+            titulo.style.letterSpacing='.14em';
+            S.red.bloque={...antes,altura:1000001};
+            S.red.hora=Array(19).fill(S.red.ahora);
+            for(const segundos of [10,240,3600]){
+              S.red.bloque.ts=S.red.ahora-segundos;
+              red.girarFechaTV();
+              for(let i=0;i<9;i++){
+                tv.latir(Date.now()+i*600000);
+                tv.colocarTarjetas();
+                const {x,y,width:w,height:h}=letrero.getBoundingClientRect();
+                const filas=[titulo,q('.tvb-t'),q('#tvred-v'),q('#tvred-cuenta')];
+                const cabe=filas.every(n=>n.clientWidth>0 && n.clientHeight>0 && n.scrollWidth<=n.clientWidth+1
+                  && n.clientHeight<=parseFloat(getComputedStyle(n).lineHeight)+1);
+                if(!cabe||letrero.dataset.sitio!=='1'||tv.obstaculosTV().duros.some(o=>chocan({x,y,w,h},o,0)))
+                  malos.push([segundos,i,w,h,letrero.dataset.sitio,cabe]);
+              }
+            }
+          }finally{
+            titulo.style.removeProperty('letter-spacing');
+            S.red.bloque=antes;
+            tv.latir(Date.now());red.girarFechaTV();tv.colocarTarjetas();
+          }
+          return malos;
+        });
+        assert.deepEqual(prueba,[]);
+      }
       console.log('364 · '+width+' · estación, último movimiento y vía compacta');
     }
     await girar(1280,720);
