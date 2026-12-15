@@ -2,7 +2,7 @@
 // pestaña. Para dejar el dispositivo a otra persona hay que cerrar la sesión.
 import { pintarFavicon } from './favicon.js';
 import { $, R, S } from './estado.js';
-import { entero, usd0 } from './lib.js';
+import { entero, usd0 } from './calculos-portada.js';
 import { osoPortada } from './arte-portada.js';
 
 // Título de la pestaña con el saldo y el precio («121,567 sats · $75,928»): útil en la computadora con otra pestaña a la vista.

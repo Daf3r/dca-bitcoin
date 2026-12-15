@@ -1,7 +1,7 @@
 // La semana del libro ya está en el resumen. No la hacemos depender de
 // la lista, los diálogos o las ilustraciones de los reportes.
 import { $, R, S, esAdmin } from './estado.js';
-import { enPausa, hoyISO, aFecha, sumarDias, tocaComprar } from './lib.js';
+import { enPausa, hoyISO, aFecha, sumarDias, tocaComprar } from './calculos-portada.js';
 import { pegado } from './cifras.js';
 
 export const semanas = (n) => `${n} ${n === 1 ? 'semana' : 'semanas'}`;

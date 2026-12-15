@@ -1,6 +1,6 @@
 // La cubierta y el cambio de unidad deben funcionar desde la primera cifra.
 import './privacidad.js';
-import { textoMeta, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, fechaLarga, haceCuanto, hoyISO, hora, pct, serieValor, usd, usd0, usdSigno, usdSignoCorto, importeVisible, variacionDelDia } from './lib.js';
+import { textoMeta, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, fechaLarga, haceCuanto, hoyISO, hora, pct, serieValor, usd, usd0, usdSigno, usdSignoCorto, importeVisible, variacionDelDia } from './calculos-portada.js';
 import { avisar } from './avisar.js';
 import { ico } from './iconos.js';
 import { dual, miniLinea } from './cifras.js';

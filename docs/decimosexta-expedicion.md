@@ -87,3 +87,24 @@ En Chromium de Linux se alternaron doce aperturas por conexión con el mismo lib
 En otras doce aperturas limitadas se tocó la pantalla al habilitarse los controles. La mediana hasta ver la hoja de compra pasó de 5664 a 5588 ms y hasta Movimientos de 5756 a 5625 ms, con tres intentos por destino y versión. Son tiempos desde el comienzo de la navegación, incluido el envío del gesto por Playwright.
 
 La mejora se concentró en la conexión limitada. En local hubo dispersión y la mediana hasta la navegación aumentó 107 ms. Queda pendiente comparar la primera entrada y una reapertura en Safari instalado. Se descartó dar la misma prioridad de descarga a todos los módulos porque el primer dibujo de los vecinos pasó de unos 4,3 s a 5,6 s.
+
+## 362 · Una primera cifra más ligera
+
+Al abrir Resumen, `calculos-portada.js` basta para el saldo, la conversión a BTC, la racha, la próxima parada y la protección de la pantalla. `lib.js` reexporta esas funciones. Los informes, la montaña y el comprobante siguen usando la misma implementación. Las rutas de acceso, el modo ambiente y la app comparten la misma versión.
+
+En la primera descarga, los cálculos que espera el saldo pasan de **42 901 a 5 003 bytes** con la compresión del servidor. Cuando se abre todo el libro, ambos archivos juntos pesan 44 182 bytes. El coste de separar las descargas es de 1 281 bytes y una solicitud adicional.
+
+### Medición con caché vacía
+
+Mismas condiciones que en el campamento 361. Se alternaron dos versiones en 12 aperturas con la red limitada a 260 kB/s y 65 ms de latencia. Medianas en milisegundos, seis por versión.
+
+| Versión | Saldo | Escalador | Plaza | Navegación | Tarjetas |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `76e7db6` | 1193 | 4150 | 4364 | 5172 | 5368 |
+| 362 | 1044 | 4129 | 4293 | 5173 | 5344 |
+
+En otras doce aperturas con un toque real, la mediana desde el inicio hasta ver el formulario de Anotar pasó de 5617 a 5427 ms. Movimientos pasó de 5706 a 5445 ms. Tres intentos por destino y versión. Son pruebas de laboratorio en Chromium, sin extrapolarlas al iPhone ni al sitio desplegado.
+
+En la primera serie local (seis aperturas por versión), la plaza tardó 143 ms más. Al repetir en una serie más larga (14 por versión) esa diferencia cambió de signo. La mediana del saldo pasó de 559 a 564 ms, la del escalador de 1522 a 1513 ms, la plaza de 1781 a 1719 ms, la navegación de 1254 a 1262 ms y las tarjetas de 1581 a 1574 ms. La ventaja reproducible es adelantar la primera cifra en una conexión limitada.
+
+`tests/dieciseis_cifra.mjs` detiene `lib.js` y prueba el primer toque, la voz de lectura, la entrada discreta y el acceso directo a TV. Al reanudar, verifica que sigue seleccionada la unidad, que se reutilizan las funciones y que se consulta una vez cada recurso. Comprobado en Chromium y WebKit de Linux.
