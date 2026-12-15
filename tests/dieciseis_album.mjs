@@ -11,6 +11,16 @@ try {
   });
   await p.clock.setFixedTime(new Date('2026-12-12T20:12:00Z'));
   await abrir('/?motor=svg#tv');
+  const temporadas=await p.evaluate(async()=>{
+    const {laminaSala,paisajeDeFecha}=await import(document.querySelector('link[rel=modulepreload][href^="/sala.js"]').href);
+    return ['2026-11-30','2026-12-01','2027-01-06','2027-01-07'].map(dia=>{
+      const kiosco=laminaSala({kiosco:true,dia});
+      const lago=paisajeDeFecha(dia,21).html;
+      const veces=(obra,nombre)=>obra.split(nombre).length-1;
+      return [veces(kiosco,'sl-vecino'),veces(lago,'sl-vecino'),veces(kiosco,'po-gorro'),veces(lago,'po-gorro')];
+    });
+  });
+  assert.deepEqual(temporadas,[[2,1,0,0],[2,1,2,1],[2,1,2,1],[2,1,0,0]]);
   const tecla=k=>p.keyboard.press(k);
   await tecla('ArrowRight');
   await p.waitForSelector('#tvm-pausa');
@@ -66,5 +76,16 @@ try {
   await tecla('ArrowRight');
   await tecla('Escape');
   assert.equal(await p.getAttribute('#tvm-lienzo','aria-label'),null);
+  await p.evaluate(async()=>{
+    localStorage.setItem('libro.hora','23.5');
+    const tv=await import(document.querySelector('link[rel=modulepreload][href^="/tv.js"]').href);
+    tv.latir();
+  });
+  await p.waitForSelector('html[data-tv-duerme] #tvn-caja svg.oso-pose-duermen');
+  const manta=await p.locator('#tvn-caja svg.oso-pose-duermen').evaluate(e=>{
+    const r=e.getBoundingClientRect();
+    return r.left>=0 && r.top>=0 && r.right<=innerWidth && r.bottom<=innerHeight && e.getBBox().width>0 && e.getAnimations({subtree:true}).length===0;
+  });
+  assert.ok(manta,'la familia duerme bajo la manta y cabe en pantalla');
   await cerrar();
 } finally {await b.close();s.parar();}

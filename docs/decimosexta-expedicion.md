@@ -54,3 +54,12 @@ Las láminas tienen un horizonte de pinos, cumbres y luces en la orilla. En tema
 - Al girar un teléfono o una tableta, el mando puede ocupar el ancho disponible. En formatos pequeños se vuelve al valle para usar los accesos de la pantalla principal.
 
 `tests/dieciseis_album.mjs` revisa las once páginas del libro de muestra en 1280 × 720, 1024 × 576, 844 × 390 y 320 × 568. Verifica las seis obras, sus textos accesibles, los márgenes y los cruces con los botones y la ayuda. El barrido local también incluyó formatos casi cuadrados, tema claro y pantallas hasta 3840 × 2160.
+
+## 360 · Las caras del álbum
+
+El Mayor lleva anteojos, el Pequeño una flor y Mameluco una estrella. Comparten retrato en el selector, el escritorio del anuario y las escenas que ya usaban al cronista. Se mueven las orejas, los ojos y el lápiz. La postal mantiene el pañuelo elegido y el clima del mes recordado. Cada versión del escritorio queda por debajo de cien elementos SVG.
+
+La hora azul empieza con el pan en el mostrador. Se baja la persiana y se encienden los faroles. En el muelle, el caminante y el lector se turnan al cambiar la luz. El kiosco y la orilla consultan el calendario del valle, incluida la despedida de Reyes el 6 de enero. El modo de descanso muestra a los tres bajo una manta, sin añadir animaciones ni cambiar la deriva del reloj.
+
+- `tests/dieciseis_album.mjs` comprueba las cuatro fechas que delimitan Navidad, la entrada en reposo y el tamaño de la manta.
+- `tests/test_lib.mjs` prueba las cuatro épocas de cada cronista. Se revisaron las postales, los retratos y las preferencias en Historia, la vista del lector y el paseo de TV.

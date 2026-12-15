@@ -82,7 +82,7 @@ export function laminasPaseo(incursion, dia=window.libroCielo.dia()) {
     lago('Alba en el mirador',6),
     lago('La vela del mediodía',12),
     lago('Última travesía',17.7),
-    ()=>({titulo:'La hora azul',svg:laminaSala({kiosco:true})}),
+    ()=>({titulo:'La hora azul',svg:laminaSala({kiosco:true,dia})}),
     lago('La bahía dormida',21),
   ];
   if(incursion) vistas.push(()=>({titulo:'Doomsday',portal:true,svg:mural()}));

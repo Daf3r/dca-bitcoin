@@ -1188,6 +1188,12 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ok(postal(2026, 12, 'chico').includes('oso-chico') && arbolFamiliar('mameluco', 0).includes('oso-mameluco'), 'anuario: cambia el cronista de las dos escenas');
   eq(new Set(escenas).size, 4, 'álbum: cambia la escena con la época');
   ok(escenas.every((s) => !/style=|undefined|NaN|<text/.test(s) && s.includes('aria-hidden="true"') && s.match(/<[a-z]/g).length < 100), 'álbum: postales decorativas de menos de cien elementos, sin datos escritos en la lámina');
+  for (const modelo of ['grande','chico','mameluco']) {
+    const fotos=[2,6,10,12].map(m=>postal(2026,m,modelo));
+    ok(fotos.every(s=>s.includes('oso-'+modelo) && s.includes('po-cronista') && s.includes('oso-bufanda') && s.match(/<[a-z]/g).length<100), '360 · equipo del cronista y límite de elementos en cuatro estaciones · '+modelo);
+    eq(fotos.map(s=>s.includes('po-gorro')), [false,false,false,true], '360 · el gorro corresponde al mes de la postal · '+modelo);
+  }
+  ok(!postal(2026,12,'otro-valor').includes('otro-valor'), '360 · solo se dibujan los tres cronistas del libro');
   eq(postal(2026, 12), escenas[3], 'álbum: se reconstruye la misma postal sin azar ni reloj');
   ok(escenas.every((s) => !s.includes('se-duerme') && s.includes('oso-oreja-i') && s.includes('oso-oreja-d')), 'álbum: orejas articuladas y siempre hay ojos para el cronista');
   eq(t.map((y) => y.anio), [2024, 2025, 2026], 'tronco: un anillo por año, también el año sin compras');

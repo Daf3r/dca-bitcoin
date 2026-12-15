@@ -90,22 +90,22 @@ function escritorio() {
   <path fill="#d34a38" d="M119 199L118 219 124 216 130 220 129 199Z"/>
   <path d="M110 184l20 2m-30 3 32 2m-41 3 42 2m27-9 29-5m-29 10 24-4" fill="none" stroke="#ad8565" stroke-width="2.2" stroke-linecap="round"/>
   <path fill="#fff8dd" class="po-hoja" d="M148 180Q185 166 218 175L243 204Q186 199 148 210Z"/>
-  <path fill="#fff8ee" stroke="#c6b9b2" stroke-width="3" d="M100 150Q85 140 78 158L74 175Q74 191 96 190L105 178Q115 161 100 150"/>
-  <path fill="#edb288" d="M76 181Q75 168 86 164Q100 161 107 172Q113 186 99 191Q84 195 76 181"/>
+  <path fill="#16495a" stroke="#164355" stroke-width="2.5" d="M109 146Q85 141 76 157L73 175L100 185Q108 165 117 163Z"/>
+  <path fill="#fff0cd" stroke="#dda073" stroke-width="2" d="M76 181C70 161 101 155 108 173Q113 191 94 192Q79 193 76 181ZM87 184l1 7m8-6 1 6"/>
   <g class="po-escribe">
-    <path fill="#efe6df" stroke="#bdaea5" stroke-width="3" d="M190 147Q209 139 223 157Q238 181 212 185L201 169L183 158Z"/>
+    <path fill="#16495a" stroke="#164355" stroke-width="2.5" d="M190 147Q209 139 223 157Q238 181 212 185L201 169L183 158Z"/>
     <path fill="#482832" d="M183 196L188 183 197 191Z"/>
     <path fill="#ffe0a1" d="M186 191L193 174 206 184 189 194Z"/>
     <path fill="#db5632" d="M193 174L228 123 240 131 206 184Z"/>
     <path fill="#ffc055" d="M195 175L229 124 234 127 200 179Z"/>
     <path fill="#cf3144" d="M228 123L232 118Q242 117 244 126L240 132Z"/>
     <path fill="#fff1d7" d="M226 125L230 120 243 129 239 135Z"/>
-    <path fill="#efb78a" d="M200 155Q211 146 224 157Q237 169 223 181Q208 191 198 179Q189 169 200 155Z"/>
+    <path fill="#fff0cd" stroke="#dda073" stroke-width="2" d="M200 155Q211 146 224 157Q237 169 223 181Q208 191 198 179Q189 169 200 155ZM202 175l-4 4m11 1-3 4"/>
   </g>
   <ellipse fill="#783933" cx="292" cy="202" rx="32" ry="5"/>
   <path fill="none" stroke="#ffe2ad" stroke-width="6" d="M305 178q25-1 15 12q-3 4-17 4"/>
-  <path fill="#166a68" d="M270 171L273 196Q290 208 306 197L310 171Z"/>
-  <path fill="#28968b" d="M289 181L306 178 303 196 289 199Z"/>
+  <path fill="#166a68" d="M270 171Q268 204 290 203T310 171Z"/>
+  <path fill="#28968b" d="M287 181L306 178Q304 198 290 200Z"/>
   <path fill="#ffe29e" d="M280 194L288 181 292 188 295 185 301 193Z"/>
   <ellipse cx="290" cy="172" rx="20" ry="5.5" stroke="#ffe1ac" stroke-width="3" fill="#603529"/>
   <path class="po-vapor" fill="none" stroke="#fff5d8" stroke-width="3" opacity=".85" stroke-linecap="round" d="M285 163c5-8-10-12-3-21m14 22c-6-9 9-11 2-20"/>`;
