@@ -29,9 +29,10 @@ try {
   assert.equal(await p.innerText('#tvm-intro'),'Continuar');
   const paginas=Number((await p.innerText('#tvm-cuenta')).split('/')[1]);
   assert.ok(paginas>=9);
-  for (const [width,height] of [[1280,720],[1024,576],[844,390],[320,568]]) {
+  for (const [width,height] of [[1280,720],[1024,576],[844,390],[568,320],[320,568]]) {
     await p.setViewportSize({width,height});
     await p.waitForFunction(w=>innerWidth===w,width);
+    for (const id of ['tv-visitas','tv-salir']) assert.ok(await p.isVisible('#'+id),width+' · '+id);
     const obras=new Set();
     for (let i=0;i<paginas;i++) {
       const foto=await p.evaluate(()=>{
