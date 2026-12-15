@@ -131,3 +131,19 @@ Los tres dibujos comparten la misma lámina que el tren. Se descarga al entrar e
 
 - `tests/dieciseis_correo.mjs` prueba entrega tardía, tres tipos, cifras, giro, salida y reducción de efectos a seis tamaños entre 320 × 568 y 1920 × 1080.
 - La prueba de accesibilidad activa la celebración por la misma función que una nueva compra y espera a que sea visible. Los ocho estados de esta sección pasaron en claro y oscuro.
+
+## 364 · Una vía para cada pantalla
+
+En horizontal el tren cruza el viaducto cuando hay sitio entre el pueblo y el lago. Durante las fiestas, el trazado y el texto del recorrido dejan libres los banderines. El rótulo del oso de hace un año también puede cambiar de lado para respetarlos. Si el puente no cabe, el tren y el total de la última hora pasan al cartel de la estación. En el teléfono apaisado se aprovecha el espacio entre la marca y el precio.
+
+En Nochebuena, con un libro ficticio en Chromium, se observaron 22 tamaños entre 568 × 320 y 2560 × 1440. Once mostraron el puente a 8 px o más de la guirnalda y once la vía compacta. La prueba automática alterna seis tamaños, comprueba las figuras que se ven en pantalla y verifica que solo se muestre una vía.
+
+Hasta 899 px en vertical, la vía cabe en el letrero del último bloque. Ambas vistas usan las mismas horas, las mismas marcas y la misma locomotora. Si llegan más de quince bloques en una hora se conserva el total y se limita el número de vehículos. Si el nodo deja de dar datos vigentes se retiran ambos recorridos.
+
+El andén se mide antes de buscar el espacio libre. Cuando solo cabe una tarjeta, el último movimiento recibe uno de cada cinco turnos de veinte segundos. Una celebración siempre tiene prioridad. En una pantalla baja, el recuento de la última hora comparte fila con la vía. Con más altura también aparecen las fechas de la red.
+
+`tests/dieciseis_anden.mjs` recorre ocho tamaños verticales, de 320 × 568 a 768 × 1024, y gira a 1280 × 720. Comprueba el camino y sus rótulos, el turno del movimiento, diecinueve llegadas simultáneas, una hora sin bloques, la desconexión y el regreso a una sola vía. Verificado en Chromium y WebKit de Linux.
+
+La deriva para evitar marcas en la pantalla mueve el saldo hasta 12 px. En 320 × 568, tres de sus nueve posiciones dejaban sin sitio al andén y siete podían ocultar el apunte al llegar su turno. Si fallan las ubicaciones habituales, se prueba el espacio entre el saldo y los rótulos con separaciones de 10, 8 y 6 px. Se respetan el tamaño del texto, las demás tarjetas y la silueta. La prueba de la pantalla pequeña recorre las nueve posiciones y seis instantes por posición. En una comprobación adicional de los ocho tamaños, las 72 combinaciones mostraron tanto la estación como el apunte en su turno.
+
+Al usar una fuente de reserva, «Último bloque» podía ocupar dos líneas y dejar sin sitio al tren en 30 de los 54 instantes de la pantalla pequeña. El título ahora dispone de todo el ancho. En 320 × 568 se recuperaron esos 30 turnos y el conjunto pasó de 77 a 67 px de alto con la letra habitual. La prueba repite las nueve posiciones con mayor espaciado, siete dígitos, diecinueve bloques por hora y tres antigüedades.

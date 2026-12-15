@@ -667,7 +667,10 @@ function pintarTV() {
   }
   alturaAnden = r.bloque.altura;
   $('tvred-v').textContent = entero(r.bloque.altura);
-  $('tvred-t').textContent = r.bloque.ts > ahora ? 'Hora adelantada' : r.bloque.ts ? `llegó ${haceRato(ahora - r.bloque.ts)}` : '';
+  const hace = r.bloque.ts ? haceRato(ahora - r.bloque.ts) : '';
+  $('tvred-t').textContent = r.bloque.ts > ahora ? 'Hora adelantada' : hace ? `llegó ${hace}` : '';
+  $('tvred-breve').textContent = r.bloque.ts > ahora ? 'Hora futura' :
+    hace && ahora - r.bloque.ts < 60 ? 'ahora' : hace;
   // Los diez pilotos muestran el tiempo ya transcurrido, sin predecir la siguiente llegada.
   $('tvred-va').setAttribute('stroke-dasharray', `${'7.6 2.4 '.repeat(r.bloque.ts ? Math.min(10, Math.max(0, Math.floor((ahora - r.bloque.ts) / 60))) : 0)}0 100`);
   const f = fechasTV(r, ahora);
@@ -689,10 +692,25 @@ export const puntosTV = () => (redEnTV() ? puntosUltimaHora(S.red.hora, ahoraRed
  * un bloque, la locomotora encabeza la nueva serie. La marca de cada bloque conserva su hora.
  */
 let alturaCamino = 0;
-export function caminoTV(host, sitio) {
+export function caminoTV(host, sitio, compacta = false) {
   const viejo = host.querySelector(':scope > svg.tv-camino');
-  if (!sitio || !redEnTV() || !Array.isArray(S.red?.hora) || $('tv-red')?.hidden) { viejo?.remove(); return null; }
-  const pts = puntosTV(), clave = `${S.red.bloque.altura}|${sitio.x0.toFixed(0)},${sitio.x1.toFixed(0)},${sitio.y.toFixed(0)},${sitio.t},${sitio.rotulo || 0}|${pts.map((p) => p.x.toFixed(3)).join(' ')}`;
+  const via = $('tvred-via');
+  const activa = redEnTV() && Array.isArray(S.red?.hora) && !$('tv-red')?.hidden;
+  const pts = activa && (sitio || compacta) ? puntosTV() : [];
+  const firma = pts.map(p => p.x.toFixed(3)).join(' ');
+  // Dos escalas del mismo recorrido. Montar la miniatura antes de medir
+  // el andén y cambiarla solo si se movieron las llegadas o cambió la hora.
+  via.toggleAttribute('hidden', !compacta || !activa);
+  if (compacta && activa) {
+    if (via.dataset.via !== firma) {
+      via.innerHTML = caminoDeBloques(12,168,18,12,pts,false).svg;
+      via.setAttribute('aria-label', textoUltimaHora(pts.length));
+      $('tvred-cuenta').textContent = `${entero(pts.length)} en 1 h`;
+      via.dataset.via = firma;
+    }
+  }
+  if (!sitio || !activa) { viejo?.remove(); return null; }
+  const clave = `${S.red.bloque.altura}|${sitio.x0.toFixed(0)},${sitio.x1.toFixed(0)},${sitio.y.toFixed(0)},${sitio.t},${sitio.rotulo || 0}|${firma}`;
   if (viejo?.dataset.clave === clave) return viejo;
   viejo?.remove();
   const d = caminoDeBloques(sitio.x0, sitio.x1, sitio.y, sitio.t, pts, sitio.rotulo ?? 'fin');

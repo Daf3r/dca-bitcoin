@@ -165,6 +165,7 @@ jobs:
           SOLO_TV=1 node tests/cuarta_aparatos.mjs
           node tests/dieciseis_sala.mjs
           node tests/dieciseis_correo.mjs
+          node tests/dieciseis_anden.mjs
       - name: Cuarta expedición · Galería y partitura
         if: matrix.parte == '2/3'
         run: node tests/cuarta_galeria.mjs
