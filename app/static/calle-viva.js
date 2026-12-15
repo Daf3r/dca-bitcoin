@@ -76,10 +76,17 @@ export function coreografia(calle,programa) {
   const banco=sitio(calle.kiosko?.[0]??c-13*k,1.5);
   const callejon=sitio(Math.max(b+6*k,puertas[1]??hasta),2.8);
   const dos=programa.relato==='paseo'?'camara':programa.navidad&&otro==='correo'?'regalo':otro;
-  const portal=calle.portal??sitio(c+14*k,.4);
+  const portal=calle.portal??[...sitio(c+14*k,.4),.9*k];
   const reyes=programa.relato==='reyes';
-  const casa=puertas.length?puertas[programa.casa%puertas.length]:b;
-  const destino=reyes&&calle.escuela?calle.escuela:sitio(grupo?casa:b,1.2);
+  // En el móvil solo suelen caber dos casas. Alba recibe en el horno
+  // y Celia en la escuela incluso si la fila cambia de longitud.
+  let anfitrion, casa=b;
+  if(grupo&&puertas.length){
+    const oficio=serieDeCasas[programa.casa]?.local,turno=programa.casa%puertas.length;
+    anfitrion=(oficio&&calle.umbrales?.find(c=>c[oficio]))||calle.umbrales?.[turno];
+    casa=anfitrion?.puerta[0]??puertas[turno];
+  }
+  const destino=reyes&&calle.escuela?calle.escuela:sitio(casa,1.2);
   // Los dos vecinos se reúnen al centro y regresan por su lado. El
   // tercero saluda desde el mercado y cruza durante el relevo, cuando
   // la primera pareja ya ha dejado libres las dos puertas.
@@ -153,7 +160,7 @@ export function coreografia(calle,programa) {
   const local=programa.puesto==='aula'?calle.umbrales?.find(c=>c.aula):
     programa.puesto==='pan'?calle.umbrales?.find(c=>c.horno):calle.umbrales?.findLast(c=>!c.aula);
   const puesto=programa.puesto?(local??calle.umbrales?.at(-1))?.puerta:null;
-  return {actores,calle,programa,puesto,portal,destino,fijos,estacion};
+  return {actores,calle,programa,puesto,portal,destino,lucero:anfitrion?.lucero,fijos,estacion};
 }
 
 const pasoDelante=calle=>calle.fondo>=17.8*calle.u;

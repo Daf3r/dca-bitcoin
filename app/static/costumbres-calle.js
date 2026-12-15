@@ -154,27 +154,40 @@ function deAdviento(g,obra,adorno,t,foco) {
   }
 }
 
-// Cada farol lleva a una casa y de allí al portal. Las figuras de paja
-// se van iluminando con los aportes del 16 al 23, incluso si esa tarde
-// el anfitrión ocupa una de las fachadas pequeñas del teléfono.
-function proceso(g,{calle,programa:p,portal,destino},t,foco){
-  const [x,y,k]=portal, [a,b]=destino;
-  if(p.motivo==='posada'){
-    const r=calle.u;
-    g.save();g.translate(a,b-10.4*r);g.scale(r,r);
-    const {o,l}=pinceles(g);
-    l([-4.7,-.32,0,1.19,4.7,-.32],p.color,1.33);
-    for(let i=0;i<5;i++)o(i*2-4,1.7-Math.abs(i-2)*.66,.45,luz);
-    estrella(g,0,-.3,1.85,oro);
-    g.restore();
+// El lucero sale del respiradero de la casa, gana altura antes de
+// cruzar los rótulos y baja justo sobre el nacimiento. El último
+// farol se une a la estrella que queda encendida en el portal.
+export function viajePosada({calle,portal,lucero},t){
+  const [a,b,r]=lucero,[x,y,k]=portal;
+  const p=(t-26)/7;
+  const avance=paso((p-.21)/.58);
+  const alto=calle.yg-(16.4+1.75*Math.sin(Math.PI*avance))*calle.u;
+  const altura=p<.5?curva(b,alto,paso(p/.26)):curva(alto,y-13.3*k,paso((p-.74)/.26));
+  return [curva(a,x,avance),altura,1.5*Math.min(k,r)];
+}
+
+function proceso(g,obra,t,foco){
+  const {programa:p,portal,lucero}=obra;
+  const [x,y,k]=portal;
+  if(lucero){
+    const [a,b,r]=lucero;
     const q=paso((t-17)/5)*paso((33-t)/6);
-    if(q>0)foco(g,a,b-5*r,10*r,.91*q);
-    const f=paso((t-26)/7);
-    if(t>=25&&t<=37){
-      const u=curva(a,x,f),v=curva(b-10*r,y-7*k,f)-r*9*Math.sin(f*Math.PI);
+    // Vitral en el hastial. La luz toma el color del anfitrión y
+    // se recoge en la ventana para que se vean las caras de la puerta.
+    foco(g,a,b,(3.3+3*q)*r,.43+.46*q);
+    ovalo(g,a,b,1.84*r,1.94*r,tinta);
+    ovalo(g,a,b,1.6*r,1.73*r,p.color);
+    estrella(g,a,b,1.58*r,oro);
+    estrella(g,a,b,(.93+.4*q)*r,luz);
+    if(t>25&&t<37){
       const op=borde(t-25)*borde((37-t)/3);
-      foco(g,u,v,7*k,op*.93);
-      estrella(g,u,v,1.55*k,luz);
+      const [u,v,z]=viajePosada(obra,t);
+      foco(g,u,v,5.3*z,op*.93);
+      if(t>26&&t<33.5)for(let i=1;i<=3;i++){
+        const [sx,sy]=viajePosada(obra,t-i*.14);
+        foco(g,sx,sy,(2.5-i*.51)*z,(1-i*.23)*op);
+      }
+      estrella(g,u,v,z*op,luz);
     }
   }
   if(p.aportes===8){

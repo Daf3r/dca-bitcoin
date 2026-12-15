@@ -1,14 +1,38 @@
 import assert from 'node:assert/strict';
 import {reparto,cajaVecino} from '../app/static/arte-vecinos.js';
+import {alBordeDelPueblo,cajasArbol,escalaValle} from '../app/static/arte-valle.js';
+import {arbolDelPrimerDia} from '../app/static/lib.js';
+import {viajePosada} from '../app/static/costumbres-calle.js';
 import {coreografia,programaCalle} from '../app/static/calle-viva.js';
 import {lugaresPueblo,piezasCasa,pueblo,sitiosPueblo} from '../app/static/arte-pueblo.js';
+
+// Se leen los reflejos del SVG terminado. Sus tres vértices deben
+// caber en el mismo faldón, aun al invertir la luz de la tarde.
+let reflejos=0;
+function revisarTejas(escena,casas,sit,caso){
+  const techos=casas.map(q=>piezasCasa(q.x,sit.yg,q.s,q.i,sit.u,sit.sol).techo);
+  const dentro=([a,b,c,d],x,y)=>{
+    const t=(y-a[1])/(d[1]-a[1]);
+    const izq=a[0]+t*(d[0]-a[0]),der=b[0]+t*(c[0]-b[0]);
+    // El trazo relativo y la posición se redondean a una décima.
+    return t>=-.01&&t<=1.01&&x>=Math.min(izq,der)-.15&&x<=Math.max(izq,der)+.15;
+  };
+  const calado=escena.match(/class="v-calado" d="([^"]+)"/)[1];
+  const luces=[...calado.matchAll(/M([-\d.]+) ([-\d.]+)l([-\d.]+) 0L([-\d.]+) ([-\d.]+)Z/g)];
+  assert.ok(luces.length>=casas.length*3,caso+' cada tejado recibe luz');
+  for(const trazo of luces){
+    const [x,y,dx,px,py]=trazo.slice(1).map(Number);
+    assert.ok(techos.some(t=>dentro(t,x,y)&&dentro(t,x+dx,y)&&dentro(t,px,py)),caso+' reflejo fuera de la teja '+trazo[0]);
+    reflejos++;
+  }
+}
 
 const encuadres=[
   ['tel',430,776,611,58],['tel',320,606,514,50],['tel',360,670,570,59],['tel',390,764,600,55],
   ['tab',768,826,670,88],['acostado',844,378,283,350],['esc',1360,768,697,412],
   ['esc',1920,940,810,560],['esc',2560,1290,1000,610],
 ];
-let portales=0,placas=0;
+let portales=0,placas=0,noches=0;
 for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
   const pts=forma==='tel'?[[55,by],[232,by-81],[120,by-191],[242,by-304]]:[];
   for(const lago of forma==='tel'?[{cx:.82*W,rx:.16*W},null]:[null]){
@@ -21,6 +45,7 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
       assert.equal(casas.length,base.piezas.filter(q=>q.tipo==='casa').length,caso+' conserva las viviendas');
       const escena=pueblo(sit,{tienda:lug.umbrales,aportes:8,ventanas:6});
       assert.doesNotMatch(escena,/NaN|undefined|Infinity/);
+      revisarTejas(escena,casas,sit,caso);
       const tarde=lugaresPueblo(sitiosPueblo({...opts,sol:-sol,navidad}));
       const oficios=l=>l.umbrales.map(q=>q.aula?'aula':q.horno?'horno':'');
       assert.deepEqual(oficios(lug),oficios(tarde),caso+' cada oficio conserva su casa');
@@ -28,6 +53,33 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
       if(horno&&lug.fuente&&lug.pino){
         const calle={W,H,yg:sit.yg,u:lug.kiosko[2],fondo:sit.fondoCalle,centro:(lug.pino.x0+lug.pino.x1)/2,
           puertas:lug.umbrales.map(q=>q.puerta[0]),umbrales:lug.umbrales,fuente:lug.fuente,kiosko:lug.kiosko,limites:lug.borde};
+        if(navidad){
+          calle.portal=lug.nacimiento;
+          for(let dia=16;dia<=23;dia++){
+            const obra=coreografia(calle,programaCalle('2026-12-'+dia,19));
+            const casa=lug.umbrales.find(c=>c.lucero===obra.lucero);
+            assert.ok(casa,caso+' el vitral pertenece a una casa');
+            if(dia===16)assert.equal(casa,horno,caso+' recibe Alba');
+            if(dia===18&&aula)assert.equal(casa,aula,caso+' recibe Celia');
+            assert.equal(obra.destino[0],casa.puerta[0],caso+' los faroles llegan a esa puerta');
+            const [x,y,k]=casa.lucero;
+            const [a,b,r]=lug.nacimiento;
+            const fuera=([u,v,z])=>{
+              for(const local of [horno,aula]){
+                if(!local)continue;
+                const [px,py,s]=local.distintivo;
+                assert.ok(Math.abs(px-u)>3.4*s+z||Math.abs(py-v)>2.23*s+z,
+                  caso+' el lucero del '+dia+' tapa una placa');
+              }
+            };
+            fuera([x,y,1.94*k]);
+            const inicio=viajePosada(obra,26),fin=viajePosada(obra,33);
+            assert.deepEqual(inicio.slice(0,2),[x,y]);
+            assert.ok(Math.hypot(fin[0]-a,fin[1]-(b-13.3*r))<.001,caso+' llega al portal');
+            for(let i=0;i<=140;i++)fuera(viajePosada(obra,26+i/20));
+            noches++;
+          }
+        }
         for(const [h,local] of [[8,horno],[12,lug.umbrales.findLast(q=>!q.aula)],[14,aula]]){
           const obra=coreografia(calle,programaCalle('2026-12-14',h));
           assert.equal(obra.puesto,local.puerta,caso+' abre en su fachada a las '+h);
@@ -81,5 +133,35 @@ for(const [forma,W,H,by,bx] of encuadres)for(const sol of [-1,1]){
     }
   }
 }
-assert.ok(portales>=20&&placas>=60);
-console.log('348 ·',portales,'portales y',placas,'distintivos sobre su propio tejado');
+assert.ok(portales>=20&&placas>=60&&noches>=144);
+console.log('348 ·',reflejos,'reflejos dentro de la teja');
+console.log('348 ·',portales,'portales y',placas,'distintivos y',noches,'posadas');
+
+// De retoño a árbol grande. El conacaste comparte suelo con el último
+// puesto en las pantallas anchas. El horno y la escuela deben seguir ahí.
+let copas=0;
+for(const [W,H,bx,escala] of [[1120,757,291,1],[1360,660,530,1],[1440,774,466,1],
+    [1680,880,533,1],[1920,880,653,1.2],[1920,1080,576,1.35],[2560,880,1173,1.2]]){
+  const k=escalaValle(W,H,'esc'),ra=34*k,by=.92*H;
+  for(const sol of [-1,1])for(const navidad of [true,false]){
+    const opts={forma:'esc',W,H,bx,by,escala,sol,navidad,patio:true,techo:H*.42};
+    const fila=sitiosPueblo(opts).piezas.filter(q=>q.tipo==='casa');
+    assert.ok(fila.length>=2,W+' dos fachadas también sin árbol');
+    for(const edad of [0,.99,1,2,4,6]){
+      const arbol=alBordeDelPueblo({x:bx-ra-10,y:by+3,k,ra,...arbolDelPrimerDia(edad)},'esc',bx);
+      const limites=cajasArbol(arbol);
+      const sit=sitiosPueblo({...opts,linde:arbol.linde}),lug=lugaresPueblo(sit);
+      assert.ok(lug.umbrales.some(c=>c.aula)&&lug.umbrales.some(c=>c.horno),W+' conserva ambos oficios');
+      assert.ok(lug.umbrales.length>=fila.length,W+' caben todas las casas');
+      assert.ok(limites.every(c=>c[2]<bx-12),W+' la copa deja ver la salida');
+      const fin=Math.min(...limites.map(c=>c[0]));
+      for(const q of sit.piezas.filter(q=>q.tipo==='casa')){
+        const c=piezasCasa(q.x,sit.yg,q.s,q.i,sit.u,sol);
+        assert.ok([...c.techo,...c.techoS].every(([x])=>x<fin-2),W+' alero libre a los '+edad+' años');
+      }
+      if(navidad)assert.ok(sit.plaza.pesebre,W+' conserva el portal');
+      copas++;
+    }
+  }
+}
+console.log('348 ·',copas,'distribuciones de la calle junto al conacaste');
