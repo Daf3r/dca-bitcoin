@@ -336,15 +336,7 @@ function apilar(ui) {
 // (también la semana 53) no rompe un hilo. Una pausa no es una racha.
 function tejer(ui) {
   const {lista,elegido} = ui;
-  const tramos = [];
-  let r = null;
-  lista.forEach((s,j)=>{
-    if (!s.n) { r=null; return; }
-    if (!r) { r = {a:j,b:j,sats:0,n:0}; tramos.push(r); }
-    r.b=j;
-    r.sats+=s.sats;
-    r.n+=s.n;
-  });
+  const tramos = ui.obra.grupos.filter(t=>t.tipo==='racha');
   const mejor = tramos.reduce((a,b)=>a.b-a.a>=b.b-b.a?a:b);
   let i;
   ui.titulo('El hilo dorado','El hilo une semanas seguidas con compras. Toca un rombo para ver su racha o una raya para visitar una pausa.');
@@ -397,6 +389,7 @@ function tejer(ui) {
       ui.anunciar('En el telar',(i-a+1)+' de '+n+' semanas',cuenta(lista[i].n)+' · '+sats(lista[i].sats));
     } else if (hilo) ui.anunciar(hilo===mejor?'Racha más larga':hilo===tramos.at(-1)?'Última racha':'Racha',n+(n===1?' semana':' semanas')+' · '+sats(hilo.sats),
       fecha(lista[a].desde)+' – '+fecha(lista[b].hasta)+' · '+cuenta(hilo.n));
+    else if(ui.obra.grupos.at(-1)?.tipo==='curso' && i===lista.length-1)ui.anunciar('En curso','Semana abierta',cuando(lista[i]));
     else ui.anunciar('Pausa','Semana sin compras',cuando(lista[i]));
     ui.obraOriginal(i,'Ver esta semana');
   }

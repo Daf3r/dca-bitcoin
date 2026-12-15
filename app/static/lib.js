@@ -1533,6 +1533,36 @@ export function estrellasConstelacion(items, minEscala = 120, max = ESTRELLAS_PO
       x: 0.5 + 0.5 * r * Math.cos(a), y: 0.5 + 0.5 * r * Math.sin(a), mag: Math.min(1, Math.max(0.15, Math.sqrt(c.sats / mediana) / 2)) };
   });
 }
+/**
+ * Cada mes enlaza las estrellas que contienen alguna de sus compras.
+ * Una semana que cruza de mes puede pertenecer a dos figuras. Se reparte
+ * el importe por fecha real, sin sumar esa semana completa en ambos meses.
+ */
+export function mesesDelCielo(items, estrellas) {
+  const porMes = new Map();
+  function incluir(fecha, sats, i) {
+    const mes = fecha.slice(0,7);
+    let grupo = porMes.get(mes);
+    if (!grupo) {
+      grupo = { mes, n:0, sats:0, indices:new Set() };
+      porMes.set(mes,grupo);
+    }
+    grupo.indices.add(i);
+    grupo.n++;
+    grupo.sats += sats;
+  }
+  if (estrellas[0]?.semanal) {
+    const porSemana = new Map(estrellas.map(e=>[semana(e.desde),e.i]));
+    for (const c of items) {
+      if (c.tipo==='venta' || c.anulada_ts) continue;
+      const i = porSemana.get(semana(c.fecha));
+      if (i!=null) incluir(c.fecha,c.sats,i);
+    }
+  } else for (const e of estrellas) incluir(e.fecha,e.sats,e.i);
+  return Array.from(porMes.values(),g=>({...g,indices:[...g.indices].sort((a,b)=>a-b)}))
+    .sort((a,b)=>a.mes.localeCompare(b.mes));
+}
+
 /** Lo que se lee al tocar una estrella: su compra o, con una por semana, su semana. */
 export function textoEstrella(s) {
   if (!s.semanal) return `${fechaLarga(s.fecha)} · +${entero(s.sats)} sats${s.extra ? ' · compra extra' : ''}`;
@@ -1661,6 +1691,27 @@ export function semanasManta(items, hoy = hoyISO()) {
     anios.push({ anio: a, semanas, sats: satsAnio, nCompras: nAnio, semanasConCompra: conCompra, enCurso: a === a1 });
   }
   return { anios, celdas, semanasConCompra: celdas.filter((c) => c.n).length };
+}
+
+/**
+ * Hilos contiguos del telar. El cambio de año no corta una racha.
+ * Una semana vacía aún abierta tampoco cuenta como pausa, ni el domingo.
+ */
+export function tramosDeManta(celdas, hoy=hoyISO()) {
+  const tramos = [];
+  /** @type {{tipo:string,a:number,b:number,n:number,sats:number}|undefined} */
+  let actual;
+  for (const [i,s] of celdas.entries()) {
+    const tipo = s.n ? 'racha' : s.hasta<hoy ? 'pausa' : 'curso';
+    if (actual?.tipo!==tipo) {
+      actual={tipo,a:i,b:i,n:0,sats:0};
+      tramos.push(actual);
+    }
+    actual.b=i;
+    actual.n+=s.n;
+    actual.sats+=s.sats;
+  }
+  return tramos;
 }
 
 /** Lo que dice la manta en total, para los lectores de pantalla. */

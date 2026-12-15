@@ -234,3 +234,18 @@ El sendero sube, baja o permanece a la misma altura según la diferencia en sats
 - El módulo de ilustraciones se pide cuando hace falta. Cámara y Río comparten una única petición incluso al cambiar de escena con la descarga en curso. La vista anterior descarta el dibujo si ya no le corresponde. Los datos y los controles se pueden utilizar aunque no llegue la ilustración.
 - Con el mismo libro de prueba y compresión gzip, el HTML, el CSS y el grafo de módulos inicial pasaron de 888 365 bytes en el campamento 367 a 884 811 bytes. Hay un módulo estático más. Es una medición de tamaño y queda por medir el tiempo de carga en el teléfono.
 - `node tests/dieciseis_viajes.mjs` comprueba las fechas, el saldo, los meses sin compras, los muelles, la llegada tardía del dibujo, el arrastre, el teclado y el regreso desde Constancia. `node tests/dieciseis_album.mjs` recorre las once láminas de TV en cinco tamaños. `tests/cuarta_galeria.mjs`, `tests/septima_galeria.mjs` y `tests/octava_imprenta.mjs` cubren el lector, los talleres, los libros cortos y los de miles de movimientos.
+
+## 370 · Una figura por mes
+
+En Constelación, elegir un mes une sus estrellas con la menor longitud total de trazo. El calendario ofrece solo los meses con compras. Al avanzar entre estrellas del mismo mes se mueve el aro y se conserva la figura. «Ver conjunto» devuelve todo el cielo. Las estrellas admiten toque, flechas y lectura desde el control de recorrido.
+
+Las compras de la misma fecha se distinguen hasta las 600 estrellas. Después se agrupan por semana. Una semana que cruza el día 1 puede aparecer en dos figuras si tuvo compras en ambos meses. Cada figura suma únicamente las compras de su mes. A partir de 301 estrellas, una sola superficie táctil busca la estrella más cercana para limitar el número de elementos del dibujo.
+
+## 371 · El hilo de las semanas
+
+En Manta, el hilo dorado une semanas con compras y las puntadas cortas distinguen las pausas. Un aro abierto reserva la semana actual hasta el domingo si aún no hay compras. La trama incluye las compras extra, como el resto de la Galería. Constancia mantiene su propio criterio de compras habituales.
+
+El selector recorre rachas y pausas con su fecha de inicio. El resumen del tramo se mantiene a la vista al recorrer sus semanas. Las semanas sin compras se pueden consultar y el botón para abrir compras solo aparece cuando corresponde.
+
+- `node tests/dieciseis_hilos.mjs` comprueba cambios de año, semanas entre dos meses, pausas, un domingo, cifras y hasta 5 000 compras. También comprueba que las flechas conserven su posición, que el toque alcance la estrella y que la figura permanezca al recorrer el mes. Pasó en Chromium y WebKit de Linux a 320, 430 y 1280 px, con letra muy grande, alto contraste y movimiento reducido en el ancho menor.
+- Se volvieron a probar los seis talleres, el lector, la imprenta, la estrella guía y el recorrido de libros grandes. Con la misma medición gzip del campamento 369, el conjunto inicial pasa de 884 811 a 888 643 bytes. Las figuras y los hilos se calculan al abrir cada obra.
