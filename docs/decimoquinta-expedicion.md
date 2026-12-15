@@ -1,6 +1,6 @@
 # Decimoquinta expedición · Una plaza con sitio para todos
 
-23 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
+24 campamentos a partir de `4152f5d`. Primero se comprueba lo que ve una persona que abre Resumen y se queda mirando el pueblo. Los ensayos usan un libro ficticio. Cada entrega lleva sus pruebas en la rama de trabajo.
 
 ## 1. Sitio para caminar
 
@@ -44,6 +44,7 @@
 | 348 | Remodelar las dos filas de casas, integrar los letreros y separar el nacimiento, las puertas y los puestos. |
 | 349 | La gallina y sus pollitos junto al horno. Separar las aves del farol y conservar la visita y la mejenga. |
 | 350 | Devolver a los osos su nitidez al terminar cada lance. Conservar la pesca y un único lienzo. |
+| 351 | Leer el informe y la custodia sin perder las partes pequeñas. Encuadrar el mapa, el Observatorio y el Anuario completos en el portafolio. |
 
 **346 · La torre del río.** Se adelantó a petición del usuario. Las mismas piedras se reconocen en la galería, el taller y la sala. El agua, la cascada y el pescador mantienen su ritmo al elegir otra compra. En los accesos de los extremos aparecen las piedras correspondientes. Las vetas doradas identifican compras extra. La estrella de la galería señala la selección y la del taller indica dónde se alcanzó cada porcentaje. El taller permite tocar también una piedra anterior. Sin importes ni nombres en el dibujo.
 
@@ -96,6 +97,10 @@
   - Se comparó el mismo turno de las 8 del 10 de marzo con `4d54017` en Chromium de Linux. En 430 × 873 a 3×, el lienzo de la plaza pasó de 1074 × 344 a 852 × 381 píxeles. Cada punto de la pantalla usa 3 píxeles en lugar de 2,55. En 1360 × 768 a 2× pasó de 1,42 a 2. También se probaron anchos de 320, 390, 768 y 1440 px. La superficie dibujada en el teléfono pasó de 369.456 a 324.612 píxeles. Queda por medir la fluidez en un aparato físico.
   - `catorce_continuidad.mjs` sigue al pescador al girar el teléfono. La prueba pasó en Chromium y WebKit de Linux. El cuento recupera el ancho de la plaza antes del cambio de hora y las figuras reutilizan sus moldes al volver del muelle. Se reduce primero la dimensión que se encoge para respetar el límite de píxeles también entre escrituras.
   - El giro también podía dejar un segundo redibujado en espera. Al pasar de 430 a 398 px, el espacio del saldo cambió de 290 a 284 px. El observador del saldo esperaba al final de la subida, aunque el de la montaña ya había ajustado las dos medidas. En `69be6db`, con 5,5 o 7,8 segundos reservados a la escena, ese aviso sustituía el lienzo durante el cuento. El dibujo que toma las medidas nuevas ahora cancela el aviso pendiente. Chromium conservó el lienzo en las tres pruebas (sin reserva, 5,5 y 7,8 segundos). La prueba de los 5,5 segundos quedó en `catorce_continuidad.mjs` y pasó también en WebKit.
+- **351.** Al cerrar el informe de un año, el texto ocupaba 1.199 px en el Observatorio de escritorio y dejaba media página vacía bajo la curva. Ahora la curva y los movimientos comparten la primera fila. El cambio de valor y la custodia comparten la segunda. Con el mismo libro de 52 compras, a 1.400 px de ancho la hoja ocupa 1.031 px. Por debajo de 810 px se conserva una columna y el mismo orden de lectura.
+  - Con 1 sat de 1.211.769 en una billetera, la ficha decía «0%» y atribuía el 100% al exchange. Ahora se ven «<1%» y «>99%». La voz del anillo y las barras del informe los anuncian como «menos del 1%» y «más del 99%». Sin saldo se omiten los porcentajes. Las cantidades, la conciliación y los CSV mantienen sus valores.
+  - Se comprobó el informe con dos billeteras, nombre largo y exchange, con el comparador abierto y cerrado. Chromium y WebKit de Linux cubrieron 320, 390, 768, 810 y 1280 px, con letra grande y movimiento reducido a 320 y 810 px. Se revisaron con axe los diálogos a 320, 810 y 1280 px. `catorce_cierre.mjs` comprueba las dos filas y el sat suelto. `test_lib.mjs` cubre las partes pequeñas y el saldo cero.
+  - La primera hoja del Anuario aprovecha hasta 76 rem en pantalla alta. `CAPTURAS=/tmp/portafolio node tests/portafolio.mjs` obtiene las cinco imágenes con datos de prueba. Antes de tomar las tres vistas con diálogo, comprueba que el mapa, el informe y el Anuario caben desde el principio de la hoja hasta el pie. El panel sale a 2880 × 1880 px, el móvil a 1170 × 2532, el mapa a 1290 × 3120, el Observatorio a 2800 × 2520 y el Anuario a 2560 × 2640.
 
 ## 347 · Del saldo a la plaza
 

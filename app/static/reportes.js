@@ -1,4 +1,4 @@
-import { aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, ubicacionSats, usd, usd0 } from './lib.js';
+import { aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, parteCustodia, ubicacionSats, usd, usd0 } from './lib.js';
 import { diaCorto, domingo, rachaTxt } from './cadencia.js';
 export { rachaTxt, semanas } from './cadencia.js';
 import { cuadrar,enPausa } from './cuentas.js';
@@ -495,17 +495,24 @@ export function pintarUbicacion() {
     return a;
   });
   pintarAnillo($('ub-dona-svg'), arcos.length ? arcos : [{ clase: 'an-naranja', desde: 0, hasta: 0 }]);
-  $('ub-pct').textContent = `${Math.round(u.pctWallet)}%`;
-  const detalle = varias ? u.partes.filter((p) => p.sats > 0).map((p) => `${Math.round(porc(p.sats))}% en ${p.nombre}`).join(', ') : '';
+  const parte = (sats, voz = false) => parteCustodia(sats, R.sats, voz);
+  $('ub-pct').textContent = parte(u.wallet) || '—';
+  const detalle = varias ? u.partes.filter((p) => p.sats > 0).map((p) => `${parte(p.sats, true)} en ${p.nombre}`).join(', ') : '';
   const lb = vozLibro();
-  $('ub-dona').setAttribute('aria-label', (varias
-    ? `${Math.round(u.pctWallet)}% de ${lb ? 'los sats en las wallets' : 'tus sats en tus wallets'}${detalle ? ` (${detalle})` : ''} y ${Math.round(100 - u.pctWallet)}% en el exchange`
-    : `${Math.round(u.pctWallet)}% de ${lb ? 'los sats en la wallet' : 'tus sats en tu wallet'} y ${Math.round(100 - u.pctWallet)}% en el exchange`)
-    + (enBilletera ? `, contando las ${ventasW ? 'compras y ventas' : 'compras'} ${lb ? 'anotadas' : 'que anotaste'} en la billetera` : ''));
-  const lleno = (el, sats, parte) => { el.textContent = ''; dual(el, `${entero(sats)} sats`, satsCorto(sats)); el.append(` · ${Math.round(parte)}%`); };
+  const donde = varias ? (lb ? 'los sats en las wallets' : 'tus sats en tus wallets') : (lb ? 'los sats en la wallet' : 'tus sats en tu wallet');
+  $('ub-dona').setAttribute('aria-label', R.sats > 0
+    ? `${parte(u.wallet, true)} de ${donde}${detalle ? ` (${detalle})` : ''} y ${parte(u.exchange, true)} en el exchange`
+      + (enBilletera ? `, contando las ${ventasW ? 'compras y ventas' : 'compras'} ${lb ? 'anotadas' : 'que anotaste'} en la billetera` : '')
+    : 'Sin saldo para repartir');
+  const lleno = (el, sats) => {
+    el.textContent = '';
+    if (sats === 1) el.append('1 sat');
+    else dual(el, `${entero(sats)} sats`, satsCorto(sats));
+    if (R.sats > 0) el.append(` · ${parte(sats)}`);
+  };
   const principal = u.partes.find((p) => p.id === 0);
   $('ub-w-t').textContent = varias ? 'Mi wallet' : lb ? 'En la wallet' : 'En tu wallet';
-  lleno($('ub-w'), varias ? (principal?.sats ?? 0) : u.wallet, varias ? porc(principal?.sats ?? 0) : u.pctWallet);
+  lleno($('ub-w'), varias ? (principal?.sats ?? 0) : u.wallet);
   // (70) Cada wallet es un botón que abre su detalle: todo lo que entró y salió, con el saldo corrido.
   $('ub-w-b').setAttribute('aria-label', `${$('ub-w-t').textContent}: ver lo que entró y salió`);
   const filaE = $('ub-e').closest('div');
@@ -527,12 +534,12 @@ export function pintarUbicacion() {
       ver.append(marca, nombre);
       dt.append(ver);
       const dd = document.createElement('dd');
-      lleno(dd, p.sats, porc(p.sats));
+      lleno(dd, p.sats);
       fila.append(dt, dd);
       filaE.before(fila);
     });
   }
-  lleno($('ub-e'), u.exchange, 100 - u.pctWallet);
+  lleno($('ub-e'), u.exchange);
 }
 $('ub-anotar').addEventListener('click', () => abrirHoja(null, 'traslado'));
 

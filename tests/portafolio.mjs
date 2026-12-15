@@ -12,9 +12,9 @@ assert.ok(destino, 'Indica la carpeta de salida en CAPTURAS');
 const vistas = [
   ['01-dashboard-escritorio', 1440, 940, 2, 12, 'claro', null, '#m-yo'],
   ['02-resumen-movil', 390, 844, 3, 20.5, 'oscuro', null, '#m-yo'],
-  ['03-mapa-de-metas', 430, 932, 3, 8, 'claro', 'd-ruta', '#ru-paisaje svg'],
-  ['04-observatorio', 1400, 1110, 2, 15, 'claro', 'd-observatorio', '#ob-curva svg'],
-  ['05-anuario-del-valle', 1280, 1230, 2, 19, 'oscuro', 'd-anuario', '#an-relieve svg'],
+  ['03-mapa-de-metas', 430, 1040, 3, 8, 'claro', 'd-ruta', '#ru-paisaje svg'],
+  ['04-observatorio', 1400, 1260, 2, 15, 'claro', 'd-observatorio', '#ob-curva svg'],
+  ['05-anuario-del-valle', 1280, 1320, 2, 19, 'oscuro', 'd-anuario', '#an-relieve svg'],
 ];
 if (process.argv.includes('--pestanas')) vistas.push(
   ['06-resumen', 390, 844, 3, 18.3, 'oscuro', null, '#t-recibo'],
@@ -131,10 +131,11 @@ try {
         };
       });
       assert.deepEqual(control, {modal, ancho:width, dialogo:true, datos:false, sesion:true, carga:false}, nombre + ' ' + JSON.stringify(control));
-      if (numero === 4) {
-        assert.ok(await p.locator('#ob-hoja').evaluate(e =>
-          e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1),
-          'La captura debe incluir la última línea del Observatorio');
+      const hoja = {3:'#ru-contenido', 4:'#ob-hoja', 5:'#an-papel'}[numero];
+      if (hoja) {
+        assert.ok(await p.locator(hoja).evaluate(e =>
+          e.scrollTop <= 1 && e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1),
+          nombre + ' debe incluir la hoja completa, desde el inicio hasta el último botón');
         await p.mouse.move(10, 10);
       }
       const png = await capturar(p, numero);

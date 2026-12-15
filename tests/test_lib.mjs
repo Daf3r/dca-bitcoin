@@ -743,6 +743,10 @@ const u2 = ubicacionSats([tr(1500)], 1000);
 eq([u2.wallet, u2.exchange, u2.pctWallet], [1000, 0, 100], 'la wallet nunca supera el saldo (si vendiste lo que quedaba en el exchange, se recorta)');
 eq(ubicacionSats([tr(100, 'a_exchange')], 1000).wallet, 0, 'la wallet nunca es negativa');
 eq(ubicacionSats([tr(600)], 0).pctWallet, 0, 'con saldo cero no se divide');
+eq([0, 1, 100, 3456, 9900, 9999, 10000].map(n => L69.parteCustodia(n, 10000)),
+  ['0%', '<1%', '1%', '35%', '99%', '>99%', '100%'], '351 · solo una parte vacía o completa dice 0% o 100%');
+eq(L69.parteCustodia(0, 0), '', '351 · sin saldo no hay porcentaje de custodia');
+eq([1, 9999].map(n => L69.parteCustodia(n, 10000, true)), ['menos del 1%', 'más del 99%'], '351 · los extremos también se pueden escuchar');
 eq([walletNeto([tr(5), tr(2, 'a_exchange')]), walletNeto(null)], [3, 0], 'walletNeto suma con signo y tolera null');
 // Varias wallets (idea 156): cada una cuenta lo suyo, nunca negativo, y entre todas nunca más que el saldo
 const trw = (sats, wallet_id = null, sentido = 'a_wallet') => ({ sats, sentido, wallet_id });

@@ -8,6 +8,9 @@ try {
   for (const width of [390,1280,320]) {
     const {p,abrir,cerrar,foto}=await pagina(b,s.url,{width,muestra:true,dia,hora:15,tema:width===390?'oscuro':'claro'});
     await p.clock.setFixedTime(new Date(dia+'T18:00:00Z'));
+    if(width===1280)await p.route('**/api/traslados',ruta=>ruta.fulfill({json:[
+      {id:351,fecha:'2026-12-11',sentido:'a_wallet',wallet_id:null,sats:1},
+    ]}));
     await abrir();
     const cierre=p.locator('#balance-mes');
     await p.evaluate(()=>document.getElementById('tramo').scrollIntoView());
@@ -56,6 +59,24 @@ try {
       assert.match(await p.innerText('#ob-balance'),/Precio/);
       await p.click('#ob-cerrar');
       assert.equal(await p.evaluate(()=>document.activeElement.id),'bm-calendario');
+    }
+    if(width===1280){
+      assert.equal(await p.innerText('#ub-pct'),'<1%');
+      assert.equal(await p.innerText('#ub-w'),'1 sat · <1%');
+      assert.match(await p.getAttribute('#ub-dona','aria-label'),/menos del 1% .* más del 99%/);
+      await p.click('#pestanas [data-pestana="graficos"]');
+      await p.click('#ob-atajo');
+      assert.equal(await p.locator('#ob-reparto strong').first().innerText(),'1 sat');
+      const partes=await p.locator('#ob-reparto progress').evaluateAll(barras=>
+        barras.map(b=>[b.getAttribute('aria-valuetext'),b.parentElement.innerText.trim()]));
+      assert.deepEqual(partes,[['menos del 1%','<1%'],['más del 99%','>99%']]);
+      assert.ok(await p.evaluate(()=>{
+        const [curva,movs,cambio,custodia]=['ob-tendencia','ob-totales','ob-cuentas','ob-reparto']
+          .map(id=>document.getElementById(id).getBoundingClientRect());
+        return curva.right<=movs.left && cambio.right<=custodia.left
+          && Math.max(curva.bottom,movs.bottom)<=Math.min(cambio.top,custodia.top);
+      }),'351 · dos columnas y ningún cruce entre las cuatro secciones');
+      await p.click('#ob-cerrar');
     }
     await cerrar();
     console.log('286, 288, 289 y 291 · cierre y observatorio',width);
