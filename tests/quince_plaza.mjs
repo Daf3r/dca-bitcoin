@@ -18,6 +18,14 @@ try{
       await escena.waitFor();
       assert.equal(await escena.count(),1);
       assert.equal(await p.locator('dialog[open]').count(),0);
+      // Las puertas de la terraza se ven completas por encima de las
+      // dos lámparas, también al añadir las guirnaldas de diciembre.
+      const margen=await p.locator('#montana .v-pueblo').evaluate(g=>{
+        const base=g.querySelector('.v-teja-atras + .v-puerta')?.getBoundingClientRect().bottom;
+        const remate=g.querySelector('.v-farol-lampara').getBoundingClientRect().top;
+        return remate-base;
+      });
+      assert.ok(margen>0,`${width} px · margen del farol bajo la terraza ${margen}`);
       if(pc){
         await p.waitForSelector('#montana > .v-paseantes[data-escena="familia"][data-actividad="pesca"]');
         const libre=await p.locator('#montana .lago').evaluate(lago=>{
