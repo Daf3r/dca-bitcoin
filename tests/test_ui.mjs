@@ -94,6 +94,19 @@ const ponerFecha = async (p, f) => { await p.click('#h-dia-otro'); await p.fill(
 const abrirFiltros = async (p) => { if (await p.locator('#l-filtros').isVisible() && (await p.getAttribute('#l-filtros', 'aria-expanded')) !== 'true') await p.click('#l-filtros'); };
 const abrirFechas = async (p) => { await abrirFiltros(p); if ((await p.getAttribute('#l-mas', 'aria-expanded')) !== 'true') await p.click('#l-mas'); };
 const verVista = async (p, v) => { await p.click(`#vistas button[data-vista="${v}"]`); await p.waitForTimeout(400); };
+// La respuesta y el cierre de la hoja son dos señales distintas. Este paso
+// exige un solo clic, incluso si la red tarda. No acepta confirmar por su cuenta.
+async function pulsarYEsperarPost(p, selector, ruta) {
+  const [respuesta] = await Promise.all([
+    p.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname === ruta),
+    p.click(selector),
+  ]);
+  assert.ok(respuesta.ok(), `${ruta} devolvió ${respuesta.status()}`);
+}
+async function guardarUnToque(p, ruta) {
+  await pulsarYEsperarPost(p, '#guardar', ruta);
+  await p.locator('#hoja[hidden]').waitFor({ state: 'attached' });
+}
 // El aviso se decide en el propio clic. Una hoja que tarda en cerrarse por
 // la red o la transición no equivale a una petición de confirmación.
 async function guardarYCerrarHoja(p) {
@@ -533,8 +546,7 @@ try {
         await p.fill('#h-sats', String(satsDe(mediana)));
         await ponerFecha(p, libre);
         ok(await p.locator('#hoja-calc .costo').count() === 1, 'la hoja dice cómo mueve el costo promedio');
-        await p.click('#guardar');
-        await p.waitForTimeout(1500);
+        await guardarUnToque(p, '/api/compras');
         eq((await datos(p, '/api/compras')).length, compras.length + 1, 'compra normal: se guarda al primer toque');
 
         // Una cifra 12 veces mayor avisa y exige el segundo toque.
@@ -549,8 +561,7 @@ try {
         ok(/veces más que tu compra habitual/.test(await p.textContent('#hoja-error')), 'avisa de la cifra rara');
         eq((await p.textContent('#guardar')).trim(), 'Sí, guardar así', 'el botón pide confirmar');
         eq((await datos(p, '/api/compras')).length, compras.length + 1, 'el primer toque no guarda');
-        await p.click('#guardar');
-        await p.waitForTimeout(1500);
+        await guardarUnToque(p, '/api/compras');
         eq((await datos(p, '/api/compras')).length, compras.length + 2, 'el segundo toque guarda');
         // Compra extra con nota: no avisa de la cifra rara, se guarda marcada y se ve aparte en la lista.
         await p.waitForTimeout(6000);
@@ -562,8 +573,7 @@ try {
         await p.click('#h-avanzado summary');
         await p.check('#h-extra');
         await p.fill('#h-nota', 'cayó 20 %');
-        await p.click('#guardar');
-        await p.waitForTimeout(1500);
+        await guardarUnToque(p, '/api/compras');
         const tras = await datos(p, '/api/compras');
         eq(tras.length, compras.length + 3, 'la extra se guarda al primer toque, sin aviso de cifra rara');
         const guardada = tras.find((c) => c.fecha === libre3);
@@ -580,8 +590,7 @@ try {
         eq(await p.locator('#h-avanzado [data-no-traslado]').evaluateAll((els) => els.every((el) => el.hidden)), true, 'los dólares no aplican a un traslado: se ocultan');
         await p.fill('#h-sats', '300000');
         ok(/Quedarán 300,000 sats en tu wallet/.test(await p.textContent('#hoja-calc')), 'la hoja dice cuántos sats quedarán en la wallet');
-        await p.click('#guardar');
-        await p.waitForTimeout(1500);
+        await guardarUnToque(p, '/api/traslados');
         eq((await datos(p, '/api/traslados')).length, 1, 'el traslado se guarda');
         eq((await datos(p, '/api/compras')).length, antesT.length, 'un traslado sin comisión no crea ningún gasto');
         ok(await p.locator('#ub-datos').isVisible(), 'con un traslado sale la dona');
@@ -599,8 +608,7 @@ try {
         await p.fill('#h-sats', '100000');
         await p.click('#h-avanzado summary');
         await p.fill('#h-comision', '300');
-        await p.click('#guardar');
-        await p.waitForTimeout(2000);
+        await guardarUnToque(p, '/api/traslados');
         const trasAhora = await datos(p, '/api/traslados');
         const comprasAhora = await datos(p, '/api/compras');
         eq(trasAhora.length, 2, 'el segundo traslado se guarda');
@@ -682,8 +690,8 @@ try {
         ok(await p.locator('#dc-avisos').isVisible() && !(await p.locator('#dc-menu').isVisible()), `${quien}: se abre la vista de avisos`);
         eq((await p.textContent('#av-estado')).trim(), 'Los avisos están apagados en este dispositivo.', `${quien}: empieza apagado`);
         ok((await p.textContent('#av-interruptor')).includes('Activar') && !(await p.locator('#av-lista').isVisible()), `${quien}: ofrece activar y no muestra casillas`);
-        await p.click('#av-interruptor');
-        await p.waitForTimeout(900);
+        await pulsarYEsperarPost(p, '#av-interruptor', '/api/push/suscribir');
+        await p.waitForSelector('#av-interruptor[data-activo="1"]:enabled');
         eq((await p.textContent('#av-estado')).trim(), 'Los avisos están activados en este dispositivo.', `${quien}: se activa`);
         eq(await p.$$eval('#av-lista input', (xs) => xs.map((x) => x.dataset.cat)), esperadas, `${quien}: solo ve sus categorías`);
         ok((await p.$$eval('#av-lista input', (xs) => xs.map((x) => x.checked))).length === esperadas.length, `${quien}: casillas`);
@@ -754,8 +762,8 @@ try {
           eq(await p.inputValue('#av-w-monto'), '1,500,000', 'admin: y al volver a encenderla el monto sigue ahí');
         }
         // Desactivar borra el dispositivo del servidor.
-        await p.click('#av-interruptor');
-        await p.waitForTimeout(700);
+        await pulsarYEsperarPost(p, '#av-interruptor', '/api/push/baja');
+        await p.waitForSelector('#av-interruptor[data-activo="0"]:enabled');
         eq((await p.textContent('#av-estado')).trim(), 'Los avisos están apagados en este dispositivo.', `${quien}: se desactiva`);
         ok(!(await p.locator('#av-lista').isVisible()), `${quien}: sin casillas al apagar`);
         eq((await p.textContent('#av-error')).trim(), '', `${quien}: sin errores`);
