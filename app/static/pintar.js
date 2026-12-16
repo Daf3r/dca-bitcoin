@@ -30,7 +30,7 @@ import { pintarNovedades } from './novedades.js';
 import { pintarMedallasResumen, refrescarHistoria } from './historia.js';
 import { pintarDiario } from './diario.js';
 import { pintarCapsulas } from './capsulas.js';
-import { colocarMedallas, historiaVisible, invitarAnotar } from './pestanas.js';
+import { colocarMedallas, historiaVisible, invitarAnotar, irAPestana } from './pestanas.js';
 import { pintarBalance } from './balance-mes.js';
 import { pintarCaida, pintarComienzo, pintarEquilibrio, pintarReportes, pintarUbicacion } from './reportes.js';
 
@@ -315,6 +315,20 @@ new IntersectionObserver(([entrada]) => {
 // Cambiar la vista no modifica el libro ni la meta de otra cuenta.
 let etapasGrandes=false;
 let vistaDePueblos='';
+// El saldo puede pedir la meta antes de que se descargue el resto del
+// libro. La pestaña se elige aquí, cuando ya se conocen las paradas.
+$('tramo').addEventListener('libro:abrir-meta', () => {
+  const activa = $('principal').dataset.pestana;
+  if (activa && activa !== 'resumen') irAPestana('resumen', { desplazar:false });
+  if (etapasGrandes) { etapasGrandes = false; pintarTramo(); }
+  $('t-progreso').open = true;
+  const ritmo = $('t-ritmo'), tramo = $('tramo');
+  ritmo.focus({preventScroll:true});
+  // Con letra grande o en horizontal el centro de la tarjeta puede
+  // dejar el control enfocado detrás de la cabecera.
+  const destino = tramo.offsetHeight > innerHeight ? ritmo : tramo;
+  destino.scrollIntoView({block:'center',behavior:'instant'});
+});
 $('t-intercambiar').addEventListener('click',()=>{
   etapasGrandes=!etapasGrandes;
   pintarTramo();

@@ -16,11 +16,11 @@ const css=await readFile(new URL('../app/static/styles.css',import.meta.url),'ut
 assert.ok(css.trimEnd().endsWith(':root { --fin-estilos: 1; }'),'insertar las reglas nuevas antes de la marca de fin de styles.css');
 const b=await chromium.launch(), s=await servidor('portafolio');
 try {
-  for (const caso of ['personal','teclado','lectura','discreto','tv']) {
+  for (const caso of ['personal','recordada','teclado','lectura','discreto','tv']) {
     const lector=caso==='lectura';
     const {p,cerrar}=await pagina(b,s.url,{
       width:caso==='tv'?1366:caso==='teclado'?1280:390, height:caso==='tv'?768:844, dia:'2026-12-15',
-      lector,muestra:true,efectos:'ninguno',
+      lector,muestra:true,efectos:'ninguno',config:caso==='recordada'?{pestana:'graficos'}:{},
     });
     const recursos=[];
     p.on('request',r=>recursos.push(new URL(r.url())));
@@ -77,8 +77,9 @@ try {
       }else if(caso==='tv')await p.waitForSelector('html[data-tv] #m-yo');
       else if(caso!=='teclado')assert.equal(await p.textContent('#s-unidad'),'BTC');
       await p.waitForSelector('#montana #m-yo',{state:'attached'});
-      if(caso==='personal'){
+      if(caso==='personal'||caso==='recordada'){
         await comprobarMeta(p);
+        assert.equal(await p.getAttribute('#principal','data-pestana'),'resumen');
       }else if(caso==='teclado'){
         assert.equal(await p.locator('#t-progreso').evaluate(e=>e.open),false,'Escape cancela la visita');
         assert.equal(await p.evaluate(()=>scrollY),0);
@@ -98,6 +99,27 @@ try {
       }
       console.log('362 · '+caso+' · saldo independiente, versión y consultas únicas');
     }finally{soltar();await cerrar();}
+  }
+  // La cabecera también se ve al volver a otra pestaña. Abrir el
+  // detalle en un Resumen oculto deja al lector en el mismo sitio.
+  for(const pestana of ['graficos','historia','movimientos','todo']){
+    const todo=pestana==='todo', movil=pestana==='graficos'||pestana==='historia';
+    const {p,cerrar}=await pagina(b,s.url,{
+      width:movil?430:1280,height:873,muestra:true,
+      config:todo?{pestanas:'todo',pestana:'graficos'}:{pestana},
+    });
+    try {
+      await p.goto(s.url+'/',{waitUntil:'domcontentloaded'});
+      await p.waitForSelector('#tramo:not([hidden])',{state:'attached'});
+      assert.equal(await p.getAttribute('#principal','data-pestana'),todo?null:pestana);
+      if(movil)await p.tap('#prox button');
+      else await p.locator('#prox button').press('Enter');
+      await p.waitForSelector('#principal:not([data-entra])');
+      assert.equal(await p.getAttribute('#principal','data-pestana'),todo?null:'resumen','la meta se muestra desde '+pestana);
+      assert.equal(await p.evaluate(()=>localStorage.getItem('libro.pestana')),todo?'graficos':null);
+      await comprobarMeta(p);
+      console.log('361 · Meta desde '+pestana);
+    }finally{await cerrar();}
   }
   // La visita debe terminar tanto si el toque llega antes como después del fallo.
   for(const archivo of ['app.js','styles.css']){
