@@ -14,7 +14,7 @@ import { datoDeTx, estadoDeTx, seguirTx } from './lista.js';
 // semana, nota, TXID y piedritas); no calcula nada nuevo ni recomienda nada. Editar (o anular un traslado) queda a un toque más,
 // dentro del comprobante. Todo lo que escribió una persona (nota, etiquetas, nombre de la wallet) entra con `textContent`.
 const dlg = $('d-comp');
-let abierto = null; // { clave, origen, inicial } del movimiento a la vista
+let abierto = null; // Movimiento a la vista y foco anterior al primer comprobante.
 
 const nodo = (etiqueta, clase, texto) => {
   const el = document.createElement(etiqueta);
@@ -272,7 +272,8 @@ export function abrirComprobante(clave, origen = null, inicial = clave) {
   if (!registro) return;
   soltarTx?.(); soltarTx = null;
   $('cp-aviso').textContent = '';
-  abierto = { clave, origen, inicial };
+  const focoPrevio = dlg.open ? abierto?.focoPrevio : document.activeElement;
+  abierto = { clave, origen, inicial, focoPrevio };
   const vinculo = $('cp-vinculo'), otra = relacionado(clave);
   vinculo.hidden = !otra;
   vinculo.textContent = otra ? traslado ? 'Ver comisión de red' : 'Ver traslado entre wallets' : '';
@@ -289,9 +290,14 @@ function filaDe(clave) {
   return document.querySelector(clave[0] === 't' ? `#lista .fila[data-tras="${clave.slice(1)}"]` : `#lista .fila[data-id="${clave.slice(1)}"]`);
 }
 dlg.addEventListener('close', () => {
+  if (dlg.open) return; // Ya se abrió otro comprobante.
   soltarTx?.(); soltarTx = null;
-  const clave = abierto?.inicial, origen = abierto?.origen;
+  const { inicial: clave, origen, focoPrevio } = abierto ?? {};
   abierto = null;
+  // El navegador puede devolver el foco antes de «close». Si ya se
+  // eligió otro control, respetarlo incluso al volver a la misma vista.
+  const activo = document.activeElement;
+  if (activo !== document.body && activo !== focoPrevio && !dlg.contains(activo)) return;
   if (clave && !document.querySelector('dialog[open]') && $('hoja').hidden) (origen?.isConnected ? origen : filaDe(clave))?.focus({ preventScroll: true });
 });
 $('cp-cerrar').addEventListener('click', () => dlg.close());

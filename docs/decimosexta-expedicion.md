@@ -236,6 +236,7 @@ Línea abre el último acontecimiento del libro. El renglón «Hoy» permanece e
 
 - Al deslizar la postal, tocar las flechas o mover el selector cambia el recuerdo. Los iconos señalan hasta ocho posiciones del recorrido. El selector permite llegar a todas las demás.
 - El comprobante lleva a la compra que cruzó la meta, incluso si se anotaron dos ese día. Si se lee una carta se abre el lector habitual. En las fechas sin una compra concreta se abre el renglón correspondiente de la cronología.
+- Al cerrar el comprobante se puede mover el selector enseguida. Si el navegador tarda en notificar el cierre, la primera flecha sigue actuando sobre el selector. Al cerrar sin cambiar de control se vuelve al botón de origen.
 - Las cartas cerradas quedan fuera. El módulo de escenas recibe solo el motivo del dibujo. El contenido de las cartas, las notas y los nombres quedan fuera de los SVG.
 - El dibujo se descarga al entrar en pantalla. Si la descarga falla, las medallas, los sellos, el pasaporte y la cronología siguen disponibles.
 
