@@ -18,15 +18,15 @@ async function marcoAutomatico({minuto,obra,lector=false,tardia=false}) {
   });
   await reloj(2,0);
   await abrir('/?motor=svg#tv');
-  let soltar;
+  let soltar,peticiones=0;
   const libre=new Promise(resolve=>{soltar=resolve;});
   const paisaje='**/arte-viajes.js*';
-  await p.route(paisaje,async ruta=>{await libre;await ruta.continue();});
+  await p.route(paisaje,async ruta=>{peticiones++;await libre;await ruta.continue();});
   const pedido=p.waitForRequest(paisaje);
   const marco=p.locator('#tv-marco');
   await reloj(minuto,4);
   await pulso();
-  const url=(await pedido).url();
+  const peticion=await pedido;
   try {
     await reloj(minuto,19);
     await pulso();
@@ -36,13 +36,19 @@ async function marcoAutomatico({minuto,obra,lector=false,tardia=false}) {
   } finally {soltar();}
   if(tardia) {
     // La respuesta llega después de los 40 s, antes del siguiente pulso.
-    await p.evaluate(async src=>{await import(src);await new Promise(requestAnimationFrame);},url);
+    // Observar la descarga del navegador. Otro import en paralelo puede
+    // volver a pedir el mismo módulo en WebKit.
+    const respuesta=await peticion.response();
+    assert.ok(respuesta?.ok());
+    await respuesta.finished();
+    await p.evaluate(()=>new Promise(requestAnimationFrame));
     assert.ok(await marco.isHidden(),'una obra caducada no reaparece');
     await reloj(minuto+60,4);
     await pulso();
   }
   await p.waitForSelector('#tv-marco.vis #tvm-lienzo .rv-'+obra);
   assert.equal(await marco.evaluate(e=>e.style.getPropertyValue('--tvm-ms')),tardia?'36000ms':'21000ms');
+  assert.equal(peticiones,1,'los pulsos y el siguiente turno comparten la descarga');
   await reloj(minuto+(tardia?60:0),41);
   await pulso();
   assert.ok(await marco.isHidden());
