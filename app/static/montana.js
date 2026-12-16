@@ -3035,7 +3035,7 @@ function etiquetar(yo, sats = estado.sats) {
       const [arriba, canto] = losa(q, REPISA - 9, fin);
       repisa += arriba; repisaM += canto;
     }
-    s += `<text class="campo-txt${cima ? ' cima' : ''}" x="${f1(b.tx)}" y="${f1(b.y + 15 * kr)}" text-anchor="${b.anclaje}">${txt}</text>`;
+    s += `<text class="campo-txt${cima ? ' campo-cumbre' : ''}" x="${f1(b.tx)}" y="${f1(b.y + 15 * kr)}" text-anchor="${b.anclaje}">${txt}</text>`;
   }
   // El rótulo del eco, pequeño y sin placa, donde quepa (si no cabe, el eco queda sin letrero: la descripción de la montaña lo dice).
   if (estado.eco) {

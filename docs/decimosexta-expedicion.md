@@ -349,3 +349,11 @@ En Chromium de Linux con la conexión HTTP/2 de la prueba de carga compartida, s
 `tests/catorce_agilidad.mjs` comprueba la geometría con la descarga de los estilos detenida y tras reanudarla. En la comparación visual de Chromium a 320, 390, 430, 844, 1280 y 1440 px, los seis controles medidos ocuparon las mismas posiciones en ambas versiones. Las dos capturas finales de escritorio coincidieron píxel por píxel.
 
 En el primer ajuste, el degradado se hacía transparente 7 px por encima de la barra pero su caja todavía se prolongaba otros 15 px. `tests/catorce_al_aire.mjs` detectó que invadía el espacio de la plaza en 320 × 635. La caja termina ahora donde acaba el color. Mide 85 px desde la primera cifra y solo se alarga si el valle ya está fuera de la pantalla. La comprobación original del margen se conserva.
+
+### La fecha de la semana y el rótulo de la cumbre
+
+Al bajar por Resumen mientras llegaba la hoja completa, el recordatorio semanal pasaba de una a dos columnas. Entre 700 y 1099 px se reserva ahora el ancho definitivo con la primera cifra. «Todo junto» conserva una columna. En Chromium y WebKit de Linux, al desplazar la página 200 px, la fecha dejó de moverse 412 px a 844 × 390 y 384 px a 820 × 1180. En diez tamaños por modo y motor se mantuvieron el ancho de la tarjeta y la posición de la fecha. A 768, 820 y 844 px las capturas finales del recordatorio coincidieron con las anteriores en Chromium.
+
+La cabecera y el rótulo de la cumbre compartían una clase. Si la montaña llegaba primero, el saludo podía acabar observando el texto SVG que se reemplaza al girar. WebKit avisaba de una notificación de tamaño que no se había podido entregar. Ahora el saludo sigue al elemento `header` y el rótulo conserva su propio trazo y su sombra. En TV, cuando la protección de pantalla movía la cabecera 12 px, también bajaba 12 px la cifra de la cima. La cifra se queda junto a la bandera.
+
+`tests/catorce_agilidad.mjs` retiene la descarga, compara la semana antes y después y comprueba qué elemento mide el saludo. `tests/dieciseis_sala.mjs` compara las posiciones de los rótulos al mover la cabecera.

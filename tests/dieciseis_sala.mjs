@@ -55,6 +55,8 @@ try {
           const cometas=[...document.querySelectorAll('#montana .v-pis-a')].map(e=>e.getBoundingClientRect());
           resultado.push({
             dy,fecha:q('#tvred-f').textContent,
+            alturas:[...document.querySelectorAll('#montana .campo-txt')].map(e=>e.getBoundingClientRect().top),
+            cabecera:q('header.cima').getBoundingClientRect().top,
             cajas:[estacion,ultimo,sol].map(r=>[r.x,r.y,r.width,r.height].map(Math.round)),
             salida:[q('#tv-red').dataset.x,q('#tv-red').dataset.y],
             etiquetas:q('#m-etiquetas')?.children.length,
@@ -68,6 +70,10 @@ try {
       return resultado;
     });
     assert.equal(new Set(intentos.map(x=>x.fecha)).size,3);
+    const inicioDeriva=intentos.find(i=>i.dy===0), finDeriva=intentos.find(i=>i.dy===12);
+    assert.ok(inicioDeriva.alturas.length>0);
+    assert.equal(finDeriva.cabecera-inicioDeriva.cabecera,12,'la protección de la pantalla mueve la cabecera');
+    assert.deepEqual(finDeriva.alturas,inicioDeriva.alturas,'los rótulos se quedan con sus banderas');
     for(const i of intentos)assert.ok(i.visible&&i.entero&&i.arriba&&i.libre&&i.cometas,width+' · '+JSON.stringify(i));
 
     // Al encogerse la cabecera, el bloque aparece justo donde estaba
