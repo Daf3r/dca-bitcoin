@@ -15,8 +15,9 @@ try{
     Object.defineProperty(Notification,'permission',{configurable:true,get:()=>'granted'});
   });
   let activo=true;
-  const estado=()=>({suscrito:true,umbral_wallet:37000,
-    categorias:[{id:'wallet',activo,nombre:'Retiro',ayuda:'Al alcanzar el monto'}]});
+  const estado=()=>({suscrito:true,umbral_wallet:37000,horario:{desde:8,hasta:24,recordatorio:9},
+    categorias:[{id:'recordatorio',activo:true,nombre:'Recordatorio',ayuda:'Días de compra'},
+      {id:'wallet',activo,nombre:'Retiro',ayuda:'Al alcanzar el monto'}]});
   await p.route('**/api/push/estado',r=>r.fulfill({json:estado()}));
   const cola=[];
   let soltar,fallar=false;
@@ -77,6 +78,27 @@ try{
   await listo();
   assert.ok(await cb.isChecked()&&await wallet.isVisible()&&activo);
   assert.equal(await monto.inputValue(),'37,000');
+  // Una etiqueta o un campo demasiado ancho desplazaba toda la vista de Avisos.
+  // Con la hora de cierre más larga, comprobar también el espacio para la flecha nativa.
+  assert.equal(await p.inputValue('#av-hasta'),'24');
+  for(const [width,letra] of [[430,'normal'],[320,'normal'],[320,'muy-grande']]){
+    await p.setViewportSize({width,height:740});
+    await p.evaluate(t=>{document.documentElement.dataset.letra=t;},letra);
+    const fallos=await p.locator('#dc-avisos').evaluate(async caja=>{
+      await document.fonts.ready;
+      const m=document.createElement('canvas').getContext('2d'), fuera=[];
+      const dialogo=caja.closest('dialog');
+      for(const el of [dialogo,caja])if(el.scrollWidth>el.clientWidth+1)fuera.push(el.id);
+      for(const el of caja.querySelectorAll('#av-horario select')){
+        const css=getComputedStyle(el);
+        m.font=[css.fontWeight,css.fontSize,css.fontFamily].join(' ');
+        const ancho=el.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)-16;
+        if(m.measureText(el.selectedOptions[0].text).width>ancho || el.offsetHeight<48)fuera.push(el.id);
+      }
+      return fuera;
+    });
+    assert.deepEqual(fallos,[],`Avisos a ${width} px con letra ${letra}`);
+  }
   await cerrar();
   console.log('Avisos · red lenta, tres cambios, error y recuperación con teclado');
 }finally{await b.close();s.parar();}

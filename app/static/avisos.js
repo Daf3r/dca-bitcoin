@@ -79,12 +79,12 @@ export function montarAvisos(api) {
   }
 
   // Horario de este dispositivo: desde qué hora, hasta cuál y (solo admin) a qué hora llega el recordatorio. Lo valida el servidor.
-  const hora = (h) => (h === 24 ? '24:00 (medianoche)' : `${h}:00`);
   function llenar(sel, desde, hasta) {
     sel.replaceChildren(...Array.from({ length: hasta - desde + 1 }, (_, i) => {
       const o = document.createElement('option');
       o.value = String(desde + i);
-      o.textContent = hora(desde + i);
+      o.textContent = `${o.value}:00`;
+      if (desde + i === 24) o.setAttribute('aria-label', '24:00, medianoche');
       return o;
     }));
   }
