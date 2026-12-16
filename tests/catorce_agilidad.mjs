@@ -49,6 +49,17 @@ try {
     rueda:getComputedStyle(b,'::before').content, letra:getComputedStyle(b).fontSize,
   }));
   const metaInicial=await medirMeta();
+  // El degradado de la barra y el plano que recibirá la textura
+  // deben estar en su posición definitiva antes de cargar el paisaje.
+  const medirSuelo=()=>p.evaluate(()=>{
+    const pie=getComputedStyle(document.body,'::after');
+    return [pie.height,pie.backgroundImage];
+  });
+  const sueloInicial=await medirSuelo();
+  const planoCompleto=await p.locator('#montana').evaluate(el=>{
+    const capa=getComputedStyle(el,'::after');
+    return Math.abs(parseFloat(capa.height)-el.getBoundingClientRect().height)<1;
+  });
   const temprano=await p.evaluate(()=>({
     tarjeta:document.querySelector('#toca-txt').getBoundingClientRect().width>0,
     otros:document.querySelector('#principal').inert,
@@ -158,6 +169,8 @@ try {
   await completa;
   assert.deepEqual(metaInicial,await medirMeta(),'la meta se reconoce y se puede tocar desde el primer saldo');
   assert.ok(metaInicial.alto>=47.5);
+  assert.deepEqual(await medirSuelo(),sueloInicial,'al llegar el libro no cambia el fundido sobre la barra');
+  assert.ok(planoCompleto,'la segunda sierra ocupa el plano de la textura desde el principio');
   assert.deepEqual(await p.evaluate(()=>window.relevo),[[true,false]],'un solo relevo entre la cubierta y el libro');
   assert.equal(await p.evaluate(()=>window.retiradas),1,'la cubierta se retira una sola vez');
   assert.equal(await p.locator('link[rel="stylesheet"][href^="/styles.css"]').count(),1);
