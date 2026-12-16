@@ -321,3 +321,9 @@ En las ventanas altas el final de página limita el desplazamiento. En Chromium 
 En los escenarios con un libro simulado distinto del que sirve la prueba, las cifras y la visibilidad se leen en el mismo turno en que se dibujan. Así un refresco del histórico no mezcla resultados de dos libros. Con el servidor de pruebas y un solo mes de compras, también se verificó que tres refrescos del histórico y una recarga del libro conservaran la estimación.
 
 `tests/tren_de_carga.mjs` y `tests/lectura_del_libro.mjs` cubren la lista, los demás gráficos y la lectura. La revisión local con axe de Mercado, Constelación y Manta cubrió 18 estados. Sigue pendiente contrastar el rendimiento de esta entrega en dispositivos reales.
+
+### Foco y fichas del ascenso
+
+Al decidir si el desplazamiento tenía que ser inmediato, el navegador podía recorrer el libro entero aunque nadie tuviera el foco. Ahora se comprueba primero si hay foco y se busca la ficha abierta solo entre las banderas de la escena. `tests/catorce_agilidad.mjs` comprueba que el desplazamiento sea suave al entrar, inmediato con la ficha abierta o al tabular y suave de nuevo al salir.
+
+Con 52 movimientos ficticios, el tiempo de recálculo de estilos bajó en 9 de 12 pares en Chromium de Linux con la CPU ralentizada al doble y en 9 de 14 sin ralentizar. La navegación tardó más en la primera de esas series. En otros 12 pares por HTTP/2 con caché fría y red limitada, la mediana del tiempo de bloqueo fue 193,5 ms con ambas reglas. Se conserva el cambio para evitar la búsqueda innecesaria. No se ha demostrado una reducción del tiempo de apertura del libro.

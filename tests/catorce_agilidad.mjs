@@ -284,6 +284,24 @@ try {
   const css=await readFile(new URL('../app/static/styles.css',import.meta.url),'utf8');
   assert.ok(!/body:has\(> dialog\[open\]\)|\.escena:has\(#m-yo\.anda\)/.test(css),
     'un paso del escalador no invalida la búsqueda de diálogos en todo el libro');
+  // Al abrir una ficha sin teclado el botón puede quedar sin foco.
+  // El desplazamiento debe seguir siendo inmediato hasta cerrar la ficha.
+  const desplazamiento=()=>p.evaluate(()=>getComputedStyle(document.documentElement).scrollBehavior);
+  await p.evaluate(()=>document.activeElement.blur());
+  assert.equal(await desplazamiento(),'smooth','el libro sin foco conserva el desplazamiento suave');
+  await p.locator('.m-bandera').first().click();
+  await p.waitForSelector('#m-tarjeta:not([hidden])');
+  await p.evaluate(()=>document.activeElement.blur());
+  assert.equal(await desplazamiento(),'auto','una ficha abierta mantiene la bandera a la vista');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#m-tarjeta[hidden]',{state:'attached'});
+  await p.keyboard.press('Tab');
+  assert.ok(await p.evaluate(()=>document.activeElement.matches(':focus-visible')));
+  assert.equal(await desplazamiento(),'auto','el tabulador lleva enseguida al siguiente control');
+  await p.evaluate(()=>document.activeElement.blur());
+  assert.equal(await desplazamiento(),'smooth','al salir se recupera el desplazamiento suave');
+  assert.ok(!/html:has\(\s*:focus-visible/.test(css),
+    'la búsqueda de foco visible solo se hace cuando algún elemento tiene foco');
   const detalles = () => p.evaluate(()=>[
     document.querySelectorAll('#anios details').length,
     document.querySelectorAll('#extremos [data-recibo]').length,
