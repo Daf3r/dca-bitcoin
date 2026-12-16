@@ -282,8 +282,9 @@ function prepararAnden(sec) {
     luzDelAnden(sec);
     $('red-fondo').innerHTML = observatorio;
     $('red-carga').innerHTML = mercancias;
-    ultimaCarga = undefined;
-    pintarCola(S.red?.cola);
+    // La cola ya se puede leer y usar. Al llegar el arte, completar solo
+    // los vagones con la ocupación que tiene cada uno en pantalla.
+    for (const caja of $('red-cubos').querySelectorAll('.red-cubo-p')) dibujarVagon(caja);
     $('red-motor').innerHTML = locomotora;
   }).catch(() => { ilustrando = false; });
 }
@@ -313,8 +314,7 @@ function hacerVagon(i) {
   li.append(etiqueta);
   return li;
 }
-function dibujarVagon(caja, lleno) {
-  caja.style.setProperty('--lleno', String(lleno));
+function dibujarVagon(caja) {
   if (!$('red-carga').hasChildNodes()) return;
   let oro = caja.querySelector('rect');
   if (!oro) {
@@ -323,7 +323,7 @@ function dibujarVagon(caja, lleno) {
     svg.append(svgEl('use',{href:'#re-bastidor'}),oro,svgEl('use',{href:'#re-flejes'}));
     caja.append(svg);
   }
-  const carga = 30 * lleno;
+  const carga = 30 * Number(caja.style.getPropertyValue('--lleno'));
   oro.setAttribute('y', (39 - carga).toFixed(2));
   oro.setAttribute('height', carga.toFixed(2));
 }
@@ -347,7 +347,9 @@ function pintarCola(q) {
     radio.checked = i === vagonElegido;
     radio.setAttribute('aria-label', `${posicionCarga(i)}, ${ocupacion(b)} lleno, ${operaciones(b)}. Comisión mediana de ${mediana} sat/vB.`);
     li.querySelector('small').textContent = mediana;
-    dibujarVagon(li.querySelector('i'),b.lleno);
+    const caja = li.querySelector('i');
+    caja.style.setProperty('--lleno', String(b.lleno));
+    dibujarVagon(caja);
   });
   describirCarga(q);
 }

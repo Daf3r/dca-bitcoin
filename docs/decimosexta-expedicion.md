@@ -307,4 +307,10 @@ Con dos columnas y ratón se conserva el puesto si está bajo el puntero y cruza
 
 La prueba de las dos columnas en `tests/dieciseis_mercado.mjs` retiene la respuesta del nodo a 1440 px. Verifica que se conserve el foco y que la posición que se está leyendo cambie como máximo un píxel. En Chromium de Linux se probaron también la rueda a 1100, 1280, 1600 y 1920 px, la barra con teclado y el foco en cada columna.
 
+El dibujo del tren puede llegar después de las cifras del nodo. Antes, al terminar de descargarlo, se volvía a escribir la cola completa. En WebKit de Linux a 1280 × 940 px eso desplazaba 29 px el control de presupuesto. Ahora solo se completan los vagones según la ocupación ya visible. La prueba retiene el dibujo y comprueba que cada vagón se complete, que se conserve la descripción seleccionada y que el botón siga bajo el dedo. En cuatro repeticiones el botón pasó de moverse 29 px a mantenerse en su sitio.
+
+En las ventanas altas el final de página limita el desplazamiento. En Chromium a 1599 × 1050 px, con el botón de presupuesto centrado antes de recibir el nodo, el botón se movió 49 px al alcanzar ese límite y quedó visible. Al repetir las desconexiones el cambio no se acumuló.
+
+En los escenarios con un libro simulado distinto del que sirve la prueba, las cifras y la visibilidad se leen en el mismo turno en que se dibujan. Así un refresco del histórico no mezcla resultados de dos libros. Con el servidor de pruebas y un solo mes de compras, también se verificó que tres refrescos del histórico y una recarga del libro conservaran la estimación.
+
 `tests/tren_de_carga.mjs` y `tests/lectura_del_libro.mjs` cubren la lista, los demás gráficos y la lectura. La revisión local con axe de Mercado, Constelación y Manta cubrió 18 estados. Sigue pendiente contrastar el rendimiento de esta entrega en dispositivos reales.

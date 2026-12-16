@@ -71,17 +71,17 @@ try {
       await arte.scrollIntoViewIfNeeded();
       await arte.evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}));
     };
-    const sinRecorte=async()=>assert.ok(await caja.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&
-      document.documentElement.scrollWidth<=innerWidth+1&&
-      [...e.querySelectorAll('select,button')].every(c=>!c.offsetWidth||c.offsetHeight>=44)));
     // Mantener la misma fuente de compras en apertura y en cada refresco
     // de la app, incluso si una petición llega durante la descarga del arte.
     await p.route('**/api/compras',r=>r.fulfill({json:movimientos}));
     const reten=Promise.withResolvers();
     // Cargar el gráfico real después de cambiar el presupuesto. La
     // comparación conserva ambos campos al recibir o perder los cierres.
-    const nodo=Promise.withResolvers();
-    if(width===1280)await p.route('**/api/red',async r=>{await nodo.promise;await r.continue();});
+    const nodo=Promise.withResolvers(),tren=Promise.withResolvers();
+    if(width===1280){
+      await p.route('**/api/red',async r=>{await nodo.promise;await r.continue();});
+      await p.route(/\/arte-red\.js\?v=/,async r=>{await tren.promise;await r.continue();});
+    }
     const cierres=Promise.withResolvers();
     await p.route(/\/api\/historico\?/,async r=>{
       await cierres.promise;
@@ -94,12 +94,29 @@ try {
       await reten.promise;
       await r.continue();
     });
-    const actualizar=(datos,usuario)=>p.evaluate(async ({datos,usuario})=>{
-      const enlace=document.querySelector('link[href^="/balanza.js"]').href;
-      const {actualizarBalanza}=await import(enlace);
-      const {S}=await import(document.querySelector('link[href^="/estado.js"]').href);
-      actualizarBalanza(datos,usuario??S.usuario,S.rol);
+    // Leer el resultado de cada libro simulado en el mismo turno que lo
+    // dibuja. Entre dos consultas de Playwright puede llegar un refresco
+    // del histórico y volver a pintar los tres meses del servidor.
+    const observar=(datos,usuario)=>caja.evaluate(async(e,{datos,usuario})=>{
+      if(datos!==undefined){
+        const modulo=n=>import(document.querySelector('link[href^="/'+n+'.js"]').href);
+        const {actualizarBalanza}=await modulo('balanza');
+        const {S}=await modulo('estado');
+        actualizarBalanza(datos,usuario??S.usuario,S.rol);
+      }
+      const cabe=e.scrollWidth<=e.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth+1 &&
+        [...e.querySelectorAll('select,button')].every(c=>!c.offsetWidth||c.offsetHeight>=44);
+      if(datos===undefined)return {cabe};
+      const campo=n=>e.querySelector('#mv-'+n);
+      const visible=el=>el.offsetHeight>0 && getComputedStyle(el).visibility==='visible';
+      return {
+        cabe,visible:visible(e),texto:e.textContent,
+        monto:campo('usd').innerText,mes:campo('a').value,meses:campo('a').options.length,
+        selector:visible(campo('b')),contraste:visible(campo('diferencia')),
+        primero:campo('sats-a').innerText,segundo:campo('sats-b').innerText,diferencia:campo('diferencia').innerText,
+      };
     },{datos,usuario});
+    const sinRecorte=async()=>assert.ok((await observar()).cabe);
     try {
       await abrir();
       assert.equal(peticiones,0);
@@ -147,6 +164,19 @@ try {
         await p.evaluate(()=>new Promise(fin=>requestAnimationFrame(()=>requestAnimationFrame(()=>fin()))));
         const conNodo=await posicion();
         assert.ok(conNodo.activo && Math.abs(despues.y-conNodo.y)<=1,JSON.stringify({despues,conNodo}));
+        // El dibujo de la locomotora puede llegar después del nodo.
+        // No reemplazar la descripción que ya se está leyendo ni mover
+        // el presupuesto al completar los vagones.
+        const detalle=await p.locator('#red-cola-t b').elementHandle();
+        const vagones=p.locator('#red-cubos .red-cubo-p');
+        assert.ok(await vagones.count()>0);
+        assert.equal(await vagones.locator('svg').count(),0);
+        tren.resolve();
+        await p.waitForSelector('#red-motor .re-conductor',{state:'attached'});
+        assert.ok(await detalle.evaluate(e=>e.isConnected));
+        assert.equal(await vagones.locator('svg').count(),await vagones.count());
+        const conTren=await posicion();
+        assert.ok(conTren.activo && Math.abs(conNodo.y-conTren.y)<=1,JSON.stringify({conNodo,conTren}));
         for(const ancho of [1600,1440,1099,1100,1280]){
           await p.setViewportSize({width:ancho,height:940});
           const anterior=ancho<1100?'spd':ancho<1600?'red':'rep-anios';
@@ -179,7 +209,7 @@ try {
       assert.ok(await svg.evaluate(e=>e.querySelectorAll('*').length<=400));
       if(grande)assert.equal(await svg.evaluate(e=>e.getAnimations({subtree:true}).length),0);
       await sinRecorte();
-      await actualizar(tresMeses);
+      await observar(tresMeses);
       assert.equal(await primera.inputValue(),'2026-11');
       await p.locator('#mv-mas').press('Enter');
       assert.equal(await p.innerText('#mv-sats-b'),'160,000 sats');
@@ -191,31 +221,34 @@ try {
         assert.equal(await p.innerText('#mv-diferencia'),'20% menos sats');
         await sinRecorte();
       }
-      await actualizar(anios,'Otra cuenta');
-      assert.equal(await p.innerText('#mv-usd'),'$50');
-      assert.equal(await primera.inputValue(),'2025-12');
-      await actualizar(anios.slice(0,1));
-      assert.equal(await segunda.isVisible(),false);
-      assert.equal(await p.isVisible('#mv-diferencia'),false);
-      assert.equal(await p.innerText('#mv-sats-a'),'80,000 sats');
-      await sinRecorte();
-      await actualizar([]);
-      assert.equal(await caja.isVisible(),false);
-      assert.equal(await primera.locator('option').count(),0);
-      assert.doesNotMatch(await caja.textContent(),/80,000|100,000|2025/);
-      await actualizar(anios);
+      const otra=await observar(anios,'Otra cuenta');
+      assert.equal(otra.monto,'$50');
+      assert.equal(otra.mes,'2025-12');
+      const unMes=await observar(anios.slice(0,1));
+      assert.equal(unMes.meses,1);
+      assert.equal(unMes.mes,'2025-12');
+      assert.equal(unMes.monto,'$50');
+      assert.equal(unMes.selector,false);
+      assert.equal(unMes.contraste,false);
+      assert.equal(unMes.primero,'80,000 sats');
+      assert.ok(unMes.cabe && unMes.visible);
+      const vacio=await observar([]);
+      assert.equal(vacio.visible,false);
+      assert.equal(vacio.meses,0);
+      assert.doesNotMatch(vacio.texto,/80,000|100,000|2025/);
+      await observar(anios);
       assert.ok(await plato.evaluate(e=>e.isConnected));
       // 33 374 / 17.60 × 50 es exactamente 94 812.5. El redondeo binario
       // en dos pasos daba un sat menos en ambos rótulos de la tarjeta.
       for(const [usd,sats] of [[17.6,'94,813'],[17.60000001,'94,812'],[17.59999999,'94,813']]) {
-        await actualizar([{anio:'2026',meses:[usd,17.6],satsMes:[33374,33374]}]);
-        assert.equal(await p.innerText('#mv-sats-a'),sats+' sats');
-        assert.equal(await p.innerText('#mv-sats-b'),'94,813 sats');
+        const par=await observar([{anio:'2026',meses:[usd,17.6],satsMes:[33374,33374]}]);
+        assert.equal(par.primero,sats+' sats');
+        assert.equal(par.segundo,'94,813 sats');
       }
       const mesPlano=tasa=>({anio:'2026',meses:[100,100],satsMes:[100000,tasa]});
       for(const [sats,texto] of [[100000,'Los mismos sats'],[99999,'<0.1% menos sats'],[1,'>99.9% menos sats'],[101250,'1.3% más sats'],[98750,'1.3% menos sats']]) {
-        await actualizar([mesPlano(sats)]);
-        assert.equal(await p.innerText('#mv-diferencia'),texto);
+        const plano=await observar([mesPlano(sats)]);
+        assert.equal(plano.diferencia,texto);
       }
       await ir('resumen');
       await p.waitForSelector('#mv-arte[data-visible]',{state:'detached'});
@@ -224,6 +257,7 @@ try {
       console.log('372 · Carga diferida, inversión, presupuesto, cuenta, mes único y salida',width);
     } finally {
       nodo.resolve();
+      tren.resolve();
       cierres.resolve();
       reten.resolve();
       await cerrar();
