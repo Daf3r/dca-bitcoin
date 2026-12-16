@@ -229,4 +229,41 @@ try {
       await cerrar();
     }
   }
+  // Se puede estar leyendo la balanza sin haber tocado sus botones.
+  // Un clic en Gráficos deja el foco en la barra en unos navegadores y
+  // en el documento en otros. La misma respuesta no debe mover a quien
+  // está leyendo la columna de los gráficos.
+  for(const lado of ['puesto','graficos']){
+    const {p,abrir,cerrar}=await pagina(navegador,s.url,{
+      width:1440,height:900,muestra:true,efectos:'ninguno',dia:'2026-12-12',
+    });
+    const nodo=Promise.withResolvers();
+    await p.route('**/api/red',async r=>{await nodo.promise;await r.continue();});
+    try{
+      await abrir();
+      await p.click('#pestanas [data-pestana="graficos"]');
+      await p.waitForSelector('#spd:not([hidden])');
+      await p.locator('#principal[data-entra]').waitFor({state:'detached'});
+      const arte=p.locator('#mv-arte');
+      await arte.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+      await p.waitForSelector('#mv-arte[data-visible] svg');
+      const {x,width}=await arte.boundingBox();
+      if(lado==='graficos')await p.evaluate(()=>document.activeElement.blur());
+      await p.mouse.move(lado==='puesto'?x+width/2:360,450);
+      const columna=lado==='puesto'?'#mercado-valle':'.col-principal';
+      await p.waitForSelector(columna+':hover');
+      const posicion=()=>arte.evaluate(e=>({
+        y:e.getBoundingClientRect().top,scroll:scrollY,foco:document.activeElement.dataset.pestana||document.activeElement.tagName,
+      }));
+      const antes=await posicion();
+      nodo.resolve();
+      await p.waitForSelector('.col-principal > #rep-anios');
+      await p.evaluate(()=>new Promise(fin=>requestAnimationFrame(()=>requestAnimationFrame(fin))));
+      const despues=await posicion();
+      assert.equal(despues.foco,antes.foco);
+      const eje=lado==='puesto'?'y':'scroll';
+      assert.ok(Math.abs(antes[eje]-despues[eje])<=1,JSON.stringify({lado,antes,despues}));
+      console.log('372 · Respuesta tardía del nodo durante la lectura sin tocar los controles',lado);
+    }finally{nodo.resolve();await cerrar();}
+  }
 }finally{await navegador.close();s.parar()}

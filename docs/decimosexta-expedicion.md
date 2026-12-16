@@ -299,4 +299,12 @@ Al probar la primera versión con seis años de compras, la columna de la izquie
 
 Si el nodo llegaba con retraso, el presupuesto saltaba 913 px al recolocar los años. En la prueba de 1280 px ahora se conserva su posición con un margen de un píxel. Se mide después de recolocar las tarjetas y antes de presentar el cuadro. Al cruzar 1100 y 1600 px se mantienen el selector, los meses, el presupuesto y el foco. «Qué hay de nuevo» reúne las postales, Río, Cámara, Constelación, Manta y el puesto en cuatro puntos.
 
+### Mantener el puesto a la vista al leer
+
+Al bajar con la rueda, el navegador podía dejar el foco en la pestaña Gráficos aunque el puntero estuviera sobre el puesto. Si el nodo respondía entonces, el puesto bajaba 802 px a 1100 px de ancho y 913 px a 1280 y 1440 px. También podía ocurrir lo contrario. Con el foco en el documento y el puntero sobre la gráfica, la página seguía al puesto y se perdía la posición de la curva.
+
+Con dos columnas y ratón se conserva el puesto si está bajo el puntero y cruza el centro de la pantalla, o si se usa uno de sus controles. El foco del teclado en la barra o en otra tarjeta se respeta. Sin puntero se conserva la referencia del centro. Se comprueba la posición al actualizar los datos, sin observar cada movimiento del ratón.
+
+La prueba de las dos columnas en `tests/dieciseis_mercado.mjs` retiene la respuesta del nodo a 1440 px. Verifica que se conserve el foco y que la posición que se está leyendo cambie como máximo un píxel. En Chromium de Linux se probaron también la rueda a 1100, 1280, 1600 y 1920 px, la barra con teclado y el foco en cada columna.
+
 `tests/tren_de_carga.mjs` y `tests/lectura_del_libro.mjs` cubren la lista, los demás gráficos y la lectura. La revisión local con axe de Mercado, Constelación y Manta cubrió 18 estados. Sigue pendiente contrastar el rendimiento de esta entrega en dispositivos reales.
