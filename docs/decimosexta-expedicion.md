@@ -81,6 +81,18 @@ La hora azul empieza con el pan en el mostrador. Se baja la persiana y se encien
 - La preparación y el botón comparten la misma petición versionada. Una espera larga se identifica en pantalla. Otro toque, una tecla o salir de la página descartan la apertura tardía. Una descarga fallida conserva el resto del libro disponible.
 - `tests/dieciseis_toque.mjs` retiene los tres módulos. Comprueba la fachada, la privacidad, la navegación, el formulario, el foco de regreso al campamento y la apertura del informe. También simula el ahorro de datos con el paseo desconectado.
 
+### Llegar a la meta desde la primera cifra
+
+Si se toca «Faltan…» mientras se prepara el recorrido, el saldo comparte el aviso de espera del pueblo y los refugios. Tras 250 ms aparece «Abriendo la meta…». Al terminar de preparar las paradas se abre el detalle y el foco llega a «A este ritmo». Al cambiar de control, girar la rueda, ocultar el libro o salir de la página se cancela la espera. Una vez cargada la tarjeta el acceso es inmediato.
+
+El saldo sigue arriba aunque la última pestaña abierta sea Gráficos, Historia o Movimientos. El atajo elige Resumen antes de enfocar el detalle, también si se pulsó mientras se cargaba el libro. En «Todo junto» respeta el modo y la pestaña guardada para después.
+
+Si el detalle es más alto que la pantalla, se centra el control enfocado. En horizontal y con letra muy grande, centrar la tarjeta completa podía dejar ese control fuera de la pantalla o detrás de la cabecera. `tests/dieciseis_cifra.mjs` mantiene en pausa la descarga del módulo de cálculos, comprueba el toque y la cancelación, y verifica en vertical y horizontal que el centro del control se puede pulsar.
+
+Si falla la descarga de la hoja de estilos completa, del módulo principal o de una dependencia, la espera termina. Sin los estilos se conserva la portada y se evita abrir las tarjetas con cifras superpuestas y dibujos sin color. WebKit puede emitir «load» con una hoja interrumpida. Se comprueba la última regla de `styles.css` antes de activarla. Las reglas nuevas van antes de `--fin-estilos`. «Recargar» pide de nuevo los archivos afectados antes de volver a abrir la página. En WebKit de Linux una recarga simple podía repetir el error anterior de una precarga sin volver a pedirla al servidor. Ante un segundo corte o tras ocho segundos sin respuesta, se conserva la pantalla y vuelve a ofrecerse el reintento. No hay reenvío de movimientos ni recargas automáticas.
+
+`tests/dieciseis_cifra.mjs` cubre el fallo antes y después del toque, el uso de la cubierta, la unidad, el recuento de consultas y el regreso al libro. También se comprobó en WebKit de Linux un servidor de prueba que respondió una sola vez con HTTP 503 para `app.js`, `lib.js`, `red.js` o `styles.css`, y descargas incompletas de `lib.js`, `app.js` y `styles.css`. Al cortar la hoja por la mitad se recibieron 3 770 reglas. La portada conservó el botón «Recargar» y tras el reintento llegaron las 7 473 reglas y se pudo abrir «A este ritmo».
+
 ### Anotar antes de que lleguen los saldos
 
 Si se abre la hoja durante la primera carga, el teclado y el borrador están disponibles desde el primer toque. Una lista de wallets todavía pendiente podía interpretarse como una lista vacía. Bastaba corregir el importe para que el borrador perdiese el destino elegido.

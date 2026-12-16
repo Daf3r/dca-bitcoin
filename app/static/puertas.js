@@ -1,7 +1,7 @@
 // 361 · Los accesos pertenecen al libro desde el primer toque. El dibujo
 // de cada interior puede llegar después, aunque la conexión vaya muy lenta.
 import { $ } from './estado.js';
-import { avisar } from './avisar.js';
+import { cancelarVista, esperarVista } from './avisar.js';
 import { mesAbierto } from './balance-mes.js';
 import { portadaObservatorio } from './arte-observatorio.js';
 
@@ -32,36 +32,9 @@ export function prepararVisitas() {
   for (const visita of [pueblo, refugio, informe]) visita.cargar().catch(() => {});
 }
 
-let enCamino;
 function entrar(visita, abrir) {
-  enCamino?.abort();
-  if (visita.modulo) { abrir(visita.modulo); return; }
-  const viaje = new AbortController();
-  enCamino = viaje;
-  const cancelar = () => viaje.abort();
-  const espera = $('espera-vista');
-  // El gesto siguiente tiene prioridad. Nunca apilar un diálogo que
-  // llegó tarde sobre otra sección, una compra o la cubierta de privacidad.
-  for (const evento of ['pointerdown','keydown','click','visibilitychange']) {
-    document.addEventListener(evento, cancelar, { capture:true, signal:viaje.signal });
-  }
-  const reloj = setTimeout(() => { espera.textContent = 'Abriendo ' + visita.titulo + '…'; }, 250);
-  viaje.signal.addEventListener('abort', () => {
-    enCamino = null;
-    clearTimeout(reloj);
-    espera.textContent = '';
-  });
-  visita.cargar().then(m => {
-    if (viaje.signal.aborted) return;
-    cancelar();
-    if (document.hidden || document.documentElement.matches('[data-tv],[data-discreto]') ||
-        document.querySelector('dialog[open],#hoja:not([hidden])')) return;
-    abrir(m);
-  }, () => {
-    if (viaje.signal.aborted) return;
-    cancelar();
-    avisar('No se pudo abrir ' + visita.titulo + '. Revisa la conexión y recarga la página.');
-  });
+  if (visita.modulo) { cancelarVista(); abrir(visita.modulo); return; }
+  esperarVista(visita.titulo, visita.cargar, abrir);
 }
 
 export function abrirPueblo() { entrar(pueblo, m => m.abrirPueblo()); }

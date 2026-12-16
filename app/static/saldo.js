@@ -1,7 +1,7 @@
 // La cubierta y el cambio de unidad deben funcionar desde la primera cifra.
 import './privacidad.js';
 import { textoMeta, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, fechaLarga, haceCuanto, hoyISO, hora, pct, serieValor, usd, usd0, usdSigno, usdSignoCorto, importeVisible, variacionDelDia } from './calculos-portada.js';
-import { avisar } from './avisar.js';
+import { avisar, cancelarVista, esperarVista } from './avisar.js';
 import { ico } from './iconos.js';
 import { dual, miniLinea } from './cifras.js';
 import { pintarToca } from './cadencia.js';
@@ -304,6 +304,75 @@ function actualizarMini(grupo, libro) {
   anterior?.remove();
 }
 
+// WebKit puede conservar una precarga fallida tras location.reload().
+// Solo al pulsar «Recargar» se vuelven a pedir los archivos afectados.
+let archivosPendientes, recuperando = false;
+function ofrecerRecarga(texto = 'El libro no terminó de cargar.') {
+  if (!recuperando) avisar(texto, recuperarLibro, false, { etiqueta:'Recargar' });
+}
+async function recuperarLibro() {
+  if (recuperando) return;
+  recuperando = true;
+  const control = new AbortController();
+  const limite = setTimeout(() => control.abort(), 8000);
+  avisar('Recuperando el libro…', null, true, { ms:8000 });
+  try {
+    await Promise.all([...archivosPendientes].map(async url => {
+      const r = await fetch(url, { cache:'reload', mode:'same-origin', signal:control.signal });
+      // Un archivo retirado en una actualización necesita el HTML nuevo.
+      if (r.status >= 500) throw new Error('Archivo no disponible');
+      await r.arrayBuffer();
+    }));
+    location.reload();
+  } catch {
+    control.abort();
+    recuperando = false;
+    ofrecerRecarga('Sigue sin cargar. Revisa la conexión.');
+  } finally { clearTimeout(limite); }
+}
+
+function vigilarApertura(app) {
+  const fallos = new Set();
+  const escucha = new AbortController();
+  const comprobar = () => {
+    escucha.abort();
+    // Un módulo incompleto puede emitir «load» sin activar el libro.
+    if (!$('principal').inert) return;
+    archivosPendientes = fallos.size ? fallos : new Set([app.src]);
+    cancelarVista();
+    ofrecerRecarga();
+  };
+  const marcarFallo = url => { fallos.add(url); comprobar(); };
+  window.addEventListener('error', e => {
+    if (e.target.rel === 'modulepreload') fallos.add(e.target.href);
+    // En WebKit un archivo truncado puede dar solo un error de sintaxis
+    // en la ventana, sin notificar carga ni fallo al elemento script.
+    if (!app.isConnected || e.error?.name !== 'SyntaxError' || !e.filename) return;
+    const enlaces = document.head.querySelectorAll('link[rel="modulepreload"]');
+    if (app.src === e.filename || [...enlaces].some(l => l.href === e.filename)) {
+      marcarFallo(e.filename);
+    }
+  }, { capture:true, signal:escucha.signal });
+  for (const tipo of ['load','error']) app.addEventListener(tipo, comprobar, { signal:escucha.signal });
+  return marcarFallo;
+}
+
+// La primera cifra puede aparecer antes de que se dibujen las paradas.
+// Solo observar el detalle si se pidió durante ese intervalo.
+function solicitarMeta() {
+  if (archivosPendientes) { ofrecerRecarga(); return; }
+  const tramo = $('tramo');
+  const abrirMeta = () => tramo.dispatchEvent(new Event('libro:abrir-meta'));
+  if (!tramo.hidden) { abrirMeta(); return; }
+  esperarVista('la meta', signal => new Promise(fin => {
+    const observador = new MutationObserver(() => fin());
+    observador.observe(tramo, { attributes:true, attributeFilter:['hidden'] });
+    signal.addEventListener('abort', () => observador.disconnect());
+  }), () => {
+    if (!S.errorCarga && esAdmin() && $('prox').firstElementChild && !tramo.hidden) abrirMeta();
+  });
+}
+
 // 201 · El siguiente tramo cabe en el mismo renglón. El botón se conserva
 // durante las actualizaciones para no perder el foco al cambiar el precio.
 function pintarProx() {
@@ -321,12 +390,7 @@ function pintarProx() {
     boton = document.createElement('button');
     boton.type = 'button';
     boton.setAttribute('aria-controls','t-progreso');
-    boton.addEventListener('click', () => {
-      if (rutaCercana().paradas.length && !$('tramo').hasAttribute('data-paradas')) $('t-intercambiar').click();
-      $('t-progreso').open = true;
-      $('t-ritmo').focus({preventScroll:true});
-      $('tramo').scrollIntoView({block:'center',behavior:'instant'});
-    });
+    boton.addEventListener('click', solicitarMeta);
     el.replaceChildren(boton);
   }
   const txt = `${faltan === 1 ? 'Falta' : 'Faltan'} ${entero(faltan)} ${faltan === 1 ? 'sat' : 'sats'} para ${textoMeta(hasta,false)}`;
@@ -368,6 +432,13 @@ function abrirLibro(plantilla) {
     plantilla.remove();
     const lista = new Promise((fin) => {
       estilos.addEventListener('load', () => {
+        // WebKit puede dar por buena una respuesta interrumpida. Comprobar
+        // la última regla antes de activar la hoja evita recalcular el diseño.
+        const reglas = estilos.sheet?.cssRules;
+        if (!reglas?.[reglas.length - 1]?.style?.getPropertyValue('--fin-estilos')) {
+          fin(false);
+          return;
+        }
         // Al cambiar el atributo media del enlace, WebKit puede volver a
         // descargar la hoja y dejar un instante el libro sin estilos.
         // Activar directamente las reglas que ya llegaron.
@@ -375,9 +446,9 @@ function abrirLibro(plantilla) {
         if (medios) medios.mediaText = 'all';
         else estilos.removeAttribute('media');
         $('estilos-inicio')?.remove(); // la hoja completa contiene la apertura
-        fin();
+        fin(true);
       }, { once: true });
-      estilos.addEventListener('error', () => fin(), { once: true });
+      estilos.addEventListener('error', () => fin(false), { once: true });
     });
     // Mantener la cubierta mientras llega la hoja completa. Si las dos
     // se aplican a la vez, el navegador calcula toda la cabecera al llegar
@@ -388,6 +459,7 @@ function abrirLibro(plantilla) {
     // La hoja grande ya está en camino. Dejar que se vea la cifra
     // antes de pedir los módulos del paisaje y del resto del libro.
     if (saldoMarcado && !document.hidden) await dejarPintar();
+    const marcarFallo = vigilarApertura(app);
     const enlaces = [...contenido.querySelectorAll('link[rel="modulepreload"]')];
     // La calle puede ir llegando mientras entra el libro. Solo se
     // montará al terminar el paisaje, tras consultar de nuevo el turno.
@@ -401,9 +473,12 @@ function abrirLibro(plantilla) {
       const ultima = enlaces.indexOf(valle);
       document.head.append(...enlaces.splice(0, ultima + 1));
       // No detener la descarga del resto si falta algún detalle del paisaje.
-      const relevo = lista.then(dejarPintar);
-      Promise.all([import(valle.href), adelantarDetalles(), relevo]).then(([modulo, detalles]) => {
-        if (!detalles) return;
+      const relevo = lista.then(async ok => {
+        if (ok) await dejarPintar();
+        return ok;
+      });
+      Promise.all([import(valle.href), adelantarDetalles(), relevo]).then(([modulo, detalles, conEstilos]) => {
+        if (!detalles || !conEstilos) return;
         const dibujar = () => modulo.adelantarValle(portada.yo, portada.compras, detalles);
         if (globalThis.requestIdleCallback) requestIdleCallback(dibujar, { timeout: 280 });
         else dibujar();
@@ -420,7 +495,11 @@ function abrirLibro(plantilla) {
       document.head.append(...enlaces.slice(i, i + lote));
     }
     // La montaña se mide con la hoja definitiva, también si ya estaba en caché.
-    await lista;
+    if (!await lista) {
+      // La hoja de la portada no incluye el dibujo ni los controles de las tarjetas.
+      marcarFallo(estilos.href);
+      return;
+    }
     app.fetchPriority = 'high';
     document.head.append(app);
   }
