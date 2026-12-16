@@ -14,11 +14,18 @@ try {
       efectos: lector ? 'ninguno' : 'todos', tema: width === 430 ? 'oscuro' : 'claro',
       config: lector ? {letra:'muy-grande', contraste:'alto'} : {},
     });
+    // Con seis obras, el día 14 la portada muestra la partitura.
+    if (lector) await p.clock.setFixedTime(new Date('2026-12-14T20:15:04Z'));
     await abrir();
     await p.evaluate(axe.source);
     await p.click('#pestanas [data-pestana="historia"]');
     const vistas = p.locator('#dh-vistas');
     await vistas.waitFor();
+    if (lector) {
+      assert.equal(await p.locator('#dh-hoy-lienzo .h-partitura').count(),1);
+      assert.match(await p.innerText('#dh-hoy-desc'),/notas en \d+ semanas de 2026/);
+      assert.equal(await p.locator('#dh-hoy-lienzo .hp-semana').count(),0,'la portada no ofrece tocar una semana');
+    }
     assert.equal(await vistas.locator('button svg').count(),7);
     assert.equal(await p.locator('#dh-v-linea .dh-sec-t svg').count(),4);
     const actual = () => vistas.locator('[aria-pressed="true"]').getAttribute('data-vh');
@@ -63,6 +70,7 @@ try {
       const camara=vista==='tronco',rio=vista==='estratos';
       const valorInicial=camara?'50':rio?await campo.getAttribute('max'):'0';
       assert.equal(await campo.inputValue(),valorInicial);
+      if (vista==='partitura') assert.equal(await p.locator('#dh-lienzo .hp-vacia').count(),1);
       if (camara) {
         assert.equal(await p.locator('#dh-cortina input').count(),1);
         const lectura=await p.textContent('#dh-detalle');
@@ -78,6 +86,7 @@ try {
         const antes = await p.locator('#dh-sig').evaluate(b=>b.getBoundingClientRect().top + scrollY);
         await campo.press(rio?'Home':'ArrowRight');
         assert.equal(await campo.inputValue(),'1');
+        if (vista==='partitura') assert.ok(await p.locator('#dh-lienzo .hp-dia').count()>0);
         assert.equal(await campo.getAttribute('aria-valuetext'),await p.textContent('#dh-detalle'));
         assert.ok(await p.isDisabled('#dh-ant'));
         const despues = await p.locator('#dh-sig').evaluate(b=>b.getBoundingClientRect().top + scrollY);
@@ -121,6 +130,21 @@ try {
     await p.click('#dh-tocar');
     await p.click('#pestanas [data-pestana="resumen"]');
     assert.equal(await p.locator('#dh-objeto[data-suena],#dh-objeto .sonando').count(),0);
+    if (lector) {
+      // El mismo libro agrupa tanto las estrellas como las notas por semanas.
+      await p.evaluate(()=>{ location.hash='tv'; });
+      await p.waitForSelector('#tv-marco.vis #tvm-lienzo[data-vh="constelacion"] svg');
+      assert.match(await p.innerText('#tvm-desc'),/por semana con compras/);
+      assert.doesNotMatch(await p.innerText('#tvm-desc'),/elige/i);
+      await p.clock.setFixedTime(new Date('2026-12-14T20:55:04Z'));
+      await p.evaluate(async()=>{
+        const tv=await import(document.querySelector('link[rel=modulepreload][href^="/tv.js"]').href);
+        tv.latir();
+      });
+      await p.waitForSelector('#tv-marco.vis #tvm-lienzo .h-partitura');
+      assert.match(await p.innerText('#tvm-desc'),/notas en \d+ semanas/);
+      assert.equal(await p.locator('#tvm-lienzo .hp-semana').count(),0);
+    }
     await cerrar();
     console.log('OK galería',width,lector?'lectura':'edición');
   }

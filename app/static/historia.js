@@ -64,7 +64,7 @@ export function dibujoDe(vh, sel = null, { libro = vozLibro(), anio = anioPartit
     }
     const y = as.find((x) => x.anio === anio) ?? as.at(-1);
     const fig = figurasPartitura(y);
-    return obra({ tipo: vh, lista: fig.figuras, anios: as, anio: y, todos: false, fig, desc: textoPartitura(as, lb) }, sel => y ? dibujarPartitura(fig, { sel }) : '');
+    return obra({ tipo: vh, lista: fig.figuras, anios: as, anio: y, todos: false, fig, desc: textoPartitura(as, lb) }, sel => y ? dibujarPartitura(fig, { sel, detalleSemanal: galeria }) : '');
   }
   if (vh === 'manta') {
     if (primerAnio(items, hoy)) { const m = mantaPrimerAnio(items, hoy, tejido); return obra({ tipo: 'manta', cols: m.cols, lista: m.celdas, desc: textoMantaPrimer(m, lb) }, sel => mantaPrimer(m, { sel })); }
@@ -121,10 +121,15 @@ export function leyendaDeSala(d) {
   const [,guia,unidad,plural] = rotulosGaleria(d);
   if (d.tipo === 'partitura' && d.anio) {
     const n = d.anio.notas.length;
-    return `${entero(n)} ${n === 1 ? 'nota' : 'notas'} en ${d.anio.anio}. ${guia}`;
+    const semanas = d.fig.modo === 'semana' ? `${entero(d.lista.length)} ${d.lista.length === 1 ? 'semana' : 'semanas'} de ` : '';
+    return `${entero(n)} ${n === 1 ? 'nota' : 'notas'} en ${semanas}${d.anio.anio}. ${guia}`;
   }
   const n = d.lista.length;
   const cantidad = `${entero(n)} ${n === 1 ? unidad.toLowerCase() : plural}`;
+  if (d.tipo === 'constelacion') {
+    const grupo = d.lista[0].semanal ? 'semana con compras' : 'compra';
+    return `${cantidad}, una por ${grupo}. El brillo refleja los sats.`;
+  }
   if (d.tipo === 'torre') {
     const total = d.lista.reduce((s,p)=>s+p.n,0);
     if (total > n) return `${cantidad} para ${entero(total)} compras. Las más grandes reúnen más sats.`;
@@ -1098,7 +1103,8 @@ function pintarHoy(tejido) {
   // gradientes y recortes, incluso si la portada se pinta primero.
   colgarObra($('dh-hoy-lienzo'),d);
   $('dh-hoy-t').textContent = o.nombre;
-  $('dh-hoy-desc').textContent = d.desc;
+  // La portada enseña un solo año aunque el libro ya tenga varios.
+  $('dh-hoy-desc').textContent = d.tipo === 'partitura' && d.anio ? leyendaDeSala(d) : d.desc;
   $('dh-hoy').dataset.vh = o.vh;
   // El nombre accesible es el texto visible y, para quien no ve, qué dibujo es (con `aria-label` axe marca `label-content-name-mismatch`).
   const sr = document.createElement('span');
