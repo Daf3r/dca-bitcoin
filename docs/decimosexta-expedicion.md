@@ -81,6 +81,24 @@ La hora azul empieza con el pan en el mostrador. Se baja la persiana y se encien
 - La preparación y el botón comparten la misma petición versionada. Una espera larga se identifica en pantalla. Otro toque, una tecla o salir de la página descartan la apertura tardía. Una descarga fallida conserva el resto del libro disponible.
 - `tests/dieciseis_toque.mjs` retiene los tres módulos. Comprueba la fachada, la privacidad, la navegación, el formulario, el foco de regreso al campamento y la apertura del informe. También simula el ahorro de datos con el paseo desconectado.
 
+### Llegar a la meta desde la primera cifra
+
+Si se toca «Faltan…» mientras se prepara el recorrido, el saldo comparte el aviso de espera del pueblo y los refugios. Tras 250 ms aparece «Abriendo la meta…». Al terminar de preparar las paradas se abre el detalle y el foco llega a «A este ritmo». Al cambiar de control, girar la rueda, ocultar el libro o salir de la página se cancela la espera. Una vez cargada la tarjeta el acceso es inmediato.
+
+El saldo sigue arriba aunque la última pestaña abierta sea Gráficos, Historia o Movimientos. El atajo elige Resumen antes de enfocar el detalle, también si se pulsó mientras se cargaba el libro. En «Todo junto» respeta el modo y la pestaña guardada para después.
+
+Si el detalle es más alto que la pantalla, se centra el control enfocado. En horizontal y con letra muy grande, centrar la tarjeta completa podía dejar ese control fuera de la pantalla o detrás de la cabecera. `tests/dieciseis_cifra.mjs` mantiene en pausa la descarga del módulo de cálculos, comprueba el toque y la cancelación, y verifica en vertical y horizontal que el centro del control se puede pulsar.
+
+Si falla la descarga de la hoja de estilos completa, del módulo principal o de una dependencia, la espera termina. Sin los estilos se conserva la portada y se evita abrir las tarjetas con cifras superpuestas y dibujos sin color. WebKit puede emitir «load» con una hoja interrumpida. Se comprueba la última regla de `styles.css` antes de activarla. Las reglas nuevas van antes de `--fin-estilos`. «Recargar» pide de nuevo los archivos afectados antes de volver a abrir la página. En WebKit de Linux una recarga simple podía repetir el error anterior de una precarga sin volver a pedirla al servidor. Ante un segundo corte o tras ocho segundos sin respuesta, se conserva la pantalla y vuelve a ofrecerse el reintento. No hay reenvío de movimientos ni recargas automáticas.
+
+`tests/dieciseis_cifra.mjs` cubre el fallo antes y después del toque, el uso de la cubierta, la unidad, el recuento de consultas y el regreso al libro. También se comprobó en WebKit de Linux un servidor de prueba que respondió una sola vez con HTTP 503 para `app.js`, `lib.js`, `red.js` o `styles.css`, y descargas incompletas de `lib.js`, `app.js` y `styles.css`. Al cortar la hoja por la mitad se recibieron 3 770 reglas. La portada conservó el botón «Recargar» y tras el reintento llegaron las 7 473 reglas y se pudo abrir «A este ritmo».
+
+### La cubierta al medir
+
+«Medir este aparato» usa la misma portada que Resumen. La marca `#discreto` se aplica en ambas entradas antes de pintar. Si se tapan los importes mientras el libro se recupera, siguen cubiertos al recargar. El panel espera a que se quite la cubierta. Una apertura con el saldo oculto no se guarda como una medida visible y se ofrece «Medir otra vez».
+
+`tests/dieciseis_cifra.mjs` interrumpe la hoja completa, deja el reintento en espera, cubre el saldo y termina la descarga en `/medir`. Comprueba el título, la cifra, la lectura accesible, el regreso a una medición visible y que ningún resultado se envía por abrir el panel.
+
 ### Anotar antes de que lleguen los saldos
 
 Si se abre la hoja durante la primera carga, el teclado y el borrador están disponibles desde el primer toque. Una lista de wallets todavía pendiente podía interpretarse como una lista vacía. Bastaba corregir el importe para que el borrador perdiese el destino elegido.
@@ -331,3 +349,11 @@ En Chromium de Linux con la conexión HTTP/2 de la prueba de carga compartida, s
 `tests/catorce_agilidad.mjs` comprueba la geometría con la descarga de los estilos detenida y tras reanudarla. En la comparación visual de Chromium a 320, 390, 430, 844, 1280 y 1440 px, los seis controles medidos ocuparon las mismas posiciones en ambas versiones. Las dos capturas finales de escritorio coincidieron píxel por píxel.
 
 En el primer ajuste, el degradado se hacía transparente 7 px por encima de la barra pero su caja todavía se prolongaba otros 15 px. `tests/catorce_al_aire.mjs` detectó que invadía el espacio de la plaza en 320 × 635. La caja termina ahora donde acaba el color. Mide 85 px desde la primera cifra y solo se alarga si el valle ya está fuera de la pantalla. La comprobación original del margen se conserva.
+
+### La fecha de la semana y el rótulo de la cumbre
+
+Al bajar por Resumen mientras llegaba la hoja completa, el recordatorio semanal pasaba de una a dos columnas. Entre 700 y 1099 px se reserva ahora el ancho definitivo con la primera cifra. «Todo junto» conserva una columna. En Chromium y WebKit de Linux, al desplazar la página 200 px, la fecha dejó de moverse 412 px a 844 × 390 y 384 px a 820 × 1180. En diez tamaños por modo y motor se mantuvieron el ancho de la tarjeta y la posición de la fecha. A 768, 820 y 844 px las capturas finales del recordatorio coincidieron con las anteriores en Chromium.
+
+La cabecera y el rótulo de la cumbre compartían una clase. Si la montaña llegaba primero, el saludo podía acabar observando el texto SVG que se reemplaza al girar. WebKit avisaba de una notificación de tamaño que no se había podido entregar. Ahora el saludo sigue al elemento `header` y el rótulo conserva su propio trazo y su sombra. En TV, cuando la protección de pantalla movía la cabecera 12 px, también bajaba 12 px la cifra de la cima. La cifra se queda junto a la bandera.
+
+`tests/catorce_agilidad.mjs` retiene la descarga, compara la semana antes y después y comprueba qué elemento mide el saludo. `tests/dieciseis_sala.mjs` compara las posiciones de los rótulos al mover la cabecera.

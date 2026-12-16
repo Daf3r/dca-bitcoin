@@ -336,7 +336,7 @@ html[data-efectos="todos"] .eco-fantasma { animation: eco-respira calc(var(--t-a
 .etapa.alcanzada .etapa-tick { stroke: #ffe0a3; opacity: 1; }
 .etapa.sig .etapa-sombra { stroke-width: 4.6; }
 .etapa.sig .etapa-tick { stroke: var(--naranja); stroke-width: 2.6; opacity: 1; }
-.campo-txt.cima { stroke: color-mix(in oklab, var(--c2) 55%, transparent); stroke-width: 3.5px; fill: var(--cielo-txt); }
+.campo-txt.campo-cumbre { stroke: color-mix(in oklab, var(--c2) 55%, transparent); stroke-width: 3.5px; fill: var(--cielo-txt); }
 .yo-txt { fill: var(--naranja-osc); font-weight: 700; }
 .yo-punto { fill: var(--naranja); stroke: var(--nieve); stroke-width: 1.6; } /* (31) la pisada naranja bajo el osito: el dato */
 .yo-halo { fill: var(--naranja); opacity: 0.32; }
@@ -351,7 +351,7 @@ html[data-efectos="todos"] .eco-fantasma { animation: eco-respira calc(var(--t-a
 }
 .marca { font: 400 1.125rem var(--serif); }
 .marca-ico { width: 1.15em; height: 0.9em; margin-right: 0.4em; vertical-align: -0.05em; fill: none; stroke: var(--cielo-marca, var(--naranja-txt)); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
-.cima, .saldo { text-shadow: 0 0 10px var(--cielo-sombra, transparent); }
+.cima, .saldo, .campo-cumbre { text-shadow: 0 0 10px var(--cielo-sombra, transparent); }
 .marca b { font-weight: 650; color: var(--cielo-marca, var(--naranja-txt)); }
 .cotizacion { display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: end; column-gap: 6px; line-height: 1.25; text-align: right;
   padding: 6px 10px 7px; margin: -6px -10px 0 0; border-radius: 14px; background: color-mix(in srgb, var(--c0) 46%, transparent); }
@@ -3228,16 +3228,18 @@ html[data-pestanas] .indice { display: none; }
 .cuerpo[data-pestana="historia"] [data-p]:not([data-p="historia"]),
 .cuerpo[data-pestana="movimientos"] [data-p]:not([data-p="movimientos"]) { display: none; }
 @media (min-width: 700px) { .pestanas, .historia-pg { grid-column: 1 / -1; } }
+/* La fecha ya se ve con la primera cifra. «Todo junto» conserva una sola columna para la semana. */
+@media (min-width: 700px) and (max-width: 1099px) {
+  html[data-pestanas] .toca { grid-column: 1 / -1; }
+}
 /* @fin-apertura */
 
 /* Resumen: lo primero y más grande, «te toca» y la próxima etapa; la gran caída, discreta. Constancia ocupa su ancho (sola). */
 .cuerpo[data-pestana="resumen"] .caida { font-size: 0.875rem; }
 .cuerpo[data-pestana="resumen"] .reportes { grid-template-columns: minmax(0, 1fr); }
 .cuerpo[data-pestana="resumen"] .rep-const { grid-row: auto; }
-@media (min-width: 700px) {
-}
 @media (min-width: 700px) and (max-width: 1099px) {
-  .cuerpo[data-pestana="resumen"] :is(.toca, .caida, .res-medallas, .diario) { grid-column: 1 / -1; } /* el Diario a media página dejaba un hueco a su lado */
+  .cuerpo[data-pestana="resumen"] :is(.caida, .res-medallas, .diario) { grid-column: 1 / -1; } /* el Diario a media página dejaba un hueco a su lado */
   /* «Dónde están tus sats» y «Ganancia» van lado a lado; si solo está una, a lo ancho. */
   .cuerpo[data-pestana="resumen"] .col-lateral:not(:has(> .rep-ganancia:not([hidden]))) > .ubicacion,
   .cuerpo[data-pestana="resumen"] .col-lateral:not(:has(> .ubicacion:not([hidden]))) > .rep-ganancia { grid-column: 1 / -1; }
@@ -5896,7 +5898,7 @@ html[data-cielo="noche"] .v-farol-hito .fi-halo, html[data-cielo="atardecer"] .v
   html[data-tv] .montana { --rotulo-k: 1.625; --pueblo-k: 1.35; }
   html[data-tv] :is(.campo-txt, .yo-txt) { font-size: 26px; }
   html[data-tv] .campo-txt { stroke-width: 6px; }
-  html[data-tv] .campo-txt.cima { stroke-width: 5.5px; }
+  html[data-tv] .campo-txt.campo-cumbre { stroke-width: 5.5px; }
   html[data-tv] .eco-txt { font-size: 26px; stroke-width: 6px; }
   html[data-tv] .cotizacion[data-estado="vivo"] #precio-meta, html[data-tv] :is(.sd-r, .sd-gan .mini) { display: none; }
 }
@@ -14123,3 +14125,6 @@ html[data-contraste=alto] .mv :is(select,button) { border-color:currentColor; }
 @keyframes mv-picotear { 0%,27%,46%,100% {transform:none} 32%,42% {transform:rotate(-26deg)} 37% {transform:rotate(-4deg)} }
 @keyframes mv-mecer { from {transform:rotate(-.45deg)} to {transform:rotate(.45deg)} }
 @keyframes mv-nivelar { from {transform:rotate(.45deg)} to {transform:rotate(-.45deg)} }
+
+/* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
+:root { --fin-estilos: 1; }

@@ -183,7 +183,7 @@ if ('ResizeObserver' in window) new ResizeObserver(() => {
     ajusteSaludo = 0;
     encajarSaludo();
   });
-}).observe(document.querySelector('.cima'));
+}).observe(document.querySelector('header.cima'));
 setInterval(() => document.visibilityState === 'visible' && pintarSaludo(), 300_000);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && pintarSaludo());
 

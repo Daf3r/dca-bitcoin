@@ -116,3 +116,37 @@ function avisoAlmanaque() {
   }, false, { etiqueta: 'Volver a hoy' });
 }
 if (document.getElementById('aviso')) setTimeout(avisoAlmanaque, 1200);
+
+let enCamino;
+export function cancelarVista() { enCamino?.abort(); }
+
+// Un solo destino pendiente desde el saldo, el pueblo o los interiores.
+export function esperarVista(titulo, cargar, abrir) {
+  cancelarVista();
+  const viaje = new AbortController();
+  enCamino = viaje;
+  const cancelar = () => viaje.abort();
+  const espera = $('espera-vista');
+  // El gesto siguiente tiene prioridad. Nunca apilar un diálogo que
+  // llegó tarde sobre otra sección, una compra o la cubierta de privacidad.
+  for (const evento of ['pointerdown','keydown','click','wheel','visibilitychange']) {
+    document.addEventListener(evento, cancelar, { capture:true, passive:true, signal:viaje.signal });
+  }
+  const reloj = setTimeout(() => { espera.textContent = 'Abriendo ' + titulo + '…'; }, 250);
+  viaje.signal.addEventListener('abort', () => {
+    enCamino = null;
+    clearTimeout(reloj);
+    espera.textContent = '';
+  });
+  cargar(viaje.signal).then(m => {
+    if (viaje.signal.aborted) return;
+    cancelar();
+    if (document.hidden || document.documentElement.matches('[data-tv],[data-discreto]') ||
+        document.querySelector('dialog[open],#hoja:not([hidden])')) return;
+    abrir(m);
+  }, () => {
+    if (viaje.signal.aborted) return;
+    cancelar();
+    avisar('No se pudo abrir ' + titulo + '. Revisa la conexión y recarga la página.');
+  });
+}

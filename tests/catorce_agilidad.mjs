@@ -324,4 +324,42 @@ try {
   assert.ok((await detalles()).every(n=>n>0),'el detalle aparece al entrar con los datos actuales');
   await cerrar();
   console.log('305 · Odómetro sin forzar medidas y consulta sin rehacer la portada');
+  // Entre 700 y 1099 px el recordatorio usa las dos columnas en
+  // Resumen y solo la primera en «Todo junto», desde la primera cifra.
+  for(const todo of [false,true]){
+    const vista=await pagina(b,s.url,{width:820,height:1180,muestra:true,dia:'2026-12-14',
+      efectos:'ninguno',config:todo?{pestanas:'todo'}:{}});
+    const q=vista.p;
+    // Si la montaña llega antes que la cuenta, su rótulo aparece antes
+    // que la cabecera en el árbol. El saludo debe seguir a la cabecera.
+    await q.addInitScript(()=>{
+      window.cabeceraMedida=false;
+      const observar=ResizeObserver.prototype.observe;
+      ResizeObserver.prototype.observe=function(nodo,...opciones){
+        if(nodo.matches('header.cima'))window.cabeceraMedida=true;
+        return observar.call(this,nodo,...opciones);
+      };
+    });
+    let reanudar;
+    const retenida=new Promise(fin=>{reanudar=fin;});
+    await q.route('**/styles.css*',async ruta=>{await retenida;await ruta.continue();});
+    try {
+      await q.goto(s.url+'/',{waitUntil:'domcontentloaded'});
+      await q.waitForSelector('#toca-plazo');
+      await q.evaluate(()=>document.fonts.ready);
+      const medir=()=>q.evaluate(()=>['toca','toca-plazo'].map(id=>{
+        const r=document.getElementById(id).getBoundingClientRect();
+        return [r.x,r.width];
+      }));
+      await q.evaluate(()=>scrollTo({top:200,behavior:'instant'}));
+      const antes=await medir();
+      assert.equal(antes[0][1]>410,!todo,'solo en Resumen la semana ocupa ambas columnas');
+      assert.ok(await q.locator('#principal').evaluate(el=>el.inert));
+      reanudar();
+      await q.waitForFunction(()=>!document.getElementById('principal').inert&&document.getElementById('sk-cards').hidden);
+      assert.deepEqual(await medir(),antes,'la tarjeta semanal y la fecha conservan su columna');
+      assert.ok(await q.evaluate(()=>window.cabeceraMedida),'el saludo mide la cabecera');
+      assert.equal(await q.locator('#montana .cima').count(),0,'el rótulo de cumbre no recibe estilos de cabecera');
+    }finally{reanudar();await vista.cerrar();}
+  }
 } finally {await b.close();s.parar();}

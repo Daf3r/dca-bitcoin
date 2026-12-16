@@ -303,6 +303,8 @@ function esperar() {
   const t0 = Date.now();
   const mirar = () => {
     if (!enMedir()) return;
+    // La pestaña sigue visible mientras la cubierta esconde el saldo.
+    if (raiz.hasAttribute('data-discreto')) oculta = true;
     if (S.rol && S.rol !== 'admin') { salirDeMedir(); return; } // (el servidor ya no le sirve /medir a un lector)
     const marca = performance.getEntriesByName?.('libro:saldo')?.[0];
     const tarde = Date.now() - t0 > ESPERA_MAX;
