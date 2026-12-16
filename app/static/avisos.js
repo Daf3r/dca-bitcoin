@@ -141,6 +141,7 @@ export function montarAvisos(api) {
     $('av-motivo').hidden = !motivo;
     sub = null;
     pintarCategorias([]);
+    pintarHorario(null, false);
     mostrarImporte();
     let estado = null;
     if (soporta()) {
@@ -293,19 +294,28 @@ export function montarAvisos(api) {
     b.disabled = false;
   });
 
-  $('av-horario').addEventListener('change', async () => {
+  const grupoHorario = $('av-horario');
+  grupoHorario.addEventListener('change', async () => {
     if (!sub || !horario) return;
     error();
     const nuevo = { desde: Number($('av-desde').value), hasta: Number($('av-hasta').value), recordatorio: Number($('av-rec').value) };
     // Si el recordatorio se queda fuera de la ventana nueva, se acomoda solo dentro de ella.
     if (nuevo.recordatorio < nuevo.desde) nuevo.recordatorio = nuevo.desde;
     if (nuevo.recordatorio >= nuevo.hasta) nuevo.recordatorio = Math.max(nuevo.desde, nuevo.hasta - 1);
+    // Mostrar el ajuste al elegir, sin perder la última hora aceptada si falla el guardado.
+    if (nuevo.hasta - nuevo.desde >= 2) $('av-rec').value = String(nuevo.recordatorio);
+    const vista = consulta;
+    const envio = preferencia(grupoHorario, { horario: nuevo });
     try {
-      const r = await api('/api/push/prefs', { metodo: 'PUT', cuerpo: { endpoint: sub.endpoint, horario: nuevo } });
-      pintarHorario(r.horario, $('av-rec-l').hidden === false);
+      const r = await envio;
+      if (vista === consulta) horario = r.horario;
     } catch (err) {
-      pintarHorario(horario, $('av-rec-l').hidden === false); // se vuelve a lo guardado
-      error(err.message || 'No se pudo guardar el horario.');
+      if (vista === consulta && pendientes.get(grupoHorario) === envio) error(err.message || 'No se pudo guardar el horario.');
+    } finally {
+      // Una respuesta intermedia sirve para volver atrás si falla la siguiente,
+      // pero solo la última puede cambiar lo que se ve.
+      if (vista === consulta && pendientes.get(grupoHorario) === envio) pintarHorario(horario, !$('av-rec-l').hidden);
+      terminar(grupoHorario, envio);
     }
   });
 

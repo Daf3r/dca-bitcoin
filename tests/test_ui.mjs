@@ -698,34 +698,68 @@ try {
         ok((await p.textContent('#av-interruptor')).includes('Desactivar'), `${quien}: ahora ofrece desactivar`);
         // Cambiar una categoría se guarda en el servidor y sobrevive a cerrar y abrir la vista.
         const cat = esperadas[esperadas.length - 1];
-        const antes = await p.isChecked(`#av-lista input[data-cat="${cat}"]`);
-        await p.click(`#av-lista input[data-cat="${cat}"]`);
-        await p.waitForTimeout(400);
-        await p.click('#dc-volver');
-        await p.click('#dc-avisos-btn');
-        await p.waitForTimeout(500);
-        eq(await p.isChecked(`#av-lista input[data-cat="${cat}"]`), !antes, `${quien}: la preferencia se guardó`);
+        const categoria = `#av-lista input[data-cat="${cat}"]`;
+        // Cada envío marca su control hasta que se ha aplicado la respuesta.
+        const guardado = (selector) => p.waitForSelector(`${selector}:not([aria-busy="true"])`);
+        const reabrir = async () => {
+          await p.click('#dc-volver');
+          await pulsarYEsperarPost(p, '#dc-avisos-btn', '/api/push/estado');
+          await p.waitForSelector(categoria);
+        };
+        const antes = await p.isChecked(categoria);
+        await p.click(categoria);
+        await guardado(categoria);
+        await reabrir();
+        eq(await p.isChecked(categoria), !antes, `${quien}: la preferencia se guardó`);
         // Horario propio: se muestra el de siempre, se cambia, se valida en el servidor (vuelve a lo guardado) y se recuerda.
         ok(await p.locator('#av-horario').isVisible(), `${quien}: con los avisos activados sale el horario`);
         eq(await p.$$eval('#av-desde, #av-hasta, #av-rec', (xs) => xs.map((x) => x.value)), ['8', '21', '9'], `${quien}: empieza con el horario de siempre`);
         eq(await p.locator('#av-rec-l').isVisible(), quien === 'admin', `${quien}: el recordatorio de compra solo lo ve el admin`);
         await p.selectOption('#av-desde', '6');
-        await p.waitForTimeout(400);
-        await p.click('#dc-volver');
-        await p.click('#dc-avisos-btn');
-        await p.waitForTimeout(500);
+        await guardado('#av-horario');
+        await reabrir();
         eq(await p.inputValue('#av-desde'), '6', `${quien}: el horario se guardó y se recuerda`);
         await p.selectOption('#av-hasta', '7');
-        await p.waitForTimeout(500);
+        await guardado('#av-horario');
         ok((await p.textContent('#av-error')).includes('al menos 2 horas'), `${quien}: una ventana de menos de 2 horas se rechaza con su motivo («${(await p.textContent('#av-error')).trim()}»)`);
         eq(await p.inputValue('#av-hasta'), '21', `${quien}: y el campo vuelve a lo guardado`);
         if (quien === 'admin') {
-          await p.selectOption('#av-desde', '12');
-          await p.waitForTimeout(400);
-          eq(await p.inputValue('#av-rec'), '12', `${quien}: si el recordatorio queda antes de la ventana, se acomoda solo`);
+          // El PUT llega al servidor de prueba. Retener el primero deja elegir otra
+          // hora antes de su confirmación, independientemente de la velocidad del CI.
+          const cambiarSeguido = async (campo, hora, siguiente) => {
+            let soltar;
+            const pausa = new Promise(resolve => { soltar = resolve; });
+            const ruta = '**/api/push/prefs';
+            await p.route(ruta, async r => { await pausa; await r.continue(); }, { times: 1 });
+            const salida = p.waitForRequest(ruta);
+            try {
+              await p.selectOption(campo, hora);
+              await salida;
+              await siguiente();
+              eq(await p.getAttribute('#av-horario', 'aria-busy'), 'true', 'el grupo sigue guardando');
+            } finally {
+              soltar();
+            }
+            await guardado('#av-horario');
+          };
+          await cambiarSeguido('#av-desde', '12', async () => {
+            eq(await p.inputValue('#av-rec'), '12', 'el recordatorio acompaña al inicio mientras se guarda');
+            await p.selectOption('#av-desde', '14');
+            eq(await p.inputValue('#av-rec'), '14', 'prevalece el último inicio elegido');
+          });
+          await reabrir();
+          eq(await p.inputValue('#av-desde'), '14', 'al volver se conserva el último horario');
+          eq(await p.inputValue('#av-rec'), '14', 'el recordatorio guardado sigue dentro de la ventana');
+          await cambiarSeguido('#av-rec', '20', () => p.selectOption('#av-hasta', '15'));
+          ok((await p.textContent('#av-error')).includes('al menos 2 horas'), 'se explica el rechazo del último cambio');
+          eq(await p.inputValue('#av-rec'), '20', 'se recupera lo último aceptado mientras había otro cambio en curso');
+          eq(await p.inputValue('#av-hasta'), '21', 'vuelve la hora de cierre aceptada');
+          await p.selectOption('#av-hasta', '20');
+          await guardado('#av-horario');
+          eq(await p.inputValue('#av-rec'), '19', 'la hora de cierre queda fuera de la ventana');
         }
         await p.selectOption('#av-desde', '8');
-        await p.waitForTimeout(300);
+        await guardado('#av-horario');
         // Campamento 9: aviso de prueba (los dos) y monto de «retirar a tu wallet» (solo admin)
         ok(await p.locator('#av-prueba-btn').isVisible(), `${quien}: con los avisos activados sale «Enviarme un aviso de prueba»`);
         await p.click('#av-prueba-btn');
@@ -742,23 +776,20 @@ try {
           ok((await p.textContent('#av-w-ayuda')).includes('Elige un monto'), 'admin: sin monto, la ayuda pide elegir uno');
           await p.fill('#av-w-monto', '1500000');
           await p.press('#av-w-monto', 'Tab');
-          await p.waitForTimeout(500);
+          await guardado('#av-w-monto');
           eq(await p.inputValue('#av-w-monto'), '1,500,000', 'admin: el monto se guarda y se ve con comas');
           ok((await p.textContent('#av-w-ayuda')).includes('1,500,000'), 'admin: la ayuda repite el monto');
           await p.fill('#av-w-monto', 'mucho');
           await p.press('#av-w-monto', 'Tab');
-          await p.waitForTimeout(300);
           ok((await p.textContent('#av-error')).includes('solo números') && (await p.inputValue('#av-w-monto')) === '1,500,000', 'admin: un monto que no es número se rechaza y vuelve a lo guardado');
-          await p.click('#dc-volver');
-          await p.click('#dc-avisos-btn');
-          await p.waitForTimeout(500);
+          await reabrir();
           eq(await p.inputValue('#av-w-monto'), '1,500,000', 'admin: el monto se recuerda');
           ok(await p.locator('#av-w-monto').evaluate((el) => el.getBoundingClientRect().height >= 47.5), 'admin: el campo del monto mide 48 px');
           await p.click('#av-lista input[data-cat="wallet"]');
-          await p.waitForTimeout(400);
+          await guardado('#av-lista input[data-cat="wallet"]');
           ok(!(await p.locator('#av-wallet').isVisible()), 'admin: apagar la categoría esconde el monto');
           await p.click('#av-lista input[data-cat="wallet"]');
-          await p.waitForTimeout(400);
+          await guardado('#av-lista input[data-cat="wallet"]');
           eq(await p.inputValue('#av-w-monto'), '1,500,000', 'admin: y al volver a encenderla el monto sigue ahí');
         }
         // Desactivar borra el dispositivo del servidor.
@@ -767,7 +798,7 @@ try {
         eq((await p.textContent('#av-estado')).trim(), 'Los avisos están apagados en este dispositivo.', `${quien}: se desactiva`);
         ok(!(await p.locator('#av-lista').isVisible()), `${quien}: sin casillas al apagar`);
         eq((await p.textContent('#av-error')).trim(), '', `${quien}: sin errores`);
-        // El 400 es el horario inválido que se probó a propósito (una ventana de una hora).
+        // Los 400 corresponden a las ventanas de una hora que se probaron a propósito.
         eq(consola.filter((c) => !/400 \(BAD REQUEST\)|429/.test(c)), [], `${quien}: consola limpia con los avisos: ${consola.join(' | ')}`);
         await ctx.close();
       }
