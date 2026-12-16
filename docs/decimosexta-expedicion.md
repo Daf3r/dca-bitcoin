@@ -81,6 +81,12 @@ La hora azul empieza con el pan en el mostrador. Se baja la persiana y se encien
 - La preparación y el botón comparten la misma petición versionada. Una espera larga se identifica en pantalla. Otro toque, una tecla o salir de la página descartan la apertura tardía. Una descarga fallida conserva el resto del libro disponible.
 - `tests/dieciseis_toque.mjs` retiene los tres módulos. Comprueba la fachada, la privacidad, la navegación, el formulario, el foco de regreso al campamento y la apertura del informe. También simula el ahorro de datos con el paseo desconectado.
 
+### Llegar a la meta desde la primera cifra
+
+Si se toca «Faltan…» mientras se prepara el recorrido, el saldo comparte el aviso de espera del pueblo y los refugios. Tras 250 ms aparece «Abriendo la meta…». En cuanto hay una tarjeta visible se abre el detalle y el foco llega a «A este ritmo». Al cambiar de control, girar la rueda, ocultar el libro o salir de la página se cancela la espera. Una vez cargada la tarjeta el acceso es inmediato.
+
+Si el detalle es más alto que la pantalla, se centra el control enfocado. En horizontal y con letra muy grande, centrar la tarjeta completa podía dejar ese control fuera de la pantalla o detrás de la cabecera. `tests/dieciseis_cifra.mjs` mantiene en pausa la descarga del módulo de cálculos, comprueba el toque y la cancelación, y verifica en vertical y horizontal que el centro del control se puede pulsar.
+
 ### Anotar antes de que lleguen los saldos
 
 Si se abre la hoja durante la primera carga, el teclado y el borrador están disponibles desde el primer toque. Una lista de wallets todavía pendiente podía interpretarse como una lista vacía. Bastaba corregir el importe para que el borrador perdiese el destino elegido.

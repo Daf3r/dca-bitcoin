@@ -1,7 +1,7 @@
 // La cubierta y el cambio de unidad deben funcionar desde la primera cifra.
 import './privacidad.js';
 import { textoMeta, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, fechaLarga, haceCuanto, hoyISO, hora, pct, serieValor, usd, usd0, usdSigno, usdSignoCorto, importeVisible, variacionDelDia } from './calculos-portada.js';
-import { avisar } from './avisar.js';
+import { avisar, esperarVista } from './avisar.js';
 import { ico } from './iconos.js';
 import { dual, miniLinea } from './cifras.js';
 import { pintarToca } from './cadencia.js';
@@ -304,6 +304,31 @@ function actualizarMini(grupo, libro) {
   anterior?.remove();
 }
 
+function abrirMeta() {
+  if (rutaCercana().paradas.length && !$('tramo').hasAttribute('data-paradas')) $('t-intercambiar').click();
+  $('t-progreso').open = true;
+  const ritmo = $('t-ritmo'), tramo = $('tramo');
+  ritmo.focus({preventScroll:true});
+  // Con letra grande o en horizontal el centro de la tarjeta puede
+  // dejar el control enfocado detrás de la cabecera.
+  const destino = tramo.offsetHeight > innerHeight ? ritmo : tramo;
+  destino.scrollIntoView({block:'center',behavior:'instant'});
+}
+
+// La primera cifra puede aparecer antes de que se dibujen las paradas.
+// Solo observar el detalle si se pidió durante ese intervalo.
+function solicitarMeta() {
+  const tramo = $('tramo');
+  if (!tramo.hidden) { abrirMeta(); return; }
+  esperarVista('la meta', signal => new Promise(fin => {
+    const observador = new MutationObserver(() => fin());
+    observador.observe(tramo, { attributes:true, attributeFilter:['hidden'] });
+    signal.addEventListener('abort', () => observador.disconnect());
+  }), () => {
+    if (!S.errorCarga && esAdmin() && $('prox').firstElementChild && tramo.getClientRects().length) abrirMeta();
+  });
+}
+
 // 201 · El siguiente tramo cabe en el mismo renglón. El botón se conserva
 // durante las actualizaciones para no perder el foco al cambiar el precio.
 function pintarProx() {
@@ -321,12 +346,7 @@ function pintarProx() {
     boton = document.createElement('button');
     boton.type = 'button';
     boton.setAttribute('aria-controls','t-progreso');
-    boton.addEventListener('click', () => {
-      if (rutaCercana().paradas.length && !$('tramo').hasAttribute('data-paradas')) $('t-intercambiar').click();
-      $('t-progreso').open = true;
-      $('t-ritmo').focus({preventScroll:true});
-      $('tramo').scrollIntoView({block:'center',behavior:'instant'});
-    });
+    boton.addEventListener('click', solicitarMeta);
     el.replaceChildren(boton);
   }
   const txt = `${faltan === 1 ? 'Falta' : 'Faltan'} ${entero(faltan)} ${faltan === 1 ? 'sat' : 'sats'} para ${textoMeta(hasta,false)}`;

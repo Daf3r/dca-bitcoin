@@ -3,12 +3,20 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 
+async function comprobarMeta(p) {
+  await p.waitForSelector('#t-progreso[open] #t-ritmo:focus');
+  assert.ok(await p.locator('#t-ritmo').evaluate(e=>{
+    const r=e.getBoundingClientRect();
+    return r.top>=0 && r.bottom<=innerHeight && e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+  }),'el ritmo se ve y se puede tocar');
+}
+
 const b=await chromium.launch(), s=await servidor('portafolio');
 try {
-  for (const caso of ['personal','lectura','discreto','tv']) {
+  for (const caso of ['personal','teclado','lectura','discreto','tv']) {
     const lector=caso==='lectura';
     const {p,cerrar}=await pagina(b,s.url,{
-      width:caso==='tv'?1366:390, height:caso==='tv'?768:844, dia:'2026-12-15',
+      width:caso==='tv'?1366:caso==='teclado'?1280:390, height:caso==='tv'?768:844, dia:'2026-12-15',
       lector,muestra:true,efectos:'ninguno',
     });
     const recursos=[];
@@ -33,17 +41,29 @@ try {
       }else{
         // Tomar la marca antes de soltar la descarga detecta si la cifra
         // vuelve a depender de lib.js, sin imponer un límite de milisegundos.
-        assert.ok(await p.evaluate(()=>performance.getEntriesByName('libro:saldo').length));
-        if(caso!=='tv'){
+        await p.waitForFunction(()=>performance.getEntriesByName('libro:saldo').length>0);
+        if(caso==='teclado'){
+          await p.locator('#prox button').press('Enter');
+          await p.waitForFunction(()=>document.querySelector('#espera-vista').textContent.includes('la meta'));
+          await p.keyboard.press('Escape');
+          assert.equal(await p.textContent('#espera-vista'),'');
+        }else if(caso!=='tv'){
           assert.equal(await p.textContent('#t-saldo'),lector?'Saldo del libro':'Tu saldo');
           assert.equal(await p.textContent('#s-unidad'),'sats');
           await p.tap('#s-saldo-v');
           assert.equal(await p.textContent('#s-unidad'),'BTC');
+          if(!lector){
+            await p.tap('#prox button');
+            assert.equal(await p.locator('#t-progreso').evaluate(e=>e.open),false,'el detalle aún está oculto');
+            await p.waitForFunction(()=>document.querySelector('#espera-vista').textContent.includes('la meta'));
+          }
           await p.tap('#s-ocultar');
+          assert.equal(await p.textContent('#espera-vista'),'');
           await p.waitForSelector('#d-privado[open]');
           assert.ok(await p.locator('#s-saldo-v').isHidden());
           await p.tap('#pr-abrir');
           assert.equal(await p.textContent('#s-unidad'),'BTC');
+          if(!lector)await p.tap('#prox button');
         }
       }
       soltar();
@@ -52,8 +72,19 @@ try {
         assert.ok(await p.locator('#s-saldo-v').isHidden());
         await p.click('#pr-abrir');
       }else if(caso==='tv')await p.waitForSelector('html[data-tv] #m-yo');
-      else assert.equal(await p.textContent('#s-unidad'),'BTC');
+      else if(caso!=='teclado')assert.equal(await p.textContent('#s-unidad'),'BTC');
       await p.waitForSelector('#montana #m-yo',{state:'attached'});
+      if(caso==='personal'){
+        await comprobarMeta(p);
+      }else if(caso==='teclado'){
+        assert.equal(await p.locator('#t-progreso').evaluate(e=>e.open),false,'Escape cancela la visita');
+        assert.equal(await p.evaluate(()=>scrollY),0);
+        // En horizontal el detalle entero puede ser más alto que la pantalla.
+        await p.setViewportSize({width:568,height:320});
+        await p.locator('#prox button').press('Enter');
+        await comprobarMeta(p);
+      }
+      assert.equal(await p.textContent('#espera-vista'),'');
       // La URL versionada también se conserva en la reexportación.
       assert.ok(await p.evaluate(async v=>{
         const a=await import('/calculos-portada.js'+v), b=await import('/lib.js'+v);
