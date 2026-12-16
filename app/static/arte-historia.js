@@ -550,9 +550,9 @@ function pautas(S, H, yN, yc, P, x0) {
  * meses). Cada figura tocable es una `.pieza.hp-toque` con `data-i` (su índice en `fig.figuras`, el mismo que suena con «Tocar»):
  * un círculo sobre la cabeza por días; una columna de pauta entera por semanas y por meses (no se tapan entre sí).
  */
-export function partitura(fig, { sel = null } = {}) {
+export function partitura(fig, { sel = null, detalleSemanal = true } = {}) {
   const figuras = fig?.figuras ?? [];
-  if (fig?.modo === 'semana' || fig?.modo === 'todos') return resumen(fig, sel);
+  if (fig?.modo === 'semana' || fig?.modo === 'todos') return resumen(fig, sel, detalleSemanal);
   const F = figuras.length;
   const S = Math.max(1, Math.ceil(F / 16)); // sistemas: hasta 16 figuras en cada uno
   const H = Math.max(150, 24 + S * SISTEMA);
@@ -633,13 +633,18 @@ const nuevoAcc = () => ({ rango: '', adicional: '', no: '', ex: '', sil: '', num
 const fechaUTC = (anio, dia) => new Date(Date.UTC(anio, 0, 1 + dia));
 
 /** Las figuras por semana (un año) o por mes (todos los años), en pautas compactas; con una semana elegida, sus días debajo. */
-function resumen(fig, sel) {
+function resumen(fig, sel, detalleSemanal) {
   const figuras = fig.figuras, todos = fig.modo === 'todos';
   const S = todos ? Math.max(1, fig.anios.length) : 4;
   const slots = todos ? 12 : POR_SISTEMA;
-  const elegida = !todos && sel != null ? figuras[sel] : null;
-  // Por semanas, el sitio de la semana abierta se guarda siempre (vacío hasta elegir una): elegir no mueve lo de debajo, ni ‹ ›.
-  const H = 20 + S * SISTEMA_C + (todos ? 0 : SISTEMA_C + 22);
+  // Solo la galería abre una semana debajo. Allí se reserva su espacio
+  // antes de elegir, para que no se muevan las flechas. En TV y en la
+  // portada se aprovecha el papel entero para las cuatro pautas del año.
+  const desplegable = !todos && detalleSemanal;
+  const elegida = desplegable && sel != null ? figuras[sel] : null;
+  // Los números y los días terminan cerca de la última línea. Separarlos
+  // del filete y de la estrella que remata el papel.
+  const H = 32 + S * SISTEMA_C + (desplegable ? SISTEMA_C + 22 : 0);
   const yc = (j) => 14 + SISTEMA_C / 2 + j * SISTEMA_C + (j >= S ? 12 : 0);
   const yN = (j, p) => yc(j) - (p - 6) * PASO_C;
   const ancho = (X1P - X0C - 10) / slots;
@@ -673,7 +678,7 @@ function resumen(fig, sel) {
     toques += `<rect class="pieza hp-toque hp-col${f.i === sel ? ' sel' : ''}" data-i="${f.i}" x="${f1(x - ancho / 2)}" y="${f1(yN(j, 14))}" width="${f1(ancho)}" height="${f1(18 * PASO_C)}" rx="4"/>`;
   }
   // La semana elegida, abierta día por día (solo se mira: el detalle se lee en el texto de debajo). Sin elegir, su pauta vacía y una pista.
-  if (!todos && !elegida) {
+  if (desplegable && !elegida) {
     let lineas = '';
     for (const p of [2, 4, 6, 8, 10]) lineas += `M12 ${f1(yN(S, p))}H${X1P}`;
     s += `<g class="hp-semana hp-vacia"><path class="hp-corte" d="M20 ${f1(yc(S) - SISTEMA_C / 2 - 2)}H${X1P - 8}"/><path class="hp-linea" d="${lineas}"/>`

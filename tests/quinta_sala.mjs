@@ -23,6 +23,10 @@ try{
       if (tipo!=='postal' && !activas.has(tipo)) {
         activas.add(tipo);
         const rotulo=await p.innerText('#tvm-desc');
+        if(tipo==='constelacion'){
+          assert.match(rotulo,/por compra/);
+          assert.doesNotMatch(rotulo,/elige/i);
+        }
         const pagina=await p.innerText('#tvm-cuenta');
         await tecla('ArrowUp');
         assert.equal(await p.evaluate(()=>document.activeElement.id),'tvm-explorar');
