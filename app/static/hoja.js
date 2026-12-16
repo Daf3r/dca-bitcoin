@@ -4,7 +4,7 @@ import { hundirMoneda } from './montana.js';
 import { revisionDeUbicacion, avanceEnTexto, comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, textoMeta, etapaAnterior, etapaSiguiente, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
 import { avisar } from './avisar.js';
 import { celebrar, destello, fiestaVista } from './celebracion.js';
-import { actualizarSuave, cargarHistorico, desdeHistorico } from './datos.js';
+import { actualizarSuave, cargarCompras, cargarHistorico, desdeHistorico } from './datos.js';
 import { irAPestana } from './pestanas.js';
 import { $, R, S, api, normalizar, precioVigente, reducido, rutaCercana } from './estado.js';
 import { MS_SUBIDA, pintar } from './pintar.js';
@@ -103,8 +103,8 @@ function lugarDeSiempre(tipo) {
   let v = null;
   try { v = localStorage.getItem(claveMetodo(tipo)); } catch { /* sin almacenamiento: Quantfury */ }
   if (!v?.startsWith('billetera')) return 'q';
-  const id = v.slice('billetera:'.length);
-  return id && walletsActivas().some((w) => String(w.id) === id) ? id : '';
+  // La primera lectura puede seguir en vuelo. pintarDestino valida el id al tener la lista.
+  return v.slice('billetera:'.length);
 }
 function recordarLugar() {
   if (H.editando || !['compra', 'venta'].includes(H.tipo)) return;
@@ -112,7 +112,7 @@ function recordarLugar() {
 }
 /** (23) El lugar de un borrador: el que tenía si sigue valiendo; uno del campamento 70 traía `destino`; si no, el de siempre. */
 function lugarDelBorrador(b) {
-  if (typeof b.lugar === 'string') return b.lugar === 'q' || b.lugar === '' || walletsActivas().some((w) => String(w.id) === b.lugar) ? b.lugar : '';
+  if (typeof b.lugar === 'string') return b.lugar;
   return b.destino === 'billetera' ? '' : b.destino === 'exchange' ? 'q' : lugarDeSiempre(b.tipo);
 }
 function olvidarIntento() {
@@ -296,17 +296,19 @@ let cierre;
 export function abrirHoja(id = null, tipoInicial = 'compra') {
   if (H.guardando) { avisar('Se está guardando el movimiento.'); return; }
   clearTimeout(cierre);
+  cierre = null;
   pendientes.clear();
   $('h-fecha').removeAttribute('aria-invalid');
   const c = id ? S.compras.find((x) => x.id === id) : null;
   Object.assign(H, { editando: c?.id ?? null, guardando: false, origen: document.activeElement, confirmadoPara: '', estimado: false, otroDia: false });
   if (!c) recuperarBorradores();
   const tipo = tipoInicial === 'compra' ? Array.from(borradores.keys()).at(-1) ?? tipoInicial : tipoInicial;
+  hoja.toggleAttribute('data-anticipo', faltaDestino());
   prepararFicha(c, tipo);
   abrirCambia();
   hoja.hidden = false;
   hoja.querySelector('.hoja-panel').scrollTop = 0;
-  requestAnimationFrame(() => hoja.classList.add('abierta'));
+  requestAnimationFrame(() => { if (!cierre) hoja.classList.add('abierta'); });
   // El foco sigue dentro del gesto que abre el teclado del teléfono.
   const foco = $('h-incierto').hidden ? 'h-sats' : $('h-consultar').hidden ? 'h-movimientos' : 'h-consultar';
   $(foco).focus({ preventScroll: true });
@@ -327,15 +329,14 @@ function prepararFicha(c, tipoInicial, cambio = false) {
   H.extra = !!c?.extra;
   H.lugar = c ? lugarDe(c) : lugarDeSiempre(H.tipo);
   H.sentido = 'a_wallet';
-  H.wallet = walletDeSiempre();
+  H.wallet = null; // La última wallet se elige al conocer los traslados.
   H.walletDe = '';
   if (!cambio || (H.tipo === 'traslado' && !borradores.has('traslado'))) H.walletNueva = '';
   H.comision = '';
   const b = !c ? borradores.get(H.tipo) : null;
   if (b) {
-    const valida = (id) => id === '' || walletsActivas().some(w => String(w.id) === id);
-    if (valida(b.wallet) || b.wallet === 'nueva') H.wallet = b.wallet;
-    if (valida(b.walletDe)) H.walletDe = b.walletDe;
+    H.wallet = b.wallet ?? null;
+    H.walletDe = b.walletDe ?? '';
     H.estimado = !!b.estimado;
     Object.assign(H, { tipo: b.tipo, sats: b.sats ?? '', usd: b.usd ?? '', precio: b.precio ?? '', manda: b.precio ? 'precio' : b.usd ? 'usd' : '', nota: b.nota ?? '', etq: b.etq ?? '', txid: b.txid ?? '', extra: !!b.extra, lugar: lugarDelBorrador(b), sentido: b.sentido ?? 'a_wallet', comision: b.comision ?? '' });
   }
@@ -353,7 +354,7 @@ function prepararFicha(c, tipoInicial, cambio = false) {
   $('h-nota').value = H.nota;
   $('h-extra').checked = H.extra;
   $('h-etq').value = H.etq;
-  $('h-etq-lista').replaceChildren(...etiquetasUsadas(S.compras).map(({ nombre }) => Object.assign(document.createElement('option'), { value: nombre })));
+  sugerirEtiquetas();
   $('h-tipo').hidden = !!c;
   $('h-emblema').innerHTML = escribano(H.tipo);
   $('h-txid').value = H.txid;
@@ -368,6 +369,9 @@ function prepararFicha(c, tipoInicial, cambio = false) {
   limpiarError();
   reiniciarQf();
   pintarHoja();
+}
+function sugerirEtiquetas() {
+  $('h-etq-lista').replaceChildren(...etiquetasUsadas(S.compras).map(({ nombre }) => Object.assign(document.createElement('option'), { value: nombre })));
 }
 function cerrarHoja() {
   dejarConsulta();
@@ -525,11 +529,11 @@ function textoAvisosLibro(avisos) {
   return `Ojo: ${partes.join(' Además, ')} Si está bien, toca «Sí, guardar así».`;
 }
 /** Qué campos de la hoja valen para cada tipo: compra, venta o gasto, y traslado. `d`: lo que se va a guardar (`datosHoja`). */
-function camposSegunTipo(faltaPrecio) {
+function camposSegunTipo(faltaPrecio, pendiente) {
   const tras = H.tipo === 'traslado';
-  $('h-sentido').hidden = !tras;
-  pintarSelectorWallet(tras);
-  if (!tras) pintarQf([]);
+  $('h-sentido').hidden = !tras || pendiente;
+  pintarSelectorWallet(tras && !pendiente);
+  if (!tras || pendiente) pintarQf([]);
   // La nota: en una compra es la pregunta de la semana (campamento 18); en una venta o un traslado, la nota de siempre.
   const compra = H.tipo === 'compra';
   $('h-nota-t').textContent = compra ? '¿Qué pasó esta semana en casa?' : 'Nota (opcional)';
@@ -546,7 +550,8 @@ function camposSegunTipo(faltaPrecio) {
   document.querySelectorAll('#h-avanzado [data-solo-traslado]').forEach((el) => { el.hidden = !tras || H.sentido !== 'a_wallet'; });
   document.querySelectorAll('#h-tipo button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tipo === H.tipo)));
   document.querySelectorAll('#h-sentido button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sentido === H.sentido)));
-  pintarDestino();
+  if (pendiente) $('h-destino-caja').hidden = true;
+  else pintarDestino();
 }
 /** (23) El gasto que descuenta la comisión de un traslado entre wallets: sus sats salen de la wallet de origen por el traslado, no se eligen aquí. */
 const esComisionDeTraslado = (id) => !!id && (S.traslados ?? []).some((t) => t.comision_id === id && !t.anulada_ts);
@@ -644,6 +649,7 @@ function pintarSelectorWallet(tras) {
   const activas = walletsActivas();
   const entre = H.sentido === 'entre_wallets';
   const sale = H.sentido === 'a_exchange';
+  if (H.wallet !== '' && H.wallet !== 'nueva' && !activas.some(w => String(w.id) === H.wallet)) H.wallet = walletDeSiempre();
   if (sale && H.wallet === 'nueva') H.wallet = ''; // una wallet nueva no tiene sats que sacar
   if (H.walletDe !== '' && !activas.some((w) => String(w.id) === H.walletDe)) H.walletDe = '';
   const efectivos = trasladosEfectivos(S.traslados, S.compras);
@@ -803,8 +809,7 @@ function pintarHojaEntre(d) {
   const sale = d ? d.sats + com.sats : 0;
   const falla = !!d && sale > enDe;
   pintarQf([]);
-  $('hoja-t').textContent = misma ? 'Traslado entre tus wallets' : `Traslado de ${nombreDe} a ${nombreA}`;
-  $('h-sats-l').textContent = misma ? 'Sats que llegaron' : `Sats que llegaron a ${nombreA}`;
+  tituloTraslado(misma ? 'entre tus wallets' : `de ${nombreDe} a ${nombreA}`);
   $('hc-uno').dataset.resp = '';
   $('hc-pie').hidden = true;
   $('h-cambia').hidden = true;
@@ -835,8 +840,7 @@ function pintarHojaTraslado() {
   const enExchange = ubicacionSats(efectivos, R.sats, S.wallets).exchange;
   const marcadas = pintarQf(aWallet ? comprasEnExchange(S.compras, S.traslados, R.sats, S.wallets) : []);
   const sinNombre = id === null && !H.walletNueva.trim();
-  $('hoja-t').textContent = aWallet ? `Traslado a ${nombreW}` : `Traslado de ${nombreW} al exchange`;
-  $('h-sats-l').textContent = aWallet ? `Sats que llegaron a ${nombreW}` : `Sats que salieron de ${nombreW}`;
+  tituloTraslado(aWallet ? `a ${nombreW}` : `de ${nombreW} al exchange`);
   const com = aWallet ? comisionHoja($('h-fecha').value) : { sats: 0 };
   const falla = !!d && (aWallet ? todas + d.sats + com.sats > R.sats : d.sats > neto);
   const enWallet = d ? Math.max(0, neto + (aWallet ? d.sats : -d.sats)) : neto;
@@ -917,11 +921,56 @@ function pintarRecibo(d) {
     caja.textContent = `${H.estimado ? '≈ ' : ''}${entero(d.sats)} sats ${H.tipo === 'venta' ? 'de' : 'en'} ${lugar} · ${d.exacto ? '' : '≈ '}${usd(d.monto)}`;
   }
 }
-// Una cotización puede caducar o volver mientras se escribe. Actualizar
+// La cotización o los saldos pueden llegar mientras se escribe. Actualizar
 // los cálculos sin sustituir los campos del usuario ni tocar un envío.
-export function actualizarPrecioHoja() {
-  if (!hoja.classList.contains('abierta') || H.guardando || consultaActiva) return;
+export function actualizarHoja() {
+  // Los datos pueden llegar antes del primer cuadro. Al cerrar, ignorar las
+  // respuestas tardías aunque la animación todavía mantenga la hoja visible.
+  if (hoja.hidden || cierre || H.guardando || consultaActiva) return;
   pintarHoja();
+}
+
+// Mantener el teclado y el borrador desde el primer toque. Hasta recibir los
+// saldos y los nombres no podemos sustituir una wallet por la principal.
+let reintentando = false;
+const faltaDestino = () => !S.cargado || S.errorCarga || !S.lecturaIntegra || !S.walletsLeidas;
+$('h-reintentar').addEventListener('click', async e => {
+  if (cierre || reintentando || !faltaDestino()) return;
+  e.currentTarget.focus({preventScroll:true});
+  reintentando = true;
+  actualizarHoja();
+  try { await cargarCompras(); }
+  finally {
+    reintentando = false;
+    if (faltaDestino()) actualizarHoja();
+  }
+});
+// El recorrido se ve en las fichas y en el recibo. Conservarlo en el
+// nombre accesible sin que dos nombres largos desplacen los campos.
+function tituloTraslado(recorrido = '') {
+  const titulo = $('hoja-t');
+  const ruta = recorrido ? ' ' + recorrido : '';
+  if (titulo.textContent !== 'Anotar traslado' + ruta) {
+    titulo.textContent = 'Anotar traslado';
+    if (ruta) titulo.append(Object.assign(document.createElement('span'), { className: 'sr', textContent: ruta }));
+  }
+  $('h-sats-l').textContent = H.sentido === 'a_exchange' ? 'Sats que salieron' : 'Sats que llegaron';
+}
+function esperarDestino() {
+  const caja = $('hoja-calc');
+  if (!caja.dataset.destino) caja.insertAdjacentHTML('afterbegin', archivo('wallet'));
+  caja.dataset.destino = H.tipo;
+  const boton = $('h-reintentar');
+  boton.hidden = !S.cargado;
+  boton.setAttribute('aria-busy', String(reintentando));
+  boton.setAttribute('aria-disabled', String(reintentando));
+  if (H.tipo === 'traslado') tituloTraslado();
+  $('hc-pie').hidden = $('h-cambia').hidden = true;
+  const texto = S.cargado && !reintentando ? 'No se pudieron consultar los saldos.' : 'Consultando tus saldos…';
+  const ayuda = $('hc-uno');
+  ayuda.dataset.resp = '';
+  if (ayuda.textContent !== texto) ayuda.textContent = texto;
+  pintarGuardar(true, 'Guardar', true);
 }
 function pintarAtajo(boton, titulo, valor) {
   boton.hidden = !valor;
@@ -957,7 +1006,21 @@ function pintarHoja() {
   if (H.confirmadoPara && !confirmando()) limpiarError();
   const d = datosHoja();
   const faltaPrecio = H.tipo !== 'traslado' && !H.manda && (d ? d.sinPrecio : !cotizacion);
-  camposSegunTipo(faltaPrecio);
+  const pendiente = faltaDestino();
+  camposSegunTipo(faltaPrecio, pendiente);
+  if (!pendiente && $('hoja-calc').dataset.destino) {
+    const caja = $('hoja-calc');
+    delete caja.dataset.destino;
+    sugerirEtiquetas();
+    caja.querySelector('.ar-wallet')?.remove();
+    const boton = $('h-reintentar');
+    if (document.activeElement === boton) {
+      const destino = H.tipo === 'traslado' ? $('h-a') : $('h-destino');
+      const marcada = destino.querySelector('[aria-checked="true"]');
+      (marcada?.getClientRects().length ? marcada : $('h-sats')).focus();
+    }
+    boton.hidden = true;
+  }
   const h = H.tipo === 'compra' && !H.editando ? compraDeSiempre() : null;
   const u = H.tipo === 'compra' && !H.editando ? ultimaCompra() : null;
   pintarAtajo($('h-habitual'), 'Compra de siempre:', h);
@@ -967,16 +1030,19 @@ function pintarHoja() {
   const revision = $('hc-revision');
   quitarDetalle(revision);
   revision.hidden = true;
-  pintarRecibo(d);
-  if (H.tipo === 'traslado') return pintarHojaTraslado();
-  pintarDinero(d, faltaPrecio);
+  pintarRecibo(pendiente ? null : d);
   const venta = H.tipo === 'venta';
+  if (H.tipo !== 'traslado') {
+    pintarDinero(d, faltaPrecio);
+    $('hoja-t').textContent = venta ? (H.editando ? 'Editar venta' : 'Anotar venta o gasto') : H.editando ? 'Editar compra' : 'Anotar compra';
+    $('h-sats-l').textContent = venta ? 'Sats que salieron' : 'Sats que recibiste';
+  }
+  if (pendiente) return esperarDestino();
+  if (H.tipo === 'traslado') return pintarHojaTraslado();
   const previa = H.editando ? S.compras.find((x) => x.id === H.editando) : null;
   // Saldo sin el movimiento que se edita (una venta editada devuelve sus sats, una compra editada los quita).
   const saldo = R.sats - (previa ? (previa.tipo === 'venta' ? -previa.sats : previa.sats) : 0);
   const sinSaldo = venta && d && d.sats > saldo;
-  $('hoja-t').textContent = venta ? (H.editando ? 'Editar venta' : 'Anotar venta o gasto') : H.editando ? 'Editar compra' : 'Anotar compra';
-  $('h-sats-l').textContent = venta ? 'Sats que salieron' : 'Sats que recibiste';
   const resto = d && !d.sinPrecio && !d.precioMal ? saldo + (venta ? -d.sats : d.sats) : 0;
   const vivo = cotizacion?.precio;
   const habitual = !venta && vivo ? montoHabitual(R.items) : null;
@@ -1315,7 +1381,7 @@ async function guardarTraslado(d, fecha) {
 $('guardar').addEventListener('click', async () => {
   const d = datosHoja();
   const fecha = $('h-fecha').value;
-  if (!d || d.sinPrecio || d.precioMal || H.guardando || consultaActiva) return;
+  if (cierre || faltaDestino() || !d || d.sinPrecio || d.precioMal || H.guardando || consultaActiva) return;
   if (!$('h-incierto').hidden && !reintento && !$('h-revisado').checked) {
     $('h-revisado').focus({preventScroll:true});
     $('h-borrador').scrollIntoView({block:'center',behavior:'instant'});

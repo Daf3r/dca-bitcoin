@@ -83,7 +83,7 @@ try{
   assert.equal(envios,1);
   assert.equal((await compras()).length,antes.length);
   assert.equal((await p.inputValue('#h-sats')).replace(/\D/g,''),'34891');
-  assert.match(await p.innerText('#hoja-error'),/conexión/);
+  assert.equal(await p.innerText('#hoja-error'),'No llegó la confirmación. Puedes reintentar con los mismos datos.');
   await p.click('#guardar');
   await p.waitForSelector('#hoja',{state:'hidden'});
   assert.equal(envios,2);

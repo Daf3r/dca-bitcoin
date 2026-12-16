@@ -11,7 +11,7 @@ export const S = {
   precio: null, precioTs: 0, fuente: '', viejo: false, errorPrecio: false,
   historico: [], histEstado: 'cargando', histDesde: null, histPendiente: false, histError: false, animoDia: null, rango: null,
   traslados: [],
-  wallets: [], // las wallets además de la principal (idea 156)
+  wallets: [], walletsLeidas: false, // una respuesta vacía también confirma que solo existe «Mi wallet»
   piedritas: [], // las piedritas de los lectores en las compras (15B): { compra_id, quien, creado }
   cumples: [], // los cumpleaños que puso la familia (15B): { nombre, cumple: 'MM-DD' }
   cumple: null, // el tuyo

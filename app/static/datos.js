@@ -5,7 +5,7 @@ import { actualizarGraficos } from './mercado.js';
 import { pintar, pintarEntrada, pintarLinea, pintarPrecio } from './pintar.js';
 import { entradaTarjetas } from './entrada.js';
 import { refrescarReferencia } from './comprobante.js';
-import { actualizarPrecioHoja } from './hoja.js';
+import { actualizarHoja } from './hoja.js';
 import { revisarVisita } from './visita-local.js';
 import { pintarBalance } from './balance-mes.js';
 import { pintarCaida, pintarUbicacion } from './reportes.js';
@@ -31,10 +31,10 @@ export async function actualizarSuave({ regreso = false } = {}) {
   const { compras: inicio, traslados: retiros, wallets: lugares, usuario, rol } = S;
   try {
     // (Las lecturas salen a la vez: ver `cargarCompras`.)
-    const [crudas, traslados, wallets, mensajes, capsulas, piedritas, cumples, firmas, montana, fiesta] = await Promise.all([
+    const [crudas, traslados, recibidas, mensajes, capsulas, piedritas, cumples, firmas, montana, fiesta] = await Promise.all([
       api('/api/compras'),
       api('/api/traslados'),
-      api('/api/wallets').catch(() => S.wallets),
+      api('/api/wallets').catch(() => null),
       api('/api/mensajes').catch(() => S.mensajes),
       api('/api/capsulas').catch(() => S.capsulas),
       api('/api/piedritas').catch(() => S.piedritas),
@@ -46,7 +46,10 @@ export async function actualizarSuave({ regreso = false } = {}) {
     if (inicio !== S.compras || retiros !== S.traslados || lugares !== S.wallets || usuario !== S.usuario || rol !== S.rol) return;
     const compras = crudas.map(normalizar);
     // (59) La fiesta de hoy (de un campamento, una etapa principal o el halving): si cambió, el farol se dibuja o se quita con la montaña.
+    const wallets = recibidas ?? S.wallets;
     const recuperaTraslados=!S.lecturaIntegra;
+    const recuperaDestinos = recuperaTraslados || (!S.walletsLeidas && recibidas !== null);
+    if (recibidas !== null) S.walletsLeidas = true;
     S.lecturaIntegra=true;
     if(regreso)S.visita++;
     const otraFiesta = JSON.stringify(fiesta) !== JSON.stringify(S.fiesta);
@@ -59,6 +62,7 @@ export async function actualizarSuave({ regreso = false } = {}) {
     }
     if (JSON.stringify(compras) === JSON.stringify(S.compras) && JSON.stringify(traslados) === JSON.stringify(S.traslados) && JSON.stringify(wallets) === JSON.stringify(S.wallets)
       && JSON.stringify(mensajes) === JSON.stringify(S.mensajes) && JSON.stringify(capsulas) === JSON.stringify(S.capsulas)) {
+      if (recuperaDestinos) actualizarHoja();
       revisarVisita();
       if(recuperaTraslados){pintarBalance();pintarUbicacion();completarInforme();}
       if (otraFiesta) { pintar({ montana: true }); revisarFiesta(); }
@@ -80,6 +84,7 @@ export async function actualizarSuave({ regreso = false } = {}) {
       fiestaTV(antesSats, R.sats, delta);
       revisarFiesta(MS_SUBIDA); // (59) y la fiesta del hito, cuando la montaña llega
     } else { pintar({ montana: true }); if (!(enTV() && teleEnSilencio())) revisarFiesta(); }
+    if (recuperaDestinos) actualizarHoja();
     if(recuperaTraslados)completarInforme();
   } catch { /* en silencio */ }
 }
@@ -93,7 +98,7 @@ export async function cargarCompras() {
     const [compras, traslados, wallets, detalles, capsulas, piedritas, montana] = await Promise.all([
       leerCompras(),
       api('/api/traslados').catch(() => null),
-      api('/api/wallets').catch(() => S.wallets),
+      api('/api/wallets').catch(() => null),
       leerDetalles(),
       api('/api/capsulas').catch(() => S.capsulas),
       api('/api/piedritas').catch(() => S.piedritas),
@@ -103,7 +108,10 @@ export async function cargarCompras() {
     Object.assign(S, detalles);
     S.lecturaIntegra=traslados!==null;
     if(S.lecturaIntegra)S.traslados = traslados;
-    S.wallets = wallets;
+    if (wallets !== null) {
+      S.wallets = wallets;
+      S.walletsLeidas = true;
+    }
     S.capsulas = capsulas;
     S.piedritas = piedritas;
     S.montana = montana;
@@ -115,8 +123,12 @@ export async function cargarCompras() {
   }
   const primeraVez = !S.cargado;
   S.cargado = true;
-  if (primeraVez && !document.hidden && !S.errorCarga) await pintarEntrada();
-  else pintar({ montana: true });
+  // pintarEntrada deja el saldo al día antes de ceder el primer cuadro.
+  // La ficha puede usarlo sin esperar al paisaje ni al resto de tarjetas.
+  const entrada = primeraVez && !document.hidden && !S.errorCarga ? pintarEntrada() : null;
+  if (!entrada) pintar({ montana: true });
+  actualizarHoja();
+  if (entrada) await entrada;
   if(!S.errorCarga)completarInforme();
   if (primeraVez) { entradaTarjetas(); cargarHistorico(); }
   // (59) La fiesta de hoy que este aparato no vio (la familia al abrir): cuando «Tú» termina de subir (2.4 s al abrir).
@@ -157,7 +169,7 @@ export async function cargarHistorico(intento = 0) {
   pintarCaida();
   pintarBalance();
   refrescarReferencia();
-  actualizarPrecioHoja();
+  actualizarHoja();
   // (Campamento E) El ánimo del valle sale de los cierres diarios, cuando están completos (mientras el servidor rellena, espera: así
   // los vecinos no se rehacen varias veces al abrir). Cambia a lo sumo una vez al día (lib.js: `animoDelValle`).
   if (completo && S.histEstado === 'ok') { S.animoDia = hoyISO(); ponerAnimo(animoDelValle(S.historico)); }
@@ -192,6 +204,6 @@ export async function consultarPrecio() {
   } else {
     pintar();
     refrescarReferencia();
-    actualizarPrecioHoja();
+    actualizarHoja();
   }
 }
