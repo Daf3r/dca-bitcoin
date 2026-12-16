@@ -21,8 +21,21 @@ try {
     await p.click('#pestanas [data-pestana="historia"]');
     const vistas = p.locator('#dh-vistas');
     await vistas.waitFor();
+    // El adorno inferior sube 17 unidades en el SVG. Debe quedar
+    // aire incluso con los días desplegados o con varias cifras.
+    const comprobarPie = async id => {
+      const margen = await p.locator(id+' .h-partitura').evaluate(svg=>{
+        const textos=[...svg.querySelectorAll('.hp-num,.hp-eti')];
+        return svg.viewBox.baseVal.height - Math.max(...textos.map(t=>{
+          const r=t.getBBox();
+          return r.y+r.height;
+        }));
+      });
+      assert.ok(Number.isFinite(margen) && margen>=20,id+' · margen inferior de la partitura '+margen);
+    };
     if (lector) {
       assert.equal(await p.locator('#dh-hoy-lienzo .h-partitura').count(),1);
+      await comprobarPie('#dh-hoy-lienzo');
       assert.match(await p.innerText('#dh-hoy-desc'),/notas en \d+ semanas de 2026/);
       assert.equal(await p.locator('#dh-hoy-lienzo .hp-semana').count(),0,'la portada no ofrece tocar una semana');
     }
@@ -56,6 +69,7 @@ try {
             ? '#dh-fechas input, #dh-cortina input' : '#dh-pasos button')].every(b=>b.offsetWidth>=48 && b.offsetHeight>=48),
         };
       });
+      if (vista==='partitura') await comprobarPie('#dh-lienzo');
       assert.ok(r.ancho<=1 && r.fuera<=1 && !r.texto && r.nodos<=400 && r.toques, vista+' '+width+' '+JSON.stringify(r));
     };
     await vistas.locator('[data-vh="linea"]').press('End');
@@ -120,6 +134,7 @@ try {
     }
     await p.click('#dh-anios [data-anio="todos"]');
     assert.equal(await p.evaluate(()=>document.activeElement.dataset.anio),'todos');
+    await comprobarPie('#dh-lienzo');
     await p.click('#dh-tocar');
     await p.waitForSelector('#dh-objeto[data-suena] .pieza.sonando');
     await p.waitForFunction(()=>document.querySelector('#dh-recorrer').valueAsNumber>1);
@@ -144,6 +159,7 @@ try {
       await p.waitForSelector('#tv-marco.vis #tvm-lienzo .h-partitura');
       assert.match(await p.innerText('#tvm-desc'),/notas en \d+ semanas/);
       assert.equal(await p.locator('#tvm-lienzo .hp-semana').count(),0);
+      await comprobarPie('#tvm-lienzo');
     }
     await cerrar();
     console.log('OK galería',width,lector?'lectura':'edición');

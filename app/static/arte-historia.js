@@ -642,7 +642,9 @@ function resumen(fig, sel, detalleSemanal) {
   // portada se aprovecha el papel entero para las cuatro pautas del año.
   const desplegable = !todos && detalleSemanal;
   const elegida = desplegable && sel != null ? figuras[sel] : null;
-  const H = 20 + S * SISTEMA_C + (desplegable ? SISTEMA_C + 22 : 0);
+  // Los números y los días terminan cerca de la última línea. Separarlos
+  // del filete y de la estrella que remata el papel.
+  const H = 32 + S * SISTEMA_C + (desplegable ? SISTEMA_C + 22 : 0);
   const yc = (j) => 14 + SISTEMA_C / 2 + j * SISTEMA_C + (j >= S ? 12 : 0);
   const yN = (j, p) => yc(j) - (p - 6) * PASO_C;
   const ancho = (X1P - X0C - 10) / slots;
