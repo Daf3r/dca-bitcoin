@@ -304,17 +304,6 @@ function actualizarMini(grupo, libro) {
   anterior?.remove();
 }
 
-function abrirMeta() {
-  if (rutaCercana().paradas.length && !$('tramo').hasAttribute('data-paradas')) $('t-intercambiar').click();
-  $('t-progreso').open = true;
-  const ritmo = $('t-ritmo'), tramo = $('tramo');
-  ritmo.focus({preventScroll:true});
-  // Con letra grande o en horizontal el centro de la tarjeta puede
-  // dejar el control enfocado detrás de la cabecera.
-  const destino = tramo.offsetHeight > innerHeight ? ritmo : tramo;
-  destino.scrollIntoView({block:'center',behavior:'instant'});
-}
-
 // WebKit puede conservar una precarga fallida tras location.reload().
 // Solo al pulsar «Recargar» se vuelven a pedir los archivos afectados.
 let archivosPendientes, recuperando = false;
@@ -373,13 +362,14 @@ function vigilarApertura(app) {
 function solicitarMeta() {
   if (archivosPendientes) { ofrecerRecarga(); return; }
   const tramo = $('tramo');
+  const abrirMeta = () => tramo.dispatchEvent(new Event('libro:abrir-meta'));
   if (!tramo.hidden) { abrirMeta(); return; }
   esperarVista('la meta', signal => new Promise(fin => {
     const observador = new MutationObserver(() => fin());
     observador.observe(tramo, { attributes:true, attributeFilter:['hidden'] });
     signal.addEventListener('abort', () => observador.disconnect());
   }), () => {
-    if (!S.errorCarga && esAdmin() && $('prox').firstElementChild && tramo.getClientRects().length) abrirMeta();
+    if (!S.errorCarga && esAdmin() && $('prox').firstElementChild && !tramo.hidden) abrirMeta();
   });
 }
 

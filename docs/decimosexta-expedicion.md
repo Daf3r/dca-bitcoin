@@ -83,7 +83,9 @@ La hora azul empieza con el pan en el mostrador. Se baja la persiana y se encien
 
 ### Llegar a la meta desde la primera cifra
 
-Si se toca «Faltan…» mientras se prepara el recorrido, el saldo comparte el aviso de espera del pueblo y los refugios. Tras 250 ms aparece «Abriendo la meta…». En cuanto hay una tarjeta visible se abre el detalle y el foco llega a «A este ritmo». Al cambiar de control, girar la rueda, ocultar el libro o salir de la página se cancela la espera. Una vez cargada la tarjeta el acceso es inmediato.
+Si se toca «Faltan…» mientras se prepara el recorrido, el saldo comparte el aviso de espera del pueblo y los refugios. Tras 250 ms aparece «Abriendo la meta…». Al terminar de preparar las paradas se abre el detalle y el foco llega a «A este ritmo». Al cambiar de control, girar la rueda, ocultar el libro o salir de la página se cancela la espera. Una vez cargada la tarjeta el acceso es inmediato.
+
+El saldo sigue arriba aunque la última pestaña abierta sea Gráficos, Historia o Movimientos. El atajo elige Resumen antes de enfocar el detalle, también si se pulsó mientras se cargaba el libro. En «Todo junto» respeta el modo y la pestaña guardada para después.
 
 Si el detalle es más alto que la pantalla, se centra el control enfocado. En horizontal y con letra muy grande, centrar la tarjeta completa podía dejar ese control fuera de la pantalla o detrás de la cabecera. `tests/dieciseis_cifra.mjs` mantiene en pausa la descarga del módulo de cálculos, comprueba el toque y la cancelación, y verifica en vertical y horizontal que el centro del control se puede pulsar.
 
