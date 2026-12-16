@@ -186,4 +186,46 @@ try {
     await comprobarMeta(q);
     console.log('361 · Precarga fallida, segundo corte y regreso al libro');
   }finally{await prueba.cerrar();}
+  // El reintento puede terminar después de pulsar el ojo. La medición
+  // usa la misma portada y no debe destapar la cifra al volver a cargar.
+  const medicion=await pagina(b,s.url,{width:430,height:873,muestra:true,tema:'oscuro'});
+  let continuar;
+  const demora=new Promise(fin=>{continuar=fin;});
+  try {
+    const q=medicion.p;
+    let medidas=0;
+    q.on('request',r=>{if(r.method()==='POST'&&new URL(r.url()).pathname==='/api/medidas')medidas++;});
+    await q.route('**/styles.css*',async r=>{
+      if(r.request().resourceType()==='fetch'){
+        await demora;
+        await r.continue();
+      }else await r.abort();
+    },{times:2});
+    await q.goto(s.url+'/medir?motor=svg',{waitUntil:'domcontentloaded'});
+    const recuperando=q.waitForRequest(r=>r.resourceType()==='fetch'&&new URL(r.url()).pathname==='/styles.css');
+    await q.tap('#aviso-btn:text("Recargar")');
+    await recuperando;
+    await q.tap('#s-ocultar');
+    await q.waitForSelector('#d-privado[open]');
+    assert.match(q.url(),/#discreto$/);
+    const vuelta=q.waitForEvent('domcontentloaded');
+    continuar();
+    await vuelta;
+    assert.ok(await q.locator('html').evaluate(el=>el.hasAttribute('data-discreto')),'la cubierta se aplica antes de pintar en /medir');
+    await q.waitForSelector('#d-privado[open]');
+    await q.waitForFunction(()=>!document.querySelector('#principal').inert&&document.querySelector('#sk-cards').hidden);
+    assert.equal(await q.title(),'Libro DCA');
+    assert.ok(await q.locator('#s-saldo-v').isHidden());
+    assert.doesNotMatch(await q.locator('body').ariaSnapshot(),/1,211,769|sats/);
+    assert.equal(await q.locator('#d-medir').isVisible(),false);
+    await q.tap('#pr-abrir');
+    await q.waitForSelector('#d-medir[open] #me-otra');
+    assert.equal(await q.textContent('#me-carga'),'—','un saldo cubierto no sirve para medir');
+    assert.equal(await q.locator('#me-empezar').isVisible(),false);
+    await q.tap('#me-otra');
+    await q.waitForSelector('#d-medir[open] #me-empezar');
+    assert.notEqual(await q.textContent('#me-carga'),'—');
+    assert.equal(medidas,0);
+    console.log('361 · La cubierta sobrevive a una recarga en Medir y permite empezar una medición visible');
+  }finally{continuar();await medicion.cerrar();}
 }finally{await b.close();s.parar();}
