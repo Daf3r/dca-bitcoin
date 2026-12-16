@@ -4292,11 +4292,11 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
   /* El fundido conserva el mismo espacio al pasar de la cubierta al
      libro. En el valle se acorta para dejar a la vista el suelo de la plaza. */
   html[data-pestanas]:not([data-tv]) body::after {
-    content: ""; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: calc(var(--dock-total) + 22px); pointer-events: none;
-    background: linear-gradient(to top, var(--fondo) var(--dock-total), transparent calc(var(--dock-total) + 7px));
+    content: ""; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: calc(var(--dock-total) + 7px); pointer-events: none;
+    background: linear-gradient(to top, var(--fondo) var(--dock-total), transparent);
   }
   html[data-pestanas][data-escena-fuera]:not([data-tv]) body::after {
-    background: linear-gradient(to top, var(--fondo) var(--dock-total), transparent);
+    height: calc(var(--dock-total) + 22px);
   }
   html[data-pestanas]:not([data-tv]) .aviso { bottom: calc(var(--dock-abajo) + var(--dock-h) + 36px); } /* (69) por encima del farolero */
 }
