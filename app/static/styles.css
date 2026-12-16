@@ -1692,7 +1692,7 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
 .dc-clave input:focus-visible, .login-caja input:not([type="checkbox"]):focus-visible { outline: 2px solid var(--naranja); outline-offset: 1px; border-color: transparent; }
 .dc-nota { font-size: 0.8125rem; color: var(--txt3); }
 /* Avisos push: interruptor del dispositivo y una casilla por categoría. */
-.dc-avisos { display: grid; gap: 10px; }
+.dc-avisos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .dc-avisos p { margin: 0; }
 /* (69) El motivo, en tinta y con su raya a la izquierda: informa cómo activarlos, sin sonar a alarma. */
 .av-motivo { color: var(--txt); padding: 8px 12px; border-left: 3px solid var(--s3); border-radius: 4px; background: var(--s2); }
@@ -1700,14 +1700,16 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
 .av-interruptor[data-activo="1"] { background: none; border: 1.5px solid var(--s3); color: var(--txt); }
 .av-interruptor:disabled { opacity: 0.5; cursor: wait; }
 .av-lista { display: grid; gap: 6px; }
-.av-horario { display: grid; gap: 8px; margin: 6px 0 0; padding: 14px; border-radius: 14px; background: var(--s2); }
+.av-horario { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 6px 0 0; padding: 14px; border-radius: 14px; background: var(--s2); }
 .av-horario[hidden] { display: none; }
 .av-horario h3 { margin: 0; font: 650 1rem var(--sans); }
-.av-horario label { display: grid; grid-template-columns: 1fr 9.5rem; align-items: center; gap: 12px; color: var(--txt2); font-size: 0.9375rem; font-weight: 600; }
+#av-horario { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#av-horario > :is(h3, p, #av-rec-l) { grid-column: 1 / -1; }
+.av-horario label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; color: var(--txt2); font-size: 0.9375rem; font-weight: 600; }
 .av-horario label[hidden] { display: none; }
-.av-horario select { width: 100%; min-height: var(--toque); padding: 0 12px; border: 1.5px solid var(--campo-filo); border-radius: 12px; background: var(--fondo); color: var(--txt); font: inherit; }
+.av-horario select { width: 100%; min-width: 0; min-height: var(--toque); padding: 0 8px; border: 1.5px solid var(--campo-filo); border-radius: 12px; background: var(--fondo); color: var(--txt); font: 650 1rem var(--sans); font-variant-numeric: tabular-nums; }
 .av-horario select:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
-.av-horario input { width: 100%; min-height: var(--toque); padding: 0 12px; border: 1.5px solid var(--campo-filo); border-radius: 12px; background: var(--fondo); color: var(--txt); font: inherit; }
+.av-horario input { width: 100%; min-width: 0; min-height: var(--toque); padding: 0 12px; border: 1.5px solid var(--campo-filo); border-radius: 12px; background: var(--fondo); color: var(--txt); font: inherit; }
 .av-horario input:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
 .av-horario > label[for] { display: block; }
 /* (69 · 66) La bandeja: lo último que llegó a esta cuenta, en renglones de papel (el tipo y hace cuánto, en pequeño; el texto, debajo). */
