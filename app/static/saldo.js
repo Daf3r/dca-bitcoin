@@ -1,7 +1,7 @@
 // La cubierta y el cambio de unidad deben funcionar desde la primera cifra.
 import './privacidad.js';
 import { textoMeta, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, fechaLarga, haceCuanto, hoyISO, hora, pct, serieValor, usd, usd0, usdSigno, usdSignoCorto, importeVisible, variacionDelDia } from './calculos-portada.js';
-import { avisar, esperarVista } from './avisar.js';
+import { avisar, cancelarVista, esperarVista } from './avisar.js';
 import { ico } from './iconos.js';
 import { dual, miniLinea } from './cifras.js';
 import { pintarToca } from './cadencia.js';
@@ -315,9 +315,62 @@ function abrirMeta() {
   destino.scrollIntoView({block:'center',behavior:'instant'});
 }
 
+// WebKit puede conservar una precarga fallida tras location.reload().
+// Solo al pulsar «Recargar» se vuelven a pedir los módulos afectados.
+let modulosPendientes, recuperando = false;
+function ofrecerRecarga(texto = 'El libro no terminó de cargar.') {
+  if (!recuperando) avisar(texto, recuperarLibro, false, { etiqueta:'Recargar' });
+}
+async function recuperarLibro() {
+  if (recuperando) return;
+  recuperando = true;
+  const control = new AbortController();
+  const limite = setTimeout(() => control.abort(), 8000);
+  avisar('Recuperando el libro…', null, true, { ms:8000 });
+  try {
+    await Promise.all([...modulosPendientes].map(async url => {
+      const r = await fetch(url, { cache:'reload', mode:'same-origin', signal:control.signal });
+      // Un archivo retirado en una actualización necesita el HTML nuevo.
+      if (r.status >= 500) throw new Error('Módulo no disponible');
+      await r.arrayBuffer();
+    }));
+    location.reload();
+  } catch {
+    control.abort();
+    recuperando = false;
+    ofrecerRecarga('Sigue sin cargar. Revisa la conexión.');
+  } finally { clearTimeout(limite); }
+}
+
+function vigilarApertura(app) {
+  const fallos = new Set();
+  const escucha = new AbortController();
+  const comprobar = () => {
+    escucha.abort();
+    // Un módulo incompleto puede emitir «load» sin activar el libro.
+    if (!$('principal').inert) return;
+    modulosPendientes = fallos.size ? fallos : new Set([app.src]);
+    cancelarVista();
+    ofrecerRecarga();
+  };
+  window.addEventListener('error', e => {
+    if (e.target.rel === 'modulepreload') fallos.add(e.target.href);
+    // En WebKit un archivo truncado puede dar solo un error de sintaxis
+    // en la ventana, sin notificar carga ni fallo al elemento script.
+    if (!app.isConnected || e.error?.name !== 'SyntaxError' || !e.filename) return;
+    const enlaces = document.head.querySelectorAll('link[rel="modulepreload"]');
+    if (app.src === e.filename || [...enlaces].some(l => l.href === e.filename)) {
+      fallos.add(e.filename);
+      comprobar();
+    }
+  }, { capture:true, signal:escucha.signal });
+  for (const tipo of ['load','error']) app.addEventListener(tipo, comprobar, { signal:escucha.signal });
+}
+
 // La primera cifra puede aparecer antes de que se dibujen las paradas.
 // Solo observar el detalle si se pidió durante ese intervalo.
 function solicitarMeta() {
+  if (modulosPendientes) { ofrecerRecarga(); return; }
   const tramo = $('tramo');
   if (!tramo.hidden) { abrirMeta(); return; }
   esperarVista('la meta', signal => new Promise(fin => {
@@ -408,6 +461,7 @@ function abrirLibro(plantilla) {
     // La hoja grande ya está en camino. Dejar que se vea la cifra
     // antes de pedir los módulos del paisaje y del resto del libro.
     if (saldoMarcado && !document.hidden) await dejarPintar();
+    vigilarApertura(app);
     const enlaces = [...contenido.querySelectorAll('link[rel="modulepreload"]')];
     // La calle puede ir llegando mientras entra el libro. Solo se
     // montará al terminar el paisaje, tras consultar de nuevo el turno.

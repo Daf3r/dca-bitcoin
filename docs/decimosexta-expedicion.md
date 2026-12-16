@@ -87,6 +87,10 @@ Si se toca «Faltan…» mientras se prepara el recorrido, el saldo comparte el 
 
 Si el detalle es más alto que la pantalla, se centra el control enfocado. En horizontal y con letra muy grande, centrar la tarjeta completa podía dejar ese control fuera de la pantalla o detrás de la cabecera. `tests/dieciseis_cifra.mjs` mantiene en pausa la descarga del módulo de cálculos, comprueba el toque y la cancelación, y verifica en vertical y horizontal que el centro del control se puede pulsar.
 
+Si falla la descarga del módulo principal o de una dependencia, la espera termina. «Recargar» pide de nuevo los archivos afectados antes de volver a abrir la página. En WebKit de Linux una recarga simple podía repetir el error anterior de una precarga sin volver a pedirla al servidor. Ante un segundo corte o tras ocho segundos sin respuesta, se conserva la pantalla y vuelve a ofrecerse el reintento. No hay reenvío de movimientos ni recargas automáticas.
+
+`tests/dieciseis_cifra.mjs` cubre el fallo antes y después del toque, el uso de la cubierta, la unidad, el recuento de consultas y el regreso al libro. También se comprobó en WebKit de Linux un servidor de prueba que respondió una sola vez con HTTP 503 para `app.js`, `lib.js` o `red.js`, y descargas incompletas de `lib.js` y `app.js`.
+
 ### Anotar antes de que lleguen los saldos
 
 Si se abre la hoja durante la primera carga, el teclado y el borrador están disponibles desde el primer toque. Una lista de wallets todavía pendiente podía interpretarse como una lista vacía. Bastaba corregir el importe para que el borrador perdiese el destino elegido.
