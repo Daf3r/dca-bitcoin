@@ -75,6 +75,19 @@ try{
     await p.click('#dh-memoria [data-abrir]');
     await p.waitForSelector('#d-comp[open]');
     assert.equal(await p.innerText('#cp-t'),'Compra n.º 1');
+    // El navegador puede devolver el foco antes de entregar «close».
+    // Si ya se eligió el deslizador, el comprobante debe respetarlo.
+    const conserva=await camino.evaluate(c=>new Promise(fin=>{
+      const d=document.getElementById('d-comp');
+      d.addEventListener('close',()=>fin(document.activeElement===c),{once:true});
+      d.close();
+      c.focus({preventScroll:true});
+    }));
+    assert.ok(conserva,'el cierre tardío no roba el foco al deslizador');
+    await p.keyboard.press('ArrowRight');
+    assert.equal(await camino.inputValue(),'2');
+    await camino.press('Home');
+    await p.click('#dh-memoria [data-abrir]');
     await p.keyboard.press('Escape');
     await p.waitForSelector('#dh-memoria [data-abrir]:focus');
     await camino.press('ArrowRight');

@@ -142,7 +142,15 @@ export function anclarPuesto() {
   if(!puesto || puesto.hidden || document.hidden || window.scrollY<=0 || document.querySelector('dialog[open]'))return;
   const foco=document.activeElement;
   const activo=puesto.contains(foco);
-  if(!activo && foco?.closest('#principal'))return;
+  if(!activo){
+    // Al bajar con la rueda tras pulsar Gráficos, el foco puede seguir en
+    // la barra. El teclado y los controles de otra tarjeta tienen prioridad.
+    if(foco?.closest('#principal') && (!foco.closest('#pestanas') || foco.matches(':focus-visible')))return;
+    // En dos columnas, que el puesto cruce el centro no basta para saber
+    // cuál se está leyendo. Sin puntero se conserva la referencia central.
+    if(puesto.parentElement.classList.contains('col-lateral') &&
+       matchMedia('(hover: hover)').matches && !puesto.matches(':hover'))return;
+  }
   const antes=puesto.getBoundingClientRect();
   if(!antes.height || antes.bottom<=0 || antes.top>=innerHeight ||
      (!activo && (antes.top>=innerHeight/2 || antes.bottom<=innerHeight/2)))return;

@@ -104,10 +104,12 @@ button, input { font: inherit; color: inherit; }
   clip-path: polygon(0 28%, 8% 20%, 14% 23%, 21% 14%, 28% 26%, 34% 30%, 47% 11%, 51% 13%,
     60% 0, 67% 18%, 72% 21%, 78% 30%, 88% 13%, 92% 22%, 95% 20%, 100% 24%, 100% 100%, 0 100%);
 }
+/* Esta misma capa lleva el grano al llegar el paisaje. Se mantiene
+   a tamaño completo y se dibuja la sierra solo en el 30 % inferior. */
 #montana:empty::after {
-  top: 70%; opacity: .84; background: linear-gradient(var(--medio), var(--pino0));
-  clip-path: polygon(0 12%, 8% 22%, 20% 39%, 28% 30%, 44% 47%, 50% 45%, 59% 51%,
-    70% 34%, 75% 36%, 89% 16%, 100% 8%, 100% 100%, 0 100%);
+  top: 0; opacity: .84; background: linear-gradient(var(--medio) 70%, var(--pino0));
+  clip-path: polygon(0 73.6%, 8% 76.6%, 20% 81.7%, 28% 79%, 44% 84.1%, 50% 83.5%, 59% 85.3%,
+    70% 80.2%, 75% 80.8%, 89% 74.8%, 100% 72.4%, 100% 100%, 0 100%);
 }
 .montana svg { display: block; width: 100%; height: 100%; }
 /* (Rendimiento iPhone) La escena en capas (montana.js: `enCapas`): el cielo, la sierra lejana y la media van cada una en su propio
@@ -2125,7 +2127,10 @@ html[data-efectos="todos"], html[data-efectos="esenciales"] { scroll-behavior: s
 /* Al tabular o recorrer una ficha, el foco debe quedar a la vista al
    instante. Si se cierra el refugio durante el desplazamiento suave,
    la página aún puede seguir al botón anterior y tapar la bandera. */
-html:has(:focus-visible, .m-tarjeta:not([hidden])) { scroll-behavior: auto; }
+/* Sin foco, evita recorrer el libro en busca de :focus-visible.
+   La ficha cuelga directamente de las banderas de la escena. */
+html:focus-within:has(:focus-visible),
+html:has(> body > .escena > .m-banderas > .m-tarjeta:not([hidden])) { scroll-behavior: auto; }
 .indice a:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
 .indice a { transition: border-color 0.2s, color 0.2s; }
 
@@ -4284,11 +4289,14 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar .an-c { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar:active { transform: scale(0.95); }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
-  /* El suelo: lo que pasa por detrás del dock se funde con el fondo (para todos). Los avisos salen encima del dock. */
+  /* El fundido conserva el mismo espacio al pasar de la cubierta al
+     libro. En el valle se acorta para dejar a la vista el suelo de la plaza. */
   html[data-pestanas]:not([data-tv]) body::after {
-    content: ""; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: calc(var(--dock-total) + 64px); pointer-events: none;
-    /* (69) El suelo sube lo que mide el farolero: lo que pasa por detrás ya se ha fundido con el fondo a su altura (no tapa ninguna cifra). */
-    background: linear-gradient(to top, var(--fondo) calc(var(--dock-total) + 28px), color-mix(in srgb, var(--fondo) 0%, transparent));
+    content: ""; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: calc(var(--dock-total) + 7px); pointer-events: none;
+    background: linear-gradient(to top, var(--fondo) var(--dock-total), transparent);
+  }
+  html[data-pestanas][data-escena-fuera]:not([data-tv]) body::after {
+    height: calc(var(--dock-total) + 22px);
   }
   html[data-pestanas]:not([data-tv]) .aviso { bottom: calc(var(--dock-abajo) + var(--dock-h) + 36px); } /* (69) por encima del farolero */
 }
@@ -7467,14 +7475,6 @@ html[data-efectos="todos"]:not([data-cielo="noche"], [data-fiesta-hito]) .v-espi
   .compras .lista li.mes-cab h3::before { background: var(--s1); }
 }
 
-/* El fundido acaba en el borde de la barra. Así queda visible la primera
-   fila de casas incluso cuando el fondo del libro es oscuro y el cielo claro. */
-@media (max-width: 1099px) {
-  html[data-pestanas]:not([data-tv]) body::after {
-    height: calc(var(--dock-total) + 22px);
-    background: linear-gradient(to top, var(--fondo) var(--dock-total), transparent);
-  }
-}
 @media (max-width: 680px) and (max-height: 520px) and (min-aspect-ratio: 3/2) {
   html[data-pestanas][data-boton]:not([data-tv]) { --dock-hueco: 112px; }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar .an-c { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
@@ -13090,13 +13090,6 @@ html[data-cielo="noche"] .v-lamina { opacity:.85; }
    agua. Se conserva el botón de la laguna y su respuesta al tocar. */
 .escena[data-pesca] { isolation:isolate; }
 .escena[data-pesca] > #montana { isolation:auto; }
-/* La altura reservada para los botones ya se descuenta del valle.
-   Un fundido más corto deja ver los zapatos y el borde de la pila. */
-@media (max-width:1099px) {
-  html[data-pestanas]:not([data-tv],[data-escena-fuera]) body::after {
-    height:calc(var(--dock-total) + 7px);
-  }
-}
 html:not([data-efectos=todos]) .v-paseantes,
 html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-paseantes { display:none; }
 /* En «Todo junto» la franja del botón también se descuenta del

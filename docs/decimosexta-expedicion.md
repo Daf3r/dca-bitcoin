@@ -236,6 +236,7 @@ Línea abre el último acontecimiento del libro. El renglón «Hoy» permanece e
 
 - Al deslizar la postal, tocar las flechas o mover el selector cambia el recuerdo. Los iconos señalan hasta ocho posiciones del recorrido. El selector permite llegar a todas las demás.
 - El comprobante lleva a la compra que cruzó la meta, incluso si se anotaron dos ese día. Si se lee una carta se abre el lector habitual. En las fechas sin una compra concreta se abre el renglón correspondiente de la cronología.
+- Al cerrar el comprobante se puede mover el selector enseguida. Si el navegador tarda en notificar el cierre, la primera flecha sigue actuando sobre el selector. Al cerrar sin cambiar de control se vuelve al botón de origen.
 - Las cartas cerradas quedan fuera. El módulo de escenas recibe solo el motivo del dibujo. El contenido de las cartas, las notas y los nombres quedan fuera de los SVG.
 - El dibujo se descarga al entrar en pantalla. Si la descarga falla, las medallas, los sellos, el pasaporte y la cronología siguen disponibles.
 
@@ -299,4 +300,34 @@ Al probar la primera versión con seis años de compras, la columna de la izquie
 
 Si el nodo llegaba con retraso, el presupuesto saltaba 913 px al recolocar los años. En la prueba de 1280 px ahora se conserva su posición con un margen de un píxel. Se mide después de recolocar las tarjetas y antes de presentar el cuadro. Al cruzar 1100 y 1600 px se mantienen el selector, los meses, el presupuesto y el foco. «Qué hay de nuevo» reúne las postales, Río, Cámara, Constelación, Manta y el puesto en cuatro puntos.
 
+### Mantener el puesto a la vista al leer
+
+Al bajar con la rueda, el navegador podía dejar el foco en la pestaña Gráficos aunque el puntero estuviera sobre el puesto. Si el nodo respondía entonces, el puesto bajaba 802 px a 1100 px de ancho y 913 px a 1280 y 1440 px. También podía ocurrir lo contrario. Con el foco en el documento y el puntero sobre la gráfica, la página seguía al puesto y se perdía la posición de la curva.
+
+Con dos columnas y ratón se conserva el puesto si está bajo el puntero y cruza el centro de la pantalla, o si se usa uno de sus controles. El foco del teclado en la barra o en otra tarjeta se respeta. Sin puntero se conserva la referencia del centro. Se comprueba la posición al actualizar los datos, sin observar cada movimiento del ratón.
+
+La prueba de las dos columnas en `tests/dieciseis_mercado.mjs` retiene la respuesta del nodo a 1440 px. Verifica que se conserve el foco y que la posición que se está leyendo cambie como máximo un píxel. En Chromium de Linux se probaron también la rueda a 1100, 1280, 1600 y 1920 px, la barra con teclado y el foco en cada columna.
+
+El dibujo del tren puede llegar después de las cifras del nodo. Antes, al terminar de descargarlo, se volvía a escribir la cola completa. En WebKit de Linux a 1280 × 940 px eso desplazaba 29 px el control de presupuesto. Ahora solo se completan los vagones según la ocupación ya visible. La prueba retiene el dibujo y comprueba que cada vagón se complete, que se conserve la descripción seleccionada y que el botón siga bajo el dedo. En cuatro repeticiones el botón pasó de moverse 29 px a mantenerse en su sitio.
+
+En las ventanas altas el final de página limita el desplazamiento. En Chromium a 1599 × 1050 px, con el botón de presupuesto centrado antes de recibir el nodo, el botón se movió 49 px al alcanzar ese límite y quedó visible. Al repetir las desconexiones el cambio no se acumuló.
+
+En los escenarios con un libro simulado distinto del que sirve la prueba, las cifras y la visibilidad se leen en el mismo turno en que se dibujan. Así un refresco del histórico no mezcla resultados de dos libros. Con el servidor de pruebas y un solo mes de compras, también se verificó que tres refrescos del histórico y una recarga del libro conservaran la estimación.
+
 `tests/tren_de_carga.mjs` y `tests/lectura_del_libro.mjs` cubren la lista, los demás gráficos y la lectura. La revisión local con axe de Mercado, Constelación y Manta cubrió 18 estados. Sigue pendiente contrastar el rendimiento de esta entrega en dispositivos reales.
+
+### Foco y fichas del ascenso
+
+Al decidir si el desplazamiento tenía que ser inmediato, el navegador podía recorrer el libro entero aunque nadie tuviera el foco. Ahora se comprueba primero si hay foco y se busca la ficha abierta solo entre las banderas de la escena. `tests/catorce_agilidad.mjs` comprueba que el desplazamiento sea suave al entrar, inmediato con la ficha abierta o al tabular y suave de nuevo al salir.
+
+Con 52 movimientos ficticios, el tiempo de recálculo de estilos bajó en 9 de 12 pares en Chromium de Linux con la CPU ralentizada al doble y en 9 de 14 sin ralentizar. La navegación tardó más en la primera de esas series. En otros 12 pares por HTTP/2 con caché fría y red limitada, la mediana del tiempo de bloqueo fue 193,5 ms con ambas reglas. Se conserva el cambio para evitar la búsqueda innecesaria. No se ha demostrado una reducción del tiempo de apertura del libro.
+
+### El paisaje mientras llega la hoja completa
+
+Había dos desplazamientos al abrir. En móvil, el degradado de la barra empezaba con una altura de 144 px y se encogía hasta 87 px a 430 × 873. En escritorio, una misma capa pasaba de dibujar la segunda sierra en el 30 % inferior a colocar la textura sobre todo el valle. A 1280 × 918 cambiaba de posición más de 550 px. La caja de cada capa conserva ahora su tamaño. En la sierra solo cambia la pintura y el degradado deja visible el suelo de la plaza desde el principio. El paisaje y las animaciones se mantienen.
+
+En Chromium de Linux con la conexión HTTP/2 de la prueba de carga compartida, se comparó `d54a7b3` con una copia que cambiaba solo estas reglas. El desplazamiento acumulado de la página (CLS) pasó de 0,01084 a 0,00007 a 430 px y de 0,37108 a 0,00002 a 1280 px. A 320, 412, 1440 y 1920 px el resultado del ajuste también fue inferior a 0,0001. La actualización del tiempo desde la última cotización conserva su texto real.
+
+`tests/catorce_agilidad.mjs` comprueba la geometría con la descarga de los estilos detenida y tras reanudarla. En la comparación visual de Chromium a 320, 390, 430, 844, 1280 y 1440 px, los seis controles medidos ocuparon las mismas posiciones en ambas versiones. Las dos capturas finales de escritorio coincidieron píxel por píxel.
+
+En el primer ajuste, el degradado se hacía transparente 7 px por encima de la barra pero su caja todavía se prolongaba otros 15 px. `tests/catorce_al_aire.mjs` detectó que invadía el espacio de la plaza en 320 × 635. La caja termina ahora donde acaba el color. Mide 85 px desde la primera cifra y solo se alarga si el valle ya está fuera de la pantalla. La comprobación original del margen se conserva.
