@@ -4591,6 +4591,26 @@ html[data-tv][data-efectos="todos"] .tv-marco.vis .tvm-lienzo svg { animation: t
   html[data-tv] .tv-marco:not([hidden]) { grid-template-columns: minmax(0, min(78vw, 48vh)); grid-auto-rows: auto; align-content: center; justify-items: center; gap: 4vh 0; text-align: center; }
   html[data-tv] .tvm-txt { max-width: 34rem; }
 }
+/* El marco automático deja sitio a los tres botones incluso cuando
+   se desvanecen. Mover el mando no desplaza el paisaje. */
+html[data-tv]:not([data-sala]) .tv-marco:not([hidden]) {
+  padding-bottom: max(6svh, 32px + var(--toque));
+  grid-template-rows: minmax(0, 1fr);
+}
+html[data-tv]:not([data-sala]) .tvm-lienzo { display: flex; align-items: center; min-height: 0; height: 100%; }
+html[data-tv]:not([data-sala]) .tvm-lienzo > svg { max-height: 100%; }
+@media (max-aspect-ratio: 5/4) {
+  html[data-tv]:not([data-sala]) .tv-marco:not([hidden]) {
+    grid-template-rows: minmax(0, auto) auto;
+    gap: min(3svh, 2rem);
+  }
+}
+@media (max-height: 540px), (max-width: 609px) and (max-height: 710px) {
+  html[data-tv]:not([data-sala]) .tvm-k { display: none; }
+  html[data-tv]:not([data-sala]) .tvm-t { margin: 0 0 .28em; font-size: clamp(1.15rem, 4.5vw, 1.48rem); }
+  html[data-tv]:not([data-sala]) .tvm-desc { font-size: .82rem; line-height: 1.32; }
+  html[data-tv]:not([data-sala]) .tvm-tiempo { margin-top: .7em; }
+}
 html[data-efectos="ninguno"] .tvm-tiempo { display: none; } /* sin movimiento, la rayita no corre: mejor no enseñarla */
 
 /* (43) Entrar con un código: el otro formulario de la entrada. El código se escribe grande y espaciado, como se dicta («1234 5678»).
@@ -9327,7 +9347,6 @@ html:not([data-tema="claro"]) #dc-favoritos button:first-child, html:not([data-t
   #dc-mas .dc-mas-lista #dc-tv::after { display: none; }
 }
 html[data-tv] #tv-visitas { left: 16px; right: auto; display: flex; align-items: center; text-decoration: none; }
-@media (max-width: 540px) { html[data-tv] #tv-visitas { bottom: calc(28px + var(--toque)); } }
 .pag-ambiente, .pag-ambiente .escena {
   margin: 0; padding: 0; overflow: hidden; background: #071c27; width: 100%; max-width: none;
   min-height: 0; max-height: none; height: 100vh; height: 100dvh; isolation: isolate;
@@ -11007,7 +11026,15 @@ html[data-sala-pausa] .tvm-tiempo { background: var(--s3); }
   html[data-tv][data-sala-arte] #tv-marco:not([hidden]) { grid-template-columns: minmax(0,52vw) minmax(0,30vw); padding-inline: 6vw; gap: 5vw; }
 }
 @media (max-width: 840px) {
-  html[data-tv] #tv-album { left: 16px; transform: none; bottom: calc(28px + var(--toque)); }
+  html[data-tv]:not([data-sala]) .tv-salir { bottom: 10px; padding-inline: .85em; font-size: .82rem; }
+  html[data-tv]:not([data-sala]) #tv-salir span { display: none; }
+  html[data-tv]:not([data-sala]) #tv-album { left: calc(50% + 1.9em); }
+}
+@media (max-width: 420px) {
+  html[data-tv]:not([data-sala]) .tv-salir { padding-inline: .5em; font-size: .73rem; }
+  html[data-tv]:not([data-sala]) #tv-visitas { left: 8px; }
+  html[data-tv]:not([data-sala]) #tv-album { gap: 5px; }
+  html[data-tv]:not([data-sala]) #tv-salir { right: 8px; }
 }
 @media (max-width: 72rem), (max-height: 640px) {
   #tv-mando small { display: none; }
@@ -11029,9 +11056,6 @@ html[data-sala-pausa] .tvm-tiempo { background: var(--s3); }
   html[data-sala] #tv-salir span { display: none; }
   #tv-mando { margin-top: .85em; gap: .57em; }
   html[data-sala] .tvm-tiempo { margin-top: .75em; }
-}
-@media (max-width: 540px) {
-  html[data-tv] #tv-album { bottom: calc(40px + 2 * var(--toque)); }
 }
 @media (max-height: 620px) and (orientation: landscape) {
   html[data-tv][data-sala] #tv-marco:not([hidden]) { padding-block: 8px calc(18px + var(--toque)); }
