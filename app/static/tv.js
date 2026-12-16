@@ -864,10 +864,20 @@ function mostrarMarco(m) {
   const caja = $('tv-marco');
   clearTimeout(finMarco);
   finMarco = setTimeout(() => latir(), m.faltaMs + 50); // se va a su hora (el pulso es cada 5 s)
-  if (marcoVuelta === m.vuelta && !caja.hidden && caja.classList.contains('vis')) return;
+  if (marcoVuelta === m.vuelta) return;
   marcoVuelta = m.vuelta;
-  clearTimeout(fundidoMarco);
   const d = dibujoDe(m.dibujo.vh, null, { libro: true, anio: null, tele:true });
+  // La primera descarga de la cámara o el río se hace con el valle a la vista.
+  // Al llegar se vuelve a consultar el reloj y el libro, sin guardar la obra.
+  if (d.preparar) {
+    d.preparar().then(() => {
+      if (marcoVuelta !== m.vuelta) return;
+      marcoVuelta = null;
+      latir();
+    }, () => { /* Si falla, el valle sigue en pantalla durante este turno. */ });
+    return;
+  }
+  clearTimeout(fundidoMarco);
   const lienzo = $('tvm-lienzo');
   colgarObra(lienzo,d);
   lienzo.dataset.vh = m.dibujo.vh;
@@ -881,8 +891,8 @@ function mostrarMarco(m) {
 function ocultarMarco(ya = false) {
   const caja = $('tv-marco');
   clearTimeout(finMarco);
+  marcoVuelta = null; // también cancela una obra que aún se está preparando
   if (caja.hidden) return;
-  marcoVuelta = null;
   caja.classList.remove('vis');
   clearTimeout(fundidoMarco);
   const quitar = () => { caja.hidden = true; rotularObra(null); $('tvm-lienzo').textContent = ''; }; // vacío: sus ids h-… no se quedan en la página

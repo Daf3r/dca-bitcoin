@@ -68,14 +68,15 @@ export function viajeDe(vista,items,hoy,{tele,galeria}) {
   const lista=cierresDelViaje(items,hoy);
   // En Historia se añade otro prefijo al duplicar la obra en la portada.
   const p=tele?'tv-paisaje-':galeria?'h-paisaje-':'hoy-paisaje-';
+  const preparar=arte?null:cargarPaisajes;
   if(vista==='estratos')return {
-    tipo:'rio',lista,desc:textoRio(lista),p,
+    tipo:'rio',lista,desc:textoRio(lista),p,preparar,
     montar:(caja,sel)=>pintarEscena(caja,a=>a.viajeRio(lista,{sel,p})),
   };
   const desde=lista[0]?.desde??hoy;
   const comparar=hasta=>compararFechas(items,desde,hasta);
   return {
-    tipo:'camara',lista,p,desde,hasta:hoy,corte:50,
+    tipo:'camara',lista,p,desde,hasta:hoy,corte:50,preparar,
     desc:textoCamara(desde,hoy,comparar(hoy)),
     montar:(caja,i)=>pintarEscena(caja,a=>a.camaraTiempo(comparar(lista[i]?.hasta??hoy).cambio,{p})),
     detalle:i=>textoCamara(desde,lista[i].hasta,comparar(lista[i].hasta)),
