@@ -5728,6 +5728,8 @@ try {
           if (cuenta === ADMIN && ![1920, 1080, 1024].includes(w)) continue;
           const t = await tele(sAnio, cuenta, { w, h });
           const quien = cuenta === LECTOR ? 'lectora' : 'dueño';
+          // La primera colocación también pasa por un fotograma tras la carga.
+          await asentadas(t.p);
           let s = await sinTapar(t.p);
           ok(s.fallos.length === 0 && s.vistas.includes('tv-ultimo') && s.vistas.includes('tv-reloj') && s.etiquetas > 3, `21B·15 ${w}×${h} (${quien}): el último movimiento y el reloj sin tapar nada (${s.txt})`);
           await conSismo(t.p);
@@ -5901,7 +5903,8 @@ try {
         await a.p.waitForFunction(() => !document.getElementById('tv-marco').hidden, null, { timeout: 15000 });
         m = await marco(a.p);
         ok(m.op === '1' && m.animaciones === 0, `21B·32 con efectos «ninguno» aparece sin fundido ni animaciones (${m.op}, ${m.animaciones})`);
-        ok(m.defsDelMarco && !/\b(tu|tus|tienes|llevas)\b/i.test(m.desc), '21B·32 también con la cuenta del dueño habla del libro, y sus definiciones son las del marco');
+        ok(m.svg === 1 && m.vh === m.esperado && m.defsDelMarco, `21B·32 dueño: ${m.vh} tiene su dibujo y sus definiciones al aparecer (SVG: ${m.svg})`);
+        ok(m.desc.length > 40 && !/\b(tu|tus|tienes|llevas)\b/i.test(m.desc), `21B·32 dueño: ${m.vh} habla en la voz del libro`);
         await tvMod(a.p, 'tv.salirTV();');
         ok(await a.p.evaluate(() => document.getElementById('tv-marco').hidden && !document.querySelector('#tvm-lienzo [id]')), '21B·32 al salir de la tele el marco se va y se vacía');
         eq(a.consola, [], `21B·32 dueño: consola limpia (${a.consola.join(' | ')})`);

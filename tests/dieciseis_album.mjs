@@ -5,7 +5,54 @@ import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 
 const b=await chromium.launch(), s=await servidor('portafolio');
+// El marco automático comparte el lienzo con el álbum, pero sale sin
+// intervención. La primera descarga no debe tapar la montaña ni alargar el turno.
+async function marcoAutomatico({minuto,obra,lector=false,tardia=false}) {
+  const {p,abrir,cerrar}=await pagina(b,s.url,{
+    width:1280,height:720,dia:'2026-12-12',hora:14,muestra:true,lector,efectos:'ninguno',
+  });
+  const reloj=(m,seg)=>p.clock.setFixedTime(new Date(Date.UTC(2026,11,12,20,m,seg)));
+  const pulso=()=>p.evaluate(async()=>{
+    const tv=await import(document.querySelector('link[rel=modulepreload][href^="/tv.js"]').href);
+    tv.latir();
+  });
+  await reloj(2,0);
+  await abrir('/?motor=svg#tv');
+  let soltar;
+  const libre=new Promise(resolve=>{soltar=resolve;});
+  const paisaje='**/arte-viajes.js*';
+  await p.route(paisaje,async ruta=>{await libre;await ruta.continue();});
+  const pedido=p.waitForRequest(paisaje);
+  const marco=p.locator('#tv-marco');
+  await reloj(minuto,4);
+  await pulso();
+  const url=(await pedido).url();
+  try {
+    await reloj(minuto,19);
+    await pulso();
+    assert.ok(await marco.isHidden(),'la montaña sigue visible mientras llega el paisaje');
+    assert.equal(await p.locator('#tvm-lienzo > *').count(),0);
+    if(tardia)await reloj(minuto,42);
+  } finally {soltar();}
+  if(tardia) {
+    // La respuesta llega después de los 40 s, antes del siguiente pulso.
+    await p.evaluate(async src=>{await import(src);await new Promise(requestAnimationFrame);},url);
+    assert.ok(await marco.isHidden(),'una obra caducada no reaparece');
+    await reloj(minuto+60,4);
+    await pulso();
+  }
+  await p.waitForSelector('#tv-marco.vis #tvm-lienzo .rv-'+obra);
+  assert.equal(await marco.evaluate(e=>e.style.getPropertyValue('--tvm-ms')),tardia?'36000ms':'21000ms');
+  await reloj(minuto+(tardia?60:0),41);
+  await pulso();
+  assert.ok(await marco.isHidden());
+  assert.equal(await p.locator('#tvm-lienzo > *').count(),0);
+  await cerrar();
+}
 try {
+  await marcoAutomatico({minuto:5,obra:'camara'});
+  await marcoAutomatico({minuto:45,obra:'rio',lector:true,tardia:true});
+  console.log('359 · Cámara y río con descarga lenta en el marco automático');
   const {p,abrir,cerrar}=await pagina(b,s.url,{
     width:1280,height:720,dia:'2026-12-12',hora:14,muestra:true,lector:true,tema:'oscuro',
   });
