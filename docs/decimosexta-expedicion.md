@@ -91,6 +91,12 @@ Si falla la descarga de la hoja de estilos completa, del módulo principal o de 
 
 `tests/dieciseis_cifra.mjs` cubre el fallo antes y después del toque, el uso de la cubierta, la unidad, el recuento de consultas y el regreso al libro. También se comprobó en WebKit de Linux un servidor de prueba que respondió una sola vez con HTTP 503 para `app.js`, `lib.js`, `red.js` o `styles.css`, y descargas incompletas de `lib.js`, `app.js` y `styles.css`. Al cortar la hoja por la mitad se recibieron 3 770 reglas. La portada conservó el botón «Recargar» y tras el reintento llegaron las 7 473 reglas y se pudo abrir «A este ritmo».
 
+### La cubierta al medir
+
+«Medir este aparato» usa la misma portada que Resumen. La marca `#discreto` se aplica en ambas entradas antes de pintar. Si se tapan los importes mientras el libro se recupera, siguen cubiertos al recargar. El panel espera a que se quite la cubierta. Una apertura con el saldo oculto no se guarda como una medida visible y se ofrece «Medir otra vez».
+
+`tests/dieciseis_cifra.mjs` interrumpe la hoja completa, deja el reintento en espera, cubre el saldo y termina la descarga en `/medir`. Comprueba el título, la cifra, la lectura accesible, el regreso a una medición visible y que ningún resultado se envía por abrir el panel.
+
 ### Anotar antes de que lleguen los saldos
 
 Si se abre la hoja durante la primera carga, el teclado y el borrador están disponibles desde el primer toque. Una lista de wallets todavía pendiente podía interpretarse como una lista vacía. Bastaba corregir el importe para que el borrador perdiese el destino elegido.
