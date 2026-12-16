@@ -11393,8 +11393,11 @@ try {
       };
       // Guardar: si sale un aviso, el segundo toque guarda; un error del servidor deja la hoja abierta.
       const guardar = async (p) => {
-        for (let i = 0; i < 3 && !(await p.locator('#hoja').isHidden()) && !(await p.innerText('#hoja-error')).startsWith('No tienes'); i++) { await p.click('#guardar'); await p.waitForTimeout(700); }
-        await p.waitForTimeout(500);
+        await p.click('#guardar');
+        if (await p.isVisible('#hoja-error.hoja-aviso')) await p.click('#guardar');
+        // El guardado y el cierre animado pueden tardar más que una espera fija.
+        await p.waitForFunction(() => document.getElementById('hoja').hidden ||
+          document.getElementById('hoja-error').textContent.startsWith('No tienes'));
       };
       const ultima = (p) => p.evaluate(() => fetch('/api/compras').then((r) => r.json()).then((cs) => cs.sort((a, b) => b.id - a.id)[0]));
       const { ctx, p, consola } = await entrar(navegador, srv, ADMIN, { viewport: { width: 390, height: 844 } }, prep);

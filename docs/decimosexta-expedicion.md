@@ -81,6 +81,18 @@ La hora azul empieza con el pan en el mostrador. Se baja la persiana y se encien
 - La preparación y el botón comparten la misma petición versionada. Una espera larga se identifica en pantalla. Otro toque, una tecla o salir de la página descartan la apertura tardía. Una descarga fallida conserva el resto del libro disponible.
 - `tests/dieciseis_toque.mjs` retiene los tres módulos. Comprueba la fachada, la privacidad, la navegación, el formulario, el foco de regreso al campamento y la apertura del informe. También simula el ahorro de datos con el paseo desconectado.
 
+### Anotar antes de que lleguen los saldos
+
+Si se abre la hoja durante la primera carga, el teclado y el borrador están disponibles desde el primer toque. Una lista de wallets todavía pendiente podía interpretarse como una lista vacía. Bastaba corregir el importe para que el borrador perdiese el destino elegido.
+
+- La hoja conserva los identificadores del borrador y del método habitual. Al recibir compras, wallets y traslados, valida el destino, completa el recibo y permite guardar si los importes son válidos. Una lista vacía confirmada sigue permitiendo «Mi wallet».
+- Si falla la lectura, «Reintentar» vuelve a consultar el libro. Dos toques seguidos comparten la misma consulta. Solo una confirmación posterior de la persona puede enviar el movimiento.
+- Los traslados muestran las cuentas en las fichas y en el recibo. El título breve mantiene el campo de sats en su sitio y conserva el recorrido completo para los lectores de pantalla.
+
+`tests/dieciseis_toque.mjs` demora la consulta inicial y comprueba la preferencia, el borrador, un traslado entre wallets, las respuestas incompletas, el foco y la compra guardada una sola vez en el destino elegido.
+
+En Chromium de Linux se demoró la lista de wallets y se alternaron dos momentos para actualizar la ficha. En doce pares de 320 a 1920 px, con cero a cinco wallets adicionales, la mediana desde el final de la respuesta hasta el siguiente cuadro con las opciones pasó de 141 a 20,5 ms al usar el saldo antes de dibujar el resto de la portada. En los 24 casos se mantuvieron el importe, el foco, la posición del cursor y la altura del campo en pantalla. La medida corresponde a este paso del formulario en laboratorio.
+
 ### Comparación con las postales de la sala
 
 En Chromium de Linux se alternaron doce aperturas por conexión con el mismo libro ficticio de 52 movimientos, caché vacía, 412 × 823 y escala 1,75. Cada celda indica la mediana en milisegundos de seis aperturas. En la red limitada se aplicaron 65 ms de latencia y 260 kB/s de bajada.
@@ -201,7 +213,22 @@ Bajó el bloqueo mediano en ambos casos. El tiempo hasta la entrada de las tarje
 
 ### Prueba de carga compartida
 
-En doce aperturas por versión con HTTP/2, 65 ms de latencia y 260 kB/s, se ensayó posponer la precarga de módulos. La montaña apareció antes (mediana de 5195 a 3790 ms) y la plaza también (5428 a 3905 ms). El saldo pasó de 1080 a 1087,5 ms y la navegación de 4996 a 5076 ms. Al concentrar más trabajo, el bloqueo subió de 143 a 228 ms. Se conservó la estrategia de carga actual. Medidas de laboratorio en Linux con datos ficticios.
+Se ensayó posponer la precarga de módulos en doce aperturas en total, seis por versión, con HTTP/2, 65 ms de latencia y 260 kB/s. La montaña apareció antes (mediana de 5195 a 3790 ms) y la plaza también (5428 a 3905 ms). El saldo pasó de 1080 a 1087,5 ms y la navegación de 4996 a 5076 ms. Al concentrar más trabajo, el bloqueo subió de 143 a 228 ms. Se conservó la estrategia de carga actual. Medidas de laboratorio en Linux con datos ficticios.
+
+### Comprobación con la galería completa
+
+En Chromium de Linux se alternaron `ce9e911` y `2c0e21b` sobre la misma conexión HTTP/2 simulada. Doce pares con caché vacía y otros doce al volver a abrir, 52 movimientos ficticios, 412 × 823 a escala 1,75. Medianas en milisegundos.
+
+| Entrada | Versión | Saldo | Navegación | Plaza | Bloqueo |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Primera | Antes de Mercado | 1038,5 | 4975,5 | 5350,5 | 128 |
+| Primera | Con Mercado | 1052 | 5044,5 | 5404 | 124,5 |
+| Reapertura | Antes de Mercado | 380,5 | 562 | 916 | 39 |
+| Reapertura | Con Mercado | 379,5 | 567 | 897 | 37 |
+
+La mediana de las diferencias de cada par en frío fue de −1,5 ms hasta el saldo y de +14 ms hasta la navegación. La ilustración del puesto quedó fuera de las cuatro series. No se aprecia una ventaja de velocidad por añadir Mercado.
+
+En dos ensayos de doce pares se adelantó la descarga de `app.js`. La tarea más larga pasó de 102 a 111,5 ms. Al dejar pintar los estilos antes de activar los controles, la navegación se adelantó 82 ms pero el bloqueo pasó de 122 a 133,5 ms. En otros ocho pares por destino se envió un toque al habilitarse el libro. La hoja de Anotar apareció antes en siete pares, mientras que la primera fila de Movimientos apareció después en siete. Un intento de apertura se interrumpió antes del gesto y se repitió. Se mantuvo el orden de carga.
 
 ## 367 · Recuerdos del valle
 
