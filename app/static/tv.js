@@ -170,21 +170,30 @@ export function obstaculosTV(base = document.querySelector('.escena').getBoundin
   return { duros: duros.filter(vale), suaves: suaves.filter(vale) };
 }
 
+// También se aplica al conservar una posición mientras sube el oso y al
+// aprovechar el hueco estrecho que queda bajo el saldo en vertical.
+function cabeTV({ W, H, area }, { x, y, w, h }, borde) {
+  return x >= Math.max(borde, area.x1) && y >= Math.max(borde, area.y1)
+    && x + w <= Math.min(W - borde, area.x2) && y + h <= Math.min(H - borde, area.y2);
+}
+
 /** Los sitios que prueba cada tarjeta, en orden: primero los que siguen la composición (bajo el saldo, junto al precio), luego cualquiera. */
 function candidatos(id, caja, g) {
   const { W, H, borde, saldoB, cot, gap } = g;
-  const L = Math.max(Math.round(borde / 2), g.L - caja.pad); // el texto de la tarjeta, alineado con el del saldo
-  const Rr = cot.x + cot.w, yMax = H - borde - caja.h, xMax = W - borde - caja.w;
+  const L = Math.max(g.area.x1, Math.round(borde / 2), g.L - caja.pad); // el texto de la tarjeta, alineado con el del saldo
+  const Rr = Math.min(g.area.x2, cot.x + cot.w);
+  const x1 = Math.max(borde, g.area.x1), y1 = Math.max(borde, g.area.y1);
+  const xMax = Math.min(W - borde, g.area.x2) - caja.w, yMax = Math.min(H - borde, g.area.y2) - caja.h;
   const bajoSaldo = riel(L, saldoB + gap, 0, 12, { y2: yMax });
   const bajoPrecio = riel(Rr - caja.w, cot.y + cot.h + gap, 0, 12, { y2: yMax });
   const paso = Math.max(24, Math.round(Math.min(W, H) / 40));
-  const todo = (ax, ay) => rejilla(ax, ay, { x1: borde, x2: xMax, y1: borde, y2: yMax, paso, ky: 0.6 });
+  const todo = (ax, ay) => rejilla(ax, ay, { x1, x2: xMax, y1, y2: yMax, paso, ky: 0.6 });
   if (id === 'tv-reloj') {
     // Junto al precio, en la misma fila (la barra de arriba: marca … reloj · precio) y con su mismo fondo de cielo; si ahí no cabe (la
     // cumbre sube hasta esa fila), en la esquina de abajo a la derecha, como el reloj de un canal; si tampoco, bajo el precio o donde quepa.
     const x0 = cot.x - Math.max(MARGEN + 2, Math.round(gap * 0.6)) - caja.w;
-    return [...riel(x0, Math.max(8, cot.y + (cot.h - caja.h) / 2), -16, 0, { x1: borde }).map((c) => ({ ...c, donde: 'cielo' })),
-      ...riel(Rr - caja.w, yMax, -16, 0, { x1: Math.max(borde, Rr - 2 * caja.w) }), ...bajoPrecio, ...todo(Rr - caja.w, yMax)];
+    return [...riel(x0, Math.max(8, g.area.y1, cot.y + (cot.h - caja.h) / 2), -16, 0, { x1 }).map((c) => ({ ...c, donde: 'cielo' })),
+      ...riel(Rr - caja.w, yMax, -16, 0, { x1: Math.max(x1, Rr - 2 * caja.w) }), ...bajoPrecio, ...todo(Rr - caja.w, yMax)];
   }
   if (id === 'tv-sismo') return [...bajoPrecio, ...bajoSaldo, ...todo(Rr - caja.w, H / 2)];
   // El último movimiento va con el saldo: debajo, alineado con él; si no, abajo a la izquierda o donde quepa. La fiesta ocupa su sitio
@@ -238,7 +247,12 @@ export function colocarTarjetas() {
   const cot = r('cotizacion') ?? { x: W - 24, y: 16, w: 0, h: 0 };
   const borde = Math.max(14, Math.round(Math.min(W, H) * 0.025));
   // `L`: donde empieza el texto del saldo («Saldo del libro»; la cifra grande asoma un poco a la izquierda por el dibujo de sus dígitos).
-  const g = { W, H, borde, gap: Math.max(MARGEN + 2, Math.round(borde * 1.1)), cot, L: saldo[0]?.x ?? borde, saldoB: saldo.length ? Math.max(...saldo.map((b) => b.y + b.h)) : H / 3 };
+  // La cámara y la franja de gestos pueden cambiar de lado al girar.
+  // Leer las cuatro distancias juntas, antes de mover las tarjetas.
+  const margenes = getComputedStyle(escena).getPropertyValue('--tv-area').trim();
+  const [arriba, derecha, abajo, izquierda] = (margenes || '0 0 0 0').split(/\s+/).map(Number.parseFloat);
+  const area = { x1: izquierda, y1: arriba, x2: W - derecha, y2: H - abajo };
+  const g = { W, H, borde, area, gap: Math.max(MARGEN + 2, Math.round(borde * 1.1)), cot, L: saldo[0]?.x ?? borde, saldoB: saldo.length ? Math.max(...saldo.map((b) => b.y + b.h)) : H / 3 };
   const { duros, suaves } = obstaculosTV(base);
   const opts = { W, H, margen: MARGEN, borde: 6 }; // del borde de la pantalla basta con no salirse; los rieles ya dejan su margen
   const puestas = new Map();
@@ -247,9 +261,12 @@ export function colocarTarjetas() {
     const el = $(id);
     if (el.hidden) { delete el.dataset.sitio; return true; }
     const caja = { w: el.offsetWidth, h: el.offsetHeight, pad: Number.parseFloat(getComputedStyle(el).paddingLeft) || 0 };
-    const actual = subiendo && el.dataset.x != null ? [{ x: Number(el.dataset.x), y: Number(el.dataset.y), donde: el.dataset.donde }] : [];
     const otras = [...puestas.values()];
-    const lista = [...actual, ...candidatos(id, caja, g)];
+    const lista = candidatos(id, caja, g);
+    if (subiendo && el.dataset.x != null) {
+      const actual = { x: Number(el.dataset.x), y: Number(el.dataset.y), donde: el.dataset.donde };
+      if (cabeTV(g, { ...actual, ...caja }, opts.borde)) lista.unshift(actual);
+    }
     let s = sitioLibre(caja, lista, [...duros, ...suaves, ...otras], opts) ?? sitioLibre(caja, lista, [...duros, ...otras], opts);
     if (!s && vertical && id === 'tv-ultimo') s = huecoVertical(g, caja, [...duros, ...otras], probarMontana(host, base));
     if (!s) { el.dataset.sitio = '0'; delete el.dataset.x; delete el.dataset.y; puestas.delete(id); return false; }
@@ -262,7 +279,7 @@ export function colocarTarjetas() {
   // Cuando solo hay un hueco, cada quinto turno de la estación
   // conserva veinte segundos para consultar el último movimiento.
   const turnoApunte = (vueltaRed - inicioRed) % 5 === 4;
-  const estacionPrimero = (vertical || (W < 840 && H < 540)) && !fiesta && !turnoApunte;
+  const estacionPrimero = (vertical || (W < 1100 && H < 540)) && !fiesta && !turnoApunte;
   if (estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical);
   for (const id of fiesta ? ['tv-fiesta', 'tv-reloj', 'tv-sismo'] : ['tv-ultimo', 'tv-reloj', 'tv-sismo']) {
     if (colocar(id) || id !== 'tv-fiesta') continue;
@@ -341,7 +358,7 @@ function huecoVertical(g, caja, evitar, sobreMontana) {
     const y = Math.ceil(g.saldoB + margen);
     for (const x of [g.borde, 8]) {
       const r = { x, y, w:caja.w, h:caja.h };
-      if (x + r.w > g.W - 6 || y + r.h > g.H - 6) continue;
+      if (!cabeTV(g, r, 6)) continue;
       if (!evitar.some(o => chocan(r, o, margen)) && !sobreMontana(r)) return { x, y };
     }
   }
@@ -376,7 +393,7 @@ function colocarRed(g, base, duros, puestas, suaves, vertical) {
   const evitar = [...duros, ...otras, ...[pueblo, lago].filter(Boolean)];
   const apunte = puestas.get('tv-ultimo');
   const separacion = g.H < 980 ? 10 : MARGEN_RED;
-  const libre = (r, m) => r.x >= 4 && r.y >= 4 && r.x + r.w <= g.W - 4 && r.y + r.h <= g.H - 4
+  const libre = (r, m) => cabeTV(g, r, 4)
     && !evitar.some(o => chocan(r, o, o === apunte ? Math.min(m, separacion) : m));
   // La guirnalda de las fiestas cuelga sobre el mismo prado. Reservar
   // el ancho de los banderines incluso si los vagones quedan en un extremo.
