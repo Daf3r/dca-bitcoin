@@ -1,5 +1,6 @@
 // 362 · El primer saldo y su cubierta funcionan sin el resto de los cálculos.
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 
@@ -11,6 +12,8 @@ async function comprobarMeta(p) {
   }),'el ritmo se ve y se puede tocar');
 }
 
+const css=await readFile(new URL('../app/static/styles.css',import.meta.url),'utf8');
+assert.ok(css.trimEnd().endsWith(':root { --fin-estilos: 1; }'),'insertar las reglas nuevas antes de la marca de fin de styles.css');
 const b=await chromium.launch(), s=await servidor('portafolio');
 try {
   for (const caso of ['personal','teclado','lectura','discreto','tv']) {
@@ -96,33 +99,43 @@ try {
       console.log('362 · '+caso+' · saldo independiente, versión y consultas únicas');
     }finally{soltar();await cerrar();}
   }
-  // El módulo principal puede fallar después de que ya se vea el saldo.
   // La visita debe terminar tanto si el toque llega antes como después del fallo.
-  const {p,cerrar}=await pagina(b,s.url,{width:430,height:873,muestra:true,efectos:'todos'});
-  let cortar;
-  const corte=new Promise(fin=>{cortar=fin;});
-  await p.route('**/app.js*',async r=>{await corte;await r.abort();},{times:1});
-  try {
-    await p.goto(s.url+'/',{waitUntil:'domcontentloaded'});
-    await p.tap('#prox button');
-    await p.waitForFunction(()=>document.querySelector('#espera-vista').textContent.includes('la meta'));
-    cortar();
-    await p.waitForSelector('#aviso-btn:text("Recargar")');
-    assert.equal(await p.textContent('#espera-vista'),'');
-    await p.tap('#prox button');
-    assert.equal(await p.textContent('#espera-vista'),'');
-    assert.ok(await p.locator('#aviso-btn').isVisible());
-    await p.tap('#s-ocultar');
-    await p.waitForSelector('#d-privado[open]');
-    assert.ok(await p.locator('#s-saldo-v').isHidden());
-    await p.tap('#pr-abrir');
-    await p.tap('#aviso-btn');
-    await p.waitForSelector('#tramo:not([hidden])');
-    assert.equal(await p.locator('#t-progreso').evaluate(e=>e.open),false,'recargar no repite el toque anterior');
-    await p.tap('#prox button');
-    await comprobarMeta(p);
-    console.log('361 · Una descarga cortada libera la espera, conserva la cubierta y permite recargar');
-  }finally{cortar();await cerrar();}
+  for(const archivo of ['app.js','styles.css']){
+    const {p,cerrar}=await pagina(b,s.url,{width:430,height:873,muestra:true,efectos:'todos'});
+    let cortar;
+    const corte=new Promise(fin=>{cortar=fin;});
+    await p.route('**/'+archivo+'*',async r=>{
+      await corte;
+      // WebKit puede emitir «load» si solo ha llegado el principio de la hoja.
+      if(archivo==='styles.css')await r.fulfill({status:200,contentType:'text/css',body:'html { color: black; }'});
+      else await r.abort();
+    },{times:1});
+    try {
+      await p.goto(s.url+'/',{waitUntil:'domcontentloaded'});
+      await p.tap('#prox button');
+      await p.waitForFunction(()=>document.querySelector('#espera-vista').textContent.includes('la meta'));
+      cortar();
+      await p.waitForFunction(()=>!document.querySelector('#principal').inert || document.querySelector('#aviso-btn').textContent==='Recargar');
+      assert.equal(await p.locator('#principal').evaluate(e=>e.inert),true,'sin '+archivo+' no se activa un libro incompleto');
+      await p.waitForSelector('#aviso-btn:text("Recargar")');
+      assert.equal(await p.locator('#estilos-inicio').count(),archivo==='styles.css'?1:0,'la portada espera a la hoja completa');
+      assert.equal(await p.textContent('#espera-vista'),'');
+      await p.tap('#prox button');
+      assert.equal(await p.textContent('#espera-vista'),'');
+      assert.ok(await p.locator('#aviso-btn').isVisible());
+      await p.tap('#s-ocultar');
+      await p.waitForSelector('#d-privado[open]');
+      assert.ok(await p.locator('#s-saldo-v').isHidden());
+      await p.tap('#pr-abrir');
+      await p.tap('#aviso-btn');
+      await p.waitForSelector('#tramo:not([hidden])');
+      assert.equal(await p.locator('#estilos-inicio').count(),0);
+      assert.equal(await p.locator('#t-progreso').evaluate(e=>e.open),false,'recargar no repite el toque anterior');
+      await p.tap('#prox button');
+      await comprobarMeta(p);
+      console.log('361 · El corte de '+archivo+' libera la espera, conserva la cubierta y permite recargar');
+    }finally{cortar();await cerrar();}
+  }
   // WebKit puede conservar una precarga fallida incluso al recargar.
   // Mientras siga caída, la cubierta y el primer saldo siguen utilizables.
   const prueba=await pagina(b,s.url,{width:390,height:844,muestra:true});

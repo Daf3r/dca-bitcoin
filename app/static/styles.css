@@ -14123,3 +14123,6 @@ html[data-contraste=alto] .mv :is(select,button) { border-color:currentColor; }
 @keyframes mv-picotear { 0%,27%,46%,100% {transform:none} 32%,42% {transform:rotate(-26deg)} 37% {transform:rotate(-4deg)} }
 @keyframes mv-mecer { from {transform:rotate(-.45deg)} to {transform:rotate(.45deg)} }
 @keyframes mv-nivelar { from {transform:rotate(.45deg)} to {transform:rotate(-.45deg)} }
+
+/* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
+:root { --fin-estilos: 1; }
