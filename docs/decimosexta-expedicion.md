@@ -331,3 +331,11 @@ En los escenarios con un libro simulado distinto del que sirve la prueba, las ci
 Al decidir si el desplazamiento tenía que ser inmediato, el navegador podía recorrer el libro entero aunque nadie tuviera el foco. Ahora se comprueba primero si hay foco y se busca la ficha abierta solo entre las banderas de la escena. `tests/catorce_agilidad.mjs` comprueba que el desplazamiento sea suave al entrar, inmediato con la ficha abierta o al tabular y suave de nuevo al salir.
 
 Con 52 movimientos ficticios, el tiempo de recálculo de estilos bajó en 9 de 12 pares en Chromium de Linux con la CPU ralentizada al doble y en 9 de 14 sin ralentizar. La navegación tardó más en la primera de esas series. En otros 12 pares por HTTP/2 con caché fría y red limitada, la mediana del tiempo de bloqueo fue 193,5 ms con ambas reglas. Se conserva el cambio para evitar la búsqueda innecesaria. No se ha demostrado una reducción del tiempo de apertura del libro.
+
+### El paisaje mientras llega la hoja completa
+
+Había dos desplazamientos al abrir. En móvil, el degradado de la barra empezaba con una altura de 144 px y se encogía hasta 87 px a 430 × 873. En escritorio, una misma capa pasaba de dibujar la segunda sierra en el 30 % inferior a colocar la textura sobre todo el valle. A 1280 × 918 cambiaba de posición más de 550 px. La caja de cada capa conserva ahora su tamaño. En la sierra solo cambia la pintura y el degradado deja visible el suelo de la plaza desde el principio. El paisaje y las animaciones se mantienen.
+
+En Chromium de Linux con la conexión HTTP/2 de la prueba de carga compartida, se comparó `d54a7b3` con una copia que cambiaba solo estas reglas. El desplazamiento acumulado de la página (CLS) pasó de 0,01084 a 0,00007 a 430 px y de 0,37108 a 0,00002 a 1280 px. A 320, 412, 1440 y 1920 px el resultado del ajuste también fue inferior a 0,0001. La actualización del tiempo desde la última cotización conserva su texto real.
+
+`tests/catorce_agilidad.mjs` comprueba la geometría con la descarga de los estilos detenida y tras reanudarla. En la comparación visual de Chromium a 320, 390, 430, 844, 1280 y 1440 px, los seis controles medidos ocuparon las mismas posiciones en ambas versiones. Las dos capturas finales de escritorio coincidieron píxel por píxel.
