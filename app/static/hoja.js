@@ -1,7 +1,7 @@
 import { paradaEstrenada } from './rumbo.js';
 import { archivo, escribano } from './arte-archivo.js';
 import { hundirMoneda } from './montana.js';
-import { revisionDeUbicacion, avanceEnTexto, comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, textoMeta, etapaAnterior, etapaSiguiente, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
+import { revisionDeUbicacion, primerFaltante, leerMonto, leerSats, usdMovimiento, avanceEnTexto, comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, textoMeta, etapaAnterior, etapaSiguiente, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
 import { avisar } from './avisar.js';
 import { celebrar, destello, fiestaVista } from './celebracion.js';
 import { actualizarSuave, cargarCompras, cargarHistorico, desdeHistorico } from './datos.js';
@@ -338,7 +338,7 @@ function prepararFicha(c, tipoInicial, cambio = false) {
     H.wallet = b.wallet ?? null;
     H.walletDe = b.walletDe ?? '';
     H.estimado = !!b.estimado;
-    Object.assign(H, { tipo: b.tipo, sats: b.sats ?? '', usd: b.usd ?? '', precio: b.precio ?? '', manda: b.precio ? 'precio' : b.usd ? 'usd' : '', nota: b.nota ?? '', etq: b.etq ?? '', txid: b.txid ?? '', extra: !!b.extra, lugar: lugarDelBorrador(b), sentido: b.sentido ?? 'a_wallet', comision: b.comision ?? '' });
+    Object.assign(H, { tipo: b.tipo, sats: String(b.sats ?? ''), usd: String(b.usd ?? ''), precio: String(b.precio ?? ''), manda: b.precio ? 'precio' : b.usd ? 'usd' : '', nota: b.nota ?? '', etq: b.etq ?? '', txid: String(b.txid ?? ''), extra: !!b.extra, lugar: lugarDelBorrador(b), sentido: b.sentido ?? 'a_wallet', comision: String(b.comision ?? '') });
   }
   if (b?.atajo && H.estimado && H.manda === 'usd' && !b.sinConfirmar) H.manda = 'atajo';
   dejarConsulta();
@@ -347,9 +347,17 @@ function prepararFicha(c, tipoInicial, cambio = false) {
   $('h-recuperado').hidden = !!b?.sinConfirmar;
   $('h-incierto').hidden = !b?.sinConfirmar;
   if (b?.sinConfirmar) mostrarRecibo(consultaVigente(b) ? 'pendiente' : 'sin-recibo');
-  else $('h-borrador-no').textContent = 'Empezar de cero';
+  else if (b) {
+    const campos = [
+      b.sats && 'sats', b.usd && 'USD', b.precio && 'precio', b.txid && 'TXID',
+      b.comision && 'comisión', b.extra && 'extra', b.nota && 'nota', b.etq && 'etiquetas',
+      b.fecha && 'fecha', b.tipo === 'traslado' ? 'origen y destino' : b.tipo === 'venta' ? 'origen' : 'destino',
+    ].filter(Boolean);
+    $('h-borrador-tipo').textContent = 'Borrador de ' + H.tipo + ' recuperado';
+    $('h-borrador-campos').textContent = campos.join(' · ');
+  }
   $('h-destino').dataset.clave = ''; // las fichas se rehacen al abrir (y el foco no se queda en una de la vez anterior)
-  $('h-comision').value = $('h-com-e-in').value = H.comision ? entero(Number(H.comision)) : '';
+  $('h-comision').value = $('h-com-e-in').value = satsEnCampo(H.comision);
   $('h-wallet-nueva').value = H.tipo === 'traslado' ? H.walletNueva : '';
   $('h-nota').value = H.nota;
   $('h-extra').checked = H.extra;
@@ -358,7 +366,7 @@ function prepararFicha(c, tipoInicial, cambio = false) {
   $('h-tipo').hidden = !!c;
   $('h-emblema').innerHTML = escribano(H.tipo);
   $('h-txid').value = H.txid;
-  $('h-sats').value = H.sats ? entero(Number(H.sats)) : '';
+  $('h-sats').value = satsEnCampo(H.sats);
   $('h-usd').value = H.usd;
   $('h-precio').value = H.precio;
   $('h-avanzado').open = !!c || !!(b && (b.precio || b.txid || b.extra || b.comision || b.etq));
@@ -397,7 +405,7 @@ window.visualViewport?.addEventListener('scroll', ajustarTeclado);
  * (al editar sin tocarlos: el monto de esa compra tal cual) o ninguno (estimado con el precio de ese día, `fuente`, a centavos).
  */
 function datosHoja() {
-  const sats = Math.round(Number(H.sats)) || 0;
+  const sats = leerSats(H.sats);
   if (!sats) return null;
   if (H.tipo === 'traslado') return { sats, traslado: true }; // no lleva dólares ni precio
   const previa = H.manda === 'guardado' ? S.compras.find((x) => x.id === H.editando) : null;
@@ -411,7 +419,7 @@ function datosHoja() {
     if (monto >= TOPE_DINERO) return { sats, precioMal: 'mucho' };
     return { sats, monto, precio: p, exacto: true, origen: 'precio' };
   }
-  const u = Number(H.usd) || 0;
+  const u = leerMonto(H.usd);
   if (H.manda === 'usd' || H.manda === 'atajo') {
     if (!(u > 0 && u < TOPE_DINERO)) return { sats, precioMal: 'dolares' };
     // En un atajo se repiten los dólares. Solo los sats son una sugerencia.
@@ -419,14 +427,19 @@ function datosHoja() {
       const p = cotizacionDeFecha($('h-fecha').value);
       if (p) return { sats, monto: u, ...p, exacto: true, origen: 'atajo' };
     }
-    return { sats, monto: u, precio: precioDeMonto(u, sats), exacto: true, origen: 'usd' };
+    const precio = precioDeMonto(u, sats);
+    if (precio >= TOPE_DINERO) return { sats, precioMal: 'incompatible' };
+    return { sats, monto: u, precio, exacto: true, origen: 'usd' };
   }
   const p = precioEnHoja($('h-fecha').value, sats);
   if (!p) return { sats, sinPrecio: true };
-  return { sats, monto: estimarMonto(sats, p.precio), precio: p.precio, fuente: p.fuente, dia: p.dia };
+  const monto = estimarMonto(sats, p.precio);
+  if (!(monto > 0 && monto < TOPE_DINERO)) return {sats, precioMal: monto ? 'mucho' : 'poco'};
+  return { sats, monto, precio: p.precio, fuente: p.fuente, dia: p.dia };
 }
 const PRECIO_MAL = {
-  dolares: 'Indica un importe mayor que cero y menor que mil millones de dólares, o deja el campo vacío para estimarlo.',
+  dolares: 'Escribe un importe positivo en USD o deja el campo vacío.',
+  incompatible: 'El precio resultante es demasiado alto. Revisa los sats y los dólares.',
   texto: 'Revisa el precio de BTC: escríbelo como 62,500 o 62500.50.',
   poco: 'Con ese precio, esos sats no valen casi nada: revisa el precio de BTC.',
   mucho: 'Con ese precio, esos sats pasarían de mil millones de dólares: revisa el precio de BTC.',
@@ -478,7 +491,7 @@ function aplicarAtajo(valor) {
   if (valor.sats) H.sats = String(valor.sats);
   else if (H.estimado) H.sats = '';
   Object.assign(H, { usd: montoCampo(valor.usd), precio: '', manda: valor.sats ? 'atajo' : 'usd', estimado: !!valor.sats });
-  $('h-sats').value = H.sats ? entero(Number(H.sats)) : '';
+  $('h-sats').value = satsEnCampo(H.sats);
   if (valor.etq) {
     H.etq = valor.etq.join(', ');
     H.extra = valor.extra;
@@ -711,10 +724,10 @@ function filaQf(x, anio) {
   const inp = Object.assign(document.createElement('input'), { type: 'checkbox' });
   inp.dataset.id = String(x.id);
   // El nombre, entero y con sus comas (las piezas de la fila son celdas de rejilla: leídas sueltas, salen con espacios de más).
-  inp.setAttribute('aria-label', `Compra del ${fecha}, ${sats}${x.monto ? `, ${usd(x.monto)}` : ''}`);
+  inp.setAttribute('aria-label', `Compra del ${fecha}, ${sats}${x.monto ? `, ${usdMovimiento(x.monto)}` : ''}`);
   const cif = sp('h-qf-cif', '');
   cif.append(sp('h-qf-s', sats));
-  if (x.monto) cif.append(sp('h-qf-u', usd(x.monto)));
+  if (x.monto) cif.append(sp('h-qf-u', usdMovimiento(x.monto)));
   l.append(inp, sp('h-qf-f', fecha), cif);
   return l;
 }
@@ -758,7 +771,7 @@ function aplicarQf() {
   if (qf.marcadas.size) H.sats = String(suma);
   else if (H.sats === qf.puesto) H.sats = '';
   qf.puesto = qf.marcadas.size ? H.sats : '';
-  $('h-sats').value = H.sats ? entero(Number(H.sats)) : '';
+  $('h-sats').value = satsEnCampo(H.sats);
   H.estimado = false;
   limpiarError();
   pintarHoja();
@@ -785,7 +798,7 @@ $('h-qf').querySelector('summary').addEventListener('click', () => {
 });
 /** (70, 226) La comisión de red de un traslado o retiro y sus dólares (con el precio de ese día), o `sinPrecio` si no hay con qué. */
 function comisionHoja(fecha) {
-  const sats = Math.round(Number(H.comision)) || 0;
+  const sats = leerSats(H.comision, true);
   if (!sats) return { sats: 0 };
   const p = precioEnHoja(fecha, sats);
   return p ? { sats, monto: estimarMonto(sats, p.precio) } : { sats, sinPrecio: true };
@@ -869,8 +882,7 @@ function pintarHojaTraslado() {
 function quitarDetalle(ancla) {
   if (ancla.nextElementSibling?.classList.contains('hc-cierre')) ancla.nextElementSibling.remove();
 }
-function avisoSaldo(id, cambio, ancla) {
-  const revision = revisionDeUbicacion(S.compras, S.traslados, id, cambio, S.wallets);
+function avisoSaldo(revision, ancla) {
   if (!revision) return '';
   const {aviso} = revision;
   const detalle = document.createElement('details'), titulo = document.createElement('summary');
@@ -914,11 +926,11 @@ function pintarRecibo(d) {
   if (d.traslado) {
     const desde = H.sentido === 'a_wallet' ? 'Quantfury' : wallet(H.sentido === 'entre_wallets' ? H.walletDe : H.wallet);
     const hasta = H.sentido === 'a_exchange' ? 'Quantfury' : wallet(H.wallet);
-    const coste = H.sentido !== 'a_exchange' && Number(H.comision) ? ` · comisión ${entero(Number(H.comision))} sats` : '';
+    const coste = H.sentido !== 'a_exchange' && leerSats(H.comision) ? ` · comisión ${entero(Number(H.comision))} sats` : '';
     caja.textContent = `${desde} → ${hasta} · ${entero(d.sats)} sats${coste}`;
   } else {
     const lugar = H.lugar === 'q' ? 'Quantfury' : wallet(H.lugar);
-    caja.textContent = `${H.estimado ? '≈ ' : ''}${entero(d.sats)} sats ${H.tipo === 'venta' ? 'de' : 'en'} ${lugar} · ${d.exacto ? '' : '≈ '}${usd(d.monto)}`;
+    caja.textContent = `${H.estimado ? '≈ ' : ''}${entero(d.sats)} sats ${H.tipo === 'venta' ? 'de' : 'en'} ${lugar} · ${d.exacto ? '' : '≈ '}${usdMovimiento(d.monto)}`;
   }
 }
 // La cotización o los saldos pueden llegar mientras se escribe. Actualizar
@@ -976,7 +988,7 @@ function pintarAtajo(boton, titulo, valor) {
   boton.hidden = !valor;
   if (!valor) { boton.replaceChildren(); return; }
   const { usd: monto, sats, etq, extra } = valor;
-  const importe = Number.isInteger(monto) ? usd0(monto) : usd(monto);
+  const importe = Number.isInteger(monto) ? usd0(monto) : usdMovimiento(monto);
   const resto = (sats ? ` ≈ ${entero(sats)} sats` : '') +
     (etq?.length ? ` · ${etq.join(', ')}` : '') + (extra ? ' · extra' : '');
   if (boton.textContent === titulo + ' ' + importe + resto) return;
@@ -1051,11 +1063,21 @@ function pintarHoja() {
   // Una respuesta (campamento 18): los dólares y cómo queda el saldo, en un renglón que se lee de un vistazo. Lo demás va debajo, plegado.
   const resp = Boolean(d && !d.sinPrecio && !d.precioMal && !sinSaldo);
   const nueva = resp && !venta && !H.editando;
-  const aviso = resp && !nueva && fecha && !esComisionDeTraslado(H.editando)
-    ? avisoSaldo(H.editando, { id: H.editando || Number.MAX_SAFE_INTEGER, fecha, sats: d.sats, tipo: H.tipo,
-      destino: H.lugar === 'q' ? 'exchange' : 'billetera', wallet_id: Number(H.lugar) || null }, revision) : '';
+  const cierreDia = resp && !nueva && fecha && !esComisionDeTraslado(H.editando)
+    ? revisionDeUbicacion(S.compras, S.traslados, H.editando, {
+      id: H.editando || Number.MAX_SAFE_INTEGER, fecha, sats: d.sats, tipo: H.tipo,
+      destino: H.lugar === 'q' ? 'exchange' : 'billetera', wallet_id: Number(H.lugar) || null,
+    }, S.wallets) : null;
+  const aviso = avisoSaldo(cierreDia, revision);
+  // Las wallets se comprueban hasta el último cierre afectado. El desfase
+  // histórico de un retiro del exchange conserva su aviso al editar compras.
+  const faltaGlobal = resp && !nueva && fecha && !cierreDia?.aviso.negativa
+    ? primerFaltante(S.compras, H.editando, {tipo:H.tipo, fecha, sats:d.sats}) : null;
+  const faltaOrigen = cierreDia?.aviso.negativa || !!faltaGlobal;
   if (revision.textContent !== aviso) revision.textContent = aviso;
   revision.hidden = !aviso;
+  revision.classList.toggle('hc-faltante', !!faltaOrigen);
+  if (faltaOrigen || sinSaldo) $('h-recibo').hidden = true;
   const uno = $('hc-uno');
   uno.dataset.resp = resp ? '1' : '';
   $('h-usd').placeholder = faltaPrecio ? 'Importe en dólares' : 'Opcional';
@@ -1064,7 +1086,9 @@ function pintarHoja() {
     : d.sinPrecio ? 'Sin precio disponible. Escribe los dólares o abre «Más detalles» para indicar el precio.'
       : d.precioMal ? PRECIO_MAL[d.precioMal]
       : sinSaldo ? `No tienes tantos sats: tu saldo es ${entero(saldo)}.`
-        : `${d.exacto ? '' : '≈ '}${usd(d.monto)}${venta ? ' por la venta' : ''} · quedas en ${entero(resto)} sats`;
+      : faltaGlobal ? `El ${fechaLarga(faltaGlobal.fecha)} faltarían ${entero(faltaGlobal.faltan)} sats. Revisa la fecha o la cantidad.`
+      : faltaOrigen ? 'Revisa la cantidad o la wallet de origen.'
+        : `${d.exacto ? '' : '≈ '}${usdMovimiento(d.monto)}${venta ? ' por la venta' : ''} · quedas en ${entero(resto)} sats`;
   if (H.estimado) {
     const est = document.createElement('span');
     est.className = 'hc-est';
@@ -1103,13 +1127,47 @@ function pintarHoja() {
   $('hc-lineas').replaceChildren(...lineas);
   $('h-cambia').hidden = !nueva;
   const falta = H.guardando ? '' : !d ? 'Escribe los sats para guardar' : d.precioMal === 'dolares' ? 'Revisa los dólares para guardar' : d.precioMal ? 'Revisa el precio para guardar'
-    : d.sinPrecio ? 'Escribe los dólares o el precio' : sinSaldo ? 'Revisa los sats para guardar' : '';
-  pintarGuardar(!d || d.sinPrecio || d.precioMal || sinSaldo || H.guardando,
+    : d.sinPrecio ? 'Escribe los dólares o el precio' : sinSaldo || faltaOrigen ? 'Revisa los sats para guardar' : '';
+  pintarGuardar(!d || d.sinPrecio || d.precioMal || sinSaldo || faltaOrigen || H.guardando,
     falta || (H.guardando ? 'Guardando…' : confirmando() ? 'Sí, guardar así' : H.editando ? 'Guardar cambios' : venta ? 'Guardar venta' : 'Guardar'), falta);
+}
+function txidValido() {
+  return !H.txid || (H.txid.length <= 400 && /^[0-9a-f]{64}$/.test(extraerTxid(H.txid)));
+}
+// Cada error se asocia a su campo. El aviso del servidor y la confirmación
+// de un envío pendiente tienen su propio canal, incluso al repintar precios.
+function validarEntradas() {
+  let falta = '';
+  function campo(id, nombre, mensaje) {
+    const entrada = $(id), aviso = $(id + '-error');
+    if (mensaje) {
+      falta ||= nombre;
+      entrada.setAttribute('aria-invalid','true');
+    } else entrada.removeAttribute('aria-invalid');
+    if (aviso.textContent !== (mensaje || '')) aviso.textContent = mensaje || '';
+    aviso.hidden = !mensaje;
+  }
+  campo('h-sats','los sats', H.sats && !leerSats(H.sats) && 'Escribe un entero positivo de hasta 13 cifras.');
+  campo('h-usd','los dólares', H.manda === 'usd' && !leerMonto(H.usd) && PRECIO_MAL.dolares);
+  campo('h-precio','el precio', H.manda === 'precio' && !(leerPrecio(H.precio) > 0) && PRECIO_MAL.texto);
+  const f = $('h-fecha').value;
+  campo('h-fecha','la fecha', !f || f > hoyISO() ? 'Elige una fecha de hoy o anterior.'
+    : f < '2009-01-03' && 'La primera fecha posible es el 3 de enero de 2009.');
+  campo('h-txid','el TXID', !txidValido() && 'Usa 64 caracteres hexadecimales (0–9 y a–f) o deja el TXID vacío.');
+  const mal = H.tipo === 'traslado' && H.comision && !Number.isFinite(leerSats(H.comision, true))
+    && 'Usa un número entero de sats o deja la comisión vacía.';
+  campo('h-comision','la comisión', H.sentido === 'a_wallet' && mal);
+  campo('h-com-e-in','la comisión', H.sentido === 'entre_wallets' && mal);
+  return falta;
 }
 /** «Guardar»: encendido, el naranja de la acción; apagado porque falta algo, un contorno que dice qué (`data-falta`). */
 function pintarGuardar(apagado, texto, falta) {
   const g = $('guardar');
+  const invalido = validarEntradas();
+  if (invalido && !H.guardando) {
+    apagado = true;
+    falta = texto = 'Revisa ' + invalido;
+  }
   const revisar = !$('h-incierto').hidden && !H.guardando && !$('h-revisado').checked;
   const estado = revisar ? $('h-incierto').dataset.estado : '';
   const bloqueo = estado === 'confirmado' ? 'Original guardado' : estado === 'parcial' ? 'Revisa Movimientos' : '';
@@ -1154,27 +1212,46 @@ $('h-sentido').addEventListener('click', (e) => {
   limpiarError();
   pintarHoja();
 });
-// La comisión de red: en un traslado a tu wallet, en «Más detalles»; entre wallets, a la vista (70). Los dos campos son el mismo dato.
-for (const id of ['h-comision', 'h-com-e-in']) {
-  $(id).addEventListener('input', (e) => {
-    const d = e.target.value.replace(/\D/g, '').slice(0, 9);
-    H.comision = d;
-    $('h-comision').value = $('h-com-e-in').value = d ? entero(Number(d)) : '';
-    limpiarError(); pintarHoja();
+// Solo se quitan las comas de miles que ya estaban en una cifra bien
+// formada al insertar dígitos o borrar. El pegado se analiza entero.
+function satsEnCampo(texto) {
+  const n = leerSats(texto, true);
+  return Number.isFinite(n) ? entero(n) : texto;
+}
+function alEscribirSats(inp, cambio) {
+  let agrupado = false;
+  inp.addEventListener('beforeinput', e => {
+    agrupado = inp.value.includes(',') && inp.value === satsEnCampo(inp.value) &&
+      Number.isFinite(leerSats(inp.value, true)) &&
+      (e.inputType?.startsWith('delete') || (e.inputType === 'insertText' && /^\d+$/.test(e.data)));
+  });
+  inp.addEventListener('input', e => {
+    const original = inp.value;
+    const texto = agrupado && !e.isComposing ? original.replaceAll(',', '') : original;
+    agrupado = false;
+    const n = leerSats(texto, true);
+    if (!Number.isFinite(n) || e.isComposing) {
+      cambio(original);
+      return;
+    }
+    const antes = original.slice(0, inp.selectionStart ?? original.length).replace(/\D/g, '').length;
+    inp.value = entero(n);
+    let i = 0;
+    for (let c = 0; i < inp.value.length && c < antes; i++) if (/\d/.test(inp.value[i])) c++;
+    inp.setSelectionRange(i, i);
+    cambio(String(n));
   });
 }
-/** Pone separadores de miles al escribir sin mover el cursor de su sitio. */
-function formatearSats(inp) {
-  const antes = inp.value.slice(0, inp.selectionStart ?? inp.value.length).replace(/\D/g, '').length;
-  const d = inp.value.replace(/\D/g, '').slice(0, 15);
-  H.sats = d ? String(Number(d)) : '';
-  inp.value = H.sats ? entero(Number(H.sats)) : '';
-  let i = 0;
-  for (let c = 0; i < inp.value.length && c < antes; i++) if (/\d/.test(inp.value[i])) c++;
-  inp.setSelectionRange(i, i);
+for (const [campo, otro] of [['h-comision','h-com-e-in'], ['h-com-e-in','h-comision']]) {
+  alEscribirSats($(campo), valor => {
+    H.comision = valor;
+    $(otro).value = $(campo).value;
+    limpiarError();
+    pintarHoja();
+  });
 }
-$('h-sats').addEventListener('input', (e) => {
-  formatearSats(e.target);
+alEscribirSats($('h-sats'), valor => {
+  H.sats = valor;
   if (H.manda === 'atajo') H.manda = 'usd';
   H.estimado = false;
   // Si corriges los sats de una compra sin tocar los dólares ni el precio, se recalculan con el precio del día (no se sabe si los de
@@ -1192,12 +1269,7 @@ function escribioDinero(cual, v) {
   limpiarError();
   pintarHoja();
 }
-$('h-usd').addEventListener('input', (e) => {
-  const v = e.target.value.replace(/[$\s]/g, '').replace(',', '.');
-  if (!/^\d{0,10}(\.\d{0,2})?$/.test(v)) { e.target.value = H.usd; return; }
-  e.target.value = v;
-  escribioDinero('usd', v);
-});
+$('h-usd').addEventListener('input', (e) => escribioDinero('usd', e.target.value));
 // El precio se deja tal cual lo escribes mientras escribes (una coma a medias, «62,5», no se convierte en decimal); se lee al vuelo
 // (`leerPrecio`) y al salir del campo se ordena con sus comas de miles.
 $('h-precio').addEventListener('input', (e) => escribioDinero('precio', e.target.value));
@@ -1219,9 +1291,15 @@ for (const id of ['h-usd', 'h-precio']) {
     inp.dispatchEvent(new Event('input', { bubbles: true }));
   });
 }
-$('h-txid').addEventListener('input', (e) => { H.txid = e.target.value.trim(); $('hoja-error').textContent = ''; });
-// Al salir del campo, si pegaron un enlace de un explorador se deja solo el TXID.
-$('h-txid').addEventListener('change', (e) => { e.target.value = H.txid = extraerTxid(e.target.value); });
+$('h-txid').addEventListener('input', (e) => {
+  H.txid = e.target.value.trim();
+  limpiarError();
+  pintarHoja();
+});
+// Al salir solo se normaliza un TXID válido. Si hay un error queda tal como lo escribiste.
+$('h-txid').addEventListener('change', (e) => {
+  if (txidValido()) e.target.value = H.txid = extraerTxid(e.target.value);
+});
 $('h-fecha').addEventListener('input', () => { limpiarError(); pintarFecha(); pintarHoja(); });
 // Fecha con «Hoy · Ayer · Otro día» (campamento 18): casi siempre se anota el mismo día o al siguiente, así que el calendario del
 // teléfono (que además puede salir en formato de fuera, 11/15/2026) solo aparece si lo pides. El valor sigue viviendo en `#h-fecha`.
@@ -1379,21 +1457,13 @@ async function guardarTraslado(d, fecha) {
 }
 
 $('guardar').addEventListener('click', async () => {
+  if ($('guardar').disabled || validarEntradas()) return;
   const d = datosHoja();
   const fecha = $('h-fecha').value;
   if (cierre || faltaDestino() || !d || d.sinPrecio || d.precioMal || H.guardando || consultaActiva) return;
   if (!$('h-incierto').hidden && !reintento && !$('h-revisado').checked) {
     $('h-revisado').focus({preventScroll:true});
     $('h-borrador').scrollIntoView({block:'center',behavior:'instant'});
-    return;
-  }
-  if (!fecha || fecha > hoyISO()) {
-    H.otroDia = true;
-    pintarFecha();
-    $('hoja-error').textContent = 'Elige una fecha de hoy o anterior.';
-    $('h-fecha').setAttribute('aria-invalid','true');
-    $('h-fecha').focus({preventScroll:true});
-    $('h-fecha').scrollIntoView({block:'center',behavior:'instant'});
     return;
   }
   if (H.tipo === 'traslado') {
@@ -1426,9 +1496,13 @@ $('guardar').addEventListener('click', async () => {
     const avisos = avisosAlAnotar(S.compras, { tipo: H.tipo, sats: d.sats, monto: d.monto, fecha, editando: H.editando, extra: H.tipo === 'compra' && H.extra });
     const cruce = txidCruzado(extraerTxid(H.txid), { compras: S.compras, traslados: S.traslados, tipo: H.tipo });
     if (cruce) avisos.unshift({ tipo: 'txid', ...cruce });
-    if (avisos.length) {
+    // El exchange puede tener traslados sin conciliar. Mantiene la regla
+    // histórica de la API, pero se requiere reconocer el desfase en la hoja.
+    const desfase = H.tipo === 'venta' && H.lugar === 'q' && !$('hc-revision').hidden;
+    if (avisos.length || desfase) {
       const e = $('hoja-error');
-      e.textContent = textoAvisos(avisos);
+      const aviso = desfase ? 'La venta supera lo disponible en el exchange. Revisa el cierre del día.' : '';
+      e.textContent = [aviso, avisos.length ? textoAvisos(avisos) : 'Si el origen es correcto, confirma la venta.'].filter(Boolean).join(' ');
       e.classList.add('hoja-aviso');
       H.confirmadoPara = claveHoja();
       pintarHoja();
@@ -1505,9 +1579,9 @@ $('h-borrar').addEventListener('click', () => {
   const c = S.compras.find((x) => x.id === H.editando);
   if (!c) return;
   $('d-titulo').textContent = c.tipo === 'venta' ? '¿Anular esta venta?' : '¿Anular esta compra?';
-  $('d-texto').textContent = `${fechaLarga(c.fecha)} · ${usd(c.monto)} · ${entero(c.sats)} sats`;
+  $('d-texto').textContent = `${fechaLarga(c.fecha)} · ${usdMovimiento(c.monto)} · ${entero(c.sats)} sats`;
   quitarDetalle($('d-texto'));
-  const aviso = avisoSaldo(c.id, null, $('d-texto'));
+  const aviso = avisoSaldo(revisionDeUbicacion(S.compras, S.traslados, c.id, null, S.wallets), $('d-texto'));
   if (aviso) $('d-texto').append(document.createElement('br'), aviso);
   dialogo.returnValue = '';
   dialogo.showModal();

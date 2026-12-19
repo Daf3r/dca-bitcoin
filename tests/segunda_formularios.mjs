@@ -70,7 +70,7 @@ try{
   await p.fill('#h-sats','34891');
   await p.click('#h-dia-otro');
   await p.fill('#h-fecha','2099-01-01');
-  await p.click('#guardar');
+  assert.ok(await p.isDisabled('#guardar'));
   await p.waitForSelector('#h-fecha[aria-invalid=true]');
   assert.equal(await p.evaluate(()=>document.activeElement.id),'h-fecha');
   await p.fill('#h-fecha','2026-12-08');

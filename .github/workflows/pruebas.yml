@@ -159,6 +159,7 @@ jobs:
         if: matrix.parte == '1/3'
         run: |
           node tests/cuarta_saldo.mjs
+          node tests/diecisiete_movimientos.mjs
           node tests/cuarta_envios.mjs
           node tests/cuarta_regreso.mjs
           node tests/cuarta_integridad.mjs

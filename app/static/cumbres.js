@@ -219,7 +219,9 @@ function vistaPrevia() {
     ilustrar(muestra, editando, b, etapa, lugar);
     obra = clave;
   }
-  $('cm-cuenta').textContent = !n ? 'Escribe una cantidad entera de sats.' :
+  if (!n && sats.value) sats.setAttribute('aria-invalid','true');
+  else sats.removeAttribute('aria-invalid');
+  $('cm-cuenta').textContent = !n ? 'Escribe un entero positivo en sats.' :
     n > R.sats ? `Faltan ${entero(n - R.sats)} sats con el saldo actual.` : 'El saldo ya alcanza esta cumbre.';
 }
 
@@ -279,7 +281,7 @@ async function guardar(borrar) {
   const n = cantidad(), actual = sesion, tipo = editando;
   if (!borrar && (!n || !nombre.value.trim())) {
     error.hidden = false;
-    error.textContent = !nombre.value.trim() ? 'Escribe el nombre de la cumbre.' : 'La meta admite de 1 a 2,100,000,000,000,000 sats enteros.';
+    error.textContent = !nombre.value.trim() ? 'Escribe el nombre de la cumbre.' : 'Usa un entero positivo de hasta 2,100,000,000,000,000 sats.';
     (!nombre.value.trim() ? nombre : sats).focus();
     return;
   }

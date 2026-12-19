@@ -3712,12 +3712,21 @@ try {
       ok(await p.locator('#d-capsula[open]').count() === 1 && await p.locator('#cap-etapa option').count() >= 4 && await p.isDisabled('#cap-etapa'), '15A escribir: se abre el cuadro, con etapas por encima del saldo');
       await p.click('#cap-sellar'); await p.waitForTimeout(200);
       eq((await p.textContent('#cap-error')).trim(), 'Escribe la carta.', '15A escribir: una carta vacía no se sella');
+      await p.fill('#cap-texto', '   ');
+      ok(await p.getAttribute('#cap-texto', 'aria-invalid') === 'true', '15A escribir: los espacios no forman una carta');
       await p.fill('#cap-texto', 'Hola futuro, aquí estamos.');
+      eq([await p.textContent('#cap-error'), await p.getAttribute('#cap-texto', 'aria-invalid')], ['', null], '15A escribir: al corregir desaparece el aviso sin reenviar');
       await p.click('#cap-sellar'); await p.waitForTimeout(200);
       eq((await p.textContent('#cap-error')).trim(), 'Elige la fecha en que se abre.', '15A escribir: sin fecha tampoco');
       ok(await p.getAttribute('#cap-fecha', 'min') > hoySV(), '15A escribir: la fecha mínima es mañana');
+      await p.fill('#cap-fecha', await p.getAttribute('#cap-fecha', 'min'));
+      eq(await p.textContent('#cap-error'), '', '15A escribir: se revalida la fecha al elegirla');
+      await p.fill('#cap-fecha', '');
+      await p.click('#cap-sellar');
+      eq(await p.getAttribute('#cap-fecha','aria-invalid'), 'true', '15A escribir: identifica el campo pendiente');
       await p.check('input[name="cap-cuando"][value="etapa"]'); await p.waitForTimeout(100);
       ok(!(await p.isDisabled('#cap-etapa')) && await p.isDisabled('#cap-fecha'), '15A escribir: elegir etapa apaga la fecha');
+      eq([await p.textContent('#cap-error'), await p.getAttribute('#cap-fecha','aria-invalid')], ['', null], '15A escribir: al cambiar a etapa se retira el aviso de fecha');
       await p.click('#cap-sellar'); await p.waitForTimeout(800);
       ok(await p.locator('#d-capsula[open]').count() === 0 && await p.locator('#cap-lista .cap-item.sellada').count() === 1, '15A escribir: la carta queda sellada');
       ok(/^Se abre al llegar a /.test((await p.locator('#cap-lista .sellada small').first().textContent()).trim()), `15A escribir: dice a qué etapa se abre (${await p.locator('#cap-lista .sellada small').first().textContent()})`);
@@ -4680,7 +4689,7 @@ try {
       await p.fill('#h-sats', '77320'); await p.waitForTimeout(150);
       await p.click('#h-avanzado summary'); await p.waitForTimeout(200);
       const campo = await p.evaluate(() => { const i = document.getElementById('h-precio'); const r = i.getBoundingClientRect(); return { modo: i.inputMode, alto: Math.round(r.height), etiqueta: i.labels[0]?.innerText.replace(/\s+/g, ' ').trim(), ayuda: i.getAttribute('aria-describedby') }; });
-      ok(await p.locator('#h-precio').isVisible() && campo.modo === 'decimal' && campo.alto >= 47.5 && campo.etiqueta === 'Precio de BTC al que compraste' && campo.ayuda === 'h-dinero-ay', `precio: el campo está en «Más detalles», con su rótulo, teclado decimal y 48 px (${JSON.stringify(campo)})`);
+      ok(await p.locator('#h-precio').isVisible() && campo.modo === 'decimal' && campo.alto >= 47.5 && campo.etiqueta === 'Precio de BTC al que compraste' && campo.ayuda === 'h-precio-error h-dinero-ay', `precio: el campo está en «Más detalles», con su rótulo, teclado decimal y 48 px (${JSON.stringify(campo)})`);
       let h = await campos(p);
       ok(h.resumen === 'Más detalles (todo opcional): precio, TXID y compra extra' && h.ay === 'Escribe uno y el otro se calcula. Vacíos: el precio de ese día.' && h.usd === '' && h.precio === '' && /^≈ \$/.test(h.uno), `precio: vacíos, como siempre: se estima con el precio del día («${h.uno}»)`);
       // ---- Escribir el precio (con «$» y coma de miles, tecla por tecla) calcula los dólares
@@ -9662,7 +9671,7 @@ try {
           eq(await r.p.evaluate(() => {
             const txid = document.getElementById('h-txid');
             return [txid.placeholder, txid.getAttribute('aria-describedby'), document.getElementById('h-comision').getAttribute('aria-describedby')];
-          }), ['ID o enlace de la transacción', 'h-txid-ay', 'h-comision-ay hc-uno'], '226 · el TXID y la comisión tienen sus propias ayudas enlazadas');
+          }), ['ID o enlace de la transacción', 'h-txid-error h-txid-ay', 'h-comision-error h-comision-ay hc-uno'], '226 · el TXID y la comisión tienen sus propias ayudas enlazadas');
           // 306 · traslado a una wallet nueva: lo que falta, por partes
           await r.p.click('#h-tipo button[data-tipo="traslado"]'); await r.p.fill('#h-sats', ''); await r.p.waitForTimeout(200);
           await r.p.click('#h-a [data-v="nueva"]'); // (70) «+ Nueva wallet», una ficha más
@@ -11493,11 +11502,10 @@ try {
       eq([f.pregunta, f.on.map((x) => x[2]), f.ayuda], ['¿De dónde salen?', ['true', 'false', 'false'], 'Quantfury: salen del exchange.'], '23: en la venta, su pregunta y Quantfury');
       await p.click(`#h-destino [data-v="${ledger}"]`); await p.waitForTimeout(150);
       eq([(await fichas()).ayuda, await p.evaluate(() => localStorage.getItem('libro.metodo.venta'))], ['Salen de «Ledger»: el exchange no cambia.', `billetera:${ledger}`], '23: desde Ledger, su ayuda y el aparato la recuerda para la venta');
-      // Más de lo que hay en Ledger: lo dice el servidor, con el nombre y lo que había
+      // Se bloquea en la hoja. La API comprueba por separado qué saldo había ese día.
       await p.fill('#h-sats', '500000'); await p.waitForTimeout(150);
-      await guardar(p);
-      const err = await p.innerText('#hoja-error');
-      ok(/^No tienes tantos sats en «Ledger» \(el .*: había 200,000\)\./.test(err), `23: sin sats suficientes, el error nombra la wallet y lo que había («${err}»)`);
+      const err = await p.innerText('#hc-revision');
+      ok(await p.isDisabled('#guardar') && /Ledger.*faltante de 300,000 sats/.test(err), `23: se bloquea la venta y se identifica la wallet y el faltante («${err}»)`);
       ok(await p.locator('#hoja').isVisible(), '23: y la hoja sigue abierta');
       await p.fill('#h-sats', '50000'); await p.waitForTimeout(150);
       await guardar(p);
@@ -11552,9 +11560,7 @@ try {
       await p.click('#h-tipo button[data-tipo="venta"]'); await p.waitForTimeout(200);
       eq((await fichas()).on.map((x) => [x[0], x[2]]), [['Quantfury', 'false'], ['Mi wallet', 'true']], '23: sin Ledger activa, la venta nueva propone «Mi wallet»');
       await p.click('.hoja-cab .cerrar'); await p.waitForTimeout(400);
-      // El único: el 400 del servidor al vender de Ledger más de lo que tenía (el navegador lo anota en la consola).
-      eq(consola.filter((m) => !/status of 400/.test(m)), [], '23: sin errores en la consola (salvo el 400 a propósito)');
-      eq(consola.length, 1, '23: un solo 400');
+      eq(consola, [], '23: el saldo se revisa antes del envío, sin rechazos HTTP ni errores en la consola');
       await ctx.close();
       // Quien solo mira: la fila y el comprobante
       const l = await entrar(navegador, srv, LECTOR, { viewport: { width: 390, height: 844 } }, prep);

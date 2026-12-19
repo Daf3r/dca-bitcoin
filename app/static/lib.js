@@ -904,8 +904,11 @@ export function precioDelDia(fecha, historico, vivo, hoy = hoyISO()) {
   return vivo ? { precio: vivo, fuente: 'hoy' } : null;
 }
 
-/** Dólares de una compra de `sats` a `precio`, redondeados a centavos (mínimo un centavo). */
-export const estimarMonto = (sats, precio) => Math.max(0.01, Math.round((sats * precio) / 1e8 * 100) / 100);
+/** Se estiman centavos salvo que el movimiento entero valga menos de uno. */
+export function estimarMonto(sats, precio) {
+  const valor = sats * precio / 1e8;
+  return valor < 0.01 ? montoDePrecio(sats, precio) : Math.round(valor * 100) / 100;
+}
 
 /**
  * El precio de la compra, escrito por la persona: los dólares de `sats` a ese `precio` **sin redondear a centavos** (a 8 decimales, lo
@@ -929,9 +932,11 @@ export const TOPE_DINERO = 1e9;
  * @returns {number}
  */
 export function leerPrecio(texto) {
-  let t = String(texto ?? '').replace(/[$\s ]/g, '');
+  let t = String(texto ?? '').trim().replace(/^\$\s*/, '');
   if (!t) return 0;
-  t = !t.includes('.') && /^\d+,\d{1,2}$/.test(t) ? t.replace(',', '.') : t.replace(/,/g, '');
+  if (/^\d+,\d{0,2}$/.test(t)) t = t.replace(',', '.');
+  else if (/^\d{1,3}(,\d{3})+(\.\d{0,2})?$/.test(t)) t = t.replaceAll(',', '');
+  else if (/^\d{1,3}([ \u00a0\u202f]\d{3})+(\.\d{0,2})?$/.test(t)) t = t.replace(/[ \u00a0\u202f]/g, '');
   if (!/^(\d{1,9}(\.\d{0,2})?|\.\d{1,2})$/.test(t)) return Number.NaN;
   const p = Number(t);
   return p > 0 ? p : Number.NaN;
@@ -940,8 +945,49 @@ const nfPrecio = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maxi
 const nfCampo = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
 /** El precio para su campo de la hoja: con comas de miles y sin «.00» («62,500»; «62,506.47»). */
 export const precioCampo = (/** @type {number} */ p) => nfPrecio.format(p).replace(/\.00$/, '');
-/** Los dólares para su campo de la hoja: dos decimales y sin comas, que el campo de dólares no acepta («48.33»). */
-export const montoCampo = (/** @type {number} */ m) => nfCampo.format(m);
+/** Conserva hasta ocho decimales al mostrar y reeditar fracciones de centavo. */
+export const montoCampo = (/** @type {number} */ m) =>
+  m > 0 && m < 0.01 ? m.toFixed(8).replace(/0+$/, '') : nfCampo.format(m);
+/** @param {number} m */
+export const usdMovimiento = m => m > 0 && m < 0.01 ? '$' + montoCampo(m) : usd(m);
+
+/** Dólares escritos en la hoja. Una coma es decimal. Tres cifras tras un
+ * separador son ambiguas salvo en fracciones de centavo. @param {string} texto */
+export function leerMonto(texto) {
+  const t = String(texto).trim().replace(/^\$\s*/, '').replace(',', '.');
+  if (!/^(?:\d{1,9}(?:\.\d{0,2})?|\.\d{1,2}|0?\.00\d{1,6})$/.test(t)) return NaN;
+  return Number(t) || NaN;
+}
+
+/** Los sats no admiten signo, punto decimal ni grupos de miles incompletos.
+ * @param {string} texto @param {boolean} [cero] */
+export function leerSats(texto, cero = false) {
+  const t = String(texto).trim();
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(t)) return NaN;
+  const sats = Number(t.replaceAll(',', ''));
+  return sats < 1e13 && (sats > 0 || cero) ? sats : NaN;
+}
+
+/** El saldo del día cuenta las compras antes de las ventas, igual que
+ * saldo_negativo en el servidor. Una compra posterior no cubre una venta
+ * anotada antes. Al editar, la fila anterior sale de la simulación.
+ * @param {Movimiento[]} movimientos
+ * @param {number|null} id @param {{tipo:string,fecha:string,sats:number}} cambio
+ */
+export function primerFaltante(movimientos, id, cambio) {
+  const dias = new Map();
+  for (const m of movimientos) {
+    if (m.anulada_ts || m.id === id) continue;
+    dias.set(m.fecha, (dias.get(m.fecha) ?? 0) + (m.tipo === 'venta' ? -m.sats : m.sats));
+  }
+  dias.set(cambio.fecha,(dias.get(cambio.fecha) ?? 0) + (cambio.tipo === 'venta' ? -cambio.sats : cambio.sats));
+  let saldo = 0;
+  for (const fecha of [...dias.keys()].sort()) {
+    saldo += dias.get(fecha);
+    if (saldo < 0) return { fecha, faltan:-saldo };
+  }
+  return null;
+}
 
 /** Reduce la serie a ~2n puntos conservando el mínimo y el máximo de cada tramo. */
 export function muestrear(serie, n) {

@@ -1,5 +1,5 @@
 import { archivo, sierraDelMes } from './arte-archivo.js';
-import { agruparPorMes, comisionesDeRed, cuentaDelMes, hoyISO, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, ultimoMovimiento, entero, etiquetasUsadas, tituloMes, fechasDeMes, fechaCorta, fechaLarga, filtrarMovimientos, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, usd, usd0, usdSigno } from './lib.js';
+import { agruparPorMes, comisionesDeRed, cuentaDelMes, hoyISO, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, ultimoMovimiento, entero, etiquetasUsadas, tituloMes, fechasDeMes, fechaCorta, fechaLarga, filtrarMovimientos, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, usdMovimiento, usd0, usdSigno } from './lib.js';
 import { avisar } from './avisar.js';
 import { cargarCompras } from './datos.js';
 import { pegado } from './cifras.js';
@@ -140,7 +140,7 @@ function htmlFila(m, porCompra, enlaces) {
   return `<li data-clave="${m.clave}"><button type="button" class="fila" data-id="${c.id}" data-tipo="${venta ? 'venta' : 'compra'}"${comision?' data-comision=""':''}${c.extra ? ' data-extra="1"' : ''}>` +
     `<span class="sr">Ver la ${origen} del </span>` + htmlFecha(c.fecha) +
     `<span class="f-sats">${venta ? '−' : '+'}${entero(c.sats)} <small>sats</small></span>` +
-    `<span class="f-det">${marca}${c.extra ? `<b class="f-extra">${ico('rayo')} Extra</b> · ` : ''}${c.destino === 'billetera' ? `<b class="f-bill">${venta ? 'Desde' : 'En'} «${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))}»</b> · ` : ''}${usd(c.monto)} a ${usd0(c.precio)}${concepto}${c.etiquetas?.length ? ` · ${c.etiquetas.map((e) => `<span class="f-et">${esc(e)}</span>`).join(' ')}` : ''}</span>` +
+    `<span class="f-det">${marca}${c.extra ? `<b class="f-extra">${ico('rayo')} Extra</b> · ` : ''}${c.destino === 'billetera' ? `<b class="f-bill">${venta ? 'Desde' : 'En'} «${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))}»</b> · ` : ''}${usdMovimiento(c.monto)} a ${usd0(c.precio)}${concepto}${c.etiquetas?.length ? ` · ${c.etiquetas.map((e) => `<span class="f-et">${esc(e)}</span>`).join(' ')}` : ''}</span>` +
     `<span class="f-cambio">${etiqueta}<span class="f-var"${tono ? ` data-tono="${tono}"` : ''}>${textoV}</span></span></button>${htmlExtras(m, porCompra)}</li>`;
 }
 
@@ -700,7 +700,7 @@ function pintarTabla() {
     const fecha = esAdmin() && !trasl ? `<button type="button" class="enlace dt-edit" data-id="${c.id}">${fechaLarga(m.fecha)}<span class="sr"> (editar)</span></button>` : fechaLarga(m.fecha);
     const tipo = trasl ? (c.sentido === 'a_wallet' ? 'Traslado a wallet' : c.sentido === 'entre_wallets' ? `Entre wallets: ${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))} → ${esc(nombreWallet(S.wallets, c.wallet_destino_id ?? 0))}` : 'Traslado al exchange') : `${venta ? (enlaces.has(c.id) ? 'Comisión de red' : 'Venta o gasto') : c.extra ? 'Compra extra' : 'Compra'}${c.destino === 'billetera' ? ` ${venta ? 'desde' : 'en'} «${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))}»` : ''}`;
     return `<tr><th scope="row">${fecha}</th><td>${tipo}</td><td class="num">${venta ? '−' : trasl ? `${ico('traslado')} ` : '+'}${entero(m.sats)}</td>` +
-      `<td class="num">${trasl ? '' : usd(m.monto)}</td><td class="num">${trasl ? '' : usd0(c.precio)}</td>` +
+      `<td class="num">${trasl ? '' : usdMovimiento(m.monto)}</td><td class="num">${trasl ? '' : usd0(c.precio)}</td>` +
       `<td class="num"${tono ? ` data-tono="${tono}"` : ''}>${texto}</td>` +
       `<td>${esc(m.nota)}</td><td>${mempoolUrl(m.txid) ? `<a href="${mempoolUrl(m.txid)}" target="_blank" rel="noopener noreferrer">${txCorto(m.txid)}<span class="sr"> (se abre en otra pestaña)</span></a>` : ''}</td></tr>`;
   }).join('');

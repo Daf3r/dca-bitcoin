@@ -199,3 +199,17 @@ assert con_recibo(a, 13, nueve, {**limite, "sats": limite["sats"] + 1}, "traslad
 assert totales() == antes and estado(a, nueve) == "sin-confirmar"
 assert con_recibo(a, 13, nueve, limite, "traslados").status_code == 201
 print("226 · Retiro y comisión juntos. Saldo, concurrencia, anulación independiente y reversión de errores verificados.")
+
+# 373 · Dos editores antiguos sin Idempotency-Key también compiten por el mismo saldo.
+reserva = a.post("/api/wallets", json={"nombre": "Campamento"}).json
+entrada = {"fecha": "2026-01-03", "sats": 9000, "monto": 4.5, "destino": "billetera", "wallet_id": reserva["id"]}
+assert a.post("/api/compras", json=entrada).status_code == 201
+venta = {**entrada, "tipo": "venta", "sats": 6000, "monto": 3}
+with ThreadPoolExecutor(max_workers=2) as pool:
+    respuestas = list(pool.map(lambda c: c.post("/api/compras", json=venta), [a, otro]))
+assert sorted(r.status_code for r in respuestas) == [201, 400]
+aceptada = next(r.json["id"] for r in respuestas if r.status_code == 201)
+assert a.put(f"/api/compras/{aceptada}", json={**venta, "sats": 9001}).status_code == 400
+with server.connect() as conn:
+    assert server.saldos_wallets(server.traslados_vigentes(conn))[reserva["id"]] == 3000
+print("373 · Una sola venta aceptada con dos editores concurrentes y una edición excesiva rechazada.")

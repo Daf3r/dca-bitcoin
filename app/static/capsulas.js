@@ -97,19 +97,46 @@ $('carta-ok').addEventListener('click', () => dCarta.close());
 
 // ------------------------------------------------------------ escribir una carta
 const dCap = $('d-capsula');
+// Un aviso local pertenece a su campo. Corregirlo no anticipa errores de
+// los demás ni oculta una respuesta del servidor (límite de cartas, red…).
+let campoAviso = '';
+function problemaCarta(campo) {
+  if (campo === 'cap-texto' && !$('cap-texto').value.trim()) return 'Escribe la carta.';
+  if (campo === 'cap-fecha' && cuando() === 'fecha') {
+    if (!$('cap-fecha').value) return 'Elige la fecha en que se abre.';
+    if ($('cap-fecha').value < mananaISO()) return 'Elige mañana o una fecha posterior.';
+  }
+  return '';
+}
+function avisoDeCarta(campo = '', enfocar = false) {
+  if (campoAviso) $(campoAviso).removeAttribute('aria-invalid');
+  const mensaje = problemaCarta(campo);
+  campoAviso = mensaje ? campo : '';
+  if ($('cap-error').textContent !== mensaje) $('cap-error').textContent = mensaje;
+  if (!mensaje) return false;
+  $(campo).setAttribute('aria-invalid','true');
+  if (enfocar) $(campo).focus();
+  return true;
+}
+function revalidarCarta() {
+  if (campoAviso) avisoDeCarta(campoAviso);
+}
 const contar = () => { $('cap-cuenta').textContent = `${$('cap-texto').value.length.toLocaleString('en-US')} de 1,000`; };
 $('cap-texto').addEventListener('input', contar);
+$('cap-texto').addEventListener('input', revalidarCarta);
+$('cap-fecha').addEventListener('input', revalidarCarta);
 const cuando = () => document.querySelector('input[name="cap-cuando"]:checked').value;
 function alternarCuando() {
   $('cap-fecha').disabled = cuando() !== 'fecha';
   $('cap-etapa').disabled = cuando() !== 'etapa';
+  revalidarCarta();
 }
 for (const r of document.querySelectorAll('input[name="cap-cuando"]')) r.addEventListener('change', alternarCuando);
 $('cap-nueva').addEventListener('click', () => escribirCarta());
 export function escribirCarta(etapa = null) {
   if (!esAdmin()) return;
   $('cap-texto').value = '';
-  $('cap-error').textContent = '';
+  avisoDeCarta();
   $('cap-fecha').min = mananaISO();
   $('cap-fecha').value = '';
   const sel = $('cap-etapa');
@@ -129,11 +156,12 @@ $('f-capsula').addEventListener('submit', async (e) => {
   e.preventDefault();
   const cuerpo = { texto: $('cap-texto').value };
   if (cuando() === 'fecha') cuerpo.abre_fecha = $('cap-fecha').value; else cuerpo.abre_sats = Number($('cap-etapa').value);
-  if (!cuerpo.texto.trim()) { $('cap-error').textContent = 'Escribe la carta.'; return; }
-  if (cuando() === 'fecha' && !cuerpo.abre_fecha) { $('cap-error').textContent = 'Elige la fecha en que se abre.'; return; }
+  if ($('cap-sellar').disabled || avisoDeCarta('cap-texto', true) || avisoDeCarta('cap-fecha', true)) return;
+  $('cap-sellar').disabled = true;
   try {
     const c = await sellar(cuerpo);
     dCap.close();
     avisar(`Carta sellada. ${textoApertura(c)}.`, () => anular(c.id).then(() => avisar('Carta anulada.', null, true)).catch((err) => avisar(err.message, null, true)), true, { etiqueta: 'Deshacer', ms: 8000 });
   } catch (err) { $('cap-error').textContent = err.message; }
+  finally { $('cap-sellar').disabled = false; }
 });

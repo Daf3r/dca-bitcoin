@@ -369,7 +369,10 @@ eq(precioDelDia('2026-01-01', [], null, '2026-11-04'), null, 'sin nada, null');
 eq(precioDelDia('2026-11-04', cierres, null, '2026-11-04'), null, 'hoy sin precio en vivo, null');
 eq(estimarMonto(32_500, 76_923), 25, '32,500 sats a 76,923 son $25.00');
 eq(estimarMonto(36_578, 77_598), 28.38, 'redondeo a centavos');
-eq(estimarMonto(1, 50_000), 0.01, 'mínimo un centavo');
+eq(estimarMonto(1, 50_000), 0.0005, 'un sat conserva su valor por debajo de un centavo');
+eq(estimarMonto(1, 47_111), 0.00047111, 'un sat a ocho decimales');
+eq(estimarMonto(20, 49_999), 0.0099998, 'borde inferior del centavo');
+eq(estimarMonto(20, 50_000), 0.01, 'un centavo exacto');
 
 // El precio de la compra (escrito por la persona): los dólares van sin redondear a centavos para que el precio que deriva el servidor
 // al guardar (monto × 10⁸ / sats, con el monto a 8 decimales) sea el que se escribió. A centavos, $62,500 se vería $62,506.
@@ -404,7 +407,15 @@ eq(estimarMonto(1, 50_000), 0.01, 'mínimo un centavo');
   ok(['abc', '0', '0.00', '62.500', '1.2.3', '-5', '1234567890', '62500.505', '6e4'].map(leer).every(Number.isNaN), 'precio: lo que no se entiende (letras, cero, tres decimales, más de 9 cifras) no vale');
   eq(['62', '62,', '62,5', '62,50', '62,500'].map(leer), [62, 62, 62.5, 62.5, 62500], 'precio: escribiendo «62,500» cifra por cifra acaba en 62,500');
   eq([P.precioCampo(62_500), P.precioCampo(62_506.465), P.precioCampo(62_500.5), P.precioCampo(1_234_567), P.precioCampo(62_499.999_999_9)], ['62,500', '62,506.47', '62,500.50', '1,234,567', '62,500'], 'precio: en su campo con comas de miles y sin «.00»');
-  eq([P.montoCampo(48.325), P.montoCampo(1234.5), P.montoCampo(0.000625), P.montoCampo(25)], ['48.33', '1234.50', '0.00', '25.00'], 'precio: los dólares calculados en su campo, a dos decimales y sin comas');
+  eq([P.montoCampo(48.325), P.montoCampo(1234.5), P.montoCampo(0.000625), P.montoCampo(25)], ['48.33', '1234.50', '0.000625', '25.00'], 'precio: la fracción de centavo se puede volver a leer');
+  ok(['1,,000', '10 1', '1$0', '1,23,450', '1,0.20'].map(leer).every(Number.isNaN), 'precio: un separador mal colocado no une cifras');
+  eq(['12.50', '$ 12,50', '0.00000521', '.75'].map(P.leerMonto), [12.5, 12.5, 0.00000521, .75], '373 · dólares sin redondear pegados');
+  ok(['-12.50', '−12.50', '1e5', '1.234', '0', '1$2', '1,0.5', '0.000000001'].map(P.leerMonto).every(Number.isNaN), '373 · el signo y el exceso de decimales no se suprimen');
+  ok(['-1', '1.5', '1,5', '0', '12345678901234', '00-2'].every(v => Number.isNaN(P.leerSats(v))), '373 · sats siempre positivos y enteros');
+  eq([P.leerSats('12,345'), P.leerSats('0', true)], [12345,0], '373 · grupos completos y comisión opcional');
+  const lista = [{id:1,fecha:'2026-10-01',tipo:'compra',sats:100}, {id:2,fecha:'2026-10-02',tipo:'venta',sats:80}];
+  eq(P.primerFaltante(lista, null, {tipo:'venta',fecha:'2026-10-01',sats:21}), {fecha:'2026-10-02',faltan:1}, '373 · una venta antigua no puede dejar en rojo el día siguiente');
+  eq(P.primerFaltante(lista, 2, {tipo:'venta',fecha:'2026-10-01',sats:100}), null, '373 · editar descuenta una sola vez');
   eq(P.leerPrecio(P.precioCampo(62_506.465)), 62_506.47, 'precio: lo que se pinta en el campo se vuelve a leer igual');
   // El aviso de cifra rara y el costo promedio usan los dólares que salen del precio escrito.
   const habP = [20, 24, 25, 26, 30].map((m, i) => ({ id: i + 1, tipo: 'compra', monto: m, sats: m * 1000, fecha: `2026-10-0${i + 1}` }));

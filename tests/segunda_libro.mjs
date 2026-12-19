@@ -23,7 +23,14 @@ try{
   await p.click('#ru-cumbres');
   await p.click('[data-editar="familia"]');
   await p.fill('#cm-nombre','Vistas del lago');
+  for (const valor of ['-1','1.5','0']) {
+    await p.fill('#cm-sats',valor);
+    assert.equal(await p.inputValue('#cm-sats'),valor);
+    assert.match(await p.innerText('#cm-cuenta'),/entero positivo/);
+    assert.equal(await p.getAttribute('#cm-sats','aria-invalid'),'true');
+  }
   await p.fill('#cm-sats','1000000');
+  assert.equal(await p.getAttribute('#cm-sats','aria-invalid'),null);
   await p.click('#cm-guardar');
   const casa=p.locator('#cm-pareja [data-cumbre="familia"]');
   await casa.locator('.cm-botones button').first().click();
