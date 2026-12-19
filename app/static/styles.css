@@ -3411,6 +3411,13 @@ html[data-acento="oro"] :is(.carta-ico, .m-mensaje, #cap-sellar) { --lc-0: #f7d3
 .capsulas { background-color: var(--s1); }
 .capsulas[hidden] { display: none; }
 .capsulas .sec-cab { align-items: center; }
+#cap-nueva { column-gap: .22em; }
+@media (max-width: 36rem) {
+  /* Con cartas en la lista, su título ya da contexto a la acción. Con
+     letra grande se puede seguir partiendo en dos filas sin recortes. */
+  .capsulas:has(.cap-item) .sec-cab { column-gap: 8px; }
+  .capsulas:has(.cap-item) #cap-nueva span { display: none; }
+}
 .cap-pista { margin: 0 0 4px; color: var(--txt2); font-size: 1rem; line-height: 1.5; }
 .cap-lista { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .cap-lista:empty { display: none; }

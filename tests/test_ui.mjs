@@ -4241,6 +4241,12 @@ try {
       ok(d.titular && d.sub && d.boton && !d.grabado && !d.cols && d.exp === 'false', '17·4 teléfono: el Diario sale en portada (titular y una línea), plegado');
       ok(/^Leer el Diario de hoy · (hace un año, )?clasificados y pronóstico$/.test(d.txt) && d.ctl === 'dia-grabado dia-cols' && d.alto >= 47.5, `17·4 el botón dice qué abre y mide ${d.alto} px («${d.txt}»)`);
       const plegado = d.altoDiario, paginaAntes = d.pagina;
+      const cartas = await a.p.evaluate(() => {
+        const b = document.getElementById('cap-nueva'), r = b.getBoundingClientRect();
+        const t = document.getElementById('t-capsulas').getBoundingClientRect();
+        return r.left >= t.right && t.top < r.bottom && t.bottom > r.top && r.height >= 48 && b.getAttribute('aria-label') === 'Escribir una carta';
+      });
+      ok(cartas, '17·4 con cartas, el título y la acción caben en una línea y conservan área táctil y nombre');
       await a.p.focus('#dia-abrir'); await a.p.keyboard.press('Enter'); await a.p.waitForTimeout(250);
       d = await estadoDiario(a.p);
       ok(d.grabado && d.cols && d.exp === 'true' && d.txt === 'Plegar el Diario' && d.foco === 'dia-abrir' && d.altoDiario > plegado + 200, `17·4 con Intro se abre entero y el foco se queda en el botón (${plegado} → ${d.altoDiario} px)`);
