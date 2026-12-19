@@ -15,6 +15,21 @@ import { sitiosPueblo, lugaresPueblo, sitioTablon, altoAtrio, animalesPlaza, pue
 import { OSOS, osos, sitioOsos, piesOsos, dentroDe, interiorPorFilas, osoTu, planosCarpa, CAJA_TU, K_OSO, PUNTAS_ESTIRA, PUNTAS_SOMBRERO, zetas, CAJA_ZETAS, plantado, etapaOsoNieve } from './arte-osos.js';
 import { escalaValle, formaValle, sitiosValle, sitiosLadera, sitiosDeRoca, roquedo, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, alBordeDelPueblo, quebrada, pasoDelAgua, tule, vidaLago, orillaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
 const f1 = (n) => n.toFixed(1);
+// Escalones de cuarzo entre las facetas. El mismo trazo corto en
+// los dos motores, por debajo de la nieve y del camino. La semilla es
+// propia para que el bosque y el cauce conserven todas sus posiciones.
+function vetasCortas(alto, pt) {
+  const rnd=azar(377), paso=alto>510 ? 2 : 1;
+  let trazo='';
+  for (let i=0;i<Math.min(108,alto*.16);i++) {
+    const lado=i%2 ? 1 : -1;
+    const [x,y]=pt(lado,.18+.75*rnd(),.19+.52*Math.sqrt(rnd()));
+    const a=paso*lado, b=a*(1+Math.floor(rnd()*3));
+    trazo+=`M${Math.round(x)} ${Math.round(y)}h${b}v${paso}h${a*2}v${paso}h${-a*3}v${-paso}h${a-b}Z`;
+  }
+  return trazo;
+}
+
 /** (Campamento 39) Un círculo como subtrazo, redondeado como el `<circle>` de antes (centro y radio a una décima): para juntar muchos en un trazo. */
 const circuloD = (cx, cy, r) => { const x = Number(f1(cx)), y = Number(f1(cy)), q = Number(f1(r)); return `M${f1(x - q)} ${f1(y)}a${f1(q)} ${f1(q)} 0 1 0 ${f1(2 * q)} 0a${f1(q)} ${f1(q)} 0 1 0 ${f1(-2 * q)} 0Z`; };
 const elipseD = (cx, cy, rx, ry) => { const x = Number(f1(cx)), y = Number(f1(cy)), a = Number(f1(rx)), b = Number(f1(ry)); return `M${f1(x - a)} ${f1(y)}a${f1(a)} ${f1(b)} 0 1 0 ${f1(2 * a)} 0a${f1(a)} ${f1(b)} 0 1 0 ${f1(-2 * a)} 0Z`; };
@@ -344,7 +359,8 @@ function relieve({ sx, sy, alto, izq, der, quiebre, W, H }) {
       }
     }
   }
-  s += `<path class="roca-honda" d="${sombra}"/><path class="roca-sol" d="${luz}"/><path class="nevero" d="${hielo}"/>`;
+  const vetas = vetasCortas(alto, pt);
+  s += `<path class="roca-honda" d="${sombra}"/><path class="roca-sol" d="${luz}${vetas}"/><path class="nevero" d="${hielo}"/>`;
   // Abetos escalonados en un solo trazo.
   const rnd = azar(11), k = Math.max(0.8, Math.min(1.9, Math.min(W, H) / 520));
   let bosque = '';
@@ -355,7 +371,7 @@ function relieve({ sx, sy, alto, izq, der, quiebre, W, H }) {
     bosque += d([[0, -1.3], [0.28, -0.55], [0.16, -0.6], [0.42, 0], [-0.42, 0], [-0.16, -0.6], [-0.28, -0.55]]
       .map(([dx, dy]) => [x + dx * a, y + dy * a])) + 'Z';
   }
-  return `${s}<path class="rel-bosque" d="${bosque}"/></g>`;
+  return { svg: `${s}<path class="rel-bosque" d="${bosque}"/></g>`, vetas };
 }
 
 /**
@@ -1438,7 +1454,8 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
     const mx = (r1[0] + q[0]) / 2, my = (r1[1] + q[1]) / 2;
     return `<path class="faceta f${i}" d="M${f1(r1[0])} ${f1(r1[1])}L${f1(r2[0])} ${f1(r2[1])}L${f1(mx + (r2[0] - mx) * 0.3)} ${f1(my + (r2[1] - my) * 0.6)}Z"/>`;
   }).join('')}</g>`;
-  s += relieve({ sx: c.sx, sy: c.sy, alto, izq, der, quiebre, W, H });
+  const roca = relieve({ sx: c.sx, sy: c.sy, alto, izq, der, quiebre, W, H });
+  s += roca.svg;
   s += `<g clip-path="url(#m-silueta)">${sombraViajera(W, H, c.sy, alto)}`;
   const vaho = Math.min(1.55, W / 860);
   s += `<path class="collado-vapor" fill="url(#m-brisa)" d="${cumulo(c.sx * .68, c.sy + alto * .54, vaho)}${cumulo(c.sx * .68 - 66 * vaho, c.sy + alto * .54, vaho * .64)}${cumulo(c.sx + W * .17, c.sy + alto * .39, vaho * .85)}"/></g>`;
@@ -1760,7 +1777,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   }
   // El motor necesita la capa .par-medio conectada. Si se inicializa antes
   // del último yield puede intentar encenderse en la generación anterior.
-  montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, quebrada: ladera.quebrada });
+  montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, vetas: roca.vetas, quebrada: ladera.quebrada });
   instalarMoneda(host);
   estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, primera, dibujarGuia, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, asiento: asientoEco, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
   estado.papel = sitioPapelV && host.querySelector('.papel-picado') ? sitioPapelV : null;
@@ -1832,13 +1849,14 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
     // Los asientos finales de la familia se suman al dibujarlo.
     const boton = tocable && !pelicula && !ambiente ? host.parentElement?.querySelector('#m-parada') : null;
     boton?.removeAttribute('data-subiendo');
+    if (boton && parada) estado.metaPoste = parada.datos.m;
     let colocarPoste;
     const medirFrente = (placa, yo) => {
       if ((tocable || ambiente) && !pelicula) colocarPueblo = medirPueblo(host, animales);
       if (boton && parada) {
         const l = enAltura(altitud(parada.datos.m, esc));
         colocarPoste = parada.medir(boton, parada.datos, {
-          host, W, H, by, camino, L, l, k: ec, p: camino.getPointAtLength(l), yo, placa, tren: estado.franjaTren,
+          host, W, H, by, camino, L, l, k: ec, p: camino.getPointAtLength(l), yo, placa, tren: estado.franjaTren, papel: estado.papel,
         });
       }
     };
@@ -1848,8 +1866,11 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
     // colisiones. La película sí necesita el fotograma inicial completo.
     if (inicio !== sats) colocar(inicio, false, { rotulos: !tocable });
     podar(host); // (30, idea 19) lo que se puso después (los campamentos, la ladera y los osos) también va podado
-    if (colocarPoste) colocarPoste(estado.osos?.cajas ?? []);
-    else if (boton) {
+    // En TV no se muestra el poste. Allí se conserva la cifra de la
+    // muesca, igual que cuando solo hay sitio para el nombre del lugar.
+    const conCifra = colocarPoste?.(estado.osos?.cajas ?? []);
+    host.toggleAttribute('data-poste-cifra', Boolean(conCifra));
+    if (!colocarPoste && boton) {
       boton.hidden=true;
       boton.replaceChildren();
       boton.value='';
@@ -2961,8 +2982,9 @@ function etiquetar(yo, sats = estado.sats) {
   const rotulo = estado.rotulo ?? (estado.libro ? 'Vamos aquí' : 'Tú');
   const wYo = rotulo !== 'Tú' ? rotulo.length * 7.4 * kyo + 16 * kr : 36 * kyo, hYo = 24 * kr;
   // (Campamento 31) Los rincones se miden desde la caja del osito, no desde el punto: arriba, a media altura y abajo, a cada lado; y
-  // encima y debajo. La placa se aparta 4 px del osito; el texto, 6 px dentro de la placa.
-  const izq = yo.x + tb.x - 4, der = yo.x + tb.x + tb.w + 4, arriba = yo.y + tb.y, medio = yo.y + tb.y + tb.h / 2 - hYo / 2;
+  // encima y debajo. La placa deja aire junto al osito y 6 px entre el texto y sus bordes.
+  const margen = W >= 700 ? 8 : 5;
+  const izq = yo.x + tb.x - margen, der = yo.x + tb.x + tb.w + margen, arriba = yo.y + tb.y, medio = yo.y + tb.y + tb.h / 2 - hYo / 2;
   const yoOpc = [[izq, arriba - 6, 'end'], [der, arriba - 6, 'start'], [izq, yo.y + 6, 'end'], [der, yo.y + 6, 'start'], [izq - 8, medio, 'end'], [der + 8, medio, 'start'], [yo.x, arriba - 6 - hYo, 'middle'], [yo.x, yo.y + 10, 'middle']]
     .map(([bx, y, a]) => ({ x: a === 'end' ? bx - wYo : a === 'middle' ? bx - wYo / 2 : bx, y, w: wYo, h: hYo, anclaje: a, tx: a === 'end' ? bx - 6 * kr : a === 'middle' ? bx : bx + 6 * kr }));
   // «Vamos aquí» es más largo que «Tú»: además se aparta del propio sendero (unas muestras del trazo a cada lado del punto).
@@ -3009,7 +3031,8 @@ function etiquetar(yo, sats = estado.sats) {
   let s = `<text class="yo-txt" x="${f1(yb.tx)}" y="${f1(yb.y + 17 * kr)}" text-anchor="${yb.anclaje}">${rotulo}</text>`;
   for (const { m, p, cima, lado } of orden) {
     const txt = rotuloHito(m);
-    const w = (txt.length * 8.2 + 6) * kr, h = 20 * kr;
+    const unidad = cima && m < 1e8 ? '<tspan> sats</tspan>' : '';
+    const w = (txt.length * 8.2 + 6 + (unidad ? 32 : 0)) * kr, h = 20 * kr;
     // Un letrero junto al campamento: por fuera (del lado de la tienda), encima, del otro lado del camino o debajo.
     // El rótulo es texto con un halo suave sobre la roca, junto al hito: por fuera del camino, al otro lado, encima o debajo.
     // El de un campamento se apoya en su repisa (que sigue hasta ahí: ver `terrazas`); el de la cumbre, pegado a la antecima.
@@ -3036,7 +3059,7 @@ function etiquetar(yo, sats = estado.sats) {
       const [arriba, canto] = losa(q, REPISA - 9, fin);
       repisa += arriba; repisaM += canto;
     }
-    s += `<text class="campo-txt${cima ? ' campo-cumbre' : ''}" x="${f1(b.tx)}" y="${f1(b.y + 15 * kr)}" text-anchor="${b.anclaje}">${txt}</text>`;
+    s += `<text class="campo-txt${cima ? ' campo-cumbre' : ''}" x="${f1(b.tx)}" y="${f1(b.y + 15 * kr)}" text-anchor="${b.anclaje}">${txt}${unidad}</text>`;
   }
   // El rótulo del eco, pequeño y sin placa, donde quepa (si no cabe, el eco queda sin letrero: la descripción de la montaña lo dice).
   if (estado.eco) {
@@ -3099,7 +3122,7 @@ function etiquetar(yo, sats = estado.sats) {
     const chocaEt = (b) => b.x < 4 || b.x + b.w > W - 4 || b.y < Math.max(4, techoEt) || sinFinas.some((o) => o.m !== eSig.m && b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
     const b = opciones.find((o) => !chocaEt(o));
     if (b) {
-      s += `<text class="campo-txt etapa-txt" x="${f1(b.tx)}" y="${f1(b.y + 15 * kr)}" text-anchor="${b.anclaje}">${txt}</text>`;
+      s += `<text class="campo-txt etapa-txt${estado.metaPoste === eSig.m ? ' en-poste' : ''}" x="${f1(b.tx)}" y="${f1(b.y + 15 * kr)}" text-anchor="${b.anclaje}">${txt}</text>`;
       for (const o of cajas) if (o.fina && o.m !== eSig.m && b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y) host.querySelector(`#m-etapas .etapa[data-m="${o.m}"]`)?.setAttribute('visibility', 'hidden');
       break;
     }

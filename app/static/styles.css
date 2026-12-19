@@ -324,12 +324,14 @@ html[data-efectos="todos"] .eco-fantasma { animation: eco-respira calc(var(--t-a
 .nieve-luz { fill: #fff; opacity: 0.22; }
 /* Las etiquetas van sobre una placa (legibles sobre cualquier cielo o ladera); «Tú» en naranja, lo tuyo. */
 /* Rótulos: texto limpio con un halo suave del color de la roca, sin cajas. */
-.eti-yo { fill: var(--naranja); }
+.eti-yo { fill: #ffb15b; stroke: #713615; stroke-width: 1.25; }
 .pag-login .eti-yo { display: none; }
 .campo.alcanzado .banderin { fill: var(--naranja); opacity: 1; animation: ondea calc(var(--t-ambiente) * 0.325) var(--t-suave) infinite; }
 @keyframes ondea { 50% { transform: skewY(-6deg) scaleX(0.9); } }
 .campo-txt, .yo-txt { fill: #f7e8cf; font: 600 14px var(--serif); }
-.campo-txt { paint-order: stroke; stroke: color-mix(in oklab, var(--monte-sombra) 80%, transparent); stroke-width: 4px; stroke-linejoin: round; }
+.campo-txt { paint-order: stroke; stroke: #13293b; stroke-width: 3.5px; stroke-linejoin: round; fill: #fff6de; }
+.campo-txt tspan { font: 670 .77em var(--sans); }
+html:not([data-tv]) #montana[data-poste-cifra] .etapa-txt.en-poste { display:none; }
 @media (min-width: 1100px) { .campo-txt { font-size: 16px; } }
 /* Marcas de etapa (250k, 500k…) atravesadas en el sendero: apagadas, encendidas al llegar y la siguiente en naranja. */
 .etapa-sombra { stroke: color-mix(in oklab, var(--monte-sombra) 70%, #0a0805); stroke-opacity: 0.4; stroke-width: 3.8; stroke-linecap: round; }
@@ -337,8 +339,9 @@ html[data-efectos="todos"] .eco-fantasma { animation: eco-respira calc(var(--t-a
 .etapa.alcanzada .etapa-tick { stroke: #ffe0a3; opacity: 1; }
 .etapa.sig .etapa-sombra { stroke-width: 4.6; }
 .etapa.sig .etapa-tick { stroke: var(--naranja); stroke-width: 2.6; opacity: 1; }
-.campo-txt.campo-cumbre { stroke: color-mix(in oklab, var(--c2) 55%, transparent); stroke-width: 3.5px; fill: var(--cielo-txt); }
-.yo-txt { fill: var(--naranja-osc); font-weight: 700; }
+.campo-txt.campo-cumbre { stroke: #142e40; stroke-width: 3.5px; }
+html[data-tinta="oscura"] .campo-txt.campo-cumbre { stroke: #e3f4e9; fill: #102e36; }
+.yo-txt { fill: #381b0e; font-weight: 700; }
 .yo-punto { fill: var(--naranja); stroke: var(--nieve); stroke-width: 1.6; } /* (31) la pisada naranja bajo el osito: el dato */
 .yo-halo { fill: var(--naranja); opacity: 0.32; }
 @keyframes respira { 50% { transform: scale(1.6); opacity: 0.1; } }
@@ -2235,10 +2238,18 @@ html:not([data-efectos="ninguno"]) .pino-nuevo { transform-box: fill-box; transf
 #m-parada[data-corto] svg { width:45px; height:30px; }
 #m-parada b {
   width:100%; margin-bottom:4px; font:780 13px/20px var(--sans); letter-spacing:-.025em; white-space:nowrap;
-  border-block:1.5px solid #ffc271; background:linear-gradient(#683e2e,#482b2d); padding:0 4px 0 11px;
+  border-block:1.5px solid #ffc271; padding:0 6px 0 12px;
+  --clavo-izq:9px; --clavo-der:4px;
+  background:radial-gradient(circle at var(--clavo-izq) 50%,#ffca72 1px,transparent 1.5px),
+    radial-gradient(circle at calc(100% - var(--clavo-der)) 50%,#ffca72 1px,transparent 1.5px),
+    linear-gradient(#754735,#502d29 45%,#41232a 46%,#57332d);
   clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);
 }
-#m-parada[data-derecha] b { clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%); padding:0 11px 0 4px; }
+#m-parada b small { color:#ffdfa2; font-size: .86em; font-weight: 650; letter-spacing:0; }
+#m-parada[data-derecha] b {
+  --clavo-izq:4px; --clavo-der:9px;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%); padding:0 12px 0 6px;
+}
 #m-parada::before, #m-parada::after { content:""; position:absolute; bottom:0; height:9px; width:5px; background:#61372d; border-radius:1px; z-index:-1; }
 #m-parada::before { left:24%; }
 #m-parada::after { right:24%; }

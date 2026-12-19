@@ -75,3 +75,11 @@ La vía, las ruedas y el arco comparten las mismas coordenadas en SVG y WebGL. L
 - `node tests/diecisiete_tren.mjs` recorre el ciclo, mide el recorte y el contacto de las ruedas y cambia el encuadre durante el cruce y la espera.
 - `PIXI=1 node tests/diecisiete_tren.mjs` comprueba el ancho de la textura, el último penacho y el regreso al SVG al perder el contexto WebGL2. En Linux se probó con SwiftShader.
 - `node tests/travesia_estacion.mjs` comprueba el relevo entre la sierra y la plaza. Con `PIXI=1` cubre la misma parada con el tren del lienzo.
+
+## 377 · Letreros en la montaña
+
+Con el libro de muestra, al coincidir la próxima parada con una marca de 4M, aparecía la misma cifra dos veces alrededor del escalador. Ahora el cartel de madera lleva la cifra con su unidad. La marca conserva su muesca. En TV, donde se guarda el cartel, la muesca recupera su cifra.
+
+«Tú» tiene margen propio y una placa de contraste fijo. El cartel reserva espacio para el oso, el puente y las banderolas del calendario. Si falta sitio se conserva la cifra completa sin unidad o se usa el nombre del lugar. El nombre accesible y la ayuda dan siempre la cantidad exacta. La cima en sats lleva su unidad y los rótulos en BTC conservan la suya. Las pequeñas vetas de la roca comparten un único trazo en SVG y WebGL.
+
+`node tests/diecisiete_cumbre.mjs` mide separación, contraste del texto con su halo o placa, ancho del cartel, superficie de toque y coincidencia de las etiquetas en nueve encuadres. También abre el modo TV. `node tests/refugios_de_altura.mjs` revisa las demás cotas, las banderas y el acceso al interior de cada refugio.

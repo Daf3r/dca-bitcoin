@@ -113,7 +113,8 @@ try {
           assert.ok(nombre.includes(nombreRefugio(tipo))&&nombre.includes(nombreHito(m)));
           const campo=p.locator(`.campo[data-m="${m}"]`);
           assert.equal(await campo.getAttribute('data-refugio'),tipo);
-          if(width!==320) assert.ok(etiquetas.includes(rotulo),`${width} · ${m} · ${etiquetas}`);
+          const texto=m<1e8 && await campo.evaluate(el=>el.classList.contains('es-cima')) ? rotulo+' sats' : rotulo;
+          if(width!==320) assert.ok(etiquetas.includes(texto),`${width} · ${m} · ${etiquetas}`);
           // Las dos cajas se miden en el mismo fotograma. Al volver de la
           // ficha todavía puede estar desplazándose la página hacia el foco.
           const acierto=await bandera.evaluate((b,probar)=>{
