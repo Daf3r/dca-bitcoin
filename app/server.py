@@ -1528,6 +1528,12 @@ def pantalla_ambiente() -> Response:
     return _servir_versionado("ambiente.html", "text/html", _REF_HTML, "no-store")
 
 
+@app.get("/ambiente/tv")
+def paisaje_tv() -> Response:
+    """Único documento enmarcable desde el mismo origen. No importa el libro ni pide sus datos."""
+    return pantalla_ambiente()
+
+
 @app.get("/guia")
 def pantalla_guia() -> Any:
     """La guía de estilo viva (idea 90): una página para quien mantiene la app. No está enlazada; solo el admin la abre."""
@@ -4087,13 +4093,17 @@ def _etag_condicional(resp: Response) -> None:
 def cabeceras(resp: Response) -> Response:
     if request.method == "GET" and request.path in _CON_ETAG and resp.status_code == 200 and not resp.direct_passthrough:
         _etag_condicional(resp)
-    # La galería rasteriza un SVG local en memoria. Solo su documento admite
-    # imágenes blob, sin cambiar los orígenes de scripts, conexiones o marcos.
-    resp.headers["Content-Security-Policy"] = (
-        CSP.replace("img-src 'self'", "img-src 'self' blob:") if request.endpoint == "inicio" else CSP
-    )
+    # La TV mantiene el documento que posee la pantalla completa. Solo la
+    # variante sin datos del paisaje se deja incluir desde el propio origen.
+    paisaje = request.endpoint == "paisaje_tv" and resp.status_code == 200
+    politica = CSP
+    if request.endpoint == "inicio":
+        politica = CSP.replace("img-src 'self'", "img-src 'self' blob:") + "; frame-src 'self'"
+    elif paisaje:
+        politica = CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self'")
+    resp.headers["Content-Security-Policy"] = politica
     resp.headers["X-Content-Type-Options"] = "nosniff"
-    resp.headers["X-Frame-Options"] = "DENY"
+    resp.headers["X-Frame-Options"] = "SAMEORIGIN" if paisaje else "DENY"
     resp.headers["Referrer-Policy"] = "no-referrer"
     resp.headers["Cross-Origin-Opener-Policy"] = "same-origin"
     resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"

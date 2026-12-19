@@ -94,11 +94,11 @@ button, input { font: inherit; color: inherit; }
 .montana { position: absolute; inset: 0; isolation: isolate; }
 /* Antes del primer dibujo, la luz y la cordillera ya siguen la hora local.
    Al insertar el SVG se retiran ambos planos sin temporizadores ni descargas. */
-#montana:empty {
+#montana:empty, .tv-apertura {
   background: radial-gradient(ellipse 33% 32% at 82% 53%, var(--halo), transparent),
     linear-gradient(var(--c0), var(--c1) 32%, var(--c2) 50%, var(--c3) 65%, var(--c4));
 }
-#montana:empty::before, #montana:empty::after {
+#montana:empty::before, #montana:empty::after, .tv-apertura::before, .tv-apertura::after {
   content: ""; position: absolute; inset: 56% 0 0; pointer-events: none; opacity: .68;
   background: linear-gradient(var(--lejos), var(--c3) 76%);
   clip-path: polygon(0 28%, 8% 20%, 14% 23%, 21% 14%, 28% 26%, 34% 30%, 47% 11%, 51% 13%,
@@ -106,7 +106,8 @@ button, input { font: inherit; color: inherit; }
 }
 /* Esta misma capa lleva el grano al llegar el paisaje. Se mantiene
    a tamaño completo y se dibuja la sierra solo en el 30 % inferior. */
-#montana:empty::after {
+.tv-apertura { position:absolute; inset:0; z-index:0; pointer-events:none; }
+#montana:empty::after, .tv-apertura::after {
   top: 0; opacity: .84; background: linear-gradient(var(--medio) 70%, var(--pino0));
   clip-path: polygon(0 73.6%, 8% 76.6%, 20% 81.7%, 28% 79%, 44% 84.1%, 50% 83.5%, 59% 85.3%,
     70% 80.2%, 75% 80.8%, 89% 74.8%, 100% 72.4%, 100% 100%, 0 100%);
@@ -10704,6 +10705,13 @@ html[data-discreto] body > :not(#d-privado), html[data-discreto] body > :not(#d-
 }
 #d-privado { width: min(27rem,calc(100vw - 24px)); max-height: 94dvh; padding: 0; background: #0e2633; color: #fff6e5; }
 #d-privado::backdrop { background: radial-gradient(ellipse at 50% 26%,#21465a,#081824 77%); backdrop-filter: none; }
+#d-privado.pr-en-visita {
+  inset: 0; width:100%; height:100%; max-width:none; max-height:none;
+  margin:0; border:0; border-radius:0; overflow:hidden; animation:none;
+}
+#pr-carga { display:grid; place-content:center; gap:1rem; height:100%; text-align:center; padding:1rem; }
+#pr-cancelar { padding-inline:1em; }
+#pr-paisaje { display:block; width:100%; height:100%; border:none; }
 #pr-arte { position: relative; }
 .pr-noche { display: block; width: 100%; }
 #pr-arte .oso-portada { position: absolute; width: 34%; bottom: 0; left: 33%; }
@@ -11126,7 +11134,65 @@ html[data-sala-pausa] .tvm-tiempo { background: var(--s3); }
   .tvm-paginas { gap: 8px; }
   #tv-mando #tvm-cuenta { padding-right: .6em; margin: 0; }
   #tv-mando #tvm-pausa { min-width: 6.7em; gap: .35em; }
-  .tvm-acciones:has(#tvm-explorar:not([hidden])) { display: grid; grid-template-columns: repeat(2,1fr); gap: 6px 10px; }
+  html[data-sala="album"]:not([data-sala-pieza]) .tvm-acciones { display:grid; grid-template-columns:repeat(2,1fr); gap:6px 10px; }
+}
+
+/* 375 · Las postales y los dibujos comparten columna y mando. Reservar
+   la anchura de la cuenta evita otro salto al pasar de 9 a 10. */
+html[data-sala="album"]:not([data-sala-pieza]) #tvm-cuenta {
+  min-width:5ch; box-sizing:content-box; text-align:center; white-space:nowrap;
+}
+#tv-mando #tvm-ritmo { font-variant-numeric:tabular-nums; gap:.38em; white-space:nowrap; }
+#tvm-ritmo svg { color:var(--tvm-oro); }
+@media (orientation:landscape) and (min-width:920px) and (min-height:541px) {
+  html[data-tv][data-sala="album"]:not([data-sala-pieza]) #tv-marco:not([hidden]) {
+    --tvm-x:4vw; --tvm-y:4svh; gap:4.2vw; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+  }
+  html[data-tv][data-sala="album"]:not([data-sala-pieza]) #tvm-lienzo:not(.dh-postal) {
+    width:min(100%,68svh); justify-self:center;
+  }
+  html[data-tv][data-sala="album"]:not([data-sala-pieza]) .tvm-txt {
+    display:flex; flex-direction:column; justify-content:flex-end; max-width:43rem;
+    min-height:min(66svh,35vw); margin-bottom:16svh;
+  }
+  html[data-tv][data-sala="album"] .tvm-desc { font-size:clamp(1rem,1.86vw,2rem); text-wrap:pretty; }
+  html[data-tv][data-sala="album"] .tvm-t { font-size:clamp(1.5rem,3.03vw,3.8rem); }
+}
+@media (max-width:450px), (max-width:850px) and (orientation:landscape) {
+  html[data-sala="album"]:not([data-sala-pieza]) #tv-mando #tvm-cuenta {
+    position:absolute; bottom:var(--tv-base); left:59%; transform:translateX(-50%);
+    line-height:var(--toque); border:0; padding:0; margin:0;
+  }
+  #tv-mando #tvm-ritmo { padding-inline:.5em; }
+  #tv-mando #tvm-ritmo svg { display:none; }
+}
+@media (max-width:390px), (max-width:690px) and (orientation:landscape) {
+  #tv-mando #tvm-ritmo { padding-inline:.32em; }
+  #tv-mando #tvm-pausa { width:7.45em; padding-inline:.42em; }
+}
+@media (orientation:portrait), (max-width:609px) and (min-height:541px) {
+  html[data-tv][data-sala="album"]:not([data-sala-pieza]) #tv-marco:not([hidden]) {
+    grid-template-rows:minmax(0,1fr) auto;
+  }
+  html[data-tv][data-sala="album"]:not([data-sala-pieza]) .tvm-txt { margin-bottom:clamp(4px,10svh - 50px,7svh); }
+  html[data-tv][data-sala="album"]:not([data-sala-pieza]) #tvm-lienzo {
+    min-height:0; max-height:100%; display:flex; align-items:center; justify-content:center;
+  }
+  html[data-tv][data-sala="album"]:not([data-sala-pieza]) #tvm-lienzo > svg {
+    max-height:min(100%,44svh); max-width:100%;
+  }
+  html[data-sala="album"]:not([data-sala-pieza]) .tvm-acciones {
+    display:grid; grid-template-columns:repeat(2,1fr); gap:6px 10px; width:min(100%,21rem);
+  }
+}
+@media (orientation:landscape) and (max-height:540px), (min-width:610px) and (max-width:919px) and (orientation:landscape) {
+  html[data-tv][data-sala="album"]:not([data-sala-pieza]) .tvm-txt {
+    display:flex; flex-direction:column; justify-content:flex-end; min-height:min(76svh,21rem);
+  }
+  html[data-sala="album"]:not([data-sala-pieza]) .tvm-acciones {
+    display:flex; flex-wrap:nowrap; gap:.3em; max-width:100%;
+  }
+  html[data-sala="album"]:not([data-sala-pieza]) #tv-mando .tvm-acciones button { padding-inline:.42em; }
 }
 
 /* 91 · Marcapáginas y recuerdos del año. El anuario impreso omite Familia. */

@@ -12618,8 +12618,11 @@ try {
       await p.keyboard.press('ArrowLeft');
       ok(await p.isVisible('#am-prado') && !await p.locator('html[data-reposo]').count(), '87 · el mando despierta la escena');
       await p.keyboard.press('Escape');
-      await p.waitForURL('**/');
-      ok(await p.isVisible('#s-sats'), '87 · una tecla devuelve al libro');
+      await p.waitForURL('**/#discreto');
+      await p.waitForSelector('#pr-abrir');
+      ok(await p.isHidden('#s-sats'), '87 · Escape devuelve a la cubierta');
+      await p.click('#pr-abrir');
+      await p.waitForSelector('#s-sats');
       await p.goto(`${srv.url}/#tv`);
       // El salto a #tv puede volver antes de que hashchange active el mando.
       // Primero debe estar lista la tele. La tecla muestra los controles 4 s.
@@ -12631,8 +12634,9 @@ try {
       await p.waitForURL('**/ambiente');
       eq(await privado(), { datos: false, api: [], cuenta: false }, '89 · acceso desde el modo TV');
       await p.click('#am-salir');
-      await p.waitForURL('**/');
-      await p.waitForSelector('#s-sats');
+      await p.waitForURL('**/#discreto');
+      await p.waitForSelector('#d-privado[open]');
+      ok(await p.isHidden('#s-sats') && await p.title()==='Libro DCA', '89 · también desde TV mantiene la discreción');
       eq(consola, [], '87 · sin errores al entrar, cambiar de luz, dormir, despertar y salir');
       await ctx.close();
     } finally { srv.parar(); }

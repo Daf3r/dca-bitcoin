@@ -340,16 +340,17 @@
         <div class="tvm-paginas">
           <span id="tvm-cuenta" aria-live="polite" aria-atomic="true"></span>
           <button type="button" id="tvm-prev" aria-label="Página anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-          <button type="button" id="tvm-pausa">Pausa</button>
+          <button type="button" id="tvm-pausa" aria-keyshortcuts="P">Pausa</button>
           <button type="button" id="tvm-next" aria-label="Página siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" id="tvm-ritmo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="tvm-segundos">18 s</span></button>
         </div>
         <div class="tvm-acciones">
-          <button type="button" id="tvm-explorar" hidden>Explorar</button>
           <button type="button" id="tvm-paseo">Paseo</button>
           <button type="button" id="tvm-contraste" aria-pressed="false">Contraste</button>
-          <button type="button" id="tvm-volver">Volver</button>
+          <button type="button" id="tvm-volver" aria-keyshortcuts="V">Valle</button>
+          <button type="button" id="tvm-explorar" hidden>Explorar</button>
         </div>
-        <small id="tvm-ayuda"><span><kbd>←</kbd> <kbd>→</kbd> Páginas</span><span><kbd>Intro</kbd> <span id="tvm-intro">Pausa</span></span><span id="tvm-elegir" hidden><kbd>↑</kbd> <span id="tvm-arriba">Explorar</span></span><span><kbd>↓</kbd> Paseo</span><span><kbd>Esc</kbd> Valle</span></small>
+        <small id="tvm-ayuda"><span><kbd>←</kbd> <kbd>→</kbd> Páginas</span><span><kbd>P</kbd> <span id="tvm-tecla-p">Pausa</span></span><span><kbd>Intro</kbd> <span id="tvm-intro">Pausa</span></span><span id="tvm-elegir" hidden><kbd>↑</kbd> <span id="tvm-arriba">Explorar</span></span><span id="tvm-bajar"><kbd>↓</kbd> <span id="tvm-abajo">Paseo</span></span><span><kbd>V</kbd> Valle</span></small>
         <small id="tvm-ayuda-obra" hidden><span><kbd>←</kbd> <kbd>→</kbd> Recorrer</span><span><kbd>Esc</kbd> Álbum</span></small>
       </div>
     </div>
@@ -368,7 +369,7 @@
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg>
     Álbum
   </button>
-  <button type="button" class="tv-salir" id="tv-salir" aria-label="Salir de pantalla grande">Salir<span> de pantalla grande</span></button>
+  <button type="button" class="tv-salir" id="tv-salir" aria-label="Salir de TV">Salir<span> de TV</span></button>
 </section>
 
 <main class="cuerpo" id="principal" tabindex="-1" data-pestana="resumen" inert>
@@ -2062,6 +2063,10 @@
   </div>
 </dialog>
 <dialog id="d-privado" aria-labelledby="pr-titulo" aria-describedby="pr-nota">
+  <div id="pr-carga" hidden>
+    <p role="status">Abriendo el valle…</p>
+    <button type="button" class="guardar" id="pr-cancelar">Volver a la cubierta</button>
+  </div>
   <div class="pr-libro">
     <div id="pr-arte" aria-hidden="true"></div>
     <div class="pr-texto">

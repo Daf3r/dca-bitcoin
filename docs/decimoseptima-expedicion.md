@@ -44,3 +44,24 @@ python tests/test_aleatorio.py
 ```
 
 La API comprueba roles, rechazo de escrituras inválidas y restauración de copias de prueba. La restauración se realiza en un destino temporal. Esto no certifica el contenido ni la antigüedad de una copia real del servidor.
+
+## 374 · La vuelta de Visitas
+
+La TV enseña los datos del libro. Visitas abre el paisaje sin saldo, compras ni objetivos personales. Al salir del paisaje se vuelve a «Importes ocultos». Para descubrir las cifras hay que elegir «Mostrar el libro». El modo discreto cubre también el título de la pestaña, el icono y el primer fotograma al recargar.
+
+El navegador termina la pantalla completa al navegar a otro documento. Por eso, solo cuando ya está a pantalla completa, la cubierta mantiene el paisaje en un marco del propio sitio. La ruta `/ambiente/tv` sirve la misma página de paisaje para la sesión autenticada. Únicamente ese documento con respuesta 200 admite un marco de su propio origen. El libro y las demás rutas siguen rechazando que se las enmarque. La cubierta permite cancelar una descarga lenta. En una ventana normal el paisaje sigue abriéndose como una página independiente.
+
+El modo discreto protege la vista de quien mira la pantalla. Quien tenga el dispositivo desbloqueado puede elegir «Mostrar el libro». Para prestar acceso desde otro dispositivo hay que usar el pase temporal al valle.
+
+## 375 · Un mando que se queda en su sitio
+
+- Al entrar en TV se pide el dibujo de la estación y se conserva el cielo hasta que el relieve mide lo mismo que la ventana. La salida y las cifras siguen disponibles. Se omite el fundido con movimiento reducido.
+- La postal y las obras comparten dos columnas en escritorio. El pie reserva sitio para los mandos. En vertical el dibujo dispone del espacio que dejan la leyenda y los botones. En la prueba de 1280 × 720, al pasar de la primera página a la segunda, Pausa se desplazaba 188 px hacia la izquierda. Ahora conserva su posición en las once páginas y la leyenda pasa de 20,8 a 23,8 px.
+- Intro activa el botón que tiene el foco. Las flechas horizontales cambian de página. Las verticales eligen acciones. P pausa o continúa aunque esté enfocada una flecha. V vuelve al valle. Esc sigue disponible, pero el navegador puede usarlo primero para salir de pantalla completa. «Salir de TV» cambia con la pantalla real.
+- El reloj del álbum permite 10, 18, 30 o 60 segundos por página. Se conservan los 18 segundos iniciales. El botón reinicia el tiempo de la página actual sin levantar una pausa. La elección queda en ese navegador. Los marcos automáticos y el descanso nocturno conservan su horario.
+
+### Pruebas de sala
+
+`node tests/diecisiete_visitas.mjs` verifica la pantalla completa de Chromium, una descarga detenida, el regreso discreto, la recarga y el título de la pestaña. Un analizador de Web Audio conectado solo a la salida del documento detecta la señal tras activar el sonido y comprueba el cierre al silenciar. No se usa el micrófono ni se comprueba el altavoz físico.
+
+`node tests/diecisiete_album.mjs` comprueba los tiempos con un reloj controlado, el foco y las coordenadas a 1280, 1366 y 1920 px. `node tests/dieciseis_album.mjs` comprueba las áreas seguras, los giros y los marcos automáticos. En el bloque «campamento 83: mapa» de `tests/test_ui.mjs` se descarga la postal PNG de 1600 × 1000. Las pruebas se hicieron en Linux. Queda la lectura a distancia con mando físico y la comprobación en el teléfono según la [guía de aparatos](pruebas-aparatos.md).
