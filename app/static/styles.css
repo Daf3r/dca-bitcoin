@@ -11140,7 +11140,9 @@ html[data-sala-pausa] .tvm-tiempo { background: var(--s3); }
 /* 375 · Las postales y los dibujos comparten columna y mando. Reservar
    la anchura de la cuenta evita otro salto al pasar de 9 a 10. */
 html[data-sala="album"]:not([data-sala-pieza]) #tvm-cuenta {
-  min-width:5ch; box-sizing:content-box; text-align:center; white-space:nowrap;
+  /* Cuatro cifras tabulares y, aparte, la barra y los dos espacios.
+     Una fuente suplente puede necesitar más de cinco ceros para «10 / 11». */
+  flex:none; width:calc(4ch + 1.5em); box-sizing:content-box; text-align:center; white-space:nowrap;
 }
 #tv-mando #tvm-ritmo { font-variant-numeric:tabular-nums; gap:.38em; white-space:nowrap; }
 #tvm-ritmo svg { color:var(--tvm-oro); }

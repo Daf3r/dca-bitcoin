@@ -60,7 +60,10 @@ try {
   await tecla('p');
   await p.waitForSelector('html[data-sala-pausa]');
   const n=Number((await p.innerText('#tvm-cuenta')).split('/')[1]);
+  assert.ok(n>=10,'la prueba debe pasar de una a dos cifras');
   for (const width of [1280,1366,1920]) {
+    // Recorrer también las páginas con la tipografía de reserva del equipo.
+    await p.$eval('#tvm-cuenta',(e,usar)=>{e.style.fontFamily=usar?'sans-serif':'';},width===1366);
     await p.setViewportSize({width,height:Math.round(width*9/16)});
     let fijos;
     for (let i=0;i<n;i++) {
