@@ -65,3 +65,13 @@ El modo discreto protege la vista de quien mira la pantalla. Quien tenga el disp
 `node tests/diecisiete_visitas.mjs` verifica la pantalla completa de Chromium, una descarga detenida, el regreso discreto, la recarga y el título de la pestaña. Un analizador de Web Audio conectado solo a la salida del documento detecta la señal tras activar el sonido y comprueba el cierre al silenciar. No se usa el micrófono ni se comprueba el altavoz físico.
 
 `node tests/diecisiete_album.mjs` comprueba los tiempos con un reloj controlado, el foco y las coordenadas a 1280, 1366 y 1920 px. `node tests/dieciseis_album.mjs` comprueba las áreas seguras, los giros y los marcos automáticos. En el bloque «campamento 83: mapa» de `tests/test_ui.mjs` se descarga la postal PNG de 1600 × 1000. Las pruebas se hicieron en Linux. Queda la lectura a distancia con mando físico y la comprobación en el teléfono según la [guía de aparatos](pruebas-aparatos.md).
+
+## 376 · Un solo tren en la sierra
+
+Al ajustar la ventana de 1440 a 1439 px durante el cruce, la locomotora volvía al inicio del recorrido. La punta retrocedió 237 px en el caso reproducido con datos de muestra. Al reconstruir el dibujo se conserva ahora la fracción del viaje, incluida la espera. Cambia la perspectiva en los puntos donde el paisaje pasa a otra distribución.
+
+La vía, las ruedas y el arco comparten las mismas coordenadas en SVG y WebGL. La pared tapa cada vagón dentro del túnel. En el puente quedan despejadas las vías por encima de los árboles. Se conserva un árbol por compra hasta el límite de la escena. El semáforo respeta los turnos de silencio. La señal de un bloque solo adelanta al tren que ya espera.
+
+- `node tests/diecisiete_tren.mjs` recorre el ciclo, mide el recorte y el contacto de las ruedas y cambia el encuadre durante el cruce y la espera.
+- `PIXI=1 node tests/diecisiete_tren.mjs` comprueba el ancho de la textura, el último penacho y el regreso al SVG al perder el contexto WebGL2. En Linux se probó con SwiftShader.
+- `node tests/travesia_estacion.mjs` comprueba el relevo entre la sierra y la plaza. Con `PIXI=1` cubre la misma parada con el tren del lienzo.

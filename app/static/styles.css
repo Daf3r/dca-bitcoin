@@ -9512,12 +9512,15 @@ html:not([data-lluvia]) :is(.v-seta, .v-seta-pie) { display: none; }
 .via-pasajeros { fill: #fff1d4; }
 .via-vapor { opacity: .76; fill: #fff3d8; }
 .via-farol, .via-adornos { fill: #ffcc50; }
+.via-llave { fill:color-mix(in oklab, #ffcf82 var(--v-luz), #bd8462); }
+html:is([data-cielo="noche"],[data-cielo="atardecer"]) .via-farol { fill:#ffef9e; }
 html:is([data-cielo="noche"],[data-cielo="atardecer"]) .via-ventana { fill: #ffda7f; }
 html:is([data-cielo="noche"],[data-cielo="atardecer"]) .via-pasajeros { fill: #413739; }
 .via-convoy { transform: translateX(calc(var(--via-ancho) * .45 - 120px)); }
-#montana[data-tren-plaza] .via-convoy { visibility:hidden; }
-#montana[data-tren-plaza] :is(.via-convoy,.via-vapor) { animation-play-state:paused !important; }
-html:is([data-turno="ss-silencio"],[data-turno="d-velitas"]) .via-convoy { display: none; }
+#montana[data-tren-plaza] .via-convoy,
+html:is([data-turno="ss-silencio"],[data-turno="d-velitas"]) .via-convoy { visibility:hidden; }
+#montana[data-tren-plaza] :is(.via-convoy,.via-vapor),
+html:is([data-turno="ss-silencio"],[data-turno="d-velitas"]) :is(.via-convoy,.via-vapor) { animation-play-state:paused !important; }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos="todos"] .via-convoy { animation: via-tren var(--via-espera) linear var(--via-inicio) infinite; }
   html[data-efectos="todos"]:not([data-ligero]) .via-vapor { transform-origin: 148px -24px; animation: via-soplo 2.1s ease-in-out infinite alternate; }
@@ -9526,7 +9529,7 @@ html:is([data-turno="ss-silencio"],[data-turno="d-velitas"]) .via-convoy { displ
   0% { transform: translateX(-160px); }
   60%, 100% { transform: translateX(calc(var(--via-ancho) + 18px)); }
 }
-@keyframes via-soplo { to { opacity: .4; transform: scale(1.24,.88) rotate(6deg); } }
+@keyframes via-soplo { to { opacity:.52; transform:scale(1.17,1.08) rotate(4deg); } }
 html[data-escena-fuera] .via-convoy, .escena[data-desliza] .via-convoy,
 html[data-escena-fuera] .via-vapor, .escena[data-desliza] .via-vapor { animation-play-state: paused !important; }
 
