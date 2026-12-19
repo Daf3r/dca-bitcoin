@@ -42,8 +42,10 @@ try{
   const cifras=async cont=>p.locator(cont+' .hc-cierre dd').allTextContents();
   await p.waitForSelector('#hoja .hc-cierre dd');
   assert.deepEqual(await cifras('#hoja'),['80,000 sats','−80,000 sats','−1,200 sats','−1,200 sats','18,800 sats']);
-  assert.ok(await p.isEnabled('#guardar'));
+  assert.ok(await p.isDisabled('#guardar'),'la comisión dejaría un cierre negativo en la wallet');
+  assert.match(await p.innerText('#guardar'),/Revisa los sats/);
   await p.fill('#h-sats','81200');
+  assert.ok(await p.isEnabled('#guardar'),'la corrección cubre también la comisión');
   assert.equal(await p.locator('#hoja .hc-cierre').count(),0);
   await p.click('#h-borrar');
   await p.click('#d-borrar .hc-cierre summary');

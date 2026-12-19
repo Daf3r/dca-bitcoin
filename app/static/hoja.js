@@ -1166,7 +1166,7 @@ function pintarGuardar(apagado, texto, falta) {
   const invalido = validarEntradas();
   if (invalido && !H.guardando) {
     apagado = true;
-    falta = texto = 'Revisa ' + invalido;
+    falta = texto = `Revisa ${invalido} para guardar`;
   }
   const revisar = !$('h-incierto').hidden && !H.guardando && !$('h-revisado').checked;
   const estado = revisar ? $('h-incierto').dataset.estado : '';
