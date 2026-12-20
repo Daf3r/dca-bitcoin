@@ -2286,7 +2286,8 @@
         <h3 id="ob-mes"></h3>
         <button id="ob-despues" type="button" aria-label="Mes siguiente"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
-      <div id="ob-dias" role="group" aria-labelledby="ob-mes"></div>
+      <span id="ob-atajos" class="sr">Flechas para cambiar de día o semana. Inicio y Fin para los extremos de la semana. Re Pág y Av Pág cambian el mes y con Mayús, el año.</span>
+      <div id="ob-dias" role="group" aria-labelledby="ob-mes" aria-describedby="ob-atajos"></div>
       <div id="ob-ley">
         <span>Entradas</span><span>Salidas</span><span>Traslados</span><span>Etapas</span><span>Fiestas</span>
       </div>
@@ -2295,7 +2296,7 @@
     <section id="ob-dca" aria-labelledby="ob-dca-t" hidden>
       <div>
         <h3 id="ob-dca-t">Compras periódicas</h3>
-        <p>Estima cuántos sats habría sumado un aporte fijo en esas fechas. Es una simulación histórica y se descarta al cerrar.</p>
+        <p>Simulación con precios históricos. Se descarta al cerrar.</p>
         <form id="ob-plan">
           <label>Aporte en USD<input id="ob-monto" type="number" min=".01" max="1000000" step=".01" value="25" inputmode="decimal" required></label>
           <label>Comisión (%)<input id="ob-tasa" type="number" min="0" max="99.99" step=".01" value="0" inputmode="decimal" required></label>
@@ -2494,7 +2495,21 @@
 </dialog>
 <dialog id="d-ruta" aria-labelledby="ru-t">
   <div class="an-cab">
-    <h2 id="ru-t">Mapa de metas</h2>
+    <h2 id="ru-t">
+      <svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true" focusable="false">
+        <circle cx="24" cy="24" r="22" fill="#113449" stroke="#d78a3a" stroke-width="2"/>
+        <circle cx="24" cy="24" r="20.2" fill="none" stroke="#ffe5a2" stroke-width="1.6"/>
+        <circle cx="24" cy="24" r="15" fill="#18505a" stroke="#8acacc" stroke-dasharray="1 4.89"/>
+        <path stroke="#fff3cb" stroke-width="2" d="M24 6v6m0 24v6M6 24h6m24 0h6"/>
+        <path fill="#659ca1" d="m12 12 14 8 10-8-8 13 8 11-12-8-12 8 9-12Z"/>
+        <g class="ru-aguja">
+          <path fill="#ff8844" d="M24 5 30 24H18Z"/><path fill="#ffce66" d="M24 5 18 24H24Z"/>
+          <path fill="#fff5d7" d="M24 43 30 24H18Z"/><path fill="#83bebc" d="M24 43 18 24H24Z"/>
+          <circle cx="24" cy="24" r="4.5" fill="#172f46" stroke="#ffdc81" stroke-width="2"/>
+        </g>
+      </svg>
+      Mapa de metas
+    </h2>
     <button type="button" id="ru-cerrar" aria-label="Cerrar mapa" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
     </button>
@@ -2523,9 +2538,17 @@
         <p class="cm-nota" id="cm-cuenta" aria-live="polite"></p>
         <fieldset id="cm-lugares"><legend>Lugar del valle</legend></fieldset>
         <fieldset id="cm-banderas"><legend>Bandera</legend></fieldset>
-        <p id="cm-error" role="alert" hidden></p>
+        <div id="cm-cambio" role="group" aria-labelledby="cm-otra" aria-describedby="cm-versiones" tabindex="-1" hidden>
+          <h4 id="cm-otra">La meta cambió en otra sesión</h4>
+          <dl id="cm-versiones">
+            <div><dt>Guardada</dt><dd id="cm-actual"></dd></div>
+            <div><dt>Tu borrador</dt><dd id="cm-borrador"></dd></div>
+          </dl>
+        </div>
+        <p id="cm-error" role="alert" tabindex="-1" hidden></p>
         <div id="cm-controles" class="cm-botones">
           <button type="submit" id="cm-guardar">Guardar meta</button>
+          <button type="button" id="cm-sustituir" hidden>Guardar mi versión</button>
           <button type="button" id="cm-cancelar" class="secundario">Cancelar</button>
           <button type="button" id="cm-quitar" class="enlace" hidden>Quitar meta</button>
         </div>
@@ -2578,13 +2601,13 @@
         <button type="button" id="ru-doble" aria-pressed="false">Doble</button>
       </div>
     </div>
+    <div id="ru-estimacion" role="status" aria-atomic="true">
+      <strong id="ru-llegada"></strong><p id="ru-razon"></p>
+    </div>
     <section id="ru-proximas" aria-labelledby="ru-paradas-t" hidden>
       <div class="ru-cabecera"><h3 id="ru-paradas-t">Paradas</h3><span id="ru-tiempos"></span></div>
       <div id="ru-comparar" role="group" aria-labelledby="ru-paradas-t ru-tiempos"></div>
     </section>
-    <div id="ru-estimacion" role="status" aria-atomic="true">
-      <strong id="ru-llegada"></strong><p id="ru-razon"></p>
-    </div>
     <details id="ru-detalle"><summary>Cómo se calcula</summary><p id="ru-supuesto"></p></details>
     <button id="ru-carta" type="button" class="secundario" aria-haspopup="dialog" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>

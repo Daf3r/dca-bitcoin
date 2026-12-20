@@ -96,6 +96,117 @@ async function comprobarFechas(p) {
   assert.deepEqual(casos,[],'Fechas legibles en las cuatro vistas');
 }
 
+// Un solo punto de tabulación y una sola fecha leída al cruzar de mes.
+async function comprobarCalendario(p) {
+  await p.click('#pestanas [data-pestana=graficos]');
+  await p.click('#ob-atajo');
+  const tamano=p.viewportSize();
+  // La mira gira con el plazo. Incluso en apaisado, no atraviesa el cierre.
+  for(const [width,height,plazo] of [[844,390,'30'],[320,640,'todo']]) {
+    await p.setViewportSize({width,height});
+    await p.click('#ob-rangos [data-plazo="'+plazo+'"]');
+    const sitio=await p.evaluate(()=>{
+      const caja=s=>document.querySelector(s).getBoundingClientRect();
+      const mira=caja('#ob-lente .ob-mira');
+      return mira.right+2<=caja('#ob-cerrar').left && mira.top>=caja('#ob-lente').top &&
+        caja('#ob-lente .ob-astro').left>=caja('#ob-t').right &&
+        document.getElementById('ob-hoja').scrollWidth<=document.getElementById('ob-hoja').clientWidth+1;
+    });
+    assert.ok(sitio,'Cielo del Observatorio a '+width+' px');
+  }
+  await p.setViewportSize(tamano);
+  await p.click('#ob-rangos [data-plazo="12"]');
+  const seccion=nombre=>p.click('#ob-menu [data-ob="'+nombre+'"]');
+  const activa=p.locator('#ob-dias button[aria-pressed=true]');
+  const fecha=()=>activa.getAttribute('data-fecha');
+  const mover=async(tecla,destino)=>{
+    await p.keyboard.press(tecla);
+    assert.equal(await fecha(),destino,tecla);
+    assert.ok(await activa.evaluate(b=>b===document.activeElement && b.tabIndex===0),tecla);
+  };
+  await seccion('actividad');
+  const entradas=()=>p.locator('#ob-dias button').evaluateAll(bs=>bs.filter(b=>b.tabIndex===0).length);
+  assert.equal(await entradas(),1);
+  await p.click('#ob-dias [data-fecha="2026-12-01"]');
+  await activa.focus();
+  await mover('ArrowLeft','2026-11-30');
+  await mover('PageUp','2026-10-30');
+  await mover('Home','2026-10-26');
+  await mover('End','2026-11-01');
+  await mover('PageDown','2026-12-01');
+  await mover('PageDown','2026-12-20');
+  await mover('ArrowRight','2026-12-20');
+  await mover('Shift+PageUp','2025-12-21');
+  await mover('Home','2025-12-21');
+  await mover('PageDown','2026-01-21');
+  await mover('ArrowDown','2026-01-28');
+  await mover('ArrowUp','2026-01-21');
+  await p.keyboard.press('Tab');
+  assert.ok(!await p.locator('#ob-dias :focus').count());
+  await seccion('informe');
+  await seccion('actividad');
+  assert.equal(await fecha(),'2026-01-21');
+  assert.equal(await entradas(),1);
+  await p.click('#ob-rangos [data-plazo="30"]');
+  assert.ok(await fecha()>='2026-11-21');
+  await p.click('#ob-rangos [data-plazo=elegir]');
+  for (const [id,dia] of [['#ob-inicio','2024-02-28'],['#ob-fin','2024-03-31']]) {
+    await p.fill(id,dia);
+    await p.dispatchEvent(id,'change');
+  }
+  await p.locator('#ob-dias [data-fecha="2024-03-31"]').focus();
+  await mover('PageUp','2024-02-29');
+  await mover('Home','2024-02-28');
+  await mover('End','2024-03-03');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#d-observatorio',{state:'hidden'});
+}
+
+async function comprobarMapa(p) {
+  await p.click('#pestanas [data-pestana=resumen]');
+  const original=p.viewportSize();
+  await p.setViewportSize({width:320,height:640});
+  await p.click('#t-ruta');
+  const paradas=p.locator('#ru-comparar button b');
+  assert.equal(await paradas.count(),3);
+  const rotas=()=>paradas.evaluateAll(es=>es.filter(el=>{
+    const rango=document.createRange();
+    rango.selectNodeContents(el);
+    return rango.getClientRects().length>1 || el.scrollWidth>el.clientWidth+1;
+  }).map(e=>e.textContent));
+  assert.deepEqual(await rotas(),[],'Las cantidades de las paradas deben leerse enteras');
+  await p.click('#ru-probar');
+  assert.ok(await p.evaluate(()=>{
+    const borde=id=>document.getElementById(id).getBoundingClientRect();
+    return borde('ru-modos').top>=borde('ru-contenido').top-1 &&
+      borde('ru-estimacion').bottom<=borde('ru-contenido').bottom+1;
+  }),'El plazo queda a la vista con los controles');
+  const unidad=p.locator('#ru-unidad');
+  const cambio=async(moneda,importe,extra)=>{
+    await unidad.selectOption(moneda);
+    assert.equal(await p.inputValue('#ru-aporte'),importe);
+    assert.equal(await p.inputValue('#ru-extra'),extra);
+  };
+  await unidad.selectOption('usd');
+  await p.fill('#ru-aporte','37.50');
+  await p.fill('#ru-extra','9.25');
+  await cambio('sats','','');
+  await p.fill('#ru-aporte','50505');
+  await p.fill('#ru-extra','1234');
+  await cambio('usd','37.50','9.25');
+  await cambio('sats','50505','1234');
+  assert.deepEqual(await rotas(),[]);
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>!document.getElementById('ru-aporte').value);
+  await p.click('#t-ruta');
+  await p.click('#ru-probar');
+  assert.equal(await p.inputValue('#ru-extra'),'');
+  assert.notEqual(await p.inputValue('#ru-aporte'),'37.50');
+  await cambio('sats','','');
+  await p.click('#ru-cerrar');
+  await p.setViewportSize(original);
+}
+
 // La ficha de consulta debe dejar a la vista el extremo elegido.
 async function comprobarAlbum(p, teclado) {
   await p.locator('#dh-postal .po-llama').waitFor({state:'attached'});
@@ -649,6 +760,8 @@ try {
         await p.waitForFunction(()=>scrollY<1);
         console.log('392 ·',tema,width,'altitud, lectura, farol y vuelta a la cima');
       }
+      await comprobarCalendario(p);
+      await comprobarMapa(p);
       if(lector)await comprobarFechas(p);
       else {
         await comprobarAnotar(p);

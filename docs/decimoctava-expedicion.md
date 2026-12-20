@@ -104,7 +104,43 @@ Cada libro lleva la silueta de su campamento. El oso espera con la mochila de no
 
 La confirmación reserva espacio para el sello, el texto y la acción. Al escribir un nombre largo se puede leer completo. Un doble toque en Deshacer después de anular una carta podía sellarla dos veces. Ahora la primera pulsación protege la acción mientras llega su respuesta. Un aviso posterior puede usar el mismo botón de inmediato.
 
+## 415 · La fecha elegida
+
+El calendario de Actividad tiene una parada de Tab para todo el mes. Las flechas recorren los días y las semanas. Inicio y Fin van al lunes y al domingo, Re Pág y Av Pág cambian de mes y al añadir Mayús, de año. Todos los saltos respetan el intervalo. Al cruzar un mes, el panel de lectura se sustituye una sola vez. Volver de otra sección del Observatorio o recibir los traslados pendientes conserva el día elegido mientras se mantengan las fechas del informe.
+
+## 416 · El cielo del Observatorio
+
+La noche continúa detrás de la cabecera. La constelación, la cúpula, los pinos y el oso con su telescopio se dibujan con SVG. Al girar la mira, el cierre queda libre incluso en horizontal. En escritorio, los movimientos del día se leen junto al calendario. Los controles se adaptan a la letra grande y los días sin entradas ni salidas muestran «Sin cambio de saldo».
+
+Se revisaron las cinco orientaciones del telescopio en 11 tamaños de pantalla y tres tamaños de letra. El recorrido de teclado de `tests/dieciocho_ruta.mjs` comprueba también las separaciones del título y el botón en vertical y apaisado.
+
+## 417 · Dos formas de aportar
+
+El simulador del Observatorio compara los sats de compras periódicas con los de una sola compra al inicio. La línea dorada y la curva usan la misma escala y el mismo importe total con su comisión. El texto expresa la diferencia en sats. Si falta el primer cierre diario, se omite la referencia y se indica el motivo. Una cifra incorrecta señala su propio campo. La simulación se descarta al cerrar.
+
+El bloque 85 prueba ambas direcciones de la diferencia, empate, fechas sin precio y resultados inferiores a un sat. Comprueba el resultado numérico y el orden de las marcas en el SVG.
+
+## 418 · Brújula y paradas
+
+La aguja sigue la vista abierta. El borde del paisaje marca la misma fracción que el camino y la estimación se lee junto a los controles. Cuando no hay sitio para las tres columnas, las paradas pasan a filas para que las cifras se lean completas. Al alternar entre dólares y sats, cada unidad recupera sus propios importes editados. El mapa descarta ambos borradores al cerrarse. Un valor sugerido que nadie ha tocado no se guarda como borrador.
+
+`node tests/dieciocho_ruta.mjs` comprueba las líneas de cada cantidad, la ubicación del plazo y los dos borradores. `node tests/paradas_del_valle.mjs` cubre el cálculo con y sin extra, además de lectura, administración y ausencia de cotización.
+
+## 419 · Dos refugios y cuatro lugares
+
+El observatorio personal y la cabaña familiar tienen portadas propias antes de crear una meta. Al guardarla, el campamento empieza con la tienda y crece según el máximo alcanzado. El mirador tiene binoculares, el lago un velero, el pinar una cascada y la estación un tren. Las miniaturas reutilizan los mismos dibujos para que se pueda elegir aunque el paisaje superior quede fuera de pantalla.
+
+`node tests/catorce_lugares.mjs` comprueba ambas portadas, las cuatro vistas previas y la selección a 390 y 320 px. `node tests/test_lib.mjs` cubre las cinco fases con cada bandera.
+
+## 420 · La misma meta en dos pantallas
+
+Si la meta cambió mientras alguien la editaba, el servidor devuelve con el 409 la versión de esa misma meta que impidió el guardado. El editor conserva el borrador y permite comparar el nombre, los sats, el lugar y la bandera. Guardar requiere una elección explícita. Si la otra sesión vuelve a cambiar la meta, se vuelve a comparar. Quitar una versión distinta exige confirmarla otra vez.
+
+La comparación y los campos se limpian al salir. El foco vuelve al botón de la cumbre editada sin desplazar la página de fondo. `node tests/catorce_lugares.mjs` reproduce el conflicto con dos sesiones, también al borrar, y prueba Intro, el foco y la posición del Resumen. `python tests/test_api.py` comprueba que cada cuenta recibe solo la versión autorizada.
+
 ### Comprobación reproducible
+
+- `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.
 
 - `node tests/sexta_inicio.mjs` comprueba la barra de tiempo y el aviso con un nombre sin espacios. `node tests/dieciocho_ruta.mjs` envía dos toques seguidos y cuenta las solicitudes y cartas resultantes.
 

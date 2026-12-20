@@ -2268,10 +2268,14 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   eq(campamentoMeta(pasos, 100), { pico: 101, llegada: '2026-05-03', fase: 4 }, '83 · primera llegada independiente de los siguientes movimientos');
   eq(campamentoMeta(pasos.slice(0, 2), 100), { pico: 74, llegada: '', fase: 2 }, '83 · al corregir el libro se reconstruye la obra');
   eq(campamentoMeta([], 100), { pico: 0, llegada: '', fase: 0 }, '83 · la nueva cumbre empieza en la base');
-  const { cumbreIlustrada, BANDERAS } = await import('../app/static/arte-cumbres.js');
+  const { cumbreIlustrada, BANDERAS, LUGARES, postalLugar } = await import('../app/static/arte-cumbres.js');
+  const miniaturas = Object.keys(LUGARES).map(postalLugar);
+  ok(new Set(miniaturas).size === 4 && miniaturas.every(s => !/undefined|NaN|style=/.test(s)), '419 · cuatro lugares distintos para el editor');
   for (const tipo of ['personal', 'familia']) {
     const vistas = Object.keys(BANDERAS).flatMap((b) => Array.from({ length: 5 }, (_, fase) => cumbreIlustrada(tipo, b, fase)));
     ok(new Set(vistas).size === 20 && vistas.every((s) => !/undefined|NaN|style=/.test(s) && s.includes('aria-hidden="true"')), `83 · cuatro banderas y cinco fases de construcción para ${tipo}`);
+    const refugio = tipo === 'familia' ? 'cm-cabana' : 'cm-observatorio';
+    ok(vistas.every((s,i) => s.includes('cm-tienda') === (i%5 < 2) && s.includes(refugio) === (i%5 >= 2)), `419 · la tienda da paso al refugio de ${tipo}`);
     eq(vistas.filter((s) => s.includes('cm-hito')).length, 4, `83 · el monumento ${tipo} solo aparece en la última fase`);
   }
   const { PARTES, OSOS, osos } = await import('../app/static/arte-osos.js');

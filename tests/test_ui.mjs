@@ -9074,7 +9074,7 @@ try {
       ['.pp-bandera', 'pp-ondea', '6.5s'], ['.pp-bandera:nth-child(2n)', '', '5.6s'], ['[data-cohetes] .chispa', 'chispa', '2.2s'], ['.volcancito:nth-child(2) .chispa', '', '2.5s'], ['.sb-sube', 'silba', '5.5s'], ['.sb-estallido', 'estalla', '5.5s'],
       ['.moneda-gira', 'moneda-gira', '2.6s'], ['.moneda-brillo', 'moneda-brillo', '2.6s'], ['.lago-moneda.hunde', 'moneda-hunde', '2.6s'],
       ['.v-hu', 'v-humo', '16s'], ['.v-hu-b', '', '18s'], ['.v-cy-remo', 'v-remo', '4.2s'], ['.v-pis', 'v-pis', '10s'], ['.v-pis-r2', '', '13s'], ['.v-pis-r3', '', '9s'],
-      ['.osos.salta .oso', 'oso-salta', '1.8s'], ['.osos.salta .oso-pie', 'oso-pie', '1.8s'], ['.oso-saluda', 'oso-saluda', '3.2s'], ['[data-efectos="todos"] .oso-tu', 'tu-respira', '4.8s'], ['#m-yo.anda.sola .oso-tu', '', '0.55s'],
+      ['.osos.salta .oso', 'oso-salta', '1.8s'], ['.osos.salta .oso-pie', 'oso-pie', '1.8s'], ['.nov-osos .oso-saluda', 'oso-saluda', '3.2s'], ['[data-efectos="todos"] .oso-tu', 'tu-respira', '4.8s'], ['#m-yo.anda.sola .oso-tu', '', '0.55s'],
       ['svg.v-capa-gallina', 'gallina-pica', '3.6s'], ['svg.v-actor-barre', 'vo-barre', '7.2s'], ['svg.v-actor-pelota', 'vo-bota', '9s'], ['svg.v-actor-brinda', 'vo-brinda', '3.2s'], ['svg.v-actor-chispea', 'vo-chispea', '1.8s'],
       // (Campamento 59) La fiesta del hito: la campana late una vez por toque, los farolitos suben (fiesta.js les pone lo que dura su
       // tramo del guion) y cada cohete estalla.
@@ -9086,6 +9086,7 @@ try {
     ];
     // Lo que no se alarga: la interfaz, que responde a tu dedo, y el paso de «Tú» al anotar (decisión del dueño: la subida sigue en 1.4 s).
     const INTERFAZ = [
+      ['.cm-portada .oso-saluda', 'oso-saluda', '1.4s'],
       ['.tv-sismo.arranca .sm-tira', 'sm-arranca', '1.2s'],
       ['.mes-cab details[open] .mes-cayuco','mes-remada','1.9s'],
       ['dialog[open]', 'dlg-entra', '0.24s'], ['.m-tarjeta:not([hidden])', 'dlg-entra', '0.22s'], ['.lista li.entra', 'fila-entra', '0.35s'], ['.lista li.sale', 'fila-sale', '0.3s'], ['.lista li.resalte', 'fila-resalte', '2.4s'],
@@ -13321,8 +13322,36 @@ try {
       await p.fill('#ob-tasa','1');
       const sim = await p.textContent('#ob-prueba');
       ok(sim.includes('376,200') && sim.includes('594,000') && sim.includes('470.25'), '85 · tres cierres, comisión y alternativa de una sola compra');
+      const escala = () => p.evaluate(() => {
+        const y=s=>document.querySelector('.ob-resultado '+s)?.getCTM()?.f;
+        return Math.sign(y('.ob-referencia')-y('.ob-marca'));
+      });
+      eq(await escala(),-1,'85 · la compra inicial alcanza más sats y queda arriba en la misma escala');
+      ok(sim.includes('217,800 sats menos'),'85 · diferencia con la misma aportación');
+      await cambiar('#ob-inicio','2024-01-30');
+      ok(!await p.locator('.ob-referencia').count() && (await p.textContent('#ob-prueba')).includes('Sin cierre inicial'),
+        '85 · sin cotización del inicio no se dibuja una compra anterior');
+      await cambiar('#ob-inicio','2024-01-31');
+      await cambiar('#ob-fin','2024-01-31');
+      ok((await p.textContent('#ob-prueba')).includes('Misma cantidad'),'85 · empate en una sola fecha');
+      await p.evaluate(async () => {
+        const { S } = await import(document.querySelector('link[href^="/estado.js"]').href);
+        S.historico = [['2024-01-31',100000],['2024-02-29',50000]];
+      });
+      await cambiar('#ob-fin','2024-02-29');
+      eq(await escala(),1,'85 · la línea inicial se sitúa por debajo del saldo acumulado');
+      ok((await p.textContent('#ob-prueba')).includes('99,000 sats más'),'85 · diferencia positiva');
+      await p.fill('#ob-monto','0.01');
+      await p.fill('#ob-tasa','99.99');
+      ok((await p.textContent('#ob-prueba')).includes('Misma cantidad') &&
+        !(await p.locator('.ob-resultado svg').evaluate(el=>/NaN|Infinity/.test(el.outerHTML))),
+        '85 · importes por debajo de un sat no rompen la escala');
       await p.fill('#ob-tasa','100');
       ok(!await p.isVisible('.ob-resultado') && (await p.textContent('#ob-prueba')).includes('inferior'), '85 · no admite el 100 % de comisión');
+      eq(await p.getAttribute('#ob-tasa','aria-describedby'),'ob-tasa-error','85 · se identifica el error junto a la comisión');
+      await p.fill('#ob-tasa','0');
+      await p.fill('#ob-monto','0.001');
+      ok(await p.isVisible('#ob-monto-error') && !await p.isVisible('#ob-tasa-error'), '85 · solo se señala el aporte inválido');
       await ctx.setOffline(true);
       await p.waitForFunction(() => document.getElementById('ob-fuente').textContent.includes('Sin conexión'));
       ok(await p.isVisible('#ob-fuente'),'85 · cotización avisada sin conexión');
