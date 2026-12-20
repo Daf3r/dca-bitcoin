@@ -14143,7 +14143,7 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { di
 #bp-pausar { accent-color:var(--naranja); width:21px; height:21px; flex:none; margin:0; }
 #bp-plan #bp-prevision:not(:empty) { padding:12px; background:var(--s2); color:var(--txt); border-radius:12px; font-weight:620; }
 #bp-plan #bp-error { color:var(--baja); }
-.bp-acciones button { flex:1; }
+.bp-acciones button { flex:1 1 8.5rem; }
 #bp-pregunta p { margin-bottom:10px; }
 #bp-borrar { width:fit-content; justify-self:center; background:none; min-height:var(--toque); color:var(--baja); border:0; }
 .bp-acciones .primario { min-height:var(--toque); border:0; border-radius:30px; background:var(--naranja); color:var(--naranja-osc); font-weight:680; padding:9px 14px; }
@@ -16182,6 +16182,77 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 #cm-cambio:not([hidden]) ~ #cm-controles button { flex:1 1 13rem; }
 #cm-cambio:not([hidden]) ~ #cm-controles #cm-quitar { flex-basis:100%; }
 #cm-cumbres .cm-ok { color:var(--tinta-oro); font-size:.92rem; font-weight:640; margin:10px 0 0; }
+
+/* 422 · Calendario del presupuesto. Los días bajo cada tejado son fechas del plan. */
+.bp-cifra { display:flex; align-items:center; gap:10px; min-width:0; }
+#bp-sello { width:clamp(44px,18cqi,76px); flex:none; }
+#bp-sello > svg { display:block; width:100%; }
+#bp-total:not(:empty) {
+  font:650 clamp(1.28rem,6.5cqi,1.68rem)/1.15 var(--serif);
+  color:var(--tinta-oro); font-variant-numeric:tabular-nums;
+}
+#bp-abrir, .bm-meses button, #bp-editor .secundario {
+  color:var(--txt); background:var(--esmalte); border-color:var(--vidrio-medio); box-shadow:var(--realce);
+}
+#bp-editor :is(input:not([type=checkbox]),select) {
+  background:var(--esmalte); font-size:max(1rem,16px); box-shadow:var(--canto-fino); scroll-margin-block:128px;
+}
+#bp-editor .bp-descanse { border-bottom:1px solid var(--filo); }
+.bp-acciones .primario { background:var(--amanecer); color:#202833; box-shadow:var(--metal); }
+#bp-plan #bp-prevision:not(:empty) { background:var(--plano); box-shadow:var(--realce); text-wrap:pretty; }
+#bp-plan #bp-cuando {
+  letter-spacing:.075em; font-size:.76rem; color:var(--tinta-oro);
+  text-transform:uppercase; font-weight:720; margin-bottom:5px;
+}
+#bp-avance #bp-agenda { margin-top:12px; }
+#bp-pueblo {
+  position:relative; background:linear-gradient(#78c4d8,#ffe5a9 56%);
+  isolation:isolate; overflow:hidden; border-radius:14px;
+}
+#bp-pueblo > svg { position:absolute; inset:0; width:100%; height:100%; }
+#bp-pueblo ol {
+  position:relative; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr);
+  align-items:end; justify-items:center; padding:11px 5px 7px; margin:0; list-style:none;
+}
+#bp-pueblo li { width:min(100%,76px); aspect-ratio:80/84; position:relative; }
+#bp-pueblo li svg { display:block; width:100%; }
+#bp-pueblo time {
+  color:#402840; position:absolute; top:72%; left:50%; transform:translate(-50%,-50%);
+  font:730 clamp(.84rem,4.5cqi,1.14rem)/1 var(--sans); font-variant-numeric:tabular-nums;
+}
+#bp-pueblo .bp-luna time { color:#34436b; text-decoration:line-through; }
+@media (forced-colors:active) {
+  #bp-pueblo time { background:Canvas; color:CanvasText; border:1px solid; padding-inline:1px; }
+  #bp-pueblo .bp-luna time { border-style:dashed; }
+  #bp-pueblo svg { visibility:hidden; }
+  #bp-pueblo li { width:auto; aspect-ratio:auto; }
+  #bp-pueblo time { position:static; display:block; transform:none; }
+}
+#bp-barra { height:10px; }
+#bp-barra::-webkit-progress-value { background:var(--amanecer); }
+#bp-barra::-moz-progress-bar { background:var(--amanecer); }
+#bp-barra[data-exceso]::-webkit-progress-value { background:var(--baja); }
+#bp-barra[data-exceso]::-moz-progress-bar { background:var(--baja); }
+#bp-avance #bp-saldo {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));
+  gap:6px; font-size:.84rem; color:var(--txt2); font-weight:530;
+}
+#bp-saldo span { padding:8px 10px; border-radius:12px; background:var(--esmalte); box-shadow:var(--canto-fino); }
+#bp-saldo b { display:block; font-size:1.05rem; font-weight:660; color:var(--txt); }
+#bp-barra[data-exceso] ~ #bp-saldo span:last-child b { color:var(--baja); }
+@container (max-width:20em) {
+  .bp-titulo #bp-abrir { flex-grow:1; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-oculta],[data-ligero],[data-discreto]) #bp-agenda:not([hidden]) .bp-luz {
+    animation:bp-encender .55s ease-out var(--bp-espera,0s) 2 alternate;
+  }
+  #bp-pueblo li:nth-child(2) .bp-luz { --bp-espera:.11s; }
+  #bp-pueblo li:nth-child(3) .bp-luz { --bp-espera:.22s; }
+  #bp-pueblo li:nth-child(4) .bp-luz { --bp-espera:.33s; }
+  #bp-pueblo li:nth-child(5) .bp-luz { --bp-espera:.44s; }
+}
+@keyframes bp-encender { to { r:7px; fill:#fff6ab; } }
 
 /* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
 :root { --fin-estilos: 1; }

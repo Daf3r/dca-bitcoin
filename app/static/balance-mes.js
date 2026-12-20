@@ -139,6 +139,7 @@ $('bm-abrir').addEventListener('click',()=>{
   const hoja=$('bm-hoja');
   hoja.hidden=!hoja.hidden;
   $('bm-abrir').setAttribute('aria-expanded',String(!hoja.hidden));
+  if (!hoja.hidden) pintarPlan(mes);
 });
 
 function paso(k){

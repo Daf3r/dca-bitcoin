@@ -660,11 +660,18 @@
       <div id="bm-cuentas" class="bm-cuentas"></div>
       <div id="bp-plan" hidden>
         <header class="bp-titulo">
-          <div><h3>Presupuesto</h3><strong id="bp-total"></strong></div>
+          <div class="bp-cifra">
+            <span id="bp-sello" aria-hidden="true"></span>
+            <div><h3>Presupuesto</h3><strong id="bp-total"></strong></div>
+          </div>
           <button id="bp-abrir" class="secundario" type="button" aria-expanded="false" aria-controls="bp-editor">Planificar</button>
         </header>
         <div id="bp-avance" hidden>
           <p id="bp-dias"></p>
+          <div class="bp-ancho" id="bp-agenda" hidden>
+            <p id="bp-cuando"></p>
+            <div id="bp-pueblo"></div>
+          </div>
           <progress id="bp-barra" aria-label="Parte del presupuesto anotada"></progress>
           <p id="bp-saldo"></p>
           <p id="bp-pausa"></p>

@@ -146,6 +146,24 @@ Una vez dibujada la montaña, el valle adelanta la petición del histórico. Se 
 
 En una comparación local con la versión anterior a este cambio se alternaron nueve aperturas de cada versión en Chromium a 390 × 844, con un libro ficticio, 65 ms de latencia y 800 kB/s. La mediana del fin de la consulta pasó de 3.353 a 2.115 ms. En las ocho aperturas por versión con aviso, el cambio de posición de la tarjeta al recibir los precios pasó de 127 a 0 px, sin contar su animación. El saldo pasó de 827 a 832 ms y la montaña de 2.040 a 2.022 ms. La fila de tarjetas quedó disponible en 3.343 ms frente a 3.265 ms y el tiempo bloqueado durante la muestra aumentó de 135 a 183 ms. Estas mediciones dependen del equipo y del orden de llegada de los datos. Falta contrastarlas en dispositivos físicos.
 
+## 422 · Las semanas del mes
+
+En el balance del mes actual, cada tejado marca **una fecha prevista en el plan**.
+La luna y el número tachado señalan los días en pausa. La lista accesible da la
+fecha completa y su estado. Los importes anotados siguen saliendo del libro.
+Los dos textos y la barra distinguen cuánto queda de cuánto se pasó.
+
+La vista previa y el plan guardado comparten un calendario. Cambiar solo la
+cantidad conserva las casas. Las fechas y las pausas salen de `presupuesto`,
+incluidos los meses con cinco días habituales. El oso lee o descansa según la
+pausa de hoy. Las ventanas se encienden una vez con efectos completos. El dibujo
+se prepara al desplegar el balance. En alto contraste se conservan las fechas y
+el tachado sin depender de los colores del paisaje.
+
+`node tests/catorce_pausa.mjs` recorre las fechas de diciembre, la pausa de dos
+lunes, la recarga y el cambio de mes. `node tests/catorce_plan.mjs` contrasta el
+cálculo con cuatro y cinco semanas, un año bisiesto, extras y una pausa entre años.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.

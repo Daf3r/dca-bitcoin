@@ -8,7 +8,11 @@ try{
   await p.clock.setFixedTime(new Date(dia+'T18:00:00Z'));
   await abrir();
   await p.locator('#balance-mes').scrollIntoViewIfNeeded();
+  assert.equal(await p.locator('#bp-sello svg').count(),0,'el presupuesto plegado no prepara el oso');
   await p.click('#bm-abrir');
+  const agenda=()=>p.locator('#bp-pueblo time').evaluateAll(dias=>dias.map(t=>[
+    t.dateTime,t.closest('li').classList.contains('bp-luna'),
+  ]));
   const numero=await p.textContent('#t-cantidad');
   await p.click('#bp-abrir');
   const diaSemana=p.locator('#bp-dia'),semanal=p.locator('#bp-semanal');
@@ -16,6 +20,8 @@ try{
   await diaSemana.selectOption('1');
   await p.fill('#bp-extras','100');
   assert.match(await p.innerText('#bp-prevision'),/\$300\.00/);
+  assert.deepEqual(await agenda(),['07','14','21','28'].map(d=>['2026-12-'+d,false]));
+  assert.match(await p.textContent('#bp-cuando'),/Lunes/);
   await p.check('#bp-pausar');
   await p.fill('#bp-desde','2026-12-21');
   await p.fill('#bp-hasta','2026-12-14');
@@ -24,6 +30,9 @@ try{
   await p.fill('#bp-desde','2026-12-14');
   await p.fill('#bp-hasta','2026-12-21');
   assert.match(await p.innerText('#bp-prevision'),/\$200\.00/);
+  assert.deepEqual(await agenda(),[['2026-12-07',false],['2026-12-14',true],['2026-12-21',true],['2026-12-28',false]]);
+  assert.equal(await p.getAttribute('#bp-sello','data-pose'),'duerme');
+  assert.match(await p.textContent('#bp-cuando'),/2 en pausa/);
   await p.locator('#bp-editor').scrollIntoViewIfNeeded();
   assert.equal(await p.evaluate(()=>document.querySelector('#bp-desde').offsetTop===document.querySelector('#bp-hasta').offsetTop),true);
   assert.ok(await p.locator('#bp-guardar').evaluate(e=>e.getBoundingClientRect().height>=48));
@@ -36,6 +45,8 @@ try{
   assert.ok(await p.locator('#caida-ejemplo').isHidden());
   assert.equal(await p.textContent('#caida-ejemplo'),'');
   assert.match(await p.innerText('#bp-total'),/\$200\.00/);
+  assert.equal(await p.locator('#bp-avance .bp-luna').count(),2);
+  assert.equal(await p.locator('#bp-editor #bp-pueblo').count(),0);
   assert.match(await p.innerText('#bp-saldo'),/disponible|exceso/i);
   assert.equal(await p.textContent('#t-cantidad'),numero);
   assert.equal(await p.evaluate(()=>document.activeElement.id),'bp-abrir');
