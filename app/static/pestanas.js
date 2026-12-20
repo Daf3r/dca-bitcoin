@@ -131,6 +131,7 @@ function colocarIndicador() {
   const n = nav.getBoundingClientRect(), r = ico.getBoundingClientRect();
   if (!n.width || !r.width) return;
   const x = Math.round((r.left + r.width / 2 - n.left) * 2) / 2;
+  const ancho = ico.closest('button').offsetWidth;
   ponerFarolero(nav);
   // El farolero mira hacia donde va y anda mientras llega (el CSS le da el paso; aquí solo se dice hacia dónde y cuánto dura).
   if (cambio && indX != null && Math.abs(x - indX) > 4 && nav.dataset.ind === 'vivo') {
@@ -141,6 +142,7 @@ function colocarIndicador() {
   }
   cambio = false;
   indX = x;
+  nav.style.setProperty('--ind-ancho', `${ancho}px`);
   nav.style.setProperty('--ind-x', `${x}px`);
   if (!nav.dataset.ind) { nav.dataset.ind = '1'; requestAnimationFrame(() => { nav.dataset.ind = 'vivo'; }); }
   colocarInvita();
@@ -267,8 +269,13 @@ if ('ResizeObserver' in window) {
 // Cuatro marcapáginas en memoria. Solo la barra y el gesto los usan.
 // Los atajos a una compra o a una medalla tienen su propio destino.
 const lecturas = new Map();
+// La mini-cabecera ya incluye el área segura y el tamaño de letra.
+// Usar el mismo borde al entrar y al recuperar el punto de lectura.
+function altoCabecera() {
+  return $('minicab').offsetHeight || 48;
+}
 function recordarLectura() {
-  const margen = enDock() ? 56 : 132;
+  const margen = enDock() ? altoCabecera() : 132;
   const principal = $('principal');
   const desde = margen - principal.getBoundingClientRect().top;
   if (desde <= 88) {
@@ -299,7 +306,7 @@ function cambiarVista(cual, gesto = false) {
   irAPestana(cual, { desplazar: !marca });
   if (darFoco) $('pestanas').querySelector('[aria-current]')?.focus({preventScroll:true});
   if (!marca || actual !== cual) return;
-  const margen = enDock() ? 56 : 132;
+  const margen = enDock() ? altoCabecera() : 132;
   const { punto, desde } = marca;
   const r = punto?.el.getBoundingClientRect();
   const recorrido = r?.height && punto.el.dataset.p === actual
@@ -316,7 +323,7 @@ function subirAlInicio() {
   // En el dock, la barra está abajo y no marca dónde empieza el contenido: la pestaña nueva se enseña desde su principio (bajo la
   // mini-cabecera), también si se estaba arriba del todo (si no, tocar «Gráficos» no cambiaría nada a la vista).
   if (enDock()) {
-    const destino = Math.max(0, Math.round(window.scrollY + arriba - 56));
+    const destino = Math.max(0, Math.round(window.scrollY + arriba - altoCabecera()));
     if (Math.abs(destino - window.scrollY) > 2) window.scrollTo({ top: destino, behavior: reducido() ? 'auto' : 'smooth' });
     return;
   }
@@ -331,7 +338,7 @@ export function verHistoria() {
   if (porPestanas) {
     irAPestana('historia', { desplazar: false });
     const arriba = $('principal').getBoundingClientRect().top;
-    window.scrollTo({ top: Math.max(0, window.scrollY + arriba - (enDock() ? 56 : 0)), behavior: reducido() ? 'auto' : 'smooth' }); // en el dock, bajo la mini-cabecera
+    window.scrollTo({ top: Math.max(0, window.scrollY + arriba - (enDock() ? altoCabecera() : 0)), behavior: reducido() ? 'auto' : 'smooth' }); // en el dock, bajo la mini-cabecera
   } else {
     historiaPedida = true;
     $('historia').hidden = false;

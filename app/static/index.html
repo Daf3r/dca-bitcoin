@@ -176,9 +176,38 @@
   <a href="#t-saldo" data-s="escena">Saldo</a><a href="#mercado" data-s="grafico">Gráfico</a><a href="#reportes" data-s="reportes">Reportes</a><a href="#compras" data-s="compras">Movimientos</a>
 </nav>
 <!-- Mini-cabecera: al bajar y perder de vista el saldo, queda una franja con el saldo y el precio; tocarla sube (minicab.js). -->
-<button type="button" class="minicab" id="minicab"><b id="minicab-saldo"></b> <i class="mc-alt" id="minicab-alt" aria-hidden="true" hidden><i class="mc-punto"></i></i> <span id="minicab-precio"></span><span class="sr"> Volver arriba</span></button>
+<button type="button" class="minicab" id="minicab"><b id="minicab-saldo"></b> <i class="mc-alt" id="minicab-alt" aria-hidden="true" hidden>
+  <svg viewBox="0 0 120 42" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="mc-roca" x2=".7" y2=".65">
+        <stop stop-color="#95d0c3"/><stop offset=".65" stop-color="#37727b"/><stop offset="1" stop-color="#153c4c"/>
+      </linearGradient>
+      <linearGradient id="mc-oro">
+        <stop stop-color="#ef8735"/><stop offset=".42" stop-color="#ffda77"/><stop offset="1" stop-color="#ffac3a"/>
+      </linearGradient>
+      <path id="mc-ruta" d="M0 34H15L45 25H60L75 19H120"/>
+    </defs>
+    <path fill="#51898a" d="M1 38 20 31 29 24 35 25 45 15 61 34 77 13 91 25 99 24 108 32 120 38Z"/>
+    <path fill="url(#mc-roca)" d="M10 39 32 30 45 18 49 18 60 4 72 16 76 13 88 31 113 39Z"/>
+    <path fill="#0c3341" d="M60 4 72 16 76 13 88 31 113 39H70L62 26 64 20 59 13 53 18Z"/>
+    <path fill="#285160" d="M60 4 71 18 74 28 91 38 77 35 68 23 65 19ZM48 19 32 30 46 25 52 18 40 36 24 39 38 32Z"/>
+    <path fill="#ffb946" d="M36 26 45 17 49 17 60 3 72 15 76 12 85 25 75 17 73 20 65 15 59 12 53 18 48 19 45 20Z"/>
+    <path fill="#fff8d7" d="M46 21 60 3 70 16 64 13 64 16 59 10 55 16 56 12ZM72 17 76 12 81 20 76 16Z"/>
+    <path fill="#0b3542" d="M0 40 18 37 22 28 26 37 29 32 32 36 41 33 55 39 84 35 91 30 95 33 99 26 101 34 105 30 109 37 120 40Z"/>
+    <path fill="#ffcb66" d="m29 11 1 4 3 1-3 1-1 4-1-4-3-1 3-1Zm61-5 .7 2.3 2.3.7-2.3.7L90 12l-.7-2.3L87 9l2.3-.7Z"/>
+    <g fill="none" stroke-linejoin="round">
+      <use href="#mc-ruta" stroke="#092630" stroke-width="4"/>
+      <use href="#mc-ruta" stroke="#86b4af" stroke-width="1.5" stroke-dasharray="2 2"/>
+      <use class="mc-paso" href="#mc-ruta" stroke="url(#mc-oro)" stroke-width="2.5"/>
+    </g>
+  </svg>
+  <i class="mc-via"></i><i class="mc-punto"></i>
+</i> <span id="minicab-precio"></span><span class="sr"> Volver arriba</span></button>
 <!-- Sprite de iconos (iconos.js): un solo trazo para todo. -->
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <linearGradient id="tr-cobre" x2=".8" y2="1">
+    <stop stop-color="#e37026"/><stop offset=".52" stop-color="#ffac3d"/><stop offset="1" stop-color="#ffdc89"/>
+  </linearGradient>
   <symbol id="i-cima-alcanzada" viewBox="13 -34 19 32">
     <path stroke="#ffe6b1" stroke-width="1.5" stroke-linecap="round" d="M15 -3V-31"/>
     <path fill="#ff852d" d="M15 -31C20 -34 24 -29 30 -31L27 -27L30 -23C24 -21 21 -26 15 -23Z"/>
@@ -227,8 +256,12 @@
     <p class="cotizacion" id="cotizacion" data-estado="cargando">
       <svg class="cot-moneda" aria-hidden="true" focusable="false" viewBox="0 0 40 40">
         <circle cx="20" cy="21" r="18" fill="#af4e18"/>
-        <circle cx="20" cy="19" r="18" fill="#ff972f" stroke="#ffcd6e" stroke-width="1.5"/>
-        <path fill="#ffc861" d="M3 18A17 17 0 0 1 31 6Q13 9 3 18Z"/>
+        <defs><linearGradient id="cot-oro" x2=".24" y2="1">
+          <stop stop-color="#ffe59a"/><stop offset=".46" stop-color="#ffbb43"/><stop offset="1" stop-color="#f18a19"/>
+        </linearGradient></defs>
+        <circle cx="20" cy="19" r="18" fill="url(#cot-oro)" stroke="#ffda83" stroke-width="1.5"/>
+        <circle cx="20" cy="19" r="15.6" fill="none" stroke="#ae5106" stroke-width="1.6" stroke-dasharray="1.6 2.85"/>
+        <path fill="#fff2bb" opacity=".66" d="M5 17A16 16 0 0 1 30 7Q15 9 5 17Z"/>
         <g transform="rotate(14 20 19)" fill="none" stroke="#522d19" stroke-width="2.6">
           <path d="M12 11h9q5.4 0 5.4 4t-5.4 4h-5 6q6 0 6 4.3t-6 4.3H12m3.6 0V11"/>
           <path d="M17 7v4m5-4v4m-5 16v4m5-4v4" stroke-width="2.3"/>
@@ -654,13 +687,13 @@
         <button type="button" data-r="30">1M</button><button type="button" data-r="182">6M</button><button type="button" data-r="365">1A</button><button type="button" data-r="0">Todo</button>
       </div>
     </div>
-    <p class="lectura" id="g-lectura"></p>
+    <span class="senal-precio" id="g-senal"></span>
     <p class="sr" id="g-sr" aria-live="polite"></p>
     <!-- (Campamento 64) En el teléfono el rango baja aquí, pegado al dibujo, con «Ampliar» a su derecha (styles.css: solo CSS; el orden
          de tabulación ya es el que se ve: rango, «Ampliar», el dibujo). En escritorio el rango sigue junto al título.
          (Campamento 71) La escala logarítmica ya no va aquí: baja al pie del dibujo, en el renglón de «Leyenda y series». -->
     <div class="g-opciones">
-      <span class="senal-precio" id="g-senal"></span>
+      <p class="lectura" id="g-lectura"></p>
       <button type="button" class="enlace" id="g-ampliar">Ampliar</button>
     </div>
     <div class="g-caja">

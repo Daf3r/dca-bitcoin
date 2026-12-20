@@ -1,5 +1,5 @@
 import { altitud, archivoDiario, diario, diarioParaOir, entero, escalaMontana, fechaHablada, fechaLarga, nombreHito, textoDiario, tituloMes } from './lib.js';
-import { portada, vineta } from './arte-editorial.js';
+import { cabeceraDiario, portada, vineta } from './arte-editorial.js';
 import { pegado } from './cifras.js';
 import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js';
 import { $, R, S, vozLibro } from './estado.js';
@@ -165,6 +165,8 @@ export function pintarDiario() {
   // Va en piezas que no se parten por dentro («16 / nov 2026») y el «·» queda al final de su renglón, nunca al principio del siguiente;
   // el texto sigue siendo el mismo («Desde «La Ceiba» · 16 nov 2026 · edición n.º 301»).
   const pieza = (clase, txt) => { const e = document.createElement('span'); e.className = clase; e.textContent = txt; return e; };
+  const cab = caja.querySelector('.dia-cab');
+  if (!cab.querySelector('.dia-sierra')) cab.insertAdjacentHTML('afterbegin', cabeceraDiario);
   const ed = $('dia-edicion');
   ed.textContent = '';
   if (S.montana) ed.append(pieza('dia-lugar', `Desde «${S.montana}»\u00a0·`), ' '); // el «·» va pegado al nombre (espacio que no se parte)
