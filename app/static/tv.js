@@ -356,9 +356,11 @@ function probarMontana(host, base) {
 // queda un hueco entre la ganancia y «Vamos aquí». Probarlo solo si
 // fallaron los sitios normales, sin encoger el dato ni tapar el sendero.
 function huecoVertical(g, caja, evitar, sobreMontana) {
-  for (const margen of [10, 8, 6]) {
+  // En 320 px el rótulo «10M sats» deja 147 px a su izquierda.
+  // Reservar seis al borde y al menos cinco al halo sin apretar las cifras.
+  for (const margen of [10, 8, 6, 5]) {
     const y = Math.ceil(g.saldoB + margen);
-    for (const x of [g.borde, 8]) {
+    for (const x of [g.borde, 8, 6]) {
       const r = { x, y, w:caja.w, h:caja.h };
       if (!cabeTV(g, r, 6)) continue;
       if (!evitar.some(o => chocan(r, o, margen)) && !sobreMontana(r)) return { x, y };
