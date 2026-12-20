@@ -1,8 +1,8 @@
-import { altitud, archivoDiario, diario, diarioParaOir, entero, escalaMontana, fechaHablada, fechaLarga, nombreHito, textoDiario, tituloMes } from './lib.js';
+import { altitud, archivoDiario, diario, diarioParaOir, entero, escalaMontana, fechaHablada, fechaLarga, hoyISO, nombreHito, textoDiario, tituloMes } from './lib.js';
 import { cabeceraDiario, portada, vineta } from './arte-editorial.js';
 import { pegado } from './cifras.js';
 import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js';
-import { $, R, S, vozLibro } from './estado.js';
+import { $, R, S, vozLibro, rutaCercana } from './estado.js';
 
 // El Diario del Libro (campamento 15A, idea 46): una portada con lo que pasó, para todos (también los lectores). Es una tarjeta del
 // Resumen. Se arma con datos que ya existen (`lib.diario`); sin sección de «quién abrió y cuándo»: eso se sentiría como vigilancia.
@@ -157,7 +157,7 @@ archivo.addEventListener('close', () => {
 
 export function pintarDiario() {
   const caja = $('diario');
-  const d = S.cargado && R?.items && R.nCompras ? diario(R) : null;
+  const d = S.cargado && R?.items && R.nCompras ? diario(R, hoyISO(), rutaCercana().paradas[0]?.m) : null;
   caja.hidden = !d;
   if (!d) { ultimo = null; pintarOir(); return; }
   if (edicionLeida && edicionLeida !== d.edicion) callar(); // pasó la medianoche mientras se leía: la de ayer ya no es la portada

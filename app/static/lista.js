@@ -1,4 +1,4 @@
-import { archivo, sierraDelMes } from './arte-archivo.js';
+import { archivo, primeraPagina, sierraDelMes } from './arte-archivo.js';
 import { satsConUnidad, unidadSats, agruparPorMes, comisionesDeRed, cuentaDelMes, hoyISO, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, ultimoMovimiento, entero, etiquetasUsadas, tituloMes, fechasDeMes, fechaCorta, fechaLarga, filtrarMovimientos, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, usdMovimiento, usd0, usdSigno } from './lib.js';
 import { avisar } from './avisar.js';
 import { cargarCompras } from './datos.js';
@@ -328,10 +328,11 @@ export function pintarLista() {
     host.innerHTML = `<li class="vacio${ilu ? ' con-ilu' : ''}${!S.cargado ? ' cargando' : ''}">${ilu}${!S.cargado ? 'Cargando compras…' : S.errorCarga ? `<span class="vacio-t">${vozLibro() ? 'No se pudieron cargar las compras.' : 'No se pudieron cargar tus compras.'}</span><span class="vacio-que">Lo anotado sigue guardado en el libro; casi siempre es la conexión.</span><button type="button" class="secundario" id="l-reintentar">Volver a intentar</button>` : ''}</li>`;
     if (S.cargado && !S.errorCarga) {
       const inicio = host.firstElementChild;
-      inicio.classList.add('primera-pagina');
+      inicio.classList.add('primera-pagina','ar-vivero');
+      inicio.insertAdjacentHTML('afterbegin',primeraPagina(false));
       inicio.insertAdjacentHTML('beforeend', esAdmin() ? `<strong>Aún no hay compras</strong>
         <span>Con tu primera compra crecerá un pino en el valle.</span>
-        <button class="secundario" type="button" id="l-iniciar">Anotar primera compra</button>
+        <button type="button" id="l-iniciar">Anotar primera compra</button>
         <button class="enlace" type="button" id="l-importar">Importar desde CSV</button>` :
         '<strong>Aún no hay compras en el libro.</strong>');
     }

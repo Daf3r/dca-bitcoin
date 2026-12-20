@@ -3,6 +3,9 @@ import {enfocarHilo,indiceDelGrupo,prepararHilos} from './hilos.js';
 import {disponerViaje,encenderMes,moverCorte,pintarComparacion,pintarMes,viajeDe} from './viajes.js';
 import { colocarCantos, marcaPiedra, orillaDe } from './arte-piedras.js';
 import { recortePauta, fondoGaleria, emblemaHistoria, osoGaleria, posicionesCielo, constelacion, manta, mantaPrimer, partitura as dibujarPartitura, torre } from './arte-historia.js';
+import { cargarCompras } from './datos.js';
+import { primeraPagina } from './arte-archivo.js';
+import { abrirHoja } from './hoja.js';
 import { abeto, claroDelBosque, panoramaBosque, postal } from './arte-postal.js';
 import { cuatroEstaciones, dosBosques } from './postal-llegada.js';
 import { paisajeDeFecha } from './sala.js';
@@ -967,7 +970,7 @@ export function refrescarHistoria({ forzar = false } = {}) {
   if (!R?.items || !S.cargado) return;
   // Mover una compra de fecha conserva los sats y el número de compras.
   // Los editores sustituyen S.compras y el refresco del precio la conserva.
-  const f = firmaDe() + hoyISO() + ':' + (S.usuario ?? '');
+  const f = firmaDe() + hoyISO() + ':' + (S.usuario ?? '') + ':' + S.errorCarga + ':' + S.rol;
   if (origenMes && origenMes.usuario !== S.usuario) olvidarOrigen();
   if (visitaEstrella && (!R.nCompras || visitaEstrella.usuario !== S.usuario || visitaEstrella.rol !== S.rol)) salirDelCielo();
   if (!forzar && f === firmaHistoria && comprasPintadas === S.compras) return;
@@ -1745,14 +1748,47 @@ function prepararMomentos(eventos) {
   filtrarMomentos();
 }
 
+// Un fallo de lectura de las compras no es la primera página de un libro.
+function primeraHistoria() {
+  const vacio=$('dh-vacio');
+  vacio.hidden=R.nCompras > 0;
+  if (R.nCompras) return;
+  const error=S.errorCarga;
+  const mensaje=error ? 'No se pudo cargar la historia.' :
+    vozLibro() ? 'El viaje empieza con la primera compra.' : 'El viaje empieza con tu primera compra.';
+  vacio.innerHTML = `${primeraPagina(true)}${pose(error ? 'confundido' : 'mochila', { cumple: cumpleDeHoy() })}<span class="dh-principio">${mensaje}</span>`;
+  if (error) {
+    const boton=nodo('button','secundario','Volver a intentar');
+    boton.type='button';
+    boton.id='dh-reintentar';
+    boton.addEventListener('click',async ()=>{
+      boton.disabled=true;
+      try { await cargarCompras(); }
+      finally {
+        boton.disabled=false;
+        if (document.activeElement===document.body && !document.querySelector('dialog[open]')) {
+          const destino=boton.isConnected ? boton : $('t-historia');
+          destino.focus({preventScroll:true});
+        }
+      }
+    });
+    vacio.append(boton);
+  } else if (esAdmin()) {
+    const boton=nodo('button','','Anotar primera compra');
+    boton.type='button';
+    boton.id='dh-iniciar';
+    boton.addEventListener('click',()=>abrirHoja());
+    vacio.append(boton);
+  }
+}
+
 export function pintarHistoria() {
   guardarTaller();
   if (atril.open) guardarPauta();
   const lista = $('dh-linea'), med = $('dh-medallas');
   lista.textContent = '';
   med.textContent = '';
-  $('dh-vacio').hidden = R.nCompras > 0;
-  if (!R.nCompras) $('dh-vacio').innerHTML = `${pose('mochila', { cumple: cumpleDeHoy() })}${vozLibro() ? 'La historia del libro empieza con su primera compra.' : 'Tu historia empieza con tu primera compra.'}`;
+  primeraHistoria();
   $('dh-cuerpo').hidden = !R.nCompras;
   if (!R.nCompras) { parar(); datos = null; prepararHilos(null); abrirAlbum([]); pintarCordillera([]); prepararMomentos([]); return; }
   prepararGaleria();

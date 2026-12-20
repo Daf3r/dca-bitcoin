@@ -1180,14 +1180,21 @@
   </section>
 
   <section class="comienzo" id="comienzo" aria-labelledby="t-comienzo" hidden data-p="resumen">
-    <p class="com-k">Siguiente paso</p>
-    <h2 id="t-comienzo"></h2>
-    <p class="com-txt" id="com-txt"></p>
-    <ul class="com-datos">
-      <li><span>Racha</span><b id="com-racha"></b><small id="com-racha-sub"></small></li>
-      <li><span>Después</span><b id="com-despues"></b><small>campamentos por delante</small></li>
-    </ul>
-    <button type="button" class="secundario" id="com-anotar">Anotar la siguiente compra</button>
+    <div class="com-ficha">
+      <div class="com-cab">
+        <div>
+          <p class="com-k">Siguiente paso</p>
+          <h2 id="t-comienzo"></h2>
+          <p class="com-txt" id="com-txt"></p>
+        </div>
+        <div id="com-mapa"></div>
+      </div>
+      <ul class="com-datos">
+        <li><span id="com-aporte"></span><b id="com-cantidad"></b><small id="com-estimacion"></small></li>
+        <li><span>Racha</span><b id="com-racha"></b><small id="com-racha-sub"></small></li>
+      </ul>
+      <button type="button" class="secundario" id="com-anotar">Anotar la siguiente compra</button>
+    </div>
   </section>
 
     <article class="rep rep-ganancia" id="rep-ganancia" aria-labelledby="t-ganancia" hidden data-p="resumen">
@@ -1276,7 +1283,7 @@
 
   <!-- Tu historia (antes dentro de «Tu cuenta»): una pestaña de la página. historia.js la pinta. -->
   <section class="historia-pg" id="historia" data-p="historia" aria-labelledby="t-historia">
-    <h2 id="t-historia" data-libro="La historia del libro">Tu historia</h2>
+    <h2 id="t-historia" tabindex="-1" data-libro="La historia del libro">Tu historia</h2>
     <p class="vacio con-ilu" id="dh-vacio" hidden></p>
     <div id="dh-cuerpo">
       <!-- (Campamento 68) El libro en cifras: cuatro datos del camino (desde cuándo, compras, semanas con compra y medallas), en una cinta. -->
@@ -1971,12 +1978,12 @@
   </div>
   <div class="dc-sesiones" id="dc-sesiones" hidden>
     <h2>Sesiones abiertas</h2>
-    <p>Los dispositivos donde tu cuenta está abierta. Si perdiste un teléfono o la dejaste en una computadora ajena, ciérrala desde aquí.</p>
+    <p>Cierra las sesiones de equipos que ya no usas o no reconoces.</p>
     <ul class="sis-lista" id="ses-lista"></ul>
     <!-- Conectar una tele (campamento 21B, solo quien administra): un código de un solo uso para una cuenta que solo mira; se teclea en la tele. -->
     <section class="tele-con" id="tele-con" aria-labelledby="tc-t" hidden>
       <h3 id="tc-t">Conectar una tele</h3>
-      <p class="dc-nota">La tele de la sala entra con un código de un solo uso y con una cuenta que solo mira (nunca con la tuya: desde la sala no se podrá anotar). En la tele: «Entrar con un código».</p>
+      <p class="dc-nota">En la tele, elige «Entrar con un código». El código se usa una vez y da acceso de solo lectura.</p>
       <div class="tc-quien" id="tc-quien" role="group" aria-labelledby="tc-quien-t"><span class="tc-k" id="tc-quien-t">¿Con qué cuenta entra la tele?</span><span class="tc-opciones" id="tc-opciones"></span></div>
       <button type="button" class="primario tc-crear" id="tc-crear">Crear código</button>
       <div class="tc-codigo" id="tc-codigo" hidden>
@@ -1991,7 +1998,8 @@
   </div>
   <div class="dc-sistema" id="dc-sistema" hidden>
     <h2>Estado del sistema</h2>
-    <p class="sis-res" id="sis-res" role="status">Cargando…</p>
+    <p class="sis-res" id="sis-res" role="status" tabindex="-1">Cargando…</p>
+    <button class="secundario" type="button" id="sis-reintentar" hidden>Reintentar</button>
     <ul class="sis-lista" id="sis-lista"></ul>
     <!-- Medidas de los aparatos (campamento 24, idea 44): lo que guardó «Medir este aparato» (/medir) en cada aparato; las últimas 50. -->
     <h3 id="sis-med-h">Medidas de los aparatos</h3>
@@ -2019,7 +2027,7 @@
     <p class="dc-nota sis-rg-res" id="sis-rg-res" role="status"></p>
     <!-- Probar la celebración (antes «vista previa temporal» en el menú; campamento 20): la animación con datos de prueba. No guarda nada ni queda en el Historial. -->
     <h3 id="dc-previa-t">Probar la celebración</h3>
-    <p class="dc-nota">La animación de una compra, una etapa o un hito (con la fiesta del pueblo) y las de la red (el halving y el bloque un millón), con datos de prueba. No guarda nada ni queda en el Historial.</p>
+    <p class="dc-nota">Con datos de prueba. No se guarda nada en el libro ni en el Historial.</p>
     <div class="dc-previa" id="dc-previa" role="group" aria-labelledby="dc-previa-t">
       <button type="button" data-previa="compra">Compra</button>
       <button type="button" data-previa="paso">Etapa</button>
@@ -2057,10 +2065,12 @@
 <!-- (Campamento 69) La paleta de comandos de la computadora: Ctrl+K o «?». Es también la ayuda de los atajos. -->
 <dialog id="d-paleta" class="d-paleta" aria-labelledby="pl-t">
   <h2 id="pl-t" class="sr">Comandos</h2>
-  <input type="text" id="pl-campo" role="combobox" aria-expanded="true" aria-controls="pl-lista" aria-autocomplete="list" aria-labelledby="pl-t" placeholder="¿Qué quieres hacer?" autocomplete="off" spellcheck="false" enterkeyhint="go">
+  <div class="pl-busca">
+    <input type="text" id="pl-campo" role="combobox" aria-expanded="true" aria-controls="pl-lista" aria-autocomplete="list" aria-labelledby="pl-t" placeholder="Buscar acciones" autocomplete="off" spellcheck="false" enterkeyhint="go">
+  </div>
   <ul id="pl-lista" role="listbox" aria-labelledby="pl-t"></ul>
-  <p id="pl-vacia" class="pl-vacia" hidden>No hay un comando con ese nombre.</p>
-  <div class="pl-pie"><span aria-hidden="true"><kbd>↑</kbd> <kbd>↓</kbd> elegir · <kbd>Enter</kbd> hacerlo</span><button type="button" class="enlace" id="pl-cerrar">Cerrar</button></div>
+  <p id="pl-vacia" class="pl-vacia" role="status" hidden>No hay un comando con ese nombre.</p>
+  <div class="pl-pie"><span aria-hidden="true"><span><kbd>↑</kbd> <kbd>↓</kbd> Elegir</span> <span><kbd>Enter</kbd> Aceptar</span></span><button type="button" class="enlace" id="pl-cerrar">Cerrar</button></div>
 </dialog>
 
 <dialog id="d-cambios" aria-labelledby="cam-t">

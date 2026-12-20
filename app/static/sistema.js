@@ -141,14 +141,48 @@ export function filasDelEstado(e) {
   return f;
 }
 
+// Las luces respetan el orden de las ocho filas. Cada diagnóstico se sigue
+// leyendo íntegro en la lista, también en alto contraste o sin la tira.
+function senales(filas) {
+  const tira=document.createElement('span');
+  tira.setAttribute('aria-hidden','true');
+  for (const fila of filas) {
+    const luz=document.createElement('i');
+    luz.dataset.estado=fila.dataset.estado;
+    tira.append(luz);
+  }
+  return tira;
+}
+
+let consulta=0;
+const reintentar=$('sis-reintentar');
+reintentar.addEventListener('click', () => {
+  if (!reintentar.hasAttribute('aria-disabled')) pintarSistema();
+});
+
 export async function pintarSistema() {
-  const res = $('sis-res');
-  res.textContent = 'Cargando…';
+  const res=$('sis-res'), turno=++consulta;
+  res.textContent='Cargando…';
+  res.removeAttribute('data-fallo');
+  reintentar.setAttribute('aria-disabled','true');
   let e;
-  try { e = await api('/api/sistema'); } catch (err) { res.textContent = `No se pudo cargar. ${err.message}`; return; }
+  try { e=await api('/api/sistema'); } catch (err) {
+    if (consulta!==turno) return;
+    const anterior=$('sis-lista').childElementCount ? ' Se muestra la última consulta.' : '';
+    res.textContent=`No se pudo cargar.${anterior} ${err.message}`;
+    res.toggleAttribute('data-fallo',true);
+    reintentar.removeAttribute('aria-disabled');
+    reintentar.hidden=false;
+    return;
+  }
+  if (consulta!==turno) return;
   const filas = filasDelEstado(e);
   const revisar = filas.filter((li) => li.dataset.estado !== 'ok').length;
   res.textContent = revisar ? `${revisar} ${revisar === 1 ? 'cosa por revisar' : 'cosas por revisar'}.` : 'Todo en orden.';
+  res.append(senales(filas));
+  if (document.activeElement===reintentar) res.focus();
+  reintentar.hidden=true;
+  reintentar.removeAttribute('aria-disabled');
   $('sis-lista').replaceChildren(...filas);
   pintarMedidas(e.medidas ?? [], e.ahora);
   pintarResguardo(e.resguardo);

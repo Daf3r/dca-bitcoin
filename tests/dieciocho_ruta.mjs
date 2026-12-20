@@ -197,6 +197,66 @@ async function comprobarGlobo(p) {
 
 // La figura ocupa el hueco que deja el texto. Medimos también el título
 // partido en dos líneas porque la hoja puede caber aunque lo tape la X.
+// La lista recuerda su scroll al cerrar el diálogo. La acción que se haría
+// con Enter debe quedar a la vista, también después de filtrar o reabrir.
+async function comprobarComandos(p,lector) {
+  const comprobar=async etapa=>{
+    const estado=await p.locator('#d-paleta[open]').evaluate(d=>{
+      const l=d.querySelector('#pl-lista'), r=l.getBoundingClientRect();
+      const a=d.querySelector('[aria-selected=true]'), b=a.getBoundingClientRect();
+      const foco=document.activeElement;
+      return {
+        elegida:foco.id==='pl-campo' && foco.getAttribute('aria-activedescendant')===a.id,
+        visible:b.top>=r.top-1 && b.bottom<=r.bottom+1,
+        cabe:d.scrollWidth===d.clientWidth && l.scrollWidth===l.clientWidth &&
+          d.querySelector('#pl-cerrar').getBoundingClientRect().bottom<=innerHeight+1,
+        anotar:l.innerText.includes('Anotar compra'),
+      };
+    });
+    assert.deepEqual(estado,{elegida:true,visible:true,cabe:true,anotar:!lector},etapa);
+  };
+  await p.keyboard.press('Control+k');
+  await p.keyboard.press('End');
+  await comprobar('Fin');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#d-paleta[open]',{state:'detached'});
+  await p.keyboard.press('Control+k');
+  await comprobar('Reabrir después de Fin');
+  await p.keyboard.press('End');
+  await p.keyboard.press('a');
+  await comprobar('Filtrar después de Fin');
+  await p.click('#pl-cerrar');
+  console.log('403 · El resultado activo queda a la vista');
+}
+
+// La última lectura no debe confundirse con una consulta nueva cuando
+// se pierde la conexión. Se puede reintentar sin salir de Tu cuenta.
+async function comprobarEstado(p) {
+  await p.click('#cuenta-btn');
+  await p.click('#dc-sistema-btn');
+  await p.waitForSelector('#sis-lista .sis-fila');
+  const actuales=await p.locator('#sis-lista > li').evaluateAll(filas=>filas.map(f=>f.dataset.estado));
+  assert.ok(actuales.includes('ok'));
+  await p.click('#dc-volver');
+  const fallar=r=>r.fulfill({status:503,json:{error:'Servicio temporalmente no disponible'}});
+  await p.route('**/api/sistema',fallar);
+  try {
+    await p.click('#dc-sistema-btn');
+    await p.waitForFunction(()=>document.getElementById('sis-res').textContent.includes('No se pudo'));
+    assert.match(await p.textContent('#sis-res'),/última consulta/i);
+    assert.equal(await p.locator('#sis-res i').count(),0);
+  } finally {await p.unroute('**/api/sistema',fallar);}
+  await p.locator('#sis-reintentar').press('Enter');
+  await p.waitForSelector('#sis-res i');
+  const luces=await p.locator('#sis-res i').evaluateAll(items=>items.map(i=>i.dataset.estado));
+  assert.deepEqual(luces,actuales);
+  assert.ok(await p.locator('#sis-reintentar').isHidden());
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'sis-res');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#d-cuenta[open]',{state:'detached'});
+  console.log('404 · Última lectura, reintento y estado de cada servicio');
+}
+
 async function comprobarAnotar(p) {
   for (const [width, letra] of [[320,'muy-grande'],[390,'']]) {
     await p.setViewportSize({width,height:844});
@@ -273,6 +333,90 @@ async function comprobarEntrada(navegador) {
   } finally {srv.parar();}
 }
 
+// 405 · En escritorio la tarjeta vive en una columna estrecha. Las extras
+// cuentan para llegar, pero no deben convertirse en la referencia habitual.
+async function comprobarPrimeras(navegador) {
+  const srv=await servidor('hoy');
+  try {
+    const {p,abrir,cerrar}=await pagina(navegador,srv.url,{
+      width:1280,height:800,efectos:'ninguno',config:{pestanas:'si'},
+    });
+    try {
+      p.setDefaultTimeout(40_000);
+      let segunda=false;
+      await p.route('**/api/compras',async ruta=>{
+        const respuesta=await ruta.fetch(), [una]=await respuesta.json();
+        // Con la extra quedará un solo sat. La compra habitual vale 100 sats.
+        const extra={...una,extra:true,sats:segunda?49_899:49_999};
+        const json=segunda?[extra,{...una,id:una.id+1,extra:false,sats:100}]:[extra];
+        await ruta.fulfill({response:respuesta,json});
+      });
+      await abrir();
+      await p.waitForSelector('#com-cantidad:not(:empty)');
+      assert.equal(await p.textContent('#com-aporte'),'Solo extras');
+      assert.match(await p.textContent('#dia-clasif'),/SE BUSCA 1 sat para llegar a 50k sats/);
+      assert.match(await p.innerText('#com-txt'),/^Falta 1 sat$/);
+      assert.doesNotMatch(await p.innerText('#com-estimacion'),/cubriría|faltarían/);
+      assert.ok(await p.locator('#t-comienzo').evaluate(el=>{
+        const palabra=document.createRange();
+        palabra.setStart(el.firstChild,0);
+        palabra.setEnd(el.firstChild,'Rumbo'.length);
+        return palabra.getClientRects().length===1 && el.scrollWidth<=el.clientWidth;
+      }), 'Rumbo cabe entero en la columna de escritorio');
+      segunda=true;
+      await p.setViewportSize({width:320,height:680});
+      await abrir();
+      await p.waitForSelector('#com-cantidad:not(:empty)');
+      assert.equal(await p.innerText('#com-cantidad'),'100 sats');
+      assert.match(await p.innerText('#com-txt'),/^Falta 1 sat$/);
+      assert.match(await p.innerText('#com-estimacion'),/Una compra igual/);
+      assert.ok(await p.locator('#comienzo').evaluate(el=>el.scrollWidth<=el.clientWidth));
+      console.log('405 · Primeras compras y extras en dos anchos');
+    } finally {await cerrar();}
+  } finally {srv.parar();}
+}
+
+// 406 · Sin conexión no sabemos si el libro está vacío. Un reintento
+// recupera la página sin ofrecer escribir en el libro a quien solo lee.
+async function comprobarInicio(navegador) {
+  const srv=await servidor('vacio');
+  try {
+    for (const lector of [false,true]) {
+      const {p,cerrar}=await pagina(navegador,srv.url,{
+        width:320,height:680,efectos:'ninguno',lector,config:{pestanas:'si',letra:'muy-grande'},
+      });
+      try {
+        p.setDefaultTimeout(30_000);
+        await p.route('**/api/compras',ruta=>ruta.fulfill({status:503,json:{}}));
+        await p.goto(srv.url+'/?motor=svg');
+        await p.waitForSelector('#sk-cards[hidden]',{state:'attached'});
+        for (let i=0;i<4 && await p.locator('dialog[open]').count();i++) await p.keyboard.press('Escape');
+        await p.click('#pestanas [data-pestana="historia"]');
+        await p.waitForSelector('#dh-vacio:not([hidden])');
+        assert.doesNotMatch(await p.innerText('#dh-vacio'),/primera compra/i);
+        assert.equal(await p.locator('#dh-iniciar').count(),0);
+        await p.unroute('**/api/compras');
+        await p.press('#dh-reintentar','Enter');
+        await p.waitForSelector('#dh-vacio .oso-pose-mochila');
+        assert.equal(await p.locator('#dh-iniciar').isVisible(),!lector);
+        if (!lector) {
+          await p.press('#dh-iniciar','Enter');
+          await p.waitForSelector('#hoja');
+          await p.keyboard.press('Escape');
+          await p.waitForSelector('#hoja',{state:'hidden'});
+          await p.waitForSelector('#dh-iniciar:focus');
+        }
+        await p.press('#pestanas [data-pestana="movimientos"]','Enter');
+        await p.waitForSelector('#lista .ar-vivero');
+        assert.equal(await p.locator('#l-iniciar').isVisible(),!lector);
+        assert.equal(await p.locator('.ar-paisaje[aria-hidden=true] svg').count(),2);
+        assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+        console.log('406 · Historia recuperada, libro vacío y permisos',lector?'lectura':'escritura');
+      } finally {await cerrar();}
+    }
+  } finally {srv.parar();}
+}
+
 const nav = await chromium.launch(), libro = await servidor('portafolio');
 try {
   for (const [lector, tema, letra, medidas] of [
@@ -287,7 +431,10 @@ try {
       p.setDefaultTimeout(40_000);
       await p.clock.setFixedTime(new Date('2026-12-20T17:00:00-06:00'));
       await abrir();
-      if (!lector) await comprobarLuna(p);
+      if (!lector) {
+        await comprobarLuna(p);
+        await comprobarEstado(p);
+      }
       assert.equal(await p.locator('#anotar').isVisible(),!lector);
       for (const [width,height] of medidas) {
         await p.setViewportSize({width,height});
@@ -295,6 +442,7 @@ try {
         await p.click('#pestanas [data-pestana="resumen"]');
         await p.waitForSelector('#tramo');
         await comprobarResumen(p);
+        if(width===320 || width===844 || width===1280)await comprobarComandos(p,lector);
         const movil=width<1100;
         for (const tab of ['graficos','historia','movimientos']) {
           await p.click('#pestanas [data-pestana="'+tab+'"]');
@@ -345,6 +493,8 @@ try {
       else await comprobarAnotar(p);
     } finally {await cerrar();}
   }
+  await comprobarPrimeras(nav);
+  await comprobarInicio(nav);
   await comprobarEntrada(nav);
 } finally {
   await nav.close();
