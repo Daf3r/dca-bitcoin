@@ -3,6 +3,9 @@
 // Las lecturas grandes (compras, traslados, histórico) guardan en memoria su ETag y su cuerpo: al volver a pedirlas se manda
 // `If-None-Match` y, si no cambiaron, el servidor contesta 304 sin cuerpo. La API sigue en `no-store`: esto es solo de esta página.
 const CON_ETAG = /^\/api\/(compras|traslados|historico)(\?|$)/;
+// Una colección vacía llega como []. Una respuesta a medias no debe
+// sustituir lo ya leído ni quedarse en memoria para una futura respuesta 304.
+const LISTAS = /^\/api\/(compras|traslados|wallets|mensajes|capsulas|piedritas|cumples|firmas)(\?|$)/;
 const guardadas = new Map();
 // Si el servidor se reinicia (o Caddy no lo alcanza) una lectura se reintenta sola unos segundos antes de rendirse; las escrituras no
 // se repiten nunca (podrían duplicarse). Una página de error de Caddy o de Cloudflare no es JSON: un 503 de la app sí lo es y no se reintenta.
@@ -50,14 +53,18 @@ export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/js
     await new Promise((ok) => setTimeout(ok, ESPERAS_MS[i]));
   }
   if (r.status === 304 && previa) return previa.json;
-  if (r.status === 204) return null;
+  if (r.status === 204 && !leyendo) return null;
   if (descarga && r.ok) return r;
-  const j = await r.json().catch(() => null);
+  const j = await r.json().catch(() => undefined);
   if (r.status === 401) {
     location.assign('/login');
     throw Object.assign(new Error('Tu sesión venció.'), { status: 401 });
   }
-  if (!r.ok) throw Object.assign(new Error(j?.error || `Error ${r.status}.`), { status: r.status, datos: j });
+  if (!r.ok) throw Object.assign(new Error(j?.error || `Error ${r.status}.`), { status: r.status, datos: j ?? null });
+  if (j === undefined || (leyendo && LISTAS.test(ruta) && !Array.isArray(j))
+      || (leyendo && /^\/api\/historico(\?|$)/.test(ruta) && !Array.isArray(j?.precios))) {
+    throw Object.assign(new Error('La respuesta del servidor llegó incompleta.'), { status: 0 });
+  }
   const etag = r.headers.get('ETag');
   if (leyendo && etag && CON_ETAG.test(ruta)) guardadas.set(ruta, { etag, json: j });
   return j;

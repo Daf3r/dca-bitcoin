@@ -153,3 +153,11 @@ Una preferencia para empezar una ficha en blanco puede volver a «Mi wallet». A
 En el álbum manual, la leyenda y el selector de duración pueden ocupar una fila más. El mando conserva su posición al pasar por las once láminas, incluso en 920 × 550 y 1024 × 768. La franja de atajos respeta el borde inferior que comunica el navegador. La ilustración conserva margen para su acercamiento cuando la ayuda ocupa dos líneas.
 
 `node tests/diecisiete_album.mjs` comprueba la posición de los botones, el tamaño de las leyendas y la separación de la ayuda con márgenes simulados en los cuatro lados. Se revisó además la preferencia automática de movimiento reducido hasta 3840 × 2160. Un recorte físico que el televisor no comunique al navegador requiere verlo en ese aparato.
+
+## 386 · Recuperar la lectura de Cartas
+
+Una conexión puede cortarse después de que el navegador haya recibido un estado de éxito. Se reprodujo el fallo de Cartas interrumpiendo el cuerpo de la respuesta justo después de abrir el libro. Si falla una colección opcional, la vista conserva los últimos datos válidos de esa página. En la primera carga parte de una lista vacía. Una colección vacía recibida correctamente sí actualiza la vista.
+
+El transporte descarta las lecturas incompletas antes de guardar su etiqueta de versión. Las respuestas sin cuerpo al borrar siguen siendo válidas. Ante una escritura sin confirmar se mantiene el procedimiento de consulta del recibo. No se repite la escritura automáticamente.
+
+`node tests/diecisiete_apertura.mjs` simula el corte al abrir y al volver, una colección nula, una respuesta de otro tipo, la recuperación y una lectura 304 de traslados. `node tests/cuarta_envios.mjs` y `node tests/duodecima_confirmacion.mjs` comprueban las escrituras cuya confirmación se pierde.

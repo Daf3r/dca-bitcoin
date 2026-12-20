@@ -61,4 +61,48 @@ try {
       await cerrar();
     }
   }
+  // 386 · Una lectura cortada después de recibir las cabeceras es un
+  // fallo de transporte. No debe vaciar las cartas ni envenenar un 304.
+  const {p,abrir,cerrar}=await pagina(b,s.url,{width:320,height:640,muestra:true,efectos:'ninguno'});
+  p.setDefaultTimeout(25000);
+  let respuesta={status:200,contentType:'application/json',body:'[{"id":'};
+  await p.route('**/api/capsulas',r=>r.fulfill(respuesta));
+  await abrir();
+  const cartas=()=>p.evaluate(async()=>{
+    const {S}=await import(document.querySelector('link[href^="/estado.js"]').href);
+    return S.capsulas?.map(c=>c.id) ?? null;
+  });
+  const actualizar=()=>p.evaluate(async()=>{
+    const {actualizarSuave}=await import(document.querySelector('link[href^="/datos.js"]').href);
+    await actualizarSuave({regreso:true});
+  });
+  assert.deepEqual(await cartas(),[]);
+  respuesta={json:[{id:22,abierta:false,abre_fecha:'2030-01-01'}]};
+  await actualizar();
+  assert.deepEqual(await cartas(),[22]);
+  for (respuesta of [{status:204},{body:'null'},{body:'{}'},{body:'['}]) {
+    await actualizar();
+    assert.deepEqual(await cartas(),[22]);
+    assert.equal(await p.locator('#cap-lista [data-id="22"]').count(),1);
+  }
+  respuesta={json:[]};
+  await actualizar();
+  assert.deepEqual(await cartas(),[]);
+  const marcas=[];
+  await p.route(/\/api\/traslados\?corte$/,r=>{
+    marcas.push(r.request().headers()['if-none-match']);
+    if (marcas.length===1) return r.fulfill({json:[{id:8}],headers:{ETag:'"completa"'}});
+    if (marcas.length===2) return r.fulfill({body:'null',headers:{ETag:'"erronea"'}});
+    return r.fulfill({status:304});
+  });
+  const leer=()=>p.evaluate(async()=>{
+    const {api}=await import(document.querySelector('link[href^="/estado.js"]').href);
+    return api('/api/traslados?corte').catch(e=>e.status);
+  });
+  assert.deepEqual(await leer(),[{id:8}]);
+  assert.equal(await leer(),0);
+  assert.deepEqual(await leer(),[{id:8}]);
+  assert.deepEqual(marcas,[undefined,'"completa"','"completa"']);
+  await cerrar();
+  console.log('386 · cartas interrumpidas y recuperación de la última lectura completa');
 } finally {s.parar();await b.close();}
