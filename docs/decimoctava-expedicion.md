@@ -96,7 +96,13 @@ Una carta de camino al servidor podía cerrar la siguiente y borrar su texto. La
 
 La carta se fecha con el día de El Salvador en la lista y al leerla, también entre las seis de la tarde y medianoche. El sobre se abre contra la sierra y un oso lleva el matasellos. El título recibe el foco para empezar por la primera línea. El cierre permanece a mano y devuelve el foco al botón de lectura. Al salir, el diálogo vacía la carta. Si la anulación se confirmó y falla la consulta siguiente, la carta anulada se retira igualmente de la lista.
 
+## 413 · Un refugio por libro de cumbre
+
+Cada libro lleva la silueta de su campamento. El oso espera con la mochila de noche o lee junto al lago al amanecer. El campo de firma se desplaza hasta quedar entero al recibir el foco y las acciones tienen espacio propio. Guardar, borrar o volver a abrir conserva la cumbre a la que pertenecía cada firma. Si falla la consulta de la familia después de una confirmación, el libro incorpora el cambio que el servidor ya aceptó.
+
 ### Comprobación reproducible
+
+- `node tests/dieciocho_ruta.mjs` retiene una firma mientras se abre el siguiente refugio. Simula un fallo al consultar la lista después de guardar y de borrar. El bloque 19 comprueba la lectura, el borrado y Deshacer con dos cuentas.
 
 - `node tests/dieciocho_ruta.mjs` retrasa la primera respuesta mientras se escribe la segunda carta, simula un error al guardar el rótulo y abre una carta larga en vertical y apaisado.
 

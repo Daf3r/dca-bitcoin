@@ -3074,21 +3074,28 @@
 <!-- El libro de cumbre (campamento 19): las firmas de quien llegó a un campamento. Lo leen todos; firma cada persona la suya (también un
      lector) y el dueño puede quitar cualquiera. Todo entra con textContent (firmas.js). El papel es claro en los dos temas, como un cuaderno. -->
 <dialog id="d-firmas" class="d-firmas" aria-labelledby="fi-t">
+  <div class="fi-hojas">
   <article class="fi-papel">
-    <header class="fi-cab"><p class="fi-marca">Libro de cumbre</p><h2 id="fi-t" tabindex="-1"></h2><p class="fi-ayuda">Quien llega hasta aquí deja su firma. La lee toda la familia.</p></header>
+    <div id="fi-vista" aria-hidden="true"></div>
+    <header class="fi-cab">
+      <p class="fi-marca">Libro de cumbre</p>
+      <h2 id="fi-t" tabindex="-1"></h2>
+      <p class="fi-ayuda">Tu familia puede leer las firmas.</p>
+    </header>
     <ol class="fi-lista" id="fi-lista"></ol>
     <p class="fi-estado" id="fi-estado" role="status"></p>
   </article>
   <form id="f-firma" class="fi-form" novalidate>
     <div class="fi-campos" id="fi-campos">
       <label for="fi-texto">Tu firma</label>
-      <input id="fi-texto" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Por ejemplo: Aquí estuve, con frío y con ganas" aria-describedby="fi-cuenta">
+      <input id="fi-texto" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Llegamos juntos" dir="auto" aria-describedby="fi-cuenta fi-error">
       <p class="cap-cuenta" id="fi-cuenta">0 de 80</p>
     </div>
-    <p class="fi-cerrado" id="fi-cerrado" hidden>Este campamento se firma cuando el libro llega hasta aquí.</p>
+    <p class="fi-cerrado" id="fi-cerrado" hidden>Podrás firmar al llegar a este campamento.</p>
     <p class="hoja-error" id="fi-error" role="alert"></p>
   </form>
-  <!-- Los botones van fuera del formulario (el de firmar con form="f-firma"): así se quedan pegados abajo aunque el libro sea largo. -->
+  </div>
+  <!-- El pie y las páginas tienen su propio espacio, incluso con letra grande. -->
   <div class="d-bot"><button type="button" id="fi-cerrar">Cerrar</button><button type="button" id="fi-borrar" hidden>Borrar mi firma</button><button type="submit" form="f-firma" class="primario" id="fi-guardar">Firmar</button></div>
 </dialog>
 

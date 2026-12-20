@@ -5,9 +5,9 @@ import { avisar } from './avisar.js';
 // dejamos que Guardar, Intro y Quitar compitan por la misma escritura.
 export function edicion(dlg, progreso = 'Guardando…') {
   const form = dlg.querySelector('form');
-  const principal = form.querySelector('button[type="submit"]');
-  const quitar = form.querySelector('[id$="-quitar"], #msg-borrar');
-  const cancelar = form.querySelector('[id$="-cancelar"]');
+  const principal = dlg.querySelector('button[type="submit"]');
+  const quitar = dlg.querySelector('[id$="-quitar"], [id$="-borrar"]');
+  const cancelar = dlg.querySelector('[id$="-cancelar"], [id$="-cerrar"]');
   const error = form.querySelector('[role="alert"]');
   let version = 0;
   const cambio = () => { version++; };
@@ -15,7 +15,7 @@ export function edicion(dlg, progreso = 'Guardando…') {
 
   function abrir() {
     cambio();
-    dlg.showModal();
+    if (!dlg.open) dlg.showModal();
   }
 
   async function enviar(peticion, confirmar, borrando = false) {

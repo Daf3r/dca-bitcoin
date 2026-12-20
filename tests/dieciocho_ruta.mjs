@@ -359,6 +359,56 @@ async function comprobarCorreo(navegador,url) {
   } finally {await cerrar();}
 }
 
+// Cambiar de campamento mientras se sella la firma. El aviso corresponde
+// a la primera cumbre y un fallo de lectura no invalida el recibo de escritura.
+async function comprobarFirmas(p) {
+  const cumbre=(hito,alcanzado=true)=>p.evaluate(detail=>{
+    document.dispatchEvent(new CustomEvent('libro:firmas',{detail}));
+  },{hito,alcanzado});
+  let liberar;
+  const espera=new Promise(fin=>{liberar=fin;});
+  const demorar=async ruta=>{
+    const response=await ruta.fetch();
+    await espera;
+    await ruta.fulfill({response});
+  };
+  const fallar=r=>r.fulfill({status:503,json:{error:'No hay lectura'}});
+  await p.route('**/api/firmas/100000',demorar);
+  await p.route('**/api/firmas',fallar);
+  try {
+    await cumbre(100000);
+    await p.fill('#fi-texto','Al pie de los pinos');
+    await p.click('#fi-guardar');
+    await p.keyboard.press('Escape');
+    await cumbre(1000000);
+    await p.fill('#fi-texto','Junto al lago');
+    liberar();
+    await p.waitForSelector('#fi-guardar:enabled',{state:'attached'});
+    assert.ok(await p.isVisible('#d-firmas[open]'),'Otra firma cerró el mirador');
+    assert.equal(await p.inputValue('#fi-texto'),'Junto al lago');
+    assert.equal(await p.locator('#fi-vista').getAttribute('data-refugio'),'mirador');
+    await p.click('#fi-cerrar');
+    await cumbre(100000);
+    assert.equal(await p.locator('#fi-vista').getAttribute('data-refugio'),'cabana');
+    assert.equal(await p.inputValue('#fi-texto'),'Al pie de los pinos');
+    await p.click('#fi-borrar');
+    await p.waitForSelector('#d-firmas[open]',{state:'detached'});
+    await cumbre(100000);
+    assert.equal(await p.inputValue('#fi-texto'),'');
+    await p.click('#fi-cerrar');
+    await cumbre(10000000,false);
+    assert.equal(await p.locator('#fi-vista').getAttribute('data-refugio'),'observatorio');
+    assert.equal(await p.isVisible('#fi-guardar'),false);
+    assert.equal(await p.locator('#d-firmas').evaluate(d=>d.scrollWidth-d.clientWidth),0);
+    await p.click('#fi-cerrar');
+    console.log('413 · Los refugios conservan su identidad y sus firmas');
+  } finally {
+    liberar();
+    await p.unroute('**/api/firmas/100000',demorar);
+    await p.unroute('**/api/firmas',fallar);
+  }
+}
+
 async function comprobarAnotar(p) {
   for (const [width, letra] of [[320,'muy-grande'],[390,'']]) {
     await p.setViewportSize({width,height:844});
@@ -595,6 +645,7 @@ try {
       else {
         await comprobarAnotar(p);
         await comprobarEspera(p);
+        await comprobarFirmas(p);
       }
     } finally {await cerrar();}
   }
