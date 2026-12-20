@@ -3628,7 +3628,7 @@ setInterval(() => { if (document.visibilityState === 'visible' && !tvDormida()) 
 // los enseña uno tras otro, solo con «todos»). Un cambio a saltos, no una animación que corra siempre.
 let estirados = -1, gestoHecho = -1, ultimaRonda = -1;
 setInterval(() => {
-  if (tvDormida()) return;
+  if (tvDormida() || document.documentElement.hasAttribute('data-am-pausa')) return;
   const C = globalThis.window?.libroCielo, h = C?.hora?.() ?? 0, slot = Math.floor(h * 12);
   // (Campamento 47) De 8:05 a 17:25, cada diez minutos, un gesto a saltos de seis segundos (cielo.js: gestoDeLosOsos): uno mira hacia
   // el pueblo, los otros se recuestan en el grande o el grande se estira. Solo un cambio al empezar y otro al acabar; el CSS lo enseña con «todos».

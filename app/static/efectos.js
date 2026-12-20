@@ -62,6 +62,9 @@
     );
   };
   const efectivo = () => {
+    // La pantalla compartida puede tener varios espectadores. Respetar
+    // el ajuste del sistema sin modificar el del libro en este aparato.
+    if (sistema.matches && (raiz.hasAttribute('data-solo-paisaje') || raiz.hasAttribute('data-visita'))) return 'ninguno';
     const pref = preferencia();
     if (pref !== 'auto') return pref;
     if (sistema.matches) return 'ninguno';

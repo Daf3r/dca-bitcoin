@@ -21,7 +21,7 @@ export function instalarParallax() {
   const host = document.getElementById('montana');
   if (!escena || !host) return;
   escena.addEventListener('click', (e) => {
-    if (e.target !== host && e.target !== escena) return;
+    if ((e.target !== host && e.target !== escena) || raiz.hasAttribute('data-am-pausa')) return;
     const r = escena.getBoundingClientRect();
     brisa(escena, e.clientX - r.left, e.clientY - r.top);
   });
@@ -168,12 +168,16 @@ export function instalarParallax() {
     pedir();
   }).observe(host, { childList: true });
   escena.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse' || !conAmbiente()) return;
+    if (e.pointerType !== 'mouse' || !conAmbiente() || raiz.hasAttribute('data-am-pausa')) return;
     const r = escena.getBoundingClientRect();
     px = ((e.clientX - r.left) / (r.width || 1) - 0.5) * 2;
     pedir();
   });
-  escena.addEventListener('pointerleave', () => { px = 0; pedir(); });
+  escena.addEventListener('pointerleave', () => {
+    if (raiz.hasAttribute('data-am-pausa')) return;
+    px = 0;
+    pedir();
+  });
   pedir();
 }
 
