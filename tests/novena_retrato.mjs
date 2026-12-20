@@ -64,7 +64,13 @@ try {
     assert.equal(await boton.count(),1);
     // La portada también lleva data-vh el día que muestra el tronco.
     const tronco = p.locator('#dh-vistas button[data-vh="tronco"]');
+    // La entrada de Historia y el desplazamiento hasta la galería son
+    // independientes del diálogo. Confirmar qué se abrió antes de comparar
+    // la selección al regreso, sin repetir el clic ni saltar la animación.
+    await p.waitForSelector('#principal[data-pestana=historia]:not([data-entra])');
+    await tronco.scrollIntoViewIfNeeded();
     await tronco.click();
+    assert.equal(await tronco.getAttribute('aria-pressed'),'true',`Cámara seleccionada a ${width} antes del retrato`);
     await boton.scrollIntoViewIfNeeded();
     if (width===320) assert.deepEqual(cargas,[]);
     await foto('galeria-'+width);
@@ -91,7 +97,7 @@ try {
     assert.deepEqual(await readFile(await archivo.path()),await readFile(new URL('../app/static/latveria.webp',import.meta.url)));
     await p.keyboard.press('Escape');
     await p.waitForSelector('#dh-retrato:focus');
-    assert.equal(await tronco.getAttribute('aria-pressed'),'true');
+    assert.equal(await tronco.getAttribute('aria-pressed'),'true',`Cámara conservada a ${width} al regresar`);
     await p.waitForSelector('#d-retrato img[src]',{state:'detached'});
     await p.click('#dh-cambiar-oso');
     assert.equal(await p.locator('#cr-osos .an-oficio').count(),3);
