@@ -36,6 +36,30 @@ try {
     await p.waitForSelector('#lienzo .g-linea');
     const señal=id=>p.locator('#'+id+'-senal').textContent();
     assert.match(await señal('g'),/^En línea · Coinbase · hace 31 s$/);
+    // 391 · Ni el estado de la conexión ni «Ampliar» deben pisar
+    // las tres cifras, tampoco con texto ampliado en la vista de tableta.
+    async function separar(ancho, letra = false) {
+      await p.setViewportSize({width:ancho,height:873});
+      await p.evaluate(grande=>{
+        const raiz=document.documentElement;
+        if (grande) raiz.dataset.letra='grande';
+        else delete raiz.dataset.letra;
+      }, letra);
+      const regiones=await p.evaluate(()=>{
+        const q=s=>document.querySelector(s).getBoundingClientRect();
+        const estado=q('#g-senal'), lectura=q('#g-lectura'), boton=q('#g-ampliar');
+        return {
+          libre:estado.bottom<=lectura.top + .5,
+          boton:boton.left>=lectura.right - .5 || boton.top>=lectura.bottom - .5,
+          visible:estado.width>0 && lectura.height>0 && boton.width>0,
+          cabe:document.documentElement.scrollWidth<=innerWidth,
+        };
+      });
+      assert.deepEqual(regiones,{libre:true,boton:true,visible:true,cabe:true},'Gráficos a '+ancho+(letra?' ampliado':''));
+    }
+    for (const ancho of [1280,1024,700,390]) await separar(ancho);
+    await separar(820,true);
+    await separar(430);
     await p.click('#red-ultima summary');
     assert.match(await p.innerText('#red-ventana'),/60 minutos.*vagón/);
     await p.click('#rangos [data-r="30"]');
