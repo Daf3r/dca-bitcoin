@@ -2674,8 +2674,24 @@
   </div>
   <div class="db-dentro">
     <div id="db-opciones">
-      <label>Antes <select id="db-antes"></select></label>
-      <label>Después <select id="db-despues"></select></label>
+      <div class="db-anio">
+        <label>
+          <span><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#287979"/>
+            <path d="M4 19a12 12 0 0 1 24 0Z" fill="#ff9442"/><circle cx="16" cy="17" r="8" fill="#ffea9d"/>
+            <path d="M2 18h28v3H2Zm5 5h18v2H7Z" fill="#93e6cd"/></svg>Antes</span>
+          <select id="db-antes" aria-describedby="db-total-antes"></select>
+        </label>
+        <p id="db-total-antes"></p>
+      </div>
+      <div class="db-anio">
+        <label>
+          <span><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#344679"/>
+            <path d="M13 5a11 11 0 1 0 13 15A12 12 0 0 1 13 5Z" fill="#ffe497"/>
+            <path d="m23 3 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fff9d2"/></svg>Después</span>
+          <select id="db-despues" aria-describedby="db-total-despues"></select>
+        </label>
+        <p id="db-total-despues"></p>
+      </div>
     </div>
     <div id="db-paisaje">
       <div id="db-dibujos" aria-hidden="true"></div>
@@ -2689,11 +2705,11 @@
       <button type="button" data-pos="50">Ambos</button>
       <button type="button" data-pos="0">Después</button>
     </div>
-    <p id="db-leyenda">Desliza el separador. Cada pino representa un mes con compras.</p>
+    <p id="db-leyenda">Desliza para comparar. Cada pino marca un mes con compras.</p>
     <div id="db-detalle">
-      <button class="enlace" id="db-lista" type="button" aria-controls="db-datos" aria-expanded="false">Por mes</button>
-      <button class="enlace" type="button" id="db-postal" aria-haspopup="dialog">Postal</button>
-      <button id="db-sin" type="button" aria-pressed="false">Sin cifras</button>
+      <button class="enlace" id="db-lista" type="button" aria-controls="db-datos" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4m6-4v4M9 14h1m4 0h1m-6 3h1"/></svg>Por mes</button>
+      <button class="enlace" type="button" id="db-postal" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2zM3 16l5-5 3 3 4-4 6 6M7 8h1"/><circle cx="17" cy="8" r="1.5"/></svg>Postal</button>
+      <button id="db-sin" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-14 20 0-10 14-20 0ZM4 3l16 18"/><circle cx="12" cy="12" r="3"/></svg>Sin cifras</button>
     </div>
     <div id="db-datos" hidden>
       <p id="db-fases"></p>

@@ -1296,6 +1296,16 @@ function pintarBosques() {
   $('db-dibujos').innerHTML = fichas.map((a, i) => panoramaBosque(a.meses, tope, a.fase, i === 1)).join('');
   const sin = sinValores();
   $('db-opciones').hidden = sin;
+  for (const [i, id] of ['db-total-antes','db-total-despues'].entries()) {
+    const resumen = $(id);
+    resumen.replaceChildren();
+    if (sin) continue;
+    const activos = fichas[i].meses.filter(m => m.ultima);
+    const sats = activos.reduce((s,m) => s + m.sats,0);
+    const texto = activos.length === 1 ? '1 mes con compras' : activos.length + ' meses con compras';
+    const cantidad = sats >= 1e7 ? compacto(sats) : entero(sats);
+    resumen.append(nodo('b',null,cantidad + ' sats'), ' ', nodo('span',null,texto));
+  }
   $('db-izq').textContent = sin ? 'Antes' : antes.value;
   $('db-der').textContent = sin ? 'Después' : despues.value;
   $('db-fases').textContent = sin ? 'El refugio conserva las etapas alcanzadas.' :
@@ -1485,7 +1495,7 @@ document.addEventListener('libro:pestana', e => {
 $('db-cerrar').addEventListener('click', () => bosques.close());
 bosques.addEventListener('close', () => {
   if (bosques.open) return;
-  for (const id of ['db-dibujos','db-oso','db-calendario','db-filas','db-antes','db-despues','db-izq','db-der','db-fases']) $(id).replaceChildren();
+  for (const id of ['db-dibujos','db-oso','db-calendario','db-filas','db-antes','db-despues','db-izq','db-der','db-fases','db-total-antes','db-total-despues']) $(id).replaceChildren();
   regla.removeAttribute('aria-valuetext');
 });
 

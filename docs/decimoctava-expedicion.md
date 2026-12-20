@@ -227,6 +227,18 @@ lienzo local de 1504 × 1416. La actividad se ve en la forma del bosque.
 El archivo no incluye nombres, años ni importes. El reflejo, las luces y las
 nubes se mueven al abrir con efectos completos y se detienen por sí solos.
 
+## 427 · Dos años a la vista
+
+Los selectores del alba y la tarde cuentan los meses con compras y suman los
+sats comprados de cada año. Son aportes brutos, independientes del saldo final.
+El control del separador recorre el sendero sin cubrir los pinos. Las flechas
+de teclado, Inicio y Fin permiten recorrer todo el paisaje. «Por mes» conserva
+la tabla que lleva a los movimientos. «Sin cifras» retira los dos totales.
+
+`node tests/tercera_bosques.mjs` contrasta ambos importes con las filas,
+verifica el mirador, la guía y la privacidad, y ejecuta axe en tres anchos.
+`node tests/cuarta_historia.mjs` prueba el PNG y la vuelta desde Movimientos.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.

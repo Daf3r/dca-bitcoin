@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import axe from 'axe-core';
+import {compacto,entero} from '../app/static/lib.js';
 import { pagina, servidor } from './segunda_base.mjs';
 
 const browser = await chromium.launch(), srv = await servidor('mil');
@@ -25,6 +26,26 @@ try {
       assert.equal(capa.cantidad,capa.activos,'cada mes con compras tiene su abeto');
       assert.ok(capa.libres,'el oso se queda en el mirador por encima de los datos');
     }
+    async function comparar() {
+      for (const [i,id] of ['antes','despues'].entries()) {
+        const filas=await p.locator('#db-filas td:nth-child('+(i+2)+') .db-mes').allTextContents();
+        const activo=filas.length;
+        const total=filas.reduce((s,valor)=>s+Number(valor.replace(/\D/g,'')),0);
+        const resumen=p.locator('#db-total-'+id);
+        assert.equal(await resumen.locator('b').innerText(),(total>=1e7?compacto(total):entero(total))+' sats');
+        assert.match(await resumen.locator('span').innerText(),new RegExp('^'+activo+' mes'));
+        assert.ok(await resumen.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      }
+    }
+    async function guiaVisible() {
+      assert.ok(await p.locator('#db-paisaje').evaluate(el=>{
+        const r=el.getBoundingClientRect(), guia=el.querySelector('#db-corte i').getBoundingClientRect();
+        return guia.left>=r.left && guia.right<=r.right && guia.bottom<=r.bottom &&
+          guia.top>=r.top+r.height*.83;
+      }),'el control queda dentro del sendero también en los extremos');
+    }
+    await comparar();
+    await guiaVisible();
     const a = await p.inputValue('#db-antes'), b = await p.inputValue('#db-despues');
     assert.ok(a < b);
     await foto('bosques-' + width);
@@ -39,19 +60,23 @@ try {
     }
     await revisar();
     await p.locator('#db-regla').press('End');
+    await guiaVisible();
     assert.equal(await p.getAttribute('#db-regla', 'aria-valuetext'), a);
     await p.locator('#db-regla').press('Home');
+    await guiaVisible();
     assert.equal(await p.getAttribute('#db-regla', 'aria-valuetext'), b);
     await p.click('#db-mandos [data-pos="50"]');
     assert.equal(await p.inputValue('#db-regla'), '50');
     const anio = await p.locator('#db-antes option').first().getAttribute('value');
     await p.selectOption('#db-antes', anio);
     await p.selectOption('#db-despues', String(Number(anio) + 1));
+    await comparar();
     await p.click('#db-lista');
     assert.equal(await p.locator('#db-filas tr').count(), 13);
     assert.match(await p.innerText('#db-datos'), /sats/);
     await revisar();
     await p.click('#db-sin');
+    assert.equal(await p.locator('#db-opciones b').count(),0);
     assert.doesNotMatch(await p.innerText('#d-bosques'), /\d|sats|BTC/);
     await revisar();
     await p.keyboard.press('Escape');
