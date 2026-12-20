@@ -82,7 +82,12 @@ try{
       assert.ok(Math.abs(disco.width-disco.height)<.6,'El astro conserva su diámetro con cualquier alto de la tarjeta');
       const arboleda=await p.locator('#red-sierra svg').evaluate(svg=>{
         const area=svg.viewBox.baseVal, dibujo=svg.getBBox();
-        return dibujo.x>=area.x && dibujo.x+dibujo.width<=area.width;
+        const marco=svg.parentElement.getBoundingClientRect();
+        const contenido=[...svg.children].every(e=>{
+          const r=e.getBoundingClientRect();
+          return !r.width || (r.left>=marco.left-1 && r.right<=marco.right+1);
+        });
+        return contenido && dibujo.x>=area.x && dibujo.x+dibujo.width<=area.width;
       });
       assert.ok(arboleda,'Los pinos caben en el dibujo incluso al estirarlo a todo el ancho');
       const puentes=p.locator('#red-hora');
