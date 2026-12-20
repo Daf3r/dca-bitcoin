@@ -176,7 +176,33 @@
   <a href="#t-saldo" data-s="escena">Saldo</a><a href="#mercado" data-s="grafico">Gráfico</a><a href="#reportes" data-s="reportes">Reportes</a><a href="#compras" data-s="compras">Movimientos</a>
 </nav>
 <!-- Mini-cabecera: al bajar y perder de vista el saldo, queda una franja con el saldo y el precio; tocarla sube (minicab.js). -->
-<button type="button" class="minicab" id="minicab"><b id="minicab-saldo"></b> <i class="mc-alt" id="minicab-alt" aria-hidden="true" hidden><i class="mc-punto"></i></i> <span id="minicab-precio"></span><span class="sr"> Volver arriba</span></button>
+<button type="button" class="minicab" id="minicab"><b id="minicab-saldo"></b> <i class="mc-alt" id="minicab-alt" aria-hidden="true" hidden>
+  <svg viewBox="0 0 120 42" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="mc-roca" x2=".7" y2=".65">
+        <stop stop-color="#95d0c3"/><stop offset=".65" stop-color="#37727b"/><stop offset="1" stop-color="#153c4c"/>
+      </linearGradient>
+      <linearGradient id="mc-oro">
+        <stop stop-color="#ef8735"/><stop offset=".42" stop-color="#ffda77"/><stop offset="1" stop-color="#ffac3a"/>
+      </linearGradient>
+      <path id="mc-ruta" d="M0 34H15L45 25H60L75 19H120"/>
+    </defs>
+    <path fill="#51898a" d="M1 38 20 31 29 24 35 25 45 15 61 34 77 13 91 25 99 24 108 32 120 38Z"/>
+    <path fill="url(#mc-roca)" d="M10 39 32 30 45 18 49 18 60 4 72 16 76 13 88 31 113 39Z"/>
+    <path fill="#0c3341" d="M60 4 72 16 76 13 88 31 113 39H70L62 26 64 20 59 13 53 18Z"/>
+    <path fill="#285160" d="M60 4 71 18 74 28 91 38 77 35 68 23 65 19ZM48 19 32 30 46 25 52 18 40 36 24 39 38 32Z"/>
+    <path fill="#ffb946" d="M36 26 45 17 49 17 60 3 72 15 76 12 85 25 75 17 73 20 65 15 59 12 53 18 48 19 45 20Z"/>
+    <path fill="#fff8d7" d="M46 21 60 3 70 16 64 13 64 16 59 10 55 16 56 12ZM72 17 76 12 81 20 76 16Z"/>
+    <path fill="#0b3542" d="M0 40 18 37 22 28 26 37 29 32 32 36 41 33 55 39 84 35 91 30 95 33 99 26 101 34 105 30 109 37 120 40Z"/>
+    <path fill="#ffcb66" d="m29 11 1 4 3 1-3 1-1 4-1-4-3-1 3-1Zm61-5 .7 2.3 2.3.7-2.3.7L90 12l-.7-2.3L87 9l2.3-.7Z"/>
+    <g fill="none" stroke-linejoin="round">
+      <use href="#mc-ruta" stroke="#092630" stroke-width="4"/>
+      <use href="#mc-ruta" stroke="#86b4af" stroke-width="1.5" stroke-dasharray="2 2"/>
+      <use class="mc-paso" href="#mc-ruta" stroke="url(#mc-oro)" stroke-width="2.5"/>
+    </g>
+  </svg>
+  <i class="mc-via"></i><i class="mc-punto"></i>
+</i> <span id="minicab-precio"></span><span class="sr"> Volver arriba</span></button>
 <!-- Sprite de iconos (iconos.js): un solo trazo para todo. -->
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
   <symbol id="i-cima-alcanzada" viewBox="13 -34 19 32">

@@ -492,6 +492,9 @@ html[data-ganancia="color"] .saldo-d [data-tono="baja"] { color: var(--cielo-baj
 
 /* ------------------------------------------------------------- cuerpo */
 .col-principal, .col-lateral { display: contents; }
+html[data-tema="oscuro"]:not([data-contraste="alto"],[data-tv]) body {
+  background-image: url("relieve.svg"); background-size: 540px 340px;
+}
 /* Curvas de nivel muy tenues como fondo del «papel» (solo tema claro; mosaico estático de scripts/generar-curvas.mjs). */
 html[data-tema="claro"] body { background-image: url("curvas.svg"); background-size: 800px 800px; }
 .cuerpo {
@@ -2085,10 +2088,34 @@ html[data-efectos="todos"] #h-incierto[data-estado="confirmado"] .h-sello {
   border: 0; border-bottom: 1px solid var(--s3); background: var(--fondo); color: var(--txt); font: inherit; text-align: left; cursor: pointer;
   transform: translateY(-100%); visibility: hidden; transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0s 0.25s; }
 .minicab b { font: 650 min(1.0625rem, 5.2vw) var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; } /* en un renglón, también con 1,000 BTC a 320 px (campamento 20) */
-.mc-alt { position: relative; flex: 0 1 clamp(44px, 18vw, 96px); min-width: 20px; height: 4px; border-radius: 2px; background: var(--s3); }
-.mc-alt[hidden] { display: none; }
-.mc-alt::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); border-radius: 2px; background: var(--naranja); }
-.mc-punto { position: absolute; top: 50%; left: calc(var(--p, 0) * 100%); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--fondo); border: 2.5px solid var(--naranja); }
+.mc-alt {
+  position: relative; flex: 0 1 clamp(68px, 24vw, 128px); min-width: 16px; height: 42px;
+  container-type: inline-size;
+}
+.mc-alt svg { display: block; width: 100%; height: 100%; }
+.mc-paso { clip-path: inset(0 calc((1 - var(--p,0)) * 100%) 0 0); }
+/* El eje horizontal siempre es lineal entre hitos. Solo varía la altura:
+   las dos rampas de #mc-ruta bajan 9 y 6 unidades en el viewBox de 120 × 42. */
+.mc-punto {
+  --x: calc(120 * var(--p, 0));
+  --a: clamp(0px, (var(--x) - 15) * .3px, 9px);
+  --b: clamp(0px, (var(--x) - 60) * .4px, 6px);
+  position: absolute; left: calc(var(--p, 0) * 100%); top: calc(34px - var(--a) - var(--b));
+  width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  background: #062933; border: 2.5px solid #ffb842;
+  box-shadow: inset 0 1px 2px #00151d, 0 0 0 1px #553213b3, 0 0 8px #ff9f307d;
+}
+.mc-via { display: none; position: absolute; inset: 50% 0 auto; height: 2px; background: var(--s3); }
+@container (max-width: 54px) {
+  .mc-via { display: block; }
+  .mc-alt svg { display: none; }
+  .mc-punto { top: 50%; }
+}
+@media (forced-colors: active) {
+  .mc-alt svg { display: none; }
+  .mc-via { display: block; border-top: 1px solid ButtonText; }
+  .mc-punto { top: 50%; border-color: ButtonText; }
+}
 .minicab span { color: var(--txt2); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #minicab-precio small { display: block; text-align: right; color: var(--naranja-txt); font-size: min(.75rem,3.5vw); }
 html[data-minicab] .minicab { transform: none; visibility: visible; transition-delay: 0s; }
@@ -14475,6 +14502,97 @@ html[data-contraste=alto] .mv :is(select,button) { border-color:currentColor; }
 @keyframes mv-picotear { 0%,27%,46%,100% {transform:none} 32%,42% {transform:rotate(-26deg)} 37% {transform:rotate(-4deg)} }
 @keyframes mv-mecer { from {transform:rotate(-.45deg)} to {transform:rotate(.45deg)} }
 @keyframes mv-nivelar { from {transform:rotate(.45deg)} to {transform:rotate(-.45deg)} }
+
+/* 392 · Luz del paso. Los reflejos no desenfocan el contenido al desplazar.
+   Superficies oscuras de agua y latón, claras de papel y cobre. */
+/* @apertura */
+:root {
+  --fondo: #031b24; --s1: #0a303a; --s2: #103d47; --s3: #28535c;
+  --txt: #fff7e6; --txt2: #c7dfe0; --txt3: #a6c7c9;
+  --naranja-txt: #ffc271;
+  --vidrio-alto: #e7fff955; --vidrio-medio: #77d4ca6b; --vidrio-bajo: #4eafa454;
+  --tinta-oro: #ffca6c; --papel: #05232c; --agua: #27bfa9;
+  --lumbre: #ffb348; --arista: #8de4db;
+  --canto-fino: inset 0 0 0 1px var(--vidrio-bajo), inset 0 1px 0 var(--vidrio-alto);
+  --realce: inset 0 0 0 1px var(--vidrio-medio), inset 0 1px 0 var(--vidrio-alto), 0 4px 9px -6px #001922a6;
+  --esmalte: linear-gradient(166deg,#1c5057 0%,#103c46 35%,#092d37 84%);
+  --plano: radial-gradient(ellipse at 100% 0,#1a50546b,transparent 70%), linear-gradient(157deg,#0e3942,#082a35 76%);
+}
+:root[data-tema="claro"] {
+  --fondo: #f7f3e8; --s1: #fffdf6; --s2: #eeeee0; --s3: #d8e4db;
+  --txt: #0a3037; --txt2: #304f55; --txt3: #446268; --naranja-txt: #953a04;
+  --vidrio-alto: #ffffffeb; --vidrio-medio: #195e5f60; --vidrio-bajo: #24606236;
+  --tinta-oro: #92420b; --papel: #fffaf1; --agua: #087665;
+  --lumbre: #d86812; --arista: #227770;
+  --esmalte: linear-gradient(162deg,#fffefa,#edf4ee 55%,#e2eee8);
+  --plano: radial-gradient(ellipse at 100% 0,#fcdda557,transparent 63%), linear-gradient(157deg,#fffefa,#fffaf1);
+}
+.minicab {
+  gap: clamp(7px, 2.7vw, 16px);
+  background: radial-gradient(ellipse 90px 125% at 50% 110%, color-mix(in srgb, var(--agua) 20%, transparent), transparent),
+    linear-gradient(var(--papel), var(--fondo));
+  box-shadow: inset 0 -1px 0 var(--vidrio-bajo), 0 5px 10px -9px #011b2a;
+  border-color: transparent;
+}
+.minicab b { font-weight: 660; }
+.minicab #minicab-precio { font-size: min(1rem,4.6vw); }
+@media (max-width: 379px) {
+  .minicab { padding-inline: max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"][data-minicab]:not([data-ligero]) .mc-punto { animation: mc-senal .72s ease-out; }
+}
+@keyframes mc-senal {
+  from { box-shadow: 0 0 0 1px #ffb348ad; }
+  to { box-shadow: 0 0 0 9px #ffb34800; }
+}
+
+html[data-pestanas]:not([data-tv]) .pestanas {
+  --pe-activa: #35594e; --pe-filo: #ffe2a87a;
+  --dock-fondo: #07333c;
+  background: linear-gradient(160deg,#16525a,#062f3b 47%,#0b444b);
+  box-shadow: inset 0 1px 0 #c5fff660, inset 0 0 0 1px #6bdccb45, 0 10px 22px -12px #00151ef0;
+}
+html[data-pestanas] .pestanas button { color: #d7efef; }
+html[data-pestanas] .pestanas button[aria-current="true"] .pe-ico { color: #ffda83; }
+html[data-pestanas] .pestanas button[aria-current="true"] .pe-txt { text-shadow: 0 1px 3px #2a200e; }
+@media (max-width:1099px) and ((min-height:521px) or (aspect-ratio < 3/2)) {
+  html[data-pestanas][data-boton]:not([data-tv]) .pestanas {
+    background: radial-gradient(circle var(--pe-cx) at 50% 12px, var(--fondo) calc(var(--pe-cx) - 1.5px), #78d0bd70 calc(var(--pe-cx) - 1px) var(--pe-cx), transparent calc(var(--pe-cx) + .5px)),
+      linear-gradient(158deg,#16525a,#062f3b 47%,#0b444b);
+    box-shadow: inset 0 1px 0 #c5fff660, inset 0 0 0 1px #6bdccb45, 0 10px 23px -11px #00151ef0;
+  }
+  /* Solo viaja el reflejo, cuya anchura se toma de la columna de destino.
+     El hueco de Anotar y la fila de quien solo mira conservan sus medidas. */
+  html[data-pestanas]:not([data-tv]) .pestanas[data-ind]::before {
+    --ancho: min(102px, var(--ind-ancho, 52px));
+    left: calc(var(--ancho) / -2); width: var(--ancho); top: 5px; height: calc(100% - 10px);
+    border-radius: 17px;
+    background: radial-gradient(ellipse at top,#ffd67245,transparent 85%), linear-gradient(#35564e,#253e39);
+    box-shadow: inset 0 1px 0 #fff6cd9c, inset 0 0 0 1px #ffd9847a, inset 0 -2px 0 #ffae44,
+      inset 0 -8px 11px -10px #ffe175, 0 3px 10px -5px #ffad40a8;
+  }
+  html[data-pestanas][data-boton]:not([data-tv]) .an-mas {
+    background: linear-gradient(162deg,#ffdc87,#ffad3e 37%,#ff8e19 77%,#f17b0d);
+    box-shadow: inset 0 1px 0 #fff7d2, inset 0 -2px 0 #bf5106, inset 0 0 0 1px #ffe292a6,
+      0 0 0 2px #082635, 0 4px 11px #03141ecc, 0 0 13px #ff92154a;
+  }
+  html[data-pestanas][data-boton]:not([data-tv]) .anotar { color: #ffca70; }
+}
+@media (min-width: 1100px) {
+  html[data-pestanas] .pestanas::before {
+    background: linear-gradient(#476254,#29473e);
+    box-shadow: inset 0 1px 0 #fff0bd70, inset 0 0 0 1px var(--pe-filo), inset 0 -2px 0 #fbb352;
+  }
+  @supports selector(:has(*)) {
+    html[data-pestanas] .pestanas button[aria-current="true"]::after { opacity: 0; }
+  }
+  html[data-pestanas] .barra > .anotar {
+    background: linear-gradient(165deg,#ffcb71,#ff9329 73%);
+    box-shadow: inset 0 1px 0 #fff4d5, inset 0 -2px 0 #c5560c, 0 6px 15px -7px #7c390580;
+  }
+}
+/* @fin-apertura */
 
 /* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
 :root { --fin-estilos: 1; }
