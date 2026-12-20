@@ -104,7 +104,13 @@ Cada libro lleva la silueta de su campamento. El oso espera con la mochila de no
 
 La confirmación reserva espacio para el sello, el texto y la acción. Al escribir un nombre largo se puede leer completo. Un doble toque en Deshacer después de anular una carta podía sellarla dos veces. Ahora la primera pulsación protege la acción mientras llega su respuesta. Un aviso posterior puede usar el mismo botón de inmediato.
 
+## 415 · La fecha elegida
+
+El calendario de Actividad tiene una parada de Tab para todo el mes. Las flechas recorren los días y las semanas. Inicio y Fin van al lunes y al domingo, Re Pág y Av Pág cambian de mes y al añadir Mayús, de año. Todos los saltos respetan el intervalo. Al cruzar un mes, el panel de lectura se sustituye una sola vez. Volver de otra sección del Observatorio o recibir los traslados pendientes conserva el día elegido mientras se mantengan las fechas del informe.
+
 ### Comprobación reproducible
+
+- `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.
 
 - `node tests/sexta_inicio.mjs` comprueba la barra de tiempo y el aviso con un nombre sin espacios. `node tests/dieciocho_ruta.mjs` envía dos toques seguidos y cuenta las solicitudes y cartas resultantes.
 

@@ -96,6 +96,56 @@ async function comprobarFechas(p) {
   assert.deepEqual(casos,[],'Fechas legibles en las cuatro vistas');
 }
 
+// Un solo punto de tabulación y una sola fecha leída al cruzar de mes.
+async function comprobarCalendario(p) {
+  await p.click('#pestanas [data-pestana=graficos]');
+  await p.click('#ob-atajo');
+  const seccion=nombre=>p.click('#ob-menu [data-ob="'+nombre+'"]');
+  const activa=p.locator('#ob-dias button[aria-pressed=true]');
+  const fecha=()=>activa.getAttribute('data-fecha');
+  const mover=async(tecla,destino)=>{
+    await p.keyboard.press(tecla);
+    assert.equal(await fecha(),destino,tecla);
+    assert.ok(await activa.evaluate(b=>b===document.activeElement && b.tabIndex===0),tecla);
+  };
+  await seccion('actividad');
+  const entradas=()=>p.locator('#ob-dias button').evaluateAll(bs=>bs.filter(b=>b.tabIndex===0).length);
+  assert.equal(await entradas(),1);
+  await p.click('#ob-dias [data-fecha="2026-12-01"]');
+  await activa.focus();
+  await mover('ArrowLeft','2026-11-30');
+  await mover('PageUp','2026-10-30');
+  await mover('Home','2026-10-26');
+  await mover('End','2026-11-01');
+  await mover('PageDown','2026-12-01');
+  await mover('PageDown','2026-12-20');
+  await mover('ArrowRight','2026-12-20');
+  await mover('Shift+PageUp','2025-12-21');
+  await mover('Home','2025-12-21');
+  await mover('PageDown','2026-01-21');
+  await mover('ArrowDown','2026-01-28');
+  await mover('ArrowUp','2026-01-21');
+  await p.keyboard.press('Tab');
+  assert.ok(!await p.locator('#ob-dias :focus').count());
+  await seccion('informe');
+  await seccion('actividad');
+  assert.equal(await fecha(),'2026-01-21');
+  assert.equal(await entradas(),1);
+  await p.click('#ob-rangos [data-plazo="30"]');
+  assert.ok(await fecha()>='2026-11-21');
+  await p.click('#ob-rangos [data-plazo=elegir]');
+  for (const [id,dia] of [['#ob-inicio','2024-02-28'],['#ob-fin','2024-03-31']]) {
+    await p.fill(id,dia);
+    await p.dispatchEvent(id,'change');
+  }
+  await p.locator('#ob-dias [data-fecha="2024-03-31"]').focus();
+  await mover('PageUp','2024-02-29');
+  await mover('Home','2024-02-28');
+  await mover('End','2024-03-03');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#d-observatorio',{state:'hidden'});
+}
+
 // La ficha de consulta debe dejar a la vista el extremo elegido.
 async function comprobarAlbum(p, teclado) {
   await p.locator('#dh-postal .po-llama').waitFor({state:'attached'});
@@ -649,6 +699,7 @@ try {
         await p.waitForFunction(()=>scrollY<1);
         console.log('392 ·',tema,width,'altitud, lectura, farol y vuelta a la cima');
       }
+      await comprobarCalendario(p);
       if(lector)await comprobarFechas(p);
       else {
         await comprobarAnotar(p);

@@ -24,7 +24,7 @@ const filas = (valores) => valores.map(([titulo,valor]) => {
   fila.append(el('dt',titulo),el('dd',valor));
   return fila;
 });
-let seccion, plazo, serie, corte, lectura, graf, hoy, muestra, mes;
+let seccion, plazo, serie, corte, lectura, graf, hoy, muestra, mes, fechaActiva;
 const comparador = $('ob-comparar'), desdeB = $('ob-desde-b'), hastaB = $('ob-hasta-b'), guia = $('ob-guia');
 let baseInforme, corteB, manualB = false;
 function rango(tipo) {
@@ -53,6 +53,9 @@ function actualizar() {
   lectura = { completo:S.lecturaIntegra, precio, fuente, precioTs, viejo, errorPrecio, historico, histEstado, histPendiente, histError, errorCarga, cargado, hoyUTC: new Date().toISOString().slice(0,10) };
   // Ambos intervalos usan la misma lectura, incluso si se actualiza el precio durante la consulta.
   baseInforme = { items:R.items, traslados:S.traslados, wallets:S.wallets, historico, precio, hoy };
+  // La selección pertenece al intervalo. Cambiar de pestaña o completar
+  // los traslados del libro no debe devolver el calendario al último mes.
+  if (corte?.desde !== desde || corte?.hasta !== hasta) fechaActiva = null;
   corte = !faltaLibro || seccion === 'dca' ? informePeriodo({ ...baseInforme, desde, hasta }) : null;
   comparar();
   opciones('ob-menu','ob',seccion);
@@ -68,7 +71,7 @@ function actualizar() {
   fuentes();
   if (!corte) return;
   if (seccion === 'informe') informe();
-  if (seccion === 'actividad') calendario(hasta.slice(0,7));
+  if (seccion === 'actividad') calendario((fechaActiva || hasta).slice(0,7),fechaActiva);
   if (seccion === 'dca') simular();
 }
 function comparar() {
@@ -247,7 +250,7 @@ function fiestaDelDia(f){
     diciembre?.id==='posada'?'Posada · '+diciembre.titulo:diciembre?.titulo;
   return [nombre,historia,efemeride(f)?.texto].filter(Boolean).join(' · ');
 }
-function calendario(m) {
+function calendario(m, preferida) {
   if (m < corte.desde.slice(0,7) || m > corte.hasta.slice(0,7)) return;
   mes = m;
   const extras=agenda(baseInforme.items,baseInforme.traslados,m);
@@ -257,7 +260,8 @@ function calendario(m) {
   $('ob-mes').textContent = meses.format(new Date(`${m}-01`));
   $('ob-antes').setAttribute('aria-disabled', String(m === corte.desde.slice(0,7)));
   $('ob-despues').setAttribute('aria-disabled', String(m === corte.hasta.slice(0,7)));
-  const elegida = dias.findLast(a=>a.compras||a.ventas||a.traslados) || dias.at(-1);
+  const recuperarFoco = $('ob-dias').contains(document.activeElement);
+  const elegida = dias.find(a=>a.fecha===preferida) || dias.findLast(a=>a.compras||a.ventas||a.traslados) || dias.at(-1);
   const inicio = (new Date(dias[0].fecha).getUTCDay() + 6) % 7;
   $('ob-dias').replaceChildren(...['L','M','X','J','V','S','D'].map(l=>el('span',l)), ...dias.map((a,i) => {
     const b = el('button',String(Number(a.fecha.slice(-2))));
@@ -283,9 +287,15 @@ function calendario(m) {
     return b;
   }));
   jornada(elegida);
+  if (recuperarFoco) $('ob-dias').querySelector('[aria-pressed=true]').focus();
 }
 function jornada(a) {
-  for (const b of $('ob-dias').querySelectorAll('button')) b.setAttribute('aria-pressed', String(a.fecha === b.dataset.fecha));
+  fechaActiva = a.fecha;
+  for (const b of $('ob-dias').querySelectorAll('button')) {
+    const activa = fechaActiva === b.dataset.fecha;
+    b.setAttribute('aria-pressed',String(activa));
+    b.tabIndex = activa ? 0 : -1;
+  }
   const panel=$('ob-dia'),cifras=el('dl');
   const lineas=[['Entradas',sats(a.entradas)],['Salidas',sats(a.salidas)]];
   if(a.red)lineas.push(['De ellas, red',sats(a.red)]);
@@ -294,27 +304,43 @@ function jornada(a) {
   if(a.entre)lineas.push(['Entre wallets',sats(a.entre)]);
   lineas.push(['Saldo al cierre',sats(a.saldo)]);
   cifras.append(...filas(lineas));
-  panel.replaceChildren(el('h3',fechaHablada(a.fecha)));
-  if(a.etapa)panel.append(el('p','Etapa · '+sats(a.etapa),'ob-hito'));
-  if(a.fiesta)panel.append(el('p',a.fiesta,'ob-fiesta-dia'));
-  panel.append(cifras);
-  if(!lectura.completo)panel.append(el('p','Faltan los traslados de este periodo.'));
-  else if(a.traslados)panel.append(el('p','Los traslados cambian la ubicación de los sats.'));
-  if(a.extras)panel.append(el('p',a.extras===1?'1 compra extra':a.extras+' compras extra'));
-  panel.append(el('p',`${corte.diasActivos} ${corte.diasActivos===1?'día con compra o salida':'días con compras o salidas'} en el periodo.`));
+  const dia = document.createDocumentFragment();
+  dia.append(el('h3',fechaHablada(a.fecha)));
+  if(a.etapa)dia.append(el('p','Etapa · '+sats(a.etapa),'ob-hito'));
+  if(a.fiesta)dia.append(el('p',a.fiesta,'ob-fiesta-dia'));
+  dia.append(cifras);
+  if(!lectura.completo)dia.append(el('p','Faltan los traslados de este periodo.'));
+  else if(a.traslados)dia.append(el('p','Los traslados cambian la ubicación de los sats.'));
+  if(a.extras)dia.append(el('p',a.extras===1?'1 compra extra':a.extras+' compras extra'));
+  dia.append(el('p',`${corte.diasActivos} ${corte.diasActivos===1?'día con compra o salida':'días con compras o salidas'} en el periodo.`));
+  panel.replaceChildren(dia);
 }
 $('ob-antes').addEventListener('click', () => calendario(mesDe(-1)));
 $('ob-despues').addEventListener('click', () => calendario(mesDe(1)));
 $('ob-dias').addEventListener('keydown', (e) => {
+  const origen = e.target.dataset.fecha;
+  if (!origen || e.altKey || e.metaKey || e.ctrlKey) return;
   const paso = { ArrowLeft:-1, ArrowRight:1, ArrowDown:7, ArrowUp:-7 }[e.key];
-  if (!paso || !e.target.dataset.fecha) return;
+  let fecha;
+  if (paso) fecha = sumarDias(origen,paso);
+  else if (e.key==='Home' || e.key==='End') {
+    const columna = (new Date(origen).getUTCDay()+6)%7;
+    fecha = sumarDias(origen,(e.key==='Home'?0:6)-columna);
+  } else if (e.key==='PageUp' || e.key==='PageDown') {
+    fecha = sumarMeses(origen,(e.key==='PageUp'?-1:1)*(e.shiftKey?12:1));
+  } else return;
   e.preventDefault();
-  const fecha = sumarDias(e.target.dataset.fecha,paso);
-  if (fecha < corte.desde || fecha > corte.hasta) return;
-  if (!fecha.startsWith(mes)) calendario(fecha.slice(0,7));
+  // Las flechas mantienen el día de la semana. Los saltos de semana,
+  // mes o año se detienen en la primera o la última fecha del informe.
+  if (fecha < corte.desde || fecha > corte.hasta) {
+    if (paso) return;
+    fecha = fecha < corte.desde ? corte.desde : corte.hasta;
+  }
+  if (origen === fecha && origen === fechaActiva) return;
+  if (!fecha.startsWith(mes)) return calendario(fecha.slice(0,7),fecha);
   const b = $('ob-dias').querySelector(`[data-fecha="${fecha}"]`);
-  b.focus();
   b.click();
+  b.focus();
 });
 
 function simular() {
@@ -435,7 +461,7 @@ d.addEventListener('close', () => {
   plan.reset();
   comparador.open = manualB = false;
   desdeB.value = hastaB.value = $('ob-fecha-a').textContent = '';
-  corte = lectura = graf = corteB = baseInforme = null;
+  corte = lectura = graf = corteB = baseInforme = fechaActiva = null;
   comparar();
   for (const id of ['ob-prueba','ob-curva','ob-dias','ob-reparto','ob-dato','ob-dia','ob-totales','ob-cuentas']) $(id).replaceChildren();
 });
