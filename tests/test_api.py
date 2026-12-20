@@ -2583,6 +2583,9 @@ for malo in ("3-14", "13-01", "02-30", "00-10", "xx", 314, "2026-03-14", "03/14"
     check(luz.put("/api/yo/cumple", json={"cumple": malo}).status_code == 400, f"cumpleaños rechazado: {malo!r}")
 r = luz.put("/api/yo/cumple", json={"cumple": "03-14"})
 check(r.status_code == 200 and r.get_json()["cumple"] == "03-14" and luz.get("/api/yo").get_json()["cumple"] == "03-14", f"un lector pone su cumpleaños {r.data}")
+for sin_campo in ({}, [], {"dia": 12}):
+    check(luz.put("/api/yo/cumple", json=sin_campo).status_code == 400, "un envío incompleto no puede quitar el cumpleaños")
+check(luz.get("/api/yo").get_json()["cumple"] == "03-14", "el cumpleaños se mantiene hasta que se quite expresamente")
 check(adm.put("/api/yo/cumple", json={"cumple": "02-29"}).status_code == 200, "el 29 de febrero vale")
 check(adm.get("/api/cumples").get_json() == [{"nombre": "Daf3r", "cumple": "02-29"}, {"nombre": "Luz", "cumple": "03-14"}] and anon.get("/api/cumples").status_code == 401, "la familia ve los cumpleaños (solo nombre, mes y día)")
 check(luz.put("/api/yo/cumple", json={"cumple": None}).status_code == 200 and luz.get("/api/yo").get_json()["cumple"] is None and len(adm.get("/api/cumples").get_json()) == 1, "se puede quitar")

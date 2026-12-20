@@ -2841,8 +2841,10 @@ def parse_cumple(v: Any) -> str | None:
 def guardar_cumple() -> Any:
     """Cada persona pone su cumpleaños (mes y día), también un lector. Sirve para el saludo y el farol de ese día."""
     body = request.get_json(silent=True)
+    if not isinstance(body, dict) or "cumple" not in body:
+        return jsonify(error="Falta el cumpleaños. Envía el campo vacío para quitarlo."), 400
     try:
-        cumple = parse_cumple(body.get("cumple") if isinstance(body, dict) else None)
+        cumple = parse_cumple(body["cumple"])
     except ValueError as err:
         return jsonify(error=str(err)), 400
     conn = db()

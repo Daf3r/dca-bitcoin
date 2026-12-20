@@ -3064,20 +3064,26 @@
 <!-- Bautizar la montaña (campamento 19): solo quien anota le pone nombre; sale en el Diario, el certificado y la tele, nunca en la entrada. -->
 <dialog id="d-montana" class="d-mensaje d-montana" aria-labelledby="mo-t">
   <form id="f-montana" novalidate>
-    <h2 id="mo-t">El nombre de la montaña</h2>
-    <p class="msg-ayuda">Un nombre para la montaña del libro. Sale en el Diario, en el certificado de altitud y en la tele; en la pantalla de entrada, nunca.</p>
-    <label for="mo-nombre">Nombre</label>
-    <input id="mo-nombre" type="text" maxlength="32" autocomplete="off" enterkeyhint="done" placeholder="Por ejemplo: La Ceiba" aria-describedby="mo-cuenta">
+    <h2 id="mo-t">Nombre de la montaña</h2>
+    <div class="postal-cuenta mo-postal" aria-hidden="true">
+      <bdi id="mo-rotulo"></bdi>
+    </div>
+    <p class="msg-ayuda">Se verá en el Diario, el certificado y la tele. Queda oculto en la entrada.</p>
+    <label class="sr" for="mo-nombre">Nombre de la montaña</label>
+    <input id="mo-nombre" type="text" dir="auto" maxlength="32" autocomplete="off" enterkeyhint="done" placeholder="La Ceiba" aria-describedby="mo-cuenta">
     <p class="cap-cuenta" id="mo-cuenta">0 de 32</p>
     <p class="hoja-error" id="mo-error" role="alert"></p>
-    <div class="d-bot"><button type="button" id="mo-cancelar">Cancelar</button><button type="button" id="mo-quitar" hidden>Quitar el nombre</button><button type="submit" class="primario" id="mo-guardar">Guardar</button></div>
+    <div class="d-bot"><button type="button" id="mo-cancelar">Cancelar</button><button type="submit" class="primario" id="mo-guardar">Guardar</button><button type="button" id="mo-quitar" hidden>Quitar el nombre</button></div>
   </form>
 </dialog>
 
 <dialog id="d-cumple" class="d-cumple" aria-labelledby="cu-t">
   <form id="f-cumple" novalidate>
-    <h2 id="cu-t">Mi cumpleaños</h2>
-    <p class="msg-ayuda">Ese día el libro te saluda y la montaña enciende un farol con tu inicial. Solo se guardan el mes y el día.</p>
+    <div class="postal-cuenta cu-postal">
+      <h2 id="cu-t">Mi cumpleaños</h2>
+      <svg id="cu-farol" viewBox="0 0 48 47" aria-hidden="true" focusable="false"></svg>
+    </div>
+    <p class="msg-ayuda">Tu inicial brillará en el farol. Tu familia verá el día y el mes.</p>
     <div class="cu-campos">
       <label for="cu-mes">Mes</label>
       <select id="cu-mes"><option value="">—</option></select>
@@ -3085,7 +3091,7 @@
       <select id="cu-dia"><option value="">—</option></select>
     </div>
     <p class="hoja-error" id="cu-error" role="alert"></p>
-    <div class="d-bot"><button type="button" id="cu-cancelar">Cancelar</button><button type="button" id="cu-quitar" hidden>Quitar</button><button type="submit" class="primario" id="cu-guardar">Guardar</button></div>
+    <div class="d-bot"><button type="button" id="cu-cancelar">Cancelar</button><button type="submit" class="primario" id="cu-guardar">Guardar</button><button type="button" id="cu-quitar" hidden>Quitar</button></div>
   </form>
 </dialog>
 

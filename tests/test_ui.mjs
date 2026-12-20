@@ -3860,6 +3860,19 @@ try {
       ok(await l2.p.locator('#d-cumple[open]').count() === 1 && await l2.p.locator('#cu-mes option').count() === 13 && await l2.p.locator('#cu-dia option').count() === 32 && await l2.p.isHidden('#cu-quitar'), '15B cumpleaños: se abre el cuadro con los doce meses y los 31 días');
       await l2.p.click('#cu-guardar'); await l2.p.waitForTimeout(200);
       eq((await l2.p.textContent('#cu-error')).trim(), 'Elige el mes y el día.', '15B cumpleaños: sin elegir no se guarda');
+      // 409 · Se puede empezar por el día. Al cambiar de mes se conserva
+      // una fecha posible. Una imposible se vacía y se explica antes de enviar.
+      await l2.p.selectOption('#cu-dia', '31');
+      await l2.p.selectOption('#cu-mes', '02');
+      eq(await l2.p.inputValue('#cu-dia'), '', '409 · al pasar a febrero se borra el día 31');
+      eq(await l2.p.locator('#cu-dia option:disabled').count(), 2, '409 · febrero llega hasta el 29');
+      ok((await l2.p.textContent('#cu-error')).includes('febrero'), '409 · explica el cambio de día');
+      await l2.p.selectOption('#cu-dia', '29');
+      eq(await l2.p.textContent('#cu-error'), '', '409 · el 29 de febrero vale');
+      await l2.p.selectOption('#cu-mes', '04');
+      eq(await l2.p.inputValue('#cu-dia'), '29', '409 · un día válido se conserva');
+      eq(await l2.p.locator('#cu-dia option:disabled').count(), 1, '409 · abril llega hasta el 30');
+      eq((await l2.p.textContent('#cu-farol .fc-letra')).trim(), 'A', '409 · la inicial del farol coincide con la del valle');
       await l2.p.selectOption('#cu-mes', md.slice(0, 2)); await l2.p.selectOption('#cu-dia', md.slice(3));
       await l2.p.click('#cu-guardar'); await l2.p.waitForTimeout(900);
       ok(await l2.p.locator('#d-cumple[open]').count() === 0 && (await datos(l2.p, '/api/cumples')).some((c) => c.nombre === 'Ana' && c.cumple === md), '15B cumpleaños: se guarda');
@@ -5211,7 +5224,12 @@ try {
       eq(await d.p.getAttribute('#mo-nombre', 'maxlength'), '32', '19·nombre: hasta 32 caracteres');
       await d.p.click('#mo-guardar'); await d.p.waitForTimeout(200);
       ok(/Escribe un nombre/.test(await d.p.textContent('#mo-error')), '19·nombre: vacío no se guarda (para quitarlo está su botón)');
-      await d.p.fill('#mo-nombre', '  La   Ceiba '); await d.p.click('#mo-guardar'); await d.p.waitForTimeout(900);
+      await d.p.fill('#mo-nombre', 'El <b>cerro</b>');
+      eq(await d.p.textContent('#mo-rotulo'), 'El <b>cerro</b>', '409 · el rótulo es texto, también con signos');
+      eq(await d.p.locator('#mo-rotulo *').count(), 0, '409 · el rótulo no genera HTML');
+      await d.p.fill('#mo-nombre', '  La   Ceiba ');
+      eq(await d.p.textContent('#mo-rotulo'), 'La Ceiba', '409 · el rótulo muestra el nombre que se va a guardar');
+      await d.p.click('#mo-guardar'); await d.p.waitForTimeout(900);
       ok(await d.p.locator('#d-montana[open]').count() === 0 && (await d.p.textContent('#aviso-txt')).trim() === 'La montaña se llama «La Ceiba».', '19·nombre: se guarda y avisa');
       eq((await d.p.textContent('#dia-edicion')).replace(/\u00a0/g, ' ').trim().split(' · ')[0], 'Desde «La Ceiba»', '19·nombre: el Diario lo pone delante de la fecha, como el lugar de un periódico');
       await d.p.click('#cuenta-btn'); await d.p.waitForTimeout(300);
