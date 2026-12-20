@@ -257,6 +257,166 @@ async function comprobarEstado(p) {
   console.log('404 · Última lectura, reintento y estado de cada servicio');
 }
 
+// 411 · El servidor ya aceptó la primera carta, pero su respuesta todavía
+// está de camino cuando comenzamos la segunda. No debe borrarla ni cerrarla.
+async function comprobarEspera(p) {
+  await p.click('#pestanas [data-pestana="resumen"]');
+  let liberar;
+  const espera=new Promise(fin=>{liberar=fin;});
+  let envios=0;
+  const demorar=async ruta=>{
+    if(ruta.request().method()!=='POST')return ruta.continue();
+    envios++;
+    const response=await ruta.fetch();
+    await espera;
+    await ruta.fulfill({response});
+  };
+  await p.route('**/api/capsulas',demorar);
+  try {
+    await p.click('#cap-nueva');
+    await p.fill('#cap-texto','El primer farol');
+    await p.check('[name=cap-cuando][value=etapa]');
+    const salida=p.waitForRequest(r=>r.url().endsWith('/api/capsulas')&&r.method()==='POST');
+    await p.click('#cap-sellar');
+    await salida;
+    await p.locator('#f-capsula').evaluate(form=>form.requestSubmit());
+    await p.keyboard.press('Escape');
+    await p.click('#cap-nueva');
+    await p.fill('#cap-texto','Un segundo farol');
+    liberar();
+    await p.waitForFunction(()=>!document.getElementById('cap-sellar').disabled);
+    assert.equal(envios,1);
+    assert.ok(await p.isVisible('#d-capsula[open]'),'La primera respuesta cerró la segunda carta');
+    assert.equal(await p.inputValue('#cap-texto'),'Un segundo farol');
+    assert.equal(await p.textContent('#cap-error'),'');
+    await p.click('#cap-cancelar');
+
+    // Dos toques antes de que llegue la respuesta equivalen a un Deshacer.
+    await p.click('#cap-lista [data-anular]');
+    await p.waitForFunction(()=>document.getElementById('aviso-txt').textContent==='Carta anulada.');
+    await p.locator('#aviso-btn').evaluate(b=>{b.click();b.click();});
+    await p.waitForFunction(()=>document.getElementById('aviso-txt').textContent==='Carta sellada otra vez.');
+    assert.equal(envios,2,'Debe haber un envío inicial y otro de Deshacer');
+    assert.equal(await p.locator('#cap-lista > li.sellada').count(),1);
+  } finally {
+    liberar();
+    await p.unroute('**/api/capsulas',demorar);
+  }
+  // Si falla el servidor, un error anterior tampoco pertenece al nombre
+  // que se está corrigiendo. La edición vigente sí debe avisar y permitir reintentos.
+  const fallo='No pudimos guardar el nombre.';
+  let responder;
+  const pendiente=new Promise(fin=>{responder=fin;});
+  const fallar=async ruta=>{
+    await pendiente;
+    await ruta.fulfill({status:503,json:{error:fallo}});
+  };
+  await p.route('**/api/montana',fallar);
+  try {
+    await p.click('#cuenta-btn');
+    await p.click('#dc-montana');
+    await p.fill('#mo-nombre','La Ceiba');
+    await p.press('#mo-nombre','Enter');
+    await p.waitForSelector('#mo-guardar[aria-busy=true]:disabled');
+    assert.equal(await p.textContent('#mo-cancelar'),'Cerrar');
+    await p.fill('#mo-nombre','La Ceiba de Luna');
+    responder();
+    await p.waitForSelector('#mo-guardar:enabled');
+    assert.equal(await p.textContent('#mo-error'),'');
+    assert.equal(await p.textContent('#mo-cancelar'),'Cancelar');
+    await p.click('#mo-guardar');
+    await p.waitForFunction(t=>document.getElementById('mo-error').textContent===t,fallo);
+    assert.equal(await p.inputValue('#mo-nombre'),'La Ceiba de Luna');
+    await p.click('#mo-cancelar');
+  } finally {
+    responder();
+    await p.unroute('**/api/montana',fallar);
+  }
+  console.log('411 · Borradores, respuesta tardía y reintento sin duplicar');
+}
+
+// Una noche en El Salvador puede ser mañana en UTC. Ni el día de la
+// portada ni el principio de la carta deben depender del botón del final.
+async function comprobarCorreo(navegador,url) {
+  const {p,abrir,cerrar}=await pagina(navegador,url,{
+    width:320,height:640,muestra:true,efectos:'ninguno',tema:'claro',dia:'2026-12-20',
+    config:{letra:'muy-grande',pestanas:'si'},
+  });
+  try {
+    const texto='Desde la cumbre\n\n'+('Te escribo desde el valle.\n'.repeat(30))+'Fin.';
+    const creado=Date.parse('2026-12-13T03:30:00Z')/1000;
+    const carta={id:83,autor:'Luna',creado,texto,abierta:true,abre_fecha:'2026-12-15',abierta_ts:creado+3*86400};
+    await p.route('**/api/capsulas',r=>r.fulfill({json:[carta]}));
+    await abrir();
+    for(const [width,height] of [[320,640],[844,390]]){
+      await p.setViewportSize({width,height});
+      await p.click('#cap-lista [data-leer="83"]');
+      const situacion=await p.locator('#d-carta').evaluate(d=>{
+        const b=document.getElementById('carta-ok').getBoundingClientRect();
+        return [d.scrollTop, d.scrollWidth<=d.clientWidth, b.bottom<=innerHeight, document.activeElement.id];
+      });
+      assert.deepEqual(situacion,[0,true,true,'carta-t']);
+      for(const id of ['#cap-lista','#carta-de'])assert.match(await p.textContent(id),/12 dic 2026/);
+      assert.equal(await p.textContent('#carta-texto'),texto);
+      await p.locator('#d-carta').evaluate(d=>{d.scrollTop=d.scrollHeight;});
+      await p.click('#carta-ok');
+      await p.waitForFunction(()=>!document.getElementById('carta-texto').textContent);
+      assert.equal(await p.evaluate(()=>document.activeElement.dataset.leer),'83');
+    }
+    console.log('412 · Una carta larga desde la primera línea y con fecha local');
+  } finally {await cerrar();}
+}
+
+// Cambiar de campamento mientras se sella la firma. El aviso corresponde
+// a la primera cumbre y un fallo de lectura no invalida el recibo de escritura.
+async function comprobarFirmas(p) {
+  const cumbre=(hito,alcanzado=true)=>p.evaluate(detail=>{
+    document.dispatchEvent(new CustomEvent('libro:firmas',{detail}));
+  },{hito,alcanzado});
+  let liberar;
+  const espera=new Promise(fin=>{liberar=fin;});
+  const demorar=async ruta=>{
+    const response=await ruta.fetch();
+    await espera;
+    await ruta.fulfill({response});
+  };
+  const fallar=r=>r.fulfill({status:503,json:{error:'No hay lectura'}});
+  await p.route('**/api/firmas/100000',demorar);
+  await p.route('**/api/firmas',fallar);
+  try {
+    await cumbre(100000);
+    await p.fill('#fi-texto','Al pie de los pinos');
+    await p.click('#fi-guardar');
+    await p.keyboard.press('Escape');
+    await cumbre(1000000);
+    await p.fill('#fi-texto','Junto al lago');
+    liberar();
+    await p.waitForSelector('#fi-guardar:enabled',{state:'attached'});
+    assert.ok(await p.isVisible('#d-firmas[open]'),'Otra firma cerró el mirador');
+    assert.equal(await p.inputValue('#fi-texto'),'Junto al lago');
+    assert.equal(await p.locator('#fi-vista').getAttribute('data-refugio'),'mirador');
+    await p.click('#fi-cerrar');
+    await cumbre(100000);
+    assert.equal(await p.locator('#fi-vista').getAttribute('data-refugio'),'cabana');
+    assert.equal(await p.inputValue('#fi-texto'),'Al pie de los pinos');
+    await p.click('#fi-borrar');
+    await p.waitForSelector('#d-firmas[open]',{state:'detached'});
+    await cumbre(100000);
+    assert.equal(await p.inputValue('#fi-texto'),'');
+    await p.click('#fi-cerrar');
+    await cumbre(10000000,false);
+    assert.equal(await p.locator('#fi-vista').getAttribute('data-refugio'),'observatorio');
+    assert.equal(await p.isVisible('#fi-guardar'),false);
+    assert.equal(await p.locator('#d-firmas').evaluate(d=>d.scrollWidth-d.clientWidth),0);
+    await p.click('#fi-cerrar');
+    console.log('413 · Los refugios conservan su identidad y sus firmas');
+  } finally {
+    liberar();
+    await p.unroute('**/api/firmas/100000',demorar);
+    await p.unroute('**/api/firmas',fallar);
+  }
+}
+
 async function comprobarAnotar(p) {
   for (const [width, letra] of [[320,'muy-grande'],[390,'']]) {
     await p.setViewportSize({width,height:844});
@@ -490,9 +650,14 @@ try {
         console.log('392 ·',tema,width,'altitud, lectura, farol y vuelta a la cima');
       }
       if(lector)await comprobarFechas(p);
-      else await comprobarAnotar(p);
+      else {
+        await comprobarAnotar(p);
+        await comprobarEspera(p);
+        await comprobarFirmas(p);
+      }
     } finally {await cerrar();}
   }
+  await comprobarCorreo(nav,libro.url);
   await comprobarPrimeras(nav);
   await comprobarInicio(nav);
   await comprobarEntrada(nav);

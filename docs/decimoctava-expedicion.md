@@ -88,7 +88,29 @@ La mesa de escritura muestra un solo selector a la vez. Al elegir etapa, las pr�
 
 El mensaje de la bandera se puede releer completo antes de guardarlo. Para borrarlo se usa «Quitar». La ausencia del campo en una petición o un texto que solo contenga caracteres invisibles ya no borra el mensaje. El rótulo también conserva el nombre si la limpieza deja una cadena vacía. Las acciones explícitas de quitar siguen funcionando.
 
+## 411 · Una respuesta por borrador
+
+Una carta de camino al servidor podía cerrar la siguiente y borrar su texto. La fecha de cumpleaños, el nombre de la montaña, la dedicatoria de la bandera y la carta ahora distinguen entre la edición enviada y lo que se escribe después. El botón indica el envío en curso. Se puede cerrar el diálogo o seguir escribiendo sin repetir la operación. Un error solo aparece en el campo si todavía corresponde a lo que se ve.
+
+## 412 · Correo del valle
+
+La carta se fecha con el día de El Salvador en la lista y al leerla, también entre las seis de la tarde y medianoche. El sobre se abre contra la sierra y un oso lleva el matasellos. El título recibe el foco para empezar por la primera línea. El cierre permanece a mano y devuelve el foco al botón de lectura. Al salir, el diálogo vacía la carta. Si la anulación se confirmó y falla la consulta siguiente, la carta anulada se retira igualmente de la lista.
+
+## 413 · Un refugio por libro de cumbre
+
+Cada libro lleva la silueta de su campamento. El oso espera con la mochila de noche o lee junto al lago al amanecer. El campo de firma se desplaza hasta quedar entero al recibir el foco y las acciones tienen espacio propio. Guardar, borrar o volver a abrir conserva la cumbre a la que pertenecía cada firma. Si falla la consulta de la familia después de una confirmación, el libro incorpora el cambio que el servidor ya aceptó.
+
+## 414 · El oso de los avisos
+
+La confirmación reserva espacio para el sello, el texto y la acción. Al escribir un nombre largo se puede leer completo. Un doble toque en Deshacer después de anular una carta podía sellarla dos veces. Ahora la primera pulsación protege la acción mientras llega su respuesta. Un aviso posterior puede usar el mismo botón de inmediato.
+
 ### Comprobación reproducible
+
+- `node tests/sexta_inicio.mjs` comprueba la barra de tiempo y el aviso con un nombre sin espacios. `node tests/dieciocho_ruta.mjs` envía dos toques seguidos y cuenta las solicitudes y cartas resultantes.
+
+- `node tests/dieciocho_ruta.mjs` retiene una firma mientras se abre el siguiente refugio. Simula un fallo al consultar la lista después de guardar y de borrar. El bloque 19 comprueba la lectura, el borrado y Deshacer con dos cuentas.
+
+- `node tests/dieciocho_ruta.mjs` retrasa la primera respuesta mientras se escribe la segunda carta, simula un error al guardar el rótulo y abre una carta larga en vertical y apaisado.
 
 - `node tests/diecisiete_apertura.mjs` retiene los módulos, revisa el primer paisaje, cambia de unidad y comprueba que el dibujo se retira.
 - `BLOQUE='campamento 15B:' node tests/test_ui.mjs` revisa los días de cada mes y el farol. El bloque 19 escribe y quita el nombre.

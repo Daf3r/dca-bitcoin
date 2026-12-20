@@ -1464,6 +1464,35 @@ dialog p { margin: 8px 0 18px; color: var(--txt2); font-variant-numeric: tabular
 #espera-vista { pointer-events: none; }
 #espera-vista:empty, #aviso:not([hidden]) + #espera-vista { display: none; }
 .aviso .enlace { color: inherit; min-height: var(--toque); }
+/* 414 · Los avisos del libro conservan su contraste sobre el paisaje.
+   Un nombre sin espacios también debe caber junto al sello y la acción. */
+#aviso:not([data-efemeride]) {
+  --ribete:color-mix(in srgb,var(--fondo) 17%,transparent);
+  --tinta-aviso:color-mix(in srgb,var(--fondo) 80%,#ce730c);
+  padding-inline:13px; column-gap:9px;
+  background:radial-gradient(ellipse 11rem 7rem at 100% 75%,#ffa94430,transparent),var(--txt);
+  box-shadow:inset 0 0 0 1px var(--ribete),inset 0 1.5px 0 #ffda9080,0 7px 20px -5px #00152270;
+}
+#aviso-txt { min-width:0; overflow-wrap:anywhere; text-wrap:balance; }
+#aviso-btn {
+  min-width:var(--toque); max-width:100%; padding:5px .69em; line-height:1.2; border-radius:999px;
+  box-shadow:inset 0 0 0 1px var(--ribete); background:color-mix(in srgb,var(--fondo) 6%,transparent);
+  text-decoration:none; font-size:.9rem; font-weight:700; overflow-wrap:anywhere;
+}
+#aviso[data-temporal] #aviso-btn { background:var(--amanecer); color:#301906; box-shadow:var(--metal); }
+#aviso-btn:focus-visible { outline:3px solid var(--fondo); outline-offset:2px; }
+#aviso-btn[aria-busy] {
+  cursor:progress; opacity:1; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+}
+#aviso-btn[aria-busy]::before {
+  content:""; width:.8em; height:.8em; border-radius:50%; border:2px solid currentColor;
+  border-right-color:transparent; flex:none;
+}
+#aviso[data-temporal]:not([data-efemeride])::after { opacity:.67; background:var(--tinta-aviso); }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] #aviso:not([hidden],[data-efemeride]) { animation:aviso-entrada .24s ease-out; }
+}
+@keyframes aviso-entrada { from { opacity:.45; } }
 .aviso[data-efemeride] {
   pointer-events: none; width: fit-content; gap: 10px; flex-wrap: nowrap;
   color: #fff4d9; background: #112e39f5; border: 1px solid #dcb26d85;
@@ -1475,12 +1504,23 @@ dialog p { margin: 8px 0 18px; color: var(--txt2); font-variant-numeric: tabular
 }
 /* (Campamento 69) Lo recién anotado llega sellado: el oso del libro, a la izquierda del aviso, con su sello de lacre y la huella. El
    lacre cae y se asienta (una vez, solo `transform` y `opacity`); con «ninguno», ya puesto. Decorativo. */
-.aviso-sello:not([hidden]) { display: block; flex: none; align-self: flex-end; margin: -18px 0 -4px -8px; pointer-events: none; }
-.aviso-sello .oso-suelo { display: none; }
-/* En el teléfono el aviso suele ir en dos renglones: el oso va en su esquina de abajo, junto a «Deshacer», con su sitio reservado. */
-@media (max-width: 599px) {
-  .aviso:has(.aviso-sello:not([hidden])) { padding-right: 84px; }
-  .aviso-sello:not([hidden]) { position: absolute; right: 12px; bottom: 12px; margin: 0; }
+.aviso-sello:not([hidden]) { display:block; align-self:center; pointer-events:none; line-height:0; }
+.aviso-sello .oso-suelo { display:none; }
+#aviso:has(#aviso-btn:not([hidden])) {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+}
+#aviso:has(#aviso-sello:not([hidden])) { grid-template-columns:auto minmax(0,1fr) auto; }
+@media (max-width:359px) {
+  #aviso:has(#aviso-sello:not([hidden])) { grid-template-columns:auto minmax(0,1fr); }
+  .aviso-sello { grid-row:span 2; }
+  #aviso:has(#aviso-sello:not([hidden])) #aviso-btn { justify-self:start; }
+}
+@media (max-width:479px) {
+  html:is([data-letra="grande"],[data-letra="muy-grande"]) #aviso:has(#aviso-sello:not([hidden])) {
+    grid-template-columns:auto minmax(0,1fr);
+    & .aviso-sello { grid-row:span 2; }
+    & #aviso-btn { justify-self:start; }
+  }
 }
 
 .osito-lacre { transform-box: fill-box; transform-origin: 50% 50%; }
@@ -3627,26 +3667,59 @@ html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-carta { animation: ca
 @keyframes ca-migas { 0% { opacity: 1; transform: scale(0.35); } 70% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
 @keyframes ca-asoma { 0% { transform: translateY(16px); } 100% { transform: none; } }
 
-/* --- Leer una carta: el sobre abierto arriba y la carta en su papel, con renglones y letra de carta. Papel claro en los dos temas. */
-.d-carta { width: min(calc(100vw - 24px), 34rem); padding: 22px 20px 20px; }
-.d-carta h2 { text-align: center; }
-.carta-arte { display: grid; place-items: center; margin: 10px 0 -22px; position: relative; z-index: 1; pointer-events: none; }
-.carta-arte svg { width: 128px; height: auto; overflow: visible; }
+/* 412 · El sobre se abre sobre la sierra. El matasellos y el cierre
+   se quedan al alcance de la mano aunque la carta ocupe varias pantallas. */
+.d-carta {
+  --borde-carta:clamp(12px,4vw,18px); padding:var(--borde-carta);
+  width:min(calc(100vw - 24px),34rem); background:var(--plano);
+  box-shadow:var(--canto-fino),0 22px 80px -24px #000a;
+}
+#carta-t { color:#fff4d8; text-shadow:0 1px 6px #071931; text-wrap:balance; margin-block:14px; }
+#carta-t:focus-visible { outline-color:currentColor; outline-offset:3px; border-radius:5px; }
+.carta-arte { flex:none; width:clamp(64px,20vw,94px); margin:6px 10px 8px 0; pointer-events:none; }
+.carta-arte svg { width:100%; display:block; height:auto; overflow:visible; transform:rotate(6deg); }
+.d-carta .d-bot {
+  position:sticky; bottom:calc(-1 * var(--borde-carta)); z-index:1;
+  margin:0 calc(-1 * var(--borde-carta)) calc(-1 * var(--borde-carta));
+  padding:12px var(--borde-carta); align-items:center; justify-content:space-between;
+  background:var(--s1); box-shadow:0 -6px 15px -10px #07193177;
+}
+#carta-ok { background:var(--esmalte); color:var(--txt); box-shadow:var(--realce); }
+.carta-marca { display:flex; margin-left:6px; align-items:center; color:var(--arista); }
+#carta-sello {
+  display:grid; place-items:center; width:48px; height:48px; transform:rotate(-7deg);
+  background:linear-gradient(170deg,#163156,#409789); border:3px dotted #fff0cb;
+  box-shadow:inset 0 0 0 1px #fff0cb;
+}
+.carta-marca > svg { width:clamp(68px,22vw,105px); margin-left:-6px; transform:rotate(-5deg); }
+@media (max-height:510px) {
+  .carta-arte { width:47px; }
+  .d-carta .d-bot { padding-block:4px; }
+  #carta-sello { display:none; }
+}
 .carta-papel {
-  position: relative; margin: 0 0 18px; padding: 30px 22px 22px; border-radius: 4px; color: #2b2118;
+  position:relative; margin:10px 0 0; padding:20px 22px; border-radius:12px; color:#2b2118;
   background-color: #fbf3e1; background-image: linear-gradient(180deg, rgb(255 255 255 / 0.7), transparent 40%), linear-gradient(90deg, rgb(120 80 30 / 0.05), transparent 12%, transparent 88%, rgb(120 80 30 / 0.05));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 1px 2px rgb(60 30 10 / 0.18), 0 16px 34px -18px rgb(0 0 0 / 0.6);
 }
-.d-carta .carta-de { margin: 0 0 12px; font: italic 500 1rem/1.4 var(--serif); color: #6b4527; }
+.carta-papel::before {
+  content:""; position:absolute; inset:0 0 auto; height:5px; border-radius:12px 12px 0 0;
+  background:repeating-linear-gradient(120deg,#a9492a 0 10px,transparent 10px 17px,#235c6b 17px 27px,transparent 27px 34px);
+}
+.d-carta .carta-de { overflow-wrap:anywhere; margin:0 0 12px; font: italic 500 1rem/1.4 var(--serif); color: #6b4527; }
 .d-carta .carta-texto {
   margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #2b2118; font: 400 1.1875rem/1.7 var(--serif);
   /* Renglones: una línea fina azulada cada 1.7em, alineada con el texto aunque cambie el tamaño de letra. */
   background-image: linear-gradient(transparent calc(1.7em - 1px), rgb(70 100 150 / 0.22) calc(1.7em - 1px)); background-size: 100% 1.7em;
 }
 html[data-contraste="alto"] .d-carta .carta-de { color: #3d2412; }
-html:not([data-efectos="ninguno"]) .d-carta.abriendo .carta-papel { transform-origin: 50% 0; animation: carta-sale 0.7s var(--resorte) 0.95s both; }
-@keyframes carta-sale { 0% { opacity: 0; transform: translateY(-22px) scaleY(0.6); } 100% { opacity: 1; transform: none; } }
-@media (max-width: 379px) { .d-carta { padding: 18px 14px 16px; } .carta-papel { padding: 28px 16px 18px; } .d-carta .carta-texto { font-size: 1.125rem; } }
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-efectos="ninguno"]) .d-carta.abriendo .carta-papel { transform-origin:50% 0; animation:carta-sale .52s var(--resorte) .25s both; }
+  html[data-efectos="todos"] .d-carta.abriendo .carta-marca > svg { animation:carta-sellar .42s var(--resorte) .72s both; }
+}
+@keyframes carta-sellar { from { opacity:0; transform:rotate(-18deg) scale(1.32); } 48% { opacity:1; transform:rotate(-5deg) scale(.94); } }
+@keyframes carta-sale { 0% { opacity: 0; transform: translateY(-14px); } 100% { opacity: 1; transform: none; } }
+@media (max-width: 379px) { .carta-papel { padding: 16px; } .d-carta .carta-texto { font-size: 1.125rem; } }
 
 /* --- Escribir una carta y el mensaje de la bandera: formularios del dueño, con aire (campos de 16 px, toques de 48 px). */
 .d-capsula, .d-mensaje { width: min(calc(100vw - 24px), 30rem); }
@@ -3871,6 +3944,9 @@ html[data-efectos="todos"] .fc-fiesta { animation: fc-flota 4.6s ease-in-out inf
   & .hoja-error { margin:0; line-height:1.35; }
   & .d-bot { display:grid; grid-template-columns:1fr 1.25fr; }
   & .d-bot button { min-width:0; overflow-wrap:anywhere; padding-inline:7px; }
+  & .d-bot button[aria-busy] { cursor:progress; opacity:1; padding-inline:2px; font-size:.9rem; }
+  & #cap-sellar[aria-busy] { gap:4px; }
+  & #cap-sellar[aria-busy]::before { width:12px; height:12px; }
   & .d-bot .primario {
     background:var(--amanecer); box-shadow:var(--metal); color:#301906; border-color:transparent;
   }
@@ -4370,26 +4446,51 @@ html:not([data-efectos="ninguno"]) .dia-oir[aria-pressed="true"] .ico { animatio
 
 /* --- El libro de cumbre abierto (firmas.js: #d-firmas): un cuaderno de papel claro en los dos temas (como el comprobante y las cartas),
    una firma por renglón con su inicial, su fecha y su texto en letra de mano; abajo, el campo de tu firma. Tinta ≥ 7:1 sobre el papel. */
-.d-firmas { width: min(calc(100vw - 24px), 28rem); padding: 14px 14px 16px; background: var(--s2); }
+/* 413 · La ilustración utiliza la misma casa que el campamento. El pie
+   tiene su propia fila y deja sitio para leer hasta la última firma. */
+.d-firmas {
+  --orla:clamp(10px,3.5vw,16px); width:min(calc(100vw - 24px),30rem);
+  max-height:calc(100dvh - max(32px,env(safe-area-inset-top)) - env(safe-area-inset-bottom));
+  padding:var(--orla); background:var(--plano); box-shadow:var(--canto-fino),0 22px 80px -24px #000a;
+}
+.d-firmas[open] { display:grid; grid-template-rows:minmax(0,1fr) auto; gap:10px; }
+.fi-hojas { min-width:0; overflow:auto; overscroll-behavior:contain; border-radius:12px; scrollbar-width:thin; }
+#fi-vista {
+  position:relative; border-radius:11px 11px 0 0; margin:calc(-1 * var(--orla)) calc(-1 * var(--orla)) 9px;
+  background:linear-gradient(#5497ae,#ffbb79 45%,#f9ce91); overflow:hidden;
+}
+#fi-vista.fi-noche { background:linear-gradient(#172856,#554c85 40%,#ba7796); }
+#fi-vista .fi-lago { display:block; width:100%; }
+#fi-vista .oso-ilu { position:absolute; bottom:6%; left:7%; width:16%; height:86%; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] .d-firmas[open] .fi-aves { animation:fi-vuelo 7s ease-out backwards; }
+  html[data-efectos="todos"] .d-firmas[open] .fi-reflejo { animation:fi-rizos 3s ease-in-out 2 alternate; }
+}
+@keyframes fi-vuelo { from { transform:translate(-38px,10px); } }
+@keyframes fi-rizos { to { transform:translateX(5px); opacity:.52; } }
 .fi-papel {
   --fi-papel: #fbf5e6; --fi-tinta: #2a2018; --fi-tinta2: #5e5142; --fi-linea: #cdbd98; --fi-acento: #8a3f00;
-  margin: 0 0 14px; padding: 16px 16px 8px; border-radius: 6px; color: var(--fi-tinta); background-color: var(--fi-papel);
+  margin:0 0 12px; padding:var(--orla) var(--orla) 8px; border-radius:12px; color:var(--fi-tinta); background-color:var(--fi-papel);
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.55), transparent 30%); box-shadow: 0 1px 2px rgb(60 30 10 / 0.2), inset 4px 0 0 color-mix(in srgb, var(--fi-acento) 55%, var(--fi-papel));
 }
 :root[data-tema="oscuro"] .fi-papel { --fi-papel: #f1e8d4; }
 html[data-contraste="alto"] .fi-papel { --fi-tinta: #17100a; --fi-tinta2: #3d3226; --fi-linea: #6b5d47; --fi-acento: #6a2f00; }
 .d-firmas .fi-papel p { margin: 0; color: inherit; }
-.fi-cab { display: grid; gap: 2px; justify-items: center; padding-bottom: 10px; border-bottom: 1.5px solid var(--fi-linea); text-align: center; }
+.fi-cab { display:grid; gap:6px; text-wrap:balance; justify-items: center; padding-bottom: 10px; border-bottom: 1.5px solid var(--fi-linea); text-align: center; }
 .d-firmas .fi-papel .fi-marca { font: 700 0.6875rem/1.4 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--fi-tinta2); }
 .d-firmas .fi-cab h2 { font-size: 1.375rem; line-height: 1.2; color: var(--fi-tinta); }
 .d-firmas .fi-cab h2:focus { outline: none; }
-.d-firmas .fi-cab h2:focus-visible { outline: 2px solid var(--fi-tinta); outline-offset: 3px; border-radius: 4px; }
+.d-firmas .fi-cab h2:focus-visible {
+  outline:2px solid var(--fi-acento); outline-offset:3px; border-radius:8px;
+}
+.d-firmas .fi-cab h2 { padding-inline:5px; }
 .d-firmas .fi-papel .fi-ayuda { font-size: 0.875rem; line-height: 1.4; color: var(--fi-tinta2); }
 .fi-lista { margin: 0; padding: 0; list-style: none; }
 .fi-firma { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--fi-linea); }
-.fi-firma .avatar { margin-top: 3px; }
+.fi-firma:last-child { border-bottom:0; padding-bottom:4px; }
+.fi-firma .avatar { margin-top:3px; box-shadow:0 0 0 2px #fff7de,0 0 0 3px #925529; }
 .d-firmas .fi-papel .fi-quien { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 0.8125rem; color: var(--fi-tinta2); }
-.fi-quien b { color: var(--fi-tinta); font-size: 0.875rem; font-weight: 650; }
+.fi-quien b { overflow-wrap:anywhere; color: var(--fi-tinta); font-size: 0.875rem; font-weight: 650; }
 .d-firmas .fi-papel .fi-txt { margin-top: 1px; font: italic 500 1.125rem/1.4 var(--serif); color: var(--fi-tinta); overflow-wrap: anywhere; }
 .fi-quien .fi-quitar { margin: -6px 0 -2px auto; }
 .fi-quitar { min-height: var(--toque); padding: 0 12px; border: 1.5px solid var(--fi-linea); border-radius: 999px; background: transparent; color: var(--fi-acento); font: 650 0.875rem var(--sans); white-space: nowrap; cursor: pointer; }
@@ -4398,26 +4499,35 @@ html[data-contraste="alto"] .fi-papel { --fi-tinta: #17100a; --fi-tinta2: #3d322
 .d-firmas .fi-papel .fi-vacio { padding: 16px 4px 10px; font: italic 400 1.0625rem/1.45 var(--serif); color: var(--fi-tinta2); text-align: center; }
 .d-firmas .fi-papel .fi-estado { padding: 8px 0 2px; font-size: 0.8125rem; font-weight: 600; color: var(--fi-acento); text-align: center; }
 .d-firmas .fi-papel .fi-estado:empty { display: none; }
-.fi-form, .fi-campos { display: grid; gap: 6px; }
+.fi-form { display:grid; gap:5px; padding:4px; }
+.fi-campos { display:grid; grid-template-columns:1fr auto; gap:7px; align-items:baseline; }
+#fi-texto { grid-column:1/-1; min-width:0; }
+#fi-cuenta { grid-row:1; grid-column:2; }
 .fi-campos[hidden], .fi-cerrado[hidden] { display: none; }
 .fi-campos label { font: 650 1rem var(--sans); color: var(--txt); }
 #fi-texto {
-  width: 100%; min-height: var(--toque); padding: 12px 14px; border: 1.5px solid var(--campo-filo); border-radius: 14px;
-  background: var(--s1); color: var(--txt); font: italic 400 1.0625rem/1.55 var(--serif);
+  width:100%; min-height:var(--toque); padding:12px 14px; border:1.5px solid var(--campo-filo); border-radius:14px;
+  background:var(--s1); color:var(--txt); font:italic 400 1.0625rem/1.55 var(--serif); scroll-margin-block:9px;
 }
 #fi-texto::placeholder { color: var(--txt3); opacity: 1; }
 #fi-texto:focus-visible { outline: 2px solid var(--naranja); outline-offset: 1px; border-color: transparent; }
 .d-firmas .cap-cuenta { margin: 0; text-align: right; font-size: 0.875rem; color: var(--txt2); }
 .d-firmas .fi-cerrado { margin: 0 0 4px; font-size: 0.9375rem; line-height: 1.45; color: var(--txt2); }
 .d-firmas .hoja-error { margin: 0; }
-.d-firmas .d-bot { flex-wrap: wrap; }
-.d-firmas .d-bot button { padding: 0 15px; }
-.d-firmas .d-bot #fi-cerrar { margin-right: auto; }
-/* Con muchas firmas (o el teclado abierto) el cuaderno se desplaza: los botones se quedan a mano, abajo. */
-.d-firmas { scroll-padding-bottom: 80px; }
-.d-firmas .d-bot { position: sticky; bottom: -16px; z-index: 1; margin: 10px -14px -16px; padding: 10px 14px 16px; background: linear-gradient(to top, var(--s2) calc(100% - 10px), color-mix(in srgb, var(--s2) 0%, transparent)); }
-html[data-efectos="todos"] .d-firmas[open] .fi-papel, html[data-efectos="esenciales"] .d-firmas[open] .fi-papel { transform-origin: 50% 0; animation: cp-sale 0.42s var(--resorte, ease-out) 0.06s both; }
-@media (max-width: 359px) { .d-firmas { padding: 10px 10px 12px; } .d-firmas .d-bot { bottom: -12px; margin: 10px -10px -12px; padding: 10px 10px 12px; } .fi-papel { padding: 14px 12px 8px; } }
+.d-firmas .d-bot { flex-wrap:wrap; align-items:center; }
+.d-firmas .d-bot button { padding:0 15px; max-width:100%; }
+.d-firmas .d-bot button[aria-busy] { opacity:1; cursor:progress; }
+.d-firmas #fi-cerrar { margin-right:auto; background:var(--esmalte); box-shadow:var(--realce); }
+.d-firmas #fi-guardar { background:var(--amanecer); color:#301906; box-shadow:var(--metal); border:none; }
+#fi-borrar { border-color:transparent; text-decoration:underline; text-decoration-color:var(--tinta-oro); text-underline-offset:4px; }
+@media (max-width:480px) {
+  .d-firmas .d-bot button { padding-inline:11px; }
+  .d-firmas #fi-guardar { flex:1; }
+  .d-firmas #fi-borrar { order:3; flex-basis:100%; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-efectos="ninguno"]) .d-firmas[open] .fi-papel { transform-origin:50% 0; animation:cp-sale .42s var(--resorte,ease-out) .06s both; }
+}
 /* «Tu historia»: el libro de cumbre bajo su campamento (también los de abajo, que la montaña deja de dibujar al subir). */
 .h-ev .h-firmas { margin-top: 2px; text-align: left; line-height: 1.35; }
 

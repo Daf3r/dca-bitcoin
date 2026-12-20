@@ -1,4 +1,5 @@
 import { avisar } from './avisar.js';
+import { edicion } from './edicion.js';
 import { $, S, api } from './estado.js';
 import { pintar } from './pintar.js';
 
@@ -6,6 +7,7 @@ import { pintar } from './pintar.js';
 // el Diario, en el certificado de altitud y en la tele; nunca en la pantalla de entrada (ahí no se enseña nada antes de iniciar sesión).
 // Solo el nombre: la bandera de la cumbre no se elige (decidido). Aquí solo se escribe y se quita; lo pintan diario.js, historia.js y tv.js.
 const dlg = $('d-montana');
+const editor = edicion(dlg);
 const MAX = 32;
 const largo = (t) => [...t].length; // como el servidor: por caracteres
 const nombreLimpio = () => $('mo-nombre').value.replace(/\s+/g, ' ').trim();
@@ -33,23 +35,24 @@ export function abrirMontana() {
   $('mo-quitar').hidden = !S.montana;
   $('mo-error').textContent = '';
   contar();
-  dlg.showModal();
+  editor.abrir();
   $('mo-nombre').focus();
 }
-async function guardar(nombre) {
-  const r = await api('/api/montana', { metodo: 'PUT', cuerpo: { nombre } });
-  S.montana = r.nombre ?? null;
-  dlg.close();
-  etiquetaMontana();
-  pintar();
-  avisar(S.montana ? `La montaña se llama «${S.montana}».` : 'La montaña ya no tiene nombre.', null, true);
+function guardar(nombre) {
+  editor.enviar(() => api('/api/montana', { metodo: 'PUT', cuerpo: { nombre } }), r => {
+    S.montana = r.nombre ?? null;
+    $('mo-quitar').hidden = !S.montana;
+    etiquetaMontana();
+    pintar();
+    avisar(S.montana ? `La montaña se llama «${S.montana}».` : 'La montaña ya no tiene nombre.', null, true);
+  }, !nombre);
 }
-$('f-montana').addEventListener('submit', async (e) => {
+$('f-montana').addEventListener('submit', (e) => {
   e.preventDefault();
   const nombre = nombreLimpio();
   if (!nombre) { $('mo-error').textContent = S.montana ? 'Escribe un nombre o pulsa «Quitar el nombre».' : 'Escribe un nombre.'; $('mo-nombre').focus(); return; }
   if (largo(nombre) > MAX) { $('mo-error').textContent = `El nombre admite hasta ${MAX} caracteres.`; $('mo-nombre').focus(); return; }
-  try { await guardar(nombre); } catch (err) { $('mo-error').textContent = err.message; }
+  guardar(nombre);
 });
-$('mo-quitar').addEventListener('click', async () => { try { await guardar(''); } catch (err) { $('mo-error').textContent = err.message; } });
+$('mo-quitar').addEventListener('click', () => guardar(''));
 $('mo-cancelar').addEventListener('click', () => dlg.close());
