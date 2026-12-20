@@ -15,7 +15,7 @@ import { etiquetaModo, fijarModoPestanas, enPestanas, verHistoria } from './pest
 import { actualizarMarca, retomarAlbum } from './historia.js';
 import { abrirCumple, etiquetaCumple } from './cumple.js';
 import { abrirMontana, etiquetaMontana } from './bautizo.js';
-import { avatar } from './iconos.js';
+import { avatar, ico } from './iconos.js';
 import { pose } from './arte-osos-poses.js';
 import { fijarValleSiguePrecio, valleSiguePrecio } from './montana.js';
 import { avisar } from './avisar.js';
@@ -42,6 +42,16 @@ function vistaCuenta(cual) {
     const id = { clave: 'f-clave', historial: 'dc-hist' }[cual] ?? `dc-${cual}`;
     const titulo = $(id).querySelector('h2');
     if (titulo && !titulo.querySelector('.dc-trazo')) titulo.insertAdjacentHTML('afterbegin',trazoCuenta(cual));
+    if (cual === 'sistema' && !$('dc-previa').querySelector('svg')) {
+      const dibujos = {
+        compra:ico('sumar'), paso:trazoCuenta('montana'), etapa:ico('cima-alcanzada'),
+        hito:trazoCuenta('novedades'), epico:ico('monedas'), constancia:ico('fecha'),
+        halving:trazoCuenta('halving'), millon:trazoCuenta('millon'),
+      };
+      for (const b of $('dc-previa').querySelectorAll('[data-previa]')) {
+        b.insertAdjacentHTML('afterbegin', dibujos[b.dataset.previa] ?? '');
+      }
+    }
     if (cual === 'datos') {
       for (const b of $('dc-datos').querySelectorAll('.enlace-boton')) {
         if (!b.querySelector('.dc-trazo')) b.insertAdjacentHTML('afterbegin',trazoCuenta(b.id === 'dd-zip' ? 'archivo' : b.htmlFor ? 'importar' : 'exportar'));

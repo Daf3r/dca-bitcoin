@@ -229,6 +229,34 @@ async function comprobarComandos(p,lector) {
   console.log('403 · El resultado activo queda a la vista');
 }
 
+// La última lectura no debe confundirse con una consulta nueva cuando
+// se pierde la conexión. Se puede reintentar sin salir de Tu cuenta.
+async function comprobarEstado(p) {
+  await p.click('#cuenta-btn');
+  await p.click('#dc-sistema-btn');
+  await p.waitForSelector('#sis-lista .sis-fila');
+  const actuales=await p.locator('#sis-lista > li').evaluateAll(filas=>filas.map(f=>f.dataset.estado));
+  assert.ok(actuales.includes('ok'));
+  await p.click('#dc-volver');
+  const fallar=r=>r.fulfill({status:503,json:{error:'Servicio temporalmente no disponible'}});
+  await p.route('**/api/sistema',fallar);
+  try {
+    await p.click('#dc-sistema-btn');
+    await p.waitForFunction(()=>document.getElementById('sis-res').textContent.includes('No se pudo'));
+    assert.match(await p.textContent('#sis-res'),/última consulta/i);
+    assert.equal(await p.locator('#sis-res i').count(),0);
+  } finally {await p.unroute('**/api/sistema',fallar);}
+  await p.locator('#sis-reintentar').press('Enter');
+  await p.waitForSelector('#sis-res i');
+  const luces=await p.locator('#sis-res i').evaluateAll(items=>items.map(i=>i.dataset.estado));
+  assert.deepEqual(luces,actuales);
+  assert.ok(await p.locator('#sis-reintentar').isHidden());
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'sis-res');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#d-cuenta[open]',{state:'detached'});
+  console.log('404 · Última lectura, reintento y estado de cada servicio');
+}
+
 async function comprobarAnotar(p) {
   for (const [width, letra] of [[320,'muy-grande'],[390,'']]) {
     await p.setViewportSize({width,height:844});
@@ -319,7 +347,10 @@ try {
       p.setDefaultTimeout(40_000);
       await p.clock.setFixedTime(new Date('2026-12-20T17:00:00-06:00'));
       await abrir();
-      if (!lector) await comprobarLuna(p);
+      if (!lector) {
+        await comprobarLuna(p);
+        await comprobarEstado(p);
+      }
       assert.equal(await p.locator('#anotar').isVisible(),!lector);
       for (const [width,height] of medidas) {
         await p.setViewportSize({width,height});

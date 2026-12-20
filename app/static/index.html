@@ -1971,12 +1971,12 @@
   </div>
   <div class="dc-sesiones" id="dc-sesiones" hidden>
     <h2>Sesiones abiertas</h2>
-    <p>Los dispositivos donde tu cuenta está abierta. Si perdiste un teléfono o la dejaste en una computadora ajena, ciérrala desde aquí.</p>
+    <p>Cierra las sesiones de equipos que ya no usas o no reconoces.</p>
     <ul class="sis-lista" id="ses-lista"></ul>
     <!-- Conectar una tele (campamento 21B, solo quien administra): un código de un solo uso para una cuenta que solo mira; se teclea en la tele. -->
     <section class="tele-con" id="tele-con" aria-labelledby="tc-t" hidden>
       <h3 id="tc-t">Conectar una tele</h3>
-      <p class="dc-nota">La tele de la sala entra con un código de un solo uso y con una cuenta que solo mira (nunca con la tuya: desde la sala no se podrá anotar). En la tele: «Entrar con un código».</p>
+      <p class="dc-nota">En la tele, elige «Entrar con un código». El código se usa una vez y da acceso de solo lectura.</p>
       <div class="tc-quien" id="tc-quien" role="group" aria-labelledby="tc-quien-t"><span class="tc-k" id="tc-quien-t">¿Con qué cuenta entra la tele?</span><span class="tc-opciones" id="tc-opciones"></span></div>
       <button type="button" class="primario tc-crear" id="tc-crear">Crear código</button>
       <div class="tc-codigo" id="tc-codigo" hidden>
@@ -1991,7 +1991,8 @@
   </div>
   <div class="dc-sistema" id="dc-sistema" hidden>
     <h2>Estado del sistema</h2>
-    <p class="sis-res" id="sis-res" role="status">Cargando…</p>
+    <p class="sis-res" id="sis-res" role="status" tabindex="-1">Cargando…</p>
+    <button class="secundario" type="button" id="sis-reintentar" hidden>Reintentar</button>
     <ul class="sis-lista" id="sis-lista"></ul>
     <!-- Medidas de los aparatos (campamento 24, idea 44): lo que guardó «Medir este aparato» (/medir) en cada aparato; las últimas 50. -->
     <h3 id="sis-med-h">Medidas de los aparatos</h3>
@@ -2019,7 +2020,7 @@
     <p class="dc-nota sis-rg-res" id="sis-rg-res" role="status"></p>
     <!-- Probar la celebración (antes «vista previa temporal» en el menú; campamento 20): la animación con datos de prueba. No guarda nada ni queda en el Historial. -->
     <h3 id="dc-previa-t">Probar la celebración</h3>
-    <p class="dc-nota">La animación de una compra, una etapa o un hito (con la fiesta del pueblo) y las de la red (el halving y el bloque un millón), con datos de prueba. No guarda nada ni queda en el Historial.</p>
+    <p class="dc-nota">Con datos de prueba. No se guarda nada en el libro ni en el Historial.</p>
     <div class="dc-previa" id="dc-previa" role="group" aria-labelledby="dc-previa-t">
       <button type="button" data-previa="compra">Compra</button>
       <button type="button" data-previa="paso">Etapa</button>

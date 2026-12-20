@@ -15590,5 +15590,102 @@ html:not([data-tema=claro]) #dc-favoritos button:first-child, html:not([data-tem
   #dc-menu :is(button,summary) { border:1px solid ButtonText; }
 }
 
+/* 404 · El tablero de la estación. Una luz por servicio en el orden de
+   la lista. La palabra y el borde de cada fila funcionan sin color. */
+#sis-res { color:var(--txt); overflow-wrap:anywhere; }
+#sis-res[data-fallo] { color:var(--baja); }
+#sis-res > span {
+  display:flex; align-items:center; gap:5px; margin:8px 0 14px;
+}
+#sis-res i {
+  flex:1; height:7px; background:var(--sube); border-radius:8px;
+  box-shadow:inset 0 1px 0 #ffffff69,inset 0 -1px 0 #02243266;
+}
+#sis-res i[data-estado=aviso] { background:var(--naranja); border-radius:1px; }
+#sis-res i[data-estado=mal] { background:var(--baja); height:11px; border-radius:3px; }
+#dc-sistema .sis-fila { background:var(--plano); }
+#dc-sistema .sis-fila[data-estado=ok] { box-shadow:var(--canto-fino); }
+#dc-sistema .sis-fila > span:not(.sis-ico) { min-width:0; line-height:1.35; }
+#dc-sistema .sis-fila small { display:inline-block; margin-top:3px; }
+#dc-sistema [data-estado=ok] .sis-palabra, #me-ver[data-estado=ok] b { color:var(--sube); }
+#dc-sistema [data-estado=aviso] .sis-palabra, #me-ver[data-estado=aviso] b { color:var(--tinta-oro); }
+#dc-sistema [data-estado=mal] .sis-palabra, #me-ver[data-estado=mal] b { color:var(--baja); }
+/* El ✔ del sistema puede aparecer como emoji gris sobre verde incluso con
+   font-variant-emoji. El trazo usa siempre la tinta opuesta al fondo. */
+:is(.sis-fila,.me-ver)[data-estado=ok] :is(.sis-ico,.me-ver-ico) {
+  position:relative; background:var(--sube); color:var(--fondo); font-size:0;
+}
+:is(.sis-fila,.me-ver)[data-estado=ok] :is(.sis-ico,.me-ver-ico)::after {
+  content:""; position:absolute; width:48%; height:26%; margin-top:-8%;
+  border:solid currentColor; border-width:0 0 .15rem .15rem; transform:rotate(-45deg);
+}
+#dc-sistema .sis-tabla {
+  border-radius:13px; background:var(--papel); scrollbar-color:var(--arista) transparent;
+  box-shadow:var(--canto-fino);
+}
+#dc-sistema .sis-tabla thead { background:var(--esmalte); color:var(--txt); }
+#dc-sistema .sis-tabla tbody tr:nth-child(even) { background:var(--s1); }
+#dc-sistema h3 { color:var(--txt); text-wrap:balance; }
+#dc-previa button, #dc-volver, #hist-mas, #d-cuenta .ses-cerrar, #sis-reintentar {
+  background:var(--esmalte); box-shadow:var(--realce); border-color:transparent;
+}
+#dc-previa button, #d-cuenta .ses-cerrar { border-radius:14px; }
+#sis-reintentar { margin-bottom:14px; }
+#dc-previa { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,max(7.9rem,43%)),1fr)); }
+#dc-previa button {
+  display:flex; align-items:center; gap:8px; padding:8px; line-height:1.25;
+  font-size:.9375rem; text-align:left; overflow-wrap:anywhere;
+}
+#dc-previa button svg { flex:none; width:22px; height:22px; color:var(--tinta-oro); }
+#dc-previa :is([data-previa=halving],[data-previa=millon]) svg { color:var(--arista); }
+#ses-lista .ses-fila { flex-wrap:wrap; }
+#ses-lista .ses-fila > span { flex:1 1 9rem; }
+@media (min-width:360px) and (max-width:440px) {
+  html[data-letra] #dc-previa button { flex-direction:column; justify-content:center; text-align:center; }
+}
+#hist-lista {
+  border-radius:16px; background:var(--plano); padding:4px 14px; box-shadow:var(--canto-fino);
+  scrollbar-color:var(--arista) transparent;
+}
+#hist-lista li { padding:13px 0; border-bottom-color:var(--vidrio-bajo); }
+#hist-lista li:last-child { border-bottom:0; }
+#hist-lista .avatar { box-shadow:0 0 0 1px var(--vidrio-alto),0 0 0 4px var(--vidrio-bajo); }
+#hist-lista time { color:var(--arista); font-weight:600; }
+#hist-lista p b { color:var(--txt); }
+#d-cuenta :is(#f-clave .dc-nota,#av-estado,#ses-lista,#en-lista) {
+  background:var(--plano); box-shadow:var(--canto-fino);
+}
+#ses-lista .ses-fila { border-radius:0; padding-inline:2px; background:transparent; }
+#ses-lista .sis-palabra { color:var(--arista); }
+#tele-con { background:var(--plano); box-shadow:var(--realce); }
+#tc-t { display:flex; align-items:center; gap:.6rem; font-size:1.2rem; }
+#tc-t::before {
+  content:""; flex:none; width:34px; height:24px; background:#153b48 url("/cordal.svg") 65% 100% / cover no-repeat;
+  border:2px solid var(--arista); border-radius:6px; box-shadow:0 6px 0 -4px var(--arista);
+}
+#tc-opciones button[aria-pressed=true] {
+  color:#09252a; background:linear-gradient(160deg,#fff9eb,#ffe4ae); box-shadow:var(--metal);
+  border-color:transparent;
+}
+#d-medir { background:var(--plano); box-shadow:var(--realce),var(--sombra-alta); }
+#d-medir .me-tar { background:var(--esmalte); box-shadow:var(--realce); }
+#d-medir .me-cifra { font-weight:580; font-variant-numeric:tabular-nums; letter-spacing:-.045em; }
+#d-medir .me-tar h3 { color:var(--tinta-oro); }
+#d-medir #me-ritmo > div::after {
+  height:7px; --barra-fps:var(--agua);
+  box-shadow:inset 0 1px 0 #ffffff50,inset 0 -1px 0 #04222b42;
+}
+#d-medir #me-ritmo > div:first-child { --barra-fps:var(--lumbre); }
+#d-medir #me-info { padding-inline:12px; border-radius:16px; background:var(--papel); box-shadow:var(--canto-fino); }
+#d-medir #me-info[open] { padding-bottom:10px; }
+#d-medir #me-mapa { box-shadow:var(--canto-fino); }
+#d-medir .d-bot button.primario, #d-cuenta :is(#en-crear,#tc-crear,#sis-medir):not(:disabled) {
+  background-image:var(--amanecer); box-shadow:var(--metal);
+}
+@media (forced-colors:active) {
+  #sis-res > span { display:none; }
+  :is(.sis-fila,.me-ver)[data-estado=ok] :is(.sis-ico,.me-ver-ico)::after { border-color:CanvasText; }
+}
+
 /* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
 :root { --fin-estilos: 1; }
