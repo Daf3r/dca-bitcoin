@@ -9149,7 +9149,7 @@ html[data-tema="oscuro"] #an-menu button[aria-selected="true"] svg, html:not([da
 #d-ruta[open] { display: flex; flex-direction: column; }
 :is(#d-ruta, #d-capsula)::backdrop { backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2); }
 #ru-contenido { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 0 clamp(14px, 3vw, 24px) 24px; }
-#ru-cerrar { background: transparent; border-radius: 50%; }
+#ru-cerrar { border-radius: 50%; }
 .ru-controles { display: grid; align-items: center; grid-template-columns: 44px minmax(0,1fr) 44px; padding: 14px 0 12px; }
 .ru-controles button {
   border-radius: 50%; background: var(--s2); color: var(--txt); padding: 0; width: 44px; height: 44px; display: grid; place-items: center;
@@ -9159,6 +9159,7 @@ html[data-tema="oscuro"] #an-menu button[aria-selected="true"] svg, html:not([da
 #ru-sig::after, #ru-sig-dia::after { margin-left: -4px; }
 .ru-controles button:disabled, .an-selector button:disabled { opacity: .4; cursor: default; }
 .ru-controles label { text-align: center; font-size: .8rem; color: var(--txt2); font-weight: 560; }
+#ru-plan .ru-controles { padding-block:10px 6px; }
 #ru-destino {
   appearance: auto; width: fit-content; max-width: 100%; min-height: 44px; display: block; margin: 0 auto; border: 0;
   background: var(--s1); color: var(--txt); padding: 0 4px; font: 700 1.84rem/1.2 var(--sans);
@@ -9185,14 +9186,14 @@ html[data-tema="oscuro"] #an-menu button[aria-selected="true"] svg, html:not([da
 .ru-panorama .oso-oreja { transform-box: fill-box; transform-origin: center bottom; }
 .ru-avance {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px;
-  padding: 10px 16px; border-radius: 0 0 17px 17px; background: #103d43; font: 570 .92rem/1.3 var(--sans); color: #fffbec;
+  padding: 10px 16px; border-radius: 0 0 17px 17px; font: 570 .92rem/1.3 var(--sans); color: #fffbec;
   font-variant-numeric: tabular-nums;
 }
 #ru-pct { color: #ffcd85; font-size: 1rem; }
 .tr-anillo #t-pct { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .tr-anillo #t-pct::after { content: "de la etapa"; display: block; font-size: min(.65rem, 11px); color: var(--txt2); margin-top: 2px; }
-.ru-distancia { margin: 19px 0; }
-#ru-cantidad { margin: 0; font: 710 1.65rem/1.18 var(--sans); letter-spacing: -.028em; font-variant-numeric: tabular-nums; }
+.ru-distancia { margin: 14px 0; }
+#ru-cantidad { margin: 0; font: 625 1.54rem/1.19 var(--serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .ru-unidades { display: flex; align-items: baseline; gap: 3px 16px; flex-wrap: wrap; font-weight: 650; color: var(--naranja-txt); margin-top: 6px; }
 #ru-btc { color: var(--txt); }
 #ru-precio, #ru-razon, #ru-supuesto { font-size: .875rem; color: var(--txt2); line-height: 1.45; margin: 7px 0 0; }
@@ -9225,7 +9226,6 @@ html:not([data-tema="claro"]) :is(#ru-modos,#ru-series) button[aria-pressed="tru
   #ru-atajos span { width: 100%; }
   #ru-atajos button { flex: auto; padding-inline: 8px; }
 }
-#ru-estimacion { margin: 18px 0 9px; padding-left: 14px; border-left: 3px solid var(--naranja); }
 #ru-llegada { font: 595 1.24rem/1.25 var(--serif); }
 #ru-carta { width: 100%; }
 @media (hover:hover) {
@@ -9523,7 +9523,7 @@ html[data-efectos] #eq-perchas .oso-tu { animation:none; }
 #ru-comparar[data-largo] svg { width:100%; height:auto; }
 #ru-comparar[data-largo] b { font-size:.87rem; }
 @media (max-height:735px) {
-  #ru-plan .ru-controles { padding-block:5px; }
+  #ru-plan .ru-controles { padding-block:6px 2px; }
   #ru-plan .ru-distancia { margin:10px 0; }
   #ru-plan .ru-fraccion { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 10px; }
   #ru-modos, #ru-proximas { margin-top:7px; }
@@ -9626,14 +9626,13 @@ html[data-cielo="noche"] .ru-noche { display:inline; }
 @keyframes ru-estampa { from { opacity: .4; transform: rotate(-2deg) translateY(5px); } to { opacity: 1; transform: none; } }
 
 /* Campamento 83 · Las cumbres personal y familiar comparten solo la escala del libro. */
-.cm-menu { display: flex; gap: 6px; border-bottom: 1px solid var(--s3); }
-.cm-menu button {
-  flex: 1 1 auto; position: relative; padding: 9px 3px; min-width: 0; min-height: 46px; font: 650 .95rem/1.2 var(--sans);
-  color: var(--txt2); background: transparent; box-shadow: none; border: 0; border-radius: 10px 10px 0 0;
+.cm-menu {
+  display:flex; padding:3px; gap:3px; margin-top:10px;
+  border-radius:17px; background:var(--esmalte); box-shadow:var(--canto-fino);
 }
-.cm-menu button[aria-pressed="true"] { color: var(--naranja-txt); }
-.cm-menu button[aria-pressed="true"]::after {
-  content: ""; position: absolute; bottom: -1px; height: 3px; background: currentColor; border-radius: 6px; left: 9%; right: 9%;
+.cm-menu button {
+  flex:1 1 auto; padding:6px 3px; min-width:0; min-height:44px; font:650 .95rem/1.2 var(--sans);
+  color:var(--txt); background:transparent; box-shadow:none; border:0; border-radius:14px;
 }
 #cm-cumbres { padding-top: 18px; overflow-wrap: anywhere; }
 #cm-pareja { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); gap: 16px; }
@@ -16076,6 +16075,66 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 #ob-hoja #ob-plan :is(input,select) { background:var(--esmalte); box-shadow:var(--canto-fino); }
 #ob-hoja #ob-plan input[aria-invalid=true] { box-shadow:inset 0 0 0 2px var(--lumbre); }
 #ob-hoja #ob-plan option { color:var(--txt); background-color:var(--s2); }
+
+/* 418 · La brújula apunta a la vista abierta. */
+#d-ruta .an-cab {
+  flex:none; padding-block:6px; background:url("relieve.svg") center/480px auto, var(--esmalte);
+  border-color:var(--vidrio-medio);
+}
+#ru-t { display:flex; gap:10px; align-items:center; }
+#ru-t svg { flex:none; }
+.ru-aguja { transform-origin:24px 24px; transform:rotate(32deg); }
+#d-ruta:has(#ru-cumbres[aria-pressed=true]) .ru-aguja { transform:rotate(-12deg); }
+#d-ruta:has(#ru-memoria[aria-pressed=true]) .ru-aguja { transform:rotate(-57deg); }
+#ru-cerrar, #d-ruta .ru-controles button {
+  color:var(--txt); background:var(--esmalte); border:none; box-shadow:var(--realce);
+}
+.cm-menu button[aria-pressed=true] { background:var(--amanecer); color:#1c2425; box-shadow:var(--metal); }
+#ru-rango { text-wrap:balance; }
+#ru-destino { color:var(--arista); }
+#ru-destino option { color:var(--txt); }
+.ru-avance {
+  position:relative;
+  background:linear-gradient(145deg,#144954,#092e3c); box-shadow:inset 0 0 0 1px #9de5dc35;
+}
+.ru-avance::before {
+  content:""; position:absolute; inset:0 0 auto; height:3px;
+  background:linear-gradient(90deg,#ffcb6d 0 var(--recorrido,0%), #10253996 var(--recorrido,0%));
+}
+#ru-paisaje { box-shadow:var(--canto-fino); }
+#ru-contenido :is(#ru-modos,#ru-series) { background:var(--esmalte); box-shadow:var(--canto-fino); }
+#ru-contenido :is(#ru-modos,#ru-series) button[aria-pressed=true] { box-shadow:var(--realce); }
+#ru-ajustes :is(input,select), #ru-atajos button:not([aria-pressed=true]), #ru-volver, #ru-carta {
+  background:var(--esmalte); border-color:transparent; box-shadow:var(--canto-fino);
+}
+#ru-ajustes :is(input,select) { font-size:max(16px,1rem); }
+#ru-ajustes option { color:var(--txt); background:var(--s1); }
+#ru-atajos button[aria-pressed=true] { background:var(--plano); }
+#ru-estimacion {
+  margin:12px 0 0; padding:12px 14px; border:0;
+  border-radius:16px; color:var(--txt); background:var(--plano); box-shadow:var(--canto-fino);
+}
+#ru-llegada { color:var(--tinta-oro); text-wrap:balance; }
+#ru-razon { margin-top:4px; }
+#ru-proximas { container:ruta / inline-size; }
+#ru-comparar button:not([aria-pressed=true]) { background:var(--esmalte); border-color:transparent; box-shadow:var(--canto-fino); }
+#ru-comparar button[aria-pressed=true] { box-shadow:inset 0 -3px var(--lumbre),0 5px 10px -8px #001822; }
+#ru-comparar b { font-weight:700; }
+@container ruta (max-width:21em) {
+  #ru-comparar { grid-auto-flow:row; }
+  #ru-comparar button, #ru-comparar[data-largo] button {
+    display:grid; align-items:center; grid-template-columns:3em 1fr; grid-template-rows:auto auto; gap:1px 10px;
+    padding:5px 10px; text-align:left;
+  }
+  #ru-comparar button svg { grid-row:1 / 3; width:100%; height:auto; }
+  #ru-comparar b, #ru-comparar .ru-plazo { justify-self:start; }
+}
+@media (max-height:735px) {
+  #ru-estimacion { margin-top:8px; padding:10px 12px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] .ru-aguja { transition:transform .48s cubic-bezier(.22,.75,.3,1.22); }
+}
 
 /* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
 :root { --fin-estilos: 1; }

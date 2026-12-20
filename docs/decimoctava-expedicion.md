@@ -120,6 +120,12 @@ El simulador del Observatorio compara los sats de compras periódicas con los de
 
 El bloque 85 prueba ambas direcciones de la diferencia, empate, fechas sin precio y resultados inferiores a un sat. Comprueba el resultado numérico y el orden de las marcas en el SVG.
 
+## 418 · Brújula y paradas
+
+La aguja sigue la vista abierta. El borde del paisaje marca la misma fracción que el camino y la estimación se lee junto a los controles. Cuando no hay sitio para las tres columnas, las paradas pasan a filas para que las cifras se lean completas. Al alternar entre dólares y sats, cada unidad recupera sus propios importes editados. El mapa descarta ambos borradores al cerrarse. Un valor sugerido que nadie ha tocado no se guarda como borrador.
+
+`node tests/dieciocho_ruta.mjs` comprueba las líneas de cada cantidad, la ubicación del plazo y los dos borradores. `node tests/paradas_del_valle.mjs` cubre el cálculo con y sin extra, además de lectura, administración y ausencia de cotización.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.

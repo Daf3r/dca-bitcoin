@@ -47,6 +47,7 @@ function dibujar(meta, avance, parada) {
     escena.innerHTML = panoramaRuta(nivel, emblema, parada);
   }
   clave = id;
+  $('ru-plan').style.setProperty('--recorrido',`${avance*100}%`);
   const trazo = escena.querySelector('.ru-trazo');
   trazo.setAttribute('stroke-dasharray', `${avance * 100} 100`);
   const punto = trazo.getPointAtLength(trazo.getTotalLength() * avance);
@@ -236,11 +237,16 @@ function modo(simular) {
   actualizarRuta();
 }
 
+// 418 · La cifra de una unidad nunca se interpreta como si fuera de la otra.
+// Los dos borradores solo existen mientras el mapa permanece abierto.
+const borradores = new Map();
 function prepararAporte() {
+  const pendiente = borradores.get(unidad.value);
   const dolares = unidad.value === 'usd';
   extra.step = aporte.min = aporte.step = dolares ? '0.01' : '1';
   extra.inputMode = aporte.inputMode = dolares ? 'decimal' : 'numeric';
-  extra.value = aporte.value = '';
+  aporte.value = pendiente?.aporte ?? '';
+  extra.value = pendiente?.extra ?? '';
   aporte.placeholder = dolares ? '0.00' : '0';
 }
 
@@ -277,11 +283,13 @@ ventana.addEventListener('close', () => {
   escena.replaceChildren();
   destino.replaceChildren();
   comparar.replaceChildren();
+  $('ru-plan').style.removeProperty('--recorrido');
   rutaDibujada='';
   $('ru-detalle').open=false;
   objetivos = [];
   clave = '';
   aporte.value = extra.value = '';
+  borradores.clear();
   atajos(0);
   if (desdeParada) {
     (desdeParada.isConnected && !desdeParada.closest('[hidden]') ? desdeParada : $('t-ruta')).focus({preventScroll:true});
@@ -307,15 +315,23 @@ $('ru-probar').addEventListener('click', () => {
   contenido.scrollTop+=Math.max(0,Math.min(inicio,fin));
 });
 const recalcular = () => ritmo(Math.max(0, Number(destino.value) - R.sats));
-unidad.addEventListener('change', () => { prepararAporte(); recalcular(); });
+// La propuesta inicial no es una edición. Solo retenemos lo escrito o elegido.
+function cambiarImportes() {
+  borradores.set(unidad.value,{aporte:aporte.value,extra:extra.value});
+  recalcular();
+}
+unidad.addEventListener('change', () => {
+  prepararAporte();
+  recalcular();
+});
 cada.addEventListener('change', recalcular);
-aporte.addEventListener('input', recalcular);
-extra.addEventListener('input', recalcular);
+aporte.addEventListener('input', cambiarImportes);
+extra.addEventListener('input', cambiarImportes);
 $('ru-atajos').addEventListener('click',e=>{
   const boton=e.target.closest('button');
   if(!boton || boton.disabled) return;
   extra.value=boton.id==='ru-sin-extra' ? '' : boton.value;
-  recalcular();
+  cambiarImportes();
 });
 $('ru-carta').addEventListener('click', () => {
   if (esAdmin() && Number(destino.value) > R.sats) escribirCarta(Number(destino.value));
