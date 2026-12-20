@@ -197,6 +197,38 @@ async function comprobarGlobo(p) {
 
 // La figura ocupa el hueco que deja el texto. Medimos también el título
 // partido en dos líneas porque la hoja puede caber aunque lo tape la X.
+// La lista recuerda su scroll al cerrar el diálogo. La acción que se haría
+// con Enter debe quedar a la vista, también después de filtrar o reabrir.
+async function comprobarComandos(p,lector) {
+  const comprobar=async etapa=>{
+    const estado=await p.locator('#d-paleta[open]').evaluate(d=>{
+      const l=d.querySelector('#pl-lista'), r=l.getBoundingClientRect();
+      const a=d.querySelector('[aria-selected=true]'), b=a.getBoundingClientRect();
+      const foco=document.activeElement;
+      return {
+        elegida:foco.id==='pl-campo' && foco.getAttribute('aria-activedescendant')===a.id,
+        visible:b.top>=r.top-1 && b.bottom<=r.bottom+1,
+        cabe:d.scrollWidth===d.clientWidth && l.scrollWidth===l.clientWidth &&
+          d.querySelector('#pl-cerrar').getBoundingClientRect().bottom<=innerHeight+1,
+        anotar:l.innerText.includes('Anotar compra'),
+      };
+    });
+    assert.deepEqual(estado,{elegida:true,visible:true,cabe:true,anotar:!lector},etapa);
+  };
+  await p.keyboard.press('Control+k');
+  await p.keyboard.press('End');
+  await comprobar('Fin');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#d-paleta[open]',{state:'detached'});
+  await p.keyboard.press('Control+k');
+  await comprobar('Reabrir después de Fin');
+  await p.keyboard.press('End');
+  await p.keyboard.press('a');
+  await comprobar('Filtrar después de Fin');
+  await p.click('#pl-cerrar');
+  console.log('403 · El resultado activo queda a la vista');
+}
+
 async function comprobarAnotar(p) {
   for (const [width, letra] of [[320,'muy-grande'],[390,'']]) {
     await p.setViewportSize({width,height:844});
@@ -295,6 +327,7 @@ try {
         await p.click('#pestanas [data-pestana="resumen"]');
         await p.waitForSelector('#tramo');
         await comprobarResumen(p);
+        if(width===320 || width===844 || width===1280)await comprobarComandos(p,lector);
         const movil=width<1100;
         for (const tab of ['graficos','historia','movimientos']) {
           await p.click('#pestanas [data-pestana="'+tab+'"]');
