@@ -46,6 +46,7 @@ export async function pintarEntrada() {
     await dejarPintar();
     if (!abriendo) return;
     let revision=revisionEntrada;
+    const serieAlEmpezar = S.historico;
     pintarResumen();
     // Entre dos turnos pueden llegar la cuenta, su plan o una cotización.
     // En ese caso hay que renovar también lo que ya llegó a pantalla.
@@ -60,6 +61,7 @@ export async function pintarEntrada() {
         i=0;
       }else resto[i++]();
     }
+    return serieAlEmpezar;
   } finally {
     abriendo = false;
   }

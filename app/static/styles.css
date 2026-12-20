@@ -11157,9 +11157,10 @@ html:not([data-tv]) .cotizacion[data-estado=cargando] .cot-v { min-width:3.5em; 
 html:not([data-tv]) .cot-moneda { display:block; height:17px; width:17px; align-self:center; }
 html:not([data-tv]) .cot-k { color:#ffe3a6; font-weight:650; }
 html:not([data-tv]) .cot-meta { color:#c5dce0; }
-html:not([data-tv]) .cot-24 { color:#f4fbf9; }
-html[data-ganancia=color]:not([data-tv]) .cot-24[data-tono=sube] { color:#94ebc1; }
-html[data-ganancia=color]:not([data-tv]) .cot-24[data-tono=baja] { color:#ffb49e; }
+/* 425 · La cotización conserva el fondo marino tanto en el valle como en TV. */
+html .cotizacion .cot-24 { color:#f4fbf9; }
+html[data-ganancia=color] .cotizacion .cot-24[data-tono=sube] { color:#94ebc1; }
+html[data-ganancia=color] .cotizacion .cot-24[data-tono=baja] { color:#ffb49e; }
 html:not([data-tv]) .cotizacion:is([data-estado=error],[data-estado=viejo]) .cot-meta { color:#ffdb93; white-space:normal; text-wrap:balance; }
 html:not([data-tv]) .cot-v { font-weight:720; letter-spacing:-.035em; }
 html:not([data-tv]) .cot-v .ico { color:#ffdb93; }
@@ -14042,25 +14043,49 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { di
   display:block; line-height:1.12; font-size:clamp(1.54rem,8.8cqi,2.34rem); font-weight:640;
   letter-spacing:-.035em; margin:3px 0 5px; font-variant-numeric:tabular-nums;
 }
-.bm-cuentas { min-width:0; overflow-wrap:anywhere; }
-.bm-cuentas dl,#ob-hoja .bm-cuentas dl {
-  display:grid; gap:2px; grid-template-columns:repeat(2,minmax(0,1fr)); margin:0;
-  border-radius:14px; overflow:hidden; font-variant-numeric:tabular-nums;
+/* 424 · Cuatro partes del cambio de valor. El centro es siempre cero. */
+.bm-cuentas { container-type:inline-size; min-width:0; overflow-wrap:anywhere; }
+.bm-cuentas dl, #ob-hoja .bm-cuentas dl {
+  display:grid; gap:7px; grid-template-columns:repeat(2,minmax(0,1fr)); margin:0;
 }
-.bm-cuentas dl > div,#ob-hoja .bm-cuentas dl > div {
-  display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:2px; border:0;
-  background:var(--s2); padding:10px 12px; line-height:1.3;
+.bm-cuentas dl > div, #ob-hoja .bm-cuentas dl > div {
+  display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:4px; border:0;
+  position:relative; padding:10px 12px 25px; line-height:1.3;
+  background:var(--esmalte); border-radius:15px; box-shadow:var(--canto-fino);
 }
-.bm-cuentas dt,#ob-hoja .bm-cuentas dt { font-weight:530; font-size:.8rem; color:var(--txt2); }
-.bm-cuentas dd,#ob-hoja .bm-cuentas dd { font-size:1.04rem; margin:0; font-weight:650; }
+.bm-cuentas dt, #ob-hoja .bm-cuentas dt { display:flex; align-items:center; gap:6px; font-size:.8rem; font-weight:640; color:var(--txt2); }
+.bm-cuentas dd, #ob-hoja .bm-cuentas dd { font-size:1.04rem; margin:0; font-weight:650; }
 .bm-cuentas .bm-extremos,#ob-hoja .bm-extremos {
   margin:10px 0 0; color:var(--txt2); font-size:.83rem; font-variant-numeric:tabular-nums; flex-wrap:wrap;
 }
 .bm-cuentas .bm-huecos,#ob-hoja .bm-huecos { margin-top:9px; font-size:.88rem; color:var(--naranja-txt); }
 .bm-cuentas summary { padding:12px 0; cursor:pointer; font-size:.89rem; width:fit-content; color:var(--txt); }
 .bm-cuentas summary::marker { color:var(--naranja-txt); }
-@container (min-width:490px) {
-  .bm-cuentas dl { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.bm-cuentas dt svg { flex:none; width:24px; height:24px; }
+.bm-cuentas [data-signo=positivo] { --bm-tono:var(--sube); }
+.bm-cuentas [data-signo=negativo] { --bm-tono:var(--baja); }
+.bm-cuentas dd, #ob-hoja .bm-cuentas dd, .bm-cuentas > strong {
+  color:var(--bm-tono,var(--txt)); font-variant-numeric:tabular-nums;
+}
+.bm-eje { display:block; position:absolute; bottom:10px; inset-inline:12px; height:8px; }
+.bm-eje::before, .bm-eje::after {
+  content:""; position:absolute; background:var(--txt2); border-radius:3px;
+}
+.bm-eje::before { inset:2px 0; opacity:.2; }
+.bm-eje::after { inset:0 auto 0 50%; width:1px; }
+.bm-eje svg { display:block; width:100%; height:100%; position:relative; }
+.bm-incompleto, #ob-hoja .bm-incompleto, .bm-cifra [data-incompleto] { color:var(--naranja-txt); }
+.bm-cuentas .bm-incompleto { margin-top:9px; font-size:.9rem; }
+.bm-cuentas summary { min-height:var(--toque); align-content:center; }
+@container (width < 14.5rem) {
+  .bm-cuentas dl, #ob-hoja .bm-cuentas dl { grid-template-columns:minmax(0,1fr); }
+}
+@container (min-width:31rem) {
+  .bm-cuentas dl, #ob-hoja .bm-cuentas dl { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (forced-colors:active) {
+  .bm-cuentas dl > div, #ob-hoja .bm-cuentas dl > div { border:1px solid; }
+  .bm-eje::after { background:CanvasText; }
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos] #bm-abrir > svg { transition:transform 220ms ease-out; }
@@ -14143,7 +14168,7 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { di
 #bp-pausar { accent-color:var(--naranja); width:21px; height:21px; flex:none; margin:0; }
 #bp-plan #bp-prevision:not(:empty) { padding:12px; background:var(--s2); color:var(--txt); border-radius:12px; font-weight:620; }
 #bp-plan #bp-error { color:var(--baja); }
-.bp-acciones button { flex:1; }
+.bp-acciones button { flex:1 1 8.5rem; }
 #bp-pregunta p { margin-bottom:10px; }
 #bp-borrar { width:fit-content; justify-self:center; background:none; min-height:var(--toque); color:var(--baja); border:0; }
 .bp-acciones .primario { min-height:var(--toque); border:0; border-radius:30px; background:var(--naranja); color:var(--naranja-osc); font-weight:680; padding:9px 14px; }
@@ -16182,6 +16207,101 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 #cm-cambio:not([hidden]) ~ #cm-controles button { flex:1 1 13rem; }
 #cm-cambio:not([hidden]) ~ #cm-controles #cm-quitar { flex-basis:100%; }
 #cm-cumbres .cm-ok { color:var(--tinta-oro); font-size:.92rem; font-weight:640; margin:10px 0 0; }
+
+/* 422 · Calendario del presupuesto. Los días bajo cada tejado son fechas del plan. */
+.bp-cifra { display:flex; align-items:center; gap:10px; min-width:0; }
+#bp-sello { width:clamp(44px,18cqi,76px); flex:none; }
+#bp-sello > svg { display:block; width:100%; }
+#bp-total:not(:empty) {
+  font:650 clamp(1.28rem,6.5cqi,1.68rem)/1.15 var(--serif);
+  color:var(--tinta-oro); font-variant-numeric:tabular-nums;
+}
+#bp-abrir, .bm-meses button, #bp-editor .secundario {
+  color:var(--txt); background:var(--esmalte); border-color:var(--vidrio-medio); box-shadow:var(--realce);
+}
+#bp-editor :is(input:not([type=checkbox]),select) {
+  background:var(--esmalte); font-size:max(1rem,16px); box-shadow:var(--canto-fino); scroll-margin-block:128px;
+}
+#bp-editor .bp-descanse { border-bottom:1px solid var(--filo); }
+.bp-acciones .primario { background:var(--amanecer); color:#202833; box-shadow:var(--metal); }
+#bp-plan #bp-prevision:not(:empty) { background:var(--plano); box-shadow:var(--realce); text-wrap:pretty; }
+#bp-plan #bp-cuando {
+  letter-spacing:.075em; font-size:.76rem; color:var(--tinta-oro);
+  text-transform:uppercase; font-weight:720; margin-bottom:5px;
+}
+#bp-avance #bp-agenda { margin-top:12px; }
+#bp-pueblo {
+  position:relative; background:linear-gradient(#78c4d8,#ffe5a9 56%);
+  isolation:isolate; overflow:hidden; border-radius:14px;
+}
+#bp-pueblo > svg { position:absolute; inset:0; width:100%; height:100%; }
+#bp-pueblo ol {
+  position:relative; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr);
+  align-items:end; justify-items:center; padding:11px 5px 7px; margin:0; list-style:none;
+}
+#bp-pueblo li { width:min(100%,76px); aspect-ratio:80/84; position:relative; }
+#bp-pueblo li svg { display:block; width:100%; }
+#bp-pueblo time {
+  color:#402840; position:absolute; top:72%; left:50%; transform:translate(-50%,-50%);
+  font:730 clamp(.84rem,4.5cqi,1.14rem)/1 var(--sans); font-variant-numeric:tabular-nums;
+}
+#bp-pueblo .bp-luna time { color:#34436b; text-decoration:line-through; }
+@media (forced-colors:active) {
+  #bp-pueblo time { background:Canvas; color:CanvasText; border:1px solid; padding-inline:1px; }
+  #bp-pueblo .bp-luna time { border-style:dashed; }
+  #bp-pueblo svg { visibility:hidden; }
+  #bp-pueblo li { width:auto; aspect-ratio:auto; }
+  #bp-pueblo time { position:static; display:block; transform:none; }
+}
+#bp-barra { height:10px; }
+#bp-barra::-webkit-progress-value { background:var(--amanecer); }
+#bp-barra::-moz-progress-bar { background:var(--amanecer); }
+#bp-barra[data-exceso]::-webkit-progress-value { background:var(--baja); }
+#bp-barra[data-exceso]::-moz-progress-bar { background:var(--baja); }
+#bp-avance #bp-saldo {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));
+  gap:6px; font-size:.84rem; color:var(--txt2); font-weight:530;
+}
+#bp-saldo span { padding:8px 10px; border-radius:12px; background:var(--esmalte); box-shadow:var(--canto-fino); }
+#bp-saldo b { display:block; font-size:1.05rem; font-weight:660; color:var(--txt); }
+#bp-barra[data-exceso] ~ #bp-saldo span:last-child b { color:var(--baja); }
+@container (max-width:20em) {
+  .bp-titulo #bp-abrir { flex-grow:1; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-oculta],[data-ligero],[data-discreto]) #bp-agenda:not([hidden]) .bp-luz {
+    animation:bp-encender .55s ease-out var(--bp-espera,0s) 2 alternate;
+  }
+  #bp-pueblo li:nth-child(2) .bp-luz { --bp-espera:.11s; }
+  #bp-pueblo li:nth-child(3) .bp-luz { --bp-espera:.22s; }
+  #bp-pueblo li:nth-child(4) .bp-luz { --bp-espera:.33s; }
+  #bp-pueblo li:nth-child(5) .bp-luz { --bp-espera:.44s; }
+}
+@keyframes bp-encender { to { r:7px; fill:#fff6ab; } }
+
+/* 423 · El plan guardado y la propuesta permanecen juntos al revisar. */
+#bp-revision {
+  scroll-margin-block:126px; padding:12px; border-radius:16px; border:1px solid var(--filo);
+  background:var(--plano); box-shadow:var(--realce);
+}
+#bp-revision h4 { font:620 1.12rem/1.25 var(--serif); color:var(--txt); margin:0; }
+#bp-par {
+  display:grid; gap:8px; margin:12px 0;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));
+}
+#bp-par > div { background:var(--esmalte); padding:10px; border-radius:10px; box-shadow:var(--canto-fino); }
+#bp-par dt {
+  color:var(--tinta-oro); font-size:.78rem; font-weight:700;
+  letter-spacing:.06em; text-transform:uppercase;
+}
+#bp-par dd { margin:3px 0 0; font-size:.9rem; line-height:1.46; text-wrap:pretty; }
+#bp-par b { display:block; font-size:1rem; font-weight:660; font-variant-numeric:tabular-nums; }
+#bp-revision button { flex-basis:10.8rem; line-height:1.18; }
+#bp-pregunta #bp-confirmar { color:var(--baja); border-color:currentColor; }
+#bp-editor > .bp-acciones:has(#bp-cancelar[hidden]) { display:none; }
+@media (max-width:1099px) {
+  #bp-revision { scroll-margin-block:70px 108px; }
+}
 
 /* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
 :root { --fin-estilos: 1; }

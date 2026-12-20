@@ -1,6 +1,6 @@
 // La escena de Resumen solo necesita los datos de la portada y cuatro
 // lecturas del libro. El resto de los módulos puede seguir descargándose.
-import { $, R, S, esAdmin, reducido, rutaCercana, vozLibro } from './estado.js';
+import { $, R, S, api, esAdmin, reducido, rutaCercana, vozLibro } from './estado.js';
 import './casa.js';
 import { abrirMontana, subir } from './montana.js';
 import { ponerPoste, trajeDeRuta } from './arte-paradas.js';
@@ -9,6 +9,35 @@ import {
   aniosDelLibro, aniversario, bosqueFamiliar, chocolateDelHito, cumpleHoy, eco, farolDeLaRed,
   farolDelHito, fiestaPorVer, hayAurora, hoyISO, llevaTu, lluviaEstrellas, mesesDelLibro, primeraCompra,
 } from './lib.js';
+
+/** Desde la primera compra (o un año, si es más reciente), con el tope de 10 años del servidor. */
+export function desdeHistorico() {
+  const hoy = new Date();
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const anio = iso(new Date(hoy - 365 * 864e5));
+  const tope = iso(new Date(hoy - 3650 * 864e5));
+  const primera = R.items[0]?.fecha;
+  return primera && primera < anio ? (primera < tope ? tope : primera) : anio;
+}
+
+// La portada ya está dibujada. Mientras llegan las demás vistas, adelantar
+// la serie que necesitan el aviso de caída y el cierre del mes. Ni la cifra
+// ni la montaña esperan estos precios. Se consume una sola vez.
+let cierres;
+const solicitar = desde => api(`/api/historico?desde=${desde}`);
+function adelantarHistorico() {
+  if (S.cargado || cierres || document.hidden) return;
+  const desde = desdeHistorico();
+  const lectura = solicitar(desde);
+  lectura.catch(() => {}); // El consumidor de datos.js trata el rechazo.
+  cierres = { desde, lectura };
+}
+
+export function leerHistorico(desde) {
+  const previa = cierres;
+  cierres = null;
+  return previa?.desde === desde ? previa.lectura : solicitar(desde);
+}
 
 export const MS_ENTRADA = 2400;
 export const diaVista = () => { try { return localStorage.getItem('libro.dia') || hoyISO(); } catch { return hoyISO(); } };
@@ -69,6 +98,7 @@ export function adelantarValle(yo, compras, detalles) {
   anticipo = previo;
   previo.dibujo = abrirMontana(host, opciones).then(vigente => {
     if (!vigente) return null;
+    adelantarHistorico();
     const hasta = performance.now() + (reducido() || !opciones.sats ? 0 : MS_ENTRADA);
     if (opciones.sats) subir(0, opciones.sats, MS_ENTRADA, null, true);
     return hasta;

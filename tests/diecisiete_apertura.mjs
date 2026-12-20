@@ -3,8 +3,47 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 
+// 421 · Una lectura tardía no bloquea la entrada ni pisa otra más reciente.
+async function historialAlAbrir(b,s) {
+  const {p,abrir,cerrar}=await pagina(b,s.url,{muestra:true,dia:'2026-12-12',efectos:'ninguno'});
+  p.setDefaultTimeout(30_000);
+  let soltar,peticiones=0;
+  const espera=new Promise(fin=>{soltar=fin;});
+  const consulta='**/api/historico?*';
+  const anterior=[['2026-12-01',69000],['2026-12-02',70000]];
+  const reciente=[...anterior,['2026-12-03',71000]];
+  await p.route(consulta,async ruta=>{
+    const turno=++peticiones;
+    if(turno===1)await espera;
+    await ruta.fulfill({json:{precios:turno===1?anterior:reciente}});
+  });
+  try {
+    const primera=p.waitForRequest(consulta);
+    await abrir();
+    const solicitud=await primera;
+    assert.ok(await p.isVisible('#tramo'));
+    assert.equal(peticiones,1,'la apertura consume la lectura anticipada una sola vez');
+    await p.evaluate(async()=>{
+      const {cargarHistorico}=await import(document.querySelector('link[href^="/datos.js"]').href);
+      await cargarHistorico();
+    });
+    const serie=()=>p.evaluate(async()=>{
+      const {S}=await import(document.querySelector('link[href^="/estado.js"]').href);
+      return S.historico;
+    });
+    assert.deepEqual(await serie(),reciente);
+    soltar();
+    await (await solicitud.response()).finished();
+    await p.evaluate(()=>new Promise(fin=>requestAnimationFrame(()=>requestAnimationFrame(()=>fin()))));
+    assert.equal(peticiones,2);
+    assert.deepEqual(await serie(),reciente,'la lectura inicial no puede borrar el cierre más reciente');
+    console.log('421 · Las tarjetas no esperan al histórico y la última consulta prevalece');
+  } finally {soltar();await cerrar();}
+}
+
 const b=await chromium.launch(), s=await servidor('portafolio');
 try {
+  await historialAlAbrir(b,s);
   for (const [width,height,unidad,letra=''] of [
     [320,568,'sats'], [412,823,'sats'], [1440,900,'sats'],
     [390,844,'btc'], [320,640,'usd','muy-grande'], [844,390,'usd'],

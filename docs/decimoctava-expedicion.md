@@ -138,6 +138,81 @@ Si la meta cambió mientras alguien la editaba, el servidor devuelve con el 409 
 
 La comparación y los campos se limpian al salir. El foco vuelve al botón de la cumbre editada sin desplazar la página de fondo. `node tests/catorce_lugares.mjs` reproduce el conflicto con dos sesiones, también al borrar, y prueba Intro, el foco y la posición del Resumen. `python tests/test_api.py` comprueba que cada cuenta recibe solo la versión autorizada.
 
+## 421 · Los precios mientras llega el libro
+
+Una vez dibujada la montaña, el valle adelanta la petición del histórico. Se reutiliza una sola vez si el intervalo sigue siendo el mismo. Si hay una consulta más reciente, su resultado tiene prioridad, también frente a reintentos. El saldo no espera al histórico y el Resumen puede situar el aviso de caída antes de mostrar la próxima parada.
+
+`node tests/diecisiete_apertura.mjs` retiene la primera respuesta, abre el Resumen, completa otra consulta y comprueba que el último cierre no desaparece al liberar la primera. También verifica que se comparte la petición de apertura.
+
+En una comparación local con la versión anterior a este cambio se alternaron nueve aperturas de cada versión en Chromium a 390 × 844, con un libro ficticio, 65 ms de latencia y 800 kB/s. La mediana del fin de la consulta pasó de 3.353 a 2.115 ms. En las ocho aperturas por versión con aviso, el cambio de posición de la tarjeta al recibir los precios pasó de 127 a 0 px, sin contar su animación. El saldo pasó de 827 a 832 ms y la montaña de 2.040 a 2.022 ms. La fila de tarjetas quedó disponible en 3.343 ms frente a 3.265 ms y el tiempo bloqueado durante la muestra aumentó de 135 a 183 ms. Estas mediciones dependen del equipo y del orden de llegada de los datos. Falta contrastarlas en dispositivos físicos.
+
+## 422 · Las semanas del mes
+
+En el balance del mes actual, cada tejado marca **una fecha prevista en el plan**.
+La luna y el número tachado señalan los días en pausa. La lista accesible da la
+fecha completa y su estado. Los importes anotados siguen saliendo del libro.
+Los dos textos y la barra distinguen cuánto queda de cuánto se pasó.
+
+La vista previa y el plan guardado comparten un calendario. Cambiar solo la
+cantidad conserva las casas. Las fechas y las pausas salen de `presupuesto`,
+incluidos los meses con cinco días habituales. El oso lee o descansa según la
+pausa de hoy. Las ventanas se encienden una vez con efectos completos. El dibujo
+se prepara al desplegar el balance. En alto contraste se conservan las fechas y
+el tachado sin depender de los colores del paisaje.
+
+`node tests/catorce_pausa.mjs` recorre las fechas de diciembre, la pausa de dos
+lunes, la recarga y el cambio de mes. `node tests/catorce_plan.mjs` contrasta el
+cálculo con cuatro y cinco semanas, un año bisiesto, extras y una pausa entre años.
+
+## 423 · El plan de dos equipos
+
+Si otra sesión guarda mientras editas, el presupuesto conserva lo escrito y
+compara cantidad semanal, día, extras y pausa. Puedes usar la versión guardada,
+seguir ajustando tu borrador o salir. Una eliminación remota aparece como
+«Sin presupuesto». Guardar tu versión exige pulsar su botón y envía la revisión
+que acabas de leer. Si la otra sesión vuelve a cambiarla, se compara de nuevo.
+
+El 409 abre una lectura de la cuenta. Si falla, reintentar solo consulta.
+Intro en un campo no sustituye ni elimina el plan. Si la escritura que encontró
+el conflicto era un borrado, la confirmación caduca. Para eliminar la versión
+nueva hay que abrirla y confirmar otra vez. Se respeta el foco si ya saliste
+del balance. La prueba `tests/catorce_pausa.mjs` incluye los dos conflictos,
+la eliminación remota y la recuperación de un fallo de lectura.
+
+## 424 · El cambio de valor
+
+El balance y el informe del Observatorio presentan los cuatro importes en
+centavos con una escala común. Aportes, salidas, red y precio tienen su propio
+dibujo. El centro de cada barra es cero. Los valores negativos se extienden
+a la izquierda, los positivos a la derecha. La cifra con signo lleva la
+información también para quien no distingue el color. Hasta desplegar la hoja,
+el balance calcula la portada sin construir esas barras ni el presupuesto.
+
+Una cotización que falta aparece como «Sin precio» y carece de barra.
+Un histórico desactualizado puede quedarse sin más consultas, de modo que el
+cierre solo indica que está cargando si la lectura sigue en ese estado.
+Si faltan los traslados, el libro conoce los saldos y conserva los extremos
+que puede valorar. La portada indica «Cambio sin desglose». La clasificación
+entre gastos y comisiones espera a recuperar los traslados.
+
+`node tests/catorce_cierre.mjs` comprueba los centavos, el centro y la escala
+a 320, 390 y 1280 px, además del caso sin cotización. Con
+`node tests/catorce_cartera.mjs` se puede interrumpir la lectura de traslados y
+ver cómo se completan tanto la hoja como el informe al recuperar la conexión.
+
+## 425 · La cotización en la tele
+
+La pantalla del salón mantiene el panel de precio oscuro aunque el valle esté
+en tema claro. La variación heredaba tinta oscura en ese caso. Ahora comparte
+la paleta del indicador del Resumen. En la esquina más clara del degradado,
+sobre blanco, el contraste neutro pasó de 1,13 a 9,53. Con el color activado
+es de 7,10 para subidas y 5,84 para bajadas. Se conservan el signo y la flecha.
+
+`node tests/dieciseis_anden.mjs` verifica los tres estados en ambos temas.
+La captura vertical del Observatorio en `tests/portafolio.mjs` usa 1320 px de
+altura para incluir de una vez el informe completo con las barras y sus
+controles. Las comprobaciones de recorte siguen activas.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.

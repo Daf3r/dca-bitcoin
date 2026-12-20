@@ -4,6 +4,38 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 
+// El precio se apoya en un fondo marino incluso con el tema claro. Comprobar
+// la parada más clara del degradado con una nube blanca justo detrás.
+async function contrastePrecio(p) {
+  const tonos=await p.evaluate(()=>{
+    const raiz=document.documentElement, el=document.querySelector('#precio-24');
+    const modo=raiz.dataset.ganancia, anterior=el.dataset.tono;
+    try {
+      return [false,true].flatMap(color=>{
+        if(color) raiz.dataset.ganancia='color'; else delete raiz.dataset.ganancia;
+        return ['','sube','baja'].map(tono=>{
+          el.dataset.tono=tono;
+          return getComputedStyle(el).color;
+        });
+      });
+    } finally {
+      if(modo==null)delete raiz.dataset.ganancia; else raiz.dataset.ganancia=modo;
+      if(anterior==null)delete el.dataset.tono; else el.dataset.tono=anterior;
+    }
+  });
+  const luz=rgb=>rgb.reduce((s,v,i)=>{
+    const c=v/255;
+    return s + [0.2126,0.7152,0.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
+  },0);
+  const fondo=luz([25,64,72].map(v=>.96*v+.04*255));
+  for(const tono of tonos){
+    const razon=(luz(tono.match(/\d+/g).map(Number))+.05)/(fondo+.05);
+    assert.ok(razon>=4.5,`Contraste en TV de ${tono} sobre la tarjeta de precio: ${razon.toFixed(2)}`);
+  }
+  assert.equal(new Set(tonos.slice(0,3)).size,1,'el tono neutro conserva la flecha sin usar color');
+  assert.equal(new Set(tonos.slice(3)).size,3,'el ajuste de color distingue alzas, bajas y estabilidad');
+}
+
 const b=await chromium.launch(),s=await servidor('portafolio');
 try {
   const {p,abrir,cerrar}=await pagina(b,s.url,{
@@ -12,6 +44,7 @@ try {
   try{
     await p.clock.setFixedTime(new Date('2026-12-14T19:12:00Z'));
     await abrir('/?motor=svg#tv');
+    await contrastePrecio(p);
     await p.waitForFunction(()=>document.querySelector('#tvred-v').textContent && !document.querySelector('#m-yo.anda'));
     await p.evaluate(async()=>{
       const mod=k=>import(document.querySelector('link[rel=modulepreload][href^="/'+k+'.js"]').href);
@@ -137,6 +170,7 @@ async function nochebuena(){
   try{
     await p.clock.setFixedTime(new Date(dia+'T20:12:00-06:00'));
     await abrir('/?motor=svg#tv');
+    await contrastePrecio(p);
     await p.waitForFunction(()=>document.querySelector('#tvred-v').textContent && !document.querySelector('#m-yo.anda'));
     await p.evaluate(async()=>{ window.tv=await import(document.querySelector('link[href^="/tv.js"]').href); });
     for(const [width,height,compacta] of [[1280,720,false],[844,390,true],[568,320,true],[960,540,true],[1024,768,true],[1366,768,false]]){

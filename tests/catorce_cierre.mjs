@@ -41,9 +41,25 @@ try {
     assert.ok(await p.locator('#bm-calendario').isVisible(),'se puede entrar directo al calendario');
     assert.ok(await p.locator('#bm-cuentas').isHidden());
     assert.ok(await p.locator('#bm-sello svg').isVisible());
+    assert.equal(await p.locator('#bm-cuentas svg').count(),0,'el mes plegado no fabrica el desglose');
     await portada.press('Enter');
     assert.equal(await portada.getAttribute('aria-expanded'),'true');
     assert.ok(await p.locator('#bm-cuentas').isVisible());
+    const reparto = await cierre.evaluate(el => {
+      const centavos = texto => Math.round(100 * Number(texto.replace('−','-').replaceAll(',','').replace('$','')));
+      const valores = Array.from(el.querySelectorAll('#bm-cuentas dd'), dd => {
+        const rect = dd.querySelector('.bm-eje rect');
+        return [centavos(dd.textContent), Number(rect.getAttribute('x')), Number(rect.getAttribute('width'))];
+      });
+      return {total:centavos(el.querySelector('#bm-valor').textContent), valores};
+    });
+    assert.equal(reparto.valores.length,4);
+    assert.equal(reparto.valores.reduce((s,[n])=>s+n,0),reparto.total,'las cuatro partes conservan los centavos');
+    const mayor = Math.max(1,...reparto.valores.map(([n])=>Math.abs(n)));
+    for (const [valor,x,largo] of reparto.valores) {
+      assert.ok(Math.abs(largo - 50 * Math.abs(valor) / mayor)<1e-6);
+      assert.ok(Math.abs(x + (valor<0 ? largo : 0) - 50)<1e-6,'las barras parten del mismo cero');
+    }
     assert.equal(await p.getAttribute('#bm-despues','aria-disabled'),'true');
     await p.click('#bm-antes');
     await p.waitForFunction(()=>document.getElementById('bm-titulo').textContent==='Noviembre 2026');
@@ -100,4 +116,18 @@ try {
     await cerrar();
     console.log('286, 288, 289 y 291 · cierre y observatorio',width);
   }
+  const sinPrecio=await pagina(b,s.url,{width:390,muestra:true,dia,hora:15,tema:'oscuro'});
+  const q=sinPrecio.p;
+  try {
+    await q.clock.setFixedTime(new Date(dia+'T18:00:00Z'));
+    await q.route('**/api/historico?*',r=>r.fulfill({json:{precios:[],desactualizado:true}}));
+    await sinPrecio.abrir();
+    await q.locator('#bm-abrir').press('Enter');
+    await q.waitForFunction(()=>document.getElementById('bm-valor').textContent==='Sin precio');
+    assert.match(await q.innerText('#bm-cuentas .bm-huecos'),/Falta precio/);
+    assert.match(await q.innerText('#bm-cuentas dl > div:last-child dd'),/Sin precio/);
+    assert.equal(await q.locator('#bm-cuentas dl > div:last-child .bm-eje').count(),0);
+    assert.equal(await q.locator('#bm-cuentas .bm-eje').count(),3);
+    console.log('424 · Una cotización ausente no vale cero ni queda cargando');
+  } finally { await sinPrecio.cerrar(); }
 }finally{s.parar();await b.close();}

@@ -1,3 +1,4 @@
+import { desdeHistorico, leerHistorico } from './valle-inicial.js';
 import { leerCompras, leerDetalles, leerPrecio } from './apertura.js';
 import { avisar } from './avisar.js';
 import { R, S, api, normalizar, vozLibro } from './estado.js';
@@ -128,47 +129,64 @@ export async function cargarCompras() {
   // La ficha puede usarlo sin esperar al paisaje ni al resto de tarjetas.
   const entrada = primeraVez && !document.hidden && !S.errorCarga ? pintarEntrada() : null;
   if (!entrada) pintar({ montana: true });
+  // R ya tiene la compra más antigua. La petición puede viajar mientras
+  // se dibuja la montaña, sin retrasar el saldo ni bloquear las tarjetas.
+  const historico = primeraVez ? leerSerie() : null;
   actualizarHoja();
-  if (entrada) await entrada;
+  const serieUsada = entrada ? await entrada : null;
   if(!S.errorCarga)completarInforme();
-  if (primeraVez) { entradaTarjetas(); cargarHistorico(); }
+  if (historico) { entradaTarjetas(); pintarSerie(historico, serieUsada); }
   // (59) La fiesta de hoy que este aparato no vio (la familia al abrir): cuando «Tú» termina de subir (2.4 s al abrir).
   if (!S.errorCarga && !(enTV() && teleEnSilencio())) revisarFiesta(primeraVez ? 2600 : 0);
 }
 
-/** Desde la primera compra (o un año, si es más reciente), con el tope de 10 años del servidor. */
-export function desdeHistorico() {
-  const hoy = new Date();
-  const iso = (d) => d.toISOString().slice(0, 10);
-  const anio = iso(new Date(hoy - 365 * 864e5));
-  const tope = iso(new Date(hoy - 3650 * 864e5));
-  const primera = R.items[0]?.fecha;
-  return primera && primera < anio ? (primera < tope ? tope : primera) : anio;
+export { desdeHistorico };
+
+let ultimaSerie = 0;
+export function cargarHistorico(intento = 0) {
+  return pintarSerie(leerSerie(intento));
 }
 
-export async function cargarHistorico(intento = 0) {
-  const desde = desdeHistorico();
+async function leerSerie(intento = 0) {
+  const orden = ++ultimaSerie, desde = desdeHistorico();
   let completo = false;
   try {
-    const j = await api(`/api/historico?desde=${desde}`);
+    const j = await leerHistorico(desde);
+    if (orden !== ultimaSerie) return;
+    // Se pudo añadir una compra antigua antes de tener la primera serie.
+    if (desdeHistorico() < desde) return leerSerie();
     S.historico = j.precios;
     S.histDesde = desde;
     S.histPendiente = Boolean(j.cargando || j.desactualizado);
     S.histError = false;
     completo = !j.cargando;
     // El servidor rellena en segundo plano: se vuelve a preguntar mientras diga «cargando».
-    if (j.cargando && intento < 10) setTimeout(() => cargarHistorico(intento + 1), 3000);
+    if (j.cargando && intento < 10) setTimeout(() => {
+      if (orden === ultimaSerie) cargarHistorico(intento + 1);
+    }, 3000);
     S.histEstado = j.precios.length > 1 ? 'ok' : j.cargando && intento < 10 ? 'cargando' : 'error';
   } catch {
+    if (orden !== ultimaSerie) return;
     S.histError = true;
     S.histEstado = S.historico.length > 1 ? 'ok' : 'error';
   }
-  actualizarGraficos();
+  return { orden, completo };
+}
+
+// Las vistas dependientes ya están montadas. Si la lectura terminó antes,
+// el primer Resumen ya pudo calcular el aviso de caída con esos precios.
+async function pintarSerie(lectura, serieUsada = null) {
+  const serie = await lectura;
+  if (serie?.orden !== ultimaSerie) return;
+  const { completo } = serie;
+  if (S.histError || serieUsada !== S.historico) {
+    actualizarGraficos();
+    pintarCaida();
+    pintarBalance();
+  }
   mirarViento();
   pintarPrecio(); // la variación desde ayer sale del histórico
   if (S.cargado && !(S.errorCarga && !R.n)) pintarLinea(); // y la mini línea del valor
-  pintarCaida();
-  pintarBalance();
   refrescarReferencia();
   actualizarHoja();
   // (Campamento E) El ánimo del valle sale de los cierres diarios, cuando están completos (mientras el servidor rellena, espera: así
