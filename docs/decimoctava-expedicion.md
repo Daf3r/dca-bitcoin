@@ -138,6 +138,14 @@ Si la meta cambió mientras alguien la editaba, el servidor devuelve con el 409 
 
 La comparación y los campos se limpian al salir. El foco vuelve al botón de la cumbre editada sin desplazar la página de fondo. `node tests/catorce_lugares.mjs` reproduce el conflicto con dos sesiones, también al borrar, y prueba Intro, el foco y la posición del Resumen. `python tests/test_api.py` comprueba que cada cuenta recibe solo la versión autorizada.
 
+## 421 · Los precios mientras llega el libro
+
+Una vez dibujada la montaña, el valle adelanta la petición del histórico. Se reutiliza una sola vez si el intervalo sigue siendo el mismo. Si hay una consulta más reciente, su resultado tiene prioridad, también frente a reintentos. El saldo no espera al histórico y el Resumen puede situar el aviso de caída antes de mostrar la próxima parada.
+
+`node tests/diecisiete_apertura.mjs` retiene la primera respuesta, abre el Resumen, completa otra consulta y comprueba que el último cierre no desaparece al liberar la primera. También verifica que se comparte la petición de apertura.
+
+En una comparación local con la versión anterior a este cambio se alternaron nueve aperturas de cada versión en Chromium a 390 × 844, con un libro ficticio, 65 ms de latencia y 800 kB/s. La mediana del fin de la consulta pasó de 3.353 a 2.115 ms. En las ocho aperturas por versión con aviso, el cambio de posición de la tarjeta al recibir los precios pasó de 127 a 0 px, sin contar su animación. El saldo pasó de 827 a 832 ms y la montaña de 2.040 a 2.022 ms. La fila de tarjetas quedó disponible en 3.343 ms frente a 3.265 ms y el tiempo bloqueado durante la muestra aumentó de 135 a 183 ms. Estas mediciones dependen del equipo y del orden de llegada de los datos. Falta contrastarlas en dispositivos físicos.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.
