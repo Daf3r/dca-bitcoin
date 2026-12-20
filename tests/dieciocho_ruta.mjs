@@ -327,6 +327,38 @@ async function comprobarEspera(p) {
   console.log('411 · Borradores, respuesta tardía y reintento sin duplicar');
 }
 
+// Una noche en El Salvador puede ser mañana en UTC. Ni el día de la
+// portada ni el principio de la carta deben depender del botón del final.
+async function comprobarCorreo(navegador,url) {
+  const {p,abrir,cerrar}=await pagina(navegador,url,{
+    width:320,height:640,muestra:true,efectos:'ninguno',tema:'claro',dia:'2026-12-20',
+    config:{letra:'muy-grande',pestanas:'si'},
+  });
+  try {
+    const texto='Desde la cumbre\n\n'+('Te escribo desde el valle.\n'.repeat(30))+'Fin.';
+    const creado=Date.parse('2026-12-13T03:30:00Z')/1000;
+    const carta={id:83,autor:'Luna',creado,texto,abierta:true,abre_fecha:'2026-12-15',abierta_ts:creado+3*86400};
+    await p.route('**/api/capsulas',r=>r.fulfill({json:[carta]}));
+    await abrir();
+    for(const [width,height] of [[320,640],[844,390]]){
+      await p.setViewportSize({width,height});
+      await p.click('#cap-lista [data-leer="83"]');
+      const situacion=await p.locator('#d-carta').evaluate(d=>{
+        const b=document.getElementById('carta-ok').getBoundingClientRect();
+        return [d.scrollTop, d.scrollWidth<=d.clientWidth, b.bottom<=innerHeight, document.activeElement.id];
+      });
+      assert.deepEqual(situacion,[0,true,true,'carta-t']);
+      for(const id of ['#cap-lista','#carta-de'])assert.match(await p.textContent(id),/12 dic 2026/);
+      assert.equal(await p.textContent('#carta-texto'),texto);
+      await p.locator('#d-carta').evaluate(d=>{d.scrollTop=d.scrollHeight;});
+      await p.click('#carta-ok');
+      await p.waitForFunction(()=>!document.getElementById('carta-texto').textContent);
+      assert.equal(await p.evaluate(()=>document.activeElement.dataset.leer),'83');
+    }
+    console.log('412 · Una carta larga desde la primera línea y con fecha local');
+  } finally {await cerrar();}
+}
+
 async function comprobarAnotar(p) {
   for (const [width, letra] of [[320,'muy-grande'],[390,'']]) {
     await p.setViewportSize({width,height:844});
@@ -566,6 +598,7 @@ try {
       }
     } finally {await cerrar();}
   }
+  await comprobarCorreo(nav,libro.url);
   await comprobarPrimeras(nav);
   await comprobarInicio(nav);
   await comprobarEntrada(nav);

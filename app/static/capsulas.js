@@ -1,6 +1,7 @@
 import { avisar } from './avisar.js';
 import { edicion } from './edicion.js';
 import { etapasFuturas, fechaLarga, hoyISO, mananaISO, sumarDias, textoApertura, textoMeta } from './lib.js';
+import { dfHoy } from './calculos-portada.js';
 import { TOPE_SATS } from './rumbo.js';
 import { cartaAbierta, cartaSellada } from './arte-sellos.js';
 import { pose } from './arte-osos-poses.js';
@@ -9,6 +10,8 @@ import { $, R, S, api, esAdmin, reducido, rutaCercana } from './estado.js';
 
 // Cartas para el futuro (campamento 15A, idea 33): el dueño escribe una carta con lacre que se abre sola en una fecha o al llegar a una
 // etapa. Toda la familia la ve abrirse. El texto de una carta sellada **nunca llega a la página** (lo guarda el servidor hasta su momento).
+// Igual que la línea de Historia, la carta se fecha en el día del libro.
+const escritaEl = c => fechaLarga(dfHoy.format((c.creado ?? 0) * 1000));
 const CLAVE_LEIDAS = 'libro.capsulas.leidas';
 const leidas = () => { try { return new Set(JSON.parse(localStorage.getItem(CLAVE_LEIDAS) ?? '[]')); } catch { return new Set(); } };
 const marcarLeida = (id) => { try { localStorage.setItem(CLAVE_LEIDAS, JSON.stringify([...leidas().add(id)])); } catch { /* vale para esta visita */ } };
@@ -35,7 +38,7 @@ export function pintarCapsulas() {
     const cuerpo = nodo('div', 'cap-cuerpo');
     if (c.abierta) {
       const nueva = c.texto && !vistas.has(c.id);
-      cuerpo.append(nodo('b', null, `Carta de ${c.autor}, del ${fechaLarga(new Date((c.creado ?? 0) * 1000).toISOString().slice(0, 10))}`));
+      cuerpo.append(nodo('b', null, `Carta de ${c.autor}, del ${escritaEl(c)}`));
       if (nueva) cuerpo.append(nodo('span', 'cap-nueva', 'Nueva'));
       const b = nodo('button', 'secundario', 'Leer la carta');
       b.type = 'button';
@@ -66,35 +69,46 @@ async function sellar(cuerpo) {
 }
 async function anular(id) {
   await api(`/api/capsulas/${id}`, { metodo: 'DELETE' });
-  S.capsulas = await api('/api/capsulas').catch(() => S.capsulas);
+  S.capsulas = await api('/api/capsulas').catch(() => S.capsulas.filter(c => c.id !== id));
   pintarCapsulas();
 }
 $('cap-lista').addEventListener('click', async (e) => {
   const leer = e.target.closest('button[data-leer]');
   const quitar = e.target.closest('button[data-anular]');
   if (leer) abrirCarta(Number(leer.dataset.leer));
-  if (quitar) {
+  if (quitar && !quitar.disabled) {
     const c = S.capsulas.find((x) => x.id === Number(quitar.dataset.anular));
+    if (!c) return;
+    quitar.disabled = true;
     try {
       await anular(c.id);
       // Deshacer = volver a sellarla igual (el dueño tiene el texto; una carta anulada sigue en la base, pero no se «desanula»).
       avisar('Carta anulada.', () => sellar({ texto: c.texto, ...(c.abre_fecha ? { abre_fecha: c.abre_fecha } : { abre_sats: c.abre_sats }) })
         .then(() => avisar('Carta sellada otra vez.', null, true)).catch((err) => avisar(err.message, null, true)), true, { etiqueta: 'Deshacer', ms: 8000 });
     } catch (err) { avisar(err.message, null, true); }
+    finally { quitar.disabled = false; }
   }
 });
 export function abrirCarta(id) {
   const c = S.capsulas.find((x) => x.id === id);
   if (!c?.abierta || !c.texto) return;
   const primera = !leidas().has(id);
-  $('carta-de').textContent = `De ${c.autor}, escrita el ${fechaLarga(new Date((c.creado ?? 0) * 1000).toISOString().slice(0, 10))}`;
+  $('carta-de').textContent = `De ${c.autor}, escrita el ${escritaEl(c)}`;
   $('carta-texto').textContent = c.texto; // con textContent: la carta es texto, nunca HTML
   $('carta-arte').innerHTML = cartaAbierta({ abriendo: primera && !reducido() });
   dCarta.classList.toggle('abriendo', primera && !reducido());
   marcarLeida(id);
-  pintarCapsulas();
+  // Conservar el botón para que el diálogo pueda devolverle el foco al cerrar.
+  $('cap-lista').querySelector(`li[data-id="${c.id}"] .cap-nueva`)?.remove();
+  $('carta-sello').innerHTML = pose('sobre', { tam: 44, plantar: false });
   dCarta.showModal();
+  dCarta.scrollTop = 0;
 }
+dCarta.addEventListener('close', () => {
+  if (dCarta.open) return;
+  $('carta-de').textContent = '';
+  $('carta-texto').textContent = '';
+});
 $('carta-ok').addEventListener('click', () => dCarta.close());
 
 // ------------------------------------------------------------ escribir una carta

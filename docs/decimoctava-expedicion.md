@@ -92,7 +92,13 @@ El mensaje de la bandera se puede releer completo antes de guardarlo. Para borra
 
 Una carta de camino al servidor podía cerrar la siguiente y borrar su texto. La fecha de cumpleaños, el nombre de la montaña, la dedicatoria de la bandera y la carta ahora distinguen entre la edición enviada y lo que se escribe después. El botón indica el envío en curso. Se puede cerrar el diálogo o seguir escribiendo sin repetir la operación. Un error solo aparece en el campo si todavía corresponde a lo que se ve.
 
+## 412 · Correo del valle
+
+La carta se fecha con el día de El Salvador en la lista y al leerla, también entre las seis de la tarde y medianoche. El sobre se abre contra la sierra y un oso lleva el matasellos. El título recibe el foco para empezar por la primera línea. El cierre permanece a mano y devuelve el foco al botón de lectura. Al salir, el diálogo vacía la carta. Si la anulación se confirmó y falla la consulta siguiente, la carta anulada se retira igualmente de la lista.
+
 ### Comprobación reproducible
+
+- `node tests/dieciocho_ruta.mjs` retrasa la primera respuesta mientras se escribe la segunda carta, simula un error al guardar el rótulo y abre una carta larga en vertical y apaisado.
 
 - `node tests/diecisiete_apertura.mjs` retiene los módulos, revisa el primer paisaje, cambia de unidad y comprueba que el dibujo se retira.
 - `BLOQUE='campamento 15B:' node tests/test_ui.mjs` revisa los días de cada mes y el farol. El bloque 19 escribe y quita el nombre.

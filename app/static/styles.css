@@ -3627,26 +3627,59 @@ html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-carta { animation: ca
 @keyframes ca-migas { 0% { opacity: 1; transform: scale(0.35); } 70% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
 @keyframes ca-asoma { 0% { transform: translateY(16px); } 100% { transform: none; } }
 
-/* --- Leer una carta: el sobre abierto arriba y la carta en su papel, con renglones y letra de carta. Papel claro en los dos temas. */
-.d-carta { width: min(calc(100vw - 24px), 34rem); padding: 22px 20px 20px; }
-.d-carta h2 { text-align: center; }
-.carta-arte { display: grid; place-items: center; margin: 10px 0 -22px; position: relative; z-index: 1; pointer-events: none; }
-.carta-arte svg { width: 128px; height: auto; overflow: visible; }
+/* 412 · El sobre se abre sobre la sierra. El matasellos y el cierre
+   se quedan al alcance de la mano aunque la carta ocupe varias pantallas. */
+.d-carta {
+  --borde-carta:clamp(12px,4vw,18px); padding:var(--borde-carta);
+  width:min(calc(100vw - 24px),34rem); background:var(--plano);
+  box-shadow:var(--canto-fino),0 22px 80px -24px #000a;
+}
+#carta-t { color:#fff4d8; text-shadow:0 1px 6px #071931; text-wrap:balance; margin-block:14px; }
+#carta-t:focus-visible { outline-color:currentColor; outline-offset:3px; border-radius:5px; }
+.carta-arte { flex:none; width:clamp(64px,20vw,94px); margin:6px 10px 8px 0; pointer-events:none; }
+.carta-arte svg { width:100%; display:block; height:auto; overflow:visible; transform:rotate(6deg); }
+.d-carta .d-bot {
+  position:sticky; bottom:calc(-1 * var(--borde-carta)); z-index:1;
+  margin:0 calc(-1 * var(--borde-carta)) calc(-1 * var(--borde-carta));
+  padding:12px var(--borde-carta); align-items:center; justify-content:space-between;
+  background:var(--s1); box-shadow:0 -6px 15px -10px #07193177;
+}
+#carta-ok { background:var(--esmalte); color:var(--txt); box-shadow:var(--realce); }
+.carta-marca { display:flex; margin-left:6px; align-items:center; color:var(--arista); }
+#carta-sello {
+  display:grid; place-items:center; width:48px; height:48px; transform:rotate(-7deg);
+  background:linear-gradient(170deg,#163156,#409789); border:3px dotted #fff0cb;
+  box-shadow:inset 0 0 0 1px #fff0cb;
+}
+.carta-marca > svg { width:clamp(68px,22vw,105px); margin-left:-6px; transform:rotate(-5deg); }
+@media (max-height:510px) {
+  .carta-arte { width:47px; }
+  .d-carta .d-bot { padding-block:4px; }
+  #carta-sello { display:none; }
+}
 .carta-papel {
-  position: relative; margin: 0 0 18px; padding: 30px 22px 22px; border-radius: 4px; color: #2b2118;
+  position:relative; margin:10px 0 0; padding:20px 22px; border-radius:12px; color:#2b2118;
   background-color: #fbf3e1; background-image: linear-gradient(180deg, rgb(255 255 255 / 0.7), transparent 40%), linear-gradient(90deg, rgb(120 80 30 / 0.05), transparent 12%, transparent 88%, rgb(120 80 30 / 0.05));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 1px 2px rgb(60 30 10 / 0.18), 0 16px 34px -18px rgb(0 0 0 / 0.6);
 }
-.d-carta .carta-de { margin: 0 0 12px; font: italic 500 1rem/1.4 var(--serif); color: #6b4527; }
+.carta-papel::before {
+  content:""; position:absolute; inset:0 0 auto; height:5px; border-radius:12px 12px 0 0;
+  background:repeating-linear-gradient(120deg,#a9492a 0 10px,transparent 10px 17px,#235c6b 17px 27px,transparent 27px 34px);
+}
+.d-carta .carta-de { overflow-wrap:anywhere; margin:0 0 12px; font: italic 500 1rem/1.4 var(--serif); color: #6b4527; }
 .d-carta .carta-texto {
   margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #2b2118; font: 400 1.1875rem/1.7 var(--serif);
   /* Renglones: una línea fina azulada cada 1.7em, alineada con el texto aunque cambie el tamaño de letra. */
   background-image: linear-gradient(transparent calc(1.7em - 1px), rgb(70 100 150 / 0.22) calc(1.7em - 1px)); background-size: 100% 1.7em;
 }
 html[data-contraste="alto"] .d-carta .carta-de { color: #3d2412; }
-html:not([data-efectos="ninguno"]) .d-carta.abriendo .carta-papel { transform-origin: 50% 0; animation: carta-sale 0.7s var(--resorte) 0.95s both; }
-@keyframes carta-sale { 0% { opacity: 0; transform: translateY(-22px) scaleY(0.6); } 100% { opacity: 1; transform: none; } }
-@media (max-width: 379px) { .d-carta { padding: 18px 14px 16px; } .carta-papel { padding: 28px 16px 18px; } .d-carta .carta-texto { font-size: 1.125rem; } }
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-efectos="ninguno"]) .d-carta.abriendo .carta-papel { transform-origin:50% 0; animation:carta-sale .52s var(--resorte) .25s both; }
+  html[data-efectos="todos"] .d-carta.abriendo .carta-marca > svg { animation:carta-sellar .42s var(--resorte) .72s both; }
+}
+@keyframes carta-sellar { from { opacity:0; transform:rotate(-18deg) scale(1.32); } 48% { opacity:1; transform:rotate(-5deg) scale(.94); } }
+@keyframes carta-sale { 0% { opacity: 0; transform: translateY(-14px); } 100% { opacity: 1; transform: none; } }
+@media (max-width: 379px) { .carta-papel { padding: 16px; } .d-carta .carta-texto { font-size: 1.125rem; } }
 
 /* --- Escribir una carta y el mensaje de la bandera: formularios del dueño, con aire (campos de 16 px, toques de 48 px). */
 .d-capsula, .d-mensaje { width: min(calc(100vw - 24px), 30rem); }
