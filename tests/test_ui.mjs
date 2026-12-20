@@ -131,6 +131,15 @@ const entradaConMontana = async (p, srv) => {
   await esperarMontana(p);
 };
 const datos = (p, ruta) => p.evaluate((r) => fetch(r).then((x) => x.json()), ruta);
+// Entre las 18:00 y las 23:59 de El Salvador, la fecha UTC ya es mañana.
+// Confirmar el alta antes de medir sus efectos en el paisaje o en la lista.
+async function altaDeHoy(p, ruta, campos) {
+  const estado = await p.evaluate(async ({ ruta, cuerpo }) => {
+    const r = await fetch(ruta, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify(cuerpo) });
+    return r.status;
+  }, { ruta, cuerpo: { fecha: hoySV(), ...campos } });
+  eq(estado, 201, `alta de hoy en ${ruta}`);
+}
 const saldo = (p) => p.evaluate(() => {
   const el = document.querySelector('#s-sats .od-num');
   const r = el.getBoundingClientRect();
@@ -926,9 +935,7 @@ try {
           await p.keyboard.press('Enter');
           await p.waitForTimeout(700);
           ok((await p.textContent('#dd-wallets-lista')).includes('Ledger frío') && (await datos(p, '/api/wallets'))[0].nombre === 'Ledger frío', 'renombrada: la lista y el servidor lo dicen');
-          await p.evaluate(async ({ sats, id }) => {
-            await fetch('/api/traslados', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), sats, sentido: 'a_exchange', wallet_id: id }) });
-          }, { sats: parte, id: ws[0].id });
+          await altaDeHoy(p, '/api/traslados', { sats: parte, sentido: 'a_exchange', wallet_id: ws[0].id });
           await p.click('#dc-volver');
           await p.click('#dc-datos-btn').catch(() => {});
           await p.reload({ waitUntil: 'networkidle' });
@@ -1567,7 +1574,7 @@ try {
 
       // Copiar: TXID con un toque y el saldo manteniendo pulsado (sin cambiar de unidad)
       const txid = 'ab'.repeat(32);
-      await p.evaluate(async (t) => { await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), monto: 20, sats: 25000, txid: t, tipo: 'compra' }) }); }, txid);
+      await altaDeHoy(p, '/api/compras', { monto: 20, sats: 25000, txid, tipo: 'compra' });
       await p.reload({ waitUntil: 'networkidle' });
       await p.waitForTimeout(2500);
       await p.locator('#lista .f-copiar').first().click();
@@ -1727,7 +1734,7 @@ try {
 
       // Actualización automática cada minuto: una compra hecha desde otro lado aparece sola
       const satsOtra = 17777;
-      await p.evaluate(async (n) => { await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), monto: 12, sats: n, tipo: 'compra' }) }); }, satsOtra);
+      await altaDeHoy(p, '/api/compras', { monto: 12, sats: satsOtra, tipo: 'compra' });
       const esperado = entero(Number(saldoAntes.replace(/,/g, '')) + satsOtra);
       await p.waitForFunction((e) => document.querySelector('#s-sats .sr')?.textContent === e, esperado, { timeout: 80000 });
       ok(true, 'actualización automática: la compra de otro dispositivo apareció sola en menos de un minuto');
@@ -1928,7 +1935,8 @@ try {
       await r.ctx.close();
       r = await entrar(navegador, srv, ADMIN, { hora: 22 }, () => { try { localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
       const antes = await medir(r.p);
-      await r.p.evaluate(async () => { await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), monto: 3000, sats: 4_000_000, tipo: 'compra' }) }); document.dispatchEvent(new Event('visibilitychange')); });
+      await altaDeHoy(r.p, '/api/compras', { monto: 3000, sats: 4_000_000, tipo: 'compra' });
+      await r.p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
       await r.p.waitForTimeout(4000);
       const despues = await medir(r.p);
       ok(despues.huellas > antes.huellas && despues.nieveAlto > antes.nieveAlto, `montaña: al subir aparecen más huellas (${antes.huellas} → ${despues.huellas}) y más nieve`);
@@ -2164,7 +2172,7 @@ try {
     try {
       const { ctx, p, consola } = await entrar(navegador, srv, ADMIN, { hora: 22 });
       // Una compra con TXID (en el escenario no hay ninguna) para ver «Copiar TXID» y el enlace a mempool.space
-      await p.evaluate(async () => { await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), monto: 10, sats: 12000, tipo: 'compra', txid: 'cd'.repeat(32) }) }); });
+      await altaDeHoy(p, '/api/compras', { monto: 10, sats: 12000, tipo: 'compra', txid: 'cd'.repeat(32) });
       await p.reload({ waitUntil: 'networkidle' });
       await p.waitForTimeout(2500);
       // Las últimas 8 filas no traen de todo: se filtra por cada tipo para ver sus iconos
@@ -10449,7 +10457,7 @@ try {
       await a.p.waitForFunction(() => /Deshecho/.test(document.getElementById('aviso').innerText), null, { timeout: 10_000 });
       eq(await a.p.evaluate(() => document.getElementById('aviso-sello').hidden), true, '69·sello: lo deshecho ya no lleva sello (solo lo recién anotado)');
       // ---- (36) «Repetir la última»: los dólares de la última compra, con sus etiquetas, a sats de hoy; solo rellena (queda como estimación)
-      const hoy69 = await a.p.evaluate(() => document.getElementById('h-fecha').max || new Date().toISOString().slice(0, 10));
+      const hoy69 = hoySV();
       eq(await a.p.evaluate(async (fecha) => (await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha, monto: 33, sats: 41000, tipo: 'compra', etiquetas: ['regalo'] }) })).status, hoy69), 201, '69·repetir: (se anota una compra de $33 con la etiqueta «regalo»)');
       await a.p.reload();
       await a.p.waitForTimeout(2500);
@@ -10938,8 +10946,7 @@ try {
       await p.click('.hoja-cab .cerrar'); await p.waitForTimeout(400);
       // El TXID de un traslado (el retiro de Quantfury a la billetera) no se acepta en silencio en una compra
       const tx = 'ab'.repeat(32);
-      const tr = await p.evaluate((t) => fetch('/api/traslados', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), sats: 10_000, txid: t }) }).then((r) => r.status), tx);
-      eq(tr, 201, 'método: un retiro anotado como traslado con su TXID');
+      await altaDeHoy(p, '/api/traslados', { sats: 10_000, txid: tx });
       await p.reload(); await p.waitForTimeout(3000); await cerrar(p);
       await p.click('#anotar'); await p.waitForTimeout(400);
       if (await p.locator('#h-borrador-no').isVisible()) { await p.click('#h-borrador-no'); await p.waitForTimeout(200); }
