@@ -1,4 +1,5 @@
 import { avisar } from './avisar.js';
+import { edicion } from './edicion.js';
 import { etapasFuturas, fechaLarga, hoyISO, mananaISO, sumarDias, textoApertura, textoMeta } from './lib.js';
 import { TOPE_SATS } from './rumbo.js';
 import { cartaAbierta, cartaSellada } from './arte-sellos.js';
@@ -98,6 +99,7 @@ $('carta-ok').addEventListener('click', () => dCarta.close());
 
 // ------------------------------------------------------------ escribir una carta
 const dCap = $('d-capsula');
+const editor = edicion(dCap, 'Sellando…');
 // El servidor acepta 40 × 366 días desde hoy en El Salvador.
 const fechaLimite = () => sumarDias(hoyISO(), 40 * 366);
 dCap.addEventListener('close', () => {
@@ -180,20 +182,16 @@ export function escribirCarta(etapa = null) {
   destinosDeCarta(etapa);
   alternarCuando();
   contar();
-  dCap.showModal();
+  editor.abrir();
   $('cap-texto').focus();
 }
 $('cap-cancelar').addEventListener('click', () => dCap.close());
-$('f-capsula').addEventListener('submit', async (e) => {
+$('f-capsula').addEventListener('submit', (e) => {
   e.preventDefault();
   const cuerpo = { texto: $('cap-texto').value };
   if (cuando() === 'fecha') cuerpo.abre_fecha = $('cap-fecha').value; else cuerpo.abre_sats = Number($('cap-etapa').value);
   if ($('cap-sellar').disabled || avisoDeCarta('cap-texto', true) || avisoDeCarta('cap-fecha', true)) return;
-  $('cap-sellar').disabled = true;
-  try {
-    const c = await sellar(cuerpo);
-    dCap.close();
+  editor.enviar(() => sellar(cuerpo), c => {
     avisar(`Carta sellada. ${textoApertura(c)}.`, () => anular(c.id).then(() => avisar('Carta anulada.', null, true)).catch((err) => avisar(err.message, null, true)), true, { etiqueta: 'Deshacer', ms: 8000 });
-  } catch (err) { $('cap-error').textContent = err.message; }
-  finally { $('cap-sellar').disabled = false; }
+  });
 });

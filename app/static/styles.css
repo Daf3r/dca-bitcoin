@@ -3871,6 +3871,9 @@ html[data-efectos="todos"] .fc-fiesta { animation: fc-flota 4.6s ease-in-out inf
   & .hoja-error { margin:0; line-height:1.35; }
   & .d-bot { display:grid; grid-template-columns:1fr 1.25fr; }
   & .d-bot button { min-width:0; overflow-wrap:anywhere; padding-inline:7px; }
+  & .d-bot button[aria-busy] { cursor:progress; opacity:1; padding-inline:2px; font-size:.9rem; }
+  & #cap-sellar[aria-busy] { gap:4px; }
+  & #cap-sellar[aria-busy]::before { width:12px; height:12px; }
   & .d-bot .primario {
     background:var(--amanecer); box-shadow:var(--metal); color:#301906; border-color:transparent;
   }

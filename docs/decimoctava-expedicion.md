@@ -88,6 +88,10 @@ La mesa de escritura muestra un solo selector a la vez. Al elegir etapa, las pr�
 
 El mensaje de la bandera se puede releer completo antes de guardarlo. Para borrarlo se usa «Quitar». La ausencia del campo en una petición o un texto que solo contenga caracteres invisibles ya no borra el mensaje. El rótulo también conserva el nombre si la limpieza deja una cadena vacía. Las acciones explícitas de quitar siguen funcionando.
 
+## 411 · Una respuesta por borrador
+
+Una carta de camino al servidor podía cerrar la siguiente y borrar su texto. La fecha de cumpleaños, el nombre de la montaña, la dedicatoria de la bandera y la carta ahora distinguen entre la edición enviada y lo que se escribe después. El botón indica el envío en curso. Se puede cerrar el diálogo o seguir escribiendo sin repetir la operación. Un error solo aparece en el campo si todavía corresponde a lo que se ve.
+
 ### Comprobación reproducible
 
 - `node tests/diecisiete_apertura.mjs` retiene los módulos, revisa el primer paisaje, cambia de unidad y comprueba que el dibujo se retira.

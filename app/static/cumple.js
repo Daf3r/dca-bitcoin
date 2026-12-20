@@ -1,5 +1,6 @@
 import { farolCumple } from './arte.js';
 import { avisar } from './avisar.js';
+import { edicion } from './edicion.js';
 import { textoCumpleFecha } from './lib.js';
 import { $, S, api } from './estado.js';
 import { pintar } from './pintar.js';
@@ -8,6 +9,7 @@ import { pintarSaludo } from './cuenta.js';
 // Mi cumpleaños (campamento 15B, idea 49): cada persona pone el suyo (mes y día). Ese día el libro la saluda y la montaña enciende un farol
 // con su inicial. Es opcional y se puede quitar. Lo ve toda la familia (solo nombre, mes y día).
 const dlg = $('d-cumple');
+const editor = edicion(dlg);
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const sel = (id, opciones) => { for (const [v, t] of opciones) { const o = document.createElement('option'); o.value = v; o.textContent = t; $(id).append(o); } };
 sel('cu-mes', MESES.map((m, i) => [String(i + 1).padStart(2, '0'), m]));
@@ -41,18 +43,25 @@ export function abrirCumple() {
   ajustarDias();
   const inicial = [...(S.usuario ?? '').trim()][0]?.toUpperCase() ?? '✦';
   $('cu-farol').innerHTML = farolCumple({ inicial, x: 24, y: 41 });
-  dlg.showModal();
+  editor.abrir();
 }
-async function guardar(cumple) {
-  const r = await api('/api/yo/cumple', { metodo: 'PUT', cuerpo: { cumple } });
-  S.cumple = r.cumple;
-  S.cumples = await api('/api/cumples').catch(() => S.cumples);
-  dlg.close();
-  pintarSaludo();
-  pintar({ montana: true });
-  avisar(r.cumple ? `Listo: tu cumpleaños es el ${textoCumpleFecha(r.cumple)}.` : 'Cumpleaños quitado.', null, true);
+function guardar(cumple) {
+  editor.enviar(async () => {
+    const r = await api('/api/yo/cumple', { metodo: 'PUT', cuerpo: { cumple } });
+    S.cumple = r.cumple;
+    S.cumples = await api('/api/cumples').catch(() => {
+      const otros = S.cumples.filter(c => c.nombre !== S.usuario);
+      if (r.cumple) otros.push({ nombre: S.usuario, cumple: r.cumple });
+      return otros;
+    });
+  }, () => {
+    $('cu-quitar').hidden = !S.cumple;
+    pintarSaludo();
+    pintar({ montana: true });
+    avisar(S.cumple ? `Listo: tu cumpleaños es el ${textoCumpleFecha(S.cumple)}.` : 'Cumpleaños quitado.', null, true);
+  }, !cumple);
 }
-$('f-cumple').addEventListener('submit', async (e) => {
+$('f-cumple').addEventListener('submit', (e) => {
   e.preventDefault();
   const m = $('cu-mes').value, d = $('cu-dia').value;
   if (!m || !d) {
@@ -60,7 +69,7 @@ $('f-cumple').addEventListener('submit', async (e) => {
     $(m ? 'cu-dia' : 'cu-mes').focus();
     return;
   }
-  try { await guardar(`${m}-${d}`); } catch (err) { $('cu-error').textContent = err.message; }
+  guardar(`${m}-${d}`);
 });
-$('cu-quitar').addEventListener('click', async () => { try { await guardar(null); } catch (err) { $('cu-error').textContent = err.message; } });
+$('cu-quitar').addEventListener('click', () => guardar(null));
 $('cu-cancelar').addEventListener('click', () => dlg.close());

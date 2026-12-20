@@ -257,6 +257,76 @@ async function comprobarEstado(p) {
   console.log('404 · Última lectura, reintento y estado de cada servicio');
 }
 
+// 411 · El servidor ya aceptó la primera carta, pero su respuesta todavía
+// está de camino cuando comenzamos la segunda. No debe borrarla ni cerrarla.
+async function comprobarEspera(p) {
+  await p.click('#pestanas [data-pestana="resumen"]');
+  let liberar;
+  const espera=new Promise(fin=>{liberar=fin;});
+  let envios=0;
+  const demorar=async ruta=>{
+    if(ruta.request().method()!=='POST')return ruta.continue();
+    envios++;
+    const response=await ruta.fetch();
+    await espera;
+    await ruta.fulfill({response});
+  };
+  await p.route('**/api/capsulas',demorar);
+  try {
+    await p.click('#cap-nueva');
+    await p.fill('#cap-texto','El primer farol');
+    await p.check('[name=cap-cuando][value=etapa]');
+    const salida=p.waitForRequest(r=>r.url().endsWith('/api/capsulas')&&r.method()==='POST');
+    await p.click('#cap-sellar');
+    await salida;
+    await p.locator('#f-capsula').evaluate(form=>form.requestSubmit());
+    await p.keyboard.press('Escape');
+    await p.click('#cap-nueva');
+    await p.fill('#cap-texto','Un segundo farol');
+    liberar();
+    await p.waitForFunction(()=>!document.getElementById('cap-sellar').disabled);
+    assert.equal(envios,1);
+    assert.ok(await p.isVisible('#d-capsula[open]'),'La primera respuesta cerró la segunda carta');
+    assert.equal(await p.inputValue('#cap-texto'),'Un segundo farol');
+    assert.equal(await p.textContent('#cap-error'),'');
+    await p.click('#cap-cancelar');
+  } finally {
+    liberar();
+    await p.unroute('**/api/capsulas',demorar);
+  }
+  // Si falla el servidor, un error anterior tampoco pertenece al nombre
+  // que se está corrigiendo. La edición vigente sí debe avisar y permitir reintentos.
+  const fallo='No pudimos guardar el nombre.';
+  let responder;
+  const pendiente=new Promise(fin=>{responder=fin;});
+  const fallar=async ruta=>{
+    await pendiente;
+    await ruta.fulfill({status:503,json:{error:fallo}});
+  };
+  await p.route('**/api/montana',fallar);
+  try {
+    await p.click('#cuenta-btn');
+    await p.click('#dc-montana');
+    await p.fill('#mo-nombre','La Ceiba');
+    await p.press('#mo-nombre','Enter');
+    await p.waitForSelector('#mo-guardar[aria-busy=true]:disabled');
+    assert.equal(await p.textContent('#mo-cancelar'),'Cerrar');
+    await p.fill('#mo-nombre','La Ceiba de Luna');
+    responder();
+    await p.waitForSelector('#mo-guardar:enabled');
+    assert.equal(await p.textContent('#mo-error'),'');
+    assert.equal(await p.textContent('#mo-cancelar'),'Cancelar');
+    await p.click('#mo-guardar');
+    await p.waitForFunction(t=>document.getElementById('mo-error').textContent===t,fallo);
+    assert.equal(await p.inputValue('#mo-nombre'),'La Ceiba de Luna');
+    await p.click('#mo-cancelar');
+  } finally {
+    responder();
+    await p.unroute('**/api/montana',fallar);
+  }
+  console.log('411 · Borradores, respuesta tardía y reintento sin duplicar');
+}
+
 async function comprobarAnotar(p) {
   for (const [width, letra] of [[320,'muy-grande'],[390,'']]) {
     await p.setViewportSize({width,height:844});
@@ -490,7 +560,10 @@ try {
         console.log('392 ·',tema,width,'altitud, lectura, farol y vuelta a la cima');
       }
       if(lector)await comprobarFechas(p);
-      else await comprobarAnotar(p);
+      else {
+        await comprobarAnotar(p);
+        await comprobarEspera(p);
+      }
     } finally {await cerrar();}
   }
   await comprobarPrimeras(nav);
