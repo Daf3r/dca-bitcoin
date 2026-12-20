@@ -40,8 +40,27 @@ La cordillera anual reserva sitio para las cifras antes de calcular las alturas.
 
 El paisaje del mes se adapta al espacio que dejan los importes. En el libro de un año, la primera operación queda a 155 px del título a 320 px, 177 px a 390 y 430 px, y 193 px a 1440 px. Al abrir el balance, el cayuco pasa junto a la cabaña. El tipo de movimiento tiene forma además de color, tanto en el sendero como en la tabla. En una tabla ancha, la fecha y los títulos de columna permanecen a la vista al desplazarse.
 
+## 399 · El farol de la entrada
+
+El oso sostiene un farol al llegar y lo deja en la ventana para taparse los ojos al enfocar la contraseña. Mantiene la postura si se pulsa «Ver», incluso al pasar de campo. El gesto depende del foco y del estado visible del botón. La escena de acceso se sirve sin consultar ningún movimiento.
+
+## 400 · Anotar en el valle
+
+La sierra aprovecha el hueco entre el título y el botón de cierre. Con poco espacio o letra grande el título puede ocupar dos renglones y el dibujo se retira. Los atajos tienen marcas de moneda y rayo. Las fichas distinguen el exchange de las wallets y conservan los nombres, importes y puntos de color. El perfil de los pinos se comparte con la entrada.
+
+## 401 · La cabaña
+
+En Tu cuenta el nombre y el rol se componen sobre una cubierta que se ajusta a su anchura. El cronista saluda al lado de la cabaña, con reflejo en el lago y humo en la chimenea. La escena usa la misma señal de visibilidad que la mano y los pájaros. Los controles de elección, el orden de los atajos y los permisos se mantienen.
+
+## 402 · Cada escena a su tiempo
+
+El cambio de pestaña retiraba los efectos a los 380 ms, incluso si la preparación de los datos había consumido parte de ese tiempo. La serie de seis cumbres necesitaba 850 ms y podía empezar fuera de pantalla. En una prueba con mil compras a 390 px se cancelaron las seis. Ahora la cordillera y las cifras esperan hasta entrar en pantalla. Se escucha el final de las animaciones de entrada de cada panel, se descartan las de una pestaña anterior y se dejan aparte los efectos ambientales. Con el cambio terminaron las seis en móvil y escritorio simulados.
+
 ### Comprobación reproducible
 
+- `BLOQUE='campamento 86:' node tests/test_ui.mjs` comprueba el farol, la cubierta privada y los accesos rápidos. Los bloques 62 y 63 recorren los ajustes y los estados de los campos.
+- `node tests/quince_anotar.mjs` prueba el ciclo de una compra hasta la edición del recibo. `node tests/decima_atajo.mjs` comprueba los importes de los atajos.
+- `node tests/dieciocho_ruta.mjs` comprueba el espacio de los tres títulos de la hoja y verifica los eventos reales de las cumbres al bajar por Historia.
 - `node tests/dieciocho_ruta.mjs` recorre de 320 a 1280 px, incluye el móvil apaisado, una cuenta de lectura con letra muy grande y la administración. Mide las líneas de las cifras, toca las coordenadas de las postales y revisa la miniatura, el farol, la altura de la cabecera y la fase lunar.
 - `node tests/paradas_del_valle.mjs` comprueba el cálculo de los destinos y la entrada y salida con teclado. `node tests/pulso_resumen.mjs` recorre la portada y el cambio de unidad.
 - `node tests/dieciocho_ruta.mjs` también contrasta las alturas anuales con las compras, comprueba la tira de galería por teclado y recorre la tabla. `node tests/tercera_meses.mjs` prueba el filtrado por mes con y sin resultados.

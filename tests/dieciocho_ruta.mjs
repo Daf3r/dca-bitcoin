@@ -234,6 +234,45 @@ async function comprobarAnotar(p) {
   console.log('400 · Anotar, los tres títulos y el espacio del cierre');
 }
 
+// La cordillera queda bajo el primer pliegue en este libro. Usamos los
+// eventos reales de cada pico para distinguir el final de una cancelación.
+async function comprobarEntrada(navegador) {
+  const srv=await servidor('mil');
+  try {
+    const {p,abrir,cerrar}=await pagina(navegador,srv.url,{
+      width:390,height:660,tema:'oscuro',efectos:'todos',config:{pestanas:'si'},
+    });
+    try {
+      p.setDefaultTimeout(35_000);
+      await p.emulateMedia({reducedMotion:'no-preference'});
+      await abrir();
+      const cordillera=p.locator('#dh-cordillera');
+      await cordillera.evaluate(el=>{
+        for(const tipo of ['animationstart','animationcancel','animationend']) {
+          el.addEventListener(tipo,e=>{
+            if(e.animationName==='dh-sube')e.target.dataset[tipo]='';
+          });
+        }
+      });
+      await p.click('#pestanas [data-pestana="historia"]');
+      await cordillera.locator('.dh-pico i').first().waitFor();
+      await p.waitForSelector('#principal[data-pestana="historia"]:not([data-entra])');
+      const n=await cordillera.locator('.dh-pico i').count();
+      assert.ok(n>=2);
+      assert.ok(await cordillera.evaluate(el=>el.getBoundingClientRect().top>innerHeight));
+      assert.equal(await cordillera.locator('[data-animationstart],[data-animationcancel]').count(),0);
+      await cordillera.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await p.waitForFunction(total=>document.querySelectorAll(
+        '#dh-cordillera [data-animationend],#dh-cordillera [data-animationcancel]'
+      ).length===total,n);
+      assert.equal(await cordillera.locator('[data-animationend]').count(),n);
+      assert.equal(await cordillera.locator('[data-animationcancel]').count(),0);
+      await p.waitForSelector('#dh-cordillera:not([data-aparece])');
+      console.log('402 · Terminaron los',n,'picos al entrar en pantalla');
+    } finally {await cerrar();}
+  } finally {srv.parar();}
+}
+
 const nav = await chromium.launch(), libro = await servidor('portafolio');
 try {
   for (const [lector, tema, letra, medidas] of [
@@ -306,6 +345,7 @@ try {
       else await comprobarAnotar(p);
     } finally {await cerrar();}
   }
+  await comprobarEntrada(nav);
 } finally {
   await nav.close();
   libro.parar();
