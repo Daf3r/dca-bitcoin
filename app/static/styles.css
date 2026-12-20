@@ -12611,9 +12611,9 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 .d-comp { width:min(calc(100vw - 24px),26rem); }
 .d-comp .cp-papel {
   --cp-tinta:#173f41; --cp-tinta2:#56513f; --cp-linea:#bdb196; --cp-acento:#993e18;
-  --cp-papel:#fff7e6; padding-top:0; border-radius:14px 14px 0 0;
+  --cp-papel:#fff7e6; --cp-margen:18px; padding:0 var(--cp-margen) 12px; border-radius:14px 14px 0 0;
 }
-#cp-arte { margin:0 -18px 8px; border-radius:inherit; overflow:hidden; }
+#cp-arte { margin:0 calc(-1 * var(--cp-margen)) 8px; border-radius:inherit; overflow:hidden; }
 #cp-arte svg { width:100%; height:auto; display:block; }
 .d-comp .cp-cab { padding-bottom:8px; gap:3px; }
 .d-comp .cp-cab h2 { font-size:1.55rem; letter-spacing:-.02em; text-wrap:balance; }
@@ -12630,8 +12630,7 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 .cp-sello-ico { padding:3px; border-radius:50%; background:#fff9e9; box-shadow:0 1px 3px #7a451f27; }
 .d-comp .cp-aviso:empty { display:none; }
 @media(max-width:359px) {
-  .d-comp .cp-papel { padding-inline:12px; }
-  #cp-arte { margin-inline:-12px; }
+  .d-comp .cp-papel { --cp-margen:12px; }
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos="todos"] :is(#dia-grabado,#d-cert[open],#d-comp[open]) .ed-parpado {
@@ -15262,16 +15261,14 @@ html[data-contraste=alto] :is(#l-buscar,#l-filtros,#l-chips button,#l-mas-c inpu
   position:relative; padding-block:3px;
   background:radial-gradient(ellipse 52% 100% at 50% 74%,#f5c77051,transparent);
 }
+/* Dos medios círculos. Una perforación entera fuera del papel ampliaba
+   el área desplazable del comprobante siete píxeles a la derecha. */
 #d-comp .cp-sats::before, #d-comp .cp-sats::after {
-  content:""; position:absolute; top:-15px; width:14px; height:14px;
-  background:var(--s2); box-shadow:0 0 0 1px #ae884961; border-radius:50%;
+  content:""; position:absolute; top:-15px; width:7px; height:14px;
+  background:var(--s2); box-shadow:0 0 0 1px #ae884961;
 }
-#d-comp .cp-sats::before { left:-25px; }
-#d-comp .cp-sats::after { right:-25px; }
-@media (max-width:359px) {
-  #d-comp .cp-sats::before { left:-19px; }
-  #d-comp .cp-sats::after { right:-19px; }
-}
+#d-comp .cp-sats::before { left:calc(-1 * var(--cp-margen)); border-radius:0 7px 7px 0; }
+#d-comp .cp-sats::after { right:calc(-1 * var(--cp-margen)); border-radius:7px 0 0 7px; }
 #d-comp .cp-alt { background:linear-gradient(135deg,#fff9e685,#eee8c23d),#28696821; border:1px solid #a879413d; }
 #d-comp .cp-despues { box-shadow:0 0 0 2px var(--cp-papel),0 0 0 3px #aa7313; }
 #d-comp .cp-sello-ico { transform:rotate(-7deg); box-shadow:0 2px 4px #74321538,inset 0 0 0 1px #aa692840; }
