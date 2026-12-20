@@ -659,9 +659,12 @@ export function pasoDelAgua({ pts, k }, y0, lago) {
 /** Tule en las orillas (fuera del agua que crece y baja con la época). */
 export function tule({ cx, cy, rx, ry, k = 1 }) {
   let luz = '', som = '', cab = '';
-  for (const [u, n] of [[-0.86, 6], [0.78, 5]]) {
+  // Las espigas de la derecha siguen el borde de tierra. Debajo
+  // de la isla de diciembre parecían postes clavados en la nieve.
+  for (const [u, n] of [[-0.86, 6], [0.94, 5]]) {
     for (let i = 0; i < n; i++) {
-      const x = cx + rx * u + (i - n / 2) * 1.5 * k, y = cy + ry * (0.1 + (i % 2) * 0.25), h = (7 + ((i * 7) % 5)) * k, inc = (i - n / 2) * 0.35 * k;
+      const paso = u > 0 ? Math.min(k, rx / 96) : k;
+      const x = cx + rx * u + (i - n / 2) * 1.5 * paso, y = cy + ry * (0.1 + (i % 2) * 0.25), h = (7 + ((i * 7) % 5)) * paso, inc = (i - n / 2) * 0.35 * paso;
       const d = `M${f1(x)} ${f1(y)}Q${f1(x + inc * 0.4)} ${f1(y - h * 0.6)} ${f1(x + inc)} ${f1(y - h)}`;
       if (i % 2) luz += d; else som += d;
       if (i % 3 === 1) cab += `M${f1(x + inc * 0.9)} ${f1(y - h * 0.9)}l${f1(inc * 0.1)} ${f1(-2.2 * k)}`;
@@ -686,8 +689,8 @@ export function tule({ cx, cy, rx, ry, k = 1 }) {
 export function vidaLago({ cx, cy, rx, ry, k = 1 }) {
   // En la laguna angosta, dejar libre la silueta del sombrero del
   // pescador. La garza queda más atrás, en el remanso junto al río.
-  const chica = rx <= 120;
-  const gx = cx - rx * (chica ? 0.24 : 0.62), gy = cy - ry * (chica ? 0.49 : 0.05), s = k;
+  // Su reflejo de la tarde deja sitio al salto del pez.
+  const gx = cx - rx * .185, gy = cy - ry * .53, s = k;
   const cuerpo = `M${f1(gx - 3.6 * s)} ${f1(gy - 6.4 * s)}Q${f1(gx - 0.4 * s)} ${f1(gy - 8.6 * s)} ${f1(gx + 2.6 * s)} ${f1(gy - 6.6 * s)}Q${f1(gx + 1.4 * s)} ${f1(gy - 4.2 * s)} ${f1(gx - 1.2 * s)} ${f1(gy - 4.4 * s)}Z`;
   const sombraG = `M${f1(gx - 3.6 * s)} ${f1(gy - 6.4 * s)}Q${f1(gx - 0.6 * s)} ${f1(gy - 5.2 * s)} ${f1(gx + 2.6 * s)} ${f1(gy - 6.6 * s)}Q${f1(gx + 1.4 * s)} ${f1(gy - 4.2 * s)} ${f1(gx - 1.2 * s)} ${f1(gy - 4.4 * s)}Z`;
   const cuello = `M${f1(gx + 2 * s)} ${f1(gy - 7 * s)}Q${f1(gx + 3.6 * s)} ${f1(gy - 9.4 * s)} ${f1(gx + 2.4 * s)} ${f1(gy - 11.6 * s)}Q${f1(gx + 2.2 * s)} ${f1(gy - 12.8 * s)} ${f1(gx + 3.4 * s)} ${f1(gy - 12.8 * s)}`;
@@ -740,7 +743,7 @@ export function orillaLago({ cx, cy, rx, ry, k }, { muelle = false, osos = () =>
     borda += poli([m(-l / 2, -h * 0.6), m(l / 2, -h * 0.85), m(l / 2 - 0.7 * K, -h * 0.2), m(-l / 2 + 0.7 * K, -h * 0.05)]);
   };
   // El sitio del osezno de la caña: la punta del muelle o, sin él, la orilla de delante.
-  let pie = [cx - rx * 0.3, cy + ry * 1.16], mira = 1; // (en la orilla, con los pies en tierra)
+  let pie = [cx - rx * .585, cy + ry * 1.16], mira = 1; // (en la orilla, con los pies en tierra)
   if (muelle) {
     const x0 = cx - rx * 0.93, x1 = cx - rx * 0.44, y0 = cy + ry * 0.5, g = 1.5 * K; // del suelo de la orilla a la punta; `g`: el fondo del tablado
     tabla = poli([[x0, y0 - g], [x1 - 0.8 * K, y0 - g], [x1 + 0.6 * K, y0], [x0 + 1.4 * K, y0]]);
@@ -766,7 +769,10 @@ export function orillaLago({ cx, cy, rx, ry, k }, { muelle = false, osos = () =>
   const malla = [0.25, 0.5, 0.75].map((t) => `M${f1(ax + aw * t)} ${f1(ay - ah + (1.6 - Math.abs(t - 0.5) * 1.6) * K)}L${f1(ax + aw * t)} ${f1(ay - 1.1 * K)}`).join('') + `M${f1(ax + 0.6 * K)} ${f1(ay - ah * 0.52)}Q${f1(ax + aw * 0.5)} ${f1(ay - ah * 0.34)} ${f1(ax + aw - 0.6 * K)} ${f1(ay - ah * 0.48)}`;
   cayuco(cx + rx * 0.56, cy + ry * 1.14, 1, -1.1, 14 * K);
   // El osezno de la caña: la vara desde su mano, el hilo que cae al agua y la boya.
-  const ko = K * 1.75, [ox, oy] = pie, mx = ox + mira * 1.5 * ko, my = oy - 2.5 * ko, tx = mx + mira * 9.5 * K, ty = my - 5.5 * K, by = muelle ? Math.max(oy + 3 * K, cy + ry * 0.7) : cy + ry * 0.74; // la boya, en el agua (desde la orilla, por delante de él)
+  const ko = K * 1.75, [ox, oy] = pie, mx = ox + mira * 1.5 * ko, my = oy - 2.5 * ko, ty = my - 5.5 * K;
+  // Entre la punta del embarcadero y la primera estela de los patitos.
+  const tx = Math.min(mx + mira * 9.5 * K, cx - rx * (muelle ? .4 : .468));
+  const by = muelle ? Math.max(oy + 3 * K, cy + ry * 0.7) : cy + ry * 0.74; // la boya, en el agua (desde la orilla, por delante de él)
   const cana = `<g class="lo-cana">${osos([{ t: 'osezno', x: ox, y: oy, k: ko, f: mira, s: 0.62, r: 1 }])}<path class="lo-vara" d="M${f1(mx)} ${f1(my)}L${f1(tx)} ${f1(ty)}" stroke-width="${f1(0.5 * K)}"/><path class="lo-hilo" d="M${f1(tx)} ${f1(ty)}L${f1(tx + mira * 0.8 * K)} ${f1(by)}" stroke-width="${f1(0.22 * K)}"/><circle class="lo-boya" cx="${f1(tx + mira * 0.8 * K)}" cy="${f1(by)}" r="${f1(0.62 * K)}"/></g>`;
   // Los bañistas: tres oseznos con el agua al pecho (la cabeza con sus orejas, los ojos y el hocico), uno en su llanta, y sus ondas.
   const B = [[0.3, 0.3, 1], [0.44, 0.52, 0.86], [0.2, 0.62, 0.9]].map(([u, v, s]) => [cx + rx * u, cy + ry * v, K * 1.15 * s]);

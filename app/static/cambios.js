@@ -10,6 +10,17 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-ensenada',
+    items: [
+      'En Navidad, un osezno saluda desde el lago.',
+      'La cima y la próxima parada indican los sats.',
+      'El tren conserva el recorrido al girar la pantalla.',
+      'Visitas vuelve con las cifras ocultas.',
+      'El álbum de TV te deja elegir el ritmo.',
+      'Al anotar, verás qué campos recuperaste.',
+    ],
+  },
+  {
     id: '2026-12-viaducto',
     items: [
       'El tren sigue su camino al girar la pantalla.',

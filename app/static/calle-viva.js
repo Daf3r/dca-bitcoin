@@ -245,7 +245,14 @@ export function lucesDelPortal({calle,fijos}){
     return {ventana,puerta,brillo:ocupada(ventana)?.19:.83,entrada:ocupada(puerta)?.15:.62};
   });
 }
-function ambiente(ctx,{calle,programa:p,luces},t) {
+// El lazo enciende la manopla de la otra orilla y la bola de nieve
+// devuelve el saludo. Pausas desiguales, ninguna animación entre gestos.
+// Todo avanza con los paseantes y se congela al salir del encuadre.
+export function ecoDeNavidad(t) {
+  const f=t%91;
+  return f>=6&&f<9?'saludo':f>=42&&f<45?'juego':'';
+}
+function ambiente(ctx,{calle,programa:p,luces},t,invierno) {
   const {centro:x,yg:y,u:k,pino}=calle;
   for(const [i,casa] of luces.entries()){
     const fase=(t+9.7*i)%27;
@@ -261,6 +268,11 @@ function ambiente(ctx,{calle,programa:p,luces},t) {
     }
   }
   if(p.navidad) {
+    if(invierno){
+      const f=t%91-(invierno==='saludo'?6:42);
+      const j=invierno==='saludo'?f:3-f;
+      if(j<1.4)destello(ctx,x,y-.6*k-25*pino,6.2*pino,.94*Math.sin(j*Math.PI/1.4));
+    }
     // Misma copa que pinoPlaza, de la base al lazo. El brillo avanza
     // despacio por la guirnalda y deja ver las bolas que ya están pintadas.
     for(let i=0;i<4;i++) {
@@ -351,6 +363,28 @@ export function encuentro({calle,programa:p,pan},vecinos){
   }
   return {pieza,x,y,k:k*u,lado,op,pulso,rx:k*1.96,ry:k*1.3};
 }
+// Durante el descanso del kiosco escuchar el primer silbato. La lectura
+// del tren es puntual y solo cambia la mirada, nunca la ruta ni la entrega.
+export function pausaEnPlaza({programa:p,pan},vecinos,t,pasaTren) {
+  if(pan||p.mojado||p.noche||p.turno==='ss-silencio'||p.motivo==='posada'||p.motivo==='doce')return;
+  const a=vecinos.find(v=>v.rol===0),b=vecinos.find(v=>v.rol===1);
+  if(!a||a.marcha||a.gesto!=='espera')return;
+  const desfase=(Number(p.fecha.slice(-2))%3)*.26;
+  const inicio=17.34+desfase, fin=21.7-desfase;
+  if(t<inicio||t>=fin)return;
+  const mirando=pasaTren();
+  const peso=Math.min(1,(t-inicio)*3,(fin-t)*3);
+  a.trato=mirando?'silbato':'descanso';
+  a.lado=mirando?-1:1;
+  a.inclina=(mirando?-.09:.046)*peso;
+  a.fase=(t-inicio)*Math.PI*1.45;
+  if(!b||b.marcha||b.tipo==='gato'||b.gesto!=='espera'||t<19.24+desfase)return;
+  b.lado=-1;
+  // La segunda patita saluda cuando baja la primera.
+  b.trato=mirando?'saluda':'conversa';
+  b.fase=(t-19.23)*Math.PI*2;
+  b.inclina=.12*peso*Math.sin(b.fase*.5)**2;
+}
 // En el regreso los dos se detienen en el mismo claro. Las poses
 // viven solo durante ese encuentro, nunca alteran la ruta de vuelta.
 export function respuesta({programa:p,pan},vecinos,t) {
@@ -417,7 +451,7 @@ export function montarCalle(host,calle,previa) {
   function marco(agua){
     const y=agua?Math.max(0,Math.floor(Math.min(tejado,agua.cy-22*u))):tejado;
     const w=agua?Math.min(W-x,Math.max(frente,Math.ceil(agua.cx+agua.rx-x))):frente;
-    const h=Math.min(H-y,Math.ceil(Math.max(yg+Math.max(16.5*u,calle.fondo??0),agua?agua.cy+agua.ry+8*u:0)-y));
+    const h=Math.min(H-y,Math.ceil(Math.max(yg+Math.max(16.5*u,calle.fondo??0),agua?agua.cy+agua.ry+16*u:0)-y));
     const escala=Math.min(devicePixelRatio||1,3,Math.sqrt(369000/(w*h)));
     return {y,w,h,escala};
   }
@@ -454,6 +488,14 @@ export function montarCalle(host,calle,previa) {
   let programado,cuadro,tiempo=0,anterior=0,plan,juegos,comprobar=0;
   const boton=host.parentElement?.querySelector('#m-pueblo');
   const bronce=host.querySelector('.v-capa-campana');
+  const agua=escena?.querySelector('#m-laguna');
+  let gesto='';
+  function orilla(siguiente){
+    if(gesto===siguiente||!agua)return;
+    gesto=siguiente;
+    if(gesto)agua.dataset.invierno=gesto;
+    else delete agua.dataset.invierno;
+  }
   const centro=bronce?.viewBox.baseVal;
   const avisos={campana:centro?[centro.x+centro.width/2,centro.y+centro.width*.18]:null,paso:false};
   let salio=false,leer=0;
@@ -546,7 +588,8 @@ export function montarCalle(host,calle,previa) {
     const {y,w,h}=franja;
     ctx.clearRect(x-1,y-1,w+2,h+2);
     material.fachada(ctx,reloj.ahora);
-    ambiente(ctx,obra,reloj.ahora);
+    orilla(obra.programa.navidad&&!bajo&&franja!==muelle&&!viento?ecoDeNavidad(reloj.ahora):'');
+    ambiente(ctx,obra,reloj.ahora,gesto);
     if(l.dataset.escena!==q.escena){
       l.dataset.escena=q.escena;
       const detalle=viento?{remate:Math.abs(viento.nivel)>1}:plan;
@@ -570,10 +613,20 @@ export function montarCalle(host,calle,previa) {
     // cuando se pueda distinguir el siguiente apoyo de las patas.
     programado=setTimeout(()=>{if(activo)cuadro=requestAnimationFrame(dibujar);},bajo?72:44);
   }
+  let mira=false,otraLectura=0;
+  function silbato(){
+    if(!mira&&reloj.ahora>=otraLectura){
+      mira=Boolean(calle.pasaTren?.());
+      otraLectura=reloj.ahora+.48;
+    }
+    return mira;
+  }
   function barrio(tramo){
     const {y,w,h}=plaza;
     relato.fondo(ctx,tiempo,tramo,destello);
     const vecinos=instante(obra,tiempo,tramo);
+    if(tramo>17&&tramo<22)pausaEnPlaza(obra,vecinos,tramo,silbato);
+    else mira=false;
     if(tramo>54)respuesta(obra,vecinos,tramo);
     const recado=tramo>7&&tramo<11?encuentro(obra,vecinos):null;
     const delante=pasoDelante(calle);
@@ -608,6 +661,7 @@ export function montarCalle(host,calle,previa) {
     cancelAnimationFrame(cuadro);
     anterior=0;
     bronce?.removeAttribute('data-repique');
+    orilla('');
     activo=false;
   }
   function liberar(){

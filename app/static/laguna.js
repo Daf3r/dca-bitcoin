@@ -1,3 +1,5 @@
+import {tiendas} from './arte-pueblo.js';
+
 // 76 · La superficie usa las coordenadas de la ribera en la escena.
 // Va dentro de lago-nivel para que los reflejos bajen con el agua en verano.
 export function luzSobreAgua(p, izquierda) {
@@ -53,12 +55,12 @@ function patos(x, y, k) {
   </g>`;
 }
 
-function peces(x, y, k) {
+function peces(x, y, k, pez) {
   return `<g transform="translate(${x} ${y}) scale(${k})">
     <path class="lago-banco" d="M-9-3Q-5-7 2-3L5-5V-1L2-3Q-5 1-9-3ZM5 1Q9-2 13 1L16-1V3L13 1Q9 4 5 1Z"/>
     <ellipse class="lago-anillo" rx="9" ry="2.1"/>
     <path class="lago-ave" fill="#0d3349" d="M-15-5Q-5-7 0-2Q5-7 15-5L3 0L1 2L-5 1L-2-1Z"/>
-    <g class="lago-salto">
+    <g class="lago-salto" transform="scale(${pez/k})">
       <g class="lago-pez">
         <path fill="#e66c39" stroke="#703737" stroke-width=".9" d="M-4-1L-9-5L-8 0L-9 4L-4 1Q1 6 8 0Q7-3 3-4L-1-6L-1-4Z"/>
         <path fill="#ffe995" d="M-4 0Q1 2 8 0Q2 5-4 0Z"/>
@@ -84,9 +86,26 @@ export function saltarPez() {
   }, 1800);
 }
 
+// 378 · Una repisa de nieve en la orilla lejana. El agua y la orilla
+// comparten el mismo SVG. El mitón y la bola se animan por separado.
+function islaDeInvierno(cx,cy,rx,ry,k,papel){
+  const x=.69*rx, y=-.7*ry;
+  // El gorro y el arco de la bola caben bajo la última guirnalda.
+  const pie=cy+y;
+  const debajo=papel && cx+x+18*k>papel[0] && cx+x-16*k<papel[2] && pie>papel[1];
+  const z=Math.min(k,(46*k+y-1)/28,debajo?(pie-papel[3]-3)/28:k);
+  if(z<.44)return '';
+  return `<g class="lago-invierno" transform="translate(${x} ${y}) scale(${z})">
+    <use href="${tiendas}#isla-nevada"/>
+    <use class="lago-oso" href="${tiendas}#invierno-oso"/>
+    <use class="lago-miton" href="${tiendas}#invierno-miton"/>
+    <use class="lago-copo" href="${tiendas}#invierno-copo"/>
+  </g>`;
+}
+
 // Una lámina pequeña e independiente. Las animaciones no repintan el SVG
 // grande de la sierra, tampoco necesitan un reloj ni un bucle de dibujo.
-export function dibujarLaguna(host, { cx, cy, rx, ry }, W, limiteToque) {
+export function dibujarLaguna(host, { cx, cy, rx, ry }, W, limiteToque, papel) {
   const svg = host.parentElement?.querySelector('#m-laguna');
   if (!svg) return;
   const k = Math.min(1.65, rx / 77, ry / 13);
@@ -97,12 +116,18 @@ export function dibujarLaguna(host, { cx, cy, rx, ry }, W, limiteToque) {
     const x = ((i * 7 % 17) / 17 - .5) * rx * 1.33, y = ((i * 3 % 7) / 7 - .5) * ry;
     return `M${x.toFixed(1)} ${y.toFixed(1)}q3 2 6 0`;
   }).join('');
-  svg.innerHTML = `<path class="lago-lluvia" d="${lluvia}"/>
+  // El salto pasa entre la garza de la tarde y la manopla. Reservar
+  // diez unidades para el cuerpo inclinado y acortar el arco de lado
+  // a lado en el teléfono, sin aplanarlo ni recortar la cola.
+  const pez = Math.min(k, rx / 103);
+  const paso = Math.min(4, (rx * .13 / pez - 10.4) / 4);
+  svg.style.setProperty('--lago-paso', paso + 'px');
+  svg.innerHTML = `${islaDeInvierno(cx,cy,rx,ry,k,papel)}<path class="lago-lluvia" d="${lluvia}"/>
     <g transform="translate(${rx * .64} ${ry * .34}) scale(${k})">
       <path fill="#64873e" d="M-5 0Q-8-3-1-3T4 0L1 0L4 1Q-4 3-5 0ZM-13 2Q-13 0-9 0T-5 2Q-9 5-13 2Z"/>
       <path fill="#ffd8be" d="M-5-3L-2-2L-1-6L1-3L4-4Q1 2-5-3Z"/>
     </g>
-    ${peces(rx * .34, ry * .22, k)}
+    ${peces(rx * .38, ry * .22, k, pez)}
     ${W < 1920 ? embarcadero(-.93 * rx, ry * .2, k) : ''}
     ${patos(-rx * .18, ry * .5, W >= 1920 ? Math.min(k, rx / 98) : k)}`;
   const b = host.parentElement.querySelector('#m-agua');
