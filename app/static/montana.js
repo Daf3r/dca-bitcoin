@@ -1818,7 +1818,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
         cartel = colocarTablon(compacto.x);
         if (cartel) sitio = compacto;
       }
-      dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1);
+      dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1, estado.papel);
       visitaFauna(host, sitio);
       // El tablón queda en el llano, fuera de las zonas de toque de la plaza,
       // el lago y la fauna. No se monta dentro de la película ni en la tele.

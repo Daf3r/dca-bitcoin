@@ -115,9 +115,13 @@ export function orilla(base,t){
   const {k,u,x,H}=base;
   const centro=cx+(ancho?.26*rx:0);
   const lado=Math.min(rx*(ancho?.285:.45),10.5*k);
+  // Entre la línea de nado y las orejas del guía cabe la estela
+  // de los patitos, aun si la familia pesca justo al pasar la fila.
+  const agua=cy+ry*.5+3*Math.min(1.65,rx/77,ry/13);
+  const suelo=Math.max(cy+ry+2.5*k,agua+11.3*k);
   return elenco('pesca',base,t).map((v,i)=>({...v,unidad:v.k*u,
     x:centro+lado*(i?1:-1)+(v.x-x)*.19,
-    y:Math.min(H-2*k,cy+ry+2.5*k+1.43*k*tramo(t,0,3)),
+    y:Math.min(H-2*k,suelo+1.43*k*tramo(t,0,3)),
   }));
 }
 export function lance(base,guia,t){

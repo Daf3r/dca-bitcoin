@@ -253,5 +253,65 @@
       <g id="corral-oro" transform="translate(38.5 27.6) scale(.94)"><use href="#corral-pollito" color="#ffca46"/></g>
       <g id="corral-miel" transform="translate(55.8 21.9) scale(.84)"><use href="#corral-pollito" color="#ffe585"/></g>
     </symbol>
+    <!-- La ensenada de diciembre. Pie del oso en 0,0. El mitón gira
+         en el hombro y el copo vuelve a su sitio junto al muñeco. -->
+    <g id="isla-nevada">
+      <ellipse cx="2" cy="1.45" rx="15.8" ry="2.44" fill="#0b475b" opacity=".56"/>
+      <path fill="#759dc0" d="M-14-.4Q-14 3-8 2.7Q0 5 14 3L18 1 16-2 0-4Z"/>
+      <path fill="#c6ecf1" d="M-14-.9Q-15 1-9 1L-7 2Q-3 2 0 1Q6 3 11 1.6Q20 1 17-1L14-3-7-3Z"/>
+      <path fill="#f9ffff" d="M-14-1Q-12-4-9-3T-4-4Q-1-6 4-3L10-5Q14-5 17-1Q15 1 12 0L5 .6 2-.4Q-5 1-7 0Z"/>
+      <path fill="none" stroke="#d3ffff" stroke-width=".7" stroke-linecap="round" d="M-12 4h6m4 1h8m5-1h4"/>
+      <ellipse cx="10.7" cy="-1.8" rx="4.7" ry="1" fill="#80b8d1"/>
+      <!-- Miniatura de nieve con bufanda a juego. -->
+      <g stroke="#5486a4" stroke-width=".5">
+        <ellipse cx="10.9" cy="-4.3" rx="3.9" ry="3.5" fill="#dfedf7"/>
+        <path d="M7.8-8.3Q6-10 7.8-10.9L9-10.5Q10-11.4 12-10.5Q14-11.8 14-10.1L13.4-9Q15-5 10.5-5.3Q6-5.3 7.8-8.3Z" fill="#ffffff"/>
+      </g>
+      <path d="M7.3-6.8Q11-5.2 14-6.6L14-5.2 12.8-5 13.8-3.4 12-3 11.3-4.9Q8.8-4.8 7.3-5.8Z" fill="#e34735"/>
+      <path fill="#482c33" d="M8-9h1v1.1H8ZM11-9h1v1.1h-1ZM10-4h1v1h-1Z"/>
+      <path fill="#ff922f" d="m9.8-7.9-3.4 1 4 .5Z"/>
+    </g>
+    <g id="invierno-oso">
+      <!-- Botitas, abrigo de abeto con puños y un broche dorado. -->
+      <path fill="#6a3a28" d="M-5-4H5Q7 0 2 0L0-.7Q-7 1-5-4Z"/>
+      <path fill="#d07436" d="M-4.7-2.6h3.2v.94h-3.2Zm6 0h3.2v.94H1.3Z"/>
+      <path fill="#0a4546" d="M-4-10Q-6-7-5-3Q0-1.6 5-3Q7-6 4-10Z"/>
+      <path fill="#0c8780" d="M-3.7-9Q-4.5-6-4-3.6Q0-2.9 3.9-3.5L3.7-9Z"/>
+      <path fill="none" stroke="#fff5dd" stroke-width="1" d="M-4-3.9Q0-2.8 4-3.9"/>
+      <circle cy="-5.8" r=".7" fill="#ffdf86"/>
+      <path fill="#b32935" d="M-5.4-10.2 5-10 5-7.5Q4-6.9 1.4-7.2L3.2-5.2 1.7-4 .1-7Q-5-6.8-5.4-8Z"/>
+      <path fill="#ff643f" d="M-4.7-9.2 4.8-9.3 4.4-8Q-.5-7-4.7-8.4Z"/>
+      <path fill="#ffcb63" d="M-3-9.2h1.3v1.47H-3Zm5.7 0H4v1.38H2.7Z"/>
+      <circle cx="4.4" cy="-6.2" r="2.2" fill="#b53232"/>
+      <circle cx="4.3" cy="-6.7" r="1.58" fill="#fc613b"/>
+      <g stroke="#85543d" stroke-width=".58" fill="#fff6df">
+        <circle cx="-5.54" cy="-17.65" r="2.8"/><circle cx="5.4" cy="-17.6" r="2.8"/>
+        <path d="M-7-14C-7-23 6.7-23 6.7-14C6.7-6-7-6-7-14Z"/>
+      </g>
+      <path fill="#edab83" d="M-7.1-17Q-7.6-19.6-4.9-19L-6.4-16.8ZM4.6-19Q7.6-19.5 6.8-17L6-16.9Z"/>
+      <path fill="#fffdf0" d="M-6.1-14.5Q-4.4-19 0-18.4Q5-18 5.9-14.1Q4-8 0-9.1Q-6-9-6.1-14.5Z"/>
+      <path fill="#e2edf1" d="M-3.2-11.9Q-3.2-14.3-.4-14.2Q2.2-14.4 2.45-12Q1.1-8.3-3.2-11.9Z"/>
+      <g fill="#352733">
+        <circle cx="-3.1" cy="-14.1" r=".92"/><circle cx="2.44" cy="-14.1" r=".92"/>
+        <path d="M-1.69-12.9Q-.34-13.7 1-12.9Q1-12-.38-11.57Q-1.75-12-1.69-12.9Z"/>
+        <path stroke="#352733" stroke-width=".52" stroke-linecap="round" fill="none" d="M-2-11.47Q-1.3-10.35-.34-11.8Q.55-10.35 1.23-11.47"/>
+      </g>
+      <path stroke="#f98b66" stroke-width="1.02" stroke-linecap="round" d="M-4.75-12.6h1M3.3-12.6h1.1"/>
+      <path fill="#9d2932" d="M-5.5-18Q-4-24.5 1.2-24L8-20.3 3.7-19.8 5-18Z"/>
+      <path fill="#ef4134" d="M-4.7-18.8Q-1.8-26.5 4.7-21Q2.4-21 4.2-18.8Z"/>
+      <path fill="#ffd875" d="M-.8-23h1.1v1.2H-.8Zm-2.1 2h1v1h-1Zm4.2 0h1v1h-1Z"/>
+      <path fill="#fff8db" stroke="#bb8156" stroke-width=".4" d="M-5.9-16.55Q-7.4-18.9-5-19Q0-20.2 5-18.9Q6.4-18.1 5-16.55Q0-17.9-5.9-16.55Z"/>
+      <circle fill="#fff9e1" stroke="#b57650" stroke-width=".5" cx="7.3" cy="-20.6" r="1.96"/>
+    </g>
+    <g id="invierno-miton">
+      <path fill="#087872" stroke="#114250" stroke-width=".45" d="M-3.5-8Q-4.5-10-6-8.6L-8-6-5.7-4.3Q-3.3-5.5-3.5-8Z"/>
+      <path fill="#fff4db" d="M-6.63-8-5-5.17-6.34-4.27-8-7.2Z"/>
+      <path fill="#f34734" stroke="#8a2430" stroke-width=".5" d="M-6.2-5Q-8.3-1.4-10-4Q-11.3-5.5-9.5-6.7L-9-7.8Q-8-8.48-7.9-6.9Z"/>
+      <path fill="#ffe090" d="M-9.3-5.1-8.25-6-7.5-5-8.6-4.4Z"/>
+    </g>
+    <g id="invierno-copo">
+      <circle cx="-10.2" cy="-3.02" r="2.25" fill="#b0d7eb" stroke="#3d6e8e" stroke-width=".42"/>
+      <ellipse cx="-10.64" cy="-3.6" rx="1.6" ry="1.4" fill="#fff"/>
+    </g>
   </defs>
 </svg>

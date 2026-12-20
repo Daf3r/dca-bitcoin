@@ -70,23 +70,24 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
   const sombra=familia?.[1]??'#b96c55',perfil='#532e3b',marfil=familia?.[0]??'#fffbeb',harina=alba||tipo==='pan',oficio=harina||tipo==='plato';
   const saluda=accion==='saluda'||accion==='gracias'||accion==='canta'||accion==='prueba',regalo=tipo==='regalo'||tipo==='juguete';
   const forma=(d,c)=>curva(ctx,d,c);
+  const sentado=accion==='descanso',silbato=accion==='silbato';
   // Patas cortas, un pie apoyado y el otro en el aire. Cada zapato
   // cambia de inclinación al despegar y al volver al suelo.
   for(const i of [-1,1]){
     const avance=i*paso;
     const remate=accion==='patea'&&i>0;
-    const x=remate?1.53:i*.82+avance*.72;
+    const x=sentado?i*1.44+.32:remate?1.53:i*.82+avance*.72;
     const levanta=remate?.75:accion==='anda'?Math.max(0,i*Math.cos(fase)):0;
     l([i*.69,-2.22,x,-.65-levanta*.5],perfil,1.02);
     ctx.save();
     ctx.translate(x,-.41-levanta*.69);
-    ctx.rotate(remate?-.32:.26*avance);
+    ctx.rotate(sentado?i*.29:remate?-.32:.26*avance);
     o(.14,0,.85,tinta,.45);
     o(.21,-.16,.77,'#864335',.34);
     l([-.35,-.32,.31,-.27],oro,.17);
     ctx.restore();
   }
-  ctx.translate(0,-brinco*.24);
+  ctx.translate(0,sentado?1.01+.05*Math.cos(fase):-brinco*.24);
   if(tipo==='guia'||tipo==='libro'||tipo==='correo'||tipo==='cesta'){
     r(-2.48,-4.37,1.87,2.82,'#833e2c');
     forma('M-2.57-4.35h2.11v.82q-1.1 1.32-2.11 0Z',oro);
@@ -120,7 +121,7 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
   // las puntas de las orejas siguen la inclinación de la mirada.
   ctx.save();
   ctx.translate(.11+.1*paso,-6.46);
-  ctx.rotate(sueno?.19:accion==='abrazo'?.17:saluda?-.12:.065*paso);
+  ctx.rotate(silbato?-.32:sueno?.19:accion==='abrazo'?.17:saluda?-.12:.065*paso);
   for(const i of [-1,1]) {
     o(1.94*i,-1.57,.89,sombra);o(1.94*i,-1.68,.81,crema);o(1.94*i,-1.65,.48,'#d6815e');
   }
@@ -131,7 +132,10 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
   o(2.01,.57,.32,'#fa9272',.21);
   o(.8,.85,1.08,'#ffdfb2',.82);
   for(const i of [-.54,1.64]){
-    if(sorpresa){
+    if(silbato){
+      o(i+.09,-.4,.39,tinta,.46);
+      o(i,-.54,.13,marfil);
+    }else if(sorpresa){
       o(i,-.32,.63,tinta,.71);
       o(i-.14,-.53,.27,marfil);
       l([i-.32,-1.39,i+.05,-1.62,i+.46,-1.51],perfil,.19);
@@ -149,7 +153,7 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
   if(sorpresa){
     o(.79,1.12,.49,perfil,.46);
     o(.8,1.28,.31,'#ff7066',.16);
-  }else if(tipo==='musica'&&saluda)o(.82,1.2,.34,perfil,.28);
+  }else if(accion==='conversa'||tipo==='musica'&&saluda)o(.82,1.2,.34,perfil,accion==='conversa'?.26+.17*Math.sin(fase):.28);
   if(docente){
     // Lentes de carey y flor de la maestra de la escuela.
     ctx.strokeStyle=perfil;ctx.lineWidth=.22;
@@ -220,6 +224,25 @@ function pintarFigura(ctx,{tipo,rol,sueno,sorpresa,sinGorra},q,fase,accion) {
       l([1.51*i,-3.72,3.13*i,-3.86,3.56*i,alto],tela,1.04);
       o(3.56*i,alto,.79,piel);o(3.56*i,alto-.14,.71,marfil);
       o(3.56*i,alto-.05,.35,'#e88663');
+    }
+    return;
+  }
+  if(silbato){
+    // El brazo señala el viaducto, con las dos orejas despejadas.
+    l([-1.47,-3.52,-2.3,-2.6, -1.03,-2.12],tela,1.1);
+    o(-1,-2.12,.64,marfil);
+    const alto=-5.43+.55*Math.sin(fase);
+    l([1.46,-3.46,2.61,-3.66,3.52,alto],tela,1.13);
+    o(3.52,alto,.78,piel);
+    o(3.53,alto-.12,.71,marfil);
+    return;
+  }
+  if(sentado||accion==='conversa'){
+    for(const lado of [-1,1]){
+      const dx=sentado?1.22:1.83,dy=sentado?-2.1:-3.62+lado*.56*Math.sin(fase);
+      l([lado*1.51,-3.49,lado*2,-2.8,lado*dx,dy],tela,1.05);
+      o(lado*dx,dy,.69,piel);
+      o(lado*dx,dy-.09,.61,marfil);
     }
     return;
   }

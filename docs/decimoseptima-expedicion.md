@@ -83,3 +83,13 @@ Con el libro de muestra, al coincidir la próxima parada con una marca de 4M, ap
 «Tú» tiene margen propio y una placa de contraste fijo. El cartel reserva espacio para el oso, el puente y las banderolas del calendario. Si falta sitio se conserva la cifra completa sin unidad o se usa el nombre del lugar. El nombre accesible y la ayuda dan siempre la cantidad exacta. La cima en sats lleva su unidad y los rótulos en BTC conservan la suya. Las pequeñas vetas de la roca comparten un único trazo en SVG y WebGL.
 
 `node tests/diecisiete_cumbre.mjs` mide separación, contraste del texto con su halo o placa, ancho del cartel, superficie de toque y coincidencia de las etiquetas en nueve encuadres. También abre el modo TV. `node tests/refugios_de_altura.mjs` revisa las demás cotas, las banderas y el acceso al interior de cada refugio.
+
+## 378 · Un saludo desde la otra orilla
+
+Al parar ante el kiosco, un vecino se sienta y otro responde. Si el tren está cruzando, miran hacia el puente y saludan por turnos. Conservan el recorrido de las entregas. El horario de descanso, la lluvia, la procesión y los encargos de pan tienen preferencia.
+
+Del 1 de diciembre al 6 de enero, un osezno polar prepara su muñeco junto al agua. Se ve directamente en la montaña. Cuando destella el lazo del árbol, levanta la manopla. Más tarde lanza una bola y el árbol responde. Son dos gestos de menos de tres segundos cada 91 segundos visibles. El reloj de la calle se detiene al ocultar la escena. El oso descansa mientras pesca la familia o pasa una ráfaga. Con movimiento reducido o equipo ligero queda la ilustración fija.
+
+El borde del lago reserva sitio al muñeco, la garza de la tarde, el pez que salta y los juncos. El pequeño pescador tiene la caña al lado de los patitos. La pareja que baja al muelle deja sitio al ave de primer plano y a la zona de toque del cuaderno de fauna.
+
+`node tests/diecisiete_ensenada.mjs` comprueba el saludo en el navegador, las fechas de entrada y salida, la pausa, el cruce de la manopla y el pez en seis encuadres y los turnos de la plaza con y sin tren. Para revisar las actividades y la resolución del lienzo al girar la pantalla se usan también `tests/catorce_recreo.mjs`, `tests/catorce_continuidad.mjs` y `tests/catorce_sin_tocar.mjs`.
