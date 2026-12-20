@@ -88,16 +88,16 @@ export function pintarPlan(periodo){
   mes=periodo;
   const caja=$('bp-plan');
   caja.hidden=!editable()||periodo!==actual();
-  if(caja.hidden)return;
+  if(caja.hidden || $('bm-hoja').hidden)return;
   const p=S.plan?.plan;
   boton.textContent=!editor.hidden?'Cerrar':p?'Ajustar':'Planificar';
   $('bp-avance').hidden=!p||!editor.hidden;
   $('bp-total').textContent='';
   if (!editor.hidden) {
-    if (!$('bm-hoja').hidden && !ocupado) prever();
+    if (!ocupado) prever();
     return;
   }
-  if (!$('bm-hoja').hidden) dibujarSello(enPausa(p,hoyISO()));
+  dibujarSello(enPausa(p,hoyISO()));
   if(!p){
     agenda.hidden=true;
     $('bp-saldo').textContent=$('bp-dias').textContent=$('bp-pausa').textContent='';
@@ -106,7 +106,7 @@ export function pintarPlan(periodo){
   const datos=presupuesto(p,R.items,mes);
   $('bp-total').textContent=moneda(datos.mes);
   $('bp-dias').textContent=semana(p,datos);
-  if (!$('bm-hoja').hidden) dibujarAgenda(datos);
+  dibujarAgenda(datos);
   const barra=$('bp-barra');
   barra.max=datos.mes||1;
   barra.value=Math.min(datos.anotado,datos.mes);

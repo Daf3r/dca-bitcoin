@@ -179,6 +179,27 @@ nueva hay que abrirla y confirmar otra vez. Se respeta el foco si ya saliste
 del balance. La prueba `tests/catorce_pausa.mjs` incluye los dos conflictos,
 la eliminación remota y la recuperación de un fallo de lectura.
 
+## 424 · El cambio de valor
+
+El balance y el informe del Observatorio presentan los cuatro importes en
+centavos con una escala común. Aportes, salidas, red y precio tienen su propio
+dibujo. El centro de cada barra es cero. Los valores negativos se extienden
+a la izquierda, los positivos a la derecha. La cifra con signo lleva la
+información también para quien no distingue el color. Hasta desplegar la hoja,
+el balance calcula la portada sin construir esas barras ni el presupuesto.
+
+Una cotización que falta aparece como «Sin precio» y carece de barra.
+Un histórico desactualizado puede quedarse sin más consultas, de modo que el
+cierre solo indica que está cargando si la lectura sigue en ese estado.
+Si faltan los traslados, el libro conoce los saldos y conserva los extremos
+que puede valorar. La portada indica «Cambio sin desglose». La clasificación
+entre gastos y comisiones espera a recuperar los traslados.
+
+`node tests/catorce_cierre.mjs` comprueba los centavos, el centro y la escala
+a 320, 390 y 1280 px, además del caso sin cotización. Con
+`node tests/catorce_cartera.mjs` se puede interrumpir la lectura de traslados y
+ver cómo se completan tanto la hoja como el informe al recuperar la conexión.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.

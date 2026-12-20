@@ -59,17 +59,23 @@ try {
     await parcial.abrir();
     await q.locator('#bm-abrir').press('Enter');
     await q.waitForSelector('#bm-cuentas .bm-incompleto');
+    assert.equal(await q.textContent('#bm-concepto'),'Cambio sin desglose');
+    assert.equal(await q.locator('#bm-cuentas .bm-extremos span').count(),2);
     assert.ok(await q.locator('#ubicacion .ub-ver').first().isHidden(),'no confirmar un saldo si faltan los traslados');
     await q.waitForSelector('#ub-incompleta');
     await q.locator('#bm-calendario').press('Enter');
     await q.click('#ob-menu [data-ob="informe"]');
     await q.waitForSelector('#ob-cuentas .bm-incompleto');
+    assert.equal(await q.locator('#ob-cuentas .bm-eje').count(),0);
+    assert.equal(await q.locator('#ob-cuentas .bm-extremos span').count(),2);
     retiro=0; // La respuesta completa puede estar vacía.
     await volver();
     await q.waitForSelector('#ob-cuentas dl');
     assert.equal(await q.locator('#ob-cuentas .bm-incompleto').count(),0);
     await q.click('#ob-cerrar');
     await q.waitForSelector('#bm-cuentas dl');
+    assert.equal(await q.textContent('#bm-concepto'),'Cambio de valor');
+    assert.equal(await q.locator('#bm-cuentas dd').count(),4);
     assert.equal(await q.locator('#bm-cuentas .bm-incompleto').count(),0);
     assert.ok(await q.locator('#ub-incompleta').isHidden());
     await q.locator('#ubicacion .ub-ver').first().click();

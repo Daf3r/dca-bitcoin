@@ -14,33 +14,84 @@ function nodo(tipo,texto){
   return n;
 }
 
-export function pintarCambio(panel,c,{actual=false,cargando=false,total=false,completo=S.lecturaIntegra}={}){
-  if(!completo){
-    const aviso=nodo('p','Faltan los traslados para separar los gastos y las comisiones de red.');
-    aviso.className='bm-incompleto';
-    panel.replaceChildren(aviso);
-    return;
-  }
-  const tabla=nodo('dl');
-  for(const [nombre,dato] of [['Aportes',c.aportes],['Salidas',-c.salidas],['Red',-c.red],['Precio',c.mercado]]){
-    const fila=nodo('div'),cantidad=nodo('dd',valor(dato));
-    fila.append(nodo('dt',nombre),cantidad);
+// El libro conserva los centavos. Las cuatro barras se miden con la misma
+// escala y parten del centro. No dibujar una barra vacía si se ignora el precio.
+const moneda = `<circle cx="13" cy="10" r="8" fill="#faac3b" stroke="#88462c" stroke-width="1.4"/>
+  <circle cx="13" cy="10" r="5.8" fill="#ffe295"/><path fill="#b66025" d="m13 6 3 4-3 4-3-4Z"/>`;
+const bolsa = `<path d="M2 11q9 6 21 1l-1 12Q12 29 2 23Z" fill="#237877" stroke="#183f4b" stroke-width="1.3"/>
+  <path d="M3 14q8 4 18 1M6 22l4 1" fill="none" stroke="#8cdfbf" stroke-width="2"/>`;
+const emblemas = [
+  moneda + bolsa + '<path d="M20 2h4v5h4l-6 6-6-6h4Z" stroke="#17494f" fill="#92e7bc"/>',
+  bolsa + moneda + '<path d="M20 13V8h-4l6-6 6 6h-4v5Z" stroke="#672e24" fill="#ff9565"/>',
+  `<path stroke="#70aaa0" stroke-width="2.5" d="M8 20 14 6l7 14ZM1 21h26" fill="none"/>
+    <path fill="#184e55" d="m7 6 7-4 7 4v8l-7 4-7-4Z"/>
+    <path fill="#ffcf76" d="m7 6 7-4 7 4-7 4Z"/><path fill="#db7540" d="m7 6 7 4v8l-7-4Z"/>
+    <path fill="#65c5be" stroke="#194b4b" d="m1 19 5-3 5 3v5l-5 3-5-3Zm16 0 5-3 5 3v5l-5 3-5-3Z"/>
+    <path fill="#fff0bc" d="m1 19 5-3 5 3-5 3Zm16 0 5-3 5 3-5 3Z"/>`,
+  `<circle cx="19" cy="10" r="8" fill="#ffb44e"/><path fill="#185962" stroke="#143c4a" d="m1 24 10-19 5 10 4-5 7 14Z"/>
+    <path fill="#48a79a" d="m3 23 8-18-2 18Zm8 0 9-13-2 13Z"/>
+    <path fill="#fff1c9" d="m6 14 5-9 5 10-5-4-1 3-1-2Zm11 1 3-5 3 6-3-2Z"/>
+    <path d="M2 25h24" stroke="#c9753e" stroke-width="2"/>`,
+];
+
+const signo = n => n>0 ? 'positivo' : n<0 ? 'negativo' : '';
+function desglose(c, cargando) {
+  const tabla = nodo('dl');
+  const cifras = [c.aportes,-c.salidas,-c.red,c.mercado];
+  const mayor = Math.max(1,...cifras.map(n => Math.abs(n ?? 0)));
+  for (const [i,nombre] of ['Aportes','Salidas','Red','Precio'].entries()) {
+    const dato = cifras[i];
+    const fila = nodo('div'), etiqueta = nodo('dt');
+    const cantidad = nodo('dd',dato==null && cargando ? '…' : valor(dato));
+    etiqueta.innerHTML = `<svg viewBox="0 0 28 28" focusable="false" aria-hidden="true">${emblemas[i]}</svg>`;
+    etiqueta.append(nombre);
+    fila.dataset.signo = signo(dato);
+    if (dato != null) {
+      const barra = nodo('span');
+      barra.className = 'bm-eje';
+      barra.setAttribute('aria-hidden','true');
+      const largo = 50 * Math.abs(dato) / mayor;
+      barra.innerHTML = `<svg viewBox="0 0 100 8" preserveAspectRatio="none" focusable="false">
+        <rect x="${dato<0 ? 50-largo : 50}" y="2" width="${largo}" height="4" rx="1.5" fill="currentColor"/>
+      </svg>`;
+      cantidad.append(barra);
+    }
+    fila.append(etiqueta,cantidad);
     tabla.append(fila);
   }
-  const franja=nodo('p');
-  franja.className='bm-extremos';
-  franja.append(nodo('span','Inicio · '+monto(c.principio)),nodo('span',(actual?'Ahora':'Cierre')+' · '+monto(c.final)));
-  const anterior=panel.querySelector('details');
-  if(anterior){
-    panel.querySelector('dl').replaceWith(tabla);
+  return tabla;
+}
+
+export function pintarCambio(panel,c,{actual=false,cargando=false,total=false,completo=S.lecturaIntegra}={}){
+  // Los traslados separan las salidas de las comisiones. El cambio total
+  // solo depende del valor del saldo en los dos extremos.
+  const importe = n => n == null && cargando ? '…' : monto(n);
+  const franja = nodo('p');
+  franja.className = 'bm-extremos';
+  franja.append(nodo('span','Inicio · ' + importe(c.principio)),
+    nodo('span',(actual?'Ahora':'Cierre') + ' · ' + importe(c.final)));
+  const anterior = panel.querySelector('details');
+  if (!anterior || !completo) {
+    panel.replaceChildren();
+    if (total) panel.append(nodo('strong'));
+    panel.append(franja);
+  } else {
+    panel.querySelector('dl').remove();
     panel.querySelector('.bm-extremos').replaceWith(franja);
     panel.querySelector('.bm-huecos')?.remove();
-    if(total)panel.querySelector('strong').textContent=valor(c.cambio);
-  }else{
-    panel.replaceChildren(); // También retira el aviso de una lectura incompleta.
-    if(total)panel.append(nodo('strong',valor(c.cambio)));
-    panel.append(tabla,franja);
   }
+  if (total) {
+    const cifra = panel.querySelector('strong');
+    cifra.textContent = c.cambio == null && cargando ? '…' : valor(c.cambio);
+    cifra.dataset.signo = signo(c.cambio);
+  }
+  if (!completo) {
+    const aviso = nodo('p','Faltan los traslados para separar los gastos y las comisiones de red.');
+    aviso.className = 'bm-incompleto';
+    panel.append(aviso);
+    return;
+  }
+  franja.before(desglose(c,cargando));
   const falta=c.principio==null||c.final==null;
   if(falta||c.diasSinPrecio){
     const huecos=nodo('p');
@@ -92,7 +143,7 @@ function estampa(mes){
   </svg>`;
 }
 
-const tarjeta=$('balance-mes');
+const tarjeta=$('balance-mes'), hoja=$('bm-hoja');
 let mes='',primero='',ultimo='',visible=false,pendiente=true,impreso='';
 function dibujar(anunciar=false){
   if(tarjeta.hidden||!mes)return;
@@ -106,17 +157,19 @@ function dibujar(anunciar=false){
   $('bm-despues').setAttribute('aria-disabled',String(mes===ultimo));
   $('bm-titulo').textContent=tituloMes(mes);
   $('bm-periodo').textContent=actual?'Hasta el '+fechaLarga(hoy):'Cierre del mes';
-  const cargando=S.histEstado==='cargando'||S.histPendiente;
+  const cargando=S.histEstado==='cargando';
   const cifra=c.cambio==null&&cargando?'…':valor(c.cambio);
   $('bm-valor').textContent=cifra;
-  $('bm-valor').dataset.signo=c.cambio>0?'positivo':c.cambio<0?'negativo':'';
+  $('bm-valor').dataset.signo=signo(c.cambio);
+  $('bm-concepto').textContent=S.lecturaIntegra?'Cambio de valor':'Cambio sin desglose';
+  $('bm-concepto').toggleAttribute('data-incompleto', !S.lecturaIntegra);
   const hito=c.etapa?' · '+nombreHito(c.etapa)+(c.etapa<1e8?' sats':''):'';
   $('bm-recuento').textContent=(c.compras===1?'1 compra':entero(c.compras)+' compras')+hito;
   if(impreso!==mes){$('bm-sello').innerHTML=estampa(mes);impreso=mes;}
-  pintarCambio($('bm-cuentas'),c,{actual,cargando});
+  if (!hoja.hidden) pintarCambio($('bm-cuentas'),c,{actual,cargando});
   pintarPlan(mes);
   $('bm-accion').textContent=$('bp-plan').hidden?'Cierre del mes':'Cierre y presupuesto';
-  if(anunciar)$('bm-anuncio').textContent=tituloMes(mes)+' · Cambio de valor '+cifra;
+  if(anunciar)$('bm-anuncio').textContent=tituloMes(mes)+' · '+$('bm-concepto').textContent+' '+cifra;
 }
 
 export function pintarBalance(){
@@ -135,11 +188,9 @@ export function pintarBalance(){
 // El sello y el calendario quedan a la vista. Abrir solo lo que se
 // quiere leer. El precio al actualizarse no cambia esta decisión.
 $('bm-abrir').addEventListener('click',()=>{
-  if(pendiente)dibujar();
-  const hoja=$('bm-hoja');
   hoja.hidden=!hoja.hidden;
   $('bm-abrir').setAttribute('aria-expanded',String(!hoja.hidden));
-  if (!hoja.hidden) pintarPlan(mes);
+  if (!hoja.hidden || pendiente) dibujar();
 });
 
 function paso(k){
