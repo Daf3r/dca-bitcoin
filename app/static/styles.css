@@ -14729,11 +14729,11 @@ html:not([data-contraste="alto"]) #caida {
   html[data-letra] #caida #caida-ocultar { justify-self:end; grid-row:3; }
 }
 
-html:not([data-contraste="alto"]) :is(#tramo,#balance-mes,#res-medallas,.rep-const,#ubicacion:not(.vacia),#capsulas) {
-  background:var(--plano); box-shadow:var(--canto-fino),var(--sombra);
+html:not([data-contraste="alto"]) :is(#tramo,#balance-mes,#res-medallas,.rep-const,#rep-ganancia,#ubicacion:not(.vacia),#capsulas) {
+  background-color:var(--s1); background-image:var(--plano); box-shadow:var(--canto-fino),var(--sombra);
 }
-html:not([data-contraste="alto"]) #tramo {
-  background:radial-gradient(ellipse 60% 35% at right top,color-mix(in srgb,var(--lumbre) 19%,transparent),transparent 96%),var(--plano);
+html:not([data-contraste="alto"]) :is(#tramo,#rep-ganancia) {
+  background-image:radial-gradient(ellipse 60% 35% at right top,color-mix(in srgb,var(--lumbre) 19%,transparent),transparent 96%),var(--plano);
 }
 #t-meta { font-variant-numeric:tabular-nums lining-nums; letter-spacing:-.026em; }
 #tramo #t-falta { color:var(--txt2); font-weight:590; }
