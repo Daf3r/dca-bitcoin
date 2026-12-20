@@ -722,7 +722,7 @@ V = adm.post("/api/compras", json={"fecha": "2019-01-02", "monto": 4, "sats": 40
 r = adm.put(f"/api/compras/{A}", json={"fecha": "2019-01-01", "monto": 3, "sats": 3000})
 check(r.status_code == 400, f"editar una compra que deja una venta sin sats {r.data}")
 r = adm.delete(f"/api/compras/{A}")
-check(r.status_code == 409 and "ventas posteriores" in r.get_json()["error"], f"anular compra con venta posterior {r.data}")
+check(r.status_code == 409 and "2019-01-02" in r.get_json()["error"] and r.get_json()["revisar_saldos"], f"anular compra con venta posterior {r.data}")
 r = adm.put(f"/api/compras/{V}", json={"fecha": "2019-01-02", "monto": 6, "sats": 6000})
 check(r.status_code == 400, "editar la venta para que pase del saldo")
 r = adm.put(f"/api/compras/{V}", json={"fecha": "2019-01-02", "monto": 5, "sats": 5000, "nota": "todo"})
@@ -1067,7 +1067,8 @@ check(r.status_code == 201 and r.get_json()["sentido"] == "a_exchange", f"trasla
 T2 = r.get_json()["id"]
 # Anular
 r = adm.delete(f"/api/traslados/{T1}")
-check(r.status_code == 409 and "posteriores" in r.get_json()["error"], f"no se anula si un traslado posterior se queda sin sats {r.data}")
+check(r.status_code == 409 and "tu wallet" in r.get_json()["error"] and "2017-03-01" in r.get_json()["error"],
+      f"no se anula si un traslado posterior se queda sin sats, se indican la wallet y el día {r.data}")
 check(adm.delete(f"/api/traslados/{T2}").status_code == 204, "anular el traslado de vuelta")
 check(adm.delete(f"/api/traslados/{T1}").status_code == 204, "ahora sí se anula el primero")
 check(adm.get("/api/traslados").get_json() == [] and adm.delete(f"/api/traslados/{T1}").status_code == 404, "anulados no salen y no se anulan dos veces")
@@ -3959,6 +3960,8 @@ try:
     # Anular o editar la compra que alimenta una venta posterior desde su wallet: 409 / 400, con el nombre
     r = cw.delete(f"/api/compras/{_cled['id']}")
     check(r.status_code == 409 and "«Ledger»" in r.get_json()["error"], f"(23) anular la compra que llenó Ledger antes de una venta desde ahí: 409 {r.get_json()}")
+    check("traslado" not in r.get_json()["error"].lower() and "2026-02-02" in r.get_json()["error"] and r.get_json()["revisar_saldos"],
+          "(387) la venta de Ledger impide anular su compra, sin atribuirla a un traslado inexistente")
     _pc = {"fecha": "2026-02-01", "monto": 66.67, "sats": 100_000}
     check(cw.put(f"/api/compras/{_cled['id']}", json={**_pc, "sats": 29_999}).status_code == 400, "(23) bajarle los sats por debajo de lo vendido: 400")
     check(cw.put(f"/api/compras/{_cled['id']}", json={**_pc, "fecha": "2026-02-04"}).status_code == 400, "(23) moverla después de la venta: 400")

@@ -417,6 +417,8 @@ eq(estimarMonto(20, 50_000), 0.01, 'un centavo exacto');
   eq(P.usdMovimiento(P.estimarMonto(1, 47_309)), '$0.00047309', '381 · el valor de un sat a 47,309 USD por BTC');
   eq([0, 0.00000001, 0.00999999, 0.01, 12.5].map(P.usdMovimiento), ['$0.00', '$0.00000001', '$0.00999999', '$0.01', '$12.50'], '381 · valor visible en ambos lados del centavo');
   const lista = [{id:1,fecha:'2026-10-01',tipo:'compra',sats:100}, {id:2,fecha:'2026-10-02',tipo:'venta',sats:80}];
+  eq(P.primerFaltante(lista, 1, null), {fecha:'2026-10-02',faltan:80}, '387 · anular la compra deja una venta sin saldo');
+  eq(P.primerFaltante(lista, 2, null), null, '387 · anular la venta devuelve el saldo');
   eq(P.primerFaltante(lista, null, {tipo:'venta',fecha:'2026-10-01',sats:21}), {fecha:'2026-10-02',faltan:1}, '373 · una venta antigua no puede dejar en rojo el día siguiente');
   eq(P.primerFaltante(lista, 2, {tipo:'venta',fecha:'2026-10-01',sats:100}), null, '373 · editar descuenta una sola vez');
   eq(P.leerPrecio(P.precioCampo(62_506.465)), 62_506.47, 'precio: lo que se pinta en el campo se vuelve a leer igual');

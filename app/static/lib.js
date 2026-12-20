@@ -976,7 +976,7 @@ export function leerSats(texto, cero = false) {
  * saldo_negativo en el servidor. Una compra posterior no cubre una venta
  * anotada antes. Al editar, la fila anterior sale de la simulación.
  * @param {Movimiento[]} movimientos
- * @param {number|null} id @param {{tipo:string,fecha:string,sats:number}} cambio
+ * @param {number|null} id @param {{tipo:string,fecha:string,sats:number}|null} cambio null al anular.
  */
 export function primerFaltante(movimientos, id, cambio) {
   const dias = new Map();
@@ -984,7 +984,7 @@ export function primerFaltante(movimientos, id, cambio) {
     if (m.anulada_ts || m.id === id) continue;
     dias.set(m.fecha, (dias.get(m.fecha) ?? 0) + (m.tipo === 'venta' ? -m.sats : m.sats));
   }
-  dias.set(cambio.fecha,(dias.get(cambio.fecha) ?? 0) + (cambio.tipo === 'venta' ? -cambio.sats : cambio.sats));
+  if (cambio) dias.set(cambio.fecha,(dias.get(cambio.fecha) ?? 0) + (cambio.tipo === 'venta' ? -cambio.sats : cambio.sats));
   let saldo = 0;
   for (const fecha of [...dias.keys()].sort()) {
     saldo += dias.get(fecha);

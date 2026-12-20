@@ -17,7 +17,8 @@ try {
   }
   const fecha='2026-10-02', base={fecha,sats:50000,monto:25};
   const {body:wallet} = await api('wallets',{nombre:'Huerto'});
-  assert.equal((await api('compras',base)).status,201);
+  const inicial=await api('compras',base);
+  assert.equal(inicial.status,201);
   const origen={destino:'billetera',wallet_id:wallet.id};
   const {body:deposito}=await api('compras',{...base,...origen,sats:7500,monto:3.75});
   assert.ok(deposito.id);
@@ -186,7 +187,7 @@ try {
   assert.equal(alta.monto,valor);
   assert.deepEqual(await saldo(),[inicio+1,conteo+1]);
   await pc.abrir();
-  await q.click('[data-pestana="movimientos"]');
+  await q.click('#pestanas [data-pestana="movimientos"]');
   const fila=q.locator('#lista .fila[data-id="'+alta.id+'"]');
   assert.ok((await fila.innerText()).includes('$'+valor));
   assert.match(await fila.locator('.f-sats').innerText(),/1 sat$/);
@@ -330,6 +331,62 @@ try {
   assert.deepEqual(ventas,[6000,3200,6020]);
   assert.deepEqual(await saldo(),[inicio-4800,conteo]);
   console.log('384 · Wallet archivada desde otro equipo y tres borradores sin sustitución automática de origen ni destino.');
+  // Si no se puede anular, la ficha conserva el movimiento y no ofrece enviar un DELETE.
+  const nombreLargo='W'.repeat(24);
+  assert.equal((await api('wallets/'+wallet.id,{nombre:nombreLargo},'PATCH',otro.p)).status,200);
+  await pc.abrir();
+  await q.click('#pestanas [data-pestana="movimientos"]');
+  const intentos=[];
+  q.on('request',r=>{if(r.method()==='DELETE') intentos.push(new URL(r.url()).pathname);});
+  async function revisarCompra(id) {
+    await q.click('#lista .fila[data-id="'+id+'"]');
+    await q.click('#cp-editar');
+    await q.click('#h-borrar');
+  }
+  async function protegida(motivo) {
+    assert.match(await q.innerText('#d-titulo'),/No se puede anular/);
+    assert.match(await q.innerText('#d-texto'),motivo);
+    assert.ok(await q.isHidden('#d-conserva'));
+    assert.ok(await q.isHidden('#d-borrar [value=si]'));
+    assert.equal(await q.getAttribute('#d-borrar','aria-describedby'),'d-texto');
+    assert.equal(await q.locator('#d-borrar button:focus').innerText(),'Volver');
+    await q.keyboard.press('Enter');
+    await q.waitForSelector('#d-borrar',{state:'hidden'});
+    assert.ok(await q.isVisible('#hoja'));
+  }
+  await q.setViewportSize({width:320,height:620});
+  await revisarCompra(deposito.id);
+  await q.click('#d-borrar .hc-cierre summary');
+  await q.waitForSelector('#d-borrar .hc-cierre dd');
+  assert.match(await q.innerText('#d-borrar .hc-cierre'),/Al anular[\s\S]*−4,800 sats[\s\S]*Sin anular[\s\S]*2,700 sats/);
+  assert.ok(await q.locator('#d-borrar').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+  await q.locator('#d-borrar [value=no]').focus();
+  await protegida(new RegExp(nombreLargo+'.*4,800 sats'));
+  await q.setViewportSize({width:1366,height:850});
+  assert.deepEqual(intentos,[]);
+  await q.keyboard.press('Escape');
+  await q.waitForSelector('#hoja',{state:'hidden'});
+  await revisarCompra(inicial.body.id);
+  assert.ok(await q.isVisible('#d-conserva'));
+  assert.equal(await q.getAttribute('#d-borrar','aria-describedby'),'d-texto d-conserva');
+  // La otra sesión gasta mientras está abierta la confirmación. Volver a
+  // leer el saldo tras el rechazo, sin repetir la anulación ni perder la edición.
+  const gasto=await api('compras',{...base,tipo:'venta',sats:4800,monto:2.4},'POST',otro.p);
+  assert.equal(gasto.status,201);
+  const conflicto=q.waitForResponse(r=>r.request().method()==='DELETE');
+  await q.click('#d-borrar [value=si]');
+  assert.equal((await conflicto).status(),409);
+  await q.waitForFunction(async esperado=>{
+    const {R}=await import(document.querySelector('link[href*="/estado.js"]').href);
+    return R.sats===esperado;
+  },inicio-9600);
+  assert.match(await q.innerText('#hoja-error'),/saldo/i);
+  assert.equal(await q.inputValue('#h-sats'),'50,000');
+  await q.click('#h-borrar');
+  await protegida(/2,100 sats/);
+  assert.deepEqual(intentos,['/api/compras/'+inicial.body.id]);
+  assert.deepEqual(await saldo(),[inicio-9600,conteo]);
+  console.log('387 · Anulación protegida por wallet y por saldo total, con una venta en otro equipo.');
   await otro.cerrar();
   console.log('383 · Venta en dos equipos, saldo actualizado sin perder la ficha y reintento de solo lectura.');
   await pc.cerrar();

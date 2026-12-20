@@ -161,3 +161,11 @@ Una conexión puede cortarse después de que el navegador haya recibido un estad
 El transporte descarta las lecturas incompletas antes de guardar su etiqueta de versión. Las respuestas sin cuerpo al borrar siguen siendo válidas. Ante una escritura sin confirmar se mantiene el procedimiento de consulta del recibo. No se repite la escritura automáticamente.
 
 `node tests/diecisiete_apertura.mjs` simula el corte al abrir y al volver, una colección nula, una respuesta de otro tipo, la recuperación y una lectura 304 de traslados. `node tests/cuarta_envios.mjs` y `node tests/duodecima_confirmacion.mjs` comprueban las escrituras cuya confirmación se pierde.
+
+## 387 · Qué pasaría al anular
+
+Una compra puede sostener una venta, un gasto o un traslado ya anotado. Antes de ofrecer «Anular», la hoja simula quitar la compra registrada, aunque se hayan cambiado los campos de edición. Si una wallet o el libro quedarían en negativo, muestra la fecha y el faltante. «Volver» conserva la edición. En la wallet también se puede desplegar el cierre del día. Se probó el nombre más largo permitido, 24 letras seguidas, en 320 px de ancho. Para quitar la comisión de un traslado entre wallets se anula el traslado.
+
+Otra persona puede gastar mientras la confirmación está abierta. El servidor vuelve a comprobar el saldo dentro de la transacción. Ante un conflicto devuelve 409 con la indicación de volver a leer los saldos. La hoja conserva los campos y consulta el libro sin repetir la anulación. El aviso identifica la fecha y, cuando corresponde, la wallet. Una venta desde esa wallet puede impedir la anulación sin que haya un solo traslado.
+
+Para reproducirlo, `node tests/diecisiete_movimientos.mjs` comprueba una compra en una wallet de la que ya salieron 4800 sats. Después abre una anulación válida y gasta desde la otra sesión. El primer intento recibe el conflicto y la ficha actualizada avisa que faltarían 2100 sats. Se comprueba que solo salió una petición de anulación y que la compra sigue contando. `python tests/test_api.py` comprueba las restricciones incluso sin la hoja.

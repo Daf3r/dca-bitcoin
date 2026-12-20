@@ -901,7 +901,11 @@ function pintarHojaTraslado() {
 function quitarDetalle(ancla) {
   if (ancla.nextElementSibling?.classList.contains('hc-cierre')) ancla.nextElementSibling.remove();
 }
-function avisoSaldo(revision, ancla) {
+function textoFaltante({fecha, faltan}, fechaVisible = '') {
+  const cuando = fecha === fechaVisible ? '' : ' el ' + fechaLarga(fecha);
+  return `${faltan===1?'Faltaría':'Faltarían'} ${satsConUnidad(faltan)}${cuando}.`;
+}
+function avisoSaldo(revision, ancla, fechaAnulacion = '') {
   if (!revision) return '';
   const {aviso} = revision;
   const detalle = document.createElement('details'), titulo = document.createElement('summary');
@@ -922,11 +926,12 @@ function avisoSaldo(revision, ancla) {
     };
     agregar('Al abrir',apertura);
     for (const l of lineas) agregar(l.concepto,l.sats,true);
-    agregar('Con el cambio',cierre);
-    agregar('Sin el cambio',previo);
+    agregar(fechaAnulacion ? 'Al anular' : 'Con el cambio',cierre);
+    agregar(fechaAnulacion ? 'Sin anular' : 'Sin el cambio',previo);
     detalle.append(encabezado,lista);
   });
   ancla.after(detalle);
+  if (fechaAnulacion && aviso.negativa) return aviso.nombre + ' · ' + textoFaltante(aviso, fechaAnulacion);
   const {faltan} = aviso;
   const cantidad = satsConUnidad(faltan);
   return fechaLarga(aviso.fecha) + ' · ' + aviso.nombre + (aviso.negativa
@@ -1046,6 +1051,7 @@ function pintarHoja() {
   const d = datosHoja();
   const faltaPrecio = H.tipo !== 'traslado' && !H.manda && (d ? d.sinPrecio : !cotizacion);
   const pendiente = faltaDestino();
+  $('h-borrar').disabled = pendiente;
   const faltaWallet = camposSegunTipo(faltaPrecio, pendiente);
   if (!pendiente && $('hoja-calc').dataset.destino) {
     const caja = $('hoja-calc');
@@ -1122,7 +1128,7 @@ function pintarHoja() {
     : d.sinPrecio ? 'Sin precio disponible. Escribe los dólares o abre «Más detalles» para indicar el precio.'
       : d.precioMal ? PRECIO_MAL[d.precioMal]
       : sinSaldo ? `No tienes tantos sats: tu saldo es ${entero(saldo)}.`
-      : faltaGlobal ? `El ${fechaLarga(faltaGlobal.fecha)} ${faltaGlobal.faltan===1?'faltaría':'faltarían'} ${satsConUnidad(faltaGlobal.faltan)}. Revisa la fecha o la cantidad.`
+      : faltaGlobal ? textoFaltante(faltaGlobal) + ' Revisa la fecha o la cantidad.'
       : faltaOrigen ? 'Revisa la cantidad o la wallet de origen.'
         : `${d.exacto ? '' : '≈ '}${usdMovimiento(d.monto)}${venta ? ' por la venta' : ''} · quedas en ${satsConUnidad(resto)}`;
   if (H.estimado) {
@@ -1432,7 +1438,7 @@ function errorAlGuardar(err) {
   guardando(false);
   $('hoja-error').classList.remove('hoja-aviso');
   $('hoja-error').textContent = err.message;
-  if (err.status === 400 && err.datos?.revisar_saldos) {
+  if (err.datos?.revisar_saldos) {
     // Otro aparato pudo gastar mientras la hoja estaba abierta. Conservar
     // los campos y bloquear Guardar hasta volver a leer todos los saldos.
     H.confirmadoPara = '';
@@ -1627,29 +1633,46 @@ $('guardar').addEventListener('click', async () => {
 
 // ----------------------------------------------------------------- borrar
 const dialogo = $('d-borrar');
+const confirmarAnulacion = dialogo.querySelector('[value="si"]');
+function mostrarAnulacion(titulo, bloqueada = false) {
+  $('d-titulo').textContent = bloqueada ? 'No se puede anular' : titulo;
+  $('d-conserva').hidden = bloqueada;
+  dialogo.setAttribute('aria-describedby', bloqueada ? 'd-texto' : 'd-texto d-conserva');
+  dialogo.querySelector('[value="no"]').textContent = bloqueada ? 'Volver' : 'Cancelar';
+  confirmarAnulacion.hidden = confirmarAnulacion.disabled = bloqueada;
+  dialogo.returnValue = '';
+  dialogo.showModal();
+}
 $('h-borrar').addEventListener('click', () => {
   const c = S.compras.find((x) => x.id === H.editando);
   if (!c) return;
-  $('d-titulo').textContent = c.tipo === 'venta' ? '¿Anular esta venta?' : '¿Anular esta compra?';
   $('d-texto').textContent = `${fechaLarga(c.fecha)} · ${usdMovimiento(c.monto)} · ${satsConUnidad(c.sats)}`;
   quitarDetalle($('d-texto'));
-  const aviso = avisoSaldo(revisionDeUbicacion(S.compras, S.traslados, c.id, null, S.wallets), $('d-texto'));
-  if (aviso) $('d-texto').append(document.createElement('br'), aviso);
-  dialogo.returnValue = '';
-  dialogo.showModal();
+  // Anular quita el movimiento guardado, aunque los campos tengan cambios sin guardar.
+  const cierreDia = revisionDeUbicacion(S.compras, S.traslados, c.id, null, S.wallets);
+  const faltaWallet = cierreDia?.aviso.negativa;
+  const faltaGlobal = !faltaWallet && primerFaltante(S.compras, c.id, null);
+  const comision = esComisionDeTraslado(c.id);
+  const bloqueada = !!(comision || faltaWallet || faltaGlobal);
+  const aviso = comision ? 'Para quitar esta comisión, anula el traslado que la generó.'
+    : faltaGlobal ? textoFaltante(faltaGlobal, c.fecha) : avisoSaldo(cierreDia, $('d-texto'), c.fecha);
+  if (aviso) {
+    const motivo = document.createElement(bloqueada ? 'strong' : 'span');
+    motivo.textContent = aviso;
+    $('d-texto').append(motivo);
+  }
+  mostrarAnulacion(c.tipo === 'venta' ? '¿Anular esta venta?' : '¿Anular esta compra?', bloqueada);
 });
 /** Un traslado no se edita: se anula (queda en el historial) y se vuelve a anotar bien. */
 export function abrirAnularTraslado(id) {
   const t = S.traslados.find((x) => x.id === id);
   if (!t) return;
-  $('d-titulo').textContent = '¿Anular este traslado?';
   const w = !t.wallet_id && !S.wallets.length ? 'tu wallet' : `«${nombreWallet(S.wallets, t.wallet_id)}»`;
   $('d-texto').textContent = t.sentido === 'entre_wallets'
     ? `${fechaLarga(t.fecha)} · ${satsConUnidad(t.sats)} de ${comillas(t.wallet_id ?? 0)} a ${comillas(t.wallet_destino_id ?? 0)}${t.comision ? ` (se anula también su comisión de ${satsConUnidad(t.comision)})` : ''}`
     : `${fechaLarga(t.fecha)} · ${satsConUnidad(t.sats)} ${t.sentido === 'a_exchange' ? `de ${w} al exchange` : `a ${w}`}`;
   dialogo.dataset.tras = String(id);
-  dialogo.returnValue = '';
-  dialogo.showModal();
+  mostrarAnulacion('¿Anular este traslado?');
 }
 dialogo.addEventListener('close', async () => {
   quitarDetalle($('d-texto'));
@@ -1683,14 +1706,21 @@ dialogo.addEventListener('close', async () => {
     return;
   }
   const id = H.editando;
-  if (dialogo.returnValue !== 'si' || !id) return;
+  if (dialogo.returnValue !== 'si' || !id || confirmarAnulacion.disabled) return;
   const antes = R;
   const anulada = S.compras.find((x) => x.id === id);
+  guardando(true);
+  pintarHoja();
   try {
     await api(`/api/compras/${id}`, { metodo: 'DELETE' });
   } catch (err) {
-    if (err.status !== 404) { $('hoja-error').textContent = err.message; return; }
+    if (err.status !== 404) {
+      if (H.editando === id && hoja.classList.contains('abierta')) errorAlGuardar(err);
+      else { guardando(false); avisar(err.message, null, true); }
+      return;
+    }
   }
+  guardando(false);
   S.compras = S.compras.filter((x) => x.id !== id);
   soltarFiesta(id);
   H.origen = $('t-compras');

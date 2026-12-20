@@ -12347,6 +12347,13 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 @keyframes dr-brisa { from { transform:translate(-50px,-95px); opacity:.1; } to { transform:translate(16px,45px); opacity:.82; } }
 @keyframes dr-brillo { 50% { opacity:.48; } }
 
+/* 387 · El nombre de la wallet puede ocupar 24 letras sin espacios. */
+#d-texto, #hoja-error { overflow-wrap:anywhere; }
+#d-texto > :is(strong,span) { display:block; margin-top:10px; }
+#d-texto > strong { color:var(--txt); }
+#d-texto:has(+ .hc-cierre) { margin-bottom:0; }
+#d-borrar .d-bot { flex-wrap:wrap; }
+
 /* 143 · Desglose local del primer cierre afectado. */
 .hc-cierre { margin:4px 0 10px; color:var(--txt); overflow-wrap:anywhere; text-align:start; }
 .hc-cierre summary { color:var(--naranja-txt); }

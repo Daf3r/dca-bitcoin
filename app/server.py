@@ -795,9 +795,9 @@ def _error_saldo(fecha: str) -> str:
     return f"No alcanzan los sats: el {fecha} el saldo quedaría negativo."
 
 
-def _rechazo_saldo(mensaje: str) -> tuple[Response, int]:
+def _rechazo_saldo(mensaje: str, *, estado: int = 400) -> tuple[Response, int]:
     """La hoja puede tener saldos anteriores a una operación en otro equipo."""
-    return jsonify(error=mensaje, revisar_saldos=True), 400
+    return jsonify(error=mensaje, revisar_saldos=True), estado
 
 
 NOTA_COMISION_RED = "Comisión de red"  # (70) la nota del gasto que crea un traslado entre wallets con comisión
@@ -3251,7 +3251,7 @@ def anular_traslado(tid: int) -> Any:
         conn.execute("UPDATE compras SET anulada_ts = ?, anulada_por = ? WHERE id = ?", (ahora, quien(), gasto["id"]))
     if falla := falla_traslados(conn, traslados_vigentes(conn)):  # sin el traslado y, si la tenía, sin su comisión
         conn.rollback()
-        return jsonify(error=f"No se puede anular: los traslados posteriores se quedarían sin sats. {falla}"), 409
+        return jsonify(error=f"No se puede anular el traslado. {falla}"), 409
     if gasto:
         auth.auditar(conn, quien(), "anulacion", "compra", gasto["id"], fila(gasto), None, auth.ip_resumida(ip_real()))
     auth.auditar(conn, quien(), "anulacion", "traslado", tid, fila_traslado(previa), None, auth.ip_resumida(ip_real()))
@@ -3279,9 +3279,9 @@ def borrar(cid: int) -> Any:
     if traslado_de_comision(conn, cid):
         return jsonify(error=ERROR_COMISION), 409
     if falla := saldo_negativo([m for m in movimientos(conn) if m[1] != cid]):
-        return jsonify(error=_error_saldo(falla).replace("No alcanzan los sats:", "No se puede anular, las ventas posteriores se quedarían sin sats:")), 409
+        return _rechazo_saldo(f"No se puede anular. El saldo quedaría negativo el {falla}.", estado=409)
     if previa["destino"] == "billetera" and (falla_t := _falla_con_edicion(conn, cid, None, 0, "compra", "anulada")):
-        return jsonify(error=f"No se puede anular: los traslados posteriores se quedarían sin sats. {falla_t}"), 409
+        return _rechazo_saldo(f"No se puede anular. {falla_t}", estado=409)
     conn.execute("UPDATE compras SET anulada_ts = ?, anulada_por = ? WHERE id = ?", (int(time.time()), quien(), cid))
     conn.execute("DELETE FROM hitos_celebrados WHERE compra_id = ?", (cid,))  # (59) anulada (p. ej. «Deshacer»), su etapa se celebra al volver a cruzarla
     auth.auditar(conn, quien(), "anulacion", "compra", cid, fila(previa), None, auth.ip_resumida(ip_real()))
