@@ -147,6 +147,37 @@ async function comprobarAlbum(p, teclado) {
   }
 }
 
+async function comprobarLibreta(p, width) {
+  await p.waitForSelector('#lista .mes-sierra');
+  const presentacion=await p.locator('#lista summary').evaluateAll(meses=>meses.map(mes=>{
+    const caja=mes.getBoundingClientRect();
+    const escena=mes.querySelector('svg').getBoundingClientRect();
+    const ocupa=texto=>{
+      const rango=document.createRange();
+      rango.selectNodeContents(texto);
+      return [...rango.getClientRects()].some(c=>c.width>1&&c.height>1&&c.right>escena.left+1&&c.bottom>escena.top+1&&c.top<escena.bottom-1);
+    };
+    return {dentro:escena.left>=caja.left&&escena.right<=caja.right+1&&escena.bottom<=caja.bottom+1,
+      pisa:ocupa(mes.querySelector('h3'))||ocupa(mes.querySelector('.mes-cota'))};
+  }));
+  assert.ok(presentacion.length&&presentacion.every(m=>m.dentro&&!m.pisa),width+' · meses sin solapar el texto '+JSON.stringify(presentacion));
+  if(width<1100)return;
+  await p.click('#l-tabla');
+  const tabla=p.locator('#d-tabla .dt-caja');
+  await tabla.waitFor();
+  const orden=await tabla.evaluate(async area=>{
+    const celda=s=>area.querySelector(s).getBoundingClientRect();
+    const caja=area.getBoundingClientRect();
+    const partida=celda('tbody th').x;
+    area.scrollTo({top:area.scrollHeight,left:area.scrollWidth,behavior:'instant'});
+    await new Promise(r=>requestAnimationFrame(r));
+    return [area.scrollTop>0,Math.abs(celda('thead th').top-caja.top)<2,
+      Math.abs(celda('tbody th').x-partida)<1,!!area.querySelector('tr[data-apunte=compra]')];
+  });
+  assert.deepEqual(orden,[true,true,true,true]);
+  await p.click('#dt-cerrar');
+}
+
 async function comprobarGlobo(p) {
   const previo=await p.evaluate(()=>scrollY);
   const dibujo=p.locator('#lienzo');
@@ -223,7 +254,10 @@ try {
             await comprobarAlbum(p,width===320);
             await p.evaluate(top=>window.scrollTo({top,behavior:'instant'}),y);
           }
-          if(tab==='movimientos')await foto('ruta-'+width+'-'+tema);
+          if(tab==='movimientos'){
+            await comprobarLibreta(p,width);
+            await foto('ruta-'+width+'-'+tema);
+          }
         }
         await p.locator('#minicab').click();
         await p.waitForFunction(()=>scrollY<1);

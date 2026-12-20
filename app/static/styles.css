@@ -2656,7 +2656,7 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
 
 /* Un oficio por sección. Se reserva el espacio desde el primer dibujo,
    incluso antes de que el navegador tenga la lámina de los siete osos. */
-:is(#t-tramo, #t-mercado, #t-historia, #t-compras, #t-valor, #t-costo, #t-sats) {
+:is(#t-tramo, #t-mercado, #t-historia, #t-compras, #t-valor, #t-costo, #t-sats, #dt-t) {
   display: flex;
   align-items: center;
   gap: clamp(6px, 2vw, 12px);
@@ -2668,8 +2668,8 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
 #t-valor { --insignia: 66.666667%; }
 #t-costo { --insignia: 83.333333%; }
 #t-sats { --insignia: 100%; }
-#t-compras { --insignia: 50%; --medida-insignia:clamp(38px, 2.8rem, 46px); }
-:is(#t-tramo, #t-mercado, #t-historia, #t-compras, #t-valor, #t-costo, #t-sats)::before {
+#t-compras, #dt-t { --insignia: 50%; --medida-insignia:clamp(38px, 2.8rem, 46px); }
+:is(#t-tramo, #t-mercado, #t-historia, #t-compras, #t-valor, #t-costo, #t-sats, #dt-t)::before {
   content: "";
   flex: none;
   width: var(--medida-insignia, clamp(38px, 2.8rem, 52px));
@@ -15084,6 +15084,197 @@ html:not([data-contraste=alto]) :is(#spd,#mercado-valle,#rep-anios,#red) {
 }
 @keyframes dh-sello { 0% { transform:translateY(1px) scale(.95); } 44% { transform:translateY(-2px) rotate(-6deg); } }
 html[data-contraste="alto"] :is(#dh-fecha,#dh-hojear,#dh-revivir,.dh-acciones .enlace,#dh-fondos,#dh-cert,#dh-retrato) { border-color:currentColor; }
+
+/* 398 · La misma ruta de luz recorre los meses. El buscador mantiene
+   el botón de borrar nativo y el dibujo nunca ocupa el área de lectura. */
+#l-periodo::before, #l-filtros, #l-chips button, #l-mas-c :is(input,select) {
+  border-color:transparent; background:var(--esmalte); box-shadow:var(--realce);
+}
+#l-periodo::before { inset:4px 0; }
+@container (max-width:19.5rem) {
+  #l-periodo { margin-block:-4px; }
+  #l-ctl .l-busca { flex-basis:min(9rem,48%); }
+}
+#l-filtros[aria-expanded=true], #l-chips [aria-pressed=true], #l-periodo:has(#l-mes option:not(:first-child):checked)::before {
+  background:var(--amanecer); color:#2d1909; border-color:transparent; box-shadow:var(--metal);
+}
+#l-periodo:has(#l-mes option:not(:first-child):checked) { color:#2d1909; }
+#l-periodo:has(#l-mes option:not(:first-child):checked)::after { border-color:currentColor; }
+#l-ctl[data-filtros="1"] #l-filtros { border-color:var(--tinta-oro); }
+#l-buscar {
+  background:var(--papel); color:var(--txt); border:1px solid var(--vidrio-medio);
+  box-shadow:inset 0 2px 6px #001d3726, 0 1px 0 var(--vidrio-bajo);
+}
+#l-buscar::placeholder { color:var(--txt2); opacity:1; }
+#l-ctl .l-busca { position:relative; }
+@container (min-width: 19.5rem) {
+  #l-buscar { padding-inline:39px 10px; }
+  #l-ctl .l-busca::before, #l-ctl .l-busca::after {
+    content:""; position:absolute; top:50%; pointer-events:none; color:var(--txt2);
+  }
+  #l-ctl .l-busca::before {
+    left:14px; width:15px; height:15px; box-sizing:border-box; margin-top:-9px;
+    border:2px solid currentColor; border-radius:50%;
+  }
+  #l-ctl .l-busca::after {
+    left:25px; width:8px; height:2px; margin-top:5px; transform:rotate(46deg);
+    background:currentColor; border-radius:4px;
+  }
+  #l-ctl .l-busca:focus-within::before, #l-ctl .l-busca:focus-within::after { color:var(--tinta-oro); }
+}
+.compras .l-col { color:var(--txt2); margin:3px 0; border:0; padding:0 2px; }
+#lista:not(:empty) {
+  --camino:color-mix(in srgb,var(--lumbre) 67%,var(--s1));
+  --paso:color-mix(in srgb,var(--txt) 12%,transparent);
+  border-radius:var(--tarjeta-radio); background:var(--plano); box-shadow:var(--realce);
+}
+@media (max-width:1099px) {
+  #lista:not(:empty) { padding:0 7px 10px; border-radius:15px 15px 22px 22px; }
+  #lista li[data-clave]:first-child { margin-top:8px; }
+}
+@media (min-width:1100px) {
+  #lista:not(:empty) { padding-top:5px; }
+}
+#lista .mes-cab {
+  background:var(--s1); border-radius:15px;
+  box-shadow:0 1px 0 var(--vidrio-bajo);
+}
+#lista .mes-cab summary {
+  background:radial-gradient(ellipse at 90% -24%,color-mix(in srgb,var(--arista) 24%,transparent),transparent 64%),var(--esmalte);
+  box-shadow:var(--canto-fino); border-radius:15px;
+}
+#lista .mes-cab details[open] summary { box-shadow:inset 0 0 0 1px var(--tinta-oro); }
+#lista .mes-cab h3 { font-weight:640; font-variant-numeric:lining-nums; }
+#lista .mes-cab .mes-cota b { color:var(--tinta-oro); font-weight:700; }
+#lista .mes-cab dl { background:var(--papel); box-shadow:var(--canto-fino); }
+#lista .mes-cab h3::before { content:none; }
+#lista .mes-cab::after {
+  width:19px; height:17px; left:3px; top:1.28rem;
+  background:linear-gradient(146deg,var(--tinta-oro) 44%,var(--lumbre) 46% 72%,var(--tinta-oro) 75%);
+  clip-path:polygon(0 94%,35% 23%,47% 44%,68% 0,100% 95%,70% 62%,58% 76%,36% 49%);
+}
+#lista .mes-cab::before { background:var(--camino); width:1px; left:7.5px; }
+#lista .mes-cab summary { padding-inline:28px 137px; }
+#lista .mes-sierra { width:128px; right:1px; bottom:1px; border-radius:0 14px 14px 0; }
+@container movimientos (max-width:42rem) and (width>20rem) {
+  /* Reservar el ancho de «Cambio del mes» y la cantidad antes de ampliar el paisaje. */
+  #lista .mes-cab summary {
+    --mini:clamp(64px,100cqi - 15.8rem,128px);
+    padding-inline:25px calc(var(--mini) + 4px); grid-template-columns:minmax(0,1fr);
+  }
+  #lista .mes-sierra { width:var(--mini); }
+}
+@container movimientos (max-width:20rem) {
+  #lista .mes-cab summary { padding-inline:22px 5px; }
+  #lista .mes-cab::after { left:2px; width:16px; height:14px; }
+  #lista .mes-cab h3 { margin-right:56px; }
+  #lista .mes-cab h3 small { margin-right:-56px; }
+  #lista .mes-sierra { width:56px; top:2px; bottom:auto; }
+}
+#lista li[data-clave]::before {
+  width:1px; left:7.5px; background:var(--camino);
+  box-shadow:0 0 4px color-mix(in srgb,var(--lumbre) 30%,transparent);
+}
+#lista li[data-clave]+li[data-clave]::after {
+  content:""; position:absolute; top:-3px; left:24px; right:4px; height:1px; pointer-events:none;
+  background:linear-gradient(90deg,transparent 0,var(--paso) 9%,var(--paso) 92%,transparent);
+}
+#lista .fila::before { box-shadow:0 0 0 2px var(--s1),0 0 8px color-mix(in srgb,var(--lumbre) 48%,transparent); }
+#lista .fila[data-tipo=compra]::before {
+  background:radial-gradient(circle at 37% 35%,#fff9d7 0% 10%,#ffcf66 24%,#fb8b25 64%,#d7590e);
+  border:1px solid #de8138;
+}
+#lista .fila[data-extra]::before {
+  box-shadow:0 0 0 2px var(--s1),0 0 0 3.5px var(--tinta-oro),0 0 9px var(--lumbre);
+}
+#lista .fila[data-tipo=venta]:not([data-comision])::before { border-color:var(--baja); background:var(--s1); }
+#lista .fila[data-tipo=traslado]::before { background:var(--s1); border-color:var(--arista); }
+#lista .fila[data-comision]::before { box-shadow:inset 0 0 0 1px var(--s1),0 0 0 1px var(--txt2); background:var(--txt3); }
+#lista .f-fecha b, #lista .f-sats, #lista .f-var { font-variant-numeric:tabular-nums; }
+#lista .f-fecha small { font-weight:650; }
+#lista .f-mide { color:var(--txt3); }
+#lista .mes-peso meter::-webkit-meter-optimum-value { background:linear-gradient(90deg,var(--peso),color-mix(in srgb,var(--peso) 76%,white)); }
+#lista .fila:active { background:color-mix(in srgb,var(--agua) 13%,transparent); }
+@media (hover:hover) and (pointer:fine) {
+  #lista .fila:hover { background:color-mix(in srgb,var(--agua) 10%,transparent); }
+  #lista .mes-cab summary:hover, #l-filtros:hover, #l-chips button:hover, #l-periodo:hover::before {
+    box-shadow:inset 0 0 0 1px var(--tinta-oro),var(--realce);
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-discreto],[data-ligero],[data-oculta],[data-reposo]) {
+    & #lista details[open] .mes-humo { animation:mes-chimenea 2s ease-in-out; }
+    & #lista details[open] dl { animation:mes-despliegue .28s ease-out; }
+    & #l-chips button, & #l-filtros, & #lista summary { transition:box-shadow .18s ease-out; }
+  }
+}
+@keyframes mes-chimenea { 45% { transform:translate(-3px,-6px); opacity:.35; } }
+@keyframes mes-despliegue { from { transform:translateY(-4px); opacity:.4; } }
+html[data-contraste=alto] :is(#l-buscar,#l-filtros,#l-chips button,#l-mas-c input,#l-mas-c select) { border:1px solid currentColor; }
+@media (forced-colors:active) {
+  #lista .fila::before, #lista .mes-cab summary, #l-chips button[aria-pressed=true] { border:2px solid ButtonText; }
+}
+
+/* El detalle en papel sigue imprimiéndose en claro. La tabla conserva el
+   nombre de la columna y la fecha incluso con notas o destinos largos. */
+#d-tabla { background:var(--plano); border:1px solid var(--vidrio-medio); }
+#d-tabla .dt-caja {
+  container:libro-tabla / inline-size;
+  background:var(--s1); border-color:var(--vidrio-medio);
+  scroll-padding-block-start:4rem; scrollbar-color:var(--arista) var(--s1); scrollbar-width:thin;
+}
+#dt { border-collapse:separate; border-spacing:0; text-align:left; }
+#dt :is(th,td) { border-color:var(--vidrio-bajo); padding-inline:10px; }
+#dt thead th {
+  color:var(--txt); background:var(--esmalte); font-size:.8rem; z-index:2;
+  box-shadow:inset 0 -1px 0 var(--vidrio-medio);
+}
+#dt tbody tr { --papel-fila:var(--s1); background:var(--papel-fila); }
+#dt tbody tr:nth-child(even) { --papel-fila:color-mix(in srgb,var(--s2) 53%,var(--s1)); }
+#dt tbody tr:focus-within, #dt tbody tr:hover { --papel-fila:color-mix(in srgb,var(--agua) 16%,var(--s1)); }
+#dt tbody th { background:var(--papel-fila); }
+#dt .dt-edit { text-underline-offset:.2em; text-decoration-color:var(--tinta-oro); }
+#dt .num:nth-child(3) { font-weight:700; }
+#dt tbody td:nth-child(2) { min-width:9.5rem; max-width:17rem; white-space:normal; overflow-wrap:anywhere; }
+#dt tbody td:nth-child(2)::before {
+  content:""; display:inline-block; vertical-align:middle; margin:0 .55em .1em 0;
+  width:.65em; height:.65em; background:var(--lumbre); border-radius:50%;
+}
+#dt tr[data-apunte=extra] td:nth-child(2)::before { box-shadow:0 0 0 1px var(--s1),0 0 0 2px var(--lumbre); }
+#dt tr[data-apunte=venta] td:nth-child(2)::before { transform:rotate(45deg); border-radius:2px; background:none; border:2px solid var(--baja); }
+#dt tr[data-apunte=traslado] td:nth-child(2)::before { background:none; border:2px solid var(--arista); }
+#dt tr[data-apunte=comision] td:nth-child(2)::before { background:var(--txt3); border-radius:2px; }
+#dt td:nth-last-child(2) { max-width:24rem; overflow-wrap:anywhere; }
+@container libro-tabla (min-width:46rem) {
+  #dt th:first-child { position:sticky; left:0; z-index:1; border-right:1px solid var(--vidrio-medio); }
+  #dt thead th:first-child { z-index:3; }
+}
+#d-comp { border:1px solid var(--vidrio-medio); }
+#d-comp .cp-papel {
+  background-image:radial-gradient(ellipse 60% 27% at 82% 14%,#f2c58040,transparent),linear-gradient(180deg,#fffaf1bb,transparent 52%);
+  box-shadow:inset 0 0 0 1px #b28c5533;
+}
+#cp-arte { position:relative; }
+#cp-arte::after {
+  content:""; position:absolute; inset:5px; border-radius:10px 10px 4px 4px; border:1px solid #fff6c680; pointer-events:none;
+}
+#d-comp .cp-sats {
+  position:relative; padding-block:3px;
+  background:radial-gradient(ellipse 52% 100% at 50% 74%,#f5c77051,transparent);
+}
+#d-comp .cp-sats::before, #d-comp .cp-sats::after {
+  content:""; position:absolute; top:-15px; width:14px; height:14px;
+  background:var(--s2); box-shadow:0 0 0 1px #ae884961; border-radius:50%;
+}
+#d-comp .cp-sats::before { left:-25px; }
+#d-comp .cp-sats::after { right:-25px; }
+@media (max-width:359px) {
+  #d-comp .cp-sats::before { left:-19px; }
+  #d-comp .cp-sats::after { right:-19px; }
+}
+#d-comp .cp-alt { background:linear-gradient(135deg,#fff9e685,#eee8c23d),#28696821; border:1px solid #a879413d; }
+#d-comp .cp-despues { box-shadow:0 0 0 2px var(--cp-papel),0 0 0 3px #aa7313; }
+#d-comp .cp-sello-ico { transform:rotate(-7deg); box-shadow:0 2px 4px #74321538,inset 0 0 0 1px #aa692840; }
 
 /* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
 :root { --fin-estilos: 1; }

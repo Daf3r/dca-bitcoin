@@ -24,8 +24,26 @@ El hilo de luz comparte el trazado y la parte recorrida del sendero. El precio, 
 
 La tarjeta de ritmo distingue el estado, la racha y la fecha de cierre. Cuando falta ancho para las cantidades exactas, los rótulos pasan a una lista numerada. Se conserva el acceso directo al tocar cada edificio. Con letra grande las medallas estrechas ponen el nombre y la fecha al lado de la cinta. La cabecera del Diario sigue el cielo incluso con la edición plegada.
 
+## 395 y 396 · Gráficos y Observatorio
+
+El eje se reparte por días UTC. Con dos compras separadas por meses, las fechas intermedias siguen el calendario. Si el periodo tiene un solo día, la marca va al centro. Precio, Valor, Costo y Sats reservan una franja inferior para las fechas. La ficha que acompaña al punto consultado cambia de lado cuando hace falta dejarlo visible.
+
+Cada gráfica lleva un oficio del valle. Los siete dibujos comparten un solo archivo versionado. En el Observatorio, las series conservan contraste al alternar el tema del teléfono. En el Pulso, el sol y la luna mantienen su proporción al cambiar el ancho del andén.
+
+## 397 · La mesa del cronista
+
+El mismo farol de la navegación alumbra el libro abierto. El marco de latón y el farol salen de una sola lámina SVG sin datos del libro. La llama, el lápiz y el vapor pertenecen a la escena. Las doce combinaciones de oso y época se mantienen por debajo de cien elementos. Al desplegar el bosque aparecen los pinos de cada mes con compras. La selección se distingue también por un borde.
+
+La cordillera anual reserva sitio para las cifras antes de calcular las alturas. En el escenario de mil movimientos a 390 px, dos años con 15,9 y 17,3 millones de sats terminaban antes en 88 px. Ahora se distinguen a 124 y 135 px, respectivamente. Un año vacío queda a nivel del suelo. Un año con compras conserva al menos un píxel.
+
+## 398 · La bitácora de la ribera
+
+El paisaje del mes se adapta al espacio que dejan los importes. En el libro de un año, la primera operación queda a 155 px del título a 320 px, 177 px a 390 y 430 px, y 193 px a 1440 px. Al abrir el balance, el cayuco pasa junto a la cabaña. El tipo de movimiento tiene forma además de color, tanto en el sendero como en la tabla. En una tabla ancha, la fecha y los títulos de columna permanecen a la vista al desplazarse.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre de 320 a 1280 px, incluye el móvil apaisado, una cuenta de lectura con letra muy grande y la administración. Mide las líneas de las cifras, toca las coordenadas de las postales y revisa la miniatura, el farol, la altura de la cabecera y la fase lunar.
 - `node tests/paradas_del_valle.mjs` comprueba el cálculo de los destinos y la entrada y salida con teclado. `node tests/pulso_resumen.mjs` recorre la portada y el cambio de unidad.
+- `node tests/dieciocho_ruta.mjs` también contrasta las alturas anuales con las compras, comprueba la tira de galería por teclado y recorre la tabla. `node tests/tercera_meses.mjs` prueba el filtrado por mes con y sin resultados.
+- `node tests/pulso_valle.mjs` mide el disco del cielo en la tarjeta del tren. `node tests/diecisiete_pulso.mjs` verifica la franja de estado y las cifras.
 - En los [aparatos físicos](pruebas-aparatos.md), comparar la misma hora y el mismo libro de prueba con efectos normales y ahorro de batería. Guardar la versión de archivos con el informe sin cifras. Las comprobaciones de navegador no miden los fps de un iPhone.
