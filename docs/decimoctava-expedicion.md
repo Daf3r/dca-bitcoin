@@ -100,7 +100,13 @@ La carta se fecha con el día de El Salvador en la lista y al leerla, también e
 
 Cada libro lleva la silueta de su campamento. El oso espera con la mochila de noche o lee junto al lago al amanecer. El campo de firma se desplaza hasta quedar entero al recibir el foco y las acciones tienen espacio propio. Guardar, borrar o volver a abrir conserva la cumbre a la que pertenecía cada firma. Si falla la consulta de la familia después de una confirmación, el libro incorpora el cambio que el servidor ya aceptó.
 
+## 414 · El oso de los avisos
+
+La confirmación reserva espacio para el sello, el texto y la acción. Al escribir un nombre largo se puede leer completo. Un doble toque en Deshacer después de anular una carta podía sellarla dos veces. Ahora la primera pulsación protege la acción mientras llega su respuesta. Un aviso posterior puede usar el mismo botón de inmediato.
+
 ### Comprobación reproducible
+
+- `node tests/sexta_inicio.mjs` comprueba la barra de tiempo y el aviso con un nombre sin espacios. `node tests/dieciocho_ruta.mjs` envía dos toques seguidos y cuenta las solicitudes y cartas resultantes.
 
 - `node tests/dieciocho_ruta.mjs` retiene una firma mientras se abre el siguiente refugio. Simula un fallo al consultar la lista después de guardar y de borrar. El bloque 19 comprueba la lectura, el borrado y Deshacer con dos cuentas.
 

@@ -23,6 +23,15 @@ try{
     return correcta&&!barra()&&!el.hidden;
   });
   assert.equal(repetido,true);
+  const largo=await p.evaluate(async()=>{
+    const {avisar}=await import(document.querySelector('link[href^="/avisar.js"]').href);
+    const el=document.getElementById('aviso');
+    avisar('La montaña se llama «'+'M'.repeat(32)+'».',null,true);
+    const dentro=el.scrollWidth<=el.clientWidth+1;
+    avisar('Aviso de prueba');
+    return dentro;
+  });
+  assert.ok(largo,'El rótulo largo debe caber también en la confirmación');
   const cambiar=async modo=>p.evaluate(async modo=>{
     const {fijarModoPestanas}=await import(document.querySelector('link[href^="/pestanas.js"]').href);
     fijarModoPestanas(modo);

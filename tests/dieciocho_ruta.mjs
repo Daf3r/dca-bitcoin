@@ -290,6 +290,14 @@ async function comprobarEspera(p) {
     assert.equal(await p.inputValue('#cap-texto'),'Un segundo farol');
     assert.equal(await p.textContent('#cap-error'),'');
     await p.click('#cap-cancelar');
+
+    // Dos toques antes de que llegue la respuesta equivalen a un Deshacer.
+    await p.click('#cap-lista [data-anular]');
+    await p.waitForFunction(()=>document.getElementById('aviso-txt').textContent==='Carta anulada.');
+    await p.locator('#aviso-btn').evaluate(b=>{b.click();b.click();});
+    await p.waitForFunction(()=>document.getElementById('aviso-txt').textContent==='Carta sellada otra vez.');
+    assert.equal(envios,2,'Debe haber un envío inicial y otro de Deshacer');
+    assert.equal(await p.locator('#cap-lista > li.sellada').count(),1);
   } finally {
     liberar();
     await p.unroute('**/api/capsulas',demorar);

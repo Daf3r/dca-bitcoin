@@ -1464,6 +1464,35 @@ dialog p { margin: 8px 0 18px; color: var(--txt2); font-variant-numeric: tabular
 #espera-vista { pointer-events: none; }
 #espera-vista:empty, #aviso:not([hidden]) + #espera-vista { display: none; }
 .aviso .enlace { color: inherit; min-height: var(--toque); }
+/* 414 · Los avisos del libro conservan su contraste sobre el paisaje.
+   Un nombre sin espacios también debe caber junto al sello y la acción. */
+#aviso:not([data-efemeride]) {
+  --ribete:color-mix(in srgb,var(--fondo) 17%,transparent);
+  --tinta-aviso:color-mix(in srgb,var(--fondo) 80%,#ce730c);
+  padding-inline:13px; column-gap:9px;
+  background:radial-gradient(ellipse 11rem 7rem at 100% 75%,#ffa94430,transparent),var(--txt);
+  box-shadow:inset 0 0 0 1px var(--ribete),inset 0 1.5px 0 #ffda9080,0 7px 20px -5px #00152270;
+}
+#aviso-txt { min-width:0; overflow-wrap:anywhere; text-wrap:balance; }
+#aviso-btn {
+  min-width:var(--toque); max-width:100%; padding:5px .69em; line-height:1.2; border-radius:999px;
+  box-shadow:inset 0 0 0 1px var(--ribete); background:color-mix(in srgb,var(--fondo) 6%,transparent);
+  text-decoration:none; font-size:.9rem; font-weight:700; overflow-wrap:anywhere;
+}
+#aviso[data-temporal] #aviso-btn { background:var(--amanecer); color:#301906; box-shadow:var(--metal); }
+#aviso-btn:focus-visible { outline:3px solid var(--fondo); outline-offset:2px; }
+#aviso-btn[aria-busy] {
+  cursor:progress; opacity:1; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+}
+#aviso-btn[aria-busy]::before {
+  content:""; width:.8em; height:.8em; border-radius:50%; border:2px solid currentColor;
+  border-right-color:transparent; flex:none;
+}
+#aviso[data-temporal]:not([data-efemeride])::after { opacity:.67; background:var(--tinta-aviso); }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] #aviso:not([hidden],[data-efemeride]) { animation:aviso-entrada .24s ease-out; }
+}
+@keyframes aviso-entrada { from { opacity:.45; } }
 .aviso[data-efemeride] {
   pointer-events: none; width: fit-content; gap: 10px; flex-wrap: nowrap;
   color: #fff4d9; background: #112e39f5; border: 1px solid #dcb26d85;
@@ -1475,12 +1504,23 @@ dialog p { margin: 8px 0 18px; color: var(--txt2); font-variant-numeric: tabular
 }
 /* (Campamento 69) Lo recién anotado llega sellado: el oso del libro, a la izquierda del aviso, con su sello de lacre y la huella. El
    lacre cae y se asienta (una vez, solo `transform` y `opacity`); con «ninguno», ya puesto. Decorativo. */
-.aviso-sello:not([hidden]) { display: block; flex: none; align-self: flex-end; margin: -18px 0 -4px -8px; pointer-events: none; }
-.aviso-sello .oso-suelo { display: none; }
-/* En el teléfono el aviso suele ir en dos renglones: el oso va en su esquina de abajo, junto a «Deshacer», con su sitio reservado. */
-@media (max-width: 599px) {
-  .aviso:has(.aviso-sello:not([hidden])) { padding-right: 84px; }
-  .aviso-sello:not([hidden]) { position: absolute; right: 12px; bottom: 12px; margin: 0; }
+.aviso-sello:not([hidden]) { display:block; align-self:center; pointer-events:none; line-height:0; }
+.aviso-sello .oso-suelo { display:none; }
+#aviso:has(#aviso-btn:not([hidden])) {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+}
+#aviso:has(#aviso-sello:not([hidden])) { grid-template-columns:auto minmax(0,1fr) auto; }
+@media (max-width:359px) {
+  #aviso:has(#aviso-sello:not([hidden])) { grid-template-columns:auto minmax(0,1fr); }
+  .aviso-sello { grid-row:span 2; }
+  #aviso:has(#aviso-sello:not([hidden])) #aviso-btn { justify-self:start; }
+}
+@media (max-width:479px) {
+  html:is([data-letra="grande"],[data-letra="muy-grande"]) #aviso:has(#aviso-sello:not([hidden])) {
+    grid-template-columns:auto minmax(0,1fr);
+    & .aviso-sello { grid-row:span 2; }
+    & #aviso-btn { justify-self:start; }
+  }
 }
 
 .osito-lacre { transform-box: fill-box; transform-origin: 50% 50%; }

@@ -64,7 +64,22 @@ export function avisar(texto, accion = null, temporal = false, { etiqueta = null
   const b = $('aviso-btn');
   b.hidden = !texto || (temporal && !(accion && etiqueta));
   b.textContent = etiqueta ?? (accion ? 'Reintentar' : 'Cerrar');
-  b.onclick = accion ?? (() => avisar(''));
+  // 414 · Dos toques rápidos sobre «Deshacer» no deben repetir un envío.
+  // La acción puede abrir otro aviso antes de que se resuelva su promesa.
+  b.disabled = false;
+  b.removeAttribute('aria-busy');
+  b.onclick = accion ? async function ejecutar(e) {
+    if (b.disabled) return;
+    b.disabled = true;
+    b.setAttribute('aria-busy', 'true');
+    try { await accion.call(b, e); }
+    finally {
+      if (b.onclick === ejecutar) {
+        b.disabled = false;
+        b.removeAttribute('aria-busy');
+      }
+    }
+  } : () => avisar('');
   // La barra fina (CSS) dura lo mismo que el aviso; se reinicia si llega otro temporal seguido.
   const reiniciarBarra = caja.hasAttribute('data-temporal');
   delete caja.dataset.temporal;
