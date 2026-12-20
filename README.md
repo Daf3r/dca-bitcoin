@@ -1,6 +1,6 @@
 # Libro DCA (autoalojado)
 
-[Luz en el valle · campamentos 389 a 431](docs/decimoctava-expedicion.md) · [Hoja de ruta inicial · campamentos 72 a 88](docs/expedicion.md)
+[Luz en el valle · campamentos 389 a 432](docs/decimoctava-expedicion.md) · [Hoja de ruta inicial · campamentos 72 a 88](docs/expedicion.md)
 
 Registro de compras DCA de Bitcoin con precio en vivo. Flask + SQLite en tu servidor, detrás de Caddy y Cloudflare, con login propio por persona.
 

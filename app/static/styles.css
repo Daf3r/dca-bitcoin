@@ -1523,6 +1523,25 @@ dialog p { margin: 8px 0 18px; color: var(--txt2); font-variant-numeric: tabular
   }
 }
 
+/* El farol ya está en la portada. Durante una espera larga, la acción
+   ocupa el espacio libre de la barra hasta que el libro acepta gestos. */
+#aviso-sello[data-osito=apertura] .oso-portada { display:block; width:68px; height:auto; }
+#aviso-sello[data-osito=apertura] .op-brazo { opacity:0; }
+#aviso:has(#aviso-sello[data-osito=apertura]:not([hidden])) #aviso-btn {
+  background:var(--amanecer); color:#301906; box-shadow:var(--metal);
+}
+@media (max-width:1099px) {
+  #aviso:has(#aviso-sello[data-osito=apertura]:not([hidden])) {
+    bottom:max(12px,env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-ligero],[data-discreto],[data-oculta]) #aviso-sello[data-osito=apertura] .op-luz {
+    transform-origin:center bottom; transform-box:fill-box; animation:farol-espera 1.3s ease-in-out 2;
+  }
+}
+@keyframes farol-espera { 50% { transform:scale(.82,1.16); opacity:.68; } }
+
 .osito-lacre { transform-box: fill-box; transform-origin: 50% 50%; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] .osito-lacre { animation: sello-cae 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) 0.2s backwards; }
 html[data-efectos="todos"] .aviso[data-sello] .osito-sella > .oso { animation: sello-aprieta 0.4s ease-out 0.36s; }
@@ -15317,12 +15336,14 @@ html[data-cielo=noche] .dia-luna { display:inline; }
 
 /* 396 · Instrumentos de la montaña. La luz destaca el último dato. Los
    trazos siguen los precios y las áreas respetan los huecos entre cierres. */
+/* @apertura */
 :root {
   --curva:#ffe4a6;
   --amanecer:linear-gradient(165deg,#ffe197,#ffb24a 55%,#ff942e);
   --metal:inset 0 1px 0 #fff3d6,inset 0 -2px 0 #a9471d91,0 4px 9px -6px #0018218f;
 }
 :root[data-tema=claro] { --curva:#114d4c; }
+/* @fin-apertura */
 :is(#vistas,#dg-rangos,#ob-menu) {
   background:var(--esmalte); box-shadow:var(--realce);
 }

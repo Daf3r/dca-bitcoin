@@ -306,6 +306,29 @@ devuelve siete cierres ficticios. Comprueba que se comparte una sola
 petición y que el aviso conocido ya está presente cuando aparece el tramo.
 El caso del campamento 421 verifica además la respuesta tardía.
 
+## 432 · Un farol durante una espera larga
+
+Una descarga puede quedarse a medias sin avisar de un error. Al retener la
+hoja de estilos o el módulo principal, el saldo ya se veía, pero la meta
+seguía en espera incluso después de 45 segundos simulados. La prueba aísla
+ese caso. Queda por confirmar si explica las pausas esporádicas al limitar
+la CPU.
+
+A los 15 segundos de empezar a cargar el resto del libro, si sigue sin
+aceptar gestos, el oso de la portada ofrece «Recargar». Se aprovechan el
+dibujo y los estilos de entrada. El farol se mueve dos veces con efectos
+completos y se queda quieto con movimiento reducido. La descarga continúa.
+Solo se recarga si se pulsa el botón.
+
+Si llega el libro, se retira el aviso. Cuando el botón tenía el foco, el
+teclado pasa al contenido sin mover la página. Se respetan la cubierta de
+privacidad, las pestañas ocultas, la TV y cualquier otro aviso del libro.
+
+`node tests/dieciseis_cifra.mjs` retiene cada recurso por separado en una
+pantalla de 320 px con letra muy grande. Adelanta el reloj, comprueba el
+botón antes de la hoja final y cubre la recuperación, la recarga manual, la
+prioridad de otro aviso y la salida de la cubierta de privacidad.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.
