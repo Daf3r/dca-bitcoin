@@ -99,7 +99,7 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   }
   const xi = x(pts[0].fecha), xf = x(pts.at(-1).fecha);
   const yPromedio = promDentro ? y(promedio) : null;
-  s += `<defs><linearGradient id="g-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ga-1"/><stop offset="1" class="ga-2"/></linearGradient>` +
+  s += `<defs><linearGradient id="g-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ga-1"/><stop offset=".48" class="ga-medio"/><stop offset="1" class="ga-2"/></linearGradient>` +
     `<linearGradient id="g-trend" gradientUnits="userSpaceOnUse" x1="${f1(xi)}" y1="0" x2="${f1(xf)}" y2="0">${paradas}</linearGradient>` +
     (promDentro ? `<pattern id="g-rayas" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="g-raya" x1="0" y1="0" x2="0" y2="6"/></pattern>` +
       `<clipPath id="g-clip-g"><rect x="0" y="0" width="${W}" height="${f1(yPromedio)}"/></clipPath><clipPath id="g-clip-p"><rect x="0" y="${f1(yPromedio)}" width="${W}" height="${f1(H - yPromedio)}"/></clipPath>` : '') +
@@ -251,8 +251,15 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
 // Hay dos modos: «lectura» (sigue al dedo o al ratón, no se toca) y «fija» (una compra tocada, con «Editar» para el admin).
 const tx = (t, clase, texto) => { const el = t.querySelector(clase); if (el) el.textContent = texto; };
 
-function posicionar(t, px) {
-  t.style.setProperty('--cx', `${f1(px)}px`); // el CSS la mantiene dentro del gráfico (clamp) y por encima del dedo
+function posicionar(t, g, px, py) {
+  // Reservar los 208 px de la ficha y el vuelo del gráfico fuera de la
+  // columna. Si no hay un lado libre, usar la mitad opuesta en vertical.
+  // Se reutiliza el encuadre, sin medir el DOM al arrastrar el dedo.
+  const lado = Math.max(px, g.W - px) < 244 ? '' : px >= g.W / 2 ? 'izq' : 'der';
+  if (lado !== t.dataset.lado) t.dataset.lado = lado;
+  t.toggleAttribute('data-bajo', !lado && py < g.H / 2);
+  if (lado) t.style.setProperty('--cy', `${f1(py * 100 / g.H)}%`);
+  t.style.setProperty('--cx', `${f1(px * 100 / g.W)}%`);
 }
 
 function tarjetaLectura(g, p, compra, desde) {
@@ -266,7 +273,7 @@ function tarjetaLectura(g, p, compra, desde) {
   tx(t, '.gt-precio', `BTC ${usd0(p.p)}`);
   tx(t, '.gt-sub', p.vivo ? '' : `${g.referencia.vivo ? 'Desde entonces' : 'Al último cierre'} ${pct(desde)}`);
   tx(t, '.gt-nota', compra ? textoCompra(g, compra) : '');
-  posicionar(t, g.x(p.fecha));
+  posicionar(t, g, g.x(p.fecha), g.y(p.p));
   t.hidden = false;
 }
 
@@ -294,7 +301,7 @@ function fijar(g, punto, anunciar = true) {
   tx(t, '.gt-nota', [venta || c.fecha > g.referencia.fecha ? '' : `${g.referencia.vivo ? 'Hoy' : 'Al último cierre'} ${usdSigno(valor - c.monto)} (${pct((valor / c.monto - 1) * 100)})`, c.nota ? `«${c.nota}»` : ''].filter(Boolean).join(' · '));
   const editar = t.querySelector('.gt-editar');
   if (editar) { editar.hidden = !g.editar || Boolean(c.grupo); editar.dataset.id = String(c.id ?? ''); }
-  posicionar(t, punto.x);
+  posicionar(t, g, punto.x, punto.y);
   t.hidden = false;
   if (anunciar && g.sr) g.sr.textContent = `${t.querySelector('.gt-fecha').textContent}. ${t.querySelector('.gt-precio').textContent}. ${t.querySelector('.gt-sub').textContent}. ${t.querySelector('.gt-nota').textContent}`;
 }

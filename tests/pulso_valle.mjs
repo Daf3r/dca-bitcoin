@@ -76,6 +76,10 @@ try{
         return r.alto;
       };
       const alto=await medir();
+      const astro=tarjeta.locator('#red-sierra :is(.re-sol,.re-luna):visible circle').first();
+      await astro.waitFor();
+      const disco=await astro.boundingBox();
+      assert.ok(Math.abs(disco.width-disco.height)<.6,'El astro conserva su diámetro con cualquier alto de la tarjeta');
       const arboleda=await p.locator('#red-sierra svg').evaluate(svg=>{
         const area=svg.viewBox.baseVal, dibujo=svg.getBBox();
         return dibujo.x>=area.x && dibujo.x+dibujo.width<=area.width;

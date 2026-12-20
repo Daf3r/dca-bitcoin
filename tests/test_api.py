@@ -395,7 +395,7 @@ check(all(anon.get(f"/icon-{t}-{k}.svg").status_code == 200 for t in ("luna", "o
 check(anon.get("/curvas.svg").status_code == 200, "curvas.svg (fondo del tema claro) es público")
 check(anon.get("/tiendas.svg").status_code == 200, "los toldos del valle son públicos")
 check(anon.get("/orillas.svg").status_code == 200, "el dibujo compartido de las orillas es público")
-check(anon.get("/insignias.svg").status_code == 200, "las insignias de los cuatro oficios son públicas")
+check(anon.get("/insignias.svg").status_code == 200, "las insignias de los oficios del valle son públicas")
 # --- Tema claro/oscuro: tema.js público (lo piden también la entrada y el HTML), bloqueante en <head> y sin inline
 r = anon.get("/tema.js")
 check(r.status_code == 200 and r.mimetype == "text/javascript" and "libro.tema" in r.get_data(as_text=True), "tema.js público")

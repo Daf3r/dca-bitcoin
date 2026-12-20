@@ -96,6 +96,24 @@ async function comprobarFechas(p) {
   assert.deepEqual(casos,[],'Fechas legibles en las cuatro vistas');
 }
 
+// La ficha de consulta debe dejar a la vista el extremo elegido.
+async function comprobarGlobo(p) {
+  const previo=await p.evaluate(()=>scrollY);
+  const dibujo=p.locator('#lienzo');
+  await dibujo.locator('.g-linea').waitFor();
+  for (const tecla of ['Home','End']) {
+    await dibujo.press(tecla);
+    const libre=await p.evaluate(()=>{
+      const punto=document.querySelector('#lienzo .gc-p').getBoundingClientRect();
+      const aviso=document.querySelector('#g-tarjeta').getBoundingClientRect();
+      return aviso.width>0&&punto.width>0&&(punto.right<aviso.left||punto.left>aviso.right||punto.bottom<aviso.top||punto.top>aviso.bottom);
+    });
+    assert.ok(libre,'Punto de precio visible al pulsar '+tecla);
+  }
+  await dibujo.blur();
+  await p.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),previo);
+}
+
 const nav = await chromium.launch(), libro = await servidor('portafolio');
 try {
   for (const [lector, tema, letra, medidas] of [
@@ -148,6 +166,7 @@ try {
           if(movil)assert.ok(Math.abs(geometria.margen)<2,aviso);
           if(!movil || height>520)assert.ok(geometria.farol!==null && geometria.farol<=1.5 && geometria.indicador,aviso);
           else assert.equal(geometria.farol,null,aviso);
+          if(tab==='graficos')await comprobarGlobo(p);
           if(tab==='movimientos')await foto('ruta-'+width+'-'+tema);
         }
         await p.locator('#minicab').click();
