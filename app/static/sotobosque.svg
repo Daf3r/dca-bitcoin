@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 72" fill="none" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="lago" x2="0" y2="1">
+      <stop stop-color="#389c99" stop-opacity=".32"/><stop offset="1" stop-color="#167581" stop-opacity=".03"/>
+    </linearGradient>
+    <path id="pino" d="M0 0L-7 16l4-1-9 14 6-2-11 15 10-4-15 18H22L7 38l10 4L6 27l6 2-9-14 4 1Z"/>
+    <g id="orilla" fill="#021923">
+      <use href="#pino" x="6" y="19"/><use href="#pino" transform="translate(25 33) scale(.72)"/>
+      <use href="#pino" transform="translate(42 14) scale(1.08)"/>
+      <use href="#pino" transform="translate(67 37) scale(.64)"/>
+      <use href="#pino" transform="translate(80 48) scale(.44)"/>
+    </g>
+  </defs>
+  <path fill="url(#lago)" d="M0 7L32 25l16-5 37 22 15-5 48 16 28-8 35 5 22-7 32 6 41-21 30 10 24-8 16 5 26-17 27 7 23-15 28 1V72H0Z"/>
+  <path fill="#096071" fill-opacity=".28" d="M0 13Q32 8 90 30T192 45T325 52T480 16V72H0Z"/>
+  <path d="M0 12Q32 8 90 30T192 45T325 52T480 16M0 34Q25 30 65 38T160 49T295 63T480 27M25 67Q90 58 122 47T202 39T314 49T418 36L480 12" stroke="#6cded1" stroke-opacity=".36" stroke-width="1"/>
+  <g opacity=".76"><use href="#orilla"/><use href="#orilla" transform="translate(480) scale(-1 1)"/></g>
+</svg>

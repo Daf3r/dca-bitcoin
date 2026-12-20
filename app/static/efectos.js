@@ -96,7 +96,17 @@
     aplicar();
   });
   aplicar();
-  window.libroEfectos = { preferencia, efectivo, ligero, fijar };
+  // Una carga costosa puede ocupar más que la duración de la transición.
+  // Esperar solo las entradas de este panel. Las animaciones ambientales
+  // duran indefinidamente y los cambios rápidos cancelan la entrada previa.
+  function alTerminar(panel, nombres, fin) {
+    if (raiz.dataset.efectos === 'ninguno' || !panel.getAnimations) { fin(); return; }
+    requestAnimationFrame(() => {
+      const entradas = panel.getAnimations({ subtree:true }).filter(a => nombres.includes(a.animationName));
+      Promise.allSettled(entradas.map(a => a.finished)).then(fin);
+    });
+  }
+  window.libroEfectos = { preferencia, efectivo, ligero, fijar, alTerminar };
 
   // Pausar lo que no se ve.
   const alVisibilidad = () => {
@@ -146,10 +156,10 @@
         tarjetas.unobserve(target);
         if (raiz.dataset.efectos !== 'todos' || target.matches(':focus-within')) continue;
         target.toggleAttribute('data-aparece', true);
-        setTimeout(() => target.removeAttribute('data-aparece'), 500);
+        alTerminar(target, ['pagina-llega','dh-sube','dh-rotulo'], () => target.removeAttribute('data-aparece'));
       }
     });
-    for (const tarjeta of document.querySelectorAll('.tramo, .diario, .rep-ganancia, .rep-const, .dh-hoy, .capsulas, .rep-anios')) tarjetas.observe(tarjeta);
+    for (const tarjeta of document.querySelectorAll('.tramo, .diario, .rep-ganancia, .rep-const, .dh-hoy, .capsulas, .rep-anios, #dh-cifras, #dh-cordillera')) tarjetas.observe(tarjeta);
     // (Rendimiento iPhone) Mientras se desliza con la escena a la vista, el ambiente que se repite sin fin (estrellas, nubes,
     // luciérnagas, humo…) se queda quieto (`data-desliza` en la escena; la lista está en styles.css) y retoma donde iba 200 ms después
     // del último desplazamiento. Safari pinta esas animaciones en el procesador: cada una repinta su trozo de la escena, y en cada

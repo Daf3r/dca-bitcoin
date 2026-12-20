@@ -189,13 +189,15 @@ function colocarInvita() {
   nav.style.setProperty('--inv-x', `${Math.round(r.left - n.left + 3 - anchoInvita)}px`);
   nav.dataset.invita = '';
 }
-let entraT = 0;
+let turnoEntrada = 0;
 /** (Campamento 68) Lo que llega al cambiar de pestaña entra desde su lado (el CSS lo anima según los efectos; aquí solo se dice de dónde). */
 function entrar(de, a) {
   const cuerpo = $('principal');
   cuerpo.dataset.entra = PESTANAS.indexOf(a) < PESTANAS.indexOf(de) ? 'izq' : 'der';
-  clearTimeout(entraT);
-  entraT = setTimeout(() => delete cuerpo.dataset.entra, 380);
+  const turno = ++turnoEntrada;
+  window.libroEfectos.alTerminar(cuerpo, ['pe-entra','pe-saludo','cota-llega'], () => {
+    if (turno === turnoEntrada) delete cuerpo.dataset.entra;
+  });
 }
 
 function aplicar() {

@@ -7140,10 +7140,17 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .secundario.sigue::
 .dh-cifras small { color: var(--txt2); font-size: 0.8125rem; line-height: 1.3; }
 .dh-cifras small:empty { display: none; }
 @media (min-width: 700px) { .dh-cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); } .dh-cifras > div { padding: 18px 22px 20px; } .dh-cifras b { font-size: 2.1rem; } }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-entra] .dh-cifras > div { animation: pe-entra 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards; --pe-dx: 0px; }
-html[data-efectos="todos"] .cuerpo[data-entra] .dh-cifras > div:nth-child(2) { animation-delay: 0.06s; }
-html[data-efectos="todos"] .cuerpo[data-entra] .dh-cifras > div:nth-child(3) { animation-delay: 0.12s; }
-html[data-efectos="todos"] .cuerpo[data-entra] .dh-cifras > div:nth-child(4) { animation-delay: 0.18s; }
+/* 402 · Los números se leen desde el primer cuadro. El pequeño relieve
+   se presenta una vez al quedar a la vista. */
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos] .dh-cifras[data-aparece] > div {
+    animation:dh-rotulo .32s ease-out backwards;
+    &:nth-child(2) { animation-delay:.04s; }
+    &:nth-child(3) { animation-delay:.08s; }
+    &:nth-child(4) { animation-delay:.12s; }
+  }
+}
+@keyframes dh-rotulo { from { transform:translateY(7px); } }
 /* El cartel de la película. */
 .dh-peli { position: relative; overflow: hidden; isolation: isolate; }
 .dh-peli::before { content: ""; position: absolute; z-index: -1; right: -6%; bottom: 0; width: 62%; height: 150%; pointer-events: none;
@@ -7217,11 +7224,17 @@ html[data-efectos="ninguno"] .dh-sec { transition: none; }
 .dh-pico small { flex: none; height: 26px; display: grid; place-items: center; width: 100%; color: var(--txt2); font-size: 0.75rem; font-variant-numeric: tabular-nums; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--s3) 70%, transparent); }
 .dh-cordillera[data-n="8"] b, .dh-cordillera[data-n="9"] b, .dh-cordillera[data-n="10"] b, .dh-cordillera[data-n="11"] b, .dh-cordillera[data-n="12"] b { font-size: 0.625rem; letter-spacing: -0.03em; }
 @media (min-width: 700px) { .dh-cord-k { margin: 14px 22px 0; } .dh-cordillera { height: 150px; padding: 0 16px; } }
-@keyframes dh-sube { from { transform: scaleY(0.05); } }
-html[data-efectos="todos"] .cuerpo[data-entra] .dh-pico i { animation: dh-sube 0.6s var(--resorte, ease-out) backwards; }
-html[data-efectos="todos"] .cuerpo[data-entra] .dh-pico:nth-child(2) i { animation-delay: 0.05s; } html[data-efectos="todos"] .cuerpo[data-entra] .dh-pico:nth-child(3) i { animation-delay: 0.1s; }
-html[data-efectos="todos"] .cuerpo[data-entra] .dh-pico:nth-child(4) i { animation-delay: 0.15s; } html[data-efectos="todos"] .cuerpo[data-entra] .dh-pico:nth-child(5) i { animation-delay: 0.2s; }
-html[data-efectos="todos"] .cuerpo[data-entra] .dh-pico:nth-child(n+6) i { animation-delay: 0.25s; }
+@keyframes dh-sube { from { transform:scaleY(.12); } }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos] .dh-cordillera[data-aparece] .dh-pico {
+    & i { animation:dh-sube .6s ease-out backwards; }
+    &:nth-child(2) i { animation-delay:.05s; }
+    &:nth-child(3) i { animation-delay:.1s; }
+    &:nth-child(4) i { animation-delay:.15s; }
+    &:nth-child(5) i { animation-delay:.2s; }
+    &:nth-child(n+6) i { animation-delay:.25s; }
+  }
+}
 @media (forced-colors: active) { .dh-pico i { background: CanvasText; } .dh-pico.hoy i { background: Highlight; } }
 /* (68) El segundero del reloj del bloque: una cuenta de bronce que da la vuelta al aro cada minuto (un giro del grupo dentro de su SVG
    pequeño; solo con «todos» y solo con «Gráficos» a la vista: en otra pestaña la tarjeta no se pinta). Con menos efectos no sale. */
@@ -15274,6 +15287,260 @@ html[data-contraste=alto] :is(#l-buscar,#l-filtros,#l-chips button,#l-mas-c inpu
 #d-comp .cp-alt { background:linear-gradient(135deg,#fff9e685,#eee8c23d),#28696821; border:1px solid #a879413d; }
 #d-comp .cp-despues { box-shadow:0 0 0 2px var(--cp-papel),0 0 0 3px #aa7313; }
 #d-comp .cp-sello-ico { transform:rotate(-7deg); box-shadow:0 2px 4px #74321538,inset 0 0 0 1px #aa692840; }
+
+/* 399 · El acceso es una ilustración pública. Las luces marcan el camino
+   completo, sin consultar el libro ni dibujar un avance personal. */
+.pag-login .sendero-tierra path { stroke:#d78032; }
+.pag-login .sendero-borde path { stroke:#964825; }
+.pag-login .sendero { stroke:#fff8c6; stroke-width:2.5; opacity:.94; stroke-dasharray:1 10; }
+.pag-login .sendero-detalle { opacity:.58; }
+.pag-login .l-orilla { display:none; }
+.pag-login .login-caja input:not([type=checkbox]) {
+  background-color:var(--papel); color:var(--txt);
+  border-color:var(--vidrio-medio); border-radius:14px;
+  box-shadow:inset 0 2px 6px #001d3738,0 1px 0 var(--vidrio-alto);
+}
+.pag-login .login-caja input[aria-invalid=true] { border-color:var(--baja); }
+.pag-login .login-caja .guardar {
+  background:var(--amanecer); color:#2d1909; box-shadow:var(--metal);
+  font-family:var(--serif); font-weight:680; font-size:1.23rem; border-radius:16px;
+}
+.pag-login .l-simbolo {
+  width:1.22em; height:1.22em; display:inline-block; vertical-align:-.22em; margin-right:.45em;
+  stroke:var(--tinta-oro); stroke-width:1.85; stroke-linejoin:round; stroke-linecap:round; fill:none;
+}
+.pag-login #l-ver { display:flex; align-items:center; justify-content:center; padding-inline:10px; }
+#l-ver[aria-pressed=false] .l-tapa { display:none; }
+.pag-login .l-clave-caja input { padding-right:6.3rem; }
+#l-oso { width:min(44%,170px); }
+.op-izq .op-mano { transform:translate(-61px,-45px) rotate(-9deg); }
+:is(html[data-entrada=clave],html:has(#l-ver[aria-pressed=true])) #l-oso .op-manga,
+html:not([data-entrada=clave]):not(:has(#l-ver[aria-pressed=true])) #l-oso .op-brazo { opacity:0; }
+@media (min-height:521px), (max-aspect-ratio:149/100) {
+  .pag-login .login {
+    background:url("sotobosque.svg") center bottom / 100% clamp(42px,6vh,72px) no-repeat,
+               url("relieve.svg") top center / 470px 305px repeat,
+               radial-gradient(ellipse at 88% 6%,color-mix(in srgb,var(--agua) 12%,transparent),transparent 55%),
+               var(--fondo);
+  }
+  .l-portada { position:relative; border-color:var(--tinta-oro); }
+  .l-portada::before,.l-portada::after {
+    content:""; position:absolute; bottom:-4px; width:6px; height:6px;
+    background:var(--tinta-oro); transform:rotate(45deg);
+  }
+  .l-portada::after { right:0; }
+  .l-portada::before { left:0; }
+  .login-caja .l-otro { color:var(--tinta-oro); font-weight:650; }
+  .pag-login .login-caja .login-pie { text-align:center; color:var(--txt2); }
+  .pag-login .l-comp { color:var(--txt2); }
+}
+@media (max-width:919px), (max-height:599px) {
+  @media (min-height:521px), (max-aspect-ratio:149/100) {
+    .pag-login .l-orilla {
+      display:block; position:absolute; pointer-events:none; width:100%; height:22px; bottom:calc(100% - 1px);
+      color:var(--arista); fill:var(--fondo);
+    }
+    .pag-login .login { z-index:1; padding-top:5px; padding-bottom:max(46px,env(safe-area-inset-bottom)); }
+    .pag-login .login-caja { align-content:start; }
+  }
+}
+@media (max-height:720px) and (max-aspect-ratio:149/100) {
+  .pag-login .l-orilla { height:14px; }
+  .pag-login .login { padding-top:4px; }
+  #l-oso { width:min(38%,118px); }
+}
+@media (max-height:520px) and (min-aspect-ratio:3/2) {
+  .pag-login :is(.campo-l, #l-ver) .l-simbolo { display:none; }
+  .pag-login .login-caja .guardar { font-size:1rem; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-ligero],[data-discreto],[data-reposo],[data-oculta]) {
+    & #l-oso .op-luz { transform-origin:center bottom; transform-box:fill-box; animation:po-llama 2.8s ease-in-out alternate infinite; }
+    & #l-oso :is(.op-manga,.op-brazo) { transition:opacity .18s ease-out; }
+  }
+}
+html[data-contraste=alto] .pag-login .login-caja input:not([type=checkbox]) { border:2px solid currentColor; }
+@media (forced-colors:active) {
+  .pag-login .login-caja .guardar { border:2px solid ButtonText; }
+}
+
+/* 400 · La mesa del escribano. La sierra usa el espacio libre entre el
+   título y el cierre. El asa y los importes conservan sus coordenadas. */
+#hoja .hoja-panel {
+  background: url("relieve.svg") top center / 495px 320px repeat,
+    radial-gradient(ellipse 90% 350px at 0 0,color-mix(in srgb,var(--agua) 11%,transparent),transparent),
+    var(--fondo);
+}
+#hoja .hoja-asa { background:var(--vidrio-medio); }
+#hoja .hoja-cab { isolation:isolate; }
+#hoja .hoja-cab h2 { flex:0 1 auto; text-wrap:balance; }
+#hoja .h-cordal {
+  z-index:-1; pointer-events:none; position:relative; container-type:inline-size;
+  flex:1 0 0; align-self:stretch; margin-inline:-4px;
+}
+@container (min-width:2rem) {
+  #hoja .h-cordal::after {
+    content:""; position:absolute; inset:-10px calc(-52px - var(--hp-r)) -6px -9px;
+    background:url("cordal.svg") right bottom / auto clamp(55px,84cqi,65px) no-repeat;
+    mask-image:linear-gradient(90deg,transparent,#000 43%);
+  }
+}
+#hoja #hoja-cerrar { flex:none; background-color:var(--papel); box-shadow:var(--realce); }
+#hoja .h-tipo {
+  background:var(--esmalte); box-shadow:var(--realce); color:var(--txt);
+}
+#hoja .h-tipo button:not([aria-pressed=true]) { color:var(--txt); }
+#hoja #h-tipo [aria-pressed=true] { background:var(--amanecer); box-shadow:var(--metal); color:#2d1909; }
+#hoja :is(#h-dia,#h-sentido) [aria-pressed=true],
+#hoja .h-ficha[aria-checked=true] { box-shadow:inset 0 1px 0 #ffffffe3, inset 0 -2px 0 #3726173d, 0 2px 6px -3px #001922ba; }
+#hoja :is(.h-sats,.h-usd,.h-nota-campo,.h-fecha-otro) input:not([aria-invalid=true]) {
+  background-color:var(--papel); color:var(--txt);
+}
+#hoja #h-pago input:not([aria-invalid=true]) { border-color:transparent; box-shadow:0 0 0 1.5px var(--campo-filo) inset; }
+#hoja #h-sats:not([aria-invalid=true]):focus {
+  outline-color:var(--tinta-oro); box-shadow:0 0 0 4px color-mix(in srgb,var(--lumbre) 13%,transparent);
+}
+#hoja :where(#h-fecha-l,.h-nota-campo,.h-ficha,.h-rapidas) .ico {
+  color:var(--tinta-oro); width:1.19em; height:1.19em; vertical-align:-.22em; margin-right:.4em;
+}
+#hoja .h-rapidas button {
+  container-type:inline-size; background:var(--esmalte); box-shadow:var(--realce);
+  padding-inline:9px; text-wrap:pretty;
+}
+#hoja .h-rapidas button::after { border-color:var(--tinta-oro); }
+#hoja .h-rapidas span { padding-right:8px; }
+#hoja .h-rapidas strong { color:var(--tinta-oro); }
+#hoja #h-repetir .ico { fill:currentColor; }
+#hoja .h-ficha { container-type:inline-size; flex-wrap:nowrap; }
+#hoja .h-ficha-datos {
+  display:flex; flex-wrap:wrap; gap:1px 5px; align-items:center;
+  justify-content:center; min-width:0;
+}
+#hoja .h-ficha:not(.h-ficha-nueva,[aria-checked=true]) {
+  background:var(--esmalte); box-shadow:var(--realce);
+}
+#hoja .h-ficha .ico { margin:0 .3rem 0 0; width:1.42rem; height:1.42rem; stroke-width:1.8; }
+#hoja .h-ficha[aria-checked=true] .ico { color:inherit; }
+@container (max-width:9.5rem) {
+  #hoja .h-ficha .ico { display:none; }
+}
+@container (max-width:9.4rem) {
+  #hoja .h-rapidas .ico { display:none; }
+}
+#hoja .hoja-bot {
+  background:url("sotobosque.svg") center bottom / 100% 39px no-repeat,linear-gradient(var(--s1),var(--fondo));
+  border-color:var(--vidrio-medio);
+}
+#hoja #guardar:not([data-falta="1"],:disabled) { background:var(--amanecer); color:#2d1909; box-shadow:var(--metal); }
+#hoja #guardar[data-falta="1"] {
+  background:var(--papel);
+  box-shadow:inset 0 0 0 1.5px var(--campo-filo),inset 0 5px 13px -4px var(--vidrio-medio);
+}
+@media (hover:hover) {
+  #hoja :is(.h-rapidas button,.h-ficha,.h-tipo button):not([aria-disabled=true],[aria-checked=true],[aria-pressed=true]):hover {
+    background:var(--s2); box-shadow:inset 0 0 0 1.5px var(--arista);
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-ligero],[data-discreto],[data-oculta],[data-reposo]) {
+    & #hoja.abierta .h-cordal::after { animation:h-alba .61s ease-out both; }
+    & #hoja.abierta :is(.h-ficha[aria-checked=true],.h-tipo [aria-pressed=true]) { animation:h-elegida .24s ease-out; }
+  }
+}
+@keyframes h-alba { from { opacity:.4; transform:translateY(5px); } }
+@keyframes h-elegida { from { scale:.97; } }
+@media (forced-colors:active) {
+  #hoja .h-cordal::after { visibility:hidden; }
+  #hoja :is(.h-tipo [aria-pressed=true],.h-ficha[aria-checked=true]) { outline:2px solid Highlight; outline-offset:-4px; }
+}
+
+/* 401 · Una casa junto al lago. El título queda fijo al recorrer los
+   ajustes. El nombre se compone en HTML, fuera del paisaje. */
+#d-cuenta {
+  background:url("relieve.svg") center top / 500px 325px repeat,
+    radial-gradient(ellipse 124% 380px at 0 2%,color-mix(in srgb,var(--agua) 13%,transparent),transparent),
+    var(--fondo);
+}
+#d-cuenta .dc-cab {
+  background:url("relieve.svg") center top / 500px 325px repeat,linear-gradient(110deg,var(--s1),var(--fondo));
+  box-shadow:0 1px 0 var(--vidrio-bajo),0 6px 8px -7px #01162180;
+}
+#d-cuenta .dc-cab h2 {
+  font-weight:650; letter-spacing:-.025em; line-height:1.13; text-wrap:balance;
+}
+#dc-quien {
+  --cielo-perfil:#175866; padding-block:28px 9px; padding-right:46%;
+  background: url("cordal.svg") 50% -13px / 106% 91% no-repeat,
+    radial-gradient(ellipse 48% 94% at 61% 39%,#ffcf73,#b07c67 32%,transparent 83%),
+    linear-gradient(165deg,#082637 20%,var(--cielo-perfil) 72%,#458b84 73%);
+  box-shadow:0 0 0 1px var(--vidrio-medio),0 3px 8px -5px #011a25;
+}
+#dc-quien .dc-risco {
+  width:100%; height:100%; max-height:135px; max-width:none; right:0; z-index:-2;
+}
+#dc-quien::after { content:none; }
+#dc-quien > span:not(.avatar) { position:relative; z-index:auto; text-shadow:0 1px 4px #022537; }
+/* El resguardo crece con el nombre. El paisaje libre a la derecha deja
+   espacio para la pata que saluda, también con letra grande. */
+#dc-quien > span:not(.avatar)::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  inset:-14px -15px -50px -135px; border-radius:0 32px 0 0;
+  background:linear-gradient(114deg,#062d39,#0b4249f5 72%,#0c383de6);
+  box-shadow:0 -1px 0 #8de4db91,4px 0 12px -4px #0922328a;
+}
+#dc-quien .avatar { z-index:0; box-shadow:0 0 0 2px #093b45,0 0 0 4px #ffdb72,0 4px 9px 0 #061f2f99; }
+#dc-quien small { color:#e7ffee; }
+#dc-favoritos button, #dc-opciones button:not([aria-pressed=true]), #dc-editar {
+  background:var(--esmalte); border-color:var(--vidrio-medio); box-shadow:inset 0 1px 0 var(--vidrio-alto),0 3px 7px -5px #021b26;
+}
+#dc-favoritos button:first-child, #dc-fijar {
+  background:linear-gradient(153deg,#227868,#124d4c); color:#fff8df;
+}
+html:not([data-tema=claro]) #dc-favoritos button:first-child, html:not([data-tema=claro]) #dc-fijar {
+  background:linear-gradient(156deg,#d0ffe5,#91e4c3 63%,#72c7b2); color:#082d30;
+}
+#dc-editar { background-color:var(--s1); box-shadow:var(--realce); padding-inline:10px; }
+#dc-opciones button[aria-pressed=true] { background:var(--papel); border-color:var(--tinta-oro); }
+#dc-menu .dc-lista .dc-grupo {
+  color:var(--txt2); display:flex; align-items:center; gap:10px; text-wrap:balance;
+}
+#dc-menu .dc-lista .dc-grupo::after {
+  content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--tinta-oro),var(--vidrio-medio));
+}
+#dc-menu .dc-lista .dc-sec:not(.dc-sec-salir)>button, #dc-menu .dc-mas > summary {
+  background:linear-gradient(101deg,color-mix(in srgb,var(--agua) 9%,transparent),transparent 59%),var(--s1);
+  box-shadow:inset 1px 0 0 var(--vidrio-medio),inset -1px 0 0 var(--vidrio-medio),inset 0 -1px 0 var(--vidrio-bajo);
+}
+#dc-menu .dc-lista .dc-sec:not(.dc-sec-salir)>button:is([data-borde=pri],[data-borde=solo]) {
+  background:var(--esmalte); box-shadow:var(--canto-fino);
+}
+#dc-menu .dc-lista .dc-sec button .dc-trazo, #dc-menu #dc-avisos-btn .ico { color:var(--tinta-oro); }
+#dc-menu .dc-lista .dc-v { color:var(--txt2); }
+#dc-menu #dc-sec-salir .dc-salir { color:var(--txt); box-shadow:inset 0 0 0 1.5px var(--vidrio-medio); }
+#dc-menu .dc-lista .dc-sec .dc-mas-lista button { background:var(--papel); }
+@media (max-width:365px) {
+  #dc-quien { padding-right:42%; }
+  #dc-quien > span:not(.avatar)::before { right:-10px; border-top-right-radius:21px; }
+  #dc-quien .dc-risco { width:83%; }
+}
+@media (hover:hover) {
+  #dc-menu :is(.dc-lista .dc-sec,#dc-favoritos,#dc-opciones,.dc-acc-cab) button:not(:disabled):hover,
+  #dc-menu .dc-lista .dc-sec button:hover, #dc-menu .dc-lista .dc-mas > summary:hover {
+    box-shadow:inset 0 0 0 2px var(--arista);
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-ligero],[data-discreto],[data-oculta],[data-reposo]) {
+    & #d-cuenta[open] #dc-quien[data-visible] .dc-estela { animation:dc-reflejo 3.6s ease-in-out alternate infinite; }
+    & #d-cuenta[open] #dc-quien[data-visible] .dc-humo { animation:mes-chimenea 4.2s ease-in-out infinite; }
+  }
+}
+@keyframes dc-reflejo { to { opacity:.62; transform:translateX(4px); } }
+@media (forced-colors:active) {
+  #dc-quien > span:not(.avatar)::before, #dc-quien .dc-risco { display:none; }
+  #dc-quien > span:not(.avatar) { text-shadow:none; }
+  #dc-menu :is(button,summary) { border:1px solid ButtonText; }
+}
 
 /* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
 :root { --fin-estilos: 1; }

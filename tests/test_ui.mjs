@@ -2519,8 +2519,8 @@ try {
         const r = u.getBBox();
         return r.width > 0 && r.height > 0 ? u.getAttribute('href') : null;
       }));
-      eq(trazos, ['cordillera', 'columnas', 'bitacora', 'flujos', 'sumar', 'traslado', 'externo', 'rayo', 'copiar', 'campana', 'lapiz', 'sube', 'baja', 'zopilote', 'bocina', 'libro', 'reproducir', 'pausa', 'campanario', 'cima-alcanzada'].map((n) => `#i-${n}`), 'guía: los 20 símbolos tienen trazos visibles, incluida la bandera del campamento');
-      ok(ic.iconos.length === 20 && ic.iconos.every(Boolean) && ic.avatares === 8 && ic.medallas === 4 && ic.ilus === 3, 'guía: muestra los 20 iconos, los avatares, las medallas y las ilustraciones');
+      eq(trazos, ['cordillera', 'columnas', 'bitacora', 'flujos', 'sumar', 'traslado', 'externo', 'rayo', 'monedas', 'billetera', 'exchange', 'fecha', 'copiar', 'campana', 'lapiz', 'sube', 'baja', 'zopilote', 'bocina', 'libro', 'reproducir', 'pausa', 'campanario', 'cima-alcanzada'].map((n) => `#i-${n}`), 'guía: los 24 símbolos tienen trazos visibles, incluidos los cuatro de Anotar');
+      ok(ic.iconos.length === 24 && ic.iconos.every(Boolean) && ic.avatares === 8 && ic.medallas === 4 && ic.ilus === 3, 'guía: muestra los 24 iconos, los avatares, las medallas y las ilustraciones');
       for (const w of [320, 768, 1280]) {
         await g.p.setViewportSize({ width: w, height: 800 });
         await g.p.waitForTimeout(200);
@@ -13317,11 +13317,20 @@ try {
       await inicio.goto(`${srv.url}/login`);
       const entrarVisible = await inicio.evaluate(() => document.getElementById('l-entrar').getBoundingClientRect().bottom <= innerHeight);
       ok(entrarVisible,'86 · la acción de entrar cabe en 320 × 568');
+      const mangas = () => inicio.locator('#l-oso .op-brazo').evaluateAll((brazos) => brazos.map(b => getComputedStyle(b).opacity));
+      eq(await mangas(), ['0','0'], '399 · al llegar, una mano sostiene el farol');
       await inicio.focus('#l-usuario');
       await inicio.keyboard.press('Tab');
-      const gesto = await inicio.evaluate(()=>[document.activeElement.id, getComputedStyle(document.querySelector('.op-mano')).transform !== 'none',
+      const gesto = await inicio.evaluate(()=>[document.activeElement.id, getComputedStyle(document.querySelector('#l-oso .op-manga')).opacity === '0',
         document.querySelectorAll('#l-oso [data-sats]').length, document.querySelector('#l-oso').getAnimations({subtree:true}).length]);
       eq(gesto,['l-clave',true,0,0],'86 · el pequeño se tapa los ojos por foco y respeta el movimiento reducido');
+      eq(await mangas(), ['1','1'], '399 · al enfocar la clave, ambas manos se levantan');
+      await inicio.press('#l-ver','Enter');
+      await inicio.focus('#l-usuario');
+      eq(await mangas(), ['1','1'], '399 · mantiene la mirada tapada mientras la clave está a la vista');
+      await inicio.press('#l-ver','Enter');
+      await inicio.focus('#l-usuario');
+      eq(await mangas(), ['0','0'], '399 · vuelve al farol al ocultar y salir del campo');
       await inicio.press('#l-a-codigo','Enter');
       ok(await inicio.locator('#l-codigo').isVisible(),'86 · entra con el código por teclado');
       await inicio.close();

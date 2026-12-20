@@ -1,0 +1,58 @@
+<svg viewBox="0 0 300 82" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <defs>
+    <radialGradient id="aurora">
+      <stop stop-color="#ffeda0"/><stop offset=".24" stop-color="#ffb439" stop-opacity=".95"/>
+      <stop offset=".52" stop-color="#ff9650" stop-opacity=".44"/><stop offset="1" stop-color="#ff8b3c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sol" x2="0" y2="1">
+      <stop stop-color="#fff8c3"/><stop offset="1" stop-color="#ffae2f"/>
+    </linearGradient>
+    <linearGradient id="hielo" x2="0" y2="1">
+      <stop stop-color="#ffdda0"/><stop offset=".47" stop-color="#ffb980"/><stop offset="1" stop-color="#a75c60"/>
+    </linearGradient>
+    <linearGradient id="bosque" x2=".8" y2=".55">
+      <stop stop-color="#0f253b"/><stop offset=".53" stop-color="#143c51"/><stop offset="1" stop-color="#247064"/>
+    </linearGradient>
+    <linearGradient id="luz" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity="0"/><stop offset=".25" stop-color="white"/>
+    </linearGradient>
+    <mask id="cielo"><rect width="300" height="82" fill="url(#luz)"/></mask>
+    <path id="pino" d="M0 0-3 7-1 6-5 12-3 11-7 18-4 17-8 23H8L4 17 7 18 3 11 5 12 1 6 3 7Z"/>
+    <g id="pinar">
+      <use href="#pino" transform="translate(0 6) scale(.65)"/>
+      <use href="#pino" transform="translate(8 1) scale(.85)"/>
+      <use href="#pino" transform="translate(13 8) scale(.54)"/>
+      <use href="#pino" transform="translate(20 4) scale(.78)"/>
+      <use href="#pino" transform="translate(25 10) scale(.5)"/>
+    </g>
+  </defs>
+  <g mask="url(#cielo)">
+    <ellipse cx="176" cy="33" rx="91" ry="60" fill="url(#aurora)"/>
+    <path d="M176 33 126 0h12Zm0 0L151 0h9Zm0 0-5-33h7Zm0 0 10-33h9Zm0 0L208 0h13Zm0 0 63-33h20Zm0 0 64-15-3 5Zm0 0L96 13l5-6Z" fill="#fff2ad" opacity=".15"/>
+  </g>
+  <circle cx="176" cy="33" r="17.5" fill="url(#sol)" stroke="#fffbd2" stroke-width="1.3"/>
+  <path stroke="#fffcd8" stroke-width="1.4" d="m151 31 21 1 17-1m-18 4 13 2 19-2m-43-8 13-1"/>
+  <path fill="#ce8278" d="M7 56 41 48 55 51 78 38 98 46 106 44 125 51 145 38 155 41 173 36 198 47 212 35 225 39 251 28 300 44V68H0Z"/>
+  <path fill="#feb784" d="m64 46 14-8 20 8-19-5-6 4 1-2Zm139-3 9-8 13 4 26-11-27 16-10-6Z"/>
+  <path fill="#465276" d="M0 61 35 51 53 54 89 45 96 50 120 39 138 45 145 40 155 42 173 27 184 38 192 36 221 53 251 45 286 32 300 33V76L0 78Z"/>
+  <path fill="url(#hielo)" d="M80 58 120 39 138 45 145 40 155 42 173 27 164 46 149 57 152 46 144 52 142 45 132 50 131 47 119 42 124 46 118 45 106 51 108 48ZM180 35 192 36 215 50 193 40 189 45 187 40ZM235 51 286 32 268 50 271 40 248 51Z"/>
+  <path fill="#fff7d0" d="m140 44 5-4 10 2 18-15 11 11 8-2 10 6-10-3-4 3-7-5v3l-8-9-2 9-3-4-12 11 1-4-4 2-8-3Z"/>
+  <path fill="#292e51" d="m173 34 1 11 9 7-3-10 16 13-11-4 17 13h-44l11-13-1 7 7-11-4-1Zm-56 11 5 6 15 6-10-1 8 8-39-3Z"/>
+  <path fill="#19334b" d="m0 54 24-6 8 8 15-3 21 6 17-6 31 10 13-7 27 8 11-7 20 5 12-6 11 2 20-8 14 4 26-9 30 10v22H0Z"/>
+  <path fill="url(#bosque)" d="M0 50Q40 43 91 64Q107 53 162 65Q215 51 240 56L300 38V76Q213 80 154 73T0 77Z"/>
+  <g fill="#113344">
+    <use href="#pinar" transform="translate(26 43)"/><use href="#pinar" transform="translate(57 48) scale(.85)"/>
+    <use href="#pinar" transform="translate(90 50) scale(.7)"/><use href="#pinar" transform="translate(117 54) scale(.5)"/>
+    <use href="#pinar" transform="translate(191 48) scale(.55)"/><use href="#pinar" transform="translate(223 42) scale(.78)"/>
+    <use href="#pinar" transform="translate(258 31)"/><use href="#pinar" transform="translate(280 24) scale(1.1)"/>
+  </g>
+  <path fill="#639453" d="M73 71C109 70 128 59 159 61S222 49 246 53L300 45V77Q242 82 199 74C134 66 98 83 73 71Z"/>
+  <path fill="#efd169" d="M85 71Q132 62 154 64T198 58Q216 54 239 54Q217 55 200 59T178 65Q224 65 253 59Q228 69 169 67T85 71Z"/>
+  <path fill="#092a35" d="M0 63Q86 57 125 71Q147 75 165 71Q243 60 300 53V73Q263 84 200 76T101 76Q61 81 0 72Z"/>
+  <g fill="#092a35">
+    <use href="#pinar" transform="translate(3 37) scale(1.3)"/><use href="#pinar" transform="translate(61 49)"/>
+    <use href="#pinar" transform="translate(157 59) scale(.62)"/><use href="#pinar" transform="translate(209 54) scale(.61)"/>
+    <use href="#pinar" transform="translate(260 38)"/><use href="#pino" transform="translate(296 24) scale(1.6)"/>
+  </g>
+  <path stroke="#58bfb0" d="M1 72Q61 81 101 76Q137 68 200 76T300 73" opacity=".8"/>
+</svg>

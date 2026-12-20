@@ -195,6 +195,84 @@ async function comprobarGlobo(p) {
   await p.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),previo);
 }
 
+// La figura ocupa el hueco que deja el texto. Medimos también el título
+// partido en dos líneas porque la hoja puede caber aunque lo tape la X.
+async function comprobarAnotar(p) {
+  for (const [width, letra] of [[320,'muy-grande'],[390,'']]) {
+    await p.setViewportSize({width,height:844});
+    await p.evaluate(valor=>window.libroAcc.fijarLetra(valor),letra);
+    await p.click('#anotar');
+    await p.waitForSelector('#hoja.abierta');
+    for (const tipo of ['compra','venta','traslado']) {
+      const opcion=p.locator('#h-tipo [data-tipo="'+tipo+'"]');
+      if(tipo!=='compra') await opcion.click();
+      assert.equal(await opcion.getAttribute('aria-pressed'),'true');
+      const datos=await p.evaluate(()=>{
+        const el=selector=>document.querySelector(selector);
+        const rango=document.createRange();
+        rango.selectNodeContents(el('#hoja-t'));
+        // El destino del traslado también forma parte del nombre accesible.
+        // Solo el título impreso ocupa sitio delante de la X.
+        const recorrido=el('#hoja-t .sr');
+        if(recorrido)rango.setEndBefore(recorrido);
+        const cerrar=el('#hoja-cerrar').getBoundingClientRect();
+        const oso=el('#h-emblema').getBoundingClientRect();
+        const panel=el('.hoja-panel');
+        const titulo=[...rango.getClientRects()].every(c=>c.left>=oso.right && c.right<=cerrar.left);
+        const destino=[...panel.querySelectorAll('.h-ficha')].every(b=>{
+          const marca=b.querySelector('.ico')?.getBoundingClientRect();
+          return !marca?.width || marca.right<=b.querySelector('.h-ficha-datos').getBoundingClientRect().left;
+        });
+        return {titulo,destino,cierre:cerrar.width>=44 && cerrar.right<=innerWidth,
+          desborde:panel.scrollWidth-panel.clientWidth,quieto:el('.hoja-cab').getAnimations({subtree:true}).length};
+      });
+      assert.deepEqual(datos,{titulo:true,destino:true,cierre:true,desborde:0,quieto:0},width+' / '+tipo);
+    }
+    await p.click('#hoja-cerrar');
+    await p.waitForSelector('#hoja.abierta',{state:'detached'});
+  }
+  console.log('400 · Anotar, los tres títulos y el espacio del cierre');
+}
+
+// La cordillera queda bajo el primer pliegue en este libro. Usamos los
+// eventos reales de cada pico para distinguir el final de una cancelación.
+async function comprobarEntrada(navegador) {
+  const srv=await servidor('mil');
+  try {
+    const {p,abrir,cerrar}=await pagina(navegador,srv.url,{
+      width:390,height:660,tema:'oscuro',efectos:'todos',config:{pestanas:'si'},
+    });
+    try {
+      p.setDefaultTimeout(35_000);
+      await p.emulateMedia({reducedMotion:'no-preference'});
+      await abrir();
+      const cordillera=p.locator('#dh-cordillera');
+      await cordillera.evaluate(el=>{
+        for(const tipo of ['animationstart','animationcancel','animationend']) {
+          el.addEventListener(tipo,e=>{
+            if(e.animationName==='dh-sube')e.target.dataset[tipo]='';
+          });
+        }
+      });
+      await p.click('#pestanas [data-pestana="historia"]');
+      await cordillera.locator('.dh-pico i').first().waitFor();
+      await p.waitForSelector('#principal[data-pestana="historia"]:not([data-entra])');
+      const n=await cordillera.locator('.dh-pico i').count();
+      assert.ok(n>=2);
+      assert.ok(await cordillera.evaluate(el=>el.getBoundingClientRect().top>innerHeight));
+      assert.equal(await cordillera.locator('[data-animationstart],[data-animationcancel]').count(),0);
+      await cordillera.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await p.waitForFunction(total=>document.querySelectorAll(
+        '#dh-cordillera [data-animationend],#dh-cordillera [data-animationcancel]'
+      ).length===total,n);
+      assert.equal(await cordillera.locator('[data-animationend]').count(),n);
+      assert.equal(await cordillera.locator('[data-animationcancel]').count(),0);
+      await p.waitForSelector('#dh-cordillera:not([data-aparece])');
+      console.log('402 · Terminaron los',n,'picos al entrar en pantalla');
+    } finally {await cerrar();}
+  } finally {srv.parar();}
+}
+
 const nav = await chromium.launch(), libro = await servidor('portafolio');
 try {
   for (const [lector, tema, letra, medidas] of [
@@ -264,8 +342,10 @@ try {
         console.log('392 ·',tema,width,'altitud, lectura, farol y vuelta a la cima');
       }
       if(lector)await comprobarFechas(p);
+      else await comprobarAnotar(p);
     } finally {await cerrar();}
   }
+  await comprobarEntrada(nav);
 } finally {
   await nav.close();
   libro.parar();

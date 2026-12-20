@@ -32,7 +32,7 @@ new ResizeObserver(([entrada]) => {
 }).observe(host);
 
 const form = $('f-login');
-$('l-oso').innerHTML = osoPortada();
+$('l-oso').innerHTML = osoPortada(true);
 
 // Con el teclado del teléfono abierto, el formulario entero (hasta Entrar y el error) debe verse:
 // se añade el alto del teclado como relleno y se sube lo justo para que quepa.
