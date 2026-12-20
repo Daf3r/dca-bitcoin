@@ -11245,7 +11245,7 @@ html[data-sala-pausa] #tvm-pausa::before {
 #tv-mando #tvm-volver { background: transparent; color: var(--tvm-oro); border-color: transparent; }
 #tv-mando #tvm-volver:hover { text-decoration: underline; }
 #tv-mando small {
-  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 31rem);
+  position: absolute; bottom: var(--tv-base); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 31rem);
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6em .92em;
   padding: .6em 1em; min-height: var(--toque); color: #f0f6f5; background: #08212cef; border-radius: 1.65em;
   font-size: clamp(.74rem,1.06vw,1.1rem); line-height: 1.35;
@@ -11346,6 +11346,11 @@ html[data-sala="album"]:not([data-sala-pieza]) #tvm-cuenta {
 }
 #tv-mando #tvm-ritmo { font-variant-numeric:tabular-nums; gap:.38em; white-space:nowrap; }
 #tvm-ritmo svg { color:var(--tvm-oro); }
+@media (orientation:landscape) and (width > 72rem) and (height > 640px) {
+  /* La ayuda puede ocupar dos líneas. Elevar también la lámina para
+     conservar el hueco al ampliar el dibujo y al reservar el borde inferior. */
+  html[data-tv][data-sala="album"]:not([data-sala-pieza]) #tvm-lienzo { margin-bottom:calc(2 * var(--tv-base)); }
+}
 @media (orientation:landscape) and (min-width:920px) and (min-height:541px) {
   html[data-tv][data-sala="album"]:not([data-sala-pieza]) #tv-marco:not([hidden]) {
     --tvm-x:4vw; --tvm-y:4svh; gap:4.2vw; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
@@ -11355,7 +11360,9 @@ html[data-sala="album"]:not([data-sala-pieza]) #tvm-cuenta {
   }
   html[data-tv][data-sala="album"]:not([data-sala-pieza]) .tvm-txt {
     display:flex; flex-direction:column; justify-content:flex-end; max-width:43rem;
-    min-height:min(66svh,35vw); margin-bottom:16svh;
+    /* En una ventana corta la duración baja a otra fila. Dejar sitio a
+       las tres líneas de leyenda sin empujar el mando al pasar de página. */
+    min-height:min(66svh,max(35vw,20rem)); margin-bottom:16svh;
   }
   html[data-tv][data-sala="album"] .tvm-desc { font-size:clamp(1rem,1.86vw,2rem); text-wrap:pretty; }
   html[data-tv][data-sala="album"] .tvm-t { font-size:clamp(1.5rem,3.03vw,3.8rem); }

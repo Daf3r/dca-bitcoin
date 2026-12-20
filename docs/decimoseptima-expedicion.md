@@ -147,3 +147,9 @@ La hoja conserva el origen y el destino de cada borrador. Si una wallet dejó de
 Una preferencia para empezar una ficha en blanco puede volver a «Mi wallet». Al editar un movimiento registrado en una wallet ahora archivada, sigue disponible su destino histórico.
 
 `node tests/diecisiete_movimientos.mjs` archiva una wallet desde otra sesión y vuelve a abrir tres borradores. Comprueba el aviso de origen o destino, las cifras, el bloqueo y la elección manual. `node tests/dieciseis_toque.mjs` retrasa la lista de wallets al abrir. El bloque `(23) compras y ventas` de `tests/test_ui.mjs` comprueba también la edición de una venta anterior al archivo.
+
+## 385 · El mando en pantallas cortas
+
+En el álbum manual, la leyenda y el selector de duración pueden ocupar una fila más. El mando conserva su posición al pasar por las once láminas, incluso en 920 × 550 y 1024 × 768. La franja de atajos respeta el borde inferior que comunica el navegador. La ilustración conserva margen para su acercamiento cuando la ayuda ocupa dos líneas.
+
+`node tests/diecisiete_album.mjs` comprueba la posición de los botones, el tamaño de las leyendas y la separación de la ayuda con márgenes simulados en los cuatro lados. Se revisó además la preferencia automática de movimiento reducido hasta 3840 × 2160. Un recorte físico que el televisor no comunique al navegador requiere verlo en ese aparato.

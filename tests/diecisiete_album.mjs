@@ -63,21 +63,29 @@ try {
   await p.waitForSelector('html[data-sala-pausa]');
   const n=Number((await p.innerText('#tvm-cuenta')).split('/')[1]);
   assert.ok(n>=10,'la prueba debe pasar de una a dos cifras');
-  for (const width of [1154,1280,1366,1920]) {
+  const cdp=await p.context().newCDPSession(p);
+  for (const [width,height,borde] of [[920,550,0],[1024,768,0],[1153,650,26],[1280,720,29],[1366,768,0],[1920,1080,43]]) {
     // Recorrer también las páginas con la tipografía de reserva del equipo.
     await p.$eval('#tvm-cuenta',(e,usar)=>{e.style.fontFamily=usar?'sans-serif':'';},width===1366);
-    await p.setViewportSize({width,height:Math.round(width*9/16)});
+    await p.setViewportSize({width,height});
+    await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:borde,bottom:borde,left:Math.round(width*borde/height),right:Math.round(width*borde/height)}});
     let fijos;
     for (let i=0;i<n;i++) {
       await p.waitForSelector('#tvm-lienzo .rv-reserva',{state:'detached'});
-      const {cajas,letra}=await p.evaluate(()=>{
+      const {cajas,letra,pie,hueco}=await p.evaluate(()=>{
         const cajas=[...document.querySelectorAll('#tv-mando button:not(#tvm-explorar), #tvm-ayuda, #tvm-ayuda > span')].map(e=>{
           const r=e.getBoundingClientRect();
           return [e.id || e.className,Math.round(r.x),Math.round(r.y),Math.round(r.width)];
         });
-        return {cajas,letra:parseFloat(getComputedStyle(document.querySelector('#tvm-desc')).fontSize)};
+        const ayuda=document.getElementById('tvm-ayuda').getBoundingClientRect();
+        const hueco=ayuda.top-document.getElementById('tvm-lienzo').getBoundingClientRect().bottom;
+        return {cajas,letra:parseFloat(getComputedStyle(document.querySelector('#tvm-desc')).fontSize),pie:ayuda.bottom,hueco};
       });
-      assert.ok(letra >= (width < 1280 ? 21 : 23),width+' · leyenda legible');
+      if (borde) {
+        assert.ok(pie>0 && pie<=height-borde+.5,width+' · ayuda dentro del área visible');
+        assert.ok(hueco>=8,width+' · hueco entre la lámina y la ayuda, página '+(i+1));
+      }
+      assert.ok(letra >= (width < 1153 ? 20 : width < 1280 ? 21 : 23),width+' · leyenda legible');
       fijos ??= cajas;
       assert.deepEqual(cajas,fijos,width+' · página '+(i+1));
       await tecla('ArrowRight');
