@@ -267,6 +267,23 @@ la tarjeta, el historial se pliega y la lectura comienza arriba.
 y con letra grande. `BLOQUE='campamento 69:' node tests/test_ui.mjs` prueba
 la lectura en voz alta y que la edición quepa completa a 360 × 640.
 
+## 430 · El paisaje de la entrada
+
+Al abrir el libro sin sesión, el navegador descubre antes las montañas, el
+sotobosque y la tipografía de los campos. Solo adelanta los dos fondos en el
+formato de pantalla que los utiliza. El HTML y el CSS comparten la misma
+dirección con versión para que una precarga no cueste dos descargas.
+
+En tres visitas en frío por versión a `/login` con Lighthouse móvil local
+y Chromium 161, la mediana de rendimiento pasó de 74 a 90 frente a
+`c65f549`. El elemento principal apareció a los 1,55 s frente a 3,82 s,
+y el bloqueo total bajó de 415 a 378 ms. El volumen transferido siguió en
+unos 617 kB. Son medidas del laboratorio para la entrada.
+
+`python tests/test_api.py` compara las direcciones de las fuentes y los
+fondos. `node tests/dieciocho_ruta.mjs` cuenta las peticiones con el formulario
+en vertical oscuro y horizontal claro.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.

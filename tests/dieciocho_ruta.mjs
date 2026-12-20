@@ -610,6 +610,41 @@ async function comprobarAnotar(p) {
 
 // La cordillera queda bajo el primer pliegue en este libro. Usamos los
 // eventos reales de cada pico para distinguir el final de una cancelación.
+// 430 · El navegador debe poder compartir el fondo precargado con el CSS.
+async function comprobarAcceso(navegador, url) {
+  for(const [width,height,tema] of [[390,844,'oscuro'],[844,390,'claro']]) {
+    const p=await navegador.newPage({viewport:{width,height}});
+    const pedidos=[];
+    p.on('request',solicitud=>pedidos.push(new URL(solicitud.url())));
+    try {
+      await p.addInitScript(valor=>localStorage.setItem('libro.tema',valor),tema);
+      await p.goto(url+'/login');
+      await p.locator('#l-oso svg').waitFor({state:'attached'});
+      await p.evaluate(()=>document.fonts.ready);
+      const {fondo,activas}=await p.locator('.pag-login .login').evaluate(el=>({
+        fondo:getComputedStyle(el).backgroundImage,
+        activas:[...document.querySelectorAll('link[rel="preload"][as="image"]')].filter(n=>matchMedia(n.media).matches).map(n=>n.href),
+      }));
+      for(const nombre of ['/relieve.svg','/sotobosque.svg']) {
+        const recursos=pedidos.filter(u=>u.pathname===nombre);
+        if(width===390) {
+          assert.equal(recursos.length,1,nombre+' se transfiere una sola vez');
+          assert(recursos[0].searchParams.has('v'));
+          assert(fondo.includes(recursos[0].href));
+          assert(activas.includes(recursos[0].href));
+        } else {
+          assert(!activas.some(href=>new URL(href).pathname===nombre));
+          assert.equal(recursos.length,0,nombre+' no hace falta en horizontal claro');
+        }
+      }
+      for(const fuente of ['bricolage','fraunces']) {
+        assert.equal(pedidos.filter(u=>u.pathname==='/fonts/'+fuente+'.woff2').length,1);
+      }
+      console.log('430 · Una petición por recurso visible',width,height);
+    } finally {await p.close();}
+  }
+}
+
 async function comprobarEntrada(navegador) {
   const srv=await servidor('mil');
   try {
@@ -817,6 +852,7 @@ try {
   await comprobarCorreo(nav,libro.url);
   await comprobarPrimeras(nav);
   await comprobarInicio(nav);
+  await comprobarAcceso(nav,libro.url);
   await comprobarEntrada(nav);
 } finally {
   await nav.close();

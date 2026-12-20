@@ -1406,7 +1406,7 @@ def exigir_sesion() -> Any:
 # Y salen sin sus comentarios (recorte.py): en el código se quedan, porque son su documentación.
 ESTATICOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 _REF_JS = re.compile(r"""((?:from|import)\s*['"]\./[\w-]+\.js)(['"])""")
-_REF_HTML = re.compile(r"""((?:href|src)="/(?:[\w-]+\.(?:js|css|webp)|fonts/[\w-]+\.woff2))(")""")
+_REF_HTML = re.compile(r"""((?:href|src)="/(?:[\w-]+\.(?:js|css|webp|svg)|fonts/[\w-]+\.woff2))(")""")
 # En el CSS, las fuentes y las imágenes de fondo (`/grano.png`, `curvas.svg`): con la versión vigente van `immutable` (ver `cabeceras`).
 _REF_CSS = re.compile(r"""(url\("(?:/fonts/[\w-]+\.woff2|/?[\w-]+\.(?:png|svg|webp)))("\))""")
 # Lo que, pedido con `?v=` de la versión vigente, no puede cambiar: la versión es el hash de todos los estáticos.
