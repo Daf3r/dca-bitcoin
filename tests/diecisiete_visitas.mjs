@@ -21,10 +21,14 @@ try {
       return conectar.call(this,destino,...args);
     };
     window.destellos=0;
+    window.expuestos=0;
     const vigilar=()=>{
       if (location.hash==='#discreto' || location.pathname==='/ambiente') {
-        if (document.getElementById('s-sats')?.checkVisibility?.({visibilityProperty:true})
-            || /sats|\$| BTC/.test(document.title)) window.destellos++;
+        const cifra=document.getElementById('s-sats');
+        const visible=cifra?.checkVisibility?.({visibilityProperty:true});
+        const titulo=/sats|\$| BTC/.test(document.title);
+        if (visible || titulo) window.destellos++;
+        if ((visible && /\d/.test(cifra.textContent)) || titulo) window.expuestos++;
       }
       requestAnimationFrame(vigilar);
     };
@@ -126,6 +130,28 @@ try {
   await soloPaisaje(p);
   await p.keyboard.press('Escape');
   await comprobarCubierta();
+  // 388 · Al recargar sin tema.js puede pintarse la silueta inicial.
+  // Ni las cifras ni el rótulo de la pestaña deben quedar al descubierto.
+  let sinTema=false;
+  await p.route('**/tema.js*', ruta=>{ sinTema=true; return ruta.abort(); });
+  await p.reload();
+  await p.waitForFunction(()=>document.getElementById('sk-cards')?.hidden && /\d/.test(document.getElementById('s-sats')?.textContent));
+  assert.ok(sinTema);
+  assert.ok(await p.isVisible('#d-privado[open] #pr-abrir'));
+  for (const id of ['s-sats','tv-ultimo','cuenta-btn','cotizacion']) assert.ok(await p.isHidden('#'+id),id);
+  assert.equal(await p.title(),'Libro DCA');
+  assert.equal(await p.evaluate(()=>window.expuestos),0);
+  await p.click('#pr-abrir');
+  await p.waitForSelector('#s-sats');
+  assert.notEqual(await p.evaluate(()=>location.hash),'#discreto');
+  // Desde TV, cambiar solo el fragmento de la dirección conserva el documento.
+  await p.evaluate(()=>{ location.hash='#tv'; });
+  await p.waitForFunction(()=>document.documentElement.hasAttribute('data-tv'));
+  await p.evaluate(()=>{ location.hash='#discreto'; });
+  await p.waitForSelector('#d-privado[open] #pr-abrir');
+  assert.ok(await p.evaluate(()=>!document.documentElement.hasAttribute('data-tv')));
+  assert.ok(await p.isHidden('#s-sats'));
+  assert.equal(await p.title(),'Libro DCA');
   await cerrar();
-  console.log('374 · Importes cubiertos antes de pintar, al salir, tras recargar y con pantalla completa real de Chromium.');
+  console.log('374 y 388 · Importes cubiertos antes de pintar, al salir, tras recargar y con pantalla completa real de Chromium.');
 } finally { srv.parar(); await b.close(); }

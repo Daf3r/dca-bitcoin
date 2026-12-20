@@ -77,7 +77,7 @@ function direccion(hash) {
   try { history.replaceState(history.state, '', location.pathname + location.search + hash); } catch { /* la cubierta sigue visible */ }
 }
 function ocultar() {
-  if (cubierta.open || raiz.hasAttribute('data-tv')) return;
+  if (cubierta.open || (raiz.hasAttribute('data-tv') && location.hash !== marca)) return;
   foco = document.activeElement;
   vuelta = location.hash === marca ? '' : location.hash;
   raiz.dataset.discreto = '';
@@ -103,9 +103,12 @@ $('pr-abrir').addEventListener('click', () => {
   pintarFavicon(R.sats);
   (foco?.isConnected && foco !== document.body && foco.getClientRects().length ? foco : boton).focus({ preventScroll:true });
 });
-if (raiz.hasAttribute('data-discreto')) ocultar();
+// tema.js anticipa la cubierta al primer dibujo. Si esa descarga falla,
+// volver a consultar la dirección antes de que saldo.js pinte una cifra.
+if (location.hash === marca || raiz.hasAttribute('data-discreto')) ocultar();
 window.addEventListener('hashchange', () => {
-  if (cubierta.open && location.hash !== marca) direccion(marca);
+  if (location.hash === marca) ocultar();
+  else if (cubierta.open) direccion(marca);
 });
 
 // Una navegación termina la pantalla completa. En ella, el documento

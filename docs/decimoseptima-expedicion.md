@@ -169,3 +169,9 @@ Una compra puede sostener una venta, un gasto o un traslado ya anotado. Antes de
 Otra persona puede gastar mientras la confirmación está abierta. El servidor vuelve a comprobar el saldo dentro de la transacción. Ante un conflicto devuelve 409 con la indicación de volver a leer los saldos. La hoja conserva los campos y consulta el libro sin repetir la anulación. El aviso identifica la fecha y, cuando corresponde, la wallet. Una venta desde esa wallet puede impedir la anulación sin que haya un solo traslado.
 
 Para reproducirlo, `node tests/diecisiete_movimientos.mjs` comprueba una compra en una wallet de la que ya salieron 4800 sats. Después abre una anulación válida y gasta desde la otra sesión. El primer intento recibe el conflicto y la ficha actualizada avisa que faltarían 2100 sats. Se comprueba que solo salió una petición de anulación y que la compra sigue contando. `python tests/test_api.py` comprueba las restricciones incluso sin la hoja.
+
+## 388 · La cubierta al volver sin el tema
+
+Al salir de Visitas se vuelve a `#discreto`. El archivo del tema adelanta la cubierta al primer dibujo. Si esa descarga se corta, el propio módulo de privacidad comprueba la dirección antes de que se escriba el saldo. Puede aparecer la silueta vacía de la portada. La cifra, el precio y el título con importes siguen cubiertos. Abrir esa dirección en el mismo documento también activa la cubierta.
+
+`node tests/diecisiete_visitas.mjs` interrumpe la petición de `tema.js` al recargar después de salir de Visitas. Mientras llega el resto del libro revisa la cifra y el título en cada fotograma. Luego elige «Mostrar el libro» y vuelve a la dirección protegida. Para prestar el equipo hay que cerrar la sesión.
