@@ -15728,5 +15728,46 @@ html:not([data-tema=claro]) #dc-favoritos button:first-child, html:not([data-tem
   :is(.sis-fila,.me-ver)[data-estado=ok] :is(.sis-ico,.me-ver-ico)::after { border-color:CanvasText; }
 }
 
+/* 406 · La primera página se abre en el vivero o al pie del sendero. */
+#lista:has(> .ar-vivero) { padding:0; border-radius:var(--tarjeta-radio); }
+#dh-vacio:not([hidden]), #lista .ar-vivero {
+  display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:12px;
+  padding:0 0 20px; text-align:center; text-wrap:balance;
+}
+#dh-vacio {
+  background:var(--plano); border-radius:var(--tarjeta-radio); box-shadow:var(--realce);
+  font:580 1.3rem/1.26 var(--serif); color:var(--txt);
+}
+.ar-paisaje, :is(#dh-vacio,#lista .ar-vivero) > .oso-ilu { grid-area:1/1; }
+.ar-paisaje {
+  width:100%; display:block; overflow:clip; border-radius:var(--tarjeta-radio) var(--tarjeta-radio) 0 0;
+  background:#223f51; pointer-events:none;
+}
+.ar-paisaje svg { display:block; height:164px; width:100%; }
+#dh-vacio > .oso-ilu, #lista .ar-vivero > .oso-ilu {
+  position:relative; align-self:end; margin:0 0 10px;
+}
+#dh-vacio .oso-suelo, #lista .ar-vivero .oso-suelo { fill:#041b2c91; }
+#dh-vacio .dh-principio, #lista .ar-vivero > strong { margin:6px 16px 0; }
+#lista .ar-vivero > strong + span { max-width:min(28ch,90%); }
+#lista .ar-vivero button, #dh-iniciar, #dh-reintentar { max-width:calc(100% - 24px); }
+#dh-iniciar, #lista #l-iniciar {
+  min-height:var(--toque); padding:10px 20px; border:0; border-radius:28px; margin-top:5px;
+  background:var(--amanecer); color:var(--naranja-osc); box-shadow:var(--metal);
+  font:680 1rem/1.25 var(--sans); cursor:pointer;
+}
+body[data-mant="1"] #dh-iniciar { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-discreto],[data-oculta],[data-ligero],[data-reposo]) {
+    & .ar-vuelo { animation:ar-bandada 2.7s ease-out; }
+    & .ar-llama { animation:ar-lectura 1.7s ease-in-out 2; }
+  }
+}
+@keyframes ar-bandada { from { transform:translate(-65px,17px); opacity:0; } 20% { opacity:1; } }
+@keyframes ar-lectura { 45% { opacity:.5; } 65% { opacity:.85; } }
+@media (forced-colors:active) {
+  #dh-iniciar, #lista #l-iniciar { border:1px solid ButtonText; }
+}
+
 /* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
 :root { --fin-estilos: 1; }

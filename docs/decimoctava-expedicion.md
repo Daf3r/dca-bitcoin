@@ -56,6 +56,22 @@ En Tu cuenta el nombre y el rol se componen sobre una cubierta que se ajusta a s
 
 El cambio de pestaña retiraba los efectos a los 380 ms, incluso si la preparación de los datos había consumido parte de ese tiempo. La serie de seis cumbres necesitaba 850 ms y podía empezar fuera de pantalla. En una prueba con mil compras a 390 px se cancelaron las seis. Ahora la cordillera y las cifras esperan hasta entrar en pantalla. Se escucha el final de las animaciones de entrada de cada panel, se descartan las de una pestaña anterior y se dejan aparte los efectos ambientales. Con el cambio terminaron las seis en móvil y escritorio simulados.
 
+## 403 · El buscador de acciones
+
+Con Ctrl + K o ⌘ + K se llega al destino por nombre, por flechas o con Inicio y Fin. Al filtrar o reabrir se restablece la posición visible de la opción que aceptará Intro, incluso si se venía del final. Los atajos conservan el mismo orden y los mismos permisos que sus botones.
+
+## 404 · Estado del sistema
+
+Cada servicio ocupa una posición en la franja, con la palabra, la señal y la explicación en su fila. Si la red falla se identifica la última respuesta recibida y queda disponible el reintento sin cerrar Tu cuenta. Las sesiones, el historial y las medidas usan la misma escala de lectura. Las ocho celebraciones se distinguen también por el dibujo de su botón.
+
+## 405 · El mapa de bolsillo
+
+Con una o dos compras, la tarjeta de Resumen y el clasificado del Diario siguen la misma próxima parada que la portada. Un libro con 36,578 sats apunta a 50k y muestra los 13,422 restantes. Si ya se acabaron las paradas cortas se usa la siguiente etapa. Las compras extra cuentan para el saldo. La estimación usa solo la media de las habituales y se omite si todavía no hay ninguna. Es una comparación en sats, sin precio futuro ni fecha prevista.
+
+## 406 · Antes de la primera compra
+
+El viajero espera junto al sendero de Historia. En Movimientos, el lector cuida el primer pino a la luz del farol. Las dos orillas se prolongan en escritorio con la cabaña de la bitácora. Una lectura fallida de las compras permite reintentar en Historia sin confundir un problema de red con un libro vacío. Quien solo lee puede recuperar la consulta y las acciones de escritura quedan reservadas a quien lleva el libro.
+
 ### Comprobación reproducible
 
 - `BLOQUE='campamento 86:' node tests/test_ui.mjs` comprueba el farol, la cubierta privada y los accesos rápidos. Los bloques 62 y 63 recorren los ajustes y los estados de los campos.
@@ -65,4 +81,5 @@ El cambio de pestaña retiraba los efectos a los 380 ms, incluso si la preparaci
 - `node tests/paradas_del_valle.mjs` comprueba el cálculo de los destinos y la entrada y salida con teclado. `node tests/pulso_resumen.mjs` recorre la portada y el cambio de unidad.
 - `node tests/dieciocho_ruta.mjs` también contrasta las alturas anuales con las compras, comprueba la tira de galería por teclado y recorre la tabla. `node tests/tercera_meses.mjs` prueba el filtrado por mes con y sin resultados.
 - `node tests/pulso_valle.mjs` mide el disco del cielo en la tarjeta del tren. `node tests/diecisiete_pulso.mjs` verifica la franja de estado y las cifras.
+- `node tests/dieciocho_ruta.mjs` comprueba además el foco y el recorrido de las acciones, los fallos 503, el último sat, las extras y el regreso de la primera compra en Historia. `BLOQUE='una sola compra' node tests/test_ui.mjs` comprueba la parada de 50k.
 - En los [aparatos físicos](pruebas-aparatos.md), comparar la misma hora y el mismo libro de prueba con efectos normales y ahorro de batería. Guardar la versión de archivos con el informe sin cifras. Las comprobaciones de navegador no miden los fps de un iPhone.

@@ -376,6 +376,47 @@ async function comprobarPrimeras(navegador) {
   } finally {srv.parar();}
 }
 
+// 406 · Sin conexión no sabemos si el libro está vacío. Un reintento
+// recupera la página sin ofrecer escribir en el libro a quien solo lee.
+async function comprobarInicio(navegador) {
+  const srv=await servidor('vacio');
+  try {
+    for (const lector of [false,true]) {
+      const {p,cerrar}=await pagina(navegador,srv.url,{
+        width:320,height:680,efectos:'ninguno',lector,config:{pestanas:'si',letra:'muy-grande'},
+      });
+      try {
+        p.setDefaultTimeout(30_000);
+        await p.route('**/api/compras',ruta=>ruta.fulfill({status:503,json:{}}));
+        await p.goto(srv.url+'/?motor=svg');
+        await p.waitForSelector('#sk-cards[hidden]',{state:'attached'});
+        for (let i=0;i<4 && await p.locator('dialog[open]').count();i++) await p.keyboard.press('Escape');
+        await p.click('#pestanas [data-pestana="historia"]');
+        await p.waitForSelector('#dh-vacio:not([hidden])');
+        assert.doesNotMatch(await p.innerText('#dh-vacio'),/primera compra/i);
+        assert.equal(await p.locator('#dh-iniciar').count(),0);
+        await p.unroute('**/api/compras');
+        await p.press('#dh-reintentar','Enter');
+        await p.waitForSelector('#dh-vacio .oso-pose-mochila');
+        assert.equal(await p.locator('#dh-iniciar').isVisible(),!lector);
+        if (!lector) {
+          await p.press('#dh-iniciar','Enter');
+          await p.waitForSelector('#hoja');
+          await p.keyboard.press('Escape');
+          await p.waitForSelector('#hoja',{state:'hidden'});
+          await p.waitForSelector('#dh-iniciar:focus');
+        }
+        await p.press('#pestanas [data-pestana="movimientos"]','Enter');
+        await p.waitForSelector('#lista .ar-vivero');
+        assert.equal(await p.locator('#l-iniciar').isVisible(),!lector);
+        assert.equal(await p.locator('.ar-paisaje[aria-hidden=true] svg').count(),2);
+        assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+        console.log('406 · Historia recuperada, libro vacío y permisos',lector?'lectura':'escritura');
+      } finally {await cerrar();}
+    }
+  } finally {srv.parar();}
+}
+
 const nav = await chromium.launch(), libro = await servidor('portafolio');
 try {
   for (const [lector, tema, letra, medidas] of [
@@ -453,6 +494,7 @@ try {
     } finally {await cerrar();}
   }
   await comprobarPrimeras(nav);
+  await comprobarInicio(nav);
   await comprobarEntrada(nav);
 } finally {
   await nav.close();
