@@ -1,13 +1,11 @@
 // Gráfico del precio de BTC con tus compras encima y tu costo promedio.
-import { satsConUnidad, usdMovimiento, usd0, usdSigno, entero, pct, fechaLarga, fechaCorta, aFecha, tramosCaida, ticksPrecio, comprasPorMes, UMBRAL_POR_MES } from './lib.js';
-import { tramosDePrecio } from './intervalos.js';
+import { satsConUnidad, usdMovimiento, usd0, usdSigno, entero, pct, fechaLarga, fechaCorta, tramosCaida, ticksPrecio, comprasPorMes, UMBRAL_POR_MES } from './lib.js';
+import { ejeTemporal, mesDelEje, tramosDePrecio } from './intervalos.js';
 import { sinMovimiento } from './movimiento.js';
 import { ilustracion } from './iconos.js';
 import { pegarHtml } from './cifras.js';
 
 const f1 = (n) => n.toFixed(1);
-const dfMes = new Intl.DateTimeFormat('es-SV', { month: 'short', year: 'numeric' });
-const mes = (f) => dfMes.format(aFecha(f)).replace('.', '');
 // Cada gráfico (el de la página y el de pantalla completa) guarda su propio estado, asociado a su contenedor.
 const EST = new WeakMap();
 // El lienzo ampliado sigue en el diálogo aun después de cerrarlo.
@@ -101,7 +99,7 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   }
   const xi = x(pts[0].fecha), xf = x(pts.at(-1).fecha);
   const yPromedio = promDentro ? y(promedio) : null;
-  s += `<defs><linearGradient id="g-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ga-1"/><stop offset="1" class="ga-2"/></linearGradient>` +
+  s += `<defs><linearGradient id="g-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ga-1"/><stop offset=".48" class="ga-medio"/><stop offset="1" class="ga-2"/></linearGradient>` +
     `<linearGradient id="g-trend" gradientUnits="userSpaceOnUse" x1="${f1(xi)}" y1="0" x2="${f1(xf)}" y2="0">${paradas}</linearGradient>` +
     (promDentro ? `<pattern id="g-rayas" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="g-raya" x1="0" y1="0" x2="0" y2="6"/></pattern>` +
       `<clipPath id="g-clip-g"><rect x="0" y="0" width="${W}" height="${f1(yPromedio)}"/></clipPath><clipPath id="g-clip-p"><rect x="0" y="${f1(yPromedio)}" width="${W}" height="${f1(H - yPromedio)}"/></clipPath>` : '') +
@@ -113,11 +111,7 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   // (69 · rareza) Una caída que en este rango mide menos de 4 px era una raya gris suelta (parecía un fallo del dibujo): no se pinta.
   for (const [d, h] of bandasVis) if (bandasVis.length <= 3 || x(h) - x(d) >= 4 || h >= ultima) s += `<rect class="g-banda" x="${f1(x(d))}" y="${m.t}" width="${f1(Math.max(2, x(h) - x(d)))}" height="${H - m.t - m.b}" rx="3"/>`;
   if (etiqueta) s += `<text class="g-escala" x="${m.l}" y="${m.t - 8}">${etiqueta}</text>`;
-  const n = Math.min(W < 560 ? 3 : 5, pts.length);
-  for (let k = 0; k < n; k++) {
-    const p = pts[Math.round((k / (n - 1)) * (pts.length - 1))];
-    s += `<text class="g-t" x="${f1(x(p.fecha))}" y="${H - 8}" text-anchor="${k === 0 ? 'start' : k === n - 1 ? 'end' : 'middle'}">${t1 - t0 <= 182 * 864e5 ? fechaCorta(p.fecha) : mes(p.fecha)}</text>`;
-  }
+  s += ejeTemporal(t0, t1, W, H, m);
   // Escala de precios: líneas de referencia suaves con cifra redonda al borde derecho (no estorban a «Tu costo» ni al máximo).
   const evita = [promDentro ? y(promedio) : null, maximo30 ? y(maximo30.max) : null].filter((v) => v != null);
   const ticksP = ticksPrecio(log ? Math.exp(lo) : lo, log ? Math.exp(hi) : hi, log)
@@ -220,14 +214,14 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   mostrar('.k-m', Boolean(maximo30));
 
   const cambio = (u.p / pts[0].p - 1) * 100;
-  const periodo = { 30: 'en el último mes', 182: 'en los últimos 6 meses', 365: 'en el último año' }[rango] ?? `desde ${mes(pts[0].fecha)}`;
+  const periodo = { 30: 'en el último mes', 182: 'en los últimos 6 meses', 365: 'en el último año' }[rango] ?? `desde ${mesDelEje(pts[0].fecha)}`;
   const cantidad = enRango.length === 1 ? (libro ? 'compra del libro' : 'compra tuya') : libro ? 'compras del libro' : 'compras tuyas';
   const operaciones = enRango.length ? ` ${entero(enRango.length)} ${cantidad} aquí${porMes ? ', un punto por mes' : ''}.` : '';
   // Una sola frase en el árbol de accesibilidad. Solo el texto de la vista
   // ampliada necesita estilo y cifras pegadas a su unidad.
   const cuando = u.vivo ? 'hoy' : `al cierre del ${fechaLarga(u.fecha)}`;
   const frase = `BTC ${usd0(u.p)} ${cuando}, ${pct(cambio)} ${periodo}.${operaciones}${tramos.length > 1 ? ' Hay días sin cierre.' : ''}`;
-  const plazo = { 30: '30 días', 182: '6 meses', 365: '1 año' }[rango] ?? `Desde ${mes(pts[0].fecha)}`;
+  const plazo = { 30: '30 días', 182: '6 meses', 365: '1 año' }[rango] ?? `Desde ${mesDelEje(pts[0].fecha)}`;
   const defecto = lectura.id === 'g-lectura' ? `<span class="sr">${frase}</span>
     <span class="g-resumen" aria-hidden="true">
       <span>${u.vivo ? 'BTC hoy' : `BTC · ${fechaCorta(u.fecha)}`}<b>${usd0(u.p)}</b></span>
@@ -257,8 +251,15 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
 // Hay dos modos: «lectura» (sigue al dedo o al ratón, no se toca) y «fija» (una compra tocada, con «Editar» para el admin).
 const tx = (t, clase, texto) => { const el = t.querySelector(clase); if (el) el.textContent = texto; };
 
-function posicionar(t, px) {
-  t.style.setProperty('--cx', `${f1(px)}px`); // el CSS la mantiene dentro del gráfico (clamp) y por encima del dedo
+function posicionar(t, g, px, py) {
+  // Reservar los 208 px de la ficha y el vuelo del gráfico fuera de la
+  // columna. Si no hay un lado libre, usar la mitad opuesta en vertical.
+  // Se reutiliza el encuadre, sin medir el DOM al arrastrar el dedo.
+  const lado = Math.max(px, g.W - px) < 244 ? '' : px >= g.W / 2 ? 'izq' : 'der';
+  if (lado !== t.dataset.lado) t.dataset.lado = lado;
+  t.toggleAttribute('data-bajo', !lado && py < g.H / 2);
+  if (lado) t.style.setProperty('--cy', `${f1(py * 100 / g.H)}%`);
+  t.style.setProperty('--cx', `${f1(px * 100 / g.W)}%`);
 }
 
 function tarjetaLectura(g, p, compra, desde) {
@@ -272,7 +273,7 @@ function tarjetaLectura(g, p, compra, desde) {
   tx(t, '.gt-precio', `BTC ${usd0(p.p)}`);
   tx(t, '.gt-sub', p.vivo ? '' : `${g.referencia.vivo ? 'Desde entonces' : 'Al último cierre'} ${pct(desde)}`);
   tx(t, '.gt-nota', compra ? textoCompra(g, compra) : '');
-  posicionar(t, g.x(p.fecha));
+  posicionar(t, g, g.x(p.fecha), g.y(p.p));
   t.hidden = false;
 }
 
@@ -300,7 +301,7 @@ function fijar(g, punto, anunciar = true) {
   tx(t, '.gt-nota', [venta || c.fecha > g.referencia.fecha ? '' : `${g.referencia.vivo ? 'Hoy' : 'Al último cierre'} ${usdSigno(valor - c.monto)} (${pct((valor / c.monto - 1) * 100)})`, c.nota ? `«${c.nota}»` : ''].filter(Boolean).join(' · '));
   const editar = t.querySelector('.gt-editar');
   if (editar) { editar.hidden = !g.editar || Boolean(c.grupo); editar.dataset.id = String(c.id ?? ''); }
-  posicionar(t, punto.x);
+  posicionar(t, g, punto.x, punto.y);
   t.hidden = false;
   if (anunciar && g.sr) g.sr.textContent = `${t.querySelector('.gt-fecha').textContent}. ${t.querySelector('.gt-precio').textContent}. ${t.querySelector('.gt-sub').textContent}. ${t.querySelector('.gt-nota').textContent}`;
 }

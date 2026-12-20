@@ -1,11 +1,10 @@
 // Gráfico «lo que pusiste y lo que vale»: el invertido neto frente al saldo de sats valorado a cada día.
-import { usd0, usdSigno, pct, fechaLarga, muestrear, aFecha, ticksDolares } from './lib.js';
+import { usd0, usdSigno, pct, fechaLarga, muestrear, ticksDolares } from './lib.js';
 import { sinMovimiento } from './movimiento.js';
+import { ejeTemporal, margenCifras } from './intervalos.js';
 import { ilustracion } from './iconos.js';
 
 const f1 = (n) => n.toFixed(1);
-const dfMes = new Intl.DateTimeFormat('es-SV', { month: 'short', year: 'numeric' });
-const mes = (f) => dfMes.format(aFecha(f)).replace('.', '');
 let V = null;
 let primeraVez = true;
 
@@ -16,27 +15,22 @@ export function dibujarValor(host, lectura, { serie, libro = false }) {
   if (serie.length < 2) { host.innerHTML = `<p class="g-vacio">${ilustracion('grafico')}Aún no hay suficiente histórico para este gráfico.</p>`; V = null; return; }
   const pts = muestrear(serie, Math.min(300, Math.round(W / 3)));
   const alto = Math.max(...pts.map((s) => Math.max(s.valor, s.inv))) * 1.1 || 1;
-  const m = { t: 18, r: 12, b: 28, l: 10 };
-  const t0 = aFecha(pts[0].fecha).getTime(), t1 = aFecha(pts.at(-1).fecha).getTime();
-  const x = (f) => m.l + ((aFecha(f).getTime() - t0) / Math.max(1, t1 - t0)) * (W - m.l - m.r);
+  const ticks = ticksDolares(alto);
+  const m = { t: 18, r: 12, b: 28, l: margenCifras(ticks, usd0) };
+  const t0 = Date.parse(pts[0].fecha), t1 = Date.parse(pts.at(-1).fecha);
+  const x = (f) => m.l + (t0 === t1 ? .5 : (Date.parse(f) - t0) / (t1 - t0)) * (W - m.l - m.r);
   const y = (d) => m.t + (1 - d / alto) * (H - m.t - m.b);
   const trazo = (clave) => pts.map((s, i) => `${i ? 'L' : 'M'}${f1(x(s.fecha))} ${f1(y(s[clave]))}`).join('');
   const base = H - m.b;
 
   let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
   s += '<defs><linearGradient id="v-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="va-1"/><stop offset="1" class="va-2"/></linearGradient></defs>';
-  const n = W < 560 ? 3 : 5;
-  for (let k = 0; k < n; k++) {
-    const p = pts[Math.round((k / (n - 1)) * (pts.length - 1))];
-    s += `<text class="g-t" x="${f1(x(p.fecha))}" y="${H - 8}" text-anchor="${k === 0 ? 'start' : k === n - 1 ? 'end' : 'middle'}">${mes(p.fecha)}</text>`;
-  }
-  // Escala en dólares: líneas de referencia suaves con su cifra redonda; la cifra lleva un halo para leerse sobre las líneas.
-  const ticks = ticksDolares(alto);
+  s += ejeTemporal(t0, t1, W, H, m);
   for (const v of ticks) s += `<line class="v-rej" x1="${m.l}" x2="${W - m.r}" y1="${f1(y(v))}" y2="${f1(y(v))}"/>`;
   s += `<line class="v-base" x1="${m.l}" x2="${W - m.r}" y1="${base}" y2="${base}"/>`;
   s += `<path class="v-area" d="${trazo('valor')}L${f1(x(pts.at(-1).fecha))} ${base}L${f1(x(pts[0].fecha))} ${base}Z"/>`;
   s += `<path class="v-inv" d="${trazo('inv')}"/><path class="v-valor" d="${trazo('valor')}"/>`;
-  for (const v of ticks) s += `<text class="g-t v-eje" x="${m.l}" y="${f1(y(v) - 6)}">${usd0(v)}</text>`;
+  for (const v of ticks) s += `<text class="g-t v-eje" x="${m.l - 9}" y="${f1(y(v) + 4)}" text-anchor="end">${usd0(v)}</text>`;
   const u = pts.at(-1);
   s += `<circle class="v-hoy" cx="${f1(x(u.fecha))}" cy="${f1(y(u.valor))}" r="5"/>`;
   s += `<g class="g-cursor" visibility="hidden"><line y1="${m.t}" y2="${base}"/><circle class="vc-v" r="5.5"/><circle class="vc-i" r="4.5"/></g></svg>`;

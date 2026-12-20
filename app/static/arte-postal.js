@@ -77,11 +77,22 @@ function orilla(epoca) {
   <path fill="#ffe398" d="M326 161l3-6 2 7Z M357 171l2-6 2 6Z M64 141l1-7 2 7Z"/>`;
 }
 
+// Una estampa de latón para las cuatro estaciones, compartida con la Sala.
+// La luz, el vapor y los gestos siguen perteneciendo a la lámina animada.
+const revision = new URL(import.meta.url).searchParams.get('v');
+const orla = '/orla.svg' + (/^[a-f0-9]{12}$/.test(revision) ? '?v=' + revision : '');
+
+function luces() {
+  const bombillas = [[24,26],[63,37],[105,38],[148,29],[189,15]];
+  const puntos = bombillas.map(([x,y])=>`M${x-4} ${y}a4 5 0 1 0 8 0a4 5 0 1 0-8 0`).join('');
+  return `<path fill="none" stroke="#4e3842" stroke-width="2" d="M-8 12Q90 67 220-4"/>
+    <path class="po-astros" fill="#fff6bb" stroke="#ffb32b" stroke-width="5" stroke-opacity=".55" d="${puntos}"/>`;
+}
+
 function escritorio() {
-  return `<path fill="#684038" d="M0 184H420V224H0Z"/>
-  <path fill="#c9743d" d="M0 180H420V216H0Z"/>
-  <path fill="#ec9d4f" d="M0 180H420V184H0Z M0 188H67L0 191Z M420 195H297L420 198Z M0 214H420V217H0Z"/>
-  <path fill="#9a4b2e" d="M0 199H420V200H0Z M248 209H317L263 211Z M381 187H420V189Z M0 209H75L57 211Z"/>
+  return `<path fill="#684038" d="M-40 184H380V224H-40Z"/>
+  <path fill="#c9743d" d="M-40 180H380V216H-40Z"/>
+  <image class="po-orla" href="${orla}" width="420" height="224" x="-40"/>
   <ellipse cx="154" cy="198" rx="112" ry="15" fill="#60322f" opacity=".75"/>
   <path fill="#78332c" d="M52 207L79 179H222L251 208 155 216H141L52 211Z"/>
   <path fill="#e6b178" d="M58 204L79 176 148 180 216 175 243 207 153 213 141 213 58 208Z"/>
@@ -109,6 +120,22 @@ function escritorio() {
   <path fill="#ffe29e" d="M280 194L288 181 292 188 295 185 301 193Z"/>
   <ellipse cx="290" cy="172" rx="20" ry="5.5" stroke="#ffe1ac" stroke-width="3" fill="#603529"/>
   <path class="po-vapor" fill="none" stroke="#fff5d8" stroke-width="3" opacity=".85" stroke-linecap="round" d="M285 163c5-8-10-12-3-21m14 22c-6-9 9-11 2-20"/>`;
+}
+
+// El pie del tronco coincide con la base del mes. La copa crece hasta
+// el valor que asigna el álbum. Un mes vacío se queda sin árbol.
+export function abeto(mes) {
+  const cintas = mes === 12 ? `<path d="M18 19Q27 26 37 21M13 33Q27 41 43 35M9 47Q26 57 47 49" fill="none" stroke="#ffa549" stroke-width="2.8"/>
+    <path fill="#fff0a6" d="M22 20h4v5h-4ZM28 34h4v5h-4ZM13 47h4v5h-4ZM39 49h4v5h-4Z"/>` : '';
+  return `<svg viewBox="0 0 56 70" focusable="false" aria-hidden="true" preserveAspectRatio="none">
+    <path fill="#975331" d="M24 49H32L33 69H23Z"/>
+    <path fill="#eda863" d="M28 56H32L33 68H28Z"/>
+    <path fill="var(--abeto)" stroke="var(--abeto)" stroke-linejoin="round" d="M28 1L13 23L19 21L7 39L15 36L1 56L13 53L8 61Q28 54 46 62L43 54L55 58L40 37L49 41L37 21L44 24Z"/>
+    <path fill="var(--fresca)" d="M28 1L44 24L34 18L49 41L37 35L54 58L37 48L46 62L28 53Z"/>
+    <path fill="#053341" opacity=".4" d="M28 2L24 17L30 14L37 20L28 18L20 27L24 21L14 23ZM15 35L28 27L39 35L28 32L15 42L17 36L7 39ZM3 55L28 40L43 51L29 46L21 56L22 50Z"/>
+    <path fill="var(--brote)" d="M28 1L39 17L28 10L18 17ZM28 22L44 36L28 27L18 32ZM31 36L39 44L28 40L16 44Z"/>
+    ${cintas}
+  </svg>`;
 }
 
 // Un claro en la sierra para los retratos de las medallas.
@@ -140,10 +167,12 @@ export function postal(anio, mes, quien = 'grande') {
     ${cielo(epoca, 337 + (anio % 4) * 6)}
     ${montes(anio)}
     ${orilla(epoca)}
-    ${epoca === 'noche' ? `<path fill="none" stroke="#513c4c" stroke-width="2" d="M-8 12Q90 67 220 -4"/>
-      <path class="po-astros" fill="#ffcf60" d="M14 25a4 5 0 1 0 8 0a4 5 0 1 0-8 0M58 36a4 5 0 1 0 8 0a4 5 0 1 0-8 0M101 35a4 5 0 1 0 8 0a4 5 0 1 0-8 0M144 26a4 5 0 1 0 8 0a4 5 0 1 0-8 0M186 11a4 5 0 1 0 8 0a4 5 0 1 0-8 0"/>` : ''}
-    ${cronista(epoca === 'noche', quien)}
-    ${escritorio()}
+    ${epoca === 'noche' ? luces() : ''}
+    <g transform="translate(40)">
+      ${cronista(epoca === 'noche', quien)}
+      ${escritorio()}
+    </g>
+    <path class="po-llama" fill="#fffde2" d="M54 182Q43 178 49 168Q51 164 51 157Q56 161 57 169L60 166Q66 178 54 182"/>
   </svg>`;
 }
 

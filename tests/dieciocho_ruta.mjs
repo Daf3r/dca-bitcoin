@@ -1,0 +1,272 @@
+// 392 · La miniatura y el farol deben coincidir con el dato y con el botón,
+// aunque lectura, tamaño de letra, barra reducida y ancho sean distintos.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { pagina, servidor } from './segunda_base.mjs';
+
+// Una cantidad puede romperse en dos líneas sin producir scroll horizontal.
+// Medimos las líneas de texto y verificamos que la postal sigue siendo táctil.
+async function comprobarResumen(p) {
+  const estado=await p.evaluate(()=>{
+    const lineas=n=>{
+      const rango=document.createRange();
+      rango.selectNodeContents(n);
+      return rango.getClientRects().length;
+    };
+    const figuras=[...document.querySelectorAll('#t-pueblos > svg')];
+    const botones=[...document.querySelectorAll('#t-paradas button')];
+    document.querySelector('.tr-valle').scrollIntoView({block:'center',behavior:'instant'});
+    const paradas=botones.map((boton,i)=>{
+      const r=figuras[i].getBoundingClientRect();
+      const area=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+      return [lineas(boton),area===boton,boton.getBoundingClientRect().height>=44];
+    });
+    const insignias=[...document.querySelectorAll('#res-med-lista b')].map(b=>lineas(b)<=b.textContent.trim().split(/\s+/).length);
+    return {paradas,insignias};
+  });
+  assert.deepEqual(estado.paradas,Array.from({length:3},()=>[1,true,true]));
+  assert.ok(estado.insignias.length>=2&&estado.insignias.every(Boolean));
+  await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+}
+
+// Probar el recorte que ejecuta el navegador. Comprobar solo el atributo d
+// no descubre un recorte desplazado al origen de la caja de los mares.
+async function comprobarLuna(p) {
+  const muestras=await p.evaluate(async()=>{
+    const {luna}=await import(document.querySelector('link[href^="/montana.js"]').href);
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 160 120');
+    Object.assign(svg.style,{position:'fixed',left:'0',top:'0',zIndex:10000,width:'160px',height:'120px'});
+    document.body.append(svg);
+    try {
+      return [false,true].flatMap(local=>[0,.25,.5,.75].map(fase=>{
+        // El andén y la plaza dibujan en coordenadas locales. La escena
+        // principal utiliza directamente las del cielo.
+        svg.innerHTML=local ? '<g transform="translate(100 70)">'+luna(0,0,40,fase)+'</g>' : luna(100,70,40,fase);
+        const mares=svg.querySelector('.luna-mares path');
+        mares.style.pointerEvents='fill';
+        return [84,117].map(x=>document.elementFromPoint(x,65)===mares);
+      }));
+    } finally {svg.remove();}
+  });
+  const ciclo=[[false,false],[false,true],[true,true],[true,false]];
+  assert.deepEqual(muestras,[...ciclo,...ciclo]);
+}
+
+
+// La escala horizontal mide días. Si las compras se concentran en una
+// semana, elegir cada enésima posición de la lista amontona las fechas.
+async function comprobarFechas(p) {
+  const casos=await p.evaluate(async()=>{
+    const modulo=nombre=>import(document.querySelector('link[href^="/'+nombre+'.js"]').href);
+    const {dibujarGrafico}=await modulo('grafico');
+    const {dibujarEscalera}=await modulo('escalera');
+    const {dibujarValor}=await modulo('valor');
+    const caja=document.createElement('div'), leyenda=document.createElement('p');
+    caja.className='lienzo';
+    document.body.append(caja);
+    const resultado=[];
+    try {
+      for (const ancho of [280,560]) for (const dias of [[0,1,2,3,380],[0,1],[0,0],[0,1,2,5],[0,7,8,9,13]]) {
+        const serie=dias.map((d,i)=>({fecha:new Date(Date.UTC(2024,11,29+d)).toISOString().slice(0,10),v:i+2,p:50100+i*100,valor:i+2,inv:i+1}));
+        caja.style.width=ancho+'px';
+        for(const vista of ['Precio','Valor','Costo','Sats']){
+          if(vista==='Precio'){
+            if(!dias.at(-1))continue; // Un solo cierre por día.
+            dibujarGrafico(caja,leyenda,{serie,compras:[],rango:0,hoy:serie.at(-1).fecha});
+          }else if(vista==='Valor')dibujarValor(caja,leyenda,{serie});
+          else dibujarEscalera(caja,leyenda,null,{puntos:serie,escalon:vista==='Sats',desdeCero:vista==='Sats',fmtEje:String,defecto:'',aria:vista});
+          const etiquetas=[...caja.querySelectorAll('text.g-t:not(.v-eje,.g-eje)')];
+          const textos=etiquetas.map(t=>t.textContent);
+          const linea=caja.querySelector('.s-linea,.v-valor');
+          if(linea) {
+            const margen=linea.getBBox().x;
+            const legible=[...caja.querySelectorAll('.v-eje')].every(t=>t.getBBox().x+t.getBBox().width+5<=margen);
+            if(!legible)resultado.push({vista,ancho,dias,problema:'cifras dentro del trazo'});
+            if(!dias.at(-1)&&margen<ancho/2)resultado.push({vista,problema:'un solo día descentrado'});
+          }
+          const cajas=etiquetas.map(t=>t.getBBox());
+          const dentro=cajas.every((r,i)=>r.x>=0&&r.x+r.width<=ancho+1&&(!i||r.x>=cajas[i-1].x+cajas[i-1].width+5));
+          if(!dentro||new Set(textos).size!==textos.length||textos.length<(dias.at(-1)?2:1))resultado.push({vista,ancho,dias,textos});
+        }
+      }
+      return resultado;
+    } finally {caja.remove();}
+  });
+  assert.deepEqual(casos,[],'Fechas legibles en las cuatro vistas');
+}
+
+// La ficha de consulta debe dejar a la vista el extremo elegido.
+async function comprobarAlbum(p, teclado) {
+  await p.locator('#dh-postal .po-llama').waitFor({state:'attached'});
+  const lectura=await p.locator('#dh-postal').evaluate(el=>{
+    const marco=el.getBoundingClientRect();
+    const dentro=[...el.querySelectorAll('.po-llama, .po-escribe, .po-vapor')].every(pieza=>{
+      const r=pieza.getBoundingClientRect();
+      return r.width>0 && r.left>marco.left && r.right<marco.right && r.top>marco.top && r.bottom<marco.bottom;
+    });
+    const destinos=[...el.querySelectorAll('[fill^="url("],[stroke^="url("]')].every(pieza=>{
+      const tinta=[pieza.getAttribute('fill'),pieza.getAttribute('stroke')].find(t=>t?.startsWith('url('));
+      return !!el.querySelector(tinta.slice(4,-1));
+    });
+    return [dentro,destinos,el.getAnimations({subtree:true}).some(a=>a.animationName==='po-llama')];
+  });
+  assert.deepEqual(lectura,[true,true,false],'lámina completa, tintas locales y llama en reposo sin efectos');
+  const cordillera=await p.evaluate(async()=>{
+    const {R}=await import(document.querySelector('link[href^="/estado.js"]').href);
+    const columnas=[...document.querySelectorAll('.dh-pico')].map(col=>{
+      const n=R.items.reduce((s,c)=>s+(c.tipo!=='venta'&&c.fecha.slice(0,4)===col.dataset.anio?c.sats:0),0);
+      return {n,h:col.querySelector('i').getBoundingClientRect().height};
+    });
+    const tope=Math.max(...columnas.map(d=>d.n)),alto=Math.max(...columnas.map(d=>d.h));
+    return columnas.map(({n,h})=>({h,esperado:n?Math.max(1,n/tope*alto):0}));
+  });
+  assert.ok(cordillera.length>1 && cordillera.every(c=>Math.abs(c.h-c.esperado)<.2),
+    'Cada pico conserva su proporción '+JSON.stringify(cordillera));
+  await p.click('#dh-bosque summary');
+  await p.locator('#dh-pinos button:enabled svg').first().waitFor();
+  const pinos=await p.locator('#dh-pinos button').evaluateAll(botones=>botones.every(b=>{
+    const r=b.getBoundingClientRect(),i=b.querySelector('svg');
+    if (b.disabled) return !i;
+    const copa=i.getBoundingClientRect();
+    return r.width>=44 && r.height>=44 && copa.width>0 && copa.left>=r.left && copa.right<=r.right;
+  }));
+  assert.ok(pinos,'las copas y el área táctil quedan en su mes');
+  await p.click('#dh-bosque summary');
+  if (!teclado) return;
+  const vistas=p.locator('#dh-vistas button');
+  for (const [tecla,desde,hasta] of [['End',0,-1],['Home',-1,0]]) {
+    await vistas.nth(desde).press(tecla);
+    const borde=vistas.nth(hasta);
+    await p.waitForFunction(k=>{
+      const tira=document.querySelector('#dh-vistas'), r=tira.getBoundingClientRect();
+      const b=[...tira.children].at(k), caja=b.getBoundingClientRect();
+      return b.matches(':focus[aria-pressed=true]')&&caja.left>=r.left-1&&caja.right<=r.right+1;
+    },hasta);
+    assert.ok(await borde.isVisible());
+  }
+}
+
+async function comprobarLibreta(p, width) {
+  await p.waitForSelector('#lista .mes-sierra');
+  const presentacion=await p.locator('#lista summary').evaluateAll(meses=>meses.map(mes=>{
+    const caja=mes.getBoundingClientRect();
+    const escena=mes.querySelector('svg').getBoundingClientRect();
+    const ocupa=texto=>{
+      const rango=document.createRange();
+      rango.selectNodeContents(texto);
+      return [...rango.getClientRects()].some(c=>c.width>1&&c.height>1&&c.right>escena.left+1&&c.bottom>escena.top+1&&c.top<escena.bottom-1);
+    };
+    return {dentro:escena.left>=caja.left&&escena.right<=caja.right+1&&escena.bottom<=caja.bottom+1,
+      pisa:ocupa(mes.querySelector('h3'))||ocupa(mes.querySelector('.mes-cota'))};
+  }));
+  assert.ok(presentacion.length&&presentacion.every(m=>m.dentro&&!m.pisa),width+' · meses sin solapar el texto '+JSON.stringify(presentacion));
+  if(width<1100)return;
+  await p.click('#l-tabla');
+  const tabla=p.locator('#d-tabla .dt-caja');
+  await tabla.waitFor();
+  const orden=await tabla.evaluate(async area=>{
+    const celda=s=>area.querySelector(s).getBoundingClientRect();
+    const caja=area.getBoundingClientRect();
+    const partida=celda('tbody th').x;
+    area.scrollTo({top:area.scrollHeight,left:area.scrollWidth,behavior:'instant'});
+    await new Promise(r=>requestAnimationFrame(r));
+    return [area.scrollTop>0,Math.abs(celda('thead th').top-caja.top)<2,
+      Math.abs(celda('tbody th').x-partida)<1,!!area.querySelector('tr[data-apunte=compra]')];
+  });
+  assert.deepEqual(orden,[true,true,true,true]);
+  await p.click('#dt-cerrar');
+}
+
+async function comprobarGlobo(p) {
+  const previo=await p.evaluate(()=>scrollY);
+  const dibujo=p.locator('#lienzo');
+  await dibujo.locator('.g-linea').waitFor();
+  for (const tecla of ['Home','End']) {
+    await dibujo.press(tecla);
+    const libre=await p.evaluate(()=>{
+      const punto=document.querySelector('#lienzo .gc-p').getBoundingClientRect();
+      const aviso=document.querySelector('#g-tarjeta').getBoundingClientRect();
+      return aviso.width>0&&punto.width>0&&(punto.right<aviso.left||punto.left>aviso.right||punto.bottom<aviso.top||punto.top>aviso.bottom);
+    });
+    assert.ok(libre,'Punto de precio visible al pulsar '+tecla);
+  }
+  await dibujo.blur();
+  await p.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),previo);
+}
+
+const nav = await chromium.launch(), libro = await servidor('portafolio');
+try {
+  for (const [lector, tema, letra, medidas] of [
+    [true, 'claro', 'muy-grande', [[320,640],[760,840]]],
+    [false, 'oscuro', '', [[390,844],[320,660],[844,390],[1280,800]]],
+  ]) {
+    const {p, abrir, cerrar, foto} = await pagina(nav, libro.url, {
+      width:medidas[0][0],height:medidas[0][1],lector,muestra:true,tema,
+      efectos:'ninguno',config:{letra,pestanas:'si'},dia:'2026-12-20',hora:17,
+    });
+    try {
+      p.setDefaultTimeout(40_000);
+      await p.clock.setFixedTime(new Date('2026-12-20T17:00:00-06:00'));
+      await abrir();
+      if (!lector) await comprobarLuna(p);
+      assert.equal(await p.locator('#anotar').isVisible(),!lector);
+      for (const [width,height] of medidas) {
+        await p.setViewportSize({width,height});
+        await p.evaluate(()=>document.fonts.ready);
+        await p.click('#pestanas [data-pestana="resumen"]');
+        await p.waitForSelector('#tramo');
+        await comprobarResumen(p);
+        const movil=width<1100;
+        for (const tab of ['graficos','historia','movimientos']) {
+          await p.click('#pestanas [data-pestana="'+tab+'"]');
+          await p.waitForSelector('#principal[data-pestana="'+tab+'"]');
+          await p.waitForSelector('#minicab:visible');
+          await p.evaluate(()=>new Promise(fin=>requestAnimationFrame(()=>requestAnimationFrame(()=>fin()))));
+          const geometria = await p.evaluate(()=>{
+            const el=s=>document.querySelector(s), caja=s=>el(s).getBoundingClientRect();
+            const mini=caja('#minicab'), alt=caja('#minicab-alt'), punto=caja('.mc-punto');
+            const precio=caja('#minicab-precio'), saldo=caja('#minicab-saldo');
+            const avance=Number(el('#minicab-alt').style.getPropertyValue('--p'));
+            const boton=caja('#pestanas [aria-current="true"]'), barra=caja('#pestanas');
+            const luz=getComputedStyle(el('#pestanas'),'::before');
+            const foco=barra.left + el('#pestanas').clientLeft + parseFloat(luz.left)
+              + parseFloat(luz.width)/2 + new DOMMatrixReadOnly(luz.transform).m41;
+            return {
+              desborde:document.documentElement.scrollWidth-innerWidth,
+              margen:caja('#principal').top - mini.bottom,
+              cabe:saldo.left>=0 && saldo.right<=alt.left && alt.right<=precio.left && precio.right<=innerWidth,
+              avance:avance>=0 && avance<=1 && punto.width>0 && Math.abs(punto.left+punto.width/2 - (alt.left+avance*alt.width))<1,
+              farol:luz.display==='none' || luz.content==='none'?null:Math.abs(foco-boton.left-boton.width/2),
+              indicador:parseFloat(luz.width)<=boton.width+1,
+              quieta:el('.mc-punto').getAnimations().length===0,
+            };
+          });
+          const aviso=[lector,width,tab,JSON.stringify(geometria)].join(' ');
+          assert.ok(geometria.desborde<=0 && geometria.cabe && geometria.avance && geometria.quieta,aviso);
+          if(movil)assert.ok(Math.abs(geometria.margen)<2,aviso);
+          if(!movil || height>520)assert.ok(geometria.farol!==null && geometria.farol<=1.5 && geometria.indicador,aviso);
+          else assert.equal(geometria.farol,null,aviso);
+          if(tab==='graficos')await comprobarGlobo(p);
+          if(tab==='historia'){
+            // Al volver, la pestaña conserva la tarjeta que estábamos leyendo.
+            const y=await p.evaluate(()=>scrollY);
+            await comprobarAlbum(p,width===320);
+            await p.evaluate(top=>window.scrollTo({top,behavior:'instant'}),y);
+          }
+          if(tab==='movimientos'){
+            await comprobarLibreta(p,width);
+            await foto('ruta-'+width+'-'+tema);
+          }
+        }
+        await p.locator('#minicab').click();
+        await p.waitForFunction(()=>scrollY<1);
+        console.log('392 ·',tema,width,'altitud, lectura, farol y vuelta a la cima');
+      }
+      if(lector)await comprobarFechas(p);
+    } finally {await cerrar();}
+  }
+} finally {
+  await nav.close();
+  libro.parar();
+}

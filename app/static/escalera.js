@@ -1,11 +1,10 @@
 // Dos vistas del gráfico que comparten dibujo: «cómo cambia tu costo promedio» (línea entre compras) y «tus sats» (escalera
 // que sube con cada compra y baja con cada venta). Cada una es una serie de puntos con fecha; se lee con puntero y teclado.
-import { aFecha, nombreHito } from './lib.js';
+import { nombreHito } from './lib.js';
+import { ejeTemporal, margenCifras } from './intervalos.js';
 import { ilustracion } from './iconos.js';
 
 const f1 = (n) => n.toFixed(1);
-const dfMes = new Intl.DateTimeFormat('es-SV', { month: 'short', year: 'numeric' });
-const mes = (f) => dfMes.format(aFecha(f)).replace('.', '');
 const EST = new WeakMap();
 
 /** Marcas redondas (1, 2 o 5 × 10ⁿ) dentro de [lo, hi], hasta unas 3. */
@@ -35,24 +34,11 @@ export function dibujarEscalera(host, lectura, sr, { puntos, escalon, desdeCero,
   const pad = perfil ? 0.08 : (hi - lo) * 0.12 || hi * 0.1 || 1;
   if (!desdeCero || perfil) lo -= pad;
   hi += pad;
-  // En el perfil, las cifras del eje van en su propio margen a la izquierda: dentro del dibujo se encimaban con los primeros puntos y faroles.
-  const m = { t: 18, r: 12, b: 28, l: perfil ? 46 : 10 };
-  const t0 = aFecha(puntos[0].fecha).getTime(), t1 = aFecha(puntos.at(-1).fecha).getTime();
-  const x = (f) => m.l + ((aFecha(f).getTime() - t0) / Math.max(1, t1 - t0)) * (W - m.l - m.r);
+  const m = { t: 18, r: 12, b: 28, l: 0 };
+  const t0 = Date.parse(puntos[0].fecha), t1 = Date.parse(puntos.at(-1).fecha);
+  const x = (f) => m.l + (t0 === t1 ? .5 : (Date.parse(f) - t0) / (t1 - t0)) * (W - m.l - m.r);
   const y = (v) => Math.min(H - m.b, m.t + (1 - (T(v) - lo) / (hi - lo)) * (H - m.t - m.b));
   const base = H - m.b;
-  let d = `M${f1(x(puntos[0].fecha))} ${f1(y(puntos[0].v))}`;
-  for (let i = 1; i < puntos.length; i++) {
-    if (escalon) d += `L${f1(x(puntos[i].fecha))} ${f1(y(puntos[i - 1].v))}`;
-    d += `L${f1(x(puntos[i].fecha))} ${f1(y(puntos[i].v))}`;
-  }
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
-  s += `<defs><linearGradient id="s-grad-${host.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sa-1"/><stop offset="1" class="sa-2"/></linearGradient></defs>`; // id propio por gráfico: costo y sats lo repetían
-  const n = W < 560 ? 3 : 5;
-  for (let k = 0; k < n; k++) {
-    const p = puntos[Math.round((k / (n - 1)) * (puntos.length - 1))];
-    s += `<text class="g-t" x="${f1(x(p.fecha))}" y="${H - 8}" text-anchor="${k === 0 ? 'start' : k === n - 1 ? 'end' : 'middle'}">${mes(p.fecha)}</text>`;
-  }
   const pot = (e) => Number.isInteger(Math.log10(e));
   const apretadas = perfil && perfil.etapas.length > 1 && Math.abs(y(perfil.etapas[0]) - y(perfil.etapas[1])) < 17; // con poco alto, solo las potencias de 10
   let ticks = perfil ? perfil.etapas.filter((v) => T(v) > lo && T(v) < hi && y(v) > m.t + 6 && y(v) < base - 6 && (!apretadas || pot(v))) : marcas(lo, hi * 0.97).filter((v) => y(v) < base - 16); // la marca pegada a la base (p. ej. «0 sats») solo estorba al primer punto
@@ -64,6 +50,16 @@ export function dibujarEscalera(host, lectura, sr, { puntos, escalon, desdeCero,
     for (const v of orden) if (quedan.every((q) => Math.abs(y(q) - y(v)) >= 15)) quedan.push(v);
     ticks = ticks.filter((v) => quedan.includes(v));
   }
+  const rotulo = perfil ? nombreHito : fmtEje;
+  m.l = margenCifras(ticks, rotulo);
+  let d = `M${f1(x(puntos[0].fecha))} ${f1(y(puntos[0].v))}`;
+  for (let i = 1; i < puntos.length; i++) {
+    if (escalon) d += `L${f1(x(puntos[i].fecha))} ${f1(y(puntos[i - 1].v))}`;
+    d += `L${f1(x(puntos[i].fecha))} ${f1(y(puntos[i].v))}`;
+  }
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
+  s += `<defs><linearGradient id="s-grad-${host.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sa-1"/><stop offset="1" class="sa-2"/></linearGradient></defs>`; // id propio por gráfico: costo y sats lo repetían
+  s += ejeTemporal(t0, t1, W, H, m);
   for (const v of ticks) s += `<line class="v-rej" x1="${m.l}" x2="${W - m.r}" y1="${f1(y(v))}" y2="${f1(y(v))}"/>`;
   s += `<line class="v-base" x1="${m.l}" x2="${W - m.r}" y1="${base}" y2="${base}"/>`;
   if (desdeCero) s += `<path class="s-area" fill="url(#s-grad-${host.id})" d="${d}L${f1(x(puntos.at(-1).fecha))} ${base}L${f1(x(puntos[0].fecha))} ${base}Z"/>`;
@@ -78,12 +74,8 @@ export function dibujarEscalera(host, lectura, sr, { puntos, escalon, desdeCero,
     px = X; py = Y; return true;
   });
   s += `<path class="s-puntos" d="${visibles.map((p) => `M${f1(x(p.fecha) - r)} ${f1(y(p.v))}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`).join('')}"/>`;
-  // La cifra va del lado donde la línea no pasa: a la izquierda si el valor sube, a la derecha si baja.
-  const izq = puntos.at(-1).v >= puntos[0].v;
   for (const v of ticks) {
-    s += perfil
-      ? `<text class="g-t v-eje pf-eje" x="${m.l - 7}" y="${f1(y(v) + 4)}" text-anchor="end">${nombreHito(v)}</text>`
-      : `<text class="g-t v-eje" x="${izq ? m.l : W - m.r}" y="${f1(y(v) - 6)}"${izq ? '' : ' text-anchor="end"'}>${fmtEje(v)}</text>`;
+    s += `<text class="g-t v-eje${perfil ? ' pf-eje' : ''}" x="${m.l - 9}" y="${f1(y(v) + 4)}" text-anchor="end">${rotulo(v)}</text>`;
   }
   if (perfil) {
     // Faroles donde cruzaste un campamento (potencias de 10), anillos en las compras extra y «Tú» al final.

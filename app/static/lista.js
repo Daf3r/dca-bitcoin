@@ -699,7 +699,8 @@ function pintarTabla() {
     const {texto,tono} = comparacion(m);
     const fecha = esAdmin() && !trasl ? `<button type="button" class="enlace dt-edit" data-id="${c.id}">${fechaLarga(m.fecha)}<span class="sr"> (editar)</span></button>` : fechaLarga(m.fecha);
     const tipo = trasl ? (c.sentido === 'a_wallet' ? 'Traslado a wallet' : c.sentido === 'entre_wallets' ? `Entre wallets: ${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))} → ${esc(nombreWallet(S.wallets, c.wallet_destino_id ?? 0))}` : 'Traslado al exchange') : `${venta ? (enlaces.has(c.id) ? 'Comisión de red' : 'Venta o gasto') : c.extra ? 'Compra extra' : 'Compra'}${c.destino === 'billetera' ? ` ${venta ? 'desde' : 'en'} «${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))}»` : ''}`;
-    return `<tr><th scope="row">${fecha}</th><td>${tipo}</td><td class="num">${venta ? '−' : trasl ? `${ico('traslado')} ` : '+'}${entero(m.sats)}</td>` +
+    const apunte = trasl ? 'traslado' : venta ? (enlaces.has(c.id) ? 'comision' : 'venta') : c.extra ? 'extra' : 'compra';
+    return `<tr data-apunte="${apunte}"><th scope="row">${fecha}</th><td>${tipo}</td><td class="num">${venta ? '−' : trasl ? `${ico('traslado')} ` : '+'}${entero(m.sats)}</td>` +
       `<td class="num">${trasl ? '' : usdMovimiento(m.monto)}</td><td class="num">${trasl ? '' : usd0(c.precio)}</td>` +
       `<td class="num"${tono ? ` data-tono="${tono}"` : ''}>${texto}</td>` +
       `<td>${esc(m.nota)}</td><td>${mempoolUrl(m.txid) ? `<a href="${mempoolUrl(m.txid)}" target="_blank" rel="noopener noreferrer">${txCorto(m.txid)}<span class="sr"> (se abre en otra pestaña)</span></a>` : ''}</td></tr>`;
