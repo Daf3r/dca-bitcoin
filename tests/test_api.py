@@ -2765,7 +2765,11 @@ check(_sitio.get("meta", {}).get("lugar") == "lago" and ana.get(_cumbres).get_js
 check(ana.put(_personal, json={"revision": _sitio["revision"], "meta": None}).status_code == 200, "se retira la meta y el lugar")
 _conjunta = adm.put(_compartida, json={"revision": "", "meta": {**_plan, "nombre": "Los tres"}}).get_json()
 check(luz.get(_cumbres).get_json() == {"personal": _privada, "familia": _conjunta}, "personal y familiar se mantienen separadas")
-check(adm.put(_compartida, json=_crear).status_code == 409 and luz.put(_personal, json=_crear).status_code == 409, "una revisión antigua no sobrescribe la meta")
+for _cuenta, _destino, _vigente in ((adm, _compartida, _conjunta), (luz, _personal, _privada)):
+    _conflicto = _cuenta.put(_destino, json=_crear)
+    check(_conflicto.status_code == 409 and _conflicto.get_json()["actual"] == _vigente,
+          "una revisión antigua solo recibe la meta autorizada y no la sobrescribe")
+check("actual" not in luz.put(_compartida, json=_crear).get_json(), "sin permiso de edición no hay comparación de la cumbre familiar")
 check(adm.put(_compartida, json=_conjunta).get_json() == _conjunta and len(audit("cumbre_familia")) == 1, "un mismo guardado solo se registra una vez")
 _quitar = {"revision": _conjunta["revision"], "meta": None}
 check(adm.put(_compartida, json=_quitar).get_json()["meta"] is None and adm.put(_compartida, json=_crear).status_code == 409, "al quitarla tampoco se reutiliza la revisión")

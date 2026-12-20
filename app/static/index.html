@@ -2538,9 +2538,17 @@
         <p class="cm-nota" id="cm-cuenta" aria-live="polite"></p>
         <fieldset id="cm-lugares"><legend>Lugar del valle</legend></fieldset>
         <fieldset id="cm-banderas"><legend>Bandera</legend></fieldset>
-        <p id="cm-error" role="alert" hidden></p>
+        <div id="cm-cambio" role="group" aria-labelledby="cm-otra" aria-describedby="cm-versiones" tabindex="-1" hidden>
+          <h4 id="cm-otra">La meta cambió en otra sesión</h4>
+          <dl id="cm-versiones">
+            <div><dt>Guardada</dt><dd id="cm-actual"></dd></div>
+            <div><dt>Tu borrador</dt><dd id="cm-borrador"></dd></div>
+          </dl>
+        </div>
+        <p id="cm-error" role="alert" tabindex="-1" hidden></p>
         <div id="cm-controles" class="cm-botones">
           <button type="submit" id="cm-guardar">Guardar meta</button>
+          <button type="button" id="cm-sustituir" hidden>Guardar mi versión</button>
           <button type="button" id="cm-cancelar" class="secundario">Cancelar</button>
           <button type="button" id="cm-quitar" class="enlace" hidden>Quitar meta</button>
         </div>

@@ -3130,7 +3130,9 @@ def _guardar_cumbre(familia: bool) -> Any:
         conn.execute("BEGIN IMMEDIATE")
         actual = _leer_cumbre(conn, clave)
         if actual["revision"] != body["revision"]:
-            return jsonify(error="La meta cambió en otra sesión. Vuelve a abrirla para ver la versión actual."), 409
+            # Solo la clave autorizada de esta petición. Se compara contra la
+            # misma versión que detuvo la escritura, sin una segunda lectura.
+            return jsonify(error="La meta cambió en otra sesión. Vuelve a abrirla para ver la versión actual.", actual=actual), 409
         if actual["meta"] == meta:
             return jsonify(actual)
         # Al quitarla también se renueva la revisión para evitar sobrescribir otra sesión.

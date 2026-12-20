@@ -132,6 +132,12 @@ El observatorio personal y la cabaña familiar tienen portadas propias antes de 
 
 `node tests/catorce_lugares.mjs` comprueba ambas portadas, las cuatro vistas previas y la selección a 390 y 320 px. `node tests/test_lib.mjs` cubre las cinco fases con cada bandera.
 
+## 420 · La misma meta en dos pantallas
+
+Si la meta cambió mientras alguien la editaba, el servidor devuelve con el 409 la versión de esa misma meta que impidió el guardado. El editor conserva el borrador y permite comparar el nombre, los sats, el lugar y la bandera. Guardar requiere una elección explícita. Si la otra sesión vuelve a cambiar la meta, se vuelve a comparar. Quitar una versión distinta exige confirmarla otra vez.
+
+La comparación y los campos se limpian al salir. El foco vuelve al botón de la cumbre editada sin desplazar la página de fondo. `node tests/catorce_lugares.mjs` reproduce el conflicto con dos sesiones, también al borrar, y prueba Intro, el foco y la posición del Resumen. `python tests/test_api.py` comprueba que cada cuenta recibe solo la versión autorizada.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.

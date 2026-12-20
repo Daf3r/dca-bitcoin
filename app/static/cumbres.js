@@ -6,7 +6,7 @@ import { BANDERAS, LUGARES, bandera, cumbreIlustrada, postalLugar } from './arte
 
 const panel = $('cm-cumbres'), pareja = $('cm-pareja'), lista = $('cm-lista'), editor = $('cm-editor');
 const aviso = $('cm-aviso'), error = $('cm-error'), muestra = $('cm-muestra');
-const lugares = $('cm-lugares');
+const lugares = $('cm-lugares'), cambio = $('cm-cambio');
 const nombre = $('cm-nombre'), sats = $('cm-sats'), banderas = $('cm-banderas');
 const tipos = { personal: 'Personal', familia: 'Familiar' };
 const maximo = 21_000_000 * 100_000_000;
@@ -196,11 +196,9 @@ export function cerrarCumbres() {
   pendientes = false;
   panel.hidden = true;
   lista.hidden = true;
-  editor.hidden = true;
-  editor.reset();
+  limpiarEditor();
   pareja.replaceChildren();
-  muestra.replaceChildren();
-  obra = aviso.textContent = error.textContent = $('cm-cuenta').textContent = '';
+  aviso.textContent = '';
 }
 
 function cantidad() {
@@ -208,6 +206,68 @@ function cantidad() {
   if (!/^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)$/.test(v)) return 0;
   const n = Number(v.replaceAll(',', ''));
   return n > 0 && n <= maximo ? n : 0;
+}
+
+// Las dos versiones solo existen dentro del editor. El nombre puede incluir
+// caracteres de marcado y se escribe como texto, igual que en la ficha.
+function describirMeta(el, meta) {
+  if (!meta) {
+    el.textContent = 'Sin meta';
+    return;
+  }
+  const titulo = document.createElement('b');
+  titulo.textContent = meta.nombre || 'Sin nombre';
+  const n = meta.sats ? entero(meta.sats) + ' sats' : 'Revisa los sats';
+  el.replaceChildren(titulo, n + ' · ' + LUGARES[meta.lugar ?? 'mirador'] + ' · ' + BANDERAS[meta.bandera]);
+  el.insertAdjacentHTML('beforeend', bandera(meta.bandera));
+}
+
+function borrador() {
+  return {
+    nombre: nombre.value.trim(), sats: cantidad(),
+    lugar: lugares.querySelector('input:checked').value,
+    bandera: banderas.querySelector('input:checked').value,
+  };
+}
+
+function comparar(guardada, intentoDeBorrado) {
+  const meta = guardada.meta;
+  datos[editando] = guardada;
+  confirmar(false);
+  describirMeta($('cm-actual'), meta);
+  describirMeta($('cm-borrador'), borrador());
+  cambio.hidden = false;
+  $('cm-guardar').hidden = true;
+  $('cm-quitar').hidden = !meta || !intentoDeBorrado;
+  $('cm-sustituir').hidden = false;
+  $('cm-sustituir').textContent = meta ? 'Guardar mi versión' : 'Crear con mi borrador';
+  $('cm-cancelar').textContent = meta ? 'Mantener la guardada' : 'Dejar sin meta';
+  enfocar(cambio);
+}
+
+function limpiarEditor() {
+  editor.reset();
+  editor.hidden = true;
+  obra = error.textContent = $('cm-cuenta').textContent = '';
+  error.hidden = true;
+  cambio.hidden = true;
+  $('cm-actual').replaceChildren();
+  $('cm-borrador').replaceChildren();
+  $('cm-sustituir').hidden = true;
+  $('cm-guardar').hidden = false;
+  $('cm-cancelar').textContent = 'Cancelar';
+  muestra.replaceChildren();
+  nombre.removeAttribute('aria-invalid');
+  sats.removeAttribute('aria-invalid');
+}
+
+function enfocar(el) {
+  el.focus({ preventScroll: true });
+  // scrollIntoView también puede mover el Resumen que queda detrás del diálogo.
+  const interior = $('ru-contenido');
+  const marco = interior.getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (el === cambio || r.top < marco.top + 8) interior.scrollTop += r.top - marco.top - 8;
+  else if (r.bottom > marco.bottom - 8) interior.scrollTop += r.bottom - marco.bottom + 8;
 }
 
 function vistaPrevia() {
@@ -228,7 +288,7 @@ function vistaPrevia() {
 function confirmar(borrar) {
   $('cm-confirmar').hidden = !borrar;
   $('cm-controles').hidden = borrar;
-  if (borrar) $('cm-mantener').focus();
+  if (borrar) enfocar($('cm-mantener'));
 }
 
 function ocupado(si) {
@@ -257,35 +317,44 @@ function editar(tipo) {
   confirmar(false);
   vistaPrevia();
   $('ru-contenido').scrollTop = 0;
-  nombre.focus({ preventScroll: true });
+  enfocar(nombre);
 }
 
 function volver(mensaje = '') {
   const tipo = editando;
   editando = null;
   firma = null;
-  obra = '';
-  editor.reset();
-  editor.hidden = true;
+  limpiarEditor();
   lista.hidden = false;
-  muestra.replaceChildren();
   repintarCumbres();
-  aviso.textContent = mensaje;
-  pareja.querySelector(`[data-editar="${tipo}"]`)?.focus({ preventScroll: true });
-  $('cm-reintentar').hidden = true;
+  const btn = pareja.querySelector(`[data-editar="${tipo}"]`);
+  if (!btn) {
+    aviso.textContent = mensaje;
+    enfocar($('ru-cumbres'));
+    return;
+  }
+  if (mensaje) {
+    const estado = document.createElement('p');
+    estado.className = 'cm-ok';
+    estado.setAttribute('role', 'status');
+    btn.parentElement.before(estado);
+    estado.textContent = mensaje;
+  }
   $('ru-contenido').scrollTop = 0;
+  enfocar(btn);
 }
 
 async function guardar(borrar) {
   if (pendientes || !editando || borrar !== !$('cm-confirmar').hidden) return;
-  const n = cantidad(), actual = sesion, tipo = editando;
-  if (!borrar && (!n || !nombre.value.trim())) {
+  const actual = sesion, tipo = editando, meta = borrar ? null : borrador();
+  if (meta && (!meta.sats || !meta.nombre)) {
+    const campo = !meta.nombre ? nombre : sats;
     error.hidden = false;
-    error.textContent = !nombre.value.trim() ? 'Escribe el nombre de la cumbre.' : 'Usa un entero positivo de hasta 2,100,000,000,000,000 sats.';
-    (!nombre.value.trim() ? nombre : sats).focus();
+    error.textContent = !meta.nombre ? 'Escribe el nombre de la cumbre.' : 'Usa un entero positivo de hasta 2,100,000,000,000,000 sats.';
+    campo.setAttribute('aria-invalid','true');
+    enfocar(campo);
     return;
   }
-  const meta = borrar ? null : { nombre: nombre.value.trim(), sats: n, lugar: lugares.querySelector('input:checked').value, bandera: banderas.querySelector('input:checked').value };
   ocupado(true);
   error.hidden = true;
   try {
@@ -297,10 +366,17 @@ async function guardar(borrar) {
     volver(borrar ? 'Meta eliminada.' : 'Meta guardada.');
   } catch (err) {
     if (sesion !== actual) return;
+    const guardada = err.status === 409 && err.datos?.actual;
+    if (guardada && typeof guardada.revision === 'string' && Object.hasOwn(guardada,'meta')) {
+      if (borrar && !guardada.meta) {
+        datos[tipo] = guardada;
+        volver('La meta ya se había quitado.');
+      } else comparar(guardada, borrar);
+      return;
+    }
     error.textContent = err.message;
     error.hidden = false;
-    if (err.status === 409) $('cm-reintentar').hidden = false;
-    error.scrollIntoView({ block: 'nearest' });
+    enfocar(error);
   } finally {
     if (sesion === actual) ocupado(false);
   }
@@ -318,10 +394,23 @@ for (const [valor, titulo] of Object.entries(BANDERAS)) {
   banderas.append(label);
 }
 $('cm-reintentar').addEventListener('click', cargar);
-editor.addEventListener('submit', (e) => { e.preventDefault(); guardar(false); });
+editor.addEventListener('input', (e) => {
+  if (e.target === nombre) nombre.removeAttribute('aria-invalid');
+  error.hidden = true;
+  if (!cambio.hidden) describirMeta($('cm-borrador'), borrador());
+});
+editor.addEventListener('submit', (e) => {
+  e.preventDefault();
+  // Intro en un campo nunca confirma la sustitución de otra versión.
+  if (!cambio.hidden) enfocar(cambio);
+  else guardar(false);
+});
+$('cm-sustituir').addEventListener('click', () => {
+  if (!cambio.hidden && editor.reportValidity()) guardar(false);
+});
 $('cm-borrar').addEventListener('click', () => guardar(true));
 $('cm-cancelar').addEventListener('click', () => volver());
 $('cm-quitar').addEventListener('click', () => confirmar(true));
-$('cm-mantener').addEventListener('click', () => { confirmar(false); $('cm-quitar').focus(); });
+$('cm-mantener').addEventListener('click', () => { confirmar(false); enfocar($('cm-quitar')); });
 banderas.addEventListener('change', vistaPrevia);
 sats.addEventListener('input', vistaPrevia);

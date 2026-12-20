@@ -16161,5 +16161,27 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 }
 @keyframes cm-humo { to { opacity:.42; transform:translate(-5px,-3px); } }
 
+/* 420 · Comparar sin salir del editor. */
+#cm-editor :is(input,button), [data-editar], #cm-cambio { scroll-margin-block:8px; }
+#cm-cambio {
+  background:var(--esmalte); margin-top:16px; border-radius:15px;
+  padding:13px; border:1px solid var(--tinta-oro); box-shadow:var(--realce);
+}
+#cm-otra { font:630 1.1rem/1.25 var(--serif); margin:0 0 10px; }
+#cm-versiones {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));
+  gap:8px; margin:0; font:500 .88rem/1.4 var(--sans); color:var(--txt2);
+}
+#cm-versiones > div { position:relative; padding:9px 11px; background:var(--s1); border-radius:11px; }
+#cm-versiones dt {
+  padding-right:38px; color:var(--tinta-oro); font-size:.78rem; font-weight:720; letter-spacing:.06em; text-transform:uppercase;
+}
+#cm-versiones dd { margin:2px 0 0; font-variant-numeric:tabular-nums; }
+#cm-versiones svg { position:absolute; width:33px; top:5px; right:10px; }
+#cm-versiones dd b { display:block; color:var(--txt); font-size:.98rem; }
+#cm-cambio:not([hidden]) ~ #cm-controles button { flex:1 1 13rem; }
+#cm-cambio:not([hidden]) ~ #cm-controles #cm-quitar { flex-basis:100%; }
+#cm-cumbres .cm-ok { color:var(--tinta-oro); font-size:.92rem; font-weight:640; margin:10px 0 0; }
+
 /* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
 :root { --fin-estilos: 1; }
