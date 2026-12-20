@@ -13,10 +13,12 @@ try{
     // La fecha del valle solo controla el paisaje. El máximo del 14 de
     // noviembre está justo en el límite de 30 días del aviso financiero.
     await p.clock.setFixedTime(new Date(dia+'T10:00:00-06:00'));
-    // El reloj de Playwright sustituye performance. Contar las respuestas
-    // reales del navegador para comprobar el recurso compartido.
+    // Playwright también emite «response» cuando Chromium recupera un
+    // 200 del disco. Contamos entregas del servidor, no eventos de caché.
     const insignias=[];
-    p.on('response',r=>{if(r.url().includes('/insignias.svg?'))insignias.push(r.status());});
+    p.on('response',r=>{
+      if(new URL(r.url()).pathname==='/insignias.svg')insignias.push(r);
+    });
     p.setDefaultTimeout(30000);
     await abrir();
     const medallas=p.locator('#res-medallas');
@@ -90,7 +92,16 @@ try{
       fondos.push(dibujo[1]);
     }
     assert.equal(new Set(fondos).size,4);
-    assert.deepEqual(insignias,[200]);
+    assert.equal(new Set(insignias.map(r=>r.url())).size,1,'las cuatro vistas comparten una URL');
+    const entregas=new Set();
+    for(const r of insignias){
+      assert.equal(r.status(),200);
+      assert.match(r.headers()['cache-control'],/immutable/);
+      const entrega=r.headers()['x-prueba-entrega'];
+      assert.match(entrega,/^[1-9]\d*$/);
+      entregas.add(entrega);
+    }
+    assert.equal(entregas.size,1,'una sola descarga de las insignias');
     assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
     await cerrar();
     console.log('295–296 · aviso de precio, cierres e insignias',width,lector?'lectura':'administración');

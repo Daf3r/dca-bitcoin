@@ -12,6 +12,7 @@ arrancar: `al-dia` (por defecto: tranquilo, el último bloque de hace 4 min y na
 (no responde), `502` (reiniciando), `mil` (hoy pasó el bloque 979,000), `ajuste`, `millon`, `halving` y `eco` (el último bloque, de hace
 30 s). Desde la página, `GET /prueba/red?altura=…&modo=…&edad=…` cambia el nodo y refresca en el momento (solo existe aquí).
 """
+import itertools
 import math
 import os
 import random
@@ -349,6 +350,16 @@ if os.environ.get("PRUEBA_ID"):
         return r
 
 
+# Solo en este servidor de pruebas. Chromium puede notificar el mismo 200
+# desde disco. Cada entrega HTTP lleva un número que la caché conserva.
+_entregas_insignias = itertools.count(1)
+
+
+@server.app.after_request
+def _marcar_insignias(r):  # type: ignore[no-untyped-def]
+    if server.request.path == "/insignias.svg":
+        r.headers["X-Prueba-Entrega"] = str(next(_entregas_insignias))
+    return r
 
 
 @server.app.get("/prueba/red")

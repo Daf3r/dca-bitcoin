@@ -28,7 +28,7 @@ if [[ $1 == pdf ]]; then
   exit 0
 fi
 
-# Playwright 1.63 informa con código 1 si la simulación encuentra paquetes
+# Playwright informa con código 1 si la simulación encuentra paquetes
 # pendientes. Aceptar solo esa lista con el número exacto y nombres válidos.
 # Si cambia su formato, detenerse antes de instalar. Nunca evaluar la salida.
 pw=tests/node_modules/.bin/playwright
