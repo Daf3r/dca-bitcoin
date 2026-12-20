@@ -3,7 +3,7 @@ import {enfocarHilo,indiceDelGrupo,prepararHilos} from './hilos.js';
 import {disponerViaje,encenderMes,moverCorte,pintarComparacion,pintarMes,viajeDe} from './viajes.js';
 import { colocarCantos, marcaPiedra, orillaDe } from './arte-piedras.js';
 import { recortePauta, fondoGaleria, emblemaHistoria, osoGaleria, posicionesCielo, constelacion, manta, mantaPrimer, partitura as dibujarPartitura, torre } from './arte-historia.js';
-import { claroDelBosque, panoramaBosque, postal } from './arte-postal.js';
+import { abeto, claroDelBosque, panoramaBosque, postal } from './arte-postal.js';
 import { cuatroEstaciones, dosBosques } from './postal-llegada.js';
 import { paisajeDeFecha } from './sala.js';
 import { abrirCarta } from './capsulas.js';
@@ -1143,7 +1143,7 @@ function pintarCordillera(anios) {
   host.replaceChildren(...anios.map((a) => {
     const pico = nodo('span', `dh-pico${a.completo ? '' : ' hoy'}`), monte = nodo('i');
     pico.dataset.anio = String(a.anio);
-    monte.style.height = `${Math.round(Math.max(0.08, a.comprados / tope) * 100)}%`;
+    monte.style.height = a.comprados ? `max(1px, (100% - var(--rotulos)) * ${a.comprados / tope})` : '0px';
     pico.append(nodo('b', null, a.comprados > 0 ? compacto(a.comprados) : '—'), monte, nodo('small', null, anios.length > 7 ? `’${String(a.anio).slice(2)}` : String(a.anio)));
     return pico;
   }));
@@ -1506,6 +1506,7 @@ function plantarBosque() {
     const pino = nodo('i');
     pino.setAttribute('aria-hidden', 'true');
     if (m.ultima) {
+      pino.innerHTML = abeto(i + 1);
       pino.style.height = `${Math.round(14 + m.sats / tope * 46)}px`;
       pino.style.animationDelay = `${i * 65}ms`;
       b.addEventListener('click', () => {

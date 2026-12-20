@@ -97,6 +97,56 @@ async function comprobarFechas(p) {
 }
 
 // La ficha de consulta debe dejar a la vista el extremo elegido.
+async function comprobarAlbum(p, teclado) {
+  await p.locator('#dh-postal .po-llama').waitFor({state:'attached'});
+  const lectura=await p.locator('#dh-postal').evaluate(el=>{
+    const marco=el.getBoundingClientRect();
+    const dentro=[...el.querySelectorAll('.po-llama, .po-escribe, .po-vapor')].every(pieza=>{
+      const r=pieza.getBoundingClientRect();
+      return r.width>0 && r.left>marco.left && r.right<marco.right && r.top>marco.top && r.bottom<marco.bottom;
+    });
+    const destinos=[...el.querySelectorAll('[fill^="url("],[stroke^="url("]')].every(pieza=>{
+      const tinta=[pieza.getAttribute('fill'),pieza.getAttribute('stroke')].find(t=>t?.startsWith('url('));
+      return !!el.querySelector(tinta.slice(4,-1));
+    });
+    return [dentro,destinos,el.getAnimations({subtree:true}).some(a=>a.animationName==='po-llama')];
+  });
+  assert.deepEqual(lectura,[true,true,false],'lámina completa, tintas locales y llama en reposo sin efectos');
+  const cordillera=await p.evaluate(async()=>{
+    const {R}=await import(document.querySelector('link[href^="/estado.js"]').href);
+    const columnas=[...document.querySelectorAll('.dh-pico')].map(col=>{
+      const n=R.items.reduce((s,c)=>s+(c.tipo!=='venta'&&c.fecha.slice(0,4)===col.dataset.anio?c.sats:0),0);
+      return {n,h:col.querySelector('i').getBoundingClientRect().height};
+    });
+    const tope=Math.max(...columnas.map(d=>d.n)),alto=Math.max(...columnas.map(d=>d.h));
+    return columnas.map(({n,h})=>({h,esperado:n?Math.max(1,n/tope*alto):0}));
+  });
+  assert.ok(cordillera.length>1 && cordillera.every(c=>Math.abs(c.h-c.esperado)<.2),
+    'Cada pico conserva su proporción '+JSON.stringify(cordillera));
+  await p.click('#dh-bosque summary');
+  await p.locator('#dh-pinos button:enabled svg').first().waitFor();
+  const pinos=await p.locator('#dh-pinos button').evaluateAll(botones=>botones.every(b=>{
+    const r=b.getBoundingClientRect(),i=b.querySelector('svg');
+    if (b.disabled) return !i;
+    const copa=i.getBoundingClientRect();
+    return r.width>=44 && r.height>=44 && copa.width>0 && copa.left>=r.left && copa.right<=r.right;
+  }));
+  assert.ok(pinos,'las copas y el área táctil quedan en su mes');
+  await p.click('#dh-bosque summary');
+  if (!teclado) return;
+  const vistas=p.locator('#dh-vistas button');
+  for (const [tecla,desde,hasta] of [['End',0,-1],['Home',-1,0]]) {
+    await vistas.nth(desde).press(tecla);
+    const borde=vistas.nth(hasta);
+    await p.waitForFunction(k=>{
+      const tira=document.querySelector('#dh-vistas'), r=tira.getBoundingClientRect();
+      const b=[...tira.children].at(k), caja=b.getBoundingClientRect();
+      return b.matches(':focus[aria-pressed=true]')&&caja.left>=r.left-1&&caja.right<=r.right+1;
+    },hasta);
+    assert.ok(await borde.isVisible());
+  }
+}
+
 async function comprobarGlobo(p) {
   const previo=await p.evaluate(()=>scrollY);
   const dibujo=p.locator('#lienzo');
@@ -167,6 +217,12 @@ try {
           if(!movil || height>520)assert.ok(geometria.farol!==null && geometria.farol<=1.5 && geometria.indicador,aviso);
           else assert.equal(geometria.farol,null,aviso);
           if(tab==='graficos')await comprobarGlobo(p);
+          if(tab==='historia'){
+            // Al volver, la pestaña conserva la tarjeta que estábamos leyendo.
+            const y=await p.evaluate(()=>scrollY);
+            await comprobarAlbum(p,width===320);
+            await p.evaluate(top=>window.scrollTo({top,behavior:'instant'}),y);
+          }
           if(tab==='movimientos')await foto('ruta-'+width+'-'+tema);
         }
         await p.locator('#minicab').click();
