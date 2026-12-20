@@ -11245,6 +11245,14 @@ html[data-sala-pausa] #tvm-pausa::before {
   font-size: clamp(.74rem,1.06vw,1.1rem); line-height: 1.35;
 }
 #tv-mando small span { white-space: nowrap; }
+/* Al pasar de la portada a una lámina con Explorar o Cambiar luz,
+   solo cambia el contenido de la pareja de flechas verticales. */
+#tvm-ayuda .tvm-direcciones {
+  display:inline-flex; justify-content:center; gap:.8em; min-width:14.8em;
+  border-inline:1px solid #96babb66; padding:.12em .6em;
+}
+#tvm-o { margin-inline:.16em; }
+#tvm-tecla-p { margin-right:.65em; }
 #tv-mando kbd { padding: .08em .35em; border: 1px solid #96babb; border-radius: .38em; color: #ffdf9d; font: inherit; font-weight: 650; }
 #tv-mando button:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
 html[data-tv][data-sala] .tvm-lienzo > svg { max-height: 69svh; }

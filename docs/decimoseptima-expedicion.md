@@ -64,7 +64,7 @@ El modo discreto protege la vista de quien mira la pantalla. Quien tenga el disp
 
 `node tests/diecisiete_visitas.mjs` verifica la pantalla completa de Chromium, una descarga detenida, el regreso discreto, la recarga y el título de la pestaña. Un analizador de Web Audio conectado solo a la salida del documento detecta la señal tras activar el sonido y comprueba el cierre al silenciar. No se usa el micrófono ni se comprueba el altavoz físico.
 
-`node tests/diecisiete_album.mjs` comprueba los tiempos con un reloj controlado, el foco y las coordenadas a 1280, 1366 y 1920 px. `node tests/dieciseis_album.mjs` comprueba las áreas seguras, los giros y los marcos automáticos. En el bloque «campamento 83: mapa» de `tests/test_ui.mjs` se descarga la postal PNG de 1600 × 1000. Las pruebas se hicieron en Linux. Queda la lectura a distancia con mando físico y la comprobación en el teléfono según la [guía de aparatos](pruebas-aparatos.md).
+`node tests/diecisiete_album.mjs` comprueba los tiempos con un reloj controlado, el foco y las coordenadas a 1154, 1280, 1366 y 1920 px. La franja de atajos reserva un sitio para las flechas verticales. «P o Intro» aparece solo cuando las dos teclas hacen lo mismo. `node tests/dieciseis_album.mjs` comprueba las áreas seguras, los giros y los marcos automáticos. En el bloque «campamento 83: mapa» de `tests/test_ui.mjs` se descarga la postal PNG de 1600 × 1000. Las pruebas se hicieron en Linux. Queda la lectura a distancia con mando físico y la comprobación en el teléfono según la [guía de aparatos](pruebas-aparatos.md).
 
 ## 376 · Un solo tren en la sierra
 

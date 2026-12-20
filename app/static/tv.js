@@ -657,7 +657,9 @@ function ayudaIntro() {
   const nombre = { 'tvm-prev':'Anterior', 'tvm-next':'Siguiente', 'tvm-ritmo':'Duración' };
   $('tvm-intro').textContent = nombre[control.id] || (control.closest('#tv-mando button, .tv-salir')
     ? control.textContent.trim() : $('tvm-pausa').textContent);
-  $('tvm-tecla-p').hidden = $('tvm-intro').textContent === $('tvm-pausa').textContent;
+  const mismaAccion = $('tvm-intro').textContent === $('tvm-pausa').textContent;
+  $('tvm-tecla-p').hidden = mismaAccion;
+  $('tvm-o').hidden = !mismaAccion;
   const orden = filaMando();
   const i = orden.indexOf(orden.includes(control.id) ? control.id : 'tvm-pausa');
   for (const [salto, grupo, rotulo] of [[-1,'tvm-elegir','tvm-arriba'],[1,'tvm-bajar','tvm-abajo']]) {
