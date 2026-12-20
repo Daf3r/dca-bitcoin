@@ -72,8 +72,27 @@ Con una o dos compras, la tarjeta de Resumen y el clasificado del Diario siguen 
 
 El viajero espera junto al sendero de Historia. En Movimientos, el lector cuida el primer pino a la luz del farol. Las dos orillas se prolongan en escritorio con la cabaña de la bitácora. Una lectura fallida de las compras permite reintentar en Historia sin confundir un problema de red con un libro vacío. Quien solo lee puede recuperar la consulta y las acciones de escritura quedan reservadas a quien lleva el libro.
 
+## 407 y 408 · Antes de que llegue el pueblo
+
+El servidor entrega los nueve dibujos SVG públicos con la misma negociación de compresión, versión y rangos que las hojas de estilo. Los nueve juntos pasan de 89 265 a 32 387 bytes con gzip. Cada vista pide solo los que usa. Historia y la cabecera reutilizan la misma dirección del relieve.
+
+Mientras se prepara el valle, la portada y el cambio a modo TV muestran una cabaña, el bosque, la cumbre y un camino de luces. Usan los colores de la hora local. El dibujo va en el documento, fuera del orden de tabulación y sin información del libro. El primer plano completo lo sustituye de una sola vez. Si se corta la conexión, se puede reintentar sobre ese mismo paisaje.
+
+## 409 · El rótulo y el farol de cumpleaños
+
+El rótulo de la montaña muestra el nombre que se va a guardar. Trata los signos como texto y reduce espacios repetidos. La vista de cumpleaños usa el mismo farol y la misma inicial que el valle. El día sigue seleccionado al cambiar de mes si existe, incluido el 29 de febrero. Una fecha incompatible se explica en el formulario. El servidor solo quita el cumpleaños cuando recibe el campo de forma explícita.
+
+## 410 · Cartas y mensajes en la bandera
+
+La mesa de escritura muestra un solo selector a la vez. Al elegir etapa, las próximas paradas de la ruta preceden a los hitos generales. Los destinos duplicados se muestran una vez. Al entrar desde el mapa se conserva el destino al alternar con la fecha. El límite de fechas coincide con el del servidor. Tras cerrar el editor se vacía el borrador que quedaba en el campo.
+
+El mensaje de la bandera se puede releer completo antes de guardarlo. Para borrarlo se usa «Quitar». La ausencia del campo en una petición o un texto que solo contenga caracteres invisibles ya no borra el mensaje. El rótulo también conserva el nombre si la limpieza deja una cadena vacía. Las acciones explícitas de quitar siguen funcionando.
+
 ### Comprobación reproducible
 
+- `node tests/diecisiete_apertura.mjs` retiene los módulos, revisa el primer paisaje, cambia de unidad y comprueba que el dibujo se retira.
+- `BLOQUE='campamento 15B:' node tests/test_ui.mjs` revisa los días de cada mes y el farol. El bloque 19 escribe y quita el nombre.
+- `node tests/paradas_del_valle.mjs` recorre las tres paradas y vuelve a la carta. El bloque 15A comprueba fecha, etapa, lectura, deshacer y mensajes.
 - `BLOQUE='campamento 86:' node tests/test_ui.mjs` comprueba el farol, la cubierta privada y los accesos rápidos. Los bloques 62 y 63 recorren los ajustes y los estados de los campos.
 - `node tests/quince_anotar.mjs` prueba el ciclo de una compra hasta la edición del recibo. `node tests/decima_atajo.mjs` comprueba los importes de los atajos.
 - `node tests/dieciocho_ruta.mjs` comprueba el espacio de los tres títulos de la hoja y verifica los eventos reales de las cumbres al bajar por Historia.

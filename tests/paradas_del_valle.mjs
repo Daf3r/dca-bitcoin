@@ -249,6 +249,17 @@ async function visitar(p,lector) {
   if(!lector){
     await p.click('#ru-carta');
     assert.equal(await p.inputValue('#cap-etapa'),'3300000');
+    // 410 · La carta ofrece las mismas tres paradas y respeta el destino elegido.
+    const metas=await p.locator('#cap-etapa option').evaluateAll(opciones=>opciones.map(o=>Number(o.value)));
+    assert.deepEqual(metas.slice(0,3),[3000000,3150000,3300000]);
+    assert.equal(new Set(metas).size,metas.length);
+    assert.ok(metas.includes(5e6));
+    assert.equal(await p.isVisible('#cap-fecha'),false);
+    await p.locator('#d-capsula input[value="fecha"]').check();
+    assert.equal(await p.isVisible('#cap-fecha'),true);
+    assert.equal(await p.isVisible('#cap-etapa'),false);
+    await p.locator('#d-capsula input[value="etapa"]').check();
+    assert.equal(await p.inputValue('#cap-etapa'),'3300000');
     await p.click('#cap-cancelar');
   }
   await p.click('#ru-probar');

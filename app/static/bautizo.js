@@ -8,7 +8,17 @@ import { pintar } from './pintar.js';
 const dlg = $('d-montana');
 const MAX = 32;
 const largo = (t) => [...t].length; // como el servidor: por caracteres
-const contar = () => { $('mo-cuenta').textContent = `${largo($('mo-nombre').value)} de ${MAX}`; };
+const nombreLimpio = () => $('mo-nombre').value.replace(/\s+/g, ' ').trim();
+function contar() {
+  const nombre = nombreLimpio();
+  $('mo-cuenta').textContent = `${largo($('mo-nombre').value)} de ${MAX}`;
+  $('mo-rotulo').textContent = nombre || 'Tu montaña';
+}
+dlg.addEventListener('close', () => {
+  if (dlg.open) return;
+  $('mo-nombre').value = '';
+  $('mo-rotulo').textContent = '';
+});
 $('mo-nombre').addEventListener('input', () => { contar(); $('mo-error').textContent = ''; });
 
 /** El botón de «Tu cuenta» (solo el dueño): «Nombre de la montaña: La Ceiba». Se arma con sus partes (el nombre puede llevar «: »). */
@@ -36,8 +46,8 @@ async function guardar(nombre) {
 }
 $('f-montana').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const nombre = $('mo-nombre').value.replace(/\s+/g, ' ').trim();
-  if (!nombre) { $('mo-error').textContent = 'Escribe un nombre (o usa «Quitar el nombre»).'; $('mo-nombre').focus(); return; }
+  const nombre = nombreLimpio();
+  if (!nombre) { $('mo-error').textContent = S.montana ? 'Escribe un nombre o pulsa «Quitar el nombre».' : 'Escribe un nombre.'; $('mo-nombre').focus(); return; }
   if (largo(nombre) > MAX) { $('mo-error').textContent = `El nombre admite hasta ${MAX} caracteres.`; $('mo-nombre').focus(); return; }
   try { await guardar(nombre); } catch (err) { $('mo-error').textContent = err.message; }
 });

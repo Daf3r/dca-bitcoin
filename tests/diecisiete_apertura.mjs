@@ -32,6 +32,13 @@ try {
       await p.waitForSelector('.sk-grande');
       await cabecera;
       await p.evaluate(()=>document.fonts.ready);
+      // 408 · El primer paisaje vive en el documento. No roba el gesto
+      // del ojo ni deja una segunda ladera al llegar el valle completo.
+      const fondo=p.locator('#montana > .albor');
+      assert.deepEqual(await fondo.evaluateAll(nodos=>nodos.map(n=>[
+        n.getAttribute('aria-hidden'),getComputedStyle(n).pointerEvents,
+        n.querySelector('use')?.getBBox().height>0,n.clientWidth===n.parentElement.clientWidth,
+      ])),[['true','none',true,true]]);
       const antes=await medir();
       assert.equal(antes.unidad,'','No adelantar sats si se ha elegido BTC o USD');
       assert.ok(antes.dentro,JSON.stringify({width,antes}));
@@ -54,6 +61,7 @@ try {
       assert.notEqual(despues,listo.unidad);
       terminar();
       await p.waitForSelector('#m-yo');
+      assert.equal(await fondo.count(),0);
       assert.equal(await p.textContent('#s-unidad'),despues);
       console.log(width,height,unidad,Math.round(antes.y),Math.round(listo.y),despues);
     } finally {

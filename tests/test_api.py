@@ -354,8 +354,11 @@ r = cl.get(f"/fonts/bricolage.woff2?v={V}")
 check(r.status_code == 200 and r.mimetype == "font/woff2" and "immutable" in r.headers["Cache-Control"], "fuente inmutable")
 # Las imágenes de fondo del CSS también van con su versión (antes se revalidaban en cada carga) y, con ella, no cambian nunca
 _css0 = cl.get("/styles.css").get_data(as_text=True)
-check(f'url("/grano.png?v={V}")' in _css0 and f'url("curvas.svg?v={V}")' in _css0 and f'url("relieve.svg?v={V}")' in _css0 and not re.search(r'url\("[^"#]*\.(?:png|svg|woff2)"\)', _css0), "las imágenes del CSS van versionadas (y nada sin versión)")
+check(f'url("/grano.png?v={V}")' in _css0 and f'url("curvas.svg?v={V}")' in _css0 and f'url("relieve.svg?v={V}")' in _css0 and not re.search(r"""url\(\s*["']?[^"')#?]*\.(?:png|svg|webp|woff2)["']?\s*\)""", _css0), "las imágenes del CSS van versionadas (y nada sin versión)")
+_dibujos = []
 for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/relieve.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml"), ("/tiendas.svg", "image/svg+xml"), ("/insignias.svg", "image/svg+xml"), ("/capitulos.svg", "image/svg+xml"), ("/orla.svg", "image/svg+xml"), ("/sotobosque.svg", "image/svg+xml"), ("/cordal.svg", "image/svg+xml")):
+    if _tipo == "image/svg+xml":
+        _dibujos.append(_img)
     r = cl.get(f"{_img}?v={V}")
     check(r.status_code == 200 and r.mimetype == _tipo and r.headers["Cache-Control"] == "public, max-age=31536000, immutable", f"{_img} con la versión vigente: inmutable")
     check(cl.get(_img).headers["Cache-Control"] == "no-cache" and cl.get(f"{_img}?v=vieja").headers["Cache-Control"] == "no-cache", f"{_img} sin versión o con otra: se revalida")
@@ -408,12 +411,22 @@ check(anon.get("/icon-evil.js").status_code == 404 and anon.get("/api/compras").
 check(cl.get("/app.js", headers={"If-None-Match": f'"{V}-app.js"'}).status_code == 304, "304 con ETag")
 import gzip as _gz
 from unittest.mock import patch as _parche
-for _ruta in ("/app.js", "/inicio.css", "/styles.css", "/tipos.css"):  # los estáticos salen comprimidos si el navegador lo acepta, con la misma versión y su propio ETag
+for _ruta in ("/app.js", "/inicio.css", "/styles.css", "/tipos.css", *_dibujos):  # los estáticos salen comprimidos si el navegador lo acepta, con la misma versión y su propio ETag
     _plano = cl.get(_ruta).get_data(as_text=True)
     _zz = cl.get(_ruta, headers={"Accept-Encoding": "gzip, br"})
     check(_zz.headers.get("Content-Encoding") == "gzip" and "Accept-Encoding" in _zz.headers["Vary"] and _gz.decompress(_zz.get_data()).decode() == _plano and len(_zz.get_data()) < len(_plano) / 2, f"{_ruta}: gzip íntegro y más chico")
     check(cl.get(_ruta, headers={"Accept-Encoding": "gzip", "If-None-Match": _zz.headers["ETag"]}).status_code == 304 and "Content-Encoding" not in cl.get(_ruta).headers, f"{_ruta}: 304 con el ETag comprimido y sin gzip sale plano")
 check("gzip" in cl.get("/", headers={"Accept-Encoding": "gzip"}).headers.get("Content-Encoding", "") and "Cookie" in cl.get("/", headers={"Accept-Encoding": "gzip"}).headers["Vary"], "la página también sale comprimida y conserva Vary: Cookie")
+for _ruta in _dibujos:
+    with open(os.path.join(APP, "static", _ruta[1:]), "rb") as _f:
+        _origen = _f.read()
+    _imagen = anon.get(f"{_ruta}?v={V}", headers={"Accept-Encoding": "gzip"})
+    check(_imagen.status_code == 200 and _gz.decompress(_imagen.data) == _origen and _imagen.mimetype == "image/svg+xml", f"{_ruta}: mismos bytes del dibujo original")
+    check("immutable" in _imagen.headers["Cache-Control"] and "Accept-Encoding" in _imagen.vary, f"{_ruta}: la variante comprimida es inmutable")
+    _entera = anon.get(_ruta, headers={"Accept-Encoding": "gzip;q=0", "If-None-Match": _imagen.headers["ETag"]})
+    check(_entera.status_code == 200 and _entera.data == _origen and _entera.headers["ETag"] != _imagen.headers["ETag"], f"{_ruta}: el ETag distingue variantes")
+    _parte = anon.get(_ruta, headers={"Range": "bytes=0-11"})
+    check(_parte.status_code == 206 and _parte.data == _origen[:12], f"{_ruta}: se conserva la petición parcial")
 _zz = cl.get("/tipos.css", headers={"Accept-Encoding": "gzip"})
 with _parche.object(server, "_texto_servido", side_effect=AssertionError("el gzip ya está en caché")):
     _otra = cl.get("/tipos.css", headers={"Accept-Encoding": "br, gzip"})
@@ -2486,6 +2499,8 @@ for malo in (5, 100001, 10**13, 0):
 check(adm.put(f"/api/mensajes/{_abajo}", json={"texto": "x" * 161}).status_code == 400 and adm.put(f"/api/mensajes/{_abajo}", json={"texto": 5}).status_code == 400, "mensaje demasiado largo o no es texto")
 r = adm.put(f"/api/mensajes/{_abajo}", json={"texto": "  Para   mis hijos:\n  sigan subiendo  "})
 check(r.status_code == 200 and r.get_json()["texto"] == "Para mis hijos: sigan subiendo", f"se guarda en una línea y sin espacios de sobra {r.data}")
+for sin_texto in ({}, [], {"incompleto": True}, {"texto": "\u200b"}):
+    check(adm.put(f"/api/mensajes/{_abajo}", json=sin_texto).status_code == 400, "un envío incompleto no puede borrar el mensaje de la bandera")
 check(adm.put(f"/api/mensajes/{_arriba}", json={"texto": "Sorpresa para cuando llegues"}).status_code == 200, "un mensaje en un campamento por alcanzar")
 _m_adm = {m["hito"]: m for m in adm.get("/api/mensajes").get_json()}
 _m_luz = {m["hito"]: m for m in luz.get("/api/mensajes").get_json()}
@@ -2570,6 +2585,9 @@ for malo in ("3-14", "13-01", "02-30", "00-10", "xx", 314, "2026-03-14", "03/14"
     check(luz.put("/api/yo/cumple", json={"cumple": malo}).status_code == 400, f"cumpleaños rechazado: {malo!r}")
 r = luz.put("/api/yo/cumple", json={"cumple": "03-14"})
 check(r.status_code == 200 and r.get_json()["cumple"] == "03-14" and luz.get("/api/yo").get_json()["cumple"] == "03-14", f"un lector pone su cumpleaños {r.data}")
+for sin_campo in ({}, [], {"dia": 12}):
+    check(luz.put("/api/yo/cumple", json=sin_campo).status_code == 400, "un envío incompleto no puede quitar el cumpleaños")
+check(luz.get("/api/yo").get_json()["cumple"] == "03-14", "el cumpleaños se mantiene hasta que se quite expresamente")
 check(adm.put("/api/yo/cumple", json={"cumple": "02-29"}).status_code == 200, "el 29 de febrero vale")
 check(adm.get("/api/cumples").get_json() == [{"nombre": "Daf3r", "cumple": "02-29"}, {"nombre": "Luz", "cumple": "03-14"}] and anon.get("/api/cumples").status_code == 401, "la familia ve los cumpleaños (solo nombre, mes y día)")
 check(luz.put("/api/yo/cumple", json={"cumple": None}).status_code == 200 and luz.get("/api/yo").get_json()["cumple"] is None and len(adm.get("/api/cumples").get_json()) == 1, "se puede quitar")
@@ -2762,6 +2780,7 @@ for _malo in ({}, {"otro": "La Ceiba"}, {"nombre": 5}, {"nombre": ["La Ceiba"]},
 _r = adm.put("/api/montana", json={"nombre": "  La   Ceiba\n de ‮Abajo "})
 check(_r.status_code == 200 and _r.get_json() == {"nombre": "La Ceiba de Abajo"}, f"se guarda en una línea, sin espacios de sobra ni caracteres de control {_r.data}")
 check(luz.get("/api/montana").get_json() == {"nombre": "La Ceiba de Abajo"} and sql("SELECT valor FROM meta WHERE clave = 'nombre_montana'")[0][0] == "La Ceiba de Abajo", "lo lee toda la familia (vive en meta.nombre_montana)")
+check(adm.put("/api/montana", json={"nombre": "\u200b"}).status_code == 400 and luz.get("/api/montana").get_json()["nombre"] == "La Ceiba de Abajo", "el nombre sobrevive a un envío de solo caracteres invisibles")
 check(adm.put("/api/montana", json={"nombre": "🙂" * 32}).status_code == 200 and adm.put("/api/montana", json={"nombre": "<b>Volcán</b> & «Cía»"}).get_json()["nombre"] == "<b>Volcán</b> & «Cía»",
       "32 caracteres valen (aunque sean emojis) y los raros se guardan como texto")
 _au = [dict(a) for a in audit("montana_nombre")]

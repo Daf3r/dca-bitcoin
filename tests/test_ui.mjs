@@ -3727,6 +3727,9 @@ try {
       await p.click('#cap-sellar'); await p.waitForTimeout(200);
       eq((await p.textContent('#cap-error')).trim(), 'Elige la fecha en que se abre.', '15A escribir: sin fecha tampoco');
       ok(await p.getAttribute('#cap-fecha', 'min') > hoySV(), '15A escribir: la fecha mínima es mañana');
+      await p.fill('#cap-fecha', '2199-12-25');
+      await p.click('#cap-sellar');
+      eq(await p.getAttribute('#cap-fecha','aria-invalid'), 'true', '410 · el límite de fecha se respeta también en la página');
       await p.fill('#cap-fecha', await p.getAttribute('#cap-fecha', 'min'));
       eq(await p.textContent('#cap-error'), '', '15A escribir: se revalida la fecha al elegirla');
       await p.fill('#cap-fecha', '');
@@ -3737,6 +3740,7 @@ try {
       eq([await p.textContent('#cap-error'), await p.getAttribute('#cap-fecha','aria-invalid')], ['', null], '15A escribir: al cambiar a etapa se retira el aviso de fecha');
       await p.click('#cap-sellar'); await p.waitForTimeout(800);
       ok(await p.locator('#d-capsula[open]').count() === 0 && await p.locator('#cap-lista .cap-item.sellada').count() === 1, '15A escribir: la carta queda sellada');
+      eq(await p.inputValue('#cap-texto'), '', '410 · el editor deja de guardar una copia tras sellar la carta');
       ok(/^Se abre al llegar a /.test((await p.locator('#cap-lista .sellada small').first().textContent()).trim()), `15A escribir: dice a qué etapa se abre (${await p.locator('#cap-lista .sellada small').first().textContent()})`);
       ok(/Carta sellada/.test(await p.textContent('#aviso-txt')) && await p.isVisible('#aviso-btn'), '15A escribir: avisa y deja «Deshacer»');
       ok(!(await p.evaluate(() => document.body.innerText.includes('Hola futuro'))), '15A escribir: el texto de una carta sellada no está en la página');
@@ -3766,8 +3770,11 @@ try {
       ok(await ver(p, '#m-escribir') && /^Escribir un mensaje$/.test((await p.textContent('#m-escribir')).trim()) && !(await ver(p, '#m-mensaje')), '15A mensaje: el dueño ve «Escribir un mensaje» en un campamento sin mensaje');
       await p.click('#m-escribir'); await p.waitForTimeout(400);
       ok(await p.locator('#d-mensaje[open]').count() === 1 && await p.isHidden('#msg-borrar'), '15A mensaje: se abre el cuadro (sin «Quitar», porque no hay mensaje)');
+      await p.fill('#msg-texto', '   '); await p.click('#msg-guardar');
+      eq(await p.getAttribute('#msg-texto','aria-invalid'), 'true', '410 · Guardar exige un mensaje');
       await p.fill('#msg-texto', 'Para mis hijos: sigan subiendo');
       await p.click('#msg-guardar'); await p.waitForTimeout(900);
+      eq(await p.inputValue('#msg-texto'), '', '410 · el editor olvida el mensaje al cerrar');
       ok(await p.locator('#d-mensaje[open]').count() === 0 && /Mensaje guardado/.test(await p.textContent('#aviso-txt')), '15A mensaje: se guarda y avisa');
       await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(400);
       await p.locator(`.m-bandera[data-m="${info.abajo}"]`).click({ force: true }); await p.waitForTimeout(500);
@@ -3860,6 +3867,19 @@ try {
       ok(await l2.p.locator('#d-cumple[open]').count() === 1 && await l2.p.locator('#cu-mes option').count() === 13 && await l2.p.locator('#cu-dia option').count() === 32 && await l2.p.isHidden('#cu-quitar'), '15B cumpleaños: se abre el cuadro con los doce meses y los 31 días');
       await l2.p.click('#cu-guardar'); await l2.p.waitForTimeout(200);
       eq((await l2.p.textContent('#cu-error')).trim(), 'Elige el mes y el día.', '15B cumpleaños: sin elegir no se guarda');
+      // 409 · Se puede empezar por el día. Al cambiar de mes se conserva
+      // una fecha posible. Una imposible se vacía y se explica antes de enviar.
+      await l2.p.selectOption('#cu-dia', '31');
+      await l2.p.selectOption('#cu-mes', '02');
+      eq(await l2.p.inputValue('#cu-dia'), '', '409 · al pasar a febrero se borra el día 31');
+      eq(await l2.p.locator('#cu-dia option:disabled').count(), 2, '409 · febrero llega hasta el 29');
+      ok((await l2.p.textContent('#cu-error')).includes('febrero'), '409 · explica el cambio de día');
+      await l2.p.selectOption('#cu-dia', '29');
+      eq(await l2.p.textContent('#cu-error'), '', '409 · el 29 de febrero vale');
+      await l2.p.selectOption('#cu-mes', '04');
+      eq(await l2.p.inputValue('#cu-dia'), '29', '409 · un día válido se conserva');
+      eq(await l2.p.locator('#cu-dia option:disabled').count(), 1, '409 · abril llega hasta el 30');
+      eq((await l2.p.textContent('#cu-farol .fc-letra')).trim(), 'A', '409 · la inicial del farol coincide con la del valle');
       await l2.p.selectOption('#cu-mes', md.slice(0, 2)); await l2.p.selectOption('#cu-dia', md.slice(3));
       await l2.p.click('#cu-guardar'); await l2.p.waitForTimeout(900);
       ok(await l2.p.locator('#d-cumple[open]').count() === 0 && (await datos(l2.p, '/api/cumples')).some((c) => c.nombre === 'Ana' && c.cumple === md), '15B cumpleaños: se guarda');
@@ -4148,7 +4168,7 @@ try {
           await l.p.waitForSelector('#t-saldo:visible');
           eq(await l.p.textContent('#t-saldo'), 'Saldo del libro', '17·2 lectora: el rótulo correcto se ve antes de descargar la hoja completa');
         } finally { liberar(); }
-        await l.p.waitForSelector('#montana svg');
+        await l.p.waitForSelector('#montana #m-yo');
         await l.p.waitForTimeout(2500); await cerrar(l.p);
         eq((await voz(l.p)).saldo, 'Saldo del libro', '17·2 lectora: tras recargar, igual');
         eq(l.consola.filter((x) => !/503/.test(x)), [], '17·2 lectora: consola limpia');
@@ -5211,7 +5231,12 @@ try {
       eq(await d.p.getAttribute('#mo-nombre', 'maxlength'), '32', '19·nombre: hasta 32 caracteres');
       await d.p.click('#mo-guardar'); await d.p.waitForTimeout(200);
       ok(/Escribe un nombre/.test(await d.p.textContent('#mo-error')), '19·nombre: vacío no se guarda (para quitarlo está su botón)');
-      await d.p.fill('#mo-nombre', '  La   Ceiba '); await d.p.click('#mo-guardar'); await d.p.waitForTimeout(900);
+      await d.p.fill('#mo-nombre', 'El <b>cerro</b>');
+      eq(await d.p.textContent('#mo-rotulo'), 'El <b>cerro</b>', '409 · el rótulo es texto, también con signos');
+      eq(await d.p.locator('#mo-rotulo *').count(), 0, '409 · el rótulo no genera HTML');
+      await d.p.fill('#mo-nombre', '  La   Ceiba ');
+      eq(await d.p.textContent('#mo-rotulo'), 'La Ceiba', '409 · el rótulo muestra el nombre que se va a guardar');
+      await d.p.click('#mo-guardar'); await d.p.waitForTimeout(900);
       ok(await d.p.locator('#d-montana[open]').count() === 0 && (await d.p.textContent('#aviso-txt')).trim() === 'La montaña se llama «La Ceiba».', '19·nombre: se guarda y avisa');
       eq((await d.p.textContent('#dia-edicion')).replace(/\u00a0/g, ' ').trim().split(' · ')[0], 'Desde «La Ceiba»', '19·nombre: el Diario lo pone delante de la fecha, como el lugar de un periódico');
       await d.p.click('#cuenta-btn'); await d.p.waitForTimeout(300);
@@ -5647,10 +5672,15 @@ try {
       await b.p.waitForFunction(() => !document.getElementById('hito-cel').hidden, null, { timeout: 12000 });
       ok(await b.p.evaluate(() => document.getElementById('hito-cel').classList.contains('ligera') && !document.querySelector('#hc-lacre svg') && window.__piezas['.cometa'] === 0), '21·probar: «Etapa» enseña la celebración ligera (sin cometa en ningún momento)');
       await b.ctx.close();
-      // ---- Cartas: las dos siguientes etapas y después las de siempre (una carta puede esperar a 10M)
+      // La ruta personal va delante. Las dos etapas siguientes y los hitos de siempre permanecen disponibles.
       const cr = await ent(sAnio, ADMIN, { hora: 15 });
       await cr.p.click('#cap-nueva'); await cr.p.waitForTimeout(400);
-      eq(await cr.p.locator('#cap-etapa option').allTextContents(), ['1.5M sats', '1.75M sats', '2.5M sats', '5M sats', '10M sats', '25M sats'], '21·cartas: las dos siguientes y luego las de siempre, hasta 25M (la compra de arriba ya cruzó 1.25M)');
+      const paradas = await cr.p.locator('#t-paradas button').evaluateAll(bs => bs.map(b => b.value));
+      eq(paradas.length, 3, '21·cartas: las tres paradas de este recorrido');
+      const grupos = cr.p.locator('#cap-etapa optgroup');
+      eq(await grupos.evaluateAll(gs => gs.map(g => g.label)), ['Tu ruta', 'Otros destinos'], '21·cartas: primero la ruta del libro');
+      eq(await grupos.first().locator('option').evaluateAll(os => os.map(o => o.value)), paradas, '21·cartas: mismos saldos y orden que en el mapa');
+      eq(await grupos.last().locator('option').allTextContents(), ['1.5M sats', '1.75M sats', '2.5M sats', '5M sats', '10M sats', '25M sats'], '21·cartas: se conservan las dos siguientes y las de siempre hasta 25M (ya cruzó 1.25M)');
       await cr.ctx.close();
       // ---- La escalerita para quien solo mira, sin tuteo; y en 320 px con letra muy grande, sin desbordes
       const l = await ent(sAnio, LECTOR, { hora: 15, viewport: { width: 320, height: 640 } }, conLocal([['libro.letra', 'muy-grande']]));
@@ -10721,7 +10751,8 @@ try {
             const verSaldo = new MutationObserver(() => {
               if (!/\d/.test(saldo.textContent)) return;
               verSaldo.disconnect();
-              window.__saldoPrimero = !document.querySelector('#montana svg') && !document.getElementById('sk-cards').hidden;
+              window.__saldoPrimero = !!document.querySelector('#montana > .albor svg use[href="#alb-valle"]')
+                && !document.querySelector('#montana > svg, #montana #m-yo') && !document.getElementById('sk-cards').hidden;
             });
             verSaldo.observe(saldo, { childList: true, subtree: true, characterData: true });
           }, { once: true });
@@ -10730,7 +10761,9 @@ try {
         await c4.p.waitForFunction(() => document.documentElement.hasAttribute('data-carga'), null, { timeout: 5000 });
         const pasos = await c4.p.evaluate(() => { const o = document.querySelector('.pe-oso'); return o ? getComputedStyle(o).display !== 'none' : false; });
         await c4.p.waitForFunction(() => !document.documentElement.hasAttribute('data-carga'), null, { timeout: 15_000 });
-        ok(await c4.p.evaluate(() => window.__saldoPrimero && !!document.querySelector('#montana svg') && document.getElementById('sk-cards').hidden), '69·carga: el saldo aparece antes que la montaña y las tarjetas terminan de cargar');
+        ok(await c4.p.evaluate(() => window.__saldoPrimero && !document.querySelector('#montana .albor')
+          && !!document.querySelector('#montana #m-yo') && document.getElementById('sk-cards').hidden),
+        '69·carga: el saldo aparece con la primera luz, después llegan la montaña interactiva y las tarjetas');
         ok(pasos && await c4.p.evaluate(() => !document.querySelector('.carga-oso') || document.querySelector('.carga-oso').getClientRects().length === 0 || !document.body.contains(document.querySelector('.carga-oso'))), '69·carga: mientras cargan las compras hay `data-carga` con el osito del dock a la vista; al llegar, se quita y no queda osito de carga en la lista');
         await c4.ctx.close();
       }
@@ -13417,12 +13450,15 @@ try {
       try {
         await a.p.reload({ waitUntil: 'domcontentloaded' });
         await a.p.waitForFunction(() => /\d/.test(document.getElementById('s-sats').textContent), null, { timeout: 6000 });
-        ok(await a.p.isVisible('#s-sats') && !await a.p.locator('#montana svg').count(), '86 · con la descarga del paisaje detenida ya se ve el saldo');
+        ok(await a.p.isVisible('#s-sats') && await a.p.isVisible('#montana > .albor svg')
+          && !await a.p.locator('#montana > svg, #montana #m-yo').count(),
+        '86 · con la descarga detenida ya se ve el saldo sobre la cordillera inicial');
         ok(await a.p.isHidden('#tv-salir') && await a.p.isHidden('#tv-album') && await a.p.isHidden('#anotar'), '86 · la primera cifra queda libre de controles sin estilo');
         await a.p.click('#s-ocultar');
         ok(await a.p.isVisible('#pr-abrir') && await a.p.isHidden('#s-sats'), '86 · la cubierta funciona desde la primera cifra');
       } finally { seguir(); }
-      await a.p.waitForFunction(() => document.querySelector('#montana svg') && document.getElementById('sk-cards').hidden);
+      await a.p.waitForFunction(() => !document.querySelector('#montana .albor') &&
+        document.querySelector('#montana #m-yo') && document.getElementById('sk-cards').hidden);
       eq(await a.p.locator('link[rel="stylesheet"][href^="/inicio.css"]').count(), 0, '86 · la hoja completa sustituye a la de apertura');
       ok(await a.p.isHidden('#s-sats'), '86 · completar el paisaje mantiene la cubierta');
       await a.p.click('#pr-abrir');

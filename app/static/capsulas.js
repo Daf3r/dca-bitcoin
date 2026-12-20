@@ -1,9 +1,10 @@
 import { avisar } from './avisar.js';
-import { etapasFuturas, fechaLarga, mananaISO, textoApertura, textoMeta } from './lib.js';
+import { etapasFuturas, fechaLarga, hoyISO, mananaISO, sumarDias, textoApertura, textoMeta } from './lib.js';
+import { TOPE_SATS } from './rumbo.js';
 import { cartaAbierta, cartaSellada } from './arte-sellos.js';
 import { pose } from './arte-osos-poses.js';
 import { cumpleDeHoy } from './pintar.js';
-import { $, R, S, api, esAdmin, reducido } from './estado.js';
+import { $, R, S, api, esAdmin, reducido, rutaCercana } from './estado.js';
 
 // Cartas para el futuro (campamento 15A, idea 33): el dueño escribe una carta con lacre que se abre sola en una fecha o al llegar a una
 // etapa. Toda la familia la ve abrirse. El texto de una carta sellada **nunca llega a la página** (lo guarda el servidor hasta su momento).
@@ -97,6 +98,13 @@ $('carta-ok').addEventListener('click', () => dCarta.close());
 
 // ------------------------------------------------------------ escribir una carta
 const dCap = $('d-capsula');
+// El servidor acepta 40 × 366 días desde hoy en El Salvador.
+const fechaLimite = () => sumarDias(hoyISO(), 40 * 366);
+dCap.addEventListener('close', () => {
+  if (dCap.open) return;
+  $('cap-texto').value = '';
+  $('cap-cuenta').textContent = '';
+});
 // Un aviso local pertenece a su campo. Corregirlo no anticipa errores de
 // los demás ni oculta una respuesta del servidor (límite de cartas, red…).
 let campoAviso = '';
@@ -105,6 +113,7 @@ function problemaCarta(campo) {
   if (campo === 'cap-fecha' && cuando() === 'fecha') {
     if (!$('cap-fecha').value) return 'Elige la fecha en que se abre.';
     if ($('cap-fecha').value < mananaISO()) return 'Elige mañana o una fecha posterior.';
+    if ($('cap-fecha').value > fechaLimite()) return `Elige como máximo el ${fechaLarga(fechaLimite())}.`;
   }
   return '';
 }
@@ -129,23 +138,46 @@ const cuando = () => document.querySelector('input[name="cap-cuando"]:checked').
 function alternarCuando() {
   $('cap-fecha').disabled = cuando() !== 'fecha';
   $('cap-etapa').disabled = cuando() !== 'etapa';
+  $('cap-lacre').innerHTML = cartaSellada({abre_sats: cuando() === 'etapa' ? Number($('cap-etapa').value) : null});
   revalidarCarta();
 }
 for (const r of document.querySelectorAll('input[name="cap-cuando"]')) r.addEventListener('change', alternarCuando);
+// 410 · Primero el recorrido vivo. Los hitos comunes y cualquier destino
+// que haya elegido el dueño siguen disponibles, sin doblar una llegada.
+function destinosDeCarta(etapa) {
+  const sel = $('cap-etapa');
+  sel.replaceChildren();
+  const vistos = new Set();
+  function grupo(nombre, destinos) {
+    const g = document.createElement('optgroup');
+    g.label = nombre;
+    for (const m of destinos) {
+      if (!Number.isSafeInteger(m) || m <= R.sats || m > TOPE_SATS || vistos.has(m)) continue;
+      vistos.add(m);
+      g.append(new Option(textoMeta(m), String(m)));
+    }
+    if (g.childElementCount) sel.append(g);
+  }
+  grupo('Tu ruta', rutaCercana().paradas.map(p => p.m));
+  grupo('Otros destinos', [...etapasFuturas(R.sats), etapa]);
+  const opcion = document.querySelector('input[name="cap-cuando"][value="etapa"]');
+  opcion.disabled = vistos.size === 0;
+  if (vistos.has(etapa)) {
+    sel.value = String(etapa);
+    opcion.checked = true;
+  } else {
+    document.querySelector('input[name="cap-cuando"][value="fecha"]').checked = true;
+  }
+}
 $('cap-nueva').addEventListener('click', () => escribirCarta());
 export function escribirCarta(etapa = null) {
   if (!esAdmin()) return;
   $('cap-texto').value = '';
   avisoDeCarta();
   $('cap-fecha').min = mananaISO();
+  $('cap-fecha').max = fechaLimite();
   $('cap-fecha').value = '';
-  const sel = $('cap-etapa');
-  sel.textContent = '';
-  const opciones = etapasFuturas(R.sats);
-  if (etapa != null && !opciones.includes(etapa)) opciones.push(etapa);
-  for (const m of opciones) { const o = document.createElement('option'); o.value = String(m); o.textContent = textoMeta(m); sel.append(o); }
-  if (etapa != null) sel.value = String(etapa);
-  document.querySelector(etapa == null ? 'input[name="cap-cuando"][value="fecha"]' : 'input[name="cap-cuando"][value="etapa"]').checked = true;
+  destinosDeCarta(etapa);
   alternarCuando();
   contar();
   dCap.showModal();

@@ -94,20 +94,32 @@ button, input { font: inherit; color: inherit; }
 .montana { position: absolute; inset: 0; isolation: isolate; }
 /* Antes del primer dibujo, la luz y la cordillera ya siguen la hora local.
    Al insertar el SVG se retiran ambos planos sin temporizadores ni descargas. */
-#montana:empty, .tv-apertura {
+#montana:empty, .albor, .tv-apertura {
   background: radial-gradient(ellipse 33% 32% at 82% 53%, var(--halo), transparent),
     linear-gradient(var(--c0), var(--c1) 32%, var(--c2) 50%, var(--c3) 65%, var(--c4));
 }
-#montana:empty::before, #montana:empty::after, .tv-apertura::before, .tv-apertura::after {
+#montana:empty::before, #montana:empty::after {
   content: ""; position: absolute; inset: 56% 0 0; pointer-events: none; opacity: .68;
   background: linear-gradient(var(--lejos), var(--c3) 76%);
   clip-path: polygon(0 28%, 8% 20%, 14% 23%, 21% 14%, 28% 26%, 34% 30%, 47% 11%, 51% 13%,
     60% 0, 67% 18%, 72% 21%, 78% 30%, 88% 13%, 92% 22%, 95% 20%, 100% 24%, 100% 100%, 0 100%);
 }
-/* Esta misma capa lleva el grano al llegar el paisaje. Se mantiene
-   a tamaño completo y se dibuja la sierra solo en el 30 % inferior. */
-.tv-apertura { position:absolute; inset:0; z-index:0; pointer-events:none; }
-#montana:empty::after, .tv-apertura::after {
+/* 408 · La ladera queda centrada sobre la posición de la futura cumbre.
+   El primer replaceChildren de la montaña retira el dibujo entero. */
+html[data-cielo="noche"] { --alb-sol:0; }
+.tv-apertura, .albor { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.tv-apertura > svg, .montana > .albor > svg {
+  position:absolute; bottom:0; left:63%; height:60%; max-height:min(144vw,calc(100% - 280px));
+  width:auto; aspect-ratio:5/3; overflow:visible; transform:translateX(-50%);
+}
+@media (min-width:700px) {
+  .tv-apertura > svg, .montana > .albor > svg { height:74%; max-height:calc(100% - 246px); left:67%; }
+}
+@media (min-width:1100px), (orientation:landscape) and (min-width:570px) and (max-height:540px) {
+  .tv-apertura > svg, .montana > .albor > svg { height:84%; max-height:none; left:69%; }
+}
+/* El resto de las portadas comparte esta capa con el grano. */
+#montana:empty::after {
   top: 0; opacity: .84; background: linear-gradient(var(--medio) 70%, var(--pino0));
   clip-path: polygon(0 73.6%, 8% 76.6%, 20% 81.7%, 28% 79%, 44% 84.1%, 50% 83.5%, 59% 85.3%,
     70% 80.2%, 75% 80.8%, 89% 74.8%, 100% 72.4%, 100% 100%, 0 100%);
@@ -3647,29 +3659,73 @@ html:not([data-efectos="ninguno"]) .d-carta.abriendo .carta-papel { transform-or
   width: 100%; min-height: var(--toque); padding: 12px 14px; border: 1.5px solid var(--campo-filo); border-radius: 14px;
   background: var(--s2); color: var(--txt); font: 400 1.0625rem/1.55 var(--serif);
 }
-#cap-texto { min-height: 9.5em; resize: vertical; }
-#msg-texto { font-style: italic; }
+/* 410 · El sobre lleva el mismo lacre que recibirá la familia. Las líneas
+   acompañan la altura del texto, también al aumentar la letra. */
+#cap-lacre { flex:none; width:clamp(64px,21vw,92px); margin:6px 12px 6px 0; transform:rotate(7deg); }
+#cap-lacre svg { display:block; width:100%; height:auto; }
+.msg-bandera { flex:none; width:clamp(62px,19vw,80px); align-self:flex-end; margin-right:12px; }
+#cap-texto,#msg-texto {
+  resize:vertical; background-color:var(--papel);
+  background-image:linear-gradient(to top,var(--vidrio-bajo) 1px,transparent 1px);
+  background-size:100% 1.55em; background-position:0 12px; background-attachment:local;
+  box-shadow:inset 0 3px 9px -6px #00162455;
+}
+#cap-texto { min-height:5.5em; height:clamp(6.5em,26svh,11em); }
+#msg-texto { min-height:4.5em; font-style:italic; }
+@media (max-height:640px) {
+  #cap-texto { height:5.5em; }
+  .msg-bandera,#cap-lacre { width:55px; margin-right:8px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-ligero]) #d-mensaje[open] .msg-lona {
+    transform-origin:27px 15px; animation:msg-brisa 1.25s ease-in-out 2;
+  }
+  @keyframes msg-brisa { 50% { transform:skewY(-7deg) scaleX(.92); } }
+}
 :is(#cap-texto, #msg-texto)::placeholder { color: var(--txt3); opacity: 1; }
 :is(#cap-texto, #msg-texto):focus-visible { outline: 2px solid var(--naranja); outline-offset: 1px; border-color: transparent; }
 :is(.d-capsula, .d-mensaje) .cap-cuenta { margin: 0 0 4px; text-align: right; font-size: 0.875rem; color: var(--txt2); }
-.cap-cuando { display: grid; gap: 4px; margin: 6px 0 8px; padding: 12px 14px 14px; border: 0; border-radius: 16px; background: var(--s2); min-width: 0; }
-.cap-cuando legend { float: left; width: 100%; margin: 0 0 4px; padding: 0; font: 650 1rem var(--sans); color: var(--txt); }
-.cap-op { display: flex; align-items: center; gap: 12px; min-height: var(--toque); font-size: 1rem; color: var(--txt); cursor: pointer; }
+.cap-cuando {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px;
+  min-width:0; margin:0 0 5px; padding:0; border:none;
+}
+.cap-cuando legend { grid-column:1/-1; float:left; width:100%; padding:0; font:650 1rem var(--sans); color:var(--txt); }
+.cap-op {
+  display:flex; align-items:center; justify-content:center; gap:8px; color:var(--txt); cursor:pointer;
+  background:var(--esmalte); box-shadow:var(--realce); min-height:var(--toque); border-radius:14px; font-weight:600;
+}
+.cap-op:has(:checked) { outline:2px solid var(--tinta-oro); outline-offset:-2px; }
+.cap-op:has(:disabled) { display:none; }
+.cap-cuando:has(input[type=radio]:disabled) .cap-op { grid-column:1/-1; }
 .cap-op input { appearance: none; -webkit-appearance: none; flex: none; display: grid; place-content: center; width: 24px; height: 24px; margin: 0; border: 2px solid var(--txt3); border-radius: 50%; background: var(--s1); cursor: pointer; }
-.cap-op input::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--naranja); transform: scale(0); transition: transform 0.12s ease-out; }
-.cap-op input:checked { border-color: var(--naranja); }
+.cap-op input::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--naranja-txt); transform: scale(0); transition: transform 0.12s ease-out; }
+.cap-op input:checked { border-color: var(--naranja-txt); }
 .cap-op input:checked::before { transform: none; }
-.cap-op input:focus-visible { outline: 2px solid var(--naranja); outline-offset: 3px; }
+.cap-op input:focus-visible { outline: 2px solid var(--naranja-txt); outline-offset: 3px; }
 @media (forced-colors: active) { .cap-op input { appearance: auto; } }
 #cap-fecha, #cap-etapa {
-  width: calc(100% - 36px); min-height: var(--toque); margin: 0 0 6px 36px; padding: 0 12px; border: 1.5px solid var(--campo-filo); border-radius: 12px;
-  background: var(--s1); color: var(--txt); font: 400 1rem var(--sans); min-width: 0;
+  grid-column:1/-1; width:100%; min-height:var(--toque); padding:0 12px;
+  border:1.5px solid var(--campo-filo); border-radius:14px;
+  background:var(--papel); color:var(--txt); font:550 1rem var(--sans); min-width:0;
 }
-:is(#cap-fecha, #cap-etapa):disabled { opacity: 0.45; }
+:is(#cap-fecha, #cap-etapa):disabled { display:none; }
 :is(#cap-fecha, #cap-etapa):focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
 :is(.d-capsula, .d-mensaje) .d-bot { flex-wrap: wrap; margin-top: 4px; }
+/* El papel y el destino comparten mesa en un teléfono acostado. */
+@media (min-width:660px) and (max-height:510px) {
+  #d-capsula { width:min(760px,calc(100vw - 24px)); padding:14px; }
+  #d-capsula #f-capsula {
+    grid-template-columns:1.22fr minmax(0,1fr); column-gap:16px; align-items:start;
+    & .cap-cab { grid-column:1/-1; margin-bottom:2px; }
+    & #cap-texto { grid-row:2; grid-column:1; min-height:6.8em; height:31svh; }
+    & #cap-cuenta { grid-row:3; grid-column:1; }
+    & .cap-cuando { grid-row:2/4; grid-column:2; }
+    & #cap-error { grid-row:4; grid-column:1; }
+    & .d-bot { grid-row:4; grid-column:2; margin-top:0; }
+  }
+}
 /* «Sellar la carta» lleva una gota de cera: el gesto es sellar. */
-#cap-sellar { display: inline-flex; align-items: center; gap: 10px; }
+#cap-sellar { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
 #cap-sellar::before { content: ""; flex: none; width: 16px; height: 16px; border-radius: 50% 46% 52% 48%; background: radial-gradient(circle at 64% 34%, var(--lc-luz) 0 12%, var(--lc-0) 24%, var(--lc-1) 58%, var(--lc-2)); box-shadow: 0 1px 0 rgb(0 0 0 / 0.25); }
 
 /* Mensaje de la bandera. El sello sustituye la cita antes de llegar. */
@@ -3800,16 +3856,76 @@ html[data-efectos="todos"] .fc-fiesta { animation: fc-flota 4.6s ease-in-out inf
 @keyframes fc-llama { 0% { opacity: 0.55; transform: scale(0.9, 0.95); } 60% { opacity: 1; transform: scale(1.08, 1.12); } 100% { opacity: 0.75; transform: scale(0.96, 1.04); } }
 @keyframes fc-flota { from { transform: translateY(0.6px); } to { transform: translateY(-1.4px); } }
 
-/* --- «Mi cumpleaños»: dos selectores grandes, mes y día, con el farolito en el título. */
-.d-cumple { width: min(calc(100vw - 24px), 27rem); }
-#f-cumple { display: grid; gap: 6px; }
-#cu-t { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
-#cu-t::before {
-  content: ""; flex: none; width: 18px; height: 24px; border-radius: 5px 5px 7px 7px; border-top: 4px solid #4f3420; border-bottom: 3px solid #4f3420;
-  background: radial-gradient(circle at 50% 55%, #fff4d2 0 22%, #ffd68a 50%, #e39a3e 100%);
-  box-shadow: 0 0 0 1px #4f280a, 0 0 18px 4px color-mix(in srgb, var(--naranja) 45%, transparent);
+/* 409 y 410 · Las dedicatorias comparten la cordillera de la cuenta. */
+.d-cumple { width:min(calc(100vw - 24px),28rem); }
+#f-cumple { display:grid; gap:6px; }
+.d-cumple .msg-ayuda { margin:0 0 8px; font-size:1rem; line-height:1.5; }
+:is(#d-montana,#d-cumple,#d-capsula,#d-mensaje) {
+  background:var(--plano); box-shadow:var(--canto-fino),0 22px 80px -24px #000a;
+  padding:clamp(15px,5vw,22px);
 }
-.d-cumple .msg-ayuda { margin: 0 0 8px; font-size: 1rem; line-height: 1.5; }
+:is(#f-montana,#f-cumple,#f-capsula,#f-mensaje) {
+  grid-template-columns:minmax(0,1fr);
+  & h2 { text-wrap:balance; line-height:1.14; }
+  & .msg-ayuda { text-wrap:pretty; line-height:1.4; }
+  & .hoja-error { margin:0; line-height:1.35; }
+  & .d-bot { display:grid; grid-template-columns:1fr 1.25fr; }
+  & .d-bot button { min-width:0; overflow-wrap:anywhere; padding-inline:7px; }
+  & .d-bot .primario {
+    background:var(--amanecer); box-shadow:var(--metal); color:#301906; border-color:transparent;
+  }
+  & .d-bot :is([id$="-quitar"],#msg-borrar) {
+    grid-column:1/-1; grid-row:2; border:none; color:var(--txt2);
+    text-decoration:underline; text-decoration-color:var(--tinta-oro); text-underline-offset:4px;
+  }
+}
+.postal-cuenta {
+  position:relative; isolation:isolate; display:flex; align-items:center; border-radius:16px; overflow:hidden;
+  background:radial-gradient(ellipse at 70% 100%,#f2a15155,transparent 63%),linear-gradient(160deg,#092338,#245971);
+  color:#fff4d8; margin-bottom:7px; box-shadow:inset 0 0 0 1px #a0e3eb45;
+}
+.postal-cuenta::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:url("/cordal.svg") right bottom / auto 100% no-repeat;
+}
+.mo-postal { justify-content:center; padding:28px 14px 18px; min-height:102px; }
+#mo-rotulo {
+  position:relative; text-align:center; width:fit-content; min-width:min(8em,100%); padding:8px 21px;
+  font:500 1.15rem/1.15 var(--serif); text-wrap:balance; overflow-wrap:anywhere;
+  border:1px solid #ffdd8c; border-radius:6px; color:#ffefc4;
+  background:radial-gradient(circle at 10px,#ffe8b4 1.6px,transparent 2px),
+    radial-gradient(circle at calc(100% - 10px),#ffe8b4 1.6px,transparent 2px),
+    linear-gradient(178deg,#7a4232,#452337 70%);
+  box-shadow:inset 0 0 0 3px #502c30,inset 0 0 0 4px #ffb96266,0 4px 0 -1px #422933,0 7px 7px #06162e66;
+}
+#mo-rotulo::before, #mo-rotulo::after {
+  content:""; position:absolute; width:3px; height:48px; bottom:100%; left:14%;
+  background:repeating-linear-gradient(35deg,#d58441 0 2px,#ffe599 2px 5px); box-shadow:0 0 0 1px #422933aa;
+}
+#mo-rotulo::after { left:auto; right:14%; }
+:is(.cu-postal,.msg-cab,.cap-cab) { justify-content:space-between; padding-left:16px; gap:6px; }
+:is(.cu-postal,.msg-cab,.cap-cab)::before { mask-image:linear-gradient(90deg,transparent 52%,#000 94%); }
+:is(#cu-t,#msg-t,#cap-t) { color:#fff4d8; margin-block:12px; text-shadow:0 1px 6px #071931; }
+#cu-farol { display:block; flex:none; width:clamp(70px,22vw,94px); margin-right:2px; }
+@media (max-height:675px) {
+  .mo-postal { padding:18px 12px 10px; min-height:78px; }
+  #mo-rotulo { font-size:min(1.04rem,5vw); padding:5px 15px; }
+}
+@media (max-height:510px) {
+  .mo-postal { display:none; }
+  #cu-farol { width:54px; }
+}
+@media (max-width:360px) {
+  :is(#cu-t,#msg-t,#cap-t) { font-size:1.18rem; }
+  #cu-farol { width:56px; margin-right:0; }
+  :is(.cu-postal,.msg-cab,.cap-cab) { padding-left:10px; }
+}
+html[data-contraste=alto] :is(#d-montana,#d-cumple,#d-capsula,#d-mensaje) { background:var(--s1); }
+html[data-contraste=alto] .postal-cuenta::before { display:none; }
+@media (forced-colors:active) {
+  .postal-cuenta::before,.mo-postal,#cu-farol { display:none; }
+  .cu-postal { padding:0; }
+}
 .cu-campos { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto auto; grid-auto-flow: column; gap: 6px 12px; margin: 4px 0 6px; }
 .cu-campos label { font: 650 1rem var(--sans); color: var(--txt); }
 .cu-campos select {
@@ -4313,7 +4429,6 @@ html[data-efectos="todos"] .d-firmas[open] .fi-papel, html[data-efectos="esencia
 html[data-tv] .tv-nombre:not([hidden]) { display: block; flex-basis: 100%; margin: -6px 0 0; font: italic 500 1.0625rem/1.3 var(--serif); color: var(--cielo-txt2); overflow-wrap: anywhere; }
 #f-montana { display: grid; gap: 6px; }
 #f-montana h2 { margin-bottom: 6px; }
-#f-montana > label { margin-top: 4px; font: 650 1rem var(--sans); color: var(--txt); }
 #mo-nombre {
   width: 100%; min-height: var(--toque); padding: 12px 14px; border: 1.5px solid var(--campo-filo); border-radius: 14px;
   background: var(--s2); color: var(--txt); font: italic 400 1.0625rem/1.55 var(--serif);
@@ -15151,7 +15266,7 @@ html:not([data-contraste=alto]) :is(#spd,#mercado-valle,#rep-anios,#red) {
 #dh-cifras dt { color:#ffda8d; }
 #dh-peli {
   background:linear-gradient(110deg,color-mix(in srgb,var(--s1) 75%,transparent) 30%,transparent),
-             url(relieve.svg) center right/480px auto, var(--plano);
+             url("relieve.svg") center right/480px auto, var(--plano);
   box-shadow:var(--canto-fino);
 }
 #dh-galeria { --marco-galeria:var(--vidrio-bajo); }
