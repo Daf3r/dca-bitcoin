@@ -9101,7 +9101,7 @@ html[data-efectos] #eq-perchas .oso-tu { animation:none; }
    comparten el espacio antes reservado entre tarjetas. El ritmo se
    puede desplegar sin estrecharlo junto al anillo. */
 @media (max-width:600px) {
-  .cuerpo[data-pestana="resumen"] { row-gap:15px; --tarjeta-relleno:16px; padding-top:20px; }
+  .cuerpo[data-pestana="resumen"] { row-gap:13px; --tarjeta-relleno:16px; padding-top:18px; }
   #tramo[data-paradas] .tr-ritmo { margin-top:3px; }
   #tramo[data-paradas] #t-pasos { --alto:100px; margin-top:3px; }
   #tramo[data-paradas] :is(.tr-atajos,#t-recibo) { margin-top:8px; }
@@ -13834,7 +13834,7 @@ button.cierre-libro svg {
   gap:0 14px; align-items:center; padding:10px 16px;
 }
 #caida-txt { color:var(--txt); font-weight:650; text-wrap:pretty; }
-#caida #caida-ocultar { margin:0; }
+#caida #caida-ocultar { margin:0; white-space:normal; }
 #caida-ejemplo { grid-column:1/-1; text-wrap:pretty; }
 @media (max-width:369px) {
   .caida:not([hidden]) { padding:10px 12px; column-gap:8px; }
@@ -14723,7 +14723,6 @@ html:not([data-contraste="alto"]) #caida {
   border-radius:2px; transform:rotate(45deg);
   background:var(--tinta-oro); box-shadow:0 0 0 3px color-mix(in srgb,var(--lumbre) 14%,transparent);
 }
-#caida #caida-ocultar { font-size:.9rem; white-space:normal; }
 #caida-ejemplo:not([hidden]) { margin-top:5px; color:var(--txt2); }
 @media (max-width: 359px) {
   html[data-letra] #caida:not([hidden]) { grid-template-columns:1fr; }
@@ -14780,6 +14779,11 @@ html:not([data-contraste="alto"]) :is(#bm-calendario,.const-flecha) {
 .dia-luna,html[data-cielo=noche] .dia-astro { display:none; }
 html[data-cielo=noche] .dia-luna { display:inline; }
 .diario .dia-edicion { border-color:color-mix(in srgb,var(--tinta-oro) 54%,transparent); }
+@media (max-width:599px) {
+  .dia-sierra { width:88%; margin:-8px auto 3px; }
+  .diario .dia-edicion { margin-top:8px; padding-block:4px; }
+  .diario .dia-titular { margin-block:12px 6px; }
+}
 #diario {
   border-radius:22px;
   background-image:linear-gradient(180deg,#e6b55312,transparent 56%),var(--velo-tarjeta);
