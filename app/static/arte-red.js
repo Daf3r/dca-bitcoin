@@ -190,7 +190,7 @@ export const mercancias = `
   <path d="M0 66H360" stroke="#43616a" stroke-width="11" stroke-dasharray="4 10"/>
 </svg>`;
 
-export const sierra=`<svg viewBox="0 0 360 170" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+export const sierra=`<svg viewBox="0 0 360 170" aria-hidden="true">
   <defs>
     <g id="re-fase">
       <path fill="#fff5ca" d="M6 -18A19 19 0 1 0 17 9A18 18 0 0 1 6 -18Z"/>
@@ -211,7 +211,7 @@ export const sierra=`<svg viewBox="0 0 360 170" preserveAspectRatio="xMidYMin sl
   <path fill="#f6d7b3" d="M211 74 250 42l29 24-18-6 6 10-18-13-9 9 3-10ZM323 76 348 52 360 61v7l-12-7-5 9 1-7Z"/>
   <path fill="#365668" d="M0 114q107-54 204-9l56-21 53 8 47-12v90H0Z"/>
   <path fill="#1a4050" d="M0 98 116 134 175 122 199 100 211 111 235 93 268 120 360 95v75H0Z"/>
-  <path fill="#123442" d="${Array.from({length:23},(_,i)=>`M${34+i*14} ${98+(i*31)%33}l-8 18h4l-9 13h6l-10 21h34l-10-21h5l-9-13h5Z`).join('')}"/>
+  <path fill="#123442" d="M0 167H360V170H0Z${Array.from({length:23},(_,i)=>`M${34+i*14} ${98+(i*31)%33}l-8 18h4l-9 13h6l-10 21h34l-10-21h5l-9-13h5Z`).join('')}"/>
 </svg>`;
 
 const rueda=x=>`<g transform="translate(${x} 134)">
