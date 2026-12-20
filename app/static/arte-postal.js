@@ -77,69 +77,22 @@ function orilla(epoca) {
   <path fill="#ffe398" d="M326 161l3-6 2 7Z M357 171l2-6 2 6Z M64 141l1-7 2 7Z"/>`;
 }
 
-// En el banco del cronista, el farol de la ruta ilumina las páginas.
-// La Sala cambia el prefijo de los degradados al montar su propia lámina.
-function farol() {
-  return `<defs>
-    <radialGradient id="po-resplandor">
-      <stop stop-color="#ffd470" stop-opacity=".88"/>
-      <stop offset=".43" stop-color="#ffab33" stop-opacity=".38"/>
-      <stop offset="1" stop-color="#ff8217" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="po-laton" x2="100%" y2="0%">
-      <stop stop-color="#9c542d"/><stop offset=".28" stop-color="#ffe496"/>
-      <stop offset=".68" stop-color="#e69a3a"/><stop offset="1" stop-color="#724336"/>
-    </linearGradient>
-    <linearGradient id="po-vidrio" x2="0%" y2="100%">
-      <stop stop-color="#de6721"/><stop offset=".52" stop-color="#ffc33d"/><stop offset="1" stop-color="#fff9ad"/>
-    </linearGradient>
-  </defs>
-  <g transform="translate(54 165)">
-    <circle r="72" fill="url(#po-resplandor)"/>
-    <ellipse cy="31" rx="84" ry="15" fill="url(#po-resplandor)"/>
-    <ellipse cy="36" rx="34" ry="6" fill="#572836" opacity=".7"/>
-    <path d="M-20-12Q-24-39-10-46Q0-52 10-46Q24-39 20-12" fill="none" stroke="#35283a" stroke-width="5"/>
-    <path d="M-20-12Q-24-39-10-46Q0-52 10-46Q24-39 20-12" fill="none" stroke="url(#po-laton)" stroke-width="2.6"/>
-    <path d="M-22 23L-18-19H18L22 23Z" fill="#3c2c38" stroke="#28243a" stroke-width="3"/>
-    <path d="M-15-16H15L18 11Q18 20 9 21H-9Q-18 20-18 11Z" fill="url(#po-vidrio)" stroke="#ffd176" stroke-width="1.5"/>
-    <path d="M-13-11L-15 9M13-11L15 9" fill="none" stroke="#fff6d8" stroke-linecap="round" stroke-width="2"/>
-    <path class="po-llama" fill="#fffde2" d="M0 17Q-11 13-5 3Q-3-1-3-8Q2-4 3 4L6 1Q12 13 0 17"/>
-    <path d="M-18-18Q-9-27-8-30H8Q9-27 18-18Z M-21 21H21L27 29V34Q0 40-27 34V29Z" fill="#273245" stroke="#231e32" stroke-width="2"/>
-    <path d="M-19-18Q-10-31-4-31L-8-18Z M-16 21H-6L-8 34L-21 32Z" fill="#566076"/>
-    <path d="M-23 22Q0 26 23 22M-24 31Q0 37 24 31M-21-17H21M-8-30H8" fill="none" stroke="url(#po-laton)" stroke-linecap="round" stroke-width="4"/>
-    <circle cy="-35" r="3.6" fill="none" stroke="#ffc462" stroke-width="2.7"/>
-    <path d="M0 25L3 28L0 32L-3 28Z" fill="#ffde78"/>
-  </g>`;
-}
+// Una estampa de latón para las cuatro estaciones, compartida con la Sala.
+// La luz, el vapor y los gestos siguen perteneciendo a la lámina animada.
+const revision = new URL(import.meta.url).searchParams.get('v');
+const orla = '/orla.svg' + (/^[a-f0-9]{12}$/.test(revision) ? '?v=' + revision : '');
 
 function luces() {
   const bombillas = [[24,26],[63,37],[105,38],[148,29],[189,15]];
+  const puntos = bombillas.map(([x,y])=>`M${x-4} ${y}a4 5 0 1 0 8 0a4 5 0 1 0-8 0`).join('');
   return `<path fill="none" stroke="#4e3842" stroke-width="2" d="M-8 12Q90 67 220-4"/>
-    <g class="po-astros">${bombillas.map(([x,y]) => `<g transform="translate(${x} ${y})">
-      <path fill="#43323d" d="M-2-7H2V0H-2Z"/>
-      <circle r="11" fill="#ffc353" opacity=".16"/>
-      <circle r="6.5" fill="#ffae38" opacity=".48"/>
-      <circle r="4" fill="#ffe57d"/><circle r="2.6" fill="#fffee3"/>
-    </g>`).join('')}</g>`;
-}
-
-function filete() {
-  const esquina = '<path d="M3 24Q3 17 10 17Q17 17 17 10Q17 3 24 3 M3 15C2 9 7 3 11 5S10 12 8 9 M17 10Q23 9 24 3"/><circle cx="3" cy="23" r="1.2"/>';
-  return `<g stroke-linejoin="round" fill="none" stroke="#ffce66" stroke-width="1.7">
-    <path d="M24 3H396M24 221H396M3 24V200M417 24V200"/>
-    <path opacity=".7" stroke-width="1" d="M25 6H395M25 218H395M6 25V199M414 25V199"/>
-    ${esquina}<g transform="translate(420) scale(-1 1)">${esquina}</g>
-    <g transform="translate(0 224) scale(1 -1)">${esquina}</g>
-    <g transform="translate(420 224) scale(-1 -1)">${esquina}</g>
-  </g>`;
+    <path class="po-astros" fill="#fff6bb" stroke="#ffb32b" stroke-width="5" stroke-opacity=".55" d="${puntos}"/>`;
 }
 
 function escritorio() {
-  return `<path fill="#684038" d="M0 184H420V224H0Z"/>
-  <path fill="#c9743d" d="M0 180H420V216H0Z"/>
-  <path fill="#ec9d4f" d="M0 180H420V184H0Z M0 188H67L0 191Z M420 195H297L420 198Z M0 214H420V217H0Z"/>
-  <path fill="#9a4b2e" d="M0 199H420V200H0Z M248 209H317L263 211Z M381 187H420V189Z M0 209H75L57 211Z"/>
-  <g transform="translate(40)">
+  return `<path fill="#684038" d="M-40 184H380V224H-40Z"/>
+  <path fill="#c9743d" d="M-40 180H380V216H-40Z"/>
+  <image class="po-orla" href="${orla}" width="420" height="224" x="-40"/>
   <ellipse cx="154" cy="198" rx="112" ry="15" fill="#60322f" opacity=".75"/>
   <path fill="#78332c" d="M52 207L79 179H222L251 208 155 216H141L52 211Z"/>
   <path fill="#e6b178" d="M58 204L79 176 148 180 216 175 243 207 153 213 141 213 58 208Z"/>
@@ -166,8 +119,7 @@ function escritorio() {
   <path fill="#28968b" d="M287 181L306 178Q304 198 290 200Z"/>
   <path fill="#ffe29e" d="M280 194L288 181 292 188 295 185 301 193Z"/>
   <ellipse cx="290" cy="172" rx="20" ry="5.5" stroke="#ffe1ac" stroke-width="3" fill="#603529"/>
-  <path class="po-vapor" fill="none" stroke="#fff5d8" stroke-width="3" opacity=".85" stroke-linecap="round" d="M285 163c5-8-10-12-3-21m14 22c-6-9 9-11 2-20"/>
-  </g>`;
+  <path class="po-vapor" fill="none" stroke="#fff5d8" stroke-width="3" opacity=".85" stroke-linecap="round" d="M285 163c5-8-10-12-3-21m14 22c-6-9 9-11 2-20"/>`;
 }
 
 // El pie del tronco coincide con la base del mes. La copa crece hasta
@@ -216,10 +168,11 @@ export function postal(anio, mes, quien = 'grande') {
     ${montes(anio)}
     ${orilla(epoca)}
     ${epoca === 'noche' ? luces() : ''}
-    <g transform="translate(40)">${cronista(epoca === 'noche', quien)}</g>
-    ${escritorio()}
-    ${farol()}
-    ${filete()}
+    <g transform="translate(40)">
+      ${cronista(epoca === 'noche', quien)}
+      ${escritorio()}
+    </g>
+    <path class="po-llama" fill="#fffde2" d="M54 182Q43 178 49 168Q51 164 51 157Q56 161 57 169L60 166Q66 178 54 182"/>
   </svg>`;
 }
 

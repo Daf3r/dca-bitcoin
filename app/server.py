@@ -1168,7 +1168,7 @@ def importar_traslados_csv(conn: sqlite3.Connection, texto: str, usuario: str = 
 ESCRITURA = ("POST", "PUT", "DELETE", "PATCH")
 PUBLICAS = {"/healthz", "/login", "/api/login", "/api/login/codigo", "/api/estado"}  # entrar con un código es entrar (campamento 21B)
 # El código de la página no es secreto: módulos, estilos, fuentes e icono se sirven sin sesión.
-RECURSO_PUBLICO = re.compile(r"/(?:[\w-]+\.js|(?:inicio|styles|lente|tipos)\.css|icon\.svg|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|arranque-\d+x\d+|grano)\.png|icon-(?:luna|oro)-\d\.svg|(?:curvas|relieve|orillas|tiendas|insignias|capitulos)\.svg|(?:latveria|observatorio-polar)(?:-mini)?\.webp|fonts/[\w.-]+)")
+RECURSO_PUBLICO = re.compile(r"/(?:[\w-]+\.js|(?:inicio|styles|lente|tipos)\.css|icon\.svg|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|arranque-\d+x\d+|grano)\.png|icon-(?:luna|oro)-\d\.svg|(?:curvas|relieve|orillas|tiendas|insignias|capitulos|orla)\.svg|(?:latveria|observatorio-polar)(?:-mini)?\.webp|fonts/[\w.-]+)")
 
 
 # ------------------------------------------- registros estructurados, métricas y errores del navegador (ideas 95, 96, 74)
