@@ -735,6 +735,8 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 @keyframes g-entra { from { opacity: 0; } }
 @keyframes g-sale { to { opacity: 0; } }
 .g-t { fill: var(--txt3); font: 12px var(--sans); }
+.g-division { stroke:var(--vidrio-medio); stroke-opacity:.48; stroke-width:1; stroke-dasharray:2 6; pointer-events:none; }
+.g-fecha { fill:var(--txt2); font-weight:560; }
 .g-prom { stroke: var(--naranja); stroke-width: 1.5; stroke-dasharray: 5 5; }
 .g-prom-tag path { stroke: var(--naranja-txt); stroke-width: 2; stroke-dasharray: 5 4; }
 .g-prom-tag text { fill: var(--naranja-txt); font: 700 12px var(--sans); }

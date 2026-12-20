@@ -53,6 +53,49 @@ async function comprobarLuna(p) {
   assert.deepEqual(muestras,[...ciclo,...ciclo]);
 }
 
+
+// La escala horizontal mide días. Si las compras se concentran en una
+// semana, elegir cada enésima posición de la lista amontona las fechas.
+async function comprobarFechas(p) {
+  const casos=await p.evaluate(async()=>{
+    const modulo=nombre=>import(document.querySelector('link[href^="/'+nombre+'.js"]').href);
+    const {dibujarGrafico}=await modulo('grafico');
+    const {dibujarEscalera}=await modulo('escalera');
+    const {dibujarValor}=await modulo('valor');
+    const caja=document.createElement('div'), leyenda=document.createElement('p');
+    caja.className='lienzo';
+    document.body.append(caja);
+    const resultado=[];
+    try {
+      for (const ancho of [280,560]) for (const dias of [[0,1,2,3,380],[0,1],[0,0],[0,1,2,5],[0,7,8,9,13]]) {
+        const serie=dias.map((d,i)=>({fecha:new Date(Date.UTC(2024,11,29+d)).toISOString().slice(0,10),v:i+2,p:50100+i*100,valor:i+2,inv:i+1}));
+        caja.style.width=ancho+'px';
+        for(const vista of ['Precio','Valor','Costo','Sats']){
+          if(vista==='Precio'){
+            if(!dias.at(-1))continue; // Un solo cierre por día.
+            dibujarGrafico(caja,leyenda,{serie,compras:[],rango:0,hoy:serie.at(-1).fecha});
+          }else if(vista==='Valor')dibujarValor(caja,leyenda,{serie});
+          else dibujarEscalera(caja,leyenda,null,{puntos:serie,escalon:vista==='Sats',desdeCero:vista==='Sats',fmtEje:String,defecto:'',aria:vista});
+          const etiquetas=[...caja.querySelectorAll('text.g-t:not(.v-eje,.g-eje)')];
+          const textos=etiquetas.map(t=>t.textContent);
+          const linea=caja.querySelector('.s-linea,.v-valor');
+          if(linea) {
+            const margen=linea.getBBox().x;
+            const legible=[...caja.querySelectorAll('.v-eje')].every(t=>t.getBBox().x+t.getBBox().width+5<=margen);
+            if(!legible)resultado.push({vista,ancho,dias,problema:'cifras dentro del trazo'});
+            if(!dias.at(-1)&&margen<ancho/2)resultado.push({vista,problema:'un solo día descentrado'});
+          }
+          const cajas=etiquetas.map(t=>t.getBBox());
+          const dentro=cajas.every((r,i)=>r.x>=0&&r.x+r.width<=ancho+1&&(!i||r.x>=cajas[i-1].x+cajas[i-1].width+5));
+          if(!dentro||new Set(textos).size!==textos.length||textos.length<(dias.at(-1)?2:1))resultado.push({vista,ancho,dias,textos});
+        }
+      }
+      return resultado;
+    } finally {caja.remove();}
+  });
+  assert.deepEqual(casos,[],'Fechas legibles en las cuatro vistas');
+}
+
 const nav = await chromium.launch(), libro = await servidor('portafolio');
 try {
   for (const [lector, tema, letra, medidas] of [
@@ -111,6 +154,7 @@ try {
         await p.waitForFunction(()=>scrollY<1);
         console.log('392 ·',tema,width,'altitud, lectura, farol y vuelta a la cima');
       }
+      if(lector)await comprobarFechas(p);
     } finally {await cerrar();}
   }
 } finally {
