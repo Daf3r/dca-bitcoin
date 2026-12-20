@@ -3727,6 +3727,9 @@ try {
       await p.click('#cap-sellar'); await p.waitForTimeout(200);
       eq((await p.textContent('#cap-error')).trim(), 'Elige la fecha en que se abre.', '15A escribir: sin fecha tampoco');
       ok(await p.getAttribute('#cap-fecha', 'min') > hoySV(), '15A escribir: la fecha mínima es mañana');
+      await p.fill('#cap-fecha', '2199-12-25');
+      await p.click('#cap-sellar');
+      eq(await p.getAttribute('#cap-fecha','aria-invalid'), 'true', '410 · el límite de fecha se respeta también en la página');
       await p.fill('#cap-fecha', await p.getAttribute('#cap-fecha', 'min'));
       eq(await p.textContent('#cap-error'), '', '15A escribir: se revalida la fecha al elegirla');
       await p.fill('#cap-fecha', '');
@@ -3737,6 +3740,7 @@ try {
       eq([await p.textContent('#cap-error'), await p.getAttribute('#cap-fecha','aria-invalid')], ['', null], '15A escribir: al cambiar a etapa se retira el aviso de fecha');
       await p.click('#cap-sellar'); await p.waitForTimeout(800);
       ok(await p.locator('#d-capsula[open]').count() === 0 && await p.locator('#cap-lista .cap-item.sellada').count() === 1, '15A escribir: la carta queda sellada');
+      eq(await p.inputValue('#cap-texto'), '', '410 · el editor deja de guardar una copia tras sellar la carta');
       ok(/^Se abre al llegar a /.test((await p.locator('#cap-lista .sellada small').first().textContent()).trim()), `15A escribir: dice a qué etapa se abre (${await p.locator('#cap-lista .sellada small').first().textContent()})`);
       ok(/Carta sellada/.test(await p.textContent('#aviso-txt')) && await p.isVisible('#aviso-btn'), '15A escribir: avisa y deja «Deshacer»');
       ok(!(await p.evaluate(() => document.body.innerText.includes('Hola futuro'))), '15A escribir: el texto de una carta sellada no está en la página');
@@ -3766,8 +3770,11 @@ try {
       ok(await ver(p, '#m-escribir') && /^Escribir un mensaje$/.test((await p.textContent('#m-escribir')).trim()) && !(await ver(p, '#m-mensaje')), '15A mensaje: el dueño ve «Escribir un mensaje» en un campamento sin mensaje');
       await p.click('#m-escribir'); await p.waitForTimeout(400);
       ok(await p.locator('#d-mensaje[open]').count() === 1 && await p.isHidden('#msg-borrar'), '15A mensaje: se abre el cuadro (sin «Quitar», porque no hay mensaje)');
+      await p.fill('#msg-texto', '   '); await p.click('#msg-guardar');
+      eq(await p.getAttribute('#msg-texto','aria-invalid'), 'true', '410 · Guardar exige un mensaje');
       await p.fill('#msg-texto', 'Para mis hijos: sigan subiendo');
       await p.click('#msg-guardar'); await p.waitForTimeout(900);
+      eq(await p.inputValue('#msg-texto'), '', '410 · el editor olvida el mensaje al cerrar');
       ok(await p.locator('#d-mensaje[open]').count() === 0 && /Mensaje guardado/.test(await p.textContent('#aviso-txt')), '15A mensaje: se guarda y avisa');
       await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(400);
       await p.locator(`.m-bandera[data-m="${info.abajo}"]`).click({ force: true }); await p.waitForTimeout(500);

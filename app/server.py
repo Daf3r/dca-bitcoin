@@ -2686,8 +2686,12 @@ def guardar_mensaje(hito: int) -> Any:
     if hito not in HITOS_MENSAJE:
         return jsonify(error="Ese campamento no existe."), 400
     body = request.get_json(silent=True)
+    if not isinstance(body, dict) or "texto" not in body:
+        return jsonify(error="Falta el mensaje. Envía el campo vacío para quitarlo."), 400
     try:
-        texto = parse_mensaje(body.get("texto") if isinstance(body, dict) else None)
+        texto = parse_mensaje(body["texto"])
+        if not texto and body["texto"]:
+            raise ValueError("Escribe un mensaje o pulsa «Quitar».")
     except ValueError as err:
         return jsonify(error=str(err)), 400
     conn = db()
@@ -3163,6 +3167,8 @@ def bautizar_montana() -> Any:
         return jsonify(error="Falta el nombre (vacío lo quita)."), 400
     try:
         nombre = parse_nombre_montana(body["nombre"])
+        if not nombre and body["nombre"]:
+            raise ValueError("Escribe un nombre o pulsa «Quitar el nombre».")
     except ValueError as err:
         return jsonify(error=str(err)), 400
     conn = db()

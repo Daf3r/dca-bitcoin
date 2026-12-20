@@ -2499,6 +2499,8 @@ for malo in (5, 100001, 10**13, 0):
 check(adm.put(f"/api/mensajes/{_abajo}", json={"texto": "x" * 161}).status_code == 400 and adm.put(f"/api/mensajes/{_abajo}", json={"texto": 5}).status_code == 400, "mensaje demasiado largo o no es texto")
 r = adm.put(f"/api/mensajes/{_abajo}", json={"texto": "  Para   mis hijos:\n  sigan subiendo  "})
 check(r.status_code == 200 and r.get_json()["texto"] == "Para mis hijos: sigan subiendo", f"se guarda en una línea y sin espacios de sobra {r.data}")
+for sin_texto in ({}, [], {"incompleto": True}, {"texto": "\u200b"}):
+    check(adm.put(f"/api/mensajes/{_abajo}", json=sin_texto).status_code == 400, "un envío incompleto no puede borrar el mensaje de la bandera")
 check(adm.put(f"/api/mensajes/{_arriba}", json={"texto": "Sorpresa para cuando llegues"}).status_code == 200, "un mensaje en un campamento por alcanzar")
 _m_adm = {m["hito"]: m for m in adm.get("/api/mensajes").get_json()}
 _m_luz = {m["hito"]: m for m in luz.get("/api/mensajes").get_json()}
@@ -2778,6 +2780,7 @@ for _malo in ({}, {"otro": "La Ceiba"}, {"nombre": 5}, {"nombre": ["La Ceiba"]},
 _r = adm.put("/api/montana", json={"nombre": "  La   Ceiba\n de ‮Abajo "})
 check(_r.status_code == 200 and _r.get_json() == {"nombre": "La Ceiba de Abajo"}, f"se guarda en una línea, sin espacios de sobra ni caracteres de control {_r.data}")
 check(luz.get("/api/montana").get_json() == {"nombre": "La Ceiba de Abajo"} and sql("SELECT valor FROM meta WHERE clave = 'nombre_montana'")[0][0] == "La Ceiba de Abajo", "lo lee toda la familia (vive en meta.nombre_montana)")
+check(adm.put("/api/montana", json={"nombre": "\u200b"}).status_code == 400 and luz.get("/api/montana").get_json()["nombre"] == "La Ceiba de Abajo", "el nombre sobrevive a un envío de solo caracteres invisibles")
 check(adm.put("/api/montana", json={"nombre": "🙂" * 32}).status_code == 200 and adm.put("/api/montana", json={"nombre": "<b>Volcán</b> & «Cía»"}).get_json()["nombre"] == "<b>Volcán</b> & «Cía»",
       "32 caracteres valen (aunque sean emojis) y los raros se guardan como texto")
 _au = [dict(a) for a in audit("montana_nombre")]

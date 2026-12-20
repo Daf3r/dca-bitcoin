@@ -3012,31 +3012,48 @@
 
 <dialog id="d-capsula" class="d-capsula" aria-labelledby="cap-t">
   <form id="f-capsula" novalidate>
-    <h2 id="cap-t">Escribir una carta para el futuro</h2>
-    <label for="cap-texto">Tu carta</label>
-    <textarea id="cap-texto" aria-describedby="cap-error" rows="7" maxlength="1000" placeholder="Para quien la abra…" required></textarea>
+    <div class="postal-cuenta cap-cab">
+      <h2 id="cap-t">Carta para el futuro</h2>
+      <span id="cap-lacre" aria-hidden="true"></span>
+    </div>
+    <label class="sr" for="cap-texto">Tu carta</label>
+    <textarea id="cap-texto" aria-describedby="cap-error" rows="6" maxlength="1000" dir="auto" placeholder="Para quien la abra…" required></textarea>
     <p class="cap-cuenta" id="cap-cuenta" aria-live="polite">0 de 1,000</p>
     <fieldset class="cap-cuando">
       <legend>¿Cuándo se abre?</legend>
-      <label class="cap-op"><input type="radio" name="cap-cuando" value="fecha" checked> En una fecha</label>
+      <label class="cap-op"><input type="radio" name="cap-cuando" value="fecha" checked> Fecha</label>
+      <label class="cap-op"><input type="radio" name="cap-cuando" value="etapa"> Etapa</label>
       <input type="date" id="cap-fecha" aria-describedby="cap-error" aria-label="Fecha en que se abre">
-      <label class="cap-op"><input type="radio" name="cap-cuando" value="etapa"> Al llegar a una etapa</label>
       <select id="cap-etapa" aria-label="Etapa a la que se abre" disabled></select>
     </fieldset>
     <p class="hoja-error" id="cap-error" role="alert"></p>
-    <div class="d-bot"><button type="button" id="cap-cancelar">Cancelar</button><button type="submit" class="primario" id="cap-sellar">Sellar la carta</button></div>
+    <div class="d-bot"><button type="button" id="cap-cancelar">Cancelar</button><button type="submit" class="primario" id="cap-sellar">Sellar<span class="sr"> la carta</span></button></div>
   </form>
 </dialog>
 
 <dialog id="d-mensaje" class="d-mensaje" aria-labelledby="msg-t">
   <form id="f-mensaje" novalidate>
-    <h2 id="msg-t">Un mensaje en la bandera</h2>
+    <div class="postal-cuenta msg-cab">
+      <h2 id="msg-t">Mensaje en la bandera</h2>
+      <svg class="msg-bandera" aria-hidden="true" focusable="false" viewBox="0 0 74 70">
+        <path fill="#153641" d="M2 70l15-10 8-6 9 2 9 8 12-5 17 11Z"/>
+        <path fill="#fff4c8" d="M17 60l8-6 9 2 6 6-10-3-2 4-1-5Z"/>
+        <path d="M26 55V8" fill="none" stroke="#482b36" stroke-width="5"/>
+        <path d="M25 55V8" fill="none" stroke="#ffe1a8" stroke-width="2.5"/>
+        <circle cx="25" cy="7" r="4" fill="#ffd065" stroke="#723d26" stroke-width="1.2"/>
+        <g class="msg-lona">
+          <path fill="#a83a1d" d="M27 13C38 2 49 19 66 10L59 24 65 35C52 43 41 25 27 37Z"/>
+          <path fill="#ff8c28" d="M27 12C38 1 49 18 66 9L58 22 64 32C50 39 41 22 27 34Z"/>
+          <path fill="#fff0bd" d="M30 28l10-15 6 10 4-3 7 11-7-6-4 2-6-8Z"/>
+        </g>
+      </svg>
+    </div>
     <p class="msg-ayuda" id="msg-ayuda"></p>
-    <label for="msg-texto">Tu mensaje</label>
-    <input id="msg-texto" type="text" maxlength="160" autocomplete="off" placeholder="Para mis hijos: sigan subiendo">
+    <label class="sr" for="msg-texto">Mensaje en la bandera</label>
+    <textarea id="msg-texto" rows="3" dir="auto" maxlength="160" autocomplete="off" placeholder="Deja un mensaje…" aria-describedby="msg-ayuda msg-error"></textarea>
     <p class="cap-cuenta" id="msg-cuenta" aria-live="polite">0 de 160</p>
     <p class="hoja-error" id="msg-error" role="alert"></p>
-    <div class="d-bot"><button type="button" id="msg-cancelar">Cancelar</button><button type="button" id="msg-borrar" hidden>Quitar</button><button type="submit" class="primario" id="msg-guardar">Guardar</button></div>
+    <div class="d-bot"><button type="button" id="msg-cancelar">Cancelar</button><button type="submit" class="primario" id="msg-guardar">Guardar</button><button type="button" id="msg-borrar" hidden>Quitar</button></div>
   </form>
 </dialog>
 
