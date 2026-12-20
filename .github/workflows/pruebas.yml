@@ -22,8 +22,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
@@ -35,7 +35,7 @@ jobs:
         run: |
           ruff check app --select E9,F,B,UP,SIM --ignore E501,SIM108,UP007
           mypy app/server.py app/auth.py app/usuarios.py app/backup.py app/importar.py app/push.py app/recorte.py app/ritmo.py app/avisos.py app/salud.py --ignore-missing-imports
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
       - name: API (Flask con base temporal y exchanges simulados; compara las reglas de los avisos con lib.js)
@@ -100,13 +100,21 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: tests/package-lock.json
       - run: npm ci --prefix tests
+      - name: Comprobar que el motor publicado corresponde a sus dependencias
+        run: |
+          npm ci --prefix motor --ignore-scripts --no-audit
+          npm run build --prefix motor
+          git diff --quiet -- app/static/pixi-valle.js || {
+            echo "::error::Reconstruye el motor con npm run build --prefix motor y guarda app/static/pixi-valle.js"
+            exit 1
+          }
       - name: Revisión del JavaScript con Biome
         run: npx --prefix tests biome lint
       - name: Tipos de lib.js (JSDoc comprobado con tsc; no emite nada)
@@ -135,14 +143,14 @@ jobs:
           - parte: "3/3"
             sextas: "ui:5/6 ui:6/6"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: app/requirements.txt
       - run: pip install -r app/requirements.txt
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           cache: npm
@@ -366,7 +374,7 @@ jobs:
           esac
       - name: Subir los registros de cada sexta parte
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: registros-navegador-${{ strategy.job-index }}
           path: tests/registros/
@@ -377,14 +385,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: app/requirements.txt
       - run: pip install -r app/requirements.txt
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           cache: npm
@@ -397,7 +405,7 @@ jobs:
         run: node tests/verificar_todo.mjs axe
       - name: Subir los registros de axe
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: registros-axe
           path: tests/registros/
@@ -420,14 +428,14 @@ jobs:
           - prueba: Escena 2/2
             parte: "2/2"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: app/requirements.txt
       - run: pip install -r app/requirements.txt
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           cache: npm
@@ -448,7 +456,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: docker-compose es válido
         run: docker compose config -q
       - name: Construir la imagen
@@ -488,13 +496,12 @@ jobs:
         run: |
           docker run --rm -e DB_PATH=/tmp/ci/libro.db libro-dca:ci sh -c 'python salud.py respaldo && echo "respaldo: sano sin base"'
           docker run --rm -e DB_PATH=/tmp/ci/libro.db libro-dca:ci sh -c 'python salud.py avisos; test $? -eq 1 && echo "avisos: sin marca, no sano (esperado)"'
-      # Trivy fijado por versión y huella (0.76.2, la «latest» del 5 nov 2026): con el socket de Docker montado, no se corre una imagen
-      # que cambie sola. Para actualizarlo: la versión nueva y su huella de hub.docker.com/r/aquasec/trivy/tags.
+      # La misma versión y huella que en semanal.yml. Revisar ambas al actualizar el analizador.
       - name: Vulnerabilidades en la imagen (Trivy, informativo en los PR)
         continue-on-error: true
         run: >
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
-          aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+          aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
           image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 libro-dca:ci
 
   dependencias:
@@ -503,17 +510,19 @@ jobs:
     timeout-minutes: 10
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
-      - name: Librerías de Python de la app
+      - name: Librerías de Python de la app y las pruebas
         run: |
           pip install pip-audit==2.10.1
-          pip-audit -r app/requirements.txt
+          pip-audit -r app/requirements.txt -r tests/requirements-dev.txt
+      - name: Compilador y dependencias del motor gráfico
+        run: npm audit --prefix motor --audit-level=high
       - name: Herramientas de pruebas de JavaScript
         run: npm audit --prefix tests --audit-level=high
 
@@ -522,14 +531,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: app/requirements.txt
       - run: pip install -r app/requirements.txt
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           cache: npm
@@ -538,7 +547,7 @@ jobs:
       - run: bash scripts/instalar-pruebas.sh chromium
       - name: Recuperar la referencia de main
         id: ref
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: visual-ref
           key: visual-ref-${{ github.sha }}
@@ -551,7 +560,7 @@ jobs:
         run: echo "Aún no hay una referencia guardada en main; se crea con el próximo cambio a main." >> "$GITHUB_STEP_SUMMARY"
       - name: Subir las diferencias
         if: always() && github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: regresion-visual
           path: tests/regresion/
@@ -561,7 +570,7 @@ jobs:
         run: node tests/regresion_visual.mjs --guardar visual-ref
       - name: Guardar la referencia en la caché (en main)
         if: github.event_name == 'push'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: visual-ref
           key: visual-ref-${{ github.sha }}
