@@ -394,12 +394,18 @@ check("prefers-color-scheme" not in cl.get("/styles.css").get_data(as_text=True)
 check(anon.get("/icon-evil.js").status_code == 404 and anon.get("/api/compras").status_code == 401, "lo público no abre nada más")
 check(cl.get("/app.js", headers={"If-None-Match": f'"{V}-app.js"'}).status_code == 304, "304 con ETag")
 import gzip as _gz
+from unittest.mock import patch as _parche
 for _ruta in ("/app.js", "/inicio.css", "/styles.css", "/tipos.css"):  # los estáticos salen comprimidos si el navegador lo acepta, con la misma versión y su propio ETag
     _plano = cl.get(_ruta).get_data(as_text=True)
     _zz = cl.get(_ruta, headers={"Accept-Encoding": "gzip, br"})
     check(_zz.headers.get("Content-Encoding") == "gzip" and "Accept-Encoding" in _zz.headers["Vary"] and _gz.decompress(_zz.get_data()).decode() == _plano and len(_zz.get_data()) < len(_plano) / 2, f"{_ruta}: gzip íntegro y más chico")
     check(cl.get(_ruta, headers={"Accept-Encoding": "gzip", "If-None-Match": _zz.headers["ETag"]}).status_code == 304 and "Content-Encoding" not in cl.get(_ruta).headers, f"{_ruta}: 304 con el ETag comprimido y sin gzip sale plano")
 check("gzip" in cl.get("/", headers={"Accept-Encoding": "gzip"}).headers.get("Content-Encoding", "") and "Cookie" in cl.get("/", headers={"Accept-Encoding": "gzip"}).headers["Vary"], "la página también sale comprimida y conserva Vary: Cookie")
+_zz = cl.get("/tipos.css", headers={"Accept-Encoding": "gzip"})
+with _parche.object(server, "_texto_servido", side_effect=AssertionError("el gzip ya está en caché")):
+    _otra = cl.get("/tipos.css", headers={"Accept-Encoding": "br, gzip"})
+    check(_otra.data == _zz.data and _otra.headers["ETag"] == _zz.headers["ETag"], "la versión comprimida se reutiliza directamente")
+check(cl.get("/styles.css", headers={"Accept-Encoding": "gzip;q=0, identity"}).headers.get("Content-Encoding") is None, "respeta gzip deshabilitado explícitamente")
 check(cl.get("/../server.js").status_code == 404 and cl.get("/nada.js").status_code == 404, "solo módulos existentes")
 # --- Pulido D: los comentarios se quedan en el código y no viajan (recorte.py; tests/comprobar_recorte.mjs compara el código en el CI)
 import recorte
