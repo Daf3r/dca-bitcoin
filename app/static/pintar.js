@@ -348,15 +348,17 @@ function prepararPueblos(lista,lectura) {
     vistaDePueblos=clave;
     const foco=zona.contains(document.activeElement) && document.activeElement.value;
     dibujo.innerHTML=lista.map(p=>postalParada(p)).join('');
-    zona.replaceChildren(...lista.map(p=>{
+    zona.replaceChildren(...lista.map((p,i)=>{
       const b=document.createElement('button');
       b.type='button';
       b.setAttribute('aria-haspopup','dialog');
       b.value=String(p.m);
       b.textContent=textoMeta(p.m,false);
+      b.dataset.orden=String(i+1);
       b.title=lugarDeParada(p).nombre;
       return b;
     }));
+    zona.toggleAttribute('data-largas',[...zona.children].some(b=>b.textContent.length>7));
     if (foco) ([...zona.children].find(b=>b.value===foco)??zona.firstChild??$('t-ruta')).focus({preventScroll:true});
   }
   for (const [i,p] of lista.entries()) {

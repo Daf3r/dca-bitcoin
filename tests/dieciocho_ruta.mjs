@@ -4,6 +4,30 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 
+// Una cantidad puede romperse en dos líneas sin producir scroll horizontal.
+// Medimos las líneas de texto y verificamos que la postal sigue siendo táctil.
+async function comprobarResumen(p) {
+  const estado=await p.evaluate(()=>{
+    const lineas=n=>{
+      const rango=document.createRange();
+      rango.selectNodeContents(n);
+      return rango.getClientRects().length;
+    };
+    const figuras=[...document.querySelectorAll('#t-pueblos > svg')];
+    const botones=[...document.querySelectorAll('#t-paradas button')];
+    document.querySelector('.tr-valle').scrollIntoView({block:'center',behavior:'instant'});
+    const paradas=botones.map((boton,i)=>{
+      const r=figuras[i].getBoundingClientRect();
+      const area=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+      return [lineas(boton),area===boton,boton.getBoundingClientRect().height>=44];
+    });
+    const insignias=[...document.querySelectorAll('#res-med-lista b')].map(b=>lineas(b)<=b.textContent.trim().split(/\s+/).length);
+    return {paradas,insignias};
+  });
+  assert.deepEqual(estado.paradas,Array.from({length:3},()=>[1,true,true]));
+  assert.ok(estado.insignias.length>=2&&estado.insignias.every(Boolean));
+  await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+}
 
 // Probar el recorte que ejecuta el navegador. Comprobar solo el atributo d
 // no descubre un recorte desplazado al origen de la caja de los mares.
@@ -41,12 +65,16 @@ try {
     });
     try {
       p.setDefaultTimeout(40_000);
+      await p.clock.setFixedTime(new Date('2026-12-20T17:00:00-06:00'));
       await abrir();
       if (!lector) await comprobarLuna(p);
       assert.equal(await p.locator('#anotar').isVisible(),!lector);
       for (const [width,height] of medidas) {
         await p.setViewportSize({width,height});
         await p.evaluate(()=>document.fonts.ready);
+        await p.click('#pestanas [data-pestana="resumen"]');
+        await p.waitForSelector('#tramo');
+        await comprobarResumen(p);
         const movil=width<1100;
         for (const tab of ['graficos','historia','movimientos']) {
           await p.click('#pestanas [data-pestana="'+tab+'"]');

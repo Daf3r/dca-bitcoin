@@ -19,7 +19,7 @@ export function domingo(semanasMas = 0) {
 // ------------------------------------------------------------- te toca comprar
 function textoToca(t) {
   const conRacha = t.racha >= 2;
-  if (t.estado === 'hecho' || t.estado === 'aldia') return R.racha ? `Al día · ${rachaTxt(R.racha)}` : 'Al día';
+  if (t.estado === 'hecho' || t.estado === 'aldia') return R.racha ? `Al día ${rachaTxt(R.racha)}` : 'Al día';
   if (t.estado === 'toca' || t.estado === 'ultimo') return conRacha ? rachaTxt(t.racha) : 'Semana pendiente';
   return 'La próxima compra inicia una racha';
 }
