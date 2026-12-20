@@ -329,6 +329,29 @@ pantalla de 320 px con letra muy grande. Adelanta el reloj, comprueba el
 botón antes de la hoja final y cubre la recuperación, la recarga manual, la
 prioridad de otro aviso y la salida de la cubierta de privacidad.
 
+## 433 · Una meta legible entre los pinos
+
+En horizontal, la ruta puede cruzar el texto justo donde el bosque se
+oscurece. La próxima meta ahora lleva una franja clara de día y azul de
+noche. El aro queda alineado con el saldo y se mantiene el área táctil
+incluso si se necesitan dos renglones. La misma regla acompaña la portada y
+el paisaje terminado. Se toma como referencia la altura de la escena,
+descontando el espacio de la navegación.
+
+El aviso de solo lectura también tiene fondo propio. En una pantalla baja,
+el saludo se queda en la fila de la cuenta desde el primer cuadro. Si no
+cabe entero, se oculta sin tapar «Tu saldo» al girar. Al volver a vertical
+se reserva un botón completo para la cuenta. Si el nombre se acorta, el
+texto accesible y el nombre en «Tu cuenta» se conservan íntegros. La prueba
+incluye nombres de 14 y 32 caracteres para comprobar que el área del ojo
+de privacidad queda libre.
+
+La prueba de `node tests/pulso_resumen.mjs` mide el contraste con el fondo
+real. Retiene la hoja de estilos completa, lee la posición del texto y
+captura el fondo sin los glifos. Muestrea tres puntos por renglón y exige
+al menos 4,5 a 1. Después repite con la escena cargada y al cambiar de
+tamaño. Incluye letra muy grande de día y de noche.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.

@@ -181,7 +181,9 @@ function encajarSaludo() {
   }
   const corto = formasSaludo.at(-1) ?? '';
   if (s.textContent !== corto) s.textContent = corto;
-  if (s.textContent && s.getBoundingClientRect().bottom > k.getBoundingClientRect().top + 2) s.hidden = true;
+  // En horizontal el saludo cede espacio a la cuenta sin pasar a otra línea.
+  if (s.textContent && (s.getBoundingClientRect().bottom > k.getBoundingClientRect().top + 2 ||
+      s.scrollWidth > s.clientWidth + 1)) s.hidden = true;
 }
 // Mostrar u ocultar el saludo cambia la altura de la misma cabecera
 // observada. Dejar el ajuste para el cuadro siguiente evita que WebKit

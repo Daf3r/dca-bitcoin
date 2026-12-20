@@ -2,10 +2,107 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import axe from 'axe-core';
+import {PNG} from 'pngjs';
 import {comprobarToque,pagina,servidor} from './segunda_base.mjs';
+
+// 433 · El color de fondo procede del paisaje, fuera del alcance de axe.
+// Muestrear el renglón sin los glifos, tanto en la portada como en el valle.
+async function contrasteMeta(p, ancho, lector) {
+  const meta=p.locator(lector?'#prox':'#prox button');
+  const {color,lineas,toque,visible}=await meta.evaluate(el=>{
+    const texto=document.createRange();
+    texto.selectNodeContents(el);
+    const lineas=[...texto.getClientRects()].map(r=>[r.left,r.top,r.width,r.height]);
+    const caja=el.getBoundingClientRect();
+    return {
+      color:getComputedStyle(el).color, lineas, toque:caja.height,
+      visible:el.contains(document.elementFromPoint(caja.left+caja.width/2,caja.top+caja.height/2)),
+    };
+  });
+  assert.ok(lineas.length,'hay texto sobre el paisaje');
+  if(lector){
+    assert.match(await meta.textContent(),/^Lo anota /);
+    assert.equal(await meta.locator('button').count(),0,'la leyenda de lectura no es un control');
+  }else assert.ok(visible && toque>=48,'la meta se puede tocar');
+  if(ancho>=844)assert.equal(lineas.length,1,'la meta cabe en un renglón');
+  const luz=rgb=>[...rgb].reduce((s,n,i)=>{
+    const c=n/255;
+    return s+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
+  },0);
+  const tinta=luz(color.match(/\d+/g).slice(0,3));
+  await meta.evaluate(el=>{el.style.webkitTextFillColor='transparent';});
+  const imagen=PNG.sync.read(await p.screenshot());
+  await meta.evaluate(el=>el.style.removeProperty('-webkit-text-fill-color'));
+  for(const [x,y,w,h] of lineas)for(const parte of [.1,.5,.9]){
+    const i=4*(imagen.width*Math.floor(y+h/2)+Math.floor(x+w*parte));
+    const fondo=luz(imagen.data.subarray(i,i+3));
+    const contraste=(Math.max(tinta,fondo)+.05)/(Math.min(tinta,fondo)+.05);
+    assert.ok(contraste>=4.5,`Contraste de la meta a ${ancho} px: ${contraste.toFixed(2)}`);
+  }
+}
+
+async function metaApaisada(b,s) {
+  for(const [hora,lector] of [[12,false],[19,false],[12,true]]){
+    const {p,cerrar}=await pagina(b,s.url,{width:896,height:414,hora,lector,muestra:true,efectos:'ninguno',movil:true,config:{letra:'muy-grande'}});
+    let continuar;
+    const espera=new Promise(fin=>{continuar=fin;});
+    await p.route('**/styles.css*',async r=>{await espera;await r.continue();},{times:1});
+    try{
+      await p.goto(s.url+'/?motor=svg',{waitUntil:'domcontentloaded'});
+      await p.waitForSelector(lector?'#prox:not(:empty)':'#prox button');
+      // WebKit puede aplazar fonts.ready hasta que llegue la hoja retenida.
+      await p.waitForFunction(()=>document.fonts.status==='loaded');
+      if(hora===12 && !lector){
+        await p.setViewportSize({width:568,height:320});
+        await p.waitForFunction(()=>innerWidth===568);
+        assert.ok(await p.locator('header.cima .marca').evaluate(el=>el.getBoundingClientRect().top>=0),
+          'la marca queda completa mientras carga la cuenta');
+        await p.setViewportSize({width:896,height:414});
+        await p.waitForFunction(()=>innerWidth===896);
+      }
+      await contrasteMeta(p,896,lector);
+      continuar();
+      await p.waitForSelector('#montana #m-yo',{state:'attached'});
+      await p.waitForSelector('#sk-cards',{state:'hidden'});
+      if(lector)await p.locator('#d-novedades[open] #nov-ok').click({timeout:15000});
+      await contrasteMeta(p,896,lector);
+      await p.setViewportSize({width:667,height:375});
+      await p.waitForFunction(()=>innerWidth===667);
+      await contrasteMeta(p,667,lector);
+      if(hora===12 && !lector){
+        await p.setViewportSize({width:568,height:320});
+        await p.waitForFunction(()=>innerWidth===568);
+        // Primer cuadro de un saludo nuevo, antes de medir si cabe entero.
+        assert.ok(await p.evaluate(()=>{
+          const s=document.getElementById('saludo'),oculto=s.hidden;
+          s.hidden=false;
+          const r=s.getBoundingClientRect(),k=document.getElementById('t-saldo').getBoundingClientRect();
+          s.hidden=oculto;
+          return !!s.textContent && r.bottom<=k.top;
+        }),'el saludo no baja sobre el saldo mientras se ajusta la cabecera');
+        await p.setViewportSize({width:320,height:568});
+        await p.waitForFunction(()=>innerWidth===320);
+        // Al volver a vertical, la cuenta puede bajar al segundo renglón.
+        const zonas=await p.evaluate(()=>{
+          const cuenta=document.getElementById('cuenta-btn'), ojo=document.getElementById('s-ocultar');
+          const nombre=cuenta.querySelector('span:not(.avatar,.sr)');
+          const toca=(el,r)=>el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+          return ['Alba-del-Valle','las-montanas-del-valle-de-la-luz'].map(alias=>{
+            nombre.textContent=alias;
+            const a=cuenta.getBoundingClientRect(),b=ojo.getBoundingClientRect();
+            return a.bottom<=b.top && a.width>=48 && a.height>=48 && toca(cuenta,a) && toca(ojo,b);
+          });
+        });
+        assert.deepEqual(zonas,[true,true],'cuenta y privacidad mantienen zonas de toque separadas');
+      }
+      console.log('433 ·',lector?'Lectura':'Meta','sobre el bosque a las',hora);
+    }finally{continuar();await p.unrouteAll({behavior:'wait'});await cerrar();}
+  }
+}
 
 const b=await chromium.launch(),s=await servidor('portafolio');
 try{
+  await metaApaisada(b,s);
   for (const [width,hora,tema] of [[1280,9,'oscuro'],[390,21,'oscuro'],[320,12,'claro'],[1440,18,'claro'],[430,7,'oscuro']]){
     const grande=width===320;
     const {p,abrir,cerrar}=await pagina(b,s.url,{width,height:873,hora,muestra:true,lector:width===1440,tema,
