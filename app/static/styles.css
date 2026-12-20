@@ -16254,5 +16254,29 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 }
 @keyframes bp-encender { to { r:7px; fill:#fff6ab; } }
 
+/* 423 · El plan guardado y la propuesta permanecen juntos al revisar. */
+#bp-revision {
+  scroll-margin-block:126px; padding:12px; border-radius:16px; border:1px solid var(--filo);
+  background:var(--plano); box-shadow:var(--realce);
+}
+#bp-revision h4 { font:620 1.12rem/1.25 var(--serif); color:var(--txt); margin:0; }
+#bp-par {
+  display:grid; gap:8px; margin:12px 0;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));
+}
+#bp-par > div { background:var(--esmalte); padding:10px; border-radius:10px; box-shadow:var(--canto-fino); }
+#bp-par dt {
+  color:var(--tinta-oro); font-size:.78rem; font-weight:700;
+  letter-spacing:.06em; text-transform:uppercase;
+}
+#bp-par dd { margin:3px 0 0; font-size:.9rem; line-height:1.46; text-wrap:pretty; }
+#bp-par b { display:block; font-size:1rem; font-weight:660; font-variant-numeric:tabular-nums; }
+#bp-revision button { flex-basis:10.8rem; line-height:1.18; }
+#bp-pregunta #bp-confirmar { color:var(--baja); border-color:currentColor; }
+#bp-editor > .bp-acciones:has(#bp-cancelar[hidden]) { display:none; }
+@media (max-width:1099px) {
+  #bp-revision { scroll-margin-block:70px 108px; }
+}
+
 /* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
 :root { --fin-estilos: 1; }

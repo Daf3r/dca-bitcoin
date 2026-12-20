@@ -12,6 +12,7 @@ const editor=$('bp-editor'),boton=$('bp-abrir'),pausa=$('bp-pausar');
 const semanal=$('bp-semanal'),extras=$('bp-extras'),dia=$('bp-dia');
 const desde=$('bp-desde'),hasta=$('bp-hasta'),prevision=$('bp-prevision');
 const moneda=n=>usd(n/100);
+const nombreDia = n => [...dia.options].find(op => Number(op.value) === n).textContent;
 let revision='',mes='',ocupado=false;
 const actual=()=>hoyISO().slice(0,7);
 const editable=()=>esAdmin()&&document.body.dataset.mant!=='1';
@@ -72,7 +73,7 @@ function dibujarAgenda(datos) {
   agenda.dataset.serie = clave;
   const n = datos.omitidas.length;
   const diaPlan = new Date(fechas[0]).getUTCDay();
-  const semana = [...dia.options].find(op => Number(op.value) === diaPlan).textContent;
+  const semana = nombreDia(diaPlan);
   $('bp-cuando').textContent = 'Plan · ' + semana + (n ? ' · ' + n + ' en pausa' : '');
   $('bp-pueblo').innerHTML = sierra + '<ol role="list" aria-labelledby="bp-cuando">' +
     fechas.map((f,i) => casaDelDia(f,datos.omitidas.includes(f),i)).join('') + '</ol>';
@@ -154,6 +155,10 @@ function leer(){
 function prever(){
   mostrarPausa();
   const p=leer();
+  if (!comparacion.hidden) {
+    if (p) resumenPlan($('bp-borrador'), p);
+    else $('bp-borrador').textContent = 'Revisa los campos';
+  }
   if(!p){prevision.textContent='';agenda.hidden=true;return;}
   const mesVista=actual(),datos=presupuesto(p,R.items,mesVista);
   dibujarSello(enPausa(p,hoyISO()));
@@ -161,15 +166,56 @@ function prever(){
   prevision.textContent=tituloMes(mesVista)+' · '+semana(p,datos)+' = '+moneda(datos.mes);
 }
 
+const comparacion = $('bp-revision'), reintentar = $('bp-reintentar'), pregunta = $('bp-pregunta');
+let vista = '';
+
+function enfocar(control, centro = false) {
+  // Una respuesta puede llegar con el mes plegado o en otra pestaña del libro.
+  if (!control.getClientRects().length || (document.activeElement !== document.body &&
+      !editor.contains(document.activeElement) && document.activeElement !== boton)) return;
+  control.focus({preventScroll:true});
+  const alto = control.getBoundingClientRect().height;
+  control.scrollIntoView({block:centro ? alto > innerHeight - 230 ? 'start' : 'center' : 'nearest'});
+}
+
+function resumenPlan(celda, plan) {
+  if (!plan) {
+    celda.textContent = 'Sin presupuesto';
+    return;
+  }
+  const cifra = document.createElement('b');
+  cifra.textContent = moneda(plan.semanal) + ' · ' + nombreDia(plan.dia);
+  const extra = plan.extras ? moneda(plan.extras) + ' en extras' : 'Sin extras';
+  const fechas = plan.pausa ?
+    'Pausa del ' + fechaLarga(plan.pausa.desde) + ' al ' + fechaLarga(plan.pausa.hasta) : 'Sin pausa';
+  celda.replaceChildren(cifra, extra, document.createElement('br'), fechas);
+}
+
+function acciones() {
+  const confirmar = !pregunta.hidden;
+  const revisar = !comparacion.hidden || !reintentar.hidden;
+  $('bp-cancelar').hidden = confirmar;
+  $('bp-cancelar').textContent = revisar ? 'Salir sin guardar' : 'Cancelar';
+  $('bp-guardar').hidden = confirmar || revisar;
+  $('bp-borrar').hidden = confirmar || revisar || !S.plan?.plan;
+}
+
+function limpiarRevision() {
+  pregunta.hidden = comparacion.hidden = reintentar.hidden = $('bp-error').hidden = true;
+  $('bp-guardado').textContent = $('bp-borrador').textContent = '';
+  vista = '';
+  acciones();
+}
+
 function cerrar(aviso=''){
+  limpiarRevision();
   editor.hidden=true;
   editor.reset();
   boton.setAttribute('aria-expanded','false');
   $('bp-dias').after(agenda);
   prevision.textContent='';
   pintarPlan(mes);
-  boton.focus({preventScroll:true});
-  boton.scrollIntoView({block:'nearest'});
+  enfocar(boton);
   $('bp-aviso').textContent=aviso;
 }
 
@@ -183,8 +229,7 @@ function abrir(){
   pausa.checked=!!p.pausa;
   desde.value=p.pausa?.desde??hoyISO();
   hasta.value=p.pausa?.hasta??sumarDias(hoyISO(),6);
-  $('bp-pregunta').hidden=$('bp-cargar').hidden=$('bp-error').hidden=true;
-  $('bp-borrar').hidden=!S.plan?.plan;
+  limpiarRevision();
   $('bp-aviso').textContent='';
   prevision.before(agenda);
   $('bp-avance').hidden=true;
@@ -203,56 +248,108 @@ function bloquear(si){
   boton.disabled=si;
   if(!si)mostrarPausa();
 }
-async function guardar(borrar){
-  if(!editable()||ocupado)return;
-  const plan=borrar?null:leer();
-  if(!borrar&&!plan){editor.reportValidity();return;}
-  $('bp-error').hidden=true;
+function mostrarRevision() {
+  vista = S.plan?.revision ?? '';
+  pregunta.hidden = reintentar.hidden = $('bp-error').hidden = true;
+  comparacion.hidden = false;
+  $('bp-cargar').textContent = S.plan?.plan ? 'Usar el guardado' : 'Dejarlo sin plan';
+  resumenPlan($('bp-guardado'), S.plan?.plan);
+  acciones();
+  prever();
+  enfocar(comparacion, true);
+}
+
+function fallo(mensaje) {
+  $('bp-error').textContent = mensaje;
+  $('bp-error').hidden = false;
+}
+
+// El GET confirma la cuenta y recupera también el número de revisión de un
+// plan eliminado. Ninguna lectura repite la escritura ni reemplaza el borrador.
+async function contrastar() {
+  const anterior = S.plan?.revision;
   bloquear(true);
-  try{
-    const resultado=await api('/api/plan',{metodo:'PUT',cuerpo:{revision,plan}});
-    actualizarPlan(resultado);
+  try {
+    const yo = await api('/api/yo');
+    if (yo.usuario !== S.usuario || yo.rol !== S.rol || yo.mantenimiento) {
+      location.reload();
+      return;
+    }
+    if (S.plan?.revision === anterior) actualizarPlan(yo.plan ?? null);
     bloquear(false);
-    cerrar(borrar?'Presupuesto eliminado.':'Presupuesto guardado.');
-  }catch(err){
+    mostrarRevision();
+  } catch (err) {
     bloquear(false);
-    $('bp-error').textContent=err.message;
-    $('bp-error').hidden=false;
-    $('bp-cargar').hidden=err.status!==409;
-    $('bp-error').scrollIntoView({block:'center'});
-    if(err.status===409)$('bp-cargar').focus();
+    comparacion.hidden = pregunta.hidden = true;
+    reintentar.hidden = false;
+    acciones();
+    fallo('El plan cambió. ' + err.message);
+    enfocar(reintentar, true);
   }
 }
-$('bp-cargar').addEventListener('click',async()=>{
-  if(ocupado)return;
-  bloquear(true);
-  try{
-    const yo=await api('/api/yo');
-    if(yo.usuario!==S.usuario||yo.rol!==S.rol||yo.mantenimiento){location.reload();return;}
-    actualizarPlan(yo.plan??null);
-    bloquear(false);
-    abrir();
-  }catch(err){
-    bloquear(false);
-    $('bp-error').textContent=err.message;
-    $('bp-cargar').focus();
+
+async function guardar(borrar, base = revision) {
+  if (!editable() || ocupado || editor.hidden) return;
+  const plan = borrar ? null : leer();
+  if (!borrar && !plan) {
+    editor.reportValidity();
+    return;
   }
+  $('bp-error').hidden = true;
+  bloquear(true);
+  try {
+    const resultado = await api('/api/plan',{metodo:'PUT',cuerpo:{revision:base, plan}});
+    actualizarPlan(resultado);
+    bloquear(false);
+    cerrar(borrar ? 'Presupuesto eliminado.' : 'Presupuesto guardado.');
+  } catch (err) {
+    if (err.status === 409) return contrastar();
+    bloquear(false);
+    fallo(err.message);
+    enfocar(borrar ? $('bp-conservar') : comparacion.hidden ? $('bp-guardar') : $('bp-sustituir'), true);
+  }
+}
+
+reintentar.addEventListener('click', () => {
+  if (!ocupado && !reintentar.hidden) contrastar();
+});
+$('bp-cargar').addEventListener('click', () => {
+  if (ocupado || comparacion.hidden) return;
+  if (vista !== (S.plan?.revision ?? '')) return mostrarRevision();
+  if (S.plan?.plan) abrir();
+  else cerrar('Continúas sin presupuesto.');
+});
+$('bp-sustituir').addEventListener('click', () => {
+  if (ocupado || comparacion.hidden) return;
+  if (vista !== (S.plan?.revision ?? '')) return mostrarRevision();
+  guardar(false, vista);
 });
 boton.addEventListener('click',()=>{if(editor.hidden)abrir();else cerrar();});
 editor.addEventListener('input',prever);
-editor.addEventListener('submit',e=>{e.preventDefault();guardar(false);});
+editor.addEventListener('submit', e => {
+  e.preventDefault();
+  if (ocupado) return;
+  // Intro en un campo nunca acepta una sustitución ni confirma un borrado.
+  if (!pregunta.hidden) return enfocar($('bp-conservar'));
+  if (!reintentar.hidden) return enfocar(reintentar);
+  if (!comparacion.hidden) return enfocar(comparacion, true);
+  guardar(false);
+});
 editor.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!ocupado){e.stopPropagation();cerrar();}
 });
 $('bp-cancelar').addEventListener('click',()=>cerrar());
-$('bp-borrar').addEventListener('click',()=>{
-  $('bp-borrar').hidden=true;
-  $('bp-pregunta').hidden=false;
-  $('bp-conservar').focus();
+$('bp-borrar').addEventListener('click', () => {
+  pregunta.hidden = false;
+  $('bp-error').hidden = true;
+  acciones();
+  enfocar($('bp-conservar'));
 });
-$('bp-conservar').addEventListener('click',()=>{
-  $('bp-borrar').hidden=false;
-  $('bp-pregunta').hidden=true;
-  $('bp-borrar').focus();
+$('bp-conservar').addEventListener('click', () => {
+  pregunta.hidden = $('bp-error').hidden = true;
+  acciones();
+  enfocar($('bp-borrar'));
 });
-$('bp-confirmar').addEventListener('click',()=>guardar(true));
+$('bp-confirmar').addEventListener('click', () => {
+  if (!pregunta.hidden) guardar(true);
+});

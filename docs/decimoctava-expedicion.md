@@ -164,6 +164,21 @@ el tachado sin depender de los colores del paisaje.
 lunes, la recarga y el cambio de mes. `node tests/catorce_plan.mjs` contrasta el
 cálculo con cuatro y cinco semanas, un año bisiesto, extras y una pausa entre años.
 
+## 423 · El plan de dos equipos
+
+Si otra sesión guarda mientras editas, el presupuesto conserva lo escrito y
+compara cantidad semanal, día, extras y pausa. Puedes usar la versión guardada,
+seguir ajustando tu borrador o salir. Una eliminación remota aparece como
+«Sin presupuesto». Guardar tu versión exige pulsar su botón y envía la revisión
+que acabas de leer. Si la otra sesión vuelve a cambiarla, se compara de nuevo.
+
+El 409 abre una lectura de la cuenta. Si falla, reintentar solo consulta.
+Intro en un campo no sustituye ni elimina el plan. Si la escritura que encontró
+el conflicto era un borrado, la confirmación caduca. Para eliminar la versión
+nueva hay que abrirla y confirmar otra vez. Se respeta el foco si ya saliste
+del balance. La prueba `tests/catorce_pausa.mjs` incluye los dos conflictos,
+la eliminación remota y la recuperación de un fallo de lectura.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.

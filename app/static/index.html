@@ -691,17 +691,28 @@
           <p id="bp-prevision" class="bp-ancho"></p>
           <p class="bp-ancho" id="bp-ayuda">Plan privado y mensual. No mueve dinero ni modifica la racha.</p>
           <p class="bp-ancho" id="bp-error" role="alert" hidden></p>
-          <button class="secundario bp-ancho" id="bp-cargar" type="button" hidden>Revisar el plan actual</button>
+          <section class="bp-ancho" id="bp-revision" aria-labelledby="bp-cambio" tabindex="-1" hidden>
+            <h4 id="bp-cambio">El plan cambió en otra sesión</h4>
+            <dl id="bp-par">
+              <div><dt>Guardado</dt><dd id="bp-guardado"></dd></div>
+              <div><dt>Tu borrador</dt><dd id="bp-borrador"></dd></div>
+            </dl>
+            <div class="bp-acciones">
+              <button class="secundario" id="bp-cargar" type="button">Usar el guardado</button>
+              <button class="primario" id="bp-sustituir" type="button">Guardar mi versión</button>
+            </div>
+          </section>
+          <button type="button" class="secundario bp-ancho" id="bp-reintentar" hidden>Reintentar comparación</button>
           <div class="bp-acciones bp-ancho">
             <button class="secundario" type="button" id="bp-cancelar">Cancelar</button>
             <button class="primario" id="bp-guardar" type="submit">Guardar</button>
           </div>
           <button type="button" class="bp-borrar bp-ancho" id="bp-borrar" hidden>Eliminar presupuesto</button>
           <div id="bp-pregunta" class="bp-ancho" hidden>
-            <p>¿Eliminar el presupuesto y su pausa?</p>
+            <p id="bp-eliminar">¿Eliminar el presupuesto y su pausa?</p>
             <div class="bp-acciones">
-              <button type="button" id="bp-conservar" class="secundario">Conservar</button>
-              <button type="button" id="bp-confirmar" class="secundario">Eliminar</button>
+              <button type="button" id="bp-conservar" aria-describedby="bp-eliminar" class="secundario">Conservar</button>
+              <button type="button" id="bp-confirmar" aria-describedby="bp-eliminar" class="secundario">Eliminar</button>
             </div>
           </div>
         </form>
