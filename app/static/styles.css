@@ -15439,5 +15439,93 @@ html[data-contraste=alto] .pag-login .login-caja input:not([type=checkbox]) { bo
   #hoja :is(.h-tipo [aria-pressed=true],.h-ficha[aria-checked=true]) { outline:2px solid Highlight; outline-offset:-4px; }
 }
 
+/* 401 · Una casa junto al lago. El título queda fijo al recorrer los
+   ajustes. El nombre se compone en HTML, fuera del paisaje. */
+#d-cuenta {
+  background:url("relieve.svg") center top / 500px 325px repeat,
+    radial-gradient(ellipse 124% 380px at 0 2%,color-mix(in srgb,var(--agua) 13%,transparent),transparent),
+    var(--fondo);
+}
+#d-cuenta .dc-cab {
+  background:url("relieve.svg") center top / 500px 325px repeat,linear-gradient(110deg,var(--s1),var(--fondo));
+  box-shadow:0 1px 0 var(--vidrio-bajo),0 6px 8px -7px #01162180;
+}
+#d-cuenta .dc-cab h2 {
+  font-weight:650; letter-spacing:-.025em; line-height:1.13; text-wrap:balance;
+}
+#dc-quien {
+  --cielo-perfil:#175866; padding-block:28px 9px; padding-right:46%;
+  background: url("cordal.svg") 50% -13px / 106% 91% no-repeat,
+    radial-gradient(ellipse 48% 94% at 61% 39%,#ffcf73,#b07c67 32%,transparent 83%),
+    linear-gradient(165deg,#082637 20%,var(--cielo-perfil) 72%,#458b84 73%);
+  box-shadow:0 0 0 1px var(--vidrio-medio),0 3px 8px -5px #011a25;
+}
+#dc-quien .dc-risco {
+  width:100%; height:100%; max-height:135px; max-width:none; right:0; z-index:-2;
+}
+#dc-quien::after { content:none; }
+#dc-quien > span:not(.avatar) { position:relative; z-index:auto; text-shadow:0 1px 4px #022537; }
+/* El resguardo crece con el nombre. El paisaje libre a la derecha deja
+   espacio para la pata que saluda, también con letra grande. */
+#dc-quien > span:not(.avatar)::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  inset:-14px -15px -50px -135px; border-radius:0 32px 0 0;
+  background:linear-gradient(114deg,#062d39,#0b4249f5 72%,#0c383de6);
+  box-shadow:0 -1px 0 #8de4db91,4px 0 12px -4px #0922328a;
+}
+#dc-quien .avatar { z-index:0; box-shadow:0 0 0 2px #093b45,0 0 0 4px #ffdb72,0 4px 9px 0 #061f2f99; }
+#dc-quien small { display:block; width:auto; color:#e7ffee; }
+#dc-favoritos button, #dc-opciones button:not([aria-pressed=true]), #dc-editar {
+  background:var(--esmalte); border-color:var(--vidrio-medio); box-shadow:inset 0 1px 0 var(--vidrio-alto),0 3px 7px -5px #021b26;
+}
+#dc-favoritos button:first-child, #dc-fijar {
+  background:linear-gradient(153deg,#227868,#124d4c); color:#fff8df;
+}
+html:not([data-tema=claro]) #dc-favoritos button:first-child, html:not([data-tema=claro]) #dc-fijar {
+  background:linear-gradient(156deg,#d0ffe5,#91e4c3 63%,#72c7b2); color:#082d30;
+}
+#dc-editar { background-color:var(--s1); box-shadow:var(--realce); padding-inline:10px; }
+#dc-opciones button[aria-pressed=true] { background:var(--papel); border-color:var(--tinta-oro); }
+#dc-menu .dc-lista .dc-grupo {
+  color:var(--txt2); display:flex; align-items:center; gap:10px; text-wrap:balance;
+}
+#dc-menu .dc-lista .dc-grupo::after {
+  content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--tinta-oro),var(--vidrio-medio));
+}
+#dc-menu .dc-lista .dc-sec:not(.dc-sec-salir)>button, #dc-menu .dc-mas > summary {
+  background:linear-gradient(101deg,color-mix(in srgb,var(--agua) 9%,transparent),transparent 59%),var(--s1);
+  box-shadow:inset 1px 0 0 var(--vidrio-medio),inset -1px 0 0 var(--vidrio-medio),inset 0 -1px 0 var(--vidrio-bajo);
+}
+#dc-menu .dc-lista .dc-sec:not(.dc-sec-salir)>button:is([data-borde=pri],[data-borde=solo]) {
+  background:var(--esmalte); box-shadow:var(--canto-fino);
+}
+#dc-menu .dc-lista .dc-sec button .dc-trazo, #dc-menu #dc-avisos-btn .ico { color:var(--tinta-oro); }
+#dc-menu .dc-lista .dc-v { color:var(--txt2); }
+#dc-menu #dc-sec-salir .dc-salir { color:var(--txt); box-shadow:inset 0 0 0 1.5px var(--vidrio-medio); }
+#dc-menu .dc-lista .dc-sec .dc-mas-lista button { background:var(--papel); }
+@media (max-width:365px) {
+  #dc-quien { padding-right:42%; }
+  #dc-quien > span:not(.avatar)::before { right:-10px; border-top-right-radius:21px; }
+  #dc-quien .dc-risco { width:83%; }
+}
+@media (hover:hover) {
+  #dc-menu :is(.dc-lista .dc-sec,#dc-favoritos,#dc-opciones,.dc-acc-cab) button:not(:disabled):hover,
+  #dc-menu .dc-lista .dc-sec button:hover, #dc-menu .dc-lista .dc-mas > summary:hover {
+    box-shadow:inset 0 0 0 2px var(--arista);
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-ligero],[data-discreto],[data-oculta],[data-reposo]) {
+    & #d-cuenta[open] #dc-quien[data-visible] .dc-estela { animation:dc-reflejo 3.6s ease-in-out alternate infinite; }
+    & #d-cuenta[open] #dc-quien[data-visible] .dc-humo { animation:mes-chimenea 4.2s ease-in-out infinite; }
+  }
+}
+@keyframes dc-reflejo { to { opacity:.62; transform:translateX(4px); } }
+@media (forced-colors:active) {
+  #dc-quien > span:not(.avatar)::before, #dc-quien .dc-risco { display:none; }
+  #dc-quien > span:not(.avatar) { text-shadow:none; }
+  #dc-menu :is(button,summary) { border:1px solid ButtonText; }
+}
+
 /* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
 :root { --fin-estilos: 1; }
