@@ -43,6 +43,10 @@ Tras publicar la decimoquinta expedición se comunicaron 227 fps en PC y 60 fps 
 
 En la [decimosexta expedición](decimosexta-expedicion.md) conviene distinguir cuándo aparece la cifra, cuándo llega el escalador y cuándo se ve la plaza. Anotar «Archivos» y el tiempo hasta el saldo del informe sin cifras. Al deslizar hasta Constancia, comprobar que se ven las huellas, que la primera y la última semana responden y que el contenido de debajo mantiene su sitio al regresar. En TV, comprobar que al girar se conserva una sola vía y que el tren no cruza las banderas del año.
 
+### Decimoséptima expedición
+
+El [procedimiento de prueba y limpieza](decimoseptima-expedicion.md) usa un libro temporal. En el teléfono, pegar una cantidad con signo, cerrar la hoja y volver a abrirla. El texto y su aviso deben conservarse. Descartar ese borrador y comprobar que los de otras fichas siguen disponibles.
+
 ## 145 · Ahorro de batería y continuidad
 
 1. Usar el mismo móvil, libro de muestra, brillo, motor y efectos. Registrar por separado la app instalada y la pestaña. En el entorno de prueba elegir las fechas y horas de [las tres escenas](quinta-expedicion.md#animaciones-del-valle). Mantener la misma escena en cada par.

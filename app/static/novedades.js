@@ -1,4 +1,4 @@
-import { avanceEnTexto, btc, entero, fechaCorta, novedades, pct, usd, usdSigno } from './lib.js';
+import { avanceEnTexto, btc, entero, fechaCorta, novedades, pct, usdMovimiento, usd, usdSigno } from './lib.js';
 import { ofrecerAvisos } from './cuenta.js';
 import { revisarVisita } from './visita-local.js';
 import { enTV } from './tv.js';
@@ -26,7 +26,7 @@ export function pintarNovedades() {
   lista.textContent = '';
   for (const c of n.nuevos) {
     const li = document.createElement('li');
-    li.textContent = `${fechaCorta(c.fecha)} · ${c.tipo === 'venta' ? '−' : '+'}${entero(c.sats)} sats (${usd(c.monto)})${c.nota ? ` · ${c.nota}` : ''}${c.tipo === 'venta' ? ' · venta' : ''}`;
+    li.textContent = `${fechaCorta(c.fecha)} · ${c.tipo === 'venta' ? '−' : '+'}${entero(c.sats)} sats (${usdMovimiento(c.monto)})${c.nota ? ` · ${c.nota}` : ''}${c.tipo === 'venta' ? ' · venta' : ''}`;
     lista.append(li);
   }
   if (n.masNuevos) { const li = document.createElement('li'); li.textContent = `y ${n.masNuevos} más`; lista.append(li); }

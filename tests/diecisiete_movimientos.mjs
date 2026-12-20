@@ -1,0 +1,206 @@
+// 373 · Importes tal y como se escriben, saldo por origen y borrador por operación.
+// Base efímera. Incluso los casos de alta, edición y anulación usan datos inventados.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { pagina, servidor } from './segunda_base.mjs';
+
+const srv = await servidor('vacio'), b = await chromium.launch();
+try {
+  const {p, abrir, cerrar, foto} = await pagina(b,srv.url,{width:390,height:820,efectos:'ninguno'});
+  p.setDefaultTimeout(15000);
+  await p.goto(srv.url+'/healthz');
+  async function api(ruta, data, method=data?'POST':'GET') {
+    return p.evaluate(async ({ruta,data,method})=>{
+      const r=await fetch('/api/'+ruta,{method,body:JSON.stringify(data),headers:{'Content-Type':'application/json','X-Libro':'1'}});
+      return {status:r.status,body:await r.json()};
+    },{ruta,data,method});
+  }
+  const fecha='2026-10-02', base={fecha,sats:50000,monto:25};
+  const {body:wallet} = await api('wallets',{nombre:'Huerto'});
+  assert.equal((await api('compras',base)).status,201);
+  const origen={destino:'billetera',wallet_id:wallet.id};
+  const {body:deposito}=await api('compras',{...base,...origen,sats:7500,monto:3.75});
+  assert.ok(deposito.id);
+  const previas=await api('compras');
+  await abrir();
+  const escritos=[];
+  p.on('request',r=>{if (r.method()!=='GET' && /\/api\/(compras|traslados)/.test(r.url())) escritos.push(r.method());});
+  const guardar=p.locator('#guardar');
+  const bloqueado=async(campo,patron)=>{
+    assert.ok(await guardar.isDisabled(),campo+' debe impedir guardar');
+    assert.equal(await p.getAttribute(campo,'aria-invalid'),'true',campo);
+    const ids=(await p.getAttribute(campo,'aria-describedby')).split(' ');
+    const avisos=await p.evaluate(ids=>ids.map(id=>document.getElementById(id)).filter(e=>e?.getClientRects().length).map(e=>e.innerText).join(' '),ids);
+    assert.match(avisos,patron);
+  };
+  const cerrarHoja=async()=>{
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('#hoja',{state:'hidden'});
+  };
+  const ficha=tipo=>p.click('#h-tipo [data-tipo="'+tipo+'"]');
+  await p.click('#anotar');
+  const entero=/entero positivo/i;
+  for (const v of ['-1','1.5','1,5','0','1e3','12 34','1,23,456','١','10000000000000']) {
+    await p.fill('#h-sats',v);
+    assert.equal(await p.inputValue('#h-sats'),v);
+    await bloqueado('#h-sats',entero);
+  }
+  await p.fill('#h-sats','');
+  await p.locator('#h-sats').pressSequentially('1234567');
+  assert.equal(await p.inputValue('#h-sats'),'1,234,567');
+  await p.keyboard.press('Backspace');
+  assert.equal(await p.inputValue('#h-sats'),'123,456');
+  // Pegado real sobre una cifra con separadores ya puestos por la hoja.
+  await p.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:srv.url});
+  async function pegar(campo,v) {
+    await p.evaluate(t=>navigator.clipboard.writeText(t),v);
+    await p.click(campo);
+    await p.locator(campo).selectText();
+    await p.keyboard.press('Control+v');
+    assert.equal(await p.inputValue(campo),v,campo+' al pegar');
+  }
+  await pegar('#h-sats','1.5');
+  await bloqueado('#h-sats',entero);
+  await p.fill('#h-sats','1');
+  assert.match(await p.innerText('#h-recibo'),/\$0\.00\d*[1-9]/);
+  assert.ok(await guardar.isEnabled());
+  await p.fill('#h-sats','12,345');
+  await p.locator('#h-usd').pressSequentially('-12.50');
+  assert.equal(await p.inputValue('#h-usd'),'-12.50');
+  await bloqueado('#h-usd',/positivo|mayor que cero/);
+  await pegar('#h-usd','−10,50');
+  await bloqueado('#h-usd',/positivo|mayor que cero/);
+  await p.fill('#h-usd','5,25');
+  assert.ok(await guardar.isEnabled());
+  await p.click('#h-dia-otro');
+  const manana=await p.$eval('#h-fecha',e=>new Date(Date.parse(e.max)+86400000).toISOString().slice(0,10));
+  await p.fill('#h-fecha',manana);
+  await bloqueado('#h-fecha',/hoy o anterior/);
+  await p.fill('#h-fecha','2009-01-02');
+  await bloqueado('#h-fecha',/2009/);
+  await p.fill('#h-fecha',fecha);
+  assert.ok(await guardar.isEnabled());
+  await p.locator('#h-avanzado').evaluate(d=>d.open=true);
+  await pegar('#h-precio','-50,000');
+  await bloqueado('#h-precio',/precio/i);
+  await p.fill('#h-precio','50,000');
+  await pegar('#h-usd','-12.50');
+  await bloqueado('#h-usd',/positivo|mayor que cero/);
+  await p.fill('#h-usd','6');
+  const tx='AcB2'.repeat(16);
+  for(const t of ['xyz','f'.repeat(65),'g'+tx.slice(1),tx.slice(1)]) {
+    await p.fill('#h-txid',t);
+    await bloqueado('#h-txid',/64.*hexadecimales/);
+  }
+  await p.fill('#h-txid','https://mempool.space/tx/'+tx+'?view=1');
+  assert.ok(await guardar.isEnabled());
+  await p.keyboard.press('Tab');
+  assert.equal(await p.inputValue('#h-txid'),tx.toLowerCase());
+  await p.fill('#h-sats','-123');
+  await cerrarHoja();
+  await p.click('#anotar');
+  assert.match(await p.innerText('#h-recuperado'),/compra.*sats.*USD.*TXID/is);
+  assert.doesNotMatch(await p.innerText('#h-recuperado'),/123|acb2/i);
+  assert.match(await p.innerText('#h-borrador-no'),/Descartar/);
+  assert.equal(await p.inputValue('#h-sats'),'-123');
+  await bloqueado('#h-sats',entero);
+  await foto('373-borrador');
+  await ficha('venta');
+  await p.click('#h-destino [data-v="'+wallet.id+'"]');
+  await p.fill('#h-sats','8200');
+  assert.match(await p.innerText('#hc-revision'),/Huerto.*700/);
+  assert.ok(await guardar.isDisabled());
+  await foto('373-origen');
+  await p.fill('#h-sats','7500');
+  assert.ok(await guardar.isEnabled());
+  await p.click('#h-dia-otro');
+  await p.fill('#h-fecha','2026-10-01');
+  assert.ok(await guardar.isDisabled(),'la fecha de la venta precede al ingreso');
+  await p.fill('#h-fecha',fecha);
+  assert.ok(await guardar.isEnabled());
+  await p.click('#h-destino [data-v="q"]');
+  await p.fill('#h-fecha','2026-09-28');
+  assert.ok(await guardar.isDisabled(),'saldo total negativo el día de la venta');
+  await p.fill('#h-fecha',fecha);
+  await p.fill('#h-sats','51000');
+  await guardar.click();
+  assert.match(await p.innerText('#hoja-error'),/supera lo disponible en el exchange/);
+  await p.fill('#h-sats','7500');
+  await ficha('traslado');
+  await p.fill('#h-sats','400');
+  await p.locator('#h-avanzado').evaluate(d=>d.open=true);
+  await p.fill('#h-comision','1.2');
+  await bloqueado('#h-comision',/entero/);
+  await p.fill('#h-comision','0');
+  assert.ok(await guardar.isEnabled());
+  await ficha('compra');
+  await p.click('#h-borrador-no');
+  assert.equal(await p.inputValue('#h-sats'),'');
+  assert.equal(await p.inputValue('#h-txid'),'');
+  await ficha('venta');
+  assert.equal(await p.inputValue('#h-sats'),'7,500');
+  assert.deepEqual(escritos,[]);
+  assert.deepEqual(await api('compras'),previas);
+  await cerrarHoja();
+  // Un cliente que omite el formulario tampoco puede registrar estos casos.
+  for(const cambio of [{sats:-1},{sats:1.5},{monto:-1.5},{txid:'xyz'},{txid:'x'.repeat(64)},{fecha:manana},
+    {tipo:'venta',...origen,sats:7501},{tipo:'venta',...origen,sats:100,monto:1,fecha:'2026-10-01'}]) {
+    assert.equal((await api('compras',{...base,...cambio})).status,400,JSON.stringify(cambio));
+  }
+  assert.equal((await api('traslados',{fecha:manana,sats:1,sentido:'a_wallet'})).status,400);
+  assert.equal((await api('compras/'+deposito.id,{...base,fecha:manana},'PUT')).status,400);
+  assert.deepEqual(await api('compras'),previas);
+  await cerrar();
+  // Desde un perfil limpio, usar los controles reales y volver a abrir el libro.
+  const pc = await pagina(b,srv.url,{width:1366,height:850,tema:'oscuro',efectos:'ninguno'});
+  const q=pc.p;
+  q.setDefaultTimeout(30000);
+  const saldo=()=>q.evaluate(async()=>{
+    const {R}=await import(document.querySelector('link[href*="/estado.js"]').href);
+    return [R.sats,R.nCompras];
+  });
+  await pc.abrir();
+  const [inicio,conteo]=await saldo();
+  assert.deepEqual([inicio,conteo],[57500,2]);
+  await q.click('#anotar');
+  await q.fill('#h-sats','1');
+  const valor=Number((await q.innerText('#h-recibo')).match(/\$(0\.00\d+)/)[1]);
+  const enviar = async(metodo,boton,status)=>{
+    const respuesta=q.waitForResponse(r=>r.request().method()===metodo && r.url().includes('/api/compras'));
+    await q.click(boton);
+    if(await q.isVisible('#hoja-error.hoja-aviso')) await q.click('#guardar');
+    const r=await respuesta;
+    assert.equal(r.status(),status);
+    await q.waitForSelector('#hoja',{state:'hidden'});
+    return status===204?null:r.json();
+  };
+  const alta=await enviar('POST','#guardar',201);
+  assert.equal(alta.monto,valor);
+  assert.deepEqual(await saldo(),[inicio+1,conteo+1]);
+  await pc.abrir();
+  await q.click('[data-pestana="movimientos"]');
+  const fila=q.locator('#lista .fila[data-id="'+alta.id+'"]');
+  assert.ok((await fila.innerText()).includes('$'+valor));
+  await fila.click();
+  assert.ok((await q.innerText('#d-comp')).includes('$'+valor));
+  await q.click('#cp-editar');
+  assert.equal(Number(await q.inputValue('#h-usd')),valor);
+  await q.fill('#h-sats','1500');
+  await q.fill('#h-usd','0.93');
+  const edicion=await enviar('PUT','#guardar',200);
+  assert.deepEqual([edicion.id,edicion.monto,edicion.sats],[alta.id,0.93,1500]);
+  assert.deepEqual(await saldo(),[inicio+1500,conteo+1]);
+  await fila.click();
+  await q.click('#cp-editar');
+  await q.click('#h-borrar');
+  assert.match(await q.innerText('#d-conserva'),/saldo.*historial/s);
+  await enviar('DELETE','#d-borrar [value=si]',204);
+  await pc.abrir();
+  assert.deepEqual(await saldo(),[inicio,conteo]);
+  const acciones=await q.evaluate(async id=>(await (await fetch('/api/auditoria')).json())
+    .filter(r=>r.entidad==='compra' && r.entidad_id===id).map(r=>r.accion),alta.id);
+  assert.deepEqual(acciones,['anulacion','edicion','alta']);
+  await pc.cerrar();
+  console.log('373 · Un sat, comprobante, edición, anulación, recarga y rastro de las tres acciones.');
+  console.log('373 · Signos, pegado, comisión, fecha, TXID, borradores y origen de la venta en navegador y API.');
+} finally { srv.parar(); await b.close(); }

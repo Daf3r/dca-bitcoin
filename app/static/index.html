@@ -1509,7 +1509,10 @@
       <button type="button" class="cerrar cierre-libro" data-cerrar id="hoja-cerrar"><span class="sr">Cerrar</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button>
     </div>
     <div class="h-borrador" id="h-borrador" hidden>
-      <span id="h-recuperado">Borrador recuperado.</span>
+      <div id="h-recuperado" role="status">
+        <strong id="h-borrador-tipo"></strong>
+        <span id="h-borrador-campos"></span>
+      </div>
       <div id="h-incierto" hidden>
         <div class="h-correo">
           <template id="h-correo-arte"><svg viewBox="0 0 88 76" aria-hidden="true" focusable="false">
@@ -1552,7 +1555,7 @@
         </div>
         <label class="h-extra"><input type="checkbox" id="h-revisado" aria-describedby="h-alerta-envio"><span id="h-revisado-t"></span></label>
       </div>
-      <button type="button" class="enlace" id="h-borrador-no">Empezar de cero</button>
+      <button type="button" class="enlace" id="h-borrador-no">Descartar borrador</button>
     </div>
     <div class="h-tipo" id="h-tipo" role="group" aria-label="Tipo de movimiento">
       <button type="button" data-tipo="compra" aria-pressed="true">Compra</button>
@@ -1560,11 +1563,13 @@
       <button type="button" data-tipo="traslado" aria-pressed="false">Traslado</button>
     </div>
     <label class="h-sats"><span id="h-sats-l">Sats que recibiste</span>
-      <input id="h-sats" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="hc-uno hc-pie">
+      <input id="h-sats" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="h-sats-error hc-uno hc-pie">
     </label>
+      <p class="h-campo-error" id="h-sats-error" role="status" hidden></p>
     <label class="h-usd" id="h-pago" data-no-traslado><span><span id="h-usd-t">Pagaste (USD)</span><span class="h-calc" id="h-usd-c" hidden> · calculado</span></span>
-      <input id="h-usd" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="Opcional" aria-describedby="h-dinero-ay">
+      <input id="h-usd" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="Opcional" aria-describedby="h-usd-error h-dinero-ay">
     </label>
+      <p class="h-campo-error" id="h-usd-error" role="status" hidden></p>
     <div class="h-rapidas">
       <button type="button" class="enlace h-habitual" id="h-habitual" hidden></button>
       <button type="button" class="enlace h-habitual" id="h-repetir" hidden></button>
@@ -1598,8 +1603,9 @@
     <!-- (70) Entre wallets, la comisión de red va a la vista: sale de la wallet de origen y baja el saldo (el servidor la anota como gasto).
          Lo explica la ayuda de los sats (#hc-uno), sin un párrafo más: la página va justa de nodos (prueba de mil compras). -->
     <label class="h-usd h-com-e" id="h-com-e" hidden>Comisión de red pagada (sats)
-      <input id="h-com-e-in" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="hc-uno">
+      <input id="h-com-e-in" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="h-com-e-in-error hc-uno">
     </label>
+      <p class="h-campo-error" id="h-com-e-in-error" role="status" hidden></p>
     <!-- Una respuesta (campamento 18): los dólares y cómo queda el saldo, en un renglón. El resto (la regla de la etapa con el «Tú» fantasma,
          el costo promedio y el precio usado) va bajo «Qué cambia con esta compra»: cerrado en el teléfono, abierto en pantallas anchas, y se recuerda. -->
     <div class="hoja-calc" id="hoja-calc"><p class="hc-uno" id="hc-uno" aria-live="polite"></p><p class="hc-pie" id="hc-pie" hidden></p>
@@ -1633,7 +1639,8 @@
         <button type="button" data-dia="ayer" aria-pressed="false">Ayer</button>
         <button type="button" data-dia="otro" id="h-dia-otro" aria-pressed="false" aria-controls="h-fecha-otro">Otro día</button>
       </div>
-      <label class="h-fecha-otro" id="h-fecha-otro" hidden><span>Elige el día</span> <input type="date" id="h-fecha" aria-describedby="hoja-error" required></label>
+      <label class="h-fecha-otro" id="h-fecha-otro" hidden><span>Elige el día</span> <input type="date" min="2009-01-03" id="h-fecha" aria-describedby="h-fecha-error hoja-error" required></label>
+      <p class="h-campo-error" id="h-fecha-error" role="status" hidden></p>
     </div>
     <!-- La semana en una línea (campamento 18): en una compra, la nota es una pregunta opcional sobre la semana en casa; un año después el
          Diario la trae de vuelta. Es la nota de siempre (120 caracteres) y la ve toda la familia. En ventas y traslados sigue siendo «Nota». -->
@@ -1646,17 +1653,20 @@
       <!-- Los dólares y el precio de BTC van ligados: el que escribes manda y el otro se calcula («calculado»). Vacíos, se estiman con el
            precio de ese día, como siempre. Lo que se guarda son los sats y los dólares; el precio se deriva (ver hoja.js: datosHoja). -->
       <label class="h-usd" data-no-traslado><span><span id="h-precio-t">Precio de BTC al que compraste</span><span class="h-calc" id="h-precio-c" hidden> · calculado</span></span>
-        <input id="h-precio" type="text" inputmode="decimal" maxlength="16" autocomplete="off" enterkeyhint="done" placeholder="Por ejemplo: 62,500" aria-describedby="h-dinero-ay">
+        <input id="h-precio" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="Por ejemplo: 62,500" aria-describedby="h-precio-error h-dinero-ay">
       </label>
+        <p class="h-campo-error" id="h-precio-error" role="status" hidden></p>
       <p class="h-nota" id="h-dinero-ay" data-no-traslado>Escribe uno y el otro se calcula. Vacíos: el precio de ese día.</p>
       <label class="h-usd">TXID
-        <input id="h-txid" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="ID o enlace de la transacción" aria-describedby="h-txid-ay">
+        <input id="h-txid" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="ID o enlace de la transacción" aria-describedby="h-txid-error h-txid-ay">
       </label>
-      <p class="h-nota" id="h-txid-ay">Son 64 caracteres. Solo para movimientos en la cadena.</p>
+        <p class="h-campo-error" id="h-txid-error" role="status" hidden></p>
+      <p class="h-nota" id="h-txid-ay">Usa 64 caracteres hexadecimales o un enlace del explorador.</p>
       <!-- Solo en un traslado a tu wallet: la comisión de red, que se anota también como un gasto. -->
       <label class="h-usd" data-solo-traslado hidden>Comisión de red pagada (sats)
-        <input id="h-comision" aria-describedby="h-comision-ay hc-uno" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0">
+        <input id="h-comision" aria-describedby="h-comision-error h-comision-ay hc-uno" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0">
       </label>
+        <p class="h-campo-error" id="h-comision-error" role="status" hidden></p>
       <p class="h-nota" data-solo-traslado id="h-comision-ay" hidden>Se guarda como gasto y puedes corregirla por separado.</p>
       <!-- Solo para compras: la marca de extra (su nota es la de arriba, como en cualquier compra). -->
       <label class="h-extra" data-solo-compra><input type="checkbox" id="h-extra"> <span>Compra extra (por una caída)</span></label>
@@ -2380,7 +2390,7 @@
         <p class="cm-nota" id="cm-alcance"></p>
         <div class="cm-campos">
           <label>Nombre<input type="text" id="cm-nombre" autocomplete="off" placeholder="P. ej., Lago de Coatepeque" maxlength="32" required></label>
-          <label>Meta en sats<input type="text" id="cm-sats" inputmode="numeric" autocomplete="off" maxlength="21" required></label>
+          <label>Meta en sats<input type="text" id="cm-sats" aria-describedby="cm-cuenta" inputmode="numeric" autocomplete="off" maxlength="21" required></label>
         </div>
         <p class="cm-nota" id="cm-cuenta" aria-live="polite"></p>
         <fieldset id="cm-lugares"><legend>Lugar del valle</legend></fieldset>
@@ -2877,12 +2887,12 @@
   <form id="f-capsula" novalidate>
     <h2 id="cap-t">Escribir una carta para el futuro</h2>
     <label for="cap-texto">Tu carta</label>
-    <textarea id="cap-texto" rows="7" maxlength="1000" placeholder="Para quien la abra…" required></textarea>
+    <textarea id="cap-texto" aria-describedby="cap-error" rows="7" maxlength="1000" placeholder="Para quien la abra…" required></textarea>
     <p class="cap-cuenta" id="cap-cuenta" aria-live="polite">0 de 1,000</p>
     <fieldset class="cap-cuando">
       <legend>¿Cuándo se abre?</legend>
       <label class="cap-op"><input type="radio" name="cap-cuando" value="fecha" checked> En una fecha</label>
-      <input type="date" id="cap-fecha" aria-label="Fecha en que se abre">
+      <input type="date" id="cap-fecha" aria-describedby="cap-error" aria-label="Fecha en que se abre">
       <label class="cap-op"><input type="radio" name="cap-cuando" value="etapa"> Al llegar a una etapa</label>
       <select id="cap-etapa" aria-label="Etapa a la que se abre" disabled></select>
     </fieldset>
@@ -3042,10 +3052,11 @@
   <div class="dt-caja"><table class="dt" id="dt"></table></div>
 </dialog>
 
-<dialog id="d-borrar" aria-labelledby="d-titulo">
+<dialog id="d-borrar" aria-labelledby="d-titulo" aria-describedby="d-texto d-conserva">
   <form method="dialog">
     <h2 id="d-titulo">¿Anular esta compra?</h2>
     <p id="d-texto"></p>
+    <p id="d-conserva">Dejará de contar para el saldo. El registro y sus cambios se conservan en el historial.</p>
     <div class="d-bot">
       <button type="submit" value="no" autofocus>Cancelar</button>
       <button type="submit" value="si" class="peligro">Anular</button>

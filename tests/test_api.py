@@ -47,7 +47,7 @@ check(all(r_["sats"] for r_ in rows), "sats llenos")
 # init_db idempotente
 server.init_db(); check(len(cl.get("/api/compras").get_json()) == 2, "init idempotente")
 
-today = date.today().isoformat()
+today = server.ritmo.hoy_sv().isoformat()
 r = cl.post("/api/compras", json={"fecha": today, "monto": 50, "sats": 74627})
 check(r.status_code == 201, r.data); j = r.get_json()
 check(abs(j["precio"] - 50*1e8/74627) < 1e-6 and j["sats"] == 74627, "precio derivado")
@@ -61,6 +61,10 @@ bad = [
   ({"fecha": "2024-13-01", "monto": 1, "sats": 1}, "Fecha"),
   ({"fecha": "hoy", "monto": 1, "sats": 1}, "Fecha"),
   ({"fecha": (date.today()+timedelta(days=5)).isoformat(), "monto": 1, "sats": 1}, "futura"),
+  ({"fecha": (server.ritmo.hoy_sv()+timedelta(days=1)).isoformat(), "monto": 1, "sats": 1}, "futura"),
+  ({"fecha": today, "monto": 1e-12, "sats": 1}, "Monto"),
+  ({"fecha": today, "monto": 10**400, "sats": 1}, "Monto"),
+  ({"fecha": today, "monto": 1, "precio": 1e-12}, "Precio"),
   ({"fecha": today, "monto": 0, "sats": 1}, "Monto"),
   ({"fecha": today, "monto": True, "sats": 1}, "Monto"),
   ({"fecha": today, "monto": "50", "sats": 1}, "Monto"),
@@ -3999,6 +4003,7 @@ try:
     _mov("2026-05-06", 2_000, destino="billetera", wallet_id=_led)
     check(_mov("2026-05-07", 1_000, tipo="venta", destino="billetera", wallet_id=_led).status_code == 201, "(23) una venta desde Ledger que no la cambia: entra")
     check(_mov("2026-05-07", 60_000, tipo="venta", destino="billetera", wallet_id=_led).status_code == 400, "(23) una que deja Ledger en negativo, no")
+    check(_mov("2026-05-07", 100, tipo="venta", destino="billetera").status_code == 400, "(373) tampoco puede agravar una deuda anterior de la misma wallet")
     # CSV: la columna `wallet` (nombre; en blanco «Mi wallet»), ida y vuelta a una base vacía (compras y después traslados), el ZIP
     _cx = server.connect(); _cx.execute("UPDATE traslados SET anulada_ts = 1"); _cx.execute("UPDATE compras SET anulada_ts = 1"); _cx.commit(); _cx.close()
     _mov("2026-06-01", 50_000); _mov("2026-06-01", 20_000, destino="billetera")

@@ -642,7 +642,7 @@ def parse_fecha(v: Any) -> str:
         d = date.fromisoformat(v)
     except ValueError:
         raise ValueError("Fecha inválida.") from None
-    if d > date.today() + timedelta(days=1):  # un día de margen por zonas horarias
+    if d > ritmo.hoy_sv():  # el mismo día del libro que hoyISO en la hoja
         raise ValueError("La fecha no puede ser futura.")
     if d < GENESIS:
         raise ValueError("La fecha es anterior a bitcoin.")
@@ -653,7 +653,7 @@ def parse_sats(v: Any) -> int:
     if isinstance(v, float) and v.is_integer():
         v = int(v)
     if isinstance(v, bool) or not isinstance(v, int) or not 0 < v < 10**13:
-        raise ValueError("Sats inválidos. Usa un número entero.")
+        raise ValueError("Sats inválidos. Usa un número entero positivo.")
     return v
 
 
@@ -811,15 +811,33 @@ def txid_en_compra(conn: sqlite3.Connection, txid: str | None) -> list[int]:
 def _falla_con_cambio(conn: sqlite3.Connection, aplicar: Callable[[], Any]) -> str | None:
     """¿Dejarían de cuadrar los traslados y las wallets con este cambio? Se mide con el cambio puesto dentro de un SAVEPOINT y se
     deshace. Solo cuenta un fallo que trae el cambio: una base que ya no cuadraba (idea 46) no bloquea lo que no la cambia."""
-    antes = fallas_traslados(conn, traslados_vigentes(conn))
+    previos = traslados_vigentes(conn)
+    antes = fallas_traslados(conn, previos)
     conn.execute("SAVEPOINT prueba_edicion")
     try:
         aplicar()
-        despues = fallas_traslados(conn, traslados_vigentes(conn))
+        propuestos = traslados_vigentes(conn)
+        despues = fallas_traslados(conn, propuestos)
     finally:
         conn.execute("ROLLBACK TO prueba_edicion")
         conn.execute("RELEASE prueba_edicion")
-    return next((f for f in despues if f not in antes), None)
+    nueva = next((f for f in despues if f not in antes), None)
+    if nueva or not despues:
+        return nueva
+    # Una wallet ya descuadrada puede empeorar en fechas posteriores sin
+    # cambiar el texto de la primera incidencia. Comparar los dos cierres.
+    dias: dict[tuple[str, int], list[int]] = {}
+    for lado, serie in enumerate((previos, propuestos)):
+        for fecha, _, sentido, sats, w in serie:
+            dias.setdefault((fecha, w), [0, 0])[lado] += sats if sentido in SUMAN else -sats
+    saldos: dict[int, tuple[int, int]] = {}
+    for (fecha, w), (a, b) in sorted(dias.items()):
+        previo, nuevo = saldos.get(w, (0, 0))
+        saldos[w] = previo + a, nuevo + b
+        if nuevo + b < min(0, previo + a):
+            nombre = nombres_wallets(conn).get(w, PRINCIPAL)
+            return f"En «{nombre}» faltarían {-(nuevo + b):,} sats el {fecha}."
+    return None
 
 
 def _falla_con_edicion(conn: sqlite3.Connection, cid: int, fecha: str | None, sats: int, tipo: str, destino: str,
@@ -841,40 +859,29 @@ def txid_repetido(conn: sqlite3.Connection, txid: str | None, excepto: int = 0) 
 
 # ------------------------------------------------------------------ validación
 def _num(v: Any, nombre: str) -> float:
-    ok = not isinstance(v, bool) and isinstance(v, (int, float)) and math.isfinite(v) and 0 < v < 1e9
-    if not ok:
+    # Comparar antes de convertir también descarta enteros JSON que no caben en un float.
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 < v < 1e9:
         raise ValueError(f"{nombre} inválido.")
-    return round(float(v), 8)
+    valor = round(float(v), 8)
+    if not 0 < valor < 1e9:
+        raise ValueError(f"{nombre} inválido.")
+    return valor
 
 
 def parse_compra(body: Any) -> Compra:
     """Valida {fecha, monto, sats} o, por compatibilidad, {fecha, monto, precio}."""
     if not isinstance(body, dict):
         raise ValueError("Solicitud inválida.")
-    fecha = body.get("fecha")
-    if not isinstance(fecha, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fecha):
-        raise ValueError("Fecha inválida.")
-    try:
-        d = date.fromisoformat(fecha)
-    except ValueError:
-        raise ValueError("Fecha inválida.") from None
-    if d > date.today() + timedelta(days=1):  # un día de margen por zonas horarias
-        raise ValueError("La fecha no puede ser futura.")
-    if d < GENESIS:
-        raise ValueError("La fecha es anterior a bitcoin.")
+    fecha = parse_fecha(body.get("fecha"))
     monto = _num(body.get("monto"), "Monto")
     if body.get("sats") is not None:
-        s = body["sats"]
-        if isinstance(s, float) and s.is_integer():
-            s = int(s)
-        if isinstance(s, bool) or not isinstance(s, int) or not 0 < s < 10**13:
-            raise ValueError("Sats inválidos. Usa un número entero.")
+        s = parse_sats(body["sats"])
         precio = monto * 1e8 / s
         if not 0 < precio < 1e9:
             raise ValueError("Esos sats no cuadran con el monto.")
         return fecha, monto, precio, s
     precio = _num(body.get("precio"), "Precio")
-    return fecha, monto, precio, max(1, round(monto / precio * 1e8))
+    return fecha, monto, precio, parse_sats(round(monto / precio * 1e8))
 
 
 def parse_txid(v: Any) -> str | None:
@@ -2367,6 +2374,8 @@ def _recuperar_envio(conn: sqlite3.Connection, cuerpo: Any, traslado: bool = Fal
     if codigo is not None and (not clave or not re.fullmatch(r"[a-f0-9]{32}", codigo) or clave == codigo):
         return jsonify(error="Recibo inválido."), 400
     if clave is None:
+        # También sin clave, dos clientes no pueden gastar el mismo saldo entre la lectura y el alta.
+        conn.execute("BEGIN IMMEDIATE")
         return None
     if not re.fullmatch(r"[a-f0-9]{32}", clave):
         return jsonify(error="Clave de envío inválida."), 400
@@ -2468,6 +2477,7 @@ def editar(cid: int) -> Any:
     except ValueError as e:
         return jsonify(error=str(e)), 400
     conn = db()
+    conn.execute("BEGIN IMMEDIATE")
     previa = conn.execute(f"SELECT {COLS} FROM compras WHERE id = ? AND {VIGENTES}", (cid,)).fetchone()
     if not previa:
         return jsonify(error="La compra no existe."), 404
@@ -2678,7 +2688,7 @@ def listar_capsulas() -> Response:
     """Las cartas selladas. Las ven todos; el texto solo llega cuando la carta ya se abrió (el dueño la ve siempre: la escribió él)."""
     conn = db()
     admin = g.usuario["rol"] == "admin"
-    saldo, hoy = saldo_actual(conn), date.today().isoformat()
+    saldo, hoy = saldo_actual(conn), ritmo.hoy_sv().isoformat()
     out = []
     for r in conn.execute("SELECT id, texto, abre_fecha, abre_sats, creado, autor, abierta_ts FROM capsulas WHERE anulada_ts IS NULL ORDER BY id"):
         c = _capsula_json(r, saldo, hoy, admin)
@@ -2708,9 +2718,9 @@ def sellar_capsula() -> Any:
             if not isinstance(fecha, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fecha):
                 raise ValueError("Fecha inválida.")
             d = date.fromisoformat(fecha)
-            if d <= date.today():
+            if d <= ritmo.hoy_sv():
                 raise ValueError("La fecha tiene que ser futura.")
-            if d > date.today() + timedelta(days=366 * 40):
+            if d > ritmo.hoy_sv() + timedelta(days=366 * 40):
                 raise ValueError("Esa fecha queda demasiado lejos.")
         else:
             if isinstance(sats, bool) or not isinstance(sats, int) or sats <= 0 or sats > MAX_SATS:
@@ -2727,7 +2737,7 @@ def sellar_capsula() -> Any:
     auth.auditar(conn, quien(), "capsula_sellada", "capsula", cid, None, {"abre_fecha": fecha, "abre_sats": sats, "largo": len(texto)}, auth.ip_resumida(ip_real()))
     conn.commit()
     r = conn.execute("SELECT id, texto, abre_fecha, abre_sats, creado, autor, abierta_ts FROM capsulas WHERE id = ?", (cid,)).fetchone()
-    return jsonify(_capsula_json(r, saldo_actual(conn), date.today().isoformat(), True)), 201
+    return jsonify(_capsula_json(r, saldo_actual(conn), ritmo.hoy_sv().isoformat(), True)), 201
 
 
 @app.delete("/api/capsulas/<int:cid>")
@@ -2739,7 +2749,7 @@ def anular_capsula(cid: int) -> Any:
     r = conn.execute("SELECT id, texto, abre_fecha, abre_sats, creado, autor, abierta_ts FROM capsulas WHERE id = ? AND anulada_ts IS NULL", (cid,)).fetchone()
     if not r:
         return jsonify(error="Esa carta no existe."), 404
-    if _capsula_json(r, saldo_actual(conn), date.today().isoformat(), True)["abierta"]:
+    if _capsula_json(r, saldo_actual(conn), ritmo.hoy_sv().isoformat(), True)["abierta"]:
         return jsonify(error="Esa carta ya se abrió: es parte de la historia y no se borra."), 409
     conn.execute("UPDATE capsulas SET anulada_ts = ? WHERE id = ?", (int(time.time()), cid))
     auth.auditar(conn, quien(), "capsula_anulada", "capsula", cid, {"abre_fecha": r["abre_fecha"], "abre_sats": r["abre_sats"]}, None, auth.ip_resumida(ip_real()))
@@ -3244,6 +3254,7 @@ ERROR_COMISION = "Este gasto es la comisión de red de un traslado entre wallets
 def borrar(cid: int) -> Any:
     # Borrar es anular: la fila y su historia se quedan; listados, export y cálculos la excluyen.
     conn = db()
+    conn.execute("BEGIN IMMEDIATE")
     previa = conn.execute(f"SELECT {COLS} FROM compras WHERE id = ? AND {VIGENTES}", (cid,)).fetchone()
     if not previa:
         return jsonify(error="La compra no existe."), 404

@@ -2029,6 +2029,20 @@ html[data-efectos="todos"] #h-incierto[data-estado="confirmado"] .h-sello {
 #h-consultar { background: var(--s1); }
 #h-incierto .h-extra { border-top: 1px solid var(--velo-borde); margin: 5px 0 -4px; padding-top: 5px; font-size: .9rem; }
 #h-borrador-no { margin-inline: 4px; }
+.h-borrador:not([hidden]):has(#h-recuperado:not([hidden])) {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px;
+  background: color-mix(in srgb, var(--naranja) 9%, var(--s1));
+  padding: 10px 12px; border: 1px solid var(--naranja-txt); border-radius: 14px;
+}
+#h-recuperado { flex: 1 0 min(100%, 210px); line-height: 1.4; }
+#h-borrador-campos { display: block; color: var(--txt); }
+#h-recuperado:not([hidden]) ~ #h-borrador-no {
+  min-height: 48px; margin: 0; border: 1px solid currentColor; border-radius: 12px; padding: 0 12px;
+  text-decoration: none; color: var(--txt); font-weight: 700;
+}
+#hoja #hc-revision.hc-faltante { color: var(--baja); font-weight: 700; }
+#hoja .h-campo-error { margin: 0; color: var(--baja); font-size: .9rem; line-height: 1.4; font-weight: 600; }
+#hoja input[aria-invalid="true"] { border-color: var(--baja); }
 
 .copia-tmp { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .saldo-v[role="button"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

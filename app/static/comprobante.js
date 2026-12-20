@@ -1,5 +1,5 @@
 import { referencia } from './cuentas.js';
-import { comisionesDeRed, comprobante, entero, fechaEscrita, hoyISO, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoMinado, textoPiedritas, textoTramo, usd, usd0, usdSigno } from './lib.js';
+import { comisionesDeRed, comprobante, entero, fechaEscrita, hoyISO, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoMinado, textoPiedritas, textoTramo, usdMovimiento, usd, usd0, usdSigno } from './lib.js';
 import { billete } from './arte-editorial.js';
 import { apacheta } from './arte.js';
 import { selloSemana } from './arte-sellos.js';
@@ -163,7 +163,7 @@ function pintarCompra(c,comision) {
   $('cp-extra').hidden = !c.extra;
   const dl = $('cp-datos');
   dl.textContent = '';
-  fila(dl, comision ? 'Valor de la comisión' : venta ? (libro ? 'Se recibió' : 'Recibiste') : libro ? 'Se pagó' : 'Pagaste', usd(c.monto));
+  fila(dl, comision ? 'Valor de la comisión' : venta ? (libro ? 'Se recibió' : 'Recibiste') : libro ? 'Se pagó' : 'Pagaste', usdMovimiento(c.monto));
   // El precio con que quedó guardado (dólares ÷ sats): el que se escribió o el estimado con el del día. No se guarda cuál fue, así que el
   // renglón no dice «ese día» (sonaba al precio de mercado) sino de qué movimiento es.
   fila(dl, comision ? 'Precio de BTC al trasladar' : venta ? 'Precio de BTC en la venta' : 'Precio de BTC en la compra', usd0(c.precio));

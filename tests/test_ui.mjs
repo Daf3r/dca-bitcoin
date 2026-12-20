@@ -131,6 +131,15 @@ const entradaConMontana = async (p, srv) => {
   await esperarMontana(p);
 };
 const datos = (p, ruta) => p.evaluate((r) => fetch(r).then((x) => x.json()), ruta);
+// Entre las 18:00 y las 23:59 de El Salvador, la fecha UTC ya es mañana.
+// Confirmar el alta antes de medir sus efectos en el paisaje o en la lista.
+async function altaDeHoy(p, ruta, campos) {
+  const estado = await p.evaluate(async ({ ruta, cuerpo }) => {
+    const r = await fetch(ruta, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify(cuerpo) });
+    return r.status;
+  }, { ruta, cuerpo: { fecha: hoySV(), ...campos } });
+  eq(estado, 201, `alta de hoy en ${ruta}`);
+}
 const saldo = (p) => p.evaluate(() => {
   const el = document.querySelector('#s-sats .od-num');
   const r = el.getBoundingClientRect();
@@ -926,9 +935,7 @@ try {
           await p.keyboard.press('Enter');
           await p.waitForTimeout(700);
           ok((await p.textContent('#dd-wallets-lista')).includes('Ledger frío') && (await datos(p, '/api/wallets'))[0].nombre === 'Ledger frío', 'renombrada: la lista y el servidor lo dicen');
-          await p.evaluate(async ({ sats, id }) => {
-            await fetch('/api/traslados', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), sats, sentido: 'a_exchange', wallet_id: id }) });
-          }, { sats: parte, id: ws[0].id });
+          await altaDeHoy(p, '/api/traslados', { sats: parte, sentido: 'a_exchange', wallet_id: ws[0].id });
           await p.click('#dc-volver');
           await p.click('#dc-datos-btn').catch(() => {});
           await p.reload({ waitUntil: 'networkidle' });
@@ -1567,7 +1574,7 @@ try {
 
       // Copiar: TXID con un toque y el saldo manteniendo pulsado (sin cambiar de unidad)
       const txid = 'ab'.repeat(32);
-      await p.evaluate(async (t) => { await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), monto: 20, sats: 25000, txid: t, tipo: 'compra' }) }); }, txid);
+      await altaDeHoy(p, '/api/compras', { monto: 20, sats: 25000, txid, tipo: 'compra' });
       await p.reload({ waitUntil: 'networkidle' });
       await p.waitForTimeout(2500);
       await p.locator('#lista .f-copiar').first().click();
@@ -1727,7 +1734,7 @@ try {
 
       // Actualización automática cada minuto: una compra hecha desde otro lado aparece sola
       const satsOtra = 17777;
-      await p.evaluate(async (n) => { await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), monto: 12, sats: n, tipo: 'compra' }) }); }, satsOtra);
+      await altaDeHoy(p, '/api/compras', { monto: 12, sats: satsOtra, tipo: 'compra' });
       const esperado = entero(Number(saldoAntes.replace(/,/g, '')) + satsOtra);
       await p.waitForFunction((e) => document.querySelector('#s-sats .sr')?.textContent === e, esperado, { timeout: 80000 });
       ok(true, 'actualización automática: la compra de otro dispositivo apareció sola en menos de un minuto');
@@ -1928,7 +1935,8 @@ try {
       await r.ctx.close();
       r = await entrar(navegador, srv, ADMIN, { hora: 22 }, () => { try { localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
       const antes = await medir(r.p);
-      await r.p.evaluate(async () => { await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), monto: 3000, sats: 4_000_000, tipo: 'compra' }) }); document.dispatchEvent(new Event('visibilitychange')); });
+      await altaDeHoy(r.p, '/api/compras', { monto: 3000, sats: 4_000_000, tipo: 'compra' });
+      await r.p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
       await r.p.waitForTimeout(4000);
       const despues = await medir(r.p);
       ok(despues.huellas > antes.huellas && despues.nieveAlto > antes.nieveAlto, `montaña: al subir aparecen más huellas (${antes.huellas} → ${despues.huellas}) y más nieve`);
@@ -2164,7 +2172,7 @@ try {
     try {
       const { ctx, p, consola } = await entrar(navegador, srv, ADMIN, { hora: 22 });
       // Una compra con TXID (en el escenario no hay ninguna) para ver «Copiar TXID» y el enlace a mempool.space
-      await p.evaluate(async () => { await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), monto: 10, sats: 12000, tipo: 'compra', txid: 'cd'.repeat(32) }) }); });
+      await altaDeHoy(p, '/api/compras', { monto: 10, sats: 12000, tipo: 'compra', txid: 'cd'.repeat(32) });
       await p.reload({ waitUntil: 'networkidle' });
       await p.waitForTimeout(2500);
       // Las últimas 8 filas no traen de todo: se filtra por cada tipo para ver sus iconos
@@ -3712,12 +3720,21 @@ try {
       ok(await p.locator('#d-capsula[open]').count() === 1 && await p.locator('#cap-etapa option').count() >= 4 && await p.isDisabled('#cap-etapa'), '15A escribir: se abre el cuadro, con etapas por encima del saldo');
       await p.click('#cap-sellar'); await p.waitForTimeout(200);
       eq((await p.textContent('#cap-error')).trim(), 'Escribe la carta.', '15A escribir: una carta vacía no se sella');
+      await p.fill('#cap-texto', '   ');
+      ok(await p.getAttribute('#cap-texto', 'aria-invalid') === 'true', '15A escribir: los espacios no forman una carta');
       await p.fill('#cap-texto', 'Hola futuro, aquí estamos.');
+      eq([await p.textContent('#cap-error'), await p.getAttribute('#cap-texto', 'aria-invalid')], ['', null], '15A escribir: al corregir desaparece el aviso sin reenviar');
       await p.click('#cap-sellar'); await p.waitForTimeout(200);
       eq((await p.textContent('#cap-error')).trim(), 'Elige la fecha en que se abre.', '15A escribir: sin fecha tampoco');
       ok(await p.getAttribute('#cap-fecha', 'min') > hoySV(), '15A escribir: la fecha mínima es mañana');
+      await p.fill('#cap-fecha', await p.getAttribute('#cap-fecha', 'min'));
+      eq(await p.textContent('#cap-error'), '', '15A escribir: se revalida la fecha al elegirla');
+      await p.fill('#cap-fecha', '');
+      await p.click('#cap-sellar');
+      eq(await p.getAttribute('#cap-fecha','aria-invalid'), 'true', '15A escribir: identifica el campo pendiente');
       await p.check('input[name="cap-cuando"][value="etapa"]'); await p.waitForTimeout(100);
       ok(!(await p.isDisabled('#cap-etapa')) && await p.isDisabled('#cap-fecha'), '15A escribir: elegir etapa apaga la fecha');
+      eq([await p.textContent('#cap-error'), await p.getAttribute('#cap-fecha','aria-invalid')], ['', null], '15A escribir: al cambiar a etapa se retira el aviso de fecha');
       await p.click('#cap-sellar'); await p.waitForTimeout(800);
       ok(await p.locator('#d-capsula[open]').count() === 0 && await p.locator('#cap-lista .cap-item.sellada').count() === 1, '15A escribir: la carta queda sellada');
       ok(/^Se abre al llegar a /.test((await p.locator('#cap-lista .sellada small').first().textContent()).trim()), `15A escribir: dice a qué etapa se abre (${await p.locator('#cap-lista .sellada small').first().textContent()})`);
@@ -4680,7 +4697,7 @@ try {
       await p.fill('#h-sats', '77320'); await p.waitForTimeout(150);
       await p.click('#h-avanzado summary'); await p.waitForTimeout(200);
       const campo = await p.evaluate(() => { const i = document.getElementById('h-precio'); const r = i.getBoundingClientRect(); return { modo: i.inputMode, alto: Math.round(r.height), etiqueta: i.labels[0]?.innerText.replace(/\s+/g, ' ').trim(), ayuda: i.getAttribute('aria-describedby') }; });
-      ok(await p.locator('#h-precio').isVisible() && campo.modo === 'decimal' && campo.alto >= 47.5 && campo.etiqueta === 'Precio de BTC al que compraste' && campo.ayuda === 'h-dinero-ay', `precio: el campo está en «Más detalles», con su rótulo, teclado decimal y 48 px (${JSON.stringify(campo)})`);
+      ok(await p.locator('#h-precio').isVisible() && campo.modo === 'decimal' && campo.alto >= 47.5 && campo.etiqueta === 'Precio de BTC al que compraste' && campo.ayuda === 'h-precio-error h-dinero-ay', `precio: el campo está en «Más detalles», con su rótulo, teclado decimal y 48 px (${JSON.stringify(campo)})`);
       let h = await campos(p);
       ok(h.resumen === 'Más detalles (todo opcional): precio, TXID y compra extra' && h.ay === 'Escribe uno y el otro se calcula. Vacíos: el precio de ese día.' && h.usd === '' && h.precio === '' && /^≈ \$/.test(h.uno), `precio: vacíos, como siempre: se estima con el precio del día («${h.uno}»)`);
       // ---- Escribir el precio (con «$» y coma de miles, tecla por tecla) calcula los dólares
@@ -9658,11 +9675,11 @@ try {
           // (Método de compra) Una ayuda más, la del método elegido: un renglón y como mucho 8 palabras.
           ok(h.renglones.length === 6 && h.renglones.every((x) => x <= 2) && h.renglones.reduce((x, y) => x + y) <= 8 && h.palabras <= 68, `63·305 a 390 px, las ayudas son ${h.palabras} palabras (antes 88) en ${h.renglones.reduce((x, y) => x + y)} renglones (antes 9): ${h.renglones}`);
           eq(await r.p.evaluate(() => [...document.querySelectorAll('#h-avanzado .h-nota')].filter((e) => e.checkVisibility()).map((e) => e.innerText)),
-            ['Escribe uno y el otro se calcula. Vacíos: el precio de ese día.', 'Son 64 caracteres. Solo para movimientos en la cadena.', 'Va aparte: no cuenta para el ritmo ni cubre la semana.', 'Hasta 5, con comas. Filtran la lista.'], '63·305 las ayudas de «Más detalles», con las frases decididas');
+            ['Escribe uno y el otro se calcula. Vacíos: el precio de ese día.', 'Usa 64 caracteres hexadecimales o un enlace del explorador.', 'Va aparte: no cuenta para el ritmo ni cubre la semana.', 'Hasta 5, con comas. Filtran la lista.'], '63·305 las ayudas de «Más detalles», con las frases decididas');
           eq(await r.p.evaluate(() => {
             const txid = document.getElementById('h-txid');
             return [txid.placeholder, txid.getAttribute('aria-describedby'), document.getElementById('h-comision').getAttribute('aria-describedby')];
-          }), ['ID o enlace de la transacción', 'h-txid-ay', 'h-comision-ay hc-uno'], '226 · el TXID y la comisión tienen sus propias ayudas enlazadas');
+          }), ['ID o enlace de la transacción', 'h-txid-error h-txid-ay', 'h-comision-error h-comision-ay hc-uno'], '226 · el TXID y la comisión tienen sus propias ayudas enlazadas');
           // 306 · traslado a una wallet nueva: lo que falta, por partes
           await r.p.click('#h-tipo button[data-tipo="traslado"]'); await r.p.fill('#h-sats', ''); await r.p.waitForTimeout(200);
           await r.p.click('#h-a [data-v="nueva"]'); // (70) «+ Nueva wallet», una ficha más
@@ -10440,7 +10457,7 @@ try {
       await a.p.waitForFunction(() => /Deshecho/.test(document.getElementById('aviso').innerText), null, { timeout: 10_000 });
       eq(await a.p.evaluate(() => document.getElementById('aviso-sello').hidden), true, '69·sello: lo deshecho ya no lleva sello (solo lo recién anotado)');
       // ---- (36) «Repetir la última»: los dólares de la última compra, con sus etiquetas, a sats de hoy; solo rellena (queda como estimación)
-      const hoy69 = await a.p.evaluate(() => document.getElementById('h-fecha').max || new Date().toISOString().slice(0, 10));
+      const hoy69 = hoySV();
       eq(await a.p.evaluate(async (fecha) => (await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha, monto: 33, sats: 41000, tipo: 'compra', etiquetas: ['regalo'] }) })).status, hoy69), 201, '69·repetir: (se anota una compra de $33 con la etiqueta «regalo»)');
       await a.p.reload();
       await a.p.waitForTimeout(2500);
@@ -10929,8 +10946,7 @@ try {
       await p.click('.hoja-cab .cerrar'); await p.waitForTimeout(400);
       // El TXID de un traslado (el retiro de Quantfury a la billetera) no se acepta en silencio en una compra
       const tx = 'ab'.repeat(32);
-      const tr = await p.evaluate((t) => fetch('/api/traslados', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), sats: 10_000, txid: t }) }).then((r) => r.status), tx);
-      eq(tr, 201, 'método: un retiro anotado como traslado con su TXID');
+      await altaDeHoy(p, '/api/traslados', { sats: 10_000, txid: tx });
       await p.reload(); await p.waitForTimeout(3000); await cerrar(p);
       await p.click('#anotar'); await p.waitForTimeout(400);
       if (await p.locator('#h-borrador-no').isVisible()) { await p.click('#h-borrador-no'); await p.waitForTimeout(200); }
@@ -11493,11 +11509,10 @@ try {
       eq([f.pregunta, f.on.map((x) => x[2]), f.ayuda], ['¿De dónde salen?', ['true', 'false', 'false'], 'Quantfury: salen del exchange.'], '23: en la venta, su pregunta y Quantfury');
       await p.click(`#h-destino [data-v="${ledger}"]`); await p.waitForTimeout(150);
       eq([(await fichas()).ayuda, await p.evaluate(() => localStorage.getItem('libro.metodo.venta'))], ['Salen de «Ledger»: el exchange no cambia.', `billetera:${ledger}`], '23: desde Ledger, su ayuda y el aparato la recuerda para la venta');
-      // Más de lo que hay en Ledger: lo dice el servidor, con el nombre y lo que había
+      // Se bloquea en la hoja. La API comprueba por separado qué saldo había ese día.
       await p.fill('#h-sats', '500000'); await p.waitForTimeout(150);
-      await guardar(p);
-      const err = await p.innerText('#hoja-error');
-      ok(/^No tienes tantos sats en «Ledger» \(el .*: había 200,000\)\./.test(err), `23: sin sats suficientes, el error nombra la wallet y lo que había («${err}»)`);
+      const err = await p.innerText('#hc-revision');
+      ok(await p.isDisabled('#guardar') && /Ledger.*faltante de 300,000 sats/.test(err), `23: se bloquea la venta y se identifica la wallet y el faltante («${err}»)`);
       ok(await p.locator('#hoja').isVisible(), '23: y la hoja sigue abierta');
       await p.fill('#h-sats', '50000'); await p.waitForTimeout(150);
       await guardar(p);
@@ -11552,9 +11567,7 @@ try {
       await p.click('#h-tipo button[data-tipo="venta"]'); await p.waitForTimeout(200);
       eq((await fichas()).on.map((x) => [x[0], x[2]]), [['Quantfury', 'false'], ['Mi wallet', 'true']], '23: sin Ledger activa, la venta nueva propone «Mi wallet»');
       await p.click('.hoja-cab .cerrar'); await p.waitForTimeout(400);
-      // El único: el 400 del servidor al vender de Ledger más de lo que tenía (el navegador lo anota en la consola).
-      eq(consola.filter((m) => !/status of 400/.test(m)), [], '23: sin errores en la consola (salvo el 400 a propósito)');
-      eq(consola.length, 1, '23: un solo 400');
+      eq(consola, [], '23: el saldo se revisa antes del envío, sin rechazos HTTP ni errores en la consola');
       await ctx.close();
       // Quien solo mira: la fila y el comprobante
       const l = await entrar(navegador, srv, LECTOR, { viewport: { width: 390, height: 844 } }, prep);
