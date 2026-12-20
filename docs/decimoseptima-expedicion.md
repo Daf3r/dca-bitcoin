@@ -137,3 +137,13 @@ El primer dibujo reserva una línea con la altura del odómetro y deja sitio par
 Si el saldo cambió mientras la hoja estaba abierta, el servidor puede rechazar el movimiento que antes cabía. En ese caso devuelve el motivo y la indicación `revisar_saldos`. La ficha conserva lo escrito y vuelve a consultar compras, traslados y wallets. Guardar queda bloqueado durante la consulta. Si la lectura queda incompleta, «Reintentar» repite solo la lectura. El usuario puede corregir la cantidad cuando recibe los nuevos saldos. No se reenvía el movimiento. La comprobación del recibo tras perder una respuesta sigue un camino separado.
 
 `node tests/diecisiete_movimientos.mjs` abre una venta de 6000 sats en una wallet con 7500. Otra sesión gasta 4300. La primera conserva la venta, indica que faltan 2800 y permite corregir a 3200. Se repite con otra salida y una interrupción de red al leer los traslados. `python tests/test_api.py` comprueba la indicación en ventas, ediciones y retiros, y que un error en los campos no la active.
+
+En `python tests/test_aleatorio.py` se suman por fecha los ingresos, las salidas y las comisiones de cada wallet incluso después de una corrección del total. Para reproducir las series adicionales, ejecutar con `SEMILLA=20261219` y con `SEMILLA=20261220`. Cada serie parte de una base temporal sin descuadres y prueba 60 secuencias de 45 operaciones.
+
+## 384 · La wallet de un borrador
+
+La hoja conserva el origen y el destino de cada borrador. Si una wallet dejó de estar disponible, la cantidad permanece escrita, la fila queda sin selección y la hoja pide elegir otra wallet antes de guardar. Si se archivó en otro equipo con la ficha abierta, la respuesta del servidor actualiza la lista y también deja la decisión en manos de quien anota. Descartar sigue afectando solo al borrador actual.
+
+Una preferencia para empezar una ficha en blanco puede volver a «Mi wallet». Al editar un movimiento registrado en una wallet ahora archivada, sigue disponible su destino histórico.
+
+`node tests/diecisiete_movimientos.mjs` archiva una wallet desde otra sesión y vuelve a abrir tres borradores. Comprueba el aviso de origen o destino, las cifras, el bloqueo y la elección manual. `node tests/dieciseis_toque.mjs` retrasa la lista de wallets al abrir. El bloque `(23) compras y ventas` de `tests/test_ui.mjs` comprueba también la edición de una venta anterior al archivo.

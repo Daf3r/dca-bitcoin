@@ -3,16 +3,15 @@
 Genera cientos de secuencias aleatorias de compras, ventas, gastos, traslados, ediciones y anulaciones a través de la
 API y, después de CADA operación, comprueba lo que nunca debe romperse:
   · el saldo no queda negativo en ninguna fecha;
-  · la wallet nunca queda negativa ni con más sats de los que hay, mientras no se haya tocado el total (ver «Hallazgos»);
+  · cada wallet cierra cada día sin faltantes, incluso si se ha tocado el total;
+  · antes de tocar el total, los traslados también deben cuadrar con el exchange;
   · una operación rechazada (400, 404 o 409) no cambia nada;
   · ninguna operación da un error del servidor (500).
 Al final de cada secuencia compara el saldo, el invertido neto y «dónde están los sats» con lo que calcula lib.js.
-Hallazgos (a propósito, no son fallos de esta prueba): el servidor comprueba los traslados solo cuando se crean o se anulan
-ELLOS. Una venta o gasto, la anulación de una compra o la edición de una compra pueden bajar el saldo total por debajo de
-lo que está «en la wallet» sin que nadie lo rechace ni lo avise (el cliente lo recorta con `ubicacionSats`; la regla
-escrita es «si vendes desde la wallet, anota antes un traslado de vuelta al exchange»). El chequeo de traslados y saldo del
-campamento 8 (idea 46) existe para esto. Por eso, tras la primera de esas operaciones, la secuencia deja de exigir que los
-traslados cuadren, y esta prueba cuenta cuántas secuencias terminaron así.
+En un libro con retiros por conciliar, una venta en el exchange o un cambio de una compra puede dejar el saldo total
+por debajo de lo asignado a las wallets. La hoja avisa de ese desfase. La API conserva la compatibilidad con esos libros
+y la prueba cuenta las secuencias que terminan así. La excepción solo afecta al reparto con el exchange. El saldo global
+y el cierre de cada wallet se comprueban durante toda la secuencia.
 
 Usa una semilla fija (la misma corrida da lo mismo); cámbiala con SEMILLA=n para explorar otros casos.
 
@@ -74,8 +73,19 @@ def invariantes(contexto, traslados_cuadran=True):
     conn = server.connect()
     try:
         check(server.saldo_negativo(server.movimientos(conn)) is None, f"el saldo quedó negativo ({contexto})")
+        traslados = server.traslados_vigentes(conn)
+        # El primer problema del exchange puede ocultar otros posteriores.
+        # Revisar cada wallet por separado y sumar todas las piernas del mismo día.
+        cambios: dict[tuple[str, int], int] = {}
+        for fecha, _, sentido, sats, wallet in traslados:
+            clave = (fecha, wallet)
+            cambios[clave] = cambios.get(clave, 0) + (sats if sentido in ("a_wallet", "llega") else -sats)
+        netos: dict[int, int] = {}
+        for (fecha, wallet), cambio in sorted(cambios.items()):
+            netos[wallet] = netos.get(wallet, 0) + cambio
+            check(netos[wallet] >= 0, f"wallet {wallet} en negativo al cierre del {fecha} ({contexto})")
         if traslados_cuadran:
-            check(server.falla_traslados(conn, server.traslados_vigentes(conn)) is None, f"los traslados dejaron de cuadrar ({contexto})")
+            check(server.falla_traslados(conn, traslados) is None, f"los traslados dejaron de cuadrar ({contexto})")
     finally:
         conn.close()
 

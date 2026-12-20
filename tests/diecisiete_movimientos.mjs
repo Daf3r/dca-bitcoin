@@ -12,7 +12,7 @@ try {
   async function api(ruta, data, method=data?'POST':'GET', cliente=p) {
     return cliente.evaluate(async ({ruta,data,method})=>{
       const r=await fetch('/api/'+ruta,{method,body:JSON.stringify(data),headers:{'Content-Type':'application/json','X-Libro':'1'}});
-      return {status:r.status,body:await r.json()};
+      return {status:r.status,body:r.status===204 ? null : await r.json()};
     },{ruta,data,method});
   }
   const fecha='2026-10-02', base={fecha,sats:50000,monto:25};
@@ -277,6 +277,59 @@ try {
   assert.equal(await q.innerText('#hoja-error'),'');
   assert.deepEqual(ventas,[6000,3200]);
   assert.deepEqual(await saldo(),[inicio-4800,conteo]);
+  // La persona dejó los tres tipos de borrador en una wallet que luego se archiva.
+  const rocas=(await api('wallets',{nombre:'Rocas'},'POST',otro.p)).body;
+  await pc.abrir();
+  await q.click('#anotar');
+  const tipoEnPC=tipo=>q.click('#h-tipo [data-tipo="'+tipo+'"]');
+  const elegirEnPC=(grupo,v)=>q.click(grupo+' [data-v="'+v+'"]');
+  await tipoEnPC('venta');
+  await elegirEnPC('#h-destino',rocas.id);
+  await tipoEnPC('traslado');
+  await elegirEnPC('#h-a',rocas.id);
+  await q.fill('#h-sats','4200');
+  await tipoEnPC('compra');
+  await elegirEnPC('#h-destino',rocas.id);
+  await q.fill('#h-sats','6020');
+  await q.fill('#h-usd','4.01');
+  assert.ok(await q.isEnabled('#guardar'));
+  assert.equal((await api('wallets/'+rocas.id,undefined,'DELETE',otro.p)).status,204);
+  const rechazada=q.waitForResponse(r=>r.request().method()==='POST' && r.url().endsWith('/api/compras'));
+  await q.click('#guardar');
+  assert.equal((await rechazada).status(),400);
+  const sinWallet=async(grupo,lado,cantidad)=>{
+    await q.waitForSelector(grupo+'[aria-invalid=true]');
+    assert.equal(await q.getAttribute(grupo,'aria-describedby'),'hc-revision');
+    assert.equal(await q.locator(grupo+' [aria-checked=true]').count(),0);
+    assert.match(await q.innerText('#hc-revision'),new RegExp(lado+'.*no está disponible'));
+    assert.equal(await q.inputValue('#h-sats'),cantidad);
+    assert.ok(await q.isHidden('#h-recibo'));
+    assert.ok(await q.isDisabled('#guardar'));
+  };
+  await sinWallet('#h-destino','destino','6,020');
+  assert.equal(await q.innerText('#hoja-error'),'');
+  await pc.abrir();
+  await q.click('#anotar');
+  await tipoEnPC('venta');
+  await sinWallet('#h-destino','origen','2,700');
+  await elegirEnPC('#h-destino',wallet.id);
+  assert.ok(await q.isEnabled('#guardar'));
+  await tipoEnPC('traslado');
+  await sinWallet('#h-a','destino','4,200');
+  await q.click('#h-sentido [data-sentido=a_exchange]');
+  await sinWallet('#h-a','origen','4,200');
+  await q.click('#h-sentido [data-sentido=a_wallet]');
+  await elegirEnPC('#h-a','');
+  assert.ok(await q.isEnabled('#guardar'));
+  await tipoEnPC('compra');
+  await sinWallet('#h-destino','destino','6,020');
+  await elegirEnPC('#h-destino','q');
+  assert.equal(await q.getAttribute('#h-destino','aria-invalid'),null);
+  assert.equal(await q.getAttribute('#h-destino','aria-describedby'),'h-destino-ay');
+  assert.ok(await q.isEnabled('#guardar'));
+  assert.deepEqual(ventas,[6000,3200,6020]);
+  assert.deepEqual(await saldo(),[inicio-4800,conteo]);
+  console.log('384 · Wallet archivada desde otro equipo y tres borradores sin sustitución automática de origen ni destino.');
   await otro.cerrar();
   console.log('383 · Venta en dos equipos, saldo actualizado sin perder la ficha y reintento de solo lectura.');
   await pc.cerrar();

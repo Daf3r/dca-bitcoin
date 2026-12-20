@@ -721,6 +721,10 @@ def parse_nombre_wallet(v: Any) -> str:
     return nombre
 
 
+class WalletNoDisponible(ValueError):
+    """La wallet elegida ya no está en la lista de opciones activas."""
+
+
 def parse_wallet_id(conn: sqlite3.Connection, v: Any) -> int | None:
     """None = la principal. Un id debe ser de una wallet que existe y no está archivada."""
     if v is None or v == "" or v == 0:
@@ -729,9 +733,9 @@ def parse_wallet_id(conn: sqlite3.Connection, v: Any) -> int | None:
         raise ValueError("Wallet inválida.")
     f = conn.execute("SELECT archivada FROM wallets WHERE id = ?", (v,)).fetchone()
     if not f:
-        raise ValueError("Esa wallet no existe.")
+        raise WalletNoDisponible("Esa wallet no existe.")
     if f["archivada"]:
-        raise ValueError("Esa wallet está archivada: ya no recibe traslados.")
+        raise WalletNoDisponible("Esa wallet está archivada. Elige otra.")
     return v
 
 
@@ -941,10 +945,7 @@ def parse_wallet_mov(conn: sqlite3.Connection, v: Any, destino: str, conservar: 
         return None
     if conservar and v == conservar:
         return conservar
-    try:
-        return parse_wallet_id(conn, v)
-    except ValueError as e:
-        raise ValueError(str(e).replace("ya no recibe traslados", "elige otra")) from None
+    return parse_wallet_id(conn, v)
 
 
 def parse_extra(v: Any, tipo: str = "compra") -> int:
@@ -2452,6 +2453,8 @@ def crear() -> Any:
         destino = parse_destino(body.get("destino"))
         conn = db()
         wid = parse_wallet_mov(conn, body.get("wallet_id"), destino)
+    except WalletNoDisponible as e:
+        return _rechazo_saldo(str(e))
     except ValueError as e:
         return jsonify(error=str(e)), 400
     if tipo == "venta" and (falla := saldo_negativo(movimientos(conn) + [(c[0], 10**12, "venta", c[3])])):
@@ -2500,6 +2503,8 @@ def editar(cid: int) -> Any:
     try:
         wid = (parse_wallet_mov(conn, body.get("wallet_id"), destino, previa_w) if "wallet_id" in body
                else previa_w if destino == "billetera" and previa["destino"] == "billetera" else None)
+    except WalletNoDisponible as e:
+        return _rechazo_saldo(str(e))
     except ValueError as e:
         return jsonify(error=str(e)), 400
     if "txid" not in body:  # un cliente que no manda el campo no borra el TXID guardado
@@ -3198,6 +3203,8 @@ def crear_traslado() -> Any:
                     raise ValueError("Faltan los dólares de la comisión (sin precio no se puede anotar).") from None
                 if not retiro:
                     comision = importe
+    except WalletNoDisponible as e:
+        return _rechazo_saldo(str(e))
     except ValueError as e:
         return jsonify(error=str(e)), 400
     gasto: dict[str, Any] | None = None
