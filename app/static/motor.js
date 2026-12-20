@@ -15,7 +15,7 @@ export function desplazarSierra(x) {
 const permitido = () => modo !== 'svg' && conAmbiente() && !error && !navigator.connection?.saveData
   && !raiz.hasAttribute('data-sin') && !raiz.hasAttribute('data-tv');
 const visible = () => !document.hidden && !raiz.hasAttribute('data-escena-fuera') && !raiz.hasAttribute('data-reposo') && !raiz.hasAttribute('data-discreto')
-  && !raiz.hasAttribute('data-lente') && !vista.host.closest('[data-desliza]');
+  && !raiz.hasAttribute('data-am-pausa') && !raiz.hasAttribute('data-lente') && !vista.host.closest('[data-desliza]');
 
 function parar() {
   cancelAnimationFrame(siguiente);
@@ -169,7 +169,7 @@ export function montarSierra(host, geo) {
   if (host.id !== 'montana') return;
   if (!vista) {
     const observador = new MutationObserver(sincronizar);
-    observador.observe(raiz, { attributeFilter: ['data-efectos', 'data-ligero', 'data-cielo', 'data-flor', 'data-lluvia', 'data-suelo', 'data-viento', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-reposo', 'data-discreto', 'data-tv', 'data-lente'] });
+    observador.observe(raiz, { attributeFilter: ['data-efectos', 'data-ligero', 'data-cielo', 'data-flor', 'data-lluvia', 'data-suelo', 'data-viento', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-reposo', 'data-am-pausa', 'data-discreto', 'data-tv', 'data-lente'] });
     const escena = host.closest('.escena');
     if (escena) observador.observe(escena, { attributeFilter: ['data-desliza'] });
     document.addEventListener('visibilitychange', sincronizar);

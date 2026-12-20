@@ -52,8 +52,8 @@ function responder(b, pieza, dibujo, audio, mensaje, ambiente, avisar) {
   cancelarGesto(b);
   avisar(mensaje);
   ambiente.sonido(audio);
+  if (document.documentElement.hasAttribute('data-am-pausa') || sinMovimiento() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (pieza === 'agua') { saltarPez(); return; }
-  if (sinMovimiento() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (pieza === 'osos') gestoCumbre(false);
   if (pieza === 'tren') document.dispatchEvent(new Event('libro:salida-tren'));
   let real;
@@ -150,4 +150,79 @@ export function dibujarMirador(host, ambiente, avisar) {
   sitio('gallinas', '.v-gallina, .v-capa-gallina use', 'Llamar a las gallinas', 'hojas', 'aves', 'La gallina reúne a sus pollitos.');
   capa.replaceChildren(...lista);
   if (enFoco) (lista.find((b) => b.dataset.sitio === enFoco) ?? $('am-luz')).focus({ preventScroll: true });
+}
+
+// 380 · Tres apariciones cortas, sin añadir otro temporizador a la vista.
+// Las alas baten a destiempo y descansan en el planeo.
+function golondrinas() {
+  const ave = (x,y,k) => `<g transform="translate(${x} ${y}) scale(${k})">
+    <path fill="#344969" d="M0 0Q-4-10 8-15L4-10L5-6L3 1Z"/>
+    <path fill="#133444" d="M-5 0L-17-4L-11 1L-17 6L-5 3Q2 6 7 2L12 0L8-1Q5-6 1-3Z"/>
+    <path fill="#fff1c7" d="M-6 2Q0 2 4 0L7 2Q3 6-6 2"/>
+    <path fill="#ff9c54" d="M4 0L8-1L7 2L5 3Z"/><circle cx="5" cy="-1.7" r=".8" fill="#fff8e9"/>
+    <g class="am-ala"><path fill="#173347" d="M-5 2Q-11-4-16-18L-8-13Q0-10 2 0Z"/>
+      <path fill="#5987a4" d="M-14-15Q-2-10 1-2L-7-8Z"/></g>
+  </g>`;
+  return `<svg aria-hidden="true" focusable="false" class="am-vuelo" viewBox="0 0 120 56">
+    ${ave(27,23,.78)}${ave(60,44,.86)}${ave(104,24,1.13)}
+  </svg>`;
+}
+
+function luciernagas() {
+  return `<svg aria-hidden="true" focusable="false" class="am-luces" viewBox="0 0 150 48">
+    <defs><radialGradient id="am-halo"><stop stop-color="#ffe694"/><stop offset="1" stop-color="#ffac39" stop-opacity="0"/></radialGradient></defs>
+    ${[[14,22],[37,34],[81,17],[101,29],[134,19]].map(([x,y],n)=>`<g transform="translate(${x} ${y})">
+      <g class="am-bicho" style="animation-delay:${n*.48}s"><circle r="8" fill="url(#am-halo)"/>
+        <circle r="1.8" fill="#fffac3"/></g></g>`).join('')}
+  </svg>`;
+}
+
+function destello(lago) {
+  const {width} = lago.viewBox.baseVal;
+  const k = Math.min(2, width / 160);
+  // Tras los patos y el embarcadero. Las ondas nacen en la lámina
+  // real de agua también en vertical y durante el invierno.
+  lago.insertAdjacentHTML('afterbegin',`<g class="am-ondas" transform="translate(${width*.055} 0) scale(${k})" fill="none">
+    <ellipse rx="16" ry="3" stroke="#fff2b3"/><ellipse rx="14" ry="2.6" stroke="#b8ffff"/>
+    <path fill="#fff5c0" d="M0-7Q.5-1 5 0Q.5 0 0 4Q-.5 0-5 0Q-.5-1 0-7Z"/>
+  </g>`);
+  return lago.firstElementChild;
+}
+
+export function detallesDelValle(host) {
+  const raiz = document.documentElement;
+  let anterior, restante = 12_000, turno = 0, detalle;
+  function pausa() { anterior = undefined; }
+  function retirar() {
+    detalle?.remove();
+    detalle = null;
+    pausa();
+  }
+  function paso() {
+    if (raiz.dataset.efectos !== 'todos' || raiz.matches('[data-ligero],[data-lente],[data-reposo],[data-escena-fuera]')) {
+      retirar();
+      return;
+    }
+    if (document.hidden || raiz.hasAttribute('data-am-pausa')) { pausa(); return; }
+    const ahora = performance.now();
+    if (anterior !== undefined) restante -= Math.min(ahora - anterior, 5_500);
+    anterior = ahora;
+    if (restante > 0) return;
+    detalle?.remove();
+    const lago = $('m-laguna');
+    if (turno % 2 && lago?.viewBox.baseVal.width) {
+      detalle = destello(lago);
+    } else {
+      const hora = window.libroCielo.hora();
+      const noche = hora >= 18.25 || hora < 5.25;
+      host.insertAdjacentHTML('afterend', noche ? luciernagas() : golondrinas());
+      detalle = host.nextElementSibling;
+    }
+    // Un solo detalle puede estar vivo. Si desaparece la vista o hay
+    // pausa no se acumulan los sucesos que tocarían durante la ausencia.
+    const pieza = detalle;
+    pieza.addEventListener('animationend', e => { if (e.target === pieza) pieza.remove(); });
+    restante = [43_000, 53_000, 48_000, 58_000][turno++ % 4];
+  }
+  return { paso, pausa, retirar };
 }

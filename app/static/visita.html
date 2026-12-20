@@ -47,10 +47,13 @@
     <time><b id="am-hora"></b> <small id="am-ap"></small></time>
     <span id="am-fecha"></span>
   </div>
-  <nav id="am-mando" aria-label="Controles del paisaje">
+  <nav id="am-mando" aria-label="Controles del paisaje" aria-description="Flecha abajo para elegir un control. Flecha arriba para volver a cambiar la luz.">
     <button id="am-luz" type="button" title="Cambiar la luz del paisaje">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2"/></svg>
       <span class="sr">Cambiar la luz del paisaje. </span><span id="am-franja" aria-live="polite">Ahora</span>
+    </button>
+    <button id="am-pausa" type="button" aria-label="Pausa del paisaje" aria-pressed="false" aria-keyshortcuts="P" title="Pausar el paisaje (P)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="am-no" d="M8 5V19M16 5V19" stroke-width="4"/><path class="am-si" d="M7 4L20 12L7 20Z" fill="currentColor"/></svg>
     </button>
     <button id="am-lente" type="button" title="Explorar el valle" aria-haspopup="dialog" aria-label="Explorar el valle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7q0-1 1-1Z"/><circle cx="12" cy="13" r="5"/><path d="M18.5 9h.1"/></svg></button>
     <button id="am-sonido" type="button" aria-label="Sonidos del valle" aria-pressed="false" title="Sonidos del valle">

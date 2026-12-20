@@ -105,3 +105,17 @@ En TV, reloj, gráfica y último movimiento respetan la plaza, el lago, la vía 
 `node tests/diecisiete_pulso.mjs` corta y restablece la red del navegador de prueba. Comprueba una respuesta con el mismo precio, retraso, cierre parcial, fallo de histórico, vencimiento del nodo, diecinueve bloques juntos y las tarjetas en nueve tamaños. Se complementa con las pruebas de la gráfica ampliada, la sala y el andén. Los tamaños de TV se simulan en Chromium.
 
 Al llegar el oso se reponen los rótulos de la cima. El reloj comprueba su sitio en ese mismo fotograma. La prueba reproduce el hueco ocupado y revisa también la TV a 1280 × 720.
+
+## 380 · La pausa del valle
+
+El paisaje de Visitas y las invitaciones comparten la pausa. El botón junto al sol o la tecla P detienen el tren, los vecinos, los animales, los gestos y la vista que sigue el puntero. Al reanudar, el viaje continúa desde donde se dejó. El reloj de la sala, la vigencia de una invitación y el altavoz siguen siendo independientes. La pausa dura lo que dure la vista. Si el sistema pide reducir movimiento, el paisaje se queda quieto aunque el libro tenga guardados todos los efectos.
+
+- Con el teclado o un mando que envíe teclas, pulsar ↓ para entrar en la barra, ← o → para elegir e Intro para activar. ↑ devuelve a las flechas el control de la luz. Tab conserva su recorrido habitual.
+- En equipos con todos los efectos, al rato llega una bandada de golondrinas, o unas luciérnagas de noche. El reflejo del agua ocupa el turno siguiente. Hay entre 43 y 63 segundos de paisaje activo entre inicios. Se aprovecha la actualización del reloj cada cinco segundos. Una pestaña en segundo plano no acumula turnos. En equipos marcados como ligeros y con menos efectos se omiten estas tres apariciones.
+- En pantallas estrechas la barra baja del reloj. En las más pequeñas, Salir tiene sitio junto a la hora. Con el paisaje en vertical la familia deja libre la calle de la plaza.
+
+### Comprobación
+
+Con el servidor de pruebas y compras de muestra, ejecutar `node tests/diecisiete_ambiente.mjs` y, en un equipo con WebGL2, `PIXI=1 node tests/diecisiete_ambiente.mjs`. Se cuentan los dibujos del pueblo y de la sierra, se observa la posición del tren SVG y se adelanta el reloj con la escena detenida. Comprobar el regreso, los tres turnos, diez tamaños y el cambio a movimiento reducido sin alterar lo guardado. `tests/catorce_ocaso_ui.mjs` comprueba la revocación durante la pausa. `tests/visitas_valle.mjs` revisa el acceso con otro perfil.
+
+La prueba de mando en Chromium usa teclas y pantallas simuladas. Queda la verificación física de distancia de lectura, recorte de los bordes, botón Atrás y sonido en la sala. Para probarlo sin cifras personales, empezar en la página de Visitas. Si se ensaya también el paso desde TV, usar un libro de prueba porque TV sí muestra los datos.

@@ -42,6 +42,12 @@ try {
     assert.equal(await p.textContent('#am-franja'),'Ahora');
     await p.keyboard.press('ArrowLeft');
     assert.equal(await p.textContent('#am-franja'),'Juntos');
+    if (width===1280) {
+      // Pausar el paisaje nunca extiende la vigencia de la invitación.
+      await p.keyboard.press('p');
+      assert.equal(await p.getAttribute('#am-pausa','aria-pressed'),'true');
+    }
+    if (width===320) assert.equal(await p.getAttribute('#am-pausa','aria-disabled'),'true');
     cerrada=true;
     await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
     await p.waitForSelector('#vv-escena[hidden]',{state:'attached'});

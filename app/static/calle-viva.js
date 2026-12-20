@@ -655,13 +655,15 @@ export function montarCalle(host,calle,previa) {
     }
     relato.frente(ctx,tiempo,tramo,vecinos,material.pintar);
   }
-  function parar(){
+  function parar(conservar = false){
     reparto?.guardar();
     clearTimeout(programado);
     cancelAnimationFrame(cuadro);
     anterior=0;
-    bronce?.removeAttribute('data-repique');
-    orilla('');
+    if (conservar !== true) {
+      bronce?.removeAttribute('data-repique');
+      orilla('');
+    }
     activo=false;
   }
   function liberar(){
@@ -680,6 +682,7 @@ export function montarCalle(host,calle,previa) {
   }
   function revisar(){
     if(raiz.dataset.efectos!=='todos'||reducido.matches||raiz.hasAttribute('data-reposo')){liberar();return;}
+    if(raiz.hasAttribute('data-am-pausa')){parar(true);return;}
     const seVe=aLaVista&&!document.hidden&&host.isConnected&&!host.hasAttribute('data-en-pueblo')
       &&!escena?.hasAttribute('data-desliza')&&!host.closest('[hidden]')
       &&!raiz.matches('[data-reposo],[data-tv-duerme],[data-discreto],[data-escena-fuera],[data-lente],[data-sala],[data-mueve=fiesta-hito],[data-sin]');
@@ -696,7 +699,7 @@ export function montarCalle(host,calle,previa) {
   const vista=new IntersectionObserver(([item])=>{aLaVista=item.isIntersecting;revisar();});
   vista.observe(host.querySelector('.v-pueblo')??host);
   const cambios=new MutationObserver(revisar);
-  cambios.observe(raiz,{attributeFilter:['data-dia','data-efectos','data-escena-fuera','data-mueve','data-reposo','data-tv-duerme','data-lente','data-sala','data-discreto','data-sin','data-cielo','data-lluvia','data-ligero','data-turno','data-abrigo','data-eclipse','data-animo']});
+  cambios.observe(raiz,{attributeFilter:['data-dia','data-efectos','data-escena-fuera','data-mueve','data-reposo','data-am-pausa','data-tv-duerme','data-lente','data-sala','data-discreto','data-sin','data-cielo','data-lluvia','data-ligero','data-turno','data-abrigo','data-eclipse','data-animo']});
   cambios.observe(host,{attributeFilter:['data-en-pueblo']});
   if(escena)cambios.observe(escena,{attributeFilter:['data-desliza','hidden']});
   const suceso=()=>revisar();
