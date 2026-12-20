@@ -10729,6 +10729,12 @@ html:not([data-tv]) .cotizacion {
   background:linear-gradient(125deg,#17414aef,#0a2634f7); color:#fff9e9;
   box-shadow:inset 0 0 0 1px #ffefc529,0 5px 15px -8px #0c304090;
 }
+/* Mientras llega el libro, reservar una línea de odómetro. La unidad real
+   depende de las preferencias y de si hay precio para mostrar dólares. */
+html:not([data-tv]) .saldo-v[inert] .cifra-grande { --a:3.25; }
+html:not([data-tv]) .sk-grande { height:.63em; margin-block:.16em; }
+html:not([data-tv]) .saldo-v em:empty { display:none; }
+html:not([data-tv]) .cotizacion[data-estado=cargando] .cot-v { min-width:3.5em; }
 html:not([data-tv]) .cot-moneda { display:block; height:17px; width:17px; align-self:center; }
 html:not([data-tv]) .cot-k { color:#ffe3a6; font-weight:650; }
 html:not([data-tv]) .cot-meta { color:#c5dce0; }
@@ -10781,7 +10787,7 @@ html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(-
   html:not([data-tv]) .cima { gap:7px; }
   html:not([data-tv]) .cot-v { font-size:1.14rem; }
   html:not([data-tv]) .cotizacion { margin-right:-6px; max-width:9rem; }
-  html:not([data-tv]) .cotizacion:not([data-estado=vivo]) { max-width:min(8.1rem,47vw); }
+  html:not([data-tv]) .cotizacion:is([data-estado=viejo],[data-estado=error]) { max-width:min(8.1rem,47vw); }
   html:not([data-tv]) .cot-meta { overflow-wrap:anywhere; }
   html:not([data-tv]) .cot-24 { white-space:normal; text-wrap:balance; }
 }

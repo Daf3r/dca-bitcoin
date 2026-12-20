@@ -222,6 +222,7 @@ jobs:
         if: matrix.parte == '2/3'
         run: |
           node tests/catorce_agilidad.mjs
+          node tests/diecisiete_apertura.mjs
           node tests/diecisiete_cumbre.mjs
           node tests/diecisiete_ensenada.mjs
           node tests/catorce_avisos.mjs

@@ -165,6 +165,7 @@ function contarToque() {
   if (n != null) avisar(`${vozLibro() ? 'El saldo del libro' : 'Tu saldo'} equivale a unas ${entero(n)} pupusas, a $0.75 cada una.`, null, true, { ms: 5000 });
 }
 function alternarUnidad() {
+  if (mostrado === null) return; // También cubre la tecla U mientras se abre el libro.
   contarToque();
   unidad = siguienteUnidad(unidadVista());
   try { localStorage.setItem(CLAVE_UNIDAD, unidad); } catch { /* sin almacenamiento: vale para esta visita */ }
@@ -186,6 +187,8 @@ export function pintarSaldo(desde) {
   if (!S.cargado && !R.n) return;
   if (S.errorCarga && !R.n) {
     el.textContent = '—';
+    $('s-saldo-v').inert = true;
+    $('s-unidad').textContent = '';
     mostrado = null;
     unidadPintada = null;
     $('s-valor').textContent = vozLibro() ? 'No se pudieron cargar las compras.' : 'No se pudieron cargar tus compras.';
@@ -201,6 +204,7 @@ export function pintarSaldo(desde) {
     unidadPintada = u;
   }
   etiquetaUnidad();
+  if ($('s-saldo-v').inert) $('s-saldo-v').inert = false;
   pintarBonito();
   pintarLinea();
   pintarProx();

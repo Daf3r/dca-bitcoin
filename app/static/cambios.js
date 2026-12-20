@@ -10,6 +10,16 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-libro-y-valle',
+    items: [
+      'El saldo y su unidad aparecen a la vez.',
+      'El historial conserva fracciones de centavo.',
+      'En TV, elige el tiempo de cada lámina.',
+      'En Visitas, P pausa el paisaje.',
+      'Al salir de Visitas, las cifras quedan ocultas.',
+    ],
+  },
+  {
     id: '2026-12-precision',
     items: [
       'Anotar avisa si una cifra o el TXID no cuadran.',

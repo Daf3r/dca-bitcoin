@@ -125,3 +125,9 @@ La prueba de mando en Chromium usa teclas y pantallas simuladas. Queda la verifi
 Con BTC a 47 309 USD, un sat se muestra como $0.00047309. La unidad acompaña la cifra en la hoja, la lista, la ficha de compra y el último movimiento de TV. El comprobante conserva las fracciones de centavo incluso al actualizar el valor actual. Si solo se corrigen los dólares, el historial muestra ambos importes. El aviso de TXID sustituye a la ayuda del campo mientras el identificador es inválido.
 
 En `node tests/diecisiete_movimientos.mjs` se guarda un sat, se corrige dos veces la compra y se anula. La primera edición mantiene la cantidad de sats y cambia el importe entre dos valores inferiores al centavo. Al recargar se comprueban el saldo, el conteo y las cuatro acciones en la auditoría. `node tests/test_lib.mjs` cubre el singular y los dos lados del centavo.
+
+## 382 · El espacio del saldo
+
+El primer dibujo reserva una línea con la altura del odómetro y deja sitio para la cotización. Hasta que hay una cifra se oculta la unidad y el cambio de unidad queda inactivo. Así se evita adelantar «sats» a quien eligió BTC o dólares. El saldo se sigue calculando con las lecturas actuales. No se guarda una cifra para preparar la siguiente apertura.
+
+`node tests/diecisiete_apertura.mjs` detiene por separado el módulo del saldo y la hoja completa. Comprueba la silueta, la unidad elegida, el uso de Intro antes de que termine la carga y la continuidad al entrar en el valle. Con las siete cifras del libro de muestra, la línea inferior bajaba 26, 36 y 38 px en ventanas de 320, 412 y 1440 px. En las tres conservó su altura tras el ajuste. Otros importes y unidades se adaptan al espacio disponible. La prueba mide la estabilidad visual. La velocidad de descarga se mide por separado.
