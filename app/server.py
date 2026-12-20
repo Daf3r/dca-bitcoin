@@ -1445,20 +1445,23 @@ def _texto_servido(nombre: str, patron: re.Pattern[str]) -> str:
 
 
 def _servir_versionado(nombre: str, tipo: str, patron: re.Pattern[str], cache: str) -> Any:
-    resp = Response(_texto_servido(nombre, patron), mimetype=tipo)
-    resp.headers["Cache-Control"] = cache
-    # La versión ya resume el contenido servido (archivos, recorte y referencias): el ETag cambia con cualquiera de ellos.
-    resp.set_etag(f"{VERSION}-{nombre}")
-    # Comprimido aquí mismo (los archivos de la app no cambian sin cambiar VERSION): se hace una vez por archivo y se guarda en memoria.
-    # Caddy no vuelve a comprimir lo que ya trae `Content-Encoding`.
-    resp.vary.add("Accept-Encoding")
-    if "gzip" in request.headers.get("Accept-Encoding", "").lower():
+    # Un acierto de la caché comprimida no necesita volver a convertir
+    # todo el texto a UTF-8 ni construir una primera respuesta sin comprimir.
+    comprimido = request.accept_encodings["gzip"] > 0
+    etag = f"{VERSION}-{nombre}"
+    if comprimido:
         clave = (VERSION, nombre)
         if clave not in _GZ_CACHE:
-            _GZ_CACHE[clave] = gzip.compress(resp.get_data(), compresslevel=9, mtime=0)
-        resp.set_data(_GZ_CACHE[clave])
+            original = _texto_servido(nombre, patron).encode()
+            _GZ_CACHE[clave] = gzip.compress(original, compresslevel=9, mtime=0)
+        resp = Response(_GZ_CACHE[clave], mimetype=tipo)
         resp.headers["Content-Encoding"] = "gzip"
-        resp.set_etag(f"{VERSION}-{nombre}-gz")
+        etag += "-gz"
+    else:
+        resp = Response(_texto_servido(nombre, patron), mimetype=tipo)
+    resp.headers["Cache-Control"] = cache
+    resp.vary.add("Accept-Encoding")
+    resp.set_etag(etag)
     return resp.make_conditional(request)
 
 

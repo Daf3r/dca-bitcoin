@@ -1551,7 +1551,11 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   host.style.setProperty('--v-suelo-atras', `${f1(pb.atras[0]?.y ?? pb.yg)}px`);
   host.style.setProperty('--v-sol', String(solV));
   const aportes = hoyC ? escenaDiciembre(hoyC, horaC)?.aportes?.length ?? 0 : 0;
-  s += `<g id="m-v-pie">${conCamino ? caminoReal(valle.camino) : ''}${pueblo(pb, { aportes, animales, tienda: host.id === 'montana' && lugV.umbrales, ventanas: personas, evitar: arbolV ? [arbolV.x - arbolV.ra, arbolV.x + arbolV.ra] : null, vecinos: htmlVecinos(infoV, infoV.turno), obras: C?.obrasDelPueblo ? C.obrasDelPueblo(C.dia()) : null })}${farolHito ? farolDelPueblo(infoV.lug) : ''}${piscuchas(pisV)}${arbolV ? arbolPrimerDia(arbolV) : ''}${primerPlano({ W, H, sitios: sitiosPP, huecos: huecosPP, k: Math.max(1, pb.u0 * 0.62), forma: valle.forma })}</g>`;
+  // Preparar la fila de vecinos aparte de las casas y la vegetación.
+  // Hasta montar() todo el dibujo sigue en memoria.
+  const filaPueblo = htmlVecinos(infoV, infoV.turno);
+  yield;
+  s += `<g id="m-v-pie">${conCamino ? caminoReal(valle.camino) : ''}${pueblo(pb, { aportes, animales, tienda: host.id === 'montana' && lugV.umbrales, ventanas: personas, evitar: arbolV ? [arbolV.x - arbolV.ra, arbolV.x + arbolV.ra] : null, vecinos: filaPueblo, obras: C?.obrasDelPueblo ? C.obrasDelPueblo(C.dia()) : null })}${farolHito ? farolDelPueblo(infoV.lug) : ''}${piscuchas(pisV)}${arbolV ? arbolPrimerDia(arbolV) : ''}${primerPlano({ W, H, sitios: sitiosPP, huecos: huecosPP, k: Math.max(1, pb.u0 * 0.62), forma: valle.forma })}</g>`;
   const { ini: cIni, fin: cFin } = valle.camino; // las cajas [x0, y0, x1, y1] del camino y del árbol: los árboles de honor y el papel picado las esquivan
   const cajasValle = [[Math.min(cIni[0], cFin[0]), Math.min(cIni[1], cFin[1]) - 8, Math.max(cIni[0], cFin[0]), Math.max(cIni[1], cFin[1]) + 4]];
   if (arbolV) cajasValle.push([arbolV.x - arbolV.ra, arbolV.y - arbolV.ra * 1.3, arbolV.x + arbolV.ra, arbolV.y + 4]);
@@ -1711,6 +1715,9 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // los campos siguen por delante del bosque.
   if (compras > 0) plano.querySelector('.v-llano-g').insertAdjacentHTML('afterend',
     bosque(W, H, bx, compras, plantas, plantar, pts, borde, techo, lg, ladera.quebrada));
+  // Si el motor necesitó conectar el camino para medirlo, terminar
+  // en el mismo turno. El libro nunca muestra un relieve a medias.
+  if (plano !== host) yield;
   const sitiosRoca = sitiosDeRoca({ W, sx: c.sx, sy: c.sy, by, izq, der, pts,
     cajas: ladera.roca ? [...cajasCampos, [ladera.roca.x - 34 * ec, ladera.roca.y - 15 * ec, ladera.roca.x + 34 * ec, ladera.roca.y + 15 * ec]] : cajasCampos,
     quebrada: ladera.quebrada, k: ec });
