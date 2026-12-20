@@ -100,6 +100,22 @@ async function comprobarFechas(p) {
 async function comprobarCalendario(p) {
   await p.click('#pestanas [data-pestana=graficos]');
   await p.click('#ob-atajo');
+  const tamano=p.viewportSize();
+  // La mira gira con el plazo. Incluso en apaisado, no atraviesa el cierre.
+  for(const [width,height,plazo] of [[844,390,'30'],[320,640,'todo']]) {
+    await p.setViewportSize({width,height});
+    await p.click('#ob-rangos [data-plazo="'+plazo+'"]');
+    const sitio=await p.evaluate(()=>{
+      const caja=s=>document.querySelector(s).getBoundingClientRect();
+      const mira=caja('#ob-lente .ob-mira');
+      return mira.right+2<=caja('#ob-cerrar').left && mira.top>=caja('#ob-lente').top &&
+        caja('#ob-lente .ob-astro').left>=caja('#ob-t').right &&
+        document.getElementById('ob-hoja').scrollWidth<=document.getElementById('ob-hoja').clientWidth+1;
+    });
+    assert.ok(sitio,'Cielo del Observatorio a '+width+' px');
+  }
+  await p.setViewportSize(tamano);
+  await p.click('#ob-rangos [data-plazo="12"]');
   const seccion=nombre=>p.click('#ob-menu [data-ob="'+nombre+'"]');
   const activa=p.locator('#ob-dias button[aria-pressed=true]');
   const fecha=()=>activa.getAttribute('data-fecha');

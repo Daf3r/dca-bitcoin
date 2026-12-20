@@ -19,8 +19,8 @@ function el(tag, txt, clase = '') {
   if (clase) e.className = clase;
   return e;
 }
-const filas = (valores) => valores.map(([titulo,valor]) => {
-  const fila = el('div');
+const filas = (valores) => valores.map(([titulo,valor,clase]) => {
+  const fila = el('div',null,clase);
   fila.append(el('dt',titulo),el('dd',valor));
   return fila;
 });
@@ -30,7 +30,7 @@ let baseInforme, corteB, manualB = false;
 function rango(tipo) {
   plazo = tipo;
   const lente = $('ob-lente');
-  if (!lente.firstChild) lente.innerHTML = portadaObservatorio();
+  if (!lente.firstChild) lente.innerHTML = portadaObservatorio(true);
   lente.dataset.plazo = tipo;
   if (tipo !== 'elegir') {
     fin.value = hoy;
@@ -156,7 +156,7 @@ function informe() {
     ['Saldo inicial', sats(r.inicial)],
     [`Entradas · ${r.compras} ${r.compras === 1?'compra':'compras'}`, sats(r.entradas)],
     ['Salidas y gastos', sats(r.salidas)],
-    ['Saldo final', sats(r.saldo)],
+    ['Saldo final', sats(r.saldo),'ob-saldo'],
     ['Aportes', usd(r.aportado)],
     ['Comisiones de red', lectura.completo ? sats(r.comisiones) : 'Sin datos'],
   ]));
@@ -203,8 +203,13 @@ function consultar(i) {
   cursor.value = String(i);
   const detalle = serie === 'saldo' ? sats(punto.saldo) :
     serie === 'promedio' ? (punto.promedio == null ? 'Sin saldo' : `${usd(punto.promedio)} / BTC`) : monto(punto.valor);
-  const nota = serie === 'saldo' ? `+${entero(punto.entradas)} · −${entero(punto.salidas)} sats` :
-    serie === 'promedio' ? 'Costo promedio ponderado' : `Costo base · ${usd(punto.base)}`;
+  let nota;
+  if (serie === 'saldo') {
+    const cambios = [];
+    if (punto.entradas) cambios.push('+'+sats(punto.entradas));
+    if (punto.salidas) cambios.push('−'+sats(punto.salidas));
+    nota = cambios.join(' · ') || 'Sin cambio de saldo';
+  } else nota = serie === 'promedio' ? 'Costo promedio ponderado' : `Costo base · ${usd(punto.base)}`;
   cursor.setAttribute('aria-valuetext', `${fechaHablada(punto.fecha)}, ${detalle}, ${nota}`);
   $('ob-dato').replaceChildren(el('span',fechaLarga(punto.fecha)),el('strong',detalle),el('span',nota));
   const y = graf.y(i);

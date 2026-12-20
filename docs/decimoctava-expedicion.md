@@ -108,6 +108,12 @@ La confirmación reserva espacio para el sello, el texto y la acción. Al escrib
 
 El calendario de Actividad tiene una parada de Tab para todo el mes. Las flechas recorren los días y las semanas. Inicio y Fin van al lunes y al domingo, Re Pág y Av Pág cambian de mes y al añadir Mayús, de año. Todos los saltos respetan el intervalo. Al cruzar un mes, el panel de lectura se sustituye una sola vez. Volver de otra sección del Observatorio o recibir los traslados pendientes conserva el día elegido mientras se mantengan las fechas del informe.
 
+## 416 · El cielo del Observatorio
+
+La noche continúa detrás de la cabecera. La constelación, la cúpula, los pinos y el oso con su telescopio se dibujan con SVG. Al girar la mira, el cierre queda libre incluso en horizontal. En escritorio, los movimientos del día se leen junto al calendario. Los controles se adaptan a la letra grande y los días sin entradas ni salidas muestran «Sin cambio de saldo».
+
+Se revisaron las cinco orientaciones del telescopio en 11 tamaños de pantalla y tres tamaños de letra. El recorrido de teclado de `tests/dieciocho_ruta.mjs` comprueba también las separaciones del título y el botón en vertical y apaisado.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.
