@@ -1,4 +1,5 @@
 import { leerCuenta } from './apertura.js';
+import { abrirVisitas } from './privacidad.js';
 import { cumpleHoy, entero, fechaLarga, haceRato, nombreHito, nombreWallet, primeraCompra, saludoTalDia, talDiaComoHoy, textoCumple, textoMeta, usd, usd0 } from './lib.js';
 import { montarAvisos } from './avisos.js';
 import { cambiosPendientes, mostrarCambios } from './cambios.js';
@@ -412,7 +413,7 @@ dCuenta.addEventListener('click', async (e) => {
   else if (accion === 'sonido') { fijarSonido(!sonidoActivo()); etiquetaSonido(); if (sonidoActivo()) sonar('compra'); } // al encenderlo suena una muestra
   else if (accion === 'valle') { fijarValleSiguePrecio(!valleSiguePrecio()); etiquetaValle(); }
   else if (accion === 'tv') { dCuenta.close(); entrarTV(); }
-  else if (accion === 'ambiente') location.assign('/ambiente');
+  else if (accion === 'ambiente') { dCuenta.close(); abrirVisitas(); }
   else if (accion === 'tv-duerme') { fijarTeleDuerme(!teleDuermeActiva()); etiquetaTeleDuerme(); }
   else if (accion === 'titulo') { fijarTituloConSaldo(!tituloConSaldo()); etiquetaTitulo(); }
   else if (accion === 'tema') { fundirTema(); window.libroTema?.fijar(SIGUIENTE_TEMA[window.libroTema.preferencia()]); etiquetaTema(); }

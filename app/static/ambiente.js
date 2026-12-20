@@ -137,13 +137,18 @@ $('am-sonido').addEventListener('click', async () => {
     avisar('Sonidos del valle activados');
   } catch { silenciar(); avisar('El sonido no está disponible'); }
 });
-$('am-pantalla').hidden = !document.fullscreenEnabled;
+// En la sala, la pantalla completa pertenece al documento de la TV.
+const pantalla = location.pathname === '/ambiente/tv' && window.parent !== window ? window.parent.document : document;
+$('am-pantalla').hidden = !pantalla.fullscreenEnabled;
 $('am-pantalla').addEventListener('click', async () => {
   try {
-    if (document.fullscreenElement) await document.exitFullscreen(); else await raiz.requestFullscreen();
+    if (pantalla.fullscreenElement) await pantalla.exitFullscreen(); else await pantalla.documentElement.requestFullscreen();
   } catch { avisar('La pantalla completa no está disponible'); }
 });
-document.addEventListener('fullscreenchange', () => $('am-pantalla').setAttribute('aria-pressed', String(Boolean(document.fullscreenElement))));
+const estadoPantalla = () => $('am-pantalla').setAttribute('aria-pressed', String(Boolean(pantalla.fullscreenElement)));
+estadoPantalla();
+pantalla.addEventListener('fullscreenchange', estadoPantalla);
+if (pantalla !== document) window.addEventListener('pagehide', () => pantalla.removeEventListener('fullscreenchange', estadoPantalla));
 document.addEventListener('keydown', (e) => {
   if (enPortada() || document.querySelector('#d-lente[open]') || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
   despertar();

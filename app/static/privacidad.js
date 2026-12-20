@@ -90,13 +90,75 @@ function ocultar() {
 boton.addEventListener('click', ocultar);
 // Un Escape accidental no vuelve a enseñar los importes. El botón queda
 // enfocado, se puede volver con Intro, espacio o un toque.
-cubierta.addEventListener('cancel', (e) => e.preventDefault());
+cubierta.addEventListener('cancel', (e) => {
+  e.preventDefault();
+  if ($('pr-paisaje')) cerrarPaisaje();
+});
 $('pr-abrir').addEventListener('click', () => {
+  if ($('pr-paisaje')) return;
   if (location.hash === marca) direccion(vuelta);
   cubierta.close();
   delete raiz.dataset.discreto;
   pintarTitulo();
   pintarFavicon(R.sats);
-  (foco?.isConnected && foco !== document.body ? foco : boton).focus({ preventScroll:true });
+  (foco?.isConnected && foco !== document.body && foco.getClientRects().length ? foco : boton).focus({ preventScroll:true });
 });
 if (raiz.hasAttribute('data-discreto')) ocultar();
+window.addEventListener('hashchange', () => {
+  if (cubierta.open && location.hash !== marca) direccion(marca);
+});
+
+// Una navegación termina la pantalla completa. En ella, el documento
+// independiente del paisaje vive dentro de la cubierta, nunca sobre el
+// saldo descubierto. Una recarga, un fallo de carga o Esc dejan la cubierta.
+const panel = cubierta.querySelector('.pr-libro');
+$('pr-cancelar').addEventListener('click', cerrarPaisaje);
+function cerrarPaisaje() {
+  $('pr-paisaje')?.remove();
+  cubierta.classList.remove('pr-en-visita');
+  cubierta.removeAttribute('aria-busy');
+  $('pr-carga').hidden = true;
+  panel.hidden = false;
+  $('pr-ambiente').focus({preventScroll:true});
+}
+
+export function abrirVisitas() {
+  if ($('pr-paisaje')) return;
+  ocultar();
+  if (!document.fullscreenElement || !cubierta.open) {
+    location.assign('/ambiente');
+    return;
+  }
+  const marco=document.createElement('iframe');
+  marco.id='pr-paisaje';
+  marco.title='El valle en modo visitas';
+  marco.src='/ambiente/tv';
+  marco.inert=true;
+  panel.hidden=true;
+  $('pr-carga').hidden=false;
+  $('pr-cancelar').focus({preventScroll:true});
+  cubierta.setAttribute('aria-busy','true');
+  cubierta.classList.add('pr-en-visita');
+  marco.addEventListener('load',()=>{
+    if (!marco.isConnected) return;
+    const salir=marco.contentDocument?.getElementById('am-salir');
+    if (!salir) {
+      cerrarPaisaje();
+      return;
+    }
+    salir.addEventListener('click',e=>{
+      e.preventDefault();
+      cerrarPaisaje();
+    });
+    $('pr-carga').hidden=true;
+    marco.inert=false;
+    cubierta.removeAttribute('aria-busy');
+    marco.focus({ preventScroll:true });
+  });
+  cubierta.append(marco);
+}
+$('pr-ambiente').addEventListener('click',e=>{
+  if (!document.fullscreenElement || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  abrirVisitas();
+});

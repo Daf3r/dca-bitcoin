@@ -266,6 +266,8 @@ jobs:
         run: |
           node tests/novena_sala.mjs
           node tests/dieciseis_album.mjs
+          node tests/diecisiete_visitas.mjs
+          node tests/diecisiete_album.mjs
           node tests/dieciseis_recuerdos.mjs
           node tests/dieciseis_viajes.mjs
           node tests/dieciseis_hilos.mjs

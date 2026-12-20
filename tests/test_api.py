@@ -329,9 +329,18 @@ V = server.VERSION
 r = cl.get("/")
 html = r.get_data(as_text=True)
 check("img-src 'self' blob:" in r.headers["Content-Security-Policy"] and
-      r.headers["Content-Security-Policy"].replace(" blob:", "") == server.CSP and
+      r.headers["Content-Security-Policy"].replace(" blob:", "") == server.CSP + "; frame-src 'self'" and
       cl.get("/cartas-luz.js").headers["Content-Security-Policy"] == server.CSP,
       "las cartas permiten blob únicamente en las imágenes del documento principal")
+fondo_tv = cl.get("/ambiente/tv")
+check(fondo_tv.status_code == 200 and fondo_tv.data == cl.get("/ambiente").data and
+      fondo_tv.headers["X-Frame-Options"] == "SAMEORIGIN" and fondo_tv.headers["Cache-Control"] == "no-store" and
+      fondo_tv.headers["Content-Security-Policy"] == server.CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self'"),
+      "(374) en la TV se incluye solo el mismo paisaje independiente, con origen restringido")
+for protegido in ["/", "/ambiente", "/visita", "/login", "/api/yo", "/api/compras", "/api/traslados", "/api/auditoria"]:
+    pagina = cl.get(protegido)
+    check(pagina.headers["X-Frame-Options"] == "DENY" and "frame-ancestors 'none'" in pagina.headers["Content-Security-Policy"],
+          f"(374) {protegido} continúa sin permitir marcos")
 check(r.headers["Cache-Control"] == "no-store" and f"/app.js?v={V}" in html and f"/styles.css?v={V}" in html and f"/fonts/bricolage.woff2?v={V}" in html, "index con versión y sin caché")
 r = cl.get("/pintar.js")
 t = r.get_data(as_text=True)
