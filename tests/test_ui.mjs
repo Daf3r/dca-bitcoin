@@ -13321,8 +13321,36 @@ try {
       await p.fill('#ob-tasa','1');
       const sim = await p.textContent('#ob-prueba');
       ok(sim.includes('376,200') && sim.includes('594,000') && sim.includes('470.25'), '85 · tres cierres, comisión y alternativa de una sola compra');
+      const escala = () => p.evaluate(() => {
+        const y=s=>document.querySelector('.ob-resultado '+s)?.getCTM()?.f;
+        return Math.sign(y('.ob-referencia')-y('.ob-marca'));
+      });
+      eq(await escala(),-1,'85 · la compra inicial alcanza más sats y queda arriba en la misma escala');
+      ok(sim.includes('217,800 sats menos'),'85 · diferencia con la misma aportación');
+      await cambiar('#ob-inicio','2024-01-30');
+      ok(!await p.locator('.ob-referencia').count() && (await p.textContent('#ob-prueba')).includes('Sin cierre inicial'),
+        '85 · sin cotización del inicio no se dibuja una compra anterior');
+      await cambiar('#ob-inicio','2024-01-31');
+      await cambiar('#ob-fin','2024-01-31');
+      ok((await p.textContent('#ob-prueba')).includes('Misma cantidad'),'85 · empate en una sola fecha');
+      await p.evaluate(async () => {
+        const { S } = await import(document.querySelector('link[href^="/estado.js"]').href);
+        S.historico = [['2024-01-31',100000],['2024-02-29',50000]];
+      });
+      await cambiar('#ob-fin','2024-02-29');
+      eq(await escala(),1,'85 · la línea inicial se sitúa por debajo del saldo acumulado');
+      ok((await p.textContent('#ob-prueba')).includes('99,000 sats más'),'85 · diferencia positiva');
+      await p.fill('#ob-monto','0.01');
+      await p.fill('#ob-tasa','99.99');
+      ok((await p.textContent('#ob-prueba')).includes('Misma cantidad') &&
+        !(await p.locator('.ob-resultado svg').evaluate(el=>/NaN|Infinity/.test(el.outerHTML))),
+        '85 · importes por debajo de un sat no rompen la escala');
       await p.fill('#ob-tasa','100');
       ok(!await p.isVisible('.ob-resultado') && (await p.textContent('#ob-prueba')).includes('inferior'), '85 · no admite el 100 % de comisión');
+      eq(await p.getAttribute('#ob-tasa','aria-describedby'),'ob-tasa-error','85 · se identifica el error junto a la comisión');
+      await p.fill('#ob-tasa','0');
+      await p.fill('#ob-monto','0.001');
+      ok(await p.isVisible('#ob-monto-error') && !await p.isVisible('#ob-tasa-error'), '85 · solo se señala el aporte inválido');
       await ctx.setOffline(true);
       await p.waitForFunction(() => document.getElementById('ob-fuente').textContent.includes('Sin conexión'));
       ok(await p.isVisible('#ob-fuente'),'85 · cotización avisada sin conexión');

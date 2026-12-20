@@ -348,14 +348,32 @@ $('ob-dias').addEventListener('keydown', (e) => {
   b.focus();
 });
 
+function borrarErrorPlan() {
+  for (const campo of plan.querySelectorAll('[aria-invalid]')) {
+    campo.removeAttribute('aria-invalid');
+    campo.removeAttribute('aria-describedby');
+  }
+}
 function simular() {
-  const caja = $('ob-prueba');
-  const r = simularDca({ desde: corte.desde, hasta: corte.hasta, monto: $('ob-monto').valueAsNumber,
-    comision: $('ob-tasa').valueAsNumber, cada: $('ob-frecuencia').value,
+  const caja = $('ob-prueba'), aporte = $('ob-monto'), tasa = $('ob-tasa');
+  const r = simularDca({ desde: corte.desde, hasta: corte.hasta, monto: aporte.valueAsNumber,
+    comision: tasa.valueAsNumber, cada: $('ob-frecuencia').value,
     historico: lectura.historico, hoyUTC: lectura.hoyUTC });
   caja.replaceChildren();
+  borrarErrorPlan();
   if (!r) {
-    caja.append(el('p','Usa entre $0.01 y $1,000,000 por aporte y una comisión inferior al 100 %, con un máximo de dos decimales.'));
+    for (const [campo, texto] of [
+      [aporte,'Usa de $0.01 a $1,000,000 por aporte, con un máximo de dos decimales.'],
+      [tasa,'Usa una comisión desde 0 % e inferior al 100 %, con un máximo de dos decimales.'],
+    ]) {
+      if (campo.validity.valid) continue;
+      const mensaje = el('p',texto,'ob-fallo');
+      mensaje.id = campo.id+'-error';
+      campo.setAttribute('aria-invalid','true');
+      campo.setAttribute('aria-describedby',mensaje.id);
+      caja.append(mensaje);
+    }
+    if (!caja.firstChild) caja.append(el('p','El resultado supera el límite de cálculo. Prueba un aporte menor.','ob-fallo'));
     return;
   }
   if (!r.puntos.length) {
@@ -372,19 +390,29 @@ function simular() {
   });
   const dibujo = el('div');
   dibujo.setAttribute('aria-hidden','true');
-  dibujo.innerHTML = curvaObservatorio(serie,'saldo','ob-sim').svg;
+  dibujo.innerHTML = curvaObservatorio(serie,'saldo','ob-sim',r.inicial).svg;
   resumen.append(dibujo);
+  if (r.inicial != null) {
+    const referencia = el('div',null,'ob-unica');
+    referencia.append(el('span','Una compra al inicio'),el('strong',sats(r.inicial)));
+    const diferencia = r.sats-r.inicial;
+    const compara = diferencia === 0 ? 'Misma cantidad en ambos casos' :
+      `${sats(Math.abs(diferencia))} ${diferencia>0?'más':'menos'} con aportes periódicos`;
+    resumen.append(referencia,el('div',compara,'ob-diferencia'));
+  } else {
+    const sinPrecio = r.faltantes[0] === corte.desde;
+    resumen.append(el('div',sinPrecio ? 'Sin cierre inicial para comparar.' : 'Compra inicial fuera de rango.','ob-diferencia'));
+  }
   const cifras = el('dl');
   cifras.append(...filas([['Total aportado',usd(r.pagado)],['Comisión incluida',usd(r.comisiones)],
-    ['Costo medio por BTC',r.promedio == null ? 'Sin sats' : usd(r.promedio)],['Valor al cierre',monto(r.valor)],
-    ['Una compra al inicio', r.inicial == null ? 'Sin precio' : sats(r.inicial)]]));
+    ['Costo medio por BTC',r.promedio == null ? 'Sin sats' : usd(r.promedio)],['Valor al cierre',monto(r.valor)]]));
   caja.append(resumen,cifras);
   if (r.faltantes.length) {
     const omitidas = el('details');
     omitidas.append(el('summary', `Fechas omitidas sin cierre (${r.faltantes.length})`), el('p',r.faltantes.map(fechaLarga).join(' · ')));
     caja.append(omitidas);
   }
-  caja.append(el('p','Cada compra usa el cierre UTC del día elegido, descuenta la comisión y redondea hacia abajo a sats enteros. La compra única compara el mismo total y la misma comisión en la primera fecha. Se excluyen los días sin cierre.'));
+  caja.append(el('p','Se usa el cierre diario UTC y se redondea hacia abajo a sats enteros. Ambos casos emplean el mismo total y la misma comisión. Se omiten las fechas sin cierre.','ob-metodo'));
 }
 plan.addEventListener('input', () => { if (corte) simular(); });
 plan.addEventListener('submit', (e) => e.preventDefault());
@@ -464,6 +492,7 @@ $('ob-cerrar').addEventListener('click',() => d.close());
 d.addEventListener('close', () => {
   clearInterval(muestra);
   plan.reset();
+  borrarErrorPlan();
   comparador.open = manualB = false;
   desdeB.value = hastaB.value = $('ob-fecha-a').textContent = '';
   corte = lectura = graf = corteB = baseInforme = fechaActiva = null;

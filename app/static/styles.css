@@ -16056,5 +16056,26 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 }
 @keyframes ob-hilo { from { opacity:.18; transform:translateY(-5px); } }
 
+/* 417 · Las dos estrategias comparten escala, total y comisión. */
+.ob-resultado .ob-unica {
+  display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between;
+  gap:3px 8px; color:#ffda98; font-size:.91rem; margin:6px 2px;
+}
+.ob-unica span::before {
+  content:""; display:inline-block; width:1.6em; height:0;
+  margin-right:7px; vertical-align:middle; border-top:2px dashed #ffcf83;
+}
+.ob-unica strong { margin-inline-start:auto; }
+.ob-diferencia {
+  color:#fff8e5; margin:9px 2px 1px; padding-top:9px; border-top:1px solid #d1ece942;
+  font:620 1.04rem/1.24 var(--serif); text-wrap:balance;
+}
+#ob-prueba dl { padding-inline:4px; }
+#ob-hoja #ob-prueba > .ob-metodo { font-size:.84rem; }
+#ob-hoja #ob-prueba .ob-fallo { padding:12px; border-inline-start:3px solid var(--lumbre); background:var(--s2); color:var(--txt); }
+#ob-hoja #ob-plan :is(input,select) { background:var(--esmalte); box-shadow:var(--canto-fino); }
+#ob-hoja #ob-plan input[aria-invalid=true] { box-shadow:inset 0 0 0 2px var(--lumbre); }
+#ob-hoja #ob-plan option { color:var(--txt); background-color:var(--s2); }
+
 /* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
 :root { --fin-estilos: 1; }

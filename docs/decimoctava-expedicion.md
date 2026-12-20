@@ -114,6 +114,12 @@ La noche continúa detrás de la cabecera. La constelación, la cúpula, los pin
 
 Se revisaron las cinco orientaciones del telescopio en 11 tamaños de pantalla y tres tamaños de letra. El recorrido de teclado de `tests/dieciocho_ruta.mjs` comprueba también las separaciones del título y el botón en vertical y apaisado.
 
+## 417 · Dos formas de aportar
+
+El simulador del Observatorio compara los sats de compras periódicas con los de una sola compra al inicio. La línea dorada y la curva usan la misma escala y el mismo importe total con su comisión. El texto expresa la diferencia en sats. Si falta el primer cierre diario, se omite la referencia y se indica el motivo. Una cifra incorrecta señala su propio campo. La simulación se descarta al cerrar.
+
+El bloque 85 prueba ambas direcciones de la diferencia, empate, fechas sin precio y resultados inferiores a un sat. Comprueba el resultado numérico y el orden de las marcas en el SVG.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.
