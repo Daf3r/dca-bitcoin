@@ -1,10 +1,12 @@
 # Libro DCA (autoalojado)
 
-[Roadmap de Expedición · campamentos 72 a 88](docs/expedicion.md)
+[Luz en el valle · campamentos 389 a 429](docs/decimoctava-expedicion.md) · [Hoja de ruta inicial · campamentos 72 a 88](docs/expedicion.md)
 
 Registro de compras DCA de Bitcoin con precio en vivo. Flask + SQLite en tu servidor, detrás de Caddy y Cloudflare, con login propio por persona.
 
-Tu saldo en sats es una montaña que subes compra a compra: la cabecera es un paisaje que sigue la hora de El Salvador, con un campamento en cada potencia de 10 (100k, 1M, 10M…; la cima es siempre la siguiente, y al llegar la montaña se rehace con otra) y una celebración cuando cruzas una etapa. Debajo, el precio de BTC con tus compras marcadas y tu costo promedio, y reportes: constancia semanal, año por año, tu mejor y peor precio y «Tu historia», con cada etapa y su fecha. Anotas escribiendo solo los sats que recibiste, con el teclado numérico del teléfono (los dólares se calculan con el precio de ese día; si quieres, los escribes exactos); al tocar un movimiento de la lista se abre su comprobante, y desde ahí quien anota lo edita o lo anula. Importar y exportar CSV está en «Tu cuenta → Tus datos». Funciona igual de bien en el teléfono y en el PC.
+La montaña refleja tus sats y el valle sigue la hora de El Salvador. El libro propone campamentos según tu ritmo de compra habitual. Las compras extra cuentan para el saldo y las etapas alcanzadas, pero quedan fuera del cálculo del ritmo. En **Resumen** ves cuánto falta para la siguiente parada. **Gráficos** reúne el precio de BTC, tu costo promedio y la actividad de la red. En **Historia** puedes comparar dos años de compras, abrir un mes y volver al mismo punto del paisaje.
+
+Para anotar una compra basta con escribir los sats recibidos. Puedes usar el precio del día o indicar los dólares exactos. Abre el comprobante en **Movimientos** para editar o anular una compra si tienes permiso de escritura. La importación y la exportación de CSV están en **Tu cuenta → Tus datos**.
 
 ## Arquitectura
 Tres servicios con la misma imagen y la misma carpeta de datos (GitHub dibuja el diagrama solo):
@@ -163,8 +165,13 @@ Desde el servidor, para archivos grandes (la página acepta hasta 1 MB):
 docker compose run --rm --no-deps -v "$PWD/compras.csv:/import/compras.csv:ro" app python importar.py /import/compras.csv
 ```
 
-## Más rápido: compresión y fuentes
-Sin comprimir, el CSS pesa unos 390 KB y los 66 archivos de JavaScript unos 940 KB; comprimidos, unos 94 KB y 340 KB (medido en el repo el 18 nov 2026). **Caddy comprime** con una sola línea, `encode zstd gzip`, dentro del bloque del sitio (ya está en los ejemplos de arriba; tras añadirla, `sudo systemctl reload caddy`). Mide antes y después con `bash scripts/medir-carga.sh https://dca.tudominio.com`: baja lo que pide la entrada con y sin compresión y dice el ahorro (esperable: más de la mitad). `DOMINIO=dca.tudominio.com bash scripts/verificar-despliegue.sh` comprueba también que llega comprimido. Las fuentes (Fraunces y Bricolage) ya se piden por adelantado (`<link rel="preload">`) y los recursos con versión van `immutable`, así que la segunda visita casi no descarga nada. Cloudflare comprime por su cuenta lo que pasa por él; la línea de Caddy cubre el tramo hasta Cloudflare y las pruebas directas.
+## Compresión y fuentes
+
+Caddy comprime los archivos con `encode zstd gzip`, ya incluido en los ejemplos. Si modificas el Caddyfile, recarga el servicio con `sudo systemctl reload caddy`. Cloudflare también puede comprimir las respuestas que pasan por su red. El navegador precarga las fuentes locales Fraunces y Bricolage y puede reutilizar los recursos versionados con `immutable`.
+
+- `bash scripts/medir-carga.sh https://dca.tudominio.com` compara la transferencia con y sin compresión de la entrada pública y sus recursos. El resultado corresponde a esa selección y a la versión servida.
+- `DOMINIO=dca.tudominio.com bash scripts/verificar-despliegue.sh` comprueba el despliegue, incluida la compresión.
+- `node tests/comprobar_recorte.mjs` verifica localmente que al quitar comentarios de JavaScript y CSS se conserva el código.
 
 ## Actualizar
 Copia los archivos nuevos y ejecuta:
@@ -186,7 +193,8 @@ Los datos viven en `./data` y no se tocan. Sin `VERSION_GIT` todo funciona igual
 - `python tests/test_api.py` (necesita Flask; base temporal, exchanges simulados, sin red): API completa, validaciones, CSV, migración, precio e histórico, y el acceso: sesiones, roles, fuerza bruta, auditoría inmutable y acotada, anular y la CLI de cuentas.
 - `node tests/test_lib.mjs`: cálculos del frontend (hitos, racha con casos límite, proyección, «hoy» de El Salvador, borde de husos horarios, decimación).
 - `node tests/test_ui.mjs`: prueba de navegador (Playwright + Chromium) contra un servidor de pruebas con base temporal y exchanges simulados (`tests/servidor_prueba.py`). Instala una vez con `npm ci --prefix tests` y `npx --prefix tests playwright install chromium`. Comprueba el saldo (sats y BTC, de 320 a 2560 px), los gráficos, el tema, anotar una compra con sus avisos, y lo que ve un lector.
-- **CI en GitHub**: cada PR y cada cambio a `main` corren ocho trabajos (`.github/workflows/pruebas.yml`): API y cálculos (con ruff y mypy), JavaScript (Biome y los tipos de `lib.js`), navegador, accesibilidad (axe), rendimiento (Lighthouse), la imagen de Docker y, de forma informativa, dependencias y regresión visual (ver «Revisión del código»). Dependabot propone una vez al mes actualizaciones (pip, Docker, GitHub Actions y npm); revisa que el PR esté en verde antes de mezclarlo.
+- **CI en GitHub**. Cada PR y cada cambio en `main` ejecutan [las pruebas](.github/workflows/pruebas.yml) de API, cálculos, JavaScript, navegación, accesibilidad, rendimiento, imagen de Docker, dependencias y regresión visual. Dependabot propone actualizaciones mensuales de paquetes de Python y npm, Docker y GitHub Actions.
+- **Capturas con datos ficticios**. Con las dependencias de pruebas y Chromium instalados, `CAPTURAS=/tmp/libro-capturas node tests/portafolio.mjs --pestanas` guarda cinco vistas principales y otras cinco del recorrido en una carpeta local. Usa un servidor de prueba y una base temporal.
 - La integración con Caddy y Cloudflare se valida en el servidor (`scripts/verificar-despliegue.sh`); la imagen de Docker ya la construye y arranca el CI.
 
 ## TXID y auditoría de las compras

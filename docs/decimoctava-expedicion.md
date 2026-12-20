@@ -213,6 +213,60 @@ La captura vertical del Observatorio en `tests/portafolio.mjs` usa 1320 px de
 altura para incluir de una vez el informe completo con las barras y sus
 controles. Las comprobaciones de recorte siguen activas.
 
+## 426 · Un mirador entre dos bosques
+
+La comparación de Historia usa dos luces sobre la misma sierra. El lago
+refleja el cielo y el refugio sigue las etapas del libro. La tienda, la
+cerca, la cabaña, los faroles y la bandera conservan sus umbrales. El abeto
+de diciembre lleva guirnaldas solo si hubo compras ese mes. La fila del
+primer plano conserva las doce posiciones y una escala común para ambos años.
+
+El oso de la vista y los tres de la postal se asoman desde un mirador por
+encima del pino más alto. La postal se traza con la misma geometría en un
+lienzo local de 1504 × 1416. La actividad se ve en la forma del bosque.
+El archivo no incluye nombres, años ni importes. El reflejo, las luces y las
+nubes se mueven al abrir con efectos completos y se detienen por sí solos.
+
+## 427 · Dos años a la vista
+
+Los selectores del alba y la tarde cuentan los meses con compras y suman los
+sats comprados de cada año. Son aportes brutos, independientes del saldo final.
+El control del separador recorre el sendero sin cubrir los pinos. Las flechas
+de teclado, Inicio y Fin permiten recorrer todo el paisaje. «Por mes» conserva
+la tabla que lleva a los movimientos. «Sin cifras» retira los dos totales.
+
+`node tests/tercera_bosques.mjs` contrasta ambos importes con las filas,
+verifica el mirador, la guía y la privacidad, y ejecuta axe en tres anchos.
+`node tests/cuarta_historia.mjs` prueba el PNG y la vuelta desde Movimientos.
+
+## 428 · El regreso al mismo bosque
+
+Al abrir un mes en Movimientos y volver a Historia, la comparación recupera
+ambos años, la posición del separador y el foco en ese mes. Antes dibujaba
+primero los años predeterminados y enseguida los elegidos. Ahora construye
+una sola pareja y la comparte con la tabla y la postal hasta cambiar de año
+o cerrar la ventana. Ocultar las cifras conserva la luz y el movimiento del
+paisaje.
+
+La prueba de ida y vuelta en `tests/cuarta_historia.mjs` cuenta los paisajes
+que se insertan en la página. Deben aparecer dos al regresar y ninguno más
+al ocultar las cifras. También compara la posición y el mes antes y después.
+
+## 429 · Qué hay de nuevo
+
+El teleférico trae cuatro novedades de la expedición. Cada una lleva el oso
+de su sección. La cabina se mueve una sola vez con efectos completos y queda
+quieta con movimiento reducido. Se conservan la voz del aparato, las cinco
+ediciones anteriores y el aviso una vez por persona.
+
+A 320 px con letra muy grande, el foco automático en «Entendido» desplazaba
+el título fuera de la vista. El pie está ahora separado del texto. Al reabrir
+la tarjeta, el historial se pliega y la lectura comienza arriba.
+
+`node tests/dieciocho_ruta.mjs` recorre las novedades en móvil, en horizontal
+y con letra grande. `BLOQUE='campamento 69:' node tests/test_ui.mjs` prueba
+la lectura en voz alta y que la edición quepa completa a 360 × 640.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.

@@ -1,5 +1,6 @@
 import { $, S, api } from './estado.js';
 import { ofrecerAvisos } from './cuenta.js';
+import { teleferico } from './arte-osos-poses.js';
 import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js';
 
 // «Qué hay de nuevo» (idea 158): tras una actualización, una tarjeta breve (una sola vez por persona) cuenta qué cambió. No es una ayuda:
@@ -9,6 +10,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // por persona es el `id` de la última que vio (`usuarios.cambios_visto`); una cuenta nueva no ve nada «que haya cambiado» y se marca sin
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
+  {
+    id: '2026-12-luz-del-valle',
+    items: [
+      'En Resumen, la luna marca las semanas en pausa.',
+      'Los gráficos muestran el tiempo entre compras.',
+      'En Historia, compara dos años en el bosque.',
+      'Desde Movimientos, vuelve al mes que elegiste.',
+    ],
+  },
   {
     id: '2026-12-libro-y-valle',
     items: [
@@ -692,8 +702,11 @@ export function mostrarCambios() {
     for (const t of c.items) { const li = document.createElement('li'); li.textContent = t; ul.append(li); }
     return ul;
   }));
+  const cabina = $('cam-cabina');
+  if (!cabina.firstElementChild) cabina.innerHTML = teleferico();
   pintarOirCam();
   dCam.showModal();
+  $('cam-cuerpo').scrollTop = 0;
 }
 $('cam-ok').addEventListener('click', () => dCam.close());
 // (Campamento 69, idea 72) «Escuchar» también aquí: las novedades leídas por la voz del propio aparato (escuchar.js; sin una voz en
