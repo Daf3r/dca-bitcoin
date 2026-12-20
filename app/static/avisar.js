@@ -1,4 +1,5 @@
 import { $ } from './estado.js';
+import { osoPortada } from './arte-portada.js';
 
 // --------------------------------------------------------------- avisos
 // La primera cifra y los avisos de red pueden llegar antes del ilustrador del libro.
@@ -12,9 +13,9 @@ export function ilustrarAvisos(osito) {
   }
 }
 function ponerSello(se, cual) {
-  if (!dibujarOso) { se.dataset.pendiente = cual; return; }
+  if (!dibujarOso && cual !== 'apertura') { se.dataset.pendiente = cual; return; }
   delete se.dataset.pendiente;
-  se.innerHTML = dibujarOso(cual, { tam: cual === 'sella' ? 50 : 46 }).svg;
+  se.innerHTML = cual === 'apertura' ? osoPortada(true) : dibujarOso(cual, { tam: cual === 'sella' ? 50 : 46 }).svg;
   se.dataset.osito = cual;
 }
 let avisoTimer = 0;

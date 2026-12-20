@@ -14,8 +14,77 @@ async function comprobarMeta(p) {
 
 const css=await readFile(new URL('../app/static/styles.css',import.meta.url),'utf8');
 assert.ok(css.trimEnd().endsWith(':root { --fin-estilos: 1; }'),'insertar las reglas nuevas antes de la marca de fin de styles.css');
+// 432 · Un recurso puede quedar pendiente sin emitir ni load ni error.
+async function demoraAlAbrir(b,s,archivo,salida) {
+  const {p,cerrar}=await pagina(b,s.url,{width:320,height:640,muestra:true,efectos:'ninguno',config:{letra:'muy-grande'}});
+  p.setDefaultTimeout(25_000);
+  let liberar,entradas=0;
+  const pausa=new Promise(fin=>{liberar=fin;});
+  const filtro='**/'+archivo+'*';
+  p.on('response',r=>{if(r.request().isNavigationRequest()&&new URL(r.url()).pathname==='/'&&r.ok())entradas++;});
+  await p.route(filtro,async r=>{await pausa;await r.continue();},{times:1});
+  await p.clock.install({time:new Date('2026-12-12T16:00:00Z')});
+  const aviso=p.locator('#aviso-btn');
+  try {
+    const retenida=p.waitForRequest(filtro);
+    await p.goto(s.url+'/?motor=svg'+(salida==='cubierta'?'#discreto':''),{waitUntil:'domcontentloaded'});
+    assert.equal(new URL(p.url()).pathname,'/');
+    await retenida;
+    await p.clock.fastForward(3000);
+    assert.equal(await aviso.isVisible(),false,'la espera habitual no necesita un botón');
+    if(salida==='recargar'){
+      await p.tap('#prox button');
+      await p.clock.fastForward(500);
+      assert(await p.locator('#espera-vista').isVisible());
+    }
+    await p.clock.fastForward(16000);
+    assert.equal(await p.locator('#espera-vista').isVisible(),false,'no superponer dos avisos');
+    if(salida==='cubierta'){
+      assert(await p.locator('#d-privado[open]').isVisible());
+      assert.equal(await aviso.isVisible(),false,'la cubierta tiene prioridad');
+      await p.tap('#pr-abrir');
+      await aviso.waitFor({state:'visible'});
+    }
+    assert.equal(await aviso.isVisible(),true,'se puede recargar aunque la petición no haya dado error');
+    assert.equal(await aviso.textContent(),'Recargar');
+    assert.equal(await p.locator('#aviso-sello .oso-portada').isVisible(),true);
+    assert.equal(await p.locator('#aviso-sello .op-luz').evaluate(el=>el.getAnimations().length),0,'farol quieto sin efectos');
+    assert.notEqual(await aviso.evaluate(el=>getComputedStyle(el).backgroundImage),'none','el botón tiene contraste también con inicio.css');
+    assert.equal(entradas,1,'nunca recargar por su cuenta');
+    assert(await aviso.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2));
+    }),'Recargar queda al alcance en 320 px');
+    if(salida==='recargar'){
+      const vuelta=p.waitForEvent('framenavigated',f=>f===p.mainFrame());
+      await aviso.tap();
+      await vuelta;
+      await p.waitForLoadState('domcontentloaded');
+    }else if(salida==='otro aviso'){
+      await p.evaluate(async()=>{
+        const {avisar}=await import(document.querySelector('link[href^="/avisar.js"]').href);
+        avisar('Mensaje posterior');
+      });
+    }else await aviso.focus();
+    liberar();
+    await p.waitForFunction(()=>!document.getElementById('principal').inert&&document.getElementById('sk-cards').hidden&&document.getElementById('m-yo'));
+    assert.equal(entradas,salida==='recargar'?2:1);
+    if(salida==='otro aviso')assert.equal(await p.textContent('#aviso-txt'),'Mensaje posterior');
+    else {
+      assert.equal(await p.locator('#aviso-btn:text("Recargar")').isVisible(),false);
+      if(salida==='continuar')assert(await p.locator('#principal').evaluate(el=>el===document.activeElement),'el foco pasa al libro al retirar el botón');
+    }
+    console.log('432 · Espera interrumpible',archivo,salida);
+  }finally{liberar();await cerrar();}
+}
+
+
 const b=await chromium.launch(), s=await servidor('portafolio');
 try {
+  await demoraAlAbrir(b,s,'styles.css','continuar');
+  await demoraAlAbrir(b,s,'app.js','recargar');
+  await demoraAlAbrir(b,s,'styles.css','otro aviso');
+  await demoraAlAbrir(b,s,'styles.css','cubierta');
   for (const caso of ['personal','recordada','teclado','lectura','discreto','tv']) {
     const lector=caso==='lectura';
     const {p,cerrar}=await pagina(b,s.url,{

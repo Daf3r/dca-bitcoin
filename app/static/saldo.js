@@ -337,9 +337,46 @@ async function recuperarLibro() {
   } finally { clearTimeout(limite); }
 }
 
+// 432 · Una descarga puede seguir pendiente sin emitir load ni error.
+// El libro sigue abriendo en segundo plano. Solo el lector puede recargar.
+function ofrecerSalida(principal, signal) {
+  const boton = $('aviso-btn');
+  let accion;
+  const mostrar = () => {
+    if (!principal.inert || document.documentElement.hasAttribute('data-tv')) return;
+    if (document.hidden) {
+      document.addEventListener('visibilitychange', mostrar, { once: true, signal });
+      return;
+    }
+    const cubierta = $('d-privado');
+    if (cubierta.open) {
+      cubierta.addEventListener('close', mostrar, { once: true, signal });
+      return;
+    }
+    if (!$('aviso').hidden) return;
+    avisar('Abriendo el libro…', () => {
+      if (signal.aborted || !principal.inert) return;
+      cancelarVista();
+      location.reload();
+    }, false, { etiqueta: 'Recargar', sello: 'apertura' });
+    accion = boton.onclick;
+  };
+  const demora = setTimeout(mostrar, 15000);
+  signal.addEventListener('abort', () => {
+    clearTimeout(demora);
+    // Si falló habrá un aviso propio. Conservar también cualquier otro
+    // mensaje que haya tomado el lugar del botón durante la espera.
+    if (!accion || boton.onclick !== accion || principal.inert) return;
+    const teniaFoco = document.activeElement === boton;
+    avisar('');
+    if (teniaFoco) principal.focus({ preventScroll: true });
+  }, { once: true });
+}
+
 function vigilarApertura(app) {
   const fallos = new Set();
   const escucha = new AbortController();
+  ofrecerSalida($('principal'), escucha.signal);
   const comprobar = () => {
     escucha.abort();
     // Un módulo incompleto puede emitir «load» sin activar el libro.
@@ -436,6 +473,7 @@ function abrirLibro(plantilla) {
     const app = contenido.querySelector('script').cloneNode(true);
     const estilos = contenido.querySelector('link[rel="stylesheet"]');
     plantilla.remove();
+    const marcarFallo = vigilarApertura(app);
     const lista = new Promise((fin) => {
       estilos.addEventListener('load', () => {
         // WebKit puede dar por buena una respuesta interrumpida. Comprobar
@@ -465,7 +503,6 @@ function abrirLibro(plantilla) {
     // La hoja grande ya está en camino. Dejar que se vea la cifra
     // antes de pedir los módulos del paisaje y del resto del libro.
     if (saldoMarcado && !document.hidden) await dejarPintar();
-    const marcarFallo = vigilarApertura(app);
     const enlaces = [...contenido.querySelectorAll('link[rel="modulepreload"]')];
     // La calle puede ir llegando mientras entra el libro. Solo se
     // montará al terminar el paisaje, tras consultar de nuevo el turno.
