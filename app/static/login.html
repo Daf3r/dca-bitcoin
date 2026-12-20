@@ -129,19 +129,23 @@
   <div class="cima"><p class="marca"><svg class="marca-ico" viewBox="0 0 30 24" aria-hidden="true"><path pathLength="1" d="M2 16 10 4 17 14 21 9 28 17M2 20Q10 18 15 22Q21 18 28 21M7 9 10 10 12 7"/><circle cx="21" cy="5" r="3" fill="currentColor" stroke="none"/></svg>Libro <b>DCA</b></p></div>
 </section>
 <main class="login">
+  <svg class="l-orilla" viewBox="0 0 390 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M0 12Q31 0 72 10T158 13T250 11T324 10T390 8V24H0Z"/>
+    <path fill="none" stroke="currentColor" opacity=".7" d="M0 12Q31 0 72 10T158 13T250 11T324 10T390 8"/>
+  </svg>
   <form class="login-caja" id="f-login" novalidate>
     <div class="l-portada">
       <div><h1>Entrar</h1><p class="login-lema">Ahorro familiar en bitcoin</p></div>
       <div id="l-oso" aria-hidden="true"></div>
     </div>
     <p class="login-aviso" id="l-aviso" hidden></p>
-    <label class="campo-l" for="l-usuario">Usuario</label>
+    <label class="campo-l" for="l-usuario"><svg aria-hidden="true" focusable="false" class="l-simbolo" viewBox="0 0 24 24"><path d="M4 21v-2a8 6 0 0 1 16 0v2M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/></svg>Usuario</label>
     <input id="l-usuario" aria-describedby="l-error" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
     <!-- El aviso de mayúsculas va en el renglón de la etiqueta (ya tiene su alto): al aparecer no mueve nada. «Ver» enseña la contraseña unos segundos. -->
-    <div class="l-fila"><label class="campo-l" for="l-clave">Contraseña</label><span class="l-mayus" id="l-mayus" role="status"></span></div>
+    <div class="l-fila"><label class="campo-l" for="l-clave"><svg aria-hidden="true" focusable="false" class="l-simbolo" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5ZM12 14v3"/></svg>Contraseña</label><span class="l-mayus" id="l-mayus" role="status"></span></div>
     <div class="l-clave-caja">
       <input id="l-clave" aria-describedby="l-error" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-      <button type="button" class="l-ver" id="l-ver" aria-pressed="false" aria-controls="l-clave"><span id="l-ver-t">Ver</span><span class="sr"> la contraseña</span></button>
+      <button type="button" class="l-ver" id="l-ver" aria-pressed="false" aria-controls="l-clave"><svg class="l-simbolo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12Q12-3 22 12Q12 27 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0"/><path class="l-tapa" d="M3 3L21 21"/></svg><span id="l-ver-t">Ver</span><span class="sr"> la contraseña</span></button>
     </div>
     <label class="l-comp" for="l-compartido"><input type="checkbox" id="l-compartido"> <span>Equipo compartido · Sesión de 4 horas</span></label>
     <p class="login-error" id="l-error" role="alert"></p>
@@ -154,7 +158,7 @@
   <form class="login-caja" id="f-codigo" novalidate hidden>
     <h1>Entrar con un código</h1>
     <p class="login-lema">El administrador genera el código en Tu cuenta → Sesiones abiertas → Conectar una tele.</p>
-    <label class="campo-l" for="l-codigo">Código de 8 cifras</label>
+    <label class="campo-l" for="l-codigo"><svg aria-hidden="true" focusable="false" class="l-simbolo" viewBox="0 0 24 24"><path d="M8 3L5 21M18 3L15 21M3 9H22M2 15H21"/></svg>Código de 8 cifras</label>
     <input id="l-codigo" aria-describedby="l-c-error" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="0000 0000" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="l-c-error">
     <p class="login-error" id="l-c-error" role="alert"></p>
     <button type="submit" class="guardar" id="l-c-entrar">Entrar</button>

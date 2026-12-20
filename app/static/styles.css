@@ -15273,5 +15273,81 @@ html[data-contraste=alto] :is(#l-buscar,#l-filtros,#l-chips button,#l-mas-c inpu
 #d-comp .cp-despues { box-shadow:0 0 0 2px var(--cp-papel),0 0 0 3px #aa7313; }
 #d-comp .cp-sello-ico { transform:rotate(-7deg); box-shadow:0 2px 4px #74321538,inset 0 0 0 1px #aa692840; }
 
+/* 399 · El acceso es una ilustración pública. Las luces marcan el camino
+   completo, sin consultar el libro ni dibujar un avance personal. */
+.pag-login .sendero-tierra path { stroke:#d78032; }
+.pag-login .sendero-borde path { stroke:#964825; }
+.pag-login .sendero { stroke:#fff8c6; stroke-width:2.5; opacity:.94; stroke-dasharray:1 10; }
+.pag-login .sendero-detalle { opacity:.58; }
+.pag-login .l-orilla { display:none; }
+.pag-login .login-caja input:not([type=checkbox]) {
+  background-color:var(--papel); color:var(--txt);
+  border-color:var(--vidrio-medio); border-radius:14px;
+  box-shadow:inset 0 2px 6px #001d3738,0 1px 0 var(--vidrio-alto);
+}
+.pag-login .login-caja input[aria-invalid=true] { border-color:var(--baja); }
+.pag-login .login-caja .guardar {
+  background:var(--amanecer); color:#2d1909; box-shadow:var(--metal);
+  font-family:var(--serif); font-weight:680; font-size:1.23rem; border-radius:16px;
+}
+.pag-login .l-simbolo {
+  width:1.22em; height:1.22em; display:inline-block; vertical-align:-.22em; margin-right:.45em;
+  stroke:var(--tinta-oro); stroke-width:1.85; stroke-linejoin:round; stroke-linecap:round; fill:none;
+}
+.pag-login #l-ver { display:flex; align-items:center; justify-content:center; padding-inline:10px; }
+#l-ver[aria-pressed=false] .l-tapa { display:none; }
+.pag-login .l-clave-caja input { padding-right:6.3rem; }
+#l-oso { width:min(44%,170px); }
+.op-izq .op-mano { transform:translate(-61px,-45px) rotate(-9deg); }
+:is(html[data-entrada=clave],html:has(#l-ver[aria-pressed=true])) #l-oso .op-manga,
+html:not([data-entrada=clave]):not(:has(#l-ver[aria-pressed=true])) #l-oso .op-brazo { opacity:0; }
+@media (min-height:521px), (max-aspect-ratio:149/100) {
+  .pag-login .login {
+    background:url("sotobosque.svg") center bottom / 100% clamp(42px,6vh,72px) no-repeat,
+               url("relieve.svg") top center / 470px 305px repeat,
+               radial-gradient(ellipse at 88% 6%,color-mix(in srgb,var(--agua) 12%,transparent),transparent 55%),
+               var(--fondo);
+  }
+  .l-portada { position:relative; border-color:var(--tinta-oro); }
+  .l-portada::before,.l-portada::after {
+    content:""; position:absolute; bottom:-4px; width:6px; height:6px;
+    background:var(--tinta-oro); transform:rotate(45deg);
+  }
+  .l-portada::after { right:0; }
+  .l-portada::before { left:0; }
+  .login-caja .l-otro { color:var(--tinta-oro); font-weight:650; }
+  .pag-login .login-caja .login-pie { text-align:center; color:var(--txt2); }
+  .pag-login .l-comp { color:var(--txt2); }
+}
+@media (max-width:919px), (max-height:599px) {
+  @media (min-height:521px), (max-aspect-ratio:149/100) {
+    .pag-login .l-orilla {
+      display:block; position:absolute; pointer-events:none; width:100%; height:22px; bottom:calc(100% - 1px);
+      color:var(--arista); fill:var(--fondo);
+    }
+    .pag-login .login { z-index:1; padding-top:5px; padding-bottom:max(46px,env(safe-area-inset-bottom)); }
+    .pag-login .login-caja { align-content:start; }
+  }
+}
+@media (max-height:720px) and (max-aspect-ratio:149/100) {
+  .pag-login .l-orilla { height:14px; }
+  .pag-login .login { padding-top:4px; }
+  #l-oso { width:min(38%,118px); }
+}
+@media (max-height:520px) and (min-aspect-ratio:3/2) {
+  .pag-login :is(.campo-l, #l-ver) .l-simbolo { display:none; }
+  .pag-login .login-caja .guardar { font-size:1rem; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-ligero],[data-discreto],[data-reposo],[data-oculta]) {
+    & #l-oso .op-luz { transform-origin:center bottom; transform-box:fill-box; animation:po-llama 2.8s ease-in-out alternate infinite; }
+    & #l-oso :is(.op-manga,.op-brazo) { transition:opacity .18s ease-out; }
+  }
+}
+html[data-contraste=alto] .pag-login .login-caja input:not([type=checkbox]) { border:2px solid currentColor; }
+@media (forced-colors:active) {
+  .pag-login .login-caja .guardar { border:2px solid ButtonText; }
+}
+
 /* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
 :root { --fin-estilos: 1; }
