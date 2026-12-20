@@ -14594,5 +14594,106 @@ html[data-pestanas] .pestanas button[aria-current="true"] .pe-txt { text-shadow:
 }
 /* @fin-apertura */
 
+/* 393 · Portada. La luz del cielo se elige con la misma tinta que la cifra.
+   El relieve termina por encima de la plaza y no es otra capa de parallax. */
+/* @apertura */
+html:not([data-tv],[data-contraste="alto"]) .escena[aria-labelledby="t-saldo"] > .cima::before {
+  content: ""; position: absolute; pointer-events: none; z-index: -1;
+  inset: -96px -64px auto; height: 330px;
+  background: url("relieve.svg") center 60px / 560px 310px repeat-x;
+  mask-image: linear-gradient(#000 36%, transparent 91%); opacity: .66;
+}
+html[data-tinta="clara"]:not([data-tv],[data-contraste="alto"]) .escena[aria-labelledby="t-saldo"]::before {
+  content: ""; position: absolute; z-index: 1; pointer-events: none; inset: 0;
+  background: radial-gradient(ellipse 83% 49% at 4% 0%,#001b3187,transparent 90%),
+    linear-gradient(#0017298c,transparent 38%);
+}
+@media (min-width: 1100px) {
+  html[data-tinta="clara"]:not([data-tv],[data-contraste="alto"]) .escena[aria-labelledby="t-saldo"]::before {
+    background: radial-gradient(ellipse 57% 61% at 8% 14%,#051b34b0,#001b346b 48%,transparent 86%);
+  }
+}
+html:not([data-tv]) .cotizacion {
+  position: relative;
+  background: radial-gradient(ellipse at top left,#1e6665a8,transparent 75%),linear-gradient(145deg,#0d3946fa,#061e2dfc);
+  box-shadow: inset 0 1px 0 #d7fffcb3, inset 0 0 0 1px #82e1d892,
+    inset 0 -7px 14px -11px #2cdfceae, 0 6px 11px -6px #00142391;
+}
+html:not([data-tv]) .cotizacion:is([data-estado=viejo],[data-estado=error]) {
+  box-shadow: inset 0 0 0 1px #ffcb78c9, inset 0 -6px 16px -13px #ffc56a,0 6px 11px -6px #00142391;
+}
+html:not([data-tv]) .cot-k { color:#ffcf76; font-weight:735; }
+html:not([data-tv]) .cot-v { font-variant-numeric: tabular-nums; }
+html:not([data-tv]) .cot-meta { color:#d2eae8; }
+html:not([data-tv]) .saldo-v em {
+  border-color: color-mix(in srgb,currentColor 49%,transparent);
+  background: color-mix(in srgb,var(--c0) 60%,transparent);
+  box-shadow: inset 0 1px 0 #fff2,0 3px 8px -6px #081525af;
+}
+html:not([data-tv]) .sd-gan {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--cielo-txt) 28%,transparent),0 3px 9px -7px #0815259c;
+}
+html[data-tinta=clara]:not([data-tv]) .cifra-grande {
+  color: #fff4d9; text-shadow: 0 2px 0 #29142d59,0 3px 12px #160f2b6e;
+}
+html[data-tinta=clara]:not([data-tv]) .sd-gan { background-color:#140f27a6; }
+html[data-tinta=oscura]:not([data-tv]) .sd-gan { background-color:#fff8df8c; }
+html[data-tinta=clara]:not([data-tv]) .saldo-v em { background-color:#13192f83; }
+html[data-tinta=oscura]:not([data-tv]) .saldo-v em { background-color:#fff7da87; }
+html:not([data-tv]) .prox button::before { box-shadow:0 0 0 2px #ffffff29,0 1px 4px #07102263; }
+@media (min-width: 1100px) {
+  #esc-datos:not([hidden]) {
+    background: radial-gradient(ellipse at top left,#206461bd,transparent 79%),linear-gradient(145deg,#0b3944f2,#062636fa);
+    box-shadow: inset 0 0 0 1px #88e0d576,inset 0 1px 0 #dcfff66e,0 9px 19px -12px #081e30;
+  }
+  #esc-datos button:not([hidden]) ~ button::before {
+    background:linear-gradient(transparent,#8cd4d1aa 22% 78%,transparent);
+  }
+  .esc-nombre svg { stroke:#ffd07a; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-tv],[data-ligero],[data-discreto]) .cotizacion[data-estado=vivo] .cot-moneda {
+    animation: cot-acunar .8s cubic-bezier(.25,.72,.28,1) both;
+  }
+  html[data-efectos=todos]:not([data-tv]) .saldo-v em { transition: transform .18s ease, background-color .25s ease; }
+  html[data-efectos=todos]:not([data-tv]) .saldo-v:active em { transform: scale(.93); }
+}
+@keyframes cot-acunar {
+  0% { transform: rotate(-32deg) scale(.84); }
+  68% { transform: rotate(8deg) scale(1.04); }
+  100% { transform: none; }
+}
+/* @fin-apertura */
+
+/* El filete de luz reutiliza el trazado ya recorrido, incluidas las compras
+   que lo hacen crecer o las salidas que vuelven a acortarlo. */
+.sendero-hecho {
+  stroke: var(--mecha-color, #ff9819);
+  stroke-width: var(--mecha-ancho, 4);
+}
+.m-filamento { --mecha-color: #ffec95; --mecha-ancho: 1.6; }
+html[data-acento=oro] .m-filamento { --mecha-color: #fff4c8; }
+.pag-ambiente .m-filamento, .pag-login .m-filamento { display: none; }
+html:is([data-cielo="noche"],[data-cielo="atardecer"]) .sendero-luz { stroke: #ffa331; stroke-width: 10; opacity: .49; }
+html:is([data-cielo="noche"],[data-cielo="atardecer"]) .salida { fill:#502d28; stroke:#ffbd4a; }
+.m-franja-sol { fill:#fff9d1; opacity:.36; }
+html[data-cielo=dia] .m-franja-sol { opacity:.19; }
+html:is([data-cielo=amanecer],[data-cielo=atardecer]) .so-1 { stop-color:#ffdf77; }
+html:is([data-cielo=amanecer],[data-cielo=atardecer]) .so-2 { stop-color:#ffbd4f; stop-opacity:.9; }
+html:is([data-cielo=amanecer],[data-cielo=atardecer]) .h-1 { stop-color:#ffb739; stop-opacity:.49; }
+html:is([data-cielo=amanecer],[data-cielo=atardecer]) .h-2 { stop-color:#ff8741; stop-opacity:.23; }
+html[data-cielo=atardecer] .rel-filo { stroke-opacity:.56; }
+html[data-cielo=atardecer] .roca-sol { opacity:.24; }
+
+/* Mismo disco que el sol, otra iluminación. El eclipse conserva su cobre. */
+html[data-cielo="noche"]:not([data-eclipse]) .luna .astro { fill: url(#m-sol); }
+html[data-cielo="noche"] .so-0 { stop-color:#fff7db; }
+html[data-cielo="noche"] .so-1 { stop-color:#ffebbd; }
+html[data-cielo="noche"] .so-2 { stop-color:#ffd297; stop-opacity:.98; }
+html[data-cielo="noche"]:not([data-eclipse]) .luna .luna-mares { opacity:.16; }
+html[data-cielo="noche"]:not([data-eclipse]) .luna .luna-limbo { stroke:#fffcde; opacity:.9; }
+html[data-cielo="noche"]:not([data-cerco],[data-eclipse]) .h-1 { stop-color:#ffdfa5; stop-opacity:.18; }
+html[data-cielo="noche"]:not([data-cerco],[data-eclipse]) .h-2 { stop-color:#e2a6d8; stop-opacity:.105; }
+
 /* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
 :root { --fin-estilos: 1; }

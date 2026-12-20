@@ -4,6 +4,31 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 
+
+// Probar el recorte que ejecuta el navegador. Comprobar solo el atributo d
+// no descubre un recorte desplazado al origen de la caja de los mares.
+async function comprobarLuna(p) {
+  const muestras=await p.evaluate(async()=>{
+    const {luna}=await import(document.querySelector('link[href^="/montana.js"]').href);
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 160 120');
+    Object.assign(svg.style,{position:'fixed',left:'0',top:'0',zIndex:10000,width:'160px',height:'120px'});
+    document.body.append(svg);
+    try {
+      return [false,true].flatMap(local=>[0,.25,.5,.75].map(fase=>{
+        // El andén y la plaza dibujan en coordenadas locales. La escena
+        // principal utiliza directamente las del cielo.
+        svg.innerHTML=local ? '<g transform="translate(100 70)">'+luna(0,0,40,fase)+'</g>' : luna(100,70,40,fase);
+        const mares=svg.querySelector('.luna-mares path');
+        mares.style.pointerEvents='fill';
+        return [84,117].map(x=>document.elementFromPoint(x,65)===mares);
+      }));
+    } finally {svg.remove();}
+  });
+  const ciclo=[[false,false],[false,true],[true,true],[true,false]];
+  assert.deepEqual(muestras,[...ciclo,...ciclo]);
+}
+
 const nav = await chromium.launch(), libro = await servidor('portafolio');
 try {
   for (const [lector, tema, letra, medidas] of [
@@ -17,6 +42,7 @@ try {
     try {
       p.setDefaultTimeout(40_000);
       await abrir();
+      if (!lector) await comprobarLuna(p);
       assert.equal(await p.locator('#anotar').isVisible(),!lector);
       for (const [width,height] of medidas) {
         await p.setViewportSize({width,height});

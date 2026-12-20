@@ -88,7 +88,8 @@ export function luna(cx, cy, r, fase, { conejo = false } = {}) {
   const rx = Math.abs(k) * r;
   const barrido = k > 0 ? 0 : 1;
   // Al menguar, invertir el barrido de ambos arcos. El mismo contorno
-  // delimita los mares y la luz, sin otro clipPath ni un id compartido.
+  // delimita los mares y la luz. La fase está en coordenadas del SVG:
+  // sin view-box el navegador desplaza ese recorte hasta la caja de los mares.
   const mengua = fase > 0.5;
   const luz = `M${f1(cx)} ${f1(cy - r)}A${f1(r)} ${f1(r)} 0 0 ${mengua ? 0 : 1} ${f1(cx)} ${f1(cy + r)}A${f1(rx)} ${f1(r)} 0 0 ${mengua ? 1 - barrido : barrido} ${f1(cx)} ${f1(cy - r)}Z`;
   // Los mares (rediseño Fable): unas manchas tenues, fijas, que solo se ven en la parte iluminada (se recortan con ella) y un
@@ -101,9 +102,20 @@ export function luna(cx, cy, r, fase, { conejo = false } = {}) {
   const mares = conejo
     ? mar(-0.56, -0.06, 0.22, 0.4) + mar(-0.3, -0.42, 0.24, 0.19) + mar(0.16, -0.38, 0.16, 0.15) + mar(0.37, -0.08, 0.19, 0.15) + mar(0.72, -0.3, 0.1, 0.12)
       + mar(0.6, 0.18, 0.08, 0.2) + mar(0.66, 0.4, 0.05, 0.08) + mar(0.4, 0.3, 0.07, 0.14) + mar(0.36, 0.48, 0.04, 0.07) + mar(-0.12, 0.36, 0.17, 0.13) + mar(-0.46, 0.42, 0.09, 0.09) + mar(-0.05, -0.74, 0.3, 0.06)
-    : mar(-0.4, -0.16, 0.3, 0.42) + mar(-0.06, -0.5, 0.32, 0.18) + mar(0.3, -0.3, 0.21, 0.17) + mar(0.44, 0.0, 0.16, 0.21) + mar(0.2, 0.22, 0.13, 0.1) + mar(-0.3, 0.5, 0.17, 0.1) + mar(0.62, -0.38, 0.07, 0.09);
+    : 'M-73-20Q-70-41-51-45L-43-39Q-35-47-25-35T-26-20Q-18-6-30 4L-41 3Q-47 18-58 9T-68-6Z'
+      + 'M-39-59Q-31-76-7-70L-1-65Q17-57 9-48T-16-45L-26-50Z'
+      + 'M16-35Q22-55 37-46T46-26L41-22Q21-16 16-35Z'
+      + 'M31-14Q39-26 51-21L64-9Q64 7 54 11L43 5Q29 6 31-14Z'
+      + 'M8 22Q9 5 22 9T31 22L19 31Q8 30 8 22Z'
+      + 'M-43 42Q-35 27-22 36L-13 44Q-15 56-29 55T-43 42Z'
+      + 'M58-40A7 10-25 1 0 68-45Q75-32 58-40Z';
+  // Las siluetas de los siete mares usan un radio de 100. Las pequeñas
+  // hendiduras de luz se recortan con la misma fase, incluso en los iconos.
+  const local = `translate(${f1(cx)} ${f1(cy)}) scale(${r / 100})`;
   return `<circle class="luna-sombra" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}"/><path class="astro" d="${luz}"/>`
-    + `<g class="luna-mares" clip-path="path('${luz}')"><path d="${mares}"/><circle class="luna-limbo" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r * 0.97)}"/></g>`;
+    + `<g class="luna-mares" clip-path="path('${luz}') view-box"><path d="${mares}"${conejo ? '' : ` transform="${local}"`}/>`
+    + (conejo ? '' : `<path transform="${local}" fill="#fff9d0" d="M-26 25l-2 8-9 4 9 1 4 10 1-9 12-5-12 1ZM63 27q-7-3-10 4t5 11q-4-9 5-15ZM-8-51q5-7 12-5-7-8-12 5M-61-24q9-7 18 1-8-15-18-1M-70 15l2 5 5 2-5 1-2 6-1-5-6-2 6-2ZM21-21a5 5 0 1 1 0 .1"/>`)
+    + `<circle class="luna-limbo" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r * 0.97)}"/></g>`;
 }
 
 // 230 · La estación y el pueblo comparten el dibujo del valle. El radio
@@ -1367,7 +1379,8 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // Sol (amanecer, día y atardecer) y luna con su fase real (noche): el CSS muestra uno u otro según `html[data-cielo]`.
   // El halo es un degradado radial (luz que se difumina), no un disco.
   const halo = `<circle class="halo" cx="${f1(c.sol[0])}" cy="${f1(c.sol[1])}" r="${f1(c.rs * 3.4)}" fill="url(#m-halo)"/>`;
-  s += `<g class="sol">${halo}<circle class="astro sol-disco" cx="${f1(c.sol[0])}" cy="${f1(c.sol[1])}" r="${f1(c.rs * 0.9)}" fill="url(#m-sol)"/></g>`; // el sol, algo menor que la luna: con su halo se lee como luz, no como un disco
+  s += `<g class="sol">${halo}<circle class="astro sol-disco" cx="${f1(c.sol[0])}" cy="${f1(c.sol[1])}" r="${f1(c.rs * 0.9)}" fill="url(#m-sol)"/>`
+    + `<path class="m-franja-sol" transform="translate(${f1(c.sol[0])} ${f1(c.sol[1])}) scale(${(c.rs * .009).toFixed(4)})" d="M-92-36Q-48-50 26-39T96-23Q68-23 20-30T-92-36M-99-5Q-55 7-6-1T98-7Q26-4 1 4T-99-5M-94 28Q-49 18-6 25T94 30Q55 42-7 32T-94 28M-75 60Q-51 47-2 55T75 58Q43 67 1 63T-75 60Z"/></g>`; // el sol, algo menor que la luna: con su halo se lee como luz, no como un disco
   const Cc = window.libroCielo, hoyC = Cc?.dia?.() ?? '', horaC = Cc?.hora?.() ?? 12;
   s += `<g class="luna">${halo}${luna(c.sol[0], c.sol[1], c.rs, Cc?.faseLunar() ?? 0.5, { conejo: Boolean(hoyC && Cc.conejo?.(hoyC, horaC)) })}${monedaB(c.sol[0], c.sol[1], c.rs)}</g>`;
   // El torogoz cruza al amanecer por el cielo libre entre el saldo y la cumbre.
@@ -1602,7 +1615,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
     + `<clipPath id="m-nieve-c"><path class="nieve-clip" d="${dNieve}"/></clipPath>`
     + `<g mask="url(#m-tierra)">${capa('sendero-talud', 5, 0, 3.6)}${capa('sendero-corte', 4, 0, -3.2)}${capa('sendero-borde', 2.6)}${capa('sendero-tierra', 0)}<g class="sendero-detalle" id="m-piedras"></g></g>`
     + `<g clip-path="url(#m-silueta)"><g clip-path="url(#m-nieve-c)">${capa('sendero-nieve', 0)}</g></g>`;
-  s += `<path class="sendero" id="m-sendero" d="${d}"/><path class="sendero-luz" id="m-luzhecha" d="${d}"/><path class="sendero-hecho" id="m-hecho" d="${d}"/><path class="estela" id="m-estela" d="${d}"/>`;
+  s += `<path class="sendero" id="m-sendero" d="${d}"/><path class="sendero-luz" id="m-luzhecha" d="${d}"/><path class="sendero-hecho" id="m-hecho" d="${d}"/><use class="m-filamento" href="#m-hecho"/><path class="estela" id="m-estela" d="${d}"/>`;
   if (aniv) s += `<circle class="salida-aniv" cx="${f1(bx)}" cy="${f1(by)}" r="26" fill="url(#m-luz)"/>`;
   s += `<circle class="salida" cx="${f1(bx)}" cy="${f1(by)}" r="5.5"/>`;
   // Farol por cumpleaños (campamento 15B): el día de un familiar, su inicial arde en un farol junto a la marca de salida. // 15B

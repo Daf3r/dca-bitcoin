@@ -253,8 +253,12 @@
     <p class="cotizacion" id="cotizacion" data-estado="cargando">
       <svg class="cot-moneda" aria-hidden="true" focusable="false" viewBox="0 0 40 40">
         <circle cx="20" cy="21" r="18" fill="#af4e18"/>
-        <circle cx="20" cy="19" r="18" fill="#ff972f" stroke="#ffcd6e" stroke-width="1.5"/>
-        <path fill="#ffc861" d="M3 18A17 17 0 0 1 31 6Q13 9 3 18Z"/>
+        <defs><linearGradient id="cot-oro" x2=".24" y2="1">
+          <stop stop-color="#ffe59a"/><stop offset=".46" stop-color="#ffbb43"/><stop offset="1" stop-color="#f18a19"/>
+        </linearGradient></defs>
+        <circle cx="20" cy="19" r="18" fill="url(#cot-oro)" stroke="#ffda83" stroke-width="1.5"/>
+        <circle cx="20" cy="19" r="15.6" fill="none" stroke="#ae5106" stroke-width="1.6" stroke-dasharray="1.6 2.85"/>
+        <path fill="#fff2bb" opacity=".66" d="M5 17A16 16 0 0 1 30 7Q15 9 5 17Z"/>
         <g transform="rotate(14 20 19)" fill="none" stroke="#522d19" stroke-width="2.6">
           <path d="M12 11h9q5.4 0 5.4 4t-5.4 4h-5 6q6 0 6 4.3t-6 4.3H12m3.6 0V11"/>
           <path d="M17 7v4m5-4v4m-5 16v4m5-4v4" stroke-width="2.3"/>
