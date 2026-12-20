@@ -4189,10 +4189,10 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     const vagones=[...pista.svg.matchAll(/<use [^>]* x="([.\d-]+)" y="[.\d-]+" width="([.\d-]+)"/g)].map(([,a,b])=>[+a,+b]);
     eq(vagones.length,15,'357: quince vehículos como máximo');
     ok(vagones.every(([a,b],i)=>a>=pista.caja[0]&&a+b<=pista.caja[0]+pista.caja[2]&&(!i||vagones[i-1][0]+vagones[i-1][1]<a)), '357: no se montan los vagones aunque todos coincidan');
-    ok(pista.svg.includes('19 bloques')&&pista.svg.includes('Ahora')&&pista.svg.includes('#tv-locomotora'), '357: el rótulo cuenta también los bloques sin vagón');
+    ok(pista.svg.includes('19 bloques en 60 min')&&pista.svg.includes('Ahora')&&pista.svg.includes('#tv-locomotora'), '357: el rótulo cuenta también los bloques sin vagón');
   }
   const solo=F.caminoDeBloques(60,460,190,22,[{x:.5,ultimo:true}]);
-  ok(solo.svg.includes('1 bloque<')&&!solo.svg.includes('#tv-vagon'), '357: una sola locomotora para un bloque');
+  ok(solo.svg.includes('1 bloque en 60 min<')&&!solo.svg.includes('#tv-vagon'), '357: una sola locomotora para un bloque');
   // Lo que nunca dice: ni la tarjeta ni la tele (palabras enteras)
   const red60 = fs.readFileSync(new URL('../app/static/red.js', import.meta.url), 'utf8');
   const textos = [...red60.matchAll(/'([^'\n]*)'|`([^`\n]*)`/g)].map((m) => (m[1] ?? m[2]).replace(/\$\{[^}]*\}/g, ' ')).join(' ').toLowerCase(); // los textos, sin el código de dentro de `${…}`
