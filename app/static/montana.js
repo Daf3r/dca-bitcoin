@@ -4,7 +4,7 @@ import { situarVigias, saludarGuia, terminarSaludo, turnoVigias, pasoDelGuia, ll
 import { perfil, fachada, casaEnColor } from './arte-altura.js';
 import { dibujarLaguna, luzSobreAgua } from './laguna.js';
 import { sitioFauna, visitaFauna } from './arte-fauna.js';
-import { montarSierra, pasoDelTren } from './motor.js';
+import { montarSierra, pasoDelTren, prepararVia } from './motor.js';
 import { trazado, trenDeLaSierra } from './sierra.js';
 import { hoyISO, MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, satsEnAltitud, descripcionMontana, nombreHito, rotuloHito, nombreRefugio, refugioDeHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
 import { sinMovimiento, conAmbiente, quietudCalle, modoCalle, tallerCalle } from './movimiento.js';
@@ -1508,13 +1508,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   const via = trazado(W, H, horizonteVia, izq, techo, valle.canton.y);
   const hayVia = H - horizonteVia >= 72 && via.via - 48 * via.k >= techo && via.via + 4 < valle.canton.y;
   portada?.(W, H, textosCielo[0]?.[3] ?? techo, via.via - 32 * via.k);
-  if (hayVia) {
-    s = s.replace('<!--via-->', trenDeLaSierra(via, H));
-    const ancho = Math.round(via.tunel / via.k);
-    host.style.setProperty('--via-ancho', `${ancho}px`);
-    host.style.setProperty('--via-espera', `${(ancho + 154) / 18}s`);
-    host.style.setProperty('--via-inicio', `-${(ancho * .29 + 46) / 30}s`);
-  }
+  if (hayVia) s = s.replace('<!--via-->', trenDeLaSierra(via, H));
   host.style.setProperty('--v-peri-d', `${f1(valle.aves.dist)}px`); // (22B) cuánto vuelan los pericos
   const solV = c.sol[0] >= c.sx ? 1 : -1;
   const arbolV = valle.arbol ? alBordeDelPueblo({ ...valle.arbol, ...arbolDelPrimerDia(anios), sol: solV }, valle.forma, bx) : null;
@@ -1649,6 +1643,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
     orientarTinta('m-cara', c.sx, c.sy, c.sx + (derX0 - c.sx) * 0.35 / 0.55, H);
     // El libro y el mirador aíslan los planos en CSS. El agua queda detrás de la pesca.
     if (separar && !host.classList.contains('montana')) host.style.isolation = 'isolate';
+    prepararVia(host, hayVia ? via : null);
     host.replaceChildren(plantilla.content);
     colocarReloj(host);
     host.style.setProperty('--luna-ilum', f1(iluminacionLunar(window.libroCielo?.faseLunar() ?? 0.5)));
@@ -1714,7 +1709,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // Plantar al conocer la desembocadura. El sendero, el agua del lago y
   // los campos siguen por delante del bosque.
   if (compras > 0) plano.querySelector('.v-llano-g').insertAdjacentHTML('afterend',
-    bosque(W, H, bx, compras, plantas, plantar, pts, borde, techo, lg, ladera.quebrada));
+    bosque(W, H, bx, compras, plantas, plantar, pts, borde, techo, lg, ladera.quebrada, hayVia ? via : null));
   // Si el motor necesitó conectar el camino para medirlo, terminar
   // en el mismo turno. El libro nunca muestra un relieve a medias.
   if (plano !== host) yield;
@@ -2453,7 +2448,7 @@ function hojasDelBosque(W, borde, copas) {
  * pino vale por varias (tope de 60). Usa su propio azar: la forma de la montaña no cambia. El último se planta con una
  * animación corta si la compra es de esta sesión (`plantar`).
  */
-function bosque(W, H, bx, compras, plantas, plantar, pts, borde, techo, lg, quebrada) {
+function bosque(W, H, bx, compras, plantas, plantar, pts, borde, techo, lg, quebrada, puente) {
   const por = Math.ceil(compras / MAX_PINOS), n = Math.ceil(compras / por);
   const rnd = azar(7);
   // (Campamento 22C) El bosque crece en el borde del llano, al pie de la montaña, detrás del pueblo y del lago (antes era una fila de
@@ -2490,6 +2485,12 @@ function bosque(W, H, bx, compras, plantas, plantar, pts, borde, techo, lg, queb
     let a = hueco * (.46 + rnd() * .65) * crecimiento * (.64 + .36 * densidad);
     const an0 = a * 0.36;
     for (const [mx, my] of muestras) if (Math.abs(mx - x) < an0 + 5 && my < yb) a = Math.min(a, yb - my - 7);
+    // El tablero pertenece al plano medio, que se amplía un 5 % desde
+    // el centro. Dejar libre la vía incluso al inclinar el dispositivo.
+    if (puente && x < puente.tunel + 32 * puente.k + 16) {
+      const riel = puente.via + (puente.via - H / 2) * .05;
+      a = Math.min(a, yb - riel - 3 - semilla % 5);
+    }
     a = Math.max(6, Math.min(a, yb - techo - 8));
     const an = a * (.21 + .115 * densidad + .024 * Math.sin(semilla));
     const nuevo = plantar && i === n - 1 ? ' pino-nuevo' : '';
