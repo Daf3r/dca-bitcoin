@@ -140,7 +140,7 @@ La comparación y los campos se limpian al salir. El foco vuelve al botón de la
 
 ## 421 · Los precios mientras llega el libro
 
-Una vez dibujada la montaña, el valle adelanta la petición del histórico. Se reutiliza una sola vez si el intervalo sigue siendo el mismo. Si hay una consulta más reciente, su resultado tiene prioridad, también frente a reintentos. El saldo no espera al histórico y el Resumen puede situar el aviso de caída antes de mostrar la próxima parada.
+En el primer ensayo, el valle adelantaba la petición del histórico una vez dibujada la montaña. El campamento 431 la adelanta al primer saldo. Se reutiliza una sola vez si el intervalo sigue siendo el mismo. Si hay una consulta más reciente, su resultado tiene prioridad, también frente a reintentos. El saldo no espera al histórico y el Resumen puede situar el aviso de caída antes de mostrar la próxima parada.
 
 `node tests/diecisiete_apertura.mjs` retiene la primera respuesta, abre el Resumen, completa otra consulta y comprueba que el último cierre no desaparece al liberar la primera. También verifica que se comparte la petición de apertura.
 
@@ -283,6 +283,28 @@ unos 617 kB. Son medidas del laboratorio para la entrada.
 `python tests/test_api.py` compara las direcciones de las fuentes y los
 fondos. `node tests/dieciocho_ruta.mjs` cuenta las peticiones con el formulario
 en vertical oscuro y horizontal claro.
+
+## 431 · El aviso llega con la tarjeta
+
+En una segunda visita por HTTP/2, la montaña podía estar lista mucho antes
+de que llegara el histórico. Cuando aparecía el aviso de caída, el siguiente
+tramo se desplazaba 127 px en un móvil de 390 × 844. El libro conoce la
+primera fecha en cuanto pinta el saldo. Ahora puede pedir la serie mientras
+llega el paisaje. Si la red tarda, se puede seguir usando el Resumen.
+El libro solo reutiliza la respuesta cuando coincide el intervalo.
+
+En Chromium 161 se alternaron cinco aperturas por versión con una cuenta
+ficticia, efectos completos, 65 ms de latencia y 260 kB/s. En las cinco
+vueltas con caché, el desplazamiento pasó de 127 px a 0. En frío, la
+mediana hasta el saldo fue de 1.031 ms antes y 1.032 ms después. La montaña
+apareció a los 5.457 y 5.454 ms, respectivamente. La mejora comprobada es
+la estabilidad de la tarjeta en esa prueba. Un aviso que llega tarde
+todavía puede desplazarla.
+
+`node tests/diecisiete_apertura.mjs` retiene el módulo de la montaña y
+devuelve siete cierres ficticios. Comprueba que se comparte una sola
+petición y que el aviso conocido ya está presente cuando aparece el tramo.
+El caso del campamento 421 verifica además la respuesta tardía.
 
 ### Comprobación reproducible
 

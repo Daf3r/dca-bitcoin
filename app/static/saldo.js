@@ -8,7 +8,7 @@ import { pintarToca } from './cadencia.js';
 import { pintarOdometro } from './odometro.js';
 import { $, R, S, ajustarRol, esAdmin, avisoPrecio, precioVigente, adelantarResumen, quienAnota, vozLibro, rutaCercana } from './estado.js';
 import { dejarPintar, modoCalle, tallerCalle } from './movimiento.js';
-import { adelantarDetalles, primerasLecturas } from './apertura.js';
+import { adelantarDetalles, adelantarHistorico, primerasLecturas } from './apertura.js';
 
 /**
  * La voz de la página (campamento 17): a quien solo mira se le habla «del libro» y no de «tu» saldo. Los textos fijos de la página
@@ -478,6 +478,7 @@ function abrirLibro(plantilla) {
       const valle = contenido.querySelector('link[href^="/valle-inicial.js"]');
       const ultima = enlaces.indexOf(valle);
       document.head.append(...enlaces.splice(0, ultima + 1));
+      adelantarHistorico(R.items[0]?.fecha);
       // No detener la descarga del resto si falta algún detalle del paisaje.
       const relevo = lista.then(async ok => {
         if (ok) await dejarPintar();

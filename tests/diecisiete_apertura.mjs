@@ -41,9 +41,49 @@ async function historialAlAbrir(b,s) {
   } finally {soltar();await cerrar();}
 }
 
+// 431 · Incluso con la montaña pendiente, la portada ya conoce la fecha
+// de la primera compra. Si los cierres llegan antes que el dibujo, el aviso
+// debe ocupar su sitio desde el primer cuadro del tramo.
+async function serieAntesDelPaisaje(b,s) {
+  const {p,cerrar}=await pagina(b,s.url,{muestra:true,dia:'2026-12-12',efectos:'ninguno'});
+  p.setDefaultTimeout(20_000);
+  let soltar, peticiones=0;
+  const espera=new Promise(fin=>{soltar=fin;});
+  await p.route('**/valle-inicial.js?*',async ruta=>{
+    await espera;
+    await ruta.continue();
+  });
+  await p.route('**/api/historico?*',async ruta=>{
+    peticiones++;
+    const precios=Array.from({length:7},(_,i)=>[new Date(Date.now()-(7-i)*864e5).toISOString().slice(0,10),160000-10000*i]);
+    await ruta.fulfill({json:{precios}});
+  });
+  try {
+    await p.goto(s.url+'/?motor=svg',{waitUntil:'commit'});
+    await p.waitForFunction(()=>performance.getEntriesByName('libro:saldo').length>0);
+    await p.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>new URL(r.name).pathname==='/api/historico'));
+    assert.equal(peticiones,1);
+    await p.evaluate(()=>{
+      const tramo=document.getElementById('tramo');
+      const observar=new MutationObserver(()=>{
+        if(tramo.hidden)return;
+        window.primerAviso=!document.getElementById('caida').hidden;
+        observar.disconnect();
+      });
+      observar.observe(tramo,{attributes:true,attributeFilter:['hidden']});
+    });
+    soltar();
+    await p.waitForFunction(()=>window.primerAviso!==undefined);
+    assert(await p.evaluate(()=>window.primerAviso),'el aviso de caída no debe empujar el tramo al terminar la apertura');
+    assert.equal(peticiones,1);
+    console.log('431 · La primera tarjeta ya reserva el aviso conocido');
+  } finally {soltar();await cerrar();}
+}
+
 const b=await chromium.launch(), s=await servidor('portafolio');
 try {
   await historialAlAbrir(b,s);
+  await serieAntesDelPaisaje(b,s);
   for (const [width,height,unidad,letra=''] of [
     [320,568,'sats'], [412,823,'sats'], [1440,900,'sats'],
     [390,844,'btc'], [320,640,'usd','muy-grande'], [844,390,'usd'],

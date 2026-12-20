@@ -1,5 +1,4 @@
-import { desdeHistorico, leerHistorico } from './valle-inicial.js';
-import { leerCompras, leerDetalles, leerPrecio } from './apertura.js';
+import { inicioHistorico, leerCompras, leerDetalles, leerHistorico, leerPrecio } from './apertura.js';
 import { avisar } from './avisar.js';
 import { R, S, api, normalizar, vozLibro } from './estado.js';
 import { actualizarGraficos } from './mercado.js';
@@ -140,7 +139,9 @@ export async function cargarCompras() {
   if (!S.errorCarga && !(enTV() && teleEnSilencio())) revisarFiesta(primeraVez ? 2600 : 0);
 }
 
-export { desdeHistorico };
+export function desdeHistorico() {
+  return inicioHistorico(R.items[0]?.fecha);
+}
 
 let ultimaSerie = 0;
 export function cargarHistorico(intento = 0) {
