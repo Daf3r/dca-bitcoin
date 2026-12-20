@@ -159,7 +159,7 @@ export function caminoDeBloques(x0, x1, y, t, puntos, rotulo = true) {
   if (rotulo) {
     const x = rotulo === 'inicio' ? x0 : x1, n = puntos.length;
     const ahora = rotulo === 'ambos' ? `<tspan class="tc-ahora" x="${f1(x0)}" text-anchor="${x0 === izq ? 'start' : 'end'}">Ahora</tspan>` : '';
-    svg += `<text class="tc-rotulo" x="${f1(x)}" y="${f1(y - t * 1.89)}" text-anchor="${x === izq ? 'start' : 'end'}">Última hora · ${n} ${n === 1 ? 'bloque' : 'bloques'}${ahora}</text>`;
+    svg += `<text class="tc-rotulo" x="${f1(x)}" y="${f1(y - t * 1.89)}" text-anchor="${x === izq ? 'start' : 'end'}">${n} ${n === 1 ? 'bloque' : 'bloques'} en 60 min${ahora}</text>`;
   }
   return { caja: [izq - t, y - t * 3.1, der - izq + 2 * t, t * 4.2], svg };
 }

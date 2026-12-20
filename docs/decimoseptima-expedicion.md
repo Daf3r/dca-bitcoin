@@ -93,3 +93,15 @@ Del 1 de diciembre al 6 de enero, un osezno polar prepara su muñeco junto al ag
 El borde del lago reserva sitio al muñeco, la garza de la tarde, el pez que salta y los juncos. El pequeño pescador tiene la caña al lado de los patitos. La pareja que baja al muelle deja sitio al ave de primer plano y a la zona de toque del cuaderno de fauna.
 
 `node tests/diecisiete_ensenada.mjs` comprueba el saludo en el navegador, las fechas de entrada y salida, la pausa, el cruce de la manopla y el pez en seis encuadres y los turnos de la plaza con y sin tren. Para revisar las actividades y la resolución del lienzo al girar la pantalla se usan también `tests/catorce_recreo.mjs`, `tests/catorce_continuidad.mjs` y `tests/catorce_sin_tocar.mjs`.
+
+## 379 · La edad de cada dato
+
+En Gráficos, junto al precio de BTC y al ampliar, la señal muestra la fuente y el tiempo transcurrido desde la cotización. El reloj de la página actualiza el texto cada cinco segundos. La lectura de precio sigue siendo cada treinta. Si la cifra se repite cambian la hora y la señal, conservando el intervalo y el foco. La aplicación espera una respuesta al reconectar. Una cotización que el servidor considera vieja, una petición fallida o tres periodos sin recibir respuesta se marcan «Sin actualizar». La disponibilidad de los cierres históricos se indica aparte.
+
+La vía cuenta bloques de los últimos 60 minutos. El horario del nodo determina cuáles entran. Un vagón puede llevar varios. Si se interrumpe la conexión se marca el último dato. Pasados tres minutos de antigüedad, la estación cede su hueco y el detalle de la red conserva la última altura conocida.
+
+En TV, reloj, gráfica y último movimiento respetan la plaza, el lago, la vía y el escalador. En una pantalla estrecha la estación y el apunte se turnan si solo cabe uno. La deriva de la pantalla conserva su recorrido. El control temporal de salida sigue disponible con teclado y puntero.
+
+`node tests/diecisiete_pulso.mjs` corta y restablece la red del navegador de prueba. Comprueba una respuesta con el mismo precio, retraso, cierre parcial, fallo de histórico, vencimiento del nodo, diecinueve bloques juntos y las tarjetas en nueve tamaños. Se complementa con las pruebas de la gráfica ampliada, la sala y el andén. Los tamaños de TV se simulan en Chromium.
+
+Al llegar el oso se reponen los rótulos de la cima. El reloj comprueba su sitio en ese mismo fotograma. La prueba reproduce el hueco ocupado y revisa también la TV a 1280 × 720.
