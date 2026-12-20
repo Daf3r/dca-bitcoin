@@ -84,11 +84,21 @@ try {
     await p.waitForSelector('#db-volver:focus');
     assert.equal(await p.inputValue('#l-desde'),mes+'-01');
     assert.equal((await p.inputValue('#l-hasta')).slice(0,7),mes);
+    await p.locator('#db-dibujos').evaluate(el=>{
+      const cambios=new MutationObserver(registros=>{
+        for(const r of registros)for(const n of r.addedNodes)if(n.matches?.('.db-lamina'))el.cuenta++;
+      });
+      el.cuenta=0;
+      cambios.observe(el,{childList:true});
+    });
     await p.click('#db-volver');
     await p.waitForSelector('.db-mes:focus');
     assert.equal(await p.getAttribute('.db-mes:focus','data-mes'),mes);
     assert.deepEqual(await memoria(),antes);
+    const dibujos=()=>p.locator('#db-dibujos').evaluate(el=>el.cuenta);
+    assert.equal(await dibujos(),2,'al regresar se construye cada año una sola vez');
     await p.click('#db-sin');
+    assert.equal(await dibujos(),2,'ocultar las cifras conserva el paisaje y sus animaciones');
     assert.equal(await p.locator('.db-mes').count(),0);
     assert.doesNotMatch(await p.innerText('#d-bosques'),/\d|sats|BTC/);
     await cerrar();

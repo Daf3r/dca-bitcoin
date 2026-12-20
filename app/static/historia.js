@@ -1288,12 +1288,15 @@ function fichasDelBosque() {
     return { anio, fase, meses: bosqueDelAnio(anio, dias.get(anio) ?? []) };
   });
   const tope = Math.max(1, ...fichas.flatMap(a => a.meses.map(m => m.sats)));
-  return { fichas, tope };
+  return { fichas, tope, meta:R.meta };
 }
 
-function pintarBosques() {
-  const { fichas, tope } = fichasDelBosque();
-  $('db-dibujos').innerHTML = fichas.map((a, i) => panoramaBosque(a.meses, tope, a.fase, i === 1)).join('');
+// Una misma pareja para el paisaje, la tabla y la postal. La vista se
+// descarta al cerrar o se sustituye al elegir otro año.
+let pareja = null;
+function pintarDatosBosques() {
+  if (!pareja) return;
+  const { fichas, meta } = pareja;
   const sin = sinValores();
   $('db-opciones').hidden = sin;
   for (const [i, id] of ['db-total-antes','db-total-despues'].entries()) {
@@ -1309,7 +1312,7 @@ function pintarBosques() {
   $('db-izq').textContent = sin ? 'Antes' : antes.value;
   $('db-der').textContent = sin ? 'Después' : despues.value;
   $('db-fases').textContent = sin ? 'El refugio conserva las etapas alcanzadas.' :
-    'Refugio hacia ' + nombreHito(R.meta) + (R.meta < 1e8 ? ' sats' : '') + '. La altura de los pinos indica los sats comprados.';
+    'Refugio hacia ' + nombreHito(meta) + (meta < 1e8 ? ' sats' : '') + '. La altura de los pinos indica los sats comprados.';
   const filas = [nodo('tr'), ...MES_CORTO.map(() => nodo('tr'))];
   for (const [i, fila] of filas.entries()) {
     const encabezado = nodo('th', null, i ? MES_CORTO[i - 1] : 'Refugio');
@@ -1348,8 +1351,8 @@ function abrirGrabado(serie) {
     cuatroEstaciones(c);
     c.setAttribute('aria-label','Los tres osos bajo las flores, el aguacero, el viento de la tarde y los faroles de diciembre.');
   } else {
-    const { fichas, tope } = fichasDelBosque();
-    dosBosques(c, fichas, tope);
+    if (!pareja) return;
+    dosBosques(c, pareja.fichas, pareja.tope);
     c.setAttribute('aria-label','La misma ladera al alba y al atardecer. Los pinos representan meses con compras. Los tres osos recorren el bosque.');
   }
   papel.replaceChildren(c);
@@ -1398,21 +1401,25 @@ function elegirBosques(izq, der) {
   despues.replaceChildren(...anios.filter(a => a > izq).map(a => new Option(String(a), String(a))));
   antes.value = String(izq);
   despues.value = String(der);
-  pintarBosques();
+  pareja = fichasDelBosque();
+  const { fichas, tope } = pareja;
+  $('db-dibujos').innerHTML = fichas.map((a, i) => panoramaBosque(a.meses, tope, a.fase, i === 1)).join('');
+  pintarDatosBosques();
 }
-$('dh-comparar').addEventListener('click', () => {
+function abrirBosques(origen = null) {
   if (album.length < 2) return;
   const fin = Math.max(1, pagina);
-  regla.value = '50';
+  regla.value = origen?.posicion ?? '50';
   sinCifras.setAttribute('aria-pressed', 'false');
-  $('db-lista').setAttribute('aria-expanded', 'false');
-  $('db-datos').hidden = true;
+  $('db-lista').setAttribute('aria-expanded', String(!!origen));
+  $('db-datos').hidden = !origen;
   $('db-oso').innerHTML = pose('mochila', { tam: 64, plantar: false });
   $('db-calendario').replaceChildren(...MES_CORTO.map(mes => nodo('span', null, mes)));
-  elegirBosques(album[fin - 1].anio, album[fin].anio);
+  elegirBosques(origen?.izq ?? album[fin - 1].anio, origen?.der ?? album[fin].anio);
   bosques.showModal();
-  bosques.scrollTop = 0;
-});
+  bosques.scrollTop = origen?.desplazamiento ?? 0;
+}
+$('dh-comparar').addEventListener('click', () => abrirBosques());
 for (const s of [antes, despues]) s.addEventListener('change', () => elegirBosques(Number(antes.value), Number(despues.value)));
 regla.addEventListener('input', situarCorte);
 $('db-mandos').addEventListener('click', e => {
@@ -1423,7 +1430,7 @@ $('db-mandos').addEventListener('click', e => {
 });
 sinCifras.addEventListener('click', () => {
   sinCifras.setAttribute('aria-pressed', String(!sinValores()));
-  pintarBosques();
+  pintarDatosBosques();
 });
 $('db-lista').addEventListener('click', () => {
   const lista = $('db-datos');
@@ -1478,15 +1485,9 @@ volverBosques.addEventListener('click', () => {
   $('dh-bosque').open = true;
   scrollTo({top:o.y,behavior:'instant'});
   $('dh-comparar').focus({preventScroll:true});
-  $('dh-comparar').click();
-  elegirBosques(o.izq,o.der);
-  regla.value = o.posicion;
-  situarCorte();
-  $('db-datos').hidden = false;
-  $('db-lista').setAttribute('aria-expanded','true');
+  abrirBosques(o);
   const destino = bosques.querySelector(`[data-mes="${o.mes}"]`) ?? $('db-lista');
   destino.focus({preventScroll:true});
-  bosques.scrollTop = o.desplazamiento;
   destino.scrollIntoView({block:'nearest',behavior:'instant'});
 });
 document.addEventListener('libro:pestana', e => {
@@ -1495,6 +1496,7 @@ document.addEventListener('libro:pestana', e => {
 $('db-cerrar').addEventListener('click', () => bosques.close());
 bosques.addEventListener('close', () => {
   if (bosques.open) return;
+  pareja = null;
   for (const id of ['db-dibujos','db-oso','db-calendario','db-filas','db-antes','db-despues','db-izq','db-der','db-fases','db-total-antes','db-total-despues']) $(id).replaceChildren();
   regla.removeAttribute('aria-valuetext');
 });

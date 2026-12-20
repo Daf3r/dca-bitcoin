@@ -239,6 +239,19 @@ la tabla que lleva a los movimientos. «Sin cifras» retira los dos totales.
 verifica el mirador, la guía y la privacidad, y ejecuta axe en tres anchos.
 `node tests/cuarta_historia.mjs` prueba el PNG y la vuelta desde Movimientos.
 
+## 428 · El regreso al mismo bosque
+
+Al abrir un mes en Movimientos y volver a Historia, la comparación recupera
+ambos años, la posición del separador y el foco en ese mes. Antes dibujaba
+primero los años predeterminados y enseguida los elegidos. Ahora construye
+una sola pareja y la comparte con la tabla y la postal hasta cambiar de año
+o cerrar la ventana. Ocultar las cifras conserva la luz y el movimiento del
+paisaje.
+
+La prueba de ida y vuelta en `tests/cuarta_historia.mjs` cuenta los paisajes
+que se insertan en la página. Deben aparecer dos al regresar y ninguno más
+al ocultar las cifras. También compara la posición y el mes antes y después.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.
