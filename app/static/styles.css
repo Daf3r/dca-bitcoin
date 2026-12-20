@@ -15126,7 +15126,7 @@ html[data-contraste="alto"] :is(#dh-fecha,#dh-hojear,#dh-revivir,.dh-acciones .e
 #lista:not(:empty) {
   --camino:color-mix(in srgb,var(--lumbre) 67%,var(--s1));
   --paso:color-mix(in srgb,var(--txt) 12%,transparent);
-  border-radius:var(--tarjeta-radio); background:var(--plano); box-shadow:var(--realce);
+  border-radius:var(--tarjeta-radio); background-color:var(--s1); background-image:var(--plano); box-shadow:var(--realce);
 }
 @media (max-width:1099px) {
   #lista:not(:empty) { padding:0 7px 10px; border-radius:15px 15px 22px 22px; }
