@@ -1,4 +1,5 @@
 import { paradaEstrenada } from './rumbo.js';
+import { ico } from './iconos.js';
 import { archivo, escribano } from './arte-archivo.js';
 import { hundirMoneda } from './montana.js';
 import { satsConUnidad, revisionDeUbicacion, primerFaltante, leerMonto, leerSats, usdMovimiento, avanceEnTexto, comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, textoMeta, etapaAnterior, etapaSiguiente, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
@@ -651,16 +652,19 @@ function fichasWallet(caja, { elegida, apagada = null, razon = '', nueva = false
   caja.replaceChildren(...opciones.map((o) => {
     const b = Object.assign(document.createElement('button'), { type: 'button', className: o.v === 'nueva' ? `h-ficha h-ficha-nueva${o.destaca ? ' destaca' : ''}` : 'h-ficha' });
     b.dataset.v = o.v;
+    if (o.v !== 'nueva') b.insertAdjacentHTML('afterbegin', ico(o.v === 'q' ? 'exchange' : 'billetera'));
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', String(o === marcada));
     b.tabIndex = o === foco ? 0 : -1;
+    const datos = Object.assign(document.createElement('span'), { className: 'h-ficha-datos' });
+    b.append(datos);
     if (o.color) {
       const punto = Object.assign(document.createElement('i'), { className: `h-ficha-c ${o.color}` });
       punto.setAttribute('aria-hidden', 'true');
-      b.append(punto);
+      datos.append(punto);
     }
-    b.append(Object.assign(document.createElement('span'), { className: 'h-ficha-n', textContent: o.nombre })); // el nombre, siempre como texto
-    if (o.v !== 'nueva') b.append(Object.assign(document.createElement('small'), { className: 'h-ficha-s', textContent: satsConUnidad(o.sats) }));
+    datos.append(Object.assign(document.createElement('span'), { className: 'h-ficha-n', textContent: o.nombre })); // el nombre, siempre como texto
+    if (o.v !== 'nueva') datos.append(Object.assign(document.createElement('small'), { className: 'h-ficha-s', textContent: satsConUnidad(o.sats) }));
     if (o.off) {
       b.setAttribute('aria-disabled', 'true');
       b.append(Object.assign(document.createElement('span'), { className: 'sr', textContent: ` (${razon})` }));
@@ -1026,6 +1030,7 @@ function pintarAtajo(boton, titulo, valor) {
   if (boton.textContent === titulo + ' ' + importe + resto) return;
   const rotulo = document.createElement('span');
   rotulo.textContent = titulo;
+  rotulo.insertAdjacentHTML('afterbegin', ico(boton.id === 'h-habitual' ? 'monedas' : 'rayo'));
   const dolares = document.createElement('strong');
   dolares.textContent = importe;
   boton.replaceChildren(rotulo, ' ', dolares, resto);

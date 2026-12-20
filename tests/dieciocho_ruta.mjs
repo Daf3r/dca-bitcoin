@@ -195,6 +195,45 @@ async function comprobarGlobo(p) {
   await p.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),previo);
 }
 
+// La figura ocupa el hueco que deja el texto. Medimos también el título
+// partido en dos líneas porque la hoja puede caber aunque lo tape la X.
+async function comprobarAnotar(p) {
+  for (const [width, letra] of [[320,'muy-grande'],[390,'']]) {
+    await p.setViewportSize({width,height:844});
+    await p.evaluate(valor=>window.libroAcc.fijarLetra(valor),letra);
+    await p.click('#anotar');
+    await p.waitForSelector('#hoja.abierta');
+    for (const tipo of ['compra','venta','traslado']) {
+      const opcion=p.locator('#h-tipo [data-tipo="'+tipo+'"]');
+      if(tipo!=='compra') await opcion.click();
+      assert.equal(await opcion.getAttribute('aria-pressed'),'true');
+      const datos=await p.evaluate(()=>{
+        const el=selector=>document.querySelector(selector);
+        const rango=document.createRange();
+        rango.selectNodeContents(el('#hoja-t'));
+        // El destino del traslado también forma parte del nombre accesible.
+        // Solo el título impreso ocupa sitio delante de la X.
+        const recorrido=el('#hoja-t .sr');
+        if(recorrido)rango.setEndBefore(recorrido);
+        const cerrar=el('#hoja-cerrar').getBoundingClientRect();
+        const oso=el('#h-emblema').getBoundingClientRect();
+        const panel=el('.hoja-panel');
+        const titulo=[...rango.getClientRects()].every(c=>c.left>=oso.right && c.right<=cerrar.left);
+        const destino=[...panel.querySelectorAll('.h-ficha')].every(b=>{
+          const marca=b.querySelector('.ico')?.getBoundingClientRect();
+          return !marca?.width || marca.right<=b.querySelector('.h-ficha-datos').getBoundingClientRect().left;
+        });
+        return {titulo,destino,cierre:cerrar.width>=44 && cerrar.right<=innerWidth,
+          desborde:panel.scrollWidth-panel.clientWidth,quieto:el('.hoja-cab').getAnimations({subtree:true}).length};
+      });
+      assert.deepEqual(datos,{titulo:true,destino:true,cierre:true,desborde:0,quieto:0},width+' / '+tipo);
+    }
+    await p.click('#hoja-cerrar');
+    await p.waitForSelector('#hoja.abierta',{state:'detached'});
+  }
+  console.log('400 · Anotar, los tres títulos y el espacio del cierre');
+}
+
 const nav = await chromium.launch(), libro = await servidor('portafolio');
 try {
   for (const [lector, tema, letra, medidas] of [
@@ -264,6 +303,7 @@ try {
         console.log('392 ·',tema,width,'altitud, lectura, farol y vuelta a la cima');
       }
       if(lector)await comprobarFechas(p);
+      else await comprobarAnotar(p);
     } finally {await cerrar();}
   }
 } finally {
