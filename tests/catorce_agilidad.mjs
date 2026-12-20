@@ -49,16 +49,25 @@ try {
     rueda:getComputedStyle(b,'::before').content, letra:getComputedStyle(b).fontSize,
   }));
   const metaInicial=await medirMeta();
-  // El degradado de la barra y el plano que recibirá la textura
+  // El degradado de la barra y el plano que recibirá el valle
   // deben estar en su posición definitiva antes de cargar el paisaje.
   const medirSuelo=()=>p.evaluate(()=>{
     const pie=getComputedStyle(document.body,'::after');
     return [pie.height,pie.backgroundImage];
   });
   const sueloInicial=await medirSuelo();
-  const planoCompleto=await p.locator('#montana').evaluate(el=>{
-    const capa=getComputedStyle(el,'::after');
-    return Math.abs(parseFloat(capa.height)-el.getBoundingClientRect().height)<1;
+  // 408 · La sierra inicial ya es SVG. El grano del ::after solo se
+  // activa en equipos grandes y no debe decidir si el plano está completo.
+  const plano = () => p.locator('#montana').evaluate(el => {
+    const {x,y,width,height} = el.getBoundingClientRect();
+    return {x,y,width,height};
+  });
+  const suelo = await plano();
+  const primerPlano = p.locator('#montana > .albor');
+  const dibujo = await primerPlano.evaluate(e => {
+    const {x,y,width,height} = e.getBoundingClientRect();
+    return {x,y,width,height,soporte:!!e.querySelector('svg use[href="#alb-valle"]'),
+      libre:getComputedStyle(e).pointerEvents === 'none'};
   });
   const temprano=await p.evaluate(()=>({
     tarjeta:document.querySelector('#toca-txt').getBoundingClientRect().width>0,
@@ -170,7 +179,10 @@ try {
   assert.deepEqual(metaInicial,await medirMeta(),'la meta se reconoce y se puede tocar desde el primer saldo');
   assert.ok(metaInicial.alto>=47.5);
   assert.deepEqual(await medirSuelo(),sueloInicial,'al llegar el libro no cambia el fundido sobre la barra');
-  assert.ok(planoCompleto,'la segunda sierra ocupa el plano de la textura desde el principio');
+  assert.ok(suelo.width>0 && suelo.height>0);
+  assert.deepEqual(dibujo,{...suelo,soporte:true,libre:true},'la sierra cubre el plano inicial sin bloquear los gestos');
+  assert.deepEqual(await plano(),suelo,'al montar el valle se conserva el encuadre');
+  assert.equal(await primerPlano.count(),0,'la sierra inicial se retira al montar la interactiva');
   assert.deepEqual(await p.evaluate(()=>window.relevo),[[true,false]],'un solo relevo entre la cubierta y el libro');
   assert.equal(await p.evaluate(()=>window.retiradas),1,'la cubierta se retira una sola vez');
   assert.equal(await p.locator('link[rel="stylesheet"][href^="/styles.css"]').count(),1);
