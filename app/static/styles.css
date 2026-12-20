@@ -94,20 +94,32 @@ button, input { font: inherit; color: inherit; }
 .montana { position: absolute; inset: 0; isolation: isolate; }
 /* Antes del primer dibujo, la luz y la cordillera ya siguen la hora local.
    Al insertar el SVG se retiran ambos planos sin temporizadores ni descargas. */
-#montana:empty, .tv-apertura {
+#montana:empty, .albor, .tv-apertura {
   background: radial-gradient(ellipse 33% 32% at 82% 53%, var(--halo), transparent),
     linear-gradient(var(--c0), var(--c1) 32%, var(--c2) 50%, var(--c3) 65%, var(--c4));
 }
-#montana:empty::before, #montana:empty::after, .tv-apertura::before, .tv-apertura::after {
+#montana:empty::before, #montana:empty::after {
   content: ""; position: absolute; inset: 56% 0 0; pointer-events: none; opacity: .68;
   background: linear-gradient(var(--lejos), var(--c3) 76%);
   clip-path: polygon(0 28%, 8% 20%, 14% 23%, 21% 14%, 28% 26%, 34% 30%, 47% 11%, 51% 13%,
     60% 0, 67% 18%, 72% 21%, 78% 30%, 88% 13%, 92% 22%, 95% 20%, 100% 24%, 100% 100%, 0 100%);
 }
-/* Esta misma capa lleva el grano al llegar el paisaje. Se mantiene
-   a tamaño completo y se dibuja la sierra solo en el 30 % inferior. */
-.tv-apertura { position:absolute; inset:0; z-index:0; pointer-events:none; }
-#montana:empty::after, .tv-apertura::after {
+/* 408 · La ladera queda centrada sobre la posición de la futura cumbre.
+   El primer replaceChildren de la montaña retira el dibujo entero. */
+html[data-cielo="noche"] { --alb-sol:0; }
+.tv-apertura, .albor { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.tv-apertura > svg, .montana > .albor > svg {
+  position:absolute; bottom:0; left:63%; height:60%; max-height:min(144vw,calc(100% - 280px));
+  width:auto; aspect-ratio:5/3; overflow:visible; transform:translateX(-50%);
+}
+@media (min-width:700px) {
+  .tv-apertura > svg, .montana > .albor > svg { height:74%; max-height:calc(100% - 246px); left:67%; }
+}
+@media (min-width:1100px), (orientation:landscape) and (min-width:570px) and (max-height:540px) {
+  .tv-apertura > svg, .montana > .albor > svg { height:84%; max-height:none; left:69%; }
+}
+/* El resto de las portadas comparte esta capa con el grano. */
+#montana:empty::after {
   top: 0; opacity: .84; background: linear-gradient(var(--medio) 70%, var(--pino0));
   clip-path: polygon(0 73.6%, 8% 76.6%, 20% 81.7%, 28% 79%, 44% 84.1%, 50% 83.5%, 59% 85.3%,
     70% 80.2%, 75% 80.8%, 89% 74.8%, 100% 72.4%, 100% 100%, 0 100%);

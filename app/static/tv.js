@@ -1111,6 +1111,7 @@ function prepararTele() {
   vestirEstacion();
   apertura = document.createElement('div');
   apertura.className = 'tv-apertura';
+  apertura.innerHTML = '<svg viewBox="-300 0 600 360" focusable="false"><use href="#alb-valle"/></svg>';
   apertura.setAttribute('aria-hidden','true');
   $('montana').after(apertura);
   limiteApertura = setTimeout(quitarApertura,2500);

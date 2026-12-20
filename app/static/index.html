@@ -205,6 +205,64 @@
 </i> <span id="minicab-precio"></span><span class="sr"> Volver arriba</span></button>
 <!-- Sprite de iconos (iconos.js): un solo trazo para todo. -->
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <!-- 408 · Un mismo grabado para la espera del libro y el cambio de tamaño de la tele. -->
+  <defs>
+    <linearGradient id="alb-monte" x1=".3" x2=".55" y2=".94">
+      <stop stop-color="var(--medio)"/><stop offset="1" stop-color="var(--monte-sombra)"/>
+    </linearGradient>
+    <radialGradient id="alb-sol">
+      <stop offset=".43" stop-color="var(--astro)"/><stop offset=".46" stop-color="var(--halo)"/>
+      <stop offset="1" stop-color="var(--astro)" stop-opacity="0"/>
+    </radialGradient>
+    <path id="alb-pino" d="M0 0l6 19-3-1 6 12-4-1 6 12-10-2v5h-2v-5l-10 2 6-13-4 2 6-13-3 2Z"/>
+    <g id="alb-bosque">
+      <use href="#alb-pino" x="-20" y="4"/>
+      <use href="#alb-pino" transform="translate(-7 16) scale(.7)"/>
+      <use href="#alb-pino" transform="translate(7 -14) scale(1.45)"/>
+      <use href="#alb-pino" transform="translate(19 4) scale(.9)"/>
+    </g>
+    <g id="alb-valle">
+      <circle opacity="var(--alb-sol,1)" fill="url(#alb-sol)" cx="74" cy="52" r="64"/>
+      <path fill="var(--nube)" opacity=".65" d="M35 85q1-6 10-5 5-9 14-5 8-16 20-3 7-3 11 5 8-3 14 3 13-1 13 5ZM-195 59q5-7 19-6 8-14 24-9 10-7 21 5 16-2 27 10ZM-96 105q3-7 13-4 13-11 19-3 9-2 13 7Z"/>
+      <path fill="var(--nieve)" opacity="var(--estrellas)" d="M76 40l1.4 6 6 1.5-6 1L76 55l-1.5-6.5-5.5-1 5.5-1.5Zm19 24 1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1ZM-116 13l1.4 5 4 1-4 1.2L-116 25l-1-4.8-4-1.2 4-1Zm40 37 1 3 3 1-3 1-1 3-1-3-3-1 3-1Zm212 36 2 4 4 2-4 1-2 5-1-5-4-1 4-2Z"/>
+      <path fill="var(--lejos)" opacity=".72" d="M-2000 120-1234 182-1150 154-1005 180-920 172-790 196-707 160-664 180-600 153-539 189-510 176-472 182-418 156-385 176-306 152-269 169-226 138-149 151l38-46 43 48L36 138l41 17 42-61 30 32 26-12 43 31 94-46 80 42 64-36 32 21 48-27 95 41 78-36 112 34 250-16H2000V310H-2000Z"/>
+      <path fill="var(--medio)" d="M-2000 175-1321 205-1000 170-905 207-802 181-690 205-589 175-522 206-486 171-413 199-301 163-225 200l27-13 72 26 185-33 53 7 44-36 29 12 100-69 103 96 107 25 131-48 92 45 161-53 244 51 239-38H2000V360H-2000Z"/>
+      <path fill="url(#alb-monte)" d="M-259 287l108-89 8-18 36-22 27-55 17-8 35-59 12-5L0 3l17 57 15 13 14 49 22 21 37 87 75 57Z"/>
+      <path fill="var(--monte-sombra)" opacity=".64" d="M0 3l17 57 15 13 14 49 22 21 37 87 38 29-82-27-13-27-29-25 2-42-17-23 4-33-17 16L5 57Z"/>
+      <path fill="var(--nieve)" opacity=".2" d="M-197 267l89-94 28-70 17-8 35-59L-44 95l-45 80-18 9ZM0 3l3 52-33 68 4-27-7-7ZM35 107l22 57 4 22-30-51Z"/>
+      <path fill="var(--monte-sombra)" opacity=".41" d="M-153 213l79-52 59-96-60 127-57 42 76-34-15 19-29 11-91 23Zm118 20 59-114 54 103-36-9-9-69-27 43-11 50Z"/>
+      <path fill="var(--nieve)" d="M-64 97l36-61 12-5L0 3l17 57 15 13 7 27-15-18-5 4L7 54l-3 9-13-14-9 26-5-3-4 17-4-18-12 14 8-23Z"/>
+      <path fill="var(--medio)" opacity=".48" d="M0 3l4 37 13 20 8 20 14 20-15-18-5 4L7 54l-3 9-13-14-14 23 9-27-14-9 12-5Z"/>
+      <path fill="var(--monte)" d="M-2000 240Q-1010 71-700 260L-559 191-453 216-401 179-324 203l70 22 88-19 87 39 55 18 136-54 62 9 115-28 77 13 127 32 148-30Q860 175 1370 237H2000V360H-2000Z"/>
+      <path fill="var(--nieve)" opacity=".26" d="M-104 256l88-5 55 2-81 3 34 3-77 3 43 4-33 1Z"/>
+      <g fill="var(--pino0)">
+        <use href="#alb-bosque" x="-153" y="206"/><use href="#alb-bosque" x="54" y="206"/>
+        <use href="#alb-bosque" transform="translate(-110 230) scale(.62)"/>
+        <use href="#alb-bosque" transform="translate(-50 246) scale(.5)"/>
+        <path d="M-2000 360Q-1152 166-650 251T-210 234Q-105 230-46 274L75 232 238 203 446 222 692 274 960 225Q1154 179 2000 300V360H-2000Z"/>
+      </g>
+      <g transform="translate(-83 251)">
+        <path fill="var(--monte-sombra)" d="M6-16h5v12H6Z"/>
+        <path fill="var(--nieve)" opacity=".45" d="M8-18c-6-5 3-6-3-11s-4-11-1-12c-2 8 16 11 7 20l-1 3Z"/>
+        <path fill="var(--monte-sombra)" d="M-15 1v15h33V1L9-8H-6Z"/>
+        <path fill="var(--medio)" d="M-14 2l9-10 9 10v14h-18Z"/>
+        <path fill="var(--astro)" d="M-19 4l14-16h15L24 4H6L-5-8-15 4Z"/>
+        <path fill="#ffc46e" d="M-8 16V6h6v10ZM8 7h3v5H8Zm5 0h3v5h-3Z"/>
+      </g>
+      <g fill="var(--pino1)">
+        <path d="M-2000 350Q-1333 238-908 280Q-719 312-580 246Q-510 209-306 259Q-222 199-125 263L-73 276 43 297 209 216 346 248 520 275 713 241Q940 195 1237 305L2000 286V360H-2000Z"/>
+        <use href="#alb-bosque" transform="translate(-499 216) scale(1.2)"/>
+        <use href="#alb-bosque" transform="translate(-468 180) scale(1.72)"/>
+        <use href="#alb-bosque" transform="translate(-428 197) scale(1.2)"/>
+        <use href="#alb-bosque" transform="translate(260 132) scale(2.4)"/>
+        <use href="#alb-bosque" transform="translate(-185 210) scale(2)"/>
+        <use href="#alb-bosque" transform="translate(87 199) scale(2.2)"/>
+        <use href="#alb-bosque" x="16" y="260"/>
+        <use href="#alb-bosque" transform="translate(-125 260) scale(.84)"/>
+      </g>
+      <path fill="none" stroke="#ffcb74" opacity=".74" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".4 10" d="M-88 273c1 9 68 14 64 26-6 15-135 17-145 62"/>
+    </g>
+  </defs>
   <linearGradient id="tr-cobre" x2=".8" y2="1">
     <stop stop-color="#e37026"/><stop offset=".52" stop-color="#ffac3d"/><stop offset="1" stop-color="#ffdc89"/>
   </linearGradient>
@@ -247,7 +305,9 @@
   <symbol id="red-cubo" viewBox="0 0 16 18" overflow="visible"><path class="cb-t" d="M0 4.5 8 .5l8 4-8 4Z"/><path class="cb-l" d="M0 4.5l8 4v9l-8-4Z"/><path class="cb-r" d="m8 8.5 8-4v9l-8 4Z"/></symbol>
 </svg>
 <section class="escena" aria-labelledby="t-saldo">
-  <div class="montana" id="montana"></div>
+  <div class="montana" id="montana">
+    <div class="albor" aria-hidden="true"><svg viewBox="-300 0 600 360" focusable="false"><use href="#alb-valle"/></svg></div>
+  </div>
   <svg id="m-laguna" aria-hidden="true" focusable="false"></svg>
   <header class="cima">
     <div class="cima-izq">
