@@ -2127,7 +2127,7 @@ const PRONOSTICOS = {
  * `haceUnAnio` solo existe si hay un año de historia; los `clasificados` son tres avisos con humor sobre tu camino; el `pronostico` es el
  * clima de la montaña (de la época del año), **nunca del precio**. `altitud` (0 a 1) es para el grabado.
  */
-export function diario(R, hoy = hoyISO()) {
+export function diario(R, hoy = hoyISO(), destino = R?.etapa) {
   if (!R?.nCompras) return null;
   const compras = R.items.filter((c) => c.tipo !== 'venta');
   const sem = semana(hoy);
@@ -2149,10 +2149,11 @@ export function diario(R, hoy = hoyISO()) {
   const haceAnio = e ? { fecha: e.fecha, sats: e.sats, hoy: R.sats, subiste: e.subiste,
     texto: e.subiste > 0 ? `Hace un año el libro tenía ${entero(e.sats)} sats. Hoy tiene ${entero(R.sats)}: ${entero(e.subiste)} más.` : `Hace un año el libro tenía ${entero(e.sats)} sats. Hoy tiene ${entero(R.sats)}.` } : null;
   const alcanzado = [...(R.camino ?? [])].filter((h) => h.mayor && h.fecha).at(-1);
-  const faltan = Math.max(0, Math.ceil(R.etapa - R.sats));
+  // El clasificado acompaña a la próxima parada. El titular y el grabado siguen las etapas ya conquistadas.
+  const faltan = Math.max(0, Math.ceil(destino - R.sats));
   const unidad = R.paso === 2 ? 'quincenas' : 'semanas';
   const clasificados = [
-    `SE BUSCAN ${entero(faltan)} sats para llegar a ${metaTxt(R.etapa)}. Sin prisa. Razón: la vista.`,
+    `SE ${faltan === 1 ? 'BUSCA' : 'BUSCAN'} ${satsConUnidad(faltan)} para llegar a ${textoMeta(destino)}. Sin prisa. Razón: la vista.`,
     R.racha >= 2 ? `SE OFRECE racha de ${R.racha} ${unidad} seguidas. Poco uso, mucho cariño.` : 'SE ACEPTAN paciencia y buen humor. Experiencia no necesaria.',
     alcanzado ? `SE REGALA vista desde el campamento ${nombreHito(alcanzado.m)}. Buenas condiciones, sin vecinos ruidosos.` : 'SE ALQUILA el primer campamento, con vista al sendero. Tienda incluida.',
   ];

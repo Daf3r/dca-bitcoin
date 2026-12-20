@@ -333,6 +333,49 @@ async function comprobarEntrada(navegador) {
   } finally {srv.parar();}
 }
 
+// 405 · En escritorio la tarjeta vive en una columna estrecha. Las extras
+// cuentan para llegar, pero no deben convertirse en la referencia habitual.
+async function comprobarPrimeras(navegador) {
+  const srv=await servidor('hoy');
+  try {
+    const {p,abrir,cerrar}=await pagina(navegador,srv.url,{
+      width:1280,height:800,efectos:'ninguno',config:{pestanas:'si'},
+    });
+    try {
+      p.setDefaultTimeout(40_000);
+      let segunda=false;
+      await p.route('**/api/compras',async ruta=>{
+        const respuesta=await ruta.fetch(), [una]=await respuesta.json();
+        // Con la extra quedará un solo sat. La compra habitual vale 100 sats.
+        const extra={...una,extra:true,sats:segunda?49_899:49_999};
+        const json=segunda?[extra,{...una,id:una.id+1,extra:false,sats:100}]:[extra];
+        await ruta.fulfill({response:respuesta,json});
+      });
+      await abrir();
+      await p.waitForSelector('#com-cantidad:not(:empty)');
+      assert.equal(await p.textContent('#com-aporte'),'Solo extras');
+      assert.match(await p.textContent('#dia-clasif'),/SE BUSCA 1 sat para llegar a 50k sats/);
+      assert.match(await p.innerText('#com-txt'),/^Falta 1 sat$/);
+      assert.doesNotMatch(await p.innerText('#com-estimacion'),/cubriría|faltarían/);
+      assert.ok(await p.locator('#t-comienzo').evaluate(el=>{
+        const palabra=document.createRange();
+        palabra.setStart(el.firstChild,0);
+        palabra.setEnd(el.firstChild,'Rumbo'.length);
+        return palabra.getClientRects().length===1 && el.scrollWidth<=el.clientWidth;
+      }), 'Rumbo cabe entero en la columna de escritorio');
+      segunda=true;
+      await p.setViewportSize({width:320,height:680});
+      await abrir();
+      await p.waitForSelector('#com-cantidad:not(:empty)');
+      assert.equal(await p.innerText('#com-cantidad'),'100 sats');
+      assert.match(await p.innerText('#com-txt'),/^Falta 1 sat$/);
+      assert.match(await p.innerText('#com-estimacion'),/Una compra igual/);
+      assert.ok(await p.locator('#comienzo').evaluate(el=>el.scrollWidth<=el.clientWidth));
+      console.log('405 · Primeras compras y extras en dos anchos');
+    } finally {await cerrar();}
+  } finally {srv.parar();}
+}
+
 const nav = await chromium.launch(), libro = await servidor('portafolio');
 try {
   for (const [lector, tema, letra, medidas] of [
@@ -409,6 +452,7 @@ try {
       else await comprobarAnotar(p);
     } finally {await cerrar();}
   }
+  await comprobarPrimeras(nav);
   await comprobarEntrada(nav);
 } finally {
   await nav.close();

@@ -1,11 +1,11 @@
-import { satsConUnidad, usdMovimiento, aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, parteCustodia, ubicacionSats, usd, usd0 } from './lib.js';
+import { satsConUnidad, usdMovimiento, aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, textoMeta, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, parteCustodia, ubicacionSats, usd, usd0 } from './lib.js';
 import { diaCorto, domingo, rachaTxt } from './cadencia.js';
 export { rachaTxt, semanas } from './cadencia.js';
 import { cuadrar,enPausa } from './cuentas.js';
-import { mirador } from './arte-constancia.js';
+import { mirador, mapaDeBolsillo } from './arte-constancia.js';
 import { pintarAnillo } from './anillo.js';
 import { dual, pegado, pegarHtml } from './cifras.js';
-import { $, R, S, esAdmin, vozLibro } from './estado.js';
+import { $, R, S, esAdmin, vozLibro, rutaCercana } from './estado.js';
 import { abrirComprobante } from './comprobante.js';
 import { abrirHoja } from './hoja.js';
 import { plazo } from './pintar.js';
@@ -758,18 +758,25 @@ export function pintarComienzo() {
   const ver = R.nCompras > 0 && R.nCompras < 3;
   $('comienzo').hidden = !ver;
   if (!ver) return;
-  const falta = R.etapa - R.sats;
-  const porCompra = R.nHabituales ? R.satsHabituales / R.nHabituales : R.satsComprados / R.nCompras; // sin las extra
-  const compras = Math.max(1, Math.ceil(falta / porCompra));
-  const lb = vozLibro();
-  $('t-comienzo').textContent = `${compras === 1 ? 'Una compra más' : `${compras} compras más`} para ${R.etapa === 1e5 ? (lb ? 'la primera etapa' : 'tu primera etapa') : `los ${nombreMeta(R.etapa)}`}`;
-  pegado($('com-txt'), lb ? `Faltan ${entero(falta)} sats para ${nombreMeta(R.etapa)}. Las compras rondan ${entero(porCompra)} sats cada una.` : `Te faltan ${entero(falta)} sats para ${nombreMeta(R.etapa)}. Tus compras rondan ${entero(porCompra)} sats cada una.`);
-  $('com-racha').textContent = rachaTxt(R.racha);
-  $('com-racha-sub').textContent = !lb&&enPausa(S.plan?.plan,hoyISO()) ? 'Recordatorios en pausa' : R.racha
-    ? (lb ? `sigue con una compra antes del ${domingo(R.venceSemanas)}` : `sigue si vuelves a comprar antes del ${domingo(R.venceSemanas)}`)
-    : (lb ? 'empieza de nuevo con la próxima compra' : 'empieza de nuevo con tu próxima compra');
-  const despues = R.hitos.filter((h) => !h.fecha && h.m > R.meta && h.m <= 1e8).map((h) => nombreHito(h.m));
-  const lista = despues.length > 1 ? `${despues.slice(0, -1).join(', ')} y ${despues.at(-1)}` : despues[0] ?? nombreHito(1e8);
-  $('com-despues').textContent = lista.replace(/ BTC/g, '\u00a0BTC');
+  const meta = rutaCercana().paradas[0]?.m ?? R.etapa;
+  const falta = meta - R.sats;
+  if (!$('com-mapa').firstChild) $('com-mapa').innerHTML = mapaDeBolsillo();
+  $('t-comienzo').textContent = `Rumbo a ${textoMeta(meta)}`;
+  pegado($('com-txt'), `${falta === 1 ? 'Falta' : 'Faltan'} ${satsConUnidad(falta)}`);
+
+  // Un extra puede adelantar la parada, pero no fija el importe de la
+  // siguiente compra. La cuenta usa exactamente los sats que se muestran.
+  const habitual = R.nHabituales ? Math.round(R.satsHabituales / R.nHabituales) : 0;
+  const compras = habitual ? Math.ceil(falta / habitual) : 0;
+  $('com-aporte').textContent = !habitual ? 'Solo extras' :
+    R.nHabituales > 1 ? 'Media habitual' : R.nCompras === 1 ? 'Primera compra' : 'Compra habitual';
+  $('com-cantidad').textContent = satsConUnidad(habitual || R.satsComprados);
+  pegado($('com-estimacion'), !habitual ? 'El ritmo se calcula con las compras habituales.' :
+    compras === 1 ? 'Una compra igual cubriría lo que falta.' : `A ese paso faltarían ${entero(compras)} compras.`);
+
+  $('com-racha').textContent = R.racha ? rachaTxt(R.racha) : 'Sin racha';
+  $('com-racha-sub').textContent = !vozLibro() && enPausa(S.plan?.plan,hoyISO()) ? 'Recordatorios en pausa' : R.racha
+    ? `Hasta el ${domingo(R.venceSemanas)} para mantenerla.`
+    : 'Empieza con la próxima compra habitual.';
 }
 $('com-anotar').addEventListener('click', () => abrirHoja());

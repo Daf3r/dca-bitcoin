@@ -82,3 +82,37 @@ export function mirador(postal) {
     ${postal?.prado ?? ''}
   </svg>`;
 }
+
+// 405 · El mapa de bolsillo solo se despliega con una o dos compras.
+// El itinerario ilustrado es decorativo, sin escala ni cifras personales.
+export function mapaDeBolsillo() {
+  return `<svg viewBox="0 0 134 106" aria-hidden="true" focusable="false">
+    <ellipse cx="65" cy="93" rx="54" ry="7" fill="#021b26" opacity=".28"/>
+    <path fill="#bb7544" d="M7 29 44 16 79 27 118 14 125 82 82 95 45 84 5 97Z"/>
+    <path fill="#ffe4a6" d="M7 26 44 13 79 24 118 11 125 79 82 92 45 81 5 94Z"/>
+    <path fill="#fff3cd" d="M7 26 44 13 45 81 5 94ZM79 24 118 11 125 79 82 92Z"/>
+    <path fill="#82b795" d="M11 30 44 18 79 29 114 17 120 75 82 87 45 76 10 87Z"/>
+    <path fill="#71a372" d="M44 18 79 29 82 87 45 76Z"/>
+    <path fill="#568774" d="M11 64Q45 34 59 53T118 51L120 75 82 87 45 76 10 87Z"/>
+    <path fill="#9ce3ea" d="M11 38Q36 40 40 49T63 63Q88 64 85 86L78 86Q84 68 59 67T34 53Q31 46 11 47Z"/>
+    <path stroke="#fffae1" stroke-width="1.6" fill="none" d="M12 41Q33 41 38 51T58 64Q87 66 82 86"/>
+    <path fill="#297365" d="M52 40 69 6 79 22 87 13 103 43 79 50Z"/>
+    <path fill="#194c50" d="M69 6 75 39 80 46 90 43Z"/>
+    <path fill="#fff7da" d="M60 24 69 6 80 24 73 21 71 25 67 20ZM80 24 87 13 95 28 87 23 85 27Z"/>
+    <path stroke="#fff6ce" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round" fill="none" d="M27 74C54 69 39 42 60 45S75 73 101 52"/>
+    <g fill="#165443">
+      <path d="m18 59 9-22 9 22-5-2 6 10-20-1 6-10Zm9-21 6-14 6 14-4-1 6 9-16-1 5-9Z"/>
+      <path d="m61 65 7-17 7 17-4-2 6 11-18-2 6-10ZM13 35l5-11 5 11-3-1 4 7-12 1 4-8Z"/>
+    </g>
+    <g stroke="#774225" stroke-width="2.8" stroke-linecap="round"><path d="M102 52 99 19"/><path fill="#ff7d36" d="M99 20Q106 14 113 16T129 13L124 22 131 26Q123 31 115 29T100 33Z"/></g>
+    <path fill="#fff5be" d="M105 24Q110 19 121 22L118 25 112 23Z"/>
+    <g fill="#ff8e39" stroke="#fff6ce" stroke-width="2.2"><circle cx="27" cy="74" r="4"/><circle cx="102" cy="52" r="4"/></g>
+    <g transform="translate(108 83)">
+      <circle cy="3" r="20" fill="#ae5429"/><circle r="20" fill="#ffbb53"/>
+      <circle r="16.5" fill="#153c46" stroke="#ffecb2" stroke-width="2"/>
+      <path stroke="#ffe8a5" fill="none" d="M-14 0H14M0-14V14"/>
+      <g class="com-aguja"><path fill="#ff8445" d="m-5-2 13-12-3 16-6 1Z"/><path fill="#fff2c9" d="M-5-2 5 2-8 14Z"/><circle r="2.8" fill="#ffcd6b"/></g>
+    </g>
+    <path fill="#ffcc6b" d="m11 5 2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM92 0l1.5 4.5L98 6l-4.5 1.5L92 12l-1.5-4.5L86 6l4.5-1.5Z"/>
+  </svg>`;
+}

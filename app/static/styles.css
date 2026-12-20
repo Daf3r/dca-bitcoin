@@ -881,17 +881,54 @@ html[data-ganancia="color"] .f-var .ico { color: inherit; }
 /* «Ver 25 más · quedan 44»: un secundario en bloque (no flex: el « · » entre sus piezas guarda sus espacios y puede partirse). */
 .ver-todas { display: inline-block; margin-top: 8px; padding: 12px 20px; line-height: 1.4; }
 
-/* -------------------------------------------------------- siguiente paso */
-.comienzo { background: color-mix(in srgb, var(--naranja) 13%, var(--fondo)); border-top: 3px solid var(--naranja); }
-.com-k { font-size: 0.875rem; font-weight: 650; color: var(--naranja-txt); }
-.comienzo h2 { margin-top: 4px; font-size: clamp(1.6rem, 6.4vw, 2.1rem); }
-.com-txt { margin-top: 8px; color: var(--txt2); }
-.com-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
-.com-datos li { display: grid; align-content: start; gap: 2px; min-width: 0; }
-.com-datos span { font-size: 0.8125rem; color: var(--txt3); }
-.com-datos b { font: 500 1.375rem/1.15 var(--serif); }
-.com-datos small { font-size: 0.8125rem; color: var(--txt2); }
-.comienzo .secundario { margin-top: 18px; }
+/* 405 · Mapa de bolsillo para las dos primeras compras. */
+#comienzo {
+  container:comienzo / inline-size;
+  border:1px solid var(--vidrio-medio); background:var(--plano);
+  box-shadow:var(--canto-fino),var(--sombra); overflow-wrap:anywhere;
+}
+.com-cab { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.com-cab > div:first-child { min-width:0; }
+#com-mapa { width:clamp(64px,30%,134px); flex:none; }
+#com-mapa svg { width:100%; display:block; }
+.com-k, .com-datos span {
+  color:var(--tinta-oro); font-size:.75rem; font-weight:750;
+  letter-spacing:.075em; text-transform:uppercase;
+}
+.comienzo h2 { margin-block:5px; text-wrap:balance; font-size:clamp(1.45rem,7.6cqi,2.1rem); }
+.com-txt { color:var(--txt2); }
+.com-datos {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8rem,42%)),1fr));
+  gap:12px; padding-block:16px; margin-block:16px; border-block:1px solid var(--vidrio-medio);
+}
+.com-datos li { display:grid; align-content:start; gap:4px; min-width:0; }
+.com-datos li:last-child span { color:var(--arista); }
+.com-datos b { font:550 1.35rem/1.15 var(--serif); font-variant-numeric:tabular-nums; }
+.com-datos small { font-size:.875rem; color:var(--txt2); text-wrap:pretty; }
+.comienzo .secundario { background:var(--esmalte); box-shadow:var(--realce); border-color:transparent; }
+@container comienzo (max-width:15rem) {
+  #com-mapa { width:24%; }
+  #com-anotar { padding:10px 14px; }
+}
+@container comienzo (min-width:42rem) {
+  .com-ficha {
+    display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap:16px 32px; align-items:center;
+  }
+  .com-cab { justify-content:start; gap:16px; }
+  #com-mapa { order:-1; width:27%; }
+  .com-datos { margin:0; border-block:0; padding:0; }
+  #com-anotar { grid-column:2; justify-self:start; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos=todos]:not([data-ligero],[data-discreto],[data-oculta],[data-reposo]) #comienzo:is(:hover,:focus-within) .com-aguja {
+    animation:com-orientar .8s ease-out;
+  }
+}
+@keyframes com-orientar {
+  30% { transform:rotate(-58deg); }
+  62% { transform:rotate(20deg); }
+  82% { transform:rotate(-8deg); }
+}
 
 /* -------------------------------------------------------------- reportes */
 /* Ritmo variado: solo «Constancia» va en caja; el resto respira sobre el fondo. */
@@ -7465,6 +7502,10 @@ html[data-red-lado] .col-lateral > .red { margin-top: 0; }
 @media (min-width: 700px) and (max-width: 1099px) {
   .cuerpo[data-pestana="resumen"]:has(.col-lateral > .rep-ganancia:not([hidden])) :is(.capsulas, .comienzo) { order: 1; grid-column: 1 / -1; }
   .cuerpo[data-pestana="resumen"]:has(.col-lateral > .rep-ganancia:not([hidden])) > .pie { order: 2; }
+  /* En el primer libro solo quedan estas dos tarjetas después de Ubicación. */
+  .cuerpo[data-pestana="resumen"] .col-lateral:has(> #capsulas:not([hidden])):has(> .ubicacion.vacia) > #comienzo {
+    grid-column:auto;
+  }
 }
 
 /* --- Movimientos · con un filtro puesto, cuántos se ven y «Quitar filtros» van en el mismo renglón (eran dos, con 48 px cada uno, entre

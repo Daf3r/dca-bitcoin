@@ -3946,6 +3946,10 @@ try {
       eq(roces, 0, 'la etiqueta de la compra no roza la línea del precio');
       ok(!(await p.locator('#vistas').isVisible()), 'con 1 compra no hay selector de vistas (solo Precio)');
       ok(await p.locator('#comienzo').isVisible(), 'con 1 compra sale «Siguiente paso»');
+      const paso = await p.locator('#comienzo').innerText();
+      const destino = await p.locator('#t-meta').innerText();
+      ok(paso.includes(destino) && /13,422\s+sats/.test(paso), 'la primera estimación apunta a la misma parada de 50k que el mapa');
+      ok(/36,578\s+sats/.test(paso) && !/1 BTC|100k/.test(paso), 'muestra la referencia de esta compra sin saltar a metas lejanas');
       eq(consola, [], `consola limpia (1 compra): ${consola.join(' | ')}`);
       await ctx.close();
     } finally {
