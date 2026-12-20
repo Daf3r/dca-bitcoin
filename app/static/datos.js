@@ -2,6 +2,7 @@ import { leerCompras, leerDetalles, leerPrecio } from './apertura.js';
 import { avisar } from './avisar.js';
 import { R, S, api, normalizar, vozLibro } from './estado.js';
 import { actualizarGraficos } from './mercado.js';
+import { pintarSenales } from './senal-precio.js';
 import { pintar, pintarEntrada, pintarLinea, pintarPrecio } from './pintar.js';
 import { entradaTarjetas } from './entrada.js';
 import { refrescarReferencia } from './comprobante.js';
@@ -189,11 +190,13 @@ export async function consultarPrecio() {
   try {
     const j = await leerPrecio();
     igual=mismoDia && !S.errorPrecio && S.precio===j.precio && S.viejo===j.viejo;
-    Object.assign(S, { precio: j.precio, precioTs: j.ts, fuente: j.fuente, viejo: j.viejo, errorPrecio: false });
+    Object.assign(S, { precio: j.precio, precioTs: j.ts, precioRecibido: Date.now(), fuente: j.fuente, viejo: j.viejo, errorPrecio: false });
   } catch {
     igual=mismoDia && S.errorPrecio;
     S.errorPrecio = true;
   }
+  S.reconectandoPrecio = false;
+  pintarSenales();
   mirarViento();
   // Una nueva muestra al mismo precio cambia la edad de la cotización
   // y la gráfica de la TV. Mantener el foco y los nodos de las tarjetas.

@@ -338,6 +338,7 @@ jobs:
             3/3)
               node tests/pulso_resumen.mjs
               node tests/diecisiete_tren.mjs
+              node tests/diecisiete_pulso.mjs
               ;;
           esac
       - name: Decimotercera expedición · Estación, billetes, confirmación, mirador y regreso al saldo

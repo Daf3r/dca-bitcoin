@@ -1,5 +1,6 @@
 import { $, R, S } from './estado.js';
 import { abrirVisitas } from './privacidad.js';
+import { pintarSenales } from './senal-precio.js';
 import { fondoGaleria, osoGaleria, recortePauta } from './arte-historia.js';
 import { chocan, corrimientoReloj, derivaTele, dibujosListos, entero, fechaCorta, fechaEscrita, hoyISO, medianocheSV, modoTele, muestrasSismo, rejilla, riel, sitioLibre, tarjetaFiesta, textoReloj, usdMovimiento, usd, usd0 } from './lib.js';
 import { sismografo } from './arte.js';
@@ -46,8 +47,8 @@ function pintarSismo() {
   const periodo = minutos ? [minutos >= 60 && `${Math.floor(minutos / 60)} h`, minutos % 60 && `${minutos % 60} min`].filter(Boolean).join(' ') : `${m.n} lecturas`;
   const precio = m.max - m.min < 1 ? usd : usd0;
   const rango = m.min === m.max ? precio(m.min) : `${precio(m.min)} – ${precio(m.max)}`;
-  caja.innerHTML = `<div class="sm-datos"><b>BTC · ${periodo}</b><span>${rango}</span></div>` + sismografo(m);
-  caja.setAttribute('aria-label', `Tira del precio de BTC desde la medianoche: ahora ${usd(m.ultima)}. En ${periodo}, entre ${usd(m.min)} y ${usd(m.max)}.`);
+  pintarSenales(`${usd(m.ultima)}. En ${periodo}, entre ${usd(m.min)} y ${usd(m.max)}.`);
+  $('sm-precios').innerHTML = `<div class="sm-datos"><b>BTC · ${periodo}</b><span>${rango}</span></div>` + sismografo(m);
   caja.classList.toggle('arranca', nuevoDia);
   nuevoDia = false;
 }
@@ -160,15 +161,25 @@ export function obstaculosTV(base = document.querySelector('.escena').getBoundin
     }
     // «Tú», los rótulos (campamentos, cumbre, etapa, «hace 1 año», la placa de «Tú»), los hitos, la bandera de la meta y los osos de la
     // cumbre si se ven (campamento 25). (Van en el frente, otro <svg> sobre el principal: montana.js, `enCapas`; por eso se buscan en todo #montana.)
-    for (const el of $('montana').querySelectorAll('#m-etiquetas > *, #m-yo .yo-anillo, #m-eco .eco-fantasma, .campo .campo-ico, .campo .banderin, #m-osos.osos:not([visibility="hidden"], .sin-nieve) > .oso')) duros.push(cajaDe(el, base));
+    for (const el of $('montana').querySelectorAll('#m-etiquetas > *, #m-yo .yo-anillo, #m-yo .oso-tu, #m-eco .eco-fantasma, .campo .campo-ico, .campo .banderin, #m-osos.osos:not([visibility="hidden"], .sin-nieve) > .oso')) duros.push(cajaDe(el, base));
     // (El sol y la luna van en la capa del cielo, un <svg> aparte del principal: montana.js, `enCapas`.)
     for (const el of $('montana').querySelectorAll('.sol .sol-disco, .luna .luna-sombra')) suaves.push(cajaDe(el, base)); // el disco, no su halo
   }
+  // También el reloj y el último movimiento dejan libre la orilla y la plaza.
+  const cajaEl = s => { const e = $('montana').querySelector(s); return e && cajaDe(e, base); };
+  // (Campamento 68) El pueblo, sin sus piscuchas: la caja de `.v-pueblo` llega hasta la piscucha más alta (media pantalla) y, con ellas
+  // en el cielo, la altura no encontraba sitio nunca. El techo del pueblo es la cruz de la torre (tres campanas sobre la campana); las
+  // piscuchas se esquivan una a una.
+  const todo = cajaEl('.v-pueblo'), torre = cajaEl('.v-ig-campana'), lago = cajaEl('.lago');
+  const techo = todo && torre ? Math.max(todo.y, torre.y - 3 * torre.h) : todo?.y;
+  const pueblo = todo ? { x: todo.x, y: techo, w: todo.w, h: todo.y + todo.h - techo } : null;
+  if (pueblo) duros.push(pueblo);
+  if (lago) duros.push(lago);
   // Lo que se lee arriba: la marca, el nombre de la montaña, el precio y el saldo.
   // «Salir de pantalla grande» solo se ve unos segundos tras mover el ratón, pero su sitio es siempre el mismo: ninguna tarjeta se pone debajo.
   for (const el of document.querySelectorAll('.escena .marca, #tv-nombre:not([hidden]), #cotizacion, #t-saldo, #s-saldo-v, #s-valor, .tv-salir')) duros.push(cajaDe(el, base));
   const vale = (o) => o.w > 0 && o.h > 0;
-  return { duros: duros.filter(vale), suaves: suaves.filter(vale) };
+  return { duros: duros.filter(vale), suaves: suaves.filter(vale), pueblo, lago };
 }
 
 // También se aplica al conservar una posición mientras sube el oso y al
@@ -255,21 +266,30 @@ export function colocarTarjetas() {
   const [arriba, derecha, abajo, izquierda] = (margenes || '0 0 0 0').split(/\s+/).map(Number.parseFloat);
   const area = { x1: izquierda, y1: arriba, x2: W - derecha, y2: H - abajo };
   const g = { W, H, borde, area, gap: Math.max(MARGEN + 2, Math.round(borde * 1.1)), cot, L: saldo[0]?.x ?? borde, saldoB: saldo.length ? Math.max(...saldo.map((b) => b.y + b.h)) : H / 3 };
-  const { duros, suaves } = obstaculosTV(base);
+  const { duros, suaves, pueblo, lago } = obstaculosTV(base);
   const opts = { W, H, margen: MARGEN, borde: 6 }; // del borde de la pantalla basta con no salirse; los rieles ya dejan su margen
   const puestas = new Map();
   const vertical = W < 900 && H >= W;
+  const via = franjaDelTren(host);
   const colocar = (id) => {
     const el = $(id);
     if (el.hidden) { delete el.dataset.sitio; return true; }
     const caja = { w: el.offsetWidth, h: el.offsetHeight, pad: Number.parseFloat(getComputedStyle(el).paddingLeft) || 0 };
     const otras = [...puestas.values()];
-    const lista = candidatos(id, caja, g);
+    // Reservar la vía incluso durante la espera dentro del túnel.
+    if (via) otras.push(via);
+    let lista = candidatos(id, caja, g);
+    if (area.x1 || area.y1 || area.x2 < W || area.y2 < H) {
+      lista = lista.filter(c => cabeTV(g, { ...c, ...caja }, opts.borde));
+    }
     if (subiendo && el.dataset.x != null) {
       const actual = { x: Number(el.dataset.x), y: Number(el.dataset.y), donde: el.dataset.donde };
       if (cabeTV(g, { ...actual, ...caja }, opts.borde)) lista.unshift(actual);
     }
     let s = sitioLibre(caja, lista, [...duros, ...suaves, ...otras], opts) ?? sitioLibre(caja, lista, [...duros, ...otras], opts);
+    if (!s && (W < 1100 || H < 600)) {
+      s = sitioLibre(caja, lista, [...duros, ...otras], { ...opts, margen: 7 });
+    }
     if (!s && vertical && id === 'tv-ultimo') s = huecoVertical(g, caja, [...duros, ...otras], probarMontana(host, base));
     if (!s) { el.dataset.sitio = '0'; delete el.dataset.x; delete el.dataset.y; puestas.delete(id); return false; }
     puestas.set(id, { ...s, x: Math.round(s.x), y: Math.round(s.y), ...caja });
@@ -281,8 +301,9 @@ export function colocarTarjetas() {
   // Cuando solo hay un hueco, cada quinto turno de la estación
   // conserva veinte segundos para consultar el último movimiento.
   const turnoApunte = (vueltaRed - inicioRed) % 5 === 4;
-  const estacionPrimero = (vertical || (W < 1100 && H < 540)) && !fiesta && !turnoApunte;
-  if (estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical);
+  const bajo = W < 1100 && (H < 540 || (H <= 700 && !$('tv-sismo').hidden));
+  const estacionPrimero = (vertical || bajo) && !fiesta && !turnoApunte;
+  if (estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago);
   for (const id of fiesta ? ['tv-fiesta', 'tv-reloj', 'tv-sismo'] : ['tv-ultimo', 'tv-reloj', 'tv-sismo']) {
     if (colocar(id) || id !== 'tv-fiesta') continue;
     // En un hueco muy estrecho el texto exacto se conserva sin el dibujo.
@@ -296,7 +317,7 @@ export function colocarTarjetas() {
       colocar(id);
     }
   }
-  if (!estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical);
+  if (!estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago);
   moverTarjetas(puestas, base, duros);
 }
 
@@ -356,9 +377,11 @@ function probarMontana(host, base) {
 // queda un hueco entre la ganancia y «Vamos aquí». Probarlo solo si
 // fallaron los sitios normales, sin encoger el dato ni tapar el sendero.
 function huecoVertical(g, caja, evitar, sobreMontana) {
-  for (const margen of [10, 8, 6]) {
+  // En 320 px el rótulo «10M sats» deja 147 px a su izquierda.
+  // Reservar seis al borde y al menos cinco al halo sin apretar las cifras.
+  for (const margen of [10, 8, 6, 5]) {
     const y = Math.ceil(g.saldoB + margen);
-    for (const x of [g.borde, 8]) {
+    for (const x of [g.borde, 8, 6]) {
       const r = { x, y, w:caja.w, h:caja.h };
       if (!cabeTV(g, r, 6)) continue;
       if (!evitar.some(o => chocan(r, o, margen)) && !sobreMontana(r)) return { x, y };
@@ -383,16 +406,11 @@ function sitioViaducto(g, pueblo, libre) {
   return null;
 }
 
-function colocarRed(g, base, duros, puestas, suaves, vertical) {
+function colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago) {
   const host = $('montana'), el = $('tv-red'), cajaEl = (s) => { const e = host.querySelector(s); return e ? cajaDe(e, base) : null; };
-  // (Campamento 68) El pueblo, sin sus piscuchas: la caja de `.v-pueblo` llega hasta la piscucha más alta (media pantalla) y, con ellas
-  // en el cielo, la altura no encontraba sitio nunca. El techo del pueblo es la cruz de la torre (tres campanas sobre la campana); las
-  // piscuchas se esquivan una a una.
-  const todo = cajaEl('.v-pueblo'), torre = cajaEl('.v-ig-campana'), lago = cajaEl('.lago'), otras = [...puestas.values()];
-  const techo = todo && torre ? Math.max(todo.y, torre.y - 3 * torre.h) : todo?.y;
-  const pueblo = todo ? { x: todo.x, y: techo, w: todo.w, h: todo.y + todo.h - techo } : null;
+  const otras = [...puestas.values()];
   const piscuchas = [...host.querySelectorAll('.v-pis-a')].map((e) => cajaDe(e, base)).filter((c) => c.w > 0);
-  const evitar = [...duros, ...otras, ...[pueblo, lago].filter(Boolean)];
+  const evitar = [...duros, ...otras];
   const apunte = puestas.get('tv-ultimo');
   const separacion = g.H < 980 ? 10 : MARGEN_RED;
   const libre = (r, m) => cabeTV(g, r, 4)
@@ -454,10 +472,10 @@ function colocarRed(g, base, duros, puestas, suaves, vertical) {
     let s, mejor = Infinity;
     for (const c of lista) {
       const r = { ...c, ...caja };
-      if (!libre(r, vertical ? 10 : MARGEN_RED) || (sitio && chocan(r, sitio.franja, 6)) || sobreMontana(r)) continue;
+      if (!libre(r, vertical || g.H < 540 ? 9 : MARGEN_RED) || (sitio && chocan(r, sitio.franja, 6)) || sobreMontana(r)) continue;
       // Preferir una piscucha en segundo plano a cubrir el tren o el astro.
-      const cruces = (tren && chocan(r, tren, 8) ? 4 : 0)
-        + (suaves.some(o => chocan(r, o, 5)) ? 2 : 0) + (toca(r) ? 1 : 0);
+      if (tren && chocan(r, tren, 5)) continue;
+      const cruces = (suaves.some(o => chocan(r, o, 5)) ? 2 : 0) + (toca(r) ? 1 : 0);
       if (cruces < mejor) { s = c; mejor = cruces; }
       if (!cruces) break;
     }

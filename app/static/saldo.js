@@ -6,7 +6,7 @@ import { ico } from './iconos.js';
 import { dual, miniLinea } from './cifras.js';
 import { pintarToca } from './cadencia.js';
 import { pintarOdometro } from './odometro.js';
-import { $, R, S, ajustarRol, esAdmin, precioVigente, adelantarResumen, quienAnota, vozLibro, rutaCercana } from './estado.js';
+import { $, R, S, ajustarRol, esAdmin, avisoPrecio, precioVigente, adelantarResumen, quienAnota, vozLibro, rutaCercana } from './estado.js';
 import { dejarPintar, modoCalle, tallerCalle } from './movimiento.js';
 import { adelantarDetalles, primerasLecturas } from './apertura.js';
 
@@ -41,7 +41,7 @@ export function pintarMinicab() {
   $('minicab-saldo').textContent = saldo;
   const mini = $('minicab-precio');
   mini.textContent = precio;
-  if (precio && !precioVigente()) {
+  if (precio && avisoPrecio()) {
     const etiqueta = document.createElement('small');
     etiqueta.textContent = 'BTC anterior ';
     mini.prepend(etiqueta);
@@ -56,7 +56,8 @@ export function pintarMinicab() {
 }
 
 export function pintarPrecio() {
-  const estado = S.precio ? (S.viejo || S.errorPrecio ? 'viejo' : 'vivo') : S.errorPrecio ? 'error' : 'cargando';
+  const aviso = avisoPrecio();
+  const estado = S.precio ? (aviso ? 'viejo' : 'vivo') : S.errorPrecio ? 'error' : 'cargando';
   const tarjeta = $('cotizacion'), precio = $('precio'), meta = $('precio-meta');
   const cambio = tarjeta.dataset.estado !== estado;
   if (cambio) tarjeta.dataset.estado = estado;
@@ -80,13 +81,14 @@ export function pintarPrecio() {
     if (meta.firstChild.textContent !== S.fuente) meta.firstChild.textContent = S.fuente;
     if (meta.lastChild.textContent !== tiempo) meta.lastChild.textContent = tiempo;
   } else {
-    const texto = estado === 'viejo' ? `sin actualizar desde las ${hora(S.precioTs)}` :
+    const texto = estado === 'viejo' ? (aviso === 'Sin actualizar' ? `sin actualizar desde las ${hora(S.precioTs)}` : `${aviso} · ${hora(S.precioTs)}`) :
       estado === 'error' ? 'El mensajero no ha llegado' : 'consultando…';
     if (meta.textContent !== texto) meta.textContent = texto;
   }
   // El reloj de la cabecera avanza aunque no haya cambiado el precio.
   // El indicador de dólares debe seguir también las pérdidas de conexión.
   if (cambio && unidadPintada === 'usd') etiquetaUnidad();
+  if (cambio && S.cargado) pintarMinicab();
   const v = estado === 'vivo' ? variacionDelDia(S.historico, S.precio) : null;
   const el24 = $('precio-24');
   if (!v) {
@@ -144,7 +146,7 @@ function etiquetaUnidad() {
   const u = unidadVista();
   if ($('s-unidad').textContent !== ETIQUETA_UNIDAD[u]) $('s-unidad').textContent = ETIQUETA_UNIDAD[u];
   const sig = siguienteUnidad(u);
-  const vivo = u === 'usd' && S.precio && !S.viejo && !S.errorPrecio;
+  const vivo = u === 'usd' && S.precio && !avisoPrecio();
   $('s-unidad').dataset.vivo = vivo ? '1' : '';
   $('s-saldo-v').style.setProperty('--u-em', String(ANCHO_UNIDAD[u]));
   const precio = u !== 'usd' ? '' : vivo ? ' en dólares, al precio en vivo' : ' en dólares, con el último precio disponible';
@@ -518,7 +520,7 @@ function abrirLibro(plantilla) {
     if (!new URLSearchParams(location.search).has('ir') && !location.hash) portada = { yo, compras };
     S.plan = yo.plan ?? null;
     pintarTextos(vozLibro()); // Con la respuesta del servidor, antes de enseñar la cifra.
-    Object.assign(S, { precio: cotizacion.precio, precioTs: cotizacion.ts, fuente: cotizacion.fuente, viejo: cotizacion.viejo });
+    Object.assign(S, { precio: cotizacion.precio, precioTs: cotizacion.ts, precioRecibido: Date.now(), fuente: cotizacion.fuente, viejo: cotizacion.viejo });
     adelantarResumen(compras, S.precio);
     pintarPrecio();
     pintarSaldo(null);

@@ -10,6 +10,7 @@ import './privacidad.js';
 import { actualizarPlan } from './plan.js';
 import { pintarMontana, pintarPrecio } from './pintar.js';
 import { visitarCosto } from './mercado.js';
+import { pintarSenales } from './senal-precio.js';
 import { pintarLista, verComprasEntre } from './lista.js';
 import { abrirHoja, hoja } from './hoja.js';
 import './reportes.js';
@@ -154,11 +155,24 @@ cargarCompras().finally(() => {
 // (Durante la prueba de «Medir este aparato», unos segundos, no se refresca nada: un repintado a mitad sería ruido en la medida. Tampoco
 // mientras corre la película del ascenso, 15 s como mucho: un repintado de toda la página a mitad se notaría.)
 const aLaVista = () => document.visibilityState === 'visible' && !document.getElementById('pr-paisaje') && !midiendo() && !reproduciendo();
-setInterval(() => aLaVista() && consultarPrecio(), 30_000);
+setInterval(() => aLaVista() && retomarPrecio(), 30_000);
 // Compras nuevas de otros dispositivos o personas: cada minuto, solo con la app a la vista y sin hoja ni diálogo abiertos.
 setInterval(() => aLaVista() && hoja.hidden && !document.querySelector('dialog[open]') && actualizarSuave(), 60_000);
 // El «hace X s» del precio avanza solo, sin volver a consultar.
-setInterval(() => aLaVista() && S.precio && pintarPrecio(), 5_000);
+setInterval(() => {
+  if (!aLaVista() || !S.precio) return;
+  pintarPrecio();
+  pintarSenales();
+}, 5_000);
+function cambioDeRed() {
+  S.reconectandoPrecio = true;
+  if (!aLaVista()) return;
+  pintarPrecio();
+  pintarSenales();
+  if (navigator.onLine) retomarPrecio();
+}
+window.addEventListener('offline', cambioDeRed);
+window.addEventListener('online', cambioDeRed);
 // (Campamento 30) Al cambiar de día con la app abierta, la escena se vuelve a dibujar con lo de la temporada nueva (cielo.js avisa).
 window.addEventListener('libro:clima', () => {
   if (S.cargado && !reproduciendo()) pintarMontana(false);
@@ -171,6 +185,9 @@ window.addEventListener('libro:dia', () => {
 // 136 · Al desbloquear pueden llegar juntos pageshow y visibilitychange.
 // Se comprueba la cuenta antes de pintar, sin reabrir la app ni sus relojes.
 let regreso = null, precioAlVolver = null, leyendoLibro = false, otroRegreso = false;
+function retomarPrecio() {
+  if (!precioAlVolver) precioAlVolver = consultarPrecio().finally(() => { precioAlVolver = null; });
+}
 function alVolver() {
   if (!aLaVista()) return;
   if (regreso) {
@@ -199,7 +216,7 @@ async function refrescarAlVolver() {
   }
   // Una cotización en reintento no debe retener la siguiente validación
   // del libro. La misma respuesta sirve a los regresos que coincidan.
-  if (!precioAlVolver) precioAlVolver = consultarPrecio().finally(() => { precioAlVolver = null; });
+  retomarPrecio();
   if (hoja.hidden && S.cargado) {
     leyendoLibro = true;
     await (S.errorCarga ? cargarCompras() : actualizarSuave({ regreso:true }));

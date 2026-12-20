@@ -9,6 +9,7 @@ import { conTransicion } from './movimiento.js';
 import { abrirHoja } from './hoja.js';
 import { $, R, S, esAdmin, precioVigente, vozLibro } from './estado.js';
 import { ilustracion } from './iconos.js';
+import { pintarSenales } from './senal-precio.js';
 
 // --------------------------------------------------------------- tamaño de los lienzos
 // Los observadores de tamaño no repintan dentro de su notificación: el dibujo cambia el alto del lienzo y, si eso pasa mientras el
@@ -56,6 +57,7 @@ const datosGrafico = () => ({
   libro: vozLibro(), // a quien solo mira, las lecturas le hablan del libro (campamento 20)
 });
 export function pintarMercado() {
+  pintarSenales();
   const host = $('lienzo');
   if (S.rango === null && S.cargado) S.rango = rangoPorDefecto();
   document.querySelectorAll('#rangos button, #dg-rangos button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.r) === S.rango)));
@@ -104,6 +106,7 @@ function pintarMini(serie) {
   }).join(''));
 }
 function pintarCompleto() {
+  pintarSenales();
   const anterior = datos?.serie;
   datos = datosGrafico();
   const {serie, hoy, rango} = datos;
