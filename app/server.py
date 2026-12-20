@@ -1168,7 +1168,8 @@ def importar_traslados_csv(conn: sqlite3.Connection, texto: str, usuario: str = 
 ESCRITURA = ("POST", "PUT", "DELETE", "PATCH")
 PUBLICAS = {"/healthz", "/login", "/api/login", "/api/login/codigo", "/api/estado"}  # entrar con un código es entrar (campamento 21B)
 # El código de la página no es secreto: módulos, estilos, fuentes e icono se sirven sin sesión.
-RECURSO_PUBLICO = re.compile(r"/(?:[\w-]+\.js|(?:inicio|styles|lente|tipos)\.css|icon\.svg|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|arranque-\d+x\d+|grano)\.png|icon-(?:luna|oro)-\d\.svg|(?:curvas|relieve|orillas|tiendas|insignias|capitulos|orla|sotobosque|cordal)\.svg|(?:latveria|observatorio-polar)(?:-mini)?\.webp|fonts/[\w.-]+)")
+DIBUJOS_SVG = ("curvas", "relieve", "orillas", "tiendas", "insignias", "capitulos", "orla", "sotobosque", "cordal")
+RECURSO_PUBLICO = re.compile(rf"/(?:[\w-]+\.js|(?:inicio|styles|lente|tipos)\.css|icon\.svg|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|arranque-\d+x\d+|grano)\.png|icon-(?:luna|oro)-\d\.svg|(?:{'|'.join(DIBUJOS_SVG)})\.svg|(?:latveria|observatorio-polar)(?:-mini)?\.webp|fonts/[\w.-]+)")
 
 
 # ------------------------------------------- registros estructurados, métricas y errores del navegador (ideas 95, 96, 74)
@@ -1445,7 +1446,7 @@ _TEXTO_CACHE: dict[tuple[str, str], str] = {}
 _GZ_CACHE: dict[tuple[str, str], bytes] = {}
 
 
-def _texto_servido(nombre: str, patron: re.Pattern[str]) -> str:
+def _texto_servido(nombre: str, patron: re.Pattern[str] | None) -> str:
     clave = (VERSION, nombre)
     if clave not in _TEXTO_CACHE:
         fuente = "styles.css" if nombre == "inicio.css" else nombre
@@ -1453,11 +1454,13 @@ def _texto_servido(nombre: str, patron: re.Pattern[str]) -> str:
             texto = f.read()
         if nombre == "inicio.css":
             texto = recorte.estilos_apertura(texto)
-        _TEXTO_CACHE[clave] = patron.sub(rf"\1?v={VERSION}\2", recorte.sin_comentarios(texto, nombre))
+        # Los dibujos no contienen importaciones. Sus referencias internas
+        # (#id) y sus trazos se conservan sin ninguna transformación.
+        _TEXTO_CACHE[clave] = texto if patron is None else patron.sub(rf"\1?v={VERSION}\2", recorte.sin_comentarios(texto, nombre))
     return _TEXTO_CACHE[clave]
 
 
-def _servir_versionado(nombre: str, tipo: str, patron: re.Pattern[str], cache: str) -> Any:
+def _servir_versionado(nombre: str, tipo: str, patron: re.Pattern[str] | None, cache: str) -> Any:
     # Un acierto de la caché comprimida no necesita volver a convertir
     # todo el texto a UTF-8 ni construir una primera respuesta sin comprimir.
     comprimido = request.accept_encodings["gzip"] > 0
@@ -1475,6 +1478,8 @@ def _servir_versionado(nombre: str, tipo: str, patron: re.Pattern[str], cache: s
     resp.headers["Cache-Control"] = cache
     resp.vary.add("Accept-Encoding")
     resp.set_etag(etag)
+    if tipo == "image/svg+xml":
+        return resp.make_conditional(request, accept_ranges=True, complete_length=resp.content_length)
     return resp.make_conditional(request)
 
 
@@ -1493,6 +1498,12 @@ def modulo(nombre: str) -> Any:
     if not re.fullmatch(r"[\w-]+", nombre) or not os.path.isfile(os.path.join(ESTATICOS, f"{nombre}.js")):
         return jsonify(error="No existe."), 404
     return _servir_versionado(f"{nombre}.js", "text/javascript", _REF_JS, _cache_recurso())
+
+
+@app.get(f"/<any({','.join(DIBUJOS_SVG)}):nombre>.svg")
+def dibujo(nombre: str) -> Response:
+    """Las mismas ilustraciones públicas, con una copia gzip por versión y proceso."""
+    return _servir_versionado(f"{nombre}.svg", "image/svg+xml", None, _cache_recurso())
 
 
 @app.get("/tipos.css")

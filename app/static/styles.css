@@ -15151,7 +15151,7 @@ html:not([data-contraste=alto]) :is(#spd,#mercado-valle,#rep-anios,#red) {
 #dh-cifras dt { color:#ffda8d; }
 #dh-peli {
   background:linear-gradient(110deg,color-mix(in srgb,var(--s1) 75%,transparent) 30%,transparent),
-             url(relieve.svg) center right/480px auto, var(--plano);
+             url("relieve.svg") center right/480px auto, var(--plano);
   box-shadow:var(--canto-fino);
 }
 #dh-galeria { --marco-galeria:var(--vidrio-bajo); }
