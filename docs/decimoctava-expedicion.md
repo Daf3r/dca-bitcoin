@@ -252,6 +252,21 @@ La prueba de ida y vuelta en `tests/cuarta_historia.mjs` cuenta los paisajes
 que se insertan en la página. Deben aparecer dos al regresar y ninguno más
 al ocultar las cifras. También compara la posición y el mes antes y después.
 
+## 429 · Qué hay de nuevo
+
+El teleférico trae cuatro novedades de la expedición. Cada una lleva el oso
+de su sección. La cabina se mueve una sola vez con efectos completos y queda
+quieta con movimiento reducido. Se conservan la voz del aparato, las cinco
+ediciones anteriores y el aviso una vez por persona.
+
+A 320 px con letra muy grande, el foco automático en «Entendido» desplazaba
+el título fuera de la vista. El pie está ahora separado del texto. Al reabrir
+la tarjeta, el historial se pliega y la lectura comienza arriba.
+
+`node tests/dieciocho_ruta.mjs` recorre las novedades en móvil, en horizontal
+y con letra grande. `BLOQUE='campamento 69:' node tests/test_ui.mjs` prueba
+la lectura en voz alta y que la edición quepa completa a 360 × 640.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.

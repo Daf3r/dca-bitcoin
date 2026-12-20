@@ -306,8 +306,49 @@ async function comprobarGlobo(p) {
   await p.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),previo);
 }
 
-// La figura ocupa el hueco que deja el texto. Medimos también el título
-// partido en dos líneas porque la hoja puede caber aunque lo tape la X.
+// 429 · El foco inicial está en Entendido. Ni la letra grande ni una
+// visita anterior a las novedades antiguas deben esconder el principio.
+async function comprobarNovedades(p) {
+  const abrir=async()=>{
+    await p.click('#cuenta-btn');
+    await p.click('#d-cuenta [data-cuenta="novedades"]');
+    await p.waitForSelector('#d-cambios[open]');
+    await p.waitForFunction(()=>document.activeElement===document.getElementById('cam-ok'));
+  };
+  const situacion=()=>p.locator('#d-cambios').evaluate(d=>{
+    const caja=d.getBoundingClientRect();
+    const r=id=>document.getElementById(id).getBoundingClientRect();
+    const cuerpo=document.getElementById('cam-cuerpo');
+    const boton=r('cam-ok');
+    return {
+      principio:r('cam-t').top>=caja.top && cuerpo.scrollTop===0,
+      visible:boton.top>=caja.top && boton.bottom<=caja.bottom+1 && boton.bottom<=innerHeight,
+      ancho:cuerpo.scrollWidth<=cuerpo.clientWidth+1 && d.scrollWidth<=d.clientWidth+1,
+      plegado:!document.getElementById('cam-antes').open,
+      cabe:cuerpo.scrollHeight<=cuerpo.clientHeight+1,
+    };
+  });
+  await abrir();
+  const inicio=await situacion();
+  assert(inicio.principio && inicio.visible && inicio.ancho && inicio.plegado,JSON.stringify(inicio));
+  if([390,844].includes(p.viewportSize().width))assert(inicio.cabe);
+  const cabina=p.locator('#cam-cabina .oso-pose-teleferico');
+  assert(await cabina.isVisible());
+  assert.equal(await cabina.evaluate(v=>getComputedStyle(v).animationName),'none');
+  const items=await p.locator('#cam-lista li').allTextContents();
+  assert(items.length>=3 && items.length<=6);
+  await p.click('#cam-antes summary');
+  assert.equal(await p.locator('#cam-antes-c ul').count(),5);
+  await p.locator('#cam-antes-c li').last().scrollIntoViewIfNeeded();
+  const final=await situacion();
+  assert(final.visible && final.ancho && !final.plegado);
+  await p.click('#cam-ok');
+  await abrir();
+  assert.deepEqual(await situacion(),inicio);
+  await p.keyboard.press('Escape');
+  console.log('429 · Novedades desde el principio y cierre visible',p.viewportSize().width);
+}
+
 // La lista recuerda su scroll al cerrar el diálogo. La acción que se haría
 // con Enter debe quedar a la vista, también después de filtrar o reabrir.
 async function comprobarComandos(p,lector) {
@@ -528,6 +569,8 @@ async function comprobarFirmas(p) {
   }
 }
 
+// La figura ocupa el hueco que deja el texto. Medimos también el título
+// partido en dos líneas porque la hoja puede caber aunque lo tape la X.
 async function comprobarAnotar(p) {
   for (const [width, letra] of [[320,'muy-grande'],[390,'']]) {
     await p.setViewportSize({width,height:844});
@@ -713,6 +756,7 @@ try {
         await p.click('#pestanas [data-pestana="resumen"]');
         await p.waitForSelector('#tramo');
         await comprobarResumen(p);
+        if(width===320 || width===390 || width===844)await comprobarNovedades(p);
         if(width===320 || width===844 || width===1280)await comprobarComandos(p,lector);
         const movil=width<1100;
         for (const tab of ['graficos','historia','movimientos']) {
