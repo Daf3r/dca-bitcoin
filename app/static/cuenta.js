@@ -1,5 +1,6 @@
 import { leerCuenta } from './apertura.js';
-import { cumpleHoy, entero, fechaLarga, haceRato, nombreHito, nombreWallet, primeraCompra, saludoTalDia, talDiaComoHoy, textoCumple, textoMeta, usd, usd0 } from './lib.js';
+import { abrirVisitas } from './privacidad.js';
+import { usdMovimiento, satsConUnidad, unidadSats, cumpleHoy, entero, fechaLarga, haceRato, nombreHito, nombreWallet, primeraCompra, saludoTalDia, talDiaComoHoy, textoCumple, textoMeta, usd0 } from './lib.js';
 import { montarAvisos } from './avisos.js';
 import { cambiosPendientes, mostrarCambios } from './cambios.js';
 import { fijarSonido, sonar, sonidoActivo } from './sonido.js';
@@ -271,7 +272,7 @@ const txCorto = (t) => (t ? `${t.slice(0, 8)}…${t.slice(-6)}` : 'sin TXID');
 /** Describe un movimiento de la auditoría: «20,000 sats ($15.52) del 4 nov 2026 · TXID 01234567…abcdef · «nota»». */
 function textoMov(x) {
   if (!x?.sats) return '';
-  return `${entero(x.sats)} sats (${usd(x.monto)}) del ${fechaLarga(x.fecha)}` +
+  return `${satsConUnidad(x.sats)} (${usdMovimiento(x.monto)}) del ${fechaLarga(x.fecha)}` +
     (x.extra ? ' · compra extra' : '') + (x.destino === 'billetera' ? ` · ${x.tipo === 'venta' ? 'desde' : 'en'} «${nombreWallet(S.wallets, x.wallet_id ?? 0)}»` : '') + (x.txid ? ` · TXID ${txCorto(x.txid)}` : '') + (x.nota ? ` · «${x.nota}»` : '') +
     (x.etiquetas?.length ? ` · etiquetas: ${x.etiquetas.join(', ')}` : '');
 }
@@ -279,8 +280,8 @@ function textoMov(x) {
 function cambiosEdicion(antes, despues) {
   if (!antes || !despues) return '';
   const c = [];
-  if (antes.sats !== despues.sats) c.push(`${entero(antes.sats)} → ${entero(despues.sats)} sats`);
-  if (antes.monto !== despues.monto && usd(antes.monto) !== usd(despues.monto)) c.push(`${usd(antes.monto)} → ${usd(despues.monto)}`);
+  if (antes.sats !== despues.sats) c.push(`${entero(antes.sats)} → ${entero(despues.sats)} ${unidadSats(despues.sats)}`);
+  if (antes.monto !== despues.monto && usdMovimiento(antes.monto) !== usdMovimiento(despues.monto)) c.push(`${usdMovimiento(antes.monto)} → ${usdMovimiento(despues.monto)}`);
   // El precio de BTC del movimiento: se puede corregir solo él (la hoja lo deja escribir) y, con pocos sats, los dólares casi no se mueven.
   if (antes.precio > 0 && despues.precio > 0 && usd0(antes.precio) !== usd0(despues.precio)) c.push(`precio ${usd0(antes.precio)} → ${usd0(despues.precio)}`);
   if (antes.fecha !== despues.fecha) c.push(`fecha ${fechaLarga(antes.fecha)} → ${fechaLarga(despues.fecha)}`);
@@ -309,9 +310,9 @@ function textoAuditoria(a) {
   if (a.accion === 'firma_borrada') return a.antes?.de && a.antes.de !== a.usuario ? `quitó la firma de ${a.antes.de} del campamento ${nombreHito(a.entidad_id)}` : `quitó su firma del campamento ${nombreHito(a.entidad_id)}`;
   if (a.entidad === 'traslado') {
     // (70) Entre wallets: «anotó un traslado de 50,000 sats de Mi wallet a Ledger y pagó 1,500 sats de comisión».
-    const dir = d.sentido === 'entre_wallets' ? `de ${nombreWallet(S.wallets, d.wallet_id ?? 0)} a ${nombreWallet(S.wallets, d.wallet_destino_id ?? 0)}${d.comision ? ` y ${a.accion === 'alta' ? 'pagó' : 'su comisión de'} ${entero(d.comision)} sats${a.accion === 'alta' ? ' de comisión' : ''}` : ''}`
+    const dir = d.sentido === 'entre_wallets' ? `de ${nombreWallet(S.wallets, d.wallet_id ?? 0)} a ${nombreWallet(S.wallets, d.wallet_destino_id ?? 0)}${d.comision ? ` y ${a.accion === 'alta' ? 'pagó' : 'su comisión de'} ${satsConUnidad(d.comision)}${a.accion === 'alta' ? ' de comisión' : ''}` : ''}`
       : d.sentido === 'a_exchange' ? 'de su wallet al exchange' : 'a su wallet';
-    return a.accion === 'alta' ? `anotó un traslado de ${entero(d.sats)} sats ${dir}` : `anuló el traslado de ${entero(d.sats)} sats ${dir}`;
+    return a.accion === 'alta' ? `anotó un traslado de ${satsConUnidad(d.sats)} ${dir}` : `anuló el traslado de ${satsConUnidad(d.sats)} ${dir}`;
   }
   const venta = d.tipo === 'venta';
   const mov = venta ? 'la venta' : 'la compra';
@@ -412,7 +413,7 @@ dCuenta.addEventListener('click', async (e) => {
   else if (accion === 'sonido') { fijarSonido(!sonidoActivo()); etiquetaSonido(); if (sonidoActivo()) sonar('compra'); } // al encenderlo suena una muestra
   else if (accion === 'valle') { fijarValleSiguePrecio(!valleSiguePrecio()); etiquetaValle(); }
   else if (accion === 'tv') { dCuenta.close(); entrarTV(); }
-  else if (accion === 'ambiente') location.assign('/ambiente');
+  else if (accion === 'ambiente') { dCuenta.close(); abrirVisitas(); }
   else if (accion === 'tv-duerme') { fijarTeleDuerme(!teleDuermeActiva()); etiquetaTeleDuerme(); }
   else if (accion === 'titulo') { fijarTituloConSaldo(!tituloConSaldo()); etiquetaTitulo(); }
   else if (accion === 'tema') { fundirTema(); window.libroTema?.fijar(SIGUIENTE_TEMA[window.libroTema.preferencia()]); etiquetaTema(); }

@@ -4,14 +4,52 @@ import { horaReloj, luzCompartida, teleDuermeActiva } from './reloj-tv.js';
 import { dibujarMontana } from './montana.js';
 import { abrirLente } from './movimiento.js';
 import { instalarParallax } from './parallax.js';
-import { dibujarMirador } from './mirador.js';
+import { dibujarMirador, detallesDelValle } from './mirador.js';
 import { sonidoValle } from './sonidos-valle.js';
 
 const $ = (id) => document.getElementById(id);
 const raiz = document.documentElement, cielo = window.libroCielo, host = $('montana');
 const invitacion = $('vv-escena'), enPortada = () => Boolean(invitacion?.hidden);
 const luces = [['Ahora', null], ['Alba', 5.8], ['Día', 11], ['Ocaso', 17.85], ['Noche', 20.5]];
-const ambiente = sonidoValle();
+const ambiente = sonidoValle(), detalles = detallesDelValle(host);
+const pausa = $('am-pausa'), mando = $('am-mando');
+let manual = false, conFlechas = false;
+const detenidas = new Set();
+
+// El reloj, el plazo de una invitación y el altavoz son independientes
+// del paisaje. La pausa es de esta vista y conserva el punto del viaje.
+function estadoPausa() {
+  const reducido = raiz.dataset.efectos === 'ninguno';
+  const quieto = manual || reducido;
+  pausa.setAttribute('aria-pressed', String(quieto));
+  pausa.setAttribute('aria-disabled', String(reducido));
+  pausa.title = reducido ? 'Movimiento reducido' : manual ? 'Reanudar el paisaje (P)' : 'Pausar el paisaje (P)';
+  const cambia = quieto !== raiz.hasAttribute('data-am-pausa');
+  if (!cambia) return;
+  raiz.toggleAttribute('data-am-pausa', quieto);
+  detalles.pausa();
+  // El CSS controla los bucles. Los gestos de un toque hechos con
+  // Element.animate() tienen su propio reloj.
+  if (quieto) {
+    for (const a of host.closest('.escena').getAnimations?.({ subtree: true }) ?? []) {
+      if (a.playState !== 'running' || 'animationName' in a || 'transitionProperty' in a) continue;
+      a.pause();
+      detenidas.add(a);
+    }
+  } else {
+    for (const a of detenidas) if (a.playState === 'paused' && a.effect?.target?.isConnected) a.play();
+    detenidas.clear();
+  }
+}
+
+function alternarPausa() {
+  if (raiz.dataset.efectos === 'ninguno') { avisar('Movimiento reducido'); return; }
+  manual = !manual;
+  estadoPausa();
+  if (!franja) cielo.fijarHora(manual ? cielo.hora() : null);
+  if (!manual) actualizar();
+  avisar(manual ? 'Paisaje en pausa' : 'Paisaje en movimiento');
+}
 let franja = 0, reposo = false, despertarHasta = 0, clave = '', aviso = 0, inactivo = 0;
 let candado, solicitando = false, llovia = false;
 
@@ -24,7 +62,7 @@ export function ajustarOcaso(fin) {
   if(franja===juntos) actualizarOcaso();
 }
 function actualizarOcaso() {
-  if(!finOcaso||franja!==juntos||document.hidden||enPortada())return;
+  if(manual || !finOcaso||franja!==juntos||document.hidden||enPortada())return;
   const h=raiz.dataset.efectos==='ninguno'?17.85:luzCompartida(Math.max(0,finOcaso-performance.now()));
   if(Math.abs(cielo.hora()-h)>.001)cielo.fijarHora(h);
 }
@@ -78,14 +116,20 @@ function actualizar() {
     $('am-reloj').style.transform = `translate(${x}px, ${y}px)`;
   }
   pintar();
+  detalles.paso();
 }
 
-function iluminar(paso) {
+function iluminar(paso, atajo = false) {
+  detalles.retirar();
   const total = luces.length + Number(Boolean(finOcaso));
   franja = (franja + paso + total) % total;
-  if (franja !== juntos) cielo.fijarHora(luces[franja][1]);
+  if (franja !== juntos) {
+    cielo.fijarHora(luces[franja][1]);
+    if (manual && !franja) cielo.fijarHora(cielo.hora());
+  } else if (manual) cielo.fijarHora(17.85);
   $('am-franja').textContent = franja === juntos ? 'Juntos' : luces[franja][0];
   actualizar();
+  if (atajo || $('am-franja').offsetWidth < 2) avisar($('am-franja').textContent + (atajo ? ' · ↓ Controles' : ''));
   ambiente.cambiar();
 }
 
@@ -119,6 +163,9 @@ async function mantenerPantalla() {
   finally { solicitando = false; }
 }
 
+estadoPausa();
+window.addEventListener('efectos', () => { detalles.retirar(); estadoPausa(); });
+pausa.addEventListener('click', alternarPausa);
 $('am-luz').addEventListener('click', () => iluminar(1));
 $('am-lente').addEventListener('click',e=>{
   silenciar();
@@ -137,25 +184,59 @@ $('am-sonido').addEventListener('click', async () => {
     avisar('Sonidos del valle activados');
   } catch { silenciar(); avisar('El sonido no está disponible'); }
 });
-$('am-pantalla').hidden = !document.fullscreenEnabled;
+// En la sala, la pantalla completa pertenece al documento de la TV.
+const pantalla = location.pathname === '/ambiente/tv' && window.parent !== window ? window.parent.document : document;
+$('am-pantalla').hidden = !pantalla.fullscreenEnabled;
 $('am-pantalla').addEventListener('click', async () => {
   try {
-    if (document.fullscreenElement) await document.exitFullscreen(); else await raiz.requestFullscreen();
+    if (pantalla.fullscreenElement) await pantalla.exitFullscreen(); else await pantalla.documentElement.requestFullscreen();
   } catch { avisar('La pantalla completa no está disponible'); }
 });
-document.addEventListener('fullscreenchange', () => $('am-pantalla').setAttribute('aria-pressed', String(Boolean(document.fullscreenElement))));
+const estadoPantalla = () => $('am-pantalla').setAttribute('aria-pressed', String(Boolean(pantalla.fullscreenElement)));
+estadoPantalla();
+pantalla.addEventListener('fullscreenchange', estadoPantalla);
+if (pantalla !== document) window.addEventListener('pagehide', () => pantalla.removeEventListener('fullscreenchange', estadoPantalla));
 document.addEventListener('keydown', (e) => {
   if (enPortada() || document.querySelector('#d-lente[open]') || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
   despertar();
   if (e.key === 'Escape') $('am-salir').click();
+  if (e.key === 'Tab') conFlechas = false;
+  if (e.key.toLowerCase() === 'p' || e.key === 'MediaPlayPause') {
+    e.preventDefault();
+    if (!e.repeat) alternarPausa();
+    return;
+  }
+  // El mando entra en la barra con ↓. Fuera de ella se conserva el
+  // atajo de cambiar la luz. Intro siempre activa el botón enfocado.
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    conFlechas = true;
+    if (!mando.contains(document.activeElement)) $('am-luz').focus({ preventScroll:true });
+    avisar('← → Elegir · Intro Activar · ↑ Volver');
+    return;
+  }
+  if (conFlechas && e.key === 'ArrowUp') {
+    e.preventDefault();
+    conFlechas = false;
+    if (mando.contains(document.activeElement)) document.activeElement.blur();
+    avisar('← → Cambiar la luz');
+    return;
+  }
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     e.preventDefault();
-    if (!e.repeat) iluminar(e.key === 'ArrowRight' ? 1 : -1);
+    if (e.repeat) return;
+    const paso = e.key === 'ArrowRight' ? 1 : -1;
+    if (conFlechas && mando.contains(document.activeElement)) {
+      const botones = Array.from(mando.querySelectorAll('button:not([hidden]),a'));
+      const i = botones.indexOf(document.activeElement);
+      botones[(i + paso + botones.length) % botones.length].focus({ preventScroll:true });
+    } else iluminar(paso, true);
   }
 });
-document.addEventListener('pointerdown', despertar, { passive: true });
+document.addEventListener('pointerdown', () => { conFlechas = false; despertar(); }, { passive: true });
 document.addEventListener('pointermove', controles, { passive: true });
 function suspender() {
+  detalles.pausa();
   silenciar();
   candado?.release().catch(() => {});
 }
@@ -197,6 +278,9 @@ export function abrirPaisaje(fin = 0) {
 export function cerrarPaisaje() {
   document.querySelector('#d-lente[open]')?.close();
   suspender();
+  conFlechas = false;
+  detalles.retirar();
+  detenidas.clear();
   clearTimeout(aviso);
   clearTimeout(inactivo);
   clearInterval(reloj);

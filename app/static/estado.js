@@ -8,7 +8,7 @@ export const reducido = sinMovimiento; // sin animación (nivel «ninguno» de e
 export const S = {
   compras: [], cargado: false, errorCarga: false, plan: null,
   redRecibida: 0, // cuándo llegó la respuesta vigente del nodo
-  precio: null, precioTs: 0, fuente: '', viejo: false, errorPrecio: false,
+  precio: null, precioTs: 0, precioRecibido: 0, reconectandoPrecio: false, fuente: '', viejo: false, errorPrecio: false,
   historico: [], histEstado: 'cargando', histDesde: null, histPendiente: false, histError: false, animoDia: null, rango: null,
   traslados: [],
   wallets: [], walletsLeidas: false, // una respuesta vacía también confirma que solo existe «Mi wallet»
@@ -63,6 +63,16 @@ export function fijarR(nuevo) {
 }
 
 export { api, normalizar } from './api.js';
+
+// Ni recuperar la red ni recibir otro histórico renueva la cotización.
+// Tres lecturas de 30 segundos sin respuesta también apagan la señal.
+export function avisoPrecio(ahora = Date.now()) {
+  if (navigator.onLine === false) return 'Sin conexión';
+  if (S.errorPrecio || S.viejo || (S.precioRecibido && ahora - S.precioRecibido >= 90_000)) {
+    return S.precio ? 'Sin actualizar' : 'Precio no disponible';
+  }
+  return S.reconectandoPrecio ? 'Reconectando' : '';
+}
 
 /** Los cierres del gráfico no se sustituyen con una cotización de reserva. */
 export const precioVigente = () => S.viejo || S.errorPrecio ? null : S.precio;

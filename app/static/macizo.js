@@ -218,6 +218,9 @@ function laderas(c, geo, p, seco, flor, noche) {
       }
     }
   }
+  c.globalAlpha = noche ? .15 : .18;
+  c.fillStyle = p[0];
+  if (geo.vetas) c.fill(new Path2D(geo.vetas));
   c.globalAlpha = 1;
   const hierba = seco && !noche ? '#d7ae62' : p[5];
   const foresta = vivero(p, flor, seco, noche);

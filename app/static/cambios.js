@@ -10,6 +10,76 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-libro-y-valle',
+    items: [
+      'El saldo y su unidad aparecen a la vez.',
+      'El historial conserva fracciones de centavo.',
+      'En TV, elige el tiempo de cada lámina.',
+      'En Visitas, P pausa el paisaje.',
+      'Al salir de Visitas, las cifras quedan ocultas.',
+    ],
+  },
+  {
+    id: '2026-12-precision',
+    items: [
+      'Anotar avisa si una cifra o el TXID no cuadran.',
+      'El historial distingue fracciones de centavo.',
+      'En el álbum de TV puedes ajustar el tiempo.',
+      'En Visitas, P pausa el paisaje.',
+      'Al salir de Visitas, las cifras quedan ocultas.',
+    ],
+  },
+  {
+    id: '2026-12-visitas',
+    items: [
+      'En Visitas, pulsa P para pausar el paisaje.',
+      'Busca golondrinas de día y luciérnagas de noche.',
+      'Al salir, las cifras siguen ocultas.',
+      'Gráficos muestra cuándo llegó el precio de BTC.',
+      'Al anotar, verás qué campos recuperaste.',
+    ],
+  },
+  {
+    id: '2026-12-pulso',
+    items: [
+      'Gráficos indica cuándo llegó el precio de BTC.',
+      'El tren cuenta los bloques de los últimos 60 minutos.',
+      'En TV, el reloj deja libre la orilla.',
+      'Un osezno saluda en el lago por Navidad.',
+      'Visitas vuelve con las cifras ocultas.',
+      'Al anotar, verás qué campos recuperaste.',
+    ],
+  },
+  {
+    id: '2026-12-ensenada',
+    items: [
+      'En Navidad, un osezno saluda desde el lago.',
+      'La cima y la próxima parada indican los sats.',
+      'El tren conserva el recorrido al girar la pantalla.',
+      'Visitas vuelve con las cifras ocultas.',
+      'El álbum de TV te deja elegir el ritmo.',
+      'Al anotar, verás qué campos recuperaste.',
+    ],
+  },
+  {
+    id: '2026-12-viaducto',
+    items: [
+      'El tren sigue su camino al girar la pantalla.',
+      'Visitas vuelve al libro con las cifras ocultas.',
+      'El álbum de TV te deja elegir el ritmo.',
+      'Al anotar, verás qué campos recuperaste.',
+    ],
+  },
+  {
+    id: '2026-12-sala',
+    items: [
+      'Visitas muestra el valle y al salir deja los importes ocultos.',
+      'En TV, elige cuánto dura cada página del álbum.',
+      'P pausa o continúa. V vuelve al valle.',
+      'La hoja revisa tus cifras y señala qué recuperó del borrador.',
+    ],
+  },
+  {
     id: '2026-12-anotar',
     items: [
       'La hoja revisa los importes, la fecha y el TXID.',

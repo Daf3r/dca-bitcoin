@@ -1,6 +1,8 @@
 import { $, R, S } from './estado.js';
+import { abrirVisitas } from './privacidad.js';
+import { pintarSenales } from './senal-precio.js';
 import { fondoGaleria, osoGaleria, recortePauta } from './arte-historia.js';
-import { chocan, corrimientoReloj, derivaTele, dibujosListos, entero, fechaCorta, fechaEscrita, hoyISO, medianocheSV, modoTele, muestrasSismo, rejilla, riel, sitioLibre, tarjetaFiesta, textoReloj, usdMovimiento, usd, usd0 } from './lib.js';
+import { satsConUnidad, chocan, corrimientoReloj, derivaTele, dibujosListos, fechaCorta, fechaEscrita, hoyISO, medianocheSV, modoTele, muestrasSismo, rejilla, riel, sitioLibre, tarjetaFiesta, textoReloj, usdMovimiento, usd, usd0 } from './lib.js';
 import { sismografo } from './arte.js';
 import { sinMovimiento } from './movimiento.js';
 import { pintarMontana } from './pintar.js';
@@ -45,8 +47,8 @@ function pintarSismo() {
   const periodo = minutos ? [minutos >= 60 && `${Math.floor(minutos / 60)} h`, minutos % 60 && `${minutos % 60} min`].filter(Boolean).join(' ') : `${m.n} lecturas`;
   const precio = m.max - m.min < 1 ? usd : usd0;
   const rango = m.min === m.max ? precio(m.min) : `${precio(m.min)} – ${precio(m.max)}`;
-  caja.innerHTML = `<div class="sm-datos"><b>BTC · ${periodo}</b><span>${rango}</span></div>` + sismografo(m);
-  caja.setAttribute('aria-label', `Tira del precio de BTC desde la medianoche: ahora ${usd(m.ultima)}. En ${periodo}, entre ${usd(m.min)} y ${usd(m.max)}.`);
+  pintarSenales(`${usd(m.ultima)}. En ${periodo}, entre ${usd(m.min)} y ${usd(m.max)}.`);
+  $('sm-precios').innerHTML = `<div class="sm-datos"><b>BTC · ${periodo}</b><span>${rango}</span></div>` + sismografo(m);
   caja.classList.toggle('arranca', nuevoDia);
   nuevoDia = false;
 }
@@ -112,7 +114,7 @@ export function pintarTV() {
       sala.compras = S.compras;
       sala.paginas = paginasSala(R.items,listosTele());
       sala.indice = sala.paginas.findIndex(p=>p.escena==='lago');
-      sala.resta = PASO;
+      sala.resta = sala.paso;
       pintarLamina();
     } else dejarSala();
   }
@@ -126,7 +128,7 @@ export function pintarTV() {
   const u = R.items?.at(-1);
   $('tvu-k').textContent = u ? 'Último movimiento' : 'Todavía no hay movimientos.';
   if (u) $('tvu-k').append(Object.assign(document.createElement('span'), { className: 'sr', textContent: ': ' }));
-  $('tvu-v').textContent = u ? `${fechaCorta(u.fecha)} · ${u.tipo === 'venta' ? '−' : '+'}${entero(u.sats)} sats (${usdMovimiento(u.monto)})${u.tipo === 'venta' ? ' · venta' : ''}` : '';
+  $('tvu-v').textContent = u ? `${fechaCorta(u.fecha)} · ${u.tipo === 'venta' ? '−' : '+'}${satsConUnidad(u.sats)} (${usdMovimiento(u.monto)})${u.tipo === 'venta' ? ' · venta' : ''}` : '';
   $('tvu-v').hidden = !u;
   programarColocar();
 }
@@ -159,15 +161,25 @@ export function obstaculosTV(base = document.querySelector('.escena').getBoundin
     }
     // «Tú», los rótulos (campamentos, cumbre, etapa, «hace 1 año», la placa de «Tú»), los hitos, la bandera de la meta y los osos de la
     // cumbre si se ven (campamento 25). (Van en el frente, otro <svg> sobre el principal: montana.js, `enCapas`; por eso se buscan en todo #montana.)
-    for (const el of $('montana').querySelectorAll('#m-etiquetas > *, #m-yo .yo-anillo, #m-eco .eco-fantasma, .campo .campo-ico, .campo .banderin, #m-osos.osos:not([visibility="hidden"], .sin-nieve) > .oso')) duros.push(cajaDe(el, base));
+    for (const el of $('montana').querySelectorAll('#m-etiquetas > *, #m-yo .yo-anillo, #m-yo .oso-tu, #m-eco .eco-fantasma, .campo .campo-ico, .campo .banderin, #m-osos.osos:not([visibility="hidden"], .sin-nieve) > .oso')) duros.push(cajaDe(el, base));
     // (El sol y la luna van en la capa del cielo, un <svg> aparte del principal: montana.js, `enCapas`.)
     for (const el of $('montana').querySelectorAll('.sol .sol-disco, .luna .luna-sombra')) suaves.push(cajaDe(el, base)); // el disco, no su halo
   }
+  // También el reloj y el último movimiento dejan libre la orilla y la plaza.
+  const cajaEl = s => { const e = $('montana').querySelector(s); return e && cajaDe(e, base); };
+  // (Campamento 68) El pueblo, sin sus piscuchas: la caja de `.v-pueblo` llega hasta la piscucha más alta (media pantalla) y, con ellas
+  // en el cielo, la altura no encontraba sitio nunca. El techo del pueblo es la cruz de la torre (tres campanas sobre la campana); las
+  // piscuchas se esquivan una a una.
+  const todo = cajaEl('.v-pueblo'), torre = cajaEl('.v-ig-campana'), lago = cajaEl('.lago');
+  const techo = todo && torre ? Math.max(todo.y, torre.y - 3 * torre.h) : todo?.y;
+  const pueblo = todo ? { x: todo.x, y: techo, w: todo.w, h: todo.y + todo.h - techo } : null;
+  if (pueblo) duros.push(pueblo);
+  if (lago) duros.push(lago);
   // Lo que se lee arriba: la marca, el nombre de la montaña, el precio y el saldo.
   // «Salir de pantalla grande» solo se ve unos segundos tras mover el ratón, pero su sitio es siempre el mismo: ninguna tarjeta se pone debajo.
   for (const el of document.querySelectorAll('.escena .marca, #tv-nombre:not([hidden]), #cotizacion, #t-saldo, #s-saldo-v, #s-valor, .tv-salir')) duros.push(cajaDe(el, base));
   const vale = (o) => o.w > 0 && o.h > 0;
-  return { duros: duros.filter(vale), suaves: suaves.filter(vale) };
+  return { duros: duros.filter(vale), suaves: suaves.filter(vale), pueblo, lago };
 }
 
 // También se aplica al conservar una posición mientras sube el oso y al
@@ -227,6 +239,7 @@ export function colocarTarjetas() {
     caminoTV(host, null);
     return;
   }
+  if (plano && apertura) revelarTele();
   const subiendo = !host.querySelector('#m-etiquetas > *');
   // La fiesta ocupa el sitio del último movimiento mientras dura (dice lo mismo, en grande); al acabar, vuelve la tarjeta con el dato nuevo.
   const fiesta = !$('tv-fiesta').hidden;
@@ -253,21 +266,30 @@ export function colocarTarjetas() {
   const [arriba, derecha, abajo, izquierda] = (margenes || '0 0 0 0').split(/\s+/).map(Number.parseFloat);
   const area = { x1: izquierda, y1: arriba, x2: W - derecha, y2: H - abajo };
   const g = { W, H, borde, area, gap: Math.max(MARGEN + 2, Math.round(borde * 1.1)), cot, L: saldo[0]?.x ?? borde, saldoB: saldo.length ? Math.max(...saldo.map((b) => b.y + b.h)) : H / 3 };
-  const { duros, suaves } = obstaculosTV(base);
+  const { duros, suaves, pueblo, lago } = obstaculosTV(base);
   const opts = { W, H, margen: MARGEN, borde: 6 }; // del borde de la pantalla basta con no salirse; los rieles ya dejan su margen
   const puestas = new Map();
   const vertical = W < 900 && H >= W;
+  const via = franjaDelTren(host);
   const colocar = (id) => {
     const el = $(id);
     if (el.hidden) { delete el.dataset.sitio; return true; }
     const caja = { w: el.offsetWidth, h: el.offsetHeight, pad: Number.parseFloat(getComputedStyle(el).paddingLeft) || 0 };
     const otras = [...puestas.values()];
-    const lista = candidatos(id, caja, g);
+    // Reservar la vía incluso durante la espera dentro del túnel.
+    if (via) otras.push(via);
+    let lista = candidatos(id, caja, g);
+    if (area.x1 || area.y1 || area.x2 < W || area.y2 < H) {
+      lista = lista.filter(c => cabeTV(g, { ...c, ...caja }, opts.borde));
+    }
     if (subiendo && el.dataset.x != null) {
       const actual = { x: Number(el.dataset.x), y: Number(el.dataset.y), donde: el.dataset.donde };
       if (cabeTV(g, { ...actual, ...caja }, opts.borde)) lista.unshift(actual);
     }
     let s = sitioLibre(caja, lista, [...duros, ...suaves, ...otras], opts) ?? sitioLibre(caja, lista, [...duros, ...otras], opts);
+    if (!s && (W < 1100 || H < 600)) {
+      s = sitioLibre(caja, lista, [...duros, ...otras], { ...opts, margen: 7 });
+    }
     if (!s && vertical && id === 'tv-ultimo') s = huecoVertical(g, caja, [...duros, ...otras], probarMontana(host, base));
     if (!s) { el.dataset.sitio = '0'; delete el.dataset.x; delete el.dataset.y; puestas.delete(id); return false; }
     puestas.set(id, { ...s, x: Math.round(s.x), y: Math.round(s.y), ...caja });
@@ -279,8 +301,9 @@ export function colocarTarjetas() {
   // Cuando solo hay un hueco, cada quinto turno de la estación
   // conserva veinte segundos para consultar el último movimiento.
   const turnoApunte = (vueltaRed - inicioRed) % 5 === 4;
-  const estacionPrimero = (vertical || (W < 1100 && H < 540)) && !fiesta && !turnoApunte;
-  if (estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical);
+  const bajo = W < 1100 && (H < 540 || (H <= 700 && !$('tv-sismo').hidden));
+  const estacionPrimero = (vertical || bajo) && !fiesta && !turnoApunte;
+  if (estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago);
   for (const id of fiesta ? ['tv-fiesta', 'tv-reloj', 'tv-sismo'] : ['tv-ultimo', 'tv-reloj', 'tv-sismo']) {
     if (colocar(id) || id !== 'tv-fiesta') continue;
     // En un hueco muy estrecho el texto exacto se conserva sin el dibujo.
@@ -294,7 +317,7 @@ export function colocarTarjetas() {
       colocar(id);
     }
   }
-  if (!estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical);
+  if (!estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago);
   moverTarjetas(puestas, base, duros);
 }
 
@@ -354,9 +377,11 @@ function probarMontana(host, base) {
 // queda un hueco entre la ganancia y «Vamos aquí». Probarlo solo si
 // fallaron los sitios normales, sin encoger el dato ni tapar el sendero.
 function huecoVertical(g, caja, evitar, sobreMontana) {
-  for (const margen of [10, 8, 6]) {
+  // En 320 px el rótulo «10M sats» deja 147 px a su izquierda.
+  // Reservar seis al borde y al menos cinco al halo sin apretar las cifras.
+  for (const margen of [10, 8, 6, 5]) {
     const y = Math.ceil(g.saldoB + margen);
-    for (const x of [g.borde, 8]) {
+    for (const x of [g.borde, 8, 6]) {
       const r = { x, y, w:caja.w, h:caja.h };
       if (!cabeTV(g, r, 6)) continue;
       if (!evitar.some(o => chocan(r, o, margen)) && !sobreMontana(r)) return { x, y };
@@ -381,16 +406,11 @@ function sitioViaducto(g, pueblo, libre) {
   return null;
 }
 
-function colocarRed(g, base, duros, puestas, suaves, vertical) {
+function colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago) {
   const host = $('montana'), el = $('tv-red'), cajaEl = (s) => { const e = host.querySelector(s); return e ? cajaDe(e, base) : null; };
-  // (Campamento 68) El pueblo, sin sus piscuchas: la caja de `.v-pueblo` llega hasta la piscucha más alta (media pantalla) y, con ellas
-  // en el cielo, la altura no encontraba sitio nunca. El techo del pueblo es la cruz de la torre (tres campanas sobre la campana); las
-  // piscuchas se esquivan una a una.
-  const todo = cajaEl('.v-pueblo'), torre = cajaEl('.v-ig-campana'), lago = cajaEl('.lago'), otras = [...puestas.values()];
-  const techo = todo && torre ? Math.max(todo.y, torre.y - 3 * torre.h) : todo?.y;
-  const pueblo = todo ? { x: todo.x, y: techo, w: todo.w, h: todo.y + todo.h - techo } : null;
+  const otras = [...puestas.values()];
   const piscuchas = [...host.querySelectorAll('.v-pis-a')].map((e) => cajaDe(e, base)).filter((c) => c.w > 0);
-  const evitar = [...duros, ...otras, ...[pueblo, lago].filter(Boolean)];
+  const evitar = [...duros, ...otras];
   const apunte = puestas.get('tv-ultimo');
   const separacion = g.H < 980 ? 10 : MARGEN_RED;
   const libre = (r, m) => cabeTV(g, r, 4)
@@ -452,10 +472,10 @@ function colocarRed(g, base, duros, puestas, suaves, vertical) {
     let s, mejor = Infinity;
     for (const c of lista) {
       const r = { ...c, ...caja };
-      if (!libre(r, vertical ? 10 : MARGEN_RED) || (sitio && chocan(r, sitio.franja, 6)) || sobreMontana(r)) continue;
+      if (!libre(r, vertical || g.H < 540 ? 9 : MARGEN_RED) || (sitio && chocan(r, sitio.franja, 6)) || sobreMontana(r)) continue;
       // Preferir una piscucha en segundo plano a cubrir el tren o el astro.
-      const cruces = (tren && chocan(r, tren, 8) ? 4 : 0)
-        + (suaves.some(o => chocan(r, o, 5)) ? 2 : 0) + (toca(r) ? 1 : 0);
+      if (tren && chocan(r, tren, 5)) continue;
+      const cruces = (suaves.some(o => chocan(r, o, 5)) ? 2 : 0) + (toca(r) ? 1 : 0);
       if (cruces < mejor) { s = c; mejor = cruces; }
       if (!cruces) break;
     }
@@ -488,7 +508,13 @@ let vigias = null;
 function vigilar(si) {
   if (!si) { for (const v of vigias ?? []) v.disconnect(); vigias = null; return; }
   if (vigias) return;
-  const mo = new MutationObserver(() => programarColocar());
+  const mo = new MutationObserver(cambios => {
+    // Durante la subida el reloj puede aprovechar el sitio de la cumbre.
+    // Al volver los rótulos, resolver el cruce en el mismo fotograma.
+    if (cambios.some(c => c.target.id === 'm-etiquetas' && c.addedNodes.length && c.target.isConnected && c.target.childElementCount)) {
+      colocarTarjetas();
+    } else programarColocar();
+  });
   mo.observe($('montana'), { childList: true, subtree: true });
   const ro = new ResizeObserver(() => programarColocar());
   ro.observe(document.querySelector('.escena'));
@@ -588,6 +614,13 @@ function listosTele() {
 // Mando del álbum. Solo se dibuja la página a la vista.
 // El reposo y la llegada de una compra conservan la prioridad.
 const PASO = 18000;
+const duraciones = [10000, PASO, 30000, 60000];
+const claveDuracion = 'libro.sala.duracion';
+let preferida = PASO;
+try {
+  const ms = Number(localStorage.getItem(claveDuracion));
+  if (duraciones.includes(ms)) preferida = ms;
+} catch { /* El álbum funciona también sin guardar preferencias. */ }
 let cerrarPaseo;
 export const teleEnSilencio = () => dormida || Boolean(cerrarPaseo);
 let sala = null, silencioHasta = 0, cierreVisto = '';
@@ -614,10 +647,56 @@ function salirDelAlbum() {
   $('tv-album').focus({ preventScroll:true });
   programarColocar();
 }
+function filaMando() {
+  return ['tvm-explorar','tvm-pausa','tvm-paseo','tvm-contraste','tvm-ritmo','tvm-volver'].filter(id=>!$(id).hidden);
+}
+function ayudaIntro() {
+  if (!sala || sala.automatica || sala.pieza != null) return;
+  // Intro activa el control enfocado. P siempre pausa o continúa, sin mover el foco.
+  const control = document.activeElement || document.body;
+  const nombre = { 'tvm-prev':'Anterior', 'tvm-next':'Siguiente', 'tvm-ritmo':'Duración' };
+  $('tvm-intro').textContent = nombre[control.id] || (control.closest('#tv-mando button, .tv-salir')
+    ? control.textContent.trim() : $('tvm-pausa').textContent);
+  const mismaAccion = $('tvm-intro').textContent === $('tvm-pausa').textContent;
+  $('tvm-tecla-p').hidden = mismaAccion;
+  $('tvm-o').hidden = !mismaAccion;
+  const orden = filaMando();
+  const i = orden.indexOf(orden.includes(control.id) ? control.id : 'tvm-pausa');
+  for (const [salto, grupo, rotulo] of [[-1,'tvm-elegir','tvm-arriba'],[1,'tvm-bajar','tvm-abajo']]) {
+    const id = orden[i+salto];
+    $(grupo).hidden = !id;
+    if (id) $(rotulo).textContent = nombre[id] || $(id).textContent;
+  }
+}
+
+function indicarPaso() {
+  const segundos = sala.paso / 1000;
+  const proximo = duraciones[(duraciones.indexOf(sala.paso)+1)%duraciones.length]/1000;
+  $('tvm-segundos').textContent = segundos + ' s';
+  const boton = $('tvm-ritmo');
+  boton.title = `Duración por página · Cambiar a ${proximo} s`;
+  boton.setAttribute('aria-label', `${segundos} s por página. Cambiar a ${proximo} segundos`);
+  const caja = $('tv-marco');
+  caja.style.setProperty('--tvm-ms',`${sala.paso}ms`);
+  // La barra es un pseudoelemento. Reiniciarla incluso con el álbum en pausa.
+  caja.querySelector('.tvm-tiempo').getAnimations({subtree:true}).forEach(a=>{ a.currentTime=0; });
+}
+
+function tomarMando() {
+  if (!sala.automatica) return;
+  sala.automatica = false;
+  raiz.dataset.sala = 'album';
+  $('tv-mando').hidden = false;
+  sala.paso = preferida;
+  sala.fin = Date.now()+sala.paso;
+  indicarPaso();
+}
+
 function estadoMando() {
   const pausa = sala.pausa;
   raiz.toggleAttribute('data-sala-pausa',pausa);
-  $('tvm-intro').textContent = $('tvm-pausa').textContent = pausa ? 'Continuar' : 'Pausa';
+  $('tvm-tecla-p').textContent = $('tvm-pausa').textContent = pausa ? 'Continuar' : 'Pausa';
+  ayudaIntro();
   $('tvm-cuenta').textContent = `${sala.indice+1} / ${sala.paginas.length}`;
 }
 function rotularObra(obra) {
@@ -662,12 +741,10 @@ function pintarLamina() {
   caja.querySelector('.tvm-k').textContent = pagina.rotulo || (pagina.kiosco ? 'La plaza del valle' : pagina.vh ? 'Historia del libro' : 'Álbum del valle');
   $('tvm-t').textContent = pagina.nombre;
   $('tv-mando').hidden = sala.automatica;
-  caja.style.setProperty('--tvm-ms',`${PASO}ms`);
   caja.hidden = false;
   caja.classList.add('vis');
   estadoMando();
-  const indicador = caja.querySelector('.tvm-tiempo');
-  indicador.getAnimations().forEach(a=>{ a.currentTime=0; });
+  indicarPaso();
 }
 // Se lee al abrir la sala, sin cambiar el tema general ni los colores de la obra.
 const contrasteSala = 'libro.sala.contraste';
@@ -688,7 +765,8 @@ function abrirSala(sentido,automatica=false) {
   ocultarMarco(true);
   const indice = automatica ? paginas.length-1 : activa<0 ? (sentido<0 ? paginas.length-1 : 0) :
     (activa + sentido + paginas.length) % paginas.length;
-  sala = { paginas, indice, automatica, compras:S.compras, pausa:false, resta:PASO, fin:Date.now()+PASO };
+  const paso = automatica ? PASO : preferida;
+  sala = { paginas, indice, automatica, compras:S.compras, paso, pausa:false, resta:paso, fin:Date.now()+paso };
   raiz.dataset.sala = automatica ? 'plaza' : 'album';
   let alto=raiz.dataset.contraste==='alto';
   try {
@@ -710,20 +788,19 @@ function programarPaso() {
 }
 function avanzar(sentido) {
   if (!sala) { abrirSala(sentido); return; }
-  sala.automatica = false;
-  raiz.dataset.sala = 'album';
+  tomarMando();
+  const enExplorar = document.activeElement === $('tvm-explorar');
   sala.indice = (sala.indice+sentido+sala.paginas.length)%sala.paginas.length;
-  sala.resta = PASO;
-  sala.fin = Date.now()+PASO;
+  sala.resta = sala.paso;
+  sala.fin = Date.now()+sala.paso;
   pintarLamina();
+  if (enExplorar && $('tvm-explorar').hidden) $('tvm-pausa').focus({preventScroll:true});
   programarPaso();
 }
 function pausarSala() {
   if (!sala) abrirSala(0);
   if (!sala) return;
-  sala.automatica = false;
-  raiz.dataset.sala = 'album';
-  $('tv-mando').hidden = false;
+  tomarMando();
   sala.pausa = !sala.pausa;
   if (sala.pausa) sala.resta = Math.max(0,sala.fin-Date.now());
   else sala.fin = Date.now()+sala.resta;
@@ -766,15 +843,15 @@ function controlesObra(dentro) {
   }
   if (dentro) rotularObra(null);
   raiz.toggleAttribute('data-sala-pieza',dentro);
-  $('tvm-arriba').textContent = $('tvm-explorar').textContent = sala?.obra?.tipo==='lago' ? 'Cambiar luz' : 'Explorar';
+  $('tvm-explorar').textContent = sala?.obra?.tipo==='lago' ? 'Cambiar luz' : 'Explorar';
   $('tvm-explorar').hidden = dentro || !sala?.obra?.lista.length;
-  $('tvm-pausa').hidden = $('tvm-paseo').hidden = $('tvm-contraste').hidden = dentro;
-  $('tvm-volver').textContent = dentro ? 'Álbum' : 'Volver';
+  $('tvm-ritmo').hidden = $('tvm-pausa').hidden = $('tvm-paseo').hidden = $('tvm-contraste').hidden = dentro;
+  $('tvm-volver').textContent = dentro ? 'Álbum' : 'Valle';
+  $('tvm-volver').setAttribute('aria-keyshortcuts',dentro ? 'Escape' : 'V');
   $('tvm-prev').setAttribute('aria-label', dentro ? 'Elemento anterior' : 'Página anterior');
   $('tvm-next').setAttribute('aria-label', dentro ? 'Elemento siguiente' : 'Página siguiente');
   $('tvm-ayuda').hidden = dentro;
   $('tvm-ayuda-obra').hidden = !dentro;
-  $('tvm-elegir').hidden = $('tvm-explorar').hidden;
 }
 function explorarSala() {
   if (!sala?.obra?.lista.length || sala.pieza != null || raiz.hasAttribute('data-discreto')) return;
@@ -804,6 +881,16 @@ function moverMando(paso) {
 }
 function mando(e) {
   if (!enTV() || dormida || raiz.hasAttribute('data-discreto') || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (sala && !cerrarPaseo && sala.pieza == null && ['p','P'].includes(e.key)) {
+    e.preventDefault();
+    if (!e.repeat) pausarSala();
+    return;
+  }
+  if (sala && !cerrarPaseo && ['v','V'].includes(e.key)) {
+    e.preventDefault();
+    if (!e.repeat) salirDelAlbum();
+    return;
+  }
   if (['Escape','BrowserBack','GoBack'].includes(e.key) && sala) {
     e.preventDefault();
     if (!e.repeat) retrocederSala();
@@ -811,7 +898,7 @@ function mando(e) {
   }
   if (sala && !sala.automatica && sala.pieza == null && ['ArrowUp','ArrowDown'].includes(e.key)) {
     e.preventDefault();
-    const orden=['tvm-explorar','tvm-pausa','tvm-paseo','tvm-contraste'].filter(id=>!$(id).hidden);
+    const orden=filaMando();
     const actual=orden.indexOf(e.target.id);
     const i=actual<0?orden.indexOf('tvm-pausa'):actual;
     $(orden[Math.max(0,Math.min(orden.length-1,i+(e.key==='ArrowUp'?-1:1)))]).focus({preventScroll:true});
@@ -833,6 +920,17 @@ document.addEventListener('keydown',mando);
 $('tvm-prev').addEventListener('click',()=>moverMando(-1));
 $('tvm-next').addEventListener('click',()=>moverMando(1));
 $('tvm-pausa').addEventListener('click',pausarSala);
+document.addEventListener('focusin',ayudaIntro);
+document.addEventListener('focusout',ayudaIntro);
+$('tvm-ritmo').addEventListener('click',()=>{
+  if (!sala || sala.pieza != null || sala.automatica || cerrarPaseo) return;
+  preferida = duraciones[(duraciones.indexOf(sala.paso)+1)%duraciones.length];
+  try { localStorage.setItem(claveDuracion,String(preferida)); } catch { /* solo esta sesión */ }
+  sala.paso = sala.resta = preferida;
+  sala.fin = Date.now()+sala.paso;
+  indicarPaso();
+  programarPaso();
+});
 $('tvm-explorar').addEventListener('click',explorarSala);
 $('tvm-volver').addEventListener('click',retrocederSala);
 // El paseo toma prestado el mando del álbum. Su único avance automático
@@ -997,7 +1095,44 @@ function arrancar() {
   mantenerDespierta();
   programarColocar();
 }
+// El cambio de tamaño y el paso de WebGL a SVG no siempre ocurren
+// juntos. La luz de la portada cubre el relevo hasta que hay un plano
+// de estas dimensiones. Las cifras y los botones siguen disponibles.
+let apertura, limiteApertura, cuadroApertura;
+function quitarApertura() {
+  clearTimeout(limiteApertura);
+  cancelAnimationFrame(cuadroApertura);
+  cuadroApertura = 0;
+  apertura?.remove();
+  apertura = null;
+}
+function prepararTele() {
+  quitarApertura();
+  vestirEstacion();
+  apertura = document.createElement('div');
+  apertura.className = 'tv-apertura';
+  apertura.setAttribute('aria-hidden','true');
+  $('montana').after(apertura);
+  limiteApertura = setTimeout(quitarApertura,2500);
+}
+function revelarTele() {
+  if (cuadroApertura) return;
+  cuadroApertura = requestAnimationFrame(()=>{
+    const host = $('montana');
+    const plano = host.querySelector(':scope > svg[role="img"]')?.viewBox.baseVal;
+    if (!plano || plano.width !== host.clientWidth || Math.abs(plano.height - host.clientHeight)>2) {
+      cuadroApertura = 0;
+      return;
+    }
+    if (sinMovimiento() || !apertura.animate) { quitarApertura(); return; }
+    const fondo = apertura;
+    const listo = fondo.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'both'});
+    listo.onfinish = () => { if (fondo === apertura) quitarApertura(); };
+  });
+}
 export async function entrarTV({ pantallaCompleta = true } = {}) {
+  if (raiz.hasAttribute('data-discreto') || enTV()) return;
+  prepararTele();
   raiz.dataset.tv = '1';
   pintarRed(); // (60) la altura y el camino de la red, si hay nodo
   document.dispatchEvent(new CustomEvent('libro:tv')); // en la tele no hay Diario a la vista: si se estaba leyendo, se calla
@@ -1006,9 +1141,10 @@ export async function entrarTV({ pantallaCompleta = true } = {}) {
   pintarTV();
   mostrarControles();
   if (pantallaCompleta) { try { await raiz.requestFullscreen?.(); } catch { /* el navegador no la deja: queda en la ventana */ } }
-  arrancar();
+  if (enTV()) arrancar();
 }
-export function salirTV() {
+export function salirTV({ mantenerPantalla = false } = {}) {
+  quitarApertura();
   guardarFiesta();
   dejarSala();
   comprasTele = undefined;
@@ -1025,7 +1161,7 @@ export function salirTV() {
   $('tv-noche').classList.remove('vis'); $('tv-noche').hidden = true;
   $('montana').querySelector(':scope > svg.tv-camino')?.remove(); // (60) el camino de los bloques es solo de la tele
   if (location.hash === '#tv') history.replaceState(null, '', `${location.pathname}${location.search}`);
-  try { if (document.fullscreenElement) document.exitFullscreen(); } catch { /* ya salió */ }
+  if (!mantenerPantalla && document.fullscreenElement) document.exitFullscreen().catch(()=>{});
   try { bloqueo?.release(); } catch { /* ya liberado */ }
   bloqueo = null;
 }
@@ -1070,7 +1206,22 @@ function vigilarAtardecer() {
 }
 setInterval(vigilarAtardecer, 20_000);
 
-$('tv-salir').addEventListener('click', salirTV);
+function estadoPantalla() {
+  const completa=Boolean(document.fullscreenElement);
+  const salir=$('tv-salir');
+  salir.setAttribute('aria-label',completa?'Salir de TV y de pantalla completa':'Salir de TV');
+  salir.querySelector('span').textContent=completa?' de pantalla completa':' de TV';
+  if (enTV()) { mostrarControles(); programarColocar(); }
+}
+document.addEventListener('fullscreenchange',estadoPantalla);
+estadoPantalla();
+$('tv-visitas').addEventListener('click',e=>{
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  salirTV({mantenerPantalla:true});
+  abrirVisitas();
+});
+$('tv-salir').addEventListener('click', () => salirTV());
 for (const ev of ['pointermove', 'pointerdown', 'keydown', 'touchstart']) document.addEventListener(ev, () => enTV() && mostrarControles(), { passive: true });
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) document.addEventListener(ev, despertarUnRato, { passive: true });
 document.addEventListener('keydown', (e) => { if (!e.defaultPrevented && e.key === 'Escape' && enTV() && !document.fullscreenElement) salirTV(); });
@@ -1078,4 +1229,4 @@ document.addEventListener('visibilitychange', () => { if (enTV() && document.vis
 window.addEventListener('hashchange', () => { if (location.hash === '#tv' && !enTV()) entrarTV({ pantallaCompleta: false }); else if (location.hash !== '#tv' && enTV()) salirTV(); });
 // Abrir la dirección con #tv entra directo (sin pantalla completa: el navegador la pide siempre tras un toque). efectos.js ya dejó
 // `data-tv` antes de pintar (sin un instante de la página normal); aquí arranca lo que corre en la tele.
-if (location.hash === '#tv') { raiz.dataset.tv = '1'; arrancar(); }
+if (location.hash === '#tv') { raiz.dataset.tv = '1'; prepararTele(); arrancar(); }

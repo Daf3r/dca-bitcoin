@@ -147,7 +147,7 @@ function ferrocarril(ctx, noche, navidad) {
     const x = i * 39;
     rect(ctx, hierro, x, 18, 40, 3);
     for (const u of [7, 29]) {
-      circulo(ctx, hierro, x + u, 21, 3.6);
+      circulo(ctx, hierro, x + u, 21, 4);
       circulo(ctx, oro, x + u, 21, 1.35);
     }
     rect(ctx, i === 1 ? '#197577' : rojo, x + 1, 6, 35, 13);
@@ -173,11 +173,48 @@ function ferrocarril(ctx, noche, navidad) {
   rect(ctx, oro, 134, 10, 2, 8);
   rect(ctx, rojo, 116, 18, 42, 3);
   circulo(ctx, '#ffffc3', 155, 13, 2);
+  rect(ctx, oro, 116, 17, 39, 1);
   for (const x of [125, 137, 149]) {
     circulo(ctx, hierro, x, 20, 5);
     circulo(ctx, '#c64b31', x, 20, 3.3);
     circulo(ctx, oro, x, 20, 1.3);
   }
+}
+
+// La misma fracción de viaje para los dos motores. Tres quintos del
+// ciclo en el puente, el resto dentro de la sierra. En las medidas
+// de la locomotora, la vía empieza en 0 y la boca está en ancho + 12.
+export const CRUCE = .6;
+export function horarioTren({ tunel, k }) {
+  const ancho = tunel / k;
+  const distancia = ancho + 178; // cola en -160 al salir y en +18 tras el portal
+  const duracion = distancia / (30 * CRUCE);
+  const fase = (ancho * .29 + 46) / 30 / duracion;
+  return { ancho, distancia, duracion, fase };
+}
+
+// Reloj local del ferrocarril. La luz, el viento y el agua no se
+// adelantan con la señal de salida. Al cambiar la vista basta con
+// trasladar la fase, incluso cuando el convoy ya no está a la vista.
+export function viajeTren(trazado, faseAnterior) {
+  const horario = horarioTren(trazado);
+  let fase = faseAnterior ?? horario.fase;
+  let ultimo, enAnden = false, salidaPendiente = false;
+  return {
+    fase: () => fase,
+    avance: () => Math.min(1, fase / CRUCE),
+    salida() { salidaPendiente = true; },
+    mover(t, enPlaza, silencio) {
+      const delta = Math.max(0,t - (ultimo ?? t));
+      ultimo = t;
+      if (enAnden && !enPlaza) fase = CRUCE + .001 / horario.duracion;
+      else if (!enPlaza && !silencio) fase = (fase + delta / horario.duracion) % 1;
+      if (salidaPendiente && !enPlaza && !silencio && fase >= CRUCE) fase = 0;
+      salidaPendiente = false;
+      enAnden = enPlaza;
+      return (Math.min(1, fase / CRUCE) * horario.distancia - 160) * trazado.k;
+    },
+  };
 }
 
 // Altura de la vía según el espacio entre el horizonte y la falda que
@@ -195,28 +232,38 @@ export function trazado(W, H, horizonte, izq, techoTexto, canton) {
   return { via, k, tunel: Math.max(46 * k, roca - 36 * k), orilla: (via - horizonte) * 0.61 };
 }
 
+// La vía y el arco usan el mismo origen. La boca queda al fondo del
+// tren hasta x=12. La roca de la derecha oculta la salida del recorte.
+// Los dos motores comparten cada piedra, también las que enmarcan la luz.
+const boca = {
+  roca: 'M-9 68V-9L-5-23 9-34 29-39 51-55 64-49 94-16 85 89Z',
+  cara: 'M-5-23 9-34 29-39 51-55 34-33 26-30 33-16 24-5ZM-10 2H10V6H-10Z',
+  hueco: 'M-8 0V-13A16 16 0 0 1 24-13V0Z',
+  fondo: 'M12 0V-13Q12-24 4-27Q21-28 23-13V0Z',
+  arco: 'M-10-13A18 18 0 0 1 26-13V1H22V-13A14 14 0 0 0-6-13ZM-10-15H-5V-12H-10ZM21-15H28V-12H21ZM20-3H29V2H20Z',
+  luz: 'M4-32H12L10-26H6ZM-6-24L-3-27 0-23-2-21ZM19-27L22-24 18-21 16-23ZM-10-16L-9-20-5-18-6-15ZM25-20L26-16 22-15 21-18Z',
+  farol: 'M5-37H11V-32H5Z',
+};
 function portal(ctx, p, noche, k) {
-  ctx.scale(k, k);
-  // El tren se pierde tras el corte de la montaña. El arco tiene volumen
-  // en el lado que mira al agua, con un farol sobre la clave.
-  curva(ctx, p[5], [[0, 99], [4, 47], [24, 27], [57, 16], [70, 4], [94, 35], [84, 83], [100, 164], [0, 164]]);
-  curva(ctx, p[0], [[4, 47], [24, 27], [57, 16], [42, 30], [29, 30]]);
-  curva(ctx, p[6], [[22, 43], [64, 22], [49, 38], [87, 63], [37, 85]]);
-  rect(ctx, p[0], 1, 49, 26, 33);
-  circulo(ctx, p[0], 14, 49, 13);
-  circulo(ctx, '#0a1722', 14, 50, 10);
-  rect(ctx, '#0a1722', 4, 50, 20, 30);
-  rect(ctx, p[4], 0, 47, 28, 3);
-  rect(ctx, p[1], 11, 36, 6, 5);
-  rect(ctx, p[6], 8, 50, 16, 24);
-  rect(ctx, p[0], 24, 50, 4, 32);
+  ctx.scale(k,k);
+  ctx.translate(12,64);
+  const pintar = (d,color) => {
+    ctx.fillStyle = color;
+    ctx.fill(new Path2D(d));
+  };
+  pintar(boca.roca,p[5]);
+  pintar(boca.cara,p[4]);
+  pintar(boca.hueco,p[6]);
+  pintar(boca.fondo,'#081420');
+  pintar(boca.arco,p[0]);
+  pintar(boca.luz,noche?'#be8a61':'#f4c079');
   if (noche) {
-    const halo = ctx.createRadialGradient(14, 38, 0, 14, 38, 12);
+    const halo = ctx.createRadialGradient(8, -34, 0, 8, -34, 13);
     halo.addColorStop(0, '#ffd362');
     halo.addColorStop(1, '#ff853600');
-    circulo(ctx, halo, 14, 38, 12);
-    circulo(ctx, '#ffe697', 14, 38, 2);
+    circulo(ctx, halo, 8, -34, 13);
   }
+  pintar(boca.farol,noche?'#ffef9e':'#ffbe51');
 }
 
 // Los dos posaderos pertenecen al mismo macizo. Diez segundos en cada
@@ -338,7 +385,7 @@ export function costeDelLienzo() {
   };
 }
 
-export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, navidad }) {
+export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, navidad, faseTren }) {
   const { W, H, horizonte } = geo;
   const raiz = new pixi.Container();
   raiz.y = -techo;
@@ -409,12 +456,14 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
   reflejos.y = horizonte + orilla;
   const viaducto = pieza(ancho, k * 84, (ctx) => puente(ctx, ancho, 0, k, p));
   viaducto.y = via;
+  const entrada = pieza(112 * k, 156 * k, (ctx) => portal(ctx, p, noche, k));
+  entrada.position.set(tunel - 12 * k, via - 64 * k);
   const vagones = textura(160, 26, (ctx) => ferrocarril(ctx, noche, navidad), 2);
   vagones.noFrame = false;
   vagones.dynamic = true;
   const tren = sierra.addChild(new pixi.Sprite(vagones));
   tren.scale.set(k / 2);
-  tren.y = via - 24.8 * k;
+  tren.y = via - 25 * k;
 
   const vapor = textura(20, 20, (ctx) => {
     const g = ctx.createRadialGradient(10, 10, 0, 10, 10, 10);
@@ -424,9 +473,6 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
   }, 1);
   const humo = Array.from({ length: 7 }, () => sierra.addChild(new pixi.Sprite(vapor)));
   for (const nube of humo) nube.anchor.set(0.5);
-
-  const entrada = pieza(100 * k, 164 * k, (ctx) => portal(ctx, p, noche, k));
-  entrada.position.set(tunel, via - 70 * k);
 
   // Dos lomas delante del puente. Las ramas y las flores son deterministas.
   const pinares = [];
@@ -444,7 +490,9 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
       for (let x = 0; x < W; x += k * (2 + rnd() * 7)) {
         const y = altura(x) + rnd() * 9 * k;
         const h = k * (8 + rnd() * (j ? 46 : 21));
-        abeto(ctx, x, y, h, bosque, cara, rnd);
+        // La copa del primer plano no debe entrar por debajo de las ruedas.
+        const libre = geo.hayVia && x < ancho + 18*k ? y - (via - y0) - 3*k : h;
+        abeto(ctx, x, y, Math.min(h,libre), bosque, cara, rnd);
         if (rnd() < 0.22) {
           const color = flor === 'maquilishuat' ? '#f296bd' : flor === 'fuego' ? '#fa682a' : epoca === 'seca' ? '#d89d3d' : '#88bb54';
           ctx.globalAlpha = noche ? 0.24 : 0.8;
@@ -466,7 +514,7 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
   const fauna = raiz.addChild(new pixi.Container());
   const animarBosque = habitantes({ pixi, ramas, pieza, raiz: fauna, k, noche, flor });
 
-  let salidaPendiente = false, anticipo = 0, enAnden = false, avance = 0;
+  const viaje = viajeTren(geo.trazado, faseTren);
   function mover(t, deriva, { lluvia, silencio, viento: aire, enPlaza = false }) {
     // Cambiar el turno o la lluvia solo afecta a estas visitas. El fondo,
     // el macizo y su atlas se conservan hasta que cambie la luz o el encuadre.
@@ -478,23 +526,7 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
       * (aire === 'fuerte' ? 1.75 : aire === 'calma' ? .58 : 1);
     pinares[0].skew.x = viento;
     pinares[1].skew.x = viento * 1.6;
-    const distancia = ancho + 170 * k;
-    const lapso = distancia + k * 530;
-    let recorrido = (t * k * 30 + ancho * 0.29 + 46 * k + anticipo) % lapso;
-    if (enAnden && !enPlaza) {
-      // La familia se despide en la estación. El siguiente viaje comienza
-      // al otro lado del túnel y sigue admitiendo la señal de un bloque.
-      anticipo = (anticipo + lapso + distancia + 8*k - recorrido) % lapso;
-      recorrido = distancia + 8*k;
-    }
-    enAnden = enPlaza;
-    if (salidaPendiente && !enPlaza && !silencio && recorrido > distancia + 4*k) {
-      anticipo = (anticipo + lapso - recorrido) % lapso;
-      recorrido = 0;
-    }
-    salidaPendiente = false;
-    avance = Math.min(1, recorrido / distancia);
-    tren.x = recorrido - 160 * k;
+    tren.x = viaje.mover(t, enPlaza, silencio);
     // Recortar en la propia textura. Así el tren no necesita una pared opaca
     // de su longitud que asomaría detrás del macizo en teléfonos pequeños.
     const anchoVisible = Math.min(320, Math.round((tunel + 12 * k - tren.x) * 2 / k));
@@ -505,18 +537,19 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     }
     reflejos.x = Math.sin(t * 0.84) * 7;
     reflejos.alpha = 0.32 + Math.sin(t * 1.5) * 0.25;
-    // El vapor queda en el plano de la sierra cuando el tren está en el
-    // túnel. Basta ocultarlo una vez y retomarlo al salir por el otro lado.
-    const seVeHumo = tren.visible && tren.x + 148 * k < tunel + 5 * k;
-    if (!seVeHumo) {
-      if (humo[0]?.visible) for (const nube of humo) nube.visible = false;
+    // El último penacho sale antes de entrar. Las nubes emitidas
+    // terminan de subir sobre el puente aunque ya no se vea la chimenea.
+    if (!tren.visible) {
+      for (const nube of humo) nube.visible = false;
       return;
     }
     humo.forEach((nube, i) => {
-      const edad = (t * 0.46 + i / humo.length) % 1;
-      nube.visible = true;
-      nube.x = tren.x + (148 - 68 * edad + Math.sin(edad * 10) * 2) * k;
-      nube.y = tren.y - k * (4 + 24 * Math.sqrt(edad));
+      const edad = (t * .46 + i / humo.length) % 1;
+      const origen = tren.x + (148 - 30 * edad / .46) * k;
+      nube.visible = origen < tunel - 3*k;
+      if (!nube.visible) return;
+      nube.x = origen + (Math.sin(edad * 10) * 2 - 6 * edad) * k;
+      nube.y = tren.y - k * (1 + 25 * Math.sqrt(edad));
       nube.scale.set(k * (0.44 + edad * 1.3));
       nube.alpha = (1 - edad) * (noche ? 0.48 : 0.9);
     });
@@ -536,13 +569,13 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     }
     laminas.clear();
   }
-  return { raiz, mover, destruir, avance:() => avance, salida() { salidaPendiente = true; } };
+  return { raiz, mover, destruir, hayVia:geo.hayVia, avance:viaje.avance, fase:viaje.fase, salida:viaje.salida };
 }
 
 // La misma vía en el respaldo SVG. El recorte se queda en la pared del
 // túnel mientras el tren se mueve. Los vagones se agrupan por pigmento.
 export function trenDeLaSierra({ tunel, k, via }, alto) {
-  const x = Math.round(tunel / k);
+  const x = Number((tunel/k).toFixed(3));
   const fondo = Math.max(65, Math.ceil((alto - via) / k) + 6);
   let vanos = '', dovelas = '', pilotes = '', ventanillas = '', ruedas = '', pasajeros = '', focos = '';
   const punto = (u, v, r) => `M${u-r} ${v}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 -${2*r} 0Z`;
@@ -551,6 +584,7 @@ export function trenDeLaSierra({ tunel, k, via }, alto) {
     dovelas += `M${u+2} 24a16 16 0 0 1 32 0`;
     pilotes += `M${u-2} 5h3v55h-3ZM${u-5} 24h10v3h-10Z`;
   }
+  for (let u=0; u<x; u+=6) dovelas += `M${u} 1h3`;
   for (let i = 0; i < 3; i++) {
     for (let j = 0; j < 4; j++) {
       const u = i * 39 + j * 8 + 6;
@@ -558,34 +592,35 @@ export function trenDeLaSierra({ tunel, k, via }, alto) {
       if ((i + j) % 3 === 0) pasajeros += punto(u, -11, 2.3) + punto(u-2, -13, 1) + punto(u+2, -13, 1);
       focos += punto(u, -18, 1.25);
     }
-    for (const u of [7, 29]) ruedas += punto(i*39+u, -4, 3.8);
+    for (const u of [7, 29]) ruedas += punto(i*39+u, -4, 4);
   }
   for (const u of [125, 137, 149]) ruedas += punto(u, -5, 5);
   return `<g class="via-ferrea" transform="translate(0 ${via.toFixed(1)}) scale(${k.toFixed(4)})" aria-hidden="true">
-    <defs><clipPath id="m-entrada"><path d="M-80-66H${x+12}V1H-80Z"/></clipPath></defs>
+    <clipPath id="m-entrada"><path d="M-80-66H${x-29}L${x-6}-24H${x+12}V1H-80Z"/></clipPath>
     <path class="via-rio" d="M-60 19Q${x/2} 10 ${x+30} 16V90H-60Z"/>
     <path class="via-destello" d="M13 27h26l-15 1ZM31 35h40l-21 1ZM60 21h43l-30 1ZM120 24h62l-23 1Z"/>
     <path class="via-puente" d="M-30 0H${x+20}v6H-30Z${vanos}"/>
     <path class="via-filo" d="M-30 2H${x+21}v2H-30Z${pilotes}"/>
     <path class="via-arco" fill="none" stroke-width="1.7" d="${dovelas}"/>
+    <g class="via-portal" transform="translate(${x} 0)">
+      <path class="via-puente" d="${boca.roca}"/>
+      <path class="via-hierro" d="${boca.hueco}"/>
+      <path fill="#081420" d="${boca.fondo}"/>
+      <path class="via-filo" d="${boca.cara}${boca.arco}"/>
+      <path class="via-llave" d="${boca.luz}"/>
+      <path class="via-farol" d="${boca.farol}"/>
+    </g>
     <g clip-path="url(#m-entrada)"><g class="via-convoy">
-      <path class="via-vapor" d="M148-24Q135-35 120-30Q103-24 100-34Q79-28 71-46Q88-38 101-41Q104-46 116-40Q123-46 133-37Q149-38 148-24Z"/>
+      <path class="via-vapor" d="M145-24Q145-29 140-29C135-27 132-29 132-32C128-31 126-34 128-37C131-41 137-39 138-36C145-38 147-34 146-31L151-24ZM117-34C111-31 106-36 108-40C106-45 114-48 118-44C123-46 127-41 124-38Q124-33 117-34ZM93-42C87-42 87-49 92-49C96-53 103-48 100-45Q99-40 93-42Z"/>
       <path class="via-hierro" d="M0-7H158V-4H0ZM0-19H37V-16H0ZM39-19H76V-16H39ZM78-19H115V-16H78ZM115-22H134V-18H115ZM129-15H155V-6H129ZM146-16V-22H144V-24H154V-22H152V-16Z${ruedas}"/>
-      <path class="via-rojo" d="M1-16H36V-6H1ZM79-16H114V-6H79ZM117-19H132V-7H158V-4H117Z"/>
+      <path class="via-rojo" d="M1-16H36V-6H1ZM79-16H114V-6H79ZM117-19H132V-7H158V-5H117Z${[125,137,149].map(u=>punto(u,-5,3.3)).join('')}"/>
       <path fill="#177e82" d="M40-16H75V-6H40Z"/>
       <path class="via-ventana" d="${ventanillas}M120-16H128V-10H120Z"/>
       <path class="via-pasajeros" d="${pasajeros}"/>
-      <path fill="#f9bd54" d="M0-8H115V-7H0ZM135-15H137V-7H135Z${[7,29,46,68,85,107,125,137,149].map((u)=>punto(u,u<115?-4:-5,1.6)).join('')}"/>
+      <path fill="#f9bd54" d="M0-8H155V-7H0ZM135-15H137V-7H135Z${[7,29,46,68,85,107,125,137,149].map((u)=>punto(u,u<115?-4:-5,1.6)).join('')}"/>
       <path fill="#fff6b0" d="${punto(155,-12,2.2)}"/>
       <path class="v-navidad via-adornos" d="${focos}"/>
     </g></g>
-    <g class="via-portal" transform="translate(${x} 0)">
-      <path class="via-puente" d="M0 72L1-17L12-29L23-32L50-54L95-31L82 89Z"/>
-      <path class="via-filo" d="M2-16L12-29L23-32L50-54L34-32L21-23Z"/>
-      <path class="via-hierro" d="M10 1V-13Q10-27 22-22L26-16V0Z"/>
-      <path class="via-arco" d="M9 0V-13Q9-29 24-22" fill="none" stroke-width="3.4"/>
-      <path class="via-farol" d="M12-29H17V-24H12Z"/>
-    </g>
     <path class="via-corte" d="M-64-50L-4-21L8-19L17-7L21 22Q${x*.3} 48 ${x*.57} 44T${x+12} 25L${x+54} 2V${fondo}H-64Z"/>
     <path class="via-filo" d="M-36-33L8-19L17-7L-11-14Z"/>
   </g>`;

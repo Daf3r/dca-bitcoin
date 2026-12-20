@@ -1,7 +1,7 @@
 // Campamento 72. Una sola sierra para la portada. El SVG sigue debajo hasta
 // que tenemos el primer fotograma, también tras redimensionar la escena.
 import { conAmbiente } from './movimiento.js';
-import { costeDelLienzo, pintarSierra } from './sierra.js';
+import { costeDelLienzo, CRUCE, horarioTren, pintarSierra } from './sierra.js';
 
 const raiz = document.documentElement;
 const modo = new URLSearchParams(location.search).get('motor');
@@ -15,7 +15,7 @@ export function desplazarSierra(x) {
 const permitido = () => modo !== 'svg' && conAmbiente() && !error && !navigator.connection?.saveData
   && !raiz.hasAttribute('data-sin') && !raiz.hasAttribute('data-tv');
 const visible = () => !document.hidden && !raiz.hasAttribute('data-escena-fuera') && !raiz.hasAttribute('data-reposo') && !raiz.hasAttribute('data-discreto')
-  && !raiz.hasAttribute('data-lente') && !vista.host.closest('[data-desliza]');
+  && !raiz.hasAttribute('data-am-pausa') && !raiz.hasAttribute('data-lente') && !vista.host.closest('[data-desliza]');
 
 function parar() {
   cancelAnimationFrame(siguiente);
@@ -27,6 +27,7 @@ function parar() {
 // Quitamos primero nuestro listener para que ese cierre no impida reactivarlo.
 function retirar() {
   parar();
+  if (motor?.escena?.hayVia && vista.geo.hayVia) fijarVia(vista.host, vista.geo.trazado, motor.escena.fase());
   vista.host.removeAttribute('data-motor');
   if (!motor) return;
   const { canvas, escena, renderer } = motor;
@@ -145,9 +146,10 @@ function sincronizar() {
         motor.renderer.resize(W, alto, escala);
         Object.assign(motor, { ancho: W, alto, escala, resolucion: escala });
       }
+      const faseTren = faseDelTren(host);
       motor.escena?.destruir();
       motor.escena = null;
-      motor.escena = pintarSierra(motor.pixi, { geo, techo, escala, cielo, epoca, flor, navidad: navidad != null });
+      motor.escena = pintarSierra(motor.pixi, { geo, techo, escala, cielo, epoca, flor, navidad: navidad != null, faseTren });
       motor.firma = clave;
     }
     if (!motor.canvas.isConnected) media.before(motor.canvas);
@@ -167,7 +169,7 @@ export function montarSierra(host, geo) {
   if (host.id !== 'montana') return;
   if (!vista) {
     const observador = new MutationObserver(sincronizar);
-    observador.observe(raiz, { attributeFilter: ['data-efectos', 'data-ligero', 'data-cielo', 'data-flor', 'data-lluvia', 'data-suelo', 'data-viento', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-reposo', 'data-discreto', 'data-tv', 'data-lente'] });
+    observador.observe(raiz, { attributeFilter: ['data-efectos', 'data-ligero', 'data-cielo', 'data-flor', 'data-lluvia', 'data-suelo', 'data-viento', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-reposo', 'data-am-pausa', 'data-discreto', 'data-tv', 'data-lente'] });
     const escena = host.closest('.escena');
     if (escena) observador.observe(escena, { attributeFilter: ['data-desliza'] });
     document.addEventListener('visibilitychange', sincronizar);
@@ -182,8 +184,12 @@ export function montarSierra(host, geo) {
   else queueMicrotask(sincronizar);
 }
 
+function hayTren() {
+  return vista?.geo.hayVia && !['ss-silencio','d-velitas'].includes(raiz.dataset.turno);
+}
+
 export function puntoDelTren() {
-  if (!vista?.geo.hayVia || ['ss-silencio','d-velitas'].includes(raiz.dataset.turno)) return null;
+  if (!hayTren()) return null;
   const { tunel, via, k } = vista.geo.trazado;
   return { x: tunel * .5, y: via - 7 * k };
 }
@@ -197,13 +203,36 @@ export function puebloEnPrimerPlano(abierto) {
   else if (motor && !siguiente && visible()) siguiente = requestAnimationFrame(avanzar);
 }
 
+// Leer la posición antes de reemplazar el SVG, ocultarlo al encender
+// WebGL o reconstruir la textura. La espera también es parte del viaje.
+function animacionTren(host) {
+  return host.querySelector('.via-convoy')?.getAnimations().find(a=>a.animationName==='via-tren');
+}
+const fases = new WeakMap();
+function faseDelTren(host) {
+  const gl = vista?.host === host && motor?.escena?.hayVia;
+  const fase = gl ? motor.escena.fase() : animacionTren(host)?.effect.getComputedTiming().progress;
+  if (Number.isFinite(fase)) fases.set(host, fase);
+  return fases.get(host);
+}
+function fijarVia(host, trazado, fase) {
+  const horario = horarioTren(trazado);
+  host.style.setProperty('--via-ancho', horario.ancho+'px');
+  host.style.setProperty('--via-espera', horario.duracion+'s');
+  host.style.setProperty('--via-inicio', -(fase ?? horario.fase)*horario.duracion+'s');
+}
+export function prepararVia(host, trazado) {
+  const fase = faseDelTren(host);
+  if (trazado) fijarVia(host, trazado, fase);
+}
+
 // Leer el convoy que ya cruza la sierra. El semáforo del pueblo
 // también sigue las salidas adelantadas por la llegada de un bloque.
 export function pasoDelTren(host) {
-  if (!vista || host !== vista.host || !vista.geo.hayVia || host.hasAttribute('data-tren-plaza')) return false;
+  if (!hayTren() || host !== vista.host || host.hasAttribute('data-tren-plaza')) return false;
   if (motor?.escena) return motor.escena.avance() < 1;
-  const viaje = host.querySelector('.via-convoy')?.getAnimations().find(a => a.animationName === 'via-tren');
-  return viaje?.playState === 'running' && viaje.effect.getComputedTiming().progress < .6;
+  const viaje = animacionTren(host);
+  return viaje?.playState === 'running' && viaje.effect.getComputedTiming().progress < CRUCE;
 }
 
 // 222 · La estación y el paisaje se reparten el mismo tren. Al entrar
@@ -213,12 +242,12 @@ export function trenEnPlaza(enPlaza) {
   if (!vista) return null;
   const {host} = vista;
   if (host.hasAttribute('data-tren-plaza') === enPlaza) return null;
-  const anim = host.querySelector('.via-convoy')?.getAnimations().find(a => a.animationName === 'via-tren');
+  const anim = animacionTren(host);
   const t = anim?.effect.getComputedTiming();
-  const avance = motor?.escena?.avance() ?? (t ? Math.min(1,t.progress/.6) : null);
+  const avance = motor?.escena?.avance() ?? (t ? Math.min(1,t.progress/CRUCE) : null);
   // Un milisegundo dentro del túnel. Al pausar justo en el límite, el
   // navegador puede devolver 0.5999999999999999 y simular otra llegada.
-  if (!enPlaza && t) anim.currentTime += (.6 - t.progress) * t.duration + 1;
+  if (!enPlaza && t) anim.currentTime += (CRUCE - t.progress) * t.duration + 1;
   host.toggleAttribute('data-tren-plaza', enPlaza);
   if (motor) sincronizar();
   return avance;
@@ -228,11 +257,10 @@ export function trenEnPlaza(enPlaza) {
 // Adelantamos sólo la espera entre convoyes. Se conserva el reloj del
 // agua, el bosque y el viento. Sin nodo se mantiene el horario de siempre.
 document.addEventListener('libro:salida-tren', () => {
-  if (!vista || !visible() || !conAmbiente() || vista.host.hasAttribute('data-tren-plaza')) return;
+  if (!hayTren() || !visible() || !conAmbiente() || vista.host.hasAttribute('data-tren-plaza')) return;
   if (motor?.escena) { motor.escena.salida(); return; }
-  const tren = vista.host.querySelector('.via-convoy');
-  const viaje = tren?.getAnimations().find(a => a.animationName === 'via-tren');
+  const viaje = animacionTren(vista.host);
   if (viaje?.playState !== 'running') return;
   const { progress, duration } = viaje.effect.getComputedTiming();
-  if (progress >= .6) viaje.currentTime += (1-progress)*duration;
+  if (progress >= CRUCE) viaje.currentTime += (1-progress)*duration;
 });

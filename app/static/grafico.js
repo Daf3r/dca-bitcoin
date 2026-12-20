@@ -1,5 +1,5 @@
 // Gráfico del precio de BTC con tus compras encima y tu costo promedio.
-import { usd, usd0, usdSigno, entero, pct, fechaLarga, fechaCorta, aFecha, tramosCaida, ticksPrecio, comprasPorMes, UMBRAL_POR_MES } from './lib.js';
+import { satsConUnidad, usdMovimiento, usd0, usdSigno, entero, pct, fechaLarga, fechaCorta, aFecha, tramosCaida, ticksPrecio, comprasPorMes, UMBRAL_POR_MES } from './lib.js';
 import { tramosDePrecio } from './intervalos.js';
 import { sinMovimiento } from './movimiento.js';
 import { ilustracion } from './iconos.js';
@@ -278,8 +278,8 @@ function tarjetaLectura(g, p, compra, desde) {
 
 /** Lo que se lee de una compra (o de un mes, con un punto por mes) al recorrer el gráfico. */
 const textoCompra = (g, c) => (c.grupo
-  ? `En ${c.nombre}: ${c.n} ${c.n === 1 ? 'compra' : 'compras'}, ${entero(c.sats)} sats a ${usd0(c.precio)} de promedio`
-  : `${g.libro ? 'Se compraron' : 'Compraste'} ${entero(c.sats)} sats a ${usd0(c.precio)}`);
+  ? `En ${c.nombre}: ${c.n} ${c.n === 1 ? 'compra' : 'compras'}, ${satsConUnidad(c.sats)} a ${usd0(c.precio)} de promedio`
+  : `${g.libro ? (c.sats===1 ? 'Se compró' : 'Se compraron') : 'Compraste'} ${satsConUnidad(c.sats)} a ${usd0(c.precio)}`);
 
 /** Fija la tarjeta en una compra (o venta, o un mes con un punto por mes): sus datos, y «Editar» si quien mira puede (`opciones.editar`). */
 function fijar(g, punto, anunciar = true) {
@@ -294,9 +294,9 @@ function fijar(g, punto, anunciar = true) {
   t.setAttribute('aria-label', c.grupo ? 'Detalle del mes' : venta ? 'Detalle de la venta o gasto' : 'Detalle de la compra');
   // Un punto de mes dice cuántas compras junta y a qué precio salieron en promedio (no se edita: son varias).
   tx(t, '.gt-fecha', c.grupo ? `${c.nombre.replace(/^./, (l) => l.toUpperCase())} · ${c.n} ${c.n === 1 ? 'compra' : 'compras'}` : `${venta ? 'Venta o gasto' : c.extra ? 'Compra extra' : 'Compra'} · ${fechaLarga(c.fecha)}`);
-  tx(t, '.gt-precio', `${venta ? '−' : '+'}${entero(c.sats)} sats`);
+  tx(t, '.gt-precio', `${venta ? '−' : '+'}${satsConUnidad(c.sats)}`);
   const valor = (c.sats / 1e8) * g.referencia.p;
-  tx(t, '.gt-sub', c.grupo ? `${usd(c.monto)} a ${usd0(c.precio)} de promedio` : `${usd(c.monto)} a ${usd0(c.precio)}`);
+  tx(t, '.gt-sub', c.grupo ? `${usdMovimiento(c.monto)} a ${usd0(c.precio)} de promedio` : `${usdMovimiento(c.monto)} a ${usd0(c.precio)}`);
   tx(t, '.gt-nota', [venta || c.fecha > g.referencia.fecha ? '' : `${g.referencia.vivo ? 'Hoy' : 'Al último cierre'} ${usdSigno(valor - c.monto)} (${pct((valor / c.monto - 1) * 100)})`, c.nota ? `«${c.nota}»` : ''].filter(Boolean).join(' · '));
   const editar = t.querySelector('.gt-editar');
   if (editar) { editar.hidden = !g.editar || Boolean(c.grupo); editar.dataset.id = String(c.id ?? ''); }

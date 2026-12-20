@@ -286,7 +286,7 @@ export function sitioFauna(W, H, lago, fin, compacto = false) {
   const alto = Math.max(48, lado * .8);
   const alLado = lago.cx - lago.rx - fin >= lado + 2;
   const x = alLado ? Math.max(fin + 1, lago.cx - lago.rx - (compacto ? lado + 6 : lado * 1.5))
-    : Math.min(W - lado - 6, Math.max(fin + 2, lago.cx - 11 - lado / 2));
+    : Math.min(W - lado - 6, Math.max(fin + 2, lago.cx - (W < 480 ? 0 : 11) - lado / 2));
   const y = alLado ? H - alto - 8 : Math.min(H - alto - 3, Math.max(lago.cy + 25, H - alto - 14));
   return { lado, alto, x: Math.round(x), y: Math.round(y), alLado };
 }

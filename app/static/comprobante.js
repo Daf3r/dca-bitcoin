@@ -1,5 +1,5 @@
 import { referencia } from './cuentas.js';
-import { comisionesDeRed, comprobante, entero, fechaEscrita, hoyISO, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoMinado, textoPiedritas, textoTramo, usdMovimiento, usd, usd0, usdSigno } from './lib.js';
+import { satsConUnidad, unidadSats, comisionesDeRed, comprobante, entero, fechaEscrita, hoyISO, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoMinado, textoPiedritas, textoTramo, usdMovimiento, usd, usd0, usdSigno } from './lib.js';
 import { billete } from './arte-editorial.js';
 import { apacheta } from './arte.js';
 import { selloSemana } from './arte-sellos.js';
@@ -133,10 +133,10 @@ function pintarValor(c) {
   const dl = $('cp-datos');
   const anterior = dl.querySelector('.cp-valor');
   if (!c?.hoy) { anterior?.remove(); return; }
-  const rotulo = precioVigente() ? 'Hoy valen' : 'Valor al último precio';
+  const rotulo = precioVigente() ? (c.sats===1 ? 'Hoy vale' : 'Hoy valen') : 'Valor al último precio';
   const v = nodo('span', 'cp-hoy');
   const plano = Math.abs(c.hoy.variacion) < 0.05;
-  v.innerHTML = `${usd(c.hoy.valor)} <span class="cp-var">${plano ? '' : `${ico(c.hoy.variacion > 0 ? 'sube' : 'baja')}<span class="sr">${c.hoy.variacion > 0 ? 'sube' : 'baja'} </span>`}${pct(c.hoy.variacion)}</span>`;
+  v.innerHTML = `${usdMovimiento(c.hoy.valor)} <span class="cp-var">${plano ? '' : `${ico(c.hoy.variacion > 0 ? 'sube' : 'baja')}<span class="sr">${c.hoy.variacion > 0 ? 'sube' : 'baja'} </span>`}${pct(c.hoy.variacion)}</span>`;
   if (anterior) {
     anterior.querySelector('dt').textContent = rotulo;
     anterior.querySelector('dd').replaceChildren(v);
@@ -159,7 +159,7 @@ function pintarCompra(c,comision) {
   $('cp-fecha').textContent = fechaEscrita(c.fecha, ''); // sin «hoy» con que comparar: siempre con su año
   const sats = $('cp-sats');
   sats.textContent = '';
-  sats.append(nodo('b', '', `${venta ? '−' : '+'}${entero(c.sats)}`), nodo('small', '', ' sats'));
+  sats.append(nodo('b', '', `${venta ? '−' : '+'}${entero(c.sats)}`), nodo('small', '', ' '+unidadSats(c.sats)));
   $('cp-extra').hidden = !c.extra;
   const dl = $('cp-datos');
   dl.textContent = '';
@@ -172,8 +172,8 @@ function pintarCompra(c,comision) {
   const enW = c.destino === 'billetera' ? `«${nombreWallet(S.wallets, c.wallet_id ?? 0)}»` : '';
   if (!venta) fila(dl, 'Dónde quedó', enW ? `En ${enW}` : 'En Quantfury (el exchange)');
   else if (!comision) fila(dl, 'De dónde salió', enW ? `De ${enW}` : 'De Quantfury (el exchange)');
-  fila(dl, 'Altitud antes', `${entero(c.antes)} sats`);
-  fila(dl, 'Altitud después', `${entero(c.despues)} sats`);
+  fila(dl, 'Altitud antes', satsConUnidad(c.antes));
+  fila(dl, 'Altitud después', satsConUnidad(c.despues));
   if (venta && c.realizada != null) fila(dl, comision ? 'Resultado realizado' : 'Ganancia realizada', usdSigno(Math.abs(c.realizada)<.005 ? 0 : c.realizada));
   pintarValor(c);
   pintarAltitud(c);
@@ -206,7 +206,7 @@ function pintarTraslado(t) {
   $('cp-fecha').textContent = fechaEscrita(t.fecha, '');
   const sats = $('cp-sats');
   sats.textContent = '';
-  sats.append(nodo('b', '', entero(t.sats)), nodo('small', '', ' sats'));
+  sats.append(nodo('b', '', entero(t.sats)), nodo('small', '', ' '+unidadSats(t.sats)));
   $('cp-extra').hidden = true;
   const dl = $('cp-datos');
   dl.textContent = '';
@@ -214,11 +214,11 @@ function pintarTraslado(t) {
     // (70) De una wallet a otra: de dónde a dónde, la comisión de red (salió también del origen y bajó el saldo) y el total que salió.
     const de = nombreWallet(S.wallets, t.wallet_id ?? 0), a = nombreWallet(S.wallets, t.wallet_destino_id ?? 0);
     fila(dl, 'Salieron de', de);
-    fila(dl, 'Llegaron a', `${a}: ${entero(t.sats)} sats`);
+    fila(dl, 'Llegaron a', `${a}: ${satsConUnidad(t.sats)}`);
     if (t.comision) {
-      fila(dl, 'Comisión de red', `${entero(t.comision)} sats`);
-      fila(dl, `En total salieron de ${de}`, `${entero(t.sats + t.comision)} sats`);
-      fila(dl, 'El saldo', `baja ${entero(t.comision)} sats (la comisión)`);
+      fila(dl, 'Comisión de red', satsConUnidad(t.comision));
+      fila(dl, `En total salieron de ${de}`, satsConUnidad(t.sats + t.comision));
+      fila(dl, 'El saldo', `baja ${satsConUnidad(t.comision)} (la comisión)`);
     } else fila(dl, 'El saldo', 'no cambia');
     fila(dl, 'El exchange', 'no cambia');
   } else {

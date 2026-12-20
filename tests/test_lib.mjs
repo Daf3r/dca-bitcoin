@@ -413,7 +413,12 @@ eq(estimarMonto(20, 50_000), 0.01, 'un centavo exacto');
   ok(['-12.50', '−12.50', '1e5', '1.234', '0', '1$2', '1,0.5', '0.000000001'].map(P.leerMonto).every(Number.isNaN), '373 · el signo y el exceso de decimales no se suprimen');
   ok(['-1', '1.5', '1,5', '0', '12345678901234', '00-2'].every(v => Number.isNaN(P.leerSats(v))), '373 · sats siempre positivos y enteros');
   eq([P.leerSats('12,345'), P.leerSats('0', true)], [12345,0], '373 · grupos completos y comisión opcional');
+  eq([1, -1, 0, 2, 1001].map(P.satsConUnidad), ['1 sat', '-1 sat', '0 sats', '2 sats', '1,001 sats'], '381 · unidad y signo del movimiento');
+  eq(P.usdMovimiento(P.estimarMonto(1, 47_309)), '$0.00047309', '381 · el valor de un sat a 47,309 USD por BTC');
+  eq([0, 0.00000001, 0.00999999, 0.01, 12.5].map(P.usdMovimiento), ['$0.00', '$0.00000001', '$0.00999999', '$0.01', '$12.50'], '381 · valor visible en ambos lados del centavo');
   const lista = [{id:1,fecha:'2026-10-01',tipo:'compra',sats:100}, {id:2,fecha:'2026-10-02',tipo:'venta',sats:80}];
+  eq(P.primerFaltante(lista, 1, null), {fecha:'2026-10-02',faltan:80}, '387 · anular la compra deja una venta sin saldo');
+  eq(P.primerFaltante(lista, 2, null), null, '387 · anular la venta devuelve el saldo');
   eq(P.primerFaltante(lista, null, {tipo:'venta',fecha:'2026-10-01',sats:21}), {fecha:'2026-10-02',faltan:1}, '373 · una venta antigua no puede dejar en rojo el día siguiente');
   eq(P.primerFaltante(lista, 2, {tipo:'venta',fecha:'2026-10-01',sats:100}), null, '373 · editar descuenta una sola vez');
   eq(P.leerPrecio(P.precioCampo(62_506.465)), 62_506.47, 'precio: lo que se pinta en el campo se vuelve a leer igual');
@@ -4189,10 +4194,10 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     const vagones=[...pista.svg.matchAll(/<use [^>]* x="([.\d-]+)" y="[.\d-]+" width="([.\d-]+)"/g)].map(([,a,b])=>[+a,+b]);
     eq(vagones.length,15,'357: quince vehículos como máximo');
     ok(vagones.every(([a,b],i)=>a>=pista.caja[0]&&a+b<=pista.caja[0]+pista.caja[2]&&(!i||vagones[i-1][0]+vagones[i-1][1]<a)), '357: no se montan los vagones aunque todos coincidan');
-    ok(pista.svg.includes('19 bloques')&&pista.svg.includes('Ahora')&&pista.svg.includes('#tv-locomotora'), '357: el rótulo cuenta también los bloques sin vagón');
+    ok(pista.svg.includes('19 bloques en 60 min')&&pista.svg.includes('Ahora')&&pista.svg.includes('#tv-locomotora'), '357: el rótulo cuenta también los bloques sin vagón');
   }
   const solo=F.caminoDeBloques(60,460,190,22,[{x:.5,ultimo:true}]);
-  ok(solo.svg.includes('1 bloque<')&&!solo.svg.includes('#tv-vagon'), '357: una sola locomotora para un bloque');
+  ok(solo.svg.includes('1 bloque en 60 min<')&&!solo.svg.includes('#tv-vagon'), '357: una sola locomotora para un bloque');
   // Lo que nunca dice: ni la tarjeta ni la tele (palabras enteras)
   const red60 = fs.readFileSync(new URL('../app/static/red.js', import.meta.url), 'utf8');
   const textos = [...red60.matchAll(/'([^'\n]*)'|`([^`\n]*)`/g)].map((m) => (m[1] ?? m[2]).replace(/\$\{[^}]*\}/g, ' ')).join(' ').toLowerCase(); // los textos, sin el código de dentro de `${…}`

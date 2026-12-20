@@ -721,6 +721,10 @@ def parse_nombre_wallet(v: Any) -> str:
     return nombre
 
 
+class WalletNoDisponible(ValueError):
+    """La wallet elegida ya no está en la lista de opciones activas."""
+
+
 def parse_wallet_id(conn: sqlite3.Connection, v: Any) -> int | None:
     """None = la principal. Un id debe ser de una wallet que existe y no está archivada."""
     if v is None or v == "" or v == 0:
@@ -729,9 +733,9 @@ def parse_wallet_id(conn: sqlite3.Connection, v: Any) -> int | None:
         raise ValueError("Wallet inválida.")
     f = conn.execute("SELECT archivada FROM wallets WHERE id = ?", (v,)).fetchone()
     if not f:
-        raise ValueError("Esa wallet no existe.")
+        raise WalletNoDisponible("Esa wallet no existe.")
     if f["archivada"]:
-        raise ValueError("Esa wallet está archivada: ya no recibe traslados.")
+        raise WalletNoDisponible("Esa wallet está archivada. Elige otra.")
     return v
 
 
@@ -789,6 +793,11 @@ def fallas_traslados(conn: sqlite3.Connection, tras: list[Tras], todas: bool = T
 
 def _error_saldo(fecha: str) -> str:
     return f"No alcanzan los sats: el {fecha} el saldo quedaría negativo."
+
+
+def _rechazo_saldo(mensaje: str, *, estado: int = 400) -> tuple[Response, int]:
+    """La hoja puede tener saldos anteriores a una operación en otro equipo."""
+    return jsonify(error=mensaje, revisar_saldos=True), estado
 
 
 NOTA_COMISION_RED = "Comisión de red"  # (70) la nota del gasto que crea un traslado entre wallets con comisión
@@ -936,10 +945,7 @@ def parse_wallet_mov(conn: sqlite3.Connection, v: Any, destino: str, conservar: 
         return None
     if conservar and v == conservar:
         return conservar
-    try:
-        return parse_wallet_id(conn, v)
-    except ValueError as e:
-        raise ValueError(str(e).replace("ya no recibe traslados", "elige otra")) from None
+    return parse_wallet_id(conn, v)
 
 
 def parse_extra(v: Any, tipo: str = "compra") -> int:
@@ -1529,6 +1535,12 @@ def visita_valle() -> Any:
 def pantalla_ambiente() -> Response:
     """Paisaje para visitas. No carga el libro, incluso al recargar o durante el descanso."""
     return _servir_versionado("ambiente.html", "text/html", _REF_HTML, "no-store")
+
+
+@app.get("/ambiente/tv")
+def paisaje_tv() -> Response:
+    """Único documento enmarcable desde el mismo origen. No importa el libro ni pide sus datos."""
+    return pantalla_ambiente()
 
 
 @app.get("/guia")
@@ -2441,13 +2453,15 @@ def crear() -> Any:
         destino = parse_destino(body.get("destino"))
         conn = db()
         wid = parse_wallet_mov(conn, body.get("wallet_id"), destino)
+    except WalletNoDisponible as e:
+        return _rechazo_saldo(str(e))
     except ValueError as e:
         return jsonify(error=str(e)), 400
     if tipo == "venta" and (falla := saldo_negativo(movimientos(conn) + [(c[0], 10**12, "venta", c[3])])):
-        return jsonify(error=_error_saldo(falla)), 400
+        return _rechazo_saldo(_error_saldo(falla))
     # Una venta o gasto desde una wallet no puede dejarla en negativo, ni ese día ni después (los traslados que salen de ella siguen).
     if tipo == "venta" and destino == "billetera" and (falla_w := _falla_con_cambio(conn, lambda: insertar(conn, c, None, "venta", None, 0, None, destino, wid))):
-        return jsonify(error=falla_w), 400
+        return _rechazo_saldo(falla_w)
     antes = movimientos(conn)
     cid = insertar(conn, c, txid, tipo, nota, extra, etiquetas, destino, wid)
     nueva = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
@@ -2489,6 +2503,8 @@ def editar(cid: int) -> Any:
     try:
         wid = (parse_wallet_mov(conn, body.get("wallet_id"), destino, previa_w) if "wallet_id" in body
                else previa_w if destino == "billetera" and previa["destino"] == "billetera" else None)
+    except WalletNoDisponible as e:
+        return _rechazo_saldo(str(e))
     except ValueError as e:
         return jsonify(error=str(e)), 400
     if "txid" not in body:  # un cliente que no manda el campo no borra el TXID guardado
@@ -2512,9 +2528,9 @@ def editar(cid: int) -> Any:
         extra = 0  # una venta nunca es extra
     otros = [m for m in movimientos(conn) if m[1] != cid]
     if falla := saldo_negativo(otros + [(fecha, cid, tipo, sats)]):
-        return jsonify(error=_error_saldo(falla)), 400
+        return _rechazo_saldo(_error_saldo(falla))
     if (previa["destino"] == "billetera" or destino == "billetera") and (falla_t := _falla_con_edicion(conn, cid, fecha, sats, tipo, destino, wid)):
-        return jsonify(error=f"No se puede cambiar así: una wallet se quedaría sin sats. {falla_t}"), 400
+        return _rechazo_saldo(f"No se puede cambiar así: una wallet se quedaría sin sats. {falla_t}")
     conn.execute("UPDATE compras SET fecha = ?, monto = ?, precio = ?, sats = ?, txid = ?, tipo = ?, nota = ?, extra = ?, etiquetas = ?, destino = ?, "
                  "wallet_id = ? WHERE id = ?", (fecha, monto, precio, sats, txid, tipo, nota, extra, etiquetas, destino, wid, cid))
     nueva = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
@@ -3187,20 +3203,22 @@ def crear_traslado() -> Any:
                     raise ValueError("Faltan los dólares de la comisión (sin precio no se puede anotar).") from None
                 if not retiro:
                     comision = importe
+    except WalletNoDisponible as e:
+        return _rechazo_saldo(str(e))
     except ValueError as e:
         return jsonify(error=str(e)), 400
     gasto: dict[str, Any] | None = None
     cid: int | None = None
     if gasto_c:  # (70) la comisión de red baja el saldo: un gasto, en la misma transacción que el traslado (nunca uno sin el otro)
         if falla_s := saldo_negativo(movimientos(conn) + [(fecha, 10**12, "venta", gasto_c[3])]):
-            return jsonify(error=_error_saldo(falla_s)), 400
+            return _rechazo_saldo(_error_saldo(falla_s))
         # Al retirar, el gasto se queda en el exchange. Entre wallets
         # ya se descuenta de la de origen al calcular sus movimientos.
         cid = insertar(conn, gasto_c, None, "venta", "Comisión de retiro" if retiro else NOTA_COMISION_RED, destino="exchange")
         gasto = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
     if falla := falla_traslados(conn, traslados_vigentes(conn) + piernas(fecha, 10**12, sentido, sats, wid, did, comision)):
         conn.rollback()
-        return jsonify(error=falla), 400
+        return _rechazo_saldo(falla)
     cur = conn.execute("INSERT INTO traslados (fecha, sats, sentido, txid, nota, creado, wallet_id, wallet_destino_id, comision, comision_id) "
                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (fecha, sats, sentido, txid, nota, int(time.time() * 1000), wid, did, comision, None if retiro else cid))
     tid = int(cur.lastrowid or 0)
@@ -3233,7 +3251,7 @@ def anular_traslado(tid: int) -> Any:
         conn.execute("UPDATE compras SET anulada_ts = ?, anulada_por = ? WHERE id = ?", (ahora, quien(), gasto["id"]))
     if falla := falla_traslados(conn, traslados_vigentes(conn)):  # sin el traslado y, si la tenía, sin su comisión
         conn.rollback()
-        return jsonify(error=f"No se puede anular: los traslados posteriores se quedarían sin sats. {falla}"), 409
+        return jsonify(error=f"No se puede anular el traslado. {falla}"), 409
     if gasto:
         auth.auditar(conn, quien(), "anulacion", "compra", gasto["id"], fila(gasto), None, auth.ip_resumida(ip_real()))
     auth.auditar(conn, quien(), "anulacion", "traslado", tid, fila_traslado(previa), None, auth.ip_resumida(ip_real()))
@@ -3261,9 +3279,9 @@ def borrar(cid: int) -> Any:
     if traslado_de_comision(conn, cid):
         return jsonify(error=ERROR_COMISION), 409
     if falla := saldo_negativo([m for m in movimientos(conn) if m[1] != cid]):
-        return jsonify(error=_error_saldo(falla).replace("No alcanzan los sats:", "No se puede anular, las ventas posteriores se quedarían sin sats:")), 409
+        return _rechazo_saldo(f"No se puede anular. El saldo quedaría negativo el {falla}.", estado=409)
     if previa["destino"] == "billetera" and (falla_t := _falla_con_edicion(conn, cid, None, 0, "compra", "anulada")):
-        return jsonify(error=f"No se puede anular: los traslados posteriores se quedarían sin sats. {falla_t}"), 409
+        return _rechazo_saldo(f"No se puede anular. {falla_t}", estado=409)
     conn.execute("UPDATE compras SET anulada_ts = ?, anulada_por = ? WHERE id = ?", (int(time.time()), quien(), cid))
     conn.execute("DELETE FROM hitos_celebrados WHERE compra_id = ?", (cid,))  # (59) anulada (p. ej. «Deshacer»), su etapa se celebra al volver a cruzarla
     auth.auditar(conn, quien(), "anulacion", "compra", cid, fila(previa), None, auth.ip_resumida(ip_real()))
@@ -4090,13 +4108,17 @@ def _etag_condicional(resp: Response) -> None:
 def cabeceras(resp: Response) -> Response:
     if request.method == "GET" and request.path in _CON_ETAG and resp.status_code == 200 and not resp.direct_passthrough:
         _etag_condicional(resp)
-    # La galería rasteriza un SVG local en memoria. Solo su documento admite
-    # imágenes blob, sin cambiar los orígenes de scripts, conexiones o marcos.
-    resp.headers["Content-Security-Policy"] = (
-        CSP.replace("img-src 'self'", "img-src 'self' blob:") if request.endpoint == "inicio" else CSP
-    )
+    # La TV mantiene el documento que posee la pantalla completa. Solo la
+    # variante sin datos del paisaje se deja incluir desde el propio origen.
+    paisaje = request.endpoint == "paisaje_tv" and resp.status_code == 200
+    politica = CSP
+    if request.endpoint == "inicio":
+        politica = CSP.replace("img-src 'self'", "img-src 'self' blob:") + "; frame-src 'self'"
+    elif paisaje:
+        politica = CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self'")
+    resp.headers["Content-Security-Policy"] = politica
     resp.headers["X-Content-Type-Options"] = "nosniff"
-    resp.headers["X-Frame-Options"] = "DENY"
+    resp.headers["X-Frame-Options"] = "SAMEORIGIN" if paisaje else "DENY"
     resp.headers["Referrer-Policy"] = "no-referrer"
     resp.headers["Cross-Origin-Opener-Policy"] = "same-origin"
     resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"

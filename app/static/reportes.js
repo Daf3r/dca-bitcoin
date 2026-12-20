@@ -1,4 +1,4 @@
-import { aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, parteCustodia, ubicacionSats, usd, usd0 } from './lib.js';
+import { satsConUnidad, usdMovimiento, aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, parteCustodia, ubicacionSats, usd, usd0 } from './lib.js';
 import { diaCorto, domingo, rachaTxt } from './cadencia.js';
 export { rachaTxt, semanas } from './cadencia.js';
 import { cuadrar,enPausa } from './cuentas.js';
@@ -221,7 +221,7 @@ function pintarExtremos() {
         <small>${titulo}</small>
         <b>${cifra}</b>
         <span>${unPrecio ? 'Primera compra · ' : ''}${fechaLarga(c.fecha)}</span>
-        <span>${entero(c.sats)} sats</span>
+        <span>${satsConUnidad(c.sats)}</span>
         <span class="ext-cambio"></span>
         ${unPrecio ? '' : postalPrecio(i === 1)}
         <span class="ext-ver">Comprobante</span>
@@ -357,9 +357,9 @@ function marcarSemana(i, anunciar, elegida = true) {
   const rango = `${diaCorto(s.desde)} al ${diaCorto(s.hasta)}`;
   const n = s.compras.length;
   const tipo = paso.classList.contains('extra') ? ' extra' : '';
-  const dato = n ? `${n} ${n === 1 ? 'compra' : 'compras'}${tipo} · +${entero(s.sats)} sats` : 'Sin compras';
+  const dato = n ? `${n} ${n === 1 ? 'compra' : 'compras'}${tipo} · +${satsConUnidad(s.sats)}` : 'Sin compras';
   tira.setAttribute('aria-valuenow', String(i + 1));
-  tira.setAttribute('aria-valuetext', `Semana del ${rango}. ${dato}${n ? ', ' + usd(s.monto) : ''}`);
+  tira.setAttribute('aria-valuetext', `Semana del ${rango}. ${dato}${n ? ', ' + usdMovimiento(s.monto) : ''}`);
   // Las flechas permanecen enfocables en los extremos para conservar el
   // foco del mando. El propio control deslizante anuncia su valor al moverlo.
   $('sem-ant').setAttribute('aria-disabled', String(!i));
@@ -371,8 +371,8 @@ function marcarSemana(i, anunciar, elegida = true) {
   const det = $('sem-det');
   det.setAttribute('aria-live', anunciar && document.activeElement !== tira ? 'polite' : 'off');
   const separador = '<i aria-hidden="true">· </i>';
-  const importe = n ? ` <span class="cs-unidad">${separador}${usd(s.monto)}</span>` : '';
-  const total = n ? `${n} ${n === 1 ? 'compra' : 'compras'}${tipo} <span class="cs-unidad">${separador}+${entero(s.sats)} sats</span>` : dato;
+  const importe = n ? ` <span class="cs-unidad">${separador}${usdMovimiento(s.monto)}</span>` : '';
+  const total = n ? `${n} ${n === 1 ? 'compra' : 'compras'}${tipo} <span class="cs-unidad">${separador}+${satsConUnidad(s.sats)}</span>` : dato;
   det.innerHTML = `<b><span class="cs-unidad">${rango}</span>${importe}</b> <span>${total}</span>`;
 }
 

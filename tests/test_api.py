@@ -329,9 +329,18 @@ V = server.VERSION
 r = cl.get("/")
 html = r.get_data(as_text=True)
 check("img-src 'self' blob:" in r.headers["Content-Security-Policy"] and
-      r.headers["Content-Security-Policy"].replace(" blob:", "") == server.CSP and
+      r.headers["Content-Security-Policy"].replace(" blob:", "") == server.CSP + "; frame-src 'self'" and
       cl.get("/cartas-luz.js").headers["Content-Security-Policy"] == server.CSP,
       "las cartas permiten blob únicamente en las imágenes del documento principal")
+fondo_tv = cl.get("/ambiente/tv")
+check(fondo_tv.status_code == 200 and fondo_tv.data == cl.get("/ambiente").data and
+      fondo_tv.headers["X-Frame-Options"] == "SAMEORIGIN" and fondo_tv.headers["Cache-Control"] == "no-store" and
+      fondo_tv.headers["Content-Security-Policy"] == server.CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self'"),
+      "(374) en la TV se incluye solo el mismo paisaje independiente, con origen restringido")
+for protegido in ["/", "/ambiente", "/visita", "/login", "/api/yo", "/api/compras", "/api/traslados", "/api/auditoria"]:
+    pagina = cl.get(protegido)
+    check(pagina.headers["X-Frame-Options"] == "DENY" and "frame-ancestors 'none'" in pagina.headers["Content-Security-Policy"],
+          f"(374) {protegido} continúa sin permitir marcos")
 check(r.headers["Cache-Control"] == "no-store" and f"/app.js?v={V}" in html and f"/styles.css?v={V}" in html and f"/fonts/bricolage.woff2?v={V}" in html, "index con versión y sin caché")
 r = cl.get("/pintar.js")
 t = r.get_data(as_text=True)
@@ -713,7 +722,7 @@ V = adm.post("/api/compras", json={"fecha": "2019-01-02", "monto": 4, "sats": 40
 r = adm.put(f"/api/compras/{A}", json={"fecha": "2019-01-01", "monto": 3, "sats": 3000})
 check(r.status_code == 400, f"editar una compra que deja una venta sin sats {r.data}")
 r = adm.delete(f"/api/compras/{A}")
-check(r.status_code == 409 and "ventas posteriores" in r.get_json()["error"], f"anular compra con venta posterior {r.data}")
+check(r.status_code == 409 and "2019-01-02" in r.get_json()["error"] and r.get_json()["revisar_saldos"], f"anular compra con venta posterior {r.data}")
 r = adm.put(f"/api/compras/{V}", json={"fecha": "2019-01-02", "monto": 6, "sats": 6000})
 check(r.status_code == 400, "editar la venta para que pase del saldo")
 r = adm.put(f"/api/compras/{V}", json={"fecha": "2019-01-02", "monto": 5, "sats": 5000, "nota": "todo"})
@@ -1058,7 +1067,8 @@ check(r.status_code == 201 and r.get_json()["sentido"] == "a_exchange", f"trasla
 T2 = r.get_json()["id"]
 # Anular
 r = adm.delete(f"/api/traslados/{T1}")
-check(r.status_code == 409 and "posteriores" in r.get_json()["error"], f"no se anula si un traslado posterior se queda sin sats {r.data}")
+check(r.status_code == 409 and "tu wallet" in r.get_json()["error"] and "2017-03-01" in r.get_json()["error"],
+      f"no se anula si un traslado posterior se queda sin sats, se indican la wallet y el día {r.data}")
 check(adm.delete(f"/api/traslados/{T2}").status_code == 204, "anular el traslado de vuelta")
 check(adm.delete(f"/api/traslados/{T1}").status_code == 204, "ahora sí se anula el primero")
 check(adm.get("/api/traslados").get_json() == [] and adm.delete(f"/api/traslados/{T1}").status_code == 404, "anulados no salen y no se anulan dos veces")
@@ -2410,7 +2420,8 @@ r = adm.delete(f"/api/wallets/{wl['id']}")
 check(r.status_code == 409 and "1,000" in r.get_json()["error"], f"con sats no se archiva {r.data}")
 check(adm.post("/api/traslados", json={"fecha": today, "sats": 1000, "sentido": "a_exchange", "wallet_id": wl["id"]}).status_code == 201, "se devuelven los sats al exchange")
 check(adm.delete(f"/api/wallets/{wl['id']}").status_code == 204 and adm.delete(f"/api/wallets/{wl['id']}").status_code == 404, "ahora sí se archiva (una sola vez)")
-check(adm.post("/api/traslados", json={"fecha": today, "sats": 1, "wallet_id": wl["id"]}).status_code == 400, "una wallet archivada ya no recibe traslados")
+r = adm.post("/api/traslados", json={"fecha": today, "sats": 1, "wallet_id": wl["id"]})
+check(r.status_code == 400 and r.get_json().get("revisar_saldos") is True, "una wallet archivada ya no recibe traslados y se actualizan las opciones")
 check(adm.get("/api/wallets").get_json()[0]["archivada"] is True, "pero se sigue viendo (para nombrar sus traslados viejos)")
 # anular un traslado a otra wallet del que no dependen otros funciona; y el chequeo contable sigue limpio
 check(server.chequeo_contable(cxv) == [], "el chequeo contable no ve problemas con varias wallets")
@@ -3589,13 +3600,17 @@ try:
     _put = {"fecha": "2026-01-06", "monto": 30, "sats": 40_000}
     r = mc.put(f"/api/compras/{_cb['id']}", json={**_put, "nota": "a la fría"})
     check(r.status_code == 200 and r.get_json()["destino"] == "billetera", "PUT sin destino lo conserva")
-    check(mc.put(f"/api/compras/{_cb['id']}", json={**_put, "tipo": "venta", "destino": "billetera"}).status_code == 400, "(23) pasarla a venta desde la billetera dejaría la wallet en negativo: 400")
+    r = mc.put(f"/api/compras/{_cb['id']}", json={**_put, "tipo": "venta", "destino": "billetera"})
+    check(r.status_code == 400, "(23) pasarla a venta desde la billetera dejaría la wallet en negativo: 400")
+    check(r.get_json().get("revisar_saldos") is True, "(383) al rechazar la edición se pide releer los saldos")
     # Un retiro de Quantfury puede juntar varias compras, hasta lo que hay en el exchange ese día (las de billetera no se retiran otra vez)
     for _f in ("2026-01-08", "2026-01-09", "2026-01-10"):
         _compra(_f, 20_000)
     _ex, _w, _ = _ub()
     check((_ex, _w) == (161_000, 40_000), f"tres compras más en Quantfury: {(_ex, _w)}")
-    check(mc.post("/api/traslados", json={"fecha": "2026-01-10", "sats": 161_001}).status_code == 400,
+    r = mc.post("/api/traslados", json={"fecha": "2026-01-10", "sats": 161_001})
+    check(r.get_json().get("revisar_saldos") is True, "(383) la hoja también puede recuperar un retiro sin saldo")
+    check(r.status_code == 400,
           "un retiro no puede sacar del exchange más de lo que hay (lo de la billetera ya está en la wallet)")
     _r3 = mc.post("/api/traslados", json={"fecha": "2026-01-10", "sats": 60_000})
     check(_r3.status_code == 201 and _ub()[:2] == (101_000, 100_000), "un solo retiro por la suma de las tres compras de Quantfury")
@@ -3919,6 +3934,8 @@ try:
     check(_mov("2026-02-01", 1_500, wallet_id=_led).get_json()["wallet_id"] is None, "(23) en Quantfury no hay wallet aunque venga wallet_id")
     check(_mov("2026-02-01", 1_500, destino="billetera", wallet_id=999).status_code == 400, "(23) una wallet que no existe: 400")
     check(_mov("2026-02-01", 1_500, destino="billetera", wallet_id="1").status_code == 400, "(23) un wallet_id que no es número: 400")
+    check("revisar_saldos" not in _mov("2026-02-01", 1_500, destino="inexistente").get_json(),
+          "(383) un error en los campos no activa la consulta de saldos")
     # Ventas desde una wallet: bajan esa wallet y el saldo; el exchange no cambia
     r = _mov("2026-02-02", 30_000, tipo="venta", destino="billetera", wallet_id=_led); _vled = r.get_json()
     _u = _cw_ub()
@@ -3930,6 +3947,7 @@ try:
     check(cw.get("/api/traslados").get_json() == [], "(23) ninguna crea un traslado (son piernas virtuales)")
     # Ninguna wallet en negativo por una venta (el error nombra la wallet y cuánto había)
     r = _mov("2026-02-03", 70_001, tipo="venta", destino="billetera", wallet_id=_led)
+    check(r.get_json().get("revisar_saldos") is True, "(383) se pide actualizar la wallet al rechazar una venta")
     check(r.status_code == 400 and "«Ledger»" in r.get_json()["error"] and "había 70,000" in r.get_json()["error"], f"(23) no sale de Ledger más de lo que tiene {r.get_json()}")
     r = _mov("2026-02-03", 1_500, tipo="venta", destino="billetera", wallet_id=cw.post("/api/wallets", json={"nombre": "Fria"}).get_json()["id"])
     check(r.status_code == 400 and "no había nada" in r.get_json()["error"], f"(23) ni de una wallet vacía {r.get_json()}")
@@ -3942,6 +3960,8 @@ try:
     # Anular o editar la compra que alimenta una venta posterior desde su wallet: 409 / 400, con el nombre
     r = cw.delete(f"/api/compras/{_cled['id']}")
     check(r.status_code == 409 and "«Ledger»" in r.get_json()["error"], f"(23) anular la compra que llenó Ledger antes de una venta desde ahí: 409 {r.get_json()}")
+    check("traslado" not in r.get_json()["error"].lower() and "2026-02-02" in r.get_json()["error"] and r.get_json()["revisar_saldos"],
+          "(387) la venta de Ledger impide anular su compra, sin atribuirla a un traslado inexistente")
     _pc = {"fecha": "2026-02-01", "monto": 66.67, "sats": 100_000}
     check(cw.put(f"/api/compras/{_cled['id']}", json={**_pc, "sats": 29_999}).status_code == 400, "(23) bajarle los sats por debajo de lo vendido: 400")
     check(cw.put(f"/api/compras/{_cled['id']}", json={**_pc, "fecha": "2026-02-04"}).status_code == 400, "(23) moverla después de la venta: 400")
@@ -3994,7 +4014,8 @@ try:
     _cvie = _mov("2026-05-03", 1_000, destino="billetera", wallet_id=_vie).get_json()
     _mov("2026-05-04", 1_000, tipo="venta", destino="billetera", wallet_id=_vie)
     check(cw.delete(f"/api/wallets/{_vie}").status_code in (200, 204), "(23) (Vieja, en cero, se archiva)")
-    check(_mov("2026-05-05", 1_000, destino="billetera", wallet_id=_vie).status_code == 400, "(23) una compra nueva a una wallet archivada: 400")
+    r = _mov("2026-05-05", 1_000, destino="billetera", wallet_id=_vie)
+    check(r.status_code == 400 and r.get_json().get("revisar_saldos") is True, "(384) la wallet archivada no recibe compras y se pide actualizar la lista")
     r = cw.put(f"/api/compras/{_cvie['id']}", json={"fecha": "2026-05-03", "monto": 1, "sats": 1_000, "destino": "billetera", "wallet_id": _vie, "nota": "vieja"})
     check(r.status_code == 200 and r.get_json()["wallet_id"] == _vie, "(23) al editar, la wallet archivada de esa fila se conserva")
     # Una base que ya no cuadraba: una venta que no la cambia entra; una que deja otra wallet en negativo, no

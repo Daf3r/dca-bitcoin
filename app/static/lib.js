@@ -36,6 +36,10 @@ export function trazosResultado(r) {
 }
 export const compacto = (n) => nfComp.format(n).replace(/K$/, 'k'); // «500k», como los hitos («100k»)
 export const numCorto = (n) => nfComp.format(Math.round(n));
+/** @param {number} n */
+export const unidadSats = n => Math.abs(n) === 1 ? 'sat' : 'sats';
+/** @param {number} n */
+export const satsConUnidad = n => `${entero(n)} ${unidadSats(n)}`;
 /** Sats en forma corta: por encima de 1 BTC se habla en BTC («65.5 BTC»: «6.5B sats» es ambiguo en español). */
 export const satsCorto = (s) => (s >= 1e8 ? `${s >= 1e10 ? entero(s / 1e8) : (s / 1e8).toFixed(1)} BTC` : `${compacto(s)} sats`);
 export const fechaCorta = (s) => dfCorto.format(aFecha(s)).replace('.', '');
@@ -972,7 +976,7 @@ export function leerSats(texto, cero = false) {
  * saldo_negativo en el servidor. Una compra posterior no cubre una venta
  * anotada antes. Al editar, la fila anterior sale de la simulación.
  * @param {Movimiento[]} movimientos
- * @param {number|null} id @param {{tipo:string,fecha:string,sats:number}} cambio
+ * @param {number|null} id @param {{tipo:string,fecha:string,sats:number}|null} cambio null al anular.
  */
 export function primerFaltante(movimientos, id, cambio) {
   const dias = new Map();
@@ -980,7 +984,7 @@ export function primerFaltante(movimientos, id, cambio) {
     if (m.anulada_ts || m.id === id) continue;
     dias.set(m.fecha, (dias.get(m.fecha) ?? 0) + (m.tipo === 'venta' ? -m.sats : m.sats));
   }
-  dias.set(cambio.fecha,(dias.get(cambio.fecha) ?? 0) + (cambio.tipo === 'venta' ? -cambio.sats : cambio.sats));
+  if (cambio) dias.set(cambio.fecha,(dias.get(cambio.fecha) ?? 0) + (cambio.tipo === 'venta' ? -cambio.sats : cambio.sats));
   let saldo = 0;
   for (const fecha of [...dias.keys()].sort()) {
     saldo += dias.get(fecha);

@@ -23,7 +23,7 @@ const raiz = document.documentElement;
 const CADA_MS = 60_000; // cada minuto con la página a la vista (como las compras)
 let previa = null; // la respuesta anterior de este aparato: { estado, altura, ms }
 let ultimoToque = 0;
-let sinNodo = false;
+let sinNodo = false, sinRespuesta = false;
 let reintentos = 0; // tras un «cargando», se vuelve a preguntar a los 3 s, dos veces como mucho
 let primera = true;
 let alturaPintada = 0;
@@ -33,11 +33,22 @@ const t0 = performance.now();
 /** El reloj del servidor ahora (segundos): el de la última respuesta más lo que pasó desde que llegó. */
 const ahoraRed = () => (S.red?.ahora ?? Math.round(Date.now() / 1000)) + Math.max(0, (Date.now() - S.redRecibida) / 1000);
 
+// Un corte del navegador también puede dejar en pantalla una respuesta
+// que el nodo había marcado «al día». Caduca igual que en el servidor.
+const interrumpida = r => sinRespuesta || !navigator.onLine || r.estado === 'sin-conexion';
+const edadDato = r => r.edad == null ? null
+  : r.edad + (S.redRecibida ? Math.max(0, Date.now() - S.redRecibida) / 1000 : 0);
+const datoVencido = r => interrumpida(r) && (r.edad == null || edadDato(r) > 180);
+function perderConexion() {
+  sinRespuesta = true;
+  if (!$('pr-paisaje') && S.red?.configurado && S.red.bloque) pintarRed();
+}
+
 /** Pide `/api/red` y pinta. Lectura (`api` la reintenta sola). Nunca con la tele dormida: de 23:00 a 5:00 no se pregunta. */
 export async function cargarRed() {
-  if (sinNodo || (enTV() && teleDormida())) return;
+  if (sinNodo || $('pr-paisaje') || (enTV() && teleDormida())) return;
   let r;
-  try { r = await api('/api/red'); } catch { return; } // sin servidor: se intenta el minuto siguiente
+  try { r = await api('/api/red'); } catch { perderConexion(); return; }
   const ms = Date.now();
   if (!r?.configurado) { sinNodo = true; S.red = { configurado: false }; pintarRed(); return; }
   // Dos procesos del servidor pueden traer alturas distintas: lo que se enseña nunca va hacia atrás (y esa respuesta no cuenta).
@@ -46,6 +57,7 @@ export async function cargarRed() {
   const toque = toqueDeBloque({ previa, actual, ultimoToque, puede: puedeTocar() });
   previa = actual;
   S.red = r;
+  sinRespuesta = false;
   S.redRecibida = ms;
   pintarRed();
   if (r.estado === 'cargando' && reintentos < 2) { reintentos++; setTimeout(cargarRed, 3000); } else if (r.estado !== 'cargando') reintentos = 0;
@@ -531,10 +543,10 @@ function pintarTarjeta(hitos = fiestasConfirmadas(S.red)) {
   }
   // Sin conexión: un renglón en voz baja, con el último dato y su edad. Un fallo suelto con un dato de menos de 3 minutos no cambia la
   // tarjeta (el servidor vuelve a intentar a los 20 s): así no parpadea.
-  if (r.estado === 'sin-conexion' && !(r.edad != null && r.edad <= 180)) {
+  if (datoVencido(r)) {
     sec.hidden = true;
     vac.hidden = false;
-    $('red-vacia-t').textContent = `Sin conexión con ${nodo}. Último dato: bloque ${entero(r.bloque.altura)}${r.edad != null ? `, ${haceRato(r.edad)}` : ''}.`;
+    $('red-vacia-t').textContent = `Sin conexión con ${nodo}. Último dato: bloque ${entero(r.bloque.altura)}${r.edad != null ? `, ${haceRato(edadDato(r))}` : ''}.`;
     if (enRed) vac.focus();
     return;
   }
@@ -563,8 +575,9 @@ function pintarTarjeta(hitos = fiestasConfirmadas(S.red)) {
   // El segundero: una cuenta que da la vuelta al aro cada minuto y pasa por arriba justo cuando se enciende otro tramo (solo con «todos»).
   if (b.ts) $('red-orbita').style.animationDelay = `-${(Math.max(0, ahora - b.ts) % 60).toFixed(1)}s`;
   // El estado, tal cual lo dice el servidor (sin adjetivos).
-  $('red-estado').textContent = r.estado === 'al-dia' ? 'al día' : r.estado === 'cargando' ? 'poniéndose al día' : 'último dato';
-  $('red-estado').dataset.estado = r.estado;
+  const conexion = interrumpida(r) ? 'sin-conexion' : r.estado;
+  $('red-estado').textContent = conexion === 'al-dia' ? 'al día' : conexion === 'cargando' ? 'poniéndose al día' : 'último dato';
+  $('red-estado').dataset.estado = conexion;
   $('red-estado').hidden = false;
   // En el puente, los vagones agrupan los bloques vecinos. Las muescas y
   // el horario conservan las marcas del nodo, que pueden venir adelantadas.
@@ -660,7 +673,7 @@ function fechasTV(r, ahora) {
   return f;
 }
 /** ¿Se ve el nodo en la tele? Con nodo, dato (al día o cargando: un dato viejo no es una caída) y sin el renglón de «sin conexión». */
-export const redEnTV = () => Boolean(S.red?.configurado && S.red.bloque && !(S.red.estado === 'sin-conexion' && !(S.red.edad != null && S.red.edad <= 180)));
+export const redEnTV = () => Boolean(S.red?.configurado && S.red.bloque && !datoVencido(S.red));
 function pintarTV() {
   if (!enTV()) return;
   const caja = $('tv-red');
@@ -675,8 +688,8 @@ function pintarTV() {
   alturaAnden = r.bloque.altura;
   $('tvred-v').textContent = entero(r.bloque.altura);
   const hace = r.bloque.ts ? haceRato(ahora - r.bloque.ts) : '';
-  $('tvred-t').textContent = r.bloque.ts > ahora ? 'Hora adelantada' : hace ? `llegó ${hace}` : '';
-  $('tvred-breve').textContent = r.bloque.ts > ahora ? 'Hora futura' :
+  $('tvred-t').textContent = interrumpida(r) ? 'Sin conexión' : r.bloque.ts > ahora ? 'Hora adelantada' : hace ? `llegó ${hace}` : '';
+  $('tvred-breve').textContent = interrumpida(r) ? 'Sin red' : r.bloque.ts > ahora ? 'Hora futura' :
     hace && ahora - r.bloque.ts < 60 ? 'ahora' : hace;
   // Los diez pilotos muestran el tiempo ya transcurrido, sin predecir la siguiente llegada.
   $('tvred-va').setAttribute('stroke-dasharray', `${'7.6 2.4 '.repeat(r.bloque.ts ? Math.min(10, Math.max(0, Math.floor((ahora - r.bloque.ts) / 60))) : 0)}0 100`);
@@ -712,7 +725,7 @@ export function caminoTV(host, sitio, compacta = false) {
     if (via.dataset.via !== firma) {
       via.innerHTML = caminoDeBloques(12,168,18,12,pts,false).svg;
       via.setAttribute('aria-label', textoUltimaHora(pts.length));
-      $('tvred-cuenta').textContent = `${entero(pts.length)} en 1 h`;
+      $('tvred-cuenta').textContent = `${entero(pts.length)} en 60 min`;
       via.dataset.via = firma;
     }
   }
@@ -726,6 +739,7 @@ export function caminoTV(host, sitio, compacta = false) {
   if (alturaCamino && S.red.bloque.altura > alturaCamino) s.classList.add('llega');
   alturaCamino = S.red.bloque.altura;
   for (const [k, v] of [['viewBox', d.caja.map((n) => n.toFixed(1)).join(' ')], ['role','img'], ['aria-label',textoUltimaHora(pts.length)], ['focusable', 'false']]) s.setAttribute(k, v);
+  s.setAttribute('aria-description', 'El conteo abarca los últimos 60 minutos. Un vagón puede agrupar varios bloques.');
   s.classList.add('tv-camino');
   Object.assign(s.style, { left: `${d.caja[0].toFixed(1)}px`, top: `${d.caja[1].toFixed(1)}px`, width: `${d.caja[2].toFixed(1)}px`, height: `${d.caja[3].toFixed(1)}px` });
   s.innerHTML = d.svg;
@@ -816,9 +830,13 @@ probarDesdeLaGuia();
 // Cada minuto con la página a la vista (y sin la película ni la medida: un repintado a mitad sería ruido); al volver a la pestaña, ya.
 setInterval(() => { if (document.visibilityState === 'visible' && !reproduciendo() && !raiz.hasAttribute('data-midiendo')) cargarRed(); }, CADA_MS);
 // «hace N min» avanza solo con el reloj del servidor, sin volver a preguntar (cada 30 s).
-setInterval(() => { if (document.visibilityState === 'visible' && S.red?.bloque) pintarRed(); }, 30_000);
+setInterval(() => { if (document.visibilityState === 'visible' && !$('pr-paisaje') && S.red?.bloque) pintarRed(); }, 30_000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cargarRed(); });
 window.addEventListener('libro:dia', () => { if (S.red?.hoy?.length) pintarRed(); });
 document.addEventListener('libro:pestana', () => { if (tarjetaPendiente && graficosVisible()) pintarTarjeta(); });
 // Preguntar ya, sin esperar el minuto (las pruebas lo usan: un cambio de pestaña, además, redibuja la escena con las compras).
 window.addEventListener('libro:nodo-ya', () => cargarRed());
+window.addEventListener('offline', perderConexion);
+window.addEventListener('online', () => {
+  if (sinRespuesta && document.visibilityState === 'visible') cargarRed();
+});

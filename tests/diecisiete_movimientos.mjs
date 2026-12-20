@@ -9,15 +9,16 @@ try {
   const {p, abrir, cerrar, foto} = await pagina(b,srv.url,{width:390,height:820,efectos:'ninguno'});
   p.setDefaultTimeout(15000);
   await p.goto(srv.url+'/healthz');
-  async function api(ruta, data, method=data?'POST':'GET') {
-    return p.evaluate(async ({ruta,data,method})=>{
+  async function api(ruta, data, method=data?'POST':'GET', cliente=p) {
+    return cliente.evaluate(async ({ruta,data,method})=>{
       const r=await fetch('/api/'+ruta,{method,body:JSON.stringify(data),headers:{'Content-Type':'application/json','X-Libro':'1'}});
-      return {status:r.status,body:await r.json()};
+      return {status:r.status,body:r.status===204 ? null : await r.json()};
     },{ruta,data,method});
   }
   const fecha='2026-10-02', base={fecha,sats:50000,monto:25};
   const {body:wallet} = await api('wallets',{nombre:'Huerto'});
-  assert.equal((await api('compras',base)).status,201);
+  const inicial=await api('compras',base);
+  assert.equal(inicial.status,201);
   const origen={destino:'billetera',wallet_id:wallet.id};
   const {body:deposito}=await api('compras',{...base,...origen,sats:7500,monto:3.75});
   assert.ok(deposito.id);
@@ -91,11 +92,17 @@ try {
   for(const t of ['xyz','f'.repeat(65),'g'+tx.slice(1),tx.slice(1)]) {
     await p.fill('#h-txid',t);
     await bloqueado('#h-txid',/64.*hexadecimales/);
+    assert.equal(await p.getAttribute('#h-txid','aria-describedby'),'h-txid-error');
+    assert.ok(await p.locator('#h-txid-ay').isHidden());
+    assert.ok(await p.evaluate(()=>document.getElementById('h-txid-error').getBoundingClientRect().top >=
+      document.getElementById('h-txid').getBoundingClientRect().bottom+6));
   }
   await p.fill('#h-txid','https://mempool.space/tx/'+tx+'?view=1');
   assert.ok(await guardar.isEnabled());
   await p.keyboard.press('Tab');
   assert.equal(await p.inputValue('#h-txid'),tx.toLowerCase());
+  assert.equal(await p.getAttribute('#h-txid','aria-describedby'),'h-txid-error h-txid-ay');
+  assert.ok(await p.locator('#h-txid-ay').isVisible());
   await p.fill('#h-sats','-123');
   await cerrarHoja();
   await p.click('#anotar');
@@ -164,6 +171,8 @@ try {
   assert.deepEqual([inicio,conteo],[57500,2]);
   await q.click('#anotar');
   await q.fill('#h-sats','1');
+  assert.match(await q.innerText('#h-recibo'),/^1 sat /);
+  assert.equal(await q.locator('#hoja .h-sats').evaluate(e=>getComputedStyle(e,'::after').content),'"sat"');
   const valor=Number((await q.innerText('#h-recibo')).match(/\$(0\.00\d+)/)[1]);
   const enviar = async(metodo,boton,status)=>{
     const respuesta=q.waitForResponse(r=>r.request().method()===metodo && r.url().includes('/api/compras'));
@@ -178,13 +187,26 @@ try {
   assert.equal(alta.monto,valor);
   assert.deepEqual(await saldo(),[inicio+1,conteo+1]);
   await pc.abrir();
-  await q.click('[data-pestana="movimientos"]');
+  await q.click('#pestanas [data-pestana="movimientos"]');
   const fila=q.locator('#lista .fila[data-id="'+alta.id+'"]');
   assert.ok((await fila.innerText()).includes('$'+valor));
+  assert.match(await fila.locator('.f-sats').innerText(),/1 sat$/);
   await fila.click();
   assert.ok((await q.innerText('#d-comp')).includes('$'+valor));
+  assert.match(await q.innerText('#cp-sats'),/1 sat$/);
+  assert.ok((await q.innerText('#cp-datos .cp-valor')).includes('$'+valor));
   await q.click('#cp-editar');
   assert.equal(Number(await q.inputValue('#h-usd')),valor);
+  // El mismo sat, otro importe que también es menor de un centavo.
+  const corregido = valor===0.00047309 ? 0.00049 : 0.00047309;
+  await q.fill('#h-usd',String(corregido));
+  const ajuste = await enviar('PUT','#guardar',200);
+  assert.deepEqual([ajuste.id,ajuste.monto,ajuste.sats],[alta.id,corregido,1]);
+  assert.deepEqual(await saldo(),[inicio+1,conteo+1]);
+  await fila.click();
+  assert.ok((await q.innerText('#cp-datos')).includes('$'+corregido));
+  await q.click('#cp-editar');
+  assert.equal(Number(await q.inputValue('#h-usd')),corregido);
   await q.fill('#h-sats','1500');
   await q.fill('#h-usd','0.93');
   const edicion=await enviar('PUT','#guardar',200);
@@ -199,8 +221,175 @@ try {
   assert.deepEqual(await saldo(),[inicio,conteo]);
   const acciones=await q.evaluate(async id=>(await (await fetch('/api/auditoria')).json())
     .filter(r=>r.entidad==='compra' && r.entidad_id===id).map(r=>r.accion),alta.id);
-  assert.deepEqual(acciones,['anulacion','edicion','alta']);
+  assert.deepEqual(acciones,['anulacion','edicion','edicion','alta']);
+  await q.click('#cuenta-btn');
+  await q.click('#dc-historial');
+  await q.waitForSelector('#hist-lista li');
+  const historial=await q.innerText('#hist-lista');
+  assert.ok(historial.includes('1 sat ($'+valor+')'));
+  assert.ok(historial.includes('$'+valor+' → $'+corregido));
+  assert.ok(historial.includes('$'+corregido+' → $0.93'));
+  // Dos sesiones, una sola wallet. Una venta externa llega con la ficha abierta.
+  await pc.abrir();
+  const otro = await pagina(b,srv.url,{efectos:'ninguno'});
+  await otro.p.goto(srv.url+'/healthz');
+  await q.click('#anotar');
+  await q.click('#h-tipo [data-tipo=venta]');
+  const origenCorto = '#h-destino [data-v="'+wallet.id+'"]';
+  await q.click(origenCorto);
+  await q.fill('#h-sats','6000');
+  await q.fill('#h-usd','3.50');
+  const ventas=[];
+  q.on('request',r=>{
+    if(r.method()==='POST' && r.url().endsWith('/api/compras')) ventas.push(r.postDataJSON().sats);
+  });
+  async function gastarEnOtroEquipo(sats) {
+    assert.ok(await q.isEnabled('#guardar'));
+    const puesta=await api('compras',{...origen,fecha,tipo:'venta',sats,monto:sats/2000},'POST',otro.p);
+    assert.equal(puesta.status,201);
+    const respuesta=q.waitForResponse(r=>r.request().method()==='POST' && r.url().endsWith('/api/compras'));
+    await q.click('#guardar');
+    const r=await respuesta;
+    assert.equal(r.status(),400);
+    assert.equal((await r.json()).revisar_saldos,true);
+    await q.waitForSelector('#guardar[aria-busy=false]:disabled');
+    assert.ok(await q.isHidden('#h-incierto'));
+  }
+  await gastarEnOtroEquipo(4300);
+  await q.waitForSelector('#hc-revision:visible');
+  assert.match(await q.innerText('#hc-revision'),/Huerto.*2,800/);
+  assert.equal(await q.inputValue('#h-sats'),'6,000');
+  assert.equal(await q.inputValue('#h-usd'),'3.50');
+  assert.equal(await q.getAttribute(origenCorto,'aria-checked'),'true');
+  assert.deepEqual(await saldo(),[inicio-4300,conteo]);
+  // Si falla la consulta, el reintento solo vuelve a leer. El importe sigue en la hoja.
+  await q.fill('#h-sats','3200');
+  await q.route('**/api/traslados',r=>r.fulfill({status:503,json:{error:'Lectura interrumpida'}}),{times:1});
+  await gastarEnOtroEquipo(500);
+  await q.waitForSelector('#h-reintentar[aria-busy=false]');
+  assert.ok(await q.isDisabled('#guardar'));
+  await q.click('#h-reintentar');
+  await q.waitForSelector('#hc-revision:visible');
+  assert.match(await q.innerText('#hc-revision'),/Huerto.*500/);
+  assert.equal(await q.inputValue('#h-sats'),'3,200');
+  assert.ok(await q.isDisabled('#guardar'));
+  await q.fill('#h-sats','2700');
+  assert.ok(await q.isEnabled('#guardar'));
+  assert.equal(await q.innerText('#hoja-error'),'');
+  assert.deepEqual(ventas,[6000,3200]);
+  assert.deepEqual(await saldo(),[inicio-4800,conteo]);
+  // La persona dejó los tres tipos de borrador en una wallet que luego se archiva.
+  const rocas=(await api('wallets',{nombre:'Rocas'},'POST',otro.p)).body;
+  await pc.abrir();
+  await q.click('#anotar');
+  const tipoEnPC=tipo=>q.click('#h-tipo [data-tipo="'+tipo+'"]');
+  const elegirEnPC=(grupo,v)=>q.click(grupo+' [data-v="'+v+'"]');
+  await tipoEnPC('venta');
+  await elegirEnPC('#h-destino',rocas.id);
+  await tipoEnPC('traslado');
+  await elegirEnPC('#h-a',rocas.id);
+  await q.fill('#h-sats','4200');
+  await tipoEnPC('compra');
+  await elegirEnPC('#h-destino',rocas.id);
+  await q.fill('#h-sats','6020');
+  await q.fill('#h-usd','4.01');
+  assert.ok(await q.isEnabled('#guardar'));
+  assert.equal((await api('wallets/'+rocas.id,undefined,'DELETE',otro.p)).status,204);
+  const rechazada=q.waitForResponse(r=>r.request().method()==='POST' && r.url().endsWith('/api/compras'));
+  await q.click('#guardar');
+  assert.equal((await rechazada).status(),400);
+  const sinWallet=async(grupo,lado,cantidad)=>{
+    await q.waitForSelector(grupo+'[aria-invalid=true]');
+    assert.equal(await q.getAttribute(grupo,'aria-describedby'),'hc-revision');
+    assert.equal(await q.locator(grupo+' [aria-checked=true]').count(),0);
+    assert.match(await q.innerText('#hc-revision'),new RegExp(lado+'.*no está disponible'));
+    assert.equal(await q.inputValue('#h-sats'),cantidad);
+    assert.ok(await q.isHidden('#h-recibo'));
+    assert.ok(await q.isDisabled('#guardar'));
+  };
+  await sinWallet('#h-destino','destino','6,020');
+  assert.equal(await q.innerText('#hoja-error'),'');
+  await pc.abrir();
+  await q.click('#anotar');
+  await tipoEnPC('venta');
+  await sinWallet('#h-destino','origen','2,700');
+  await elegirEnPC('#h-destino',wallet.id);
+  assert.ok(await q.isEnabled('#guardar'));
+  await tipoEnPC('traslado');
+  await sinWallet('#h-a','destino','4,200');
+  await q.click('#h-sentido [data-sentido=a_exchange]');
+  await sinWallet('#h-a','origen','4,200');
+  await q.click('#h-sentido [data-sentido=a_wallet]');
+  await elegirEnPC('#h-a','');
+  assert.ok(await q.isEnabled('#guardar'));
+  await tipoEnPC('compra');
+  await sinWallet('#h-destino','destino','6,020');
+  await elegirEnPC('#h-destino','q');
+  assert.equal(await q.getAttribute('#h-destino','aria-invalid'),null);
+  assert.equal(await q.getAttribute('#h-destino','aria-describedby'),'h-destino-ay');
+  assert.ok(await q.isEnabled('#guardar'));
+  assert.deepEqual(ventas,[6000,3200,6020]);
+  assert.deepEqual(await saldo(),[inicio-4800,conteo]);
+  console.log('384 · Wallet archivada desde otro equipo y tres borradores sin sustitución automática de origen ni destino.');
+  // Si no se puede anular, la ficha conserva el movimiento y no ofrece enviar un DELETE.
+  const nombreLargo='W'.repeat(24);
+  assert.equal((await api('wallets/'+wallet.id,{nombre:nombreLargo},'PATCH',otro.p)).status,200);
+  await pc.abrir();
+  await q.click('#pestanas [data-pestana="movimientos"]');
+  const intentos=[];
+  q.on('request',r=>{if(r.method()==='DELETE') intentos.push(new URL(r.url()).pathname);});
+  async function revisarCompra(id) {
+    await q.click('#lista .fila[data-id="'+id+'"]');
+    await q.click('#cp-editar');
+    await q.click('#h-borrar');
+  }
+  async function protegida(motivo) {
+    assert.match(await q.innerText('#d-titulo'),/No se puede anular/);
+    assert.match(await q.innerText('#d-texto'),motivo);
+    assert.ok(await q.isHidden('#d-conserva'));
+    assert.ok(await q.isHidden('#d-borrar [value=si]'));
+    assert.equal(await q.getAttribute('#d-borrar','aria-describedby'),'d-texto');
+    assert.equal(await q.locator('#d-borrar button:focus').innerText(),'Volver');
+    await q.keyboard.press('Enter');
+    await q.waitForSelector('#d-borrar',{state:'hidden'});
+    assert.ok(await q.isVisible('#hoja'));
+  }
+  await q.setViewportSize({width:320,height:620});
+  await revisarCompra(deposito.id);
+  await q.click('#d-borrar .hc-cierre summary');
+  await q.waitForSelector('#d-borrar .hc-cierre dd');
+  assert.match(await q.innerText('#d-borrar .hc-cierre'),/Al anular[\s\S]*−4,800 sats[\s\S]*Sin anular[\s\S]*2,700 sats/);
+  assert.ok(await q.locator('#d-borrar').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+  await q.locator('#d-borrar [value=no]').focus();
+  await protegida(new RegExp(nombreLargo+'.*4,800 sats'));
+  await q.setViewportSize({width:1366,height:850});
+  assert.deepEqual(intentos,[]);
+  await q.keyboard.press('Escape');
+  await q.waitForSelector('#hoja',{state:'hidden'});
+  await revisarCompra(inicial.body.id);
+  assert.ok(await q.isVisible('#d-conserva'));
+  assert.equal(await q.getAttribute('#d-borrar','aria-describedby'),'d-texto d-conserva');
+  // La otra sesión gasta mientras está abierta la confirmación. Volver a
+  // leer el saldo tras el rechazo, sin repetir la anulación ni perder la edición.
+  const gasto=await api('compras',{...base,tipo:'venta',sats:4800,monto:2.4},'POST',otro.p);
+  assert.equal(gasto.status,201);
+  const conflicto=q.waitForResponse(r=>r.request().method()==='DELETE');
+  await q.click('#d-borrar [value=si]');
+  assert.equal((await conflicto).status(),409);
+  await q.waitForFunction(async esperado=>{
+    const {R}=await import(document.querySelector('link[href*="/estado.js"]').href);
+    return R.sats===esperado;
+  },inicio-9600);
+  assert.match(await q.innerText('#hoja-error'),/saldo/i);
+  assert.equal(await q.inputValue('#h-sats'),'50,000');
+  await q.click('#h-borrar');
+  await protegida(/2,100 sats/);
+  assert.deepEqual(intentos,['/api/compras/'+inicial.body.id]);
+  assert.deepEqual(await saldo(),[inicio-9600,conteo]);
+  console.log('387 · Anulación protegida por wallet y por saldo total, con una venta en otro equipo.');
+  await otro.cerrar();
+  console.log('383 · Venta en dos equipos, saldo actualizado sin perder la ficha y reintento de solo lectura.');
   await pc.cerrar();
-  console.log('373 · Un sat, comprobante, edición, anulación, recarga y rastro de las tres acciones.');
+  console.log('373 y 381 · Un sat, dos importes de menos de un centavo, anulación, recarga e historial.');
   console.log('373 · Signos, pegado, comisión, fecha, TXID, borradores y origen de la venta en navegador y API.');
 } finally { srv.parar(); await b.close(); }

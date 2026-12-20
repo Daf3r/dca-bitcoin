@@ -1,5 +1,5 @@
 import { archivo, sierraDelMes } from './arte-archivo.js';
-import { agruparPorMes, comisionesDeRed, cuentaDelMes, hoyISO, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, ultimoMovimiento, entero, etiquetasUsadas, tituloMes, fechasDeMes, fechaCorta, fechaLarga, filtrarMovimientos, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, usdMovimiento, usd0, usdSigno } from './lib.js';
+import { satsConUnidad, unidadSats, agruparPorMes, comisionesDeRed, cuentaDelMes, hoyISO, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, ultimoMovimiento, entero, etiquetasUsadas, tituloMes, fechasDeMes, fechaCorta, fechaLarga, filtrarMovimientos, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, usdMovimiento, usd0, usdSigno } from './lib.js';
 import { avisar } from './avisar.js';
 import { cargarCompras } from './datos.js';
 import { pegado } from './cifras.js';
@@ -98,7 +98,7 @@ function textoTraslado(t, aW) {
   if (t.sentido === 'entre_wallets') {
     // (70) Entre wallets: «Mi wallet → Ledger», cada una en su etiqueta (la flecha se lee «a»), y su comisión de red si la hubo.
     const et = (id) => `<span class="f-wal">${esc(nombreWallet(S.wallets, id ?? 0))}</span>`;
-    return `Entre wallets · ${et(t.wallet_id)}<span aria-hidden="true"> → </span><span class="sr"> a </span>${et(t.wallet_destino_id)}${t.comision ? ` · ${entero(t.comision)} sats de comisión` : ''}`;
+    return `Entre wallets · ${et(t.wallet_id)}<span aria-hidden="true"> → </span><span class="sr"> a </span>${et(t.wallet_destino_id)}${t.comision ? ` · ${satsConUnidad(t.comision)} de comisión` : ''}`;
   }
   const w = !S.wallets.length && !t.wallet_id ? (vozLibro() ? 'la wallet' : 'tu wallet') : (t.wallet_id ? `«${esc(nombreWallet(S.wallets, t.wallet_id))}»` : 'Mi wallet');
   return aW ? `Traslado a ${w}` : `Traslado de ${w} al exchange`;
@@ -109,7 +109,7 @@ function htmlTraslado(m) {
   const aW = t.sentido === 'a_wallet';
   return `<li data-clave="${m.clave}"><button type="button" class="fila" data-tras="${t.id}" data-tipo="traslado">` +
     '<span class="sr">Ver el traslado del </span>' + htmlFecha(t.fecha) +
-    `<span class="f-sats">${ico('traslado')} ${entero(t.sats)} <small>sats</small></span>` +
+    `<span class="f-sats">${ico('traslado')} ${entero(t.sats)} <small>${unidadSats(t.sats)}</small></span>` +
     `<span class="f-det">${textoTraslado(t, aW)}${t.nota ? ` · ${esc(t.nota)}` : ''}</span>` +
     `<span class="f-var"></span></button>${htmlExtras(m)}</li>`;
 }
@@ -139,7 +139,7 @@ function htmlFila(m, porCompra, enlaces) {
   // Todos pueden consultar el comprobante. Editar queda dentro para quien anota.
   return `<li data-clave="${m.clave}"><button type="button" class="fila" data-id="${c.id}" data-tipo="${venta ? 'venta' : 'compra'}"${comision?' data-comision=""':''}${c.extra ? ' data-extra="1"' : ''}>` +
     `<span class="sr">Ver la ${origen} del </span>` + htmlFecha(c.fecha) +
-    `<span class="f-sats">${venta ? '−' : '+'}${entero(c.sats)} <small>sats</small></span>` +
+    `<span class="f-sats">${venta ? '−' : '+'}${entero(c.sats)} <small>${unidadSats(c.sats)}</small></span>` +
     `<span class="f-det">${marca}${c.extra ? `<b class="f-extra">${ico('rayo')} Extra</b> · ` : ''}${c.destino === 'billetera' ? `<b class="f-bill">${venta ? 'Desde' : 'En'} «${esc(nombreWallet(S.wallets, c.wallet_id ?? 0))}»</b> · ` : ''}${usdMovimiento(c.monto)} a ${usd0(c.precio)}${concepto}${c.etiquetas?.length ? ` · ${c.etiquetas.map((e) => `<span class="f-et">${esc(e)}</span>`).join(' ')}` : ''}</span>` +
     `<span class="f-cambio">${etiqueta}<span class="f-var"${tono ? ` data-tono="${tono}"` : ''}>${textoV}</span></span></button>${htmlExtras(m, porCompra)}</li>`;
 }
@@ -148,7 +148,7 @@ function htmlFila(m, porCompra, enlaces) {
 // filtros, aunque todavía queden filas por mostrar con «Ver más».
 function cabeceraMes(g, enlaces, cota, abierto) {
   const {entradas,salidas,traslados,comisiones,cambio} = cuentaDelMes(g.movs,enlaces);
-  const suma = n => `${entero(n)} sats`;
+  const suma = satsConUnidad;
   const acotado = hayFiltros();
   const rotulo = acotado ? 'Cambio del filtro' : 'Cambio del mes';
   const balance = (cambio > 0 ? '+' : cambio < 0 ? '−' : '') + suma(Math.abs(cambio));
@@ -291,7 +291,7 @@ export function pintarRecibo() {
   $('t-tipo').textContent = { compra:'Última compra', venta:salida ? 'Comisión de red' : 'Última salida', traslado:'Último traslado' }[tipo];
   $('t-fecha').textContent = fechaLarga(fecha);
   const signo = tipo === 'venta' ? '−' : tipo === 'compra' ? '+' : '';
-  $('t-cantidad').textContent = signo + entero(sats) + ' sats';
+  $('t-cantidad').textContent = signo + satsConUnidad(sats);
 }
 recibo.addEventListener('click', () => {
   if (recibo.dataset.clave) abrirComprobante(recibo.dataset.clave);
@@ -415,7 +415,7 @@ const pedirTx = (t) => api(`/api/tx/${t}`).catch((e) => (e.datos?.sin_nodo ? 'si
 function textoEstadoTx(t) {
   if (t === 'sin-nodo') return { txt: '', estado: '' };
   if (t === 'error') return { txt: 'No se pudo comprobar ahora', estado: 'error' };
-  const fee = t.comision != null ? ` · comisión ${entero(t.comision)} sats` : '';
+  const fee = t.comision != null ? ` · comisión ${satsConUnidad(t.comision)}` : '';
   // «comprobado con tu nodo» (a quien solo mira, «con el nodo del libro»); lo guardado de antes no lo dice.
   const nodo = t.desactualizado ? ' (dato guardado)' : ` · comprobado con ${vozLibro() ? 'el nodo del libro' : 'tu nodo'}`;
   if (t.estado === 'confirmada') return { txt: `Confirmada${t.confirmaciones ? ` · ${entero(t.confirmaciones)} ${t.confirmaciones === 1 ? 'confirmación' : 'confirmaciones'}` : ''}${fee}${nodo}`, estado: 'confirmada' };
