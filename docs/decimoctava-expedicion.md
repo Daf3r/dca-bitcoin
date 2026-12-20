@@ -200,6 +200,19 @@ a 320, 390 y 1280 px, además del caso sin cotización. Con
 `node tests/catorce_cartera.mjs` se puede interrumpir la lectura de traslados y
 ver cómo se completan tanto la hoja como el informe al recuperar la conexión.
 
+## 425 · La cotización en la tele
+
+La pantalla del salón mantiene el panel de precio oscuro aunque el valle esté
+en tema claro. La variación heredaba tinta oscura en ese caso. Ahora comparte
+la paleta del indicador del Resumen. En la esquina más clara del degradado,
+sobre blanco, el contraste neutro pasó de 1,13 a 9,53. Con el color activado
+es de 7,10 para subidas y 5,84 para bajadas. Se conservan el signo y la flecha.
+
+`node tests/dieciseis_anden.mjs` verifica los tres estados en ambos temas.
+La captura vertical del Observatorio en `tests/portafolio.mjs` usa 1320 px de
+altura para incluir de una vez el informe completo con las barras y sus
+controles. Las comprobaciones de recorte siguen activas.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.

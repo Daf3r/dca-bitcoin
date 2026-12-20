@@ -11157,9 +11157,10 @@ html:not([data-tv]) .cotizacion[data-estado=cargando] .cot-v { min-width:3.5em; 
 html:not([data-tv]) .cot-moneda { display:block; height:17px; width:17px; align-self:center; }
 html:not([data-tv]) .cot-k { color:#ffe3a6; font-weight:650; }
 html:not([data-tv]) .cot-meta { color:#c5dce0; }
-html:not([data-tv]) .cot-24 { color:#f4fbf9; }
-html[data-ganancia=color]:not([data-tv]) .cot-24[data-tono=sube] { color:#94ebc1; }
-html[data-ganancia=color]:not([data-tv]) .cot-24[data-tono=baja] { color:#ffb49e; }
+/* 425 · La cotización conserva el fondo marino tanto en el valle como en TV. */
+html .cotizacion .cot-24 { color:#f4fbf9; }
+html[data-ganancia=color] .cotizacion .cot-24[data-tono=sube] { color:#94ebc1; }
+html[data-ganancia=color] .cotizacion .cot-24[data-tono=baja] { color:#ffb49e; }
 html:not([data-tv]) .cotizacion:is([data-estado=error],[data-estado=viejo]) .cot-meta { color:#ffdb93; white-space:normal; text-wrap:balance; }
 html:not([data-tv]) .cot-v { font-weight:720; letter-spacing:-.035em; }
 html:not([data-tv]) .cot-v .ico { color:#ffdb93; }
