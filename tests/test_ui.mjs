@@ -4168,7 +4168,7 @@ try {
           await l.p.waitForSelector('#t-saldo:visible');
           eq(await l.p.textContent('#t-saldo'), 'Saldo del libro', '17·2 lectora: el rótulo correcto se ve antes de descargar la hoja completa');
         } finally { liberar(); }
-        await l.p.waitForSelector('#montana svg');
+        await l.p.waitForSelector('#montana #m-yo');
         await l.p.waitForTimeout(2500); await cerrar(l.p);
         eq((await voz(l.p)).saldo, 'Saldo del libro', '17·2 lectora: tras recargar, igual');
         eq(l.consola.filter((x) => !/503/.test(x)), [], '17·2 lectora: consola limpia');
@@ -5672,10 +5672,15 @@ try {
       await b.p.waitForFunction(() => !document.getElementById('hito-cel').hidden, null, { timeout: 12000 });
       ok(await b.p.evaluate(() => document.getElementById('hito-cel').classList.contains('ligera') && !document.querySelector('#hc-lacre svg') && window.__piezas['.cometa'] === 0), '21·probar: «Etapa» enseña la celebración ligera (sin cometa en ningún momento)');
       await b.ctx.close();
-      // ---- Cartas: las dos siguientes etapas y después las de siempre (una carta puede esperar a 10M)
+      // La ruta personal va delante. Las dos etapas siguientes y los hitos de siempre permanecen disponibles.
       const cr = await ent(sAnio, ADMIN, { hora: 15 });
       await cr.p.click('#cap-nueva'); await cr.p.waitForTimeout(400);
-      eq(await cr.p.locator('#cap-etapa option').allTextContents(), ['1.5M sats', '1.75M sats', '2.5M sats', '5M sats', '10M sats', '25M sats'], '21·cartas: las dos siguientes y luego las de siempre, hasta 25M (la compra de arriba ya cruzó 1.25M)');
+      const paradas = await cr.p.locator('#t-paradas button').evaluateAll(bs => bs.map(b => b.value));
+      eq(paradas.length, 3, '21·cartas: las tres paradas de este recorrido');
+      const grupos = cr.p.locator('#cap-etapa optgroup');
+      eq(await grupos.evaluateAll(gs => gs.map(g => g.label)), ['Tu ruta', 'Otros destinos'], '21·cartas: primero la ruta del libro');
+      eq(await grupos.first().locator('option').evaluateAll(os => os.map(o => o.value)), paradas, '21·cartas: mismos saldos y orden que en el mapa');
+      eq(await grupos.last().locator('option').allTextContents(), ['1.5M sats', '1.75M sats', '2.5M sats', '5M sats', '10M sats', '25M sats'], '21·cartas: se conservan las dos siguientes y las de siempre hasta 25M (ya cruzó 1.25M)');
       await cr.ctx.close();
       // ---- La escalerita para quien solo mira, sin tuteo; y en 320 px con letra muy grande, sin desbordes
       const l = await ent(sAnio, LECTOR, { hora: 15, viewport: { width: 320, height: 640 } }, conLocal([['libro.letra', 'muy-grande']]));
@@ -10746,7 +10751,8 @@ try {
             const verSaldo = new MutationObserver(() => {
               if (!/\d/.test(saldo.textContent)) return;
               verSaldo.disconnect();
-              window.__saldoPrimero = !document.querySelector('#montana svg') && !document.getElementById('sk-cards').hidden;
+              window.__saldoPrimero = !!document.querySelector('#montana > .albor svg use[href="#alb-valle"]')
+                && !document.querySelector('#montana > svg, #montana #m-yo') && !document.getElementById('sk-cards').hidden;
             });
             verSaldo.observe(saldo, { childList: true, subtree: true, characterData: true });
           }, { once: true });
@@ -10755,7 +10761,9 @@ try {
         await c4.p.waitForFunction(() => document.documentElement.hasAttribute('data-carga'), null, { timeout: 5000 });
         const pasos = await c4.p.evaluate(() => { const o = document.querySelector('.pe-oso'); return o ? getComputedStyle(o).display !== 'none' : false; });
         await c4.p.waitForFunction(() => !document.documentElement.hasAttribute('data-carga'), null, { timeout: 15_000 });
-        ok(await c4.p.evaluate(() => window.__saldoPrimero && !!document.querySelector('#montana svg') && document.getElementById('sk-cards').hidden), '69·carga: el saldo aparece antes que la montaña y las tarjetas terminan de cargar');
+        ok(await c4.p.evaluate(() => window.__saldoPrimero && !document.querySelector('#montana .albor')
+          && !!document.querySelector('#montana #m-yo') && document.getElementById('sk-cards').hidden),
+        '69·carga: el saldo aparece con la primera luz, después llegan la montaña interactiva y las tarjetas');
         ok(pasos && await c4.p.evaluate(() => !document.querySelector('.carga-oso') || document.querySelector('.carga-oso').getClientRects().length === 0 || !document.body.contains(document.querySelector('.carga-oso'))), '69·carga: mientras cargan las compras hay `data-carga` con el osito del dock a la vista; al llegar, se quita y no queda osito de carga en la lista');
         await c4.ctx.close();
       }
@@ -13442,12 +13450,15 @@ try {
       try {
         await a.p.reload({ waitUntil: 'domcontentloaded' });
         await a.p.waitForFunction(() => /\d/.test(document.getElementById('s-sats').textContent), null, { timeout: 6000 });
-        ok(await a.p.isVisible('#s-sats') && !await a.p.locator('#montana svg').count(), '86 · con la descarga del paisaje detenida ya se ve el saldo');
+        ok(await a.p.isVisible('#s-sats') && await a.p.isVisible('#montana > .albor svg')
+          && !await a.p.locator('#montana > svg, #montana #m-yo').count(),
+        '86 · con la descarga detenida ya se ve el saldo sobre la cordillera inicial');
         ok(await a.p.isHidden('#tv-salir') && await a.p.isHidden('#tv-album') && await a.p.isHidden('#anotar'), '86 · la primera cifra queda libre de controles sin estilo');
         await a.p.click('#s-ocultar');
         ok(await a.p.isVisible('#pr-abrir') && await a.p.isHidden('#s-sats'), '86 · la cubierta funciona desde la primera cifra');
       } finally { seguir(); }
-      await a.p.waitForFunction(() => document.querySelector('#montana svg') && document.getElementById('sk-cards').hidden);
+      await a.p.waitForFunction(() => !document.querySelector('#montana .albor') &&
+        document.querySelector('#montana #m-yo') && document.getElementById('sk-cards').hidden);
       eq(await a.p.locator('link[rel="stylesheet"][href^="/inicio.css"]').count(), 0, '86 · la hoja completa sustituye a la de apertura');
       ok(await a.p.isHidden('#s-sats'), '86 · completar el paisaje mantiene la cubierta');
       await a.p.click('#pr-abrir');
