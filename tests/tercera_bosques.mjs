@@ -13,6 +13,18 @@ try {
     await p.click('#dh-comparar');
     await p.waitForTimeout(710);
     assert.equal(await p.locator('.db-lamina').count(), 2);
+    const escena=await p.locator('#db-paisaje').evaluate(paisaje=>{
+      const pies=paisaje.querySelector('#db-oso').getBoundingClientRect().bottom;
+      return [...paisaje.querySelectorAll('.db-lamina')].map((capa,i)=>{
+        const arboles=[...capa.querySelectorAll('.db-pino')];
+        const activos=document.querySelectorAll('#db-filas td:nth-child('+(i+2)+') .db-mes').length;
+        return {activos, cantidad:arboles.length, libres:arboles.every(e=>e.getBoundingClientRect().top>=pies-1)};
+      });
+    });
+    for (const capa of escena) {
+      assert.equal(capa.cantidad,capa.activos,'cada mes con compras tiene su abeto');
+      assert.ok(capa.libres,'el oso se queda en el mirador por encima de los datos');
+    }
     const a = await p.inputValue('#db-antes'), b = await p.inputValue('#db-despues');
     assert.ok(a < b);
     await foto('bosques-' + width);

@@ -282,7 +282,8 @@ export function dosBosques(lienzo, fichas, tope) {
     c.translate(16,16 + i * 346);
     c.beginPath(); c.rect(0,0,720,330); c.clip();
     estampar(c, panoramaBosque(f.meses, tope, f.fase, i === 1));
-    trio(c,i?620:111,302,3.9);
+    // La pasarela queda por encima de la copa del pino más alto.
+    trio(c,66,136,3.2);
     c.restore();
   }
 }
