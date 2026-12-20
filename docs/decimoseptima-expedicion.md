@@ -102,4 +102,6 @@ La vía cuenta bloques de los últimos 60 minutos. El horario del nodo determina
 
 En TV, reloj, gráfica y último movimiento respetan la plaza, el lago, la vía y el escalador. En una pantalla estrecha la estación y el apunte se turnan si solo cabe uno. La deriva de la pantalla conserva su recorrido. El control temporal de salida sigue disponible con teclado y puntero.
 
-`node tests/diecisiete_pulso.mjs` corta y restablece la red del navegador de prueba. Comprueba una respuesta con el mismo precio, retraso, cierre parcial, fallo de histórico, vencimiento del nodo, diecinueve bloques juntos y las tarjetas en ocho tamaños. Se complementa con las pruebas de la gráfica ampliada, la sala y el andén. Los tamaños de TV se simulan en Chromium.
+`node tests/diecisiete_pulso.mjs` corta y restablece la red del navegador de prueba. Comprueba una respuesta con el mismo precio, retraso, cierre parcial, fallo de histórico, vencimiento del nodo, diecinueve bloques juntos y las tarjetas en nueve tamaños. Se complementa con las pruebas de la gráfica ampliada, la sala y el andén. Los tamaños de TV se simulan en Chromium.
+
+Al llegar el oso se reponen los rótulos de la cima. El reloj comprueba su sitio en ese mismo fotograma. La prueba reproduce el hueco ocupado y revisa también la TV a 1280 × 720.

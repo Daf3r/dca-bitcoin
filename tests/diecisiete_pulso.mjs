@@ -108,7 +108,26 @@ try {
     assert.ok(await p.locator('.tv-camino use').count()<19);
     console.log('379 · Conexión, cotización repetida, histórico, foco y bloques agrupados.');
 
-    for (const [width,height] of [[1440,900],[1024,570],[960,600],[844,390],[600,380],[430,873],[390,670],[320,640]]) {
+    // En el instante de llegada el navegador recibe de nuevo los textos.
+    // Reproducir el reloj en el hueco de la cima y mirar antes de un frame,
+    // sin pedir al módulo que recalcule las posiciones.
+    assert.equal(await p.evaluate(async()=>{
+      const caja=document.querySelector('#m-etiquetas');
+      const reloj=document.querySelector('#tv-reloj');
+      const rotulos=[...caja.children];
+      const alto=rotulos.filter(e=>e.getBoundingClientRect().width)
+        .sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top)[0];
+      const r=alto.getBoundingClientRect();
+      caja.replaceChildren();
+      delete reloj.dataset.asentada;
+      reloj.style.translate=Math.round(r.x)+'px '+Math.round(r.y)+'px';
+      const cruza=()=>{const b=reloj.getBoundingClientRect();return b.x<r.right && b.right>r.x && b.y<r.bottom && b.bottom>r.y;};
+      const antes=cruza();
+      caja.replaceChildren(...rotulos);
+      await Promise.resolve();
+      return antes && reloj.dataset.sitio==='1' && !cruza();
+    }),true,'el reloj cede la cima antes de presentar los rótulos');
+    for (const [width,height] of [[1440,900],[1280,720],[1024,570],[960,600],[844,390],[600,380],[430,873],[390,670],[320,640]]) {
       await p.setViewportSize({width,height});
       await p.waitForFunction(w=>document.querySelector('#montana > svg[role="img"]')?.viewBox.baseVal.width===w,width);
       const errores=await p.evaluate(()=>{
@@ -120,7 +139,8 @@ try {
           for (const segundos of [0,20,40,60,80]){
             tv.latir(Date.now()+i*600_000+segundos*1000);
             tv.colocarTarjetas();
-            const evitar=['.lago','.lago-invierno','#m-yo .oso-tu','.v-ig-campana'].map(q).filter(Boolean).map(caja);
+            const evitar=Array.from(document.querySelectorAll('.lago,.lago-invierno,#m-yo .oso-tu,.v-ig-campana,#m-etiquetas > *'),caja)
+              .filter(b=>b.w&&b.h);
             const via=monte.franjaDelTren(q('#montana'));
             if(via) evitar.push(via);
             const precio=caja(q('#cotizacion'));
@@ -157,7 +177,7 @@ try {
     });
     assert.ok(await p.locator('#tv-red').isHidden());
     assert.ok(await p.locator('#tvred-via').isHidden());
-    console.log('379 · Tarjetas, orilla y reloj en ocho tamaños. La vía caduca al perder la red.');
+    console.log('379 · Tarjetas, orilla y reloj en nueve tamaños. La vía caduca al perder la red.');
   } finally {
     soltar?.();
     await cerrar();

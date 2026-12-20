@@ -508,7 +508,13 @@ let vigias = null;
 function vigilar(si) {
   if (!si) { for (const v of vigias ?? []) v.disconnect(); vigias = null; return; }
   if (vigias) return;
-  const mo = new MutationObserver(() => programarColocar());
+  const mo = new MutationObserver(cambios => {
+    // Durante la subida el reloj puede aprovechar el sitio de la cumbre.
+    // Al volver los rótulos, resolver el cruce en el mismo fotograma.
+    if (cambios.some(c => c.target.id === 'm-etiquetas' && c.addedNodes.length && c.target.isConnected && c.target.childElementCount)) {
+      colocarTarjetas();
+    } else programarColocar();
+  });
   mo.observe($('montana'), { childList: true, subtree: true });
   const ro = new ResizeObserver(() => programarColocar());
   ro.observe(document.querySelector('.escena'));
