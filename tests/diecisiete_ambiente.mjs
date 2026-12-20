@@ -47,8 +47,11 @@ try {
     assert.equal(await p.textContent('#am-franja'),luz);
     await tecla('Enter');
     assert.equal(await mando('pausa'),'true');
+    // El navegador puede informar 'paused' antes de que el compositor
+    // confirme el último fotograma. Esperar esa confirmación y exigir
+    // que después el instante sea exactamente el mismo.
     await p.waitForFunction(()=>document.querySelector('.escena').getAnimations({subtree:true}).every(a=>
-      a.playState!=='running' || a.effect?.target.closest('#am-mando')));
+      a.effect?.target.closest('#am-mando') || (!a.pending && a.playState!=='running')));
     await p.evaluate(()=>localStorage.removeItem('libro.hora'));
     const hora=await p.textContent('#am-hora');
     const quieto=await estado();
