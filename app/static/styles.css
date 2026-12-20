@@ -2070,6 +2070,7 @@ html[data-efectos="todos"] #h-incierto[data-estado="confirmado"] .h-sello {
   text-decoration: none; color: var(--txt); font-weight: 700;
 }
 #hoja #hc-revision.hc-faltante { color: var(--baja); font-weight: 700; }
+#hoja .h-avanzado .h-campo-error { margin-top:8px; }
 #hoja .h-campo-error { margin: 0; color: var(--baja); font-size: .9rem; line-height: 1.4; font-weight: 600; }
 #hoja input[aria-invalid="true"] { border-color: var(--baja); }
 
@@ -11124,6 +11125,7 @@ html[data-tema="oscuro"] :is(#d-cuenta, .hoja-panel, #d-anuario, #d-paseo, #d-ob
 #hoja .h-sats { position: relative; gap: 6px; }
 #hoja .h-sats input { font-size: clamp(1.72rem,7.4vw,2.24rem); min-height: 58px; padding: 4px 56px 4px 12px; border: 1px solid var(--txt3); border-radius: 15px; background-color: var(--s1); }
 #hoja .h-sats input:focus { outline: 2px solid var(--naranja); outline-offset: -1px; box-shadow: none; }
+#hoja .h-sats:has(input[data-uno])::after { content:"sat"; }
 #hoja .h-sats::after { content: "sats"; position: absolute; right: 13px; bottom: 15px; font: italic 500 1.18rem var(--serif); pointer-events: none; }
 .h-rapidas { display: grid; gap: 2px; }
 .h-rapidas:not(:has(button:not([hidden]))) { display: none; }

@@ -119,3 +119,9 @@ El paisaje de Visitas y las invitaciones comparten la pausa. El botón junto al 
 Con el servidor de pruebas y compras de muestra, ejecutar `node tests/diecisiete_ambiente.mjs` y, en un equipo con WebGL2, `PIXI=1 node tests/diecisiete_ambiente.mjs`. Se cuentan los dibujos del pueblo y de la sierra, se observa la posición del tren SVG y se adelanta el reloj con la escena detenida. Comprobar el regreso, los tres turnos, diez tamaños y el cambio a movimiento reducido sin alterar lo guardado. `tests/catorce_ocaso_ui.mjs` comprueba la revocación durante la pausa. `tests/visitas_valle.mjs` revisa el acceso con otro perfil.
 
 La prueba de mando en Chromium usa teclas y pantallas simuladas. Queda la verificación física de distancia de lectura, recorte de los bordes, botón Atrás y sonido en la sala. Para probarlo sin cifras personales, empezar en la página de Visitas. Si se ensaya también el paso desde TV, usar un libro de prueba porque TV sí muestra los datos.
+
+## 381 · Un sat en el historial
+
+Con BTC a 47 309 USD, un sat se muestra como $0.00047309. La unidad acompaña la cifra en la hoja, la lista, la ficha de compra y el último movimiento de TV. El comprobante conserva las fracciones de centavo incluso al actualizar el valor actual. Si solo se corrigen los dólares, el historial muestra ambos importes. El aviso de TXID sustituye a la ayuda del campo mientras el identificador es inválido.
+
+En `node tests/diecisiete_movimientos.mjs` se guarda un sat, se corrige dos veces la compra y se anula. La primera edición mantiene la cantidad de sats y cambia el importe entre dos valores inferiores al centavo. Al recargar se comprueban el saldo, el conteo y las cuatro acciones en la auditoría. `node tests/test_lib.mjs` cubre el singular y los dos lados del centavo.

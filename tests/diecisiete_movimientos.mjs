@@ -91,11 +91,17 @@ try {
   for(const t of ['xyz','f'.repeat(65),'g'+tx.slice(1),tx.slice(1)]) {
     await p.fill('#h-txid',t);
     await bloqueado('#h-txid',/64.*hexadecimales/);
+    assert.equal(await p.getAttribute('#h-txid','aria-describedby'),'h-txid-error');
+    assert.ok(await p.locator('#h-txid-ay').isHidden());
+    assert.ok(await p.evaluate(()=>document.getElementById('h-txid-error').getBoundingClientRect().top >=
+      document.getElementById('h-txid').getBoundingClientRect().bottom+6));
   }
   await p.fill('#h-txid','https://mempool.space/tx/'+tx+'?view=1');
   assert.ok(await guardar.isEnabled());
   await p.keyboard.press('Tab');
   assert.equal(await p.inputValue('#h-txid'),tx.toLowerCase());
+  assert.equal(await p.getAttribute('#h-txid','aria-describedby'),'h-txid-error h-txid-ay');
+  assert.ok(await p.locator('#h-txid-ay').isVisible());
   await p.fill('#h-sats','-123');
   await cerrarHoja();
   await p.click('#anotar');
@@ -164,6 +170,8 @@ try {
   assert.deepEqual([inicio,conteo],[57500,2]);
   await q.click('#anotar');
   await q.fill('#h-sats','1');
+  assert.match(await q.innerText('#h-recibo'),/^1 sat /);
+  assert.equal(await q.locator('#hoja .h-sats').evaluate(e=>getComputedStyle(e,'::after').content),'"sat"');
   const valor=Number((await q.innerText('#h-recibo')).match(/\$(0\.00\d+)/)[1]);
   const enviar = async(metodo,boton,status)=>{
     const respuesta=q.waitForResponse(r=>r.request().method()===metodo && r.url().includes('/api/compras'));
@@ -181,10 +189,23 @@ try {
   await q.click('[data-pestana="movimientos"]');
   const fila=q.locator('#lista .fila[data-id="'+alta.id+'"]');
   assert.ok((await fila.innerText()).includes('$'+valor));
+  assert.match(await fila.locator('.f-sats').innerText(),/1 sat$/);
   await fila.click();
   assert.ok((await q.innerText('#d-comp')).includes('$'+valor));
+  assert.match(await q.innerText('#cp-sats'),/1 sat$/);
+  assert.ok((await q.innerText('#cp-datos .cp-valor')).includes('$'+valor));
   await q.click('#cp-editar');
   assert.equal(Number(await q.inputValue('#h-usd')),valor);
+  // El mismo sat, otro importe que también es menor de un centavo.
+  const corregido = valor===0.00047309 ? 0.00049 : 0.00047309;
+  await q.fill('#h-usd',String(corregido));
+  const ajuste = await enviar('PUT','#guardar',200);
+  assert.deepEqual([ajuste.id,ajuste.monto,ajuste.sats],[alta.id,corregido,1]);
+  assert.deepEqual(await saldo(),[inicio+1,conteo+1]);
+  await fila.click();
+  assert.ok((await q.innerText('#cp-datos')).includes('$'+corregido));
+  await q.click('#cp-editar');
+  assert.equal(Number(await q.inputValue('#h-usd')),corregido);
   await q.fill('#h-sats','1500');
   await q.fill('#h-usd','0.93');
   const edicion=await enviar('PUT','#guardar',200);
@@ -199,8 +220,15 @@ try {
   assert.deepEqual(await saldo(),[inicio,conteo]);
   const acciones=await q.evaluate(async id=>(await (await fetch('/api/auditoria')).json())
     .filter(r=>r.entidad==='compra' && r.entidad_id===id).map(r=>r.accion),alta.id);
-  assert.deepEqual(acciones,['anulacion','edicion','alta']);
+  assert.deepEqual(acciones,['anulacion','edicion','edicion','alta']);
+  await q.click('#cuenta-btn');
+  await q.click('#dc-historial');
+  await q.waitForSelector('#hist-lista li');
+  const historial=await q.innerText('#hist-lista');
+  assert.ok(historial.includes('1 sat ($'+valor+')'));
+  assert.ok(historial.includes('$'+valor+' → $'+corregido));
+  assert.ok(historial.includes('$'+corregido+' → $0.93'));
   await pc.cerrar();
-  console.log('373 · Un sat, comprobante, edición, anulación, recarga y rastro de las tres acciones.');
+  console.log('373 y 381 · Un sat, dos importes de menos de un centavo, anulación, recarga e historial.');
   console.log('373 · Signos, pegado, comisión, fecha, TXID, borradores y origen de la venta en navegador y API.');
 } finally { srv.parar(); await b.close(); }

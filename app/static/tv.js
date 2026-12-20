@@ -2,7 +2,7 @@ import { $, R, S } from './estado.js';
 import { abrirVisitas } from './privacidad.js';
 import { pintarSenales } from './senal-precio.js';
 import { fondoGaleria, osoGaleria, recortePauta } from './arte-historia.js';
-import { chocan, corrimientoReloj, derivaTele, dibujosListos, entero, fechaCorta, fechaEscrita, hoyISO, medianocheSV, modoTele, muestrasSismo, rejilla, riel, sitioLibre, tarjetaFiesta, textoReloj, usdMovimiento, usd, usd0 } from './lib.js';
+import { satsConUnidad, chocan, corrimientoReloj, derivaTele, dibujosListos, fechaCorta, fechaEscrita, hoyISO, medianocheSV, modoTele, muestrasSismo, rejilla, riel, sitioLibre, tarjetaFiesta, textoReloj, usdMovimiento, usd, usd0 } from './lib.js';
 import { sismografo } from './arte.js';
 import { sinMovimiento } from './movimiento.js';
 import { pintarMontana } from './pintar.js';
@@ -128,7 +128,7 @@ export function pintarTV() {
   const u = R.items?.at(-1);
   $('tvu-k').textContent = u ? 'Último movimiento' : 'Todavía no hay movimientos.';
   if (u) $('tvu-k').append(Object.assign(document.createElement('span'), { className: 'sr', textContent: ': ' }));
-  $('tvu-v').textContent = u ? `${fechaCorta(u.fecha)} · ${u.tipo === 'venta' ? '−' : '+'}${entero(u.sats)} sats (${usdMovimiento(u.monto)})${u.tipo === 'venta' ? ' · venta' : ''}` : '';
+  $('tvu-v').textContent = u ? `${fechaCorta(u.fecha)} · ${u.tipo === 'venta' ? '−' : '+'}${satsConUnidad(u.sats)} (${usdMovimiento(u.monto)})${u.tipo === 'venta' ? ' · venta' : ''}` : '';
   $('tvu-v').hidden = !u;
   programarColocar();
 }
