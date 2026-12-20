@@ -946,9 +946,12 @@ export function actualizarHoja() {
 // saldos y los nombres no podemos sustituir una wallet por la principal.
 let reintentando = false;
 const faltaDestino = () => !S.cargado || S.errorCarga || !S.lecturaIntegra || !S.walletsLeidas;
-$('h-reintentar').addEventListener('click', async e => {
+$('h-reintentar').addEventListener('click', e => {
   if (cierre || reintentando || !faltaDestino()) return;
   e.currentTarget.focus({preventScroll:true});
+  void consultarSaldos();
+});
+async function consultarSaldos() {
   reintentando = true;
   actualizarHoja();
   try { await cargarCompras(); }
@@ -956,7 +959,7 @@ $('h-reintentar').addEventListener('click', async e => {
     reintentando = false;
     if (faltaDestino()) actualizarHoja();
   }
-});
+}
 // El recorrido se ve en las fichas y en el recibo. Conservarlo en el
 // nombre accesible sin que dos nombres largos desplacen los campos.
 function tituloTraslado(recorrido = '') {
@@ -1396,6 +1399,15 @@ function errorAlGuardar(err) {
   guardando(false);
   $('hoja-error').classList.remove('hoja-aviso');
   $('hoja-error').textContent = err.message;
+  if (err.status === 400 && err.datos?.revisar_saldos) {
+    // Otro aparato pudo gastar mientras la hoja estaba abierta. Conservar
+    // los campos y bloquear Guardar hasta volver a leer todos los saldos.
+    H.confirmadoPara = '';
+    S.lecturaIntegra = S.walletsLeidas = false;
+    void consultarSaldos();
+    verAviso();
+    return;
+  }
   if (err.intento && hoja.classList.contains('abierta')) {
     reintento = err.intento;
     $('h-borrador').hidden = $('h-incierto').hidden = false;

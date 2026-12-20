@@ -791,6 +791,11 @@ def _error_saldo(fecha: str) -> str:
     return f"No alcanzan los sats: el {fecha} el saldo quedaría negativo."
 
 
+def _rechazo_saldo(mensaje: str) -> tuple[Response, int]:
+    """La hoja puede tener saldos anteriores a una operación en otro equipo."""
+    return jsonify(error=mensaje, revisar_saldos=True), 400
+
+
 NOTA_COMISION_RED = "Comisión de red"  # (70) la nota del gasto que crea un traslado entre wallets con comisión
 
 
@@ -2450,10 +2455,10 @@ def crear() -> Any:
     except ValueError as e:
         return jsonify(error=str(e)), 400
     if tipo == "venta" and (falla := saldo_negativo(movimientos(conn) + [(c[0], 10**12, "venta", c[3])])):
-        return jsonify(error=_error_saldo(falla)), 400
+        return _rechazo_saldo(_error_saldo(falla))
     # Una venta o gasto desde una wallet no puede dejarla en negativo, ni ese día ni después (los traslados que salen de ella siguen).
     if tipo == "venta" and destino == "billetera" and (falla_w := _falla_con_cambio(conn, lambda: insertar(conn, c, None, "venta", None, 0, None, destino, wid))):
-        return jsonify(error=falla_w), 400
+        return _rechazo_saldo(falla_w)
     antes = movimientos(conn)
     cid = insertar(conn, c, txid, tipo, nota, extra, etiquetas, destino, wid)
     nueva = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
@@ -2518,9 +2523,9 @@ def editar(cid: int) -> Any:
         extra = 0  # una venta nunca es extra
     otros = [m for m in movimientos(conn) if m[1] != cid]
     if falla := saldo_negativo(otros + [(fecha, cid, tipo, sats)]):
-        return jsonify(error=_error_saldo(falla)), 400
+        return _rechazo_saldo(_error_saldo(falla))
     if (previa["destino"] == "billetera" or destino == "billetera") and (falla_t := _falla_con_edicion(conn, cid, fecha, sats, tipo, destino, wid)):
-        return jsonify(error=f"No se puede cambiar así: una wallet se quedaría sin sats. {falla_t}"), 400
+        return _rechazo_saldo(f"No se puede cambiar así: una wallet se quedaría sin sats. {falla_t}")
     conn.execute("UPDATE compras SET fecha = ?, monto = ?, precio = ?, sats = ?, txid = ?, tipo = ?, nota = ?, extra = ?, etiquetas = ?, destino = ?, "
                  "wallet_id = ? WHERE id = ?", (fecha, monto, precio, sats, txid, tipo, nota, extra, etiquetas, destino, wid, cid))
     nueva = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
@@ -3199,14 +3204,14 @@ def crear_traslado() -> Any:
     cid: int | None = None
     if gasto_c:  # (70) la comisión de red baja el saldo: un gasto, en la misma transacción que el traslado (nunca uno sin el otro)
         if falla_s := saldo_negativo(movimientos(conn) + [(fecha, 10**12, "venta", gasto_c[3])]):
-            return jsonify(error=_error_saldo(falla_s)), 400
+            return _rechazo_saldo(_error_saldo(falla_s))
         # Al retirar, el gasto se queda en el exchange. Entre wallets
         # ya se descuenta de la de origen al calcular sus movimientos.
         cid = insertar(conn, gasto_c, None, "venta", "Comisión de retiro" if retiro else NOTA_COMISION_RED, destino="exchange")
         gasto = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
     if falla := falla_traslados(conn, traslados_vigentes(conn) + piernas(fecha, 10**12, sentido, sats, wid, did, comision)):
         conn.rollback()
-        return jsonify(error=falla), 400
+        return _rechazo_saldo(falla)
     cur = conn.execute("INSERT INTO traslados (fecha, sats, sentido, txid, nota, creado, wallet_id, wallet_destino_id, comision, comision_id) "
                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (fecha, sats, sentido, txid, nota, int(time.time() * 1000), wid, did, comision, None if retiro else cid))
     tid = int(cur.lastrowid or 0)

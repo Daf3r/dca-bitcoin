@@ -131,3 +131,9 @@ En `node tests/diecisiete_movimientos.mjs` se guarda un sat, se corrige dos vece
 El primer dibujo reserva una línea con la altura del odómetro y deja sitio para la cotización. Hasta que hay una cifra se oculta la unidad y el cambio de unidad queda inactivo. Así se evita adelantar «sats» a quien eligió BTC o dólares. El saldo se sigue calculando con las lecturas actuales. No se guarda una cifra para preparar la siguiente apertura.
 
 `node tests/diecisiete_apertura.mjs` detiene por separado el módulo del saldo y la hoja completa. Comprueba la silueta, la unidad elegida, el uso de Intro antes de que termine la carga y la continuidad al entrar en el valle. Con las siete cifras del libro de muestra, la línea inferior bajaba 26, 36 y 38 px en ventanas de 320, 412 y 1440 px. En las tres conservó su altura tras el ajuste. Otros importes y unidades se adaptan al espacio disponible. La prueba mide la estabilidad visual. La velocidad de descarga se mide por separado.
+
+## 383 · Dos equipos, una wallet
+
+Si el saldo cambió mientras la hoja estaba abierta, el servidor puede rechazar el movimiento que antes cabía. En ese caso devuelve el motivo y la indicación `revisar_saldos`. La ficha conserva lo escrito y vuelve a consultar compras, traslados y wallets. Guardar queda bloqueado durante la consulta. Si la lectura queda incompleta, «Reintentar» repite solo la lectura. El usuario puede corregir la cantidad cuando recibe los nuevos saldos. No se reenvía el movimiento. La comprobación del recibo tras perder una respuesta sigue un camino separado.
+
+`node tests/diecisiete_movimientos.mjs` abre una venta de 6000 sats en una wallet con 7500. Otra sesión gasta 4300. La primera conserva la venta, indica que faltan 2800 y permite corregir a 3200. Se repite con otra salida y una interrupción de red al leer los traslados. `python tests/test_api.py` comprueba la indicación en ventas, ediciones y retiros, y que un error en los campos no la active.

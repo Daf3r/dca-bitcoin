@@ -3598,13 +3598,17 @@ try:
     _put = {"fecha": "2026-01-06", "monto": 30, "sats": 40_000}
     r = mc.put(f"/api/compras/{_cb['id']}", json={**_put, "nota": "a la fría"})
     check(r.status_code == 200 and r.get_json()["destino"] == "billetera", "PUT sin destino lo conserva")
-    check(mc.put(f"/api/compras/{_cb['id']}", json={**_put, "tipo": "venta", "destino": "billetera"}).status_code == 400, "(23) pasarla a venta desde la billetera dejaría la wallet en negativo: 400")
+    r = mc.put(f"/api/compras/{_cb['id']}", json={**_put, "tipo": "venta", "destino": "billetera"})
+    check(r.status_code == 400, "(23) pasarla a venta desde la billetera dejaría la wallet en negativo: 400")
+    check(r.get_json().get("revisar_saldos") is True, "(383) al rechazar la edición se pide releer los saldos")
     # Un retiro de Quantfury puede juntar varias compras, hasta lo que hay en el exchange ese día (las de billetera no se retiran otra vez)
     for _f in ("2026-01-08", "2026-01-09", "2026-01-10"):
         _compra(_f, 20_000)
     _ex, _w, _ = _ub()
     check((_ex, _w) == (161_000, 40_000), f"tres compras más en Quantfury: {(_ex, _w)}")
-    check(mc.post("/api/traslados", json={"fecha": "2026-01-10", "sats": 161_001}).status_code == 400,
+    r = mc.post("/api/traslados", json={"fecha": "2026-01-10", "sats": 161_001})
+    check(r.get_json().get("revisar_saldos") is True, "(383) la hoja también puede recuperar un retiro sin saldo")
+    check(r.status_code == 400,
           "un retiro no puede sacar del exchange más de lo que hay (lo de la billetera ya está en la wallet)")
     _r3 = mc.post("/api/traslados", json={"fecha": "2026-01-10", "sats": 60_000})
     check(_r3.status_code == 201 and _ub()[:2] == (101_000, 100_000), "un solo retiro por la suma de las tres compras de Quantfury")
@@ -3928,6 +3932,8 @@ try:
     check(_mov("2026-02-01", 1_500, wallet_id=_led).get_json()["wallet_id"] is None, "(23) en Quantfury no hay wallet aunque venga wallet_id")
     check(_mov("2026-02-01", 1_500, destino="billetera", wallet_id=999).status_code == 400, "(23) una wallet que no existe: 400")
     check(_mov("2026-02-01", 1_500, destino="billetera", wallet_id="1").status_code == 400, "(23) un wallet_id que no es número: 400")
+    check("revisar_saldos" not in _mov("2026-02-01", 1_500, destino="inexistente").get_json(),
+          "(383) un error en los campos no activa la consulta de saldos")
     # Ventas desde una wallet: bajan esa wallet y el saldo; el exchange no cambia
     r = _mov("2026-02-02", 30_000, tipo="venta", destino="billetera", wallet_id=_led); _vled = r.get_json()
     _u = _cw_ub()
@@ -3939,6 +3945,7 @@ try:
     check(cw.get("/api/traslados").get_json() == [], "(23) ninguna crea un traslado (son piernas virtuales)")
     # Ninguna wallet en negativo por una venta (el error nombra la wallet y cuánto había)
     r = _mov("2026-02-03", 70_001, tipo="venta", destino="billetera", wallet_id=_led)
+    check(r.get_json().get("revisar_saldos") is True, "(383) se pide actualizar la wallet al rechazar una venta")
     check(r.status_code == 400 and "«Ledger»" in r.get_json()["error"] and "había 70,000" in r.get_json()["error"], f"(23) no sale de Ledger más de lo que tiene {r.get_json()}")
     r = _mov("2026-02-03", 1_500, tipo="venta", destino="billetera", wallet_id=cw.post("/api/wallets", json={"nombre": "Fria"}).get_json()["id"])
     check(r.status_code == 400 and "no había nada" in r.get_json()["error"], f"(23) ni de una wallet vacía {r.get_json()}")

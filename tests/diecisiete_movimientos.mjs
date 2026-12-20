@@ -9,8 +9,8 @@ try {
   const {p, abrir, cerrar, foto} = await pagina(b,srv.url,{width:390,height:820,efectos:'ninguno'});
   p.setDefaultTimeout(15000);
   await p.goto(srv.url+'/healthz');
-  async function api(ruta, data, method=data?'POST':'GET') {
-    return p.evaluate(async ({ruta,data,method})=>{
+  async function api(ruta, data, method=data?'POST':'GET', cliente=p) {
+    return cliente.evaluate(async ({ruta,data,method})=>{
       const r=await fetch('/api/'+ruta,{method,body:JSON.stringify(data),headers:{'Content-Type':'application/json','X-Libro':'1'}});
       return {status:r.status,body:await r.json()};
     },{ruta,data,method});
@@ -228,6 +228,57 @@ try {
   assert.ok(historial.includes('1 sat ($'+valor+')'));
   assert.ok(historial.includes('$'+valor+' → $'+corregido));
   assert.ok(historial.includes('$'+corregido+' → $0.93'));
+  // Dos sesiones, una sola wallet. Una venta externa llega con la ficha abierta.
+  await pc.abrir();
+  const otro = await pagina(b,srv.url,{efectos:'ninguno'});
+  await otro.p.goto(srv.url+'/healthz');
+  await q.click('#anotar');
+  await q.click('#h-tipo [data-tipo=venta]');
+  const origenCorto = '#h-destino [data-v="'+wallet.id+'"]';
+  await q.click(origenCorto);
+  await q.fill('#h-sats','6000');
+  await q.fill('#h-usd','3.50');
+  const ventas=[];
+  q.on('request',r=>{
+    if(r.method()==='POST' && r.url().endsWith('/api/compras')) ventas.push(r.postDataJSON().sats);
+  });
+  async function gastarEnOtroEquipo(sats) {
+    assert.ok(await q.isEnabled('#guardar'));
+    const puesta=await api('compras',{...origen,fecha,tipo:'venta',sats,monto:sats/2000},'POST',otro.p);
+    assert.equal(puesta.status,201);
+    const respuesta=q.waitForResponse(r=>r.request().method()==='POST' && r.url().endsWith('/api/compras'));
+    await q.click('#guardar');
+    const r=await respuesta;
+    assert.equal(r.status(),400);
+    assert.equal((await r.json()).revisar_saldos,true);
+    await q.waitForSelector('#guardar[aria-busy=false]:disabled');
+    assert.ok(await q.isHidden('#h-incierto'));
+  }
+  await gastarEnOtroEquipo(4300);
+  await q.waitForSelector('#hc-revision:visible');
+  assert.match(await q.innerText('#hc-revision'),/Huerto.*2,800/);
+  assert.equal(await q.inputValue('#h-sats'),'6,000');
+  assert.equal(await q.inputValue('#h-usd'),'3.50');
+  assert.equal(await q.getAttribute(origenCorto,'aria-checked'),'true');
+  assert.deepEqual(await saldo(),[inicio-4300,conteo]);
+  // Si falla la consulta, el reintento solo vuelve a leer. El importe sigue en la hoja.
+  await q.fill('#h-sats','3200');
+  await q.route('**/api/traslados',r=>r.fulfill({status:503,json:{error:'Lectura interrumpida'}}),{times:1});
+  await gastarEnOtroEquipo(500);
+  await q.waitForSelector('#h-reintentar[aria-busy=false]');
+  assert.ok(await q.isDisabled('#guardar'));
+  await q.click('#h-reintentar');
+  await q.waitForSelector('#hc-revision:visible');
+  assert.match(await q.innerText('#hc-revision'),/Huerto.*500/);
+  assert.equal(await q.inputValue('#h-sats'),'3,200');
+  assert.ok(await q.isDisabled('#guardar'));
+  await q.fill('#h-sats','2700');
+  assert.ok(await q.isEnabled('#guardar'));
+  assert.equal(await q.innerText('#hoja-error'),'');
+  assert.deepEqual(ventas,[6000,3200]);
+  assert.deepEqual(await saldo(),[inicio-4800,conteo]);
+  await otro.cerrar();
+  console.log('383 · Venta en dos equipos, saldo actualizado sin perder la ficha y reintento de solo lectura.');
   await pc.cerrar();
   console.log('373 y 381 · Un sat, dos importes de menos de un centavo, anulación, recarga e historial.');
   console.log('373 · Signos, pegado, comisión, fecha, TXID, borradores y origen de la venta en navegador y API.');
