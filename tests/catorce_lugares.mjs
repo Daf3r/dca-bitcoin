@@ -8,7 +8,14 @@ try{
   await abrir();
   await p.click('#t-ruta');
   await p.click('#ru-cumbres');
+  await p.locator('[data-editar="personal"]').waitFor();
+  for(const [tipo,refugio] of [['personal','observatorio'],['familia','cabana']]){
+    const portada=p.locator(`[data-cumbre="${tipo}"] .cm-portada`);
+    assert.equal(await portada.locator('.cm-'+refugio).count(),1);
+    assert.equal(await portada.locator('.cm-hito').count(),0);
+  }
   await p.click('[data-editar="personal"]');
+  assert.equal(await p.locator('#cm-lugares svg[aria-hidden=true][focusable=false]').count(),4);
   const meta='Ruta privada 349';
   await p.fill('#cm-nombre',meta);
   await p.fill('#cm-sats','1520000');

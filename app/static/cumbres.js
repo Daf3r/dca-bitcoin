@@ -2,7 +2,7 @@
 import { $, R, api, esAdmin, rutaCercana } from './estado.js';
 import { paseoFamiliar } from './arte-osos-poses.js';
 import { campamentoMeta, entero, fechaHablada, refugiosPorAnio } from './lib.js';
-import { BANDERAS, LUGARES, bandera, cumbreIlustrada } from './arte-cumbres.js';
+import { BANDERAS, LUGARES, bandera, cumbreIlustrada, postalLugar } from './arte-cumbres.js';
 
 const panel = $('cm-cumbres'), pareja = $('cm-pareja'), lista = $('cm-lista'), editor = $('cm-editor');
 const aviso = $('cm-aviso'), error = $('cm-error'), muestra = $('cm-muestra');
@@ -113,7 +113,7 @@ function tarjeta(tipo) {
     <div class="cm-progreso" aria-hidden="true"><i></i><span></span></div>
     <p class="cm-obra"></p><div class="cm-botones"></div></div>`;
   const ficha = caja.querySelector('.cm-ficha'), botones = ficha.querySelector('.cm-botones');
-  const { fase, llegada, pico } = meta ? campamentoMeta(R.items, meta.sats) : { fase: 0 };
+  const { fase, llegada, pico } = meta ? campamentoMeta(R.items, meta.sats) : { fase: null };
   ilustrar(caja.firstElementChild, tipo, meta?.bandera ?? (tipo === 'personal' ? 'luna' : 'sol'), fase, meta?.lugar);
   ficha.querySelector('.cm-clase').textContent = tipos[tipo] + (meta?.lugar ? ' · ' + LUGARES[meta.lugar] : '');
   ficha.querySelector('h3').textContent = meta?.nombre ?? (tipo === 'personal' ? 'El observatorio' : 'La cabaña');
@@ -308,7 +308,7 @@ async function guardar(borrar) {
 
 for (const [valor, titulo] of Object.entries(LUGARES)) {
   const label=document.createElement('label');
-  label.innerHTML=`<input type="radio" name="lugar" value="${valor}"><span>${titulo}</span>`;
+  label.innerHTML=`<input type="radio" name="lugar" value="${valor}"><span>${postalLugar(valor)}${titulo}</span>`;
   lugares.append(label);
 }
 lugares.addEventListener('change',vistaPrevia);

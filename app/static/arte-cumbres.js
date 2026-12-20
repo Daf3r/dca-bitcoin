@@ -1,4 +1,6 @@
-// Miniaturas del mapa. Solo reciben tema, diseño del banderín y fase 0–4.
+import { pose } from './arte-osos-poses.js';
+
+// Miniaturas del mapa. Una fase nula indica la portada sin meta.
 // Nombres, fechas e importes se escriben como texto fuera de la ilustración.
 
 
@@ -27,23 +29,68 @@ function pinos() {
 }
 const bosque = pinos();
 
+// 419 · La misma construcción se ve de cerca antes de crear una meta
+// y a escala junto al paraje cuando la obra llega a su segunda fase.
+const cabana = `<g class="cm-cabana">
+  <path fill="#883b36" d="M71 60V33H82V62Z"/><path fill="#462e41" d="M68 37V31H85V37Z"/>
+  <g class="cm-humo" fill="#fff9d0" opacity=".77">
+    <path d="M76 27C78 19 67 19 61 16Q52 15 53 9Q54 4 62 7Q73 4 78 12Q90 21 76 27Z"/>
+    <ellipse cx="48" cy="4" rx="5" ry="3"/>
+  </g>
+  <path fill="#783b34" d="M16 101V68L43 47L93 69V101Z"/>
+  <path fill="#f3a450" d="M19 97V68L43 45L67 68V97Z"/>
+  <path fill="#c4653b" d="M67 69H91V97H67Z"/>
+  <path stroke="#914836" stroke-width="1.6" d="M18 76H92M18 84H92M18 92H92"/>
+  <path fill="#8c3431" d="M8 69L40 39H76L101 70V75H65L42 51L12 78Z"/>
+  <path fill="#e74e34" d="M44 41H76L100 69H70Z"/>
+  <path stroke="#ff9860" stroke-width="1.8" d="M53 43L75 67M62 43L83 67M71 43L92 67"/>
+  <path fill="#fff0c1" d="M6 69L42 35L76 38L79 42H46L73 68L68 73L42 47L11 74Z"/>
+  <path fill="#5b3331" d="M36 98V80a7 7 0 0 1 14 0V98ZM23 76H33V91H23ZM54 76H64V91H54ZM72 77H86V92H72Z"/>
+  <circle cx="43" cy="62" r="6" fill="#fff498" stroke="#93432f" stroke-width="2"/>
+  <path fill="#ffef90" d="M25 78H31V88H25ZM56 78H62V88H56ZM74 79H84V89H74Z"/>
+  <path stroke="#97512d" stroke-width="1.5" d="M79 79V89M74 84H84M39 62H47M43 58V66"/>
+  <path fill="#482b3a" d="M12 98H96V102H12ZM16 69H20V99H16ZM65 69H69V99H65Z"/>
+  <path fill="#fff1bf" d="M34 96H51V99H34ZM31 99H54V102H31Z"/>
+  <circle fill="#ffcb61" cx="46" cy="87" r="1.9"/>
+  <path stroke="#386746" stroke-width="3" d="M11 95H30M55 95H75M81 95H99"/>
+  <path stroke="#ff7761" stroke-width="3" stroke-dasharray="4 3" d="M12 93H30M55 93H74M82 93H100"/>
+</g>`;
+
+const cupula = `<g class="cm-observatorio">
+  <path fill="#513857" d="M14 102V74H90V102Z"/>
+  <path fill="#d27b69" d="M18 100V72H64V100Z"/>
+  <path fill="#985269" d="M64 100V72H86V100Z"/>
+  <path fill="#e69155" d="M16 68A36 36 0 0 1 88 68Z"/>
+  <path fill="#ffd389" d="M17 68Q21 36 50 32Q31 45 34 68Z"/>
+  <path fill="#9f5460" d="M56 32Q83 37 87 68H77Q76 43 56 32Z"/>
+  <path fill="none" stroke="#a95546" stroke-width="2" d="M50 32Q30 41 30 68M60 34Q73 48 71 67"/>
+  <path fill="#183754" d="M45 32Q55 29 61 34Q48 48 50 68H35Q34 44 45 32Z"/>
+  <g transform="translate(45 57) rotate(-42)">
+    <path fill="#132d46" d="M-4-5H13V6H-4Z"/>
+    <path fill="#74bebc" d="M8-7L47-12V11L8 7Z"/>
+    <path fill="#d7f5d5" d="M9-6L48-12V-7L9-2Z"/>
+    <path fill="#244761" d="M6-8H11V8H6ZM33-12H37V11H33ZM45-14H52V13H45Z"/>
+    <ellipse cx="52" rx="4" ry="11" fill="#96fff4"/>
+  </g>
+  <path fill="#203348" d="M10 66H94V74H10ZM39 101V89A12 12 0 0 1 63 89V101ZM16 98H89V102H16Z"/>
+  <path fill="#ffd99b" d="M10 66H94V69H10ZM22 80H32V93H22ZM69 80H79V93H69ZM44 93V87Q51 77 58 87V93Z"/>
+  <path stroke="#763f55" stroke-width="2" d="M27 79V94M74 79V94M51 83V94"/>
+  <path fill="none" stroke="#ffd998" stroke-width="2" d="M14 64H90M18 65V58M86 65V58M34 65V58M70 65V58"/>
+  <path fill="#cca9b2" d="M37 98H65V101H37ZM34 101H68V104H34Z"/>
+</g>`;
+
 function obra(familia, fase) {
-  const casa = familia
-    ? `<path fill="#8c4430" d="M25 102V71L53 55L83 72V102Z"/>
-      <path fill="#ffb75d" d="M27 102V71L52 56L68 70V102Z"/>
-      <path fill="#bc433a" d="M16 74L49 48L75 52L94 74H67L50 57L24 77Z"/>
-      <path fill="#ffe5a6" d="M17 73L49 48L70 73L67 75L49 55L23 77Z"/>
-      <path fill="#673431" d="M44 102V84A6 6 0 0 1 56 84V102ZM32 80H40V92H32ZM59 80H66V92H59Z"/>
-      <path fill="#fff4ad" d="M33 81H39V90H33ZM60 81H65V90H60ZM72 80H78V89H72Z"/>`
-    : `<path fill="#2d2c54" d="M25 101V70Q51 17 80 69V101Z"/>
-      <path fill="#b27390" d="M30 101V75H71V101ZM22 70A30 30 0 0 1 82 70Z"/>
-      <path fill="#efac88" d="M27 68Q35 41 53 41Q39 48 40 68Z"/>
-      <path fill="#282842" d="M18 69H85V75H18ZM44 101V88A7 7 0 0 1 58 88V101Z"/>
-      <path fill="#97b8c7" d="M52 60L80 32L92 50L58 67Z"/>
-      <path fill="#ffcc93" d="M73 34L79 29L97 49L90 54ZM34 82H40V93H34ZM62 82H68V93H62Z"/>`;
-  return `<g transform="translate(5 39)">
+  const casa = familia ? cabana : cupula;
+  return `<g transform="translate(12 39)">
     <path fill="#2b2233" d="M4 99H103V105H4Z"/>
-    ${fase < 2 ? `<path fill="#e68547" d="M16 99L41 64L82 72L98 99Z"/><path fill="#ffd26e" d="M16 99L41 64L63 99Z"/><path fill="#45324b" d="M27 99L41 78L55 99Z"/>` : casa}
+    ${fase < 2 ? `<g class="cm-tienda">
+      <path fill="#bf4730" d="M10 99L40 58L81 66L99 99Z"/>
+      <path fill="#ef8a3e" d="M45 62L80 67L97 96H67Z"/>
+      <path fill="#ffdb74" d="M11 99L40 58L68 99Z"/>
+      <path fill="#553147" d="M26 99L40 75L53 99Z"/>
+      <path stroke="#ffefa3" stroke-width="2" d="M1 100L40 58L76 100M40 58L86 99M74 66L105 100"/>
+      <path fill="#fff4ae" d="M71 81L83 82L88 91H76Z"/>
+      <path d="M10 98H100" stroke="#873b28" stroke-width="3"/></g>` : casa}
     ${fase >= 1 ? `<path fill="#603020" d="M2 109V88H7V109ZM21 109V88H26V109ZM80 109V88H85V109ZM98 109V88H103V109Z"/>
        <path fill="#e1a071" d="M0 94V90H30V94ZM77 94V90H105V94Z"/>` : ''}
     ${fase >= 3 ? `<path d="M5 88H-1V75H10V88ZM101 88H95V75H106V88Z" fill="#ffb64d"/>
@@ -71,14 +118,22 @@ const paisajes={
   mirador:`<path fill="#62434d" d="M133 110h150v8H133zm7 8h7v19h-7zm118 0h6v20h-6z"/>
     <path d="M137 112v-17h138v17m-117-17v17m24-17v17m52-17v17m23-17v17" fill="none" stroke-width="4" stroke="#a4654e"/>
     <path stroke="#ffd797" stroke-width="3" d="M134 93h145m-148 18h154"/>
-    <path d="m187 112 19-31 19 31m-19-28v28" stroke="#372d47" stroke-width="5" fill="none"/>
-    <g transform="translate(207 79) rotate(-25)">
+    <path d="M141 91q13 8 31 2m66 0q20 6 35-2" fill="none" stroke="#814642" stroke-width="2"/>
+    <path fill="#ea6040" d="M142 93l5 11 5-8zm114 3 7 9 3-12z"/>
+    <path fill="#ffcf63" d="M153 96l5 11 6-11zm91-1 5 11 6-10z"/>
+    <path fill="#392e49" d="M195 112V92h7V77h12v15h7v20Z"/>
+    <path fill="#db8152" d="M201 108V97h13v11zm4-16V80h5v12z"/>
+    <g transform="translate(208 79)">
       <g class="cm-visor">
-        <path fill="#25344b" d="M-27-4H4v9h-31z"/>
-        <path fill="#eda953" d="M-16-7 30-11v22l-46-4Z"/>
-        <path fill="#fff6b7" d="M-16-7 30-11v5L-16-4Z"/>
-        <path fill="#164459" d="M26-13h8v26h-8zM-2-8h5v16h-5z"/>
-        <path fill="#79d4df" d="M34-10Q46 0 34 10Z"/>
+        <path fill="#25344b" d="M-28 2Q-35 2-35-19H35Q35 2 28 2Z"/>
+        <path fill="#ffc362" d="M-33-22Q-33-32-18-32Q-8-32 0-28Q8-32 18-32Q33-32 33-22V-10H-33Z"/>
+        <path fill="#da7342" d="M-29-16H29V-4H-29Z"/>
+        ${[-16,16].map(x=>`<g transform="translate(${x} -12)">
+          <circle fill="#173a50" r="15"/>
+          <circle fill="#71c2cd" r="10"/>
+          <path fill="#2a7291" d="M-7 7L7-7A10 10 0 0 1-7 7Z"/>
+          <circle fill="#fffdd7" cx="-3" cy="-4" r="3"/>
+        </g>`).join('')}
       </g>
     </g>${pino(116,135,.6,'#154c4c')}${pino(299,128,.83,'#1d554e')}`,
   lago:`<path fill="#248593" d="M105 110q65-12 192 1l16 20-42 3-26 6-59-2-43-9-45-4z"/>
@@ -108,6 +163,21 @@ const paisajes={
       ${[151,192,223,243,277].map(x=>`<circle cx="${x}" cy="99" r="6" stroke="#202d40" stroke-width="4" fill="#f9c772"/>`).join('')}
     </g>${pino(116,133,.49,'#214954')}${pino(306,138,.55,'#245660')}`,
 };
+
+// Al editar en el móvil, el paisaje grande puede quedar fuera de la vista.
+// La opción muestra un recorte del mismo escenario que se está eligiendo.
+export function postalLugar(lugar) {
+  const paraje = Object.hasOwn(paisajes,lugar) ? paisajes[lugar] : paisajes.mirador;
+  return `<svg viewBox="98 35 220 115" aria-hidden="true" focusable="false">
+    <path fill="#ffdda1" d="M98 35H318V150H98Z"/>
+    <circle cx="137" cy="62" r="21" fill="#fff8d3"/>
+    <path fill="#b57862" d="M98 98L187 39L225 67L247 55L318 96V148H98Z"/>
+    <path fill="#fff9db" d="M161 56L187 39L211 57L188 50L183 56L177 51Z"/>
+    <path fill="#31637a" d="M98 69Q192 126 318 78V150H98Z"/>
+    <path fill="#689358" d="M98 118Q160 97 235 116T318 111V150H98Z"/>
+    ${paraje}
+  </svg>`;
+}
 
 // Un guía con pañuelo, impermeable y brújula. Ningún detalle de la
 // cuenta entra en los dibujos, ni siquiera para las metas compartidas.
@@ -141,6 +211,20 @@ function explorador(familia){
   </g>`;
 }
 
+// La portada invita a crear la meta. Una vez elegida, el refugio vuelve
+// a la escala del mapa y solo enseña las fases realmente alcanzadas.
+function portadaCumbre(familia) {
+  const arboles=[[0,141,1.67],[22,135,1.23],[47,134,.92],[63,143,.65],[247,135,1.1],[274,146,.69],[456,141,1.2]];
+  return `<g class="cm-portada">
+    ${arboles.map(([x,y,k],i)=>pino(x,y,k,i%2?'#195452':'#122f45')).join('')}
+    <path fill="#ffd999" d="M134 127H158Q150 145 206 148T252 166H186Q186 161 145 155Q107 151 134 127Z"/>
+    <g transform="translate(55 -54) scale(1.35)">${obra(familia,3)}</g>
+    <g transform="translate(${familia?286:321} 48)">${pose(familia?'saludan':'lee',{tam:116,plantar:false})}</g>
+    <path d="M9 163l-6-14 14 7 8-11-1 13 15-2-10 10H9ZM436 166l-7-9 11 2 5-11 4 11 11-5 7-9v21Z" fill="#1b5554"/>
+    <path fill="#ffd15d" d="M53 149l1-5 6 5 6-5-1 5-5 4zm195 10v-6l6 4 6-5-2 6-4 3z"/>
+  </g>`;
+}
+
 export function cumbreIlustrada(tipo, emblema, fase, destino='mirador') {
   const lugar=Object.hasOwn(LUGARES,destino)?destino:'mirador';
   const familia = tipo === 'familia';
@@ -167,11 +251,12 @@ export function cumbreIlustrada(tipo, emblema, fase, destino='mirador') {
     <path fill="${valle}" d="M0 128q150-8 264 0t204-4v16H0Z"/>
     <path fill="${familia ? '#83bd5d' : '#7b7795'}" d="M0 128Q73 112 176 133Q227 143 329 124T468 131V166H0Z"/>
     <path fill="${familia ? '#347352' : '#3f456c'}" d="M0 151Q123 118 214 149Q266 162 363 138T468 146V166H0Z"/>
-    <path fill="#f2b675" d="M48 139H61Q73 144 130 149T188 166H138Q137 159 89 154T48 139Z"/>
-    <g data-paraje="${lugar}">${paisajes[lugar]}</g>
-    ${obra(familia, fase)}
-    ${fase === 4 ? monolito : ''}
-    ${explorador(familia)}
+    ${fase == null ? portadaCumbre(familia) : `
+      <path fill="#f2b675" d="M48 139H61Q73 144 130 149T188 166H138Q137 159 89 154T48 139Z"/>
+      <g data-paraje="${lugar}">${paisajes[lugar]}</g>
+      ${obra(familia, fase)}
+      ${fase === 4 ? monolito : ''}
+      ${explorador(familia)}`}
     <path fill="#ffdd76" d="M253 147l-6-8 8 3 6-5-1 9ZM280 160l-4-7 7 2 4-7 2 9ZM312 145l-4-8 6 3 5-7 2 11Z"/>
     <path class="cm-confeti" fill="#ffdf77" d="M41 43l6-10 5 11 10 3-11 5-4 10-5-10-10-4ZM171 93l5-11 5 10 12 4-12 4-4 10-5-11-11-3ZM309 47l6-13 5 12 12 4-12 5-4 9-6-10-11-4ZM403 37l6-11 6 11 12 3-11 5-7 12-4-11-12-6Z"/>
   </svg>`;

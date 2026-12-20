@@ -126,6 +126,12 @@ La aguja sigue la vista abierta. El borde del paisaje marca la misma fracción q
 
 `node tests/dieciocho_ruta.mjs` comprueba las líneas de cada cantidad, la ubicación del plazo y los dos borradores. `node tests/paradas_del_valle.mjs` cubre el cálculo con y sin extra, además de lectura, administración y ausencia de cotización.
 
+## 419 · Dos refugios y cuatro lugares
+
+El observatorio personal y la cabaña familiar tienen portadas propias antes de crear una meta. Al guardarla, el campamento empieza con la tienda y crece según el máximo alcanzado. El mirador tiene binoculares, el lago un velero, el pinar una cascada y la estación un tren. Las miniaturas reutilizan los mismos dibujos para que se pueda elegir aunque el paisaje superior quede fuera de pantalla.
+
+`node tests/catorce_lugares.mjs` comprueba ambas portadas, las cuatro vistas previas y la selección a 390 y 320 px. `node tests/test_lib.mjs` cubre las cinco fases con cada bandera.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.
