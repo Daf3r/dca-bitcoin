@@ -219,13 +219,13 @@ export function viajeTren(trazado, faseAnterior) {
 
 // Altura de la vía según el espacio entre el horizonte y la falda que
 // oculta el pueblo. La boca del túnel queda junto al perfil real de la roca.
-export function trazado(W, H, horizonte, izq, techoTexto, canton) {
+export function trazado(W, H, horizonte, izq, techoTexto, canton, tope = Infinity) {
   const k = Math.min(1.6, Math.max(0.5, Math.min(W / 1100, H / 700)));
   const alto = H - horizonte;
   const fraccion = W >= 1100 ? 0.51 : W >= 700 ? 0.31 : 0.16;
   const limite = Math.min(H - 32 * k, techoTexto + k * 56 + 6);
   const altura = horizonte + Math.max(40 * k, alto * fraccion);
-  const via = Math.max(limite, horizonte + 12 * k, Math.min(canton - 30 * k - H * .023, altura));
+  const via = Math.min(tope, Math.max(limite, horizonte + 12 * k, Math.min(canton - 30 * k - H * .023, altura)));
   const i = Math.max(1, izq.findIndex(([, y]) => y <= via));
   const [x0, y0] = izq[i - 1], [x1, y1] = izq[i];
   const roca = x0 + (x1 - x0) * (via - y0) / (y1 - y0);

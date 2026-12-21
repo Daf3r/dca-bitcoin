@@ -1535,8 +1535,15 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // reserva de escala del paralaje. La sierra y el SVG comparten coordenadas.
   const vertical = valle.forma === 'tel';
   const horizonteVia = Math.floor(vertical ? Math.min(yH * H, Math.max(c.sy + 8, valle.canton.y - 60)) : yH * H);
-  const via = trazado(W, H, horizonteVia, izq, techo, valle.canton.y);
-  const hayVia = H - horizonteVia >= 72 && via.via - 48 * via.k >= techo && via.via + 4 < valle.canton.y;
+  // En horizontal, el extremo alto del llano puede ocultar el convoy
+  // antes de que entre en el túnel. Reservar el recorrido de la entrada
+  // y del paralaje. El tope se aplica antes de situar la boca en la roca.
+  const apaisado = forma === 'acostado' && patio && !columnaTV;
+  const topeVia = apaisado ? Math.min(...borde.map(([, y]) => y)) - H * .05 : Infinity;
+  const via = trazado(W, H, horizonteVia, izq, techo, valle.canton.y, topeVia);
+  // Con el saldo a un lado, el vapor puede pasar por detrás de la
+  // franja de la meta. En vertical se reserva el ancho completo al saldo.
+  const hayVia = H - horizonteVia >= 72 && (apaisado || via.via - 48 * via.k >= techo) && via.via + 4 < valle.canton.y;
   portada?.(W, H, textosCielo[0]?.[3] ?? techo, via.via - 32 * via.k);
   if (hayVia) s = s.replace('<!--via-->', trenDeLaSierra(via, H));
   host.style.setProperty('--v-peri-d', `${f1(valle.aves.dist)}px`); // (22B) cuánto vuelan los pericos

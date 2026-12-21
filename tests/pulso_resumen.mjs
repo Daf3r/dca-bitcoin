@@ -102,6 +102,19 @@ async function metaApaisada(b,s) {
           return errores;
         });
         assert.deepEqual(conflictos,[],'cuenta y privacidad mantienen zonas de toque separadas');
+        await p.setViewportSize({width:360,height:740});
+        await p.waitForFunction(()=>innerWidth===360);
+        // Simular el primer cuadro al cambiar el precio, antes del observador.
+        assert.ok(await p.evaluate(()=>{
+          delete document.documentElement.dataset.letra;
+          const caja=id=>document.getElementById(id).getBoundingClientRect();
+          const cot=document.getElementById('cotizacion');
+          cot.style.width='140px';
+          cot.style.flexShrink='0';
+          document.getElementById('saludo').hidden=false;
+          return caja('cuenta-btn').bottom<=caja('s-ocultar').top
+            && caja('saludo').bottom<=caja('t-saldo').top;
+        }),'cuenta y saludo no invaden el saldo al volver a vertical');
       }
       console.log('433 ·',lector?'Lectura':'Meta','sobre el bosque a las',hora);
     }finally{continuar();await p.unrouteAll({behavior:'wait'});await cerrar();}
