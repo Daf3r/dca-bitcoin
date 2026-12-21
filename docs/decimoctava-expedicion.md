@@ -343,8 +343,8 @@ el saludo se queda en la fila de la cuenta desde el primer cuadro. Si no
 cabe entero, se oculta sin tapar «Tu saldo» al girar. Al volver a vertical
 se reserva un botón completo para la cuenta. Si el nombre se acorta, el
 texto accesible y el nombre en «Tu cuenta» se conservan íntegros. La prueba
-incluye nombres de 14 y 32 caracteres para comprobar que el área del ojo
-de privacidad queda libre.
+incluye nombres de 14 y 32 caracteres y una cotización ancha. En los tres
+tamaños de letra, el área del ojo de privacidad debe quedar libre.
 
 La prueba de `node tests/pulso_resumen.mjs` mide el contraste con el fondo
 real. Retiene la hoja de estilos completa, lee la posición del texto y

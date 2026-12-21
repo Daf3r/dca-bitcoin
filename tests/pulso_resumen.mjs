@@ -82,18 +82,26 @@ async function metaApaisada(b,s) {
         }),'el saludo no baja sobre el saldo mientras se ajusta la cabecera');
         await p.setViewportSize({width:320,height:568});
         await p.waitForFunction(()=>innerWidth===320);
-        // Al volver a vertical, la cuenta puede bajar al segundo renglón.
-        const zonas=await p.evaluate(()=>{
+        // El ancho de la cotización puede enviar la cuenta a la segunda fila.
+        const conflictos=await p.evaluate(()=>{
           const cuenta=document.getElementById('cuenta-btn'), ojo=document.getElementById('s-ocultar');
-          const nombre=cuenta.querySelector('span:not(.avatar,.sr)');
+          const nombre=cuenta.querySelector('span:not(.avatar,.sr)'), errores=[];
           const toca=(el,r)=>el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
-          return ['Alba-del-Valle','las-montanas-del-valle-de-la-luz'].map(alias=>{
-            nombre.textContent=alias;
-            const a=cuenta.getBoundingClientRect(),b=ojo.getBoundingClientRect();
-            return a.bottom<=b.top && a.width>=48 && a.height>=48 && toca(cuenta,a) && toca(ojo,b);
-          });
+          document.getElementById('precio').textContent='$1,000,000';
+          for(const letra of ['muy-grande','grande','normal']){
+            if(letra==='normal')delete document.documentElement.dataset.letra;
+            else document.documentElement.dataset.letra=letra;
+            for(const alias of ['Alba-del-Valle','las-montanas-del-valle-de-la-luz']){
+              nombre.textContent=alias;
+              const a=cuenta.getBoundingClientRect(),b=ojo.getBoundingClientRect();
+              if(a.bottom>b.top || a.width<48 || a.height<48 || !toca(cuenta,a) || !toca(ojo,b)){
+                errores.push({letra,largo:alias.length,finCuenta:a.bottom,inicioOjo:b.top});
+              }
+            }
+          }
+          return errores;
         });
-        assert.deepEqual(zonas,[true,true],'cuenta y privacidad mantienen zonas de toque separadas');
+        assert.deepEqual(conflictos,[],'cuenta y privacidad mantienen zonas de toque separadas');
       }
       console.log('433 ·',lector?'Lectura':'Meta','sobre el bosque a las',hora);
     }finally{continuar();await p.unrouteAll({behavior:'wait'});await cerrar();}
