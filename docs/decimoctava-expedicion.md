@@ -329,6 +329,41 @@ pantalla de 320 px con letra muy grande. Adelanta el reloj, comprueba el
 botón antes de la hoja final y cubre la recuperación, la recarga manual, la
 prioridad de otro aviso y la salida de la cubierta de privacidad.
 
+## 433 · Una meta legible entre los pinos
+
+En horizontal, la ruta puede cruzar el texto justo donde el bosque se
+oscurece. La próxima meta ahora lleva una franja clara de día y azul de
+noche. El aro queda alineado con el saldo y se mantiene el área táctil
+incluso si se necesitan dos renglones. La misma regla acompaña la portada y
+el paisaje terminado. Se toma como referencia la altura de la escena,
+descontando el espacio de la navegación.
+
+El aviso de solo lectura también tiene fondo propio. En una pantalla baja,
+el saludo se queda en la fila de la cuenta desde el primer cuadro. Si no
+cabe entero, se oculta sin tapar «Tu saldo» al girar. Al volver a vertical
+se reserva un botón completo para la cuenta. Si el nombre se acorta, el
+texto accesible y el nombre en «Tu cuenta» se conservan íntegros. La prueba
+incluye nombres de 14 y 32 caracteres y una cotización ancha. En los tres
+tamaños de letra, el área del ojo de privacidad debe quedar libre.
+
+La cotización puede cambiar de ancho sin que cambie el alto de la cabecera.
+El saludo vuelve a medir el espacio en ese momento. En un aniversario,
+si la frase más corta ya no cabe, el recuerdo sigue en el Diario y vuelve
+a la portada cuando hay espacio. El bloque 23 de `tests/test_ui.mjs`
+comprueba la secuencia a 320 px con letra muy grande.
+
+La vía de la sierra usa el borde del llano para colocar el puente y la boca
+del túnel al girar el teléfono. Así queda sitio para los vagones incluso
+durante la animación de entrada. El bloque 73 detiene ese primer cuadro y
+comprueba tres posiciones del tren en seis tamaños de pantalla horizontal,
+de 568 × 320 a 932 × 430 px. SVG y WebGL comparten el trazado.
+
+La prueba de `node tests/pulso_resumen.mjs` mide el contraste con el fondo
+real. Retiene la hoja de estilos completa, lee la posición del texto y
+captura el fondo sin los glifos. Muestrea tres puntos por renglón y exige
+al menos 4,5 a 1. Después repite con la escena cargada y al cambiar de
+tamaño. Incluye letra muy grande de día y de noche.
+
 ### Comprobación reproducible
 
 - `node tests/dieciocho_ruta.mjs` recorre la actividad con teclado en ambas cuentas y cruza el 29 de febrero.

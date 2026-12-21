@@ -24,6 +24,13 @@ try {
     await p.route('**/api/historico?*',ruta=>historico==='error'
       ? ruta.fulfill({status:400,json:{error:'Sin histórico'}})
       : ruta.fulfill({json:{precios,desactualizado:historico==='parcial'}}));
+    // La consulta diferida de la portada puede llegar después de entrar
+    // en TV. Todas las lecturas del nodo deben traer la misma tanda.
+    const nodo=await (await p.request.get(s.url+'/prueba/red')).json();
+    const hora=[...Array(19).fill(nodo.ahora),nodo.ahora-3601];
+    const alturas_hora=hora.map((_,i)=>nodo.bloque.altura-i);
+    await p.route('**/api/red',ruta=>ruta.fulfill({json:{...nodo,hora,alturas_hora,
+      bloque:{...nodo.bloque,ts:nodo.ahora},edad:0}}));
     await abrir();
     await p.evaluate(async()=>{
       const mod=k=>import(document.querySelector('link[href^="/'+k+'.js"]').href);
@@ -117,12 +124,10 @@ try {
     await p.clock.setFixedTime(new Date(instante+30_000));
     ts+=30_000;
     await p.evaluate(async()=>{
-      const {tv,S,red,datos}=window.libro;
+      const {tv,red,datos}=window.libro;
       await datos.consultarPrecio();
-      S.redRecibida=Date.now();
-      S.red.edad=0;
-      S.red.hora=[S.red.ahora-3601,...Array(19).fill(S.red.ahora)];
-      red.pintarRed();
+      // Repetir la consulta en el momento que antes sustituía la tanda.
+      await red.cargarRed();
       tv.colocarTarjetas();
     });
     await p.waitForSelector('#tv-sismo[data-sitio="1"] .sm-svg');

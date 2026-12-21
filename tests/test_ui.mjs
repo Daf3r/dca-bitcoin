@@ -6947,6 +6947,19 @@ try {
         const x = await ent(sTal, ADMIN, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true }, { 'libro.letra': 'muy-grande' });
         const s = await saludo(x.p);
         ok(!s.pisa && s.renglon && s.entero && (s.oculto || /^Hoy hace un año/.test(s.txt)), `23·41 letra muy grande a 320: ni pisa ni se corta (${s.oculto ? 'no se enseña' : s.txt})`);
+        // El ancho de la cotización varía incluso sin cambiar de alto.
+        // El aniversario cede espacio y vuelve entero cuando cabe otra vez.
+        await x.p.evaluate(async () => {
+          await document.fonts.ready;
+          const cot = document.getElementById('cotizacion');
+          Object.assign(cot.style, { height: '97px', minWidth: '0', flexShrink: '0' });
+        });
+        for (const w of [92, 116, 92]) {
+          await x.p.locator('#cotizacion').evaluate((e, ancho) => { e.style.width = ancho + 'px'; }, w);
+          await x.p.waitForFunction((oculto) => document.getElementById('saludo').hidden === oculto, w === 116);
+          const ajustado = await saludo(x.p);
+          ok(ajustado.txt === FORMAS[320] && ajustado.entero && !ajustado.pisa, `23·41 aniversario al cambiar la cotización a ${w} px`);
+        }
         await x.ctx.close();
       }
       // Quien solo mira: el libro llegó (sin tutear), en el saludo y en el Diario.
@@ -12701,7 +12714,7 @@ try {
       await p.goto(srv.url + '/?motor=svg');
       await p.waitForSelector('#montana .via-convoy');
       await p.evaluate(async () => { await document.fonts.ready; window.libroEfectos.fijar('todos'); });
-      for (const [width, height] of [[390, 844], [320, 568], [844, 390], [768, 1024], [1280, 815], [2560, 1080]]) {
+      for (const [width, height] of [[390, 844], [320, 568], [568, 320], [667, 375], [740, 360], [844, 390], [896, 414], [932, 430], [768, 1024], [1280, 815], [2560, 1080]]) {
         await p.setViewportSize({ width, height });
         await p.waitForFunction(() => {
           const m = document.querySelector('#montana');
@@ -12732,7 +12745,7 @@ try {
         });
         ok(v.paso && v.libre, `73 · ${width} px, sale de la ladera, cruza sin quedar oculto y entra en la boca del túnel (${JSON.stringify(v)})`);
         ok(v.saldo && v.planos && !v.diciembre, `73 · ${width} px, respeta las cifras y el mes`);
-        if (width === 844) {
+        if (width < 1100 && width > height) {
           // La rotación también puede terminar durante la entrada de la sierra.
           // Fijar el primer fotograma, el más bajo, independientemente de la CPU.
           const despejada = await p.evaluate(() => {
@@ -12756,7 +12769,7 @@ try {
             if (!abriendo) raiz.classList.remove('escena-abre');
             return puntos;
           });
-          eq(despejada, [true, true, true], '73 · al girar en la entrada el llano no se traga los vagones');
+          eq(despejada, [true, true, true], `73 · ${width} px, al girar en la entrada el llano no se traga los vagones`);
         }
       }
       await p.emulateMedia({ reducedMotion: 'reduce' });

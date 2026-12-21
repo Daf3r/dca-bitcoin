@@ -149,7 +149,8 @@ export function pintarSaludo(nombre = nombreSaludo, { forzar = true } = {}) {
   const dia = cielo.dia();
   const cumple = S.cumple && cumpleHoy([{ nombre, cumple: S.cumple }], dia).length;
   const tal = !cumple && S.cargado && R?.camino ? talDiaComoHoy(R.camino, dia, primeraCompra(S.compras)) : null;
-  const formas = cumple ? [textoCumple(nombre)] : [...(tal ? saludoTalDia(tal, nombre, vozLibro()) : []), `${cielo.saludo(cielo.hora())}, ${nombre}`];
+  const formas = cumple ? [textoCumple(nombre)]
+    : tal ? saludoTalDia(tal, nombre, vozLibro()) : [`${cielo.saludo(cielo.hora())}, ${nombre}`];
   const clave = formas.join('|');
   if (!forzar && clave === claveSaludo) return;
   claveSaludo = clave;
@@ -166,8 +167,9 @@ export function pintarSaludo(nombre = nombreSaludo, { forzar = true } = {}) {
  * Si la marca y el botón de la cuenta no caben en un renglón (teléfonos de 360 px, letra grande, un nombre largo), el saludo baja
  * un renglón y caía encima del rótulo del saldo. En ese caso no se enseña (el nombre ya está en el botón de la cuenta). Se mide en
  * el mismo fotograma (mostrar, leer, decidir): no parpadea. Se revisa al cambiar el tamaño de la cabecera.
- * (Campamento 23) Un día como hoy hay varias formas, de la más larga a la más corta: se enseña la primera que cabe entera en su renglón
- * (sin partirse ni cortarse con «…», que con letra grande no se parte); si ninguna, el saludo de siempre, con la regla de siempre.
+ * (Campamento 23) Un día como hoy hay varias formas. Se enseña la más larga que cabe en su renglón.
+ * Si la cotización deja poco espacio incluso para la más corta, el aniversario sigue en el Diario. No cambiar de mensaje
+ * cada vez que se actualiza la hora del precio.
  */
 function encajarSaludo() {
   const s = $('saludo'), k = $('t-saldo');
@@ -181,20 +183,27 @@ function encajarSaludo() {
   }
   const corto = formasSaludo.at(-1) ?? '';
   if (s.textContent !== corto) s.textContent = corto;
-  if (s.textContent && s.getBoundingClientRect().bottom > k.getBoundingClientRect().top + 2) s.hidden = true;
+  // En horizontal el saludo cede espacio a la cuenta sin pasar a otra línea.
+  if (s.textContent && (s.getBoundingClientRect().bottom > k.getBoundingClientRect().top + 2 ||
+      s.scrollWidth > s.clientWidth + 1)) s.hidden = true;
 }
 // Mostrar u ocultar el saludo cambia la altura de la misma cabecera
 // observada. Dejar el ajuste para el cuadro siguiente evita que WebKit
 // pierda avisos al pasar de Resumen a Gráficos con la letra grande.
 let ajusteSaludo = 0;
-if ('ResizeObserver' in window) new ResizeObserver(() => {
-  primeraMedida = false;
-  if (!formasSaludo.length || ajusteSaludo) return;
-  ajusteSaludo = requestAnimationFrame(() => {
-    ajusteSaludo = 0;
-    encajarSaludo();
+if ('ResizeObserver' in window) {
+  const espacio = new ResizeObserver(() => {
+    primeraMedida = false;
+    if (!formasSaludo.length || ajusteSaludo) return;
+    ajusteSaludo = requestAnimationFrame(() => {
+      ajusteSaludo = 0;
+      encajarSaludo();
+    });
   });
-}).observe(document.querySelector('header.cima'));
+  espacio.observe(document.querySelector('header.cima'));
+  // El precio puede cambiar de ancho sin cambiar el alto de la cabecera.
+  espacio.observe($('cotizacion'));
+}
 setInterval(() => document.visibilityState === 'visible' && pintarSaludo(), 300_000);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && pintarSaludo());
 

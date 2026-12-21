@@ -2256,7 +2256,7 @@ html[data-letra] :is(.rangos, .l-chips, .g-opciones, .dc-lista) { flex-wrap: wra
 html[data-letra] .rangos { border-radius: 26px; }
 /* La cabecera de la escena es una composición sobre la ilustración: con letra grande el saludo no se parte y el saldo baja un poco. */
 html[data-letra] .cima-izq { min-width: 0; }
-html[data-letra] .saludo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.saludo { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
 html[data-letra="grande"] .saldo { top: 94px; }
 html[data-letra="muy-grande"] .saldo { top: 102px; }
 @media (max-width: 699px) and (max-height: 680px) {
@@ -7998,7 +7998,6 @@ html[data-efectos="todos"]:not([data-cielo="noche"], [data-fiesta-hito]) .v-espi
   html[data-pestanas][data-boton]:not([data-tv]) { --dock-hueco: 112px; }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar .an-c { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
   html[data-pestanas]:not([data-tv]) .pestanas button { gap: 4px; padding-inline: 1px; font-size: 0.75rem; }
-  .saldo .prox { line-height: 1.15; margin-top: 2px; }
 }
 
 /* Cordillera de Occidente y bosque en profundidad. El color de cada plano
@@ -11184,6 +11183,16 @@ html:not([data-tv]) .cotizacion:is([data-estado=error],[data-estado=viejo]) .cot
 html:not([data-tv]) .cot-v { font-weight:720; letter-spacing:-.035em; }
 html:not([data-tv]) .cot-v .ico { color:#ffdb93; }
 html:not([data-tv]) .cima-izq { min-width:0; }
+/* Si la cuenta baja a la segunda fila, aprovechar el espacio libre
+   alrededor de la marca. El nombre conserva su propio botón completo
+   sin invadir el del ojo. En una sola fila manda la altura de la cuenta. */
+html:not([data-tv]) .cima-izq .marca { white-space:nowrap; }
+html:not([data-tv]) .cima-izq .marca:has(+ .cuenta-btn:not([hidden])) { margin-block:max(-.52em,-12px); }
+html:not([data-tv]) .cima-izq .cuenta-btn { flex:1 1 5em; max-width:max-content; }
+html:not([data-tv]) .cuenta-btn > span:not(.avatar,.sr) {
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  padding-block:.3em; margin-block:-.3em;
+}
 html:not([data-tv]) .saldo-k { color:var(--cielo-txt); }
 html:not([data-tv]) #s-ocultar svg { width:19px; }
 html:not([data-tv]) .saldo-v { padding-top:5px; }
@@ -11207,6 +11216,12 @@ html:not([data-tv]) .saldo-v em[data-vivo="1"]::before { margin-right:0; }
   html:not([data-tv]) .saldo-v { --u-tam:.82rem; }
   html:not([data-tv]) .cotizacion { margin-right:-8px; }
   html:not([data-tv]) .cima-izq .marca { font-size:min(.99rem,4.75vw); }
+  /* Hacer sitio al aniversario en su renglón, sin encoger la letra
+     ni los botones de la cuenta y de privacidad. */
+  html[data-letra="muy-grande"]:not([data-tv]) .escena .cima {
+    padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right)); gap:5px;
+  }
+  html[data-letra="muy-grande"]:not([data-tv]) .cotizacion { margin-right:-8px; padding-inline:6px; }
 }
 html:not([data-tv]) .sd-v b { letter-spacing:-.025em; font-size:1.14em; font-weight:720; }
 html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cielo-txt) 14%,transparent); }
@@ -11217,11 +11232,12 @@ html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(-
   html:not([data-tv]) .cotizacion { grid-template-columns:1fr auto; justify-items:end; padding:5px 8px; }
   html:not([data-tv]) .cot-v { grid-column:1/-1; }
   html:not([data-tv]) .cot-moneda { width:14px; height:14px; }
-  /* En dos renglones la marca empujaría la cuenta sobre «Tu saldo». */
-  html[data-letra]:not([data-tv]) .cima-izq { row-gap:0; }
-  html[data-letra]:not([data-tv]) .cima-izq .marca { white-space:nowrap; }
 }
 @media (max-width:699px) {
+  html[data-letra]:not([data-tv]) .cima-izq { row-gap:0; }
+  /* Una cotización ancha puede dejar la cuenta en otra fila también
+     en vertical. El alto extra de la tipografía invadiría el ojo. */
+  html:not([data-tv]) .cima-izq .marca:has(+ .cuenta-btn:not([hidden])) { line-height:1; }
   html:not([data-tv]) .cifra-grande { font-size:min(19vw,var(--cg-cabe)); }
   html:not([data-tv]) .cima { gap:7px; }
   html:not([data-tv]) .cot-v { font-size:1.14rem; }
@@ -11233,6 +11249,7 @@ html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(-
 /* El saldo no debe ocupar la repisa de los osos en teléfonos bajos.
    Reservar los dos renglones del valor antes de que llegue el precio. */
 @media (max-height:680px) and (max-width:699px) {
+  html:not([data-tv]) .cima-izq { row-gap:0; }
   html:not([data-tv]) .saldo-v { padding-top:3px; }
   html:not([data-tv]) .cifra-grande { font-size:min(17.8vw, 4.2rem, var(--cg-cabe)); }
   html:not([data-tv]) .saldo-d { min-height:4em; line-height:1.35; row-gap:4px; }
@@ -11253,42 +11270,49 @@ html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(-
     --cg-cabe:calc((100cqi - var(--u-tam) * (var(--u-em,3.4) + 1.7) - 12px) / (var(--a,4.4) * 1.085));
     font-size:min(14vh, max(2.25rem, 40cqi / (var(--n,7) * .575)), var(--cg-cabe));
   }
-  html:not([data-tv]) .saldo-d { min-height:0; line-height:1.22; row-gap:3px; }
-  html:not([data-tv]) .sd-gan { margin-top:0; padding-block:2px; }
+  html:not([data-tv]) .saldo-d { min-height:0; line-height:1.22; row-gap:3px; --sd-s:.85em; font-size:.875rem; }
+  html:not([data-tv]) .saldo-d > .sd-v { flex-basis:auto; }
+  html:not([data-tv]) .sd-gan { margin-top:0; padding:2px 6px; }
+  html:not([data-tv]) .sd-gan .mini { width:clamp(30px,6vw,48px); }
 }
-@media (max-height:410px) and (max-width:1099px) and (min-aspect-ratio:3/2) {
-  /* La cuenta y el saludo comparten un renglón. encajarSaludo comprueba si cabe. */
-  html:not([data-tv]) #saludo { flex-basis:auto; margin-top:0; }
+@media (max-height:460px) and (max-width:1099px) and (min-aspect-ratio:3/2) {
+  /* Al girar, la cabecera debe caber incluso en el primer cuadro, antes
+     de que encajarSaludo elija la frase o la retire. El nombre tiene prioridad. */
+  html:not([data-tv]) .cima-izq { flex:1 1 auto; flex-wrap:nowrap; }
+  html:not([data-tv]) .cima-izq .marca { flex:none; }
+  html:not([data-tv]) .cima-izq .marca:has(+ .cuenta-btn[hidden]) { line-height:var(--toque); }
+  html:not([data-tv]) #saludo {
+    flex:1 1 0; margin-top:0;
+  }
   /* La cotización deja libre el mástil. Con letra grande se puede
      seguir bajando hasta los adoquines. */
   html:not([data-tv]) .escena .cima { padding-top:4px; align-items:flex-start; }
   html:not([data-tv]) .cotizacion { grid-template-columns:auto auto auto; font-size:.72rem; margin-top:4px; padding:3px 8px; line-height:1.12; max-width:11rem; }
   html:not([data-tv]) .saldo { top:calc(var(--toque) + 10px); }
   html:not([data-tv]) .cot-v { font-size:1.02rem; }
-  html[data-pestanas]:not([data-tv]) .escena { min-height:min(65vw,calc(106px + 10rem)); }
+  html[data-pestanas]:not([data-tv]) .escena { min-height:min(65vw,17rem); }
   html:not([data-tv]) .saldo-cab { width:max-content; max-width:calc(100vw - 212px); align-items:center; }
   html:not([data-tv]) .saldo-v { padding-top:7px; }
   html:not([data-tv]) .saldo-d { row-gap:1px; margin-top:2px; }
-  html:not([data-tv]) .saldo .prox button {
-    --aire-meta:max(5px, (var(--toque) - 1lh) / 2);
-    background:none; text-shadow:0 0 5px var(--cielo-sombra), 0 0 2px var(--cielo-sombra);
-  }
   html:not([data-tv]) .saldo .prox { margin-top:3px; }
 }
-/* Con letra muy grande la meta ocupa dos renglones. Reservar un solo
-   objetivo táctil completo entre la ganancia y la barra de navegación. */
-@media (max-height:360px) and (max-width:1099px) and (min-aspect-ratio:3/2) {
-  html:not([data-tv]) .saldo .prox button {
-    --aire-meta:2px;
-    background:var(--cielo-sombra);
-    padding-block:0;
-  }
+/* Aprovechar el cielo a la izquierda del oso para mantener juntos el
+   valor y la ganancia. Los importes más largos siguen pudiendo bajar. */
+@container paisaje (max-height:374px) and (min-aspect-ratio:3/2) {
+  html:not([data-tv]) .saldo-d:has(.sd-v) { width:min(calc(100% + var(--sd-s) + 5.5em),calc(58vw + var(--sd-s))); }
+}
+@container paisaje (max-width:619px) and (max-height:374px) and (min-aspect-ratio:3/2) {
+  html:not([data-tv]) .saldo-d:has(.sd-v) { --sd-s:.72em; }
+  html:not([data-tv]) .sd-gan { padding-inline:4px; }
+  html:not([data-tv]) .sd-gan .mini { width:26px; margin-left:3px; }
+}
+@container paisaje (max-height:310px) and (min-aspect-ratio:3/2) {
   html:not([data-tv]) .saldo-v { padding-top:3px; }
   html:not([data-tv]) .sd-gan { padding-block:0; }
 }
 @media (min-width:1100px) {
   html:not([data-tv]) .escena .cima { justify-content:flex-start; align-items:flex-start; }
-  html:not([data-tv]) .cima-izq { flex:0 0 clamp(280px,27vw,350px); }
+  html:not([data-tv]) .cima-izq { flex:0 0 max(15rem,clamp(280px,27vw,350px)); }
   html:not([data-tv]) .cotizacion { margin:0; column-gap:8px; padding:8px 15px 9px 12px; }
   html:not([data-tv]) .cot-moneda { height:34px; width:34px; grid-row:1/4; margin-right:1px; }
   html:not([data-tv]) .cotizacion :is(.cot-24,.cot-meta) { grid-column:2/-1; }
@@ -13750,14 +13774,36 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
   min-height:var(--toque); padding-block:var(--aire-meta); margin-block:calc(-1 * var(--aire-meta));
 }
 @media (max-width:359px) { .prox button { font-size:.91em; } }
-/* Al girar un teléfono pequeño, la meta puede caer sobre el campo de maíz. */
-@media (max-height:410px) and (max-width:699px) and (min-aspect-ratio:3/2) {
-  .saldo .prox button {
-    --aire-meta:8px;
-    border-radius:14px; margin-left:-7px; padding-inline:7px 1.6em;
-    background:var(--cielo-sombra); text-shadow:0 0 5px var(--cielo-sombra);
+/* 433 · Al girar, la cifra puede caer sobre la sierra y la siguiente
+   meta sobre los pinos. Mantener el área táctil completa, con el fondo
+   solo en el interior. Los 8 px extra dejan el aro en el eje del saldo. */
+@container paisaje (max-height:520px) and (min-aspect-ratio:3/2) {
+  html:not([data-tv]) .saldo {
+    --fondo-meta:linear-gradient(165deg,#123846ef,#082133d6);
+    --halo-valor:#09223bd9;
   }
-  .saldo .prox button::after { right:.65em; }
+  html[data-tinta=oscura]:not([data-tv]) .saldo {
+    --fondo-meta:linear-gradient(165deg,#fffadcfa,#ffedd1d4);
+    --halo-valor:#fff7dec9;
+  }
+  html:not([data-tv]) .saldo .prox { line-height:1.16; }
+  html:not([data-tv]) .saldo .prox button {
+    width:max-content; max-width:calc(100% + 8px);
+    /* No sumar a la altura que guía la vía todo el margen de toque. */
+    margin:-2px 0 calc(-1 * var(--aire-meta)) -8px; padding:0 1.6em 0 8px;
+    border-block:4px solid transparent; border-block-end-width:10px; border-radius:19px / 50%;
+    background:var(--fondo-meta) padding-box; text-shadow:none;
+  }
+  html:not([data-tv]) .saldo .prox button::after { right:.65em; }
+  html:not([data-tv]) .saldo-d .sd-v {
+    text-shadow:0 0 1.5px var(--halo-valor),0 0 5px var(--halo-valor),0 0 10px var(--halo-valor);
+  }
+  /* Avisos de texto y nombre de quien lleva el libro, sin acción. */
+  html:not([data-tv]) .saldo :is(.prox,.saldo-d):not(:empty):not(:has(> *)) {
+    width:fit-content; max-width:100%; margin-left:-8px; padding:3px 8px;
+    border-radius:6px; background:var(--fondo-meta); color:var(--cielo-txt);
+    text-shadow:none; overflow-wrap:anywhere;
+  }
 }
 .prox button::after { content:""; width:.45em; height:.45em; position:absolute; right:.25em; top:calc(50% - .35em); border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
 .prox button::before {
@@ -13926,10 +13972,6 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-paseantes { d
     --pie-anotar:calc(var(--toque) + 4px + max(9px,env(safe-area-inset-bottom)));
     .escena { background:var(--fondo); --pie:46; min-height:calc(var(--pie-anotar) + 67px + 12rem); }
     .anotar { bottom:max(9px,env(safe-area-inset-bottom)); }
-    .saldo-d { --sd-s:.85em; font-size:.875rem; }
-    .saldo-d > .sd-v { flex-basis:auto; }
-    .sd-gan { padding-inline:6px; }
-    .sd-gan .mini { width:clamp(30px,6vw,48px); }
     #montana { bottom:var(--pie-anotar); }
     &::after { height:calc(var(--pie-anotar) + 6px); background:linear-gradient(to top,var(--fondo) var(--pie-anotar),transparent); }
   }
